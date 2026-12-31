@@ -17,13 +17,13 @@ use OCA\OpenRegister\Kernel\Contracts\DefaultOrganisationInterface;
 use OCA\OpenRegister\Service\Flow\FlowCaller;
 use OCA\OpenRegister\Service\Flow\FlowNewOwnership;
 use OCP\AppFramework\Db\DoesNotExistException;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 
-/**
- * @covers \OCA\OpenRegister\Service\Flow\FlowNewOwnership
- * @uses \OCA\OpenRegister\Db\Organisation
- */
+#[CoversClass(\OCA\OpenRegister\Service\Flow\FlowNewOwnership::class)]
+#[UsesClass(\OCA\OpenRegister\Db\Organisation::class)]
 class FlowNewOwnershipTest extends TestCase {
 
 	private FlowCaller&MockObject $caller;

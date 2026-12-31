@@ -41,6 +41,8 @@ use OCP\App\IAppManager;
 use OCP\IAppConfig;
 use OCP\IDBConnection;
 use OCP\ITempManager;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Container\ContainerInterface;
 use Psr\Log\LoggerInterface;
@@ -48,19 +50,18 @@ use RuntimeException;
 
 /**
  * HealthCheckExecutor provider failures and severity escalation.
- *
- * @covers \OCA\OpenRegister\AppHost\Observability\HealthCheckExecutor
- * @uses \OCA\OpenRegister\AppHost\Observability\AppProviderResolver
- * @uses \OCA\OpenRegister\AppHost\Observability\AppStateHealthChecks
- * @uses \OCA\OpenRegister\AppHost\Observability\HealthCheckDescriptor
- * @uses \OCA\OpenRegister\AppHost\Observability\HealthCheckTarget
- * @uses \OCA\OpenRegister\AppHost\Observability\HealthResponsePolicy
- * @uses \OCA\OpenRegister\AppHost\Observability\HealthResult
- * @uses \OCA\OpenRegister\AppHost\Observability\LocalHealthChecks
- * @uses \OCA\OpenRegister\AppHost\Observability\ObservabilityManifest
- * @uses \OCA\OpenRegister\AppHost\Observability\ObservabilityProbes
- * @uses \OCA\OpenRegister\AppHost\Observability\StorageHealthChecks
  */
+#[CoversClass(\OCA\OpenRegister\AppHost\Observability\HealthCheckExecutor::class)]
+#[UsesClass(\OCA\OpenRegister\AppHost\Observability\AppProviderResolver::class)]
+#[UsesClass(\OCA\OpenRegister\AppHost\Observability\AppStateHealthChecks::class)]
+#[UsesClass(\OCA\OpenRegister\AppHost\Observability\HealthCheckDescriptor::class)]
+#[UsesClass(\OCA\OpenRegister\AppHost\Observability\HealthCheckTarget::class)]
+#[UsesClass(\OCA\OpenRegister\AppHost\Observability\HealthResponsePolicy::class)]
+#[UsesClass(\OCA\OpenRegister\AppHost\Observability\HealthResult::class)]
+#[UsesClass(\OCA\OpenRegister\AppHost\Observability\LocalHealthChecks::class)]
+#[UsesClass(\OCA\OpenRegister\AppHost\Observability\ObservabilityManifest::class)]
+#[UsesClass(\OCA\OpenRegister\AppHost\Observability\ObservabilityProbes::class)]
+#[UsesClass(\OCA\OpenRegister\AppHost\Observability\StorageHealthChecks::class)]
 class HealthCheckExecutorProviderFailureTest extends TestCase {
 
 	/**

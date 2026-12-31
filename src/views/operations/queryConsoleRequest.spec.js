@@ -1,10 +1,11 @@
-/**
+/*!
  * The plain parts of a query console request.
  *
  * @spec openspec/specs/admin-query-console/spec.md
  * @license EUPL-1.2
  * @copyright 2026 Conduction B.V.
  */
+
 import {
 	downloadName,
 	failureMessage,

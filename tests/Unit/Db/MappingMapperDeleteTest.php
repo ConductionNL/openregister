@@ -29,22 +29,26 @@ use OCP\ICacheFactory;
 use OCP\IDBConnection;
 use OCP\IGroupManager;
 use OCP\IUserSession;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
+use PHPUnit\Framework\Attributes\UsesTrait;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 use RuntimeException;
 
-/**
- * @covers \OCA\OpenRegister\Db\MappingMapper
- * @uses   \OCA\OpenRegister\Db\HydrateBySettersTrait
- * @uses   \OCA\OpenRegister\Db\HydrationKey
- * @uses   \OCA\OpenRegister\Db\Mapping
- * @uses   \OCA\OpenRegister\Db\Tenancy\EntityRbacTrait
- * @uses   \OCA\OpenRegister\Db\Tenancy\OrganisationWriteGuardTrait
- * @uses   \OCA\OpenRegister\Db\Tenancy\TenancyIdentityTrait
- * @uses   \OCA\OpenRegister\Db\Tenancy\MapperTenancy
- * @uses   \OCA\OpenRegister\Kernel\Contracts\AdministratorCheck
- * @uses   \OCA\OpenRegister\Service\AnonymousEvaluationContext
- */
+#[CoversClass(\OCA\OpenRegister\Db\MappingMapper::class)]
+#[UsesTrait(\OCA\OpenRegister\Db\HydrateBySettersTrait::class)]
+#[UsesClass(\OCA\OpenRegister\Db\HydrationKey::class)]
+#[UsesClass(\OCA\OpenRegister\Db\Mapping::class)]
+#[UsesTrait(\OCA\OpenRegister\Db\Tenancy\EntityRbacTrait::class)]
+#[UsesTrait(\OCA\OpenRegister\Db\Tenancy\OrganisationWriteGuardTrait::class)]
+#[UsesTrait(\OCA\OpenRegister\Db\Tenancy\TenancyIdentityTrait::class)]
+#[UsesClass(\OCA\OpenRegister\Db\Tenancy\MapperTenancy::class)]
+#[UsesClass(\OCA\OpenRegister\Kernel\Contracts\AdministratorCheck::class)]
+#[UsesClass(\OCA\OpenRegister\Service\AnonymousEvaluationContext::class)]
+#[UsesClass(\OCA\OpenRegister\Db\Tenancy\TenancyServices::class)]
+#[UsesClass(\OCA\OpenRegister\Db\MappingMapperServices::class)]
+#[UsesClass(\OCA\OpenRegister\Db\TenantedTable::class)]
 class MappingMapperDeleteTest extends TestCase {
 
 	/**

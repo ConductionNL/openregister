@@ -21,11 +21,10 @@ declare(strict_types=1);
 namespace OCA\OpenRegister\Tests\Unit\Service\Sync;
 
 use OCA\OpenRegister\Service\Sync\SyncRecordStatus;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 
-/**
- * @covers \OCA\OpenRegister\Service\Sync\SyncRecordStatus
- */
+#[CoversClass(\OCA\OpenRegister\Service\Sync\SyncRecordStatus::class)]
 class SyncRecordStatusTest extends TestCase {
 
 	public function testKnownStatusesAreValid(): void {

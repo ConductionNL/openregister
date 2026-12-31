@@ -25,11 +25,10 @@ namespace OCA\OpenRegister\Tests\Unit\Service;
 // phpcs:disable CustomSniffs.Functions.NamedParameters.RequireNamedParameters -- PHPUnit positional assertions.
 
 use OCA\OpenRegister\Service\SkosNodeReader;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 
-/**
- * @covers \OCA\OpenRegister\Service\SkosNodeReader
- */
+#[CoversClass(\OCA\OpenRegister\Service\SkosNodeReader::class)]
 class SkosNodeReaderTest extends TestCase {
 
 	private SkosNodeReader $reader;

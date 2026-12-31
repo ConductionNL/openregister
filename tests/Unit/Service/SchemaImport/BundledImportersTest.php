@@ -23,15 +23,15 @@ declare(strict_types=1);
 namespace OCA\OpenRegister\Tests\Unit\Service\SchemaImport;
 
 use OCA\OpenRegister\Service\SchemaImport\BundledImporters;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 
-/**
- * @covers \OCA\OpenRegister\Service\SchemaImport\BundledImporters
- * @uses \OCA\OpenRegister\Service\SchemaImport\GgmImporter
- * @uses \OCA\OpenRegister\Service\SchemaImport\GgmSnapshot
- * @uses \OCA\OpenRegister\Service\SchemaImport\SchemaOrgImporter
- * @uses \OCA\OpenRegister\Service\SchemaImport\SchemaOrgSnapshot
- */
+#[CoversClass(\OCA\OpenRegister\Service\SchemaImport\BundledImporters::class)]
+#[UsesClass(\OCA\OpenRegister\Service\SchemaImport\GgmImporter::class)]
+#[UsesClass(\OCA\OpenRegister\Service\SchemaImport\GgmSnapshot::class)]
+#[UsesClass(\OCA\OpenRegister\Service\SchemaImport\SchemaOrgImporter::class)]
+#[UsesClass(\OCA\OpenRegister\Service\SchemaImport\SchemaOrgSnapshot::class)]
 class BundledImportersTest extends TestCase {
 
 	public function testBundledBuildsSchemaOrgThenGgmOverTheShippedSnapshots(): void {

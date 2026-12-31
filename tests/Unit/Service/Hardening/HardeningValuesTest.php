@@ -26,16 +26,15 @@ use OCA\OpenRegister\Service\Hardening\HardeningControlLabel;
 use OCA\OpenRegister\Service\Hardening\HardeningReading;
 use OCA\OpenRegister\Service\Hardening\StatementPublication;
 use OCA\OpenRegister\Service\Hardening\ThrottledSurfaces;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 
-/**
- * @covers \OCA\OpenRegister\Service\Hardening\HardeningChange
- * @covers \OCA\OpenRegister\Service\Hardening\HardeningControl
- * @covers \OCA\OpenRegister\Service\Hardening\HardeningControlLabel
- * @covers \OCA\OpenRegister\Service\Hardening\HardeningReading
- * @covers \OCA\OpenRegister\Service\Hardening\StatementPublication
- * @covers \OCA\OpenRegister\Service\Hardening\ThrottledSurfaces
- */
+#[CoversClass(\OCA\OpenRegister\Service\Hardening\HardeningChange::class)]
+#[CoversClass(\OCA\OpenRegister\Service\Hardening\HardeningControl::class)]
+#[CoversClass(\OCA\OpenRegister\Service\Hardening\HardeningControlLabel::class)]
+#[CoversClass(\OCA\OpenRegister\Service\Hardening\HardeningReading::class)]
+#[CoversClass(\OCA\OpenRegister\Service\Hardening\StatementPublication::class)]
+#[CoversClass(\OCA\OpenRegister\Service\Hardening\ThrottledSurfaces::class)]
 class HardeningValuesTest extends TestCase {
 
 	public function testAChangeCarriesItsControlAndBothValues(): void {

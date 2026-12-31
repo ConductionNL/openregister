@@ -60,7 +60,7 @@ class HeldGrantApplier {
 	 *
 	 * @return array|null The stored block.
 	 *
-	 * @throws \OCP\AppFramework\Db\DoesNotExistException When the register or schema is gone.
+	 * @throws \OCP\AppFramework\Db\DoesNotExistException when the register or schema the held grant targets no longer exists
 	 * @throws \OCP\AppFramework\Db\MultipleObjectsReturnedException When its id matches more than one row.
 	 */
 	public function storedAuthorization(array $held): ?array {

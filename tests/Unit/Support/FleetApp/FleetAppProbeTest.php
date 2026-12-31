@@ -26,15 +26,15 @@ namespace OCA\OpenRegister\Tests\Unit\Support\FleetApp;
 
 use OCA\OpenRegister\Support\FleetApp\FleetAppProbe;
 use OCP\App\IAppManager;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use RuntimeException;
 use stdClass;
 
-/**
- * @covers \OCA\OpenRegister\Support\FleetApp\FleetAppProbe
- * @uses \OCA\OpenRegister\AppInfo\ClassAliasMap
- * @uses \OCA\OpenRegister\Support\FleetApp\FleetAppCatalogue
- */
+#[CoversClass(\OCA\OpenRegister\Support\FleetApp\FleetAppProbe::class)]
+#[UsesClass(\OCA\OpenRegister\AppInfo\ClassAliasMap::class)]
+#[UsesClass(\OCA\OpenRegister\Support\FleetApp\FleetAppCatalogue::class)]
 class FleetAppProbeTest extends TestCase {
 
 	/**

@@ -20,7 +20,7 @@
  *
  * @link https://OpenRegister.app
  *
- * @spec openspec/changes/app-harvest-fetchers-and-flow-node/specs/data-sync-harvesting/spec.md
+ * @spec openspec/specs/data-sync-harvesting/spec.md
  */
 
 declare(strict_types=1);
@@ -34,7 +34,7 @@ namespace OCA\OpenRegister\Service\Sync;
  * failed page. A per-item error (a dataset refused on validation) does not
  * make a batch incomplete: the fetcher still read the source.
  *
- * @spec openspec/changes/app-harvest-fetchers-and-flow-node/specs/data-sync-harvesting/spec.md
+ * @spec openspec/specs/data-sync-harvesting/spec.md
  */
 final readonly class HarvestBatch {
 
@@ -59,7 +59,7 @@ final readonly class HarvestBatch {
 	 *
 	 * @return array<string, true> The ids, as keys.
 	 *
-	 * @spec openspec/changes/app-harvest-fetchers-and-flow-node/specs/data-sync-harvesting/spec.md
+	 * @spec openspec/specs/data-sync-harvesting/spec.md
 	 */
 	public function seenIds(): array {
 		$seen = [];
@@ -79,7 +79,7 @@ final readonly class HarvestBatch {
 	 *
 	 * @return array<string, string> Message per external id.
 	 *
-	 * @spec openspec/changes/app-harvest-fetchers-and-flow-node/specs/data-sync-harvesting/spec.md
+	 * @spec openspec/specs/data-sync-harvesting/spec.md
 	 */
 	public function errorsById(): array {
 		$byId = [];
@@ -102,7 +102,7 @@ final readonly class HarvestBatch {
 	 *
 	 * @return self The batch, or a cut, incomplete copy.
 	 *
-	 * @spec openspec/changes/app-harvest-fetchers-and-flow-node/specs/data-sync-harvesting/spec.md
+	 * @spec openspec/specs/data-sync-harvesting/spec.md
 	 */
 	public function capped(int $max): self {
 		if (count($this->items) <= $max) {

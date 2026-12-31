@@ -21,11 +21,10 @@ use OCA\OpenRegister\AppHost\Scheduling\ScheduleRefusalReportInterface;
 use OCA\OpenRegister\Middleware\ScheduleRefusalMiddleware;
 use OCP\AppFramework\Controller;
 use OCP\AppFramework\Http\Response;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 
-/**
- * @covers \OCA\OpenRegister\Middleware\ScheduleRefusalMiddleware
- */
+#[CoversClass(\OCA\OpenRegister\Middleware\ScheduleRefusalMiddleware::class)]
 class ScheduleRefusalMiddlewareBehaviourTest extends TestCase {
 
 	private function respond(array $report): Response {

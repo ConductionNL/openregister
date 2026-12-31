@@ -27,15 +27,14 @@ use ArrayObject;
 use Countable;
 use Iterator;
 use OCA\OpenRegister\Mcp\ReflectionJsonType;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 use ReflectionFunction;
 use ReflectionType;
 use stdClass;
 
-/**
- * @covers \OCA\OpenRegister\Mcp\ReflectionJsonType
- */
+#[CoversClass(\OCA\OpenRegister\Mcp\ReflectionJsonType::class)]
 class ReflectionJsonTypeTest extends TestCase {
 
 	/**

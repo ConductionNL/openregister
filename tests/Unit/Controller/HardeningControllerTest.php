@@ -39,20 +39,19 @@ use OCP\IAppConfig;
 use OCP\IRequest;
 use OCP\IUser;
 use OCP\IUserSession;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 
-/**
- * @covers \OCA\OpenRegister\Controller\HardeningController
- * @covers \OCA\OpenRegister\Controller\Support\HardeningControllerServices
- * @uses \OCA\OpenRegister\Controller\HardeningStatementController
- * @uses \OCA\OpenRegister\Service\Hardening\ElevationRequiredException
- * @uses \OCA\OpenRegister\Service\Hardening\HardeningPolicy
- * @uses \OCA\OpenRegister\Service\Hardening\HardeningFloorException
- * @uses \OCA\OpenRegister\Controller\Support\HardeningControllerServices
- * @uses \OCA\OpenRegister\Controller\Support\HardeningStatementControllerServices
- * @uses \OCA\OpenRegister\Service\Hardening\FloorBreach
- */
+#[CoversClass(\OCA\OpenRegister\Controller\HardeningController::class)]
+#[CoversClass(\OCA\OpenRegister\Controller\Support\HardeningControllerServices::class)]
+#[UsesClass(\OCA\OpenRegister\Controller\HardeningStatementController::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Hardening\ElevationRequiredException::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Hardening\HardeningPolicy::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Hardening\HardeningFloorException::class)]
+#[UsesClass(\OCA\OpenRegister\Controller\Support\HardeningStatementControllerServices::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Hardening\FloorBreach::class)]
 class HardeningControllerTest extends TestCase {
 
 	/**

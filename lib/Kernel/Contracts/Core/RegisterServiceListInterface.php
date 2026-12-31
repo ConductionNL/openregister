@@ -51,6 +51,8 @@ interface RegisterServiceListInterface {
 	 * @spec exclude Pure pass-through to RegisterMapper::findAll; no business logic.
 	 *
 	 * @SuppressWarnings(PHPMD.BooleanArgumentFlag) Query-scope flags (RBAC, tenancy, deleted rows), passed by name.
+	 *
+	 * @deprecated Since this release; removed in the next major. Call RegisterService::searchRegisters() with a RegisterSearch instead.
 	 */
 	public function findAll(
 		?int $limit = null,
@@ -61,4 +63,18 @@ interface RegisterServiceListInterface {
 		?array $_extend = [],
 		bool $_multitenancy = true,
 	): array;
+
+	/**
+	 * List registers for a typed search: a page, filters and raw search conditions.
+	 *
+	 * @param RegisterSearch $search        The page, filters and raw search conditions.
+	 * @param bool           $_multitenancy Whether to apply multitenancy filtering.
+	 *
+	 * @return Register[] The registers.
+	 *
+	 * @spec openspec/specs/register-service-extensions/spec.md
+	 *
+	 * @SuppressWarnings(PHPMD.BooleanArgumentFlag) Query-scope flag (tenancy), passed by name.
+	 */
+	public function searchRegisters(RegisterSearch $search, bool $_multitenancy = true): array;
 }//end interface

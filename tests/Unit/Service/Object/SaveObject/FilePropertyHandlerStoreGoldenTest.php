@@ -20,6 +20,8 @@ use OCA\OpenRegister\Service\Object\SaveObject\FilePropertyHandler;
 use OCA\OpenRegister\Service\Object\SaveObject\FilePropertyParts;
 use OCA\OpenRegister\Service\Object\SaveObject\FileStoreRequest;
 use OCP\Files\File;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 use ReflectionMethod;
@@ -114,29 +116,28 @@ class GoldenHttpStreamWrapper {
  * processUploadedFiles(), parseFileData() and the MIME-to-extension map: accepted AND refused
  * outcomes, the files stored, the log lines. Generated filenames are normalised (they hold the
  * time and random bytes). Set OR_GOLDEN_RECORD=1 to rewrite the fixture.
- *
- * @covers \OCA\OpenRegister\Service\Object\SaveObject\FilePropertyHandler
- * @uses   \OCA\OpenRegister\Db\ObjectEntity
- * @uses \OCA\OpenRegister\Service\File\ExecutableContentDetector
- * @uses \OCA\OpenRegister\Service\File\FilePropertyRules
- * @uses \OCA\OpenRegister\Service\File\FileTarget
- * @uses \OCA\OpenRegister\Service\File\FileUpload
- * @uses \OCA\OpenRegister\Service\Object\SaveObject\FileFormat
- * @uses \OCA\OpenRegister\Service\Object\SaveObject\FileInputReader
- * @uses \OCA\OpenRegister\Service\Object\SaveObject\FilePropertyConfigs
- * @uses \OCA\OpenRegister\Service\Object\SaveObject\FilePropertyFiles
- * @uses \OCA\OpenRegister\Service\Object\SaveObject\FilePropertyLog
- * @uses \OCA\OpenRegister\Service\Object\SaveObject\FilePropertyParts
- * @uses \OCA\OpenRegister\Service\Object\SaveObject\FileStoreRequest
- * @uses \OCA\OpenRegister\Service\Object\SaveObject\FileUploadGuard
- * @uses \OCA\OpenRegister\Service\Object\SaveObject\UploadCheck
- * @uses \OCA\OpenRegister\Service\Object\SaveObject\UploadedContent
- * @uses \OCA\OpenRegister\Service\SecurityService
- * @uses \OCA\OpenRegister\Service\Security\OutboundAddressGuard
- * @uses \OCA\OpenRegister\Service\Security\SafeFetchUrl
- * @uses \OCA\OpenRegister\Service\File\UrlFetchRefused
- * @uses \OCA\OpenRegister\Service\File\UrlFileFetcher
  */
+#[CoversClass(\OCA\OpenRegister\Service\Object\SaveObject\FilePropertyHandler::class)]
+#[UsesClass(\OCA\OpenRegister\Db\ObjectEntity::class)]
+#[UsesClass(\OCA\OpenRegister\Service\File\ExecutableContentDetector::class)]
+#[UsesClass(\OCA\OpenRegister\Service\File\FilePropertyRules::class)]
+#[UsesClass(\OCA\OpenRegister\Service\File\FileTarget::class)]
+#[UsesClass(\OCA\OpenRegister\Service\File\FileUpload::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Object\SaveObject\FileFormat::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Object\SaveObject\FileInputReader::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Object\SaveObject\FilePropertyConfigs::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Object\SaveObject\FilePropertyFiles::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Object\SaveObject\FilePropertyLog::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Object\SaveObject\FilePropertyParts::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Object\SaveObject\FileStoreRequest::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Object\SaveObject\FileUploadGuard::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Object\SaveObject\UploadCheck::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Object\SaveObject\UploadedContent::class)]
+#[UsesClass(\OCA\OpenRegister\Service\SecurityService::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Security\OutboundAddressGuard::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Security\SafeFetchUrl::class)]
+#[UsesClass(\OCA\OpenRegister\Service\File\UrlFetchRefused::class)]
+#[UsesClass(\OCA\OpenRegister\Service\File\UrlFileFetcher::class)]
 class FilePropertyHandlerStoreGoldenTest extends TestCase {
 
 	private const FIXTURE = __DIR__ . '/fixtures/file-property-handler-store-golden.json';

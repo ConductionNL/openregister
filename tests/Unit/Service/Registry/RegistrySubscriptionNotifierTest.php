@@ -17,7 +17,7 @@ use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 
 /**
- * @spec openspec/changes/registry-subscriptions/specs/registry-subscriptions/spec.md
+ * @spec openspec/specs/registry-subscriptions/spec.md
  */
 class RegistrySubscriptionNotifierTest extends TestCase {
 	private RegistrySubscriptionNotifier $notifier;

@@ -21,6 +21,8 @@ use OCP\App\IAppManager;
 use OCP\IURLGenerator;
 use OCP\IUser;
 use OCP\IUserSession;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Container\ContainerInterface;
 use Psr\Log\LoggerInterface;
@@ -28,11 +30,10 @@ use RuntimeException;
 
 /**
  * Pins the rows, page lookups and log lines of getAvailablePages().
- *
- * @covers \OCA\OpenRegister\Service\CollectiveLinkService
- * @uses   \OCA\OpenRegister\Service\PageSearch
- * @uses \OCA\OpenRegister\Service\LinkServiceRuntime
  */
+#[CoversClass(\OCA\OpenRegister\Service\CollectiveLinkService::class)]
+#[UsesClass(\OCA\OpenRegister\Service\PageSearch::class)]
+#[UsesClass(\OCA\OpenRegister\Service\LinkServiceRuntime::class)]
 class CollectiveLinkServicePagesGoldenTest extends TestCase {
 
 	private const FIXTURE = __DIR__ . '/fixtures/collective-link-service-pages-golden.json';

@@ -53,12 +53,14 @@ final class CredentialLookup {
 	/**
 	 * The name resolver over the same object store.
 	 *
+	 * @param bool $multitenancy Whether its searches stay in the session's organisation.
+	 *
 	 * @return CredentialNames The resolver.
 	 *
 	 * @spec openspec/changes/credential-broker-ref-by-name/specs/credential-broker/spec.md#requirement-a-credential-reference-may-be-the-credentials-name
 	 */
-	public function names(): CredentialNames {
-		return new CredentialNames(objectService: $this->objectService);
+	public function names(bool $multitenancy): CredentialNames {
+		return new CredentialNames(objectService: $this->objectService, multitenancy: $multitenancy);
 	}//end names()
 
 	/**

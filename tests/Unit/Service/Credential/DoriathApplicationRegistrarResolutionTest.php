@@ -31,6 +31,8 @@ use OCA\OpenRegister\Tests\Fixtures\Doriath\FakeApplicationService;
 use OCA\OpenRegister\Tests\Support\FunctionShadow;
 use OCP\App\IAppManager;
 use OCP\IAppConfig;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
@@ -39,14 +41,13 @@ use RuntimeException;
 
 /**
  * The registrar's own resolver, served by a swapped server container.
- *
- * @covers \OCA\OpenRegister\Service\Credential\DoriathApplicationRegistrar
- * @uses   \OCA\OpenRegister\Service\Configuration\AppSettingsAccess
- * @uses   \OCA\OpenRegister\Support\FleetAppId
- * @uses   \OCA\OpenRegister\Support\FleetApp\FleetAppProbe
- * @uses   \OCA\OpenRegister\Support\FleetApp\FleetAppCatalogue
- * @uses   \OCA\OpenRegister\AppInfo\ClassAliasMap
  */
+#[CoversClass(\OCA\OpenRegister\Service\Credential\DoriathApplicationRegistrar::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Configuration\AppSettingsAccess::class)]
+#[UsesClass(\OCA\OpenRegister\Support\FleetAppId::class)]
+#[UsesClass(\OCA\OpenRegister\Support\FleetApp\FleetAppProbe::class)]
+#[UsesClass(\OCA\OpenRegister\Support\FleetApp\FleetAppCatalogue::class)]
+#[UsesClass(\OCA\OpenRegister\AppInfo\ClassAliasMap::class)]
 class DoriathApplicationRegistrarResolutionTest extends TestCase {
 
 	private const APP_ID = 'openbuild-spectr';

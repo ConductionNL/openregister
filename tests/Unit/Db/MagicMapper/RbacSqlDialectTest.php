@@ -23,14 +23,13 @@ use Doctrine\DBAL\Platforms\MySQLPlatform;
 use Doctrine\DBAL\Platforms\PostgreSQLPlatform;
 use OCA\OpenRegister\Db\MagicMapper\RbacSqlDialect;
 use OCP\IDBConnection;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Container\ContainerInterface;
 use Psr\Log\LoggerInterface;
 use RuntimeException;
 
-/**
- * @covers \OCA\OpenRegister\Db\MagicMapper\RbacSqlDialect
- */
+#[CoversClass(\OCA\OpenRegister\Db\MagicMapper\RbacSqlDialect::class)]
 class RbacSqlDialectTest extends TestCase {
 
 	private function dialect(?string $platform, ?LoggerInterface $logger = null): RbacSqlDialect {

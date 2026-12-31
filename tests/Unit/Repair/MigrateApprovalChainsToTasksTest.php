@@ -39,26 +39,26 @@ use OCP\DB\QueryBuilder\IQueryBuilder;
 use OCP\IAppConfig;
 use OCP\IDBConnection;
 use OCP\Migration\IOutput;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\NullLogger;
 use RuntimeException;
 use OCA\OpenRegister\Repair\Support\RepairPlatform;
 use OCA\OpenRegister\Repair\Support\ApprovalTaskStores;
 
-/**
- * @covers \OCA\OpenRegister\Repair\MigrateApprovalChainsToTasks
- * @uses \OCA\OpenRegister\Db\Task
- * @uses \OCA\OpenRegister\Kernel\Contracts\ListQuery
- * @uses \OCA\OpenRegister\Db\TaskAudit
- * @uses \OCA\OpenRegister\Db\TaskSequence
- * @uses \OCA\OpenRegister\Service\Task\TaskBuilder
- * @uses \OCA\OpenRegister\Service\Task\TaskPriority
- * @uses \OCA\OpenRegister\Service\Task\TaskState
- * @uses \OCA\OpenRegister\Repair\Support\ApprovalTaskStores
- * @uses \OCA\OpenRegister\Repair\Support\ChainMigrationRun
- * @uses \OCA\OpenRegister\Repair\Support\RepairPlatform
- * @uses \OCA\OpenRegister\Repair\Support\SequenceMigrationRun
- */
+#[CoversClass(\OCA\OpenRegister\Repair\MigrateApprovalChainsToTasks::class)]
+#[UsesClass(\OCA\OpenRegister\Db\Task::class)]
+#[UsesClass(\OCA\OpenRegister\Kernel\Contracts\ListQuery::class)]
+#[UsesClass(\OCA\OpenRegister\Db\TaskAudit::class)]
+#[UsesClass(\OCA\OpenRegister\Db\TaskSequence::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Task\TaskBuilder::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Task\TaskPriority::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Task\TaskState::class)]
+#[UsesClass(\OCA\OpenRegister\Repair\Support\ApprovalTaskStores::class)]
+#[UsesClass(\OCA\OpenRegister\Repair\Support\ChainMigrationRun::class)]
+#[UsesClass(\OCA\OpenRegister\Repair\Support\RepairPlatform::class)]
+#[UsesClass(\OCA\OpenRegister\Repair\Support\SequenceMigrationRun::class)]
 class MigrateApprovalChainsToTasksTest extends TestCase {
 
 	/**

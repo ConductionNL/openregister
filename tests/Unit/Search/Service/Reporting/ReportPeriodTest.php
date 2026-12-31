@@ -23,11 +23,10 @@ namespace OCA\OpenRegister\Tests\Unit\Search\Service\Reporting;
 
 use InvalidArgumentException;
 use OCA\OpenRegister\Search\Service\Reporting\ReportPeriod;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 
-/**
- * @covers \OCA\OpenRegister\Search\Service\Reporting\ReportPeriod
- */
+#[CoversClass(\OCA\OpenRegister\Search\Service\Reporting\ReportPeriod::class)]
 final class ReportPeriodTest extends TestCase {
 
 	public function testThePreviousYearOfALeapFebruaryStaysInFebruary(): void {
@@ -143,5 +142,64 @@ final class ReportPeriodTest extends TestCase {
 
 		$this->assertSame(['2026-01', '2026-02', '2026-03'], array_column($series, 'key'));
 		$this->assertSame(4, $series[1]['value']);
+	}
+	/**
+	 * The last 24 hours before 07:00 run from 07:00 the day before, and the date filter uses the moments.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/changes/report-period-last-hours/specs/rapportage-bi-export/spec.md#requirement-a-scheduled-template-can-run-over-the-last-hours
+	 */
+	public function testTheLastHoursEndAtTheRunAndFilterOnMoments(): void {
+		$period = ReportPeriod::lastHours(end: new \DateTimeImmutable('2026-11-13T07:00:00+00:00'), hours: 24);
+
+		$this->assertTrue($period->isHours());
+		$this->assertSame('2026-11-12', $period->from);
+		$this->assertSame('2026-11-13', $period->to);
+		$this->assertSame(
+			['startedAt' => ['gte' => '2026-11-12T07:00:00Z', 'lt' => '2026-11-13T07:00:00Z']],
+			$period->narrow(filter: [], field: 'startedAt')
+		);
+	}
+
+	/**
+	 * The period before a period of hours is the same number of hours just before it.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/changes/report-period-last-hours/specs/rapportage-bi-export/spec.md#requirement-a-scheduled-template-can-run-over-the-last-hours
+	 */
+	public function testThePreviousPeriodOfHoursIsTheHoursBefore(): void {
+		$previous = ReportPeriod::lastHours(end: new \DateTimeImmutable('2026-11-13T09:00:00+02:00'), hours: 6)->previousPeriod();
+
+		$this->assertSame('2026-11-12T19:00:00Z', $previous->fromMoment);
+		$this->assertSame('2026-11-13T01:00:00Z', $previous->toMoment);
+	}
+
+	/**
+	 * A period of whole days keeps filtering on days and has no moments.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/changes/report-period-last-hours/specs/rapportage-bi-export/spec.md#requirement-a-scheduled-template-can-run-over-the-last-hours
+	 */
+	public function testAPeriodOfDaysHasNoMoments(): void {
+		$period = new ReportPeriod(from: '2026-11-12', to: '2026-11-12');
+
+		$this->assertFalse($period->isHours());
+		$this->assertNull($period->fromMoment);
+		$this->assertSame(['d' => ['gte' => '2026-11-12', 'lt' => '2026-11-13']], $period->narrow(filter: [], field: 'd'));
+	}
+
+	/**
+	 * Hours outside 1 to 168 are refused.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/changes/report-period-last-hours/specs/rapportage-bi-export/spec.md#requirement-a-scheduled-template-can-run-over-the-last-hours
+	 */
+	public function testHoursOutsideTheRangeAreRefused(): void {
+		$this->expectException(InvalidArgumentException::class);
+		ReportPeriod::lastHours(end: new \DateTimeImmutable('2026-11-13T07:00:00Z'), hours: 169);
 	}
 }

@@ -15,7 +15,7 @@
  *
  * @link https://www.OpenRegister.app
  *
- * @spec openspec/changes/grants-that-follow-a-slot-a-relation-or-a-reason/specs/rbac-scopes/spec.md
+ * @spec openspec/specs/rbac-scopes/spec.md
  */
 
 declare(strict_types=1);
@@ -46,7 +46,7 @@ use OCA\OpenRegister\Db\Schema;
  * FAIL CLOSED. A trail that cannot be read holds no grant; a malformed
  * declaration offers none; an anonymous caller can take none.
  *
- * @spec openspec/changes/grants-that-follow-a-slot-a-relation-or-a-reason/specs/rbac-scopes/spec.md#requirement-emergency-self-granted-access-is-declared-bounded-and-announced-req-gsr-004
+ * @spec openspec/specs/rbac-scopes/spec.md#requirement-emergency-self-granted-access-is-declared-bounded-and-announced-req-gsr-004
  */
 class BreakGlassService {
 
@@ -114,7 +114,7 @@ class BreakGlassService {
 	 *
 	 * @return array<string, mixed> The grant: grantee, verbs, takenAt, until, chainStart, reason.
 	 *
-	 * @spec openspec/changes/grants-that-follow-a-slot-a-relation-or-a-reason/specs/rbac-scopes/spec.md#requirement-emergency-self-granted-access-is-declared-bounded-and-announced-req-gsr-004
+	 * @spec openspec/specs/rbac-scopes/spec.md#requirement-emergency-self-granted-access-is-declared-bounded-and-announced-req-gsr-004
 	 */
 	public function take(ObjectEntity $object, Schema $schema, mixed $reason): array {
 		$declaration = $this->declarationOffered(schema: $schema);
@@ -145,7 +145,7 @@ class BreakGlassService {
 	 *
 	 * @return bool True only when the schema declares the verb and a take of this user holds now.
 	 *
-	 * @spec openspec/changes/grants-that-follow-a-slot-a-relation-or-a-reason/specs/rbac-scopes/spec.md#requirement-emergency-self-granted-access-is-declared-bounded-and-announced-req-gsr-004
+	 * @spec openspec/specs/rbac-scopes/spec.md#requirement-emergency-self-granted-access-is-declared-bounded-and-announced-req-gsr-004
 	 */
 	public function grants(?string $userId, ObjectEntity $object, ?Schema $schema, string $verb): bool {
 		$ask = new BreakGlassAsk(userId: $userId, object: $object, schema: $schema, verb: $verb);

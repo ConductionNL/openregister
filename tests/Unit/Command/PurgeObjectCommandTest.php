@@ -136,6 +136,8 @@ class PurgeObjectCommandTest extends TestCase {
 	 * Without --force an archival record is refused, exactly as over HTTP.
 	 *
 	 * @return void
+	 *
+	 * @spec openspec/specs/occ-commands/spec.md#requirement-purging-a-retained-or-live-record-needs---force
 	 */
 	public function testRefusesAnArchivalRecordWithoutForce(): void {
 		$tester = $this->runPurge(trashed: true, archival: true);
@@ -163,6 +165,8 @@ class PurgeObjectCommandTest extends TestCase {
 	 * administrative escape hatch, not a shortcut around the lifecycle.
 	 *
 	 * @return void
+	 *
+	 * @spec openspec/specs/occ-commands/spec.md#requirement-purging-a-retained-or-live-record-needs---force
 	 */
 	public function testRefusesALiveObjectWithoutForce(): void {
 		$tester = $this->runPurge(trashed: false, archival: false);
@@ -309,6 +313,8 @@ class PurgeObjectCommandTest extends TestCase {
 	 * With neither UUIDs nor a job the command refuses and destroys nothing.
 	 *
 	 * @return void
+	 *
+	 * @spec openspec/specs/occ-commands/spec.md#requirement-commands-exit-non-zero-when-they-fail
 	 */
 	public function testRefusesToRunWithNeitherUuidsNorAnImportJob(): void {
 		$this->objectMapper->expects($this->never())->method('find');

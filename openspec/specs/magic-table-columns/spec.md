@@ -144,6 +144,7 @@ and PostgreSQL SHALL keep their `information_schema` read.
 - **GIVEN** a Nextcloud on SQLite with a register and a schema with a string, an integer and a date property
 - **WHEN** an object is created, updated, listed and deleted, and the trash statistics are asked
 - **THEN** the create answers 201, the update 200, the list returns the object, the delete 204 and the statistics count it, with no "no such table: information_schema" in the log
+- @e2e exclude {covered in part: the catalogue reads that failed on SQLite are asserted by SqliteCatalogueTest (tables, columns and sizes read from sqlite_master and pragma_table_info in the information_schema shape) and MagicStatisticsHandlerSqliteCatalogTest::testSqliteReadsSqliteMasterWithAnEscapeCharacter (the statistics catalogue query names sqlite_master on SQLite); the full create, update, list, delete and statistics round trip on a live SQLite instance and its log are not driven here}
 
 #### Scenario: a decimal column's size on SQLite
 

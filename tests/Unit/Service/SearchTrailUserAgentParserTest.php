@@ -12,12 +12,11 @@ declare(strict_types=1);
 namespace OCA\OpenRegister\Tests\Unit\Service;
 
 use OCA\OpenRegister\Service\SearchTrailUserAgentParser;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 
-/**
- * @covers \OCA\OpenRegister\Service\SearchTrailUserAgentParser
- */
+#[CoversClass(\OCA\OpenRegister\Service\SearchTrailUserAgentParser::class)]
 class SearchTrailUserAgentParserTest extends TestCase {
 
 	/**
