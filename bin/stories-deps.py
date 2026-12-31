@@ -6,7 +6,8 @@
 A `status:ready` story whose `## Depends on` section names an issue that is still open becomes `status:blocked`, with
 one short comment naming what it waits on. A `status:blocked` story whose dependencies are all closed becomes
 `status:ready` again. A ready story that an open pull request links to becomes `status:in-review`, and back to ready
-when no pull request links it any more. Stories blocked for another reason (no `Depends on` section) are left alone. REST only.
+when no pull request links it any more, or closed when a merged pull request says Closes or Delivers for it (a merge into a
+workstream branch does not close it by itself). Stories blocked for another reason (no `Depends on` section) are left alone. REST only.
 """
 import json
 import os
@@ -90,6 +91,47 @@ def open_pr_names(issue):
     return False
 
 
+def merged_delivery(issue):
+    """The first merged PR that names this story with Closes/Fixes/Resolves/Delivers, as (repo#n, merge sha), or None.
+
+    A cleanup PR into a workstream branch (feature/test-coverage and the like) merges without closing its story, and
+    GitHub drops the link, so the story used to bounce back to ready with "closed without closing" (31 Dec 2026:
+    pipelinq#6591, shillinq#5116 and dossiq#11019 were offered again after their PRs had merged). Refs alone is a slice.
+    """
+    repo = "/".join(issue["repository_url"].rsplit("/", 2)[-2:])
+    n = issue["number"]
+    name = re.compile(rf"\b(?:close[sd]?|fix(?:e[sd])?|resolve[sd]?|deliver(?:s|ed)?)\s*:?\s+(?:https://github\.com/)?(?:{re.escape(repo)}(?:#|/issues/)|#){n}\b", re.I)
+    try:
+        events = gh(f"repos/{repo}/issues/{n}/timeline?per_page=100")
+    except RuntimeError:
+        return None
+    for e in events if isinstance(events, list) else []:
+        src = (e.get("source") or {}).get("issue") or {}
+        pr = src.get("pull_request") or {}
+        if e.get("event") == "cross-referenced" and pr.get("merged_at") and name.search(src.get("body") or ""):
+            pr_repo = src.get("repository_url", "").rsplit("/", 1)[-1] or repo.split("/")[1]
+            try:
+                sha = gh(f"repos/{ORG}/{pr_repo}/pulls/{src['number']}").get("merge_commit_sha") or ""
+            except RuntimeError:
+                sha = ""
+            return f"{ORG}/{pr_repo}#{src['number']}", sha[:8]
+    return None
+
+
+def close_delivered(issue, pr, sha):
+    repo = "/".join(issue["repository_url"].rsplit("/", 2)[-2:])
+    n = issue["number"]
+    msg = f"{pr} merged ({sha}) and delivers this story, so it is closed. A pull request into a workstream branch does not close its story by itself."
+    print(f"{repo}#{n}: close ({msg})")
+    if DRY:
+        return
+    try:
+        gh(f"repos/{repo}/issues/{n}/comments", "-X", "POST", data={"body": msg})
+        gh(f"repos/{repo}/issues/{n}", "-X", "PATCH", data={"state": "closed", "state_reason": "completed"})
+    except RuntimeError as e:
+        print(f"  refused: {e}")
+
+
 def relabel(issue, add, remove, comment=None):
     repo = "/".join(issue["repository_url"].rsplit("/", 2)[-2:])
     n = issue["number"]
@@ -150,6 +192,10 @@ def main():
             inreview += 1
     for i in search(f"org:{ORG} is:issue is:open label:story label:status:in-review -linked:pr"):
         if open_pr_names(i):
+            continue
+        done = merged_delivery(i)
+        if done:
+            close_delivered(i, *done)
             continue
         relabel(i, "status:ready", "status:in-review", "Its pull request was closed without closing the story, so it is ready again.")
     print(f"stories-deps: blocked {blocked}, ready again {unblocked}, in review {inreview}")
