@@ -29,6 +29,7 @@ use Exception;
 use OCA\OpenRegister\Db\EntityRelationMapper;
 use OCA\OpenRegister\Exception\PdfAnonymisationException;
 use OCA\OpenRegister\Files\Db\AnonymisationLog;
+use OCA\OpenRegister\Files\Service\File\AnonymisationLogWriter;
 use OCA\OpenRegister\Files\Service\File\DocumentProcessingHandler;
 use OCA\OpenRegister\Files\Service\File\DossierFiles;
 use OCA\OpenRegister\Files\Service\File\DocumentProcessingPlatform;
@@ -123,6 +124,17 @@ class DocumentProcessingHandlerUnrunBranchesTest extends TestCase {
 	private function call(string $name, array $args): mixed {
 		return (new ReflectionMethod(DocumentProcessingHandler::class, $name))->invokeArgs($this->handler, $args);
 	}//end call()
+
+	/**
+	 * Put a run's profile on a log row through the handler's own log writer.
+	 *
+	 * @param AnonymisationLog     $entity  The log row.
+	 * @param array<string, mixed> $profile The run's redaction profile.
+	 */
+	private function setRunRecords(AnonymisationLog $entity, array $profile): void {
+		$writer = (new ReflectionProperty(DocumentProcessingHandler::class, 'logWriter'))->getValue($this->handler);
+		(new ReflectionMethod(AnonymisationLogWriter::class, 'setRunRecords'))->invoke($writer, $entity, $profile, null);
+	}//end setRunRecords()
 
 	/**
 	 * A file node whose content cannot be read.
@@ -454,11 +466,9 @@ class DocumentProcessingHandlerUnrunBranchesTest extends TestCase {
 	 * The run's profile goes on the log row as JSON, without its mask forms.
 	 */
 	public function testTheRunProfileIsRecordedWithoutItsMaskForms(): void {
-		(new ReflectionProperty(DocumentProcessingHandler::class, 'runProfile'))
-			->setValue($this->handler, ['slug' => 'woo', 'chosenBy' => 'user', 'maskForms' => ['IBAN' => 'last4']]);
 		$entity = new AnonymisationLog();
 
-		$this->call('setRunRecords', [$entity]);
+		$this->setRunRecords($entity, ['slug' => 'woo', 'chosenBy' => 'user', 'maskForms' => ['IBAN' => 'last4']]);
 
 		$this->assertSame('{"slug":"woo","chosenBy":"user"}', $entity->getProfile());
 		$this->assertNull($entity->getVerification());
@@ -468,12 +478,10 @@ class DocumentProcessingHandlerUnrunBranchesTest extends TestCase {
 	 * A profile that cannot be encoded is left off the log row.
 	 */
 	public function testAProfileThatCannotBeEncodedIsLeftOff(): void {
-		(new ReflectionProperty(DocumentProcessingHandler::class, 'runProfile'))
-			->setValue($this->handler, ['slug' => 'woo']);
 		FunctionShadow::override('json_encode', static fn (array $args, callable $real): bool => false);
 		$entity = new AnonymisationLog();
 
-		$this->call('setRunRecords', [$entity]);
+		$this->setRunRecords($entity, ['slug' => 'woo']);
 
 		$this->assertNull($entity->getProfile());
 	}//end testAProfileThatCannotBeEncodedIsLeftOff()
