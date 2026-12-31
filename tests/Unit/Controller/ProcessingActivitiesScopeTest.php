@@ -177,6 +177,13 @@ final class ProcessingActivitiesScopeTest extends TestCase {
 		self::assertSame(json_decode((string)file_get_contents(self::FIXTURE), true), $actual);
 	}//end testAnAdministratorIsGivenEveryActivityAsRecorded()
 
+	/**
+	 * A privacy officer of one organisation is given that organisation's activities only.
+	 *
+	 * @spec openspec/specs/avg-verwerkingsregister/spec.md
+	 *
+	 * @return void
+	 */
 	public function testANonAdminListsTheActivitiesOfTheirActiveOrganisationOnly(): void {
 		$data = $this->controller(uid: 'jan', world: ['active' => 'org-a', 'memberOf' => ['org-a', 'org-b']])->index()->getData();
 
