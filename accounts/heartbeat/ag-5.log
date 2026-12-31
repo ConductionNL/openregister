@@ -323,3 +323,6 @@ pat-check ag as=algorithm-conduction expected=algorithm-conduction pat=present s
 2026-12-31T19:51:14Z ag-5 start pat-check ag as=algorithm-conduction expected=algorithm-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL config skill:yes reviewskill:no
 - 2026-12-31T20:08:44Z ag-5 end ConductionNL/openregister#21977 + nextcloud-vue#3806 conflicts resolved and handed back (FIXED); nextcloud-vue#3791 APPROVE refused by auto mode, unclaimed
 - 2026-12-31T20:08:44Z ag-5 run-end 35m reason:other: auto mode refused APPROVE post for nextcloud-vue#3791 (review done, not posted); stories:none
+2026-12-31T21:50:12Z ag-5 start pat-check ag as=algorithm-conduction verdict=NO-GRAPHQL config skill:yes reviewskill:no
+- 2026-12-31T21:56:31Z ag-5 end ConductionNL/shillinq#5415 reviewed (2 files read, no findings), not posted: review-pr skill needs interactive prompts and its marker line cannot be typed by hand; unclaimed
+- 2026-12-31T21:56:31Z ag-5 run-end 6m reason:other: review-pr skill could not complete unattended (AskUserQuestion), APPROVE needs its marker; stories:none
