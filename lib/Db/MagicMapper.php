@@ -10975,7 +10975,7 @@ class MagicMapper extends AbstractObjectMapper implements
 			return '';
 		}
 
-		return $stored->getUuid();
+		return (string)$stored->getUuid();
 	}//end liveStoredUuid()
 
 	/**
