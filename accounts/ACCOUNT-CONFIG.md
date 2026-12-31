@@ -14,13 +14,13 @@ then configured from a laptop session in Ruben's window (routine changes need hi
 ## Status per account (written by the coordinator round)
 | Account | skill | reviewskill | Last seen (UTC) | Needs |
 |---|---|---|---|---|
-| ag | unknown | unknown | | |
-| bb | unknown | unknown | | |
-| cb | unknown | unknown | | |
-| cc | unknown | unknown | | |
+| ag | yes | yes | 2026-12-31 11:38 |  |
+| bb | yes | no | 2026-12-31 11:44 | review skill not current |
+| cb | yes | yes | 2026-12-31 11:44 |  |
+| cc | yes | yes | 2026-12-31 11:29 |  |
 | cx | unknown | unknown | | out of tokens until 2 Jan 04:00 CET |
 | dd | unknown | unknown | | out of tokens until 2 Jan 19:00 CET |
-| jc | unknown | unknown | | |
+| jc | yes | yes | 2026-12-31 11:46 |  |
 | rc | unknown | unknown | | out of tokens until 31 Dec 22:00 CET |
 | rn | unknown | unknown | | out of tokens until 2 Jan 10:00 CET |
 
