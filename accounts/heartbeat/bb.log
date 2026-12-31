@@ -3178,3 +3178,5 @@ pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=prese
 - 2026-12-31T19:09:46Z bb-3 run-end 20m reason:other: ended on my own judgement; the sandbox clock showed about 13 minutes since start, so the 45 minutes were not used stories:ConductionNL/versioniq#1207 (PRs #1592-#1599)
 2026-12-31T19:11:37Z bb-5 start pat-check bb as=bobdebouwer-conduction graphql=blocked write=WRITE config skill:yes reviewskill:yes
 2026-12-31T19:19:14Z bb-6 start pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL config skill:yes reviewskill:yes
+2026-12-31T19:38:43Z bb-6 end ConductionNL/larpinq#1453 five coverage-slice PRs (#1740-#1744) into feature/test-coverage linking tests to scenarios
+- 2026-12-31T19:38:43Z bb-6 run-end 27m reason:other: review-queue call timed out and the sandbox clock showed about 27 minutes stories:ConductionNL/larpinq#1453 (PRs #1740-#1744)
