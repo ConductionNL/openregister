@@ -28,13 +28,12 @@ use OCP\EventDispatcher\Event;
 use OCP\EventDispatcher\IEventDispatcher;
 use PHPUnit\Framework\Attributes\CoversTrait;
 use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use RuntimeException;
 
-/**
- * @uses   \OCA\OpenRegister\Service\Object\DraftStatusPolicy
- * @uses   \OCA\OpenRegister\Service\Object\ObjectEventGate
- */
+#[UsesClass(\OCA\OpenRegister\Service\Object\DraftStatusPolicy::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Object\ObjectEventGate::class)]
 #[CoversClass(\OCA\OpenRegister\Service\Object\DraftFinder::class)]
 #[CoversTrait(\OCA\OpenRegister\Service\Object\DraftFinderLifecycle::class)]
 final class DraftFinderLifecycleTest extends TestCase {

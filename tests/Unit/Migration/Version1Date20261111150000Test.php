@@ -22,7 +22,6 @@ use PHPUnit\Framework\TestCase;
 /**
  * Adds the nullable expiry to the federated shares table, once.
  *
- * @covers \OCA\OpenRegister\Migration\Version1Date20261111150000
  */
 final class Version1Date20261111150000Test extends TestCase {
 	use SchemaTableMockTrait;

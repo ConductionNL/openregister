@@ -24,10 +24,10 @@ declare(strict_types=1);
 namespace OCA\OpenRegister\Tests\Unit\Service\ExampleSet;
 
 use OCA\OpenRegister\Service\ExampleSet\ExampleSetKeyOf;
-use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\CoversTrait;
 use PHPUnit\Framework\TestCase;
 
-#[CoversClass(\OCA\OpenRegister\Service\ExampleSet\ExampleSetKeyOf::class)]
+#[CoversTrait(\OCA\OpenRegister\Service\ExampleSet\ExampleSetKeyOf::class)]
 class ExampleSetKeyOfTest extends TestCase {
 
 	/**

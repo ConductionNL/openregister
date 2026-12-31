@@ -13,7 +13,7 @@ namespace OCA\OpenRegister\Tests\Unit\Service;
 
 use OCA\OpenRegister\Db\ProcessingLogMapperInterface;
 use OCA\OpenRegister\Db\SchemaCatalogInterface;
-use OCA\OpenRegister\Db\VerwerkingsactiviteitMapperInterface;
+use OCA\OpenRegister\Db\ProcessingActivityMapperInterface;
 use OCA\OpenRegister\Service\ProcessingLogLookups;
 use OCA\OpenRegister\Service\ProcessingLogService;
 use OCP\IUserSession;
@@ -47,7 +47,7 @@ final class ProcessingLogServiceHelpersTest extends TestCase {
 
 		$this->service = new ProcessingLogService(
 			$this->createMock(ProcessingLogMapperInterface::class),
-			new ProcessingLogLookups(catalog: $catalog, activities: $this->createMock(VerwerkingsactiviteitMapperInterface::class)),
+			new ProcessingLogLookups(catalog: $catalog, activities: $this->createMock(ProcessingActivityMapperInterface::class)),
 			$this->createMock(IUserSession::class),
 			$this->createMock(LoggerInterface::class)
 		);

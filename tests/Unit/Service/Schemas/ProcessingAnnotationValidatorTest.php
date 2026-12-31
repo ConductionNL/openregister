@@ -24,7 +24,7 @@ declare(strict_types=1);
 
 namespace OCA\OpenRegister\Tests\Unit\Service\Schemas;
 
-use OCA\OpenRegister\Db\Verwerkingsactiviteit;
+use OCA\OpenRegister\Db\ProcessingActivity;
 use OCA\OpenRegister\Service\Schemas\ProcessingAnnotationValidator;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
@@ -42,7 +42,7 @@ final class ProcessingAnnotationValidatorTest extends TestCase {
 	 * @return void
 	 */
 	public function testTheLegalBasesAreTheRecordsVocabulary(): void {
-		$this->assertSame(expected: Verwerkingsactiviteit::LEGAL_BASIS_VOCABULARY, actual: ProcessingAnnotationValidator::LEGAL_BASES);
+		$this->assertSame(expected: ProcessingActivity::LEGAL_BASIS_VOCABULARY, actual: ProcessingAnnotationValidator::LEGAL_BASES);
 	}//end testTheLegalBasesAreTheRecordsVocabulary()
 
 	/**

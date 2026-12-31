@@ -27,19 +27,20 @@ use OCA\OpenRegister\Notifications\Service\Notification\ActionTargetContext;
 use OCA\OpenRegister\Notifications\Service\Notification\AppRouteBase;
 use OCA\OpenRegister\Notifications\Service\Notification\ObjectDetailLinks;
 use OCA\OpenRegister\Notifications\Service\Notification\ObjectDetailSection;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\DataProvider;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 
 /**
  * The section an object-detail action link opens on.
- *
- * @covers \OCA\OpenRegister\Notifications\Service\Notification\ObjectDetailSection
- * @covers \OCA\OpenRegister\Notifications\Service\Notification\ObjectDetailLinks
- * @uses   \OCA\OpenRegister\Notifications\Service\Notification\ActionTargetContext
- * @uses   \OCA\OpenRegister\Notifications\Service\Notification\AppRouteBase
- * @uses   \OCA\OpenRegister\Db\ObjectEntity
  */
+#[CoversClass(\OCA\OpenRegister\Notifications\Service\Notification\ObjectDetailSection::class)]
+#[CoversClass(\OCA\OpenRegister\Notifications\Service\Notification\ObjectDetailLinks::class)]
+#[UsesClass(\OCA\OpenRegister\Notifications\Service\Notification\ActionTargetContext::class)]
+#[UsesClass(\OCA\OpenRegister\Notifications\Service\Notification\AppRouteBase::class)]
+#[UsesClass(\OCA\OpenRegister\Db\ObjectEntity::class)]
 final class ObjectDetailSectionTest extends TestCase {
 
 	/**
@@ -82,6 +83,7 @@ final class ObjectDetailSectionTest extends TestCase {
 		$this->assertSame($url, $section->addTo(url: $url, target: ['kind' => 'object-detail']));
 		$this->assertSame($url, $section->addTo(url: $url, target: ['kind' => 'object-detail', 'section' => 'a&b=c']));
 		$this->assertSame($url, $section->addTo(url: $url, target: ['kind' => 'object-detail', 'section' => '']));
+		$this->assertSame($url, $section->addTo(url: $url, target: ['kind' => 'object-detail', 'section' => "tables\n"]));
 		$this->assertFalse($section->accepts(section: str_repeat('a', 65)));
 		$this->assertTrue($section->accepts(section: str_repeat('a', 64)));
 	}//end testNoValidSectionLeavesTheLinkAlone()
@@ -96,6 +98,7 @@ final class ObjectDetailSectionTest extends TestCase {
 
 		$this->assertTrue($section->refuses(target: ['kind' => 'object-detail', 'section' => 'Tables']));
 		$this->assertTrue($section->refuses(target: ['kind' => 'object-detail', 'section' => null]));
+		$this->assertTrue($section->refuses(target: ['kind' => 'object-detail', 'section' => "tables\n"]));
 		$this->assertFalse($section->refuses(target: ['kind' => 'object-detail', 'section' => 'pub-tables']));
 		$this->assertFalse($section->refuses(target: ['kind' => 'object-detail']));
 		$this->assertFalse($section->refuses(target: ['kind' => 'route', 'section' => 'Tables']));

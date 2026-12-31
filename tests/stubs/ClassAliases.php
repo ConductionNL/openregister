@@ -31,6 +31,11 @@ namespace OCA\OpenRegister\Db {
 	}
 }
 
+namespace OCA\OpenRegister\Db {
+	interface RunObjectLockMapperInterface extends \OCA\OpenRegister\Kernel\Contracts\Core\RunObjectLockMapperInterface {
+	}
+}
+
 namespace OCA\OpenRegister\Kernel\Contracts\Core {
 	interface JobRunRecordingInterface extends \OCA\OpenRegister\Kernel\Contracts\JobRunRecordingInterface {
 	}
@@ -47,9 +52,12 @@ namespace OCA\OpenRegister\Service\File\Sanitizer {
 }
 
 namespace OCA\OpenRegister\Service\Integration {
-	interface LeafRegistryInterface extends \OCA\OpenRegister\Kernel\Contracts\Integrations\LeafRegistryInterface {
-	}
 	interface IntegrationCatalogueInterface extends \OCA\OpenRegister\Kernel\Contracts\Integrations\IntegrationCatalogueInterface {
+	}
+}
+
+namespace OCA\OpenRegister\Service\Integration {
+	interface LeafRegistryInterface extends \OCA\OpenRegister\Kernel\Contracts\Integrations\LeafRegistryInterface {
 	}
 }
 
@@ -171,6 +179,7 @@ namespace {
 	class_alias('OCA\\OpenRegister\\Notifications\\Controller\\Support\\TimelineEntriesControllerServices', 'OCA\\OpenRegister\\Controller\\Support\\TimelineEntriesControllerServices');
 	class_alias('OCA\\OpenRegister\\Notifications\\Controller\\Support\\TimelineEntriesDomain', 'OCA\\OpenRegister\\Controller\\Support\\TimelineEntriesDomain');
 	class_alias('OCA\\OpenRegister\\Notifications\\Controller\\Support\\TimelineEntriesVisibility', 'OCA\\OpenRegister\\Controller\\Support\\TimelineEntriesVisibility');
+	class_alias('OCA\\OpenRegister\\Kernel\\Contracts\\Core\\TrimmedRequestParam', 'OCA\\OpenRegister\\Controller\\Support\\TrimmedRequestParam');
 	class_alias('OCA\\OpenRegister\\Search\\Controller\\Support\\ViewPatch', 'OCA\\OpenRegister\\Controller\\Support\\ViewPatch');
 	class_alias('OCA\\OpenRegister\\Notifications\\Controller\\TimelineAdminController', 'OCA\\OpenRegister\\Controller\\TimelineAdminController');
 	class_alias('OCA\\OpenRegister\\Notifications\\Controller\\TimelineEntriesController', 'OCA\\OpenRegister\\Controller\\TimelineEntriesController');
@@ -226,6 +235,8 @@ namespace {
 	class_alias('OCA\\OpenRegister\\Notifications\\Db\\TimelineEntryMapper', 'OCA\\OpenRegister\\Db\\TimelineEntryMapper');
 	class_alias('OCA\\OpenRegister\\Notifications\\Db\\TimelineKind', 'OCA\\OpenRegister\\Db\\TimelineKind');
 	class_alias('OCA\\OpenRegister\\Notifications\\Db\\TimelineKindMapper', 'OCA\\OpenRegister\\Db\\TimelineKindMapper');
+	class_alias('OCA\\OpenRegister\\Db\\ProcessingActivity', 'OCA\\OpenRegister\\Db\\Verwerkingsactiviteit');
+	class_alias('OCA\\OpenRegister\\Db\\ProcessingActivityMapper', 'OCA\\OpenRegister\\Db\\VerwerkingsactiviteitMapper');
 	class_alias('OCA\\OpenRegister\\Search\\Db\\View', 'OCA\\OpenRegister\\Db\\View');
 	class_alias('OCA\\OpenRegister\\Search\\Db\\ViewMapper', 'OCA\\OpenRegister\\Db\\ViewMapper');
 	class_alias('OCA\\OpenRegister\\Notifications\\Db\\Watcher', 'OCA\\OpenRegister\\Db\\Watcher');

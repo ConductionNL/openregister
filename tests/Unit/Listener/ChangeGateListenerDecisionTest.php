@@ -143,9 +143,13 @@ class ChangeGateListenerDecisionTest extends TestCase {
 		});
 	}
 
-	private function listener(): ChangeGateListener {
-		$user = $this->createMock(IUser::class);
-		$user->method('getUID')->willReturn('clerk');
+	private function listener(?string $uid = 'clerk'): ChangeGateListener {
+		$user = null;
+		if ($uid !== null) {
+			$user = $this->createMock(IUser::class);
+			$user->method('getUID')->willReturn($uid);
+		}
+
 		$session = $this->createMock(IUserSession::class);
 		$session->method('getUser')->willReturn($user);
 		$groups = $this->createMock(IGroupManager::class);
@@ -197,6 +201,18 @@ class ChangeGateListenerDecisionTest extends TestCase {
 		$this->assertSame('sup-1', $this->provisioned[0]['anchor']->objectUuid);
 		$this->assertSame('clerk', $this->provisioned[0]['anchor']->requesterId);
 		$this->assertSame(7, $this->provisioned[0]['anchor']->registerId);
+	}
+
+	public function testAHeldChangeWithoutASignedInSubmitterStartsTheSequenceWithoutARequester(): void {
+		$this->installer->method('compile')->willReturn(['templateId' => 't', 'positions' => [['role' => 'r']]]);
+		$event = new ObjectUpdatingEvent(newObject: $this->supplier(['iban' => 'NL02NEW']), oldObject: $this->supplier(['iban' => 'NL01OLD']));
+
+		$this->listener(uid: null)->handle($event);
+
+		$this->assertSame(202, $event->getErrors()['status']);
+		$this->assertCount(1, $this->provisioned);
+		$this->assertNull($this->provisioned[0]['anchor']->requesterId);
+		$this->assertSame('sup-1', $this->provisioned[0]['anchor']->objectUuid);
 	}
 
 	public function testARecordWhoseRegisterIsNoIdAnchorsItsSequenceWithoutARegister(): void {
