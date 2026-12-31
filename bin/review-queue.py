@@ -67,6 +67,10 @@ CLOSES = re.compile(r"\b(?:close[sd]?|fix(?:e[sd])?|resolve[sd]?)\s+(?:([\w.-]+)
 BRANCH_WORKER = re.compile(r"[-/](ag|jc|rc|cb|cx|cc|dd|rn|bb|gm)-?([1-9]|1[0-6])(?:-|$)")  # feature/cov-scenarios-cb6-1224; bb and workers 9-16 since 29 Dec 2026
 CLAIM_HOURS = 1
 SHARED = "rubenvdlinde"  # the login every worker without its own GitHub user still acts as
+# The review-pr skill ends every verdict body with this line (hydra review-pr Step 25). While
+# accounts/review-skill-enforce.txt says "on", `post` refuses an APPROVE body without it.
+SKILL_MARKER = re.compile(r"^review-pr \S+: strictness (Quick|Standard|Thorough|Strict), \d+ findings inline, "
+                          r"gates (ran|skipped)\s*$", re.M)
 
 
 def gh(*args, data=None, paginate=False):
@@ -600,6 +604,23 @@ def cmd_unclaim(a):
     print(f"released review of {a.ref}")
 
 
+def skill_enforced():
+    """True when accounts/review-skill-enforce.txt contains "on" (off when the file is missing)."""
+    try:
+        return open(os.path.join(ST, "accounts", "review-skill-enforce.txt")).read().strip().lower() == "on"
+    except OSError:
+        return False
+
+
+def skill_refusal(verdict, body, promotion=False):
+    """Why `post` refuses this body, or "" when it may go out."""
+    if verdict != "APPROVE" or promotion or not skill_enforced() or SKILL_MARKER.search(body or ""):
+        return ""
+    return ("refused: an APPROVE body must end with the review-pr marker line ('review-pr <version>: strictness <mode>, "
+            "<n> findings inline, gates <ran|skipped>'). Run the review-pr skill (hydra .claude/skills/review-pr/) on "
+            "this PR and post its verdict body; a review written in its style does not count.")
+
+
 def cmd_post(a):
     o, r, n = parse(a.ref)
     pr = gh(f"repos/{o}/{r}/pulls/{n}")
@@ -610,6 +631,9 @@ def cmd_post(a):
     if same_worker(a.worker, author_worker(o, r, pr)):
         sys.exit("refused: you wrote this PR")
     findings = plain(open(a.body_file).read())
+    refusal = skill_refusal(a.verdict, findings, is_promotion(pr))
+    if refusal:
+        sys.exit(refusal)
     opening = {v: k for k, v in OPENING.items()}[a.verdict]
     signed = f"Reviewed by {a.worker} at {head[:12]}."
     me = gh("user").get("login", "")
