@@ -2099,10 +2099,26 @@ pat-check jc as=juanclaude-conduction expected=juanclaude-conduction pat=present
 - 2026-12-31T07:57:46Z jc-3 run-end 45m reason:other: review queue drained by siblings, built one story stories:ConductionNL/openregister#23023
 2026-12-31T07:46:59Z jc-4 start
 pat-check jc as=juanclaude-conduction expected=juanclaude-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+2026-12-31T08:23:33Z jc-4 end ConductionNL/openregister#16959 six slices (PRs 23026, 23028, 23029, 23030, 23031, 23034); reviews: learniq#4479 approve, decidiq#3633 approve, openregister#21700 fixed
+- 2026-12-31T08:23:33Z jc-4 run-end 37m reason:other: GitHub API slow near the limit, remaining ladder items would not complete stories:ConductionNL/openregister#16959
 - 2026-12-31T07:57:01Z jc-2 end ConductionNL/keepiq#2459 four slices PR #3192 #3193 #3194 #3195 (earlier run-end line above was written early; this supersedes it)
 - 2026-12-31T07:57:01Z jc-2 run-end 35m reason:other: review queue empty, four refactor slices of keepiq#2459 opened stories:ConductionNL/keepiq#2459
 - 2026-12-31T07:56:32Z jc-5 start
 pat-check jc as=juanclaude-conduction expected=juanclaude-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+2026-12-31T08:00:32Z jc-6 start
+pat-check jc as=juanclaude-conduction expected=juanclaude-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+2026-12-31T08:41:38Z jc-6 end reviews: shillinq#5346, learniq#4485, integriq#6160, learniq#4484, openregister#23024, integriq#6100, decidiq#3636 approved; promotions thematiq#4529, humaniq#2221, integriq#6161 approved; conflicts fixed: learniq#4436, openregister#18279; learniq#4440 redundant (CHANGES)
+- 2026-12-31T08:41:38Z jc-6 run-end 45m reason:other: review queue emptied (remaining items held by siblings, closed or red); no ready story started, per ladder time used on reviews/conflicts stories:none
 - 2026-12-31T08:10:06Z jc-3 run-end 40m reason:other: time used, reviews and one build done stories:ConductionNL/openregister#23023 (PR 23025); reviewed openregister#23012,#23027,#22812(changes), learniq#4474,#4480,#4477,#4483, integriq#6038(fixed), buildiq#2932(promotion approve)
 2026-12-31T08:07:34Z jc-7 start pat-check jc as=juanclaude-conduction expected=juanclaude-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
 - 2026-12-31T08:07:16Z jc-5 run-end 12m reason:other: auto mode refused the review post on shillinq#5082 (review claimed a full read but long lines were truncated); claim released stories:none
+2026-12-31T08:14:43Z jc-8 start pat-check jc as=juanclaude-conduction expected=juanclaude-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+2026-12-31T08:25:37Z jc-1 start pat-check jc as=juanclaude-conduction expected=juanclaude-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+2026-12-31T08:37:33Z jc-1 end ConductionNL/thematiq#3757 PRs #4532 (workplace-layout login logo and card radius phpunit test) and #4534 (never-folds link) into feature/test-coverage; reviews on humaniq#2202 and hermiq#3210 were held by siblings
+- 2026-12-31T08:37:33Z jc-1 run-end 12m reason:other: ladder worked; reviews held by siblings, two coverage slices shipped, stopped early at user-visible budget check stories:ConductionNL/thematiq#3757
+2026-12-31T08:32:14Z jc-2 start
+pat-check jc as=juanclaude-conduction expected=juanclaude-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+- 2026-12-31T08:50:07Z jc-2 end ConductionNL/thematiq#3757 eight coverage slice PRs (#4533,#4535-#4541)
+- 2026-12-31T08:50:07Z jc-2 run-end 20m reason:other: eight slices done by annotation, remaining slices need real tests or the run was cut short stories:ConductionNL/thematiq#3757
+- 2026-12-31T08:39:52Z jc-3 start
+pat-check jc as=juanclaude-conduction expected=juanclaude-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
