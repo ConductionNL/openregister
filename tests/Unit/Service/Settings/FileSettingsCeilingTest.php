@@ -47,6 +47,7 @@ use RuntimeException;
 #[UsesClass(\OCA\OpenRegister\Service\Settings\AnonymisationSettingsNormaliser::class)]
 #[UsesClass(\OCA\OpenRegister\Files\Service\FileSettingRules::class)]
 #[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Service\Settings\UploadSettingsValues::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\AppInfo\ClassAliasMap::class)]
 class FileSettingsCeilingTest extends TestCase {
 
 	/**

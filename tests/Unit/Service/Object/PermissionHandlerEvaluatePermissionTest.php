@@ -108,6 +108,9 @@ use Stringable;
 #[UsesClass(\OCA\OpenRegister\Service\Rbac\PartyRoleSlotResolver::class)]
 #[UsesClass(\OCA\OpenRegister\Service\Rbac\NarrowedAuthorization::class)]
 #[UsesClass(\OCA\OpenRegister\Service\Rbac\PartyRoleSlots::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Db\ObjectEntity\ObjectEntityJson::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Db\ObjectEntity\ObjectSelfOverrides::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Db\ObjectEntity\ObjectTransientFields::class)]
 class PermissionHandlerEvaluatePermissionTest extends TestCase {
 
 	/**

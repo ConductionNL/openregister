@@ -52,6 +52,7 @@ use Psr\Log\LoggerInterface;
 /**
  * A membership roster whose holders the test changes between creation and answer.
  */
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\AppInfo\ClassAliasMap::class)]
 class EvidenceRoster implements IPrincipalResolver {
 
 	/**
