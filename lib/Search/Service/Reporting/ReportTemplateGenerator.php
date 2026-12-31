@@ -351,15 +351,35 @@ class ReportTemplateGenerator {
 	private function resolvedSection(array $template, array $section, ReportPeriod $period, array $sets = []): array {
 		$source = new ReportSectionSource(template: $template, section: $section);
 		$data = $this->sectionData(run: new ReportSectionRun(source: $source, section: $section, period: $period), sets: $sets);
-		$subtitle = $period->label();
+		$subtitle = $this->periodLabel(template: $template, section: $section, period: $period);
 		if (($data['note'] ?? null) === ReportMultiValueGroups::NOTE) {
-			$subtitle .= ' · ' . ReportMultiValueGroups::NOTE;
+			$parts    = array_filter([$subtitle, ReportMultiValueGroups::NOTE], static fn (string $part): bool => $part !== '');
+			$subtitle = implode(separator: ' · ', array: $parts);
 		}
 
 		$widget = (new ReportSectionWidget())->head(section: $section, source: $source);
 		$widget['subtitle'] = $subtitle;
 		return ['widget' => $widget, 'data' => (new ReportSeriesForecast(section: $section))->apply(data: $data, period: $period)];
 	}//end resolvedSection()
+
+	/**
+	 * The period a section names: empty for a section counted without a date window, which is not limited to it.
+	 *
+	 * @param array<string, mixed> $template The template.
+	 * @param array<string, mixed> $section  The section.
+	 * @param ReportPeriod         $period   The period.
+	 *
+	 * @return string
+	 *
+	 * @spec openspec/specs/rapportage-bi-export/spec.md
+	 */
+	private function periodLabel(array $template, array $section, ReportPeriod $period): string {
+		if (ReportDateWindow::hasNoWindow(template: $template, section: $section) === true) {
+			return '';
+		}
+
+		return $period->label();
+	}//end periodLabel()
 
 	/**
 	 * A section's data: counted over the audit trail or over stored objects, as its source says.
