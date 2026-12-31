@@ -384,6 +384,26 @@ final class ObjectGrantResolverGoldenTest extends TestCase {
 	}//end testARevokedGrantDeniesOnTheNextDecisionWithoutWaiting()
 
 	/**
+	 * An owner invites a user on one private object: that user reads it, and the other objects
+	 * of the same schema, which have folders but no share for the user, stay out of reach.
+	 *
+	 * @spec openspec/specs/object-level-sharing/spec.md#scenario-an-invited-user-reaches-one-object-and-not-its-siblings
+	 *
+	 * @return void
+	 */
+	public function testAnInvitedUserReachesOneObjectAndNotItsSiblings(): void {
+		$resolver = $this->resolver(
+			fn (int $type): array => $type === IShare::TYPE_USER ? [$this->share(self::UUID_A, Constants::PERMISSION_READ)] : []
+		);
+
+		$this->assertTrue($resolver->isGranted(new GrantLookup('alice', self::UUID_A), 'read'));
+		$this->assertSame([self::UUID_A => Constants::PERMISSION_READ], $resolver->grantedObjectUuids('alice'));
+
+		$this->assertFalse($resolver->isGranted(new GrantLookup('alice', self::UUID_B), 'read'));
+		$this->assertFalse($resolver->isGranted(new GrantLookup('alice', self::UUID_C), 'read'));
+	}//end testAnInvitedUserReachesOneObjectAndNotItsSiblings()
+
+	/**
 	 * A principal granted only read can read the object and is refused every other action.
 	 *
 	 * @spec openspec/specs/object-level-sharing/spec.md#scenario-a-read-only-recipient-is-refused-the-action
