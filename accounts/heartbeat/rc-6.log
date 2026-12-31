@@ -2383,3 +2383,5 @@ pat-check rc as=Rubenclaude-conduction expected=Rubenclaude-conduction pat=prese
 - 2026-12-30T01:36:52Z rc-6 run-end 33m reason:other: review queue left only conflicts or siblings' claims; a git push to another repo's PR branch was refused by the safety check, and the open story needed a rework too big for the time left stories:ConductionNL/shillinq#4373
 2026-12-30T07:03:47Z rc-6 start
 pat-check rc as=Rubenclaude-conduction expected=Rubenclaude-conduction verdict=NO-GRAPHQL
+2026-12-31T23:02:56Z rc-6 start
+pat-check rc as=Rubenclaude-conduction expected=Rubenclaude-conduction verdict=NO-GRAPHQL config skill:yes reviewskill:no
