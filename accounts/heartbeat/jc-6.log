@@ -1562,3 +1562,5 @@ pat-check jc as=juanclaude-conduction expected=juanclaude-conduction pat=present
 - 2026-12-30T22:39:19Z jc-6 run-end 39m reason:other: review queue emptied for what fit; remaining items claimed by siblings or too large (openregister#22120, about 2,600 lines, left for a fresh run) stories:ConductionNL/thematiq#3757
 2026-12-31T02:28:14Z jc-6 end ConductionNL/thematiq#3757 three coverage slices opened (PRs #4444 #4445 #4448); approved portaliq#6001, integriq#6099, shillinq#5267, learniq#4428; relabelled thematiq#4363 in-review
 - 2026-12-31T02:28:14Z jc-6 run-end 34m reason:other: review queue emptied (two PRs claimed by siblings); three coverage slices pushed and slice locks released stories:ConductionNL/thematiq#3757,ConductionNL/thematiq#4363
+2026-12-31T07:00:08Z jc-6 start
+pat-check jc as=juanclaude-conduction expected=juanclaude-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
