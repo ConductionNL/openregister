@@ -2280,6 +2280,9 @@ pat-check cc as=ClaudiaCodeConduction expected=ClaudiaCodeConduction pat=present
 2026-12-31T05:41:47Z cc-1 start pat-check cc as=ClaudiaCodeConduction expected=ClaudiaCodeConduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
 - 2026-12-31T05:53:02Z cc-1 run-end 28m reason:other: sandbox had no stack, postgres or newman for the held story; review queue items were taken by other workers stories:ConductionNL/integriq#5385
 2026-12-31T05:47:27Z cc-2 start pat-check cc as=ClaudiaCodeConduction expected=ClaudiaCodeConduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+- 2026-12-31T06:02:01Z cc-4 start pat-check cc as=ClaudiaCodeConduction expected=ClaudiaCodeConduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+- 2026-12-31T06:22:22Z cc-4 end ConductionNL/pipelinq#6584 PR #6717 (berichtenbox encryption slice); dossiq#11016 and pipelinq#6584 not-built findings posted; reviews integriq#6133 and shillinq#5324 approved
+- 2026-12-31T06:22:22Z cc-4 run-end 27m reason:other: remaining listed coverage scenarios are not built in code or browser-only; findings posted stories:ConductionNL/pipelinq#6584,ConductionNL/dossiq#11016
 - 2026-12-31T06:16:02Z cc-2 run-end 28m reason:other: review queue emptied and coverage slices mined out stories:ConductionNL/pipelinq#6584,ConductionNL/dossiq#11016
 2026-12-31T06:05:12Z cc-7 end ConductionNL/integriq#5385 ran the github-issues collection on PostgreSQL: inbound still fails (no_edge_to_status, written.caseType empty); 11 reviews posted
 - 2026-12-31T06:05:12Z cc-7 run-end 43m reason:other: 45 minutes used stories:ConductionNL/integriq#5385
