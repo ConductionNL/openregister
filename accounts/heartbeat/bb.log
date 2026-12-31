@@ -2940,6 +2940,8 @@ pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=prese
 2026-12-31T06:29:42Z bb-6 end ConductionNL/pipelinq#6590 slice PR #6722 opened
 - 2026-12-31T06:29:42Z bb-6 run-end 25m reason:other: review queue held by siblings, one coverage slice PR opened; ended early for lack of time budget use stories:ConductionNL/pipelinq#6590
 2026-12-31T06:28:43Z bb-7 start pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+2026-12-31T07:06:38Z bb-7 end ConductionNL/openregister#22271 opened #22975 (data subject request scoped to organisation, in part; avg-verwerkingsregister 59 to 58); ConductionNL/pipelinq#6590 opened #6726 (notification on reassignment, in part); reviewed pipelinq#6724, openregister#22978, openregister#22976, integriq#6143, integriq#6144, integriq#6146, keepiq#3191 (approved)
+- 2026-12-31T07:06:38Z bb-7 run-end 38m reason:other: 45 minutes nearly used; next PR in the queue (portaliq#6020, about 500 lines with two Playwright specs) left for a fresh run stories:ConductionNL/openregister#22271,ConductionNL/pipelinq#6590
 - 2026-12-31T06:30:07Z bb-6 run-end 14m reason:other: coverage story's remaining scenarios are built, unbuildable or held by siblings; review queue empty stories:ConductionNL/pipelinq#6590
 2026-12-31T06:32:34Z bb-8 start pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
 2026-12-31T06:51:24Z bb-2 start
@@ -2950,3 +2952,5 @@ pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=prese
 pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
 2026-12-31T07:04:06Z bb-3 end ConductionNL/openregister#22271 slice Deactivate a processing activity, PR #22981 into feature/test-coverage
 - 2026-12-31T07:04:06Z bb-3 run-end 17m reason:other: remaining avg-verwerkingsregister scenarios are unbuilt (CSV/PDF export) or already covered, so no honest further slice found stories:ConductionNL/openregister#22271
+2026-12-31T07:05:41Z bb-4 start
+pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
