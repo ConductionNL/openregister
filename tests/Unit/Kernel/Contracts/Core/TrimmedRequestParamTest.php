@@ -7,7 +7,7 @@
  * SPDX-FileCopyrightText: 2026 Conduction B.V.
  *
  * @category Tests
- * @package  OCA\OpenRegister\Tests\Unit\Controller\Support
+ * @package  OCA\OpenRegister\Tests\Unit\Kernel\Contracts\Core
  *
  * @author    Conduction Development Team <info@conduction.nl>
  * @copyright 2026 Conduction B.V.
@@ -23,9 +23,9 @@ declare(strict_types=1);
 // phpcs:disable PEAR.Commenting.FunctionComment.Missing -- arrange/act/assert PHPUnit conventions.
 // phpcs:disable CustomSniffs.Functions.NamedParameters.RequireNamedParameters -- PHPUnit assertion helpers use positional args.
 
-namespace OCA\OpenRegister\Tests\Unit\Controller\Support;
+namespace OCA\OpenRegister\Tests\Unit\Kernel\Contracts\Core;
 
-use OCA\OpenRegister\Controller\Support\TrimmedRequestParam;
+use OCA\OpenRegister\Kernel\Contracts\Core\TrimmedRequestParam;
 use OCP\IRequest;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
@@ -33,7 +33,7 @@ use PHPUnit\Framework\TestCase;
 /**
  * A request parameter read as trimmed, non-empty text.
  */
-#[CoversClass(\OCA\OpenRegister\Controller\Support\TrimmedRequestParam::class)]
+#[CoversClass(\OCA\OpenRegister\Kernel\Contracts\Core\TrimmedRequestParam::class)]
 class TrimmedRequestParamTest extends TestCase {
 	private function request(array $params): IRequest {
 		$request = $this->createMock(IRequest::class);
@@ -52,5 +52,12 @@ class TrimmedRequestParamTest extends TestCase {
 		$this->assertNull(TrimmedRequestParam::read($request, 'number'));
 		$this->assertNull(TrimmedRequestParam::read($request, 'list'));
 		$this->assertNull(TrimmedRequestParam::read($request, 'missing'));
+	}
+
+	public function testTheFormerNameStillReads(): void {
+		$former = 'OCA\\OpenRegister\\Controller\\Support\\TrimmedRequestParam';
+
+		$this->assertTrue(class_exists($former));
+		$this->assertSame('x', $former::read($this->request(['q' => ' x ']), 'q'));
 	}
 }
