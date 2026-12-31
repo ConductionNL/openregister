@@ -42,6 +42,7 @@ use PHPUnit\Framework\TestCase;
 #[UsesClass(\OCA\OpenRegister\Service\Schemas\RandomSequenceCode::class)]
 #[UsesClass(\OCA\OpenRegister\Service\Schemas\GeneratedIdentifierException::class)]
 #[UsesClass(\OCA\OpenRegister\Service\Schemas\PropertyVocabularyException::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Schemas\SequenceDraw::class)]
 final class GeneratedIdentifierRandomDeclarationTest extends TestCase {
 
 	/**

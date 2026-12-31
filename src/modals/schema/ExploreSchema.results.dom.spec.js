@@ -1,4 +1,4 @@
-/**
+/*!
  * The explore schema modal's analysis results as rendered: the issues and
  * recommendations of an existing property, its sample values, the filters,
  * the pagination and the selection footer.
@@ -7,6 +7,7 @@
  * @license EUPL-1.2
  * @copyright 2026 Conduction B.V.
  */
+
 import { flushPromises, mount } from '@vue/test-utils'
 import ExploreSchema from './ExploreSchema.vue'
 

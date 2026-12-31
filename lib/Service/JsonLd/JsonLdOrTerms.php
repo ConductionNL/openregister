@@ -28,7 +28,7 @@ declare(strict_types=1);
 namespace OCA\OpenRegister\Service\JsonLd;
 
 /**
- * The `or:` terms of a JSON-LD document: escaped data keys, lifted `@self` metadata and pagination.
+ * The `or:` terms of a JSON-LD document: escaped data keys, and lifted `@self` metadata.
  *
  * @spec openspec/specs/json-ld-output/spec.md
  */
@@ -41,19 +41,6 @@ final class JsonLdOrTerms {
 	 * @var string
 	 */
 	public const RAW_PREFIX = 'or:raw#';
-
-	/**
-	 * Pagination keys of an `index()` result and the `or:` term each is
-	 * emitted under, in emission order.
-	 *
-	 * @var array<string, string>
-	 */
-	private const PAGINATION_TERMS = [
-		'total' => 'or:total',
-		'page' => 'or:page',
-		'pages' => 'or:pages',
-		'limit' => 'or:limit',
-	];
 
 	/**
 	 * The data properties of a rendered object: `@self` dropped (it is lifted
@@ -130,87 +117,4 @@ final class JsonLdOrTerms {
 	private function isReservedKey(int|string $key): bool {
 		return is_string($key) === true && str_starts_with($key, '@') === true;
 	}//end isReservedKey()
-
-	/**
-	 * The pagination terms of a paginated result, in emission order, with `or:next` last when there is a next page.
-	 *
-	 * @param array<string, mixed> $paginatedResult The `index()` result.
-	 *
-	 * @return array<string, mixed> The `or:` terms the result carries.
-	 *
-	 * @spec openspec/specs/json-ld-output/spec.md
-	 */
-	public function pagination(array $paginatedResult): array {
-		$terms = [];
-		foreach (self::PAGINATION_TERMS as $key => $term) {
-			if (array_key_exists($key, $paginatedResult) === true) {
-				$terms[$term] = $paginatedResult[$key];
-			}
-		}
-
-		$next = $this->nextLink(paginatedResult: $paginatedResult);
-		if ($next !== null) {
-			$terms['or:next'] = $next;
-		}
-
-		return $terms;
-	}//end pagination()
-
-	/**
-	 * The `or:next` page URL of a paginated result, when there is a next page.
-	 *
-	 * @param array<string, mixed> $paginatedResult The paginated result.
-	 *
-	 * @return string|null The next-page URL, or null when on the last page.
-	 */
-	private function nextLink(array $paginatedResult): ?string {
-		// Honour a server-provided next link if present.
-		if (isset($paginatedResult['next']) === true && is_string($paginatedResult['next']) === true) {
-			return $paginatedResult['next'];
-		}
-
-		$page  = ($paginatedResult['page'] ?? null);
-		$pages = ($paginatedResult['pages'] ?? null);
-		if ($this->hasNextPage(page: $page, pages: $pages) === false) {
-			return null;
-		}
-
-		// Derive next-page URL from the current request URI when available.
-		return $this->nextPageUrl(current: ($paginatedResult['@self']['self'] ?? null), page: $page);
-	}//end nextLink()
-
-	/**
-	 * Whether integer pagination values say there is a page after this one.
-	 *
-	 * @param mixed $page  The current page.
-	 * @param mixed $pages The page count.
-	 *
-	 * @return bool True when both are integers and the page is before the last.
-	 *
-	 * @psalm-assert-if-true int $page
-	 */
-	private function hasNextPage(mixed $page, mixed $pages): bool {
-		return is_int($page) === true && is_int($pages) === true && $page < $pages;
-	}//end hasNextPage()
-
-	/**
-	 * Append `_page={page + 1}` to the current request URI.
-	 *
-	 * @param mixed $current The current request URI, if known.
-	 * @param int   $page    The current page.
-	 *
-	 * @return string|null The next-page URL, or null without a current URI.
-	 */
-	private function nextPageUrl(mixed $current, int $page): ?string {
-		if (is_string($current) === false || $current === '') {
-			return null;
-		}
-
-		$separator = '?';
-		if (str_contains($current, '?') === true) {
-			$separator = '&';
-		}
-
-		return $current . $separator . '_page=' . ($page + 1);
-	}//end nextPageUrl()
 }//end class

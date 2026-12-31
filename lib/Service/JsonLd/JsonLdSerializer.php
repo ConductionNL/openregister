@@ -72,11 +72,13 @@ class JsonLdSerializer implements JsonLdSerializerInterface {
 	 * @param JsonLdContextService     $contextService The context-document service.
 	 * @param IURLGenerator            $urlGenerator   The URL generator (for the document IRI fallback).
 	 * @param RelatedDocumentIris|null $related        Resolves related-object UUIDs to document IRIs; without it relation values stay as stored.
+	 * @param JsonLdPaginationTerms    $pagination     Adds the pagination terms and the next link to a collection.
 	 */
 	public function __construct(
 		private readonly JsonLdContextService $contextService,
 		private readonly IURLGenerator $urlGenerator,
 		private readonly ?RelatedDocumentIris $related = null,
+		private readonly JsonLdPaginationTerms $pagination = new JsonLdPaginationTerms(),
 	) {
 	}//end __construct()
 
@@ -140,8 +142,7 @@ class JsonLdSerializer implements JsonLdSerializerInterface {
 			'@graph' => $graph,
 		];
 
-		// Pagination metadata under or: terms (keeps the document valid JSON-LD).
-		return $document + (new JsonLdOrTerms())->pagination(paginatedResult: $paginatedResult);
+		return $this->pagination->applyTo(document: $document, paginatedResult: $paginatedResult);
 	}//end serializeCollectionIn()
 
 	/**
@@ -291,15 +292,30 @@ class JsonLdSerializer implements JsonLdSerializerInterface {
 
 		$uuids = [];
 		foreach (JsonLdRelationProperties::of(schema: $target->schema) as $property) {
-			foreach ($renderedObjects as $rendered) {
-				foreach ($this->references(value: ($rendered[$property] ?? null)) as $uuid) {
-					$uuids[$uuid] = true;
-				}
-			}
+			$uuids += $this->referencedUuids(renderedObjects: $renderedObjects, property: $property);
 		}
 
 		return $this->related->of(uuids: array_keys($uuids));
 	}//end relatedIris()
+
+	/**
+	 * The candidate UUIDs one relation property names across the rendered objects.
+	 *
+	 * @param array<int|string, array<string, mixed>> $renderedObjects The rendered objects.
+	 * @param string                                  $property        The relation property.
+	 *
+	 * @return array<string, true> The UUIDs as keys.
+	 */
+	private function referencedUuids(array $renderedObjects, string $property): array {
+		$uuids = [];
+		foreach ($renderedObjects as $rendered) {
+			foreach ($this->references(value: ($rendered[$property] ?? null)) as $uuid) {
+				$uuids[$uuid] = true;
+			}
+		}
+
+		return $uuids;
+	}//end referencedUuids()
 
 	/**
 	 * The candidate UUIDs in a relation value: its strings that are not absolute IRIs.

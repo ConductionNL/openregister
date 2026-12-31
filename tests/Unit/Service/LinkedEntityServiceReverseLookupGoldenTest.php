@@ -25,6 +25,8 @@ use OCA\OpenRegister\Service\LinkedEntityIntegrations;
 use OCA\OpenRegister\Service\LinkedEntityMappers;
 use OCA\OpenRegister\Service\LinkedEntityService;
 use OCA\OpenRegister\Service\Object\PermissionHandler;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
@@ -35,19 +37,18 @@ use Psr\Log\LoggerInterface;
  * Records the results, the magic-table queries, the deep-link lookups and the
  * warnings, per case, in fixtures/linked-entity-reverse-lookup-golden.json.
  * Set UPDATE_GOLDEN=1 to rewrite it.
- *
- * @covers \OCA\OpenRegister\Service\LinkedEntityService
- * @covers \OCA\OpenRegister\Service\LinkedEntityLookup
- * @uses   \OCA\OpenRegister\Db\Schema
- * @uses   \OCA\OpenRegister\Db\ObjectEntity
- * @uses \OCA\OpenRegister\Db\Schema\ConfigurationEntryRules
- * @uses \OCA\OpenRegister\Db\Schema\ConfigurationValidator
- * @uses \OCA\OpenRegister\Db\Schema\ConfigurationValueRules
- * @uses \OCA\OpenRegister\Db\Schema\LinkedTypesRule
- * @uses \OCA\OpenRegister\Service\LinkedEntityIntegrations
- * @uses \OCA\OpenRegister\Service\LinkedEntityMappers
- * @uses   \OCA\OpenRegister\Service\Object\PermissionCheckOptions
  */
+#[CoversClass(\OCA\OpenRegister\Service\LinkedEntityService::class)]
+#[CoversClass(\OCA\OpenRegister\Service\LinkedEntityLookup::class)]
+#[UsesClass(\OCA\OpenRegister\Db\Schema::class)]
+#[UsesClass(\OCA\OpenRegister\Db\ObjectEntity::class)]
+#[UsesClass(\OCA\OpenRegister\Db\Schema\ConfigurationEntryRules::class)]
+#[UsesClass(\OCA\OpenRegister\Db\Schema\ConfigurationValidator::class)]
+#[UsesClass(\OCA\OpenRegister\Db\Schema\ConfigurationValueRules::class)]
+#[UsesClass(\OCA\OpenRegister\Db\Schema\LinkedTypesRule::class)]
+#[UsesClass(\OCA\OpenRegister\Service\LinkedEntityIntegrations::class)]
+#[UsesClass(\OCA\OpenRegister\Service\LinkedEntityMappers::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Object\PermissionCheckOptions::class)]
 class LinkedEntityServiceReverseLookupGoldenTest extends TestCase {
 
 	public static function cases(): array {

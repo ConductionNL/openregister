@@ -13,21 +13,22 @@ use OCA\OpenRegister\Db\Schema;
 use OCA\OpenRegister\Service\Decision\ReviewAnnotationValidator;
 use OCA\OpenRegister\Service\Decision\ReviewDeclarationException;
 use OCA\OpenRegister\Service\Decision\ReviewPolicy;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 
 /**
  * `x-openregister-review` survives a schema save and is refused when it says
  * something the ownership rule cannot honour (REQ-ROD-001, task 1.1).
  *
- * @covers \OCA\OpenRegister\Service\Decision\ReviewAnnotationValidator
- * @covers \OCA\OpenRegister\Service\Decision\ReviewDeclarationException
- * @uses   \OCA\OpenRegister\Service\Decision\ReviewPolicy
- *
  * @spec openspec/specs/entity-relation-grondslagen/spec.md#requirement-a-reviewers-decision-is-changed-only-by-that-reviewer-or-a-supervisor-req-rod-001
- * @uses \OCA\OpenRegister\Db\Schema
- * @uses \OCA\OpenRegister\Db\Schema\ConfigurationEntryRules
- * @uses \OCA\OpenRegister\Db\Schema\ConfigurationValidator
  */
+#[CoversClass(\OCA\OpenRegister\Service\Decision\ReviewAnnotationValidator::class)]
+#[CoversClass(\OCA\OpenRegister\Service\Decision\ReviewDeclarationException::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Decision\ReviewPolicy::class)]
+#[UsesClass(\OCA\OpenRegister\Db\Schema::class)]
+#[UsesClass(\OCA\OpenRegister\Db\Schema\ConfigurationEntryRules::class)]
+#[UsesClass(\OCA\OpenRegister\Db\Schema\ConfigurationValidator::class)]
 class SchemaReviewAnnotationTest extends TestCase {
 
 	/**

@@ -26,15 +26,15 @@ namespace OCA\OpenRegister\Tests\Unit\Service\Rbac;
 use OCA\OpenRegister\Kernel\Contracts\Core\ConsumerTokenGrantBinderInterface;
 use OCA\OpenRegister\Service\Rbac\TokenGrant;
 use OCA\OpenRegister\Service\Rbac\TokenGrantSource;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use RuntimeException;
 
-/**
- * @covers \OCA\OpenRegister\Service\Rbac\TokenGrantSource
- * @uses   \OCA\OpenRegister\Service\Rbac\TokenGrant
- * @uses   \OCA\OpenRegister\Service\Rbac\TokenGrantReach
- * @uses   \OCA\OpenRegister\Service\Rbac\TokenGrantTerms
- */
+#[CoversClass(\OCA\OpenRegister\Service\Rbac\TokenGrantSource::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Rbac\TokenGrant::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Rbac\TokenGrantReach::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Rbac\TokenGrantTerms::class)]
 class TokenGrantSourceTest extends TestCase {
 
 	public function testAFreshSourceIsUnboundAndHoldsNoGrant(): void {

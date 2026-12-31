@@ -1,4 +1,4 @@
-/**
+/*!
  * The Tables page's bulk edit (tables-bulk-jobs-and-file-search, task 2.1):
  * which properties "Change a field" offers, and the list query "Select all N
  * matching" hands to the bulk job.

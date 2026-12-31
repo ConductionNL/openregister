@@ -19,7 +19,7 @@
  *
  * @link https://www.OpenRegister.app
  *
- * @spec openspec/changes/archive/2026-12-06-object-actions-declared-and-run/specs/object-actions/spec.md#requirement-two-built-in-nodes-cover-transitions-and-linked-objects
+ * @spec openspec/specs/object-actions/spec.md#requirement-two-built-in-nodes-cover-transitions-and-linked-objects
  */
 
 declare(strict_types=1);
@@ -35,7 +35,7 @@ use RuntimeException;
 /**
  * Which object an item is, and that object read back as a lookup.
  *
- * @spec openspec/changes/archive/2026-12-06-object-actions-declared-and-run/specs/object-actions/spec.md#requirement-two-built-in-nodes-cover-transitions-and-linked-objects
+ * @spec openspec/specs/object-actions/spec.md#requirement-two-built-in-nodes-cover-transitions-and-linked-objects
  */
 final class LinkSubjects {
 
@@ -60,7 +60,7 @@ final class LinkSubjects {
 	 *
 	 * @throws RuntimeException When the item names no object.
 	 *
-	 * @spec openspec/changes/archive/2026-12-06-object-actions-declared-and-run/specs/object-actions/spec.md#requirement-two-built-in-nodes-cover-transitions-and-linked-objects
+	 * @spec openspec/specs/object-actions/spec.md#requirement-two-built-in-nodes-cover-transitions-and-linked-objects
 	 */
 	public function subjectOf(array $json): array {
 		$self = (array)($json['@self'] ?? []);
@@ -98,7 +98,7 @@ final class LinkSubjects {
 	 *
 	 * @throws RuntimeException When the object no longer exists.
 	 *
-	 * @spec openspec/changes/archive/2026-12-06-object-actions-declared-and-run/specs/object-actions/spec.md#requirement-two-built-in-nodes-cover-transitions-and-linked-objects
+	 * @spec openspec/specs/object-actions/spec.md#requirement-two-built-in-nodes-cover-transitions-and-linked-objects
 	 */
 	public function sourceOf(array $json, ObjectOperationsInterface $objects): ObjectEntity {
 		$subject = $this->subjectOf(json: $json);

@@ -31,7 +31,7 @@ Unlocks: joins between objects, OPTIONAL, UNION, MINUS, FILTER, BIND, VALUES, cr
 
 - [x] C.1 `MagicQueryPlan` nodes (`Scan`, `Join`, `LeftJoin`, `Union`, `Minus`, `Filter`, `Extend`, `Values`, `Project`, `Sort`, `Slice`, `Distinct`) and `MagicMapper::executePlan()` compiling a plan to one SQL statement; every `Scan` carries `rbacRowPredicateSql`, the organisation boundary, `_deleted` and the caller's visible columns (REQ-SEA-003, REQ-SAC-001). 4 pt
 - [ ] C.2 `searchObjects` compiles its flat query into a one-`Scan` plan and runs through the same executor; existing list tests stay green (REQ-SEA-003). 2 pt
-- [ ] C.3 `Join` on relation columns across registers, extending today's `_union_register_id` union (REQ-SEA-003). 1 pt
+- [x] C.3 `Join` on relation columns across registers, extending today's `_union_register_id` union (REQ-SEA-003). 1 pt
 - [ ] C.4 1M-object fixture and timing harness; freeze pattern cap and timeout defaults from measurements. 1 pt
 
 ## Lane D: engine extension X4 and X5, unpivot and nested expansion (7 points)

@@ -50,19 +50,19 @@ use OCP\Files\File;
 use OCP\Files\Folder;
 use OCP\Files\IRootFolder;
 use OCP\Files\NotFoundException;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\NullLogger;
 
-/**
- * @covers \OCA\OpenRegister\Service\Export\ExportRunRecorder
- * @covers \OCA\OpenRegister\Db\ExportRun
- * @uses \OCA\OpenRegister\Db\TypedFieldsJson
- * @uses \OCA\OpenRegister\Kernel\Contracts\ListQuery
- * @uses \OCA\OpenRegister\Service\Export\ExportRunContent
- * @uses \OCA\OpenRegister\Service\Export\ExportRunFile
- * @uses \OCA\OpenRegister\Service\Export\ExportRunOrigin
- * @uses \OCA\OpenRegister\Service\Export\ExportRunViewer
- */
+#[CoversClass(\OCA\OpenRegister\Service\Export\ExportRunRecorder::class)]
+#[CoversClass(\OCA\OpenRegister\Db\ExportRun::class)]
+#[UsesClass(\OCA\OpenRegister\Db\TypedFieldsJson::class)]
+#[UsesClass(\OCA\OpenRegister\Kernel\Contracts\ListQuery::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Export\ExportRunContent::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Export\ExportRunFile::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Export\ExportRunOrigin::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Export\ExportRunViewer::class)]
 class ExportRunRecorderTest extends TestCase {
 
 	/**

@@ -47,7 +47,7 @@ use Psr\Log\NullLogger;
 /**
  * A preview of renaming `omschrijving` lists the saved view that sorts on it, next to the sample.
  *
- * @spec openspec/changes/archive/2026-12-05-modelling-rename-without-loss/tasks.md#1.2
+ * @spec openspec/specs/schema-migration/spec.md
  */
 #[CoversClass(\OCA\OpenRegister\Controller\SchemaMigrationController::class)]
 #[UsesClass(\OCA\OpenRegister\Controller\Support\RetentionPlatform::class)]
@@ -58,6 +58,11 @@ use Psr\Log\NullLogger;
 #[UsesClass(\OCA\OpenRegister\Service\Schema\MigrationRequest::class)]
 #[UsesClass(\OCA\OpenRegister\Db\Schema::class)]
 #[UsesClass(\OCA\OpenRegister\AppInfo\ClassAliasMap::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Controller\Support\RequestIntParam::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Controller\Support\SchemaMigrationActions::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Controller\Support\SchemaMigrationInput::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Controller\Support\SchemaRunReads::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Service\Schema\NameAtPath::class)]
 class SchemaMigrationControllerRenameWarningsTest extends TestCase {
 
 	public function testThePreviewListsTheSavedViewThatNamesTheRenamedProperty(): void {

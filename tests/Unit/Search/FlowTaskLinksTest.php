@@ -31,6 +31,7 @@ use RuntimeException;
 #[CoversClass(\OCA\OpenRegister\Search\FlowTaskLinks::class)]
 #[CoversMethod(\OCA\OpenRegister\Search\FlowTaskEntries::class, 'heading')]
 #[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Search\FlowTaskEntries::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\AppInfo\ClassAliasMap::class)]
 class FlowTaskLinksTest extends TestCase {
 
 	/**

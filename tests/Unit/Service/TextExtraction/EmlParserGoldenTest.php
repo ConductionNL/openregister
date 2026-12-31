@@ -53,6 +53,8 @@ use ZBateson\MailMimeParser\MailMimeParser;
 #[UsesClass(\OCA\OpenRegister\Files\Service\TextExtraction\EmlHeaderParser::class)]
 #[UsesClass(\OCA\OpenRegister\Files\Service\TextExtraction\EmlStructure::class)]
 #[UsesClass(\OCA\OpenRegister\Files\Service\TextExtraction\EmlHeaderReader::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\AppInfo\ClassAliasMap::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Files\Service\TextExtraction\EmlAttachmentReader::class)]
 class EmlParserGoldenTest extends TestCase {
 
 	private const FIXTURE = __DIR__ . '/fixtures/eml-parser-golden.json';

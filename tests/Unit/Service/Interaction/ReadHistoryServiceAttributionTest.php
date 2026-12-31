@@ -28,18 +28,19 @@ use OCA\OpenRegister\Service\Interaction\ProcessingListRead;
 use OCA\OpenRegister\Service\Interaction\ReadHistoryService;
 use OCA\OpenRegister\Kernel\Contracts\AppSettingsInterface;
 use OCA\OpenRegister\Kernel\Contracts\Compliance\ProcessingReadLogInterface;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Container\ContainerInterface;
 use Psr\Log\LoggerInterface;
 
 /**
  * One case per attribution branch of a listed row, plus the blank-uid lens.
- *
- * @covers \OCA\OpenRegister\Service\Interaction\ReadHistoryService
- * @uses \OCA\OpenRegister\Db\ObjectEntity
- * @uses \OCA\OpenRegister\Service\Interaction\ProcessingListRead
- * @uses \OCA\OpenRegister\Kernel\Contracts\Compliance\ProcessingRead
  */
+#[CoversClass(\OCA\OpenRegister\Service\Interaction\ReadHistoryService::class)]
+#[UsesClass(\OCA\OpenRegister\Db\ObjectEntity::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Interaction\ProcessingListRead::class)]
+#[UsesClass(\OCA\OpenRegister\Kernel\Contracts\Compliance\ProcessingRead::class)]
 class ReadHistoryServiceAttributionTest extends TestCase {
 
 	/**

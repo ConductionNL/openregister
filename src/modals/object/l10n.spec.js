@@ -1,7 +1,8 @@
-/**
+/*!
  * SPDX-License-Identifier: EUPL-1.2
  * SPDX-FileCopyrightText: 2026 Conduction B.V.
  */
+
 import { n, t } from './l10n.js'
 
 // The object dialogs render translated text as text, so values are filled in as they are.

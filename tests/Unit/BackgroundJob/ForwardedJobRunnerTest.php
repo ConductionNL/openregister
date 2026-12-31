@@ -33,6 +33,7 @@ use Psr\Log\LoggerInterface;
 #[UsesClass(\OCA\OpenRegister\BackgroundJob\Support\ActorForwardingServices::class)]
 #[UsesClass(\OCA\OpenRegister\Service\Deferral\DeferredListenerContext::class)]
 #[UsesClass(\OCA\OpenRegister\Service\Deferral\DeferredEntryStore::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\BackgroundJob\Support\OrganisationDriftLog::class)]
 class ForwardedJobRunnerTest extends TestCase {
 	private IUserSession&MockObject $userSession;
 	private IUserManager&MockObject $userManager;

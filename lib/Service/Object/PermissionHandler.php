@@ -712,7 +712,7 @@ class PermissionHandler implements PermissionHandlerInterface, ObjectAccessInter
 	 *
 	 * @return bool The verdict after elevation; without an elevation port the person's own verdict stands.
 	 *
-	 * @spec openspec/changes/archive/2026-12-06-object-actions-declared-and-run/specs/declared-actions/spec.md#requirement-elevation-is-declared-scoped-and-attributed
+	 * @spec openspec/specs/declared-actions/spec.md#requirement-elevation-is-declared-scoped-and-attributed
 	 */
 	private function elevated(bool $verdict, PermissionAsk $ask): bool {
 		if ($verdict === true || $ask->register === null || $ask->register === '') {
@@ -3099,7 +3099,7 @@ class PermissionHandler implements PermissionHandlerInterface, ObjectAccessInter
 	 *
 	 * @throws \OCA\OpenRegister\Exception\ObjectStateWriteException When the object is archived or frozen.
 	 *
-	 * @spec openspec/changes/archive/2026-12-05-object-archive-state/specs/object-lifecycle/spec.md#requirement-file-writes-honour-the-frozen-and-archived-marker-req-oas-007
+	 * @spec openspec/specs/object-lifecycle/spec.md#requirement-file-writes-honour-the-frozen-and-archived-marker-req-oas-007
 	 */
 	#[\Override]
 	public function assertFileWritable(ObjectEntity $object): void {
@@ -3504,7 +3504,7 @@ class PermissionHandler implements PermissionHandlerInterface, ObjectAccessInter
 	 *
 	 * @return bool True when the object falls outside the grant's rows.
 	 *
-	 * @spec openspec/changes/archive/2026-12-05-scoped-api-tokens/tasks.md#1-1d
+	 * @spec openspec/specs/auth-system/spec.md
 	 */
 	private function tokenRowConditionRefuses(?array $match, GroupRuleRequest $request): bool {
 		if ($match === null || $request->objectData === null) {
@@ -3523,7 +3523,7 @@ class PermissionHandler implements PermissionHandlerInterface, ObjectAccessInter
 	 *
 	 * @return bool True when the envelope falls outside the condition.
 	 *
-	 * @spec openspec/changes/archive/2026-12-05-scoped-api-tokens/tasks.md#1-1d
+	 * @spec openspec/specs/auth-system/spec.md
 	 */
 	private function envelopeOutsideMatch(array $match, array $envelope): bool {
 		$matcher = $this->rules->conditionMatcher;
@@ -4055,7 +4055,7 @@ class PermissionHandler implements PermissionHandlerInterface, ObjectAccessInter
 	 * @return bool True when the set is a broadcast
 	 *
 	 * @spec openspec/specs/rbac-scopes/spec.md
-	 * @spec openspec/changes/archive/2026-12-05-notifications-new-notes-and-referrers/tasks.md
+	 * @spec openspec/specs/notificatie-engine/spec.md
 	 */
 	private function isBroadcastReadGroupSet(array $groupIds): bool {
 		return in_array('public', $groupIds, true)
@@ -4327,7 +4327,6 @@ class PermissionHandler implements PermissionHandlerInterface, ObjectAccessInter
 	 *
 	 * @return array<string, mixed>|null The block, with the matrix's rules in it.
 	 *
-	 * @spec openspec/specs/rbac-scopes/spec.md
 	 * @spec openspec/specs/rbac-scopes/spec.md
 	 */
 	private function compileDepartmentMatrix(?array $authorization, Schema $schema): ?array {

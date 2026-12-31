@@ -1,4 +1,4 @@
-/**
+/*!
  * The whole-base import: what the screen sends and how it reads the job.
  *
  * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>

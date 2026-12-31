@@ -42,18 +42,19 @@ use OCP\IL10N;
 use OCP\IURLGenerator;
 use OCP\IUser;
 use OCP\IUserManager;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 
-/**
- * @covers \OCA\OpenRegister\Service\Flow\Nodes\TriggerObjectNode
- * @covers \OCA\OpenRegister\Service\Flow\Nodes\TriggerScheduleNode
- * @covers \OCA\OpenRegister\Service\Flow\Nodes\TriggerManualNode
- * @uses \OCA\OpenRegister\Service\Flow\FlowNextHint
- * @uses \OCA\OpenRegister\Service\Rules\RuleScope
- * @uses \OCA\OpenRegister\Service\Flow\Nodes\FlowNodePresentation
- * @uses \OCA\OpenRegister\Service\Flow\Nodes\TriggerNodeBase
- * @uses \OCA\OpenRegister\Service\Flow\FlowNodeCall
- */
+#[CoversClass(\OCA\OpenRegister\Service\Flow\Nodes\TriggerObjectNode::class)]
+#[CoversClass(\OCA\OpenRegister\Service\Flow\Nodes\TriggerScheduleNode::class)]
+#[CoversClass(\OCA\OpenRegister\Service\Flow\Nodes\TriggerManualNode::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Flow\FlowNextHint::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Rules\RuleScope::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Flow\Nodes\FlowNodePresentation::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Flow\Nodes\TriggerNodeBase::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Flow\FlowNodeCall::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Flow\EventCatalogService::class)]
 class TriggerNodesTest extends TestCase {
 
 	private TriggerObjectNode $object;

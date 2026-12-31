@@ -60,6 +60,7 @@ use Psr\Log\NullLogger;
 #[UsesClass(\OCA\OpenRegister\Service\Query\RelatedRowField::class)]
 #[UsesClass(\OCA\OpenRegister\Service\Query\RelatedRowBoundCondition::class)]
 #[UsesClass(\OCA\OpenRegister\Db\MagicMapper\AliasedRows::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Service\Query\RelatedRowColumnSql::class)]
 class RelatedRowParameterBandGoldenTest extends TestCase {
 
 	/**

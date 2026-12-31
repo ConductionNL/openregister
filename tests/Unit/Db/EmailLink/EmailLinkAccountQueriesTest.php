@@ -26,14 +26,14 @@ use OCA\OpenRegister\Db\EmailLink;
 use OCA\OpenRegister\Db\EmailLink\EmailLinkAccountQueries;
 use OCA\OpenRegister\Tests\Unit\Db\RecordsQueries;
 use OCP\DB\QueryBuilder\IQueryBuilder;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use RuntimeException;
 
-/**
- * @covers \OCA\OpenRegister\Db\EmailLink\EmailLinkAccountQueries
- * @uses   \OCA\OpenRegister\Db\EmailLink
- * @uses \OCA\OpenRegister\AppInfo\ClassAliasMap
- */
+#[CoversClass(\OCA\OpenRegister\Db\EmailLink\EmailLinkAccountQueries::class)]
+#[UsesClass(\OCA\OpenRegister\Db\EmailLink::class)]
+#[UsesClass(\OCA\OpenRegister\AppInfo\ClassAliasMap::class)]
 class EmailLinkAccountQueriesTest extends TestCase {
 	use RecordsQueries;
 

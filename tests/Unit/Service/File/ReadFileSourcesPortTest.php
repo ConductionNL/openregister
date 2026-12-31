@@ -39,6 +39,7 @@ use ReflectionNamedType;
  */
 #[CoversClass(\OCA\OpenRegister\Service\File\ReadFileSources::class)]
 #[UsesClass(\OCA\OpenRegister\AppInfo\ClassAliasMap::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Files\FilesRegistrar::class)]
 final class ReadFileSourcesPortTest extends TestCase {
 
 	public function testTheBundleTakesTheOptionalPort(): void {

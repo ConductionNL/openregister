@@ -36,6 +36,7 @@ interface RawBodyRequest extends IRequest
  */
 #[CoversClass(\OCA\OpenRegister\Notifications\Service\Webhook\CloudEventFormatter::class)]
 #[UsesClass(\OCA\OpenRegister\Notifications\Service\Webhook\CloudEventAttributes::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\AppInfo\ClassAliasMap::class)]
 class CloudEventFormatterCharacterisationTest extends TestCase
 {
 

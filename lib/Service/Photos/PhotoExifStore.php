@@ -24,6 +24,7 @@ namespace OCA\OpenRegister\Service\Photos;
 
 use DateTimeImmutable;
 use OCA\OpenRegister\Migration\Version1Date20261228220000;
+use OCP\DB\Exception;
 use OCP\DB\QueryBuilder\IQueryBuilder;
 use OCP\IDBConnection;
 
@@ -94,8 +95,32 @@ class PhotoExifStore {
 	 * @param string         $json  The EXIF as JSON.
 	 *
 	 * @return void
+	 *
+	 * @throws Exception When the insert fails for another reason than a lost race.
 	 */
 	private function insert(PhotoExifStamp $stamp, string $json): void {
+		try {
+			$this->executeInsert(stamp: $stamp, json: $json);
+		} catch (Exception $exception) {
+			// Two first views of one photo race to insert the same file_id. The other
+			// request stored the same EXIF, so losing the race is not an error.
+			if ($exception->getReason() !== Exception::REASON_UNIQUE_CONSTRAINT_VIOLATION) {
+				throw $exception;
+			}
+		}
+	}//end insert()
+
+	/**
+	 * Insert the row.
+	 *
+	 * @param PhotoExifStamp $stamp The file id and etag
+	 * @param string         $json  The encoded EXIF
+	 *
+	 * @return void
+	 *
+	 * @throws Exception When the insert fails.
+	 */
+	private function executeInsert(PhotoExifStamp $stamp, string $json): void {
 		$insert = $this->db->getQueryBuilder();
 		$insert->insert(Version1Date20261228220000::TABLE)
 			->values(
@@ -107,7 +132,7 @@ class PhotoExifStore {
 				]
 			)
 			->executeStatement();
-	}//end insert()
+	}//end executeInsert()
 
 	/**
 	 * The stored JSON as EXIF; empty when it does not decode to an object.

@@ -12,12 +12,11 @@ declare(strict_types=1);
 namespace OCA\OpenRegister\Tests\Unit\Service\Object;
 
 use OCA\OpenRegister\Service\Object\ObjectCopyIncoming;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 use ReflectionMethod;
 
-/**
- * @covers \OCA\OpenRegister\Service\Object\ObjectCopyIncoming
- */
+#[CoversClass(\OCA\OpenRegister\Service\Object\ObjectCopyIncoming::class)]
 final class ObjectCopyIncomingPropertyListTest extends TestCase {
 
 	/**

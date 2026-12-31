@@ -56,6 +56,8 @@ use OCA\OpenRegister\Kernel\Contracts\ObjectRef;
 #[UsesClass(\OCA\OpenRegister\Service\WriteCause::class)]
 #[UsesClass(\OCA\OpenRegister\Service\ExampleSet\ExampleSetPlannedTargets::class)]
 #[UsesClass(\OCA\OpenRegister\Service\ExampleSet\ExampleSetChangeResolver::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\AppInfo\ClassAliasMap::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Service\ExampleSet\ExampleSetRowValues::class)]
 class ExampleSetChangesGoldenTest extends TestCase {
 	private const FIXTURE = __DIR__.'/fixtures/example-set-changes-golden.json';
 

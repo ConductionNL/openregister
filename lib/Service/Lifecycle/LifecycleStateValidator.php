@@ -271,7 +271,7 @@ final class LifecycleStateValidator {
 	 *
 	 * @return array<int, array{code: string, message: string}> List of errors (empty = valid).
 	 *
-	 * @spec openspec/changes/archive/2026-12-05-object-archive-state/specs/object-lifecycle/spec.md
+	 * @spec openspec/specs/object-lifecycle/spec.md
 	 */
 	private static function freezesObjectErrors(array $block, string $state): array {
 		if (array_key_exists('freezesObject', $block) === false || is_bool($block['freezesObject']) === true) {
@@ -418,21 +418,12 @@ final class LifecycleStateValidator {
 	 * @return array<int, string> The hidden field names.
 	 */
 	private static function hiddenFieldsOf(mixed $block): array {
-		$entries = null;
-		if (is_array($block) === true) {
-			$entries = ($block['fields']['hidden'] ?? null);
+		$entries = [];
+		if (is_array($block) === true && is_array(($block['fields']['hidden'] ?? null)) === true) {
+			$entries = array_values($block['fields']['hidden']);
 		}
 
-		if (is_array($entries) === false) {
-			return [];
-		}
-
-		$hidden = [];
-		foreach ($entries as $entry) {
-			$hidden = array_merge($hidden, self::namedFieldsOf(entry: $entry));
-		}
-
-		return $hidden;
+		return array_merge([], ...array_map(static fn (mixed $entry): array => self::namedFieldsOf(entry: $entry), $entries));
 	}//end hiddenFieldsOf()
 
 	/**

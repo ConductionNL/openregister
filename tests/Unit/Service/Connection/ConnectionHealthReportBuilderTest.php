@@ -32,17 +32,18 @@ use OCA\OpenRegister\Service\Connection\ConnectionHealthReportBuilder;
 use OCA\OpenRegister\Service\Connection\ConnectionRegistryMissingException;
 use OCA\OpenRegister\Service\Connection\ConnectionRegistryReader;
 use OCP\IL10N;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 
 /**
  * Tests for the connection report's content.
- *
- * @covers \OCA\OpenRegister\Service\Connection\ConnectionHealthReportBuilder
- * @covers \OCA\OpenRegister\Service\Connection\ConnectionHealthParts
- * @covers \OCA\OpenRegister\Service\Connection\ConnectionRunWindow
- * @uses   \OCA\OpenRegister\Service\Connection\ConnectionHealthReport
- * @uses \OCA\OpenRegister\Service\Connection\ConnectionRegistryMissingException
  */
+#[CoversClass(\OCA\OpenRegister\Service\Connection\ConnectionHealthReportBuilder::class)]
+#[CoversClass(\OCA\OpenRegister\Service\Connection\ConnectionHealthParts::class)]
+#[CoversClass(\OCA\OpenRegister\Service\Connection\ConnectionRunWindow::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Connection\ConnectionHealthReport::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Connection\ConnectionRegistryMissingException::class)]
 final class ConnectionHealthReportBuilderTest extends TestCase {
 
 	/**

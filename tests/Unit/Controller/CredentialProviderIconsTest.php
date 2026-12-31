@@ -59,6 +59,8 @@ use Psr\Log\LoggerInterface;
 #[UsesClass(\OCA\OpenRegister\Service\Credential\ProviderCatalogue::class)]
 #[UsesClass(\OCA\OpenRegister\Service\Credential\BrokerTokenBinding::class)]
 #[UsesClass(\OCA\OpenRegister\Service\Sharing\SharePrincipalDeriver::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Controller\Support\CredentialProviderListings::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Controller\Support\CredentialServiceParts::class)]
 class CredentialProviderIconsTest extends TestCase {
 
 	/**

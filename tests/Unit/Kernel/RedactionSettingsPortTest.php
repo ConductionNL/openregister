@@ -47,6 +47,8 @@ use ReflectionNamedType;
 #[CoversClass(\OCA\OpenRegister\Files\Service\File\DocumentRedactionServices::class)]
 #[CoversClass(\OCA\OpenRegister\Files\Service\File\DocumentRedactionFormats::class)]
 #[UsesClass(\OCA\OpenRegister\Files\Service\File\DocumentRedactionRecords::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Service\BindingMap::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Service\ContractBindings::class)]
 final class RedactionSettingsPortTest extends TestCase {
 
 	public function testConfigurationBindsThePortToTheFileSettingsHandler(): void {

@@ -38,21 +38,26 @@ use OCA\OpenRegister\Service\Sharing\AccessLinkSubject;
 use OCP\IUser;
 use OCP\IUserManager;
 use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\NullLogger;
 use RuntimeException;
 
 #[CoversClass(\OCA\OpenRegister\Files\Service\Sharing\AccessLinkViewReader::class)]
-#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Contract\SearchOptions::class)]
-#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Db\AccessLink::class)]
-#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Db\ObjectEntity::class)]
-#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Db\Schema::class)]
-#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Files\Service\Sharing\AccessLinkProjector::class)]
-#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Files\Service\Sharing\AccessLinkReaderSources::class)]
-#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Service\Rbac\ExplicitRevealMasks::class)]
-#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Service\Sharing\AccessLinkReaderFilters::class)]
-#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Service\Sharing\AccessLinkSubject::class)]
+#[UsesClass(\OCA\OpenRegister\Contract\SearchOptions::class)]
+#[UsesClass(\OCA\OpenRegister\Db\AccessLink::class)]
+#[UsesClass(\OCA\OpenRegister\Db\ObjectEntity::class)]
+#[UsesClass(\OCA\OpenRegister\Db\Schema::class)]
+#[UsesClass(\OCA\OpenRegister\Files\Service\Sharing\AccessLinkProjector::class)]
+#[UsesClass(\OCA\OpenRegister\Files\Service\Sharing\AccessLinkReaderSources::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Rbac\ExplicitRevealMasks::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Sharing\AccessLinkReaderFilters::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Sharing\AccessLinkSubject::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Db\ObjectEntity\ObjectEntityJson::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Db\ObjectEntity\ObjectSelfOverrides::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Db\ObjectEntity\ObjectTransientFields::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Service\Rbac\ExplicitRevealRules::class)]
 class AccessLinkViewReaderTest extends TestCase {
 
 	private ObjectService&MockObject $objects;

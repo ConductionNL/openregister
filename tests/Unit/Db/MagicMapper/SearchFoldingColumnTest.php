@@ -12,12 +12,11 @@ declare(strict_types=1);
 namespace OCA\OpenRegister\Tests\Unit\Db\MagicMapper;
 
 use OCA\OpenRegister\Db\MagicMapper\SearchFolding;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 
-/**
- * @covers \OCA\OpenRegister\Db\MagicMapper\SearchFolding
- */
+#[CoversClass(\OCA\OpenRegister\Db\MagicMapper\SearchFolding::class)]
 final class SearchFoldingColumnTest extends TestCase {
 
 	/**

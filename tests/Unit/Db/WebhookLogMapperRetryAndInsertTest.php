@@ -23,14 +23,15 @@ use OCA\OpenRegister\Db\WebhookLog;
 use OCA\OpenRegister\Db\WebhookLogMapper;
 use OCP\AppFramework\Db\DoesNotExistException;
 use OCP\DB\QueryBuilder\IQueryBuilder;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 
 /**
  * find(), findFailedForRetry() and insert().
- *
- * @covers \OCA\OpenRegister\Db\WebhookLogMapper
- * @uses   \OCA\OpenRegister\Db\WebhookLog
  */
+#[CoversClass(\OCA\OpenRegister\Db\WebhookLogMapper::class)]
+#[UsesClass(\OCA\OpenRegister\Db\WebhookLog::class)]
 final class WebhookLogMapperRetryAndInsertTest extends TestCase {
 	use RecordsQueries;
 

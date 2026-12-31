@@ -46,6 +46,8 @@ use RuntimeException;
 #[UsesClass(\OCA\OpenRegister\Controller\Support\ConversationFailure::class)]
 #[UsesClass(\OCA\OpenRegister\Mcp\Db\Conversation::class)]
 #[UsesClass(\OCA\OpenRegister\Controller\Support\ConversationChange::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Controller\Support\ConversationListing::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Controller\Support\NewConversationRequest::class)]
 class ConversationControllerDeleteGoldenTest extends TestCase {
 	private const FIXTURE = __DIR__ . '/fixtures/conversation-delete-golden.json';
 

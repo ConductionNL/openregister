@@ -13,7 +13,7 @@
  * SPDX-License-Identifier: EUPL-1.2
  * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
  *
- * @spec openspec/changes/automation-run-records/specs/notificatie-engine/spec.md
+ * @spec openspec/specs/notificatie-engine/spec.md
  */
 
 declare(strict_types=1);
@@ -101,6 +101,10 @@ use RuntimeException;
 #[UsesClass(\OCA\OpenRegister\Service\AutomationRecordDraft::class)]
 #[UsesClass(\OCA\OpenRegister\Notifications\Service\Party\PartyMessage::class)]
 #[UsesClass(\OCA\OpenRegister\Notifications\Db\DuplicateDispatchException::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\AppInfo\ClassAliasMap::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Db\Schema\SchemaHydrateInput::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Notifications\Service\Notification\AudienceContext::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Notifications\Service\Notification\NoteReach::class)]
 final class NotificationRunRecordTest extends TestCase {
 
 	/**

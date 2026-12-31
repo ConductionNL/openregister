@@ -59,6 +59,8 @@ use RuntimeException;
 #[UsesClass(\OCA\OpenRegister\Service\File\FileLockEnvelope::class)]
 #[UsesClass(\OCA\OpenRegister\Service\File\FileSession::class)]
 #[UsesClass(\OCA\OpenRegister\AppInfo\ClassAliasMap::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Service\File\FileLockFields::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Service\File\FileOrMetadata::class)]
 class FileFormattingHandlerFormatFileGoldenTest extends TestCase {
 
 	private const FIXTURE = __DIR__ . '/fixtures/file-formatting-format-file-golden.json';

@@ -44,6 +44,45 @@ use RuntimeException;
 
 /**
  * @covers \OCA\OpenRegister\Service\Lifecycle\TransitionApplier
+ * @uses   \OCA\OpenRegister\AppInfo\ClassAliasMap
+ * @uses   \OCA\OpenRegister\Db\ObjectEntity
+ * @uses   \OCA\OpenRegister\Db\Schema
+ * @uses   \OCA\OpenRegister\Db\SchemaCatalog
+ * @uses   \OCA\OpenRegister\Event\ObjectTransitionedEvent
+ * @uses   \OCA\OpenRegister\Kernel\Contracts\RegisterSchemaRef
+ * @uses   \OCA\OpenRegister\Service\CauseFrame
+ * @uses   \OCA\OpenRegister\Service\Lifecycle\GraphMoveCatalogue
+ * @uses   \OCA\OpenRegister\Service\Lifecycle\GraphSiblingRead
+ * @uses   \OCA\OpenRegister\Service\Lifecycle\LifecycleActionContext
+ * @uses   \OCA\OpenRegister\Service\Lifecycle\LifecycleActionWords
+ * @uses   \OCA\OpenRegister\Service\Lifecycle\LifecycleCallerPermission
+ * @uses   \OCA\OpenRegister\Service\Lifecycle\LifecycleGraphCandidates
+ * @uses   \OCA\OpenRegister\Service\Lifecycle\LifecycleGraphMode
+ * @uses   \OCA\OpenRegister\Service\Lifecycle\LifecycleProviderMode
+ * @uses   \OCA\OpenRegister\Service\Lifecycle\LifecycleProviderMove
+ * @uses   \OCA\OpenRegister\Service\Lifecycle\LifecycleStaticMode
+ * @uses   \OCA\OpenRegister\Service\Lifecycle\LifecycleWriteBoundary
+ * @uses   \OCA\OpenRegister\Service\Lifecycle\SystemApproval
+ * @uses   \OCA\OpenRegister\Service\Lifecycle\TransitionActor
+ * @uses   \OCA\OpenRegister\Service\Lifecycle\TransitionAnnouncer
+ * @uses   \OCA\OpenRegister\Service\Lifecycle\TransitionCommand
+ * @uses   \OCA\OpenRegister\Service\Lifecycle\TransitionDispatch
+ * @uses   \OCA\OpenRegister\Service\Lifecycle\TransitionEngineParts
+ * @uses   \OCA\OpenRegister\Service\Lifecycle\TransitionEngineServices
+ * @uses   \OCA\OpenRegister\Service\Lifecycle\TransitionEventScope
+ * @uses   \OCA\OpenRegister\Service\Lifecycle\TransitionInputPaths
+ * @uses   \OCA\OpenRegister\Service\Lifecycle\TransitionInputs
+ * @uses   \OCA\OpenRegister\Service\Lifecycle\TransitionMove
+ * @uses   \OCA\OpenRegister\Service\Lifecycle\TransitionPlatform
+ * @uses   \OCA\OpenRegister\Service\Lifecycle\TransitionRequest
+ * @uses   \OCA\OpenRegister\Service\Lifecycle\TransitionRun
+ * @uses   \OCA\OpenRegister\Service\Lifecycle\TransitionSave
+ * @uses   \OCA\OpenRegister\Service\Lifecycle\TransitionSubjectLookup
+ * @uses   \OCA\OpenRegister\Service\Lifecycle\TransitionSubjects
+ * @uses   \OCA\OpenRegister\Service\Lifecycle\TransitionSubmission
+ * @uses   \OCA\OpenRegister\Service\Lifecycle\TransitionSystemRun
+ * @uses   \OCA\OpenRegister\Service\Object\PermissionAsk
+ * @uses   \OCA\OpenRegister\Service\WriteCause
  */
 final class TransitionApplierTest extends TestCase {
 	private const LIFECYCLE = ['field' => 'status', 'transitions' => ['close' => ['from' => ['open'], 'to' => 'closed']]];

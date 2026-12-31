@@ -56,6 +56,8 @@ use Psr\Log\LoggerInterface;
 #[UsesClass(WebhooksMappers::class)]
 #[UsesClass(Webhook::class)]
 #[UsesClass(WebhookLog::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\AppInfo\ClassAliasMap::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Kernel\Contracts\ListQuery::class)]
 final class WebhookLogViewsPendingRetriesTest extends TestCase {
 
 	/**

@@ -9,6 +9,8 @@ namespace OCA\OpenRegister\Tests\Unit\Service\Schema;
 
 use OCA\OpenRegister\Service\Schema\SchemaChangeSet;
 use OCA\OpenRegister\Service\Schema\SchemaDiffService;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 
@@ -19,12 +21,11 @@ use PHPUnit\Framework\TestCase;
  * the recording holds the full change list, the classification, the bump and
  * the next version from 1.4.2. Compared with fixtures/schema-diff-golden.json;
  * set UPDATE_GOLDEN=1 to rewrite it.
- *
- * @covers \OCA\OpenRegister\Service\Schema\SchemaDiffService
- * @covers \OCA\OpenRegister\Service\Schema\SchemaDiffRun
- * @covers \OCA\OpenRegister\Service\Schema\PropertyDefinitionPair
- * @uses   \OCA\OpenRegister\Service\Schema\SchemaChangeSet
  */
+#[CoversClass(\OCA\OpenRegister\Service\Schema\SchemaDiffService::class)]
+#[CoversClass(\OCA\OpenRegister\Service\Schema\SchemaDiffRun::class)]
+#[CoversClass(\OCA\OpenRegister\Service\Schema\PropertyDefinitionPair::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Schema\SchemaChangeSet::class)]
 class SchemaDiffServiceGoldenTest extends TestCase {
 	private const FIXTURE = __DIR__ . '/fixtures/schema-diff-golden.json';
 

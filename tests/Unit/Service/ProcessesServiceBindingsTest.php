@@ -27,14 +27,14 @@ use OCA\OpenRegister\Service\CoreServiceBindings;
 use OCA\OpenRegister\Service\ProcessesServiceBindings;
 use OCA\OpenRegister\Service\ProcessesServiceRegistrar;
 use OCA\OpenRegister\Tests\Unit\AppHost\RecordingRegistrationContext;
+use PHPUnit\Framework\Attributes\CoversNothing;
 use PHPUnit\Framework\TestCase;
 use ReflectionClass;
 
 /**
  * Every Processes entry is one alias, registered once, to the same class as before.
- *
- * @coversNothing
  */
+#[CoversNothing]
 final class ProcessesServiceBindingsTest extends TestCase {
 
 	/**

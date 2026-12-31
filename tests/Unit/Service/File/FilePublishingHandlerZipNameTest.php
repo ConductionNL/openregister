@@ -42,6 +42,8 @@ use Psr\Log\NullLogger;
 #[UsesClass(\OCA\OpenRegister\Db\ObjectEntity::class)]
 #[UsesClass(\OCA\OpenRegister\Db\FileDigest::class)]
 #[UsesClass(\OCA\OpenRegister\AppInfo\ClassAliasMap::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Service\File\FilePublishingParts::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Service\File\ObjectFilesZip::class)]
 class FilePublishingHandlerZipNameTest extends TestCase {
 	use PassThroughDigestsTrait;
 

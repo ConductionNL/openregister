@@ -30,7 +30,7 @@ namespace OCA\OpenRegister\AppHost\Observability;
 /**
  * Renders metric samples to Prometheus text exposition format 0.0.4.
  *
- * @spec openspec/changes/apphost-observability-engine/tasks.md#task-3.1
+ * @spec openspec/specs/apphost-observability/spec.md
  */
 class PrometheusRenderer {
 	/**
@@ -46,7 +46,7 @@ class PrometheusRenderer {
 	 *
 	 * @return string Prometheus text exposition.
 	 *
-	 * @spec openspec/changes/apphost-observability-engine/tasks.md#task-3.1
+	 * @spec openspec/specs/apphost-observability/spec.md
 	 */
 	public function render(string $appId, array $samples): string {
 		$prefix = $this->sanitizePrefix(appId: $appId);

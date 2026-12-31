@@ -28,21 +28,21 @@ use OCA\OpenRegister\Service\Export\Odt\OdtWriter;
 use OCA\OpenRegister\Service\Export\RowsPdfSection;
 use OCA\OpenRegister\Service\Export\RowsTable;
 use OCA\OpenRegister\Search\Service\Reporting\HtmlReportWriter;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use ZipArchive;
 
 /**
  * Tests for {@see OdtWriter}: export sections and report HTML become an ODT
  * an office server can convert to PDF.
- *
- * @uses \OCA\OpenRegister\Service\Export\Odt\HtmlToOdt
- * @uses \OCA\OpenRegister\Service\Export\Odt\OdtTableBuilder
- * @uses \OCA\OpenRegister\Service\Export\Odt\VisibleText
- * @uses \OCA\OpenRegister\Service\Export\Odt\OdtLogo
- * @uses \OCA\OpenRegister\Service\Export\Odt\OdtHouseStyle
- * @uses \OCA\OpenRegister\Service\Export\Odt\OdtTableColours
- * @uses \OCA\OpenRegister\Service\Export\Odt\OdtFont
  */
+#[UsesClass(\OCA\OpenRegister\Service\Export\Odt\HtmlToOdt::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Export\Odt\OdtTableBuilder::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Export\Odt\VisibleText::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Export\Odt\OdtLogo::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Export\Odt\OdtHouseStyle::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Export\Odt\OdtTableColours::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Export\Odt\OdtFont::class)]
 class OdtWriterTest extends TestCase {
 
 	/**

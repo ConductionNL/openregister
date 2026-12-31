@@ -22,30 +22,31 @@ namespace OCA\OpenRegister\Tests\Unit\Db;
 
 use OCA\OpenRegister\Db\Schema;
 use OCA\OpenRegister\Service\Lifecycle\LifecycleAnnotationValidator;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 
 /**
- * @covers \OCA\OpenRegister\Db\Schema
- * @covers \OCA\OpenRegister\Service\Lifecycle\LifecycleAnnotationValidator
- * @covers \OCA\OpenRegister\Service\Lifecycle\LifecycleStaticModeChecks
- * @uses \OCA\OpenRegister\Service\Lifecycle\LifecycleDeclarationForms
- * @uses \OCA\OpenRegister\Service\Lifecycle\LifecycleTransitionOptionsValidator
- * @uses \OCA\OpenRegister\Service\Lifecycle\LifecycleMessageValidator
- * @uses \OCA\OpenRegister\Service\Lifecycle\LifecycleErrorBuilding
- * @uses \OCA\OpenRegister\Service\Lifecycle\LifecycleGraphValidator
- * @uses \OCA\OpenRegister\Service\Lifecycle\LifecycleStateValidator
- * @uses \OCA\OpenRegister\Db\Schema\AuthorizationRulesValidator
- * @uses \OCA\OpenRegister\Db\Schema\AuthorizationMatchValidator
- * @uses \OCA\OpenRegister\Db\Schema\ConfigurationEntryRules
- * @uses \OCA\OpenRegister\Db\Schema\ConfigurationValidator
- * @uses \OCA\OpenRegister\Db\Schema\DeclaredActions
- * @uses \OCA\OpenRegister\Db\Schema\TopLevelAnnotationFold
- * @uses \OCA\OpenRegister\Service\Lifecycle\StateDeclarationScope
- *
  * @spec openspec/specs/object-lifecycle/spec.md
- * @uses \OCA\OpenRegister\Db\Schema\PropertySourceConfigShape
- * @uses \OCA\OpenRegister\AppInfo\ClassAliasMap
  */
+#[CoversClass(\OCA\OpenRegister\Db\Schema::class)]
+#[CoversClass(\OCA\OpenRegister\Service\Lifecycle\LifecycleAnnotationValidator::class)]
+#[CoversClass(\OCA\OpenRegister\Service\Lifecycle\LifecycleStaticModeChecks::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Lifecycle\LifecycleDeclarationForms::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Lifecycle\LifecycleTransitionOptionsValidator::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Lifecycle\LifecycleMessageValidator::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Lifecycle\LifecycleErrorBuilding::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Lifecycle\LifecycleGraphValidator::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Lifecycle\LifecycleStateValidator::class)]
+#[UsesClass(\OCA\OpenRegister\Db\Schema\AuthorizationRulesValidator::class)]
+#[UsesClass(\OCA\OpenRegister\Db\Schema\AuthorizationMatchValidator::class)]
+#[UsesClass(\OCA\OpenRegister\Db\Schema\ConfigurationEntryRules::class)]
+#[UsesClass(\OCA\OpenRegister\Db\Schema\ConfigurationValidator::class)]
+#[UsesClass(\OCA\OpenRegister\Db\Schema\DeclaredActions::class)]
+#[UsesClass(\OCA\OpenRegister\Db\Schema\TopLevelAnnotationFold::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Lifecycle\StateDeclarationScope::class)]
+#[UsesClass(\OCA\OpenRegister\Db\Schema\PropertySourceConfigShape::class)]
+#[UsesClass(\OCA\OpenRegister\AppInfo\ClassAliasMap::class)]
 class SchemaLifecycleCreateStatesRoundTripTest extends TestCase {
 
 	private const LIFECYCLE = [

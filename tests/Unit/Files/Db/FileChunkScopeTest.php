@@ -22,6 +22,7 @@ use PHPUnit\Framework\TestCase;
  * A chunk search's scope keeps its file ids and limit, and lists the ids for the ranked statement.
  */
 #[CoversClass(\OCA\OpenRegister\Files\Db\FileChunkScope::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\AppInfo\ClassAliasMap::class)]
 class FileChunkScopeTest extends TestCase {
 
 	public function testItKeepsTheIdsAndTheLimit(): void {

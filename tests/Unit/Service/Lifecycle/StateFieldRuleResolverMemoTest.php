@@ -47,6 +47,7 @@ use PHPUnit\Framework\TestCase;
 #[UsesClass(\OCA\OpenRegister\Service\Rules\NamedConditionScope::class)]
 #[UsesClass(\OCA\OpenRegister\Service\Rules\ConditionEvaluation::class)]
 #[UsesClass(\OCA\OpenRegister\Service\Rules\NamedConditionLibrary::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Lifecycle\StateFieldAudience::class)]
 class StateFieldRuleResolverMemoTest extends TestCase {
 
 	/**

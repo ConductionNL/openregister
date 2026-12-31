@@ -110,6 +110,28 @@ final class FlowStreamEntries {
 	}//end ref()
 
 	/**
+	 * The closure the commit writes for a halted stream: its known place, the status, what it releases and why.
+	 *
+	 * @param array<string, array> $entries The entries.
+	 * @param FlowStreamHalt       $halt    The halt.
+	 * @param string               $owner   The pass that holds the stream's claims.
+	 * @param string               $status  The stream's status.
+	 *
+	 * @return FlowStreamClosure The closure.
+	 *
+	 * @spec openspec/specs/flow-parallel-streams/spec.md#requirement-independent-branches-of-one-run-must-advance-independently
+	 */
+	public function closure(array $entries, FlowStreamHalt $halt, string $owner, string $status): FlowStreamClosure {
+		$closure = new FlowStreamClosure(
+			stream: $this->ref(entries: $entries, id: $halt->streamId),
+			status: $status,
+			release: $halt->releaseFor(owner: $owner)
+		);
+
+		return $closure->because(error: $halt->reason());
+	}//end closure()
+
+	/**
 	 * The entries of the live (non-terminal) rows, keyed by stream id.
 	 *
 	 * @param iterable<FlowStream> $rows The run's stream rows.

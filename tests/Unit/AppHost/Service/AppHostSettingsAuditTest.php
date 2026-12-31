@@ -45,6 +45,7 @@ use RuntimeException;
 #[CoversClass(AppHostSettingsAudit::class)]
 #[UsesClass(AppHostSettingsServices::class)]
 #[UsesClass(SettingsImport::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\AppInfo\ClassAliasMap::class)]
 class AppHostSettingsAuditTest extends TestCase {
 
 	/**

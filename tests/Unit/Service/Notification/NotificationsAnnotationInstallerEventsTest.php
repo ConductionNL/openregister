@@ -47,6 +47,7 @@ use RuntimeException;
 #[UsesClass(\OCA\OpenRegister\Event\SchemaUpdatedEvent::class)]
 #[UsesClass(\OCA\OpenRegister\Service\WebhookSubscriptions::class)]
 #[UsesClass(\OCA\OpenRegister\Event\SchemaCreatedEvent::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Db\Schema\SchemaHydrateInput::class)]
 class NotificationsAnnotationInstallerEventsTest extends TestCase {
 
 	/**

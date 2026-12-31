@@ -1,6 +1,6 @@
 #!/usr/bin/env node
  
-/**
+/*!
  * Fetch hunspell dictionaries for the locales this app translates.
  *
  *   node scripts/l10n/fetch-dicts.js [<loc> …]      (default: all mapped)

@@ -19,12 +19,12 @@ use OCA\OpenRegister\Kernel\Contracts\Compliance\DetectionPatternsVersionInterfa
 use OCA\OpenRegister\Service\Anonymisation\BackendState;
 use OCA\OpenRegister\Service\Anonymisation\DetectorVersionReader;
 use OCP\App\IAppManager;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 
-/**
- * @covers \OCA\OpenRegister\Service\Anonymisation\DetectorVersionReader
- * @uses   \OCA\OpenRegister\Service\Anonymisation\DetectorVersion
- */
+#[CoversClass(\OCA\OpenRegister\Service\Anonymisation\DetectorVersionReader::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Anonymisation\DetectorVersion::class)]
 final class DetectorVersionReaderTest extends TestCase {
 
 	/**

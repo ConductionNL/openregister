@@ -27,14 +27,14 @@ use OCA\OpenRegister\Db\Task;
 use OCA\OpenRegister\Db\TaskMapper;
 use OCA\OpenRegister\Event\TaskTerminalEvent;
 use OCP\EventDispatcher\IEventDispatcher;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 
-/**
- * @covers \OCA\OpenRegister\Db\TaskMapper
- * @covers \OCA\OpenRegister\Event\TaskTerminalEvent
- * @uses \OCA\OpenRegister\Db\Task
- * @uses \OCA\OpenRegister\Event\AbstractTaskEvent
- */
+#[CoversClass(\OCA\OpenRegister\Db\TaskMapper::class)]
+#[CoversClass(\OCA\OpenRegister\Event\TaskTerminalEvent::class)]
+#[UsesClass(\OCA\OpenRegister\Db\Task::class)]
+#[UsesClass(\OCA\OpenRegister\Event\AbstractTaskEvent::class)]
 class TaskMapperTerminalityTest extends TestCase {
 	use FluentQueryBuilderTrait;
 

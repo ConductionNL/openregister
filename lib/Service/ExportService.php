@@ -42,6 +42,7 @@ use OCA\OpenRegister\Service\Export\ExportFilters;
 use OCA\OpenRegister\Service\Export\ExportRequest;
 use OCA\OpenRegister\Service\Export\ExportTable;
 use OCA\OpenRegister\Service\Export\PdfReportHtml;
+use OCA\OpenRegister\Service\Export\RecordPdfHeading;
 use OCA\OpenRegister\Service\Export\RecordPdfRows;
 use OCA\OpenRegister\Service\Export\RowsPdfSection;
 use OCA\OpenRegister\Service\Export\RowsTable;
@@ -672,8 +673,7 @@ class ExportService implements ObjectExporterInterface, TablePdfRendererInterfac
 			value: fn (string $name): ?string => $this->getObjectValue(object: $object, header: $name)
 		);
 		$table = $rows->table(
-			title: (string) ($object->getName() ?? $object->getUuid() ?? 'Record'),
-			uuid: $object->getUuid(),
+			heading: new RecordPdfHeading(name: $object->getName(), uuid: $object->getUuid()),
 			properties: $schema->getProperties()
 		);
 
@@ -708,7 +708,7 @@ class ExportService implements ObjectExporterInterface, TablePdfRendererInterfac
 	 * @throws ExportTooLargeException When there are more rows than {@see self::MAX_PDF_EXPORT_ROWS}.
 	 * @throws OfficeServerRequiredException When no office server converts to PDF.
 	 *
-	 * @spec openspec/changes/archive/2026-12-05-notes-leaf-rich-text-lock-export/specs/object-interactions/spec.md#requirement-an-objects-notes-export-as-a-journal-sheet
+	 * @spec openspec/specs/object-interactions/spec.md#requirement-an-objects-notes-export-as-a-journal-sheet
 	 *
 	 * @SuppressWarnings(PHPMD.BooleanArgumentFlag) Port other components call; dropping the flag's default would break their calls.
 	 */

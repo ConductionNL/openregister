@@ -111,8 +111,7 @@ class LifecycleConditionEvaluator implements LifecycleConditionEvaluatorInterfac
 			return $this->unresolvedRefusal(attempt: $attempt, refused: $refused);
 		}
 
-		$context = ['schema' => $attempt->write->schemaSlug, 'action' => $attempt->move->action, 'field' => $attempt->write->field];
-		$this->logMiss(condition: $condition, context: $context);
+		$this->logMiss(condition: $condition, attempt: $attempt);
 
 		return $this->refusalFor(spec: $spec, attempt: $attempt);
 	}//end refusalOf()
@@ -147,14 +146,17 @@ class LifecycleConditionEvaluator implements LifecycleConditionEvaluatorInterfac
 	 * all because a mistyped `var` path resolves to null and is
 	 * indistinguishable, in the response, from an honest refusal.
 	 *
-	 * @param mixed $condition The condition that did not hold.
-	 * @param array<string, string> $context Schema, action and field.
+	 * @param mixed             $condition The condition that did not hold.
+	 * @param TransitionAttempt $attempt   The attempt whose schema, action and field are logged.
 	 *
 	 * @return void
 	 */
-	private function logMiss(mixed $condition, array $context): void {
+	private function logMiss(mixed $condition, TransitionAttempt $attempt): void {
 		if (is_array($condition) === true && $condition !== []) {
-			$this->reporting->logger->debug('[LifecycleConditionEvaluator] Transition condition did not hold.', $context);
+			$this->reporting->logger->debug(
+				'[LifecycleConditionEvaluator] Transition condition did not hold.',
+				['schema' => $attempt->write->schemaSlug, 'action' => $attempt->move->action, 'field' => $attempt->write->field]
+			);
 		}
 	}//end logMiss()
 
@@ -262,25 +264,49 @@ class LifecycleConditionEvaluator implements LifecycleConditionEvaluatorInterfac
 	 * @spec openspec/specs/flow-engine/spec.md
 	 */
 	private function unresolvedRefusal(TransitionAttempt $attempt, ConditionRefusedException $refused): array {
-		$this->reporting->logger->warning(
-			'[LifecycleConditionEvaluator] A named condition could not be resolved; refusing the transition.',
-			['schema' => $attempt->write->schemaSlug, 'action' => $attempt->move->action, 'condition' => $refused->getConditionName()]
-		);
+		$this->logUnresolved(attempt: $attempt, refused: $refused);
 
 		return [
 			'code' => self::CODE_UNMET,
 			'field' => $attempt->write->field,
 			'action' => $attempt->move->action,
-			'message' => sprintf(
-				'The condition "%s" of "%s" could not be evaluated (%s), so "%s" cannot change.',
-				$refused->getConditionName(),
-				$attempt->move->action,
-				$refused->getWhy(),
-				$attempt->write->field
-			),
+			'message' => $this->unresolvedMessage(attempt: $attempt, refused: $refused),
 			'unresolved' => ['condition' => $refused->getConditionName(), 'reason' => $refused->getWhy()],
 		];
 	}//end unresolvedRefusal()
+
+	/**
+	 * Warn that a named condition could not be resolved, so the transition is refused.
+	 *
+	 * @param TransitionAttempt          $attempt The refused attempt.
+	 * @param ConditionRefusedException $refused The reference that could not be resolved.
+	 *
+	 * @return void
+	 */
+	private function logUnresolved(TransitionAttempt $attempt, ConditionRefusedException $refused): void {
+		$this->reporting->logger->warning(
+			'[LifecycleConditionEvaluator] A named condition could not be resolved; refusing the transition.',
+			['schema' => $attempt->write->schemaSlug, 'action' => $attempt->move->action, 'condition' => $refused->getConditionName()]
+		);
+	}//end logUnresolved()
+
+	/**
+	 * The sentence that says a named condition was never evaluated, and why.
+	 *
+	 * @param TransitionAttempt          $attempt The refused attempt.
+	 * @param ConditionRefusedException $refused The reference that could not be resolved.
+	 *
+	 * @return string The refusal message.
+	 */
+	private function unresolvedMessage(TransitionAttempt $attempt, ConditionRefusedException $refused): string {
+		return sprintf(
+			'The condition "%s" of "%s" could not be evaluated (%s), so "%s" cannot change.',
+			$refused->getConditionName(),
+			$attempt->move->action,
+			$refused->getWhy(),
+			$attempt->write->field
+		);
+	}//end unresolvedMessage()
 
 	/**
 	 * Build the refusal error for a transition.

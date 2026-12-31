@@ -53,6 +53,9 @@ use PHPUnit\Framework\TestCase;
 #[UsesClass(\OCA\OpenRegister\Controller\Support\BulkBatchWriter::class)]
 #[UsesClass(\OCA\OpenRegister\Controller\Support\BulkRefusals::class)]
 #[UsesClass(\OCA\OpenRegister\Controller\Support\BulkSaveResponses::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Controller\Support\BulkSchemaGate::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Controller\Support\BulkTableDeletion::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Controller\Support\BulkTableIds::class)]
 class BulkControllerWholeTableDeleteTest extends TestCase {
 
 	/**

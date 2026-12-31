@@ -32,17 +32,19 @@ use OCA\OpenRegister\Db\SearchTrailMapper;
 use OCP\IDBConnection;
 use OCP\IRequest;
 use OCP\IUserSession;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\NullLogger;
 use ReflectionMethod;
 
-/**
- * @covers \OCA\OpenRegister\Db\SearchTrailMapper
- * @uses   \OCA\OpenRegister\Db\SearchTrail
- * @uses   \OCA\OpenRegister\Db\SearchTrailCriteria
- * @uses   \OCA\OpenRegister\Db\SearchTrail\SearchTrailFilterRun
- * @uses   \OCA\OpenRegister\Db\SearchTrail\SearchTrailStatistics
- */
+#[CoversClass(\OCA\OpenRegister\Db\SearchTrailMapper::class)]
+#[UsesClass(\OCA\OpenRegister\Db\SearchTrail::class)]
+#[UsesClass(\OCA\OpenRegister\Db\SearchTrailCriteria::class)]
+#[UsesClass(\OCA\OpenRegister\Db\SearchTrail\SearchTrailFilterRun::class)]
+#[UsesClass(\OCA\OpenRegister\Db\SearchTrail\SearchTrailStatistics::class)]
+#[UsesClass(\OCA\OpenRegister\Db\SearchTrail\SearchTrailFiller::class)]
+#[UsesClass(\OCA\OpenRegister\Service\AuditSessionDigest::class)]
 final class SearchTrailFiltersGoldenTest extends TestCase {
 	use RecordingQueryBuilderTrait;
 

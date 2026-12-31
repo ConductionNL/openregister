@@ -44,8 +44,8 @@ use RuntimeException;
  * Records every fire() call for each kind of event, with readable and unreadable
  * fields, with and without a signed-in user, against a recorded golden.
  */
-#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\AppInfo\ClassAliasMap::class)]
 #[CoversClass(\OCA\OpenRegister\Listener\NativeFlowTriggerListener::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\AppInfo\ClassAliasMap::class)]
 class NativeFlowTriggerListenerGoldenTest extends TestCase {
 
 	private const GOLDEN = __DIR__ . '/Golden/native-flow-trigger-listener.json';

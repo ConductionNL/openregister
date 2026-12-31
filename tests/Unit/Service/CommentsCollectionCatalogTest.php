@@ -11,7 +11,7 @@
  * @category Test
  * @package  OCA\OpenRegister\Tests\Unit\Service
  *
- * @spec openspec/changes/platform-comments-entity/specs/object-interactions/spec.md
+ * @spec openspec/specs/object-interactions/spec.md
  */
 
 declare(strict_types=1);
@@ -24,16 +24,16 @@ use OCA\OpenRegister\Service\CommentsCollectionCatalog;
 use OCA\OpenRegister\Kernel\Contracts\Core\AppDeepLinksInterface;
 use OCP\App\IAppManager;
 use OCP\IURLGenerator;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 use RuntimeException;
 
-/**
- * @covers \OCA\OpenRegister\Service\CommentsCollectionCatalog
- * @uses   \OCA\OpenRegister\Dto\DeepLinkRegistration
- * @uses   \OCA\OpenRegister\Db\ObjectEntity
- */
+#[CoversClass(\OCA\OpenRegister\Service\CommentsCollectionCatalog::class)]
+#[UsesClass(\OCA\OpenRegister\Dto\DeepLinkRegistration::class)]
+#[UsesClass(\OCA\OpenRegister\Db\ObjectEntity::class)]
 class CommentsCollectionCatalogTest extends TestCase {
 
 	private AppDeepLinksInterface&MockObject $deepLinks;

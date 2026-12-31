@@ -27,15 +27,16 @@ namespace OCA\OpenRegister\Tests\Unit\Service\GraphQL;
 // phpcs:disable CustomSniffs.Functions.NamedParameters.RequireNamedParameters -- PHPUnit positional assertions.
 
 use OCA\OpenRegister\Service\GraphQL\AdminQueryExport;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 
 /**
  * AdminQueryExport::tableOf, toCsv and toJson.
- *
- * @covers \OCA\OpenRegister\Service\GraphQL\AdminQueryExport
- * @uses   \OCA\OpenRegister\Service\Export\SpreadsheetCell
- * @uses   \OCA\OpenRegister\Kernel\Contracts\CsvCell
  */
+#[CoversClass(\OCA\OpenRegister\Service\GraphQL\AdminQueryExport::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Export\SpreadsheetCell::class)]
+#[UsesClass(\OCA\OpenRegister\Kernel\Contracts\CsvCell::class)]
 class AdminQueryExportFormatsTest extends TestCase {
 
 	public function testEdgesAreUnwrappedToTheirNodes(): void {

@@ -45,6 +45,7 @@ use ReflectionNamedType;
 #[CoversClass(\OCA\OpenRegister\Service\Configuration\SeedRelatedItems::class)]
 #[CoversClass(\OCA\OpenRegister\Service\ExportService::class)]
 #[CoversClass(\OCA\OpenRegister\Service\Export\Odt\OfficeHtmlPdfConverter::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\AppInfo\ClassAliasMap::class)]
 final class ConfigurationFileCallersPortsTest extends TestCase {
 
 	/**

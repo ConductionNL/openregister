@@ -1,0 +1,428 @@
+{
+	"info": {
+		"name": "OpenRegister API: support diagnostics and log",
+		"description": "openspec/changes/support-diagnostics: GET /api/support/diagnostics as admin (every enabled app) and as a plain user (Conduction apps only, no user data); GET /api/support/log as admin (contract shape, 500-character messages, request-id filter), with invalid parameters (400) and as a plain user (403). Seeds and removes its own plain user. Depends on no other collection.",
+		"schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+	},
+	"auth": {
+		"type": "basic",
+		"basic": [
+			{
+				"key": "username",
+				"value": "{{admin_user}}",
+				"type": "string"
+			},
+			{
+				"key": "password",
+				"value": "{{admin_password}}",
+				"type": "string"
+			}
+		]
+	},
+	"event": [
+		{
+			"listen": "prerequest",
+			"script": {
+				"type": "text/javascript",
+				"exec": [
+					"if (!pm.collectionVariables.get('run')) { pm.collectionVariables.set('run', Math.random().toString(36).slice(2, 10)); }"
+				]
+			}
+		}
+	],
+	"variable": [
+		{
+			"key": "base_url",
+			"value": "http://localhost:8080"
+		},
+		{
+			"key": "admin_user",
+			"value": "admin"
+		},
+		{
+			"key": "admin_password",
+			"value": "admin"
+		},
+		{
+			"key": "run",
+			"value": ""
+		},
+		{
+			"key": "plain_user",
+			"value": ""
+		},
+		{
+			"key": "user_password",
+			"value": ""
+		}
+	],
+	"item": [
+		{
+			"name": "00 setup",
+			"item": [
+				{
+					"name": "create plain user",
+					"event": [
+						{
+							"listen": "prerequest",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"const run = pm.collectionVariables.get('run');",
+									"pm.collectionVariables.set('plain_user', 'supdiag' + run);",
+									"pm.collectionVariables.set('user_password', 'Sd-pass-' + run + '-Zq9!x');"
+								]
+							}
+						},
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test('user created', () => pm.response.to.have.status(200));"
+								]
+							}
+						}
+					],
+					"request": {
+						"method": "POST",
+						"header": [
+							{
+								"key": "Accept",
+								"value": "application/json"
+							},
+							{
+								"key": "OCS-APIRequest",
+								"value": "true"
+							},
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"url": "{{base_url}}/ocs/v2.php/cloud/users",
+						"body": {
+							"mode": "raw",
+							"raw": "{\n  \"userid\": \"{{plain_user}}\",\n  \"password\": \"{{user_password}}\"\n}"
+						}
+					},
+					"protocolProfileBehavior": {
+						"disableCookies": true
+					}
+				}
+			]
+		},
+		{
+			"name": "10 diagnostics",
+			"item": [
+				{
+					"name": "admin sees every enabled app",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test('status 200', () => pm.response.to.have.status(200));",
+									"const j = pm.response.json();",
+									"pm.test('nextcloud version is a string', () => pm.expect(j.nextcloud.version).to.be.a('string').and.not.empty);",
+									"pm.test('isAdmin is true', () => pm.expect(j.isAdmin).to.eql(true));",
+									"pm.test('lists openregister with a version', () => pm.expect(j.apps.find(a => a.id === 'openregister').version).to.be.a('string').and.not.empty);",
+									"pm.test('lists a non-Conduction app', () => pm.expect(j.apps.map(a => a.id)).to.include('files'));",
+									"pm.test('each row is id, name, version', () => j.apps.forEach(a => pm.expect(Object.keys(a).sort()).to.eql(['id', 'name', 'version'])));"
+								]
+							}
+						}
+					],
+					"request": {
+						"method": "GET",
+						"header": [
+							{
+								"key": "Accept",
+								"value": "application/json"
+							},
+							{
+								"key": "OCS-APIRequest",
+								"value": "true"
+							}
+						],
+						"url": "{{base_url}}/index.php/apps/openregister/api/support/diagnostics"
+					},
+					"protocolProfileBehavior": {
+						"disableCookies": true
+					}
+				},
+				{
+					"name": "non-admin sees only Conduction apps",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test('status 200', () => pm.response.to.have.status(200));",
+									"const j = pm.response.json();",
+									"pm.test('isAdmin is false', () => pm.expect(j.isAdmin).to.eql(false));",
+									"pm.test('lists openregister', () => pm.expect(j.apps.map(a => a.id)).to.include('openregister'));",
+									"pm.test('does not list files', () => pm.expect(j.apps.map(a => a.id)).to.not.include('files'));",
+									"pm.test('carries no user data', () => pm.expect(JSON.stringify(j)).to.not.include(pm.collectionVariables.get('plain_user')));"
+								]
+							}
+						}
+					],
+					"request": {
+						"method": "GET",
+						"header": [
+							{
+								"key": "Accept",
+								"value": "application/json"
+							},
+							{
+								"key": "OCS-APIRequest",
+								"value": "true"
+							}
+						],
+						"url": "{{base_url}}/index.php/apps/openregister/api/support/diagnostics",
+						"auth": {
+							"type": "basic",
+							"basic": [
+								{
+									"key": "username",
+									"value": "{{plain_user}}",
+									"type": "string"
+								},
+								{
+									"key": "password",
+									"value": "{{user_password}}",
+									"type": "string"
+								}
+							]
+						}
+					},
+					"protocolProfileBehavior": {
+						"disableCookies": true
+					}
+				}
+			]
+		},
+		{
+			"name": "20 log",
+			"item": [
+				{
+					"name": "admin reads redacted lines",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test('status 200', () => pm.response.to.have.status(200));",
+									"const j = pm.response.json();",
+									"pm.test('lines is a list of at most 5', () => pm.expect(j.lines).to.be.an('array').with.length.at.most(5));",
+									"pm.test('each line is time, level, app, message, reqId', () => j.lines.forEach(l => pm.expect(Object.keys(l).sort()).to.eql(['app', 'level', 'message', 'reqId', 'time'])));",
+									"pm.test('messages are at most 500 characters', () => j.lines.forEach(l => pm.expect(l.message.length).to.be.at.most(500)));"
+								]
+							}
+						}
+					],
+					"request": {
+						"method": "GET",
+						"header": [
+							{
+								"key": "Accept",
+								"value": "application/json"
+							},
+							{
+								"key": "OCS-APIRequest",
+								"value": "true"
+							}
+						],
+						"url": "{{base_url}}/index.php/apps/openregister/api/support/log?minutes=15&limit=5"
+					},
+					"protocolProfileBehavior": {
+						"disableCookies": true
+					}
+				},
+				{
+					"name": "admin filters by an unknown request id",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test('status 200', () => pm.response.to.have.status(200));",
+									"pm.test('no lines', () => pm.expect(pm.response.json().lines).to.eql([]));"
+								]
+							}
+						}
+					],
+					"request": {
+						"method": "GET",
+						"header": [
+							{
+								"key": "Accept",
+								"value": "application/json"
+							},
+							{
+								"key": "OCS-APIRequest",
+								"value": "true"
+							}
+						],
+						"url": "{{base_url}}/index.php/apps/openregister/api/support/log?requestIds=nosuchrequest{{run}}"
+					},
+					"protocolProfileBehavior": {
+						"disableCookies": true
+					}
+				},
+				{
+					"name": "invalid request id is refused",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test('status 400', () => pm.response.to.have.status(400));",
+									"pm.test('error code', () => pm.expect(pm.response.json().error).to.eql('invalid_request_ids'));"
+								]
+							}
+						}
+					],
+					"request": {
+						"method": "GET",
+						"header": [
+							{
+								"key": "Accept",
+								"value": "application/json"
+							},
+							{
+								"key": "OCS-APIRequest",
+								"value": "true"
+							}
+						],
+						"url": "{{base_url}}/index.php/apps/openregister/api/support/log?requestIds=abc-def"
+					},
+					"protocolProfileBehavior": {
+						"disableCookies": true
+					}
+				},
+				{
+					"name": "invalid limit is refused",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test('status 400', () => pm.response.to.have.status(400));",
+									"pm.test('error code', () => pm.expect(pm.response.json().error).to.eql('invalid_number'));"
+								]
+							}
+						}
+					],
+					"request": {
+						"method": "GET",
+						"header": [
+							{
+								"key": "Accept",
+								"value": "application/json"
+							},
+							{
+								"key": "OCS-APIRequest",
+								"value": "true"
+							}
+						],
+						"url": "{{base_url}}/index.php/apps/openregister/api/support/log?limit=all"
+					},
+					"protocolProfileBehavior": {
+						"disableCookies": true
+					}
+				},
+				{
+					"name": "non-admin is refused",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test('status 403', () => pm.response.to.have.status(403));",
+									"pm.test('no lines', () => pm.expect(pm.response.text()).to.not.include('\"lines\"'));"
+								]
+							}
+						}
+					],
+					"request": {
+						"method": "GET",
+						"header": [
+							{
+								"key": "Accept",
+								"value": "application/json"
+							},
+							{
+								"key": "OCS-APIRequest",
+								"value": "true"
+							}
+						],
+						"url": "{{base_url}}/index.php/apps/openregister/api/support/log",
+						"auth": {
+							"type": "basic",
+							"basic": [
+								{
+									"key": "username",
+									"value": "{{plain_user}}",
+									"type": "string"
+								},
+								{
+									"key": "password",
+									"value": "{{user_password}}",
+									"type": "string"
+								}
+							]
+						}
+					},
+					"protocolProfileBehavior": {
+						"disableCookies": true
+					}
+				}
+			]
+		},
+		{
+			"name": "99 teardown",
+			"item": [
+				{
+					"name": "delete plain user",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test('user deleted', () => pm.response.to.have.status(200));"
+								]
+							}
+						}
+					],
+					"request": {
+						"method": "DELETE",
+						"header": [
+							{
+								"key": "Accept",
+								"value": "application/json"
+							},
+							{
+								"key": "OCS-APIRequest",
+								"value": "true"
+							}
+						],
+						"url": "{{base_url}}/ocs/v2.php/cloud/users/{{plain_user}}"
+					},
+					"protocolProfileBehavior": {
+						"disableCookies": true
+					}
+				}
+			]
+		}
+	]
+}

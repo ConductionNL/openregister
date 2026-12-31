@@ -48,6 +48,7 @@ use ReflectionClass;
 #[UsesClass(\OCA\OpenRegister\Service\Geo\GeocodeOptions::class)]
 #[UsesClass(\OCA\OpenRegister\Search\Service\Geo\SpatialFilter::class)]
 #[UsesClass(\OCA\OpenRegister\AppInfo\ClassAliasMap::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Search\Service\Geo\GeoRequestParams::class)]
 class ObjectsControllerGeoRoutesGoldenTest extends TestCase {
 	private const FIXTURE = __DIR__ . '/fixtures/objects-geo-routes-golden.json';
 

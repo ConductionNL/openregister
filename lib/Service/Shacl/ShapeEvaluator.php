@@ -161,6 +161,24 @@ final class ShapeEvaluator {
 			$values = $this->paths->values(data: $this->data, focus: $focus, path: $shape['path']);
 		}
 
+		$results = $this->constraintResults(shape: $shape, focus: $focus, values: $values);
+		foreach ($shape['properties'] as $property) {
+			$results = array_merge($results, $this->nested(property: $property, values: $values));
+		}
+
+		return $results;
+	}//end evaluate()
+
+	/**
+	 * The results of a shape's own constraints on its value nodes, one per offending value.
+	 *
+	 * @param array<string, mixed>         $shape  The shape.
+	 * @param Resource|Literal             $focus  The focus node.
+	 * @param array<int, Resource|Literal> $values The shape's value nodes.
+	 *
+	 * @return array<int, ShaclResult>
+	 */
+	private function constraintResults(array $shape, Resource|Literal $focus, array $values): array {
 		$results = [];
 		foreach ($shape['constraints'] as [$iri, $parameters]) {
 			foreach ($this->registry->component(iri: $iri)->validate($this->data, $focus, $values, $parameters) as $value) {
@@ -175,12 +193,8 @@ final class ShapeEvaluator {
 			}
 		}
 
-		foreach ($shape['properties'] as $property) {
-			$results = array_merge($results, $this->nested(property: $property, values: $values));
-		}
-
 		return $results;
-	}//end evaluate()
+	}//end constraintResults()
 
 	/**
 	 * The results of one `sh:property` shape on each value node, one level deeper.

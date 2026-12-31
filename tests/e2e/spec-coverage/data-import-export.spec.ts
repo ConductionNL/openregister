@@ -1,4 +1,4 @@
-/*
+/*!
  * SPDX-FileCopyrightText: 2026 Open Register Contributors
  * SPDX-License-Identifier: EUPL-1.2
  *
@@ -32,6 +32,7 @@
  * The test file still validates that the ImportRegister modal is
  * reachable and the objects view loads (supporting existing coverage).
  */
+
 import { expect, test } from '@playwright/test'
 import * as fs from 'fs'
 import * as path from 'path'

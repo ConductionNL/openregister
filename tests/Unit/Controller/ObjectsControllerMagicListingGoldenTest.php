@@ -38,6 +38,7 @@ use RuntimeException;
 #[UsesClass(\OCA\OpenRegister\Db\Register::class)]
 #[UsesClass(\OCA\OpenRegister\Db\RegisterSchema::class)]
 #[UsesClass(\OCA\OpenRegister\Db\Schema::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Service\Search\SearchTermTokenizer::class)]
 class ObjectsControllerMagicListingGoldenTest extends TestCase {
 	private const FIXTURE = __DIR__ . '/fixtures/objects-magic-listing-golden.json';
 

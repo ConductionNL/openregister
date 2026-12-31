@@ -500,6 +500,16 @@ class NotificationAnnotationValidatorTest extends TestCase {
 		$this->assertNotContains('notification-sms-no-source', $codes);
 	}
 
+	public function testSmsSourceThatIsNoStringIsRefused(): void {
+		$codes = $this->smsRuleCodes(['source' => ['cmcom-sms'], 'phoneField' => 'mobile']);
+		$this->assertSame(['notification-sms-no-source'], $codes);
+	}
+
+	public function testSmsPhoneFieldThatIsEmptyIsRefused(): void {
+		$codes = $this->smsRuleCodes(['source' => 'cmcom-sms', 'phoneField' => '']);
+		$this->assertSame(['notification-sms-no-phone-field'], $codes);
+	}
+
 	public function testSourceAndPhoneFieldAreIgnoredWithoutTheSmsChannel(): void {
 		$errors = $this->v->validate([
 			'x-openregister-notifications' => [

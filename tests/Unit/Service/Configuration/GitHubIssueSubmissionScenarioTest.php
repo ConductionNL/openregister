@@ -29,15 +29,26 @@ use OCP\IAppConfig;
 use OCP\ICache;
 use OCP\ICacheFactory;
 use OCP\IConfig;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 use RuntimeException;
 
 /**
  * Each submission scenario, asserted on the request the handler hands to GitHub.
- *
- * @covers \OCA\OpenRegister\Service\Configuration\GitHubHandler
  */
+#[CoversClass(\OCA\OpenRegister\Service\Configuration\GitHubHandler::class)]
+#[UsesClass(\OCA\OpenRegister\Kernel\Contracts\Value\GitHubIssueSubmission::class)]
+#[UsesClass(\OCA\OpenRegister\Kernel\Contracts\Value\GitHubIssueText::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Configuration\GitHubHandlerFactory::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Configuration\GitHubTokens::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Service\Configuration\GitHubConfigDetails::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Service\Configuration\GitHubIssueCreator::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Service\Configuration\GitHubIssueDelivery::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Service\Configuration\GitHubIssueReader::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Service\Configuration\GitHubPublisher::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Service\Configuration\GitHubRepositoryReader::class)]
 class GitHubIssueSubmissionScenarioTest extends TestCase {
 
 	/**

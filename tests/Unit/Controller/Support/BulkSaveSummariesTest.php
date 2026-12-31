@@ -26,6 +26,7 @@ namespace OCA\OpenRegister\Tests\Unit\Controller\Support;
 
 // phpcs:disable CustomSniffs.Functions.NamedParameters.RequireNamedParameters -- PHPUnit positional assertions.
 
+use OCA\OpenRegister\Controller\Support\BulkSaveBatch;
 use OCA\OpenRegister\Controller\Support\BulkSaveCounts;
 use OCA\OpenRegister\Controller\Support\BulkSaveSummaries;
 use OCA\OpenRegister\Controller\Support\BulkSaveSummary;
@@ -118,5 +119,42 @@ class BulkSaveSummariesTest extends TestCase {
 			counts: new BulkSaveCounts(requested: $requested, saved: $accounted, accounted: $accounted),
 			extra: []
 		);
+	}
+	/**
+	 * A streamed batch's report carries its summary, its outcome and the caller's partial choice.
+	 *
+	 * @return void
+	 */
+	public function testAStreamedReportCarriesTheSummaryTheOutcomeAndThePartialChoice(): void {
+		$status = $this->createMock(BatchOperationStatusInterface::class);
+		$status->method('getCreatedCount')->willReturn(1);
+		$status->method('getUpdatedCount')->willReturn(1);
+		$status->method('getUnchangedCount')->willReturn(0);
+		$status->method('getFailed')->willReturn([]);
+		$status->method('getFailedCount')->willReturn(0);
+		$status->method('toArray')->willReturn([]);
+		$batch = new BulkSaveBatch(objects: [['a' => 1], ['a' => 2], ['a' => 3]], register: 1, schema: 2, partial: true);
+
+		$report = BulkSaveSummaries::streamedReport(status: $status, batch: $batch);
+
+		$this->assertSame([3, 2, 2], [$report->summary->requestedCount, $report->summary->savedCount, $report->summary->accountedCount]);
+		$this->assertEquals(BulkSaveSummaries::saveOutcome($status, $report->summary), $report->outcome);
+		$this->assertTrue($report->partial);
+	}
+
+	/**
+	 * A checked batch's report reads the bulk statistics and keeps a non-partial choice.
+	 *
+	 * @return void
+	 */
+	public function testACheckedReportReadsTheStatisticsAndKeepsThePartialChoice(): void {
+		$saved = ['statistics' => ['saved' => 2, 'updated' => 0, 'unchanged' => 0]];
+		$batch = new BulkSaveBatch(objects: [['a' => 1], ['a' => 2]], register: 1, schema: null, partial: false);
+
+		$report = BulkSaveSummaries::checkedReport(savedObjects: $saved, batch: $batch);
+
+		$this->assertSame([2, 2, 2], [$report->summary->requestedCount, $report->summary->savedCount, $report->summary->accountedCount]);
+		$this->assertEquals(BulkSaveSummaries::saveOutcome($saved, $report->summary), $report->outcome);
+		$this->assertFalse($report->partial);
 	}
 }

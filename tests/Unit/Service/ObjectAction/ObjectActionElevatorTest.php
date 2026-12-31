@@ -19,18 +19,19 @@ use OCA\OpenRegister\Service\ObjectAction\ObjectActionDefinition;
 use OCA\OpenRegister\Service\ObjectAction\ObjectActionElevationEntries;
 use OCA\OpenRegister\Service\ObjectAction\ObjectActionElevationScope;
 use OCA\OpenRegister\Service\ObjectAction\ObjectActionElevator;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use RuntimeException;
 
 /**
  * The operation runs inside the action's elevation, with the resolved entries, and the elevation ends with it.
- *
- * @covers \OCA\OpenRegister\Service\ObjectAction\ObjectActionElevator
- * @uses   \OCA\OpenRegister\Service\ObjectAction\ObjectActionElevationScope
- * @uses   \OCA\OpenRegister\Service\ObjectAction\ActionElevation
- * @uses   \OCA\OpenRegister\Service\ObjectAction\ElevatedWrite
- * @uses   \OCA\OpenRegister\Service\ObjectAction\ObjectActionDefinition
  */
+#[CoversClass(\OCA\OpenRegister\Service\ObjectAction\ObjectActionElevator::class)]
+#[UsesClass(\OCA\OpenRegister\Service\ObjectAction\ObjectActionElevationScope::class)]
+#[UsesClass(\OCA\OpenRegister\Service\ObjectAction\ActionElevation::class)]
+#[UsesClass(\OCA\OpenRegister\Service\ObjectAction\ElevatedWrite::class)]
+#[UsesClass(\OCA\OpenRegister\Service\ObjectAction\ObjectActionDefinition::class)]
 class ObjectActionElevatorTest extends TestCase {
 
 	/**

@@ -27,6 +27,7 @@ namespace OCA\OpenRegister\Db;
 
 use OCA\OpenRegister\Kernel\Contracts\ListQuery;
 use DateTime;
+use LogicException;
 use OCA\OpenRegister\Support\NameList;
 use OCP\AppFramework\Db\DoesNotExistException;
 use OCP\AppFramework\Db\Entity;
@@ -291,7 +292,7 @@ class SearchTrailMapper extends QBMapper implements SearchTrailMapperInterface, 
 		(new SearchTrailFiller(
 			request: $this->request,
 			userSession: $this->userSession,
-			sessionDigest: ($this->sessionDigest ?? throw new \LogicException('The search trail mapper needs the session digest to store a session.'))
+			sessionDigest: ($this->sessionDigest ?? throw new LogicException('The search trail mapper needs the session digest to store a session.'))
 		))->fill(searchTrail: $searchTrail, query: $searchQuery);
 
 		// Calculate and set the size of the search trail entry, with a minimum default of 14 bytes.

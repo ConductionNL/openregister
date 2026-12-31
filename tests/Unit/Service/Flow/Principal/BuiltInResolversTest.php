@@ -40,21 +40,22 @@ use OCP\IGroup;
 use OCP\IGroupManager;
 use OCP\IUser;
 use OCP\IUserManager;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 
 /**
  * Tests for the built-in resolvers and their registration.
- *
- * @covers \OCA\OpenRegister\Service\Flow\Principal\UserPrincipalResolver
- * @covers \OCA\OpenRegister\Service\Flow\Principal\GroupPrincipalResolver
- * @covers \OCA\OpenRegister\Service\Flow\Principal\AgentPrincipalResolver
- * @covers \OCA\OpenRegister\Listener\PrincipalResolverRegistrationListener
- * @covers \OCA\OpenRegister\Service\Flow\Principal\RegisterPrincipalResolversEvent
- * @uses \OCA\OpenRegister\Service\Flow\Principal\PrincipalResolverRegistry
- * @uses \OCA\OpenRegister\Service\Flow\Principal\PrincipalReference
- * @uses \OCA\OpenRegister\AppInfo\ClassAliasMap
  */
+#[CoversClass(\OCA\OpenRegister\Service\Flow\Principal\UserPrincipalResolver::class)]
+#[CoversClass(\OCA\OpenRegister\Service\Flow\Principal\GroupPrincipalResolver::class)]
+#[CoversClass(\OCA\OpenRegister\Service\Flow\Principal\AgentPrincipalResolver::class)]
+#[CoversClass(\OCA\OpenRegister\Listener\PrincipalResolverRegistrationListener::class)]
+#[CoversClass(\OCA\OpenRegister\Service\Flow\Principal\RegisterPrincipalResolversEvent::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Flow\Principal\PrincipalResolverRegistry::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Flow\Principal\PrincipalReference::class)]
+#[UsesClass(\OCA\OpenRegister\AppInfo\ClassAliasMap::class)]
 final class BuiltInResolversTest extends TestCase {
 
 	/**

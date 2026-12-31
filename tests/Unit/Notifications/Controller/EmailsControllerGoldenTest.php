@@ -51,6 +51,8 @@ use OCA\OpenRegister\Tests\Unit\Service\Object\PermissionAskArgs;
 #[UsesClass(\OCA\OpenRegister\Notifications\Controller\Support\EmailsPlatform::class)]
 #[UsesClass(\OCA\OpenRegister\Notifications\Service\EmailLinkRequest::class)]
 #[UsesClass(\OCA\OpenRegister\Service\Object\PermissionAsk::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\AppInfo\ClassAliasMap::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Notifications\Controller\Support\EmailLinkActions::class)]
 class EmailsControllerGoldenTest extends TestCase
 {
 

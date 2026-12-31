@@ -34,14 +34,14 @@ namespace OCA\OpenRegister\Tests\Unit\Service\Flow;
 use OCA\OpenRegister\Event\RegisterFlowTriggersEvent;
 use OCA\OpenRegister\Service\Flow\EventCatalogService;
 use OCP\EventDispatcher\IEventDispatcher;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 use RuntimeException;
 
-/**
- * @covers \OCA\OpenRegister\Service\Flow\EventCatalogService
- * @uses   \OCA\OpenRegister\Event\RegisterFlowTriggersEvent
- */
+#[CoversClass(\OCA\OpenRegister\Service\Flow\EventCatalogService::class)]
+#[UsesClass(\OCA\OpenRegister\Event\RegisterFlowTriggersEvent::class)]
 class EventCatalogContributedTriggersTest extends TestCase {
 
 	/**

@@ -146,7 +146,7 @@ class TranslationController extends Controller {
 	 *
 	 * @SuppressWarnings(PHPMD.StaticAccess) TranslationSearchRequest::fromParams() is the value object's named constructor.
 	 *
-	 * @spec openspec/changes/i18n-source-of-truth/tasks.md#phase-3
+	 * @spec openspec/specs/i18n-source-of-truth/spec.md
 	 */
 	public function search(): JSONResponse {
 		$search = TranslationSearchRequest::fromParams(params: $this->request->getParams());

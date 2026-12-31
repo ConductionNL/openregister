@@ -37,6 +37,7 @@ use PHPUnit\Framework\TestCase;
  * and not at all while index() declares no user limit (it declares one again since 23 Dec 2026, gate 82).
  */
 #[CoversClass(\OCA\OpenRegister\Controller\Support\ObjectReadRateLimit::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\AppInfo\ClassAliasMap::class)]
 class ObjectReadRateLimitTest extends TestCase {
 	public function testAnAnonymousCallerIsNotCounted(): void {
 		$limiter = $this->createMock(ILimiter::class);

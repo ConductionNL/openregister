@@ -532,16 +532,27 @@ final class NotificationAnnotationValidator implements NotificationAnnotationVal
 		}
 
 		$errors = [];
-		if (empty($spec['source']) === true || is_string($spec['source']) === false) {
+		if (self::isNonEmptyString(value: ($spec['source'] ?? null)) === false) {
 			$errors[] = $this->fault(fault: 'sms-no-source', args: [$name]);
 		}
 
-		if (empty($spec['phoneField']) === true || is_string($spec['phoneField']) === false) {
+		if (self::isNonEmptyString(value: ($spec['phoneField'] ?? null)) === false) {
 			$errors[] = $this->fault(fault: 'sms-no-phone-field', args: [$name]);
 		}
 
 		return $errors;
 	}//end validateSmsTarget()
+
+	/**
+	 * Whether a declared value is a string that is not empty (and not "0").
+	 *
+	 * @param mixed $value The declared value.
+	 *
+	 * @return bool
+	 */
+	private static function isNonEmptyString(mixed $value): bool {
+		return empty($value) === false && is_string($value) === true;
+	}//end isNonEmptyString()
 
 	/**
 	 * Whether a `webhook` block lacks a valid absolute http or https `url`.

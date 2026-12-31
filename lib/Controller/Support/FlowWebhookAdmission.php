@@ -15,7 +15,7 @@
  *
  * @link https://conduction.nl
  *
- * @spec openspec/changes/archive/2026-12-05-flow-calendar-and-webhook-triggers/tasks.md#2-incoming-webhook-trigger
+ * @spec openspec/specs/flow-engine/spec.md
  */
 
 declare(strict_types=1);
@@ -32,7 +32,7 @@ use OCP\AppFramework\Http\JSONResponse;
 /**
  * Finds the live trigger node of a token and checks the call's credential.
  *
- * @spec openspec/changes/archive/2026-12-05-flow-calendar-and-webhook-triggers/tasks.md#2-incoming-webhook-trigger
+ * @spec openspec/specs/flow-engine/spec.md
  */
 final class FlowWebhookAdmission {
 
@@ -75,7 +75,7 @@ final class FlowWebhookAdmission {
 	 *
 	 * @return array<string, string>
 	 *
-	 * @spec openspec/changes/archive/2026-12-05-flow-calendar-and-webhook-triggers/tasks.md#2-incoming-webhook-trigger
+	 * @spec openspec/specs/flow-engine/spec.md
 	 */
 	public function headers(): array {
 		return $this->call->incoming()->headers();
@@ -89,7 +89,7 @@ final class FlowWebhookAdmission {
 	 *
 	 * @return JSONResponse|array The refusal, or the admitted target.
 	 *
-	 * @spec openspec/changes/archive/2026-12-05-flow-calendar-and-webhook-triggers/tasks.md#2-incoming-webhook-trigger
+	 * @spec openspec/specs/flow-engine/spec.md
 	 */
 	public function admitted(string $token, FlowWebhookDelivery $delivery): JSONResponse|array {
 		$target = $this->live->find(token: $token);
@@ -112,7 +112,7 @@ final class FlowWebhookAdmission {
 	 *
 	 * @return string|null The answer, or null when the address answers nothing.
 	 *
-	 * @spec openspec/changes/archive/2026-12-05-flow-calendar-and-webhook-triggers/tasks.md#2-incoming-webhook-trigger
+	 * @spec openspec/specs/flow-engine/spec.md
 	 */
 	public function challenge(string $token): ?string {
 		$target = $this->live->find(token: $token);

@@ -65,6 +65,11 @@ final class LifecycleAnnotationCheck {
 	 * into that state with a refusal the user cannot satisfy. No schema shipped
 	 * in openregister or dossiq trips any of the three.
 	 *
+	 * The five `firesAt` codes join them because a `firesAt` that names nothing,
+	 * or no date, arms no timer: the author believes the object moves on its own
+	 * when a date passes, and it never does. No register carries the key before
+	 * the scheduled-lifecycle-transition change ships it.
+	 *
 	 * @var array<int, string>
 	 */
 	private const BLOCKING_CODES = [
@@ -79,6 +84,11 @@ final class LifecycleAnnotationCheck {
 		'lifecycle-state-field-missing',
 		'lifecycle-state-unknown',
 		'lifecycle-input-hidden-in-target',
+		'lifecycle-firesat-malformed',
+		'lifecycle-firesat-property-missing',
+		'lifecycle-firesat-not-a-date',
+		'lifecycle-firesat-with-autowhen',
+		'lifecycle-firesat-graph-unsupported',
 	];
 
 	/**

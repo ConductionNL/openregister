@@ -24,6 +24,7 @@ namespace OCA\OpenRegister\Db\MagicMapper;
 
 use OCA\OpenRegister\Db\MagicMapper\Plan\Distinct;
 use OCA\OpenRegister\Db\MagicMapper\Plan\Filter;
+use OCA\OpenRegister\Db\MagicMapper\Plan\Group;
 use OCA\OpenRegister\Db\MagicMapper\Plan\PlanNode;
 use OCA\OpenRegister\Db\MagicMapper\Plan\Project;
 use OCA\OpenRegister\Db\MagicMapper\Plan\Slice;
@@ -31,7 +32,7 @@ use OCA\OpenRegister\Db\MagicMapper\Plan\Sort;
 
 /**
  * A plan's wrapping nodes, peeled from the top in the order Slice, Distinct, Project, Sort,
- * Filter, each null when the plan has none, and the node under them as `source`.
+ * Group, Filter, each null when the plan has none, and the node under them as `source`.
  *
  * @spec openspec/changes/sparql-endpoint/tasks.md#task-C.1
  */
@@ -66,6 +67,13 @@ final class PlanLayers {
 	public readonly ?Sort $sort;
 
 	/**
+	 * The Group, or null.
+	 *
+	 * @var Group|null
+	 */
+	public readonly ?Group $group;
+
+	/**
 	 * The Filter, or null.
 	 *
 	 * @var Filter|null
@@ -85,17 +93,17 @@ final class PlanLayers {
 	 * @param PlanNode $plan The plan.
 	 */
 	public function __construct(PlanNode $plan) {
-		[$this->slice, $distinct, $this->project, $this->sort, $this->filter, $this->source] = self::peel(plan: $plan);
+		[$this->slice, $distinct, $this->project, $this->sort, $this->group, $this->filter, $this->source] = self::peel(plan: $plan);
 		$this->distinct = $distinct !== null;
 	}//end __construct()
 
 	/**
-	 * The wrapping nodes in the order Slice, Distinct, Project, Sort, Filter, each null when
+	 * The wrapping nodes in the order Slice, Distinct, Project, Sort, Group, Filter, each null when
 	 * absent, followed by the node under them.
 	 *
 	 * @param PlanNode $plan The plan.
 	 *
-	 * @return array{0: Slice|null, 1: Distinct|null, 2: Project|null, 3: Sort|null, 4: Filter|null, 5: PlanNode}
+	 * @return array{0: Slice|null, 1: Distinct|null, 2: Project|null, 3: Sort|null, 4: Group|null, 5: Filter|null, 6: PlanNode}
 	 */
 	private static function peel(PlanNode $plan): array {
 		$slice    = self::layer(plan: $plan, class: Slice::class);
@@ -106,9 +114,11 @@ final class PlanLayers {
 		$plan     = $project->input ?? $plan;
 		$sort     = self::layer(plan: $plan, class: Sort::class);
 		$plan     = $sort->input ?? $plan;
+		$group    = self::layer(plan: $plan, class: Group::class);
+		$plan     = $group->input ?? $plan;
 		$filter   = self::layer(plan: $plan, class: Filter::class);
 
-		return [$slice, $distinct, $project, $sort, $filter, $filter->input ?? $plan];
+		return [$slice, $distinct, $project, $sort, $group, $filter, $filter->input ?? $plan];
 	}//end peel()
 
 	/**

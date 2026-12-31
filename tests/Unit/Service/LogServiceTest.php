@@ -158,6 +158,9 @@ class LogServiceTest extends TestCase {
 		$this->assertSame(['log1'], $this->service->getLogs('1', '2', 'hello-world'));
 	}
 
+	/**
+	 * @spec openspec/specs/orphan-auth-remediation/spec.md#scenario-audit-log-ownership-is-enforced-on-the-live-path-after-the-duplicate-is-removed
+	 */
 	public function testGetLogsRefusesAnObjectOfAnotherSchemaAsNotFound(): void {
 		$this->registerMapper->method('find')->willReturn($this->createRegister(1));
 		$this->schemaMapper->method('find')->willReturn($this->createSchema(2));

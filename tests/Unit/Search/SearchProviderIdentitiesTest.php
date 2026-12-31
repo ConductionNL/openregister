@@ -32,6 +32,8 @@ use Psr\Log\LoggerInterface;
 #[CoversClass(\OCA\OpenRegister\Search\SearchProviderIdentity::class)]
 #[UsesClass(\OCA\OpenRegister\Dto\DeepLinkRegistration::class)]
 #[UsesClass(\OCA\OpenRegister\Search\SearchScopeCatalog::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Search\SearchProviderClaim::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Search\SearchProviderDisplay::class)]
 class SearchProviderIdentitiesTest extends TestCase {
 
 	/**

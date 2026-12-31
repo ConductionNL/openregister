@@ -25,7 +25,7 @@
     "OCA\\OpenRegister\\Kernel\\Contracts\\Integrations\\PersonLinkEventsInterface": "OCA\\OpenRegister\\Service\\PersonLinkEvents",
     "OCA\\OpenRegister\\Kernel\\Contracts\\Integrations\\ConnectionHealthReportInterface": "OCA\\OpenRegister\\Service\\Connection\\ConnectionReportKind",
     "OCA\\OpenRegister\\Kernel\\Contracts\\Integrations\\LeafClientBundlesInterface": "OCA\\OpenRegister\\Service\\Integration\\LeafRegistry",
-    "OCA\\OpenRegister\\Service\\Integration\\Providers\\MessageDispatcherInterface": "OCA\\OpenRegister\\Service\\Integration\\Providers\\MessageDispatchProvider",
+    "OCA\\OpenRegister\\Kernel\\Contracts\\Notifications\\MessageDispatcherInterface": "OCA\\OpenRegister\\Service\\Integration\\Providers\\MessageDispatchProvider",
     "OCA\\OpenRegister\\Service\\Integration\\Providers\\OpenCorporatesSearchInterface": "OCA\\OpenRegister\\Service\\Integration\\Providers\\OpenCorporatesProvider",
     "OCA\\OpenRegister\\Kernel\\Contracts\\Search\\PageWidgetDeclarationInterface": "OCA\\OpenRegister\\Service\\Integration\\IntegrationRegistry",
     "OCA\\OpenRegister\\Service\\Integration\\PageWidgetRegistryInterface": "OCA\\OpenRegister\\Service\\Integration\\IntegrationRegistry",
@@ -106,5 +106,6 @@
     "OCA\\OpenRegister\\Kernel\\Contracts\\ObjectRoleOccupantsInterface": "OCA\\OpenRegister\\Service\\ContactLinkRoleOccupants",
     "OCA\\OpenRegister\\Kernel\\Contracts\\PartyRelationshipRecordsInterface": "OCA\\OpenRegister\\Service\\SearchedPartyRelationshipRecords",
     "OCA\\OpenRegister\\Service\\Integration\\Providers\\CompanySearchFactoryInterface": "OCA\\OpenRegister\\Service\\Integration\\Providers\\CompanySearchFactory",
+    "OCA\\OpenRegister\\Service\\WebhookServiceInterface": "OCA\\OpenRegister\\Service\\WebhookService",
     "OCA\\OpenRegister\\Service\\LinkServiceRuntimeInterface": "OCA\\OpenRegister\\Service\\LinkServiceRuntime"
 }

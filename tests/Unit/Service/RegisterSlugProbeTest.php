@@ -27,12 +27,12 @@ namespace OCA\OpenRegister\Tests\Unit\Service;
 
 use OCA\OpenRegister\Contract\RegisterSlugResolution;
 use OCA\OpenRegister\Service\RegisterSlugProbe;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 
-/**
- * @covers \OCA\OpenRegister\Service\RegisterSlugProbe
- * @uses   \OCA\OpenRegister\Contract\RegisterSlugResolution
- */
+#[CoversClass(\OCA\OpenRegister\Service\RegisterSlugProbe::class)]
+#[UsesClass(\OCA\OpenRegister\Contract\RegisterSlugResolution::class)]
 class RegisterSlugProbeTest extends TestCase {
 
 	public function testTheFirstMatchBecomesTheSlugAndTheProbeTheCandidates(): void {

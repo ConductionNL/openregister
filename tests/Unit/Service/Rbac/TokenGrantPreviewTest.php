@@ -84,7 +84,7 @@ final class TokenGrantPreviewTest extends TestCase {
 	public function testEachHolderVerbSaysWhetherTheTokenKeepsIt(): void {
 		$preview = (new TokenGrantPreview($this->source, $this->permissions))->preview(
 			grant: self::grant(['read'], '2999-01-01'),
-			on: ['schema' => new Schema(), 'object' => new ObjectEntity(), 'now' => new DateTimeImmutable('2026-11-17')]
+			target: ['schema' => new Schema(), 'object' => new ObjectEntity(), 'now' => new DateTimeImmutable('2026-11-17')]
 		);
 
 		$this->assertSame(
@@ -104,7 +104,7 @@ final class TokenGrantPreviewTest extends TestCase {
 
 		(new TokenGrantPreview($this->source, $this->permissions))->preview(
 			grant: $candidate,
-			on: ['schema' => new Schema(), 'object' => new ObjectEntity(), 'now' => new DateTimeImmutable('2026-11-17')]
+			target: ['schema' => new Schema(), 'object' => new ObjectEntity(), 'now' => new DateTimeImmutable('2026-11-17')]
 		);
 
 		$this->assertSame([null, $candidate], $this->boundAtAsk);
@@ -117,7 +117,7 @@ final class TokenGrantPreviewTest extends TestCase {
 
 		(new TokenGrantPreview($this->source, $this->permissions))->preview(
 			grant: self::grant(['read'], '2999-01-01'),
-			on: ['schema' => new Schema(), 'object' => new ObjectEntity(), 'now' => new DateTimeImmutable('2026-11-17')]
+			target: ['schema' => new Schema(), 'object' => new ObjectEntity(), 'now' => new DateTimeImmutable('2026-11-17')]
 		);
 
 		$this->assertSame($own, $this->source->current());
@@ -127,7 +127,7 @@ final class TokenGrantPreviewTest extends TestCase {
 	public function testAnExpiredGrantKeepsNoVerb(): void {
 		$preview = (new TokenGrantPreview($this->source, $this->permissions))->preview(
 			grant: self::grant(['read', 'update'], '2026-01-01'),
-			on: ['schema' => new Schema(), 'object' => new ObjectEntity(), 'now' => new DateTimeImmutable('2026-11-17')]
+			target: ['schema' => new Schema(), 'object' => new ObjectEntity(), 'now' => new DateTimeImmutable('2026-11-17')]
 		);
 
 		$this->assertTrue($preview['expired']);
@@ -144,7 +144,7 @@ final class TokenGrantPreviewTest extends TestCase {
 
 		$preview = (new TokenGrantPreview($this->source, $this->permissions))->preview(
 			grant: self::grant(['read'], '2999-01-01'),
-			on: ['schema' => $schema, 'object' => $object, 'now' => new DateTimeImmutable('2026-11-17')]
+			target: ['schema' => $schema, 'object' => $object, 'now' => new DateTimeImmutable('2026-11-17')]
 		);
 
 		$this->assertSame([], $preview['verbs']);

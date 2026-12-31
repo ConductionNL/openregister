@@ -32,7 +32,7 @@
  * @link https://OpenRegister.app
  *
  * @spec openspec/specs/flow-sync-nodes-2/spec.md
- * @spec openspec/changes/archive/2026-12-24-flow-token-semantics/specs/flow-token-semantics/spec.md
+ * @spec openspec/specs/flow-token-semantics/spec.md
  */
 
 declare(strict_types=1);
@@ -108,17 +108,28 @@ final class FlowInclusiveJoin {
 		$next       = $this->successors(definition: $this->workflow->getDefinition());
 		$downstream = $this->reachable(from: array_map('strval', $transition->getTos()), next: $next);
 		foreach ($marked as $place) {
-			if (in_array($place, $own, true) === true || isset($downstream[$place]) === true) {
-				continue;
-			}
-
-			if (array_intersect_key($this->reachable(from: [$place], next: $next), array_flip($own)) !== []) {
+			if (in_array($place, $own, true) === false && isset($downstream[$place]) === false
+				&& $this->reachesJoin(place: $place, own: $own, next: $next) === true
+			) {
 				return true;
 			}
 		}
 
 		return false;
 	}//end waits()
+
+	/**
+	 * Whether a token on a place can still reach one of the join's own places.
+	 *
+	 * @param string                           $place The place holding the token.
+	 * @param array<int, string>               $own   The join's own places.
+	 * @param array<string, array<int,string>> $next  The successor places of every place.
+	 *
+	 * @return bool True when one of the join's own places is reachable.
+	 */
+	private function reachesJoin(string $place, array $own, array $next): bool {
+		return array_intersect_key($this->reachable(from: [$place], next: $next), array_flip($own)) !== [];
+	}//end reachesJoin()
 
 	/**
 	 * Place => the places one firing further, read from the transitions.

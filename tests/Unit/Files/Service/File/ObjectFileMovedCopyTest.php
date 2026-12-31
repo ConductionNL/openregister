@@ -37,6 +37,7 @@ use Psr\Log\LoggerInterface;
  * and content hash, and the source has no shares.
  */
 #[CoversClass(ObjectFileMovedCopy::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\AppInfo\ClassAliasMap::class)]
 class ObjectFileMovedCopyTest extends TestCase {
 
 	private ObjectFileShareReowner&MockObject $shares;

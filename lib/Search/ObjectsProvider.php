@@ -60,7 +60,7 @@ use OCP\Search\SearchResultEntry;
  * free. THIS IS LOAD-BEARING NOW THAT FILE TEXT IS IN SCOPE: an excerpt built
  * from chunk text could surface a value the reader is redacted out of, while
  * the object itself stayed correctly filtered. See
- * openspec/changes/unified-search-provider/specs/unified-search-provider/spec.md.
+ * openspec/specs/unified-search-provider/spec.md.
  *
  * QUERY SHAPE — every schema is its own table, and the pipeline answers a
  * cross-schema search with ONE statement that unions all of them. The
