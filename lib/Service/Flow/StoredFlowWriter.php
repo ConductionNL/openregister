@@ -81,15 +81,28 @@ class StoredFlowWriter implements StoredFlowWriterInterface {
 
 		$stored->setOwner((string)($stored->getOwner() ?? $owner));
 		if ($this->graphMatches(definition: $definition, flow: $stored) === true) {
-			$this->apply(definition: $definition, flow: $stored);
-			$this->mapper->update($stored);
-			return (string)$stored->getUuid();
+			return $this->updateInPlace(definition: $definition, flow: $stored);
 		}
 
 		$this->republish(definition: $definition, flow: $stored);
 
 		return (string)$stored->getUuid();
 	}//end put()
+
+	/**
+	 * Apply the definition to a stored flow whose graph did not change, and save it.
+	 *
+	 * @param array<string, mixed> $definition The flow definition.
+	 * @param Flow                 $flow       The stored flow.
+	 *
+	 * @return string The flow uuid.
+	 */
+	private function updateInPlace(array $definition, Flow $flow): string {
+		$this->apply(definition: $definition, flow: $flow);
+		$this->mapper->update($flow);
+
+		return (string)$flow->getUuid();
+	}//end updateInPlace()
 
 	/**
 	 * Delete the flow when one is stored.
