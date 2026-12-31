@@ -38,13 +38,6 @@ use Psr\Log\LoggerInterface;
 final class FilePropertyParts {
 
 	/**
-	 * Dangerous executable extensions to block.
-	 *
-	 * @var list<string>
-	 */
-	private const DANGEROUS_EXECUTABLE_EXTENSIONS = DangerousFileExtensions::ALL;
-
-	/**
 	 * Reads uploads, data URIs and base64.
 	 *
 	 * @var FileInputReader
@@ -86,7 +79,7 @@ final class FilePropertyParts {
 		$this->guard = new FileUploadGuard(
 			log: $log,
 			executableDetector: new ExecutableContentDetector(),
-			dangerousExtensions: self::DANGEROUS_EXECUTABLE_EXTENSIONS
+			dangerousExtensions: DangerousFileExtensions::all()
 		);
 		$this->files = new FilePropertyFiles(log: $log, fileService: $fileService);
 		$this->configs = new FilePropertyConfigs(log: $log);

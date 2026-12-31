@@ -1,4 +1,4 @@
-/**
+/*!
  * The settings store's read entry visibility actions: read the stored groups
  * with the groups to pick from, and store a new list under `audit`.
  *
@@ -6,6 +6,7 @@
  * @copyright 2026 Conduction B.V.
  * @spec openspec/specs/audit-trail-immutable/spec.md#requirement-read-entries-are-shown-only-to-the-groups-named-for-them
  */
+
 import axios from '@nextcloud/axios'
 import { showError, showSuccess } from '@nextcloud/dialogs'
 import { createPinia, setActivePinia } from 'pinia'
@@ -55,6 +56,8 @@ describe('settings store: read entry visibility', () => {
 		)
 		expect(loaded).toEqual({
 			readEventsVisibleTo: ['jeugd'],
+			domainRetentionFloor: 'P10Y',
+			domainRetentionFloorReason: '',
 			groups: [
 				{ id: 'jeugd', label: 'Jeugdteam' },
 				{ id: 'public', label: 'Public' },
@@ -67,6 +70,8 @@ describe('settings store: read entry visibility', () => {
 
 		expect(await store.loadAuditSettings()).toEqual({
 			readEventsVisibleTo: [],
+			domainRetentionFloor: 'P10Y',
+			domainRetentionFloorReason: '',
 			groups: [],
 		})
 	})
@@ -86,6 +91,45 @@ describe('settings store: read entry visibility', () => {
 		)
 		expect(answer).toEqual({ audit: { readEventsVisibleTo: ['jeugd'] } })
 		expect(showSuccess).toHaveBeenCalledWith('[Read entry visibility updated]')
+	})
+
+	it('stores the retention floor with its reason and shows the message it is given', async () => {
+		axios.put.mockResolvedValue({ data: {} })
+
+		await store.updateAuditSettings(
+			{
+				domainRetentionFloor: 'P1Y',
+				domainRetentionFloorReason: 'Sector code',
+			},
+			{ done: 'Floor stored' },
+		)
+
+		expect(axios.put).toHaveBeenCalledWith(
+			'url:/apps/openregister/api/v1/settings',
+			{
+				audit: {
+					domainRetentionFloor: 'P1Y',
+					domainRetentionFloorReason: 'Sector code',
+				},
+			},
+		)
+		expect(showSuccess).toHaveBeenCalledWith('Floor stored')
+	})
+
+	it('reads the stored retention floor and its reason', async () => {
+		axios.get.mockResolvedValue({
+			data: {
+				audit: {
+					domainRetentionFloor: 'P5Y',
+					domainRetentionFloorReason: 'Why',
+				},
+			},
+		})
+
+		const loaded = await store.loadAuditSettings()
+
+		expect(loaded.domainRetentionFloor).toBe('P5Y')
+		expect(loaded.domainRetentionFloorReason).toBe('Why')
 	})
 
 	it('shows why a save failed', async () => {

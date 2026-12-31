@@ -43,7 +43,7 @@ use RuntimeException;
 #[UsesClass(\OCA\OpenRegister\Search\Service\Aggregation\AggregationQueryShape::class)]
 #[UsesClass(\OCA\OpenRegister\Support\AggregationFilterRequest::class)]
 #[UsesClass(\OCA\OpenRegister\Support\FilterParams::class)]
-#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Exception\NotAuthorizedException::class)]
+#[UsesClass(\OCA\OpenRegister\Exception\NotAuthorizedException::class)]
 final class AggregationControllerAdhocOutcomesGoldenTest extends TestCase {
 
 	/**

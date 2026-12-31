@@ -26,13 +26,13 @@ use InvalidArgumentException;
 use OCA\OpenRegister\Kernel\Contracts\OutboundAddressesInterface;
 use OCA\OpenRegister\Service\Security\SafeFetchUrl;
 use OCA\OpenRegister\Service\Security\UnresolvedHostException;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 
-/**
- * @covers \OCA\OpenRegister\Service\Security\SafeFetchUrl
- * @uses   \OCA\OpenRegister\Service\Security\OutboundAddressGuard
- */
+#[CoversClass(\OCA\OpenRegister\Service\Security\SafeFetchUrl::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Security\OutboundAddressGuard::class)]
 class SafeFetchUrlTest extends TestCase {
 
 	/**

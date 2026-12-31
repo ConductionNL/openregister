@@ -153,10 +153,12 @@ class OAuth2AccountIdentity {
 	private function withAccount(RedeemedConnection $connection, array $decoded): OAuth2TokenSet {
 		$identity = (array)$connection->provider['identity'];
 
-		return $connection->tokenSet->withAccount(
-			id: $this->fieldAt(payload: $decoded, path: (string)($identity['idField'] ?? '')),
-			handle: $this->fieldAt(payload: $decoded, path: (string)($identity['handleField'] ?? '')),
-			displayName: $this->fieldAt(payload: $decoded, path: (string)($identity['displayNameField'] ?? ''))
+		return $connection->tokenSet->withAccountOf(
+			account: [
+				'id' => $this->fieldAt(payload: $decoded, path: (string)($identity['idField'] ?? '')),
+				'handle' => $this->fieldAt(payload: $decoded, path: (string)($identity['handleField'] ?? '')),
+				'displayName' => $this->fieldAt(payload: $decoded, path: (string)($identity['displayNameField'] ?? '')),
+			]
 		);
 	}//end withAccount()
 

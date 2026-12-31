@@ -44,7 +44,7 @@ interface IMetricsProvider {
 	 *
 	 * @return MetricSample[] The provider's samples.
 	 *
-	 * @spec openspec/changes/apphost-observability-engine/tasks.md#task-3.5
+	 * @spec openspec/specs/apphost-observability/spec.md
 	 */
 	public function metrics(): array;
 }//end interface

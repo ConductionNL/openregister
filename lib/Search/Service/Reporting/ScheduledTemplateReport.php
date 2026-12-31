@@ -222,26 +222,27 @@ class ScheduledTemplateReport implements ScheduledTemplateReportInterface {
 	/**
 	 * The period that ended the day before `$now`.
 	 *
-	 * @param string            $period One of `PERIODS`.
-	 * @param DateTimeImmutable $now    The run's moment.
-	 * @param int               $hours  The hours of a `last-hours` period.
+	 * @param array{period: string, hours?: int} $options The period, one of `PERIODS`, and the hours of a `last-hours` period.
+	 * @param DateTimeImmutable                  $now     The run's moment.
 	 *
 	 * @return ReportPeriod Both bounds inclusive.
 	 *
 	 * @throws InvalidArgumentException When the period is unknown.
 	 *
 	 * @spec openspec/specs/rapportage-bi-export/spec.md#requirement-the-system-must-support-scheduled-report-generation
+	 *
+	 * @SuppressWarnings(PHPMD.StaticAccess) ReportPeriod::lastHours() is the period's named constructor for a window of hours.
 	 */
-	public static function periodFor(string $period, DateTimeImmutable $now, int $hours = 0): ReportPeriod {
+	public static function periodFor(array $options, DateTimeImmutable $now): ReportPeriod {
 		$today = $now->setTime(0, 0);
 
-		return match ($period) {
+		return match ($options['period']) {
 			'previous-day'     => self::previousDay(today: $today),
 			'previous-week'    => self::previousWeek(today: $today),
 			'previous-month'   => self::previousMonth(today: $today),
 			'previous-quarter' => self::previousQuarter(today: $today),
 			'previous-year'    => self::previousYear(today: $today),
-			'last-hours'       => ReportPeriod::lastHours(end: $now, hours: $hours),
+			'last-hours'       => ReportPeriod::lastHours(end: $now, hours: (int)($options['hours'] ?? 0)),
 			default            => throw new InvalidArgumentException(sprintf('options.period must be one of: %s', implode(', ', self::PERIODS))),
 		};
 	}//end periodFor()
@@ -343,7 +344,7 @@ class ScheduledTemplateReport implements ScheduledTemplateReportInterface {
 
 		$rendered = $this->generator->generate(
 			template: (new ReportParameters())->bind(template: $template, values: ($options['parameters'] ?? [])),
-			period: self::periodFor(period: $options['period'], now: $now, hours: ($options['hours'] ?? 0)),
+			period: self::periodFor(options: $options, now: $now),
 			format: $options['format']
 		);
 

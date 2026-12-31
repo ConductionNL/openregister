@@ -17,3 +17,4 @@ Implementers MUST consult the canonical specification owned by Pipelinq instead 
 - **WHEN** a developer needs the requirements for the product and service catalog
 - **THEN** they MUST refer to `pipelinq/openspec/specs/product-service-catalog/spec.md`
 - **AND** they MUST NOT derive normative behavior from this stub
+- @e2e exclude a pointer for developers reading the spec tree; nothing in the app shows or drives it

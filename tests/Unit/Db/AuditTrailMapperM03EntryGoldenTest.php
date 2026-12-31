@@ -31,8 +31,8 @@ namespace OCA\OpenRegister\Tests\Unit\Db;
 
 use OCA\OpenRegister\Kernel\Contracts\Core\Audit\PartyQueryRefusal;
 use OCA\OpenRegister\Db\AuditTrailMapper;
-use OCA\OpenRegister\Db\AuditTrail\SlugBackfill;
-use OCA\OpenRegister\Db\AuditTrail\PurposeRefusal;
+use OCA\OpenRegister\Kernel\Contracts\Core\Audit\SlugBackfill;
+use OCA\OpenRegister\Kernel\Contracts\Core\Audit\PurposeRefusal;
 use OCA\OpenRegister\Db\AuditTrail\HardeningChange;
 use OCA\OpenRegister\Kernel\Contracts\Core\AuditedObject;
 use OCA\OpenRegister\Db\AuditTrail\ActionScope;
@@ -62,8 +62,8 @@ use Psr\Log\NullLogger;
 #[UsesClass(\OCA\OpenRegister\Kernel\Contracts\Core\AuditedObject::class)]
 #[UsesClass(\OCA\OpenRegister\Db\AuditTrail\HardeningChange::class)]
 #[UsesClass(\OCA\OpenRegister\Kernel\Contracts\Core\Audit\PartyQueryRefusal::class)]
-#[UsesClass(\OCA\OpenRegister\Db\AuditTrail\PurposeRefusal::class)]
-#[UsesClass(\OCA\OpenRegister\Db\AuditTrail\SlugBackfill::class)]
+#[UsesClass(\OCA\OpenRegister\Kernel\Contracts\Core\Audit\PurposeRefusal::class)]
+#[UsesClass(\OCA\OpenRegister\Kernel\Contracts\Core\Audit\SlugBackfill::class)]
 #[UsesClass(\OCA\OpenRegister\Kernel\Contracts\AuditCategory::class)]
 #[UsesClass(\OCA\OpenRegister\Service\Audit\AuditRowAttribution::class)]
 #[UsesClass(\OCA\OpenRegister\Service\Audit\AuditTrailCollaborators::class)]

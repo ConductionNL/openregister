@@ -22,6 +22,8 @@ use OCP\App\IAppManager;
 use OCP\IDBConnection;
 use OCP\IUser;
 use OCP\IUserSession;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 use RuntimeException;
@@ -30,12 +32,11 @@ use OCA\OpenRegister\Service\MailboxPage;
 /**
  * Pins the queries, results, exceptions and log lines of the account,
  * mailbox and message reads behind the Mail picker.
- *
- * @covers \OCA\OpenRegister\Service\EmailLinkService
- * @uses   \OCA\OpenRegister\Service\MailboxPage
- * @uses   \OCA\OpenRegister\Service\MailTableQueries
- * @uses \OCA\OpenRegister\Service\LinkServiceRuntime
  */
+#[CoversClass(\OCA\OpenRegister\Service\EmailLinkService::class)]
+#[UsesClass(\OCA\OpenRegister\Service\MailboxPage::class)]
+#[UsesClass(\OCA\OpenRegister\Service\MailTableQueries::class)]
+#[UsesClass(\OCA\OpenRegister\Service\LinkServiceRuntime::class)]
 class EmailLinkServicePickerGoldenTest extends TestCase {
 	use RecordingQueryBuilderTrait;
 

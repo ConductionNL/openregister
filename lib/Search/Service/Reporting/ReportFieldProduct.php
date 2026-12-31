@@ -52,9 +52,9 @@ class ReportFieldProduct {
 	 *
 	 * An object that lacks one of the two numbers adds nothing; a group with no such object sums to 0.
 	 *
-	 * @param ReportSectionSource  $source  Where the section counts.
-	 * @param array<string, mixed> $call    `{filter, args: {factors}}`: the period filter and the two number fields.
-	 * @param string               $groupBy The field the groups are on.
+	 * @param ReportSectionSource  $source Where the section counts.
+	 * @param array<string, mixed> $call   `{filter, args: {factors}, groupBy}`: the period filter, the two number fields and
+	 *                                     the field the groups are on.
 	 *
 	 * @return array<string, float> The sum by group key.
 	 *
@@ -63,9 +63,10 @@ class ReportFieldProduct {
 	 *
 	 * @spec openspec/specs/rapportage-bi-export/spec.md#requirement-the-system-must-support-custom-calculated-metrics
 	 */
-	public function sumByGroup(ReportSectionSource $source, array $call, string $groupBy): array {
+	public function sumByGroup(ReportSectionSource $source, array $call): array {
 		[$register, $schema] = $this->reader->pair(registerRef: $source->register, schemaRef: $source->schema);
 
+		$groupBy = (string)$call['groupBy'];
 		$factors = $call['args']['factors'];
 		$sums = [];
 		foreach ($this->reader->rows(register: $register, schema: $schema, filter: $call['filter'], fields: [$factors[0], $factors[1], $groupBy]) as $row) {

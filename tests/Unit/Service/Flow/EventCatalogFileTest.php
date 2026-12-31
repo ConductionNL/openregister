@@ -13,15 +13,15 @@ declare(strict_types=1);
 namespace OCA\OpenRegister\Tests\Unit\Service\Flow;
 
 use OCA\OpenRegister\Service\Flow\EventCatalogService;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 use ReflectionMethod;
 
 /**
  * The trigger catalog EventCatalogService reads from event-catalog.json: unique ids
  * in display order, each with a label and a group, and the three legacy aliases.
- *
- * @covers \OCA\OpenRegister\Service\Flow\EventCatalogService
  */
+#[CoversClass(\OCA\OpenRegister\Service\Flow\EventCatalogService::class)]
 class EventCatalogFileTest extends TestCase {
 
 	/**

@@ -51,8 +51,8 @@ use Psr\Log\LoggerInterface;
 #[UsesClass(ViewEdit::class)]
 #[UsesClass(SchemaRefInRegister::class)]
 #[UsesClass(ViewAlertDeclarations::class)]
-#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Search\Service\ViewEditApplier::class)]
-#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Search\Service\ViewPresentationRules::class)]
+#[UsesClass(\OCA\OpenRegister\Search\Service\ViewEditApplier::class)]
+#[UsesClass(\OCA\OpenRegister\Search\Service\ViewPresentationRules::class)]
 final class ViewServiceGalleryTailTest extends TestCase {
 
 	/**

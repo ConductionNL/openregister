@@ -47,6 +47,7 @@ interface OrganisationActiveContextInterface extends TenancyUserOrganisationsInt
 	 *
 	 * @spec openspec/specs/saas-multi-tenant/spec.md
 	 */
+	#[\Override]
 	public function getUserOrganisations(bool $_useCache = true): array;
 
 	/**
