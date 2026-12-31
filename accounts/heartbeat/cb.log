@@ -1864,3 +1864,8 @@ pat-check cb as=clydebarcode-conduction expected=clydebarcode-conduction pat=pre
 - 2026-12-31T01:53:34Z cb-6 run-end 41m reason:other: review queue emptied for what I could take; no buildable coverage slice (checked 22276, 5159); keepiq#3175 review refused twice by auto mode stories:ConductionNL/openregister#22276,ConductionNL/integriq#5159,ConductionNL/pipelinq#6562
 2026-12-31T01:58:53Z cb-4 start
 pat-check cb as=clydebarcode-conduction expected=clydebarcode-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+2026-12-31T02:06:43Z cb-5 start pat-check cb as=clydebarcode-conduction expected=clydebarcode-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+2026-12-31T02:38:58Z cb-5 end ConductionNL/.github#1423 PR .github#1432 up for review (shared RuboCop config)
+2026-12-31T02:38:58Z cb-5 end ConductionNL/design-system#1643 PR #1648 up for review; #1642 part 1 PR #1649, part 2 on branch feature/1642/op-runtime-tokens-rest, claim kept
+2026-12-31T02:38:58Z cb-5 end ConductionNL/integriq#5608 refactoring slices PR #6101, #6103, #6104, #6107, #6108 into feature/refactoring; reviewed learniq#4433 (approved)
+- 2026-12-31T02:38:58Z cb-5 run-end 33m reason:other: no ready story left that fit; remaining work needs a rendered stack or a design decision stories:ConductionNL/.github#1423,ConductionNL/design-system#1643,ConductionNL/design-system#1642,ConductionNL/integriq#5608
