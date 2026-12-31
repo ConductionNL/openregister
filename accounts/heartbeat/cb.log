@@ -2053,3 +2053,6 @@ pat-check cb as=clydebarcode-conduction expected=clydebarcode-conduction pat=pre
 pat-check cb as=clydebarcode-conduction expected=clydebarcode-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
 2026-12-31T09:52:08Z cb-3 start
 pat-check cb as=clydebarcode-conduction expected=clydebarcode-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+2026-12-31T09:59:16Z cb-4 start pat-check cb as=clydebarcode-conduction expected=clydebarcode-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+2026-12-31T10:25:18Z cb-4 end ConductionNL/integriq#5159 slice PR #6170 (4 unit-test files); reviews: opencatalogi#4206 CHANGES, hermiq#3223 APPROVE, openregister#23074 APPROVE; thematiq#4317 criteria ticked
+- 2026-12-31T10:25:18Z cb-4 run-end 30m reason:other: review queue emptied and the remaining coverage stories are only partly buildable without a stack (their spec scenarios are already linked or need OpenRegister running) stories:ConductionNL/integriq#5159,ConductionNL/thematiq#4317
