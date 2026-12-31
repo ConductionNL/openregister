@@ -50,6 +50,8 @@
 				<ActionRights />
 				<!-- Who sees who read a record: read entries on the audit trail -->
 				<ReadEventVisibilityConfiguration />
+				<!-- How long an audit entry about a record is kept at least -->
+				<DomainRetentionFloorConfiguration />
 			</template>
 
 			<template #tab-flows>
@@ -139,6 +141,7 @@ import PermissionMatrix from './sections/PermissionMatrix.vue'
 import PushNotificationsConfiguration from './sections/PushNotificationsConfiguration.vue'
 import RbacConfiguration from './sections/RbacConfiguration.vue'
 import ReadEventVisibilityConfiguration from './sections/ReadEventVisibilityConfiguration.vue'
+import DomainRetentionFloorConfiguration from './sections/DomainRetentionFloorConfiguration.vue'
 import RegisterDescriptors from './sections/RegisterDescriptors.vue'
 import RetentionConfiguration from './sections/RetentionConfiguration.vue'
 import SchemaProviders from './sections/SchemaProviders.vue'
@@ -175,6 +178,7 @@ export default {
 		RegisterDescriptors,
 		RetentionConfiguration,
 		ReadEventVisibilityConfiguration,
+		DomainRetentionFloorConfiguration,
 		ActionRights,
 		LogIntegrity,
 		PushNotificationsConfiguration,
