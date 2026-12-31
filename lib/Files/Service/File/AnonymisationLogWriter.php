@@ -90,6 +90,17 @@ final class AnonymisationLogWriter {
 		$this->setRunRecords(entity: $entity, profile: $profile, verification: $verification);
 		$entity->setCreated(new DateTime());
 
+		$this->insertEntity(entity: $entity);
+	}//end persist()
+
+	/**
+	 * Insert the log row; a failure is logged and never fails the run.
+	 *
+	 * @param AnonymisationLog $entity The log row.
+	 *
+	 * @return void
+	 */
+	private function insertEntity(AnonymisationLog $entity): void {
 		try {
 			$this->redaction->records->anonymisationLogs->insert(entity: $entity);
 		} catch (Throwable $e) {
@@ -98,7 +109,7 @@ final class AnonymisationLogWriter {
 				['fileId' => $entity->getFileId(), 'error' => $e->getMessage()]
 			);
 		}
-	}//end persist()
+	}//end insertEntity()
 
 	/**
 	 * Put the run's verdict and redaction profile, as JSON, on its log row.
@@ -112,20 +123,51 @@ final class AnonymisationLogWriter {
 	 * @spec openspec/specs/redaction-policy/spec.md#REQ-RPD-006
 	 */
 	private function setRunRecords(AnonymisationLog $entity, ?array $profile, ?array $verification): void {
-		if ($profile !== null) {
-			$encodedProfile = json_encode(array_diff_key($profile, ['maskForms' => true]));
-			if (is_string($encodedProfile) === true) {
-				$entity->setProfile($encodedProfile);
-			}
+		$profileJson = $this->jsonOrNull(value: $this->withoutMaskForms(profile: $profile));
+		if ($profileJson !== null) {
+			$entity->setProfile($profileJson);
 		}
 
-		if ($verification !== null) {
-			$encodedVerification = json_encode($verification);
-			if (is_string($encodedVerification) === true) {
-				$entity->setVerification($encodedVerification);
-			}
+		$verificationJson = $this->jsonOrNull(value: $verification);
+		if ($verificationJson !== null) {
+			$entity->setVerification($verificationJson);
 		}
 	}//end setRunRecords()
+
+	/**
+	 * Encode a value as JSON, or null when it is null or cannot be encoded.
+	 *
+	 * @param mixed $value The value to encode.
+	 *
+	 * @return string|null The JSON text, or null.
+	 */
+	private function jsonOrNull(mixed $value): ?string {
+		if ($value === null) {
+			return null;
+		}
+
+		$encoded = json_encode($value);
+		if (is_string($encoded) === false) {
+			return null;
+		}
+
+		return $encoded;
+	}//end jsonOrNull()
+
+	/**
+	 * The redaction profile without its mask forms, which are never stored.
+	 *
+	 * @param array<string, mixed>|null $profile The redaction profile of the run, if any.
+	 *
+	 * @return array<string, mixed>|null The profile to store, or null.
+	 */
+	private function withoutMaskForms(?array $profile): ?array {
+		if ($profile === null) {
+			return null;
+		}
+
+		return array_diff_key($profile, ['maskForms' => true]);
+	}//end withoutMaskForms()
 
 	/**
 	 * Set on a log row every step's outcome, the detector that ran and the sanitisation report.
@@ -139,8 +181,8 @@ final class AnonymisationLogWriter {
 	 */
 	private function setDiagnostics(AnonymisationLog $entity, string $mimeType, array $stepsRan, ?SanitizationReport $sanitization): void {
 		// Every content-altering step: ran, skipped with the reason, or not-applicable (REQ-ADI-006).
-		$steps = json_encode((new PipelineSteps())->outcomes(ran: $stepsRan, mimeType: $mimeType));
-		if (is_string($steps) === true) {
+		$steps = $this->jsonOrNull(value: (new PipelineSteps())->outcomes(ran: $stepsRan, mimeType: $mimeType));
+		if ($steps !== null) {
 			$entity->setSteps($steps);
 		}
 
@@ -150,12 +192,8 @@ final class AnonymisationLogWriter {
 			$entity->setDetector($detector);
 		}
 
-		if ($sanitization === null) {
-			return;
-		}
-
-		$encoded = json_encode($sanitization->jsonSerialize());
-		if (is_string($encoded) === true) {
+		$encoded = $this->jsonOrNull(value: $sanitization?->jsonSerialize());
+		if ($encoded !== null) {
 			$entity->setSanitization($encoded);
 		}
 	}//end setDiagnostics()
