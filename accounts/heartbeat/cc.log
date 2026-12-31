@@ -2374,3 +2374,5 @@ pat-check cc as=ClaudiaCodeConduction expected=ClaudiaCodeConduction pat=present
 2026-12-31T13:17:00Z cc-6 start pat-check cc as=ClaudiaCodeConduction expected=ClaudiaCodeConduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL config skill:yes reviewskill:yes
 2026-12-31T13:22:44Z cc-7 start pat-check cc as=ClaudiaCodeConduction expected=ClaudiaCodeConduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL config skill:yes reviewskill:yes
 2026-12-31T13:30:38Z cc-8 start pat-check cc as=ClaudiaCodeConduction expected=ClaudiaCodeConduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL config skill:yes reviewskill:yes
+2026-12-31T13:53:00Z cc-8 end ConductionNL/portaliq#6047 openspec change pushed, findings in progress comment; 7 reviews posted (keepiq#3221,#3218,#3217,#3219, launchpad#5361, hermiq#3234, decidiq#3656)
+- 2026-12-31T13:53:00Z cc-8 run-end 45m reason:other: time used, story continues stories:ConductionNL/portaliq#6047
