@@ -2987,3 +2987,5 @@ pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=prese
 - 2026-12-31T08:50:07Z bb-5 run-end 46m reason:other: review queue empty of free items and the live queue listing hung; every picked slice done and its claim released stories:ConductionNL/hermiq#2604
 2026-12-31T08:50:40Z bb-2 start pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
 - 2026-12-31T08:56:34Z bb-1 run-end 25m reason:other: three coverage slices built and pushed; session wrapped up stories:ConductionNL/hermiq#2604
+2026-12-31T08:56:18Z bb-3 start
+pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
