@@ -196,7 +196,7 @@
   "lib/Controller/TranslationController.php -> lib/Db/TranslationFilter.php",
   "lib/Controller/TranslationController.php -> lib/Db/TranslationMapperInterface.php",
   "lib/Controller/TranslationController.php -> lib/Service/TranslationSearch.php",
-  "lib/Controller/TranslationController.php -> lib/Service/TranslationStatusServiceInterface.php",
+  "lib/Controller/TranslationController.php -> lib/Kernel/Contracts/Core/TranslationStatusServiceInterface.php",
   "lib/Db/AuditTrailMapper.php -> lib/Db/AuditTrailMapperInterface.php",
   "lib/Db/AuditTrailMapper.php -> lib/Db/MagicMapperInterface.php",
   "lib/Db/ComplianceMapperBindings.php -> lib/Db/AuditTrailMapperInterface.php",

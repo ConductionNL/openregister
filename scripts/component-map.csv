@@ -2014,7 +2014,6 @@ Notifications/Service/Notification/ScheduledMessageSweep.php,40,Notifications,No
 Notifications/Service/Notification/SystemEntityChange.php,70,Notifications,Notifications,Notifications/Service/Notification/SystemEntityChange.php,0,,Notifications
 Notifications/Service/Notification/SystemEntityObjectAdapter.php,39,Notifications,Notifications,Notifications/Service/Notification/SystemEntityObjectAdapter.php,0,,Notifications
 Notifications/Service/Notification/SystemSchemaRules.php,129,Notifications,Notifications,Notifications/Service/Notification/SystemSchemaRules.php,0,,Notifications
-Notifications/Service/Notification/TalkSendException.php,6,Notifications,Notifications,Notifications/Service/Notification/TalkSendException.php,0,490,Kernel
 Notifications/Service/Notification/TalkSender.php,102,Notifications,Notifications,Notifications/Service/Notification/TalkSender.php,0,269,Notifications
 Notifications/Service/Notification/TalkSenderInterface.php,7,Notifications,Notifications,Notifications/Service/Notification/TalkSenderInterface.php,0,,Notifications
 Notifications/Service/Notification/TaskNotificationRules.php,206,Notifications,Notifications,Notifications/Service/Notification/TaskNotificationRules.php,0,110,Notifications
@@ -5334,7 +5333,7 @@ Kernel/Contracts/Core/TmloServiceInterface.php,,Kernel,,,,,Core
 Kernel/Contracts/Core/DelegationVerdictsInterface.php,,Kernel,,,,,Core
 Service/TranslationProjectionServiceInterface.php,,Service,,,,,Core
 Service/TranslationSearch.php,,Service,,,,,Core
-Service/TranslationStatusServiceInterface.php,,Service,,,,,Core
+Kernel/Contracts/Core/TranslationStatusServiceInterface.php,,Kernel,,,,,Core
 Service/TranslationStores.php,,Service,,,,,Configuration
 Service/Translation/GlossaryService.php,,Service,,,,,Configuration
 Service/Translation/TaskProcessingTranslationProvider.php,,Service,,,,,Configuration
@@ -7591,6 +7590,15 @@ Search/Service/Reporting/ReportGroupShares.php,,Search,,,,,Search
 Search/Service/Reporting/ReportJsonCache.php,,Search,,,,,Search
 Search/Service/Reporting/ReportJsonSection.php,,Search,,,,,Search
 Search/Service/Reporting/ReportSectionWidget.php,,Search,,,,,Search
+Db/MagicMapper/Plan/ExpandTarget.php,,Db,,,,,Core
+Db/MagicMapper/Plan/ExpandElement.php,,Db,,,,,Core
+Exception/AuditTrailsDisabledException.php,,Exception,,,,,Kernel
+Db/AuditTrail/OwnAuditActivity.php,,Db,,,,,Compliance
+Kernel/Contracts/Core/Audit/OwnAuditActivityInterface.php,,Kernel,,,,,Kernel
+Kernel/Contracts/Core/Audit/AuditWindow.php,,Kernel,,,,,Kernel
+Kernel/Contracts/Notifications/OutboundMessage.php,,Kernel,,,,,Notifications
+Kernel/Contracts/Notifications/MessageDispatcherInterface.php,,Kernel,,,,,Notifications
+Kernel/Contracts/Configuration/DescriptorConfigIdsInterface.php,,Kernel,,,,,Configuration
 Service/Archival/ArchivistRole.php,,Service,,,,,Compliance
 Service/Aggregation/AggregationPeriod.php,,Service,,,,,Core
 Service/BugReport/,,Service,,,,,Platform
