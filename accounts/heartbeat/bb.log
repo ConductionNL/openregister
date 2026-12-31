@@ -2808,3 +2808,5 @@ pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=prese
 pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
 2026-12-30T23:57:54Z bb-3 start
 pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+2026-12-31T00:17:07Z bb-3 end ConductionNL/portaliq#5242 stack ready, render blocked at portal sign-in, claim released
+- 2026-12-31T00:17:07Z bb-3 run-end 43m reason:other: review queue empty for my login, every ready story already built or waiting on a merge; stack render blocked at portal sign-in stories:ConductionNL/portaliq#5242,ConductionNL/nextcloud-vue#3783,ConductionNL/opencatalogi#4123
