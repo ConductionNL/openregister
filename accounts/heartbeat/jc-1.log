@@ -388,3 +388,5 @@ pat-check jc as=juanclaude-conduction expected=juanclaude-conduction pat=present
 2026-12-31T14:25:32Z jc-1 start pat-check jc as=juanclaude-conduction expected=juanclaude-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL config skill:yes reviewskill:yes
 2026-12-31T14:47:28Z jc-1 end ConductionNL/openregister#21317,ConductionNL/nextcloud-vue#3839 conflicts resolved and handed back with FIXED reviews; nextcloud-vue#3786 was already clean (unclaimed)
 - 2026-12-31T14:47:28Z jc-1 run-end 25m reason:other: no further buildable item fit (decidiq#3644 next slice waits on #3654 merge, openregister#23052 waits on #23081 review, review queue empty) stories:ConductionNL/decidiq#3644,ConductionNL/openregister#23052
+2026-12-31T15:26:09Z jc-1 start pat-check jc as=juanclaude-conduction expected=juanclaude-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL config skill:yes reviewskill:no
+2026-12-31T15:46:37Z jc-1 end ConductionNL/openregister#22274 slices up as PRs #23156 #23157 #23158 #23159 #23160 #23161 (Refs) and #23163 (Refs #22273); decidiq#3661 accepted for jc-4
