@@ -1418,3 +1418,5 @@ pat-check ag as=algorithm-conduction expected=algorithm-conduction pat=present s
 - 2026-12-31T13:49:19Z ag-8 run-end 35m reason:other: review queue worked; next story slice needs a design read, time left too short for the queue tool timeouts stories:ConductionNL/portaliq#5234,ConductionNL/portaliq#6055
 2026-12-31T14:05:01Z ag-7 start pat-check ag as=algorithm-conduction expected=algorithm-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL config skill:yes reviewskill:yes
 2026-12-31T14:13:37Z ag-8 start pat-check ag as=algorithm-conduction expected=algorithm-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL config skill:yes reviewskill:yes
+2026-12-31T14:48:17Z ag-8 end ConductionNL/openregister#21505 listed tests green on feature/refactoring 5e528da7 except CoverageMetadataListsBuiltClassesTest, fixed in #23154; reviews FIXED larpinq#1645, larpinq#1647, openregister#21296
+- 2026-12-31T14:48:17Z ag-8 run-end 36m reason:other: worked to end of window, story claim kept for next run stories:ConductionNL/openregister#21505
