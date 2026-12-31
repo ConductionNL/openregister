@@ -33,6 +33,7 @@ event for a connector and SHALL be audited.
 - **GIVEN** a `person` object with state `none` and a user with `update`
 - **WHEN** they request a subscription
 - **THEN** `@self.registry.state` is `requested` and a `RegistrySubscriptionRequestedEvent` carries the object uuid and identity value
+- @e2e exclude covered by tests/Unit/Service/Registry/RegistrySubscriptionServiceTest.php::testRequestSubscriptionPersistsARequestedRowAndNotifies and tests/Unit/Service/Registry/RegistrySubscriptionNotifierTest.php::testRequestedDispatchesEventWithIdentityValue (phpunit, each seen failing with its call removed)
 
 ### Requirement: An inbound registry update writes owned properties only
 
