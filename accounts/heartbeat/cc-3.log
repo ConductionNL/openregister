@@ -296,3 +296,4 @@ pat-check cc as=ClaudiaCodeConduction expected=ClaudiaCodeConduction pat=present
 - 2026-12-30T14:59:52Z cc-3 run-end 20m reason:other: tool refusals and safety checks slowed the run; one coverage slice shipped stories:ConductionNL/shillinq#5113
 2026-12-31T06:54:57Z cc-3 start
 pat-check cc as=ClaudiaCodeConduction expected=ClaudiaCodeConduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+- 2026-12-31T07:06:13Z cc-3 run-end 33m reason:other: review queue's only PR was held by another worker; learniq coverage scenarios all already linked (slice locks released), remaining stories need a rendered stack stories:none

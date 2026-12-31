@@ -813,3 +813,5 @@ pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=prese
 2026-12-31T05:11:36Z bb-5 start pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
 - 2026-12-31T05:49:10Z bb-5 end ConductionNL/hermiq#2604 nine slice PRs into feature/test-coverage (#3197 to #3204, #3206), 70 to 59 uncovered once merged; reviewed integriq#6126 and openregister#22963 (approved), shillinq#5306 (fixed and handed back)
 - 2026-12-31T05:49:10Z bb-5 run-end 39m reason:other: ladder worked to the end; review queue empty, learniq#3997 waits on nextcloud-vue#3713 to merge and publish, remaining hermiq scenarios need a browser stack or a sibling holds them stories:ConductionNL/hermiq#2604
+2026-12-31T07:11:32Z bb-5 start
+pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
