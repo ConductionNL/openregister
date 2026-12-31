@@ -49,18 +49,6 @@ use PHPUnit\Framework\TestCase;
  * its later checks, and a column or index added twice, or a missing table read, is recorded so
  * a test fails on it.
  *
- * @covers \OCA\OpenRegister\Migration\Version1Date20261105160000
- * @covers \OCA\OpenRegister\Migration\Version1Date20261106100000
- * @covers \OCA\OpenRegister\Migration\Version1Date20261106140000
- * @covers \OCA\OpenRegister\Migration\Version1Date20261114113000
- * @covers \OCA\OpenRegister\Migration\Version1Date20261114120000
- * @covers \OCA\OpenRegister\Migration\Version1Date20261114140000
- * @covers \OCA\OpenRegister\Migration\Version1Date20261114180000
- * @covers \OCA\OpenRegister\Migration\Version1Date20261114230000
- * @covers \OCA\OpenRegister\Migration\Version1Date20261130100000
- * @covers \OCA\OpenRegister\Migration\Version1Date20261203070000
- * @covers \OCA\OpenRegister\Migration\Version1Date20261205160000
- * @covers \OCA\OpenRegister\Migration\Version1Date20261207080000
  *
  * @spec openspec/changes/unit-test-coverage/tasks.md
  */
