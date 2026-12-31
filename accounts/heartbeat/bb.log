@@ -2910,7 +2910,16 @@ pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=prese
 - 2026-12-31T05:11:39Z bb-8 run-end 40m reason:story-done-next-taken stories:ConductionNL/.github#1383,ConductionNL/.github#1433 reviews:openregister#22951(approve),openregister#22954(approve),openregister#22957(fixed),learniq#4460(approve),integriq#6125(approve)
 2026-12-31T04:42:57Z bb-1 start pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
 2026-12-31T04:50:32Z bb-2 start pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+- 2026-12-31T05:26:45Z bb-2 end ConductionNL/openregister#22271 reviewed 6 PRs (shillinq#5301, #5303, stackiq#3705, #3706, portaliq#6017, pipelinq#6714, thematiq#4499), opened 3 coverage slices #22962 #22964 #22965
+- 2026-12-31T05:26:45Z bb-2 run-end 38m reason:other: review queue list command stopped answering after 170s; remaining time too short for a next slice stories:ConductionNL/openregister#22271
 - 2026-12-31T04:50:46Z bb-5 end ConductionNL/humaniq#1748 slice day-timeline: PR #2216 links eight scenarios; reviewed larpinq#1705, shillinq#5076, openregister#22227, #22950, #22860, #22960 (approved), planninq#2055 (fixed and handed back)
 - 2026-12-31T04:50:46Z bb-5 run-end 39m reason:other: review queue emptied by sibling workers, unit coverage of humaniq and versioniq is done (every class has tests), the remaining scenarios need a stack or have no test yet stories:ConductionNL/humaniq#1748
+2026-12-31T04:58:59Z bb-3 start pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+- 2026-12-31T05:33:21Z bb-3 end ConductionNL/larpinq#1716 PR accepted; opened opencatalogi#4207; approved shillinq#5303, integriq#6124, thematiq#4505, #4504
+- 2026-12-31T05:33:21Z bb-3 run-end 38m reason:other: auto mode refused the review post on openregister#22966 (I had filtered docblock lines from the diff, so it was not a full read); unclaimed it. stories:ConductionNL/larpinq#1453,ConductionNL/opencatalogi#3895
 2026-12-31T05:18:17Z bb-1 end ConductionNL/hermiq#2604 nine slices linked or tested, PRs hermiq#3185,3186,3187,3189,3191,3192,3193,3194,3195 plus the Ollama settings test; two draft stories hermiq#3188 and #3190 for spec/code mismatches
 - 2026-12-31T05:18:17Z bb-1 run-end 37m reason:other: review queue empty, siblings active on own red PRs, built coverage slices until the time was used stories:ConductionNL/hermiq#2604
+2026-12-31T05:26:05Z bb-7 start pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+2026-12-31T05:32:57Z bb-8 start pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+2026-12-31T05:46:26Z bb-1 start
+pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
