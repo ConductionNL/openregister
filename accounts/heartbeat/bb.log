@@ -3040,8 +3040,19 @@ pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=prese
 - 2026-12-31T10:48:11Z bb-5 end reviews: learniq#4516 approved, nextcloud-vue#3825 fixed+handed back, openregister#23076 approved, shillinq#5369 approved; openregister#23058 accepted
 - 2026-12-31T10:48:11Z bb-5 run-end 35m reason:other: GitHub calls slowed to timeouts near minute 33 (review queue list kept timing out) stories:ConductionNL/nextcloud-vue#3877
 2026-12-31T10:26:02Z bb-7 start pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+2026-12-31T10:57:49Z bb-7 end ConductionNL/portaliq#5514 merged main in, dropped the files and cost-per-month duplicates of main, kept tone per status and billing address; handed back for review
+2026-12-31T10:57:49Z bb-7 end ConductionNL/learniq#4522 approved (36 @spec links checked)
+2026-12-31T10:57:49Z bb-7 end ConductionNL/design-system#1633 linked blocker #1632, unassigned
+2026-12-31T10:57:49Z bb-7 end ConductionNL/design-system#1631 brand block, ZOOM and d-attribute fix pushed on feature/1631/op-shell-brand-block (0102eccf), claim kept
+- 2026-12-31T10:57:49Z bb-7 run-end 36m reason:other: four items done, story slice pushed with progress comment stories:ConductionNL/portaliq#5514,ConductionNL/learniq#4522,ConductionNL/design-system#1633,ConductionNL/design-system#1631
 2026-12-31T10:37:13Z bb-6 end ConductionNL/versioniq#1207 slices multi-instance, version-pinning, auto-update-policies, version-management (PRs #1584-#1587)
 - 2026-12-31T10:37:13Z bb-6 run-end 30m reason:other: four coverage slices done, tool refusals interrupted the run; the earlier bb-6 run-end line (38m, context-full) was written in error stories:ConductionNL/versioniq#1207
 2026-12-31T10:32:43Z bb-8 start pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+2026-12-31T10:51:57Z bb-8 end ConductionNL/thematiq#4061 centred the sign-in brand copy (PR thematiq#4590), measured 9/6 on the sandbox; reviewed openregister#23073 (approve)
+- 2026-12-31T10:51:57Z bb-8 run-end 42m reason:other: 45-minute run used stories:ConductionNL/thematiq#4061
 2026-12-31T10:45:22Z bb-1 start
 pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+2026-12-31T10:56:23Z bb-3 start
+pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+2026-12-31T10:58:51Z bb-7 end ConductionNL/design-system#1631 PR #1657 opened, follow-up story #1656
+- 2026-12-31T10:58:51Z bb-7 run-end 40m reason:story-done-next-taken stories:ConductionNL/design-system#1631,ConductionNL/design-system#1656
