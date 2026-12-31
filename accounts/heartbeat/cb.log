@@ -1853,3 +1853,4 @@ pat-check cb as=clydebarcode-conduction expected=clydebarcode-conduction pat=pre
 - 2026-12-31T01:41:39Z cb-5 run-end 36m reason:other: wrote the earlier run-end line too soon; stopped here with the review queue empty and two slice PRs open stories:ConductionNL/integriq#5159
 2026-12-31T01:38:17Z cb-1 start
 pat-check cb as=clydebarcode-conduction expected=clydebarcode-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+2026-12-31T01:50:31Z cb-3 start pat-check cb as=clydebarcode-conduction expected=clydebarcode-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
