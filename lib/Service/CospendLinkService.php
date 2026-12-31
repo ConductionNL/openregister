@@ -75,7 +75,15 @@ use Throwable;
 class CospendLinkService implements CospendLinkServiceInterface {
 	private const REQUIRED_APP = 'cospend';
 
-	private const PROJECT_SERVICE = 'OCA\\Cospend\\Service\\ProjectService';
+	/**
+	 * NC Cospend's project service: `LocalProjectService` since Cospend 2, `ProjectService` before.
+	 *
+	 * @var list<string>
+	 */
+	private const PROJECT_SERVICES = [
+		'OCA\\Cospend\\Service\\LocalProjectService',
+		'OCA\\Cospend\\Service\\ProjectService',
+	];
 
 	private const ENTRY_PROJECT = 'project';
 
@@ -126,16 +134,24 @@ class CospendLinkService implements CospendLinkServiceInterface {
 	 * @return object|null The service instance or null.
 	 */
 	private function getProjectService(): ?object {
-		if ($this->isCospendAvailable() === false || class_exists(self::PROJECT_SERVICE) === false) {
+		if ($this->isCospendAvailable() === false) {
 			return null;
 		}
 
-		try {
-			return $this->container->get(self::PROJECT_SERVICE);
-		} catch (Throwable $e) {
-			$this->runtime->logger()->debug('CospendLinkService: ProjectService unavailable: ' . $e->getMessage());
-			return null;
+		foreach (self::PROJECT_SERVICES as $class) {
+			if (class_exists($class) === false) {
+				continue;
+			}
+
+			try {
+				return $this->container->get($class);
+			} catch (Throwable $e) {
+				$this->runtime->logger()->debug('CospendLinkService: ProjectService unavailable: ' . $e->getMessage());
+				return null;
+			}
 		}
+
+		return null;
 	}//end getProjectService()
 
 	/**

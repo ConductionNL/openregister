@@ -248,6 +248,12 @@ parameters:
             message: '#Call to function class_exists\(\) with .OCA..Doriath..Service…...OCA..Keepiq..Service…. will always evaluate to false#'
             identifier: function.impossibleType
             path: lib/Service/Credential/CredentialStoreResolver.php
+        # NC Cospend is an optional app with no stubs here; its project service is
+        # probed under both of its names (LocalProjectService since Cospend 2).
+        -
+            message: '#Call to function class_exists\(\) with .OCA..Cospend..Service…. will always evaluate to false#'
+            identifier: function.impossibleType
+            path: lib/Service/CospendLinkService.php
 
 rules:
     # A named argument to an entity's magic setter (`@method`-only, served by
