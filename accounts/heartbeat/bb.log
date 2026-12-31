@@ -2944,3 +2944,5 @@ pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=prese
 2026-12-31T06:32:34Z bb-8 start pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
 2026-12-31T06:57:59Z bb-3 start
 pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+2026-12-31T07:04:06Z bb-3 end ConductionNL/openregister#22271 slice Deactivate a processing activity, PR #22981 into feature/test-coverage
+- 2026-12-31T07:04:06Z bb-3 run-end 17m reason:other: remaining avg-verwerkingsregister scenarios are unbuilt (CSV/PDF export) or already covered, so no honest further slice found stories:ConductionNL/openregister#22271
