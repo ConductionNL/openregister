@@ -119,23 +119,28 @@ class ObjectKeyResolver {
 			return [];
 		}
 
-		$filters = [
-			'register' => $register->getId(),
-			'schema' => $schema->getId(),
-		];
+		$filters = array_merge(['register' => $register->getId(), 'schema' => $schema->getId()], $this->keyFilters(identity: $identity, values: $values));
+		$found   = $this->objectService->findAll(config: ['filters' => $filters, 'limit' => self::CANDIDATE_CAP]);
+
+		return $this->uuidsOf(found: $found);
+	}//end resolve()
+
+	/**
+	 * The filters that match the key properties against the given values.
+	 *
+	 * @param array $identity The schema's identity: the key properties.
+	 * @param array $values   The key values by property.
+	 *
+	 * @return array<string, string> The filters by property.
+	 */
+	private function keyFilters(array $identity, array $values): array {
+		$filters = [];
 		foreach ($identity['properties'] as $property) {
 			$filters[$property] = (string)$values[$property];
 		}
 
-		$found = $this->objectService->findAll(
-			config: [
-				'filters' => $filters,
-				'limit' => self::CANDIDATE_CAP,
-			]
-		);
-
-		return $this->uuidsOf(found: $found);
-	}//end resolve()
+		return $filters;
+	}//end keyFilters()
 
 	/**
 	 * The distinct uuids of the entries a lookup returned.
