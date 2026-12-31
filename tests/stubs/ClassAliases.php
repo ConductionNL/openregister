@@ -36,6 +36,11 @@ namespace OCA\OpenRegister\Db {
 	}
 }
 
+namespace OCA\OpenRegister\Db {
+	interface TranslationSourceLanguageBackfillInterface extends \OCA\OpenRegister\Kernel\Contracts\Core\TranslationSourceLanguageBackfillInterface {
+	}
+}
+
 namespace OCA\OpenRegister\Kernel\Contracts\Core {
 	interface JobRunRecordingInterface extends \OCA\OpenRegister\Kernel\Contracts\JobRunRecordingInterface {
 	}

@@ -2006,6 +2006,11 @@
 			"eager": false,
 			"service": true
 		},
+		"OCA\\OpenRegister\\Db\\TranslationSourceLanguageBackfillInterface": {
+			"class": "OCA\\OpenRegister\\Kernel\\Contracts\\Core\\TranslationSourceLanguageBackfillInterface",
+			"eager": false,
+			"service": true
+		},
 		"OCA\\OpenRegister\\Service\\Retention\\ExpiredObjectStoreInterface": {
 			"class": "OCA\\OpenRegister\\Kernel\\Contracts\\Core\\ExpiredObjectStoreInterface",
 			"eager": false,
