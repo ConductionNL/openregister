@@ -2238,3 +2238,5 @@ pat-check jc as=juanclaude-conduction expected=juanclaude-conduction pat=present
 2026-12-31T14:08:05Z jc-7 start pat-check jc as=juanclaude-conduction expected=juanclaude-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL config skill:yes reviewskill:yes
 - 2026-12-31T14:15:49Z jc-8 start pat-check jc as=juanclaude-conduction expected=juanclaude-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL config skill:yes reviewskill:yes
 - 2026-12-31T14:33:00Z jc-2 start pat-check jc as=juanclaude-conduction expected=juanclaude-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL config skill:yes reviewskill:yes
+2026-12-31T14:42:59Z jc-8 end ConductionNL/decidiq#3644 series timezone on create pushed (feature/3644/series-timezone-on-create, ac0e2fc0), PR after #3654; reviewed openregister#18736 (FIXED), #21324 (CHANGES), learniq#4549/#4548/#4547/#4546, hermiq#3258, dossiq#11155 (APPROVE)
+- 2026-12-31T14:42:59Z jc-8 run-end 45m reason:story-done-next-taken stories:ConductionNL/decidiq#3644
