@@ -78,10 +78,24 @@ final class PropertyTranslator {
 			return ['translated' => false, 'text' => 'provider-returned-empty'];
 		}
 
-		$status = ($outcome->keptTheGlossary() === false) ? TranslationStatus::DRAFT : TranslationStatus::MACHINE_TRANSLATED;
-		$this->mirrorTranslation(translation: $translation, value: $outcome->text, status: $status);
+		$this->mirrorTranslation(translation: $translation, value: $outcome->text, status: self::statusOf(outcome: $outcome));
 		return ['translated' => true, 'text' => $outcome->text, 'draft' => $outcome->reason()];
 	}//end translate()
+
+	/**
+	 * The status a usable answer is stored with: a draft when it missed a glossary term.
+	 *
+	 * @param TranslationOutcome $outcome The provider's answer.
+	 *
+	 * @return string A TranslationStatus value.
+	 */
+	private static function statusOf(TranslationOutcome $outcome): string {
+		if ($outcome->keptTheGlossary() === false) {
+			return TranslationStatus::DRAFT;
+		}
+
+		return TranslationStatus::MACHINE_TRANSLATED;
+	}//end statusOf()
 
 	/**
 	 * The provider's answer: with the glossary terms it missed when the provider reports them.
