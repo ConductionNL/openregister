@@ -146,6 +146,7 @@ that refuses to save.
 - **GIVEN** an "Edit fields" step with nothing to set, rename or remove
 - **WHEN** the flow is saved
 - **THEN** validation fails and names what is missing
+- @e2e exclude covered by tests/Unit/Service/Flow/Nodes/SetFieldsNodeTest.php::testAnEmptyConfigurationNamesWhatIsMissing (phpunit; an Edit fields step with nothing configured is refused with "Choose at least one field to set, compute, rename or remove.")
 
 ### Requirement: A field path may be templated as well as its value (REQ-FN-009)
 
@@ -217,6 +218,7 @@ the flow is saved (REQ-FN-007).
 - **GIVEN** an "Edit fields" step whose `set` carries an empty path
 - **WHEN** the flow is saved
 - **THEN** validation fails naming the offending configuration key
+- @e2e exclude covered by tests/Unit/Service/Flow/Nodes/SetFieldsNodeTest.php::testAnEmptyFieldPathNamesTheConfigurationKey (phpunit; a blank `set` path is refused with the message naming the `set` key)
 
 ### Requirement: The Nextcloud Flow bridge is not duplicated (REQ-FN-008)
 
