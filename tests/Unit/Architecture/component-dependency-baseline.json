@@ -227,7 +227,7 @@
   "lib/Middleware/ApiVersionMiddleware.php -> lib/Service/ApiVersion/ApiVersionNegotiationInterface.php",
   "lib/Middleware/Exception/ApiVersionRefusedException.php -> lib/Service/ApiVersion/ApiVersionInterface.php",
   "lib/Middleware/LanguageMiddleware.php -> lib/Db/TranslationMapperInterface.php",
-  "lib/Middleware/LanguageMiddleware.php -> lib/Service/LanguageServiceInterface.php",
+  "lib/Middleware/LanguageMiddleware.php -> lib/Kernel/Contracts/Core/LanguageServiceInterface.php",
   "lib/Middleware/MaintenanceModeMiddleware.php -> lib/Service/Operations/MaintenanceModeHoldInterface.php",
   "lib/Middleware/PublicApiCorsMiddleware.php -> lib/Service/Hardening/AllowedOriginsInterface.php",
   "lib/Middleware/RevealAuditMiddleware.php -> lib/Kernel/Contracts/Core/RevealFlusherInterface.php",
