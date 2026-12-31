@@ -630,7 +630,7 @@ class TaskService implements TaskServiceInterface, TaskManagerInterface {
 	}//end route()
 
 	/**
-	 * Edit a task's own fields: title, description, due date, priority.
+	 * Edit a task's own fields: title, description, due date, priority and metadata (never the engine's own keys).
 	 *
 	 * Authorization runs first (the assignee, a pool member or an
 	 * administrator; a denial is audited and writes nothing), then the
@@ -653,6 +653,61 @@ class TaskService implements TaskServiceInterface, TaskManagerInterface {
 
 		return $this->saveEdit(task: $task, act: new TaskAct(verb: 'edit', actor: $ref->actor, reason: $this->editReason(changed: $changed)));
 	}//end edit()
+
+	/**
+	 * Annotate a terminal task: merge metadata keys into it without moving it.
+	 *
+	 * Authorization runs first (the requester or an administrator; a denial
+	 * is audited and writes nothing). An open task is refused, because an
+	 * open task is edited. The engine's own keys are refused; the change and
+	 * its audit entry are written in one transaction, and an annotation that
+	 * changes nothing writes nothing.
+	 *
+	 * @param TaskActorRef         $ref      The task and the annotating identity.
+	 * @param array<string, mixed> $metadata The metadata keys to set, or null to remove.
+	 *
+	 * @return Task The task as it now stands.
+	 *
+	 * @throws TaskValidationException When the annotation is empty, not a map or names an engine key.
+	 * @throws TaskConflictException When the task is still open.
+	 *
+	 * @spec openspec/changes/task-annotate/specs/flow-tasks/spec.md
+	 */
+	#[\Override]
+	public function annotate(TaskActorRef $ref, array $metadata): Task {
+		$task = $this->services->tables->tasks->findByUuid(uuid: $ref->uuid);
+		$act  = new TaskAct(verb: 'annotate', actor: $ref->actor);
+		$this->authorizeOrRecord(task: $task, act: $act);
+		self::refuseOpenAnnotation(task: $task);
+
+		$changed = ($this->services->intake->editor ?? new TaskEdit())->annotate(task: $task, metadata: $metadata);
+		if ($changed === []) {
+			return $task;
+		}
+
+		$reason = sprintf('Annotated: %s.', implode(', ', $changed));
+
+		return $this->updateAudited(task: $task, act: new TaskAct(verb: 'annotate', actor: $ref->actor, reason: $reason));
+	}//end annotate()
+
+	/**
+	 * Refuse to annotate an open task: an open task is edited.
+	 *
+	 * @param Task $task The task to annotate.
+	 *
+	 * @return void
+	 *
+	 * @throws TaskConflictException When the task is still open.
+	 */
+	private static function refuseOpenAnnotation(Task $task): void {
+		if ($task->isInTerminalState() === true) {
+			return;
+		}
+
+		throw new TaskConflictException(
+			message: sprintf("Verb 'annotate' refused: task '%s' is still open; an open task is edited.", (string)$task->getUuid())
+		);
+	}//end refuseOpenAnnotation()
 
 	/**
 	 * Persist and audit an applied edit, or nothing when nothing changed.
