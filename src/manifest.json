@@ -636,7 +636,7 @@
           "url": "/apps/openregister/api/objects/duplicates/{register}/{schema}",
           "rowsPath": "items",
           "totalPath": "total",
-          "limit": 200
+          "pages": true
         },
         "showAdd": false,
         "description": "Candidate duplicate pairs detected for a register and schema. Launch the merge wizard on a pair to review and execute a reversible merge.",
