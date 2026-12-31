@@ -521,15 +521,21 @@ class FormSubmitServiceTest extends TestCase {
 	 * @return void
 	 */
 	public function testAValueFailingANamedFormatIsNeverWritten(): void {
+		$submission = new FormSubmission(
+			writes: [['register' => 'crm', 'schema' => 'contact', 'mapping' => null]],
+			payload: ['email' => 'a@example.org', 'organisation' => 'not-a-uuid'],
+			submitter: new FormSubmitter()
+		);
+
 		try {
-			$this->service->submit(submission: new FormSubmission(writes: [['register' => 'crm', 'schema' => 'contact', 'mapping' => null]], payload: ['email' => 'a@example.org', 'organisation' => 'not-a-uuid'], submitter: new FormSubmitter()));
-			$this->fail('A value failing its uuid format was accepted.');
+			$this->service->submit(submission: $submission);
+			$this->fail(message: 'A value failing its uuid format was accepted.');
 		} catch (FormSubmitRefusedException $refused) {
-			$this->assertSame(422, $refused->getStatus());
-			$this->assertSame('organisation', $refused->getFindings()[0]['property']);
+			$this->assertSame(expected: 422, actual: $refused->getStatus());
+			$this->assertSame(expected: 'organisation', actual: $refused->getFindings()[0]['property']);
 		}
 
-		$this->assertSame([], $this->saves);
+		$this->assertSame(expected: [], actual: $this->saves);
 	}//end testAValueFailingANamedFormatIsNeverWritten()
 
 	/**
