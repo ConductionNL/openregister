@@ -2940,8 +2940,12 @@ pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=prese
 2026-12-31T06:29:42Z bb-6 end ConductionNL/pipelinq#6590 slice PR #6722 opened
 - 2026-12-31T06:29:42Z bb-6 run-end 25m reason:other: review queue held by siblings, one coverage slice PR opened; ended early for lack of time budget use stories:ConductionNL/pipelinq#6590
 2026-12-31T06:28:43Z bb-7 start pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+2026-12-31T07:06:38Z bb-7 end ConductionNL/openregister#22271 opened #22975 (data subject request scoped to organisation, in part; avg-verwerkingsregister 59 to 58); ConductionNL/pipelinq#6590 opened #6726 (notification on reassignment, in part); reviewed pipelinq#6724, openregister#22978, openregister#22976, integriq#6143, integriq#6144, integriq#6146, keepiq#3191 (approved)
+- 2026-12-31T07:06:38Z bb-7 run-end 38m reason:other: 45 minutes nearly used; next PR in the queue (portaliq#6020, about 500 lines with two Playwright specs) left for a fresh run stories:ConductionNL/openregister#22271,ConductionNL/pipelinq#6590
 - 2026-12-31T06:30:07Z bb-6 run-end 14m reason:other: coverage story's remaining scenarios are built, unbuildable or held by siblings; review queue empty stories:ConductionNL/pipelinq#6590
 2026-12-31T06:32:34Z bb-8 start pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+2026-12-31T07:12:27Z bb-8 end ConductionNL/nextcloud-vue#3874 gallery part pushed on feature/3874/saved-view-gallery; openregister#21666 files half as draft PR #22980; thematiq#3757 slice PR #4526; 5 reviews approved
+- 2026-12-31T07:12:27Z bb-8 run-end 40m reason:other: review queue held by siblings and the remaining assigned stories wait on open nextcloud-vue PRs; ended at 40m to save stories:ConductionNL/nextcloud-vue#3874,ConductionNL/openregister#21666,ConductionNL/thematiq#3757,ConductionNL/versioniq#1207
 2026-12-31T06:51:24Z bb-2 start
 pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
 2026-12-31T07:02:07Z bb-2 end ConductionNL/humaniq#1748 slice ReadsRegisterRows test PR #2220
@@ -2954,3 +2958,6 @@ pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=prese
 pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
 2026-12-31T07:43:30Z bb-4 end ConductionNL/openregister#22271 15 coverage slice PRs into feature/test-coverage (Refs), claim kept for the next slices
 - 2026-12-31T07:43:30Z bb-4 run-end 38m reason:other: review queue list timed out (slow, nothing offered), coverage story 22271 worked in 15 slices stories:ConductionNL/openregister#22271
+2026-12-31T07:18:57Z bb-6 start pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+2026-12-31T07:26:19Z bb-7 start pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+2026-12-31T07:34:01Z bb-8 start pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
