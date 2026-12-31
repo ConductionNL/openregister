@@ -636,3 +636,4 @@ pat-check ag as=algorithm-conduction expected=algorithm-conduction pat=present s
 - 2026-12-31T11:54:09Z ag-4 end ConductionNL/dossiq#11150 #11151 merged; CI-scope reason posted, claim released
 - 2026-12-31T11:54:09Z ag-4 end ConductionNL/dossiq#11013 checked 6 scenarios against code, none buildable (letter lacks tariff, validation is OpenRegister's); findings posted, claim released
 - 2026-12-31T11:54:09Z ag-4 run-end 40m reason:other: review queue held by siblings (4 claims lost), openregister#21762 and thematiq#4560 wait on unmerged upstream work, integriq#6188 promotion is empty-diff with checks still queued (unclaimed, no verdict) stories:ConductionNL/dossiq#11150,ConductionNL/dossiq#11013
+2026-12-31T12:43:54Z ag-4 start pat-check ag as=algorithm-conduction verdict=NO-GRAPHQL config skill:yes reviewskill:no
