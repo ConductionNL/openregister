@@ -82,6 +82,7 @@ final class ObjectDetailSectionTest extends TestCase {
 		$this->assertSame($url, $section->addTo(url: $url, target: ['kind' => 'object-detail']));
 		$this->assertSame($url, $section->addTo(url: $url, target: ['kind' => 'object-detail', 'section' => 'a&b=c']));
 		$this->assertSame($url, $section->addTo(url: $url, target: ['kind' => 'object-detail', 'section' => '']));
+		$this->assertSame($url, $section->addTo(url: $url, target: ['kind' => 'object-detail', 'section' => "tables\n"]));
 		$this->assertFalse($section->accepts(section: str_repeat('a', 65)));
 		$this->assertTrue($section->accepts(section: str_repeat('a', 64)));
 	}//end testNoValidSectionLeavesTheLinkAlone()
@@ -96,6 +97,7 @@ final class ObjectDetailSectionTest extends TestCase {
 
 		$this->assertTrue($section->refuses(target: ['kind' => 'object-detail', 'section' => 'Tables']));
 		$this->assertTrue($section->refuses(target: ['kind' => 'object-detail', 'section' => null]));
+		$this->assertTrue($section->refuses(target: ['kind' => 'object-detail', 'section' => "tables\n"]));
 		$this->assertFalse($section->refuses(target: ['kind' => 'object-detail', 'section' => 'pub-tables']));
 		$this->assertFalse($section->refuses(target: ['kind' => 'object-detail']));
 		$this->assertFalse($section->refuses(target: ['kind' => 'route', 'section' => 'Tables']));

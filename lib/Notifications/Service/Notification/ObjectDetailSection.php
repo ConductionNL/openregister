@@ -40,7 +40,7 @@ final class ObjectDetailSection {
 	/**
 	 * A section id: lowercase letters, digits and dashes, starting with a letter or digit.
 	 */
-	private const PATTERN = '/^[a-z0-9][a-z0-9-]{0,63}$/';
+	private const PATTERN = '/^[a-z0-9][a-z0-9-]{0,63}\z/';
 
 	/**
 	 * Whether a declared section is a valid section id.
