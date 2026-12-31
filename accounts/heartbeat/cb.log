@@ -2311,3 +2311,5 @@ pat-check cb as=clydebarcode-conduction expected=clydebarcode-conduction pat=pre
 - 2026-12-31T23:38:42Z cb-4 run-end 44m reason:story-done-next-taken stories:ConductionNL/decidiq#3660
 2026-12-31T23:37:25Z cb-1 start pat-check cb as=clydebarcode-conduction expected=clydebarcode-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL config skill:yes reviewskill:yes
 2026-12-31T23:47:00Z cb-2 start pat-check cb as=clydebarcode-conduction expected=clydebarcode-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL config skill:yes reviewskill:no
+2026-12-31T23:59:18Z cb-7 end ConductionNL/learniq#4157 AiProcessingDisclosure is a manifest detail page on feature/4157/declarative-pages-g1-1 (head fcdb3a9, no PR yet); openregister#21984 and #21993 merged main in (PHPUnit warning fixed on main, alias map conflicts resolved); approved learniq#4575 and openregister#23366
+- 2026-12-31T23:59:18Z cb-7 run-end 40m reason:other: time used; story learniq#4157 continues next run stories:ConductionNL/learniq#4157,ConductionNL/openregister#21984,ConductionNL/openregister#21993
