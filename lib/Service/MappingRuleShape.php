@@ -234,7 +234,11 @@ final class MappingRuleShape {
 			return 1;
 		}
 
-		return ($this->isSymbol(token: $token, symbol: ')') === true) ? -1 : 0;
+		if ($this->isSymbol(token: $token, symbol: ')') === true) {
+			return -1;
+		}
+
+		return 0;
 	}//end parenthesisChange()
 
 	/**
