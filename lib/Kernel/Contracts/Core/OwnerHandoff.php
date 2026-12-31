@@ -28,16 +28,14 @@ namespace OCA\OpenRegister\Kernel\Contracts\Core;
 final class OwnerHandoff {
 
 	/**
-	 * Constructor; build one with {@see self::toOwner()} or {@see self::quietlyTo()}.
+	 * Constructor; {@see self::toOwner()} and {@see self::quietlyTo()} name the two cases.
 	 *
-	 * @param string $newOwner       The user id of the new owner.
-	 * @param bool   $quietForCaller True to send no notice when the previous owner is the caller.
-	 *
-	 * @SuppressWarnings(PHPMD.BooleanArgumentFlag) Private: only the named constructors below pass the flag.
+	 * @param string       $newOwner     The user id of the new owner.
+	 * @param CallerNotice $callerNotice Skip to send no notice when the previous owner is the caller.
 	 */
-	private function __construct(
+	public function __construct(
 		public readonly string $newOwner,
-		public readonly bool $quietForCaller,
+		public readonly CallerNotice $callerNotice = CallerNotice::Send,
 	) {
 	}//end __construct()
 
@@ -51,7 +49,7 @@ final class OwnerHandoff {
 	 * @spec openspec/changes/flow-write-owner/specs/flow-object-write-node/spec.md
 	 */
 	public static function toOwner(string $newOwner): self {
-		return new self(newOwner: $newOwner, quietForCaller: false);
+		return new self(newOwner: $newOwner, callerNotice: CallerNotice::Send);
 	}//end toOwner()
 
 	/**
@@ -66,6 +64,6 @@ final class OwnerHandoff {
 	 * @spec openspec/changes/flow-write-owner/specs/flow-object-write-node/spec.md
 	 */
 	public static function quietlyTo(string $newOwner): self {
-		return new self(newOwner: $newOwner, quietForCaller: true);
+		return new self(newOwner: $newOwner, callerNotice: CallerNotice::Skip);
 	}//end quietlyTo()
 }//end class

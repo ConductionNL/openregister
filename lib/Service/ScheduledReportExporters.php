@@ -24,8 +24,8 @@ declare(strict_types=1);
 
 namespace OCA\OpenRegister\Service;
 
+use OCA\OpenRegister\Kernel\Contracts\Integrations\ConnectionHealthReportInterface;
 use OCA\OpenRegister\Kernel\Contracts\ScheduledTemplateReportInterface;
-use OCA\OpenRegister\Service\Connection\ConnectionReportKind;
 use OCA\OpenRegister\Service\Export\ExportProfileService;
 use OCA\OpenRegister\Service\Export\ExportRunRecorder;
 
@@ -42,7 +42,7 @@ final class ScheduledReportExporters {
 	 * @param ExportService         $exportService  The export engine this feature composes.
 	 * @param ?ExportProfileService $profileService Runs a named export profile, when the schedule names one.
 	 * @param ?ExportRunRecorder    $exportRuns     Records what each run produced.
-	 * @param ?ConnectionReportKind  $connectionReports Runs the connection-health kind.
+	 * @param ?ConnectionHealthReportInterface  $connectionReports Runs the connection-health kind.
 	 * @param ?ScheduledTemplateReportInterface $templateReports Runs the report-template kind.
 	 *
 	 * @spec openspec/specs/scheduled-report-jobs/spec.md
@@ -51,7 +51,7 @@ final class ScheduledReportExporters {
 		public readonly ExportService $exportService,
 		public readonly ?ExportProfileService $profileService = null,
 		public readonly ?ExportRunRecorder $exportRuns = null,
-		public readonly ?ConnectionReportKind $connectionReports = null,
+		public readonly ?ConnectionHealthReportInterface $connectionReports = null,
 		public readonly ?ScheduledTemplateReportInterface $templateReports = null,
 	) {
 	}//end __construct()

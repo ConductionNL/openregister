@@ -15,7 +15,7 @@
  *
  * @link https://OpenRegister.app
  *
- * @spec openspec/changes/archive/2026-12-05-object-archive-state/specs/object-lifecycle/spec.md#requirement-a-record-closes-to-new-entries-and-an-entry-can-be-withdrawn-or-locked-req-oas-006
+ * @spec openspec/specs/object-lifecycle/spec.md#requirement-a-record-closes-to-new-entries-and-an-entry-can-be-withdrawn-or-locked-req-oas-006
  */
 
 declare(strict_types=1);
@@ -25,10 +25,11 @@ namespace OCA\OpenRegister\Notifications\Service\Timeline;
 use DateTime;
 use OCA\OpenRegister\Db\ObjectEntity;
 use OCA\OpenRegister\Exception\EntriesClosedException;
+use OCA\OpenRegister\Kernel\Contracts\Core\ObjectAuditEntry;
 use OCA\OpenRegister\Kernel\Contracts\EntryClosureCheckInterface;
 use OCA\OpenRegister\Notifications\Db\EntryClosure;
 use OCA\OpenRegister\Notifications\Db\EntryClosureMapper;
-use OCA\OpenRegister\Notifications\Service\TimelineVisibilityService;
+use OCA\OpenRegister\Notifications\Service\TimelineVisibilityServiceInterface;
 use OCP\IUserSession;
 
 /**
@@ -38,7 +39,7 @@ use OCP\IUserSession;
  * entry or note is refused, naming who closed it, when and why. Closing and reopening
  * need the right to manage the object's timeline and are written on its audit trail.
  *
- * @spec openspec/changes/archive/2026-12-05-object-archive-state/specs/object-lifecycle/spec.md#requirement-a-record-closes-to-new-entries-and-an-entry-can-be-withdrawn-or-locked-req-oas-006
+ * @spec openspec/specs/object-lifecycle/spec.md#requirement-a-record-closes-to-new-entries-and-an-entry-can-be-withdrawn-or-locked-req-oas-006
  */
 class EntryClosureService implements EntryClosureCheckInterface {
 
@@ -56,12 +57,12 @@ class EntryClosureService implements EntryClosureCheckInterface {
 	 * Constructor.
 	 *
 	 * @param EntryClosureMapper        $closures    The closures.
-	 * @param TimelineVisibilityService $visibility  Who may manage the timeline, and its audit facts.
+	 * @param TimelineVisibilityServiceInterface $visibility  Who may manage the timeline, and its audit facts.
 	 * @param IUserSession              $userSession The caller.
 	 */
 	public function __construct(
 		private readonly EntryClosureMapper $closures,
-		private readonly TimelineVisibilityService $visibility,
+		private readonly TimelineVisibilityServiceInterface $visibility,
 		private readonly IUserSession $userSession,
 	) {
 	}//end __construct()
@@ -73,7 +74,7 @@ class EntryClosureService implements EntryClosureCheckInterface {
 	 *
 	 * @return array{by: string, at: string|null, reason: string}|null The closure.
 	 *
-	 * @spec openspec/changes/archive/2026-12-05-object-archive-state/specs/object-lifecycle/spec.md#requirement-a-record-closes-to-new-entries-and-an-entry-can-be-withdrawn-or-locked-req-oas-006
+	 * @spec openspec/specs/object-lifecycle/spec.md#requirement-a-record-closes-to-new-entries-and-an-entry-can-be-withdrawn-or-locked-req-oas-006
 	 */
 	public function closureOf(string $objectUuid): ?array {
 		return $this->closures->findForObject(objectUuid: $objectUuid)?->closure();
@@ -88,7 +89,7 @@ class EntryClosureService implements EntryClosureCheckInterface {
 	 *
 	 * @throws EntriesClosedException When the object is closed.
 	 *
-	 * @spec openspec/changes/archive/2026-12-05-object-archive-state/specs/object-lifecycle/spec.md#requirement-a-record-closes-to-new-entries-and-an-entry-can-be-withdrawn-or-locked-req-oas-006
+	 * @spec openspec/specs/object-lifecycle/spec.md#requirement-a-record-closes-to-new-entries-and-an-entry-can-be-withdrawn-or-locked-req-oas-006
 	 */
 	#[\Override]
 	public function assertOpen(string $objectUuid): void {
@@ -109,32 +110,60 @@ class EntryClosureService implements EntryClosureCheckInterface {
 	 * @throws TimelinePermissionException When the caller may not manage the object's timeline.
 	 * @throws TimelineValidationException When no reason is given.
 	 *
-	 * @spec openspec/changes/archive/2026-12-05-object-archive-state/specs/object-lifecycle/spec.md#requirement-a-record-closes-to-new-entries-and-an-entry-can-be-withdrawn-or-locked-req-oas-006
+	 * @spec openspec/specs/object-lifecycle/spec.md#requirement-a-record-closes-to-new-entries-and-an-entry-can-be-withdrawn-or-locked-req-oas-006
 	 */
 	public function close(ObjectEntity $object, string $reason): array {
 		$this->assertMayManage(object: $object);
+		$reason = $this->requiredReason(reason: $reason);
+
+		$existing = $this->closures->findForObject(objectUuid: (string)$object->getUuid());
+		if ($existing !== null) {
+			return $existing->closure();
+		}
+
+		$written = $this->closures->insert(entity: $this->newClosure(object: $object, reason: $reason));
+		$this->visibility->auditTimelineEvent(
+			event: new ObjectAuditEntry(object: $object, action: self::CLOSE_AUDIT_ACTION, context: $written->closure())
+		);
+
+		return $written->closure();
+	}//end close()
+
+	/**
+	 * The trimmed reason for a closure, which must not be empty.
+	 *
+	 * @param string $reason The reason as given.
+	 *
+	 * @return string The trimmed reason.
+	 *
+	 * @throws TimelineValidationException When no reason is given.
+	 */
+	private function requiredReason(string $reason): string {
 		$reason = trim($reason);
 		if ($reason === '') {
 			throw new TimelineValidationException(['reason' => 'Closing a record to new entries needs a reason']);
 		}
 
-		$uuid = (string)$object->getUuid();
-		$existing = $this->closures->findForObject(objectUuid: $uuid);
-		if ($existing !== null) {
-			return $existing->closure();
-		}
+		return $reason;
+	}//end requiredReason()
 
+	/**
+	 * A new, unsaved closure of an object by the caller, now.
+	 *
+	 * @param ObjectEntity $object The object.
+	 * @param string       $reason Why it is closed, trimmed and not empty.
+	 *
+	 * @return EntryClosure The closure to insert.
+	 */
+	private function newClosure(ObjectEntity $object, string $reason): EntryClosure {
 		$closure = new EntryClosure();
-		$closure->setObjectUuid($uuid);
+		$closure->setObjectUuid((string)$object->getUuid());
 		$closure->setClosedBy($this->callerUid());
 		$closure->setClosedAt(new DateTime());
 		$closure->setReason(mb_substr($reason, 0, 1024));
-		$written = $this->closures->insert(entity: $closure);
 
-		$this->visibility->auditTimelineEvent(object: $object, action: self::CLOSE_AUDIT_ACTION, context: $written->closure());
-
-		return $written->closure();
-	}//end close()
+		return $closure;
+	}//end newClosure()
 
 	/**
 	 * Reopen an object to new entries; reopening an open object changes nothing and writes no audit entry.
@@ -145,7 +174,7 @@ class EntryClosureService implements EntryClosureCheckInterface {
 	 *
 	 * @throws TimelinePermissionException When the caller may not manage the object's timeline.
 	 *
-	 * @spec openspec/changes/archive/2026-12-05-object-archive-state/specs/object-lifecycle/spec.md#requirement-a-record-closes-to-new-entries-and-an-entry-can-be-withdrawn-or-locked-req-oas-006
+	 * @spec openspec/specs/object-lifecycle/spec.md#requirement-a-record-closes-to-new-entries-and-an-entry-can-be-withdrawn-or-locked-req-oas-006
 	 */
 	public function reopen(ObjectEntity $object): bool {
 		$this->assertMayManage(object: $object);
@@ -157,14 +186,30 @@ class EntryClosureService implements EntryClosureCheckInterface {
 		}
 
 		$this->closures->deleteForObject(objectUuid: $uuid);
-		$this->visibility->auditTimelineEvent(
-			object: $object,
-			action: self::REOPEN_AUDIT_ACTION,
-			context: ['closed' => $existing->closure(), 'by' => $this->callerUid()]
-		);
+		$this->auditReopen(object: $object, removed: $existing);
 
 		return true;
 	}//end reopen()
+
+	/**
+	 * Record on the object's audit trail that its closure was removed.
+	 *
+	 * @param ObjectEntity $object  The object that reopened.
+	 * @param EntryClosure $removed The closure that was removed.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/object-lifecycle/spec.md#requirement-a-record-closes-to-new-entries-and-an-entry-can-be-withdrawn-or-locked-req-oas-006
+	 */
+	private function auditReopen(ObjectEntity $object, EntryClosure $removed): void {
+		$this->visibility->auditTimelineEvent(
+			event: new ObjectAuditEntry(
+				object: $object,
+				action: self::REOPEN_AUDIT_ACTION,
+				context: ['closed' => $removed->closure(), 'by' => $this->callerUid()]
+			)
+		);
+	}//end auditReopen()
 
 	/**
 	 * Refuse a caller who may not manage the object's timeline.

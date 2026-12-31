@@ -30,7 +30,7 @@ use OCA\OpenRegister\Db\TranslationMapperInterface;
 /**
  * The mappers the translation API reads translations, schemas and objects from.
  *
- * @spec openspec/changes/i18n-source-of-truth/tasks.md#phase-3
+ * @spec openspec/specs/i18n-source-of-truth/spec.md
  */
 final class TranslationMappers {
 	/**
@@ -42,7 +42,7 @@ final class TranslationMappers {
 	 * @param RegisterMapperInterface|null $registerMapper    Reads an object's register, so a schema slug resolves
 	 *                                                        inside it; nullable and last so no construction shifts.
 	 *
-	 * @spec openspec/changes/i18n-source-of-truth/tasks.md#phase-3
+	 * @spec openspec/specs/i18n-source-of-truth/spec.md
 	 */
 	public function __construct(
 		public readonly TranslationMapperInterface $translationMapper,

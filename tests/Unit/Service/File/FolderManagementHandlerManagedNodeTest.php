@@ -23,6 +23,10 @@ use OCA\OpenRegister\Kernel\Contracts\Core\RegisterFolderRecordsInterface;
 use OCA\OpenRegister\Service\File\DocumentStore;
 use OCA\OpenRegister\Service\File\FolderManagementHandler;
 use OCA\OpenRegister\Service\File\FolderManagementHandlerServices;
+use OCA\OpenRegister\Service\File\FolderSignals;
+use OCA\OpenRegister\Service\File\FolderCaller;
+use OCA\OpenRegister\Service\File\FolderRecordMappers;
+use OCA\OpenRegister\Service\File\FolderTree;
 use OCA\OpenRegister\Kernel\Contracts\Core\FileAccountInterface;
 use OCA\OpenRegister\Tests\Unit\Support\FolderDenialAuditDispatcher;
 use OCP\Files\Config\IUserMountCache;
@@ -34,6 +38,8 @@ use OCP\IAppConfig;
 use OCP\IGroupManager;
 use OCP\IUser;
 use OCP\IUserSession;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use Psr\Container\ContainerInterface;
@@ -44,13 +50,17 @@ use RuntimeException;
  * A managed node is looked up in the openregister account's home and handed
  * out only when it lies under `Open Registers/`; any failure on the way is
  * "no node", never a node from elsewhere.
- *
- * @covers \OCA\OpenRegister\Service\File\FolderManagementHandler
- * @uses   \OCA\OpenRegister\Db\MagicMapper\StatisticsScope
- * @uses   \OCA\OpenRegister\Kernel\Contracts\ListQuery
- * @uses \OCA\OpenRegister\Service\File\DocumentStore
- * @uses \OCA\OpenRegister\Listener\FolderAccessDeniedAuditListener
  */
+#[CoversClass(\OCA\OpenRegister\Service\File\FolderManagementHandler::class)]
+#[UsesClass(\OCA\OpenRegister\Db\MagicMapper\StatisticsScope::class)]
+#[UsesClass(\OCA\OpenRegister\Kernel\Contracts\ListQuery::class)]
+#[UsesClass(\OCA\OpenRegister\Service\File\DocumentStore::class)]
+#[UsesClass(\OCA\OpenRegister\Listener\FolderAccessDeniedAuditListener::class)]
+#[UsesClass(\OCA\OpenRegister\Service\File\FolderManagementHandlerServices::class)]
+#[UsesClass(\OCA\OpenRegister\Service\File\FolderCaller::class)]
+#[UsesClass(\OCA\OpenRegister\Service\File\FolderRecordMappers::class)]
+#[UsesClass(\OCA\OpenRegister\Service\File\FolderSignals::class)]
+#[UsesClass(\OCA\OpenRegister\Service\File\FolderTree::class)]
 class FolderManagementHandlerManagedNodeTest extends TestCase {
 
 	/**
@@ -79,15 +89,20 @@ class FolderManagementHandlerManagedNodeTest extends TestCase {
 	private function handler(?FileAccountInterface $fileService, ?ContainerInterface $container = null, ?DocumentStore $documentStore = null): FolderManagementHandler {
 		return new FolderManagementHandler(
 			services: new FolderManagementHandlerServices(
-				rootFolder: $this->rootFolder,
-				objectEntityMapper: $this->createMock(MagicMapperInterface::class),
-				registerMapper: $this->createMock(RegisterMapperInterface::class),
-				userSession: $this->createMock(IUserSession::class),
-				groupManager: $this->createMock(IGroupManager::class),
-				logger: $this->logger,
-				eventDispatcher: new FolderDenialAuditDispatcher($this->createMock(AuditTrailMapper::class), $this->logger),
-				mountCache: $this->createMock(IUserMountCache::class),
-				folderRecorder: $this->createMock(RegisterFolderRecordsInterface::class)
+				tree: new FolderTree($this->rootFolder, $this->createMock(IUserMountCache::class)),
+				records: new FolderRecordMappers(
+					$this->createMock(MagicMapperInterface::class),
+					$this->createMock(RegisterMapperInterface::class),
+					$this->createMock(RegisterFolderRecordsInterface::class)
+				),
+				caller: new FolderCaller(
+					$this->createMock(IUserSession::class),
+					$this->createMock(IGroupManager::class)
+				),
+				signals: new FolderSignals(
+					$this->logger,
+					new FolderDenialAuditDispatcher($this->createMock(AuditTrailMapper::class), $this->logger)
+				)
 			),
 			fileService: $fileService,
 			container: $container,

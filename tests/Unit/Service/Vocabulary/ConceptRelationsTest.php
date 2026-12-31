@@ -23,13 +23,13 @@ declare(strict_types=1);
 namespace OCA\OpenRegister\Tests\Unit\Service\Vocabulary;
 
 use OCA\OpenRegister\Service\Vocabulary\ConceptRelations;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 
 /**
  * Narrower relations are read from both sides: a parent's `narrower` and a child's `broader`.
- *
- * @covers \OCA\OpenRegister\Service\Vocabulary\ConceptRelations
  */
+#[CoversClass(\OCA\OpenRegister\Service\Vocabulary\ConceptRelations::class)]
 class ConceptRelationsTest extends TestCase {
 
 	/**

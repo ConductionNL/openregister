@@ -8,15 +8,15 @@ declare(strict_types=1);
 namespace OCA\OpenRegister\Tests\Unit\Repair;
 
 use OCA\OpenRegister\Repair\SeedZgwZakenMigrationPack;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 
 /**
  * Golden test for the built-in migration pack definition the repair step seeds.
  *
  * Compared with fixtures/seed-migration-pack-definition-golden.json; set UPDATE_GOLDEN=1 to rewrite it.
- *
- * @covers \OCA\OpenRegister\Repair\SeedZgwZakenMigrationPack
  */
+#[CoversClass(\OCA\OpenRegister\Repair\SeedZgwZakenMigrationPack::class)]
 class SeedMigrationPackDefinitionGoldenTest extends TestCase {
 	private const FIXTURE = __DIR__ . '/fixtures/seed-migration-pack-definition-golden.json';
 

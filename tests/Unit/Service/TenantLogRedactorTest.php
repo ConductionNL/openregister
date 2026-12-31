@@ -16,7 +16,7 @@
  * SPDX-License-Identifier: EUPL-1.2
  * SPDX-FileCopyrightText: 2026 Conduction B.V.
  *
- * @spec openspec/changes/several-legal-entities-in-one-instance/specs/tenant-isolation-audit/spec.md
+ * @spec openspec/specs/tenant-isolation-audit/spec.md
  */
 
 declare(strict_types=1);
@@ -25,11 +25,10 @@ namespace OCA\OpenRegister\Tests\Unit\Service;
 
 use OCA\OpenRegister\Service\TenantLogRedactor;
 use OCP\IAppConfig;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 
-/**
- * @covers \OCA\OpenRegister\Service\TenantLogRedactor
- */
+#[CoversClass(\OCA\OpenRegister\Service\TenantLogRedactor::class)]
 class TenantLogRedactorTest extends TestCase {
 
 	/**

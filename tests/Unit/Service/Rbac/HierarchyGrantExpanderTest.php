@@ -404,7 +404,7 @@ class HierarchyGrantExpanderTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/grants-that-follow-a-slot-a-relation-or-a-reason/specs/rbac-scopes/spec.md
+	 * @spec openspec/specs/rbac-scopes/spec.md
 	 */
 	public function testANonInheritableGrantStopsAtItsOwnObject(): void {
 		$expander = new HierarchyGrantExpander(
@@ -439,7 +439,7 @@ class HierarchyGrantExpanderTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/grants-that-follow-a-slot-a-relation-or-a-reason/specs/rbac-scopes/spec.md
+	 * @spec openspec/specs/rbac-scopes/spec.md
 	 */
 	public function testALocalGrantDoesNotStopTheOthers(): void {
 		$expander = new HierarchyGrantExpander(
@@ -472,7 +472,7 @@ class HierarchyGrantExpanderTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/grants-that-follow-a-slot-a-relation-or-a-reason/specs/rbac-scopes/spec.md
+	 * @spec openspec/specs/rbac-scopes/spec.md
 	 */
 	public function testALocalGrantOnAChildIsNotReopenedByItsAncestor(): void {
 		$expander = new HierarchyGrantExpander(
@@ -506,7 +506,7 @@ class HierarchyGrantExpanderTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/grants-that-follow-a-slot-a-relation-or-a-reason/specs/rbac-scopes/spec.md
+	 * @spec openspec/specs/rbac-scopes/spec.md
 	 */
 	public function testNoSeedsMeansEveryGrantTravels(): void {
 		$expander = new HierarchyGrantExpander(

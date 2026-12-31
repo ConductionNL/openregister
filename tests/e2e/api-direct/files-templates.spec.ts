@@ -1,4 +1,4 @@
-/*
+/*!
  * SPDX-FileCopyrightText: 2026 Open Register Contributors
  * SPDX-License-Identifier: EUPL-1.2
  *
@@ -15,6 +15,7 @@
  * Uses larpingapp register (8/18) and creates test objects with file
  * attachments. Uses RUN_ID for cleanup isolation.
  */
+
 import { expect, test } from '@playwright/test'
 
 const RUN_ID = `e2e-${Date.now()}`

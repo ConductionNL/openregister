@@ -54,7 +54,7 @@ use Throwable;
  *
  * @implements IEventListener<Event>
  *
- * @spec openspec/changes/apphost-boilerplate-controllers/tasks.md#task-2.5
+ * @spec openspec/specs/apphost-boilerplate/spec.md
  */
 class GenericDeepLinkRegistrationListener implements IEventListener {
 	/**
@@ -72,7 +72,7 @@ class GenericDeepLinkRegistrationListener implements IEventListener {
 	 * @param LoggerInterface   $logger       PSR logger.
 	 * @param ICacheFactory|null $cacheFactory Local cache for the manifest's deep-link list; null uses the server's.
 	 *
-	 * @spec openspec/changes/apphost-boilerplate-controllers/tasks.md#task-2.5
+	 * @spec openspec/specs/apphost-boilerplate/spec.md
 	 */
 	public function __construct(
 		protected readonly string $appId,
@@ -89,7 +89,7 @@ class GenericDeepLinkRegistrationListener implements IEventListener {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/apphost-boilerplate-controllers/tasks.md#task-2.5
+	 * @spec openspec/specs/apphost-boilerplate/spec.md
 	 * @spec openspec/specs/deep-link-registry/spec.md#requirement-a-file-hit-opens-in-the-app-that-registered-a-file-route
 	 */
 	#[\Override]
@@ -163,7 +163,7 @@ class GenericDeepLinkRegistrationListener implements IEventListener {
 	 *
 	 * @SuppressWarnings(PHPMD.StaticAccess)
 	 *
-	 * @spec openspec/changes/notification-links-in-releases-and-case-insensitive-order/specs/deep-link-registry/spec.md#requirement-the-registry-must-fill-itself-in-a-process-that-never-booted-openregister
+	 * @spec openspec/specs/deep-link-registry/spec.md#requirement-the-registry-must-fill-itself-in-a-process-that-never-booted-openregister
 	 */
 	protected function loadDeepLinks(): array {
 		// The registry asks on EVERY page render (the platform capability is
@@ -194,7 +194,7 @@ class GenericDeepLinkRegistrationListener implements IEventListener {
 	 *
 	 * @return array<int, array<string, mixed>>
 	 *
-	 * @spec openspec/changes/notification-links-in-releases-and-case-insensitive-order/specs/deep-link-registry/spec.md#requirement-the-registry-must-fill-itself-in-a-process-that-never-booted-openregister
+	 * @spec openspec/specs/deep-link-registry/spec.md#requirement-the-registry-must-fill-itself-in-a-process-that-never-booted-openregister
 	 */
 	private function cachedOrRead(ICache $cache, string $manifestPath): array {
 		$key = $this->cacheKey(manifestPath: $manifestPath);
@@ -223,7 +223,7 @@ class GenericDeepLinkRegistrationListener implements IEventListener {
 	 *
 	 * @return array<int, array<string, mixed>>|null
 	 *
-	 * @spec openspec/changes/notification-links-in-releases-and-case-insensitive-order/specs/deep-link-registry/spec.md#requirement-the-registry-must-fill-itself-in-a-process-that-never-booted-openregister
+	 * @spec openspec/specs/deep-link-registry/spec.md#requirement-the-registry-must-fill-itself-in-a-process-that-never-booted-openregister
 	 */
 	private function readDeepLinks(string $manifestPath): ?array {
 		$manifest = $this->readManifest(manifestPath: $manifestPath);

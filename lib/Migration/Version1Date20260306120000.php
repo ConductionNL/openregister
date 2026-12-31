@@ -34,6 +34,16 @@ use OCP\Migration\SimpleMigrationStep;
  */
 class Version1Date20260306120000 extends SimpleMigrationStep {
 	/**
+	 * The options of the hooks column.
+	 *
+	 * @var array<string, mixed>
+	 */
+	private const COLUMN_OPTIONS = [
+		'notnull' => false,
+		'default' => null,
+	];
+
+	/**
 	 * Apply schema changes for hooks column.
 	 *
 	 * @param IOutput $output Output interface
@@ -51,14 +61,7 @@ class Version1Date20260306120000 extends SimpleMigrationStep {
 			$table = $schema->getTable('openregister_schemas');
 
 			if ($table->hasColumn('hooks') === false) {
-				$table->addColumn(
-					'hooks',
-					Types::TEXT,
-					[
-						'notnull' => false,
-						'default' => null,
-					]
-				);
+				$table->addColumn('hooks', Types::TEXT, self::COLUMN_OPTIONS);
 				$output->info(message: 'Added hooks column to schemas table');
 			}
 		}

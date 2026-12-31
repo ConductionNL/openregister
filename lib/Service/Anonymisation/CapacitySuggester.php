@@ -20,7 +20,7 @@
  *
  * @link https://www.OpenRegister.app
  *
- * @spec openspec/changes/archive/2026-12-05-detection-knows-the-person/specs
+ * @spec openspec/specs/person-aware-detection/spec.md#requirement-a-detected-person-gets-a-capacity-suggestion-with-its-source-req-dkp-001
  */
 
 declare(strict_types=1);
@@ -35,7 +35,7 @@ use OCA\OpenRegister\Kernel\Contracts\CapacityPolicy;
  * A suggestion only: a person confirms it before it counts, and an unconfirmed
  * one is anonymised (REQ-DKP-002).
  *
- * @spec openspec/changes/archive/2026-12-05-detection-knows-the-person/specs
+ * @spec openspec/specs/person-aware-detection/spec.md#requirement-a-detected-person-gets-a-capacity-suggestion-with-its-source-req-dkp-001
  */
 class CapacitySuggester {
 
@@ -78,7 +78,7 @@ class CapacitySuggester {
 	 *
 	 * @return array{capacity: string, capacitySource: string, decision: string, ground: string|null}
 	 *
-	 * @spec openspec/changes/archive/2026-12-05-detection-knows-the-person/specs
+	 * @spec openspec/specs/person-aware-detection/spec.md#requirement-a-detected-person-gets-a-capacity-suggestion-with-its-source-req-dkp-001
 	 */
 	public function suggest(string $name, string $context, array $officials, CapacityPolicy $policy): array {
 		[$capacity, $source] = (self::fromOfficials(name: $name, officials: $officials)
@@ -96,7 +96,7 @@ class CapacitySuggester {
 	 *
 	 * @return array{0: string, 1: string}|null
 	 */
-	private static function fromOfficials(string $name, array $officials): ?array {
+	private static function fromOfficials(string $name, array $officials): array|null {
 		$wanted = self::normalised(text: $name);
 		if ($wanted === '') {
 			return null;

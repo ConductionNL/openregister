@@ -49,30 +49,30 @@ use OCP\AppFramework\Db\DoesNotExistException;
 use OCP\AppFramework\Db\Entity;
 use OCP\IGroupManager;
 use OCP\IUserSession;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\NullLogger;
 
-/**
- * @covers \OCA\OpenRegister\Service\RecordTemplate\RecordTemplateService
- * @covers \OCA\OpenRegister\Db\RecordTemplate
- * @covers \OCA\OpenRegister\Exception\RecordTemplateRefused
- * @uses \OCA\OpenRegister\Db\Schema
- * @uses \OCA\OpenRegister\Service\Rbac\ViewShareListValidator
- * @uses \OCA\OpenRegister\Service\Rbac\ViewShareResolver
- * @uses \OCA\OpenRegister\Kernel\Contracts\Core\ViewerReach
- * @uses \OCA\OpenRegister\Service\Rbac\ViewerReachResolver
- * @uses \OCA\OpenRegister\Service\Rbac\AlertRecipientReach
- * @uses \OCA\OpenRegister\Service\RecordTemplate\RecordTemplateInput
- * @uses \OCA\OpenRegister\Db\TypedFieldsJson
- * @uses \OCA\OpenRegister\Kernel\Contracts\ListQuery
- * @uses \OCA\OpenRegister\Service\Rbac\CallerContext
- * @uses \OCA\OpenRegister\Service\Rbac\ShareTargetLookup
- * @uses \OCA\OpenRegister\Service\RecordTemplate\RecordTemplateCollaborators
- * @uses \OCA\OpenRegister\Service\RecordTemplate\TemplateListOptions
- * @uses \OCA\OpenRegister\Service\RecordTemplate\TemplateChange
- * @uses \OCA\OpenRegister\Service\Object\PermissionAsk
- * @uses \OCA\OpenRegister\Service\Object\PermissionCheckOptions
- */
+#[CoversClass(\OCA\OpenRegister\Service\RecordTemplate\RecordTemplateService::class)]
+#[CoversClass(\OCA\OpenRegister\Db\RecordTemplate::class)]
+#[CoversClass(\OCA\OpenRegister\Exception\RecordTemplateRefused::class)]
+#[UsesClass(\OCA\OpenRegister\Db\Schema::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Rbac\ViewShareListValidator::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Rbac\ViewShareResolver::class)]
+#[UsesClass(\OCA\OpenRegister\Kernel\Contracts\Core\ViewerReach::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Rbac\ViewerReachResolver::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Rbac\AlertRecipientReach::class)]
+#[UsesClass(\OCA\OpenRegister\Service\RecordTemplate\RecordTemplateInput::class)]
+#[UsesClass(\OCA\OpenRegister\Db\TypedFieldsJson::class)]
+#[UsesClass(\OCA\OpenRegister\Kernel\Contracts\ListQuery::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Rbac\CallerContext::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Rbac\ShareTargetLookup::class)]
+#[UsesClass(\OCA\OpenRegister\Service\RecordTemplate\RecordTemplateCollaborators::class)]
+#[UsesClass(\OCA\OpenRegister\Service\RecordTemplate\TemplateListOptions::class)]
+#[UsesClass(\OCA\OpenRegister\Service\RecordTemplate\TemplateChange::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Object\PermissionAsk::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Object\PermissionCheckOptions::class)]
 class RecordTemplateServiceTest extends TestCase {
 
 	/**
@@ -348,7 +348,8 @@ class RecordTemplateServiceTest extends TestCase {
 		return new RecordTemplateService(
 			store: new RecordTemplateCollaborators(mapper: $mapper, schemas: $schemas, logger: new NullLogger()),
 			permissions: $permissions,
-			viewers: $viewers
+			viewers: $viewers,
+			shares: new \OCA\OpenRegister\Service\Rbac\ViewShareResolver()
 		);
 	}//end service()
 }//end class

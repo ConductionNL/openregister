@@ -12,11 +12,10 @@ declare(strict_types=1);
 namespace OCA\OpenRegister\Tests\Unit\Service\Party;
 
 use OCA\OpenRegister\Service\Party\PartyEntries;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 
-/**
- * @covers \OCA\OpenRegister\Service\Party\PartyEntries
- */
+#[CoversClass(\OCA\OpenRegister\Service\Party\PartyEntries::class)]
 final class PartyEntriesTest extends TestCase {
 
 	private PartyEntries $entries;

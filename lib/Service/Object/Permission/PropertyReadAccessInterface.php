@@ -27,7 +27,7 @@ use OCA\OpenRegister\Service\SchemaProperty;
 /**
  * Whether a property may be read: one property for one request, any property of a schema, the readable part of an object, and value summaries.
  *
- * A role of {@see \OCA\OpenRegister\Service\PropertyRbacHandlerInterface}, which extends it.
+ * A role of {@see \OCA\OpenRegister\Kernel\Contracts\Core\PropertyRbacHandlerInterface}, which extends it.
  */
 interface PropertyReadAccessInterface {
 
@@ -85,4 +85,28 @@ interface PropertyReadAccessInterface {
 	 * @spec openspec/specs/rbac-scopes/spec.md
 	 */
 	public function maySummariseValues(?Schema $schema, string $property): bool;
+
+	/**
+	 * Whether a property may be described to the caller at all (a field in a generated type, a schema description).
+	 *
+	 * @param Schema|null $schema   The schema the property belongs to; null for a metadata field.
+	 * @param string      $property The property name.
+	 *
+	 * @return bool Whether it may be described.
+	 *
+	 * @spec openspec/specs/rbac-scopes/spec.md
+	 */
+	public function maySummarise(?Schema $schema, string $property): bool;
+
+	/**
+	 * Whether the caller may read this property on at least one row of the schema.
+	 *
+	 * @param Schema $schema   The schema the property belongs to.
+	 * @param string $property The property name.
+	 *
+	 * @return bool Whether some row shows it.
+	 *
+	 * @spec openspec/specs/rbac-scopes/spec.md
+	 */
+	public function mayReadOnSomeRow(Schema $schema, string $property): bool;
 }//end interface

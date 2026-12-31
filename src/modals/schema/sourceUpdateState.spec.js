@@ -1,4 +1,4 @@
-/**
+/*!
  * The "Update from source" logic: diff rows with breaking marks, when apply
  * is allowed, the confirmed conflicts, and the Source panel state.
  *
@@ -6,6 +6,7 @@
  * @license EUPL-1.2
  * @copyright 2026 Conduction B.V.
  */
+
 import {
 	breakingProperty,
 	canApplyUpdate,

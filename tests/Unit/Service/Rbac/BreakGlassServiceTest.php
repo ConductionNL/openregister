@@ -15,7 +15,7 @@
  *
  * @link https://conduction.nl
  *
- * @spec openspec/changes/grants-that-follow-a-slot-a-relation-or-a-reason/specs/rbac-scopes/spec.md
+ * @spec openspec/specs/rbac-scopes/spec.md
  */
 
 declare(strict_types=1);
@@ -41,29 +41,30 @@ use OCP\IUser;
 use OCP\IUserSession;
 use OCP\Notification\IManager as INotificationManager;
 use OCP\Notification\INotification;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\NullLogger;
 use RuntimeException;
 
 /**
  * The service over a fake chained trail, a fixed clock and a recording notifier.
- *
- * @covers \OCA\OpenRegister\Service\Rbac\BreakGlassService
- * @uses   \OCA\OpenRegister\Service\Rbac\BreakGlassDeclaration
- * @uses   \OCA\OpenRegister\Service\Rbac\BreakGlassPolicy
- * @uses   \OCA\OpenRegister\Service\Rbac\BreakGlassHistory
- * @uses   \OCA\OpenRegister\Service\Rbac\BreakGlassTake
- * @uses   \OCA\OpenRegister\Db\AuditTrail\ActionLookupOptions
- * @uses   \OCA\OpenRegister\Db\AuditTrail
- * @uses   \OCA\OpenRegister\Db\ObjectEntity
- * @uses   \OCA\OpenRegister\Db\Schema
- * @uses   \OCA\OpenRegister\Db\Schema\ConfigurationEntryRules
- * @uses   \OCA\OpenRegister\Db\Schema\ConfigurationValidator
- * @uses \OCA\OpenRegister\Service\Rbac\BreakGlassPeople
- * @uses \OCA\OpenRegister\Service\Rbac\BreakGlassRuntime
- * @uses \OCA\OpenRegister\AppInfo\ClassAliasMap
- * @uses \OCA\OpenRegister\Service\Rbac\BreakGlassAsk
  */
+#[CoversClass(\OCA\OpenRegister\Service\Rbac\BreakGlassService::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Rbac\BreakGlassDeclaration::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Rbac\BreakGlassPolicy::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Rbac\BreakGlassHistory::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Rbac\BreakGlassTake::class)]
+#[UsesClass(\OCA\OpenRegister\Db\AuditTrail\ActionLookupOptions::class)]
+#[UsesClass(\OCA\OpenRegister\Db\AuditTrail::class)]
+#[UsesClass(\OCA\OpenRegister\Db\ObjectEntity::class)]
+#[UsesClass(\OCA\OpenRegister\Db\Schema::class)]
+#[UsesClass(\OCA\OpenRegister\Db\Schema\ConfigurationEntryRules::class)]
+#[UsesClass(\OCA\OpenRegister\Db\Schema\ConfigurationValidator::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Rbac\BreakGlassPeople::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Rbac\BreakGlassRuntime::class)]
+#[UsesClass(\OCA\OpenRegister\AppInfo\ClassAliasMap::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Rbac\BreakGlassAsk::class)]
 class BreakGlassServiceTest extends TestCase {
 
 	/**

@@ -16,12 +16,12 @@ use OCA\OpenRegister\Kernel\Contracts\Notifications\MessageAudienceInterface;
 use OCA\OpenRegister\Service\Flow\FlowMessagingService;
 use OCA\OpenRegister\Service\Flow\FlowSend;
 use OCA\OpenRegister\Service\Flow\FlowSendGate;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 
-/**
- * @covers \OCA\OpenRegister\Service\Flow\FlowSendGate
- * @uses \OCA\OpenRegister\Service\Flow\FlowSend
- */
+#[CoversClass(\OCA\OpenRegister\Service\Flow\FlowSendGate::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Flow\FlowSend::class)]
 final class FlowSendGateTest extends TestCase {
 
 	private function send(): FlowSend {

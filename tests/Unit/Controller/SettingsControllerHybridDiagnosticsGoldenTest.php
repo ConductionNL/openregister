@@ -12,6 +12,7 @@ use OCA\OpenRegister\Controller\Support\HybridSearchDiagnostics;
 use OCA\OpenRegister\Kernel\Contracts\ChunkMapperInterface;
 use OCP\DB\IResult;
 use OCP\IDBConnection;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 use stdClass;
@@ -26,9 +27,8 @@ use Psr\Log\LoggerInterface;
  * diagnostics, and compares the recording with
  * fixtures/settings-hybrid-diagnostics-golden.json. Set UPDATE_GOLDEN=1 to
  * rewrite the fixture.
- *
- * @covers \OCA\OpenRegister\Controller\Support\HybridSearchDiagnostics
  */
+#[CoversClass(\OCA\OpenRegister\Controller\Support\HybridSearchDiagnostics::class)]
 class SettingsControllerHybridDiagnosticsGoldenTest extends TestCase {
 	private const FIXTURE = __DIR__ . '/fixtures/settings-hybrid-diagnostics-golden.json';
 

@@ -12,6 +12,7 @@ import { expect, request as pwRequest, test } from '@playwright/test'
  * @e2e data-import-export::an-administrator-sees-what-a-base-becomes-before-importing
  * @e2e data-import-export::the-bases-record-views-become-saved-views
  * @e2e data-import-export::an-administrator-rolls-a-base-import-back-within-seven-days
+ * @e2e data-import-export::a-link-to-a-row-that-was-not-exported
  *
  * WHAT THIS FILE PROVES. The two-table Baserow fixture
  * (tests/Fixtures/import/baserow-projecten-taken.json) is proposed as one
@@ -411,6 +412,8 @@ test.describe('the whole-base screen follows its board', () => {
  * The fixture is a Baserow export zip: one project carries a small text file the archive holds,
  * the other a 200 MB video the export only declares, which is skipped as too large.
  * The instance needs files_antivirus with a working scanner (tests/integration/ci/files-antivirus.sh).
+ *
+ * @e2e data-import-export::attachments-in-a-base-become-files-on-the-imported-objects
  */
 test.describe('attachments in a base become files', () => {
 	test.use({

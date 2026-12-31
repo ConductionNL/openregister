@@ -69,6 +69,17 @@ class AdminQueryExport {
 			throw new NoTabularResultException(message: 'The result has no list to download. A download needs a query that returns a list of records.');
 		}
 
+		return $this->flatTable(rows: $rows);
+	}//end tableOf()
+
+	/**
+	 * Flatten every row and collect the column paths, in the order they first appear.
+	 *
+	 * @param list<mixed> $rows The list of records.
+	 *
+	 * @return array{columns: list<string>, rows: list<array<string, mixed>>} The table.
+	 */
+	private function flatTable(array $rows): array {
 		$flatRows = [];
 		$columns = [];
 		foreach ($rows as $row) {
@@ -80,7 +91,7 @@ class AdminQueryExport {
 		}
 
 		return ['columns' => array_keys($columns), 'rows' => $flatRows];
-	}//end tableOf()
+	}//end flatTable()
 
 	/**
 	 * Render a table as CSV: a byte order mark, a header row of the columns,
@@ -155,28 +166,54 @@ class AdminQueryExport {
 			return null;
 		}
 
-		foreach ($data as $value) {
-			if (is_array($value) === false) {
-				continue;
-			}
-
-			if (array_key_exists('edges', $value) === true && is_array($value['edges']) === true) {
-				return self::nodesOf(edges: $value['edges']);
-			}
-
-			if (array_is_list($value) === true) {
-				return $value;
-			}
-
-			// A connection asked only for its `groupBy` buckets (`groups { key value }`):
-			// the buckets are the answer.
-			if (array_key_exists('groups', $value) === true && is_array($value['groups']) === true) {
-				return array_values($value['groups']);
+		foreach (array_filter($data, 'is_array') as $value) {
+			$records = self::recordsIn(value: $value);
+			if ($records !== null) {
+				return $records;
 			}
 		}
 
 		return null;
 	}//end firstList()
+
+	/**
+	 * The records one result value holds: a connection's nodes, a plain list, or a `groupBy` bucket list.
+	 *
+	 * @param array $value One value of the query result.
+	 *
+	 * @return list<mixed>|null The records, or null when the value holds none.
+	 *
+	 * @spec openspec/specs/admin-query-console/spec.md
+	 */
+	private static function recordsIn(array $value): ?array {
+		if (self::hasArrayKey(value: $value, key: 'edges') === true) {
+			return self::nodesOf(edges: $value['edges']);
+		}
+
+		if (array_is_list($value) === true) {
+			return $value;
+		}
+
+		// A connection asked only for its `groupBy` buckets (`groups { key value }`):
+		// the buckets are the answer.
+		if (self::hasArrayKey(value: $value, key: 'groups') === true) {
+			return array_values($value['groups']);
+		}
+
+		return null;
+	}//end recordsIn()
+
+	/**
+	 * Whether a value has a key that holds an array.
+	 *
+	 * @param array  $value The value.
+	 * @param string $key   The key.
+	 *
+	 * @return bool True when the key exists and holds an array.
+	 */
+	private static function hasArrayKey(array $value, string $key): bool {
+		return array_key_exists($key, $value) === true && is_array($value[$key]) === true;
+	}//end hasArrayKey()
 
 	/**
 	 * The nodes of a connection's edges; an edge without a node, or that is not an object, as given.
@@ -212,6 +249,18 @@ class AdminQueryExport {
 			return [$prefix => (string) json_encode($value, JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE)];
 		}
 
+		return $this->flattenObject(value: $value, prefix: $prefix);
+	}//end flatten()
+
+	/**
+	 * Flatten an object (a map) to `path => scalar`, one key at a time.
+	 *
+	 * @param array<array-key, mixed> $value  The object.
+	 * @param string                  $prefix The dotted path so far.
+	 *
+	 * @return array<string, mixed> The flattened object.
+	 */
+	private function flattenObject(array $value, string $prefix): array {
 		$flat = [];
 		foreach ($value as $key => $nested) {
 			$path = $prefix . '.' . $key;
@@ -223,5 +272,5 @@ class AdminQueryExport {
 		}
 
 		return $flat;
-	}//end flatten()
+	}//end flattenObject()
 }//end class

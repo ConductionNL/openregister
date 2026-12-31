@@ -56,7 +56,7 @@ class SoftDeleteRecordedOnceTest extends TestCase {
 
 	protected function setUp(): void {
 		parent::setUp();
-		$activity = $this->createMock(ActivityService::class);
+		$activity = $this->createMock(type: ActivityService::class);
 		foreach (['publishObjectUpdated', 'publishObjectDeleted'] as $method) {
 			$activity->method($method)->willReturnCallback(
 				function (ObjectEntity $object) use ($method): void {
@@ -65,18 +65,18 @@ class SoftDeleteRecordedOnceTest extends TestCase {
 			);
 		}
 
-		$metrics = $this->createMock(MetricsService::class);
+		$metrics = $this->createMock(type: MetricsService::class);
 		$metrics->method('recordMetric')->willReturnCallback(
 			function (MetricRecord $record): void {
 				$this->metrics[] = $record->metricType . ' ' . $record->subject->entityId;
 			}
 		);
 
-		$this->activityListener = new ActivityEventListener($activity);
+		$this->activityListener = new ActivityEventListener(activityService: $activity);
 		$this->metricsListener  = new ObjectMetricsListener(
-			$metrics,
-			$this->createMock(IUserSession::class),
-			$this->createMock(LoggerInterface::class)
+			metricsService: $metrics,
+			userSession: $this->createMock(type: IUserSession::class),
+			logger: $this->createMock(type: LoggerInterface::class)
 		);
 	}//end setUp()
 
@@ -88,10 +88,10 @@ class SoftDeleteRecordedOnceTest extends TestCase {
 	public function testUpdateThenSoftDeleteRecordsOneDeletion(): void {
 		[$before, $after] = $this->softDeletion();
 
-		$this->dispatch(new ObjectUpdatedEvent($after, $before));
-		$this->dispatch((new ObjectDeletedEvent($after))->asSoft());
+		$this->dispatch(event: new ObjectUpdatedEvent(newObject: $after, oldObject: $before));
+		$this->dispatch(event: (new ObjectDeletedEvent(object: $after))->asSoft());
 
-		$this->assertRecordedOnce($after->getUuid());
+		$this->assertRecordedOnce(uuid: $after->getUuid());
 	}//end testUpdateThenSoftDeleteRecordsOneDeletion()
 
 	/**
@@ -102,10 +102,10 @@ class SoftDeleteRecordedOnceTest extends TestCase {
 	public function testSoftDeleteBeforeUpdateRecordsOneDeletion(): void {
 		[$before, $after] = $this->softDeletion();
 
-		$this->dispatch((new ObjectDeletedEvent($after))->asSoft());
-		$this->dispatch(new ObjectUpdatedEvent($after, $before));
+		$this->dispatch(event: (new ObjectDeletedEvent(object: $after))->asSoft());
+		$this->dispatch(event: new ObjectUpdatedEvent(newObject: $after, oldObject: $before));
 
-		$this->assertRecordedOnce($after->getUuid());
+		$this->assertRecordedOnce(uuid: $after->getUuid());
 	}//end testSoftDeleteBeforeUpdateRecordsOneDeletion()
 
 	/**
@@ -117,9 +117,9 @@ class SoftDeleteRecordedOnceTest extends TestCase {
 	public function testUpdateAloneRecordsOneDeletion(): void {
 		[$before, $after] = $this->softDeletion();
 
-		$this->dispatch(new ObjectUpdatedEvent($after, $before));
+		$this->dispatch(event: new ObjectUpdatedEvent(newObject: $after, oldObject: $before));
 
-		$this->assertRecordedOnce($after->getUuid());
+		$this->assertRecordedOnce(uuid: $after->getUuid());
 	}//end testUpdateAloneRecordsOneDeletion()
 
 	/**
@@ -129,15 +129,15 @@ class SoftDeleteRecordedOnceTest extends TestCase {
 	 */
 	public function testASecondSoftDeleteIsRecordedAgain(): void {
 		[$before, $after] = $this->softDeletion();
-		$this->dispatch(new ObjectUpdatedEvent($after, $before));
+		$this->dispatch(event: new ObjectUpdatedEvent(newObject: $after, oldObject: $before));
 
 		$again = clone $after;
 		$again->setDeleted(['deletedBy' => 'admin', 'deletedAt' => '2026-12-28T13:00:00+00:00']);
-		$this->dispatch(new ObjectUpdatedEvent($again, $before));
+		$this->dispatch(event: new ObjectUpdatedEvent(newObject: $again, oldObject: $before));
 
 		$uuid = $after->getUuid();
-		$this->assertSame(['publishObjectDeleted ' . $uuid, 'publishObjectDeleted ' . $uuid], $this->activity);
-		$this->assertSame([MetricsService::METRIC_OBJECT_DELETED . ' ' . $uuid, MetricsService::METRIC_OBJECT_DELETED . ' ' . $uuid], $this->metrics);
+		$this->assertSame(expected: ['publishObjectDeleted ' . $uuid, 'publishObjectDeleted ' . $uuid], actual: $this->activity);
+		$this->assertSame(expected: [MetricsService::METRIC_OBJECT_DELETED . ' ' . $uuid, MetricsService::METRIC_OBJECT_DELETED . ' ' . $uuid], actual: $this->metrics);
 	}//end testASecondSoftDeleteIsRecordedAgain()
 
 	/**
@@ -147,12 +147,12 @@ class SoftDeleteRecordedOnceTest extends TestCase {
 	 */
 	public function testOrdinaryUpdateAndPermanentDeleteAreUnchanged(): void {
 		$object = $this->object();
-		$this->dispatch(new ObjectUpdatedEvent($object, clone $object));
-		$this->dispatch(new ObjectDeletedEvent($object));
+		$this->dispatch(event: new ObjectUpdatedEvent(newObject: $object, oldObject: clone $object));
+		$this->dispatch(event: new ObjectDeletedEvent(object: $object));
 
 		$uuid = $object->getUuid();
-		$this->assertSame(['publishObjectUpdated ' . $uuid, 'publishObjectDeleted ' . $uuid], $this->activity);
-		$this->assertSame([MetricsService::METRIC_OBJECT_UPDATED . ' ' . $uuid, MetricsService::METRIC_OBJECT_DELETED . ' ' . $uuid], $this->metrics);
+		$this->assertSame(expected: ['publishObjectUpdated ' . $uuid, 'publishObjectDeleted ' . $uuid], actual: $this->activity);
+		$this->assertSame(expected: [MetricsService::METRIC_OBJECT_UPDATED . ' ' . $uuid, MetricsService::METRIC_OBJECT_DELETED . ' ' . $uuid], actual: $this->metrics);
 	}//end testOrdinaryUpdateAndPermanentDeleteAreUnchanged()
 
 	/**
@@ -163,8 +163,8 @@ class SoftDeleteRecordedOnceTest extends TestCase {
 	public function testUpdateOfADeletedObjectIsNoSoftDelete(): void {
 		[, $after] = $this->softDeletion();
 
-		$this->assertNull((new SoftDeleteAnnouncements(consumer: 'test'))->deletedObject(new ObjectUpdatedEvent($after, clone $after)));
-		$this->assertNull((new SoftDeleteAnnouncements(consumer: 'test'))->deletedObject(new ObjectUpdatedEvent($after)));
+		$this->assertNull(actual: (new SoftDeleteAnnouncements(consumer: 'test'))->deletedObject(new ObjectUpdatedEvent(newObject: $after, oldObject: clone $after)));
+		$this->assertNull(actual: (new SoftDeleteAnnouncements(consumer: 'test'))->deletedObject(new ObjectUpdatedEvent(newObject: $after)));
 	}//end testUpdateOfADeletedObjectIsNoSoftDelete()
 
 	/**
@@ -187,8 +187,8 @@ class SoftDeleteRecordedOnceTest extends TestCase {
 	 * @return void
 	 */
 	private function assertRecordedOnce(string $uuid): void {
-		$this->assertSame(['publishObjectDeleted ' . $uuid], $this->activity);
-		$this->assertSame([MetricsService::METRIC_OBJECT_DELETED . ' ' . $uuid], $this->metrics);
+		$this->assertSame(expected: ['publishObjectDeleted ' . $uuid], actual: $this->activity);
+		$this->assertSame(expected: [MetricsService::METRIC_OBJECT_DELETED . ' ' . $uuid], actual: $this->metrics);
 	}//end assertRecordedOnce()
 
 	/**

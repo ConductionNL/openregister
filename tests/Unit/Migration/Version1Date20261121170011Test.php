@@ -17,9 +17,6 @@ use PHPUnit\Framework\TestCase;
 /**
  * Adding the `crosses` column to the federated shares table.
  *
- * @covers \OCA\OpenRegister\Migration\Version1Date20261121170011
- * @uses   \OCA\OpenRegister\Migration\TargetedMigrationStep
- *
  * @spec openspec/specs/federation/spec.md#requirement-a-federated-share-declares-what-crosses-req-pcf-002
  */
 class Version1Date20261121170011Test extends TestCase {

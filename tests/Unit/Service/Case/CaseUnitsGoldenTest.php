@@ -59,7 +59,6 @@ use OCA\OpenRegister\Service\Case\CasePlanProvenance;
 use OCA\OpenRegister\Service\Case\CasePlanService;
 use OCA\OpenRegister\Service\Case\CasePlanStateMachine;
 use OCA\OpenRegister\Service\Case\CasePlanStore;
-use OCA\OpenRegister\Service\Case\CasePlanTransitions;
 use OCA\OpenRegister\Service\Case\CaseRealisationRuns;
 use OCA\OpenRegister\Service\Case\CaseRealisationService;
 use OCA\OpenRegister\Service\Case\CaseRealisationTasks;
@@ -322,7 +321,6 @@ class CaseUnitsGoldenTest extends TestCase {
 		return new CasePlanEnsurer(
 			store: new CasePlanStore(items: $this->items, audits: $this->audits, db: $this->db(), logger: new NullLogger()),
 			definitions: $this->definitions(),
-			transitions: new CasePlanTransitions(),
 			timers: $timers
 		);
 	}//end ensurer()
@@ -768,9 +766,7 @@ class CaseUnitsGoldenTest extends TestCase {
 		$out['system read none'] = self::attemptCall(static fn (): array => $service->getPlanAsSystem(objectUuid: self::THIRD, app: 'dossiq'));
 		$out['ensure'] = self::attemptCall(
 			static fn (): array => $service->ensureItems(
-				objectUuid: self::THIRD,
-				registerId: 1,
-				schemaId: 2,
+				anchor: new CaseAnchor(objectUuid: self::THIRD, registerId: 1, schemaId: 2),
 				definition: CasePlanEnsurerTest::migrated(),
 				history: [],
 				app: 'dossiq'
@@ -778,9 +774,7 @@ class CaseUnitsGoldenTest extends TestCase {
 		);
 		$out['ensure bad app'] = self::attemptCall(
 			static fn (): array => $service->ensureItems(
-				objectUuid: self::THIRD,
-				registerId: 1,
-				schemaId: 2,
+				anchor: new CaseAnchor(objectUuid: self::THIRD, registerId: 1, schemaId: 2),
 				definition: CasePlanEnsurerTest::migrated(),
 				history: [],
 				app: '9x'

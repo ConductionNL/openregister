@@ -36,7 +36,6 @@ use OCA\OpenRegister\ContextChat\ContextChatRegistrar;
 use OCA\OpenRegister\Db\DbRegistrar;
 use OCA\OpenRegister\Db\MapperRegistrar;
 use OCA\OpenRegister\Db\PlatformMapperRegistrar;
-use OCA\OpenRegister\Db\ConfigurationMapperRegistrar;
 use OCA\OpenRegister\Db\ComplianceMapperRegistrar;
 use OCA\OpenRegister\Db\IntegrationsMapperRegistrar;
 use OCA\OpenRegister\Db\ProcessesMapperRegistrar;
@@ -46,13 +45,12 @@ use OCA\OpenRegister\Kernel\Contracts\AppIdentity;
 use OCA\OpenRegister\Listener\ListenerBootstrap;
 use OCA\OpenRegister\Middleware\MiddlewareRegistrar;
 use OCA\OpenRegister\Service\Configuration\ConfigurationServiceRegistrar;
-use OCA\OpenRegister\Files\FilesRegistrar;
+use OCA\OpenRegister\Files\FilesBootstrap;
 use OCA\OpenRegister\Mcp\McpRegistrar;
 use OCA\OpenRegister\Search\SearchRegistrar;
 use OCA\OpenRegister\Notifications\NotificationsRegistrar;
-use OCA\OpenRegister\Service\ContractBindingsRegistrar;
 use OCA\OpenRegister\Service\Flow\FlowRegistrar;
-use OCA\OpenRegister\Service\Integration\IntegrationRegistrar;
+use OCA\OpenRegister\Service\Integration\IntegrationsBootstrap;
 use OCA\OpenRegister\Service\ObjectSource\ObjectSourceRegistrar;
 use OCA\OpenRegister\Service\NotificationsServiceRegistrar;
 use OCA\OpenRegister\Service\PlatformServiceRegistrar;
@@ -104,10 +102,6 @@ use Psr\Container\ContainerInterface;
  * @SuppressWarnings(PHPMD.UnusedFormalParameter)  IBootstrap::boot(IBootContext) signature
  *   is fixed by the NC framework contract; the $context parameter may not be used in
  *   every version of the boot method.
- * @SuppressWarnings(PHPMD.TooManyMethods)         Bootstrap class groups its register/boot
- *   wire-up into per-concern helper methods (services, listeners, middleware, capabilities);
- *   inlining them to satisfy the method-count threshold would recreate one unreadable
- *   mega-method that the ExcessiveMethodLength suppression already guards against.
  */
 class Application extends App implements IBootstrap {
 	/**
@@ -180,7 +174,7 @@ class Application extends App implements IBootstrap {
 		AppHostRegistrar::aliasOwnStoreController(context: $context);
 		ServiceBootstrap::register(context: $context);
 		SearchRegistrar::register(context: $context);
-		FilesRegistrar::register(context: $context);
+		FilesBootstrap::register(context: $context);
 		McpRegistrar::register(context: $context);
 		NotificationsRegistrar::register(context: $context);
 		ContextChatRegistrar::register(context: $context);
@@ -200,13 +194,13 @@ class Application extends App implements IBootstrap {
 	 * @SuppressWarnings(PHPMD.StaticAccess) The registrars are stateless boot-time registration steps.
 	 */
 	private function registerBindingsAndMappers(IRegistrationContext $context): void {
-		ContractBindingsRegistrar::register(context: $context);
+		ConfigurationServiceRegistrar::contracts(context: $context);
 		PlatformServiceRegistrar::register(context: $context);
 		NotificationsServiceRegistrar::register(context: $context);
 		ComplianceServiceRegistrar::register(context: $context);
 		DbRegistrar::register(context: $context);
 		PlatformMapperRegistrar::register(context: $context);
-		ConfigurationMapperRegistrar::register(context: $context);
+		ConfigurationServiceRegistrar::mappers(context: $context);
 		ComplianceMapperRegistrar::register(context: $context);
 		IntegrationsMapperRegistrar::register(context: $context);
 		ProcessesMapperRegistrar::register(context: $context);
@@ -231,7 +225,7 @@ class Application extends App implements IBootstrap {
 		// A user's saved views and watches leave and arrive with them; objects do not (platform-user-migrator).
 		$context->registerUserMigrator(\OCA\OpenRegister\Service\UserMigration\PersonalStateMigrator::class);
 
-		IntegrationRegistrar::register(context: $context);
+		IntegrationsBootstrap::register(context: $context);
 		CapabilityRegistrar::register(context: $context);
 		ObjectSourceRegistrar::register(context: $context);
 		ListenerBootstrap::register(context: $context);
@@ -309,16 +303,16 @@ class Application extends App implements IBootstrap {
 	 * @SuppressWarnings(PHPMD.StaticAccess) The registrars are stateless boot-time registration steps.
 	 */
 	private function bootRegistries($server): void {
-		IntegrationRegistrar::boot(server: $server);
-		IntegrationRegistrar::bootLeafRegistry(server: $server);
+		IntegrationsBootstrap::boot(server: $server);
+		IntegrationsBootstrap::bootLeafRegistry(server: $server);
 		ObjectSourceRegistrar::boot(server: $server);
 		// The external-register provider (Integrations) follows the built-in object sources.
-		IntegrationRegistrar::bootObjectSources(server: $server);
+		IntegrationsBootstrap::bootObjectSources(server: $server);
 		// Any object whose schema opts in may join a collaboration collection
 		// (platform-collaboration-resources, REQ-PCR-001).
 		$server->get(\OCP\Collaboration\Resources\IProviderManager::class)
 			->registerResourceProvider(\OCA\OpenRegister\Collaboration\ObjectResourceProvider::class);
-		IntegrationRegistrar::bootFederation(server: $server);
+		IntegrationsBootstrap::bootFederation(server: $server);
 		RbacRegistrar::bootDeclaredVerbs(server: $server);
 		FlowRegistrar::boot(server: $server);
 	}//end bootRegistries()

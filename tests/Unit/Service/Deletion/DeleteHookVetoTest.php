@@ -32,6 +32,8 @@ namespace OCA\OpenRegister\Tests\Unit\Service\Deletion;
 // phpcs:disable PEAR.Commenting.FunctionComment.Missing -- arrange/act/assert PHPUnit conventions.
 // phpcs:disable CustomSniffs.Functions.NamedParameters.RequireNamedParameters -- PHPUnit positional assertions.
 
+use OCA\OpenRegister\Db\RegisterSchema;
+use OCA\OpenRegister\Db\MagicMapper\MagicObjectDelete;
 use OCA\OpenRegister\Db\MagicMapper;
 use OCA\OpenRegister\Db\ObjectEntity;
 use OCA\OpenRegister\Db\Register;
@@ -69,6 +71,6 @@ final class DeleteHookVetoTest extends TestCase {
 		$this->expectException(HookStoppedException::class);
 		$this->expectExceptionMessage('This case still has an open bezwaar.');
 
-		$mapper->deleteObjectEntity($object, new Register(), new Schema(), false, true);
+		$mapper->deleteObjectIn(table: new RegisterSchema(register: new Register(), schema: new Schema()), delete: new MagicObjectDelete(entity: $object, hardDelete: false, dispatchEvents: true));
 	}//end testAGuardThatStopsPropagationStillVetoesTheDelete()
 }//end class

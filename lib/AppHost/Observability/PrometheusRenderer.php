@@ -30,7 +30,7 @@ namespace OCA\OpenRegister\AppHost\Observability;
 /**
  * Renders metric samples to Prometheus text exposition format 0.0.4.
  *
- * @spec openspec/changes/apphost-observability-engine/tasks.md#task-3.1
+ * @spec openspec/specs/apphost-observability/spec.md
  */
 class PrometheusRenderer {
 	/**
@@ -46,7 +46,7 @@ class PrometheusRenderer {
 	 *
 	 * @return string Prometheus text exposition.
 	 *
-	 * @spec openspec/changes/apphost-observability-engine/tasks.md#task-3.1
+	 * @spec openspec/specs/apphost-observability/spec.md
 	 */
 	public function render(string $appId, array $samples): string {
 		$prefix = $this->sanitizePrefix(appId: $appId);
@@ -69,11 +69,7 @@ class PrometheusRenderer {
 	 * @return string[]
 	 */
 	private function familyLines(string $metricName, MetricSample $sample): array {
-		$metricType = 'gauge';
-		if (in_array($sample->type, ['counter', 'histogram'], true) === true) {
-			$metricType = $sample->type;
-		}
-
+		$metricType = self::metricTypeOf(sample: $sample);
 		$lines   = [];
 		$lines[] = '# HELP ' . $metricName . ' ' . $this->escapeHelp(text: $sample->help);
 		$lines[] = '# TYPE ' . $metricName . ' ' . $metricType;
@@ -88,6 +84,21 @@ class PrometheusRenderer {
 		$lines[] = '';
 		return $lines;
 	}//end familyLines()
+
+	/**
+	 * The Prometheus type of a sample: counter and histogram as declared, anything else a gauge.
+	 *
+	 * @param MetricSample $sample The sample.
+	 *
+	 * @return string
+	 */
+	private static function metricTypeOf(MetricSample $sample): string {
+		if (in_array($sample->type, ['counter', 'histogram'], true) === true) {
+			return $sample->type;
+		}
+
+		return 'gauge';
+	}//end metricTypeOf()
 
 	/**
 	 * The series suffix of one point of a family.

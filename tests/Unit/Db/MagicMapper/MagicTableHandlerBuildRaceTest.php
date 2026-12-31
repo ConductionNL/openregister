@@ -22,6 +22,8 @@ use OCP\IAppConfig;
 use OCP\IConfig;
 use OCP\IDBConnection;
 use PDOException;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
@@ -30,21 +32,20 @@ use Psr\Log\LoggerInterface;
 /**
  * The first writes to a new register+schema race to build its table.
  *
- * @covers \OCA\OpenRegister\Db\MagicMapper\MagicTableHandler
- * @covers \OCA\OpenRegister\Db\MagicMapper\MagicTableAlreadyExists
- * @uses \OCA\OpenRegister\Db\MagicMapper\MagicTableBuildLock
- * @uses \OCA\OpenRegister\Db\MagicMapper
- * @uses \OCA\OpenRegister\Db\MagicMapper\MagicMetadataColumnHealer
- * @uses \OCA\OpenRegister\Db\MagicMapper\MagicTableSql
- * @uses \OCA\OpenRegister\Db\MagicMapper\MagicTableTarget
- * @uses \OCA\OpenRegister\Db\Register
- * @uses \OCA\OpenRegister\Db\Schema
- * @uses \OCA\OpenRegister\Exception\DatabaseErrorChain
- * @uses \OCA\OpenRegister\Db\MagicMapper\StatisticsScope
- * @uses \OCA\OpenRegister\Kernel\Contracts\ListQuery
- *
  * @spec openspec/specs/magic-table-columns/spec.md
  */
+#[CoversClass(\OCA\OpenRegister\Db\MagicMapper\MagicTableHandler::class)]
+#[CoversClass(\OCA\OpenRegister\Db\MagicMapper\MagicTableAlreadyExists::class)]
+#[UsesClass(\OCA\OpenRegister\Db\MagicMapper\MagicTableBuildLock::class)]
+#[UsesClass(\OCA\OpenRegister\Db\MagicMapper::class)]
+#[UsesClass(\OCA\OpenRegister\Db\MagicMapper\MagicMetadataColumnHealer::class)]
+#[UsesClass(\OCA\OpenRegister\Db\MagicMapper\MagicTableSql::class)]
+#[UsesClass(\OCA\OpenRegister\Db\MagicMapper\MagicTableTarget::class)]
+#[UsesClass(\OCA\OpenRegister\Db\Register::class)]
+#[UsesClass(\OCA\OpenRegister\Db\Schema::class)]
+#[UsesClass(\OCA\OpenRegister\Exception\DatabaseErrorChain::class)]
+#[UsesClass(\OCA\OpenRegister\Db\MagicMapper\StatisticsScope::class)]
+#[UsesClass(\OCA\OpenRegister\Kernel\Contracts\ListQuery::class)]
 final class MagicTableHandlerBuildRaceTest extends TestCase {
 
 	private const CACHE_KEY = '4_8';

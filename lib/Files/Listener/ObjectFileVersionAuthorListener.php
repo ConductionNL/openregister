@@ -146,14 +146,28 @@ final class ObjectFileVersionAuthorListener implements IEventListener {
 			$this->userSession->setVolatileActiveUser($account);
 			$manager->setMetadataValue($node, $manager->getRevision($node), self::AUTHOR, $writer->getUID());
 		} catch (\Throwable $e) {
-			$this->logger->info(
-				message: '[ObjectFileVersionAuthorListener] Could not record the author of a version: ' . $e->getMessage(),
-				context: ['file' => __FILE__, 'line' => __LINE__, 'fileId' => $node->getId()]
-			);
+			$this->logUnstamped(node: $node, error: $e);
 		} finally {
 			$this->userSession->setVolatileActiveUser($writer);
 		}
 	}//end stampAuthor()
+
+	/**
+	 * Note that the author of a version could not be recorded; the write itself stands.
+	 *
+	 * @param File       $node  The object's file.
+	 * @param \Throwable $error Why the metadata could not be stored.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/file-actions/spec.md#requirement-nextcloud-office-opens-an-objects-document-by-the-object-rule-req-ofoa-006
+	 */
+	private function logUnstamped(File $node, \Throwable $error): void {
+		$this->logger->info(
+			message: '[ObjectFileVersionAuthorListener] Could not record the author of a version: ' . $error->getMessage(),
+			context: ['file' => __FILE__, 'line' => __LINE__, 'fileId' => $node->getId()]
+		);
+	}//end logUnstamped()
 
 	/**
 	 * The files_versions manager when it can store version metadata, else null.

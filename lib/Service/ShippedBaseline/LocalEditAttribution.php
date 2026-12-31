@@ -111,7 +111,7 @@ class LocalEditAttribution {
 	 *
 	 * @return array<string, mixed>|null The edit, or null when none touched it.
 	 */
-	private static function lastEditOf(string $path, array $edits): ?array {
+	private static function lastEditOf(string $path, array $edits): array|null {
 		if ($path === '') {
 			return null;
 		}

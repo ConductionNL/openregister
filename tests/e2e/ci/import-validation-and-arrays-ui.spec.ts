@@ -1,4 +1,4 @@
-/*
+/*!
  * SPDX-FileCopyrightText: 2026 Open Register Contributors
  * SPDX-License-Identifier: EUPL-1.2
  *
@@ -14,6 +14,7 @@
  * the schema row on the registers page, and reads the objects back over the
  * API. Everything is removed in afterAll.
  */
+
 import type { APIRequestContext, Page } from '@playwright/test'
 import type { SeededRegister, SeededSchema } from '../_fixtures.ts'
 

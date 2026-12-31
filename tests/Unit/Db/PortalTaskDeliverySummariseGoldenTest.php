@@ -22,14 +22,14 @@ namespace OCA\OpenRegister\Tests\Unit\Db;
 
 use DateTime;
 use OCA\OpenRegister\Db\PortalTaskDelivery;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 
 /**
- * @covers \OCA\OpenRegister\Db\PortalTaskDelivery
- *
  * @spec openspec/specs/flow-portal-task/spec.md#requirement-delivery-rides-the-portal-contribution-surface-and-nothing-else
  */
+#[CoversClass(\OCA\OpenRegister\Db\PortalTaskDelivery::class)]
 class PortalTaskDeliverySummariseGoldenTest extends TestCase {
 	private const T1 = '2026-03-01T10:00:00+00:00';
 	private const T2 = '2026-03-02T10:00:00+00:00';

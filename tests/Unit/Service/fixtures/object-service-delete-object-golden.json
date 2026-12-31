@@ -21,14 +21,6 @@
                 "multitenancy": true
             },
             {
-                "objectMapper.find": "0b3f2c1a-1111-4222-8333-944455556666",
-                "register": 1,
-                "schema": 10,
-                "includeDeleted": true,
-                "rbac": true,
-                "multitenancy": true
-            },
-            {
                 "checkPermission": "delete",
                 "schema": 10,
                 "userId": null,
@@ -44,7 +36,7 @@
                 "rbac": true,
                 "multitenancy": true,
                 "scoped": true,
-                "preResolved": null,
+                "preResolved": "0b3f2c1a-1111-4222-8333-944455556666",
                 "permanent": false
             }
         ],
@@ -263,14 +255,6 @@
                 "multitenancy": true
             },
             {
-                "objectMapper.find": "0b3f2c1a-1111-4222-8333-944455556666",
-                "register": 1,
-                "schema": 10,
-                "includeDeleted": true,
-                "rbac": true,
-                "multitenancy": true
-            },
-            {
                 "checkPermission": "delete",
                 "schema": 10,
                 "userId": null,
@@ -286,7 +270,7 @@
                 "rbac": true,
                 "multitenancy": true,
                 "scoped": true,
-                "preResolved": null,
+                "preResolved": "0b3f2c1a-1111-4222-8333-944455556666",
                 "permanent": false
             }
         ],
@@ -317,14 +301,6 @@
                 "multitenancy": false
             },
             {
-                "objectMapper.find": "0b3f2c1a-1111-4222-8333-944455556666",
-                "register": 1,
-                "schema": 10,
-                "includeDeleted": true,
-                "rbac": false,
-                "multitenancy": false
-            },
-            {
                 "checkPermission": "delete",
                 "schema": 10,
                 "userId": null,
@@ -340,7 +316,7 @@
                 "rbac": false,
                 "multitenancy": false,
                 "scoped": true,
-                "preResolved": null,
+                "preResolved": "0b3f2c1a-1111-4222-8333-944455556666",
                 "permanent": false
             }
         ],
@@ -371,14 +347,6 @@
                 "multitenancy": true
             },
             {
-                "objectMapper.find": "0b3f2c1a-1111-4222-8333-944455556666",
-                "register": 1,
-                "schema": 10,
-                "includeDeleted": true,
-                "rbac": false,
-                "multitenancy": true
-            },
-            {
                 "checkPermission": "delete",
                 "schema": 10,
                 "userId": null,
@@ -394,7 +362,7 @@
                 "rbac": false,
                 "multitenancy": true,
                 "scoped": true,
-                "preResolved": null,
+                "preResolved": "0b3f2c1a-1111-4222-8333-944455556666",
                 "permanent": false
             }
         ],
@@ -425,14 +393,6 @@
                 "multitenancy": true
             },
             {
-                "objectMapper.find": "0b3f2c1a-1111-4222-8333-944455556666",
-                "register": 1,
-                "schema": 10,
-                "includeDeleted": true,
-                "rbac": true,
-                "multitenancy": true
-            },
-            {
                 "checkPermission": "delete",
                 "schema": 10,
                 "userId": null,
@@ -448,7 +408,7 @@
                 "rbac": true,
                 "multitenancy": true,
                 "scoped": true,
-                "preResolved": null,
+                "preResolved": "0b3f2c1a-1111-4222-8333-944455556666",
                 "permanent": true
             }
         ],
@@ -479,14 +439,6 @@
                 "multitenancy": true
             },
             {
-                "objectMapper.find": "0b3f2c1a-1111-4222-8333-944455556666",
-                "register": 1,
-                "schema": 10,
-                "includeDeleted": true,
-                "rbac": true,
-                "multitenancy": true
-            },
-            {
                 "checkPermission": "delete",
                 "schema": 10,
                 "userId": "bob",
@@ -502,7 +454,7 @@
                 "rbac": true,
                 "multitenancy": true,
                 "scoped": true,
-                "preResolved": null,
+                "preResolved": "0b3f2c1a-1111-4222-8333-944455556666",
                 "permanent": false
             }
         ],
@@ -527,14 +479,6 @@
             [
                 "setup done"
             ],
-            {
-                "objectMapper.find": "0b3f2c1a-1111-4222-8333-944455556666",
-                "register": 1,
-                "schema": 10,
-                "includeDeleted": true,
-                "rbac": true,
-                "multitenancy": true
-            },
             {
                 "objectMapper.find": "0b3f2c1a-1111-4222-8333-944455556666",
                 "register": 1,
@@ -573,14 +517,6 @@
             [
                 "setup done"
             ],
-            {
-                "objectMapper.find": "0b3f2c1a-1111-4222-8333-944455556666",
-                "register": 1,
-                "schema": 10,
-                "includeDeleted": true,
-                "rbac": true,
-                "multitenancy": true
-            },
             {
                 "objectMapper.find": "0b3f2c1a-1111-4222-8333-944455556666",
                 "register": 1,
@@ -686,14 +622,6 @@
                 "includeDeleted": true,
                 "rbac": true,
                 "multitenancy": true
-            },
-            {
-                "objectMapper.find": "0b3f2c1a-1111-4222-8333-944455556666",
-                "register": 1,
-                "schema": 12,
-                "includeDeleted": true,
-                "rbac": true,
-                "multitenancy": true
             }
         ],
         "after": {
@@ -723,14 +651,6 @@
                 "multitenancy": true
             },
             {
-                "objectMapper.find": "0b3f2c1a-1111-4222-8333-944455556666",
-                "register": 1,
-                "schema": 12,
-                "includeDeleted": true,
-                "rbac": true,
-                "multitenancy": true
-            },
-            {
                 "checkPermission": "delete",
                 "schema": 12,
                 "userId": null,
@@ -746,7 +666,7 @@
                 "rbac": true,
                 "multitenancy": true,
                 "scoped": true,
-                "preResolved": null,
+                "preResolved": "0b3f2c1a-1111-4222-8333-944455556666",
                 "permanent": false
             }
         ],
@@ -777,22 +697,6 @@
                 "multitenancy": true
             },
             {
-                "objectMapper.find": "0b3f2c1a-1111-4222-8333-944455556666",
-                "register": 1,
-                "schema": 12,
-                "includeDeleted": true,
-                "rbac": true,
-                "multitenancy": true
-            },
-            {
-                "objectMapper.find": "0b3f2c1a-1111-4222-8333-944455556666",
-                "register": 1,
-                "schema": 12,
-                "includeDeleted": true,
-                "rbac": true,
-                "multitenancy": true
-            },
-            {
                 "checkPermission": "delete",
                 "schema": 12,
                 "userId": null,
@@ -808,7 +712,7 @@
                 "rbac": true,
                 "multitenancy": true,
                 "scoped": true,
-                "preResolved": null,
+                "preResolved": "0b3f2c1a-1111-4222-8333-944455556666",
                 "permanent": true
             }
         ],
@@ -839,22 +743,6 @@
                 "multitenancy": false
             },
             {
-                "objectMapper.find": "0b3f2c1a-1111-4222-8333-944455556666",
-                "register": 1,
-                "schema": 12,
-                "includeDeleted": true,
-                "rbac": false,
-                "multitenancy": false
-            },
-            {
-                "objectMapper.find": "0b3f2c1a-1111-4222-8333-944455556666",
-                "register": 1,
-                "schema": 12,
-                "includeDeleted": true,
-                "rbac": false,
-                "multitenancy": false
-            },
-            {
                 "checkPermission": "delete",
                 "schema": 12,
                 "userId": null,
@@ -870,7 +758,7 @@
                 "rbac": false,
                 "multitenancy": false,
                 "scoped": true,
-                "preResolved": null,
+                "preResolved": "0b3f2c1a-1111-4222-8333-944455556666",
                 "permanent": true
             }
         ],
@@ -895,22 +783,6 @@
             [
                 "setup done"
             ],
-            {
-                "objectMapper.find": "0b3f2c1a-1111-4222-8333-944455556666",
-                "register": 1,
-                "schema": 12,
-                "includeDeleted": true,
-                "rbac": true,
-                "multitenancy": true
-            },
-            {
-                "objectMapper.find": "0b3f2c1a-1111-4222-8333-944455556666",
-                "register": 1,
-                "schema": 12,
-                "includeDeleted": true,
-                "rbac": true,
-                "multitenancy": true
-            },
             {
                 "objectMapper.find": "0b3f2c1a-1111-4222-8333-944455556666",
                 "register": 1,
@@ -958,14 +830,6 @@
                 "multitenancy": true
             },
             {
-                "objectMapper.find": "0b3f2c1a-1111-4222-8333-944455556666",
-                "register": 1,
-                "schema": 10,
-                "includeDeleted": true,
-                "rbac": true,
-                "multitenancy": true
-            },
-            {
                 "checkPermission": "delete",
                 "schema": 10,
                 "userId": null,
@@ -1001,14 +865,6 @@
                 "multitenancy": true
             },
             {
-                "objectMapper.find": "0b3f2c1a-1111-4222-8333-944455556666",
-                "register": 1,
-                "schema": 10,
-                "includeDeleted": true,
-                "rbac": false,
-                "multitenancy": true
-            },
-            {
                 "checkPermission": "delete",
                 "schema": 10,
                 "userId": null,
@@ -1024,7 +880,7 @@
                 "rbac": false,
                 "multitenancy": true,
                 "scoped": true,
-                "preResolved": null,
+                "preResolved": "0b3f2c1a-1111-4222-8333-944455556666",
                 "permanent": true
             }
         ],
@@ -1055,14 +911,6 @@
                 "multitenancy": true
             },
             {
-                "objectMapper.find": "0b3f2c1a-1111-4222-8333-944455556666",
-                "register": 1,
-                "schema": 10,
-                "includeDeleted": true,
-                "rbac": true,
-                "multitenancy": true
-            },
-            {
                 "checkPermission": "delete",
                 "schema": 10,
                 "userId": "admin",
@@ -1078,7 +926,7 @@
                 "rbac": true,
                 "multitenancy": true,
                 "scoped": true,
-                "preResolved": null,
+                "preResolved": "0b3f2c1a-1111-4222-8333-944455556666",
                 "permanent": true
             }
         ],
@@ -1109,14 +957,6 @@
                 "multitenancy": true
             },
             {
-                "objectMapper.find": "0b3f2c1a-1111-4222-8333-944455556666",
-                "register": 1,
-                "schema": 10,
-                "includeDeleted": true,
-                "rbac": true,
-                "multitenancy": true
-            },
-            {
                 "checkPermission": "delete",
                 "schema": 10,
                 "userId": "bob",
@@ -1132,7 +972,7 @@
                 "rbac": true,
                 "multitenancy": true,
                 "scoped": true,
-                "preResolved": null,
+                "preResolved": "0b3f2c1a-1111-4222-8333-944455556666",
                 "permanent": true
             }
         ],
@@ -1163,14 +1003,6 @@
                 "multitenancy": true
             },
             {
-                "objectMapper.find": "0b3f2c1a-1111-4222-8333-944455556666",
-                "register": 1,
-                "schema": 10,
-                "includeDeleted": true,
-                "rbac": true,
-                "multitenancy": true
-            },
-            {
                 "checkPermission": "delete",
                 "schema": 10,
                 "userId": null,
@@ -1186,7 +1018,7 @@
                 "rbac": true,
                 "multitenancy": true,
                 "scoped": true,
-                "preResolved": null,
+                "preResolved": "0b3f2c1a-1111-4222-8333-944455556666",
                 "permanent": true
             }
         ],
@@ -1583,14 +1415,6 @@
                 "multitenancy": true
             },
             {
-                "objectMapper.find": "0b3f2c1a-1111-4222-8333-944455556666",
-                "register": 1,
-                "schema": 10,
-                "includeDeleted": true,
-                "rbac": true,
-                "multitenancy": true
-            },
-            {
                 "checkPermission": "delete",
                 "schema": 10,
                 "userId": null,
@@ -1606,7 +1430,7 @@
                 "rbac": true,
                 "multitenancy": true,
                 "scoped": true,
-                "preResolved": null,
+                "preResolved": "0b3f2c1a-1111-4222-8333-944455556666",
                 "permanent": false
             }
         ],
@@ -1631,14 +1455,6 @@
             [
                 "setup done"
             ],
-            {
-                "objectMapper.find": "0b3f2c1a-1111-4222-8333-944455556666",
-                "register": 1,
-                "schema": 10,
-                "includeDeleted": true,
-                "rbac": true,
-                "multitenancy": true
-            },
             {
                 "objectMapper.find": "0b3f2c1a-1111-4222-8333-944455556666",
                 "register": 1,

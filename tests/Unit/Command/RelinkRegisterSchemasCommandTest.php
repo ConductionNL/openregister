@@ -89,6 +89,9 @@ class RelinkRegisterSchemasCommandTest extends TestCase {
 		$this->assertSame(Command::SUCCESS, $exit);
 	}
 
+	/**
+	 * @spec openspec/specs/occ-commands/spec.md#requirement-a-command-that-changes-data-shows-what-it-would-do-before-it-writes
+	 */
 	public function testDryRunRendersEvidenceAndAppliesNothing(): void {
 		$this->repair->method('inspect')->willReturn($this->report());
 		$this->repair->expects($this->never())->method('apply');

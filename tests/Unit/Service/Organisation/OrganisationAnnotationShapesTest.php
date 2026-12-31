@@ -24,18 +24,18 @@ namespace OCA\OpenRegister\Tests\Unit\Service\Organisation;
 
 use OCA\OpenRegister\Db\Schema;
 use OCA\OpenRegister\Service\Organisation\OrganisationAnnotation;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use stdClass;
 
 /**
  * A decoded-JSON object reads like an array; a blank or non-string target is no declaration.
- *
- * @covers \OCA\OpenRegister\Service\Organisation\OrganisationAnnotation
- *
- * @uses \OCA\OpenRegister\Db\Schema
- * @uses \OCA\OpenRegister\Db\Schema\AnnotationVocabulary
- * @uses \OCA\OpenRegister\Service\Relation\RelationPropertyShape
  */
+#[CoversClass(\OCA\OpenRegister\Service\Organisation\OrganisationAnnotation::class)]
+#[UsesClass(\OCA\OpenRegister\Db\Schema::class)]
+#[UsesClass(\OCA\OpenRegister\Db\Schema\AnnotationVocabulary::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Relation\RelationPropertyShape::class)]
 final class OrganisationAnnotationShapesTest extends TestCase {
 
 	/**

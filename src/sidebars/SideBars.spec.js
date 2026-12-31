@@ -1,9 +1,10 @@
-/**
+/*!
  * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
  * SPDX-License-Identifier: EUPL-1.2
  *
  * @spec openspec/specs/frontend-app-bootstrap/spec.md
  */
+
 import { flushPromises, mount } from '@vue/test-utils'
 import SideBars from './SideBars.vue'
 

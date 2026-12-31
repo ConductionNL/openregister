@@ -1,4 +1,4 @@
-/**
+/*!
  * The import modal's own logic: token presence and its warning, which
  * forms may submit, importing a discovered configuration from GitHub or
  * GitLab, and forgetting a repository choice.
@@ -7,6 +7,7 @@
  * @license EUPL-1.2
  * @copyright 2026 Conduction B.V.
  */
+
 import axios from '@nextcloud/axios'
 import ImportConfiguration from './ImportConfiguration.vue'
 import { configurationStore, registerStore, schemaStore } from '../../store/store.js'

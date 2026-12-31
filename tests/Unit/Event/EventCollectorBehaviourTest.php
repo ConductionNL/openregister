@@ -29,26 +29,27 @@ use OCA\OpenRegister\Event\IdentityClaimsCollectingEvent;
 use OCA\OpenRegister\Kernel\Contracts\ObjectRef;
 use OCA\OpenRegister\Service\Form\FormDependent;
 use OCA\OpenRegister\Service\Form\PublishedForm;
-use OCA\OpenRegister\Service\Handoff\HandoffRequest;
-use OCA\OpenRegister\Service\Handoff\HandoffSourceRef;
+use OCA\OpenRegister\Kernel\Contracts\Integrations\HandoffRequest;
+use OCA\OpenRegister\Kernel\Contracts\Integrations\HandoffSourceRef;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 
 /**
  * Pins what the collecting events keep, skip and convert.
- *
- * @covers \OCA\OpenRegister\Event\IdentityClaimsCollectingEvent
- * @covers \OCA\OpenRegister\Event\FormDestinationDependentsEvent
- * @covers \OCA\OpenRegister\Event\HandoffExecutedEvent
- * @uses   \OCA\OpenRegister\Event\AbstractSchemaEvent
- * @uses   \OCA\OpenRegister\Event\HandoffExecutedSource
- * @uses   \OCA\OpenRegister\Event\HandoffExecutedTarget
- * @uses   \OCA\OpenRegister\Kernel\Contracts\ObjectRef
- * @uses   \OCA\OpenRegister\Service\Form\FormDependent
- * @uses   \OCA\OpenRegister\Service\Form\PublishedForm
- * @uses   \OCA\OpenRegister\Service\Handoff\HandoffRequest
- * @uses   \OCA\OpenRegister\Service\Handoff\HandoffSourceRef
- * @uses \OCA\OpenRegister\Db\Schema
  */
+#[CoversClass(\OCA\OpenRegister\Event\IdentityClaimsCollectingEvent::class)]
+#[CoversClass(\OCA\OpenRegister\Event\FormDestinationDependentsEvent::class)]
+#[CoversClass(\OCA\OpenRegister\Event\HandoffExecutedEvent::class)]
+#[UsesClass(\OCA\OpenRegister\Event\AbstractSchemaEvent::class)]
+#[UsesClass(\OCA\OpenRegister\Event\HandoffExecutedSource::class)]
+#[UsesClass(\OCA\OpenRegister\Event\HandoffExecutedTarget::class)]
+#[UsesClass(\OCA\OpenRegister\Kernel\Contracts\ObjectRef::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Form\FormDependent::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Form\PublishedForm::class)]
+#[UsesClass(\OCA\OpenRegister\Kernel\Contracts\Integrations\HandoffRequest::class)]
+#[UsesClass(\OCA\OpenRegister\Kernel\Contracts\Integrations\HandoffSourceRef::class)]
+#[UsesClass(\OCA\OpenRegister\Db\Schema::class)]
 class EventCollectorBehaviourTest extends TestCase {
 
 	/**

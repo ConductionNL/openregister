@@ -1,10 +1,11 @@
-/**
+/*!
  * The state of a confirm dialog and how it closes.
  *
  * @spec exclude Client-side dialog state shared by the confirm dialogs.
  * @license EUPL-1.2
  * @copyright 2026 Conduction B.V.
  */
+
 import { navigationStore } from '../../store/store.js'
 
 /**

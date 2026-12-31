@@ -27,37 +27,39 @@ use OCA\OpenRegister\Db\Schema;
 use OCA\OpenRegister\Db\SchemaMapperInterface;
 use OCA\OpenRegister\Service\Flow\Timer\WorkingCalendar;
 use OCA\OpenRegister\Service\Object\FacetHandler;
+use OCA\OpenRegister\Service\Object\FacetPolicies;
 use OCA\OpenRegister\Service\Object\FacetLookups;
 use OCA\OpenRegister\Service\Object\FacetResponseCache;
 use OCA\OpenRegister\Service\Object\FacetWeekLabels;
 use OCA\OpenRegister\Service\Object\FacetWeekNumbering;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use OCA\OpenRegister\Search\Service\Search\PropertySearchProfile;
 use Psr\Log\NullLogger;
 
-/**
- * @covers \OCA\OpenRegister\Service\Object\FacetHandler
- * @uses   \OCA\OpenRegister\Service\Object\FacetCalculation
- * @uses   \OCA\OpenRegister\Service\Object\FacetEntry
- * @uses   \OCA\OpenRegister\Service\Object\FacetListing
- * @uses   \OCA\OpenRegister\Service\Object\FacetLookups
- * @uses   \OCA\OpenRegister\Service\Object\FacetRun
- * @uses   \OCA\OpenRegister\Service\Object\FacetWeekLabels
- * @uses   \OCA\OpenRegister\Search\Service\Search\PropertySearchProfile
- * @uses   \OCA\OpenRegister\Service\Object\FacetableFieldDiscovery
- * @uses   \OCA\OpenRegister\Service\Flow\Timer\CalendarBlackouts
- * @uses   \OCA\OpenRegister\Service\Flow\Timer\CalendarWeekNumbering
- * @uses   \OCA\OpenRegister\Service\Flow\Timer\ServiceHours
- * @uses   \OCA\OpenRegister\Service\Flow\Timer\ServiceHoursDeclaration
- * @uses   \OCA\OpenRegister\Service\Flow\Timer\WorkingCalendar
- * @uses   \OCA\OpenRegister\Service\Flow\Timer\WorkingCalendarDefinition
- * @uses   \OCA\OpenRegister\Service\Flow\Timer\WorkingCalendarHolidays
- * @uses   \OCA\OpenRegister\Service\Flow\Timer\WorkingCalendarRules
- * @uses \OCA\OpenRegister\Db\MagicMapper\StatisticsScope
- * @uses \OCA\OpenRegister\Kernel\Contracts\ListQuery
- * @uses   \OCA\OpenRegister\Db\Schema
- * @uses \OCA\OpenRegister\AppInfo\ClassAliasMap
- */
+#[CoversClass(\OCA\OpenRegister\Service\Object\FacetHandler::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Object\FacetPolicies::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Object\FacetCalculation::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Object\FacetEntry::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Object\FacetListing::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Object\FacetLookups::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Object\FacetRun::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Object\FacetWeekLabels::class)]
+#[UsesClass(\OCA\OpenRegister\Search\Service\Search\PropertySearchProfile::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Object\FacetableFieldDiscovery::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Flow\Timer\CalendarBlackouts::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Flow\Timer\CalendarWeekNumbering::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Flow\Timer\ServiceHours::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Flow\Timer\ServiceHoursDeclaration::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Flow\Timer\WorkingCalendar::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Flow\Timer\WorkingCalendarDefinition::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Flow\Timer\WorkingCalendarHolidays::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Flow\Timer\WorkingCalendarRules::class)]
+#[UsesClass(\OCA\OpenRegister\Db\MagicMapper\StatisticsScope::class)]
+#[UsesClass(\OCA\OpenRegister\Kernel\Contracts\ListQuery::class)]
+#[UsesClass(\OCA\OpenRegister\Db\Schema::class)]
+#[UsesClass(\OCA\OpenRegister\AppInfo\ClassAliasMap::class)]
 class FacetHandlerWeekNumberingTest extends TestCase {
 
 	/**
@@ -93,8 +95,7 @@ class FacetHandlerWeekNumberingTest extends TestCase {
 			lookups: new FacetLookups(unifiedObjectMapper: $mapper, schemaMapper: $schemas),
 			responseCache: $cache,
 			logger: new NullLogger(),
-			searchProfile: new PropertySearchProfile(),
-			weekNumbering: $numbering,
+			policies: new FacetPolicies(searchProfile: new PropertySearchProfile(), weekNumbering: $numbering),
 		);
 
 		$result = $handler->getFacetsForObjects(query: ['_facets' => ['@self' => ['created' => ['type' => 'date_histogram', 'interval' => 'week']]], '_schemas' => [7]]);

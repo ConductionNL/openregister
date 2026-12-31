@@ -329,7 +329,19 @@ class ExternalGrantGuard implements ExternalGrantGuardInterface {
 			return null;
 		}
 
-		$until = ($entry[GrantConstraints::UNTIL_KEY] ?? null);
+		return $this->timestampOf(until: ($entry[GrantConstraints::UNTIL_KEY] ?? null));
+	}//end endOf()
+
+	/**
+	 * A written end as a timestamp, or null when it is blank or unreadable.
+	 *
+	 * @param mixed $until The entry's end as written.
+	 *
+	 * @return int|null The timestamp.
+	 *
+	 * @spec openspec/specs/authorization-rbac/spec.md
+	 */
+	private function timestampOf(mixed $until): ?int {
 		if (is_string($until) === false || trim($until) === '') {
 			return null;
 		}
@@ -340,7 +352,7 @@ class ExternalGrantGuard implements ExternalGrantGuardInterface {
 		}
 
 		return $ends;
-	}//end endOf()
+	}//end timestampOf()
 
 	/**
 	 * Who holds a grant, read by the entry's own keys and compared as access enforcement compares them.
@@ -383,6 +395,19 @@ class ExternalGrantGuard implements ExternalGrantGuardInterface {
 			return '';
 		}
 
+		return $this->firstNamedPrincipal(entry: $entry);
+	}//end principalOf()
+
+	/**
+	 * The first non-blank principal key of an entry, in the order a refusal names it.
+	 *
+	 * @param array<string, mixed> $entry The entry.
+	 *
+	 * @return string The principal, or an empty string when it names none.
+	 *
+	 * @spec openspec/specs/authorization-rbac/spec.md
+	 */
+	private function firstNamedPrincipal(array $entry): string {
 		foreach (['name', 'principal', 'id', 'user', 'group'] as $key) {
 			$value = ($entry[$key] ?? null);
 			if (is_string($value) === true && trim($value) !== '') {
@@ -391,5 +416,5 @@ class ExternalGrantGuard implements ExternalGrantGuardInterface {
 		}
 
 		return '';
-	}//end principalOf()
+	}//end firstNamedPrincipal()
 }//end class

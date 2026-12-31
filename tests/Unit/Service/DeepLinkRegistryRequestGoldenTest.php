@@ -22,6 +22,8 @@ use OCA\OpenRegister\Event\DeepLinkRegistrationEvent;
 use OCA\OpenRegister\Service\DeepLinkRegistryService;
 use OCP\EventDispatcher\Event;
 use OCP\EventDispatcher\IEventDispatcher;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 use Psr\Container\ContainerInterface;
@@ -32,13 +34,12 @@ use OCA\OpenRegister\Dto\DeepLinkRegistration;
 /**
  * Pins when the registry asks the apps for their deep links, how often, through
  * which dispatcher, what it logs, and which registration resolve() returns.
- *
- * @covers \OCA\OpenRegister\Service\DeepLinkRegistryService
- * @uses   \OCA\OpenRegister\Event\DeepLinkRegistrationEvent
- * @uses   \OCA\OpenRegister\Dto\DeepLinkRegistration
- * @uses   \OCA\OpenRegister\Db\Register
- * @uses   \OCA\OpenRegister\Db\Schema
  */
+#[CoversClass(\OCA\OpenRegister\Service\DeepLinkRegistryService::class)]
+#[UsesClass(\OCA\OpenRegister\Event\DeepLinkRegistrationEvent::class)]
+#[UsesClass(\OCA\OpenRegister\Dto\DeepLinkRegistration::class)]
+#[UsesClass(\OCA\OpenRegister\Db\Register::class)]
+#[UsesClass(\OCA\OpenRegister\Db\Schema::class)]
 class DeepLinkRegistryRequestGoldenTest extends TestCase {
 
 	private array $log = [];
