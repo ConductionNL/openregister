@@ -621,16 +621,18 @@ class ExportServiceTest extends TestCase {
 			'bedrag_incl_btw' => ['type' => 'number', 'computed' => ['expression' => 'bedrag * 1.21', 'evaluateOn' => 'save']],
 		]);
 
-		$invoice = $this->createObjectEntity('uuid-1', 'Invoice', ['bedrag' => 100, 'bedrag_incl_btw' => 121]);
+		$invoice = $this->createObjectEntity(uuid: 'uuid-1', name: 'Invoice', objectData: ['bedrag' => 100, 'bedrag_incl_btw' => 121]);
 
 		$this->propertyRbacHandler->method('canReadProperty')->willReturn(true);
 		$this->objectService->method('searchObjects')->willReturn([$invoice]);
 
-		$rows = array_map(static fn (string $line): array => str_getcsv($line, ',', '"', ''), array_values(array_filter(explode("\n", $this->service->exportToCsv(request: new ObjectExportRequest(schema: $schema))), static fn (string $line): bool => trim($line) !== '')));
-		$column = array_search('bedrag_incl_btw', $rows[0], true);
+		$csv   = $this->service->exportToCsv(request: new ObjectExportRequest(schema: $schema));
+		$lines = array_values(array_filter(explode("\n", $csv), static fn (string $line): bool => trim($line) !== ''));
+		$rows  = array_map(static fn (string $line): array => str_getcsv($line, ',', '"', ''), $lines);
 
-		$this->assertIsInt($column, 'The computed field has a column.');
-		$this->assertSame('121', $rows[1][$column]);
+		$column = array_search('bedrag_incl_btw', $rows[0], true);
+		$this->assertIsInt(actual: $column, message: 'The computed field has a column.');
+		$this->assertSame(expected: '121', actual: $rows[1][$column]);
 	}//end testAComputedFieldIsExportedWithItsComputedValue()
 
 	public function testExportToCsvSkipsHiddenOnCollectionProperties(): void {
