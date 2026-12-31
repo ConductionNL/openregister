@@ -474,6 +474,7 @@ In multi-tenant deployments, personal data and the verwerkingsregister MUST be s
 - **WHEN** `Gemeente Utrecht` processes a data subject access request
 - **THEN** the report MUST only include data within `Gemeente Utrecht`'s schemas
 - **AND** the system MUST NOT reveal that the data subject also has data in another organisation's schemas
+- @e2e exclude {in part: an API answer with no screen of its own; asserted by phpunit:Controller\ProcessingLogControllerA24GoldenTest::testTheExtractWithinRange (an FG of org-a asks the per-subject extract, which reads with org-a as its scope and answers only subject, period, count and reads, so nothing names another organisation) and phpunit:Db\ProcessingLogMapperScopeGoldenTest::testAScopedReadRefusesOtherTenantsAndConfidentialEntries (the subject read carries the organisation_id predicate); the extract covers the processing log, a full access report across the organisation's schemas is not built}
 
 #### Scenario: Art 30 export scoped to organisation
 - **GIVEN** the AP requests the verwerkingsregister from `Gemeente Amersfoort`
