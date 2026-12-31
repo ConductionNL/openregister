@@ -2333,5 +2333,16 @@ pat-check jc as=juanclaude-conduction expected=juanclaude-conduction pat=present
 - 2026-12-31T21:35:27Z jc-6 end ConductionNL/openregister#23052 scan of main finds no remaining coverage-target warnings sources (comment posted); reviews approved: thematiq#4624, openregister#23264/#23266/#21993/#23267, buildiq#2953/#2951/#2957/#2956, shillinq#5412/#5411, larpinq#1745, dossiq#11175
 - 2026-12-31T21:35:27Z jc-6 run-end 38m reason:other: review queue emptied by sibling workers (several claims lost), 13 reviews posted, no story built stories:ConductionNL/openregister#23052
 2026-12-31T21:07:40Z jc-7 start pat-check jc as=juanclaude-conduction expected=juanclaude-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL config skill:yes reviewskill:yes
+2026-12-31T21:51:07Z jc-7 end reviews: APPROVE openregister#23267 openregister#21984 buildiq#2964 pipelinq#6776 versioniq#1600 shillinq#5413 shillinq#5410 portaliq#6075 portaliq#6074 thematiq#4626; FIXED buildiq#2965 (npm ci ERESOLVE, override added)
+- 2026-12-31T21:51:07Z jc-7 run-end 43m reason:other: 45-minute run used on reviews (queue list timed out at the end) stories:none
 2026-12-31T21:14:50Z jc-8 start pat-check jc as=juanclaude-conduction expected=juanclaude-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL config skill:yes reviewskill:yes
+2026-12-31T21:54:55Z jc-8 end ConductionNL/openproject-thematiq#220 PR #254 (one pinned OpenProject image)
+2026-12-31T21:54:55Z jc-8 end ConductionNL/openproject-thematiq#218 PR #255 (app menu filter hook)
+2026-12-31T21:54:55Z jc-8 end ConductionNL/openproject-thematiq#208 PR #256 (All projects e2e, stacks on #246)
+2026-12-31T21:54:55Z jc-8 end ConductionNL/openproject-thematiq#250 PR #257 (create dialog parents and assignee)
+2026-12-31T21:54:55Z jc-8 end ConductionNL/openproject-thematiq#249 branch feature/249/page-takeovers db38b62, claim kept, progress commented
+2026-12-31T21:54:55Z jc-8 end reviews: versioniq#1600, buildiq#2965, portaliq#6074, thematiq#4626, hermiq#3268 approved
+- 2026-12-31T21:54:55Z jc-8 run-end 41m reason:story-done-next-taken stories:ConductionNL/openproject-thematiq#220,ConductionNL/openproject-thematiq#218,ConductionNL/openproject-thematiq#208,ConductionNL/openproject-thematiq#250,ConductionNL/openproject-thematiq#249
 2026-12-31T21:46:46Z jc-4 start pat-check jc as=juanclaude-conduction expected=juanclaude-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL config skill:yes reviewskill:yes
+- 2026-12-31T21:55:23Z jc-4 end ConductionNL/openregister#19377 slice: last two coverage annotations to attributes, PR #23277 (auto-merge request refused by auto mode, not retried); #23215 branch updated to rerun its red PHPUnit
+- 2026-12-31T21:55:23Z jc-4 run-end 28m reason:other: auto mode refused the auto-merge call, review queue held by siblings stories:ConductionNL/openregister#19377
