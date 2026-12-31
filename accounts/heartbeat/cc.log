@@ -2512,3 +2512,4 @@ pat-check cc as=ClaudiaCodeConduction expected=ClaudiaCodeConduction pat=present
 2026-12-31T20:59:42Z cc-2 end ConductionNL/learniq#3614 slice compliance-audit links committed locally on feature/3614/cov-compliance-audit-links; push and PR were refused by the safety check so not published
 - 2026-12-31T20:59:42Z cc-2 run-end 35m reason:other: push/PR refused by auto mode; portaliq#5819 reviewed as comment only stories:ConductionNL/learniq#3614
 - 2026-12-31T20:54:26Z cc-3 start pat-check cc as=ClaudiaCodeConduction expected=ClaudiaCodeConduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL config skill:no reviewskill:yes
+- 2026-12-31T20:59:50Z cc-2 correction: the learniq change was edited in ~/learniq but never committed or pushed; the slice lock on assessment drawnItemRefs overwrite is unused and the story claim on learniq#3614 stays
