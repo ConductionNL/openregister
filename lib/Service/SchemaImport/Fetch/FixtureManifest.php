@@ -151,7 +151,7 @@ final class FixtureManifest {
 		}
 
 		$path = $this->directory . '/' . $file;
-		self::assertInside(directory: $this->directory, path: $path, file: $file);
+		$this->assertInside(path: $path, file: $file);
 
 		return self::read(path: $path, missing: 'The schema import fixture file ' . $file . ' cannot be read.');
 	}//end body()
@@ -161,16 +161,15 @@ final class FixtureManifest {
 	 *
 	 * A path that does not resolve is left to read(), which reports it as unreadable.
 	 *
-	 * @param string $directory The fixture directory.
-	 * @param string $path      The fixture file's path.
-	 * @param string $file      The file as the manifest names it.
+	 * @param string $path The fixture file's path.
+	 * @param string $file The file as the manifest names it.
 	 *
 	 * @return void
 	 *
 	 * @throws InvalidArgumentException When the resolved file is outside the resolved directory.
 	 */
-	private static function assertInside(string $directory, string $path, string $file): void {
-		$root     = realpath($directory);
+	private function assertInside(string $path, string $file): void {
+		$root     = realpath($this->directory);
 		$resolved = realpath($path);
 		if ($root === false || $resolved === false) {
 			return;
