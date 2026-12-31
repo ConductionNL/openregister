@@ -83,3 +83,4 @@ pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=prese
 2026-12-31T22:44:37Z bb-1 start pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL config skill:yes reviewskill:yes
 - 2026-12-31T23:20:12Z bb-1 end ConductionNL/openregister#23282,#23215,#18279,#18676,#18672,#18736,#18714 approved; nextcloud-vue#3704 conflict fixed and handed back; hermiq#3269 test slice opened (larpinq#1747 closed as a duplicate of #1745)
 - 2026-12-31T23:20:12Z bb-1 run-end 35m reason:other: review queue emptied except integriq#5499 (63 files, 3,000 lines, left for a fresh run); stories:ConductionNL/hermiq#2604,ConductionNL/larpinq#1453
+- 2026-12-31T23:21:41Z bb-1 progress ConductionNL/integriq#5499 review in progress at head 10dbc57e (code and cleanup tests read, rest left for the next run; claim kept), 37m used
