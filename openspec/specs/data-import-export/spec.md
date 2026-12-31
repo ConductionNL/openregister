@@ -320,6 +320,7 @@ For datasets exceeding 10,000 objects, the export MUST use streaming output to a
 - **WHEN** the user requests Excel export
 - **THEN** the system SHALL write directly to `php://output` using `PhpSpreadsheet\Writer\Xlsx::save('php://output')`
 - **AND** the response MUST include appropriate Content-Disposition and Content-Type headers
+- @e2e exclude behaviour with no screen of its own; asserted by phpunit:Controller\Support\SpreadsheetExportFormatsTest::testExcelIsTheWorkbookWrittenToTheOutputAsAnXlsxDownload (the xlsx is written to `php://output` as a real workbook with the xlsx Content-Type and an attachment Content-Disposition; the test does not export 50,000 objects)
 
 #### Scenario: JSON Lines export for very large datasets
 - **GIVEN** more than 100,000 objects match the export filter
@@ -338,6 +339,7 @@ Users MUST be able to map source file columns to target schema properties and de
 - **WHEN** the user provides a mapping: `{"Titel": "title", "Omschrijving": "description", "Locatie": "location"}`
 - **THEN** the system SHALL apply the mapping before creating objects
 - **AND** unmapped CSV columns SHALL be ignored
+- @e2e exclude behaviour with no screen of its own; asserted by phpunit:Service\MigrationPack\MappingEngineColumnMappingTest::testDutchColumnsBecomeEnglishPropertiesAndUnmappedColumnsAreIgnored (Titel, Omschrijving and Locatie become title, description and location; a column the mapping does not name is left out)
 
 #### Scenario: Default values for unmapped properties
 - **GIVEN** the CSV has no `status` column
@@ -345,6 +347,7 @@ Users MUST be able to map source file columns to target schema properties and de
 - **WHEN** the import creates objects
 - **THEN** all imported objects MUST have `status: "nieuw"`
 - **AND** if a CSV column `status` does exist, its value SHALL override the default
+- @e2e exclude behaviour with no screen of its own; asserted by phpunit:Service\MigrationPack\MappingEngineDefaultsTest::testObjectsOfAFileWithoutTheColumnGetTheDefault and testAColumnThatExistsOverridesTheDefault (every mapped row carries the default `status`, and a mapped `status` column replaces it)
 
 #### Scenario: Array value parsing from CSV
 - **GIVEN** a CSV cell contains `["tag1", "tag2", "tag3"]` (JSON array syntax)
