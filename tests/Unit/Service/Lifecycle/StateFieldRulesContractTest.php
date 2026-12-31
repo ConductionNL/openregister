@@ -23,13 +23,14 @@ namespace OCA\OpenRegister\Tests\Unit\Service\Lifecycle;
 use OCA\OpenRegister\Kernel\Contracts\Core\PropertyAccessInterface;
 use OCA\OpenRegister\Kernel\Contracts\Core\StateFieldRulesInterface;
 use OCA\OpenRegister\Service\Lifecycle\StateFieldRules;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use ReflectionClass;
 use ReflectionNamedType;
 
-/**
- * @covers \OCA\OpenRegister\Service\Lifecycle\StateFieldRules
- */
+#[CoversClass(StateFieldRules::class)]
+#[UsesClass(\OCA\OpenRegister\AppInfo\ClassAliasMap::class)]
 class StateFieldRulesContractTest extends TestCase {
 
 	/**
