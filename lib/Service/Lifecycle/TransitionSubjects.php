@@ -22,7 +22,7 @@ declare(strict_types=1);
 
 namespace OCA\OpenRegister\Service\Lifecycle;
 
-use OCA\OpenRegister\Db\SchemaCatalogInterface;
+use OCA\OpenRegister\Kernel\Contracts\Core\RegisterSchemaCatalogInterface;
 use OCA\OpenRegister\Kernel\Contracts\ObjectOperationsInterface;
 
 /**
@@ -35,11 +35,11 @@ final class TransitionSubjects {
 	 * Bundle the services.
 	 *
 	 * @param ObjectOperationsInterface $objectService Reads and saves the object.
-	 * @param SchemaCatalogInterface    $catalog       Resolves the object's schema, its lifecycle and its register.
+	 * @param RegisterSchemaCatalogInterface    $catalog       Resolves the object's schema, its lifecycle and its register.
 	 */
 	public function __construct(
 		public readonly ObjectOperationsInterface $objectService,
-		public readonly SchemaCatalogInterface $catalog,
+		public readonly RegisterSchemaCatalogInterface $catalog,
 	) {
 	}//end __construct()
 }//end class
