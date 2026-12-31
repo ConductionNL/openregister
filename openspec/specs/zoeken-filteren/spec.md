@@ -1151,6 +1151,7 @@ The search system MUST operate exclusively on the database (Magic-Tables) backen
 - **THEN** `MagicSearchHandler` MUST execute SQL queries with ILIKE patterns against the dynamic tables
 - **AND** results MUST be returned within acceptable response times for datasets under 100,000 objects
 - **AND** the response envelope MUST be `{ results, total, page, pages }`
+- @e2e exclude covered by tests/Unit/Db/MagicMapper/MagicSearchHandlerTest.php::testBuildSearchConditionSqlQuotesEveryStringPropertyOnPostgres and ::testASearchTermMatchesAStringPropertyCaseInsensitivelyOnBothPlatforms (phpunit; the search term becomes an ILIKE condition on each string column of the dynamic table) and tests/Unit/Service/Object/SearchPagingQueriesResponseTest.php::testTheResponseCountsThePagesAndEchoesTheWindow (phpunit; the envelope carries results, total, page and pages); the response time for under 100,000 objects is not asserted by a test
 
 #### Scenario: No object indexing step on save
 - **GIVEN** an object is created or updated via `ObjectService`
