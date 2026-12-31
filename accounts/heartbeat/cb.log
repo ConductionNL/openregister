@@ -1841,3 +1841,7 @@ pat-check cb as=clydebarcode-conduction expected=clydebarcode-conduction pat=pre
 2026-12-31T01:03:29Z cb-3 end ConductionNL/openregister#22798 PR #22860 opened; also approved thematiq#4426 and #4425
 2026-12-31T01:12:52Z cb-6 start
 pat-check cb as=clydebarcode-conduction expected=clydebarcode-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+2026-12-31T01:16:46Z cb-3 end ConductionNL/openregister#22276 slices openproject (PR #22864) and mock-registers trade name (PR #22865); reviews: thematiq#4426 #4425, larpinq#1708 #1707 #1706 approved
+- 2026-12-31T01:16:46Z cb-3 run-end 27m reason:other: queue empty, remaining coverage scenarios are unbuilt or browser-only stories:ConductionNL/openregister#22798,ConductionNL/openregister#22276,ConductionNL/pipelinq#6562
+2026-12-31T01:19:50Z cb-7 start
+pat-check cb as=clydebarcode-conduction expected=clydebarcode-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
