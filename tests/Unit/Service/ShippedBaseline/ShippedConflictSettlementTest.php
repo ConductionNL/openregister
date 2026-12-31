@@ -1,7 +1,7 @@
 <?php
 
 /**
- * Unit tests for ShippedConflictSettlement: an accepted conflict moves the baseline and leaves the pending list.
+ * Unit tests for ShippedConflictSettlement: an accepted conflict moves the baseline.
  *
  * SPDX-License-Identifier: EUPL-1.2
  * SPDX-FileCopyrightText: 2026 Conduction B.V.
@@ -34,7 +34,6 @@ use PHPUnit\Framework\TestCase;
  */
 #[CoversClass(\OCA\OpenRegister\Service\ShippedBaseline\ShippedConflictSettlement::class)]
 #[UsesClass(\OCA\OpenRegister\Service\ShippedBaseline\LeafReset::class)]
-#[UsesClass(\OCA\OpenRegister\Service\ShippedBaseline\PendingConflictRecord::class)]
 #[UsesClass(\OCA\OpenRegister\Service\ShippedBaseline\SchemaPartWriter::class)]
 #[UsesClass(\OCA\OpenRegister\Service\ShippedBaseline\ShippedDefinition::class)]
 final class ShippedConflictSettlementTest extends TestCase {
@@ -81,22 +80,19 @@ final class ShippedConflictSettlementTest extends TestCase {
 	}//end store()
 
 	/**
-	 * Settling moves the baseline's leaf to the shipped value and keeps the other conflicts pending.
+	 * Moving the baseline sets its leaf to the shipped value, keeps the rest and leaves the pending list alone.
 	 *
 	 * @return void
 	 */
-	public function testTheBaselineMovesAndTheOtherConflictsStayPending(): void {
+	public function testTheBaselineLeafMovesToTheShippedValue(): void {
 		$baseline = [
 			'definition' => ['properties' => ['level' => ['type' => 'string'], 'name' => ['type' => 'string']]],
 			'app' => 'learniq',
 			'appVersion' => '1.4.0',
 		];
-		$other    = ['path' => 'properties.name', 'shipped' => ['type' => 'string']];
 
-		(new ShippedConflictSettlement(baselines: $this->store(baseline: $baseline)))->settle(
+		(new ShippedConflictSettlement(baselines: $this->store(baseline: $baseline)))->moveBaseline(
 			slug: 'learner',
-			record: ['app' => 'learniq', 'appVersion' => '1.5.0'],
-			remaining: [$other],
 			leaf: new LeafReset(segments: ['properties', 'level'], to: ['type' => 'integer'])
 		);
 
@@ -105,27 +101,21 @@ final class ShippedConflictSettlementTest extends TestCase {
 		$this->assertSame(expected: ['type' => 'string'], actual: $moved->definition['properties']['name']);
 		$this->assertSame(expected: 'learniq', actual: $moved->app);
 		$this->assertSame(expected: '1.4.0', actual: $moved->appVersion);
-
-		$kept = $this->pending['learner'];
-		$this->assertSame(expected: ['conflicts' => [$other]], actual: $kept->definition);
-		$this->assertSame(expected: '1.5.0', actual: $kept->appVersion);
-	}//end testTheBaselineMovesAndTheOtherConflictsStayPending()
+		$this->assertSame(expected: [], actual: $this->pending);
+	}//end testTheBaselineLeafMovesToTheShippedValue()
 
 	/**
-	 * A schema without a baseline records no baseline, and still drops the accepted conflict.
+	 * A schema without a baseline records nothing.
 	 *
 	 * @return void
 	 */
-	public function testWithoutABaselineOnlyThePendingListChanges(): void {
-		(new ShippedConflictSettlement(baselines: $this->store(baseline: null)))->settle(
+	public function testWithoutABaselineNothingIsRecorded(): void {
+		(new ShippedConflictSettlement(baselines: $this->store(baseline: null)))->moveBaseline(
 			slug: 'learner',
-			record: ['app' => 'learniq', 'appVersion' => '1.5.0'],
-			remaining: [],
 			leaf: new LeafReset(segments: ['properties', 'level'], to: null)
 		);
 
 		$this->assertSame(expected: [], actual: $this->recorded);
-		$this->assertSame(expected: ['conflicts' => []], actual: $this->pending['learner']->definition);
-		$this->assertSame(expected: 'learniq', actual: $this->pending['learner']->app);
-	}//end testWithoutABaselineOnlyThePendingListChanges()
+		$this->assertSame(expected: [], actual: $this->pending);
+	}//end testWithoutABaselineNothingIsRecorded()
 }//end class
