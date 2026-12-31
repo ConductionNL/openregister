@@ -2250,8 +2250,26 @@ class ValidateObject implements ValidateObjectInterface {
 		$scope   = new UniqueFieldScope(organisations: $this->lookups->organisations());
 		$unique  = self::uniqueFilters(object: $object, uniqueFields: $uniqueFields);
 		$filters = $scope->countFilters(object: $object, uniqueFilters: $unique);
-		// Counted as a system operation, so a property read or reveal rule cannot refuse the filter and count 0.
-		$existing = (new SystemOperationContext())->run(
+		$existing = $this->countSharingUniqueValues(scope: $scope, unique: $unique, filters: $filters, schema: $schema);
+		if ($existing !== 0) {
+			throw self::notUniqueException(object: $object, uniqueFields: $uniqueFields);
+		}
+	}//end validateUniqueFields()
+
+	/**
+	 * How many objects share the unique field values, counted as a system operation.
+	 *
+	 * A system operation, so a property read or reveal rule cannot refuse the filter and count 0.
+	 *
+	 * @param UniqueFieldScope $scope   The organisation scope of the write.
+	 * @param array            $unique  The filters on the unique fields alone.
+	 * @param array            $filters The filters scoped to the organisation.
+	 * @param Schema           $schema  The schema of the object.
+	 *
+	 * @return int
+	 */
+	private function countSharingUniqueValues(UniqueFieldScope $scope, array $unique, array $filters, Schema $schema): int {
+		return (new SystemOperationContext())->run(
 			function () use ($scope, $unique, $filters, $schema): int {
 				$count = $this->lookups->objectMapper->countAll(_filters: $filters, schema: $schema);
 				if ($count === 0 && $scope->countsOrganisationlessSeparately() === true) {
@@ -2261,10 +2279,7 @@ class ValidateObject implements ValidateObjectInterface {
 				return $count;
 			}
 		);
-		if ($existing !== 0) {
-			throw self::notUniqueException(object: $object, uniqueFields: $uniqueFields);
-		}
-	}//end validateUniqueFields()
+	}//end countSharingUniqueValues()
 
 	/**
 	 * The filters that find objects sharing the object's unique field values.
