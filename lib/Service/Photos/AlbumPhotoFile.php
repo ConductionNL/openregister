@@ -97,21 +97,31 @@ class AlbumPhotoFile {
 
 		$photos = [];
 		foreach ($this->albumFiles(albumId: $albumId, owner: $owner) as $file) {
-			if (is_object($file) === false || method_exists($file, 'getFileId') === false) {
-				continue;
+			if (is_object($file) === true && method_exists($file, 'getFileId') === true) {
+				$photos[] = $this->photoRow(file: $file);
 			}
-
-			$fileId   = (int) $file->getFileId();
-			$photos[] = [
-				'fileId'     => $fileId,
-				'name'       => self::text(file: $file, getter: 'getName'),
-				'mimetype'   => self::text(file: $file, getter: 'getMimeType'),
-				'previewUrl' => $this->previewUrl(fileId: $fileId),
-			];
 		}
 
 		return $photos;
 	}//end listIn()
+
+	/**
+	 * One listed photo: its file id, name, type and preview URL.
+	 *
+	 * @param object $file Photos' album file, which has a file id.
+	 *
+	 * @return array{fileId:int,name:string,mimetype:string,previewUrl:string}
+	 */
+	private function photoRow(object $file): array {
+		$fileId = (int) $file->getFileId();
+
+		return [
+			'fileId'     => $fileId,
+			'name'       => self::text(file: $file, getter: 'getName'),
+			'mimetype'   => self::text(file: $file, getter: 'getMimeType'),
+			'previewUrl' => $this->previewUrl(fileId: $fileId),
+		];
+	}//end photoRow()
 
 	/**
 	 * The album's files as Photos lists them; none when Photos cannot read the album.
