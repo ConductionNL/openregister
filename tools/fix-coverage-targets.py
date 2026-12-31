@@ -47,7 +47,7 @@ def resolve(name, uses, ns):
 
 def verdict(fqcn):
     """drop, trait, or None (keep)."""
-    if not fqcn.startswith(PREFIX):
+    if not fqcn.startswith(PREFIX) or fqcn.startswith(PREFIX + 'Tests\\'):
         return 'drop'  # test fakes, vendor and other classes outside lib/
     rel = 'lib/' + fqcn[len(PREFIX):].replace('\\', '/') + '.php'
     path = os.path.join(ROOT, rel)
