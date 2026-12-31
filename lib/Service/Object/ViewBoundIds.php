@@ -68,25 +68,35 @@ class ViewBoundIds {
 	public function resolve(array $viewQuery): array {
 		$registerSchemaIds = [];
 		if (is_array($viewQuery['registers'] ?? null) === true) {
-			$resolved = [];
-			foreach ($viewQuery['registers'] as $register) {
-				$resolved[] = $this->registerId(register: $register, schemaIds: $registerSchemaIds);
-			}
-
-			$viewQuery['registers'] = $resolved;
+			$viewQuery['registers'] = $this->registerIds(registers: $viewQuery['registers'], schemaIds: $registerSchemaIds);
 		}
 
 		if (is_array($viewQuery['schemas'] ?? null) === true) {
-			$resolved = [];
-			foreach ($viewQuery['schemas'] as $schema) {
-				$resolved[] = $this->schemaId(schema: $schema, registerSchemaIds: $registerSchemaIds);
-			}
-
-			$viewQuery['schemas'] = $resolved;
+			$viewQuery['schemas'] = array_map(
+				fn (mixed $schema): mixed => $this->schemaId(schema: $schema, registerSchemaIds: $registerSchemaIds),
+				$viewQuery['schemas']
+			);
 		}
 
 		return $viewQuery;
 	}//end resolve()
+
+	/**
+	 * Every register entry as an id, collecting the schema ids of the registers read.
+	 *
+	 * @param array<int|string, mixed> $registers The stored `registers` entries.
+	 * @param array<int,int>           $schemaIds Collects the schema ids of every register read here.
+	 *
+	 * @return array<int, mixed> The entries, as ids where they resolve.
+	 */
+	private function registerIds(array $registers, array &$schemaIds): array {
+		$resolved = [];
+		foreach ($registers as $register) {
+			$resolved[] = $this->registerId(register: $register, schemaIds: $schemaIds);
+		}
+
+		return $resolved;
+	}//end registerIds()
 
 	/**
 	 * One register entry as an id, collecting that register's schema ids.
@@ -136,14 +146,25 @@ class ViewBoundIds {
 			return $found->getId();
 		}
 
-		$matches = ($this->schemas->findIdsBySlugs(slugs: [$schema])[strtolower($schema)] ?? []);
+		return $this->uniqueSchemaId(slug: (string) $schema);
+	}//end schemaId()
+
+	/**
+	 * A schema slug as an id, when exactly one schema in any app carries it.
+	 *
+	 * @param string $slug The stored slug.
+	 *
+	 * @return mixed The id, or the slug unchanged when no schema or more than one carries it.
+	 */
+	private function uniqueSchemaId(string $slug): mixed {
+		$matches = ($this->schemas->findIdsBySlugs(slugs: [$slug])[strtolower($slug)] ?? []);
 		if (count($matches) !== 1) {
 			// None, or the slug is ambiguous across apps: keep the bound as it was.
-			return $schema;
+			return $slug;
 		}
 
 		return (int) $matches[0];
-	}//end schemaId()
+	}//end uniqueSchemaId()
 
 	/**
 	 * Whether a stored entry is a slug rather than an id.
