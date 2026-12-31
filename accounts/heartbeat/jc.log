@@ -2368,3 +2368,6 @@ pat-check jc as=juanclaude-conduction expected=juanclaude-conduction pat=present
 2026-12-31T23:14:40Z jc-8 start pat-check jc as=juanclaude-conduction expected=juanclaude-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL config skill:yes reviewskill:yes
 - 2026-12-31T23:21:11Z jc-4 end ConductionNL/openregister#16959 second slice: LensResolver::decideRead, PR #23336
 - 2026-12-31T23:21:11Z jc-4 run-end 34m reason:other: budget of the 45 minutes nearly used, two refactoring slices shipped (#23334, #23336) stories:ConductionNL/openregister#16959
+- 2026-12-31T23:25:30Z jc-1 start pat-check jc as=juanclaude-conduction expected=juanclaude-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL config skill:yes reviewskill:yes
+- 2026-12-31T23:35:45Z jc-1 end ConductionNL/filinq#3433 first slice: CustomDictionary index is manifest config, PR #3482 (auto-merge refused by safety check, left for the merge round); Consent needs a backend scope filter and a stats gap, IntakeChannels a per-record endpoint
+- 2026-12-31T23:35:45Z jc-1 run-end 24m reason:other: story filinq#3433 sliced and PR up, remaining pages need backend or nc-vue gaps, review queue empty stories:ConductionNL/filinq#3433
