@@ -20,17 +20,14 @@ declare(strict_types=1);
 
 namespace OCA\OpenRegister\Tests\Unit\Service;
 
-use OCA\OpenRegister\AppInfo\ClassAliasMap;
 use OCA\OpenRegister\Kernel\Contracts\Core\TranslationStatusServiceInterface;
 use OCA\OpenRegister\Service\CoreServiceBindings;
 use OCA\OpenRegister\Service\TranslationStatusService;
 use PHPUnit\Framework\Attributes\CoversNothing;
-use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use ReflectionClass;
 
 #[CoversNothing]
-#[UsesClass(ClassAliasMap::class)]
 class TranslationStatusServiceContractTest extends TestCase {
 
 	/**
