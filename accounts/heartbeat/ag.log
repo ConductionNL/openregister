@@ -1369,3 +1369,5 @@ pat-check ag as=algorithm-conduction expected=algorithm-conduction pat=present s
 2026-12-31T10:11:36Z ag-8 start pat-check ag as=algorithm-conduction expected=algorithm-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
 2026-12-31T10:22:44Z ag-1 start pat-check ag as=algorithm-conduction expected=algorithm-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
 2026-12-31T10:37:06Z ag-3 start pat-check ag as=algorithm-conduction expected=algorithm-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+2026-12-31T11:12:03Z ag-3 end ConductionNL/openregister#21505 PR #23079 fixes BulkJob component rows; learniq#4521 conflict fixed
+- 2026-12-31T11:12:03Z ag-3 run-end 47m reason:other: story continued, next slice needs a fresh promotion cut stories:ConductionNL/openregister#21505
