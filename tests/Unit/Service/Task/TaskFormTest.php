@@ -13,14 +13,15 @@ namespace OCA\OpenRegister\Tests\Unit\Service\Task;
 
 use OCA\OpenRegister\Service\Task\TaskForm;
 use OCA\OpenRegister\Service\Task\TaskFormFields;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 
 /**
- * @covers \OCA\OpenRegister\Service\Task\TaskForm
  * @uses   \OCA\OpenRegister\Service\Task\TaskFormFields
  *
  * @spec openspec/specs/flow-task-forms/spec.md#requirement-a-task-form-is-a-declaration-of-existing-fields-not-a-new-form-definition
  */
+#[CoversClass(\OCA\OpenRegister\Service\Task\TaskForm::class)]
 final class TaskFormTest extends TestCase
 {
     /**

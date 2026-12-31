@@ -45,8 +45,8 @@ class ImportedMappingsTest extends TestCase {
 	 * @return void
 	 */
 	protected function setUp(): void {
-		$this->store = $this->createMock(originalClassName: MappingImportStoreInterface::class);
-		$this->logger = $this->createMock(originalClassName: LoggerInterface::class);
+		$this->store = $this->createMock(type: MappingImportStoreInterface::class);
+		$this->logger = $this->createMock(type: LoggerInterface::class);
 		$this->mappings = new ImportedMappings(mappings: $this->store, logger: $this->logger);
 	}//end setUp()
 

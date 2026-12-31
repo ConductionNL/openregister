@@ -53,7 +53,7 @@ final class LifecycleStaticModeTest extends TestCase {
 
 	protected function setUp(): void {
 		$this->announced = [];
-		$this->objects   = $this->createMock(originalClassName: ObjectOperationsInterface::class);
+		$this->objects   = $this->createMock(type: ObjectOperationsInterface::class);
 	}
 
 	private function mode(?StringTypedValuesRestorerInterface $restorer = null): LifecycleStaticMode {
@@ -66,7 +66,7 @@ final class LifecycleStaticModeTest extends TestCase {
 			save: new TransitionSave(
 				writeBoundary: new LifecycleWriteBoundary(actions: new LifecycleActionContext()),
 				objectService: $this->objects,
-				userSession: $this->createMock(originalClassName: IUserSession::class)
+				userSession: $this->createMock(type: IUserSession::class)
 			),
 			announce: function (ObjectEntity $object, TransitionMove $move): void {
 				$this->announced[] = $move;
@@ -125,7 +125,7 @@ final class LifecycleStaticModeTest extends TestCase {
 			->willReturn($saved);
 
 		// Only the keys the move did not write go to the restorer: not the input, not the lifecycle field.
-		$restorer = $this->createMock(originalClassName: StringTypedValuesRestorerInterface::class);
+		$restorer = $this->createMock(type: StringTypedValuesRestorerInterface::class);
 		$restorer->expects($this->once())->method('restoreStringTypedValues')
 			->with(self::anything(), ['meta' => ['type' => 'string']])
 			->willReturnCallback(static function (array $data, array $properties): array {

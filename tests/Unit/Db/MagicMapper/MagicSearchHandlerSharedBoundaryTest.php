@@ -102,10 +102,10 @@ class MagicSearchHandlerSharedBoundaryTest extends TestCase {
 	 */
 	private function access(): MagicSearchAccess {
 		return new MagicSearchAccess(
-			rbacHandler: $this->createMock(originalClassName: MagicRbacHandler::class),
-			organizationHandler: $this->createMock(originalClassName: MagicOrganizationHandler::class),
-			relatedRows: $this->createMock(originalClassName: RelatedRowQueryApplier::class),
-			explicitReveal: $this->createMock(originalClassName: ExplicitRevealInterface::class)
+			rbacHandler: $this->createMock(type: MagicRbacHandler::class),
+			organizationHandler: $this->createMock(type: MagicOrganizationHandler::class),
+			relatedRows: $this->createMock(type: RelatedRowQueryApplier::class),
+			explicitReveal: $this->createMock(type: ExplicitRevealInterface::class)
 		);
 	}//end access()
 
@@ -121,7 +121,7 @@ class MagicSearchHandlerSharedBoundaryTest extends TestCase {
 
 		return new MagicSearchHandler(
 			core: new MagicSearchCore(
-				db: $this->createMock(originalClassName: IDBConnection::class),
+				db: $this->createMock(type: IDBConnection::class),
 				logger: $logger,
 				schemaTypeConverter: new SchemaTypeConverter(),
 				dateTimeNormalizer: new DateTimeNormalizer(logger: $logger)

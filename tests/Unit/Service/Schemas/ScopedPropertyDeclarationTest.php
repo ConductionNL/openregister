@@ -45,7 +45,6 @@ use PHPUnit\Framework\TestCase;
  */
 #[CoversClass(\OCA\OpenRegister\Service\Schemas\ScopedPropertyDeclaration::class)]
 #[CoversClass(\OCA\OpenRegister\Db\Schema::class)]
-#[UsesClass(\OCA\OpenRegister\Db\Schema::class)]
 #[UsesClass(\OCA\OpenRegister\Service\Schemas\PropertyVocabularyException::class)]
 #[UsesClass(\OCA\OpenRegister\Kernel\Contracts\PropertyAuthorization::class)]
 class ScopedPropertyDeclarationTest extends TestCase {

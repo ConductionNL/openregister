@@ -70,13 +70,13 @@ class ShapesSourceFixturesTest extends TestCase {
 			throw new RuntimeException('The HTTP transport must not be built in a fixture run.');
 		});
 
-		$cache = $this->createMock(originalClassName: ICache::class);
+		$cache = $this->createMock(type: ICache::class);
 		$cache->method('get')->willReturn(null);
-		$factory = $this->createMock(originalClassName: ICacheFactory::class);
+		$factory = $this->createMock(type: ICacheFactory::class);
 		$factory->method('createDistributed')->willReturn($cache);
 
 		$presets = new SchemaProviderPresets();
-		$store   = $this->createMock(originalClassName: SchemaProviderStore::class);
+		$store   = $this->createMock(type: SchemaProviderStore::class);
 		$store->method('secretFor')->willReturn(null);
 		$store->method('get')->willReturnCallback(static fn (string $id) => $presets->get($id));
 

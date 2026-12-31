@@ -38,12 +38,12 @@ use OCP\IRequest;
 use OCP\IUser;
 use OCP\IUserManager;
 use OCP\IUserSession;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 
 /**
- * @covers \OCA\OpenRegister\Controller\Support\MachineCredentialTokens
  * @uses   \OCA\OpenRegister\Controller\Support\MachineCredentialsServices
  * @uses   \OCA\OpenRegister\Controller\Support\MachineCredentialGrantServices
  * @uses   \OCA\OpenRegister\Controller\Support\MachineCredentialPlatformServices
@@ -53,6 +53,7 @@ use Psr\Log\LoggerInterface;
  *
  * @spec openspec/specs/auth-system/spec.md
  */
+#[CoversClass(\OCA\OpenRegister\Controller\Support\MachineCredentialTokens::class)]
 final class MachineCredentialTokensTest extends TestCase {
 
 	/**

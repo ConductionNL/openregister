@@ -927,7 +927,7 @@ class SettingsControllerTest extends TestCase {
 			->with(
 				'openregister',
 				'databaseInfo',
-				$this->isType('string')
+				$this->isString()
 			);
 
 		$this->controller->getDatabaseInfo();

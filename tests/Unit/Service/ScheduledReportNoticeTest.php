@@ -20,11 +20,10 @@ namespace OCA\OpenRegister\Tests\Unit\Service;
 
 use Error;
 use OCA\OpenRegister\Service\ScheduledReportNotice;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 
-/**
- * @covers \OCA\OpenRegister\Service\ScheduledReportNotice
- */
+#[CoversClass(\OCA\OpenRegister\Service\ScheduledReportNotice::class)]
 final class ScheduledReportNoticeTest extends TestCase {
 
 	public function testItCarriesTheSubjectAndTheParametersItWasBuiltWith(): void {

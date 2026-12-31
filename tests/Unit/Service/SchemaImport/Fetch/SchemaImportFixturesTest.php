@@ -103,11 +103,11 @@ class SchemaImportFixturesTest extends TestCase {
 			throw new RuntimeException('The HTTP transport must not be built in a fixture run.');
 		});
 
-		$cache = $this->createMock(originalClassName: ICache::class);
+		$cache = $this->createMock(type: ICache::class);
 		$cache->method('get')->willReturn(null);
-		$factory = $this->createMock(originalClassName: ICacheFactory::class);
+		$factory = $this->createMock(type: ICacheFactory::class);
 		$factory->method('createDistributed')->willReturn($cache);
-		$store = $this->createMock(originalClassName: SchemaProviderStore::class);
+		$store = $this->createMock(type: SchemaProviderStore::class);
 		$store->method('secretFor')->willReturn(null);
 
 		return new SchemaDocumentFetcher(
@@ -167,7 +167,7 @@ class SchemaImportFixturesTest extends TestCase {
 		putenv(SchemaFetchBinding::FIXTURES_ENV);
 		$this->assertNull(actual: SchemaFetchBinding::manifest());
 
-		$http = $this->createMock(originalClassName: SchemaFetchTransport::class);
+		$http = $this->createMock(type: SchemaFetchTransport::class);
 		$this->assertSame(expected: $http, actual: SchemaFetchBinding::transport(SchemaFetchBinding::manifest(), static fn (): SchemaFetchTransport => $http));
 
 		putenv(SchemaFetchBinding::FIXTURES_ENV . '=');

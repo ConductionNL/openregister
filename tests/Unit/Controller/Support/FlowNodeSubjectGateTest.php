@@ -32,12 +32,12 @@ use OCA\OpenRegister\Service\Object\PermissionHandlerInterface;
 use OCP\AppFramework\Http\JSONResponse;
 use OCP\IUser;
 use OCP\IUserSession;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use RuntimeException;
 
 /**
- * @covers \OCA\OpenRegister\Controller\Support\FlowNodeSubjectGate
  * @uses   \OCA\OpenRegister\Controller\Support\FlowNodeRunControllerServices
  * @uses   \OCA\OpenRegister\Controller\Support\FlowNodeRunExecution
  * @uses   \OCA\OpenRegister\Controller\Support\FlowNodeRunGraph
@@ -49,6 +49,7 @@ use RuntimeException;
  * @uses   \OCA\OpenRegister\Db\ObjectEntity
  * @uses   \OCA\OpenRegister\Db\Schema
  */
+#[CoversClass(\OCA\OpenRegister\Controller\Support\FlowNodeSubjectGate::class)]
 final class FlowNodeSubjectGateTest extends TestCase {
 
 	/** @var ObjectOperationsInterface&MockObject */

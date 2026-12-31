@@ -45,7 +45,7 @@ final class ConnectionHealthTemplateMailTest extends TestCase {
 	 * @return void
 	 */
 	protected function setUp(): void {
-		$l10n = $this->createMock(originalClassName: IL10N::class);
+		$l10n = $this->createMock(type: IL10N::class);
 		$l10n->method('t')->willReturnCallback(static fn (string $text, array $params = []): string => vsprintf($text, $params));
 		$this->mail = new ConnectionHealthTemplateMail(l10n: $l10n);
 	}//end setUp()

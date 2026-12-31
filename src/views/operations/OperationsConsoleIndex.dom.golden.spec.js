@@ -183,6 +183,34 @@ describe('OperationsConsoleIndex tables', () => {
 		expect(rows[1][3]).toBe('yesterday')
 	})
 
+	it('points the flow workers at the flow run history instead of calling them unobserved', async () => {
+		const wrapper = await mounted({})
+		wrapper.vm.showJobs(
+			{
+				registered: [
+					{ name: 'FlowScheduleWorker', observed: true, recordedIn: 'flow-runs' },
+					{ name: 'FlowTimerWorker', observed: true, recordedIn: 'flow-runs' },
+					{ name: 'BulkJobRunner', observed: true, recordedIn: null },
+				],
+				unobserved: [],
+			},
+			{},
+		)
+		await wrapper.vm.$nextTick()
+		const link = wrapper.find('.flowRunHistory a')
+		expect(link.attributes('href')).toBe('/apps/openregister/flow-runs')
+		expect(link.text()).toBe('t:Flow run history')
+		expect(wrapper.find('.flowRunHistory').text()).toContain('FlowScheduleWorker, FlowTimerWorker')
+		expect(wrapper.find('.flowRunHistory').text()).not.toContain('BulkJobRunner')
+	})
+
+	it('shows no flow run history link when no flow worker is registered', async () => {
+		const wrapper = await mounted({})
+		wrapper.vm.showJobs({ registered: [{ name: 'BulkJobRunner', observed: true, recordedIn: null }] }, {})
+		await wrapper.vm.$nextTick()
+		expect(wrapper.find('.flowRunHistory').exists()).toBe(false)
+	})
+
 	it('shows the jobs, notification outcomes, erroring rules and runs', async () => {
 		const wrapper = await mounted(FILLED)
 		expect(tableText(wrapper)).toMatchSnapshot()

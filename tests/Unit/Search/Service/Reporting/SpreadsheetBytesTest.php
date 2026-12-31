@@ -78,7 +78,7 @@ final class SpreadsheetBytesTest extends TestCase {
 		$totals = strpos($csv, "# Sheet: Totals\r\n");
 		self::assertNotFalse(condition: $cases);
 		self::assertNotFalse(condition: $totals);
-		self::assertLessThan(expected: $totals, actual: $cases);
+		self::assertLessThan(maximum: $totals, actual: $cases);
 		self::assertStringContainsString(needle: '"open"', haystack: substr($csv, $cases, ($totals - $cases)));
 		self::assertStringContainsString(needle: '"42"', haystack: substr($csv, $totals));
 	}//end testCsvHoldsEverySheetUnderItsHeading()

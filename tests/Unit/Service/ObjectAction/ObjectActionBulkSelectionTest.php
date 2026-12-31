@@ -53,7 +53,7 @@ class ObjectActionBulkSelectionTest extends TestCase {
 	public function testCarriesIdsRegisterAndSchema(): void {
 		$register = new Register();
 		$register->setId(9);
-		$registers = $this->createMock(originalClassName: RegisterMapperInterface::class);
+		$registers = $this->createMock(type: RegisterMapperInterface::class);
 		$registers->expects($this->once())->method('find')
 			->with('zaken', false, false)
 			->willReturn($register);
@@ -71,7 +71,7 @@ class ObjectActionBulkSelectionTest extends TestCase {
 	 * @return void
 	 */
 	public function testUnknownRegisterGivesNullRegisterId(): void {
-		$registers = $this->createMock(originalClassName: RegisterMapperInterface::class);
+		$registers = $this->createMock(type: RegisterMapperInterface::class);
 		$registers->method('find')->willThrowException(new DoesNotExistException('no register'));
 
 		$bulk = (new ObjectActionBulkSelection(registers: $registers))->of(selection: $this->selection());

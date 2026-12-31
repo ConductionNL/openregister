@@ -18,11 +18,11 @@ use OCA\OpenRegister\Listener\Support\PartyCarryOver;
 use OCA\OpenRegister\Service\Party\PartyAddressUnion;
 use OCA\OpenRegister\Service\Party\PartyDefinitionReader;
 use OCA\OpenRegister\Service\Party\PartyServiceInterface;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 
 /**
- * @covers \OCA\OpenRegister\Service\Party\PartyAddressUnion
  * @uses   \OCA\OpenRegister\Listener\PartyAddressUnionRun
  * @uses   \OCA\OpenRegister\Listener\Support\PartyCarryOver
  * @uses   \OCA\OpenRegister\Service\Party\PartyDefinition
@@ -30,6 +30,7 @@ use PHPUnit\Framework\TestCase;
  * @uses   \OCA\OpenRegister\Service\Party\PartyMergeRules
  * @uses   \OCA\OpenRegister\Service\Party\PartyPropertyNames
  */
+#[CoversClass(\OCA\OpenRegister\Service\Party\PartyAddressUnion::class)]
 final class PartyAddressUnionTest extends TestCase {
 
 	/** @var PartyServiceInterface&MockObject */

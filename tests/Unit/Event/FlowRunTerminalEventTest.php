@@ -26,11 +26,10 @@ declare(strict_types=1);
 namespace OCA\OpenRegister\Tests\Unit\Event;
 
 use OCA\OpenRegister\Event\FlowRunTerminalEvent;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 
-/**
- * @covers \OCA\OpenRegister\Event\FlowRunTerminalEvent
- */
+#[CoversClass(\OCA\OpenRegister\Event\FlowRunTerminalEvent::class)]
 class FlowRunTerminalEventTest extends TestCase {
 
 	/**

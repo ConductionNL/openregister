@@ -55,7 +55,7 @@ class ObjectNotificationDismissListenerTest extends TestCase {
 	 * @return INotificationManager
 	 */
 	private function bell(): INotificationManager {
-		$bell = $this->createMock(originalClassName: INotificationManager::class);
+		$bell = $this->createMock(type: INotificationManager::class);
 		$bell->method('createNotification')->willReturnCallback(fn () => $this->recordingNotification());
 		$bell->method('markProcessed')->willReturnCallback(
 			function (INotification $notification): void {
@@ -72,7 +72,7 @@ class ObjectNotificationDismissListenerTest extends TestCase {
 	 * @return INotification
 	 */
 	private function recordingNotification(): INotification {
-		$notification = $this->createMock(originalClassName: INotification::class);
+		$notification = $this->createMock(type: INotification::class);
 		$keys         = new ArrayObject([null, null, null, null]);
 		$this->keys[spl_object_id($notification)] = $keys;
 		$notification->method('setApp')->willReturnCallback(
@@ -171,7 +171,7 @@ class ObjectNotificationDismissListenerTest extends TestCase {
 	 * @return void
 	 */
 	public function testAFailingBellDoesNotThrow(): void {
-		$bell = $this->createMock(originalClassName: INotificationManager::class);
+		$bell = $this->createMock(type: INotificationManager::class);
 		$bell->method('createNotification')->willReturnCallback(fn () => $this->recordingNotification());
 		$bell->expects($this->once())->method('markProcessed')->willThrowException(new RuntimeException('db down'));
 

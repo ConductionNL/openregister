@@ -288,6 +288,10 @@
             "label": "Last run"
           },
           {
+            "key": "runsThisWeek",
+            "label": "Runs this week"
+          },
+          {
             "key": "statusLabel",
             "label": "Status"
           }

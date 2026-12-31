@@ -43,7 +43,7 @@ class AdminRecipientExpanderTest extends TestCase {
 	 * @return IUser
 	 */
 	private function user(string $uid, ?string $address): IUser {
-		$user = $this->createStub(originalClassName: IUser::class);
+		$user = $this->createStub(type: IUser::class);
 		$user->method('getUID')->willReturn(value: $uid);
 		$user->method('getDisplayName')->willReturn(value: ucfirst(string: $uid));
 		$user->method('getEMailAddress')->willReturn(value: $address);
@@ -61,11 +61,11 @@ class AdminRecipientExpanderTest extends TestCase {
 	private function expander(?array $admins): AdminRecipientExpander {
 		$group = null;
 		if ($admins !== null) {
-			$group = $this->createStub(originalClassName: IGroup::class);
+			$group = $this->createStub(type: IGroup::class);
 			$group->method('getUsers')->willReturn(value: $admins);
 		}
 
-		$groups = $this->createMock(originalClassName: IGroupManager::class);
+		$groups = $this->createMock(type: IGroupManager::class);
 		$groups->method('get')->with('admin')->willReturn(value: $group);
 
 		return new AdminRecipientExpander(groups: $groups);
@@ -99,7 +99,7 @@ class AdminRecipientExpanderTest extends TestCase {
 	 * @return void
 	 */
 	public function testWithoutTokenTheListStaysAsConfigured(): void {
-		$groups = $this->createMock(originalClassName: IGroupManager::class);
+		$groups = $this->createMock(type: IGroupManager::class);
 		$groups->expects($this->never())->method('get');
 
 		$result = (new AdminRecipientExpander(groups: $groups))->expand(configured: ['a@example.org', 'a@example.org', 'b@example.org'], cap: 20);

@@ -24,13 +24,13 @@ namespace OCA\OpenRegister\Tests\Unit\Db\MagicMapper;
 // phpcs:disable PEAR.Commenting.FunctionComment.Missing -- arrange/act/assert PHPUnit conventions.
 
 use OCA\OpenRegister\Db\MagicMapper\LifecycleColumns;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 
 /**
  * Lifecycle columns know which of them a table lacks, by exact name.
- *
- * @covers \OCA\OpenRegister\Db\MagicMapper\LifecycleColumns
  */
+#[CoversClass(\OCA\OpenRegister\Db\MagicMapper\LifecycleColumns::class)]
 class LifecycleColumnsTest extends TestCase {
 
 	public function testAMissingColumnIsLacked(): void {

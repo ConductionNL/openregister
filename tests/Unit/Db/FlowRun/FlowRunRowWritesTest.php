@@ -52,7 +52,7 @@ final class FlowRunRowWritesTest extends TestCase {
 	private function writes(int $affected=1): FlowRunRowWrites {
 		$this->queryLog     = [];
 		$this->affectedRows = $affected;
-		$db = $this->createMock(originalClassName: IDBConnection::class);
+		$db = $this->createMock(type: IDBConnection::class);
 		$db->method('getQueryBuilder')->willReturnCallback(fn (): IQueryBuilder => $this->recordingBuilder());
 
 		return new FlowRunRowWrites(db: $db, table: 'openregister_flow_runs', conditions: new FlowRunConditions());

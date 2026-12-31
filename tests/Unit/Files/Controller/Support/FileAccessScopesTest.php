@@ -43,10 +43,10 @@ class FileAccessScopesTest extends TestCase {
 	 * @return void
 	 */
 	public function testEachScopeKeepsItsName(): void {
-		$read   = $this->createMock(originalClassName: FileReadScope::class);
+		$read   = $this->createMock(type: FileReadScope::class);
 		$change = new FileChangeScope(
-			fileOwners: new ReviewPolicyFileOwners(rootFolder: $this->createMock(originalClassName: IRootFolder::class), owners: $this->createMock(originalClassName: ManagedFileOwnerLookup::class)),
-			objectFileAccess: $this->createMock(originalClassName: ObjectFileAccess::class)
+			fileOwners: new ReviewPolicyFileOwners(rootFolder: $this->createMock(type: IRootFolder::class), owners: $this->createMock(type: ManagedFileOwnerLookup::class)),
+			objectFileAccess: $this->createMock(type: ObjectFileAccess::class)
 		);
 
 		$scopes = new FileAccessScopes(read: $read, change: $change);
@@ -63,9 +63,9 @@ class FileAccessScopesTest extends TestCase {
 	 */
 	public function testADomainWithoutScopesHasNone(): void {
 		$domain = new FileTextDomain(
-			textExtractor: $this->createMock(originalClassName: TextExtractionService::class),
-			fileService: $this->createMock(originalClassName: FileServiceInterface::class),
-			manualEntityService: $this->createMock(originalClassName: ManualEntityService::class)
+			textExtractor: $this->createMock(type: TextExtractionService::class),
+			fileService: $this->createMock(type: FileServiceInterface::class),
+			manualEntityService: $this->createMock(type: ManualEntityService::class)
 		);
 
 		$this->assertNull(actual: $domain->scopes->read);

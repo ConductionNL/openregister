@@ -72,7 +72,7 @@ class RegisterSchemaLinksTest extends TestCase {
 	 * @return void
 	 */
 	public function testSlugsBecomeIdsAndAMissingOneIsWarnedAbout(): void {
-		$logger = $this->createMock(originalClassName: LoggerInterface::class);
+		$logger = $this->createMock(type: LoggerInterface::class);
 		$logger->expects($this->exactly(count: 2))->method('debug');
 		$logger->expects($this->once())->method('warning')->with(
 			'[ImportHandler] Schema with slug gone not found in schemasMap during register import. '
@@ -93,7 +93,7 @@ class RegisterSchemaLinksTest extends TestCase {
 	 * @return void
 	 */
 	public function testARegisterWithoutSchemasInheritsTheConfigurationType(): void {
-		$links = new RegisterSchemaLinks(schemasMap: [], logger: $this->createMock(originalClassName: LoggerInterface::class));
+		$links = new RegisterSchemaLinks(schemasMap: [], logger: $this->createMock(type: LoggerInterface::class));
 		$component = new ImportComponent(key: 'pub', data: ['slug' => 'pub']);
 		$links->prepare(run: self::importRun(data: ['x-openregister' => ['type' => 'mock']]), component: $component);
 
@@ -106,7 +106,7 @@ class RegisterSchemaLinksTest extends TestCase {
 	 * @return void
 	 */
 	public function testAnOwnTypeWinsAndAnEmptyTypeIsNotInherited(): void {
-		$links = new RegisterSchemaLinks(schemasMap: [], logger: $this->createMock(originalClassName: LoggerInterface::class));
+		$links = new RegisterSchemaLinks(schemasMap: [], logger: $this->createMock(type: LoggerInterface::class));
 
 		$own = new ImportComponent(key: 'a', data: ['type' => 'production']);
 		$links->prepare(run: self::importRun(data: ['x-openregister' => ['type' => 'mock']]), component: $own);

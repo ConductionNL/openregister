@@ -28,7 +28,7 @@ use Throwable;
 final class TransitionSubjectLookupTest extends TestCase {
 	public function testAVisibleObjectIsFoundUnderTheCallersFilters(): void {
 		$object = new ObjectEntity();
-		$objects = $this->createMock(originalClassName: ObjectOperationsInterface::class);
+		$objects = $this->createMock(type: ObjectOperationsInterface::class);
 		$objects->expects($this->once())->method('find')->with('u-1', null, true, true)->willReturn($object);
 
 		self::assertSame(expected: $object, actual: (new TransitionSubjectLookup(objectService: $objects))->find(objectId: 'u-1'));
@@ -36,7 +36,7 @@ final class TransitionSubjectLookupTest extends TestCase {
 
 	public function testTheSystemPathReadsWithoutFilters(): void {
 		$object = new ObjectEntity();
-		$objects = $this->createMock(originalClassName: ObjectOperationsInterface::class);
+		$objects = $this->createMock(type: ObjectOperationsInterface::class);
 		$objects->expects($this->once())->method('find')->with('u-1', null, false, false)->willReturn($object);
 
 		self::assertSame(expected: $object, actual: (new TransitionSubjectLookup(objectService: $objects))->find(objectId: 'u-1', asSystem: true));
@@ -55,7 +55,7 @@ final class TransitionSubjectLookupTest extends TestCase {
 
 	#[\PHPUnit\Framework\Attributes\DataProvider('invisible')]
 	public function testAMissingOrUnreadableObjectIsNotFound(?Throwable $failure): void {
-		$objects = $this->createMock(originalClassName: ObjectOperationsInterface::class);
+		$objects = $this->createMock(type: ObjectOperationsInterface::class);
 		if ($failure === null) {
 			$objects->method('find')->willReturn(null);
 		} else {

@@ -37,10 +37,10 @@ class BulkSchemaGateTest extends TestCase {
 	private BulkSchemaGate $gate;
 
 	protected function setUp(): void {
-		$this->manage    = $this->createMock(originalClassName: SchemaManageGateInterface::class);
-		$this->schemas   = $this->createMock(originalClassName: SchemaMapperInterface::class);
-		$this->registers = $this->createMock(originalClassName: RegisterMapperInterface::class);
-		$this->objects   = $this->createMock(originalClassName: ObjectStreamingSaveInterface::class);
+		$this->manage    = $this->createMock(type: SchemaManageGateInterface::class);
+		$this->schemas   = $this->createMock(type: SchemaMapperInterface::class);
+		$this->registers = $this->createMock(type: RegisterMapperInterface::class);
+		$this->objects   = $this->createMock(type: ObjectStreamingSaveInterface::class);
 		$services        = new BulkControllerServices(
 			store: new BulkStore(
 				registerMapper: $this->registers,
@@ -50,10 +50,10 @@ class BulkSchemaGateTest extends TestCase {
 			),
 			platform: new BulkPlatform(
 				principal: new SessionPrincipal(
-					userSession: $this->createMock(originalClassName: IUserSession::class),
-					groupManager: $this->createMock(originalClassName: IGroupManager::class)
+					userSession: $this->createMock(type: IUserSession::class),
+					groupManager: $this->createMock(type: IGroupManager::class)
 				),
-				db: $this->createMock(originalClassName: IDBConnection::class),
+				db: $this->createMock(type: IDBConnection::class),
 			),
 		);
 		$this->gate      = new BulkSchemaGate(services: $services);

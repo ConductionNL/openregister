@@ -24,16 +24,16 @@ namespace OCA\OpenRegister\Tests\Unit\Service\Object;
 use OCA\OpenRegister\Service\Object\QueryHandler;
 use OCA\OpenRegister\Service\Object\SearchPaging;
 use OCA\OpenRegister\Service\Search\HistoryPredicate;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 
 /**
  * The parts of SearchPaging that SearchPagingWindowTest leaves out: the default and clamped limit,
  * the page an offset falls on, the queries handed to the mapper and the paged answer.
  *
- * @covers \OCA\OpenRegister\Service\Object\SearchPaging
- *
  * @spec openspec/specs/zoeken-filteren/spec.md#requirement-view-based-search-composition
  */
+#[CoversClass(\OCA\OpenRegister\Service\Object\SearchPaging::class)]
 final class SearchPagingQueriesResponseTest extends TestCase {
 
 	public function testAnEmptyQueryAsksTheFirstPageOfTheDefaultSize(): void {

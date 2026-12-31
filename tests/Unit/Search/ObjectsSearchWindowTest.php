@@ -23,11 +23,10 @@ namespace OCA\OpenRegister\Tests\Unit\Search;
 
 use OCA\OpenRegister\Search\ObjectsSearchWindow;
 use OCP\Search\ISearchQuery;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 
-/**
- * @covers \OCA\OpenRegister\Search\ObjectsSearchWindow
- */
+#[CoversClass(\OCA\OpenRegister\Search\ObjectsSearchWindow::class)]
 class ObjectsSearchWindowTest extends TestCase {
 
 	/**

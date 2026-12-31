@@ -35,12 +35,12 @@ final class PermissionPortBundlesTest extends TestCase {
 	 * @return void
 	 */
 	public function testCalendarEventsBundleTakesTheObjectAccessPort(): void {
-		$access = $this->createMock(originalClassName: ObjectAccessInterface::class);
+		$access = $this->createMock(type: ObjectAccessInterface::class);
 
 		$services = new CalendarEventsControllerServices(
-			calendarEventService: $this->createMock(originalClassName: ObjectCalendarEventsInterface::class),
-			calendarLinkService: $this->createMock(originalClassName: CalendarLinkServiceInterface::class),
-			objectService: $this->createMock(originalClassName: ObjectOperationsInterface::class),
+			calendarEventService: $this->createMock(type: ObjectCalendarEventsInterface::class),
+			calendarLinkService: $this->createMock(type: CalendarLinkServiceInterface::class),
+			objectService: $this->createMock(type: ObjectOperationsInterface::class),
 			permissions: $access,
 		);
 
@@ -54,11 +54,11 @@ final class PermissionPortBundlesTest extends TestCase {
 	 * @return void
 	 */
 	public function testFlowNodeRunBundleTakesThePermissionCheckPort(): void {
-		$check = $this->createMock(originalClassName: PermissionCheckInterface::class);
+		$check = $this->createMock(type: PermissionCheckInterface::class);
 
 		$execution = new FlowNodeRunExecution(
-			runner: $this->createMock(originalClassName: FlowRunServiceInterface::class),
-			objects: $this->createMock(originalClassName: ObjectOperationsInterface::class),
+			runner: $this->createMock(type: FlowRunServiceInterface::class),
+			objects: $this->createMock(type: ObjectOperationsInterface::class),
 			permissions: $check,
 		);
 
@@ -72,7 +72,7 @@ final class PermissionPortBundlesTest extends TestCase {
 	 * @return void
 	 */
 	public function testTheFullHandlerStillFitsBothPorts(): void {
-		$handler = $this->createMock(originalClassName: PermissionHandlerInterface::class);
+		$handler = $this->createMock(type: PermissionHandlerInterface::class);
 
 		self::assertInstanceOf(expected: ObjectAccessInterface::class, actual: $handler);
 		self::assertInstanceOf(expected: PermissionCheckInterface::class, actual: $handler);

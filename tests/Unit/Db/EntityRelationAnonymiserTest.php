@@ -38,7 +38,7 @@ class EntityRelationAnonymiserTest extends TestCase {
 	 * @return EntityRelationAnonymiser
 	 */
 	private function anonymiser(): EntityRelationAnonymiser {
-		$db = $this->createMock(originalClassName: IDBConnection::class);
+		$db = $this->createMock(type: IDBConnection::class);
 		$db->method('getQueryBuilder')->willReturnCallback(fn () => $this->recordingBuilder());
 
 		return new EntityRelationAnonymiser(db: $db, tableName: 'openregister_entity_relations');

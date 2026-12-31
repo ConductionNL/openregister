@@ -81,9 +81,9 @@ class TaskServiceLateAnswerTest extends TestCase {
 
 	protected function setUp(): void {
 		parent::setUp();
-		$this->tasks = $this->createMock(originalClassName: TaskMapper::class);
-		$this->audits = $this->createMock(originalClassName: TaskAuditMapper::class);
-		$this->authorization = $this->createMock(originalClassName: TaskAuthorizationService::class);
+		$this->tasks = $this->createMock(type: TaskMapper::class);
+		$this->audits = $this->createMock(type: TaskAuditMapper::class);
+		$this->authorization = $this->createMock(type: TaskAuthorizationService::class);
 		$this->audits->method('insert')->willReturnCallback(function (TaskAudit $entry): TaskAudit {
 			$this->audited[] = $entry;
 
@@ -97,18 +97,18 @@ class TaskServiceLateAnswerTest extends TestCase {
 			services: new TaskLifecycleServices(
 				tables: new TaskTables(
 					tasks: $this->tasks,
-					candidates: $this->createMock(originalClassName: TaskCandidateMapper::class),
-					relations: $this->createMock(originalClassName: TaskRelationMapper::class),
+					candidates: $this->createMock(type: TaskCandidateMapper::class),
+					relations: $this->createMock(type: TaskRelationMapper::class),
 					audits: $this->audits
 				),
 				commit: new TaskCommit(
-					db: $this->createMock(originalClassName: IDBConnection::class),
+					db: $this->createMock(type: IDBConnection::class),
 					logger: new NullLogger()
 				),
 				intake: new TaskIntake(
 					builder: new TaskBuilder()
 				),
-				resolver: $this->createMock(originalClassName: TaskPerformerResolver::class)
+				resolver: $this->createMock(type: TaskPerformerResolver::class)
 			),
 			guards: $guards
 		);
@@ -147,7 +147,7 @@ class TaskServiceLateAnswerTest extends TestCase {
 
 	public function testEveryOtherTerminalOutcomeStaysClosed(): void {
 		foreach ([[Task::STATE_COMPLETED, 'received'], [Task::STATE_TERMINATED, 'cancelled'], [Task::STATE_COMPLETED, 'rejected']] as [$state, $outcome]) {
-			$tasks = $this->createMock(originalClassName: TaskMapper::class);
+			$tasks = $this->createMock(type: TaskMapper::class);
 			$tasks->method('findByUuid')->willReturn($this->endedTask(state: $state, outcome: $outcome));
 			$tasks->expects(self::never())->method('reopenIfExpired');
 			$this->tasks = $tasks;
@@ -201,7 +201,7 @@ class TaskServiceLateAnswerTest extends TestCase {
 	public function testTheRequesterOfAnApprovalCannotAnswerItLate(): void {
 		$this->tasks->method('findByUuid')->willReturn($this->endedTask(state: Task::STATE_TERMINATED, outcome: 'expired'));
 		$this->tasks->expects(self::never())->method('reopenIfExpired');
-		$sequence = $this->createMock(originalClassName: TaskSequenceDecisionGuard::class);
+		$sequence = $this->createMock(type: TaskSequenceDecisionGuard::class);
 		$sequence->expects(self::once())->method('assertDecidable')->with(self::anything(), 'alice')
 			->willThrowException(new TaskSeparationOfDutiesException(message: 'alice requested this approval'));
 

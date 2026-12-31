@@ -25,6 +25,7 @@ use BadMethodCallException;
 use InvalidArgumentException;
 use OCA\OpenRegister\Mcp\Tool\ToolInvocation;
 use OCA\OpenRegister\Mcp\Tool\ToolOperation;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 use ReflectionMethod;
 
@@ -55,9 +56,7 @@ final class ToolInvocationTestTool {
 	}
 }
 
-/**
- * @covers \OCA\OpenRegister\Mcp\Tool\ToolInvocation
- */
+#[CoversClass(\OCA\OpenRegister\Mcp\Tool\ToolInvocation::class)]
 class ToolInvocationTest extends TestCase {
 
 	/**

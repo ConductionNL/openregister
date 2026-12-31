@@ -68,18 +68,18 @@ class ViewWritesTest extends TestCase {
 	 */
 	protected function setUp(): void {
 		parent::setUp();
-		$this->viewService = $this->createMock(originalClassName: ViewService::class);
-		$this->viewers     = $this->createMock(originalClassName: ViewerReachInterface::class);
+		$this->viewService = $this->createMock(type: ViewService::class);
+		$this->viewers     = $this->createMock(type: ViewerReachInterface::class);
 		$services          = new ViewsControllerServices(
-			views: new ViewStoreServices(viewService: $this->viewService, viewPresentation: $this->createMock(originalClassName: ViewPresentationService::class)),
-			logger: $this->createMock(originalClassName: LoggerInterface::class),
+			views: new ViewStoreServices(viewService: $this->viewService, viewPresentation: $this->createMock(type: ViewPresentationService::class)),
+			logger: $this->createMock(type: LoggerInterface::class),
 			viewers: $this->viewers,
-			alerts: $this->createMock(originalClassName: ViewAlertsInterface::class)
+			alerts: $this->createMock(type: ViewAlertsInterface::class)
 		);
 		$this->writes      = new ViewWrites(
 			services: $services,
-			responses: new ViewResponses(logger: $this->createMock(originalClassName: LoggerInterface::class)),
-			request: $this->createMock(originalClassName: IRequest::class)
+			responses: new ViewResponses(logger: $this->createMock(type: LoggerInterface::class)),
+			request: $this->createMock(type: IRequest::class)
 		);
 	}//end setUp()
 

@@ -58,7 +58,7 @@ class CredentialSecretReaderTest extends TestCase {
 	}
 
 	public function testAStoreWithoutOwnerVaultsIsReadUnderTheCredentialsScope(): void {
-		$store = $this->createMock(originalClassName: CredentialStore::class);
+		$store = $this->createMock(type: CredentialStore::class);
 		$store->expects($this->once())->method('get')->with('cred-1', 'personal')->willReturn(null);
 
 		$this->assertNull(actual: $this->reader(store: $store)->storedSecret(data: ['owner' => 'alice'], credentialId: 'cred-1'));
@@ -74,7 +74,7 @@ class CredentialSecretReaderTest extends TestCase {
 	}
 
 	public function testAStoreWithoutFieldsHasNoLogin(): void {
-		$store = $this->createMock(originalClassName: CredentialStore::class);
+		$store = $this->createMock(type: CredentialStore::class);
 
 		$reader = $this->reader(store: $store);
 
@@ -83,7 +83,7 @@ class CredentialSecretReaderTest extends TestCase {
 	}
 
 	public function testAnOutsideSecretWithoutAnOutsideReaderIsRefused(): void {
-		$store = $this->createMock(originalClassName: CredentialStore::class);
+		$store = $this->createMock(type: CredentialStore::class);
 		$store->expects($this->never())->method('get');
 
 		$this->expectException(exception: CredentialAccessDeniedException::class);
@@ -91,7 +91,7 @@ class CredentialSecretReaderTest extends TestCase {
 	}
 
 	public function testARequiredSecretIsReturnedWhenStoredAndRefusedWhenNot(): void {
-		$store = $this->createMock(originalClassName: CredentialStore::class);
+		$store = $this->createMock(type: CredentialStore::class);
 		$store->method('get')->willReturnOnConsecutiveCalls('stored', null);
 		$reader = $this->reader(store: $store);
 
@@ -104,7 +104,7 @@ class CredentialSecretReaderTest extends TestCase {
 	public function testWithoutAMinterAGitHubAppKeyIsRefused(): void {
 		$this->expectException(exception: CredentialAccessDeniedException::class);
 
-		$this->reader(store: $this->createMock(originalClassName: CredentialStore::class))->installationToken(document: '{"appId":1}', credentialId: 'cred-1');
+		$this->reader(store: $this->createMock(type: CredentialStore::class))->installationToken(document: '{"appId":1}', credentialId: 'cred-1');
 	}
 
 	public function testOnlyAFieldStoreHoldsFieldsAndNeverForAnOutsideCredential(): void {
@@ -112,7 +112,7 @@ class CredentialSecretReaderTest extends TestCase {
 
 		$this->assertTrue(condition: $this->reader(store: $fieldStore)->holdsFields(data: []));
 		$this->assertFalse(condition: $this->reader(store: $fieldStore)->holdsFields(data: ['custody' => 'outside']));
-		$this->assertFalse(condition: $this->reader(store: $this->createMock(originalClassName: CredentialStore::class))->holdsFields(data: []));
+		$this->assertFalse(condition: $this->reader(store: $this->createMock(type: CredentialStore::class))->holdsFields(data: []));
 	}
 
 	public function testASecretBecomesTheOneKeyField(): void {
@@ -124,13 +124,13 @@ class CredentialSecretReaderTest extends TestCase {
 
 	private function reader(CredentialStore $store): CredentialSecretReader {
 		$sources = new CredentialSources(
-			objectService: $this->createMock(originalClassName: ObjectOperationsInterface::class),
+			objectService: $this->createMock(type: ObjectOperationsInterface::class),
 			credentialStore: $store,
-			catalogue: $this->createMock(originalClassName: ProviderCatalogue::class),
+			catalogue: $this->createMock(type: ProviderCatalogue::class),
 		);
 		$outbound = new CredentialOutbound(
-			clientService: $this->createMock(originalClassName: IClientService::class),
-			logger: $this->createMock(originalClassName: LoggerInterface::class),
+			clientService: $this->createMock(type: IClientService::class),
+			logger: $this->createMock(type: LoggerInterface::class),
 		);
 		return new CredentialSecretReader(sources: $sources, outbound: $outbound);
 	}

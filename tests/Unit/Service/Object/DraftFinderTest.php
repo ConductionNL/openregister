@@ -233,7 +233,7 @@ class DraftFinderTest extends TestCase {
 	 */
 	public function testOwnReadsTheDraftInItsDestinationWithAccessChecksAndAuditOff(): void {
 		$calls = [];
-		$objects = $this->createMock(originalClassName: ObjectService::class);
+		$objects = $this->createMock(type: ObjectService::class);
 		$objects->method('find')->willReturnCallback(
 			static function (string|int $id, ?ObjectFindOptions $options = null, bool $_rbac = true, bool $_multitenancy = true) use (&$calls): ?ObjectEntity {
 				$calls[] = ['id' => $id, 'options' => $options, 'rbac' => $_rbac, 'multitenancy' => $_multitenancy];
@@ -262,7 +262,7 @@ class DraftFinderTest extends TestCase {
 	 * @return void
 	 */
 	public function testOwnWithoutAnOwnerDoesNotReadTheStore(): void {
-		$objects = $this->createMock(originalClassName: ObjectService::class);
+		$objects = $this->createMock(type: ObjectService::class);
 		$objects->expects($this->never())->method('find');
 		$finder = new DraftFinder(objects: $objects);
 

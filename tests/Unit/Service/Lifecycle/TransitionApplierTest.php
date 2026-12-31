@@ -56,8 +56,8 @@ final class TransitionApplierTest extends TestCase {
 	private ?array $annotation;
 
 	protected function setUp(): void {
-		$this->objects     = $this->createMock(originalClassName: ObjectService::class);
-		$this->permissions = $this->createMock(originalClassName: PermissionHandler::class);
+		$this->objects     = $this->createMock(type: ObjectService::class);
+		$this->permissions = $this->createMock(type: PermissionHandler::class);
 		$this->schema      = new Schema();
 		$this->schema->setProperties(['status' => ['type' => 'string'], 'meta' => ['type' => 'string']]);
 		$this->annotation = self::LIFECYCLE;
@@ -70,9 +70,9 @@ final class TransitionApplierTest extends TestCase {
 
 	private function applier(?StringTypedValuesRestorerInterface $restorer = null): TransitionApplier {
 		$services = new TransitionEngineServices(
-			subjects: new TransitionSubjects(objectService: $this->objects, catalog: new SchemaCatalog(registers: $this->createMock(originalClassName: RegisterMapper::class), schemas: $this->createMock(originalClassName: SchemaMapper::class), tables: $this->createMock(originalClassName: MagicMapperInterface::class))),
-			dispatch: new TransitionDispatch(eventDispatcher: $this->createMock(originalClassName: IEventDispatcher::class), writeBoundary: new LifecycleWriteBoundary(actions: new LifecycleActionContext()), providerRegistry: $this->createMock(originalClassName: LifecycleActionProviderRegistry::class)),
-			platform: new TransitionPlatform(userSession: $this->createMock(originalClassName: IUserSession::class), appConfig: $this->createMock(originalClassName: IAppConfig::class), logger: new NullLogger()),
+			subjects: new TransitionSubjects(objectService: $this->objects, catalog: new SchemaCatalog(registers: $this->createMock(type: RegisterMapper::class), schemas: $this->createMock(type: SchemaMapper::class), tables: $this->createMock(type: MagicMapperInterface::class))),
+			dispatch: new TransitionDispatch(eventDispatcher: $this->createMock(type: IEventDispatcher::class), writeBoundary: new LifecycleWriteBoundary(actions: new LifecycleActionContext()), providerRegistry: $this->createMock(type: LifecycleActionProviderRegistry::class)),
+			platform: new TransitionPlatform(userSession: $this->createMock(type: IUserSession::class), appConfig: $this->createMock(type: IAppConfig::class), logger: new NullLogger()),
 			permissionHandler: $this->permissions,
 			stringTypes: $restorer
 		);
@@ -120,7 +120,7 @@ final class TransitionApplierTest extends TestCase {
 
 	public function testAPermittedStaticMoveIsSavedWithTheUntouchedStringValuesRestored(): void {
 		$this->permissions->method('hasPermission')->willReturn(true);
-		$restorer = $this->createMock(originalClassName: StringTypedValuesRestorerInterface::class);
+		$restorer = $this->createMock(type: StringTypedValuesRestorerInterface::class);
 		$restorer->expects($this->once())->method('restoreStringTypedValues')
 			->with(self::anything(), ['meta' => ['type' => 'string']])
 			->willReturnCallback(static fn (array $data, array $properties): array => ['meta' => '{"a":1}'] + $data);

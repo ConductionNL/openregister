@@ -12,16 +12,16 @@ use OCA\OpenRegister\Service\Deletion\DeletionWindowService;
 use OCA\OpenRegister\Service\Deletion\DestroyRightService;
 use OCA\OpenRegister\Service\Deletion\DestructionServices;
 use OCA\OpenRegister\Service\Deletion\RetentionClockService;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 use ReflectionClass;
 
 /**
  * The destruction-pipeline bundle hands back exactly the collaborators it was built with.
  *
- * @covers \OCA\OpenRegister\Service\Deletion\DeletionServiceBundle
- *
  * @spec openspec/specs/deletion-audit-trail/spec.md
  */
+#[CoversClass(\OCA\OpenRegister\Service\Deletion\DeletionServiceBundle::class)]
 class DeletionServiceBundleTest extends TestCase {
 
 	/**
