@@ -2810,3 +2810,5 @@ pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=prese
 - 2026-12-30T23:59:15Z bb-1 run-end 14m reason:other: tool-limit, auto-mode refusals on first Bash attempts slowed the run stories:ConductionNL/openregister#22271
 2026-12-30T23:57:54Z bb-3 start
 pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+2026-12-31T00:03:33Z bb-7 end ConductionNL/openregister#22271 slices #22820 #22822 #22824; accepted openregister#21001; FIXED launchpad#5320 (risky tests); red-main fixes humaniq#2208 buildiq#2935 launchpad#5327 learniq#4413 #4414 (story learniq#4412 kept, 2 credential notice failures left)
+- 2026-12-31T00:03:33Z bb-7 run-end 38m reason:other: run time used stories:ConductionNL/openregister#22271,ConductionNL/humaniq#2207,ConductionNL/buildiq#2934,ConductionNL/launchpad#5326,ConductionNL/learniq#4412
