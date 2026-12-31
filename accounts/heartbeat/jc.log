@@ -2363,3 +2363,5 @@ pat-check jc as=juanclaude-conduction expected=juanclaude-conduction pat=present
 2026-12-31T22:47:37Z jc-4 start pat-check jc as=juanclaude-conduction expected=juanclaude-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL config skill:yes reviewskill:yes
 - 2026-12-31T22:56:58Z jc-5 start pat-check jc as=juanclaude-conduction expected=juanclaude-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL config skill:yes reviewskill:yes
 2026-12-31T23:07:36Z jc-7 start pat-check jc as=juanclaude-conduction expected=juanclaude-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL config skill:yes reviewskill:yes
+2026-12-31T23:46:20Z jc-7 end ConductionNL/openregister#16959 slice PR #23344; reviews: larpinq#1752 APPROVE, openregister#23325 FIXED (phpstan method.notFound), portaliq#6080 APPROVE, portaliq#5147 FIXED (conflict), openregister#21331 FIXED (conflict)
+- 2026-12-31T23:46:20Z jc-7 run-end 40m reason:other: run time used stories:ConductionNL/openregister#16959
