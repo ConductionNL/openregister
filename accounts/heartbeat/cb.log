@@ -1970,8 +1970,13 @@ pat-check cb as=clydebarcode-conduction expected=clydebarcode-conduction pat=pre
 - 2026-12-31T06:08:30Z cb-8 run-end 43m reason:other: 45-minute run used stories:ConductionNL/portaliq#5229
 - 2026-12-31T06:13:32Z cb-6 start
 pat-check cb as=clydebarcode-conduction expected=clydebarcode-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+- 2026-12-31T06:45:14Z cb-6 end ConductionNL/integriq#5159 slice PR integriq#6139; 7 reviews approved (shillinq#5327,#5326, thematiq#4520,#4522,#4524, dossiq#11128,#11127, humaniq#2217)
+- 2026-12-31T06:45:14Z cb-6 run-end 40m reason:other: review queue emptied, one coverage slice built, remaining time short stories:ConductionNL/integriq#5159
 2026-12-31T06:20:20Z cb-7 start pat-check cb as=clydebarcode-conduction expected=clydebarcode-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
 - 2026-12-31T06:25:13Z cb-4 run-end 37m reason:other: review queue listing timed out, built one coverage slice stories:ConductionNL/portaliq#5229,ConductionNL/integriq#5159
 2026-12-31T06:29:13Z cb-8 start pat-check cb as=clydebarcode-conduction expected=clydebarcode-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
 - 2026-12-31T06:37:24Z cb-1 start
+pat-check cb as=clydebarcode-conduction expected=clydebarcode-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+2026-12-31T06:45:46Z cb-2 start pat-check cb as=clydebarcode-conduction expected=clydebarcode-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+2026-12-31T06:52:05Z cb-3 start
 pat-check cb as=clydebarcode-conduction expected=clydebarcode-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
