@@ -1931,3 +1931,5 @@ pat-check cb as=clydebarcode-conduction expected=clydebarcode-conduction pat=pre
 - 2026-12-31T04:26:35Z cb-8 start pat-check cb as=clydebarcode-conduction expected=clydebarcode-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
 2026-12-31T04:37:31Z cb-1 start
 pat-check cb as=clydebarcode-conduction expected=clydebarcode-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+- 2026-12-31T04:48:47Z cb-1 end ConductionNL/integriq#5159 slice dead-letter-replay PR 6121; reviewed openregister#22956 (approved)
+- 2026-12-31T04:48:47Z cb-1 run-end 40m reason:story-done-next-taken stories:integriq#5159
