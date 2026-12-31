@@ -209,11 +209,7 @@ class QualityAudit extends Entity implements JsonSerializable {
 	public function definition(): array {
 		return [
 			'name' => $this->name,
-			'population' => [
-				'register' => $this->registerRef,
-				'schema' => $this->schemaRef,
-				'filters' => ($this->filters ?? []),
-			],
+			'population' => $this->population(),
 			'rules' => ($this->rules ?? []),
 			'tolerance' => $this->tolerance,
 			'schedule' => $this->schedule,
@@ -230,13 +226,7 @@ class QualityAudit extends Entity implements JsonSerializable {
 	 * @spec openspec/specs/data-quality-scoring/spec.md#requirement-a-quality-audit-declares-a-population-a-rule-set-and-a-tolerance-req-rcn-003
 	 */
 	public function isDue(DateTime $now): bool {
-		$period = match ($this->schedule) {
-			self::SCHEDULE_DAILY => '-1 day',
-			self::SCHEDULE_WEEKLY => '-7 days',
-			self::SCHEDULE_MONTHLY => '-1 month',
-			default => null,
-		};
-
+		$period = $this->schedulePeriod();
 		if ($period === null) {
 			return false;
 		}
@@ -249,6 +239,20 @@ class QualityAudit extends Entity implements JsonSerializable {
 	}//end isDue()
 
 	/**
+	 * How far back the last run may lie for the schedule, as a DateTime modifier, or null when it does not run on a schedule.
+	 *
+	 * @return string|null
+	 */
+	private function schedulePeriod(): ?string {
+		return match ($this->schedule) {
+			self::SCHEDULE_DAILY => '-1 day',
+			self::SCHEDULE_WEEKLY => '-7 days',
+			self::SCHEDULE_MONTHLY => '-1 month',
+			default => null,
+		};
+	}//end schedulePeriod()
+
+	/**
 	 * JSON serialisation.
 	 *
 	 * @return array<string, mixed> The audit.
@@ -259,11 +263,7 @@ class QualityAudit extends Entity implements JsonSerializable {
 			'id' => $this->id,
 			'uuid' => $this->uuid,
 			'name' => $this->name,
-			'population' => [
-				'register' => $this->registerRef,
-				'schema' => $this->schemaRef,
-				'filters' => ($this->filters ?? []),
-			],
+			'population' => $this->population(),
 			'rules' => ($this->rules ?? []),
 			'tolerance' => $this->tolerance,
 			'schedule' => $this->schedule,
@@ -273,4 +273,17 @@ class QualityAudit extends Entity implements JsonSerializable {
 			'updated' => $this->updated?->format('c'),
 		];
 	}//end jsonSerialize()
+
+	/**
+	 * The population the audit checks: its register, schema and filters.
+	 *
+	 * @return array{register: string|null, schema: string|null, filters: array<string, mixed>}
+	 */
+	private function population(): array {
+		return [
+			'register' => $this->registerRef,
+			'schema' => $this->schemaRef,
+			'filters' => ($this->filters ?? []),
+		];
+	}//end population()
 }//end class

@@ -25,7 +25,7 @@ declare(strict_types=1);
 namespace OCA\OpenRegister\Service;
 
 /**
- * The user and album one PhotoLinkService operation works on; never leaves that class.
+ * The user and album one PhotoLinkService operation works on; shared only with its PhotoAlbumReader.
  *
  * @spec exclude ADR-011 run object private to PhotoLinkService.
  */

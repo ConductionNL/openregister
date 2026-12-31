@@ -76,20 +76,7 @@ final class ArchiveBounds {
 	 * @spec openspec/changes/archive/2026-12-05-archive-members-are-searchable/specs
 	 */
 	public static function fromSettings(array $fileSettings): self {
-		$stored = $fileSettings[self::SETTINGS_KEY] ?? [];
-		if (is_array($stored) === false) {
-			$stored = [];
-		}
-
-		$values = [];
-		foreach (self::DEFAULTS as $key => $default) {
-			$value = $stored[$key] ?? null;
-			if (is_numeric($value) === false || (int) $value < 1) {
-				$value = $default;
-			}
-
-			$values[$key] = (int) $value;
-		}
+		$values = self::storedValues(stored: ($fileSettings[self::SETTINGS_KEY] ?? []));
 
 		return new self(
 			maxMembers: $values['maxMembers'],
@@ -98,6 +85,32 @@ final class ArchiveBounds {
 			maxDepth: min($values['maxDepth'], self::DEFAULTS['maxDepth'])
 		);
 	}//end fromSettings()
+
+	/**
+	 * Each bound from the stored block, or its default when the stored value is
+	 * missing, non-numeric or below 1; a stored block that is no array counts as empty.
+	 *
+	 * @param mixed $stored The stored `archive` block.
+	 *
+	 * @return array{maxMembers: int, maxTotalBytes: int, maxRatio: int, maxDepth: int}
+	 */
+	private static function storedValues(mixed $stored): array {
+		if (is_array($stored) === false) {
+			$stored = [];
+		}
+
+		$values = [];
+		foreach (self::DEFAULTS as $key => $default) {
+			$value = ($stored[$key] ?? null);
+			if (is_numeric($value) === false || (int) $value < 1) {
+				$value = $default;
+			}
+
+			$values[$key] = (int) $value;
+		}
+
+		return $values;
+	}//end storedValues()
 
 	/**
 	 * The bounds as the file settings return them.

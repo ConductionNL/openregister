@@ -199,4 +199,33 @@ class WebhookAsyncDispatchTest extends TestCase {
 
 		$partialService->dispatchEvent('SomeEvent', ['test' => 'data']);
 	}
+
+	public function testAnOwnedWebhookQueuesNoJobForAnEventItNeverDelivers(): void {
+		$webhook = new Webhook();
+		$webhook->setId(11);
+		$webhook->setOwner('alice');
+
+		$this->webhookMapper->method('findForEvent')->willReturn([$webhook]);
+
+		$this->jobList->expects($this->never())->method('add');
+
+		$this->service->dispatchEvent('OCA\\OpenRegister\\Event\\SchemaUpdatedEvent', ['test' => 'data']);
+	}
+
+	public function testAnOwnedWebhookQueuesItsJobForAnObjectEvent(): void {
+		$webhook = new Webhook();
+		$webhook->setId(12);
+		$webhook->setOwner('alice');
+
+		$this->webhookMapper->method('findForEvent')->willReturn([$webhook]);
+
+		$this->jobList->expects($this->once())
+			->method('add')
+			->with(
+				$this->equalTo(WebhookDeliveryJob::class),
+				$this->callback(fn (array $arg): bool => $arg['webhook_id'] === 12 && $arg['payload'] === ['test' => 'data'])
+			);
+
+		$this->service->dispatchEvent('OCA\\OpenRegister\\Event\\ObjectCreatedEvent', ['test' => 'data']);
+	}
 }

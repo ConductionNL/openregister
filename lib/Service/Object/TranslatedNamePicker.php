@@ -32,37 +32,45 @@ use OCA\OpenRegister\Db\Schema;
 class TranslatedNamePicker {
 
 	/**
+	 * Constructor.
+	 *
+	 * @param string $name The stored object name the translation replaces.
+	 */
+	public function __construct(
+		private readonly string $name,
+	) {
+	}//end __construct()
+
+	/**
 	 * The translated name among the translatable properties, or null when the stored name stays.
 	 *
-	 * @param array        $stored    The object data before translation, with its language maps.
-	 * @param array        $resolved  The same data after resolving translations.
-	 * @param list<string> $propNames The translatable property names a render resolves.
-	 * @param Schema       $schema    The object's schema.
-	 * @param string       $name      The stored object name.
+	 * @param TranslatedNameSource $source The stored and resolved value of each property a name may come from.
+	 * @param Schema               $schema The object's schema.
 	 *
 	 * @return string|null The translated name, or null.
+	 *
+	 * @spec openspec/specs/object-lifecycle/spec.md
 	 */
-	public function pick(array $stored, array $resolved, array $propNames, Schema $schema, string $name): ?string {
+	public function pick(TranslatedNameSource $source, Schema $schema): ?string {
 		$candidates = [];
-		foreach ($propNames as $propName) {
-			$candidates[$propName] = $this->nameTranslation(map: ($stored[$propName] ?? null), text: ($resolved[$propName] ?? null), name: $name);
+		foreach ($source->maps as $propName => $map) {
+			$candidates[$propName] = $this->nameTranslation(map: $map, text: ($source->texts[$propName] ?? null));
 		}
 
 		$candidates = array_filter($candidates, 'is_string');
-		return $this->preferredName(candidates: $candidates, schema: $schema, name: $name);
+		return $this->preferredName(candidates: $candidates, schema: $schema);
 	}//end pick()
 
 	/**
 	 * A property's resolved text when its stored language map carries the object name, else null.
 	 *
-	 * @param mixed  $map  The property's stored value.
-	 * @param mixed  $text The property's resolved value.
-	 * @param string $name The stored object name.
+	 * @param mixed $map  The property's stored value.
+	 * @param mixed $text The property's resolved value.
 	 *
 	 * @return string|null
 	 */
-	private function nameTranslation(mixed $map, mixed $text, string $name): ?string {
-		if ((is_array($map) === false || (new LanguageKeyedMap(value: $map))->isLanguageKeyed() === false) || in_array($name, $map, true) === false) {
+	private function nameTranslation(mixed $map, mixed $text): ?string {
+		if ((is_array($map) === false || (new LanguageKeyedMap(value: $map))->isLanguageKeyed() === false) || in_array($this->name, $map, true) === false) {
 			return null;
 		}
 
@@ -93,30 +101,28 @@ class TranslatedNamePicker {
 	 *
 	 * @param array<string, string> $candidates The translated texts per property.
 	 * @param Schema                $schema     The object's schema.
-	 * @param string                $name       The stored object name.
 	 *
 	 * @return string|null
 	 */
-	private function preferredName(array $candidates, Schema $schema, string $name): ?string {
+	private function preferredName(array $candidates, Schema $schema): ?string {
 		$nameField = ($schema->getConfiguration()['objectNameField'] ?? null);
 		if (is_string($nameField) === true && isset($candidates[$nameField]) === true) {
 			return $candidates[$nameField];
 		}
 
-		return $this->firstOtherText(candidates: $candidates, name: $name);
+		return $this->firstOtherText(candidates: $candidates);
 	}//end preferredName()
 
 	/**
 	 * The first candidate that differs from the stored name, or null.
 	 *
 	 * @param array<string, string> $candidates The translated texts per property.
-	 * @param string                $name       The stored object name.
 	 *
 	 * @return string|null
 	 */
-	private function firstOtherText(array $candidates, string $name): ?string {
+	private function firstOtherText(array $candidates): ?string {
 		foreach ($candidates as $text) {
-			if ($text !== $name) {
+			if ($text !== $this->name) {
 				return $text;
 			}
 		}

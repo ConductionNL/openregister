@@ -28,6 +28,8 @@ use OCA\OpenRegister\Service\Edepot\MdtoInputReaders;
 use OCA\OpenRegister\Service\Edepot\MdtoPreconditions;
 use OCA\OpenRegister\Service\Edepot\MdtoSourceReader;
 use OCP\IAppConfig;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 
@@ -35,12 +37,11 @@ use Psr\Log\LoggerInterface;
  * Pins which objects may be TRANSFERRED and generated, and the exact refusal
  * for each that may not: no retention period, unfilled mandatory mapped
  * elements (one and several), and every missing generator input.
- *
- * @covers \OCA\OpenRegister\Service\Edepot\MdtoPreconditions
- * @uses \OCA\OpenRegister\Db\ObjectEntity
- * @uses \OCA\OpenRegister\Service\Configuration\AppSettingsAccess
- * @uses \OCA\OpenRegister\Service\Edepot\MdtoInputReaders
  */
+#[CoversClass(\OCA\OpenRegister\Service\Edepot\MdtoPreconditions::class)]
+#[UsesClass(\OCA\OpenRegister\Db\ObjectEntity::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Configuration\AppSettingsAccess::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Edepot\MdtoInputReaders::class)]
 class MdtoPreconditionsGoldenTest extends TestCase {
 
 	/**

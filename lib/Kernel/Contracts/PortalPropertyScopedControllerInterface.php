@@ -15,7 +15,7 @@
  *
  * @link https://www.OpenRegister.nl
  *
- * @spec openspec/changes/a-property-says-what-the-portal-may-do-with-it/specs/schema-property-exploration/spec.md#requirement-a-property-declares-what-the-portal-may-do-with-it
+ * @spec openspec/specs/schema-property-exploration/spec.md#requirement-a-property-declares-what-the-portal-may-do-with-it
  */
 
 declare(strict_types=1);
@@ -29,7 +29,7 @@ namespace OCA\OpenRegister\Kernel\Contracts;
  * check its writes for a caller acting on behalf of a portal subject; they ask
  * this marker so they need not name the controller.
  *
- * @spec openspec/changes/a-property-says-what-the-portal-may-do-with-it/specs/schema-property-exploration/spec.md#requirement-a-property-declares-what-the-portal-may-do-with-it
+ * @spec openspec/specs/schema-property-exploration/spec.md#requirement-a-property-declares-what-the-portal-may-do-with-it
  */
 interface PortalPropertyScopedControllerInterface {
 }//end interface

@@ -30,18 +30,18 @@ use OCA\OpenRegister\Db\SyncRecordMapper;
 use OCA\OpenRegister\Service\Sync\SyncRecordStatus;
 use OCP\DB\QueryBuilder\IQueryBuilder;
 use OCP\IDBConnection;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 
-/**
- * @covers \OCA\OpenRegister\Db\SyncRecordMapper
- * @uses   \OCA\OpenRegister\Db\Source
- * @uses   \OCA\OpenRegister\Db\SyncExecution
- * @uses   \OCA\OpenRegister\Db\SyncFailure
- * @uses   \OCA\OpenRegister\Db\SyncRecord
- * @uses   \OCA\OpenRegister\Service\Sync\SyncRecordStatus
- * @uses \OCA\OpenRegister\Db\TypedFieldsJson
- * @uses \OCA\OpenRegister\AppInfo\ClassAliasMap
- */
+#[CoversClass(\OCA\OpenRegister\Db\SyncRecordMapper::class)]
+#[UsesClass(\OCA\OpenRegister\Db\Source::class)]
+#[UsesClass(\OCA\OpenRegister\Db\SyncExecution::class)]
+#[UsesClass(\OCA\OpenRegister\Db\SyncFailure::class)]
+#[UsesClass(\OCA\OpenRegister\Db\SyncRecord::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Sync\SyncRecordStatus::class)]
+#[UsesClass(\OCA\OpenRegister\Db\TypedFieldsJson::class)]
+#[UsesClass(\OCA\OpenRegister\AppInfo\ClassAliasMap::class)]
 class SyncRecordMapperGoldenTest extends TestCase {
 	use RecordingQueryBuilderTrait;
 

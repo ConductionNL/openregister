@@ -23,7 +23,8 @@ declare(strict_types=1);
 
 namespace OCA\OpenRegister\Repair;
 
-use OCA\OpenRegister\Service\Federation\ShareLifetime;
+use OCA\OpenRegister\Repair\Support\FederationShareLifetimeStore;
+use OCA\OpenRegister\Kernel\Contracts\Core\FederationShareLifetimeInterface;
 use OCP\DB\QueryBuilder\IQueryBuilder;
 use OCP\IDBConnection;
 use OCP\Migration\IOutput;
@@ -45,19 +46,33 @@ use Throwable;
 class GiveFederationSharesALifetime implements IRepairStep {
 
 	/**
+	 * The database.
+	 *
+	 * @var IDBConnection
+	 */
+	private readonly IDBConnection $db;
+
+	/**
+	 * How long a share is served.
+	 *
+	 * @var FederationShareLifetimeInterface
+	 */
+	private readonly FederationShareLifetimeInterface $lifetime;
+
+	/**
 	 * Constructor.
 	 *
-	 * @param IDBConnection   $db       The database.
-	 * @param ShareLifetime   $lifetime How long a share is served.
-	 * @param LoggerInterface $logger   Logger.
+	 * @param FederationShareLifetimeStore $pair The database and how long a federation share is served.
+	 * @param LoggerInterface                  $logger   Logger.
 	 *
 	 * @return void
 	 */
 	public function __construct(
-		private readonly IDBConnection $db,
-		private readonly ShareLifetime $lifetime,
+		FederationShareLifetimeStore $pair,
 		private readonly LoggerInterface $logger,
 	) {
+		$this->db = $pair->db;
+		$this->lifetime = $pair->lifetime;
 	}//end __construct()
 
 	/**
@@ -87,20 +102,32 @@ class GiveFederationSharesALifetime implements IRepairStep {
 			return;
 		}
 
+		$count = $this->stampMissingExpiry();
+		if ($count === null) {
+			return;
+		}
+
+		$output->info(sprintf('%d federated share(s) now expire in %d days.', $count, FederationShareLifetimeInterface::DAYS));
+	}//end run()
+
+	/**
+	 * Give every share without an expiry the lifetime from now.
+	 *
+	 * @return int|null The number of shares updated, or null when the update failed.
+	 */
+	private function stampMissingExpiry(): ?int {
 		try {
 			$qb = $this->db->getQueryBuilder();
 			$qb->update('openregister_federated_shares')
 				->set('expires_at', $qb->createNamedParameter($this->lifetime->newExpiry(), IQueryBuilder::PARAM_DATE))
 				->where($qb->expr()->isNull('expires_at'));
-			$count = $qb->executeStatement();
+			return $qb->executeStatement();
 		} catch (Throwable $e) {
 			$this->logger->error(
 				message: '[GiveFederationSharesALifetime] Could not give federated shares an expiry',
 				context: ['file' => __FILE__, 'line' => __LINE__, 'error' => $e->getMessage()]
 			);
-			return;
+			return null;
 		}
-
-		$output->info(sprintf('%d federated share(s) now expire in %d days.', $count, ShareLifetime::DAYS));
-	}//end run()
+	}//end stampMissingExpiry()
 }//end class

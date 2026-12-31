@@ -20,7 +20,7 @@ declare(strict_types=1);
 namespace OCA\OpenRegister\Kernel\Contracts\Core;
 
 use OCA\OpenRegister\Db\Schema;
-use OCA\OpenRegister\Service\Lifecycle\StateFieldRules;
+use OCA\OpenRegister\Service\Lifecycle\StateFieldRulesInterface;
 
 /**
  * The hidden, read-only and required fields of one object, already decided for the caller.
@@ -31,15 +31,14 @@ use OCA\OpenRegister\Service\Lifecycle\StateFieldRules;
 interface FieldRulesSourceInterface {
 
 	/**
-	 * The field rules of an object in a state.
+	 * The field rules of an object in its own state.
 	 *
 	 * @param Schema               $schema The schema the object belongs to.
 	 * @param array<string, mixed> $data   The object's data.
-	 * @param string|null          $state  The state to resolve for; defaults to the object's own.
 	 *
-	 * @return StateFieldRules The three lists, already decided.
+	 * @return StateFieldRulesInterface The three lists, already decided.
 	 *
 	 * @spec openspec/specs/row-field-level-security/spec.md
 	 */
-	public function resolve(Schema $schema, array $data, ?string $state = null): StateFieldRules;
+	public function resolve(Schema $schema, array $data): StateFieldRulesInterface;
 }//end interface

@@ -25,14 +25,13 @@ namespace OCA\OpenRegister\Tests\Unit\Architecture;
 use OCA\OpenRegister\Service\CoreServiceBindings;
 use OCA\OpenRegister\Service\InboundAuthRateLimitInterface;
 use OCA\OpenRegister\Service\SecurityService;
+use PHPUnit\Framework\Attributes\CoversNothing;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 use RecursiveDirectoryIterator;
 use RecursiveIteratorIterator;
 
-/**
- * @coversNothing
- */
+#[CoversNothing]
 final class F12SecurityInterfaceBindingsTest extends TestCase {
 
 	/**
@@ -113,7 +112,7 @@ final class F12SecurityInterfaceBindingsTest extends TestCase {
 	#[DataProvider('interfaces')]
 	public function testTheInterfaceIsBound(string $contract): void {
 		[$class, $registrar] = self::BINDINGS[$contract];
-		$bindings = constant($registrar . '::BINDINGS');
+		$bindings = \OCA\OpenRegister\Tests\Unit\BindingMapOf::of($registrar);
 		$this->assertArrayHasKey($contract, $bindings);
 		$this->assertSame($class, $bindings[$contract]);
 	}//end testTheInterfaceIsBound()

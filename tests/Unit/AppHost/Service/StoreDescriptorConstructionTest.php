@@ -27,13 +27,14 @@ namespace OCA\OpenRegister\Tests\Unit\AppHost\Service;
 use OCA\OpenRegister\AppHost\Service\StoreDescriptor;
 use OCA\OpenRegister\AppHost\Service\StoreListing;
 use OCA\OpenRegister\AppHost\Service\StoreSharing;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 
-/**
- * @covers \OCA\OpenRegister\AppHost\Service\StoreDescriptor
- * @covers \OCA\OpenRegister\AppHost\Service\StoreListing
- * @covers \OCA\OpenRegister\AppHost\Service\StoreSharing
- */
+#[CoversClass(\OCA\OpenRegister\AppHost\Service\StoreDescriptor::class)]
+#[CoversClass(\OCA\OpenRegister\AppHost\Service\StoreListing::class)]
+#[CoversClass(\OCA\OpenRegister\AppHost\Service\StoreSharing::class)]
+#[UsesClass(\OCA\OpenRegister\AppHost\Service\StoreSearchKey::class)]
 final class StoreDescriptorConstructionTest extends TestCase {
 	/**
 	 * The constructor takes two parts, so it stays far under the parameter limit.
@@ -128,4 +129,17 @@ final class StoreDescriptorConstructionTest extends TestCase {
 		);
 		self::assertFalse((new StoreDescriptor(listing: $listing, sharing: new StoreSharing(publishGroups: ['admin'])))->isPublishable());
 	}//end testPublishingStillNeedsFieldsAndANamedGroup()
+
+	/**
+	 * The search key is scoped by the descriptor's app and carries the given parts.
+	 *
+	 * @return void
+	 */
+	public function testTheSearchKeyIsScopedByTheApp(): void {
+		$descriptor = new StoreDescriptor(listing: new StoreListing(appId: 'appstore', schema: 'listing', defaultRegister: 'store'));
+		$key        = $descriptor->searchKey(parts: ['q', 'zaak']);
+
+		$this->assertSame(expected: 'appstore', actual: $key->appId);
+		$this->assertSame(expected: ['q', 'zaak'], actual: $key->parts);
+	}//end testTheSearchKeyIsScopedByTheApp()
 }//end class

@@ -15,13 +15,13 @@ namespace OCA\OpenRegister\Tests\Unit\Exception;
 
 use InvalidArgumentException;
 use OCA\OpenRegister\Exception\DraftActivationRefusedException;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 
 /**
  * Decision 216: each reason has one status, and none reads as success.
- *
- * @covers \OCA\OpenRegister\Exception\DraftActivationRefusedException
  */
+#[CoversClass(\OCA\OpenRegister\Exception\DraftActivationRefusedException::class)]
 class DraftActivationRefusedExceptionTest extends TestCase {
 
 	/**

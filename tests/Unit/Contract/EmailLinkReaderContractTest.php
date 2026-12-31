@@ -30,6 +30,7 @@ use OCA\OpenRegister\Service\EmailLinkService;
 use OCA\OpenRegister\Service\Integration\IntegrationRegistrar;
 use OCA\OpenRegister\Service\LinkServiceRuntime;
 use OCA\OpenRegister\Tests\Unit\AppHost\RecordingRegistrationContext;
+use OCA\OpenRegister\Kernel\Contracts\ListQuery;
 use OCP\App\IAppManager;
 use OCP\IDBConnection;
 use OCP\IUserSession;
@@ -84,9 +85,9 @@ class EmailLinkReaderContractTest extends TestCase {
 
 		$mapper = $this->getMockBuilder(EmailLinkMapper::class)
 			->disableOriginalConstructor()
-			->onlyMethods(['findByObjectUuid', 'countByObjectUuid'])
+			->onlyMethods(['findByObject', 'countByObjectUuid'])
 			->getMock();
-		$mapper->method('findByObjectUuid')->with('client-1', 51, 0)->willReturn([$link]);
+		$mapper->method('findByObject')->with('client-1', new ListQuery(limit: 51, offset: 0))->willReturn([$link]);
 		$mapper->method('countByObjectUuid')->willReturn(1);
 
 		$reader = new EmailLinkService(

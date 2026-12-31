@@ -29,16 +29,17 @@ use OCA\OpenRegister\Db\Schema;
 use OCA\OpenRegister\Listener\LifecycleInitialReference;
 use OCA\OpenRegister\Listener\NotificationTrigger;
 use OCA\OpenRegister\Listener\StateFieldSaveRun;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 
 /**
  * An initial-state reference needs both parts; a save run's slug comes from its schema; a trigger's name leads its fields.
- *
- * @covers \OCA\OpenRegister\Listener\LifecycleInitialReference
- * @covers \OCA\OpenRegister\Listener\StateFieldSaveRun
- * @covers \OCA\OpenRegister\Listener\NotificationTrigger
- * @uses \OCA\OpenRegister\Db\Schema
  */
+#[CoversClass(\OCA\OpenRegister\Listener\LifecycleInitialReference::class)]
+#[CoversClass(\OCA\OpenRegister\Listener\StateFieldSaveRun::class)]
+#[CoversClass(\OCA\OpenRegister\Listener\NotificationTrigger::class)]
+#[UsesClass(\OCA\OpenRegister\Db\Schema::class)]
 class ListenerCarriersDirectTest extends TestCase {
 	public function testAnInitialReferenceIsCompleteOnlyWithNameAndField(): void {
 		$this->assertTrue((new LifecycleInitialReference('statusDefinition', 'initial'))->isComplete());

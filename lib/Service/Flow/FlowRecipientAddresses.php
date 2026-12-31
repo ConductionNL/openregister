@@ -190,15 +190,14 @@ class FlowRecipientAddresses {
 	 * Apply the step's allowlist to one item's candidate addresses.
 	 *
 	 * @param array<int, array{address: string, name: string}> $addresses The candidates.
-	 * @param array $json The item's json.
-	 * @param string $mode The allowlist mode.
+	 * @param ExternalRecipientPolicy                          $policy    The allowlist the item is screened under ({@see self::policyFor()}).
 	 *
 	 * @return array{allowed: array<string, string>, refused: array<string, array{recipient: string, reason: string}>}
 	 *
 	 * @spec openspec/specs/flow-send-email-external-recipients/spec.md#requirement-a-send-email-step-reaches-an-address-only-as-far-as-the-step-allows
 	 */
-	public function screenAddresses(array $addresses, array $json, string $mode): array {
-		return self::screenUnder(addresses: $addresses, policy: $this->policyFor(json: $json, mode: $mode));
+	public function screenAddresses(array $addresses, ExternalRecipientPolicy $policy): array {
+		return self::screenUnder(addresses: $addresses, policy: $policy);
 	}//end screenAddresses()
 
 	/**

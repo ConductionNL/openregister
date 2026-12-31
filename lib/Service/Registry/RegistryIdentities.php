@@ -34,7 +34,7 @@ use OCA\OpenRegister\Db\Schema;
 /**
  * The registry annotation and identity reads of {@see RegistrySubscriptionService}.
  *
- * @spec openspec/changes/registry-subscriptions/specs/registry-subscriptions/spec.md#requirement-a-schema-declares-which-registry-owns-which-properties
+ * @spec openspec/specs/registry-subscriptions/spec.md#requirement-a-schema-declares-which-registry-owns-which-properties
  */
 final class RegistryIdentities {
 
@@ -46,7 +46,7 @@ final class RegistryIdentities {
 	 *
 	 * @return array{registry: string, identity: string, owned: array<int, string>}|null
 	 *
-	 * @spec openspec/changes/registry-subscriptions/specs/registry-subscriptions/spec.md#requirement-a-schema-declares-which-registry-owns-which-properties
+	 * @spec openspec/specs/registry-subscriptions/spec.md#requirement-a-schema-declares-which-registry-owns-which-properties
 	 */
 	public function annotationFor(Schema $schema): ?array {
 		$configuration = ($schema->getConfiguration() ?? []);
@@ -73,7 +73,7 @@ final class RegistryIdentities {
 	 * @throws InvalidArgumentException When the schema declares no registry annotation,
 	 *                                  or the object has no value for the identity property.
 	 *
-	 * @spec openspec/changes/registry-subscriptions/specs/registry-subscriptions/spec.md#requirement-an-object-carries-a-subscription-state-a-user-can-request-or-end
+	 * @spec openspec/specs/registry-subscriptions/spec.md#requirement-an-object-carries-a-subscription-state-a-user-can-request-or-end
 	 */
 	public function forRequest(ObjectEntity $object, Schema $schema): RegistryIdentity {
 		$annotation = $this->annotationFor(schema: $schema);
@@ -96,7 +96,7 @@ final class RegistryIdentities {
 	 *
 	 * @return RegistryIdentity The registry and the identity value there.
 	 *
-	 * @spec openspec/changes/registry-subscriptions/specs/registry-subscriptions/spec.md#requirement-an-object-carries-a-subscription-state-a-user-can-request-or-end
+	 * @spec openspec/specs/registry-subscriptions/spec.md#requirement-an-object-carries-a-subscription-state-a-user-can-request-or-end
 	 */
 	public function ofRow(RegistrySubscription $row): RegistryIdentity {
 		return new RegistryIdentity(registry: (string)$row->getRegistry(), identityValue: (string)$row->getIdentityValue());

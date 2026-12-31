@@ -63,7 +63,6 @@ use PHPUnit\Framework\TestCase;
 #[UsesClass(ListQuery::class)]
 #[UsesClass(StatisticsScope::class)]
 #[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Service\Object\ContentSearchGuards::class)]
-#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Contract\ObjectSelection::class)]
 final class QueryHandlerHistoryChunkArmTest extends TestCase {
 
 	public function testAHistoryThatLeftNothingKeepsTheChunkArmToNoIds(): void {
@@ -77,7 +76,7 @@ final class QueryHandlerHistoryChunkArmTest extends TestCase {
 		$content = $this->createMock(ContentSearchHandler::class);
 		$content->method('widen')->willReturnCallback(
 			function (ContentSearchWidening $widening) use (&$seen): array {
-				$seen = $widening->ids;
+				$seen = $widening->reach->ids;
 				return ['results' => [], 'total' => 0];
 			}
 		);

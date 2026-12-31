@@ -13,17 +13,18 @@ use BadMethodCallException;
 use OCA\OpenRegister\Mcp\Tool\AbstractTool;
 use OCA\OpenRegister\Mcp\Tool\ToolCallTrail;
 use OCP\IUserSession;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 
 /**
  * Pins how AbstractTool::__call matches and coerces LLM arguments.
- *
- * @covers \OCA\OpenRegister\Mcp\Tool\AbstractTool
- * @uses \OCA\OpenRegister\Mcp\Tool\ToolArgumentCoercer
- * @uses \OCA\OpenRegister\Mcp\Tool\ToolCallTrail
  */
+#[CoversClass(\OCA\OpenRegister\Mcp\Tool\AbstractTool::class)]
+#[UsesClass(\OCA\OpenRegister\Mcp\Tool\ToolArgumentCoercer::class)]
+#[UsesClass(\OCA\OpenRegister\Mcp\Tool\ToolCallTrail::class)]
 class AbstractToolCallCoercionCharacterisationTest extends TestCase
 {
 

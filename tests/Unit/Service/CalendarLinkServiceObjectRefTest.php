@@ -20,20 +20,21 @@ namespace OCA\OpenRegister\Tests\Unit\Service;
 use OCA\OpenRegister\Db\CalendarLink;
 use OCA\OpenRegister\Kernel\Contracts\Integrations\ObjectCalendarEventLinksInterface;
 use OCA\OpenRegister\Kernel\Contracts\ObjectRef;
-use OCA\OpenRegister\Service\CalendarEventKey;
+use OCA\OpenRegister\Kernel\Contracts\Integrations\CalendarEventKey;
 use OCA\OpenRegister\Service\CalendarLinkService;
 use OCA\OpenRegister\Service\LinkTarget;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 
 /**
  * The ObjectRef calls are the LinkTarget calls, with the link serialised.
- *
- * @covers \OCA\OpenRegister\Service\CalendarLinkService
- * @uses   \OCA\OpenRegister\Db\CalendarLink
- * @uses   \OCA\OpenRegister\Kernel\Contracts\ObjectRef
- * @uses   \OCA\OpenRegister\Service\CalendarEventKey
- * @uses   \OCA\OpenRegister\Service\LinkTarget
  */
+#[CoversClass(\OCA\OpenRegister\Service\CalendarLinkService::class)]
+#[UsesClass(\OCA\OpenRegister\Db\CalendarLink::class)]
+#[UsesClass(\OCA\OpenRegister\Kernel\Contracts\ObjectRef::class)]
+#[UsesClass(\OCA\OpenRegister\Kernel\Contracts\Integrations\CalendarEventKey::class)]
+#[UsesClass(\OCA\OpenRegister\Service\LinkTarget::class)]
 class CalendarLinkServiceObjectRefTest extends TestCase {
 
 	public function testCreateLinkedEventOnTargetsTheObjectInItsSchema(): void {

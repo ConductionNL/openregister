@@ -24,15 +24,16 @@ namespace OCA\OpenRegister\Tests\Unit\Service\Authorization;
 
 use OCA\OpenRegister\Service\Authorization\PermissionMatrixCsv;
 use OCA\OpenRegister\Service\Authorization\PermissionMatrixExporter;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 
 /**
  * Pins PermissionMatrixCsv and that PermissionMatrixExporter's COLUMNS and csvLine name the same.
- *
- * @covers \OCA\OpenRegister\Service\Authorization\PermissionMatrixCsv
- * @covers \OCA\OpenRegister\Service\Authorization\PermissionMatrixExporter
- * @uses \OCA\OpenRegister\AppInfo\ClassAliasMap
  */
+#[CoversClass(\OCA\OpenRegister\Service\Authorization\PermissionMatrixCsv::class)]
+#[CoversClass(\OCA\OpenRegister\Service\Authorization\PermissionMatrixExporter::class)]
+#[UsesClass(\OCA\OpenRegister\AppInfo\ClassAliasMap::class)]
 final class PermissionMatrixCsvTest extends TestCase {
 
 	/**

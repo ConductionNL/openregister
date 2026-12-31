@@ -50,11 +50,11 @@ class ExportGate implements ExportGateInterface {
 	/**
 	 * Constructor.
 	 *
-	 * @param ExportRightService  $rights   The export verb.
+	 * @param ExportRightServiceInterface  $rights   The export verb.
 	 * @param ExportAuditRecorder $recorder Where a refusal is recorded.
 	 */
 	public function __construct(
-		private readonly ExportRightService $rights,
+		private readonly ExportRightServiceInterface $rights,
 		private readonly ExportAuditRecorder $recorder,
 	) {
 	}//end __construct()
@@ -80,10 +80,10 @@ class ExportGate implements ExportGateInterface {
 	 * @return JSONResponse|null The refusal, or null when the export may run.
 	 *
 	 * @spec openspec/specs/authorization-rbac/spec.md#requirement-export-is-its-own-permission-verb-req-exp-001
-	 * @spec openspec/changes/archive/2026-12-07-export-row-grants-for-a-named-object/specs/authorization-rbac/spec.md
+	 * @spec openspec/specs/authorization-rbac/spec.md
 	 */
 	#[\Override]
-	public function refusalFor(?Schema $schema, string $profile, ?int $registerId = null, ?ObjectEntity $object = null): ?JSONResponse {
+	public function refusalFor(Schema|null $schema, string $profile, int|null $registerId = null, ObjectEntity|null $object = null): JSONResponse|null {
 		$refusal = $this->rights->refusalFor(schema: $schema, object: $object);
 
 		if ($refusal === null) {

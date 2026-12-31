@@ -32,23 +32,23 @@ use OCA\OpenRegister\Service\BulkJob\RehearsedJob;
 use OCA\OpenRegister\Service\Flow\FlowEngine;
 use OCA\OpenRegister\Service\Flow\FlowRunStart;
 use OCA\OpenRegister\Service\Flow\FlowStepDispatcher;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use stdClass;
 use Symfony\Component\Workflow\Definition;
 use Symfony\Component\Workflow\MarkingStore\MarkingStoreInterface;
 use Symfony\Component\Workflow\Workflow;
 
-/**
- * @covers \OCA\OpenRegister\Service\BulkJob\BulkJobGuards
- * @covers \OCA\OpenRegister\Service\Flow\FlowRunStart
- * @covers \OCA\OpenRegister\Service\Aggregation\NativeAggregationStatement
- * @uses \OCA\OpenRegister\Service\BulkJob\RehearsedJob
- * @uses \OCA\OpenRegister\Service\Flow\FlowWalkPass
- * @uses \OCA\OpenRegister\Service\Aggregation\NativeAggregationQuery
- * @uses \OCA\OpenRegister\Db\BulkJob
- * @uses \OCA\OpenRegister\Exception\BulkJobRefusedException
- * @uses \OCA\OpenRegister\Db\ObjectEntity
- */
+#[CoversClass(\OCA\OpenRegister\Service\BulkJob\BulkJobGuards::class)]
+#[CoversClass(\OCA\OpenRegister\Service\Flow\FlowRunStart::class)]
+#[CoversClass(\OCA\OpenRegister\Service\Aggregation\NativeAggregationStatement::class)]
+#[UsesClass(\OCA\OpenRegister\Service\BulkJob\RehearsedJob::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Flow\FlowWalkPass::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Aggregation\NativeAggregationQuery::class)]
+#[UsesClass(\OCA\OpenRegister\Db\BulkJob::class)]
+#[UsesClass(\OCA\OpenRegister\Exception\BulkJobRefusedException::class)]
+#[UsesClass(\OCA\OpenRegister\Db\ObjectEntity::class)]
 final class BulkGuardsRunStartAndWindowedTotalTest extends TestCase {
 
 	private function refusal(callable $act): BulkJobRefusedException {

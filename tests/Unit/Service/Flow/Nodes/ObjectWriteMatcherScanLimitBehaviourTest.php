@@ -29,18 +29,18 @@ use OCA\OpenRegister\Service\Flow\Nodes\ObjectWritePlan;
 use OCA\OpenRegister\Service\Flow\Nodes\ObjectWriteTemplate;
 use OCP\IL10N;
 use OCP\IUser;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use RuntimeException;
 
-/**
- * @covers \OCA\OpenRegister\Service\Flow\Nodes\ObjectWriteMatcher
- * @uses \OCA\OpenRegister\Db\ObjectEntity
- * @uses \OCA\OpenRegister\Db\Register
- * @uses \OCA\OpenRegister\Db\Schema
- * @uses \OCA\OpenRegister\Service\Flow\Nodes\ObjectWriteMatchFilters
- * @uses \OCA\OpenRegister\Service\Flow\Nodes\ObjectWritePlan
- * @uses \OCA\OpenRegister\Service\Flow\Nodes\ObjectWriteTemplate
- */
+#[CoversClass(\OCA\OpenRegister\Service\Flow\Nodes\ObjectWriteMatcher::class)]
+#[UsesClass(\OCA\OpenRegister\Db\ObjectEntity::class)]
+#[UsesClass(\OCA\OpenRegister\Db\Register::class)]
+#[UsesClass(\OCA\OpenRegister\Db\Schema::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Flow\Nodes\ObjectWriteMatchFilters::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Flow\Nodes\ObjectWritePlan::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Flow\Nodes\ObjectWriteTemplate::class)]
 class ObjectWriteMatcherScanLimitBehaviourTest extends TestCase {
 
 	private function matcher(int $rows): ObjectWriteMatcher {

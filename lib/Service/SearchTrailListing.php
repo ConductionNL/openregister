@@ -18,11 +18,10 @@ declare(strict_types=1);
 
 namespace OCA\OpenRegister\Service;
 
-use OCA\OpenRegister\Db\RegisterMapperInterface;
-use OCA\OpenRegister\Db\SchemaMapperInterface;
 use OCA\OpenRegister\Db\SearchTrail;
 use OCA\OpenRegister\Db\SearchTrailCriteria;
 use OCA\OpenRegister\Db\SearchTrailMapperInterface;
+use OCA\OpenRegister\Kernel\Contracts\Core\RegisterSchemaCatalogInterface;
 use OCA\OpenRegister\Kernel\Contracts\ListQuery;
 
 /**
@@ -47,17 +46,15 @@ final class SearchTrailListing {
 	private readonly SearchTrailNameEnricher $nameEnricher;
 
 	/**
-	 * @param SearchTrailMapperInterface $searchTrailMapper The trail rows.
-	 * @param RegisterMapperInterface    $registerMapper    Names the registers of the trails.
-	 * @param SchemaMapperInterface      $schemaMapper      Names the schemas of the trails.
+	 * @param SearchTrailMapperInterface     $searchTrailMapper The trail rows.
+	 * @param RegisterSchemaCatalogInterface $catalog           Names the registers and schemas of the trails.
 	 */
 	public function __construct(
 		private readonly SearchTrailMapperInterface $searchTrailMapper,
-		RegisterMapperInterface $registerMapper,
-		SchemaMapperInterface $schemaMapper,
+		RegisterSchemaCatalogInterface $catalog,
 	) {
 		$this->queryConfig  = new SearchTrailQueryConfig();
-		$this->nameEnricher = new SearchTrailNameEnricher(registerMapper: $registerMapper, schemaMapper: $schemaMapper);
+		$this->nameEnricher = new SearchTrailNameEnricher(registerMapper: $catalog->registers(), schemaMapper: $catalog->schemas());
 	}//end __construct()
 
 	/**

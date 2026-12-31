@@ -13,6 +13,7 @@ declare(strict_types=1);
 
 namespace OCA\OpenRegister\Tests\Unit\Service\File;
 
+use PHPUnit\Framework\Attributes\CoversNothing;
 use PHPUnit\Framework\TestCase;
 use RecursiveDirectoryIterator;
 use RecursiveIteratorIterator;
@@ -21,9 +22,8 @@ use RecursiveIteratorIterator;
  * Scans the string literals of lib/ for the default root.
  *
  * Comments may say `Open Registers`; code may not, outside DocumentStoreRootInterface::DEFAULT_ROOT.
- *
- * @coversNothing
  */
+#[CoversNothing]
 class DocumentStoreLiteralTest extends TestCase {
 
 	/**

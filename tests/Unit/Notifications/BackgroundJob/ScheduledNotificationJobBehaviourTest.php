@@ -176,7 +176,7 @@ class ScheduledNotificationJobBehaviourTest extends TestCase
         $this->logger->expects($this->once())->method('warning')
             ->with('[ScheduledNotificationJob] findBySchema(7, "rule") failed: table gone');
         $this->stateCache->expects($this->once())->method('set')
-            ->with('sched:7:rule', $this->isType('int'), (60 * 60 * 24 * 30));
+            ->with('sched:7:rule', $this->isInt(), (60 * 60 * 24 * 30));
         $this->dispatcher->expects($this->never())->method('dispatch');
 
         $this->runJob();

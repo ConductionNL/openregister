@@ -22,7 +22,7 @@ import type { APIRequestContext, Page } from '@playwright/test'
  * Hermetic: it creates its own schema, register and records through the API
  * and removes them. Runs as the administrator from the shared storage state.
  *
- * @spec openspec/changes/archive/2026-12-05-tables-bulk-jobs-and-file-search/specs/bulk-action-jobs/spec.md
+ * @spec openspec/specs/bulk-action-jobs/spec.md
  */
 import { expect, request as pwRequest, test } from '@playwright/test'
 import { readFile } from 'node:fs/promises'
