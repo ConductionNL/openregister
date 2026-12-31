@@ -2179,3 +2179,6 @@ pat-check cc as=ClaudiaCodeConduction expected=ClaudiaCodeConduction pat=present
 2026-12-31T01:23:27Z cc-7 start pat-check cc as=ClaudiaCodeConduction expected=ClaudiaCodeConduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
 2026-12-31T01:31:07Z cc-8 start pat-check cc as=ClaudiaCodeConduction expected=ClaudiaCodeConduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
 2026-12-31T01:40:39Z cc-1 start pat-check cc as=ClaudiaCodeConduction expected=ClaudiaCodeConduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+2026-12-31T01:47:18Z cc-2 start pat-check cc as=ClaudiaCodeConduction expected=ClaudiaCodeConduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+2026-12-31T02:17:08Z cc-2 end ConductionNL/learniq#3614 learniq#4426 CheckInCodeController test slice opened; reviews posted: versioniq#1575, integriq#6090, openregister#22890, thematiq#4438, openregister#22702
+- 2026-12-31T02:17:08Z cc-2 run-end 27m reason:other: review queue empty, no cheap buildable story found (thematiq#4343 waits on a re-review, thematiq#3742 needs a rendered stack); auto mode refused one review post (nextcloud-vue#3862), claim released stories:ConductionNL/learniq#3614
