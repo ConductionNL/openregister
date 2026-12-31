@@ -267,6 +267,7 @@ make it: the share is made in the name of the account that owns the folder.
 #### Scenario: An owner and an administrator are unaffected
 - **WHEN** the record's owner or an administrator manages its grants
 - **THEN** it works as before, including a grant to themselves
+- @e2e exclude a grant by the owner or an administrator is a sharing-API outcome with no screen of its own; asserted by phpunit:Service\Rbac\GrantManageSpecialRightTest::testTheOwnerAndAnAdministratorManageGrantsAsBefore (an owner and an administrator outside the special-right group each grant, including to themselves, and both shares are created)
 
 ### Requirement: Only an administrator or the organisation's owner decides who holds `grant_manage` (REQ-OWN-008)
 
