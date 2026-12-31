@@ -2283,3 +2283,5 @@ pat-check cb as=clydebarcode-conduction expected=clydebarcode-conduction pat=pre
 - 2026-12-31T22:08:45Z cb-1 end ConductionNL/decidiq#3660 phpmd fixed on PR #3674 (e56e48a6), claim kept; reviews: hermiq#3267 (x2), hermiq#3268; fixed+handed back openregister#22099 and #22086
 - 2026-12-31T22:08:45Z cb-1 run-end 37m reason:other: ladder worked, stopped on time stories:ConductionNL/decidiq#3660
 - 2026-12-31T22:14:00Z cb-6 start pat-check cb as=clydebarcode-conduction expected=clydebarcode-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL config skill:yes reviewskill:yes
+- 2026-12-31T22:28:22Z cb-6 end ConductionNL/decidiq#3660 PR #3674: phpcs and psalm fixed at 54a2073c (two psalm errors in RosterTurnoverService and the frontend unit failure come from main); review queue empty; priority PRs all reviewed by others
+- 2026-12-31T22:28:22Z cb-6 run-end 24m reason:other: ladder worked, remaining stories already held by siblings or waiting on nextcloud-vue#3899/#3891 stories:ConductionNL/decidiq#3660
