@@ -19,7 +19,7 @@
  *
  * @link https://conduction.nl
  *
- * @spec openspec/changes/a-rule-that-reaches-nobody-says-so/specs/notificatie-engine/spec.md#requirement-the-record-reaches-a-person-not-only-a-log-req-rrn-03
+ * @spec openspec/specs/notificatie-engine/spec.md#requirement-the-record-reaches-a-person-not-only-a-log-req-rrn-03
  */
 
 declare(strict_types=1);
@@ -43,12 +43,14 @@ use OCA\OpenRegister\Notifications\Service\Notification\EmailSender;
 use OCA\OpenRegister\Notifications\Service\Notification\MessageRendering;
 use OCA\OpenRegister\Notifications\Service\Notification\MessageTarget;
 use OCA\OpenRegister\Notifications\Service\Notification\NcNotificationSender;
+use OCA\OpenRegister\Notifications\Service\Notification\NcWebPushQueue;
 use OCA\OpenRegister\Notifications\Service\Notification\NoteTriggerContext;
 use OCA\OpenRegister\Notifications\Service\Notification\NotificationRecipientResolver;
 use OCA\OpenRegister\Notifications\Service\Notification\NotificationRunTally;
 use OCA\OpenRegister\Notifications\Service\Notification\NotificationTemplating;
 use OCA\OpenRegister\Notifications\Service\Notification\NotificationTriggerMatcher;
 use OCA\OpenRegister\Notifications\Service\Notification\ReadableRecipients;
+use OCA\OpenRegister\Notifications\Service\Notification\ReadTarget;
 use OCA\OpenRegister\Notifications\Service\Notification\RecipientDelivery;
 use OCA\OpenRegister\Notifications\Service\Notification\RecipientSource;
 use OCA\OpenRegister\Notifications\Service\Notification\RuleAudience;
@@ -80,6 +82,7 @@ use Psr\Log\NullLogger;
 #[CoversClass(AnnotationNotificationDispatcher::class)]
 #[UsesClass(NoteTriggerContext::class)]
 #[UsesClass(ReadableRecipients::class)]
+#[UsesClass(ReadTarget::class)]
 #[UsesClass(NotificationTriggerMatcher::class)]
 #[UsesClass(NotificationRecipientResolver::class)]
 #[UsesClass(NotificationTemplating::class)]
@@ -122,7 +125,11 @@ use Psr\Log\NullLogger;
 #[UsesClass(\OCA\OpenRegister\Notifications\Service\Notification\TaskActionLinks::class)]
 #[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Notifications\Service\Notification\GroupRecipients::class)]
 #[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Notifications\Service\Notification\WatcherRecipients::class)]
-#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Notifications\Service\Notification\NoteReach::class)]
+#[UsesClass(\OCA\OpenRegister\Notifications\Service\Notification\NoteReach::class)]
+#[UsesClass(\OCA\OpenRegister\Notifications\Service\Notification\NcWebPushQueue::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\AppInfo\ClassAliasMap::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Db\Schema\SchemaHydrateInput::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Notifications\Service\Notification\AudienceContext::class)]
 class AnnotationNotificationDispatcherRuleReachTest extends TestCase {
 
 	/**
@@ -222,7 +229,11 @@ class AnnotationNotificationDispatcherRuleReachTest extends TestCase {
 
 		return new AnnotationNotificationDispatcher(
 			channels: new ChannelSet(
-				ncSender: new NcNotificationSender(notificationManager: $notifications, logger: new NullLogger(), userManager: $users),
+				ncSender: new NcNotificationSender(
+					notificationManager: $notifications,
+					logger: new NullLogger(),
+					webPush: new NcWebPushQueue(userManager: $users)
+				),
 				emailSender: new EmailSender(userManager: $users, mailer: $this->createMock(IMailer::class), logger: new NullLogger()),
 				talkSender: new TalkSender(httpClient: $this->createMock(IClientService::class), logger: new NullLogger()),
 				activityManager: $this->createMock(IActivityManager::class)

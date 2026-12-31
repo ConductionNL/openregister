@@ -105,7 +105,7 @@ class DraftStatusPolicy {
 	 *
 	 * @return bool True when no allowance for the object remains.
 	 *
-	 * @spec openspec/changes/draft-creation-side-effects/specs/object-events/spec.md#requirement-creation-side-effects-must-be-held-for-a-draft-and-run-once-when-it-leaves-draft
+	 * @spec openspec/specs/object-events/spec.md#requirement-creation-side-effects-must-be-held-for-a-draft-and-run-once-when-it-leaves-draft
 	 */
 	public static function promotionWasUsed(string $uuid): bool {
 		return isset(self::$promotions[$uuid]) === false;
@@ -136,7 +136,7 @@ class DraftStatusPolicy {
 	 *
 	 * @return bool True for the write that leaves draft.
 	 *
-	 * @spec openspec/changes/draft-creation-side-effects/specs/object-events/spec.md#requirement-creation-side-effects-must-be-held-for-a-draft-and-run-once-when-it-leaves-draft
+	 * @spec openspec/specs/object-events/spec.md#requirement-creation-side-effects-must-be-held-for-a-draft-and-run-once-when-it-leaves-draft
 	 */
 	public static function consumeLeaving(string $uuid): bool {
 		$leaving = isset(self::$leaving[$uuid]) === true;

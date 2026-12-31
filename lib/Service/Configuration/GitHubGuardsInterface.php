@@ -52,7 +52,7 @@ interface GitHubGuardsInterface {
 	 *
 	 * @return JSONResponse|null Null on enabled, 403 `feature_disabled` on disabled.
 	 *
-	 * @spec openspec/changes/add-features-roadmap-menu/tasks.md#task-21
+	 * @spec openspec/specs/features-roadmap-menu/spec.md
 	 */
 	public function enforceFeatureFlag(): ?JSONResponse;
 
@@ -83,7 +83,7 @@ interface GitHubGuardsInterface {
 	 *
 	 * @return JSONResponse|null Null on match, structured 403/200/503 otherwise.
 	 *
-	 * @spec openspec/changes/add-features-roadmap-menu/tasks.md#task-14
+	 * @spec openspec/specs/features-roadmap-menu/spec.md
 	 */
 	public function enforceRepoAllowlist(string $repo, bool $isRead): ?JSONResponse;
 
@@ -98,8 +98,8 @@ interface GitHubGuardsInterface {
 	 * @return JSONResponse|null Null when within budget, 503 `rate_limiter_unavailable` when no
 	 *                           cache backend exists, 429 `user_rate_limited` when exhausted.
 	 *
-	 * @spec openspec/changes/add-features-roadmap-menu/tasks.md#task-19
-	 * @spec openspec/changes/add-features-roadmap-menu/tasks.md#task-18
+	 * @spec openspec/specs/features-roadmap-menu/spec.md
+	 * @spec openspec/specs/features-roadmap-menu/spec.md
 	 */
 	public function enforceGetRateLimit(string $cacheKey): ?JSONResponse;
 }//end interface

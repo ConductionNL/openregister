@@ -233,6 +233,21 @@ final class AggregateReportEnvelope {
 	}//end metricNames()
 
 	/**
+	 * The column name of the first metric entry.
+	 *
+	 * @param array<int, array{metric: string, field: mixed}> $metrics The metric entries.
+	 *
+	 * @return string The column name, '' when there are none.
+	 *
+	 * @spec openspec/specs/rapportage-bi-export/spec.md#requirement-the-system-must-support-date-range-filtering-and-period-over-period-comparison
+	 */
+	public static function primaryMetricName(array $metrics): string {
+		$names = self::metricNames(metrics: $metrics);
+
+		return (string)reset($names);
+	}//end primaryMetricName()
+
+	/**
 	 * A metric entry's field when it is a string, else null.
 	 *
 	 * @param array{metric: string, field: mixed} $entry The metric entry.

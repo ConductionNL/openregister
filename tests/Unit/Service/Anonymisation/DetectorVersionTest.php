@@ -16,7 +16,7 @@
  *
  * @link https://OpenRegister.app
  *
- * @spec openspec/changes/anonymisation-discloses-itself/specs/anonymisation-disclosure/spec.md#requirement-every-detection-backend-reports-what-it-is-built-from-req-adi-001
+ * @spec openspec/specs/anonymisation-disclosure/spec.md#requirement-every-detection-backend-reports-what-it-is-built-from-req-adi-001
  */
 
 declare(strict_types=1);
@@ -24,11 +24,10 @@ declare(strict_types=1);
 namespace OCA\OpenRegister\Tests\Unit\Service\Anonymisation;
 
 use OCA\OpenRegister\Service\Anonymisation\DetectorVersion;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 
-/**
- * @covers \OCA\OpenRegister\Service\Anonymisation\DetectorVersion
- */
+#[CoversClass(\OCA\OpenRegister\Service\Anonymisation\DetectorVersion::class)]
 final class DetectorVersionTest extends TestCase {
 
 	public function testEveryKeyIsPresentAndAMissingValueIsUnknown(): void {

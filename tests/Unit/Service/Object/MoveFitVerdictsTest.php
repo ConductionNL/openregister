@@ -25,12 +25,11 @@ use OCA\OpenRegister\Service\Object\MoveFitVerdicts;
 use Opis\JsonSchema\Errors\ValidationError;
 use Opis\JsonSchema\Info\DataInfo;
 use Opis\JsonSchema\ValidationResult;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 use RuntimeException;
 
-/**
- * @covers \OCA\OpenRegister\Service\Object\MoveFitVerdicts
- */
+#[CoversClass(\OCA\OpenRegister\Service\Object\MoveFitVerdicts::class)]
 class MoveFitVerdictsTest extends TestCase {
 
 	/**
@@ -92,10 +91,10 @@ class MoveFitVerdictsTest extends TestCase {
 	 * @return ValidationError
 	 */
 	private function error(string $message, array $path, array $subErrors=[]): ValidationError {
-		$error = $this->createMock(originalClassName: ValidationError::class);
+		$error = $this->createMock(type: ValidationError::class);
 		$error->method('message')->willReturn($message);
 		$error->method('subErrors')->willReturn($subErrors);
-		$info = $this->createMock(originalClassName: DataInfo::class);
+		$info = $this->createMock(type: DataInfo::class);
 		$info->method('path')->willReturn($path);
 		$error->method('data')->willReturn($info);
 

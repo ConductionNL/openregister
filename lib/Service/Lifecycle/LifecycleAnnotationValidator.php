@@ -248,6 +248,7 @@ final class LifecycleAnnotationValidator implements LifecycleAnnotationValidator
 
 		return array_merge(
 			$this->staticMode->validate(transitions: $transitions, enumSet: $scope['enumSet']),
+			(new LifecycleFiresAtValidator(properties: (array)($scope['schema']['properties'] ?? [])))->validateAll(transitions: $transitions),
 			$this->states->validateStates(
 				annotation: $annotation,
 				scope: LifecycleStateValidator::scopeOf(schema: $scope['schema'], enumSet: $scope['enumSet'])

@@ -146,7 +146,7 @@ final class FilePublicationGuard {
 	 *
 	 * @throws \OCA\OpenRegister\Exception\RedactionNotPublishableException When the copy is leaking or unverifiable.
 	 *
-	 * @spec openspec/changes/archive/2026-12-05-redaction-release-safeguards/tasks.md#task-1.4
+	 * @spec openspec/specs/redaction-output-guarantee/spec.md
 	 */
 	private function assertRedactionVerdictPermits(File $fileNode): void {
 		if (str_contains((string)$fileNode->getName(), '_anonymized') === false) {

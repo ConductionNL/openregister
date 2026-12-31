@@ -104,6 +104,7 @@ cancelling and failing SHALL write an audit entry on the bound object.
 - **GIVEN** a scheduled message and its author
 - **WHEN** the author cancels it before it is due
 - **THEN** it reads `cancelled`, the sweep skips it and the object's audit trail records the cancellation
+- @e2e exclude a backend cancel and sweep with no screen of its own; asserted by phpunit:Notifications\Service\Notification\ScheduledMessageSchedulerTest::testTheAuthorCancelsAndTheCancellationIsAudited (the message reads `cancelled` and `message.cancelled` is audited) and Notifications\Service\Notification\ScheduledMessagePolicyTest::testACancelledMessageIsNeverSentEvenWhenDue (the sweep's claim check refuses a cancelled row, even when due)
 
 ### Requirement: The scheduled sweep is bounded and sends once
 

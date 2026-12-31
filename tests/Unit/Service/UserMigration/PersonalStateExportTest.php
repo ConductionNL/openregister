@@ -27,13 +27,15 @@ use OCA\OpenRegister\Service\UserMigration\PersonalStateExport;
 use OCA\OpenRegister\Service\UserMigration\PersonalStateReader;
 use OCA\OpenRegister\Service\UserMigration\PersonalStateStores;
 use OCA\OpenRegister\Service\UserMigration\RegisterReferences;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 
 /**
  * The export names every register and schema by its portable reference.
- *
- * @covers \OCA\OpenRegister\Service\UserMigration\PersonalStateExport
  */
+#[CoversClass(\OCA\OpenRegister\Service\UserMigration\PersonalStateExport::class)]
+#[UsesClass(\OCA\OpenRegister\Service\UserMigration\PersonalStateStores::class)]
 final class PersonalStateExportTest extends TestCase {
 
 	/**

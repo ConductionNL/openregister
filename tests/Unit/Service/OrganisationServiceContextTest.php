@@ -33,6 +33,8 @@ use OCP\ISession;
 use OCP\IUser;
 use OCP\IUserManager;
 use OCP\IUserSession;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
@@ -40,13 +42,12 @@ use Psr\Log\LoggerInterface;
 /**
  * Inside an organisation context the active organisation is the context's,
  * whoever holds the session, and new objects are stamped with it.
- *
- * @covers \OCA\OpenRegister\Service\OrganisationService
- * @uses   \OCA\OpenRegister\Service\OrganisationContext
- * @uses   \OCA\OpenRegister\Db\Organisation
- * @uses \OCA\OpenRegister\Service\Organisation\OrganisationPlatformServices
- * @uses \OCA\OpenRegister\Service\Organisation\OrganisationUserServices
  */
+#[CoversClass(\OCA\OpenRegister\Service\OrganisationService::class)]
+#[UsesClass(\OCA\OpenRegister\Service\OrganisationContext::class)]
+#[UsesClass(\OCA\OpenRegister\Db\Organisation::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Organisation\OrganisationPlatformServices::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Organisation\OrganisationUserServices::class)]
 class OrganisationServiceContextTest extends TestCase {
 
 	/**

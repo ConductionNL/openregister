@@ -82,6 +82,19 @@ final class CredentialLookupTest extends TestCase {
 			logger: $this->createMock(LoggerInterface::class)
 		);
 
-		self::assertInstanceOf(CredentialNames::class, $lookup->names());
+		self::assertInstanceOf(CredentialNames::class, $lookup->names(multitenancy: true));
 	}//end testItGivesANameResolver()
+
+	public function testTheNameResolverSearchesWithTheTenancyItIsGiven(): void {
+		$objects = $this->createMock(ObjectOperationsInterface::class);
+		$objects->expects($this->once())->method('searchObjectsBySlug')->with(
+			$this->anything(),
+			['name' => 'github-token'],
+			false,
+			false
+		)->willReturn([]);
+		$lookup = new CredentialLookup(objectService: $objects, logger: $this->createMock(LoggerInterface::class));
+
+		self::assertSame('github-token', $lookup->names(multitenancy: false)->uuidOf(ref: 'github-token', admits: static fn (): bool => true));
+	}//end testTheNameResolverSearchesWithTheTenancyItIsGiven()
 }//end class

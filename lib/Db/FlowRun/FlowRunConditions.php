@@ -224,4 +224,35 @@ class FlowRunConditions {
 			$qb->createNamedParameter($before, IQueryBuilder::PARAM_DATETIME_MUTABLE)
 		);
 	}//end untouchedSince()
+
+	/**
+	 * The condition that a run was created before a moment.
+	 *
+	 * @param IQueryBuilder $qb     The query the condition is for.
+	 * @param DateTime      $before The moment.
+	 *
+	 * @return string The condition.
+	 *
+	 * @spec openspec/specs/flow-queue-fairness/spec.md
+	 */
+	public function createdBefore(IQueryBuilder $qb, DateTime $before): string {
+		return $qb->expr()->lt(
+			'created',
+			$qb->createNamedParameter($before, IQueryBuilder::PARAM_DATETIME_MUTABLE)
+		);
+	}//end createdBefore()
+
+	/**
+	 * The condition that a run's id is one of these.
+	 *
+	 * @param IQueryBuilder   $qb  The query the condition is for.
+	 * @param array<int, int> $ids The run ids.
+	 *
+	 * @return string The condition.
+	 *
+	 * @spec openspec/specs/flow-run-summary/spec.md
+	 */
+	public function hasIdIn(IQueryBuilder $qb, array $ids): string {
+		return $qb->expr()->in('id', $qb->createNamedParameter($ids, IQueryBuilder::PARAM_INT_ARRAY));
+	}//end hasIdIn()
 }//end class

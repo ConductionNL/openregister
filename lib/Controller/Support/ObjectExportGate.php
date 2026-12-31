@@ -25,7 +25,7 @@ namespace OCA\OpenRegister\Controller\Support;
 use OCA\OpenRegister\Db\RegisterSchema;
 use OCA\OpenRegister\Kernel\Contracts\ReadPurposeCheckInterface;
 use OCA\OpenRegister\Kernel\Contracts\ReadPurposeRefusalReaderInterface;
-use OCA\OpenRegister\Service\Export\ExportRightService;
+use OCA\OpenRegister\Service\Export\ExportRightServiceInterface;
 use OCP\AppFramework\Http\JSONResponse;
 
 /**
@@ -89,7 +89,7 @@ final class ObjectExportGate {
 	 */
 	public function rightRefusal(ObjectExport $export): ?JSONResponse {
 		$rightService = $this->lookup->find(
-			class: ExportRightService::class,
+			class: ExportRightServiceInterface::class,
 			failure: '[ObjectExportController] Export right service unresolvable, refusing the export'
 		);
 		if ($rightService === null) {
@@ -116,7 +116,7 @@ final class ObjectExportGate {
 		return new JSONResponse(
 			data: [
 				'error'   => 'EXPORT_REFUSED',
-				'verb'    => ExportRightService::ACTION,
+				'verb'    => ExportRightServiceInterface::ACTION,
 				'rule'    => 'right-service-unavailable',
 				'message' => 'The export right cannot be evaluated right now, so nothing was exported.',
 			],

@@ -211,7 +211,7 @@ class RetentionMagicSources {
 
 			$table = $this->tables->getTableNameForRegisterSchema(register: $register, schema: $schema);
 		} catch (Exception $e) {
-			$this->skipPair(register: (string)$register->getId(), schema: $schemaId, error: $e);
+			$this->skipPair(pair: 'register #'.$register->getId().' schema #'.$schemaId, error: $e);
 			return null;
 		}
 
@@ -221,20 +221,14 @@ class RetentionMagicSources {
 	/**
 	 * Say that one (register, schema) pair is left out of the scan.
 	 *
-	 * @param string     $register The register id that was skipped.
-	 * @param string|int $schema   The schema id that was skipped.
-	 * @param Exception  $error    Why.
+	 * @param string    $pair  The pair that was skipped, as `register #<id> schema #<id>`.
+	 * @param Exception $error Why.
 	 *
 	 * @return void
 	 */
-	private function skipPair(string $register, string|int $schema, Exception $error): void {
+	private function skipPair(string $pair, Exception $error): void {
 		$this->logger->warning(
-			sprintf(
-				'[RetentionRowScanner] Skipping register #%s schema #%s in the retention scan: %s',
-				$register,
-				(string)$schema,
-				$error->getMessage()
-			),
+			sprintf('[RetentionRowScanner] Skipping %s in the retention scan: %s', $pair, $error->getMessage()),
 			['app' => 'openregister']
 		);
 	}//end skipPair()

@@ -245,7 +245,7 @@ class MagicMapperBulkUpsertRecoveryGoldenTest extends TestCase {
 				$this->db          = $db;
 				$this->logger      = $logger;
 				$this->container   = $container;
-				$this->bulkHandler = $bulk;
+				$this->slots()->bulkHandler = $bulk;
 			},
 			$mapper,
 			MagicMapper::class

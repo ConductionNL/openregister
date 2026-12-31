@@ -33,7 +33,7 @@ class WriteFileOnObjectTest extends TestCase {
 		$objects = $this->createMock(ObjectOperationsInterface::class);
 		$objects->expects($this->once())->method('findSilent')->with('obj-1')->willReturn($object);
 		$files = $this->createMock(ObjectFileWriterInterface::class);
-		$files->expects($this->once())->method('writeSharedObjectFile')->with($object, 'a.txt', 'body')->willReturn($file);
+		$files->expects($this->once())->method('writeSharedObjectFile')->with($object, ['name' => 'a.txt', 'content' => 'body'])->willReturn($file);
 		$files->expects($this->never())->method('writeObjectFile');
 
 		$this->assertSame($file, (new WriteFileOnObject($objects, $files))->put(['uuid' => 'obj-1', 'name' => 'a.txt', 'content' => 'body', 'share' => true]));
