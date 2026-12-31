@@ -51,6 +51,11 @@ namespace OCA\OpenRegister\Listener {
 	}
 }
 
+namespace OCA\OpenRegister\Service\Aggregation {
+	interface AggregationRunnerInterface extends \OCA\OpenRegister\Kernel\Contracts\Core\AggregationRunnerInterface {
+	}
+}
+
 namespace OCA\OpenRegister\Service\Configuration {
 	interface DescriptorConfigIdsInterface extends \OCA\OpenRegister\Kernel\Contracts\Configuration\DescriptorConfigIdsInterface {
 	}
