@@ -2934,3 +2934,4 @@ pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=prese
 2026-12-31T06:29:42Z bb-6 end ConductionNL/pipelinq#6590 slice PR #6722 opened
 - 2026-12-31T06:29:42Z bb-6 run-end 25m reason:other: review queue held by siblings, one coverage slice PR opened; ended early for lack of time budget use stories:ConductionNL/pipelinq#6590
 2026-12-31T06:28:43Z bb-7 start pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+- 2026-12-31T06:30:07Z bb-6 run-end 14m reason:other: coverage story's remaining scenarios are built, unbuildable or held by siblings; review queue empty stories:ConductionNL/pipelinq#6590
