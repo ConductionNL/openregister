@@ -19,15 +19,15 @@ use OCA\OpenRegister\Service\Import\BaseStagedImport;
 use OCA\OpenRegister\Service\Import\BaseTable;
 use OCA\OpenRegister\Service\Import\BaseTableStep;
 use OCP\IUser;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 
-/**
- * @covers \OCA\OpenRegister\Service\Import\BaseTableStep
- * @covers \OCA\OpenRegister\Service\Import\BaseStagedImport
- * @uses \OCA\OpenRegister\Service\Import\BaseImportPass
- * @uses \OCA\OpenRegister\Service\Import\BaseSet
- * @uses \OCA\OpenRegister\Service\Import\BaseTable
- */
+#[CoversClass(\OCA\OpenRegister\Service\Import\BaseTableStep::class)]
+#[CoversClass(\OCA\OpenRegister\Service\Import\BaseStagedImport::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Import\BaseImportPass::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Import\BaseSet::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Import\BaseTable::class)]
 final class BaseTableStepTest extends TestCase {
 
 	/**

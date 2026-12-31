@@ -8,7 +8,7 @@
  * SPDX-License-Identifier: EUPL-1.2
  * SPDX-FileCopyrightText: 2026 Conduction B.V.
  *
- * @spec openspec/changes/archive/2026-12-05-redaction-policy-as-data/specs/redaction-policy/spec.md#REQ-RPD-006
+ * @spec openspec/specs/redaction-policy/spec.md#REQ-RPD-006
  */
 
 declare(strict_types=1);
@@ -36,25 +36,25 @@ use OCP\IGroupManager;
 use OCP\IRequest;
 use OCP\IUser;
 use OCP\IUserSession;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 
-/**
- * @covers \OCA\OpenRegister\Files\Controller\FileTextController
- * @uses   \OCA\OpenRegister\Service\RedactionPolicy\ProfileApplier
- * @uses   \OCA\OpenRegister\Service\RedactionPolicy\ProfileResolver
- * @uses \OCA\OpenRegister\Controller\Support\ControllerSession
- * @uses \OCA\OpenRegister\Files\Controller\Support\FileTextControllerServices
- * @uses \OCA\OpenRegister\Files\Controller\Support\FileTextDomain
- * @uses \OCA\OpenRegister\Files\Controller\Support\FileTextMappers
- * @uses \OCA\OpenRegister\Files\Controller\Support\FileTextPlatform
- * @uses \OCA\OpenRegister\Files\Controller\Support\PolicyContextParam
- * @uses \OCA\OpenRegister\Files\Service\File\CallerFileAccess
- * @uses \OCA\OpenRegister\Service\File\DocumentAnonymization
- * @uses \OCA\OpenRegister\Files\Service\FileExtractionOptions
- * @uses \OCA\OpenRegister\AppInfo\ClassAliasMap
- */
+#[CoversClass(\OCA\OpenRegister\Files\Controller\FileTextController::class)]
+#[UsesClass(\OCA\OpenRegister\Service\RedactionPolicy\ProfileApplier::class)]
+#[UsesClass(\OCA\OpenRegister\Service\RedactionPolicy\ProfileResolver::class)]
+#[UsesClass(\OCA\OpenRegister\Controller\Support\ControllerSession::class)]
+#[UsesClass(\OCA\OpenRegister\Files\Controller\Support\FileTextControllerServices::class)]
+#[UsesClass(\OCA\OpenRegister\Files\Controller\Support\FileTextDomain::class)]
+#[UsesClass(\OCA\OpenRegister\Files\Controller\Support\FileTextMappers::class)]
+#[UsesClass(\OCA\OpenRegister\Files\Controller\Support\FileTextPlatform::class)]
+#[UsesClass(\OCA\OpenRegister\Files\Controller\Support\PolicyContextParam::class)]
+#[UsesClass(\OCA\OpenRegister\Files\Service\File\CallerFileAccess::class)]
+#[UsesClass(\OCA\OpenRegister\Service\File\DocumentAnonymization::class)]
+#[UsesClass(\OCA\OpenRegister\Files\Service\FileExtractionOptions::class)]
+#[UsesClass(\OCA\OpenRegister\AppInfo\ClassAliasMap::class)]
 class FileTextControllerProfileTest extends TestCase {
 
 	/**

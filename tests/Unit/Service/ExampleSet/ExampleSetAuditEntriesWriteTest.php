@@ -69,6 +69,9 @@ final class ExampleSetAuditEntriesWriteTest extends TestCase {
 		$container->method('get')->willReturnMap(
 			[
 				[AuditTrailMapperInterface::class, $this->trails],
+				[\OCA\OpenRegister\Kernel\Contracts\Core\Audit\ObjectActionsInterface::class, $this->trails],
+				[\OCA\OpenRegister\Kernel\Contracts\Core\Audit\RowStoreInterface::class, $this->trails],
+				[\OCA\OpenRegister\Kernel\Contracts\Core\Audit\AuditReaderInterface::class, $this->trails],
 				[ObjectOperationsInterface::class, $this->objects],
 				[IUserManager::class, $users],
 			]

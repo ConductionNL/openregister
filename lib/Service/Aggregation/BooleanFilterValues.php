@@ -137,11 +137,22 @@ final class BooleanFilterValues {
 			return $value;
 		}
 
+		return self::readSpelling(value: $value);
+	}//end readScalar()
+
+	/**
+	 * A string read as a boolean when it is a known spelling, else the string as given.
+	 *
+	 * @param string $value The string.
+	 *
+	 * @return mixed The boolean, or the string.
+	 */
+	private static function readSpelling(string $value): mixed {
 		$key = strtolower(trim($value));
 		if (array_key_exists($key, self::SPELLINGS) === true) {
 			return self::SPELLINGS[$key];
 		}
 
 		return $value;
-	}//end readScalar()
+	}//end readSpelling()
 }//end class

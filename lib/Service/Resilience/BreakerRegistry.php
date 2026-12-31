@@ -24,11 +24,7 @@ namespace OCA\OpenRegister\Service\Resilience;
 
 use OCA\OpenRegister\Kernel\Contracts\ConnectionStatusReportInterface;
 use OCP\AppFramework\Utility\ITimeFactory;
-use OCP\IAppConfig;
-use OCP\ICacheFactory;
-use OCP\IMemcache;
 use Psr\Log\LoggerInterface;
-use Throwable;
 
 /**
  * The one place breaker keys are spelled and thresholds are read (design D-1, D-8).
@@ -79,17 +75,15 @@ class BreakerRegistry {
 	/**
 	 * Constructor.
 	 *
-	 * @param ICacheFactory   $cacheFactory The cache factory.
-	 * @param IAppConfig      $appConfig    The thresholds source.
-	 * @param ITimeFactory    $clock        The clock.
-	 * @param LoggerInterface $logger       The logger.
+	 * @param BreakerBackends $backends The cache the state lives in and the config the thresholds come from.
+	 * @param ITimeFactory    $clock    The clock.
+	 * @param LoggerInterface $logger   The logger.
 	 * @param ConnectionStatusReportInterface|null $connections Told when a breaker on a declared connection opens or closes.
 	 *
 	 * @return void
 	 */
 	public function __construct(
-		private readonly ICacheFactory $cacheFactory,
-		private readonly IAppConfig $appConfig,
+		private readonly BreakerBackends $backends,
 		private readonly ITimeFactory $clock,
 		private readonly LoggerInterface $logger,
 		private readonly ?ConnectionStatusReportInterface $connections = null,
@@ -110,7 +104,7 @@ class BreakerRegistry {
 	 *
 	 * @spec openspec/specs/load-shedding/spec.md
 	 */
-	public static function connectionOf(string $key): ?string {
+	public static function connectionOf(string $key): string|null {
 		$name = $key;
 		if (str_starts_with($key, 'outbound:') === true) {
 			$name = substr($key, strlen('outbound:'));
@@ -209,21 +203,27 @@ class BreakerRegistry {
 	 */
 	public function breaker(): CircuitBreaker {
 		if ($this->breaker === null) {
-			[$cache, $shared] = $this->resolveCache();
-			$this->breaker    = new CircuitBreaker(
-				cache: $cache,
-				thresholds: $this->thresholds(),
-				clock: $this->clock,
-				logger: $this->logger,
-				shared: $shared,
-				onChange: function (string $key, bool $open, int $coolDown): void {
-					$this->reportTransition(key: $key, open: $open, coolDown: $coolDown);
-				}
-			);
+			$this->breaker = $this->buildBreaker();
 		}
 
 		return $this->breaker;
 	}//end breaker()
+
+	/**
+	 * A new breaker over the resolved cache, reporting every transition.
+	 *
+	 * @return CircuitBreaker The breaker.
+	 */
+	private function buildBreaker(): CircuitBreaker {
+		return new CircuitBreaker(
+			store: (new BreakerCacheResolver(cacheFactory: $this->backends->cacheFactory, logger: $this->logger))->store(),
+			thresholds: $this->thresholds(),
+			clock: $this->clock,
+			reporting: new BreakerReporting(logger: $this->logger, onChange: function (string $key, bool $open, int $coolDown): void {
+				$this->reportTransition(key: $key, open: $open, coolDown: $coolDown);
+			})
+		);
+	}//end buildBreaker()
 
 	/**
 	 * The thresholds the breakers trip and back off by, read from app config.
@@ -233,31 +233,6 @@ class BreakerRegistry {
 	 * @spec openspec/specs/load-shedding/spec.md
 	 */
 	public function thresholds(): BreakerThresholds {
-		return (new BreakerThresholdReader(appConfig: $this->appConfig, logger: $this->logger))->thresholds();
+		return (new BreakerThresholdReader(appConfig: $this->backends->appConfig, logger: $this->logger))->thresholds();
 	}//end thresholds()
-
-	/**
-	 * The breaker state store: the distributed memcache, else a local one.
-	 *
-	 * @return array{0: IMemcache|null, 1: bool} The store (null lets calls through) and whether it is shared.
-	 */
-	private function resolveCache(): array {
-		try {
-			if ($this->cacheFactory->isAvailable() === true) {
-				$distributed = $this->cacheFactory->createDistributed('openregister_breakers');
-				if ($distributed instanceof IMemcache) {
-					return [$distributed, true];
-				}
-			}
-
-			$local = $this->cacheFactory->createLocal('openregister_breakers');
-			if ($local instanceof IMemcache) {
-				return [$local, false];
-			}
-		} catch (Throwable $e) {
-			$this->logger->warning('[BreakerRegistry] no breaker cache, every call passes: ' . $e->getMessage());
-		}
-
-		return [null, false];
-	}//end resolveCache()
 }//end class

@@ -27,28 +27,30 @@ use OCA\OpenRegister\Service\SchemaImport\OpenRegisterMapper;
 use OCA\OpenRegister\Service\SchemaImport\Provider\SchemaProvider;
 use OCA\OpenRegister\Service\SchemaImport\Provider\SchemaProviderPresets;
 use OCA\OpenRegister\Service\Schemas\PropertyValidatorHandler;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 
 /**
  * REQ-SIE-004: no unions, formats from the validator's allowlist, no presentation, required from the source,
  * prefixed slugs, count in and count out.
  *
- * @covers \OCA\OpenRegister\Service\SchemaImport\OpenRegisterMapper
- * @covers \OCA\OpenRegister\Service\SchemaImport\GuardedSchema
- * @covers \OCA\OpenRegister\Service\SchemaImport\ImportBatchResult
- * @uses \OCA\OpenRegister\Service\SchemaImport\Provider\SchemaProvider
- * @uses \OCA\OpenRegister\Service\SchemaImport\Provider\SchemaProviderPresets
- * @uses \OCA\OpenRegister\Service\SchemaImport\PresetDialectAliases
- * @uses \OCA\OpenRegister\Service\SchemaImport\GgmUploadImport
- * @uses \OCA\OpenRegister\Service\SchemaImport\BrowseQuery
- * @uses \OCA\OpenRegister\Service\SchemaImport\BrowseResult
- * @uses \OCA\OpenRegister\Service\SchemaImport\UpstreamVersion
- * @uses \OCA\OpenRegister\Service\SchemaImport\SnapshotDialectImporter
- * @uses \OCA\OpenRegister\Service\SchemaImport\SourceReference
- * @uses \OCA\OpenRegister\Service\SchemaImport\ProbeResult
- *
  * @spec openspec/changes/schema-import-external-sources/specs/schema-import/spec.md#REQ-SIE-004
  */
+#[CoversClass(\OCA\OpenRegister\Service\SchemaImport\OpenRegisterMapper::class)]
+#[CoversClass(\OCA\OpenRegister\Service\SchemaImport\GuardedSchema::class)]
+#[CoversClass(\OCA\OpenRegister\Service\SchemaImport\ImportBatchResult::class)]
+#[UsesClass(\OCA\OpenRegister\Service\SchemaImport\Provider\SchemaProvider::class)]
+#[UsesClass(\OCA\OpenRegister\Service\SchemaImport\Provider\SchemaProviderPresets::class)]
+#[UsesClass(\OCA\OpenRegister\Service\SchemaImport\PresetDialectAliases::class)]
+#[UsesClass(\OCA\OpenRegister\Service\SchemaImport\GgmUploadImport::class)]
+#[UsesClass(\OCA\OpenRegister\Service\SchemaImport\BrowseQuery::class)]
+#[UsesClass(\OCA\OpenRegister\Service\SchemaImport\BrowseResult::class)]
+#[UsesClass(\OCA\OpenRegister\Service\SchemaImport\UpstreamVersion::class)]
+#[UsesClass(\OCA\OpenRegister\Service\SchemaImport\SnapshotDialectImporter::class)]
+#[UsesClass(\OCA\OpenRegister\Service\SchemaImport\SourceReference::class)]
+#[UsesClass(\OCA\OpenRegister\Service\SchemaImport\ProbeResult::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Schemas\PropertyValidatorHandler::class)]
 class OpenRegisterMapperTest extends TestCase {
 
 	private OpenRegisterMapper $mapper;
@@ -141,6 +143,24 @@ class OpenRegisterMapperTest extends TestCase {
 		$this->assertSame(['type' => 'string', 'x-source-format' => 'postcode'], $guarded->properties['address']['properties']['zip']);
 		$this->assertSame('free', $guarded->properties['address']['properties']['note']);
 		$this->assertSame(['tags.items', 'address.zip'], array_column($guarded->warnings, 'path'));
+	}
+
+	public function testANestedRequiredFlagSurvivesAndAFlagThatIsNotTrueDoesNot(): void {
+		$guarded = $this->mapper->guard([
+			'contact' => ['type' => 'object', 'properties' => [
+				'email' => ['type' => 'string', 'required' => true],
+				'name'  => ['type' => 'string', 'required' => false],
+				'url'   => ['type' => 'string'],
+			]],
+			'servers' => ['type' => 'array', 'items' => ['type' => 'object', 'properties' => ['url' => ['type' => 'string', 'required' => true]]]],
+		]);
+
+		$contact = $guarded->properties['contact']['properties'];
+		$this->assertTrue($contact['email']['required']);
+		$this->assertArrayNotHasKey('required', $contact['name']);
+		$this->assertArrayNotHasKey('required', $contact['url']);
+		$this->assertTrue($guarded->properties['servers']['items']['properties']['url']['required']);
+		$this->assertArrayNotHasKey('required', $guarded->properties['contact']);
 	}
 
 	public function testRequiredComesOnlyFromTheSourceAndOnlyForPropertiesThatExist(): void {

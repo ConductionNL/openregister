@@ -30,52 +30,56 @@ use OCA\OpenRegister\Db\OrganisationMapper;
 use OCA\OpenRegister\Db\RegisterMapper;
 use OCA\OpenRegister\Db\SchemaMapper;
 use OCA\OpenRegister\Db\SourceMapper;
+use OCA\OpenRegister\Db\Tenancy\MapperTenancy;
+use OCA\OpenRegister\Kernel\Contracts\Core\MapperTenancyInterface;
 use OCA\OpenRegister\Db\WebhookMapper;
 use OCP\DB\QueryBuilder\IQueryBuilder;
 use OCP\IDBConnection;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
+use PHPUnit\Framework\Attributes\UsesTrait;
 use PHPUnit\Framework\TestCase;
 use ReflectionClass;
 use ReflectionNamedType;
 
-/**
- * @covers \OCA\OpenRegister\Db\ConfigurationMapper
- * @covers \OCA\OpenRegister\Db\ConsumerMapper
- * @covers \OCA\OpenRegister\Db\OrganisationMapper
- * @covers \OCA\OpenRegister\Db\RegisterMapper
- * @covers \OCA\OpenRegister\Db\SchemaMapper
- * @covers \OCA\OpenRegister\Db\SourceMapper
- * @covers \OCA\OpenRegister\Db\WebhookMapper
- * @uses   \OCA\OpenRegister\Kernel\Contracts\ListQuery
- * @uses   \OCA\OpenRegister\Db\QueryPage
- * @uses   \OCA\OpenRegister\Service\AnonymousEvaluationContext
- * @uses \OCA\OpenRegister\Db\RegisterMapperServices
- * @uses \OCA\OpenRegister\Db\SchemaMapper\SchemaMapperServices
- * @uses \OCA\OpenRegister\Db\SchemaMapper\SchemaReadTrace
- * @uses \OCA\OpenRegister\Db\Support\ConfigServices
- * @uses \OCA\OpenRegister\Db\Tenancy\OrganisationFilterOptions
- * @uses \OCA\OpenRegister\Db\Tenancy\TenancyServices
- * @uses \OCA\OpenRegister\Search\Db\ViewMapper
- * @uses \OCA\OpenRegister\Db\Tenancy\EntityRbacTrait
- * @uses \OCA\OpenRegister\Db\Tenancy\OrganisationFilterTrait
- * @uses \OCA\OpenRegister\Db\Tenancy\TenancyIdentityTrait
- * @uses \OCA\OpenRegister\Db\Configuration
- * @uses \OCA\OpenRegister\Db\Consumer
- * @uses \OCA\OpenRegister\Db\Organisation
- * @uses \OCA\OpenRegister\Db\Register
- * @uses \OCA\OpenRegister\Db\RequestIdentityMap
- * @uses \OCA\OpenRegister\Db\Schema
- * @uses \OCA\OpenRegister\Db\SchemaMapper\SchemaListAnswerCache
- * @uses \OCA\OpenRegister\Db\SchemaMapper\SchemaRowCache
- * @uses \OCA\OpenRegister\Db\Source
- * @uses \OCA\OpenRegister\Db\Support\SecretAtRest
- * @uses \OCA\OpenRegister\Db\Webhook
- * @uses \OCA\OpenRegister\Db\Schema\ConfigurationCheck
- * @uses \OCA\OpenRegister\Db\RegisterListing
- * @uses \OCA\OpenRegister\Db\SchemaMapper\SchemaSearchConditions
- * @uses \OCA\OpenRegister\Db\Support\ConsumerRowsByName
- * @uses \OCA\OpenRegister\Db\Support\OpenedSecretMemo
- * @uses \OCA\OpenRegister\AppInfo\ClassAliasMap
- */
+#[CoversClass(\OCA\OpenRegister\Db\ConfigurationMapper::class)]
+#[CoversClass(\OCA\OpenRegister\Db\ConsumerMapper::class)]
+#[CoversClass(\OCA\OpenRegister\Db\OrganisationMapper::class)]
+#[CoversClass(\OCA\OpenRegister\Db\RegisterMapper::class)]
+#[CoversClass(\OCA\OpenRegister\Db\SchemaMapper::class)]
+#[CoversClass(\OCA\OpenRegister\Db\SourceMapper::class)]
+#[CoversClass(\OCA\OpenRegister\Db\WebhookMapper::class)]
+#[UsesClass(\OCA\OpenRegister\Kernel\Contracts\ListQuery::class)]
+#[UsesClass(\OCA\OpenRegister\Db\QueryPage::class)]
+#[UsesClass(\OCA\OpenRegister\Service\AnonymousEvaluationContext::class)]
+#[UsesClass(\OCA\OpenRegister\Db\RegisterMapperServices::class)]
+#[UsesClass(\OCA\OpenRegister\Db\SchemaMapper\SchemaMapperServices::class)]
+#[UsesClass(\OCA\OpenRegister\Db\SchemaMapper\SchemaReadTrace::class)]
+#[UsesClass(\OCA\OpenRegister\Db\Support\ConfigServices::class)]
+#[UsesClass(\OCA\OpenRegister\Db\Tenancy\OrganisationFilterOptions::class)]
+#[UsesClass(\OCA\OpenRegister\Db\Tenancy\TenancyServices::class)]
+#[UsesClass(\OCA\OpenRegister\Db\Tenancy\MapperTenancy::class)]
+#[UsesClass(\OCA\OpenRegister\Search\Db\ViewMapper::class)]
+#[UsesTrait(\OCA\OpenRegister\Db\Tenancy\EntityRbacTrait::class)]
+#[UsesTrait(\OCA\OpenRegister\Db\Tenancy\OrganisationFilterTrait::class)]
+#[UsesTrait(\OCA\OpenRegister\Db\Tenancy\TenancyIdentityTrait::class)]
+#[UsesClass(\OCA\OpenRegister\Db\Configuration::class)]
+#[UsesClass(\OCA\OpenRegister\Db\Consumer::class)]
+#[UsesClass(\OCA\OpenRegister\Db\Organisation::class)]
+#[UsesClass(\OCA\OpenRegister\Db\Register::class)]
+#[UsesClass(\OCA\OpenRegister\Db\RequestIdentityMap::class)]
+#[UsesClass(\OCA\OpenRegister\Db\Schema::class)]
+#[UsesClass(\OCA\OpenRegister\Db\SchemaMapper\SchemaListAnswerCache::class)]
+#[UsesClass(\OCA\OpenRegister\Db\SchemaMapper\SchemaRowCache::class)]
+#[UsesClass(\OCA\OpenRegister\Db\Source::class)]
+#[UsesClass(\OCA\OpenRegister\Db\Support\SecretAtRest::class)]
+#[UsesClass(\OCA\OpenRegister\Db\Webhook::class)]
+#[UsesClass(\OCA\OpenRegister\Db\Schema\ConfigurationCheck::class)]
+#[UsesClass(\OCA\OpenRegister\Db\RegisterListing::class)]
+#[UsesClass(\OCA\OpenRegister\Db\SchemaListing\SchemaSearchConditions::class)]
+#[UsesClass(\OCA\OpenRegister\Db\Support\ConsumerRowsByName::class)]
+#[UsesClass(\OCA\OpenRegister\Db\Support\OpenedSecretMemo::class)]
+#[UsesClass(\OCA\OpenRegister\AppInfo\ClassAliasMap::class)]
 class MapperColumnFiltersGoldenTest extends TestCase {
 	use RecordingQueryBuilderTrait;
 
@@ -180,6 +184,12 @@ class MapperColumnFiltersGoldenTest extends TestCase {
 			$type = $param->getType();
 			if ($param->getName() === 'db') {
 				$args[] = $db;
+				continue;
+			}
+
+			if ($type instanceof ReflectionNamedType && $type->getName() === MapperTenancyInterface::class) {
+				// Core's tenancy port: a double would drop the organisation filter, so build the real one.
+				$args[] = $this->mapper(class: MapperTenancy::class, db: $db);
 				continue;
 			}
 

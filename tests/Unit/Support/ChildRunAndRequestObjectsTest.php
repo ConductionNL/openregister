@@ -38,23 +38,23 @@ use OCA\OpenRegister\Service\Flow\FlowToken;
 use OCA\OpenRegister\Service\Flow\Nodes\SubFlowRun;
 use OCA\OpenRegister\Service\Flow\Nodes\SubFlowTarget;
 use OCP\IUser;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 
-/**
- * @covers \OCA\OpenRegister\Service\Flow\Nodes\SubFlowRun
- * @covers \OCA\OpenRegister\Service\Flow\FlowStreamClosure
- * @covers \OCA\OpenRegister\Service\Export\ExportRequest
- * @uses \OCA\OpenRegister\Db\FlowRun
- * @uses \OCA\OpenRegister\Db\Register
- * @uses \OCA\OpenRegister\Db\Schema
- * @uses \OCA\OpenRegister\Db\StoredEntity
- * @uses \OCA\OpenRegister\Kernel\Contracts\Value\ObjectExportRequest
- * @uses \OCA\OpenRegister\Service\Flow\FlowStreamRef
- * @uses \OCA\OpenRegister\Service\Flow\FlowStreamRelease
- * @uses \OCA\OpenRegister\Service\Flow\FlowToken
- * @uses \OCA\OpenRegister\Service\Flow\Nodes\SubFlowTarget
- * @uses \OCA\OpenRegister\Service\Export\ExportPage
- */
+#[CoversClass(\OCA\OpenRegister\Service\Flow\Nodes\SubFlowRun::class)]
+#[CoversClass(\OCA\OpenRegister\Service\Flow\FlowStreamClosure::class)]
+#[CoversClass(\OCA\OpenRegister\Service\Export\ExportRequest::class)]
+#[UsesClass(\OCA\OpenRegister\Db\FlowRun::class)]
+#[UsesClass(\OCA\OpenRegister\Db\Register::class)]
+#[UsesClass(\OCA\OpenRegister\Db\Schema::class)]
+#[UsesClass(\OCA\OpenRegister\Db\StoredEntity::class)]
+#[UsesClass(\OCA\OpenRegister\Kernel\Contracts\Value\ObjectExportRequest::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Flow\FlowStreamRef::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Flow\FlowStreamRelease::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Flow\FlowToken::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Flow\Nodes\SubFlowTarget::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Export\ExportPage::class)]
 final class ChildRunAndRequestObjectsTest extends TestCase {
 
 	private function subFlowRun(array $config, array $context): SubFlowRun {

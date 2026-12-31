@@ -18,13 +18,13 @@ declare(strict_types=1);
 namespace OCA\OpenRegister\Tests\Unit\Db\MagicMapper;
 
 use OCA\OpenRegister\Db\MagicMapper\MagicUnionScore;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 
 /**
  * Each platform scores a column its own way.
- *
- * @covers \OCA\OpenRegister\Db\MagicMapper\MagicUnionScore
  */
+#[CoversClass(\OCA\OpenRegister\Db\MagicMapper\MagicUnionScore::class)]
 class MagicUnionScoreTest extends TestCase {
 
 	/**

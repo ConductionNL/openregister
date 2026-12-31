@@ -41,6 +41,8 @@ use OCA\OpenRegister\Db\MagicMapper\MagicTableSql;
 use OCA\OpenRegister\Db\Register;
 use OCA\OpenRegister\Db\Schema;
 use OCA\OpenRegister\Service\DateTimeNormalizer;
+use OCA\OpenRegister\Db\MagicMapper\BulkUpsertCommand;
+use OCA\OpenRegister\Db\RegisterSchema;
 use OCP\IConfig;
 use OCP\IDBConnection;
 use PHPUnit\Framework\MockObject\MockObject;
@@ -81,10 +83,11 @@ class MagicBulkHandlerDateNormalizationTest extends TestCase {
 		$schema->setId(22);
 		$schema->setProperties($properties);
 
-		$method = new ReflectionMethod(MagicBulkHandler::class, 'prepareObjectsForDynamicTable');
+		$method = new ReflectionMethod(MagicBulkHandler::class, 'preparedRows');
 		$method->setAccessible(true);
 
-		$prepared = $method->invoke($this->handler, [$object], $this->register, $schema);
+		$command  = new BulkUpsertCommand(objects: [$object], table: new RegisterSchema(register: $this->register, schema: $schema), tableName: 't');
+		$prepared = $method->invoke($this->handler, $command);
 
 		return $prepared[0];
 	}

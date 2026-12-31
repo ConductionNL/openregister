@@ -26,7 +26,6 @@ use OCA\OpenRegister\AppHost\Observability\MetricSources;
 use OCA\OpenRegister\AppHost\Observability\MetricsRuntime;
 use OCA\OpenRegister\AppHost\Observability\ObservabilityManifest;
 use OCA\OpenRegister\AppHost\Observability\ObservabilityProbes;
-use OCA\OpenRegister\AppHost\Observability\PrometheusRenderer;
 use OCA\OpenRegister\AppHost\Observability\Source\AppConfigMetricSource;
 use OCA\OpenRegister\AppHost\Observability\Source\ObjectMetricSource;
 use OCA\OpenRegister\AppHost\Observability\Source\ProviderMetricSource;
@@ -70,7 +69,6 @@ class MetricsEngineTest extends TestCase {
 				$this->appConfigSource,
 				$this->providerSource
 			),
-			new PrometheusRenderer(),
 			new MetricsRuntime($this->manifestLoader, $this->cacheFactory, $config),
 			$this->createMock(LoggerInterface::class)
 		);

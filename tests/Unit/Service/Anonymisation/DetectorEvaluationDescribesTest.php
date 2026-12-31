@@ -17,14 +17,14 @@ namespace OCA\OpenRegister\Tests\Unit\Service\Anonymisation;
 use OCA\OpenRegister\Service\Anonymisation\DetectorEvaluation;
 use OCA\OpenRegister\Service\Anonymisation\DetectorMeasurement;
 use OCA\OpenRegister\Service\Anonymisation\DetectorVersion;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 
-/**
- * @covers \OCA\OpenRegister\Service\Anonymisation\DetectorEvaluation
- * @covers \OCA\OpenRegister\Service\Anonymisation\DetectorMeasurement
- * @uses   \OCA\OpenRegister\Service\Anonymisation\DetectorVersion
- */
+#[CoversClass(\OCA\OpenRegister\Service\Anonymisation\DetectorEvaluation::class)]
+#[CoversClass(\OCA\OpenRegister\Service\Anonymisation\DetectorMeasurement::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Anonymisation\DetectorVersion::class)]
 final class DetectorEvaluationDescribesTest extends TestCase {
 
 	private const DETECTOR = [

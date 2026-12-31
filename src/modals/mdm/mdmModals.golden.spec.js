@@ -1,4 +1,4 @@
-/**
+/*!
  * Golden record of the two MDM modals' own logic: which source records the
  * conflict modal reads and which disagreeing values it offers, and the merge
  * wizard's starting state and what confirming a merge does.
@@ -7,6 +7,7 @@
  * @license EUPL-1.2
  * @copyright 2026 Conduction B.V.
  */
+
 import MdmConflictResolutionModal from './MdmConflictResolutionModal.vue'
 import MdmMergeWizardModal from './MdmMergeWizardModal.vue'
 import { qualityStore } from '../../store/store.js'

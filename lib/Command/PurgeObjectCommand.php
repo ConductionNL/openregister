@@ -39,13 +39,13 @@ declare(strict_types=1);
 
 namespace OCA\OpenRegister\Command;
 
+use OCA\OpenRegister\Command\Support\CommandOptions;
 use OCA\OpenRegister\Db\AuditTrailMapperInterface;
 use OCA\OpenRegister\Db\MagicMapperInterface;
 use OCA\OpenRegister\Db\SchemaCatalogInterface;
 use Symfony\Component\Console\Command\Command;
 use Symfony\Component\Console\Input\InputArgument;
 use Symfony\Component\Console\Input\InputInterface;
-use Symfony\Component\Console\Input\InputOption;
 use Symfony\Component\Console\Output\OutputInterface;
 use OCA\OpenRegister\Command\Support\PurgeSwitches;
 
@@ -57,22 +57,9 @@ use OCA\OpenRegister\Command\Support\PurgeSwitches;
 class PurgeObjectCommand extends Command {
 
 	/**
-	 * The options, in declaration order: name => [mode, description]. None has a shortcut.
+	 * Why an archival record is not purged without --force; %s is the schema's label.
 	 */
-	private const OPTIONS = [
-		'import-job' => [
-			InputOption::VALUE_REQUIRED,
-			'Also purge every object this import job created, such as an app\'s example set',
-		],
-		'force' => [
-			InputOption::VALUE_NONE,
-			'Also purge records on archival schemas, and records that are still live',
-		],
-		'apply' => [
-			InputOption::VALUE_NONE,
-			'Actually destroy the rows. Without it the command reports what it would do',
-		],
-	];
+	private const ARCHIVAL_REFUSAL = 'schema "%s" declares x-openregister-archival. Pass --force to purge a legally retained record.';
 
 	/**
 	 * Magic-table object lookup and delete.
@@ -123,9 +110,7 @@ class PurgeObjectCommand extends Command {
 				mode: InputArgument::IS_ARRAY,
 				description: 'One or more object UUIDs to purge (optional with --import-job)'
 			);
-		foreach (self::OPTIONS as $name => [$mode, $description]) {
-			$this->addOption(name: $name, shortcut: null, mode: $mode, description: $description);
-		}
+		CommandOptions::addTo(command: $this, file: __DIR__ . '/purge-object-options.json');
 	}//end configure()
 
 	/**
@@ -144,7 +129,6 @@ class PurgeObjectCommand extends Command {
 	#[\Override]
 	protected function execute(InputInterface $input, OutputInterface $output): int {
 		$uuids = array_map('strval', (array)$input->getArgument('uuid'));
-		$switches = new PurgeSwitches(force: (bool)$input->getOption('force'), apply: (bool)$input->getOption('apply'));
 		$fromJob = $this->importJobUuids(importJobId: (string)($input->getOption('import-job') ?? ''), output: $output);
 
 		if ($uuids === [] && $fromJob === null) {
@@ -152,17 +136,36 @@ class PurgeObjectCommand extends Command {
 			return 1;
 		}
 
-		$run = new PurgeRun(switches: $switches, output: $output);
-		$failures = $this->purgeEachNamed(run: $run, uuids: $uuids);
+		$run = new PurgeRun(
+			switches: new PurgeSwitches(force: (bool)$input->getOption('force'), apply: (bool)$input->getOption('apply')),
+			output: $output
+		);
 
-		// In job mode a missing object was removed already, so a re-run after
-		// a partial purge reports it rather than failing on it.
-		$failures += $this->purgeEachFromJob(run: $run, uuids: array_diff(($fromJob ?? []), $uuids));
+		return $this->purgeAll(run: $run, targets: ['named' => $uuids, 'fromJob' => $fromJob]);
+	}//end execute()
+
+	/**
+	 * Purge the named objects, then those of the import job, and exit with the result.
+	 *
+	 * In job mode a missing object was removed already, so a re-run after a
+	 * partial purge reports it rather than failing on it.
+	 *
+	 * @param PurgeRun             $run     The run being reported.
+	 * @param array<string, mixed> $targets The objects named on the command line (`named`), and those of
+	 *                                      the import job (`fromJob`, null without one).
+	 *
+	 * @psalm-param array{named: array<int, string>, fromJob: ?array<int, string>} $targets
+	 *
+	 * @return int The command exit code.
+	 */
+	private function purgeAll(PurgeRun $run, array $targets): int {
+		$failures  = $this->purgeEachNamed(run: $run, uuids: $targets['named']);
+		$failures += $this->purgeEachFromJob(run: $run, uuids: array_diff(($targets['fromJob'] ?? []), $targets['named']));
 
 		self::noteDryRun(run: $run);
 
 		return self::exitCode(failures: $failures);
-	}//end execute()
+	}//end purgeAll()
 
 	/**
 	 * 1 when any named object was refused or failed, 0 otherwise.
@@ -377,11 +380,7 @@ class PurgeObjectCommand extends Command {
 		}
 
 		if ($candidate->isArchival() === true) {
-			return sprintf(
-				'schema "%s" declares x-openregister-archival. '
-				. 'Pass --force to purge a legally retained record.',
-				$candidate->label()
-			);
+			return sprintf(self::ARCHIVAL_REFUSAL, $candidate->label());
 		}
 
 		if ($candidate->object->isSoftDeleted() === false) {

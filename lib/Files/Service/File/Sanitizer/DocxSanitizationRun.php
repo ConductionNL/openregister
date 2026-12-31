@@ -44,21 +44,30 @@ final class DocxSanitizationRun {
 	 *
 	 * @var array<string, int>
 	 */
-	private array $counts;
+	private array $counts = [
+		'commentsRemoved' => 0,
+		'trackedChangesAccepted' => 0,
+		'trackedChangesDropped' => 0,
+		'revisionAttributesStripped' => 0,
+		'hyperlinksFlattened' => 0,
+		'metadataFieldsScrubbed' => 0,
+		'customXmlPartsDropped' => 0,
+		'fieldCodesStripped' => 0,
+	];
 
 	/**
 	 * Collected Override PartNames to drop (with leading slash).
 	 *
 	 * @var string[]
 	 */
-	private array $overridePartNames;
+	private array $overridePartNames = [];
 
 	/**
 	 * Collected document.xml.rels Target basenames to drop.
 	 *
 	 * @var string[]
 	 */
-	private array $documentRelTargets;
+	private array $documentRelTargets = [];
 
 	/**
 	 * Constructor.
@@ -70,18 +79,6 @@ final class DocxSanitizationRun {
 	public function __construct(
 		public readonly ZipArchive $zip,
 	) {
-		$this->counts = [
-			'commentsRemoved' => 0,
-			'trackedChangesAccepted' => 0,
-			'trackedChangesDropped' => 0,
-			'revisionAttributesStripped' => 0,
-			'hyperlinksFlattened' => 0,
-			'metadataFieldsScrubbed' => 0,
-			'customXmlPartsDropped' => 0,
-			'fieldCodesStripped' => 0,
-		];
-		$this->overridePartNames = [];
-		$this->documentRelTargets = [];
 	}//end __construct()
 
 	/**

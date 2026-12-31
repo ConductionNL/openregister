@@ -27,12 +27,9 @@ declare(strict_types=1);
 
 namespace OCA\OpenRegister\Service\Edepot;
 
-use DOMDocument;
 use DOMElement;
-use DOMNode;
 use OCA\OpenRegister\Db\ObjectEntity;
 use OCA\OpenRegister\Event\MdtoInformatieobjectSupplementEvent;
-use OCA\OpenRegister\Service\Archival\MdtoElementCatalogue;
 use OCP\EventDispatcher\IEventDispatcher;
 use Psr\Log\LoggerInterface;
 use Throwable;
@@ -44,43 +41,12 @@ use Throwable;
  * the document is validated after each one. A supplement that makes the
  * document invalid is removed again and logged with the app that added it, so
  * one app's mistake never costs the record its export or another app's
- * elements. Validation reads the schema's contents and uses
- * `schemaValidateSource()`, for the reason {@see MdtoXmlGenerator} documents.
+ * elements. The XSD check is {@see MdtoSchemaCheck}, the placement
+ * {@see MdtoSequencePlacement}.
  *
  * @spec openspec/specs/edepot-transfer/spec.md#requirement-an-app-may-add-xsd-valid-elements-to-a-records-mdto-document
  */
 class MdtoSupplements {
-
-	/**
-	 * The informatieobject sequence of MDTO-XML 1.0.1 (objectType, then its extension).
-	 *
-	 * @var list<string>
-	 */
-	public const SEQUENCE = [
-		'identificatie',
-		'naam',
-		'aggregatieniveau',
-		'classificatie',
-		'trefwoord',
-		'omschrijving',
-		'raadpleeglocatie',
-		'dekkingInTijd',
-		'dekkingInRuimte',
-		'taal',
-		'event',
-		'waardering',
-		'bewaartermijn',
-		'informatiecategorie',
-		'isOnderdeelVan',
-		'bevatOnderdeel',
-		'heeftRepresentatie',
-		'aanvullendeMetagegevens',
-		'gerelateerdInformatieobject',
-		'archiefvormer',
-		'betrokkene',
-		'activiteit',
-		'beperkingGebruik',
-	];
 
 	/**
 	 * The elements the XSD allows once; a supplement does not replace the record's own.
@@ -90,24 +56,39 @@ class MdtoSupplements {
 	private const SINGLE = ['aggregatieniveau', 'activiteit'];
 
 	/**
-	 * The vendored schema's contents, read once.
+	 * The XSD validation run after each supplement.
 	 *
-	 * @var string|null
+	 * @var MdtoSchemaCheck
 	 */
-	private ?string $schema = null;
+	private readonly MdtoSchemaCheck $schemaCheck;
+
+	/**
+	 * Where a supplement goes in the informatieobject sequence.
+	 *
+	 * @var MdtoSequencePlacement
+	 */
+	private readonly MdtoSequencePlacement $placement;
+
+	/**
+	 * The XML primitives. Stateless, so this class builds it itself.
+	 *
+	 * @var MdtoDocumentWriter
+	 */
+	private readonly MdtoDocumentWriter $writer;
 
 	/**
 	 * Constructor.
 	 *
 	 * @param IEventDispatcher   $dispatcher The dispatcher the listeners hang on.
-	 * @param MdtoDocumentWriter $writer     The XML primitives.
 	 * @param LoggerInterface    $logger     Where dropped supplements are reported.
 	 */
 	public function __construct(
 		private readonly IEventDispatcher $dispatcher,
-		private readonly MdtoDocumentWriter $writer,
 		private readonly LoggerInterface $logger,
 	) {
+		$this->writer = new MdtoDocumentWriter();
+		$this->schemaCheck = new MdtoSchemaCheck();
+		$this->placement   = new MdtoSequencePlacement();
 	}//end __construct()
 
 	/**
@@ -133,44 +114,65 @@ class MdtoSupplements {
 		}
 
 		foreach ($event->getElements() as $supplement) {
-			$this->applyOne(object: $object, root: $root, supplement: $supplement);
+			$this->applyOne(root: $root, supplement: $supplement + ['uuid' => $object->getUuid()]);
 		}
 	}//end apply()
 
 	/**
 	 * Write one supplement, and take it out again when the document stops validating.
 	 *
-	 * @param ObjectEntity                                                        $object     The record.
-	 * @param DOMElement                                                          $root       The informatieobject element.
-	 * @param array{name: string, value: string|array<string, mixed>, source: string} $supplement The supplement.
+	 * @param DOMElement                                                                           $root       The informatieobject element.
+	 * @param array{name: string, value: string|array<string, mixed>, source: string, uuid: ?string} $supplement The supplement and the record's uuid.
 	 *
 	 * @return void
 	 */
-	private function applyOne(ObjectEntity $object, DOMElement $root, array $supplement): void {
+	private function applyOne(DOMElement $root, array $supplement): void {
 		$name = $supplement['name'];
+		$context = ['element' => $name, 'source' => $supplement['source'], 'uuid' => $supplement['uuid']];
 		if (in_array($name, self::SINGLE, true) === true && $this->hasChild(root: $root, name: $name) === true) {
-			$this->logger->info(
-				'[MdtoSupplements] Kept the record\'s own {element}; the supplement from {source} was not added',
-				['element' => $name, 'source' => $supplement['source'], 'uuid' => $object->getUuid()]
-			);
+			$this->keepOwn(context: $context);
 			return;
 		}
 
 		$element = $this->writer->element(parent: $root, name: $name);
 		$this->fill(element: $element, value: $supplement['value']);
-		$root->insertBefore($element, $this->successor(root: $root, name: $name));
+		$root->insertBefore($element, $this->placement->successor(root: $root, name: $name));
 
-		$errors = $this->schemaErrors(document: $root->ownerDocument);
-		if ($errors === []) {
-			return;
+		$errors = $this->schemaCheck->errors(document: $root->ownerDocument);
+		if ($errors !== []) {
+			$this->drop(element: $element, context: $context + ['errors' => implode('; ', $errors)]);
 		}
+	}//end applyOne()
 
-		$root->removeChild($element);
+	/**
+	 * Log that the record's own element stays and the supplement was not added.
+	 *
+	 * @param array<string, mixed> $context The element, the supplement's source and the record's uuid.
+	 *
+	 * @return void
+	 */
+	private function keepOwn(array $context): void {
+		$this->logger->info(
+			'[MdtoSupplements] Kept the record\'s own {element}; the supplement from {source} was not added',
+			$context
+		);
+	}//end keepOwn()
+
+	/**
+	 * Take a supplement out of the document again and log why.
+	 *
+	 * @param DOMElement           $element The supplement's element, a child of the informatieobject element.
+	 * @param array<string, mixed> $context The element, the supplement's source, the record's uuid and the validation errors.
+	 *
+	 * @return void
+	 */
+	private function drop(DOMElement $element, array $context): void {
+		$element->parentNode?->removeChild($element);
 		$this->logger->warning(
 			'[MdtoSupplements] Dropped the {element} supplement from {source}: the MDTO document would not validate ({errors})',
-			['element' => $name, 'source' => $supplement['source'], 'uuid' => $object->getUuid(), 'errors' => implode('; ', $errors)]
+			$context
 		);
-	}//end applyOne()
+	}//end drop()
 
 	/**
 	 * Fill an element with a text or with child elements, recursively.
@@ -209,41 +211,6 @@ class MdtoSupplements {
 	}//end repetitions()
 
 	/**
-	 * The first child that the XSD puts after an element of this name, or null to append.
-	 *
-	 * @param DOMElement $root The informatieobject element.
-	 * @param string     $name The element being placed.
-	 *
-	 * @return DOMNode|null The node to insert before.
-	 */
-	private function successor(DOMElement $root, string $name): ?DOMNode {
-		$position = array_search($name, self::SEQUENCE, true);
-		foreach ($root->childNodes as $child) {
-			$childPosition = $this->sequencePosition(node: $child);
-			if ($childPosition !== false && $childPosition > $position) {
-				return $child;
-			}
-		}
-
-		return null;
-	}//end successor()
-
-	/**
-	 * Where a child node stands in the informatieobject sequence.
-	 *
-	 * @param DOMNode $node The child node.
-	 *
-	 * @return int|false The position, or false for a non-element or an element outside the sequence.
-	 */
-	private function sequencePosition(DOMNode $node): int|false {
-		if (($node instanceof DOMElement) === false) {
-			return false;
-		}
-
-		return array_search($node->localName, self::SEQUENCE, true);
-	}//end sequencePosition()
-
-	/**
 	 * Whether the informatieobject already holds an element of this name.
 	 *
 	 * @param DOMElement $root The informatieobject element.
@@ -260,59 +227,4 @@ class MdtoSupplements {
 
 		return false;
 	}//end hasChild()
-
-	/**
-	 * Validate the document against the vendored XSD.
-	 *
-	 * @param DOMDocument|null $document The document.
-	 *
-	 * @return list<string> libxml's error lines; empty when valid.
-	 */
-	private function schemaErrors(?DOMDocument $document): array {
-		if ($document === null) {
-			return ['the element is detached from its document'];
-		}
-
-		$previous = libxml_use_internal_errors(true);
-		libxml_clear_errors();
-		$valid  = $document->schemaValidateSource($this->schemaSource());
-		$errors = array_map(static fn (object $error): string => trim($error->message), libxml_get_errors());
-		libxml_clear_errors();
-		libxml_use_internal_errors($previous);
-
-		return $this->failures(valid: $valid, errors: $errors);
-	}//end schemaErrors()
-
-	/**
-	 * The vendored schema's contents, read on first use.
-	 *
-	 * @return string The XSD text.
-	 */
-	private function schemaSource(): string {
-		if ($this->schema === null) {
-			$this->schema = (string)file_get_contents(MdtoElementCatalogue::XSD_PATH);
-		}
-
-		return $this->schema;
-	}//end schemaSource()
-
-	/**
-	 * The error lines of a validation: none when valid, and never none when invalid.
-	 *
-	 * @param bool         $valid  What schemaValidateSource returned.
-	 * @param list<string> $errors libxml's error lines.
-	 *
-	 * @return list<string> The errors; empty when valid.
-	 */
-	private function failures(bool $valid, array $errors): array {
-		if ($valid === true) {
-			return [];
-		}
-
-		if ($errors === []) {
-			return ['schemaValidateSource returned false without an error'];
-		}
-
-		return $errors;
-	}//end failures()
 }//end class

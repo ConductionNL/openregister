@@ -20,15 +20,15 @@ use OCA\OpenRegister\Kernel\Contracts\Value\DestructionQuery;
 use OCA\OpenRegister\Kernel\Contracts\Core\DestructionLogInterface;
 use OCA\OpenRegister\Db\MagicMapper\DeletedFilter;
 use OCA\OpenRegister\Service\Deletion\DeletedObjectAuthorizerInterface;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 
-/**
- * @covers \OCA\OpenRegister\Controller\Support\DestroyedTombstones
- * @uses \OCA\OpenRegister\Db\AuditTrail
- * @uses \OCA\OpenRegister\Kernel\Contracts\Value\DestructionQuery
- * @uses \OCA\OpenRegister\Db\MagicMapper\DeletedFilter
- */
+#[CoversClass(\OCA\OpenRegister\Controller\Support\DestroyedTombstones::class)]
+#[UsesClass(\OCA\OpenRegister\Db\AuditTrail::class)]
+#[UsesClass(\OCA\OpenRegister\Kernel\Contracts\Value\DestructionQuery::class)]
+#[UsesClass(\OCA\OpenRegister\Db\MagicMapper\DeletedFilter::class)]
 class DestroyedTombstonesTest extends TestCase {
 
 	private DestructionLogInterface&MockObject $mapper;

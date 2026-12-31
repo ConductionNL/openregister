@@ -13,14 +13,14 @@ namespace OCA\OpenRegister\Tests\Unit\Service\Search;
 
 use OCA\OpenRegister\Exception\SearchTermSyntaxException;
 use OCA\OpenRegister\Service\Search\SearchTermParser;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 
-/**
- * @covers \OCA\OpenRegister\Service\Search\SearchTermParser
- * @uses   \OCA\OpenRegister\Exception\SearchTermSyntaxException
- * @uses   \OCA\OpenRegister\Service\Search\TokenizeRun
- * @uses   \OCA\OpenRegister\Service\Search\SearchTermNode
- */
+#[CoversClass(\OCA\OpenRegister\Service\Search\SearchTermParser::class)]
+#[UsesClass(\OCA\OpenRegister\Exception\SearchTermSyntaxException::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Search\TokenizeRun::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Search\SearchTermNode::class)]
 final class SearchTermParserEmptyPhraseTest extends TestCase {
 
 	/**

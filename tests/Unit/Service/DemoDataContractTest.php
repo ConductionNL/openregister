@@ -59,6 +59,6 @@ class DemoDataContractTest extends TestCase {
 
 		$this->assertSame('OCA\\OpenRegister\\Kernel\\Contracts\\Core', $contract->getNamespaceName());
 		$this->assertSame(['install', 'listChoices'], $names);
-		$this->assertSame(DemoDataService::class, ContractBindings::BINDINGS[DemoDataServiceInterface::class] ?? null);
+		$this->assertSame(DemoDataService::class, ContractBindings::bindings()[DemoDataServiceInterface::class] ?? null);
 	}//end testTheContractIsACoreContractBoundToTheService()
 }//end class

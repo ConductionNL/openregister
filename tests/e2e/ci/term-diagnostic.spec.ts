@@ -1,4 +1,4 @@
-/*
+/*!
  * SPDX-FileCopyrightText: 2026 Conduction B.V.
  * SPDX-License-Identifier: EUPL-1.2
  *
@@ -17,6 +17,7 @@
  * and shows the walk the engine computes. HERMETIC: it reads the shipped
  * `nl-national` calendar and creates nothing.
  */
+
 import { expect, test } from '@playwright/test'
 import * as path from 'path'
 

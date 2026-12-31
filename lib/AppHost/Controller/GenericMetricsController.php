@@ -57,7 +57,7 @@ use OCP\IRequest;
  *
  * @psalm-suppress UnusedClass
  *
- * @spec openspec/changes/apphost-observability-engine/tasks.md#task-3.8
+ * @spec openspec/specs/apphost-observability/spec.md
  */
 class GenericMetricsController extends Controller {
 	/**

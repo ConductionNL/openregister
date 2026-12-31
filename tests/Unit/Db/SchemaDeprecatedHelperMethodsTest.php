@@ -17,6 +17,8 @@ use OCA\OpenRegister\Db\Schema;
 use OCA\OpenRegister\Db\Schema\VocabularyEntries;
 use OCA\OpenRegister\Kernel\Contracts\SchemaInterface;
 use OCA\OpenRegister\Service\Schemas\UniqueConstraintEvaluator;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 
@@ -24,13 +26,12 @@ use PHPUnit\Framework\TestCase;
  * `getUpsertKeys()`, `getLinkRoles()`, `getPartyKinds()` and `declaredActionNames()` are removed
  * (functional-areas-depend-in-one-direction 2.1), and so is `validateAuthorization()`: the Core
  * `ConfigurationCheck` validates the authorization block when the schema is written.
- *
- * @covers \OCA\OpenRegister\Db\Schema
- * @covers \OCA\OpenRegister\Service\Schemas\UniqueConstraintEvaluator
- * @uses   \OCA\OpenRegister\Db\Schema\VocabularyEntries
- * @uses \OCA\OpenRegister\Db\Schema\ConfigurationEntryRules
- * @uses \OCA\OpenRegister\Db\Schema\ConfigurationValidator
  */
+#[CoversClass(\OCA\OpenRegister\Db\Schema::class)]
+#[CoversClass(\OCA\OpenRegister\Service\Schemas\UniqueConstraintEvaluator::class)]
+#[UsesClass(\OCA\OpenRegister\Db\Schema\VocabularyEntries::class)]
+#[UsesClass(\OCA\OpenRegister\Db\Schema\ConfigurationEntryRules::class)]
+#[UsesClass(\OCA\OpenRegister\Db\Schema\ConfigurationValidator::class)]
 final class SchemaDeprecatedHelperMethodsTest extends TestCase {
 
 	/**

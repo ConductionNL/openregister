@@ -47,7 +47,6 @@ re-opened. A further attempt at the same approval SHALL open a NEW sequence.
 - **THEN** three tasks MUST exist
 - **AND** exactly one of them, at the first position, MUST be enabled
 - **AND** the other two MUST be non-terminal and not enabled
-- @e2e exclude no screen of its own; asserted by phpunit:Service\Task\TaskSequenceServiceTest::testProvisioningCreatesEveryPositionAndEnablesOnlyTheFirst
 
 #### Scenario: An approving decision enables the next position in the same request
 
@@ -55,7 +54,6 @@ re-opened. A further attempt at the same approval SHALL open a NEW sequence.
 - **WHEN** that task is completed with an approving outcome
 - **THEN** the second position MUST be enabled before the completing request returns
 - **AND** the third position MUST still not be enabled
-- @e2e exclude covered by tests/Unit/Service/Task/TaskSequenceServiceTest.php::testAnApprovingDecisionEnablesTheNextPositionInTheSameCall (phpunit)
 
 #### Scenario: The last approving decision completes the sequence
 
@@ -63,7 +61,6 @@ re-opened. A further attempt at the same approval SHALL open a NEW sequence.
 - **WHEN** that task is completed with an approving outcome
 - **THEN** the sequence MUST become terminal with an approving outcome
 - **AND** no further position MUST be enabled
-- @e2e exclude behaviour with no screen of its own, asserted by the unit test named after this scenario; asserted by phpunit:Service\Task\TaskSequenceServiceTest::testTheLastApprovingDecisionCompletesTheSequenceAndDispatches
 
 #### Scenario: A sequence with no run is first-class
 
@@ -174,7 +171,6 @@ system identity, and the sequence SHALL NOT auto-advance past it.
 - **GIVEN** a running sequence whose enabled position names a role group
 - **WHEN** a user is added to that group after the sequence was provisioned
 - **THEN** that user MUST be able to decide the enabled task
-- @e2e exclude a decision guard with no screen of its own; asserted by phpunit:Service\Flow\UserTaskResolutionEvidenceTest::testAMemberAddedAfterTheAskMayDecide (a person removed: testAFormerMemberIsRefusedWhileStillInTheRecord)
 
 #### Scenario: An empty role assigns nobody and advances nothing
 

@@ -62,14 +62,9 @@ final class DmnRoundTripCopy {
 	 * @spec openspec/specs/decision-table-dmn-interchange/spec.md#requirement-dmn-import-takes-the-subset-the-evaluator-runs-and-refuses-the-rest-by-name-req-dmnx-002
 	 */
 	public function read(DOMElement $extension): ?array {
-		foreach ($this->dom->children(parent: $extension) as $child) {
-			if ($child->namespaceURI !== DmnExport::NS_EXTENSION || $child->localName !== 'table') {
-				continue;
-			}
-
-			try {
-				$copy = json_decode((string)$child->textContent, true, 64, JSON_THROW_ON_ERROR);
-			} catch (JsonException) {
+		foreach ($this->tableCopies(extension: $extension) as $child) {
+			[$decoded, $copy] = self::decoded(child: $child);
+			if ($decoded === false) {
 				return null;
 			}
 
@@ -80,6 +75,54 @@ final class DmnRoundTripCopy {
 
 		return null;
 	}//end read()
+
+	/**
+	 * The elements inside `extensionElements` that are OpenRegister's own copy of the table, in document order.
+	 *
+	 * @param DOMElement $extension The extension elements.
+	 *
+	 * @return list<DOMElement> The copy elements.
+	 *
+	 * @spec openspec/specs/decision-table-dmn-interchange/spec.md#requirement-dmn-import-takes-the-subset-the-evaluator-runs-and-refuses-the-rest-by-name-req-dmnx-002
+	 */
+	private function tableCopies(DOMElement $extension): array {
+		return array_values(
+			array_filter(
+				$this->dom->children(parent: $extension),
+				static fn (DOMElement $child): bool => self::isTableCopy(child: $child)
+			)
+		);
+	}//end tableCopies()
+
+	/**
+	 * Whether an extension element is OpenRegister's own copy of the table.
+	 *
+	 * @param DOMElement $child An element inside `extensionElements`.
+	 *
+	 * @return bool True for a `table` element in the OpenRegister extension namespace.
+	 *
+	 * @spec openspec/specs/decision-table-dmn-interchange/spec.md#requirement-dmn-import-takes-the-subset-the-evaluator-runs-and-refuses-the-rest-by-name-req-dmnx-002
+	 */
+	private static function isTableCopy(DOMElement $child): bool {
+		return $child->namespaceURI === DmnExport::NS_EXTENSION && $child->localName === 'table';
+	}//end isTableCopy()
+
+	/**
+	 * The JSON inside a copy element, and whether it decoded at all.
+	 *
+	 * @param DOMElement $child The copy element.
+	 *
+	 * @return array{0: bool, 1: mixed} False and null when the text is not JSON, else true and the value.
+	 *
+	 * @spec openspec/specs/decision-table-dmn-interchange/spec.md#requirement-dmn-import-takes-the-subset-the-evaluator-runs-and-refuses-the-rest-by-name-req-dmnx-002
+	 */
+	private static function decoded(DOMElement $child): array {
+		try {
+			return [true, json_decode((string)$child->textContent, true, 64, JSON_THROW_ON_ERROR)];
+		} catch (JsonException) {
+			return [false, null];
+		}
+	}//end decoded()
 
 	/**
 	 * Whether the decision in the file is still the one its copy exports to.
@@ -98,17 +141,31 @@ final class DmnRoundTripCopy {
 			return false;
 		}
 
+		$exported = $this->decisionIn(xml: $xml);
+		return $exported !== null && $this->canonical(decision: $exported) === $this->canonical(decision: $decision);
+	}//end matches()
+
+	/**
+	 * The decision in an exported DMN document, parsed without layout whitespace.
+	 *
+	 * @param string $xml The exported document.
+	 *
+	 * @return DOMElement|null The decision, or null when the document holds none.
+	 *
+	 * @spec openspec/specs/decision-table-dmn-interchange/spec.md#requirement-dmn-import-takes-the-subset-the-evaluator-runs-and-refuses-the-rest-by-name-req-dmnx-002
+	 */
+	private function decisionIn(string $xml): ?DOMElement {
 		$doc = new DOMDocument();
 		$doc->preserveWhiteSpace = false;
 		$doc->loadXML($xml, LIBXML_NONET);
 		foreach ($this->dom->children(parent: $doc->documentElement) as $child) {
 			if ($child->localName === 'decision') {
-				return $this->canonical(decision: $child) === $this->canonical(decision: $decision);
+				return $child;
 			}
 		}
 
-		return false;
-	}//end matches()
+		return null;
+	}//end decisionIn()
 
 	/**
 	 * Id, name, description and the exclusive C14N of the decision table.

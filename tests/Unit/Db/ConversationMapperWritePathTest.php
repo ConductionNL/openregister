@@ -34,19 +34,20 @@ use OCP\AppFramework\Db\DoesNotExistException;
 use OCP\DB\QueryBuilder\IQueryBuilder;
 use OCP\EventDispatcher\IEventDispatcher;
 use OCP\IDBConnection;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 
 /**
  * The conversation lookups and writes.
- *
- * @covers \OCA\OpenRegister\Mcp\Db\ConversationMapper
- * @uses   \OCA\OpenRegister\Mcp\Db\Conversation
- * @uses   \OCA\OpenRegister\Mcp\Db\ConversationColumns
- * @uses   \OCA\OpenRegister\Event\AbstractConversationEvent
- * @uses   \OCA\OpenRegister\Event\ConversationUpdatedEvent
- * @uses   \OCA\OpenRegister\Kernel\Contracts\Value\NewConversation
- * @uses \OCA\OpenRegister\AppInfo\ClassAliasMap
  */
+#[CoversClass(\OCA\OpenRegister\Mcp\Db\ConversationMapper::class)]
+#[UsesClass(\OCA\OpenRegister\Mcp\Db\Conversation::class)]
+#[UsesClass(\OCA\OpenRegister\Mcp\Db\ConversationColumns::class)]
+#[UsesClass(\OCA\OpenRegister\Event\AbstractConversationEvent::class)]
+#[UsesClass(\OCA\OpenRegister\Event\ConversationUpdatedEvent::class)]
+#[UsesClass(\OCA\OpenRegister\Kernel\Contracts\Value\NewConversation::class)]
+#[UsesClass(\OCA\OpenRegister\AppInfo\ClassAliasMap::class)]
 class ConversationMapperWritePathTest extends TestCase {
 	use RecordingQueryBuilderTrait;
 

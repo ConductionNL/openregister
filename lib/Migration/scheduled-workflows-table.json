@@ -1,0 +1,97 @@
+{
+    "columns": {
+        "id": [
+            "bigint",
+            {
+                "autoincrement": true,
+                "notnull": true
+            }
+        ],
+        "uuid": [
+            "string",
+            {
+                "notnull": true,
+                "length": 36
+            }
+        ],
+        "name": [
+            "string",
+            {
+                "notnull": true,
+                "length": 255
+            }
+        ],
+        "engine": [
+            "string",
+            {
+                "notnull": true,
+                "length": 50
+            }
+        ],
+        "workflow_id": [
+            "string",
+            {
+                "notnull": true,
+                "length": 255
+            }
+        ],
+        "register_id": [
+            "bigint",
+            {
+                "notnull": false
+            }
+        ],
+        "schema_id": [
+            "bigint",
+            {
+                "notnull": false
+            }
+        ],
+        "interval_sec": [
+            "integer",
+            {
+                "notnull": true,
+                "default": 86400
+            }
+        ],
+        "enabled": [
+            "boolean",
+            {
+                "notnull": true,
+                "default": true
+            }
+        ],
+        "payload": [
+            "text",
+            {
+                "notnull": false
+            }
+        ],
+        "last_run": [
+            "datetime",
+            {
+                "notnull": false
+            }
+        ],
+        "last_status": [
+            "string",
+            {
+                "notnull": false,
+                "length": 20
+            }
+        ],
+        "created": [
+            "datetime",
+            {
+                "notnull": true
+            }
+        ],
+        "updated": [
+            "datetime",
+            {
+                "notnull": true
+            }
+        ]
+    },
+    "indexes": {}
+}

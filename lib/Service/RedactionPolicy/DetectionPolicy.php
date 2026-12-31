@@ -17,7 +17,7 @@
  *
  * @link https://OpenRegister.app
  *
- * @spec openspec/changes/archive/2026-12-05-redaction-policy-as-data/tasks.md#task-2.2
+ * @spec openspec/specs/redaction-policy/spec.md
  */
 
 declare(strict_types=1);
@@ -52,7 +52,7 @@ use Psr\Log\LoggerInterface;
  * Positions of an added detection are byte offsets into the text, as the
  * regex detector reports them.
  *
- * @spec openspec/changes/archive/2026-12-05-redaction-policy-as-data/specs/redaction-policy/spec.md#REQ-RPD-001
+ * @spec openspec/specs/redaction-policy/spec.md#REQ-RPD-001
  */
 class DetectionPolicy implements DetectionPolicyInterface {
 
@@ -111,33 +111,33 @@ class DetectionPolicy implements DetectionPolicyInterface {
 	 *
 	 * @return array<int, array<string, mixed>> The detections, the added ones last, a match under `policyMatch`.
 	 *
-	 * @spec openspec/changes/archive/2026-12-05-redaction-policy-as-data/specs/redaction-policy/spec.md#REQ-RPD-001
+	 * @spec openspec/specs/redaction-policy/spec.md#REQ-RPD-001
 	 */
 	#[\Override]
 	public function apply(array $detected, string $text, ?string $requestRef=null): array {
-		$index    = $this->cache->index();
-		$detected = array_values($detected);
-		$detected = array_merge($detected, $this->patternDetections(text: $text, detected: $detected));
-		$detected = array_merge(
+		$lookup      = new PolicyLookup(index: $this->cache->index(), requestRef: $requestRef);
+		$detected    = array_values($detected);
+		$detected    = array_merge($detected, $this->patternDetections(text: $text, detected: $detected));
+		$occurrences = $this->matcher->findAlwaysTerms(index: $lookup->index, text: $text, requestRef: $requestRef);
+		$detected    = array_merge(
 			$detected,
-			$this->missedAlwaysTerms(index: $index, text: $text, detected: $detected, requestRef: $requestRef)
+			self::uncovered(candidates: self::alwaysTermDetections(occurrences: $occurrences, text: $text), detected: $detected)
 		);
 
-		return $this->attachMatches(index: $index, detected: $detected, requestRef: $requestRef);
+		return $this->attachMatches(lookup: $lookup, detected: $detected);
 	}//end apply()
 
 	/**
 	 * Attach the matching rule, under `policyMatch`, to every detection that matches one.
 	 *
-	 * @param PolicyIndex                      $index      The term lists.
-	 * @param array<int, array<string, mixed>> $detected   The detections, the added ones included.
-	 * @param string|null                      $requestRef The request of the call.
+	 * @param PolicyLookup                     $lookup   The term lists and the request of the call.
+	 * @param array<int, array<string, mixed>> $detected The detections, the added ones included.
 	 *
 	 * @return array<int, array<string, mixed>> The detections, a match under `policyMatch`.
 	 */
-	private function attachMatches(PolicyIndex $index, array $detected, ?string $requestRef): array {
+	private function attachMatches(PolicyLookup $lookup, array $detected): array {
 		foreach ($detected as $position => $detection) {
-			$match = $this->matchDetection(index: $index, detection: $detection, requestRef: $requestRef);
+			$match = $this->matchDetection(lookup: $lookup, detection: $detection);
 			if ($match !== null) {
 				$detected[$position]['policyMatch'] = self::policyMatchOf(match: $match);
 			}
@@ -173,17 +173,17 @@ class DetectionPolicy implements DetectionPolicyInterface {
 	 *
 	 * @return array<int, array<string, mixed>> Detections in the method's shape, with `detectionMethod` and `bases`.
 	 *
-	 * @spec openspec/changes/archive/2026-12-05-redaction-policy-as-data/specs/redaction-policy/spec.md#requirement-an-officers-own-pattern-runs-beside-the-model-req-rpd-004
+	 * @spec openspec/specs/redaction-policy/spec.md#requirement-an-officers-own-pattern-runs-beside-the-model-req-rpd-004
 	 */
 	private function patternDetections(string $text, array $detected): array {
 		$added = [];
 		foreach ($this->patternFindings(text: $text) as $found) {
-			$type = strtoupper($found['entityType']);
-			if (self::isCovered(start: $found['start'], end: $found['end'], detected: array_merge($detected, $added), type: $type) === true) {
+			$detection = self::patternDetection(found: $found, type: strtoupper($found['entityType']));
+			if (self::isCoveredBySameType(span: $detection, detected: array_merge($detected, $added)) === true) {
 				continue;
 			}
 
-			$added[] = self::patternDetection(found: $found, type: $type);
+			$added[] = $detection;
 		}
 
 		return $added;
@@ -252,29 +252,42 @@ class DetectionPolicy implements DetectionPolicyInterface {
 	}//end patternDetection()
 
 	/**
-	 * The always-term occurrences in the text that no detection covers, as detections.
+	 * The always-term occurrences in the text, as detections.
 	 *
-	 * @param PolicyIndex                      $index      The term lists.
-	 * @param string                           $text       The text.
-	 * @param array<int, array<string, mixed>> $detected   The method's detections.
-	 * @param string|null                      $requestRef The request of the call.
+	 * @param array<int, array<string, mixed>> $occurrences The always-term occurrences the matcher found in the text.
+	 * @param string                           $text        The text.
 	 *
-	 * @return array<int, array<string, mixed>>
+	 * @return array<int, array<string, mixed>> The detections, in the occurrences' order.
 	 *
-	 * @spec openspec/changes/archive/2026-12-05-redaction-policy-as-data/specs/redaction-policy/spec.md#REQ-RPD-001
+	 * @spec openspec/specs/redaction-policy/spec.md#REQ-RPD-001
 	 */
-	private function missedAlwaysTerms(PolicyIndex $index, string $text, array $detected, ?string $requestRef): array {
+	private static function alwaysTermDetections(array $occurrences, string $text): array {
+		return array_map(
+			static fn (array $occurrence): array => self::alwaysTermDetection(occurrence: $occurrence, text: $text),
+			array_values($occurrences)
+		);
+	}//end alwaysTermDetections()
+
+	/**
+	 * The candidates that no detection covers, each checked against the detections and the candidates added before it.
+	 *
+	 * @param array<int, array<string, mixed>> $candidates The candidate detections.
+	 * @param array<int, array<string, mixed>> $detected   The detections already there.
+	 *
+	 * @return array<int, array<string, mixed>> The candidates to add.
+	 *
+	 * @spec openspec/specs/redaction-policy/spec.md#REQ-RPD-001
+	 */
+	private static function uncovered(array $candidates, array $detected): array {
 		$added = [];
-		foreach ($this->matcher->findAlwaysTerms(index: $index, text: $text, requestRef: $requestRef) as $occurrence) {
-			$detection = self::alwaysTermDetection(occurrence: $occurrence, text: $text);
-			$covered   = self::isCovered(start: $detection['position_start'], end: $detection['position_end'], detected: array_merge($detected, $added));
-			if ($covered === false) {
-				$added[] = $detection;
+		foreach ($candidates as $candidate) {
+			if (self::isCovered(span: $candidate, detected: array_merge($detected, $added)) === false) {
+				$added[] = $candidate;
 			}
 		}
 
 		return $added;
-	}//end missedAlwaysTerms()
+	}//end uncovered()
 
 	/**
 	 * An always-term occurrence as a detection, its character offsets turned into byte offsets.
@@ -297,24 +310,16 @@ class DetectionPolicy implements DetectionPolicyInterface {
 	}//end alwaysTermDetection()
 
 	/**
-	 * Whether a span overlaps a detection already there (of that type, when one is named).
+	 * Whether a span overlaps a detection already there, of any type.
 	 *
-	 * @param int                              $start    The first byte of the span.
-	 * @param int                              $end      The byte after the span.
+	 * @param array<string, mixed>             $span     The candidate detection (`position_start`, and the byte after it, `position_end`).
 	 * @param array<int, array<string, mixed>> $detected The detections.
-	 * @param string|null                      $type     Only detections of this type count; any type when null.
 	 *
 	 * @return bool
 	 */
-	private static function isCovered(int $start, int $end, array $detected, ?string $type=null): bool {
+	private static function isCovered(array $span, array $detected): bool {
 		foreach ($detected as $detection) {
-			if ($type !== null && strtoupper((string) ($detection['type'] ?? '')) !== $type) {
-				continue;
-			}
-
-			$from  = (int) ($detection['position_start'] ?? -1);
-			$until = (int) ($detection['position_end'] ?? -1);
-			if ($from < $end && $until > $start) {
+			if (self::overlaps(span: $span, detection: $detection) === true) {
 				return true;
 			}
 		}
@@ -323,23 +328,66 @@ class DetectionPolicy implements DetectionPolicyInterface {
 	}//end isCovered()
 
 	/**
+	 * Whether a span overlaps a detection already there of the span's own type.
+	 *
+	 * @param array<string, mixed>             $span     The candidate detection, its `type` upper case.
+	 * @param array<int, array<string, mixed>> $detected The detections.
+	 *
+	 * @return bool
+	 */
+	private static function isCoveredBySameType(array $span, array $detected): bool {
+		$type = (string) $span['type'];
+
+		return self::isCovered(
+			span: $span,
+			detected: array_filter($detected, static fn (array $detection): bool => self::isOfType(detection: $detection, type: $type))
+		);
+	}//end isCoveredBySameType()
+
+	/**
+	 * Whether a span and a detection share at least one byte.
+	 *
+	 * @param array<string, mixed> $span      The candidate detection (`position_start`, and the byte after it, `position_end`).
+	 * @param array<string, mixed> $detection A detection; one without offsets overlaps nothing.
+	 *
+	 * @return bool
+	 */
+	private static function overlaps(array $span, array $detection): bool {
+		$from  = (int) ($detection['position_start'] ?? -1);
+		$until = (int) ($detection['position_end'] ?? -1);
+
+		return $from < (int) $span['position_end'] && $until > (int) $span['position_start'];
+	}//end overlaps()
+
+	/**
+	 * Whether a detection is of the named type, whatever case the detection writes it in.
+	 *
+	 * @param array<string, mixed> $detection The detection.
+	 * @param string               $type      The upper-case type.
+	 *
+	 * @return bool True when the detection counts for the type.
+	 */
+	private static function isOfType(array $detection, string $type): bool {
+		return strtoupper((string) ($detection['type'] ?? '')) === $type;
+	}//end isOfType()
+
+	/**
 	 * The rule a detection matches, under its own type name or the alias a rule may use.
 	 *
-	 * @param PolicyIndex          $index      The term lists.
-	 * @param array<string, mixed> $detection  The detection.
-	 * @param string|null          $requestRef The request of the call.
+	 * @param PolicyLookup         $lookup    The term lists and the request of the call.
+	 * @param array<string, mixed> $detection The detection.
 	 *
 	 * @return PolicyMatch|null
 	 */
-	private function matchDetection(PolicyIndex $index, array $detection, ?string $requestRef): ?PolicyMatch {
+	private function matchDetection(PolicyLookup $lookup, array $detection): PolicyMatch|null {
 		$type        = strtoupper((string) ($detection['type'] ?? ''));
 		$value       = (string) ($detection['value'] ?? '');
 		$identifiers = self::identifiers(type: $type, value: $value);
 
 		foreach (self::typeNames(type: $type) as $entityType) {
 			$match = $this->matcher->match(
-				index: $index,
-				detection: new TermDetection(text: $value, entityType: $entityType, identifiers: $identifiers, requestRef: $requestRef)
+				index: $lookup->index,
+				detection: new TermDetection(text: $value, entityType: $entityType, identifiers: $identifiers, requestRef: $lookup->requestRef)
 			);
 			if ($match !== null) {
 				return $match;
