@@ -56,3 +56,21 @@ A grouped section with `years` and `metrics` can carry a balance from one period
 - Figures are the section's `metrics`, by their `as`. A field of the group, such as a reserve's floor, enters as a metric over that field (`max` of `floor`).
 - A `carry` without `years`, a `carry` or a flag naming a figure that is not one of the section's metrics, a flag without a name, left or right, and an unknown `op` are refused before anything is read, so a typo in a flag is an error rather than a column that is always false.
 - `carry` and `flags` need the section's own `metrics`. They are refused on a section without them, on a pivot (`columnBy`) and with `missingFromPeriod`, where there is no metrics table for them to work on.
+
+## A template without a date window
+
+Some objects have no date of their own. A ledger line, for example, belongs to a fiscal period through a `periodId`, while its posting date sits on its transaction. Set `dateField` to `none` and the render applies no date window: every object the filters and the reader's rights select is counted, whatever its creation date.
+
+```json
+{
+  "name": "Trial balance",
+  "dateField": "none",
+  "parameters": [{ "name": "periodId", "required": true }],
+  "dataSource": { "register": "books", "schema": "line", "filters": { "periodId": { "$param": "periodId" } } },
+  "sections": [{ "key": "accounts", "type": "grouped", "groupBy": "account", "metric": "sum", "field": "amount" }]
+}
+```
+
+A section can also set `dateField: none` for itself. A render still names a year or a date range, as every render does, and a schedule still stores its period; neither narrows what such a template counts.
+
+Options that need a date are refused before anything is read: `compareWithPreviousPeriod`, `compareWithPreviousYear`, `years`, `interval` and a `series` section.
