@@ -2006,3 +2006,5 @@ pat-check jc as=juanclaude-conduction expected=juanclaude-conduction pat=present
 - 2026-12-31T03:55:07Z jc-8 run-end 44m reason:other: 45-minute run used stories:ConductionNL/openregister#16959,ConductionNL/learniq#4457
 2026-12-31T03:51:38Z jc-7 end ConductionNL/openregister#16959 PR #22909 (5 service units under the size bound); reviews: portaliq#6007 CHANGES (l10n 4 peer conflict, waits on nextcloud-vue#3713), shillinq#5271 FIXED, pipelinq#6713 APPROVE, integriq#6113 FIXED, thematiq#4473 APPROVE (opened thematiq#4476), thematiq#4477 APPROVE
 - 2026-12-31T03:51:38Z jc-7 run-end 43m reason:other: 45-minute run used stories:ConductionNL/openregister#16959,ConductionNL/openregister#22205
+- 2026-12-31T03:56:57Z jc-5 start
+pat-check jc as=juanclaude-conduction expected=juanclaude-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
