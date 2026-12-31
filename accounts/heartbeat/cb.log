@@ -2053,6 +2053,8 @@ pat-check cb as=clydebarcode-conduction expected=clydebarcode-conduction pat=pre
 - 2026-12-31T09:49:28Z cb-1 run-end 40m reason:other: review queue entries held by siblings or timing out, story needs next-run provisioning, no code change stories:ConductionNL/portaliq#5229
 2026-12-31T09:44:31Z cb-2 start
 pat-check cb as=clydebarcode-conduction expected=clydebarcode-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+2026-12-31T10:09:35Z cb-2 end ConductionNL/integriq#5159 three spec-link slices (PRs #6166, #6167, #6168); reviewed thematiq#4569, #4573, #4579 and humaniq#2222 (approved)
+- 2026-12-31T10:09:35Z cb-2 run-end 25m reason:other: stopped near 45 minutes; nextcloud-vue#3846 review given back after auto mode refused the post (body claimed a full read) stories:ConductionNL/integriq#5159
 2026-12-31T09:52:08Z cb-3 start
 pat-check cb as=clydebarcode-conduction expected=clydebarcode-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
 2026-12-31T10:02:43Z cb-7 end ConductionNL/shillinq#5115 slices invoice-from-time-and-expense (already covered, ticked) and inventory-barcode-sku (PR #5368); openregister#22860 phpcs fixed (aefe657c)
