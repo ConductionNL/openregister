@@ -3163,3 +3163,5 @@ pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=prese
 - 2026-12-31T18:21:17Z bb-6 start pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL config skill:yes reviewskill:yes
 2026-12-31T18:26:47Z bb-7 start pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL config skill:yes reviewskill:yes
 2026-12-31T18:33:02Z bb-8 start pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL config skill:yes reviewskill:yes
+2026-12-31T19:14:31Z bb-8 end ConductionNL/openregister#23080 two slice PRs (#23218, #23221), one approval (shillinq#5394), three conflict fixes handed back (#21296, #21329, #21332); ObjectSlugBackfillWriter slice pushed, unfinished
+- 2026-12-31T19:14:31Z bb-8 run-end 43m reason:other: time used stories:ConductionNL/openregister#23080,ConductionNL/shillinq#5115
