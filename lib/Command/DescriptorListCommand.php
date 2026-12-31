@@ -399,8 +399,9 @@ class DescriptorListCommand extends Command {
 		}
 
 		$line = sprintf('  %-22s %-24s %-9s %s', $row['appId'], $row['slug'], $row['state'], $versions);
-		if (($row['missingSchemas'] ?? []) !== []) {
-			$line .= sprintf(' · missing schemas: %s', implode(', ', $row['missingSchemas']));
+		$missing = (array)($row['missingSchemas'] ?? []);
+		if ($missing !== []) {
+			$line .= sprintf(' · missing schemas: %s', implode(', ', array_map('strval', $missing)));
 		}
 
 		$tag  = (self::STATE_TAGS[$row['state']] ?? null);

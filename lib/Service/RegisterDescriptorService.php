@@ -184,7 +184,11 @@ class RegisterDescriptorService implements RegisterDescriptorServiceInterface {
 			}
 		}
 
-		return RegisterSchemaCompleteness::shippedSlugs(document: $data);
+		if ($this->completeness === null) {
+			return [];
+		}
+
+		return $this->completeness->shippedSlugs(document: $data);
 	}//end shippedSchemas()
 
 	/**

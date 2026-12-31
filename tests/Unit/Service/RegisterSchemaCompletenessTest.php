@@ -22,6 +22,7 @@ declare(strict_types=1);
 
 namespace OCA\OpenRegister\Tests\Unit\Service;
 
+use OCA\OpenRegister\Kernel\Contracts\Core\RegisterSchemaCatalogInterface;
 use OCA\OpenRegister\Service\RegisterSchemaCompleteness;
 use PHPUnit\Framework\TestCase;
 
@@ -32,10 +33,14 @@ use PHPUnit\Framework\TestCase;
  */
 class RegisterSchemaCompletenessTest extends TestCase {
 
+	private function completeness(): RegisterSchemaCompleteness {
+		return new RegisterSchemaCompleteness(catalog: $this->createMock(RegisterSchemaCatalogInterface::class));
+	}
+
 	public function testAListedSchemaIsShipped(): void {
 		$document = ['components' => ['registers' => ['One' => ['slug' => 'one', 'schemas' => ['a', 'b']], 'two' => ['schemas' => ['c']]]]];
 
-		$this->assertSame(['one' => ['a', 'b'], 'two' => ['c']], RegisterSchemaCompleteness::shippedSlugs(document: $document));
+		$this->assertSame(['one' => ['a', 'b'], 'two' => ['c']], $this->completeness()->shippedSlugs(document: $document));
 	}
 
 	public function testASingleRegisterAlsoShipsEverySchemaTheDocumentDefines(): void {
@@ -46,7 +51,7 @@ class RegisterSchemaCompletenessTest extends TestCase {
 			],
 		];
 
-		$this->assertSame(['crm' => ['lead', 'ticket', 'plain']], RegisterSchemaCompleteness::shippedSlugs(document: $document));
+		$this->assertSame(['crm' => ['lead', 'ticket', 'plain']], $this->completeness()->shippedSlugs(document: $document));
 	}
 
 	public function testSchemasOfAMultiRegisterDocumentAreNotGuessedPerRegister(): void {
@@ -57,10 +62,10 @@ class RegisterSchemaCompletenessTest extends TestCase {
 			],
 		];
 
-		$this->assertSame(['one' => ['a'], 'two' => []], RegisterSchemaCompleteness::shippedSlugs(document: $document));
+		$this->assertSame(['one' => ['a'], 'two' => []], $this->completeness()->shippedSlugs(document: $document));
 	}
 
 	public function testADocumentWithoutRegistersShipsNothing(): void {
-		$this->assertSame([], RegisterSchemaCompleteness::shippedSlugs(document: []));
+		$this->assertSame([], $this->completeness()->shippedSlugs(document: []));
 	}
 }

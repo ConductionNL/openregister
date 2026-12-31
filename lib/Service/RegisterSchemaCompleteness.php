@@ -61,9 +61,9 @@ final class RegisterSchemaCompleteness {
 	 *
 	 * @spec openspec/specs/register-descriptor-admin/spec.md
 	 */
-	public static function shippedSlugs(array $document): array {
+	public function shippedSlugs(array $document): array {
 		$registers = (array)($document['components']['registers'] ?? []);
-		$defined   = self::definedSlugs(document: $document);
+		$defined   = $this->definedSlugs(document: $document);
 		$shipped   = [];
 		foreach ($registers as $key => $register) {
 			$slug = (string)$key;
@@ -100,7 +100,7 @@ final class RegisterSchemaCompleteness {
 	 *
 	 * @return array<int, string> The slugs.
 	 */
-	private static function definedSlugs(array $document): array {
+	private function definedSlugs(array $document): array {
 		$slugs = [];
 		foreach ((array)($document['components']['schemas'] ?? []) as $key => $schema) {
 			$slug = (string)$key;
