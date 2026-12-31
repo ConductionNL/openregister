@@ -15,7 +15,7 @@
  *
  * @link https://OpenRegister.app
  *
- * @spec openspec/changes/authorization-service-public-hardened/specs/auth-system/spec.md
+ * @spec openspec/specs/auth-system/spec.md
  */
 
 declare(strict_types=1);

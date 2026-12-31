@@ -8,7 +8,7 @@
       {
         "title": "AVG (Processor / Consent / DPIA)",
         "slug": "avg",
-        "description": "Bundle register holding AVG-related object types that operators manage through the standard schema/object UI. Pairs with the dedicated `oc_openregister_verwerkingsactiviteiten` catalog table — schemas here describe operational records (signed processor agreements, consent grants, DPIA assessments) rather than the static processing-activity catalog itself.",
+        "description": "Bundle register holding AVG-related object types that operators manage through the standard schema/object UI. Pairs with the dedicated `oc_openregister_processing_activities` catalog table — schemas here describe operational records (signed processor agreements, consent grants, DPIA assessments) rather than the static processing-activity catalog itself.",
         "version": "1.0.0",
         "schemas": ["processor", "consent", "dpia"],
         "configuration": {
@@ -140,7 +140,7 @@
           "processingActivityId": {
             "type": "string",
             "title": "Verwerkingsactiviteit",
-            "description": "UUID of the verwerkingsactiviteit (in oc_openregister_verwerkingsactiviteiten) this consent applies to."
+            "description": "UUID of the verwerkingsactiviteit (in oc_openregister_processing_activities) this consent applies to."
           },
           "purpose": {
             "type": "string",

@@ -13,6 +13,7 @@ OpenRegister MUST offer an admin command and a monthly background job that load 
 #### Scenario: a first load fills the register
 - **WHEN** an administrator runs the load against a sample extract of 10,000 addresses
 - **THEN** the `bag` register holds 10,000 `nummeraanduiding` objects and one audit line names the counts
+- @e2e exclude background load with no screen of its own; asserted by phpunit:Service\Bag\BagBulkLoaderTest::testAFirstLoadOfTheSampleCreatesEveryAddressInChunksAndAuditsOnce (10,000 addresses of the sample extract are saved to `bag`/`nummeraanduiding` and one `bag.load` audit line carries the counts)
 
 #### Scenario: a monthly refresh changes only what changed
 - **WHEN** the refresh runs with an extract where one address got a new street name and one was withdrawn
@@ -26,6 +27,7 @@ OpenRegister MUST store postcode, house number, letter and addition normalised, 
 #### Scenario: a resident types her postcode with a space and in lower case
 - **WHEN** the lookup is asked for "2611 ab" number 12
 - **THEN** it answers Lindelaan 12, 2611AB Zuiddrecht with its nummeraanduiding id
+- @e2e exclude {a lookup API answer; asserted by phpunit:Service\Bag\BagAddressLookupTest::testAPostcodeWithASpaceInLowerCaseFindsTheAddress (" 2611 ab " is searched as 2611AB and answers Lindelaan 12 with its nummeraanduiding and verblijfsobject ids)}
 
 #### Scenario: a number with several additions
 - **WHEN** the lookup is asked for a postcode and number that has additions A and B
@@ -35,7 +37,9 @@ OpenRegister MUST store postcode, house number, letter and addition normalised, 
 #### Scenario: an address that does not exist
 - **WHEN** the endpoint is asked for a postcode and number with no match
 - **THEN** it answers 404 and no outside call is made
+- @e2e exclude {a lookup API answer; asserted by phpunit:Controller\BagAddressControllerTest::testNoMatchAnswers404 (404 with an empty list) and phpunit:Service\Bag\BagAddressLookupTest::testNoMatchAnswersAnEmptyList; the lookup's only dependency is the local object store, so it has no outside service to call}
 
 #### Scenario: an anonymous client asks too often
 - **WHEN** one client sends more than 60 lookups in a minute
 - **THEN** further lookups are throttled
+- @e2e exclude {rate limiting needs more than 60 requests from one client, which a browser test does not send; asserted by phpunit:Controller\BagAddressControllerTest::testTheEndpointIsPublicWithoutCsrfAndThrottledAtSixtyAMinute (AnonRateLimit 60 per 60 seconds on the public endpoint)}

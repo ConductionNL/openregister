@@ -27,11 +27,10 @@ use DateTime;
 use InvalidArgumentException;
 use OCA\OpenRegister\Service\Rbac\LinkProtection;
 use OCP\Share\IShare;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 
-/**
- * @covers \OCA\OpenRegister\Service\Rbac\LinkProtection
- */
+#[CoversClass(\OCA\OpenRegister\Service\Rbac\LinkProtection::class)]
 class LinkProtectionTest extends TestCase {
 
 	public function testAGivenPasswordAndExpiryAreBothApplied(): void {

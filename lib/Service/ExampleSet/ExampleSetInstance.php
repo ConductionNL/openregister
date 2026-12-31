@@ -32,6 +32,7 @@ namespace OCA\OpenRegister\Service\ExampleSet;
 
 use OCA\OpenRegister\Db\Organisation;
 use OCA\OpenRegister\Db\OrganisationMapperInterface;
+use OCA\OpenRegister\Kernel\Contracts\Core\ExampleOrganisationsInterface;
 use OCA\OpenRegister\Kernel\Contracts\OrganisationObjectCountInterface;
 use OCP\AppFramework\Db\DoesNotExistException;
 use OCP\IConfig;
@@ -43,22 +44,11 @@ use Throwable;
  *
  * @spec openspec/specs/example-sets/spec.md#requirement-a-set-finds-openregister-organisations-and-creates-the-ones-its-cast-needs-req-exs-016
  */
-class ExampleSetInstance {
+class ExampleSetInstance implements ExampleOrganisationsInterface {
 	/**
 	 * The most organisations one lookup reads.
 	 */
 	private const LIMIT = 1000;
-
-	/**
-	 * What delete() reports.
-	 */
-	public const DELETED = 'deleted';
-
-	public const LEFT = 'left';
-
-	public const IN_USE = 'in use';
-
-	public const FAILED = 'failed';
 
 	/**
 	 * The quota a set may declare, with the organisation's getter and setter of each.
@@ -110,6 +100,7 @@ class ExampleSetInstance {
 	 *
 	 * @spec openspec/specs/example-sets/spec.md#requirement-every-placeholder-resolves-or-the-set-is-refused-req-exs-002
 	 */
+	#[\Override]
 	public function values(): array {
 		$baseUrl = rtrim($this->config->getSystemValueString('overwrite.cli.url', ''), '/');
 		if ($baseUrl === '') {
@@ -130,6 +121,7 @@ class ExampleSetInstance {
 	 *
 	 * @spec openspec/specs/example-sets/spec.md#requirement-a-set-finds-openregister-organisations-and-creates-the-ones-its-cast-needs-req-exs-016
 	 */
+	#[\Override]
 	public function uuids(): array {
 		try {
 			$all = $this->mapper()->findAll(limit: self::LIMIT);
@@ -177,6 +169,7 @@ class ExampleSetInstance {
 	 * @spec openspec/specs/example-sets/spec.md#requirement-an-organisation-the-set-made-gains-the-quota-it-declares-later
 	 * @spec openspec/specs/example-sets/spec.md#requirement-a-cast-organisation-may-declare-its-quota-and-its-members
 	 */
+	#[\Override]
 	public function ensure(array $declared, array $made, bool $active): array {
 		$found = $this->found(declared: $declared, made: $made);
 		if ($found !== null) {
@@ -313,6 +306,7 @@ class ExampleSetInstance {
 	 *
 	 * @spec openspec/specs/example-sets/spec.md#requirement-remove-deletes-exactly-what-the-install-made-req-exs-007
 	 */
+	#[\Override]
 	public function delete(string $uuid, ?callable $ignorable = null): string {
 		$organisation = $this->lookup(uuid: $uuid);
 		if (is_string($organisation) === true) {

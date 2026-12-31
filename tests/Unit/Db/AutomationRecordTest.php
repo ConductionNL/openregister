@@ -31,19 +31,19 @@ use OCA\OpenRegister\Db\AutomationRecordScope;
 use OCA\OpenRegister\Db\AutomationRecordWindow;
 use OCA\OpenRegister\Db\AutomationRecordMapper;
 use OCP\IDBConnection;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 
 /**
  * The record serialises without recipients, the filter normalises request
  * parameters, and the mapper filters by key prefix and prunes by age.
- *
- * @covers \OCA\OpenRegister\Db\AutomationRecord
- * @covers \OCA\OpenRegister\Db\AutomationRecordFilter
- * @covers \OCA\OpenRegister\Db\AutomationRecordPage
- * @covers \OCA\OpenRegister\Db\AutomationRecordScope
- * @covers \OCA\OpenRegister\Db\AutomationRecordWindow
- * @covers \OCA\OpenRegister\Db\AutomationRecordMapper
  */
+#[CoversClass(\OCA\OpenRegister\Db\AutomationRecord::class)]
+#[CoversClass(\OCA\OpenRegister\Db\AutomationRecordFilter::class)]
+#[CoversClass(\OCA\OpenRegister\Db\AutomationRecordPage::class)]
+#[CoversClass(\OCA\OpenRegister\Db\AutomationRecordScope::class)]
+#[CoversClass(\OCA\OpenRegister\Db\AutomationRecordWindow::class)]
+#[CoversClass(\OCA\OpenRegister\Db\AutomationRecordMapper::class)]
 final class AutomationRecordTest extends TestCase {
 	use RecordingQueryBuilderTrait;
 
@@ -156,6 +156,17 @@ final class AutomationRecordTest extends TestCase {
 		$this->assertStringContainsString('orderBy(recorded_at, DESC)', $log);
 		$this->assertStringContainsString('setMaxResults(25)', $log);
 		$this->assertStringContainsString('setFirstResult(50)', $log);
+	}
+
+	public function testAnUntilAloneBoundsOnlyTheEnd(): void {
+		$this->queuedRows = [[]];
+		$filter = new AutomationRecordFilter(window: new AutomationRecordWindow(until: new DateTime('2026-11-02 10:00:00', new DateTimeZone('UTC'))));
+		(new AutomationRecordMapper($this->database()))->findFiltered($filter);
+
+		$log = implode("\n", $this->queryLog);
+		$this->assertStringContainsString('lte(recorded_at, :p1', $log);
+		$this->assertStringContainsString('param :p1 = 2026-11-02 10:00:00', $log);
+		$this->assertStringNotContainsString('gte(', $log);
 	}
 
 	public function testAnEmptyFilterAddsNoConditions(): void {

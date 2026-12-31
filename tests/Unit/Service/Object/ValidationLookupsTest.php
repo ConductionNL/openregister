@@ -27,14 +27,14 @@ use OCA\OpenRegister\Db\MagicMapperInterface;
 use OCA\OpenRegister\Service\OrganisationServiceInterface;
 use OCA\OpenRegister\Service\Object\ValidationLookups;
 use OCP\IUserManager;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Container\ContainerInterface;
 
 /**
  * ValidationLookups.
- *
- * @covers \OCA\OpenRegister\Service\Object\ValidationLookups
  */
+#[CoversClass(\OCA\OpenRegister\Service\Object\ValidationLookups::class)]
 final class ValidationLookupsTest extends TestCase {
 
 	private function lookups(?ContainerInterface $container): ValidationLookups {

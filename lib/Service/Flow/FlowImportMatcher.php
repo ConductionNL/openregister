@@ -15,7 +15,7 @@
  *
  * @link https://www.OpenRegister.nl
  *
- * @spec openspec/changes/portable-flows/specs/flow-portability/spec.md
+ * @spec openspec/specs/flow-portability/spec.md
  */
 
 declare(strict_types=1);
@@ -24,6 +24,7 @@ namespace OCA\OpenRegister\Service\Flow;
 
 use InvalidArgumentException;
 use OCA\OpenRegister\Db\Flow;
+use OCA\OpenRegister\Db\Flow\FlowSelection;
 use OCP\AppFramework\Db\DoesNotExistException;
 
 /**
@@ -31,18 +32,18 @@ use OCP\AppFramework\Db\DoesNotExistException;
  *
  * @SuppressWarnings(PHPMD.StaticAccess) FlowIdentity::slugify() and isUuid() are pure functions.
  *
- * @spec openspec/changes/portable-flows/specs/flow-portability/spec.md#requirement-an-import-matches-a-flow-by-uuid-then-by-app-and-slug
+ * @spec openspec/specs/flow-portability/spec.md#requirement-an-import-matches-a-flow-by-uuid-then-by-app-and-slug
  */
 class FlowImportMatcher {
 
 	/**
 	 * Constructor.
 	 *
-	 * @param FlowService  $flows    Finds a flow the caller can see, and the caller's organisation.
+	 * @param FlowServiceInterface $flows    Finds a flow the caller can see, and the caller's organisation.
 	 * @param FlowIdentity $identity Finds a flow by slug, and tells whether a uuid is taken.
 	 */
 	public function __construct(
-		private readonly FlowService $flows,
+		private readonly FlowServiceInterface $flows,
 		private readonly FlowIdentity $identity,
 	) {
 	}//end __construct()
@@ -89,7 +90,9 @@ class FlowImportMatcher {
 			return [null, ''];
 		}
 
-		$holder = $this->identity->findBySlug(organisation: $organisation, app: $app, slug: $slug);
+		$holder = $this->identity->findBySlug(
+			selection: new FlowSelection(app: $app, organisation: $organisation, slug: $slug)
+		);
 		if ($holder === null) {
 			return [null, ''];
 		}

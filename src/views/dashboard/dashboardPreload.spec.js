@@ -1,7 +1,8 @@
-/**
+/*!
  * @license EUPL-1.2
  * @copyright 2026 Conduction B.V.
  */
+
 import { getWidgetTypeEntry, loadLazyComponent } from '@conduction/nextcloud-vue'
 import { loadDashboardView, preloadDashboardWidgets } from './dashboardPreload.js'
 

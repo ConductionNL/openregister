@@ -15,6 +15,8 @@ use OCA\OpenRegister\Db\MagicMapper\MagicCatalogueCache;
 use OCA\OpenRegister\Tests\Unit\Db\ArrayCacheDouble;
 use OCP\IAppConfig;
 use OCP\ICache;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Container\ContainerInterface;
 use RuntimeException;
@@ -22,10 +24,9 @@ use stdClass;
 
 /**
  * Every cache failure reads as a miss: the catalogue then goes to the database, never to an error.
- *
- * @covers \OCA\OpenRegister\Db\MagicMapper\MagicCatalogueCache
- * @uses   \OCA\OpenRegister\AppInfo\ClassAliasMap
  */
+#[CoversClass(\OCA\OpenRegister\Db\MagicMapper\MagicCatalogueCache::class)]
+#[UsesClass(\OCA\OpenRegister\AppInfo\ClassAliasMap::class)]
 final class MagicCatalogueCacheFailureTest extends TestCase {
 
 	protected function setUp(): void {

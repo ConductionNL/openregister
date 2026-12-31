@@ -96,14 +96,18 @@ class WriteFileNodeTest extends TestCase {
 		$this->rights = $this->createMock(ObjectUpdateRightsInterface::class);
 		$this->rights->method('mayUpdateObject')->willReturn(true);
 		$this->files = $this->createMock(ObjectFileWriterInterface::class);
+		$record = function (ObjectEntity $object, string $fileName, string $content, bool $share): File {
+			$this->written[] = [(string)$object->getUuid(), new FileUpload(fileName: $fileName, content: $content, share: $share)];
+			$file = $this->createMock(File::class);
+			$file->method('getId')->willReturn(40 + count($this->written));
+			$file->method('getName')->willReturn($fileName);
+			return $file;
+		};
 		$this->files->method('writeObjectFile')->willReturnCallback(
-			function (ObjectEntity $object, string $fileName, string $content, bool $share=false): File {
-				$this->written[] = [(string)$object->getUuid(), new FileUpload(fileName: $fileName, content: $content, share: $share)];
-				$file = $this->createMock(File::class);
-				$file->method('getId')->willReturn(40 + count($this->written));
-				$file->method('getName')->willReturn($fileName);
-				return $file;
-			}
+			static fn (ObjectEntity $object, string $fileName, string $content): File => $record($object, $fileName, $content, false)
+		);
+		$this->files->method('writeSharedObjectFile')->willReturnCallback(
+			static fn (ObjectEntity $object, array $file): File => $record($object, $file['name'], $file['content'], true)
 		);
 	}//end setUp()
 
@@ -190,6 +194,9 @@ class WriteFileNodeTest extends TestCase {
 		$this->assertSame([], $this->written, 'Every item is checked before the first write.');
 	}//end testNoContentFailsTheStepAndWritesNothing()
 
+	/**
+	 * @spec openspec/specs/flow-rule-parity/spec.md#scenario-an-unperformable-step-fails-rather-than-passes
+	 */
 	public function testAnItemWithoutAnObjectFailsTheStep(): void {
 		$this->expectException(RuntimeException::class);
 		$this->expectExceptionMessage('names no object');

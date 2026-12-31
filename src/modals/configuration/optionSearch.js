@@ -1,4 +1,4 @@
-/**
+/*!
  * The debounced option searches of the configuration edit modal.
  *
  * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>

@@ -56,9 +56,9 @@ The following features have been fully implemented and archived:
 | schema-hooks | Implemented | Pre/post-save workflow hooks on schemas |
 | unit-test-coverage | Implemented | 317+ PHPUnit test files |
 | webhook-payload-mapping | Implemented | Configurable webhook payload transformation |
-| workflow-engine-abstraction | Implemented | Pluggable workflow engine (n8n, etc.) |
+| workflow-engine-abstraction | Implemented | Lifecycle-transition, storage-migration and magic-table-sync HTTP surfaces (the external engine adapters were removed in #3382) |
 | workflow-in-import | Implemented | Trigger workflows during data import |
-| workflow-integration | Implemented | End-to-end workflow integration |
+| workflow-integration | Implemented | A Nextcloud workflow rule on an object runs an OpenRegister flow (`RunFlowOperation`) |
 | zoeken-filteren | Implemented | Advanced search and filtering |
 
 ## Partially Implemented

@@ -38,11 +38,13 @@ use ReflectionMethod;
 final class ObjectHandoffAndAgentPortsTest extends TestCase {
 
 	public function testTheHandoffServiceIsTheObjectHandoff(): void {
-		$this->assertSame(['execute'], get_class_methods(ObjectHandoffInterface::class));
+		$methods = get_class_methods(ObjectHandoffInterface::class);
+		sort($methods);
+		$this->assertSame(['execute', 'handoff'], $methods);
 		$this->assertTrue(is_subclass_of(HandoffServiceInterface::class, ObjectHandoffInterface::class));
 		$this->assertTrue(is_subclass_of(HandoffService::class, ObjectHandoffInterface::class));
-		$this->assertSame(HandoffService::class, IntegrationWiring::BINDINGS[ObjectHandoffInterface::class]);
-		$this->assertSame(HandoffService::class, IntegrationWiring::BINDINGS[HandoffServiceInterface::class]);
+		$this->assertSame(HandoffService::class, IntegrationWiring::bindings()[ObjectHandoffInterface::class]);
+		$this->assertSame(HandoffService::class, IntegrationWiring::bindings()[HandoffServiceInterface::class]);
 	}
 
 	public function testTheExecuteSignatureIsUnchanged(): void {

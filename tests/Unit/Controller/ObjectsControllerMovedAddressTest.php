@@ -115,7 +115,9 @@ class ObjectsControllerMovedAddressTest extends TestCase {
 		$this->objectService->method('getCurrentRegisterEntity')->willReturn($register);
 		$this->objectService->method('getCurrentSchemaEntity')->willReturn($schema);
 
+		// The object exists somewhere for this caller, so the miss goes on to the moved lookup.
 		$magicMapper = $this->createMock(MagicMapper::class);
+		$magicMapper->method('findAcross')->willReturn(['object' => new ObjectEntity()]);
 		$container = $this->createMock(ContainerInterface::class);
 		$container->method('get')->willReturnCallback(
 			fn (string $id) => ($id === MovedObjectLookupInterface::class ? $this->lookup : $magicMapper)

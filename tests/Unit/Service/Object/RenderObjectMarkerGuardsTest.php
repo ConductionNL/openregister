@@ -23,6 +23,8 @@ use OCA\OpenRegister\Db\ObjectEntity;
 use OCA\OpenRegister\Service\Object\RenderObject;
 use OCA\OpenRegister\Service\Object\RenderReadExtensions;
 use OCA\OpenRegister\Service\Object\RenderRuntime;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Container\ContainerInterface;
 use Psr\Log\LoggerInterface;
@@ -34,13 +36,12 @@ use RuntimeException;
  * A marker lookup never takes out rendering: without a container or a uuid nothing is asked, and a
  * lookup that throws is logged at debug level and leaves the entity unmarked.
  *
- * @covers \OCA\OpenRegister\Service\Object\RenderObject
- * @uses   \OCA\OpenRegister\Service\Object\RenderRuntime
- * @uses   \OCA\OpenRegister\Service\Object\RenderReadExtensions
- * @uses   \OCA\OpenRegister\Db\ObjectEntity
- *
  * @spec openspec/specs/object-interactions/spec.md#requirement-a-user-can-watch-an-object-they-may-read
  */
+#[CoversClass(\OCA\OpenRegister\Service\Object\RenderObject::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Object\RenderRuntime::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Object\RenderReadExtensions::class)]
+#[UsesClass(\OCA\OpenRegister\Db\ObjectEntity::class)]
 final class RenderObjectMarkerGuardsTest extends TestCase {
 
 	/**
@@ -49,7 +50,7 @@ final class RenderObjectMarkerGuardsTest extends TestCase {
 	 * @return void
 	 */
 	public function testWithoutAContainerNoMarkerIsLookedUp(): void {
-		$logger = $this->createMock(originalClassName: LoggerInterface::class);
+		$logger = $this->createMock(type: LoggerInterface::class);
 		$logger->expects($this->never())->method('debug');
 		$handler = $this->handler(container: null, logger: $logger);
 		$entity  = $this->entity(uuid: 'a1');
@@ -67,9 +68,9 @@ final class RenderObjectMarkerGuardsTest extends TestCase {
 	 * @return void
 	 */
 	public function testAnEntityWithoutAUuidIsNotLookedUp(): void {
-		$container = $this->createMock(originalClassName: ContainerInterface::class);
+		$container = $this->createMock(type: ContainerInterface::class);
 		$container->expects($this->never())->method('get');
-		$handler = $this->handler(container: $container, logger: $this->createMock(originalClassName: LoggerInterface::class));
+		$handler = $this->handler(container: $container, logger: $this->createMock(type: LoggerInterface::class));
 		$entity  = $this->entity(uuid: '');
 
 		$this->call(handler: $handler, method: 'applyWatcherMarkers', entity: $entity);
@@ -85,10 +86,10 @@ final class RenderObjectMarkerGuardsTest extends TestCase {
 	 * @return void
 	 */
 	public function testAFailingLookupIsLoggedAndLeavesTheEntityUnmarked(): void {
-		$container = $this->createMock(originalClassName: ContainerInterface::class);
+		$container = $this->createMock(type: ContainerInterface::class);
 		$container->method('get')->willThrowException(new RuntimeException('store down'));
 		$logged = [];
-		$logger = $this->createMock(originalClassName: LoggerInterface::class);
+		$logger = $this->createMock(type: LoggerInterface::class);
 		$logger->method('debug')->willReturnCallback(
 			static function (string $message) use (&$logged): void {
 				$logged[] = $message;
@@ -117,7 +118,7 @@ final class RenderObjectMarkerGuardsTest extends TestCase {
 	 * @return void
 	 */
 	public function testARowWithoutASchemaHasNoSchema(): void {
-		$handler = $this->handler(container: null, logger: $this->createMock(originalClassName: LoggerInterface::class));
+		$handler = $this->handler(container: null, logger: $this->createMock(type: LoggerInterface::class));
 		$method  = new ReflectionMethod(objectOrMethod: RenderObject::class, method: 'entitySchemaOf');
 
 		$this->assertNull(actual: $method->invoke($handler, ['uuid' => 'a1']));

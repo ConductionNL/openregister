@@ -24,10 +24,12 @@ namespace OCA\OpenRegister\Tests\Unit\Service\Authorization;
 use OCA\OpenRegister\Service\Authorization\PermissionMatrixExport;
 use OCA\OpenRegister\Service\Authorization\PermissionMatrixExporter;
 use OCA\OpenRegister\Service\Authorization\PermissionMatrixProvenance;
+use OCA\OpenRegister\Service\Authorization\PermissionMatrixScope;
 use OCA\OpenRegister\Service\Authorization\PermissionMatrixSubject;
 use OCA\OpenRegister\Service\Authorization\PermissionMatrixSubjects;
 use OCA\OpenRegister\Service\Rbac\BreakGlassTake;
 use OCA\OpenRegister\Service\Rbac\PartyRelationship;
+use OCA\OpenRegister\Service\Rbac\RelationshipTerms;
 use OCP\IGroup;
 use OCP\IGroupManager;
 use OCP\IUser;
@@ -104,7 +106,7 @@ class PermissionMatrixAndGrantCarriersDirectTest extends TestCase
 
     private function export(): PermissionMatrixExport
     {
-        $provenance = new PermissionMatrixProvenance('2026-12-06T14:00:00+00:00', 'admin', 'oc123', 'group', 'enforced');
+        $provenance = new PermissionMatrixProvenance('2026-12-06T14:00:00+00:00', 'admin', 'oc123', new PermissionMatrixScope('group', 'enforced'));
         $seal       = ['rowCount' => 2, 'sha256' => 'abc', 'objectGrantsListed' => false];
         $rows       = static function (): \Generator {
             yield ['subjectType' => 'group', 'subject' => 'admin'];
@@ -161,7 +163,7 @@ class PermissionMatrixAndGrantCarriersDirectTest extends TestCase
 
     public function testPartyRelationshipProvenance(): void
     {
-        $relationship = new PartyRelationship('rel-1', 'person-1', 'org-2', 'gemachtigde', '2026-01-01', null);
+        $relationship = new PartyRelationship('rel-1', 'person-1', 'org-2', new RelationshipTerms('gemachtigde', '2026-01-01', null));
 
         $this->assertSame(
             [

@@ -22,6 +22,8 @@ use OCA\OpenRegister\Db\WebhookLogMapper;
 use OCA\OpenRegister\Db\WebhookMapper;
 use OCA\OpenRegister\Service\WebhookDeliveryAttempt;
 use OCA\OpenRegister\Service\WebhookDeliveryRecorder;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Http\Message\StreamInterface;
 use Psr\Log\AbstractLogger;
@@ -30,13 +32,12 @@ use RuntimeException;
 /**
  * Golden test for WebhookDeliveryRecorder: pins the log entry, the statistics call,
  * the saved log row and the structured log lines of every delivery outcome.
- *
- * @covers \OCA\OpenRegister\Service\WebhookDeliveryRecorder
- * @uses \OCA\OpenRegister\Db\Webhook
- * @uses \OCA\OpenRegister\Db\WebhookLog
- * @uses \OCA\OpenRegister\Service\WebhookDeliveryAttempt
- * @uses   \OCA\OpenRegister\Kernel\Contracts\ListQuery
  */
+#[CoversClass(\OCA\OpenRegister\Service\WebhookDeliveryRecorder::class)]
+#[UsesClass(\OCA\OpenRegister\Db\Webhook::class)]
+#[UsesClass(\OCA\OpenRegister\Db\WebhookLog::class)]
+#[UsesClass(\OCA\OpenRegister\Service\WebhookDeliveryAttempt::class)]
+#[UsesClass(\OCA\OpenRegister\Kernel\Contracts\ListQuery::class)]
 final class WebhookDeliveryRecorderGoldenTest extends TestCase {
 
 	/** @var array<int,array{level:string,message:string,context:array}> */

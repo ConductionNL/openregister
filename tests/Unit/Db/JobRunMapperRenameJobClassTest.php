@@ -20,11 +20,10 @@ use OCA\OpenRegister\Db\JobRunMapper;
 use OCP\DB\QueryBuilder\IExpressionBuilder;
 use OCP\DB\QueryBuilder\IQueryBuilder;
 use OCP\IDBConnection;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 
-/**
- * @covers \OCA\OpenRegister\Db\JobRunMapper
- */
+#[CoversClass(\OCA\OpenRegister\Db\JobRunMapper::class)]
 final class JobRunMapperRenameJobClassTest extends TestCase {
 
 	/**

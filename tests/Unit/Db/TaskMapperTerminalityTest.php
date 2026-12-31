@@ -27,14 +27,14 @@ use OCA\OpenRegister\Db\Task;
 use OCA\OpenRegister\Db\TaskMapper;
 use OCA\OpenRegister\Event\TaskTerminalEvent;
 use OCP\EventDispatcher\IEventDispatcher;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 
-/**
- * @covers \OCA\OpenRegister\Db\TaskMapper
- * @covers \OCA\OpenRegister\Event\TaskTerminalEvent
- * @uses \OCA\OpenRegister\Db\Task
- * @uses \OCA\OpenRegister\Event\AbstractTaskEvent
- */
+#[CoversClass(\OCA\OpenRegister\Db\TaskMapper::class)]
+#[CoversClass(\OCA\OpenRegister\Event\TaskTerminalEvent::class)]
+#[UsesClass(\OCA\OpenRegister\Db\Task::class)]
+#[UsesClass(\OCA\OpenRegister\Event\AbstractTaskEvent::class)]
 class TaskMapperTerminalityTest extends TestCase {
 	use FluentQueryBuilderTrait;
 
@@ -94,4 +94,23 @@ class TaskMapperTerminalityTest extends TestCase {
 		$mapper = new TaskMapper(db: $this->connectionWith(affectedRows: 1));
 		self::assertTrue($mapper->updateIfOpen(task: $this->task(Task::STATE_TERMINATED)));
 	}//end testWithoutADispatcherTheMapperStaysConstructibleAndSilent()
+
+	public function testReopeningAnExpiredRowReportsTheWinnerAndAnnouncesNothing(): void {
+		$dispatcher = $this->createMock(IEventDispatcher::class);
+		$dispatcher->expects(self::never())->method('dispatchTyped');
+
+		$won = new TaskMapper(db: $this->connectionWith(affectedRows: 1), dispatcher: $dispatcher);
+		self::assertTrue($won->reopenIfExpired(task: $this->task(Task::STATE_ACTIVE)), 'the expired row was reopened');
+
+		$lost = new TaskMapper(db: $this->connectionWith(affectedRows: 0), dispatcher: $dispatcher);
+		self::assertFalse($lost->reopenIfExpired(task: $this->task(Task::STATE_ACTIVE)), 'the row was no longer expired');
+	}//end testReopeningAnExpiredRowReportsTheWinnerAndAnnouncesNothing()
+
+	public function testATaskThatWasNeverPersistedCannotBeReopened(): void {
+		$mapper = new TaskMapper(db: $this->connectionWith(affectedRows: 1));
+		$task   = new Task();
+
+		$this->expectException(\InvalidArgumentException::class);
+		$mapper->reopenIfExpired(task: $task);
+	}//end testATaskThatWasNeverPersistedCannotBeReopened()
 }//end class

@@ -44,67 +44,91 @@ use Throwable;
 class RecipientKindAnswer {
 
 	/**
+	 * The administrator's layer above the preference merge. It holds no state, so the answer builds it itself.
+	 *
+	 * @var ForcedChannelPolicy
+	 */
+	private readonly ForcedChannelPolicy $policy;
+
+	/**
 	 * Constructor.
 	 *
 	 * @param SchemaMapperInterface                  $schemaMapper The schemas that declare notifications.
 	 * @param NotificationPreferenceServiceInterface $preferences  The preference merge.
-	 * @param ForcedChannelPolicy                    $policy       The administrator's layer above it.
 	 * @param LoggerInterface                        $logger       The logger.
 	 */
 	public function __construct(
 		private readonly SchemaMapperInterface $schemaMapper,
 		private readonly NotificationPreferenceServiceInterface $preferences,
-		private readonly ForcedChannelPolicy $policy,
 		private readonly LoggerInterface $logger,
 	) {
+		$this->policy = new ForcedChannelPolicy();
 	}//end __construct()
 
 	/**
 	 * The answer for one user and one notification, or null when no schema
 	 * with that slug declares that notification.
 	 *
-	 * @param string             $userId          The recipient's user id.
-	 * @param string             $schemaSlug      The schema that declares the notification.
-	 * @param string             $notificationKey The notification's key in `x-openregister-notifications`.
-	 * @param array<int, string> $scopes          Scopes to read the preference in, narrowest first.
+	 * @param array{user: string, schema: string, notification: string} $question The recipient's user id, the schema that
+	 *                                                                     declares the notification and the notification's
+	 *                                                                     key in `x-openregister-notifications`.
+	 * @param array<int, string>                                        $scopes   Scopes to read the preference in, narrowest first.
 	 *
 	 * @return array<string, mixed>|null The answer (user, schema, notification, enabled, channels, layer,
 	 *                                   forced, reason, internalOnly, refusal, layers), or null.
 	 *
 	 * @spec openspec/specs/notificatie-engine/spec.md#requirement-an-administrator-can-read-what-one-recipient-will-get-for-one-kind-req-nkf-003
 	 */
-	public function answer(string $userId, string $schemaSlug, string $notificationKey, array $scopes = []): ?array {
-		$declaration = $this->declaration(schemaSlug: $schemaSlug, notificationKey: $notificationKey);
+	public function answer(array $question, array $scopes = []): ?array {
+		$topic       = new PreferenceTopic(schemaSlug: $question['schema'], notificationKey: $question['notification'], scopes: $scopes);
+		$declaration = $this->declaration(schemaSlug: $topic->schemaSlug, notificationKey: $topic->notificationKey);
 		if ($declaration === null) {
 			return null;
 		}
 
-		$effective = $this->preferences->resolve(
-			resolution: new PreferenceResolution(
-				schemaDefault: $declaration,
-				userId: $userId,
-				topic: new PreferenceTopic(schemaSlug: $schemaSlug, notificationKey: $notificationKey, scopes: $scopes)
-			)
-		);
-		$decision = $this->policy->decide(
-			preference: new KindPreference(resolved: $effective, declaration: $declaration),
-			audience: RecipientAudience::Internal
-		);
+		$resolution = new PreferenceResolution(schemaDefault: $declaration, userId: $question['user'], topic: $topic);
+		$preference = new KindPreference(resolved: $this->preferences->resolve(resolution: $resolution), declaration: $declaration);
 
-		return [
-			'user' => $userId,
-			'schema' => $schemaSlug,
-			'notification' => $notificationKey,
+		return $this->decided(resolution: $resolution, preference: $preference);
+	}//end answer()
+
+	/**
+	 * The forced-channel policy's decision for an internal recipient, laid out as the answer array.
+	 *
+	 * @param PreferenceResolution $resolution Who and what was asked about.
+	 * @param KindPreference       $preference The merged preference and the notification's declaration.
+	 *
+	 * @return array<string, mixed> The answer.
+	 */
+	private function decided(PreferenceResolution $resolution, KindPreference $preference): array {
+		$decision = $this->policy->decide(preference: $preference, audience: RecipientAudience::Internal);
+
+		return self::asked(resolution: $resolution) + [
 			'enabled' => $decision['enabled'],
 			'channels' => $decision['channels'],
 			'layer' => $decision['layer'],
 			'forced' => $decision['forced'],
 			'reason' => $decision['reason'],
-			'internalOnly' => (($declaration[ForcedChannelPolicy::INTERNAL_ONLY] ?? false) === true),
+			'internalOnly' => (($preference->declaration[ForcedChannelPolicy::INTERNAL_ONLY] ?? false) === true),
 			'refusal' => $decision['refusal'],
-			'layers' => ($effective['layers'] ?? []),
+			'layers' => ($preference->resolved['layers'] ?? []),
 		];
-	}//end answer()
+	}//end decided()
+
+	/**
+	 * Who and what the answer is about: the user, the schema and the notification.
+	 *
+	 * @param PreferenceResolution $resolution Who and what was asked about.
+	 *
+	 * @return array{user: string, schema: string, notification: string}
+	 */
+	private static function asked(PreferenceResolution $resolution): array {
+		return [
+			'user' => $resolution->userId,
+			'schema' => $resolution->topic->schemaSlug,
+			'notification' => $resolution->topic->notificationKey,
+		];
+	}//end asked()
 
 	/**
 	 * The declaration of one notification on the first schema with the slug.
@@ -115,18 +139,7 @@ class RecipientKindAnswer {
 	 * @return array<string, mixed>|null The declaration, or null.
 	 */
 	private function declaration(string $schemaSlug, string $notificationKey): ?array {
-		try {
-			$schemas = $this->schemaMapper->findAll();
-		} catch (Throwable $e) {
-			$this->logger->warning('[RecipientKindAnswer] schema enumeration failed: ' . $e->getMessage());
-			return null;
-		}
-
-		foreach ($schemas as $schema) {
-			if ($schema instanceof Schema === false || (string)($schema->getSlug() ?? $schema->getId()) !== $schemaSlug) {
-				continue;
-			}
-
+		foreach ($this->schemasWithSlug(slug: $schemaSlug) as $schema) {
 			$declared = ((($schema->getConfiguration() ?? [])['x-openregister-notifications'] ?? [])[$notificationKey] ?? null);
 			if (is_array($declared) === true) {
 				return $declared;
@@ -135,4 +148,27 @@ class RecipientKindAnswer {
 
 		return null;
 	}//end declaration()
+
+	/**
+	 * The schemas whose slug (or, without one, id) is the given slug, in mapper order.
+	 *
+	 * A failing schema enumeration is logged and reads as no schemas.
+	 *
+	 * @param string $slug The schema slug.
+	 *
+	 * @return array<int|string, Schema> The matching schemas.
+	 */
+	private function schemasWithSlug(string $slug): array {
+		try {
+			$schemas = $this->schemaMapper->findAll();
+		} catch (Throwable $e) {
+			$this->logger->warning('[RecipientKindAnswer] schema enumeration failed: ' . $e->getMessage());
+			return [];
+		}
+
+		return array_filter(
+			array: $schemas,
+			callback: static fn (mixed $schema): bool => $schema instanceof Schema === true && (string)($schema->getSlug() ?? $schema->getId()) === $slug
+		);
+	}//end schemasWithSlug()
 }//end class

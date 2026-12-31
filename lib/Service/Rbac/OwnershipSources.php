@@ -22,7 +22,7 @@ declare(strict_types=1);
 
 namespace OCA\OpenRegister\Service\Rbac;
 
-use OCA\OpenRegister\Service\OrganisationService;
+use OCA\OpenRegister\Kernel\Contracts\SystemUserId;
 use OCP\IAppConfig;
 
 /**
@@ -55,13 +55,13 @@ final class OwnershipSources {
 	public function systemOwner(): string {
 		$configured = '';
 		if ($this->appConfig !== null) {
-			$configured = $this->appConfig->getValueString('openregister', OrganisationService::CONFIG_SYSTEM_USER_ID, '');
+			$configured = $this->appConfig->getValueString('openregister', SystemUserId::CONFIG_KEY, '');
 		}
 
 		if ($configured !== '') {
 			return $configured;
 		}
 
-		return OrganisationService::SYSTEM_USER_ID_DEFAULT;
+		return SystemUserId::DEFAULT_ID;
 	}//end systemOwner()
 }//end class

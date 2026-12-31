@@ -25,6 +25,7 @@ namespace OCA\OpenRegister\Tests\Unit\Service;
 
 use OCA\OpenRegister\Db\AuditTrailMapper;
 use OCA\OpenRegister\Db\MagicMapper;
+use OCA\OpenRegister\Db\MagicMapper\MagicIdentifierFind;
 use OCA\OpenRegister\Db\ObjectEntity;
 use OCA\OpenRegister\Db\RegisterMapper;
 use OCA\OpenRegister\Db\Schema;
@@ -37,35 +38,38 @@ use OCA\OpenRegister\Service\Archival\RetentionScanStores;
 use OCA\OpenRegister\Service\Archival\SelectielijstResolver;
 use OCA\OpenRegister\Service\DisposalSweep;
 use OCA\OpenRegister\Service\RetentionRules;
+use OCA\OpenRegister\Service\RetentionArchivalChecks;
 use OCA\OpenRegister\Service\RetentionService;
 use OCA\OpenRegister\Service\RetentionStores;
 use OCA\OpenRegister\Service\Settings\ObjectRetentionHandler;
 use OCP\AppFramework\Db\DoesNotExistException;
 use OCP\IDBConnection;
 use OCP\IUserSession;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 
 /**
  * Real ObjectEntity and Schema instances; the mappers answer from in-memory maps.
- *
- * @covers \OCA\OpenRegister\Service\Archival\InheritedAppraisal
- * @covers \OCA\OpenRegister\Service\RetentionService
- * @uses \OCA\OpenRegister\Db\MagicMapper\StatisticsScope
- * @uses \OCA\OpenRegister\Db\ObjectEntity
- * @uses \OCA\OpenRegister\Db\Schema
- * @uses \OCA\OpenRegister\Db\SchemaCatalog
- * @uses \OCA\OpenRegister\Db\Schema\ConfigurationEntryRules
- * @uses \OCA\OpenRegister\Db\Schema\ConfigurationValidator
- * @uses \OCA\OpenRegister\Kernel\Contracts\ListQuery
- * @uses \OCA\OpenRegister\Service\Archival\ArchiveActionDateCalculator
- * @uses \OCA\OpenRegister\Service\Archival\RetentionRowScanner
- * @uses \OCA\OpenRegister\Service\Archival\RetentionScanStores
- * @uses \OCA\OpenRegister\Service\DisposalSweep
- * @uses \OCA\OpenRegister\Service\RetentionRules
- * @uses \OCA\OpenRegister\Service\RetentionStores
  */
+#[CoversClass(\OCA\OpenRegister\Service\Archival\InheritedAppraisal::class)]
+#[CoversClass(\OCA\OpenRegister\Service\RetentionService::class)]
+#[UsesClass(\OCA\OpenRegister\Db\MagicMapper\StatisticsScope::class)]
+#[UsesClass(\OCA\OpenRegister\Db\ObjectEntity::class)]
+#[UsesClass(\OCA\OpenRegister\Db\Schema::class)]
+#[UsesClass(\OCA\OpenRegister\Db\SchemaCatalog::class)]
+#[UsesClass(\OCA\OpenRegister\Db\Schema\ConfigurationEntryRules::class)]
+#[UsesClass(\OCA\OpenRegister\Db\Schema\ConfigurationValidator::class)]
+#[UsesClass(\OCA\OpenRegister\Kernel\Contracts\ListQuery::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Archival\ArchiveActionDateCalculator::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Archival\RetentionRowScanner::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Archival\RetentionScanStores::class)]
+#[UsesClass(\OCA\OpenRegister\Service\DisposalSweep::class)]
+#[UsesClass(\OCA\OpenRegister\Service\RetentionRules::class)]
+#[UsesClass(\OCA\OpenRegister\Service\RetentionStores::class)]
+#[UsesClass(\OCA\OpenRegister\Service\RetentionArchivalChecks::class)]
 class RetentionInheritedAppraisalTest extends TestCase {
 
 	/**
@@ -97,8 +101,9 @@ class RetentionInheritedAppraisalTest extends TestCase {
 
 	protected function setUp(): void {
 		$this->objectMapper = $this->createMock(MagicMapper::class);
-		$this->objectMapper->method('findAcrossAllSources')->willReturnCallback(
-			function (string|int $identifier, bool $includeDeleted=false, bool $_rbac=true, bool $_multitenancy=true): array {
+		$this->objectMapper->method('findAcross')->willReturnCallback(
+			function (MagicIdentifierFind $find, bool $_rbac=true, bool $_multitenancy=true): array {
+				$identifier = $find->identifier;
 				$this->reads[] = (string) $identifier;
 				$this->assertFalse($_rbac, 'ancestors are read as the system');
 				$this->assertFalse($_multitenancy, 'ancestors are read as the system');
@@ -136,7 +141,7 @@ class RetentionInheritedAppraisalTest extends TestCase {
 			),
 			$this->createMock(IUserSession::class),
 			$this->logger,
-			$inherited,
+			new RetentionArchivalChecks(inherited: $inherited),
 		);
 	}
 

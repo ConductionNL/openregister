@@ -21,7 +21,7 @@ declare(strict_types=1);
 namespace OCA\OpenRegister\Tests\Unit\Listener;
 
 use OCA\OpenRegister\Kernel\Contracts\Core\UniqueConstraintListenerInterface;
-use OCA\OpenRegister\Listener\ListenerRegistrar;
+use OCA\OpenRegister\Listener\CoreListenerRegistrar;
 use OCA\OpenRegister\Listener\UniqueConstraintListener;
 use PHPUnit\Framework\TestCase;
 use ReflectionClass;
@@ -54,7 +54,8 @@ class UniqueConstraintContractTest extends TestCase {
 		$this->assertSame('OCA\\OpenRegister\\Kernel\\Contracts\\Core', (new ReflectionClass(UniqueConstraintListenerInterface::class))->getNamespaceName());
 		$this->assertSame('unique-constraint-breached', UniqueConstraintListenerInterface::ERROR_CODE);
 
-		$source = (string) file_get_contents((string) (new ReflectionClass(ListenerRegistrar::class))->getFileName());
+		$source = (string) file_get_contents((string) (new ReflectionClass(CoreListenerRegistrar::class))->getFileName());
+		$this->assertStringContainsString('use OCA\\OpenRegister\\Kernel\\Contracts\\Core\\UniqueConstraintListenerInterface;', $source);
 		$this->assertStringContainsString('UniqueConstraintListenerInterface::class => UniqueConstraintListener::class', $source);
 	}//end testTheContractIsACoreContractBoundToTheListener()
 }//end class

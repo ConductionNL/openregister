@@ -22,6 +22,8 @@ declare(strict_types=1);
 
 namespace OCA\OpenRegister\Service\Handoff;
 
+use OCA\OpenRegister\Kernel\Contracts\Integrations\HandoffSourceRef;
+
 /**
  * Lists the handoffs available on an object and runs one on behalf of an app.
  *
@@ -44,15 +46,13 @@ interface HandoffAvailabilityInterface {
 	/**
 	 * Execute a declared handoff unattended, as the app that declared it.
 	 *
-	 * @param string $appId     The declaring app's id.
-	 * @param string $register  The source register slug or id.
-	 * @param string $schema    The source schema slug or id.
-	 * @param string $id        The source object id/uuid.
-	 * @param string $handoffId The declared handoff entry id.
+	 * @param string           $appId     The declaring app's id.
+	 * @param HandoffSourceRef $source    The source object: its register, schema and id.
+	 * @param string           $handoffId The declared handoff entry id.
 	 *
 	 * @return array<string, mixed> The executed result.
 	 *
 	 * @spec openspec/specs/semantic-object-handoff/spec.md#requirement-an-unattended-handoff-runs-as-the-app-that-declared-it
 	 */
-	public function executeAsApp(string $appId, string $register, string $schema, string $id, string $handoffId): array;
+	public function executeAsApp(string $appId, HandoffSourceRef $source, string $handoffId): array;
 }//end interface

@@ -1,4 +1,4 @@
-/**
+/*!
  * The record-import surface over `/api/record-import/{register}/{schema}`:
  * propose a column mapping, dry-run, import, and hand back the failed rows.
  *
@@ -12,6 +12,7 @@
  * SPDX-License-Identifier: EUPL-1.2
  * SPDX-FileCopyrightText: 2026 Conduction B.V.
  */
+
 import axios from '@nextcloud/axios'
 import { generateUrl } from '@nextcloud/router'
 
@@ -212,7 +213,7 @@ export function failedRowsFile(result, fileName) {
  * A fresh token that names one running import, for its progress to be read under.
  *
  * @return {string} 32 hexadecimal characters.
- * @spec openspec/changes/archive/2026-11-30-widget-record-import/tasks.md#5.2
+ * @spec openspec/specs/widget-record-import/spec.md
  */
 export function newProgressToken() {
 	const bytes = new Uint8Array(16)
@@ -225,7 +226,7 @@ export function newProgressToken() {
  *
  * @param {string} token The import's progress token.
  * @return {Promise<{rows: number, done: boolean}|null>} The progress.
- * @spec openspec/changes/archive/2026-11-30-widget-record-import/tasks.md#5.2
+ * @spec openspec/specs/widget-record-import/spec.md
  */
 export async function fetchImportProgress(token) {
 	try {
@@ -254,7 +255,7 @@ export async function fetchImportProgress(token) {
  * @param {(progress: {rows: number, done: boolean}) => void} options.onRows Receives each reported progress.
  * @param {number} [options.interval] Milliseconds between polls.
  * @return {() => void} Stops the polling.
- * @spec openspec/changes/archive/2026-11-30-widget-record-import/tasks.md#5.2
+ * @spec openspec/specs/widget-record-import/spec.md
  */
 export function watchImportProgress({ token, onRows, interval = 1000 }) {
 	let stopped = false

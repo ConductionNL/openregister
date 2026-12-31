@@ -33,10 +33,10 @@ class DeckCardFieldReader {
 	/**
 	 * Constructor.
 	 *
-	 * @param LinkServiceRuntime $runtime The logger.
+	 * @param LinkServiceRuntimeInterface $runtime The logger.
 	 */
 	public function __construct(
-		private readonly LinkServiceRuntime $runtime,
+		private readonly LinkServiceRuntimeInterface $runtime,
 	) {
 	}//end __construct()
 
