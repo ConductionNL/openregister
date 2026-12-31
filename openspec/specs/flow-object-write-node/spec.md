@@ -1015,3 +1015,4 @@ wrap any part of its work in it (REQ-OWN-004).
 - **GIVEN** a configuration containing `silent: true`
 - **WHEN** the step executes
 - **THEN** the audit trail entry is still written
+- @e2e exclude flow node behaviour asserted in unit tests, no screen of its own; asserted by phpunit:Service\Flow\Nodes\ObjectWriteNodeTest::testBypassKeysInTheConfigurationAreNeverForwarded (a configuration with `silent: true` still reaches the save with `silent` false, so the audit trail entry is written)
