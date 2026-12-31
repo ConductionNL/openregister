@@ -1864,3 +1864,4 @@ pat-check cb as=clydebarcode-conduction expected=clydebarcode-conduction pat=pre
 - 2026-12-31T01:53:34Z cb-6 run-end 41m reason:other: review queue emptied for what I could take; no buildable coverage slice (checked 22276, 5159); keepiq#3175 review refused twice by auto mode stories:ConductionNL/openregister#22276,ConductionNL/integriq#5159,ConductionNL/pipelinq#6562
 2026-12-31T01:58:53Z cb-4 start
 pat-check cb as=clydebarcode-conduction expected=clydebarcode-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+2026-12-31T02:21:13Z cb-7 start pat-check cb as=clydebarcode-conduction expected=clydebarcode-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
