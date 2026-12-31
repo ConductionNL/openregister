@@ -2221,3 +2221,5 @@ pat-check cc as=ClaudiaCodeConduction expected=ClaudiaCodeConduction pat=present
 - 2026-12-31T03:27:35Z cc-6 run-end 38m reason:other: ready stories were blocked, browser-bound or not built; reviewed thematiq#4462 stories:ConductionNL/pipelinq#6585
 2026-12-31T03:22:35Z cc-7 start pat-check cc as=ClaudiaCodeConduction expected=ClaudiaCodeConduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
 2026-12-31T03:30:53Z cc-8 start pat-check cc as=ClaudiaCodeConduction expected=ClaudiaCodeConduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+2026-12-31T04:09:41Z cc-8 end ConductionNL/learniq#3614 two coverage PRs (learniq#4457, #4458); 7 reviews posted; openregister#22702 approval refused by auto mode, unclaimed
+- 2026-12-31T04:09:41Z cc-8 run-end 41m reason:other: review queue left only the refused promotion and a 40k-line PR too large for the time left stories:ConductionNL/learniq#3614,ConductionNL/openregister#22277
