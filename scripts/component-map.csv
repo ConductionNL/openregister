@@ -7596,3 +7596,4 @@ Controller/Support/SupportLogControllerServices.php,,Controller,,,,,Platform
 Service/BugReport/,,Service,,,,,Platform
 Service/Rbac/ShareGrantProbe.php,,Service,,,,,Core
 Kernel/Contracts/Integrations/LeafRegistryInterface.php,,Kernel,,,,,Integrations
+Kernel/Contracts/Core/TemporalValuesInterface.php,,Kernel,,,,,Core
