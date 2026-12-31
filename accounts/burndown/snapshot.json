@@ -4,7 +4,7 @@
    "measured": "2026-12-31",
    "open_changes": 519,
    "apps_total": 20,
-   "apps_green": 7,
+   "apps_green": 6,
    "perf_open": 7,
    "perf_done": 1077,
    "unit_line_coverage_avg": 98.2,
