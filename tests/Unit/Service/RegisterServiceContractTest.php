@@ -67,7 +67,7 @@ class RegisterServiceContractTest extends TestCase {
 	}//end testTheServiceKeepsTheFormerContractName()
 
 	/**
-	 * The port keeps its six methods and is bound to the register service.
+	 * The port keeps its seven methods and is bound to the register service.
 	 *
 	 * @return void
 	 */
