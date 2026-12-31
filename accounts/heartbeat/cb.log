@@ -2112,3 +2112,4 @@ pat-check cb as=clydebarcode-conduction expected=clydebarcode-conduction pat=pre
 - 2026-12-31T12:13:10Z cb-5 end ConductionNL/openregister#23119 PR 23121 opened (Form part); 11 other exposures remain
 - 2026-12-31T12:13:10Z cb-5 run-end 20m reason:other: auto mode refused one review post and one compound command; story slice pushed, PR opened stories:ConductionNL/openregister#23119
 - 2026-12-31T12:21:23Z cb-7 start pat-check cb as=clydebarcode-conduction expected=clydebarcode-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL config skill:yes reviewskill:yes
+- 2026-12-31T12:28:04Z cb-8 start pat-check cb as=clydebarcode-conduction expected=clydebarcode-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL config skill:yes reviewskill:yes
