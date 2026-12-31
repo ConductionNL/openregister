@@ -129,6 +129,7 @@ use Psr\Log\LoggerInterface;
 #[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Service\Query\RelatedRowSqlParts::class)]
 #[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Service\Query\RelatedRowSubqueries::class)]
 #[UsesClass(\OCA\OpenRegister\Db\ObjectEntity::class)]
+#[UsesClass(\OCA\OpenRegister\Db\MagicMapper\MagicObjectChange::class)]
 class MagicMapperHeldRowUpdateTest extends TestCase {
 	use RecordingQueryBuilderTrait;
 
@@ -280,7 +281,7 @@ class MagicMapperHeldRowUpdateTest extends TestCase {
 
 	private function liveStoredUuid(MagicMapper $mapper, RegisterSchema $table, ObjectEntity $entity, ?ObjectEntity $stored): string {
 		$method = new \ReflectionMethod(MagicMapper::class, 'liveStoredUuid');
-		return $method->invoke($mapper, $table, $entity, $stored);
+		return $method->invoke($mapper, $table, new \OCA\OpenRegister\Db\MagicMapper\MagicObjectChange(entity: $entity, oldEntity: $stored));
 	}//end liveStoredUuid()
 
 	private function statements(): array {
