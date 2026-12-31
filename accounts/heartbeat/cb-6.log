@@ -331,3 +331,4 @@ pat-check cb as=clydebarcode-conduction expected=clydebarcode-conduction pat=pre
 - 2026-12-30T20:13:36Z cb-6 start pat-check cb as=clydebarcode-conduction expected=clydebarcode-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
 - 2026-12-30T20:48:18Z cb-6 end openregister#22117 PR #22722 (empty tables left out of a global text search, test and spec), humaniq#2201 approved, launchpad#5271 accepted, promotion PRs shillinq#5223 and pipelinq#6696 left unreviewed (PHPUnit red)
 - 2026-12-30T20:48:18Z cb-6 run-end 34m reason:other: ladder items were held by siblings or too large for the time left stories:openregister#22117,openregister#22415
+2026-12-31T10:11:44Z cb-6 start pat-check cb as=clydebarcode-conduction expected=clydebarcode-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
