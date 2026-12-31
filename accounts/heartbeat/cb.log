@@ -2260,3 +2260,4 @@ pat-check cb as=clydebarcode-conduction expected=clydebarcode-conduction pat=pre
 - 2026-12-31T20:59:05Z cb-4 start pat-check cb as=clydebarcode-conduction expected=clydebarcode-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL config skill:yes reviewskill:yes
 - 2026-12-31T21:11:46Z cb-4 end ConductionNL/integriq#5159 slice approval-workflow expired: PR #6222; approved thematiq#4622 and #4623
 - 2026-12-31T21:11:46Z cb-4 run-end 40m reason:other: ladder worked (2 reviews, 1 coverage slice); stopped on time stories:ConductionNL/integriq#5159
+- 2026-12-31T21:13:24Z cb-6 start pat-check cb as=clydebarcode-conduction expected=clydebarcode-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL config skill:yes reviewskill:no
