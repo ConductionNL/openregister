@@ -2217,6 +2217,13 @@ pat-check jc as=juanclaude-conduction expected=juanclaude-conduction pat=present
 2026-12-31T13:43:55Z jc-7 end ConductionNL/keepiq#2459 twelve maintainability slices opened (keepiq#3214-#3225); merged development into nextcloud-vue#3820 and fixed its spec anchor, review post refused so the review went back to the queue
 - 2026-12-31T13:43:55Z jc-7 run-end 37m reason:other: ladder worked through, slices done to the end of the run stories:ConductionNL/keepiq#2459,ConductionNL/nextcloud-vue#3820
 2026-12-31T13:14:46Z jc-8 start pat-check jc as=juanclaude-conduction expected=juanclaude-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL config skill:yes reviewskill:yes
+- 2026-12-31T13:47:41Z jc-8 end ConductionNL/.github#1397 part 1 PR .github#1437, part 2 pushed on feature/1397/sandbox-portal-seed; reviews: humaniq#2227 pipelinq#6756 pipelinq#6755 approved; accepted nextcloud-vue#3666 #3821 #3846
+- 2026-12-31T13:47:41Z jc-8 run-end 35m reason:other: run time near its end with the story claimed and its next step written down stories:ConductionNL/.github#1397
 2026-12-31T13:26:00Z jc-1 start pat-check jc as=juanclaude-conduction expected=juanclaude-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL config skill:yes reviewskill:yes
 - 2026-12-31T13:34:48Z jc-1 run-end 15m reason:other: auto mode refused the review post (APPROVE marker line written by hand, review-pr skill not run); claim released stories:ConductionNL/decidiq#3501
 2026-12-31T13:42:14Z jc-3 start pat-check jc as=juanclaude-conduction expected=juanclaude-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL config skill:yes reviewskill:yes
+2026-12-31T13:46:23Z jc-7 note keepiq#3219: kept cb-5's fix, folded askPartner's ids into one argument for the gate and added the failing-owner-id test (head 312f5738); back to review
+- 2026-12-31T13:45:50Z jc-3 run-end 10m reason:other: approved promotion openregister#23134; auto mode refused the conflict-fix merge on #21212 (claim released) stories:ConductionNL/openregister#23134
+2026-12-31T13:47:10Z jc-4 start pat-check jc as=juanclaude-conduction expected=juanclaude-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL config skill:yes reviewskill:yes
+- 2026-12-31T13:49:27Z jc-8 end ConductionNL/.github#1397 part 2 also seeds an active pipelinq contract (fafe79f); keepiq handovers next
+- 2026-12-31T13:49:27Z jc-8 run-end 36m reason:other: claimed story continues next run, next step written on it stories:ConductionNL/.github#1397
