@@ -114,3 +114,7 @@ pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=prese
 2026-12-31T19:50:18Z bb-2 start pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL config skill:yes reviewskill:yes
 - 2026-12-31T20:12:33Z bb-2 end ConductionNL/openregister#23240,#23241,#23242 approved; nextcloud-vue#3791 conflict fixed (FIXED); decidiq#3673 review refused by safety check, unclaimed
 - 2026-12-31T20:12:33Z bb-2 run-end 36m reason:other: auto mode refused the decidiq#3673 review post (a stray merge command was chained to it); 4 reviews posted, larpinq#1453 released with a progress comment stories:ConductionNL/larpinq#1453
+- 2026-12-31T20:22:16Z bb-2 run-end 32m reason:other: review queue empty; story slices are heavy (per-scenario mutation checks), no ready slice fit; the earlier run-end line above is superseded stories:ConductionNL/larpinq#1453
+2026-12-31T20:50:09Z bb-2 start pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL config skill:yes reviewskill:yes
+- 2026-12-31T21:03:58Z bb-2 end ConductionNL/humaniq#1748 two slices (3 helper traits + shillinq probe) in PRs #2244 and the shillinq-availability PR; approved dossiq#11174
+- 2026-12-31T21:03:58Z bb-2 run-end 24m reason:other: ended early by session wrap-up after review and two slices stories:ConductionNL/humaniq#1748,ConductionNL/dossiq#11174
