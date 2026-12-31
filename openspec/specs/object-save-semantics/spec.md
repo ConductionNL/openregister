@@ -30,3 +30,4 @@ A property the schema does not declare is still not stored. The single save SHAL
 
 - **WHEN** two objects are bulk saved with `bogus`
 - **THEN** the result's `droppedProperties` lists `bogus` for both uuids and one warning is logged
+- @e2e exclude the result of a bulk save with no screen of its own; asserted by phpunit:OCA\OpenRegister\Tests\Unit\Service\Object\SaveObjectsDroppedPropertiesResultTest::testTheResultListsTheDroppedPropertyForBothObjects (the list, and the key left out when nothing was dropped) and phpunit:OCA\OpenRegister\Tests\Unit\Db\MagicMapper\DroppedPropertiesReportedTest::testBulkCollectorListsPerUuidAndWarnsOnce (one warning for the property)
