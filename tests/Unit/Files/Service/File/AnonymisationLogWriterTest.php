@@ -23,6 +23,7 @@ use OCA\OpenRegister\Files\Db\AnonymisationLog;
 use OCA\OpenRegister\Files\Db\AnonymisationLogMapper;
 use OCA\OpenRegister\Files\Db\EntityRelationMapperInterface;
 use OCA\OpenRegister\Files\Service\File\AnonymisationLogWriter;
+use OCA\OpenRegister\Files\Service\File\AnonymisationRunRecord;
 use OCA\OpenRegister\Files\Service\File\DocumentRedactionRecords;
 use OCA\OpenRegister\Files\Service\File\DocumentRedactionServices;
 use OCA\OpenRegister\Files\Service\File\OfficeDocumentSanitizer;
@@ -55,13 +56,15 @@ class AnonymisationLogWriterTest extends TestCase {
 		);
 
 		$this->writer(mapper: $mapper)->persist(
-			fileId: 42,
-			mimeType: 'text/plain',
-			replacements: 3,
-			stepsRan: [],
-			sanitization: null,
-			profile: ['name' => 'strict', 'maskForms' => ['x']],
-			verification: ['verdict' => 'irreversible'],
+			run: new AnonymisationRunRecord(
+				fileId: 42,
+				mimeType: 'text/plain',
+				replacements: 3,
+				stepsRan: [],
+				sanitization: null,
+				profile: ['name' => 'strict', 'maskForms' => ['x']],
+				verification: ['verdict' => 'irreversible'],
+			)
 		);
 
 		self::assertInstanceOf(expected: AnonymisationLog::class, actual: $inserted);
@@ -91,13 +94,15 @@ class AnonymisationLogWriterTest extends TestCase {
 		);
 
 		$this->writer(mapper: $mapper)->persist(
-			fileId: 1,
-			mimeType: 'application/pdf',
-			replacements: 0,
-			stepsRan: [],
-			sanitization: null,
-			profile: null,
-			verification: null,
+			run: new AnonymisationRunRecord(
+				fileId: 1,
+				mimeType: 'application/pdf',
+				replacements: 0,
+				stepsRan: [],
+				sanitization: null,
+				profile: null,
+				verification: null,
+			)
 		);
 
 		self::assertSame(expected: 'PdfTextReplacer', actual: $inserted->getEngine());
@@ -124,13 +129,15 @@ class AnonymisationLogWriterTest extends TestCase {
 
 		$report = new SanitizationReport();
 		$this->writer(mapper: $mapper, sanitizer: $sanitizer)->persist(
-			fileId: 7,
-			mimeType: 'application/vnd.openxmlformats-officedocument.wordprocessingml.document',
-			replacements: 2,
-			stepsRan: [],
-			sanitization: $report,
-			profile: null,
-			verification: null,
+			run: new AnonymisationRunRecord(
+				fileId: 7,
+				mimeType: 'application/vnd.openxmlformats-officedocument.wordprocessingml.document',
+				replacements: 2,
+				stepsRan: [],
+				sanitization: $report,
+				profile: null,
+				verification: null,
+			)
 		);
 
 		self::assertSame(expected: 'OfficeDocumentSanitizer', actual: $inserted->getEngine());
@@ -155,13 +162,15 @@ class AnonymisationLogWriterTest extends TestCase {
 		$detectors->method('detectorRecord')->willReturn('{"backend":"local"}');
 
 		$this->writer(mapper: $mapper, detectors: $detectors)->persist(
-			fileId: 1,
-			mimeType: 'text/plain',
-			replacements: 1,
-			stepsRan: [],
-			sanitization: null,
-			profile: null,
-			verification: null,
+			run: new AnonymisationRunRecord(
+				fileId: 1,
+				mimeType: 'text/plain',
+				replacements: 1,
+				stepsRan: [],
+				sanitization: null,
+				profile: null,
+				verification: null,
+			)
 		);
 
 		self::assertSame(expected: '{"backend":"local"}', actual: $inserted->getDetector());
@@ -181,7 +190,7 @@ class AnonymisationLogWriterTest extends TestCase {
 			logger: $this->createMock(type: LoggerInterface::class),
 		);
 
-		$writer->persist(1, 'text/plain', 1, [], null, null, null);
+		$writer->persist(run: new AnonymisationRunRecord(fileId: 1, mimeType: 'text/plain', replacements: 1));
 
 		$this->addToAssertionCount(count: 1);
 	}//end testWithoutAMapperNothingHappens()
@@ -200,7 +209,7 @@ class AnonymisationLogWriterTest extends TestCase {
 			self::callback(callback: static fn (array $context): bool => $context['fileId'] === 9 && $context['error'] === 'db down')
 		);
 
-		$this->writer(mapper: $mapper, logger: $logger)->persist(9, 'text/plain', 1, [], null, null, null);
+		$this->writer(mapper: $mapper, logger: $logger)->persist(run: new AnonymisationRunRecord(fileId: 9, mimeType: 'text/plain', replacements: 1));
 	}//end testFailingInsertIsLoggedAndSwallowed()
 
 	/**
