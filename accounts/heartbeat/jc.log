@@ -1944,3 +1944,5 @@ pat-check jc as=juanclaude-conduction expected=juanclaude-conduction pat=present
 pat-check jc as=juanclaude-conduction expected=juanclaude-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
 2026-12-31T01:07:53Z jc-7 start pat-check jc as=juanclaude-conduction expected=juanclaude-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
 2026-12-31T01:15:17Z jc-8 start pat-check jc as=juanclaude-conduction expected=juanclaude-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+2026-12-31T01:54:16Z jc-8 end ConductionNL/openregister#16959 four unit-size slices up (#22881 #22882 #22884 #22890); reviewed openregister#22874 #22860 #22880 #22892 #22891, integriq#6087, versioniq#1575 (approved), larpinq#1712 (fixed)
+- 2026-12-31T01:54:16Z jc-8 run-end 45m reason:other: run time used stories:ConductionNL/openregister#16959
