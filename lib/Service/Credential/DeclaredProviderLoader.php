@@ -242,13 +242,8 @@ class DeclaredProviderLoader {
 	 * @return array<mixed>|null The map.
 	 */
 	private function readProviders(string $appId): ?array {
-		try {
-			$path = $this->appManager->getAppPath($appId) . self::DECLARATION_PATH;
-		} catch (Throwable $e) {
-			return null;
-		}
-
-		if (is_file($path) === false) {
+		$path = $this->declarationFile(appId: $appId);
+		if ($path === null) {
 			return null;
 		}
 
@@ -260,6 +255,23 @@ class DeclaredProviderLoader {
 
 		return $providers;
 	}//end readProviders()
+
+	/**
+	 * The path of the declaration file an app ships, or null when the app is unknown or ships none.
+	 *
+	 * @param string $appId The app.
+	 *
+	 * @return string|null The file path.
+	 */
+	private function declarationFile(string $appId): ?string {
+		try {
+			$path = $this->appManager->getAppPath($appId) . self::DECLARATION_PATH;
+		} catch (Throwable $e) {
+			return null;
+		}
+
+		return (is_file($path) === true) ? $path : null;
+	}//end declarationFile()
 
 	/**
 	 * A file's JSON object or array, or null when it cannot be read or decoded to one.
