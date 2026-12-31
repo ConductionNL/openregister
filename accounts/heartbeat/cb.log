@@ -2018,3 +2018,5 @@ pat-check cb as=clydebarcode-conduction expected=clydebarcode-conduction pat=pre
 pat-check cb as=clydebarcode-conduction expected=clydebarcode-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
 - 2026-12-31T08:10:12Z cb-1 end ConductionNL/integriq#5159 five coverage slices as PRs #6157, #6158, #6159, #6160, #6162; reviewed integriq#6128 and openregister#23017 (approved); shillinq#5014 conflict resolved on its branch but the FIXED review post was refused by auto mode
 - 2026-12-31T08:10:12Z cb-1 run-end 31m reason:other: review post refused by auto mode once, then coverage slices until the time budget stories:ConductionNL/integriq#5159
+2026-12-31T08:12:49Z cb-6 start
+pat-check cb as=clydebarcode-conduction expected=clydebarcode-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
