@@ -2732,6 +2732,7 @@
         "Tools respect the agent's views, permissions, and organization boundaries.": "Τα εργαλεία σέβονται τις προβολές, τα δικαιώματα και τα όρια οργανισμού του πράκτορα.",
         "Top Deleters": "Κορυφαίοι διαγράφοντες",
         "Total": "Σύνολο",
+        "(no value)": "(χωρίς τιμή)",
         "Total Audit Trails": "Σύνολο ιχνών ελέγχου",
         "Total Chunks Available:": "Σύνολο διαθέσιμων τμημάτων:",
         "Total Deleted Items": "Σύνολο διαγραμμένων στοιχείων",
