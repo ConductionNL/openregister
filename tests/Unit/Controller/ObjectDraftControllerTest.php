@@ -120,6 +120,9 @@ class ObjectDraftControllerTest extends TestCase {
 	 */
 	private ?ObjectEntity $readable = null;
 
+	/** @var array<string, string> The reader's interface language: source text to translation. */
+	private array $uiTranslations = [];
+
 	/**
 	 * Whether the render boundary throws.
 	 *
@@ -183,7 +186,7 @@ class ObjectDraftControllerTest extends TestCase {
 		$this->session = $this->createMock(IUserSession::class);
 		$this->logger = $this->createMock(LoggerInterface::class);
 		$l10n = $this->createMock(IL10N::class);
-		$l10n->method('t')->willReturnArgument(0);
+		$l10n->method('t')->willReturnCallback(fn (string $text): string => ($this->uiTranslations[$text] ?? $text));
 
 		$this->controller = ObjectDraftControllerFactory::create(
 			appName: 'openregister',
@@ -520,6 +523,24 @@ class ObjectDraftControllerTest extends TestCase {
 		$this->assertSame('not-signed-in', $response->getData()['reason']);
 		$this->assertSame([], $this->reads);
 	}//end testNobodySignedInAnswers401()
+
+	/**
+	 * A refusal speaks the reader's interface language through IL10N, whatever content language the request asks for.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/register-i18n/spec.md
+	 */
+	public function testARefusalFollowsTheInterfaceLanguageNotTheContentLanguage(): void {
+		$this->uiTranslations = ['Please sign in to make this draft definitive.' => 'Log in om dit concept definitief te maken.'];
+		$this->request->method('getHeader')->willReturnCallback(static fn (string $name): string => (['accept-language' => 'en'][strtolower($name)] ?? ''));
+		$this->session->method('getUser')->willReturn(null);
+
+		$response = $this->controller->activate(register: 'service', schema: 'ticket', id: 'd1');
+
+		$this->assertSame(401, $response->getStatus());
+		$this->assertSame('Log in om dit concept definitief te maken.', $response->getData()['message']);
+	}//end testARefusalFollowsTheInterfaceLanguageNotTheContentLanguage()
 
 	/**
 	 * An outage answers 500 with a sentence, is logged, and never echoes the storage message.

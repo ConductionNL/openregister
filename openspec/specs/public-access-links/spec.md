@@ -72,6 +72,7 @@ with the link, the act, the time and the calling address.
 - **GIVEN** a link used four times
 - **WHEN** the audit trail is read
 - **THEN** four entries name the link, the act, the time and the address
+- @e2e exclude an audit write with no screen of its own; asserted by phpunit:Service\Audit\AccessLinkUseRecorderTest::testALinkUsedFourTimesLeavesFourEntriesNamingTheLinkTheActAndTheAddress (four uses write four entries, each naming the link, the act and the calling address; seen red with the address left out); the time is the audit entry's own created stamp, set when the entry is written
 
 ### Requirement: A link never sees past the object's own rules (REQ-ABL-004)
 
