@@ -265,8 +265,10 @@ An object trigger's `event` MUST be accepted for every object event the engine f
 - GIVEN a flow whose object trigger listens for `object.locked`
 - WHEN the flow is validated
 - THEN it is accepted
+- @e2e exclude covered by tests/Unit/Service/Flow/Nodes/TriggerObjectNodeTest.php::testEveryEventTheEngineFiresIsAccepted (phpunit; a trigger on every event the listener fires, `object.locked` included, passes validation)
 
 #### Scenario: An unknown event is still refused
 - GIVEN an object trigger with event `object.moved`
 - WHEN it is validated
 - THEN it is refused with "Unknown trigger event", listing the events the engine fires
+- @e2e exclude covered by tests/Unit/Service/Flow/Nodes/TriggerObjectNodeTest.php::testAnUnknownEventIsStillRefusedAndTheMessageListsTheEngineEvents (phpunit; `object.moved` is refused with "Unknown trigger event" and the message lists the engine's events)
