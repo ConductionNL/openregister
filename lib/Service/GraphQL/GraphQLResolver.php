@@ -586,25 +586,43 @@ class GraphQLResolver implements GraphQLObjectResolverInterface {
 	 * @return array<string, mixed> The filtered data
 	 */
 	private function filterProperties(Schema $schema, ObjectEntity|array $item): array {
-		// Apply property-level RBAC first (drops fields the caller can't read).
-		$readable = fn (array $probe): array => $this->rights->propertyRbac->filterReadableProperties($schema, $probe);
-		$data = $item;
-		if ($item instanceof ObjectEntity === true) {
-			$data = $item->filterAsRecord(data: $this->arrays->of(object: $item), filter: $readable);
-		}
-
-		if (is_array($item) === true) {
-			$data = $readable($item);
-		}
+		$data = $this->readableData(schema: $schema, item: $item);
 
 		// Explicit-reveal values are shown only through the logged single-object reveal.
 		$data = $this->rights->reveal->masked($schema, $data);
 
-		// Apply translation resolution: language-keyed JSONB property
-		// values collapse to a single string per the request-scoped
-		// LanguageService chain (Decision 2 → per-property fallback).
-		// The register lookup is best-effort; null register falls back
-		// to the [nl, en] default chain inside the handler.
+		return $this->translatedForRender(schema: $schema, data: $data);
+	}//end filterProperties()
+
+	/**
+	 * The item's data without the fields the caller cannot read (property-level RBAC).
+	 *
+	 * @param Schema                             $schema The schema
+	 * @param ObjectEntity|array<string, mixed> $item   The record, or a row
+	 *
+	 * @return array<string, mixed> The readable data
+	 */
+	private function readableData(Schema $schema, ObjectEntity|array $item): array {
+		$readable = fn (array $probe): array => $this->rights->propertyRbac->filterReadableProperties($schema, $probe);
+		if ($item instanceof ObjectEntity === true) {
+			return $item->filterAsRecord(data: $this->arrays->of(object: $item), filter: $readable);
+		}
+
+		return $readable($item);
+	}//end readableData()
+
+	/**
+	 * Collapse language-keyed property values to one string per the request's language chain.
+	 *
+	 * The register lookup is best-effort; a null register falls back to the [nl, en]
+	 * default chain inside the handler.
+	 *
+	 * @param Schema               $schema The schema
+	 * @param array<string, mixed> $data   The readable data
+	 *
+	 * @return array<string, mixed> The data ready to render
+	 */
+	private function translatedForRender(Schema $schema, array $data): array {
 		$register = null;
 		try {
 			$register = $this->findRegisterForSchema(schema: $schema);
@@ -618,7 +636,7 @@ class GraphQLResolver implements GraphQLObjectResolverInterface {
 			objectData: $data,
 			scope: new TranslationScope(schema: $schema, register: $register)
 		);
-	}//end filterProperties()
+	}//end translatedForRender()
 
 	/**
 	 * Find the register for a schema.
