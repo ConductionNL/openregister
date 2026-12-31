@@ -75,7 +75,10 @@ class RouteUrlTemplateTest extends TestCase {
 		$urls = $this->urls();
 
 		$first = (new RouteUrlTemplate(urls: $urls))->link(route: 'openregister.objects.show', params: $params);
-		$second = (new RouteUrlTemplate(urls: $urls))->link(route: 'openregister.objects.show', params: ['register' => 28, 'schema' => 44, 'id' => '0c766f17-618d-4fa4-b19d-06394d09db4f']);
+		$second = (new RouteUrlTemplate(urls: $urls))->link(
+			route: 'openregister.objects.show',
+			params: ['register' => 28, 'schema' => 44, 'id' => '0c766f17-618d-4fa4-b19d-06394d09db4f']
+		);
 
 		$this->assertSame('/index.php/apps/openregister/api/objects/28/44/66d76305-4d71-4de4-9fa9-18beca4e853b', $first);
 		$this->assertSame('/index.php/apps/openregister/api/objects/28/44/0c766f17-618d-4fa4-b19d-06394d09db4f', $second);
@@ -99,7 +102,8 @@ class RouteUrlTemplateTest extends TestCase {
 	}
 
 	public function testAnExtraParameterInTheQueryStringIsPutInToo(): void {
-		$url = (new RouteUrlTemplate(urls: $this->urls()))->link(route: 'openregister.objects.show', params: ['register' => 1, 'schema' => 2, 'id' => 'x', '_extend' => 'owner']);
+		$url = (new RouteUrlTemplate(urls: $this->urls()))
+			->link(route: 'openregister.objects.show', params: ['register' => 1, 'schema' => 2, 'id' => 'x', '_extend' => 'owner']);
 
 		$this->assertSame('/index.php/apps/openregister/api/objects/1/2/x?_extend=owner', $url);
 	}
@@ -181,12 +185,14 @@ class RouteUrlTemplateTest extends TestCase {
 	public function testASecondProcessReadsTheTemplateFromTheSharedCache(): void {
 		$store = [];
 		$params = ['register' => 28, 'schema' => 44, 'id' => '66d76305-4d71-4de4-9fa9-18beca4e853b'];
-		$first = (new RouteUrlTemplate(urls: $this->urls(), templates: $this->sharedCache($store), scope: '1.0.0'))->link(route: 'openregister.objects.show', params: $params);
+		$first = (new RouteUrlTemplate(urls: $this->urls(), templates: $this->sharedCache($store), scope: '1.0.0'))
+			->link(route: 'openregister.objects.show', params: $params);
 		$this->assertCount(1, $this->asked);
 
 		$this->asked = [];
 		$next = ['register' => 28, 'schema' => 44, 'id' => '0c766f17-618d-4fa4-b19d-06394d09db4f'];
-		$second = (new RouteUrlTemplate(urls: $this->urls(), templates: $this->sharedCache($store), scope: '1.0.0'))->link(route: 'openregister.objects.show', params: $next);
+		$second = (new RouteUrlTemplate(urls: $this->urls(), templates: $this->sharedCache($store), scope: '1.0.0'))
+			->link(route: 'openregister.objects.show', params: $next);
 
 		$this->assertSame('/index.php/apps/openregister/api/objects/28/44/66d76305-4d71-4de4-9fa9-18beca4e853b', $first);
 		$this->assertSame('/index.php/apps/openregister/api/objects/28/44/0c766f17-618d-4fa4-b19d-06394d09db4f', $second);
@@ -203,8 +209,10 @@ class RouteUrlTemplateTest extends TestCase {
 	public function testAnotherScopeBuildsTheTemplateAgain(): void {
 		$store = [];
 		$params = ['register' => 28, 'schema' => 44, 'id' => '66d76305-4d71-4de4-9fa9-18beca4e853b'];
-		(new RouteUrlTemplate(urls: $this->urls(), templates: $this->sharedCache($store), scope: '1.0.0'))->link(route: 'openregister.objects.show', params: $params);
-		(new RouteUrlTemplate(urls: $this->urls(), templates: $this->sharedCache($store), scope: '1.0.1'))->link(route: 'openregister.objects.show', params: $params);
+		(new RouteUrlTemplate(urls: $this->urls(), templates: $this->sharedCache($store), scope: '1.0.0'))
+			->link(route: 'openregister.objects.show', params: $params);
+		(new RouteUrlTemplate(urls: $this->urls(), templates: $this->sharedCache($store), scope: '1.0.1'))
+			->link(route: 'openregister.objects.show', params: $params);
 
 		$this->assertCount(2, $this->asked);
 		$this->assertCount(2, $store);
@@ -220,12 +228,14 @@ class RouteUrlTemplateTest extends TestCase {
 	public function testABrokenCachedTemplateIsNotUsed(): void {
 		$store = [];
 		$params = ['register' => 28, 'schema' => 44, 'id' => '66d76305-4d71-4de4-9fa9-18beca4e853b'];
-		(new RouteUrlTemplate(urls: $this->urls(), templates: $this->sharedCache($store), scope: 'v'))->link(route: 'openregister.objects.show', params: $params);
+		(new RouteUrlTemplate(urls: $this->urls(), templates: $this->sharedCache($store), scope: 'v'))
+			->link(route: 'openregister.objects.show', params: $params);
 		$key = array_key_first($store);
 		$store[$key] = '/index.php/apps/openregister/api/objects/broken';
 		$this->asked = [];
 
-		$url = (new RouteUrlTemplate(urls: $this->urls(), templates: $this->sharedCache($store), scope: 'v'))->link(route: 'openregister.objects.show', params: $params);
+		$url = (new RouteUrlTemplate(urls: $this->urls(), templates: $this->sharedCache($store), scope: 'v'))
+			->link(route: 'openregister.objects.show', params: $params);
 
 		$this->assertSame('/index.php/apps/openregister/api/objects/28/44/66d76305-4d71-4de4-9fa9-18beca4e853b', $url);
 		$this->assertCount(1, $this->asked);
@@ -262,7 +272,8 @@ class RouteUrlTemplateTest extends TestCase {
 		$calls = 0;
 		$urls  = $this->absoluteUrls($calls);
 
-		$this->assertSame('https://cloud.example.org/index.php/apps/openregister/', (new RouteUrlTemplate(urls: $urls))->absolute(route: 'openregister.dashboard.page'));
+		$this->assertSame('https://cloud.example.org/index.php/apps/openregister/', (new RouteUrlTemplate(urls: $urls))
+			->absolute(route: 'openregister.dashboard.page'));
 		(new RouteUrlTemplate(urls: $urls))->absolute(route: 'openregister.dashboard.page');
 		$this->assertSame(2, $calls);
 	}
@@ -277,8 +288,10 @@ class RouteUrlTemplateTest extends TestCase {
 	public function testASecondProcessReadsTheAbsoluteUrlFromTheSharedCache(): void {
 		$store = [];
 		$calls = 0;
-		$first = (new RouteUrlTemplate(urls: $this->absoluteUrls($calls), templates: $this->sharedCache($store), scope: '1.0.0'))->absolute(route: 'openregister.dashboard.page');
-		$second = (new RouteUrlTemplate(urls: $this->absoluteUrls($calls), templates: $this->sharedCache($store), scope: '1.0.0'))->absolute(route: 'openregister.dashboard.page');
+		$first = (new RouteUrlTemplate(urls: $this->absoluteUrls($calls), templates: $this->sharedCache($store), scope: '1.0.0'))
+			->absolute(route: 'openregister.dashboard.page');
+		$second = (new RouteUrlTemplate(urls: $this->absoluteUrls($calls), templates: $this->sharedCache($store), scope: '1.0.0'))
+			->absolute(route: 'openregister.dashboard.page');
 
 		$this->assertSame('https://cloud.example.org/index.php/apps/openregister/', $first);
 		$this->assertSame($first, $second);
@@ -295,9 +308,12 @@ class RouteUrlTemplateTest extends TestCase {
 	public function testAnotherBaseUrlOrVersionBuildsTheAbsoluteUrlAgain(): void {
 		$store = [];
 		$calls = 0;
-		(new RouteUrlTemplate(urls: $this->absoluteUrls($calls), templates: $this->sharedCache($store), scope: '1.0.0'))->absolute(route: 'openregister.dashboard.page');
-		$other = (new RouteUrlTemplate(urls: $this->absoluteUrls($calls, 'https://other.example.org'), templates: $this->sharedCache($store), scope: '1.0.0'))->absolute(route: 'openregister.dashboard.page');
-		(new RouteUrlTemplate(urls: $this->absoluteUrls($calls), templates: $this->sharedCache($store), scope: '1.0.1'))->absolute(route: 'openregister.dashboard.page');
+		(new RouteUrlTemplate(urls: $this->absoluteUrls($calls), templates: $this->sharedCache($store), scope: '1.0.0'))
+			->absolute(route: 'openregister.dashboard.page');
+		$other = (new RouteUrlTemplate(urls: $this->absoluteUrls($calls, 'https://other.example.org'), templates: $this->sharedCache($store), scope: '1.0.0'))
+			->absolute(route: 'openregister.dashboard.page');
+		(new RouteUrlTemplate(urls: $this->absoluteUrls($calls), templates: $this->sharedCache($store), scope: '1.0.1'))
+			->absolute(route: 'openregister.dashboard.page');
 
 		$this->assertSame('https://other.example.org/index.php/apps/openregister/', $other);
 		$this->assertSame(3, $calls);
