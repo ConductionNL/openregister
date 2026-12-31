@@ -169,6 +169,29 @@ class AggregationRunnerNativePredicateTest extends TestCase {
 		$this->assertSame(['1', '5', 'z', '0', '9'], array_slice($query->bindings(), -5));
 	}
 
+	/**
+	 * Scenario: Range filter with placeholder binding.
+	 *
+	 * A declared `gte: $startOfMonth` is resolved to the first day of the current month
+	 * before it is bound, and the native SQL carries the comparison on the column.
+	 *
+	 * @spec openspec/specs/zoeken-filteren/spec.md
+	 *
+	 * @return void
+	 */
+	public function testARangeFilterBindsThePlaceholderToTheStartOfTheMonth(): void {
+		$runner   = $this->runner(uid: 'alice');
+		$caller   = (new \ReflectionProperty(AggregationRunner::class, 'caller'))->getValue($runner);
+		$resolved = $caller->placeholders->resolveArray(['created_at' => ['gte' => '$startOfMonth']]);
+
+		$query = $this->query();
+		(new ReflectionMethod(AggregationRunner::class, 'addNativeFilterPredicates'))->invoke($runner, $query, $resolved);
+
+		$this->assertSame(expected: '"created_at" >= ?', actual: $query->whereSql());
+		$this->assertCount(expectedCount: 1, haystack: $query->bindings());
+		$this->assertMatchesRegularExpression(pattern: '/^' . date('Y-m') . '-01T00:00:00/', string: $query->bindings()[0]);
+	}//end testARangeFilterBindsThePlaceholderToTheStartOfTheMonth()
+
 	public function testAnIsnullFalseOperatorAsksForAValue(): void {
 		$query = $this->query();
 		(new ReflectionMethod(AggregationRunner::class, 'addOperatorPredicates'))->invoke(

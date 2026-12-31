@@ -72,6 +72,10 @@ use RuntimeException;
 #[UsesClass(\OCA\OpenRegister\Service\Schemas\SchemaCatalogue::class)]
 #[UsesClass(\OCA\OpenRegister\Service\Oas\OasIssueLog::class)]
 #[UsesClass(\OCA\OpenRegister\Service\Oas\OasMetaChecks::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\AppInfo\ClassAliasMap::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Service\Oas\OasDocumentReferenceWalk::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Service\Oas\OasIntegrityValidator::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Service\Oas\OasNamingRepair::class)]
 class OasServiceMetaSchemaTest extends TestCase {
 
 	/**

@@ -2230,6 +2230,7 @@ Search/Service/Reporting/HtmlReportWriter.php,154,Search,Search,Search/Service/R
 Search/Service/Reporting/PdfReportWriter.php,21,Search,Search,Search/Service/Reporting/PdfReportWriter.php,0,,Search
 Search/Service/Reporting/ReportRenderService.php,153,Search,Search,Search/Service/Reporting/ReportRenderService.php,0,,Search
 Search/Service/Reporting/ReportPeriod.php,40,Search,Search,Search/Service/Reporting/ReportPeriod.php,0,,Search
+Search/Service/Reporting/ReportDateWindow.php,40,Search,Search,Search/Service/Reporting/ReportDateWindow.php,0,,Search
 Search/Service/Reporting/ReportAuditTrailCounts.php,110,Search,Search,Search/Service/Reporting/ReportAuditTrailCounts.php,0,,Search
 Search/Service/Reporting/ReportAuditTrailEntries.php,95,Search,Search,Search/Service/Reporting/ReportAuditTrailEntries.php,0,,Search
 Search/Service/Reporting/ReportAuditTrailReader.php,20,Search,Search,Search/Service/Reporting/ReportAuditTrailReader.php,0,,Search
@@ -5379,7 +5380,6 @@ Service/Retention/ExpiryDeclarationFaults.php,148,Service,,,,,Compliance
 Service/Retention/ExpiredObjectSources.php,,Service,,,,,Core
 Service/Retention/ExpiredObjectReader.php,,Service,,,,,Core
 Service/Retention/ExpiredObjectStore.php,,Service,,,,,Core
-Service/Retention/ExpiredObjectStoreInterface.php,,Service,,,,,Kernel
 Service/Retention/ExpiredObjectSweeper.php,,Service,,,,,Compliance
 Service/Retention/ExpiredSweepOutcomes.php,189,Service,,,0,,Compliance
 Service/Retention/ExpiredSweepRun.php,,Service,,,,,Compliance
@@ -6926,6 +6926,7 @@ Service/File/FileOverwrite.php,,Service,,,,,Kernel
 Kernel/Contracts/Core/ApiVersionInterface.php,,Kernel,,,,,Core
 Kernel/Contracts/Core/ApiVersionNegotiationInterface.php,,Kernel,,,,,Core
 Kernel/Contracts/Core/DocumentStoreInterface.php,,Kernel,,,,,Core
+Kernel/Contracts/Core/ExpiredObjectStoreInterface.php,,Kernel,,,,,Core
 Kernel/Contracts/Core/TrimmedRequestParam.php,,Kernel,,,,,Core
 Db/SchemaMapper/SchemaAnnotation.php,,Db,,,,,Kernel
 Db/SchemaMapper/AnnotationFaults.php,,Db,,,,,Kernel
