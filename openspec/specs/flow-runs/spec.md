@@ -240,6 +240,7 @@ A step's trace entry (`input` and `output` in the run's `log`) samples at most f
 - GIVEN a step whose items are each under 16 KB
 - WHEN its trace entry is written
 - THEN the sampled items are the first five items, unchanged
+- @e2e exclude engine-internal trace entry; asserted by phpunit:Service\Flow\FlowLogItemCapTest::testTheTraceSamplesTheFirstFiveSmallItemsUnchanged (eight small items trace as the first five, unchanged, with the true count of eight)
 
 ### Requirement: A finished top-level run stores a bounded sample of its final items (REQ-FRLS-007)
 
@@ -257,3 +258,4 @@ When a run without a parent run and not triggered by a webhook is written with a
 - GIVEN a run with a parent run that finishes with 20 items
 - WHEN it is written
 - THEN the stored row holds all 20 items
+- @e2e exclude engine-internal storage rule; asserted by phpunit:Db\FlowRun\FlowRunTerminalItemsTest::testAFinishedChildRunStoresAllItsItems (a finished child run keeps all 20 items and carries no `_itemCount`)
