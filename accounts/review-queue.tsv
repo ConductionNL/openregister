@@ -1,4 +1,4 @@
-# Unreviewed PRs whose checks are green, and (kind conflict) PRs that conflict with their base, at 2026-12-31T18:54:59Z: ref, head, author worker, created, base<-head, title, kind. Rewritten by review-queue.py refresh.
+# Unreviewed PRs whose checks are green, and (kind conflict) PRs that conflict with their base, at 2026-12-31T19:53:02Z: ref, head, author worker, created, base<-head, title, kind. Rewritten by review-queue.py refresh.
 ConductionNL/openregister#22684	1c2a901620431cad83201c71395b713fcb723e6a	-	2026-12-30	feature/test-coverage<-feature/17037/cov-object-read-options	test(object-read): ObjectReadOptions reads the render options and the caller's s	review
-ConductionNL/shillinq#5397	077ceb9b71834488861c4a64413d4d6cb5ba1517	-	2026-12-31	feature/test-coverage<-feature/5115/lot-list-read-path	test(inventory-lot): the lot list is read through OpenRegister with no shillinq 	review
-ConductionNL/shillinq#5398	4015236bdded7132412684888435e04918aa8ba5	-	2026-12-31	feature/test-coverage<-feature/5115/stock-balance-reconciles	test(stock-ledger): the replayed quantity is receipts minus issues	review
+ConductionNL/openregister#23237	a62f49fdbb505aed1bcecdba6a751281a804f344	-	2026-12-31	main<-feature/21505/uses-class-sync-extraction	test: 32 service tests list the code they use (strict coverage metadata)	review
+ConductionNL/openregister#23238	0219b7fad3e0dbed3ea6bd10c7ee7e8e07a6085d	-	2026-12-31	main<-feature/21505/phpunit-unlisted-code	test: 133 test classes list the code they run with UsesClass	review
