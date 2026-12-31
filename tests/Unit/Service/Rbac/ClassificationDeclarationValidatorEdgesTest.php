@@ -10,15 +10,16 @@ declare(strict_types=1);
 namespace OCA\OpenRegister\Tests\Unit\Service\Rbac;
 
 use OCA\OpenRegister\Service\Rbac\ClassificationDeclarationValidator;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 
 /**
  * The order and grouping of the faults a classification block produces.
- *
- * @covers \OCA\OpenRegister\Service\Rbac\ClassificationDeclarationValidator
- * @uses \OCA\OpenRegister\AppInfo\ClassAliasMap
  */
+#[CoversClass(\OCA\OpenRegister\Service\Rbac\ClassificationDeclarationValidator::class)]
+#[UsesClass(\OCA\OpenRegister\AppInfo\ClassAliasMap::class)]
 final class ClassificationDeclarationValidatorEdgesTest extends TestCase {
 
 	private const PROPERTIES = ['label' => ['type' => 'string'], 'standaard' => ['type' => 'string']];

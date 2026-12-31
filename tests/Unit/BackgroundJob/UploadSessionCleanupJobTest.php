@@ -29,6 +29,8 @@ use OCP\Files\IAppData;
 use OCP\Files\NotFoundException;
 use OCP\Files\SimpleFS\ISimpleFolder;
 use OCP\IAppConfig;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
@@ -36,17 +38,16 @@ use Psr\Log\NullLogger;
 use ReflectionMethod;
 use RuntimeException;
 
-/**
- * @covers \OCA\OpenRegister\BackgroundJob\UploadSessionCleanupJob
- * @uses   \OCA\OpenRegister\Service\File\ChunkedUploadService
- * @uses   \OCA\OpenRegister\Db\UploadSession
- * @uses   \OCA\OpenRegister\Service\Settings\FileSettingsHandler
- * @uses \OCA\OpenRegister\Service\Settings\ReviewDefaultSetting
- * @uses \OCA\OpenRegister\Service\Settings\OpenAnonymiserPasswordStore
- * @uses \OCA\OpenRegister\Service\Settings\AnonymisationSettingsForm
- * @uses \OCA\OpenRegister\Service\File\ChunkedUploadOutput
- * @uses \OCA\OpenRegister\Service\File\ChunkedUploadStorage
- */
+#[CoversClass(\OCA\OpenRegister\BackgroundJob\UploadSessionCleanupJob::class)]
+#[UsesClass(\OCA\OpenRegister\Service\File\ChunkedUploadService::class)]
+#[UsesClass(\OCA\OpenRegister\Db\UploadSession::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Settings\FileSettingsHandler::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Settings\ReviewDefaultSetting::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Settings\OpenAnonymiserPasswordStore::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Settings\AnonymisationSettingsForm::class)]
+#[UsesClass(\OCA\OpenRegister\Service\File\ChunkedUploadOutput::class)]
+#[UsesClass(\OCA\OpenRegister\Service\File\ChunkedUploadStorage::class)]
+#[UsesClass(\OCA\OpenRegister\Files\Service\FileSettingRules::class)]
 class UploadSessionCleanupJobTest extends TestCase {
 
 	/**

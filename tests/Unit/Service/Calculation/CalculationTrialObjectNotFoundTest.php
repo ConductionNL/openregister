@@ -18,13 +18,14 @@ use OCA\OpenRegister\Service\Calculation\CalculationEvaluatorInterface;
 use OCA\OpenRegister\Service\Calculation\CalculationPayloadBuilder;
 use OCA\OpenRegister\Service\Calculation\CalculationTrialService;
 use OCA\OpenRegister\Service\Calculation\UnresolvedTrialObject;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 
-/**
- * @covers \OCA\OpenRegister\Service\Calculation\CalculationTrialService
- * @uses \OCA\OpenRegister\Service\Calculation\UnresolvedTrialObject
- * @uses \OCA\OpenRegister\AppInfo\ClassAliasMap
- */
+#[CoversClass(\OCA\OpenRegister\Service\Calculation\CalculationTrialService::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Calculation\UnresolvedTrialObject::class)]
+#[UsesClass(\OCA\OpenRegister\AppInfo\ClassAliasMap::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Calculation\CalculationAnnotationValidator::class)]
 final class CalculationTrialObjectNotFoundTest extends TestCase {
 
 	/**

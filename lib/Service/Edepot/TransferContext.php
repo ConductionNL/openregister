@@ -19,7 +19,7 @@
  *
  * @link https://www.OpenRegister.app
  *
- * @spec openspec/changes/archival-transfer-hardening/specs/edepot-proof-of-transfer/spec.md
+ * @spec openspec/specs/edepot-proof-of-transfer/spec.md
  */
 
 declare(strict_types=1);
@@ -29,7 +29,7 @@ namespace OCA\OpenRegister\Service\Edepot;
 /**
  * The transfer, package format, transport and moment one delivery was confirmed.
  *
- * @spec openspec/changes/archival-transfer-hardening/specs/edepot-proof-of-transfer/spec.md
+ * @spec openspec/specs/edepot-proof-of-transfer/spec.md
  */
 final class TransferContext {
 

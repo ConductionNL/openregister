@@ -62,6 +62,8 @@ use OCP\IRequest;
 use OCP\IUser;
 use OCP\IUserSession;
 use OCP\Group\ISubAdmin;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
@@ -70,33 +72,31 @@ use ReflectionNamedType;
 use RuntimeException;
 use OCA\OpenRegister\Notifications\Db\SubscriptionKey;
 
-/**
- * @covers \OCA\OpenRegister\Notifications\Controller\NotificationBroadcastController
- * @covers \OCA\OpenRegister\Notifications\Controller\NotificationDeliveryWindowController
- * @covers \OCA\OpenRegister\Notifications\Controller\NotificationGroupPreferencesController
- * @covers \OCA\OpenRegister\Notifications\Controller\NotificationPreferencesController
- * @covers \OCA\OpenRegister\Notifications\Controller\NotificationSubscriptionsController
- * @covers \OCA\OpenRegister\Notifications\Controller\NotificationTemplatesController
- * @uses \OCA\OpenRegister\Controller\Support\ControllerSession
- * @uses \OCA\OpenRegister\Db\Register
- * @uses \OCA\OpenRegister\Db\Schema
- * @uses \OCA\OpenRegister\Db\Schema\ConfigurationEntryRules
- * @uses \OCA\OpenRegister\Db\Schema\ConfigurationValidator
- * @uses \OCA\OpenRegister\Kernel\Contracts\PreferenceAddress
- * @uses \OCA\OpenRegister\Kernel\Contracts\PreferenceWrite
- * @uses \OCA\OpenRegister\Notifications\Controller\Support\NotificationBroadcastControllerServices
- * @uses \OCA\OpenRegister\Notifications\Controller\Support\NotificationDeliveryWindowControllerServices
- * @uses \OCA\OpenRegister\Notifications\Controller\Support\NotificationGroupPreferencesControllerServices
- * @uses \OCA\OpenRegister\Notifications\Controller\Support\NotificationPreferencesControllerServices
- * @uses \OCA\OpenRegister\Notifications\Controller\Support\NotificationSubscriptionsControllerServices
- * @uses \OCA\OpenRegister\Notifications\Controller\Support\NotificationTemplatesControllerServices
- * @uses \OCA\OpenRegister\Notifications\Db\BroadcastMessage
- * @uses \OCA\OpenRegister\Notifications\Db\BroadcastWindow
- * @uses \OCA\OpenRegister\Notifications\Db\SubscriptionKey
- * @uses \OCA\OpenRegister\Notifications\Controller\Support\GroupAdministration
- * @uses \OCA\OpenRegister\Notifications\Db\NotificationBroadcast
- * @uses \OCA\OpenRegister\Notifications\Db\NotificationSubscription
- */
+#[CoversClass(\OCA\OpenRegister\Notifications\Controller\NotificationBroadcastController::class)]
+#[CoversClass(\OCA\OpenRegister\Notifications\Controller\NotificationDeliveryWindowController::class)]
+#[CoversClass(\OCA\OpenRegister\Notifications\Controller\NotificationGroupPreferencesController::class)]
+#[CoversClass(\OCA\OpenRegister\Notifications\Controller\NotificationPreferencesController::class)]
+#[CoversClass(\OCA\OpenRegister\Notifications\Controller\NotificationSubscriptionsController::class)]
+#[CoversClass(\OCA\OpenRegister\Notifications\Controller\NotificationTemplatesController::class)]
+#[UsesClass(\OCA\OpenRegister\Controller\Support\ControllerSession::class)]
+#[UsesClass(\OCA\OpenRegister\Db\Register::class)]
+#[UsesClass(\OCA\OpenRegister\Db\Schema::class)]
+#[UsesClass(\OCA\OpenRegister\Db\Schema\ConfigurationEntryRules::class)]
+#[UsesClass(\OCA\OpenRegister\Db\Schema\ConfigurationValidator::class)]
+#[UsesClass(\OCA\OpenRegister\Kernel\Contracts\PreferenceAddress::class)]
+#[UsesClass(\OCA\OpenRegister\Kernel\Contracts\PreferenceWrite::class)]
+#[UsesClass(\OCA\OpenRegister\Notifications\Controller\Support\NotificationBroadcastControllerServices::class)]
+#[UsesClass(\OCA\OpenRegister\Notifications\Controller\Support\NotificationDeliveryWindowControllerServices::class)]
+#[UsesClass(\OCA\OpenRegister\Notifications\Controller\Support\NotificationGroupPreferencesControllerServices::class)]
+#[UsesClass(\OCA\OpenRegister\Notifications\Controller\Support\NotificationPreferencesControllerServices::class)]
+#[UsesClass(\OCA\OpenRegister\Notifications\Controller\Support\NotificationSubscriptionsControllerServices::class)]
+#[UsesClass(\OCA\OpenRegister\Notifications\Controller\Support\NotificationTemplatesControllerServices::class)]
+#[UsesClass(\OCA\OpenRegister\Notifications\Db\BroadcastMessage::class)]
+#[UsesClass(\OCA\OpenRegister\Notifications\Db\BroadcastWindow::class)]
+#[UsesClass(\OCA\OpenRegister\Notifications\Db\SubscriptionKey::class)]
+#[UsesClass(\OCA\OpenRegister\Notifications\Controller\Support\GroupAdministration::class)]
+#[UsesClass(\OCA\OpenRegister\Notifications\Db\NotificationBroadcast::class)]
+#[UsesClass(\OCA\OpenRegister\Notifications\Db\NotificationSubscription::class)]
 class A26NotificationControllersGoldenTest extends TestCase {
 
 	private const FIXTURE = __DIR__ . '/fixtures/a26-notification-controllers-golden.json';

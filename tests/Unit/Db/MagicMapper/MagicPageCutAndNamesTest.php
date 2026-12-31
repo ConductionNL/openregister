@@ -31,17 +31,18 @@ use OCA\OpenRegister\Db\MagicMapper\MagicTableIndexRun;
 use OCA\OpenRegister\Db\MagicMapper\MagicUnionPage;
 use OCA\OpenRegister\Db\MagicMapper\ObjectFieldFilter;
 use OCP\DB\QueryBuilder\IQueryBuilder;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 
 /**
  * MagicUnionPage::cut, MagicTableIndexRun::columnIndexName and ObjectFieldFilter::columnRef.
- *
- * @covers \OCA\OpenRegister\Db\MagicMapper\MagicUnionPage
- * @covers \OCA\OpenRegister\Db\MagicMapper\MagicTableIndexRun
- * @covers \OCA\OpenRegister\Db\MagicMapper\ObjectFieldFilter
- * @uses   \OCA\OpenRegister\Db\MagicMapper\QueryLimit
- * @uses \OCA\OpenRegister\AppInfo\ClassAliasMap
  */
+#[CoversClass(\OCA\OpenRegister\Db\MagicMapper\MagicUnionPage::class)]
+#[CoversClass(\OCA\OpenRegister\Db\MagicMapper\MagicTableIndexRun::class)]
+#[CoversClass(\OCA\OpenRegister\Db\MagicMapper\ObjectFieldFilter::class)]
+#[UsesClass(\OCA\OpenRegister\Db\MagicMapper\QueryLimit::class)]
+#[UsesClass(\OCA\OpenRegister\AppInfo\ClassAliasMap::class)]
 class MagicPageCutAndNamesTest extends TestCase {
 
 	private const ROWS = ['a', 'b', 'c', 'd', 'e', 'f', 'g'];

@@ -33,13 +33,13 @@ use OCP\DB\QueryBuilder\IFunctionBuilder;
 use OCP\DB\QueryBuilder\IQueryBuilder;
 use OCP\DB\QueryBuilder\IQueryFunction;
 use OCP\IDBConnection;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use RuntimeException;
 
-/**
- * @covers \OCA\OpenRegister\Service\Observability\MonitoringTotals
- * @uses \OCA\OpenRegister\AppHost\Observability\MetricSample
- */
+#[CoversClass(\OCA\OpenRegister\Service\Observability\MonitoringTotals::class)]
+#[UsesClass(\OCA\OpenRegister\AppHost\Observability\MetricSample::class)]
 final class MonitoringTotalsTest extends TestCase {
 
 	public function testTheObjectsAreSummedOverEveryFamilyAndSample(): void {

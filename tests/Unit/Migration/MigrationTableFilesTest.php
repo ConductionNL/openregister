@@ -7,6 +7,7 @@ declare(strict_types=1);
 
 namespace OCA\OpenRegister\Tests\Unit\Migration;
 
+use PHPUnit\Framework\Attributes\DataProvider;
 use OCA\OpenRegister\Migration\MigrationData;
 use OCP\DB\Types;
 use PHPUnit\Framework\TestCase;
@@ -15,8 +16,6 @@ use PHPUnit\Framework\TestCase;
  * Migrations keep their tables, column lists, renames and summary lines in JSON files beside them. Each file holds
  * them in the shape and order the migration used as constants before: tables in creation order, columns as
  * [type, options] or [name, type, options], indexes as [columns, unique] or name => column.
- *
- * @covers \OCA\OpenRegister\Migration\MigrationData
  *
  * @spec exclude Refactoring test without behaviour of its own (#19399).
  */
@@ -37,6 +36,8 @@ class MigrationTableFilesTest extends TestCase {
 			],
 			'approval'        => ['approval-tables.json', ['openregister_approval_chains', 'openregister_approval_steps']],
 			'conversation'    => ['conversation-tables.json', ['openregister_conversations', 'openregister_messages']],
+			'import preview'  => ['import-preview-tables.json', ['openregister_import_previews', 'openregister_import_preview_rows']],
+			'bulk job'        => ['bulk-job-tables.json', ['openregister_bulk_jobs', 'openregister_bulk_job_members']],
 		];
 	}
 
@@ -45,9 +46,8 @@ class MigrationTableFilesTest extends TestCase {
 	 * @param list<string> $tables The tables it holds, in creation order.
 	 *
 	 * @return void
-	 *
-	 * @dataProvider tableFiles
 	 */
+	#[DataProvider('tableFiles')]
 	public function testEachFileHoldsItsTablesInCreationOrder(string $name, array $tables): void {
 		$data = self::read($name)['tables'];
 
@@ -147,9 +147,8 @@ class MigrationTableFilesTest extends TestCase {
 	 * @param string $first The first column added.
 	 *
 	 * @return void
-	 *
-	 * @dataProvider columnFiles
 	 */
+	#[DataProvider('columnFiles')]
 	public function testEachColumnFileHoldsTypeAndOptionsPerColumn(string $name, string $key, string $first): void {
 		$columns = self::read($name)[$key];
 
@@ -191,9 +190,8 @@ class MigrationTableFilesTest extends TestCase {
 	 * @param string $headline The summary's headline.
 	 *
 	 * @return void
-	 *
-	 * @dataProvider summaryFiles
 	 */
+	#[DataProvider('summaryFiles')]
 	public function testEachSummaryIsAListOfLinesFramedByBlanks(string $name, string $headline): void {
 		$summary = self::read($name)['summary'];
 
@@ -251,9 +249,8 @@ class MigrationTableFilesTest extends TestCase {
 	 * @param list<string> $first Its first entries.
 	 *
 	 * @return void
-	 *
-	 * @dataProvider nameLists
 	 */
+	#[DataProvider('nameLists')]
 	public function testEachNameListKeepsItsOrder(string $name, string $key, array $first): void {
 		$list = self::read($name)[$key];
 

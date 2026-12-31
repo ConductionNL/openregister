@@ -14,7 +14,7 @@ declare(strict_types=1);
 namespace OCA\OpenRegister\Tests\Unit\Db;
 
 use OCA\OpenRegister\Db\AuditTrailMapper;
-use OCA\OpenRegister\Db\AuditTrail\SlugBackfill;
+use OCA\OpenRegister\Kernel\Contracts\Core\Audit\SlugBackfill;
 use PHPUnit\Framework\TestCase;
 
 /**

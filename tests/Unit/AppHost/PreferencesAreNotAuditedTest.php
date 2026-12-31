@@ -31,12 +31,11 @@ use OCP\IConfig;
 use OCP\IRequest;
 use OCP\IUser;
 use OCP\IUserSession;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 use ReflectionClass;
 
-/**
- * @covers \OCA\OpenRegister\AppHost\Controller\GenericPreferencesController
- */
+#[CoversClass(\OCA\OpenRegister\AppHost\Controller\GenericPreferencesController::class)]
 final class PreferencesAreNotAuditedTest extends TestCase {
 
 	public function testThePreferencesControllerCannotReachTheAuditWriter(): void {

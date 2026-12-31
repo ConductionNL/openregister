@@ -22,15 +22,16 @@ use OCA\OpenRegister\Service\Notification\NotificationTemplateRegistry;
 use OCA\OpenRegister\Service\Notification\TemplateCatalogue;
 use OCA\OpenRegister\Kernel\Contracts\TemplateRendering;
 use OCP\IConfig;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 
 /**
  * A rendering request renders the same text as the three-argument render().
- *
- * @covers \OCA\OpenRegister\Kernel\Contracts\TemplateRendering
- * @covers \OCA\OpenRegister\Service\Notification\NotificationTemplateRegistry
- * @uses \OCA\OpenRegister\Service\Notification\TemplateCatalogue
  */
+#[CoversClass(\OCA\OpenRegister\Kernel\Contracts\TemplateRendering::class)]
+#[CoversClass(\OCA\OpenRegister\Service\Notification\NotificationTemplateRegistry::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Notification\TemplateCatalogue::class)]
 class TemplateRenderingTest extends TestCase {
 
 	/**

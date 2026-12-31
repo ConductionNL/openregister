@@ -39,6 +39,8 @@ use OCP\DB\IResult;
 use OCP\DB\QueryBuilder\IExpressionBuilder;
 use OCP\DB\QueryBuilder\IQueryBuilder;
 use OCP\IDBConnection;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Container\ContainerInterface;
 use Psr\Log\LoggerInterface;
@@ -47,13 +49,11 @@ use ReflectionMethod;
 use ReflectionProperty;
 use RuntimeException;
 
-/**
- * @covers \OCA\OpenRegister\Db\AuditTrailMapper
- * @uses \OCA\OpenRegister\Db\AuditTrail
- * @uses \OCA\OpenRegister\Kernel\Contracts\Value\DestructionQuery
- * @uses \OCA\OpenRegister\Kernel\Contracts\AuditCategory
- * @uses \OCA\OpenRegister\Service\Audit\AdministrativeRetention
- */
+#[CoversClass(\OCA\OpenRegister\Db\AuditTrailMapper::class)]
+#[UsesClass(\OCA\OpenRegister\Db\AuditTrail::class)]
+#[UsesClass(\OCA\OpenRegister\Kernel\Contracts\Value\DestructionQuery::class)]
+#[UsesClass(\OCA\OpenRegister\Kernel\Contracts\AuditCategory::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Audit\AdministrativeRetention::class)]
 final class AuditTrailMapperSoftPathsDirectTest extends TestCase {
 
 	/**

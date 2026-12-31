@@ -34,20 +34,21 @@ use OCA\OpenRegister\Service\Flow\Timer\TimerFiring;
 use OCP\AppFramework\Db\Entity;
 use OCP\DB\Exception as DbException;
 use OCP\IDBConnection;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 
-/**
- * @covers \OCA\OpenRegister\Db\FlowTimer
- * @covers \OCA\OpenRegister\Db\FlowTimerFire
- * @covers \OCA\OpenRegister\Db\FlowTimerEvent
- * @covers \OCA\OpenRegister\Db\FlowTimerFireMapper
- * @covers \OCA\OpenRegister\Db\FlowTimerEventMapper
- * @covers \OCA\OpenRegister\Event\FlowTimerFiredEvent
- * @uses \OCA\OpenRegister\Db\TypedFieldsJson
- * @uses \OCA\OpenRegister\Service\Flow\Timer\EscalationNotice
- * @uses \OCA\OpenRegister\Service\Flow\Timer\TimerFiring
- * @uses \OCA\OpenRegister\AppInfo\ClassAliasMap
- */
+#[CoversClass(\OCA\OpenRegister\Db\FlowTimer::class)]
+#[CoversClass(\OCA\OpenRegister\Db\FlowTimerFire::class)]
+#[CoversClass(\OCA\OpenRegister\Db\FlowTimerEvent::class)]
+#[CoversClass(\OCA\OpenRegister\Db\FlowTimerFireMapper::class)]
+#[CoversClass(\OCA\OpenRegister\Db\FlowTimerEventMapper::class)]
+#[CoversClass(\OCA\OpenRegister\Event\FlowTimerFiredEvent::class)]
+#[UsesClass(\OCA\OpenRegister\Db\TypedFieldsJson::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Flow\Timer\EscalationNotice::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Flow\Timer\TimerFiring::class)]
+#[UsesClass(\OCA\OpenRegister\AppInfo\ClassAliasMap::class)]
+#[UsesClass(\OCA\OpenRegister\Db\Task::class)]
 class FlowTimerEntitiesTest extends TestCase {
 
 	public function testTimerStatesPurposesAndOpenness(): void {

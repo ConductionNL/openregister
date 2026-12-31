@@ -37,6 +37,8 @@ declare(strict_types=1);
 
 namespace OCA\OpenRegister\Service\Schemas;
 
+use OCA\OpenRegister\Kernel\Contracts\Core\SemanticRoleHandlerInterface;
+
 /**
  * Reads, validates and resolves the semantic roles and help text a schema declares.
  */

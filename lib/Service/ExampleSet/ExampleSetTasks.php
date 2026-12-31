@@ -245,7 +245,7 @@ class ExampleSetTasks extends ExampleSetEngineRows {
 			(new ExampleSetTaskCalendar(container: $this->container))->ensureFor(uid: (string) ($data['assignee'] ?? ''));
 		}
 
-		$task = $this->seeds()->seed(row: $this->seedRow(fields: $fields, actor: $actor, data: $data));
+		$task = $this->seeds()->seed(row: $this->seedRow(raised: ['fields' => $fields, 'actor' => $actor], data: $data));
 		(new ExampleSetTaskClaim(container: $this->container))->write(task: $task, data: $data);
 
 		return $task;
@@ -255,16 +255,13 @@ class ExampleSetTasks extends ExampleSetEngineRows {
 	 * The row the task seed port takes: the fields, who raises it and when, when and by whom it was finished, and the
 	 * run slot that waits on it.
 	 *
-	 * @param array<string, mixed> $fields The fields the engine takes.
-	 * @param string               $actor  Who raises the task.
-	 * @param array<string, mixed> $data   The filled task fields.
+	 * @param array{fields: array<string, mixed>, actor: string} $raised The fields the engine takes, and who raises the task.
+	 * @param array<string, mixed>                               $data   The filled task fields.
 	 *
 	 * @return array<string, mixed>
 	 */
-	private function seedRow(array $fields, string $actor, array $data): array {
-		$row = [
-			'fields'    => $fields,
-			'actor'     => $actor,
+	private function seedRow(array $raised, array $data): array {
+		$row = $raised + [
 			'createdAt' => ExampleSetTaskDates::moment(value: ($data['createdAt'] ?? null)),
 			'runUuid'   => (string) ($data['runUuid'] ?? ''),
 			'nodeId'    => (string) ($data['nodeId'] ?? ''),

@@ -26,14 +26,14 @@ use OCA\OpenRegister\AppHost\Service\PublicPageResolver;
 use OCP\AppFramework\Http;
 use OCP\AppFramework\Http\Template\PublicTemplateResponse;
 use OCP\IInitialStateService;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use ReflectionClass;
 use ReflectionProperty;
 
-/**
- * @covers \OCA\OpenRegister\AppHost\Service\PublicPageResolver
- * @uses \OCA\OpenRegister\AppInfo\ClassAliasMap
- */
+#[CoversClass(\OCA\OpenRegister\AppHost\Service\PublicPageResolver::class)]
+#[UsesClass(\OCA\OpenRegister\AppInfo\ClassAliasMap::class)]
 class PublicPageResolverShellTest extends TestCase {
 
 	/**

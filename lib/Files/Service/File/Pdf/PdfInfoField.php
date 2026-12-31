@@ -80,6 +80,6 @@ final class PdfInfoField {
 	 * @psalm-suppress InaccessibleProperty unset() goes through the PDFValue object's ArrayAccess; the readonly reference does not change.
 	 */
 	public function remove(): void {
-		unset($this->info[$this->name]);
+		$this->info->offsetUnset($this->name);
 	}//end remove()
 }//end class

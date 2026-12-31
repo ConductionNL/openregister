@@ -1,4 +1,4 @@
-/**
+/*!
  * The bulk requests the schema object modals send: a JSON POST, and the
  * answer read back or turned into the error it reports.
  *

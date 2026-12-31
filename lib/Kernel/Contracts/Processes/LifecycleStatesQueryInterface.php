@@ -33,7 +33,7 @@ interface LifecycleStatesQueryInterface {
 	 *
 	 * @return bool True while an operation runs inside LifecycleStatesKeeperInterface::keepingStates().
 	 *
-	 * @spec openspec/changes/lifecycle-keeping-states-query/specs/object-lifecycle/spec.md#requirement-a-consuming-app-asks-whether-a-create-keeps-its-state
+	 * @spec openspec/specs/object-lifecycle/spec.md#requirement-a-consuming-app-asks-whether-a-create-keeps-its-state
 	 */
 	public function isKeepingStates(): bool;
 }//end interface

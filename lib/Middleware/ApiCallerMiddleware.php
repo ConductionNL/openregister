@@ -271,29 +271,28 @@ class ApiCallerMiddleware extends Middleware {
 		}
 
 		throw CallerRefusedException::overCeiling(
-			breach: $this->ceilingBreach(principal: $principal, outcome: $outcome, now: $now)
+			breach: new CeilingBreach(
+				rate: $this->ceilingRate(principal: $principal, limit: $outcome['limit']),
+				clock: new CeilingClock(resetAt: $outcome['resetAt'], now: $now),
+			)
 		);
 
 	}//end refuseOverLimit()
 
 	/**
-	 * The breach of a caller that spent its budget.
+	 * The administered rate of a caller that spent its budget.
 	 *
-	 * @param string               $principal The caller.
-	 * @param array<string, mixed> $outcome   The limiter's refusal: limit and resetAt.
-	 * @param int                  $now       The time of the call.
+	 * @param string $principal The caller.
+	 * @param int    $limit     The limit the limiter refused at.
 	 *
-	 * @return CeilingBreach The limit, window and reset time of the breach.
+	 * @return CeilingRate The limit and the window it counts over.
 	 */
-	private function ceilingBreach(string $principal, array $outcome, int $now): CeilingBreach {
+	private function ceilingRate(string $principal, int $limit): CeilingRate {
 		$ceiling = $this->policy->limitFor(principal: $principal);
 
-		return new CeilingBreach(
-			rate: new CeilingRate(limit: $outcome['limit'], windowSeconds: (int)($ceiling['windowSeconds'] ?? 60)),
-			clock: new CeilingClock(resetAt: $outcome['resetAt'], now: $now),
-		);
+		return new CeilingRate(limit: $limit, windowSeconds: (int)($ceiling['windowSeconds'] ?? 60));
 
-	}//end ceilingBreach()
+	}//end ceilingRate()
 
 	/**
 	 * Whether the current request is part of the API surface.

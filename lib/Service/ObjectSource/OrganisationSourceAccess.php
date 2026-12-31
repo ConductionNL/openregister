@@ -20,7 +20,7 @@
  *
  * @link https://OpenRegister.app
  *
- * @spec openspec/changes/organisations-are-objects/specs/organisation-projection/spec.md#requirement-an-organisation-is-addressable-as-an-object-req-orp-101
+ * @spec openspec/specs/organisation-projection/spec.md#requirement-an-organisation-is-addressable-as-an-object-req-orp-101
  *
  * SPDX-License-Identifier: EUPL-1.2
  * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
@@ -68,9 +68,9 @@ final class OrganisationSourceAccess {
 	 *
 	 * @return bool True when the acting user administers it.
 	 *
-	 * @spec openspec/changes/the-organisation-projection-is-writable/specs/organisation-projection/spec.md#requirement-only-an-organisations-administrator-may-write-it-req-orp-105
+	 * @spec openspec/specs/organisation-projection/spec.md#requirement-only-an-organisations-administrator-may-write-it-req-orp-105
 	 *
-	 * @spec openspec/changes/organisations-are-objects/specs/organisation-projection/spec.md#requirement-an-organisation-is-addressable-as-an-object-req-orp-101
+	 * @spec openspec/specs/organisation-projection/spec.md#requirement-an-organisation-is-addressable-as-an-object-req-orp-101
 	 */
 	public function mayWrite(Organisation $organisation): bool {
 		if ($this->actingUser->userSession->getUser() === null) {
@@ -96,9 +96,9 @@ final class OrganisationSourceAccess {
 	 *
 	 * @return bool True when the acting user may read it.
 	 *
-	 * @spec openspec/changes/organisations-are-objects/specs/organisation-projection/spec.md#requirement-the-projection-is-not-an-enumeration-oracle-req-orp-103
+	 * @spec openspec/specs/organisation-projection/spec.md#requirement-the-projection-is-not-an-enumeration-oracle-req-orp-103
 	 *
-	 * @spec openspec/changes/organisations-are-objects/specs/organisation-projection/spec.md#requirement-an-organisation-is-addressable-as-an-object-req-orp-101
+	 * @spec openspec/specs/organisation-projection/spec.md#requirement-an-organisation-is-addressable-as-an-object-req-orp-101
 	 */
 	public function mayRead(Organisation $organisation): bool {
 		if ($this->mayReadAsMember(organisation: $organisation) === true) {
@@ -115,7 +115,7 @@ final class OrganisationSourceAccess {
 	 *
 	 * @return bool True for an administrator or a member, false otherwise and on any failure.
 	 *
-	 * @spec openspec/changes/organisations-are-objects/specs/organisation-projection/spec.md#requirement-the-projection-is-not-an-enumeration-oracle-req-orp-103
+	 * @spec openspec/specs/organisation-projection/spec.md#requirement-the-projection-is-not-an-enumeration-oracle-req-orp-103
 	 */
 	private function mayReadAsMember(Organisation $organisation): bool {
 		$acting = $this->actingUser->userSession->getUser();

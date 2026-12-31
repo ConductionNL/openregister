@@ -43,7 +43,7 @@ interface StateHistoryRecorderInterface {
 	 *
 	 * @return bool True when an interval was written.
 	 *
-	 * @spec openspec/changes/search-over-history-and-an-administered-dictionary/specs/zoeken-filteren/spec.md
+	 * @spec openspec/specs/zoeken-filteren/spec.md
 	 */
 	public function record(ObjectTransitionedEvent $move, ?Schema $schema, DateTime $stampedAt): bool;
 }//end interface

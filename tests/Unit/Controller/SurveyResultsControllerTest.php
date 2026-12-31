@@ -28,19 +28,22 @@ use OCP\IGroupManager;
 use OCP\IRequest;
 use OCP\IUser;
 use OCP\IUserSession;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 
 /**
  * Who gets what from a survey's results and export routes.
- *
- * @covers \OCA\OpenRegister\Controller\SurveyResultsController
- * @uses   \OCA\OpenRegister\Kernel\Contracts\CsvCell
- * @uses \OCA\OpenRegister\Service\Survey\SurveyAnswerTable
- * @uses \OCA\OpenRegister\Service\Survey\SurveyAnswerCsv
- * @uses \OCA\OpenRegister\Service\Survey\SurveyResultsWithheldException
- * @uses \OCA\OpenRegister\AppInfo\ClassAliasMap
  */
+#[CoversClass(\OCA\OpenRegister\Controller\SurveyResultsController::class)]
+#[UsesClass(\OCA\OpenRegister\Kernel\Contracts\CsvCell::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Survey\SurveyAnswerTable::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Survey\SurveyResultsWithheldException::class)]
+#[UsesClass(\OCA\OpenRegister\AppInfo\ClassAliasMap::class)]
+#[UsesClass(\OCA\OpenRegister\Controller\Support\SurveyCaller::class)]
+#[UsesClass(\OCA\OpenRegister\Controller\Support\SurveyReadGate::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Survey\SurveyAnswerCsv::class)]
 class SurveyResultsControllerTest extends TestCase {
 
 	/**

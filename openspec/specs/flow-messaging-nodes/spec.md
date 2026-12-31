@@ -121,6 +121,7 @@ engine's specs consistently refuse.
 - **WHEN** a flow send addresses the same recipient in the same window
 - **THEN** the flow send MUST be rate-limited
 - **AND** the reason MUST be recorded on the run log entry
+- @e2e exclude a shared rate-limit bucket with no screen of its own; asserted by phpunit:OCA\OpenRegister\Tests\Unit\Service\Flow\FlowMessagingServiceTest::testDeclarativeFillBlocksTheFlowSendTheBudgetIsShared (bob's bucket filled under declarative rule ids rate-limits the flow send, carol still receives, and the run log entry names bob as rate-limited; seen red with the rate-limited count kept off the run log)
 
 #### Scenario: An exploding recipient list is refused, not sent
 
@@ -189,8 +190,10 @@ the object's detail page (the owning app's deep link when one is claimed).
 - WHEN the notification is prepared for a recipient
 - THEN its link is the case's detail page `/apps/dossiq/cases/c-1`
 - AND it carries a primary "View" action to that page
+- @e2e exclude the notification's link is set server-side with no screen of its own; asserted by phpunit:OCA\OpenRegister\Tests\Unit\Service\Flow\FlowNotificationObjectLinkTest::testACaseTransitionNotificationOpensTheCase (from the send item through NcNotificationSender to AnnotationNotifier; seen red with the envelope's register left off the reference)
 
 #### Scenario: an item built mid-flow without an envelope
 - GIVEN an item with a uuid but no `@self` register or schema
 - WHEN the notification is prepared
 - THEN it carries no object link, as before
+- @e2e exclude the notification's link is set server-side with no screen of its own; asserted by phpunit:OCA\OpenRegister\Tests\Unit\Service\Flow\FlowNotificationObjectLinkTest::testAnItemBuiltMidFlowWithoutAnEnvelopeCarriesNoObjectLink

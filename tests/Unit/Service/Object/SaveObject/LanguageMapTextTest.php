@@ -18,14 +18,15 @@ declare(strict_types=1);
 namespace OCA\OpenRegister\Tests\Unit\Service\Object\SaveObject;
 
 use OCA\OpenRegister\Service\Object\SaveObject\LanguageMapText;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 
 /**
  * The language-tag predicate and the first filled value of a language map.
- *
- * @covers \OCA\OpenRegister\Service\Object\SaveObject\LanguageMapText
- * @uses   \OCA\OpenRegister\Service\Object\LanguageKeyedMap
  */
+#[CoversClass(\OCA\OpenRegister\Service\Object\SaveObject\LanguageMapText::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Object\LanguageKeyedMap::class)]
 class LanguageMapTextTest extends TestCase {
 
 	public function testIsLanguageKeyed(): void {

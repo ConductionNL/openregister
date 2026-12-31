@@ -110,12 +110,12 @@ class AnalyticsLinkService implements AnalyticsLinkServiceInterface {
 	 * Constructor.
 	 *
 	 * @param AnalyticsLinkMapperInterface $analyticsLinkMapper Persistence for link rows.
-	 * @param LinkServiceRuntime $runtime Whether the app is enabled, the current user, and the logger.
+	 * @param LinkServiceRuntimeInterface $runtime Whether the app is enabled, the current user, and the logger.
 	 * @param ContainerInterface $container App container NC Analytics' ReportService is resolved from.
 	 */
 	public function __construct(
 		private readonly AnalyticsLinkMapperInterface $analyticsLinkMapper,
-		private readonly LinkServiceRuntime $runtime,
+		private readonly LinkServiceRuntimeInterface $runtime,
 		private readonly ContainerInterface $container,
 	) {
 	}//end __construct()
