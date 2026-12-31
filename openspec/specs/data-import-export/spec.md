@@ -89,6 +89,7 @@ The bulk import API MUST accept an array of objects in a single request body for
 - **THEN** the system SHALL skip dispatching object lifecycle events (webhooks, audit trail entries)
 - **AND** processing time MUST be measurably lower than with events enabled
 - **AND** a SOLR warmup job SHALL be scheduled via `IJobList` after import completes
+- @e2e exclude behaviour with no screen of its own; covered in part by phpunit:Service\ImportServiceEventsOptionTest::testABulkImportSavesWithLifecycleEventsOffByDefault (an import that does not ask for events hands the bulk save `events: false`) and ::testRequestedEventsReachTheBulkSave (the choice is passed through, not a constant). Not asserted: the timing comparison, and the SOLR warmup job, which the import service does not schedule
 
 ### Requirement: Import MUST validate data against schema definitions before insertion
 
