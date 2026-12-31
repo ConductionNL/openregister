@@ -1986,3 +1986,5 @@ pat-check cb as=clydebarcode-conduction expected=clydebarcode-conduction pat=pre
 pat-check cb as=clydebarcode-conduction expected=clydebarcode-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
 2026-12-31T06:59:00Z cb-4 start pat-check cb as=clydebarcode-conduction expected=clydebarcode-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
 - 2026-12-31T07:01:09Z cb-2 run-end 24m reason:other: stopped before 45m; every integriq lib class without a same-named test is an interface or already tested, and I did not start scenario-level slices. Corrects the run-end line above. stories:ConductionNL/integriq#5159
+- 2026-12-31T07:39:31Z cb-4 end ConductionNL/integriq#5159 five spec-tagging slice PRs (#6150-#6154) and five approving reviews (portaliq#6020, openregister#22987, #22993, #23002, #23004, #23005)
+- 2026-12-31T07:39:31Z cb-4 run-end 41m reason:other: ladder worked to the time budget, remaining queue items claimed by siblings stories:ConductionNL/integriq#5159
