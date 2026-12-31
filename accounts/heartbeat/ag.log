@@ -1562,3 +1562,4 @@ pat-check ag as=algorithm-conduction expected=algorithm-conduction pat=present s
 - 2026-12-31T23:37:37Z ag-3 start pat-check ag as=algorithm-conduction expected=algorithm-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL config skill:yes reviewskill:no
 - 2026-12-31T23:48:52Z ag-3 end ConductionNL/shillinq#5113 two coverage slices as PRs #5425 and #5426 into feature/test-coverage, one spec already covered
 - 2026-12-31T23:48:52Z ag-3 run-end 22m reason:context-full stories:ConductionNL/shillinq#5113
+- 2026-12-31T23:48:58Z ag-3 run-end-correction reason:other: stopped at about 22m by my own choice, not a full context; remaining listed coverage scenarios were browser-only or unbuilt
