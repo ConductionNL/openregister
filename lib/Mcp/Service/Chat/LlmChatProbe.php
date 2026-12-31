@@ -48,7 +48,10 @@ final class LlmChatProbe
 	public function usageOf(mixed $chat, float $llmTime): array {
 		$usage = [];
 		if ($chat instanceof OllamaChat) {
-			$usage = $chat->lastUsage;
+			// `lastUsage` comes from patches/llphant-ollama-usage-capture.patch; an
+			// LLPhant without that patch has no such property, so read it only when set.
+			$fields = get_object_vars($chat);
+			$usage  = (array)($fields['lastUsage'] ?? []);
 		}
 
 		$usage['llmSeconds'] = round($llmTime, 2);
