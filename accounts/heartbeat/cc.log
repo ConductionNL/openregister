@@ -2469,3 +2469,5 @@ pat-check cc as=ClaudiaCodeConduction expected=ClaudiaCodeConduction pat=present
 - 2026-12-31T19:02:23Z cc-7 run-end 40m reason:other: review queue left only nextcloud-vue conflicts too large for the minutes left; story progress pushed and commented stories:ConductionNL/portaliq#6046
 2026-12-31T18:30:35Z cc-8 start pat-check cc as=ClaudiaCodeConduction expected=ClaudiaCodeConduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL config skill:yes reviewskill:yes
 2026-12-31T18:42:10Z cc-1 start pat-check cc as=ClaudiaCodeConduction expected=ClaudiaCodeConduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL config skill:yes reviewskill:yes
+2026-12-31T19:07:15Z cc-1 end ConductionNL/dossiq#10404 PR 11169 up (simple profile showExtendsFormFields, nextcloud-vue dev.40), reviewed openregister#23217 (approve); auto-merge call refused by auto mode
+- 2026-12-31T19:07:15Z cc-1 run-end 50m reason:story-done-next-taken stories:ConductionNL/dossiq#10404
