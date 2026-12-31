@@ -5334,7 +5334,7 @@ Kernel/Contracts/Core/TmloServiceInterface.php,,Kernel,,,,,Core
 Kernel/Contracts/Core/DelegationVerdictsInterface.php,,Kernel,,,,,Core
 Service/TranslationProjectionServiceInterface.php,,Service,,,,,Core
 Service/TranslationSearch.php,,Service,,,,,Core
-Service/TranslationStatusServiceInterface.php,,Service,,,,,Core
+Kernel/Contracts/Core/TranslationStatusServiceInterface.php,,Kernel,,,,,Core
 Service/TranslationStores.php,,Service,,,,,Configuration
 Service/Translation/GlossaryService.php,,Service,,,,,Configuration
 Service/Translation/TaskProcessingTranslationProvider.php,,Service,,,,,Configuration

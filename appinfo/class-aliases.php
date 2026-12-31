@@ -422,5 +422,6 @@ return [
 		'OCA\\OpenRegister\\Db\\TranslationSourceLanguageBackfillInterface' => ['class' => 'OCA\\OpenRegister\\Kernel\\Contracts\\Core\\TranslationSourceLanguageBackfillInterface', 'eager' => false, 'service' => true],
 		'OCA\\OpenRegister\\Service\\Retention\\ExpiredObjectStoreInterface' => ['class' => 'OCA\\OpenRegister\\Kernel\\Contracts\\Core\\ExpiredObjectStoreInterface', 'eager' => false, 'service' => true],
 		'OCA\\OpenRegister\\Service\\MdiIconSvgInterface' => ['class' => 'OCA\\OpenRegister\\Kernel\\Contracts\\Core\\MdiIconSvgInterface', 'eager' => false, 'service' => true],
+		'OCA\\OpenRegister\\Service\\TranslationStatusServiceInterface' => ['class' => 'OCA\\OpenRegister\\Kernel\\Contracts\\Core\\TranslationStatusServiceInterface', 'eager' => false, 'service' => true],
 	],
 ];
