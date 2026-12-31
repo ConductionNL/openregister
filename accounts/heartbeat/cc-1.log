@@ -357,3 +357,7 @@ pat-check cc as=ClaudiaCodeConduction expected=ClaudiaCodeConduction pat=present
 - 2026-12-31T16:52:18Z cc-1 end reviews: shillinq#5390, dossiq#11162, openregister#23186 APPROVE
 - 2026-12-31T16:54:06Z cc-1 end ConductionNL/learniq#3614 slice navigation: PR #4563
 - 2026-12-31T16:54:06Z cc-1 run-end 40m reason:story-done-next-taken stories:ConductionNL/learniq#3614
+- 2026-12-31T20:41:39Z cc-1 start pat-check cc as=ClaudiaCodeConduction expected=ClaudiaCodeConduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL config skill:yes reviewskill:yes
+- 2026-12-31T21:10:31Z cc-1 end ConductionNL/.github#1185 burndown refreshed (15/20 main green)
+- 2026-12-31T21:10:31Z cc-1 end ConductionNL/dossiq#11173 PR #11174; ConductionNL/humaniq#2240 PRs #2241 #2242 #2243; ConductionNL/shillinq#5408 PR #5409; ConductionNL/hermiq#3263 PRs #3264 #3265 #3266; review openregister#23265 APPROVE; review of #23233 refused by the safety check, unclaimed
+- 2026-12-31T21:10:31Z cc-1 run-end 30m reason:other: auto mode refused a review post (Undermining Oversight), run ended after the fixes stories:ConductionNL/dossiq#11173,ConductionNL/humaniq#2240,ConductionNL/shillinq#5408,ConductionNL/hermiq#3263
