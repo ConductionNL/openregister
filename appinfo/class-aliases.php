@@ -13,7 +13,7 @@
 declare(strict_types=1);
 
 return [
-	'jsonSize' => 74349,
+	'jsonSize' => 74553,
 	'entries'  => [
 		'OCA\\OpenRegister\\Kernel\\Contracts\\Core\\JobRunRecordingInterface' => ['class' => 'OCA\\OpenRegister\\Kernel\\Contracts\\JobRunRecordingInterface', 'eager' => false, 'service' => true],
 		'OCA\\OpenRegister\\BackgroundJob\\AggregationThresholdJob' => ['class' => 'OCA\\OpenRegister\\Search\\BackgroundJob\\AggregationThresholdJob', 'eager' => false, 'service' => true],
@@ -413,6 +413,7 @@ return [
 		'OCA\\OpenRegister\\Service\\Integration\\LeafRegistryInterface' => ['class' => 'OCA\\OpenRegister\\Kernel\\Contracts\\Integrations\\LeafRegistryInterface', 'eager' => false, 'service' => true],
 		'OCA\\OpenRegister\\Service\\Integration\\IntegrationCatalogueInterface' => ['class' => 'OCA\\OpenRegister\\Kernel\\Contracts\\Integrations\\IntegrationCatalogueInterface', 'eager' => false, 'service' => true],
 		'OCA\\OpenRegister\\Repair\\FlowTimerRegisterPathInterface' => ['class' => 'OCA\\OpenRegister\\Kernel\\Contracts\\Processes\\FlowTimerRegisterPathInterface', 'eager' => false, 'service' => true],
+		'OCA\\OpenRegister\\Service\\Retention\\ExpiredObjectStoreInterface' => ['class' => 'OCA\\OpenRegister\\Kernel\\Contracts\\Core\\ExpiredObjectStoreInterface', 'eager' => false, 'service' => true],
 		'OCA\\OpenRegister\\Service\\MdiIconSvgInterface' => ['class' => 'OCA\\OpenRegister\\Kernel\\Contracts\\Core\\MdiIconSvgInterface', 'eager' => false, 'service' => true],
 	],
 ];
