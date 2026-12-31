@@ -173,7 +173,6 @@
   "lib/Command/PurgeObjectCommand.php -> lib/Command/Support/CommandOptions.php",
   "lib/Controller/ArchivalController.php -> lib/Db/MagicMapperInterface.php",
   "lib/Controller/AuditTrailController.php -> lib/Db/AuditTrailMapperInterface.php",
-  "lib/Controller/CalendarFeedController.php -> lib/Controller/Support/TrimmedRequestParam.php",
   "lib/Controller/ChatController.php -> lib/Notifications/Db/MessageMapperInterface.php",
   "lib/Controller/ChatStreamController.php -> lib/Controller/Support/ChatStreamControllerServices.php",
   "lib/Controller/ConversationController.php -> lib/Notifications/Db/MessageMapperInterface.php",

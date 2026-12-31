@@ -494,7 +494,6 @@ components:
       - ".*/lib/Controller/Support/TranslationSearchOptions[.]php"
       - ".*/lib/Controller/Support/TranslationSearchRequest[.]php"
       - ".*/lib/Controller/Support/TranslationSlot[.]php"
-      - ".*/lib/Controller/Support/TrimmedRequestParam[.]php"
       - ".*/lib/Controller/Support/ValidationWindow[.]php"
       - ".*/lib/Controller/Support/VersionClaim[.]php"
       - ".*/lib/Controller/Support/VersionMismatch[.]php"
