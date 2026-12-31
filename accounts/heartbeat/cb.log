@@ -2049,3 +2049,5 @@ pat-check cb as=clydebarcode-conduction expected=clydebarcode-conduction pat=pre
 2026-12-31T09:37:24Z cb-1 start pat-check cb as=clydebarcode-conduction expected=clydebarcode-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
 2026-12-31T09:44:31Z cb-2 start
 pat-check cb as=clydebarcode-conduction expected=clydebarcode-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+2026-12-31T10:09:35Z cb-2 end ConductionNL/integriq#5159 three spec-link slices (PRs #6166, #6167, #6168); reviewed thematiq#4569, #4573, #4579 and humaniq#2222 (approved)
+- 2026-12-31T10:09:35Z cb-2 run-end 25m reason:other: stopped near 45 minutes; nextcloud-vue#3846 review given back after auto mode refused the post (body claimed a full read) stories:ConductionNL/integriq#5159
