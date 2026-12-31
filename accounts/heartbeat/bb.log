@@ -2942,5 +2942,9 @@ pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=prese
 2026-12-31T06:28:43Z bb-7 start pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
 - 2026-12-31T06:30:07Z bb-6 run-end 14m reason:other: coverage story's remaining scenarios are built, unbuildable or held by siblings; review queue empty stories:ConductionNL/pipelinq#6590
 2026-12-31T06:32:34Z bb-8 start pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+2026-12-31T06:51:24Z bb-2 start
+pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+2026-12-31T07:02:07Z bb-2 end ConductionNL/humaniq#1748 slice ReadsRegisterRows test PR #2220
+- 2026-12-31T07:02:07Z bb-2 run-end 28m reason:other: queue empty, priority PRs already approved, only one untested class found, learniq#3997 waits on nextcloud-vue#3713 stories:ConductionNL/humaniq#1748
 2026-12-31T06:57:59Z bb-3 start
 pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
