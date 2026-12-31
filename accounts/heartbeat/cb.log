@@ -2006,5 +2006,29 @@ pat-check cb as=clydebarcode-conduction expected=clydebarcode-conduction pat=pre
 2026-12-31T07:38:43Z cb-1 start pat-check cb as=clydebarcode-conduction expected=clydebarcode-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
 2026-12-31T07:45:18Z cb-2 start
 pat-check cb as=clydebarcode-conduction expected=clydebarcode-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+- 2026-12-31T08:28:54Z cb-2 end ConductionNL/learniq#4478 reviews: 4478,6730,23019,4481,6732,3194(+3153 promo),5231,23030,4484,4454 approved; larpinq#1711 FIXED; learniq#4447,#4448 CHANGES(superseded)
+- 2026-12-31T08:28:54Z cb-2 run-end 45m reason:other: review queue worked, no story built; hermiq#3207 promotion unclaimed (promo-check lists 0 PRs, 1 commit, dirty) stories:none
 - 2026-12-31T07:50:51Z cb-3 start
+pat-check cb as=clydebarcode-conduction expected=clydebarcode-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+- 2026-12-31T08:01:17Z cb-3 end ConductionNL/shillinq#5115 slice inventory-cycle-count up as PR 5346; reviewed shillinq#5343 and keepiq#3194 (approved); thematiq#3742 released (needs rendered stack)
+- 2026-12-31T08:01:17Z cb-3 run-end 27m reason:other: no more work fit in this run's tool budget stories:shillinq#5115,thematiq#3742
+2026-12-31T07:59:26Z cb-4 start
+pat-check cb as=clydebarcode-conduction expected=clydebarcode-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+2026-12-31T08:31:07Z cb-4 end ConductionNL/shillinq#5115 four coverage slices (PRs 5349, 5350, 5352, 5353), one review approved (shillinq#5347), one conflict fixed (openregister#22903)
+- 2026-12-31T08:31:07Z cb-4 run-end 32m reason:other: review queue listing timed out and every remaining slice in the story range was held by siblings stories:ConductionNL/shillinq#5115
+2026-12-31T07:59:47Z cb-7 end ConductionNL/integriq#5159 two spec slices opened as #6155 (consumer-management, 2 new tests) and #6156 (api-product-gateway); reviews openregister#23013 APPROVE, learniq#4476 FIXED, openregister#23020 APPROVE
+- 2026-12-31T07:59:47Z cb-7 run-end 41m reason:story-done-next-taken stories:ConductionNL/integriq#5159
+2026-12-31T08:06:09Z cb-5 start
+pat-check cb as=clydebarcode-conduction expected=clydebarcode-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+- 2026-12-31T08:10:12Z cb-1 end ConductionNL/integriq#5159 five coverage slices as PRs #6157, #6158, #6159, #6160, #6162; reviewed integriq#6128 and openregister#23017 (approved); shillinq#5014 conflict resolved on its branch but the FIXED review post was refused by auto mode
+- 2026-12-31T08:10:12Z cb-1 run-end 31m reason:other: review post refused by auto mode once, then coverage slices until the time budget stories:ConductionNL/integriq#5159
+2026-12-31T08:12:49Z cb-6 start
+pat-check cb as=clydebarcode-conduction expected=clydebarcode-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+2026-12-31T08:19:47Z cb-7 start pat-check cb as=clydebarcode-conduction expected=clydebarcode-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+- 2026-12-31T08:19:22Z cb-6 end ConductionNL/portaliq#5229 static compare done, render not possible, claim released
+- 2026-12-31T08:19:22Z cb-6 run-end 25m reason:other: no story built; signed-in render not reachable, review queue empty stories:ConductionNL/portaliq#5229
+2026-12-31T08:26:29Z cb-8 start pat-check cb as=clydebarcode-conduction expected=clydebarcode-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+2026-12-31T08:36:14Z cb-5 end ConductionNL/shillinq#5113 slice contract-lifecycle-management, PR #5355; reviewed learniq#4404, filinq#3441, shillinq#5354, hermiq#3209, learniq#4489 (all approved)
+- 2026-12-31T08:36:14Z cb-5 run-end 46m reason:other: review queue emptied, one coverage slice built and PR opened, then time used stories:ConductionNL/shillinq#5113
+- 2026-12-31T08:37:13Z cb-1 start
 pat-check cb as=clydebarcode-conduction expected=clydebarcode-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
