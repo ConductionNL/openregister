@@ -107,6 +107,9 @@ use RuntimeException;
 #[UsesClass(\OCA\OpenRegister\Service\Relation\RelationPropertyShape::class)]
 #[UsesClass(\OCA\OpenRegister\Service\Object\LanguageMetaSubject::class)]
 #[UsesClass(\OCA\OpenRegister\AppInfo\ClassAliasMap::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Db\Schema\SchemaJson::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Db\Schema\SchemaPropertyFlags::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Service\Object\ConfidentialityReading::class)]
 class RenderObjectExtendPreloadScopeTest extends TestCase {
 	private const PARENT = '11111111-1111-4111-8111-111111111111';
 	private const TARGET = '22222222-2222-4222-8222-222222222222';

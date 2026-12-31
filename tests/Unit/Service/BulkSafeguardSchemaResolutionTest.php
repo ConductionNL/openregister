@@ -79,6 +79,7 @@ use ReflectionMethod;
 #[UsesClass(\OCA\OpenRegister\Kernel\Contracts\ListQuery::class)]
 #[UsesClass(\OCA\OpenRegister\Service\Object\ObjectUpdateOptions::class)]
 #[UsesClass(\OCA\OpenRegister\Service\Object\PermissionCheckOptions::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\AppInfo\ClassAliasMap::class)]
 class BulkSafeguardSchemaResolutionTest extends TestCase {
 
 	/**

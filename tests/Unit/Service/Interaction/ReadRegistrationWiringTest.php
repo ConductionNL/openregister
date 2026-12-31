@@ -60,6 +60,10 @@ use ReflectionClass;
 #[UsesClass(\OCA\OpenRegister\Service\Object\GetObjectSources::class)]
 #[UsesClass(\OCA\OpenRegister\Service\Object\ObjectFindRequest::class)]
 #[UsesClass(\OCA\OpenRegister\Service\Object\ReadScope::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\AppInfo\ClassAliasMap::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Db\ObjectEntity\ObjectEntityJson::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Db\ObjectEntity\ObjectSelfOverrides::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Db\ObjectEntity\ObjectTransientFields::class)]
 class ReadRegistrationWiringTest extends TestCase {
 
 	/**

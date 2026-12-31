@@ -69,6 +69,9 @@ namespace OCA\OpenRegister\Service\Integration\Providers {
 namespace OCA\OpenRegister\Service {
 	interface LanguageServiceInterface extends \OCA\OpenRegister\Kernel\Contracts\Core\LanguageServiceInterface {
 	}
+
+	interface MdiIconSvgInterface extends \OCA\OpenRegister\Kernel\Contracts\Core\MdiIconSvgInterface {
+	}
 }
 
 namespace OCA\OpenRegister\Service\Notification {
