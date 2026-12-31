@@ -27,15 +27,15 @@ use OCA\OpenRegister\Db\Schema;
 use OCA\OpenRegister\Db\SchemaMapper\SchemaDefaults;
 use OCA\OpenRegister\Db\TypedFieldsJson;
 use OCA\OpenRegister\Files\Service\File\DocxTextMatch;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 
-/**
- * @covers \OCA\OpenRegister\Db\MagicMapper\NestedPathTarget
- * @covers \OCA\OpenRegister\Db\TypedFieldsJson
- * @covers \OCA\OpenRegister\Files\Service\File\DocxTextMatch
- * @covers \OCA\OpenRegister\Db\SchemaMapper\SchemaDefaults
- * @uses \OCA\OpenRegister\Db\Schema
- */
+#[CoversClass(\OCA\OpenRegister\Db\MagicMapper\NestedPathTarget::class)]
+#[CoversClass(\OCA\OpenRegister\Db\TypedFieldsJson::class)]
+#[CoversClass(\OCA\OpenRegister\Files\Service\File\DocxTextMatch::class)]
+#[CoversClass(\OCA\OpenRegister\Db\SchemaMapper\SchemaDefaults::class)]
+#[UsesClass(\OCA\OpenRegister\Db\Schema::class)]
 final class PathJsonDocxAndDefaultsObjectsTest extends TestCase {
 
 	public function testNestedPathTargetBindsThroughTheCallable(): void {

@@ -1,0 +1,390 @@
+{
+    "payloadProperties": {
+        "taskUuid": {
+            "type": "string"
+        },
+        "title": {
+            "type": "string"
+        },
+        "description": {
+            "type": "string"
+        },
+        "state": {
+            "type": "string"
+        },
+        "isTerminal": {
+            "type": "boolean"
+        },
+        "lastAction": {
+            "type": "string"
+        },
+        "outcome": {
+            "type": "string"
+        },
+        "outcomes": {
+            "type": "array",
+            "items": {
+                "type": "string"
+            }
+        },
+        "priority": {
+            "type": "string"
+        },
+        "performerType": {
+            "type": "string"
+        },
+        "assignee": {
+            "type": "string"
+        },
+        "previousAssignee": {
+            "type": "string"
+        },
+        "candidateUsers": {
+            "type": "array"
+        },
+        "candidateGroups": {
+            "type": "array"
+        },
+        "candidateRole": {
+            "type": "string"
+        },
+        "requester": {
+            "type": "string"
+        },
+        "watchers": {
+            "type": "array"
+        },
+        "startAt": {
+            "type": "string"
+        },
+        "dueAt": {
+            "type": "string"
+        },
+        "expiresAt": {
+            "type": "string"
+        },
+        "overdue": {
+            "type": "boolean"
+        },
+        "daysUntilDue": {
+            "type": "integer"
+        },
+        "daysOverdue": {
+            "type": "integer"
+        },
+        "objectUuid": {
+            "type": "string"
+        },
+        "registerId": {
+            "type": "integer"
+        },
+        "schemaId": {
+            "type": "integer"
+        },
+        "subjectTitle": {
+            "type": "string"
+        },
+        "appId": {
+            "type": "string"
+        },
+        "runUuid": {
+            "type": "string"
+        },
+        "completedBy": {
+            "type": "string"
+        },
+        "writeBackActor": {
+            "type": "string"
+        },
+        "writeBackReason": {
+            "type": "string"
+        }
+    },
+    "rules": {
+        "taskAssignedToYou": {
+            "trigger": {
+                "type": "transition",
+                "action": [
+                    "create",
+                    "assign",
+                    "reassign",
+                    "claim",
+                    "delegate"
+                ]
+            },
+            "enabled": true,
+            "channels": [
+                "nc-notification",
+                "web-push"
+            ],
+            "recipients": [
+                {
+                    "kind": "field",
+                    "field": "assignee"
+                }
+            ],
+            "subject": {
+                "en": "Assigned to you: {{title}}",
+                "nl": "Aan jou toegewezen: {{title}}"
+            },
+            "message": {
+                "en": "You can answer this task from here.",
+                "nl": "Je kunt deze taak vanaf hier afhandelen."
+            },
+            "actions": [
+                {
+                    "label": {
+                        "en": "Approve",
+                        "nl": "Goedkeuren"
+                    },
+                    "primary": true,
+                    "target": {
+                        "kind": "task-verb",
+                        "verb": "complete",
+                        "outcome": "approved"
+                    }
+                },
+                {
+                    "label": {
+                        "en": "Reject",
+                        "nl": "Afwijzen"
+                    },
+                    "target": {
+                        "kind": "task-verb",
+                        "verb": "complete",
+                        "outcome": "rejected"
+                    }
+                }
+            ]
+        },
+        "taskOfferedToPool": {
+            "trigger": {
+                "type": "transition",
+                "action": "offer"
+            },
+            "enabled": true,
+            "channels": [
+                "nc-notification"
+            ],
+            "recipients": [
+                {
+                    "kind": "expression",
+                    "resolver": "OCA\\OpenRegister\\Notifications\\Service\\Notification\\TaskPoolRecipientResolver"
+                }
+            ],
+            "subject": {
+                "en": "New task for your group: {{title}}",
+                "nl": "Nieuwe taak voor je groep: {{title}}"
+            },
+            "actions": [
+                {
+                    "label": {
+                        "en": "Open",
+                        "nl": "Openen"
+                    },
+                    "primary": true,
+                    "target": {
+                        "kind": "route",
+                        "app": "openregister",
+                        "route": "flow-tasks/{{taskUuid}}"
+                    }
+                }
+            ]
+        },
+        "taskReassignedAway": {
+            "trigger": {
+                "type": "transition",
+                "action": [
+                    "reassign",
+                    "delegate"
+                ]
+            },
+            "enabled": true,
+            "channels": [
+                "nc-notification"
+            ],
+            "recipients": [
+                {
+                    "kind": "field",
+                    "field": "previousAssignee"
+                }
+            ],
+            "subject": {
+                "en": "No longer yours: {{title}}",
+                "nl": "Niet meer van jou: {{title}}"
+            }
+        },
+        "taskDueSoon": {
+            "trigger": {
+                "type": "transition",
+                "action": "due-soon"
+            },
+            "enabled": true,
+            "channels": [
+                "nc-notification"
+            ],
+            "recipients": [
+                {
+                    "kind": "field",
+                    "field": "assignee"
+                }
+            ],
+            "subject": {
+                "en": "Due soon: {{title}}",
+                "nl": "Bijna over tijd: {{title}}"
+            },
+            "actions": [
+                {
+                    "label": {
+                        "en": "Open",
+                        "nl": "Openen"
+                    },
+                    "primary": true,
+                    "target": {
+                        "kind": "route",
+                        "app": "openregister",
+                        "route": "flow-tasks/{{taskUuid}}"
+                    }
+                }
+            ]
+        },
+        "taskEscalated": {
+            "trigger": {
+                "type": "transition",
+                "action": "escalate"
+            },
+            "enabled": true,
+            "channels": [
+                "nc-notification"
+            ],
+            "recipients": [
+                {
+                    "kind": "field",
+                    "field": "assignee"
+                },
+                {
+                    "kind": "field",
+                    "field": "requester"
+                }
+            ],
+            "subject": {
+                "en": "Escalated: {{title}}",
+                "nl": "Geescaleerd: {{title}}"
+            }
+        },
+        "taskOverdue": {
+            "trigger": {
+                "type": "scheduled",
+                "intervalSec": 86400,
+                "filter": {
+                    "all": [
+                        {
+                            "field": "isTerminal",
+                            "operator": "notIn",
+                            "values": [
+                                true
+                            ]
+                        },
+                        {
+                            "field": "dueAt",
+                            "operator": "before",
+                            "value": "now"
+                        }
+                    ]
+                },
+                "dedupeFields": [
+                    "taskUuid"
+                ]
+            },
+            "enabled": true,
+            "channels": [
+                "nc-notification"
+            ],
+            "recipients": [
+                {
+                    "kind": "field",
+                    "field": "assignee"
+                }
+            ],
+            "subject": {
+                "en": "Task overdue: {{title}}",
+                "nl": "Taak over tijd: {{title}}"
+            },
+            "actions": [
+                {
+                    "label": {
+                        "en": "Open",
+                        "nl": "Openen"
+                    },
+                    "primary": true,
+                    "target": {
+                        "kind": "route",
+                        "app": "openregister",
+                        "route": "flow-tasks/{{taskUuid}}"
+                    }
+                }
+            ]
+        },
+        "taskCancelled": {
+            "trigger": {
+                "type": "transition",
+                "action": [
+                    "cancel",
+                    "terminate"
+                ]
+            },
+            "enabled": true,
+            "channels": [
+                "nc-notification"
+            ],
+            "recipients": [
+                {
+                    "kind": "field",
+                    "field": "assignee"
+                }
+            ],
+            "subject": {
+                "en": "Task withdrawn: {{title}}",
+                "nl": "Taak ingetrokken: {{title}}"
+            }
+        },
+        "taskWriteBackRefused": {
+            "trigger": {
+                "type": "transition",
+                "action": "write-back-refused"
+            },
+            "enabled": true,
+            "channels": [
+                "nc-notification"
+            ],
+            "recipients": [
+                {
+                    "kind": "field",
+                    "field": "writeBackActor"
+                }
+            ],
+            "subject": {
+                "en": "Change not applied: {{title}}",
+                "nl": "Wijziging niet doorgevoerd: {{title}}"
+            },
+            "message": {
+                "en": "{{writeBackReason}}",
+                "nl": "{{writeBackReason}}"
+            },
+            "actions": [
+                {
+                    "label": {
+                        "en": "Open task",
+                        "nl": "Taak openen"
+                    },
+                    "primary": true,
+                    "target": {
+                        "kind": "route",
+                        "app": "openregister",
+                        "route": "flow-tasks/{{taskUuid}}"
+                    }
+                }
+            ]
+        }
+    }
+}

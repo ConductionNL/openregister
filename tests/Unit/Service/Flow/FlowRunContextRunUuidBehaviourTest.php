@@ -21,13 +21,13 @@ declare(strict_types=1);
 namespace OCA\OpenRegister\Tests\Unit\Service\Flow;
 
 use OCA\OpenRegister\Service\Flow\FlowRunContext;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use OCA\OpenRegister\Service\Flow\FlowRunFrame;
 
-/**
- * @covers \OCA\OpenRegister\Service\Flow\FlowRunContext
- * @uses \OCA\OpenRegister\Service\Flow\FlowRunFrame
- */
+#[CoversClass(\OCA\OpenRegister\Service\Flow\FlowRunContext::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Flow\FlowRunFrame::class)]
 class FlowRunContextRunUuidBehaviourTest extends TestCase {
 
 	public function testOutsideARunThereIsNoRunUuid(): void {

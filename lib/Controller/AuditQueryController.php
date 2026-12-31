@@ -20,10 +20,10 @@
  *
  * @link https://www.OpenRegister.app
  *
- * @spec openspec/changes/public-audit-query-endpoint/tasks.md#task-2.1
- * @spec openspec/changes/public-audit-query-endpoint/tasks.md#task-2.2
- * @spec openspec/changes/public-audit-query-endpoint/tasks.md#task-3.1
- * @spec openspec/changes/public-audit-query-endpoint/tasks.md#task-3.2
+ * @spec openspec/specs/public-audit-query-endpoint/spec.md
+ * @spec openspec/specs/public-audit-query-endpoint/spec.md
+ * @spec openspec/specs/public-audit-query-endpoint/spec.md
+ * @spec openspec/specs/public-audit-query-endpoint/spec.md
  */
 
 declare(strict_types=1);
@@ -54,9 +54,16 @@ use OCA\OpenRegister\Kernel\Contracts\ListQuery;
  *
  * @psalm-suppress UnusedClass
  *
- * @spec openspec/changes/public-audit-query-endpoint/tasks.md#task-2.1
+ * @spec openspec/specs/public-audit-query-endpoint/spec.md
  */
 class AuditQueryController extends Controller {
+	/**
+	 * The CSV export's columns, in order; `data` holds the entry's data as JSON.
+	 *
+	 * @var list<string>
+	 */
+	private const CSV_COLUMNS = ['id', 'registerId', 'schemaId', 'objectId', 'data', 'created', 'userId'];
+
 	/**
 	 * Cross-schema audit-entry query service.
 	 *
@@ -130,7 +137,7 @@ class AuditQueryController extends Controller {
 	 *
 	 * @NoCSRFRequired
 	 *
-	 * @spec openspec/changes/public-audit-query-endpoint/tasks.md#task-2.1
+	 * @spec openspec/specs/public-audit-query-endpoint/spec.md
 	 */
 	public function query(): JSONResponse {
 		$denial = $this->requireAdmin();
@@ -138,11 +145,7 @@ class AuditQueryController extends Controller {
 			return $denial;
 		}
 
-		$filters = $this->extractFilters();
-		$limit = (int)$this->request->getParam('limit', '50');
-		$offset = (int)$this->request->getParam('offset', '0');
-
-		$result = $this->auditQueryService->query(query: new ListQuery(limit: $limit, offset: $offset, filters: $filters));
+		$result = $this->auditQueryService->query(query: $this->listQuery(defaultLimit: '50'));
 
 		return new JSONResponse(data: $result);
 	}//end query()
@@ -154,9 +157,9 @@ class AuditQueryController extends Controller {
 	 *
 	 * @NoCSRFRequired
 	 *
-	 * @spec openspec/changes/public-audit-query-endpoint/tasks.md#task-2.1
-	 * @spec openspec/changes/public-audit-query-endpoint/tasks.md#task-3.1
-	 * @spec openspec/changes/public-audit-query-endpoint/tasks.md#task-3.2
+	 * @spec openspec/specs/public-audit-query-endpoint/spec.md
+	 * @spec openspec/specs/public-audit-query-endpoint/spec.md
+	 * @spec openspec/specs/public-audit-query-endpoint/spec.md
 	 */
 	public function export(): JSONResponse|DataDownloadResponse {
 		$denial = $this->requireAdmin();
@@ -164,33 +167,51 @@ class AuditQueryController extends Controller {
 			return $denial;
 		}
 
-		$filters = $this->extractFilters();
 		$format = (string)$this->request->getParam('format', 'csv');
 		// Export defaults to the maximum page size (still clamped by the
 		// service to [1, 200]) so a single call carries as much of the
 		// filtered result set as the clamp allows.
-		$limit = (int)$this->request->getParam('limit', '200');
-		$offset = (int)$this->request->getParam('offset', '0');
-
-		$result = $this->auditQueryService->query(query: new ListQuery(limit: $limit, offset: $offset, filters: $filters));
-		$entries = $result['entries'];
+		$result = $this->auditQueryService->query(query: $this->listQuery(defaultLimit: '200'));
 
 		if (strtolower($format) === 'json') {
-			return new JSONResponse(
-				data: [
-					'entries' => $entries,
-					'total' => $result['total'],
-					'limit' => $result['limit'],
-					'offset' => $result['offset'],
-				]
-			);
+			return new JSONResponse(data: self::exportBody(result: $result));
 		}
 
-		$csv = $this->buildCsvFromAuditEntries(entries: $entries);
+		$csv = $this->buildCsvFromAuditEntries(entries: $result['entries']);
 		$filename = sprintf('audit-export_%s.csv', (new DateTime())->format('Y-m-d_His'));
 
 		return new DataDownloadResponse($csv, $filename, 'text/csv');
 	}//end export()
+
+	/**
+	 * The page and filters of this request, as the audit query reads them.
+	 *
+	 * @param string $defaultLimit The page size when the request names none.
+	 *
+	 * @return ListQuery The query for the audit service.
+	 */
+	private function listQuery(string $defaultLimit): ListQuery {
+		$limit = (int)$this->request->getParam('limit', $defaultLimit);
+		$offset = (int)$this->request->getParam('offset', '0');
+
+		return new ListQuery(limit: $limit, offset: $offset, filters: $this->extractFilters());
+	}//end listQuery()
+
+	/**
+	 * The JSON export body: the entries and the page they came from.
+	 *
+	 * @param array<string, mixed> $result The audit service's answer.
+	 *
+	 * @return array{entries: mixed, total: mixed, limit: mixed, offset: mixed}
+	 */
+	private static function exportBody(array $result): array {
+		return [
+			'entries' => $result['entries'],
+			'total' => $result['total'],
+			'limit' => $result['limit'],
+			'offset' => $result['offset'],
+		];
+	}//end exportBody()
 
 	/**
 	 * Flatten audit entries into a CSV string.
@@ -201,26 +222,14 @@ class AuditQueryController extends Controller {
 	 *
 	 * @return string The CSV document (including header row).
 	 *
-	 * @spec openspec/changes/public-audit-query-endpoint/tasks.md#task-3.1
+	 * @spec openspec/specs/public-audit-query-endpoint/spec.md
 	 */
 	private function buildCsvFromAuditEntries(array $entries): string {
 		$handle = fopen('php://temp', 'r+');
 
-		fputcsv($handle, ['id', 'registerId', 'schemaId', 'objectId', 'data', 'created', 'userId']);
-
+		fputcsv($handle, self::CSV_COLUMNS);
 		foreach ($entries as $entry) {
-			fputcsv(
-				$handle,
-				SpreadsheetCell::csvRow(row: [
-					($entry['id'] ?? ''),
-					($entry['registerId'] ?? ''),
-					($entry['schemaId'] ?? ''),
-					($entry['objectId'] ?? ''),
-					json_encode($entry['data'] ?? []),
-					($entry['created'] ?? ''),
-					($entry['userId'] ?? ''),
-				])
-			);
+			fputcsv($handle, self::csvRowFor(entry: $entry));
 		}
 
 		rewind($handle);
@@ -233,4 +242,24 @@ class AuditQueryController extends Controller {
 
 		return $csv;
 	}//end buildCsvFromAuditEntries()
+
+	/**
+	 * One CSV row for an entry: a missing column is empty, the data column is JSON.
+	 *
+	 * @param array<string, mixed> $entry One audit entry.
+	 *
+	 * @return array<int, mixed> The cells, in CSV_COLUMNS order, made safe for a spreadsheet.
+	 *
+	 * @spec openspec/specs/public-audit-query-endpoint/spec.md
+	 */
+	private static function csvRowFor(array $entry): array {
+		$row = [];
+		foreach (self::CSV_COLUMNS as $column) {
+			$row[] = ($entry[$column] ?? '');
+		}
+
+		$row[array_search('data', self::CSV_COLUMNS, true)] = json_encode($entry['data'] ?? []);
+
+		return SpreadsheetCell::csvRow(row: $row);
+	}//end csvRowFor()
 }//end class

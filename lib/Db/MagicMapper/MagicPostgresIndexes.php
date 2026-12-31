@@ -49,9 +49,9 @@ class MagicPostgresIndexes
 	 * @param string|null             $textSearchConfig The text search configuration `_search` stems with, or null for no stemmed-match index.
 	 */
 	public function __construct(
-		private readonly IDBConnection $db,
-		private readonly LoggerInterface $logger,
-		private readonly MagicPgTrgmProbe $trgm,
+		public readonly IDBConnection $db,
+		public readonly LoggerInterface $logger,
+		public readonly MagicPgTrgmProbe $trgm,
 		?MagicUnaccentProbe $unaccent = null,
 		private readonly ?string $textSearchConfig = null,
 	) {
@@ -156,7 +156,7 @@ class MagicPostgresIndexes
 	 *
 	 * @return bool
 	 *
-	 * @spec openspec/changes/search-accent-insensitive/specs/zoeken-filteren/spec.md#requirement-object-search-ignores-accents-where-the-database-supports-it
+	 * @spec openspec/specs/zoeken-filteren/spec.md#requirement-object-search-ignores-accents-where-the-database-supports-it
 	 */
 	public function foldedIndexesPossible(): bool {
 		if ($this->trgm->available() === false) {
@@ -184,7 +184,7 @@ class MagicPostgresIndexes
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/search-accent-insensitive/specs/zoeken-filteren/spec.md#requirement-object-search-ignores-accents-where-the-database-supports-it
+	 * @spec openspec/specs/zoeken-filteren/spec.md#requirement-object-search-ignores-accents-where-the-database-supports-it
 	 */
 	public function createFoldedTrigramIndex(MagicTableIndexRun $run, string $name, string $quotedColumn): void {
 		$expression = (new SearchFolding(platform: SearchFolding::PLATFORM_POSTGRES, folded: true))

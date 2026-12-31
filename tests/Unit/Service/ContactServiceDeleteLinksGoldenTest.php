@@ -15,17 +15,18 @@ use OCA\OpenRegister\Service\ContactService;
 use OCA\OpenRegister\Service\LinkSessionRuntime;
 use OCP\IURLGenerator;
 use OCP\IUserSession;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 
 /**
  * Pins what deleteLinksForObject() does for each kind of link: the CardDAV reads
  * and writes, the logged lines and the final delete, in call order.
- *
- * @covers \OCA\OpenRegister\Service\ContactService
- * @uses   \OCA\OpenRegister\Db\ContactLink
- * @uses \OCA\OpenRegister\Service\LinkSessionRuntime
  */
+#[CoversClass(\OCA\OpenRegister\Service\ContactService::class)]
+#[UsesClass(\OCA\OpenRegister\Db\ContactLink::class)]
+#[UsesClass(\OCA\OpenRegister\Service\LinkSessionRuntime::class)]
 class ContactServiceDeleteLinksGoldenTest extends TestCase {
 
 	/**

@@ -18,8 +18,8 @@ use DateTimeImmutable;
 use OCA\OpenRegister\Db\ObjectEntity;
 use OCA\OpenRegister\Kernel\Contracts\ObjectOperationsInterface;
 use OCA\OpenRegister\Service\Credential\CredentialBrokerService;
-use OCA\OpenRegister\Service\Credential\CredentialMint;
-use OCA\OpenRegister\Service\Credential\CredentialMintOptions;
+use OCA\OpenRegister\Kernel\Contracts\Value\CredentialMint;
+use OCA\OpenRegister\Kernel\Contracts\Value\CredentialMintOptions;
 use OCA\OpenRegister\Service\Credential\OAuth2AccountIdentity;
 use OCA\OpenRegister\Service\Credential\OAuth2ConnectionWriter;
 use OCA\OpenRegister\Service\Credential\OAuth2FlowClaims;
@@ -28,23 +28,23 @@ use OCA\OpenRegister\Service\Credential\OAuth2TokenSet;
 use OCA\OpenRegister\Service\Credential\RedeemedConnection;
 use OCA\OpenRegister\Service\Credential\TokenResponseOptions;
 use OCA\OpenRegister\Service\Credential\TokenSetAddress;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 
-/**
- * @covers \OCA\OpenRegister\Service\Credential\OAuth2ConnectionWriter
- * @uses \OCA\OpenRegister\Service\Credential\CredentialMint
- * @uses \OCA\OpenRegister\Service\Credential\CredentialMintOptions
- * @uses \OCA\OpenRegister\Service\Credential\OAuth2FlowClaims
- * @uses \OCA\OpenRegister\Service\Credential\OAuth2InstanceHost
- * @uses \OCA\OpenRegister\Service\Credential\OAuth2Issuance
- * @uses \OCA\OpenRegister\Service\Credential\OAuth2Tokens
- * @uses \OCA\OpenRegister\Service\Credential\OAuth2TokenSet
- * @uses \OCA\OpenRegister\Service\Credential\RedeemedConnection
- * @uses \OCA\OpenRegister\Service\Credential\TokenResponseOptions
- * @uses \OCA\OpenRegister\Service\Credential\TokenSetAddress
- * @uses \OCA\OpenRegister\Db\ObjectEntity
- * @uses \OCA\OpenRegister\Service\Credential\OAuth2InstanceOrigin
- */
+#[CoversClass(\OCA\OpenRegister\Service\Credential\OAuth2ConnectionWriter::class)]
+#[UsesClass(\OCA\OpenRegister\Kernel\Contracts\Value\CredentialMint::class)]
+#[UsesClass(\OCA\OpenRegister\Kernel\Contracts\Value\CredentialMintOptions::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Credential\OAuth2FlowClaims::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Credential\OAuth2InstanceHost::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Credential\OAuth2Issuance::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Credential\OAuth2Tokens::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Credential\OAuth2TokenSet::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Credential\RedeemedConnection::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Credential\TokenResponseOptions::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Credential\TokenSetAddress::class)]
+#[UsesClass(\OCA\OpenRegister\Db\ObjectEntity::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Credential\OAuth2InstanceOrigin::class)]
 final class OAuth2ConnectionWriterStoreTest extends TestCase {
 
 	/**
@@ -207,7 +207,7 @@ final class OAuth2ConnectionWriterStoreTest extends TestCase {
 		return OAuth2TokenSet::fromResponse(
 			['access_token' => 'at-1', 'refresh_token' => 'rt-1', 'expires_in' => 3600, 'scope' => 'read write'],
 			new TokenResponseOptions(now: new DateTimeImmutable('2026-12-07T10:00:00+00:00'))
-		)->withAccount('42', 'alice', 'Alice');
+		)->withAccountOf(['id' => '42', 'handle' => 'alice', 'displayName' => 'Alice']);
 	}
 
 	/**

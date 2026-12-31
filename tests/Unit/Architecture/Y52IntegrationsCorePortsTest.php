@@ -20,7 +20,7 @@ use OCA\OpenRegister\Kernel\Contracts\Core\RegisterSchemaCatalogInterface;
 use OCA\OpenRegister\Kernel\Contracts\Core\SharePrincipalsInterface;
 use OCA\OpenRegister\Kernel\Contracts\Core\TenancyInterface;
 use OCA\OpenRegister\Service\CoreServiceBindings;
-use OCA\OpenRegister\Service\Integration\IntegrationCatalogueInterface;
+use OCA\OpenRegister\Kernel\Contracts\Integrations\IntegrationCatalogueInterface;
 use OCA\OpenRegister\Service\Integration\PropertyReferenceTypeValidator;
 use OCA\OpenRegister\Service\OrganisationService;
 use OCA\OpenRegister\Service\Sharing\SharePrincipalDeriver;
@@ -49,8 +49,8 @@ class Y52IntegrationsCorePortsTest extends TestCase {
 		self::assertSame(CoreServiceBindings::BINDINGS[SharePrincipalDeriverInterface::class], CoreServiceBindings::BINDINGS[SharePrincipalsInterface::class]);
 
 		self::assertContains(RegisterSchemaCatalogInterface::class, class_implements(SchemaCatalogInterface::class));
-		self::assertSame(LazySchemaCatalog::class, DbRegistrar::BINDINGS[RegisterSchemaCatalogInterface::class] ?? null);
-		self::assertSame(DbRegistrar::BINDINGS[SchemaCatalogInterface::class], DbRegistrar::BINDINGS[RegisterSchemaCatalogInterface::class]);
+		self::assertSame(LazySchemaCatalog::class, DbRegistrar::bindings()[RegisterSchemaCatalogInterface::class] ?? null);
+		self::assertSame(DbRegistrar::bindings()[SchemaCatalogInterface::class], DbRegistrar::bindings()[RegisterSchemaCatalogInterface::class]);
 
 		self::assertContains(TenancyInterface::class, class_implements(OrganisationService::class));
 		self::assertTrue(method_exists(TenancyInterface::class, 'userHasAccessToOrganisation'));

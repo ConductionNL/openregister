@@ -330,7 +330,8 @@ class SchemasDestroySafetyTest extends TestCase {
 				$this->callback(
 					function (array $ctx): bool {
 						return ($ctx['schemaId'] ?? null) === 42
-						&& ($ctx['objectCount'] ?? null) === 7;
+						&& ($ctx['objectCount'] ?? null) === 7
+						&& ($ctx['actor'] ?? null) === 'admin';
 					}
 				)
 			);

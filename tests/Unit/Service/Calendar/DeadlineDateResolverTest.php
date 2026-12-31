@@ -182,6 +182,58 @@ class DeadlineDateResolverTest extends TestCase {
 		$this->assertNull($resolved);
 	}
 
+	/**
+	 * A failing calendar lookup is logged with the property it was asked for.
+	 */
+	public function testACalendarThatDoesNotResolveIsLoggedWithTheProperty(): void {
+		$this->calendars->method('resolve')
+			->willThrowException(new FlowTimerValidationException(message: "Working calendar 'typo' does not exist"));
+		$this->logger->expects($this->once())
+			->method('warning')
+			->with($this->logicalAnd($this->stringContains('beslistermijn'), $this->stringContains("'typo' does not exist")));
+
+		$this->resolver->resolve(new DeadlineLookup(
+			objectUuid: 'object-uuid',
+			declaration: $this->declaration(['calendar' => 'typo']),
+			rawDate: new DateTimeImmutable('2026-10-17T00:00:00+02:00'),
+			organisation: null
+		));
+	}
+
+	/**
+	 * A calendar without any working day in reach publishes nothing, and says so.
+	 */
+	public function testACalendarWithoutAWorkingDayInReachPublishesNothing(): void {
+		// Only Mondays are working days, and every Monday within the 400-day reach is an exception.
+		$mondays = [];
+		for ($monday = new DateTimeImmutable('2026-10-19'); $monday < new DateTimeImmutable('2027-12-31'); $monday = $monday->modify('+7 days')) {
+			$mondays[] = $monday->format('Y-m-d');
+		}
+
+		$closed = WorkingCalendar::fromArray(
+			[
+				'slug' => 'always-closed',
+				'hoursPerWorkingDay' => 8,
+				'workingWeekdays' => [1],
+				'rules' => [['kind' => 'fixed', 'month' => 1, 'day' => 1, 'name' => 'Nieuwjaarsdag']],
+				'exceptions' => $mondays,
+			]
+		);
+		$this->calendars->method('resolve')->willReturn($closed);
+		$this->logger->expects($this->once())
+			->method('warning')
+			->with($this->logicalAnd($this->stringContains('always-closed'), $this->stringContains('has no working day')));
+
+		$resolved = $this->resolver->resolve(new DeadlineLookup(
+			objectUuid: 'object-uuid',
+			declaration: $this->declaration(),
+			rawDate: new DateTimeImmutable('2026-10-17T00:00:00+02:00'),
+			organisation: null
+		));
+
+		$this->assertNull($resolved);
+	}
+
 	public function testNoDateAndNoTimerPublishesNothing(): void {
 		$resolved = $this->resolver->resolve(new DeadlineLookup(
 			objectUuid: 'object-uuid',

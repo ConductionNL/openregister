@@ -50,6 +50,6 @@ class SchemaCatalogTest extends TestCase {
 	 * @return void
 	 */
 	public function testTheInterfaceIsBoundInDbRegistrar(): void {
-		$this->assertSame(\OCA\OpenRegister\Db\LazySchemaCatalog::class, DbRegistrar::BINDINGS[SchemaCatalogInterface::class]);
+		$this->assertSame(\OCA\OpenRegister\Db\LazySchemaCatalog::class, DbRegistrar::bindings()[SchemaCatalogInterface::class]);
 	}//end testTheInterfaceIsBoundInDbRegistrar()
 }//end class

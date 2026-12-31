@@ -24,11 +24,10 @@ namespace OCA\OpenRegister\Tests\Unit\Db;
 
 use OCA\OpenRegister\Db\FlowVersionMapper;
 use OCA\OpenRegister\Tests\Unit\Db\Support\RecordsQueries;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 
-/**
- * @covers \OCA\OpenRegister\Db\FlowVersionMapper
- */
+#[CoversClass(\OCA\OpenRegister\Db\FlowVersionMapper::class)]
 class FlowVersionMapperHighestVersionTest extends TestCase {
 	use RecordsQueries;
 

@@ -25,14 +25,14 @@ namespace OCA\OpenRegister\Tests\Unit\Controller;
 use OCA\OpenRegister\Controller\ObjectGrantsController;
 use OCP\AppFramework\Http\Attribute\NoAdminRequired;
 use OCP\AppFramework\Http\Attribute\NoCSRFRequired;
+use PHPUnit\Framework\Attributes\CoversNothing;
 use PHPUnit\Framework\TestCase;
 use ReflectionMethod;
 
 /**
  * Route reachability for `GET /api/objects/{register}/{schema}/{id}/grants`.
- *
- * @coversNothing
  */
+#[CoversNothing]
 class ObjectGrantsRouteTest extends TestCase {
 
 	/**

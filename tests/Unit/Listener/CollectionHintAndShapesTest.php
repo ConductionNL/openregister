@@ -31,15 +31,15 @@ use OCA\OpenRegister\Db\Flow\TriggerLookup;
 use OCA\OpenRegister\Listener\CollectionHint;
 use OCA\OpenRegister\Listener\RecentlyActiveUsers;
 use OCA\OpenRegister\Search\Service\Aggregation\AggregationQueryShape;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 
 /**
  * CollectionHint, TriggerLookup::subjectColumns and AggregationQueryShape::groupByFields.
- *
- * @covers \OCA\OpenRegister\Listener\CollectionHint
- * @covers \OCA\OpenRegister\Db\Flow\TriggerLookup
- * @covers \OCA\OpenRegister\Search\Service\Aggregation\AggregationQueryShape
  */
+#[CoversClass(\OCA\OpenRegister\Listener\CollectionHint::class)]
+#[CoversClass(\OCA\OpenRegister\Db\Flow\TriggerLookup::class)]
+#[CoversClass(\OCA\OpenRegister\Search\Service\Aggregation\AggregationQueryShape::class)]
 class CollectionHintAndShapesTest extends TestCase {
 
 	private function queue(): object {
@@ -88,8 +88,8 @@ class CollectionHintAndShapesTest extends TestCase {
 
 	public function testAnOpenCollectionHintGoesToEveryActiveUser(): void {
 		$queue = $this->queue();
-		$sent  = (new CollectionHint($this->audience(['anna', 'bert'])))
-			->toOpenCollection($queue, true, 'or-5-9', ['action' => 'create', 'register' => '5', 'schema' => '9', 'uuid' => 'x']);
+		$sent  = (new CollectionHint($this->audience(['anna', 'bert']), 'or'))
+			->toOpenCollection($queue, ['action' => 'create', 'register' => '5', 'schema' => '9', 'uuid' => 'x']);
 
 		$body = ['action' => 'create', 'register' => '5', 'schema' => '9'];
 		$this->assertTrue($sent);
@@ -105,22 +105,37 @@ class CollectionHintAndShapesTest extends TestCase {
 	public function testNoActiveUsersSendsNothingAndSaysSo(): void {
 		$queue = $this->queue();
 
-		$this->assertFalse((new CollectionHint($this->audience([])))->toOpenCollection($queue, true, 'or-5-9', $this->payload('create')));
+		$this->assertFalse((new CollectionHint($this->audience([]), 'or'))->toOpenCollection($queue, $this->payload('create')));
 		$this->assertSame([], $queue->pushed);
 	}//end testNoActiveUsersSendsNothingAndSaysSo()
 
-	public function testAClosedCollectionNoChannelOrNoAudienceSendsNothing(): void {
+	public function testNoChannelOrNoAudienceSendsNothing(): void {
 		$queue = $this->queue();
 
-		$this->assertFalse((new CollectionHint($this->audience(['anna'])))->toOpenCollection($queue, false, 'or-5-9', $this->payload('create')));
-		$this->assertFalse((new CollectionHint($this->audience(['anna'])))->toOpenCollection($queue, true, null, $this->payload('create')));
-		$this->assertFalse((new CollectionHint())->toOpenCollection($queue, true, 'or-5-9', $this->payload('create')));
+		$this->assertFalse((new CollectionHint($this->audience(['anna']), 'or'))->toOpenCollection($queue, $this->payload('update')));
+		$this->assertFalse((new CollectionHint($this->audience(['anna']), 'or'))->toOpenCollection($queue, $this->payload('create', null, '9')));
+		$this->assertFalse((new CollectionHint(null, 'or'))->toOpenCollection($queue, $this->payload('create')));
 		$this->assertSame([], $queue->pushed);
-	}//end testAClosedCollectionNoChannelOrNoAudienceSendsNothing()
+	}//end testNoChannelOrNoAudienceSendsNothing()
+
+	public function testTheHintsGoOutOnTheCollectionPushChannelByDefault(): void {
+		$queue = $this->queue();
+		$hint  = new CollectionHint($this->audience(['anna']));
+		$hint->toOpenCollection($queue, $this->payload('create'));
+		$hint->flush($queue, [['register' => '1', 'schema' => '2']]);
+
+		$this->assertSame(
+			[
+				['notify_custom', ['user' => 'anna', 'message' => 'or-collection-5-9', 'body' => ['action' => 'create', 'register' => '5', 'schema' => '9']]],
+				['notify_custom', ['user' => 'anna', 'message' => 'or-collection-1-2', 'body' => ['action' => 'batch', 'register' => '1', 'schema' => '2']]],
+			],
+			$queue->pushed
+		);
+	}//end testTheHintsGoOutOnTheCollectionPushChannelByDefault()
 
 	public function testFlushSendsOneBatchHintPerCollectionToEachUser(): void {
 		$queue = $this->queue();
-		(new CollectionHint($this->audience(['anna'])))->flush($queue, 'or', [['register' => '1', 'schema' => '2'], ['register' => '3', 'schema' => '4']]);
+		(new CollectionHint($this->audience(['anna']), 'or'))->flush($queue, [['register' => '1', 'schema' => '2'], ['register' => '3', 'schema' => '4']]);
 
 		$this->assertSame(
 			[
@@ -133,7 +148,7 @@ class CollectionHintAndShapesTest extends TestCase {
 
 	public function testFlushWithoutAnAudienceFallsBackToTheUserlessPush(): void {
 		$queue = $this->queue();
-		(new CollectionHint())->flush($queue, 'or', [['register' => '1', 'schema' => '2']]);
+		(new CollectionHint(null, 'or'))->flush($queue, [['register' => '1', 'schema' => '2']]);
 
 		$this->assertSame(
 			[['notify_custom', ['message' => 'or-1-2', 'body' => ['action' => 'batch', 'register' => '1', 'schema' => '2']]]],

@@ -23,8 +23,7 @@ declare(strict_types=1);
 namespace OCA\OpenRegister\Db\MagicMapper;
 
 use OCA\OpenRegister\Db\ObjectEntity;
-use OCA\OpenRegister\Db\Register;
-use OCA\OpenRegister\Db\Schema;
+use OCA\OpenRegister\Db\RegisterSchema;
 
 /**
  * Locks and unlocks an object entity in its register and schema table.
@@ -33,38 +32,26 @@ use OCA\OpenRegister\Db\Schema;
  */
 interface MagicEntityLockInterface {
 	/**
-	 * Lock object in register+schema table.
+	 * Lock an object in its register+schema table and announce it.
 	 *
-	 * @param ObjectEntity $entity The object entity to lock.
-	 * @param Register $register The register context.
-	 * @param Schema $schema The schema context.
-	 * @param int|null $lockDuration Lock duration in seconds (null for default).
-	 * @param string|null $process What the lock was taken for.
-	 * @param string|null $runUuid Flow run taking the lock, for a run-scoped lock.
+	 * @param RegisterSchema  $table The register and schema whose table holds the object.
+	 * @param MagicObjectLock $lock  The object and the lock terms: duration, process and taking run.
 	 *
 	 * @throws \Exception If locking fails.
 	 *
-	 * @return ObjectEntity The locked object entity.
+	 * @return ObjectEntity The locked object.
 	 */
-	public function lockObjectEntity(
-		ObjectEntity $entity, Register $register, Schema $schema, ?int $lockDuration = null, ?string $process = null,
-		?string $runUuid = null
-	): ObjectEntity;
+	public function lockIn(RegisterSchema $table, MagicObjectLock $lock): ObjectEntity;
 
 	/**
-	 * Unlock object in register+schema table.
+	 * Unlock an object in its register+schema table and announce it.
 	 *
-	 * @param ObjectEntity $entity The object entity to unlock.
-	 * @param Register $register The register context.
-	 * @param Schema $schema The schema context.
-	 * @param string|null $runUuid Flow run releasing the lock, for a run-scoped lock.
-	 * @param bool $break Release regardless of holder (administrator break-lock).
+	 * @param RegisterSchema    $table  The register and schema whose table holds the object.
+	 * @param MagicObjectUnlock $unlock The object, the releasing run and whether the lock is broken.
 	 *
-	 * @throws \Exception If unlocking fails.
+	 * @throws \Exception When the object is locked by someone else and the lock is not broken.
 	 *
-	 * @return ObjectEntity The unlocked object entity.
+	 * @return ObjectEntity The unlocked object.
 	 */
-	public function unlockObjectEntity(
-		ObjectEntity $entity, Register $register, Schema $schema, ?string $runUuid, bool $break
-	): ObjectEntity;
+	public function unlockIn(RegisterSchema $table, MagicObjectUnlock $unlock): ObjectEntity;
 }//end interface

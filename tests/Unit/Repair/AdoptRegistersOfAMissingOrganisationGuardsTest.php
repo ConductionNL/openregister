@@ -26,17 +26,19 @@ declare(strict_types=1);
 namespace OCA\OpenRegister\Tests\Unit\Repair;
 
 use OCA\OpenRegister\Repair\AdoptRegistersOfAMissingOrganisation;
+use OCA\OpenRegister\Repair\Support\OrganisationAdoptionStore;
 use OCP\IAppConfig;
 use OCP\IDBConnection;
 use OCP\Migration\IOutput;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\MockObject\MockObject;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 use RuntimeException;
 
-/**
- * @covers \OCA\OpenRegister\Repair\AdoptRegistersOfAMissingOrganisation
- */
+#[CoversClass(\OCA\OpenRegister\Repair\AdoptRegistersOfAMissingOrganisation::class)]
+#[UsesClass(\OCA\OpenRegister\Repair\Support\OrganisationAdoptionStore::class)]
 class AdoptRegistersOfAMissingOrganisationGuardsTest extends TestCase {
 
 	private IDBConnection&MockObject $db;
@@ -62,7 +64,7 @@ class AdoptRegistersOfAMissingOrganisationGuardsTest extends TestCase {
 	 * @return AdoptRegistersOfAMissingOrganisation The step.
 	 */
 	private function step(): AdoptRegistersOfAMissingOrganisation {
-		return new AdoptRegistersOfAMissingOrganisation($this->db, $this->appConfig, $this->logger);
+		return new AdoptRegistersOfAMissingOrganisation(new OrganisationAdoptionStore(db: $this->db, config: $this->appConfig), $this->logger);
 	}//end step()
 
 	/**

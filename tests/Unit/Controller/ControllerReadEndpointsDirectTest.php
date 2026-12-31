@@ -39,22 +39,23 @@ use OCP\IConfig;
 use OCP\IGroupManager;
 use OCP\IRequest;
 use OCP\IUserSession;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 use ReflectionClass;
 
 /**
  * The shareable configuration types, the instance public key and the operator catalogue are answered as read.
- *
- * @covers \OCA\OpenRegister\Controller\FederatedConfigController
- * @covers \OCA\OpenRegister\Controller\CalculationsController
- * @uses \OCA\OpenRegister\Controller\Support\CalculationsControllerServices
- * @uses \OCA\OpenRegister\Controller\Support\ControllerSession
- * @uses \OCA\OpenRegister\Controller\Support\FederatedConfigControllerServices
- * @uses \OCA\OpenRegister\Db\SchemaCatalog
- * @uses \OCA\OpenRegister\Service\Calculation\OperatorCatalogue
- * @uses \OCA\OpenRegister\Service\Config\FederatedConfigAccess
  */
+#[CoversClass(\OCA\OpenRegister\Controller\FederatedConfigController::class)]
+#[CoversClass(\OCA\OpenRegister\Controller\CalculationsController::class)]
+#[UsesClass(\OCA\OpenRegister\Controller\Support\CalculationsControllerServices::class)]
+#[UsesClass(\OCA\OpenRegister\Controller\Support\ControllerSession::class)]
+#[UsesClass(\OCA\OpenRegister\Controller\Support\FederatedConfigControllerServices::class)]
+#[UsesClass(\OCA\OpenRegister\Db\SchemaCatalog::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Calculation\OperatorCatalogue::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Config\FederatedConfigAccess::class)]
 class ControllerReadEndpointsDirectTest extends TestCase {
 	public function testTheShareableTypesAreAnsweredAsTheServiceReadsThem(): void {
 		$service = $this->createMock(FederatedConfigServiceInterface::class);

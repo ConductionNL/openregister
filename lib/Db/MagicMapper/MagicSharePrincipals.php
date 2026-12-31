@@ -118,28 +118,38 @@ final class MagicSharePrincipals {
 
 		$deriver = $this->deriver(schema: $schema);
 		foreach ($objects as $key => $row) {
-			if (is_array($row) === false) {
-				continue;
+			if (is_array($row) === true) {
+				$objects[$key] = self::derivedRow(deriver: $deriver, row: $row);
 			}
-
-			if (isset($row['object']) === true && is_array($row['object']) === true) {
-				$row['object'] = $deriver->apply(object: $row['object']);
-				$objects[$key] = $row;
-				continue;
-			}
-
-			$self = ($row['@self'] ?? null);
-			unset($row['@self']);
-			$row = $deriver->apply(object: $row);
-			if ($self !== null) {
-				$row['@self'] = $self;
-			}
-
-			$objects[$key] = $row;
 		}
 
 		return $objects;
 	}//end forRows()
+
+	/**
+	 * One bulk row with its derived lists recomputed, in either row shape:
+	 * properties under `object`, or at the top level beside `@self`.
+	 *
+	 * @param SharePrincipalDeriverInterface $deriver The deriver for the schema.
+	 * @param array<string, mixed>           $row     The row.
+	 *
+	 * @return array<string, mixed> The row.
+	 */
+	private static function derivedRow(SharePrincipalDeriverInterface $deriver, array $row): array {
+		if (isset($row['object']) === true && is_array($row['object']) === true) {
+			$row['object'] = $deriver->apply(object: $row['object']);
+			return $row;
+		}
+
+		$self = ($row['@self'] ?? null);
+		unset($row['@self']);
+		$row = $deriver->apply(object: $row);
+		if ($self !== null) {
+			$row['@self'] = $self;
+		}
+
+		return $row;
+	}//end derivedRow()
 
 	/**
 	 * The deriver; without one the write is refused.

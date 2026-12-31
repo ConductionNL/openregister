@@ -22,14 +22,14 @@ namespace OCA\OpenRegister\Tests\Unit\Service\Flow;
 
 use OCA\OpenRegister\Kernel\Contracts\Core\TenancyInterface;
 use OCA\OpenRegister\Service\Flow\FlowTenantMembership;
+use PHPUnit\Framework\Attributes\CoversClass;
 use RuntimeException;
 use PHPUnit\Framework\TestCase;
 
 /**
  * Membership is the organisation's own user list; an unknown organisation has no members.
- *
- * @covers \OCA\OpenRegister\Service\Flow\FlowTenantMembership
  */
+#[CoversClass(\OCA\OpenRegister\Service\Flow\FlowTenantMembership::class)]
 final class FlowTenantMembershipTest extends TestCase {
 
 	/**

@@ -30,12 +30,11 @@ use OCA\OpenRegister\Service\RegisterScopedSchemaResolver;
 use OCA\OpenRegister\Service\RegisterScopedSchemaResolverInterface;
 use OCA\OpenRegister\Service\TaskService;
 use OCA\OpenRegister\Kernel\Contracts\Core\UserTaskListInterface;
+use PHPUnit\Framework\Attributes\CoversNothing;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 
-/**
- * @coversNothing
- */
+#[CoversNothing]
 final class A21InterfaceBindingsTest extends TestCase {
 
 	/**
@@ -116,8 +115,8 @@ final class A21InterfaceBindingsTest extends TestCase {
 		$class = self::BINDINGS[$contract];
 		$this->assertTrue(interface_exists($contract), $contract . ' exists');
 		$this->assertContains($contract, class_implements($class), $class . ' implements ' . $contract);
-		$this->assertArrayHasKey($contract, (ContractBindings::BINDINGS + CoreServiceBindings::BINDINGS + ProcessesServiceBindings::BINDINGS));
-		$this->assertSame($class, (ContractBindings::BINDINGS + CoreServiceBindings::BINDINGS + ProcessesServiceBindings::BINDINGS)[$contract]);
+		$this->assertArrayHasKey($contract, (ContractBindings::bindings() + CoreServiceBindings::BINDINGS + ProcessesServiceBindings::BINDINGS));
+		$this->assertSame($class, (ContractBindings::bindings() + CoreServiceBindings::BINDINGS + ProcessesServiceBindings::BINDINGS)[$contract]);
 	}//end testTheInterfaceIsImplementedAndBound()
 
 	/**

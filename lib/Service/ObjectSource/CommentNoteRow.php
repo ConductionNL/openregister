@@ -45,23 +45,30 @@ final class CommentNoteRow {
 	 * @spec openspec/specs/object-source-providers/spec.md#requirement-a-persons-own-notes-on-objects-as-a-read-only-source
 	 */
 	public function project(array $comment, ?object $object): array {
-		$registerId = null;
-		$schemaId = null;
-		if (is_numeric($object?->getRegister()) === true && is_numeric($object->getSchema()) === true) {
-			$registerId = (int)$object->getRegister();
-			$schemaId = (int)$object->getSchema();
-		}
-
 		return [
 			'id' => (string)$comment['id'],
 			'message' => (string)($comment['message'] ?? ''),
 			'objectId' => (string)($comment['object_id'] ?? ''),
 			'objectTitle' => (string)($object?->getName() ?? ''),
-			'registerId' => $registerId,
-			'schemaId' => $schemaId,
+			...self::placement(object: $object),
 			'created' => self::moment(value: ($comment['creation_timestamp'] ?? null)),
 		];
 	}//end project()
+
+	/**
+	 * The register and schema ids of the noted object; both null unless both are numeric.
+	 *
+	 * @param object|null $object The noted object, or null when not found.
+	 *
+	 * @return array{registerId:int|null,schemaId:int|null} The ids.
+	 */
+	private static function placement(?object $object): array {
+		if (is_numeric($object?->getRegister()) === true && is_numeric($object->getSchema()) === true) {
+			return ['registerId' => (int)$object->getRegister(), 'schemaId' => (int)$object->getSchema()];
+		}
+
+		return ['registerId' => null, 'schemaId' => null];
+	}//end placement()
 
 	/**
 	 * A stored comment timestamp (UTC, as the comments table keeps it) as ISO-8601.
@@ -70,7 +77,7 @@ final class CommentNoteRow {
 	 *
 	 * @return string|null The ISO-8601 moment, or null when there is none.
 	 */
-	private static function moment(mixed $value): ?string {
+	private static function moment(mixed $value): string|null {
 		if ($value instanceof DateTimeInterface) {
 			return $value->format(DateTimeInterface::ATOM);
 		}

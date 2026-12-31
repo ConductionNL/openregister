@@ -29,14 +29,13 @@ use OCA\OpenRegister\Files\Db\ChunkStoreInterface;
 use OCA\OpenRegister\Files\FilesRegistrar;
 use OCA\OpenRegister\Files\Service\File\FileOwnershipHandler;
 use OCA\OpenRegister\Files\Service\File\FileOwnershipHandlerInterface;
+use PHPUnit\Framework\Attributes\CoversNothing;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 use RecursiveDirectoryIterator;
 use RecursiveIteratorIterator;
 
-/**
- * @coversNothing
- */
+#[CoversNothing]
 final class A27InterfaceBindingsTest extends TestCase {
 
 	/**
@@ -70,11 +69,10 @@ final class A27InterfaceBindingsTest extends TestCase {
 	 */
 	private const KEPT_CALLERS = [
 		ChunkMapper::class => [
-			'Files/FilesRegistrar.php',
 			'Files/Service/TextExtraction/ObjectHandler.php',
 			'Files/Service/TextExtractionService.php',
 		],
-		FileOwnershipHandler::class => ['Files/FilesRegistrar.php'],
+		FileOwnershipHandler::class => [],
 	];
 
 	/**
@@ -103,7 +101,7 @@ final class A27InterfaceBindingsTest extends TestCase {
 		foreach (self::CLASSES[$class] as $contract) {
 			$this->assertTrue(interface_exists($contract), $contract . ' exists');
 			$this->assertContains($contract, class_implements($class), $class . ' implements ' . $contract);
-			$this->assertSame($class, FilesRegistrar::BINDINGS[$contract] ?? null, $contract . ' is bound');
+			$this->assertSame($class, FilesRegistrar::bindings()[$contract] ?? null, $contract . ' is bound');
 		}
 	}//end testEachInterfaceIsImplementedAndBound()
 

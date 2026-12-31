@@ -30,15 +30,16 @@ use OCP\IGroupManager;
 use OCP\IUser;
 use OCP\IUserManager;
 use OCP\Security\ISecureRandom;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 
 /**
  * Unit tests for {@see MachineCredentialService}.
- *
- * @covers \OCA\OpenRegister\Service\Authorization\MachineCredentialService
- * @uses   \OCA\OpenRegister\Service\Authorization\ServiceAccountRequest
  */
+#[CoversClass(\OCA\OpenRegister\Service\Authorization\MachineCredentialService::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Authorization\ServiceAccountRequest::class)]
 class MachineCredentialServiceTest extends TestCase {
 
 	/**

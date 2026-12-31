@@ -29,21 +29,22 @@ use OCA\OpenRegister\Kernel\Contracts\Core\TenancyInterface;
 use OCP\IAppConfig;
 use OCP\IUser;
 use OCP\IUserSession;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 
 /**
  * Tests for {@see OrganisationHaltService::haltsMatching()}.
- *
- * @covers \OCA\OpenRegister\Service\Flow\Oversight\OrganisationHaltService
- * @uses   \OCA\OpenRegister\Service\Flow\Oversight\OrganisationHaltRecords
- * @uses   \OCA\OpenRegister\Service\Flow\Oversight\OrganisationHaltTrail
- * @uses   \OCA\OpenRegister\Service\Flow\Oversight\HaltRequest
- * @uses   \OCA\OpenRegister\Db\Organisation
- * @uses   \OCA\OpenRegister\Kernel\Contracts\Core\AuditEntry
- * @uses \OCA\OpenRegister\Kernel\Contracts\Core\AuditActor
- * @uses \OCA\OpenRegister\Kernel\Contracts\Core\AuditChange
  */
+#[CoversClass(\OCA\OpenRegister\Service\Flow\Oversight\OrganisationHaltService::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Flow\Oversight\OrganisationHaltRecords::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Flow\Oversight\OrganisationHaltTrail::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Flow\Oversight\HaltRequest::class)]
+#[UsesClass(\OCA\OpenRegister\Db\Organisation::class)]
+#[UsesClass(\OCA\OpenRegister\Kernel\Contracts\Core\AuditEntry::class)]
+#[UsesClass(\OCA\OpenRegister\Kernel\Contracts\Core\AuditActor::class)]
+#[UsesClass(\OCA\OpenRegister\Kernel\Contracts\Core\AuditChange::class)]
 final class OrganisationHaltsMatchingDirectTest extends TestCase {
 
 	/**
@@ -59,7 +60,7 @@ final class OrganisationHaltsMatchingDirectTest extends TestCase {
 	 * @return OrganisationHaltService The service.
 	 */
 	private function service(): OrganisationHaltService {
-		$appConfig = $this->createMock(originalClassName: IAppConfig::class);
+		$appConfig = $this->createMock(type: IAppConfig::class);
 		$appConfig->method('getValueString')->willReturnCallback(
 			fn (string $app, string $key, string $default = ''): string => ($this->config[$app . '/' . $key] ?? $default)
 		);
@@ -70,15 +71,15 @@ final class OrganisationHaltsMatchingDirectTest extends TestCase {
 			}
 		);
 
-		$audit = $this->createMock(originalClassName: AuditEntryWriterInterface::class);
+		$audit = $this->createMock(type: AuditEntryWriterInterface::class);
 
-		$user = $this->createMock(originalClassName: IUser::class);
+		$user = $this->createMock(type: IUser::class);
 		$user->method('getUID')->willReturn('ops-admin');
 		$user->method('getDisplayName')->willReturn('Ops Admin');
-		$session = $this->createMock(originalClassName: IUserSession::class);
+		$session = $this->createMock(type: IUserSession::class);
 		$session->method('getUser')->willReturn($user);
 
-		$organisations = $this->createMock(originalClassName: TenancyInterface::class);
+		$organisations = $this->createMock(type: TenancyInterface::class);
 		$organisations->method('organisation')->willReturnCallback(
 			static function (string $uuid): Organisation {
 				$organisation = new Organisation();
@@ -91,7 +92,7 @@ final class OrganisationHaltsMatchingDirectTest extends TestCase {
 			records: new OrganisationHaltRecords(appConfig: $appConfig, audit: $audit),
 			session: $session,
 			organisations: $organisations,
-			logger: $this->createMock(originalClassName: LoggerInterface::class)
+			logger: $this->createMock(type: LoggerInterface::class)
 		);
 	}//end service()
 

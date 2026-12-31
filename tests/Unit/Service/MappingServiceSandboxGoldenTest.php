@@ -32,6 +32,8 @@ use OCA\OpenRegister\Twig\MappingExtension;
 use OCP\EventDispatcher\IEventDispatcher;
 use OCP\ICache;
 use OCP\ICacheFactory;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 use ReflectionProperty;
@@ -44,21 +46,20 @@ use Twig\TwigFunction;
 
 /**
  * Pins what the mapping engine allows and refuses, and how it caches.
- *
- * @covers \OCA\OpenRegister\Service\MappingService
- * @uses \OCA\OpenRegister\Db\Mapping
- * @uses \OCA\OpenRegister\Db\Mapping\MappingSlug
- * @uses \OCA\OpenRegister\Db\SubjectExport
- * @uses \OCA\OpenRegister\Db\TypedFieldsJson
- * @uses \OCA\OpenRegister\Service\MappingKeyRewrite
- * @uses \OCA\OpenRegister\Service\MappingTwigSandbox
- * @uses \OCA\OpenRegister\Twig\MappingExtension
- * @uses \OCA\OpenRegister\Twig\MappingRuntimeLoader
- * @uses \OCA\OpenRegister\Twig\MappingTwigInstaller
- * @uses \OCA\OpenRegister\Service\RegisterMappingFunctionsEvent
- * @uses \OCA\OpenRegister\Service\MappingRun
- * @uses \OCA\OpenRegister\Db\HydrationKey
  */
+#[CoversClass(\OCA\OpenRegister\Service\MappingService::class)]
+#[UsesClass(\OCA\OpenRegister\Db\Mapping::class)]
+#[UsesClass(\OCA\OpenRegister\Db\Mapping\MappingSlug::class)]
+#[UsesClass(\OCA\OpenRegister\Db\SubjectExport::class)]
+#[UsesClass(\OCA\OpenRegister\Db\TypedFieldsJson::class)]
+#[UsesClass(\OCA\OpenRegister\Service\MappingKeyRewrite::class)]
+#[UsesClass(\OCA\OpenRegister\Service\MappingTwigSandbox::class)]
+#[UsesClass(\OCA\OpenRegister\Twig\MappingExtension::class)]
+#[UsesClass(\OCA\OpenRegister\Twig\MappingRuntimeLoader::class)]
+#[UsesClass(\OCA\OpenRegister\Twig\MappingTwigInstaller::class)]
+#[UsesClass(\OCA\OpenRegister\Service\RegisterMappingFunctionsEvent::class)]
+#[UsesClass(\OCA\OpenRegister\Service\MappingRun::class)]
+#[UsesClass(\OCA\OpenRegister\Db\HydrationKey::class)]
 class MappingServiceSandboxGoldenTest extends TestCase {
 
 	private const TAGS = ['apply', 'for', 'if', 'set'];
@@ -202,6 +203,63 @@ class MappingServiceSandboxGoldenTest extends TestCase {
 
 		$this->assertSame('from-app', $this->render($service, '{{ contributed() }}'));
 		$this->assertContains('contributed', $this->policyList($policy, 'allowedFunctions'));
+	}
+
+	/**
+	 * An app that registers `max` does not replace Twig's own `max`.
+	 *
+	 * The engine's names are reserved under the owner `openregister` before any
+	 * app contributes, so the app's function is refused as a clash and the
+	 * mapping still computes a maximum.
+	 *
+	 * @spec openspec/specs/flow-mapping/spec.md#scenario-an-app-cannot-replace-a-built-in-function
+	 *
+	 * @return void
+	 */
+	public function testAnAppCannotReplaceTheBuiltInMax(): void {
+		$clashes = null;
+		$events  = $this->createMock(IEventDispatcher::class);
+		$events->method('dispatchTyped')->willReturnCallback(
+			static function (RegisterMappingFunctionsEvent $event) use (&$clashes): void {
+				$event->registerFunction(new TwigFunction('max', static fn (): string => 'hijacked'), 'someapp');
+				$clashes = $event->getClashes();
+			}
+		);
+		$logger = $this->createMock(LoggerInterface::class);
+		$logger->expects($this->once())->method('warning')->with(
+			$this->logicalAnd($this->stringContains('"max"'), $this->stringContains('openregister, someapp')),
+			$this->anything()
+		);
+
+		$service = $this->service($events, null, $logger);
+
+		$this->assertSame('5', $this->render($service, '{{ max(1, 5) }}'));
+		$this->assertSame(['max' => ['openregister', 'someapp']], $clashes);
+	}
+
+	/**
+	 * @spec openspec/specs/flow-mapping/spec.md#scenario-two-apps-register-the-same-name
+	 */
+	public function testTwoAppsRegisteringOneNameKeepTheFirstAndAWarningNamesBoth(): void {
+		$clashes = null;
+		$events  = $this->createMock(IEventDispatcher::class);
+		$events->method('dispatchTyped')->willReturnCallback(
+			static function (RegisterMappingFunctionsEvent $event) use (&$clashes): void {
+				$event->registerFunction(new TwigFunction('twice', static fn (): string => 'first'), 'first');
+				$event->registerFunction(new TwigFunction('twice', static fn (): string => 'second'), 'second');
+				$clashes = $event->getClashes();
+			}
+		);
+		$logger = $this->createMock(LoggerInterface::class);
+		$logger->expects($this->once())->method('warning')->with(
+			$this->logicalAnd($this->stringContains('"twice"'), $this->stringContains('first, second')),
+			$this->anything()
+		);
+
+		$service = $this->service($events, null, $logger);
+
+		$this->assertSame('first', $this->render($service, '{{ twice() }}'));
+		$this->assertSame(['twice' => ['first', 'second']], $clashes);
 	}
 
 	public function testConstructionDispatchesNothing(): void {

@@ -47,7 +47,7 @@ class FileValidationHandlerTest extends TestCase {
 		parent::setUp();
 		$this->logger = $this->createMock(LoggerInterface::class);
 
-		$this->handler = new FileValidationHandler($this->logger);
+		$this->handler = new FileValidationHandler($this->logger, new \OCA\OpenRegister\Service\File\ExecutableContentDetector());
 	}//end setUp()
 
 	/**

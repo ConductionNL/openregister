@@ -55,7 +55,6 @@ use OCA\OpenRegister\Service\TalkLink\TalkRoomFields;
 use OCA\OpenRegister\Service\TalkLink\TalkSession;
 use OCA\OpenRegister\Service\TalkLink\TalkViewer;
 use OCP\IL10N;
-use Psr\Container\ContainerInterface;
 use Throwable;
 
 /**
@@ -82,13 +81,6 @@ class TalkLinkService implements TalkLinkServiceInterface {
 	// 5 minutes in seconds.
 
 	/**
-	 * Late-bound Talk services.
-	 *
-	 * @var TalkGateway
-	 */
-	private readonly TalkGateway $talk;
-
-	/**
 	 * Reads Talk Room entities.
 	 *
 	 * @var TalkRoomFields
@@ -113,22 +105,20 @@ class TalkLinkService implements TalkLinkServiceInterface {
 	 * Constructor.
 	 *
 	 * @param TalkLinkMapperInterface $talkLinkMapper Persistence for link rows.
-	 * @param ContainerInterface $container Container for late-bound Talk classes.
+	 * @param TalkGateway $talk Talk's late-bound classes; its runtime says whether the app is enabled,
+	 *     who the current user is, and logs.
 	 * @param IL10N $l10n Translation service.
 	 * @param SchemaMapperInterface $schemaMapper Resolves the schema an object belongs to (external-participant opt-in check).
-	 * @param LinkServiceRuntime $runtime Whether the app is enabled, the current user, and the logger.
 	 */
 	public function __construct(
 		private readonly TalkLinkMapperInterface $talkLinkMapper,
-		ContainerInterface $container,
+		private readonly TalkGateway $talk,
 		IL10N $l10n,
 		private readonly SchemaMapperInterface $schemaMapper,
-		private readonly LinkServiceRuntime $runtime,
 	) {
-		$this->talk = new TalkGateway(container: $container, runtime: $runtime);
 		$this->roomFields = new TalkRoomFields(l10n: $l10n);
 		$this->linkFactory = new TalkLinkFactory();
-		$this->inviter     = new TalkInviter(talk: $this->talk, runtime: $runtime);
+		$this->inviter     = new TalkInviter(talk: $this->talk, runtime: $this->talk->runtime);
 	}//end __construct()
 
 	/**
@@ -178,7 +168,7 @@ class TalkLinkService implements TalkLinkServiceInterface {
 	 * @throws Exception When no user is logged in.
 	 */
 	private function requireUserUid(): string {
-		$user = $this->runtime->userSession()->getUser();
+		$user = $this->talk->runtime->userSession()->getUser();
 		if ($user === null) {
 			throw new Exception('No user logged in');
 		}
@@ -370,7 +360,7 @@ class TalkLinkService implements TalkLinkServiceInterface {
 	 */
 	private function refreshRun(): ?RoomRefreshRun {
 		$manager = $this->talk->manager();
-		$userUid = $this->runtime->userSession()->getUser()?->getUID();
+		$userUid = $this->talk->runtime->userSession()->getUser()?->getUID();
 		if ($manager === null || $userUid === null) {
 			return null;
 		}
@@ -430,7 +420,7 @@ class TalkLinkService implements TalkLinkServiceInterface {
 			return $this->cacheRoom(link: $link, cache: $this->extractRoomFields(room: $room, userUid: $run->userUid));
 		} catch (Throwable $e) {
 			// Stale link — keep cached row as-is.
-			$this->runtime->logger()->debug('Stale talk link for room ' . $link->getRoomToken() . ': ' . $e->getMessage());
+			$this->talk->runtime->logger()->debug('Stale talk link for room ' . $link->getRoomToken() . ': ' . $e->getMessage());
 			return null;
 		}
 	}//end freshRoomRow()
@@ -497,7 +487,7 @@ class TalkLinkService implements TalkLinkServiceInterface {
 		try {
 			$room = $manager->createRoom($creation->roomType, $taggedName, $userUid);
 		} catch (Throwable $e) {
-			$this->runtime->logger()->warning('Failed to create Talk room: ' . $e->getMessage());
+			$this->talk->runtime->logger()->warning('Failed to create Talk room: ' . $e->getMessage());
 			throw new Exception('Failed to create Talk room: ' . $e->getMessage(), 500);
 		}
 
@@ -588,7 +578,7 @@ class TalkLinkService implements TalkLinkServiceInterface {
 			return null;
 		}
 
-		return $this->runtime->userSession()->getUser()?->getUID();
+		return $this->talk->runtime->userSession()->getUser()?->getUID();
 	}//end pickerUserUid()
 
 	/**
@@ -607,7 +597,7 @@ class TalkLinkService implements TalkLinkServiceInterface {
 		try {
 			$rooms = $manager->getRoomsForUser($userUid, [], true);
 		} catch (Throwable $e) {
-			$this->runtime->logger()->debug('Talk Manager::getRoomsForUser failed: ' . $e->getMessage());
+			$this->talk->runtime->logger()->debug('Talk Manager::getRoomsForUser failed: ' . $e->getMessage());
 			return null;
 		}
 

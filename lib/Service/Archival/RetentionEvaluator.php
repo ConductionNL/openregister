@@ -28,7 +28,7 @@
  *
  * @link https://OpenRegister.app
  *
- * @spec openspec/changes/add-archival-annotation-support/tasks.md#task-4-2
+ * @spec openspec/specs/archival-annotation-vocabulary/spec.md#requirement-retentionevaluator-computes-effectiveretention-matchedrule-expiresat
  */
 
 declare(strict_types=1);
@@ -46,7 +46,7 @@ use Psr\Log\NullLogger;
  * Stateless apart from the injected logger; safe to instantiate per-call
  * in hot paths if needed (the cron re-uses one instance per run).
  *
- * @spec openspec/changes/add-archival-annotation-support/tasks.md#task-4
+ * @spec openspec/specs/archival-annotation-vocabulary/spec.md#requirement-retentionevaluator-computes-effectiveretention-matchedrule-expiresat
  */
 final class RetentionEvaluator implements RetentionEvaluatorInterface {
 
@@ -124,7 +124,7 @@ final class RetentionEvaluator implements RetentionEvaluatorInterface {
 	 *
 	 * @SuppressWarnings(PHPMD.CyclomaticComplexity)
 	 *
-	 * @spec openspec/changes/add-archival-annotation-support/tasks.md#task-4
+	 * @spec openspec/specs/archival-annotation-vocabulary/spec.md#requirement-retentionevaluator-computes-effectiveretention-matchedrule-expiresat
 	 */
 	#[\Override]
 	public function evaluate(AnnotatedRow $subject): array {
@@ -143,14 +143,7 @@ final class RetentionEvaluator implements RetentionEvaluatorInterface {
 	private function evaluated(AnnotatedRow $subject): array {
 		[$annotation, $row, $createdAt] = [$subject->annotation, $subject->row, $subject->createdAt];
 		$retention = $this->retentionBlock(annotation: $annotation);
-		$matched = $this->firstMatchingRule(rules: ($retention['rules'] ?? []), row: $row);
-
-		$matchedRule = null;
-		$effectiveDur = $retention['default'];
-		if ($matched !== null) {
-			$matchedRule = $matched['index'];
-			$effectiveDur = $matched['retention'];
-		}
+		[$matchedRule, $effectiveDur] = $this->ruleAndDuration(retention: $retention, row: $row);
 
 		$start     = $this->clock->countStart(from: $createdAt, countFrom: ($retention['countFrom'] ?? 'created'));
 		$expiresAt = $this->clock->expiresAt(start: $start, duration: $effectiveDur);
@@ -162,6 +155,23 @@ final class RetentionEvaluator implements RetentionEvaluatorInterface {
 
 		return array_merge($evaluation, $this->declaredFacts(annotation: $annotation, row: $row));
 	}//end evaluated()
+
+	/**
+	 * The first rule that matches the row and the retention it sets, or no rule and the default.
+	 *
+	 * @param array<string, mixed> $retention The annotation's retention block.
+	 * @param array<string, mixed> $row       Row data keyed by field name.
+	 *
+	 * @return array{0: int|null, 1: mixed} The matched rule's index and the effective retention.
+	 */
+	private function ruleAndDuration(array $retention, array $row): array {
+		$matched = $this->firstMatchingRule(rules: ($retention['rules'] ?? []), row: $row);
+		if ($matched === null) {
+			return [null, $retention['default']];
+		}
+
+		return [$matched['index'], $matched['retention']];
+	}//end ruleAndDuration()
 
 	/**
 	 * The annotation's retention block, refused when it has no usable default.

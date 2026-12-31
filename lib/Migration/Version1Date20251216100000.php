@@ -23,14 +23,25 @@ namespace OCA\OpenRegister\Migration;
 
 use Closure;
 use OCP\DB\ISchemaWrapper;
-use OCP\DB\Types;
 use OCP\Migration\IOutput;
 use OCP\Migration\SimpleMigrationStep;
 
 /**
  * Create webhook_logs table for webhook delivery logging
+ *
+ * @spec openspec/specs/webhooks/spec.md
  */
 class Version1Date20251216100000 extends SimpleMigrationStep {
+	/**
+	 * The file that describes the webhook log table and its foreign key to the webhooks.
+	 *
+	 * The request body is stored to debug failures; `attempt` and `next_retry_at` drive the retries,
+	 * and a log row goes with its webhook (ON DELETE CASCADE).
+	 *
+	 * @var string
+	 */
+	private const TABLE_FILE = __DIR__ . '/webhook-logs-table.json';
+
 	/**
 	 * Change schema to create webhook_logs table
 	 *
@@ -40,172 +51,39 @@ class Version1Date20251216100000 extends SimpleMigrationStep {
 	 *
 	 * @return null|ISchemaWrapper
 	 *
-	 * @SuppressWarnings(PHPMD.CyclomaticComplexity)
-	 * @SuppressWarnings(PHPMD.ExcessiveMethodLength)
+	 * @spec openspec/specs/webhooks/spec.md
 	 */
 	#[\Override]
 	public function changeSchema(IOutput $output, Closure $schemaClosure, array $options): ?ISchemaWrapper {
 		// @var ISchemaWrapper $schema
 		$schema = $schemaClosure();
-
-		if ($schema->hasTable('openregister_webhook_logs') === false) {
-			$table = $schema->createTable('openregister_webhook_logs');
-
-			// Primary key.
-			$table->addColumn(
-				'id',
-				Types::BIGINT,
-				[
-					'autoincrement' => true,
-					'notnull' => true,
-					'unsigned' => true,
-				]
-			);
-
-			// Webhook ID reference.
-			$table->addColumn(
-				'webhook_id',
-				Types::BIGINT,
-				[
-					'notnull' => true,
-					'unsigned' => true,
-				]
-			);
-
-			// Event class name.
-			$table->addColumn(
-				'event_class',
-				Types::STRING,
-				[
-					'notnull' => true,
-					'length' => 255,
-				]
-			);
-
-			// Payload data (JSON).
-			$table->addColumn(
-				'payload',
-				Types::TEXT,
-				[
-					'notnull' => false,
-				]
-			);
-
-			// Target URL.
-			$table->addColumn(
-				'url',
-				Types::STRING,
-				[
-					'notnull' => true,
-					'length' => 1024,
-				]
-			);
-
-			// HTTP method.
-			$table->addColumn(
-				'method',
-				Types::STRING,
-				[
-					'notnull' => true,
-					'length' => 10,
-					'default' => 'POST',
-				]
-			);
-
-			// Success status.
-			$table->addColumn(
-				'success',
-				Types::BOOLEAN,
-				[
-					'notnull' => true,
-					'default' => false,
-				]
-			);
-
-			// HTTP status code.
-			$table->addColumn(
-				'status_code',
-				Types::INTEGER,
-				[
-					'notnull' => false,
-				]
-			);
-
-			// Request body (stored for debugging failures).
-			$table->addColumn(
-				'request_body',
-				Types::TEXT,
-				[
-					'notnull' => false,
-				]
-			);
-
-			// Response body.
-			$table->addColumn(
-				'response_body',
-				Types::TEXT,
-				[
-					'notnull' => false,
-				]
-			);
-
-			// Error message.
-			$table->addColumn(
-				'error_message',
-				Types::TEXT,
-				[
-					'notnull' => false,
-				]
-			);
-
-			// Attempt number.
-			$table->addColumn(
-				'attempt',
-				Types::INTEGER,
-				[
-					'notnull' => true,
-					'default' => 1,
-				]
-			);
-
-			// Next retry timestamp.
-			$table->addColumn(
-				'next_retry_at',
-				Types::DATETIME,
-				[
-					'notnull' => false,
-				]
-			);
-
-			// Created timestamp.
-			$table->addColumn(
-				'created',
-				Types::DATETIME,
-				[
-					'notnull' => true,
-				]
-			);
-
-			// Indexes.
-			$table->setPrimaryKey(['id']);
-			$table->addIndex(['webhook_id'], 'openregister_webhook_logs_webhook_id');
-			$table->addIndex(['success'], 'openregister_webhook_logs_success');
-			$table->addIndex(['next_retry_at'], 'openregister_webhook_logs_next_retry');
-			$table->addIndex(['created'], 'openregister_webhook_logs_created');
-
-			// Foreign key constraint.
-			$table->addForeignKeyConstraint(
-				foreignTable: 'openregister_webhooks',
-				localColumnNames: ['webhook_id'],
-				foreignColumnNames: ['id'],
-				options: [
-					'onDelete' => 'CASCADE',
-				]
-			);
-
+		if ($schema->hasTable('openregister_webhook_logs') === true) {
 			return $schema;
-		}//end if
+		}
+
+		$definition = (new MigrationData())->read(file: self::TABLE_FILE);
+		$blueprint  = new TableBlueprint(columns: $definition['columns'], indexes: $definition['indexes']);
+		$table      = $blueprint->createIn(schema: $schema, tableName: 'openregister_webhook_logs');
+
+		$this->addForeignKey(table: $table, foreignKey: $definition['foreignKey']);
 
 		return $schema;
 	}//end changeSchema()
+
+	/**
+	 * Tie the log table to the webhooks, so a log row goes with its webhook.
+	 *
+	 * @param object               $table      The webhook log table.
+	 * @param array<string, mixed> $foreignKey The foreign key: table, local and foreign columns, options.
+	 *
+	 * @return void
+	 */
+	private function addForeignKey(object $table, array $foreignKey): void {
+		$table->addForeignKeyConstraint(
+			foreignTable: $foreignKey['table'],
+			localColumnNames: $foreignKey['local'],
+			foreignColumnNames: $foreignKey['foreign'],
+			options: $foreignKey['options']
+		);
+	}//end addForeignKey()
 }//end class

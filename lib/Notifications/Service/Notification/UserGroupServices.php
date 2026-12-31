@@ -24,6 +24,8 @@ namespace OCA\OpenRegister\Notifications\Service\Notification;
 
 use OCP\IGroupManager;
 use OCP\IUserManager;
+use Psr\Log\LoggerInterface;
+use Throwable;
 
 /**
  * The user and group resolvers that read which groups a user is in, for the
@@ -45,4 +47,32 @@ final class UserGroupServices {
 		public readonly ?IUserManager $userManager = null,
 	) {
 	}//end __construct()
+
+	/**
+	 * A user's group ids, or null when the user is unknown or the read failed.
+	 *
+	 * A failed read is logged at debug level and returns null, so the caller
+	 * caches nothing: a brief group-backend outage is not evidence that
+	 * somebody has no groups.
+	 *
+	 * @param string          $userId The user UID.
+	 * @param LoggerInterface $logger Where a failed read is logged.
+	 *
+	 * @return array<int, string>|null The group ids, or null.
+	 *
+	 * @spec openspec/specs/notificatie-engine/spec.md#requirement-the-effective-preference-merges-schema-group-and-user-and-names-the-layer-req-nrg-002
+	 */
+	public function groupIdsOf(string $userId, LoggerInterface $logger): ?array {
+		try {
+			$user = $this->userManager?->get($userId);
+			if ($user === null) {
+				return null;
+			}
+
+			return array_values((array)$this->groupManager?->getUserGroupIds($user));
+		} catch (Throwable $e) {
+			$logger->debug('[NotificationPreferenceService] group membership read failed: ' . $e->getMessage());
+			return null;
+		}
+	}//end groupIdsOf()
 }//end class
