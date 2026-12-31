@@ -342,3 +342,7 @@ pat-check cc as=ClaudiaCodeConduction expected=ClaudiaCodeConduction pat=present
 - 2026-12-29T22:54:31Z cc-1 run-end 20m reason:other: review post refused by auto mode; filinq#3431 left as progress comment; one coverage slice PR opened stories:ConductionNL/filinq#3431,ConductionNL/learniq#3614
 - 2026-12-29T23:09:32Z cc-1 end ConductionNL/learniq#3614 six slices (PRs 4242, 4244, 4245, 4246, 4247 and CoursePackageOutput)
 - 2026-12-29T23:09:32Z cc-1 run-end 37m reason:other: one review post refused by auto mode, filinq#3431 left as progress comment, six coverage slices opened stories:ConductionNL/filinq#3431,ConductionNL/learniq#3614 (supersedes the earlier run-end line)
+2026-12-31T07:40:20Z cc-1 start
+pat-check cc as=ClaudiaCodeConduction expected=ClaudiaCodeConduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+2026-12-31T07:53:33Z cc-1 end ConductionNL/pipelinq#6584 slice PR #6731 (organisation employees read), 5 scenarios checked and noted
+- 2026-12-31T07:53:33Z cc-1 run-end 30m reason:other: no further provable scenario found in the listed specs; progress comments posted stories:ConductionNL/pipelinq#6584
