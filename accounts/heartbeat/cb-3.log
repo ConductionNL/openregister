@@ -357,3 +357,6 @@ pat-check cb as=clydebarcode-conduction expected=clydebarcode-conduction pat=pre
 - 2026-12-31T14:13:26Z cb-3 end ConductionNL/portaliq#5229 progress comment, render not done (needs pipelinq contact)
 - 2026-12-31T14:13:26Z cb-3 run-end 33m reason:other: auto mode refused one review post (keepiq#3223, unclaimed); remaining ladder items need a stack I could not set up stories:ConductionNL/portaliq#5229
 2026-12-31T14:53:38Z cb-3 start pat-check cb as=clydebarcode-conduction expected=clydebarcode-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL config skill:yes reviewskill:yes
+2026-12-31T15:29:06Z cb-3 end ConductionNL/portaliq#5229 no build: render step needs a provisioned client stack, progress comment posted
+- 2026-12-31T15:29:06Z cb-3 run-end 45m reason:other: review ladder worked (approved stackiq#3718, dossiq#11155, buildiq#2946, decidiq#3657; fixed conflicts on nextcloud-vue#3830 and #3804; changes on stackiq#3580, #2929, nextcloud-vue#3842); no story fit the time left stories:ConductionNL/portaliq#5229
+2026-12-31T15:52:17Z cb-3 start pat-check cb as=clydebarcode-conduction expected=clydebarcode-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL config skill:yes reviewskill:yes
