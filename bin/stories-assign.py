@@ -115,8 +115,16 @@ def main():
     for login in shorts:
         time.sleep(2.5)  # search allows 30 a minute
         beat = heartbeat_since(shorts[login], since)
-        busy = beat if beat is not None else \
-            gh(f"search/issues?q=org:{ORG}+author:{login}+created:>={since}&per_page=1").get("total_count", 0)
+        if beat is not None:
+            busy = beat
+        else:
+            # The search needs is:pr or is:issue: fine-grained tokens get 422 "Query must include 'is:issue' or
+            # 'is:pull-request'" without it (31 Dec 2026: every coordinator round failed on it).
+            try:
+                busy = gh(f"search/issues?q=org:{ORG}+is:pr+author:{login}+created:>={since}&per_page=1").get("total_count", 0)
+            except RuntimeError as e:
+                print(f"activity search for {login} refused, counted inactive: {e}")
+                busy = 0
         mine = ready(f"assignee:{login}", pages=1)
         keep = []
         for i in mine:

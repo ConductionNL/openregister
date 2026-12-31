@@ -92,3 +92,5 @@ pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=prese
 - 2026-12-30T18:26:59Z bb-2 run-end 37m reason:other: ran the seeded-board measure twice on workspace-demo#405 (design-system#1625 rebuilds five stale boards, counts posted); promo buildiq#2925 fixed for 4 phpmd findings; plugin fixes next run stories:ConductionNL/workspace-demo#405
 2026-12-31T00:28:42Z bb-2 end ConductionNL/openregister#22271 6 coverage slices as PRs #22832 #22834 #22835 #22836 #22838 #22840 (stream feature/test-coverage); reviews: launchpad#5320 promo APPROVE, thematiq#4415, integriq#6056, #6062, #6064, openregister#22848, learniq#4416 APPROVE, thematiq#4418 FIXED; gaps raised openregister#22833 and #22839
 - 2026-12-31T00:28:42Z bb-2 run-end 39m reason:other: review queue emptied and coverage slices handed on, see story comment stories:ConductionNL/openregister#22271
+2026-12-31T07:51:35Z bb-2 start
+pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
