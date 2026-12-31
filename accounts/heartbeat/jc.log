@@ -1973,7 +1973,12 @@ pat-check jc as=juanclaude-conduction expected=juanclaude-conduction pat=present
 pat-check jc as=juanclaude-conduction expected=juanclaude-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
 2026-12-31T02:07:54Z jc-7 start pat-check jc as=juanclaude-conduction expected=juanclaude-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
 2026-12-31T02:15:12Z jc-8 start pat-check jc as=juanclaude-conduction expected=juanclaude-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+2026-12-31T02:43:00Z jc-8 end ConductionNL/.github#1333 path 4 passes on a fresh NC35 from proto/3423-path-4; insight 3423 set to done
 2026-12-31T02:25:09Z jc-1 start
 pat-check jc as=juanclaude-conduction expected=juanclaude-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
 2026-12-31T02:33:14Z jc-2 start
 pat-check jc as=juanclaude-conduction expected=juanclaude-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+2026-12-31T02:47:22Z jc-7 end ConductionNL/openregister#16959 two unit-size slices up (#22900 GitHubRepoReader, #22901 FlowVersionService); 9 reviews posted
+- 2026-12-31T02:47:22Z jc-7 run-end 41m reason:story-done-next-taken stories:ConductionNL/openregister#16959,ConductionNL/shillinq#5266,ConductionNL/shillinq#5265,ConductionNL/integriq#6098,ConductionNL/learniq#4427,ConductionNL/openregister#22899,ConductionNL/learniq#4440,ConductionNL/hermiq#3170,ConductionNL/learniq#4447,ConductionNL/learniq#4446
+2026-12-31T02:56:26Z jc-8 end ConductionNL/.github#1333 closed: paths 1 and 4 pass on one fresh NC35 base, screenshots committed, reviews requested; 8 reviews (7 approve, 1 fixed learniq#4430); slice pipelinq#6711
+- 2026-12-31T02:56:26Z jc-8 run-end 42m reason:other: 45-minute run used stories:ConductionNL/.github#1333,ConductionNL/pipelinq#6590
