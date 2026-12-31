@@ -95,11 +95,11 @@ class ProviderSchemaImportFixturesTest extends TestCase {
 			throw new RuntimeException('The HTTP transport must not be built in a fixture run.');
 		});
 
-		$cache = $this->createMock(originalClassName: ICache::class);
+		$cache = $this->createMock(type: ICache::class);
 		$cache->method('get')->willReturn(null);
-		$factory = $this->createMock(originalClassName: ICacheFactory::class);
+		$factory = $this->createMock(type: ICacheFactory::class);
 		$factory->method('createDistributed')->willReturn($cache);
-		$store = $this->createMock(originalClassName: SchemaProviderStore::class);
+		$store = $this->createMock(type: SchemaProviderStore::class);
 		$store->method('secretFor')->willReturn(null);
 
 		return new SchemaDocumentFetcher(
@@ -126,10 +126,10 @@ class ProviderSchemaImportFixturesTest extends TestCase {
 			source: new FetchedReferenceSource(fetcher: $this->fetcher(manifest: $manifest))
 		);
 
-		$imports = $this->createMock(originalClassName: ProviderImportService::class);
+		$imports = $this->createMock(type: ProviderImportService::class);
 		$imports->method('preview')->willReturn($reported);
 
-		$writer = $this->createMock(originalClassName: ImportedSchemaWriter::class);
+		$writer = $this->createMock(type: ImportedSchemaWriter::class);
 		$writer->method('slugTaken')->willReturn(false);
 		$writer->method('write')->willReturnCallback(
 			function (array $schema): array {
@@ -141,7 +141,7 @@ class ProviderSchemaImportFixturesTest extends TestCase {
 		return new ProviderSchemaImport(
 			preview: new ProviderPreview(imports: $imports, mapper: new OpenRegisterMapper()),
 			writer: $writer,
-			referenced: new ReferencedSchemas(batch: $batch, bound: $this->createMock(originalClassName: BoundSchemaLookup::class))
+			referenced: new ReferencedSchemas(batch: $batch, bound: $this->createMock(type: BoundSchemaLookup::class))
 		);
 	}//end subject()
 
