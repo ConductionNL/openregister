@@ -26,14 +26,14 @@ namespace OCA\OpenRegister\Tests\Unit\Db;
 use OCA\OpenRegister\Db\TenantUsage;
 use OCA\OpenRegister\Db\UsageMeasurement;
 use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 
 /**
  * A usage measurement is written over a tenant's row, or added to it: requests and bandwidth add up, while storage is
  * a level and replaces the stored value.
- *
- * @uses \OCA\OpenRegister\Db\TenantUsage
  */
+#[UsesClass(\OCA\OpenRegister\Db\TenantUsage::class)]
 #[CoversClass(\OCA\OpenRegister\Db\UsageMeasurement::class)]
 class UsageMeasurementTest extends TestCase {
 
