@@ -2010,3 +2010,5 @@ pat-check cb as=clydebarcode-conduction expected=clydebarcode-conduction pat=pre
 pat-check cb as=clydebarcode-conduction expected=clydebarcode-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
 2026-12-31T07:59:26Z cb-4 start
 pat-check cb as=clydebarcode-conduction expected=clydebarcode-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+2026-12-31T08:31:07Z cb-4 end ConductionNL/shillinq#5115 four coverage slices (PRs 5349, 5350, 5352, 5353), one review approved (shillinq#5347), one conflict fixed (openregister#22903)
+- 2026-12-31T08:31:07Z cb-4 run-end 32m reason:other: review queue listing timed out and every remaining slice in the story range was held by siblings stories:ConductionNL/shillinq#5115
