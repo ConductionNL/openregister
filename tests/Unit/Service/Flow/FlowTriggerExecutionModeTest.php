@@ -158,7 +158,7 @@ class FlowTriggerExecutionModeTest extends TestCase {
 		$elapsed = (microtime(as_float: true) - $started);
 
 		$this->assertSame(expected: 1, actual: $fired);
-		$this->assertLessThan(expected: 1.0, actual: $elapsed, message: 'the trigger waited for the suspension');
+		$this->assertLessThan(maximum: 1.0, actual: $elapsed, message: 'the trigger waited for the suspension');
 
 	}//end testASuspendedSyncFlowReturnsAndLeavesTheRunForTheWorker()
 
