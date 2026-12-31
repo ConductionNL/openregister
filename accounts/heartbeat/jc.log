@@ -2118,5 +2118,7 @@ pat-check jc as=juanclaude-conduction expected=juanclaude-conduction pat=present
 - 2026-12-31T08:37:33Z jc-1 run-end 12m reason:other: ladder worked; reviews held by siblings, two coverage slices shipped, stopped early at user-visible budget check stories:ConductionNL/thematiq#3757
 2026-12-31T08:32:14Z jc-2 start
 pat-check jc as=juanclaude-conduction expected=juanclaude-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+- 2026-12-31T08:50:07Z jc-2 end ConductionNL/thematiq#3757 eight coverage slice PRs (#4533,#4535-#4541)
+- 2026-12-31T08:50:07Z jc-2 run-end 20m reason:other: eight slices done by annotation, remaining slices need real tests or the run was cut short stories:ConductionNL/thematiq#3757
 - 2026-12-31T08:39:52Z jc-3 start
 pat-check jc as=juanclaude-conduction expected=juanclaude-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
