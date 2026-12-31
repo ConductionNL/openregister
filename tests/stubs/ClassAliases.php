@@ -96,6 +96,11 @@ namespace OCA\OpenRegister\Service\Notification {
 	}
 }
 
+namespace OCA\OpenRegister\Service\ObjectSource {
+	interface TablesCatalogueInterface extends \OCA\OpenRegister\Kernel\Contracts\Core\TablesCatalogueInterface {
+	}
+}
+
 namespace OCA\OpenRegister\Service {
 	interface PropertyRbacHandlerInterface extends \OCA\OpenRegister\Kernel\Contracts\Core\PropertyRbacHandlerInterface {
 	}
