@@ -28,14 +28,14 @@ use OCP\AppFramework\Http\JSONResponse;
 use OCP\IAppConfig;
 use OCP\IUser;
 use OCP\IUserSession;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 
-/**
- * @covers \OCA\OpenRegister\Service\Configuration\GitHubGuards
- * @uses \OCA\OpenRegister\Service\Configuration\DistinctKeyBudget
- * @uses \OCA\OpenRegister\AppInfo\ClassAliasMap
- */
+#[CoversClass(\OCA\OpenRegister\Service\Configuration\GitHubGuards::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Configuration\DistinctKeyBudget::class)]
+#[UsesClass(\OCA\OpenRegister\AppInfo\ClassAliasMap::class)]
 class GitHubGuardsBehaviourTest extends TestCase
 {
     /** @var IUserSession&MockObject */

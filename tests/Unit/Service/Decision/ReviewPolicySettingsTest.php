@@ -19,15 +19,15 @@ use OCA\OpenRegister\Service\Decision\ReviewPolicyFileOwners;
 use OCA\OpenRegister\Service\Decision\ReviewPolicyResolver;
 use OCA\OpenRegister\Service\File\ManagedFileOwnerLookup;
 use OCP\Files\IRootFolder;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 
-/**
- * @covers \OCA\OpenRegister\Service\Decision\ReviewPolicyResolver
- * @uses \OCA\OpenRegister\Service\Decision\ReviewPolicy
- * @uses \OCA\OpenRegister\Service\Decision\ReviewAnnotationValidator
- * @uses \OCA\OpenRegister\Service\Decision\ReviewPolicyFileOwners
- */
+#[CoversClass(\OCA\OpenRegister\Service\Decision\ReviewPolicyResolver::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Decision\ReviewPolicy::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Decision\ReviewAnnotationValidator::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Decision\ReviewPolicyFileOwners::class)]
 final class ReviewPolicySettingsTest extends TestCase {
 
 	/**

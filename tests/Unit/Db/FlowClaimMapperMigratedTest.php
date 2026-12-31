@@ -24,15 +24,16 @@ use DateTime;
 use OCA\OpenRegister\Db\FlowClaim;
 use OCA\OpenRegister\Db\FlowClaimMapper;
 use OCA\OpenRegister\Tests\Support\MigratedSqliteDatabase;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
+use PHPUnit\Framework\Attributes\UsesTrait;
 use PHPUnit\Framework\TestCase;
 
-/**
- * @covers \OCA\OpenRegister\Db\FlowClaimMapper
- * @uses \OCA\OpenRegister\Db\FlowClaim
- * @uses \OCA\OpenRegister\Db\LinkColumn
- * @uses \OCA\OpenRegister\Db\SelectByColumnTrait
- * @uses \OCA\OpenRegister\AppInfo\ClassAliasMap
- */
+#[CoversClass(\OCA\OpenRegister\Db\FlowClaimMapper::class)]
+#[UsesClass(\OCA\OpenRegister\Db\FlowClaim::class)]
+#[UsesClass(\OCA\OpenRegister\Db\LinkColumn::class)]
+#[UsesTrait(\OCA\OpenRegister\Db\SelectByColumnTrait::class)]
+#[UsesClass(\OCA\OpenRegister\AppInfo\ClassAliasMap::class)]
 class FlowClaimMapperMigratedTest extends TestCase {
 
 	private FlowClaimMapper $mapper;

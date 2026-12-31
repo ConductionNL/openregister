@@ -17,7 +17,7 @@
  *
  * @link https://OpenRegister.app
  *
- * @spec openspec/changes/archive/2026-12-05-notes-leaf-rich-text-lock-export/specs/object-interactions/spec.md#requirement-a-note-can-be-locked-and-a-locked-note-is-immutable
+ * @spec openspec/specs/object-interactions/spec.md#requirement-a-note-can-be-locked-and-a-locked-note-is-immutable
  */
 
 declare(strict_types=1);
@@ -45,28 +45,28 @@ use OCP\Comments\NotFoundException as CommentsNotFoundException;
 use OCP\IUser;
 use OCP\IUserManager;
 use OCP\IUserSession;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 
-/**
- * @covers \OCA\OpenRegister\Files\Service\NoteService
- * @uses   \OCA\OpenRegister\Files\Service\NoteTimeline
- * @uses \OCA\OpenRegister\Db\ObjectEntity
- * @uses \OCA\OpenRegister\Db\StoredEntity
- * @uses \OCA\OpenRegister\Exception\NoteEditForbiddenException
- * @uses \OCA\OpenRegister\Exception\NoteLockedException
- * @uses \OCA\OpenRegister\Exception\NoteWriteRefusedException
- * @uses \OCA\OpenRegister\Files\Service\NoteAccounts
- * @uses \OCA\OpenRegister\Files\Service\NoteLockService
- * @uses \OCA\OpenRegister\Files\Service\NoteReplies
- * @uses \OCA\OpenRegister\Kernel\Contracts\Value\NoteEdit
- * @uses \OCA\OpenRegister\Notifications\Service\TimelineVisibilityPlatform
- * @uses \OCA\OpenRegister\Notifications\Service\TimelineVisibilityService
- * @uses \OCA\OpenRegister\Service\Object\PermissionCheckOptions
- * @uses \OCA\OpenRegister\Notifications\Service\ObjectTimeline
- * @uses \OCA\OpenRegister\Kernel\Contracts\Value\NoteAuthor
- */
+#[CoversClass(\OCA\OpenRegister\Files\Service\NoteService::class)]
+#[UsesClass(\OCA\OpenRegister\Files\Service\NoteTimeline::class)]
+#[UsesClass(\OCA\OpenRegister\Db\ObjectEntity::class)]
+#[UsesClass(\OCA\OpenRegister\Db\StoredEntity::class)]
+#[UsesClass(\OCA\OpenRegister\Exception\NoteEditForbiddenException::class)]
+#[UsesClass(\OCA\OpenRegister\Exception\NoteLockedException::class)]
+#[UsesClass(\OCA\OpenRegister\Exception\NoteWriteRefusedException::class)]
+#[UsesClass(\OCA\OpenRegister\Files\Service\NoteAccounts::class)]
+#[UsesClass(\OCA\OpenRegister\Files\Service\NoteLockService::class)]
+#[UsesClass(\OCA\OpenRegister\Files\Service\NoteReplies::class)]
+#[UsesClass(\OCA\OpenRegister\Kernel\Contracts\Value\NoteEdit::class)]
+#[UsesClass(\OCA\OpenRegister\Notifications\Service\TimelineVisibilityPlatform::class)]
+#[UsesClass(\OCA\OpenRegister\Notifications\Service\TimelineVisibilityService::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Object\PermissionCheckOptions::class)]
+#[UsesClass(\OCA\OpenRegister\Notifications\Service\ObjectTimeline::class)]
+#[UsesClass(\OCA\OpenRegister\Kernel\Contracts\Value\NoteAuthor::class)]
 class NoteServiceLockTest extends TestCase {
 
 	private ICommentsManager&MockObject $comments;

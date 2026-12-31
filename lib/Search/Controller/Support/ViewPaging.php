@@ -33,6 +33,10 @@ final class ViewPaging {
 	/**
 	 * Apply client-side pagination when a `_limit` is given; without one every view is returned.
 	 *
+	 * A `_limit` below 1 counts as no limit from the page's start, as on the object list, where a
+	 * negative limit clamps to 0 and `_limit=0` means unlimited (SearchPaging::window). Before, a
+	 * negative limit reached array_slice() as a negative length and dropped views from the end.
+	 *
 	 * @param array<int, View>     $views  The reachable views.
 	 * @param array<string, mixed> $params The request parameters.
 	 *
@@ -46,6 +50,10 @@ final class ViewPaging {
 			return $views;
 		}
 
+		if ($limit < 1) {
+			return array_slice(array: $views, offset: $this->offsetFor(params: $params, limit: 0));
+		}
+
 		return array_slice(array: $views, offset: $this->offsetFor(params: $params, limit: $limit), length: $limit);
 	}//end pageOf()
 
@@ -55,12 +63,12 @@ final class ViewPaging {
 	 * @param array<string, mixed> $params The request parameters.
 	 * @param int                  $limit  The page size.
 	 *
-	 * @return int The slice offset.
+	 * @return int The slice offset, never below 0: a page below 1 or a negative offset starts at the first view.
 	 */
 	private function offsetFor(array $params, int $limit): int {
 		$page = $this->intParam(params: $params, key: '_page');
 		if ($page !== null) {
-			return ($page - 1) * $limit;
+			return max(0, ($page - 1) * $limit);
 		}
 
 		$offset = $this->intParam(params: $params, key: '_offset');
@@ -68,7 +76,7 @@ final class ViewPaging {
 			return 0;
 		}
 
-		return $offset;
+		return max(0, $offset);
 	}//end offsetFor()
 
 	/**

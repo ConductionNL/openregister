@@ -23,11 +23,10 @@ declare(strict_types=1);
 namespace OCA\OpenRegister\Tests\Unit\Db\MagicMapper;
 
 use OCA\OpenRegister\Db\MagicMapper\MagicColumnDrift;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 
-/**
- * @covers \OCA\OpenRegister\Db\MagicMapper\MagicColumnDrift
- */
+#[CoversClass(\OCA\OpenRegister\Db\MagicMapper\MagicColumnDrift::class)]
 class MagicColumnDriftTest extends TestCase {
 
 	/**

@@ -36,29 +36,30 @@ use OCA\OpenRegister\Service\Task\TaskService;
 use OCA\OpenRegister\Service\Task\TaskTables;
 use OCP\AppFramework\Db\DoesNotExistException;
 use OCP\IDBConnection;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\NullLogger;
 
 /**
  * The blocked state is derived, so a caller can declare a blocker but never the state.
- *
- * @covers \OCA\OpenRegister\Service\Task\TaskService
- * @uses \OCA\OpenRegister\Db\Task
- * @uses \OCA\OpenRegister\Service\Task\TaskBuilder
- * @uses \OCA\OpenRegister\Service\Task\TaskPriority
- * @uses \OCA\OpenRegister\Service\Task\TaskState
- * @uses \OCA\OpenRegister\Db\TaskAudit
- * @covers \OCA\OpenRegister\Service\Task\TaskBlockerGuard
- * @uses \OCA\OpenRegister\Service\Task\TaskSubjectAccessGuard
- * @uses \OCA\OpenRegister\Service\Task\TaskAct
- * @uses \OCA\OpenRegister\Service\Task\TaskCommit
- * @uses \OCA\OpenRegister\Service\Task\TaskImport
- * @uses \OCA\OpenRegister\Service\Task\TaskIntake
- * @uses \OCA\OpenRegister\Service\Task\TaskLifecycleServices
- * @uses \OCA\OpenRegister\Service\Task\TaskTables
- * @uses \OCA\OpenRegister\Service\Task\TaskGuards
  */
+#[CoversClass(\OCA\OpenRegister\Service\Task\TaskService::class)]
+#[UsesClass(\OCA\OpenRegister\Db\Task::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Task\TaskBuilder::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Task\TaskPriority::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Task\TaskState::class)]
+#[UsesClass(\OCA\OpenRegister\Db\TaskAudit::class)]
+#[CoversClass(\OCA\OpenRegister\Service\Task\TaskBlockerGuard::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Task\TaskSubjectAccessGuard::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Task\TaskAct::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Task\TaskCommit::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Task\TaskImport::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Task\TaskIntake::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Task\TaskLifecycleServices::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Task\TaskTables::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Task\TaskGuards::class)]
 class TaskBlockedByCreateTest extends TestCase {
 
 	/**

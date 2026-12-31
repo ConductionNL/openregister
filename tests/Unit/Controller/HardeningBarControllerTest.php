@@ -33,16 +33,20 @@ use OCP\IRequest;
 use OCP\IUser;
 use OCP\IUserManager;
 use OCP\IUserSession;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 
 /**
  * Making and lifting a bar needs an elevated session, an existing account and a reason.
- *
- * @covers \OCA\OpenRegister\Controller\HardeningBarController
- * @uses \OCA\OpenRegister\Service\Hardening\ElevationRequiredException
- * @uses \OCA\OpenRegister\Service\Hardening\PrincipalBars
- * @uses \OCA\OpenRegister\AppInfo\ClassAliasMap
  */
+#[CoversClass(\OCA\OpenRegister\Controller\HardeningBarController::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Hardening\ElevationRequiredException::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Hardening\PrincipalBars::class)]
+#[UsesClass(\OCA\OpenRegister\AppInfo\ClassAliasMap::class)]
+#[UsesClass(\OCA\OpenRegister\Controller\Support\HardeningAdministrator::class)]
+#[UsesClass(\OCA\OpenRegister\Controller\Support\HardeningBarServices::class)]
+#[UsesClass(\OCA\OpenRegister\Controller\Support\HardeningBarStore::class)]
 class HardeningBarControllerTest extends TestCase {
 
 	/**

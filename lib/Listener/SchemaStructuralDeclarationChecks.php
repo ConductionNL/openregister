@@ -75,7 +75,7 @@ final class SchemaStructuralDeclarationChecks {
 	 *
 	 * @return Closure|null
 	 *
-	 * @spec openspec/changes/rules-compose-read-transitions-and-time/specs/flow-engine/spec.md
+	 * @spec openspec/specs/flow-engine/spec.md
 	 */
 	private function relativeTime(): ?Closure {
 		$container = $this->container;

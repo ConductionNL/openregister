@@ -16,6 +16,7 @@ namespace OCA\OpenRegister\Tests\Unit\Service\Search;
 
 use OCA\OpenRegister\Kernel\Contracts\AppSettingsInterface;
 use OCA\OpenRegister\Service\Search\VectorSearchAvailability;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
@@ -24,9 +25,8 @@ use RuntimeException;
 
 /**
  * Vector search is available only with LLM enabled and an embedding provider; the model id names both.
- *
- * @covers \OCA\OpenRegister\Service\Search\VectorSearchAvailability
  */
+#[CoversClass(\OCA\OpenRegister\Service\Search\VectorSearchAvailability::class)]
 class VectorSearchAvailabilityTest extends TestCase {
 
 	/**

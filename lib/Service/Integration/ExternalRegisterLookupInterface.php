@@ -15,7 +15,7 @@
  *
  * @link https://conduction.nl
  *
- * @spec openspec/changes/external-register-view-leaf/specs/object-source-providers/spec.md
+ * @spec openspec/specs/object-source-providers/spec.md
  */
 
 declare(strict_types=1);
@@ -25,7 +25,7 @@ namespace OCA\OpenRegister\Service\Integration;
 /**
  * Reads one external-register record by key, with the reason when there is none.
  *
- * @spec openspec/changes/external-register-view-leaf/specs/object-source-providers/spec.md
+ * @spec openspec/specs/object-source-providers/spec.md
  */
 interface ExternalRegisterLookupInterface {
 
@@ -38,7 +38,7 @@ interface ExternalRegisterLookupInterface {
 	 *
 	 * @return array{state:string,adminActionable:bool,record:array<string,mixed>|null,fetchedAt:string,source:string|null,cacheSeconds:int}|null
 	 *
-	 * @spec openspec/changes/external-register-view-leaf/specs/object-source-providers/spec.md#requirement-an-external-register-record-renders-on-another-object
+	 * @spec openspec/specs/object-source-providers/spec.md#requirement-an-external-register-record-renders-on-another-object
 	 */
 	public function read(ExternalRecordRef $ref, bool $refresh): ?array;
 }//end interface

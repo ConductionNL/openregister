@@ -23,6 +23,7 @@
 namespace OCA\OpenRegister\Service\Settings;
 
 use Exception;
+use OCA\OpenRegister\BackgroundJob\PhotoGpsSweepJob;
 use OCA\OpenRegister\Kernel\Contracts\AppIdentity;
 use OCA\OpenRegister\Kernel\Contracts\Processes\ProcessSettingKeysInterface;
 use OCP\IAppConfig;
@@ -429,21 +430,53 @@ class ConfigurationSettingsHandler {
 	}//end storeEngineSections()
 
 	/**
-	 * Store the photo settings: only a submitted `stripGps` changes the GPS switch.
+	 * Store the photo settings: only a submitted `stripGps` that reads as a boolean changes the GPS switch.
 	 *
-	 * @param mixed $photos The submitted photos section; null stores nothing.
+	 * An empty or unreadable value leaves the switch as it is (ADR-102: a privacy switch fails closed).
+	 * Turning it on queues the sweep that strips GPS from every cached row.
+	 *
+	 * @param mixed $photos The submitted photos section.
 	 *
 	 * @return void
 	 *
 	 * @spec openspec/specs/integration-photos/spec.md#requirement-optional-gps-stripping
 	 */
 	private function storePhotoSettings($photos): void {
-		if (is_array($photos) === false || array_key_exists('stripGps', $photos) === false) {
+		$strip = $this->submittedSwitch(photos: $photos);
+		if ($strip === null) {
 			return;
 		}
 
-		$this->appConfig->setValueBool(AppIdentity::APP_ID, self::PHOTOS_STRIP_GPS_KEY, (bool) $photos['stripGps']);
+		$wasOn = $this->appConfig->getValueBool(AppIdentity::APP_ID, self::PHOTOS_STRIP_GPS_KEY, false);
+		$this->appConfig->setValueBool(AppIdentity::APP_ID, self::PHOTOS_STRIP_GPS_KEY, $strip);
+		if ($strip === true && $wasOn === false) {
+			$this->support->jobList?->add(PhotoGpsSweepJob::class);
+		}
 	}//end storePhotoSettings()
+
+	/**
+	 * The submitted GPS switch as a boolean, or null when none was submitted, or it is empty or not a boolean.
+	 *
+	 * `filter_var` reads both an empty string and null as false, so they are refused first.
+	 *
+	 * @param mixed $photos The submitted photos section.
+	 *
+	 * @return bool|null The switch, or null to leave it as it is.
+	 *
+	 * @spec openspec/specs/integration-photos/spec.md#requirement-optional-gps-stripping
+	 */
+	private function submittedSwitch(mixed $photos): ?bool {
+		$value = null;
+		if (is_array($photos) === true) {
+			$value = ($photos['stripGps'] ?? null);
+		}
+
+		if ($value === '' || $value === null) {
+			return null;
+		}
+
+		return filter_var($value, FILTER_VALIDATE_BOOLEAN, FILTER_NULL_ON_FAILURE);
+	}//end submittedSwitch()
 
 	/**
 	 * Store the party query cap. A cap of zero or below is refused rather than

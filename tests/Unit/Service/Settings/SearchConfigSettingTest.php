@@ -28,15 +28,15 @@ use OCA\OpenRegister\Service\Search\TextSearchSql;
 use OCP\DB\IResult;
 use OCP\IAppConfig;
 use OCP\IDBConnection;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 
 /**
- * @covers \OCA\OpenRegister\Service\Search\TextSearchConfiguration
- * @covers \OCA\OpenRegister\Service\Search\TextSearchSql
- *
  * @spec openspec/specs/zoeken-filteren/spec.md
  */
+#[CoversClass(\OCA\OpenRegister\Service\Search\TextSearchConfiguration::class)]
+#[CoversClass(\OCA\OpenRegister\Service\Search\TextSearchSql::class)]
 final class SearchConfigSettingTest extends TestCase {
 
 	private IDBConnection&MockObject $db;

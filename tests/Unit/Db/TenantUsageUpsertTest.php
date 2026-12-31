@@ -17,19 +17,20 @@ use OCA\OpenRegister\Db\TenantUsageMapper;
 use OCA\OpenRegister\Db\TenantUsage\UsageBucket;
 use OCA\OpenRegister\Db\UsageMeasurement;
 use OCP\IDBConnection;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 
 /**
  * Pins what an hourly usage upsert writes: a new bucket is inserted with the
  * reading as given, an existing bucket adds the requests and bandwidth and
  * replaces the storage figure.
- *
- * @covers \OCA\OpenRegister\Db\TenantUsageMapper
- * @uses \OCA\OpenRegister\Db\TenantUsage
- * @uses \OCA\OpenRegister\Db\TenantUsage\UsageBucket
- * @uses \OCA\OpenRegister\Db\UsageMeasurement
- * @uses \OCA\OpenRegister\AppInfo\ClassAliasMap
  */
+#[CoversClass(\OCA\OpenRegister\Db\TenantUsageMapper::class)]
+#[UsesClass(\OCA\OpenRegister\Db\TenantUsage::class)]
+#[UsesClass(\OCA\OpenRegister\Db\TenantUsage\UsageBucket::class)]
+#[UsesClass(\OCA\OpenRegister\Db\UsageMeasurement::class)]
+#[UsesClass(\OCA\OpenRegister\AppInfo\ClassAliasMap::class)]
 final class TenantUsageUpsertTest extends TestCase {
 
 	/**

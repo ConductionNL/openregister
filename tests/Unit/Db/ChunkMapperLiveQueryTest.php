@@ -55,6 +55,7 @@ use OCA\OpenRegister\Kernel\Contracts\KeywordChunkSearch;
 use OCP\DB\IResult;
 use OCP\DB\QueryBuilder\IQueryBuilder;
 use OCP\IDBConnection;
+use PHPUnit\Framework\Attributes\Group;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\NullLogger;
 use ReflectionMethod;
@@ -62,9 +63,8 @@ use ReflectionProperty;
 
 /**
  * Live (real-database) tests for ChunkMapper's content-search queries.
- *
- * @group DB
  */
+#[Group('DB')]
 class ChunkMapperLiveQueryTest extends TestCase {
 
 	/**
@@ -413,6 +413,7 @@ class ChunkMapperLiveQueryTest extends TestCase {
 	public function testUnrankedLikeFallbackRunsRealSqlAndReturnsTheMatchingChunk(): void {
 		// No setAccessible() call: it has been a no-op since PHP 8.1 and is
 		// deprecated from 8.5 (the runtime the container image ships).
+		// The keyword queries moved into ChunkKeywordSearch, which the mapper builds and keeps.
 		$keywords = (new ReflectionProperty(ChunkMapper::class, 'keywords'))->getValue($this->mapper);
 		$method   = new ReflectionMethod(ChunkKeywordSearch::class, 'searchByKeywordUnranked');
 

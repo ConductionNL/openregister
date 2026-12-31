@@ -15,7 +15,7 @@
  *
  * @link https://conduction.nl
  *
- * @spec openspec/changes/archive/2026-12-05-flow-calendar-and-webhook-triggers/tasks.md#2-incoming-webhook-trigger
+ * @spec openspec/specs/flow-engine/spec.md
  */
 
 declare(strict_types=1);
@@ -32,7 +32,7 @@ use Throwable;
  *
  * Moved unchanged out of FlowWebhookAdmission, which keeps the credential checks.
  *
- * @spec openspec/changes/archive/2026-12-05-flow-calendar-and-webhook-triggers/tasks.md#2-incoming-webhook-trigger
+ * @spec openspec/specs/flow-engine/spec.md
  */
 final class FlowWebhookLiveTarget {
 
@@ -55,7 +55,7 @@ final class FlowWebhookLiveTarget {
 	 *
 	 * @return array|null The trigger, node, identity and app.
 	 *
-	 * @spec openspec/changes/archive/2026-12-05-flow-calendar-and-webhook-triggers/tasks.md#2-incoming-webhook-trigger
+	 * @spec openspec/specs/flow-engine/spec.md
 	 */
 	public function find(string $token): ?array {
 		$trigger = $this->targets->secrets->find(token: $token);

@@ -40,6 +40,7 @@ operational feature flag SHALL require one.
 - **GIVEN** an instance with an upload limit
 - **WHEN** an unauthenticated client reads the capabilities
 - **THEN** the upload limit and the supported versions are returned
+- @e2e exclude an HTTP contract with no screen of its own; asserted by phpunit:Service\ApiVersion\ApiCapabilitiesServiceTest::testTheUnauthenticatedAnswerCarriesTheVersionsAndTheLimits (the public answer lists the versions with their status and carries `limits.uploadBytes`) and Controller\ApiSurfaceControllerTest::testAnAnonymousCallerGetsTheLimitsAndNoSwitches (a caller without a session gets 200 with the limits)
 
 #### Scenario: the unauthenticated answer names no register
 
@@ -68,6 +69,7 @@ source addresses, and a call from another address SHALL be refused.
 - **GIVEN** a call carrying case data in its body
 - **WHEN** the caller record is read
 - **THEN** it holds the principal, route, version and counts, and no body
+- @e2e exclude a stored record with no screen of its own; asserted by phpunit:Middleware\ApiCallerMiddlewareTest::testACallsBodyIsNotKeptInTheCallerRecord (a POST carrying a BSN hands the recorder only path, method, version, moment and client, and neither body value appears in it; the recorder writes only its key and counts)
 
 #### Scenario: a runaway integration is bounded
 

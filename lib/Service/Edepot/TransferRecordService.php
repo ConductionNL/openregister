@@ -31,7 +31,7 @@
  *
  * @link https://OpenRegister.app
  *
- * @spec openspec/changes/archival-transfer-hardening/specs/edepot-proof-of-transfer/spec.md
+ * @spec openspec/specs/edepot-proof-of-transfer/spec.md
  */
 
 declare(strict_types=1);
@@ -39,7 +39,9 @@ declare(strict_types=1);
 namespace OCA\OpenRegister\Service\Edepot;
 
 use DateTime;
+use OCA\OpenRegister\Db\AuditTrail\ObjectAuditEvent;
 use OCA\OpenRegister\Db\ObjectEntity;
+use OCA\OpenRegister\Kernel\Contracts\Core\Audit\EventRecorderInterface;
 use OCA\OpenRegister\Kernel\Contracts\ObjectOperationsInterface;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindOptions;
 use OCA\OpenRegister\Service\WriteCause;
@@ -50,7 +52,7 @@ use OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindTarget;
 /**
  * Persist + load durable e-Depot transfer + proof records via ObjectService.
  *
- * @spec openspec/changes/archival-transfer-hardening/specs/edepot-proof-of-transfer/spec.md
+ * @spec openspec/specs/edepot-proof-of-transfer/spec.md
  *   (Requirement: Durable transfer-list objects served over the API)
  */
 class TransferRecordService implements TransferRecordServiceInterface, TransferRecordStoreInterface {
@@ -81,10 +83,12 @@ class TransferRecordService implements TransferRecordServiceInterface, TransferR
 	 *
 	 * @param ObjectOperationsInterface $objectService The RBAC/tenant-scoped, audited object store.
 	 * @param LoggerInterface $logger Structured logging.
+	 * @param EventRecorderInterface|null $auditRecorder Writes the named audit entries on a transfer list.
 	 */
 	public function __construct(
 		private readonly ObjectOperationsInterface $objectService,
 		private readonly LoggerInterface $logger,
+		private readonly ?EventRecorderInterface $auditRecorder=null,
 	) {
 
 	}//end __construct()
@@ -99,7 +103,7 @@ class TransferRecordService implements TransferRecordServiceInterface, TransferR
 	 *
 	 * @return array<string, mixed> The persisted transfer-list data (with its object uuid).
 	 *
-	 * @spec openspec/changes/archival-transfer-hardening/specs/edepot-proof-of-transfer/spec.md
+	 * @spec openspec/specs/edepot-proof-of-transfer/spec.md
 	 *   (Requirement: Durable transfer-list objects served over the API)
 	 */
 	#[\Override]
@@ -130,7 +134,7 @@ class TransferRecordService implements TransferRecordServiceInterface, TransferR
 	 *
 	 * @return array<string, mixed>|null The transfer-list data, or null.
 	 *
-	 * @spec openspec/changes/archival-transfer-hardening/specs/edepot-proof-of-transfer/spec.md
+	 * @spec openspec/specs/edepot-proof-of-transfer/spec.md
 	 *   (Scenario: Show returns a persisted transfer list)
 	 *
 	 * @SuppressWarnings(PHPMD.StaticAccess) (new WriteCause())->asLookup() is the ambient audit-cause frame; there is no instance to inject.
@@ -146,11 +150,42 @@ class TransferRecordService implements TransferRecordServiceInterface, TransferR
 	}//end loadTransferList()
 
 	/**
+	 * Write the `archival.transfer_approved` audit entry on a stored transfer list.
+	 *
+	 * The entry is an extra line next to the ordinary update the save recorded,
+	 * so the act (for example `archival.transfer_approved`) can be found in the
+	 * audit trail by its name. A list that cannot be found, or a missing
+	 * recorder, is logged and leaves no entry; the act itself has happened.
+	 *
+	 * @param string               $uuid    The transfer list uuid.
+	 * @param array<string, mixed> $context What to record with it: the approver and the object count.
+	 *
+	 * @return bool Whether the entry was written.
+	 *
+	 * @spec openspec/specs/edepot-transfer/spec.md#requirement-the-system-must-log-all-transfer-actions-in-the-audit-trail
+	 */
+	#[\Override]
+	public function recordApproval(string $uuid, array $context): bool {
+		$object = $this->lookup(uuid: $uuid);
+		if ($object === null || $this->auditRecorder === null) {
+			$this->logger->warning(
+				message: '[TransferRecordService] No audit entry written for transfer list',
+				context: ['file' => __FILE__, 'line' => __LINE__, 'uuid' => $uuid, 'action' => self::AUDIT_APPROVED]
+			);
+			return false;
+		}
+
+		$this->auditRecorder->recordObjectEvent(event: new ObjectAuditEvent(object: $object, action: self::AUDIT_APPROVED, context: $context));
+
+		return true;
+	}//end recordApproval()
+
+	/**
 	 * List all durable transfer-list records (newest first), RBAC/tenant scoped.
 	 *
 	 * @return array<int, array<string, mixed>> The transfer-list records.
 	 *
-	 * @spec openspec/changes/archival-transfer-hardening/specs/edepot-proof-of-transfer/spec.md
+	 * @spec openspec/specs/edepot-proof-of-transfer/spec.md
 	 *   (Scenario: Index returns persisted transfer lists)
 	 */
 	#[\Override]
@@ -179,7 +214,7 @@ class TransferRecordService implements TransferRecordServiceInterface, TransferR
 	 *
 	 * @return array<string, mixed> The persisted (or pre-existing) proof data.
 	 *
-	 * @spec openspec/changes/archival-transfer-hardening/specs/edepot-proof-of-transfer/spec.md
+	 * @spec openspec/specs/edepot-proof-of-transfer/spec.md
 	 *   (Scenario: Proof created on confirmed transfer)
 	 */
 	public function createProof(array $proof): array {
@@ -208,7 +243,7 @@ class TransferRecordService implements TransferRecordServiceInterface, TransferR
 	 *
 	 * @return array<string, mixed>|null The proof data, or null when none exists.
 	 *
-	 * @spec openspec/changes/archival-transfer-hardening/specs/edepot-proof-of-transfer/spec.md
+	 * @spec openspec/specs/edepot-proof-of-transfer/spec.md
 	 *   (Scenario: Proof is write-once)
 	 */
 	public function findProof(string $objectUuid, string $transferUuid): ?array {

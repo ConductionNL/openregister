@@ -26,14 +26,14 @@ use OCP\Files\IAppData;
 use OCP\Files\NotFoundException;
 use OCP\Files\SimpleFS\ISimpleFile;
 use OCP\Files\SimpleFS\ISimpleFolder;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 
-/**
- * @covers \OCA\OpenRegister\Notifications\Service\WebPush\HexIconService
- * @uses \OCA\OpenRegister\Notifications\Service\WebPush\IconCacheEntry
- */
+#[CoversClass(\OCA\OpenRegister\Notifications\Service\WebPush\HexIconService::class)]
+#[UsesClass(\OCA\OpenRegister\Notifications\Service\WebPush\IconCacheEntry::class)]
 final class HexIconServiceTest extends TestCase {
 
 	/** @var IAppManager&MockObject */

@@ -82,6 +82,7 @@ use Psr\Log\LoggerInterface;
 #[UsesClass(\OCA\OpenRegister\Db\ObjectEntity::class)]
 #[UsesClass(\OCA\OpenRegister\Search\Service\Reporting\ReportResultStore::class)]
 #[UsesClass(\OCA\OpenRegister\Search\Service\Reporting\ReportTemplateServices::class)]
+#[UsesClass(\OCA\OpenRegister\Search\Service\Reporting\ReportTrailSources::class)]
 #[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Search\Service\Reporting\ReportRowSections::class)]
 class ReportTemplateGeneratorTest extends TestCase {
 
@@ -208,6 +209,32 @@ class ReportTemplateGeneratorTest extends TestCase {
 	}//end testAPreviousPeriodSectionIsFollowedByTheQuarterBefore()
 
 	/**
+	 * @spec openspec/changes/report-condition-now-and-missing-keys/specs/rapportage-bi-export/spec.md#requirement-a-grouped-section-can-list-the-keys-missing-from-the-period
+	 *
+	 * @return void
+	 */
+	public function testAMissingFromPeriodSectionListsOnlyTheKeysThatDroppedOut(): void {
+		$template = $this->template();
+		$template['sections'] = [[
+			'key' => 'stopped', 'title' => 'Stopped', 'type' => 'grouped', 'groupBy' => 'synchronization',
+			'compareWithPreviousPeriod' => true, 'missingFromPeriod' => true,
+		]];
+		$groups = static function (AggregationQuery $query): array {
+			if (($query->filter['publicationDate']['gte'] ?? null) === '2026-01-01') {
+				return [['key' => 'A', 'value' => 12], ['key' => 'B', 'value' => 20]];
+			}
+
+			return [['key' => 'B', 'value' => 24]];
+		};
+		$rendered = $this->generator($groups)->generate($template, new ReportPeriod('2026-04-01', '2026-06-30'), 'pdf');
+		$report   = json_decode($rendered['bytes'], true);
+
+		$this->assertCount(1, $report['widgets']);
+		$this->assertSame([['key' => 'A', 'value' => 12]], $report['widgets'][0]['data']['groups']);
+		$this->assertSame(['gte' => '2026-01-01', 'lt' => '2026-04-01'], $this->runs[1]['query']->filter['publicationDate']);
+	}//end testAMissingFromPeriodSectionListsOnlyTheKeysThatDroppedOut()
+
+	/**
 	 * @spec openspec/changes/report-period-options/specs/rapportage-bi-export/spec.md#requirement-a-report-template-may-use-the-previous-period-several-years-and-a-fiscal-year
 	 */
 	public function testAYearsSectionShowsEachYearOldestFirst(): void {
@@ -225,6 +252,24 @@ class ReportTemplateGeneratorTest extends TestCase {
 		$this->assertSame(['gte' => '2022-01-01', 'lt' => '2023-01-01'], $this->runs[1]['query']->filter['publicationDate']);
 		$this->assertSame('total', $report['widgets'][5]['widget']['type']);
 	}//end testAYearsSectionShowsEachYearOldestFirst()
+
+	/**
+	 * @spec openspec/changes/report-section-comparison-period/specs/rapportage-bi-export/spec.md#requirement-a-widget-reads-a-report-section-of-a-chosen-comparison-period
+	 *
+	 * @return void
+	 */
+	public function testEachComparisonBlockNamesItsComparisonAndTheRequestedBlockNone(): void {
+		$template = $this->template();
+		$template['sections'] = [
+			['key' => 'result', 'type' => 'total', 'years' => 2, 'compareWithPreviousPeriod' => true, 'compareWithPreviousYear' => true],
+		];
+		$report = $this->generatedWidgets($template);
+
+		$this->assertSame(
+			['earlier-year', '', 'previous-period', 'previous-year'],
+			array_map(static fn (array $entry): string => (string)($entry['widget']['comparison'] ?? ''), $report['widgets'])
+		);
+	}//end testEachComparisonBlockNamesItsComparisonAndTheRequestedBlockNone()
 
 	public function testAYearsValueOutsideOneToTwentyIsRefused(): void {
 		$template = $this->template();
@@ -609,7 +654,7 @@ class ReportTemplateGeneratorTest extends TestCase {
 			}
 		);
 
-		(new ReportTemplateGenerator(new ReportRowSections($objects), $render, auditTrail: $trail))->generate($template, new ReportPeriod('2026-01-01', '2026-03-31'), 'csv');
+		(new ReportTemplateGenerator(new ReportRowSections($objects), $render, trails: new \OCA\OpenRegister\Search\Service\Reporting\ReportTrailSources(auditTrail: $trail)))->generate($template, new ReportPeriod('2026-01-01', '2026-03-31'), 'csv');
 	}
 
 	/**
@@ -639,7 +684,7 @@ class ReportTemplateGeneratorTest extends TestCase {
 			}
 		);
 
-		(new ReportTemplateGenerator(new ReportRowSections($this->createMock(ReportSectionQuery::class)), $render, auditTrail: $trail))
+		(new ReportTemplateGenerator(new ReportRowSections($this->createMock(ReportSectionQuery::class)), $render, trails: new \OCA\OpenRegister\Search\Service\Reporting\ReportTrailSources(auditTrail: $trail)))
 			->generate($template, new ReportPeriod('2026-01-01', '2026-03-31'), 'csv');
 	}
 

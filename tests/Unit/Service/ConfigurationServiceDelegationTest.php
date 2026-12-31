@@ -19,6 +19,7 @@ use OCA\OpenRegister\Db\Configuration;
 use OCA\OpenRegister\Db\ConfigurationMapper;
 use OCA\OpenRegister\Service\Configuration\CacheHandler;
 use OCA\OpenRegister\Service\Configuration\ConfigurationGitHosts;
+use OCA\OpenRegister\Service\Configuration\ConfigurationJsonImport;
 use OCA\OpenRegister\Service\Configuration\ConfigurationServicePlatform;
 use OCA\OpenRegister\Service\Configuration\ConfigurationTransferHandlers;
 use OCA\OpenRegister\Service\Configuration\ExportHandler;
@@ -32,6 +33,10 @@ use OCA\OpenRegister\Service\SystemOperationContext;
 use OCP\App\IAppManager;
 use OCP\AppFramework\Http\JSONResponse;
 use OCP\IAppConfig;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
+use PHPUnit\Framework\Attributes\PreserveGlobalState;
+use PHPUnit\Framework\Attributes\RunInSeparateProcess;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use Psr\Container\ContainerInterface;
@@ -40,22 +45,23 @@ use RuntimeException;
 
 /**
  * Each delegating method hands its arguments to the right handler and returns what it returns.
- *
- * @covers \OCA\OpenRegister\Service\ConfigurationService
- * @uses   \OCA\OpenRegister\Service\Configuration\ConfigurationGitHosts
- * @uses   \OCA\OpenRegister\Service\Configuration\ConfigurationServicePlatform
- * @uses   \OCA\OpenRegister\Service\Configuration\ConfigurationTransferHandlers
- * @uses   \OCA\OpenRegister\Service\Configuration\FetchHandler
- * @uses   \OCA\OpenRegister\Service\SystemOperationContext
- * @uses   \OCA\OpenRegister\Support\FleetAppId
- * @uses   \OCA\OpenRegister\Support\FleetApp\FleetAppProbe
- * @uses   \OCA\OpenRegister\Support\FleetApp\FleetAppCatalogue
- * @uses   \OCA\OpenRegister\AppInfo\ClassAliasMap
- * @uses   \OCA\OpenRegister\Db\Configuration
- * @uses   \OCA\OpenRegister\Service\Configuration\SchemaImportOptions
- * @uses   \OCA\OpenRegister\Service\AnonymousEvaluationContext
  */
+#[CoversClass(\OCA\OpenRegister\Service\ConfigurationService::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Configuration\ConfigurationGitHosts::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Configuration\ConfigurationServicePlatform::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Configuration\ConfigurationTransferHandlers::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Configuration\FetchHandler::class)]
+#[UsesClass(\OCA\OpenRegister\Service\SystemOperationContext::class)]
+#[UsesClass(\OCA\OpenRegister\Support\FleetAppId::class)]
+#[UsesClass(\OCA\OpenRegister\Support\FleetApp\FleetAppProbe::class)]
+#[UsesClass(\OCA\OpenRegister\Support\FleetApp\FleetAppCatalogue::class)]
+#[UsesClass(\OCA\OpenRegister\AppInfo\ClassAliasMap::class)]
+#[UsesClass(\OCA\OpenRegister\Db\Configuration::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Configuration\SchemaImportOptions::class)]
+#[UsesClass(\OCA\OpenRegister\Service\AnonymousEvaluationContext::class)]
 #[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Service\Configuration\ConfigurationFileImport::class)]
+#[UsesClass(\OCA\OpenRegister\Kernel\Contracts\Value\AppImport::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Configuration\ConfigurationJsonImport::class)]
 class ConfigurationServiceDelegationTest extends TestCase {
 
 	/** @var IAppManager&MockObject */
@@ -190,13 +196,12 @@ class ConfigurationServiceDelegationTest extends TestCase {
 	/**
 	 * A loadable connector the container resolves is handed to export and to an import with connector parts.
 	 *
-	 * @runInSeparateProcess
-	 * @preserveGlobalState disabled
-	 *
 	 * @spec openspec/specs/data-import-export/spec.md#scenario-export-configuration-through-the-facade
 	 *
 	 * @return void
 	 */
+	#[RunInSeparateProcess]
+	#[PreserveGlobalState(false)]
 	public function testAResolvedConnectorIsHandedToExportAndImport(): void {
 		eval('namespace OCA\\Integriq\\Service; class ConfigurationService {}');
 		$connector = new \OCA\Integriq\Service\ConfigurationService();
@@ -207,8 +212,8 @@ class ConfigurationServiceDelegationTest extends TestCase {
 			->with([], false, $connector)->willReturn(['ok' => true]);
 		$this->importHandler->expects($this->once())->method('setOpenConnectorConfigurationService')->with($connector);
 		$data = ['components' => ['sources' => [['name' => 'src']]]];
-		$this->importHandler->expects($this->once())->method('importFromJson')
-			->with($data, null, 'me', 'app', '1.0.0', true)->willReturn(['registers' => []]);
+		$this->importHandler->expects($this->once())->method('importConfiguration')
+			->with($this->importOf(fields: [$data, null, 'me', 'app', '1.0.0', true]))->willReturn(['registers' => []]);
 
 		$service = $this->service();
 		self::assertSame(['ok' => true], $service->exportConfig());
@@ -218,11 +223,10 @@ class ConfigurationServiceDelegationTest extends TestCase {
 	/**
 	 * A loadable connector the container cannot build counts as absent.
 	 *
-	 * @runInSeparateProcess
-	 * @preserveGlobalState disabled
-	 *
 	 * @return void
 	 */
+	#[RunInSeparateProcess]
+	#[PreserveGlobalState(false)]
 	public function testAConnectorTheContainerCannotBuildIsAbsent(): void {
 		eval('namespace OCA\\Integriq\\Service; class ConfigurationService {}');
 		$this->connectorInstalled();
@@ -238,10 +242,81 @@ class ConfigurationServiceDelegationTest extends TestCase {
 	public function testAnImportWithoutConnectorPartsSkipsTheConnector(): void {
 		$this->appManager->expects($this->never())->method('isInstalled');
 		$this->importHandler->expects($this->never())->method('setOpenConnectorConfigurationService');
-		$this->importHandler->expects($this->once())->method('importFromJson')->willReturn(['schemas' => []]);
+		$this->importHandler->expects($this->once())->method('importConfiguration')->willReturn(['schemas' => []]);
 
 		self::assertSame(['schemas' => []], $this->service()->importFromJson(data: ['components' => ['schemas' => []]]));
 	}//end testAnImportWithoutConnectorPartsSkipsTheConnector()
+
+	/**
+	 * The typed import hands every field of the request to the import handler, the Configuration entity included.
+	 *
+	 * @spec openspec/specs/data-import-export/spec.md
+	 *
+	 * @return void
+	 */
+	public function testTheTypedImportPassesEveryFieldToTheImportHandler(): void {
+		$configuration = new Configuration();
+		$data          = ['components' => ['schemas' => []]];
+		$this->importHandler->expects($this->never())->method('setOpenConnectorConfigurationService');
+		$this->importHandler->expects($this->once())->method('importConfiguration')
+			->with($this->importOf(fields: [$data, $configuration, 'me', 'app', '1.0.0', true]))->willReturn(['schemas' => ['s']]);
+
+		$import = (new ConfigurationJsonImport(data: $data, configuration: $configuration))
+			->ownedBy(owner: 'me')->forApp(appId: 'app')->atVersion(version: '1.0.0')->forced(force: true);
+
+		self::assertSame(['schemas' => ['s']], $this->service()->importConfiguration(import: $import));
+	}//end testTheTypedImportPassesEveryFieldToTheImportHandler()
+
+	/**
+	 * A constraint on the import the handler receives: its data, configuration, owner, app ID, version and force flag.
+	 *
+	 * @param array<int, mixed> $fields The expected fields, in that order.
+	 *
+	 * @return \PHPUnit\Framework\Constraint\Callback<ConfigurationJsonImport>
+	 */
+	private function importOf(array $fields): \PHPUnit\Framework\Constraint\Callback {
+		return $this->callback(callback: static fn (ConfigurationJsonImport $import): bool => self::fieldsOf(import: $import) === $fields);
+	}//end importOf()
+
+	/**
+	 * The fields of an import, in the order of importFromJson()'s parameters.
+	 *
+	 * @param ConfigurationJsonImport $import The import.
+	 *
+	 * @return array<int, mixed>
+	 */
+	private static function fieldsOf(ConfigurationJsonImport $import): array {
+		return [$import->data, $import->configuration, $import->owner(), $import->appId(), $import->version(), $import->force()];
+	}//end fieldsOf()
+
+	/**
+	 * The deprecated six-parameter wrapper makes the same handler call and gives the same result as the typed form.
+	 *
+	 * @spec openspec/specs/data-import-export/spec.md
+	 *
+	 * @return void
+	 */
+	public function testTheDeprecatedWrapperMatchesTheTypedForm(): void {
+		$configuration = new Configuration();
+		$data          = ['components' => ['registers' => []]];
+		$calls         = [];
+		$this->importHandler->expects($this->exactly(count: 2))->method('importConfiguration')->willReturnCallback(
+			function (ConfigurationJsonImport $import) use (&$calls): array {
+				$calls[] = self::fieldsOf(import: $import);
+				return ['registers' => ['r']];
+			}
+		);
+
+		$service = $this->service();
+		$wrapped = $service->importFromJson(data: $data, configuration: $configuration, owner: 'o', appId: 'a', version: '2.0.0');
+		$typed   = $service->importConfiguration(
+			import: (new ConfigurationJsonImport(data: $data, configuration: $configuration))->ownedBy(owner: 'o')->forApp(appId: 'a')->atVersion(version: '2.0.0')
+		);
+
+		self::assertSame($typed, $wrapped);
+		self::assertSame($calls[0], $calls[1]);
+		self::assertSame([$data, $configuration, 'o', 'a', '2.0.0', false], $calls[0]);
+	}//end testTheDeprecatedWrapperMatchesTheTypedForm()
 
 	/**
 	 * Upload, file-path import, preview and the cache handler are straight delegations.

@@ -717,6 +717,18 @@ The system SHALL log all file download events to the audit trail for compliance 
 - **THEN** an audit trail entry MUST be created with `userId: "anonymous"` and `data` including the remote IP address and user-agent
 - @e2e exclude an audit row with no screen of its own; asserted by phpunit:Files\Service\File\FileAuditHandlerTest::testAnAnonymousDownloadNamesTheCallersAddressAndBrowser
 
+#### Scenario: A background job run by AJAX or webcron is recorded as System
+- **GIVEN** Nextcloud runs background jobs in AJAX or webcron mode
+- **WHEN** a job writes a file action (for example a lock expiry) inside that web request without a session
+- **THEN** the audit row's user MUST be `System`, not `anonymous`, and the row MUST carry no caller address
+- @e2e exclude an audit row with no screen of its own; asserted by phpunit:Service\File\FileAuditHandlerFileActionGoldenTest::testABackgroundJobInAWebRequestIsSystemWithoutACallerAddress
+
+#### Scenario: An anonymous bulk download reads like a single one
+- **GIVEN** a caller without a session downloads several files of an object as one ZIP
+- **WHEN** the bulk row is written
+- **THEN** its user MUST be `anonymous` and its data MUST hold the remote address and user-agent, as for a single download
+- @e2e exclude an audit row with no screen of its own; asserted by phpunit:Service\File\FileAuditHandlerBulkDownloadGoldenTest::testAnAnonymousDownloadIsAttributedToTheRemoteAddress
+
 #### Scenario: Download count in file metadata
 @e2e exclude an HTTP contract with no screen of its own; Playwright tests the UI only, the API check is Newman's job
 - **GIVEN** file 42 has been downloaded 15 times
@@ -1242,7 +1254,6 @@ A file property MAY declare the file types it accepts and a largest size. The sy
 - **GIVEN** the same property with a largest size of 5 MB
 - **WHEN** a user saves an object with a 12 MB PDF in `bijlage`
 - **THEN** the save is refused with a message that names the limit and the file's size
-- @e2e exclude behaviour asserted in unit tests, no screen of its own; asserted by phpunit:Service\Object\SaveObject\FileUploadGuardTest::testAPdfAboveTheLimitIsRefusedBySize
 
 #### Scenario: A property without a list accepts any safe file
 - **GIVEN** a file property that declares no types and no size
@@ -1957,6 +1968,7 @@ When a file becomes public, through `FilePublishingHandler::publishFile()` or th
 - **WHEN** an officer publishes it
 - **THEN** the file API returns `published.sha256` equal to the SHA-256 of the bytes, and the audit trail holds a `file.published` row with that digest
 - **AND** `GET /api/audit-trails/verify` reports the chain valid
+- @e2e exclude the digest and its audit row are written inside the publish transaction and checked byte for byte, which a browser cannot see; asserted by phpunit:OCA\OpenRegister\Tests\Unit\Service\File\PublishedDigestTest::testPublishingRecordsTheDigest (the record and the file's metadata hold the SHA-256 of the bytes, before the share is created) and ::testTheAuditRowCarriesTheDigest (one `file.published` row with the digest and size, inserted unhashed so the seal sweep chains it like every other row)
 
 #### Scenario: no seal, no publication
 @e2e exclude needs a failing audit insert, which cannot be staged from a browser
@@ -2015,6 +2027,7 @@ at the next reconcile, with the reason logged (#4473).
 - **GIVEN** a register whose schemas grant `read` to `authenticated`, and multitenancy off
 - **WHEN** an admin sets `filesShare` to `{ "group": "team", "permission": "read" }`
 - **THEN** the members of `team` see the register folder in their Files app, read only
+- @e2e exclude the share is made by the register's own reconcile with no screen; asserted by phpunit:OCA\OpenRegister\Tests\Unit\Service\File\RegisterFilesShareReadOnlyTest::testAnOpenRegisterIsSharedWithTheGroupReadOnly (one group share for `team` carrying the read permission only; seen red with the update bit added)
 
 #### Scenario: a conditional rule refuses the share
 @e2e exclude the refusal is logged by the share listener and job; the register dialog does not show it

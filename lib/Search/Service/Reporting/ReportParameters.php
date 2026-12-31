@@ -277,7 +277,7 @@ final class ReportParameters {
 	}//end isText()
 
 	/**
-	 * A data source or section with the markers in its filters replaced.
+	 * A data source or section with the markers in its filters, and in its roll-up's filters, replaced.
 	 *
 	 * @param mixed                $entry The data source or section.
 	 * @param array<string, mixed> $bound The typed values.
@@ -287,6 +287,10 @@ final class ReportParameters {
 	private function withFilters(mixed $entry, array $bound): mixed {
 		if (is_array($entry) === true && is_array($entry['filters'] ?? null) === true) {
 			$entry['filters'] = $this->replace(node: $entry['filters'], bound: $bound);
+		}
+
+		if (is_array($entry) === true && is_array($entry['rollUp']['filters'] ?? null) === true) {
+			$entry['rollUp']['filters'] = $this->replace(node: $entry['rollUp']['filters'], bound: $bound);
 		}
 
 		return $entry;
