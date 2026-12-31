@@ -15,12 +15,11 @@ use OCA\OpenRegister\Db\ObjectIndexQueries;
 use OCP\DB\IResult;
 use OCP\DB\QueryBuilder\IExpressionBuilder;
 use OCP\DB\QueryBuilder\IQueryBuilder;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 
-/**
- * @covers \OCA\OpenRegister\Db\ObjectIndexQueries
- */
+#[CoversClass(\OCA\OpenRegister\Db\ObjectIndexQueries::class)]
 final class ObjectIndexQueriesTest extends TestCase {
 
 	/** @var IQueryBuilder&MockObject */

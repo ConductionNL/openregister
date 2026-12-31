@@ -33,12 +33,12 @@ use OCP\IGroupManager;
 use OCP\IRequest;
 use OCP\IUser;
 use OCP\IUserSession;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\NullLogger;
 
 /**
- * @covers \OCA\OpenRegister\Controller\Support\AuditObjectTrails
  * @uses   \OCA\OpenRegister\Controller\Support\AuditHistoryObject
  * @uses   \OCA\OpenRegister\Controller\Support\AuditLookupFailure
  * @uses   \OCA\OpenRegister\Controller\Support\AuditListParams
@@ -51,6 +51,7 @@ use Psr\Log\NullLogger;
  * @uses   \OCA\OpenRegister\Service\Audit\PurposeRefusedException
  * @uses   \OCA\OpenRegister\Kernel\Contracts\ObjectRef
  */
+#[CoversClass(\OCA\OpenRegister\Controller\Support\AuditObjectTrails::class)]
 final class AuditObjectTrailsTest extends TestCase {
 
 	/** @var LogService&MockObject */

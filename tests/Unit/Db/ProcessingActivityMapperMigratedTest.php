@@ -27,13 +27,14 @@ use OCA\OpenRegister\Db\ProcessingActivityMapper;
 use OCA\OpenRegister\Tests\Support\MigratedSqliteDatabase;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\UsesClass;
+use PHPUnit\Framework\Attributes\UsesTrait;
 use PHPUnit\Framework\TestCase;
 
 #[CoversClass(\OCA\OpenRegister\Db\ProcessingActivityMapper::class)]
 #[UsesClass(\OCA\OpenRegister\Db\ProcessingActivity::class)]
 #[UsesClass(\OCA\OpenRegister\Db\NewRowStamps::class)]
 #[UsesClass(\OCA\OpenRegister\Db\LinkColumn::class)]
-#[UsesClass(\OCA\OpenRegister\Db\SelectByColumnTrait::class)]
+#[UsesTrait(\OCA\OpenRegister\Db\SelectByColumnTrait::class)]
 #[UsesClass(\OCA\OpenRegister\AppInfo\ClassAliasMap::class)]
 class ProcessingActivityMapperMigratedTest extends TestCase {
 

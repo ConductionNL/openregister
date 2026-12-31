@@ -27,12 +27,12 @@ use OCP\IAppConfig;
 use OCP\IL10N;
 use OCP\IUser;
 use OCP\IUserManager;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use RuntimeException;
 
 /**
- * @covers \OCA\OpenRegister\Service\Flow\Nodes\ObjectWriteOwner
  * @uses   \OCA\OpenRegister\Service\Flow\Nodes\ObjectWriteItem
  * @uses   \OCA\OpenRegister\Service\Flow\Nodes\ObjectWriteItemOwner
  * @uses   \OCA\OpenRegister\Service\Flow\Nodes\ObjectWritePlan
@@ -48,6 +48,7 @@ use RuntimeException;
  * @uses   \OCA\OpenRegister\Db\RegisterSchema
  * @uses   \OCA\OpenRegister\Db\Schema
  */
+#[CoversClass(\OCA\OpenRegister\Service\Flow\Nodes\ObjectWriteOwner::class)]
 final class ObjectWriteOwnerTest extends TestCase {
 
 	/** @var IUserManager&MockObject */

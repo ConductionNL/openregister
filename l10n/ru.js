@@ -2006,6 +2006,7 @@ OC.L10N.register(
     "Floor Area" : "Площадь",
     "Floor area in square meters" : "Площадь в квадратных метрах",
     "Flow" : "Поток",
+    "Flow run history" : "История запусков потоков",
     "Flow settings updated" : "Настройки потока обновлены",
     "Flow steps" : "Шаги потока",
     "Flows" : "Потоки",

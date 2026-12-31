@@ -28,16 +28,17 @@ use OCP\Files\IRootFolder;
 use OCP\IGroupManager;
 use OCP\IUser;
 use OCP\IUserSession;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 use RuntimeException;
 
 /**
- * @covers \OCA\OpenRegister\Service\File\FolderBindActor
  * @uses   \OCA\OpenRegister\Service\File\FolderManagementHandlerServices
  * @uses   \OCA\OpenRegister\Service\SystemOperationContext
  */
+#[CoversClass(\OCA\OpenRegister\Service\File\FolderBindActor::class)]
 final class FolderBindActorTest extends TestCase {
 
 	/** @var IUserSession&MockObject */

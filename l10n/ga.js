@@ -2006,6 +2006,7 @@ OC.L10N.register(
     "Floor Area" : "Achar urláir",
     "Floor area in square meters" : "Achar i méadair chearnacha",
     "Flow" : "Sruth",
+    "Flow run history" : "Stair na rití srutha",
     "Flow settings updated" : "Socruithe an tsrutha nuashonraithe",
     "Flow steps" : "Céimeanna srutha",
     "Flows" : "Sruthanna",

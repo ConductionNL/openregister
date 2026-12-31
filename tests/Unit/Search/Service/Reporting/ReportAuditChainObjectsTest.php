@@ -30,11 +30,10 @@ use OCA\OpenRegister\Search\Service\Reporting\ReportAuditUser;
 use OCA\OpenRegister\Search\Service\Reporting\ReportPeriod;
 use OCA\OpenRegister\Search\Service\Reporting\ReportRowReader;
 use OCA\OpenRegister\Search\Service\Reporting\ReportSectionSource;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 
-/**
- * @covers \OCA\OpenRegister\Search\Service\Reporting\ReportAuditChainObjects
- */
+#[CoversClass(\OCA\OpenRegister\Search\Service\Reporting\ReportAuditChainObjects::class)]
 final class ReportAuditChainObjectsTest extends TestCase {
 
 	private function source(): ReportSectionSource {

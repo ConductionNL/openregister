@@ -24,13 +24,13 @@ namespace OCA\OpenRegister\Tests\Unit\Service\Task;
 use OCA\OpenRegister\Service\Task\TaskAnswer;
 use OCA\OpenRegister\Service\Task\TaskAnswerPayload;
 use OCA\OpenRegister\Service\Task\TaskCompletion;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 
-/**
- * @covers \OCA\OpenRegister\Service\Task\TaskCompletion
- * @uses   \OCA\OpenRegister\Service\Task\TaskAnswer
- * @uses   \OCA\OpenRegister\Service\Task\TaskAnswerPayload
- */
+#[UsesClass(\OCA\OpenRegister\Service\Task\TaskAnswer::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Task\TaskAnswerPayload::class)]
+#[CoversClass(\OCA\OpenRegister\Service\Task\TaskCompletion::class)]
 class TaskCompletionTest extends TestCase {
 
 	public function testTheAnswerIsCopiedOntoTheCompletion(): void {

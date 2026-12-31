@@ -2006,6 +2006,7 @@ OC.L10N.register(
     "Floor Area" : "Pindala",
     "Floor area in square meters" : "Pindala ruutmeetrites",
     "Flow" : "Voog",
+    "Flow run history" : "Voogude käivituste ajalugu",
     "Flow settings updated" : "Voo seaded uuendatud",
     "Flow steps" : "Voo sammud",
     "Flows" : "Vood",

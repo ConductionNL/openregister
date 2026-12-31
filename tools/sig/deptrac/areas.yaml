@@ -2428,6 +2428,8 @@ deptrac:
         - type: directory
           value: 'lib/Service/Object/DeleteCaller[.]php$'
         - type: directory
+          value: 'lib/Service/Object/DeleteHandOver[.]php$'
+        - type: directory
           value: 'lib/Service/Object/DeleteObject[.]php$'
         - type: directory
           value: 'lib/Service/Object/DeleteRowRules[.]php$'
@@ -3151,6 +3153,8 @@ deptrac:
           value: 'lib/Service/Object/WriteConstraintCheck[.]php$'
         - type: directory
           value: 'lib/Service/Object/WriteConstraintValidatorInterface[.]php$'
+        - type: directory
+          value: 'lib/Service/Object/WriteTarget[.]php$'
         - type: directory
           value: 'lib/Service/Object/Collaborators/[^/]*$'
         - type: directory
@@ -5802,6 +5806,8 @@ deptrac:
         - type: directory
           value: 'lib/Service/Lifecycle/TransitionEngineInterface[.]php$'
         - type: directory
+          value: 'lib/Service/Lifecycle/TransitionEngineModes[.]php$'
+        - type: directory
           value: 'lib/Service/Lifecycle/TransitionEngineParts[.]php$'
         - type: directory
           value: 'lib/Service/Lifecycle/TransitionEngineServices[.]php$'
@@ -8280,6 +8286,8 @@ deptrac:
         - type: directory
           value: 'lib/Mcp/Service/[^/]*$'
         - type: directory
+          value: 'lib/Mcp/Service/Chat/ChatContextPrompts[.]php$'
+        - type: directory
           value: 'lib/Mcp/Service/Chat/ChatProviderConfig[.]php$'
         - type: directory
           value: 'lib/Mcp/Service/Chat/ChatProviderConfigs[.]php$'
@@ -8297,6 +8305,8 @@ deptrac:
           value: 'lib/Mcp/Service/Chat/ConversationStores[.]php$'
         - type: directory
           value: 'lib/Mcp/Service/Chat/FireworksBaseUrl[.]php$'
+        - type: directory
+          value: 'lib/Mcp/Service/Chat/LlmChatProbe[.]php$'
         - type: directory
           value: 'lib/Mcp/Service/Chat/MessageHistoryHandler[.]php$'
         - type: directory
@@ -9876,6 +9886,8 @@ deptrac:
         - type: directory
           value: 'lib/Notifications/Service/Notification/ObjectDetailLinks[.]php$'
         - type: directory
+          value: 'lib/Notifications/Service/Notification/ObjectDetailSection[.]php$'
+        - type: directory
           value: 'lib/Notifications/Service/Notification/OptOutAuthority[.]php$'
         - type: directory
           value: 'lib/Notifications/Service/Notification/OptOutAuthorityInterface[.]php$'
@@ -9961,6 +9973,8 @@ deptrac:
           value: 'lib/Notifications/Service/Notification/ScheduledMessageSweep[.]php$'
         - type: directory
           value: 'lib/Notifications/Service/Notification/SmsMessage[.]php$'
+        - type: directory
+          value: 'lib/Notifications/Service/Notification/SmsRequest[.]php$'
         - type: directory
           value: 'lib/Notifications/Service/Notification/SmsSender[.]php$'
         - type: directory

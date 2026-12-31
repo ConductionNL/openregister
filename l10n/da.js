@@ -2006,6 +2006,7 @@ OC.L10N.register(
     "Floor Area" : "Etageareal",
     "Floor area in square meters" : "Areal i kvadratmeter",
     "Flow" : "Flow",
+    "Flow run history" : "Kørselshistorik for flows",
     "Flow settings updated" : "Flowindstillinger opdateret",
     "Flow steps" : "Flow-trin",
     "Flows" : "Flows",

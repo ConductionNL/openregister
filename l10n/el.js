@@ -2006,6 +2006,7 @@ OC.L10N.register(
     "Floor Area" : "Εμβαδόν",
     "Floor area in square meters" : "Εμβαδόν σε τετραγωνικά μέτρα",
     "Flow" : "Ροή",
+    "Flow run history" : "Ιστορικό εκτελέσεων ροών",
     "Flow settings updated" : "Οι ρυθμίσεις ροής ενημερώθηκαν",
     "Flow steps" : "Βήματα ροής",
     "Flows" : "Ροές",

@@ -20,16 +20,16 @@ use OCA\OpenRegister\Listener\ObjectEventTrace;
 use OCP\EventDispatcher\IEventDispatcher;
 use OCP\ICache;
 use OCP\ICacheFactory;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use Psr\Container\ContainerInterface;
 use RuntimeException;
 
-/**
- * @covers \OCA\OpenRegister\Listener\ObjectEventSlugMaps
- * @uses   \OCA\OpenRegister\Listener\ObjectEventSlugMapRun
- * @uses   \OCA\OpenRegister\Event\ObjectEventSubscription
- */
+#[UsesClass(\OCA\OpenRegister\Listener\ObjectEventSlugMapRun::class)]
+#[UsesClass(\OCA\OpenRegister\Event\ObjectEventSubscription::class)]
+#[CoversClass(\OCA\OpenRegister\Listener\ObjectEventSlugMaps::class)]
 final class ObjectEventSlugMapsTest extends TestCase {
 
 	/** @var ContainerInterface&MockObject */

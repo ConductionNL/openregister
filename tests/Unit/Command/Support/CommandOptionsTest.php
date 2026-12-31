@@ -61,7 +61,7 @@ final class CommandOptionsTest extends TestCase {
 		return [
 			'PruneRetiredSchemasCommand' => ['prune-retired-schemas-options.json', '427aacf3bd5361c4a64a8f1d2c4a132689599cd0c914e83a99e2f4c7906346c2'],
 			'ExampleSetInstallCommand' => ['example-set-install-options.json', 'f30c7f82fd841dc947ffcb61fa5660b6f36bf5929e0e9ac2b7a2847be009734e'],
-			'DescriptorListCommand' => ['descriptor-list-options.json', 'e52640c0554f268112ae453cc53a4cdbbf600698e1e35c3c38ddd4fddac4b740'],
+			'DescriptorListCommand' => ['descriptor-list-options.json', 'e8e9b4de30d2d87602563856e742679afcca7b36992cc9181aca23db02c36eaa'],
 			'DedupCollidedSchemasCommand' => ['dedup-collided-schemas-options.json', '84b00ba6731bba79557a8246cf44a12c7b3c40d32a13f38fcc5de0daa7c65107'],
 			'AdoptLeafOrganisationsCommand' => ['adopt-leaf-organisations-options.json', 'a63b7fad94e12e48022ebfbef824b409efcc50794ad203776e24507cfee8691d'],
 			'PurgeObjectCommand' => ['purge-object-options.json', '018205dc25de4f144453870e0c5a82f785744782c8ad364d6cf808a983b46c71'],

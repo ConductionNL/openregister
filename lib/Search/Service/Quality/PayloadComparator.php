@@ -62,7 +62,7 @@ class PayloadComparator {
 	 *
 	 * @return mixed The resolved value, or null when the path is missing.
 	 *
-	 * @spec openspec/changes/mdm-dedup-nested-paths/tasks.md#task-1
+	 * @spec openspec/specs/duplicate-detection/spec.md
 	 */
 	public function valueAt(array $data, string $path): mixed {
 		if ($path === '') {
@@ -101,7 +101,7 @@ class PayloadComparator {
 	 *
 	 * @return string Composite token, or empty when any key is absent.
 	 *
-	 * @spec openspec/changes/mdm-dedup-nested-paths/tasks.md#task-2
+	 * @spec openspec/specs/duplicate-detection/spec.md
 	 */
 	public function blockingToken(array $data, array $keys): string {
 		$parts = [];

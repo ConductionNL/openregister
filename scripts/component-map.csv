@@ -1769,6 +1769,7 @@ Mcp/McpProviderDiscovery.php,317,Mcp,Mcp,Mcp/McpProviderDiscovery.php,0,,Integra
 Mcp/RegisterMcpToolProvidersEvent.php,13,Mcp,Mcp,Mcp/RegisterMcpToolProvidersEvent.php,0,,Integrations
 Mcp/Service/Chat/ContextRetrievalHandler.php,367,Mcp,Mcp,Mcp/Service/Chat/ContextRetrievalHandler.php,1,,Integrations
 Mcp/Service/Chat/ConversationManagementHandler.php,304,Mcp,Mcp,Mcp/Service/Chat/ConversationManagementHandler.php,1,,Integrations
+Mcp/Service/Chat/LlmChatProbe.php,30,Mcp,Mcp,Mcp/Service/Chat/LlmChatProbe.php,0,,Integrations
 Mcp/Service/Chat/MessageHistoryHandler.php,127,Mcp,Mcp,Mcp/Service/Chat/MessageHistoryHandler.php,1,,Integrations
 Mcp/Service/Chat/ResponseGenerationHandler.php,335,Mcp,Mcp,Mcp/Service/Chat/ResponseGenerationHandler.php,1,,Integrations
 Mcp/Service/Chat/StreamYieldChannel.php,32,Mcp,Mcp,Mcp/Service/Chat/StreamYieldChannel.php,1,456,Platform
@@ -3869,6 +3870,7 @@ Service/Query/PropertyReadGuard.php,42,Service,Service,Service/Query/PropertyRea
 Service/Query/RelatedRowAccess.php,73,Service,Service,Service/Query/RelatedRowAccess.php,0,,Core
 Service/Query/RelatedRowColumnSql.php,76,Service,Service,Service/Query/RelatedRowColumnSql.php,0,,Core
 Service/Query/RelatedRowExistsClause.php,249,Service,Service,Service/Query/RelatedRowExistsClause.php,0,,Core
+Service/Query/RelatedRowFieldCheck.php,28,Service,Service,Service/Query/RelatedRowFieldCheck.php,0,,Core
 Service/Query/RelatedRowFilter.php,14,Service,Service,Service/Query/RelatedRowFilter.php,0,,Core
 Service/Query/RelatedRowFilterParser.php,153,Service,Service,Service/Query/RelatedRowFilterParser.php,0,,Core
 Service/Query/RelatedRowQueryApplier.php,99,Service,Service,Service/Query/RelatedRowQueryApplier.php,3,,Core
@@ -3993,6 +3995,7 @@ Service/RecordTemplate/RecordTemplateService.php,127,Service,Configuration,Confi
 Service/Reference/ObjectPreviewFormatter.php,305,Service,Configuration,Configuration/Service/Reference/ObjectPreviewFormatter.php,0,70,Configuration
 Service/Reference/ObjectPreviewText.php,100,Service,Configuration,Configuration/Service/Reference/ObjectPreviewText.php,0,,Configuration
 Service/RegisterDescriptorService.php,263,Service,Configuration,Configuration/Service/RegisterDescriptorService.php,0,,Configuration
+Service/RegisterSchemaCompleteness.php,,Service,,,,,Configuration
 Service/RegisterMappingFunctionsEvent.php,19,Service,Service,Service/RegisterMappingFunctionsEvent.php,4,,Integrations
 Service/RegisterResolverService.php,245,Service,Service,Service/RegisterResolverService.php,259,83,Core
 Service/RegisterSchemaLinkageRepairService.php,132,Service,Service,Service/RegisterSchemaLinkageRepairService.php,0,,Core
@@ -4223,6 +4226,7 @@ Service/ShippedBaseline/ShippedBaselineResetService.php,145,Service,Configuratio
 Service/ShippedBaseline/ShippedBaselineStore.php,76,Service,Configuration,Configuration/Service/ShippedBaseline/ShippedBaselineStore.php,2,,Configuration
 Service/ShippedBaseline/ShippedConflictService.php,87,Service,Configuration,Configuration/Service/ShippedBaseline/ShippedConflictService.php,0,,Configuration
 Service/ShippedBaseline/ShippedConflictServiceInterface.php,5,Service,Configuration,Configuration/Service/ShippedBaseline/ShippedConflictServiceInterface.php,0,,Configuration
+Service/ShippedBaseline/ShippedConflictSettlement.php,26,Service,Configuration,Configuration/Service/ShippedBaseline/ShippedConflictSettlement.php,0,,Configuration
 Service/ShippedBaseline/ShippedConfigurationGuard.php,329,Service,Configuration,Configuration/Service/ShippedBaseline/ShippedConfigurationGuard.php,0,,Configuration
 Service/ShippedBaseline/ShippedAuditRow.php,,Service,,,,,Configuration
 Service/ShippedBaseline/ShippedAuditTrail.php,,Service,,,,,Configuration
@@ -5086,10 +5090,8 @@ Service/BookmarkPeerMappers.php,,Service,,,,,Integrations
 Service/BulkActionRegistryInterface.php,,Service,,,,,Processes
 Kernel/Contracts/Core/BulkTranslationServiceInterface.php,,Kernel,,,,,Core
 Service/CalculationRun.php,,Service,,,,,Configuration
-Service/CalendarEventKey.php,,Service,,,,,Integrations
 Service/CalendarLinkServiceInterface.php,,Service,,,,,Integrations
 Service/CalendarObjectRef.php,,Service,,,,,Integrations
-Service/CalendarPickerWindow.php,,Service,,,,,Integrations
 Service/CalendarScanRun.php,,Service,,,,,Integrations
 Service/CalendarVeventReader.php,,Service,,,,,Integrations
 Service/CaseTokenIssuance.php,,Service,,,,,Integrations
@@ -5202,6 +5204,7 @@ Service/ObjectRelationCleanupLinks.php,,Service,,,,,Integrations
 Service/ObjectRelationCleanupServiceInterface.php,,Service,,,,,Kernel
 Service/ObjectStreamingSaveInterface.php,,Service,,,,,Core
 Service/OpenProjectLinkServiceInterface.php,,Service,,,,,Integrations
+Service/OperationsConsoleFlowRuns.php,,Service,,,,,Processes
 Service/OperationsConsoleJobs.php,,Service,,,,,Processes
 Service/OperationsConsoleNotifications.php,,Service,,,,,Configuration
 Service/OperationsConsoleRules.php,,Service,,,,,Processes
@@ -5849,6 +5852,7 @@ Service/Webhook/WebhookDeliveryQueue.php,,Service,,,,,Integrations
 Service/Webhook/WebhookInterception.php,,Service,,,,,Integrations
 Service/Webhook/WebhookResponseBodyPreview.php,,Service,,,,,Integrations
 Service/Webhook/WebhookRequestSender.php,,Service,,,,,Integrations
+Service/Webhook/WebhookAttemptRunner.php,,Service,,,,,Integrations
 Service/Webhook/WebhookInterceptionMatcher.php,,Service,,,,,Integrations
 Service/Webhook/WebhookDeliveryWithhold.php,,Service,,,,,Integrations
 Listener/OwnedWebhooksEndWithOwnerListener.php,,Listener,,,,,Integrations
@@ -7132,6 +7136,7 @@ Search/Service/Vectorization/HybridSearchRequest.php,,Search,,,,,Kernel
 Search/Service/Vectorization/SemanticSearchRequest.php,,Search,,,,,Kernel
 Search/Service/Vectorization/Handlers/ChunkVectorSourceInterface.php,,Search,,,,,Kernel
 Service/Lifecycle/TransitionEngineServices.php,,Service,,,,,Processes
+Service/Lifecycle/TransitionEngineModes.php,,Service,,,,,Processes
 Service/Lifecycle/TransitionEngineParts.php,,Service,,,,,Processes
 AppHost/Scheduling/ScheduleCall.php,,AppHost,,,,,Kernel
 AppHost/Scheduling/ScheduleCadence.php,,AppHost,,,,,Kernel
@@ -7580,6 +7585,12 @@ Service/Credential/BrokerCallPath.php,,Service,,,,,Integrations
 Service/Credential/InjectableAdmission.php,,Service,,,,,Integrations
 Kernel/Contracts/Notifications/OutboundMessage.php,,Kernel,,,,,Notifications
 Kernel/Contracts/Notifications/MessageDispatcherInterface.php,,Kernel,,,,,Notifications
+Mcp/Service/Chat/ChatContextPrompts.php,,Mcp,,,,,Integrations
+Notifications/Service/Notification/SmsRequest.php,,Notifications,,,,,Notifications
+Service/Shacl/Constraint/ConstraintInput.php,,Service,,,,,Core
+Service/Shacl/Constraint/ValueNodes.php,,Service,,,,,Core
+Service/Shacl/PathCompiler.php,,Service,,,,,Core
+Service/Shacl/PathWalker.php,,Service,,,,,Core
 Kernel/Contracts/Integrations/IntegrationCatalogueInterface.php,,Kernel,,,,,Integrations
 Kernel/Contracts/Core/PropertyRbacHandlerInterface.php,,Kernel,,,,,Core
 Files/Service/NoteObjectSweep.php,,Files,,,,,Files
@@ -7592,3 +7603,4 @@ Controller/Support/SupportLogControllerServices.php,,Controller,,,,,Platform
 Service/BugReport/,,Service,,,,,Platform
 Service/Rbac/ShareGrantProbe.php,,Service,,,,,Core
 Kernel/Contracts/Integrations/LeafRegistryInterface.php,,Kernel,,,,,Integrations
+Kernel/Contracts/Core/TemporalValuesInterface.php,,Kernel,,,,,Core

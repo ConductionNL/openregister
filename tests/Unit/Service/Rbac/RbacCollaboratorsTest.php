@@ -49,7 +49,7 @@ class RbacCollaboratorsTest extends TestCase
     public function testObjectGrantsAreResolvedFromTheContainer(): void
     {
         $resolver  = new \stdClass();
-        $container = $this->createMock(originalClassName: ContainerInterface::class);
+        $container = $this->createMock(type: ContainerInterface::class);
         $container->expects($this->once())->method('get')->with(ObjectGrantResolver::class)->willReturn($resolver);
 
         $this->assertSame(expected: $resolver, actual: RbacCollaborators::objectGrantsFrom(container: $container));
@@ -100,9 +100,9 @@ class RbacCollaboratorsTest extends TestCase
     public function testTheSchemaManageGateIsBuiltFromItsCollaborators(): void
     {
         $gate = RbacCollaborators::schemaManageGate(
-            userSession: $this->createMock(originalClassName: IUserSession::class),
-            groupManager: $this->createMock(originalClassName: IGroupManager::class),
-            schemaMapper: $this->createMock(originalClassName: SchemaMapperInterface::class)
+            userSession: $this->createMock(type: IUserSession::class),
+            groupManager: $this->createMock(type: IGroupManager::class),
+            schemaMapper: $this->createMock(type: SchemaMapperInterface::class)
         );
 
         $this->assertInstanceOf(expected: SchemaManageGate::class, actual: $gate);

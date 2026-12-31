@@ -12,11 +12,10 @@ declare(strict_types=1);
 namespace OCA\OpenRegister\Tests\Unit\AppHost\Observability;
 
 use OCA\OpenRegister\AppHost\Observability\MetricSample;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 
-/**
- * @covers \OCA\OpenRegister\AppHost\Observability\MetricSample
- */
+#[CoversClass(\OCA\OpenRegister\AppHost\Observability\MetricSample::class)]
 final class MetricSampleTest extends TestCase {
 
 	public function testASingleSampleCarriesItsLabelsAndValue(): void {

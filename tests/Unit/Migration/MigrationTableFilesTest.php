@@ -17,8 +17,6 @@ use PHPUnit\Framework\TestCase;
  * them in the shape and order the migration used as constants before: tables in creation order, columns as
  * [type, options] or [name, type, options], indexes as [columns, unique] or name => column.
  *
- * @covers \OCA\OpenRegister\Migration\MigrationData
- *
  * @spec exclude Refactoring test without behaviour of its own (#19399).
  */
 class MigrationTableFilesTest extends TestCase {

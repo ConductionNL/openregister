@@ -25,12 +25,13 @@ namespace OCA\OpenRegister\Tests\Unit\Notifications\Service\Notification;
 use DateTimeImmutable;
 use OCA\OpenRegister\Notifications\Db\ReminderProgress;
 use OCA\OpenRegister\Notifications\Service\Notification\ReminderDecision;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 
 /**
- * @covers \OCA\OpenRegister\Notifications\Service\Notification\ReminderDecision
  * @uses   \OCA\OpenRegister\Notifications\Db\ReminderProgress
  */
+#[CoversClass(\OCA\OpenRegister\Notifications\Service\Notification\ReminderDecision::class)]
 class ReminderDecisionTest extends TestCase {
 
 	public function testTheKindsAreDistinct(): void {

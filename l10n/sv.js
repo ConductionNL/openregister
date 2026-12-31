@@ -2006,6 +2006,7 @@ OC.L10N.register(
     "Floor Area" : "Golvyta",
     "Floor area in square meters" : "Yta i kvadratmeter",
     "Flow" : "Flöde",
+    "Flow run history" : "Körhistorik för flöden",
     "Flow settings updated" : "Flödesinställningarna uppdaterade",
     "Flow steps" : "Flödessteg",
     "Flows" : "Flöden",

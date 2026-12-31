@@ -43,13 +43,14 @@ use OCA\OpenRegister\Service\SettingsServiceInterface;
 use OCP\EventDispatcher\IEventDispatcher;
 use OCP\Files\Folder;
 use OCP\IUserSession;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 use RuntimeException;
 
 /**
- * @covers \OCA\OpenRegister\Service\Object\ObjectRemoval
  * @uses   \OCA\OpenRegister\Db\MagicMapper\MagicObjectDelete
  * @uses   \OCA\OpenRegister\Db\RegisterSchema
  * @uses   \OCA\OpenRegister\Service\Object\AuditRecording
@@ -64,6 +65,7 @@ use RuntimeException;
  *
  * @spec openspec/specs/deletion-audit-trail/spec.md
  */
+#[CoversClass(\OCA\OpenRegister\Service\Object\ObjectRemoval::class)]
 class ObjectRemovalTest extends TestCase {
 
 	/**
@@ -183,9 +185,8 @@ class ObjectRemovalTest extends TestCase {
 	 * @param string|null $binding The folder binding.
 	 *
 	 * @return void
-	 *
-	 * @dataProvider unboundFolders
 	 */
+	#[DataProvider('unboundFolders')]
 	public function testAnObjectWithoutAFolderAsksTheFileServiceNothing(?string $binding): void {
 		$files = $this->createMock(ObjectFolderLookupInterface::class);
 		$files->expects($this->never())->method('getObjectFolder');

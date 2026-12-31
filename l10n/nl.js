@@ -2006,6 +2006,7 @@ OC.L10N.register(
     "Floor Area" : "Oppervlakte",
     "Floor area in square meters" : "Oppervlakte in vierkante meters",
     "Flow" : "Flow",
+    "Flow run history" : "Uitvoeringsgeschiedenis van flows",
     "Flow settings updated" : "Flow-instellingen bijgewerkt",
     "Flow steps" : "Flowstappen",
     "Flows" : "Flows",

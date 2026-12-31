@@ -60,7 +60,7 @@ use ReflectionMethod;
  *
  * @package OCA\OpenRegister\Tests\Unit\Controller
  *
- * @spec openspec/changes/add-features-roadmap-menu/tasks.md#task-11
+ * @spec openspec/specs/features-roadmap-menu/spec.md
  */
 #[CoversClass(\OCA\OpenRegister\Controller\GitHubIssuesController::class)]
 #[UsesClass(\OCA\OpenRegister\Controller\Support\GitHubIssuesDomain::class)]
@@ -123,7 +123,7 @@ class GitHubIssuesControllerTest extends TestCase {
 	/**
 	 * @return void
 	 *
-	 * @spec openspec/changes/add-features-roadmap-menu/tasks.md#task-16
+	 * @spec openspec/specs/features-roadmap-menu/spec.md
 	 * @spec openspec/specs/github-issue-proxy/spec.md#scenario-invalid-specref-format
 	 * @e2e github-issue-proxy::invalid-specref-format
 	 */
@@ -173,7 +173,7 @@ class GitHubIssuesControllerTest extends TestCase {
 	/**
 	 * @return void
 	 *
-	 * @spec openspec/changes/add-features-roadmap-menu/tasks.md#task-14
+	 * @spec openspec/specs/features-roadmap-menu/spec.md
 	 */
 	public function testCreateRejectsCrossRepoWhenAllowlistSet(): void {
 		$handler = $this->createMock(GitHubHandler::class);
@@ -198,7 +198,7 @@ class GitHubIssuesControllerTest extends TestCase {
 	/**
 	 * @return void
 	 *
-	 * @spec openspec/changes/add-features-roadmap-menu/tasks.md#task-21
+	 * @spec openspec/specs/features-roadmap-menu/spec.md
 	 */
 	public function testFeatureDisabledShortCircuitsBothEndpoints(): void {
 		$handler = $this->createMock(GitHubHandler::class);
@@ -235,7 +235,7 @@ class GitHubIssuesControllerTest extends TestCase {
 	 * smell — this test deliberately uses an obvious placeholder string so a regression
 	 * detected by this assertion is unambiguous.
 	 *
-	 * @spec openspec/changes/add-features-roadmap-menu/tasks.md#task-11
+	 * @spec openspec/specs/features-roadmap-menu/spec.md
 	 * @spec openspec/specs/github-issue-proxy/spec.md (requirement "PAT never leaks")
 	 */
 	public function testPlaceholderPatNeverLeaksInResponses(): void {
@@ -291,7 +291,7 @@ class GitHubIssuesControllerTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/add-features-roadmap-menu/tasks.md#task-6
+	 * @spec openspec/specs/features-roadmap-menu/spec.md
 	 * @spec openspec/specs/github-issue-proxy/spec.md#scenario-second-submission-within-60-seconds
 	 * @e2e github-issue-proxy::second-submission-within-60-seconds
 	 */

@@ -19,12 +19,11 @@ declare(strict_types=1);
 namespace OCA\OpenRegister\Tests\Unit\Repair;
 
 use OCA\OpenRegister\Repair\ImportFlowRegister;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 use ReflectionClassConstant;
 
-/**
- * @covers \OCA\OpenRegister\Repair\ImportFlowRegister
- */
+#[CoversClass(\OCA\OpenRegister\Repair\ImportFlowRegister::class)]
 class FlowStoreShippedTest extends TestCase {
 
 	/**

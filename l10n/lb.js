@@ -2006,6 +2006,7 @@ OC.L10N.register(
     "Floor Area" : "Notzfläch",
     "Floor area in square meters" : "Fläch a Quadratmeter",
     "Flow" : "Flux",
+    "Flow run history" : "Historik vun de Leef vun de Fluxen",
     "Flow settings updated" : "Fluxastellungen aktualiséiert",
     "Flow steps" : "Flux-Schrëtt",
     "Flows" : "Fluxen",

@@ -2006,6 +2006,7 @@ OC.L10N.register(
     "Floor Area" : "Alapterület",
     "Floor area in square meters" : "Alapterület négyzetméterben",
     "Flow" : "Folyamat",
+    "Flow run history" : "Folyamatok futási előzményei",
     "Flow settings updated" : "A folyamatbeállítások frissültek",
     "Flow steps" : "Folyamatlépések",
     "Flows" : "Folyamatok",

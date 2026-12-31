@@ -52,7 +52,6 @@ use RuntimeException;
 #[UsesClass(\OCA\OpenRegister\Db\AuditTrail\AuditedChange::class)]
 #[UsesClass(\OCA\OpenRegister\Db\Register::class)]
 #[UsesClass(\OCA\OpenRegister\Db\Schema::class)]
-#[UsesClass(\OCA\OpenRegister\Contract\LockRunStep::class)]
 #[UsesClass(\OCA\OpenRegister\Db\AuditTrail\AuditedChangeDetails::class)]
 final class RunLockRegistryTest extends TestCase {
 

@@ -12,12 +12,11 @@ declare(strict_types=1);
 namespace OCA\OpenRegister\Tests\Unit\Controller\Support;
 
 use OCA\OpenRegister\Controller\Support\ConfigurationWriteData;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 use Symfony\Component\Uid\Uuid;
 
-/**
- * @covers \OCA\OpenRegister\Controller\Support\ConfigurationWriteData
- */
+#[CoversClass(\OCA\OpenRegister\Controller\Support\ConfigurationWriteData::class)]
 final class ConfigurationWriteDataTest extends TestCase {
 
 	/**

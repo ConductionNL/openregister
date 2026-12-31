@@ -54,6 +54,30 @@ A widget's `endpointSource` reads one section by its key. `section` picks it (a 
 
 The answer is that section alone; a key the report does not have is a 404. The render counts with the viewer's rights.
 
+## A widget reads a comparison block
+
+A section with `compareWithPreviousPeriod`, `compareWithPreviousYear` or `years` appears once per period under the same key. Each comparison block says which comparison it is in `comparison`: `previous-period`, `previous-year`, or `earlier-year` for a year a `years` section shows ahead of the requested one. The block of the requested period has no `comparison`.
+
+`period` picks a comparison block. Without it, the widget gets the block of the requested period:
+
+```json
+{
+  "url": "/apps/openregister/api/reports/generate",
+  "method": "POST",
+  "params": {
+    "templateId": "<template>",
+    "format": "json",
+    "section": "result",
+    "period": "previous-year",
+    "from": "@workspace.dateFrom",
+    "to": "@workspace.dateTo"
+  },
+  "responsePath": "groups"
+}
+```
+
+A period the section does not have is a 404. A position cannot be combined with a period.
+
 ## The report cache
 
 A json render is kept for 60 seconds per reader, template content and period, so a busy dashboard does not count the report again on every load. The `X-OR-Cache` response header says `hit` or `miss`. Another reader, another period, other parameter values or an edited template always count again.

@@ -20,11 +20,10 @@ namespace OCA\OpenRegister\Tests\Unit\Service\Quality;
 
 use Error;
 use OCA\OpenRegister\Service\Quality\UniqueHintLookup;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 
-/**
- * @covers \OCA\OpenRegister\Service\Quality\UniqueHintLookup
- */
+#[CoversClass(\OCA\OpenRegister\Service\Quality\UniqueHintLookup::class)]
 final class UniqueHintLookupTest extends TestCase {
 
 	public function testTheValueAndReferencesAreCarriedWithoutCoercion(): void {

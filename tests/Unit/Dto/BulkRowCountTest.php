@@ -21,13 +21,13 @@ declare(strict_types=1);
 namespace OCA\OpenRegister\Tests\Unit\Dto;
 
 use OCA\OpenRegister\Dto\BulkRowCount;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 
 /**
  * Rows asked for, minus rows accounted for, minus rows rejected.
- *
- * @covers \OCA\OpenRegister\Dto\BulkRowCount
  */
+#[CoversClass(\OCA\OpenRegister\Dto\BulkRowCount::class)]
 final class BulkRowCountTest extends TestCase {
 	/**
 	 * Every row accounted for or rejected leaves none unaccounted.

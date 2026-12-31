@@ -24,5 +24,17 @@ listed private address is refused with `unsafe_url` exactly as on the network.
   These are written for the tests in the shape DON publishes, not copied from it, so a test that
   depends on DON's exact wording belongs elsewhere.
 
-Still to add: a GGM release subset, schema.org (Person, Thing, Organization and their
-ancestors), an Objecttypen API, an OpenAPI document and a Turtle vocabulary with SHACL shapes.
+- `objecttypen/`: an Objecttypen API (v2) on `objecttypen.example.org`: a listing over two pages,
+  whose second `next` link points at another host and must not be followed, one objecttype and
+  its versions with their `jsonSchema`.
+
+- `openapi/`: an OpenAPI 3 document in YAML on `api.fixture.example.org`, with two object
+  components and one string enum, which the browse leaves out.
+
+- `ggm/`: the SHACL shapes file of the GGM v3.0.0 release, at the raw GitHub URL the `ggm`
+  preset builds for it (served as `text/plain`, as GitHub does), with two node shapes.
+
+- `turtle/`: a Turtle shapes document on `vocab.fixture.example.org`, served as `text/turtle`.
+
+The GGM objecttypes and the `schemaorg` preset need no fixture: both read the snapshot bundled
+with the app, not the network.

@@ -33,6 +33,7 @@ use OCA\OpenRegister\Service\PropertyRbacRules;
 use OCP\IGroupManager;
 use OCP\IUser;
 use OCP\IUserSession;
+use PHPUnit\Framework\Attributes\CoversTrait;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
@@ -40,7 +41,6 @@ use Psr\Log\LoggerInterface;
 /**
  * The port's write check and field-rules read, run through a real PropertyRbacHandler.
  *
- * @covers \OCA\OpenRegister\Service\PropertyRbacPortMethods
  * @uses   \OCA\OpenRegister\Service\PropertyRbacHandler
  * @uses   \OCA\OpenRegister\Service\PropertyRbacCaller
  * @uses   \OCA\OpenRegister\Service\PropertyRbacRules
@@ -54,6 +54,7 @@ use Psr\Log\LoggerInterface;
  * @uses   \OCA\OpenRegister\Kernel\Contracts\AdministratorCheck
  * @uses   \OCA\OpenRegister\Db\Schema
  */
+#[CoversTrait(\OCA\OpenRegister\Service\PropertyRbacPortMethods::class)]
 final class PropertyRbacPortMethodsTest extends TestCase {
 
 	/**

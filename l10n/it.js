@@ -2006,6 +2006,7 @@ OC.L10N.register(
     "Floor Area" : "Superficie utile",
     "Floor area in square meters" : "Superficie in metri quadrati",
     "Flow" : "Flusso",
+    "Flow run history" : "Cronologia delle esecuzioni dei flussi",
     "Flow settings updated" : "Impostazioni del flusso aggiornate",
     "Flow steps" : "Passaggi del flusso",
     "Flows" : "Flussi",
