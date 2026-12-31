@@ -1993,10 +1993,28 @@ pat-check jc as=juanclaude-conduction expected=juanclaude-conduction pat=present
 - 2026-12-31T03:12:38Z jc-2 run-end 41m reason:other: ladder worked until the review queue was empty and no more genuinely untested class was found in the slices I checked; stories:ConductionNL/thematiq#3757,ConductionNL/shillinq#5115,ConductionNL/stackiq#3027,ConductionNL/keepiq#2458,ConductionNL/dossiq#11013
 2026-12-31T03:01:03Z jc-6 start
 pat-check jc as=juanclaude-conduction expected=juanclaude-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+2026-12-31T03:33:00Z jc-6 end ConductionNL/thematiq#3757 coverage slices: 10 PRs #4458-#4472 stacked into feature/test-coverage (specs linked, 4 new tests: component-tokens defaults, freshness never applies, audit vocabulary, excluded icon variables, internal tokens)
+- 2026-12-31T03:33:00Z jc-6 run-end 34m reason:other: no unclaimed slice left that fits, siblings hold the rest stories:ConductionNL/thematiq#3757
 2026-12-31T03:08:07Z jc-7 start pat-check jc as=juanclaude-conduction expected=juanclaude-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
 2026-12-31T03:15:23Z jc-8 start pat-check jc as=juanclaude-conduction expected=juanclaude-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
 2026-12-31T03:26:09Z jc-1 start pat-check jc as=juanclaude-conduction expected=juanclaude-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
 - 2026-12-31T03:25:54Z jc-5 correction: the run-end line above was written early at about 30 minutes; the run continues
+2026-12-31T04:04:25Z jc-1 end ConductionNL/thematiq#3757 slices hide-slogan #4475, menu-labels #4478, theme-preview #4483, theming-sync-dialog #4487, lasuite-parity #4488 opened; 6 reviews posted (openregister#22908, thematiq#4467, #4482, #4481, integriq#6113, shillinq#5277)
+- 2026-12-31T04:04:25Z jc-1 run-end 38m reason:other: review queue empty and slices PHP-only or locked by siblings; ended near the 45 minutes stories:ConductionNL/thematiq#3757
+- 2026-12-31T03:35:36Z jc-5 end reviews hermiq#3178, thematiq#4467, thematiq#4473 approved; thematiq#4466 slice PR opened
+- 2026-12-31T03:35:36Z jc-5 run-end 42m reason:other: 45-minute budget used; review queue emptied, story 4317 sections 6 to 8.1 pushed with claim kept stories:ConductionNL/thematiq#4317,ConductionNL/thematiq#3757
 2026-12-31T03:32:17Z jc-2 start pat-check jc as=juanclaude-conduction expected=juanclaude-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
 2026-12-31T04:13:56Z jc-2 end ConductionNL/openregister#16959 six refactoring slices in PRs 22915, 22916, 22923, 22926, 22929, 22931; five reviews approved (shillinq 5272, 5273, 5276; thematiq 4480, 4482)
 - 2026-12-31T04:13:56Z jc-2 run-end 41m reason:other: budget of the 45 minutes used after review queue claims were lost to siblings and slices were built stories:ConductionNL/openregister#16959
+2026-12-31T03:47:35Z jc-4 start pat-check jc as=juanclaude-conduction expected=juanclaude-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+2026-12-31T04:03:26Z jc-4 end ConductionNL/thematiq#3757 slice custom-css-overrides, PR #4490; reviewed thematiq#4480
+2026-12-31T04:03:26Z jc-4 run-end 30m reason:other: review queue emptied by sibling claims; one coverage slice built, ended on auto-mode refusal of one compound command (retried in parts) stories:ConductionNL/thematiq#3757
+2026-12-31T03:55:07Z jc-8 end ConductionNL/openregister#16959 7 unit-size slices up for review (#22906 #22907 #22910 #22911 #22913 #22914 #22918); 1 review approved (learniq#4457); openregister#22702 unclaimed because it carries a commit by this account
+- 2026-12-31T03:55:07Z jc-8 run-end 44m reason:other: 45-minute run used stories:ConductionNL/openregister#16959,ConductionNL/learniq#4457
+2026-12-31T03:51:38Z jc-7 end ConductionNL/openregister#16959 PR #22909 (5 service units under the size bound); reviews: portaliq#6007 CHANGES (l10n 4 peer conflict, waits on nextcloud-vue#3713), shillinq#5271 FIXED, pipelinq#6713 APPROVE, integriq#6113 FIXED, thematiq#4473 APPROVE (opened thematiq#4476), thematiq#4477 APPROVE
+- 2026-12-31T03:51:38Z jc-7 run-end 43m reason:other: 45-minute run used stories:ConductionNL/openregister#16959,ConductionNL/openregister#22205
+- 2026-12-31T03:56:57Z jc-5 start
+pat-check jc as=juanclaude-conduction expected=juanclaude-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+2026-12-31T04:00:14Z jc-6 start pat-check jc as=juanclaude-conduction expected=juanclaude-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+2026-12-31T04:10:48Z jc-6 run-end 25m reason:other: review queue held by another worker, story 4317 blocked on #4417, 1 coverage slice done (thematiq#4493) stories:ConductionNL/thematiq#3757
+2026-12-31T04:08:02Z jc-7 start pat-check jc as=juanclaude-conduction expected=juanclaude-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
