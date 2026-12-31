@@ -17,7 +17,7 @@
  *
  * @link https://OpenRegister.app
  *
- * @spec openspec/changes/add-archival-annotation-support/tasks.md#task-5
+ * @spec openspec/specs/archival-annotation-vocabulary/spec.md
  */
 
 declare(strict_types=1);
@@ -36,7 +36,7 @@ use OCA\OpenRegister\Service\Archival\AnnotatedRow;
  *
  * A row whose expiry cannot be computed is logged and treated as not due.
  *
- * @spec openspec/changes/add-archival-annotation-support/tasks.md#task-5
+ * @spec openspec/specs/archival-annotation-vocabulary/spec.md
  */
 final class ArchivalRowExpiry {
 
@@ -52,7 +52,7 @@ final class ArchivalRowExpiry {
 	 *
 	 * @param LoggerInterface $logger Logger for rows that are skipped
 	 *
-	 * @spec openspec/changes/add-archival-annotation-support/tasks.md#task-5
+	 * @spec openspec/specs/archival-annotation-vocabulary/spec.md
 	 */
 	public function __construct(
 		private readonly LoggerInterface $logger,
@@ -68,7 +68,7 @@ final class ArchivalRowExpiry {
 	 *
 	 * @return DateTimeImmutable|null
 	 *
-	 * @spec openspec/changes/add-archival-annotation-support/tasks.md#task-5
+	 * @spec openspec/specs/archival-annotation-vocabulary/spec.md
 	 */
 	public function expiryOf(ArchivalSweep $sweep, array $row): ?DateTimeImmutable {
 		$createdAt = $this->createdAtOf(sweep: $sweep, row: $row);

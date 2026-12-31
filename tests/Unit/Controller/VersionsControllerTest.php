@@ -15,7 +15,7 @@
  *
  * @link https://OpenRegister.app
  *
- * @spec openspec/changes/archive/2026-11-30-records-draft-versions
+ * @spec openspec/specs/content-versioning/spec.md
  */
 
 declare(strict_types=1);

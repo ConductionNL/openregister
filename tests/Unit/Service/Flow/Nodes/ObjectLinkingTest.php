@@ -36,15 +36,14 @@ use OCA\OpenRegister\Service\Flow\Nodes\LinkSubjects;
 use OCA\OpenRegister\Service\Flow\Nodes\ObjectLinking;
 use OCP\IL10N;
 use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use RuntimeException;
 
-/**
- * @uses   \OCA\OpenRegister\Service\Flow\Nodes\LinkPorts
- * @uses   \OCA\OpenRegister\Service\Flow\Nodes\LinkSubjects
- * @uses   \OCA\OpenRegister\Service\Flow\Nodes\RelationLink
- */
+#[UsesClass(\OCA\OpenRegister\Service\Flow\Nodes\LinkPorts::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Flow\Nodes\LinkSubjects::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Flow\Nodes\RelationLink::class)]
 #[CoversClass(\OCA\OpenRegister\Service\Flow\Nodes\ObjectLinking::class)]
 final class ObjectLinkingTest extends TestCase {
 

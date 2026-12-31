@@ -30,7 +30,7 @@ use OCA\OpenRegister\Service\Configuration\RateLimiterServiceInterface;
 /**
  * The domain services of the git hub issues API.
  *
- * @spec openspec/changes/add-features-roadmap-menu/tasks.md#task-3
+ * @spec openspec/specs/features-roadmap-menu/spec.md
  */
 final class GitHubIssuesDomain {
 	/**
@@ -41,7 +41,7 @@ final class GitHubIssuesDomain {
 	 * @param GitHubRequestValidatorInterface $validator     Pure-function input validators
 	 * @param RateLimiterServiceInterface     $rateLimiter   Cache-backed rate limiter with fail-closed contract
 	 *
-	 * @spec openspec/changes/add-features-roadmap-menu/tasks.md#task-3
+	 * @spec openspec/specs/features-roadmap-menu/spec.md
 	 */
 	public function __construct(
 		public readonly GitHubIssuesInterface $githubHandler,

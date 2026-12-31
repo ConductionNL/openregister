@@ -7,10 +7,6 @@ declare(strict_types=1);
 
 namespace OCA\OpenRegister\Tests\Unit\Controller;
 
-use OCA\OpenRegister\Files\Controller\Support\FileTextControllerServices;
-use OCA\OpenRegister\Files\Controller\Support\FileTextDomain;
-use OCA\OpenRegister\Files\Controller\Support\FileTextMappers;
-use OCA\OpenRegister\Files\Controller\Support\FileTextPlatform;
 use OCA\OpenRegister\Controller\Support\ControllerSession;
 use OCP\IGroupManager;
 use OCP\IUser;
@@ -42,6 +38,7 @@ use ReflectionClass;
 #[UsesClass(\OCA\OpenRegister\Controller\Support\ControllerSession::class)]
 #[UsesClass(\OCA\OpenRegister\AppInfo\ClassAliasMap::class)]
 #[UsesClass(\OCA\OpenRegister\Files\Controller\Support\FileTextControllerServices::class)]
+#[UsesClass(\OCA\OpenRegister\Controller\Support\SourcesControllerServices::class)]
 class ControllerAdminCheckGoldenTest extends TestCase {
 	private const FIXTURE = __DIR__ . '/fixtures/controller-admin-check-golden.json';
 
@@ -113,25 +110,57 @@ class ControllerAdminCheckGoldenTest extends TestCase {
 			}
 		}
 
-		// A controller that keeps its services bundle (FileTextController) reads the
-		// session through it, so the bundle carries the same session.
-		if ($reflection->hasProperty('services') === true
-			&& (string) $reflection->getProperty('services')->getType() === FileTextControllerServices::class
-		) {
-			$blank = static fn (string $part): object => (new ReflectionClass($part))->newInstanceWithoutConstructor();
-			$reflection->getProperty('services')->setValue(
-				$controller,
-				new FileTextControllerServices(
-					session: $values['session'],
-					mappers: $blank(FileTextMappers::class),
-					domain: $blank(FileTextDomain::class),
-					platform: $blank(FileTextPlatform::class)
-				)
-			);
+		// A controller that keeps its services bundle (FileTextController, SourcesController)
+		// reads the session through it, so the bundle carries the same session; its other
+		// parts are blank, since the admin check reads only the session.
+		$bundle = $reflection->hasProperty('services') === true ? (string) $reflection->getProperty('services')->getType() : null;
+		if ($bundle !== null && $this->takesASession(bundle: $bundle) === true) {
+			$reflection->getProperty('services')->setValue($controller, $this->bundleWithSession(bundle: $bundle, session: $values['session']));
 		}
 
 		$answer = $reflection->getMethod('isCurrentUserAdmin')->invoke($controller);
 		$this->compare(key: $this->dataName(), actual: ['calls' => $this->calls, 'admin' => $answer]);
+	}
+
+	/**
+	 * Whether a controller's services bundle is built with the controller session.
+	 *
+	 * @param string $bundle The bundle's class name.
+	 *
+	 * @return bool True when one of its constructor parameters is a ControllerSession.
+	 */
+	private function takesASession(string $bundle): bool {
+		$constructor = class_exists($bundle) === true ? (new ReflectionClass($bundle))->getConstructor() : null;
+		foreach ($constructor?->getParameters() ?? [] as $parameter) {
+			if ((string) $parameter->getType() === ControllerSession::class) {
+				return true;
+			}
+		}
+
+		return false;
+	}
+
+	/**
+	 * A controller's services bundle that carries the given session, with blank or mocked other parts.
+	 *
+	 * @param class-string      $bundle  The bundle class.
+	 * @param ControllerSession $session The session the controller reads.
+	 *
+	 * @return object The bundle.
+	 */
+	private function bundleWithSession(string $bundle, ControllerSession $session): object {
+		$class = new ReflectionClass($bundle);
+		$parts = [];
+		foreach ($class->getConstructor()->getParameters() as $parameter) {
+			$type = (string) $parameter->getType();
+			$parts[$parameter->getName()] = match (true) {
+				$type === ControllerSession::class => $session,
+				interface_exists($type) === true => $this->createMock($type),
+				default => (new ReflectionClass($type))->newInstanceWithoutConstructor(),
+			};
+		}
+
+		return $class->newInstanceArgs($parts);
 	}
 
 	/**

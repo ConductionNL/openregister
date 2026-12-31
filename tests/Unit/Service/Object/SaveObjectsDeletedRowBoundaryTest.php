@@ -112,7 +112,6 @@ use ReflectionMethod;
 #[UsesClass(\OCA\OpenRegister\Kernel\Contracts\AdministratorCheck::class)]
 #[UsesClass(\OCA\OpenRegister\Service\Rbac\ExplicitRevealRules::class)]
 #[UsesClass(\OCA\OpenRegister\Service\Rbac\NarrowedAuthorization::class)]
-#[UsesClass(\OCA\OpenRegister\Contract\BulkBatchDefaults::class)]
 class SaveObjectsDeletedRowBoundaryTest extends TestCase {
 
 	private const FOREIGN_DELETED = '66666666-6666-6666-6666-666666666666';

@@ -340,7 +340,7 @@ class GitHubHandler implements GitHubClientInterface {
 	 *
 	 * @return array{items: array, hint?: string, github_status?: int, reset_at?: string}
 	 *
-	 * @spec openspec/changes/add-features-roadmap-menu/tasks.md#task-1
+	 * @spec openspec/specs/features-roadmap-menu/spec.md
 	 */
 	#[\Override]
 	public function listIssues(GitHubIssueSelection $selection): array {
@@ -355,7 +355,7 @@ class GitHubHandler implements GitHubClientInterface {
 	 *
 	 * @return array{number: int, html_url: string, state: string, specRef?: string, used_server_pat: bool}
 	 *
-	 * @spec openspec/changes/add-features-roadmap-menu/tasks.md#task-2
+	 * @spec openspec/specs/features-roadmap-menu/spec.md
 	 */
 	#[\Override]
 	public function createIssue(GitHubIssueSubmission $submission, GitHubIssueText $text): array {

@@ -30,17 +30,19 @@ use OCP\IL10N;
 use OCP\IUser;
 use OCP\IUserSession;
 use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 
 /**
- * @uses   \OCA\OpenRegister\Controller\Support\ConsumersControllerServices
- * @uses   \OCA\OpenRegister\Service\Rbac\TokenGrantIssue
- * @uses   \OCA\OpenRegister\Service\Rbac\TokenGrantRenewals
- * @uses   \OCA\OpenRegister\Db\Consumer
  *
  * @spec openspec/specs/auth-system/spec.md#requirement-a-token-carries-a-required-end-date-and-is-warned-before-it-lapses-req-sat-003
  */
+#[UsesClass(\OCA\OpenRegister\AppInfo\ClassAliasMap::class)]
+#[UsesClass(\OCA\OpenRegister\Controller\Support\ConsumersControllerServices::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Rbac\TokenGrantIssue::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Rbac\TokenGrantRenewals::class)]
+#[UsesClass(\OCA\OpenRegister\Db\Consumer::class)]
 #[CoversClass(\OCA\OpenRegister\Controller\Support\ConsumerTokenGrants::class)]
 final class ConsumerTokenGrantsTest extends TestCase {
 

@@ -78,7 +78,7 @@ final class FlowEngineRegistrationListenerTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/visual-flow-builder/tasks.md
+	 * @spec openspec/specs/integration-flow/spec.md
 	 */
 	#[RunInSeparateProcess]
 	public function testRegisteringTheOperationQueuesTheFlowNameInput(): void {

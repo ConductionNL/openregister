@@ -193,7 +193,7 @@ final class InstanceSetLoaderTest extends TestCase {
 	/**
 	 * An object without a slug, which the configuration import leaves alone, is saved by its uuid; a failed save is named.
 	 *
-	 * @spec openspec/changes/archive/2026-12-05-exchange-encrypted-instance-export/tasks.md
+	 * @spec openspec/specs/data-import-export/spec.md
 	 */
 	public function testAnObjectWithoutASlugIsSavedByItsUuid(): void {
 		$set = [
