@@ -1579,3 +1579,4 @@ pat-check jc as=juanclaude-conduction expected=juanclaude-conduction pat=present
 2026-12-31T16:00:57Z jc-6 start pat-check jc as=juanclaude-conduction expected=juanclaude-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL config skill:yes reviewskill:yes
 2026-12-31T16:13:37Z jc-6 end ConductionNL/integriq#5865 approved (28d3eff8); humaniq#2229 promotion left (new red PHPUnit/phpmd); shillinq#5115 note posted
 - 2026-12-31T16:13:37Z jc-6 run-end 16m reason:other: review queue empty after claims lost to siblings; priority-1 story waits on main CI, other ready stories blocked or saturated stories:ConductionNL/integriq#5865,ConductionNL/shillinq#5115
+- 2026-12-31T16:27:54Z jc-6 run-end update: humaniq#2229 stays red (LeaveBalanceProjectionGoldenTest, phpmd), commented, unclaimed
