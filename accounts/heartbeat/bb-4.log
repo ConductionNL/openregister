@@ -1968,3 +1968,4 @@ pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=prese
 2026-12-31T02:05:12Z bb-4 start pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
 - 2026-12-31T02:13:55Z bb-4 end ConductionNL/versioniq#1207 slice InstallFinalizer, PR versioniq#1576
 - 2026-12-31T02:13:55Z bb-4 run-end 60m reason:other: one coverage slice opened (versioniq#1576), review queue empty for my account, learniq#3997 on hold for nextcloud-vue#3713 stories:ConductionNL/versioniq#1207
+2026-12-31T04:05:58Z bb-4 start pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL

@@ -392,3 +392,6 @@ pat-check jc as=juanclaude-conduction expected=juanclaude-conduction pat=present
 - 2026-12-30T21:04:13Z jc-3 progress: reviews posted launchpad#5320 CHANGES, openregister#22721 #22725 #22726, hydra#998, decidiq#3630 #11112 #11113, pipelinq#6698 APPROVE
 - 2026-12-30T21:19:44Z jc-3 end reviews: launchpad#5320 CHANGES (PHPUnit risky), launchpad#5272 FIXED, openregister#22721 #22725 #22726, hydra#998, decidiq#3629 #3630 #11112 #11113, pipelinq#6698 APPROVE
 - 2026-12-30T21:19:44Z jc-3 run-end 41m reason:other: review queue empty after 11 reviews, no story slice fit the time left stories:ConductionNL/openregister#22672 (PR 22690 approved, waits for merge)
+2026-12-31T03:40:02Z jc-3 start pat-check jc as=juanclaude-conduction expected=juanclaude-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+2026-12-31T04:09:58Z jc-3 end ConductionNL/openregister#16959 six unit-size slices as PRs #22917 #22920 #22921 #22924 #22925 #22927 #22928 into feature/refactoring; reviews: integriq#6117 APPROVE; openregister#22702 promotion review was refused by the session safety check and unclaimed
+- 2026-12-31T04:09:58Z jc-3 run-end 37m reason:other: one review refused by the safety check, then unit-size slices done; stories:ConductionNL/openregister#16959
