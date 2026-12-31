@@ -7581,6 +7581,7 @@ Service/Credential/BrokerCallPath.php,,Service,,,,,Integrations
 Service/Credential/InjectableAdmission.php,,Service,,,,,Integrations
 Kernel/Contracts/Notifications/OutboundMessage.php,,Kernel,,,,,Notifications
 Kernel/Contracts/Notifications/MessageDispatcherInterface.php,,Kernel,,,,,Notifications
+Notifications/Service/Notification/SmsRequest.php,,Notifications,,,,,Notifications
 Service/Shacl/Constraint/ConstraintInput.php,,Service,,,,,Core
 Service/Shacl/Constraint/ValueNodes.php,,Service,,,,,Core
 Service/Shacl/PathCompiler.php,,Service,,,,,Core

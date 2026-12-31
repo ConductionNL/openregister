@@ -21,6 +21,7 @@ declare(strict_types=1);
 namespace OCA\OpenRegister\Tests\Unit\Notifications\Service\Notification;
 
 use OCA\OpenRegister\Notifications\Service\Notification\SmsMessage;
+use OCA\OpenRegister\Notifications\Service\Notification\SmsRequest;
 use OCA\OpenRegister\Notifications\Service\Notification\SmsSender;
 use OCA\OpenRegister\Kernel\Contracts\Notifications\MessageDispatcherInterface;
 use OCA\OpenRegister\Kernel\Contracts\Notifications\OutboundMessage;
@@ -35,6 +36,7 @@ use Psr\Log\LoggerInterface;
  */
 #[CoversClass(\OCA\OpenRegister\Notifications\Service\Notification\SmsSender::class)]
 #[UsesClass(\OCA\OpenRegister\Notifications\Service\Notification\SmsMessage::class)]
+#[UsesClass(SmsRequest::class)]
 final class SmsSenderTest extends TestCase {
 
 	/** @var MessageDispatcherInterface&MockObject */
@@ -68,7 +70,7 @@ final class SmsSenderTest extends TestCase {
 			)
 			->willReturn(['status' => 'sent', 'source' => 'messagebird-sms', 'response' => []]);
 
-		$this->assertSame(expected: SmsSender::OUTCOME_DISPATCHED, actual: $this->sender->send(source: 'messagebird-sms', phone: '+31612345678', text: 'Calamity'));
+		$this->assertSame(expected: SmsSender::OUTCOME_DISPATCHED, actual: $this->sender->send(sms: new SmsRequest(source: 'messagebird-sms', phone: '+31612345678', text: 'Calamity')));
 	}//end testASmsGoesOutThroughTheNamedSource()
 
 	/**
@@ -81,7 +83,7 @@ final class SmsSenderTest extends TestCase {
 		$this->dispatcher->expects($this->never())->method('dispatch');
 		$this->logger->expects($this->once())->method('info');
 
-		$this->assertSame(expected: SmsSender::OUTCOME_SKIPPED, actual: $this->sender->send(source: 'cmcom-sms', phone: ' ', text: 'Calamity'));
+		$this->assertSame(expected: SmsSender::OUTCOME_SKIPPED, actual: $this->sender->send(sms: new SmsRequest(source: 'cmcom-sms', phone: ' ', text: 'Calamity')));
 	}//end testAnEmptyNumberIsSkippedNotFailed()
 
 	/**
@@ -94,7 +96,7 @@ final class SmsSenderTest extends TestCase {
 		$this->dispatcher->expects($this->never())->method('dispatch');
 		$this->logger->expects($this->once())->method('warning');
 
-		$this->assertSame(expected: SmsSender::OUTCOME_SKIPPED, actual: $this->sender->send(source: 'twilio-sms', phone: '+31612345678', text: 'Calamity'));
+		$this->assertSame(expected: SmsSender::OUTCOME_SKIPPED, actual: $this->sender->send(sms: new SmsRequest(source: 'twilio-sms', phone: '+31612345678', text: 'Calamity')));
 	}//end testAnIncompleteSourceIsSkipped()
 
 	/**
@@ -107,6 +109,6 @@ final class SmsSenderTest extends TestCase {
 		$this->dispatcher->method('dispatch')->willReturn(['unavailable' => true, 'cause' => 'upstream-service-down']);
 		$this->logger->expects($this->once())->method('warning');
 
-		$this->assertSame(expected: SmsSender::OUTCOME_FAILED, actual: $this->sender->send(source: 'cmcom-sms', phone: '+31612345678', text: 'Calamity'));
+		$this->assertSame(expected: SmsSender::OUTCOME_FAILED, actual: $this->sender->send(sms: new SmsRequest(source: 'cmcom-sms', phone: '+31612345678', text: 'Calamity')));
 	}//end testAnUnavailableSourceFails()
 }//end class

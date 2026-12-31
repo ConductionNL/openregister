@@ -168,18 +168,13 @@ final class ReportPeriod {
 	 */
 	public function previousPeriod(): self {
 		if ($this->isHours() === true) {
-			$start = new DateTimeImmutable((string)$this->fromMoment);
-			$hours = (int)(((new DateTimeImmutable((string)$this->toMoment))->getTimestamp() - $start->getTimestamp()) / 3600);
-			return self::lastHours(end: $start, hours: $hours);
+			return $this->previousHours();
 		}
 
 		$start = new DateTimeImmutable($this->from);
-		$end = new DateTimeImmutable($this->to);
+		$end   = new DateTimeImmutable($this->to);
 		if ($start->format('d') === '01' && $this->to === $end->format('Y-m-t')) {
-			$months = ((((int)$end->format('Y') - (int)$start->format('Y')) * 12) + (int)$end->format('n') - (int)$start->format('n') + 1);
-			$first = $start->modify(sprintf('-%d months', $months));
-
-			return new self(from: $first->format('Y-m-d'), to: $start->modify('-1 day')->format('Y-m-d'));
+			return self::monthsBefore(start: $start, end: $end);
 		}
 
 		$days = ((int)$start->diff($end)->days + 1);
@@ -189,6 +184,32 @@ final class ReportPeriod {
 			to: $start->modify('-1 day')->format('Y-m-d')
 		);
 	}//end previousPeriod()
+
+	/**
+	 * The window of as many hours that ends where this hours window starts.
+	 *
+	 * @return self
+	 */
+	private function previousHours(): self {
+		$start = new DateTimeImmutable((string)$this->fromMoment);
+		$hours = (int)(((new DateTimeImmutable((string)$this->toMoment))->getTimestamp() - $start->getTimestamp()) / 3600);
+		return self::lastHours(end: $start, hours: $hours);
+	}//end previousHours()
+
+	/**
+	 * The same number of whole months, ending the day before a whole-month period starts.
+	 *
+	 * @param DateTimeImmutable $start The first day of the period, the first of a month.
+	 * @param DateTimeImmutable $end   The last day of the period, the last of a month.
+	 *
+	 * @return self
+	 */
+	private static function monthsBefore(DateTimeImmutable $start, DateTimeImmutable $end): self {
+		$months = ((((int)$end->format('Y') - (int)$start->format('Y')) * 12) + (int)$end->format('n') - (int)$start->format('n') + 1);
+		$first  = $start->modify(sprintf('-%d months', $months));
+
+		return new self(from: $first->format('Y-m-d'), to: $start->modify('-1 day')->format('Y-m-d'));
+	}//end monthsBefore()
 
 	/**
 	 * This period and the same days in the years before it, oldest first.

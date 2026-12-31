@@ -9966,6 +9966,8 @@ deptrac:
         - type: directory
           value: 'lib/Notifications/Service/Notification/SmsMessage[.]php$'
         - type: directory
+          value: 'lib/Notifications/Service/Notification/SmsRequest[.]php$'
+        - type: directory
           value: 'lib/Notifications/Service/Notification/SmsSender[.]php$'
         - type: directory
           value: 'lib/Notifications/Service/Notification/SystemEntityChange[.]php$'
