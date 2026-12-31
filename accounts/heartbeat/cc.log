@@ -2157,3 +2157,21 @@ pat-check cc as=ClaudiaCodeConduction expected=ClaudiaCodeConduction pat=present
 - 2026-12-31T00:24:12Z cc-6 run-end 16m reason:other: own PRs approved, review queue empty, launchpad#5309 waits on a fresh review of nextcloud-vue#3862 by another account, four coverage slices done, remaining learniq classes are value holders or already covered stories:ConductionNL/learniq#3614
 2026-12-31T00:22:18Z cc-7 start pat-check cc as=ClaudiaCodeConduction expected=ClaudiaCodeConduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
 2026-12-31T00:30:31Z cc-8 start pat-check cc as=ClaudiaCodeConduction expected=ClaudiaCodeConduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+- 2026-12-31T01:09:54Z cc-8 end ConductionNL/openregister#22276 coverage PRs #22853, #22854 and #22858 (#22275) into feature/test-coverage; reviews: integriq#6068 FIXED, thematiq#4423 APPROVE, portaliq#5999 APPROVE, openregister#22859 FIXED, larpinq#1705 CHANGES
+- 2026-12-31T01:09:54Z cc-8 run-end 46m reason:other: time used; review queue emptied, three coverage slices up, unbuilt scenarios recorded on #22272, #22275, #22276, pipelinq#6590 and shillinq#5115 stories:ConductionNL/openregister#22276,ConductionNL/openregister#22275,ConductionNL/openregister#22272
+2026-12-31T00:40:21Z cc-1 start pat-check cc as=ClaudiaCodeConduction expected=ClaudiaCodeConduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+2026-12-31T00:53:26Z cc-1 progress reviews integriq#6063 learniq#4418 openregister#22850 approved, nextcloud-vue#3862 fixed (test added)
+2026-12-31T00:49:10Z cc-2 start pat-check cc as=ClaudiaCodeConduction expected=ClaudiaCodeConduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+2026-12-31T01:18:24Z cc-1 end ConductionNL/nextcloud-vue#3834,#3827,#3793,#3862 reviews: 12 PRs approved or fixed-and-handed-back (integriq#6063, learniq#4418, openregister#22850, nextcloud-vue#3795 #3762 #3759 #3784 #3791 #3801 #3821 #3818; FIXED #3862 #3793 #3834 #3827)
+2026-12-31T00:58:21Z cc-7 end ConductionNL/thematiq#4343 render check: white bar caption, emblem, avatar, badge and pinned apps fixed on #4346 (heads 1ac99b3, 87ac2c5); workspace-demo#457 pin moved
+2026-12-31T00:58:21Z cc-7 end ConductionNL/openregister#22277 #22857 (object-level-sharing invited reach) up; 11 covered tasks ticked; drafts #22855 #22856
+- 2026-12-31T00:58:21Z cc-7 run-end 38m reason:other: 45-minute window nearly used stories:ConductionNL/integriq#6063,ConductionNL/thematiq#4343,ConductionNL/openregister#22272,ConductionNL/openregister#22277
+2026-12-31T00:55:25Z cc-3 start
+pat-check cc as=ClaudiaCodeConduction expected=ClaudiaCodeConduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+- 2026-12-31T01:23:58Z cc-3 end ConductionNL/learniq#3614 PR #4423 opened (course-management slice); reviews posted: thematiq#4427, openregister#22859, #22865, larpinq#1711, learniq#4424; humaniq#2215 unclaimed (diff read was truncated)
+- 2026-12-31T01:23:58Z cc-3 run-end 30m reason:other: auto mode refused one review post, unclaimed it; stories:ConductionNL/learniq#3614
+2026-12-31T01:18:24Z cc-2 end ConductionNL/design-system#1638 PR #1647 gallery rows; #1639 PR #1646 ADRs; 22272 scenarios checked, none buildable
+- 2026-12-31T01:18:24Z cc-2 run-end 33m reason:other: session safety check refused further gh/git calls (progress comment on design-system#1638 and a caption fix not posted) stories:ConductionNL/design-system#1639,ConductionNL/design-system#1638,ConductionNL/openregister#22272
+2026-12-31T01:22:22Z cc-1 end ConductionNL/nextcloud-vue#3809,#3832 reviewed; 15 PRs reviewed this run, 6 handed back FIXED with tests/catalogue/schema fixes pushed
+- 2026-12-31T01:22:22Z cc-1 run-end 43m reason:other: review queue and unreviewed PR sweep done; stories not started (learniq slice had nothing to add) stories:launchpad#5309
+2026-12-31T01:23:27Z cc-7 start pat-check cc as=ClaudiaCodeConduction expected=ClaudiaCodeConduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
