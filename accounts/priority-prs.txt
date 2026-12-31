@@ -4,14 +4,11 @@ ConductionNL/openregister#23153  # snapshot promotion (Ruben 30 Dec): review by 
 ConductionNL/openregister#23150  # snapshot promotion (Ruben 30 Dec): review by its parts with promo-check
 ConductionNL/filinq#3480  # snapshot promotion (Ruben 30 Dec): review by its parts with promo-check
 ConductionNL/launchpad#5362  # snapshot promotion (Ruben 30 Dec): review by its parts with promo-check
-ConductionNL/shillinq#5383  # snapshot promotion (Ruben 30 Dec): review by its parts with promo-check
-ConductionNL/learniq#4541  # snapshot promotion (Ruben 30 Dec): review by its parts with promo-check
-ConductionNL/buildiq#2944  # snapshot promotion (Ruben 30 Dec): review by its parts with promo-check
-ConductionNL/humaniq#2228  # snapshot promotion (Ruben 30 Dec): review by its parts with promo-check
+ConductionNL/keepiq#3230  # snapshot promotion (Ruben 30 Dec): review by its parts with promo-check
+ConductionNL/humaniq#2229  # snapshot promotion (Ruben 30 Dec): review by its parts with promo-check
 ConductionNL/filinq#3450  # dependabot (Ruben 30 Dec: Dependabot PRs ride along)
 ConductionNL/pipelinq#6540  # dependabot (Ruben 30 Dec: Dependabot PRs ride along)
 ConductionNL/pipelinq#6538  # dependabot (Ruben 30 Dec: Dependabot PRs ride along)
-ConductionNL/stackiq#3580  # dependabot (Ruben 30 Dec: Dependabot PRs ride along)
 ConductionNL/planninq#1948  # dependabot (Ruben 30 Dec: Dependabot PRs ride along)
 ConductionNL/versioniq#1325  # dependabot (Ruben 30 Dec: Dependabot PRs ride along)
 ConductionNL/versioniq#1239  # dependabot (Ruben 30 Dec: Dependabot PRs ride along)
@@ -19,7 +16,6 @@ ConductionNL/launchpad#4682  # dependabot (Ruben 30 Dec: Dependabot PRs ride alo
 ConductionNL/pipelinq#5507  # dependabot (Ruben 30 Dec: Dependabot PRs ride along)
 ConductionNL/opencatalogi#3844  # dependabot (Ruben 30 Dec: Dependabot PRs ride along)
 ConductionNL/thematiq#3699  # dependabot (Ruben 30 Dec: Dependabot PRs ride along)
-ConductionNL/stackiq#2929  # dependabot (Ruben 30 Dec: Dependabot PRs ride along)
 ConductionNL/openregister#16610  # dependabot (Ruben 30 Dec: Dependabot PRs ride along)
 ConductionNL/learniq#3533  # dependabot (Ruben 30 Dec: Dependabot PRs ride along)
 ConductionNL/keepiq#2285  # dependabot (Ruben 30 Dec: Dependabot PRs ride along)
