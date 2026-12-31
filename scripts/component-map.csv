@@ -3311,6 +3311,7 @@ Service/Import/Provenance.php,55,Service,Configuration,Configuration/Service/Imp
 Service/Import/SourceRowReader.php,138,Service,Configuration,Configuration/Service/Import/SourceRowReader.php,0,,Configuration
 Service/ImportService.php,1197,Service,Configuration,Configuration/Service/ImportService.php,0,,Configuration
 Service/Integration/PromotionIntegrationRows.php,,Service,,,,,Integrations
+Service/Integration/IdempotencyReservation.php,,Service,,,,,Integrations
 Service/Integration/IntegrationCreateRequest.php,,Service,,,,,Integrations
 Service/Integration/AbstractIntegrationProvider.php,51,Service,Integrations,Integrations/Service/Integration/AbstractIntegrationProvider.php,7,418,Integrations
 Service/Integration/ActivityFeedCriteria.php,,Service,,,,,Integrations
@@ -5429,7 +5430,7 @@ Service/ActionRightsCatalogue.php,144,Service,Platform,Platform/Service/ActionRi
 Service/ActionRightsCatalogueInterface.php,62,Service,Platform,Platform/Service/ActionRightsCatalogueInterface.php,0,,Platform
 Service/Flow/FlowDocumentEdit.php,22,Service,Flows,Flows/Service/Flow/FlowDocumentEdit.php,0,,Processes
 Service/Flow/FlowNodeRightsGuard.php,302,Service,Flows,Flows/Service/Flow/FlowNodeRightsGuard.php,0,,Processes
-Service/Flow/FlowNodeRightsGuardInterface.php,101,Service,Flows,Flows/Service/Flow/FlowNodeRightsGuardInterface.php,0,,Processes
+Kernel/Contracts/Processes/FlowNodeRightsGuardInterface.php,101,Kernel,,,0,,Processes
 Service/Flow/FlowNodeRightRefused.php,66,Service,Flows,Flows/Service/Flow/FlowNodeRightRefused.php,0,,Processes
 Service/Flow/IFlowNodeRequiresRight.php,69,Service,Flows,Flows/Service/Flow/IFlowNodeRequiresRight.php,0,,Processes
 Repair/InitializeFlowNodeRights.php,88,Repair,Platform,Platform/Repair/InitializeFlowNodeRights.php,0,,Platform
