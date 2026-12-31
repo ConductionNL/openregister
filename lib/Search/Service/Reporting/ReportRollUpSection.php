@@ -23,6 +23,7 @@ declare(strict_types=1);
 namespace OCA\OpenRegister\Search\Service\Reporting;
 
 use InvalidArgumentException;
+use OCP\IL10N;
 
 /**
  * The tree side of a `rollUp` section: reads its nodes with the caller's
@@ -36,9 +37,11 @@ class ReportRollUpSection {
 	 * Wire the reader.
 	 *
 	 * @param ReportRowReader $reader Reads the tree's nodes with the caller's rights.
+	 * @param IL10N           $l10n   Translates the caption of the group without a value.
 	 */
 	public function __construct(
 		private readonly ReportRowReader $reader,
+		private readonly IL10N $l10n,
 	) {
 	}//end __construct()
 
@@ -65,6 +68,7 @@ class ReportRollUpSection {
 		}
 
 		self::assertSign(rollUp: $rollUp);
+		self::assertTextOptions(rollUp: $rollUp);
 
 		if (self::shapesGroups(section: $section) === true) {
 			throw new InvalidArgumentException('A `rollUp` section cannot also have `columnBy` or `minGroupSize`');
@@ -87,6 +91,23 @@ class ReportRollUpSection {
 			throw new InvalidArgumentException('A `rollUp` `sign` MUST be 1 or -1');
 		}
 	}//end assertSign()
+
+	/**
+	 * Refuse a `parent`, `label` or `totalLabel` that is set but not a string, naming the option.
+	 *
+	 * @param array<string, mixed> $rollUp The `rollUp` block.
+	 *
+	 * @return void
+	 *
+	 * @throws InvalidArgumentException When one of them is not a string.
+	 */
+	private static function assertTextOptions(array $rollUp): void {
+		foreach (['parent', 'label', 'totalLabel'] as $option) {
+			if (isset($rollUp[$option]) === true && is_string($rollUp[$option]) === false) {
+				throw new InvalidArgumentException(sprintf('A `rollUp` option `%s` MUST be a string', $option));
+			}
+		}
+	}//end assertTextOptions()
 
 	/**
 	 * Whether a `rollUp` block is an object that names a non-empty node property `key`.
@@ -131,13 +152,49 @@ class ReportRollUpSection {
 			$amounts[(string)($group['key'] ?? '')] = $group['value'] ?? null;
 		}
 
-		$options = ['sign' => ($rollUp['sign'] ?? 1), 'signs' => ($rollUp['signs'] ?? []), 'depth' => ($rollUp['depth'] ?? null)];
-		if (is_array($options['signs']) === false) {
-			$options['signs'] = [];
+		$nodes = $this->nodes(source: $request['source'], rollUp: $rollUp);
+		$rows  = ReportRollUp::rows(tree: ['nodes' => $nodes, 'amounts' => $amounts], options: self::optionsOf(rollUp: $rollUp));
+
+		return $this->captioned(rows: $rows, totalLabel: (string)($rollUp['totalLabel'] ?? $this->l10n->t('Total')));
+	}//end rows()
+
+	/**
+	 * The roll-up options: the node sign, the sign rules (an object, else none) and the depth limit.
+	 *
+	 * @param array<string, mixed> $rollUp The `rollUp` block.
+	 *
+	 * @return array{sign: mixed, signs: array<string, mixed>, depth: mixed}
+	 */
+	private static function optionsOf(array $rollUp): array {
+		$signs = ($rollUp['signs'] ?? []);
+		if (is_array($signs) === false) {
+			$signs = [];
 		}
 
-		return ReportRollUp::rows(tree: ['nodes' => $this->nodes(source: $request['source'], rollUp: $rollUp), 'amounts' => $amounts], options: $options);
-	}//end rows()
+		return ['sign' => ($rollUp['sign'] ?? 1), 'signs' => $signs, 'depth' => ($rollUp['depth'] ?? null)];
+	}//end optionsOf()
+
+	/**
+	 * The rows with their translated captions: the total row's and the root for amounts without a group value.
+	 *
+	 * @param list<array{key: string, label: string, level: int, value: float}> $rows       The roll-up rows.
+	 * @param string                                                            $totalLabel The total row's caption.
+	 *
+	 * @return list<array{key: string, label: string, level: int, value: float}>
+	 */
+	private function captioned(array $rows, string $totalLabel): array {
+		foreach ($rows as $at => $row) {
+			if ($row['level'] === 0) {
+				// The total row's caption is the template's own, else the translated default.
+				$rows[$at]['label'] = $totalLabel;
+			} else if ($row['key'] === '') {
+				// Amounts booked on objects without a value for the group-by property.
+				$rows[$at]['label'] = $this->l10n->t('(no value)');
+			}
+		}
+
+		return $rows;
+	}//end captioned()
 
 	/**
 	 * The tree's nodes as `{key, parent, label}`, read with the caller's rights.
