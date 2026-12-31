@@ -120,6 +120,11 @@ final class ImportedSchemaTablesTest extends TestCase
 		$this->assertSame(expected: [7, 8], actual: $ensured);
 	}//end testEveryOwningRegisterGetsTheSchemaTable()
 
+	/**
+	 * The remembered column check goes before the table is ensured.
+	 *
+	 * @return void
+	 */
 	public function testARememberedColumnCheckIsForgottenBeforeTheTableIsEnsured(): void {
 		$schema = $this->schema(id: 41);
 		$this->registers->method('getAllRegisterIdsWithSchema')->willReturn([7]);
@@ -140,7 +145,7 @@ final class ImportedSchemaTablesTest extends TestCase
 
 		$this->tables->reconcile(schemas: [$schema]);
 
-		$this->assertSame(['forget', 'ensure'], $calls, 'the remembered check goes first, so the columns are verified again');
+		$this->assertSame(expected: ['forget', 'ensure'], actual: $calls, message: 'the remembered check goes first, so the columns are verified again');
 	}//end testARememberedColumnCheckIsForgottenBeforeTheTableIsEnsured()
 
 	public function testEntriesThatAreNotStoredSchemasAreSkipped(): void {
