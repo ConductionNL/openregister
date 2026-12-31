@@ -1957,24 +1957,40 @@ class MergeService implements ObjectMergerInterface {
 
 		$choices = [];
 		foreach ($this->offerableProperties(pair: $pair) as $property) {
-			$fromResolver       = array_key_exists($property, $goldenRecord);
-			$proposed     = ($intoData[$property] ?? null);
-			$proposedFrom = 'into';
-			if ($fromResolver === true) {
-				$proposed     = $goldenRecord[$property];
-				$proposedFrom = 'resolver';
-			}
-
-			$choices[$property] = [
-				'from' => ($fromData[$property] ?? null),
-				'into' => ($intoData[$property] ?? null),
-				'proposed' => $proposed,
-				'proposedFrom' => $proposedFrom,
-			];
+			$choices[$property] = self::choiceFor(
+				property: $property,
+				data: ['from' => $fromData, 'into' => $intoData],
+				goldenRecord: $goldenRecord
+			);
 		}
 
 		return $choices;
 	}//end fieldChoices()
+
+	/**
+	 * One property's choice: both values and the one proposed, from the resolver when it computed one.
+	 *
+	 * @param string                                             $property     The property.
+	 * @param array{from: array<string, mixed>, into: array<string, mixed>} $data         Both objects' payloads.
+	 * @param array<string, mixed>                               $goldenRecord The resolver's computed record.
+	 *
+	 * @return array{from: mixed, into: mixed, proposed: mixed, proposedFrom: string} The choice.
+	 */
+	private static function choiceFor(string $property, array $data, array $goldenRecord): array {
+		$proposed     = ($data['into'][$property] ?? null);
+		$proposedFrom = 'into';
+		if (array_key_exists($property, $goldenRecord) === true) {
+			$proposed     = $goldenRecord[$property];
+			$proposedFrom = 'resolver';
+		}
+
+		return [
+			'from'         => ($data['from'][$property] ?? null),
+			'into'         => ($data['into'][$property] ?? null),
+			'proposed'     => $proposed,
+			'proposedFrom' => $proposedFrom,
+		];
+	}//end choiceFor()
 
 	/**
 	 * The payload keys of either object a reviewer is offered a choice for, sorted.
