@@ -239,7 +239,7 @@ class DocumentExtractor {
 	 *
 	 * @return DocumentStructure|null
 	 */
-	private function withContent(DocumentRead $read, ?array $structure): ?array {
+	private function withContent(DocumentRead $read, array|null $structure): array|null {
 		if ($structure === null || ($structure['title'] === '' && $structure['sections'] === [])) {
 			$this->logger->warning(
 				message: '[DocumentExtractor] Document holds no readable content',

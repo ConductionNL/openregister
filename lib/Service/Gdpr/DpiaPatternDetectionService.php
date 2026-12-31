@@ -31,7 +31,7 @@
  *
  * @link https://OpenRegister.app
  *
- * @spec openspec/changes/dsar-escalation-and-dpia/specs/dsar-dpia-detection/spec.md
+ * @spec openspec/specs/dsar-dpia-detection/spec.md
  */
 
 declare(strict_types=1);
@@ -43,7 +43,7 @@ use DateTimeImmutable;
 /**
  * Group + threshold DSAR cases for DPIA pattern detection.
  *
- * @spec openspec/changes/dsar-escalation-and-dpia/specs/dsar-dpia-detection/spec.md
+ * @spec openspec/specs/dsar-dpia-detection/spec.md
  *   (Requirement: DPIA pattern detection over DSAR cases)
  */
 class DpiaPatternDetectionService implements DpiaPatternDetectorInterface {
@@ -85,7 +85,7 @@ class DpiaPatternDetectionService implements DpiaPatternDetectorInterface {
 	 *
 	 * @return array<int, array{key: string, count: int, caseUuids: array<int, string>, unflaggedUuids: array<int, string>}> Triggering groups.
 	 *
-	 * @spec openspec/changes/dsar-escalation-and-dpia/specs/dsar-dpia-detection/spec.md
+	 * @spec openspec/specs/dsar-dpia-detection/spec.md
 	 *   (Scenario: Threshold crossing flags the group)
 	 */
 	#[\Override]
@@ -135,7 +135,7 @@ class DpiaPatternDetectionService implements DpiaPatternDetectorInterface {
 	 *
 	 * @return string The composite group key (`field=value|field=value`).
 	 *
-	 * @spec openspec/changes/dsar-escalation-and-dpia/specs/dsar-dpia-detection/spec.md
+	 * @spec openspec/specs/dsar-dpia-detection/spec.md
 	 *   (Requirement: DPIA pattern detection over DSAR cases)
 	 */
 	public function groupKey(array $case, array $groupBy): string {
@@ -157,7 +157,7 @@ class DpiaPatternDetectionService implements DpiaPatternDetectorInterface {
 	 *
 	 * @return string The normalised value.
 	 *
-	 * @spec openspec/changes/dsar-escalation-and-dpia/specs/dsar-dpia-detection/spec.md
+	 * @spec openspec/specs/dsar-dpia-detection/spec.md
 	 *   (Requirement: DPIA pattern detection over DSAR cases)
 	 */
 	public function normalise(mixed $value): string {

@@ -15,13 +15,13 @@ namespace OCA\OpenRegister\Tests\Unit\Service\Flow;
 
 use OCA\OpenRegister\Kernel\Contracts\Notifications\MessageAudienceInterface;
 use OCA\OpenRegister\Service\Flow\FlowRecipientEntries;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 
-/**
- * @covers \OCA\OpenRegister\Service\Flow\FlowRecipientEntries
- * @uses \OCA\OpenRegister\AppInfo\ClassAliasMap
- * @uses \OCA\OpenRegister\Service\Flow\FlowScalarText
- */
+#[CoversClass(\OCA\OpenRegister\Service\Flow\FlowRecipientEntries::class)]
+#[UsesClass(\OCA\OpenRegister\AppInfo\ClassAliasMap::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Flow\FlowScalarText::class)]
 final class FlowRecipientEntriesTest extends TestCase {
 
 	/**

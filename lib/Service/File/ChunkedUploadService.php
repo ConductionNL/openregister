@@ -81,6 +81,13 @@ class ChunkedUploadService {
 	private ?IAppData $appData = null;
 
 	/**
+	 * Checks what an upload declares about its file. It holds no state, so the service builds it itself.
+	 *
+	 * @var UploadDeclarationReader
+	 */
+	private readonly UploadDeclarationReader $declarations;
+
+	/**
 	 * Constructor.
 	 *
 	 * @param ChunkedUploadStorage $storage The sessions table, the app data store, the part size and lifetime, and the clock.
@@ -92,6 +99,7 @@ class ChunkedUploadService {
 		private readonly ChunkedUploadOutput $output,
 		private readonly LoggerInterface $logger,
 	) {
+		$this->declarations = new UploadDeclarationReader();
 	}//end __construct()
 
 	/**
@@ -107,7 +115,7 @@ class ChunkedUploadService {
 	 * @spec openspec/changes/archive/2026-12-05-large-file-handling/tasks.md#task-2-1
 	 */
 	public function open(UploadCaller $caller, array $declared): array {
-		$session = $this->newSession(caller: $caller, declaration: $this->declaration(declared: $declared));
+		$session = $this->newSession(caller: $caller, declaration: $this->declarations->check(declared: $declared));
 		$this->storage->sessions->insert($session);
 
 		return $this->plan(session: $session);
@@ -130,18 +138,27 @@ class ChunkedUploadService {
 	 */
 	public function sessionFor(string $uploadId, UploadCaller $caller): UploadSession {
 		$session = $this->storage->sessions->findByUploadId(uploadId: $uploadId);
-		$objectIds = [(string) $caller->object->getUuid(), (string) $caller->object->getId()];
-		if ($session === null
-			|| $caller->userId === ''
-			|| hash_equals($session->getUserId(), $caller->userId) === false
-			|| in_array($session->getObjectUuid(), $objectIds, true) === false
-			|| $this->isExpired(session: $session) === true
-		) {
+		if ($session === null || self::belongsTo(session: $session, caller: $caller) === false || $this->isExpired(session: $session) === true) {
 			throw new FileActionRefusal(message: 'Upload session not found', code: 404);
 		}
 
 		return $session;
 	}//end sessionFor()
+
+	/**
+	 * Whether an upload session was opened by this signed-in caller on this object.
+	 *
+	 * @param UploadSession $session The stored session.
+	 * @param UploadCaller  $caller  The caller and the object.
+	 *
+	 * @return bool True when the user and the object both match.
+	 */
+	private static function belongsTo(UploadSession $session, UploadCaller $caller): bool {
+		$objectIds = [(string) $caller->object->getUuid(), (string) $caller->object->getId()];
+		return $caller->userId !== ''
+			&& hash_equals($session->getUserId(), $caller->userId) === true
+			&& in_array($session->getObjectUuid(), $objectIds, true) === true;
+	}//end belongsTo()
 
 	/**
 	 * Store part n; a part whose length differs from its range is refused and nothing is stored.
@@ -210,7 +227,10 @@ class ChunkedUploadService {
 		try {
 			$this->assertAssembledAsDeclared(session: $session, assembled: $assembled);
 			rewind($assembled['stream']);
-			$file = $this->writeScanned(session: $session, target: new FileTarget(object: $object), stream: $assembled['stream']);
+			$file = $this->writeScanned(
+				target: new FileTarget(object: $object),
+				upload: new FileUpload(fileName: $session->getName(), content: $assembled['stream'], share: false)
+			);
 		} finally {
 			// Nextcloud's file write closes the stream it was handed; close it only when it is still open.
 			self::closeIfOpen(stream: $assembled['stream']);
@@ -384,21 +404,17 @@ class ChunkedUploadService {
 	 *
 	 * REQ-UMS-001: the assembled file is scanned before it is written; a refusal keeps the parts.
 	 *
-	 * @param UploadSession $session The session with the file name.
-	 * @param FileTarget    $target  The object the file is created on.
-	 * @param resource      $stream  The assembled bytes, rewound.
+	 * @param FileTarget $target The object the file is created on.
+	 * @param FileUpload $upload The session's file name and the assembled bytes, rewound, not shared.
 	 *
 	 * @return File The created file.
 	 *
 	 * @throws UploadScanUnavailable When no malware check is wired.
 	 */
-	private function writeScanned(UploadSession $session, FileTarget $target, $stream): File {
+	private function writeScanned(FileTarget $target, FileUpload $upload): File {
 		$check = ($this->output->malwareCheck ?? throw new UploadScanUnavailable());
-		$verdict = $check->scanPosted(fileName: $session->getName(), content: $stream);
-		$file = $this->output->files->addFile(
-			target: $target,
-			upload: new FileUpload(fileName: $session->getName(), content: $stream, share: false)
-		);
+		$verdict = $check->scanPosted(fileName: $upload->fileName, content: $upload->content);
+		$file = $this->output->files->addFile(target: $target, upload: $upload);
 		$check->record(fileId: (int)$file->getId(), verdict: $verdict);
 
 		return $file;
@@ -427,51 +443,6 @@ class ChunkedUploadService {
 			);
 		}
 	}//end assertPartFits()
-
-	/**
-	 * The declared name, size and SHA-256, checked.
-	 *
-	 * @param array $declared The request body: name, size, sha256.
-	 *
-	 * @return array{name: string, size: int, sha256: string}
-	 *
-	 * @throws FileActionRefusal With 400 for a missing name, a size that is not positive or a SHA-256 that is not 64 hex digits.
-	 */
-	private function declaration(array $declared): array {
-		$name   = trim((string) ($declared['name'] ?? ''));
-		if ($name === '' || str_contains($name, '/') === true) {
-			throw new FileActionRefusal(message: 'A file name without a slash is required', code: 400);
-		}
-
-		$size   = self::declaredSize(size: ($declared['size'] ?? null));
-		$sha256 = strtolower((string) ($declared['sha256'] ?? ''));
-		if (preg_match('/^[0-9a-f]{64}$/D', $sha256) !== 1) {
-			throw new FileActionRefusal(message: 'sha256 must be the 64 hex digit SHA-256 of the file', code: 400);
-		}
-
-		return ['name' => $name, 'size' => $size, 'sha256' => $sha256];
-	}//end declaration()
-
-	/**
-	 * The declared size as a positive whole number of bytes; a string of digits counts.
-	 *
-	 * @param mixed $size The declared size.
-	 *
-	 * @return int
-	 *
-	 * @throws FileActionRefusal With 400 when it is not a positive whole number.
-	 */
-	private static function declaredSize(mixed $size): int {
-		if (is_string($size) === true && ctype_digit($size) === true) {
-			$size = (int) $size;
-		}
-
-		if (is_int($size) === false || $size < 1) {
-			throw new FileActionRefusal(message: 'size must be a positive whole number of bytes', code: 400);
-		}
-
-		return $size;
-	}//end declaredSize()
 
 	/**
 	 * A new session for a checked declaration, not yet stored.

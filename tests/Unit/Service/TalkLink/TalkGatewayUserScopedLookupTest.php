@@ -31,6 +31,8 @@ use OCA\OpenRegister\Service\TalkLink\TalkSession;
 use OCA\OpenRegister\Service\LinkServiceRuntime;
 use OCA\OpenRegister\Service\TalkLink\TalkGateway;
 use OCP\App\IAppManager;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\Attributes\PreserveGlobalState;
 use PHPUnit\Framework\Attributes\RunInSeparateProcess;
 use PHPUnit\Framework\TestCase;
@@ -65,14 +67,10 @@ class TalkGatewayCurrentManager {
 	}
 }
 
-/**
- * @covers \OCA\OpenRegister\Service\TalkLink\TalkGateway
- * @uses   \OCA\OpenRegister\Service\LinkServiceRuntime
- * @uses   \OCA\OpenRegister\Service\TalkLink\TalkSession
- * @uses \OCA\OpenRegister\Service\LinkServiceRuntime
- * @uses \OCA\OpenRegister\Service\TalkLink\TalkSession
- * @uses \OCA\OpenRegister\AppInfo\ClassAliasMap
- */
+#[CoversClass(\OCA\OpenRegister\Service\TalkLink\TalkGateway::class)]
+#[UsesClass(\OCA\OpenRegister\Service\LinkServiceRuntime::class)]
+#[UsesClass(\OCA\OpenRegister\Service\TalkLink\TalkSession::class)]
+#[UsesClass(\OCA\OpenRegister\AppInfo\ClassAliasMap::class)]
 class TalkGatewayUserScopedLookupTest extends TestCase {
 
 	private function gateway(?ContainerInterface $container = null, bool $talkEnabled = true): TalkGateway {

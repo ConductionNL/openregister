@@ -20,12 +20,11 @@ namespace OCA\OpenRegister\Tests\Unit\Db\MagicMapper;
 
 use OCA\OpenRegister\Db\MagicMapper;
 use OCP\IConfig;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 use ReflectionClass;
 
-/**
- * @covers \OCA\OpenRegister\Db\MagicMapper
- */
+#[CoversClass(\OCA\OpenRegister\Db\MagicMapper::class)]
 class MagicMapperEmptyTablePrefixTest extends TestCase {
 
 	public function testAnEmptyPrefixStaysEmpty(): void {

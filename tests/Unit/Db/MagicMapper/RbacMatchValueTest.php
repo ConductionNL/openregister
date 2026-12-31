@@ -24,15 +24,15 @@ namespace OCA\OpenRegister\Tests\Unit\Db\MagicMapper;
 
 use OCA\OpenRegister\Db\MagicMapper\RbacMatchSql;
 use OCA\OpenRegister\Db\MagicMapper\RbacMatchValue;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 
 /**
  * Pins RbacMatchValue::isEquality and that RbacMatchSql::isEqualityValue delegates.
- *
- * @covers \OCA\OpenRegister\Db\MagicMapper\RbacMatchValue
- * @covers \OCA\OpenRegister\Db\MagicMapper\RbacMatchSql
  */
+#[CoversClass(\OCA\OpenRegister\Db\MagicMapper\RbacMatchValue::class)]
+#[CoversClass(\OCA\OpenRegister\Db\MagicMapper\RbacMatchSql::class)]
 final class RbacMatchValueTest extends TestCase {
 
 	/**

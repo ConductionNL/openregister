@@ -34,65 +34,6 @@ use Psr\Log\LoggerInterface;
 final class DatabaseServerProfile {
 
 	/**
-	 * What is reported for a platform nothing is known about.
-	 *
-	 * @var array<string, mixed>
-	 */
-	private const UNKNOWN = [
-		'type' => 'Unknown',
-		'version' => 'Unknown',
-		'vectorSupport' => false,
-		'recommendedPlugin' => null,
-		'performanceNote' => null,
-		'extensions' => [],
-	];
-
-	/**
-	 * The advice for SQLite.
-	 *
-	 * @var array<string, string>
-	 */
-	private const SQLITE = [
-		'type' => 'SQLite',
-		'recommendedPlugin' => 'sqlite-vss or migrate to PostgreSQL',
-		'performanceNote' => 'SQLite not recommended for production vector search.',
-	];
-
-	/**
-	 * The advice for MySQL and MariaDB, which have no native vector operations.
-	 *
-	 * @var array<string, string>
-	 */
-	private const MYSQL = [
-		'type' => 'MySQL/MariaDB',
-		'recommendedPlugin' => 'pgvector for PostgreSQL',
-		'performanceNote' => 'Current: Similarity calculated in PHP (slow).'
-			. ' Recommended: Migrate to PostgreSQL + pgvector for 10-100x speedup.',
-	];
-
-	/**
-	 * The advice for PostgreSQL without pgvector.
-	 *
-	 * @var array<string, string>
-	 */
-	private const POSTGRES = [
-		'type' => 'PostgreSQL',
-		'recommendedPlugin' => 'pgvector (not installed)',
-		'performanceNote' => 'Install pgvector extension: CREATE EXTENSION vector;',
-	];
-
-	/**
-	 * What changes for PostgreSQL once pgvector is installed.
-	 *
-	 * @var array<string, mixed>
-	 */
-	private const PGVECTOR = [
-		'vectorSupport' => true,
-		'recommendedPlugin' => 'pgvector (installed)',
-		'performanceNote' => 'Optimal: Using database-level vector operations for fast semantic search.',
-	];
-
-	/**
 	 * Constructor.
 	 *
 	 * @param IDBConnection $db The database connection.
@@ -160,10 +101,10 @@ final class DatabaseServerProfile {
 		}
 
 		if (strpos($platformName, 'sqlite') !== false) {
-			return array_replace(self::UNKNOWN, self::SQLITE);
+			return array_replace(self::profile(name: 'unknown'), self::profile(name: 'sqlite'));
 		}
 
-		return self::UNKNOWN;
+		return self::profile(name: 'unknown');
 	}//end forPlatform()
 
 	/**
@@ -172,23 +113,34 @@ final class DatabaseServerProfile {
 	 * @return array<string, mixed> The profile.
 	 */
 	private function mysql(): array {
-		$profile = array_replace(self::UNKNOWN, self::MYSQL);
+		$profile = array_replace(self::profile(name: 'unknown'), self::profile(name: 'mysql'));
 		try {
 			$version = $this->serverVersion();
 			$profile['type'] = $this->mysqlFlavour(version: $version);
 			$profile['version'] = $this->semanticVersion(version: $version);
 		} catch (Exception $e) {
 			// Reported as MySQL/MariaDB of unknown version.
-			$this->logger->debug(
-				message: '[DatabaseServerProfile] Could not read the MySQL server version',
-				context: [
-					'exception' => $e->getMessage(),
-				]
-			);
+			$this->logUnreadMysqlVersion(error: $e);
 		}
 
 		return $profile;
 	}//end mysql()
+
+	/**
+	 * Note that the MySQL or MariaDB server version could not be read.
+	 *
+	 * @param Exception $error The failure.
+	 *
+	 * @return void
+	 */
+	private function logUnreadMysqlVersion(Exception $error): void {
+		$this->logger->debug(
+			message: '[DatabaseServerProfile] Could not read the MySQL server version',
+			context: [
+				'exception' => $error->getMessage(),
+			]
+		);
+	}//end logUnreadMysqlVersion()
 
 	/**
 	 * Which of MySQL and MariaDB a server version string names.
@@ -225,9 +177,9 @@ final class DatabaseServerProfile {
 	private function postgres(): array {
 		$version = $this->postgresVersion();
 		$extensions = $this->postgresExtensions();
-		$profile = array_replace(self::UNKNOWN, self::POSTGRES, ['version' => $version, 'extensions' => $extensions]);
+		$profile = array_replace(self::profile(name: 'unknown'), self::profile(name: 'postgres'), ['version' => $version, 'extensions' => $extensions]);
 		if (in_array('vector', array_column($extensions, 'name'), true) === true) {
-			return array_replace($profile, self::PGVECTOR);
+			return array_replace($profile, self::profile(name: 'pgvector'));
 		}
 
 		return $profile;
@@ -278,4 +230,24 @@ final class DatabaseServerProfile {
 
 		return $extensions;
 	}//end postgresExtensions()
+
+	/**
+	 * One of the profile tables, read once per process from database-server-profiles.json beside this class.
+	 *
+	 * `unknown` is what is reported for a platform nothing is known about; `sqlite`, `mysql` and
+	 * `postgres` hold each platform's vector-search advice, laid over `unknown`; `pgvector` holds
+	 * what changes for PostgreSQL once pgvector is installed.
+	 *
+	 * @param string $name The table: unknown, sqlite, mysql, postgres or pgvector.
+	 *
+	 * @return array<string, mixed> The table.
+	 */
+	private static function profile(string $name): array {
+		static $profiles = null;
+		if ($profiles === null) {
+			$profiles = json_decode((string) file_get_contents(__DIR__ . '/database-server-profiles.json'), true, 4, JSON_THROW_ON_ERROR);
+		}
+
+		return $profiles[$name];
+	}//end profile()
 }//end class

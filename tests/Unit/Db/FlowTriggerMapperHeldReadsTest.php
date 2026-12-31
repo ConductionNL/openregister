@@ -23,15 +23,16 @@ namespace OCA\OpenRegister\Tests\Unit\Db;
 use OCA\OpenRegister\Db\Flow\FlowTriggerSet;
 use OCA\OpenRegister\Db\FlowTriggerMapper;
 use OCA\OpenRegister\Kernel\Contracts\RegisterSchemaRef;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 
 /**
  * The index reads every object event makes are held until a write through the mapper.
- *
- * @covers \OCA\OpenRegister\Db\FlowTriggerMapper
- * @uses \OCA\OpenRegister\Kernel\Contracts\RegisterSchemaRef
- * @uses \OCA\OpenRegister\Db\Flow\FlowTriggerSet
  */
+#[CoversClass(\OCA\OpenRegister\Db\FlowTriggerMapper::class)]
+#[UsesClass(\OCA\OpenRegister\Kernel\Contracts\RegisterSchemaRef::class)]
+#[UsesClass(\OCA\OpenRegister\Db\Flow\FlowTriggerSet::class)]
 final class FlowTriggerMapperHeldReadsTest extends TestCase {
 	use RecordsQueries;
 

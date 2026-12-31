@@ -30,21 +30,21 @@ use OCA\OpenRegister\Notification\SubjectRenderers;
 use OCP\IL10N;
 use OCP\IURLGenerator;
 use OCP\Notification\INotification;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 
-/**
- * @covers \OCA\OpenRegister\Notification\ObservabilitySubjectRenderer
- * @uses \OCA\OpenRegister\Notification\SubjectRenderer
- * @uses \OCA\OpenRegister\Notification\SubjectRenderers
- * @uses \OCA\OpenRegister\Notification\SubjectRendererList
- * @uses \OCA\OpenRegister\Notification\DisplayNames
- * @uses \OCA\OpenRegister\Notification\ArchivalSubjectRenderer
- * @uses \OCA\OpenRegister\Notification\ReportSubjectRenderer
- * @uses \OCA\OpenRegister\Notification\WorkSubjectRenderer
- * @uses \OCA\OpenRegister\Notification\AccessSubjectRenderer
- * @uses \OCA\OpenRegister\Notification\DelegationConsentRenderer
- * @uses \OCA\OpenRegister\Notification\SchemaChangeSubjectRenderer
- */
+#[CoversClass(\OCA\OpenRegister\Notification\ObservabilitySubjectRenderer::class)]
+#[UsesClass(\OCA\OpenRegister\Notification\SubjectRenderer::class)]
+#[UsesClass(\OCA\OpenRegister\Notification\SubjectRenderers::class)]
+#[UsesClass(\OCA\OpenRegister\Notification\SubjectRendererList::class)]
+#[UsesClass(\OCA\OpenRegister\Notification\DisplayNames::class)]
+#[UsesClass(\OCA\OpenRegister\Notification\ArchivalSubjectRenderer::class)]
+#[UsesClass(\OCA\OpenRegister\Notification\ReportSubjectRenderer::class)]
+#[UsesClass(\OCA\OpenRegister\Notification\WorkSubjectRenderer::class)]
+#[UsesClass(\OCA\OpenRegister\Notification\AccessSubjectRenderer::class)]
+#[UsesClass(\OCA\OpenRegister\Notification\DelegationConsentRenderer::class)]
+#[UsesClass(\OCA\OpenRegister\Notification\SchemaChangeSubjectRenderer::class)]
 final class ObservabilitySubjectRendererTest extends TestCase {
 
 	/**

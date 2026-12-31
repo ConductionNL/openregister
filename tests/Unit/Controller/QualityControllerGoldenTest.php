@@ -35,9 +35,6 @@ use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use RuntimeException;
 
-/**
- * @coversDefaultClass \OCA\OpenRegister\Controller\QualityController
- */
 class QualityControllerGoldenTest extends TestCase {
 
 	private QualityStatisticsService&MockObject $statistics;

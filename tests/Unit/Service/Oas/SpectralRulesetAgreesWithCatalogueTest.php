@@ -21,6 +21,7 @@ declare(strict_types=1);
 namespace OCA\OpenRegister\Tests\Unit\Service\Oas;
 
 use OCA\OpenRegister\Service\Oas\NlGovRuleCatalogue;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 use Symfony\Component\Yaml\Yaml;
 
@@ -32,10 +33,9 @@ use Symfony\Component\Yaml\Yaml;
  * lint, so the two can never disagree about which rules Open Register breaks
  * on purpose. The rules main does not pass yet are warnings, never off.
  *
- * @covers \OCA\OpenRegister\Service\Oas\NlGovRuleCatalogue
- *
  * @spec openspec/changes/archive/2026-11-30-api-nl-design-rules-conformance/tasks.md#task-6.1
  */
+#[CoversClass(\OCA\OpenRegister\Service\Oas\NlGovRuleCatalogue::class)]
 class SpectralRulesetAgreesWithCatalogueTest extends TestCase {
 
 	/**

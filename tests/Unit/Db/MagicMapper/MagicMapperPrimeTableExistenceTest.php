@@ -27,6 +27,7 @@ declare(strict_types=1);
 namespace OCA\OpenRegister\Tests\Unit\Db\MagicMapper;
 
 use Doctrine\DBAL\Platforms\MySQLPlatform;
+use OCA\OpenRegister\Tests\Unit\Db\MagicMapper\Support\MagicMapperFields;
 use Doctrine\DBAL\Platforms\SqlitePlatform;
 use OCA\OpenRegister\Db\MagicMapper;
 use OCA\OpenRegister\Db\MagicMapper\MagicTableHandler;
@@ -78,7 +79,7 @@ class MagicMapperPrimeTableExistenceTest extends TestCase {
 				$stmt->method('execute')->willReturnCallback(
 					function (array $params) use ($rows) {
 						$this->executed[] = $params;
-						$result = $this->createMock(originalClassName: IResult::class);
+						$result = $this->createMock(type: IResult::class);
 						$result->method('fetchAll')->willReturn($rows);
 						return $result;
 					}
@@ -112,13 +113,12 @@ class MagicMapperPrimeTableExistenceTest extends TestCase {
 			'logger'          => $this->createMock(LoggerInterface::class),
 			'config'          => $config,
 			'tableHandler'    => $tableHandler,
-			'tableExistsMemo' => $known,
 		];
 		foreach ($values as $name => $value) {
-			$prop = $reflection->getProperty($name);
-			$prop->setAccessible(true);
-			$prop->setValue($mapper, $value);
+			MagicMapperFields::set($name, $mapper, $value);
 		}
+
+		(new ReflectionMethod(MagicMapper::class, 'requestMemo'))->invoke($mapper)->tableExists = $known;
 
 		return $mapper;
 	}//end makeMapper()
@@ -153,10 +153,7 @@ class MagicMapperPrimeTableExistenceTest extends TestCase {
 		$method->setAccessible(true);
 		$method->invoke($mapper, $pairs);
 
-		$memo = new \ReflectionProperty(MagicMapper::class, 'tableExistsMemo');
-		$memo->setAccessible(true);
-
-		return $memo->getValue($mapper);
+		return (new ReflectionMethod(MagicMapper::class, 'requestMemo'))->invoke($mapper)->tableExists;
 	}//end prime()
 
 	/**

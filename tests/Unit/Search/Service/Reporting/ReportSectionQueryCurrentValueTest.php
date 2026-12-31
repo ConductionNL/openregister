@@ -21,8 +21,10 @@ use InvalidArgumentException;
 use OCA\OpenRegister\Search\Controller\Support\AggregationControllerServices;
 use OCA\OpenRegister\Search\Service\Aggregation\TimeseriesRequestValidator;
 use OCA\OpenRegister\Search\Service\Reporting\ReportCurrentValueFilter;
+use OCA\OpenRegister\Search\Service\Reporting\ReportRelatedReaders;
 use OCA\OpenRegister\Search\Service\Reporting\ReportPeriod;
 use OCA\OpenRegister\Search\Service\Reporting\ReportSectionQuery;
+use OCA\OpenRegister\Search\Service\Reporting\ReportSectionReaders;
 use OCA\OpenRegister\Search\Service\Reporting\ReportSectionSource;
 use OCA\OpenRegister\Service\Aggregation\AggregationRunnerInterface;
 use PHPUnit\Framework\TestCase;
@@ -40,7 +42,7 @@ final class ReportSectionQueryCurrentValueTest extends TestCase {
 			$this->createMock(TimeseriesRequestValidator::class)
 		);
 
-		return new ReportSectionQuery(services: $services, current: $filter);
+		return new ReportSectionQuery(services: $services, readers: new ReportSectionReaders(related: new ReportRelatedReaders(current: $filter)));
 	}//end query()
 
 	private function filter(): ReportCurrentValueFilter {
@@ -74,6 +76,17 @@ final class ReportSectionQueryCurrentValueTest extends TestCase {
 			$data['groups']
 		);
 	}//end testAGroupedSectionCountsPerGroupAndKeepsListedRows()
+
+	public function testAGroupedSectionIsOrderedAndCutAsItAsks(): void {
+		$section = ['type' => 'grouped', 'groupBy' => 'userId', 'metric' => 'avg', 'limit' => 1, 'currentValue' => self::RULE];
+		$data = $this->query($this->filter())->data(self::source(), $section, new ReportPeriod('2026-01-01', '2026-03-31'));
+
+		// The figures are counts whatever metric the section names, so the rest row sums them.
+		$this->assertSame(
+			[['key' => 'anna', 'value' => 2], ['key' => 'other', 'value' => 1, 'other' => true]],
+			$data['groups']
+		);
+	}//end testAGroupedSectionIsOrderedAndCutAsItAsks()
 
 	public function testASectionWithoutAWiredFilterIsRefused(): void {
 		$this->expectException(InvalidArgumentException::class);

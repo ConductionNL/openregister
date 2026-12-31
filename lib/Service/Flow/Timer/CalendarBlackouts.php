@@ -169,8 +169,7 @@ final class CalendarBlackouts {
 	 * @throws FlowTimerValidationException When a date is malformed or the period ends before it starts.
 	 */
 	private function validRange(int $index, array $period): array {
-		$from = $this->validDate(index: $index, value: ($period['from'] ?? null), field: 'from');
-		$to   = $this->validDate(index: $index, value: ($period['to'] ?? null), field: 'to');
+		['from' => $from, 'to' => $to] = $this->validDates(index: $index, period: $period);
 		if ($to < $from) {
 			throw $this->invalid(index: $index, why: sprintf("ends (%s) before it starts (%s)", $to, $from));
 		}
@@ -220,26 +219,44 @@ final class CalendarBlackouts {
 	}//end validKind()
 
 	/**
-	 * A Y-m-d date that exists.
+	 * A period's two bounds as Y-m-d dates that exist, `from` checked first.
 	 *
-	 * @param int    $index Its period's position, for messages.
-	 * @param mixed  $value The declared value.
-	 * @param string $field Which bound.
+	 * @param int                     $index  Its position, for messages.
+	 * @param array<array-key, mixed> $period The declared period.
 	 *
-	 * @return string The date.
+	 * @return array{from: string, to: string} The dates.
 	 *
-	 * @throws FlowTimerValidationException When it is not a real Y-m-d date.
+	 * @throws FlowTimerValidationException When a bound is not a real Y-m-d date.
 	 */
-	private function validDate(int $index, mixed $value, string $field): string {
-		if (is_string($value) === true) {
-			$date = DateTimeImmutable::createFromFormat('!Y-m-d', trim($value));
-			if ($date !== false && $date->format('Y-m-d') === trim($value)) {
-				return trim($value);
-			}
+	private function validDates(int $index, array $period): array {
+		$dates = [];
+		foreach (['from', 'to'] as $field) {
+			$dates[$field] = self::realDate(value: ($period[$field] ?? null))
+				?? throw $this->invalid(index: $index, why: sprintf("has a '%s' that is not a Y-m-d date", $field));
 		}
 
-		throw $this->invalid(index: $index, why: sprintf("has a '%s' that is not a Y-m-d date", $field));
-	}//end validDate()
+		return $dates;
+	}//end validDates()
+
+	/**
+	 * A declared value as a Y-m-d date that exists, or null when it is none.
+	 *
+	 * @param mixed $value The declared value.
+	 *
+	 * @return string|null The date, trimmed.
+	 */
+	private static function realDate(mixed $value): ?string {
+		if (is_string($value) === false) {
+			return null;
+		}
+
+		$date = DateTimeImmutable::createFromFormat('!Y-m-d', trim($value));
+		if ($date === false || $date->format('Y-m-d') !== trim($value)) {
+			return null;
+		}
+
+		return trim($value);
+	}//end realDate()
 
 	/**
 	 * The refusal for a malformed period.

@@ -26,15 +26,16 @@ use OCA\OpenRegister\Service\MigrationPack\PackDefinitionValidator;
 use OCA\OpenRegister\Service\MigrationPackService;
 use OCP\AppFramework\Db\DoesNotExistException;
 use OCP\IAppConfig;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 
 /**
  * Lookups ask the mapper for exactly the id or slug given; a built-in create clears only a slug that was recorded as deleted.
- *
- * @covers \OCA\OpenRegister\Service\MigrationPackService
- * @uses \OCA\OpenRegister\Db\MigrationPack
  */
+#[CoversClass(\OCA\OpenRegister\Service\MigrationPackService::class)]
+#[UsesClass(\OCA\OpenRegister\Db\MigrationPack::class)]
 class MigrationPackServiceLookupsTest extends TestCase {
 
 	/**

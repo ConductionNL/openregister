@@ -1,4 +1,4 @@
-/**
+/*!
  * The Tables page's personal lenses (record-star-follow-and-unread-on-screen,
  * task 3.1): Following, Recent and Unread as quick filters on CnIndexPage,
  * turned into the list query the page's search store sends.
@@ -53,7 +53,7 @@ function chosenLens(index, lenses) {
  * @param {number|null} index The tab CnIndexPage reports
  * @param {Array<string>} lenses The lenses the page passes, in order
  * @return {object} The params to merge into the search
- * @spec openspec/changes/archive/2026-12-05-record-star-follow-and-unread-on-screen/specs/object-interactions/spec.md
+ * @spec openspec/specs/object-interactions/spec.md
  */
 export function lensSearchParams(index, lenses = TABLE_LENSES) {
 	const params = clearedLensParams()

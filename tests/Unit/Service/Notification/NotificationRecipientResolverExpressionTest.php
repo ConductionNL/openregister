@@ -32,14 +32,14 @@ use OCA\OpenRegister\Notifications\Service\Notification\RecipientResolverInterfa
 use OCP\IGroupManager;
 use OCP\IServerContainer;
 use OCP\IUserManager;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 
-/**
- * @covers \OCA\OpenRegister\Notifications\Service\Notification\NotificationRecipientResolver
- * @uses \OCA\OpenRegister\Db\ObjectEntity
- * @uses \OCA\OpenRegister\Notifications\Service\Notification\RecipientSource
- */
+#[CoversClass(\OCA\OpenRegister\Notifications\Service\Notification\NotificationRecipientResolver::class)]
+#[UsesClass(\OCA\OpenRegister\Db\ObjectEntity::class)]
+#[UsesClass(\OCA\OpenRegister\Notifications\Service\Notification\RecipientSource::class)]
 #[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Notifications\Service\Notification\GroupRecipients::class)]
 #[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Notifications\Service\Notification\WatcherRecipients::class)]
 final class NotificationRecipientResolverExpressionTest extends TestCase {

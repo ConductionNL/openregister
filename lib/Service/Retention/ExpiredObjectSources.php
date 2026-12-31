@@ -26,6 +26,8 @@ use OCA\OpenRegister\Db\AuditTrailMapperInterface;
 use OCA\OpenRegister\Db\MagicMapperInterface;
 use OCA\OpenRegister\Db\RegisterMapperInterface;
 use OCA\OpenRegister\Db\SchemaMapperInterface;
+use OCA\OpenRegister\Kernel\Contracts\Core\ExpiryRequestInterface;
+use OCA\OpenRegister\Kernel\Contracts\Core\RegisterSchemaCatalogInterface;
 use OCP\IDBConnection;
 
 /**
@@ -34,20 +36,42 @@ use OCP\IDBConnection;
 final class ExpiredObjectSources {
 
 	/**
+	 * The register mapper.
+	 *
+	 * @var RegisterMapperInterface
+	 */
+	public readonly RegisterMapperInterface $registers;
+
+	/**
+	 * The schema mapper.
+	 *
+	 * @var SchemaMapperInterface
+	 */
+	public readonly SchemaMapperInterface $schemas;
+
+	/**
+	 * The magic-table mapper.
+	 *
+	 * @var MagicMapperInterface
+	 */
+	public readonly MagicMapperInterface $magic;
+
+	/**
 	 * Constructor.
 	 *
-	 * @param RegisterMapperInterface   $registers The register mapper.
-	 * @param SchemaMapperInterface     $schemas   The schema mapper.
-	 * @param MagicMapperInterface      $magic     The magic-table mapper.
-	 * @param AuditTrailMapperInterface $audit     The audit trail.
-	 * @param IDBConnection             $db        The connection.
+	 * @param RegisterSchemaCatalogInterface $catalog The register, schema and magic-table mappers.
+	 * @param AuditTrailMapperInterface      $audit   The audit trail.
+	 * @param IDBConnection                  $db      The connection.
+	 * @param ExpiryRequestInterface         $expiry  Whether a schema declares expiry, answered by Compliance.
 	 */
 	public function __construct(
-		public readonly RegisterMapperInterface $registers,
-		public readonly SchemaMapperInterface $schemas,
-		public readonly MagicMapperInterface $magic,
+		RegisterSchemaCatalogInterface $catalog,
 		public readonly AuditTrailMapperInterface $audit,
 		public readonly IDBConnection $db,
+		public readonly ExpiryRequestInterface $expiry,
 	) {
+		$this->registers = $catalog->registers();
+		$this->schemas   = $catalog->schemas();
+		$this->magic     = $catalog->tables();
 	}//end __construct()
 }//end class

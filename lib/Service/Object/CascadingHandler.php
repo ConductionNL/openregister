@@ -23,7 +23,6 @@ use OCA\OpenRegister\Db\Schema;
 use OCA\OpenRegister\Db\SchemaMapperInterface;
 use OCA\OpenRegister\Exception\NotAuthorizedException;
 use Psr\Log\LoggerInterface;
-use ReflectionClass;
 
 /**
  * Handles cascading object creation for inversedBy relationships.
@@ -50,6 +49,13 @@ class CascadingHandler {
 	private readonly CascadeCreator $creator;
 
 	/**
+	 * Reads what the save handler gives the schema.
+	 *
+	 * @var CascadeSaves
+	 */
+	private readonly CascadeSaves $saves;
+
+	/**
 	 * Constructor for CascadingHandler.
 	 *
 	 * @param SaveObjectInterface $saveHandler Handler for saving objects.
@@ -65,6 +71,7 @@ class CascadingHandler {
 		private readonly UtilityHandler $utilityHandler,
 		private readonly LoggerInterface $logger,
 	) {
+		$this->saves = new CascadeSaves(saveHandler: $saveHandler);
 		$this->creator = new CascadeCreator(saveHandler: $saveHandler, schemaMapper: $schemaMapper);
 	}//end __construct()
 
@@ -133,8 +140,7 @@ class CascadingHandler {
 	private function inversedByProperties(Schema $schema): array {
 		try {
 			// The schema object needs the save handler's URL generator.
-			$urlGenerator = (new ReflectionClass($this->saveHandler))->getProperty('urlGenerator')->getValue($this->saveHandler);
-			$properties   = $schema->getSchemaArray($urlGenerator)['properties'] ?? [];
+			$properties = $schema->getSchemaArray($this->saves->urlGenerator())['properties'] ?? [];
 		} catch (Exception $e) {
 			return [];
 		}

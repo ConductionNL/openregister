@@ -27,15 +27,16 @@ use Doctrine\DBAL\Platforms\MySQLPlatform;
 use Doctrine\DBAL\Platforms\PostgreSQLPlatform;
 use OCA\OpenRegister\Db\CatalogueScope;
 use OCP\IDBConnection;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use RuntimeException;
 
 /**
- * @covers \OCA\OpenRegister\Db\CatalogueScope
- *
  * @spec openspec/specs/upgrade-performance/spec.md#requirement-a-catalogue-query-reads-the-instances-own-database-only
- * @uses \OCA\OpenRegister\AppInfo\ClassAliasMap
  */
+#[CoversClass(\OCA\OpenRegister\Db\CatalogueScope::class)]
+#[UsesClass(\OCA\OpenRegister\AppInfo\ClassAliasMap::class)]
 class CatalogueScopeTest extends TestCase {
 
 	public function testMySqlAndMariaDbNameTheDatabaseOfTheConnection(): void {

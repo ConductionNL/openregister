@@ -27,14 +27,15 @@ namespace OCA\OpenRegister\Tests\Unit\Controller\Support;
 
 use Exception;
 use OCA\OpenRegister\Controller\Support\GitHubTokenFailure;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 
 /**
  * The answer a failed token operation gives the caller.
- *
- * @covers \OCA\OpenRegister\Controller\Support\GitHubTokenFailure
- * @uses \OCA\OpenRegister\AppInfo\ClassAliasMap
  */
+#[CoversClass(\OCA\OpenRegister\Controller\Support\GitHubTokenFailure::class)]
+#[UsesClass(\OCA\OpenRegister\AppInfo\ClassAliasMap::class)]
 class GitHubTokenFailureTest extends TestCase {
 	public function testTheAnswerHidesTheReasonByDefault(): void {
 		$failure = new GitHubTokenFailure('Token save failed', 'Could not save the token');

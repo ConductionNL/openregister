@@ -34,6 +34,7 @@ use OCA\OpenRegister\Service\Configuration\ExportHandler;
 use OCA\OpenRegister\Service\Exchange\EncryptedSetHeader;
 use OCA\OpenRegister\Service\Exchange\ExportKeyService;
 use OCA\OpenRegister\Service\Exchange\InstanceSetEncryption;
+use OCA\OpenRegister\Service\Exchange\JobKeyRequest;
 use OCA\OpenRegister\Service\Exchange\OneUseJobKey;
 use OCA\OpenRegister\Service\FieldEncryptionHandler;
 use OCA\OpenRegister\Service\Import\InstanceAppConfigReader;
@@ -41,6 +42,7 @@ use OCA\OpenRegister\Service\Import\InstanceSecretFilter;
 use OCA\OpenRegister\Service\Import\InstanceSetJobs;
 use OCA\OpenRegister\Service\Import\InstanceSetJobsServices;
 use OCA\OpenRegister\Service\Import\InstanceSetLoader;
+use OCA\OpenRegister\Service\Import\InstanceSetObjectReaders;
 use OCA\OpenRegister\Service\Import\InstanceSetSerialiser;
 use OCA\OpenRegister\Tests\Unit\Service\Import\InMemoryRunRecords;
 use OCP\BackgroundJob\IJobList;
@@ -236,19 +238,19 @@ class EncryptedSerialisationTest extends TestCase {
 
 		$jobKeys = $this->createMock(OneUseJobKey::class);
 		$jobKeys->method('store')->willReturnCallback(
-			function (string $jobName, string $key): string {
+			function (JobKeyRequest $job, string $key): string {
 				$id = 'cred-'.count($this->jobKeys).'-'.bin2hex(random_bytes(2));
 				$this->jobKeys[$id] = $key;
 				return $id;
 			}
 		);
 		$jobKeys->method('withKey')->willReturnCallback(
-			function (string $credentialId, string $organisation, callable $work): mixed {
-				$key = $this->jobKeys[$credentialId];
+			function (array $entry, callable $work): mixed {
+				$key = $this->jobKeys[$entry['credential']];
 				try {
 					return $work($key);
 				} finally {
-					unset($this->jobKeys[$credentialId]);
+					unset($this->jobKeys[$entry['credential']]);
 				}
 			}
 		);
@@ -290,6 +292,8 @@ class EncryptedSerialisationTest extends TestCase {
 		$appConfig->method('getAllValues')->willReturn([]);
 		$filter = new InstanceSecretFilter();
 
-		return new InstanceSetSerialiser($mapper, $handler, new InstanceAppConfigReader($appConfig, $filter), $filter, null, $fields);
+		$readers = new InstanceSetObjectReaders(fields: $fields);
+
+		return new InstanceSetSerialiser($mapper, $handler, new InstanceAppConfigReader($appConfig, $filter), $readers);
 	}
 }

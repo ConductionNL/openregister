@@ -35,6 +35,7 @@ use OCP\App\IAppManager;
 use OCP\IDBConnection;
 use OCP\IUser;
 use OCP\IUserSession;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
@@ -43,8 +44,8 @@ use Psr\Log\LoggerInterface;
  * PollLinkServiceTest.
  *
  * @SuppressWarnings(PHPMD.TooManyPublicMethods)
- * @uses \OCA\OpenRegister\Service\LinkTarget
  */
+#[UsesClass(\OCA\OpenRegister\Service\LinkTarget::class)]
 class PollLinkServiceTest extends TestCase {
 	private PollLinkMapper&MockObject $mapper;
 	private IDBConnection&MockObject $db;

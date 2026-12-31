@@ -100,10 +100,11 @@ class NlGovConformanceService {
 	 * @return array<string, mixed>
 	 */
 	private function build(?array $probe): array {
-		return (new NlGovConformanceReport())->build(
+		$generatedAt = $this->time->getDateTime('now', new DateTimeZone('UTC'))->format(\DateTimeInterface::ATOM);
+
+		return (new NlGovConformanceReport(generatedAt: $generatedAt))->build(
 			report: $this->oasService->getLastValidationReport(),
-			probe: $probe,
-			generatedAt: $this->time->getDateTime('now', new DateTimeZone('UTC'))->format(\DateTimeInterface::ATOM)
+			probe: $probe
 		);
 	}//end build()
 }//end class

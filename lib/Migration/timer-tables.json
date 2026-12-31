@@ -1,0 +1,485 @@
+{
+    "comments": {
+        "openregister_flow_timers.id": "Identity.",
+        "openregister_flow_timers.subject_type": "Subject: the row the timer measures. Provenance is optional.",
+        "openregister_flow_timers.purpose": "Purpose: due advises, expiry enforces, and only wettelijk may enforce.",
+        "openregister_flow_timers.anchor_event": "Anchor: stored, so a moved anchor can re-arm (design D-4).",
+        "openregister_flow_timers.budget_value": "Budget and the suspension ledger (design D-2).",
+        "openregister_flow_timers.fire_at": "Derived, maintained by ONE private method (design D-2, D-8).",
+        "openregister_flow_timers.calendar_slug": "Calendar and ladder.",
+        "openregister_flow_timers.suspended_since": "Suspension evidence (reporting, NOT arithmetic inputs).",
+        "openregister_flow_timers.extension_count": "Extension bound.",
+        "openregister_flow_timers.state": "Lifecycle. No overdue column, by requirement.",
+        "openregister_flow_timers.created": "Stamps.",
+        "openregister_flow_timers.or_flowtimer_due_idx": "The two bounded range scans of the sweep.",
+        "openregister_flow_timers.or_flowtimer_subj_idx": "Cancellation by subject, and the run provenance read.",
+        "openregister_flow_timer_fires.or_flowtimfire_uq": "The constraint the at-most-once argument rests on."
+    },
+    "tables": {
+        "openregister_flow_timers": {
+            "columns": {
+                "id": [
+                    "bigint",
+                    {
+                        "autoincrement": true,
+                        "notnull": true
+                    }
+                ],
+                "uuid": [
+                    "string",
+                    {
+                        "notnull": true,
+                        "length": 36
+                    }
+                ],
+                "title": [
+                    "string",
+                    {
+                        "notnull": false,
+                        "length": 255
+                    }
+                ],
+                "metadata": [
+                    "json",
+                    {
+                        "notnull": false
+                    }
+                ],
+                "subject_type": [
+                    "string",
+                    {
+                        "notnull": true,
+                        "length": 16
+                    }
+                ],
+                "subject_uuid": [
+                    "string",
+                    {
+                        "notnull": true,
+                        "length": 36
+                    }
+                ],
+                "organisation": [
+                    "string",
+                    {
+                        "notnull": false,
+                        "length": 64
+                    }
+                ],
+                "run_uuid": [
+                    "string",
+                    {
+                        "notnull": false,
+                        "length": 36
+                    }
+                ],
+                "node_id": [
+                    "string",
+                    {
+                        "notnull": false,
+                        "length": 255
+                    }
+                ],
+                "app_id": [
+                    "string",
+                    {
+                        "notnull": false,
+                        "length": 64
+                    }
+                ],
+                "purpose": [
+                    "string",
+                    {
+                        "notnull": true,
+                        "length": 16
+                    }
+                ],
+                "legal_effect": [
+                    "string",
+                    {
+                        "notnull": true,
+                        "length": 16
+                    }
+                ],
+                "on_expiry": [
+                    "string",
+                    {
+                        "notnull": false,
+                        "length": 128
+                    }
+                ],
+                "anchor_event": [
+                    "string",
+                    {
+                        "notnull": false,
+                        "length": 128
+                    }
+                ],
+                "anchor_offset": [
+                    "integer",
+                    {
+                        "notnull": false
+                    }
+                ],
+                "anchor_offset_unit": [
+                    "string",
+                    {
+                        "notnull": false,
+                        "length": 16
+                    }
+                ],
+                "anchor_at": [
+                    "datetime",
+                    {
+                        "notnull": true
+                    }
+                ],
+                "budget_value": [
+                    "decimal",
+                    {
+                        "notnull": true,
+                        "precision": 12,
+                        "scale": 4
+                    }
+                ],
+                "budget_unit": [
+                    "string",
+                    {
+                        "notnull": true,
+                        "length": 16
+                    }
+                ],
+                "consumed_value": [
+                    "decimal",
+                    {
+                        "notnull": true,
+                        "precision": 12,
+                        "scale": 4,
+                        "default": 0
+                    }
+                ],
+                "running_since": [
+                    "datetime",
+                    {
+                        "notnull": false
+                    }
+                ],
+                "fire_at": [
+                    "datetime",
+                    {
+                        "notnull": false
+                    }
+                ],
+                "next_rung_at": [
+                    "datetime",
+                    {
+                        "notnull": false
+                    }
+                ],
+                "calendar_slug": [
+                    "string",
+                    {
+                        "notnull": false,
+                        "length": 128
+                    }
+                ],
+                "ladder_slug": [
+                    "string",
+                    {
+                        "notnull": false,
+                        "length": 128
+                    }
+                ],
+                "escalation_rules": [
+                    "json",
+                    {
+                        "notnull": false
+                    }
+                ],
+                "suspended_since": [
+                    "datetime",
+                    {
+                        "notnull": false
+                    }
+                ],
+                "suspend_reason": [
+                    "string",
+                    {
+                        "notnull": false,
+                        "length": 512
+                    }
+                ],
+                "suspended_total_seconds": [
+                    "bigint",
+                    {
+                        "notnull": true,
+                        "default": 0
+                    }
+                ],
+                "extension_count": [
+                    "integer",
+                    {
+                        "notnull": true,
+                        "default": 0
+                    }
+                ],
+                "extension_max": [
+                    "integer",
+                    {
+                        "notnull": true,
+                        "default": 1
+                    }
+                ],
+                "state": [
+                    "string",
+                    {
+                        "notnull": true,
+                        "length": 16
+                    }
+                ],
+                "supersedes_uuid": [
+                    "string",
+                    {
+                        "notnull": false,
+                        "length": 36
+                    }
+                ],
+                "fired_at": [
+                    "datetime",
+                    {
+                        "notnull": false
+                    }
+                ],
+                "breached": [
+                    "boolean",
+                    {
+                        "notnull": true,
+                        "default": false
+                    }
+                ],
+                "cancelled_at": [
+                    "datetime",
+                    {
+                        "notnull": false
+                    }
+                ],
+                "cancel_reason": [
+                    "string",
+                    {
+                        "notnull": false,
+                        "length": 512
+                    }
+                ],
+                "created": [
+                    "datetime",
+                    {
+                        "notnull": true
+                    }
+                ],
+                "updated": [
+                    "datetime",
+                    {
+                        "notnull": false
+                    }
+                ],
+                "created_by": [
+                    "string",
+                    {
+                        "notnull": false,
+                        "length": 64
+                    }
+                ]
+            },
+            "indexes": {
+                "or_flowtimer_uuid_idx": [
+                    [
+                        "uuid"
+                    ],
+                    true
+                ],
+                "or_flowtimer_due_idx": [
+                    [
+                        "state",
+                        "fire_at"
+                    ],
+                    false
+                ],
+                "or_flowtimer_rung_idx": [
+                    [
+                        "state",
+                        "next_rung_at"
+                    ],
+                    false
+                ],
+                "or_flowtimer_subj_idx": [
+                    [
+                        "subject_type",
+                        "subject_uuid",
+                        "state"
+                    ],
+                    false
+                ],
+                "or_flowtimer_run_idx": [
+                    [
+                        "run_uuid"
+                    ],
+                    false
+                ]
+            }
+        },
+        "openregister_flow_timer_fires": {
+            "columns": {
+                "id": [
+                    "bigint",
+                    {
+                        "autoincrement": true,
+                        "notnull": true
+                    }
+                ],
+                "timer_uuid": [
+                    "string",
+                    {
+                        "notnull": true,
+                        "length": 36
+                    }
+                ],
+                "rung_key": [
+                    "string",
+                    {
+                        "notnull": true,
+                        "length": 128
+                    }
+                ],
+                "fired_at": [
+                    "datetime",
+                    {
+                        "notnull": true
+                    }
+                ],
+                "transition_action": [
+                    "string",
+                    {
+                        "notnull": false,
+                        "length": 128
+                    }
+                ],
+                "recipient_roles": [
+                    "json",
+                    {
+                        "notnull": false
+                    }
+                ],
+                "priority": [
+                    "string",
+                    {
+                        "notnull": false,
+                        "length": 16
+                    }
+                ],
+                "inherited": [
+                    "boolean",
+                    {
+                        "notnull": true,
+                        "default": false
+                    }
+                ],
+                "created": [
+                    "datetime",
+                    {
+                        "notnull": true
+                    }
+                ]
+            },
+            "indexes": {
+                "or_flowtimfire_uq": [
+                    [
+                        "timer_uuid",
+                        "rung_key"
+                    ],
+                    true
+                ]
+            }
+        },
+        "openregister_flow_timer_events": {
+            "columns": {
+                "id": [
+                    "bigint",
+                    {
+                        "autoincrement": true,
+                        "notnull": true
+                    }
+                ],
+                "timer_uuid": [
+                    "string",
+                    {
+                        "notnull": true,
+                        "length": 36
+                    }
+                ],
+                "type": [
+                    "string",
+                    {
+                        "notnull": true,
+                        "length": 16
+                    }
+                ],
+                "actor": [
+                    "string",
+                    {
+                        "notnull": false,
+                        "length": 128
+                    }
+                ],
+                "reason": [
+                    "string",
+                    {
+                        "notnull": false,
+                        "length": 1024
+                    }
+                ],
+                "prior_fire_at": [
+                    "datetime",
+                    {
+                        "notnull": false
+                    }
+                ],
+                "new_fire_at": [
+                    "datetime",
+                    {
+                        "notnull": false
+                    }
+                ],
+                "days_impact": [
+                    "decimal",
+                    {
+                        "notnull": false,
+                        "precision": 12,
+                        "scale": 4
+                    }
+                ],
+                "basis": [
+                    "string",
+                    {
+                        "notnull": false,
+                        "length": 128
+                    }
+                ],
+                "created": [
+                    "datetime",
+                    {
+                        "notnull": true
+                    }
+                ]
+            },
+            "indexes": {
+                "or_flowtimev_timer_idx": [
+                    [
+                        "timer_uuid",
+                        "created"
+                    ],
+                    false
+                ]
+            }
+        }
+    }
+}

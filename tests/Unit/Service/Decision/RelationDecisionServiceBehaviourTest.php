@@ -36,22 +36,23 @@ use OCA\OpenRegister\Service\Decision\ReviewPolicy;
 use OCA\OpenRegister\Service\Decision\ReviewPolicyResolver;
 use OCP\IDBConnection;
 use OCP\IUser;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use RuntimeException;
 
-/**
- * @covers \OCA\OpenRegister\Service\Decision\RelationDecisionService
- * @uses   \OCA\OpenRegister\Service\Decision\RelationDecisionStores
- * @uses   \OCA\OpenRegister\Service\Decision\DecisionOwnedException
- * @uses   \OCA\OpenRegister\Service\Decision\ReviewPolicy
- * @uses   \OCA\OpenRegister\Exception\CustomValidationException
- * @uses   \OCA\OpenRegister\Db\Decision
- * @uses   \OCA\OpenRegister\Db\EntityRelation
- * @uses \OCA\OpenRegister\Service\Decision\DecisionQuestion
- * @uses \OCA\OpenRegister\Service\Decision\DecisionRun
- * @uses \OCA\OpenRegister\Service\Decision\GivenDecision
- */
+#[CoversClass(\OCA\OpenRegister\Service\Decision\RelationDecisionService::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Decision\RelationDecisionStores::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Decision\DecisionOwnedException::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Decision\ReviewPolicy::class)]
+#[UsesClass(\OCA\OpenRegister\Exception\CustomValidationException::class)]
+#[UsesClass(\OCA\OpenRegister\Db\Decision::class)]
+#[UsesClass(\OCA\OpenRegister\Db\EntityRelation::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Decision\DecisionQuestion::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Decision\DecisionRun::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Decision\GivenDecision::class)]
+#[UsesClass(\OCA\OpenRegister\Exception\DecisionConflictException::class)]
 class RelationDecisionServiceBehaviourTest extends TestCase
 {
     /** @var EntityMentionDecisionsInterface&MockObject */

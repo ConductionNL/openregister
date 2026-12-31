@@ -22,7 +22,7 @@
  * SPDX-License-Identifier: EUPL-1.2
  * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
  *
- * @spec openspec/changes/import-preview-and-conflict-policy/specs/data-import-export/spec.md
+ * @spec openspec/specs/data-import-export/spec.md
  */
 
 declare(strict_types=1);
@@ -51,7 +51,6 @@ use OCA\OpenRegister\Service\Import\ImportPreviewStore;
 use OCA\OpenRegister\Service\Import\ImportPreviewTargets;
 use OCA\OpenRegister\Kernel\Contracts\Core\Import\MatchQuery;
 use OCA\OpenRegister\Service\Import\MatchResolver;
-use OCA\OpenRegister\Service\Import\SourceRowReader;
 use OCA\OpenRegister\Service\ImportService;
 use OCA\OpenRegister\Service\MigrationPack\MappingEngine;
 use OCA\OpenRegister\Service\MigrationPackService;
@@ -214,7 +213,7 @@ final class ImportPreviewServiceTest extends TestCase {
 		$this->matchResolver = $this->createMock(MatchResolver::class);
 
 		$this->service = new ImportPreviewService(
-			new ImportPreviewStore($previewMapper, $rowMapper, new SourceRowReader(), new NullLogger()),
+			new ImportPreviewStore($previewMapper, $rowMapper, new NullLogger()),
 			new ImportPreviewMatching(
 				$this->matchResolver,
 				$this->createMock(MappingEngine::class),

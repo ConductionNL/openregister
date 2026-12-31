@@ -31,24 +31,25 @@ use OCA\OpenRegister\Service\DeckCardService;
 use OCA\OpenRegister\Service\ObjectService;
 use OCA\OpenRegister\Tests\Unit\Controller\Support\RelationsControllerFactory;
 use OCP\IRequest;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Container\ContainerInterface;
 use Psr\Log\LoggerInterface;
 use ReflectionMethod;
 use RuntimeException;
 
-/**
- * @covers \OCA\OpenRegister\Controller\RelationsController
- * @uses \OCA\OpenRegister\Controller\Support\RelationsCollaboration
- * @uses \OCA\OpenRegister\Controller\Support\RelationsControllerServices
- * @uses \OCA\OpenRegister\Controller\Support\RelationsObjectLookup
- * @uses \OCA\OpenRegister\Controller\Support\RelationsPlatform
- * @uses \OCA\OpenRegister\Controller\Support\RelationsRecords
- * @uses \OCA\OpenRegister\Kernel\Contracts\ListQuery
- * @uses \OCA\OpenRegister\Controller\Support\RelationTypeLookup
- * @uses \OCA\OpenRegister\Exception\NoVtodoCalendarException
- * @uses \OCA\OpenRegister\AppInfo\ClassAliasMap
- */
+#[CoversClass(\OCA\OpenRegister\Controller\RelationsController::class)]
+#[UsesClass(\OCA\OpenRegister\Controller\Support\RelationsCollaboration::class)]
+#[UsesClass(\OCA\OpenRegister\Controller\Support\RelationsControllerServices::class)]
+#[UsesClass(\OCA\OpenRegister\Controller\Support\RelationsObjectLookup::class)]
+#[UsesClass(\OCA\OpenRegister\Controller\Support\RelationsPlatform::class)]
+#[UsesClass(\OCA\OpenRegister\Controller\Support\RelationsRecords::class)]
+#[UsesClass(\OCA\OpenRegister\Kernel\Contracts\ListQuery::class)]
+#[UsesClass(\OCA\OpenRegister\Controller\Support\RelationTypeLookup::class)]
+#[UsesClass(\OCA\OpenRegister\Exception\NoVtodoCalendarException::class)]
+#[UsesClass(\OCA\OpenRegister\AppInfo\ClassAliasMap::class)]
+#[UsesClass(\OCA\OpenRegister\Controller\Support\RelationTimeline::class)]
 class RelationsControllerPrivatePathsTest extends TestCase {
 
 	/**

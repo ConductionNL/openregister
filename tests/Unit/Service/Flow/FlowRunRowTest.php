@@ -16,13 +16,13 @@ namespace OCA\OpenRegister\Tests\Unit\Service\Flow;
 use OCA\OpenRegister\Db\FlowRun;
 use OCA\OpenRegister\Service\Flow\FlowRunQueueOptions;
 use OCA\OpenRegister\Service\Flow\FlowRunRow;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 
-/**
- * @covers \OCA\OpenRegister\Service\Flow\FlowRunRow
- * @uses \OCA\OpenRegister\Db\FlowRun
- * @uses \OCA\OpenRegister\Service\Flow\FlowRunQueueOptions
- */
+#[CoversClass(\OCA\OpenRegister\Service\Flow\FlowRunRow::class)]
+#[UsesClass(\OCA\OpenRegister\Db\FlowRun::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Flow\FlowRunQueueOptions::class)]
 final class FlowRunRowTest extends TestCase {
 
 	/**
@@ -54,6 +54,8 @@ final class FlowRunRowTest extends TestCase {
 	 * A dispatch without a subject, an organisation or a pin leaves those fields empty.
 	 *
 	 * @return void
+	 *
+	 * @spec openspec/specs/flow-active-runs/spec.md#requirement-a-queued-run-records-the-organisation-it-belongs-to
 	 */
 	public function testAnAbsentSubjectOrganisationAndPinStayNull(): void {
 		$run = (new FlowRunRow(attribution: ['user' => 'carol', 'organisation' => null], version: null))->build(flowId: 'flow-2', options: new FlowRunQueueOptions(subject: [], trigger: 'manual', context: []));

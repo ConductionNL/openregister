@@ -25,11 +25,10 @@ namespace OCA\OpenRegister\Tests\Unit\Db;
 use OCA\OpenRegister\Db\LinkColumn;
 use OCA\OpenRegister\Tests\Unit\Db\Support\RecordsQueries;
 use OCP\DB\QueryBuilder\IQueryBuilder;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 
-/**
- * @covers \OCA\OpenRegister\Db\LinkColumn
- */
+#[CoversClass(\OCA\OpenRegister\Db\LinkColumn::class)]
 class LinkColumnTest extends TestCase {
 	use RecordsQueries;
 

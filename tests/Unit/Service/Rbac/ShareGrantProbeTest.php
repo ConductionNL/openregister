@@ -71,17 +71,17 @@ final class ShareGrantProbeTest extends TestCase {
 	 * @return ContainerInterface The container.
 	 */
 	private function container(array|false|RuntimeException $row, array $groups = [], bool $known = true, ?IManager $shares = null): ContainerInterface {
-		$user  = $this->createMock(IUser::class);
-		$users = $this->createMock(IUserManager::class);
+		$user  = $this->createMock(type: IUser::class);
+		$users = $this->createMock(type: IUserManager::class);
 		$users->method('get')->willReturn($known === true ? $user : null);
-		$groupManager = $this->createMock(IGroupManager::class);
+		$groupManager = $this->createMock(type: IGroupManager::class);
 		$groupManager->method('getUserGroupIds')->willReturn($groups);
 
-		$result = $this->createMock(IResult::class);
+		$result = $this->createMock(type: IResult::class);
 		$result->method('fetch')->willReturn($row instanceof RuntimeException ? false : $row);
 
 		$columns = &$this->columns;
-		$expr    = $this->createMock(IExpressionBuilder::class);
+		$expr    = $this->createMock(type: IExpressionBuilder::class);
 		foreach (['eq', 'in', 'like'] as $method) {
 			$expr->method($method)->willReturnCallback(
 				static function ($column, $value) use ($method, &$columns): string {
@@ -91,10 +91,10 @@ final class ShareGrantProbeTest extends TestCase {
 			);
 		}
 
-		$expr->method('orX')->willReturn($this->createMock(ICompositeExpression::class));
+		$expr->method('orX')->willReturn($this->createMock(type: ICompositeExpression::class));
 
 		$params = &$this->params;
-		$qb     = $this->createMock(IQueryBuilder::class);
+		$qb     = $this->createMock(type: IQueryBuilder::class);
 		foreach (['select', 'from', 'innerJoin', 'where', 'andWhere', 'setMaxResults'] as $method) {
 			$qb->method($method)->willReturnSelf();
 		}
@@ -112,10 +112,10 @@ final class ShareGrantProbeTest extends TestCase {
 			$qb->method('executeQuery')->willReturn($result);
 		}
 
-		$db = $this->createMock(IDBConnection::class);
+		$db = $this->createMock(type: IDBConnection::class);
 		$db->method('getQueryBuilder')->willReturn($qb);
 
-		$container = $this->createMock(ContainerInterface::class);
+		$container = $this->createMock(type: ContainerInterface::class);
 		$container->method('get')->willReturnCallback(
 			static fn (string $id) => match ($id) {
 				IUserManager::class => $users,
@@ -135,12 +135,12 @@ final class ShareGrantProbeTest extends TestCase {
 	 * @return void
 	 */
 	public function testNoCandidateRowMeansNone(): void {
-		$probe = new ShareGrantProbe($this->container(false, ['staff']));
-		$this->assertFalse($probe->mayHoldGrants('alice', self::TYPES));
-		$this->assertContains(['alice', 'staff'], $this->params);
-		$this->assertContains(self::TYPES, $this->params);
-		$this->assertContains('________-____-____-____-____________', $this->params);
-		$this->assertContains('folder', $this->params);
+		$probe = new ShareGrantProbe(container: $this->container(row: false, groups: ['staff']));
+		$this->assertFalse(condition: $probe->mayHoldGrants(userId: 'alice', shareTypes: self::TYPES));
+		$this->assertContains(needle: ['alice', 'staff'], haystack: $this->params);
+		$this->assertContains(needle: self::TYPES, haystack: $this->params);
+		$this->assertContains(needle: '________-____-____-____-____________', haystack: $this->params);
+		$this->assertContains(needle: 'folder', haystack: $this->params);
 	}//end testNoCandidateRowMeansNone()
 
 	/**
@@ -154,16 +154,16 @@ final class ShareGrantProbeTest extends TestCase {
 	 * @return void
 	 */
 	public function testTheQueryKeepsEveryConditionTheSupersetNeeds(): void {
-		(new ShareGrantProbe($this->container(false, ['staff'])))->mayHoldGrants('alice', self::TYPES);
+		(new ShareGrantProbe(container: $this->container(row: false, groups: ['staff'])))->mayHoldGrants(userId: 'alice', shareTypes: self::TYPES);
 
 		$joined = implode("\n", $this->columns);
-		$this->assertStringContainsString('eq f.fileid s.file_source', $joined);
-		$this->assertMatchesRegularExpression('/^eq s\.item_type :p\d+$/m', $joined);
-		$this->assertMatchesRegularExpression('/^in s\.share_type :p\d+$/m', $joined);
-		$this->assertMatchesRegularExpression('/^like f\.name :p\d+$/m', $joined);
-		$this->assertMatchesRegularExpression('/^in s\.share_with :p\d+$/m', $joined);
-		$this->assertMatchesRegularExpression('/^eq s\.uid_initiator :p\d+$/m', $joined);
-		$this->assertMatchesRegularExpression('/^eq s\.uid_owner :p\d+$/m', $joined);
+		$this->assertStringContainsString(needle: 'eq f.fileid s.file_source', haystack: $joined);
+		$this->assertMatchesRegularExpression(pattern: '/^eq s\.item_type :p\d+$/m', string: $joined);
+		$this->assertMatchesRegularExpression(pattern: '/^in s\.share_type :p\d+$/m', string: $joined);
+		$this->assertMatchesRegularExpression(pattern: '/^like f\.name :p\d+$/m', string: $joined);
+		$this->assertMatchesRegularExpression(pattern: '/^in s\.share_with :p\d+$/m', string: $joined);
+		$this->assertMatchesRegularExpression(pattern: '/^eq s\.uid_initiator :p\d+$/m', string: $joined);
+		$this->assertMatchesRegularExpression(pattern: '/^eq s\.uid_owner :p\d+$/m', string: $joined);
 	}//end testTheQueryKeepsEveryConditionTheSupersetNeeds()
 
 	/**
@@ -172,8 +172,8 @@ final class ShareGrantProbeTest extends TestCase {
 	 * @return void
 	 */
 	public function testACandidateRowMeansMaybe(): void {
-		$probe = new ShareGrantProbe($this->container(['id' => 7]));
-		$this->assertTrue($probe->mayHoldGrants('alice', self::TYPES));
+		$probe = new ShareGrantProbe(container: $this->container(row: ['id' => 7]));
+		$this->assertTrue(condition: $probe->mayHoldGrants(userId: 'alice', shareTypes: self::TYPES));
 	}//end testACandidateRowMeansMaybe()
 
 	/**
@@ -182,20 +182,32 @@ final class ShareGrantProbeTest extends TestCase {
 	 * @return void
 	 */
 	public function testEveryDoubtMeansMaybe(): void {
-		$this->assertTrue((new ShareGrantProbe($this->container(false, [], false)))->mayHoldGrants('ghost', self::TYPES), 'unknown user');
-		$this->assertTrue((new ShareGrantProbe($this->container(new RuntimeException('db'))))->mayHoldGrants('alice', self::TYPES), 'query fails');
 		$this->assertTrue(
-			(new ShareGrantProbe($this->container(false, array_map('strval', range(1, 1000)))))->mayHoldGrants('alice', self::TYPES),
-			'too many groups'
+			condition: (new ShareGrantProbe(container: $this->container(row: false, groups: [], known: false)))->mayHoldGrants(userId: 'ghost', shareTypes: self::TYPES),
+			message: 'unknown user'
+		);
+		$this->assertTrue(
+			condition: (new ShareGrantProbe(container: $this->container(row: new RuntimeException('db'))))->mayHoldGrants(userId: 'alice', shareTypes: self::TYPES),
+			message: 'query fails'
+		);
+		$this->assertTrue(
+			condition: (new ShareGrantProbe(container: $this->container(row: false, groups: array_map('strval', range(1, 1000)))))->mayHoldGrants(userId: 'alice', shareTypes: self::TYPES),
+			message: 'too many groups'
 		);
 
-		$bare = $this->createMock(ContainerInterface::class);
+		$bare = $this->createMock(type: ContainerInterface::class);
 		$bare->method('get')->willReturn(new \stdClass());
-		$this->assertTrue((new ShareGrantProbe($bare))->mayHoldGrants('alice', self::TYPES), 'no services');
+		$this->assertTrue(
+			condition: (new ShareGrantProbe(container: $bare))->mayHoldGrants(userId: 'alice', shareTypes: self::TYPES),
+			message: 'no services'
+		);
 
-		$throws = $this->createMock(ContainerInterface::class);
+		$throws = $this->createMock(type: ContainerInterface::class);
 		$throws->method('get')->willThrowException(new RuntimeException('x'));
-		$this->assertTrue((new ShareGrantProbe($throws))->mayHoldGrants('alice', self::TYPES), 'container throws');
+		$this->assertTrue(
+			condition: (new ShareGrantProbe(container: $throws))->mayHoldGrants(userId: 'alice', shareTypes: self::TYPES),
+			message: 'container throws'
+		);
 	}//end testEveryDoubtMeansMaybe()
 
 	/**
@@ -204,13 +216,13 @@ final class ShareGrantProbeTest extends TestCase {
 	 * @return void
 	 */
 	public function testResolverSkipsTheWalkWhenTheProbeSaysNone(): void {
-		$manager = $this->createMock(IManager::class);
+		$manager = $this->createMock(type: IManager::class);
 		$manager->expects($this->never())->method('getSharedWith');
 		$manager->expects($this->never())->method('getSharesBy');
 
-		$resolver = new ObjectGrantResolver(new NullLogger(), $this->container(false, [], true, $manager));
-		$this->assertSame([], $resolver->grantedObjectUuids('alice'));
-		$this->assertFalse($resolver->hasAnyGrant('alice'));
+		$resolver = new ObjectGrantResolver(logger: new NullLogger(), container: $this->container(row: false, groups: [], known: true, shares: $manager));
+		$this->assertSame(expected: [], actual: $resolver->grantedObjectUuids(userId: 'alice'));
+		$this->assertFalse(condition: $resolver->hasAnyGrant(userId: 'alice'));
 	}//end testResolverSkipsTheWalkWhenTheProbeSaysNone()
 
 	/**
@@ -219,11 +231,11 @@ final class ShareGrantProbeTest extends TestCase {
 	 * @return void
 	 */
 	public function testResolverWalksWhenTheProbeSaysMaybe(): void {
-		$manager = $this->createMock(IManager::class);
-		$manager->expects($this->exactly(4))->method('getSharedWith')->willReturn([]);
-		$manager->expects($this->exactly(4))->method('getSharesBy')->willReturn([]);
+		$manager = $this->createMock(type: IManager::class);
+		$manager->expects($this->exactly(count: 4))->method('getSharedWith')->willReturn([]);
+		$manager->expects($this->exactly(count: 4))->method('getSharesBy')->willReturn([]);
 
-		$resolver = new ObjectGrantResolver(new NullLogger(), $this->container(['id' => 1], [], true, $manager));
-		$this->assertSame([], $resolver->grantedObjectUuids('alice'));
+		$resolver = new ObjectGrantResolver(logger: new NullLogger(), container: $this->container(row: ['id' => 1], groups: [], known: true, shares: $manager));
+		$this->assertSame(expected: [], actual: $resolver->grantedObjectUuids(userId: 'alice'));
 	}//end testResolverWalksWhenTheProbeSaysMaybe()
 }//end class

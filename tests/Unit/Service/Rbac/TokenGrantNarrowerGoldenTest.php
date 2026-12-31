@@ -34,23 +34,17 @@ use OCA\OpenRegister\Service\Rbac\TokenGrantNarrower;
 use OCA\OpenRegister\Service\Rbac\TokenGrantTarget;
 use OCA\OpenRegister\Service\Rbac\TokenGrantReach;
 use OCA\OpenRegister\Service\Rbac\TokenGrantTerms;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 
-/**
- * @covers \OCA\OpenRegister\Service\Rbac\TokenGrantNarrower
- * @uses \OCA\OpenRegister\Service\Rbac\TokenGrant
- * @uses \OCA\OpenRegister\Service\Rbac\TokenGrantReach
- * @uses \OCA\OpenRegister\Service\Rbac\TokenGrantTarget
- * @uses \OCA\OpenRegister\Service\Rbac\TokenGrantTerms
- * @uses \OCA\OpenRegister\Service\Rbac\TokenGrantUse
- * @uses \OCA\OpenRegister\Service\Rbac\TokenNarrowing
- * @uses   \OCA\OpenRegister\Service\Rbac\TokenGrant
- * @uses   \OCA\OpenRegister\Service\Rbac\TokenGrantReach
- * @uses   \OCA\OpenRegister\Service\Rbac\TokenGrantTarget
- * @uses   \OCA\OpenRegister\Service\Rbac\TokenGrantTerms
- * @uses   \OCA\OpenRegister\Service\Rbac\TokenGrantUse
- * @uses   \OCA\OpenRegister\Service\Rbac\TokenNarrowing
- */
+#[CoversClass(\OCA\OpenRegister\Service\Rbac\TokenGrantNarrower::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Rbac\TokenGrant::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Rbac\TokenGrantReach::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Rbac\TokenGrantTarget::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Rbac\TokenGrantTerms::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Rbac\TokenGrantUse::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Rbac\TokenNarrowing::class)]
 final class TokenGrantNarrowerGoldenTest extends TestCase {
 
 	private const X = TokenGrantNarrower::IMPOSSIBLE;

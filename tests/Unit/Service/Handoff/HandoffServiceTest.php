@@ -57,7 +57,8 @@ use OCA\OpenRegister\Service\Handoff\HandoffObjectAccess;
 use OCA\OpenRegister\Service\Handoff\HandoffProviders;
 use OCA\OpenRegister\Service\Handoff\HandoffRequesters;
 use OCA\OpenRegister\Service\Handoff\HandoffService;
-use OCA\OpenRegister\Service\Handoff\HandoffSourceRef;
+use OCA\OpenRegister\Kernel\Contracts\Integrations\HandoffRequest;
+use OCA\OpenRegister\Kernel\Contracts\Integrations\HandoffSourceRef;
 use OCA\OpenRegister\Service\JsonLd\JsonLdContextService;
 use OCA\OpenRegister\Service\Object\PermissionHandler;
 use OCA\OpenRegister\Service\ObjectService;
@@ -960,6 +961,13 @@ class HandoffServiceTest extends TestCase {
 		$this->wireProvider(withRegister: false);
 		$this->objectService->method('find')->willReturn($this->sourceObject());
 
+		// The register is looked up before the create check, so an orphan never reaches it.
+		$actions = [];
+		$this->permissionHandler->method('checkPermission')->willReturnCallback(
+			static function (Schema $schema, string $action) use (&$actions): void {
+				$actions[] = $action;
+			}
+		);
 		$this->objectService->expects($this->never())->method('saveObject');
 		$this->queueMapper->expects($this->never())->method('insert');
 
@@ -973,6 +981,8 @@ class HandoffServiceTest extends TestCase {
 				$e->getMessage()
 			);
 		}
+
+		$this->assertNotContains('create', $actions);
 
 	}//end testOrphanedProviderDegradesLikeAMissingOne()
 
@@ -1375,7 +1385,7 @@ class HandoffServiceTest extends TestCase {
 		$this->objectService->expects($this->never())->method('saveObject');
 
 		$this->expectException(NotAuthorizedException::class);
-		AppPrincipalContext::run('openconnector', fn () => $this->service->executeAsApp(appId: 'openconnector', register: '7', schema: '12', id: 'src-uuid', handoffId: 'request-to-case'));
+		AppPrincipalContext::run('openconnector', fn () => $this->service->executeAsApp(appId: 'openconnector', source: new HandoffSourceRef(register: '7', schema: '12', id: 'src-uuid'), handoffId: 'request-to-case'));
 	}//end testUnattendedRunOutsideAnAppScopeIsRefused()
 
 	/**
@@ -1388,8 +1398,67 @@ class HandoffServiceTest extends TestCase {
 		$this->objectService->expects($this->never())->method('find');
 
 		$this->expectException(NotAuthorizedException::class);
-		$this->inAppScope('pipelinq', fn () => $this->service->executeAsApp(appId: 'openconnector', register: '7', schema: '12', id: 'src-uuid', handoffId: 'request-to-case'));
+		$this->inAppScope('pipelinq', fn () => $this->service->executeAsApp(appId: 'openconnector', source: new HandoffSourceRef(register: '7', schema: '12', id: 'src-uuid'), handoffId: 'request-to-case'));
 	}//end testUnattendedRunAsAnotherAppIsRefused()
+
+	/**
+	 * The typed form refuses an unattended request outside ObjectService::runForOrganisationAsApp(), before anything is read.
+	 *
+	 * @return void
+	 */
+	public function testTypedFormRefusesAnUnattendedRequestOutsideAnAppScope(): void {
+		$this->wireSourceSchema(unattended: ['app' => 'openconnector']);
+		$this->objectService->expects($this->never())->method('find');
+		$this->objectService->expects($this->never())->method('saveObject');
+
+		$this->expectException(NotAuthorizedException::class);
+		$this->service->handoff(request: self::unattendedRequest(appId: 'openconnector', deferred: false));
+	}//end testTypedFormRefusesAnUnattendedRequestOutsideAnAppScope()
+
+	/**
+	 * The typed form refuses an unattended request made in another app's scope.
+	 *
+	 * @return void
+	 */
+	public function testTypedFormRefusesAnUnattendedRequestAsAnotherApp(): void {
+		$this->wireSourceSchema(unattended: ['app' => 'openconnector']);
+		$this->objectService->expects($this->never())->method('find');
+
+		$this->expectException(NotAuthorizedException::class);
+		$this->inAppScope('pipelinq', fn () => $this->service->handoff(request: self::unattendedRequest(appId: 'openconnector', deferred: false)));
+	}//end testTypedFormRefusesAnUnattendedRequestAsAnotherApp()
+
+	/**
+	 * The typed form refuses an unattended request that would drain a parked queue entry.
+	 *
+	 * @return void
+	 */
+	public function testTypedFormRefusesADeferredUnattendedRequest(): void {
+		$this->wireSourceSchema(unattended: ['app' => 'openconnector']);
+		$this->objectService->expects($this->never())->method('find');
+
+		$this->expectException(NotAuthorizedException::class);
+		$this->expectExceptionMessage('does not drain a parked queue entry');
+		$this->inAppScope('openconnector', fn () => $this->service->handoff(request: self::unattendedRequest(appId: 'openconnector', deferred: true)));
+	}//end testTypedFormRefusesADeferredUnattendedRequest()
+
+	/**
+	 * An unattended request for the standard source object.
+	 *
+	 * @param string $appId    The app the request names.
+	 * @param bool   $deferred Whether it drains a parked entry.
+	 *
+	 * @return HandoffRequest
+	 */
+	private static function unattendedRequest(string $appId, bool $deferred): HandoffRequest {
+		return new HandoffRequest(
+			source: new HandoffSourceRef(register: '7', schema: '12', id: 'src-uuid'),
+			handoffId: 'request-to-case',
+			deferred: $deferred,
+			correlationId: 'corr-1',
+			appId: $appId
+		);
+	}//end unattendedRequest()
 
 	/**
 	 * A handoff entry that does not name the app is refused before any write.
@@ -1403,7 +1472,7 @@ class HandoffServiceTest extends TestCase {
 		$this->permissionHandler->expects($this->never())->method('checkPermission');
 
 		$this->expectException(NotAuthorizedException::class);
-		$this->inAppScope('openconnector', fn () => $this->service->executeAsApp(appId: 'openconnector', register: '7', schema: '12', id: 'src-uuid', handoffId: 'request-to-case'));
+		$this->inAppScope('openconnector', fn () => $this->service->executeAsApp(appId: 'openconnector', source: new HandoffSourceRef(register: '7', schema: '12', id: 'src-uuid'), handoffId: 'request-to-case'));
 	}//end testUnattendedRunOfAnEntryThatDoesNotNameTheAppIsRefused()
 
 	/**
@@ -1438,7 +1507,7 @@ class HandoffServiceTest extends TestCase {
 			}
 		));
 
-		$result = $this->inAppScope('openconnector', fn () => $this->service->executeAsApp(appId: 'openconnector', register: '7', schema: '12', id: 'src-uuid', handoffId: 'request-to-case'));
+		$result = $this->inAppScope('openconnector', fn () => $this->service->executeAsApp(appId: 'openconnector', source: new HandoffSourceRef(register: '7', schema: '12', id: 'src-uuid'), handoffId: 'request-to-case'));
 
 		$this->assertSame('executed', $result['status']);
 		$this->assertSame(['update' => true, 'create' => true], $admitted);
@@ -1459,7 +1528,7 @@ class HandoffServiceTest extends TestCase {
 		$this->queueMapper->expects($this->never())->method('insert');
 
 		try {
-			$this->inAppScope('openconnector', fn () => $this->service->executeAsApp(appId: 'openconnector', register: '7', schema: '12', id: 'src-uuid', handoffId: 'request-to-case'));
+			$this->inAppScope('openconnector', fn () => $this->service->executeAsApp(appId: 'openconnector', source: new HandoffSourceRef(register: '7', schema: '12', id: 'src-uuid'), handoffId: 'request-to-case'));
 			$this->fail('Expected HandoffException');
 		} catch (HandoffException $e) {
 			$this->assertSame(HandoffException::PROVIDER_UNAVAILABLE, $e->getErrorCode());

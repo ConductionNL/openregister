@@ -277,6 +277,9 @@ class TmloController extends Controller {
 	 * @param string            $profile The export profile the gate is asked about.
 	 *
 	 * @return array{0: Register, 1: Schema}|Response The register and schema, or the refusal.
+	 *
+	 * @throws DoesNotExistException        When the register does not exist; the export actions answer 404 through failure().
+	 * @throws SchemaNotInRegisterException When the register does not carry the schema; answered 404 the same way.
 	 */
 	private function exportScope(RegisterSchemaRef $table, string $profile): array|Response {
 		$registerEntity = $this->registerMapper->find($table->register);
@@ -335,6 +338,9 @@ class TmloController extends Controller {
 	 * @param string $schema The schema ID or slug
 	 *
 	 * @return JSONResponse The counts, or a 400 when TMLO is off for the register.
+	 *
+	 * @throws DoesNotExistException        When the register does not exist; summary() answers 404 through failure().
+	 * @throws SchemaNotInRegisterException When the register does not carry the schema; answered 404 the same way.
 	 */
 	private function statusSummary(string $register, string $schema): JSONResponse {
 		$registerEntity = $this->registerMapper->find($register);
@@ -403,12 +409,9 @@ class TmloController extends Controller {
 	 * @spec openspec/specs/apphost-settings-plane/spec.md#requirement-exception-to-http-translation-consumable
 	 */
 	private function failure(Throwable $e, string $prefix): JSONResponse {
-		if ($e instanceof SchemaNotInRegisterException) {
-			return new JSONResponse(['error' => $e->getMessage()], Http::STATUS_NOT_FOUND);
-		}
-
-		if ($e instanceof DoesNotExistException) {
-			return new JSONResponse(['error' => 'Register or schema not found'], Http::STATUS_NOT_FOUND);
+		$notFound = self::notFound(e: $e);
+		if ($notFound !== null) {
+			return $notFound;
 		}
 
 		if ($e instanceof Exception === false) {
@@ -422,4 +425,23 @@ class TmloController extends Controller {
 		$this->logger->error($prefix . ': ' . $e->getMessage(), ['exception' => $e]);
 		return new JSONResponse(['error' => $prefix], Http::STATUS_INTERNAL_SERVER_ERROR);
 	}//end failure()
+
+	/**
+	 * The 404 for an unknown register or schema, or null for any other failure.
+	 *
+	 * @param Throwable $e The failure.
+	 *
+	 * @return JSONResponse|null
+	 */
+	private static function notFound(Throwable $e): ?JSONResponse {
+		if ($e instanceof SchemaNotInRegisterException) {
+			return new JSONResponse(['error' => $e->getMessage()], Http::STATUS_NOT_FOUND);
+		}
+
+		if ($e instanceof DoesNotExistException) {
+			return new JSONResponse(['error' => 'Register or schema not found'], Http::STATUS_NOT_FOUND);
+		}
+
+		return null;
+	}//end notFound()
 }//end class

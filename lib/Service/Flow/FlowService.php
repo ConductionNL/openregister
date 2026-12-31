@@ -74,21 +74,27 @@ class FlowService implements FlowServiceInterface {
 	private array $issuedWebhookSecrets = [];
 
 	/**
+	 * The shape check of the pinned step output a draft keeps. Stateless, so built here.
+	 *
+	 * @var FlowDraftPins
+	 */
+	private readonly FlowDraftPins $pins;
+
+	/**
 	 * Constructor.
 	 *
 	 * @param FlowDefinitionStore $definitions The flow table and the trigger index derived from its nodes.
 	 * @param FlowRunDispatch $dispatch The run queue and executor, the inline advancer and the run authorization.
 	 * @param FlowDeletionSweep $sweep The runs, step rows and carried state a deleted flow takes with it.
 	 * @param FlowServicePlatform $platform The acting user, the log and the lazy service lookup.
-	 * @param FlowDraftPins $pins The shape check of the pinned step output a draft keeps.
 	 */
 	public function __construct(
 		private readonly FlowDefinitionStore $definitions,
 		private readonly FlowRunDispatch $dispatch,
 		private readonly FlowDeletionSweep $sweep,
 		private readonly FlowServicePlatform $platform,
-		private readonly FlowDraftPins $pins=new FlowDraftPins(),
 	) {
+		$this->pins = new FlowDraftPins();
 	}//end __construct()
 
 	/**
@@ -110,8 +116,9 @@ class FlowService implements FlowServiceInterface {
 	 *
 	 * @return string|null The organisation uuid.
 	 *
-	 * @spec openspec/changes/portable-flows/specs/flow-portability/spec.md#requirement-an-import-matches-a-flow-by-uuid-then-by-app-and-slug
+	 * @spec openspec/specs/flow-portability/spec.md#requirement-an-import-matches-a-flow-by-uuid-then-by-app-and-slug
 	 */
+	#[\Override]
 	public function activeOrganisation(): ?string {
 		return $this->caller()->activeOrganisation();
 	}//end activeOrganisation()
@@ -146,6 +153,7 @@ class FlowService implements FlowServiceInterface {
 	 *
 	 * @spec openspec/specs/flow-engine/spec.md
 	 */
+	#[\Override]
 	public function listFlows(ListQuery $query): array {
 		$organisation = $this->caller()->activeOrganisation();
 		if ($organisation === null) {
@@ -406,7 +414,7 @@ class FlowService implements FlowServiceInterface {
 	 *
 	 * @throws FlowRunRefused When the caller may not run it.
 	 *
-	 * @spec openspec/changes/flow-runs-honour-their-declaration/specs/flow-engine/spec.md
+	 * @spec openspec/specs/flow-engine/spec.md
 	 */
 	#[\Override]
 	public function assertRunnable(Flow $flow): void {
@@ -532,7 +540,7 @@ class FlowService implements FlowServiceInterface {
 	 * @spec openspec/specs/flow-engine/spec.md#requirement-a-flow-with-a-restricted-step-is-saved-only-by-someone-who-holds-its-right
 	 */
 	#[\Override]
-	public function assertCallerMayAuthor(array $document, ?array $stored=null): void {
+	public function assertCallerMayAuthor(array $document, array|null $stored=null): void {
 		try {
 			$guard = $this->platform->container->get(FlowNodeRightsGuardInterface::class);
 		} catch (Throwable $e) {
@@ -700,8 +708,9 @@ class FlowService implements FlowServiceInterface {
 	 *
 	 * @throws DoesNotExistException When no such flow exists.
 	 *
-	 * @spec openspec/changes/archive/2026-12-06-object-actions-declared-and-run/specs/object-actions/spec.md#requirement-inline-steps-are-a-straight-line-lowered-to-the-one-flow-engine
+	 * @spec openspec/specs/object-actions/spec.md#requirement-inline-steps-are-a-straight-line-lowered-to-the-one-flow-engine
 	 */
+	#[\Override]
 	public function runForAction(string $uuid, FlowRunOptions $options): FlowRun {
 		return $this->start(flow: $this->definitions->mapper->findByUuid($uuid), options: $options);
 	}//end runForAction()

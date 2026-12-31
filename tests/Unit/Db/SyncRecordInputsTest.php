@@ -18,15 +18,15 @@ use OCA\OpenRegister\Db\Source;
 use OCA\OpenRegister\Db\SyncExecution;
 use OCA\OpenRegister\Db\SyncFailure;
 use OCA\OpenRegister\Db\SyncRecordInputs;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 
-/**
- * @covers \OCA\OpenRegister\Db\SyncRecordInputs
- * @covers \OCA\OpenRegister\Db\SyncExecution
- * @covers \OCA\OpenRegister\Db\SyncFailure
- * @uses \OCA\OpenRegister\Db\Source
- * @uses \OCA\OpenRegister\AppInfo\ClassAliasMap
- */
+#[CoversClass(\OCA\OpenRegister\Db\SyncRecordInputs::class)]
+#[CoversClass(\OCA\OpenRegister\Db\SyncExecution::class)]
+#[CoversClass(\OCA\OpenRegister\Db\SyncFailure::class)]
+#[UsesClass(\OCA\OpenRegister\Db\Source::class)]
+#[UsesClass(\OCA\OpenRegister\AppInfo\ClassAliasMap::class)]
 final class SyncRecordInputsTest extends TestCase {
 
 	/**

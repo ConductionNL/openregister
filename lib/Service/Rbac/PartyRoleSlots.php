@@ -15,7 +15,7 @@
  *
  * @link https://www.OpenRegister.app
  *
- * @spec openspec/changes/grants-that-follow-a-slot-a-relation-or-a-reason/specs/rbac-scopes/spec.md
+ * @spec openspec/specs/rbac-scopes/spec.md
  */
 
 declare(strict_types=1);
@@ -31,7 +31,7 @@ namespace OCA\OpenRegister\Service\Rbac;
  * FAIL CLOSED. A missing or malformed role value names no slot, so it can
  * never match an occupant.
  *
- * @spec openspec/changes/grants-that-follow-a-slot-a-relation-or-a-reason/specs/rbac-scopes/spec.md#requirement-a-grant-may-name-a-role-slot-on-the-record-rather-than-a-principal-req-gsr-001
+ * @spec openspec/specs/rbac-scopes/spec.md#requirement-a-grant-may-name-a-role-slot-on-the-record-rather-than-a-principal-req-gsr-001
  */
 final class PartyRoleSlots {
 
@@ -60,7 +60,7 @@ final class PartyRoleSlots {
 	 *
 	 * @return string|null The role, trimmed, or null.
 	 *
-	 * @spec openspec/changes/grants-that-follow-a-slot-a-relation-or-a-reason/specs/rbac-scopes/spec.md#requirement-a-grant-may-name-a-role-slot-on-the-record-rather-than-a-principal-req-gsr-001
+	 * @spec openspec/specs/rbac-scopes/spec.md#requirement-a-grant-may-name-a-role-slot-on-the-record-rather-than-a-principal-req-gsr-001
 	 */
 	public static function slotOf(mixed $entry): ?string {
 		if (is_array($entry) === false || is_string($entry[self::ENTRY_KEY] ?? null) === false) {
@@ -82,7 +82,7 @@ final class PartyRoleSlots {
 	 *
 	 * @return array<int, array> The slot entries, in order.
 	 *
-	 * @spec openspec/changes/grants-that-follow-a-slot-a-relation-or-a-reason/specs/rbac-scopes/spec.md#requirement-a-grant-may-name-a-role-slot-on-the-record-rather-than-a-principal-req-gsr-001
+	 * @spec openspec/specs/rbac-scopes/spec.md#requirement-a-grant-may-name-a-role-slot-on-the-record-rather-than-a-principal-req-gsr-001
 	 */
 	public static function slotEntriesOf(mixed $entries): array {
 		if (is_array($entries) === false) {
@@ -99,7 +99,7 @@ final class PartyRoleSlots {
 	 *
 	 * @return array<string, array<int, string>> Action => the roles its rules name.
 	 *
-	 * @spec openspec/changes/grants-that-follow-a-slot-a-relation-or-a-reason/specs/rbac-scopes/spec.md#requirement-a-grant-may-name-a-role-slot-on-the-record-rather-than-a-principal-req-gsr-001
+	 * @spec openspec/specs/rbac-scopes/spec.md#requirement-a-grant-may-name-a-role-slot-on-the-record-rather-than-a-principal-req-gsr-001
 	 */
 	public static function slotsNamedIn(mixed $block): array {
 		if (is_array($block) === false) {
@@ -108,7 +108,7 @@ final class PartyRoleSlots {
 
 		$slots = [];
 		foreach ($block as $action => $entries) {
-			if (is_string($action) === false || in_array($action, self::NON_RULE_KEYS, true) === true) {
+			if (self::isRuleAction(action: $action) === false) {
 				continue;
 			}
 
@@ -120,4 +120,17 @@ final class PartyRoleSlots {
 
 		return $slots;
 	}//end slotsNamedIn()
+
+	/**
+	 * Whether a key of an authorization block is an action with rules, not a setting beside them.
+	 *
+	 * @param mixed $action The key.
+	 *
+	 * @return bool True for a string key outside the non-rule keys.
+	 *
+	 * @psalm-assert-if-true string $action
+	 */
+	private static function isRuleAction(mixed $action): bool {
+		return is_string($action) === true && in_array($action, self::NON_RULE_KEYS, true) === false;
+	}//end isRuleAction()
 }//end class

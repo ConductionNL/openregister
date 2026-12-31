@@ -43,49 +43,51 @@ use OCA\OpenRegister\Service\Sync\HarvestPipelineService;
 use OCA\OpenRegister\Service\Sync\HarvestSourceRules;
 use OCA\OpenRegister\Service\Sync\HarvestRun;
 use OCA\OpenRegister\Service\Sync\SourceFetcherInterface;
+use OCA\OpenRegister\Service\Dmn\DecisionTableEvaluator;
 use OCA\OpenRegister\Service\Sync\SyncConflictResolver;
 use OCA\OpenRegister\Service\Sync\SyncRecordStatus;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 use RuntimeException;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectSaveOptions;
 
-/**
- * @covers \OCA\OpenRegister\Service\Sync\HarvestPipelineService
- * @uses \OCA\OpenRegister\Db\ObjectEntity
- * @uses \OCA\OpenRegister\Db\Source
- * @uses \OCA\OpenRegister\Db\SyncExecution
- * @uses \OCA\OpenRegister\Db\SyncFailure
- * @uses \OCA\OpenRegister\Db\SyncRecord
- * @uses \OCA\OpenRegister\Service\Sync\SyncConflictResolver
- * @uses \OCA\OpenRegister\Service\WriteCause
- * @uses \OCA\OpenRegister\Db\SyncRecordInputs
- * @uses \OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindTarget
- * @uses \OCA\OpenRegister\Kernel\Contracts\Value\ObjectSaveOptions
- * @uses \OCA\OpenRegister\Kernel\Contracts\Value\SaveActor
- * @uses \OCA\OpenRegister\Kernel\Contracts\Value\SavePolicy
- * @uses \OCA\OpenRegister\Service\Sync\HarvestImportServices
- * @uses \OCA\OpenRegister\Service\Sync\HarvestRun
- * @uses \OCA\OpenRegister\Service\Sync\HarvestedRecord
- * @uses \OCA\OpenRegister\Service\Sync\SourceMapping
- * @uses \OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindOptions
- * @uses \OCA\OpenRegister\Service\CauseFrame
- * @uses \OCA\OpenRegister\Service\Sync\SyncConflict
- * @uses \OCA\OpenRegister\Service\Sync\HarvestBatch
- * @uses \OCA\OpenRegister\Service\Sync\HarvestHttpClient
- * @uses \OCA\OpenRegister\Service\Http\OutboundUrlGuard
- * @uses \OCA\OpenRegister\Service\Dmn\DecisionTableEvaluator
- * @uses \OCA\OpenRegister\Service\Sync\HarvestTombstonePass
- * @uses \OCA\OpenRegister\Service\Sync\HarvestSourceRules
- * @uses \OCA\OpenRegister\Contract\ObjectFindOptions
- * @uses \OCA\OpenRegister\Contract\ObjectFindTarget
- * @uses \OCA\OpenRegister\Contract\ObjectSaveOptions
- * @uses \OCA\OpenRegister\Contract\ObjectSelection
- * @uses \OCA\OpenRegister\Contract\SaveActor
- * @uses \OCA\OpenRegister\Contract\SavePolicy
- * @uses \OCA\OpenRegister\Contract\SearchOptions
- */
+#[CoversClass(\OCA\OpenRegister\Service\Sync\HarvestPipelineService::class)]
+#[UsesClass(\OCA\OpenRegister\Db\ObjectEntity::class)]
+#[UsesClass(\OCA\OpenRegister\Db\Source::class)]
+#[UsesClass(\OCA\OpenRegister\Db\SyncExecution::class)]
+#[UsesClass(\OCA\OpenRegister\Db\SyncFailure::class)]
+#[UsesClass(\OCA\OpenRegister\Db\SyncRecord::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Sync\SyncConflictResolver::class)]
+#[UsesClass(\OCA\OpenRegister\Service\WriteCause::class)]
+#[UsesClass(\OCA\OpenRegister\Db\SyncRecordInputs::class)]
+#[UsesClass(\OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindTarget::class)]
+#[UsesClass(\OCA\OpenRegister\Kernel\Contracts\Value\ObjectSaveOptions::class)]
+#[UsesClass(\OCA\OpenRegister\Kernel\Contracts\Value\SaveActor::class)]
+#[UsesClass(\OCA\OpenRegister\Kernel\Contracts\Value\SavePolicy::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Sync\HarvestImportServices::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Sync\HarvestRun::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Sync\HarvestedRecord::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Sync\SourceMapping::class)]
+#[UsesClass(\OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindOptions::class)]
+#[UsesClass(\OCA\OpenRegister\Service\CauseFrame::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Sync\SyncConflict::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Sync\HarvestBatch::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Sync\HarvestHttpClient::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Http\OutboundUrlGuard::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Dmn\DecisionTableEvaluator::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Sync\HarvestTombstonePass::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Sync\HarvestSourceRules::class)]
+#[UsesClass(\OCA\OpenRegister\Contract\ObjectFindOptions::class)]
+#[UsesClass(\OCA\OpenRegister\Contract\ObjectFindTarget::class)]
+#[UsesClass(\OCA\OpenRegister\Contract\ObjectSaveOptions::class)]
+#[UsesClass(\OCA\OpenRegister\Contract\ObjectSelection::class)]
+#[UsesClass(\OCA\OpenRegister\Contract\SaveActor::class)]
+#[UsesClass(\OCA\OpenRegister\Contract\SavePolicy::class)]
+#[UsesClass(\OCA\OpenRegister\Contract\SearchOptions::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Sync\HarvestClaimLookup::class)]
 class HarvestPipelineServiceTest extends TestCase {
 
 	private SyncRecordMapper&MockObject $syncRecordMapper;
@@ -145,7 +147,7 @@ class HarvestPipelineServiceTest extends TestCase {
 				mappingMapper: $this->mappingMapper,
 				mappingService: $this->mappingService,
 				objectService: $this->objectService,
-				conflictResolver: new SyncConflictResolver()
+				conflictResolver: new SyncConflictResolver(new DecisionTableEvaluator())
 			),
 			$this->createMock(LoggerInterface::class)
 		);
@@ -355,7 +357,7 @@ class HarvestPipelineServiceTest extends TestCase {
 				mappingMapper: $this->mappingMapper,
 				mappingService: $this->mappingService,
 				objectService: $this->objectService,
-				conflictResolver: new SyncConflictResolver()
+				conflictResolver: new SyncConflictResolver(new DecisionTableEvaluator())
 			),
 			$this->createMock(LoggerInterface::class),
 			new HarvestHttpClient($this->createMock(Client::class))
@@ -725,7 +727,7 @@ class HarvestPipelineServiceTest extends TestCase {
 		$this->assertInstanceOf(\DateTime::class, $settled[SyncRecordStatus::IMPORTED]->getLastAppliedAt());
 	}
 	public function testAnUntrackedItemIsNeverEditedLocally(): void {
-		$method = new \ReflectionMethod(HarvestPipelineService::class, 'editedLocally');
+		$method = new \ReflectionMethod(\OCA\OpenRegister\Service\Sync\HarvestCollisionCheck::class, 'editedLocally');
 		// Any read of the local object would throw: an untracked item never looks at it.
 		$local = new class {
 			public function __call(string $name, array $args): mixed {
@@ -733,7 +735,8 @@ class HarvestPipelineServiceTest extends TestCase {
 			}
 		};
 
-		$this->assertFalse($method->invoke($this->pipeline, null, $local));
+		$check = (new \ReflectionProperty(HarvestPipelineService::class, 'collisions'))->getValue($this->pipeline);
+		$this->assertFalse($method->invoke($check, null, $local));
 	}
 
 	public function testAClaimingHitWithoutAnIdentityClaimsNothing(): void {

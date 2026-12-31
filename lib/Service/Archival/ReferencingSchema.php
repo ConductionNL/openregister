@@ -30,7 +30,7 @@ use OCA\OpenRegister\Db\Schema;
  * A schema whose records can point at the entries of a destruction list, and
  * the relation fields they point through.
  *
- * @spec openspec/changes/retention-linked-destruction-conflict/specs/archival-destruction-workflow/spec.md#requirement-a-destruction-list-names-the-linked-records-its-entries-clash-with
+ * @spec openspec/specs/archival-destruction-workflow/spec.md#requirement-a-destruction-list-names-the-linked-records-its-entries-clash-with
  */
 final class ReferencingSchema {
 	/**
@@ -48,4 +48,22 @@ final class ReferencingSchema {
 		public readonly array $additionalFieldNames=[],
 	) {
 	}//end __construct()
+
+	/**
+	 * The same schema and fields, in another register that holds the schema.
+	 *
+	 * @param int $registerId The register.
+	 *
+	 * @return self
+	 *
+	 * @spec openspec/specs/archival-destruction-workflow/spec.md#requirement-a-destruction-list-names-the-linked-records-its-entries-clash-with
+	 */
+	public function inRegister(int $registerId): self {
+		return new self(
+			registerId: $registerId,
+			schema: $this->schema,
+			fieldName: $this->fieldName,
+			additionalFieldNames: $this->additionalFieldNames
+		);
+	}//end inRegister()
 }//end class

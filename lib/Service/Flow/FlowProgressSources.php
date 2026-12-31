@@ -15,7 +15,7 @@
  *
  * @link https://OpenRegister.app
  *
- * @spec openspec/changes/archive/2026-12-05-tasks-progress-report/specs/flow-progress-report/spec.md#requirement-a-flow-reports-its-progress-per-step
+ * @spec openspec/specs/flow-progress-report/spec.md#requirement-a-flow-reports-its-progress-per-step
  */
 
 declare(strict_types=1);
@@ -24,12 +24,12 @@ namespace OCA\OpenRegister\Service\Flow;
 
 use OCA\OpenRegister\Db\FlowRunProgressWindowInterface;
 use OCA\OpenRegister\Db\FlowRunStepMapperInterface;
-use OCA\OpenRegister\Db\TaskMapper;
+use OCA\OpenRegister\Db\TaskMapperInterface;
 
 /**
  * The three mappers {@see FlowProgressService} aggregates over, injected as one.
  *
- * @spec openspec/changes/archive/2026-12-05-tasks-progress-report/specs/flow-progress-report/spec.md#requirement-a-flow-reports-its-progress-per-step
+ * @spec openspec/specs/flow-progress-report/spec.md#requirement-a-flow-reports-its-progress-per-step
  */
 final class FlowProgressSources {
 
@@ -38,12 +38,12 @@ final class FlowProgressSources {
 	 *
 	 * @param FlowRunProgressWindowInterface $runs  Run counts by status and completed run starts.
 	 * @param FlowRunStepMapperInterface     $steps Node executions and last finishes.
-	 * @param TaskMapper                     $tasks Open, overdue and finished tasks.
+	 * @param TaskMapperInterface            $tasks Open, overdue and finished tasks.
 	 */
 	public function __construct(
 		public readonly FlowRunProgressWindowInterface $runs,
 		public readonly FlowRunStepMapperInterface $steps,
-		public readonly TaskMapper $tasks,
+		public readonly TaskMapperInterface $tasks,
 	) {
 	}//end __construct()
 }//end class

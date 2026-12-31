@@ -10,14 +10,14 @@ declare(strict_types=1);
 namespace OCA\OpenRegister\Tests\Unit\Service\Form;
 
 use OCA\OpenRegister\Service\Form\ExtendingFormValues;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 
 /**
  * A form field that names a definition of an extending form lands as a {name, value} entry.
- *
- * @covers \OCA\OpenRegister\Service\Form\ExtendingFormValues
  */
+#[CoversClass(\OCA\OpenRegister\Service\Form\ExtendingFormValues::class)]
 class ExtendingFormValuesTest extends TestCase {
 
 	/**
