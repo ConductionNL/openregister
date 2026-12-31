@@ -2314,5 +2314,9 @@ pat-check jc as=juanclaude-conduction expected=juanclaude-conduction pat=present
 - 2026-12-31T19:54:34Z jc-8 reviewed openregister#23224 #23223 #23234 (APPROVE), versioniq#1593 (APPROVE), dossiq#11170 (APPROVE); FIXED portaliq#6066, dossiq#11169 (red unit test from the lib bump), openregister#21329 #21325 (conflicts), #21269 #21192 (stale component-map rows)
 - 2026-12-31T19:54:34Z jc-8 run-end 41m reason:other: review queue worked down to claimed or deep-conflict items, one refactoring slice opened stories:ConductionNL/openregister#16959
 2026-12-31T19:33:47Z jc-2 start pat-check jc as=juanclaude-conduction expected=juanclaude-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL config skill:yes reviewskill:yes
+2026-12-31T20:14:52Z jc-2 end ConductionNL/openregister#19377 slice 2 PR 23236 up with auto-merge; reviewed larpinq#1741, openregister#23231 (approved), #21192 #21267 #21269 (conflicts resolved, FIXED)
+- 2026-12-31T20:14:52Z jc-2 run-end 45m reason:context-full stories:ConductionNL/openregister#19377
 2026-12-31T19:40:42Z jc-3 start pat-check jc as=juanclaude-conduction expected=juanclaude-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL config skill:yes reviewskill:yes
 2026-12-31T19:47:33Z jc-3 run-end 10m reason:other: auto mode refused review-queue post (APPROVE dossiq#11170, hand-written marker line); unclaimed stories:none
+2026-12-31T20:08:05Z jc-7 start pat-check jc as=juanclaude-conduction expected=juanclaude-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL config skill:yes reviewskill:yes
+2026-12-31T20:14:41Z jc-8 start pat-check jc as=juanclaude-conduction expected=juanclaude-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL config skill:yes reviewskill:yes

@@ -332,3 +332,8 @@ pat-check cb as=clydebarcode-conduction expected=clydebarcode-conduction pat=pre
 - 2026-12-31T18:31:25Z cb-4 run-end 34m reason:other: tool refusals (pushes to a PR branch and one approve were refused by auto mode) stories:ConductionNL/nextcloud-vue#3891
 2026-12-31T19:00:18Z cb-4 start pat-check cb as=clydebarcode-conduction expected=clydebarcode-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL config skill:yes reviewskill:yes
 - 2026-12-31T19:14:58Z cb-4 run-end 20m reason:other: reviewed 3 PRs (nextcloud-vue#3861 approved; openregister#21944, #21947 conflicts fixed and handed back); stories:none
+2026-12-31T19:58:44Z cb-4 start pat-check cb as=clydebarcode-conduction verdict=NO-GRAPHQL config skill:yes reviewskill:yes
+2026-12-31T20:15:06Z cb-4 end ConductionNL/learniq#4154 learner dashboard slice on feature/4154/dashboard-student, blocked on library {school} token; 2 reviews approved
+- 2026-12-31T20:15:06Z cb-4 run-end 45m reason:other: context and time used, slice parked for a library dependency stories:ConductionNL/learniq#4154
+2026-12-31T20:33:52Z cb-4 end ConductionNL/nextcloud-vue#3819 built in PR 3899; learniq#4154 student branch ready for the library bump; 6 reviews approved
+- 2026-12-31T20:33:52Z cb-4 run-end 40m reason:other: review queue empty apart from a conflicting 2-point PR, slice parked for a library release stories:ConductionNL/nextcloud-vue#3819,ConductionNL/learniq#4154
