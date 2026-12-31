@@ -254,3 +254,6 @@ pat-check cc as=ClaudiaCodeConduction expected=ClaudiaCodeConduction pat=present
 2026-12-31T18:18:03Z cc-6 start pat-check cc as=ClaudiaCodeConduction expected=ClaudiaCodeConduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL config skill:yes reviewskill:yes
 2026-12-31T18:33:02Z cc-6 end ConductionNL/portaliq#6047 continued: re-read branch, no change, progress comment posted (needs a stack for the mail link)
 - 2026-12-31T18:33:02Z cc-6 run-end 24m reason:other: queue empty after 2 reviews (portaliq#6064 APPROVE, openregister#23209 CHANGES); #6047 needs a stack for the mail link; learniq coverage slice found no untested class stories:portaliq#6047,portaliq#6064,openregister#23209
+- 2026-12-31T20:16:00Z cc-6 start pat-check cc as=ClaudiaCodeConduction verdict=NO-GRAPHQL config skill:yes reviewskill:no
+- 2026-12-31T20:29:04Z cc-6 end ConductionNL/openregister#21332 resolved the alias conflict and handed back (FIXED); #21334 and #21359 no longer conflict, APPROVE refused without the skill marker, unclaimed
+- 2026-12-31T20:29:04Z cc-6 run-end 30m reason:other: review APPROVE needs the review-pr marker line, which the full skill run did not give; no buildable story slice fit (learniq coverage already saturated, portaliq#6047 already in PR #6068) stories:ConductionNL/openregister#21332
