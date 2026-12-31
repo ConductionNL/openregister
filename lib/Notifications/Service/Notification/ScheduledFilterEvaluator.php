@@ -246,10 +246,11 @@ final class ScheduledFilterEvaluator {
 	 *
 	 * @return bool
 	 *
-	 * @spec openspec/changes/archive/2026-12-09-notification-created-filter-type-aware-comparison/tasks.md#task-2.1
+	 * @spec openspec/specs/notificatie-engine/spec.md
 	 */
 	private function equalityMatches(ScheduledFilterClause $clause): bool {
-		$equal = $this->sameValue(actual: $clause->actual, expected: $clause->operand, clause: $clause);
+		$read  = ['actual' => $clause->actual, 'type' => $this->comparedType(clause: $clause)];
+		$equal = $this->sameValue(read: $read, expected: $clause->operand);
 		if ($clause->operator === 'equals') {
 			return $equal;
 		}
@@ -260,31 +261,42 @@ final class ScheduledFilterEvaluator {
 	/**
 	 * Whether the object's value equals one filter value, type-aware for scalars.
 	 *
-	 * @param mixed                 $actual   The object's value.
-	 * @param mixed                 $expected The filter's value.
-	 * @param ScheduledFilterClause $clause   The clause, for the declared type and operand.
+	 * @param array{actual: mixed, type: string} $read     The object's value and the type to compare as.
+	 * @param mixed                              $expected The filter's value.
 	 *
 	 * @return bool
 	 *
-	 * @spec openspec/changes/archive/2026-12-09-notification-created-filter-type-aware-comparison/tasks.md#task-2.1
+	 * @spec openspec/specs/notificatie-engine/spec.md
 	 */
-	private function sameValue(mixed $actual, mixed $expected, ScheduledFilterClause $clause): bool {
-		if (is_array($actual) === true || is_array($expected) === true) {
-			return $actual === $expected;
+	private function sameValue(array $read, mixed $expected): bool {
+		if (is_array($read['actual']) === true || is_array($expected) === true) {
+			return $read['actual'] === $expected;
 		}
 
-		$type = $clause->declaredType;
-		if ($type === null) {
-			$operand = $clause->operand;
-			if (is_array($operand) === true) {
-				$operand = ($operand[array_key_first($operand) ?? 0] ?? null);
-			}
-
-			$type = $this->comparison->typeOf(value: $operand);
-		}
-
-		return $this->comparison->same(actual: $actual, expected: $expected, type: $type);
+		return $this->comparison->same(read: $read, expected: $expected);
 	}//end sameValue()
+
+	/**
+	 * The type a clause compares as: its declared type, else the type of its (first) operand.
+	 *
+	 * @param ScheduledFilterClause $clause The clause, for the declared type and operand.
+	 *
+	 * @return string
+	 *
+	 * @spec openspec/specs/notificatie-engine/spec.md
+	 */
+	private function comparedType(ScheduledFilterClause $clause): string {
+		if ($clause->declaredType !== null) {
+			return $clause->declaredType;
+		}
+
+		$operand = $clause->operand;
+		if (is_array($operand) === true) {
+			$operand = ($operand[array_key_first($operand) ?? 0] ?? null);
+		}
+
+		return $this->comparison->typeOf(value: $operand);
+	}//end comparedType()
 
 	/**
 	 * `in` / `notIn`. A missing (null) field is not a member of anything, so
@@ -355,9 +367,10 @@ final class ScheduledFilterEvaluator {
 			$items = $clause->actual;
 		}
 
+		$type = $this->comparedType(clause: $clause);
 		foreach ($items as $item) {
 			foreach ($values as $value) {
-				if ($this->sameValue(actual: $item, expected: $value, clause: $clause) === true) {
+				if ($this->sameValue(read: ['actual' => $item, 'type' => $type], expected: $value) === true) {
 					return true;
 				}
 			}

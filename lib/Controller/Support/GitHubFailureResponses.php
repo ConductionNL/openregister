@@ -30,7 +30,7 @@ use Psr\Log\LoggerInterface;
 /**
  * Maps a GitHub proxy failure (missing token, rate limit, anything else) to the structured response the client reads.
  *
- * @spec openspec/changes/add-features-roadmap-menu/tasks.md#task-7
+ * @spec openspec/specs/features-roadmap-menu/spec.md
  */
 final class GitHubFailureResponses {
 
@@ -68,8 +68,8 @@ final class GitHubFailureResponses {
 	 *
 	 * @return JSONResponse
 	 *
-	 * @spec openspec/changes/add-features-roadmap-menu/tasks.md#task-7
-	 * @spec openspec/changes/add-features-roadmap-menu/tasks.md#task-9
+	 * @spec openspec/specs/features-roadmap-menu/spec.md
+	 * @spec openspec/specs/features-roadmap-menu/spec.md
 	 */
 	public function map(Exception $exception, bool $isRead): JSONResponse {
 		if (is_a($exception, 'RuntimeException') === true && $exception->getMessage() === 'github_pat_not_configured') {
@@ -111,7 +111,7 @@ final class GitHubFailureResponses {
 	 *
 	 * @return JSONResponse
 	 *
-	 * @spec openspec/changes/add-features-roadmap-menu/tasks.md#task-7
+	 * @spec openspec/specs/features-roadmap-menu/spec.md
 	 */
 	private function mapPatNotConfigured(bool $isRead): JSONResponse {
 		if ($isRead === true) {
@@ -133,7 +133,7 @@ final class GitHubFailureResponses {
 	 *
 	 * @return JSONResponse|null 429 when rate-limit detected, null otherwise.
 	 *
-	 * @spec openspec/changes/add-features-roadmap-menu/tasks.md#task-9
+	 * @spec openspec/specs/features-roadmap-menu/spec.md
 	 */
 	private function mapGitHubRateLimit(Exception $exception): ?JSONResponse {
 		// Caller (mapHandlerException) has already confirmed via is_a() that this is a

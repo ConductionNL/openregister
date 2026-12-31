@@ -45,6 +45,7 @@ OpenRegister SHALL ship a synthetic Dutch evaluation corpus with gold annotation
 - **GIVEN** a stored evaluation for pattern-set version 1
 - **WHEN** the pattern set is version 2 and backend-state is read
 - **THEN** the evaluation is reported with `current: false` and the page says version 2 is not measured
+- @e2e exclude a stored evaluation for an older detector version, which no screen can stage; asserted by phpunit:Service\Anonymisation\DetectorEvaluationServiceTest::testFiguresForAnotherDetectorVersionAreNotCurrent (figures measured on pattern set 1 read with `current: false` and no `types` for pattern set 2; reporting every evaluation as current makes it fail) and jest:src/views/settings/sections/FileConfiguration.spec.js "says the current version is not measured instead of showing old figures" (the row's accuracy is `notMeasured` for `regex 2.0.0`)
 
 ### Requirement: Training use and retention are stated per backend (REQ-ADI-003)
 

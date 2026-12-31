@@ -36,30 +36,31 @@ use OCA\OpenRegister\Tests\Support\FunctionShadow;
 use OCA\OpenRegister\Tests\Unit\Service\Dmn\DecisionTableStoreTest;
 use OCP\AppFramework\Http;
 use OCP\IRequest;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use UnexpectedValueException;
 
 /**
  * Edges of DecisionTableInterchangeController.
- *
- * @covers \OCA\OpenRegister\Controller\DecisionTableInterchangeController
- * @uses   \OCA\OpenRegister\Service\Dmn\DecisionTableColumns
- * @uses   \OCA\OpenRegister\Service\Dmn\DecisionTableEvaluator
- * @uses   \OCA\OpenRegister\Service\Dmn\DecisionTableValidator
- * @uses   \OCA\OpenRegister\Service\Dmn\Interchange\DmnDecisionChoice
- * @uses   \OCA\OpenRegister\Service\Dmn\Interchange\DmnElements
- * @uses   \OCA\OpenRegister\Service\Dmn\Interchange\DmnExport
- * @uses   \OCA\OpenRegister\Service\Dmn\Interchange\DmnImport
- * @uses   \OCA\OpenRegister\Service\Dmn\Interchange\DmnImportColumns
- * @uses   \OCA\OpenRegister\Service\Dmn\Interchange\DmnMappingReport
- * @uses   \OCA\OpenRegister\Service\Dmn\Interchange\DmnRoundTripCopy
- * @uses   \OCA\OpenRegister\Service\Dmn\TableValidationRun
- * @uses   \OCA\OpenRegister\Service\Dmn\UnaryTestEvaluator
- * @uses   \OCA\OpenRegister\Service\Dmn\UnaryTestValue
- * @uses \OCA\OpenRegister\Service\Dmn\Interchange\DmnTableWriter
- * @uses \OCA\OpenRegister\AppInfo\ClassAliasMap
  */
+#[CoversClass(\OCA\OpenRegister\Controller\DecisionTableInterchangeController::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Dmn\DecisionTableColumns::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Dmn\DecisionTableEvaluator::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Dmn\DecisionTableValidator::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Dmn\Interchange\DmnDecisionChoice::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Dmn\Interchange\DmnElements::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Dmn\Interchange\DmnExport::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Dmn\Interchange\DmnImport::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Dmn\Interchange\DmnImportColumns::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Dmn\Interchange\DmnMappingReport::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Dmn\Interchange\DmnRoundTripCopy::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Dmn\TableValidationRun::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Dmn\UnaryTestEvaluator::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Dmn\UnaryTestValue::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Dmn\Interchange\DmnTableWriter::class)]
+#[UsesClass(\OCA\OpenRegister\AppInfo\ClassAliasMap::class)]
 class DecisionTableInterchangeControllerEdgesTest extends TestCase {
 
 	/**
@@ -114,7 +115,6 @@ class DecisionTableInterchangeControllerEdgesTest extends TestCase {
 		return new DecisionTableInterchangeController(
 			request: $request,
 			tables: $this->tables,
-			export: new DmnExport(),
 			import: new DmnImport(validator: new DecisionTableValidator(), export: new DmnExport())
 		);
 	}//end controller()

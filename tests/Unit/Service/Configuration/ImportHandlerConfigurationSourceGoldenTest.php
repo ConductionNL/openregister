@@ -25,14 +25,14 @@ namespace OCA\OpenRegister\Tests\Unit\Service\Configuration;
 
 use OCA\OpenRegister\Db\Configuration;
 use OCA\OpenRegister\Service\Configuration\AppConfigurationRecord;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use ReflectionClass;
 use ReflectionMethod;
 
-/**
- * @covers \OCA\OpenRegister\Service\Configuration\AppConfigurationRecord
- * @uses   \OCA\OpenRegister\Db\Configuration
- */
+#[CoversClass(\OCA\OpenRegister\Service\Configuration\AppConfigurationRecord::class)]
+#[UsesClass(\OCA\OpenRegister\Db\Configuration::class)]
 class ImportHandlerConfigurationSourceGoldenTest extends TestCase {
 	private const FIXTURE = __DIR__ . '/fixtures/import-configuration-source-golden.json';
 

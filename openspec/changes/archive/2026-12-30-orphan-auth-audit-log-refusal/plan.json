@@ -1,0 +1,14 @@
+{
+  "change": "orphan-auth-audit-log-refusal",
+  "project": "openregister",
+  "repo": "ConductionNL/openregister",
+  "base_branch": "main",
+  "tracking_issue": 17938,
+  "feature_branch": "feature/17938/orphan-auth-audit-log-refusal",
+  "created": "2026-12-28",
+  "tasks": [
+    {"id": 1, "title": "Spec delta for the audit-log ownership scenario", "status": "done"},
+    {"id": 2, "title": "@spec link on LogServiceTest::testGetLogsRefusesAnObjectOfAnotherSchemaAsNotFound", "status": "done"},
+    {"id": 3, "title": "Archive the change once merged", "status": "pending"}
+  ]
+}

@@ -30,15 +30,15 @@ use OCA\OpenRegister\Controller\Support\ObjectReadRequest;
 use OCP\AppFramework\Controller;
 use OCP\AppFramework\Http\JSONResponse;
 use OCP\IRequest;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Container\ContainerInterface;
 
 /**
  * One read of a batch is a GET on its sibling list route; everything about the caller is the outer request's.
- *
- * @covers \OCA\OpenRegister\Controller\Support\ObjectReadRequest
- * @covers \OCA\OpenRegister\Controller\Support\ObjectReadControllers
  */
+#[CoversClass(\OCA\OpenRegister\Controller\Support\ObjectReadRequest::class)]
+#[CoversClass(\OCA\OpenRegister\Controller\Support\ObjectReadControllers::class)]
 class ObjectReadRequestDelegationTest extends TestCase {
 	private function outer(): IRequest {
 		$request = $this->createMock(IRequest::class);

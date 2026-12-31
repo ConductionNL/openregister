@@ -23,7 +23,9 @@ declare(strict_types=1);
 namespace OCA\OpenRegister\Db\MagicMapper;
 
 use OCA\OpenRegister\Db\MagicMapper\Plan\InvalidPlan;
+use OCA\OpenRegister\Db\MagicMapper\Plan\QueryTooComplex;
 use OCA\OpenRegister\Db\MagicMapper\Plan\Scan;
+use OCA\OpenRegister\Db\MagicMapper\Plan\ScanMode;
 
 /**
  * Compiles one `Scan` of a query plan to a derived table.
@@ -33,7 +35,9 @@ use OCA\OpenRegister\Db\MagicMapper\Plan\Scan;
  * rule sit inside every scan; nothing a plan joins, filters or projects above
  * it can reach a row the list would hide (REQ-SEA-003, REQ-SAC-001). Its
  * columns come from ScanColumns, so a property the caller may not read is
- * NULL before any node above the scan sees it.
+ * NULL before any node above the scan sees it. A scan in unpivot mode reads
+ * the same rule-bearing rows and turns them into triples through ScanUnpivot
+ * (REQ-SEA-004).
  *
  * @spec openspec/changes/sparql-endpoint/tasks.md#task-C.1
  */
@@ -47,12 +51,14 @@ final class ScanCompiler {
 	/**
 	 * Build the compiler for one caller.
 	 *
-	 * @param ScanRules   $rules   The caller's scan rules
-	 * @param ScanColumns $columns The columns the caller may read
+	 * @param ScanRules        $rules   The caller's scan rules
+	 * @param ScanColumns      $columns The columns the caller may read
+	 * @param ScanUnpivot|null $unpivot The plan's unpivot, or null when this compiler cannot unpivot
 	 */
 	public function __construct(
 		private readonly ScanRules $rules,
 		private readonly ScanColumns $columns,
+		private readonly ?ScanUnpivot $unpivot = null,
 	) {
 	}//end __construct()
 
@@ -65,15 +71,38 @@ final class ScanCompiler {
 	 *
 	 * @return CompiledScan|null
 	 *
-	 * @throws InvalidPlan When the alias is not a plain identifier.
+	 * @throws InvalidPlan     When the alias is not a plain identifier, or the scan unpivots and this compiler cannot.
+	 * @throws QueryTooComplex When an unpivot passes the plan's column cap.
 	 *
 	 * @spec openspec/changes/sparql-endpoint/tasks.md#task-C.1
+	 * @spec openspec/changes/sparql-endpoint/tasks.md#task-D.2
 	 */
 	public function compile(Scan $scan, ResolvedScan $resolved): ?CompiledScan {
 		if (preg_match(self::ALIAS, $scan->alias) !== 1) {
 			throw new InvalidPlan(message: 'A scan alias must be a plain identifier: '.$scan->alias);
 		}
 
+		$rows = $this->rows(resolved: $resolved);
+		if ($rows === null) {
+			return null;
+		}
+
+		if ($scan->mode() === ScanMode::UNPIVOT) {
+			$rows = $this->unpivotFor(scan: $scan)->triples(rows: $rows, subject: $resolved->subject);
+		}
+
+		return new CompiledScan(sql: '('.$rows->sql.') AS '.$resolved->subject->table->quoted(column: $scan->alias), bindings: $rows->bindings);
+	}//end compile()
+
+	/**
+	 * The scan's rule-bearing row set, not yet aliased, or null when its organisation scope cannot
+	 * be expressed in SQL or its table has no column to select.
+	 *
+	 * @param ResolvedScan $resolved Its schema, table and the caller's access
+	 *
+	 * @return CompiledScan|null
+	 */
+	private function rows(ResolvedScan $resolved): ?CompiledScan {
 		$predicates = $this->rules->predicates(subject: $resolved->subject, access: $resolved->access);
 		$select     = $this->columns->selectList(subject: $resolved->subject);
 		if ($predicates === null || $select === null) {
@@ -83,8 +112,25 @@ final class ScanCompiler {
 		$table = $resolved->subject->table;
 		$from  = 'SELECT '.$select.' FROM '.$table->quoted(column: '*PREFIX*'.$table->name).self::where(predicates: $predicates);
 
-		return new CompiledScan(sql: '('.$from.') AS '.$table->quoted(column: $scan->alias), bindings: self::bindings(predicates: $predicates));
-	}//end compile()
+		return new CompiledScan(sql: $from, bindings: self::bindings(predicates: $predicates));
+	}//end rows()
+
+	/**
+	 * The plan's unpivot, for a scan in unpivot mode.
+	 *
+	 * @param Scan $scan The plan's scan
+	 *
+	 * @return ScanUnpivot
+	 *
+	 * @throws InvalidPlan When this compiler cannot unpivot.
+	 */
+	private function unpivotFor(Scan $scan): ScanUnpivot {
+		if ($this->unpivot === null) {
+			throw new InvalidPlan(message: 'This plan executor cannot unpivot scan '.$scan->alias);
+		}
+
+		return $this->unpivot;
+	}//end unpivotFor()
 
 	/**
 	 * The WHERE clause of the predicates, or nothing when there are none.

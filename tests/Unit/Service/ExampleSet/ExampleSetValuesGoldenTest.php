@@ -30,15 +30,15 @@ use DateTimeImmutable;
 use OCA\OpenRegister\Service\ExampleSet\ExampleSetFillScope;
 use DateTimeZone;
 use OCA\OpenRegister\Service\ExampleSet\ExampleSetValues;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 
-/**
- * @covers \OCA\OpenRegister\Service\ExampleSet\ExampleSetValues
- * @uses \OCA\OpenRegister\Service\ExampleSet\ExampleSetFillRun
- * @uses \OCA\OpenRegister\Service\ExampleSet\ExampleSetFillScope
- * @uses \OCA\OpenRegister\Service\ExampleSet\ExampleSetFragmentRows
- * @uses \OCA\OpenRegister\Service\ExampleSet\ExampleSetMoment
- */
+#[CoversClass(\OCA\OpenRegister\Service\ExampleSet\ExampleSetValues::class)]
+#[UsesClass(\OCA\OpenRegister\Service\ExampleSet\ExampleSetFillRun::class)]
+#[UsesClass(\OCA\OpenRegister\Service\ExampleSet\ExampleSetFillScope::class)]
+#[UsesClass(\OCA\OpenRegister\Service\ExampleSet\ExampleSetFragmentRows::class)]
+#[UsesClass(\OCA\OpenRegister\Service\ExampleSet\ExampleSetMoment::class)]
 class ExampleSetValuesGoldenTest extends TestCase {
 	private const FIXTURE = __DIR__.'/fixtures/example-set-values-golden.json';
 

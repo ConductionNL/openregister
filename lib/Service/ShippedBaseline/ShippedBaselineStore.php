@@ -113,10 +113,8 @@ class ShippedBaselineStore {
 	 */
 	public function read(string $subject, string $configKey = self::KEY_SCHEMA): ?array {
 		try {
-			$snapshot = $this->values->read(
-				layer: ConfigurationLayer::SUBJECT,
-				layerRef: $subject,
-				configKey: $configKey
+			$snapshot = $this->values->readAt(
+				address: new ConfigurationAddress(layer: ConfigurationLayer::SUBJECT, layerRef: $subject, configKey: $configKey)
 			);
 		} catch (Throwable $e) {
 			$this->logger->warning(
@@ -136,12 +134,8 @@ class ShippedBaselineStore {
 	 * @return array{definition: array<string, mixed>, app: string, appVersion: string, recordedAt: string}|null The baseline.
 	 */
 	private static function baselineIn(ConfigurationSnapshot $snapshot): ?array {
-		if ($snapshot->present === false) {
-			return null;
-		}
-
 		$stored = $snapshot->value;
-		if (is_array($stored) === false || is_array(($stored['definition'] ?? null)) === false) {
+		if ($snapshot->present === false || is_array($stored) === false || is_array(($stored['definition'] ?? null)) === false) {
 			return null;
 		}
 
@@ -188,14 +182,9 @@ class ShippedBaselineStore {
 	 * @spec openspec/specs/schema-import/spec.md
 	 */
 	public function recordAt(ConfigurationAddress $address, ShippedDefinition $shipped): bool {
-		$value = [
-			'definition' => $shipped->definition,
-			'app' => $shipped->app,
-			'appVersion' => $shipped->appVersion,
-			'recordedAt' => (new DateTime())->format(DATE_ATOM),
-		];
 		try {
-			$this->values->write(address: $address, write: new ConfigurationWrite(value: $value, deploymentUuid: null, actor: null));
+			$write = new ConfigurationWrite(value: self::baselineValue(shipped: $shipped), deploymentUuid: null, actor: null);
+			$this->values->write(address: $address, write: $write);
 		} catch (Throwable $e) {
 			$this->logger->warning(
 				'[ShippedBaselineStore] baseline not recorded for ' . $address->layerRef . ': ' . $e->getMessage()
@@ -205,6 +194,22 @@ class ShippedBaselineStore {
 
 		return true;
 	}//end recordAt()
+
+	/**
+	 * The stored form of a shipped definition: what shipped, by which app and release, and when it was recorded.
+	 *
+	 * @param ShippedDefinition $shipped What the app ships, and which release.
+	 *
+	 * @return array<string, mixed> The value to store.
+	 */
+	private static function baselineValue(ShippedDefinition $shipped): array {
+		return [
+			'definition' => $shipped->definition,
+			'app' => $shipped->app,
+			'appVersion' => $shipped->appVersion,
+			'recordedAt' => (new DateTime())->format(DATE_ATOM),
+		];
+	}//end baselineValue()
 
 	/**
 	 * The subject reference of a schema slug.

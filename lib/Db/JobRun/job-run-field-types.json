@@ -1,0 +1,12 @@
+{
+    "jobClass": "string",
+    "argumentDigest": "string",
+    "started": "datetime",
+    "ended": "datetime",
+    "durationMs": "integer",
+    "outcome": "string",
+    "message": "string",
+    "details": "string",
+    "cause": "string",
+    "actor": "string"
+}

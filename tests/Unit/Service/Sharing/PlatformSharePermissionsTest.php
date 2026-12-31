@@ -23,12 +23,11 @@ namespace OCA\OpenRegister\Tests\Unit\Service\Sharing;
 use InvalidArgumentException;
 use OCA\OpenRegister\Service\Sharing\PlatformSharePermissions;
 use OCP\Constants;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 
-/**
- * @covers \OCA\OpenRegister\Service\Sharing\PlatformSharePermissions
- */
+#[CoversClass(\OCA\OpenRegister\Service\Sharing\PlatformSharePermissions::class)]
 final class PlatformSharePermissionsTest extends TestCase {
 
 	/**

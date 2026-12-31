@@ -33,9 +33,6 @@ use Psr\Container\ContainerInterface;
 use Psr\Container\NotFoundExceptionInterface;
 use Psr\Log\LoggerInterface;
 
-/**
- * @coversDefaultClass \OCA\OpenRegister\Service\Lifecycle\LifecycleActionProviderRegistry
- */
 class LifecycleActionProviderRegistryTest extends TestCase {
 	private ContainerInterface $container;
 

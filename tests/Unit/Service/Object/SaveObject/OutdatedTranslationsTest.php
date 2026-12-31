@@ -89,6 +89,7 @@ class OutdatedTranslationsTest extends TestCase {
 	 * @param bool  $flagged Whether the derived translations are marked.
 	 *
 	 * @return void
+	 * @spec openspec/specs/register-i18n/spec.md#scenario-source-text-change-marks-translations-as-outdated
 	 */
 	#[DataProvider('changes')]
 	public function testFlagsOnlyASourceChange(mixed $old, mixed $new, bool $flagged): void {

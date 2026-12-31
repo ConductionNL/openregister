@@ -1,4 +1,4 @@
-/**
+/*!
  * The Connections page, its declaration, and the formatters it renders with.
  *
  * Everything asserted here fails SILENTLY in the browser. A menu entry without
@@ -73,10 +73,8 @@ describe('the Connections page', () => {
 		expect(page.requiresApp).toEqual({ id: 'integriq', name: 'Integriq' })
 	})
 
-	it('leaves the ADR-019 Integrations page as it was', () => {
-		const integrations = manifest.pages.find((p) => p.id === 'integrationsView')
-		expect(integrations.component).toBe('IntegrationsView')
-		expect(integrations.route).toBe('/integrations/:register/:schema/:objectId')
+	it('no longer carries the standalone Integrations page', () => {
+		expect(manifest.pages.find((p) => p.id === 'integrationsView')).toBeUndefined()
 	})
 
 	it('renders the status and settings columns through the contract formatters', () => {

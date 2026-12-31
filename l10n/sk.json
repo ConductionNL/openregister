@@ -3419,6 +3419,7 @@
         "Id, uuid, slug or uri": "Id, uuid, slug alebo uri",
         "Job {id} is waiting for you to commit it, on the bulk jobs page.": "Úloha {id} čaká na vaše potvrdenie na stránke hromadných úloh.",
         "Last run": "Posledný beh",
+        "Runs this week": "Behy tento týždeň",
         "Leave empty to search every register": "Ponechajte prázdne na prehľadanie všetkých registrov",
         "Never": "Nikdy",
         "No engine holds the operator \"{op}\". The schema save would refuse this.": "Žiadny engine nespracuje operátor \"{op}\". Uloženie schémy by to odmietlo.",

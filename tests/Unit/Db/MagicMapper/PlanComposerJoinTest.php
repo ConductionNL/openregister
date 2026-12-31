@@ -24,6 +24,7 @@ namespace OCA\OpenRegister\Tests\Unit\Db\MagicMapper;
 
 use OCA\OpenRegister\Db\MagicMapper\CompiledScan;
 use OCA\OpenRegister\Db\MagicMapper\Plan\ColumnRef;
+use OCA\OpenRegister\Db\MagicMapper\Plan\Exists;
 use OCA\OpenRegister\Db\MagicMapper\Plan\Join;
 use OCA\OpenRegister\Db\MagicMapper\Plan\JoinSides;
 use OCA\OpenRegister\Db\MagicMapper\Plan\LeftJoin;
@@ -34,15 +35,26 @@ use OCA\OpenRegister\Db\MagicMapper\Plan\ScanTarget;
 use OCA\OpenRegister\Db\MagicMapper\PlanComposer;
 use OCA\OpenRegister\Db\MagicMapper\ScanTable;
 use PDO;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 
 /**
  * Each scan compiles to a derived table that keeps tenant A only, as ScanCompiler does with
  * the organisation boundary. A join must not let a row of tenant B in through either side.
- *
- * @covers \OCA\OpenRegister\Db\MagicMapper\PlanComposer
- * @covers \OCA\OpenRegister\Db\MagicMapper\PlanJoins
  */
+#[CoversClass(\OCA\OpenRegister\Db\MagicMapper\PlanComposer::class)]
+#[CoversClass(\OCA\OpenRegister\Db\MagicMapper\PlanJoins::class)]
+#[UsesClass(\OCA\OpenRegister\Db\MagicMapper\CompiledScan::class)]
+#[UsesClass(\OCA\OpenRegister\Db\MagicMapper\Plan\ColumnRef::class)]
+#[UsesClass(\OCA\OpenRegister\Db\MagicMapper\Plan\Join::class)]
+#[UsesClass(\OCA\OpenRegister\Db\MagicMapper\Plan\JoinSides::class)]
+#[UsesClass(\OCA\OpenRegister\Db\MagicMapper\Plan\LeftJoin::class)]
+#[UsesClass(\OCA\OpenRegister\Db\MagicMapper\Plan\Minus::class)]
+#[UsesClass(\OCA\OpenRegister\Db\MagicMapper\Plan\Project::class)]
+#[UsesClass(\OCA\OpenRegister\Db\MagicMapper\Plan\Scan::class)]
+#[UsesClass(\OCA\OpenRegister\Db\MagicMapper\Plan\ScanTarget::class)]
+#[UsesClass(\OCA\OpenRegister\Db\MagicMapper\ScanTable::class)]
 class PlanComposerJoinTest extends TestCase {
 
 	/**
@@ -53,7 +65,7 @@ class PlanComposerJoinTest extends TestCase {
 	 *
 	 * @return list<list<string|null>> The zaak and besluit titles, sorted.
 	 */
-	private function rows(Join|LeftJoin|Minus $join, bool $besluit = true): array {
+	private function rows(Join|LeftJoin|Minus|Exists $join, bool $besluit = true): array {
 		$composer  = new PlanComposer(
 			compileScan: static fn (Scan $scan): ?CompiledScan => new CompiledScan(
 				sql: '(SELECT * FROM "'.$scan->schema.'" WHERE "tenant" = ?) AS "'.$scan->alias.'"',
@@ -134,5 +146,28 @@ class PlanComposerJoinTest extends TestCase {
 		// The besluit of z2 belongs to tenant B, so z2 stays; z1 has a visible besluit and goes.
 		$this->assertSame([['z2']], $this->rows(new Minus(sides: $sides, pairs: $pairs), false));
 		$this->assertSame([['z1'], ['z2']], $this->rows(new Minus(sides: $sides), false));
+	}
+
+	/**
+	 * An exists keeps only the left rows with a match the right scan lets through.
+	 *
+	 * @return void
+	 */
+	public function testExistsKeepsOnlyRowsWithAVisibleMatch(): void {
+		[$sides, $pairs] = $this->sides();
+
+		// The besluit of z2 belongs to tenant B, so only z1 has a match jan may list.
+		$this->assertSame([['z1']], $this->rows(new Exists(sides: $sides, pairs: $pairs), false));
+	}
+
+	/**
+	 * An exists without pairs keeps every left row when the right side yields any row.
+	 *
+	 * @return void
+	 */
+	public function testExistsWithoutPairsKeepsEveryRowWhenTheRightYieldsAny(): void {
+		[$sides] = $this->sides();
+
+		$this->assertSame([['z1'], ['z2']], $this->rows(new Exists(sides: $sides), false));
 	}
 }

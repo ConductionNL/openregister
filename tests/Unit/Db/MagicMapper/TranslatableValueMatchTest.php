@@ -14,15 +14,15 @@ use Doctrine\DBAL\Platforms\PostgreSQLPlatform;
 use Doctrine\DBAL\Platforms\SqlitePlatform;
 use OCA\OpenRegister\Db\MagicMapper\TranslatableValueMatch;
 use PDO;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 
 /**
  * An exact filter on a translatable property finds a stored language map holding the value.
  *
- * @covers \OCA\OpenRegister\Db\MagicMapper\TranslatableValueMatch
- *
  * @spec openspec/specs/register-i18n/spec.md#requirement-search-must-support-cross-language-and-language-specific-queries
  */
+#[CoversClass(\OCA\OpenRegister\Db\MagicMapper\TranslatableValueMatch::class)]
 final class TranslatableValueMatchTest extends TestCase {
 
 	private const VALUE = 'Basis/één "A"';

@@ -24,6 +24,13 @@ use PHPUnit\Framework\TestCase;
 
 class IterationRunTest extends TestCase
 {
+    /**
+     * The loop's body steps are listed on the loop step itself, not traced from edges.
+     *
+     * @spec openspec/specs/flow-iteration/spec.md#scenario-membership-is-readable-without-tracing
+     *
+     * @return void
+     */
     public function testSourceAndBodyComeFromTheStepConfig(): void
     {
         $step = new NodeInvocation(

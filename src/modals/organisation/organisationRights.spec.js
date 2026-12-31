@@ -1,4 +1,4 @@
-/**
+/*!
  * The special rights the organisation editor offers, and how a stored
  * `grant_manage` list with narrowed entries is split, shown and kept.
  *
@@ -6,6 +6,7 @@
  * @license EUPL-1.2
  * @copyright 2026 Conduction B.V.
  */
+
 import SpecialRightsTable from './SpecialRightsTable.vue'
 import {
 	isNarrowedEntry,

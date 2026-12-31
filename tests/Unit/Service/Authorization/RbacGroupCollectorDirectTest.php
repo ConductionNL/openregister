@@ -20,11 +20,10 @@ namespace OCA\OpenRegister\Tests\Unit\Service\Authorization;
 // phpcs:disable CustomSniffs.Functions.NamedParameters.RequireNamedParameters -- PHPUnit positional assertions.
 
 use OCA\OpenRegister\Service\Authorization\RbacGroupCollector;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 
-/**
- * @covers \OCA\OpenRegister\Service\Authorization\RbacGroupCollector
- */
+#[CoversClass(\OCA\OpenRegister\Service\Authorization\RbacGroupCollector::class)]
 final class RbacGroupCollectorDirectTest extends TestCase {
 
 	public function testARuleIsAStringOrAGroupEntry(): void {

@@ -49,7 +49,7 @@ interface FlowRunSubjectHistoryInterface {
 	 *
 	 * @return array<int, FlowRun> The terminal runs, newest first.
 	 *
-	 * @spec openspec/changes/flow-runs-subject-scope/specs/flow-runs-subject-scope/spec.md
+	 * @spec openspec/specs/flow-runs-subject-scope/spec.md
 	 */
 	public function findCompletedForSubject(FlowRunSubjectScope $scope, int $limit = 25): array;
 
@@ -64,7 +64,7 @@ interface FlowRunSubjectHistoryInterface {
 	 *
 	 * @return integer The number of terminal runs on the subject.
 	 *
-	 * @spec openspec/changes/flow-runs-subject-scope/specs/flow-runs-subject-scope/spec.md
+	 * @spec openspec/specs/flow-runs-subject-scope/spec.md
 	 */
 	public function countCompletedForSubject(string $organisation, string $subject): int;
 

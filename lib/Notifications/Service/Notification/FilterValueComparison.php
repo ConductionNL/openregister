@@ -15,7 +15,7 @@
  *
  * @link https://www.OpenRegister.app
  *
- * @spec openspec/changes/archive/2026-12-09-notification-created-filter-type-aware-comparison/tasks.md#task-2.1
+ * @spec openspec/specs/notificatie-engine/spec.md
  */
 
 declare(strict_types=1);
@@ -29,7 +29,7 @@ namespace OCA\OpenRegister\Notifications\Service\Notification;
  * or null value as '', a number compares numerically and a boolean as a
  * boolean. A value that cannot be read as the type is compared as text.
  *
- * @spec openspec/changes/archive/2026-12-09-notification-created-filter-type-aware-comparison/tasks.md#task-2.1
+ * @spec openspec/specs/notificatie-engine/spec.md
  */
 final class FilterValueComparison {
 
@@ -40,7 +40,7 @@ final class FilterValueComparison {
 	 *
 	 * @return array<string, string> Property name to its `type`, when it declares one as a string.
 	 *
-	 * @spec openspec/changes/archive/2026-12-09-notification-created-filter-type-aware-comparison/tasks.md#task-2.1
+	 * @spec openspec/specs/notificatie-engine/spec.md
 	 */
 	public function declaredTypes(array $properties): array {
 		$types = [];
@@ -60,7 +60,7 @@ final class FilterValueComparison {
 	 *
 	 * @return string
 	 *
-	 * @spec openspec/changes/archive/2026-12-09-notification-created-filter-type-aware-comparison/tasks.md#task-2.1
+	 * @spec openspec/specs/notificatie-engine/spec.md
 	 */
 	public function typeOf(mixed $value): string {
 		return match (true) {
@@ -73,31 +73,57 @@ final class FilterValueComparison {
 	/**
 	 * Whether two values are equal as the given JSON Schema type.
 	 *
-	 * @param mixed  $actual   The object's value.
-	 * @param mixed  $expected The filter's value.
-	 * @param string $type     The type to compare as.
+	 * @param array{actual: mixed, type: string} $read     The object's value and the type to compare as.
+	 * @param mixed                              $expected The filter's value.
 	 *
 	 * @return bool
 	 *
-	 * @spec openspec/changes/archive/2026-12-09-notification-created-filter-type-aware-comparison/tasks.md#task-2.1
+	 * @spec openspec/specs/notificatie-engine/spec.md
 	 */
-	public function same(mixed $actual, mixed $expected, string $type): bool {
-		if ($type === 'integer' || $type === 'number') {
-			if (is_numeric($actual) === true && is_numeric($expected) === true) {
-				return (float) $actual === (float) $expected;
-			}
-		}
+	public function same(array $read, mixed $expected): bool {
+		$actual = $read['actual'];
+		$typed  = match ($read['type']) {
+			'integer', 'number' => self::numericSame(actual: $actual, expected: $expected),
+			'boolean' => self::booleanSame(actual: $actual, expected: $expected),
+			default => null,
+		};
 
-		if ($type === 'boolean') {
-			$left = self::booleanOf(value: $actual);
-			$right = self::booleanOf(value: $expected);
-			if ($left !== null && $right !== null) {
-				return $left === $right;
-			}
-		}
-
-		return self::text(value: $actual) === self::text(value: $expected);
+		return $typed ?? (self::text(value: $actual) === self::text(value: $expected));
 	}//end same()
+
+	/**
+	 * Whether two numeric values are equal as numbers; null when either is not numeric.
+	 *
+	 * @param mixed $actual   The object's value.
+	 * @param mixed $expected The filter's value.
+	 *
+	 * @return bool|null
+	 */
+	private static function numericSame(mixed $actual, mixed $expected): ?bool {
+		if (is_numeric($actual) === true && is_numeric($expected) === true) {
+			return (float) $actual === (float) $expected;
+		}
+
+		return null;
+	}//end numericSame()
+
+	/**
+	 * Whether two values are the same boolean; null when either does not read as one.
+	 *
+	 * @param mixed $actual   The object's value.
+	 * @param mixed $expected The filter's value.
+	 *
+	 * @return bool|null
+	 */
+	private static function booleanSame(mixed $actual, mixed $expected): ?bool {
+		$left  = self::booleanOf(value: $actual);
+		$right = self::booleanOf(value: $expected);
+		if ($left !== null && $right !== null) {
+			return $left === $right;
+		}
+
+		return null;
+	}//end booleanSame()
 
 	/**
 	 * A value read as a boolean, or null when it is not one.

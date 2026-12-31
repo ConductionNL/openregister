@@ -29,7 +29,7 @@ namespace OCA\OpenRegister\Db;
  *
  * A null or empty filter does not narrow the search.
  *
- * @spec openspec/changes/i18n-source-of-truth/tasks.md#phase-3
+ * @spec openspec/specs/i18n-source-of-truth/spec.md
  */
 final class TranslationFilter {
 	/**
@@ -62,7 +62,7 @@ final class TranslationFilter {
 	 *
 	 * @return array<int, array{0: string, 1: string|null}> Column and value pairs.
 	 *
-	 * @spec openspec/changes/i18n-source-of-truth/tasks.md#phase-3
+	 * @spec openspec/specs/i18n-source-of-truth/spec.md
 	 */
 	public function equalities(bool $isOutOfDate): array {
 		$filters = [

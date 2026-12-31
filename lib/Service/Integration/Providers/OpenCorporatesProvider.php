@@ -38,7 +38,7 @@
  *
  * @link https://conduction.nl
  *
- * @spec openspec/changes/archive/2026-10-05-integration-kvk-opencorporates/tasks.md
+ * @spec openspec/specs/integration-company-lookup/spec.md
  */
 
 declare(strict_types=1);
@@ -161,7 +161,7 @@ class OpenCorporatesProvider extends AbstractIntegrationProvider implements Open
 	 * @throws ProviderUnavailableException When the source is missing/down —
 	 *                                      the controller maps the cause.
 	 *
-	 * @spec openspec/changes/archive/2026-10-05-integration-kvk-opencorporates/tasks.md
+	 * @spec openspec/specs/integration-company-lookup/spec.md
 	 *
 	 * @SuppressWarnings(PHPMD.UnusedFormalParameter) register/schema/objectId
 	 *   are mandated by the IntegrationProvider contract; this leaf is
@@ -185,7 +185,7 @@ class OpenCorporatesProvider extends AbstractIntegrationProvider implements Open
 	 *                             success, or `{ unavailable, cause, ... }`
 	 *                             when the source is unconfigured/down.
 	 *
-	 * @spec openspec/changes/archive/2026-10-05-integration-kvk-opencorporates/tasks.md
+	 * @spec openspec/specs/integration-company-lookup/spec.md
 	 */
 	#[\Override]
 	public function searchCompanies(CompanySearch $search): array {
