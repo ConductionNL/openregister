@@ -2267,3 +2267,5 @@ pat-check cc as=ClaudiaCodeConduction expected=ClaudiaCodeConduction pat=present
 - 2026-12-31T05:07:40Z cc-8 run-end 40m reason:other: review queue empty and no unclaimed slice fit the time left stories:ConductionNL/dossiq#11022,ConductionNL/portaliq#5104
 2026-12-31T05:16:29Z cc-6 start
 pat-check cc as=ClaudiaCodeConduction expected=ClaudiaCodeConduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+- 2026-12-31T05:30:20Z cc-6 end ConductionNL/dossiq#11016 two slices (PRs 11124, 11125), rest not buildable
+- 2026-12-31T05:30:20Z cc-6 run-end 19m reason:other: story's remaining scenarios checked and found not buildable or drift; ended early on effort stories:ConductionNL/dossiq#11016
