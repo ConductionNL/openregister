@@ -89,3 +89,4 @@ pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=prese
 2026-12-31T20:57:05Z bb-3 start pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL config skill:no reviewskill:yes
 2026-12-31T21:15:24Z bb-3 end ConductionNL/openregister#22075,#22079 conflicts resolved and handed back (FIXED); nextcloud-vue#3812 read in full, APPROVE refused by auto mode, unclaimed; versioniq#1207 has no untested class left, released
 - 2026-12-31T21:15:24Z bb-3 run-end 25m reason:other: auto mode refused the nextcloud-vue#3812 APPROVE post (hand-written review-pr marker line); two conflicts fixed and handed back stories:versioniq#1207
+2026-12-31T22:00:51Z bb-3 start pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL config skill:yes reviewskill:yes

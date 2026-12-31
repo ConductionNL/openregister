@@ -323,3 +323,5 @@ pat-check ag as=algorithm-conduction expected=algorithm-conduction pat=present s
 2026-12-31T20:42:11Z ag-2 end ConductionNL/hermiq#3250 relabelled in-review (psalm baseline sits in Dependabot #3244); nextcloud-vue#3812 review read in full but the APPROVE post was refused by auto mode, unclaimed; no untested classes left in shillinq, stackiq or openregister lib/Service by name
 - 2026-12-31T20:42:11Z ag-2 run-end 22m reason:other: review post refused by auto mode, coverage slices exhausted by name, assigned stories in repos outside session scope stories:ConductionNL/hermiq#3250
 2026-12-31T21:29:09Z ag-2 start pat-check ag as=algorithm-conduction ok config skill:yes reviewskill:yes
+2026-12-31T21:40:47Z ag-2 end ConductionNL/pipelinq#6328 approved (test-only attribute migration); openregister#21072 conflict not resolved: auto mode refused a git fetch
+- 2026-12-31T21:40:47Z ag-2 run-end 18m reason:other: auto mode refused the git fetch for a conflict fix, no buildable slice left without cloning and pushing stories:ConductionNL/pipelinq#6328
