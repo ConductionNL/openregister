@@ -346,6 +346,7 @@ Users MUST be able to map source file columns to target schema properties and de
 - **WHEN** the import creates objects
 - **THEN** all imported objects MUST have `status: "nieuw"`
 - **AND** if a CSV column `status` does exist, its value SHALL override the default
+- @e2e exclude behaviour with no screen of its own; asserted by phpunit:Service\MigrationPack\MappingEngineDefaultsTest::testObjectsOfAFileWithoutTheColumnGetTheDefault and testAColumnThatExistsOverridesTheDefault (every mapped row carries the default `status`, and a mapped `status` column replaces it)
 
 #### Scenario: Array value parsing from CSV
 - **GIVEN** a CSV cell contains `["tag1", "tag2", "tag3"]` (JSON array syntax)
