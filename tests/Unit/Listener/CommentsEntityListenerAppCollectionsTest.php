@@ -12,7 +12,7 @@
  * @category Test
  * @package  OCA\OpenRegister\Tests\Unit\Listener
  *
- * @spec openspec/changes/platform-comments-entity/specs/object-interactions/spec.md
+ * @spec openspec/specs/object-interactions/spec.md
  */
 
 declare(strict_types=1);
@@ -26,17 +26,17 @@ use OCA\OpenRegister\Service\CommentsCollectionCatalog;
 use OCP\AppFramework\Db\DoesNotExistException;
 use OCP\Comments\CommentsEntityEvent;
 use OutOfBoundsException;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 use RuntimeException;
 
-/**
- * @covers \OCA\OpenRegister\Listener\CommentsEntityListener
- * @uses   \OCA\OpenRegister\Db\ObjectEntity
- * @uses   \OCA\OpenRegister\Kernel\Contracts\ListQuery
- */
 #[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\AppInfo\ClassAliasMap::class)]
+#[CoversClass(\OCA\OpenRegister\Listener\CommentsEntityListener::class)]
+#[UsesClass(\OCA\OpenRegister\Db\ObjectEntity::class)]
+#[UsesClass(\OCA\OpenRegister\Kernel\Contracts\ListQuery::class)]
 class CommentsEntityListenerAppCollectionsTest extends TestCase {
 
 	private ObjectReaderInterface&MockObject $mapper;
@@ -98,7 +98,7 @@ class CommentsEntityListenerAppCollectionsTest extends TestCase {
 			]
 		);
 		$this->catalog->expects($this->exactly(2))->method('accepts')->willReturnCallback(
-			static fn (string $collection, int $registerId, int $schemaId): bool => ($collection === 'dossiq' && $registerId === 3 && $schemaId === 7)
+			static fn (string $collection, ObjectEntity $object): bool => ($collection === 'dossiq' && $object->getRegister() === '3' && $object->getSchema() === '7')
 		);
 
 		$this->handle();

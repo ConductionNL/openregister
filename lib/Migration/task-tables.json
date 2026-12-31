@@ -1,0 +1,628 @@
+{
+    "comments": {
+        "openregister_tasks.id": "Identity.",
+        "openregister_tasks.task_key": "`task_key`, not `key`: KEY is a reserved word on MySQL/MariaDB and this table must create identically on every supported database.",
+        "openregister_tasks.run_uuid": "Provenance. run_uuid and node_id are OPTIONAL: a standalone task is first-class (design D-3). definition_version copies the run's pinned flow version at creation; it ships now (flow definition versioning landed with openregister#3047) and is written once the user-task node exists to write it.",
+        "openregister_tasks.state": "Lifecycle. `state` holds one of the six CMMN plan-item states; `is_terminal` is materialised alongside it in the same statement.",
+        "openregister_tasks.performer_type": "Performer.",
+        "openregister_tasks.start_at": "Timing. due_at ADVISES, expires_at ENFORCES (design D-4). The SLA, compliance, suspension and recurrence columns are stored here and interpreted by flow-business-timers.",
+        "openregister_tasks.priority": "Priority: one normalised scale.",
+        "openregister_tasks.object_uuid": "Anchor: ONE generic subject reference. Everything else goes through the relation table (design D-6).",
+        "openregister_tasks.template_id": "Template freeze.",
+        "openregister_tasks.checklist": "Checklist and responses.",
+        "openregister_tasks.completed_at": "Completion metadata.",
+        "openregister_tasks.parent_task_id": "Hierarchy: two columns because planix genuinely has two hierarchies.",
+        "openregister_tasks.created": "Audit stamps.",
+        "openregister_tasks.or_tasks_assignee_open": "\"My open work\": the inbox's hot path.",
+        "openregister_tasks.or_tasks_open_due": "The overdue sweep.",
+        "openregister_tasks.or_tasks_object": "\"Tasks on this object.\"",
+        "openregister_tasks.or_tasks_run": "Cancellation propagation.",
+        "openregister_task_candidates.kind": "'user' | 'group' | 'role'.",
+        "openregister_task_candidates.or_task_cand_kind_ref": "The pooled-inbox join: \"unclaimed tasks in any group I am in\".",
+        "openregister_task_audit.authorized": "Denials are recorded too: authorized=false is an audit row, not an absence of one."
+    },
+    "tables": {
+        "openregister_tasks": {
+            "columns": {
+                "id": [
+                    "bigint",
+                    {
+                        "autoincrement": true,
+                        "notnull": true
+                    }
+                ],
+                "uuid": [
+                    "string",
+                    {
+                        "notnull": true,
+                        "length": 36
+                    }
+                ],
+                "task_key": [
+                    "string",
+                    {
+                        "notnull": false,
+                        "length": 255
+                    }
+                ],
+                "title": [
+                    "string",
+                    {
+                        "notnull": false,
+                        "length": 255
+                    }
+                ],
+                "description": [
+                    "text",
+                    {
+                        "notnull": false
+                    }
+                ],
+                "metadata": [
+                    "json",
+                    {
+                        "notnull": false
+                    }
+                ],
+                "run_uuid": [
+                    "string",
+                    {
+                        "notnull": false,
+                        "length": 36
+                    }
+                ],
+                "node_id": [
+                    "string",
+                    {
+                        "notnull": false,
+                        "length": 255
+                    }
+                ],
+                "definition_version": [
+                    "integer",
+                    {
+                        "notnull": false
+                    }
+                ],
+                "app_id": [
+                    "string",
+                    {
+                        "notnull": false,
+                        "length": 64
+                    }
+                ],
+                "workflow_step_id": [
+                    "string",
+                    {
+                        "notnull": false,
+                        "length": 255
+                    }
+                ],
+                "organisation": [
+                    "string",
+                    {
+                        "notnull": false,
+                        "length": 64
+                    }
+                ],
+                "state": [
+                    "string",
+                    {
+                        "notnull": true,
+                        "length": 20
+                    }
+                ],
+                "is_terminal": [
+                    "boolean",
+                    {
+                        "notnull": true,
+                        "default": false
+                    }
+                ],
+                "last_action": [
+                    "string",
+                    {
+                        "notnull": false,
+                        "length": 32
+                    }
+                ],
+                "outcome": [
+                    "string",
+                    {
+                        "notnull": false,
+                        "length": 64
+                    }
+                ],
+                "blocked_reason": [
+                    "string",
+                    {
+                        "notnull": false,
+                        "length": 512
+                    }
+                ],
+                "performer_type": [
+                    "string",
+                    {
+                        "notnull": true,
+                        "length": 20
+                    }
+                ],
+                "assignee": [
+                    "string",
+                    {
+                        "notnull": false,
+                        "length": 64
+                    }
+                ],
+                "candidate_users": [
+                    "json",
+                    {
+                        "notnull": false
+                    }
+                ],
+                "candidate_groups": [
+                    "json",
+                    {
+                        "notnull": false
+                    }
+                ],
+                "candidate_role": [
+                    "string",
+                    {
+                        "notnull": false,
+                        "length": 128
+                    }
+                ],
+                "routing_strategy": [
+                    "string",
+                    {
+                        "notnull": false,
+                        "length": 32
+                    }
+                ],
+                "routing_fallback": [
+                    "string",
+                    {
+                        "notnull": false,
+                        "length": 64
+                    }
+                ],
+                "on_behalf_of": [
+                    "string",
+                    {
+                        "notnull": false,
+                        "length": 64
+                    }
+                ],
+                "mandate": [
+                    "string",
+                    {
+                        "notnull": false,
+                        "length": 512
+                    }
+                ],
+                "requester": [
+                    "string",
+                    {
+                        "notnull": false,
+                        "length": 64
+                    }
+                ],
+                "watchers": [
+                    "json",
+                    {
+                        "notnull": false
+                    }
+                ],
+                "start_at": [
+                    "datetime",
+                    {
+                        "notnull": false
+                    }
+                ],
+                "due_at": [
+                    "datetime",
+                    {
+                        "notnull": false
+                    }
+                ],
+                "expires_at": [
+                    "datetime",
+                    {
+                        "notnull": false
+                    }
+                ],
+                "sla_value": [
+                    "integer",
+                    {
+                        "notnull": false
+                    }
+                ],
+                "sla_unit": [
+                    "string",
+                    {
+                        "notnull": false,
+                        "length": 16
+                    }
+                ],
+                "compliance_period_days": [
+                    "integer",
+                    {
+                        "notnull": false
+                    }
+                ],
+                "suspended_until": [
+                    "datetime",
+                    {
+                        "notnull": false
+                    }
+                ],
+                "recurrence": [
+                    "string",
+                    {
+                        "notnull": false,
+                        "length": 255
+                    }
+                ],
+                "priority": [
+                    "string",
+                    {
+                        "notnull": true,
+                        "length": 16,
+                        "default": "normal"
+                    }
+                ],
+                "object_uuid": [
+                    "string",
+                    {
+                        "notnull": false,
+                        "length": 36
+                    }
+                ],
+                "register_id": [
+                    "bigint",
+                    {
+                        "notnull": false
+                    }
+                ],
+                "schema_id": [
+                    "bigint",
+                    {
+                        "notnull": false
+                    }
+                ],
+                "template_id": [
+                    "string",
+                    {
+                        "notnull": false,
+                        "length": 36
+                    }
+                ],
+                "template_version": [
+                    "integer",
+                    {
+                        "notnull": false
+                    }
+                ],
+                "template_snapshot": [
+                    "json",
+                    {
+                        "notnull": false
+                    }
+                ],
+                "checklist": [
+                    "json",
+                    {
+                        "notnull": false
+                    }
+                ],
+                "responses": [
+                    "json",
+                    {
+                        "notnull": false
+                    }
+                ],
+                "percent_complete": [
+                    "integer",
+                    {
+                        "notnull": false
+                    }
+                ],
+                "completed_at": [
+                    "datetime",
+                    {
+                        "notnull": false
+                    }
+                ],
+                "completed_by": [
+                    "string",
+                    {
+                        "notnull": false,
+                        "length": 64
+                    }
+                ],
+                "result_text": [
+                    "text",
+                    {
+                        "notnull": false
+                    }
+                ],
+                "comment": [
+                    "text",
+                    {
+                        "notnull": false
+                    }
+                ],
+                "evidence": [
+                    "json",
+                    {
+                        "notnull": false
+                    }
+                ],
+                "override_reason": [
+                    "string",
+                    {
+                        "notnull": false,
+                        "length": 512
+                    }
+                ],
+                "parent_task_id": [
+                    "bigint",
+                    {
+                        "notnull": false
+                    }
+                ],
+                "epic_task_id": [
+                    "bigint",
+                    {
+                        "notnull": false
+                    }
+                ],
+                "created": [
+                    "datetime",
+                    {
+                        "notnull": true
+                    }
+                ],
+                "updated": [
+                    "datetime",
+                    {
+                        "notnull": false
+                    }
+                ],
+                "created_by": [
+                    "string",
+                    {
+                        "notnull": false,
+                        "length": 64
+                    }
+                ]
+            },
+            "indexes": {
+                "or_tasks_uuid": [
+                    [
+                        "uuid"
+                    ],
+                    true
+                ],
+                "or_tasks_assignee_open": [
+                    [
+                        "assignee",
+                        "is_terminal",
+                        "due_at"
+                    ],
+                    false
+                ],
+                "or_tasks_open_due": [
+                    [
+                        "is_terminal",
+                        "due_at"
+                    ],
+                    false
+                ],
+                "or_tasks_object": [
+                    [
+                        "object_uuid"
+                    ],
+                    false
+                ],
+                "or_tasks_run": [
+                    [
+                        "run_uuid"
+                    ],
+                    false
+                ]
+            }
+        },
+        "openregister_task_candidates": {
+            "columns": {
+                "id": [
+                    "bigint",
+                    {
+                        "autoincrement": true,
+                        "notnull": true
+                    }
+                ],
+                "task_id": [
+                    "bigint",
+                    {
+                        "notnull": true
+                    }
+                ],
+                "kind": [
+                    "string",
+                    {
+                        "notnull": true,
+                        "length": 16
+                    }
+                ],
+                "ref": [
+                    "string",
+                    {
+                        "notnull": true,
+                        "length": 128
+                    }
+                ]
+            },
+            "indexes": {
+                "or_task_cand_kind_ref": [
+                    [
+                        "kind",
+                        "ref"
+                    ],
+                    false
+                ],
+                "or_task_cand_task": [
+                    [
+                        "task_id"
+                    ],
+                    false
+                ]
+            }
+        },
+        "openregister_task_relations": {
+            "columns": {
+                "id": [
+                    "bigint",
+                    {
+                        "autoincrement": true,
+                        "notnull": true
+                    }
+                ],
+                "task_id": [
+                    "bigint",
+                    {
+                        "notnull": true
+                    }
+                ],
+                "role": [
+                    "string",
+                    {
+                        "notnull": true,
+                        "length": 64
+                    }
+                ],
+                "object_uuid": [
+                    "string",
+                    {
+                        "notnull": true,
+                        "length": 36
+                    }
+                ],
+                "register_id": [
+                    "bigint",
+                    {
+                        "notnull": false
+                    }
+                ],
+                "schema_id": [
+                    "bigint",
+                    {
+                        "notnull": false
+                    }
+                ]
+            },
+            "indexes": {
+                "or_task_rel_object_role": [
+                    [
+                        "object_uuid",
+                        "role"
+                    ],
+                    false
+                ],
+                "or_task_rel_task": [
+                    [
+                        "task_id"
+                    ],
+                    false
+                ]
+            }
+        },
+        "openregister_task_audit": {
+            "columns": {
+                "id": [
+                    "bigint",
+                    {
+                        "autoincrement": true,
+                        "notnull": true
+                    }
+                ],
+                "task_id": [
+                    "bigint",
+                    {
+                        "notnull": true
+                    }
+                ],
+                "action": [
+                    "string",
+                    {
+                        "notnull": true,
+                        "length": 32
+                    }
+                ],
+                "state_after": [
+                    "string",
+                    {
+                        "notnull": false,
+                        "length": 20
+                    }
+                ],
+                "actor": [
+                    "string",
+                    {
+                        "notnull": false,
+                        "length": 64
+                    }
+                ],
+                "performer_type": [
+                    "string",
+                    {
+                        "notnull": false,
+                        "length": 20
+                    }
+                ],
+                "on_behalf_of": [
+                    "string",
+                    {
+                        "notnull": false,
+                        "length": 64
+                    }
+                ],
+                "mandate": [
+                    "string",
+                    {
+                        "notnull": false,
+                        "length": 512
+                    }
+                ],
+                "reason": [
+                    "text",
+                    {
+                        "notnull": false
+                    }
+                ],
+                "authorized": [
+                    "boolean",
+                    {
+                        "notnull": true,
+                        "default": true
+                    }
+                ],
+                "created": [
+                    "datetime",
+                    {
+                        "notnull": true
+                    }
+                ]
+            },
+            "indexes": {
+                "or_task_audit_task": [
+                    [
+                        "task_id"
+                    ],
+                    false
+                ]
+            }
+        }
+    }
+}

@@ -28,15 +28,16 @@ namespace OCA\OpenRegister\Tests\Unit\Service\Flow\Timer;
 use DateTimeImmutable;
 use OCA\OpenRegister\Exception\FlowTimerValidationException;
 use OCA\OpenRegister\Service\Flow\Timer\CalendarBlackouts;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 
 /**
  * Blackout periods of one working calendar.
- *
- * @covers \OCA\OpenRegister\Service\Flow\Timer\CalendarBlackouts
- * @uses \OCA\OpenRegister\AppInfo\ClassAliasMap
  */
+#[CoversClass(\OCA\OpenRegister\Service\Flow\Timer\CalendarBlackouts::class)]
+#[UsesClass(\OCA\OpenRegister\AppInfo\ClassAliasMap::class)]
 final class CalendarBlackoutsDirectTest extends TestCase {
 
 	private const ZOMER = ['name' => ' Zomerreces ', 'from' => '2027-07-10', 'to' => '2027-08-22', 'refuses' => [' hearing ', 'hearing', 'meeting']];
@@ -119,6 +120,7 @@ final class CalendarBlackoutsDirectTest extends TestCase {
 			'no name'             => [[array_merge($ok, ['name' => '  '])], "Working calendar 'gemeente': blackout 0 has no name."],
 			'bad from'            => [[array_merge($ok, ['from' => '2027-02-30'])], "Working calendar 'gemeente': blackout 0 has a 'from' that is not a Y-m-d date."],
 			'missing to'          => [[array_diff_key($ok, ['to' => 1])], "Working calendar 'gemeente': blackout 0 has a 'to' that is not a Y-m-d date."],
+			'both bad, from first' => [[array_merge($ok, ['from' => 7, 'to' => ' '])], "Working calendar 'gemeente': blackout 0 has a 'from' that is not a Y-m-d date."],
 			'ends before start'   => [[array_merge($ok, ['to' => '2027-07-01'])], "Working calendar 'gemeente': blackout 0 ends (2027-07-01) before it starts (2027-07-10)."],
 			'refuses nothing'     => [[array_merge($ok, ['refuses' => []])], "Working calendar 'gemeente': blackout 0 names no kind of booking it refuses; a blackout that refuses nothing is not a blackout."],
 			'blank kind'          => [[$ok, array_merge($ok, ['refuses' => ['hearing', ' ']])], "Working calendar 'gemeente': blackout 1 refuses a kind that is not a non-empty string."],

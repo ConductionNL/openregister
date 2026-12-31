@@ -27,8 +27,8 @@ use OCA\OpenRegister\Db\RegisterMapperInterface;
 use OCA\OpenRegister\Db\Schema;
 use OCA\OpenRegister\Db\SchemaCatalog;
 use OCA\OpenRegister\Db\SchemaMapperInterface;
-use OCA\OpenRegister\Db\Verwerkingsactiviteit;
-use OCA\OpenRegister\Db\VerwerkingsactiviteitMapperInterface;
+use OCA\OpenRegister\Db\ProcessingActivity;
+use OCA\OpenRegister\Db\ProcessingActivityMapperInterface;
 use OCA\OpenRegister\Service\AvgComplianceService;
 use OCA\OpenRegister\Service\UnclassifiedProcessing;
 use OCP\AppFramework\Db\DoesNotExistException;
@@ -158,9 +158,9 @@ class AvgComplianceServiceGoldenTest extends TestCase {
 		$quiet->expects($this->never())->method('warning');
 		$db = $this->db(rows: []);
 
-		$fallback = new Verwerkingsactiviteit();
+		$fallback = new ProcessingActivity();
 		$fallback->setUuid('fb-uuid');
-		$vrw = $this->createMock(VerwerkingsactiviteitMapperInterface::class);
+		$vrw = $this->createMock(ProcessingActivityMapperInterface::class);
 		$vrw->method('findByCode')->with(AvgComplianceService::FALLBACK_CODE)->willReturn($fallback);
 		$log = $this->createMock(ProcessingLogMapperInterface::class);
 		$log->method('countByActivity')->willReturn(['fb-uuid' => 7, 'other' => 2]);
@@ -169,7 +169,7 @@ class AvgComplianceServiceGoldenTest extends TestCase {
 		self::assertSame(0, $this->service(db: $db, logMapper: $log, vrwMapper: null, logger: $quiet)->countUnclassifiedProcessing());
 		self::assertSame(7, $this->service(db: $db, logMapper: $log, vrwMapper: $vrw, logger: $quiet)->countUnclassifiedProcessing());
 
-		$noFallback = $this->createMock(VerwerkingsactiviteitMapperInterface::class);
+		$noFallback = $this->createMock(ProcessingActivityMapperInterface::class);
 		$noFallback->method('findByCode')->willReturn(null);
 		self::assertSame(0, $this->service(db: $db, logMapper: $log, vrwMapper: $noFallback, logger: $quiet)->countUnclassifiedProcessing());
 
@@ -191,9 +191,9 @@ class AvgComplianceServiceGoldenTest extends TestCase {
 	 * @return void
 	 */
 	public function testRunAllChecksTotalsBothChecks(): void {
-		$fallback = new Verwerkingsactiviteit();
+		$fallback = new ProcessingActivity();
 		$fallback->setUuid('fb-uuid');
-		$vrw = $this->createMock(VerwerkingsactiviteitMapperInterface::class);
+		$vrw = $this->createMock(ProcessingActivityMapperInterface::class);
 		$vrw->method('findByCode')->willReturn($fallback);
 		$log = $this->createMock(ProcessingLogMapperInterface::class);
 		$log->method('countByActivity')->willReturn(['fb-uuid' => 5]);
@@ -211,7 +211,7 @@ class AvgComplianceServiceGoldenTest extends TestCase {
 	 *
 	 * @param IDBConnection                              $db        The connection.
 	 * @param ProcessingLogMapperInterface|null          $logMapper The read-log mapper.
-	 * @param VerwerkingsactiviteitMapperInterface|null  $vrwMapper The activity mapper.
+	 * @param ProcessingActivityMapperInterface|null  $vrwMapper The activity mapper.
 	 * @param LoggerInterface                            $logger    The logger.
 	 *
 	 * @return AvgComplianceService
@@ -219,7 +219,7 @@ class AvgComplianceServiceGoldenTest extends TestCase {
 	private function service(
 		IDBConnection $db,
 		?ProcessingLogMapperInterface $logMapper,
-		?VerwerkingsactiviteitMapperInterface $vrwMapper,
+		?ProcessingActivityMapperInterface $vrwMapper,
 		LoggerInterface $logger
 	): AvgComplianceService {
 		return new AvgComplianceService(

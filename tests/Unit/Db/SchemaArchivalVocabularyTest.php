@@ -9,7 +9,7 @@
  *
  * @license EUPL-1.2 https://joinup.ec.europa.eu/collection/eupl/eupl-text-eupl-12
  *
- * @spec openspec/changes/add-archival-annotation-support/tasks.md#task-1
+ * @spec openspec/specs/archival-annotation-vocabulary/spec.md
  */
 
 declare(strict_types=1);

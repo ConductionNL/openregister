@@ -21,6 +21,10 @@ declare(strict_types=1);
 namespace OCA\OpenRegister\Tests\Unit\Controller;
 
 use OCA\OpenRegister\Controller\InboundMessageController;
+use OCA\OpenRegister\Controller\Support\InboundMessageAccess;
+use OCA\OpenRegister\Controller\Support\InboundMessageReader;
+use OCA\OpenRegister\Controller\Support\InboundMessageServices;
+use OCA\OpenRegister\Controller\Support\InboundMessageViewing;
 use OCA\OpenRegister\Files\Service\File\CallerFileAccess;
 use OCA\OpenRegister\Files\Service\InboundMessage\InboundMessageView;
 use OCA\OpenRegister\Files\Service\InboundMessage\RemoteContentConsent;
@@ -45,7 +49,7 @@ use Psr\Log\LoggerInterface;
  * allowed message showed none (cov-pw-9). The frame route answers the cleaned body with
  * its own policy: remote images only once the reader allowed them, never scripts.
  *
- * @spec openspec/changes/instance-hardening-controls/specs/instance-hardening/spec.md#requirement-content-does-not-leave-to-an-unverified-address-or-fetch-remote-references-unasked-req-ihc-004
+ * @spec openspec/specs/instance-hardening/spec.md#requirement-content-does-not-leave-to-an-unverified-address-or-fetch-remote-references-unasked-req-ihc-004
  */
 #[UsesClass(\OCA\OpenRegister\AppInfo\ClassAliasMap::class)]
 #[CoversClass(InboundMessageController::class)]
@@ -57,6 +61,13 @@ use Psr\Log\LoggerInterface;
 #[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Files\Service\TextExtraction\EmlBody::class)]
 #[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Files\Service\TextExtraction\EmlHeaderParser::class)]
 #[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Files\Service\TextExtraction\EmlStructure::class)]
+#[UsesClass(\OCA\OpenRegister\Controller\Support\InboundMessageAccess::class)]
+#[UsesClass(\OCA\OpenRegister\Controller\Support\InboundMessageReader::class)]
+#[UsesClass(\OCA\OpenRegister\Controller\Support\InboundMessageServices::class)]
+#[UsesClass(\OCA\OpenRegister\Controller\Support\InboundMessageViewing::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Files\Service\InboundMessage\RemoteReferenceRules::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Files\Service\TextExtraction\EmlAttachmentReader::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Files\Service\TextExtraction\EmlHeaderReader::class)]
 final class InboundMessageControllerFrameTest extends TestCase {
 
 	private const EML = "From: Fien Fictief <fien@example.org>\r\nTo: balie@example.org\r\nSubject: Foto\r\n"
@@ -105,7 +116,21 @@ final class InboundMessageControllerFrameTest extends TestCase {
 			new RemoteContentConsent($config, $this->createMock(OperatorActionAuditInterface::class), $this->createMock(LoggerInterface::class))
 		);
 
-		return new InboundMessageController($this->createMock(IRequest::class), $view, $session, $root, $this->createMock(LoggerInterface::class));
+		return new InboundMessageController(
+			request: $this->createMock(IRequest::class),
+			services: new InboundMessageServices(
+				viewing: new InboundMessageViewing(
+					view: $view,
+					logger: $this->createMock(LoggerInterface::class)
+				),
+				access: new InboundMessageAccess(
+					reader: new InboundMessageReader(
+						userSession: $session,
+						rootFolder: $root
+					)
+				)
+			)
+		);
 	}//end controller()
 
 	/**

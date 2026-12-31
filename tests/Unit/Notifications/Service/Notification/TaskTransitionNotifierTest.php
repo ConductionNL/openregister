@@ -28,19 +28,19 @@ use OCA\OpenRegister\Notifications\Service\Notification\TaskNotificationRulesInt
 use OCA\OpenRegister\Notifications\Service\Notification\TaskTransitionNotifier;
 use OCA\OpenRegister\Notifications\Service\Notification\TransitionNotice;
 use OCA\OpenRegister\Service\Task\TaskInboxServiceInterface;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 
-/**
- * @covers \OCA\OpenRegister\Notifications\Service\Notification\TaskTransitionNotifier
- * @uses \OCA\OpenRegister\Db\ObjectEntity
- * @uses \OCA\OpenRegister\Db\Schema
- * @uses \OCA\OpenRegister\Db\Task
- * @uses \OCA\OpenRegister\Notifications\Service\Notification\TaskAdapterOptions
- * @uses \OCA\OpenRegister\Notifications\Service\Notification\TaskObjectAdapter
- * @uses \OCA\OpenRegister\Notifications\Service\Notification\TaskObjectAdapters
- * @uses \OCA\OpenRegister\Notifications\Service\Notification\TaskPayloadOptions
- * @uses \OCA\OpenRegister\Notifications\Service\Notification\TransitionNotice
- */
+#[CoversClass(\OCA\OpenRegister\Notifications\Service\Notification\TaskTransitionNotifier::class)]
+#[UsesClass(\OCA\OpenRegister\Db\ObjectEntity::class)]
+#[UsesClass(\OCA\OpenRegister\Db\Schema::class)]
+#[UsesClass(\OCA\OpenRegister\Db\Task::class)]
+#[UsesClass(\OCA\OpenRegister\Notifications\Service\Notification\TaskAdapterOptions::class)]
+#[UsesClass(\OCA\OpenRegister\Notifications\Service\Notification\TaskObjectAdapter::class)]
+#[UsesClass(\OCA\OpenRegister\Notifications\Service\Notification\TaskObjectAdapters::class)]
+#[UsesClass(\OCA\OpenRegister\Notifications\Service\Notification\TaskPayloadOptions::class)]
+#[UsesClass(\OCA\OpenRegister\Notifications\Service\Notification\TransitionNotice::class)]
 final class TaskTransitionNotifierTest extends TestCase {
 	private function task(): Task {
 		$task = new Task();

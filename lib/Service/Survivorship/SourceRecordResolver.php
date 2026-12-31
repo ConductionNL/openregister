@@ -40,10 +40,8 @@ namespace OCA\OpenRegister\Service\Survivorship;
 
 use OCA\OpenRegister\Db\ObjectEntity;
 use OCA\OpenRegister\Db\RegisterMapperInterface;
-use OCA\OpenRegister\Db\Schema;
 use OCA\OpenRegister\Db\SchemaMapperInterface;
 use OCA\OpenRegister\Kernel\Contracts\ObjectOperationsInterface;
-use OCA\OpenRegister\Service\Schemas\SchemaRefInRegister;
 use OCA\OpenRegister\Service\WriteCause;
 use Psr\Log\LoggerInterface;
 use Throwable;
@@ -52,7 +50,7 @@ use Throwable;
  * Mode-aware source-record resolver shared by the survivorship recompute
  * listener and the merge service.
  *
- * @spec openspec/changes/archive/2026-10-05-mdm-reverse-fk-source-resolution/tasks.md#2.1
+ * @spec openspec/specs/mdm-reverse-fk-source-resolution/spec.md
  */
 class SourceRecordResolver implements SourceRecordResolverInterface {
 
@@ -65,17 +63,11 @@ class SourceRecordResolver implements SourceRecordResolverInterface {
 		.'falling back to embedded mode.';
 
 	/**
-	 * Cross-request cache of source-schema reference (slug/uuid) => numeric
-	 * schema id. A reference resolved inside a source register is keyed by that
-	 * register too: one slug names a different schema in each register. Populated only from successful resolutions (a mid-save slug
-	 * lookup that throws never poisons it). Lets the reverse-FK query pass a
-	 * numeric schema id — which `ObjectService::setSchema()` resolves via its
-	 * cached numeric path — instead of a slug, whose DB lookup throws when it
-	 * runs inside a save transaction (the recompute-on-save listener).
+	 * Resolves source-schema references to numeric ids, memoised across requests.
 	 *
-	 * @var array<string, string>
+	 * @var SourceSchemaIds
 	 */
-	private static array $schemaIdCache = [];
+	private readonly SourceSchemaIds $schemaIds;
 
 	/**
 	 * Wire the object read path used to resolve uuid references (embedded
@@ -88,16 +80,17 @@ class SourceRecordResolver implements SourceRecordResolverInterface {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/archive/2026-10-05-mdm-reverse-fk-source-resolution/tasks.md#2.1
+	 * @spec openspec/specs/mdm-reverse-fk-source-resolution/spec.md
 	 */
 	public function __construct(
 		private readonly ObjectOperationsInterface $objectService,
-		private readonly SchemaMapperInterface $schemaMapper,
+		SchemaMapperInterface $schemaMapper,
 		private readonly LoggerInterface $logger,
 		// Nullable and last so no construction shifts. Present, a source schema
 		// slug resolves inside the source register first; absent, globally.
-		private readonly ?RegisterMapperInterface $registerMapper = null,
+		?RegisterMapperInterface $registerMapper = null,
 	) {
+		$this->schemaIds = new SourceSchemaIds(schemaMapper: $schemaMapper, registerMapper: $registerMapper);
 	}//end __construct()
 
 	/**
@@ -110,7 +103,7 @@ class SourceRecordResolver implements SourceRecordResolverInterface {
 	 *
 	 * @return array<int, array<string, mixed>> Resolved source-record payloads.
 	 *
-	 * @spec openspec/changes/archive/2026-10-05-mdm-reverse-fk-source-resolution/tasks.md#2.1
+	 * @spec openspec/specs/mdm-reverse-fk-source-resolution/spec.md
 	 */
 	#[\Override]
 	public function resolveSources(MasterRecord $master, array $config): array {
@@ -181,7 +174,7 @@ class SourceRecordResolver implements SourceRecordResolverInterface {
 	 *
 	 * @return bool True when a well-formed reverse-FK `sourceLink` is present.
 	 *
-	 * @spec openspec/changes/archive/2026-10-05-mdm-reverse-fk-source-resolution/tasks.md#2.1
+	 * @spec openspec/specs/mdm-reverse-fk-source-resolution/spec.md
 	 */
 	#[\Override]
 	public function isReverseFk(array $config): bool {
@@ -198,7 +191,7 @@ class SourceRecordResolver implements SourceRecordResolverInterface {
 	 *
 	 * @return array{sourceSchema: string, referenceField: string, sourceRegister: string}|null
 	 *
-	 * @spec openspec/changes/archive/2026-10-05-mdm-reverse-fk-source-resolution/tasks.md#2.1
+	 * @spec openspec/specs/mdm-reverse-fk-source-resolution/spec.md
 	 */
 	public function reverseFkDescriptor(array $config): ?array {
 		return $this->reverseFkConfig(config: $config);
@@ -215,109 +208,17 @@ class SourceRecordResolver implements SourceRecordResolverInterface {
 	 *
 	 * @return string Numeric id when resolvable, otherwise `$ref`.
 	 *
-	 * @spec openspec/changes/archive/2026-10-05-mdm-reverse-fk-source-resolution/tasks.md#2.1
+	 * @spec openspec/specs/mdm-reverse-fk-source-resolution/spec.md
 	 * @spec openspec/specs/schema-slug-resolution/spec.md
 	 */
 	public function schemaQueryFilter(string $ref, string $register = ''): string {
-		$id = $this->resolveSchemaId(ref: $ref, register: $register);
+		$id = $this->schemaIds->resolve(ref: $ref, register: $register);
 		if ($id !== '') {
 			return $id;
 		}
 
 		return $ref;
 	}//end schemaQueryFilter()
-
-	/**
-	 * Resolve a schema reference (slug/uuid/id) to its numeric id, memoising
-	 * successful resolutions across requests. A lookup that throws (e.g. a slug
-	 * resolved inside a save transaction) returns '' and is NOT cached, so a
-	 * later clean-context call can still populate it.
-	 *
-	 * @param string $ref      Schema reference.
-	 * @param string $register The source register ref, or '' for none.
-	 *
-	 * @return string Numeric schema id, or '' when unresolved.
-	 *
-	 * @spec openspec/changes/archive/2026-10-05-mdm-reverse-fk-source-resolution/tasks.md#2.1
-	 */
-	private function resolveSchemaId(string $ref, string $register = ''): string {
-		if ($ref === '') {
-			return '';
-		}
-
-		if (is_numeric($ref) === true) {
-			return $ref;
-		}
-
-		$key = self::cacheKey(ref: $ref, register: $register);
-		if (array_key_exists($key, self::$schemaIdCache) === true) {
-			return self::$schemaIdCache[$key];
-		}
-
-		return $this->lookupSchemaId(ref: $ref, register: $register);
-	}//end resolveSchemaId()
-
-	/**
-	 * Look a non-numeric schema reference up, caching the id only on success.
-	 *
-	 * @param string $ref      Schema reference (slug/uuid).
-	 * @param string $register The source register ref, or '' for none.
-	 *
-	 * @return string Numeric schema id, or '' when the lookup throws.
-	 *
-	 * @spec openspec/changes/archive/2026-10-05-mdm-reverse-fk-source-resolution/tasks.md#2.1
-	 */
-	private function lookupSchemaId(string $ref, string $register = ''): string {
-		try {
-			$schema = $this->findSchema(ref: $ref, register: $register);
-			$id     = (string)$schema->getId();
-		} catch (Throwable) {
-			return '';
-		}
-
-		if ($id !== '') {
-			self::$schemaIdCache[self::cacheKey(ref: $ref, register: $register)] = $id;
-		}
-
-		return $id;
-	}//end lookupSchemaId()
-
-	/**
-	 * The schema a reference names, inside the source register first when there is one.
-	 *
-	 * @param string $ref      Schema reference (slug/uuid).
-	 * @param string $register The source register ref, or '' for none.
-	 *
-	 * @return Schema The schema.
-	 *
-	 * @throws Throwable When no schema answers.
-	 *
-	 * @spec openspec/specs/schema-slug-resolution/spec.md
-	 */
-	private function findSchema(string $ref, string $register): Schema {
-		if ($register === '') {
-			return $this->schemaMapper->find($ref, _rbac: false, _multitenancy: false);
-		}
-
-		return (new SchemaRefInRegister(schemas: $this->schemaMapper, registers: $this->registerMapper))
-			->find(schemaRef: $ref, register: $register, _rbac: false, _multitenancy: false);
-	}//end findSchema()
-
-	/**
-	 * The memo key: the bare reference without a register, register and reference with one.
-	 *
-	 * @param string $ref      Schema reference.
-	 * @param string $register The source register ref, or ''.
-	 *
-	 * @return string The key.
-	 */
-	private static function cacheKey(string $ref, string $register): string {
-		if ($register === '') {
-			return $ref;
-		}
-
-		return $register."\0".$ref;
-	}//end cacheKey()
 
 	/**
 	 * Parse and validate the reverse-FK `sourceLink` block. A block with mode
@@ -328,7 +229,7 @@ class SourceRecordResolver implements SourceRecordResolverInterface {
 	 *
 	 * @return array{sourceSchema: string, referenceField: string, sourceRegister: string}|null
 	 *
-	 * @spec openspec/changes/archive/2026-10-05-mdm-reverse-fk-source-resolution/tasks.md#2.1
+	 * @spec openspec/specs/mdm-reverse-fk-source-resolution/spec.md
 	 */
 	private function reverseFkConfig(array $config): ?array {
 		$sourceLink = $this->reverseFkSourceLink(config: $config);
@@ -366,7 +267,7 @@ class SourceRecordResolver implements SourceRecordResolverInterface {
 	 *
 	 * @return array<string, mixed>|null The block, or null when absent, not an array or another mode.
 	 *
-	 * @spec openspec/changes/archive/2026-10-05-mdm-reverse-fk-source-resolution/tasks.md#2.1
+	 * @spec openspec/specs/mdm-reverse-fk-source-resolution/spec.md
 	 */
 	private function reverseFkSourceLink(array $config): ?array {
 		$sourceLink = ($config['sourceLink'] ?? null);
@@ -391,7 +292,7 @@ class SourceRecordResolver implements SourceRecordResolverInterface {
 	 *
 	 * @return array<int, array<string, mixed>> Resolved source-record payloads.
 	 *
-	 * @spec openspec/changes/archive/2026-10-05-mdm-reverse-fk-source-resolution/tasks.md#2.1
+	 * @spec openspec/specs/mdm-reverse-fk-source-resolution/spec.md
 	 */
 	private function resolveReverseFk(ReverseFkQuery $query): array {
 		if ($query->masterUuid === '') {
@@ -413,12 +314,12 @@ class SourceRecordResolver implements SourceRecordResolverInterface {
 	 *
 	 * @return array<string, string> The filters.
 	 *
-	 * @spec openspec/changes/archive/2026-10-05-mdm-reverse-fk-source-resolution/tasks.md#2.1
+	 * @spec openspec/specs/mdm-reverse-fk-source-resolution/spec.md
 	 */
 	private function reverseFkFilters(ReverseFkQuery $query): array {
 		// Prefer a numeric schema id (setSchema's cached numeric path works
 		// inside a save transaction; a slug lookup throws there).
-		$schemaFilter = $this->resolveSchemaId(ref: $query->sourceSchema, register: $query->sourceRegister);
+		$schemaFilter = $this->schemaIds->resolve(ref: $query->sourceSchema, register: $query->sourceRegister);
 		if ($schemaFilter === '') {
 			$schemaFilter = $query->sourceSchema;
 		}
@@ -443,7 +344,7 @@ class SourceRecordResolver implements SourceRecordResolverInterface {
 	 *
 	 * @return array<int, mixed>|null The objects found, or null when the query failed.
 	 *
-	 * @spec openspec/changes/archive/2026-10-05-mdm-reverse-fk-source-resolution/tasks.md#2.1
+	 * @spec openspec/specs/mdm-reverse-fk-source-resolution/spec.md
 	 */
 	private function findReverseFkObjects(ReverseFkQuery $query, array $filters): ?array {
 		try {
@@ -468,7 +369,7 @@ class SourceRecordResolver implements SourceRecordResolverInterface {
 	 *
 	 * @return array<int, array<string, mixed>> Resolved source-record payloads.
 	 *
-	 * @spec openspec/changes/archive/2026-10-05-mdm-reverse-fk-source-resolution/tasks.md#2.1
+	 * @spec openspec/specs/mdm-reverse-fk-source-resolution/spec.md
 	 */
 	private function pointingAtMaster(array $objects, ReverseFkQuery $query): array {
 		$records = [];
@@ -500,7 +401,7 @@ class SourceRecordResolver implements SourceRecordResolverInterface {
 	 *
 	 * @return array<int, array<string, mixed>> Resolved source-record payloads.
 	 *
-	 * @spec openspec/changes/archive/2026-10-05-mdm-reverse-fk-source-resolution/tasks.md#2.1
+	 * @spec openspec/specs/mdm-reverse-fk-source-resolution/spec.md
 	 */
 	private function resolveEmbedded(array $data, string $sourceLinkField): array {
 		$raw = ($data[$sourceLinkField] ?? null);
@@ -527,7 +428,7 @@ class SourceRecordResolver implements SourceRecordResolverInterface {
 	 *
 	 * @return array<string, mixed>|null The record, or null when skipped or unresolvable.
 	 *
-	 * @spec openspec/changes/archive/2026-10-05-mdm-reverse-fk-source-resolution/tasks.md#2.1
+	 * @spec openspec/specs/mdm-reverse-fk-source-resolution/spec.md
 	 */
 	private function embeddedRecord(mixed $entry): ?array {
 		if (is_array($entry) === true) {
@@ -548,7 +449,7 @@ class SourceRecordResolver implements SourceRecordResolverInterface {
 	 *
 	 * @return array<string, mixed>|null Resolved payload, or null on lookup failure.
 	 *
-	 * @spec openspec/changes/archive/2026-10-05-mdm-reverse-fk-source-resolution/tasks.md#2.1
+	 * @spec openspec/specs/mdm-reverse-fk-source-resolution/spec.md
 	 *
 	 * @SuppressWarnings(PHPMD.StaticAccess) (new WriteCause())->asLookup() is the ambient audit-cause frame; there is no instance to inject.
 	 */

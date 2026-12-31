@@ -32,6 +32,8 @@ use OCA\OpenRegister\Service\Rules\ConditionDialect;
 use OCP\IGroupManager;
 use OCP\IL10N;
 use OCP\IUserSession;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\AbstractLogger;
@@ -44,28 +46,27 @@ use Stringable;
  * warning the selector and the evaluator log, and the declaresAutoWhen()
  * answer are compared with fixtures/auto-transition-golden.json. Set
  * UPDATE_GOLDEN=1 to rewrite the fixture.
- *
- * @covers \OCA\OpenRegister\Service\Lifecycle\AutoTransitionSelector
- * @covers \OCA\OpenRegister\Service\Lifecycle\AutoTransitionContext
- * @uses   \OCA\OpenRegister\Service\Lifecycle\AutoTransitionCandidate
- * @uses   \OCA\OpenRegister\Service\Lifecycle\LifecycleConditionEvaluator
- * @uses \OCA\OpenRegister\Service\Rules\ConditionDialect
- * @uses \OCA\OpenRegister\Service\Calculation\CalculationEvaluator
- * @uses \OCA\OpenRegister\Search\Service\Search\PlaceholderResolver
- * @uses \OCA\OpenRegister\Service\Flow\FlowExpression
- * @uses \OCA\OpenRegister\Service\Lifecycle\AutoTransitionWrite
- * @uses \OCA\OpenRegister\Service\Lifecycle\ConditionUser
- * @uses \OCA\OpenRegister\Service\Lifecycle\LifecycleConditionReporting
- * @uses \OCA\OpenRegister\Service\Lifecycle\LifecycleRuleCaller
- * @uses \OCA\OpenRegister\Service\Lifecycle\LifecycleRuleCheck
- * @uses \OCA\OpenRegister\Service\Lifecycle\LifecycleWrite
- * @uses \OCA\OpenRegister\Service\Lifecycle\TransitionAttempt
- * @uses \OCA\OpenRegister\Service\Lifecycle\TransitionMove
- * @uses \OCA\OpenRegister\Service\Rules\ConditionEvaluation
- * @uses \OCA\OpenRegister\Service\Rules\NamedConditionEvaluator
- * @uses \OCA\OpenRegister\Service\Rules\NamedConditionLibrary
- * @uses \OCA\OpenRegister\Service\Rules\NamedConditionScope
  */
+#[CoversClass(\OCA\OpenRegister\Service\Lifecycle\AutoTransitionSelector::class)]
+#[CoversClass(\OCA\OpenRegister\Service\Lifecycle\AutoTransitionContext::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Lifecycle\AutoTransitionCandidate::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Lifecycle\LifecycleConditionEvaluator::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Rules\ConditionDialect::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Calculation\CalculationEvaluator::class)]
+#[UsesClass(\OCA\OpenRegister\Search\Service\Search\PlaceholderResolver::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Flow\FlowExpression::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Lifecycle\AutoTransitionWrite::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Lifecycle\ConditionUser::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Lifecycle\LifecycleConditionReporting::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Lifecycle\LifecycleRuleCaller::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Lifecycle\LifecycleRuleCheck::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Lifecycle\LifecycleWrite::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Lifecycle\TransitionAttempt::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Lifecycle\TransitionMove::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Rules\ConditionEvaluation::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Rules\NamedConditionEvaluator::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Rules\NamedConditionLibrary::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Rules\NamedConditionScope::class)]
 class AutoTransitionSelectorGoldenTest extends TestCase {
 	private const FIXTURE = __DIR__ . '/fixtures/auto-transition-golden.json';
 

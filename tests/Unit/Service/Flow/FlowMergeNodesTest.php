@@ -6,7 +6,7 @@
  * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
  * SPDX-License-Identifier: EUPL-1.2
  *
- * @spec openspec/changes/archive/2026-12-24-flow-token-semantics/specs/flow-token-semantics/spec.md
+ * @spec openspec/specs/flow-token-semantics/spec.md
  */
 
 declare(strict_types=1);
@@ -17,12 +17,11 @@ use OCA\OpenRegister\Service\Flow\FlowInclusiveJoin;
 use OCA\OpenRegister\Service\Flow\FlowMergeNodes;
 use OCA\OpenRegister\Service\Flow\FlowNodePreflight;
 use OCA\OpenRegister\Service\Flow\FlowPerArrivalMerges;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 
-/**
- * @covers \OCA\OpenRegister\Service\Flow\FlowMergeNodes
- * @covers \OCA\OpenRegister\Service\Flow\FlowPerArrivalMerges
- */
+#[CoversClass(\OCA\OpenRegister\Service\Flow\FlowMergeNodes::class)]
+#[CoversClass(\OCA\OpenRegister\Service\Flow\FlowPerArrivalMerges::class)]
 class FlowMergeNodesTest extends TestCase {
 
 	/**

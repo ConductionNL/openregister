@@ -1367,6 +1367,7 @@
     "delete for object": {
         "result": 3,
         "calls": [
+            "findByObjectUuid(obj-1)",
             "deleteByObjectUuid(obj-1)"
         ]
     }

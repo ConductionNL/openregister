@@ -29,17 +29,18 @@ use OCA\OpenRegister\Service\ExampleSet\ExampleSetRow;
 use OCP\Comments\IComment;
 use OCP\Comments\ICommentsManager;
 use OCP\Comments\NotFoundException;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\CoversTrait;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use Psr\Container\ContainerInterface;
 use RuntimeException;
 
-/**
- * @covers \OCA\OpenRegister\Service\ExampleSet\ExampleSetNotes
- * @covers \OCA\OpenRegister\Service\ExampleSet\ExampleSetUserObjectRows
- * @uses   \OCA\OpenRegister\Service\ExampleSet\ExampleSetRow
- * @uses \OCA\OpenRegister\Service\ExampleSet\ExampleSetDateValue
- */
+#[CoversClass(\OCA\OpenRegister\Service\ExampleSet\ExampleSetNotes::class)]
+#[CoversTrait(\OCA\OpenRegister\Service\ExampleSet\ExampleSetUserObjectRows::class)]
+#[UsesClass(\OCA\OpenRegister\Service\ExampleSet\ExampleSetRow::class)]
+#[UsesClass(\OCA\OpenRegister\Service\ExampleSet\ExampleSetDateValue::class)]
 class ExampleSetNotesBehaviourTest extends TestCase {
 
 	/**

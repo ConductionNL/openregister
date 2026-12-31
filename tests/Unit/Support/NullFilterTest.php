@@ -14,7 +14,7 @@ declare(strict_types=1);
 
 namespace OCA\OpenRegister\Tests\Unit\Support;
 
-use OCA\OpenRegister\Support\NullFilter;
+use OCA\OpenRegister\Db\MagicMapper\NullFilter;
 use PHPUnit\Framework\TestCase;
 
 class NullFilterTest extends TestCase {

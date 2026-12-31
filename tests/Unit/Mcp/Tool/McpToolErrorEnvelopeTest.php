@@ -10,15 +10,15 @@ declare(strict_types=1);
 namespace OCA\OpenRegister\Tests\Unit\Mcp\Tool;
 
 use OCA\OpenRegister\Mcp\Tool\McpToolErrorEnvelope;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 
 /**
  * #14263: one MCP tool error shape (content + isError), recognised as an
  * array and as the JSON text the chat path hands LLPhant.
- *
- * @covers \OCA\OpenRegister\Mcp\Tool\McpToolErrorEnvelope
  */
+#[CoversClass(\OCA\OpenRegister\Mcp\Tool\McpToolErrorEnvelope::class)]
 class McpToolErrorEnvelopeTest extends TestCase {
 
 	public function testTheEnvelopeIsTheMcpCallToolResultShapeWithTheCodeBeside(): void {

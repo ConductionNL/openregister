@@ -19,12 +19,13 @@ namespace OCA\OpenRegister\Tests\Unit\Service\Lifecycle;
 
 use OCA\OpenRegister\Service\Lifecycle\StateFieldLists;
 use OCA\OpenRegister\Service\Lifecycle\StateFieldRules;
+use OCA\OpenRegister\Service\Lifecycle\StateFieldRulesInterface;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 
-/**
- * @covers \OCA\OpenRegister\Service\Lifecycle\StateFieldRules
- * @uses \OCA\OpenRegister\Service\Lifecycle\StateFieldLists
- */
+#[CoversClass(\OCA\OpenRegister\Service\Lifecycle\StateFieldRules::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Lifecycle\StateFieldLists::class)]
 final class StateFieldRulesShapeTest extends TestCase {
 
 	/**
@@ -66,4 +67,40 @@ final class StateFieldRulesShapeTest extends TestCase {
 		$this->assertTrue((new StateFieldRules(state: 'closed'))->isEmpty());
 		$this->assertFalse((new StateFieldRules(state: 'closed', fields: new StateFieldLists(required: ['name'])))->isEmpty());
 	}//end testNoRulesAnswerNothing()
+
+	/**
+	 * Read through the interface only, as Core reads the rules: the state, the
+	 * emptiness test and the published shape answer what the class answers.
+	 *
+	 * @return void
+	 */
+	public function testTheInterfaceCarriesWhatCoreReads(): void {
+		$rules = self::throughInterface(rules: new StateFieldRules(
+			state: 'open',
+			fields: new StateFieldLists(hidden: ['secret'])
+		));
+
+		$this->assertSame('open', $rules->getState());
+		$this->assertFalse($rules->isEmpty());
+		$this->assertSame(['secret'], $rules->getHidden());
+		$this->assertSame(
+			'{"state":"open","hidden":["secret"],"readOnly":[],"required":[]}',
+			json_encode($rules)
+		);
+
+		$none = self::throughInterface(rules: new StateFieldRules());
+		$this->assertNull($none->getState());
+		$this->assertTrue($none->isEmpty());
+	}//end testTheInterfaceCarriesWhatCoreReads()
+
+	/**
+	 * The rules typed as the interface, so the test fails when a method Core needs leaves it.
+	 *
+	 * @param StateFieldRulesInterface $rules The rules.
+	 *
+	 * @return StateFieldRulesInterface
+	 */
+	private static function throughInterface(StateFieldRulesInterface $rules): StateFieldRulesInterface {
+		return $rules;
+	}//end throughInterface()
 }//end class

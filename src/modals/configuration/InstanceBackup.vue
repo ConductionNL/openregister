@@ -180,7 +180,7 @@ function jobState() {
  * lost passphrase or key means the backup can never be opened. The passphrase goes
  * to the server once, in the start request; the job itself never holds it.
  *
- * @spec openspec/changes/archive/2026-12-05-exchange-encrypted-instance-export/tasks.md
+ * @spec openspec/specs/data-import-export/spec.md
  */
 export default {
 	name: 'InstanceBackup',
@@ -274,7 +274,7 @@ export default {
 		/**
 		 * Start the backup or the restore, then follow its job.
 		 *
-		 * @spec openspec/changes/archive/2026-12-05-exchange-encrypted-instance-export/tasks.md
+		 * @spec openspec/specs/data-import-export/spec.md
 		 * @return {Promise<void>}
 		 */
 		async start() {
@@ -312,7 +312,7 @@ export default {
 		/**
 		 * Send the start request: the file to restore, or a new backup.
 		 *
-		 * @spec openspec/changes/archive/2026-12-05-exchange-encrypted-instance-export/tasks.md
+		 * @spec openspec/specs/data-import-export/spec.md
 		 * @return {Promise<object>} The response naming the queued job
 		 */
 		sendStart() {
@@ -335,7 +335,7 @@ export default {
 		/**
 		 * Drop the passphrase now the job is queued, then follow the job.
 		 *
-		 * @spec openspec/changes/archive/2026-12-05-exchange-encrypted-instance-export/tasks.md
+		 * @spec openspec/specs/data-import-export/spec.md
 		 * @param {object} job The queued job
 		 * @return {void}
 		 */

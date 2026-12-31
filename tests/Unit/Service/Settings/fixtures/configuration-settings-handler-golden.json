@@ -101,7 +101,12 @@
             },
             "audit": {
                 "readEventsVisibleTo": [],
-                "administrativeRetention": "P10Y"
+                "administrativeRetention": "P10Y",
+                "domainRetentionFloor": "P10Y",
+                "domainRetentionFloorReason": ""
+            },
+            "photos": {
+                "stripGps": false
             }
         },
         "writes": []
@@ -204,7 +209,12 @@
             },
             "audit": {
                 "readEventsVisibleTo": [],
-                "administrativeRetention": "P10Y"
+                "administrativeRetention": "P10Y",
+                "domainRetentionFloor": "P10Y",
+                "domainRetentionFloorReason": ""
+            },
+            "photos": {
+                "stripGps": false
             }
         },
         "writes": []
@@ -311,7 +321,12 @@
             },
             "audit": {
                 "readEventsVisibleTo": [],
-                "administrativeRetention": "P10Y"
+                "administrativeRetention": "P10Y",
+                "domainRetentionFloor": "P10Y",
+                "domainRetentionFloorReason": ""
+            },
+            "photos": {
+                "stripGps": false
             }
         },
         "writes": []
@@ -504,7 +519,12 @@
             },
             "audit": {
                 "readEventsVisibleTo": [],
-                "administrativeRetention": "P10Y"
+                "administrativeRetention": "P10Y",
+                "domainRetentionFloor": "P10Y",
+                "domainRetentionFloorReason": ""
+            },
+            "photos": {
+                "stripGps": false
             }
         },
         "writes": [
@@ -610,7 +630,12 @@
             },
             "audit": {
                 "readEventsVisibleTo": [],
-                "administrativeRetention": "P10Y"
+                "administrativeRetention": "P10Y",
+                "domainRetentionFloor": "P10Y",
+                "domainRetentionFloorReason": ""
+            },
+            "photos": {
+                "stripGps": false
             }
         },
         "writes": [
@@ -686,7 +711,12 @@
             },
             "audit": {
                 "readEventsVisibleTo": [],
-                "administrativeRetention": "P10Y"
+                "administrativeRetention": "P10Y",
+                "domainRetentionFloor": "P10Y",
+                "domainRetentionFloorReason": ""
+            },
+            "photos": {
+                "stripGps": false
             }
         },
         "writes": []
@@ -749,7 +779,12 @@
             },
             "audit": {
                 "readEventsVisibleTo": [],
-                "administrativeRetention": "P10Y"
+                "administrativeRetention": "P10Y",
+                "domainRetentionFloor": "P10Y",
+                "domainRetentionFloorReason": ""
+            },
+            "photos": {
+                "stripGps": false
             }
         },
         "writes": [
@@ -831,7 +866,12 @@
             },
             "audit": {
                 "readEventsVisibleTo": [],
-                "administrativeRetention": "P10Y"
+                "administrativeRetention": "P10Y",
+                "domainRetentionFloor": "P10Y",
+                "domainRetentionFloorReason": ""
+            },
+            "photos": {
+                "stripGps": false
             }
         },
         "writes": []
@@ -894,7 +934,12 @@
             },
             "audit": {
                 "readEventsVisibleTo": [],
-                "administrativeRetention": "P10Y"
+                "administrativeRetention": "P10Y",
+                "domainRetentionFloor": "P10Y",
+                "domainRetentionFloorReason": ""
+            },
+            "photos": {
+                "stripGps": false
             }
         },
         "writes": [
@@ -964,7 +1009,12 @@
             },
             "audit": {
                 "readEventsVisibleTo": [],
-                "administrativeRetention": "P10Y"
+                "administrativeRetention": "P10Y",
+                "domainRetentionFloor": "P10Y",
+                "domainRetentionFloorReason": ""
+            },
+            "photos": {
+                "stripGps": false
             }
         },
         "writes": [
@@ -1078,7 +1128,12 @@
             },
             "audit": {
                 "readEventsVisibleTo": [],
-                "administrativeRetention": "P10Y"
+                "administrativeRetention": "P10Y",
+                "domainRetentionFloor": "P10Y",
+                "domainRetentionFloorReason": ""
+            },
+            "photos": {
+                "stripGps": false
             }
         },
         "writes": []

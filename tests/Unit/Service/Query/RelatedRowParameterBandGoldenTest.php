@@ -39,26 +39,28 @@ use OCA\OpenRegister\Service\Query\RelatedRowSource;
 use OCA\OpenRegister\Service\Query\RelatedRowSqlTarget;
 use OCA\OpenRegister\Service\Query\RelatedRowSubquery;
 use OCP\DB\QueryBuilder\IQueryBuilder;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\NullLogger;
 
 /**
  * Golden pins: `RelatedRowExistsClause::render()` and `RelatedRowAccess::predicate()`.
- *
- * @covers \OCA\OpenRegister\Service\Query\RelatedRowExistsClause
- * @covers \OCA\OpenRegister\Service\Query\RelatedRowAccess
- * @uses \OCA\OpenRegister\Db\Schema
- * @uses \OCA\OpenRegister\Service\Query\PropertyReadGuard
- * @uses \OCA\OpenRegister\Service\Query\RelatedRowFilter
- * @uses \OCA\OpenRegister\Service\Query\RelatedRowInnerRow
- * @uses \OCA\OpenRegister\Service\Query\RelatedRowSource
- * @uses \OCA\OpenRegister\Service\Query\RelatedRowSqlTarget
- * @uses \OCA\OpenRegister\Service\Query\RelatedRowSubquery
- * @uses \OCA\OpenRegister\Service\Query\RelatedRowField
- * @uses \OCA\OpenRegister\Service\Query\RelatedRowBoundCondition
- * @uses \OCA\OpenRegister\Db\MagicMapper\AliasedRows
  */
+#[CoversClass(\OCA\OpenRegister\Service\Query\RelatedRowExistsClause::class)]
+#[CoversClass(\OCA\OpenRegister\Service\Query\RelatedRowAccess::class)]
+#[UsesClass(\OCA\OpenRegister\Db\Schema::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Query\PropertyReadGuard::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Query\RelatedRowFilter::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Query\RelatedRowInnerRow::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Query\RelatedRowSource::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Query\RelatedRowSqlTarget::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Query\RelatedRowSubquery::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Query\RelatedRowField::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Query\RelatedRowBoundCondition::class)]
+#[UsesClass(\OCA\OpenRegister\Db\MagicMapper\AliasedRows::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Service\Query\RelatedRowColumnSql::class)]
 class RelatedRowParameterBandGoldenTest extends TestCase {
 
 	/**

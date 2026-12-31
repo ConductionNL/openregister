@@ -19,13 +19,14 @@ use OCA\OpenRegister\Kernel\Contracts\Compliance\TransitionInFlightInterface;
 use OCA\OpenRegister\Kernel\Contracts\LifecycleOffEdgeMarksInterface;
 use OCA\OpenRegister\Service\Audit\AuditTrailContainerReads;
 use OCA\OpenRegister\Service\AuditRetentionResolver;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Container\ContainerInterface;
 
-/**
- * @covers \OCA\OpenRegister\Service\Audit\AuditTrailContainerReads
- * @uses \OCA\OpenRegister\AppInfo\ClassAliasMap
- */
+#[CoversClass(\OCA\OpenRegister\Service\Audit\AuditTrailContainerReads::class)]
+#[UsesClass(\OCA\OpenRegister\AppInfo\ClassAliasMap::class)]
+#[UsesClass(\OCA\OpenRegister\Db\AuditTrail::class)]
 final class AuditTrailContainerReadsTest extends TestCase {
 
 	/**

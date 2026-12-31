@@ -35,17 +35,17 @@ use OCP\DB\IResult;
 use OCP\IAppConfig;
 use OCP\IConfig;
 use OCP\IDBConnection;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 use RuntimeException;
 
-/**
- * @covers \OCA\OpenRegister\Search\Service\Search\SearchIndexMaintenance
- * @covers \OCA\OpenRegister\Search\Service\Search\SearchIndexRowCounts
- * @uses   \OCA\OpenRegister\Db\Register
- * @uses   \OCA\OpenRegister\Db\Schema
- * @uses \OCA\OpenRegister\Search\Service\Search\SearchIndexStores
- */
+#[CoversClass(\OCA\OpenRegister\Search\Service\Search\SearchIndexMaintenance::class)]
+#[CoversClass(\OCA\OpenRegister\Search\Service\Search\SearchIndexRowCounts::class)]
+#[UsesClass(\OCA\OpenRegister\Db\Register::class)]
+#[UsesClass(\OCA\OpenRegister\Db\Schema::class)]
+#[UsesClass(\OCA\OpenRegister\Search\Service\Search\SearchIndexStores::class)]
 class SearchIndexRowCountsTest extends TestCase {
 
 	/**

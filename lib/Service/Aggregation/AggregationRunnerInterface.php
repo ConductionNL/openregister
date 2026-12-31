@@ -24,32 +24,19 @@ namespace OCA\OpenRegister\Service\Aggregation;
 
 use OCA\OpenRegister\Db\Schema;
 use OCA\OpenRegister\Exception\NotAuthorizedException;
+use OCA\OpenRegister\Kernel\Contracts\Core\NamedAggregationInterface;
 use OCA\OpenRegister\Search\Service\Aggregation\AggregationQuery;
 use RuntimeException;
 
 /**
  * The three entry points the aggregation controller, the threshold evaluator and
  * the report renderer use. Read gate, organisation scope and caching stay inside
- * AggregationRunner; this interface only names the calls.
+ * AggregationRunner; this interface only names the calls. run() is declared on the
+ * Kernel port it extends, which callers outside Core type against.
  *
  * @spec openspec/specs/aggregation-api/spec.md
  */
-interface AggregationRunnerInterface {
-
-	/**
-	 * Run a named aggregation declared on a schema.
-	 *
-	 * @param NamedAggregationRef          $ref     Register, schema and aggregation name, as the request names them.
-	 * @param NamedAggregationOptions|null $options The read-gate mode, parent row and narrowing filter; null runs
-	 *                                              gated, without a parent row or extra filter.
-	 *
-	 * @return array<string, mixed> The result envelope: name, metric, field, value or groups.
-	 *
-	 * @throws RuntimeException When the schema/aggregation is missing.
-	 *
-	 * @spec openspec/specs/aggregation-api/spec.md
-	 */
-	public function run(NamedAggregationRef $ref, ?NamedAggregationOptions $options=null): array;
+interface AggregationRunnerInterface extends NamedAggregationInterface {
 
 	/**
 	 * Run an ad-hoc aggregation by register/schema ref.

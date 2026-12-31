@@ -95,7 +95,20 @@ final class TeamResourceDeclaration {
 			return [self::ANNOTATION . ' must be an object.'];
 		}
 
-		$property = ($block['teamProperty'] ?? null);
+		return self::propertyFaults(property: ($block['teamProperty'] ?? null), properties: $properties);
+	}//end faults()
+
+	/**
+	 * What is wrong with the block's `teamProperty`, one message per fault.
+	 *
+	 * @param mixed                $property   The declared `teamProperty` value, null when absent.
+	 * @param array<string, mixed> $properties The schema's properties, by name.
+	 *
+	 * @return list<string> The faults; empty when it names one of the schema's properties.
+	 *
+	 * @spec openspec/specs/platform-team-resources/spec.md#requirement-a-teams-page-lists-the-objects-that-team-owns-req-ptr-001
+	 */
+	private static function propertyFaults(mixed $property, array $properties): array {
 		if (is_string($property) === false || trim($property) === '') {
 			return [self::ANNOTATION . '.teamProperty must name the property holding the owning team.'];
 		}
@@ -105,7 +118,7 @@ final class TeamResourceDeclaration {
 		}
 
 		return [];
-	}//end faults()
+	}//end propertyFaults()
 
 	/**
 	 * The teams an object's data names as its owners.
@@ -127,11 +140,29 @@ final class TeamResourceDeclaration {
 
 		$teams = [];
 		foreach ($value as $team) {
-			if ((is_string($team) === true || is_int($team) === true) && trim((string)$team) !== '') {
-				$teams[] = trim((string)$team);
+			$teamId = self::teamId(team: $team);
+			if ($teamId !== null) {
+				$teams[] = $teamId;
 			}
 		}
 
 		return array_values(array_unique($teams));
 	}//end teamsOf()
+
+	/**
+	 * One listed value as a team id: a non-blank string or an integer, trimmed.
+	 *
+	 * @param mixed $team One value of the team property.
+	 *
+	 * @return string|null The team id, or null for a blank or non-scalar value.
+	 *
+	 * @spec openspec/specs/platform-team-resources/spec.md#requirement-the-provider-answers-whether-one-object-belongs-to-a-team-req-ptr-002
+	 */
+	private static function teamId(mixed $team): string|null {
+		if ((is_string($team) === true || is_int($team) === true) && trim((string)$team) !== '') {
+			return trim((string)$team);
+		}
+
+		return null;
+	}//end teamId()
 }//end class

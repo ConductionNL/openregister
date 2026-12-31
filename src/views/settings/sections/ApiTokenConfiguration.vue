@@ -861,12 +861,22 @@ export default {
 }
 
 .main-description.info-note {
+	position: relative;
 	background: var(--color-background-dark);
-	border-left: 4px solid var(--color-primary-element);
 	padding: 12px 16px;
 	border-radius: var(--border-radius);
 	margin-top: 16px;
 	margin-bottom: 0;
+}
+
+/* The edge stops where the corner curve starts: a straight bar, never one that bends into the radius. */
+.main-description.info-note::before {
+	content: '';
+	position: absolute;
+	inset-inline-start: 0;
+	inset-block: var(--border-radius);
+	border-inline-start: 4px solid var(--color-primary-element);
+	pointer-events: none;
 }
 
 .main-description.info-note strong {
@@ -934,14 +944,24 @@ export default {
 }
 
 .scope-note {
+	position: relative;
 	margin-top: 12px;
 	padding: 8px 12px;
 	background: var(--color-background-dark);
-	border-left: 3px solid var(--color-warning);
 	border-radius: var(--border-radius);
 	font-size: 13px !important;
 	color: var(--color-text-maxcontrast);
 	font-style: italic;
+}
+
+/* The edge stops where the corner curve starts: a straight bar, never one that bends into the radius. */
+.scope-note::before {
+	content: '';
+	position: absolute;
+	inset-inline-start: 0;
+	inset-block: var(--border-radius);
+	border-inline-start: 3px solid var(--color-warning);
+	pointer-events: none;
 }
 
 .external-link {
@@ -959,13 +979,23 @@ export default {
 }
 
 .documentation-link {
+	position: relative;
 	display: flex;
 	align-items: center;
 	gap: 8px;
 	padding: 12px 16px;
 	background: var(--color-primary-element-light);
-	border-left: 3px solid var(--color-primary-element);
 	border-radius: var(--border-radius);
+}
+
+/* The edge stops where the corner curve starts: a straight bar, never one that bends into the radius. */
+.documentation-link::before {
+	content: '';
+	position: absolute;
+	inset-inline-start: 0;
+	inset-block: var(--border-radius);
+	border-inline-start: 3px solid var(--color-primary-element);
+	pointer-events: none;
 }
 
 .documentation-link a {

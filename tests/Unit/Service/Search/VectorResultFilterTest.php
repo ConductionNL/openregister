@@ -31,6 +31,7 @@ use OCA\OpenRegister\Search\Db\ViewMapperInterface;
 use OCA\OpenRegister\Search\Service\StoredViewQueries;
 use OCA\OpenRegister\Search\Service\ViewService;
 use OCA\OpenRegister\Service\Search\VectorResultFilter;
+use OCA\OpenRegister\Service\WriteCause;
 use OCP\AppFramework\Db\DoesNotExistException;
 use OCP\IUser;
 use OCP\IUserSession;
@@ -46,9 +47,10 @@ use RuntimeException;
 #[CoversClass(VectorResultFilter::class)]
 #[UsesClass(StoredViewQueries::class)]
 #[UsesClass(ObjectEntity::class)]
+#[UsesClass(WriteCause::class)]
+#[UsesClass(\OCA\OpenRegister\Service\CauseFrame::class)]
 #[UsesClass(ObjectFindOptions::class)]
 #[UsesClass(View::class)]
-#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Contract\ObjectFindOptions::class)]
 class VectorResultFilterTest extends TestCase {
 
 	private ReadableFileHitsInterface&MockObject $files;
@@ -147,6 +149,34 @@ class VectorResultFilterTest extends TestCase {
 		$filter = new VectorResultFilter($this->files, $objects, new StoredViewQueries($this->createMock(ViewMapperInterface::class), $this->views), $this->session);
 
 		$filter->readable([self::hit('object', 'obj-a', ['register' => 3, 'schema' => 'beleid'])]);
+	}
+
+	/**
+	 * The object check on a search hit is a lookup, not a person opening the object.
+	 *
+	 * @return void
+	 */
+	public function testTheObjectCheckIsALookupNotAPersonOpeningIt(): void {
+		(new WriteCause())->reset();
+		$seen = [];
+		$objects = $this->createMock(type: ObjectOperationsInterface::class);
+		$objects->method('find')->willReturnCallback(
+			static function () use (&$seen): ObjectEntity {
+				$seen[] = (new WriteCause())->current()['cause'];
+				return new ObjectEntity();
+			}
+		);
+		$filter = new VectorResultFilter(
+			files: $this->files,
+			objects: $objects,
+			views: new StoredViewQueries(viewMapper: $this->createMock(type: ViewMapperInterface::class), views: $this->views),
+			userSession: $this->session
+		);
+
+		$filter->readable([self::hit(type: 'object', id: 'obj-a')]);
+
+		$this->assertSame(expected: [WriteCause::LOOKUP], actual: $seen);
+		$this->assertSame(expected: WriteCause::PERSON, actual: (new WriteCause())->current()['cause'], message: 'the frame closes after the check');
 	}
 
 	public function testWithoutACallerNothingIsReadable(): void {

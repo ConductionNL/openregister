@@ -20,6 +20,8 @@ use OCA\OpenRegister\Service\Object\CacheNameScopeSources;
 use OCP\ICacheFactory;
 use OCP\IMemcache;
 use OCP\IUserSession;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\AbstractLogger;
 use ReflectionProperty;
@@ -30,15 +32,14 @@ use Stringable;
  * Walks each clearing call over filled memory, with distributed caches absent, working and failing.
  *
  * The recording was made on the code before these units were split.
- *
- * @covers \OCA\OpenRegister\Service\Object\CacheHandler
- * @uses   \OCA\OpenRegister\Db\ObjectEntity
- * @uses   \OCA\OpenRegister\Service\Object\ObjectChange
- * @uses \OCA\OpenRegister\Service\Object\CacheHandlerRuntime
- * @uses \OCA\OpenRegister\Service\Object\CacheHandlerStores
- * @uses \OCA\OpenRegister\Service\Object\CacheNameScopeSources
- * @uses \OCA\OpenRegister\Service\Object\CachedName
  */
+#[CoversClass(\OCA\OpenRegister\Service\Object\CacheHandler::class)]
+#[UsesClass(\OCA\OpenRegister\Db\ObjectEntity::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Object\ObjectChange::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Object\CacheHandlerRuntime::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Object\CacheHandlerStores::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Object\CacheNameScopeSources::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Object\CachedName::class)]
 class CacheHandlerClearingGoldenTest extends TestCase {
 
 	private const GOLDEN = __DIR__.'/fixtures/cache-handler-clearing-golden.json';

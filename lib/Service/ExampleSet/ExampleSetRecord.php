@@ -83,6 +83,12 @@ class ExampleSetRecord implements ExampleSetRecordInterface {
 	];
 
 	/**
+	 * The parts a set's prerequisites fill: the required registers it imported and the cast's organisations it
+	 * created. They are written before the set's own install is checked, so a refused install can leave them.
+	 */
+	public const PREREQUISITE_PARTS = ['registers', 'organisations'];
+
+	/**
 	 * The parts that hold gid and uid pairs.
 	 */
 	private const PAIRS = ['memberships', 'subAdmins', 'skippedSubAdmins'];
@@ -256,6 +262,24 @@ class ExampleSetRecord implements ExampleSetRecordInterface {
 
 		return true;
 	}//end isEmpty()
+
+	/**
+	 * Whether a record holds anything of the set's own: an account, group, object or any other part that is not a
+	 * prerequisite. A refused install can leave the imported registers and created organisations on the record; a
+	 * record holding only those is not an installed set.
+	 *
+	 * @param array<string, mixed> $record The record.
+	 *
+	 * @return bool
+	 *
+	 * @spec openspec/changes/example-set-refused-install-not-installed/specs/example-sets/spec.md#requirement-only-a-set-that-wrote-its-own-data-reads-as-installed
+	 */
+	#[\Override]
+	public function isInstalled(array $record): bool {
+		$own = array_diff_key(array_intersect_key($record, self::BLANK), array_flip(self::PREREQUISITE_PARTS));
+
+		return array_filter($own, static fn ($held): bool => $held !== []) !== [];
+	}//end isInstalled()
 
 	/**
 	 * Keep the record, or drop the key when nothing is left in it.

@@ -242,16 +242,16 @@ class DelegationResolver {
 	 *
 	 * @return string|null One of DelegationVerdict's reason constants, or null.
 	 */
-	private function statusMissReason(DelegationGrant $grant, DateTime $now): ?string {
+	private function statusMissReason(DelegationGrant $grant, DateTime $now): string|null {
 		if ($grant->getStatus() === DelegationGrant::STATUS_DENIED) {
 			return DelegationVerdict::REASON_DENIED;
 		}
 
-		if ($grant->getStatus() === DelegationGrant::STATUS_REVOKED || $grant->getRevokedAt() !== null) {
+		if (self::isRevoked(grant: $grant) === true) {
 			return DelegationVerdict::REASON_REVOKED;
 		}
 
-		if ($grant->getStatus() === DelegationGrant::STATUS_GRANTED && $grant->isLiveAt($now) === false) {
+		if (self::isExpired(grant: $grant, now: $now) === true) {
 			return DelegationVerdict::REASON_EXPIRED;
 		}
 
@@ -261,6 +261,33 @@ class DelegationResolver {
 
 		return null;
 	}//end statusMissReason()
+
+	/**
+	 * Whether a grant is revoked: by its status or by a revocation time.
+	 *
+	 * @param DelegationGrant $grant The grant.
+	 *
+	 * @return bool
+	 *
+	 * @spec openspec/specs/delegation-grants/spec.md
+	 */
+	private static function isRevoked(DelegationGrant $grant): bool {
+		return $grant->getStatus() === DelegationGrant::STATUS_REVOKED || $grant->getRevokedAt() !== null;
+	}//end isRevoked()
+
+	/**
+	 * Whether a granted grant is no longer live at the moment given.
+	 *
+	 * @param DelegationGrant $grant The grant.
+	 * @param DateTime        $now   The moment of the check.
+	 *
+	 * @return bool
+	 *
+	 * @spec openspec/specs/delegation-grants/spec.md
+	 */
+	private static function isExpired(DelegationGrant $grant, DateTime $now): bool {
+		return $grant->getStatus() === DelegationGrant::STATUS_GRANTED && $grant->isLiveAt($now) === false;
+	}//end isExpired()
 
 	/**
 	 * Whether the grant is a request still waiting for its answer.

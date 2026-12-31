@@ -39,6 +39,7 @@ use OCA\OpenRegister\Service\TaskService;
 use OCA\OpenRegister\Search\Service\Vectorization\VectorEmbeddings;
 use OCA\OpenRegister\Service\VocabularyImportService;
 use OCA\OpenRegister\Tests\Unit\AppHost\RecordingRegistrationContext;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
@@ -47,31 +48,34 @@ use PHPUnit\Framework\TestCase;
  * The container hands out the implementation's shared instance wherever the
  * interface is asked for, so a caller that type-hints the interface and one
  * that type-hints the class get the same object.
- *
- * @covers \OCA\OpenRegister\Service\ContractBindings
- * @covers \OCA\OpenRegister\Service\Integration\IntegrationWiring
- * @covers \OCA\OpenRegister\Service\Integration\IntegrationListenerWiring
- * @covers \OCA\OpenRegister\Service\Integration\IntegrationServiceWiring
- * @covers \OCA\OpenRegister\Service\Integration\IntegrationSeamWiring
- * @covers \OCA\OpenRegister\Service\Integration\IntegrationFlowLinkWiring
- * @covers \OCA\OpenRegister\Service\Integration\IntegrationOutboundWiring
- * @covers \OCA\OpenRegister\Service\Integration\IntegrationBootWiring
- * @covers \OCA\OpenRegister\Service\ProcessesServiceRegistrar
- * @covers \OCA\OpenRegister\Service\ServiceRegistrar
- * @uses   \OCA\OpenRegister\Notifications\NotificationsRegistrar
- * @uses   \OCA\OpenRegister\Search\SearchRegistrar
- * @uses \OCA\OpenRegister\Notifications\NotificationsWiring
- * @uses \OCA\OpenRegister\Search\SearchWiring
- * @uses \OCA\OpenRegister\Db\DbRegistrar
- * @uses \OCA\OpenRegister\Controller\IntegrationControllersRegistrar
- * @uses \OCA\OpenRegister\Controller\IntegrationControllersWiring
- * @uses \OCA\OpenRegister\Service\CalendarEvent\CalendarLinkListenerRegistrar
- * @uses \OCA\OpenRegister\Notification\NotifierRegistrar
- * @uses \OCA\OpenRegister\Search\SearchProviderRegistrar
- * @uses \OCA\OpenRegister\Service\Object\DeferredFileAccessRegistrar
- * @uses \OCA\OpenRegister\Db\ServiceAliases
  */
+#[CoversClass(\OCA\OpenRegister\Service\ContractBindings::class)]
+#[CoversClass(\OCA\OpenRegister\Service\Integration\IntegrationWiring::class)]
+#[CoversClass(\OCA\OpenRegister\Service\Integration\IntegrationListenerWiring::class)]
+#[CoversClass(\OCA\OpenRegister\Service\ProcessesServiceRegistrar::class)]
+#[CoversClass(\OCA\OpenRegister\Service\ServiceRegistrar::class)]
+#[UsesClass(\OCA\OpenRegister\Notifications\NotificationsRegistrar::class)]
+#[UsesClass(\OCA\OpenRegister\Search\SearchRegistrar::class)]
+#[UsesClass(\OCA\OpenRegister\Notifications\NotificationsWiring::class)]
+#[UsesClass(\OCA\OpenRegister\Search\SearchWiring::class)]
+#[UsesClass(\OCA\OpenRegister\Db\DbRegistrar::class)]
+#[UsesClass(\OCA\OpenRegister\Controller\IntegrationControllersRegistrar::class)]
+#[UsesClass(\OCA\OpenRegister\Controller\IntegrationControllersWiring::class)]
+#[UsesClass(\OCA\OpenRegister\Service\CalendarEvent\CalendarLinkListenerRegistrar::class)]
+#[UsesClass(\OCA\OpenRegister\Notification\NotifierRegistrar::class)]
+#[UsesClass(\OCA\OpenRegister\Search\SearchProviderRegistrar::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Object\DeferredFileAccessRegistrar::class)]
+#[UsesClass(\OCA\OpenRegister\Db\ServiceAliases::class)]
+#[UsesClass(\OCA\OpenRegister\AppInfo\ClassAliasMap::class)]
 #[UsesClass(DirectServiceAliases::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Service\BindingMap::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Service\Integration\BuiltinIntegrationServices::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Service\Integration\IntegrationFlowLinkFactory::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Service\Integration\IntegrationMailSeams::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Service\Integration\IntegrationRegistryFactories::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Service\Integration\IntegrationSeamFactories::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Service\Integration\IntegrationsCapabilityFactory::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Service\Schema\SchemaServiceRegistrar::class)]
 class HubInterfaceBindingsTest extends TestCase {
 
 	/**

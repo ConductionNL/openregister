@@ -25,6 +25,7 @@ use DateTime;
 use OCA\OpenRegister\Db\AuditTrailMapper;
 use OCA\OpenRegister\Files\Db\DetectionMethod;
 use OCA\OpenRegister\Db\EntityRelation;
+use OCA\OpenRegister\Db\EntityRelationDecisionNotices;
 use OCA\OpenRegister\Db\EntityRelationMapper;
 use OCA\OpenRegister\Files\Db\EntityMention;
 use OCA\OpenRegister\Service\Registers\EntityEventPublisher;
@@ -162,9 +163,8 @@ class EntityRelationMapperTest extends TestCase {
 	private function makeMapper(): TestableEntityRelationMapper {
 		return new TestableEntityRelationMapper(
 			db: $this->db,
-			auditTrailMapper: $this->auditTrailMapper,
+			notices: new EntityRelationDecisionNotices(auditTrailMapper: $this->auditTrailMapper, entityEvents: new EntityEventPublisher(dispatcher: $this->eventDispatcher)),
 			userSession: $this->userSession,
-			entityEvents: new EntityEventPublisher(dispatcher: $this->eventDispatcher),
 			logger: $this->logger
 		);
 

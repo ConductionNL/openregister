@@ -50,19 +50,6 @@ final class DraftKeysOnList {
 	public const PARAM = '_drafts';
 
 	/**
-	 * Whether the request parameters ask for draft keys.
-	 *
-	 * @param array<string, mixed> $params The request parameters.
-	 *
-	 * @return bool
-	 *
-	 * @spec openspec/specs/content-versioning/spec.md#requirement-drafts-never-appear-as-objects-in-lists-or-search
-	 */
-	public static function asked(array $params): bool {
-		return filter_var(($params[self::PARAM] ?? false), FILTER_VALIDATE_BOOLEAN) === true;
-	}//end asked()
-
-	/**
 	 * Loads a row's live object under the caller's access: fn (string $uuid): ?ObjectEntity.
 	 *
 	 * @var Closure
@@ -167,19 +154,31 @@ final class DraftKeysOnList {
 			return [];
 		}
 
-		$live = null;
-		foreach ($own as $draft) {
-			if ($draft->getCreatedBy() !== $this->caller) {
-				$live = self::loaded(load: $this->load, uuid: $uuid);
-				break;
-			}
-		}
+		$live = $this->liveWhenForeign(own: $own, uuid: $uuid);
 
 		return array_map(
 			static fn (DraftVersion $draft): string => (string)$draft->getDraftKey(),
 			$this->drafts->visibleAmong(drafts: $own, object: $live, schema: $this->schema, caller: $this->caller)
 		);
 	}//end visibleKeys()
+
+	/**
+	 * The live object when any draft belongs to someone else, otherwise null.
+	 *
+	 * @param array<int, DraftVersion> $own  The object's drafts.
+	 * @param string                   $uuid The object's uuid.
+	 *
+	 * @return ObjectEntity|null The loaded object, or null
+	 */
+	private function liveWhenForeign(array $own, string $uuid): ?ObjectEntity {
+		foreach ($own as $draft) {
+			if ($draft->getCreatedBy() !== $this->caller) {
+				return self::loaded(load: $this->load, uuid: $uuid);
+			}
+		}
+
+		return null;
+	}//end liveWhenForeign()
 
 	/**
 	 * The live object, or null when it cannot be read.

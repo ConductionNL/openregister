@@ -1,4 +1,4 @@
-/**
+/*!
  * Translations Store Module
  *
  * Wraps the OpenRegister translations sidecar API:

@@ -23,13 +23,13 @@ declare(strict_types=1);
 namespace OCA\OpenRegister\Tests\Unit\Service\Rbac;
 
 use OCA\OpenRegister\Service\Rbac\MatrixRowWhere;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 
 /**
  * A matrix row's `where` reads as conditions, or not at all.
- *
- * @covers \OCA\OpenRegister\Service\Rbac\MatrixRowWhere
  */
+#[CoversClass(\OCA\OpenRegister\Service\Rbac\MatrixRowWhere::class)]
 class MatrixRowWhereTest extends TestCase {
 
 	/**

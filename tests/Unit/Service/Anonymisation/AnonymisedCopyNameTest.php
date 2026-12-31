@@ -24,15 +24,16 @@ namespace OCA\OpenRegister\Tests\Unit\Service\Anonymisation;
 
 use OCA\OpenRegister\Service\Anonymisation\AnonymisedCopyName;
 use OCA\OpenRegister\Service\Anonymisation\OriginalCustodyService;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 
 /**
  * Pins AnonymisedCopyName and that OriginalCustodyService answers the same.
- *
- * @covers \OCA\OpenRegister\Service\Anonymisation\AnonymisedCopyName
- * @covers \OCA\OpenRegister\Service\Anonymisation\OriginalCustodyService
- * @uses \OCA\OpenRegister\AppInfo\ClassAliasMap
  */
+#[CoversClass(\OCA\OpenRegister\Service\Anonymisation\AnonymisedCopyName::class)]
+#[CoversClass(\OCA\OpenRegister\Service\Anonymisation\OriginalCustodyService::class)]
+#[UsesClass(\OCA\OpenRegister\AppInfo\ClassAliasMap::class)]
 final class AnonymisedCopyNameTest extends TestCase {
 
 	/**

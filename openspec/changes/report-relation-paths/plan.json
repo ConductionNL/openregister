@@ -1,0 +1,13 @@
+{
+    "change": "report-relation-paths",
+    "tracking_issue": 17167,
+    "feature_branch": "feature/17167/report-relation-paths",
+    "tasks": [
+        {"id": 1, "title": "OpenSpec change", "status": "done"},
+        {"id": 2, "title": "Resolve dotted relation paths in conditions, metrics and grouping", "status": "done"},
+        {"id": 3, "title": "Batch the relation lookups per render", "status": "done"},
+        {"id": 4, "title": "Unit tests for every scenario", "status": "done"},
+        {"id": 5, "title": "Template documentation with an example", "status": "done"},
+        {"id": 6, "title": "Unreadable related schema, schema in another register, nested and one-to-many paths (#20319)", "status": "done"}
+    ]
+}
