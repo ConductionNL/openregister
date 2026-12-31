@@ -96,6 +96,11 @@ namespace OCA\OpenRegister\Service {
 	}
 }
 
+namespace OCA\OpenRegister\Service\Rbac {
+	interface RevealFlusherInterface extends \OCA\OpenRegister\Kernel\Contracts\Core\RevealFlusherInterface {
+	}
+}
+
 namespace OCA\OpenRegister\Service\Retention {
 	interface ExpiredObjectStoreInterface extends \OCA\OpenRegister\Kernel\Contracts\Core\ExpiredObjectStoreInterface {
 	}
