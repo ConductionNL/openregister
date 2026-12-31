@@ -2544,3 +2544,5 @@ pat-check cb as=clydebarcode-conduction expected=clydebarcode-conduction pat=pre
 - 2026-12-31T12:14:05Z cb-1 run-end 40m reason:other: review queue worked until emptied of claimable PRs; no story built stories:none
 2026-12-31T16:38:45Z cb-1 start pat-check cb as=clydebarcode-conduction expected=clydebarcode-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL config skill:yes reviewskill:yes
 - 2026-12-31T16:54:20Z cb-1 run-end 29m reason:other: review queue empty; rendered PtAccount/PtTeam signed in on the sandbox for portaliq#5229 and posted findings (PtTeam needs a seeded pipelinq contact); no PR built stories:ConductionNL/portaliq#5229
+2026-12-31T17:39:00Z cb-1 start pat-check cb as=clydebarcode-conduction expected=clydebarcode-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL config skill:yes reviewskill:yes
+- 2026-12-31T17:54:18Z cb-1 run-end 30m reason:other: auto mode refused review-queue.py post twice on nextcloud-vue#3820 (an APPROVE I could not post via the review-pr skill's own marker line); claim released, no PR built stories:none
