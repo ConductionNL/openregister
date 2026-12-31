@@ -70,7 +70,7 @@ final class ComplianceAuditPortsBindingTest extends TestCase {
 			],
 			'processing reads' => [ProcessingReadLogInterface::class, ProcessingLogService::class, ['flush', 'recordRead', 'recordReadList']],
 			'token attribution' => [TokenAttributionContextInterface::class, TokenContext::class, ['claim']],
-			'audit settings' => [AuditSettingsInterface::class, AuditSettings::class, ['announce', 'isSecret', 'label', 'readEventGroups', 'snapshot']],
+			'audit settings' => [AuditSettingsInterface::class, AuditSettings::class, ['announce', 'assertDomainFloorAllowed', 'domainFloor', 'isSecret', 'label', 'readEventGroups', 'snapshot', 'storeDomainFloor']],
 		];
 	}//end ports()
 
