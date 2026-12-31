@@ -78,11 +78,7 @@ final class TokenGrantRenewals {
 	 */
 	public function after(array $stored, array $grant): array {
 		$previousGrant = ($stored[ObjectGrantsInterface::TOKEN_GRANT_KEY] ?? null);
-		$renewals      = ($stored[self::KEY] ?? null);
-		$kept = [];
-		if (is_array($renewals) === true) {
-			$kept = array_values(array_filter($renewals, 'is_array'));
-		}
+		$kept          = $this->keptRenewals(stored: $stored);
 
 		if (is_array($previousGrant) === false) {
 			return $kept;
@@ -98,4 +94,20 @@ final class TokenGrantRenewals {
 
 		return array_values(array_slice($kept, -self::MAX));
 	}//end after()
+
+	/**
+	 * The renewals already stored, without any entry that is not a list of fields.
+	 *
+	 * @param array<string, mixed> $stored The stored configuration.
+	 *
+	 * @return array<int, array<string, mixed>> The renewals before this write.
+	 */
+	private function keptRenewals(array $stored): array {
+		$renewals = ($stored[self::KEY] ?? null);
+		if (is_array($renewals) === false) {
+			return [];
+		}
+
+		return array_values(array_filter($renewals, 'is_array'));
+	}//end keptRenewals()
 }//end class
