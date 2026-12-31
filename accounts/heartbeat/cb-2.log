@@ -317,3 +317,4 @@ pat-check cb as=clydebarcode-conduction expected=clydebarcode-conduction pat=pre
 2026-12-31T16:44:54Z cb-2 start pat-check cb as=clydebarcode-conduction verdict=NO-GRAPHQL config skill:yes reviewskill:yes
 - 2026-12-31T17:08:43Z cb-2 end ConductionNL/dossiq#10899 closed-branch test pushed, PR waits on #11164
 - 2026-12-31T17:08:43Z cb-2 run-end 45m reason:other: used the run on reviews (shillinq#4999 FIXED, nextcloud-vue#3821 FIXED, openregister#23191 and #23185 APPROVE) and the dossiq#10899 continuation stories:ConductionNL/dossiq#10899
+- 2026-12-31T17:46:01Z cb-2 start pat-check cb as=clydebarcode-conduction expected=clydebarcode-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL config skill:yes reviewskill:no
