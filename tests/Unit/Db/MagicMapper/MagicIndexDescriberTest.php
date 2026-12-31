@@ -25,12 +25,13 @@ use OCA\OpenRegister\Db\MagicMapper\MagicTableIndexRun;
 use OCA\OpenRegister\Db\Schema;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\UsesClass;
+use PHPUnit\Framework\Attributes\UsesTrait;
 use PHPUnit\Framework\TestCase;
 
 /**
  * @spec openspec/specs/magic-table-columns/spec.md
  */
-#[UsesClass(\OCA\OpenRegister\Db\MagicMapper\MagicColumnNameTrait::class)]
+#[UsesTrait(\OCA\OpenRegister\Db\MagicMapper\MagicColumnNameTrait::class)]
 #[UsesClass(\OCA\OpenRegister\Db\MagicMapper\MagicIndexDeclarations::class)]
 #[UsesClass(\OCA\OpenRegister\Db\MagicMapper\MagicTableIndexRun::class)]
 #[UsesClass(\OCA\OpenRegister\Db\Schema::class)]
