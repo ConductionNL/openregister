@@ -2966,6 +2966,8 @@ pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=prese
 - 2026-12-31T08:04:00Z bb-7 run-end 41m reason:other: 45 minutes nearly used; two review posts refused by the safety check and unclaimed, next queue items were taken by siblings stories:ConductionNL/pipelinq#6590,ConductionNL/openregister#22271
 2026-12-31T07:34:01Z bb-8 start pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
 2026-12-31T07:45:17Z bb-1 start pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+2026-12-31T08:24:07Z bb-1 end ConductionNL/hermiq#2604 8 reviews posted (keepiq#3192, openregister#23020, shillinq#5344, learniq#4482, shillinq#5093, openregister#22801, openregister#22903 approved; shillinq#5244, integriq#6066, learniq#4448 conflicts fixed and handed back); coverage slice remote-agents PR hermiq#3208
+- 2026-12-31T08:24:07Z bb-1 run-end 40m reason:other: review queue emptied of claimable PRs, one coverage slice opened, other claims lost to siblings stories:ConductionNL/hermiq#2604
 2026-12-31T08:12:08Z bb-5 start
 pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
 2026-12-31T08:11:57Z bb-8 end ConductionNL/versioniq#1207 slice PR #1581 (scenario anchors for the last four scenarios); reviews: openregister#23006 #23003 #23016, learniq#4474, nextcloud-vue#3867 #3864 #3862 #3860 #3742 approved; review-queue search now covers development (nextcloud-vue)
