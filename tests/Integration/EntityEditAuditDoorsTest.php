@@ -100,7 +100,7 @@ class EntityEditAuditDoorsTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/archive/2026-12-05-history-schema-and-settings-edits-audited/tasks.md
+	 * @spec openspec/specs/audit-trail-immutable/spec.md
 	 */
 	public function testEveryDoorWritesASealedRowOnAVerifyingChain(): void {
 		$slug = 'audit-doors-'.$this->suffix;

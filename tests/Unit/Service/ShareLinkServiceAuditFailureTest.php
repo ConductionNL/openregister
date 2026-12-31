@@ -15,17 +15,17 @@ use OCA\OpenRegister\Db\ObjectEntity;
 use OCA\OpenRegister\Service\Rbac\GrantChangeAuditor;
 use OCA\OpenRegister\Service\ShareLinkService;
 use OCP\Share\IShare;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Container\ContainerInterface;
 use Psr\Container\NotFoundExceptionInterface;
 use Psr\Log\LoggerInterface;
 use RuntimeException;
 
-/**
- * @covers \OCA\OpenRegister\Service\ShareLinkService
- * @uses   \OCA\OpenRegister\Service\Sharing\ObjectShareLookup
- * @uses   \OCA\OpenRegister\Db\ObjectEntity
- */
+#[CoversClass(\OCA\OpenRegister\Service\ShareLinkService::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Sharing\ObjectShareLookup::class)]
+#[UsesClass(\OCA\OpenRegister\Db\ObjectEntity::class)]
 class ShareLinkServiceAuditFailureTest extends TestCase {
 
 	/**
@@ -115,7 +115,7 @@ class ShareLinkServiceAuditFailureTest extends TestCase {
 		$entity  = new ObjectEntity();
 		$auditor = $this->createMock(GrantChangeAuditor::class);
 		$auditor->expects($this->once())->method('recordRevoke')
-			->with($this->identicalTo($entity), $this->isType('array'), 'update')
+			->with($this->identicalTo($entity), $this->isArray(), 'update')
 			->willThrowException(new \Error('broken'));
 
 		$logger = $this->createMock(LoggerInterface::class);

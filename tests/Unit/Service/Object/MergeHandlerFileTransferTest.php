@@ -19,7 +19,7 @@
  *
  * @link https://OpenRegister.app
  *
- * @spec openspec/changes/archive/2026-12-05-object-archive-state/specs/object-lifecycle/spec.md#requirement-file-writes-honour-the-frozen-and-archived-marker-req-oas-007
+ * @spec openspec/specs/object-lifecycle/spec.md#requirement-file-writes-honour-the-frozen-and-archived-marker-req-oas-007
  */
 
 declare(strict_types=1);
@@ -30,18 +30,18 @@ use OCA\OpenRegister\Db\ObjectEntity;
 use OCA\OpenRegister\Service\FileService;
 use OCA\OpenRegister\Service\Object\MergeFileMover;
 use OCP\Files\File;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 
-/**
- * @covers \OCA\OpenRegister\Service\Object\MergeFileMover
- * @uses \OCA\OpenRegister\Db\ObjectEntity
- * @uses \OCA\OpenRegister\Service\File\FileTarget
- * @uses \OCA\OpenRegister\Service\File\FileUpload
- * @uses \OCA\OpenRegister\Service\Object\FileActionRun
- * @uses \OCA\OpenRegister\Service\Object\FileMove
- * @uses \OCA\OpenRegister\AppInfo\ClassAliasMap
- */
+#[CoversClass(\OCA\OpenRegister\Service\Object\MergeFileMover::class)]
+#[UsesClass(\OCA\OpenRegister\Db\ObjectEntity::class)]
+#[UsesClass(\OCA\OpenRegister\Service\File\FileTarget::class)]
+#[UsesClass(\OCA\OpenRegister\Service\File\FileUpload::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Object\FileActionRun::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Object\FileMove::class)]
+#[UsesClass(\OCA\OpenRegister\AppInfo\ClassAliasMap::class)]
 class MergeHandlerFileTransferTest extends TestCase {
 
 	private FileService&MockObject $fileService;

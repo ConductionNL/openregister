@@ -1,4 +1,4 @@
-/**
+/*!
  * Golden record of JoinOrganisation's option loading: the organisation and
  * user options the initial loads and the debounced searches build, the
  * requests they send, and what a failure leaves behind.
@@ -7,6 +7,7 @@
  * @license EUPL-1.2
  * @copyright 2026 Conduction B.V.
  */
+
 import JoinOrganisation from './JoinOrganisation.vue'
 
 jest.mock('@nextcloud/l10n', () => ({ translate: (app, text) => text }))

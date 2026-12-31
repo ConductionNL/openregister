@@ -115,6 +115,11 @@ class FormLinkServiceTest extends TestCase {
 
 	}//end setupUser()
 
+	/**
+	 * A linked submission is listed under its form, so the response shows in the tab.
+	 *
+	 * @spec openspec/specs/integration-forms/spec.md#scenario-individual-response-link
+	 */
 	public function testGetLinkedFormsGroupsSubmissionsUnderParent(): void {
 		$formLink = new FormLink();
 		$formLink->setObjectUuid('obj-1');

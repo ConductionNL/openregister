@@ -26,7 +26,7 @@ use OCA\OpenRegister\Db\Schema;
 use OCA\OpenRegister\Exception\ExplicitRevealQueryException;
 use OCA\OpenRegister\Kernel\Contracts\PropertyAuthorization;
 use OCA\OpenRegister\Service\SystemOperationContext;
-use OCA\OpenRegister\Support\OrderParameter;
+use OCA\OpenRegister\Db\MagicMapper\OrderParameter;
 
 /**
  * Refuses a top-level filter or sort on a property the caller may not read.

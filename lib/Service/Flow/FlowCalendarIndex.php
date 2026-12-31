@@ -21,7 +21,7 @@
  *
  * @link https://OpenRegister.app
  *
- * @spec openspec/changes/archive/2026-12-05-flow-calendar-and-webhook-triggers/tasks.md#1-calendar-trigger
+ * @spec openspec/specs/flow-engine/spec.md
  */
 
 declare(strict_types=1);
@@ -37,7 +37,7 @@ use OCA\OpenRegister\Db\ObjectEntity;
 /**
  * Writes, moves and removes the moments of calendar triggers.
  *
- * @spec openspec/changes/archive/2026-12-05-flow-calendar-and-webhook-triggers/tasks.md#1-calendar-trigger
+ * @spec openspec/specs/flow-engine/spec.md
  */
 class FlowCalendarIndex {
 
@@ -76,7 +76,7 @@ class FlowCalendarIndex {
 	 *
 	 * @return list<array{flow: Flow, node: array<string, mixed>}>
 	 *
-	 * @spec openspec/changes/archive/2026-12-05-flow-calendar-and-webhook-triggers/tasks.md#1-calendar-trigger
+	 * @spec openspec/specs/flow-engine/spec.md
 	 */
 	public function triggers(): array {
 		if ($this->triggers !== null) {
@@ -86,7 +86,7 @@ class FlowCalendarIndex {
 		$triggers = [];
 		foreach ($this->flows->findWithNodeType(nodeType: self::NODE_TYPE) as $flow) {
 			foreach (($flow->getNodes() ?? []) as $node) {
-				if (is_array($node) === true && ($node['type'] ?? null) === self::NODE_TYPE && trim((string)($node['id'] ?? '')) !== '') {
+				if (self::isTriggerNode(node: $node) === true) {
 					$triggers[] = ['flow' => $flow, 'node' => $node];
 				}
 			}
@@ -98,13 +98,26 @@ class FlowCalendarIndex {
 	}//end triggers()
 
 	/**
+	 * Whether a node is a calendar trigger with an id.
+	 *
+	 * @param mixed $node One node of a flow.
+	 *
+	 * @return bool
+	 *
+	 * @psalm-assert-if-true array $node
+	 */
+	private static function isTriggerNode(mixed $node): bool {
+		return is_array($node) === true && ($node['type'] ?? null) === self::NODE_TYPE && trim((string)($node['id'] ?? '')) !== '';
+	}//end isTriggerNode()
+
+	/**
 	 * Place a saved record's moment on every calendar trigger of its schema.
 	 *
 	 * @param ObjectEntity $object The created or updated record.
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/archive/2026-12-05-flow-calendar-and-webhook-triggers/specs/flow-engine/spec.md#scenario-a-moved-end-date-moves-the-reminder
+	 * @spec openspec/specs/flow-engine/spec.md#scenario-a-moved-end-date-moves-the-reminder
 	 */
 	public function index(ObjectEntity $object): void {
 		$uuid = (string)$object->getUuid();
@@ -112,13 +125,9 @@ class FlowCalendarIndex {
 			return;
 		}
 
-		$register = $this->identifiersOf(identifier: (string)$object->getRegister(), kind: 'register');
-		$schema = $this->identifiersOf(identifier: (string)$object->getSchema(), kind: 'schema');
+		$scope = $this->scopeOf(object: $object);
 		foreach ($this->triggers() as $trigger) {
-			$config = (array)($trigger['node']['config'] ?? []);
-			if (in_array(trim((string)($config['register'] ?? '')), $register, true) === false
-				|| in_array(trim((string)($config['schema'] ?? '')), $schema, true) === false
-			) {
+			if (self::watches(config: (array)($trigger['node']['config'] ?? []), scope: $scope) === false) {
 				continue;
 			}
 
@@ -127,13 +136,40 @@ class FlowCalendarIndex {
 	}//end index()
 
 	/**
+	 * Every identifier of the object's register and schema.
+	 *
+	 * @param ObjectEntity $object The object.
+	 *
+	 * @return array{register: array<int, string>, schema: array<int, string>} The identifiers.
+	 */
+	private function scopeOf(ObjectEntity $object): array {
+		return [
+			'register' => $this->identifiersOf(identifier: (string)$object->getRegister(), kind: 'register'),
+			'schema'   => $this->identifiersOf(identifier: (string)$object->getSchema(), kind: 'schema'),
+		];
+	}//end scopeOf()
+
+	/**
+	 * Whether a calendar trigger watches the object's register and schema.
+	 *
+	 * @param array                                                          $config The trigger node's config.
+	 * @param array{register: array<int, string>, schema: array<int, string>} $scope  Every identifier of the object's register and schema.
+	 *
+	 * @return bool True when both match.
+	 */
+	private static function watches(array $config, array $scope): bool {
+		return in_array(trim((string)($config['register'] ?? '')), $scope['register'], true) === true
+			&& in_array(trim((string)($config['schema'] ?? '')), $scope['schema'], true) === true;
+	}//end watches()
+
+	/**
 	 * Remove a deleted record's moments.
 	 *
 	 * @param string $objectUuid The record.
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/archive/2026-12-05-flow-calendar-and-webhook-triggers/specs/flow-engine/spec.md#scenario-a-cleared-date-or-a-deleted-record-cancels-the-run
+	 * @spec openspec/specs/flow-engine/spec.md#scenario-a-cleared-date-or-a-deleted-record-cancels-the-run
 	 */
 	public function remove(string $objectUuid): void {
 		if ($objectUuid === '') {
@@ -150,16 +186,13 @@ class FlowCalendarIndex {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/archive/2026-12-05-flow-calendar-and-webhook-triggers/tasks.md#1-calendar-trigger
+	 * @spec openspec/specs/flow-engine/spec.md
 	 */
 	public function place(FlowCalendarPlacement $placement): void {
-		$existing = $this->moments->findMoment(flowUuid: $placement->flowUuid(), nodeId: $placement->nodeId(), objectUuid: $placement->objectUuid);
+		$existing = $this->moments->findMoment(trigger: $placement->momentKey(), objectUuid: $placement->objectUuid);
 		$due = $this->due->dueAt(placement: $placement);
 		if ($due === null) {
-			if ($existing !== null) {
-				$this->moments->delete($existing);
-			}
-
+			$this->forget(moment: $existing);
 			return;
 		}
 
@@ -171,6 +204,19 @@ class FlowCalendarIndex {
 
 		$this->move(moment: $existing, wanted: $wanted);
 	}//end place()
+
+	/**
+	 * Remove a moment that is no longer due, when there is one.
+	 *
+	 * @param FlowMoment|null $moment The stored moment, or null.
+	 *
+	 * @return void
+	 */
+	private function forget(?FlowMoment $moment): void {
+		if ($moment !== null) {
+			$this->moments->delete($moment);
+		}
+	}//end forget()
 
 	/**
 	 * Move an indexed moment; a new date value makes it wait again.
@@ -190,14 +236,26 @@ class FlowCalendarIndex {
 
 		$moment->setDueAt($due);
 		if ($sameDate === false) {
-			$moment->setDateValue($dateValue);
-			$moment->setFiredAt(null);
-			$moment->setRunUuid(null);
-			$moment->setSkipped(false);
+			self::rearm(moment: $moment, dateValue: $dateValue);
 		}
 
 		$this->moments->update($moment);
 	}//end move()
+
+	/**
+	 * Give a moment a new date and make it fire again.
+	 *
+	 * @param FlowMoment  $moment    The moment.
+	 * @param string|null $dateValue The new date value.
+	 *
+	 * @return void
+	 */
+	private static function rearm(FlowMoment $moment, ?string $dateValue): void {
+		$moment->setDateValue($dateValue);
+		$moment->setFiredAt(null);
+		$moment->setRunUuid(null);
+		$moment->setSkipped(false);
+	}//end rearm()
 
 	/**
 	 * The id and the slug a trigger may name a register or schema by.

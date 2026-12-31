@@ -24,12 +24,12 @@ namespace OCA\OpenRegister\Tests\Unit\Search\Service\Geo;
 
 use OCA\OpenRegister\Search\Service\Geo\GeoResponseCrs;
 use OCA\OpenRegister\Search\Service\Geo\RdCrsTransformer;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 
-/**
- * @covers \OCA\OpenRegister\Search\Service\Geo\GeoResponseCrs
- * @uses   \OCA\OpenRegister\Search\Service\Geo\RdCrsTransformer
- */
+#[CoversClass(\OCA\OpenRegister\Search\Service\Geo\GeoResponseCrs::class)]
+#[UsesClass(\OCA\OpenRegister\Search\Service\Geo\RdCrsTransformer::class)]
 class GeoResponseCrsTest extends TestCase {
 
 	private const POINT = [4.9003, 52.3791];

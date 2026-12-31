@@ -28,6 +28,8 @@ declare(strict_types=1);
 
 namespace OCA\OpenRegister\Tests\Unit\Service\File\Pdf;
 
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use ddn\sapp\PDFDoc;
 use OCA\OpenRegister\Exception\PdfAnonymisationException;
 use OCA\OpenRegister\Files\Service\File\Pdf\PdfResidualCheck;
@@ -38,15 +40,13 @@ use Psr\Log\LoggerInterface;
 use ReflectionMethod;
 use RuntimeException;
 
-/**
- * @covers \OCA\OpenRegister\Files\Service\File\Pdf\PdfTextReplacer
- * @uses \OCA\OpenRegister\Files\Service\File\Pdf\PdfResidualCheck
- * @uses \OCA\OpenRegister\Files\Service\File\Pdf\PdfStructureMeasure
- * @uses   \OCA\OpenRegister\Exception\PdfAnonymisationException
- * @uses   \OCA\OpenRegister\Files\Service\TextExtraction\PdfExtractor
- * @uses   \OCA\OpenRegister\Files\Service\File\Pdf\PdfStructureInspector
- * @uses \OCA\OpenRegister\Support\Pdf\PdfPageTreeGuard
- */
+#[CoversClass(\OCA\OpenRegister\Files\Service\File\Pdf\PdfTextReplacer::class)]
+#[UsesClass(\OCA\OpenRegister\Exception\PdfAnonymisationException::class)]
+#[UsesClass(\OCA\OpenRegister\Files\Service\TextExtraction\PdfExtractor::class)]
+#[UsesClass(\OCA\OpenRegister\Files\Service\File\Pdf\PdfStructureInspector::class)]
+#[UsesClass(\OCA\OpenRegister\Files\Service\File\Pdf\PdfPageTreeGuard::class)]
+#[UsesClass(\OCA\OpenRegister\Files\Service\File\Pdf\PdfResidualCheck::class)]
+#[UsesClass(\OCA\OpenRegister\Files\Service\File\Pdf\PdfStructureMeasure::class)]
 class PdfTextReplacerSappFailureTest extends TestCase {
 
 	/** @var LoggerInterface&MockObject */

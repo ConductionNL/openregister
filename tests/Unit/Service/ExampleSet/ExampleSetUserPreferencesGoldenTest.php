@@ -29,15 +29,16 @@ use OCA\OpenRegister\Service\ExampleSet\UserPreferenceKey;
 use OCA\OpenRegister\Service\ExampleSet\ExampleSetUserPreferences;
 use OCP\Config\IUserConfig;
 use OCP\IConfig;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use RuntimeException;
 
 /**
  * Golden pins for the user preference steps of an example set.
- *
- * @covers \OCA\OpenRegister\Service\ExampleSet\ExampleSetUserPreferences
- * @uses \OCA\OpenRegister\Service\ExampleSet\UserPreferenceKey
  */
+#[CoversClass(\OCA\OpenRegister\Service\ExampleSet\ExampleSetUserPreferences::class)]
+#[UsesClass(\OCA\OpenRegister\Service\ExampleSet\UserPreferenceKey::class)]
 class ExampleSetUserPreferencesGoldenTest extends TestCase {
 
 	/**

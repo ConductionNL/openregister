@@ -13,19 +13,23 @@ namespace OCA\OpenRegister\Tests\Unit\Service\Resilience;
 
 use OCA\OpenRegister\Service\Resilience\BreakerThresholds;
 use OCA\OpenRegister\Service\Resilience\CircuitBreaker;
+use OCA\OpenRegister\Service\Resilience\BreakerStore;
+use OCA\OpenRegister\Service\Resilience\BreakerReporting;
 use OCP\AppFramework\Utility\ITimeFactory;
 use OCP\IMemcache;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 use RuntimeException;
 
-/**
- * @covers \OCA\OpenRegister\Service\Resilience\CircuitBreaker
- * @uses   \OCA\OpenRegister\Service\Resilience\BreakerThresholds
- * @uses   \OCA\OpenRegister\Service\Resilience\BreakerTrip
- * @uses   \OCA\OpenRegister\Service\Resilience\BreakerBackoff
- * @uses   \OCA\OpenRegister\Service\Resilience\BreakerWindow
- */
+#[CoversClass(\OCA\OpenRegister\Service\Resilience\CircuitBreaker::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Resilience\BreakerThresholds::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Resilience\BreakerTrip::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Resilience\BreakerBackoff::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Resilience\BreakerWindow::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Resilience\BreakerReporting::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Resilience\BreakerStore::class)]
 final class CircuitBreakerStoreEdgeTest extends TestCase {
 
 	/**
@@ -38,11 +42,10 @@ final class CircuitBreakerStoreEdgeTest extends TestCase {
 	 */
 	private function breaker(IMemcache $cache, LoggerInterface $logger): CircuitBreaker {
 		return new CircuitBreaker(
-			cache: $cache,
+			store: new BreakerStore(cache: $cache, shared: true),
 			thresholds: new BreakerThresholds(),
 			clock: $this->createMock(ITimeFactory::class),
-			logger: $logger,
-			shared: true
+			reporting: new BreakerReporting(logger: $logger)
 		);
 	}//end breaker()
 

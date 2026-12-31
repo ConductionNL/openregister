@@ -15,7 +15,7 @@
  *
  * @link https://www.OpenRegister.app
  *
- * @spec openspec/changes/or-form-and-journey-registry/specs/form-and-journey-registry/spec.md#requirement-a-form-link-may-open-an-existing-record-for-change-req-fjr-008
+ * @spec openspec/specs/form-and-journey-registry/spec.md#requirement-a-form-link-may-open-an-existing-record-for-change-req-fjr-008
  */
 
 declare(strict_types=1);
@@ -28,6 +28,7 @@ use OCA\OpenRegister\Exception\FormSubmitRefusedException;
 use OCA\OpenRegister\Kernel\Contracts\ObjectOperationsInterface;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindTarget;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectSaveOptions;
+use OCA\OpenRegister\Service\Sharing\LinkAct;
 use OCA\OpenRegister\Service\Sharing\LinkJourneyGuard;
 use OCP\IL10N;
 
@@ -40,7 +41,7 @@ use OCP\IL10N;
  * changed: an answer for one refuses the submit. The link is the authority,
  * so the save runs with the group rules off, as a link's comment and upload do.
  *
- * @spec openspec/changes/or-form-and-journey-registry/specs/form-and-journey-registry/spec.md#requirement-a-form-link-may-open-an-existing-record-for-change-req-fjr-008
+ * @spec openspec/specs/form-and-journey-registry/spec.md#requirement-a-form-link-may-open-an-existing-record-for-change-req-fjr-008
  */
 class LinkUpdateRun {
 
@@ -73,7 +74,7 @@ class LinkUpdateRun {
 	 *
 	 * @throws FormSubmitRefusedException 404 when the link cannot start an update run.
 	 *
-	 * @spec openspec/changes/or-form-and-journey-registry/tasks.md#task-6-2
+	 * @spec openspec/specs/form-and-journey-registry/spec.md#requirement-a-form-link-may-open-an-existing-record-for-change-req-fjr-008
 	 */
 	public function start(AccessLink $link, ObjectEntity $object): array {
 		$journey  = $this->linkJourney(link: $link, object: $object);
@@ -99,18 +100,18 @@ class LinkUpdateRun {
 	 * the object keeps every value. The change goes through the ordinary
 	 * object save, with its validation and audit, as an update of that object.
 	 *
-	 * @param AccessLink           $link    The admitted link.
-	 * @param ObjectEntity         $object  The link's subject object.
+	 * @param LinkAct              $act     The admitted link and its subject object.
 	 * @param array<string, mixed> $answers The answers, keyed by field name.
 	 *
 	 * @return array<string, mixed> The outcome: journey, object, changed, answers and the saved object.
 	 *
 	 * @throws FormSubmitRefusedException 404 as start(); 422 with one finding per undeclared field.
 	 *
-	 * @spec openspec/changes/or-form-and-journey-registry/tasks.md#task-6-2
+	 * @spec openspec/specs/form-and-journey-registry/spec.md#requirement-a-form-link-may-open-an-existing-record-for-change-req-fjr-008
 	 */
-	public function submit(AccessLink $link, ObjectEntity $object, array $answers): array {
-		$journey  = $this->linkJourney(link: $link, object: $object);
+	public function submit(LinkAct $act, array $answers): array {
+		$object   = $act->object;
+		$journey  = $this->linkJourney(link: $act->link, object: $object);
 		$declared = $this->declaredFields(journey: $journey);
 		$this->assertDeclared(declared: $declared, answers: $answers);
 
@@ -178,20 +179,43 @@ class LinkUpdateRun {
 	private function linkJourney(AccessLink $link, ObjectEntity $object): JourneyDefinition {
 		$journeyId = $link->journeyId();
 		$journey   = null;
-		if ($journeyId !== null
-			&& $link->allows(capability: AccessLink::CAP_EDIT) === true
-			&& $link->getSubjectType() === AccessLink::SUBJECT_OBJECT
-			&& $link->getSubjectId() === $object->getUuid()
-		) {
+		if ($journeyId !== null && self::editsObject(link: $link, object: $object) === true) {
 			$journey = $this->guard->journeyFor(object: $object, journeyId: $journeyId);
 		}
 
-		if ($journey === null || $journey->isPublished() === false || $journey->stepIds() === []) {
+		if (self::isLive(journey: $journey) === false) {
 			throw new FormSubmitRefusedException(message: $this->l10n->t('This journey does not exist.'), status: 404);
 		}
 
 		return $journey;
 	}//end linkJourney()
+
+	/**
+	 * Whether the link may edit exactly this object.
+	 *
+	 * @param AccessLink   $link   The access link.
+	 * @param ObjectEntity $object The object the link is used on.
+	 *
+	 * @return bool
+	 */
+	private static function editsObject(AccessLink $link, ObjectEntity $object): bool {
+		return $link->allows(capability: AccessLink::CAP_EDIT) === true
+			&& $link->getSubjectType() === AccessLink::SUBJECT_OBJECT
+			&& $link->getSubjectId() === $object->getUuid();
+	}//end editsObject()
+
+	/**
+	 * Whether a journey exists, is published and has steps.
+	 *
+	 * @param JourneyDefinition|null $journey The journey, or null.
+	 *
+	 * @return bool
+	 *
+	 * @psalm-assert-if-true JourneyDefinition $journey
+	 */
+	private static function isLive(?JourneyDefinition $journey): bool {
+		return $journey !== null && $journey->isPublished() === true && $journey->stepIds() !== [];
+	}//end isLive()
 
 	/**
 	 * Every field name the journey declares, over all its steps.
@@ -219,6 +243,18 @@ class LinkUpdateRun {
 			$properties[$field] = $field;
 		}
 
+		return $this->withMappedProperties(properties: $properties, journey: $journey);
+	}//end fieldProperties()
+
+	/**
+	 * The field-to-property map with the journey's field mappings applied to the fields it declares.
+	 *
+	 * @param array<string, string> $properties The declared fields, each mapped to itself.
+	 * @param JourneyDefinition     $journey    The journey.
+	 *
+	 * @return array<string, string>
+	 */
+	private function withMappedProperties(array $properties, JourneyDefinition $journey): array {
 		foreach ($this->fieldMappings(journey: $journey) as $mapped) {
 			$name     = (string)($mapped['field'] ?? '');
 			$property = (string)($mapped['property'] ?? '');
@@ -228,7 +264,7 @@ class LinkUpdateRun {
 		}
 
 		return $properties;
-	}//end fieldProperties()
+	}//end withMappedProperties()
 
 	/**
 	 * Every field mapping of every write of every step, in step and write order.

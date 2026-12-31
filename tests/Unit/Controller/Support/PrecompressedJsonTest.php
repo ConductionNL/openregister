@@ -14,13 +14,13 @@ namespace OCA\OpenRegister\Tests\Unit\Controller\Support;
 use OCA\OpenRegister\Controller\Support\PrecompressedJson;
 use OCA\OpenRegister\Controller\Support\RevalidatedJson;
 use OCP\AppFramework\Http\JSONResponse;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 
-/**
- * @covers \OCA\OpenRegister\Controller\Support\PrecompressedJson
- * @covers \OCA\OpenRegister\Controller\Support\RevalidatedJson
- * @uses \OCA\OpenRegister\Controller\Support\EncodedJsonResponse
- */
+#[CoversClass(\OCA\OpenRegister\Controller\Support\PrecompressedJson::class)]
+#[CoversClass(\OCA\OpenRegister\Controller\Support\RevalidatedJson::class)]
+#[UsesClass(\OCA\OpenRegister\Controller\Support\EncodedJsonResponse::class)]
 class PrecompressedJsonTest extends TestCase {
 
 	public function testAnEncodedBodyGoesOutAsItIs(): void {

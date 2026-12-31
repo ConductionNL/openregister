@@ -171,13 +171,11 @@ class EmailSender implements EmailSenderInterface {
 		} catch (\Throwable $e) {
 			// SMTP not configured is normal in dev containers; the caller
 			// decides whether this outcome escalates.
-			$this->logger->debug(
-				sprintf('[EmailSender] email to "%s" failed (%s)', $uid, $e->getMessage())
-			);
+			$this->logger->debug(sprintf('[EmailSender] email to "%s" failed (%s)', $uid, $e->getMessage()));
 			return self::OUTCOME_FAILED;
 		}
 
-		$this->linkSent(content: $content, messageId: $messageId, recipient: (string) reset($to));
+		$this->linkSent(content: $content, sent: ['messageId' => $messageId, 'recipient' => (string) reset($to)]);
 
 		return self::OUTCOME_DISPATCHED;
 	}//end sendToUser()
@@ -225,7 +223,7 @@ class EmailSender implements EmailSenderInterface {
 			return self::OUTCOME_FAILED;
 		}
 
-		$this->linkSent(content: $content, messageId: $messageId, recipient: (string) reset($to));
+		$this->linkSent(content: $content, sent: ['messageId' => $messageId, 'recipient' => (string) reset($to)]);
 
 		return self::OUTCOME_DISPATCHED;
 	}//end sendToParty()
@@ -236,21 +234,26 @@ class EmailSender implements EmailSenderInterface {
 	 * The mail went out either way: a failed write is logged and the outcome
 	 * stays dispatched, and a reply to it reads as `unthreaded`.
 	 *
-	 * @param MailContent $content   What was sent.
-	 * @param string|null $messageId The minted `Message-ID`, or null when none was set.
-	 * @param string      $recipient The recipient's name or address.
+	 * @param MailContent                                      $content What was sent.
+	 * @param array{messageId: string|null, recipient: string} $sent    The minted `Message-ID` (null when none was set)
+	 *                                                                  and the recipient's name or address.
 	 *
 	 * @return void
 	 *
 	 * @spec openspec/specs/integration-email/spec.md
 	 */
-	private function linkSent(MailContent $content, ?string $messageId, string $recipient): void {
-		if ($content->object === null || $messageId === null || $this->outboundLinks === null) {
+	private function linkSent(MailContent $content, array $sent): void {
+		if ($content->object === null || $sent['messageId'] === null || $this->outboundLinks === null) {
 			return;
 		}
 
 		try {
-			$this->outboundLinks->record(object: $content->object, rfcMessageId: $messageId, subject: $content->subject, recipient: $recipient);
+			$this->outboundLinks->record(
+				object: $content->object,
+				rfcMessageId: $sent['messageId'],
+				subject: $content->subject,
+				recipient: $sent['recipient']
+			);
 		} catch (Throwable $e) {
 			$this->logger->warning(
 				sprintf('[EmailSender] the sent mail was not linked to its object (%s)', $e->getMessage())
@@ -271,12 +274,32 @@ class EmailSender implements EmailSenderInterface {
 	 *
 	 * @spec openspec/specs/integration-email/spec.md
 	 */
-	private function mintMessageId(IMessage $message, MailContent $content): ?string {
-		if ($content->object === null || $this->outboundLinks === null || method_exists($message, 'getSymfonyEmail') === false) {
+	private function mintMessageId(IMessage $message, MailContent $content): string|null {
+		if ($this->canCarryMessageId(message: $message, content: $content) === false) {
 			return null;
 		}
 
 		$id = bin2hex(random_bytes(16)).'@'.self::messageIdDomain();
+		if ($this->setMessageId(message: $message, id: $id) === false) {
+			return null;
+		}
+
+		return '<'.$id.'>';
+	}//end mintMessageId()
+
+	/**
+	 * Set the message's `Message-ID` header to the id, replacing any it had.
+	 *
+	 * @param IMessage $message The message.
+	 * @param string   $id      The id, without angle brackets.
+	 *
+	 * @return bool False, logged, when the mail object refused the header.
+	 */
+	private function setMessageId(IMessage $message, string $id): bool {
+		if (method_exists($message, 'getSymfonyEmail') === false) {
+			return false;
+		}
+
 		try {
 			$headers = $message->getSymfonyEmail()->getHeaders();
 			if ($headers->has('Message-ID') === true) {
@@ -286,11 +309,25 @@ class EmailSender implements EmailSenderInterface {
 			$headers->addIdHeader('Message-ID', $id);
 		} catch (Throwable $e) {
 			$this->logger->debug(sprintf('[EmailSender] could not set the Message-ID (%s)', $e->getMessage()));
-			return null;
+			return false;
 		}
 
-		return '<'.$id.'>';
-	}//end mintMessageId()
+		return true;
+	}//end setMessageId()
+
+	/**
+	 * Whether a mail is bound to an object, links can be recorded and the mailer exposes its mail object.
+	 *
+	 * @param IMessage    $message The message.
+	 * @param MailContent $content What it says.
+	 *
+	 * @return bool True when a minted `Message-ID` can be set and recorded.
+	 *
+	 * @spec openspec/specs/integration-email/spec.md
+	 */
+	private function canCarryMessageId(IMessage $message, MailContent $content): bool {
+		return $content->object !== null && $this->outboundLinks !== null && method_exists($message, 'getSymfonyEmail') === true;
+	}//end canCarryMessageId()
 
 	/**
 	 * The right-hand side of a minted `Message-ID`: this host's name.

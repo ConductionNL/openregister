@@ -26,6 +26,8 @@ use OCA\OpenRegister\Service\SystemOperationContext;
 use OCP\IDBConnection;
 use OCP\IUser;
 use OCP\IUserSession;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
@@ -37,21 +39,20 @@ use RuntimeException;
  * large-run log lines, an empty preparation, the absent validator, a row that
  * opts out of its schema, a chunk with nothing left after transformation, and
  * the transaction a system operation wraps around a chunk's rows.
- *
- * @covers \OCA\OpenRegister\Service\Object\SaveObjects
- * @uses   \OCA\OpenRegister\Db\SchemaCatalog
- * @uses   \OCA\OpenRegister\Service\Object\BulkRowChecks
- * @uses   \OCA\OpenRegister\Service\Object\BulkSaveReporting
- * @uses   \OCA\OpenRegister\Service\Object\BulkSaveSession
- * @uses   \OCA\OpenRegister\Service\Object\BulkSaveStores
- * @uses   \OCA\OpenRegister\Service\Object\SaveObjects\BulkSaveRun
- * @uses   \OCA\OpenRegister\Service\Object\SaveObjects\BulkChunkRun
- * @uses   \OCA\OpenRegister\Service\Object\SaveObjects\BulkSaveTimings
- * @uses   \OCA\OpenRegister\Service\SystemOperationContext
- * @uses \OCA\OpenRegister\Db\Schema
- * @uses \OCA\OpenRegister\Service\AnonymousEvaluationContext
- * @uses \OCA\OpenRegister\Service\Object\SaveObjects\PersistedChunk
  */
+#[CoversClass(\OCA\OpenRegister\Service\Object\SaveObjects::class)]
+#[UsesClass(\OCA\OpenRegister\Db\SchemaCatalog::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Object\BulkRowChecks::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Object\BulkSaveReporting::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Object\BulkSaveSession::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Object\BulkSaveStores::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Object\SaveObjects\BulkSaveRun::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Object\SaveObjects\BulkChunkRun::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Object\SaveObjects\BulkSaveTimings::class)]
+#[UsesClass(\OCA\OpenRegister\Service\SystemOperationContext::class)]
+#[UsesClass(\OCA\OpenRegister\Db\Schema::class)]
+#[UsesClass(\OCA\OpenRegister\Service\AnonymousEvaluationContext::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Object\SaveObjects\PersistedChunk::class)]
 final class SaveObjectsDefensiveBranchesTest extends TestCase {
 
 	private SaveObjects $service;
@@ -204,7 +205,7 @@ final class SaveObjectsDefensiveBranchesTest extends TestCase {
 	}
 
 	public function testAChunkWithNoRowsLeftAfterTransformationPersistsNothing(): void {
-		$this->tables->expects($this->never())->method('ultraFastBulkSave');
+		$this->tables->expects($this->never())->method('ultraFastBulkSaveGroup');
 
 		$this->assertSame([], $this->call('guardedChunkRows', self::chunk(), []));
 	}
@@ -215,7 +216,7 @@ final class SaveObjectsDefensiveBranchesTest extends TestCase {
 		$db->expects($this->once())->method('rollBack');
 		$db->expects($this->never())->method('commit');
 		$this->build(db: $db);
-		$this->tables->method('ultraFastBulkSave')->willThrowException(new RuntimeException('deadlock'));
+		$this->tables->method('ultraFastBulkSaveGroup')->willThrowException(new RuntimeException('deadlock'));
 
 		$chunk = self::chunk();
 		try {
@@ -232,7 +233,7 @@ final class SaveObjectsDefensiveBranchesTest extends TestCase {
 		$db->expects($this->once())->method('commit');
 		$db->expects($this->never())->method('rollBack');
 		$this->build(db: $db);
-		$this->tables->expects($this->once())->method('ultraFastBulkSave')->willReturn([]);
+		$this->tables->expects($this->once())->method('ultraFastBulkSaveGroup')->willReturn([]);
 
 		$chunk = self::chunk();
 		(new SystemOperationContext())->run(fn () => $this->call('persistChunkRows', $chunk, [['uuid' => 'u-1']]));

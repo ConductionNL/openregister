@@ -26,8 +26,6 @@ use RuntimeException;
  * The table is dropped only when it exists, the blob migration is recorded complete, and a
  * count proves it empty; every other case keeps it and says why.
  *
- * @covers \OCA\OpenRegister\Migration\Version1Date20260313120000
- *
  * @spec openspec/changes/unit-test-coverage/tasks.md
  */
 class Version1Date20260313120000Test extends TestCase {

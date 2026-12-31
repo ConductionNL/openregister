@@ -24,14 +24,14 @@ namespace OCA\OpenRegister\Tests\Unit\Service\Edepot;
 use OCA\OpenRegister\Service\Edepot\SipArchiveWriter;
 use OCA\OpenRegister\Service\Edepot\SipPart;
 use OCP\ITempManager;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use ZipArchive;
 
-/**
- * @covers \OCA\OpenRegister\Service\Edepot\SipArchiveWriter
- * @uses \OCA\OpenRegister\Service\Edepot\BagitPayload
- * @uses \OCA\OpenRegister\Service\Edepot\SipPart
- */
+#[CoversClass(\OCA\OpenRegister\Service\Edepot\SipArchiveWriter::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Edepot\BagitPayload::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Edepot\SipPart::class)]
 class SipArchiveWriterTest extends TestCase {
 
 	public function testAZipHoldsTheEntriesAndABagHoldsThemUnderData(): void {

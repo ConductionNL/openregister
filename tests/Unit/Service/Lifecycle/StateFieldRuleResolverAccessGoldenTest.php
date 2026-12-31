@@ -29,6 +29,8 @@ namespace OCA\OpenRegister\Tests\Unit\Service\Lifecycle;
 use OCA\OpenRegister\Db\Schema;
 use OCA\OpenRegister\Search\Service\Search\PlaceholderResolver;
 use OCA\OpenRegister\Service\Calculation\CalculationEvaluator;
+use OCA\OpenRegister\Service\Lifecycle\ObjectInState;
+use OCA\OpenRegister\Service\Lifecycle\StateFieldAudience;
 use OCA\OpenRegister\Service\Lifecycle\StateFieldRuleResolver;
 use OCA\OpenRegister\Service\Lifecycle\StateFieldRules;
 use OCA\OpenRegister\Service\Rules\ConditionDialect;
@@ -75,7 +77,7 @@ class StateFieldRuleResolverAccessGoldenTest extends TestCase {
 			}
 		);
 
-		return new StateFieldRuleResolver($session, $manager, new ConditionDialect(new CalculationEvaluator(new PlaceholderResolver($session))));
+		return new StateFieldRuleResolver(new StateFieldAudience($session, $manager), new ConditionDialect(new CalculationEvaluator(new PlaceholderResolver($session))));
 	}//end resolver()
 
 	/**
@@ -225,7 +227,7 @@ class StateFieldRuleResolverAccessGoldenTest extends TestCase {
 		$this->assertSame($empty('open'), $resolve(['field' => 'status', 'states' => ['open' => ['fields' => 'x']]], ['status' => 'open']));
 		$this->assertSame($empty('open'), $resolve(['property' => 'status', 'states' => 'x'], ['status' => 'open']));
 		$this->assertSame($empty('open'), $resolve(['property' => 'status', 'states' => ['open' => []]], ['status' => 'open']));
-		$this->assertSame(['a'], $resolver->resolveFromAnnotation(annotation: $open, data: [], state: 'open')->getReadOnly());
+		$this->assertSame(['a'], $resolver->resolveInState(annotation: $open, object: new ObjectInState(data: [], state: 'open'))->getReadOnly());
 	}//end testBlockSwitches()
 
 	public function testResolveMemoisesOnlyUnconditionalStates(): void {
@@ -255,7 +257,7 @@ class StateFieldRuleResolverAccessGoldenTest extends TestCase {
 		$this->assertSame([[], ['b']], [$busyLow->getReadOnly(), $busyHigh->getReadOnly()]);
 		$this->assertNotSame($busyLow, $resolver->resolve(schema: $schema, data: ['status' => 'busy', 'n' => 0]));
 
-		$this->assertSame(['b'], $resolver->resolve(schema: $schema, data: ['status' => 'open', 'n' => 5], state: 'busy')->getReadOnly());
+		$this->assertSame(['b'], $resolver->resolve(schema: $schema, data: ['status' => 'busy', 'n' => 5])->getReadOnly());
 		$this->assertSame([], $resolver->resolve(schema: new Schema(), data: ['status' => 'open'])->getReadOnly());
 		$this->assertNull($resolver->resolve(schema: $schema, data: [])->getState());
 	}//end testResolveMemoisesOnlyUnconditionalStates()

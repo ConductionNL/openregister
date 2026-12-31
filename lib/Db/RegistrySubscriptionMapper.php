@@ -18,7 +18,7 @@
  *
  * @link https://OpenRegister.app
  *
- * @spec openspec/changes/registry-subscriptions/specs/registry-subscriptions/spec.md#requirement-an-object-carries-a-subscription-state-a-user-can-request-or-end
+ * @spec openspec/specs/registry-subscriptions/spec.md#requirement-an-object-carries-a-subscription-state-a-user-can-request-or-end
  */
 
 declare(strict_types=1);
@@ -36,6 +36,11 @@ use OCP\IDBConnection;
  * @template-extends QBMapper<RegistrySubscription>
  */
 class RegistrySubscriptionMapper extends QBMapper implements RegistrySubscriptionMapperInterface {
+
+	/**
+	 * The states of a subscription that is still live: requested or active.
+	 */
+	private const LIVE_STATES = [RegistrySubscription::STATE_REQUESTED, RegistrySubscription::STATE_ACTIVE];
 
 	/**
 	 * Constructor.
@@ -131,7 +136,7 @@ class RegistrySubscriptionMapper extends QBMapper implements RegistrySubscriptio
 	 *
 	 * @return array<int, RegistrySubscription> Matching requested and active rows.
 	 *
-	 * @spec openspec/changes/registry-subscriptions/specs/registry-subscriptions/spec.md#requirement-an-object-carries-a-subscription-state-a-user-can-request-or-end
+	 * @spec openspec/specs/registry-subscriptions/spec.md#requirement-an-object-carries-a-subscription-state-a-user-can-request-or-end
 	 */
 	#[\Override]
 	public function findLiveByIdentity(string $registry, string $identityValue): array {
@@ -140,15 +145,7 @@ class RegistrySubscriptionMapper extends QBMapper implements RegistrySubscriptio
 			->from($this->getTableName())
 			->where($qb->expr()->eq('registry', $qb->createNamedParameter($registry)))
 			->andWhere($qb->expr()->eq('identity_value', $qb->createNamedParameter($identityValue)))
-			->andWhere(
-				$qb->expr()->in(
-					'state',
-					$qb->createNamedParameter(
-						[RegistrySubscription::STATE_REQUESTED, RegistrySubscription::STATE_ACTIVE],
-						IQueryBuilder::PARAM_STR_ARRAY
-					)
-				)
-			);
+			->andWhere($qb->expr()->in('state', $qb->createNamedParameter(self::LIVE_STATES, IQueryBuilder::PARAM_STR_ARRAY)));
 
 		return $this->findEntities(query: $qb);
 	}//end findLiveByIdentity()

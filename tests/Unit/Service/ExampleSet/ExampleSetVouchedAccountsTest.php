@@ -27,13 +27,13 @@ namespace OCA\OpenRegister\Tests\Unit\Service\ExampleSet;
 // phpcs:disable CustomSniffs.Functions.NamedParameters.RequireNamedParameters -- PHPUnit positional assertions.
 
 use OCA\OpenRegister\Service\ExampleSet\ExampleSetVouchedAccounts;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 
 /**
  * ExampleSetVouchedAccounts::vouchFor.
- *
- * @covers \OCA\OpenRegister\Service\ExampleSet\ExampleSetVouchedAccounts
  */
+#[CoversClass(\OCA\OpenRegister\Service\ExampleSet\ExampleSetVouchedAccounts::class)]
 class ExampleSetVouchedAccountsTest extends TestCase {
 
 	public function testAUserTheRecordCreatedIsVouchedFor(): void {

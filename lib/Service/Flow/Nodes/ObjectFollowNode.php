@@ -208,28 +208,51 @@ class ObjectFollowNode implements
 	 */
 	#[\Override]
 	public function configForm(): array {
-		return [
-			[
-				'key' => 'uuid',
-				'label' => $this->l10n->t('Object'),
-				'type' => 'text',
-				'help' => $this->l10n->t('Which object to follow. Leave empty for the object the step receives.'),
-			],
-			[
-				'key' => 'userId',
-				'label' => $this->l10n->t('User'),
-				'type' => 'text',
-				'help' => $this->l10n->t('The account that follows the object. It can use fields of the item, such as {{watcher}}.'),
-				'required' => true,
-			],
-			[
-				'key' => 'notify',
-				'label' => $this->l10n->t('Send notifications'),
-				'type' => 'boolean',
-				'help' => $this->l10n->t('Optional. Leave unset to keep the default, or an existing follow\'s choice.'),
-			],
-		];
+		return [$this->objectField(), $this->userField(), $this->notifyField()];
 	}//end configForm()
+
+	/**
+	 * The form field naming the object to follow.
+	 *
+	 * @return array<string, mixed>
+	 */
+	private function objectField(): array {
+		return [
+			'key' => 'uuid',
+			'label' => $this->l10n->t('Object'),
+			'type' => 'text',
+			'help' => $this->l10n->t('Which object to follow. Leave empty for the object the step receives.'),
+		];
+	}//end objectField()
+
+	/**
+	 * The form field naming the account that follows.
+	 *
+	 * @return array<string, mixed>
+	 */
+	private function userField(): array {
+		return [
+			'key' => 'userId',
+			'label' => $this->l10n->t('User'),
+			'type' => 'text',
+			'help' => $this->l10n->t('The account that follows the object. It can use fields of the item, such as {{watcher}}.'),
+			'required' => true,
+		];
+	}//end userField()
+
+	/**
+	 * The form field switching notifications.
+	 *
+	 * @return array<string, mixed>
+	 */
+	private function notifyField(): array {
+		return [
+			'key' => 'notify',
+			'label' => $this->l10n->t('Send notifications'),
+			'type' => 'boolean',
+			'help' => $this->l10n->t('Optional. Leave unset to keep the default, or an existing follow\'s choice.'),
+		];
+	}//end notifyField()
 
 	/**
 	 * Refuse a configuration the run could not act on.
@@ -248,10 +271,23 @@ class ObjectFollowNode implements
 			throw new UnexpectedValueException($this->l10n->t('A follow step needs the user who follows.'));
 		}
 
+		$this->assertNotify(config: $config);
+	}//end validateConfig()
+
+	/**
+	 * Refuse a "notify" that is neither a boolean, null nor left out.
+	 *
+	 * @param array<string, mixed> $config The step config.
+	 *
+	 * @return void
+	 *
+	 * @throws UnexpectedValueException When "notify" has another value.
+	 */
+	private function assertNotify(array $config): void {
 		if (array_key_exists('notify', $config) === true && $config['notify'] !== null && is_bool($config['notify']) === false) {
 			throw new UnexpectedValueException($this->l10n->t('"notify" is true, false or left out.'));
 		}
-	}//end validateConfig()
+	}//end assertNotify()
 
 	/**
 	 * Make each item's user follow its object; every item leaves with `_follow`.
@@ -292,12 +328,8 @@ class ObjectFollowNode implements
 		foreach ($call->items as $index => $item) {
 			$json = ObjectStepTarget::jsonOf(item: $item);
 			$uuid = ObjectStepTarget::uuidOf(json: $json, configured: ($call->config['uuid'] ?? null));
-			if ($uuid === '') {
-				throw new RuntimeException($this->l10n->t('Item %s names no object to follow: it has no uuid and the step names none.', [(string)$index]));
-			}
-
-			$refusal = $this->l10n->t('This flow run may not change object %s, so it cannot add a follower to it.', [$uuid]);
-			$this->rights->requireUpdate(uuid: $uuid, actor: $actor, refusal: $refusal);
+			$this->requireUuid(uuid: $uuid, index: $index);
+			$this->requireChangeable(uuid: $uuid, actor: $actor);
 			$userId          = ObjectStepTarget::rendered(template: $call->config['userId'], json: $json);
 			$follower        = $this->people->enabled(uid: $userId);
 			$json['_follow'] = ['userId' => $userId] + $this->follow(uuid: $uuid, follower: $follower, notify: ($call->config['notify'] ?? null));
@@ -306,6 +338,35 @@ class ObjectFollowNode implements
 
 		return $out;
 	}//end followAll()
+
+	/**
+	 * Refuse an item that names no object to follow.
+	 *
+	 * @param string     $uuid  The object uuid the item resolved to.
+	 * @param int|string $index The item's index.
+	 *
+	 * @return void
+	 *
+	 * @throws RuntimeException When the uuid is empty.
+	 */
+	private function requireUuid(string $uuid, int|string $index): void {
+		if ($uuid === '') {
+			throw new RuntimeException($this->l10n->t('Item %s names no object to follow: it has no uuid and the step names none.', [(string)$index]));
+		}
+	}//end requireUuid()
+
+	/**
+	 * Refuse an object this flow run may not change.
+	 *
+	 * @param string $uuid  The object uuid.
+	 * @param IUser  $actor The account the flow runs as.
+	 *
+	 * @return void
+	 */
+	private function requireChangeable(string $uuid, IUser $actor): void {
+		$refusal = $this->l10n->t('This flow run may not change object %s, so it cannot add a follower to it.', [$uuid]);
+		$this->rights->requireUpdate(uuid: $uuid, actor: $actor, refusal: $refusal);
+	}//end requireChangeable()
 
 	/**
 	 * Make one account follow one object, unless it may not.
@@ -326,22 +387,34 @@ class ObjectFollowNode implements
 			return ['outcome' => 'refused', 'reason' => 'may not read the object'];
 		}
 
-		$present = $this->follows->isFollowing(userId: $follower->getUID(), objectUuid: $uuid);
-		if ($present === true && $notify === null) {
-			return ['outcome' => 'present'];
-		}
-
-		$this->restore(
+		return $this->followReadable(
 			userId: $follower->getUID(),
 			follow: ['objectUuid' => $uuid, 'register' => (string)$object->getRegister(), 'schema' => (string)$object->getSchema(), 'notify' => $notify]
 		);
+	}//end follow()
+
+	/**
+	 * Make an account follow an object it may read; an existing follow only gets a new notify switch.
+	 *
+	 * @param string                                                                      $userId The follower.
+	 * @param array{objectUuid: string, register: string, schema: string, notify: bool|null} $follow The follow to write.
+	 *
+	 * @return array{outcome: string} `followed` or `present`.
+	 */
+	private function followReadable(string $userId, array $follow): array {
+		$present = $this->follows->isFollowing(userId: $userId, objectUuid: $follow['objectUuid']);
+		if ($present === true && $follow['notify'] === null) {
+			return ['outcome' => 'present'];
+		}
+
+		$this->restore(userId: $userId, follow: $follow);
 
 		if ($present === true) {
 			return ['outcome' => 'present'];
 		}
 
 		return ['outcome' => 'followed'];
-	}//end follow()
+	}//end followReadable()
 
 	/**
 	 * Write the follow, unless this is a dry run.
@@ -398,8 +471,9 @@ class ObjectFollowNode implements
 			$reason = $follow['reason'];
 		}
 
-		$json[FlowWriteOutcomes::ITEM_KEY] = (new FlowWriteOutcomes())->record(
-			outcome: (self::WRITE_OUTCOMES[(string)($follow['outcome'] ?? '')] ?? FlowWriteOutcomes::SKIPPED),
+		$outcomes = new FlowWriteOutcomes();
+		$json[FlowWriteOutcomes::ITEM_KEY] = $outcomes->withError(
+			record: $outcomes->record(outcome: (self::WRITE_OUTCOMES[(string)($follow['outcome'] ?? '')] ?? FlowWriteOutcomes::SKIPPED)),
 			error: $reason
 		);
 		$item[FlowItems::JSON] = $json;

@@ -19,13 +19,12 @@ declare(strict_types=1);
 namespace OCA\OpenRegister\Tests\Unit\Service;
 
 use OCA\OpenRegister\Service\ImportService;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 use ReflectionMethod;
 
-/**
- * @covers \OCA\OpenRegister\Service\ImportService
- */
+#[CoversClass(\OCA\OpenRegister\Service\ImportService::class)]
 class ImportServiceBundleSchemaSlugsTest extends TestCase {
 
 	public static function bundles(): array {

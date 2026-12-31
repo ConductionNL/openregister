@@ -55,10 +55,18 @@ exports[`FlowRunDetail.load goes on with an empty run answer 1`] = `
       "uuid": "o1",
     },
   ],
+  "childRuns": [],
   "flow": null,
+  "flowNames": {},
   "loading": false,
   "names": {
     "n.a": "Node A",
+  },
+  "objectTitles": {},
+  "parentFlowName": "",
+  "placeNames": {
+    "registers": {},
+    "schemas": {},
   },
   "run": null,
   "tasks": [
@@ -77,9 +85,17 @@ exports[`FlowRunDetail.load leaves the panels empty when only the run can be rea
   "actionError": "",
   "activeTab": "steps",
   "changed": [],
+  "childRuns": [],
   "flow": null,
+  "flowNames": {},
   "loading": false,
   "names": {},
+  "objectTitles": {},
+  "parentFlowName": "",
+  "placeNames": {
+    "registers": {},
+    "schemas": {},
+  },
   "run": {
     "flowId": "flow-9",
     "status": "done",
@@ -100,13 +116,23 @@ exports[`FlowRunDetail.load reads the run, then its flow, versions, catalog, obj
       "uuid": "o1",
     },
   ],
+  "childRuns": [],
   "flow": {
     "id": "flow-9",
     "name": "Enquiry",
   },
+  "flowNames": {
+    "flow-9": "Enquiry",
+  },
   "loading": false,
   "names": {
     "n.a": "Node A",
+  },
+  "objectTitles": {},
+  "parentFlowName": "",
+  "placeNames": {
+    "registers": {},
+    "schemas": {},
   },
   "run": {
     "flowId": "flow-9",
@@ -158,6 +184,15 @@ exports[`FlowRunDetail.load reads the run, then its flow, versions, catalog, obj
       },
     },
   ],
+  [
+    "/gen/apps/openregister/api/v1/flow-runs",
+    {
+      "params": {
+        "limit": 200,
+        "parentRunUuid": "run-1",
+      },
+    },
+  ],
 ]
 `;
 
@@ -170,10 +205,18 @@ exports[`FlowRunDetail.load skips the flow and versions for a run without a flow
       "uuid": "o1",
     },
   ],
+  "childRuns": [],
   "flow": null,
+  "flowNames": {},
   "loading": false,
   "names": {
     "n.a": "Node A",
+  },
+  "objectTitles": {},
+  "parentFlowName": "",
+  "placeNames": {
+    "registers": {},
+    "schemas": {},
   },
   "run": {
     "uuid": "run-1",
@@ -195,5 +238,6 @@ exports[`FlowRunDetail.load skips the flow and versions for a run without a flow
   "/gen/apps/openregister/api/v1/flow/node-catalog",
   "/gen/apps/openregister/api/v1/flow-runs/run-1/objects",
   "/gen/apps/openregister/api/v1/flow-tasks",
+  "/gen/apps/openregister/api/v1/flow-runs",
 ]
 `;

@@ -32,19 +32,19 @@ use OCA\OpenRegister\Notifications\Service\Notification\ScheduledMessageAudit;
 use OCA\OpenRegister\Notifications\Service\Notification\ScheduledMessagePolicy;
 use OCA\OpenRegister\Notifications\Service\Notification\ScheduledMessageStoreInterface;
 use OCA\OpenRegister\Notifications\Service\Notification\ScheduledMessageSweep;
-use OCA\OpenRegister\Service\Integration\Providers\MessageDispatcherInterface;
-use OCA\OpenRegister\Service\Integration\Providers\OutboundMessage;
+use OCA\OpenRegister\Kernel\Contracts\Notifications\MessageDispatcherInterface;
+use OCA\OpenRegister\Kernel\Contracts\Notifications\OutboundMessage;
 use OCA\OpenRegister\Service\Integration\Providers\ScheduledMessageDelivery;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use RuntimeException;
 
-/**
- * @covers \OCA\OpenRegister\Notifications\Service\Notification\ScheduledMessageSweep
- * @uses   \OCA\OpenRegister\Notifications\Service\Notification\ScheduledMessagePolicy
- * @uses   \OCA\OpenRegister\Notifications\Service\Notification\ClaimAttempt
- * @uses   \OCA\OpenRegister\Service\Integration\Providers\OutboundMessage
- * @uses   \OCA\OpenRegister\Service\Integration\Providers\ScheduledMessageDelivery
- */
+#[CoversClass(\OCA\OpenRegister\Notifications\Service\Notification\ScheduledMessageSweep::class)]
+#[UsesClass(\OCA\OpenRegister\Notifications\Service\Notification\ScheduledMessagePolicy::class)]
+#[UsesClass(\OCA\OpenRegister\Notifications\Service\Notification\ClaimAttempt::class)]
+#[UsesClass(\OCA\OpenRegister\Kernel\Contracts\Notifications\OutboundMessage::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Integration\Providers\ScheduledMessageDelivery::class)]
 class ScheduledMessageSweepTest extends TestCase {
 
 	private const NOW = '2026-11-16T08:00:00+00:00';

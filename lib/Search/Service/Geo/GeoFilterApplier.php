@@ -171,7 +171,7 @@ class GeoFilterApplier implements GeoFilterApplierInterface {
 	 *
 	 * @return ?array The GeoJSON geometry, or null when none found.
 	 *
-	 * @spec openspec/changes/retrofit-2026-05-24-geo-metadata-kaart/tasks.md#task-1
+	 * @spec openspec/specs/geo-metadata-kaart/spec.md
 	 */
 	public function extractGeometry(array $row, ?string $property): ?array {
 		if ($property !== null) {
@@ -188,7 +188,7 @@ class GeoFilterApplier implements GeoFilterApplierInterface {
 	 *
 	 * @return ?array The GeoJSON geometry, or null when none found.
 	 *
-	 * @spec openspec/changes/retrofit-2026-05-24-geo-metadata-kaart/tasks.md#task-1
+	 * @spec openspec/specs/geo-metadata-kaart/spec.md
 	 */
 	private function firstGeometry(array $row): ?array {
 		foreach ($row as $value) {

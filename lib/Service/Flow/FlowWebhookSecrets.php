@@ -22,7 +22,7 @@
  *
  * @link https://OpenRegister.app
  *
- * @spec openspec/changes/archive/2026-12-05-flow-calendar-and-webhook-triggers/tasks.md#2-incoming-webhook-trigger
+ * @spec openspec/specs/flow-engine/spec.md
  */
 
 declare(strict_types=1);
@@ -37,7 +37,7 @@ use OCP\Security\ISecureRandom;
 /**
  * Stamps tokens, stores secrets encrypted and finds a trigger by its token.
  *
- * @spec openspec/changes/archive/2026-12-05-flow-calendar-and-webhook-triggers/tasks.md#2-incoming-webhook-trigger
+ * @spec openspec/specs/flow-engine/spec.md
  */
 class FlowWebhookSecrets {
 
@@ -91,7 +91,7 @@ class FlowWebhookSecrets {
 	 *
 	 * @return list<string> The ids of the nodes whose secret is to be rotated.
 	 *
-	 * @spec openspec/changes/archive/2026-12-05-flow-calendar-and-webhook-triggers/tasks.md#2-incoming-webhook-trigger
+	 * @spec openspec/specs/flow-engine/spec.md
 	 */
 	public function stamp(Flow $flow): array {
 		$nodes = ($flow->getNodes() ?? []);
@@ -113,7 +113,7 @@ class FlowWebhookSecrets {
 	 *
 	 * @return array<string, array{address: string, secret: string}> The new secrets by node id.
 	 *
-	 * @spec openspec/changes/archive/2026-12-05-flow-calendar-and-webhook-triggers/specs/flow-engine/spec.md#scenario-the-secret-is-shown-once-and-can-be-rotated
+	 * @spec openspec/specs/flow-engine/spec.md#scenario-the-secret-is-shown-once-and-can-be-rotated
 	 */
 	public function provision(Flow $flow, array $rotate=[]): array {
 		$issued = [];
@@ -139,7 +139,7 @@ class FlowWebhookSecrets {
 	 *
 	 * @return array{flow: string, node: string, secret: string}|null
 	 *
-	 * @spec openspec/changes/archive/2026-12-05-flow-calendar-and-webhook-triggers/tasks.md#2-incoming-webhook-trigger
+	 * @spec openspec/specs/flow-engine/spec.md
 	 */
 	public function find(string $token): ?array {
 		if (self::isToken(token: $token) === false) {
@@ -162,8 +162,8 @@ class FlowWebhookSecrets {
 	 *
 	 * @return string
 	 *
-	 * @spec openspec/changes/archive/2026-12-05-flow-calendar-and-webhook-triggers/tasks.md#2-incoming-webhook-trigger
-	 * @spec openspec/changes/archive/2026-11-30-server-hands-out-versioned-paths/tasks.md
+	 * @spec openspec/specs/flow-engine/spec.md
+	 * @spec openspec/specs/openapi-generation/spec.md
 	 */
 	public static function address(string $token): string {
 		return '/index.php/apps/openregister/api/v1/flows/hooks/' . $token;
@@ -207,11 +207,7 @@ class FlowWebhookSecrets {
 				continue;
 			}
 
-			$config = $this->stampedConfig(node: $node, flowId: $flowId);
-			if (isset($seen[$config['token']]) === true) {
-				$config['token'] = $this->newToken();
-			}
-
+			$config = $this->unseenToken(config: $this->stampedConfig(node: $node, flowId: $flowId), seen: $seen);
 			$seen[$config['token']] = true;
 			if ($config !== ($node['config'] ?? null)) {
 				$nodes[$index]['config'] = $config;
@@ -220,6 +216,22 @@ class FlowWebhookSecrets {
 
 		return $nodes;
 	}//end stampedNodes()
+
+	/**
+	 * Give a stamped config a fresh token when another node of the flow already carries its token.
+	 *
+	 * @param array               $config The stamped config.
+	 * @param array<string, true> $seen   The tokens the flow's earlier webhook nodes carry.
+	 *
+	 * @return array The config, with a token no earlier node carries.
+	 */
+	private function unseenToken(array $config, array $seen): array {
+		if (isset($seen[$config['token']]) === true) {
+			$config['token'] = $this->newToken();
+		}
+
+		return $config;
+	}//end unseenToken()
 
 	/**
 	 * A webhook node's config without anything secret-shaped or a rotation ask,

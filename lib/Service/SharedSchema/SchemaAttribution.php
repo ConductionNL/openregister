@@ -255,26 +255,35 @@ class SchemaAttribution {
 		$perSchema = [];
 		$global    = null;
 
-		foreach ($raw as $value) {
-			$value = trim((string)$value);
-			if ($value === '') {
-				continue;
-			}
-
+		$values = array_filter(array_map(static fn ($value): string => trim((string)$value), $raw), static fn (string $value): bool => $value !== '');
+		foreach ($values as $value) {
 			if (str_contains($value, ':') === false) {
 				$global = $this->positiveId(value: $value, option: $value);
 				continue;
 			}
 
-			[$schemaPart, $registerPart] = explode(':', $value, 2);
-			$perSchema[$this->positiveId(value: $schemaPart, option: $value)] = $this->positiveId(
-				value: $registerPart,
-				option: $value
-			);
+			[$schemaId, $registerId] = $this->schemaRegisterPair(value: $value);
+			$perSchema[$schemaId] = $registerId;
 		}
 
 		return ['perSchema' => $perSchema, 'global' => $global];
 	}//end parseKeep()
+
+	/**
+	 * The schema id and register id of one `schema:register` keep option.
+	 *
+	 * @param string $value The option value.
+	 *
+	 * @return array{0: int, 1: int} The schema id and the register id.
+	 */
+	private function schemaRegisterPair(string $value): array {
+		[$schemaPart, $registerPart] = explode(':', $value, 2);
+
+		return [
+			$this->positiveId(value: $schemaPart, option: $value),
+			$this->positiveId(value: $registerPart, option: $value),
+		];
+	}//end schemaRegisterPair()
 
 	/**
 	 * Apply the `--keep` overrides on top of an attribution verdict.
@@ -294,7 +303,7 @@ class SchemaAttribution {
 	public function resolveOwner(array $verdict, OwnerCandidates $candidates): array {
 		$registerIds = $candidates->registerIds;
 		$pinned      = ($candidates->keep['perSchema'][$candidates->schemaId] ?? null);
-		if ($pinned !== null && in_array($pinned, $registerIds, true) === true) {
+		if (self::isReferencing(registerId: $pinned, registerIds: $registerIds) === true) {
 			return ['owner' => $pinned, 'source' => 'keep'];
 		}
 
@@ -303,12 +312,26 @@ class SchemaAttribution {
 		}
 
 		$fallback = ($candidates->keep['global'] ?? null);
-		if ($fallback !== null && in_array($fallback, $registerIds, true) === true) {
+		if (self::isReferencing(registerId: $fallback, registerIds: $registerIds) === true) {
 			return ['owner' => $fallback, 'source' => 'keep-global'];
 		}
 
 		return ['owner' => null, 'source' => 'unattributed'];
 	}//end resolveOwner()
+
+	/**
+	 * Whether an override names one of the registers that reference the schema.
+	 *
+	 * @param mixed $registerId  The override, or null when none is set.
+	 * @param int[] $registerIds The registers that reference the schema.
+	 *
+	 * @return bool True when the override is set and references the schema.
+	 *
+	 * @spec openspec/changes/archive/2026-10-30-dedupe-shared-schemas/proposal.md
+	 */
+	private static function isReferencing(mixed $registerId, array $registerIds): bool {
+		return $registerId !== null && in_array($registerId, $registerIds, true) === true;
+	}//end isReferencing()
 
 	/**
 	 * Replace one schema id in a stored list, preserving order and the other entries.

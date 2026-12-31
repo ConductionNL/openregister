@@ -26,7 +26,7 @@
 namespace OCA\OpenRegister\Service\Sync;
 
 use OCA\OpenRegister\Db\Source;
-use OCA\OpenRegister\Service\Dmn\DecisionTableEvaluator;
+use OCA\OpenRegister\Kernel\Contracts\DecisionTableEvaluatorInterface;
 use Throwable;
 
 /**
@@ -109,10 +109,10 @@ final class SyncConflictResolver {
 	/**
 	 * Build the resolver.
 	 *
-	 * @param DecisionTableEvaluator $evaluator Evaluates a source's conflictRules per collision.
+	 * @param DecisionTableEvaluatorInterface $evaluator Evaluates a source's conflictRules per collision.
 	 */
 	public function __construct(
-		private readonly DecisionTableEvaluator $evaluator = new DecisionTableEvaluator(),
+		private readonly DecisionTableEvaluatorInterface $evaluator,
 	) {
 	}//end __construct()
 
@@ -176,16 +176,16 @@ final class SyncConflictResolver {
 	 * top-level fields; no table, no match, an evaluation error or an output
 	 * that is not a known strategy fall back to the source's conflictStrategy.
 	 *
-	 * @param Source               $source     The source.
-	 * @param string               $reason     The collision reason (one of the REASON_* constants).
-	 * @param string               $externalId The item's external id.
-	 * @param array<string, mixed> $mapped     The mapped payload.
+	 * @param Source $source The source.
+	 * @param array{reason: string, externalId: string, mapped: array<string, mixed>} $collision The
+	 *        collision reason (one of the REASON_* constants), the item's external id and the mapped payload.
 	 *
 	 * @return string One of the strategy constants.
 	 *
-	 * @spec openspec/changes/app-harvest-fetchers-and-flow-node/specs/data-sync-harvesting/spec.md#requirement-a-collision-follows-the-sources-strategy-or-a-decision-table-req-haf-007
+	 * @spec openspec/specs/data-sync-harvesting/spec.md#requirement-a-collision-follows-the-sources-strategy-or-a-decision-table-req-haf-007
 	 */
-	public function strategyFor(Source $source, string $reason, string $externalId, array $mapped): string {
+	public function strategyFor(Source $source, array $collision): string {
+		['reason' => $reason, 'externalId' => $externalId, 'mapped' => $mapped] = $collision;
 		if ($reason === self::REASON_LOCAL_DELETED) {
 			return self::MANUAL;
 		}

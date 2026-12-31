@@ -13,7 +13,10 @@
 
 namespace OCA\OpenRegister\Tests\Db;
 
+use OCA\OpenRegister\Db\MagicMapper\MagicObjectDelete;
+use OCA\OpenRegister\Db\MagicMapper\MagicObjectLock;
 use OCA\OpenRegister\Db\MagicMapper\MagicIdentifierFind;
+use OCA\OpenRegister\Db\MagicMapper\MagicObjectInsert;
 use OCA\OpenRegister\Kernel\Contracts\ListQuery;
 use OCA\OpenRegister\Db\MagicMapper;
 use OCA\OpenRegister\Db\ObjectEntity;
@@ -23,12 +26,13 @@ use OCA\OpenRegister\Db\RegisterSchema;
 use OCA\OpenRegister\Db\Schema;
 use OCA\OpenRegister\Db\SchemaMapper;
 use OCP\DB\QueryBuilder\IQueryBuilder;
+use PHPUnit\Framework\Attributes\Group;
 use PHPUnit\Framework\TestCase;
 use Symfony\Component\Uid\Uuid;
+use OCA\OpenRegister\Db\MagicMapper\RelationBatchLookup;
+use OCA\OpenRegister\Kernel\Contracts\RegisterSchemaRef;
 
-/**
- * @group DB
- */
+#[Group('DB')]
 class MagicMapperIntegrationTest extends TestCase {
 	private MagicMapper $mapper;
 	private RegisterMapper $registerMapper;
@@ -237,14 +241,14 @@ class MagicMapperIntegrationTest extends TestCase {
 		$entity1->setRegister((string)$register->getId());
 		$entity1->setSchema((string)$schema->getId());
 		$entity1->setObject(['name' => 'Alice', 'age' => 30, 'active' => true]);
-		$this->mapper->insertObjectEntity($entity1, $register, $schema, false, false);
+		$this->mapper->insertObjectIn(new RegisterSchema(register: $register, schema: $schema), new MagicObjectInsert(entity: $entity1, dispatchEvents: false, failIfExists: false));
 
 		$entity2 = new ObjectEntity();
 		$entity2->setUuid(Uuid::v4()->toRfc4122());
 		$entity2->setRegister((string)$register->getId());
 		$entity2->setSchema((string)$schema->getId());
 		$entity2->setObject(['name' => 'Bob', 'age' => 25, 'active' => false]);
-		$this->mapper->insertObjectEntity($entity2, $register, $schema, false, false);
+		$this->mapper->insertObjectIn(new RegisterSchema(register: $register, schema: $schema), new MagicObjectInsert(entity: $entity2, dispatchEvents: false, failIfExists: false));
 
 		// Search applies RBAC/multitenancy filters, so without a user session
 		// results may be filtered. Verify it returns an array without errors.
@@ -264,7 +268,7 @@ class MagicMapperIntegrationTest extends TestCase {
 		$entity->setRegister((string)$register->getId());
 		$entity->setSchema((string)$schema->getId());
 		$entity->setObject(['name' => 'CountTest', 'age' => 1]);
-		$this->mapper->insertObjectEntity($entity, $register, $schema, false, false);
+		$this->mapper->insertObjectIn(new RegisterSchema(register: $register, schema: $schema), new MagicObjectInsert(entity: $entity, dispatchEvents: false, failIfExists: false));
 
 		// Count applies RBAC/multitenancy filters too
 		$count = $this->mapper->countObjectsInRegisterSchemaTable([], $register, $schema);
@@ -304,9 +308,9 @@ class MagicMapperIntegrationTest extends TestCase {
 		$entity->setRegister((string)$register->getId());
 		$entity->setSchema((string)$schema->getId());
 		$entity->setObject(['name' => 'FindTest', 'age' => 42]);
-		$this->mapper->insertObjectEntity($entity, $register, $schema, false, false);
+		$this->mapper->insertObjectIn(new RegisterSchema(register: $register, schema: $schema), new MagicObjectInsert(entity: $entity, dispatchEvents: false, failIfExists: false));
 
-		$found = $this->mapper->findInRegisterSchemaTable($uuid, $register, $schema);
+		$found = $this->mapper->findInTable(new RegisterSchema(register: $register, schema: $schema), new MagicIdentifierFind(identifier: $uuid));
 		$this->assertInstanceOf(ObjectEntity::class, $found);
 		$this->assertSame($uuid, $found->getUuid());
 	}
@@ -319,7 +323,7 @@ class MagicMapperIntegrationTest extends TestCase {
 		$this->trackTable($register, $schema);
 
 		$this->expectException(\OCP\AppFramework\Db\DoesNotExistException::class);
-		$this->mapper->findInRegisterSchemaTable('nonexistent-' . uniqid(), $register, $schema);
+		$this->mapper->findInTable(new RegisterSchema(register: $register, schema: $schema), new MagicIdentifierFind(identifier: 'nonexistent-' . uniqid()));
 	}
 
 	// =========================================================================
@@ -338,7 +342,7 @@ class MagicMapperIntegrationTest extends TestCase {
 		$entity->setRegister((string)$register->getId());
 		$entity->setSchema((string)$schema->getId());
 		$entity->setObject(['name' => 'ListTest', 'age' => 10]);
-		$this->mapper->insertObjectEntity($entity, $register, $schema, false, false);
+		$this->mapper->insertObjectIn(new RegisterSchema(register: $register, schema: $schema), new MagicObjectInsert(entity: $entity, dispatchEvents: false, failIfExists: false));
 
 		// findAll delegates to searchObjects which applies RBAC/multitenancy
 		$results = $this->mapper->findAllInRegisterSchemaTable(new RegisterSchema($register, $schema));
@@ -362,7 +366,7 @@ class MagicMapperIntegrationTest extends TestCase {
 		$entity->setSchema((string)$schema->getId());
 		$entity->setObject(['name' => 'InsertTest', 'age' => 55]);
 
-		$result = $this->mapper->insertObjectEntity($entity, $register, $schema, true, false);
+		$result = $this->mapper->insertObjectIn(new RegisterSchema(register: $register, schema: $schema), new MagicObjectInsert(entity: $entity, dispatchEvents: true, failIfExists: false));
 		$this->assertInstanceOf(ObjectEntity::class, $result);
 		$this->assertNotNull($result->getUuid());
 	}
@@ -380,7 +384,7 @@ class MagicMapperIntegrationTest extends TestCase {
 		$entity->setSchema((string)$schema->getId());
 		$entity->setObject(['name' => 'BeforeUpdate', 'age' => 20]);
 
-		$inserted = $this->mapper->insertObjectEntity($entity, $register, $schema, true, false);
+		$inserted = $this->mapper->insertObjectIn(new RegisterSchema(register: $register, schema: $schema), new MagicObjectInsert(entity: $entity, dispatchEvents: true, failIfExists: false));
 
 		$inserted->setObject(['name' => 'AfterUpdate', 'age' => 21]);
 		$updated = $this->mapper->updateObjectEntity($inserted, $register, $schema);
@@ -401,10 +405,10 @@ class MagicMapperIntegrationTest extends TestCase {
 		$entity->setSchema((string)$schema->getId());
 		$entity->setObject(['name' => 'DeleteTest', 'age' => 99]);
 
-		$inserted = $this->mapper->insertObjectEntity($entity, $register, $schema, false, false);
+		$inserted = $this->mapper->insertObjectIn(new RegisterSchema(register: $register, schema: $schema), new MagicObjectInsert(entity: $entity, dispatchEvents: false, failIfExists: false));
 
 		// Use hardDelete=true to avoid requiring a logged-in user for soft delete
-		$deleted = $this->mapper->deleteObjectEntity($inserted, $register, $schema, true, false);
+		$deleted = $this->mapper->deleteObjectIn(table: new RegisterSchema(register: $register, schema: $schema), delete: new MagicObjectDelete(entity: $inserted, hardDelete: true, dispatchEvents: false));
 		$this->assertInstanceOf(ObjectEntity::class, $deleted);
 	}
 
@@ -500,7 +504,7 @@ class MagicMapperIntegrationTest extends TestCase {
 			$entity->setRegister((string)$register->getId());
 			$entity->setSchema((string)$schema->getId());
 			$entity->setObject(['name' => 'FacetUser' . ($i % 2), 'age' => (20 + $i), 'active' => ($i % 2 === 0)]);
-			$this->mapper->insertObjectEntity($entity, $register, $schema, false, false);
+			$this->mapper->insertObjectIn(new RegisterSchema(register: $register, schema: $schema), new MagicObjectInsert(entity: $entity, dispatchEvents: false, failIfExists: false));
 		}
 
 		$facets = $this->mapper->getSimpleFacetsFromRegisterSchemaTable(new RegisterSchema($register, $schema), []);
@@ -519,7 +523,7 @@ class MagicMapperIntegrationTest extends TestCase {
 		$entity->setRegister((string)$register->getId());
 		$entity->setSchema((string)$schema->getId());
 		$entity->setObject(['name' => 'FacetFilter', 'age' => 33, 'active' => true]);
-		$this->mapper->insertObjectEntity($entity, $register, $schema, false, false);
+		$this->mapper->insertObjectIn(new RegisterSchema(register: $register, schema: $schema), new MagicObjectInsert(entity: $entity, dispatchEvents: false, failIfExists: false));
 
 		// Query with a filter
 		$facets = $this->mapper->getSimpleFacetsFromRegisterSchemaTable(
@@ -557,7 +561,7 @@ class MagicMapperIntegrationTest extends TestCase {
 			$entity->setRegister((string)$register->getId());
 			$entity->setSchema((string)$schema->getId());
 			$entity->setObject(['name' => 'UnionFacet', 'age' => 25, 'active' => true]);
-			$this->mapper->insertObjectEntity($entity, $register, $schema, false, false);
+			$this->mapper->insertObjectIn(new RegisterSchema(register: $register, schema: $schema), new MagicObjectInsert(entity: $entity, dispatchEvents: false, failIfExists: false));
 		}
 
 		$pairs = [
@@ -586,7 +590,7 @@ class MagicMapperIntegrationTest extends TestCase {
 		$entity->setRegister((string)$register->getId());
 		$entity->setSchema((string)$schema->getId());
 		$entity->setObject(['name' => 'SearchableAlice', 'age' => 30, 'active' => true]);
-		$this->mapper->insertObjectEntity($entity, $register, $schema, false, false);
+		$this->mapper->insertObjectIn(new RegisterSchema(register: $register, schema: $schema), new MagicObjectInsert(entity: $entity, dispatchEvents: false, failIfExists: false));
 
 		$results = $this->mapper->searchObjectsInRegisterSchemaTable(
 			new RegisterSchema($register, $schema),
@@ -608,7 +612,7 @@ class MagicMapperIntegrationTest extends TestCase {
 			$entity->setRegister((string)$register->getId());
 			$entity->setSchema((string)$schema->getId());
 			$entity->setObject(['name' => 'PageItem' . $i, 'age' => $i]);
-			$this->mapper->insertObjectEntity($entity, $register, $schema, false, false);
+			$this->mapper->insertObjectIn(new RegisterSchema(register: $register, schema: $schema), new MagicObjectInsert(entity: $entity, dispatchEvents: false, failIfExists: false));
 		}
 
 		$results = $this->mapper->searchObjectsInRegisterSchemaTable(
@@ -630,7 +634,7 @@ class MagicMapperIntegrationTest extends TestCase {
 		$entity->setRegister((string)$register->getId());
 		$entity->setSchema((string)$schema->getId());
 		$entity->setObject(['name' => 'SortItem', 'age' => 50]);
-		$this->mapper->insertObjectEntity($entity, $register, $schema, false, false);
+		$this->mapper->insertObjectIn(new RegisterSchema(register: $register, schema: $schema), new MagicObjectInsert(entity: $entity, dispatchEvents: false, failIfExists: false));
 
 		$results = $this->mapper->searchObjectsInRegisterSchemaTable(
 			new RegisterSchema($register, $schema),
@@ -665,7 +669,7 @@ class MagicMapperIntegrationTest extends TestCase {
 			$entity->setRegister((string)$register->getId());
 			$entity->setSchema((string)$schema->getId());
 			$entity->setObject($object);
-			$this->mapper->insertObjectEntity($entity, $register, $schema, false, false);
+			$this->mapper->insertObjectIn(new RegisterSchema(register: $register, schema: $schema), new MagicObjectInsert(entity: $entity, dispatchEvents: false, failIfExists: false));
 		}
 
 		$results = $this->mapper->searchObjectsInRegisterSchemaTable(
@@ -746,7 +750,10 @@ class MagicMapperIntegrationTest extends TestCase {
 			$entity->setRegister((string)$register->getId());
 			$entity->setSchema((string)$schema->getId());
 			$entity->setObject([$property => $value]);
-			$this->mapper->insertObjectEntity($entity, $register, $schema, false, false);
+			$this->mapper->insertObjectIn(
+				table: new RegisterSchema(register: $register, schema: $schema),
+				insert: new MagicObjectInsert(entity: $entity, dispatchEvents: false)
+			);
 		}
 
 		$results = $this->mapper->searchObjectsInRegisterSchemaTable(
@@ -775,7 +782,7 @@ class MagicMapperIntegrationTest extends TestCase {
 			$entity->setRegister((string)$register->getId());
 			$entity->setSchema((string)$schema->getId());
 			$entity->setObject(['name' => 'CountItem' . $i, 'age' => $i]);
-			$this->mapper->insertObjectEntity($entity, $register, $schema, false, false);
+			$this->mapper->insertObjectIn(new RegisterSchema(register: $register, schema: $schema), new MagicObjectInsert(entity: $entity, dispatchEvents: false, failIfExists: false));
 		}
 
 		$count = $this->mapper->countObjectsInRegisterSchemaTable([], $register, $schema);
@@ -795,7 +802,7 @@ class MagicMapperIntegrationTest extends TestCase {
 		$entity->setRegister((string)$register->getId());
 		$entity->setSchema((string)$schema->getId());
 		$entity->setObject(['name' => 'IgnoredFilter', 'age' => 10]);
-		$this->mapper->insertObjectEntity($entity, $register, $schema, false, false);
+		$this->mapper->insertObjectIn(new RegisterSchema(register: $register, schema: $schema), new MagicObjectInsert(entity: $entity, dispatchEvents: false, failIfExists: false));
 
 		// Filter on a property not in schema - should not crash
 		$results = $this->mapper->searchObjectsInRegisterSchemaTable(
@@ -821,7 +828,7 @@ class MagicMapperIntegrationTest extends TestCase {
 			$entity->setRegister((string)$register->getId());
 			$entity->setSchema((string)$schema->getId());
 			$entity->setObject(['name' => 'CrossTableItem', 'age' => 30]);
-			$this->mapper->insertObjectEntity($entity, $register, $schema, false, false);
+			$this->mapper->insertObjectIn(new RegisterSchema(register: $register, schema: $schema), new MagicObjectInsert(entity: $entity, dispatchEvents: false, failIfExists: false));
 		}
 
 		$pairs = [
@@ -849,7 +856,7 @@ class MagicMapperIntegrationTest extends TestCase {
 		$entity->setRegister((string)$register->getId());
 		$entity->setSchema((string)$schema->getId());
 		$entity->setObject(['name' => 'RbacOff', 'age' => 25]);
-		$this->mapper->insertObjectEntity($entity, $register, $schema, false, false);
+		$this->mapper->insertObjectIn(new RegisterSchema(register: $register, schema: $schema), new MagicObjectInsert(entity: $entity, dispatchEvents: false, failIfExists: false));
 
 		// Search with RBAC disabled
 		$results = $this->mapper->searchObjectsInRegisterSchemaTable(
@@ -871,7 +878,7 @@ class MagicMapperIntegrationTest extends TestCase {
 		$entity->setRegister((string)$register->getId());
 		$entity->setSchema((string)$schema->getId());
 		$entity->setObject(['name' => 'RbacOn', 'age' => 40]);
-		$this->mapper->insertObjectEntity($entity, $register, $schema, false, false);
+		$this->mapper->insertObjectIn(new RegisterSchema(register: $register, schema: $schema), new MagicObjectInsert(entity: $entity, dispatchEvents: false, failIfExists: false));
 
 		// Search with RBAC enabled (default) - may filter results based on user session
 		$results = $this->mapper->searchObjectsInRegisterSchemaTable(
@@ -893,7 +900,7 @@ class MagicMapperIntegrationTest extends TestCase {
 		$entity->setRegister((string)$register->getId());
 		$entity->setSchema((string)$schema->getId());
 		$entity->setObject(['name' => 'RbacCount', 'age' => 15]);
-		$this->mapper->insertObjectEntity($entity, $register, $schema, false, false);
+		$this->mapper->insertObjectIn(new RegisterSchema(register: $register, schema: $schema), new MagicObjectInsert(entity: $entity, dispatchEvents: false, failIfExists: false));
 
 		// Count with RBAC disabled — in a test environment without a user session,
 		// multitenancy/organisation filters may still reduce the count to 0.
@@ -919,7 +926,7 @@ class MagicMapperIntegrationTest extends TestCase {
 		$entity->setRegister((string)$register->getId());
 		$entity->setSchema((string)$schema->getId());
 		$entity->setObject(['name' => 'RbacFacet', 'age' => 50]);
-		$this->mapper->insertObjectEntity($entity, $register, $schema, false, false);
+		$this->mapper->insertObjectIn(new RegisterSchema(register: $register, schema: $schema), new MagicObjectInsert(entity: $entity, dispatchEvents: false, failIfExists: false));
 
 		$facets = $this->mapper->getSimpleFacetsFromRegisterSchemaTable(
 			new RegisterSchema($register, $schema),
@@ -940,7 +947,7 @@ class MagicMapperIntegrationTest extends TestCase {
 		$entity->setRegister((string)$register->getId());
 		$entity->setSchema((string)$schema->getId());
 		$entity->setObject(['name' => 'MultitenancyOff', 'age' => 35]);
-		$this->mapper->insertObjectEntity($entity, $register, $schema, false, false);
+		$this->mapper->insertObjectIn(new RegisterSchema(register: $register, schema: $schema), new MagicObjectInsert(entity: $entity, dispatchEvents: false, failIfExists: false));
 
 		$results = $this->mapper->searchObjectsInRegisterSchemaTable(
 			new RegisterSchema($register, $schema),
@@ -1004,7 +1011,7 @@ class MagicMapperIntegrationTest extends TestCase {
 		$entity->setRegister((string)$register->getId());
 		$entity->setSchema((string)$schema->getId());
 		$entity->setObject(['name' => 'CrossTableFind', 'age' => 44]);
-		$this->mapper->insertObjectEntity($entity, $register, $schema, false, false);
+		$this->mapper->insertObjectIn(new RegisterSchema(register: $register, schema: $schema), new MagicObjectInsert(entity: $entity, dispatchEvents: false, failIfExists: false));
 
 		$result = $this->mapper->findAcross(find: new MagicIdentifierFind(identifier: $uuid));
 		$this->assertIsArray($result);
@@ -1040,7 +1047,7 @@ class MagicMapperIntegrationTest extends TestCase {
 			$entity->setRegister((string)$register->getId());
 			$entity->setSchema((string)$schema->getId());
 			$entity->setObject(['name' => 'MultiFindItem' . $i, 'age' => $i]);
-			$this->mapper->insertObjectEntity($entity, $register, $schema, false, false);
+			$this->mapper->insertObjectIn(new RegisterSchema(register: $register, schema: $schema), new MagicObjectInsert(entity: $entity, dispatchEvents: false, failIfExists: false));
 		}
 
 		$results = $this->mapper->findMultipleAcrossAllMagicTables($uuids);
@@ -1104,7 +1111,7 @@ class MagicMapperIntegrationTest extends TestCase {
 			$entity->setRegister((string)$register->getId());
 			$entity->setSchema((string)$schema->getId());
 			$entity->setObject(['name' => 'LimitItem' . $i, 'age' => (10 + $i)]);
-			$this->mapper->insertObjectEntity($entity, $register, $schema, false, false);
+			$this->mapper->insertObjectIn(new RegisterSchema(register: $register, schema: $schema), new MagicObjectInsert(entity: $entity, dispatchEvents: false, failIfExists: false));
 		}
 
 		$results = $this->mapper->findAllInRegisterSchemaTable(
@@ -1127,7 +1134,7 @@ class MagicMapperIntegrationTest extends TestCase {
 			$entity->setRegister((string)$register->getId());
 			$entity->setSchema((string)$schema->getId());
 			$entity->setObject(['name' => 'SortAll' . $i, 'age' => (30 - $i)]);
-			$this->mapper->insertObjectEntity($entity, $register, $schema, false, false);
+			$this->mapper->insertObjectIn(new RegisterSchema(register: $register, schema: $schema), new MagicObjectInsert(entity: $entity, dispatchEvents: false, failIfExists: false));
 		}
 
 		$results = $this->mapper->findAllInRegisterSchemaTable(
@@ -1149,7 +1156,7 @@ class MagicMapperIntegrationTest extends TestCase {
 		$entity->setRegister((string)$register->getId());
 		$entity->setSchema((string)$schema->getId());
 		$entity->setObject(['name' => 'FilterAll', 'age' => 77, 'active' => true]);
-		$this->mapper->insertObjectEntity($entity, $register, $schema, false, false);
+		$this->mapper->insertObjectIn(new RegisterSchema(register: $register, schema: $schema), new MagicObjectInsert(entity: $entity, dispatchEvents: false, failIfExists: false));
 
 		$results = $this->mapper->findAllInRegisterSchemaTable(
 			new RegisterSchema($register, $schema),
@@ -1175,7 +1182,7 @@ class MagicMapperIntegrationTest extends TestCase {
 			$entity->setRegister((string)$register->getId());
 			$entity->setSchema((string)$schema->getId());
 			$entity->setObject(['name' => 'BulkDel' . $i, 'age' => $i]);
-			$this->mapper->insertObjectEntity($entity, $register, $schema, false, false);
+			$this->mapper->insertObjectIn(new RegisterSchema(register: $register, schema: $schema), new MagicObjectInsert(entity: $entity, dispatchEvents: false, failIfExists: false));
 		}
 
 		$deleted = $this->mapper->deleteObjectsBySchema($register, $schema, true);
@@ -1196,7 +1203,7 @@ class MagicMapperIntegrationTest extends TestCase {
 			$entity->setRegister((string)$register->getId());
 			$entity->setSchema((string)$schema->getId());
 			$entity->setObject(['name' => 'SoftDel' . $i, 'age' => $i]);
-			$this->mapper->insertObjectEntity($entity, $register, $schema, false, false);
+			$this->mapper->insertObjectIn(new RegisterSchema(register: $register, schema: $schema), new MagicObjectInsert(entity: $entity, dispatchEvents: false, failIfExists: false));
 		}
 
 		$deleted = $this->mapper->deleteObjectsBySchema($register, $schema, false);
@@ -1230,10 +1237,10 @@ class MagicMapperIntegrationTest extends TestCase {
 		$entity->setRegister((string)$register->getId());
 		$entity->setSchema((string)$schema->getId());
 		$entity->setObject(['name' => 'ConvertTest', 'age' => 25, 'active' => true]);
-		$this->mapper->insertObjectEntity($entity, $register, $schema, false, false);
+		$this->mapper->insertObjectIn(new RegisterSchema(register: $register, schema: $schema), new MagicObjectInsert(entity: $entity, dispatchEvents: false, failIfExists: false));
 
 		// Find the raw row in the table
-		$found = $this->mapper->findInRegisterSchemaTable($uuid, $register, $schema);
+		$found = $this->mapper->findInTable(new RegisterSchema(register: $register, schema: $schema), new MagicIdentifierFind(identifier: $uuid));
 		$this->assertInstanceOf(ObjectEntity::class, $found);
 
 		$obj = $found->getObject();
@@ -1259,7 +1266,7 @@ class MagicMapperIntegrationTest extends TestCase {
 		$entity->setSchema((string)$schema->getId());
 		$entity->setObject(['name' => 'AutoUuid', 'age' => 1]);
 
-		$result = $this->mapper->insertObjectEntity($entity, $register, $schema, false, false);
+		$result = $this->mapper->insertObjectIn(new RegisterSchema(register: $register, schema: $schema), new MagicObjectInsert(entity: $entity, dispatchEvents: false, failIfExists: false));
 		$this->assertInstanceOf(ObjectEntity::class, $result);
 		$this->assertNotNull($result->getUuid());
 		$this->assertNotEmpty($result->getUuid());
@@ -1282,13 +1289,13 @@ class MagicMapperIntegrationTest extends TestCase {
 		$entity->setSchema((string)$schema->getId());
 		$entity->setObject(['name' => 'Original', 'age' => 10, 'active' => false]);
 
-		$inserted = $this->mapper->insertObjectEntity($entity, $register, $schema, false, false);
+		$inserted = $this->mapper->insertObjectIn(new RegisterSchema(register: $register, schema: $schema), new MagicObjectInsert(entity: $entity, dispatchEvents: false, failIfExists: false));
 		$uuid = $inserted->getUuid();
 
 		$inserted->setObject(['name' => 'Updated', 'age' => 20, 'active' => true]);
 		$this->mapper->updateObjectEntity($inserted, $register, $schema);
 
-		$found = $this->mapper->findInRegisterSchemaTable($uuid, $register, $schema);
+		$found = $this->mapper->findInTable(new RegisterSchema(register: $register, schema: $schema), new MagicIdentifierFind(identifier: $uuid));
 		$obj = $found->getObject();
 		$this->assertSame('Updated', $obj['name']);
 		$this->assertSame(20, $obj['age']);
@@ -1312,11 +1319,11 @@ class MagicMapperIntegrationTest extends TestCase {
 		$entity->setSchema((string)$schema->getId());
 		$entity->setObject(['name' => 'WillBeDeleted', 'age' => 99]);
 
-		$inserted = $this->mapper->insertObjectEntity($entity, $register, $schema, false, false);
-		$this->mapper->deleteObjectEntity($inserted, $register, $schema, true, false);
+		$inserted = $this->mapper->insertObjectIn(new RegisterSchema(register: $register, schema: $schema), new MagicObjectInsert(entity: $entity, dispatchEvents: false, failIfExists: false));
+		$this->mapper->deleteObjectIn(table: new RegisterSchema(register: $register, schema: $schema), delete: new MagicObjectDelete(entity: $inserted, hardDelete: true, dispatchEvents: false));
 
 		$this->expectException(\OCP\AppFramework\Db\DoesNotExistException::class);
-		$this->mapper->findInRegisterSchemaTable($uuid, $register, $schema);
+		$this->mapper->findInTable(new RegisterSchema(register: $register, schema: $schema), new MagicIdentifierFind(identifier: $uuid));
 	}
 
 	// =========================================================================
@@ -1336,7 +1343,7 @@ class MagicMapperIntegrationTest extends TestCase {
 		$entity->setRegister((string)$register->getId());
 		$entity->setSchema((string)$schema->getId());
 		$entity->setObject(['name' => 'MetaFilter', 'age' => 10]);
-		$this->mapper->insertObjectEntity($entity, $register, $schema, false, false);
+		$this->mapper->insertObjectIn(new RegisterSchema(register: $register, schema: $schema), new MagicObjectInsert(entity: $entity, dispatchEvents: false, failIfExists: false));
 
 		// Search using @self metadata filter on uuid
 		$results = $this->mapper->searchObjectsInRegisterSchemaTable(
@@ -1362,7 +1369,7 @@ class MagicMapperIntegrationTest extends TestCase {
 		$entity->setRegister((string)$register->getId());
 		$entity->setSchema((string)$schema->getId());
 		$entity->setObject(['name' => 'UniqueSearchable', 'age' => 42]);
-		$this->mapper->insertObjectEntity($entity, $register, $schema, false, false);
+		$this->mapper->insertObjectIn(new RegisterSchema(register: $register, schema: $schema), new MagicObjectInsert(entity: $entity, dispatchEvents: false, failIfExists: false));
 
 		$results = $this->mapper->searchObjectsInRegisterSchemaTable(
 			new RegisterSchema($register, $schema),
@@ -1388,7 +1395,7 @@ class MagicMapperIntegrationTest extends TestCase {
 			$entity->setRegister((string)$register->getId());
 			$entity->setSchema((string)$schema->getId());
 			$entity->setObject(['name' => 'CountFilter' . ($i % 2), 'age' => $i]);
-			$this->mapper->insertObjectEntity($entity, $register, $schema, false, false);
+			$this->mapper->insertObjectIn(new RegisterSchema(register: $register, schema: $schema), new MagicObjectInsert(entity: $entity, dispatchEvents: false, failIfExists: false));
 		}
 
 		$count = $this->mapper->countObjectsInRegisterSchemaTable(
@@ -1401,11 +1408,11 @@ class MagicMapperIntegrationTest extends TestCase {
 	}
 
 	// =========================================================================
-	// findByRelationBatchInSchema tests
+	// findByRelationBatchIn tests
 	// =========================================================================
 
 	public function testFindByRelationBatchInSchemaEmptyInput(): void {
-		$results = $this->mapper->findByRelationBatchInSchema([], 0, 0, 'field');
+		$results = $this->mapper->findByRelationBatchIn(new RegisterSchemaRef(register: 0, schema: 0), new RelationBatchLookup(uuids: [], fieldName: 'field'));
 		$this->assertIsArray($results);
 		$this->assertEmpty($results);
 	}
@@ -1429,14 +1436,14 @@ class MagicMapperIntegrationTest extends TestCase {
 		$entity1->setRegister((string)$register->getId());
 		$entity1->setSchema((string)$schema1->getId());
 		$entity1->setObject(['name' => 'FilterCross', 'age' => 10]);
-		$this->mapper->insertObjectEntity($entity1, $register, $schema1, false, false);
+		$this->mapper->insertObjectIn(new RegisterSchema(register: $register, schema: $schema1), new MagicObjectInsert(entity: $entity1, dispatchEvents: false, failIfExists: false));
 
 		$entity2 = new ObjectEntity();
 		$entity2->setUuid(Uuid::v4()->toRfc4122());
 		$entity2->setRegister((string)$register->getId());
 		$entity2->setSchema((string)$schema2->getId());
 		$entity2->setObject(['name' => 'FilterCross', 'age' => 20]);
-		$this->mapper->insertObjectEntity($entity2, $register, $schema2, false, false);
+		$this->mapper->insertObjectIn(new RegisterSchema(register: $register, schema: $schema2), new MagicObjectInsert(entity: $entity2, dispatchEvents: false, failIfExists: false));
 
 		$pairs = [
 			['register' => $register, 'schema' => $schema1],
@@ -1467,7 +1474,7 @@ class MagicMapperIntegrationTest extends TestCase {
 			$entity->setRegister((string)$register->getId());
 			$entity->setSchema((string)$schema->getId());
 			$entity->setObject(['name' => 'PaginSort' . $i, 'age' => (100 - $i)]);
-			$this->mapper->insertObjectEntity($entity, $register, $schema, false, false);
+			$this->mapper->insertObjectIn(new RegisterSchema(register: $register, schema: $schema), new MagicObjectInsert(entity: $entity, dispatchEvents: false, failIfExists: false));
 		}
 
 		$results = $this->mapper->searchObjectsInRegisterSchemaTable(
@@ -1641,7 +1648,7 @@ class MagicMapperIntegrationTest extends TestCase {
 		$this->assertCount(1, $savedUuids);
 
 		// Retrieve and verify boolean false was stored correctly
-		$entity = $this->mapper->findInRegisterSchemaTable($testUuid, $register, $schema);
+		$entity = $this->mapper->findInTable(new RegisterSchema(register: $register, schema: $schema), new MagicIdentifierFind(identifier: $testUuid));
 		$this->assertInstanceOf(ObjectEntity::class, $entity);
 	}
 
@@ -1755,7 +1762,7 @@ class MagicMapperIntegrationTest extends TestCase {
 		$this->assertCount(1, $savedUuids);
 
 		// Retrieve and verify datetime fields were stored
-		$entity = $this->mapper->findInRegisterSchemaTable($testUuid, $register, $schema);
+		$entity = $this->mapper->findInTable(new RegisterSchema(register: $register, schema: $schema), new MagicIdentifierFind(identifier: $testUuid));
 		$this->assertNotNull($entity->getCreated());
 	}
 
@@ -1849,7 +1856,7 @@ class MagicMapperIntegrationTest extends TestCase {
 		$this->assertEquals($testUuid, $savedUuids[0]);
 
 		// Verify the update was applied
-		$entity = $this->mapper->findInRegisterSchemaTable($testUuid, $register, $schema);
+		$entity = $this->mapper->findInTable(new RegisterSchema(register: $register, schema: $schema), new MagicIdentifierFind(identifier: $testUuid));
 		$objectData = $entity->getObject();
 		$this->assertEquals('Updated Name', $objectData['name']);
 	}
@@ -1892,7 +1899,7 @@ class MagicMapperIntegrationTest extends TestCase {
 		$this->mapper->saveObjectsToRegisterSchemaTable(new RegisterSchema($register, $schema), $objects);
 
 		// Retrieve - exercises date format conversion in convertRowToObjectEntity
-		$entity = $this->mapper->findInRegisterSchemaTable($testUuid, $register, $schema);
+		$entity = $this->mapper->findInTable(new RegisterSchema(register: $register, schema: $schema), new MagicIdentifierFind(identifier: $testUuid));
 		$this->assertInstanceOf(ObjectEntity::class, $entity);
 		$objectData = $entity->getObject();
 		// birthDate format should be Y-m-d
@@ -1932,7 +1939,7 @@ class MagicMapperIntegrationTest extends TestCase {
 		$this->mapper->saveObjectsToRegisterSchemaTable(new RegisterSchema($register, $schema), $objects);
 
 		// Retrieve - exercises JSON decoding in convertRowToObjectEntity
-		$entity = $this->mapper->findInRegisterSchemaTable($testUuid, $register, $schema);
+		$entity = $this->mapper->findInTable(new RegisterSchema(register: $register, schema: $schema), new MagicIdentifierFind(identifier: $testUuid));
 		$objectData = $entity->getObject();
 		$this->assertIsArray($objectData['config']);
 		$this->assertIsArray($objectData['items']);
@@ -1967,7 +1974,7 @@ class MagicMapperIntegrationTest extends TestCase {
 
 		$this->mapper->saveObjectsToRegisterSchemaTable(new RegisterSchema($register, $schema), $objects);
 
-		$entity = $this->mapper->findInRegisterSchemaTable($testUuid, $register, $schema);
+		$entity = $this->mapper->findInTable(new RegisterSchema(register: $register, schema: $schema), new MagicIdentifierFind(identifier: $testUuid));
 		$objectData = $entity->getObject();
 		// Value should be present (may be string or int depending on DB driver)
 		$this->assertNotNull($objectData['zipCode']);
@@ -1992,12 +1999,12 @@ class MagicMapperIntegrationTest extends TestCase {
 		$entity->setSchema((string)$schema->getId());
 		$entity->setObject(['name' => 'To Be Soft Deleted', 'age' => 30, 'active' => true]);
 
-		$inserted = $this->mapper->insertObjectEntity($entity, $register, $schema, false, false);
+		$inserted = $this->mapper->insertObjectIn(new RegisterSchema(register: $register, schema: $schema), new MagicObjectInsert(entity: $entity, dispatchEvents: false, failIfExists: false));
 		$this->assertNotNull($inserted->getUuid());
 
 		// Soft delete requires a user session for marking who deleted it
 		$this->expectException(\Exception::class);
-		$this->mapper->deleteObjectEntity($inserted, $register, $schema, false, false);
+		$this->mapper->deleteObjectIn(table: new RegisterSchema(register: $register, schema: $schema), delete: new MagicObjectDelete(entity: $inserted, hardDelete: false, dispatchEvents: false));
 	}
 
 	public function testDeleteObjectsByUuidsHardDelete(): void {
@@ -2010,20 +2017,20 @@ class MagicMapperIntegrationTest extends TestCase {
 		$uuid1 = Uuid::v4()->toRfc4122();
 		$uuid2 = Uuid::v4()->toRfc4122();
 
-		// Use insertObjectEntity directly to ensure objects are persisted
+		// Use insertObjectIn directly to ensure objects are persisted
 		$entity1 = new ObjectEntity();
 		$entity1->setUuid($uuid1);
 		$entity1->setRegister($register->getId());
 		$entity1->setSchema($schema->getId());
 		$entity1->setObject(['name' => 'Delete1', 'age' => 1, 'active' => true]);
-		$this->mapper->insertObjectEntity($entity1, $register, $schema, true, false);
+		$this->mapper->insertObjectIn(new RegisterSchema(register: $register, schema: $schema), new MagicObjectInsert(entity: $entity1, dispatchEvents: true, failIfExists: false));
 
 		$entity2 = new ObjectEntity();
 		$entity2->setUuid($uuid2);
 		$entity2->setRegister($register->getId());
 		$entity2->setSchema($schema->getId());
 		$entity2->setObject(['name' => 'Delete2', 'age' => 2, 'active' => true]);
-		$this->mapper->insertObjectEntity($entity2, $register, $schema, true, false);
+		$this->mapper->insertObjectIn(new RegisterSchema(register: $register, schema: $schema), new MagicObjectInsert(entity: $entity2, dispatchEvents: true, failIfExists: false));
 
 		// Hard delete both
 		$deleted = $this->mapper->deleteObjectsByUuids($register, $schema, [$uuid1, $uuid2], true);
@@ -2123,11 +2130,11 @@ class MagicMapperIntegrationTest extends TestCase {
 		$entity->setSchema((string)$schema->getId());
 		$entity->setObject(['name' => 'Lock Test', 'age' => 30, 'active' => true]);
 
-		$inserted = $this->mapper->insertObjectEntity($entity, $register, $schema, false, false);
+		$inserted = $this->mapper->insertObjectIn(new RegisterSchema(register: $register, schema: $schema), new MagicObjectInsert(entity: $entity, dispatchEvents: false, failIfExists: false));
 
 		// Lock requires a logged-in user - exercises the code path up to the exception
 		$this->expectException(\Exception::class);
-		$this->mapper->lockObjectEntity($inserted, $register, $schema, 3600);
+		$this->mapper->lockIn(new RegisterSchema($register, $schema), new MagicObjectLock($inserted, 3600));
 	}
 
 	// =========================================================================
@@ -2329,7 +2336,7 @@ class MagicMapperIntegrationTest extends TestCase {
 	}
 
 	// =========================================================================
-	// findByRelation and findByRelationBatchInSchema
+	// findByRelation and findByRelationBatchIn
 	// =========================================================================
 
 	public function testFindByRelationWithData(): void {
@@ -2388,12 +2395,10 @@ class MagicMapperIntegrationTest extends TestCase {
 		];
 		$this->mapper->saveObjectsToRegisterSchemaTable(new RegisterSchema($register, $schema), $objects);
 
-		// findByRelationBatchInSchema exercises the JSONB containment query path
-		$results = $this->mapper->findByRelationBatchInSchema(
-			[$targetUuid],
-			$schema->getId(),
-			$register->getId(),
-			'friend'
+		// findByRelationBatchIn exercises the JSONB containment query path
+		$results = $this->mapper->findByRelationBatchIn(
+			new RegisterSchemaRef(register: $register->getId(), schema: $schema->getId()),
+			new RelationBatchLookup(uuids: [$targetUuid], fieldName: 'friend')
 		);
 		$this->assertIsArray($results);
 	}
@@ -2421,23 +2426,18 @@ class MagicMapperIntegrationTest extends TestCase {
 		$this->mapper->saveObjectsToRegisterSchemaTable(new RegisterSchema($register, $schema), $objects);
 
 		// Exercise the additionalFieldNames code path
-		$results = $this->mapper->findByRelationBatchInSchema(
-			[$targetUuid],
-			$schema->getId(),
-			$register->getId(),
-			'name',
-			['name']
+		$results = $this->mapper->findByRelationBatchIn(
+			new RegisterSchemaRef(register: $register->getId(), schema: $schema->getId()),
+			new RelationBatchLookup(uuids: [$targetUuid], fieldName: 'name', additionalFieldNames: ['name'])
 		);
 		$this->assertIsArray($results);
 	}
 
 	public function testFindByRelationBatchInSchemaTableNotExists(): void {
 		// Non-existent register/schema IDs
-		$results = $this->mapper->findByRelationBatchInSchema(
-			[Uuid::v4()->toRfc4122()],
-			999999,
-			999999,
-			'test'
+		$results = $this->mapper->findByRelationBatchIn(
+			new RegisterSchemaRef(register: 999999, schema: 999999),
+			new RelationBatchLookup(uuids: [Uuid::v4()->toRfc4122()], fieldName: 'test')
 		);
 		$this->assertIsArray($results);
 		$this->assertEmpty($results);
@@ -2703,7 +2703,7 @@ class MagicMapperIntegrationTest extends TestCase {
 	}
 
 	// =========================================================================
-	// findInRegisterSchemaTable edge cases
+	// findInTable edge cases
 	// =========================================================================
 
 	public function testFindInRegisterSchemaTableBySlug(): void {
@@ -2730,7 +2730,7 @@ class MagicMapperIntegrationTest extends TestCase {
 		$this->mapper->saveObjectsToRegisterSchemaTable(new RegisterSchema($register, $schema), $objects);
 
 		// Find by slug
-		$entity = $this->mapper->findInRegisterSchemaTable($testSlug, $register, $schema);
+		$entity = $this->mapper->findInTable(new RegisterSchema(register: $register, schema: $schema), new MagicIdentifierFind(identifier: $testSlug));
 		$this->assertInstanceOf(ObjectEntity::class, $entity);
 		$this->assertEquals($testUuid, $entity->getUuid());
 	}
@@ -2756,11 +2756,11 @@ class MagicMapperIntegrationTest extends TestCase {
 		$this->mapper->saveObjectsToRegisterSchemaTable(new RegisterSchema($register, $schema), $objects);
 
 		// Find the entity first by UUID to get its auto-generated ID
-		$entity = $this->mapper->findInRegisterSchemaTable($testUuid, $register, $schema);
+		$entity = $this->mapper->findInTable(new RegisterSchema(register: $register, schema: $schema), new MagicIdentifierFind(identifier: $testUuid));
 		$id = $entity->getId();
 
 		// Now find by numeric ID
-		$foundById = $this->mapper->findInRegisterSchemaTable($id, $register, $schema);
+		$foundById = $this->mapper->findInTable(new RegisterSchema(register: $register, schema: $schema), new MagicIdentifierFind(identifier: $id));
 		$this->assertEquals($testUuid, $foundById->getUuid());
 	}
 
@@ -2788,13 +2788,11 @@ class MagicMapperIntegrationTest extends TestCase {
 		$this->mapper->saveObjectsToRegisterSchemaTable(new RegisterSchema($register, $schema), $objects);
 
 		// Find with includeDeleted=true should still find it
-		$found = $this->mapper->findInRegisterSchemaTable(
-			$testUuid,
-			$register,
-			$schema,
-			true,
-			true,
-			true
+		$found = $this->mapper->findInTable(
+			new RegisterSchema(register: $register, schema: $schema),
+			new MagicIdentifierFind(identifier: $testUuid, includeDeleted: true),
+			_rbac: true,
+			_multitenancy: true
 		);
 		$this->assertInstanceOf(ObjectEntity::class, $found);
 	}
@@ -2892,16 +2890,16 @@ class MagicMapperIntegrationTest extends TestCase {
 		$this->mapper->ensureTableForRegisterSchema($register, $schema);
 		$this->trackTable($register, $schema);
 
-		// Use insertObjectEntity to ensure the object is persisted
+		// Use insertObjectIn to ensure the object is persisted
 		$entity = new ObjectEntity();
 		$entity->setUuid(Uuid::v4()->toRfc4122());
 		$entity->setRegister($register->getId());
 		$entity->setSchema($schema->getId());
 		$entity->setObject(['title' => 'My Article', 'author' => Uuid::v4()->toRfc4122()]);
-		$this->mapper->insertObjectEntity($entity, $register, $schema, true, false);
+		$this->mapper->insertObjectIn(new RegisterSchema(register: $register, schema: $schema), new MagicObjectInsert(entity: $entity, dispatchEvents: true, failIfExists: false));
 
 		// Verify we can find the inserted entity
-		$found = $this->mapper->findInRegisterSchemaTable($entity->getUuid(), $register, $schema);
+		$found = $this->mapper->findInTable(new RegisterSchema(register: $register, schema: $schema), new MagicIdentifierFind(identifier: $entity->getUuid()));
 		$this->assertInstanceOf(ObjectEntity::class, $found);
 	}
 
@@ -2963,7 +2961,7 @@ class MagicMapperIntegrationTest extends TestCase {
 		]
 		);
 
-		$entity = $this->mapper->findInRegisterSchemaTable($testUuid, $register, $schema);
+		$entity = $this->mapper->findInTable(new RegisterSchema(register: $register, schema: $schema), new MagicIdentifierFind(identifier: $testUuid));
 		$this->assertInstanceOf(ObjectEntity::class, $entity);
 	}
 
@@ -2992,7 +2990,7 @@ class MagicMapperIntegrationTest extends TestCase {
 		]
 		);
 
-		$entity = $this->mapper->findInRegisterSchemaTable($testUuid, $register, $schema);
+		$entity = $this->mapper->findInTable(new RegisterSchema(register: $register, schema: $schema), new MagicIdentifierFind(identifier: $testUuid));
 		$this->assertInstanceOf(ObjectEntity::class, $entity);
 	}
 
@@ -3043,7 +3041,7 @@ class MagicMapperIntegrationTest extends TestCase {
 		]
 		);
 
-		$entity = $this->mapper->findInRegisterSchemaTable($testUuid, $register, $schema);
+		$entity = $this->mapper->findInTable(new RegisterSchema(register: $register, schema: $schema), new MagicIdentifierFind(identifier: $testUuid));
 		$this->assertInstanceOf(ObjectEntity::class, $entity);
 	}
 
@@ -3072,7 +3070,7 @@ class MagicMapperIntegrationTest extends TestCase {
 		]
 		);
 
-		$entity = $this->mapper->findInRegisterSchemaTable($testUuid, $register, $schema);
+		$entity = $this->mapper->findInTable(new RegisterSchema(register: $register, schema: $schema), new MagicIdentifierFind(identifier: $testUuid));
 		$this->assertInstanceOf(ObjectEntity::class, $entity);
 	}
 
@@ -3317,7 +3315,7 @@ class MagicMapperIntegrationTest extends TestCase {
 	}
 
 	// =========================================================================
-	// insertObjectEntity without UUID (auto-generation)
+	// insertObjectIn without UUID (auto-generation)
 	// =========================================================================
 
 	public function testInsertObjectEntityWithoutUuidGeneratesOne(): void {
@@ -3333,7 +3331,7 @@ class MagicMapperIntegrationTest extends TestCase {
 		$entity->setSchema((string)$schema->getId());
 		$entity->setObject(['name' => 'Auto UUID', 'age' => 50, 'active' => true]);
 
-		$inserted = $this->mapper->insertObjectEntity($entity, $register, $schema, false, false);
+		$inserted = $this->mapper->insertObjectIn(new RegisterSchema(register: $register, schema: $schema), new MagicObjectInsert(entity: $entity, dispatchEvents: false, failIfExists: false));
 		$this->assertNotNull($inserted->getUuid());
 		$this->assertNotEmpty($inserted->getUuid());
 		$this->assertNotNull($inserted->getId());
@@ -3356,7 +3354,7 @@ class MagicMapperIntegrationTest extends TestCase {
 		$entity->setSchema((string)$schema->getId());
 		$entity->setObject(['name' => 'Original', 'age' => 30, 'active' => true]);
 
-		$inserted = $this->mapper->insertObjectEntity($entity, $register, $schema, false, false);
+		$inserted = $this->mapper->insertObjectIn(new RegisterSchema(register: $register, schema: $schema), new MagicObjectInsert(entity: $entity, dispatchEvents: false, failIfExists: false));
 
 		// Create a modified copy
 		$updated = clone $inserted;
@@ -3492,7 +3490,7 @@ class MagicMapperIntegrationTest extends TestCase {
 		);
 
 		// Retrieve and verify the original property names are preserved
-		$entity = $this->mapper->findInRegisterSchemaTable($testUuid, $register, $schema);
+		$entity = $this->mapper->findInTable(new RegisterSchema(register: $register, schema: $schema), new MagicIdentifierFind(identifier: $testUuid));
 		$objectData = $entity->getObject();
 		$this->assertEquals('John', $objectData['firstName']);
 		$this->assertEquals('Doe', $objectData['lastName']);
@@ -3526,7 +3524,7 @@ class MagicMapperIntegrationTest extends TestCase {
 		);
 
 		// Retrieve - exercises column-to-property name mapping
-		$entity = $this->mapper->findInRegisterSchemaTable($testUuid, $register, $schema);
+		$entity = $this->mapper->findInTable(new RegisterSchema(register: $register, schema: $schema), new MagicIdentifierFind(identifier: $testUuid));
 		$objectData = $entity->getObject();
 		$this->assertEquals('test@example.nl', $objectData['e-mailadres']);
 		$this->assertEquals('1234AB', $objectData['postal-code']);

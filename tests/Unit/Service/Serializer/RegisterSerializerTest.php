@@ -19,7 +19,7 @@
  *
  * @link https://OpenRegister.app
  *
- * @spec openspec/changes/extend-schemas-in-register-service/specs/register-service-extensions/spec.md
+ * @spec openspec/specs/register-service-extensions/spec.md
  */
 
 declare(strict_types=1);
