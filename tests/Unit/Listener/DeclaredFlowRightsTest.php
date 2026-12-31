@@ -22,17 +22,19 @@ namespace OCA\OpenRegister\Tests\Unit\Listener;
 
 use OCA\OpenRegister\Db\Flow;
 use OCA\OpenRegister\Listener\DeclaredFlowRights;
-use OCA\OpenRegister\Service\Flow\FlowNodeRightsGuardInterface;
+use OCA\OpenRegister\Kernel\Contracts\Processes\FlowNodeRightsGuardInterface;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Container\ContainerInterface;
 use RuntimeException;
 
 /**
- * @covers \OCA\OpenRegister\Listener\DeclaredFlowRights
- * @uses   \OCA\OpenRegister\Db\Flow
  *
  * @spec openspec/changes/flow-engine-unification/specs/flow-storage/spec.md
  */
+#[UsesClass(\OCA\OpenRegister\Db\Flow::class)]
+#[CoversClass(\OCA\OpenRegister\Listener\DeclaredFlowRights::class)]
 final class DeclaredFlowRightsTest extends TestCase {
 
 	/**

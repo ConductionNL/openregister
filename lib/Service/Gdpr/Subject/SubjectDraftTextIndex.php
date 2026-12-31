@@ -101,8 +101,20 @@ class SubjectDraftTextIndex {
 			return [];
 		}
 
+		return $this->grouped(query: $query, scope: ($scope ?? new SubjectReadScope(rbac: true, multitenancy: true)));
+	}//end discover()
+
+	/**
+	 * Every draft in scope that holds the subject, as its discovery row, keyed by object.
+	 *
+	 * @param SubjectQuery     $query The subject value and match mode.
+	 * @param SubjectReadScope $scope The RBAC and tenant scoping.
+	 *
+	 * @return array<string, array{object_id: int, object_uuid: string, gdprEntities: list<array<string, string>>}> Per object, the matched values.
+	 */
+	private function grouped(SubjectQuery $query, SubjectReadScope $scope): array {
 		$grouped = [];
-		foreach ($this->allDrafts(scope: ($scope ?? new SubjectReadScope(rbac: true, multitenancy: true))) as $object) {
+		foreach ($this->allDrafts(scope: $scope) as $object) {
 			$key = self::groupKey(object: $object);
 			$row = self::rowOf(object: $object, query: $query);
 			if ($key !== null && $row !== null) {
@@ -111,8 +123,7 @@ class SubjectDraftTextIndex {
 		}
 
 		return $grouped;
-
-	}//end discover()
+	}//end grouped()
 
 	/**
 	 * One draft's matched values as its discovery row, or null when nothing in it matches.

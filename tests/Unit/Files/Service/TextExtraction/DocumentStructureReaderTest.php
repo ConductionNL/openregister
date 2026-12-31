@@ -22,20 +22,21 @@ namespace OCA\OpenRegister\Tests\Unit\Files\Service\TextExtraction;
 
 use OCA\OpenRegister\Files\Service\TextExtraction\DocumentStructureReader;
 use OCP\Files\File;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use ZipArchive;
 
 /**
- * @covers \OCA\OpenRegister\Files\Service\TextExtraction\DocumentStructureReader
- * @uses   \OCA\OpenRegister\Files\Service\TextExtraction\OoxmlPackageFile
- * @uses   \OCA\OpenRegister\Files\Service\TextExtraction\OoxmlPackage
- * @uses   \OCA\OpenRegister\Files\Service\TextExtraction\DocumentBodyParser
- * @uses   \OCA\OpenRegister\Files\Service\TextExtraction\DocumentPart
- * @uses   \OCA\OpenRegister\Files\Service\TextExtraction\DocumentStyleMap
- * @uses   \OCA\OpenRegister\Files\Service\TextExtraction\RelatedPartLookup
- *
  * @spec openspec/specs/text-extraction-word/spec.md
  */
+#[UsesClass(\OCA\OpenRegister\Files\Service\TextExtraction\OoxmlPackageFile::class)]
+#[UsesClass(\OCA\OpenRegister\Files\Service\TextExtraction\OoxmlPackage::class)]
+#[UsesClass(\OCA\OpenRegister\Files\Service\TextExtraction\DocumentBodyParser::class)]
+#[UsesClass(\OCA\OpenRegister\Files\Service\TextExtraction\DocumentPart::class)]
+#[UsesClass(\OCA\OpenRegister\Files\Service\TextExtraction\DocumentStyleMap::class)]
+#[UsesClass(\OCA\OpenRegister\Files\Service\TextExtraction\RelatedPartLookup::class)]
+#[CoversClass(\OCA\OpenRegister\Files\Service\TextExtraction\DocumentStructureReader::class)]
 final class DocumentStructureReaderTest extends TestCase {
 
 	private const W = 'xmlns:w="http://schemas.openxmlformats.org/wordprocessingml/2006/main"';

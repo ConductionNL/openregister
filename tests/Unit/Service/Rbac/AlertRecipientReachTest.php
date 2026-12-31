@@ -29,18 +29,20 @@ use OCA\OpenRegister\Service\Rbac\AlertRecipientReach;
 use OCA\OpenRegister\Service\Rbac\CallerContext;
 use OCP\IGroupManager;
 use OCP\IUserSession;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 use Psr\Log\NullLogger;
 use RuntimeException;
 
-/**
- * @covers \OCA\OpenRegister\Service\Rbac\AlertRecipientReach
- * @uses   \OCA\OpenRegister\Service\Rbac\ViewShareResolver
- * @uses   \OCA\OpenRegister\Service\Rbac\AlertRecipientChange
- * @uses   \OCA\OpenRegister\Service\Rbac\CallerContext
- * @uses   \OCA\OpenRegister\Service\View\ViewAlert
- */
+#[UsesClass(\OCA\OpenRegister\Service\Rbac\ViewShareResolver::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Rbac\AlertRecipientChange::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Rbac\CallerContext::class)]
+#[UsesClass(\OCA\OpenRegister\Service\View\ViewAlert::class)]
+#[CoversClass(\OCA\OpenRegister\Service\Rbac\AlertRecipientReach::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Kernel\Contracts\Core\ReachedView::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Kernel\Contracts\Core\ViewerReach::class)]
 class AlertRecipientReachTest extends TestCase {
 
 	/**

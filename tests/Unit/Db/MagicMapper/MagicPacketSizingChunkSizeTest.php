@@ -63,8 +63,8 @@ final class MagicPacketSizingChunkSizeTest extends TestCase {
 		return new MagicPacketSizing(
 			sql: new MagicTableSql(
 				db: $db,
-				config: $this->createMock(originalClassName: IConfig::class),
-				logger: $this->createMock(originalClassName: LoggerInterface::class)
+				config: $this->createMock(type: IConfig::class),
+				logger: $this->createMock(type: LoggerInterface::class)
 			)
 		);
 	}//end sizing()
@@ -75,7 +75,7 @@ final class MagicPacketSizingChunkSizeTest extends TestCase {
 	 * @return IDBConnection&MockObject
 	 */
 	private function postgres(): IDBConnection&MockObject {
-		$db = $this->createMock(originalClassName: IDBConnection::class);
+		$db = $this->createMock(type: IDBConnection::class);
 		$db->method('getDatabaseProvider')->willReturn(IDBConnection::PLATFORM_POSTGRES);
 		$db->expects($this->never())->method('executeQuery');
 
@@ -136,10 +136,10 @@ final class MagicPacketSizingChunkSizeTest extends TestCase {
 	 * @return void
 	 */
 	public function testOnMysqlTheLimitIsReadOnce(): void {
-		$result = $this->createMock(originalClassName: IResult::class);
+		$result = $this->createMock(type: IResult::class);
 		$result->method('fetch')->willReturn(['Variable_name' => 'max_allowed_packet', 'Value' => '67108865']);
 
-		$db = $this->createMock(originalClassName: IDBConnection::class);
+		$db = $this->createMock(type: IDBConnection::class);
 		$db->method('getDatabaseProvider')->willReturn(IDBConnection::PLATFORM_MYSQL);
 		$db->expects($this->once())->method('executeQuery')
 			->with("SHOW VARIABLES LIKE 'max_allowed_packet'")
@@ -159,12 +159,12 @@ final class MagicPacketSizingChunkSizeTest extends TestCase {
 	 */
 	#[\PHPUnit\Framework\Attributes\DataProvider('failedReads')]
 	public function testAFailedMysqlReadFallsBackToTheDefault(mixed $answer): void {
-		$db = $this->createMock(originalClassName: IDBConnection::class);
+		$db = $this->createMock(type: IDBConnection::class);
 		$db->method('getDatabaseProvider')->willReturn(IDBConnection::PLATFORM_MYSQL);
 		if ($answer instanceof Exception) {
 			$db->method('executeQuery')->willThrowException($answer);
 		} else {
-			$result = $this->createMock(originalClassName: IResult::class);
+			$result = $this->createMock(type: IResult::class);
 			$result->method('fetch')->willReturn($answer);
 			$db->method('executeQuery')->willReturn($result);
 		}

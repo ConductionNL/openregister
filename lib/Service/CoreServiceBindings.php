@@ -281,7 +281,7 @@ use OCA\OpenRegister\Service\Rbac\ProcessRevealAuditInterface;
 use OCA\OpenRegister\Service\Rbac\ReachRevocationService;
 use OCA\OpenRegister\Service\Rbac\ReachRevocationServiceInterface;
 use OCA\OpenRegister\Service\Rbac\RevealFlusher;
-use OCA\OpenRegister\Service\Rbac\RevealFlusherInterface;
+use OCA\OpenRegister\Kernel\Contracts\Core\RevealFlusherInterface;
 use OCA\OpenRegister\Service\Rbac\SchemaManageGate;
 use OCA\OpenRegister\Service\Rbac\SchemaManageGateInterface;
 use OCA\OpenRegister\Service\Rbac\ScopeAudit;
@@ -290,7 +290,7 @@ use OCA\OpenRegister\Service\Rbac\ViewerReachCheckInterface;
 use OCA\OpenRegister\Service\Rbac\ViewerReachResolver;
 use OCA\OpenRegister\Service\Rbac\ViewerReachResolverInterface;
 use OCA\OpenRegister\Service\Retention\ExpiredObjectStore;
-use OCA\OpenRegister\Service\Retention\ExpiredObjectStoreInterface;
+use OCA\OpenRegister\Kernel\Contracts\Core\ExpiredObjectStoreInterface;
 use OCA\OpenRegister\Service\Registers\EntityEventPublisher;
 use OCA\OpenRegister\Service\Registers\RegisterCacheHandler;
 use OCA\OpenRegister\Service\Registers\RegisterCacheHandlerInterface;
@@ -399,7 +399,9 @@ use OCA\OpenRegister\Kernel\Contracts\PropertySearchProfileInterface;
 use OCA\OpenRegister\Search\Service\Search\PlaceholderResolver;
 use OCA\OpenRegister\Search\Service\Search\PlaceholderResolverInterface;
 use OCA\OpenRegister\Search\Service\Search\PropertySearchProfile;
+use OCA\OpenRegister\Kernel\Contracts\Core\LanguageServiceInterface;
 use OCA\OpenRegister\Kernel\Contracts\Core\PropertyRbacHandlerInterface;
+use OCA\OpenRegister\Kernel\Contracts\Core\UrnServiceInterface;
 
 /**
  * Interface => service map of the Core area, registered by ServiceRegistrar.

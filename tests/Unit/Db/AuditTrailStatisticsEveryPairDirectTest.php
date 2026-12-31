@@ -15,7 +15,7 @@
  *
  * @link https://OpenRegister.app
  *
- * @spec openspec/changes/archive/2026-11-30-dashboard-audit-totals-one-read/tasks.md#task-1
+ * @spec openspec/specs/built-in-dashboards/spec.md
  */
 
 declare(strict_types=1);

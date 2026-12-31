@@ -83,6 +83,7 @@ use RuntimeException;
 #[UsesClass(\OCA\OpenRegister\Service\Rbac\BreakGlassDeclaration::class)]
 #[UsesClass(\OCA\OpenRegister\AppInfo\ClassAliasMap::class)]
 #[UsesClass(\OCA\OpenRegister\Service\Rbac\TokenGrantSource::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Db\Schema\SchemaHydrateInput::class)]
 final class PermissionHandlerFailClosedDirectTest extends TestCase {
 
 	/**

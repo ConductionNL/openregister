@@ -24,13 +24,13 @@ namespace OCA\OpenRegister\Tests\Unit\Db\MagicMapper;
 // phpcs:disable PEAR.Commenting.FunctionComment.Missing -- arrange/act/assert PHPUnit conventions.
 
 use OCA\OpenRegister\Db\MagicMapper\RawObjectFieldFilter;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 
 /**
  * A raw object-field filter quotes every value as a string through the connection, one at a time or as a list.
- *
- * @covers \OCA\OpenRegister\Db\MagicMapper\RawObjectFieldFilter
  */
+#[CoversClass(\OCA\OpenRegister\Db\MagicMapper\RawObjectFieldFilter::class)]
 class RawObjectFieldFilterTest extends TestCase {
 
 	/**

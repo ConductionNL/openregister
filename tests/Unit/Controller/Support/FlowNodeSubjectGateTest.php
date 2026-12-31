@@ -32,23 +32,23 @@ use OCA\OpenRegister\Service\Object\PermissionHandlerInterface;
 use OCP\AppFramework\Http\JSONResponse;
 use OCP\IUser;
 use OCP\IUserSession;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use RuntimeException;
 
-/**
- * @covers \OCA\OpenRegister\Controller\Support\FlowNodeSubjectGate
- * @uses   \OCA\OpenRegister\Controller\Support\FlowNodeRunControllerServices
- * @uses   \OCA\OpenRegister\Controller\Support\FlowNodeRunExecution
- * @uses   \OCA\OpenRegister\Controller\Support\FlowNodeRunGraph
- * @uses   \OCA\OpenRegister\Controller\Support\FlowNodeRunMappers
- * @uses   \OCA\OpenRegister\Controller\Support\DsarCasePlatform
- * @uses   \OCA\OpenRegister\Service\Object\PermissionAsk
- * @uses   \OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindOptions
- * @uses   \OCA\OpenRegister\Contract\ObjectFindOptions
- * @uses   \OCA\OpenRegister\Db\ObjectEntity
- * @uses   \OCA\OpenRegister\Db\Schema
- */
+#[UsesClass(\OCA\OpenRegister\Controller\Support\FlowNodeRunControllerServices::class)]
+#[UsesClass(\OCA\OpenRegister\Controller\Support\FlowNodeRunExecution::class)]
+#[UsesClass(\OCA\OpenRegister\Controller\Support\FlowNodeRunGraph::class)]
+#[UsesClass(\OCA\OpenRegister\Controller\Support\FlowNodeRunMappers::class)]
+#[UsesClass(\OCA\OpenRegister\Controller\Support\DsarCasePlatform::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Object\PermissionAsk::class)]
+#[UsesClass(\OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindOptions::class)]
+#[UsesClass(\OCA\OpenRegister\AppInfo\ClassAliasMap::class)]
+#[UsesClass(\OCA\OpenRegister\Db\ObjectEntity::class)]
+#[UsesClass(\OCA\OpenRegister\Db\Schema::class)]
+#[CoversClass(\OCA\OpenRegister\Controller\Support\FlowNodeSubjectGate::class)]
 final class FlowNodeSubjectGateTest extends TestCase {
 
 	/** @var ObjectOperationsInterface&MockObject */

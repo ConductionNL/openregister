@@ -24,13 +24,13 @@ namespace OCA\OpenRegister\Tests\Unit\Db\Register;
 // phpcs:disable PEAR.Commenting.FunctionComment.Missing -- arrange/act/assert PHPUnit conventions.
 
 use OCA\OpenRegister\Db\Register\RegisterSchemaIds;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 
 /**
  * A register's schema list reads from an array or a JSON string, keeps only ids and slugs, and finds an id in it.
- *
- * @covers \OCA\OpenRegister\Db\Register\RegisterSchemaIds
  */
+#[CoversClass(\OCA\OpenRegister\Db\Register\RegisterSchemaIds::class)]
 class RegisterSchemaIdsTest extends TestCase {
 
 	public function testAnArrayKeepsOnlyIdsAndSlugsWithTheirKeys(): void {

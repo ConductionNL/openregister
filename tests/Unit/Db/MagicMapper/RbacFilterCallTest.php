@@ -27,16 +27,17 @@ use OCA\OpenRegister\Db\MagicMapper\RbacFilterCall;
 use OCA\OpenRegister\Db\Schema;
 use OCP\DB\QueryBuilder\IExpressionBuilder;
 use OCP\DB\QueryBuilder\IQueryBuilder;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 
 /**
  * An RBAC filter call reads columns under the `t.` alias, defaults to the read action, and denies every row with a
  * condition that is always false.
- *
- * @covers \OCA\OpenRegister\Db\MagicMapper\RbacFilterCall
- * @covers \OCA\OpenRegister\Db\MagicMapper\RbacAccessCall
- * @uses \OCA\OpenRegister\Db\Schema
  */
+#[UsesClass(\OCA\OpenRegister\Db\Schema::class)]
+#[CoversClass(\OCA\OpenRegister\Db\MagicMapper\RbacFilterCall::class)]
+#[CoversClass(\OCA\OpenRegister\Db\MagicMapper\RbacAccessCall::class)]
 class RbacFilterCallTest extends TestCase {
 
 	public function testItFiltersUnderTheTableAliasForReading(): void {

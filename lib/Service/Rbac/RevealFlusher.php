@@ -43,7 +43,7 @@
  *
  * @link https://conduction.nl
  *
- * @spec openspec/changes/archive/2026-12-05-sensitive-field-reveal-audit/specs/row-field-level-security/spec.md
+ * @spec openspec/specs/row-field-level-security/spec.md
  */
 
 declare(strict_types=1);
@@ -57,11 +57,12 @@ use OCA\OpenRegister\Kernel\Contracts\Core\AuditChange;
 use OCA\OpenRegister\Kernel\Contracts\Core\AuditEntryWriterInterface;
 use OCA\OpenRegister\Kernel\Contracts\Core\PlacedAuditEntry;
 use Symfony\Component\Uid\Uuid;
+use OCA\OpenRegister\Kernel\Contracts\Core\RevealFlusherInterface;
 
 /**
  * Turns collected reveals into hash-chained audit rows, once per request.
  *
- * @spec openspec/changes/archive/2026-12-05-sensitive-field-reveal-audit/specs/row-field-level-security/spec.md
+ * @spec openspec/specs/row-field-level-security/spec.md
  */
 class RevealFlusher implements RevealFlusherInterface {
 
@@ -82,7 +83,7 @@ class RevealFlusher implements RevealFlusherInterface {
 	 *
 	 * @return int How many rows were written.
 	 *
-	 * @spec openspec/changes/archive/2026-12-05-sensitive-field-reveal-audit/specs/row-field-level-security/spec.md
+	 * @spec openspec/specs/row-field-level-security/spec.md
 	 */
 	#[\Override]
 	public function flush(): int {
@@ -184,7 +185,7 @@ class RevealFlusher implements RevealFlusherInterface {
 	 *
 	 * @return PlacedAuditEntry The entry, unsealed; the trail seals it.
 	 *
-	 * @spec openspec/changes/archive/2026-12-05-sensitive-field-reveal-audit/specs/row-field-level-security/spec.md
+	 * @spec openspec/specs/row-field-level-security/spec.md
 	 */
 	public function rowFor(array $entry): PlacedAuditEntry {
 		return new PlacedAuditEntry(

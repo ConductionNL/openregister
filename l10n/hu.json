@@ -2732,6 +2732,7 @@
         "Tools respect the agent's views, permissions, and organization boundaries.": "Az eszközök tiszteletben tartják az Ügynök nézeteit, jogosultságait és szervezeti határait.",
         "Top Deleters": "Legtöbbet törlők",
         "Total": "Összesen",
+        "(no value)": "(nincs érték)",
         "Total Audit Trails": "Összes naplóbejegyzés",
         "Total Chunks Available:": "Összes elérhető darab:",
         "Total Deleted Items": "Összes törölt elem",

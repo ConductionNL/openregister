@@ -25,13 +25,13 @@ namespace OCA\OpenRegister\Tests\Unit\Service\File;
 use OCA\OpenRegister\Service\File\TiffCodec;
 use OCA\OpenRegister\Service\File\TiffLayoutCheck;
 use OCA\OpenRegister\Service\File\TiffPageShape;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\DataProvider;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 
-/**
- * @covers \OCA\OpenRegister\Service\File\TiffLayoutCheck
- * @uses   \OCA\OpenRegister\Service\File\TiffPageShape
- */
+#[UsesClass(\OCA\OpenRegister\Service\File\TiffPageShape::class)]
+#[CoversClass(\OCA\OpenRegister\Service\File\TiffLayoutCheck::class)]
 class TiffLayoutCheckTest extends TestCase {
 
 	/**

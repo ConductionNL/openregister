@@ -34,15 +34,15 @@ use OCA\OpenRegister\Service\Task\TaskServiceInterface;
 use OCA\OpenRegister\Service\Task\TaskTrigger;
 use OCP\EventDispatcher\Event;
 use OCP\EventDispatcher\IEventDispatcher;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 use RuntimeException;
 
 /**
  * The status and outcome each close writes, the siblings it ends as moot, and the event it dispatches.
- *
- * @covers \OCA\OpenRegister\Service\Task\TaskSequenceCloser
  */
+#[CoversClass(\OCA\OpenRegister\Service\Task\TaskSequenceCloser::class)]
 final class TaskSequenceCloserCasesTest extends TestCase {
 
 	/**

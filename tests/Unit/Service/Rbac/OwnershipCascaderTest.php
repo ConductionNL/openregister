@@ -39,25 +39,27 @@ use OCA\OpenRegister\Service\Rbac\OwnershipTransferLink;
 use OCA\OpenRegister\Service\Rbac\PrincipalDirectory;
 use OCP\IGroupManager;
 use OCP\IUserManager;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\DataProvider;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 use RuntimeException;
 
 /**
- * @covers \OCA\OpenRegister\Service\Rbac\OwnershipCascader
- * @uses   \OCA\OpenRegister\Service\Rbac\ObjectLookup
- * @uses   \OCA\OpenRegister\Service\Rbac\OwnedRecord
- * @uses   \OCA\OpenRegister\Service\Rbac\OwnershipCascade
- * @uses   \OCA\OpenRegister\Service\Rbac\OwnershipChildReader
- * @uses   \OCA\OpenRegister\Service\Rbac\OwnershipHandover
- * @uses   \OCA\OpenRegister\Service\Rbac\OwnershipLog
- * @uses   \OCA\OpenRegister\Service\Rbac\OwnershipSources
- * @uses   \OCA\OpenRegister\Service\Rbac\OwnershipTransferLink
- * @uses   \OCA\OpenRegister\Service\Rbac\PrincipalDirectory
- *
  * @spec openspec/specs/object-ownership/spec.md
  */
+#[UsesClass(\OCA\OpenRegister\Service\Rbac\ObjectLookup::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Rbac\OwnedRecord::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Rbac\OwnershipCascade::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Rbac\OwnershipChildReader::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Rbac\OwnershipHandover::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Rbac\OwnershipLog::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Rbac\OwnershipSources::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Rbac\OwnershipTransferLink::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Rbac\PrincipalDirectory::class)]
+#[CoversClass(\OCA\OpenRegister\Service\Rbac\OwnershipCascader::class)]
 class OwnershipCascaderTest extends TestCase {
 
 	/**
@@ -175,9 +177,8 @@ class OwnershipCascaderTest extends TestCase {
 	 * @param string|null $owner The parent's owner before the handover.
 	 *
 	 * @return void
-	 *
-	 * @dataProvider parentsThatSeedNothing
 	 */
+	#[DataProvider('parentsThatSeedNothing')]
 	public function testAParentWithoutUuidOrOwnerSeedsNoCascade(?string $uuid, ?string $owner): void {
 		$this->magic->expects($this->never())->method('findByRelationUsingRelationsColumn');
 

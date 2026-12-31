@@ -22,12 +22,11 @@ declare(strict_types=1);
 namespace OCA\OpenRegister\Tests\Unit\Service\SchemaImport;
 
 use OCA\OpenRegister\Service\SchemaImport\ImportOptions;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 
-/**
- * @covers \OCA\OpenRegister\Service\SchemaImport\ImportOptions
- */
+#[CoversClass(\OCA\OpenRegister\Service\SchemaImport\ImportOptions::class)]
 class ImportOptionsTest extends TestCase {
 
 	public function testAnEmptyPayloadGivesTheDefaults(): void {

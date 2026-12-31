@@ -38,15 +38,6 @@ use stdClass;
 #[CoversClass(\OCA\OpenRegister\Service\Translation\GlossaryService::class)]
 #[UsesClass(\OCA\OpenRegister\Service\Translation\LanguagePair::class)]
 #[UsesClass(\OCA\OpenRegister\Service\Translation\GlossaryMatch::class)]
-#[UsesClass(\OCA\OpenRegister\Contract\RegisterSchemaSlugs::class)]
-#[UsesClass(\OCA\OpenRegister\Contract\BulkBatchDefaults::class)]
-#[UsesClass(\OCA\OpenRegister\Contract\BulkSaveOptions::class)]
-#[UsesClass(\OCA\OpenRegister\Contract\ObjectFindTarget::class)]
-#[UsesClass(\OCA\OpenRegister\Contract\ObjectSaveOptions::class)]
-#[UsesClass(\OCA\OpenRegister\Contract\ObjectSelection::class)]
-#[UsesClass(\OCA\OpenRegister\Contract\SaveActor::class)]
-#[UsesClass(\OCA\OpenRegister\Contract\SavePolicy::class)]
-#[UsesClass(\OCA\OpenRegister\Contract\SearchOptions::class)]
 final class GlossaryServiceRowShapesTest extends TestCase {
 
 	/**

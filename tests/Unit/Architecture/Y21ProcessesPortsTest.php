@@ -30,7 +30,7 @@ use OCA\OpenRegister\Middleware\ScheduleRefusalMiddleware;
 use OCA\OpenRegister\Repair\InitializeFlowNodeRights;
 use OCA\OpenRegister\Service\ActionRightsCatalogue;
 use OCA\OpenRegister\Service\Flow\FlowNodeRightsGuard;
-use OCA\OpenRegister\Service\Flow\FlowNodeRightsGuardInterface;
+use OCA\OpenRegister\Kernel\Contracts\Processes\FlowNodeRightsGuardInterface;
 use OCA\OpenRegister\Service\Flow\FlowWiring;
 use OCA\OpenRegister\Service\ProcessesServiceBindings;
 use PHPUnit\Framework\Attributes\DataProvider;
