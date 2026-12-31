@@ -540,6 +540,7 @@ The GraphQL endpoint MUST support the same language negotiation as the REST API,
 - **GIVEN** a GraphQL query `{ objects(register: "producten", schema: "producten") { naam omschrijving } }`
 - **WHEN** the request includes `Accept-Language: en`
 - **THEN** `naam` and `omschrijving` SHALL be resolved to their English values (or fallback)
+- @e2e exclude no screen: a GraphQL answer; asserted by phpunit:Service\GraphQL\GraphQLResolverAcceptLanguageTest::testEnglishHeaderResolvesEnglishValuesOrFallsBack (a list node carries the English value, and the property with no English value falls back), seen failing with the resolver's translation step removed
 
 #### Scenario: GraphQL field-level language argument
 - **GIVEN** a GraphQL query `{ objects(register: "producten", schema: "producten") { naam(language: "en") omschrijving(language: "nl") } }`
