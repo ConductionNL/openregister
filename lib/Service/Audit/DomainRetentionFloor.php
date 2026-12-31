@@ -148,7 +148,7 @@ final class DomainRetentionFloor {
 	 *
 	 * @spec openspec/changes/audit-retention-default-floor/specs/audit-trail-immutable/spec.md
 	 */
-	public static function assertAllowed(string $period, string $reason=''): void {
+	public function assertAllowed(string $period, string $reason=''): void {
 		if (self::isBelowDefault(period: trim($period)) === true && trim($reason) === '') {
 			throw new InvalidArgumentException('A retention floor below ' . self::DEFAULT_PERIOD . ' needs a reason');
 		}
@@ -180,7 +180,7 @@ final class DomainRetentionFloor {
 	public function store(string $period, string $reason=''): string {
 		$period = trim($period);
 		$reason = trim($reason);
-		self::assertAllowed(period: $period, reason: $reason);
+		$this->assertAllowed(period: $period, reason: $reason);
 		$lowered = self::isBelowDefault(period: $period);
 
 		// The period goes first, so a failed second write cannot leave a reason for a floor that was not stored.
