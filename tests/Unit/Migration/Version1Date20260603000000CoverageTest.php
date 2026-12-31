@@ -22,7 +22,6 @@ use PHPUnit\Framework\TestCase;
 /**
  * Adds the nullable bases column to the entity relations table, once, and says so.
  *
- * @covers \OCA\OpenRegister\Migration\Version1Date20260603000000
  */
 final class Version1Date20260603000000CoverageTest extends TestCase {
 	use SchemaTableMockTrait;

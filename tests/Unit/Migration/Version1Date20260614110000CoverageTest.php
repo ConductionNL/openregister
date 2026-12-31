@@ -22,7 +22,6 @@ use PHPUnit\Framework\TestCase;
 /**
  * Creates the sync records table, one row per external record a sync run saw, indexed by run, source status and external id, only when it is missing.
  *
- * @covers \OCA\OpenRegister\Migration\Version1Date20260614110000
  */
 final class Version1Date20260614110000CoverageTest extends TestCase {
 	use SchemaTableMockTrait;
