@@ -2178,3 +2178,5 @@ pat-check jc as=juanclaude-conduction expected=juanclaude-conduction pat=present
 2026-12-31T11:46:18Z jc-4 start pat-check jc as=juanclaude-conduction expected=juanclaude-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL config skill:yes reviewskill:yes
 2026-12-31T11:57:00Z jc-5 start pat-check jc as=juanclaude-conduction expected=juanclaude-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL config skill:yes reviewskill:yes
 2026-12-31T11:59:50Z jc-6 start pat-check jc as=juanclaude-conduction expected=juanclaude-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL config skill:yes reviewskill:yes
+2026-12-31T12:25:26Z jc-5 end ConductionNL/openregister#23052 part 6 PR #23128 opened; reviewed nextcloud-vue#3673 and dossiq#11153 (approved)
+2026-12-31T12:25:26Z jc-5 run-end 36m reason:other: started 6 min late, 2 reviews and one story slice done, context and tool time spent on a PHPUnit run stories:ConductionNL/openregister#23052
