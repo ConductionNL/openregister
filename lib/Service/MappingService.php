@@ -498,7 +498,11 @@ class MappingService implements MappingServiceInterface, MappingRunnerInterface 
 			return null;
 		}
 
-		return is_array($value) === true ? $value : $this->renderRule(run: $run, key: $key);
+		if (is_array($value) === true) {
+			return $value;
+		}
+
+		return $this->renderRule(run: $run, key: $key);
 	}//end ruleValue()
 
 	/**
