@@ -16,12 +16,11 @@ namespace OCA\OpenRegister\Tests\Unit\Service\Flow\Timer;
 use OCA\OpenRegister\Exception\FlowTimerValidationException;
 use OCA\OpenRegister\Service\Flow\Timer\SlaCalculatorInterface;
 use OCA\OpenRegister\Service\Flow\Timer\SlaDeclaration;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 
-/**
- * @covers \OCA\OpenRegister\Service\Flow\Timer\SlaDeclaration
- */
+#[CoversClass(\OCA\OpenRegister\Service\Flow\Timer\SlaDeclaration::class)]
 final class SlaDeclarationUnitAndRollTest extends TestCase {
 
 	/**

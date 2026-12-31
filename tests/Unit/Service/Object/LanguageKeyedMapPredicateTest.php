@@ -14,6 +14,8 @@ namespace OCA\OpenRegister\Tests\Unit\Service\Object;
 
 use OCA\OpenRegister\Service\Object\SaveObject\MetadataHydrationHandler;
 use OCA\OpenRegister\Service\Object\TranslationHandler;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 use ReflectionClass;
@@ -22,13 +24,12 @@ use ReflectionMethod;
 /**
  * Pins what the save path (MetadataHydrationHandler) and the translation path
  * (TranslationHandler) both call a language-keyed map.
- *
- * @covers \OCA\OpenRegister\Service\Object\TranslationHandler
- * @covers \OCA\OpenRegister\Service\Object\SaveObject\MetadataHydrationHandler
- * @uses   \OCA\OpenRegister\Service\Object\LanguageKeyedMap
- * @uses \OCA\OpenRegister\Service\Object\SaveObject\LanguageMapText
- * @uses \OCA\OpenRegister\AppInfo\ClassAliasMap
  */
+#[CoversClass(\OCA\OpenRegister\Service\Object\TranslationHandler::class)]
+#[CoversClass(\OCA\OpenRegister\Service\Object\SaveObject\MetadataHydrationHandler::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Object\LanguageKeyedMap::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Object\SaveObject\LanguageMapText::class)]
+#[UsesClass(\OCA\OpenRegister\AppInfo\ClassAliasMap::class)]
 class LanguageKeyedMapPredicateTest extends TestCase {
 
 	/**

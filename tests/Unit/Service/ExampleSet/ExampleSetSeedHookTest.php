@@ -143,4 +143,42 @@ class ExampleSetSeedHookTest extends TestCase {
 		$this->expectException(ExampleSetException::class);
 		$shape->shape(fragment: ['seed' => ['hook' => 'Evil\Thing', 'seed' => 'x']]);
 	}
+
+	/**
+	 * The stored record names the hook, the seed and what the call made.
+	 *
+	 * @return void
+	 */
+	public function testTheRecordNamesTheHookTheSeedAndWhatItMade(): void {
+		$this->services['OCA\LaunchPad\Service\DemoSeedHook'] = new RecordingSeedHook();
+
+		$this->hooks->apply(set: 'zuiddrecht', plan: self::plan());
+
+		$this->assertSame(
+			expected: [
+				'launchpad' => ['hook' => 'OCA\LaunchPad\Service\DemoSeedHook', 'seed' => 'zuiddrecht-boards', 'made' => [['dashboards' => ['uuid-1']]]],
+			],
+			actual: json_decode(json: $this->config['openregister'][ExampleSetSeedHooks::RECORD_PREFIX.'zuiddrecht'], associative: true)
+		);
+	}
+
+	/**
+	 * A hook that cannot be resolved is logged with the set it ran for, and reported as failed.
+	 *
+	 * @return void
+	 */
+	public function testAFailingHookIsLoggedWithItsSet(): void {
+		$logger = $this->createMock(type: LoggerInterface::class);
+		$logger->expects($this->once())->method('warning')->with(
+			'[ExampleSetSeedHooks] A seed hook failed',
+			$this->callback(
+				callback: static fn (array $context): bool => $context['set'] === 'zuiddrecht' && $context['hook'] === 'OCA\LaunchPad\Service\DemoSeedHook'
+			)
+		);
+		$container = $this->createMock(type: ContainerInterface::class);
+		$container->method('get')->willThrowException(new RuntimeException('not found'));
+		$hooks = new ExampleSetSeedHooks(appConfig: $this->createMock(type: IAppConfig::class), container: $container, logger: $logger);
+
+		$this->assertSame(expected: ['launchpad' => 'failed: not found'], actual: $hooks->apply(set: 'zuiddrecht', plan: self::plan()));
+	}
 }

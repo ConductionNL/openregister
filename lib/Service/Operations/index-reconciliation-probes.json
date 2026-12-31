@@ -16,6 +16,15 @@
         "table": "openregister_chunks",
         "query": "orphanedChunksQuery"
     },
+    "index-object-chunk-orphaned": {
+        "title": "Chunks of an object that is gone",
+        "description": "A chunk whose source object no longer exists.",
+        "repair": "Delete the chunks.",
+        "repairKind": "delete",
+        "table": "openregister_chunks",
+        "skip": null,
+        "query": "orphanedObjectChunksQuery"
+    },
     "index-chunk-stale": {
         "title": "Chunks older than their file",
         "description": "A chunk written before its source file last changed.",

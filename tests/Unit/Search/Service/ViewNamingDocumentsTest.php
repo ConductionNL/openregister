@@ -23,15 +23,17 @@ namespace OCA\OpenRegister\Tests\Unit\Search\Service;
 use OCA\OpenRegister\Search\Db\View;
 use OCA\OpenRegister\Search\Db\ViewMapperInterface;
 use OCA\OpenRegister\Search\Service\ViewNamingDocuments;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 
 /**
- * @covers \OCA\OpenRegister\Search\Service\ViewNamingDocuments
- * @uses \OCA\OpenRegister\Search\Db\View
  *
- * @spec openspec/changes/archive/2026-12-05-modelling-rename-without-loss/tasks.md#1.2
+ * @spec openspec/specs/schema-migration/spec.md
  */
+#[CoversClass(\OCA\OpenRegister\Search\Service\ViewNamingDocuments::class)]
+#[UsesClass(\OCA\OpenRegister\Search\Db\View::class)]
 class ViewNamingDocumentsTest extends TestCase {
 
 	public function testEverySavedViewIsADocumentOfItsQueryAndPresentation(): void {

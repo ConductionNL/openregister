@@ -17,8 +17,6 @@ use RuntimeException;
 /**
  * The repair that sets a schema's NULL `required` to an empty list.
  *
- * @covers \OCA\OpenRegister\Migration\Version1Date20251222000000
- *
  * @spec openspec/changes/unit-test-coverage/tasks.md
  */
 class Version1Date20251222000000Test extends TestCase {

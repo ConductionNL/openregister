@@ -25,13 +25,14 @@ use OCA\OpenRegister\Service\ContractBindings;
 use OCA\OpenRegister\Service\Object\DraftCallerRule;
 use OCA\OpenRegister\Service\Rbac\ExplicitReveal;
 use OCA\OpenRegister\Service\SystemOperationContext;
+use PHPUnit\Framework\Attributes\UsesClass;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 use ReflectionMethod;
 
-/**
- * @covers \OCA\OpenRegister\Service\SystemOperationContext
- * @covers \OCA\OpenRegister\Service\Rbac\ExplicitReveal
- */
+#[CoversClass(\OCA\OpenRegister\Service\SystemOperationContext::class)]
+#[CoversClass(\OCA\OpenRegister\Service\Rbac\ExplicitReveal::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Object\DraftCallerRule::class)]
 final class SystemOperationContextContractTest extends TestCase {
 
 	/**

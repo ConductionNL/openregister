@@ -25,6 +25,8 @@ use OCA\OpenRegister\Service\ObjectService;
 use OCA\OpenRegister\Tests\Unit\Mcp\Fixtures\AttributeFixtureService;
 use OCA\OpenRegister\Tests\Unit\Mcp\Fixtures\CollidingFixtureService;
 use OCP\App\IAppManager;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Container\ContainerInterface;
 use Psr\Log\LoggerInterface;
@@ -36,26 +38,26 @@ use OCA\OpenRegister\Mcp\BuiltIn\SchemaDerivedToolServices;
  * Pins which attributed-tool providers discovery builds per installed app,
  * how ids colliding with derived or hand-written tools are dropped, and the
  * fail-soft paths.
- *
- * @covers \OCA\OpenRegister\Mcp\McpProviderDiscovery
- * @uses \OCA\OpenRegister\Mcp\AttributeToolScanner
- * @uses \OCA\OpenRegister\Mcp\Attribute\McpTool
- * @uses \OCA\OpenRegister\Mcp\BuiltIn\AttributeToolProvider
- * @uses \OCA\OpenRegister\Mcp\McpDiscoveryRun
- * @uses \OCA\OpenRegister\Mcp\McpLeafApp
- * @uses \OCA\OpenRegister\Mcp\MethodScanRun
- * @uses \OCA\OpenRegister\Mcp\ReflectionJsonType
- * @uses \OCA\OpenRegister\Mcp\ToolDeclarationCheck
- * @uses \OCA\OpenRegister\Mcp\ToolDescriptorExtras
- * @uses \OCA\OpenRegister\Mcp\ToolDocblock
- * @uses \OCA\OpenRegister\Mcp\ToolScanSubject
- * @uses \OCA\OpenRegister\Db\Schema
- * @uses \OCA\OpenRegister\Db\Schema\ConfigurationEntryRules
- * @uses \OCA\OpenRegister\Db\Schema\ConfigurationValidator
- * @uses \OCA\OpenRegister\Mcp\BuiltIn\DerivedToolDefinition
- * @uses \OCA\OpenRegister\Mcp\BuiltIn\SchemaDerivedToolProvider
- * @uses \OCA\OpenRegister\Mcp\BuiltIn\SchemaDerivedToolServices
  */
+#[CoversClass(\OCA\OpenRegister\Mcp\McpProviderDiscovery::class)]
+#[UsesClass(\OCA\OpenRegister\Mcp\AttributeToolScanner::class)]
+#[UsesClass(\OCA\OpenRegister\Mcp\Attribute\McpTool::class)]
+#[UsesClass(\OCA\OpenRegister\Mcp\BuiltIn\AttributeToolProvider::class)]
+#[UsesClass(\OCA\OpenRegister\Mcp\McpDiscoveryRun::class)]
+#[UsesClass(\OCA\OpenRegister\Mcp\McpLeafApp::class)]
+#[UsesClass(\OCA\OpenRegister\Mcp\MethodScanRun::class)]
+#[UsesClass(\OCA\OpenRegister\Mcp\ReflectionJsonType::class)]
+#[UsesClass(\OCA\OpenRegister\Mcp\ToolDeclarationCheck::class)]
+#[UsesClass(\OCA\OpenRegister\Mcp\ToolDescriptorExtras::class)]
+#[UsesClass(\OCA\OpenRegister\Mcp\ToolDocblock::class)]
+#[UsesClass(\OCA\OpenRegister\Mcp\ToolScanSubject::class)]
+#[UsesClass(\OCA\OpenRegister\Db\Schema::class)]
+#[UsesClass(\OCA\OpenRegister\Db\Schema\ConfigurationEntryRules::class)]
+#[UsesClass(\OCA\OpenRegister\Db\Schema\ConfigurationValidator::class)]
+#[UsesClass(\OCA\OpenRegister\Mcp\BuiltIn\DerivedToolDefinition::class)]
+#[UsesClass(\OCA\OpenRegister\Mcp\BuiltIn\SchemaDerivedToolProvider::class)]
+#[UsesClass(\OCA\OpenRegister\Mcp\BuiltIn\SchemaDerivedToolServices::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Mcp\ToolDescriptorBuilder::class)]
 class McpProviderDiscoveryAttributeCharacterisationTest extends TestCase
 {
 

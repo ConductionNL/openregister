@@ -62,6 +62,8 @@ interface ContextEntryWriterInterface
 	 * @spec openspec/specs/public-access-links/spec.md#requirement-a-revoked-or-expired-link-answers-404-and-every-use-is-recorded-req-abl-003
 	 *
 	 * @SuppressWarnings(PHPMD.StaticAccess)
+	 *
+	 * @deprecated Since this release; removed in the next major. Call AuditTrailMapper::recordObjectEvent() with an ObjectAuditEvent instead.
 	 */
 	public function createAuditTrailEntry(
 		ObjectEntity $object, string $action, array $context = [], ?string $actorId = null, ?string $actorName = null,

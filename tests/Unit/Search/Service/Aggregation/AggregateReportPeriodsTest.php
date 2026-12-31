@@ -20,16 +20,17 @@ declare(strict_types=1);
 
 namespace OCA\OpenRegister\Tests\Unit\Search\Service\Aggregation;
 
+use PHPUnit\Framework\Attributes\DataProvider;
 use DateTimeImmutable;
 use DateTimeZone;
 use InvalidArgumentException;
 use OCA\OpenRegister\Search\Service\Aggregation\AggregateReportPeriods;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 
-/**
- * @covers \OCA\OpenRegister\Search\Service\Aggregation\AggregateReportPeriods
- * @uses   \OCA\OpenRegister\Search\Service\Aggregation\AggregationQuery
- */
+#[CoversClass(\OCA\OpenRegister\Search\Service\Aggregation\AggregateReportPeriods::class)]
+#[UsesClass(\OCA\OpenRegister\Search\Service\Aggregation\AggregationQuery::class)]
 class AggregateReportPeriodsTest extends TestCase {
 	public function testMissingMonthsAreFilledWithZeroInTimeOrder(): void {
 		$filled = AggregateReportPeriods::fillGaps(
@@ -255,9 +256,7 @@ class AggregateReportPeriodsTest extends TestCase {
 		];
 	}//end gapSteps()
 
-	/**
-	 * @dataProvider gapSteps
-	 */
+	#[DataProvider('gapSteps')]
 	public function testTheDefaultRangeStepsOneBucketPerGap(string $gap, string $from, string $to): void {
 		$range = AggregateReportPeriods::defaultRange(gap: $gap, now: new DateTimeImmutable('2026-05-14T10:30:15Z'));
 

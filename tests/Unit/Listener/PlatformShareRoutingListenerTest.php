@@ -38,27 +38,27 @@ use OCP\Files\Folder;
 use OCP\IRequest;
 use OCP\Share\Events\BeforeShareCreatedEvent;
 use OCP\Share\IShare;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 
-/**
- * @covers \OCA\OpenRegister\Listener\PlatformShareRoutingListener
- * @uses   \OCA\OpenRegister\Service\Sharing\PlatformShareGate
- * @uses   \OCA\OpenRegister\Service\Sharing\PlatformShareObjects
- * @uses   \OCA\OpenRegister\Service\Sharing\PlatformSharePermissions
- * @uses   \OCA\OpenRegister\Db\ObjectEntity
- * @uses   \OCA\OpenRegister\Db\Schema
- * @uses   \OCA\OpenRegister\Db\Schema\AnnotationVocabulary
- * @uses   \OCA\OpenRegister\Db\Schema\ConfigurationEntryRules
- * @uses   \OCA\OpenRegister\Db\Schema\ConfigurationValidator
- * @uses   \OCA\OpenRegister\Db\Schema\ConfigurationValueRules
- * @uses   \OCA\OpenRegister\Db\Schema\LinkedTypesRule
- * @uses   \OCA\OpenRegister\Db\Schema\VocabularyEntries
- * @uses   \OCA\OpenRegister\Db\Schema\WriteOnlyPathsDeclaration
- * @uses   \OCA\OpenRegister\Service\Calendar\ObjectDateDeclaration
- * @uses   \OCA\OpenRegister\Service\Calendar\CalendarDateDeclarationCheck
- */
+#[CoversClass(\OCA\OpenRegister\Listener\PlatformShareRoutingListener::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Sharing\PlatformShareGate::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Sharing\PlatformShareObjects::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Sharing\PlatformSharePermissions::class)]
+#[UsesClass(\OCA\OpenRegister\Db\ObjectEntity::class)]
+#[UsesClass(\OCA\OpenRegister\Db\Schema::class)]
+#[UsesClass(\OCA\OpenRegister\Db\Schema\AnnotationVocabulary::class)]
+#[UsesClass(\OCA\OpenRegister\Db\Schema\ConfigurationEntryRules::class)]
+#[UsesClass(\OCA\OpenRegister\Db\Schema\ConfigurationValidator::class)]
+#[UsesClass(\OCA\OpenRegister\Db\Schema\ConfigurationValueRules::class)]
+#[UsesClass(\OCA\OpenRegister\Db\Schema\LinkedTypesRule::class)]
+#[UsesClass(\OCA\OpenRegister\Db\Schema\VocabularyEntries::class)]
+#[UsesClass(\OCA\OpenRegister\Db\Schema\WriteOnlyPathsDeclaration::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Calendar\ObjectDateDeclaration::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Calendar\CalendarDateDeclarationCheck::class)]
 final class PlatformShareRoutingListenerTest extends TestCase {
 
 	private const UUID = '710d44a4-0000-4000-8000-000000000002';

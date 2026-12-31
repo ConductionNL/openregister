@@ -13,15 +13,15 @@ declare(strict_types=1);
 namespace OCA\OpenRegister\Tests\Unit\Middleware;
 
 use OCA\OpenRegister\Middleware\ProblemDetailsMiddleware;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 use ReflectionMethod;
 
 /**
  * The titles ProblemDetailsMiddleware reads from problem-titles.json: one HTTP
  * reason phrase per error status, keyed by the status as an integer.
- *
- * @covers \OCA\OpenRegister\Middleware\ProblemDetailsMiddleware
  */
+#[CoversClass(\OCA\OpenRegister\Middleware\ProblemDetailsMiddleware::class)]
 class ProblemTitlesFileTest extends TestCase {
 
 	/**

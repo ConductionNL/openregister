@@ -24,14 +24,14 @@ use OCA\OpenRegister\Db\ObjectRelation;
 use OCA\OpenRegister\Db\ObjectRelationMapper;
 use OCA\OpenRegister\Tests\Support\MigratedSqliteDatabase;
 use OCP\AppFramework\Db\DoesNotExistException;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 
-/**
- * @covers \OCA\OpenRegister\Db\ObjectRelationMapper
- * @uses \OCA\OpenRegister\Db\ObjectRelation
- * @uses \OCA\OpenRegister\AppInfo\ClassAliasMap
- * @uses \OCA\OpenRegister\Db\HydrationKey
- */
+#[CoversClass(\OCA\OpenRegister\Db\ObjectRelationMapper::class)]
+#[UsesClass(\OCA\OpenRegister\Db\ObjectRelation::class)]
+#[UsesClass(\OCA\OpenRegister\AppInfo\ClassAliasMap::class)]
+#[UsesClass(\OCA\OpenRegister\Db\HydrationKey::class)]
 class ObjectRelationMapperMigratedTest extends TestCase {
 
 	private ObjectRelationMapper $mapper;

@@ -36,24 +36,23 @@ use OCA\OpenRegister\Db\Register;
 use OCA\OpenRegister\Db\RegisterMapper;
 use OCA\OpenRegister\Db\Schema;
 use OCA\OpenRegister\Db\SchemaMapper;
-use OCA\OpenRegister\Db\Verwerkingsactiviteit;
-use OCA\OpenRegister\Db\VerwerkingsactiviteitMapper;
+use OCA\OpenRegister\Db\ProcessingActivity;
+use OCA\OpenRegister\Db\ProcessingActivityMapper;
 use OCA\OpenRegister\Service\AvgRetentionService;
 use OCP\DB\QueryBuilder\IQueryBuilder;
 use OCP\IDBConnection;
+use PHPUnit\Framework\Attributes\Group;
 use PHPUnit\Framework\TestCase;
 use Symfony\Component\Uid\Uuid;
 
-/**
- * @group DB
- */
+#[Group('DB')]
 class AvgRetentionServiceIntegrationTest extends TestCase {
 
 	private AvgRetentionService $service;
 
 	private IDBConnection $db;
 
-	private VerwerkingsactiviteitMapper $vrwMapper;
+	private ProcessingActivityMapper $vrwMapper;
 
 	private RegisterMapper $registerMapper;
 
@@ -87,7 +86,7 @@ class AvgRetentionServiceIntegrationTest extends TestCase {
 		parent::setUp();
 		$this->service = \OC::$server->get(AvgRetentionService::class);
 		$this->db = \OC::$server->get(IDBConnection::class);
-		$this->vrwMapper = \OC::$server->get(VerwerkingsactiviteitMapper::class);
+		$this->vrwMapper = \OC::$server->get(ProcessingActivityMapper::class);
 		$this->registerMapper = \OC::$server->get(RegisterMapper::class);
 		$this->schemaMapper = \OC::$server->get(SchemaMapper::class);
 		$this->objectMapper = \OC::$server->get(MagicMapper::class);
@@ -109,7 +108,7 @@ class AvgRetentionServiceIntegrationTest extends TestCase {
 		foreach ($this->insertedActivityUuids as $uuid) {
 			try {
 				$qb = $this->db->getQueryBuilder();
-				$qb->delete('openregister_verwerkingsactiviteiten')
+				$qb->delete('openregister_processing_activities')
 					->where($qb->expr()->eq('uuid', $qb->createNamedParameter($uuid)));
 				$qb->executeStatement();
 			} catch (\Throwable) {
@@ -269,8 +268,8 @@ class AvgRetentionServiceIntegrationTest extends TestCase {
 		return null;
 	}//end findActivityInSummary()
 
-	private function makeActivity(string $name, ?string $retentionPeriod): Verwerkingsactiviteit {
-		$entity = new Verwerkingsactiviteit();
+	private function makeActivity(string $name, ?string $retentionPeriod): ProcessingActivity {
+		$entity = new ProcessingActivity();
 		$entity->setName($name . '-' . uniqid());
 		$entity->setPurpose('phpunit retention purpose');
 		$entity->setLegalBasis('public_task');

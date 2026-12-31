@@ -26,17 +26,17 @@ use OCA\OpenRegister\Service\Gdpr\Erasure\ErasureProtectionResolver;
 use OCA\OpenRegister\Service\Gdpr\Seam\ProviderFallback;
 use OCA\OpenRegister\Service\Gdpr\Seam\ProviderSet;
 use OCA\OpenRegister\Service\RetentionServiceInterface;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 use RuntimeException;
 use stdClass;
 
-/**
- * @covers \OCA\OpenRegister\Service\Gdpr\Erasure\ErasureProtectionResolver
- * @covers \OCA\OpenRegister\Service\Gdpr\Seam\ProviderSet
- * @uses \OCA\OpenRegister\Db\ObjectEntity
- * @uses \OCA\OpenRegister\Service\Gdpr\Seam\ProviderFallback
- */
+#[CoversClass(\OCA\OpenRegister\Service\Gdpr\Erasure\ErasureProtectionResolver::class)]
+#[CoversClass(\OCA\OpenRegister\Service\Gdpr\Seam\ProviderSet::class)]
+#[UsesClass(\OCA\OpenRegister\Db\ObjectEntity::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Gdpr\Seam\ProviderFallback::class)]
 final class ErasureHoldAndProviderSetTest extends TestCase {
 
 	private function resolver(?array $refusal, ?string $immutable, ?LoggerInterface $logger = null): ErasureProtectionResolver {

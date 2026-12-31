@@ -1,4 +1,4 @@
-/*
+/*!
  * SPDX-FileCopyrightText: 2026 Conduction B.V.
  * SPDX-License-Identifier: EUPL-1.2
  *
@@ -27,6 +27,7 @@
  * cleanly when the shared auth storageState or the required fixtures are
  * absent. All ids are safe placeholders — never real subject data.
  */
+
 import { expect, request as playwrightRequest, test } from '@playwright/test'
 import * as fs from 'fs'
 import * as path from 'path'

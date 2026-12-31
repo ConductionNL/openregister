@@ -29,7 +29,7 @@
  *
  * @link https://www.OpenRegister.app
  *
- * @spec openspec/changes/reimport-real-register-configuration/specs/register-descriptor-admin/spec.md
+ * @spec openspec/specs/register-descriptor-admin/spec.md
  */
 
 declare(strict_types=1);
@@ -43,7 +43,7 @@ namespace OCA\OpenRegister\Service\ShippedBaseline;
  * re-import that opens the decision and the guard deep in the import stack
  * that reads it hold the same one.
  *
- * @spec openspec/changes/reimport-real-register-configuration/specs/register-descriptor-admin/spec.md
+ * @spec openspec/specs/register-descriptor-admin/spec.md
  */
 class ShippedAuthorizationDecision {
 
@@ -69,7 +69,7 @@ class ShippedAuthorizationDecision {
 	 *
 	 * @return mixed What the operation returns.
 	 *
-	 * @spec openspec/changes/reimport-real-register-configuration/specs/register-descriptor-admin/spec.md
+	 * @spec openspec/specs/register-descriptor-admin/spec.md
 	 */
 	public function run(string $via, callable $operation): mixed {
 		$previous       = $this->via;
@@ -88,7 +88,7 @@ class ShippedAuthorizationDecision {
 	 *
 	 * @return string|null The source of the decision, or null when none is in effect.
 	 *
-	 * @spec openspec/changes/reimport-real-register-configuration/specs/register-descriptor-admin/spec.md
+	 * @spec openspec/specs/register-descriptor-admin/spec.md
 	 */
 	public function via(): ?string {
 		return $this->via;
@@ -102,7 +102,7 @@ class ShippedAuthorizationDecision {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/reimport-real-register-configuration/specs/register-descriptor-admin/spec.md
+	 * @spec openspec/specs/register-descriptor-admin/spec.md
 	 */
 	public function noteReplaced(string $slug, array $roots): void {
 		foreach ($roots as $root) {
@@ -115,7 +115,7 @@ class ShippedAuthorizationDecision {
 	 *
 	 * @return array<int, array{schema: string, path: string}> Schema slug and block root, per replaced block.
 	 *
-	 * @spec openspec/changes/reimport-real-register-configuration/specs/register-descriptor-admin/spec.md
+	 * @spec openspec/specs/register-descriptor-admin/spec.md
 	 */
 	public function replaced(): array {
 		return $this->replaced;

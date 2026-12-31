@@ -25,13 +25,13 @@ use OCA\OpenRegister\Db\DelegationGrant;
 use OCA\OpenRegister\Db\DelegationGrantMapper;
 use OCA\OpenRegister\Tests\Support\MigratedSqliteDatabase;
 use OCP\AppFramework\Db\DoesNotExistException;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 
-/**
- * @covers \OCA\OpenRegister\Db\DelegationGrantMapper
- * @uses \OCA\OpenRegister\Db\DelegationGrant
- * @uses \OCA\OpenRegister\AppInfo\ClassAliasMap
- */
+#[CoversClass(\OCA\OpenRegister\Db\DelegationGrantMapper::class)]
+#[UsesClass(\OCA\OpenRegister\Db\DelegationGrant::class)]
+#[UsesClass(\OCA\OpenRegister\AppInfo\ClassAliasMap::class)]
 class DelegationGrantMapperMigratedTest extends TestCase {
 
 	private DelegationGrantMapper $mapper;

@@ -24,10 +24,8 @@ namespace OCA\OpenRegister\Search\Service\Reporting;
 
 use InvalidArgumentException;
 use LengthException;
-use OCA\OpenRegister\Exception\NotAuthorizedException;
-use OCA\OpenRegister\Kernel\Contracts\ReadableAuditTrailInterface;
 use OCA\OpenRegister\Search\Service\Aggregation\AggregateReportPeriods;
-use OCP\IUserSession;
+use OCA\OpenRegister\Search\Service\Aggregation\AggregationQuery;
 
 /**
  * A total, grouped or series section whose template's `dataSource.type` is
@@ -48,19 +46,19 @@ class ReportAuditTrailCounts {
 	 *
 	 * @var array<int, string>
 	 */
-	public const GROUP_FIELDS = ['action', 'user', 'userName', 'register', 'schema', 'object', 'objectUuid', 'cause'];
+	public const GROUP_FIELDS = ['action', 'user', 'userName', 'register', 'schema', 'object', 'objectUuid', 'cause', 'purpose'];
 
 	/**
 	 * Constructor.
 	 *
-	 * @param ReadableAuditTrailInterface $trail       The audit trail as far as a user may read it.
-	 * @param ReportAuditTrailScope       $scope       Turns the source's register and schema into the ids the trail stores.
-	 * @param IUserSession                $userSession Whose rights the count runs with.
+	 * @param ReportAuditTrailReader       $reader  The audit trail as the signed-in user may read it.
+	 * @param ReportAuditTrailScope        $scope   Turns the source's register and schema into the ids the trail stores.
+	 * @param ReportAuditTrailEntries|null $entries Lists the entries of an `entries` section; without it the objects stay unnamed.
 	 */
 	public function __construct(
-		private readonly ReadableAuditTrailInterface $trail,
+		private readonly ReportAuditTrailReader $reader,
 		private readonly ReportAuditTrailScope $scope,
-		private readonly IUserSession $userSession,
+		private readonly ?ReportAuditTrailEntries $entries = null,
 	) {
 	}//end __construct()
 
@@ -73,16 +71,41 @@ class ReportAuditTrailCounts {
 	 *
 	 * @throws InvalidArgumentException When the section type, a filter or the grouping field is not one the trail has,
 	 *                                  or the trail is too long to count over this period and filters.
-	 * @throws NotAuthorizedException When nobody is signed in.
+	 * @throws \OCA\OpenRegister\Exception\NotAuthorizedException When nobody is signed in.
 	 * @throws \RuntimeException When the named register or schema does not exist.
 	 *
 	 * @spec openspec/changes/report-audit-trail-source/specs/rapportage-bi-export/spec.md#requirement-a-report-template-can-count-the-audit-trail
 	 */
 	public function data(ReportSectionRun $run): array {
+		if ($run->type() === 'entries') {
+			return $this->listed(run: $run);
+		}
+
 		$counts = $this->counted(run: $run, key: $this->keyOf(run: $run));
 
 		return ['groups' => $this->groups(run: $run, counts: $counts)];
 	}//end data()
+
+	/**
+	 * An `entries` section: the readable entries of the period, one row each.
+	 *
+	 * @param ReportSectionRun $run The section, its source and the period.
+	 *
+	 * @return array{groups: array<int, mixed>, table: array{columns: array<int, string>, rows: array<int, array<int, string>>}}
+	 *
+	 * @throws InvalidArgumentException When a column is not one the trail carries, or the trail is too long for this period.
+	 *
+	 * @spec openspec/changes/report-audit-trail-entries/specs/rapportage-bi-export/spec.md#requirement-a-report-template-can-list-audit-trail-entries
+	 */
+	private function listed(ReportSectionRun $run): array {
+		$list    = ($this->entries ?? new ReportAuditTrailEntries());
+		$columns = $list->columns(section: $run->section);
+		try {
+			return $list->table(columns: $columns, entries: $this->reader->readable(filters: $this->filters(run: $run)));
+		} catch (LengthException $e) {
+			throw new InvalidArgumentException($e->getMessage(), 0, $e);
+		}
+	}//end listed()
 
 	/**
 	 * The readable entries of the section's scope, counted per key.
@@ -93,12 +116,12 @@ class ReportAuditTrailCounts {
 	 * @return array<int|string, int>
 	 *
 	 * @throws InvalidArgumentException When a filter is unknown or the trail is too long to count.
-	 * @throws NotAuthorizedException When nobody is signed in.
+	 * @throws \OCA\OpenRegister\Exception\NotAuthorizedException When nobody is signed in.
 	 */
 	private function counted(ReportSectionRun $run, callable $key): array {
 		$counts = [];
 		try {
-			foreach ($this->trail->readable(userId: $this->userId(), filters: $this->filters(run: $run)) as $entry) {
+			foreach ($this->reader->readable(filters: $this->filters(run: $run)) as $entry) {
 				$value = $key($entry);
 				$counts[$value] = (($counts[$value] ?? 0) + 1);
 			}
@@ -146,12 +169,42 @@ class ReportAuditTrailCounts {
 		$field = (string)($run->section['groupBy'] ?? '');
 		if ($run->type() !== 'grouped' || in_array(needle: $field, haystack: self::GROUP_FIELDS, strict: true) === false) {
 			throw new InvalidArgumentException(
-				sprintf('An audit trail section MUST be total, series or grouped by one of: %s', implode(', ', self::GROUP_FIELDS))
+				sprintf('An audit trail section MUST be total, series, entries or grouped by one of: %s', implode(', ', self::GROUP_FIELDS))
 			);
+		}
+
+		if ($field === 'purpose') {
+			return static fn (array $entry): string => self::purposeOf(entry: $entry);
 		}
 
 		return static fn (array $entry): string => (string)($entry[$field] ?? '');
 	}//end groupKey()
+
+	/**
+	 * The purpose an entry was written under, or `null` when nobody declared one.
+	 *
+	 * The entry carries the sealed copy in its result summary; the purpose column is the indexed
+	 * projection of that value and stays outside the entry's canonical form. An unattributed entry
+	 * counts under the key `null` instead of being left out, so the report cannot say that
+	 * doelbinding is complete when it is not.
+	 *
+	 * @param array<string, mixed> $entry A readable audit trail entry.
+	 *
+	 * @return string The purpose code, or `null`.
+	 */
+	private static function purposeOf(array $entry): string {
+		$purpose = ($entry['purpose'] ?? null);
+		$summary = ($entry['resultSummary'] ?? null);
+		if ($purpose === null && is_array($summary) === true) {
+			$purpose = ($summary['purpose'] ?? null);
+		}
+
+		if (is_string($purpose) === true && $purpose !== '') {
+			return $purpose;
+		}
+
+		return 'null';
+	}//end purposeOf()
 
 	/**
 	 * The groups a section answers with, from the counts per key.
@@ -191,7 +244,8 @@ class ReportAuditTrailCounts {
 	}//end series()
 
 	/**
-	 * A grouped section's rows: largest first, then by key, with the listed rows kept.
+	 * A grouped section's rows: largest first, then by key, with the listed rows kept,
+	 * then ordered and cut as the section asks.
 	 *
 	 * @param ReportSectionRun       $run    The section.
 	 * @param array<int|string, int> $counts The entries per group.
@@ -199,19 +253,31 @@ class ReportAuditTrailCounts {
 	 * @return array<int, array<string, mixed>>
 	 */
 	private function ranked(ReportSectionRun $run, array $counts): array {
-		$groups = [];
-		foreach ($counts as $key => $value) {
-			$groups[] = ['key' => (string)$key, 'value' => $value];
-		}
-
 		// Largest first, then by key, so a report reads the same on every render.
-		usort(
-			$groups,
-			static fn (array $left, array $right): int => [$right['value'], $left['key']] <=> [$left['value'], $right['key']]
-		);
+		$groups = (new ReportRankedGroups())->fromCounts(counts: $counts);
 
-		return (new ReportSectionRows())->withListedRows(groups: $groups, rows: ($run->section['rows'] ?? []));
+		return self::shaped(run: $run, groups: $groups);
 	}//end ranked()
+
+	/**
+	 * The groups with the listed rows kept, then ordered and cut; without `other` the trail keeps only the `limit` largest groups.
+	 *
+	 * @param ReportSectionRun                 $run    The section.
+	 * @param array<int, array<string, mixed>> $groups The groups, largest first, then by key.
+	 *
+	 * @return array<int, array<string, mixed>>
+	 *
+	 * @throws InvalidArgumentException When `limit` or another ordering option is malformed.
+	 *
+	 * @spec openspec/changes/report-audit-trail-entries/specs/rapportage-bi-export/spec.md#requirement-a-grouped-section-can-keep-its-largest-groups
+	 */
+	private static function shaped(ReportSectionRun $run, array $groups): array {
+		$section = ['metric' => AggregationQuery::METRIC_COUNT] + $run->section + ['other' => false];
+		$rows    = new ReportSectionRows();
+		$rows->assertRanking(section: $section, index: (string)($run->section['title'] ?? 'audit trail'));
+
+		return $rows->shaped(groups: $groups, section: $section);
+	}//end shaped()
 
 	/**
 	 * The column filters of the walk: register, schema, the section's filters and the period.
@@ -236,20 +302,4 @@ class ReportAuditTrailCounts {
 
 		return $filters;
 	}//end filters()
-
-	/**
-	 * The signed-in user's id.
-	 *
-	 * @return string
-	 *
-	 * @throws NotAuthorizedException When nobody is signed in.
-	 */
-	private function userId(): string {
-		$user = $this->userSession->getUser();
-		if ($user === null) {
-			throw new NotAuthorizedException(message: 'You may not render this report template.');
-		}
-
-		return $user->getUID();
-	}//end userId()
 }//end class

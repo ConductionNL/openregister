@@ -25,12 +25,11 @@ namespace OCA\OpenRegister\Tests\Unit\Service\Settings;
 use InvalidArgumentException;
 use OCA\OpenRegister\Kernel\Contracts\Processes\ReviewPolicySettingsInterface;
 use OCA\OpenRegister\Service\Settings\ReviewDefaultSetting;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Container\ContainerInterface;
 
-/**
- * @covers \OCA\OpenRegister\Service\Settings\ReviewDefaultSetting
- */
+#[CoversClass(\OCA\OpenRegister\Service\Settings\ReviewDefaultSetting::class)]
 final class ReviewDefaultSettingTest extends TestCase {
 
 	/**

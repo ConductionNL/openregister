@@ -26,6 +26,8 @@ use DateTime;
 use OCA\OpenRegister\Db\FlowRun;
 use OCA\OpenRegister\Service\Flow\ConsentWait;
 use OCA\OpenRegister\Service\Flow\FlowConsentParking;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use ReflectionClass;
 use ReflectionMethod;
@@ -33,11 +35,10 @@ use ReflectionMethod;
 /**
  * A run that cannot say when it was parked is never expired: failing it would
  * turn a bookkeeping gap into a refusal nobody gave.
- *
- * @covers \OCA\OpenRegister\Service\Flow\FlowConsentParking
- * @uses   \OCA\OpenRegister\Db\FlowRun
- * @uses   \OCA\OpenRegister\Service\Flow\ConsentWait
  */
+#[CoversClass(\OCA\OpenRegister\Service\Flow\FlowConsentParking::class)]
+#[UsesClass(\OCA\OpenRegister\Db\FlowRun::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Flow\ConsentWait::class)]
 class FlowConsentParkingParkedAtTest extends TestCase {
 
 	/**

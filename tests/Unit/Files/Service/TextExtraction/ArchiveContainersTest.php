@@ -9,6 +9,7 @@ namespace OCA\OpenRegister\Tests\Unit\Files\Service\TextExtraction;
 
 use OCA\OpenRegister\Files\Service\TextExtraction\ArchiveContainers;
 use OCA\OpenRegister\Tests\Support\FunctionShadow;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 use ZipArchive;
 
@@ -19,10 +20,11 @@ use ZipArchive;
  * the inner archive. Closing removes every temporary copy, and a member that cannot be opened
  * leaves none behind.
  *
- * @covers \OCA\OpenRegister\Files\Service\TextExtraction\ArchiveContainers
  *
  * @spec openspec/changes/unit-test-coverage/tasks.md
  */
+#[CoversClass(\OCA\OpenRegister\Files\Service\TextExtraction\ArchiveContainers::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\AppInfo\ClassAliasMap::class)]
 class ArchiveContainersTest extends TestCase {
 
 	/**

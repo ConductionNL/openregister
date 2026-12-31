@@ -36,20 +36,19 @@ use OCA\OpenRegister\Service\Flow\FlowSuspension;
 use OCA\OpenRegister\Service\Flow\Nodes\WaitNode;
 use OCP\IL10N;
 use OCP\IURLGenerator;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 
-/**
- * @covers \OCA\OpenRegister\Service\Flow\Nodes\WaitNode
- *
- * @uses \OCA\OpenRegister\Service\Flow\FlowNodeResumeState
- * @uses \OCA\OpenRegister\Service\Flow\FlowResumeState
- * @uses \OCA\OpenRegister\Service\Flow\FlowSuspension
- * @uses \OCA\OpenRegister\Service\Flow\FlowNodeCall
- * @uses \OCA\OpenRegister\Service\Flow\Nodes\LogicNodeBase
- * @uses \OCA\OpenRegister\Service\Flow\FlowValueTemplate
- * @uses \OCA\OpenRegister\Service\Flow\FlowItems
- * @uses \OCA\OpenRegister\Service\Flow\FlowValueRenderer
- */
+#[CoversClass(\OCA\OpenRegister\Service\Flow\Nodes\WaitNode::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Flow\FlowNodeResumeState::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Flow\FlowResumeState::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Flow\FlowSuspension::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Flow\FlowNodeCall::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Flow\Nodes\LogicNodeBase::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Flow\FlowValueTemplate::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Flow\FlowItems::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Flow\FlowValueRenderer::class)]
 final class WaitNodeTest extends TestCase {
 
 	/**
@@ -141,6 +140,44 @@ final class WaitNodeTest extends TestCase {
 		);
 
 	}//end testResumingPassesItemsThrough()
+
+	/**
+	 * A wait of one hour suspends on its first pass with a resume time an hour ahead.
+	 *
+	 * @spec openspec/specs/flow-expressions/spec.md#requirement-wait-suspends-the-run-and-resumes-cleanly-req-fx-006
+	 *
+	 * @return void
+	 */
+	public function testTheSuspensionCarriesWhenToResume(): void {
+		$before = time();
+		try {
+			$this->node->execute(new FlowNodeCall(items: [['json' => ['a' => 1]]], config: ['for' => '1 hour'], context: []));
+			$this->fail('a wait of one hour did not suspend the run');
+		} catch (FlowSuspension $suspension) {
+			$resumeAt = $suspension->getResumeAt();
+			$this->assertNotNull($resumeAt);
+			$this->assertGreaterThanOrEqual($before + 3600, $resumeAt->getTimestamp());
+			$this->assertLessThanOrEqual(time() + 3600, $resumeAt->getTimestamp());
+		}
+
+	}//end testTheSuspensionCarriesWhenToResume()
+
+	/**
+	 * The same one-hour wait, re-entered while resuming, returns its items unchanged instead of waiting again.
+	 *
+	 * @spec openspec/specs/flow-expressions/spec.md#requirement-wait-suspends-the-run-and-resumes-cleanly-req-fx-006
+	 *
+	 * @return void
+	 */
+	public function testResumingPassesItemsThroughRatherThanWaitingAgain(): void {
+		$items = [['json' => ['a' => 1], 'binary' => ['f' => ['name' => 'x.txt']]], ['json' => ['a' => 2]]];
+
+		$this->assertSame(
+			$items,
+			$this->node->execute(new FlowNodeCall(items: $items, config: ['for' => '1 hour'], context: ['resuming' => true]))
+		);
+
+	}//end testResumingPassesItemsThroughRatherThanWaitingAgain()
 
 	/**
 	 * A SECOND wait node in a resumed walk still waits.
