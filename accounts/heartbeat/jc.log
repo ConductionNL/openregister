@@ -2133,3 +2133,5 @@ pat-check jc as=juanclaude-conduction expected=juanclaude-conduction pat=present
 - 2026-12-31T09:02:43Z jc-4 run-end 24m reason:other: stopped early, long gh/queue calls; two stories built and PRs open stories:ConductionNL/thematiq#4518,ConductionNL/shillinq#5335
 2026-12-31T09:07:23Z jc-7 start pat-check jc as=juanclaude-conduction expected=juanclaude-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
 2026-12-31T09:15:33Z jc-8 start pat-check jc as=juanclaude-conduction expected=juanclaude-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+2026-12-31T09:56:21Z jc-8 end ConductionNL/openregister#16959 slices PR 23053 23056 23060 23064 23067 23069 23070; reviews: launchpad#5332 APPROVE, learniq#4506 APPROVE, learniq#4505 APPROVE, larpinq#1723 APPROVE (promo), shillinq#5368 APPROVE
+- 2026-12-31T09:56:21Z jc-8 run-end 42m reason:other: 45-minute window used after seven slices and five reviews stories:ConductionNL/openregister#16959,ConductionNL/launchpad#5332,ConductionNL/learniq#4506,ConductionNL/learniq#4505,ConductionNL/larpinq#1723,ConductionNL/shillinq#5368
