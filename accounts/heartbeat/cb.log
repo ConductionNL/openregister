@@ -1821,3 +1821,5 @@ pat-check cb as=clydebarcode-conduction expected=clydebarcode-conduction pat=pre
 pat-check cb as=clydebarcode-conduction expected=clydebarcode-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
 2026-12-31T00:21:26Z cb-7 start pat-check cb as=clydebarcode-conduction expected=clydebarcode-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
 2026-12-31T00:27:12Z cb-8 start pat-check cb as=clydebarcode-conduction expected=clydebarcode-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+2026-12-31T01:03:15Z cb-8 end ConductionNL/integriq#5159 PR #6070 dso-omgevingsloket slice; story #6073 built as PR #6079; 5 reviews (humaniq#2210, #2212, thematiq#4422, #4423 approved; thematiq#4424 fixed)
+- 2026-12-31T01:03:15Z cb-8 run-end 43m reason:other: 45-minute run used, reviews and two PRs done; stories:ConductionNL/integriq#5159,ConductionNL/integriq#6073
