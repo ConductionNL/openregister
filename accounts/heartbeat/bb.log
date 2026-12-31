@@ -3052,6 +3052,9 @@ pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=prese
 - 2026-12-31T10:51:57Z bb-8 run-end 42m reason:other: 45-minute run used stories:ConductionNL/thematiq#4061
 2026-12-31T10:45:22Z bb-1 start
 pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+2026-12-31T11:11:31Z bb-8 note: the run-end line at 10:51 was written early by a misread clock; the run went on
+2026-12-31T11:11:31Z bb-8 end ConductionNL/thematiq#4061 PR thematiq#4590 (copy centred) and branch feature/4061/signin-eyebrow (eyebrow, trust line, emblem, footer; PR after #4590); new story thematiq#4592 (SSO placement, needs-ruben); reviewed openregister#23073, integriq#6183, pipelinq#6738 (approve)
+- 2026-12-31T11:11:31Z bb-8 run-end 41m reason:other: 45-minute run used, review queue listing timed out stories:ConductionNL/thematiq#4061,ConductionNL/thematiq#4592
 2026-12-31T10:56:23Z bb-3 start
 pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
 2026-12-31T11:08:21Z bb-3 end review-denied learniq#4525 post refused by auto mode, claim released
