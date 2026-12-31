@@ -79,6 +79,18 @@ final class MockImportTarget
 			return null;
 		}
 
+		return ['registers' => $registers] + $this->resolveSchemas(data: $data, registers: $registers);
+	}//end resolve()
+
+	/**
+	 * The schemas the configuration names that the registers hold, and the slugs they do not.
+	 *
+	 * @param array $data      The configuration.
+	 * @param array $registers The existing registers.
+	 *
+	 * @return array{schemas: array, missing: list<string>} The schemas by slug, and the missing slugs.
+	 */
+	private function resolveSchemas(array $data, array $registers): array {
 		$schemas = [];
 		$missing = [];
 		foreach ($this->schemaSlugs(data: $data) as $slug) {
@@ -91,8 +103,8 @@ final class MockImportTarget
 			$schemas[$slug] = $schema;
 		}
 
-		return ['registers' => $registers, 'schemas' => $schemas, 'missing' => $missing];
-	}//end resolve()
+		return ['schemas' => $schemas, 'missing' => $missing];
+	}//end resolveSchemas()
 
 	/**
 	 * The configuration without the objects of schemas the registers do not hold, and how many were left out.

@@ -894,7 +894,7 @@ class ObjectWriteNode extends ObjectNodeBase implements IFlowNode, ObjectWriteNo
 	private function deleteItem(ObjectWritePlan $plan, ObjectWriteItem $item): array {
 		$out = $this->executeDelete(item: $item, plan: $plan);
 		$plan->counts['deleted'] += $this->confirmedDelete(item: $out, config: $plan->config);
-		$this->decideDelete(item: $item, output: $out, plan: $plan);
+		$this->decideDelete(item: $item, record: $this->writtenRecord(item: $out, config: $plan->config));
 
 		return $plan->sync->withOutcome(output: $out, item: $item);
 	}//end deleteItem()
@@ -933,15 +933,16 @@ class ObjectWriteNode extends ObjectNodeBase implements IFlowNode, ObjectWriteNo
 			return $plan->failedItem(item: $item, exception: $exception);
 		}
 
-		return $this->savedItem(plan: $plan, item: $item, saved: $saved);
+		$item->writtenUuid = (string)$saved->getUuid();
+		$item->written     = $this->writtenJson(saved: $saved, plan: $plan);
+		return $this->savedItem(plan: $plan, item: $item);
 	}//end saveItem()
 
 	/**
 	 * The output item of a saved (or unchanged) object, counted and with its outcome.
 	 *
-	 * @param ObjectWritePlan $plan  The step's resolved plan.
-	 * @param ObjectWriteItem $item  The item.
-	 * @param ObjectEntity    $saved The written object, or the matched one when it is unchanged.
+	 * @param ObjectWritePlan $plan The step's resolved plan.
+	 * @param ObjectWriteItem $item The item, with the record the write left in `written`.
 	 *
 	 * @return array The output item.
 	 *
@@ -949,15 +950,14 @@ class ObjectWriteNode extends ObjectNodeBase implements IFlowNode, ObjectWriteNo
 	 *
 	 * @SuppressWarnings(PHPMD.StaticAccess) FlowItems is a stateless helper over its arguments; there is nothing to inject.
 	 */
-	private function savedItem(ObjectWritePlan $plan, ObjectWriteItem $item, ObjectEntity $saved): array {
+	private function savedItem(ObjectWritePlan $plan, ObjectWriteItem $item): array {
 		if ($item->outcome !== FlowWriteOutcomes::UNCHANGED) {
 			$plan->countSave(matched: $item->matched !== null);
 		}
 
-		$plan->counts['ownerChanged'] += (int)$item->ownerChanged;
+		$plan->counts['ownerChanged'] += (int)$item->ownership->changed;
 
-		$item->writtenUuid = (string)$saved->getUuid();
-		$json = $plan->shaped(incoming: $item->json, written: $this->writtenJson(saved: $saved, plan: $plan));
+		$json = $plan->shaped(incoming: $item->json, written: $item->written);
 
 		return $plan->sync->withOutcome(
 			output: FlowItems::item(json: $json, options: new FlowItemOptions(binary: $item->binary, fromItemIndex: $item->index)),
@@ -1054,20 +1054,13 @@ class ObjectWriteNode extends ObjectNodeBase implements IFlowNode, ObjectWriteNo
 	 * Decide a delete's outcome: `deleted` when confirmed, `failed` when the service refused a matched object, `skipped` when nothing matched.
 	 *
 	 * @param ObjectWriteItem $item   The item; its outcome and written uuid are set.
-	 * @param array           $output The output item.
-	 * @param ObjectWritePlan $plan   The step's resolved plan.
+	 * @param array           $record The record the delete wrote, from {@see writtenRecord()}.
 	 *
 	 * @return void
 	 *
 	 * @spec openspec/changes/flow-engine-sync-readiness/specs/flow-object-write-sync/spec.md#requirement-object-write-reports-an-outcome-per-item-and-per-step-req-fesr-012
 	 */
-	private function decideDelete(ObjectWriteItem $item, array $output, ObjectWritePlan $plan): void {
-		$record = (array)($output[FlowItems::JSON] ?? []);
-		$key = trim((string)($plan->config['output'] ?? ''));
-		if ($key !== '') {
-			$record = (array)($record[$key] ?? []);
-		}
-
+	private function decideDelete(ObjectWriteItem $item, array $record): void {
 		$item->writtenUuid = (string)($record['uuid'] ?? '');
 		$item->outcome = FlowWriteOutcomes::SKIPPED;
 		if ($item->writtenUuid !== '') {
@@ -1094,18 +1087,34 @@ class ObjectWriteNode extends ObjectNodeBase implements IFlowNode, ObjectWriteNo
 	 * @return int 1 for a confirmed delete, 0 otherwise.
 	 */
 	private function confirmedDelete(array $item, array $config): int {
-		$record = (array)($item[FlowItems::JSON] ?? []);
-		$key = trim((string)($config['output'] ?? ''));
-		if ($key !== '') {
-			$record = (array)($record[$key] ?? []);
-		}
-
+		$record = $this->writtenRecord(item: $item, config: $config);
 		if (($record['deleted'] ?? null) === true) {
 			return 1;
 		}
 
 		return 0;
 	}//end confirmedDelete()
+
+	/**
+	 * The record a write left in its output item: the item's json, or the
+	 * part of it under the step's `output` key when the step names one.
+	 *
+	 * @param array $item   The output item.
+	 * @param array $config The step configuration; `output` is read from it.
+	 *
+	 * @return array The written record, empty when there is none.
+	 *
+	 * @spec openspec/changes/flow-engine-sync-readiness/specs/flow-object-write-sync/spec.md#requirement-object-write-reports-an-outcome-per-item-and-per-step-req-fesr-012
+	 */
+	private function writtenRecord(array $item, array $config): array {
+		$record = (array)($item[FlowItems::JSON] ?? []);
+		$key    = trim((string)($config['output'] ?? ''));
+		if ($key !== '') {
+			$record = (array)($record[$key] ?? []);
+		}
+
+		return $record;
+	}//end writtenRecord()
 
 	/**
 	 * Perform one guarded delete and build its output item.
@@ -1334,7 +1343,7 @@ class ObjectWriteNode extends ObjectNodeBase implements IFlowNode, ObjectWriteNo
 				target: new ObjectFindTarget(register: $plan->register, schema: $plan->schema),
 				uuid: $uuid,
 				policy: new SavePolicy(failIfExists: ($plan->onConflict === ObjectWriteOptions::ON_CONFLICT_FAIL)),
-				actor: new SaveActor(currentUser: $plan->owner, owner: $item->owner)
+				actor: new SaveActor(currentUser: $plan->owner, owner: $item->ownership->uid)
 			)
 		);
 	}//end insert()

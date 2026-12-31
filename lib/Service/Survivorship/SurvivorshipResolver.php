@@ -39,7 +39,7 @@ use Throwable;
  * Computes a golden record + per-attribute provenance from linked source
  * records, driven entirely by the `x-openregister-survivorship` config.
  *
- * @spec openspec/changes/mdm-survivorship-engine/tasks.md#2.1
+ * @spec openspec/specs/mdm-survivorship/spec.md
  *
  * @SuppressWarnings(PHPMD.ExcessiveClassComplexity) The class owns the full
  *   pure resolution pipeline (candidate collection, tier ranking, tie-break,
@@ -113,7 +113,7 @@ class SurvivorshipResolver implements SurvivorshipResolverInterface {
 	 *
 	 * @return array{goldenRecord: array<string, mixed>, attributeProvenance: array<string, mixed>}
 	 *
-	 * @spec openspec/changes/mdm-survivorship-engine/tasks.md#2.1
+	 * @spec openspec/specs/mdm-survivorship/spec.md
 	 */
 	private function tierWinners(array $candidates, SurvivorshipRun $run): array {
 		$provenance = [];
@@ -292,7 +292,7 @@ class SurvivorshipResolver implements SurvivorshipResolverInterface {
 	 *
 	 * @return array<string, array<int, array<string, mixed>>> Attribute => list of candidate options.
 	 *
-	 * @spec openspec/changes/mdm-survivorship-engine/tasks.md#2.1
+	 * @spec openspec/specs/mdm-survivorship/spec.md
 	 */
 	private function collectCandidates(array $sourceRecords, SurvivorshipRun $run): array {
 		$candidates = [];
@@ -320,7 +320,7 @@ class SurvivorshipResolver implements SurvivorshipResolverInterface {
 	 *
 	 * @return Generator<string, array<string, mixed>> Attribute => candidate option.
 	 *
-	 * @spec openspec/changes/mdm-survivorship-engine/tasks.md#2.1
+	 * @spec openspec/specs/mdm-survivorship/spec.md
 	 */
 	private function recordCandidates(mixed $record, SurvivorshipRun $run): Generator {
 		$values = $this->competingValues(record: $record);
@@ -379,7 +379,7 @@ class SurvivorshipResolver implements SurvivorshipResolverInterface {
 	 *
 	 * @return array<mixed>|null The record's `values` (or `mappedAttributes`).
 	 *
-	 * @spec openspec/changes/mdm-survivorship-engine/tasks.md#2.1
+	 * @spec openspec/specs/mdm-survivorship/spec.md
 	 */
 	private function competingValues(mixed $record): ?array {
 		if (is_array($record) === false || ($record['withdrawn'] ?? false) === true) {
@@ -402,7 +402,7 @@ class SurvivorshipResolver implements SurvivorshipResolverInterface {
 	 *
 	 * @return string The effective tier.
 	 *
-	 * @spec openspec/changes/mdm-survivorship-engine/tasks.md#2.1
+	 * @spec openspec/specs/mdm-survivorship/spec.md
 	 */
 	private function effectiveTier(AttributeClaim $claim, SurvivorshipRun $run): string {
 		$trust    = $run->trust;
@@ -426,7 +426,7 @@ class SurvivorshipResolver implements SurvivorshipResolverInterface {
 	 *
 	 * @return array{tier: string, decayDays: int|null}
 	 *
-	 * @spec openspec/changes/mdm-survivorship-engine/tasks.md#2.1
+	 * @spec openspec/specs/mdm-survivorship/spec.md
 	 */
 	private function baselineTier(TrustTuple $tuple, SurvivorshipRun $run): array {
 		$trust = $run->trust;

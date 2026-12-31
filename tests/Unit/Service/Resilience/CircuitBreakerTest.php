@@ -44,6 +44,8 @@ require_once __DIR__ . '/FakeMemcache.php';
 #[CoversClass(\OCA\OpenRegister\Service\Resilience\BreakerBackoff::class)]
 #[CoversClass(\OCA\OpenRegister\Service\Resilience\BreakerWindow::class)]
 #[UsesClass(\OCA\OpenRegister\Service\Resilience\BreakerKeys::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Resilience\BreakerReporting::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Resilience\BreakerStore::class)]
 class CircuitBreakerTest extends TestCase {
 
 	private FakeMemcache $cache;

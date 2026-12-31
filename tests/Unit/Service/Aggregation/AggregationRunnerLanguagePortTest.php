@@ -28,18 +28,19 @@ use OCA\OpenRegister\Service\Aggregation\AggregationPresentation;
 use OCA\OpenRegister\Service\CoreServiceBindings;
 use OCA\OpenRegister\Service\LanguageService;
 use OCA\OpenRegister\Service\PlatformServiceBindings;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use ReflectionMethod;
 use ReflectionNamedType;
 
 /**
  * The runner's presentation bundle types the port; the shared language service answers it.
- *
- * @covers \OCA\OpenRegister\Service\Aggregation\AggregationRunner
- * @covers \OCA\OpenRegister\Service\Aggregation\AggregationPresentation
- * @covers \OCA\OpenRegister\Service\LanguageService
- * @uses \OCA\OpenRegister\AppInfo\ClassAliasMap
  */
+#[CoversClass(\OCA\OpenRegister\Service\Aggregation\AggregationRunner::class)]
+#[CoversClass(\OCA\OpenRegister\Service\Aggregation\AggregationPresentation::class)]
+#[CoversClass(\OCA\OpenRegister\Service\LanguageService::class)]
+#[UsesClass(\OCA\OpenRegister\AppInfo\ClassAliasMap::class)]
 final class AggregationRunnerLanguagePortTest extends TestCase {
 
 	public function testTheRunnerTakesThePort(): void {

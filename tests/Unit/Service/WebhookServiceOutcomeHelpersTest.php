@@ -27,6 +27,7 @@ use GuzzleHttp\Exception\RequestException;
 use GuzzleHttp\Psr7\Request as GuzzleRequest;
 use GuzzleHttp\Psr7\Response as GuzzleResponse;
 use InvalidArgumentException;
+use OCA\OpenRegister\Service\Webhook\WebhookReceiverBreaker;
 use OCA\OpenRegister\Service\WebhookEvent;
 use OCA\OpenRegister\Service\WebhookService;
 use PHPUnit\Framework\Attributes\DataProvider;
@@ -103,7 +104,7 @@ class WebhookServiceOutcomeHelpersTest extends TestCase {
 	 */
 	#[DataProvider('statuses')]
 	public function testWhichStatusesAreTheReceiversFailure(int $status, bool $failure): void {
-		$this->assertSame($failure, self::call('isReceiverFailure', ['statusCode' => $status]));
+		$this->assertSame($failure, WebhookReceiverBreaker::isFailure(statusCode: $status));
 	}//end testWhichStatusesAreTheReceiversFailure()
 
 	/**

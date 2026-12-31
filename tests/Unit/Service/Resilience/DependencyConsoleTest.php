@@ -64,6 +64,8 @@ require_once __DIR__ . '/FakeMemcache.php';
 #[UsesClass(\OCA\OpenRegister\Service\Resilience\BreakerKeys::class)]
 #[UsesClass(\OCA\OpenRegister\Kernel\Contracts\Core\AuditActor::class)]
 #[UsesClass(\OCA\OpenRegister\Kernel\Contracts\Core\AuditChange::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Resilience\BreakerReporting::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Resilience\BreakerStore::class)]
 class DependencyConsoleTest extends TestCase {
 
 	private int $now = 1_000_000;

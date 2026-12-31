@@ -29,19 +29,17 @@ use OCA\OpenRegister\Db\TombstoneMoment;
 use OCA\OpenRegister\Kernel\Contracts\ObjectOperationsInterface;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectDeletion;
 use OCA\OpenRegister\Service\Sync\HarvestTombstonePass;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 use RuntimeException;
 
-/**
- * @covers \OCA\OpenRegister\Service\Sync\HarvestTombstonePass
- * @uses   \OCA\OpenRegister\Db\Source
- * @uses   \OCA\OpenRegister\Kernel\Contracts\Value\ObjectDeletion
- * @uses   \OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindTarget
- * @uses \OCA\OpenRegister\Contract\ObjectDeletion
- * @uses \OCA\OpenRegister\Contract\ObjectFindTarget
- */
+#[CoversClass(\OCA\OpenRegister\Service\Sync\HarvestTombstonePass::class)]
+#[UsesClass(\OCA\OpenRegister\Db\Source::class)]
+#[UsesClass(\OCA\OpenRegister\Kernel\Contracts\Value\ObjectDeletion::class)]
+#[UsesClass(\OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindTarget::class)]
 class HarvestTombstonePassTest extends TestCase {
 
 	/** @var SyncRecordTombstonesInterface&MockObject */

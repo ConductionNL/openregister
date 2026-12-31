@@ -35,13 +35,12 @@ use OCA\OpenRegister\Service\Deletion\CascadeRestoreStore;
 use OCA\OpenRegister\Service\Deletion\CascadeRestoreSubject;
 use OCA\OpenRegister\Service\Deletion\CascadeRestoreWriter;
 use OCP\IDBConnection;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use RuntimeException;
 
-/**
- * @covers \OCA\OpenRegister\Service\Deletion\CascadeRestoreWriter
- */
+#[CoversClass(\OCA\OpenRegister\Service\Deletion\CascadeRestoreWriter::class)]
 final class CascadeRestoreWriterTest extends TestCase {
 	private MagicMapperInterface&MockObject $objects;
 	private ObjectOperationsInterface&MockObject $operations;

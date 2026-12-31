@@ -30,7 +30,6 @@ use ReflectionClassConstant;
 /**
  * The Kernel breaker port answers with the registry's shared breaker.
  *
- *
  * @spec openspec/specs/load-shedding/spec.md
  */
 #[CoversClass(\OCA\OpenRegister\Service\Resilience\DependencyBreaker::class)]
@@ -42,6 +41,8 @@ use ReflectionClassConstant;
 #[UsesClass(\OCA\OpenRegister\Service\Resilience\CircuitBreaker::class)]
 #[UsesClass(\OCA\OpenRegister\Service\Resilience\DependencyUnavailableException::class)]
 #[UsesClass(\OCA\OpenRegister\Service\Resilience\BreakerKeys::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Resilience\BreakerReporting::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Resilience\BreakerStore::class)]
 class DependencyBreakerTest extends TestCase {
 
 	private CircuitBreaker $breaker;

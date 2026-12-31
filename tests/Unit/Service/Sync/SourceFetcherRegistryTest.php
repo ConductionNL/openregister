@@ -27,13 +27,13 @@ use OCA\OpenRegister\Service\Sync\SourceFetcherInterface;
 use OCA\OpenRegister\Service\Sync\SourceFetcherRegistry;
 use OCA\OpenRegister\Service\Sync\RegisterSourceFetchersEvent;
 use OCP\EventDispatcher\IEventDispatcher;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 
-/**
- * @covers \OCA\OpenRegister\Service\Sync\SourceFetcherRegistry
- * @uses \OCA\OpenRegister\Service\Sync\RegisterSourceFetchersEvent
- */
+#[CoversClass(\OCA\OpenRegister\Service\Sync\SourceFetcherRegistry::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Sync\RegisterSourceFetchersEvent::class)]
 class SourceFetcherRegistryTest extends TestCase {
 
 	/**

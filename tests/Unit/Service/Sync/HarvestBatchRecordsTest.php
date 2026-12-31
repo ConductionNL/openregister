@@ -24,12 +24,16 @@ use OCA\OpenRegister\Service\Sync\HarvestPipelineService;
 use OCA\OpenRegister\Service\Sync\HarvestRun;
 use OCA\OpenRegister\Service\Sync\SourceFetcherInterface;
 use OCA\OpenRegister\Service\Sync\SyncRecordStatus;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 
-/**
- * @covers \OCA\OpenRegister\Service\Sync\HarvestBatchRecords
- */
+#[CoversClass(\OCA\OpenRegister\Service\Sync\HarvestBatchRecords::class)]
+#[UsesClass(\OCA\OpenRegister\Db\Source::class)]
+#[UsesClass(\OCA\OpenRegister\Db\SyncRecord::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Sync\HarvestBatch::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Sync\HarvestRun::class)]
 final class HarvestBatchRecordsTest extends TestCase {
 
 	/**

@@ -28,6 +28,8 @@ use RuntimeException;
 #[UsesClass(\OCA\OpenRegister\Service\Resilience\BreakerTrip::class)]
 #[UsesClass(\OCA\OpenRegister\Service\Resilience\BreakerBackoff::class)]
 #[UsesClass(\OCA\OpenRegister\Service\Resilience\BreakerWindow::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Resilience\BreakerReporting::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Resilience\BreakerStore::class)]
 final class CircuitBreakerStoreEdgeTest extends TestCase {
 
 	/**

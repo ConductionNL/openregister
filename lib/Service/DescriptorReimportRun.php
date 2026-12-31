@@ -25,7 +25,7 @@ namespace OCA\OpenRegister\Service;
 /**
  * One re-import of the non-mock descriptor declaring a slug: what was asked, what the base document declares, and who asked.
  *
- * @spec openspec/changes/reimport-real-register-configuration/specs/register-descriptor-admin/spec.md
+ * @spec openspec/specs/register-descriptor-admin/spec.md
  */
 final class DescriptorReimportRun {
 	/**
@@ -35,7 +35,7 @@ final class DescriptorReimportRun {
 	 * @param array<int, string> $declared The slugs the app's base document declares.
 	 * @param string             $via      Who asked.
 	 *
-	 * @spec openspec/changes/reimport-real-register-configuration/specs/register-descriptor-admin/spec.md
+	 * @spec openspec/specs/register-descriptor-admin/spec.md
 	 */
 	public function __construct(
 		public readonly ShippedRegister $register,

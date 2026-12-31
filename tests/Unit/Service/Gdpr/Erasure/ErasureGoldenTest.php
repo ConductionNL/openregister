@@ -477,8 +477,8 @@ final class ErasureGoldenTest extends TestCase {
 	private function runner(array $items, string $digest, ?array &$consumed): ErasureRunner {
 		$previewService = $this->createMock(ErasurePreviewService::class);
 		$previewService->method('previewFromHits')->willReturnCallback(
-			function (\OCA\OpenRegister\Service\Gdpr\SubjectQuery $subject, string $eraseMode) use ($items, $digest): array {
-				$this->calls[] = 'preview:' . $subject->subjectId . ':' . $subject->type . ':' . $eraseMode;
+			function (\OCA\OpenRegister\Service\Gdpr\Erasure\ErasurePreviewRun $request) use ($items, $digest): array {
+				$this->calls[] = 'preview:' . $request->subjectId . ':' . $request->type . ':' . $request->eraseMode;
 
 				return ['items' => $items, 'digest' => $digest];
 			}

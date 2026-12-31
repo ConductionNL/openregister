@@ -25,6 +25,7 @@ declare(strict_types=1);
 namespace OCA\OpenRegister\Tests\Unit\Service\Resilience;
 
 use OCA\OpenRegister\Service\Connection\ConnectionReporterInterface;
+use OCA\OpenRegister\Service\Resilience\BreakerBackends;
 use OCA\OpenRegister\Service\Resilience\BreakerRegistry;
 use OCA\OpenRegister\Service\Resilience\BreakerThresholds;
 use OCA\OpenRegister\Service\Resilience\CircuitBreaker;
@@ -49,6 +50,9 @@ require_once __DIR__ . '/FakeMemcache.php';
 #[UsesClass(\OCA\OpenRegister\Service\Resilience\BreakerWindow::class)]
 #[UsesClass(\OCA\OpenRegister\Service\Resilience\DependencyUnavailableException::class)]
 #[UsesClass(\OCA\OpenRegister\Service\Resilience\BreakerKeys::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Resilience\BreakerReporting::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Resilience\BreakerStore::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Resilience\BreakerBackends::class)]
 class BreakerTransitionsTest extends TestCase {
 
 	private FakeMemcache $cache;
@@ -162,7 +166,7 @@ class BreakerTransitionsTest extends TestCase {
 			return true;
 		});
 
-		$registry = new BreakerRegistry(cacheFactory: $factory, appConfig: $appConfig, clock: $this->clock(), logger: new NullLogger(), connections: $connections);
+		$registry = new BreakerRegistry(backends: new BreakerBackends(cacheFactory: $factory, appConfig: $appConfig), clock: $this->clock(), logger: new NullLogger(), connections: $connections);
 		$breaker  = $registry->breaker();
 		self::fail10($breaker, 'outbound:api.example.org');
 		self::fail10($breaker, 'outbound:brp');

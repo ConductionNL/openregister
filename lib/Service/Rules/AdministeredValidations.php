@@ -36,7 +36,7 @@
  *
  * @link https://www.OpenRegister.app
  *
- * @spec openspec/changes/rules-compose-read-transitions-and-time/specs/object-lifecycle/spec.md
+ * @spec openspec/specs/object-lifecycle/spec.md
  */
 
 declare(strict_types=1);
@@ -46,7 +46,7 @@ namespace OCA\OpenRegister\Service\Rules;
 /**
  * Evaluates the validations a schema declares, in the administrator's words.
  *
- * @spec openspec/changes/rules-compose-read-transitions-and-time/specs/object-lifecycle/spec.md
+ * @spec openspec/specs/object-lifecycle/spec.md
  */
 class AdministeredValidations {
 
@@ -126,7 +126,7 @@ class AdministeredValidations {
 	 *
 	 * @return array<string, array<string, mixed>> The validations.
 	 *
-	 * @spec openspec/changes/rules-compose-read-transitions-and-time/specs/object-lifecycle/spec.md
+	 * @spec openspec/specs/object-lifecycle/spec.md
 	 */
 	public function declarationsFrom(?array $annotation): array {
 		$declarations = [];
@@ -147,7 +147,7 @@ class AdministeredValidations {
 	 *
 	 * @return string|null The reason, naming the validation.
 	 *
-	 * @spec openspec/changes/rules-compose-read-transitions-and-time/specs/object-lifecycle/spec.md
+	 * @spec openspec/specs/object-lifecycle/spec.md
 	 */
 	public function refusalFor(array|null $annotation, array $declaredProperties = []): string|null {
 		foreach ($this->declarationsFrom(annotation: $annotation) as $name => $declaration) {
@@ -179,7 +179,7 @@ class AdministeredValidations {
 	 *
 	 * @return string|null The reason, naming the validation.
 	 *
-	 * @spec openspec/changes/rules-compose-read-transitions-and-time/specs/flow-engine/spec.md
+	 * @spec openspec/specs/flow-engine/spec.md
 	 */
 	private function triggerRefusal(string $name, array $declaration): ?string {
 		$trigger = ($declaration['on'] ?? self::ON_SAVE);
@@ -302,7 +302,7 @@ class AdministeredValidations {
 	 *
 	 * @return array{refusals: array<int, array<string, mixed>>, warnings: array<int, array<string, mixed>>} The outcome.
 	 *
-	 * @spec openspec/changes/rules-compose-read-transitions-and-time/specs/object-lifecycle/spec.md
+	 * @spec openspec/specs/object-lifecycle/spec.md
 	 */
 	public function evaluate(?array $annotation, ValidationInput $input): array {
 		$outcome = ['refusals' => [], 'warnings' => []];
@@ -434,7 +434,7 @@ class AdministeredValidations {
 	 *
 	 * @return string The message, verbatim.
 	 *
-	 * @spec openspec/changes/rules-compose-read-transitions-and-time/specs/object-lifecycle/spec.md
+	 * @spec openspec/specs/object-lifecycle/spec.md
 	 */
 	public function messageIn(array $declaration, string $language): string {
 		$messages = $this->messagesOf(declaration: $declaration);

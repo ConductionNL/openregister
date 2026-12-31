@@ -122,7 +122,7 @@ class FlowHopGuards {
 	 *
 	 * @return string The step's onError policy through {@see FlowErrorPolicy::for()}; `stop` when it declares none or an unknown one.
 	 *
-	 * @spec openspec/changes/or-flow-engine/specs/flow-engine/spec.md
+	 * @spec openspec/specs/flow-engine/spec.md
 	 *
 	 * @SuppressWarnings(PHPMD.StaticAccess) FlowErrorPolicy is a stateless helper over its arguments; there is nothing to inject.
 	 */
@@ -166,7 +166,7 @@ class FlowHopGuards {
 	 *
 	 * @return string The run's error.
 	 *
-	 * @spec openspec/changes/or-flow-engine/specs/flow-engine/spec.md
+	 * @spec openspec/specs/flow-engine/spec.md
 	 */
 	public function ceilingReached(FlowWalkPass|FlowStreamPass $pass): string {
 		$limit = $this->walkLimit(pass: $pass);

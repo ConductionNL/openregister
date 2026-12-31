@@ -12,7 +12,7 @@
  *
  * @link https://conduction.nl
  *
- * @spec openspec/changes/openregister-system-notifications/tasks.md#task-5
+ * @spec openspec/specs/notificatie-engine/spec.md
  */
 
 declare(strict_types=1);

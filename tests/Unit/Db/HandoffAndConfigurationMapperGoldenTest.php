@@ -28,18 +28,18 @@ use OCA\OpenRegister\Db\ConfigurationDraftSetMapper;
 use OCA\OpenRegister\Db\HandoffQueueEntryMapper;
 use OCP\DB\QueryBuilder\IQueryBuilder;
 use OCP\IDBConnection;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 
-/**
- * @covers \OCA\OpenRegister\Db\ConfigurationDeploymentMapper
- * @covers \OCA\OpenRegister\Db\ConfigurationDraftSetMapper
- * @covers \OCA\OpenRegister\Db\HandoffQueueEntryMapper
- * @uses   \OCA\OpenRegister\Db\ConfigurationDeployment
- * @uses   \OCA\OpenRegister\Db\ConfigurationDraftSet
- * @uses   \OCA\OpenRegister\Db\HandoffQueueEntry
- * @uses   \OCA\OpenRegister\Db\LinkColumn
- * @uses \OCA\OpenRegister\Db\HydrationKey
- */
+#[CoversClass(\OCA\OpenRegister\Db\ConfigurationDeploymentMapper::class)]
+#[CoversClass(\OCA\OpenRegister\Db\ConfigurationDraftSetMapper::class)]
+#[CoversClass(\OCA\OpenRegister\Db\HandoffQueueEntryMapper::class)]
+#[UsesClass(\OCA\OpenRegister\Db\ConfigurationDeployment::class)]
+#[UsesClass(\OCA\OpenRegister\Db\ConfigurationDraftSet::class)]
+#[UsesClass(\OCA\OpenRegister\Db\HandoffQueueEntry::class)]
+#[UsesClass(\OCA\OpenRegister\Db\LinkColumn::class)]
+#[UsesClass(\OCA\OpenRegister\Db\HydrationKey::class)]
 class HandoffAndConfigurationMapperGoldenTest extends TestCase {
 	use RecordingQueryBuilderTrait;
 

@@ -1,4 +1,4 @@
-/**
+/*!
  * The schema import store: provider list, browse query, preview and import
  * requests, and the server's error model kept on the thrown error.
  *
@@ -6,6 +6,7 @@
  * @license EUPL-1.2
  * @copyright 2026 Conduction B.V.
  */
+
 import { createPinia, setActivePinia } from 'pinia'
 import {
 	decisionComplete,

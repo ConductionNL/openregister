@@ -66,20 +66,19 @@ use RuntimeException;
 #[UsesClass(\OCA\OpenRegister\Db\ObjectEntity::class)]
 #[UsesClass(\OCA\OpenRegister\Kernel\Contracts\ListQuery::class)]
 #[UsesClass(\OCA\OpenRegister\Kernel\Contracts\KeywordChunkSearch::class)]
-#[UsesClass(\OCA\OpenRegister\Contract\ObjectSelection::class)]
-#[UsesClass(\OCA\OpenRegister\Contract\SearchOptions::class)]
 #[UsesClass(\OCA\OpenRegister\Search\SearchProviderIdentities::class)]
 #[UsesClass(\OCA\OpenRegister\Search\SearchScopeTargets::class)]
 #[UsesClass(\OCA\OpenRegister\Db\Register::class)]
 #[UsesClass(\OCA\OpenRegister\Db\Register\RegisterSchemaIds::class)]
 #[UsesClass(\OCA\OpenRegister\Db\Schema::class)]
 #[CoversClass(\OCA\OpenRegister\Search\ObjectsProviderArms::class)]
-#[UsesClass(\OCA\OpenRegister\Contract\BulkBatchDefaults::class)]
-#[UsesClass(\OCA\OpenRegister\Contract\BulkSaveOptions::class)]
-#[UsesClass(\OCA\OpenRegister\Contract\ObjectFindTarget::class)]
-#[UsesClass(\OCA\OpenRegister\Contract\ObjectSaveOptions::class)]
-#[UsesClass(\OCA\OpenRegister\Contract\SaveActor::class)]
-#[UsesClass(\OCA\OpenRegister\Contract\SavePolicy::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\AppInfo\ClassAliasMap::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Search\FileHitQuery::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Search\ObjectsChunkSearch::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Search\ObjectsFileArm::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Search\ObjectsSchemaTarget::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Search\ObjectsSearchWindow::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Search\SearchableSchemaIds::class)]
 final class ContentSearchFileHitsTest extends TestCase {
 
 	/**
@@ -393,6 +392,39 @@ final class ContentSearchFileHitsTest extends TestCase {
 		$this->assertSame(['object', 'file'], array_map(static fn (array $entry): string => $entry['attributes']['kind'], $entries));
 		$this->assertSame(['database', 'database'], array_map(static fn (array $entry): string => $entry['attributes']['backend'], $entries));
 	}//end testAnObjectHitIsMarkedAsAnObjectBesideTheFileHit()
+
+	/**
+	 * An object hit is built from the object as rendered for the reader, never from file text; the file hit's passage is the file's own.
+	 *
+	 * @spec openspec/specs/unified-search-provider/spec.md#requirement-excerpts-must-continue-to-derive-from-the-rendered-object
+	 */
+	public function testARedactedFieldValueInAFileIsNotInTheObjectHitExcerpt(): void {
+		$value    = '123456782';
+		$redacted = self::object(uuid: 'zaak-1');
+		// The object as rendered for this reader: the field holding the value is redacted out.
+		$redacted->setObject(['title' => 'Aanslag zaak-1', 'bsn' => null]);
+		$provider = $this->provider(
+			chunks: [self::chunk(fileId: 70, text: 'Het burgerservicenummer '.$value.' staat op de aanslag.')],
+			owners: [70 => 'zaak-1'],
+			readable: ['zaak-1' => $redacted],
+			objectHits: [$redacted]
+		);
+
+		$entries = $this->entries(provider: $provider, filters: ['term' => $value]);
+
+		$byKind = [];
+		foreach ($entries as $entry) {
+			$byKind[$entry['attributes']['kind']] = $entry;
+		}
+
+		$this->assertSame(['object', 'file'], array_keys($byKind));
+		// Nothing of the object hit carries the file's text.
+		$this->assertStringNotContainsString($value, json_encode($byKind['object'], JSON_THROW_ON_ERROR));
+		// The file hit shows the file's own passage, because the reader may open the file.
+		$this->assertStringContainsString($value, $byKind['file']['attributes']['excerpt']);
+		// The object arm no longer widens to file text, so file text cannot reach an object excerpt.
+		$this->assertArrayNotHasKey('_content_search', $this->objectQueries[0]);
+	}//end testARedactedFieldValueInAFileIsNotInTheObjectHitExcerpt()
 
 	public function testAFileOfAnUnreadableOrUnsearchableObjectIsNotAHit(): void {
 		$provider = $this->provider(
