@@ -355,6 +355,56 @@ class SharesProviderTest extends TestCase {
 	}//end testListSurfacesSharesFromManager()
 
 	/**
+	 * Scenario "Per-user visibility honored": a share only alice made is listed for alice and not for carol, and the provider asks no extra permission.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/generic-integrations/spec.md#scenario-per-user-visibility-honored
+	 */
+	public function testAShareVisibleOnlyToOneUserIsNotListedForAnother(): void {
+		$node  = $this->buildNode(42, 'case-letter.pdf');
+		$share = $this->buildShare(
+			id: 's-alice',
+			type: IShare::TYPE_USER,
+			with: 'dewi',
+			displayName: 'Dewi',
+			perms: 1,
+			owner: 'alice',
+			node: $node
+		);
+
+		$shareManager = $this->createMock(IManager::class);
+		$shareManager->method('getSharesBy')->willReturnCallback(
+			static function ($userId, int $type, $path) use ($share): array {
+				if ($userId === 'alice' && $type === IShare::TYPE_USER) {
+					return [$share];
+				}
+
+				return [];
+			}
+		);
+
+		$providerFor = function (string $viewer) use ($shareManager, $node): SharesProvider {
+			$container = $this->buildContainer(
+				[
+					'OCP\\Share\\IManager'                    => $shareManager,
+					'OCA\\OpenRegister\\Service\\FileService' => $this->buildFolderHandler($this->buildFolder([$node])),
+					'OCP\\IUserSession'                        => $this->buildUserSession($viewer),
+					'OCA\\OpenRegister\\Db\\MagicMapper'     => $this->buildObjectMapper(new \stdClass()),
+				]
+			);
+
+			return new SharesProvider(l10n: $this->buildL10n(), container: $container);
+		};
+
+		$ref = new ObjectRef(register: 'reg', schema: 'sch', id: 'obj-uuid');
+
+		$this->assertSame(expected: [], actual: $providerFor('carol')->list(ref: $ref));
+		$this->assertSame(expected: ['s-alice'], actual: array_column($providerFor('alice')->list(ref: $ref), 'id'));
+		$this->assertNull(actual: $providerFor('carol')->requiresPermission());
+	}//end testAShareVisibleOnlyToOneUserIsNotListedForAnother()
+
+	/**
 	 * List returns shares pulled from IManager: an object with two linked
 	 * files, each carrying a user share, asks IManager for the shares of EACH
 	 * file, and the rows are the union across the files, deduplicated by share
