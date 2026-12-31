@@ -4347,8 +4347,6 @@ class SaveObject implements SaveObjectInterface {
 	 *
 	 * @return void
 	 *
-	 * @SuppressWarnings(PHPMD.StaticAccess) RouteUrlTemplate is a stateless helper over its arguments; there is nothing to inject.
-	 *
 	 * @spec openspec/specs/upgrade-performance/spec.md#requirement-a-save-builds-the-objects-uri-without-loading-the-route-table
 	 */
 	private function stampNewIdentity(ObjectEntity $objectEntity): void {
@@ -4370,22 +4368,21 @@ class SaveObject implements SaveObjectInterface {
 	 *
 	 * @return string The object's absolute URI.
 	 *
-	 * @SuppressWarnings(PHPMD.StaticAccess) RouteUrlTemplate is a stateless helper over its arguments; there is nothing to inject.
-	 *
 	 * @spec openspec/specs/upgrade-performance/spec.md#requirement-a-save-builds-the-objects-uri-without-loading-the-route-table
 	 */
 	private function newObjectUri(ObjectEntity $objectEntity): string {
 		return $this->urlGenerator->getAbsoluteURL(
-			RouteUrlTemplate::link(
+			(new RouteUrlTemplate(
 				urls: $this->urlGenerator,
+				templates: $this->routeTemplates,
+				scope: ($this->routeTemplateSource?->scope() ?? '')
+			))->link(
 				route: self::URL_PATH_IDENTIFIER,
 				params: [
 					'register' => $objectEntity->getRegister(),
 					'schema' => $objectEntity->getSchema(),
 					'id' => $objectEntity->getUuid(),
-				],
-				templates: $this->routeTemplates,
-				scope: ($this->routeTemplateSource?->scope() ?? '')
+				]
 			)
 		);
 	}//end newObjectUri()
