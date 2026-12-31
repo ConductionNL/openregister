@@ -1547,7 +1547,6 @@ SHALL report the same provenance, and a denial log entry SHALL name the
 rule and not only the decision.
 
 #### Scenario: a grant says where it came from
-@e2e exclude an HTTP contract (effective scopes name the rule behind each grant) with no screen of its own; asserted by PHPUnit
 
 - **GIVEN** a user who may `read` a schema through a role on the register
 - **WHEN** the client requests the effective scopes
@@ -1555,7 +1554,6 @@ rule and not only the decision.
 - **AND** its provenance names the role and the register
 
 #### Scenario: an absence says which rule removed it
-@e2e exclude an HTTP contract (effective scopes name the rule that removed an absent verb) with no screen of its own; asserted by PHPUnit
 
 - **GIVEN** a user who would hold `update` through a schema rule, with `update` denied for their role
 - **WHEN** the client requests the effective scopes
@@ -1606,7 +1604,6 @@ contain the verbs the caller actually holds, deny included, so a client
 does not have to guess and does not discover a refusal by attempting it.
 
 #### Scenario: the page renders only what is allowed
-@e2e exclude an HTTP contract (an object read lists the reader's allowed actions) with no screen of its own; asserted by PHPUnit
 
 - **GIVEN** a user who may read and update an object but may not delete it
 - **WHEN** the object is read
@@ -1628,7 +1625,6 @@ moment and which rule changed it. Two roles SHALL be readable side by side
 against the catalogue, showing which permissions differ.
 
 #### Scenario: an auditor asks who could open a dossier
-@e2e exclude an HTTP contract (an object's effective permissions list each principal with its rule); no screen exists yet for an object's effective permissions
 
 - **GIVEN** an object reachable by one role grant, one per-object grant and one inherited grant
 - **WHEN** the object's effective permissions are read
@@ -1702,7 +1698,6 @@ different modes within one request. The save-time refusals of REQ-PPD-002
 and REQ-PPD-003 SHALL apply in every mode.
 
 #### Scenario: a new deny refuses nobody on the day it is written
-@e2e exclude an authorisation rule (a staged deny refuses nobody) with no screen of its own; asserted by PHPUnit
 
 - **GIVEN** an instance that has never set the deny enforcement mode
 - **AND** a deny of `read` for the group `waarnemers` on a schema they may read
@@ -1711,7 +1706,6 @@ and REQ-PPD-003 SHALL apply in every mode.
 - **AND** the system records that the deny would have refused it, naming the rule
 
 #### Scenario: the list is unchanged while staging
-@e2e exclude an HTTP contract (the list is unchanged while a deny is staging) with no screen of its own; asserted by PHPUnit
 
 - **GIVEN** the same instance, the same deny and a schema holding 100 readable objects
 - **WHEN** the caller lists the schema
@@ -2496,6 +2490,60 @@ A department matrix row granting `handle` MUST compile to `handle` when the sche
 - **AND** a matrix row granting `handle`
 - **WHEN** the matrix compiles
 - **THEN** the row MUST compile to `update` and no `handle` rule
+
+### Requirement: The principal vocabulary includes `private`
+
+The RBAC principal vocabulary SHALL include `private` alongside the existing
+`public`, `authenticated`, `admin`, `user:<uid>` and group-name principals.
+
+`private` differs from the others in kind: the existing principals answer "who
+does this rule admit", while `private` declares "this object answers to nobody but
+its owner, administrators, and whoever is invited on it". It is therefore resolved
+against the OBJECT, not only against the schema's rule list.
+
+Adding it SHALL NOT change how any existing principal resolves. A schema or object
+that does not use `private` SHALL be decided exactly as before.
+
+#### Scenario: Existing principals are unaffected
+
+- **WHEN** a schema grants read to `public`, to `authenticated`, to a group, or to `user:<uid>`
+- **THEN** each resolves exactly as it did before `private` existed
+- @e2e exclude behaviour with no screen of its own, asserted by the unit test; asserted by phpunit:Service\Object\PermissionHandlerPrincipalVocabularyTest::testExistingPrincipalsResolveAsBefore
+
+#### Scenario: An unknown principal still fails closed
+
+- **WHEN** a rule names a principal that is not in the vocabulary
+- **THEN** it admits nobody
+- @e2e exclude behaviour with no screen of its own, asserted by the unit test; asserted by phpunit:Service\Object\PermissionHandlerPrincipalVocabularyTest::testAnUnknownPrincipalAdmitsNobody
+
+### Requirement: A new principal or operator lands on every enforcement path at once
+
+Any addition to the principal or conditional-operator vocabulary SHALL be
+implemented in the single-object verdict path, the relation-path verdict, and BOTH
+list-emitting paths, in the same change.
+
+A principal or operator honoured by some paths and not others SHALL be treated as
+an access-control defect rather than an inconsistency: over-filtering hides objects
+a caller is entitled to, and under-filtering exposes objects they are not. This
+requirement exists because two such divergences were found in one change — a dotted
+dynamic token that resolved only on the single-object path, and a pseudo-group
+admitted only by the list path.
+
+Verdict parity SHALL be demonstrated against a live database, with a session
+present, and the demonstration SHALL fail if either implementation is disabled.
+
+#### Scenario: Parity is demonstrated, not assumed
+
+- **WHEN** a new principal or operator is added
+- **THEN** one fixture set is run through the single-object path and the list path
+- **AND** the verdicts are compared to each other and to the expected verdict
+- **AND** disabling either implementation makes the comparison fail
+
+#### Scenario: The demonstration runs with a session
+
+- **WHEN** verdict parity is demonstrated
+- **THEN** it runs with an authenticated non-administrator session
+- **AND** it does not rely on a context where the list path bypasses RBAC entirely
 
 ## ZGW Autorisaties Mapping Guide
 

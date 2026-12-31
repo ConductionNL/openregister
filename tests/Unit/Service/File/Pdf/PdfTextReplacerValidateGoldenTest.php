@@ -19,23 +19,22 @@ namespace OCA\OpenRegister\Tests\Unit\Service\File\Pdf;
 use OCA\OpenRegister\Files\Service\File\Pdf\PdfTextReplacer;
 use OCA\OpenRegister\Files\Service\File\Pdf\RedactionPlan;
 use OCA\OpenRegister\Files\Service\File\Pdf\SerialisedPdf;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 
 /**
  * Pins which needles count as residual (empty, blank, case, whitespace,
  * numeric keys, invalid UTF-8) and the diagnostic the residual warning carries.
- *
- * @covers \OCA\OpenRegister\Files\Service\File\Pdf\PdfTextReplacer
- * @uses \OCA\OpenRegister\Files\Service\File\Pdf\ExtractedText
- * @uses \OCA\OpenRegister\Files\Service\File\Pdf\RedactionPlan
- * @uses \OCA\OpenRegister\Files\Service\File\Pdf\SerialisedPdf
- * @uses \OCA\OpenRegister\Files\Service\TextExtraction\PdfExtractor
- * @uses   \OCA\OpenRegister\Files\Service\File\Pdf\ExtractedText
- * @uses   \OCA\OpenRegister\Files\Service\File\Pdf\RedactionPlan
- * @uses   \OCA\OpenRegister\Files\Service\File\Pdf\SerialisedPdf
- * @uses   \OCA\OpenRegister\Files\Service\TextExtraction\PdfExtractor
  */
+#[CoversClass(\OCA\OpenRegister\Files\Service\File\Pdf\PdfTextReplacer::class)]
+#[UsesClass(\OCA\OpenRegister\Files\Service\File\Pdf\ExtractedText::class)]
+#[UsesClass(\OCA\OpenRegister\Files\Service\File\Pdf\RedactionPlan::class)]
+#[UsesClass(\OCA\OpenRegister\Files\Service\File\Pdf\SerialisedPdf::class)]
+#[UsesClass(\OCA\OpenRegister\Files\Service\TextExtraction\PdfExtractor::class)]
+#[UsesClass(\OCA\OpenRegister\Files\Service\File\Pdf\PdfResidualCheck::class)]
+#[UsesClass(\OCA\OpenRegister\Files\Service\File\Pdf\PdfStructureMeasure::class)]
 final class PdfTextReplacerValidateGoldenTest extends TestCase {
 
 	/**

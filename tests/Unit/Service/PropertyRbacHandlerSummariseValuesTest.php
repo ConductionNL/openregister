@@ -22,6 +22,8 @@ use OCA\OpenRegister\Tests\Support\BuildsStateFieldRuleResolver;
 use OCP\IGroupManager;
 use OCP\IUser;
 use OCP\IUserSession;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
@@ -29,29 +31,28 @@ use Psr\Log\LoggerInterface;
 /**
  * The property access port answers "may a grouping over this property be shown" as the
  * AggregateVisibility built over the same handler does.
- *
- * @covers \OCA\OpenRegister\Service\PropertyRbacHandler
- * @uses \OCA\OpenRegister\Db\Schema
- * @uses \OCA\OpenRegister\Kernel\Contracts\PropertyAuthorization
- * @uses \OCA\OpenRegister\Kernel\Contracts\AdministratorCheck
- * @uses \OCA\OpenRegister\Search\Service\Search\PlaceholderResolver
- * @uses \OCA\OpenRegister\Service\Calculation\CalculationEvaluator
- * @uses \OCA\OpenRegister\Service\Lifecycle\StateFieldRuleResolver
- * @uses \OCA\OpenRegister\Service\PropertyAccessRequest
- * @uses \OCA\OpenRegister\Service\PropertyRbacCaller
- * @uses \OCA\OpenRegister\Service\PropertyRbacRules
- * @uses   \OCA\OpenRegister\Service\PropertyWriteOnlyRules
- * @uses   \OCA\OpenRegister\Service\PropertyRevealRecorder
- * @uses \OCA\OpenRegister\Service\Rbac\AggregateVisibility
- * @uses \OCA\OpenRegister\Service\Rbac\ExplicitRevealRules
- * @uses \OCA\OpenRegister\Service\Rbac\RbacRuleChecks
- * @uses \OCA\OpenRegister\Service\Rbac\WriteOnlyPathWalker
- * @uses \OCA\OpenRegister\Service\Rules\ConditionDialect
- * @uses \OCA\OpenRegister\Service\Rules\NamedConditionEvaluator
- * @uses \OCA\OpenRegister\Service\SchemaProperty
- * @uses \OCA\OpenRegister\Service\AnonymousEvaluationContext
- * @uses \OCA\OpenRegister\Service\SystemOperationContext
  */
+#[CoversClass(\OCA\OpenRegister\Service\PropertyRbacHandler::class)]
+#[UsesClass(\OCA\OpenRegister\Db\Schema::class)]
+#[UsesClass(\OCA\OpenRegister\Kernel\Contracts\PropertyAuthorization::class)]
+#[UsesClass(\OCA\OpenRegister\Kernel\Contracts\AdministratorCheck::class)]
+#[UsesClass(\OCA\OpenRegister\Search\Service\Search\PlaceholderResolver::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Calculation\CalculationEvaluator::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Lifecycle\StateFieldRuleResolver::class)]
+#[UsesClass(\OCA\OpenRegister\Service\PropertyAccessRequest::class)]
+#[UsesClass(\OCA\OpenRegister\Service\PropertyRbacCaller::class)]
+#[UsesClass(\OCA\OpenRegister\Service\PropertyRbacRules::class)]
+#[UsesClass(\OCA\OpenRegister\Service\PropertyWriteOnlyRules::class)]
+#[UsesClass(\OCA\OpenRegister\Service\PropertyRevealRecorder::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Rbac\AggregateVisibility::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Rbac\ExplicitRevealRules::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Rbac\RbacRuleChecks::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Rbac\WriteOnlyPathWalker::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Rules\ConditionDialect::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Rules\NamedConditionEvaluator::class)]
+#[UsesClass(\OCA\OpenRegister\Service\SchemaProperty::class)]
+#[UsesClass(\OCA\OpenRegister\Service\AnonymousEvaluationContext::class)]
+#[UsesClass(\OCA\OpenRegister\Service\SystemOperationContext::class)]
 final class PropertyRbacHandlerSummariseValuesTest extends TestCase {
 	use BuildsStateFieldRuleResolver;
 

@@ -25,7 +25,7 @@ namespace OCA\OpenRegister\Files\Service\TextExtraction;
 /**
  * One request to extract the entities of a source's chunks.
  *
- * @spec openspec/changes/retrofit-2026-05-25-bw-svc-mid2/tasks.md#task-14
+ * @spec openspec/specs/text-extraction/spec.md
  */
 final class EntityExtractionRequest {
 	/**
@@ -34,11 +34,13 @@ final class EntityExtractionRequest {
 	 * @param string               $sourceType Source type identifier (file, object, etc.).
 	 * @param int                  $sourceId   Source identifier.
 	 * @param array<string, mixed> $options    Processing options: method, entity_types, confidence_threshold, context_window.
+	 * @param string|null          $objectUuid The object's uuid, which an object's chunks are keyed on; null for a file.
 	 */
 	public function __construct(
 		public readonly string $sourceType,
 		public readonly int $sourceId,
 		public readonly array $options = [],
+		public readonly ?string $objectUuid = null,
 	) {
 	}//end __construct()
 }//end class

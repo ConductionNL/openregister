@@ -12,6 +12,8 @@ declare(strict_types=1);
 namespace OCA\OpenRegister\Tests\Unit\Service\Task;
 
 use OCA\OpenRegister\Service\Task\TaskAuthorizationService;
+use OCA\OpenRegister\Service\Task\TaskDecisionGuards;
+use OCA\OpenRegister\Service\Task\TaskIntakeGuards;
 use OCA\OpenRegister\Service\Task\TaskGuards;
 use OCA\OpenRegister\Service\Task\TaskLifecycleServices;
 use OCA\OpenRegister\Service\Task\TaskMandateGuard;
@@ -60,7 +62,7 @@ final class TaskGuardsTest extends TestCase
 		$with = new TaskService(
 			authorization: $authorization,
 			services: $services,
-			guards: new TaskGuards(sequenceGuard: $sequence, subjects: $subjects, mandates: $mandates, substitution: $substitution)
+			guards: new TaskGuards(decisions: new TaskDecisionGuards(sequenceGuard: $sequence, mandates: $mandates), intake: new TaskIntakeGuards(subjects: $subjects, substitution: $substitution))
 		);
 		$without = new TaskService(authorization: $authorization, services: $services);
 
@@ -71,4 +73,25 @@ final class TaskGuardsTest extends TestCase
 			$this->assertNull($property->getValue($without), $name);
 		}
 	}//end testServiceKeepsTheBundledGuards()
+
+	/**
+	 * Each half of the bundle fills only its own two guards.
+	 *
+	 * @return void
+	 */
+	public function testEachHalfFillsOnlyItsOwnGuards(): void
+	{
+		$sequence     = $this->createMock(TaskSequenceDecisionGuard::class);
+		$mandates     = $this->createMock(TaskMandateGuard::class);
+		$subjects     = $this->createMock(TaskSubjectAccessGuard::class);
+		$substitution = $this->createMock(TaskSubstitution::class);
+
+		$decided = new TaskGuards(decisions: new TaskDecisionGuards(sequenceGuard: $sequence, mandates: $mandates));
+		$this->assertSame([$sequence, $mandates], [$decided->sequenceGuard, $decided->mandates]);
+		$this->assertSame([null, null], [$decided->subjects, $decided->substitution]);
+
+		$intake = new TaskGuards(intake: new TaskIntakeGuards(subjects: $subjects, substitution: $substitution));
+		$this->assertSame([$subjects, $substitution], [$intake->subjects, $intake->substitution]);
+		$this->assertSame([null, null], [$intake->sequenceGuard, $intake->mandates]);
+	}//end testEachHalfFillsOnlyItsOwnGuards()
 }//end class

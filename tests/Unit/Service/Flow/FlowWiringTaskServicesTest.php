@@ -23,25 +23,28 @@ use OCA\OpenRegister\Service\Task\TaskVtodoWriteBackGate;
 use OCA\OpenRegister\Service\TaskService;
 use OCA\OpenRegister\Tests\Unit\AppHost\RecordingRegistrationContext;
 use OCP\AppFramework\IAppContainer;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 use ReflectionClass;
 use RuntimeException;
 
-/**
- * @covers \OCA\OpenRegister\Service\Flow\FlowWiring
- * @uses \OCA\OpenRegister\Service\Lifecycle\AutoTransitionPass
- * @uses \OCA\OpenRegister\Service\Portal\PortalPartyResolver
- * @uses \OCA\OpenRegister\Service\TaskService
- * @uses \OCA\OpenRegister\Service\TaskVtodoDocument
- * @uses \OCA\OpenRegister\Service\Task\TaskInboxService
- * @uses \OCA\OpenRegister\Service\Task\TaskListDirectory
- * @uses \OCA\OpenRegister\Service\Task\TaskTargetResolver
- * @uses \OCA\OpenRegister\Service\Task\VtodoCalendarLocator
- * @uses \OCA\OpenRegister\Service\Task\TaskInboxRowFlags
- * @uses \OCA\OpenRegister\Service\Task\TaskInboxSubjectSources
- * @uses \OCA\OpenRegister\Kernel\Compat\DirectServiceAliases
- */
+#[CoversClass(\OCA\OpenRegister\Service\Flow\FlowWiring::class)]
+#[CoversClass(\OCA\OpenRegister\Service\Flow\FlowRunWiring::class)]
+#[CoversClass(\OCA\OpenRegister\Service\Flow\FlowTaskWiring::class)]
+#[CoversClass(\OCA\OpenRegister\Service\Flow\FlowTaskInboxWiring::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Lifecycle\AutoTransitionPass::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Portal\PortalPartyResolver::class)]
+#[UsesClass(\OCA\OpenRegister\Service\TaskService::class)]
+#[UsesClass(\OCA\OpenRegister\Service\TaskVtodoDocument::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Task\TaskInboxService::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Task\TaskListDirectory::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Task\TaskTargetResolver::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Task\VtodoCalendarLocator::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Task\TaskInboxRowFlags::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Task\TaskInboxSubjectSources::class)]
+#[UsesClass(\OCA\OpenRegister\Kernel\Compat\DirectServiceAliases::class)]
 final class FlowWiringTaskServicesTest extends TestCase {
 
 	/**

@@ -31,14 +31,13 @@ use OCA\OpenRegister\Service\Party\PartyService;
 use OCA\OpenRegister\Service\Party\TrustedPartyReaderInterface;
 use OCA\OpenRegister\Service\Settings\ObjectRetentionHandler;
 use OCA\OpenRegister\Service\Settings\RetentionSettingsReaderInterface;
+use PHPUnit\Framework\Attributes\CoversNothing;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 use RecursiveDirectoryIterator;
 use RecursiveIteratorIterator;
 
-/**
- * @coversNothing
- */
+#[CoversNothing]
 final class A18InterfaceBindingsTest extends TestCase {
 
 	/**
@@ -76,7 +75,6 @@ final class A18InterfaceBindingsTest extends TestCase {
 	private const KEPT_CALLERS = [
 		ObjectRetentionHandler::class => [
 			'Service/Configuration/ConfigurationServiceFactories.php',
-			'Service/ContractBindings.php',
 			'Service/Settings/SettingsStoreHandlers.php',
 		],
 		PartyService::class => [
@@ -124,8 +122,8 @@ final class A18InterfaceBindingsTest extends TestCase {
 		$class = self::INTERFACES[$contract];
 		$this->assertTrue(interface_exists($contract), $contract . ' exists');
 		$this->assertContains($contract, class_implements($class), $class . ' implements ' . $contract);
-		$this->assertArrayHasKey($contract, (ContractBindings::BINDINGS + ProcessesServiceBindings::BINDINGS));
-		$this->assertSame($class, (ContractBindings::BINDINGS + ProcessesServiceBindings::BINDINGS)[$contract]);
+		$this->assertArrayHasKey($contract, (ContractBindings::bindings() + ProcessesServiceBindings::BINDINGS));
+		$this->assertSame($class, (ContractBindings::bindings() + ProcessesServiceBindings::BINDINGS)[$contract]);
 	}//end testTheInterfaceIsImplementedAndBound()
 
 	/**

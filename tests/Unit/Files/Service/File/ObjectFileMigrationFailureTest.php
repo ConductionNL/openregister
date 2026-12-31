@@ -30,6 +30,8 @@ use OCA\OpenRegister\Files\Service\File\FileOwnershipHandlerInterface;
 use OCA\OpenRegister\Files\Service\File\ObjectFileMigration;
 use OCA\OpenRegister\Files\Service\File\ObjectFileMigrationFiles;
 use OCA\OpenRegister\Files\Service\File\ObjectFileMigrationSettings;
+use OCA\OpenRegister\Files\Service\File\ObjectFileMoveAccountPreparer;
+use OCA\OpenRegister\Files\Service\File\ObjectFileMovePlanner;
 use OCA\OpenRegister\Files\Service\File\ObjectFileShareReowner;
 use OCA\OpenRegister\Service\File\DocumentStore;
 use OCP\Encryption\IManager as IEncryptionManager;
@@ -53,6 +55,8 @@ use RuntimeException;
 #[UsesClass(ObjectFileMigrationFiles::class)]
 #[UsesClass(ObjectFileMigrationSettings::class)]
 #[UsesClass(DocumentStore::class)]
+#[UsesClass(\OCA\OpenRegister\Files\Service\File\ObjectFileMoveAccountPreparer::class)]
+#[UsesClass(\OCA\OpenRegister\Files\Service\File\ObjectFileMovePlanner::class)]
 class ObjectFileMigrationFailureTest extends TestCase {
 
 	/** @var IRootFolder&MockObject */
@@ -187,7 +191,9 @@ class ObjectFileMigrationFailureTest extends TestCase {
 		return new ObjectFileMigration(
 			new ObjectFileMigrationFiles($this->root, $users, $ownership, $this->reowner),
 			new ObjectFileMigrationSettings($this->appConfig, $encryption, $this->config, new DocumentStore($this->appConfig, $this->root)),
-			$this->logger
+			$this->logger,
+			new ObjectFileMovePlanner($this->root, $users, $ownership, $encryption),
+			new ObjectFileMoveAccountPreparer($this->config, $encryption, $this->logger)
 		);
 	}//end migration()
 
@@ -201,7 +207,7 @@ class ObjectFileMigrationFailureTest extends TestCase {
 	 * @return array<string,int|bool>
 	 */
 	private static function tally(int $foldersLeft = 0, int $filesMoved = 0, bool $refused = false): array {
-		return ['foldersMoved' => 0, 'filesMoved' => $filesMoved, 'sharesReowned' => 0, 'foldersLeft' => $foldersLeft, 'refused' => $refused, 'idsChanged' => 0];
+		return ['foldersMoved' => 0, 'filesMoved' => $filesMoved, 'sharesReowned' => 0, 'foldersLeft' => $foldersLeft, 'refused' => $refused, 'idsChanged' => 0, 'alreadyMoved' => 0];
 	}//end tally()
 
 	public function testAHomeThatCannotBeOpenedIsSkippedAndTheRunIsClear(): void {
@@ -340,7 +346,7 @@ class ObjectFileMigrationFailureTest extends TestCase {
 
 		$result = $this->migration(aliceHome: fn () => $this->homeWith(tree: $tree))->run();
 
-		$this->assertSame(['foldersMoved' => 1, 'filesMoved' => 0, 'sharesReowned' => 0, 'foldersLeft' => 0, 'refused' => false, 'idsChanged' => 0], $result);
+		$this->assertSame(['foldersMoved' => 1, 'filesMoved' => 0, 'sharesReowned' => 0, 'foldersLeft' => 0, 'refused' => false, 'idsChanged' => 0, 'alreadyMoved' => 0], $result);
 		$this->assertSame([], $this->warnings);
 	}//end testAnEmptyFolderMovesWholeWithoutReowningShares()
 }//end class

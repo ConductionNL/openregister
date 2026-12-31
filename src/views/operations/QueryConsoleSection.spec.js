@@ -1,4 +1,4 @@
-/**
+/*!
  * The query console runs a read-only query, shows the first list as a table with its
  * row count, truncation and duration, and downloads through the export route.
  *
@@ -6,6 +6,7 @@
  * @license EUPL-1.2
  * @copyright 2026 Conduction B.V.
  */
+
 import axios from '@nextcloud/axios'
 import QueryConsoleSection, {
 	EXPORT_ROUTE,
@@ -140,6 +141,7 @@ describe('QueryConsoleSection', () => {
 		expect(vm.running).toBe(false)
 	})
 
+	// @spec openspec/specs/admin-query-console/spec.md#scenario-a-large-result-stops-at-the-cap
 	it('shows the truncation notice at 1,000 rows', async () => {
 		axios.post.mockResolvedValue({ data: connection(1000, true) })
 		const vm = section({ query: '{ objects { edges { node { id } } } }' })
@@ -309,5 +311,21 @@ describe('QueryConsoleSection', () => {
 
 		expect(vm.error).toBe('The variables are not valid JSON.')
 		expect(axios.post).not.toHaveBeenCalled()
+	})
+})
+
+describe('the editors carry an accessible name', () => {
+	it('names the query and variables editors after their visible labels', () => {
+		const { EditorView } = jest.requireActual('@codemirror/view')
+		const vm = section()
+		const named = (extensions) => {
+			const view = new EditorView({ extensions, parent: document.body })
+			const label = view.contentDOM.getAttribute('aria-label')
+			view.destroy()
+			return label
+		}
+
+		expect(named(vm.queryExtensions)).toBe('GraphQL query')
+		expect(named(vm.variablesExtensions)).toBe('Variables (JSON)')
 	})
 })

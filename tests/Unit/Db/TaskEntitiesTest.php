@@ -29,17 +29,18 @@ use OCA\OpenRegister\Db\Task;
 use OCA\OpenRegister\Db\TaskAudit;
 use OCA\OpenRegister\Db\TaskCandidate;
 use OCA\OpenRegister\Db\TaskRelation;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 
 /**
  * Round trips for the task entities.
- *
- * @covers \OCA\OpenRegister\Db\Task
- * @covers \OCA\OpenRegister\Db\TaskAudit
- * @covers \OCA\OpenRegister\Db\TaskCandidate
- * @covers \OCA\OpenRegister\Db\TaskRelation
- * @uses \OCA\OpenRegister\Db\TypedFieldsJson
  */
+#[CoversClass(\OCA\OpenRegister\Db\Task::class)]
+#[CoversClass(\OCA\OpenRegister\Db\TaskAudit::class)]
+#[CoversClass(\OCA\OpenRegister\Db\TaskCandidate::class)]
+#[CoversClass(\OCA\OpenRegister\Db\TaskRelation::class)]
+#[UsesClass(\OCA\OpenRegister\Db\TypedFieldsJson::class)]
 class TaskEntitiesTest extends TestCase {
 
 	/**

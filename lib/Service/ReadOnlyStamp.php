@@ -137,17 +137,30 @@ final class ReadOnlyStamp {
 	 *
 	 * @spec openspec/specs/object-lifecycle/spec.md#requirement-an-engine-may-stamp-the-readonly-fields-it-owns
 	 */
-	public static function allows(?string $uuid, string $property): bool {
+	public static function allows(string|null $uuid, string $property): bool {
 		if ($uuid === null || $uuid === '') {
 			return false;
 		}
 
-		foreach (self::$frames as $frame) {
-			if ($frame['uuid'] === $uuid && isset($frame['properties'][$property]) === true) {
+		foreach (self::framesOf(uuid: $uuid) as $frame) {
+			if (isset($frame['properties'][$property]) === true) {
 				return true;
 			}
 		}
 
 		return false;
 	}//end allows()
+
+	/**
+	 * The open stamp frames of one object.
+	 *
+	 * @param string $uuid The object uuid.
+	 *
+	 * @return array The frames whose uuid is the given one.
+	 *
+	 * @spec openspec/specs/object-lifecycle/spec.md#requirement-an-engine-may-stamp-the-readonly-fields-it-owns
+	 */
+	private static function framesOf(string $uuid): array {
+		return array_filter(self::$frames, static fn (array $frame): bool => $frame['uuid'] === $uuid);
+	}//end framesOf()
 }//end class

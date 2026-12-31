@@ -39,6 +39,7 @@ use OCA\OpenRegister\Service\Federation\FederationShareRules;
 use OCA\OpenRegister\Service\Federation\FederationShareRuntime;
 use OCA\OpenRegister\Service\Federation\OcmShareSender;
 use OCA\OpenRegister\Service\Federation\ShareCrosses;
+use OCA\OpenRegister\Service\Federation\ShareFields;
 use OCP\Security\ISecureRandom;
 
 /**
@@ -124,13 +125,7 @@ class FederationShareService implements FederationShareServiceInterface {
 	public function renewShare(int $id): FederatedShare {
 		$share  = $this->shareMapper->find(id: $id);
 		$caller = $this->grantor->userId();
-		if ($caller === null || $caller !== $share->getOwner()) {
-			throw new NotAuthorizedException(message: 'Only the creator of a share may renew it.');
-		}
-
-		if ($share->getDirection() !== 'outgoing' || in_array($share->getStatus(), ['revoked', 'declined'], true) === true) {
-			throw new NotAuthorizedException(message: 'Only a live outgoing share can be renewed.');
-		}
+		self::assertRenewableBy(share: $share, caller: $caller);
 
 		$refusal = $this->grantor->refusal(share: $share);
 		if ($refusal !== null) {
@@ -142,6 +137,26 @@ class FederationShareService implements FederationShareServiceInterface {
 
 		return $renewed;
 	}//end renewShare()
+
+	/**
+	 * Refuse a renewal by anyone but the share's creator, or of a share that is not a live outgoing one.
+	 *
+	 * @param FederatedShare $share  The share.
+	 * @param string|null    $caller The calling user id, null when nobody is signed in.
+	 *
+	 * @return void
+	 *
+	 * @throws NotAuthorizedException When the caller did not create the share or it is no longer live.
+	 */
+	private static function assertRenewableBy(FederatedShare $share, string|null $caller): void {
+		if ($caller === null || $caller !== $share->getOwner()) {
+			throw new NotAuthorizedException(message: 'Only the creator of a share may renew it.');
+		}
+
+		if ($share->getDirection() !== 'outgoing' || in_array($share->getStatus(), ['revoked', 'declined'], true) === true) {
+			throw new NotAuthorizedException(message: 'Only a live outgoing share can be renewed.');
+		}
+	}//end assertRenewableBy()
 
 	/**
 	 * Create an outgoing federated share and mint its scoped token.
@@ -246,9 +261,10 @@ class FederationShareService implements FederationShareServiceInterface {
 	 *
 	 * @return array<string, mixed>
 	 *
-	 * @throws InvalidArgumentException When the scope, permissions or query filter are invalid.
+	 * @throws InvalidArgumentException When the scope, permissions, query filter or field list are invalid.
 	 *
 	 * @spec openspec/specs/federation-scope-enforcement/spec.md#requirement-a-share-never-grants-more-than-its-creator-holds-req-fse-005
+	 * @spec openspec/changes/federated-share-field-projection/specs/federation-scope-enforcement/spec.md#requirement-a-share-may-name-the-fields-it-serves-req-fse-006
 	 */
 	private function outgoingGrant(array $params): array {
 		$scope = (string)($params['scope'] ?? 'schema');
@@ -263,12 +279,32 @@ class FederationShareService implements FederationShareServiceInterface {
 
 		$queryFilter = ($params['queryFilter'] ?? null);
 		$this->assertQueryFilterKeepsItsTarget(queryFilter: $queryFilter);
-		$crosses = ShareCrosses::declared(requested: ($params['crosses'] ?? null));
-
-		$grant = ['queryFilter' => $queryFilter, 'permissions' => $permissions, 'crosses' => $crosses];
+		$grant = ['queryFilter' => $queryFilter, 'permissions' => $permissions] + $this->sentParts(params: $params, permissions: $permissions);
 
 		return ['scope' => $scope] + $this->shareTarget(params: $params) + $grant;
 	}//end outgoingGrant()
+
+	/**
+	 * What of each object a share sends: the declared parts and, for a read-only share, the named fields.
+	 *
+	 * @param array<string, mixed> $params      The share parameters.
+	 * @param string               $permissions The share's validated permissions.
+	 *
+	 * @return array{crosses: list<string>, fields: list<string>|null}
+	 *
+	 * @throws InvalidArgumentException When the parts or the field list are invalid.
+	 *
+	 * @SuppressWarnings(PHPMD.StaticAccess) ShareFields is a stateless helper over its arguments; there is nothing to inject.
+	 *
+	 * @spec openspec/specs/federation/spec.md#requirement-a-federated-share-declares-what-crosses-req-pcf-002
+	 * @spec openspec/changes/federated-share-field-projection/specs/federation-scope-enforcement/spec.md#requirement-a-share-may-name-the-fields-it-serves-req-fse-006
+	 */
+	private function sentParts(array $params, string $permissions): array {
+		return [
+			'crosses' => ShareCrosses::declared(requested: ($params['crosses'] ?? null)),
+			'fields' => ShareFields::declared(requested: ($params['fields'] ?? null), permissions: $permissions),
+		];
+	}//end sentParts()
 
 	/**
 	 * What a share points at.

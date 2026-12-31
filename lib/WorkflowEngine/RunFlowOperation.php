@@ -29,14 +29,13 @@
  *
  * @link https://OpenRegister.app
  *
- * @spec openspec/changes/visual-flow-builder/specs/integration-flow/spec.md
+ * @spec openspec/specs/integration-flow/spec.md
  */
 
 declare(strict_types=1);
 
 namespace OCA\OpenRegister\WorkflowEngine;
 
-use OCA\OpenRegister\Kernel\Contracts\ListQuery;
 use OCA\OpenRegister\Db\Flow;
 use OCA\OpenRegister\Db\ObjectEntity;
 use OCA\OpenRegister\Service\Flow\Nodes\FlowNodePresentation;
@@ -45,7 +44,6 @@ use OCP\WorkflowEngine\IManager;
 use OCP\WorkflowEngine\IRuleMatcher;
 use Psr\Log\LoggerInterface;
 use UnexpectedValueException;
-use OCA\OpenRegister\Service\Flow\FlowRunQueueOptions;
 
 /**
  * Runs a named OpenRegister flow when a matching Nextcloud Flow rule fires.
@@ -247,14 +245,7 @@ class RunFlowOperation implements RunFlowOperationInterface {
 	 */
 	private function queueFlowRun(Flow $flow, ObjectEntity $object): void {
 		try {
-			$this->flowRuns->runner->queueRun(
-				flowId: (string)$flow->getUuid(),
-				options: new FlowRunQueueOptions(
-					subject: $this->subjectOf(object: $object),
-					trigger: 'nextcloud-flow',
-					user: $flow->getOwner()
-				)
-			);
+			$this->flowRuns->queue(flow: $flow, subject: $this->subjectOf(object: $object));
 		} catch (\Throwable $e) {
 			$this->logger->warning('RunFlowOperation: could not queue flow "' . $flow->getName() . '": ' . $e->getMessage());
 		}
@@ -269,13 +260,11 @@ class RunFlowOperation implements RunFlowOperationInterface {
 	 */
 	private function flowsNamed(string $name): ?array {
 		try {
-			$flows = $this->flowRuns->flows->findAllFlows(query: new ListQuery(limit: 500));
+			return $this->flowRuns->named(name: $name);
 		} catch (\Throwable $e) {
 			$this->logger->warning('RunFlowOperation: could not resolve flow "' . $name . '": ' . $e->getMessage());
 			return null;
 		}
-
-		return array_values(array_filter($flows, static fn ($f): bool => $f->getName() === $name));
 	}//end flowsNamed()
 
 	/**

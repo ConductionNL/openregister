@@ -29,14 +29,15 @@ namespace OCA\OpenRegister\Tests\Unit\Service\Anonymisation;
 
 use OCA\OpenRegister\Service\Anonymisation\RedactionLeakRoute;
 use OCA\OpenRegister\Service\Anonymisation\RedactionPdfRouteReader;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 
 /**
  * RedactionPdfRouteReader::regions.
- *
- * @covers \OCA\OpenRegister\Service\Anonymisation\RedactionPdfRouteReader
- * @uses \OCA\OpenRegister\AppInfo\ClassAliasMap
  */
+#[CoversClass(\OCA\OpenRegister\Service\Anonymisation\RedactionPdfRouteReader::class)]
+#[UsesClass(\OCA\OpenRegister\AppInfo\ClassAliasMap::class)]
 class RedactionPdfRouteReaderTest extends TestCase {
 
 	public function testBytesThatAreNotAPdfHaveNoRegions(): void {

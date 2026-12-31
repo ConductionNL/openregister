@@ -14,6 +14,8 @@ use OCA\OpenRegister\Notifications\Service\Notification\FilterValueComparison;
 use OCA\OpenRegister\Notifications\Service\Notification\ScheduledFilterEvaluator;
 use OCA\OpenRegister\Notifications\Service\Notification\ScheduledFilterParser;
 use OCA\OpenRegister\Notifications\Service\Notification\ScheduledFilterTarget;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 
 require_once __DIR__ . '/LegacyScheduledFilterEvaluator.php';
@@ -31,16 +33,16 @@ require_once __DIR__ . '/LegacyScheduledFilterEvaluator.php';
  * null, a missing field and dates around now, except where the type-aware
  * comparison of notification-created-filter-type-aware-comparison (9 Dec 2026,
  * task 2.1) reads a value differently from `===`: those rules are named.
- *
- * @covers \OCA\OpenRegister\Notifications\Service\Notification\ScheduledFilterParser
- * @covers \OCA\OpenRegister\Notifications\Service\Notification\ScheduledFilterEvaluator
- * @uses \OCA\OpenRegister\Notifications\Service\Notification\FilterValueComparison
- * @uses \OCA\OpenRegister\Notifications\Service\Notification\ScheduledFilterClause
- * @uses \OCA\OpenRegister\Notifications\Service\Notification\ScheduledFilterDates
- * @uses \OCA\OpenRegister\Notifications\Service\Notification\ScheduledFilterGrammar
- * @uses \OCA\OpenRegister\Notifications\Service\Notification\ScheduledFilterPosition
- * @uses \OCA\OpenRegister\Notifications\Service\Notification\ScheduledFilterTarget
  */
+#[CoversClass(\OCA\OpenRegister\Notifications\Service\Notification\ScheduledFilterParser::class)]
+#[CoversClass(\OCA\OpenRegister\Notifications\Service\Notification\ScheduledFilterEvaluator::class)]
+#[UsesClass(\OCA\OpenRegister\Notifications\Service\Notification\FilterValueComparison::class)]
+#[UsesClass(\OCA\OpenRegister\Notifications\Service\Notification\ScheduledFilterClause::class)]
+#[UsesClass(\OCA\OpenRegister\Notifications\Service\Notification\ScheduledFilterDates::class)]
+#[UsesClass(\OCA\OpenRegister\Notifications\Service\Notification\ScheduledFilterGrammar::class)]
+#[UsesClass(\OCA\OpenRegister\Notifications\Service\Notification\ScheduledFilterPosition::class)]
+#[UsesClass(\OCA\OpenRegister\Notifications\Service\Notification\ScheduledFilterTarget::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Notifications\Service\Notification\ScheduledFilterOperands::class)]
 final class ScheduledFilterCensusReplayTest extends TestCase {
 
 	private const CENSUS = __DIR__ . '/../../../fixtures/notifications/scheduled-filter-census-2026-12-05.json';
@@ -172,7 +174,7 @@ final class ScheduledFilterCensusReplayTest extends TestCase {
 			$actual = ($object[$field] ?? null);
 			if (is_array($value) === false
 				&& is_array($actual) === false
-				&& $comparison->same(actual: $actual, expected: $value, type: $comparison->typeOf(value: $value)) !== ($actual === $value)
+				&& $comparison->same(read: ['actual' => $actual, 'type' => $comparison->typeOf(value: $value)], expected: $value) !== ($actual === $value)
 			) {
 				return true;
 			}

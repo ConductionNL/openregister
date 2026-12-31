@@ -29,6 +29,7 @@ use OCA\OpenRegister\Service\Flow\FlowItemOptions;
 use OCA\OpenRegister\Service\Flow\FlowItems;
 use OCA\OpenRegister\Service\Flow\FlowItemShape;
 use OCA\OpenRegister\Service\Flow\FlowLocator;
+use OCA\OpenRegister\Service\Flow\FlowRunAdvanceRecording;
 use OCA\OpenRegister\Service\Flow\FlowRunAdvancer;
 use OCA\OpenRegister\Service\Flow\FlowRunOrigin;
 use OCA\OpenRegister\Service\Flow\FlowRunPass;
@@ -59,6 +60,8 @@ use stdClass;
 #[UsesClass(FlowItemShape::class)]
 #[UsesClass(ObjectRef::class)]
 #[UsesClass(RevealingProcess::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Flow\FlowRunAdvanceRecording::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Service\Flow\FlowRunPassResolver::class)]
 class FlowRunAdvancerFailureTest extends TestCase {
 
 	/**
@@ -112,9 +115,8 @@ class FlowRunAdvancerFailureTest extends TestCase {
 	 */
 	private function advancer(?ProcessRevealAuditInterface $audit = null): FlowRunAdvancer {
 		return new FlowRunAdvancer(
-			$this->mapper,
-			new FlowExecution($this->resolvers, $this->runner, $this->logger),
-			$audit
+			new FlowRunAdvanceRecording($this->mapper, $audit),
+			new FlowExecution($this->resolvers, $this->runner, $this->logger)
 		);
 	}//end advancer()
 
@@ -169,7 +171,7 @@ class FlowRunAdvancerFailureTest extends TestCase {
 		$this->runner->expects($this->never())->method('advanceBranch');
 		$this->mapper->expects($this->once())->method('update')->with($run)->willReturn($stored);
 
-		$this->assertSame($stored, $this->advancer()->advanceStream($run, 's-1', 'all'));
+		$this->assertSame($stored, $this->advancer()->advanceStream($run, new FlowStreamAdvance(streamId: 's-1', budget: 'all')));
 		$this->assertSame(FlowRun::STATUS_FAILED, $run->getStatus());
 	}//end testAdvanceStreamOnAMissingFlowReturnsTheStoredRun()
 
@@ -268,6 +270,6 @@ class FlowRunAdvancerFailureTest extends TestCase {
 				}
 			);
 
-		$this->assertSame($done, $this->advancer($audit)->advanceStream($run, 's-1', 2));
+		$this->assertSame($done, $this->advancer($audit)->advanceStream($run, new FlowStreamAdvance(streamId: 's-1', budget: 2)));
 	}//end testThePassRunsAsARevealingProcessNamedAfterTheRun()
 }//end class

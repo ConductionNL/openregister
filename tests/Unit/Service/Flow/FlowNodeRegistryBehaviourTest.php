@@ -36,19 +36,19 @@ use OCA\OpenRegister\Service\Flow\IFlowNodeRequiresRight;
 use OCA\OpenRegister\Service\Flow\IFlowTriggerNode;
 use OCP\EventDispatcher\IEventDispatcher;
 use OCP\IURLGenerator;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 use RuntimeException;
 use UnexpectedValueException;
 
-/**
- * @covers \OCA\OpenRegister\Service\Flow\FlowNodeRegistry
- * @uses   \OCA\OpenRegister\Service\Flow\FlowNodeTaxonomyResolver
- * @uses   \OCA\OpenRegister\Service\Flow\FlowTaxonomyVocabulary
- * @uses   \OCA\OpenRegister\Service\Flow\RegisterFlowNodesEvent
- * @uses \OCA\OpenRegister\AppInfo\ClassAliasMap
- */
+#[CoversClass(\OCA\OpenRegister\Service\Flow\FlowNodeRegistry::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Flow\FlowNodeTaxonomyResolver::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Flow\FlowTaxonomyVocabulary::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Flow\RegisterFlowNodesEvent::class)]
+#[UsesClass(\OCA\OpenRegister\AppInfo\ClassAliasMap::class)]
 class FlowNodeRegistryBehaviourTest extends TestCase {
 
 	/**

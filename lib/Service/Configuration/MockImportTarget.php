@@ -69,7 +69,7 @@ final class MockImportTarget
 	 *
 	 * @spec openspec/specs/data-import-export/spec.md
 	 */
-	public function resolve(array $data): ?array {
+	public function resolve(array $data): array|null {
 		if (($data['x-openregister']['type'] ?? null) !== 'mock') {
 			return null;
 		}
@@ -79,6 +79,18 @@ final class MockImportTarget
 			return null;
 		}
 
+		return ['registers' => $registers] + $this->resolveSchemas(data: $data, registers: $registers);
+	}//end resolve()
+
+	/**
+	 * The schemas the configuration names that the registers hold, and the slugs they do not.
+	 *
+	 * @param array $data      The configuration.
+	 * @param array $registers The existing registers.
+	 *
+	 * @return array{schemas: array, missing: list<string>} The schemas by slug, and the missing slugs.
+	 */
+	private function resolveSchemas(array $data, array $registers): array {
 		$schemas = [];
 		$missing = [];
 		foreach ($this->schemaSlugs(data: $data) as $slug) {
@@ -91,8 +103,8 @@ final class MockImportTarget
 			$schemas[$slug] = $schema;
 		}
 
-		return ['registers' => $registers, 'schemas' => $schemas, 'missing' => $missing];
-	}//end resolve()
+		return ['schemas' => $schemas, 'missing' => $missing];
+	}//end resolveSchemas()
 
 	/**
 	 * The configuration without the objects of schemas the registers do not hold, and how many were left out.
@@ -194,7 +206,7 @@ final class MockImportTarget
 	 *
 	 * @return array<string, Register>|null Lower-cased slug => register.
 	 */
-	private function existingRegisters(array $data): ?array {
+	private function existingRegisters(array $data): array|null {
 		$declared = ($data['components']['registers'] ?? null);
 		if (is_array($declared) === false || $declared === []) {
 			return null;

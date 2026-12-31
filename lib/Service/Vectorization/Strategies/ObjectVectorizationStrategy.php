@@ -42,6 +42,11 @@ use Psr\Log\LoggerInterface;
 class ObjectVectorizationStrategy implements ObjectVectorizationStrategyInterface {
 
 	/**
+	 * Fields that never hold a title, in lower case.
+	 */
+	private const NON_TITLE_FIELDS = ['id', 'uuid', 'description', 'beschrijving', 'content', 'text'];
+
+	/**
 	 * Constructor
 	 *
 	 * @param ObjectOperationsInterface $objectService Object service
@@ -75,7 +80,7 @@ class ObjectVectorizationStrategy implements ObjectVectorizationStrategyInterfac
 
 		$this->logFetching(views: $views, limit: $limit);
 
-		$objects = $this->asObjectList(result: $this->searchViewObjects(views: $views, limit: $limit, offset: $offset));
+		$objects = $this->asObjectList(result: $this->searchViewObjects(views: $views, page: ['_limit' => $limit, '_offset' => $offset]));
 
 		$this->logFetchedCount(count: count($objects));
 
@@ -85,20 +90,16 @@ class ObjectVectorizationStrategy implements ObjectVectorizationStrategyInterfac
 	/**
 	 * Search the database for one batch of objects, scoped to the given views.
 	 *
-	 * @param mixed $views  The view IDs to apply, null for all objects
-	 * @param mixed $limit  The batch size
-	 * @param int   $offset The number of objects earlier batches covered
+	 * @param mixed                $views The view IDs to apply, null for all objects
+	 * @param array<string, mixed> $page  The batch: `_limit`, the batch size, and `_offset`, the number of
+	 *                                    objects earlier batches covered.
 	 *
 	 * @return mixed The search result: a list of objects, or a count.
 	 */
-	private function searchViewObjects(mixed $views, mixed $limit, int $offset): mixed {
+	private function searchViewObjects(mixed $views, array $page): mixed {
 		// Get objects using ObjectService with view support.
 		return $this->objectService->searchObjects(
-			query: [
-				'_limit' => $limit,
-				'_offset' => $offset,
-				'_source' => 'database',
-			],
+			query: $page + ['_source' => 'database'],
 			_rbac: false,
 			_multitenancy: false,
 			// The job has no session, so ViewMapper::find() denied, the view was
@@ -365,19 +366,36 @@ class ObjectVectorizationStrategy implements ObjectVectorizationStrategyInterfac
 	 * @return array The placement metadata.
 	 */
 	private function placementMetadata(array $objectData): array {
-		$selfData = $objectData['@self'] ?? [];
-		$registerId = $objectData['_register'] ?? $objectData['register'] ?? $selfData['register'] ?? null;
-		$schemaId = $objectData['_schema'] ?? $objectData['schema'] ?? $selfData['schema'] ?? null;
+		$selfData   = $objectData['@self'] ?? [];
+		$registerId = self::firstSet(candidates: [[$objectData, '_register'], [$objectData, 'register'], [$selfData, 'register']]);
+		$schemaId   = self::firstSet(candidates: [[$objectData, '_schema'], [$objectData, 'schema'], [$selfData, 'schema']]);
 
 		return [
 			'register' => $registerId,
 			'register_id' => $registerId,
 			'schema' => $schemaId,
 			'schema_id' => $schemaId,
-			'uuid' => $objectData['uuid'] ?? $objectData['_uuid'] ?? $selfData['id'] ?? null,
-			'uri' => $objectData['uri'] ?? $objectData['_uri'] ?? $selfData['uri'] ?? null,
+			'uuid' => self::firstSet(candidates: [[$objectData, 'uuid'], [$objectData, '_uuid'], [$selfData, 'id']]),
+			'uri' => self::firstSet(candidates: [[$objectData, 'uri'], [$objectData, '_uri'], [$selfData, 'uri']]),
 		];
 	}//end placementMetadata()
+
+	/**
+	 * The first candidate whose source holds a non-null value under its key; null when none does.
+	 *
+	 * @param array<int, array{0: mixed, 1: string}> $candidates Pairs of a source and a key, in order.
+	 *
+	 * @return mixed The value.
+	 */
+	private static function firstSet(array $candidates): mixed {
+		foreach ($candidates as [$source, $key]) {
+			if (is_array($source) === true && isset($source[$key]) === true) {
+				return $source[$key];
+			}
+		}
+
+		return null;
+	}//end firstSet()
 
 	/**
 	 * Extract @self keys from object data
@@ -415,25 +433,46 @@ class ObjectVectorizationStrategy implements ObjectVectorizationStrategyInterfac
 		// Skip metadata fields (prefixed with _ or @).
 		// Look for short, meaningful strings (< 100 chars).
 		foreach ($objectData as $key => $value) {
-			// Skip metadata and system fields.
-			if (str_starts_with($key, '_') === true || str_starts_with($key, '@') === true) {
-				continue;
-			}
-
-			// Skip known non-title fields.
-			$skipFields = ['id', 'uuid', 'description', 'Beschrijving', 'beschrijving', 'content', 'text'];
-			if (in_array(strtolower($key), array_map('strtolower', $skipFields), true) === true) {
-				continue;
-			}
-
-			// Check if it's a short string (likely a title/identifier).
-			if (is_string($value) === true && strlen($value) > 0 && strlen($value) < 100) {
+			if ($this->isTitleCandidate(key: $key, value: $value) === true) {
 				return $value;
 			}
 		}
 
 		return null;
 	}//end extractFirstStringField()
+
+	/**
+	 * Whether a field is a short string that is likely a title or identifier.
+	 *
+	 * Metadata fields (prefixed with _ or @) and known non-title fields never are.
+	 *
+	 * @param string $key   The field name.
+	 * @param mixed  $value The field value.
+	 *
+	 * @return bool
+	 *
+	 * @spec openspec/specs/vector-embeddings/spec.md
+	 */
+	private function isTitleCandidate(string $key, mixed $value): bool {
+		if ($this->isSkippedField(key: $key) === true) {
+			return false;
+		}
+
+		return is_string($value) === true && strlen($value) > 0 && strlen($value) < 100;
+	}//end isTitleCandidate()
+
+	/**
+	 * Whether a field is metadata (prefixed with _ or @) or a known non-title field.
+	 *
+	 * @param string $key The field name.
+	 *
+	 * @return bool
+	 */
+	private function isSkippedField(string $key): bool {
+		return str_starts_with($key, '_') === true
+			|| str_starts_with($key, '@') === true
+			|| in_array(strtolower($key), self::NON_TITLE_FIELDS, true) === true;
+	}//end isSkippedField()
 
 	/**
 	 * Get object ID as identifier

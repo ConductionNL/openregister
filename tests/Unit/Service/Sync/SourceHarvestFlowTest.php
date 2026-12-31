@@ -34,19 +34,19 @@ use OCA\OpenRegister\Service\Flow\FlowVersionServiceInterface;
 use OCA\OpenRegister\Service\Flow\StoredFlowWriter;
 use OCA\OpenRegister\Service\Sync\SourceHarvestFlow;
 use OCP\AppFramework\Db\DoesNotExistException;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 
-/**
- * @covers \OCA\OpenRegister\Service\Sync\SourceHarvestFlow
- * @covers \OCA\OpenRegister\Service\Flow\StoredFlowWriter
- * @uses   \OCA\OpenRegister\Db\Flow
- * @uses   \OCA\OpenRegister\Db\Source
- * @uses   \OCA\OpenRegister\Service\Flow\FlowPublishOptions
- * @uses \OCA\OpenRegister\Db\FlowVersion
- * @uses \OCA\OpenRegister\Db\Flow\FlowSelection
- * @uses \OCA\OpenRegister\Kernel\Contracts\ListQuery
- */
+#[CoversClass(\OCA\OpenRegister\Service\Sync\SourceHarvestFlow::class)]
+#[CoversClass(\OCA\OpenRegister\Service\Flow\StoredFlowWriter::class)]
+#[UsesClass(\OCA\OpenRegister\Db\Flow::class)]
+#[UsesClass(\OCA\OpenRegister\Db\Source::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Flow\FlowPublishOptions::class)]
+#[UsesClass(\OCA\OpenRegister\Db\FlowVersion::class)]
+#[UsesClass(\OCA\OpenRegister\Db\Flow\FlowSelection::class)]
+#[UsesClass(\OCA\OpenRegister\Kernel\Contracts\ListQuery::class)]
 class SourceHarvestFlowTest extends TestCase {
 
 	/** @var FlowMapperInterface&MockObject */

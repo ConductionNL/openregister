@@ -1,4 +1,4 @@
-/**
+/*!
  * The register detail page: hydrating the register from the route, its stats,
  * the schemas it lists (inline or fetched by id), the configuration that
  * manages it, and the navigation actions. Hooks and methods run against a
@@ -8,9 +8,13 @@
  * @license EUPL-1.2
  * @copyright 2026 Conduction B.V.
  */
+
 import RegisterDetail from './RegisterDetail.vue'
 
-jest.mock('@nextcloud/dialogs', () => ({ showError: jest.fn(), showSuccess: jest.fn() }))
+jest.mock('@nextcloud/dialogs', () => ({
+	showError: jest.fn(),
+	showSuccess: jest.fn(),
+}))
 jest.mock('@conduction/nextcloud-vue', () => ({ CnDetailPage: {} }))
 jest.mock('@nextcloud/vue', () => ({}))
 jest.mock('@nextcloud/l10n', () => ({
@@ -38,7 +42,7 @@ jest.mock('../../store/store.js', () => ({
 		fetchRegisters: jest.fn(),
 		fetchAllChartData: jest.fn(),
 	},
-	navigationStore: { setModal: jest.fn() },
+	navigationStore: { setModal: jest.fn(), setTransferData: jest.fn() },
 	registerStore: {
 		getRegisterItem: null,
 		setRegisterItem: jest.fn(),
@@ -295,6 +299,15 @@ describe('RegisterDetail schemas', () => {
 		page().editSchema({ id: 2 })
 		expect(schemaStore.setSchemaItem).toHaveBeenCalledWith({ id: 2 })
 		expect(navigationStore.setModal).toHaveBeenCalledWith('editSchema')
+	})
+
+	it('opens the import wizard with the register locked', () => {
+		findActiveRegister.mockReturnValue({ id: 3 })
+		page().importFromProvider()
+		expect(navigationStore.setTransferData).toHaveBeenCalledWith({
+			lockedRegister: 3,
+		})
+		expect(navigationStore.setModal).toHaveBeenCalledWith('importSchemaWizard')
 	})
 
 	it('opens the objects of a schema in the table view', () => {

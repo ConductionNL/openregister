@@ -8,7 +8,7 @@
  * SPDX-License-Identifier: EUPL-1.2
  * SPDX-FileCopyrightText: 2026 Conduction B.V.
  *
- * @spec openspec/changes/archive/2026-12-05-detection-knows-the-person/tasks.md#task-1-1
+ * @spec openspec/specs/person-aware-detection/spec.md
  */
 
 declare(strict_types=1);
@@ -29,6 +29,9 @@ use PHPUnit\Framework\TestCase;
  * The capacity settings.
  */
 #[CoversClass(FileSettingsHandler::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Service\Settings\ReviewDefaultSetting::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Service\Settings\OpenAnonymiserPasswordStore::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Service\Settings\AnonymisationSettingsForm::class)]
 #[CoversClass(OfficialsSource::class)]
 #[UsesClass(CapacityPolicy::class)]
 #[UsesClass(\OCA\OpenRegister\Service\Anonymisation\PersonRegisterSource::class)]
@@ -37,6 +40,7 @@ use PHPUnit\Framework\TestCase;
 #[UsesClass(\OCA\OpenRegister\Service\Settings\EntityPatternSetSetting::class)]
 #[UsesClass(\OCA\OpenRegister\Files\Service\FileSettingRules::class)]
 #[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Files\Service\TextExtraction\ExtractionCeiling::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Service\Settings\UploadSettingsValues::class)]
 class CapacityPolicySettingTest extends TestCase {
 
 	private IAppConfig&MockObject $appConfig;

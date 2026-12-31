@@ -1,0 +1,10 @@
+{
+    "change": "flow-slice-size-from-input",
+    "tracking_issue": 17519,
+    "feature_branch": "feature/17519/flow-slice-size-from-input",
+    "tasks": [
+        {"id": "1.1", "title": "Accept a whole placeholder in IterationSliceConfig::assertPositive"},
+        {"id": "1.2", "title": "Resolve the size in IterationSlice against the first input item"},
+        {"id": "1.3", "title": "Tests for the scenarios"}
+    ]
+}

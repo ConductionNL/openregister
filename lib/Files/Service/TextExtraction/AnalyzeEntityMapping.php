@@ -37,15 +37,15 @@ class AnalyzeEntityMapping {
 	 * @var array<string, string>
 	 */
 	private const TO_PRESIDIO = [
-		EntityRecognitionHandler::ENTITY_TYPE_PERSON => 'PERSON',
-		EntityRecognitionHandler::ENTITY_TYPE_ORGANIZATION => 'ORGANIZATION',
-		EntityRecognitionHandler::ENTITY_TYPE_LOCATION => 'LOCATION',
-		EntityRecognitionHandler::ENTITY_TYPE_EMAIL => 'EMAIL_ADDRESS',
-		EntityRecognitionHandler::ENTITY_TYPE_PHONE => 'PHONE_NUMBER',
-		EntityRecognitionHandler::ENTITY_TYPE_DATE => 'DATE_TIME',
-		EntityRecognitionHandler::ENTITY_TYPE_IBAN => 'IBAN_CODE',
-		EntityRecognitionHandler::ENTITY_TYPE_SSN => 'US_SSN',
-		EntityRecognitionHandler::ENTITY_TYPE_IP_ADDRESS => 'IP_ADDRESS',
+		EntityVocabulary::ENTITY_TYPE_PERSON => 'PERSON',
+		EntityVocabulary::ENTITY_TYPE_ORGANIZATION => 'ORGANIZATION',
+		EntityVocabulary::ENTITY_TYPE_LOCATION => 'LOCATION',
+		EntityVocabulary::ENTITY_TYPE_EMAIL => 'EMAIL_ADDRESS',
+		EntityVocabulary::ENTITY_TYPE_PHONE => 'PHONE_NUMBER',
+		EntityVocabulary::ENTITY_TYPE_DATE => 'DATE_TIME',
+		EntityVocabulary::ENTITY_TYPE_IBAN => 'IBAN_CODE',
+		EntityVocabulary::ENTITY_TYPE_SSN => 'US_SSN',
+		EntityVocabulary::ENTITY_TYPE_IP_ADDRESS => 'IP_ADDRESS',
 	];
 
 	/**
@@ -54,15 +54,15 @@ class AnalyzeEntityMapping {
 	 * @var array<string, string>
 	 */
 	private const FROM_PRESIDIO = [
-		'PERSON' => EntityRecognitionHandler::ENTITY_TYPE_PERSON,
-		'ORGANIZATION' => EntityRecognitionHandler::ENTITY_TYPE_ORGANIZATION,
-		'LOCATION' => EntityRecognitionHandler::ENTITY_TYPE_LOCATION,
-		'EMAIL_ADDRESS' => EntityRecognitionHandler::ENTITY_TYPE_EMAIL,
-		'PHONE_NUMBER' => EntityRecognitionHandler::ENTITY_TYPE_PHONE,
-		'DATE_TIME' => EntityRecognitionHandler::ENTITY_TYPE_DATE,
-		'IBAN_CODE' => EntityRecognitionHandler::ENTITY_TYPE_IBAN,
-		'US_SSN' => EntityRecognitionHandler::ENTITY_TYPE_SSN,
-		'IP_ADDRESS' => EntityRecognitionHandler::ENTITY_TYPE_IP_ADDRESS,
+		'PERSON' => EntityVocabulary::ENTITY_TYPE_PERSON,
+		'ORGANIZATION' => EntityVocabulary::ENTITY_TYPE_ORGANIZATION,
+		'LOCATION' => EntityVocabulary::ENTITY_TYPE_LOCATION,
+		'EMAIL_ADDRESS' => EntityVocabulary::ENTITY_TYPE_EMAIL,
+		'PHONE_NUMBER' => EntityVocabulary::ENTITY_TYPE_PHONE,
+		'DATE_TIME' => EntityVocabulary::ENTITY_TYPE_DATE,
+		'IBAN_CODE' => EntityVocabulary::ENTITY_TYPE_IBAN,
+		'US_SSN' => EntityVocabulary::ENTITY_TYPE_SSN,
+		'IP_ADDRESS' => EntityVocabulary::ENTITY_TYPE_IP_ADDRESS,
 		'CREDIT_CARD' => 'CREDIT_CARD',
 		'CRYPTO' => 'CRYPTO',
 		'URL' => 'URL',
@@ -80,14 +80,14 @@ class AnalyzeEntityMapping {
 	 * @var array<string, string>
 	 */
 	private const OPENANONYMISER_ENTITY_NAMES = [
-		EntityRecognitionHandler::ENTITY_TYPE_PERSON => 'PERSON',
-		EntityRecognitionHandler::ENTITY_TYPE_LOCATION => 'LOCATION',
-		EntityRecognitionHandler::ENTITY_TYPE_PHONE => 'PHONE_NUMBER',
-		EntityRecognitionHandler::ENTITY_TYPE_EMAIL => 'EMAIL',
-		EntityRecognitionHandler::ENTITY_TYPE_ORGANIZATION => 'ORGANIZATION',
-		EntityRecognitionHandler::ENTITY_TYPE_IBAN => 'IBAN',
-		EntityRecognitionHandler::ENTITY_TYPE_DATE => 'DATE_TIME',
-		EntityRecognitionHandler::ENTITY_TYPE_ADDRESS => 'ADDRESS',
+		EntityVocabulary::ENTITY_TYPE_PERSON => 'PERSON',
+		EntityVocabulary::ENTITY_TYPE_LOCATION => 'LOCATION',
+		EntityVocabulary::ENTITY_TYPE_PHONE => 'PHONE_NUMBER',
+		EntityVocabulary::ENTITY_TYPE_EMAIL => 'EMAIL',
+		EntityVocabulary::ENTITY_TYPE_ORGANIZATION => 'ORGANIZATION',
+		EntityVocabulary::ENTITY_TYPE_IBAN => 'IBAN',
+		EntityVocabulary::ENTITY_TYPE_DATE => 'DATE_TIME',
+		EntityVocabulary::ENTITY_TYPE_ADDRESS => 'ADDRESS',
 	];
 
 	/**
@@ -105,7 +105,7 @@ class AnalyzeEntityMapping {
 			dialect: new AnalyzeDialect(
 				language: 'nl',
 				nameMap: self::OPENANONYMISER_ENTITY_NAMES,
-				method: EntityRecognitionHandler::METHOD_OPENANONYMISER,
+				method: EntityVocabulary::METHOD_OPENANONYMISER,
 				defaultConfidence: 0.85
 			)
 		);

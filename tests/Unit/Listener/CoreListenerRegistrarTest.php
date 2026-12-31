@@ -11,7 +11,7 @@ declare(strict_types=1);
 
 namespace OCA\OpenRegister\Tests\Unit\Listener;
 
-use OCA\OpenRegister\Db\SchemaMapper\SchemaDeclarationChecksEvent;
+use OCA\OpenRegister\Kernel\Contracts\Core\SchemaDeclarationChecksInterface;
 use OCA\OpenRegister\Event\DraftDeletedEvent;
 use OCA\OpenRegister\Event\DraftUpdatedEvent;
 use OCA\OpenRegister\Event\ObjectCreatedEvent;
@@ -42,18 +42,21 @@ use OCA\OpenRegister\Listener\StateHistoryProjectionListener;
 use OCA\OpenRegister\Listener\SurvivorshipRecomputeListener;
 use OCA\OpenRegister\Listener\TeamResourcesDeclarationCheckListener;
 use OCA\OpenRegister\Listener\UniqueConstraintListener;
+use OCA\OpenRegister\Listener\UniqueConstraintListenerInterface;
 use OCA\OpenRegister\Reference\ObjectTeamResourceProvider;
 use OCA\OpenRegister\Tests\Unit\AppHost\RecordingRegistrationContext;
 use OCP\AppFramework\Bootstrap\IRegistrationContext;
 use OCP\Share\Events\BeforeShareCreatedEvent;
 use OCP\User\Events\PostLoginEvent;
 use OCP\User\Events\UserLoggedInEvent;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 
-/**
- * @covers \OCA\OpenRegister\Listener\CoreListenerRegistrar
- */
+#[CoversClass(\OCA\OpenRegister\Listener\CoreListenerRegistrar::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\AppInfo\ClassAliasMap::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Kernel\Compat\DirectServiceAliases::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Listener\CoreListenerSlots::class)]
 final class CoreListenerRegistrarTest extends TestCase {
 
 	/**
@@ -83,7 +86,6 @@ final class CoreListenerRegistrarTest extends TestCase {
 			'personalTokenGrantRevoked' => ['personalTokenGrantRevoked', [[\OCP\Authentication\Events\TokenInvalidatedEvent::class, \OCA\OpenRegister\Listener\PersonalTokenGrantRevokedListener::class]]],
 			'slotOccupants' => ['slotOccupants', [[\OCA\OpenRegister\Event\PersonLinkedEvent::class, \OCA\OpenRegister\Listener\SlotOccupantAuditListener::class], [\OCA\OpenRegister\Event\PersonLinkUpdatedEvent::class, \OCA\OpenRegister\Listener\SlotOccupantAuditListener::class], [\OCA\OpenRegister\Event\PersonUnlinkedEvent::class, \OCA\OpenRegister\Listener\SlotOccupantAuditListener::class]]],
 			'searchIndex' => ['searchIndex', [[ObjectCreatedEvent::class, \OCA\OpenRegister\Listener\SearchIndexListener::class], [ObjectUpdatedEvent::class, \OCA\OpenRegister\Listener\SearchIndexListener::class], [ObjectDeletedEvent::class, \OCA\OpenRegister\Listener\SearchIndexListener::class]]],
-			'teamResources' => ['teamResources', [[SchemaDeclarationChecksEvent::class, TeamResourcesDeclarationCheckListener::class]]],
 		];
 	}//end slots()
 
@@ -98,10 +100,25 @@ final class CoreListenerRegistrarTest extends TestCase {
 	#[DataProvider('slots')]
 	public function testTheSlotRegistersItsLines(string $slot, array $expected): void {
 		$context = new RecordingRegistrationContext();
-		CoreListenerRegistrar::$slot($context);
+		CoreListenerRegistrar::slot(context: $context, slot: $slot);
 
 		$this->assertSame($expected, $this->pairs(context: $context));
 	}//end testTheSlotRegistersItsLines()
+
+	/**
+	 * The unique-constraints slot binds the listener's interface, so no registrar outside Core names the class.
+	 *
+	 * @return void
+	 */
+	public function testTheUniqueConstraintsSlotBindsTheListenerInterface(): void {
+		$context = new RecordingRegistrationContext();
+		CoreListenerRegistrar::uniqueConstraints(context: $context);
+
+		$binding = ['alias' => UniqueConstraintListenerInterface::class, 'target' => UniqueConstraintListener::class];
+
+		$this->assertSame(expected: [$binding], actual: $context->aliases);
+		$this->assertSame(expected: [UniqueConstraintListenerInterface::class => UniqueConstraintListener::class], actual: CoreListenerRegistrar::BINDINGS);
+	}//end testTheUniqueConstraintsSlotBindsTheListenerInterface()
 
 	/**
 	 * The draft slots register on the draft event their caller names, and on nothing else.
@@ -120,6 +137,16 @@ final class CoreListenerRegistrarTest extends TestCase {
 	}//end testTheDraftSlotsRegisterOnTheNamedEvent()
 
 	/**
+	 * A slot that is not declared is refused, so a misspelt slot name cannot silently drop listeners.
+	 *
+	 * @return void
+	 */
+	public function testAnUndeclaredSlotIsRefused(): void {
+		$this->expectException(\InvalidArgumentException::class);
+		CoreListenerRegistrar::slot(context: new RecordingRegistrationContext(), slot: 'noSuchSlot');
+	}//end testAnUndeclaredSlotIsRefused()
+
+	/**
 	 * The team-resources slot also registers the provider that lists a team's objects.
 	 *
 	 * @return void
@@ -127,7 +154,7 @@ final class CoreListenerRegistrarTest extends TestCase {
 	public function testTheTeamResourcesSlotRegistersTheProvider(): void {
 		$context = $this->createMock(IRegistrationContext::class);
 		$context->expects($this->once())->method('registerTeamResourceProvider')->with(ObjectTeamResourceProvider::class);
-		$context->expects($this->once())->method('registerEventListener')->with(SchemaDeclarationChecksEvent::class, TeamResourcesDeclarationCheckListener::class);
+		$context->expects($this->once())->method('registerEventListener')->with(SchemaDeclarationChecksInterface::class, TeamResourcesDeclarationCheckListener::class);
 
 		CoreListenerRegistrar::teamResources(context: $context);
 	}//end testTheTeamResourcesSlotRegistersTheProvider()

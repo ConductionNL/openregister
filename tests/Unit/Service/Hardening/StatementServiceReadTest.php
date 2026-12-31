@@ -26,13 +26,13 @@ use OCA\OpenRegister\Service\Hardening\StatementService;
 use OCP\App\IAppManager;
 use OCP\IAppConfig;
 use OCP\IConfig;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use RuntimeException;
 
-/**
- * @covers \OCA\OpenRegister\Service\Hardening\StatementService
- * @uses \OCA\OpenRegister\Service\Hardening\PlatformConfiguration
- */
+#[CoversClass(\OCA\OpenRegister\Service\Hardening\StatementService::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Hardening\PlatformConfiguration::class)]
 class StatementServiceReadTest extends TestCase {
 
 	/**

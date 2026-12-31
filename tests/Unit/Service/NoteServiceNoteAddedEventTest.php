@@ -12,7 +12,7 @@
  * SPDX-License-Identifier: EUPL-1.2
  * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
  *
- * @spec openspec/changes/archive/2026-12-05-notifications-new-notes-and-referrers/design.md
+ * @spec openspec/specs/notificatie-engine/spec.md
  */
 
 declare(strict_types=1);
@@ -40,23 +40,29 @@ use OCP\EventDispatcher\IEventDispatcher;
 use OCP\IUser;
 use OCP\IUserManager;
 use OCP\IUserSession;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 
-/**
- * @covers \OCA\OpenRegister\Files\Service\NoteService
- * @uses   \OCA\OpenRegister\Files\Service\NoteTimeline
- * @covers \OCA\OpenRegister\Event\ObjectNoteAddedEvent
- * @uses   \OCA\OpenRegister\Files\Service\NoteAccounts
- * @uses   \OCA\OpenRegister\Files\Service\NoteLockService
- * @uses   \OCA\OpenRegister\Files\Service\NoteReplies
- * @uses   \OCA\OpenRegister\Kernel\Contracts\Value\NoteAuthor
- * @uses   \OCA\OpenRegister\Kernel\Contracts\Value\NoteDraft
- * @uses   \OCA\OpenRegister\Notifications\Service\TimelineVisibilityPlatform
- * @uses   \OCA\OpenRegister\Notifications\Service\TimelineVisibilityService
- * @uses   \OCA\OpenRegister\Notifications\Service\ObjectTimeline
- */
+#[CoversClass(\OCA\OpenRegister\Files\Service\NoteService::class)]
+#[UsesClass(\OCA\OpenRegister\Files\Service\NoteTimeline::class)]
+#[CoversClass(\OCA\OpenRegister\Event\ObjectNoteAddedEvent::class)]
+#[UsesClass(\OCA\OpenRegister\Files\Service\NoteAccounts::class)]
+#[UsesClass(\OCA\OpenRegister\Files\Service\NoteLockService::class)]
+#[UsesClass(\OCA\OpenRegister\Files\Service\NoteReplies::class)]
+#[UsesClass(\OCA\OpenRegister\Kernel\Contracts\Value\NoteAuthor::class)]
+#[UsesClass(\OCA\OpenRegister\Kernel\Contracts\Value\NoteDraft::class)]
+#[UsesClass(\OCA\OpenRegister\Notifications\Service\TimelineVisibilityPlatform::class)]
+#[UsesClass(\OCA\OpenRegister\Notifications\Service\TimelineVisibilityService::class)]
+#[UsesClass(\OCA\OpenRegister\Notifications\Service\ObjectTimeline::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Event\AddedNote::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Files\Service\NoteCommentView::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Files\Service\NoteExternalId::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Files\Service\NoteMetadata::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Files\Service\NotePoster::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Files\Service\NoteSyncFields::class)]
 final class NoteServiceNoteAddedEventTest extends TestCase {
 
 	private ICommentsManager&MockObject $comments;
@@ -125,7 +131,7 @@ final class NoteServiceNoteAddedEventTest extends TestCase {
 		$seen = [];
 		$this->events->expects($this->once())->method('dispatchTyped')->willReturnCallback(function (ObjectNoteAddedEvent $event) use (&$seen): void {
 			$this->order[] = 'dispatch';
-			$seen = [$event->getObjectUuid(), $event->getNoteId(), $event->getActorType(), $event->getActorId(), $event->getVisibility()];
+			$seen = [$event->getObjectUuid(), $event->getNoteId(), $event->getActorType(), $event->getActorId(), $event->getVisibility(), $event->getMessage()];
 		});
 
 		$this->service($this->events)->postNote(
@@ -134,7 +140,7 @@ final class NoteServiceNoteAddedEventTest extends TestCase {
 		);
 
 		$this->assertSame(['save', 'dispatch'], $this->order);
-		$this->assertSame(['task-1', '77', 'users', 'alice', 'internal'], $seen);
+		$this->assertSame(['task-1', '77', 'users', 'alice', 'internal', 'Graag voor vrijdag'], $seen);
 	}
 
 	public function testANoteThroughALinkIsAnnouncedAsTheLink(): void {

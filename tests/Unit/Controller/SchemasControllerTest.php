@@ -397,6 +397,11 @@ class SchemasControllerTest extends TestCase {
 		$this->assertSame(200, $result->getStatus());
 	}//end testShowReturnsSchema()
 
+	/**
+	 * @return void
+	 *
+	 * @spec openspec/specs/deprecate-published-metadata/spec.md#scenario-anonymous-registerschema-visibility-uses-rbac-not-columns
+	 */
 	public function testShowAnonymousUnpublishedSchemaReturns401(): void {
 		// Anonymous (no user) + schema without public read authorization → 401 (RBAC visibility guard).
 		// Use a real Schema entity so getAuthorization() (a __call magic) works without mocking.
@@ -423,6 +428,11 @@ class SchemasControllerTest extends TestCase {
 		$this->assertSame(401, $result->getStatus());
 	}//end testShowWithoutASessionServiceFailsClosedAsAnonymous()
 
+	/**
+	 * @return void
+	 *
+	 * @spec openspec/specs/deprecate-published-metadata/spec.md#scenario-anonymous-registerschema-visibility-uses-rbac-not-columns
+	 */
 	public function testShowAnonymousPublishedSchemaReturns200(): void {
 		// Anonymous + schema with public read authorization → 200.
 		// Use a real Schema entity so getAuthorization() (a __call magic) works without mocking.
@@ -463,6 +473,11 @@ class SchemasControllerTest extends TestCase {
 		$this->assertSame(401, $this->controller->show(1)->getStatus());
 	}//end testShowAnonymousSchemaWithOnlyAConditionalPublicRuleReturns401()
 
+	/**
+	 * @return void
+	 *
+	 * @spec openspec/specs/deprecate-published-metadata/spec.md#scenario-anonymous-registerschema-visibility-uses-rbac-not-columns
+	 */
 	public function testIndexAnonymousFiltersUnpublishedSchemas(): void {
 		// Anonymous list returns only schemas whose authorization grants public read.
 		// Use real Schema entities so getAuthorization() (a __call magic) works without mocking.
@@ -521,6 +536,7 @@ class SchemasControllerTest extends TestCase {
 	 * A create answers with the schema and the advisory annotations its save ignored.
 	 *
 	 * @spec openspec/specs/annotation-validation-surfacing/spec.md
+	 * @spec openspec/specs/annotation-validation-surfacing/spec.md#scenario-a-discarded-aggregations-annotation-appears-in-the-save-response-warnings
 	 */
 	public function testCreateListsTheDiscardedAnnotations(): void {
 		$schema = $this->createRealSchema(1, 'Meeting');
@@ -1082,6 +1098,94 @@ class SchemasControllerTest extends TestCase {
 	}//end testARenameWarnsAboutTheFlowTriggersThatWatchTheOldName()
 
 	/**
+	 * The version an update stores, for a stored 0.0.11 schema and an acknowledged breaking change (openregister#17060).
+	 *
+	 * The versioning service computes the next version the way it does in
+	 * production, from the classified change set.
+	 *
+	 * @param array<string, mixed> $body  The update body.
+	 * @param string               $class The change class the classifier returns.
+	 * @param string               $bump  The bump level the classifier returns.
+	 *
+	 * @return string|null The version handed to the mapper.
+	 */
+	private function versionStoredForABreakingUpdate(array $body, string $class = 'breaking', string $bump = 'major'): ?string {
+		$schema = $this->createRealSchema(1, 'Ticket');
+		$schema->setVersion('0.0.11');
+		$this->schemaMapper->method('find')->willReturn($schema);
+		$stored = null;
+		$this->schemaMapper->method('updateFromArray')->willReturnCallback(
+			static function (int $id, array $data) use (&$stored, $schema): Schema {
+				$stored = ($data['version'] ?? null);
+				return $schema;
+			}
+		);
+		$this->request->method('getParams')->willReturn($body + ['acknowledgeBreaking' => true]);
+		$this->request->method('getParam')->willReturnCallback(
+			static fn (string $key, mixed $default = null): mixed => $key === 'acknowledgeBreaking' ? 'true' : $default
+		);
+		$changeSet = new \OCA\OpenRegister\Service\Schema\SchemaChangeSet([['property' => 'summary', 'kind' => 'removed']], $class, $bump);
+		$this->schemaVersioningService->method('classify')->willReturn($changeSet);
+		$this->schemaVersioningService->method('nextVersion')->willReturnCallback(
+			static fn (Schema $existing, \OCA\OpenRegister\Service\Schema\SchemaChangeSet $set): string => (new \OCA\OpenRegister\Service\Schema\SchemaDiffService())->nextVersion($existing->getVersion(), $set)
+		);
+
+		$result = $this->controller->update(1);
+		$this->assertSame(200, $result->getStatus());
+
+		return $stored;
+	}//end versionStoredForABreakingUpdate()
+
+	/**
+	 * An acknowledged breaking change without a version in the body raises the major version.
+	 *
+	 * @spec openspec/specs/schema-migration/spec.md
+	 */
+	public function testAnAcknowledgedBreakingChangeRaisesTheMajorVersion(): void {
+		$this->assertSame('1.0.0', $this->versionStoredForABreakingUpdate(body: ['properties' => ['description' => ['type' => 'string']]]));
+	}//end testAnAcknowledgedBreakingChangeRaisesTheMajorVersion()
+
+	/**
+	 * A body that sends back the version it read does not pin it: the breaking change still raises the major version.
+	 *
+	 * @spec openspec/specs/schema-migration/spec.md
+	 */
+	public function testABodyEchoingTheStoredVersionStillRaisesTheMajorVersion(): void {
+		$this->assertSame(
+			'1.0.0',
+			$this->versionStoredForABreakingUpdate(body: ['properties' => ['description' => ['type' => 'string']], 'version' => '0.0.11'])
+		);
+	}//end testABodyEchoingTheStoredVersionStillRaisesTheMajorVersion()
+
+	/**
+	 * A body with a version other than the stored one pins it, as before.
+	 *
+	 * @spec openspec/specs/schema-migration/spec.md
+	 */
+	public function testADifferentVersionInTheBodyIsKept(): void {
+		$this->assertSame(
+			'3.0.0',
+			$this->versionStoredForABreakingUpdate(body: ['properties' => ['description' => ['type' => 'string']], 'version' => '3.0.0'])
+		);
+	}//end testADifferentVersionInTheBodyIsKept()
+
+	/**
+	 * A compatible change (an added optional property) raises the minor version, echoed version or not.
+	 *
+	 * @spec openspec/specs/schema-migration/spec.md
+	 */
+	public function testACompatibleChangeRaisesTheMinorVersion(): void {
+		$this->assertSame(
+			'0.1.0',
+			$this->versionStoredForABreakingUpdate(
+				body: ['properties' => ['description' => ['type' => 'string']], 'version' => '0.0.11'],
+				class: 'compatible',
+				bump: 'minor'
+			)
+		);
+	}//end testACompatibleChangeRaisesTheMinorVersion()
+
+	/**
 	 * Without a warning the response is the schema alone, as before.
 	 *
 	 * @spec openspec/specs/flow-engine/spec.md#requirement-an-update-trigger-can-watch-named-fields
@@ -1106,7 +1210,7 @@ class SchemasControllerTest extends TestCase {
 	/**
 	 * A newly declared identity that existing objects break comes back as an identity warning beside the schema.
 	 *
-	 * @spec openspec/changes/archive/2026-12-05-modelling-composite-identity/tasks.md#task-1.2
+	 * @spec openspec/specs/objects-crud/spec.md
 	 */
 	public function testAnUpdateListsTheIdentityBreachWarning(): void {
 		$schema = $this->createRealSchema(1, 'Ticket');
@@ -1128,7 +1232,7 @@ class SchemasControllerTest extends TestCase {
 	/**
 	 * A failing identity check never fails the save: it is logged and the schema comes back without a warning.
 	 *
-	 * @spec openspec/changes/archive/2026-12-05-modelling-composite-identity/tasks.md#task-1.2
+	 * @spec openspec/specs/objects-crud/spec.md
 	 */
 	public function testAFailingIdentityCheckIsLoggedAndTheSaveStands(): void {
 		$schema = $this->createRealSchema(1, 'Ticket');
@@ -1934,6 +2038,63 @@ class SchemasControllerTest extends TestCase {
 		$this->assertSame(200, $result->getStatus());
 	}//end testUpdateInvalidatesCaches()
 
+	/**
+	 * A create with a lifecycle block answers 201 and invalidates the new schema's cache entry.
+	 *
+	 * @spec openspec/specs/runtime-schema-api/spec.md#scenario-create-schema-with-lifecycle-metadata
+	 */
+	public function testCreatingASchemaWithALifecycleBlockAnswers201AndInvalidatesIt(): void {
+		$schema = $this->createRealSchema(7, 'Case');
+		$lifecycle = ['field' => 'status', 'states' => ['open' => [], 'closed' => []]];
+		$this->request->method('getParams')->willReturn(['title' => 'Case', 'x-openregister-lifecycle' => $lifecycle]);
+		$this->schemaMapper->expects($this->once())->method('createFromArray')
+			->with($this->callback(static fn (array $data): bool => ($data['x-openregister-lifecycle'] ?? null) === $lifecycle))
+			->willReturn($schema);
+		$this->schemaCacheService->expects($this->once())->method('invalidate')->with(7);
+
+		$result = $this->controller->create();
+
+		$this->assertSame(201, $result->getStatus());
+		$this->assertSame(7, $result->getData()['id']);
+	}//end testCreatingASchemaWithALifecycleBlockAnswers201AndInvalidatesIt()
+
+	/**
+	 * A PATCH that adds an aggregation block answers 200 and invalidates the schema's cache entry.
+	 *
+	 * @spec openspec/specs/runtime-schema-api/spec.md#scenario-patch-adds-an-aggregation
+	 */
+	public function testPatchAddingAnAggregationAnswers200AndInvalidatesTheSchema(): void {
+		$schema = $this->createRealSchema(3, 'Order');
+		$aggregations = ['total' => ['function' => 'sum', 'field' => 'amount']];
+		$this->request->method('getParams')->willReturn(['x-openregister-aggregations' => $aggregations]);
+		$this->schemaMapper->method('find')->willReturn($schema);
+		$this->schemaMapper->method('updateFromArray')->willReturn($schema);
+		$this->schemaCacheService->expects($this->atLeastOnce())->method('invalidate')->with(3);
+
+		$result = $this->controller->patch(3);
+
+		$this->assertSame(200, $result->getStatus());
+	}//end testPatchAddingAnAggregationAnswers200AndInvalidatesTheSchema()
+
+	/**
+	 * A PUT that replaces the lifecycle block answers 200, passes the block on, and invalidates the schema's cache entry.
+	 *
+	 * @spec openspec/specs/runtime-schema-api/spec.md#scenario-put-replaces-lifecycle-block
+	 */
+	public function testPutReplacingTheLifecycleBlockAnswers200AndInvalidatesTheSchema(): void {
+		$schema = $this->createRealSchema(5, 'Case');
+		$lifecycle = ['field' => 'status', 'states' => ['new' => [], 'done' => []]];
+		$this->request->method('getParams')->willReturn(['title' => 'Case', 'x-openregister-lifecycle' => $lifecycle]);
+		$this->schemaMapper->expects($this->once())->method('updateFromArray')
+			->with(5, $this->callback(static fn (array $data): bool => ($data['x-openregister-lifecycle'] ?? null) === $lifecycle))
+			->willReturn($schema);
+		$this->schemaCacheService->expects($this->once())->method('invalidate')->with(5);
+
+		$result = $this->controller->update(5);
+
+		$this->assertSame(200, $result->getStatus());
+	}//end testPutReplacingTheLifecycleBlockAnswers200AndInvalidatesTheSchema()
+
 	public function testUpdateReturnsErrorOnDBException(): void {
 		$this->request->method('getParams')->willReturn(['title' => 'Updated']);
 		$this->schemaMapper->method('updateFromArray')
@@ -2136,6 +2297,24 @@ class SchemasControllerTest extends TestCase {
 		$this->assertSame(200, $result->getStatus());
 	}//end testUploadExistingSchemaById()
 
+	/**
+	 * An upload to an unknown schema id answers 404 and writes nothing.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/openapi-generation/spec.md#scenario-an-upload-to-an-unknown-schema-id-answers-404
+	 */
+	public function testUploadToAnUnknownSchemaIdAnswers404(): void {
+		$this->schemaMapper->method('find')
+			->willThrowException(new \OCP\AppFramework\Db\DoesNotExistException('Schema not found'));
+		$this->schemaMapper->expects($this->never())->method('update');
+
+		$result = $this->controller->upload(404);
+
+		$this->assertSame(404, $result->getStatus());
+		$this->assertSame(['error' => 'Schema not found'], $result->getData());
+	}//end testUploadToAnUnknownSchemaIdAnswers404()
+
 	public function testUploadReturns500OnGenericException(): void {
 		$this->uploadService->method('getUploadedJson')->willReturn(['title' => 'Test']);
 		$this->request->method('getParams')->willReturn([]);
@@ -2249,7 +2428,7 @@ class SchemasControllerTest extends TestCase {
 	// SchemaMapper::find / findAll. The three mutation-path methods after
 	// them MUST keep the safe default (`_multitenancy: true`).
 	//
-	// openspec/changes/aggregation-runner-multitenancy-policy/specs/auth-system/spec.md
+	// openspec/specs/auth-system/spec.md
 	// ---------------------------------------------------------------------
 
 	/**

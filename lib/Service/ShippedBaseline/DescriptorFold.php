@@ -325,10 +325,7 @@ final class DescriptorFold {
 
 		// When the two compare equal the app's copy means the same, and it
 		// restores the order of a list an earlier import stored sorted.
-		if (array_key_exists($path, $this->sources['live']) === true
-			&& array_key_exists($path, $this->sources['incoming']) === true
-			&& (new DescriptorParts())->same(a: $this->sources['live'][$path], b: $this->sources['incoming'][$path]) === true
-		) {
+		if ($this->sameInBoth(path: $path) === true) {
 			$this->mergedParts[$path] = $this->sources['incoming'][$path];
 		}
 
@@ -336,4 +333,17 @@ final class DescriptorFold {
 			$this->nextBaseline[$path] = $this->sources['incoming'][$path];
 		}
 	}//end foldSettled()
+
+	/**
+	 * Whether the live and the incoming descriptor both hold the path and compare equal there.
+	 *
+	 * @param string|int $path The flattened path.
+	 *
+	 * @return bool
+	 */
+	private function sameInBoth(string|int $path): bool {
+		return array_key_exists($path, $this->sources['live']) === true
+			&& array_key_exists($path, $this->sources['incoming']) === true
+			&& (new DescriptorParts())->same(a: $this->sources['live'][$path], b: $this->sources['incoming'][$path]) === true;
+	}//end sameInBoth()
 }//end class

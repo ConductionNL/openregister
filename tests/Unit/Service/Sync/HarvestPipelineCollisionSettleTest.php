@@ -20,6 +20,7 @@ use OCA\OpenRegister\Service\Sync\HarvestClaimLookup;
 use OCA\OpenRegister\Service\Sync\HarvestedRecord;
 use OCA\OpenRegister\Service\Sync\HarvestImportServices;
 use OCA\OpenRegister\Service\Sync\HarvestPipelineService;
+use OCA\OpenRegister\Service\Dmn\DecisionTableEvaluator;
 use OCA\OpenRegister\Service\Sync\SyncConflictResolver;
 use OCA\OpenRegister\Service\Sync\SyncRecordStatus;
 use PHPUnit\Framework\Attributes\DataProvider;
@@ -61,7 +62,7 @@ class HarvestPipelineCollisionSettleTest extends TestCase {
 				mappingMapper: $this->createMock(MappingMapper::class),
 				mappingService: $this->createMock(MappingService::class),
 				objectService: $this->objectService,
-				conflictResolver: new SyncConflictResolver()
+				conflictResolver: new SyncConflictResolver(new DecisionTableEvaluator())
 			),
 			$this->createMock(LoggerInterface::class)
 		);
@@ -88,8 +89,10 @@ class HarvestPipelineCollisionSettleTest extends TestCase {
 		$tracked->setLastAppliedAt(new \DateTime('2026-01-01T00:00:00Z'));
 		$item = new HarvestedRecord(record: $record, mapped: ['a' => 1], hash: 'h1', tracked: $tracked);
 
-		$settle = new ReflectionMethod(HarvestPipelineService::class, 'settleCollision');
-		$result = $settle->invoke($pipeline, new Source(), $item, $decision, 'local-uuid');
+		$record->setObjectUuid('local-uuid');
+
+		$settle = new ReflectionMethod(HarvestPipelineService::class, 'settleByDecision');
+		$result = $settle->invoke($pipeline, $item, $decision);
 
 		self::assertSame($counter, $result);
 		self::assertSame([$status], $this->transitions);

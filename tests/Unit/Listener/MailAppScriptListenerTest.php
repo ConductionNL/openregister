@@ -62,6 +62,13 @@ class MailAppScriptListenerTest extends TestCase {
 		$this->assertTrue(true);
 	}
 
+	/**
+	 * Without the Mail app for this user, no register is looked up, nothing is injected and nothing is logged.
+	 *
+	 * @spec openspec/specs/mail-sidebar/spec.md#scenario-script-is-not-injected-when-mail-app-is-not-installed
+	 *
+	 * @return void
+	 */
 	public function testIgnoresWhenMailAppNotEnabled(): void {
 		$event = $this->createMailEvent();
 
@@ -75,11 +82,20 @@ class MailAppScriptListenerTest extends TestCase {
 			->willReturn(false);
 
 		$this->registerMapper->expects($this->never())->method('findListed');
+		$this->logger->expects($this->never())->method('debug');
+		$this->logger->expects($this->never())->method('warning');
+		$this->logger->expects($this->never())->method('error');
 
 		$this->listener->handle($event);
-		$this->assertTrue(true);
 	}
 
+	/**
+	 * A Mail user who can reach no register gets no sidebar: the injection and its log line never happen.
+	 *
+	 * @spec openspec/specs/mail-sidebar/spec.md#scenario-script-is-not-injected-for-users-without-openregister-access
+	 *
+	 * @return void
+	 */
 	public function testIgnoresWhenUserHasNoRegisters(): void {
 		$event = $this->createMailEvent();
 
@@ -96,9 +112,9 @@ class MailAppScriptListenerTest extends TestCase {
 			->with(new RegisterListing(query: new ListQuery(limit: 1, offset: 0)))
 			->willReturn([]);
 		$this->logger->expects($this->never())->method('debug');
+		$this->logger->expects($this->never())->method('warning');
 
 		$this->listener->handle($event);
-		$this->assertTrue(true);
 	}
 
 	/**

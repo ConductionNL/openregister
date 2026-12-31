@@ -13,21 +13,23 @@ Provides runtime CRUD on registers and schemas so that creating, updating, or de
 
 The system SHALL accept `POST /api/schemas` at runtime from any
 authenticated caller with the `openregister.schema.write` permission,
-persist the new schema via `SchemaMapper::insert`, invalidate the
-schema cache for the affected ID, and re-bind every declarative engine
-(`lifecycle`, `aggregations`, `calculations`, `notifications`) for the
-new schema before returning the response. The next request — including
-a request in the same PHP worker — MUST observe the new schema in
-`SchemaService::find`, in cache, and in every engine's registry.
+persist the new schema via `SchemaMapper::insert`, and invalidate the
+schema cache for the affected ID before returning the response. The
+declarative blocks (`lifecycle`, `aggregations`, `calculations`,
+`notifications`) are read from the schema when they are used, so no engine
+keeps a registry to reload. The next request — including a request in
+the same PHP worker — MUST observe the new schema in
+`SchemaService::find` and in cache.
 
 #### Scenario: Create schema with lifecycle metadata
 - **WHEN** a client POSTs a schema body containing
   `x-openregister-lifecycle` to `/api/schemas`
 - **THEN** the response is HTTP 201 with the canonical schema entity,
-  `SchemaCacheHandler::invalidate(newId)` has been called,
-  `LifecycleEngine::reloadForSchema(newId)` has been called, and a
+  `SchemaCacheHandler::invalidate(newId)` has been called, and a
   follow-up `GET /api/schemas/{newId}` in the same worker returns the
-  freshly-persisted schema
+  freshly-persisted schema, whose lifecycle block the engine reads when
+  it is used
+- @e2e exclude an API write contract (status and cache invalidation) with no screen of its own; asserted by phpunit:Controller\SchemasControllerTest::testCreatingASchemaWithALifecycleBlockAnswers201AndInvalidatesIt
 
 #### Scenario: Create schema without declarative metadata
 - **WHEN** a client POSTs a schema body containing no `x-openregister-*`
@@ -41,24 +43,26 @@ a request in the same PHP worker — MUST observe the new schema in
 
 The system SHALL accept `PUT /api/schemas/{id}` and
 `PATCH /api/schemas/{id}` at runtime, persist the change via
-`SchemaMapper::update`, invalidate the schema cache for the affected
-ID, and re-bind only the declarative engines whose corresponding
-`x-openregister-*` block changed value between the old and new schema.
-Engines whose metadata did not change MUST NOT be reloaded.
+`SchemaMapper::update`, and invalidate the schema cache for the affected
+ID. The declarative blocks are read from the schema when they are used,
+so the next read in the same worker sees a changed `x-openregister-*`
+block without any engine reload.
 
 #### Scenario: PATCH adds an aggregation
 - **WHEN** a client PATCHes a schema to add an `x-openregister-aggregations`
   block where none existed
-- **THEN** the response is HTTP 200,
-  `AggregationEngine::reloadForSchema({id})` has been called, and the
-  lifecycle / calculations / notifications engines have NOT been
-  reloaded for that schema
+- **THEN** the response is HTTP 200, `SchemaCacheHandler::invalidate({id})`
+  has been called, and the next read of the schema in the same worker
+  returns the new aggregation block
+- @e2e exclude an API write contract (status and cache invalidation) with no screen of its own; asserted by phpunit:Controller\SchemasControllerTest::testPatchAddingAnAggregationAnswers200AndInvalidatesTheSchema
 
 #### Scenario: PUT replaces lifecycle block
 - **WHEN** a client PUTs a schema whose `x-openregister-lifecycle` block
   differs from the persisted value
-- **THEN** the response is HTTP 200 and
-  `LifecycleEngine::reloadForSchema({id})` has been called exactly once
+- **THEN** the response is HTTP 200, `SchemaCacheHandler::invalidate({id})`
+  has been called, and the next read of the schema in the same worker
+  returns the new lifecycle block
+- @e2e exclude an API write contract (status and cache invalidation) with no screen of its own; asserted by phpunit:Controller\SchemasControllerTest::testPutReplacingTheLifecycleBlockAnswers200AndInvalidatesTheSchema
 
 ### Requirement: Runtime schema deletion is guarded by object count
 
@@ -140,12 +144,12 @@ deliberate `?force=true` request can orphan data.
 #### Scenario: Delete a schema with objects and force=true
 - **WHEN** a client DELETEs `/api/schemas/{id}?force=true` where N > 0
   objects reference the schema
-- **THEN** the response is HTTP 204, the schema is removed,
-  `SchemaCacheHandler::invalidate({id})` is called, and every engine's
-  `reloadForSchema({id})` is invoked to drop its registry entry
+- **THEN** the response is HTTP 200, the schema is removed, and
+  `SchemaCacheHandler::invalidate({id})` is called
 - **AND** the objects are orphaned and the magic table is left in place
   (unchanged legacy behaviour)
-- **AND** the action is logged at WARNING level with the actor and the orphan count
+- **AND** the action is logged at WARNING level with the actor's user id, the schema id and slug, and the orphan count
+- @e2e exclude a forced delete with orphaned objects, no screen of its own in OpenRegister; asserted by phpunit:Controller\SchemasDestroySafetyTest::testDestroyWithForceTrueDeletesAndInvalidatesCache
 
 #### Scenario: Delete an unused schema
 - **WHEN** a client DELETEs `/api/schemas/{id}` where 0 objects
@@ -305,7 +309,7 @@ Such a form role SHALL NOT count as a forwarded vocabulary key and SHALL NOT
 become a key of a property built from a form submission. The accepted form
 roles SHALL be published on the extending-forms read. The form roles are
 `hideOnCreate`, `sort` (where the field sits), `group` (the heading it sits
-under) and `placeholder` (the empty input's example text).
+under), `placeholder` (the empty input's example text), `readOnlyWhen` (a condition on the object that locks the field) and `readOnlyHint` (the reason shown while it is locked).
 
 #### Scenario: a declaration that maps hideOnCreate is accepted
 
@@ -363,6 +367,7 @@ read SHALL return it in the negotiated language.
 - **GIVEN** a schema declaring `onderwerp` as the title and `fase` as the status
 - **WHEN** the schema is read
 - **THEN** the roles are returned with the properties that hold them
+- @e2e exclude behaviour with no screen of its own, asserted by the unit test; asserted by phpunit:Service\Schemas\SemanticRoleHandlerTest::testTheRolesComeBackWithThePropertiesThatHoldThem
 
 #### Scenario: two titles are refused
 
@@ -391,12 +396,14 @@ SHALL record the breach where it can be read.
 - **GIVEN** a constraint over `besluit` and `indiener` with action `refuse`, and an object holding that pair
 - **WHEN** a second object with the same pair is saved
 - **THEN** the save fails with 422 naming both properties and the existing object
+- @e2e exclude a save refusal with no screen of its own; asserted by phpunit:Listener\UniqueConstraintListenerGoldenTest::testRefuseStopsTheWrite; gap: the 422 status is set by the controller, not asserted at that level
 
 #### Scenario: a reporting constraint does not block the intake
 
 - **GIVEN** a constraint over `email` with action `report`
 - **WHEN** a second object with the same e-mail is saved
 - **THEN** the save succeeds and the breach is recorded and readable
+- @e2e exclude a save-time report with no screen of its own; asserted by phpunit:Listener\UniqueConstraintListenerGoldenTest::testReportIsRecorded
 
 ### Requirement: A property type change on populated objects is a declared conversion (REQ-CLH-005)
 
@@ -411,7 +418,6 @@ reason, never attempted.
 - **GIVEN** a string property with 4,000 stored values of which 12 are not numeric
 - **WHEN** a conversion to number is previewed
 - **THEN** the preview reports 3,988 convertible and names the 12 that are not
-- @e2e exclude covered by tests/Unit/Service/Schema/PropertyConversionServiceTest.php::testAnAdministratorSeesWhatAConversionWouldCost (phpunit)
 
 #### Scenario: an unsupported conversion is refused
 
@@ -436,6 +442,7 @@ supported.
 - **WHEN** the property vocabulary is read
 - **THEN** every type the validator accepts is returned, each with its
   constraint keys, its formats and its conversion answer
+- @e2e exclude no browser surface; asserted by phpunit:Service\Schemas\PropertyVocabularyTest::testEveryTypeRowCarriesItsConstraintsConversionAndASentence and testEveryTypeTheValidatorAcceptsIsPublished
 
 #### Scenario: the published list cannot drift from the validator
 
@@ -455,7 +462,6 @@ value. A property that validates today SHALL continue to validate.
 - **GIVEN** a schema declaring a property of type `sting`
 - **WHEN** the schema is saved
 - **THEN** the save fails with 422 naming `sting`
-- @e2e exclude a save-time refusal asserted on the validator; asserted by phpunit:Service\Schemas\PropertyVocabularyTest::testATypeTheVocabularyDoesNotPublishIsRefused
 
 #### Scenario: an unknown constraint key is refused
 
@@ -482,7 +488,6 @@ app's list and the vocabulary can be counted.
   each named on the left of its map
 - **WHEN** its declaration is read
 - **THEN** the six are listed and the keys it does not forward can be derived
-- @e2e exclude covered by tests/Unit/Service/Schemas/ExtendingFormDeclarationTest.php::testANarrowerEditorIsAStatedNarrowing (phpunit)
 
 #### Scenario: forwarding a key nobody defines is refused
 
@@ -514,20 +519,21 @@ bounds SHALL be refused.
 - **GIVEN** a repeating group `gemachtigden` with a maximum of three
 - **WHEN** two items are saved
 - **THEN** both are stored, in order, each validated
+- @e2e exclude covered by tests/Unit/Service/Object/RepeatingGroupValidatorTest.php::testTwoRowsAreAccepted (phpunit)
 
 #### Scenario: a violation says which item
 
 - **GIVEN** the same group and an item missing a required member
 - **WHEN** it is saved
 - **THEN** the refusal names the item's position and the member property
-- @e2e exclude covered by tests/Unit/Service/Object/RepeatingGroupValidatorTest.php::testAViolationNamesTheRowAndTheMember (phpunit)
+- @e2e exclude a save-time validation with no screen of its own; asserted by phpunit:Service\Object\RepeatingGroupValidatorTest::testAViolationNamesTheRowAndTheMember
 
 #### Scenario: the maximum is enforced
 
 - **GIVEN** the same group with a maximum of three
 - **WHEN** four items are saved
 - **THEN** the write is refused, naming the maximum
-- @e2e exclude covered by tests/Unit/Service/Object/RepeatingGroupValidatorTest.php::testTheMaximumIsEnforced (phpunit)
+- @e2e exclude a save-time validation with no screen of its own; asserted by phpunit:Service\Object\RepeatingGroupValidatorTest::testTheMaximumIsEnforced
 
 ### Requirement: A property records that a value was not supplied, with a reason (REQ-RGC-002)
 
@@ -540,14 +546,14 @@ satisfy a required-value rule, and SHALL be readable with the object.
 - **GIVEN** a required property and an administered reason
 - **WHEN** the property is marked not supplied with that reason
 - **THEN** the object saves and the property reads as not supplied with the reason
-- @e2e exclude {behaviour with no screen of its own; asserted by phpunit:Service\Object\NotSuppliedHandlerTest::testAnAdministeredReasonIsAccepted (an administered reason gives no violation), Service\Object\NotSuppliedHandlerTest::testNotSuppliedIsExcusedFromTheRequiredRule (the required rule no longer applies to that property) and Service\Object\NotSuppliedHandlerTest::testNotSuppliedIsDistinguishableFromEmpty (the property reads back as not supplied with its reason)}
+- @e2e exclude a save-time rule with no screen of its own; asserted by phpunit:Service\Object\NotSuppliedHandlerTest::testAnAdministeredReasonIsAccepted and ::testNotSuppliedIsExcusedFromTheRequiredRule
 
 #### Scenario: not supplied is not empty
 
 - **GIVEN** one object with an empty property and one marked not supplied
 - **WHEN** both are read
 - **THEN** the two states are distinguishable
-- @e2e exclude behaviour asserted in unit tests, no screen of its own; asserted by phpunit:Service\Object\NotSuppliedHandlerTest::testNotSuppliedIsDistinguishableFromEmpty
+- @e2e exclude a data-shape rule with no screen of its own; asserted by phpunit:Service\Object\NotSuppliedHandlerTest::testNotSuppliedIsDistinguishableFromEmpty
 
 ### Requirement: A schema can be downloaded as a standard JSON Schema document
 
@@ -560,6 +566,7 @@ the save path validates records with.
 
 - **WHEN** an administrator downloads a schema from its detail page
 - **THEN** the file declares `$schema` draft 2020-12, and a record the API refuses for a missing required field also fails a standard JSON Schema validator run with that file
+- @e2e exclude the document is a plain JSON file with no screen of its own; asserted by phpunit:Db\SchemaJsonSchemaDocumentTest::testTheDocumentIsADraft202012SchemaWithItsConstraints and testAStandardValidatorAgreesWithTheSavePath
 
 ### Requirement: A property may be declared at a scope narrower than the schema (REQ-FUC-001)
 
@@ -583,12 +590,14 @@ so it can be granted without granting the schema.
 - **GIVEN** objects carrying values for a scoped property
 - **WHEN** the list is filtered, facetted and grouped on it
 - **THEN** it behaves exactly as an unscoped property of the same type
+- @e2e exclude the schema property editor has no scope field, so a scoped property has no screen of its own in OpenRegister; gap: filtering, faceting and grouping on a scoped property is not asserted by any test
 
 #### Scenario: another team does not see it
 
 - **GIVEN** the same property
 - **WHEN** a user of another team reads one of those objects
 - **THEN** the property is absent from the read and a write to it is refused
+- @e2e exclude the schema property editor has no scope field, so a scoped property has no screen of its own in OpenRegister; asserted by phpunit:Service\Schemas\ScopedPropertyGovernanceTest::testAUserOutsideTheScopeIsRefused (the write side); gap: the read side, the property absent for another team, is not asserted
 
 #### Scenario: an ordinary user without the action cannot add one
 
@@ -618,6 +627,7 @@ stored.
 - **GIVEN** a scoped property with no values written for longer than the declared period
 - **WHEN** the report is read
 - **THEN** it is listed as unused
+- @e2e exclude a governance report with no screen of its own in OpenRegister; asserted by phpunit:Service\Schemas\ScopedPropertyGovernanceTest::testAPropertyWithNoValuesIsReportedUnused (a scoped property whose census holds no value reads `unused`, and unscoped properties are left out) and Service\Schemas\ScopedPropertyAccessGoldenTest::testTheUnusedReportStatesEachProperty (each scoped property's row with its state, the administered period and the census moment)
 
 #### Scenario: promotion keeps what people typed
 

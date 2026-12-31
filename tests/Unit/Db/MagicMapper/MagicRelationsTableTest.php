@@ -24,11 +24,10 @@ namespace OCA\OpenRegister\Tests\Unit\Db\MagicMapper;
 
 use OCA\OpenRegister\Db\MagicMapper\MagicRelationsTable;
 use OCA\OpenRegister\Tests\Unit\Db\Support\RecordsQueries;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 
-/**
- * @covers \OCA\OpenRegister\Db\MagicMapper\MagicRelationsTable
- */
+#[CoversClass(\OCA\OpenRegister\Db\MagicMapper\MagicRelationsTable::class)]
 class MagicRelationsTableTest extends TestCase {
 	use RecordsQueries;
 

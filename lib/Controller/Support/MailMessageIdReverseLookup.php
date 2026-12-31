@@ -17,7 +17,7 @@ declare(strict_types=1);
 
 namespace OCA\OpenRegister\Controller\Support;
 
-use OCA\OpenRegister\Db\EmailLinkMapperInterface;
+use OCA\OpenRegister\Db\EmailLink\EmailLinkMessageIdsInterface;
 use OCA\OpenRegister\Db\ObjectEntity;
 use OCA\OpenRegister\Kernel\Contracts\ObjectOperationsInterface;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindOptions;
@@ -47,12 +47,12 @@ final class MailMessageIdReverseLookup {
 	/**
 	 * Constructor.
 	 *
-	 * @param EmailLinkMapperInterface  $links   The email links, by `rfc_message_id`.
-	 * @param ObjectOperationsInterface $objects Reads an object under RBAC and tenancy.
-	 * @param LoggerInterface           $logger  Logger.
+	 * @param EmailLinkMessageIdsInterface $links   The email links, by `rfc_message_id`.
+	 * @param ObjectOperationsInterface    $objects Reads an object under RBAC and tenancy.
+	 * @param LoggerInterface              $logger  Logger.
 	 */
 	public function __construct(
-		private readonly EmailLinkMapperInterface $links,
+		private readonly EmailLinkMessageIdsInterface $links,
 		private readonly ObjectOperationsInterface $objects,
 		private readonly LoggerInterface $logger,
 	) {
@@ -103,6 +103,20 @@ final class MailMessageIdReverseLookup {
 			return new JSONResponse(['error' => 'The mail links could not be read'], 500);
 		}
 
+		$results = $this->readableRows(uuids: $uuids, messageId: $messageId);
+
+		return new JSONResponse(['results' => $results, 'total' => count($results)]);
+	}//end answer()
+
+	/**
+	 * One result row per linked object the caller may read, in link order.
+	 *
+	 * @param array<int, string> $uuids     The linked object uuids.
+	 * @param string             $messageId The `Message-ID` the rows matched on.
+	 *
+	 * @return list<array<string, mixed>> The rows.
+	 */
+	private function readableRows(array $uuids, string $messageId): array {
 		$results = [];
 		foreach ($uuids as $uuid) {
 			$object = $this->readable(uuid: $uuid);
@@ -111,8 +125,8 @@ final class MailMessageIdReverseLookup {
 			}
 		}
 
-		return new JSONResponse(['results' => $results, 'total' => count($results)]);
-	}//end answer()
+		return $results;
+	}//end readableRows()
 
 	/**
 	 * The object when the caller may read it, else null; a failed read is no read.

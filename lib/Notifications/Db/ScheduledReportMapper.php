@@ -108,6 +108,18 @@ class ScheduledReportMapper extends QBMapper implements ScheduledReportMapperInt
 	}//end findAll()
 
 	/**
+	 * A new, unsaved scheduled report.
+	 *
+	 * @return ScheduledReport The new entity.
+	 *
+	 * @spec openspec/specs/scheduled-report-jobs/spec.md
+	 */
+	#[\Override]
+	public function newReport(): ScheduledReport {
+		return new ScheduledReport();
+	}//end newReport()
+
+	/**
 	 * Find every enabled scheduled report, regardless of owner — the candidate
 	 * set `ScheduledReportJob` narrows further via `ScheduledReportService::isDue()`.
 	 *

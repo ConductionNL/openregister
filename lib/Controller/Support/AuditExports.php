@@ -24,7 +24,7 @@ namespace OCA\OpenRegister\Controller\Support;
 
 use OCA\OpenRegister\BackgroundJob\ComplianceJobHandlesInterface;
 use OCA\OpenRegister\Service\Audit\AuditTrailPageServiceInterface;
-use OCA\OpenRegister\Service\LogService;
+use OCA\OpenRegister\Service\LogServiceInterface;
 use OCP\AppFramework\Http;
 use OCP\AppFramework\Http\JSONResponse;
 use OCP\IRequest;
@@ -40,9 +40,9 @@ final class AuditExports {
 	/**
 	 * The log service.
 	 *
-	 * @var LogService
+	 * @var LogServiceInterface
 	 */
-	private readonly LogService $logService;
+	private readonly LogServiceInterface $logService;
 
 	/**
 	 * The audit page's keyset list and export.

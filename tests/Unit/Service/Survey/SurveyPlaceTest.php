@@ -24,15 +24,16 @@ namespace OCA\OpenRegister\Tests\Unit\Service\Survey;
 
 use OCA\OpenRegister\Service\Survey\SurveyPlace;
 use OCA\OpenRegister\Service\Survey\SurveyRecords;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 
 /**
  * Pins SurveyPlace::inRegister and that SurveyRecords::placeIn answers the same.
- *
- * @covers \OCA\OpenRegister\Service\Survey\SurveyPlace
- * @covers \OCA\OpenRegister\Service\Survey\SurveyRecords
- * @uses \OCA\OpenRegister\Db\ObjectEntity
  */
+#[CoversClass(\OCA\OpenRegister\Service\Survey\SurveyPlace::class)]
+#[CoversClass(\OCA\OpenRegister\Service\Survey\SurveyRecords::class)]
+#[UsesClass(\OCA\OpenRegister\Db\ObjectEntity::class)]
 final class SurveyPlaceTest extends TestCase {
 
 	/**

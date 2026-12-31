@@ -32,11 +32,10 @@ namespace OCA\OpenRegister\Tests\Service;
 use OCA\OpenRegister\Files\Db\File;
 use OCA\OpenRegister\Files\Db\FileMapper;
 use OCP\DB\QueryBuilder\IQueryBuilder;
+use PHPUnit\Framework\Attributes\Group;
 use PHPUnit\Framework\TestCase;
 
-/**
- * @group DB
- */
+#[Group('DB')]
 class FileMetadataPersistenceIntegrationTest extends TestCase {
 
 	private FileMapper $fileMapper;

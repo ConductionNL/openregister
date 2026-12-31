@@ -1,4 +1,4 @@
-/**
+/*!
  * Golden record of the operations console's actions: the request each one
  * sends, what it reloads, what it shows as busy while it runs, and the error
  * it shows for each shape of refusal.
@@ -7,6 +7,7 @@
  * @license EUPL-1.2
  * @copyright 2026 Conduction B.V.
  */
+
 import axios from '@nextcloud/axios'
 import OperationsConsoleIndex from './OperationsConsoleIndex.vue'
 

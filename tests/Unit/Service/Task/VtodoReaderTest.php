@@ -9,13 +9,13 @@ namespace OCA\OpenRegister\Tests\Unit\Service\Task;
 
 use OCA\OpenRegister\Kernel\Contracts\TaskLocation;
 use OCA\OpenRegister\Service\Task\VtodoReader;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use Sabre\VObject\Reader;
 
-/**
- * @covers \OCA\OpenRegister\Service\Task\VtodoReader
- * @uses \OCA\OpenRegister\Kernel\Contracts\TaskLocation
- */
+#[CoversClass(\OCA\OpenRegister\Service\Task\VtodoReader::class)]
+#[UsesClass(\OCA\OpenRegister\Kernel\Contracts\TaskLocation::class)]
 class VtodoReaderTest extends TestCase {
 
 	/**

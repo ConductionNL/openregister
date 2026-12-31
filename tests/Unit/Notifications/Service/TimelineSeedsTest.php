@@ -21,6 +21,7 @@ use PHPUnit\Framework\TestCase;
 
 #[CoversClass(TimelineSeeds::class)]
 #[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Db\ObjectEntity::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Kernel\Contracts\ListQuery::class)]
 final class TimelineSeedsTest extends TestCase {
 
 	/** @var array<string, TimelineEntry> */

@@ -72,21 +72,20 @@ final class StoreSearchCache {
 	}//end __construct()
 
 	/**
-	 * The kept answer for these parts, or the fetched one, which is then kept.
+	 * The kept answer for this key, or the fetched one, which is then kept.
 	 *
-	 * @param string                    $appId The calling app; every key is scoped by it.
-	 * @param array<int, string>        $parts What else makes the answer: registry, register, schema, query.
+	 * @param StoreSearchKey $key   The calling app and what else makes the answer.
 	 * @param callable(): array{outcome: string, cards: array<int, array<string, mixed>>} $fetch Fetches the answer.
 	 *
 	 * @return array{outcome: string, cards: array<int, array<string, mixed>>}
 	 *
 	 * @spec openspec/specs/apphost-store-plane/spec.md
 	 */
-	public function remember(string $appId, array $parts, callable $fetch): array {
-		$cache = $this->cache();
-		$key   = $appId.':'.hash(algo: 'xxh128', data: implode('|', $parts));
+	public function remember(StoreSearchKey $key, callable $fetch): array {
+		$cache    = $this->cache();
+		$cacheKey = $key->cacheKey();
 
-		$kept = $cache?->get($key);
+		$kept = $cache?->get($cacheKey);
 		if (is_string($kept) === true) {
 			$decoded = json_decode($kept, true);
 			if (is_array($decoded) === true && isset($decoded['outcome'], $decoded['cards']) === true) {
@@ -95,7 +94,7 @@ final class StoreSearchCache {
 		}
 
 		$answer = $fetch();
-		$cache?->set($key, (string)json_encode($answer), self::TTL);
+		$cache?->set($cacheKey, (string)json_encode($answer), self::TTL);
 
 		return $answer;
 	}//end remember()
