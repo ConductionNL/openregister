@@ -43,7 +43,7 @@ use Psr\Log\NullLogger;
 #[UsesClass(\OCA\OpenRegister\Controller\Support\AccessLinkDomain::class)]
 #[UsesClass(\OCA\OpenRegister\Controller\Support\AccessLinkPlatform::class)]
 #[UsesClass(\OCA\OpenRegister\Controller\Support\ObjectShareLinkThrottle::class)]
-#[UsesClass(\OCA\OpenRegister\Controller\Support\TrimmedRequestParam::class)]
+#[UsesClass(\OCA\OpenRegister\Kernel\Contracts\Core\TrimmedRequestParam::class)]
 #[UsesClass(\OCA\OpenRegister\Service\Sharing\AccessLinkTerms::class)]
 #[UsesClass(\OCA\OpenRegister\Service\Sharing\LinkMintRequest::class)]
 #[UsesClass(\OCA\OpenRegister\AppInfo\ClassAliasMap::class)]
