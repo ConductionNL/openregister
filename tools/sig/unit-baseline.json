@@ -9696,7 +9696,7 @@
   "lib/Service/Object/SafeguardRejection.php": {"c": [0, 0, 0], "i": [6, 0, 0], "lang": "php", "loc": 6, "s": [0, 0, 0], "sha": "03e63cc37f37"},
   "lib/Service/Object/SampleValidationErrors.php": {"c": [0, 0, 0], "i": [0, 0, 0], "lang": "php", "loc": 72, "s": [20, 0, 0], "sha": "de02867e1b93"},
   "lib/Service/Object/SaveAccessRequest.php": {"c": [0, 0, 0], "i": [7, 0, 0], "lang": "php", "loc": 7, "s": [0, 0, 0], "sha": "111688699f7a"},
-  "lib/Service/Object/SaveObject.php": {"c": [19, 0, 0], "i": [124, 0, 0], "lang": "php", "loc": 2163, "s": [453, 0, 0], "sha": "c8a1b1cc25be"},
+  "lib/Service/Object/SaveObject.php": {"c": [0, 0, 0], "i": [124, 0, 0], "lang": "php", "loc": 2162, "s": [407, 0, 0], "sha": "e87fe60aaa5d"},
   "lib/Service/Object/SaveObject/BulkObjectSlugs.php": {"c": [0, 0, 0], "i": [10, 0, 0], "lang": "php", "loc": 140, "s": [0, 0, 0], "sha": "010fef4d8793"},
   "lib/Service/Object/SaveObject/BulkSlugCaller.php": {"c": [0, 0, 0], "i": [0, 0, 0], "lang": "php", "loc": 31, "s": [0, 0, 0], "sha": "656a80ee35b6"},
   "lib/Service/Object/SaveObject/CascadeItem.php": {"c": [0, 0, 0], "i": [0, 0, 0], "lang": "php", "loc": 35, "s": [0, 0, 0], "sha": "dbf36c517f8f"},
