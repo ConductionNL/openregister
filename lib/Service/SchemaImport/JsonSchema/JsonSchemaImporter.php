@@ -25,6 +25,7 @@ namespace OCA\OpenRegister\Service\SchemaImport\JsonSchema;
 use OCA\OpenRegister\Exception\SchemaImportException;
 use OCA\OpenRegister\Service\SchemaImport\BrowseQuery;
 use OCA\OpenRegister\Service\SchemaImport\BrowseResult;
+use OCA\OpenRegister\Service\SchemaImport\DialectFromConstant;
 use OCA\OpenRegister\Service\SchemaImport\Fetch\FetchOptions;
 use OCA\OpenRegister\Service\SchemaImport\Fetch\FetchedDocument;
 use OCA\OpenRegister\Service\SchemaImport\Fetch\SchemaDocumentFetcher;
@@ -54,6 +55,8 @@ use OCA\OpenRegister\Service\SchemaImport\UpstreamVersion;
  */
 class JsonSchemaImporter implements SchemaDialectImporter
 {
+    use DialectFromConstant;
+
     public const DIALECT = 'json-schema';
 
     private const TREE = 'json-schema-tree';
@@ -77,19 +80,6 @@ class JsonSchemaImporter implements SchemaDialectImporter
     ) {
         $this->urls = new RefUrl();
     }//end __construct()
-
-    /**
-     * The dialect identifier.
-     *
-     * @return string The dialect key.
-     *
-     * @spec openspec/changes/schema-import-external-sources/specs/schema-import/spec.md#REQ-SIE-006
-     */
-    #[\Override]
-    public function dialect(): string
-    {
-        return self::DIALECT;
-    }//end dialect()
 
     /**
      * Test the provider's reachability. Never writes.

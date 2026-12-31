@@ -21,6 +21,7 @@ use PHPUnit\Framework\TestCase;
  * REQ-SIE-010: the live RDF importer probes, browses and imports over a fetched document.
  *
  * @covers \OCA\OpenRegister\Service\SchemaImport\Rdf\RdfImporter
+ * @uses \OCA\OpenRegister\Service\SchemaImport\DialectFromConstant
  * @uses \OCA\OpenRegister\Service\SchemaImport\Rdf\RdfClassDraft
  * @uses \OCA\OpenRegister\Service\SchemaImport\Rdf\RdfClassIndex
  * @uses \OCA\OpenRegister\Service\SchemaImport\Rdf\RdfDocumentParser

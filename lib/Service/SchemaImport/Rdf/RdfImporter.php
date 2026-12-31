@@ -26,6 +26,7 @@ namespace OCA\OpenRegister\Service\SchemaImport\Rdf;
 
 use OCA\OpenRegister\Service\SchemaImport\BrowseQuery;
 use OCA\OpenRegister\Service\SchemaImport\BrowseResult;
+use OCA\OpenRegister\Service\SchemaImport\DialectFromConstant;
 use OCA\OpenRegister\Service\SchemaImport\ImportedSchema;
 use OCA\OpenRegister\Service\SchemaImport\ImportOptions;
 use OCA\OpenRegister\Service\SchemaImport\ProbeResult;
@@ -44,6 +45,7 @@ use OCA\OpenRegister\Service\SchemaImport\UpstreamVersion;
  */
 class RdfImporter implements SchemaDialectImporter
 {
+    use DialectFromConstant;
 
     /**
      * The dialect key.
@@ -85,19 +87,6 @@ class RdfImporter implements SchemaDialectImporter
         $this->builder = new RdfSchemaBuilder();
         $this->facts   = new RdfDocumentFacts();
     }//end __construct()
-
-    /**
-     * The dialect this importer reads.
-     *
-     * @return string The dialect key.
-     *
-     * @spec openspec/changes/schema-import-external-sources/specs/schema-import/spec.md#REQ-SIE-010
-     */
-    #[\Override]
-    public function dialect(): string
-    {
-        return self::DIALECT;
-    }//end dialect()
 
     /**
      * Fetches and parses the provider's document and counts its classes.
