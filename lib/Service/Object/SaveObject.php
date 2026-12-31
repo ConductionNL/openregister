@@ -5297,23 +5297,37 @@ class SaveObject implements SaveObjectInterface {
 			$entity = $this->saveStreamedObject(run: $run, data: $rowData, target: $target);
 			$this->recordStreamOutcome(run: $run, uuid: (string)$entity->getUuid());
 		} catch (Exception $e) {
-			$rowUuid = self::streamRowUuid(row: $run->row);
-			$run->status->recordFailed(
-				failure: new RowFailure(uuid: $rowUuid, message: $e->getMessage(), exceptionClass: $e::class, index: $run->rowIndex)
-			);
-
-			$this->logger->warning(
-				message: '[SaveObject] saveObjectsStreaming row failed',
-				context: [
-					'file' => __FILE__,
-					'line' => __LINE__,
-					'uuid' => $rowUuid,
-					'index' => $run->rowIndex,
-					'error' => $e->getMessage(),
-				]
-			);
+			$this->recordStreamRowFailure(run: $run, error: $e);
 		}//end try
 	}//end saveStreamRow()
+
+	/**
+	 * Record a streamed row that threw as failed and log it.
+	 *
+	 * @param StreamRun $run   The batch, on the failed row.
+	 * @param Exception $error The exception the row's save threw.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/widget-record-import/spec.md
+	 */
+	private function recordStreamRowFailure(StreamRun $run, Exception $error): void {
+		$rowUuid = self::streamRowUuid(row: $run->row);
+		$run->status->recordFailed(
+			failure: new RowFailure(uuid: $rowUuid, message: $error->getMessage(), exceptionClass: $error::class, index: $run->rowIndex)
+		);
+
+		$this->logger->warning(
+			message: '[SaveObject] saveObjectsStreaming row failed',
+			context: [
+				'file' => __FILE__,
+				'line' => __LINE__,
+				'uuid' => $rowUuid,
+				'index' => $run->rowIndex,
+				'error' => $error->getMessage(),
+			]
+		);
+	}//end recordStreamRowFailure()
 
 	/**
 	 * Save one streamed row; in a dry run, prepare and check it without writing.

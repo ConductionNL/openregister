@@ -6326,12 +6326,11 @@ class ObjectService implements ObjectOperationsInterface, ObjectServiceInterface
             _multitenancy: $this->searchMultitenancy(multitenancy: $_multitenancy),
             selection: $options->selection
         );
-        // Preserve source from result (e.g., magic_mapper for multi-schema), only default to database if not set.
-        $result['@self']['source']  = $result['@self']['source'] ?? 'database';
-        $result['@self']['query']   = $query;
-        $result['@self']['rbac']    = $_rbac;
-        $result['@self']['multi']   = $_multitenancy;
-        $result['@self']['deleted'] = $options->deleted;
+        $result = $this->describeSearchResult(
+            result: $result,
+            query: $query,
+            flags: ['rbac' => $_rbac, 'multi' => $_multitenancy, 'deleted' => $options->deleted]
+        );
 
         $result = $this->attachSearchSnippets(
             result: $this->extendSearchResult(result: $result, query: $query),
@@ -6342,6 +6341,29 @@ class ObjectService implements ObjectOperationsInterface, ObjectServiceInterface
 
         return $result;
     }//end searchObjectsPaginated()
+
+    /**
+     * Stamp a paginated search result's `@self` block with how the search ran.
+     *
+     * Keeps the source the backend reported (e.g. magic_mapper for a
+     * multi-schema search) and defaults it to database only when absent.
+     *
+     * @param array<string, mixed> $result The backend's paginated result.
+     * @param array<string, mixed> $query  The scoped query that ran.
+     * @param array{rbac: bool, multi: bool, deleted: bool} $flags The RBAC, multitenancy and deleted switches.
+     *
+     * @return array<string, mixed> The result with its `@self` block filled in.
+     */
+    private function describeSearchResult(array $result, array $query, array $flags): array
+    {
+        $result['@self']['source']  = $result['@self']['source'] ?? 'database';
+        $result['@self']['query']   = $query;
+        $result['@self']['rbac']    = $flags['rbac'];
+        $result['@self']['multi']   = $flags['multi'];
+        $result['@self']['deleted'] = $flags['deleted'];
+
+        return $result;
+    }//end describeSearchResult()
 
     /**
      * Add `@self.snippet` to each row when the query asks `_snippet=true`
