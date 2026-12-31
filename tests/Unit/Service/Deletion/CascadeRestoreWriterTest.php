@@ -48,6 +48,8 @@ use RuntimeException;
 #[UsesClass(\OCA\OpenRegister\Service\Deletion\CascadeRestorePlan::class)]
 #[UsesClass(\OCA\OpenRegister\Service\Deletion\CascadeRestoreStore::class)]
 #[UsesClass(\OCA\OpenRegister\Service\Deletion\CascadeRestoreSubject::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\AppInfo\ClassAliasMap::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Service\Deletion\CascadeRestoreResult::class)]
 final class CascadeRestoreWriterTest extends TestCase {
 	private MagicMapperInterface&MockObject $objects;
 	private ObjectOperationsInterface&MockObject $operations;

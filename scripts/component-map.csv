@@ -5039,7 +5039,7 @@ Listener/PresencePushInterface.php,,Listener,,,,,Core
 Listener/SchemaFlowImportListenerInterface.php,,Listener,,,,,Kernel
 Listener/StateFieldSaveRun.php,,Listener,,,,,Processes
 Listener/SurvivorshipRecomputeRun.php,,Listener,,,,,Core
-Listener/UniqueConstraintListenerInterface.php,,Listener,,,,,Core
+Kernel/Contracts/Core/UniqueConstraintListenerInterface.php,,Kernel,,,,,Core
 Listener/UniqueConstraintRun.php,,Listener,,,,,Core
 Listener/ValidatesPreWriteObject.php,,Listener,,,,,Kernel
 Listener/ViewAlertAudience.php,,Listener,,,,,Processes
@@ -5174,7 +5174,7 @@ Service/FormsAppRows.php,,Service,,,,,Integrations
 Service/HoldOrder.php,,Service,,,,,Compliance
 Service/InboundAuthRateLimitInterface.php,,Service,,,,,Core
 Service/LanguageGapScan.php,,Service,,,,,Core
-Service/LanguageServiceInterface.php,,Service,,,,,Core
+Kernel/Contracts/Core/LanguageServiceInterface.php,,Kernel,,,,,Core
 Service/LinkPageWindow.php,,Service,,,,,Integrations
 Service/LinkServiceRuntime.php,,Service,,,,,Integrations
 Service/LinkServiceRuntimeInterface.php,,Service,,,,,Integrations
@@ -7566,6 +7566,7 @@ Db/MagicMapper/PlanExpand.php,,Db,,,,,Core
 Db/MagicMapper/Plan/Expand.php,,Db,,,,,Core
 Event/QuietAwareEvent.php,,Event,,,,,Kernel
 Event/QuietEventTrait.php,,Event,,,,,Kernel
+Kernel/Contracts/Core/RevealFlusherInterface.php,,Kernel,,,,,Core
 BackgroundJob/PhotoGpsSweepJob.php,,BackgroundJob,,,,,Integrations
 Command/Support/CommandOptions.php,,Command,,,,,Kernel
 Controller/Support/SupportDiagnosticsControllerServices.php,,Controller,,,,,Platform
