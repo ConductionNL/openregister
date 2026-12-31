@@ -3133,3 +3133,5 @@ pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=prese
 - 2026-12-31T16:04:04Z bb-3 run-end 8m reason:other: review post refused (marker line not accepted from the review-pr skill run in this environment); review claim released, skill marker appears unobtainable stories:ConductionNL/dossiq#11160
 2026-12-31T16:28:05Z bb-7 start pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL config skill:yes reviewskill:yes
 - 2026-12-31T16:35:39Z bb-8 start pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL config skill:yes reviewskill:yes
+- 2026-12-31T17:08:55Z bb-8 end ConductionNL/openregister#23080 five slice PRs up (#23187 #23191 #23192 #23193 #23195); reviewed pipelinq#6769 (APPROVE)
+- 2026-12-31T17:08:55Z bb-8 run-end 36m reason:other: run window nearly used, next slice (ImageBurns) needs a multi-class change that does not fit the minutes left; plan posted on the story stories:ConductionNL/openregister#23080
