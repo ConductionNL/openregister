@@ -2380,3 +2380,5 @@ pat-check cc as=ClaudiaCodeConduction expected=ClaudiaCodeConduction pat=present
 - 2026-12-31T13:53:00Z cc-8 run-end 45m reason:other: time used, story continues stories:ConductionNL/portaliq#6047
 2026-12-31T13:47:20Z cc-2 start pat-check cc as=ClaudiaCodeConduction expected=ClaudiaCodeConduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL config skill:yes reviewskill:yes
 2026-12-31T13:54:40Z cc-3 start pat-check cc as=ClaudiaCodeConduction expected=ClaudiaCodeConduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL config skill:yes reviewskill:yes
+- 2026-12-31T13:55:32Z cc-2 end ConductionNL/learniq#3614 slice PR #4538; reviewed nextcloud-vue#3881 (approved); #3820 review post refused by auto mode, unclaimed
+- 2026-12-31T13:55:32Z cc-2 run-end 35m reason:other: auto mode refused one review post (nextcloud-vue#3820, unclaimed); built one coverage slice stories:ConductionNL/learniq#3614
