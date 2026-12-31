@@ -286,6 +286,9 @@ def reviews(o, r, pr):
     return sorted(out, key=lambda x: x["at"])
 
 
+ACCEPT_HOURS = 6
+
+
 def verdict(o, r, pr, author=None):
     """('approved'|'handed-back'|'changes'|'needs-review'|'exempt', reason, reviews valid for the head).
 
@@ -324,6 +327,14 @@ def verdict(o, r, pr, author=None):
             return "needs-review", f"fixed by {last['worker']}; a second worker reviews the fix ({kind})", []
         if any(x["at"] > last["at"] for x in accepts):
             return "approved", f"fixed by {last['worker']}, accepted by {author} (head {last['sha'][:8]})", valid
+        # An author account out of tokens never accepts (31 Dec 2026: PRs by cx sat approved and clean for days). After
+        # ACCEPT_HOURS a second worker reviews the fixed head instead, as for a promotion.
+        try:
+            age = datetime.now(timezone.utc) - datetime.fromisoformat(str(last["at"]).replace("Z", "+00:00"))
+        except ValueError:
+            age = timedelta(0)
+        if age > timedelta(hours=ACCEPT_HOURS):
+            return "needs-review", f"fixed by {last['worker']}, {author} did not accept within {ACCEPT_HOURS} h; a second worker reviews the fix", []
         return "handed-back", f"fixed by {last['worker']}, waits for {author} to accept (head {last['sha'][:8]})", valid
     return "approved", f"approved by {last['worker']} ({last['kind']}, head {last['sha'][:8]})", valid
 
