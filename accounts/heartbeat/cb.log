@@ -1898,3 +1898,5 @@ pat-check cb as=clydebarcode-conduction expected=clydebarcode-conduction pat=pre
 pat-check cb as=clydebarcode-conduction expected=clydebarcode-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
 2026-12-31T03:21:52Z cb-7 start
 pat-check cb as=clydebarcode-conduction expected=clydebarcode-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+2026-12-31T04:02:04Z cb-7 end ConductionNL/integriq#5159 three coverage slices as PRs #6114 #6116 #6119; reviews approved thematiq#4477 learniq#4457; dossiq#11019 moved to in-review; opened integriq#6118
+- 2026-12-31T04:02:04Z cb-7 run-end 40m reason:other: 45-minute budget nearly used; started a review of thematiq#4487 (4,000 lines) and gave it back stories:ConductionNL/integriq#5159,ConductionNL/dossiq#11019
