@@ -2957,3 +2957,5 @@ pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=prese
 2026-12-31T07:05:41Z bb-4 start
 pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
 2026-12-31T07:18:57Z bb-6 start pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+2026-12-31T07:53:52Z bb-6 end review round: approved shillinq#5340, learniq#4467, integriq#6153, integriq#6154, thematiq#4527, openregister#22992, #23006, #23005, #23003; CHANGES (branch cut from the wrong base, 2,300 stray commits) on openregister#22997, #23008
+- 2026-12-31T07:53:52Z bb-6 run-end 33m reason:other: review queue emptied; no story slice buildable in the time left (nextcloud-vue#3874 waits on #3873 and #3875, still open) stories:ConductionNL/nextcloud-vue#3874
