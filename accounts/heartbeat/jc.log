@@ -1954,3 +1954,6 @@ pat-check jc as=juanclaude-conduction expected=juanclaude-conduction pat=present
 2026-12-31T01:24:56Z jc-1 start pat-check jc as=juanclaude-conduction expected=juanclaude-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
 2026-12-31T01:32:40Z jc-2 start
 2026-12-31T01:32:40Z jc-2 pat-check jc as=juanclaude-conduction expected=juanclaude-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+2026-12-31T01:40:13Z jc-3 start pat-check jc as=juanclaude-conduction expected=juanclaude-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+2026-12-31T01:54:56Z jc-3 end ConductionNL/pipelinq#6589 slice WritesDsarSourceMarker, PR #6707
+- 2026-12-31T01:54:56Z jc-3 run-end 22m reason:other: reviewable queue held by siblings, remaining untested-class candidates already covered indirectly stories:ConductionNL/pipelinq#6589
