@@ -145,8 +145,22 @@ class DenyEnforcementMode implements DenyEnforcementModeInterface {
 	 */
 	#[\Override]
 	public function current(): string {
+		$value = strtolower(trim($this->storedValue()));
+		if (in_array(needle: $value, haystack: self::MODES, strict: true) === false) {
+			return self::DEFAULT_MODE;
+		}
+
+		return $value;
+	}//end current()
+
+	/**
+	 * The stored config value as it is, or the default mode when it cannot be read.
+	 *
+	 * @return string The raw value.
+	 */
+	private function storedValue(): string {
 		try {
-			$value = $this->appConfig->getValueString(
+			return $this->appConfig->getValueString(
 				app: self::APP_ID,
 				key: self::CONFIG_KEY,
 				default: self::DEFAULT_MODE
@@ -154,14 +168,7 @@ class DenyEnforcementMode implements DenyEnforcementModeInterface {
 		} catch (\Throwable $e) {
 			return self::DEFAULT_MODE;
 		}
-
-		$value = strtolower(trim($value));
-		if (in_array(needle: $value, haystack: self::MODES, strict: true) === false) {
-			return self::DEFAULT_MODE;
-		}
-
-		return $value;
-	}//end current()
+	}//end storedValue()
 
 	/**
 	 * Whether a resolved denial is allowed to change the answer.
