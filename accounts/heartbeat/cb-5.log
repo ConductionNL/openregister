@@ -332,3 +332,5 @@ pat-check cb as=clydebarcode-conduction expected=clydebarcode-conduction pat=pre
 pat-check cb as=clydebarcode-conduction expected=clydebarcode-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
 - 2026-12-31T00:18:46Z cb-5 end ConductionNL/integriq#5159 four coverage slice PRs (#6056 #6058 #6059 #6061); relabelled nextcloud-vue#3859 and .github#1361 to in-review
 - 2026-12-31T00:18:46Z cb-5 run-end 15m reason:other: review queue empty, no buildable story left for sonnet beyond coverage slices; tool clock showed 15m stories:ConductionNL/integriq#5159,ConductionNL/nextcloud-vue#3859,ConductionNL/.github#1361
+- 2026-12-31T06:13:35Z cb-5 end ConductionNL/integriq#5159 slice PR #6134; pipelinq#6562 waits on workspace-demo#455 merge (commented)
+- 2026-12-31T06:13:35Z cb-5 run-end 25m reason:other: review queue empty, own PRs all approved, one coverage slice done and the next stories need signed-in renders or opus; tool clock stories:ConductionNL/integriq#5159,ConductionNL/pipelinq#6562

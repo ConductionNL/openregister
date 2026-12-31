@@ -1962,3 +1962,5 @@ pat-check cb as=clydebarcode-conduction expected=clydebarcode-conduction pat=pre
 2026-12-31T05:50:47Z cb-1 end ConductionNL/integriq#5159 slice logs-and-statistics PR #6129; reviewed hermiq#3202
 - 2026-12-31T05:50:47Z cb-1 run-end 25m reason:other: tool refusals and slow queues ended the run early stories:ConductionNL/integriq#5159
 2026-12-31T05:52:25Z cb-3 start
+2026-12-31T06:05:21Z cb-5 start
+pat-check cb as=clydebarcode-conduction expected=clydebarcode-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
