@@ -2978,3 +2978,5 @@ pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=prese
   pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
 2026-12-31T08:32:05Z bb-8 start pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
 2026-12-31T08:44:22Z bb-1 start pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+2026-12-31T08:55:25Z bb-1 end ConductionNL/hermiq#2604 coverage slices EvalRunRecord #3215, ShareableConfigTypeListener #3216
+- 2026-12-31T08:55:25Z bb-1 run-end 30m reason:other: review queue empty, own PRs approved or waiting on upstream release; two coverage slices built, stopped at tool-budget of this session stories:ConductionNL/hermiq#2604
