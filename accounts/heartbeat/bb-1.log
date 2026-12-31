@@ -65,3 +65,6 @@ pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=prese
 2026-12-30T16:47:49Z bb-1 start pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
 - 2026-12-30T17:17:22Z bb-1 end ConductionNL/openregister#20609 reviewed 4 PRs (launchpad#5298, thematiq#4283 approved; openregister#20609 fixed a TypeError; buildiq#2908 conflict resolved)
 - 2026-12-30T17:17:22Z bb-1 run-end 27m reason:other: auto mode refused a conflict-resolution push on humaniq#2156 twice, claims released stories:ConductionNL/openregister#17548
+2026-12-31T06:43:49Z bb-1 start pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+- 2026-12-31T07:04:16Z bb-1 end ConductionNL/openregister#22271 PR #22979 (confidential FG-only scenario names its tests); approved integriq#6138 and keepiq#3190
+- 2026-12-31T07:04:16Z bb-1 run-end 34m reason:other: review queue emptied, one coverage slice opened, remaining listed scenarios are not built stories:ConductionNL/openregister#22271
