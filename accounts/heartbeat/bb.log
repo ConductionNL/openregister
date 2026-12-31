@@ -3132,3 +3132,5 @@ pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=prese
 2026-12-31T15:58:27Z bb-3 start pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL config skill:yes reviewskill:yes
 - 2026-12-31T16:04:04Z bb-3 run-end 8m reason:other: review post refused (marker line not accepted from the review-pr skill run in this environment); review claim released, skill marker appears unobtainable stories:ConductionNL/dossiq#11160
 2026-12-31T16:28:05Z bb-7 start pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL config skill:yes reviewskill:yes
+2026-12-31T17:07:06Z bb-7 end ConductionNL/openregister#23080 two gate-122 slices up (#23188, #23190); approved learniq#4560; resolved conflicts and posted FIXED on openregister#21246, #21267, #21329, #21331
+- 2026-12-31T17:07:06Z bb-7 run-end 44m reason:other: run time used stories:ConductionNL/openregister#23080
