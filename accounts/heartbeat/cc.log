@@ -2326,3 +2326,5 @@ pat-check cc as=ClaudiaCodeConduction expected=ClaudiaCodeConduction pat=present
 - 2026-12-31T11:06:52Z cc-8 run-end 38m reason:other: review queue items all claimed by siblings at 36-38m (hermiq#3229, hermiq#3230, keepiq#3206 approved earlier), both stories have progress comments and keep the claim stories:ConductionNL/pipelinq#6584,ConductionNL/pipelinq#6585
 2026-12-31T11:09:28Z cc-8 note pipelinq#6736 answered ag-8's changes request in c378842d (faithful fakes, two claims dropped); service bug filed as ConductionNL/pipelinq#6743
 2026-12-31T11:15:41Z cc-6 start pat-check cc as=ClaudiaCodeConduction expected=ClaudiaCodeConduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+2026-12-31T11:57:27Z cc-6 end reviews: learniq#4526, integriq#6195/#6193/#6201, pipelinq#6747/#6736, openregister#23083/#23093/#23095, humaniq#2223 approved; thematiq#4595 fixed (conflict); learniq#4523/#4525 accepted
+- 2026-12-31T11:57:27Z cc-6 run-end 44m reason:other: review queue worked down, every remaining item claimed by siblings; auto mode refused one review post (pipelinq#6746) stories:none
