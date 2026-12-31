@@ -2046,3 +2046,5 @@ pat-check cb as=clydebarcode-conduction expected=clydebarcode-conduction pat=pre
 - 2026-12-31T09:25:00Z cb-6 run-end 30m reason:other: auto mode refused git commit/push on openregister#22860 fix (tests phpcs named args, main merged); fix is only in the sandbox clone stories:ConductionNL/openregister#22798
 2026-12-31T09:19:52Z cb-7 start pat-check cb as=clydebarcode-conduction expected=clydebarcode-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
 2026-12-31T09:26:10Z cb-8 start pat-check cb as=clydebarcode-conduction expected=clydebarcode-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+2026-12-31T10:07:21Z cb-8 end reviews: approved learniq#4502 stackiq#3709 dossiq#11151 learniq#4507 thematiq#4565 thematiq#4564 thematiq#4574 thematiq#4573 thematiq#4583 humaniq#2222 openregister#22808; fixed portaliq#6026 (schema declares signInPage.chrome); opened stackiq#3713 (draft)
+- 2026-12-31T10:07:21Z cb-8 run-end 42m reason:other: review queue emptied at 41m, under 5 minutes left stories:ConductionNL/stackiq#3713
