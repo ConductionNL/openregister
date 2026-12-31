@@ -413,5 +413,6 @@ return [
 		'OCA\\OpenRegister\\Service\\Integration\\LeafRegistryInterface' => ['class' => 'OCA\\OpenRegister\\Kernel\\Contracts\\Integrations\\LeafRegistryInterface', 'eager' => false, 'service' => true],
 		'OCA\\OpenRegister\\Service\\Integration\\IntegrationCatalogueInterface' => ['class' => 'OCA\\OpenRegister\\Kernel\\Contracts\\Integrations\\IntegrationCatalogueInterface', 'eager' => false, 'service' => true],
 		'OCA\\OpenRegister\\Service\\UrnServiceInterface' => ['class' => 'OCA\\OpenRegister\\Kernel\\Contracts\\Core\\UrnServiceInterface', 'eager' => false, 'service' => true],
+		'OCA\\OpenRegister\\Service\\MdiIconSvgInterface' => ['class' => 'OCA\\OpenRegister\\Kernel\\Contracts\\Core\\MdiIconSvgInterface', 'eager' => false, 'service' => true],
 	],
 ];

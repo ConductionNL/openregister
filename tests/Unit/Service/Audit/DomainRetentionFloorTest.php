@@ -24,6 +24,7 @@ use InvalidArgumentException;
 use OCA\OpenRegister\Service\Audit\DomainRetentionFloor;
 use OCP\IAppConfig;
 use PHPUnit\Framework\TestCase;
+use Psr\Log\LoggerInterface;
 
 #[\PHPUnit\Framework\Attributes\CoversClass(\OCA\OpenRegister\Service\Audit\DomainRetentionFloor::class)]
 class DomainRetentionFloorTest extends TestCase {
@@ -44,6 +45,31 @@ class DomainRetentionFloorTest extends TestCase {
 
 		$this->assertSame('P10Y', (new DomainRetentionFloor(appConfig: $config))->period());
 	}//end testUnparsableStoredValueFallsBack()
+
+	/**
+	 * An unparsable stored value is noted at debug level, so the ignored setting can be found.
+	 */
+	public function testUnparsableStoredValueIsLoggedAtDebugLevel(): void {
+		$config = $this->createMock(IAppConfig::class);
+		$config->method('getValueString')->willReturn('not-a-duration');
+		$logger = $this->createMock(LoggerInterface::class);
+		$logger->expects($this->once())->method('debug')->with($this->stringContains('default applies'));
+
+		$this->assertSame('P10Y', (new DomainRetentionFloor(appConfig: $config, logger: $logger))->period());
+	}//end testUnparsableStoredValueIsLoggedAtDebugLevel()
+
+	/**
+	 * The reason is read back trimmed, and empty when none is stored.
+	 */
+	public function testReasonIsReadBackTrimmed(): void {
+		$config = $this->createMock(IAppConfig::class);
+		$config->method('getValueString')->willReturnCallback(
+			static fn (string $app, string $key, string $default): string => $key === DomainRetentionFloor::REASON_KEY ? ' Privacy ' : $default
+		);
+
+		$this->assertSame('Privacy', (new DomainRetentionFloor(appConfig: $config))->reason());
+		$this->assertSame('', (new DomainRetentionFloor())->reason());
+	}//end testReasonIsReadBackTrimmed()
 
 	/**
 	 * A floor below the default is refused without a reason, and nothing is stored.

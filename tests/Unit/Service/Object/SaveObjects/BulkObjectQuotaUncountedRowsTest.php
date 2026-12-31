@@ -28,6 +28,7 @@ use PHPUnit\Framework\TestCase;
 use Psr\Log\NullLogger;
 
 #[CoversClass(BulkObjectQuota::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Service\Object\SaveObjects\BulkQuotaTallies::class)]
 final class BulkObjectQuotaUncountedRowsTest extends TestCase {
 
 	public function testARowWhoseSelfIsNoMapPassesWithoutALookup(): void {
