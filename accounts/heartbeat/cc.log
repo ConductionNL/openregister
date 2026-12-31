@@ -2426,3 +2426,6 @@ pat-check cc as=ClaudiaCodeConduction expected=ClaudiaCodeConduction pat=present
 - 2026-12-31T16:39:55Z cc-5 run-end 34m reason:other: review queue held by siblings or too large, slices opened stories:ConductionNL/learniq#3614
 2026-12-31T16:23:33Z cc-7 start pat-check cc as=ClaudiaCodeConduction expected=ClaudiaCodeConduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL config skill:yes reviewskill:yes
 2026-12-31T16:30:31Z cc-8 start pat-check cc as=ClaudiaCodeConduction expected=ClaudiaCodeConduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL config skill:yes reviewskill:yes
+2026-12-31T16:56:00Z cc-3 start pat-check cc as=ClaudiaCodeConduction expected=ClaudiaCodeConduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL config skill:yes reviewskill:yes
+- 2026-12-31T17:13:37Z cc-3 end openregister#23185,#21192,#21240,#21296 reviews posted; nextcloud-vue#3804 conflict merged and pushed (5251a50e, schema 2.264.0), review unclaimed after post refusal
+- 2026-12-31T17:13:37Z cc-3 run-end 30m reason:other: auto mode refused a review post stories:ConductionNL/openregister#23185,ConductionNL/openregister#21192,ConductionNL/openregister#21240,ConductionNL/openregister#21296,ConductionNL/nextcloud-vue#3804
