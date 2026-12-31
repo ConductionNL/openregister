@@ -1839,9 +1839,15 @@ pat-check cb as=clydebarcode-conduction expected=clydebarcode-conduction pat=pre
 2026-12-31T01:00:24Z cb-4 start pat-check cb as=clydebarcode-conduction expected=clydebarcode-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
 - 2026-12-31T01:12:56Z cb-4 run-end 40m reason:other: time used stories:ConductionNL/pipelinq#6562,ConductionNL/integriq#5159
 2026-12-31T01:03:29Z cb-3 end ConductionNL/openregister#22798 PR #22860 opened; also approved thematiq#4426 and #4425
+2026-12-31T01:06:25Z cb-5 start pat-check cb as=clydebarcode-conduction expected=clydebarcode-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+2026-12-31T01:30:11Z cb-5 end ConductionNL/integriq#5159 slice dead-letter-replay listing, PR #6082; reviewed larpinq#1707,#1709,#1710,#1712 and openregister#22867
+- 2026-12-31T01:30:11Z cb-5 run-end 48m reason:other: queue emptied, slice PR opened, then ran out of time stories:ConductionNL/integriq#5159
 2026-12-31T01:12:52Z cb-6 start
 pat-check cb as=clydebarcode-conduction expected=clydebarcode-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
 2026-12-31T01:16:46Z cb-3 end ConductionNL/openregister#22276 slices openproject (PR #22864) and mock-registers trade name (PR #22865); reviews: thematiq#4426 #4425, larpinq#1708 #1707 #1706 approved
 - 2026-12-31T01:16:46Z cb-3 run-end 27m reason:other: queue empty, remaining coverage scenarios are unbuilt or browser-only stories:ConductionNL/openregister#22798,ConductionNL/openregister#22276,ConductionNL/pipelinq#6562
 2026-12-31T01:19:50Z cb-7 start
+pat-check cb as=clydebarcode-conduction expected=clydebarcode-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+2026-12-31T01:26:48Z cb-8 start pat-check cb as=clydebarcode-conduction expected=clydebarcode-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+2026-12-31T01:38:17Z cb-1 start
 pat-check cb as=clydebarcode-conduction expected=clydebarcode-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
