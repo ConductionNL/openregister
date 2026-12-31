@@ -14,6 +14,7 @@ namespace OCA\OpenRegister\Tests\Unit\Architecture;
 use OCA\OpenRegister\Service\CoreServiceBindings;
 use OCA\OpenRegister\Service\Organisation\OrganisationEditAuditorInterface;
 use OCA\OpenRegister\Service\Organisation\OrganisationLifecycleAuditor;
+use PHPUnit\Framework\Attributes\CoversNothing;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 
@@ -22,8 +23,8 @@ use PHPUnit\Framework\TestCase;
  * an interface. A class the container resolves is checked for its binding,
  * since a missing one is a 500 at the first request no other unit test sees.
  *
- * @coversNothing
  */
+#[CoversNothing]
 final class F04OrganisationAuditorInterfaceBindingsTest extends TestCase {
 
 	/**
