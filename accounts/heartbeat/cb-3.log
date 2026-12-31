@@ -349,3 +349,7 @@ pat-check cb as=clydebarcode-conduction expected=clydebarcode-conduction pat=pre
 - 2026-12-30T15:52:44Z cb-3 start pat-check cb as=clydebarcode-conduction expected=clydebarcode-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
 - 2026-12-30T16:36:01Z cb-3 end reviews: 16 posted (14 APPROVE, 1 FIXED integriq#5961, 1 progress+APPROVE buildiq#2916); promotions pipelinq#6604 and hermiq#3080 left (red required checks)
 - 2026-12-30T16:36:01Z cb-3 run-end 43m reason:other: review queue worked, time used stories:ConductionNL/openregister#22454,ConductionNL/integriq#5960,ConductionNL/integriq#5961,ConductionNL/buildiq#2916
+2026-12-31T08:52:47Z cb-3 start
+pat-check cb as=clydebarcode-conduction expected=clydebarcode-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+2026-12-31T09:11:14Z cb-3 end ConductionNL/openregister#23039 PR #23045 opened
+- 2026-12-31T09:11:14Z cb-3 run-end 47m reason:other: one story built and PR opened, review queue held by siblings stories:ConductionNL/openregister#23039
