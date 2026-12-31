@@ -1,0 +1,307 @@
+newly exposed to another area: lib/Contract/FileTextReaderInterface.php
+newly exposed to another area: lib/Contract/IdentifierMatchInterface.php
+newly exposed to another area: lib/Contract/ObjectTaskReaderInterface.php
+newly exposed to another area: lib/Contract/ObjectTaskRecord.php
+newly exposed to another area: lib/Contract/ToolInvocationRecorderInterface.php
+newly exposed to another area: lib/Controller/Support/RawRequestBody.php
+newly exposed to another area: lib/Db/Schema/TopLevelAnnotationFold.php
+newly exposed to another area: lib/Event/AbstractPersonLinkEvent.php
+newly exposed to another area: lib/Event/ObjectNoteAddedEvent.php
+newly exposed to another area: lib/Event/ObjectReadStatePropertiesEvent.php
+newly exposed to another area: lib/Event/PersonLinkUpdatedEvent.php
+newly exposed to another area: lib/Event/PersonLinkedEvent.php
+newly exposed to another area: lib/Event/PersonUnlinkedEvent.php
+newly exposed to another area: lib/Exception/AppendOnlyException.php
+newly exposed to another area: lib/Exception/AuthenticationException.php
+newly exposed to another area: lib/Exception/DatabaseConstraintException.php
+newly exposed to another area: lib/Exception/DraftConflictException.php
+newly exposed to another area: lib/Exception/EntriesClosedException.php
+newly exposed to another area: lib/Exception/FederatedShareNotDeliveredException.php
+newly exposed to another area: lib/Exception/FormSubmitRefusedException.php
+newly exposed to another area: lib/Exception/NoTabularResultException.php
+newly exposed to another area: lib/Exception/ObjectSourceQueryRefusedException.php
+newly exposed to another area: lib/Exception/OrganisationFromPropertyException.php
+newly exposed to another area: lib/Exception/PersonRegisterPurposeMissingException.php
+newly exposed to another area: lib/Exception/PortalPropertyRefusedException.php
+newly exposed to another area: lib/Exception/PropertyWriteNotAuthorizedException.php
+newly exposed to another area: lib/Exception/ReadOnlyQueryException.php
+newly exposed to another area: lib/Exception/RedactionNotPublishableException.php
+newly exposed to another area: lib/Exception/RegistryLensException.php
+newly exposed to another area: lib/Exception/ReviewRequiredException.php
+newly exposed to another area: lib/Exception/SchemaNotFoundException.php
+newly exposed to another area: lib/Exception/SourcedObjectNotFoundException.php
+newly exposed to another area: lib/Exception/TaskMandateRefusedException.php
+newly exposed to another area: lib/Exception/TokenRateLimitExceededException.php
+newly exposed to another area: lib/Exception/UploadPartSizeOutOfRangeException.php
+newly exposed to another area: lib/Files/Service/TextExtraction/ExtractionCeiling.php
+newly exposed to another area: lib/Formats/EmailFormat.php
+newly exposed to another area: lib/Kernel/Contracts/AccessLinkNamesInterface.php
+newly exposed to another area: lib/Kernel/Contracts/ActiveOrganisationReaderInterface.php
+newly exposed to another area: lib/Kernel/Contracts/AddressAllowlistsInterface.php
+newly exposed to another area: lib/Kernel/Contracts/AdminQueryRunnerInterface.php
+newly exposed to another area: lib/Kernel/Contracts/AdministrativeRetentionPeriod.php
+newly exposed to another area: lib/Kernel/Contracts/AdministratorCheck.php
+newly exposed to another area: lib/Kernel/Contracts/AlwaysMatchOverrideInterface.php
+newly exposed to another area: lib/Kernel/Contracts/AnonymisationMethodsInterface.php
+newly exposed to another area: lib/Kernel/Contracts/BackendStatement.php
+newly exposed to another area: lib/Kernel/Contracts/BoundedQueryRunInterface.php
+newly exposed to another area: lib/Kernel/Contracts/BusinessCalendarInterface.php
+newly exposed to another area: lib/Kernel/Contracts/BusinessTimeInterface.php
+newly exposed to another area: lib/Kernel/Contracts/CapacityPolicy.php
+newly exposed to another area: lib/Kernel/Contracts/CapacityPolicyReaderInterface.php
+newly exposed to another area: lib/Kernel/Contracts/ConnectionStatusReportInterface.php
+newly exposed to another area: lib/Kernel/Contracts/ConsumerGrantsInterface.php
+newly exposed to another area: lib/Kernel/Contracts/ControllerMiddlewareReplayInterface.php
+newly exposed to another area: lib/Kernel/Contracts/CopySealerInterface.php
+newly exposed to another area: lib/Kernel/Contracts/CsvCell.php
+newly exposed to another area: lib/Kernel/Contracts/CurrentTokenGrantInterface.php
+newly exposed to another area: lib/Kernel/Contracts/DeclaredGroupRightsInterface.php
+newly exposed to another area: lib/Kernel/Contracts/DeclaredGroupsReconcileInterface.php
+newly exposed to another area: lib/Kernel/Contracts/DefaultOrganisationInterface.php
+newly exposed to another area: lib/Kernel/Contracts/DependencyBreakerInterface.php
+newly exposed to another area: lib/Kernel/Contracts/DependencyConsoleInterface.php
+newly exposed to another area: lib/Kernel/Contracts/DependencyRefusalInterface.php
+newly exposed to another area: lib/Kernel/Contracts/DetectionPolicyInterface.php
+newly exposed to another area: lib/Kernel/Contracts/DetectorRecordInterface.php
+newly exposed to another area: lib/Kernel/Contracts/DraftPreviewInterface.php
+newly exposed to another area: lib/Kernel/Contracts/EntryClosureCheckInterface.php
+newly exposed to another area: lib/Kernel/Contracts/ExportKeySealersInterface.php
+newly exposed to another area: lib/Kernel/Contracts/FacetWeekNumberingInterface.php
+newly exposed to another area: lib/Kernel/Contracts/FacetWeekRelabelInterface.php
+newly exposed to another area: lib/Kernel/Contracts/FileExtractionQueueInterface.php
+newly exposed to another area: lib/Kernel/Contracts/FileOwnerLookupInterface.php
+newly exposed to another area: lib/Kernel/Contracts/FlowNamingDocumentsInterface.php
+newly exposed to another area: lib/Kernel/Contracts/IdempotentAnswerStoreInterface.php
+newly exposed to another area: lib/Kernel/Contracts/IntegrationPromotionRowsInterface.php
+newly exposed to another area: lib/Kernel/Contracts/JobRunProgressInterface.php
+newly exposed to another area: lib/Kernel/Contracts/MandateEvidenceInterface.php
+newly exposed to another area: lib/Kernel/Contracts/ObjectAccessLinksInterface.php
+newly exposed to another area: lib/Kernel/Contracts/ObjectActivityAuditInterface.php
+newly exposed to another area: lib/Kernel/Contracts/ObjectFileCopierInterface.php
+newly exposed to another area: lib/Kernel/Contracts/ObjectPropertyHistoryInterface.php
+newly exposed to another area: lib/Kernel/Contracts/ObjectReadCheckInterface.php
+newly exposed to another area: lib/Kernel/Contracts/ObjectReadRightsInterface.php
+newly exposed to another area: lib/Kernel/Contracts/ObjectRoleOccupantsInterface.php
+newly exposed to another area: lib/Kernel/Contracts/ObjectUpdateRightsInterface.php
+newly exposed to another area: lib/Kernel/Contracts/ObjectWriteValidatorInterface.php
+newly exposed to another area: lib/Kernel/Contracts/OperatorActionAuditInterface.php
+newly exposed to another area: lib/Kernel/Contracts/PersonalTokenGrantBinderInterface.php
+newly exposed to another area: lib/Kernel/Contracts/PortalPropertyPolicyInterface.php
+newly exposed to another area: lib/Kernel/Contracts/PortalPropertyScopedControllerInterface.php
+newly exposed to another area: lib/Kernel/Contracts/ProcessingCatalogueSeederInterface.php
+newly exposed to another area: lib/Kernel/Contracts/PromotionLandingInterface.php
+newly exposed to another area: lib/Kernel/Contracts/PromotionRefusedException.php
+newly exposed to another area: lib/Kernel/Contracts/ReadRuleMatch.php
+newly exposed to another area: lib/Kernel/Contracts/ReadRuleResolverInterface.php
+newly exposed to another area: lib/Kernel/Contracts/RecentLensInterface.php
+newly exposed to another area: lib/Kernel/Contracts/ReferringObjectsInterface.php
+newly exposed to another area: lib/Kernel/Contracts/RegisterSchemaPairsInterface.php
+newly exposed to another area: lib/Kernel/Contracts/RemoteRecipientDenialInterface.php
+newly exposed to another area: lib/Kernel/Contracts/RequestMetricsInterface.php
+newly exposed to another area: lib/Kernel/Contracts/RuntimeGroupRightsInterface.php
+newly exposed to another area: lib/Kernel/Contracts/SaveWarningsInterface.php
+newly exposed to another area: lib/Kernel/Contracts/SchemaReadCheckInterface.php
+newly exposed to another area: lib/Kernel/Contracts/SchemaReadRightInterface.php
+newly exposed to another area: lib/Kernel/Contracts/SchemaWriteRightsInterface.php
+newly exposed to another area: lib/Kernel/Contracts/SemanticProvidersInterface.php
+newly exposed to another area: lib/Kernel/Contracts/ShellBootReadsInterface.php
+newly exposed to another area: lib/Kernel/Contracts/SourceHarvestRefused.php
+newly exposed to another area: lib/Kernel/Contracts/SourceHarvesterInterface.php
+newly exposed to another area: lib/Kernel/Contracts/StoredFlowWriterInterface.php
+newly exposed to another area: lib/Kernel/Contracts/StringTypedValuesRestorerInterface.php
+newly exposed to another area: lib/Kernel/Contracts/SystemAuditLineInterface.php
+newly exposed to another area: lib/Kernel/Contracts/TablePdfRendererInterface.php
+newly exposed to another area: lib/Kernel/Contracts/TextEntityDetectorInterface.php
+newly exposed to another area: lib/Kernel/Contracts/UnavailableServiceExceptionInterface.php
+newly exposed to another area: lib/Kernel/Contracts/UploadSettingsReaderInterface.php
+newly exposed to another area: lib/Kernel/Contracts/UrlFileFetchInterface.php
+newly exposed to another area: lib/Kernel/Contracts/Value/BundleObjectStamp.php
+newly exposed to another area: lib/Kernel/Contracts/Value/DestructionQuery.php
+newly exposed to another area: lib/Kernel/Contracts/ViewNamingDocumentsInterface.php
+newly exposed to another area: lib/Service/Anonymisation/PersonRegisterSource.php
+newly exposed to another area: lib/Service/Dmn/DecisionEvaluationException.php
+newly exposed to another area: lib/Service/Dmn/DecisionTableEvaluator.php
+newly exposed to another area: lib/Service/Dmn/DecisionTableValidatorInterface.php
+newly exposed to another area: lib/Service/Dmn/UnaryTestEvaluator.php
+newly exposed to another area: lib/Service/Dmn/UnaryTestValue.php
+newly exposed to another area: lib/Service/File/DocumentStoreMoveGuard.php
+newly exposed to another area: lib/Service/File/DocumentStoreMoving.php
+newly exposed to another area: lib/Service/File/UrlFetchRefused.php
+newly exposed to another area: lib/Service/Form/JourneyDefinition.php
+newly exposed to another area: lib/Service/Form/LocalConditionEvaluator.php
+newly exposed to another area: lib/Service/Resilience/Sheddable.php
+newly exposed to another area: lib/Service/Resolver/Exception/MissingConfigException.php
+newly exposed to another area: lib/Service/Resolver/Exception/PropertyNotFoundException.php
+newly exposed to another area: lib/Service/Resolver/Exception/RegisterNotFoundException.php
+newly exposed to another area: lib/Service/Resolver/Exception/ResolverConfigKey.php
+newly exposed to another area: lib/Service/Resolver/Exception/SchemaNotFoundException.php
+newly exposed to another area: lib/Service/Retention/ExpiredObjectStoreInterface.php
+newly exposed to another area: lib/Service/Retention/ExpiryDeclaration.php
+newly exposed to another area: lib/Service/Schemas/SchemaRefInRegister.php
+newly exposed to another area: lib/Service/Search/TextSearchConfiguration.php
+new in Kernel: lib/Contract/FileTextReaderInterface.php
+new in Kernel: lib/Contract/IdentifierMatchInterface.php
+new in Kernel: lib/Contract/ObjectTaskReaderInterface.php
+new in Kernel: lib/Contract/ObjectTaskRecord.php
+new in Kernel: lib/Contract/ToolInvocationRecorderInterface.php
+new in Kernel: lib/Controller/Support/RawRequestBody.php
+new in Kernel: lib/Controller/Trait/HandlesExceptionsTrait.php
+new in Kernel: lib/Db/SourceMapperInterface.php
+new in Kernel: lib/Event/AbstractOrganisationEvent.php
+new in Kernel: lib/Event/AbstractPersonLinkEvent.php
+new in Kernel: lib/Event/ObjectNoteAddedEvent.php
+new in Kernel: lib/Event/ObjectReadStatePropertiesEvent.php
+new in Kernel: lib/Event/OrganisationCreatedEvent.php
+new in Kernel: lib/Event/OrganisationDeletedEvent.php
+new in Kernel: lib/Event/OrganisationUpdatedEvent.php
+new in Kernel: lib/Event/PersonLinkUpdatedEvent.php
+new in Kernel: lib/Event/PersonLinkedEvent.php
+new in Kernel: lib/Event/PersonUnlinkedEvent.php
+new in Kernel: lib/Exception/AppendOnlyException.php
+new in Kernel: lib/Exception/AuthenticationException.php
+new in Kernel: lib/Exception/DatabaseConstraintException.php
+new in Kernel: lib/Exception/DatabaseConstraintMessages.php
+new in Kernel: lib/Exception/DraftConflictException.php
+new in Kernel: lib/Exception/EntriesClosedException.php
+new in Kernel: lib/Exception/FederatedShareNotDeliveredException.php
+new in Kernel: lib/Exception/FormSubmitRefusedException.php
+new in Kernel: lib/Exception/NoTabularResultException.php
+new in Kernel: lib/Exception/ObjectSourceQueryRefusedException.php
+new in Kernel: lib/Exception/OrganisationFromPropertyException.php
+new in Kernel: lib/Exception/PersonRegisterPurposeMissingException.php
+new in Kernel: lib/Exception/PortalPropertyRefusedException.php
+new in Kernel: lib/Exception/PropertyWriteNotAuthorizedException.php
+new in Kernel: lib/Exception/ReadOnlyQueryException.php
+new in Kernel: lib/Exception/RedactionNotPublishableException.php
+new in Kernel: lib/Exception/RegistryLensException.php
+new in Kernel: lib/Exception/ReviewRequiredException.php
+new in Kernel: lib/Exception/SchemaNotFoundException.php
+new in Kernel: lib/Exception/SourcedObjectNotFoundException.php
+new in Kernel: lib/Exception/TaskMandateRefusedException.php
+new in Kernel: lib/Exception/TokenRateLimitExceededException.php
+new in Kernel: lib/Exception/UploadPartSizeOutOfRangeException.php
+new in Kernel: lib/Files/Service/TextExtraction/ExtractionCeiling.php
+new in Kernel: lib/Formats/EmailFormat.php
+new in Kernel: lib/Formats/NlPhoneFormat.php
+new in Kernel: lib/Formats/TimeZoneFormat.php
+new in Kernel: lib/Formats/WebsiteFormat.php
+new in Kernel: lib/Kernel/Contracts/AccessLinkNamesInterface.php
+new in Kernel: lib/Kernel/Contracts/ActiveOrganisationReaderInterface.php
+new in Kernel: lib/Kernel/Contracts/AddressAllowlistsInterface.php
+new in Kernel: lib/Kernel/Contracts/AdminQueryRunnerInterface.php
+new in Kernel: lib/Kernel/Contracts/AdministrativeRetentionPeriod.php
+new in Kernel: lib/Kernel/Contracts/AdministratorCheck.php
+new in Kernel: lib/Kernel/Contracts/AlwaysMatchOverrideInterface.php
+new in Kernel: lib/Kernel/Contracts/AnonymisationMethodsInterface.php
+new in Kernel: lib/Kernel/Contracts/BackendStatement.php
+new in Kernel: lib/Kernel/Contracts/BoundedQueryRunInterface.php
+new in Kernel: lib/Kernel/Contracts/BusinessCalendarInterface.php
+new in Kernel: lib/Kernel/Contracts/BusinessTimeInterface.php
+new in Kernel: lib/Kernel/Contracts/CapacityPolicy.php
+new in Kernel: lib/Kernel/Contracts/CapacityPolicyReaderInterface.php
+new in Kernel: lib/Kernel/Contracts/ConnectionStatusReportInterface.php
+new in Kernel: lib/Kernel/Contracts/ConsumerGrantsInterface.php
+new in Kernel: lib/Kernel/Contracts/ControllerMiddlewareReplayInterface.php
+new in Kernel: lib/Kernel/Contracts/CopySealerInterface.php
+new in Kernel: lib/Kernel/Contracts/CsvCell.php
+new in Kernel: lib/Kernel/Contracts/CurrentTokenGrantInterface.php
+new in Kernel: lib/Kernel/Contracts/DeclaredGroupRightsInterface.php
+new in Kernel: lib/Kernel/Contracts/DeclaredGroupsReconcileInterface.php
+new in Kernel: lib/Kernel/Contracts/DefaultOrganisationInterface.php
+new in Kernel: lib/Kernel/Contracts/DependencyBreakerInterface.php
+new in Kernel: lib/Kernel/Contracts/DependencyConsoleInterface.php
+new in Kernel: lib/Kernel/Contracts/DependencyRefusalInterface.php
+new in Kernel: lib/Kernel/Contracts/DetectionPolicyInterface.php
+new in Kernel: lib/Kernel/Contracts/DetectorRecordInterface.php
+new in Kernel: lib/Kernel/Contracts/DraftPreviewInterface.php
+new in Kernel: lib/Kernel/Contracts/EntryClosureCheckInterface.php
+new in Kernel: lib/Kernel/Contracts/ExportKeySealersInterface.php
+new in Kernel: lib/Kernel/Contracts/FacetWeekNumberingInterface.php
+new in Kernel: lib/Kernel/Contracts/FacetWeekRelabelInterface.php
+new in Kernel: lib/Kernel/Contracts/FileExtractionQueueInterface.php
+new in Kernel: lib/Kernel/Contracts/FileOwnerLookupInterface.php
+new in Kernel: lib/Kernel/Contracts/FlowNamingDocumentsInterface.php
+new in Kernel: lib/Kernel/Contracts/IdempotentAnswerStoreInterface.php
+new in Kernel: lib/Kernel/Contracts/IntegrationPromotionRowsInterface.php
+new in Kernel: lib/Kernel/Contracts/JobRunProgressInterface.php
+new in Kernel: lib/Kernel/Contracts/MandateEvidenceInterface.php
+new in Kernel: lib/Kernel/Contracts/ObjectAccessLinksInterface.php
+new in Kernel: lib/Kernel/Contracts/ObjectActivityAuditInterface.php
+new in Kernel: lib/Kernel/Contracts/ObjectFileCopierInterface.php
+new in Kernel: lib/Kernel/Contracts/ObjectPropertyHistoryInterface.php
+new in Kernel: lib/Kernel/Contracts/ObjectReadCheckInterface.php
+new in Kernel: lib/Kernel/Contracts/ObjectReadRightsInterface.php
+new in Kernel: lib/Kernel/Contracts/ObjectRoleOccupantsInterface.php
+new in Kernel: lib/Kernel/Contracts/ObjectUpdateRightsInterface.php
+new in Kernel: lib/Kernel/Contracts/ObjectWriteValidatorInterface.php
+new in Kernel: lib/Kernel/Contracts/OperatorActionAuditInterface.php
+new in Kernel: lib/Kernel/Contracts/PersonalTokenGrantBinderInterface.php
+new in Kernel: lib/Kernel/Contracts/PortalPropertyPolicyInterface.php
+new in Kernel: lib/Kernel/Contracts/PortalPropertyScopedControllerInterface.php
+new in Kernel: lib/Kernel/Contracts/ProcessingCatalogueSeederInterface.php
+new in Kernel: lib/Kernel/Contracts/PromotionLandingInterface.php
+new in Kernel: lib/Kernel/Contracts/PromotionRefusedException.php
+new in Kernel: lib/Kernel/Contracts/ReadRuleMatch.php
+new in Kernel: lib/Kernel/Contracts/ReadRuleResolverInterface.php
+new in Kernel: lib/Kernel/Contracts/RecentLensInterface.php
+new in Kernel: lib/Kernel/Contracts/ReferringObjectsInterface.php
+new in Kernel: lib/Kernel/Contracts/RegisterSchemaPairsInterface.php
+new in Kernel: lib/Kernel/Contracts/RemoteRecipientDenialInterface.php
+new in Kernel: lib/Kernel/Contracts/RequestMetricsInterface.php
+new in Kernel: lib/Kernel/Contracts/RuntimeGroupRightsInterface.php
+new in Kernel: lib/Kernel/Contracts/SaveWarningsInterface.php
+new in Kernel: lib/Kernel/Contracts/SchemaReadCheckInterface.php
+new in Kernel: lib/Kernel/Contracts/SchemaReadRightInterface.php
+new in Kernel: lib/Kernel/Contracts/SchemaWriteRightsInterface.php
+new in Kernel: lib/Kernel/Contracts/SemanticProvidersInterface.php
+new in Kernel: lib/Kernel/Contracts/ShellBootReadsInterface.php
+new in Kernel: lib/Kernel/Contracts/SourceHarvestRefused.php
+new in Kernel: lib/Kernel/Contracts/SourceHarvesterInterface.php
+new in Kernel: lib/Kernel/Contracts/StoredFlowWriterInterface.php
+new in Kernel: lib/Kernel/Contracts/StringTypedValuesRestorerInterface.php
+new in Kernel: lib/Kernel/Contracts/SystemAuditLineInterface.php
+new in Kernel: lib/Kernel/Contracts/TablePdfRendererInterface.php
+new in Kernel: lib/Kernel/Contracts/TextEntityDetectorInterface.php
+new in Kernel: lib/Kernel/Contracts/UnavailableServiceExceptionInterface.php
+new in Kernel: lib/Kernel/Contracts/UploadSettingsReaderInterface.php
+new in Kernel: lib/Kernel/Contracts/UrlFileFetchInterface.php
+new in Kernel: lib/Kernel/Contracts/Value/BundleObjectStamp.php
+new in Kernel: lib/Kernel/Contracts/Value/DestructionQuery.php
+new in Kernel: lib/Kernel/Contracts/ViewNamingDocumentsInterface.php
+new in Kernel: lib/Service/Anonymisation/OfficialsSource.php
+new in Kernel: lib/Service/Anonymisation/PersonRegisterSource.php
+new in Kernel: lib/Service/Deferral/DeferredEntryObjectResolverInterface.php
+new in Kernel: lib/Service/Dmn/DecisionEvaluationException.php
+new in Kernel: lib/Service/Dmn/DecisionTableEvaluator.php
+new in Kernel: lib/Service/Dmn/DecisionTableValidatorInterface.php
+new in Kernel: lib/Service/Dmn/ResolvedInputs.php
+new in Kernel: lib/Service/Dmn/RuleMatch.php
+new in Kernel: lib/Service/Dmn/UnaryTestEvaluator.php
+new in Kernel: lib/Service/Dmn/UnaryTestValue.php
+new in Kernel: lib/Service/File/DocumentStoreMoveGuard.php
+new in Kernel: lib/Service/File/DocumentStoreMoving.php
+new in Kernel: lib/Service/File/FileTarget.php
+new in Kernel: lib/Service/File/FileUpload.php
+new in Kernel: lib/Service/File/UrlFetchRefused.php
+new in Kernel: lib/Service/Form/JourneyDefinition.php
+new in Kernel: lib/Service/Form/LocalConditionEvaluator.php
+new in Kernel: lib/Service/Oas/OasRequestValidatorInterface.php
+new in Kernel: lib/Service/Object/FileWriteGuardInterface.php
+new in Kernel: lib/Service/Object/PermissionCheckInterface.php
+new in Kernel: lib/Service/OrganisationContext.php
+new in Kernel: lib/Service/Resilience/Sheddable.php
+new in Kernel: lib/Service/Resolver/Exception/MissingConfigException.php
+new in Kernel: lib/Service/Resolver/Exception/PropertyNotFoundException.php
+new in Kernel: lib/Service/Resolver/Exception/RegisterNotFoundException.php
+new in Kernel: lib/Service/Resolver/Exception/ResolverConfigException.php
+new in Kernel: lib/Service/Resolver/Exception/ResolverConfigKey.php
+new in Kernel: lib/Service/Resolver/Exception/SchemaNotFoundException.php
+new in Kernel: lib/Service/Resolver/Exception/UnresolvedValueException.php
+new in Kernel: lib/Service/Retention/ExpiredObjectStoreInterface.php
+new in Kernel: lib/Service/Retention/ExpiryDeclaration.php
+new in Kernel: lib/Service/Schemas/SchemaRefInRegister.php
+new in Kernel: lib/Service/Search/TextSearchConfiguration.php
+new in Kernel: lib/Service/Security/OutboundAddressGuard.php
+4 entries of exposed_files gone: lower the baseline
+1 entry of against_order gone: lower the baseline
+modularity check FAILED. After a deliberate improvement: python3 tools/sig/modularity_check.py --write-baseline

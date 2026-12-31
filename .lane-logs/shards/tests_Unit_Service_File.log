@@ -1,0 +1,49 @@
+[openregister/tests/bootstrap] No installed Nextcloud root in scope (a bare source tree does not count); running with composer autoload only.
+  Set OPENREGISTER_TEST_NC_ROOT to an installed Nextcloud root if you need integration/DB tests.
+PHPUnit 10.5.63 by Sebastian Bergmann and contributors.
+
+Runtime:       PHP 8.4.28
+Configuration: /home/rubenlinde/or-lanes/wt-maillinks/phpunit.xml
+
+Time: 00:28.702, Memory: 90.50 MB
+
+There was 1 error:
+
+1) Unit\Service\File\Pdf\PdfTextReplacerTest::testReplaceInWordStyleFixture
+OCA\OpenRegister\Exception\PdfAnonymisationException: SAPP replace_text_in_document raised an exception
+
+/home/rubenlinde/or-lanes/wt-maillinks/lib/Files/Service/File/Pdf/PdfTextReplacer.php:289
+/home/rubenlinde/or-lanes/wt-maillinks/lib/Files/Service/File/Pdf/PdfTextReplacer.php:158
+/home/rubenlinde/or-lanes/wt-maillinks/tests/Unit/Service/File/Pdf/PdfTextReplacerTest.php:614
+
+Caused by
+TypeError: method_exists(): Argument #1 ($object_or_class) must be of type object|string, false given
+
+/home/rubenlinde/or-lanes/wt-maillinks/vendor/ddn/sapp/src/PDFDoc.php:1156
+/home/rubenlinde/or-lanes/wt-maillinks/vendor/ddn/sapp/src/PDFDoc.php:1658
+/home/rubenlinde/or-lanes/wt-maillinks/vendor/ddn/sapp/src/PDFDoc.php:1256
+/home/rubenlinde/or-lanes/wt-maillinks/vendor/ddn/sapp/src/PDFDoc.php:1024
+/home/rubenlinde/or-lanes/wt-maillinks/lib/Files/Service/File/Pdf/PdfTextReplacer.php:287
+/home/rubenlinde/or-lanes/wt-maillinks/lib/Files/Service/File/Pdf/PdfTextReplacer.php:158
+/home/rubenlinde/or-lanes/wt-maillinks/tests/Unit/Service/File/Pdf/PdfTextReplacerTest.php:614
+
+--
+
+There was 1 failure:
+
+1) Unit\Service\File\Pdf\PdfTextReplacerTest::testReplaceInLibreOfficeFixture
+Failed asserting that two arrays are identical.
+--- Expected
++++ Actual
+@@ @@
+-Array &0 []
++Array &0 [
++    0 => 'woo.contact@zuiddrecht.example',
++    1 => '06-12345678',
++]
+
+/home/rubenlinde/or-lanes/wt-maillinks/tests/Unit/Service/File/Pdf/PdfTextReplacerTest.php:647
+
+ERRORS!
+Tests: 1438, Assertions: 4226, Errors: 1, Failures: 1.
+rc=2

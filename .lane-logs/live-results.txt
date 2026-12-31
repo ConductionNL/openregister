@@ -1,0 +1,25 @@
+Live test, 2026-12-01, private instance maillinks-nc (nextcloud:34-apache, NC 34.0.6) on :8317 + maillinks-db (postgres 17),
+Mail 5.13.5 from the app store, OpenRegister mounted read-only from this clone (mail-sidebar bundle built locally),
+IMAP/SMTP = conduction-greenmail. User admin has two Mail accounts: 1 alice.ml@, 2 bob.ml@ (Trash=mailbox 3, Archive=mailbox 4).
+Object e70a6f30-... in register 27 / schema 42 (configuration.linkedTypes=["mail"]).
+
+1. Account id from Mail (fix d15d/202dff0b6)
+   Opened /apps/mail/box/1/thread/<id> (bob's INBOX, a path URL with no account in it).
+   Sidebar called GET /apps/mail/api/messages/<id>, /api/accounts, /api/mailboxes and then
+   GET /apps/openregister/api/v1/linked/mail/2/<id>  (account 2, not the old constant 1).
+   Linked via the sidebar: oc_openregister_email_links row has mail_account_id=2. Screenshot 01.
+
+2. Move (Mail API POST /api/messages/5/move -> Archive, same call as the UI)
+   after move:            link -> message 5 (row gone, link kept, waiting)        relation 2/5
+   after Archive sync:    link -> message 6 (Archive copy), uid 2                 relation 2/6 (2/5 dropped)
+   Screenshot 02 (second round, message 10 in Archive, sidebar shows the object).
+
+3. Delete to Trash, then Trash synced
+   after delete:          link unchanged (waiting)
+   after Trash sync:      link -> message 7 (Trash copy)                          relation 2/7
+
+4. Delete from Trash (expunge)
+   first try: link NOT removed -> found Mail's MailAccount::getTrashMailboxId() is a __call getter; fixed (978f3acdb), unit test now covers it.
+   re-run (message 8 -> Trash 9 -> expunge): link row deleted, relation 2/9 gone, object /emails list empty. Screenshot 04.
+
+5. Expunge while another copy exists (same Message-ID in INBOX): link repointed to the INBOX copy instead of removed.

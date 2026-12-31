@@ -1,0 +1,1234 @@
+
+> openregister@1.0.0 lint
+> eslint src tests scripts
+
+
+/home/rubenlinde/or-lanes/wt-maillinks/scripts/l10n/casing.js
+   74:1  warning  Missing JSDoc @param "flag" description   jsdoc/require-param-description
+   74:1  warning  Missing JSDoc @param "flag" type          jsdoc/require-param-type
+   75:1  warning  Missing JSDoc @param "dflt" description   jsdoc/require-param-description
+   75:1  warning  Missing JSDoc @param "dflt" type          jsdoc/require-param-type
+  278:1  warning  Missing JSDoc @param "name" description   jsdoc/require-param-description
+  278:1  warning  Missing JSDoc @param "name" type          jsdoc/require-param-type
+  279:1  warning  Missing JSDoc @param "m" description      jsdoc/require-param-description
+  279:1  warning  Missing JSDoc @param "m" type             jsdoc/require-param-type
+  280:1  warning  Missing JSDoc @param "extra" description  jsdoc/require-param-description
+  280:1  warning  Missing JSDoc @param "extra" type         jsdoc/require-param-type
+
+/home/rubenlinde/or-lanes/wt-maillinks/scripts/l10n/detectors/be.js
+   72:1  warning  Missing JSDoc @param "s" description  jsdoc/require-param-description
+   72:1  warning  Missing JSDoc @param "s" type         jsdoc/require-param-type
+  245:1  warning  Missing JSDoc @param "s" description  jsdoc/require-param-description
+  245:1  warning  Missing JSDoc @param "s" type         jsdoc/require-param-type
+
+/home/rubenlinde/or-lanes/wt-maillinks/scripts/l10n/detectors/bg.js
+   56:1  warning  Missing JSDoc @param "s" description  jsdoc/require-param-description
+   56:1  warning  Missing JSDoc @param "s" type         jsdoc/require-param-type
+  187:1  warning  Missing JSDoc @param "s" description  jsdoc/require-param-description
+  187:1  warning  Missing JSDoc @param "s" type         jsdoc/require-param-type
+
+/home/rubenlinde/or-lanes/wt-maillinks/scripts/l10n/detectors/bs.js
+   58:1  warning  Missing JSDoc @param "s" description  jsdoc/require-param-description
+   58:1  warning  Missing JSDoc @param "s" type         jsdoc/require-param-type
+  180:1  warning  Missing JSDoc @param "s" description  jsdoc/require-param-description
+  180:1  warning  Missing JSDoc @param "s" type         jsdoc/require-param-type
+
+/home/rubenlinde/or-lanes/wt-maillinks/scripts/l10n/detectors/ca.js
+  23:1  warning  Missing JSDoc @param "s" description  jsdoc/require-param-description
+  23:1  warning  Missing JSDoc @param "s" type         jsdoc/require-param-type
+  83:1  warning  Missing JSDoc @param "s" description  jsdoc/require-param-description
+  83:1  warning  Missing JSDoc @param "s" type         jsdoc/require-param-type
+
+/home/rubenlinde/or-lanes/wt-maillinks/scripts/l10n/detectors/cs.js
+   68:1  warning  Missing JSDoc @param "s" description  jsdoc/require-param-description
+   68:1  warning  Missing JSDoc @param "s" type         jsdoc/require-param-type
+  227:1  warning  Missing JSDoc @param "s" description  jsdoc/require-param-description
+  227:1  warning  Missing JSDoc @param "s" type         jsdoc/require-param-type
+
+/home/rubenlinde/or-lanes/wt-maillinks/scripts/l10n/detectors/et.js
+  22:1  warning  Missing JSDoc @param "s" description  jsdoc/require-param-description
+  22:1  warning  Missing JSDoc @param "s" type         jsdoc/require-param-type
+  98:1  warning  Missing JSDoc @param "s" description  jsdoc/require-param-description
+  98:1  warning  Missing JSDoc @param "s" type         jsdoc/require-param-type
+
+/home/rubenlinde/or-lanes/wt-maillinks/scripts/l10n/detectors/ga.js
+   82:1  warning  Missing JSDoc @param "s" description  jsdoc/require-param-description
+   82:1  warning  Missing JSDoc @param "s" type         jsdoc/require-param-type
+  271:1  warning  Missing JSDoc @param "s" description  jsdoc/require-param-description
+  271:1  warning  Missing JSDoc @param "s" type         jsdoc/require-param-type
+
+/home/rubenlinde/or-lanes/wt-maillinks/scripts/l10n/detectors/hr.js
+   26:1  warning  Missing JSDoc @param "s" description  jsdoc/require-param-description
+   26:1  warning  Missing JSDoc @param "s" type         jsdoc/require-param-type
+  115:1  warning  Missing JSDoc @param "s" description  jsdoc/require-param-description
+  115:1  warning  Missing JSDoc @param "s" type         jsdoc/require-param-type
+
+/home/rubenlinde/or-lanes/wt-maillinks/scripts/l10n/detectors/is.js
+  120:1  warning  Missing JSDoc @param "s" description  jsdoc/require-param-description
+  120:1  warning  Missing JSDoc @param "s" type         jsdoc/require-param-type
+  353:1  warning  Missing JSDoc @param "s" description  jsdoc/require-param-description
+  353:1  warning  Missing JSDoc @param "s" type         jsdoc/require-param-type
+
+/home/rubenlinde/or-lanes/wt-maillinks/scripts/l10n/detectors/lb.js
+   79:1  warning  Missing JSDoc @param "s" description  jsdoc/require-param-description
+   79:1  warning  Missing JSDoc @param "s" type         jsdoc/require-param-type
+  254:1  warning  Missing JSDoc @param "s" description  jsdoc/require-param-description
+  254:1  warning  Missing JSDoc @param "s" type         jsdoc/require-param-type
+
+/home/rubenlinde/or-lanes/wt-maillinks/scripts/l10n/detectors/lt.js
+   26:1  warning  Missing JSDoc @param "s" description  jsdoc/require-param-description
+   26:1  warning  Missing JSDoc @param "s" type         jsdoc/require-param-type
+  100:1  warning  Missing JSDoc @param "s" description  jsdoc/require-param-description
+  100:1  warning  Missing JSDoc @param "s" type         jsdoc/require-param-type
+
+/home/rubenlinde/or-lanes/wt-maillinks/scripts/l10n/detectors/lv.js
+   57:1  warning  Missing JSDoc @param "s" description  jsdoc/require-param-description
+   57:1  warning  Missing JSDoc @param "s" type         jsdoc/require-param-type
+  161:1  warning  Missing JSDoc @param "s" description  jsdoc/require-param-description
+  161:1  warning  Missing JSDoc @param "s" type         jsdoc/require-param-type
+
+/home/rubenlinde/or-lanes/wt-maillinks/scripts/l10n/detectors/mk.js
+   75:1  warning  Missing JSDoc @param "s" description  jsdoc/require-param-description
+   75:1  warning  Missing JSDoc @param "s" type         jsdoc/require-param-type
+  220:1  warning  Missing JSDoc @param "s" description  jsdoc/require-param-description
+  220:1  warning  Missing JSDoc @param "s" type         jsdoc/require-param-type
+
+/home/rubenlinde/or-lanes/wt-maillinks/scripts/l10n/detectors/mt.js
+   65:1  warning  Missing JSDoc @param "s" description  jsdoc/require-param-description
+   65:1  warning  Missing JSDoc @param "s" type         jsdoc/require-param-type
+  241:1  warning  Missing JSDoc @param "s" description  jsdoc/require-param-description
+  241:1  warning  Missing JSDoc @param "s" type         jsdoc/require-param-type
+
+/home/rubenlinde/or-lanes/wt-maillinks/scripts/l10n/detectors/rm.js
+   73:1  warning  Missing JSDoc @param "s" description  jsdoc/require-param-description
+   73:1  warning  Missing JSDoc @param "s" type         jsdoc/require-param-type
+  241:1  warning  Missing JSDoc @param "s" description  jsdoc/require-param-description
+  241:1  warning  Missing JSDoc @param "s" type         jsdoc/require-param-type
+
+/home/rubenlinde/or-lanes/wt-maillinks/scripts/l10n/detectors/ro.js
+   66:1  warning  Missing JSDoc @param "s" description  jsdoc/require-param-description
+   66:1  warning  Missing JSDoc @param "s" type         jsdoc/require-param-type
+  192:1  warning  Missing JSDoc @param "s" description  jsdoc/require-param-description
+  192:1  warning  Missing JSDoc @param "s" type         jsdoc/require-param-type
+
+/home/rubenlinde/or-lanes/wt-maillinks/scripts/l10n/detectors/sk.js
+   48:1  warning  Missing JSDoc @param "s" description  jsdoc/require-param-description
+   48:1  warning  Missing JSDoc @param "s" type         jsdoc/require-param-type
+  172:1  warning  Missing JSDoc @param "s" description  jsdoc/require-param-description
+  172:1  warning  Missing JSDoc @param "s" type         jsdoc/require-param-type
+
+/home/rubenlinde/or-lanes/wt-maillinks/scripts/l10n/detectors/sl.js
+   38:1  warning  Missing JSDoc @param "s" description  jsdoc/require-param-description
+   38:1  warning  Missing JSDoc @param "s" type         jsdoc/require-param-type
+  155:1  warning  Missing JSDoc @param "s" description  jsdoc/require-param-description
+  155:1  warning  Missing JSDoc @param "s" type         jsdoc/require-param-type
+
+/home/rubenlinde/or-lanes/wt-maillinks/scripts/l10n/detectors/sq.js
+   93:1  warning  Missing JSDoc @param "s" description  jsdoc/require-param-description
+   93:1  warning  Missing JSDoc @param "s" type         jsdoc/require-param-type
+  307:1  warning  Missing JSDoc @param "s" description  jsdoc/require-param-description
+  307:1  warning  Missing JSDoc @param "s" type         jsdoc/require-param-type
+
+/home/rubenlinde/or-lanes/wt-maillinks/scripts/l10n/detectors/sr.js
+   51:1  warning  Missing JSDoc @param "s" description  jsdoc/require-param-description
+   51:1  warning  Missing JSDoc @param "s" type         jsdoc/require-param-type
+  213:1  warning  Missing JSDoc @param "s" description  jsdoc/require-param-description
+  213:1  warning  Missing JSDoc @param "s" type         jsdoc/require-param-type
+
+/home/rubenlinde/or-lanes/wt-maillinks/scripts/l10n/detectors/tr.js
+  14:1  warning  Missing JSDoc @param "s" description  jsdoc/require-param-description
+  14:1  warning  Missing JSDoc @param "s" type         jsdoc/require-param-type
+  47:1  warning  Missing JSDoc @param "s" description  jsdoc/require-param-description
+  47:1  warning  Missing JSDoc @param "s" type         jsdoc/require-param-type
+
+/home/rubenlinde/or-lanes/wt-maillinks/scripts/l10n/lib.js
+  849:1  warning  Prefer a more specific type to `Function`  jsdoc/reject-function-type
+
+/home/rubenlinde/or-lanes/wt-maillinks/scripts/l10n/runtime-check.mjs
+  66:1  warning  Missing JSDoc @param "cond" description   jsdoc/require-param-description
+  66:1  warning  Missing JSDoc @param "cond" type          jsdoc/require-param-type
+  67:1  warning  Missing JSDoc @param "label" description  jsdoc/require-param-description
+  67:1  warning  Missing JSDoc @param "label" type         jsdoc/require-param-type
+  68:1  warning  Missing JSDoc @param "got" description    jsdoc/require-param-description
+  68:1  warning  Missing JSDoc @param "got" type           jsdoc/require-param-type
+  88:1  warning  Missing JSDoc @param "cond" description   jsdoc/require-param-description
+  88:1  warning  Missing JSDoc @param "cond" type          jsdoc/require-param-type
+  89:1  warning  Missing JSDoc @param "key" description    jsdoc/require-param-description
+  89:1  warning  Missing JSDoc @param "key" type           jsdoc/require-param-type
+  90:1  warning  Missing JSDoc @param "label" description  jsdoc/require-param-description
+  90:1  warning  Missing JSDoc @param "label" type         jsdoc/require-param-type
+  91:1  warning  Missing JSDoc @param "got" description    jsdoc/require-param-description
+  91:1  warning  Missing JSDoc @param "got" type           jsdoc/require-param-type
+
+/home/rubenlinde/or-lanes/wt-maillinks/scripts/l10n/selfcheck.js
+  48:1  warning  Missing JSDoc @param "name" description    jsdoc/require-param-description
+  48:1  warning  Missing JSDoc @param "name" type           jsdoc/require-param-type
+  49:1  warning  Missing JSDoc @param "ok" description      jsdoc/require-param-description
+  49:1  warning  Missing JSDoc @param "ok" type             jsdoc/require-param-type
+  50:1  warning  Missing JSDoc @param "detail" description  jsdoc/require-param-description
+  50:1  warning  Missing JSDoc @param "detail" type         jsdoc/require-param-type
+  67:1  warning  Missing JSDoc @param "name" description    jsdoc/require-param-description
+  67:1  warning  Missing JSDoc @param "name" type           jsdoc/require-param-type
+  68:1  warning  Missing JSDoc @param "ok" description      jsdoc/require-param-description
+  68:1  warning  Missing JSDoc @param "ok" type             jsdoc/require-param-type
+  69:1  warning  Missing JSDoc @param "detail" description  jsdoc/require-param-description
+  69:1  warning  Missing JSDoc @param "detail" type         jsdoc/require-param-type
+
+/home/rubenlinde/or-lanes/wt-maillinks/scripts/l10n/termdrift.js
+  54:1  warning  Missing JSDoc @param "flag" description  jsdoc/require-param-description
+  54:1  warning  Missing JSDoc @param "flag" type         jsdoc/require-param-type
+  55:1  warning  Missing JSDoc @param "dflt" description  jsdoc/require-param-description
+  55:1  warning  Missing JSDoc @param "dflt" type         jsdoc/require-param-type
+
+/home/rubenlinde/or-lanes/wt-maillinks/src/components/PaginationComponent.vue
+  239:1   warning  Syntax error in namepath: page-changed                                               jsdoc/valid-types
+  242:16  warning  The "page-changed" event has been triggered but not declared on `emits` option       vue/require-explicit-emits
+  258:1   warning  Syntax error in namepath: page-size-changed                                          jsdoc/valid-types
+  261:16  warning  The "page-size-changed" event has been triggered but not declared on `emits` option  vue/require-explicit-emits
+
+/home/rubenlinde/or-lanes/wt-maillinks/src/components/RbacTable.vue
+  364:15  warning  The "update" event has been triggered but not declared on `emits` option  vue/require-explicit-emits
+
+/home/rubenlinde/or-lanes/wt-maillinks/src/components/RecordFileDropTarget.spec.js
+  3:1  error  Expected "./RecordFileDropTarget.vue" (internalVue) to come before "../dialogs/recordImport/openRecordImport.js" (unknown)  perfectionist/sort-imports
+
+/home/rubenlinde/or-lanes/wt-maillinks/src/components/WebhooksSidebar.vue
+  58:13  warning  Boolean prop should only be defaulted to false  vue/no-boolean-default
+
+/home/rubenlinde/or-lanes/wt-maillinks/src/components/cards/RegisterSchemaCard.vue
+  1381:1  warning  Missing JSDoc @param "schema" description             jsdoc/require-param-description
+  1395:1  warning  Missing JSDoc @param "schema" description             jsdoc/require-param-description
+  1408:1  warning  Missing JSDoc @param "schema" description             jsdoc/require-param-description
+  1427:1  warning  Missing JSDoc @param "schema" description             jsdoc/require-param-description
+  1428:1  warning  Missing JSDoc @param "configurationType" description  jsdoc/require-param-description
+  1446:1  warning  Missing JSDoc @param "schema" description             jsdoc/require-param-description
+  1485:1  warning  Missing JSDoc @param "schema" description             jsdoc/require-param-description
+  1486:1  warning  Missing JSDoc @param "hardDelete" description         jsdoc/require-param-description
+  1557:1  warning  Missing JSDoc @param "schema" description             jsdoc/require-param-description
+
+/home/rubenlinde/or-lanes/wt-maillinks/src/components/files-sidebar/fileTabFetch.js
+  19:1  warning  Prefer a more specific type to `Function`  jsdoc/reject-function-type
+
+/home/rubenlinde/or-lanes/wt-maillinks/src/components/i18n/RegisterLanguagesEditor.vue
+  199:1   warning  Missing JSDoc @param "candidate" description                             jsdoc/require-param-description
+  222:15  warning  The "input" event has been triggered but not declared on `emits` option  vue/require-explicit-emits
+  227:1   warning  Missing JSDoc @param "reason" description                                jsdoc/require-param-description
+  237:1   warning  Missing JSDoc @param "idx" description                                   jsdoc/require-param-description
+  244:15  warning  The "input" event has been triggered but not declared on `emits` option  vue/require-explicit-emits
+  248:1   warning  Missing JSDoc @param "from" description                                  jsdoc/require-param-description
+  249:1   warning  Missing JSDoc @param "to" description                                    jsdoc/require-param-description
+  258:15  warning  The "input" event has been triggered but not declared on `emits` option  vue/require-explicit-emits
+
+/home/rubenlinde/or-lanes/wt-maillinks/src/components/i18n/TranslationFieldEditor.vue
+   92:1   warning  Use object shorthand or index signatures instead of `Object`, e.g., `{[key: string]: string}`  jsdoc/check-types
+  137:1   warning  Missing JSDoc @param "lang" description                                                        jsdoc/require-param-description
+  150:1   warning  Missing JSDoc @param "lang" description                                                        jsdoc/require-param-description
+  158:1   warning  Missing JSDoc @param "lang" description                                                        jsdoc/require-param-description
+  166:1   warning  Missing JSDoc @param "lang" description                                                        jsdoc/require-param-description
+  167:1   warning  Missing JSDoc @param "newValue" description                                                    jsdoc/require-param-description
+  177:15  warning  The "input" event has been triggered but not declared on `emits` option                        vue/require-explicit-emits
+
+/home/rubenlinde/or-lanes/wt-maillinks/src/components/object-relations/ContactsTab.vue
+  145:1   warning  Missing JSDoc @param "contact" description                                     jsdoc/require-param-description
+  159:15  warning  The "add-contact" event has been triggered but not declared on `emits` option  vue/require-explicit-emits
+
+/home/rubenlinde/or-lanes/wt-maillinks/src/components/object-relations/DeckTab.vue
+  149:1   warning  Missing JSDoc @param "card" description                                          jsdoc/require-param-description
+  160:15  warning  The "add-deck-card" event has been triggered but not declared on `emits` option  vue/require-explicit-emits
+
+/home/rubenlinde/or-lanes/wt-maillinks/src/components/object-relations/EmailsTab.vue
+  162:1   warning  Missing JSDoc @param "email" description                                          jsdoc/require-param-description
+  171:16  warning  The "emails-changed" event has been triggered but not declared on `emits` option  vue/require-explicit-emits
+
+/home/rubenlinde/or-lanes/wt-maillinks/src/components/object-relations/EventsTab.vue
+  151:1   warning  Missing JSDoc @param "event" description                                        jsdoc/require-param-description
+  164:15  warning  The "create-event" event has been triggered but not declared on `emits` option  vue/require-explicit-emits
+  171:15  warning  The "link-event" event has been triggered but not declared on `emits` option    vue/require-explicit-emits
+
+/home/rubenlinde/or-lanes/wt-maillinks/src/components/object-relations/RelationsTab.vue
+  137:1  warning  Prefer a more specific type to `*`       jsdoc/reject-any-type
+  289:1  warning  Missing JSDoc @param "data" description  jsdoc/require-param-description
+  309:1  warning  Missing JSDoc @param "raw" description   jsdoc/require-param-description
+  335:1  warning  Missing JSDoc @param "type" description  jsdoc/require-param-description
+
+/home/rubenlinde/or-lanes/wt-maillinks/src/components/shared/GroupSelect.vue
+  24:6  error  Translated strings should use ellipsis character instead of triple dots  @nextcloud/l10n-enforce-ellipsis
+
+/home/rubenlinde/or-lanes/wt-maillinks/src/components/shared/RadioFilterSidebar.vue
+  135:1  warning  Missing JSDoc @param "newVal" description  jsdoc/require-param-description
+  179:1  warning  Prefer a more specific type to `*`         jsdoc/reject-any-type
+
+/home/rubenlinde/or-lanes/wt-maillinks/src/components/shared/SettingsCard.vue
+  83:16  warning  The "toggle" event has been triggered but not declared on `emits` option  vue/require-explicit-emits
+
+/home/rubenlinde/or-lanes/wt-maillinks/src/components/shared/SettingsSection.vue
+   21:6  warning  'v-html' directive can lead to XSS attack         vue/no-v-html
+  193:3  warning  'wrapperClass' of property found, but never used  vue/no-unused-properties
+
+/home/rubenlinde/or-lanes/wt-maillinks/src/components/shared/VersionInfoCard.vue
+  172:13  warning  Boolean prop should only be defaulted to false  vue/no-boolean-default
+
+/home/rubenlinde/or-lanes/wt-maillinks/src/components/tables/EditableCell.vue
+   13:1  warning  Prefer a more specific type to `*`  jsdoc/reject-any-type
+   14:1  warning  Prefer a more specific type to `*`  jsdoc/reject-any-type
+   73:1  warning  Prefer a more specific type to `*`  jsdoc/reject-any-type
+  101:1  warning  Prefer a more specific type to `*`  jsdoc/reject-any-type
+
+/home/rubenlinde/or-lanes/wt-maillinks/src/composables/trailSidebar.js
+  21:1  warning  Prefer a more specific type to `Function`  jsdoc/reject-function-type
+
+/home/rubenlinde/or-lanes/wt-maillinks/src/dialogs/avg/EditActivityDialog.vue
+  185:1  warning  Missing JSDoc @param "value" description     jsdoc/require-param-description
+  207:1  warning  Missing JSDoc @param "value" description     jsdoc/require-param-description
+  223:1  warning  Missing JSDoc @param "activity" description  jsdoc/require-param-description
+
+/home/rubenlinde/or-lanes/wt-maillinks/src/dialogs/mail/CreateConnectedObjectDialog.vue
+    8:19  warning  The "cancel" event has been triggered but not declared on `emits` option   vue/require-explicit-emits
+   81:67  warning  The "cancel" event has been triggered but not declared on `emits` option   vue/require-explicit-emits
+   87:19  warning  The "confirm" event has been triggered but not declared on `emits` option  vue/require-explicit-emits
+  258:1   warning  Prefer a more specific type to `*`                                         jsdoc/reject-any-type
+  484:1   warning  Missing JSDoc @param "key" description                                     jsdoc/require-param-description
+  498:1   warning  Missing JSDoc @param "key" description                                     jsdoc/require-param-description
+  499:1   warning  Missing JSDoc @param "def" description                                     jsdoc/require-param-description
+
+/home/rubenlinde/or-lanes/wt-maillinks/src/dialogs/recordImport/RecordImportDialog.spec.js
+  3:1  error  Expected "./RecordImportDialog.vue" (internalVue) to come before "../../store/store.js" (unknown)  perfectionist/sort-imports
+
+/home/rubenlinde/or-lanes/wt-maillinks/src/entities/application/application.ts
+  82:1  warning  Missing JSDoc @param "application" description  jsdoc/require-param-description
+
+/home/rubenlinde/or-lanes/wt-maillinks/src/entities/auditTrail/auditTrail.mock.ts
+  158:1  warning  Missing JSDoc @param "data" description  jsdoc/require-param-description
+
+/home/rubenlinde/or-lanes/wt-maillinks/src/entities/auditTrail/auditTrail.ts
+  91:1  warning  Missing JSDoc @param "auditTrail" description  jsdoc/require-param-description
+
+/home/rubenlinde/or-lanes/wt-maillinks/src/entities/database/database.mock.ts
+  33:1  warning  Missing JSDoc @param "data" description  jsdoc/require-param-description
+
+/home/rubenlinde/or-lanes/wt-maillinks/src/entities/database/database.ts
+  13:1  warning  Missing JSDoc @param "database" description  jsdoc/require-param-description
+
+/home/rubenlinde/or-lanes/wt-maillinks/src/entities/object/object.mock.ts
+  75:1  warning  Missing JSDoc @param "data" description  jsdoc/require-param-description
+
+/home/rubenlinde/or-lanes/wt-maillinks/src/entities/object/object.ts
+  45:1  warning  Missing JSDoc @param "object" description                                      jsdoc/require-param-description
+  46:1  warning  Unexpected inline JSDoc tag. Did you mean to use {@self}, \@self, or `@self`?  jsdoc/escape-inline-tags
+
+/home/rubenlinde/or-lanes/wt-maillinks/src/entities/organisation/organisation.mock.ts
+  49:1  warning  Missing JSDoc @param "data" description  jsdoc/require-param-description
+
+/home/rubenlinde/or-lanes/wt-maillinks/src/entities/organisation/organisation.ts
+  112:1  warning  Missing JSDoc @param "organisation" description  jsdoc/require-param-description
+
+/home/rubenlinde/or-lanes/wt-maillinks/src/entities/register/register.mock.ts
+  64:1  warning  Missing JSDoc @param "data" description  jsdoc/require-param-description
+
+/home/rubenlinde/or-lanes/wt-maillinks/src/entities/register/register.ts
+  43:1  warning  Missing JSDoc @param "register" description  jsdoc/require-param-description
+
+/home/rubenlinde/or-lanes/wt-maillinks/src/entities/schema/schema.mock.ts
+  73:1  warning  Missing JSDoc @param "data" description  jsdoc/require-param-description
+
+/home/rubenlinde/or-lanes/wt-maillinks/src/entities/schema/schema.ts
+  121:1  warning  Missing JSDoc @param "schema" description  jsdoc/require-param-description
+
+/home/rubenlinde/or-lanes/wt-maillinks/src/entities/source/source.mock.ts
+  24:1  warning  Missing JSDoc @param "data" description  jsdoc/require-param-description
+
+/home/rubenlinde/or-lanes/wt-maillinks/src/entities/source/source.ts
+  29:1  warning  Missing JSDoc @param "source" description  jsdoc/require-param-description
+
+/home/rubenlinde/or-lanes/wt-maillinks/src/entities/view/view.ts
+  66:1  warning  Missing JSDoc @param "view" description  jsdoc/require-param-description
+
+/home/rubenlinde/or-lanes/wt-maillinks/src/entities/withFallbacks.js
+  31:1  warning  Prefer a more specific type to `*`  jsdoc/reject-any-type
+  32:1  warning  Prefer a more specific type to `*`  jsdoc/reject-any-type
+
+/home/rubenlinde/or-lanes/wt-maillinks/src/eventBus.js
+   33:1  warning  Prefer a more specific type to `Function`  jsdoc/reject-function-type
+   40:1  warning  Prefer a more specific type to `Function`  jsdoc/reject-function-type
+   71:1  warning  Prefer a more specific type to `Function`  jsdoc/reject-function-type
+   86:1  warning  Prefer a more specific type to `Function`  jsdoc/reject-function-type
+  110:1  warning  Prefer a more specific type to `*`         jsdoc/reject-any-type
+
+/home/rubenlinde/or-lanes/wt-maillinks/src/mail-sidebar/components/ActionsTab.vue
+  301:1   warning  Missing JSDoc @param "schema" description                                 jsdoc/require-param-description
+  308:1   warning  Missing JSDoc @param "obj" description                                    jsdoc/require-param-description
+  414:1   warning  Missing JSDoc @param "schema" description                                 jsdoc/require-param-description
+  433:1   warning  Missing JSDoc @param "schema" description                                 jsdoc/require-param-description
+  441:1   warning  Missing JSDoc @param "schema" description                                 jsdoc/require-param-description
+  454:1   warning  Missing JSDoc @param "schema" description                                 jsdoc/require-param-description
+  507:1   warning  Missing JSDoc @param "schema" description                                 jsdoc/require-param-description
+  534:1   warning  Missing JSDoc @param "envelope" description                               jsdoc/require-param-description
+  568:1   warning  Missing JSDoc @param "template" description                               jsdoc/require-param-description
+  569:1   warning  Missing JSDoc @param "placeholders" description                           jsdoc/require-param-description
+  590:1   warning  Missing JSDoc @param "schema" description                                 jsdoc/require-param-description
+  661:1   warning  Missing JSDoc @param "data" description                                   jsdoc/require-param-description
+  715:1   warning  Missing JSDoc @param "schema" description                                 jsdoc/require-param-description
+  716:1   warning  Missing JSDoc @param "obj" description                                    jsdoc/require-param-description
+  746:16  warning  The "linked" event has been triggered but not declared on `emits` option  vue/require-explicit-emits
+
+/home/rubenlinde/or-lanes/wt-maillinks/src/mail-sidebar/components/EntitiesTab.vue
+  170:1  warning  Missing JSDoc @param "envelope" description  jsdoc/require-param-description
+
+/home/rubenlinde/or-lanes/wt-maillinks/src/mail-sidebar/components/ObjectsTab.vue
+  108:1   warning  Prefer a more specific type to `*`                                         jsdoc/reject-any-type
+  108:1   warning  Prefer a more specific type to `*`                                         jsdoc/reject-any-type
+  108:1   warning  Prefer a more specific type to `*`                                         jsdoc/reject-any-type
+  205:1   warning  Missing JSDoc @param "obj" description                                     jsdoc/require-param-description
+  229:1   warning  Missing JSDoc @param "obj" description                                     jsdoc/require-param-description
+  312:16  warning  The "count" event has been triggered but not declared on `emits` option    vue/require-explicit-emits
+  313:16  warning  The "objects" event has been triggered but not declared on `emits` option  vue/require-explicit-emits
+  324:16  warning  The "count" event has been triggered but not declared on `emits` option    vue/require-explicit-emits
+  325:16  warning  The "objects" event has been triggered but not declared on `emits` option  vue/require-explicit-emits
+  389:1   warning  Missing JSDoc @param "obj" description                                     jsdoc/require-param-description
+  457:1   warning  Missing JSDoc @param "event" description                                   jsdoc/require-param-description
+  458:1   warning  Missing JSDoc @param "obj" description                                     jsdoc/require-param-description
+  500:1   warning  Missing JSDoc @param "attachment" description                              jsdoc/require-param-description
+  501:1   warning  Missing JSDoc @param "target" description                                  jsdoc/require-param-description
+
+/home/rubenlinde/or-lanes/wt-maillinks/src/mail-sidebar/composables/useMailObserver.js
+  146:1  warning  Prefer a more specific type to `Function`  jsdoc/reject-function-type
+
+/home/rubenlinde/or-lanes/wt-maillinks/src/modals/configuration/EditConfiguration.vue
+   907:1  warning  Missing JSDoc @param "value" description  jsdoc/require-param-description
+   918:1  warning  Missing JSDoc @param "value" description  jsdoc/require-param-description
+   929:1  warning  Missing JSDoc @param "value" description  jsdoc/require-param-description
+   940:1  warning  Missing JSDoc @param "value" description  jsdoc/require-param-description
+   954:1  warning  Missing JSDoc @param "value" description  jsdoc/require-param-description
+   965:1  warning  Missing JSDoc @param "value" description  jsdoc/require-param-description
+   980:1  warning  Missing JSDoc @param "value" description  jsdoc/require-param-description
+   995:1  warning  Missing JSDoc @param "value" description  jsdoc/require-param-description
+  1010:1  warning  Missing JSDoc @param "value" description  jsdoc/require-param-description
+  1025:1  warning  Missing JSDoc @param "value" description  jsdoc/require-param-description
+  1040:1  warning  Missing JSDoc @param "value" description  jsdoc/require-param-description
+  1055:1  warning  Missing JSDoc @param "value" description  jsdoc/require-param-description
+  1070:1  warning  Missing JSDoc @param "value" description  jsdoc/require-param-description
+  1086:1  warning  Missing JSDoc @param "value" description  jsdoc/require-param-description
+  1100:1  warning  Missing JSDoc @param "value" description  jsdoc/require-param-description
+  1111:1  warning  Missing JSDoc @param "value" description  jsdoc/require-param-description
+  1122:1  warning  Missing JSDoc @param "value" description  jsdoc/require-param-description
+  1133:1  warning  Missing JSDoc @param "value" description  jsdoc/require-param-description
+  1147:1  warning  Missing JSDoc @param "value" description  jsdoc/require-param-description
+  1158:1  warning  Missing JSDoc @param "value" description  jsdoc/require-param-description
+  1169:1  warning  Missing JSDoc @param "value" description  jsdoc/require-param-description
+
+/home/rubenlinde/or-lanes/wt-maillinks/src/modals/configuration/ImportConfiguration.vue
+  666:1  warning  Missing JSDoc @param "result" description  jsdoc/require-param-description
+  898:1  warning  Missing JSDoc @param "event" description   jsdoc/require-param-description
+  909:1  warning  Missing JSDoc @param "event" description   jsdoc/require-param-description
+  921:1  warning  Missing JSDoc @param "file" description    jsdoc/require-param-description
+  954:1  warning  Missing JSDoc @param "bytes" description   jsdoc/require-param-description
+
+/home/rubenlinde/or-lanes/wt-maillinks/src/modals/deleted/BulkSelectionDialog.vue
+  80:38  warning  Boolean prop should only be defaulted to false  vue/no-boolean-default
+
+/home/rubenlinde/or-lanes/wt-maillinks/src/modals/deleted/bulkSelection.js
+  54:1  warning  Missing JSDoc @param "object" declaration  jsdoc/require-param
+  54:1  warning  Missing JSDoc @param "object" declaration  jsdoc/require-param
+  54:1  warning  Missing JSDoc @param "object" declaration  jsdoc/require-param
+  54:1  warning  Missing JSDoc @param "object" declaration  jsdoc/require-param
+  54:1  warning  Missing JSDoc @param "object" declaration  jsdoc/require-param
+  54:1  warning  Missing JSDoc @param "object" declaration  jsdoc/require-param
+
+/home/rubenlinde/or-lanes/wt-maillinks/src/modals/endpoint/DeleteEndpoint.spec.js
+  67:10  warning  The property or function OCP.Toast was deprecated in Nextcloud 19.0.0  @nextcloud/no-deprecated-globals
+  75:10  warning  The property or function OCP.Toast was deprecated in Nextcloud 19.0.0  @nextcloud/no-deprecated-globals
+
+/home/rubenlinde/or-lanes/wt-maillinks/src/modals/endpoint/DeleteEndpoint.vue
+  44:6  warning  The property or function OCP.Toast was deprecated in Nextcloud 19.0.0  @nextcloud/no-deprecated-globals
+  47:6  warning  The property or function OCP.Toast was deprecated in Nextcloud 19.0.0  @nextcloud/no-deprecated-globals
+
+/home/rubenlinde/or-lanes/wt-maillinks/src/modals/endpoint/EditEndpoint.spec.js
+  100:10  warning  The property or function OCP.Toast was deprecated in Nextcloud 19.0.0  @nextcloud/no-deprecated-globals
+  111:10  warning  The property or function OCP.Toast was deprecated in Nextcloud 19.0.0  @nextcloud/no-deprecated-globals
+  123:10  warning  The property or function OCP.Toast was deprecated in Nextcloud 19.0.0  @nextcloud/no-deprecated-globals
+
+/home/rubenlinde/or-lanes/wt-maillinks/src/modals/endpoint/EditEndpoint.vue
+  137:7  warning  The property or function OCP.Toast was deprecated in Nextcloud 19.0.0  @nextcloud/no-deprecated-globals
+  140:7  warning  The property or function OCP.Toast was deprecated in Nextcloud 19.0.0  @nextcloud/no-deprecated-globals
+  147:7  warning  The property or function OCP.Toast was deprecated in Nextcloud 19.0.0  @nextcloud/no-deprecated-globals
+  150:7  warning  The property or function OCP.Toast was deprecated in Nextcloud 19.0.0  @nextcloud/no-deprecated-globals
+
+/home/rubenlinde/or-lanes/wt-maillinks/src/modals/file/UploadFiles.vue
+   10:7  warning  'modalRef' is defined as ref, but never used                                   vue/no-unused-refs
+  362:1  warning  Unexpected inline JSDoc tag. Did you mean to use {@self}, \@self, or `@self`?  jsdoc/escape-inline-tags
+  372:1  warning  Unexpected inline JSDoc tag. Did you mean to use {@self}, \@self, or `@self`?  jsdoc/escape-inline-tags
+  380:1  warning  Unexpected inline JSDoc tag. Did you mean to use {@self}, \@self, or `@self`?  jsdoc/escape-inline-tags
+  416:1  warning  Missing JSDoc @param "newFiles" description                                    jsdoc/require-param-description
+  417:1  warning  Missing JSDoc @param "_oldFiles" description                                   jsdoc/require-param-description
+  456:1  warning  Missing JSDoc @param "fullname" description                                    jsdoc/require-param-description
+  467:1  warning  Missing JSDoc @param "files" description                                       jsdoc/require-param-description
+  488:1  warning  Missing JSDoc @param "option" description                                      jsdoc/require-param-description
+  544:1  warning  Missing JSDoc @param "file" description                                        jsdoc/require-param-description
+  545:1  warning  Missing JSDoc @param "editedTags" description                                  jsdoc/require-param-description
+  558:1  warning  Missing JSDoc @param "fileName" description                                    jsdoc/require-param-description
+  581:1  warning  Missing JSDoc @param "specificFile" description                                jsdoc/require-param-description
+
+/home/rubenlinde/or-lanes/wt-maillinks/src/modals/file/UploadNotice.vue
+  62:38  warning  Boolean prop should only be defaulted to false  vue/no-boolean-default
+
+/home/rubenlinde/or-lanes/wt-maillinks/src/modals/logs/AuditTrailChanges.vue
+  210:1  warning  Prefer a more specific type to `*`  jsdoc/reject-any-type
+  226:1  warning  Prefer a more specific type to `*`  jsdoc/reject-any-type
+
+/home/rubenlinde/or-lanes/wt-maillinks/src/modals/logs/AuditTrailDetails.vue
+  177:1  warning  Prefer a more specific type to `*`  jsdoc/reject-any-type
+  220:1  warning  Prefer a more specific type to `*`  jsdoc/reject-any-type
+
+/home/rubenlinde/or-lanes/wt-maillinks/src/modals/logs/ClearAuditTrails.vue
+  261:1  warning  Prefer a more specific type to `any`  jsdoc/reject-any-type
+
+/home/rubenlinde/or-lanes/wt-maillinks/src/modals/logs/auditValues.js
+  13:1  warning  Prefer a more specific type to `*`  jsdoc/reject-any-type
+
+/home/rubenlinde/or-lanes/wt-maillinks/src/modals/mdm/MdmConflictResolutionModal.vue
+  144:1  warning  Prefer a more specific type to `*`  jsdoc/reject-any-type
+  161:1  warning  Prefer a more specific type to `*`  jsdoc/reject-any-type
+  175:1  warning  Prefer a more specific type to `*`  jsdoc/reject-any-type
+  188:1  warning  Prefer a more specific type to `*`  jsdoc/reject-any-type
+  311:1  warning  Prefer a more specific type to `*`  jsdoc/reject-any-type
+
+/home/rubenlinde/or-lanes/wt-maillinks/src/modals/mdm/MdmMergeWizardModal.vue
+  352:1  warning  Prefer a more specific type to `*`  jsdoc/reject-any-type
+
+/home/rubenlinde/or-lanes/wt-maillinks/src/modals/object/DeleteObject.vue
+  52:1  warning  Prefer a more specific type to `*`  jsdoc/reject-any-type
+  52:1  warning  Prefer a more specific type to `*`  jsdoc/reject-any-type
+  52:1  warning  Prefer a more specific type to `*`  jsdoc/reject-any-type
+
+/home/rubenlinde/or-lanes/wt-maillinks/src/modals/object/MergeObject.vue
+   826:1  warning  Prefer a more specific type to `*`                 jsdoc/reject-any-type
+   827:1  warning  Prefer a more specific type to `*`                 jsdoc/reject-any-type
+   970:1  warning  Missing JSDoc @param "obj" description             jsdoc/require-param-description
+  1056:1  warning  Missing JSDoc @param "property" description        jsdoc/require-param-description
+  1089:1  warning  Missing JSDoc @param "property" description        jsdoc/require-param-description
+  1090:1  warning  Missing JSDoc @param "selectedOption" description  jsdoc/require-param-description
+  1107:1  warning  Missing JSDoc @param "value" description           jsdoc/require-param-description
+  1108:1  warning  Missing JSDoc @param "maxLength" description       jsdoc/require-param-description
+  1132:1  warning  Missing JSDoc @param "object" description          jsdoc/require-param-description
+  1148:1  warning  Missing JSDoc @param "text" description            jsdoc/require-param-description
+  1149:1  warning  Missing JSDoc @param "maxLength" description       jsdoc/require-param-description
+  1280:1  warning  Missing JSDoc @param "bytes" description           jsdoc/require-param-description
+  1293:1  warning  Missing JSDoc @param "filename" description        jsdoc/require-param-description
+
+/home/rubenlinde/or-lanes/wt-maillinks/src/modals/object/MigrationObject.vue
+  647:1  warning  Missing JSDoc @param "schema" description           jsdoc/require-param-description
+  755:1  warning  Missing JSDoc @param "_sourceProperty" description  jsdoc/require-param-description
+
+/home/rubenlinde/or-lanes/wt-maillinks/src/modals/object/SelectedObjectsDialogFrame.vue
+  29:37  warning  Boolean prop should only be defaulted to false  vue/no-boolean-default
+
+/home/rubenlinde/or-lanes/wt-maillinks/src/modals/object/ViewObject.vue
+  1373:1  warning  Prefer a more specific type to `*`                  jsdoc/reject-any-type
+  1421:1  warning  Prefer a more specific type to `*`                  jsdoc/reject-any-type
+  1431:1  warning  Prefer a more specific type to `*`                  jsdoc/reject-any-type
+  1438:1  warning  Missing JSDoc @param "c" declaration                jsdoc/require-param
+  1438:1  warning  Missing JSDoc @param "c" declaration                jsdoc/require-param
+  1438:1  warning  Missing JSDoc @param "c" declaration                jsdoc/require-param
+  1438:1  warning  Missing JSDoc @param "c" declaration                jsdoc/require-param
+  1827:1  warning  Missing JSDoc @param "newValue" description         jsdoc/require-param-description
+  1842:1  warning  Missing JSDoc @param "newSchema" description        jsdoc/require-param-description
+  1875:1  warning  Missing JSDoc @param "newRegister" description      jsdoc/require-param-description
+  1890:1  warning  Missing JSDoc @param "newValue" description         jsdoc/require-param-description
+  1902:1  warning  Missing JSDoc @param "_newValue" description        jsdoc/require-param-description
+  2108:1  warning  Missing JSDoc @param "isOpen" description           jsdoc/require-param-description
+  2146:1  warning  Missing JSDoc @param "value" description            jsdoc/require-param-description
+  2154:1  warning  Missing JSDoc @param "val" description              jsdoc/require-param-description
+  2163:1  warning  Missing JSDoc @param "text" description             jsdoc/require-param-description
+  2374:1  warning  Missing JSDoc @param "str" description              jsdoc/require-param-description
+  2408:1  warning  Missing JSDoc @param "key" description              jsdoc/require-param-description
+  2409:1  warning  Missing JSDoc @param "index" description            jsdoc/require-param-description
+  2410:1  warning  Missing JSDoc @param "value" description            jsdoc/require-param-description
+  2421:1  warning  Missing JSDoc @param "v" description                jsdoc/require-param-description
+  2429:1  warning  Missing JSDoc @param "v" description                jsdoc/require-param-description
+  2437:1  warning  Missing JSDoc @param "key" description              jsdoc/require-param-description
+  2448:1  warning  Missing JSDoc @param "key" description              jsdoc/require-param-description
+  2449:1  warning  Missing JSDoc @param "i" description                jsdoc/require-param-description
+  2459:1  warning  Missing JSDoc @param "key" description              jsdoc/require-param-description
+  2460:1  warning  Missing JSDoc @param "val" description              jsdoc/require-param-description
+  2473:1  warning  Missing JSDoc @param "checked" description          jsdoc/require-param-description
+  2494:1  warning  Missing JSDoc @param "fileId" description           jsdoc/require-param-description
+  2495:1  warning  Missing JSDoc @param "checked" description          jsdoc/require-param-description
+  2511:1  warning  Missing JSDoc @param "page" description             jsdoc/require-param-description
+  2519:1  warning  Missing JSDoc @param "pageSize" description         jsdoc/require-param-description
+  2541:1  warning  Missing JSDoc @param "action" description           jsdoc/require-param-description
+  2542:1  warning  Prefer a more specific type to `Function`           jsdoc/reject-function-type
+  2542:1  warning  Missing JSDoc @param "perFileFallback" description  jsdoc/require-param-description
+  2582:1  warning  Missing JSDoc @param "file" description             jsdoc/require-param-description
+  2601:1  warning  Missing JSDoc @param "file" description             jsdoc/require-param-description
+  2628:1  warning  Missing JSDoc @param "file" description             jsdoc/require-param-description
+  2667:1  warning  Missing JSDoc @param "key" description              jsdoc/require-param-description
+  2668:1  warning  Missing JSDoc @param "value" description            jsdoc/require-param-description
+  2704:1  warning  Missing JSDoc @param "key" description              jsdoc/require-param-description
+  2705:1  warning  Missing JSDoc @param "value" description            jsdoc/require-param-description
+  2706:1  warning  Missing JSDoc @param "schemaProperty" description   jsdoc/require-param-description
+  2717:1  warning  Missing JSDoc @param "key" description              jsdoc/require-param-description
+  2718:1  warning  Missing JSDoc @param "value" description            jsdoc/require-param-description
+  2763:1  warning  Prefer a more specific type to `*`                  jsdoc/reject-any-type
+  2775:1  warning  Missing JSDoc @param "key" description              jsdoc/require-param-description
+  2776:1  warning  Missing JSDoc @param "event" description            jsdoc/require-param-description
+  2799:1  warning  Prefer a more specific type to `*`                  jsdoc/reject-any-type
+  2828:1  warning  Missing JSDoc @param "key" description              jsdoc/require-param-description
+  2851:1  warning  Missing JSDoc @param "key" description              jsdoc/require-param-description
+  2852:1  warning  Missing JSDoc @param "newValue" description         jsdoc/require-param-description
+  2945:1  warning  Missing JSDoc @param "key" description              jsdoc/require-param-description
+  2946:1  warning  Missing JSDoc @param "oldValue" description         jsdoc/require-param-description
+  2947:1  warning  Missing JSDoc @param "newValue" description         jsdoc/require-param-description
+  2967:1  warning  Missing JSDoc @param "key" description              jsdoc/require-param-description
+  3051:1  warning  Missing JSDoc @param "value" description            jsdoc/require-param-description
+  3052:1  warning  Missing JSDoc @param "format" description           jsdoc/require-param-description
+  3060:1  warning  Missing JSDoc @param "key" description              jsdoc/require-param-description
+  3083:1  warning  Missing JSDoc @param "key" description              jsdoc/require-param-description
+  3109:1  warning  Prefer a more specific type to `*`                  jsdoc/reject-any-type
+  3120:1  warning  Prefer a more specific type to `*`                  jsdoc/reject-any-type
+  3135:1  warning  Prefer a more specific type to `*`                  jsdoc/reject-any-type
+  3240:1  warning  Missing JSDoc @param "key" description              jsdoc/require-param-description
+  3241:1  warning  Missing JSDoc @param "value" description            jsdoc/require-param-description
+
+/home/rubenlinde/or-lanes/wt-maillinks/src/modals/objectAuditTrail/ViewObjectAuditTrail.vue
+  168:1  warning  Missing JSDoc @param "value" description  jsdoc/require-param-description
+
+/home/rubenlinde/or-lanes/wt-maillinks/src/modals/organisation/EditOrganisation.vue
+  458:1  warning  Missing JSDoc @param "newVal" description  jsdoc/require-param-description
+  459:1  warning  Missing JSDoc @param "oldVal" description  jsdoc/require-param-description
+
+/home/rubenlinde/or-lanes/wt-maillinks/src/modals/organisation/OrganisationMembers.vue
+  18:13  error  Translated strings should use ellipsis character instead of triple dots  @nextcloud/l10n-enforce-ellipsis
+
+/home/rubenlinde/or-lanes/wt-maillinks/src/modals/organisation/SpecialRightsTable.vue
+  36:22  error  Translated strings should use ellipsis character instead of triple dots  @nextcloud/l10n-enforce-ellipsis
+
+/home/rubenlinde/or-lanes/wt-maillinks/src/modals/organisation/SwitchOrganisationModal.vue
+  70:1  warning  Missing JSDoc @param "org" description  jsdoc/require-param-description
+
+/home/rubenlinde/or-lanes/wt-maillinks/src/modals/organisation/organisationRights.js
+  71:1  warning  Prefer a more specific type to `*`  jsdoc/reject-any-type
+  83:1  warning  Prefer a more specific type to `*`  jsdoc/reject-any-type
+
+/home/rubenlinde/or-lanes/wt-maillinks/src/modals/register/ImportRegister.vue
+  929:1  warning  Missing JSDoc @param "option" description  jsdoc/require-param-description
+  960:1  warning  Missing JSDoc @param "option" description  jsdoc/require-param-description
+
+/home/rubenlinde/or-lanes/wt-maillinks/src/modals/schema/EditSchemaProperty.vue
+  1538:1  warning  Missing JSDoc @param "newVal" description     jsdoc/require-param-description
+  1539:1  warning  Missing JSDoc @param "oldVal" description     jsdoc/require-param-description
+  1718:1  warning  Missing JSDoc @param "index" description      jsdoc/require-param-description
+  1727:1  warning  Missing JSDoc @param "option" description     jsdoc/require-param-description
+  1742:1  warning  Missing JSDoc @param "index" description      jsdoc/require-param-description
+  2413:1  warning  Missing JSDoc @param "jsonInput" description  jsdoc/require-param-description
+  2445:1  warning  Missing JSDoc @param "ref" description        jsdoc/require-param-description
+  2464:1  warning  Missing JSDoc @param "register" description   jsdoc/require-param-description
+  2482:1  warning  Missing JSDoc @param "schema" description     jsdoc/require-param-description
+  2520:1  warning  Prefer a more specific type to `*`            jsdoc/reject-any-type
+
+/home/rubenlinde/or-lanes/wt-maillinks/src/modals/schema/ExploreSchema.vue
+  1323:1  warning  Missing JSDoc @param "propertyName" description  jsdoc/require-param-description
+  1437:1  warning  Missing JSDoc @param "value" description         jsdoc/require-param-description
+  1457:1  warning  Missing JSDoc @param "page" description          jsdoc/require-param-description
+  1471:1  warning  Missing JSDoc @param "pageSize" description      jsdoc/require-param-description
+  1488:1  warning  Missing JSDoc @param "issues" description        jsdoc/require-param-description
+  1502:1  warning  Missing JSDoc @param "issueType" description     jsdoc/require-param-description
+  1510:1  warning  Missing JSDoc @param "issueType" description     jsdoc/require-param-description
+  1528:1  warning  Missing JSDoc @param "issueType" description     jsdoc/require-param-description
+
+/home/rubenlinde/or-lanes/wt-maillinks/src/modals/schema/ValidateSchema.vue
+  351:1  warning  Expected @param names to be "_object". Got "object, _object"  jsdoc/check-param-names
+  351:1  warning  Missing JSDoc @param "object" description                     jsdoc/require-param-description
+  352:1  warning  Missing JSDoc @param "_object" description                    jsdoc/require-param-description
+
+/home/rubenlinde/or-lanes/wt-maillinks/src/modals/settings/FileManagementModal.vue
+   6:19  warning  The "closing" event has been triggered but not declared on `emits` option  vue/require-explicit-emits
+  57:20  warning  The "closing" event has been triggered but not declared on `emits` option  vue/require-explicit-emits
+
+/home/rubenlinde/or-lanes/wt-maillinks/src/modals/settings/FileVectorizationModal.vue
+    2:2   warning  The '<NcDialog>' component has been used, but not defined                    vue/no-undef-components
+    6:19  warning  The "closing" event has been triggered but not declared on `emits` option    vue/require-explicit-emits
+   17:4   warning  The '<VectorizationModeChoice>' component has been used, but not defined     vue/no-undef-components
+   29:4   warning  The '<VectorizationPrediction>' component has been used, but not defined     vue/no-undef-components
+   61:4   warning  The '<VectorizationNumberField>' component has been used, but not defined    vue/no-undef-components
+   72:4   warning  The '<VectorizationNumberField>' component has been used, but not defined    vue/no-undef-components
+   86:4   warning  The '<VectorizationScope>' component has been used, but not defined          vue/no-undef-components
+  103:7   warning  The '<NcCheckboxRadioSwitch>' component has been used, but not defined       vue/no-undef-components
+  125:4   warning  The '<VectorizationProgress>' component has been used, but not defined       vue/no-undef-components
+  132:4   warning  The '<VectorizationActions>' component has been used, but not defined        vue/no-undef-components
+  135:20  warning  The "closing" event has been triggered but not declared on `emits` option    vue/require-explicit-emits
+  265:1   warning  Missing JSDoc @param "newValue" description                                  jsdoc/require-param-description
+  370:15  warning  The "completed" event has been triggered but not declared on `emits` option  vue/require-explicit-emits
+  371:15  warning  The "closing" event has been triggered but not declared on `emits` option    vue/require-explicit-emits
+
+/home/rubenlinde/or-lanes/wt-maillinks/src/modals/settings/LLMConfigModal.vue
+    6:19  warning  The "closing" event has been triggered but not declared on `emits` option             vue/require-explicit-emits
+  370:21  warning  The "closing" event has been triggered but not declared on `emits` option             vue/require-explicit-emits
+  556:1   warning  Missing JSDoc @param "newVal" description                                             jsdoc/require-param-description
+  566:1   warning  Missing JSDoc @param "newVal" description                                             jsdoc/require-param-description
+  741:15  warning  The "closing" event has been triggered but not declared on `emits` option             vue/require-explicit-emits
+  843:15  warning  The "embeddings-cleared" event has been triggered but not declared on `emits` option  vue/require-explicit-emits
+
+/home/rubenlinde/or-lanes/wt-maillinks/src/modals/settings/MassValidateModal.vue
+  636:1   warning  Missing JSDoc @param "newConfig" description                                      jsdoc/require-param-description
+  648:1   warning  Missing JSDoc @param "newConfig" description                                      jsdoc/require-param-description
+  652:16  warning  The "config-changed" event has been triggered but not declared on `emits` option  vue/require-explicit-emits
+
+/home/rubenlinde/or-lanes/wt-maillinks/src/modals/settings/ObjectManagementModal.vue
+    6:19  warning  The "closing" event has been triggered but not declared on `emits` option  vue/require-explicit-emits
+  281:20  warning  The "closing" event has been triggered but not declared on `emits` option  vue/require-explicit-emits
+
+/home/rubenlinde/or-lanes/wt-maillinks/src/modals/settings/ObjectVectorizationModal.vue
+    2:2   warning  The '<NcDialog>' component has been used, but not defined                    vue/no-undef-components
+    6:19  warning  The "closing" event has been triggered but not declared on `emits` option    vue/require-explicit-emits
+   17:4   warning  The '<VectorizationModeChoice>' component has been used, but not defined     vue/no-undef-components
+   29:4   warning  The '<VectorizationPrediction>' component has been used, but not defined     vue/no-undef-components
+   53:4   warning  The '<VectorizationNumberField>' component has been used, but not defined    vue/no-undef-components
+   64:4   warning  The '<VectorizationNumberField>' component has been used, but not defined    vue/no-undef-components
+   77:4   warning  The '<VectorizationScope>' component has been used, but not defined          vue/no-undef-components
+   94:7   warning  The '<NcCheckboxRadioSwitch>' component has been used, but not defined       vue/no-undef-components
+  106:4   warning  The '<VectorizationProgress>' component has been used, but not defined       vue/no-undef-components
+  113:4   warning  The '<VectorizationActions>' component has been used, but not defined        vue/no-undef-components
+  117:20  warning  The "closing" event has been triggered but not declared on `emits` option    vue/require-explicit-emits
+  321:16  warning  The "completed" event has been triggered but not declared on `emits` option  vue/require-explicit-emits
+  322:16  warning  The "closing" event has been triggered but not declared on `emits` option    vue/require-explicit-emits
+
+/home/rubenlinde/or-lanes/wt-maillinks/src/modals/settings/SettingsSaveActions.vue
+  12:7  error  Translated strings should use ellipsis character instead of triple dots  @nextcloud/l10n-enforce-ellipsis
+
+/home/rubenlinde/or-lanes/wt-maillinks/src/modals/settings/llm/LlmApiKeyField.vue
+  37:3  warning  'modelValue' of property found, but never used  vue/no-unused-properties
+
+/home/rubenlinde/or-lanes/wt-maillinks/src/modals/settings/llm/LlmModelSelect.vue
+  46:3  warning  'modelValue' of property found, but never used  vue/no-unused-properties
+
+/home/rubenlinde/or-lanes/wt-maillinks/src/modals/settings/llm/LlmOllamaModelSelect.vue
+  51:3  warning  'modelValue' of property found, but never used  vue/no-unused-properties
+
+/home/rubenlinde/or-lanes/wt-maillinks/src/modals/settings/llm/LlmOllamaUrlField.vue
+  35:3  warning  'modelValue' of property found, but never used  vue/no-unused-properties
+
+/home/rubenlinde/or-lanes/wt-maillinks/src/modals/settings/llm/LlmProviderSelect.vue
+  47:3  warning  'modelValue' of property found, but never used  vue/no-unused-properties
+
+/home/rubenlinde/or-lanes/wt-maillinks/src/modals/settings/vectorization/VectorizationBatchSection.vue
+  44:3  warning  'batchSize' of property found, but never used  vue/no-unused-properties
+  45:3  warning  'autoRetry' of property found, but never used  vue/no-unused-properties
+
+/home/rubenlinde/or-lanes/wt-maillinks/src/modals/settings/vectorization/VectorizationModeChoice.vue
+  49:3  warning  'modelValue' of property found, but never used  vue/no-unused-properties
+
+/home/rubenlinde/or-lanes/wt-maillinks/src/modals/settings/vectorization/VectorizationNumberField.vue
+  27:3  warning  'modelValue' of property found, but never used  vue/no-unused-properties
+
+/home/rubenlinde/or-lanes/wt-maillinks/src/modals/settings/vectorization/VectorizationScope.vue
+  33:3  warning  'modelValue' of property found, but never used  vue/no-unused-properties
+
+/home/rubenlinde/or-lanes/wt-maillinks/src/modals/settings/vectorization/VectorizationSwitchField.vue
+  24:3  warning  'modelValue' of property found, but never used  vue/no-unused-properties
+
+/home/rubenlinde/or-lanes/wt-maillinks/src/modals/settings/vectorization/modelProxy.js
+  13:1  warning  Prefer a more specific type to `*`  jsdoc/reject-any-type
+  13:1  warning  Prefer a more specific type to `*`  jsdoc/reject-any-type
+
+/home/rubenlinde/or-lanes/wt-maillinks/src/modals/source/ViewSource.vue
+  223:1  warning  Missing JSDoc @param "register" description  jsdoc/require-param-description
+  233:1  warning  Missing JSDoc @param "register" description  jsdoc/require-param-description
+
+/home/rubenlinde/or-lanes/wt-maillinks/src/modals/view/DeleteView.vue
+  95:15  warning  The "close" event has been triggered but not declared on `emits` option  vue/require-explicit-emits
+
+/home/rubenlinde/or-lanes/wt-maillinks/src/modals/view/EditView.vue
+  282:1   warning  Missing JSDoc @param "newView" description                               jsdoc/require-param-description
+  481:16  warning  The "close" event has been triggered but not declared on `emits` option  vue/require-explicit-emits
+  511:15  warning  The "close" event has been triggered but not declared on `emits` option  vue/require-explicit-emits
+
+/home/rubenlinde/or-lanes/wt-maillinks/src/modals/webhook/EditWebhook.vue
+   723:1  warning  Missing JSDoc @param "value" description   jsdoc/require-param-description
+   734:1  warning  Missing JSDoc @param "value" description   jsdoc/require-param-description
+   745:1  warning  Missing JSDoc @param "value" description   jsdoc/require-param-description
+   757:1  warning  Missing JSDoc @param "value" description   jsdoc/require-param-description
+   768:1  warning  Missing JSDoc @param "value" description   jsdoc/require-param-description
+   792:1  warning  Missing JSDoc @param "value" description   jsdoc/require-param-description
+   801:1  warning  Missing JSDoc @param "value" description   jsdoc/require-param-description
+   809:1  warning  Missing JSDoc @param "value" description   jsdoc/require-param-description
+   817:1  warning  Missing JSDoc @param "value" description   jsdoc/require-param-description
+   906:1  warning  Missing JSDoc @param "value" description   jsdoc/require-param-description
+   918:1  warning  Missing JSDoc @param "value" description   jsdoc/require-param-description
+   929:1  warning  Missing JSDoc @param "value" description   jsdoc/require-param-description
+   940:1  warning  Missing JSDoc @param "value" description   jsdoc/require-param-description
+   951:1  warning  Missing JSDoc @param "value" description   jsdoc/require-param-description
+   971:1  warning  Missing JSDoc @param "value" description   jsdoc/require-param-description
+  1085:1  warning  Missing JSDoc @param "_query" description  jsdoc/require-param-description
+
+/home/rubenlinde/or-lanes/wt-maillinks/src/modals/webhook/ViewWebhookLog.vue
+  157:1  warning  Invalid JSDoc @license: "EUPL-1.2 https://joinup.ec.europa.eu/collection/eupl/eupl-text-eupl-12"; expected SPDX expression: https://spdx.org/licenses/  jsdoc/check-values
+
+/home/rubenlinde/or-lanes/wt-maillinks/src/reference/ObjectReferenceWidget.vue
+   93:3   warning  'richObjectType' of property found, but never used  vue/no-unused-properties
+  103:3   warning  'accessible' of property found, but never used      vue/no-unused-properties
+  105:13  warning  Boolean prop should only be defaulted to false      vue/no-boolean-default
+
+/home/rubenlinde/or-lanes/wt-maillinks/src/registry.js
+  45:1  warning  Prefer a more specific type to `Function`  jsdoc/reject-function-type
+
+/home/rubenlinde/or-lanes/wt-maillinks/src/services/auditTrailModal.js
+  14:1  warning  Prefer a more specific type to `*`  jsdoc/reject-any-type
+  83:1  warning  Prefer a more specific type to `*`  jsdoc/reject-any-type
+
+/home/rubenlinde/or-lanes/wt-maillinks/src/services/dateUtils.js
+  73:1  warning  Missing JSDoc @param "date" description  jsdoc/require-param-description
+
+/home/rubenlinde/or-lanes/wt-maillinks/src/services/formatBytes.js
+  2:1  warning  Missing JSDoc @param "bytes" description  jsdoc/require-param-description
+  2:1  warning  Missing JSDoc @param "bytes" type         jsdoc/require-param-type
+
+/home/rubenlinde/or-lanes/wt-maillinks/src/services/galleryCards.js
+  59:1  warning  Prefer a more specific type to `*`  jsdoc/reject-any-type
+
+/home/rubenlinde/or-lanes/wt-maillinks/src/services/geo/mapData.js
+   76:1  warning  Prefer a more specific type to `*`  jsdoc/reject-any-type
+  257:1  warning  Prefer a more specific type to `*`  jsdoc/reject-any-type
+
+/home/rubenlinde/or-lanes/wt-maillinks/src/services/groupSearch.js
+   80:1  warning  Prefer a more specific type to `Function`  jsdoc/reject-function-type
+   98:1  warning  Prefer a more specific type to `Function`  jsdoc/reject-function-type
+  120:1  warning  Prefer a more specific type to `Function`  jsdoc/reject-function-type
+  120:1  warning  Prefer a more specific type to `Function`  jsdoc/reject-function-type
+
+/home/rubenlinde/or-lanes/wt-maillinks/src/services/initialState.js
+  11:1  warning  Prefer a more specific type to `*`  jsdoc/reject-any-type
+  12:1  warning  Prefer a more specific type to `*`  jsdoc/reject-any-type
+
+/home/rubenlinde/or-lanes/wt-maillinks/src/services/objectCopy.js
+  116:1  warning  Prefer a more specific type to `Function`  jsdoc/reject-function-type
+  117:1  warning  Prefer a more specific type to `Function`  jsdoc/reject-function-type
+
+/home/rubenlinde/or-lanes/wt-maillinks/src/services/propertyEditor.js
+   27:1  warning  Prefer a more specific type to `*`  jsdoc/reject-any-type
+  110:1  warning  Prefer a more specific type to `*`  jsdoc/reject-any-type
+
+/home/rubenlinde/or-lanes/wt-maillinks/src/services/recordTemplates.js
+   40:1  warning  Prefer a more specific type to `*`  jsdoc/reject-any-type
+   55:1  warning  Prefer a more specific type to `*`  jsdoc/reject-any-type
+  129:1  warning  Prefer a more specific type to `*`  jsdoc/reject-any-type
+
+/home/rubenlinde/or-lanes/wt-maillinks/src/services/registerApiOperations.js
+  99:1  warning  Prefer a more specific type to `*`  jsdoc/reject-any-type
+
+/home/rubenlinde/or-lanes/wt-maillinks/src/services/routeQuery.js
+  40:1  warning  Prefer a more specific type to `*`  jsdoc/reject-any-type
+  40:1  warning  Prefer a more specific type to `*`  jsdoc/reject-any-type
+  53:1  warning  Prefer a more specific type to `*`  jsdoc/reject-any-type
+
+/home/rubenlinde/or-lanes/wt-maillinks/src/services/routeScope.js
+  53:1  warning  Prefer a more specific type to `Function`  jsdoc/reject-function-type
+
+/home/rubenlinde/or-lanes/wt-maillinks/src/sidebars/dashboard/DashboardSideBar.vue
+  13:7  warning  'sidebar' is defined as ref, but never used  vue/no-unused-refs
+
+/home/rubenlinde/or-lanes/wt-maillinks/src/sidebars/deleted/DeletedSideBar.vue
+  13:7  warning  'sidebar' is defined as ref, but never used  vue/no-unused-refs
+
+/home/rubenlinde/or-lanes/wt-maillinks/src/sidebars/entities/EntitiesSideBar.vue
+  7:7  warning  'sidebar' is defined as ref, but never used  vue/no-unused-refs
+
+/home/rubenlinde/or-lanes/wt-maillinks/src/sidebars/logs/AuditTrailSideBar.vue
+   13:7  warning  'sidebar' is defined as ref, but never used                            vue/no-unused-refs
+   20:3  warning  The '<ScopeFiltersTab>' component has been used, but not defined       vue/no-undef-components
+   32:4  warning  The '<SidebarFilterSelect>' component has been used, but not defined   vue/no-undef-components
+   40:4  warning  The '<TrailUserDateFields>' component has been used, but not defined   vue/no-undef-components
+   66:3  warning  The '<StatisticsSidebarTab>' component has been used, but not defined  vue/no-undef-components
+   70:5  warning  The '<SidebarStatCard>' component has been used, but not defined       vue/no-undef-components
+   73:5  warning  The '<SidebarStatCard>' component has been used, but not defined       vue/no-undef-components
+   76:5  warning  The '<SidebarStatCard>' component has been used, but not defined       vue/no-undef-components
+   79:5  warning  The '<SidebarStatCard>' component has been used, but not defined       vue/no-undef-components
+   87:5  warning  The '<CountListItem>' component has been used, but not defined         vue/no-undef-components
+  104:5  warning  The '<CountListItem>' component has been used, but not defined         vue/no-undef-components
+
+/home/rubenlinde/or-lanes/wt-maillinks/src/sidebars/logs/SearchTrailSideBar.vue
+   13:7  warning  'sidebar' is defined as ref, but never used                            vue/no-unused-refs
+   20:3  warning  The '<ScopeFiltersTab>' component has been used, but not defined       vue/no-undef-components
+   32:4  warning  The '<SidebarFilterSelect>' component has been used, but not defined   vue/no-undef-components
+   45:4  warning  The '<TrailUserDateFields>' component has been used, but not defined   vue/no-undef-components
+  106:3  warning  The '<StatisticsSidebarTab>' component has been used, but not defined  vue/no-undef-components
+  111:6  warning  The '<SidebarStatCard>' component has been used, but not defined       vue/no-undef-components
+  114:6  warning  The '<SidebarStatCard>' component has been used, but not defined       vue/no-undef-components
+  117:6  warning  The '<SidebarStatCard>' component has been used, but not defined       vue/no-undef-components
+  120:6  warning  The '<SidebarStatCard>' component has been used, but not defined       vue/no-undef-components
+  123:6  warning  The '<SidebarStatCard>' component has been used, but not defined       vue/no-undef-components
+  126:6  warning  The '<SidebarStatCard>' component has been used, but not defined       vue/no-undef-components
+  129:6  warning  The '<SidebarStatCard>' component has been used, but not defined       vue/no-undef-components
+  132:6  warning  The '<SidebarStatCard>' component has been used, but not defined       vue/no-undef-components
+  170:6  warning  The '<CountListItem>' component has been used, but not defined         vue/no-undef-components
+  186:6  warning  The '<CountListItem>' component has been used, but not defined         vue/no-undef-components
+  261:7  warning  The '<CountListItem>' component has been used, but not defined         vue/no-undef-components
+
+/home/rubenlinde/or-lanes/wt-maillinks/src/sidebars/logs/routeSidebars.golden.spec.js
+  13:1  error  Expected "./SearchTrailSideBar.vue" (internalVue) to come before "../../services/routeQuery.js" (unknown)  perfectionist/sort-imports
+
+/home/rubenlinde/or-lanes/wt-maillinks/src/sidebars/register/RegisterSideBar.vue
+   13:7  warning  'sidebar' is defined as ref, but never used  vue/no-unused-refs
+  275:1  warning  Missing JSDoc @param "value" description     jsdoc/require-param-description
+
+/home/rubenlinde/or-lanes/wt-maillinks/src/sidebars/register/RegistersSideBar.vue
+  8:7  warning  'sidebar' is defined as ref, but never used  vue/no-unused-refs
+
+/home/rubenlinde/or-lanes/wt-maillinks/src/sidebars/search/SearchSideBar.vue
+     3:7   warning  'sidebar' is defined as ref, but never used                                             vue/no-unused-refs
+  1021:1   warning  Missing JSDoc @param "newSchemas" description                                           jsdoc/require-param-description
+  1022:1   warning  Missing JSDoc @param "oldSchemas" description                                           jsdoc/require-param-description
+  1045:1   warning  Missing JSDoc @param "newView" description                                              jsdoc/require-param-description
+  1094:1   warning  Unexpected inline JSDoc tag. Did you mean to use {@search}, \@search, or `@search`?     jsdoc/escape-inline-tags
+  1097:1   warning  Missing JSDoc @param "value" description                                                jsdoc/require-param-description
+  1109:1   warning  Unexpected inline JSDoc tag. Did you mean to use {@filter}, \@filter, or `@filter`?     jsdoc/escape-inline-tags
+  1112:1   warning  Missing JSDoc @param "root0" description                                                jsdoc/require-param-description
+  1113:1   warning  Missing JSDoc @param "root0.key" description                                            jsdoc/require-param-description
+  1114:1   warning  Missing JSDoc @param "root0.values" description                                         jsdoc/require-param-description
+  1127:1   warning  Unexpected inline JSDoc tag. Did you mean to use {@columns}, \@columns, or `@columns`?  jsdoc/escape-inline-tags
+  1131:1   warning  Missing JSDoc @param "columns" description                                              jsdoc/require-param-description
+  1624:1   warning  Unexpected inline JSDoc tag. Did you mean to use {@self}, \@self, or `@self`?           jsdoc/escape-inline-tags
+  2059:24  warning  The property or function OC.getCurrentUser was deprecated in Nextcloud 19.0.0           @nextcloud/no-deprecated-globals
+  2075:25  warning  The property or function OC.getCurrentUser was deprecated in Nextcloud 19.0.0           @nextcloud/no-deprecated-globals
+
+/home/rubenlinde/or-lanes/wt-maillinks/src/store/modules/application.js
+   58:1  warning  Missing JSDoc @param "mode" description             jsdoc/require-param-description
+   58:1  warning  Missing JSDoc @param "mode" type                    jsdoc/require-param-type
+   65:1  warning  Missing JSDoc @param "applicationItem" description  jsdoc/require-param-description
+   65:1  warning  Missing JSDoc @param "applicationItem" type         jsdoc/require-param-type
+   83:1  warning  Missing JSDoc @param "applicationList" description  jsdoc/require-param-description
+   83:1  warning  Missing JSDoc @param "applicationList" type         jsdoc/require-param-type
+  119:1  warning  Missing JSDoc @param "id" description               jsdoc/require-param-description
+  119:1  warning  Missing JSDoc @param "id" type                      jsdoc/require-param-type
+  137:1  warning  Missing JSDoc @param "applicationItem" description  jsdoc/require-param-description
+  137:1  warning  Missing JSDoc @param "applicationItem" type         jsdoc/require-param-type
+  162:1  warning  Missing JSDoc @param "applicationItem" description  jsdoc/require-param-description
+  162:1  warning  Missing JSDoc @param "applicationItem" type         jsdoc/require-param-type
+  190:1  warning  Missing JSDoc @param "applicationItem" description  jsdoc/require-param-description
+  190:1  warning  Missing JSDoc @param "applicationItem" type         jsdoc/require-param-type
+
+/home/rubenlinde/or-lanes/wt-maillinks/src/store/modules/avg.js
+  360:1  warning  Missing JSDoc @param "state" description           jsdoc/require-param-description
+  394:1  warning  Missing JSDoc @param "identifier" description      jsdoc/require-param-description
+  498:1  warning  Missing JSDoc @param "params.subject" description  jsdoc/require-param-description
+  498:1  warning  Missing JSDoc @param "params.subject" type         jsdoc/require-param-type
+  499:1  warning  Missing JSDoc @param "params.type" description     jsdoc/require-param-description
+  499:1  warning  Missing JSDoc @param "params.type" type            jsdoc/require-param-type
+  500:1  warning  Missing JSDoc @param "params.mode" description     jsdoc/require-param-description
+  500:1  warning  Missing JSDoc @param "params.mode" type            jsdoc/require-param-type
+  521:1  warning  Missing JSDoc @param "params.subject" description  jsdoc/require-param-description
+  521:1  warning  Missing JSDoc @param "params.subject" type         jsdoc/require-param-type
+  522:1  warning  Missing JSDoc @param "params.type" description     jsdoc/require-param-description
+  522:1  warning  Missing JSDoc @param "params.type" type            jsdoc/require-param-type
+  523:1  warning  Missing JSDoc @param "params.dryRun" description   jsdoc/require-param-description
+  523:1  warning  Missing JSDoc @param "params.dryRun" type          jsdoc/require-param-type
+  545:1  warning  Missing JSDoc @param "params.subject" description  jsdoc/require-param-description
+  545:1  warning  Missing JSDoc @param "params.subject" type         jsdoc/require-param-type
+  546:1  warning  Missing JSDoc @param "params.type" description     jsdoc/require-param-description
+  546:1  warning  Missing JSDoc @param "params.type" type            jsdoc/require-param-type
+
+/home/rubenlinde/or-lanes/wt-maillinks/src/store/modules/configuration.js
+   66:1  warning  Missing JSDoc @param "configurationItem" description  jsdoc/require-param-description
+   66:1  warning  Missing JSDoc @param "configurationItem" type         jsdoc/require-param-type
+   75:1  warning  Missing JSDoc @param "configurationList" description  jsdoc/require-param-description
+   75:1  warning  Missing JSDoc @param "configurationList" type         jsdoc/require-param-type
+  109:1  warning  Missing JSDoc @param "id" description                 jsdoc/require-param-description
+  109:1  warning  Missing JSDoc @param "id" type                        jsdoc/require-param-type
+  124:1  warning  Missing JSDoc @param "configurationItem" description  jsdoc/require-param-description
+  124:1  warning  Missing JSDoc @param "configurationItem" type         jsdoc/require-param-type
+  153:1  warning  Missing JSDoc @param "configurationItem" description  jsdoc/require-param-description
+  153:1  warning  Missing JSDoc @param "configurationItem" type         jsdoc/require-param-type
+  174:1  warning  Missing JSDoc @param "configurationItem" description  jsdoc/require-param-description
+  174:1  warning  Missing JSDoc @param "configurationItem" type         jsdoc/require-param-type
+  181:1  warning  Missing JSDoc @param "configuration" description      jsdoc/require-param-description
+  181:1  warning  Missing JSDoc @param "configuration" type             jsdoc/require-param-type
+  200:1  warning  Missing JSDoc @param "file" description               jsdoc/require-param-description
+  200:1  warning  Missing JSDoc @param "file" type                      jsdoc/require-param-type
+  201:1  warning  Missing JSDoc @param "includeObjects" description     jsdoc/require-param-description
+  201:1  warning  Missing JSDoc @param "includeObjects" type            jsdoc/require-param-type
+  225:1  warning  Missing JSDoc @param "source" description             jsdoc/require-param-description
+  225:1  warning  Missing JSDoc @param "source" type                    jsdoc/require-param-type
+  226:1  warning  Missing JSDoc @param "search" description             jsdoc/require-param-description
+  226:1  warning  Missing JSDoc @param "search" type                    jsdoc/require-param-type
+  244:1  warning  Missing JSDoc @param "source" description             jsdoc/require-param-description
+  244:1  warning  Missing JSDoc @param "source" type                    jsdoc/require-param-type
+  245:1  warning  Missing JSDoc @param "params" description             jsdoc/require-param-description
+  245:1  warning  Missing JSDoc @param "params" type                    jsdoc/require-param-type
+  257:1  warning  Missing JSDoc @param "source" description             jsdoc/require-param-description
+  257:1  warning  Missing JSDoc @param "source" type                    jsdoc/require-param-type
+  258:1  warning  Missing JSDoc @param "params" description             jsdoc/require-param-description
+  258:1  warning  Missing JSDoc @param "params" type                    jsdoc/require-param-type
+  270:1  warning  Missing JSDoc @param "params" description             jsdoc/require-param-description
+  270:1  warning  Missing JSDoc @param "params" type                    jsdoc/require-param-type
+  281:1  warning  Missing JSDoc @param "params" description             jsdoc/require-param-description
+  281:1  warning  Missing JSDoc @param "params" type                    jsdoc/require-param-type
+  292:1  warning  Missing JSDoc @param "params" description             jsdoc/require-param-description
+  292:1  warning  Missing JSDoc @param "params" type                    jsdoc/require-param-type
+
+/home/rubenlinde/or-lanes/wt-maillinks/src/store/modules/navigation.js
+  41:1  warning  Missing JSDoc @param "dialog" description  jsdoc/require-param-description
+  41:1  warning  Missing JSDoc @param "dialog" type         jsdoc/require-param-type
+  48:1  warning  Missing JSDoc @param "data" description    jsdoc/require-param-description
+  48:1  warning  Missing JSDoc @param "data" type           jsdoc/require-param-type
+
+/home/rubenlinde/or-lanes/wt-maillinks/src/store/modules/organisation.js
+  221:1  warning  Missing JSDoc @param "mode" description                jsdoc/require-param-description
+  221:1  warning  Missing JSDoc @param "mode" type                       jsdoc/require-param-type
+  228:1  warning  Missing JSDoc @param "organisationItem" description    jsdoc/require-param-description
+  228:1  warning  Missing JSDoc @param "organisationItem" type           jsdoc/require-param-type
+  236:1  warning  Missing JSDoc @param "organisations" description       jsdoc/require-param-description
+  236:1  warning  Missing JSDoc @param "organisations" type              jsdoc/require-param-type
+  245:1  warning  Missing JSDoc @param "activeOrganisation" description  jsdoc/require-param-description
+  245:1  warning  Missing JSDoc @param "activeOrganisation" type         jsdoc/require-param-type
+  253:1  warning  Missing JSDoc @param "stats" description               jsdoc/require-param-description
+  253:1  warning  Missing JSDoc @param "stats" type                      jsdoc/require-param-type
+  306:1  warning  Missing JSDoc @param "uuid" description                jsdoc/require-param-description
+  306:1  warning  Missing JSDoc @param "uuid" type                       jsdoc/require-param-type
+  307:1  warning  Missing JSDoc @param "options" description             jsdoc/require-param-description
+  307:1  warning  Missing JSDoc @param "options" type                    jsdoc/require-param-type
+  328:1  warning  Missing JSDoc @param "uuid" description                jsdoc/require-param-description
+  328:1  warning  Missing JSDoc @param "uuid" type                       jsdoc/require-param-type
+  379:1  warning  Missing JSDoc @param "uuid" description                jsdoc/require-param-description
+  379:1  warning  Missing JSDoc @param "uuid" type                       jsdoc/require-param-type
+  400:1  warning  Missing JSDoc @param "organisationItem" description    jsdoc/require-param-description
+  400:1  warning  Missing JSDoc @param "organisationItem" type           jsdoc/require-param-type
+  424:1  warning  Missing JSDoc @param "organisationData" description    jsdoc/require-param-description
+  424:1  warning  Missing JSDoc @param "organisationData" type           jsdoc/require-param-type
+  449:1  warning  Missing JSDoc @param "organisationData" description    jsdoc/require-param-description
+  449:1  warning  Missing JSDoc @param "organisationData" type           jsdoc/require-param-type
+  477:1  warning  Missing JSDoc @param "organisationItem" description    jsdoc/require-param-description
+  477:1  warning  Missing JSDoc @param "organisationItem" type           jsdoc/require-param-type
+  491:1  warning  Missing JSDoc @param "organisationItem" description    jsdoc/require-param-description
+  491:1  warning  Missing JSDoc @param "organisationItem" type           jsdoc/require-param-type
+
+/home/rubenlinde/or-lanes/wt-maillinks/src/store/modules/quality.js
+  616:1  warning  Prefer a more specific type to `*`  jsdoc/reject-any-type
+
+/home/rubenlinde/or-lanes/wt-maillinks/src/store/modules/register.js
+  281:1  warning  Missing JSDoc @param "tab" description                jsdoc/require-param-description
+  281:1  warning  Missing JSDoc @param "tab" type                       jsdoc/require-param-type
+  288:1  warning  Missing JSDoc @param "mode" description               jsdoc/require-param-description
+  288:1  warning  Missing JSDoc @param "mode" type                      jsdoc/require-param-type
+  295:1  warning  Missing JSDoc @param "registerItem" description       jsdoc/require-param-description
+  295:1  warning  Missing JSDoc @param "registerItem" type              jsdoc/require-param-type
+  311:1  warning  Missing JSDoc @param "registerList" description       jsdoc/require-param-description
+  311:1  warning  Missing JSDoc @param "registerList" type              jsdoc/require-param-type
+  348:1  warning  Missing JSDoc @param "id" description                 jsdoc/require-param-description
+  348:1  warning  Missing JSDoc @param "id" type                        jsdoc/require-param-type
+  364:1  warning  Missing JSDoc @param "id" description                 jsdoc/require-param-description
+  364:1  warning  Missing JSDoc @param "id" type                        jsdoc/require-param-type
+  379:1  warning  Missing JSDoc @param "registerItem" description       jsdoc/require-param-description
+  379:1  warning  Missing JSDoc @param "registerItem" type              jsdoc/require-param-type
+  403:1  warning  Missing JSDoc @param "registerItem" description       jsdoc/require-param-description
+  403:1  warning  Missing JSDoc @param "registerItem" type              jsdoc/require-param-type
+  429:1  warning  Missing JSDoc @param "registerItem" description       jsdoc/require-param-description
+  429:1  warning  Missing JSDoc @param "registerItem" type              jsdoc/require-param-type
+  437:1  warning  Missing JSDoc @param "register" description           jsdoc/require-param-description
+  437:1  warning  Missing JSDoc @param "register" type                  jsdoc/require-param-type
+  459:1  warning  Prefer a more specific type to `Function`             jsdoc/reject-function-type
+  494:1  warning  Missing JSDoc @param "file" description               jsdoc/require-param-description
+  494:1  warning  Missing JSDoc @param "file" type                      jsdoc/require-param-type
+  495:1  warning  Missing JSDoc @param "heartbeatCallback" description  jsdoc/require-param-description
+  495:1  warning  Missing JSDoc @param "heartbeatCallback" type         jsdoc/require-param-type
+
+/home/rubenlinde/or-lanes/wt-maillinks/src/store/modules/reports.js
+  186:1  warning  Missing JSDoc @param "identifier" description  jsdoc/require-param-description
+  264:1  warning  Missing JSDoc @param "dataSource" description  jsdoc/require-param-description
+  264:1  warning  Missing JSDoc @param "dataSource" type         jsdoc/require-param-type
+  285:1  warning  Missing JSDoc @param "dataSource" description  jsdoc/require-param-description
+  285:1  warning  Missing JSDoc @param "dataSource" type         jsdoc/require-param-type
+  300:1  warning  Missing JSDoc @param "dataSource" description  jsdoc/require-param-description
+  300:1  warning  Missing JSDoc @param "dataSource" type         jsdoc/require-param-type
+
+/home/rubenlinde/or-lanes/wt-maillinks/src/store/modules/search.ts
+  26:1  warning  Missing JSDoc @param "_search" description         jsdoc/require-param-description
+  33:1  warning  Missing JSDoc @param "_searchResults" description  jsdoc/require-param-description
+
+/home/rubenlinde/or-lanes/wt-maillinks/src/store/modules/translations.js
+  116:1  warning  Missing JSDoc @param "state" description              jsdoc/require-param-description
+  121:1  warning  Missing JSDoc @param "state" description              jsdoc/require-param-description
+  220:1  warning  Missing JSDoc @param "params" description             jsdoc/require-param-description
+  221:1  warning  Missing JSDoc @param "params.query" description       jsdoc/require-param-description
+  222:1  warning  Missing JSDoc @param "params.language" description    jsdoc/require-param-description
+  223:1  warning  Missing JSDoc @param "params.status" description      jsdoc/require-param-description
+  224:1  warning  Missing JSDoc @param "params.objectUuid" description  jsdoc/require-param-description
+  225:1  warning  Missing JSDoc @param "params.limit" description       jsdoc/require-param-description
+
+/home/rubenlinde/or-lanes/wt-maillinks/src/store/modules/views.js
+  16:1  warning  Invalid JSDoc @license: "EUPL-1.2 https://joinup.ec.europa.eu/collection/eupl/eupl-text-eupl-12"; expected SPDX expression: https://spdx.org/licenses/  jsdoc/check-values
+
+/home/rubenlinde/or-lanes/wt-maillinks/src/views/Endpoint/EndpointDetails.spec.js
+  111:10  warning  The property or function OCP.Toast was deprecated in Nextcloud 19.0.0  @nextcloud/no-deprecated-globals
+  112:10  warning  The property or function OCP.Toast was deprecated in Nextcloud 19.0.0  @nextcloud/no-deprecated-globals
+  120:10  warning  The property or function OCP.Toast was deprecated in Nextcloud 19.0.0  @nextcloud/no-deprecated-globals
+  124:10  warning  The property or function OCP.Toast was deprecated in Nextcloud 19.0.0  @nextcloud/no-deprecated-globals
+  132:10  warning  The property or function OCP.Toast was deprecated in Nextcloud 19.0.0  @nextcloud/no-deprecated-globals
+
+/home/rubenlinde/or-lanes/wt-maillinks/src/views/Endpoint/EndpointDetails.vue
+  115:7  warning  The property or function OCP.Toast was deprecated in Nextcloud 19.0.0  @nextcloud/no-deprecated-globals
+  117:7  warning  The property or function OCP.Toast was deprecated in Nextcloud 19.0.0  @nextcloud/no-deprecated-globals
+  123:6  warning  The property or function OCP.Toast was deprecated in Nextcloud 19.0.0  @nextcloud/no-deprecated-globals
+
+/home/rubenlinde/or-lanes/wt-maillinks/src/views/account/sections/ActivitySection.vue
+  121:1  warning  Missing JSDoc @param "timestamp" description  jsdoc/require-param-description
+
+/home/rubenlinde/or-lanes/wt-maillinks/src/views/account/sections/NotificationsSection.vue
+  60:1  warning  Use object shorthand or index signatures instead of `Object`, e.g., `{[key: string]: string}`  jsdoc/check-types
+
+/home/rubenlinde/or-lanes/wt-maillinks/src/views/dashboard/DashboardIndex.vue
+  142:6  warning  The '<Apexchart>' component has been used, but not defined  vue/no-undef-components
+
+/home/rubenlinde/or-lanes/wt-maillinks/src/views/deleted/DeletedIndex.vue
+  455:1  warning  Unexpected inline JSDoc tag. Did you mean to use {@self}, \@self, or `@self`?  jsdoc/escape-inline-tags
+  655:1  warning  Expected @param names to be "_options". Got "options, _options"                jsdoc/check-param-names
+  656:1  warning  Missing JSDoc @param "_options" description                                    jsdoc/require-param-description
+
+/home/rubenlinde/or-lanes/wt-maillinks/src/views/entities/EntityStatsTable.vue
+  40:1  warning  Use object shorthand or index signatures instead of `Object`, e.g., `{[key: string]: string}`  jsdoc/check-types
+
+/home/rubenlinde/or-lanes/wt-maillinks/src/views/flows/FlowRunDetail.vue
+  781:3  warning  Missing JSDoc @param "panels."0"" declaration  jsdoc/require-param
+  781:3  warning  Missing JSDoc @param "panels."1"" declaration  jsdoc/require-param
+  781:3  warning  Missing JSDoc @param "panels."2"" declaration  jsdoc/require-param
+  781:3  warning  Missing JSDoc @param "panels."3"" declaration  jsdoc/require-param
+  781:3  warning  Missing JSDoc @param "panels."4"" declaration  jsdoc/require-param
+  785:1  warning  Missing @param "panels."0""                    jsdoc/check-param-names
+  785:1  warning  Missing @param "panels."1""                    jsdoc/check-param-names
+  785:1  warning  Missing @param "panels."2""                    jsdoc/check-param-names
+  785:1  warning  Missing @param "panels."3""                    jsdoc/check-param-names
+  785:1  warning  Missing @param "panels."4""                    jsdoc/check-param-names
+
+/home/rubenlinde/or-lanes/wt-maillinks/src/views/logs/SearchTrailIndex.logic.spec.js
+  253:10  warning  The property or function OC.dialogs was deprecated in Nextcloud 30.0.0  @nextcloud/no-deprecated-globals
+  272:17  warning  The property or function OC.dialogs was deprecated in Nextcloud 30.0.0  @nextcloud/no-deprecated-globals
+  284:17  warning  The property or function OC.dialogs was deprecated in Nextcloud 30.0.0  @nextcloud/no-deprecated-globals
+
+/home/rubenlinde/or-lanes/wt-maillinks/src/views/logs/SearchTrailIndex.vue
+  477:4  warning  The property or function OC.dialogs was deprecated in Nextcloud 30.0.0  @nextcloud/no-deprecated-globals
+  700:1  warning  Missing JSDoc @param "checked" description                              jsdoc/require-param-description
+  714:1  warning  Missing JSDoc @param "id" description                                   jsdoc/require-param-description
+  715:1  warning  Missing JSDoc @param "checked" description                              jsdoc/require-param-description
+
+/home/rubenlinde/or-lanes/wt-maillinks/src/views/migrationPack/MigrationPackDetail.vue
+   565:1  warning  Prefer a more specific type to `*`  jsdoc/reject-any-type
+  1178:1  warning  Prefer a more specific type to `*`  jsdoc/reject-any-type
+
+/home/rubenlinde/or-lanes/wt-maillinks/src/views/object/recordFollow.js
+  118:1  warning  Prefer a more specific type to `Function`  jsdoc/reject-function-type
+  163:1  warning  Prefer a more specific type to `Function`  jsdoc/reject-function-type
+
+/home/rubenlinde/or-lanes/wt-maillinks/src/views/object/recordPdf.js
+  42:1  warning  Prefer a more specific type to `Function`  jsdoc/reject-function-type
+  43:1  warning  Prefer a more specific type to `Function`  jsdoc/reject-function-type
+
+/home/rubenlinde/or-lanes/wt-maillinks/src/views/quality/DuplicatesIndex.vue
+  139:1  warning  Unexpected inline JSDoc tag. Did you mean to use {@spec}, \@spec, or `@spec`?  jsdoc/escape-inline-tags
+
+/home/rubenlinde/or-lanes/wt-maillinks/src/views/quality/GoldenRecordDetail.vue
+   97:1  warning  Missing JSDoc @param "entry."0"" declaration  jsdoc/require-param
+   97:1  warning  Missing JSDoc @param "entry."1"" declaration  jsdoc/require-param
+  101:1  warning  Missing @param "entry."0""                    jsdoc/check-param-names
+  101:1  warning  Missing @param "entry."1""                    jsdoc/check-param-names
+
+/home/rubenlinde/or-lanes/wt-maillinks/src/views/quality/MasterEntitiesIndex.vue
+  176:1  warning  Unexpected inline JSDoc tag. Did you mean to use {@spec}, \@spec, or `@spec`?  jsdoc/escape-inline-tags
+
+/home/rubenlinde/or-lanes/wt-maillinks/src/views/quality/MergeOperationsIndex.vue
+  193:1  warning  Unexpected inline JSDoc tag. Did you mean to use {@spec}, \@spec, or `@spec`?  jsdoc/escape-inline-tags
+
+/home/rubenlinde/or-lanes/wt-maillinks/src/views/quality/QualityIndex.vue
+  233:1  warning  Unexpected inline JSDoc tag. Did you mean to use {@spec}, \@spec, or `@spec`?  jsdoc/escape-inline-tags
+
+/home/rubenlinde/or-lanes/wt-maillinks/src/views/quality/QualityPageFrame.vue
+  41:1  warning  Unexpected inline JSDoc tag. Did you mean to use {@spec}, \@spec, or `@spec`?  jsdoc/escape-inline-tags
+
+/home/rubenlinde/or-lanes/wt-maillinks/src/views/quality/QueueHealthIndex.vue
+  155:1  warning  Unexpected inline JSDoc tag. Did you mean to use {@spec}, \@spec, or `@spec`?  jsdoc/escape-inline-tags
+
+/home/rubenlinde/or-lanes/wt-maillinks/src/views/register/RegisterApi.vue
+  139:1  warning  Prefer a more specific type to `*`  jsdoc/reject-any-type
+
+/home/rubenlinde/or-lanes/wt-maillinks/src/views/register/RegisterDetail.vue
+  212:8  warning  The '<Apexchart>' component has been used, but not defined  vue/no-undef-components
+
+/home/rubenlinde/or-lanes/wt-maillinks/src/views/register/RegisterModelDiagram.vue
+  34:12  warning  Expected a linebreak before this attribute  vue/first-attribute-linebreak
+
+/home/rubenlinde/or-lanes/wt-maillinks/src/views/register/RegistersIndex.vue
+  590:1  warning  Missing JSDoc @param "page" description      jsdoc/require-param-description
+  598:1  warning  Missing JSDoc @param "pageSize" description  jsdoc/require-param-description
+  606:1  warning  Missing JSDoc @param "ids" description       jsdoc/require-param-description
+  614:1  warning  Missing JSDoc @param "register" description  jsdoc/require-param-description
+  622:1  warning  Missing JSDoc @param "register" description  jsdoc/require-param-description
+  636:1  warning  Missing JSDoc @param "register" description  jsdoc/require-param-description
+  644:1  warning  Missing JSDoc @param "register" description  jsdoc/require-param-description
+  652:1  warning  Missing JSDoc @param "formData" description  jsdoc/require-param-description
+  665:1  warning  Missing JSDoc @param "register" description  jsdoc/require-param-description
+  674:1  warning  Missing JSDoc @param "register" description  jsdoc/require-param-description
+  697:1  warning  Missing JSDoc @param "register" description  jsdoc/require-param-description
+
+/home/rubenlinde/or-lanes/wt-maillinks/src/views/reports/ReportView.vue
+  565:1  warning  Prefer a more specific type to `*`  jsdoc/reject-any-type
+
+/home/rubenlinde/or-lanes/wt-maillinks/src/views/schema/SchemaRulesTab.vue
+  191:3  warning  Missing JSDoc @param "context."0"" declaration  jsdoc/require-param
+  191:3  warning  Missing JSDoc @param "context."1"" declaration  jsdoc/require-param
+  191:3  warning  Missing JSDoc @param "context."2"" declaration  jsdoc/require-param
+  195:1  warning  Missing @param "context."0""                    jsdoc/check-param-names
+  195:1  warning  Missing @param "context."1""                    jsdoc/check-param-names
+  195:1  warning  Missing @param "context."2""                    jsdoc/check-param-names
+
+/home/rubenlinde/or-lanes/wt-maillinks/src/views/schema/SchemasIndex.vue
+  14:8  warning  'indexPage' is defined as ref, but never used  vue/no-unused-refs
+
+/home/rubenlinde/or-lanes/wt-maillinks/src/views/search/SearchIndex.vue
+    51:1  warning  Unexpected inline JSDoc tag. Did you mean to use {@self}, \@self, or `@self`?  jsdoc/escape-inline-tags
+   493:1  warning  Missing JSDoc @param "newVal" description                                      jsdoc/require-param-description
+   620:1  warning  Prefer a more specific type to `*`                                             jsdoc/reject-any-type
+   942:1  warning  Prefer a more specific type to `*`                                             jsdoc/reject-any-type
+  1182:8  warning  'calendar' is defined as ref, but never used                                   vue/no-unused-refs
+
+/home/rubenlinde/or-lanes/wt-maillinks/src/views/settings/sections/PermissionMatrix.vue
+  373:1  warning  Missing JSDoc @param "registerId" description     jsdoc/require-param-description
+  396:1  warning  Missing JSDoc @param "register" description       jsdoc/require-param-description
+  397:1  warning  Missing JSDoc @param "action" description         jsdoc/require-param-description
+  407:1  warning  Missing JSDoc @param "schema" description         jsdoc/require-param-description
+  408:1  warning  Missing JSDoc @param "register" description       jsdoc/require-param-description
+  409:1  warning  Missing JSDoc @param "action" description         jsdoc/require-param-description
+  422:1  warning  Missing JSDoc @param "schema" description         jsdoc/require-param-description
+  423:1  warning  Missing JSDoc @param "register" description       jsdoc/require-param-description
+  435:1  warning  Missing JSDoc @param "schema" description         jsdoc/require-param-description
+  436:1  warning  Missing JSDoc @param "register" description       jsdoc/require-param-description
+  437:1  warning  Missing JSDoc @param "action" description         jsdoc/require-param-description
+  451:1  warning  Missing JSDoc @param "schema" description         jsdoc/require-param-description
+  452:1  warning  Missing JSDoc @param "register" description       jsdoc/require-param-description
+  453:1  warning  Missing JSDoc @param "action" description         jsdoc/require-param-description
+  468:1  warning  Missing JSDoc @param "groups" description         jsdoc/require-param-description
+  477:1  warning  Missing JSDoc @param "groups" description         jsdoc/require-param-description
+  487:1  warning  Missing JSDoc @param "authorization" description  jsdoc/require-param-description
+  500:1  warning  Missing JSDoc @param "register" description       jsdoc/require-param-description
+  501:1  warning  Missing JSDoc @param "enabled" description        jsdoc/require-param-description
+  529:1  warning  Missing JSDoc @param "schema" description         jsdoc/require-param-description
+  530:1  warning  Missing JSDoc @param "register" description       jsdoc/require-param-description
+  531:1  warning  Missing JSDoc @param "enabled" description        jsdoc/require-param-description
+  563:1  warning  Missing JSDoc @param "register" description       jsdoc/require-param-description
+  595:1  warning  Missing JSDoc @param "register" description       jsdoc/require-param-description
+
+/home/rubenlinde/or-lanes/wt-maillinks/src/views/settings/sections/RbacConfiguration.vue
+  185:1  warning  Missing JSDoc @param "value" description  jsdoc/require-param-description
+
+/home/rubenlinde/or-lanes/wt-maillinks/tests/Unit/Controller/fixtures/notification-history-controller-golden.json
+  521:23  error  The integer '9223372036854775807' is outside the safe integer range  json/no-unsafe-values
+  528:17  error  The integer '9223372036854775807' is outside the safe integer range  json/no-unsafe-values
+
+/home/rubenlinde/or-lanes/wt-maillinks/tests/e2e/ci/case-insensitive-ordering.spec.ts
+  23:1  error  Expected "@playwright/test" (type-external) to come before "@playwright/test" (external)  perfectionist/sort-imports
+  24:1  error  Missed spacing between "@playwright/test" and "../base-url.ts"                            perfectionist/sort-imports
+
+/home/rubenlinde/or-lanes/wt-maillinks/tests/e2e/ci/performance.spec.ts
+  10:1  error  Expected "@conduction/nextcloud-vue/testing/performance" to come before "@playwright/test"  perfectionist/sort-imports
+
+✖ 838 problems (12 errors, 826 warnings)
+  10 errors and 21 warnings potentially fixable with the `--fix` option.
+
+There are suppressions left that do not occur anymore. To resolve this, re-run the command with `--prune-suppressions` to remove unused suppressions. To ignore unused suppressions, use `--pass-on-unpruned-suppressions`.
+lint rc=2

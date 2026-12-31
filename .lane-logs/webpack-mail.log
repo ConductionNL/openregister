@@ -1,0 +1,24 @@
+Building openregister 1.0.0 
+
+assets by chunk 5.91 MiB (id hint: vendors)
+  assets by status [1m[33m3.26 MiB[39m[22m [1m[33m[big][39m[22m
+    asset [1m[33mopenregister-vendors-node_modules_conduction_nextcloud-vue_dist_esm_integrations_builtin_index_js-node_mod-b4ce84.js?v=4fb9e58cb11b77a0f761[39m[22m [1m[33m1.42 MiB[39m[22m [1m[32m[emitted][39m[22m [1m[32m[immutable][39m[22m [1m[32m[minimized][39m[22m [1m[33m[big][39m[22m (id hint: vendors)
+    asset [1m[33mopenregister-vendors-node_modules_conduction_nextcloud-vue_dist_esm_components_CnNoteBody_CnNoteBody_vue_j-0172ed.js?v=dc94476e0789228ac25e[39m[22m [1m[33m972 KiB[39m[22m [1m[32m[emitted][39m[22m [1m[32m[immutable][39m[22m [1m[32m[minimized][39m[22m [1m[33m[big][39m[22m (id hint: vendors)
+    asset [1m[33mopenregister-vendors-node_modules_conduction_nextcloud-vue_dist_esm_components_CnObjectSidebar_CnFilesTab_-913cd1.js?v=d1ba661fd0d30cca2844[39m[22m [1m[33m326 KiB[39m[22m [1m[32m[emitted][39m[22m [1m[32m[immutable][39m[22m [1m[32m[minimized][39m[22m [1m[33m[big][39m[22m (id hint: vendors)
+    asset [1m[33mopenregister-vendors-node_modules_conduction_nextcloud-vue_dist_esm_composables_useLook_js.js?v=040683c9ff402416c2a9[39m[22m [1m[33m309 KiB[39m[22m [1m[32m[emitted][39m[22m [1m[32m[immutable][39m[22m [1m[32m[minimized][39m[22m [1m[33m[big][39m[22m (id hint: vendors)
+    asset [1m[33mopenregister-vendors-node_modules_conduction_nextcloud-vue_dist_esm_node_modules_nextcloud_dialogs_dist_ch-9b841c.js?v=656d0664a379016a2e3b[39m[22m [1m[33m284 KiB[39m[22m [1m[32m[emitted][39m[22m [1m[32m[immutable][39m[22m [1m[32m[minimized][39m[22m [1m[33m[big][39m[22m (id hint: vendors)
+  + 88 assets
++ 144 assets
+Entrypoint [1mmailSidebar[39m[22m 155 KiB = [1m[32mopenregister-vendors-node_modules_vue_runtime-dom_dist_runtime-dom_esm-bundler_js-node_modules_nextcloud_l-985dea.js?v=a38568e575f185ab762f[39m[22m 131 KiB [1m[32mopenregister-mail-sidebar.js[39m[22m 24.8 KiB
+
+[1m[33mWARNING[39m[22m in [1masset size limit: The following asset(s) exceed the recommended size limit (244 KiB).
+This can impact web performance.
+Assets: 
+  openregister-vendors-node_modules_conduction_nextcloud-vue_dist_esm_components_CnObjectSidebar_CnFilesTab_-913cd1.js?v=d1ba661fd0d30cca2844 (326 KiB)
+  openregister-vendors-node_modules_conduction_nextcloud-vue_dist_esm_composables_useLook_js.js?v=040683c9ff402416c2a9 (309 KiB)
+  openregister-vendors-node_modules_conduction_nextcloud-vue_dist_esm_node_modules_nextcloud_dialogs_dist_ch-9b841c.js?v=656d0664a379016a2e3b (284 KiB)
+  openregister-vendors-node_modules_conduction_nextcloud-vue_dist_esm_components_CnNoteBody_CnNoteBody_vue_j-0172ed.js?v=dc94476e0789228ac25e (972 KiB)
+  openregister-vendors-node_modules_conduction_nextcloud-vue_dist_esm_integrations_builtin_index_js-node_mod-b4ce84.js?v=4fb9e58cb11b77a0f761 (1.42 MiB)[39m[22m
+
+webpack 5.109.2 compiled with [1m[33m1 warning[39m[22m in 25355 ms
+rc=0

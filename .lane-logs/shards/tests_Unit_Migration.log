@@ -1,0 +1,13 @@
+[openregister/tests/bootstrap] No installed Nextcloud root in scope (a bare source tree does not count); running with composer autoload only.
+  Set OPENREGISTER_TEST_NC_ROOT to an installed Nextcloud root if you need integration/DB tests.
+PHPUnit 10.5.63 by Sebastian Bergmann and contributors.
+
+Runtime:       PHP 8.4.28
+Configuration: /home/rubenlinde/or-lanes/wt-maillinks/phpunit.xml
+
+
+ReservedColumnNamesTest word lists - online: mariadb-10.5, mariadb-10.6, mariadb-10.11, mariadb-11.3, mariadb-11.4, mariadb-11.8, mysql-8.0, mysql-8.4, mariadb-main, mysql-trunk
+Time: 00:17.151, Memory: 42.00 MB
+
+OK (262 tests, 903 assertions)
+rc=0

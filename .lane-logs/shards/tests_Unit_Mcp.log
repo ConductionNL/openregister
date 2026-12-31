@@ -1,0 +1,11 @@
+[openregister/tests/bootstrap] No installed Nextcloud root in scope (a bare source tree does not count); running with composer autoload only.
+  Set OPENREGISTER_TEST_NC_ROOT to an installed Nextcloud root if you need integration/DB tests.
+PHPUnit 10.5.63 by Sebastian Bergmann and contributors.
+
+Runtime:       PHP 8.4.28
+Configuration: /home/rubenlinde/or-lanes/wt-maillinks/phpunit.xml
+
+Time: 00:02.119, Memory: 50.00 MB
+
+OK (505 tests, 1277 assertions)
+rc=0

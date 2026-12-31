@@ -1,0 +1,1937 @@
+[openregister/tests/bootstrap] No installed Nextcloud root in scope (a bare source tree does not count); running with composer autoload only.
+  Set OPENREGISTER_TEST_NC_ROOT to an installed Nextcloud root if you need integration/DB tests.
+PHPUnit 10.5.63 by Sebastian Bergmann and contributors.
+
+Runtime:       PHP 8.4.28
+Configuration: /home/rubenlinde/or-lanes/wt-maillinks/phpunit.xml
+
+
+[ADR-013] functional view: exposed 78539 of 516233 LOC, violation degree 0.0052; budget 11000 LOC / 0.0000; recorded 142338 LOC / 0.1967; mode report
+Time: 54:25.921, Memory: 283.50 MB
+
+There were 2 failures:
+
+1) OCA\OpenRegister\Tests\Unit\Architecture\ComponentDefinitionTest::testEveryFileHasACsvRowAndTheYamlAgrees
+lib/Listener/MailMessageLinksListener.php has no row: add the row `Listener/MailMessageLinksListener.php,,Listener,,,,,<component>` to scripts/component-map.csv
+lib/Service/EmailLinkReconciler.php has no row: add the row `Service/EmailLinkReconciler.php,,Service,,,,,<component>` to scripts/component-map.csv
+Failed asserting that two arrays are identical.
+--- Expected
++++ Actual
+@@ @@
+-Array &0 []
++Array &0 [
++    0 => 'lib/Listener/MailMessageLinksListener.php has no row: add the row `Listener/MailMessageLinksListener.php,,Listener,,,,,<component>` to scripts/component-map.csv',
++    1 => 'lib/Service/EmailLinkReconciler.php has no row: add the row `Service/EmailLinkReconciler.php,,Service,,,,,<component>` to scripts/component-map.csv',
++]
+
+/home/rubenlinde/or-lanes/wt-maillinks/tests/Unit/Architecture/ComponentDefinitionTest.php:291
+
+2) OCA\OpenRegister\Tests\Unit\Architecture\ComponentDefinitionTest::testYamlIsTheGeneratorsOutput
+stale row (no such file under lib/; remove the row when convenient): AppHost/Scheduling/ScheduleActionAllowList.php
+stale row (no such file under lib/; remove the row when convenient): AppHost/Scheduling/ScheduleReconciler.php
+stale row (no such file under lib/; remove the row when convenient): Controller/FileExtractionController.php
+stale row (no such file under lib/; remove the row when convenient): Controller/FileTextController.php
+stale row (no such file under lib/; remove the row when convenient): Controller/Support/EdepotSettingsPlatform.php
+stale row (no such file under lib/; remove the row when convenient): Controller/Support/FileExtractionControllerServices.php
+stale row (no such file under lib/; remove the row when convenient): Controller/Support/FileExtractionDomain.php
+stale row (no such file under lib/; remove the row when convenient): Controller/Support/FileExtractionListing.php
+stale row (no such file under lib/; remove the row when convenient): Controller/Support/FileExtractionMappers.php
+stale row (no such file under lib/; remove the row when convenient): Controller/Support/FileExtractionPlatform.php
+stale row (no such file under lib/; remove the row when convenient): Controller/Support/FileTextControllerServices.php
+stale row (no such file under lib/; remove the row when convenient): Controller/Support/FileTextDomain.php
+stale row (no such file under lib/; remove the row when convenient): Controller/Support/FileTextMappers.php
+stale row (no such file under lib/; remove the row when convenient): Controller/Support/FileTextPlatform.php
+stale row (no such file under lib/; remove the row when convenient): Db/ListQuery.php
+stale row (no such file under lib/; remove the row when convenient): Mcp/Service/ChatMessageRequest.php
+stale row (no such file under lib/; remove the row when convenient): Repair/TaskFixtureMappers.php
+stale row (no such file under lib/; remove the row when convenient): Search/Service/Vectorization/Strategies/VectorizationStrategyInterface.php
+stale row (no such file under lib/; remove the row when convenient): Service/Configuration/GitHubFileLocation.php
+stale row (no such file under lib/; remove the row when convenient): Service/Integration/TimeProvider.php
+stale row (no such file under lib/; remove the row when convenient): Service/Object/PerformanceHandler.php
+stale row (no such file under lib/; remove the row when convenient): Service/Object/SaveObjects/RelationScan.php
+stale row (no such file under lib/; remove the row when convenient): Support/PermissionBit.php
+no component for lib/Listener/MailMessageLinksListener.php: add the row `Listener/MailMessageLinksListener.php,,Listener,,,,,<component>` to scripts/component-map.csv
+no component for lib/Service/EmailLinkReconciler.php: add the row `Service/EmailLinkReconciler.php,,Service,,,,,<component>` to scripts/component-map.csv
+Failed asserting that 1 is identical to 0.
+
+/home/rubenlinde/or-lanes/wt-maillinks/tests/Unit/Architecture/ComponentDefinitionTest.php:308
+
+--
+
+1 test triggered 234 PHP warnings:
+
+1) /home/rubenlinde/or-lanes/wt-maillinks/vendor/composer/ClassLoader.php:576
+include(/home/rubenlinde/or-lanes/wt-maillinks/vendor/composer/../../lib/BackgroundJob/ChunkVectorizationBatch.php): Failed to open stream: No such file or directory
+
+Triggered by:
+
+* OCA\OpenRegister\Tests\Unit\Architecture\ClassAliasStubTest::testEveryOldNameResolvesInTests
+  /home/rubenlinde/or-lanes/wt-maillinks/tests/Unit/Architecture/ClassAliasStubTest.php:112
+
+2) /home/rubenlinde/or-lanes/wt-maillinks/vendor/composer/ClassLoader.php:576
+include(): Failed opening '/home/rubenlinde/or-lanes/wt-maillinks/vendor/composer/../../lib/BackgroundJob/ChunkVectorizationBatch.php' for inclusion (include_path='.:/usr/share/php')
+
+Triggered by:
+
+* OCA\OpenRegister\Tests\Unit\Architecture\ClassAliasStubTest::testEveryOldNameResolvesInTests
+  /home/rubenlinde/or-lanes/wt-maillinks/tests/Unit/Architecture/ClassAliasStubTest.php:112
+
+3) /home/rubenlinde/or-lanes/wt-maillinks/vendor/composer/ClassLoader.php:576
+include(/home/rubenlinde/or-lanes/wt-maillinks/vendor/composer/../../lib/BackgroundJob/ChunkVectorizationJob.php): Failed to open stream: No such file or directory
+
+Triggered by:
+
+* OCA\OpenRegister\Tests\Unit\Architecture\ClassAliasStubTest::testEveryOldNameResolvesInTests
+  /home/rubenlinde/or-lanes/wt-maillinks/tests/Unit/Architecture/ClassAliasStubTest.php:112
+
+4) /home/rubenlinde/or-lanes/wt-maillinks/vendor/composer/ClassLoader.php:576
+include(): Failed opening '/home/rubenlinde/or-lanes/wt-maillinks/vendor/composer/../../lib/BackgroundJob/ChunkVectorizationJob.php' for inclusion (include_path='.:/usr/share/php')
+
+Triggered by:
+
+* OCA\OpenRegister\Tests\Unit\Architecture\ClassAliasStubTest::testEveryOldNameResolvesInTests
+  /home/rubenlinde/or-lanes/wt-maillinks/tests/Unit/Architecture/ClassAliasStubTest.php:112
+
+5) /home/rubenlinde/or-lanes/wt-maillinks/vendor/composer/ClassLoader.php:576
+include(/home/rubenlinde/or-lanes/wt-maillinks/vendor/composer/../../lib/BackgroundJob/CronFileTextExtractionJob.php): Failed to open stream: No such file or directory
+
+Triggered by:
+
+* OCA\OpenRegister\Tests\Unit\Architecture\ClassAliasStubTest::testEveryOldNameResolvesInTests
+  /home/rubenlinde/or-lanes/wt-maillinks/tests/Unit/Architecture/ClassAliasStubTest.php:112
+
+6) /home/rubenlinde/or-lanes/wt-maillinks/vendor/composer/ClassLoader.php:576
+include(): Failed opening '/home/rubenlinde/or-lanes/wt-maillinks/vendor/composer/../../lib/BackgroundJob/CronFileTextExtractionJob.php' for inclusion (include_path='.:/usr/share/php')
+
+Triggered by:
+
+* OCA\OpenRegister\Tests\Unit\Architecture\ClassAliasStubTest::testEveryOldNameResolvesInTests
+  /home/rubenlinde/or-lanes/wt-maillinks/tests/Unit/Architecture/ClassAliasStubTest.php:112
+
+7) /home/rubenlinde/or-lanes/wt-maillinks/vendor/composer/ClassLoader.php:576
+include(/home/rubenlinde/or-lanes/wt-maillinks/vendor/composer/../../lib/Command/MoveObjectFilesCommand.php): Failed to open stream: No such file or directory
+
+Triggered by:
+
+* OCA\OpenRegister\Tests\Unit\Architecture\ClassAliasStubTest::testEveryOldNameResolvesInTests
+  /home/rubenlinde/or-lanes/wt-maillinks/tests/Unit/Architecture/ClassAliasStubTest.php:112
+
+8) /home/rubenlinde/or-lanes/wt-maillinks/vendor/composer/ClassLoader.php:576
+include(): Failed opening '/home/rubenlinde/or-lanes/wt-maillinks/vendor/composer/../../lib/Command/MoveObjectFilesCommand.php' for inclusion (include_path='.:/usr/share/php')
+
+Triggered by:
+
+* OCA\OpenRegister\Tests\Unit\Architecture\ClassAliasStubTest::testEveryOldNameResolvesInTests
+  /home/rubenlinde/or-lanes/wt-maillinks/tests/Unit/Architecture/ClassAliasStubTest.php:112
+
+9) /home/rubenlinde/or-lanes/wt-maillinks/vendor/composer/ClassLoader.php:576
+include(/home/rubenlinde/or-lanes/wt-maillinks/vendor/composer/../../lib/Controller/FileSearchController.php): Failed to open stream: No such file or directory
+
+Triggered by:
+
+* OCA\OpenRegister\Tests\Unit\Architecture\ClassAliasStubTest::testEveryOldNameResolvesInTests
+  /home/rubenlinde/or-lanes/wt-maillinks/tests/Unit/Architecture/ClassAliasStubTest.php:112
+
+10) /home/rubenlinde/or-lanes/wt-maillinks/vendor/composer/ClassLoader.php:576
+include(): Failed opening '/home/rubenlinde/or-lanes/wt-maillinks/vendor/composer/../../lib/Controller/FileSearchController.php' for inclusion (include_path='.:/usr/share/php')
+
+Triggered by:
+
+* OCA\OpenRegister\Tests\Unit\Architecture\ClassAliasStubTest::testEveryOldNameResolvesInTests
+  /home/rubenlinde/or-lanes/wt-maillinks/tests/Unit/Architecture/ClassAliasStubTest.php:112
+
+11) /home/rubenlinde/or-lanes/wt-maillinks/vendor/composer/ClassLoader.php:576
+include(/home/rubenlinde/or-lanes/wt-maillinks/vendor/composer/../../lib/Controller/FileSidebarController.php): Failed to open stream: No such file or directory
+
+Triggered by:
+
+* OCA\OpenRegister\Tests\Unit\Architecture\ClassAliasStubTest::testEveryOldNameResolvesInTests
+  /home/rubenlinde/or-lanes/wt-maillinks/tests/Unit/Architecture/ClassAliasStubTest.php:112
+
+12) /home/rubenlinde/or-lanes/wt-maillinks/vendor/composer/ClassLoader.php:576
+include(): Failed opening '/home/rubenlinde/or-lanes/wt-maillinks/vendor/composer/../../lib/Controller/FileSidebarController.php' for inclusion (include_path='.:/usr/share/php')
+
+Triggered by:
+
+* OCA\OpenRegister\Tests\Unit\Architecture\ClassAliasStubTest::testEveryOldNameResolvesInTests
+  /home/rubenlinde/or-lanes/wt-maillinks/tests/Unit/Architecture/ClassAliasStubTest.php:112
+
+13) /home/rubenlinde/or-lanes/wt-maillinks/vendor/composer/ClassLoader.php:576
+include(/home/rubenlinde/or-lanes/wt-maillinks/vendor/composer/../../lib/Controller/FilesController.php): Failed to open stream: No such file or directory
+
+Triggered by:
+
+* OCA\OpenRegister\Tests\Unit\Architecture\ClassAliasStubTest::testEveryOldNameResolvesInTests
+  /home/rubenlinde/or-lanes/wt-maillinks/tests/Unit/Architecture/ClassAliasStubTest.php:112
+
+14) /home/rubenlinde/or-lanes/wt-maillinks/vendor/composer/ClassLoader.php:576
+include(): Failed opening '/home/rubenlinde/or-lanes/wt-maillinks/vendor/composer/../../lib/Controller/FilesController.php' for inclusion (include_path='.:/usr/share/php')
+
+Triggered by:
+
+* OCA\OpenRegister\Tests\Unit\Architecture\ClassAliasStubTest::testEveryOldNameResolvesInTests
+  /home/rubenlinde/or-lanes/wt-maillinks/tests/Unit/Architecture/ClassAliasStubTest.php:112
+
+15) /home/rubenlinde/or-lanes/wt-maillinks/vendor/composer/ClassLoader.php:576
+include(/home/rubenlinde/or-lanes/wt-maillinks/vendor/composer/../../lib/Controller/ObjectFolderController.php): Failed to open stream: No such file or directory
+
+Triggered by:
+
+* OCA\OpenRegister\Tests\Unit\Architecture\ClassAliasStubTest::testEveryOldNameResolvesInTests
+  /home/rubenlinde/or-lanes/wt-maillinks/tests/Unit/Architecture/ClassAliasStubTest.php:112
+
+16) /home/rubenlinde/or-lanes/wt-maillinks/vendor/composer/ClassLoader.php:576
+include(): Failed opening '/home/rubenlinde/or-lanes/wt-maillinks/vendor/composer/../../lib/Controller/ObjectFolderController.php' for inclusion (include_path='.:/usr/share/php')
+
+Triggered by:
+
+* OCA\OpenRegister\Tests\Unit\Architecture\ClassAliasStubTest::testEveryOldNameResolvesInTests
+  /home/rubenlinde/or-lanes/wt-maillinks/tests/Unit/Architecture/ClassAliasStubTest.php:112
+
+17) /home/rubenlinde/or-lanes/wt-maillinks/vendor/composer/ClassLoader.php:576
+include(/home/rubenlinde/or-lanes/wt-maillinks/vendor/composer/../../lib/Controller/Settings/FileSettingsController.php): Failed to open stream: No such file or directory
+
+Triggered by:
+
+* OCA\OpenRegister\Tests\Unit\Architecture\ClassAliasStubTest::testEveryOldNameResolvesInTests
+  /home/rubenlinde/or-lanes/wt-maillinks/tests/Unit/Architecture/ClassAliasStubTest.php:112
+
+18) /home/rubenlinde/or-lanes/wt-maillinks/vendor/composer/ClassLoader.php:576
+include(): Failed opening '/home/rubenlinde/or-lanes/wt-maillinks/vendor/composer/../../lib/Controller/Settings/FileSettingsController.php' for inclusion (include_path='.:/usr/share/php')
+
+Triggered by:
+
+* OCA\OpenRegister\Tests\Unit\Architecture\ClassAliasStubTest::testEveryOldNameResolvesInTests
+  /home/rubenlinde/or-lanes/wt-maillinks/tests/Unit/Architecture/ClassAliasStubTest.php:112
+
+19) /home/rubenlinde/or-lanes/wt-maillinks/vendor/composer/ClassLoader.php:576
+include(/home/rubenlinde/or-lanes/wt-maillinks/vendor/composer/../../lib/Controller/Support/FileEditing.php): Failed to open stream: No such file or directory
+
+Triggered by:
+
+* OCA\OpenRegister\Tests\Unit\Architecture\ClassAliasStubTest::testEveryOldNameResolvesInTests
+  /home/rubenlinde/or-lanes/wt-maillinks/tests/Unit/Architecture/ClassAliasStubTest.php:112
+
+20) /home/rubenlinde/or-lanes/wt-maillinks/vendor/composer/ClassLoader.php:576
+include(): Failed opening '/home/rubenlinde/or-lanes/wt-maillinks/vendor/composer/../../lib/Controller/Support/FileEditing.php' for inclusion (include_path='.:/usr/share/php')
+
+Triggered by:
+
+* OCA\OpenRegister\Tests\Unit\Architecture\ClassAliasStubTest::testEveryOldNameResolvesInTests
+  /home/rubenlinde/or-lanes/wt-maillinks/tests/Unit/Architecture/ClassAliasStubTest.php:112
+
+21) /home/rubenlinde/or-lanes/wt-maillinks/vendor/composer/ClassLoader.php:576
+include(/home/rubenlinde/or-lanes/wt-maillinks/vendor/composer/../../lib/Controller/Support/FileGuards.php): Failed to open stream: No such file or directory
+
+Triggered by:
+
+* OCA\OpenRegister\Tests\Unit\Architecture\ClassAliasStubTest::testEveryOldNameResolvesInTests
+  /home/rubenlinde/or-lanes/wt-maillinks/tests/Unit/Architecture/ClassAliasStubTest.php:112
+
+22) /home/rubenlinde/or-lanes/wt-maillinks/vendor/composer/ClassLoader.php:576
+include(): Failed opening '/home/rubenlinde/or-lanes/wt-maillinks/vendor/composer/../../lib/Controller/Support/FileGuards.php' for inclusion (include_path='.:/usr/share/php')
+
+Triggered by:
+
+* OCA\OpenRegister\Tests\Unit\Architecture\ClassAliasStubTest::testEveryOldNameResolvesInTests
+  /home/rubenlinde/or-lanes/wt-maillinks/tests/Unit/Architecture/ClassAliasStubTest.php:112
+
+23) /home/rubenlinde/or-lanes/wt-maillinks/vendor/composer/ClassLoader.php:576
+include(/home/rubenlinde/or-lanes/wt-maillinks/vendor/composer/../../lib/Controller/Support/FilePlatform.php): Failed to open stream: No such file or directory
+
+Triggered by:
+
+* OCA\OpenRegister\Tests\Unit\Architecture\ClassAliasStubTest::testEveryOldNameResolvesInTests
+  /home/rubenlinde/or-lanes/wt-maillinks/tests/Unit/Architecture/ClassAliasStubTest.php:112
+
+24) /home/rubenlinde/or-lanes/wt-maillinks/vendor/composer/ClassLoader.php:576
+include(): Failed opening '/home/rubenlinde/or-lanes/wt-maillinks/vendor/composer/../../lib/Controller/Support/FilePlatform.php' for inclusion (include_path='.:/usr/share/php')
+
+Triggered by:
+
+* OCA\OpenRegister\Tests\Unit\Architecture\ClassAliasStubTest::testEveryOldNameResolvesInTests
+  /home/rubenlinde/or-lanes/wt-maillinks/tests/Unit/Architecture/ClassAliasStubTest.php:112
+
+25) /home/rubenlinde/or-lanes/wt-maillinks/vendor/composer/ClassLoader.php:576
+include(/home/rubenlinde/or-lanes/wt-maillinks/vendor/composer/../../lib/Controller/Support/FileStore.php): Failed to open stream: No such file or directory
+
+Triggered by:
+
+* OCA\OpenRegister\Tests\Unit\Architecture\ClassAliasStubTest::testEveryOldNameResolvesInTests
+  /home/rubenlinde/or-lanes/wt-maillinks/tests/Unit/Architecture/ClassAliasStubTest.php:112
+
+26) /home/rubenlinde/or-lanes/wt-maillinks/vendor/composer/ClassLoader.php:576
+include(): Failed opening '/home/rubenlinde/or-lanes/wt-maillinks/vendor/composer/../../lib/Controller/Support/FileStore.php' for inclusion (include_path='.:/usr/share/php')
+
+Triggered by:
+
+* OCA\OpenRegister\Tests\Unit\Architecture\ClassAliasStubTest::testEveryOldNameResolvesInTests
+  /home/rubenlinde/or-lanes/wt-maillinks/tests/Unit/Architecture/ClassAliasStubTest.php:112
+
+27) /home/rubenlinde/or-lanes/wt-maillinks/vendor/composer/ClassLoader.php:576
+include(/home/rubenlinde/or-lanes/wt-maillinks/vendor/composer/../../lib/Controller/Support/FileTransfer.php): Failed to open stream: No such file or directory
+
+Triggered by:
+
+* OCA\OpenRegister\Tests\Unit\Architecture\ClassAliasStubTest::testEveryOldNameResolvesInTests
+  /home/rubenlinde/or-lanes/wt-maillinks/tests/Unit/Architecture/ClassAliasStubTest.php:112
+
+28) /home/rubenlinde/or-lanes/wt-maillinks/vendor/composer/ClassLoader.php:576
+include(): Failed opening '/home/rubenlinde/or-lanes/wt-maillinks/vendor/composer/../../lib/Controller/Support/FileTransfer.php' for inclusion (include_path='.:/usr/share/php')
+
+Triggered by:
+
+* OCA\OpenRegister\Tests\Unit\Architecture\ClassAliasStubTest::testEveryOldNameResolvesInTests
+  /home/rubenlinde/or-lanes/wt-maillinks/tests/Unit/Architecture/ClassAliasStubTest.php:112
+
+29) /home/rubenlinde/or-lanes/wt-maillinks/vendor/composer/ClassLoader.php:576
+include(/home/rubenlinde/or-lanes/wt-maillinks/vendor/composer/../../lib/Controller/Support/FilesControllerServices.php): Failed to open stream: No such file or directory
+
+Triggered by:
+
+* OCA\OpenRegister\Tests\Unit\Architecture\ClassAliasStubTest::testEveryOldNameResolvesInTests
+  /home/rubenlinde/or-lanes/wt-maillinks/tests/Unit/Architecture/ClassAliasStubTest.php:112
+
+30) /home/rubenlinde/or-lanes/wt-maillinks/vendor/composer/ClassLoader.php:576
+include(): Failed opening '/home/rubenlinde/or-lanes/wt-maillinks/vendor/composer/../../lib/Controller/Support/FilesControllerServices.php' for inclusion (include_path='.:/usr/share/php')
+
+Triggered by:
+
+* OCA\OpenRegister\Tests\Unit\Architecture\ClassAliasStubTest::testEveryOldNameResolvesInTests
+  /home/rubenlinde/or-lanes/wt-maillinks/tests/Unit/Architecture/ClassAliasStubTest.php:112
+
+31) /home/rubenlinde/or-lanes/wt-maillinks/vendor/composer/ClassLoader.php:576
+include(/home/rubenlinde/or-lanes/wt-maillinks/vendor/composer/../../lib/Controller/Support/ObjectFolderControllerServices.php): Failed to open stream: No such file or directory
+
+Triggered by:
+
+* OCA\OpenRegister\Tests\Unit\Architecture\ClassAliasStubTest::testEveryOldNameResolvesInTests
+  /home/rubenlinde/or-lanes/wt-maillinks/tests/Unit/Architecture/ClassAliasStubTest.php:112
+
+32) /home/rubenlinde/or-lanes/wt-maillinks/vendor/composer/ClassLoader.php:576
+include(): Failed opening '/home/rubenlinde/or-lanes/wt-maillinks/vendor/composer/../../lib/Controller/Support/ObjectFolderControllerServices.php' for inclusion (include_path='.:/usr/share/php')
+
+Triggered by:
+
+* OCA\OpenRegister\Tests\Unit\Architecture\ClassAliasStubTest::testEveryOldNameResolvesInTests
+  /home/rubenlinde/or-lanes/wt-maillinks/tests/Unit/Architecture/ClassAliasStubTest.php:112
+
+33) /home/rubenlinde/or-lanes/wt-maillinks/vendor/composer/ClassLoader.php:576
+include(/home/rubenlinde/or-lanes/wt-maillinks/vendor/composer/../../lib/Db/AnonymisationLog.php): Failed to open stream: No such file or directory
+
+Triggered by:
+
+* OCA\OpenRegister\Tests\Unit\Architecture\ClassAliasStubTest::testEveryOldNameResolvesInTests
+  /home/rubenlinde/or-lanes/wt-maillinks/tests/Unit/Architecture/ClassAliasStubTest.php:112
+
+34) /home/rubenlinde/or-lanes/wt-maillinks/vendor/composer/ClassLoader.php:576
+include(): Failed opening '/home/rubenlinde/or-lanes/wt-maillinks/vendor/composer/../../lib/Db/AnonymisationLog.php' for inclusion (include_path='.:/usr/share/php')
+
+Triggered by:
+
+* OCA\OpenRegister\Tests\Unit\Architecture\ClassAliasStubTest::testEveryOldNameResolvesInTests
+  /home/rubenlinde/or-lanes/wt-maillinks/tests/Unit/Architecture/ClassAliasStubTest.php:112
+
+35) /home/rubenlinde/or-lanes/wt-maillinks/vendor/composer/ClassLoader.php:576
+include(/home/rubenlinde/or-lanes/wt-maillinks/vendor/composer/../../lib/Db/AnonymisationLogMapper.php): Failed to open stream: No such file or directory
+
+Triggered by:
+
+* OCA\OpenRegister\Tests\Unit\Architecture\ClassAliasStubTest::testEveryOldNameResolvesInTests
+  /home/rubenlinde/or-lanes/wt-maillinks/tests/Unit/Architecture/ClassAliasStubTest.php:112
+
+36) /home/rubenlinde/or-lanes/wt-maillinks/vendor/composer/ClassLoader.php:576
+include(): Failed opening '/home/rubenlinde/or-lanes/wt-maillinks/vendor/composer/../../lib/Db/AnonymisationLogMapper.php' for inclusion (include_path='.:/usr/share/php')
+
+Triggered by:
+
+* OCA\OpenRegister\Tests\Unit\Architecture\ClassAliasStubTest::testEveryOldNameResolvesInTests
+  /home/rubenlinde/or-lanes/wt-maillinks/tests/Unit/Architecture/ClassAliasStubTest.php:112
+
+37) /home/rubenlinde/or-lanes/wt-maillinks/vendor/composer/ClassLoader.php:576
+include(/home/rubenlinde/or-lanes/wt-maillinks/vendor/composer/../../lib/Db/DetectionMethod.php): Failed to open stream: No such file or directory
+
+Triggered by:
+
+* OCA\OpenRegister\Tests\Unit\Architecture\ClassAliasStubTest::testEveryOldNameResolvesInTests
+  /home/rubenlinde/or-lanes/wt-maillinks/tests/Unit/Architecture/ClassAliasStubTest.php:112
+
+38) /home/rubenlinde/or-lanes/wt-maillinks/vendor/composer/ClassLoader.php:576
+include(): Failed opening '/home/rubenlinde/or-lanes/wt-maillinks/vendor/composer/../../lib/Db/DetectionMethod.php' for inclusion (include_path='.:/usr/share/php')
+
+Triggered by:
+
+* OCA\OpenRegister\Tests\Unit\Architecture\ClassAliasStubTest::testEveryOldNameResolvesInTests
+  /home/rubenlinde/or-lanes/wt-maillinks/tests/Unit/Architecture/ClassAliasStubTest.php:112
+
+39) /home/rubenlinde/or-lanes/wt-maillinks/vendor/composer/ClassLoader.php:576
+include(/home/rubenlinde/or-lanes/wt-maillinks/vendor/composer/../../lib/Db/EntityRelationMapperInterface.php): Failed to open stream: No such file or directory
+
+Triggered by:
+
+* OCA\OpenRegister\Tests\Unit\Architecture\ClassAliasStubTest::testEveryOldNameResolvesInTests
+  /home/rubenlinde/or-lanes/wt-maillinks/tests/Unit/Architecture/ClassAliasStubTest.php:112
+
+40) /home/rubenlinde/or-lanes/wt-maillinks/vendor/composer/ClassLoader.php:576
+include(): Failed opening '/home/rubenlinde/or-lanes/wt-maillinks/vendor/composer/../../lib/Db/EntityRelationMapperInterface.php' for inclusion (include_path='.:/usr/share/php')
+
+Triggered by:
+
+* OCA\OpenRegister\Tests\Unit\Architecture\ClassAliasStubTest::testEveryOldNameResolvesInTests
+  /home/rubenlinde/or-lanes/wt-maillinks/tests/Unit/Architecture/ClassAliasStubTest.php:112
+
+41) /home/rubenlinde/or-lanes/wt-maillinks/vendor/composer/ClassLoader.php:576
+include(/home/rubenlinde/or-lanes/wt-maillinks/vendor/composer/../../lib/Db/File.php): Failed to open stream: No such file or directory
+
+Triggered by:
+
+* OCA\OpenRegister\Tests\Unit\Architecture\ClassAliasStubTest::testEveryOldNameResolvesInTests
+  /home/rubenlinde/or-lanes/wt-maillinks/tests/Unit/Architecture/ClassAliasStubTest.php:112
+
+42) /home/rubenlinde/or-lanes/wt-maillinks/vendor/composer/ClassLoader.php:576
+include(): Failed opening '/home/rubenlinde/or-lanes/wt-maillinks/vendor/composer/../../lib/Db/File.php' for inclusion (include_path='.:/usr/share/php')
+
+Triggered by:
+
+* OCA\OpenRegister\Tests\Unit\Architecture\ClassAliasStubTest::testEveryOldNameResolvesInTests
+  /home/rubenlinde/or-lanes/wt-maillinks/tests/Unit/Architecture/ClassAliasStubTest.php:112
+
+43) /home/rubenlinde/or-lanes/wt-maillinks/vendor/composer/ClassLoader.php:576
+include(/home/rubenlinde/or-lanes/wt-maillinks/vendor/composer/../../lib/Db/FileMapperInterface.php): Failed to open stream: No such file or directory
+
+Triggered by:
+
+* OCA\OpenRegister\Tests\Unit\Architecture\ClassAliasStubTest::testEveryOldNameResolvesInTests
+  /home/rubenlinde/or-lanes/wt-maillinks/tests/Unit/Architecture/ClassAliasStubTest.php:112
+
+44) /home/rubenlinde/or-lanes/wt-maillinks/vendor/composer/ClassLoader.php:576
+include(): Failed opening '/home/rubenlinde/or-lanes/wt-maillinks/vendor/composer/../../lib/Db/FileMapperInterface.php' for inclusion (include_path='.:/usr/share/php')
+
+Triggered by:
+
+* OCA\OpenRegister\Tests\Unit\Architecture\ClassAliasStubTest::testEveryOldNameResolvesInTests
+  /home/rubenlinde/or-lanes/wt-maillinks/tests/Unit/Architecture/ClassAliasStubTest.php:112
+
+45) /home/rubenlinde/or-lanes/wt-maillinks/vendor/composer/ClassLoader.php:576
+include(/home/rubenlinde/or-lanes/wt-maillinks/vendor/composer/../../lib/Db/NoteVersion.php): Failed to open stream: No such file or directory
+
+Triggered by:
+
+* OCA\OpenRegister\Tests\Unit\Architecture\ClassAliasStubTest::testEveryOldNameResolvesInTests
+  /home/rubenlinde/or-lanes/wt-maillinks/tests/Unit/Architecture/ClassAliasStubTest.php:112
+
+46) /home/rubenlinde/or-lanes/wt-maillinks/vendor/composer/ClassLoader.php:576
+include(): Failed opening '/home/rubenlinde/or-lanes/wt-maillinks/vendor/composer/../../lib/Db/NoteVersion.php' for inclusion (include_path='.:/usr/share/php')
+
+Triggered by:
+
+* OCA\OpenRegister\Tests\Unit\Architecture\ClassAliasStubTest::testEveryOldNameResolvesInTests
+  /home/rubenlinde/or-lanes/wt-maillinks/tests/Unit/Architecture/ClassAliasStubTest.php:112
+
+47) /home/rubenlinde/or-lanes/wt-maillinks/vendor/composer/ClassLoader.php:576
+include(/home/rubenlinde/or-lanes/wt-maillinks/vendor/composer/../../lib/Db/NoteVersionMapper.php): Failed to open stream: No such file or directory
+
+Triggered by:
+
+* OCA\OpenRegister\Tests\Unit\Architecture\ClassAliasStubTest::testEveryOldNameResolvesInTests
+  /home/rubenlinde/or-lanes/wt-maillinks/tests/Unit/Architecture/ClassAliasStubTest.php:112
+
+48) /home/rubenlinde/or-lanes/wt-maillinks/vendor/composer/ClassLoader.php:576
+include(): Failed opening '/home/rubenlinde/or-lanes/wt-maillinks/vendor/composer/../../lib/Db/NoteVersionMapper.php' for inclusion (include_path='.:/usr/share/php')
+
+Triggered by:
+
+* OCA\OpenRegister\Tests\Unit\Architecture\ClassAliasStubTest::testEveryOldNameResolvesInTests
+  /home/rubenlinde/or-lanes/wt-maillinks/tests/Unit/Architecture/ClassAliasStubTest.php:112
+
+49) /home/rubenlinde/or-lanes/wt-maillinks/vendor/composer/ClassLoader.php:576
+include(/home/rubenlinde/or-lanes/wt-maillinks/vendor/composer/../../lib/Db/RegisterFolderRecorder.php): Failed to open stream: No such file or directory
+
+Triggered by:
+
+* OCA\OpenRegister\Tests\Unit\Architecture\ClassAliasStubTest::testEveryOldNameResolvesInTests
+  /home/rubenlinde/or-lanes/wt-maillinks/tests/Unit/Architecture/ClassAliasStubTest.php:112
+
+50) /home/rubenlinde/or-lanes/wt-maillinks/vendor/composer/ClassLoader.php:576
+include(): Failed opening '/home/rubenlinde/or-lanes/wt-maillinks/vendor/composer/../../lib/Db/RegisterFolderRecorder.php' for inclusion (include_path='.:/usr/share/php')
+
+Triggered by:
+
+* OCA\OpenRegister\Tests\Unit\Architecture\ClassAliasStubTest::testEveryOldNameResolvesInTests
+  /home/rubenlinde/or-lanes/wt-maillinks/tests/Unit/Architecture/ClassAliasStubTest.php:112
+
+51) /home/rubenlinde/or-lanes/wt-maillinks/vendor/composer/ClassLoader.php:576
+include(/home/rubenlinde/or-lanes/wt-maillinks/vendor/composer/../../lib/Repair/MoveObjectFilesToOpenRegisterAccount.php): Failed to open stream: No such file or directory
+
+Triggered by:
+
+* OCA\OpenRegister\Tests\Unit\Architecture\ClassAliasStubTest::testEveryOldNameResolvesInTests
+  /home/rubenlinde/or-lanes/wt-maillinks/tests/Unit/Architecture/ClassAliasStubTest.php:112
+
+52) /home/rubenlinde/or-lanes/wt-maillinks/vendor/composer/ClassLoader.php:576
+include(): Failed opening '/home/rubenlinde/or-lanes/wt-maillinks/vendor/composer/../../lib/Repair/MoveObjectFilesToOpenRegisterAccount.php' for inclusion (include_path='.:/usr/share/php')
+
+Triggered by:
+
+* OCA\OpenRegister\Tests\Unit\Architecture\ClassAliasStubTest::testEveryOldNameResolvesInTests
+  /home/rubenlinde/or-lanes/wt-maillinks/tests/Unit/Architecture/ClassAliasStubTest.php:112
+
+53) /home/rubenlinde/or-lanes/wt-maillinks/vendor/composer/ClassLoader.php:576
+include(/home/rubenlinde/or-lanes/wt-maillinks/vendor/composer/../../lib/Service/FileSidebarService.php): Failed to open stream: No such file or directory
+
+Triggered by:
+
+* OCA\OpenRegister\Tests\Unit\Architecture\ClassAliasStubTest::testEveryOldNameResolvesInTests
+  /home/rubenlinde/or-lanes/wt-maillinks/tests/Unit/Architecture/ClassAliasStubTest.php:112
+
+54) /home/rubenlinde/or-lanes/wt-maillinks/vendor/composer/ClassLoader.php:576
+include(): Failed opening '/home/rubenlinde/or-lanes/wt-maillinks/vendor/composer/../../lib/Service/FileSidebarService.php' for inclusion (include_path='.:/usr/share/php')
+
+Triggered by:
+
+* OCA\OpenRegister\Tests\Unit\Architecture\ClassAliasStubTest::testEveryOldNameResolvesInTests
+  /home/rubenlinde/or-lanes/wt-maillinks/tests/Unit/Architecture/ClassAliasStubTest.php:112
+
+55) /home/rubenlinde/or-lanes/wt-maillinks/vendor/composer/ClassLoader.php:576
+include(/home/rubenlinde/or-lanes/wt-maillinks/vendor/composer/../../lib/Service/File/AttachNodeHandler.php): Failed to open stream: No such file or directory
+
+Triggered by:
+
+* OCA\OpenRegister\Tests\Unit\Architecture\ClassAliasStubTest::testEveryOldNameResolvesInTests
+  /home/rubenlinde/or-lanes/wt-maillinks/tests/Unit/Architecture/ClassAliasStubTest.php:112
+
+56) /home/rubenlinde/or-lanes/wt-maillinks/vendor/composer/ClassLoader.php:576
+include(): Failed opening '/home/rubenlinde/or-lanes/wt-maillinks/vendor/composer/../../lib/Service/File/AttachNodeHandler.php' for inclusion (include_path='.:/usr/share/php')
+
+Triggered by:
+
+* OCA\OpenRegister\Tests\Unit\Architecture\ClassAliasStubTest::testEveryOldNameResolvesInTests
+  /home/rubenlinde/or-lanes/wt-maillinks/tests/Unit/Architecture/ClassAliasStubTest.php:112
+
+57) /home/rubenlinde/or-lanes/wt-maillinks/vendor/composer/ClassLoader.php:576
+include(/home/rubenlinde/or-lanes/wt-maillinks/vendor/composer/../../lib/Service/File/ChunkTextMatcher.php): Failed to open stream: No such file or directory
+
+Triggered by:
+
+* OCA\OpenRegister\Tests\Unit\Architecture\ClassAliasStubTest::testEveryOldNameResolvesInTests
+  /home/rubenlinde/or-lanes/wt-maillinks/tests/Unit/Architecture/ClassAliasStubTest.php:112
+
+58) /home/rubenlinde/or-lanes/wt-maillinks/vendor/composer/ClassLoader.php:576
+include(): Failed opening '/home/rubenlinde/or-lanes/wt-maillinks/vendor/composer/../../lib/Service/File/ChunkTextMatcher.php' for inclusion (include_path='.:/usr/share/php')
+
+Triggered by:
+
+* OCA\OpenRegister\Tests\Unit\Architecture\ClassAliasStubTest::testEveryOldNameResolvesInTests
+  /home/rubenlinde/or-lanes/wt-maillinks/tests/Unit/Architecture/ClassAliasStubTest.php:112
+
+59) /home/rubenlinde/or-lanes/wt-maillinks/vendor/composer/ClassLoader.php:576
+include(/home/rubenlinde/or-lanes/wt-maillinks/vendor/composer/../../lib/Service/File/DocumentReplacement.php): Failed to open stream: No such file or directory
+
+Triggered by:
+
+* OCA\OpenRegister\Tests\Unit\Architecture\ClassAliasStubTest::testEveryOldNameResolvesInTests
+  /home/rubenlinde/or-lanes/wt-maillinks/tests/Unit/Architecture/ClassAliasStubTest.php:112
+
+60) /home/rubenlinde/or-lanes/wt-maillinks/vendor/composer/ClassLoader.php:576
+include(): Failed opening '/home/rubenlinde/or-lanes/wt-maillinks/vendor/composer/../../lib/Service/File/DocumentReplacement.php' for inclusion (include_path='.:/usr/share/php')
+
+Triggered by:
+
+* OCA\OpenRegister\Tests\Unit\Architecture\ClassAliasStubTest::testEveryOldNameResolvesInTests
+  /home/rubenlinde/or-lanes/wt-maillinks/tests/Unit/Architecture/ClassAliasStubTest.php:112
+
+61) /home/rubenlinde/or-lanes/wt-maillinks/vendor/composer/ClassLoader.php:576
+include(/home/rubenlinde/or-lanes/wt-maillinks/vendor/composer/../../lib/Service/File/DocxTextMatch.php): Failed to open stream: No such file or directory
+
+Triggered by:
+
+* OCA\OpenRegister\Tests\Unit\Architecture\ClassAliasStubTest::testEveryOldNameResolvesInTests
+  /home/rubenlinde/or-lanes/wt-maillinks/tests/Unit/Architecture/ClassAliasStubTest.php:112
+
+62) /home/rubenlinde/or-lanes/wt-maillinks/vendor/composer/ClassLoader.php:576
+include(): Failed opening '/home/rubenlinde/or-lanes/wt-maillinks/vendor/composer/../../lib/Service/File/DocxTextMatch.php' for inclusion (include_path='.:/usr/share/php')
+
+Triggered by:
+
+* OCA\OpenRegister\Tests\Unit\Architecture\ClassAliasStubTest::testEveryOldNameResolvesInTests
+  /home/rubenlinde/or-lanes/wt-maillinks/tests/Unit/Architecture/ClassAliasStubTest.php:112
+
+63) /home/rubenlinde/or-lanes/wt-maillinks/vendor/composer/ClassLoader.php:576
+include(/home/rubenlinde/or-lanes/wt-maillinks/vendor/composer/../../lib/Service/File/DocxTextReplacer.php): Failed to open stream: No such file or directory
+
+Triggered by:
+
+* OCA\OpenRegister\Tests\Unit\Architecture\ClassAliasStubTest::testEveryOldNameResolvesInTests
+  /home/rubenlinde/or-lanes/wt-maillinks/tests/Unit/Architecture/ClassAliasStubTest.php:112
+
+64) /home/rubenlinde/or-lanes/wt-maillinks/vendor/composer/ClassLoader.php:576
+include(): Failed opening '/home/rubenlinde/or-lanes/wt-maillinks/vendor/composer/../../lib/Service/File/DocxTextReplacer.php' for inclusion (include_path='.:/usr/share/php')
+
+Triggered by:
+
+* OCA\OpenRegister\Tests\Unit\Architecture\ClassAliasStubTest::testEveryOldNameResolvesInTests
+  /home/rubenlinde/or-lanes/wt-maillinks/tests/Unit/Architecture/ClassAliasStubTest.php:112
+
+65) /home/rubenlinde/or-lanes/wt-maillinks/vendor/composer/ClassLoader.php:576
+include(/home/rubenlinde/or-lanes/wt-maillinks/vendor/composer/../../lib/Service/File/FileAuditHandler.php): Failed to open stream: No such file or directory
+
+Triggered by:
+
+* OCA\OpenRegister\Tests\Unit\Architecture\ClassAliasStubTest::testEveryOldNameResolvesInTests
+  /home/rubenlinde/or-lanes/wt-maillinks/tests/Unit/Architecture/ClassAliasStubTest.php:112
+
+66) /home/rubenlinde/or-lanes/wt-maillinks/vendor/composer/ClassLoader.php:576
+include(): Failed opening '/home/rubenlinde/or-lanes/wt-maillinks/vendor/composer/../../lib/Service/File/FileAuditHandler.php' for inclusion (include_path='.:/usr/share/php')
+
+Triggered by:
+
+* OCA\OpenRegister\Tests\Unit\Architecture\ClassAliasStubTest::testEveryOldNameResolvesInTests
+  /home/rubenlinde/or-lanes/wt-maillinks/tests/Unit/Architecture/ClassAliasStubTest.php:112
+
+67) /home/rubenlinde/or-lanes/wt-maillinks/vendor/composer/ClassLoader.php:576
+include(/home/rubenlinde/or-lanes/wt-maillinks/vendor/composer/../../lib/Service/File/FileMetadataFormHandler.php): Failed to open stream: No such file or directory
+
+Triggered by:
+
+* OCA\OpenRegister\Tests\Unit\Architecture\ClassAliasStubTest::testEveryOldNameResolvesInTests
+  /home/rubenlinde/or-lanes/wt-maillinks/tests/Unit/Architecture/ClassAliasStubTest.php:112
+
+68) /home/rubenlinde/or-lanes/wt-maillinks/vendor/composer/ClassLoader.php:576
+include(): Failed opening '/home/rubenlinde/or-lanes/wt-maillinks/vendor/composer/../../lib/Service/File/FileMetadataFormHandler.php' for inclusion (include_path='.:/usr/share/php')
+
+Triggered by:
+
+* OCA\OpenRegister\Tests\Unit\Architecture\ClassAliasStubTest::testEveryOldNameResolvesInTests
+  /home/rubenlinde/or-lanes/wt-maillinks/tests/Unit/Architecture/ClassAliasStubTest.php:112
+
+69) /home/rubenlinde/or-lanes/wt-maillinks/vendor/composer/ClassLoader.php:576
+include(/home/rubenlinde/or-lanes/wt-maillinks/vendor/composer/../../lib/Service/File/FileOwnershipHandler.php): Failed to open stream: No such file or directory
+
+Triggered by:
+
+* OCA\OpenRegister\Tests\Unit\Architecture\ClassAliasStubTest::testEveryOldNameResolvesInTests
+  /home/rubenlinde/or-lanes/wt-maillinks/tests/Unit/Architecture/ClassAliasStubTest.php:112
+
+70) /home/rubenlinde/or-lanes/wt-maillinks/vendor/composer/ClassLoader.php:576
+include(): Failed opening '/home/rubenlinde/or-lanes/wt-maillinks/vendor/composer/../../lib/Service/File/FileOwnershipHandler.php' for inclusion (include_path='.:/usr/share/php')
+
+Triggered by:
+
+* OCA\OpenRegister\Tests\Unit\Architecture\ClassAliasStubTest::testEveryOldNameResolvesInTests
+  /home/rubenlinde/or-lanes/wt-maillinks/tests/Unit/Architecture/ClassAliasStubTest.php:112
+
+71) /home/rubenlinde/or-lanes/wt-maillinks/vendor/composer/ClassLoader.php:576
+include(/home/rubenlinde/or-lanes/wt-maillinks/vendor/composer/../../lib/Service/File/FileRestrictionGuard.php): Failed to open stream: No such file or directory
+
+Triggered by:
+
+* OCA\OpenRegister\Tests\Unit\Architecture\ClassAliasStubTest::testEveryOldNameResolvesInTests
+  /home/rubenlinde/or-lanes/wt-maillinks/tests/Unit/Architecture/ClassAliasStubTest.php:112
+
+72) /home/rubenlinde/or-lanes/wt-maillinks/vendor/composer/ClassLoader.php:576
+include(): Failed opening '/home/rubenlinde/or-lanes/wt-maillinks/vendor/composer/../../lib/Service/File/FileRestrictionGuard.php' for inclusion (include_path='.:/usr/share/php')
+
+Triggered by:
+
+* OCA\OpenRegister\Tests\Unit\Architecture\ClassAliasStubTest::testEveryOldNameResolvesInTests
+  /home/rubenlinde/or-lanes/wt-maillinks/tests/Unit/Architecture/ClassAliasStubTest.php:112
+
+73) /home/rubenlinde/or-lanes/wt-maillinks/vendor/composer/ClassLoader.php:576
+include(/home/rubenlinde/or-lanes/wt-maillinks/vendor/composer/../../lib/Service/File/FileRestrictionStore.php): Failed to open stream: No such file or directory
+
+Triggered by:
+
+* OCA\OpenRegister\Tests\Unit\Architecture\ClassAliasStubTest::testEveryOldNameResolvesInTests
+  /home/rubenlinde/or-lanes/wt-maillinks/tests/Unit/Architecture/ClassAliasStubTest.php:112
+
+74) /home/rubenlinde/or-lanes/wt-maillinks/vendor/composer/ClassLoader.php:576
+include(): Failed opening '/home/rubenlinde/or-lanes/wt-maillinks/vendor/composer/../../lib/Service/File/FileRestrictionStore.php' for inclusion (include_path='.:/usr/share/php')
+
+Triggered by:
+
+* OCA\OpenRegister\Tests\Unit\Architecture\ClassAliasStubTest::testEveryOldNameResolvesInTests
+  /home/rubenlinde/or-lanes/wt-maillinks/tests/Unit/Architecture/ClassAliasStubTest.php:112
+
+75) /home/rubenlinde/or-lanes/wt-maillinks/vendor/composer/ClassLoader.php:576
+include(/home/rubenlinde/or-lanes/wt-maillinks/vendor/composer/../../lib/Service/File/FileSharingHandler.php): Failed to open stream: No such file or directory
+
+Triggered by:
+
+* OCA\OpenRegister\Tests\Unit\Architecture\ClassAliasStubTest::testEveryOldNameResolvesInTests
+  /home/rubenlinde/or-lanes/wt-maillinks/tests/Unit/Architecture/ClassAliasStubTest.php:112
+
+76) /home/rubenlinde/or-lanes/wt-maillinks/vendor/composer/ClassLoader.php:576
+include(): Failed opening '/home/rubenlinde/or-lanes/wt-maillinks/vendor/composer/../../lib/Service/File/FileSharingHandler.php' for inclusion (include_path='.:/usr/share/php')
+
+Triggered by:
+
+* OCA\OpenRegister\Tests\Unit\Architecture\ClassAliasStubTest::testEveryOldNameResolvesInTests
+  /home/rubenlinde/or-lanes/wt-maillinks/tests/Unit/Architecture/ClassAliasStubTest.php:112
+
+77) /home/rubenlinde/or-lanes/wt-maillinks/vendor/composer/ClassLoader.php:576
+include(/home/rubenlinde/or-lanes/wt-maillinks/vendor/composer/../../lib/Service/File/ManualEntityRequest.php): Failed to open stream: No such file or directory
+
+Triggered by:
+
+* OCA\OpenRegister\Tests\Unit\Architecture\ClassAliasStubTest::testEveryOldNameResolvesInTests
+  /home/rubenlinde/or-lanes/wt-maillinks/tests/Unit/Architecture/ClassAliasStubTest.php:112
+
+78) /home/rubenlinde/or-lanes/wt-maillinks/vendor/composer/ClassLoader.php:576
+include(): Failed opening '/home/rubenlinde/or-lanes/wt-maillinks/vendor/composer/../../lib/Service/File/ManualEntityRequest.php' for inclusion (include_path='.:/usr/share/php')
+
+Triggered by:
+
+* OCA\OpenRegister\Tests\Unit\Architecture\ClassAliasStubTest::testEveryOldNameResolvesInTests
+  /home/rubenlinde/or-lanes/wt-maillinks/tests/Unit/Architecture/ClassAliasStubTest.php:112
+
+79) /home/rubenlinde/or-lanes/wt-maillinks/vendor/composer/ClassLoader.php:576
+include(/home/rubenlinde/or-lanes/wt-maillinks/vendor/composer/../../lib/Service/File/ManualEntityResult.php): Failed to open stream: No such file or directory
+
+Triggered by:
+
+* OCA\OpenRegister\Tests\Unit\Architecture\ClassAliasStubTest::testEveryOldNameResolvesInTests
+  /home/rubenlinde/or-lanes/wt-maillinks/tests/Unit/Architecture/ClassAliasStubTest.php:112
+
+80) /home/rubenlinde/or-lanes/wt-maillinks/vendor/composer/ClassLoader.php:576
+include(): Failed opening '/home/rubenlinde/or-lanes/wt-maillinks/vendor/composer/../../lib/Service/File/ManualEntityResult.php' for inclusion (include_path='.:/usr/share/php')
+
+Triggered by:
+
+* OCA\OpenRegister\Tests\Unit\Architecture\ClassAliasStubTest::testEveryOldNameResolvesInTests
+  /home/rubenlinde/or-lanes/wt-maillinks/tests/Unit/Architecture/ClassAliasStubTest.php:112
+
+81) /home/rubenlinde/or-lanes/wt-maillinks/vendor/composer/ClassLoader.php:576
+include(/home/rubenlinde/or-lanes/wt-maillinks/vendor/composer/../../lib/Service/File/ManualEntityService.php): Failed to open stream: No such file or directory
+
+Triggered by:
+
+* OCA\OpenRegister\Tests\Unit\Architecture\ClassAliasStubTest::testEveryOldNameResolvesInTests
+  /home/rubenlinde/or-lanes/wt-maillinks/tests/Unit/Architecture/ClassAliasStubTest.php:112
+
+82) /home/rubenlinde/or-lanes/wt-maillinks/vendor/composer/ClassLoader.php:576
+include(): Failed opening '/home/rubenlinde/or-lanes/wt-maillinks/vendor/composer/../../lib/Service/File/ManualEntityService.php' for inclusion (include_path='.:/usr/share/php')
+
+Triggered by:
+
+* OCA\OpenRegister\Tests\Unit\Architecture\ClassAliasStubTest::testEveryOldNameResolvesInTests
+  /home/rubenlinde/or-lanes/wt-maillinks/tests/Unit/Architecture/ClassAliasStubTest.php:112
+
+83) /home/rubenlinde/or-lanes/wt-maillinks/vendor/composer/ClassLoader.php:576
+include(/home/rubenlinde/or-lanes/wt-maillinks/vendor/composer/../../lib/Service/File/ObjectFileAccess.php): Failed to open stream: No such file or directory
+
+Triggered by:
+
+* OCA\OpenRegister\Tests\Unit\Architecture\ClassAliasStubTest::testEveryOldNameResolvesInTests
+  /home/rubenlinde/or-lanes/wt-maillinks/tests/Unit/Architecture/ClassAliasStubTest.php:112
+
+84) /home/rubenlinde/or-lanes/wt-maillinks/vendor/composer/ClassLoader.php:576
+include(): Failed opening '/home/rubenlinde/or-lanes/wt-maillinks/vendor/composer/../../lib/Service/File/ObjectFileAccess.php' for inclusion (include_path='.:/usr/share/php')
+
+Triggered by:
+
+* OCA\OpenRegister\Tests\Unit\Architecture\ClassAliasStubTest::testEveryOldNameResolvesInTests
+  /home/rubenlinde/or-lanes/wt-maillinks/tests/Unit/Architecture/ClassAliasStubTest.php:112
+
+85) /home/rubenlinde/or-lanes/wt-maillinks/vendor/composer/ClassLoader.php:576
+include(/home/rubenlinde/or-lanes/wt-maillinks/vendor/composer/../../lib/Service/File/ObjectFileMigration.php): Failed to open stream: No such file or directory
+
+Triggered by:
+
+* OCA\OpenRegister\Tests\Unit\Architecture\ClassAliasStubTest::testEveryOldNameResolvesInTests
+  /home/rubenlinde/or-lanes/wt-maillinks/tests/Unit/Architecture/ClassAliasStubTest.php:112
+
+86) /home/rubenlinde/or-lanes/wt-maillinks/vendor/composer/ClassLoader.php:576
+include(): Failed opening '/home/rubenlinde/or-lanes/wt-maillinks/vendor/composer/../../lib/Service/File/ObjectFileMigration.php' for inclusion (include_path='.:/usr/share/php')
+
+Triggered by:
+
+* OCA\OpenRegister\Tests\Unit\Architecture\ClassAliasStubTest::testEveryOldNameResolvesInTests
+  /home/rubenlinde/or-lanes/wt-maillinks/tests/Unit/Architecture/ClassAliasStubTest.php:112
+
+87) /home/rubenlinde/or-lanes/wt-maillinks/vendor/composer/ClassLoader.php:576
+include(/home/rubenlinde/or-lanes/wt-maillinks/vendor/composer/../../lib/Service/File/ObjectFileShareReowner.php): Failed to open stream: No such file or directory
+
+Triggered by:
+
+* OCA\OpenRegister\Tests\Unit\Architecture\ClassAliasStubTest::testEveryOldNameResolvesInTests
+  /home/rubenlinde/or-lanes/wt-maillinks/tests/Unit/Architecture/ClassAliasStubTest.php:112
+
+88) /home/rubenlinde/or-lanes/wt-maillinks/vendor/composer/ClassLoader.php:576
+include(): Failed opening '/home/rubenlinde/or-lanes/wt-maillinks/vendor/composer/../../lib/Service/File/ObjectFileShareReowner.php' for inclusion (include_path='.:/usr/share/php')
+
+Triggered by:
+
+* OCA\OpenRegister\Tests\Unit\Architecture\ClassAliasStubTest::testEveryOldNameResolvesInTests
+  /home/rubenlinde/or-lanes/wt-maillinks/tests/Unit/Architecture/ClassAliasStubTest.php:112
+
+89) /home/rubenlinde/or-lanes/wt-maillinks/vendor/composer/ClassLoader.php:576
+include(/home/rubenlinde/or-lanes/wt-maillinks/vendor/composer/../../lib/Service/File/ObjectFolderBrowser.php): Failed to open stream: No such file or directory
+
+Triggered by:
+
+* OCA\OpenRegister\Tests\Unit\Architecture\ClassAliasStubTest::testEveryOldNameResolvesInTests
+  /home/rubenlinde/or-lanes/wt-maillinks/tests/Unit/Architecture/ClassAliasStubTest.php:112
+
+90) /home/rubenlinde/or-lanes/wt-maillinks/vendor/composer/ClassLoader.php:576
+include(): Failed opening '/home/rubenlinde/or-lanes/wt-maillinks/vendor/composer/../../lib/Service/File/ObjectFolderBrowser.php' for inclusion (include_path='.:/usr/share/php')
+
+Triggered by:
+
+* OCA\OpenRegister\Tests\Unit\Architecture\ClassAliasStubTest::testEveryOldNameResolvesInTests
+  /home/rubenlinde/or-lanes/wt-maillinks/tests/Unit/Architecture/ClassAliasStubTest.php:112
+
+91) /home/rubenlinde/or-lanes/wt-maillinks/vendor/composer/ClassLoader.php:576
+include(/home/rubenlinde/or-lanes/wt-maillinks/vendor/composer/../../lib/Service/File/ObjectFolderResponder.php): Failed to open stream: No such file or directory
+
+Triggered by:
+
+* OCA\OpenRegister\Tests\Unit\Architecture\ClassAliasStubTest::testEveryOldNameResolvesInTests
+  /home/rubenlinde/or-lanes/wt-maillinks/tests/Unit/Architecture/ClassAliasStubTest.php:112
+
+92) /home/rubenlinde/or-lanes/wt-maillinks/vendor/composer/ClassLoader.php:576
+include(): Failed opening '/home/rubenlinde/or-lanes/wt-maillinks/vendor/composer/../../lib/Service/File/ObjectFolderResponder.php' for inclusion (include_path='.:/usr/share/php')
+
+Triggered by:
+
+* OCA\OpenRegister\Tests\Unit\Architecture\ClassAliasStubTest::testEveryOldNameResolvesInTests
+  /home/rubenlinde/or-lanes/wt-maillinks/tests/Unit/Architecture/ClassAliasStubTest.php:112
+
+93) /home/rubenlinde/or-lanes/wt-maillinks/vendor/composer/ClassLoader.php:576
+include(/home/rubenlinde/or-lanes/wt-maillinks/vendor/composer/../../lib/Service/File/ObjectFolderUploads.php): Failed to open stream: No such file or directory
+
+Triggered by:
+
+* OCA\OpenRegister\Tests\Unit\Architecture\ClassAliasStubTest::testEveryOldNameResolvesInTests
+  /home/rubenlinde/or-lanes/wt-maillinks/tests/Unit/Architecture/ClassAliasStubTest.php:112
+
+94) /home/rubenlinde/or-lanes/wt-maillinks/vendor/composer/ClassLoader.php:576
+include(): Failed opening '/home/rubenlinde/or-lanes/wt-maillinks/vendor/composer/../../lib/Service/File/ObjectFolderUploads.php' for inclusion (include_path='.:/usr/share/php')
+
+Triggered by:
+
+* OCA\OpenRegister\Tests\Unit\Architecture\ClassAliasStubTest::testEveryOldNameResolvesInTests
+  /home/rubenlinde/or-lanes/wt-maillinks/tests/Unit/Architecture/ClassAliasStubTest.php:112
+
+95) /home/rubenlinde/or-lanes/wt-maillinks/vendor/composer/ClassLoader.php:576
+include(/home/rubenlinde/or-lanes/wt-maillinks/vendor/composer/../../lib/Service/File/OfficeSession.php): Failed to open stream: No such file or directory
+
+Triggered by:
+
+* OCA\OpenRegister\Tests\Unit\Architecture\ClassAliasStubTest::testEveryOldNameResolvesInTests
+  /home/rubenlinde/or-lanes/wt-maillinks/tests/Unit/Architecture/ClassAliasStubTest.php:112
+
+96) /home/rubenlinde/or-lanes/wt-maillinks/vendor/composer/ClassLoader.php:576
+include(): Failed opening '/home/rubenlinde/or-lanes/wt-maillinks/vendor/composer/../../lib/Service/File/OfficeSession.php' for inclusion (include_path='.:/usr/share/php')
+
+Triggered by:
+
+* OCA\OpenRegister\Tests\Unit\Architecture\ClassAliasStubTest::testEveryOldNameResolvesInTests
+  /home/rubenlinde/or-lanes/wt-maillinks/tests/Unit/Architecture/ClassAliasStubTest.php:112
+
+97) /home/rubenlinde/or-lanes/wt-maillinks/vendor/composer/ClassLoader.php:576
+include(/home/rubenlinde/or-lanes/wt-maillinks/vendor/composer/../../lib/Service/File/OfficeSessionService.php): Failed to open stream: No such file or directory
+
+Triggered by:
+
+* OCA\OpenRegister\Tests\Unit\Architecture\ClassAliasStubTest::testEveryOldNameResolvesInTests
+  /home/rubenlinde/or-lanes/wt-maillinks/tests/Unit/Architecture/ClassAliasStubTest.php:112
+
+98) /home/rubenlinde/or-lanes/wt-maillinks/vendor/composer/ClassLoader.php:576
+include(): Failed opening '/home/rubenlinde/or-lanes/wt-maillinks/vendor/composer/../../lib/Service/File/OfficeSessionService.php' for inclusion (include_path='.:/usr/share/php')
+
+Triggered by:
+
+* OCA\OpenRegister\Tests\Unit\Architecture\ClassAliasStubTest::testEveryOldNameResolvesInTests
+  /home/rubenlinde/or-lanes/wt-maillinks/tests/Unit/Architecture/ClassAliasStubTest.php:112
+
+99) /home/rubenlinde/or-lanes/wt-maillinks/vendor/composer/ClassLoader.php:576
+include(/home/rubenlinde/or-lanes/wt-maillinks/vendor/composer/../../lib/Service/File/Office/ConversionManagerConverter.php): Failed to open stream: No such file or directory
+
+Triggered by:
+
+* OCA\OpenRegister\Tests\Unit\Architecture\ClassAliasStubTest::testEveryOldNameResolvesInTests
+  /home/rubenlinde/or-lanes/wt-maillinks/tests/Unit/Architecture/ClassAliasStubTest.php:112
+
+100) /home/rubenlinde/or-lanes/wt-maillinks/vendor/composer/ClassLoader.php:576
+include(): Failed opening '/home/rubenlinde/or-lanes/wt-maillinks/vendor/composer/../../lib/Service/File/Office/ConversionManagerConverter.php' for inclusion (include_path='.:/usr/share/php')
+
+Triggered by:
+
+* OCA\OpenRegister\Tests\Unit\Architecture\ClassAliasStubTest::testEveryOldNameResolvesInTests
+  /home/rubenlinde/or-lanes/wt-maillinks/tests/Unit/Architecture/ClassAliasStubTest.php:112
+
+101) /home/rubenlinde/or-lanes/wt-maillinks/vendor/composer/ClassLoader.php:576
+include(/home/rubenlinde/or-lanes/wt-maillinks/vendor/composer/../../lib/Service/File/Office/ConversionWorkFolder.php): Failed to open stream: No such file or directory
+
+Triggered by:
+
+* OCA\OpenRegister\Tests\Unit\Architecture\ClassAliasStubTest::testEveryOldNameResolvesInTests
+  /home/rubenlinde/or-lanes/wt-maillinks/tests/Unit/Architecture/ClassAliasStubTest.php:112
+
+102) /home/rubenlinde/or-lanes/wt-maillinks/vendor/composer/ClassLoader.php:576
+include(): Failed opening '/home/rubenlinde/or-lanes/wt-maillinks/vendor/composer/../../lib/Service/File/Office/ConversionWorkFolder.php' for inclusion (include_path='.:/usr/share/php')
+
+Triggered by:
+
+* OCA\OpenRegister\Tests\Unit\Architecture\ClassAliasStubTest::testEveryOldNameResolvesInTests
+  /home/rubenlinde/or-lanes/wt-maillinks/tests/Unit/Architecture/ClassAliasStubTest.php:112
+
+103) /home/rubenlinde/or-lanes/wt-maillinks/vendor/composer/ClassLoader.php:576
+include(/home/rubenlinde/or-lanes/wt-maillinks/vendor/composer/../../lib/Service/File/Pdf/Fallback/NcOfficeConverterInterface.php): Failed to open stream: No such file or directory
+
+Triggered by:
+
+* OCA\OpenRegister\Tests\Unit\Architecture\ClassAliasStubTest::testEveryOldNameResolvesInTests
+  /home/rubenlinde/or-lanes/wt-maillinks/tests/Unit/Architecture/ClassAliasStubTest.php:112
+
+104) /home/rubenlinde/or-lanes/wt-maillinks/vendor/composer/ClassLoader.php:576
+include(): Failed opening '/home/rubenlinde/or-lanes/wt-maillinks/vendor/composer/../../lib/Service/File/Pdf/Fallback/NcOfficeConverterInterface.php' for inclusion (include_path='.:/usr/share/php')
+
+Triggered by:
+
+* OCA\OpenRegister\Tests\Unit\Architecture\ClassAliasStubTest::testEveryOldNameResolvesInTests
+  /home/rubenlinde/or-lanes/wt-maillinks/tests/Unit/Architecture/ClassAliasStubTest.php:112
+
+105) /home/rubenlinde/or-lanes/wt-maillinks/vendor/composer/ClassLoader.php:576
+include(/home/rubenlinde/or-lanes/wt-maillinks/vendor/composer/../../lib/Service/File/Pdf/Fallback/PdfOdtFallbackOrchestrator.php): Failed to open stream: No such file or directory
+
+Triggered by:
+
+* OCA\OpenRegister\Tests\Unit\Architecture\ClassAliasStubTest::testEveryOldNameResolvesInTests
+  /home/rubenlinde/or-lanes/wt-maillinks/tests/Unit/Architecture/ClassAliasStubTest.php:112
+
+106) /home/rubenlinde/or-lanes/wt-maillinks/vendor/composer/ClassLoader.php:576
+include(): Failed opening '/home/rubenlinde/or-lanes/wt-maillinks/vendor/composer/../../lib/Service/File/Pdf/Fallback/PdfOdtFallbackOrchestrator.php' for inclusion (include_path='.:/usr/share/php')
+
+Triggered by:
+
+* OCA\OpenRegister\Tests\Unit\Architecture\ClassAliasStubTest::testEveryOldNameResolvesInTests
+  /home/rubenlinde/or-lanes/wt-maillinks/tests/Unit/Architecture/ClassAliasStubTest.php:112
+
+107) /home/rubenlinde/or-lanes/wt-maillinks/vendor/composer/ClassLoader.php:576
+include(/home/rubenlinde/or-lanes/wt-maillinks/vendor/composer/../../lib/Service/File/Pdf/PdfMetadataSanitizer.php): Failed to open stream: No such file or directory
+
+Triggered by:
+
+* OCA\OpenRegister\Tests\Unit\Architecture\ClassAliasStubTest::testEveryOldNameResolvesInTests
+  /home/rubenlinde/or-lanes/wt-maillinks/tests/Unit/Architecture/ClassAliasStubTest.php:112
+
+108) /home/rubenlinde/or-lanes/wt-maillinks/vendor/composer/ClassLoader.php:576
+include(): Failed opening '/home/rubenlinde/or-lanes/wt-maillinks/vendor/composer/../../lib/Service/File/Pdf/PdfMetadataSanitizer.php' for inclusion (include_path='.:/usr/share/php')
+
+Triggered by:
+
+* OCA\OpenRegister\Tests\Unit\Architecture\ClassAliasStubTest::testEveryOldNameResolvesInTests
+  /home/rubenlinde/or-lanes/wt-maillinks/tests/Unit/Architecture/ClassAliasStubTest.php:112
+
+109) /home/rubenlinde/or-lanes/wt-maillinks/vendor/composer/ClassLoader.php:576
+include(/home/rubenlinde/or-lanes/wt-maillinks/vendor/composer/../../lib/Service/File/Pdf/PdfStructureInspector.php): Failed to open stream: No such file or directory
+
+Triggered by:
+
+* OCA\OpenRegister\Tests\Unit\Architecture\ClassAliasStubTest::testEveryOldNameResolvesInTests
+  /home/rubenlinde/or-lanes/wt-maillinks/tests/Unit/Architecture/ClassAliasStubTest.php:112
+
+110) /home/rubenlinde/or-lanes/wt-maillinks/vendor/composer/ClassLoader.php:576
+include(): Failed opening '/home/rubenlinde/or-lanes/wt-maillinks/vendor/composer/../../lib/Service/File/Pdf/PdfStructureInspector.php' for inclusion (include_path='.:/usr/share/php')
+
+Triggered by:
+
+* OCA\OpenRegister\Tests\Unit\Architecture\ClassAliasStubTest::testEveryOldNameResolvesInTests
+  /home/rubenlinde/or-lanes/wt-maillinks/tests/Unit/Architecture/ClassAliasStubTest.php:112
+
+111) /home/rubenlinde/or-lanes/wt-maillinks/vendor/composer/ClassLoader.php:576
+include(/home/rubenlinde/or-lanes/wt-maillinks/vendor/composer/../../lib/Service/File/Pdf/PdfTextReplacer.php): Failed to open stream: No such file or directory
+
+Triggered by:
+
+* OCA\OpenRegister\Tests\Unit\Architecture\ClassAliasStubTest::testEveryOldNameResolvesInTests
+  /home/rubenlinde/or-lanes/wt-maillinks/tests/Unit/Architecture/ClassAliasStubTest.php:112
+
+112) /home/rubenlinde/or-lanes/wt-maillinks/vendor/composer/ClassLoader.php:576
+include(): Failed opening '/home/rubenlinde/or-lanes/wt-maillinks/vendor/composer/../../lib/Service/File/Pdf/PdfTextReplacer.php' for inclusion (include_path='.:/usr/share/php')
+
+Triggered by:
+
+* OCA\OpenRegister\Tests\Unit\Architecture\ClassAliasStubTest::testEveryOldNameResolvesInTests
+  /home/rubenlinde/or-lanes/wt-maillinks/tests/Unit/Architecture/ClassAliasStubTest.php:112
+
+113) /home/rubenlinde/or-lanes/wt-maillinks/vendor/composer/ClassLoader.php:576
+include(/home/rubenlinde/or-lanes/wt-maillinks/vendor/composer/../../lib/Service/File/Pdf/StructureMeasurement.php): Failed to open stream: No such file or directory
+
+Triggered by:
+
+* OCA\OpenRegister\Tests\Unit\Architecture\ClassAliasStubTest::testEveryOldNameResolvesInTests
+  /home/rubenlinde/or-lanes/wt-maillinks/tests/Unit/Architecture/ClassAliasStubTest.php:112
+
+114) /home/rubenlinde/or-lanes/wt-maillinks/vendor/composer/ClassLoader.php:576
+include(): Failed opening '/home/rubenlinde/or-lanes/wt-maillinks/vendor/composer/../../lib/Service/File/Pdf/StructureMeasurement.php' for inclusion (include_path='.:/usr/share/php')
+
+Triggered by:
+
+* OCA\OpenRegister\Tests\Unit\Architecture\ClassAliasStubTest::testEveryOldNameResolvesInTests
+  /home/rubenlinde/or-lanes/wt-maillinks/tests/Unit/Architecture/ClassAliasStubTest.php:112
+
+115) /home/rubenlinde/or-lanes/wt-maillinks/vendor/composer/ClassLoader.php:576
+include(/home/rubenlinde/or-lanes/wt-maillinks/vendor/composer/../../lib/Service/File/Pdf/StructurePreservation.php): Failed to open stream: No such file or directory
+
+Triggered by:
+
+* OCA\OpenRegister\Tests\Unit\Architecture\ClassAliasStubTest::testEveryOldNameResolvesInTests
+  /home/rubenlinde/or-lanes/wt-maillinks/tests/Unit/Architecture/ClassAliasStubTest.php:112
+
+116) /home/rubenlinde/or-lanes/wt-maillinks/vendor/composer/ClassLoader.php:576
+include(): Failed opening '/home/rubenlinde/or-lanes/wt-maillinks/vendor/composer/../../lib/Service/File/Pdf/StructurePreservation.php' for inclusion (include_path='.:/usr/share/php')
+
+Triggered by:
+
+* OCA\OpenRegister\Tests\Unit\Architecture\ClassAliasStubTest::testEveryOldNameResolvesInTests
+  /home/rubenlinde/or-lanes/wt-maillinks/tests/Unit/Architecture/ClassAliasStubTest.php:112
+
+117) /home/rubenlinde/or-lanes/wt-maillinks/vendor/composer/ClassLoader.php:576
+include(/home/rubenlinde/or-lanes/wt-maillinks/vendor/composer/../../lib/Service/File/PlaceholderLookup.php): Failed to open stream: No such file or directory
+
+Triggered by:
+
+* OCA\OpenRegister\Tests\Unit\Architecture\ClassAliasStubTest::testEveryOldNameResolvesInTests
+  /home/rubenlinde/or-lanes/wt-maillinks/tests/Unit/Architecture/ClassAliasStubTest.php:112
+
+118) /home/rubenlinde/or-lanes/wt-maillinks/vendor/composer/ClassLoader.php:576
+include(): Failed opening '/home/rubenlinde/or-lanes/wt-maillinks/vendor/composer/../../lib/Service/File/PlaceholderLookup.php' for inclusion (include_path='.:/usr/share/php')
+
+Triggered by:
+
+* OCA\OpenRegister\Tests\Unit\Architecture\ClassAliasStubTest::testEveryOldNameResolvesInTests
+  /home/rubenlinde/or-lanes/wt-maillinks/tests/Unit/Architecture/ClassAliasStubTest.php:112
+
+119) /home/rubenlinde/or-lanes/wt-maillinks/vendor/composer/ClassLoader.php:576
+include(/home/rubenlinde/or-lanes/wt-maillinks/vendor/composer/../../lib/Service/File/PreviewSize.php): Failed to open stream: No such file or directory
+
+Triggered by:
+
+* OCA\OpenRegister\Tests\Unit\Architecture\ClassAliasStubTest::testEveryOldNameResolvesInTests
+  /home/rubenlinde/or-lanes/wt-maillinks/tests/Unit/Architecture/ClassAliasStubTest.php:112
+
+120) /home/rubenlinde/or-lanes/wt-maillinks/vendor/composer/ClassLoader.php:576
+include(): Failed opening '/home/rubenlinde/or-lanes/wt-maillinks/vendor/composer/../../lib/Service/File/PreviewSize.php' for inclusion (include_path='.:/usr/share/php')
+
+Triggered by:
+
+* OCA\OpenRegister\Tests\Unit\Architecture\ClassAliasStubTest::testEveryOldNameResolvesInTests
+  /home/rubenlinde/or-lanes/wt-maillinks/tests/Unit/Architecture/ClassAliasStubTest.php:112
+
+121) /home/rubenlinde/or-lanes/wt-maillinks/vendor/composer/ClassLoader.php:576
+include(/home/rubenlinde/or-lanes/wt-maillinks/vendor/composer/../../lib/Service/File/RegisterFolderProvisioner.php): Failed to open stream: No such file or directory
+
+Triggered by:
+
+* OCA\OpenRegister\Tests\Unit\Architecture\ClassAliasStubTest::testEveryOldNameResolvesInTests
+  /home/rubenlinde/or-lanes/wt-maillinks/tests/Unit/Architecture/ClassAliasStubTest.php:112
+
+122) /home/rubenlinde/or-lanes/wt-maillinks/vendor/composer/ClassLoader.php:576
+include(): Failed opening '/home/rubenlinde/or-lanes/wt-maillinks/vendor/composer/../../lib/Service/File/RegisterFolderProvisioner.php' for inclusion (include_path='.:/usr/share/php')
+
+Triggered by:
+
+* OCA\OpenRegister\Tests\Unit\Architecture\ClassAliasStubTest::testEveryOldNameResolvesInTests
+  /home/rubenlinde/or-lanes/wt-maillinks/tests/Unit/Architecture/ClassAliasStubTest.php:112
+
+123) /home/rubenlinde/or-lanes/wt-maillinks/vendor/composer/ClassLoader.php:576
+include(/home/rubenlinde/or-lanes/wt-maillinks/vendor/composer/../../lib/Service/File/Sanitizer/DocxSanitizer.php): Failed to open stream: No such file or directory
+
+Triggered by:
+
+* OCA\OpenRegister\Tests\Unit\Architecture\ClassAliasStubTest::testEveryOldNameResolvesInTests
+  /home/rubenlinde/or-lanes/wt-maillinks/tests/Unit/Architecture/ClassAliasStubTest.php:112
+
+124) /home/rubenlinde/or-lanes/wt-maillinks/vendor/composer/ClassLoader.php:576
+include(): Failed opening '/home/rubenlinde/or-lanes/wt-maillinks/vendor/composer/../../lib/Service/File/Sanitizer/DocxSanitizer.php' for inclusion (include_path='.:/usr/share/php')
+
+Triggered by:
+
+* OCA\OpenRegister\Tests\Unit\Architecture\ClassAliasStubTest::testEveryOldNameResolvesInTests
+  /home/rubenlinde/or-lanes/wt-maillinks/tests/Unit/Architecture/ClassAliasStubTest.php:112
+
+125) /home/rubenlinde/or-lanes/wt-maillinks/vendor/composer/ClassLoader.php:576
+include(/home/rubenlinde/or-lanes/wt-maillinks/vendor/composer/../../lib/Service/File/Sanitizer/OdtSanitizer.php): Failed to open stream: No such file or directory
+
+Triggered by:
+
+* OCA\OpenRegister\Tests\Unit\Architecture\ClassAliasStubTest::testEveryOldNameResolvesInTests
+  /home/rubenlinde/or-lanes/wt-maillinks/tests/Unit/Architecture/ClassAliasStubTest.php:112
+
+126) /home/rubenlinde/or-lanes/wt-maillinks/vendor/composer/ClassLoader.php:576
+include(): Failed opening '/home/rubenlinde/or-lanes/wt-maillinks/vendor/composer/../../lib/Service/File/Sanitizer/OdtSanitizer.php' for inclusion (include_path='.:/usr/share/php')
+
+Triggered by:
+
+* OCA\OpenRegister\Tests\Unit\Architecture\ClassAliasStubTest::testEveryOldNameResolvesInTests
+  /home/rubenlinde/or-lanes/wt-maillinks/tests/Unit/Architecture/ClassAliasStubTest.php:112
+
+127) /home/rubenlinde/or-lanes/wt-maillinks/vendor/composer/ClassLoader.php:576
+include(/home/rubenlinde/or-lanes/wt-maillinks/vendor/composer/../../lib/Service/File/Sanitizer/SanitizerInterface.php): Failed to open stream: No such file or directory
+
+Triggered by:
+
+* OCA\OpenRegister\Tests\Unit\Architecture\ClassAliasStubTest::testEveryOldNameResolvesInTests
+  /home/rubenlinde/or-lanes/wt-maillinks/tests/Unit/Architecture/ClassAliasStubTest.php:112
+
+128) /home/rubenlinde/or-lanes/wt-maillinks/vendor/composer/ClassLoader.php:576
+include(): Failed opening '/home/rubenlinde/or-lanes/wt-maillinks/vendor/composer/../../lib/Service/File/Sanitizer/SanitizerInterface.php' for inclusion (include_path='.:/usr/share/php')
+
+Triggered by:
+
+* OCA\OpenRegister\Tests\Unit\Architecture\ClassAliasStubTest::testEveryOldNameResolvesInTests
+  /home/rubenlinde/or-lanes/wt-maillinks/tests/Unit/Architecture/ClassAliasStubTest.php:112
+
+129) /home/rubenlinde/or-lanes/wt-maillinks/vendor/composer/ClassLoader.php:576
+include(/home/rubenlinde/or-lanes/wt-maillinks/vendor/composer/../../lib/Service/File/ShareUrlBuilder.php): Failed to open stream: No such file or directory
+
+Triggered by:
+
+* OCA\OpenRegister\Tests\Unit\Architecture\ClassAliasStubTest::testEveryOldNameResolvesInTests
+  /home/rubenlinde/or-lanes/wt-maillinks/tests/Unit/Architecture/ClassAliasStubTest.php:112
+
+130) /home/rubenlinde/or-lanes/wt-maillinks/vendor/composer/ClassLoader.php:576
+include(): Failed opening '/home/rubenlinde/or-lanes/wt-maillinks/vendor/composer/../../lib/Service/File/ShareUrlBuilder.php' for inclusion (include_path='.:/usr/share/php')
+
+Triggered by:
+
+* OCA\OpenRegister\Tests\Unit\Architecture\ClassAliasStubTest::testEveryOldNameResolvesInTests
+  /home/rubenlinde/or-lanes/wt-maillinks/tests/Unit/Architecture/ClassAliasStubTest.php:112
+
+131) /home/rubenlinde/or-lanes/wt-maillinks/vendor/composer/ClassLoader.php:576
+include(/home/rubenlinde/or-lanes/wt-maillinks/vendor/composer/../../lib/Service/File/TaggingHandler.php): Failed to open stream: No such file or directory
+
+Triggered by:
+
+* OCA\OpenRegister\Tests\Unit\Architecture\ClassAliasStubTest::testEveryOldNameResolvesInTests
+  /home/rubenlinde/or-lanes/wt-maillinks/tests/Unit/Architecture/ClassAliasStubTest.php:112
+
+132) /home/rubenlinde/or-lanes/wt-maillinks/vendor/composer/ClassLoader.php:576
+include(): Failed opening '/home/rubenlinde/or-lanes/wt-maillinks/vendor/composer/../../lib/Service/File/TaggingHandler.php' for inclusion (include_path='.:/usr/share/php')
+
+Triggered by:
+
+* OCA\OpenRegister\Tests\Unit\Architecture\ClassAliasStubTest::testEveryOldNameResolvesInTests
+  /home/rubenlinde/or-lanes/wt-maillinks/tests/Unit/Architecture/ClassAliasStubTest.php:112
+
+133) /home/rubenlinde/or-lanes/wt-maillinks/vendor/composer/ClassLoader.php:576
+include(/home/rubenlinde/or-lanes/wt-maillinks/vendor/composer/../../lib/Service/Integration/AttachTargetFilter.php): Failed to open stream: No such file or directory
+
+Triggered by:
+
+* OCA\OpenRegister\Tests\Unit\Architecture\ClassAliasStubTest::testEveryOldNameResolvesInTests
+  /home/rubenlinde/or-lanes/wt-maillinks/tests/Unit/Architecture/ClassAliasStubTest.php:112
+
+134) /home/rubenlinde/or-lanes/wt-maillinks/vendor/composer/ClassLoader.php:576
+include(): Failed opening '/home/rubenlinde/or-lanes/wt-maillinks/vendor/composer/../../lib/Service/Integration/AttachTargetFilter.php' for inclusion (include_path='.:/usr/share/php')
+
+Triggered by:
+
+* OCA\OpenRegister\Tests\Unit\Architecture\ClassAliasStubTest::testEveryOldNameResolvesInTests
+  /home/rubenlinde/or-lanes/wt-maillinks/tests/Unit/Architecture/ClassAliasStubTest.php:112
+
+135) /home/rubenlinde/or-lanes/wt-maillinks/vendor/composer/ClassLoader.php:576
+include(/home/rubenlinde/or-lanes/wt-maillinks/vendor/composer/../../lib/Service/Integration/TalkChatExporter.php): Failed to open stream: No such file or directory
+
+Triggered by:
+
+* OCA\OpenRegister\Tests\Unit\Architecture\ClassAliasStubTest::testEveryOldNameResolvesInTests
+  /home/rubenlinde/or-lanes/wt-maillinks/tests/Unit/Architecture/ClassAliasStubTest.php:112
+
+136) /home/rubenlinde/or-lanes/wt-maillinks/vendor/composer/ClassLoader.php:576
+include(): Failed opening '/home/rubenlinde/or-lanes/wt-maillinks/vendor/composer/../../lib/Service/Integration/TalkChatExporter.php' for inclusion (include_path='.:/usr/share/php')
+
+Triggered by:
+
+* OCA\OpenRegister\Tests\Unit\Architecture\ClassAliasStubTest::testEveryOldNameResolvesInTests
+  /home/rubenlinde/or-lanes/wt-maillinks/tests/Unit/Architecture/ClassAliasStubTest.php:112
+
+137) /home/rubenlinde/or-lanes/wt-maillinks/vendor/composer/ClassLoader.php:576
+include(/home/rubenlinde/or-lanes/wt-maillinks/vendor/composer/../../lib/Service/NoteVersionService.php): Failed to open stream: No such file or directory
+
+Triggered by:
+
+* OCA\OpenRegister\Tests\Unit\Architecture\ClassAliasStubTest::testEveryOldNameResolvesInTests
+  /home/rubenlinde/or-lanes/wt-maillinks/tests/Unit/Architecture/ClassAliasStubTest.php:112
+
+138) /home/rubenlinde/or-lanes/wt-maillinks/vendor/composer/ClassLoader.php:576
+include(): Failed opening '/home/rubenlinde/or-lanes/wt-maillinks/vendor/composer/../../lib/Service/NoteVersionService.php' for inclusion (include_path='.:/usr/share/php')
+
+Triggered by:
+
+* OCA\OpenRegister\Tests\Unit\Architecture\ClassAliasStubTest::testEveryOldNameResolvesInTests
+  /home/rubenlinde/or-lanes/wt-maillinks/tests/Unit/Architecture/ClassAliasStubTest.php:112
+
+139) /home/rubenlinde/or-lanes/wt-maillinks/vendor/composer/ClassLoader.php:576
+include(/home/rubenlinde/or-lanes/wt-maillinks/vendor/composer/../../lib/Service/PendingExtractionWalk.php): Failed to open stream: No such file or directory
+
+Triggered by:
+
+* OCA\OpenRegister\Tests\Unit\Architecture\ClassAliasStubTest::testEveryOldNameResolvesInTests
+  /home/rubenlinde/or-lanes/wt-maillinks/tests/Unit/Architecture/ClassAliasStubTest.php:112
+
+140) /home/rubenlinde/or-lanes/wt-maillinks/vendor/composer/ClassLoader.php:576
+include(): Failed opening '/home/rubenlinde/or-lanes/wt-maillinks/vendor/composer/../../lib/Service/PendingExtractionWalk.php' for inclusion (include_path='.:/usr/share/php')
+
+Triggered by:
+
+* OCA\OpenRegister\Tests\Unit\Architecture\ClassAliasStubTest::testEveryOldNameResolvesInTests
+  /home/rubenlinde/or-lanes/wt-maillinks/tests/Unit/Architecture/ClassAliasStubTest.php:112
+
+141) /home/rubenlinde/or-lanes/wt-maillinks/vendor/composer/ClassLoader.php:576
+include(/home/rubenlinde/or-lanes/wt-maillinks/vendor/composer/../../lib/Service/TextExtraction/DocumentBodyParser.php): Failed to open stream: No such file or directory
+
+Triggered by:
+
+* OCA\OpenRegister\Tests\Unit\Architecture\ClassAliasStubTest::testEveryOldNameResolvesInTests
+  /home/rubenlinde/or-lanes/wt-maillinks/tests/Unit/Architecture/ClassAliasStubTest.php:112
+
+142) /home/rubenlinde/or-lanes/wt-maillinks/vendor/composer/ClassLoader.php:576
+include(): Failed opening '/home/rubenlinde/or-lanes/wt-maillinks/vendor/composer/../../lib/Service/TextExtraction/DocumentBodyParser.php' for inclusion (include_path='.:/usr/share/php')
+
+Triggered by:
+
+* OCA\OpenRegister\Tests\Unit\Architecture\ClassAliasStubTest::testEveryOldNameResolvesInTests
+  /home/rubenlinde/or-lanes/wt-maillinks/tests/Unit/Architecture/ClassAliasStubTest.php:112
+
+143) /home/rubenlinde/or-lanes/wt-maillinks/vendor/composer/ClassLoader.php:576
+include(/home/rubenlinde/or-lanes/wt-maillinks/vendor/composer/../../lib/Service/TextExtraction/DocumentContentReader.php): Failed to open stream: No such file or directory
+
+Triggered by:
+
+* OCA\OpenRegister\Tests\Unit\Architecture\ClassAliasStubTest::testEveryOldNameResolvesInTests
+  /home/rubenlinde/or-lanes/wt-maillinks/tests/Unit/Architecture/ClassAliasStubTest.php:112
+
+144) /home/rubenlinde/or-lanes/wt-maillinks/vendor/composer/ClassLoader.php:576
+include(): Failed opening '/home/rubenlinde/or-lanes/wt-maillinks/vendor/composer/../../lib/Service/TextExtraction/DocumentContentReader.php' for inclusion (include_path='.:/usr/share/php')
+
+Triggered by:
+
+* OCA\OpenRegister\Tests\Unit\Architecture\ClassAliasStubTest::testEveryOldNameResolvesInTests
+  /home/rubenlinde/or-lanes/wt-maillinks/tests/Unit/Architecture/ClassAliasStubTest.php:112
+
+145) /home/rubenlinde/or-lanes/wt-maillinks/vendor/composer/ClassLoader.php:576
+include(/home/rubenlinde/or-lanes/wt-maillinks/vendor/composer/../../lib/Service/TextExtraction/DocumentStyleMap.php): Failed to open stream: No such file or directory
+
+Triggered by:
+
+* OCA\OpenRegister\Tests\Unit\Architecture\ClassAliasStubTest::testEveryOldNameResolvesInTests
+  /home/rubenlinde/or-lanes/wt-maillinks/tests/Unit/Architecture/ClassAliasStubTest.php:112
+
+146) /home/rubenlinde/or-lanes/wt-maillinks/vendor/composer/ClassLoader.php:576
+include(): Failed opening '/home/rubenlinde/or-lanes/wt-maillinks/vendor/composer/../../lib/Service/TextExtraction/DocumentStyleMap.php' for inclusion (include_path='.:/usr/share/php')
+
+Triggered by:
+
+* OCA\OpenRegister\Tests\Unit\Architecture\ClassAliasStubTest::testEveryOldNameResolvesInTests
+  /home/rubenlinde/or-lanes/wt-maillinks/tests/Unit/Architecture/ClassAliasStubTest.php:112
+
+147) /home/rubenlinde/or-lanes/wt-maillinks/vendor/composer/ClassLoader.php:576
+include(/home/rubenlinde/or-lanes/wt-maillinks/vendor/composer/../../lib/Service/TextExtraction/EmlParser.php): Failed to open stream: No such file or directory
+
+Triggered by:
+
+* OCA\OpenRegister\Tests\Unit\Architecture\ClassAliasStubTest::testEveryOldNameResolvesInTests
+  /home/rubenlinde/or-lanes/wt-maillinks/tests/Unit/Architecture/ClassAliasStubTest.php:112
+
+148) /home/rubenlinde/or-lanes/wt-maillinks/vendor/composer/ClassLoader.php:576
+include(): Failed opening '/home/rubenlinde/or-lanes/wt-maillinks/vendor/composer/../../lib/Service/TextExtraction/EmlParser.php' for inclusion (include_path='.:/usr/share/php')
+
+Triggered by:
+
+* OCA\OpenRegister\Tests\Unit\Architecture\ClassAliasStubTest::testEveryOldNameResolvesInTests
+  /home/rubenlinde/or-lanes/wt-maillinks/tests/Unit/Architecture/ClassAliasStubTest.php:112
+
+149) /home/rubenlinde/or-lanes/wt-maillinks/vendor/composer/ClassLoader.php:576
+include(/home/rubenlinde/or-lanes/wt-maillinks/vendor/composer/../../lib/Service/TextExtraction/EntityRecognitionHandler.php): Failed to open stream: No such file or directory
+
+Triggered by:
+
+* OCA\OpenRegister\Tests\Unit\Architecture\ClassAliasStubTest::testEveryOldNameResolvesInTests
+  /home/rubenlinde/or-lanes/wt-maillinks/tests/Unit/Architecture/ClassAliasStubTest.php:112
+
+150) /home/rubenlinde/or-lanes/wt-maillinks/vendor/composer/ClassLoader.php:576
+include(): Failed opening '/home/rubenlinde/or-lanes/wt-maillinks/vendor/composer/../../lib/Service/TextExtraction/EntityRecognitionHandler.php' for inclusion (include_path='.:/usr/share/php')
+
+Triggered by:
+
+* OCA\OpenRegister\Tests\Unit\Architecture\ClassAliasStubTest::testEveryOldNameResolvesInTests
+  /home/rubenlinde/or-lanes/wt-maillinks/tests/Unit/Architecture/ClassAliasStubTest.php:112
+
+151) /home/rubenlinde/or-lanes/wt-maillinks/vendor/composer/ClassLoader.php:576
+include(/home/rubenlinde/or-lanes/wt-maillinks/vendor/composer/../../lib/Service/TextExtraction/ObjectHandler.php): Failed to open stream: No such file or directory
+
+Triggered by:
+
+* OCA\OpenRegister\Tests\Unit\Architecture\ClassAliasStubTest::testEveryOldNameResolvesInTests
+  /home/rubenlinde/or-lanes/wt-maillinks/tests/Unit/Architecture/ClassAliasStubTest.php:112
+
+152) /home/rubenlinde/or-lanes/wt-maillinks/vendor/composer/ClassLoader.php:576
+include(): Failed opening '/home/rubenlinde/or-lanes/wt-maillinks/vendor/composer/../../lib/Service/TextExtraction/ObjectHandler.php' for inclusion (include_path='.:/usr/share/php')
+
+Triggered by:
+
+* OCA\OpenRegister\Tests\Unit\Architecture\ClassAliasStubTest::testEveryOldNameResolvesInTests
+  /home/rubenlinde/or-lanes/wt-maillinks/tests/Unit/Architecture/ClassAliasStubTest.php:112
+
+153) /home/rubenlinde/or-lanes/wt-maillinks/vendor/composer/ClassLoader.php:576
+include(/home/rubenlinde/or-lanes/wt-maillinks/vendor/composer/../../lib/Service/TextExtraction/OoxmlElements.php): Failed to open stream: No such file or directory
+
+Triggered by:
+
+* OCA\OpenRegister\Tests\Unit\Architecture\ClassAliasStubTest::testEveryOldNameResolvesInTests
+  /home/rubenlinde/or-lanes/wt-maillinks/tests/Unit/Architecture/ClassAliasStubTest.php:112
+
+154) /home/rubenlinde/or-lanes/wt-maillinks/vendor/composer/ClassLoader.php:576
+include(): Failed opening '/home/rubenlinde/or-lanes/wt-maillinks/vendor/composer/../../lib/Service/TextExtraction/OoxmlElements.php' for inclusion (include_path='.:/usr/share/php')
+
+Triggered by:
+
+* OCA\OpenRegister\Tests\Unit\Architecture\ClassAliasStubTest::testEveryOldNameResolvesInTests
+  /home/rubenlinde/or-lanes/wt-maillinks/tests/Unit/Architecture/ClassAliasStubTest.php:112
+
+155) /home/rubenlinde/or-lanes/wt-maillinks/vendor/composer/ClassLoader.php:576
+include(/home/rubenlinde/or-lanes/wt-maillinks/vendor/composer/../../lib/Service/TextExtraction/OoxmlPackage.php): Failed to open stream: No such file or directory
+
+Triggered by:
+
+* OCA\OpenRegister\Tests\Unit\Architecture\ClassAliasStubTest::testEveryOldNameResolvesInTests
+  /home/rubenlinde/or-lanes/wt-maillinks/tests/Unit/Architecture/ClassAliasStubTest.php:112
+
+156) /home/rubenlinde/or-lanes/wt-maillinks/vendor/composer/ClassLoader.php:576
+include(): Failed opening '/home/rubenlinde/or-lanes/wt-maillinks/vendor/composer/../../lib/Service/TextExtraction/OoxmlPackage.php' for inclusion (include_path='.:/usr/share/php')
+
+Triggered by:
+
+* OCA\OpenRegister\Tests\Unit\Architecture\ClassAliasStubTest::testEveryOldNameResolvesInTests
+  /home/rubenlinde/or-lanes/wt-maillinks/tests/Unit/Architecture/ClassAliasStubTest.php:112
+
+157) /home/rubenlinde/or-lanes/wt-maillinks/vendor/composer/ClassLoader.php:576
+include(/home/rubenlinde/or-lanes/wt-maillinks/vendor/composer/../../lib/Service/TextExtraction/PatternSet/JurisdictionPatternSet.php): Failed to open stream: No such file or directory
+
+Triggered by:
+
+* OCA\OpenRegister\Tests\Unit\Architecture\ClassAliasStubTest::testEveryOldNameResolvesInTests
+  /home/rubenlinde/or-lanes/wt-maillinks/tests/Unit/Architecture/ClassAliasStubTest.php:112
+
+158) /home/rubenlinde/or-lanes/wt-maillinks/vendor/composer/ClassLoader.php:576
+include(): Failed opening '/home/rubenlinde/or-lanes/wt-maillinks/vendor/composer/../../lib/Service/TextExtraction/PatternSet/JurisdictionPatternSet.php' for inclusion (include_path='.:/usr/share/php')
+
+Triggered by:
+
+* OCA\OpenRegister\Tests\Unit\Architecture\ClassAliasStubTest::testEveryOldNameResolvesInTests
+  /home/rubenlinde/or-lanes/wt-maillinks/tests/Unit/Architecture/ClassAliasStubTest.php:112
+
+159) /home/rubenlinde/or-lanes/wt-maillinks/vendor/composer/ClassLoader.php:576
+include(/home/rubenlinde/or-lanes/wt-maillinks/vendor/composer/../../lib/Service/TextExtraction/PatternSet/NlPatternSet.php): Failed to open stream: No such file or directory
+
+Triggered by:
+
+* OCA\OpenRegister\Tests\Unit\Architecture\ClassAliasStubTest::testEveryOldNameResolvesInTests
+  /home/rubenlinde/or-lanes/wt-maillinks/tests/Unit/Architecture/ClassAliasStubTest.php:112
+
+160) /home/rubenlinde/or-lanes/wt-maillinks/vendor/composer/ClassLoader.php:576
+include(): Failed opening '/home/rubenlinde/or-lanes/wt-maillinks/vendor/composer/../../lib/Service/TextExtraction/PatternSet/NlPatternSet.php' for inclusion (include_path='.:/usr/share/php')
+
+Triggered by:
+
+* OCA\OpenRegister\Tests\Unit\Architecture\ClassAliasStubTest::testEveryOldNameResolvesInTests
+  /home/rubenlinde/or-lanes/wt-maillinks/tests/Unit/Architecture/ClassAliasStubTest.php:112
+
+161) /home/rubenlinde/or-lanes/wt-maillinks/vendor/composer/ClassLoader.php:576
+include(/home/rubenlinde/or-lanes/wt-maillinks/vendor/composer/../../lib/Service/TextExtraction/PdfExtractor.php): Failed to open stream: No such file or directory
+
+Triggered by:
+
+* OCA\OpenRegister\Tests\Unit\Architecture\ClassAliasStubTest::testEveryOldNameResolvesInTests
+  /home/rubenlinde/or-lanes/wt-maillinks/tests/Unit/Architecture/ClassAliasStubTest.php:112
+
+162) /home/rubenlinde/or-lanes/wt-maillinks/vendor/composer/ClassLoader.php:576
+include(): Failed opening '/home/rubenlinde/or-lanes/wt-maillinks/vendor/composer/../../lib/Service/TextExtraction/PdfExtractor.php' for inclusion (include_path='.:/usr/share/php')
+
+Triggered by:
+
+* OCA\OpenRegister\Tests\Unit\Architecture\ClassAliasStubTest::testEveryOldNameResolvesInTests
+  /home/rubenlinde/or-lanes/wt-maillinks/tests/Unit/Architecture/ClassAliasStubTest.php:112
+
+163) /home/rubenlinde/or-lanes/wt-maillinks/vendor/composer/ClassLoader.php:576
+include(/home/rubenlinde/or-lanes/wt-maillinks/vendor/composer/../../lib/Service/TextExtraction/PresentationSlideParser.php): Failed to open stream: No such file or directory
+
+Triggered by:
+
+* OCA\OpenRegister\Tests\Unit\Architecture\ClassAliasStubTest::testEveryOldNameResolvesInTests
+  /home/rubenlinde/or-lanes/wt-maillinks/tests/Unit/Architecture/ClassAliasStubTest.php:112
+
+164) /home/rubenlinde/or-lanes/wt-maillinks/vendor/composer/ClassLoader.php:576
+include(): Failed opening '/home/rubenlinde/or-lanes/wt-maillinks/vendor/composer/../../lib/Service/TextExtraction/PresentationSlideParser.php' for inclusion (include_path='.:/usr/share/php')
+
+Triggered by:
+
+* OCA\OpenRegister\Tests\Unit\Architecture\ClassAliasStubTest::testEveryOldNameResolvesInTests
+  /home/rubenlinde/or-lanes/wt-maillinks/tests/Unit/Architecture/ClassAliasStubTest.php:112
+
+165) /home/rubenlinde/or-lanes/wt-maillinks/vendor/composer/ClassLoader.php:576
+include(/home/rubenlinde/or-lanes/wt-maillinks/vendor/composer/../../lib/Service/TextExtraction/SpreadsheetExtractor.php): Failed to open stream: No such file or directory
+
+Triggered by:
+
+* OCA\OpenRegister\Tests\Unit\Architecture\ClassAliasStubTest::testEveryOldNameResolvesInTests
+  /home/rubenlinde/or-lanes/wt-maillinks/tests/Unit/Architecture/ClassAliasStubTest.php:112
+
+166) /home/rubenlinde/or-lanes/wt-maillinks/vendor/composer/ClassLoader.php:576
+include(): Failed opening '/home/rubenlinde/or-lanes/wt-maillinks/vendor/composer/../../lib/Service/TextExtraction/SpreadsheetExtractor.php' for inclusion (include_path='.:/usr/share/php')
+
+Triggered by:
+
+* OCA\OpenRegister\Tests\Unit\Architecture\ClassAliasStubTest::testEveryOldNameResolvesInTests
+  /home/rubenlinde/or-lanes/wt-maillinks/tests/Unit/Architecture/ClassAliasStubTest.php:112
+
+167) /home/rubenlinde/or-lanes/wt-maillinks/vendor/composer/ClassLoader.php:576
+include(/home/rubenlinde/or-lanes/wt-maillinks/vendor/composer/../../lib/Service/TextExtraction/TextExtractionHandlerInterface.php): Failed to open stream: No such file or directory
+
+Triggered by:
+
+* OCA\OpenRegister\Tests\Unit\Architecture\ClassAliasStubTest::testEveryOldNameResolvesInTests
+  /home/rubenlinde/or-lanes/wt-maillinks/tests/Unit/Architecture/ClassAliasStubTest.php:112
+
+168) /home/rubenlinde/or-lanes/wt-maillinks/vendor/composer/ClassLoader.php:576
+include(): Failed opening '/home/rubenlinde/or-lanes/wt-maillinks/vendor/composer/../../lib/Service/TextExtraction/TextExtractionHandlerInterface.php' for inclusion (include_path='.:/usr/share/php')
+
+Triggered by:
+
+* OCA\OpenRegister\Tests\Unit\Architecture\ClassAliasStubTest::testEveryOldNameResolvesInTests
+  /home/rubenlinde/or-lanes/wt-maillinks/tests/Unit/Architecture/ClassAliasStubTest.php:112
+
+169) /home/rubenlinde/or-lanes/wt-maillinks/vendor/composer/ClassLoader.php:576
+include(/home/rubenlinde/or-lanes/wt-maillinks/vendor/composer/../../lib/Service/TextExtraction/WordTextReader.php): Failed to open stream: No such file or directory
+
+Triggered by:
+
+* OCA\OpenRegister\Tests\Unit\Architecture\ClassAliasStubTest::testEveryOldNameResolvesInTests
+  /home/rubenlinde/or-lanes/wt-maillinks/tests/Unit/Architecture/ClassAliasStubTest.php:112
+
+170) /home/rubenlinde/or-lanes/wt-maillinks/vendor/composer/ClassLoader.php:576
+include(): Failed opening '/home/rubenlinde/or-lanes/wt-maillinks/vendor/composer/../../lib/Service/TextExtraction/WordTextReader.php' for inclusion (include_path='.:/usr/share/php')
+
+Triggered by:
+
+* OCA\OpenRegister\Tests\Unit\Architecture\ClassAliasStubTest::testEveryOldNameResolvesInTests
+  /home/rubenlinde/or-lanes/wt-maillinks/tests/Unit/Architecture/ClassAliasStubTest.php:112
+
+171) /home/rubenlinde/or-lanes/wt-maillinks/vendor/composer/ClassLoader.php:576
+include(/home/rubenlinde/or-lanes/wt-maillinks/vendor/composer/../../lib/Service/TextSplitPass.php): Failed to open stream: No such file or directory
+
+Triggered by:
+
+* OCA\OpenRegister\Tests\Unit\Architecture\ClassAliasStubTest::testEveryOldNameResolvesInTests
+  /home/rubenlinde/or-lanes/wt-maillinks/tests/Unit/Architecture/ClassAliasStubTest.php:112
+
+172) /home/rubenlinde/or-lanes/wt-maillinks/vendor/composer/ClassLoader.php:576
+include(): Failed opening '/home/rubenlinde/or-lanes/wt-maillinks/vendor/composer/../../lib/Service/TextSplitPass.php' for inclusion (include_path='.:/usr/share/php')
+
+Triggered by:
+
+* OCA\OpenRegister\Tests\Unit\Architecture\ClassAliasStubTest::testEveryOldNameResolvesInTests
+  /home/rubenlinde/or-lanes/wt-maillinks/tests/Unit/Architecture/ClassAliasStubTest.php:112
+
+173) /home/rubenlinde/or-lanes/wt-maillinks/vendor/composer/ClassLoader.php:576
+include(/home/rubenlinde/or-lanes/wt-maillinks/vendor/composer/../../lib/Service/UploadService.php): Failed to open stream: No such file or directory
+
+Triggered by:
+
+* OCA\OpenRegister\Tests\Unit\Architecture\ClassAliasStubTest::testEveryOldNameResolvesInTests
+  /home/rubenlinde/or-lanes/wt-maillinks/tests/Unit/Architecture/ClassAliasStubTest.php:112
+
+174) /home/rubenlinde/or-lanes/wt-maillinks/vendor/composer/ClassLoader.php:576
+include(): Failed opening '/home/rubenlinde/or-lanes/wt-maillinks/vendor/composer/../../lib/Service/UploadService.php' for inclusion (include_path='.:/usr/share/php')
+
+Triggered by:
+
+* OCA\OpenRegister\Tests\Unit\Architecture\ClassAliasStubTest::testEveryOldNameResolvesInTests
+  /home/rubenlinde/or-lanes/wt-maillinks/tests/Unit/Architecture/ClassAliasStubTest.php:112
+
+175) /home/rubenlinde/or-lanes/wt-maillinks/vendor/composer/ClassLoader.php:576
+include(/home/rubenlinde/or-lanes/wt-maillinks/vendor/composer/../../lib/Command/ContextChatReindexCommand.php): Failed to open stream: No such file or directory
+
+Triggered by:
+
+* OCA\OpenRegister\Tests\Unit\Architecture\ClassAliasStubTest::testEveryOldNameResolvesInTests
+  /home/rubenlinde/or-lanes/wt-maillinks/tests/Unit/Architecture/ClassAliasStubTest.php:112
+
+176) /home/rubenlinde/or-lanes/wt-maillinks/vendor/composer/ClassLoader.php:576
+include(): Failed opening '/home/rubenlinde/or-lanes/wt-maillinks/vendor/composer/../../lib/Command/ContextChatReindexCommand.php' for inclusion (include_path='.:/usr/share/php')
+
+Triggered by:
+
+* OCA\OpenRegister\Tests\Unit\Architecture\ClassAliasStubTest::testEveryOldNameResolvesInTests
+  /home/rubenlinde/or-lanes/wt-maillinks/tests/Unit/Architecture/ClassAliasStubTest.php:112
+
+177) /home/rubenlinde/or-lanes/wt-maillinks/vendor/composer/ClassLoader.php:576
+include(/home/rubenlinde/or-lanes/wt-maillinks/vendor/composer/../../lib/Controller/McpServerController.php): Failed to open stream: No such file or directory
+
+Triggered by:
+
+* OCA\OpenRegister\Tests\Unit\Architecture\ClassAliasStubTest::testEveryOldNameResolvesInTests
+  /home/rubenlinde/or-lanes/wt-maillinks/tests/Unit/Architecture/ClassAliasStubTest.php:112
+
+178) /home/rubenlinde/or-lanes/wt-maillinks/vendor/composer/ClassLoader.php:576
+include(): Failed opening '/home/rubenlinde/or-lanes/wt-maillinks/vendor/composer/../../lib/Controller/McpServerController.php' for inclusion (include_path='.:/usr/share/php')
+
+Triggered by:
+
+* OCA\OpenRegister\Tests\Unit\Architecture\ClassAliasStubTest::testEveryOldNameResolvesInTests
+  /home/rubenlinde/or-lanes/wt-maillinks/tests/Unit/Architecture/ClassAliasStubTest.php:112
+
+179) /home/rubenlinde/or-lanes/wt-maillinks/vendor/composer/ClassLoader.php:576
+include(/home/rubenlinde/or-lanes/wt-maillinks/vendor/composer/../../lib/Controller/Support/McpServerControllerServices.php): Failed to open stream: No such file or directory
+
+Triggered by:
+
+* OCA\OpenRegister\Tests\Unit\Architecture\ClassAliasStubTest::testEveryOldNameResolvesInTests
+  /home/rubenlinde/or-lanes/wt-maillinks/tests/Unit/Architecture/ClassAliasStubTest.php:112
+
+180) /home/rubenlinde/or-lanes/wt-maillinks/vendor/composer/ClassLoader.php:576
+include(): Failed opening '/home/rubenlinde/or-lanes/wt-maillinks/vendor/composer/../../lib/Controller/Support/McpServerControllerServices.php' for inclusion (include_path='.:/usr/share/php')
+
+Triggered by:
+
+* OCA\OpenRegister\Tests\Unit\Architecture\ClassAliasStubTest::testEveryOldNameResolvesInTests
+  /home/rubenlinde/or-lanes/wt-maillinks/tests/Unit/Architecture/ClassAliasStubTest.php:112
+
+181) /home/rubenlinde/or-lanes/wt-maillinks/vendor/composer/ClassLoader.php:576
+include(/home/rubenlinde/or-lanes/wt-maillinks/vendor/composer/../../lib/Controller/Support/McpServerDomain.php): Failed to open stream: No such file or directory
+
+Triggered by:
+
+* OCA\OpenRegister\Tests\Unit\Architecture\ClassAliasStubTest::testEveryOldNameResolvesInTests
+  /home/rubenlinde/or-lanes/wt-maillinks/tests/Unit/Architecture/ClassAliasStubTest.php:112
+
+182) /home/rubenlinde/or-lanes/wt-maillinks/vendor/composer/ClassLoader.php:576
+include(): Failed opening '/home/rubenlinde/or-lanes/wt-maillinks/vendor/composer/../../lib/Controller/Support/McpServerDomain.php' for inclusion (include_path='.:/usr/share/php')
+
+Triggered by:
+
+* OCA\OpenRegister\Tests\Unit\Architecture\ClassAliasStubTest::testEveryOldNameResolvesInTests
+  /home/rubenlinde/or-lanes/wt-maillinks/tests/Unit/Architecture/ClassAliasStubTest.php:112
+
+183) /home/rubenlinde/or-lanes/wt-maillinks/vendor/composer/ClassLoader.php:576
+include(/home/rubenlinde/or-lanes/wt-maillinks/vendor/composer/../../lib/Controller/Support/McpServerPlatform.php): Failed to open stream: No such file or directory
+
+Triggered by:
+
+* OCA\OpenRegister\Tests\Unit\Architecture\ClassAliasStubTest::testEveryOldNameResolvesInTests
+  /home/rubenlinde/or-lanes/wt-maillinks/tests/Unit/Architecture/ClassAliasStubTest.php:112
+
+184) /home/rubenlinde/or-lanes/wt-maillinks/vendor/composer/ClassLoader.php:576
+include(): Failed opening '/home/rubenlinde/or-lanes/wt-maillinks/vendor/composer/../../lib/Controller/Support/McpServerPlatform.php' for inclusion (include_path='.:/usr/share/php')
+
+Triggered by:
+
+* OCA\OpenRegister\Tests\Unit\Architecture\ClassAliasStubTest::testEveryOldNameResolvesInTests
+  /home/rubenlinde/or-lanes/wt-maillinks/tests/Unit/Architecture/ClassAliasStubTest.php:112
+
+185) /home/rubenlinde/or-lanes/wt-maillinks/vendor/composer/ClassLoader.php:576
+include(/home/rubenlinde/or-lanes/wt-maillinks/vendor/composer/../../lib/Listener/ContextChatSubmissionListener.php): Failed to open stream: No such file or directory
+
+Triggered by:
+
+* OCA\OpenRegister\Tests\Unit\Architecture\ClassAliasStubTest::testEveryOldNameResolvesInTests
+  /home/rubenlinde/or-lanes/wt-maillinks/tests/Unit/Architecture/ClassAliasStubTest.php:112
+
+186) /home/rubenlinde/or-lanes/wt-maillinks/vendor/composer/ClassLoader.php:576
+include(): Failed opening '/home/rubenlinde/or-lanes/wt-maillinks/vendor/composer/../../lib/Listener/ContextChatSubmissionListener.php' for inclusion (include_path='.:/usr/share/php')
+
+Triggered by:
+
+* OCA\OpenRegister\Tests\Unit\Architecture\ClassAliasStubTest::testEveryOldNameResolvesInTests
+  /home/rubenlinde/or-lanes/wt-maillinks/tests/Unit/Architecture/ClassAliasStubTest.php:112
+
+187) /home/rubenlinde/or-lanes/wt-maillinks/vendor/composer/ClassLoader.php:576
+include(/home/rubenlinde/or-lanes/wt-maillinks/vendor/composer/../../lib/Listener/Registrar/McpListenerRegistrar.php): Failed to open stream: No such file or directory
+
+Triggered by:
+
+* OCA\OpenRegister\Tests\Unit\Architecture\ClassAliasStubTest::testEveryOldNameResolvesInTests
+  /home/rubenlinde/or-lanes/wt-maillinks/tests/Unit/Architecture/ClassAliasStubTest.php:112
+
+188) /home/rubenlinde/or-lanes/wt-maillinks/vendor/composer/ClassLoader.php:576
+include(): Failed opening '/home/rubenlinde/or-lanes/wt-maillinks/vendor/composer/../../lib/Listener/Registrar/McpListenerRegistrar.php' for inclusion (include_path='.:/usr/share/php')
+
+Triggered by:
+
+* OCA\OpenRegister\Tests\Unit\Architecture\ClassAliasStubTest::testEveryOldNameResolvesInTests
+  /home/rubenlinde/or-lanes/wt-maillinks/tests/Unit/Architecture/ClassAliasStubTest.php:112
+
+189) /home/rubenlinde/or-lanes/wt-maillinks/vendor/composer/ClassLoader.php:576
+include(/home/rubenlinde/or-lanes/wt-maillinks/vendor/composer/../../lib/Listener/ToolRegistrationListener.php): Failed to open stream: No such file or directory
+
+Triggered by:
+
+* OCA\OpenRegister\Tests\Unit\Architecture\ClassAliasStubTest::testEveryOldNameResolvesInTests
+  /home/rubenlinde/or-lanes/wt-maillinks/tests/Unit/Architecture/ClassAliasStubTest.php:112
+
+190) /home/rubenlinde/or-lanes/wt-maillinks/vendor/composer/ClassLoader.php:576
+include(): Failed opening '/home/rubenlinde/or-lanes/wt-maillinks/vendor/composer/../../lib/Listener/ToolRegistrationListener.php' for inclusion (include_path='.:/usr/share/php')
+
+Triggered by:
+
+* OCA\OpenRegister\Tests\Unit\Architecture\ClassAliasStubTest::testEveryOldNameResolvesInTests
+  /home/rubenlinde/or-lanes/wt-maillinks/tests/Unit/Architecture/ClassAliasStubTest.php:112
+
+191) /home/rubenlinde/or-lanes/wt-maillinks/vendor/composer/ClassLoader.php:576
+include(/home/rubenlinde/or-lanes/wt-maillinks/vendor/composer/../../lib/Service/ChatMessageRequest.php): Failed to open stream: No such file or directory
+
+Triggered by:
+
+* OCA\OpenRegister\Tests\Unit\Architecture\ClassAliasStubTest::testEveryOldNameResolvesInTests
+  /home/rubenlinde/or-lanes/wt-maillinks/tests/Unit/Architecture/ClassAliasStubTest.php:112
+
+192) /home/rubenlinde/or-lanes/wt-maillinks/vendor/composer/ClassLoader.php:576
+include(): Failed opening '/home/rubenlinde/or-lanes/wt-maillinks/vendor/composer/../../lib/Service/ChatMessageRequest.php' for inclusion (include_path='.:/usr/share/php')
+
+Triggered by:
+
+* OCA\OpenRegister\Tests\Unit\Architecture\ClassAliasStubTest::testEveryOldNameResolvesInTests
+  /home/rubenlinde/or-lanes/wt-maillinks/tests/Unit/Architecture/ClassAliasStubTest.php:112
+
+193) /home/rubenlinde/or-lanes/wt-maillinks/vendor/composer/ClassLoader.php:576
+include(/home/rubenlinde/or-lanes/wt-maillinks/vendor/composer/../../lib/Service/Mcp/McpProtocolService.php): Failed to open stream: No such file or directory
+
+Triggered by:
+
+* OCA\OpenRegister\Tests\Unit\Architecture\ClassAliasStubTest::testEveryOldNameResolvesInTests
+  /home/rubenlinde/or-lanes/wt-maillinks/tests/Unit/Architecture/ClassAliasStubTest.php:112
+
+194) /home/rubenlinde/or-lanes/wt-maillinks/vendor/composer/ClassLoader.php:576
+include(): Failed opening '/home/rubenlinde/or-lanes/wt-maillinks/vendor/composer/../../lib/Service/Mcp/McpProtocolService.php' for inclusion (include_path='.:/usr/share/php')
+
+Triggered by:
+
+* OCA\OpenRegister\Tests\Unit\Architecture\ClassAliasStubTest::testEveryOldNameResolvesInTests
+  /home/rubenlinde/or-lanes/wt-maillinks/tests/Unit/Architecture/ClassAliasStubTest.php:112
+
+195) /home/rubenlinde/or-lanes/wt-maillinks/vendor/composer/ClassLoader.php:576
+include(/home/rubenlinde/or-lanes/wt-maillinks/vendor/composer/../../lib/Service/Mcp/McpResourcesService.php): Failed to open stream: No such file or directory
+
+Triggered by:
+
+* OCA\OpenRegister\Tests\Unit\Architecture\ClassAliasStubTest::testEveryOldNameResolvesInTests
+  /home/rubenlinde/or-lanes/wt-maillinks/tests/Unit/Architecture/ClassAliasStubTest.php:112
+
+196) /home/rubenlinde/or-lanes/wt-maillinks/vendor/composer/ClassLoader.php:576
+include(): Failed opening '/home/rubenlinde/or-lanes/wt-maillinks/vendor/composer/../../lib/Service/Mcp/McpResourcesService.php' for inclusion (include_path='.:/usr/share/php')
+
+Triggered by:
+
+* OCA\OpenRegister\Tests\Unit\Architecture\ClassAliasStubTest::testEveryOldNameResolvesInTests
+  /home/rubenlinde/or-lanes/wt-maillinks/tests/Unit/Architecture/ClassAliasStubTest.php:112
+
+197) /home/rubenlinde/or-lanes/wt-maillinks/vendor/composer/ClassLoader.php:576
+include(/home/rubenlinde/or-lanes/wt-maillinks/vendor/composer/../../lib/Service/Mcp/McpToolsService.php): Failed to open stream: No such file or directory
+
+Triggered by:
+
+* OCA\OpenRegister\Tests\Unit\Architecture\ClassAliasStubTest::testEveryOldNameResolvesInTests
+  /home/rubenlinde/or-lanes/wt-maillinks/tests/Unit/Architecture/ClassAliasStubTest.php:112
+
+198) /home/rubenlinde/or-lanes/wt-maillinks/vendor/composer/ClassLoader.php:576
+include(): Failed opening '/home/rubenlinde/or-lanes/wt-maillinks/vendor/composer/../../lib/Service/Mcp/McpToolsService.php' for inclusion (include_path='.:/usr/share/php')
+
+Triggered by:
+
+* OCA\OpenRegister\Tests\Unit\Architecture\ClassAliasStubTest::testEveryOldNameResolvesInTests
+  /home/rubenlinde/or-lanes/wt-maillinks/tests/Unit/Architecture/ClassAliasStubTest.php:112
+
+199) /home/rubenlinde/or-lanes/wt-maillinks/vendor/composer/ClassLoader.php:576
+include(/home/rubenlinde/or-lanes/wt-maillinks/vendor/composer/../../lib/Tool/AbstractTool.php): Failed to open stream: No such file or directory
+
+Triggered by:
+
+* OCA\OpenRegister\Tests\Unit\Architecture\ClassAliasStubTest::testEveryOldNameResolvesInTests
+  /home/rubenlinde/or-lanes/wt-maillinks/tests/Unit/Architecture/ClassAliasStubTest.php:112
+
+200) /home/rubenlinde/or-lanes/wt-maillinks/vendor/composer/ClassLoader.php:576
+include(): Failed opening '/home/rubenlinde/or-lanes/wt-maillinks/vendor/composer/../../lib/Tool/AbstractTool.php' for inclusion (include_path='.:/usr/share/php')
+
+Triggered by:
+
+* OCA\OpenRegister\Tests\Unit\Architecture\ClassAliasStubTest::testEveryOldNameResolvesInTests
+  /home/rubenlinde/or-lanes/wt-maillinks/tests/Unit/Architecture/ClassAliasStubTest.php:112
+
+201) /home/rubenlinde/or-lanes/wt-maillinks/vendor/composer/ClassLoader.php:576
+include(/home/rubenlinde/or-lanes/wt-maillinks/vendor/composer/../../lib/Tool/AgentTool.php): Failed to open stream: No such file or directory
+
+Triggered by:
+
+* OCA\OpenRegister\Tests\Unit\Architecture\ClassAliasStubTest::testEveryOldNameResolvesInTests
+  /home/rubenlinde/or-lanes/wt-maillinks/tests/Unit/Architecture/ClassAliasStubTest.php:112
+
+202) /home/rubenlinde/or-lanes/wt-maillinks/vendor/composer/ClassLoader.php:576
+include(): Failed opening '/home/rubenlinde/or-lanes/wt-maillinks/vendor/composer/../../lib/Tool/AgentTool.php' for inclusion (include_path='.:/usr/share/php')
+
+Triggered by:
+
+* OCA\OpenRegister\Tests\Unit\Architecture\ClassAliasStubTest::testEveryOldNameResolvesInTests
+  /home/rubenlinde/or-lanes/wt-maillinks/tests/Unit/Architecture/ClassAliasStubTest.php:112
+
+203) /home/rubenlinde/or-lanes/wt-maillinks/vendor/composer/ClassLoader.php:576
+include(/home/rubenlinde/or-lanes/wt-maillinks/vendor/composer/../../lib/Tool/ApplicationTool.php): Failed to open stream: No such file or directory
+
+Triggered by:
+
+* OCA\OpenRegister\Tests\Unit\Architecture\ClassAliasStubTest::testEveryOldNameResolvesInTests
+  /home/rubenlinde/or-lanes/wt-maillinks/tests/Unit/Architecture/ClassAliasStubTest.php:112
+
+204) /home/rubenlinde/or-lanes/wt-maillinks/vendor/composer/ClassLoader.php:576
+include(): Failed opening '/home/rubenlinde/or-lanes/wt-maillinks/vendor/composer/../../lib/Tool/ApplicationTool.php' for inclusion (include_path='.:/usr/share/php')
+
+Triggered by:
+
+* OCA\OpenRegister\Tests\Unit\Architecture\ClassAliasStubTest::testEveryOldNameResolvesInTests
+  /home/rubenlinde/or-lanes/wt-maillinks/tests/Unit/Architecture/ClassAliasStubTest.php:112
+
+205) /home/rubenlinde/or-lanes/wt-maillinks/vendor/composer/ClassLoader.php:576
+include(/home/rubenlinde/or-lanes/wt-maillinks/vendor/composer/../../lib/Tool/ObjectsTool.php): Failed to open stream: No such file or directory
+
+Triggered by:
+
+* OCA\OpenRegister\Tests\Unit\Architecture\ClassAliasStubTest::testEveryOldNameResolvesInTests
+  /home/rubenlinde/or-lanes/wt-maillinks/tests/Unit/Architecture/ClassAliasStubTest.php:112
+
+206) /home/rubenlinde/or-lanes/wt-maillinks/vendor/composer/ClassLoader.php:576
+include(): Failed opening '/home/rubenlinde/or-lanes/wt-maillinks/vendor/composer/../../lib/Tool/ObjectsTool.php' for inclusion (include_path='.:/usr/share/php')
+
+Triggered by:
+
+* OCA\OpenRegister\Tests\Unit\Architecture\ClassAliasStubTest::testEveryOldNameResolvesInTests
+  /home/rubenlinde/or-lanes/wt-maillinks/tests/Unit/Architecture/ClassAliasStubTest.php:112
+
+207) /home/rubenlinde/or-lanes/wt-maillinks/vendor/composer/ClassLoader.php:576
+include(/home/rubenlinde/or-lanes/wt-maillinks/vendor/composer/../../lib/Tool/RegisterTool.php): Failed to open stream: No such file or directory
+
+Triggered by:
+
+* OCA\OpenRegister\Tests\Unit\Architecture\ClassAliasStubTest::testEveryOldNameResolvesInTests
+  /home/rubenlinde/or-lanes/wt-maillinks/tests/Unit/Architecture/ClassAliasStubTest.php:112
+
+208) /home/rubenlinde/or-lanes/wt-maillinks/vendor/composer/ClassLoader.php:576
+include(): Failed opening '/home/rubenlinde/or-lanes/wt-maillinks/vendor/composer/../../lib/Tool/RegisterTool.php' for inclusion (include_path='.:/usr/share/php')
+
+Triggered by:
+
+* OCA\OpenRegister\Tests\Unit\Architecture\ClassAliasStubTest::testEveryOldNameResolvesInTests
+  /home/rubenlinde/or-lanes/wt-maillinks/tests/Unit/Architecture/ClassAliasStubTest.php:112
+
+209) /home/rubenlinde/or-lanes/wt-maillinks/vendor/composer/ClassLoader.php:576
+include(/home/rubenlinde/or-lanes/wt-maillinks/vendor/composer/../../lib/Tool/SchemaTool.php): Failed to open stream: No such file or directory
+
+Triggered by:
+
+* OCA\OpenRegister\Tests\Unit\Architecture\ClassAliasStubTest::testEveryOldNameResolvesInTests
+  /home/rubenlinde/or-lanes/wt-maillinks/tests/Unit/Architecture/ClassAliasStubTest.php:112
+
+210) /home/rubenlinde/or-lanes/wt-maillinks/vendor/composer/ClassLoader.php:576
+include(): Failed opening '/home/rubenlinde/or-lanes/wt-maillinks/vendor/composer/../../lib/Tool/SchemaTool.php' for inclusion (include_path='.:/usr/share/php')
+
+Triggered by:
+
+* OCA\OpenRegister\Tests\Unit\Architecture\ClassAliasStubTest::testEveryOldNameResolvesInTests
+  /home/rubenlinde/or-lanes/wt-maillinks/tests/Unit/Architecture/ClassAliasStubTest.php:112
+
+211) /home/rubenlinde/or-lanes/wt-maillinks/vendor/composer/ClassLoader.php:576
+include(/home/rubenlinde/or-lanes/wt-maillinks/vendor/composer/../../lib/Tool/StreamingToolInstanceWrapper.php): Failed to open stream: No such file or directory
+
+Triggered by:
+
+* OCA\OpenRegister\Tests\Unit\Architecture\ClassAliasStubTest::testEveryOldNameResolvesInTests
+  /home/rubenlinde/or-lanes/wt-maillinks/tests/Unit/Architecture/ClassAliasStubTest.php:112
+
+212) /home/rubenlinde/or-lanes/wt-maillinks/vendor/composer/ClassLoader.php:576
+include(): Failed opening '/home/rubenlinde/or-lanes/wt-maillinks/vendor/composer/../../lib/Tool/StreamingToolInstanceWrapper.php' for inclusion (include_path='.:/usr/share/php')
+
+Triggered by:
+
+* OCA\OpenRegister\Tests\Unit\Architecture\ClassAliasStubTest::testEveryOldNameResolvesInTests
+  /home/rubenlinde/or-lanes/wt-maillinks/tests/Unit/Architecture/ClassAliasStubTest.php:112
+
+213) /home/rubenlinde/or-lanes/wt-maillinks/vendor/composer/ClassLoader.php:576
+include(/home/rubenlinde/or-lanes/wt-maillinks/vendor/composer/../../lib/Controller/FileExtractionController.php): Failed to open stream: No such file or directory
+
+Triggered by:
+
+* OCA\OpenRegister\Tests\Unit\Architecture\ClassAliasStubTest::testEveryOldNameResolvesInTests
+  /home/rubenlinde/or-lanes/wt-maillinks/tests/Unit/Architecture/ClassAliasStubTest.php:112
+
+214) /home/rubenlinde/or-lanes/wt-maillinks/vendor/composer/ClassLoader.php:576
+include(): Failed opening '/home/rubenlinde/or-lanes/wt-maillinks/vendor/composer/../../lib/Controller/FileExtractionController.php' for inclusion (include_path='.:/usr/share/php')
+
+Triggered by:
+
+* OCA\OpenRegister\Tests\Unit\Architecture\ClassAliasStubTest::testEveryOldNameResolvesInTests
+  /home/rubenlinde/or-lanes/wt-maillinks/tests/Unit/Architecture/ClassAliasStubTest.php:112
+
+215) /home/rubenlinde/or-lanes/wt-maillinks/vendor/composer/ClassLoader.php:576
+include(/home/rubenlinde/or-lanes/wt-maillinks/vendor/composer/../../lib/Controller/FileTextController.php): Failed to open stream: No such file or directory
+
+Triggered by:
+
+* OCA\OpenRegister\Tests\Unit\Architecture\ClassAliasStubTest::testEveryOldNameResolvesInTests
+  /home/rubenlinde/or-lanes/wt-maillinks/tests/Unit/Architecture/ClassAliasStubTest.php:112
+
+216) /home/rubenlinde/or-lanes/wt-maillinks/vendor/composer/ClassLoader.php:576
+include(): Failed opening '/home/rubenlinde/or-lanes/wt-maillinks/vendor/composer/../../lib/Controller/FileTextController.php' for inclusion (include_path='.:/usr/share/php')
+
+Triggered by:
+
+* OCA\OpenRegister\Tests\Unit\Architecture\ClassAliasStubTest::testEveryOldNameResolvesInTests
+  /home/rubenlinde/or-lanes/wt-maillinks/tests/Unit/Architecture/ClassAliasStubTest.php:112
+
+217) /home/rubenlinde/or-lanes/wt-maillinks/vendor/composer/ClassLoader.php:576
+include(/home/rubenlinde/or-lanes/wt-maillinks/vendor/composer/../../lib/Controller/Support/FileExtractionControllerServices.php): Failed to open stream: No such file or directory
+
+Triggered by:
+
+* OCA\OpenRegister\Tests\Unit\Architecture\ClassAliasStubTest::testEveryOldNameResolvesInTests
+  /home/rubenlinde/or-lanes/wt-maillinks/tests/Unit/Architecture/ClassAliasStubTest.php:112
+
+218) /home/rubenlinde/or-lanes/wt-maillinks/vendor/composer/ClassLoader.php:576
+include(): Failed opening '/home/rubenlinde/or-lanes/wt-maillinks/vendor/composer/../../lib/Controller/Support/FileExtractionControllerServices.php' for inclusion (include_path='.:/usr/share/php')
+
+Triggered by:
+
+* OCA\OpenRegister\Tests\Unit\Architecture\ClassAliasStubTest::testEveryOldNameResolvesInTests
+  /home/rubenlinde/or-lanes/wt-maillinks/tests/Unit/Architecture/ClassAliasStubTest.php:112
+
+219) /home/rubenlinde/or-lanes/wt-maillinks/vendor/composer/ClassLoader.php:576
+include(/home/rubenlinde/or-lanes/wt-maillinks/vendor/composer/../../lib/Controller/Support/FileExtractionDomain.php): Failed to open stream: No such file or directory
+
+Triggered by:
+
+* OCA\OpenRegister\Tests\Unit\Architecture\ClassAliasStubTest::testEveryOldNameResolvesInTests
+  /home/rubenlinde/or-lanes/wt-maillinks/tests/Unit/Architecture/ClassAliasStubTest.php:112
+
+220) /home/rubenlinde/or-lanes/wt-maillinks/vendor/composer/ClassLoader.php:576
+include(): Failed opening '/home/rubenlinde/or-lanes/wt-maillinks/vendor/composer/../../lib/Controller/Support/FileExtractionDomain.php' for inclusion (include_path='.:/usr/share/php')
+
+Triggered by:
+
+* OCA\OpenRegister\Tests\Unit\Architecture\ClassAliasStubTest::testEveryOldNameResolvesInTests
+  /home/rubenlinde/or-lanes/wt-maillinks/tests/Unit/Architecture/ClassAliasStubTest.php:112
+
+221) /home/rubenlinde/or-lanes/wt-maillinks/vendor/composer/ClassLoader.php:576
+include(/home/rubenlinde/or-lanes/wt-maillinks/vendor/composer/../../lib/Controller/Support/FileExtractionListing.php): Failed to open stream: No such file or directory
+
+Triggered by:
+
+* OCA\OpenRegister\Tests\Unit\Architecture\ClassAliasStubTest::testEveryOldNameResolvesInTests
+  /home/rubenlinde/or-lanes/wt-maillinks/tests/Unit/Architecture/ClassAliasStubTest.php:112
+
+222) /home/rubenlinde/or-lanes/wt-maillinks/vendor/composer/ClassLoader.php:576
+include(): Failed opening '/home/rubenlinde/or-lanes/wt-maillinks/vendor/composer/../../lib/Controller/Support/FileExtractionListing.php' for inclusion (include_path='.:/usr/share/php')
+
+Triggered by:
+
+* OCA\OpenRegister\Tests\Unit\Architecture\ClassAliasStubTest::testEveryOldNameResolvesInTests
+  /home/rubenlinde/or-lanes/wt-maillinks/tests/Unit/Architecture/ClassAliasStubTest.php:112
+
+223) /home/rubenlinde/or-lanes/wt-maillinks/vendor/composer/ClassLoader.php:576
+include(/home/rubenlinde/or-lanes/wt-maillinks/vendor/composer/../../lib/Controller/Support/FileExtractionMappers.php): Failed to open stream: No such file or directory
+
+Triggered by:
+
+* OCA\OpenRegister\Tests\Unit\Architecture\ClassAliasStubTest::testEveryOldNameResolvesInTests
+  /home/rubenlinde/or-lanes/wt-maillinks/tests/Unit/Architecture/ClassAliasStubTest.php:112
+
+224) /home/rubenlinde/or-lanes/wt-maillinks/vendor/composer/ClassLoader.php:576
+include(): Failed opening '/home/rubenlinde/or-lanes/wt-maillinks/vendor/composer/../../lib/Controller/Support/FileExtractionMappers.php' for inclusion (include_path='.:/usr/share/php')
+
+Triggered by:
+
+* OCA\OpenRegister\Tests\Unit\Architecture\ClassAliasStubTest::testEveryOldNameResolvesInTests
+  /home/rubenlinde/or-lanes/wt-maillinks/tests/Unit/Architecture/ClassAliasStubTest.php:112
+
+225) /home/rubenlinde/or-lanes/wt-maillinks/vendor/composer/ClassLoader.php:576
+include(/home/rubenlinde/or-lanes/wt-maillinks/vendor/composer/../../lib/Controller/Support/FileExtractionPlatform.php): Failed to open stream: No such file or directory
+
+Triggered by:
+
+* OCA\OpenRegister\Tests\Unit\Architecture\ClassAliasStubTest::testEveryOldNameResolvesInTests
+  /home/rubenlinde/or-lanes/wt-maillinks/tests/Unit/Architecture/ClassAliasStubTest.php:112
+
+226) /home/rubenlinde/or-lanes/wt-maillinks/vendor/composer/ClassLoader.php:576
+include(): Failed opening '/home/rubenlinde/or-lanes/wt-maillinks/vendor/composer/../../lib/Controller/Support/FileExtractionPlatform.php' for inclusion (include_path='.:/usr/share/php')
+
+Triggered by:
+
+* OCA\OpenRegister\Tests\Unit\Architecture\ClassAliasStubTest::testEveryOldNameResolvesInTests
+  /home/rubenlinde/or-lanes/wt-maillinks/tests/Unit/Architecture/ClassAliasStubTest.php:112
+
+227) /home/rubenlinde/or-lanes/wt-maillinks/vendor/composer/ClassLoader.php:576
+include(/home/rubenlinde/or-lanes/wt-maillinks/vendor/composer/../../lib/Controller/Support/FileTextControllerServices.php): Failed to open stream: No such file or directory
+
+Triggered by:
+
+* OCA\OpenRegister\Tests\Unit\Architecture\ClassAliasStubTest::testEveryOldNameResolvesInTests
+  /home/rubenlinde/or-lanes/wt-maillinks/tests/Unit/Architecture/ClassAliasStubTest.php:112
+
+228) /home/rubenlinde/or-lanes/wt-maillinks/vendor/composer/ClassLoader.php:576
+include(): Failed opening '/home/rubenlinde/or-lanes/wt-maillinks/vendor/composer/../../lib/Controller/Support/FileTextControllerServices.php' for inclusion (include_path='.:/usr/share/php')
+
+Triggered by:
+
+* OCA\OpenRegister\Tests\Unit\Architecture\ClassAliasStubTest::testEveryOldNameResolvesInTests
+  /home/rubenlinde/or-lanes/wt-maillinks/tests/Unit/Architecture/ClassAliasStubTest.php:112
+
+229) /home/rubenlinde/or-lanes/wt-maillinks/vendor/composer/ClassLoader.php:576
+include(/home/rubenlinde/or-lanes/wt-maillinks/vendor/composer/../../lib/Controller/Support/FileTextDomain.php): Failed to open stream: No such file or directory
+
+Triggered by:
+
+* OCA\OpenRegister\Tests\Unit\Architecture\ClassAliasStubTest::testEveryOldNameResolvesInTests
+  /home/rubenlinde/or-lanes/wt-maillinks/tests/Unit/Architecture/ClassAliasStubTest.php:112
+
+230) /home/rubenlinde/or-lanes/wt-maillinks/vendor/composer/ClassLoader.php:576
+include(): Failed opening '/home/rubenlinde/or-lanes/wt-maillinks/vendor/composer/../../lib/Controller/Support/FileTextDomain.php' for inclusion (include_path='.:/usr/share/php')
+
+Triggered by:
+
+* OCA\OpenRegister\Tests\Unit\Architecture\ClassAliasStubTest::testEveryOldNameResolvesInTests
+  /home/rubenlinde/or-lanes/wt-maillinks/tests/Unit/Architecture/ClassAliasStubTest.php:112
+
+231) /home/rubenlinde/or-lanes/wt-maillinks/vendor/composer/ClassLoader.php:576
+include(/home/rubenlinde/or-lanes/wt-maillinks/vendor/composer/../../lib/Controller/Support/FileTextMappers.php): Failed to open stream: No such file or directory
+
+Triggered by:
+
+* OCA\OpenRegister\Tests\Unit\Architecture\ClassAliasStubTest::testEveryOldNameResolvesInTests
+  /home/rubenlinde/or-lanes/wt-maillinks/tests/Unit/Architecture/ClassAliasStubTest.php:112
+
+232) /home/rubenlinde/or-lanes/wt-maillinks/vendor/composer/ClassLoader.php:576
+include(): Failed opening '/home/rubenlinde/or-lanes/wt-maillinks/vendor/composer/../../lib/Controller/Support/FileTextMappers.php' for inclusion (include_path='.:/usr/share/php')
+
+Triggered by:
+
+* OCA\OpenRegister\Tests\Unit\Architecture\ClassAliasStubTest::testEveryOldNameResolvesInTests
+  /home/rubenlinde/or-lanes/wt-maillinks/tests/Unit/Architecture/ClassAliasStubTest.php:112
+
+233) /home/rubenlinde/or-lanes/wt-maillinks/vendor/composer/ClassLoader.php:576
+include(/home/rubenlinde/or-lanes/wt-maillinks/vendor/composer/../../lib/Controller/Support/FileTextPlatform.php): Failed to open stream: No such file or directory
+
+Triggered by:
+
+* OCA\OpenRegister\Tests\Unit\Architecture\ClassAliasStubTest::testEveryOldNameResolvesInTests
+  /home/rubenlinde/or-lanes/wt-maillinks/tests/Unit/Architecture/ClassAliasStubTest.php:112
+
+234) /home/rubenlinde/or-lanes/wt-maillinks/vendor/composer/ClassLoader.php:576
+include(): Failed opening '/home/rubenlinde/or-lanes/wt-maillinks/vendor/composer/../../lib/Controller/Support/FileTextPlatform.php' for inclusion (include_path='.:/usr/share/php')
+
+Triggered by:
+
+* OCA\OpenRegister\Tests\Unit\Architecture\ClassAliasStubTest::testEveryOldNameResolvesInTests
+  /home/rubenlinde/or-lanes/wt-maillinks/tests/Unit/Architecture/ClassAliasStubTest.php:112
+
+FAILURES!
+Tests: 2405, Assertions: 8656, Failures: 2, Warnings: 234.
+rc=1
