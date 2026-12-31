@@ -22,14 +22,14 @@ namespace OCA\OpenRegister\Tests\Unit\Service\Object\SaveObject;
 
 use OCA\OpenRegister\Service\Object\SaveObject;
 use OCA\OpenRegister\Service\Object\SaveObject\SaveCascadeState;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use ReflectionClass;
 use ReflectionMethod;
 
-/**
- * @covers \OCA\OpenRegister\Service\Object\SaveObject\SaveCascadeState
- * @uses   \OCA\OpenRegister\Service\Object\SaveObject
- */
+#[CoversClass(\OCA\OpenRegister\Service\Object\SaveObject\SaveCascadeState::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Object\SaveObject::class)]
 class SaveCascadeStateTest extends TestCase
 {
     public function testAFreshStateHasCollectedNothing(): void

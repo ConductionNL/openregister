@@ -29,19 +29,20 @@ use OCA\OpenRegister\Db\MagicMapper\BulkUpsertCommand;
 use OCA\OpenRegister\Db\Register;
 use OCA\OpenRegister\Db\RegisterSchema;
 use OCA\OpenRegister\Db\Schema;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 
 /**
  * Pins chunkRun() of BulkUpsertCommand.
- *
- * @covers \OCA\OpenRegister\Db\MagicMapper\BulkUpsertCommand
- * @uses   \OCA\OpenRegister\Db\MagicMapper\MagicUpsertChunkRun
- * @uses   \OCA\OpenRegister\Db\RegisterSchema
- * @uses   \OCA\OpenRegister\Kernel\Contracts\Value\MagicMappingOptions
- * @uses \OCA\OpenRegister\Db\Register
- * @uses \OCA\OpenRegister\Db\Schema
- * @uses \OCA\OpenRegister\AppInfo\ClassAliasMap
  */
+#[CoversClass(\OCA\OpenRegister\Db\MagicMapper\BulkUpsertCommand::class)]
+#[UsesClass(\OCA\OpenRegister\Db\MagicMapper\MagicUpsertChunkRun::class)]
+#[UsesClass(\OCA\OpenRegister\Db\RegisterSchema::class)]
+#[UsesClass(\OCA\OpenRegister\Kernel\Contracts\Value\MagicMappingOptions::class)]
+#[UsesClass(\OCA\OpenRegister\Db\Register::class)]
+#[UsesClass(\OCA\OpenRegister\Db\Schema::class)]
+#[UsesClass(\OCA\OpenRegister\AppInfo\ClassAliasMap::class)]
 class BulkUpsertCommandTest extends TestCase {
 
 	/**

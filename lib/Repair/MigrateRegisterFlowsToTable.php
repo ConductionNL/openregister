@@ -296,6 +296,9 @@ class MigrateRegisterFlowsToTable implements IRepairStep {
 	/**
 	 * Refresh the COPIED fields of a flow already in the table from its register object.
 	 *
+	 * A row the object leaves unchanged is not written, so copying a table flow into
+	 * its object (occ openregister:flows:to-objects) does not touch the row it came from.
+	 *
 	 * @param Flow                                                                                  $flow The table row.
 	 * @param array{uuid: string, data: array<string, mixed>, owner: ?string, organisation: ?string} $row  The normalised row.
 	 *
@@ -306,8 +309,11 @@ class MigrateRegisterFlowsToTable implements IRepairStep {
 	private function refreshFlow(Flow $flow, array $row): bool {
 		try {
 			$this->copyFields(flow: $flow, object: $row['data']);
-			$flow->setUpdated(new DateTime());
-			$this->flowMapper->update($flow);
+			if ($flow->getUpdatedFields() !== []) {
+				$flow->setUpdated(new DateTime());
+				$this->flowMapper->update($flow);
+			}
+
 			return true;
 		} catch (Throwable $e) {
 			$this->logger->warning('[MigrateRegisterFlowsToTable] could not refresh ' . $row['uuid'] . ': ' . $e->getMessage());

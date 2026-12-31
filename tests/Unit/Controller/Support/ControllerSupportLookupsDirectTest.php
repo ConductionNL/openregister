@@ -53,6 +53,7 @@ use RuntimeException;
 #[UsesClass(\OCA\OpenRegister\Db\ObjectEntity::class)]
 #[UsesClass(\OCA\OpenRegister\Kernel\Contracts\ObjectRef::class)]
 #[UsesClass(\OCA\OpenRegister\Controller\Support\HiddenObjectAnswer::class)]
+#[UsesClass(\OCA\OpenRegister\Exception\NotAuthorizedException::class)]
 class ControllerSupportLookupsDirectTest extends TestCase {
 	public function testOnlyMailTypesAreHandled(): void {
 		$lookup = $this->mailLookup();

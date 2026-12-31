@@ -38,6 +38,8 @@ use OCA\OpenRegister\Exception\OfficeServerRequiredException;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectExportRequest;
 use OCP\AppFramework\Http\DataDownloadResponse;
 use OCP\IUser;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PhpOffice\PhpSpreadsheet\Spreadsheet;
 use OCA\OpenRegister\Db\SchemaMapper;
 use OCA\OpenRegister\Db\SchemaCatalog;

@@ -31,6 +31,7 @@ use OCA\OpenRegister\Kernel\Contracts\Value\ConversationScope;
 use OCA\OpenRegister\Mcp\Db\Conversation;
 use OCA\OpenRegister\Mcp\Db\ConversationMapper;
 use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 
@@ -38,6 +39,9 @@ use PHPUnit\Framework\TestCase;
  * One page of a user's active or archived conversations.
  */
 #[CoversClass(\OCA\OpenRegister\Controller\Support\ConversationListing::class)]
+#[UsesClass(\OCA\OpenRegister\Kernel\Contracts\ListQuery::class)]
+#[UsesClass(\OCA\OpenRegister\Kernel\Contracts\Value\ConversationScope::class)]
+#[UsesClass(\OCA\OpenRegister\Mcp\Db\Conversation::class)]
 class ConversationListingTest extends TestCase {
 
 	/**

@@ -85,6 +85,10 @@ final class ReportConditionSubject {
 	 * @spec openspec/specs/rapportage-bi-export/spec.md#requirement-the-system-must-support-configurable-report-templates
 	 */
 	public function named(array $operand): DateTimeImmutable|string|null {
+		if (array_key_exists('now', $operand) === true) {
+			return $this->today->modify(sprintf('%+d hours', $operand['now']));
+		}
+
 		if (array_key_exists('today', $operand) === true) {
 			return $this->today;
 		}

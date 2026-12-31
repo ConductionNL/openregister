@@ -21,18 +21,17 @@ use OCA\OpenRegister\Service\Credential\OAuth2AccountIdentity;
 use OCA\OpenRegister\Service\Credential\OAuth2ConnectionWriter;
 use OCA\OpenRegister\Service\Credential\OAuth2FlowClaims;
 use OCA\OpenRegister\Service\Credential\OAuth2RefreshService;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use RuntimeException;
 
-/**
- * @covers \OCA\OpenRegister\Service\Credential\OAuth2ConnectionWriter
- * @uses \OCA\OpenRegister\Service\CauseFrame
- * @uses \OCA\OpenRegister\Service\Credential\OAuth2CredentialObjects
- * @uses \OCA\OpenRegister\Service\Credential\OAuth2FlowClaims
- * @uses \OCA\OpenRegister\Service\WriteCause
- * @uses \OCA\OpenRegister\Db\ObjectEntity
- * @uses \OCA\OpenRegister\Contract\ObjectFindOptions
- */
+#[CoversClass(\OCA\OpenRegister\Service\Credential\OAuth2ConnectionWriter::class)]
+#[UsesClass(\OCA\OpenRegister\Service\CauseFrame::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Credential\OAuth2CredentialObjects::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Credential\OAuth2FlowClaims::class)]
+#[UsesClass(\OCA\OpenRegister\Service\WriteCause::class)]
+#[UsesClass(\OCA\OpenRegister\Db\ObjectEntity::class)]
 final class OAuth2ReauthorisationTargetTest extends TestCase {
 
 	/**

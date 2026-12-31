@@ -82,6 +82,7 @@ use ReflectionMethod;
 #[UsesClass(\OCA\OpenRegister\Service\Authorization\PermissionMatrixExport::class)]
 #[UsesClass(\OCA\OpenRegister\Service\Authorization\PermissionMatrixExporter::class)]
 #[UsesClass(\OCA\OpenRegister\Service\Authorization\PermissionMatrixProvenance::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Authorization\PermissionMatrixScope::class)]
 #[UsesClass(\OCA\OpenRegister\Service\Authorization\PermissionMatrixRequest::class)]
 #[UsesClass(\OCA\OpenRegister\Service\Authorization\PermissionMatrixSubject::class)]
 #[UsesClass(\OCA\OpenRegister\Service\Rbac\AdminGate::class)]
@@ -95,6 +96,10 @@ use ReflectionMethod;
 #[UsesClass(\OCA\OpenRegister\Service\Rbac\ScopeAudit::class)]
 #[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Service\Authorization\PermissionMatrixCsv::class)]
 #[UsesClass(DenyEntryMatcher::class)]
+#[UsesClass(\OCA\OpenRegister\Controller\Support\PermissionsAuditDispatch::class)]
+#[UsesClass(\OCA\OpenRegister\Controller\Support\PermissionsAuditRows::class)]
+#[UsesClass(\OCA\OpenRegister\Controller\Support\PermissionsAuditStamp::class)]
+#[UsesClass(\OCA\OpenRegister\Controller\Support\PermissionsAuditTrail::class)]
 class PermissionMatrixControllerTest extends TestCase {
 
 	/**

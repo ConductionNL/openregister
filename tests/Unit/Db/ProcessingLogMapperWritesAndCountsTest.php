@@ -27,18 +27,18 @@ use OCA\OpenRegister\Db\ProcessingLogMapper;
 use OCA\OpenRegister\Db\ProcessingLogReadScope;
 use OCA\OpenRegister\Db\ProcessingLog\ProcessingLogSubject;
 use OCP\IDBConnection;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use RuntimeException;
 
-/**
- * @covers \OCA\OpenRegister\Db\ProcessingLogMapper
- * @covers \OCA\OpenRegister\Db\ProcessingLogEntry
- * @uses   \OCA\OpenRegister\Db\ProcessingLogReadScope
- * @uses \OCA\OpenRegister\Db\ProcessingLog\ProcessingLogSubject
- * @uses \OCA\OpenRegister\Db\TypedFieldsJson
- * @uses \OCA\OpenRegister\Kernel\Contracts\ListQuery
- */
+#[CoversClass(\OCA\OpenRegister\Db\ProcessingLogMapper::class)]
+#[CoversClass(\OCA\OpenRegister\Db\ProcessingLogEntry::class)]
+#[UsesClass(\OCA\OpenRegister\Db\ProcessingLogReadScope::class)]
+#[UsesClass(\OCA\OpenRegister\Db\ProcessingLog\ProcessingLogSubject::class)]
+#[UsesClass(\OCA\OpenRegister\Db\TypedFieldsJson::class)]
+#[UsesClass(\OCA\OpenRegister\Kernel\Contracts\ListQuery::class)]
 class ProcessingLogMapperWritesAndCountsTest extends TestCase {
 	use RecordingQueryBuilderTrait;
 

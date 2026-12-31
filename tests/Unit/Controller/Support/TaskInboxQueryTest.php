@@ -36,7 +36,6 @@ use PHPUnit\Framework\TestCase;
 /**
  * The criteria carry the asked states and scope, the sort with its direction, and the caller's groups.
  *
- *
  * @spec openspec/specs/object-interactions/spec.md#requirement-user-wide-task-aggregate-endpoint
  */
 #[CoversClass(\OCA\OpenRegister\Controller\Support\TaskInboxQuery::class)]

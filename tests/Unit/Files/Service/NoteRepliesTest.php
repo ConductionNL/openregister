@@ -42,28 +42,34 @@ use OCP\Comments\NotFoundException as CommentsNotFoundException;
 use OCP\IUser;
 use OCP\IUserManager;
 use OCP\IUserSession;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 
 /**
  * Replies through NoteService, over an in-memory comments store.
- *
- * @covers \OCA\OpenRegister\Files\Service\NoteService
- * @uses   \OCA\OpenRegister\Files\Service\NoteTimeline
- * @covers \OCA\OpenRegister\Files\Service\NoteReplies
- * @covers \OCA\OpenRegister\Exception\InvalidNoteParentException
- * @covers \OCA\OpenRegister\Kernel\Contracts\Value\NoteDraft
- * @uses \OCA\OpenRegister\Files\Service\NoteAccounts
- * @uses \OCA\OpenRegister\Files\Service\NoteLockService
- * @uses \OCA\OpenRegister\Kernel\Contracts\ListQuery
- * @uses \OCA\OpenRegister\Kernel\Contracts\Value\NoteAuthor
- * @uses \OCA\OpenRegister\Kernel\Contracts\Value\ObjectNotesQuery
- * @uses \OCA\OpenRegister\Notifications\Service\TimelineVisibilityPlatform
- * @uses \OCA\OpenRegister\Notifications\Service\TimelineVisibilityService
- * @uses \OCA\OpenRegister\Notifications\Service\ObjectTimeline
- * @uses \OCA\OpenRegister\Service\Object\PermissionCheckOptions
  */
+#[CoversClass(\OCA\OpenRegister\Files\Service\NoteService::class)]
+#[UsesClass(\OCA\OpenRegister\Files\Service\NoteTimeline::class)]
+#[CoversClass(\OCA\OpenRegister\Files\Service\NoteReplies::class)]
+#[CoversClass(\OCA\OpenRegister\Exception\InvalidNoteParentException::class)]
+#[CoversClass(\OCA\OpenRegister\Kernel\Contracts\Value\NoteDraft::class)]
+#[UsesClass(\OCA\OpenRegister\Files\Service\NoteAccounts::class)]
+#[UsesClass(\OCA\OpenRegister\Files\Service\NoteLockService::class)]
+#[UsesClass(\OCA\OpenRegister\Kernel\Contracts\ListQuery::class)]
+#[UsesClass(\OCA\OpenRegister\Kernel\Contracts\Value\NoteAuthor::class)]
+#[UsesClass(\OCA\OpenRegister\Kernel\Contracts\Value\ObjectNotesQuery::class)]
+#[UsesClass(\OCA\OpenRegister\Notifications\Service\TimelineVisibilityPlatform::class)]
+#[UsesClass(\OCA\OpenRegister\Notifications\Service\TimelineVisibilityService::class)]
+#[UsesClass(\OCA\OpenRegister\Notifications\Service\ObjectTimeline::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Object\PermissionCheckOptions::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Files\Service\NoteCommentView::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Files\Service\NoteExternalId::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Files\Service\NoteMetadata::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Files\Service\NotePoster::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Files\Service\NoteSyncFields::class)]
 class NoteRepliesTest extends TestCase {
 
 	private const CASE_A = 'aaaaaaaa-0000-4000-8000-000000000014';

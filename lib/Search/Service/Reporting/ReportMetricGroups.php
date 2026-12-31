@@ -58,12 +58,15 @@ final class ReportMetricGroups {
 	/**
 	 * Constructor.
 	 *
-	 * @param \Closure $run     `fn(string $metric, ?string $field, array $extraFilter, string $groupBy): mixed`, the grouped run's `groups`.
-	 * @param string   $groupBy The field the groups are on.
+	 * @param \Closure      $run      `fn(string $metric, ?string $field, array $extraFilter, string $groupBy): mixed`, the grouped run's `groups`.
+	 * @param string        $groupBy  The field the groups are on.
+	 * @param \Closure|null $products `fn(array $factors, array $extraFilter, string $groupBy): array<string, float>`, the SUMPRODUCT per group;
+	 *                               null leaves SUMPRODUCT ungrouped.
 	 */
 	public function __construct(
 		private readonly \Closure $run,
 		private readonly string $groupBy,
+		private readonly ?\Closure $products = null,
 	) {
 	}//end __construct()
 
@@ -75,7 +78,8 @@ final class ReportMetricGroups {
 	 *
 	 * @return array<int, array{key: string, value: float|null}>
 	 *
-	 * @throws InvalidArgumentException When the expression uses DATEDIFF, SUMPRODUCT, SUMEXPR, WITHIN or GROUPS.
+	 * @throws InvalidArgumentException When the expression uses DATEDIFF, SUMEXPR, WITHIN or GROUPS,
+	 *                                   or SUMPRODUCT without a products reader.
 	 *
 	 * @spec openspec/specs/rapportage-bi-export/spec.md#requirement-the-system-must-support-custom-calculated-metrics
 	 */
@@ -103,6 +107,13 @@ final class ReportMetricGroups {
 	 */
 	private function collect(array $call): int {
 		[$metric, $field, $extra] = $call;
+		if ($metric === ReportMetricExpression::SUMPRODUCT && $this->products !== null) {
+			$sums = ($this->products)(($call[3]['factors'] ?? []), $extra, $this->groupBy);
+			$this->answers[self::signature(call: $call)] ??= self::byKey(groups: self::asGroups(sums: $sums));
+
+			return 0;
+		}
+
 		if (in_array($metric, self::UNGROUPED, true) === true) {
 			throw new InvalidArgumentException(strtoupper($metric).' cannot be grouped; leave out groupBy');
 		}
@@ -139,14 +150,14 @@ final class ReportMetricGroups {
 	}//end answer()
 
 	/**
-	 * The signature of one aggregation: its metric, field and own condition.
+	 * The signature of one aggregation: its metric, field, own condition and, for SUMPRODUCT, its factors.
 	 *
 	 * @param array<int, mixed> $call The aggregation as the expression hands it over.
 	 *
 	 * @return string
 	 */
 	private static function signature(array $call): string {
-		return (string)json_encode(array_slice($call, 0, 3));
+		return (string)json_encode(array_slice($call, 0, 4));
 	}//end signature()
 
 	/**
@@ -186,6 +197,22 @@ final class ReportMetricGroups {
 
 		return $byKey;
 	}//end byKey()
+
+	/**
+	 * A sum by group key as the `{key, value}` list a grouped run answers.
+	 *
+	 * @param array<string, int|float> $sums The sum by group key.
+	 *
+	 * @return array<int, array{key: string, value: int|float}>
+	 */
+	private static function asGroups(array $sums): array {
+		$groups = [];
+		foreach ($sums as $key => $value) {
+			$groups[] = ['key' => (string)$key, 'value' => $value];
+		}
+
+		return $groups;
+	}//end asGroups()
 
 	/**
 	 * A run's value as a number.

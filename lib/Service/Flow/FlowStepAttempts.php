@@ -15,7 +15,7 @@
  *
  * @link https://OpenRegister.app
  *
- * @spec openspec/changes/flow-error-branch-and-step-retry/specs/flow-engine/spec.md
+ * @spec openspec/specs/flow-engine/spec.md
  */
 
 declare(strict_types=1);
@@ -32,7 +32,7 @@ namespace OCA\OpenRegister\Service\Flow;
  * that reads its resume state (a wait, a signal) does not mistake a retry
  * for its own resumption.
  *
- * @spec openspec/changes/flow-error-branch-and-step-retry/specs/flow-engine/spec.md
+ * @spec openspec/specs/flow-engine/spec.md
  */
 final class FlowStepAttempts {
 	/**
@@ -53,7 +53,7 @@ final class FlowStepAttempts {
 	 *
 	 * @return int The failed attempts; 0 when the step has not failed yet.
 	 *
-	 * @spec openspec/changes/flow-error-branch-and-step-retry/specs/flow-engine/spec.md
+	 * @spec openspec/specs/flow-engine/spec.md
 	 */
 	public static function failed(FlowResumeState $state, string $step): int {
 		return (int)$state->forNode(nodeId: self::SLOT_PREFIX.$step)->get(key: self::KEY, default: 0);
@@ -67,7 +67,7 @@ final class FlowStepAttempts {
 	 *
 	 * @return int The failed attempts so far, this one included.
 	 *
-	 * @spec openspec/changes/flow-error-branch-and-step-retry/specs/flow-engine/spec.md
+	 * @spec openspec/specs/flow-engine/spec.md
 	 */
 	public static function recordFailure(FlowResumeState $state, string $step): int {
 		$failed = (self::failed(state: $state, step: $step) + 1);
@@ -84,7 +84,7 @@ final class FlowStepAttempts {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/flow-error-branch-and-step-retry/specs/flow-engine/spec.md
+	 * @spec openspec/specs/flow-engine/spec.md
 	 */
 	public static function clear(FlowResumeState $state, string $step): void {
 		$state->forget(nodeId: self::SLOT_PREFIX.$step);

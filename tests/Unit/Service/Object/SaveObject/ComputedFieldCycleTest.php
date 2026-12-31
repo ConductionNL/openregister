@@ -29,20 +29,20 @@ use OCA\OpenRegister\Service\Object\SaveObject\ComputedFieldHandler;
 use OCA\OpenRegister\Twig\MappingExtension;
 use OCA\OpenRegister\Twig\MappingRuntimeLoader;
 use OCA\OpenRegister\Twig\MappingTwigInstallerInterface;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 use Twig\Environment;
 
-/**
- * @covers \OCA\OpenRegister\Service\Object\SaveObject\ComputedFieldHandler
- * @uses \OCA\OpenRegister\Db\Schema
- * @uses \OCA\OpenRegister\Twig\MappingExtension
- * @uses \OCA\OpenRegister\Service\Object\SaveObject\ComputedExpression
- * @uses \OCA\OpenRegister\Service\Object\SaveObject\ComputedFieldCycleWalk
- * @uses \OCA\OpenRegister\Service\Object\SaveObject\ComputedPass
- * @uses \OCA\OpenRegister\AppInfo\ClassAliasMap
- */
+#[CoversClass(\OCA\OpenRegister\Service\Object\SaveObject\ComputedFieldHandler::class)]
+#[UsesClass(\OCA\OpenRegister\Db\Schema::class)]
+#[UsesClass(\OCA\OpenRegister\Twig\MappingExtension::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Object\SaveObject\ComputedExpression::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Object\SaveObject\ComputedFieldCycleWalk::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Object\SaveObject\ComputedPass::class)]
+#[UsesClass(\OCA\OpenRegister\AppInfo\ClassAliasMap::class)]
 class ComputedFieldCycleTest extends TestCase {
 
 	/**

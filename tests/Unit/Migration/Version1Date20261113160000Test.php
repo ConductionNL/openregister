@@ -16,8 +16,6 @@ use PHPUnit\Framework\TestCase;
 
 /**
  * Version1Date20261113160000: the follower table and the notice record on the changelog.
- *
- * @covers \OCA\OpenRegister\Migration\Version1Date20261113160000
  */
 class Version1Date20261113160000Test extends TestCase {
 	use SchemaTableMockTrait;

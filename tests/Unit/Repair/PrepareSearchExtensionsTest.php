@@ -35,7 +35,7 @@ use RuntimeException;
 /**
  * The step runs the search extension bootstraps a schema-only install skips.
  *
- * @spec openspec/changes/search-accent-insensitive/tasks.md#1.1
+ * @spec openspec/specs/zoeken-filteren/spec.md#requirement-object-search-ignores-accents-where-the-database-supports-it
  */
 class PrepareSearchExtensionsTest extends TestCase {
 
@@ -51,7 +51,7 @@ class PrepareSearchExtensionsTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/search-accent-insensitive/tasks.md#1.1
+	 * @spec openspec/specs/zoeken-filteren/spec.md#requirement-object-search-ignores-accents-where-the-database-supports-it
 	 */
 	public function testAFreshPostgresInstanceGetsTrigramsAndFolding(): void {
 		$this->step(platform: $this->createMock(PostgreSQLPlatform::class))->run($this->createMock(IOutput::class));
@@ -71,7 +71,7 @@ class PrepareSearchExtensionsTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/search-accent-insensitive/tasks.md#1.1
+	 * @spec openspec/specs/zoeken-filteren/spec.md#requirement-object-search-ignores-accents-where-the-database-supports-it
 	 */
 	public function testMariaDbNeedsNothing(): void {
 		$this->step(platform: $this->createMock(MySQLPlatform::class))->run($this->createMock(IOutput::class));
@@ -84,7 +84,7 @@ class PrepareSearchExtensionsTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/search-accent-insensitive/tasks.md#1.1
+	 * @spec openspec/specs/zoeken-filteren/spec.md#requirement-object-search-ignores-accents-where-the-database-supports-it
 	 */
 	public function testAFailingStepIsReportedAndTheOtherStillRuns(): void {
 		$output = $this->createMock(IOutput::class);

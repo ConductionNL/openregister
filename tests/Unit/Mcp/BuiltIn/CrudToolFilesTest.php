@@ -12,6 +12,7 @@ use OCA\OpenRegister\Mcp\BuiltIn\ObjectsToolProvider;
 use OCA\OpenRegister\Mcp\BuiltIn\RegistersToolProvider;
 use OCA\OpenRegister\Mcp\BuiltIn\SchemasToolProvider;
 use PHPUnit\Framework\Attributes\DataProvider;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 
 /**
@@ -19,10 +20,10 @@ use PHPUnit\Framework\TestCase;
  * Each file must describe exactly one tool under the provider's TOOL_ID, and carry the
  * action and paging properties that CrudToolSchema declares.
  *
- * @covers \OCA\OpenRegister\Mcp\BuiltIn\ObjectsToolProvider
- * @covers \OCA\OpenRegister\Mcp\BuiltIn\RegistersToolProvider
- * @covers \OCA\OpenRegister\Mcp\BuiltIn\SchemasToolProvider
  */
+#[CoversClass(\OCA\OpenRegister\Mcp\BuiltIn\ObjectsToolProvider::class)]
+#[CoversClass(\OCA\OpenRegister\Mcp\BuiltIn\RegistersToolProvider::class)]
+#[CoversClass(\OCA\OpenRegister\Mcp\BuiltIn\SchemasToolProvider::class)]
 class CrudToolFilesTest extends TestCase {
 
 	/**

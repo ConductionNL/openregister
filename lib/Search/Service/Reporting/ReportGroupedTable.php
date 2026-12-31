@@ -39,7 +39,14 @@ final class ReportGroupedTable {
 	 *
 	 * @var array<int, string>
 	 */
-	public const METRICS = ['count', 'sum', 'avg', 'min', 'max'];
+	public const METRICS = ['count', 'sum', 'avg', 'min', 'max', 'count_distinct'];
+
+	/**
+	 * The metric name of an entry that carries a calculated `expression`.
+	 *
+	 * @var string
+	 */
+	public const EXPRESSION = 'expression';
 
 	/**
 	 * Whether the section lists several metrics and so needs a table.
@@ -72,8 +79,8 @@ final class ReportGroupedTable {
 		}
 
 		$metrics = [];
-		foreach ($listed as $entry) {
-			$metrics[] = self::metric(entry: $entry);
+		foreach ($listed as $position => $entry) {
+			$metrics[] = self::metric(entry: $entry, position: (int)$position);
 		}
 
 		self::assertDistinct(metrics: $metrics);
@@ -101,13 +108,20 @@ final class ReportGroupedTable {
 	/**
 	 * One metric entry, checked and given its response key and label.
 	 *
-	 * @param mixed $entry The listed entry.
+	 * An entry with an `expression` is a calculated column: its `as` names it (`calculated_<position>` when it has none), and `decimals` rounds it.
 	 *
-	 * @return array{metric: string, field: string|null, as: string, label: string}
+	 * @param mixed $entry    The listed entry.
+	 * @param int   $position The entry's place in the list.
+	 *
+	 * @return array{metric: string, field: string|null, as: string, label: string, expression?: string, decimals?: int}
 	 *
 	 * @throws InvalidArgumentException When the entry is malformed.
 	 */
-	private static function metric(mixed $entry): array {
+	private static function metric(mixed $entry, int $position=0): array {
+		if (is_array($entry) === true && isset($entry['expression']) === true) {
+			return self::calculated(entry: $entry, position: $position);
+		}
+
 		$metric = self::metricName(entry: $entry);
 		$entry  = (array) $entry;
 		$field  = self::metricField(entry: $entry, metric: $metric);
@@ -115,6 +129,49 @@ final class ReportGroupedTable {
 
 		return ['metric' => $metric, 'field' => $field, 'as' => $alias, 'label' => (string)($entry['label'] ?? $alias)];
 	}//end metric()
+
+	/**
+	 * A calculated column: the expression parsed once to refuse a bad one before anything is read.
+	 *
+	 * @param array<string, mixed> $entry    The listed entry, with its `expression`.
+	 * @param int                  $position The entry's place in the list.
+	 *
+	 * @return array{metric: string, field: null, as: string, label: string, expression: string, decimals: int}
+	 *
+	 * @throws InvalidArgumentException When the expression is empty or cannot be parsed.
+	 */
+	private static function calculated(array $entry, int $position): array {
+		$expression = self::expression(value: $entry['expression']);
+		$alias      = (string)($entry['as'] ?? 'calculated_'.$position);
+
+		return [
+			'metric'     => self::EXPRESSION,
+			'field'      => null,
+			'as'         => $alias,
+			'label'      => (string)($entry['label'] ?? $alias),
+			'expression' => $expression,
+			'decimals'   => max(0, min(6, (int)($entry['decimals'] ?? 1))),
+		];
+	}//end calculated()
+
+	/**
+	 * A calculated metric's expression, parsed once to refuse a bad one.
+	 *
+	 * @param mixed $value The listed `expression`.
+	 *
+	 * @return string
+	 *
+	 * @throws InvalidArgumentException When the expression is empty or cannot be parsed.
+	 */
+	private static function expression(mixed $value): string {
+		if (is_string($value) === false || trim($value) === '') {
+			throw new InvalidArgumentException('A calculated metric MUST have an `expression`.');
+		}
+
+		new ReportMetricExpression(expression: $value);
+
+		return $value;
+	}//end expression()
 
 	/**
 	 * The entry's metric, one the engine knows.

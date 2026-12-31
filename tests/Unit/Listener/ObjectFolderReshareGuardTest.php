@@ -20,11 +20,10 @@ use OCP\Constants;
 use OCP\EventDispatcher\Event;
 use OCP\Share\Events\BeforeShareCreatedEvent;
 use OCP\Share\IShare;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 
-/**
- * @covers \OCA\OpenRegister\Listener\ObjectFolderReshareGuard
- */
+#[CoversClass(\OCA\OpenRegister\Listener\ObjectFolderReshareGuard::class)]
 final class ObjectFolderReshareGuardTest extends TestCase {
 
 	/**

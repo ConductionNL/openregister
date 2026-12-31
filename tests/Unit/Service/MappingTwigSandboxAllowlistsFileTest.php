@@ -27,6 +27,7 @@ namespace OCA\OpenRegister\Tests\Unit\Service;
 
 use OCA\OpenRegister\Service\MappingNativeValue;
 use OCA\OpenRegister\Service\MappingTwigSandbox;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 use ReflectionProperty;
 use Twig\Sandbox\SecurityPolicy;
@@ -34,9 +35,8 @@ use Twig\Sandbox\SecurityPolicy;
 /**
  * The sandbox policy holds exactly the tags, filters and functions the class constants held, the
  * capture function and contributed names come after them, and nothing reaches a method or property.
- *
- * @covers \OCA\OpenRegister\Service\MappingTwigSandbox
  */
+#[CoversClass(\OCA\OpenRegister\Service\MappingTwigSandbox::class)]
 class MappingTwigSandboxAllowlistsFileTest extends TestCase {
 	private function policy(array $contributed = []): SecurityPolicy {
 		$policy = (new MappingTwigSandbox())->extension($contributed)->getSecurityPolicy();

@@ -25,6 +25,7 @@ use OCA\OpenRegister\Controller\Support\RoleGain;
 use OCA\OpenRegister\Db\Register;
 use OCA\OpenRegister\Db\Schema;
 use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 
 /**
@@ -32,6 +33,8 @@ use PHPUnit\Framework\TestCase;
  */
 #[CoversClass(\OCA\OpenRegister\Controller\Support\CeilingGrants::class)]
 #[CoversClass(\OCA\OpenRegister\Controller\Support\RoleGain::class)]
+#[UsesClass(\OCA\OpenRegister\Db\Register::class)]
+#[UsesClass(\OCA\OpenRegister\Db\Schema::class)]
 final class CeilingGrantsTest extends TestCase {
 
 	/**

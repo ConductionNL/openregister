@@ -39,29 +39,35 @@ use OCA\OpenRegister\Service\Flow\FlowTriggerIndex;
 use OCA\OpenRegister\Service\Flow\FlowWebhookSecrets;
 use OCP\IUser;
 use OCP\IUserSession;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Container\ContainerInterface;
 use Psr\Log\LoggerInterface;
 use RuntimeException;
 
-/**
- * @covers \OCA\OpenRegister\Service\Flow\FlowService
- * @uses \OCA\OpenRegister\Service\Flow\FlowAdoption
- * @uses \OCA\OpenRegister\Service\Flow\FlowSave
- * @uses \OCA\OpenRegister\Service\Flow\FlowSaveTarget
- * @uses \OCA\OpenRegister\Db\Flow
- * @uses \OCA\OpenRegister\Db\Flow\FlowViewer
- * @uses \OCA\OpenRegister\Service\Flow\FlowCaller
- * @uses \OCA\OpenRegister\Service\Flow\FlowDefinitionStore
- * @uses \OCA\OpenRegister\Service\Flow\FlowDeletionSweep
- * @uses \OCA\OpenRegister\Service\Flow\FlowRunAuthorization
- * @uses \OCA\OpenRegister\Service\Flow\FlowRunDispatch
- * @uses \OCA\OpenRegister\Service\Flow\FlowServicePlatform
- * @uses \OCA\OpenRegister\Service\Flow\FlowTriggerValidator
- * @uses \OCA\OpenRegister\Service\Flow\FlowTriggerDelegation
- * @uses \OCA\OpenRegister\Service\Flow\FlowTriggerNodeCheck
- * @uses \OCA\OpenRegister\Service\Flow\FlowWebhookResponse
- */
+#[CoversClass(\OCA\OpenRegister\Service\Flow\FlowService::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Flow\FlowAdoption::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Flow\FlowSave::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Flow\FlowSaveTarget::class)]
+#[UsesClass(\OCA\OpenRegister\Db\Flow::class)]
+#[UsesClass(\OCA\OpenRegister\Db\Flow\FlowViewer::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Flow\FlowCaller::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Flow\FlowDefinitionStore::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Flow\FlowDeletionSweep::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Flow\FlowRunAuthorization::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Flow\FlowRunDispatch::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Flow\FlowServicePlatform::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Flow\FlowTriggerValidator::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Flow\FlowTriggerDelegation::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Flow\FlowTriggerNodeCheck::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Flow\FlowWebhookResponse::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Db\Flow\FlowSelection::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Kernel\Contracts\ListQuery::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Service\Flow\FlowEditableFields::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Service\Flow\FlowGraphDocument::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Service\Flow\FlowIdentity::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Service\Flow\FlowTemplateExpressionCheck::class)]
 final class FlowServiceCoverageTest extends TestCase {
 
 	private function organisations(): object {

@@ -24,7 +24,7 @@
  *
  * @link https://OpenRegister.app
  *
- * @spec openspec/changes/integration-cospend/tasks.md
+ * @spec openspec/specs/integration-cospend/spec.md
  */
 
 declare(strict_types=1);
@@ -43,6 +43,8 @@ use OCP\App\IAppManager;
 use OCP\IDBConnection;
 use OCP\IUser;
 use OCP\IUserSession;
+use PHPUnit\Framework\Attributes\Group;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use Psr\Container\ContainerInterface;
@@ -52,11 +54,11 @@ use Psr\Log\LoggerInterface;
  * CospendLinkServiceTest.
  *
  * @SuppressWarnings(PHPMD.TooManyPublicMethods)
- *
- * @group requires-app-cospend
- * @uses \OCA\OpenRegister\Service\LinkTarget
- * @uses \OCA\OpenRegister\Db\CospendEntryKey
  */
+#[Group('requires-app-cospend')]
+#[UsesClass(\OCA\OpenRegister\Service\CospendTables::class)]
+#[UsesClass(\OCA\OpenRegister\Service\LinkTarget::class)]
+#[UsesClass(\OCA\OpenRegister\Db\CospendEntryKey::class)]
 class CospendLinkServiceTest extends TestCase {
 
 	private CospendLinkMapper&MockObject $mapper;

@@ -1,0 +1,14 @@
+{
+  "change": "webhook-delivery-withhold",
+  "project": "openregister",
+  "repo": "ConductionNL/openregister",
+  "base_branch": "main",
+  "tracking_issue": 19418,
+  "feature_branch": "feature/19418/webhook-delivery-withhold",
+  "created": "2026-12-27",
+  "tasks": [
+    { "id": 1, "title": "A typed WebhookDeliveryRequestedEvent with withhold(reason) and read-only accessors", "status": "done" },
+    { "id": 2, "title": "WebhookService dispatches it at delivery time and skips a withheld delivery", "status": "done" },
+    { "id": 3, "title": "Unit tests for a withheld, a passed and an untouched delivery", "status": "done" }
+  ]
+}

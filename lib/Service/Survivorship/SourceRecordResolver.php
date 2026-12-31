@@ -50,7 +50,7 @@ use Throwable;
  * Mode-aware source-record resolver shared by the survivorship recompute
  * listener and the merge service.
  *
- * @spec openspec/changes/archive/2026-10-05-mdm-reverse-fk-source-resolution/tasks.md#2.1
+ * @spec openspec/specs/mdm-reverse-fk-source-resolution/spec.md
  */
 class SourceRecordResolver implements SourceRecordResolverInterface {
 
@@ -80,7 +80,7 @@ class SourceRecordResolver implements SourceRecordResolverInterface {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/archive/2026-10-05-mdm-reverse-fk-source-resolution/tasks.md#2.1
+	 * @spec openspec/specs/mdm-reverse-fk-source-resolution/spec.md
 	 */
 	public function __construct(
 		private readonly ObjectOperationsInterface $objectService,
@@ -103,7 +103,7 @@ class SourceRecordResolver implements SourceRecordResolverInterface {
 	 *
 	 * @return array<int, array<string, mixed>> Resolved source-record payloads.
 	 *
-	 * @spec openspec/changes/archive/2026-10-05-mdm-reverse-fk-source-resolution/tasks.md#2.1
+	 * @spec openspec/specs/mdm-reverse-fk-source-resolution/spec.md
 	 */
 	#[\Override]
 	public function resolveSources(MasterRecord $master, array $config): array {
@@ -174,7 +174,7 @@ class SourceRecordResolver implements SourceRecordResolverInterface {
 	 *
 	 * @return bool True when a well-formed reverse-FK `sourceLink` is present.
 	 *
-	 * @spec openspec/changes/archive/2026-10-05-mdm-reverse-fk-source-resolution/tasks.md#2.1
+	 * @spec openspec/specs/mdm-reverse-fk-source-resolution/spec.md
 	 */
 	#[\Override]
 	public function isReverseFk(array $config): bool {
@@ -191,7 +191,7 @@ class SourceRecordResolver implements SourceRecordResolverInterface {
 	 *
 	 * @return array{sourceSchema: string, referenceField: string, sourceRegister: string}|null
 	 *
-	 * @spec openspec/changes/archive/2026-10-05-mdm-reverse-fk-source-resolution/tasks.md#2.1
+	 * @spec openspec/specs/mdm-reverse-fk-source-resolution/spec.md
 	 */
 	public function reverseFkDescriptor(array $config): ?array {
 		return $this->reverseFkConfig(config: $config);
@@ -208,7 +208,7 @@ class SourceRecordResolver implements SourceRecordResolverInterface {
 	 *
 	 * @return string Numeric id when resolvable, otherwise `$ref`.
 	 *
-	 * @spec openspec/changes/archive/2026-10-05-mdm-reverse-fk-source-resolution/tasks.md#2.1
+	 * @spec openspec/specs/mdm-reverse-fk-source-resolution/spec.md
 	 * @spec openspec/specs/schema-slug-resolution/spec.md
 	 */
 	public function schemaQueryFilter(string $ref, string $register = ''): string {
@@ -229,7 +229,7 @@ class SourceRecordResolver implements SourceRecordResolverInterface {
 	 *
 	 * @return array{sourceSchema: string, referenceField: string, sourceRegister: string}|null
 	 *
-	 * @spec openspec/changes/archive/2026-10-05-mdm-reverse-fk-source-resolution/tasks.md#2.1
+	 * @spec openspec/specs/mdm-reverse-fk-source-resolution/spec.md
 	 */
 	private function reverseFkConfig(array $config): ?array {
 		$sourceLink = $this->reverseFkSourceLink(config: $config);
@@ -267,7 +267,7 @@ class SourceRecordResolver implements SourceRecordResolverInterface {
 	 *
 	 * @return array<string, mixed>|null The block, or null when absent, not an array or another mode.
 	 *
-	 * @spec openspec/changes/archive/2026-10-05-mdm-reverse-fk-source-resolution/tasks.md#2.1
+	 * @spec openspec/specs/mdm-reverse-fk-source-resolution/spec.md
 	 */
 	private function reverseFkSourceLink(array $config): ?array {
 		$sourceLink = ($config['sourceLink'] ?? null);
@@ -292,7 +292,7 @@ class SourceRecordResolver implements SourceRecordResolverInterface {
 	 *
 	 * @return array<int, array<string, mixed>> Resolved source-record payloads.
 	 *
-	 * @spec openspec/changes/archive/2026-10-05-mdm-reverse-fk-source-resolution/tasks.md#2.1
+	 * @spec openspec/specs/mdm-reverse-fk-source-resolution/spec.md
 	 */
 	private function resolveReverseFk(ReverseFkQuery $query): array {
 		if ($query->masterUuid === '') {
@@ -314,7 +314,7 @@ class SourceRecordResolver implements SourceRecordResolverInterface {
 	 *
 	 * @return array<string, string> The filters.
 	 *
-	 * @spec openspec/changes/archive/2026-10-05-mdm-reverse-fk-source-resolution/tasks.md#2.1
+	 * @spec openspec/specs/mdm-reverse-fk-source-resolution/spec.md
 	 */
 	private function reverseFkFilters(ReverseFkQuery $query): array {
 		// Prefer a numeric schema id (setSchema's cached numeric path works
@@ -344,7 +344,7 @@ class SourceRecordResolver implements SourceRecordResolverInterface {
 	 *
 	 * @return array<int, mixed>|null The objects found, or null when the query failed.
 	 *
-	 * @spec openspec/changes/archive/2026-10-05-mdm-reverse-fk-source-resolution/tasks.md#2.1
+	 * @spec openspec/specs/mdm-reverse-fk-source-resolution/spec.md
 	 */
 	private function findReverseFkObjects(ReverseFkQuery $query, array $filters): ?array {
 		try {
@@ -369,7 +369,7 @@ class SourceRecordResolver implements SourceRecordResolverInterface {
 	 *
 	 * @return array<int, array<string, mixed>> Resolved source-record payloads.
 	 *
-	 * @spec openspec/changes/archive/2026-10-05-mdm-reverse-fk-source-resolution/tasks.md#2.1
+	 * @spec openspec/specs/mdm-reverse-fk-source-resolution/spec.md
 	 */
 	private function pointingAtMaster(array $objects, ReverseFkQuery $query): array {
 		$records = [];
@@ -401,7 +401,7 @@ class SourceRecordResolver implements SourceRecordResolverInterface {
 	 *
 	 * @return array<int, array<string, mixed>> Resolved source-record payloads.
 	 *
-	 * @spec openspec/changes/archive/2026-10-05-mdm-reverse-fk-source-resolution/tasks.md#2.1
+	 * @spec openspec/specs/mdm-reverse-fk-source-resolution/spec.md
 	 */
 	private function resolveEmbedded(array $data, string $sourceLinkField): array {
 		$raw = ($data[$sourceLinkField] ?? null);
@@ -428,7 +428,7 @@ class SourceRecordResolver implements SourceRecordResolverInterface {
 	 *
 	 * @return array<string, mixed>|null The record, or null when skipped or unresolvable.
 	 *
-	 * @spec openspec/changes/archive/2026-10-05-mdm-reverse-fk-source-resolution/tasks.md#2.1
+	 * @spec openspec/specs/mdm-reverse-fk-source-resolution/spec.md
 	 */
 	private function embeddedRecord(mixed $entry): ?array {
 		if (is_array($entry) === true) {
@@ -449,7 +449,7 @@ class SourceRecordResolver implements SourceRecordResolverInterface {
 	 *
 	 * @return array<string, mixed>|null Resolved payload, or null on lookup failure.
 	 *
-	 * @spec openspec/changes/archive/2026-10-05-mdm-reverse-fk-source-resolution/tasks.md#2.1
+	 * @spec openspec/specs/mdm-reverse-fk-source-resolution/spec.md
 	 *
 	 * @SuppressWarnings(PHPMD.StaticAccess) (new WriteCause())->asLookup() is the ambient audit-cause frame; there is no instance to inject.
 	 */

@@ -380,14 +380,13 @@ class MemberOfResolverTest extends TestCase {
 
 		$this->assertSame(
 			['$in' => ['adm-1', 'adm-2']],
-			$resolver->resolveOperators(operators: ['$memberOf' => self::OPERAND], userId: 'anna', resolveSibling: $sibling)
+			$resolver->resolveOperators(operators: ['$memberOf' => self::OPERAND], caller: ['userId' => 'anna', 'resolveSibling' => $sibling])
 		);
 		$this->assertSame(
 			['$in' => ['adm-2']],
 			$resolver->resolveOperators(
 				operators: ['$memberOf' => self::OPERAND, '$in' => ['adm-2', 'adm-9']],
-				userId: 'anna',
-				resolveSibling: $sibling
+				caller: ['userId' => 'anna', 'resolveSibling' => $sibling]
 			),
 			'a sibling $in narrows the set'
 		);
@@ -395,8 +394,7 @@ class MemberOfResolverTest extends TestCase {
 			['$ne' => 'anna', '$in' => ['adm-1', 'adm-2']],
 			$resolver->resolveOperators(
 				operators: ['$memberOf' => self::OPERAND, '$ne' => '$userId'],
-				userId: 'anna',
-				resolveSibling: $sibling
+				caller: ['userId' => 'anna', 'resolveSibling' => $sibling]
 			),
 			'another sibling is resolved and kept'
 		);
@@ -412,14 +410,14 @@ class MemberOfResolverTest extends TestCase {
 		$resolver = $this->resolver();
 		$sibling = static fn (mixed $value): mixed => $value;
 
-		$this->assertNull($resolver->resolveOperators(operators: ['$memberOf' => ['schema' => '']], userId: 'anna', resolveSibling: $sibling));
-		$this->assertNull($resolver->resolveOperators(operators: ['$memberOf' => null], userId: 'anna', resolveSibling: $sibling));
+		$this->assertNull($resolver->resolveOperators(operators: ['$memberOf' => ['schema' => '']], caller: ['userId' => 'anna', 'resolveSibling' => $sibling]));
+		$this->assertNull($resolver->resolveOperators(operators: ['$memberOf' => null], caller: ['userId' => 'anna', 'resolveSibling' => $sibling]));
 		$this->assertNull(
-			$resolver->resolveOperators(operators: ['$memberOf' => self::OPERAND, '$in' => 'adm-1'], userId: 'anna', resolveSibling: $sibling)
+			$resolver->resolveOperators(operators: ['$memberOf' => self::OPERAND, '$in' => 'adm-1'], caller: ['userId' => 'anna', 'resolveSibling' => $sibling])
 		);
 		$this->assertSame(
 			['$in' => []],
-			$resolver->resolveOperators(operators: ['$memberOf' => self::OPERAND], userId: null, resolveSibling: $sibling),
+			$resolver->resolveOperators(operators: ['$memberOf' => self::OPERAND], caller: ['userId' => null, 'resolveSibling' => $sibling]),
 			'nobody signed in is a member of nothing'
 		);
 	}//end testResolveOperatorsDeniesWhatItCannotResolve()

@@ -31,12 +31,13 @@ use PHPUnit\Framework\TestCase;
 /**
  * The lookup answers with the audit or run for an administrator, 403 for anyone else and 404 for an unknown id.
  *
- *
  * @spec openspec/specs/data-quality-scoring/spec.md
  */
 #[CoversClass(\OCA\OpenRegister\Controller\Support\QualityAuditLookup::class)]
 #[UsesClass(\OCA\OpenRegister\Controller\Support\AdministratorOnlyGate::class)]
 #[UsesClass(\OCA\OpenRegister\Service\Quality\QualityAuditStores::class)]
+#[UsesClass(\OCA\OpenRegister\Db\QualityAudit::class)]
+#[UsesClass(\OCA\OpenRegister\Db\QualityAuditRun::class)]
 class QualityAuditLookupTest extends TestCase {
 
 	/**

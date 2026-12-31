@@ -16,13 +16,14 @@ use OCA\OpenRegister\Service\SharedSchema\RegisterConfigurationLocator;
 use OCA\OpenRegister\Service\SharedSchema\SchemaAttribution;
 use OCA\OpenRegister\Service\SharedSchema\SharedSchemaOwnership;
 use OCA\OpenRegister\Service\SharedSchemaDedupeService;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 
-/**
- * @covers \OCA\OpenRegister\Service\SharedSchemaDedupeService
- * @uses   \OCA\OpenRegister\Service\SharedSchema\SharedSchemaOwnership
- * @uses   \OCA\OpenRegister\Service\Configuration\SchemaImportOptions
- */
+#[CoversClass(\OCA\OpenRegister\Service\SharedSchemaDedupeService::class)]
+#[UsesClass(\OCA\OpenRegister\Service\SharedSchema\SharedSchemaOwnership::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Configuration\SchemaImportOptions::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Service\SharedSchema\SharedSchemaPlanner::class)]
 final class SharedSchemaDedupeServiceHelpersTest extends TestCase {
 
 	/**

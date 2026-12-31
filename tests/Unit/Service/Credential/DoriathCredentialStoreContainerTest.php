@@ -30,6 +30,8 @@ use OCA\OpenRegister\Service\Credential\NextcloudVaultCredentialStore;
 use OCP\IAppConfig;
 use OCP\IUserSession;
 use OCP\Security\ICredentialsManager;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 use ReflectionProperty;
@@ -37,14 +39,13 @@ use RuntimeException;
 
 /**
  * A container that cannot build the Doriath service answers null and logs why.
- *
- * @covers \OCA\OpenRegister\Service\Credential\DoriathCredentialStore
- * @uses   \OCA\OpenRegister\Service\Credential\DoriathKeyMaterial
- * @uses   \OCA\OpenRegister\Support\FleetAppId
- * @uses   \OCA\OpenRegister\Support\FleetApp\FleetAppProbe
- * @uses   \OCA\OpenRegister\Support\FleetApp\FleetAppCatalogue
- * @uses   \OCA\OpenRegister\AppInfo\ClassAliasMap
  */
+#[CoversClass(\OCA\OpenRegister\Service\Credential\DoriathCredentialStore::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Credential\DoriathKeyMaterial::class)]
+#[UsesClass(\OCA\OpenRegister\Support\FleetAppId::class)]
+#[UsesClass(\OCA\OpenRegister\Support\FleetApp\FleetAppProbe::class)]
+#[UsesClass(\OCA\OpenRegister\Support\FleetApp\FleetAppCatalogue::class)]
+#[UsesClass(\OCA\OpenRegister\AppInfo\ClassAliasMap::class)]
 class DoriathCredentialStoreContainerTest extends TestCase {
 
 	/**

@@ -1,4 +1,4 @@
-/**
+/*!
  * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
  * SPDX-License-Identifier: EUPL-1.2
  *
@@ -9,6 +9,7 @@
  *
  * @spec openspec/specs/mail-sidebar/spec.md
  */
+
 import { onBeforeUnmount, onMounted, watch } from 'vue'
 import { attachmentPayloadOf } from './useAttachmentDrag.js'
 

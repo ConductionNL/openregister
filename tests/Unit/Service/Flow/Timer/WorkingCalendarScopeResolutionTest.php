@@ -50,48 +50,48 @@ use OCA\OpenRegister\Service\Flow\Timer\WorkingCalendarService;
 use OCA\OpenRegister\Service\Flow\Timer\WorkingPatternProviderInterface;
 use OCA\OpenRegister\Service\Flow\Timer\WorkingPatternProviders;
 use OCP\EventDispatcher\IEventDispatcher;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 use RuntimeException;
 
-/**
- * @covers \OCA\OpenRegister\Service\Flow\Timer\WorkingCalendarService
- * @covers \OCA\OpenRegister\Service\Flow\Timer\WorkingCalendarScope
- * @covers \OCA\OpenRegister\Service\Flow\Timer\ResolvedWorkingCalendar
- * @covers \OCA\OpenRegister\Service\Flow\Timer\TermDiagnostic
- * @covers \OCA\OpenRegister\Service\Flow\Timer\TermQuery
- * @covers \OCA\OpenRegister\Service\Flow\Timer\FlowTimerFactory
- * @covers \OCA\OpenRegister\Service\Flow\Timer\FlowTimerAnchors
- * @uses   \OCA\OpenRegister\Service\Flow\Timer\WorkingPatternProviders
- * @uses   \OCA\OpenRegister\Service\Flow\Timer\RegisterWorkingPatternProvidersEvent
- * @uses   \OCA\OpenRegister\Service\Flow\Timer\CalendarBlackoutRefusal
- * @uses   \OCA\OpenRegister\Service\Flow\Timer\CalendarBlackouts
- * @uses   \OCA\OpenRegister\Service\Flow\Timer\CalendarWeekNumbering
- * @uses   \OCA\OpenRegister\Service\Flow\Timer\EscalationLadderService
- * @uses   \OCA\OpenRegister\Service\Flow\Timer\EscalationRule
- * @uses   \OCA\OpenRegister\Service\Flow\Timer\FlowTimerAct
- * @uses   \OCA\OpenRegister\Service\Flow\Timer\FlowTimerArithmetic
- * @uses   \OCA\OpenRegister\Service\Flow\Timer\FlowTimerValues
- * @uses   \OCA\OpenRegister\Service\Flow\Timer\MomentShift
- * @uses   \OCA\OpenRegister\Service\Flow\Timer\RollRule
- * @uses   \OCA\OpenRegister\Service\Flow\Timer\ServiceHours
- * @uses   \OCA\OpenRegister\Service\Flow\Timer\ServiceHoursClock
- * @uses   \OCA\OpenRegister\Service\Flow\Timer\ServiceHoursDeclaration
- * @uses   \OCA\OpenRegister\Service\Flow\Timer\SlaAddition
- * @uses   \OCA\OpenRegister\Service\Flow\Timer\SlaCalculator
- * @uses   \OCA\OpenRegister\Service\Flow\Timer\SlaDeclaration
- * @uses   \OCA\OpenRegister\Service\Flow\Timer\UnitConversion
- * @uses   \OCA\OpenRegister\Service\Flow\Timer\WalkCollector
- * @uses   \OCA\OpenRegister\Service\Flow\Timer\WorkingCalendar
- * @uses   \OCA\OpenRegister\Service\Flow\Timer\WorkingCalendarDefinition
- * @uses   \OCA\OpenRegister\Service\Flow\Timer\WorkingCalendarHolidays
- * @uses   \OCA\OpenRegister\Service\Flow\Timer\WorkingCalendarRules
- * @uses   \OCA\OpenRegister\Service\Flow\Timer\WorkingDayRoll
- * @uses   \OCA\OpenRegister\Db\FlowTimer
- * @uses   \OCA\OpenRegister\Db\TypedFieldsJson
- * @uses \OCA\OpenRegister\AppInfo\ClassAliasMap
- */
+#[CoversClass(\OCA\OpenRegister\Service\Flow\Timer\WorkingCalendarService::class)]
+#[CoversClass(\OCA\OpenRegister\Service\Flow\Timer\WorkingCalendarScope::class)]
+#[CoversClass(\OCA\OpenRegister\Service\Flow\Timer\ResolvedWorkingCalendar::class)]
+#[CoversClass(\OCA\OpenRegister\Service\Flow\Timer\TermDiagnostic::class)]
+#[CoversClass(\OCA\OpenRegister\Service\Flow\Timer\TermQuery::class)]
+#[CoversClass(\OCA\OpenRegister\Service\Flow\Timer\FlowTimerFactory::class)]
+#[CoversClass(\OCA\OpenRegister\Service\Flow\Timer\FlowTimerAnchors::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Flow\Timer\WorkingPatternProviders::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Flow\Timer\RegisterWorkingPatternProvidersEvent::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Flow\Timer\CalendarBlackoutRefusal::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Flow\Timer\CalendarBlackouts::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Flow\Timer\CalendarWeekNumbering::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Flow\Timer\EscalationLadderService::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Flow\Timer\EscalationRule::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Flow\Timer\FlowTimerAct::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Flow\Timer\FlowTimerArithmetic::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Flow\Timer\FlowTimerValues::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Flow\Timer\MomentShift::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Flow\Timer\RollRule::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Flow\Timer\ServiceHours::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Flow\Timer\ServiceHoursClock::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Flow\Timer\ServiceHoursDeclaration::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Flow\Timer\SlaAddition::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Flow\Timer\SlaCalculator::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Flow\Timer\SlaDeclaration::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Flow\Timer\UnitConversion::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Flow\Timer\WalkCollector::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Flow\Timer\WorkingCalendar::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Flow\Timer\WorkingCalendarDefinition::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Flow\Timer\WorkingCalendarHolidays::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Flow\Timer\WorkingCalendarRules::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Flow\Timer\WorkingDayRoll::class)]
+#[UsesClass(\OCA\OpenRegister\Db\FlowTimer::class)]
+#[UsesClass(\OCA\OpenRegister\Db\TypedFieldsJson::class)]
+#[UsesClass(\OCA\OpenRegister\AppInfo\ClassAliasMap::class)]
 class WorkingCalendarScopeResolutionTest extends TestCase {
 
 	private const STEMBUS = ['name' => 'Stembusperiode', 'from' => '2026-03-09', 'to' => '2026-03-20', 'refuses' => ['hearing']];
