@@ -2115,4 +2115,21 @@ pat-check cb as=clydebarcode-conduction expected=clydebarcode-conduction pat=pre
 - 2026-12-31T12:13:10Z cb-5 run-end 20m reason:other: auto mode refused one review post and one compound command; story slice pushed, PR opened stories:ConductionNL/openregister#23119
 - 2026-12-31T12:21:23Z cb-7 start pat-check cb as=clydebarcode-conduction expected=clydebarcode-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL config skill:yes reviewskill:yes
 - 2026-12-31T12:28:04Z cb-8 start pat-check cb as=clydebarcode-conduction expected=clydebarcode-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL config skill:yes reviewskill:yes
+- 2026-12-31T13:01:27Z cb-8 end ConductionNL/hermiq#3244 CHANGES (psalm 7.58 adds 20 errors), story hermiq#3250 opened
+- 2026-12-31T13:01:27Z cb-8 end ConductionNL/hermiq#3250 PR hermiq#3251 fixes 8 of 20 findings; branch feature/3250/psalm-7-58-guards fixes 2 more; claim kept
+- 2026-12-31T13:01:27Z cb-8 end ConductionNL/openregister#21072 conflict resolved and FIXED (head d24448f0)
+- 2026-12-31T13:01:27Z cb-8 run-end 34m reason:other: ended at 34m after two reviews and a story slice, next slice waits on hermiq#3251 merging stories:ConductionNL/hermiq#3244,ConductionNL/hermiq#3250,ConductionNL/openregister#21072
 2026-12-31T12:38:38Z cb-1 start pat-check cb as=clydebarcode-conduction verdict=NO-GRAPHQL config skill:yes reviewskill:no
+2026-12-31T13:00:32Z cb-1 end review: pipelinq#6742 approved (promotion), portaliq#5782 + nextcloud-vue#3749 fixed and handed back; nextcloud-vue#3747 released after a refused action
+- 2026-12-31T13:00:32Z cb-1 run-end 33m reason:other: review queue empty; the post and push on nextcloud-vue#3747 were refused by auto mode, claim released; no story slice started stories:none
+2026-12-31T12:45:17Z cb-2 start pat-check cb as=clydebarcode-conduction expected=clydebarcode-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL config skill:yes reviewskill:yes
+- 2026-12-31T12:55:30Z cb-2 end ConductionNL/shillinq#5115 slice inventory-multi-warehouse not built, named; no PR
+- 2026-12-31T12:55:30Z cb-2 run-end 34m reason:other: review queue held by siblings, one coverage slice found not built, no code produced stories:ConductionNL/shillinq#5115
+2026-12-31T12:52:08Z cb-3 start pat-check cb as=clydebarcode-conduction verdict=NO-GRAPHQL config skill:yes reviewskill:yes
+- 2026-12-31T13:02:23Z cb-3 end ConductionNL/portaliq#5242,ConductionNL/shillinq#5113 no code built: environment page needs stackiq on NC35, coverage slices already covered or not built (progress comments posted)
+- 2026-12-31T13:02:23Z cb-3 run-end 42m reason:other: stories blocked or not buildable, claims released, comments posted stories:ConductionNL/portaliq#5242,ConductionNL/shillinq#5113
+- 2026-12-31T12:57:41Z cb-2 end ConductionNL/shillinq#5115 PR #5375 reorder slice
+- 2026-12-31T12:57:41Z cb-2 run-end 27m reason:other: review queue held by siblings; one coverage slice shipped, one named not built stories:ConductionNL/shillinq#5115
+- 2026-12-31T13:04:51Z cb-7 end reviews: APPROVE openregister#23128 design-system#1661 hermiq#3242 hermiq#3239 pipelinq#6468 openregister#23132 nextcloud-vue#3880 thematiq#4610; CHANGES pipelinq#6540 (stylelint 18 breaks the config); FIXED openregister#21082 (merge conflict resolved 070c58de); decidiq#3640 post refused, unclaimed
+- 2026-12-31T13:04:51Z cb-7 run-end 44m reason:other: review queue down to large conflicts held by other accounts, time used stories:ConductionNL/openregister#21082,ConductionNL/pipelinq#6540
+2026-12-31T13:13:04Z cb-6 start pat-check cb as=clydebarcode-conduction verdict=NO-GRAPHQL config skill:yes reviewskill:yes
