@@ -396,6 +396,28 @@ describe('RegisterDetail schema cards in batches', () => {
 	})
 
 	/** @spec openspec/specs/built-in-dashboards/spec.md#requirement-the-register-page-mounts-its-schema-cards-in-batches */
+	it('mounts 24 cards of a register with 198 schemas and the rest in idle-time batches of 24 until all show', () => {
+		const vm = withSchemas(198)
+
+		RegisterDetail.watch.loadedSchemas.call(vm)
+		expect(vm.renderedSchemas).toHaveLength(24)
+
+		const counts = []
+		let calls = 0
+		while (calls < window.requestIdleCallback.mock.calls.length) {
+			window.requestIdleCallback.mock.calls[calls][0]()
+			calls += 1
+			counts.push(vm.renderedSchemas.length)
+		}
+
+		expect(counts.slice(0, 3)).toEqual([48, 72, 96])
+		expect(counts[counts.length - 1]).toBe(198)
+		expect(vm.renderedSchemas.map((s) => s.id)).toEqual(
+			Array.from({ length: 198 }, (_, i) => i + 1),
+		)
+	})
+
+	/** @spec openspec/specs/built-in-dashboards/spec.md#requirement-the-register-page-mounts-its-schema-cards-in-batches */
 	it('keeps the cards it had when the schema list is refreshed', () => {
 		const vm = withSchemas(60)
 		vm.renderedSchemaCount = 60
