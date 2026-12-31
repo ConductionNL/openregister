@@ -129,7 +129,7 @@ class TmloController extends Controller {
 	 * @param IRequest $request The request object
 	 * @param TmloControllerServices $services The tmlo controller services.
 	 *
-	 * @spec openspec/changes/retrofit-2026-05-24-tmlo-metadata/tasks.md#task-1
+	 * @spec openspec/specs/tmlo-metadata/spec.md
 	 */
 	public function __construct(
 		IRequest $request,
@@ -157,7 +157,7 @@ class TmloController extends Controller {
 	 * @NoAdminRequired
 	 * @NoCSRFRequired
 	 *
-	 * @spec openspec/changes/retrofit-2026-05-24-tmlo-metadata/tasks.md#task-5
+	 * @spec openspec/specs/tmlo-metadata/spec.md
 	 */
 	#[NoAdminRequired]
 	#[NoCSRFRequired]
@@ -195,7 +195,7 @@ class TmloController extends Controller {
 	 * @NoAdminRequired
 	 * @NoCSRFRequired
 	 *
-	 * @spec openspec/changes/retrofit-2026-05-24-tmlo-metadata/tasks.md#task-5
+	 * @spec openspec/specs/tmlo-metadata/spec.md
 	 */
 	#[NoAdminRequired]
 	#[NoCSRFRequired]
@@ -278,7 +278,8 @@ class TmloController extends Controller {
 	 *
 	 * @return array{0: Register, 1: Schema}|Response The register and schema, or the refusal.
 	 *
-	 * @throws \OCP\AppFramework\Db\DoesNotExistException when the register does not exist; export() and exportBatch() answer the failure
+	 * @throws DoesNotExistException        When the register does not exist; the export actions answer 404 through failure().
+	 * @throws SchemaNotInRegisterException When the register does not carry the schema; answered 404 the same way.
 	 */
 	private function exportScope(RegisterSchemaRef $table, string $profile): array|Response {
 		$registerEntity = $this->registerMapper->find($table->register);
@@ -318,7 +319,7 @@ class TmloController extends Controller {
 	 * @NoAdminRequired
 	 * @NoCSRFRequired
 	 *
-	 * @spec openspec/changes/retrofit-2026-05-24-tmlo-metadata/tasks.md#task-5
+	 * @spec openspec/specs/tmlo-metadata/spec.md
 	 */
 	#[NoAdminRequired]
 	#[NoCSRFRequired]
@@ -338,7 +339,8 @@ class TmloController extends Controller {
 	 *
 	 * @return JSONResponse The counts, or a 400 when TMLO is off for the register.
 	 *
-	 * @throws \OCP\AppFramework\Db\DoesNotExistException when the register does not exist; summary() answers the failure
+	 * @throws DoesNotExistException        When the register does not exist; summary() answers 404 through failure().
+	 * @throws SchemaNotInRegisterException When the register does not carry the schema; answered 404 the same way.
 	 */
 	private function statusSummary(string $register, string $schema): JSONResponse {
 		$registerEntity = $this->registerMapper->find($register);

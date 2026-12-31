@@ -34,22 +34,23 @@ use OCA\OpenRegister\Db\FlowTimerEvent;
 use OCA\OpenRegister\Db\FlowTimerEventMapper;
 use OCA\OpenRegister\Tests\Support\MigratedSqliteDatabase;
 use OCP\AppFramework\Db\DoesNotExistException;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
+use PHPUnit\Framework\Attributes\UsesTrait;
 use PHPUnit\Framework\TestCase;
 
-/**
- * @covers \OCA\OpenRegister\Db\ConfigurationDraftSetMapper
- * @covers \OCA\OpenRegister\Db\FlowTimerEventMapper
- * @covers \OCA\OpenRegister\Db\CaseTokenMapper
- * @covers \OCA\OpenRegister\Db\CalendarFeedTokenMapper
- * @uses \OCA\OpenRegister\Db\ConfigurationDraftSet
- * @uses \OCA\OpenRegister\Db\FlowTimerEvent
- * @uses \OCA\OpenRegister\Db\CaseToken
- * @uses \OCA\OpenRegister\Db\CalendarFeedToken
- * @uses \OCA\OpenRegister\Db\LinkColumn
- * @uses \OCA\OpenRegister\Db\SelectByColumnTrait
- * @uses \OCA\OpenRegister\AppInfo\ClassAliasMap
- * @uses \OCA\OpenRegister\Db\HydrationKey
- */
+#[CoversClass(\OCA\OpenRegister\Db\ConfigurationDraftSetMapper::class)]
+#[CoversClass(\OCA\OpenRegister\Db\FlowTimerEventMapper::class)]
+#[CoversClass(\OCA\OpenRegister\Db\CaseTokenMapper::class)]
+#[CoversClass(\OCA\OpenRegister\Db\CalendarFeedTokenMapper::class)]
+#[UsesClass(\OCA\OpenRegister\Db\ConfigurationDraftSet::class)]
+#[UsesClass(\OCA\OpenRegister\Db\FlowTimerEvent::class)]
+#[UsesClass(\OCA\OpenRegister\Db\CaseToken::class)]
+#[UsesClass(\OCA\OpenRegister\Db\CalendarFeedToken::class)]
+#[UsesClass(\OCA\OpenRegister\Db\LinkColumn::class)]
+#[UsesTrait(\OCA\OpenRegister\Db\SelectByColumnTrait::class)]
+#[UsesClass(\OCA\OpenRegister\AppInfo\ClassAliasMap::class)]
+#[UsesClass(\OCA\OpenRegister\Db\HydrationKey::class)]
 class DraftSetTimerEventTokenMappersMigratedTest extends TestCase {
 
 	private MigratedSqliteDatabase $database;

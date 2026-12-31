@@ -6,7 +6,7 @@
  * SPDX-License-Identifier: EUPL-1.2
  * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
  *
- * @spec openspec/changes/archive/2026-12-05-tasks-progress-report/tasks.md
+ * @spec openspec/specs/flow-progress-report/spec.md
  */
 
 declare(strict_types=1);
@@ -20,14 +20,12 @@ use OCA\OpenRegister\Migration\Version1Date20261113220000;
 use OCA\OpenRegister\Tests\Support\SchemaTableMockTrait;
 use OCP\DB\ISchemaWrapper;
 use OCP\Migration\IOutput;
-use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 
 /**
  * Added once, on the window's columns; left alone when present or when the table is absent.
  */
-#[CoversClass(\OCA\OpenRegister\Migration\Version1Date20261113220000::class)]
 class Version1Date20261113220000Test extends TestCase {
 	use SchemaTableMockTrait;
 

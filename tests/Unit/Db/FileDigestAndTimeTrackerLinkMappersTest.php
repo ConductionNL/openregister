@@ -23,15 +23,16 @@ use OCA\OpenRegister\Db\FileDigest;
 use OCA\OpenRegister\Db\FileDigestMapper;
 use OCA\OpenRegister\Db\TimeTrackerLinkMapper;
 use OCP\DB\QueryBuilder\IQueryBuilder;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 
 /**
  * FileDigestMapper findOpenAfter/flagMismatch/findOpenForFile; TimeTrackerLinkMapper deleteByObjectAndEntryId/findAll.
- *
- * @covers \OCA\OpenRegister\Db\FileDigestMapper
- * @covers \OCA\OpenRegister\Db\TimeTrackerLinkMapper
- * @uses   \OCA\OpenRegister\Db\FileDigest
  */
+#[CoversClass(\OCA\OpenRegister\Db\FileDigestMapper::class)]
+#[CoversClass(\OCA\OpenRegister\Db\TimeTrackerLinkMapper::class)]
+#[UsesClass(\OCA\OpenRegister\Db\FileDigest::class)]
 final class FileDigestAndTimeTrackerLinkMappersTest extends TestCase {
 	use RecordsQueries;
 

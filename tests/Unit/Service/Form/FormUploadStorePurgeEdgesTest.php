@@ -19,7 +19,6 @@ declare(strict_types=1);
 
 namespace OCA\OpenRegister\Tests\Unit\Service\Form;
 
-use OCA\OpenRegister\Service\File\FilePropertyRules;
 use OCA\OpenRegister\Service\Form\FormFileStorage;
 use OCA\OpenRegister\Service\Form\FormUploadStore;
 use OCA\OpenRegister\Tests\Unit\Service\Form\Fakes\MemoryAppData;
@@ -40,6 +39,7 @@ use PHPUnit\Framework\TestCase;
 #[UsesClass(\OCA\OpenRegister\Service\Form\FormUploadIntake::class)]
 #[UsesClass(\OCA\OpenRegister\Service\Form\FormUploadPurge::class)]
 #[UsesClass(\OCA\OpenRegister\Service\Form\FormUploadTokenFiles::class)]
+#[UsesClass(\OCA\OpenRegister\Service\File\FilePropertyRules::class)]
 class FormUploadStorePurgeEdgesTest extends TestCase {
 
 	/**
@@ -62,7 +62,6 @@ class FormUploadStorePurgeEdgesTest extends TestCase {
 		return new FormUploadStore(
 			new FormFileStorage(appData: $this->appData, time: $time),
 			$this->createMock(ITempManager::class),
-			new FilePropertyRules(),
 			$this->createMock(IL10N::class)
 		);
 

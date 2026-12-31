@@ -29,11 +29,12 @@ use DateTime;
 use DateTimeZone;
 use OCA\OpenRegister\Db\ObjectEntity;
 use OCA\OpenRegister\Service\GraphQL\GraphQLObjectArray;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 
-/**
- * @covers \OCA\OpenRegister\Service\GraphQL\GraphQLObjectArray
- */
+#[CoversClass(\OCA\OpenRegister\Service\GraphQL\GraphQLObjectArray::class)]
+#[UsesClass(\OCA\OpenRegister\Db\ObjectEntity::class)]
 final class GraphQLObjectArrayTest extends TestCase {
 
 	public function testTheDataComesBackWithItsMetadataFields(): void {

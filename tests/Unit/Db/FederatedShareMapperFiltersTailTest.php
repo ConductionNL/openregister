@@ -34,7 +34,6 @@ use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 
 #[CoversClass(FederatedShareMapper::class)]
-#[UsesClass(RecordingMapperTenancy::class)]
 #[UsesClass(ListQuery::class)]
 #[UsesClass(\OCA\OpenRegister\Db\FederatedShare::class)]
 #[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\AppInfo\ClassAliasMap::class)]

@@ -52,6 +52,7 @@ use Psr\Log\NullLogger;
 #[UsesClass(\OCA\OpenRegister\Service\Credential\InjectableSecretRequest::class)]
 #[UsesClass(\OCA\OpenRegister\Service\Credential\OutsideCustody::class)]
 #[UsesClass(\OCA\OpenRegister\Service\WriteCause::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Credential\CredentialTokenSources::class)]
 class CredentialBrokerRewriteTest extends TestCase {
 
 	/**

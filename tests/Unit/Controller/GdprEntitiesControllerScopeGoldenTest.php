@@ -24,6 +24,8 @@ use OCP\IGroupManager;
 use OCP\IRequest;
 use OCP\IUser;
 use OCP\IUserSession;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
@@ -41,18 +43,17 @@ use RuntimeException;
  * two organisations, org-b2 is his active one), so a forged
  * userId, requestedBy, owner or organisation request value cannot widen the
  * scope. Set UPDATE_GOLDEN=1 to rewrite the fixture.
- *
- * @uses \OCA\OpenRegister\Event\AbstractDecisionRequestEvent
- * @covers \OCA\OpenRegister\Controller\GdprEntitiesController
- * @uses   \OCA\OpenRegister\Controller\Support\GdprEntityQueries
- * @uses \OCA\OpenRegister\Controller\Support\GdprEntitiesMappers
- * @uses \OCA\OpenRegister\Controller\Support\GdprEntitiesDomain
- * @uses \OCA\OpenRegister\Controller\Support\GdprEntitiesPlatform
- * @uses \OCA\OpenRegister\Controller\Support\GdprEntitiesControllerServices
- * @uses \OCA\OpenRegister\Controller\Support\ControllerSession
- * @uses \OCA\OpenRegister\Db\Organisation
- * @uses \OCA\OpenRegister\Controller\Support\OrganisationScopeFilter
  */
+#[UsesClass(\OCA\OpenRegister\Event\AbstractDecisionRequestEvent::class)]
+#[CoversClass(\OCA\OpenRegister\Controller\GdprEntitiesController::class)]
+#[UsesClass(\OCA\OpenRegister\Controller\Support\GdprEntitiesMappers::class)]
+#[UsesClass(\OCA\OpenRegister\Controller\Support\GdprEntitiesDomain::class)]
+#[UsesClass(\OCA\OpenRegister\Controller\Support\GdprEntitiesPlatform::class)]
+#[UsesClass(\OCA\OpenRegister\Controller\Support\GdprEntitiesControllerServices::class)]
+#[UsesClass(\OCA\OpenRegister\Controller\Support\ControllerSession::class)]
+#[UsesClass(\OCA\OpenRegister\Db\Organisation::class)]
+#[UsesClass(\OCA\OpenRegister\Controller\Support\OrganisationScopeFilter::class)]
+#[UsesClass(\OCA\OpenRegister\Controller\Support\GdprEntityQueries::class)]
 class GdprEntitiesControllerScopeGoldenTest extends TestCase {
 	private const FIXTURE = __DIR__ . '/fixtures/gdpr-entities-scope-golden.json';
 

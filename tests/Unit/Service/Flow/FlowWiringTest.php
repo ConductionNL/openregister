@@ -142,6 +142,8 @@ use OCA\OpenRegister\Service\TaskService;
 use OCA\OpenRegister\Contract\ObjectTaskReaderInterface;
 use OCA\OpenRegister\Service\Task\ObjectTaskReader;
 use OCP\AppFramework\Bootstrap\IRegistrationContext;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use OCA\OpenRegister\Kernel\Contracts\Integrations\ObjectDateEventsSourceInterface;
 use OCA\OpenRegister\Service\Calendar\ObjectCalendarFeedService;
@@ -152,18 +154,16 @@ use OCA\OpenRegister\Service\Lifecycle\TransitionEngine;
 use OCA\OpenRegister\Kernel\Contracts\SaveWarningsInterface;
 use OCA\OpenRegister\Service\Rules\SaveWarnings;
 
-/**
- * @covers \OCA\OpenRegister\Service\Flow\FlowWiring
- * @covers \OCA\OpenRegister\Service\Flow\FlowRunWiring
- * @covers \OCA\OpenRegister\Service\Flow\FlowTaskWiring
- * @covers \OCA\OpenRegister\Service\Flow\FlowTaskInboxWiring
- * @uses   \OCA\OpenRegister\Service\Flow\FlowRunAuthorization
- * @uses   \OCA\OpenRegister\Service\Flow\FlowRunnableGuard
- * @uses   \OCA\OpenRegister\Service\Flow\FlowRunContext
- * @uses   \OCA\OpenRegister\Service\Flow\RegistryStepDispatcher
- * @uses \OCA\OpenRegister\AppInfo\ClassAliasMap
- * @uses \OCA\OpenRegister\Kernel\Compat\DirectServiceAliases
- */
+#[CoversClass(\OCA\OpenRegister\Service\Flow\FlowWiring::class)]
+#[CoversClass(\OCA\OpenRegister\Service\Flow\FlowRunWiring::class)]
+#[CoversClass(\OCA\OpenRegister\Service\Flow\FlowTaskWiring::class)]
+#[CoversClass(\OCA\OpenRegister\Service\Flow\FlowTaskInboxWiring::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Flow\FlowRunAuthorization::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Flow\FlowRunnableGuard::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Flow\FlowRunContext::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Flow\RegistryStepDispatcher::class)]
+#[UsesClass(\OCA\OpenRegister\AppInfo\ClassAliasMap::class)]
+#[UsesClass(\OCA\OpenRegister\Kernel\Compat\DirectServiceAliases::class)]
 final class FlowWiringTest extends TestCase {
 
 	/**
@@ -329,7 +329,7 @@ final class FlowWiringTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/archive/2026-12-05-flow-calendar-and-webhook-triggers/tasks.md#1-calendar-trigger
+	 * @spec openspec/specs/flow-engine/spec.md
 	 */
 	public function testTheCalendarAndWebhookTriggerNodesAreBoundByTheFlowArea(): void {
 		self::assertSame(TriggerCalendarNode::class, (FlowWiring::bindings()[TriggerCalendarNodeInterface::class] ?? null));

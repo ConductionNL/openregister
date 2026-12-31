@@ -1,4 +1,4 @@
-/**
+/*!
  * The webhook delivery log list: the webhook filter options, loading the
  * webhooks and the logs with paging and the filter, the previous and next
  * page bounds, and the name, event and text labels. Hooks and methods run
@@ -8,6 +8,7 @@
  * @license EUPL-1.2
  * @copyright 2026 Conduction B.V.
  */
+
 import axios from '@nextcloud/axios'
 import WebhookLogsIndex from './WebhookLogsIndex.vue'
 

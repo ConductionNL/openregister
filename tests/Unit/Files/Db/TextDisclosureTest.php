@@ -30,6 +30,7 @@ use OCA\OpenRegister\Tests\Unit\Db\RecordsQueries;
 use OCP\DB\QueryBuilder\IQueryBuilder;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\UsesClass;
+use PHPUnit\Framework\Attributes\UsesTrait;
 use PHPUnit\Framework\TestCase;
 
 /**
@@ -37,7 +38,7 @@ use PHPUnit\Framework\TestCase;
  */
 #[CoversClass(\OCA\OpenRegister\Files\Db\TextDisclosure::class)]
 #[CoversClass(\OCA\OpenRegister\Files\Db\TextDisclosureMapper::class)]
-#[UsesClass(\OCA\OpenRegister\Db\TypedFieldsJsonTrait::class)]
+#[UsesTrait(\OCA\OpenRegister\Db\TypedFieldsJsonTrait::class)]
 #[UsesClass(\OCA\OpenRegister\Db\TypedFieldsJson::class)]
 final class TextDisclosureTest extends TestCase {
 	use RecordsQueries;

@@ -36,6 +36,8 @@ use PHPUnit\Framework\TestCase;
  * @spec openspec/specs/credential-oauth2-connect/spec.md#requirement-the-callback-exchanges-the-code-and-mints-a-token-set-credential
  */
 #[CoversClass(\OCA\OpenRegister\Service\Credential\OAuth2CredentialMinter::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Db\ObjectEntity::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Service\Credential\OAuth2FlowClaims::class)]
 class OAuth2CredentialMinterTest extends TestCase {
 
 	/**
@@ -62,7 +64,7 @@ class OAuth2CredentialMinterTest extends TestCase {
 		$minted->setUuid('cred-new');
 
 		$seen  = [];
-		$store = $this->createMock(originalClassName: CredentialBrokerStoreInterface::class);
+		$store = $this->createMock(type: CredentialBrokerStoreInterface::class);
 		$store->expects($this->once())
 			->method('mintCredential')
 			->willReturnCallback(
@@ -98,7 +100,7 @@ class OAuth2CredentialMinterTest extends TestCase {
 		$minted = new ObjectEntity();
 		$minted->setUuid('cred-2');
 
-		$store = $this->createMock(originalClassName: CredentialBrokerStoreInterface::class);
+		$store = $this->createMock(type: CredentialBrokerStoreInterface::class);
 		$store->expects($this->once())
 			->method('mintCredential')
 			->with(

@@ -1,4 +1,4 @@
-/**
+/*!
  * The two methods the flow overview and the run page share: a GET whose
  * failure leaves a panel empty, and an action wrapper that shows the server's
  * refusal in its own words.
@@ -13,6 +13,7 @@
  * @license EUPL-1.2
  * @copyright 2026 Conduction B.V.
  */
+
 import axios from '@nextcloud/axios'
 import { translate as t } from '@nextcloud/l10n'
 import { generateUrl } from '@nextcloud/router'

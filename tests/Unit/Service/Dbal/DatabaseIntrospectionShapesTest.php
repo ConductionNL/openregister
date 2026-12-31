@@ -28,6 +28,8 @@ use OCA\OpenRegister\Service\Dbal\DatabaseIntrospectionService;
 use OCA\OpenRegister\Service\Dbal\DbalConnectionFactory;
 use OCA\OpenRegister\Service\Dbal\IntrospectionTools;
 use OCA\OpenRegister\Service\Dbal\SqlTypeMapper;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\AbstractLogger;
 use Psr\Log\NullLogger;
@@ -38,16 +40,15 @@ use Stringable;
  * Pins the blueprint for a composite primary key, a multi-column foreign key,
  * a non-filterable column, an empty view, a view sampled for its types, a view
  * that cannot be sampled, and a source without a uuid.
- *
- * @covers \OCA\OpenRegister\Service\Dbal\DatabaseIntrospectionService
- * @uses   \OCA\OpenRegister\Db\Source
- * @uses   \OCA\OpenRegister\Service\Dbal\DbalConnectionFactory
- * @uses   \OCA\OpenRegister\Service\Dbal\IntrospectionTools
- * @uses   \OCA\OpenRegister\Service\Dbal\SourceIntrospection
- * @uses   \OCA\OpenRegister\Service\Dbal\SqlTypeMapper
- * @uses   \OCA\OpenRegister\Service\Dbal\TableForeignKey
- * @uses   \OCA\OpenRegister\Service\Dbal\TableRef
  */
+#[CoversClass(\OCA\OpenRegister\Service\Dbal\DatabaseIntrospectionService::class)]
+#[UsesClass(\OCA\OpenRegister\Db\Source::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Dbal\DbalConnectionFactory::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Dbal\IntrospectionTools::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Dbal\SourceIntrospection::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Dbal\SqlTypeMapper::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Dbal\TableForeignKey::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Dbal\TableRef::class)]
 final class DatabaseIntrospectionShapesTest extends TestCase {
 
 	/**

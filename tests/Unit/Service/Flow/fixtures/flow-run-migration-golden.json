@@ -221,7 +221,8 @@
                             "flowId": "flow-1",
                             "status": null,
                             "since": null,
-                            "flowIds": []
+                            "flowIds": [],
+                            "parentRunUuid": null
                         },
                         "limit": 7,
                         "offset": 0,
@@ -289,7 +290,8 @@
                             "flowId": "flow-1",
                             "status": null,
                             "since": null,
-                            "flowIds": []
+                            "flowIds": [],
+                            "parentRunUuid": null
                         },
                         "limit": 100,
                         "offset": 0,

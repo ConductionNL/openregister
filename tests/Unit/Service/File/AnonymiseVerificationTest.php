@@ -15,7 +15,7 @@
  *
  * @link https://OpenRegister.app
  *
- * @spec openspec/changes/archive/2026-12-05-redaction-release-safeguards/tasks.md#task-1.2
+ * @spec openspec/specs/redaction-output-guarantee/spec.md
  */
 
 // phpcs:disable PEAR.Commenting.FunctionComment.Missing -- arrange/act/assert PHPUnit conventions.
@@ -41,6 +41,8 @@ use OCP\Files\IRootFolder;
 use OCP\FilesMetadata\IFilesMetadataManager;
 use OCP\FilesMetadata\Model\IFilesMetadata;
 use OCP\IUserSession;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\AbstractLogger;
@@ -50,49 +52,48 @@ use ZipArchive;
 /**
  * The verdict is taken on the bytes `FileService::anonymizeDocument()` wrote,
  * kept on the copy and on the run, and no log line carries a redacted value.
- *
- * @covers \OCA\OpenRegister\Files\Service\File\DocumentProcessingHandler
- * @covers \OCA\OpenRegister\Service\Anonymisation\RedactionVerdictStore
- * @covers \OCA\OpenRegister\Service\FileService
- * @covers \OCA\OpenRegister\Files\Db\AnonymisationLog
- * @uses   \OCA\OpenRegister\Service\Anonymisation\RedactionIrreversibilityVerifier
- * @uses   \OCA\OpenRegister\Service\Anonymisation\RedactionOutputMode
- * @uses   \OCA\OpenRegister\Service\Anonymisation\RedactionLeakRoute
- * @uses   \OCA\OpenRegister\Service\Anonymisation\RedactionPdfRouteReader
- * @uses   \OCA\OpenRegister\Service\Anonymisation\RedactionPackageRouteReader
- * @uses   \OCA\OpenRegister\Service\Anonymisation\RedactionRegionCutter
- * @uses   \OCA\OpenRegister\Service\Anonymisation\PipelineSteps
- * @uses   \OCA\OpenRegister\Files\Service\File\DocumentProcessingPlatform
- * @uses   \OCA\OpenRegister\Files\Service\File\DocumentRedactionServices
- * @uses   \OCA\OpenRegister\Files\Service\File\DocumentRedactionFormats
- * @uses   \OCA\OpenRegister\Files\Service\File\DocumentRedactionRecords
- * @uses   \OCA\OpenRegister\Files\Service\File\DocumentReplacement
- * @uses   \OCA\OpenRegister\Files\Service\File\PlaceholderIdTranslator
- * @uses   \OCA\OpenRegister\Files\Service\File\PlaceholderLookup
- * @uses   \OCA\OpenRegister\Files\Service\File\PlaceholderText
- * @uses   \OCA\OpenRegister\Files\Service\File\DocxTextReplacer
- * @uses   \OCA\OpenRegister\Files\Service\File\Pdf\PdfTextReplacer
- * @uses \OCA\OpenRegister\Files\Service\File\Pdf\PdfResidualCheck
- * @uses \OCA\OpenRegister\Files\Service\File\Pdf\PdfStructureMeasure
- * @uses   \OCA\OpenRegister\Files\Service\File\Pdf\ExtractedText
- * @uses   \OCA\OpenRegister\Files\Service\TextExtraction\PdfExtractor
- * @uses   \OCA\OpenRegister\Kernel\Contracts\Value\DocumentAnonymisationRequest
- * @uses   \OCA\OpenRegister\Kernel\Contracts\Value\DocumentAnonymisationOptions
- * @uses   \OCA\OpenRegister\Kernel\Contracts\Value\WordReplacementRequest
- * @uses   \OCA\OpenRegister\Service\File\DocumentAnonymization
- * @uses \OCA\OpenRegister\Files\Service\File\DocxTextMatch
- * @uses \OCA\OpenRegister\Files\Service\File\MaskForm
- * @uses \OCA\OpenRegister\Files\Service\File\Pdf\PdfMetadataSanitizer
- * @uses \OCA\OpenRegister\Files\Service\File\Pdf\PdfRedaction
- * @uses \OCA\OpenRegister\Files\Service\File\Pdf\PdfStructureInspector
- * @uses \OCA\OpenRegister\Files\Service\File\Pdf\RedactionPlan
- * @uses \OCA\OpenRegister\Files\Service\File\Pdf\SerialisedPdf
- * @uses \OCA\OpenRegister\Files\Service\File\Pdf\StructureMeasurement
- * @uses \OCA\OpenRegister\Files\Service\File\Sanitizer\MetadataMask
- * @uses \OCA\OpenRegister\Kernel\Contracts\StructurePreservation
- * @uses \OCA\OpenRegister\Files\Service\File\Pdf\PdfPageTreeGuard
- * @uses \OCA\OpenRegister\AppInfo\ClassAliasMap
  */
+#[CoversClass(\OCA\OpenRegister\Files\Service\File\DocumentProcessingHandler::class)]
+#[CoversClass(\OCA\OpenRegister\Service\Anonymisation\RedactionVerdictStore::class)]
+#[CoversClass(\OCA\OpenRegister\Service\FileService::class)]
+#[CoversClass(\OCA\OpenRegister\Files\Db\AnonymisationLog::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Anonymisation\RedactionIrreversibilityVerifier::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Anonymisation\RedactionOutputMode::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Anonymisation\RedactionLeakRoute::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Anonymisation\RedactionPdfRouteReader::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Anonymisation\RedactionPackageRouteReader::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Anonymisation\RedactionRegionCutter::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Anonymisation\PipelineSteps::class)]
+#[UsesClass(\OCA\OpenRegister\Files\Service\File\DocumentProcessingPlatform::class)]
+#[UsesClass(\OCA\OpenRegister\Files\Service\File\DocumentRedactionServices::class)]
+#[UsesClass(\OCA\OpenRegister\Files\Service\File\DocumentRedactionFormats::class)]
+#[UsesClass(\OCA\OpenRegister\Files\Service\File\DocumentRedactionRecords::class)]
+#[UsesClass(\OCA\OpenRegister\Files\Service\File\DocumentReplacement::class)]
+#[UsesClass(\OCA\OpenRegister\Files\Service\File\PlaceholderIdTranslator::class)]
+#[UsesClass(\OCA\OpenRegister\Files\Service\File\PlaceholderLookup::class)]
+#[UsesClass(\OCA\OpenRegister\Files\Service\File\PlaceholderText::class)]
+#[UsesClass(\OCA\OpenRegister\Files\Service\File\DocxTextReplacer::class)]
+#[UsesClass(\OCA\OpenRegister\Files\Service\File\Pdf\PdfTextReplacer::class)]
+#[UsesClass(\OCA\OpenRegister\Files\Service\File\Pdf\ExtractedText::class)]
+#[UsesClass(\OCA\OpenRegister\Files\Service\TextExtraction\PdfExtractor::class)]
+#[UsesClass(\OCA\OpenRegister\Kernel\Contracts\Value\DocumentAnonymisationRequest::class)]
+#[UsesClass(\OCA\OpenRegister\Kernel\Contracts\Value\DocumentAnonymisationOptions::class)]
+#[UsesClass(\OCA\OpenRegister\Kernel\Contracts\Value\WordReplacementRequest::class)]
+#[UsesClass(\OCA\OpenRegister\Service\File\DocumentAnonymization::class)]
+#[UsesClass(\OCA\OpenRegister\Files\Service\File\DocxTextMatch::class)]
+#[UsesClass(\OCA\OpenRegister\Files\Service\File\MaskForm::class)]
+#[UsesClass(\OCA\OpenRegister\Files\Service\File\Pdf\PdfMetadataSanitizer::class)]
+#[UsesClass(\OCA\OpenRegister\Files\Service\File\Pdf\PdfRedaction::class)]
+#[UsesClass(\OCA\OpenRegister\Files\Service\File\Pdf\PdfStructureInspector::class)]
+#[UsesClass(\OCA\OpenRegister\Files\Service\File\Pdf\RedactionPlan::class)]
+#[UsesClass(\OCA\OpenRegister\Files\Service\File\Pdf\SerialisedPdf::class)]
+#[UsesClass(\OCA\OpenRegister\Files\Service\File\Pdf\StructureMeasurement::class)]
+#[UsesClass(\OCA\OpenRegister\Files\Service\File\Sanitizer\MetadataMask::class)]
+#[UsesClass(\OCA\OpenRegister\Kernel\Contracts\StructurePreservation::class)]
+#[UsesClass(\OCA\OpenRegister\Files\Service\File\Pdf\PdfPageTreeGuard::class)]
+#[UsesClass(\OCA\OpenRegister\AppInfo\ClassAliasMap::class)]
+#[UsesClass(\OCA\OpenRegister\Files\Service\File\Pdf\PdfResidualCheck::class)]
+#[UsesClass(\OCA\OpenRegister\Files\Service\File\Pdf\PdfStructureMeasure::class)]
 class AnonymiseVerificationTest extends TestCase {
 
 	/**

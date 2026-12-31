@@ -53,15 +53,19 @@ identified (route/job + the executing check) before deletion.
 
 #### Scenario: Audit-log ownership is enforced on the live path after the duplicate is removed
 - **WHEN** a non-matching register/schema is supplied for an object id to the audit-trail endpoint
-- **THEN** `LogService::getLogs()` MUST reject it with an `InvalidArgumentException` (register/schema mismatch), and the endpoint MUST remain `requireAdmin()`-gated — independently of any `AuditHandler` method
+- **THEN** `LogService::getLogs()` MUST refuse the object as not found (`DoesNotExistException`, because it looks the object up within the supplied register and schema through `findInRegisterSchemaTable()`) and MUST read no audit rows; the answer MUST NOT reveal that the object exists in another register or schema
+- **AND** the endpoint MUST remain `requireAdmin()`-gated — independently of any `AuditHandler` method
+- @e2e exclude {the refusal is a service-level lookup; its proof is `LogServiceTest::testGetLogsRefusesAnObjectOfAnotherSchemaAsNotFound`}
 
 #### Scenario: Legal-hold destruction guard survives removal of the pre-flight duplicate
 - **WHEN** an object acquires an active legal hold after being placed on an approved destruction list
 - **THEN** `DestructionExecutionJob` MUST re-check the hold at execution time and skip the object (fail-closed), with no dependency on `validateDestructionList()`
+- @e2e exclude a code-structure and background-job guarantee with no screen; asserted by phpunit:OCA\OpenRegister\Tests\Unit\BackgroundJob\DestructionListRunBehaviourTest::testHeldObjectIsNeitherAuditedNorDeletedAndArchivistsAreNotified
 
 #### Scenario: Removing a superseded orphan does not change runtime behaviour
 - **WHEN** a validation method with zero `lib/`+`src/` callers and a proven superseding live check is deleted
 - **THEN** the unit test suite result MUST be unchanged (same pass/err/fail counts), because no live path referenced the deleted method
+- @e2e exclude a code-structure and background-job guarantee with no screen; asserted by phpunit:OCA\OpenRegister\Tests\Unit\Architecture\OrphanAuthDuplicatesRemovedTest::testDuplicateIsGoneAndItsLiveCheckRemains
 
 ### Requirement: A non-authorization value-object predicate flagged by orphan-auth MUST NOT be force-wired or force-deleted
 
@@ -79,4 +83,4 @@ evidence.
 - **WHEN** orphan-auth flags their `validate()` or `validateAll()` (the latter shared through `PropertyReferenceValidationTrait`)
 - **THEN** the methods MUST be left in place with a recorded UNSURE/deferred verdict and a follow-up note, NOT force-wired or force-deleted
 - **AND** both validators MUST stay registered and `validateAll()` MUST keep refusing an invalid property by name, so wiring them later needs no new code
-- @e2e exclude a code-wide property of two unwired validators, no screen of its own; asserted by phpunit:Service\Integration\IntegrationWiringTest::testTheRegistryRouterValidatorsLeavesControllersAndProvidersAreRegistered, phpunit:Service\Integration\PropertySemanticReferenceValidatorTest::testValidateAllNamesStringKeyedPropertiesAndSkipsNonArrays and phpunit:Service\Integration\PropertyReferenceTypeValidatorTest::testValidateAllStopsAtFirstInvalidProperty
+- @e2e exclude a code-wide property of two unwired validators, no screen of its own; asserted by phpunit:Service\Integration\IntegrationWiringTest::testTheRegistryRouterValidatorsLeavesControllersAndProvidersAreRegistered, phpunit:Service\Integration\PropertySemanticReferenceValidatorTest::testValidateAllNamesStringKeyedPropertiesAndSkipsNonArrays, phpunit:Service\Integration\PropertyReferenceTypeValidatorTest::testValidateAllStopsAtFirstInvalidProperty and phpunit:OCA\OpenRegister\Tests\Unit\Architecture\OrphanAuthDeferredValidatorsLeftInPlaceTest::testDeferredValidatorIsLeftInPlaceAndDocumented (both property-reference validators keep a public validateAll(), stay DI-registered, are named by no other lib class, and keep their recorded UNSURE verdict)

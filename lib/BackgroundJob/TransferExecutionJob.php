@@ -40,6 +40,7 @@ use OCA\OpenRegister\BackgroundJob\Support\TransferExecutionPlatform;
 use OCA\OpenRegister\BackgroundJob\Support\TransferExecutionRecords;
 use OCA\OpenRegister\BackgroundJob\Support\TransferExecutionTransports;
 use OCA\OpenRegister\Service\Edepot\EdepotTransferAttemptInterface;
+use OCA\OpenRegister\Service\Edepot\TransferAttempt;
 use OCA\OpenRegister\Service\Edepot\TransferListRunInterface;
 use OCA\OpenRegister\Service\Edepot\TransferListServiceInterface;
 use OCA\OpenRegister\Service\Edepot\TransferRecordStoreInterface;
@@ -121,21 +122,21 @@ class TransferExecutionJob extends QueuedJob {
 	 *
 	 * @var SftpTransportInterface
 	 */
-	private readonly SftpTransportInterface $sftpTransport;
+	private SftpTransportInterface $sftpTransport;
 
 	/**
 	 * REST API transport.
 	 *
 	 * @var RestApiTransportInterface
 	 */
-	private readonly RestApiTransportInterface $restTransport;
+	private RestApiTransportInterface $restTransport;
 
 	/**
 	 * OpenConnector transport.
 	 *
 	 * @var OpenConnectorTransportInterface
 	 */
-	private readonly OpenConnectorTransportInterface $ocTransport;
+	private OpenConnectorTransportInterface $ocTransport;
 
 	/**
 	 * Background-job scheduler (re-enqueue).
@@ -217,12 +218,13 @@ class TransferExecutionJob extends QueuedJob {
 
 		$run = new TransferAttemptRun(transferListId: $transferListId, attempt: (int)($argument['attempt'] ?? 1));
 
-		$list = $this->transferList(transferListId: $transferListId);
+		$list = $this->transferableList(transferListId: $transferListId);
 		if ($list === null) {
 			return;
 		}
 
 		$run->list = $list;
+		$this->markInProgress(run: $run);
 		$this->attempt(run: $run);
 
 		$this->settle(run: $run);
@@ -250,6 +252,51 @@ class TransferExecutionJob extends QueuedJob {
 	}//end transferList()
 
 	/**
+	 * The transfer list when it exists and may be transferred, else null (logged).
+	 *
+	 * @param string $transferListId The transfer list id.
+	 *
+	 * @return array<string, mixed>|null
+	 *
+	 * @spec openspec/specs/edepot-proof-of-transfer/spec.md
+	 */
+	private function transferableList(string $transferListId): ?array {
+		$list = $this->transferList(transferListId: $transferListId);
+		if ($list === null || $this->isTransferable(list: $list, transferListId: $transferListId) === false) {
+			return null;
+		}
+
+		return $list;
+	}//end transferableList()
+
+	/**
+	 * Whether the list may be transferred: only an approved or an in-progress list is.
+	 *
+	 * A completed, failed, rejected or in-review list is left untouched and a warning
+	 * names it, so a stray or repeated job cannot reopen it.
+	 *
+	 * @param array<string, mixed> $list           The loaded transfer list.
+	 * @param string               $transferListId The transfer list id.
+	 *
+	 * @return bool True when an attempt may run.
+	 *
+	 * @spec openspec/specs/edepot-proof-of-transfer/spec.md
+	 */
+	private function isTransferable(array $list, string $transferListId): bool {
+		$status = (string)($list['status'] ?? '');
+		if ($status === TransferListServiceInterface::STATUS_APPROVED || $status === TransferListServiceInterface::STATUS_IN_PROGRESS) {
+			return true;
+		}
+
+		$this->logger->warning(
+			message: '[TransferExecutionJob] Transfer list is not approved or in progress — no attempt made',
+			context: ['file' => __FILE__, 'line' => __LINE__, 'transferListId' => $transferListId, 'status' => $status]
+		);
+
+		return false;
+	}//end isTransferable()
+
+	/**
 	 * The transfer list id from the job argument, or null (logged) when it is missing.
 	 *
 	 * @param mixed $argument Job argument: `{transferListId, attempt}`.
@@ -271,6 +318,29 @@ class TransferExecutionJob extends QueuedJob {
 	}//end transferListIdOf()
 
 	/**
+	 * Save the list as in progress before the transport is called, so the audit trail holds the status.
+	 *
+	 * A list already in progress (a retry, saved by reschedule) is not written again.
+	 *
+	 * @param TransferAttemptRun $run The run; its list gets the in-progress status.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/edepot-proof-of-transfer/spec.md
+	 */
+	private function markInProgress(TransferAttemptRun $run): void {
+		if (($run->list['status'] ?? '') === TransferListServiceInterface::STATUS_IN_PROGRESS) {
+			return;
+		}
+
+		$run->list['status'] = TransferListServiceInterface::STATUS_IN_PROGRESS;
+		$saved = $this->transferRecords->saveTransferList($run->list);
+		if ($saved !== []) {
+			$run->list = $saved;
+		}
+	}//end markInProgress()
+
+	/**
 	 * Run one attempt; an unexpected throw counts as a partially failed attempt.
 	 *
 	 * @param TransferAttemptRun $run The run; its list is replaced by the list after the attempt.
@@ -282,7 +352,8 @@ class TransferExecutionJob extends QueuedJob {
 	private function attempt(TransferAttemptRun $run): void {
 		try {
 			$transport = $this->resolveTransport();
-			$run->list = $this->transferService->executeAttempt(transferList: $run->list, transport: $transport, attempt: $run->attempt);
+			$attempt   = new TransferAttempt(number: $run->attempt, transport: $transport);
+			$run->list = $this->transferService->executeAttempt(transferList: $run->list, attempt: $attempt);
 		} catch (\Throwable $e) {
 			$this->logger->error(
 				message: '[TransferExecutionJob] Attempt threw: ' . $e->getMessage(),

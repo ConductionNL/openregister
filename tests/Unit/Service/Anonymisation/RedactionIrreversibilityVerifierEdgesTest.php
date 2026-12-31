@@ -28,14 +28,14 @@ namespace OCA\OpenRegister\Tests\Unit\Service\Anonymisation;
 use OCA\OpenRegister\Service\Anonymisation\RedactionIrreversibilityVerifier;
 use OCA\OpenRegister\Service\Anonymisation\RedactionLeakRoute;
 use OCA\OpenRegister\Service\Anonymisation\RedactionOutputMode;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use ReflectionMethod;
 
-/**
- * @covers \OCA\OpenRegister\Service\Anonymisation\RedactionIrreversibilityVerifier
- * @uses   \OCA\OpenRegister\Service\Anonymisation\RedactionOutputMode
- * @uses \OCA\OpenRegister\AppInfo\ClassAliasMap
- */
+#[CoversClass(\OCA\OpenRegister\Service\Anonymisation\RedactionIrreversibilityVerifier::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Anonymisation\RedactionOutputMode::class)]
+#[UsesClass(\OCA\OpenRegister\AppInfo\ClassAliasMap::class)]
 class RedactionIrreversibilityVerifierEdgesTest extends TestCase {
 
 	/**
@@ -86,12 +86,12 @@ class RedactionIrreversibilityVerifierEdgesTest extends TestCase {
 	 */
 	public function testRoutesLeftUnexaminedMakeACleanScanUnverifiable(): void {
 		$verifier = new RedactionIrreversibilityVerifier();
-		$result   = (new ReflectionMethod($verifier, 'scan'))->invoke(
+		$examined = (new ReflectionMethod($verifier, 'examine'))->invoke(
 			$verifier,
 			[RedactionLeakRoute::TEXT_UNDER_MARK => 'nothing to see'],
-			['jansen' => ['jansen']],
-			'pdf'
+			['jansen' => ['jansen']]
 		);
+		$result   = (new ReflectionMethod($verifier, 'resultFor'))->invoke($verifier, $examined, 'pdf');
 
 		$unchecked = array_values(array_diff(RedactionLeakRoute::ALL, [RedactionLeakRoute::TEXT_UNDER_MARK]));
 		$this->assertSame(RedactionIrreversibilityVerifier::UNVERIFIABLE, $result['verdict']);

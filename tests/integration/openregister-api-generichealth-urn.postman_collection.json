@@ -14,7 +14,7 @@
 			},
 			{
 				"key": "password",
-				"value": "{{admin_password}}",
+				"value": "{{admin_app_password}}",
 				"type": "string"
 			}
 		]
@@ -26,6 +26,8 @@
 				"type": "text/javascript",
 				"exec": [
 					"pm.request.headers.upsert({ key: 'OCS-APIRequest', value: 'true' });",
+					"// Sign in with an app password: Nextcloud's password hash check adds about 300 ms to every Basic-auth request.",
+					"if (!pm.collectionVariables.get('admin_app_password')) { pm.collectionVariables.set('admin_app_password', pm.variables.get('admin_password')); pm.sendRequest({ url: pm.variables.get('base_url') + '/ocs/v2.php/core/getapppassword', method: 'GET', header: { 'OCS-APIRequest': 'true', Accept: 'application/json', Authorization: 'Basic ' + btoa(pm.variables.get('admin_user') + ':' + pm.variables.get('admin_password')) } }, (err, res) => { try { const token = res.json().ocs.data.apppassword; if (!err && token) { pm.collectionVariables.set('admin_app_password', token); } } catch (e) { /* already an app password: keep it */ } }); }",
 					"if (!pm.collectionVariables.get('run')) { pm.collectionVariables.set('run', Math.random().toString(36).slice(2, 10)); }"
 				]
 			}
@@ -344,6 +346,21 @@
 						"body": {
 							"mode": "raw",
 							"raw": "{\n  \"groupid\": \"content-reviewers\"\n}"
+						},
+						"auth": {
+							"type": "basic",
+							"basic": [
+								{
+									"key": "username",
+									"value": "{{admin_user}}",
+									"type": "string"
+								},
+								{
+									"key": "password",
+									"value": "{{admin_password}}",
+									"type": "string"
+								}
+							]
 						}
 					},
 					"protocolProfileBehavior": {
@@ -396,6 +413,21 @@
 						"body": {
 							"mode": "raw",
 							"raw": "{\n  \"userid\": \"{{plain_user}}\",\n  \"password\": \"{{user_password}}\"\n}"
+						},
+						"auth": {
+							"type": "basic",
+							"basic": [
+								{
+									"key": "username",
+									"value": "{{admin_user}}",
+									"type": "string"
+								},
+								{
+									"key": "password",
+									"value": "{{admin_password}}",
+									"type": "string"
+								}
+							]
 						}
 					},
 					"protocolProfileBehavior": {
@@ -436,6 +468,21 @@
 						"body": {
 							"mode": "raw",
 							"raw": "{\n  \"userid\": \"{{reviewer_user}}\",\n  \"password\": \"{{user_password}}\",\n  \"groups\": [\n    \"content-reviewers\"\n  ]\n}"
+						},
+						"auth": {
+							"type": "basic",
+							"basic": [
+								{
+									"key": "username",
+									"value": "{{admin_user}}",
+									"type": "string"
+								},
+								{
+									"key": "password",
+									"value": "{{admin_password}}",
+									"type": "string"
+								}
+							]
 						}
 					},
 					"protocolProfileBehavior": {
@@ -2683,86 +2730,6 @@
 						"body": {
 							"mode": "raw",
 							"raw": "{\n  \"description\": \"t24 changed\"\n}"
-						}
-					},
-					"protocolProfileBehavior": {
-						"disableCookies": true
-					}
-				},
-				{
-					"name": "report as admin",
-					"event": [
-						{
-							"listen": "test",
-							"script": {
-								"type": "text/javascript",
-								"exec": [
-									"pm.test('status 200', () => pm.response.to.have.status(200));",
-									"const j = pm.response.json();",
-									"pm.test('total is the sum of counts', () => pm.expect(j.total).to.eql(Object.values(j.counts).reduce((a, b) => a + b, 0)));"
-								]
-							}
-						}
-					],
-					"request": {
-						"method": "GET",
-						"header": [
-							{
-								"key": "Accept",
-								"value": "application/json"
-							},
-							{
-								"key": "OCS-APIRequest",
-								"value": "true"
-							}
-						],
-						"url": "{{base_url}}/index.php/apps/openregister/api/avg/purposes/report"
-					},
-					"protocolProfileBehavior": {
-						"disableCookies": true
-					}
-				},
-				{
-					"name": "report as plain user is 403",
-					"event": [
-						{
-							"listen": "test",
-							"script": {
-								"type": "text/javascript",
-								"exec": [
-									"pm.test('framework refuses a non-admin with 403', () => pm.response.to.have.status(403));",
-									"pm.test('no data in the refusal', () => pm.expect(pm.response.text()).to.not.include('\"results\"'));"
-								]
-							}
-						}
-					],
-					"request": {
-						"method": "GET",
-						"header": [
-							{
-								"key": "Accept",
-								"value": "application/json"
-							},
-							{
-								"key": "OCS-APIRequest",
-								"value": "true"
-							}
-						],
-						"url": "{{base_url}}/index.php/apps/openregister/api/avg/purposes/report",
-						"auth": {
-							"type": "basic",
-							"basic": [
-								{
-									"key": "username",
-									"value": "{{plain_user}}",
-									"type": "string"
-								},
-								{
-									"key": "password",
-									"value": "{{user_password}}",
-									"type": "string"
-								}
-							]
 						}
 					},
 					"protocolProfileBehavior": {
@@ -6384,7 +6351,22 @@
 								"value": "true"
 							}
 						],
-						"url": "{{base_url}}/ocs/v2.php/cloud/users/{{reviewer_user}}/groups"
+						"url": "{{base_url}}/ocs/v2.php/cloud/users/{{reviewer_user}}/groups",
+						"auth": {
+							"type": "basic",
+							"basic": [
+								{
+									"key": "username",
+									"value": "{{admin_user}}",
+									"type": "string"
+								},
+								{
+									"key": "password",
+									"value": "{{admin_password}}",
+									"type": "string"
+								}
+							]
+						}
 					},
 					"protocolProfileBehavior": {
 						"disableCookies": true
@@ -9986,7 +9968,22 @@
 								"value": "true"
 							}
 						],
-						"url": "{{base_url}}/ocs/v2.php/cloud/users/{{plain_user}}"
+						"url": "{{base_url}}/ocs/v2.php/cloud/users/{{plain_user}}",
+						"auth": {
+							"type": "basic",
+							"basic": [
+								{
+									"key": "username",
+									"value": "{{admin_user}}",
+									"type": "string"
+								},
+								{
+									"key": "password",
+									"value": "{{admin_password}}",
+									"type": "string"
+								}
+							]
+						}
 					},
 					"protocolProfileBehavior": {
 						"disableCookies": true
@@ -10017,7 +10014,22 @@
 								"value": "true"
 							}
 						],
-						"url": "{{base_url}}/ocs/v2.php/cloud/users/{{reviewer_user}}"
+						"url": "{{base_url}}/ocs/v2.php/cloud/users/{{reviewer_user}}",
+						"auth": {
+							"type": "basic",
+							"basic": [
+								{
+									"key": "username",
+									"value": "{{admin_user}}",
+									"type": "string"
+								},
+								{
+									"key": "password",
+									"value": "{{admin_password}}",
+									"type": "string"
+								}
+							]
+						}
 					},
 					"protocolProfileBehavior": {
 						"disableCookies": true

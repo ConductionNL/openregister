@@ -28,6 +28,8 @@ use OCP\IAppConfig;
 use OCP\IDBConnection;
 use OCP\IUser;
 use OCP\IUserSession;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 use RuntimeException;
@@ -37,18 +39,18 @@ use OCA\OpenRegister\Service\ApiCaller\ApiCallObservation;
  * Pins the increment, the insert and the retried increment, with their parameters.
  *
  * Driven through ApiCallRecorder::recordCall, the mapper's one caller.
- *
- * @covers \OCA\OpenRegister\Db\ApiCallRecordMapper
- * @uses \OCA\OpenRegister\Db\ApiCall\ApiCallTally
- * @uses \OCA\OpenRegister\Db\ApiCallKey
- * @uses \OCA\OpenRegister\Db\ApiCallKeys
- * @uses \OCA\OpenRegister\Db\ApiCallRecord
- * @uses \OCA\OpenRegister\Service\ApiCaller\ApiCallObservation
- * @uses \OCA\OpenRegister\Service\ApiCaller\ApiCallRecorder
- * @uses \OCA\OpenRegister\Service\ApiCaller\ApiCallRecordingContext
- * @uses \OCA\OpenRegister\Service\ApiCaller\ApiClientName
- * @uses \OCA\OpenRegister\AppInfo\ClassAliasMap
  */
+#[CoversClass(\OCA\OpenRegister\Db\ApiCallRecordMapper::class)]
+#[UsesClass(\OCA\OpenRegister\Db\ApiCall\ApiCallTally::class)]
+#[UsesClass(\OCA\OpenRegister\Db\ApiCallKey::class)]
+#[UsesClass(\OCA\OpenRegister\Db\ApiCallKeys::class)]
+#[UsesClass(\OCA\OpenRegister\Db\ApiCallRecord::class)]
+#[UsesClass(\OCA\OpenRegister\Service\ApiCaller\ApiCallObservation::class)]
+#[UsesClass(\OCA\OpenRegister\Service\ApiCaller\ApiCallRecorder::class)]
+#[UsesClass(\OCA\OpenRegister\Service\ApiCaller\ApiCallRecordingContext::class)]
+#[UsesClass(\OCA\OpenRegister\Service\ApiCaller\ApiClientName::class)]
+#[UsesClass(\OCA\OpenRegister\AppInfo\ClassAliasMap::class)]
+#[UsesClass(\OCA\OpenRegister\Db\ApiCallRoute::class)]
 final class ApiCallRecordMapperCountGoldenTest extends TestCase {
 
 	/**

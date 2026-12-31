@@ -34,6 +34,8 @@ use OCP\AppFramework\Db\DoesNotExistException;
 use OCP\IAppConfig;
 use OCP\IGroupManager;
 use OCP\IUserSession;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
@@ -41,16 +43,15 @@ use Psr\Log\LoggerInterface;
 /**
  * Pins what isLocked() and getLockInfo() answer for a locked, an unlocked,
  * an expired and an unreadable object.
- *
- * @covers \OCA\OpenRegister\Service\Object\LockHandler
- * @uses   \OCA\OpenRegister\Db\MagicMapper\StatisticsScope
- * @uses   \OCA\OpenRegister\Db\ObjectEntity
- * @uses   \OCA\OpenRegister\Kernel\Contracts\ListQuery
- * @uses   \OCA\OpenRegister\Service\Object\AdvisoryLockStore
- * @uses   \OCA\OpenRegister\Service\Object\LockAuthorization
- * @uses   \OCA\OpenRegister\Service\Object\LockStores
- * @uses   \OCA\OpenRegister\Service\Object\PermissionCheckOptions
  */
+#[CoversClass(\OCA\OpenRegister\Service\Object\LockHandler::class)]
+#[UsesClass(\OCA\OpenRegister\Db\MagicMapper\StatisticsScope::class)]
+#[UsesClass(\OCA\OpenRegister\Db\ObjectEntity::class)]
+#[UsesClass(\OCA\OpenRegister\Kernel\Contracts\ListQuery::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Object\AdvisoryLockStore::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Object\LockAuthorization::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Object\LockStores::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Object\PermissionCheckOptions::class)]
 final class LockHandlerLockStatusTest extends TestCase {
 
 	/**

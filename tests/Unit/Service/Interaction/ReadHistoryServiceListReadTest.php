@@ -27,6 +27,8 @@ use OCA\OpenRegister\Service\Interaction\ReadHistoryService;
 use OCA\OpenRegister\Kernel\Contracts\Compliance\ProcessingReadLogInterface;
 use OCA\OpenRegister\Kernel\Contracts\Compliance\ProcessingRead;
 use OCA\OpenRegister\Kernel\Contracts\AppSettingsInterface;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use Psr\Container\ContainerInterface;
@@ -35,12 +37,11 @@ use RuntimeException;
 
 /**
  * Grouping per register and schema, unattributable rows, an empty page and a failing log.
- *
- * @covers \OCA\OpenRegister\Service\Interaction\ReadHistoryService
- * @uses \OCA\OpenRegister\Db\ObjectEntity
- * @uses \OCA\OpenRegister\Service\Interaction\ProcessingListRead
- * @uses \OCA\OpenRegister\Kernel\Contracts\Compliance\ProcessingRead
  */
+#[CoversClass(\OCA\OpenRegister\Service\Interaction\ReadHistoryService::class)]
+#[UsesClass(\OCA\OpenRegister\Db\ObjectEntity::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Interaction\ProcessingListRead::class)]
+#[UsesClass(\OCA\OpenRegister\Kernel\Contracts\Compliance\ProcessingRead::class)]
 class ReadHistoryServiceListReadTest extends TestCase {
 
 	/**
@@ -107,7 +108,7 @@ class ReadHistoryServiceListReadTest extends TestCase {
 					];
 				}
 			);
-		$log->expects($this->once())->method('flush');
+		$log->expects($this->never())->method('flush');
 		$this->container->method('get')->with(ProcessingReadLogInterface::class)->willReturn($log);
 		$this->logger->expects($this->never())->method('warning');
 

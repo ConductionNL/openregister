@@ -14,7 +14,7 @@
  *
  * @link https://OpenRegister.app
  *
- * @spec openspec/changes/webhooks-for-owners/specs/webhook-payload-mapping/spec.md#requirement-an-owned-webhook-is-limited-to-object-events-in-one-scope
+ * @spec openspec/specs/webhook-payload-mapping/spec.md#requirement-an-owned-webhook-is-limited-to-object-events-in-one-scope
  *
  * SPDX-FileCopyrightText: 2026 Conduction B.V. <dev@conduction.nl>
  * SPDX-License-Identifier: EUPL-1.2
@@ -49,7 +49,7 @@ use Throwable;
  * Every lookup that fails refuses: a scope that cannot be checked is not
  * accepted.
  *
- * @spec openspec/changes/webhooks-for-owners/specs/webhook-payload-mapping/spec.md#requirement-an-owned-webhook-is-limited-to-object-events-in-one-scope
+ * @spec openspec/specs/webhook-payload-mapping/spec.md#requirement-an-owned-webhook-is-limited-to-object-events-in-one-scope
  */
 class OwnedWebhookValidator {
 
@@ -97,7 +97,7 @@ class OwnedWebhookValidator {
 	 * @param WebhookMapperInterface         $webhooks    Counts the webhooks the owner has.
 	 * @param IAppConfig                     $appConfig   Holds the per-owner cap.
 	 *
-	 * @spec openspec/changes/webhooks-for-owners/specs/webhook-payload-mapping/spec.md#requirement-an-owned-webhook-is-limited-to-object-events-in-one-scope
+	 * @spec openspec/specs/webhook-payload-mapping/spec.md#requirement-an-owned-webhook-is-limited-to-object-events-in-one-scope
 	 */
 	public function __construct(
 		RegisterSchemaCatalogInterface $catalog,
@@ -111,26 +111,66 @@ class OwnedWebhookValidator {
 	}//end __construct()
 
 	/**
-	 * Check an owned webhook's subscription.
+	 * Check a new owned webhook's subscription, which the per-owner cap counts.
 	 *
-	 * @param array<string, mixed> $data     The webhook as it will be stored: for an update, the stored
-	 *                                       webhook with the request's fields over it.
-	 * @param string               $owner    The owner's user id.
-	 * @param bool                 $creating Whether this is a new webhook, which the cap counts.
+	 * @param array<string, mixed> $data  The webhook as it will be stored.
+	 * @param string               $owner The owner's user id.
 	 *
 	 * @return array{refusal: array{field: string, message: string}|null, data: array<string, mixed>}
 	 *   The first refusal, or null, and the data with its scope normalised to stored ids.
 	 *
-	 * @spec openspec/changes/webhooks-for-owners/specs/webhook-payload-mapping/spec.md#requirement-an-owned-webhook-is-limited-to-object-events-in-one-scope
+	 * @spec openspec/specs/webhook-payload-mapping/spec.md#requirement-an-owned-webhook-is-limited-to-object-events-in-one-scope
 	 */
-	public function check(array $data, string $owner, bool $creating): array {
-		$refusal = $this->fields->eventsRefusal(events: $data['events'] ?? null)
-			?? $this->fields->configurationRefusal(configuration: $data['configuration'] ?? null)
-			?? $this->capRefusal(owner: $owner, creating: $creating);
+	public function checkCreate(array $data, string $owner): array {
+		$refusal = $this->fieldsRefusal(data: $data) ?? $this->capRefusal(owner: $owner);
 		if ($refusal !== null) {
 			return ['refusal' => $refusal, 'data' => $data];
 		}
 
+		return $this->scoped(data: $data, owner: $owner);
+	}//end checkCreate()
+
+	/**
+	 * Check an updated owned webhook's subscription; the cap does not apply.
+	 *
+	 * @param array<string, mixed> $data  The stored webhook with the request's fields over it.
+	 * @param string               $owner The owner's user id.
+	 *
+	 * @return array{refusal: array{field: string, message: string}|null, data: array<string, mixed>}
+	 *   The first refusal, or null, and the data with its scope normalised to stored ids.
+	 *
+	 * @spec openspec/specs/webhook-payload-mapping/spec.md#requirement-an-owned-webhook-is-limited-to-object-events-in-one-scope
+	 */
+	public function checkUpdate(array $data, string $owner): array {
+		$refusal = $this->fieldsRefusal(data: $data);
+		if ($refusal !== null) {
+			return ['refusal' => $refusal, 'data' => $data];
+		}
+
+		return $this->scoped(data: $data, owner: $owner);
+	}//end checkUpdate()
+
+	/**
+	 * The refusal of the events or the configuration field, or null.
+	 *
+	 * @param array<string, mixed> $data The webhook.
+	 *
+	 * @return array{field: string, message: string}|null
+	 */
+	private function fieldsRefusal(array $data): ?array {
+		return $this->fields->eventsRefusal(events: $data['events'] ?? null)
+			?? $this->fields->configurationRefusal(configuration: $data['configuration'] ?? null);
+	}//end fieldsRefusal()
+
+	/**
+	 * The data with its scope as stored ids, or the scope's refusal.
+	 *
+	 * @param array<string, mixed> $data  The webhook.
+	 * @param string               $owner The owner's user id.
+	 *
+	 * @return array{refusal: array{field: string, message: string}|null, data: array<string, mixed>}
+	 */
+	private function scoped(array $data, string $owner): array {
 		$scope = $this->scope(filters: $data['filters'] ?? null, owner: $owner);
 		if (isset($scope['refusal']) === true) {
 			return ['refusal' => $scope['refusal'], 'data' => $data];
@@ -139,7 +179,7 @@ class OwnedWebhookValidator {
 		$data['filters'] = $scope['filters'];
 
 		return ['refusal' => null, 'data' => $data];
-	}//end check()
+	}//end scoped()
 
 
 
@@ -148,16 +188,11 @@ class OwnedWebhookValidator {
 	/**
 	 * The refusal of one webhook more than the owner may have, or null.
 	 *
-	 * @param string $owner    The owner's user id.
-	 * @param bool   $creating Whether a webhook is being added.
+	 * @param string $owner The owner's user id.
 	 *
 	 * @return array{field: string, message: string}|null
 	 */
-	private function capRefusal(string $owner, bool $creating): ?array {
-		if ($creating === false) {
-			return null;
-		}
-
+	private function capRefusal(string $owner): ?array {
 		$max = $this->appConfig->getValueInt('openregister', self::MAX_KEY, self::DEFAULT_MAX);
 		try {
 			$owned = count($this->webhooks->findOwnedBy(uid: $owner));

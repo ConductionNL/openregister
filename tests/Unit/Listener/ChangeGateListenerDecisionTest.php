@@ -61,7 +61,7 @@ use Psr\Log\LoggerInterface;
  * decision on it is refused for separation of duties.
  *
  *
- * @spec openspec/changes/records-change-held-for-approval/tasks.md#3.1
+ * @spec openspec/specs/approval-workflow/spec.md
  */
 #[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Listener\Support\HeldChange::class)]
 #[CoversClass(\OCA\OpenRegister\Listener\ChangeGateListener::class)]
@@ -136,7 +136,7 @@ class ChangeGateListenerDecisionTest extends TestCase {
 		$this->installer = $this->createMock(ApprovalChainAnnotationInstaller::class);
 		$this->sequenceService = $this->createMock(TaskSequenceServiceInterface::class);
 		$this->sequenceService->method('chain')->willReturnCallback(fn (array $template, ?array $tierPositions = null): ResolvedChain => new ResolvedChain(template: $template, tierPositions: $tierPositions));
-		$this->sequenceService->method('anchorOf')->willReturnCallback(fn (string $objectUuid, ?string $requesterId, ?int $registerId = null): SequenceAnchor => new SequenceAnchor(objectUuid: $objectUuid, requesterId: $requesterId, registerId: $registerId));
+		$this->sequenceService->method('anchorOf')->willReturnCallback(fn (string $objectUuid, ?string $requesterId): SequenceAnchor => new SequenceAnchor(objectUuid: $objectUuid, requesterId: $requesterId));
 		$this->sequenceService->method('provision')->willReturnCallback(function (ResolvedChain $chain, SequenceAnchor $anchor): TaskSequence {
 			$this->provisioned[] = ['chain' => $chain, 'anchor' => $anchor];
 			return new TaskSequence();
@@ -280,6 +280,13 @@ class ChangeGateListenerDecisionTest extends TestCase {
 		$this->assertSame([], $this->provisioned);
 	}
 
+	/**
+	 * The clerk who submitted a held change may not decide it; a colleague may.
+	 *
+	 * @spec openspec/specs/approval-workflow/spec.md#scenario-a-clerk-tries-to-approve-their-own-bank-account-change
+	 *
+	 * @return void
+	 */
 	public function testTheSubmittersOwnDecisionIsRefusedForSeparationOfDuties(): void {
 		$this->installer->method('compile')->willReturn(['templateId' => 't', 'positions' => [['role' => 'financieel-beheer']]]);
 		$this->listener()->handle(new ObjectUpdatingEvent(newObject: $this->supplier(['iban' => 'NL02']), oldObject: $this->supplier(['iban' => 'NL01'])));

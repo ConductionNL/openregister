@@ -25,13 +25,13 @@ namespace OCA\OpenRegister\Tests\Unit\Service\RecordTemplate;
 use OCA\OpenRegister\Db\RecordTemplate;
 use OCA\OpenRegister\Exception\RecordTemplateRefused;
 use OCA\OpenRegister\Service\RecordTemplate\RecordTemplateInput;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 
-/**
- * @covers \OCA\OpenRegister\Service\RecordTemplate\RecordTemplateInput
- * @uses \OCA\OpenRegister\Db\RecordTemplate
- * @uses \OCA\OpenRegister\Exception\RecordTemplateRefused
- */
+#[CoversClass(\OCA\OpenRegister\Service\RecordTemplate\RecordTemplateInput::class)]
+#[UsesClass(\OCA\OpenRegister\Db\RecordTemplate::class)]
+#[UsesClass(\OCA\OpenRegister\Exception\RecordTemplateRefused::class)]
 class RecordTemplateInputTest extends TestCase {
 
 	/**

@@ -21,7 +21,7 @@
  *
  * @link https://conduction.nl
  *
- * @spec openspec/changes/integration-activity/tasks.md
+ * @spec openspec/specs/integration-activity/spec.md
  */
 
 declare(strict_types=1);
@@ -168,7 +168,7 @@ class ActivityFilterServiceTest extends TestCase {
 	/**
 	 * Every row of this source is internal, and says so.
 	 *
-	 * @spec openspec/changes/timeline-entry-visibility/specs/integration-activity/spec.md
+	 * @spec openspec/specs/integration-activity/spec.md
 	 *
 	 * @return void
 	 */
@@ -185,7 +185,7 @@ class ActivityFilterServiceTest extends TestCase {
 	/**
 	 * A citizen's view of this source is empty, not the whole feed.
 	 *
-	 * @spec openspec/changes/timeline-entry-visibility/specs/integration-activity/spec.md
+	 * @spec openspec/specs/integration-activity/spec.md
 	 *
 	 * @return void
 	 */
@@ -204,7 +204,7 @@ class ActivityFilterServiceTest extends TestCase {
 	/**
 	 * An internal read is the read this source already served.
 	 *
-	 * @spec openspec/changes/timeline-entry-visibility/specs/integration-activity/spec.md
+	 * @spec openspec/specs/integration-activity/spec.md
 	 *
 	 * @return void
 	 */

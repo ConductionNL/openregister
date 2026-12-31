@@ -27,18 +27,19 @@ use OCA\OpenRegister\Service\Vocabulary\CodedValueCheck;
 use OCA\OpenRegister\Service\Vocabulary\CodedValueMatch;
 use OCA\OpenRegister\Service\Vocabulary\CodedValueRules;
 use OCA\OpenRegister\Service\Vocabulary\CodedValueSubject;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 
 /**
  * One object's coded-value check and the subjects it hands out.
- *
- * @covers \OCA\OpenRegister\Service\Vocabulary\CodedValueCheck
- * @covers \OCA\OpenRegister\Service\Vocabulary\CodedValueSubject
- * @uses   \OCA\OpenRegister\Service\Vocabulary\CodedNarrowing
- * @uses   \OCA\OpenRegister\Service\Vocabulary\CodedPropertyDeclaration
- * @uses   \OCA\OpenRegister\Service\Vocabulary\CodedValueMatch
- * @uses   \OCA\OpenRegister\Service\Vocabulary\CodedValueRules
  */
+#[CoversClass(\OCA\OpenRegister\Service\Vocabulary\CodedValueCheck::class)]
+#[CoversClass(\OCA\OpenRegister\Service\Vocabulary\CodedValueSubject::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Vocabulary\CodedNarrowing::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Vocabulary\CodedPropertyDeclaration::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Vocabulary\CodedValueMatch::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Vocabulary\CodedValueRules::class)]
 class CodedValueCheckTest extends TestCase {
 
 	/**

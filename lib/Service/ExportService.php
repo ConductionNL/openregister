@@ -42,6 +42,7 @@ use OCA\OpenRegister\Service\Export\ExportFilters;
 use OCA\OpenRegister\Service\Export\ExportRequest;
 use OCA\OpenRegister\Service\Export\ExportTable;
 use OCA\OpenRegister\Service\Export\PdfReportHtml;
+use OCA\OpenRegister\Service\Export\RecordPdfHeading;
 use OCA\OpenRegister\Service\Export\RecordPdfRows;
 use OCA\OpenRegister\Service\Export\RowsPdfSection;
 use OCA\OpenRegister\Service\Export\RowsTable;
@@ -62,6 +63,7 @@ use OCA\OpenRegister\Service\Export\ExportServiceAccess;
 use OCA\OpenRegister\Service\Export\ExportServiceOutput;
 use OCA\OpenRegister\Service\Export\ExportServiceReaders;
 use OCA\OpenRegister\Service\Export\Odt\OdtHouseStyle;
+use OCA\OpenRegister\Service\Export\Odt\OdtLayout;
 use OCA\OpenRegister\Service\Export\Odt\OdtWriter;
 use OCA\OpenRegister\Kernel\Contracts\Files\OfficeDocumentConversionInterface;
 use OCA\OpenRegister\Support\NameList;
@@ -649,9 +651,9 @@ class ExportService implements ObjectExporterInterface, TablePdfRendererInterfac
 	 * visible, and masks explicit-reveal fields as the list export does. The
 	 * house style of the requesting user applies, as for a list export.
 	 *
-	 * @param ObjectEntity $object      The record, read with the user's rights.
-	 * @param Schema       $schema      Its schema.
-	 * @param IUser|null   $currentUser The requesting user, or null for the instance default house style.
+	 * @param ObjectEntity                       $object The record, read with the user's rights.
+	 * @param array{schema: Schema, user: ?IUser} $reader Its schema, and the requesting user (null for the
+	 *                                                    instance default house style).
 	 *
 	 * @return string The PDF bytes.
 	 *
@@ -661,21 +663,21 @@ class ExportService implements ObjectExporterInterface, TablePdfRendererInterfac
 	 *
 	 * @SuppressWarnings(PHPMD.StaticAccess) ExplicitReveal's rules are pure functions.
 	 */
-	public function recordToPdf(ObjectEntity $object, Schema $schema, ?IUser $currentUser): string {
+	public function recordToPdf(ObjectEntity $object, array $reader): string {
 		$this->assertPdfAvailable();
 
+		$schema = $reader['schema'];
 		$this->maskedColumns = array_fill_keys($this->reveal->explicitProperties(schema: $schema), true);
 		$rows  = new RecordPdfRows(
 			readable: $this->propertyReadable(schema: $schema, data: $object->getObject()),
 			value: fn (string $name): ?string => $this->getObjectValue(object: $object, header: $name)
 		);
 		$table = $rows->table(
-			title: (string) ($object->getName() ?? $object->getUuid() ?? 'Record'),
-			uuid: $object->getUuid(),
+			heading: new RecordPdfHeading(name: $object->getName(), uuid: $object->getUuid()),
 			properties: $schema->getProperties()
 		);
 
-		return $this->renderPdfDocument(sections: [(new RowsPdfSection())->build(table: $table)], uid: $currentUser?->getUID());
+		return $this->renderPdfDocument(sections: [(new RowsPdfSection())->build(table: $table)], uid: $reader['user']?->getUID());
 	}//end recordToPdf()
 
 	/**
@@ -706,7 +708,7 @@ class ExportService implements ObjectExporterInterface, TablePdfRendererInterfac
 	 * @throws ExportTooLargeException When there are more rows than {@see self::MAX_PDF_EXPORT_ROWS}.
 	 * @throws OfficeServerRequiredException When no office server converts to PDF.
 	 *
-	 * @spec openspec/changes/archive/2026-12-05-notes-leaf-rich-text-lock-export/specs/object-interactions/spec.md#requirement-an-objects-notes-export-as-a-journal-sheet
+	 * @spec openspec/specs/object-interactions/spec.md#requirement-an-objects-notes-export-as-a-journal-sheet
 	 *
 	 * @SuppressWarnings(PHPMD.BooleanArgumentFlag) Port other components call; dropping the flag's default would break their calls.
 	 */
@@ -865,8 +867,7 @@ class ExportService implements ObjectExporterInterface, TablePdfRendererInterfac
 
 		$odt = (new OdtWriter())->fromHtml(
 			html: implode('', $sections),
-			landscape: true,
-			houseStyle: $this->houseStyleFor(uid: $uid)
+			layout: new OdtLayout(landscape: true, houseStyle: $this->houseStyleFor(uid: $uid))
 		);
 
 		return $this->officeConverter->odtToPdf(odtBytes: $odt);
@@ -1406,7 +1407,7 @@ class ExportService implements ObjectExporterInterface, TablePdfRendererInterfac
 		foreach ($properties as $fieldName => $property) {
 			// The default headers and the personal-data properties left out (dossiq#5323).
 			if (self::isLeftOut(fieldName: $fieldName, leftOut: $leftOut) === true
-				|| $this->isVisibleProperty(schema: $schema, fieldName: $fieldName, property: $property) === false
+				|| $this->isVisibleProperty(schema: $schema, field: ['name' => (string) $fieldName, 'definition' => $property]) === false
 			) {
 				continue;
 			}
@@ -1464,19 +1465,19 @@ class ExportService implements ObjectExporterInterface, TablePdfRendererInterfac
 	 * the current user may not read. Property RBAC is checked against an empty object, so
 	 * conditional match rules fail closed (the safe default for headers).
 	 *
-	 * @param Schema               $schema    The schema the property belongs to
-	 * @param string               $fieldName The property name
-	 * @param array<string, mixed> $property  The property definition
+	 * @param Schema                                             $schema The schema the property belongs to
+	 * @param array{name: string, definition: array<string, mixed>} $field  The property name and its definition
 	 *
 	 * @return bool
 	 */
-	private function isVisibleProperty(Schema $schema, string $fieldName, array $property): bool {
+	private function isVisibleProperty(Schema $schema, array $field): bool {
+		$property = $field['definition'];
 		if (($property['hideOnCollection'] ?? false) === true || ($property['visible'] ?? true) === false) {
 			return false;
 		}
 
 		return $this->propertyRbacHandler->canReadProperty(
-			property: new SchemaProperty(schema: $schema, name: $fieldName),
+			property: new SchemaProperty(schema: $schema, name: $field['name']),
 			request: new PropertyAccessRequest(object: [])
 		);
 	}//end isVisibleProperty()

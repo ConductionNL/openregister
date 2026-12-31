@@ -1,4 +1,4 @@
-/**
+/*!
  * ImportRegister's logic: file-type checks on upload, the import run and its
  * failure, which file types need which scope, register/schema changes, the
  * mount-time loads, closing, and the per-sheet error helpers.
@@ -7,6 +7,7 @@
  * @license EUPL-1.2
  * @copyright 2026 Conduction B.V.
  */
+
 import ImportRegister from './ImportRegister.vue'
 import {
 	dashboardStore,

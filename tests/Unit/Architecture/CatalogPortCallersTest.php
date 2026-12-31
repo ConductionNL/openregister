@@ -26,14 +26,13 @@ use OCA\OpenRegister\Db\DbRegistrar;
 use OCA\OpenRegister\Db\LazySchemaCatalog;
 use OCA\OpenRegister\Db\SchemaCatalogInterface;
 use OCA\OpenRegister\Kernel\Contracts\Core\RegisterSchemaCatalogInterface;
+use PHPUnit\Framework\Attributes\CoversNothing;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 use ReflectionClass;
 use ReflectionNamedType;
 
-/**
- * @coversNothing
- */
+#[CoversNothing]
 final class CatalogPortCallersTest extends TestCase {
 
 	/**
@@ -53,7 +52,7 @@ final class CatalogPortCallersTest extends TestCase {
 			'AuditQueryService' => [\OCA\OpenRegister\Service\AuditQueryService::class],
 			'SchemaShareableConfigScanner' => [\OCA\OpenRegister\Service\Config\SchemaShareableConfigScanner::class],
 			'PartyService' => [\OCA\OpenRegister\Service\Party\PartyService::class],
-			'ProcessingLogService' => [\OCA\OpenRegister\Service\ProcessingLogService::class],
+			'ProcessingLogLookups' => [\OCA\OpenRegister\Service\ProcessingLogLookups::class],
 			'SurveyRecords' => [\OCA\OpenRegister\Service\Survey\SurveyRecords::class],
 			'TaskSubjectLocator' => [\OCA\OpenRegister\Service\Task\TaskSubjectLocator::class],
 		];

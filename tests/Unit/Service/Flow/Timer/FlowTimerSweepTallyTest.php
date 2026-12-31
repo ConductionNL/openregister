@@ -22,11 +22,10 @@ namespace OCA\OpenRegister\Tests\Unit\Service\Flow\Timer;
 
 use DateTimeImmutable;
 use OCA\OpenRegister\Service\Flow\Timer\FlowTimerSweepTally;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 
-/**
- * @covers \OCA\OpenRegister\Service\Flow\Timer\FlowTimerSweepTally
- */
+#[CoversClass(\OCA\OpenRegister\Service\Flow\Timer\FlowTimerSweepTally::class)]
 class FlowTimerSweepTallyTest extends TestCase {
 
 	/**

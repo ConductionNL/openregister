@@ -26,9 +26,6 @@ use UnexpectedValueException;
 
 // phpcs:disable CustomSniffs.Functions.NamedParameters.RequireNamedParameters -- PHPUnit positional assertions.
 
-/**
- * @covers \OCA\OpenRegister\Db\FieldTypesFile
- */
 final class FieldTypesFileTest extends TestCase {
 
 	/**

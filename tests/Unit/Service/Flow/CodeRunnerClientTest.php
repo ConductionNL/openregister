@@ -6,7 +6,7 @@
  * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
  * SPDX-License-Identifier: EUPL-1.2
  *
- * @spec openspec/changes/archive/2026-12-13-flow-code-step-in-a-sidecar/specs/flow-engine/spec.md#requirement-a-code-step-runs-authored-javascript-outside-nextcloud
+ * @spec openspec/specs/flow-engine/spec.md#requirement-a-code-step-runs-authored-javascript-outside-nextcloud
  */
 
 declare(strict_types=1);
@@ -22,7 +22,9 @@ use OCP\App\IAppManager;
 use OCP\Http\Client\IResponse;
 use OCP\ICache;
 use OCP\ICacheFactory;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\DataProvider;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Container\ContainerInterface;
 use Psr\Log\LoggerInterface;
@@ -30,8 +32,8 @@ use RuntimeException;
 
 /**
  * A stand-in for AppAPI's PublicFunctions that records the calls and answers what it is told.
- * @uses \OCA\OpenRegister\AppInfo\ClassAliasMap
  */
+#[UsesClass(\OCA\OpenRegister\AppInfo\ClassAliasMap::class)]
 class FakeCodeRunnerPublicFunctions {
 
 	/**
@@ -83,13 +85,11 @@ class FakeCodeRunnerPublicFunctions {
 	}
 }
 
-/**
- * @covers \OCA\OpenRegister\Service\Flow\CodeRunnerClient
- * @covers \OCA\OpenRegister\Service\Flow\CodeRunFailedException
- * @uses \OCA\OpenRegister\Service\Flow\CodeRun
- * @uses \OCA\OpenRegister\Service\Flow\CodeRunLimits
- * @uses \OCA\OpenRegister\Service\Flow\CodeRunAnswer
- */
+#[CoversClass(\OCA\OpenRegister\Service\Flow\CodeRunnerClient::class)]
+#[CoversClass(\OCA\OpenRegister\Service\Flow\CodeRunFailedException::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Flow\CodeRun::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Flow\CodeRunLimits::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Flow\CodeRunAnswer::class)]
 final class CodeRunnerClientTest extends TestCase {
 
 	/**

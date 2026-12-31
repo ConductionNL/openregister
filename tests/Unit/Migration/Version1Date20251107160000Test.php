@@ -17,8 +17,6 @@ use PHPUnit\Framework\TestCase;
 /**
  * The uuid column and its index on file_texts.
  *
- * @covers \OCA\OpenRegister\Migration\Version1Date20251107160000
- *
  * @spec openspec/changes/unit-test-coverage/tasks.md
  */
 class Version1Date20251107160000Test extends TestCase {

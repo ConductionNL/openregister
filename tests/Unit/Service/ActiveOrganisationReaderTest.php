@@ -27,12 +27,12 @@ use OCA\OpenRegister\Kernel\Contracts\ActiveOrganisationReaderInterface;
 use OCA\OpenRegister\Service\ActiveOrganisationReader;
 use OCA\OpenRegister\Service\CoreServiceBindings;
 use OCA\OpenRegister\Service\OrganisationServiceInterface;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 
-/**
- * @covers \OCA\OpenRegister\Service\ActiveOrganisationReader
- * @uses   \OCA\OpenRegister\Db\Organisation
- */
+#[CoversClass(\OCA\OpenRegister\Service\ActiveOrganisationReader::class)]
+#[UsesClass(\OCA\OpenRegister\Db\Organisation::class)]
 class ActiveOrganisationReaderTest extends TestCase {
 
 	/**

@@ -28,6 +28,7 @@ use OCA\OpenRegister\Listener\ConceptDeleteGuardListener;
 use OCA\OpenRegister\Service\Vocabulary\ConceptDeleteGuardInterface;
 use OCA\OpenRegister\Service\Vocabulary\ConceptRepositoryInterface;
 use OCP\EventDispatcher\Event;
+use PHPUnit\Framework\Attributes\UsesTrait;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\MockObject\MockObject;
@@ -42,7 +43,7 @@ use RuntimeException;
 #[UsesClass(\OCA\OpenRegister\Event\AbstractObjectEntityEvent::class)]
 #[UsesClass(\OCA\OpenRegister\Event\AbstractPreWriteObjectEvent::class)]
 #[UsesClass(\OCA\OpenRegister\Event\ObjectDeletingEvent::class)]
-#[UsesClass(\OCA\OpenRegister\Event\WriteVetoState::class)]
+#[UsesTrait(\OCA\OpenRegister\Event\WriteVetoState::class)]
 #[UsesClass(\OCA\OpenRegister\Db\ObjectEntity::class)]
 #[UsesClass(\OCA\OpenRegister\Db\Schema::class)]
 final class ConceptDeleteGuardListenerDeletingTest extends TestCase {
@@ -292,7 +293,7 @@ final class ConceptDeleteGuardListenerDeletingTest extends TestCase {
 	 * @return void
 	 */
 	public function testAnUnreadableSchemaFailsOpen(): void {
-		$schemas = $this->createMock(originalClassName: SchemaMapperInterface::class);
+		$schemas = $this->createMock(type: SchemaMapperInterface::class);
 		$schemas->method('find')->willThrowException(new RuntimeException('schema gone'));
 		$this->schemas = $schemas;
 		$this->logger->expects($this->once())->method('warning')->with($this->stringContains(string: 'allowing the delete: schema gone'));
@@ -351,7 +352,7 @@ final class ConceptDeleteGuardListenerDeletingTest extends TestCase {
 		$event = $this->handled(schema: '7', data: ['uri' => 'https://example.org/v', 'inScheme' => 'scheme-id']);
 		$this->assertSame(expected: ConceptDeleteGuardListener::ERROR_CODE_UNCHECKED, actual: $event->getErrors()['code']);
 
-		$this->guard = $this->createMock(originalClassName: ConceptDeleteGuardInterface::class);
+		$this->guard = $this->createMock(type: ConceptDeleteGuardInterface::class);
 		$this->guard->method('isConcept')->willReturn(true);
 		$this->guard->method('isSystemDefined')->willThrowException(new RuntimeException('flag unreadable'));
 

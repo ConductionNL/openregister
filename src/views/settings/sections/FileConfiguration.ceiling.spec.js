@@ -1,11 +1,12 @@
-/**
+/*!
  * The file configuration page states the text extraction ceiling: the stored
  * `textExtraction.maxBytes` is shown in MB and saved back in bytes.
  *
- * @spec openspec/changes/archive/2026-12-05-large-file-handling/tasks.md#task-1-5
+ * @spec openspec/specs/file-actions/spec.md
  * @license EUPL-1.2
  * @copyright 2026 Conduction B.V.
  */
+
 import { flushPromises, mount } from '@vue/test-utils'
 import FileConfiguration from './FileConfiguration.vue'
 

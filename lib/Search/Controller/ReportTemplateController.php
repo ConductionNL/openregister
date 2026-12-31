@@ -157,7 +157,7 @@ class ReportTemplateController extends Controller {
 	}//end jsonAnswer()
 
 	/**
-	 * The whole document, or only the section the `section` parameter names (404 when there is none).
+	 * The whole document, or only the section the `section` parameter names, in the comparison `period` names (404 when there is none).
 	 *
 	 * @param array<string, mixed> $document The json report.
 	 *
@@ -169,13 +169,30 @@ class ReportTemplateController extends Controller {
 			return new JSONResponse(data: $document);
 		}
 
-		$section = (new ReportJsonSection())->pick(document: $document, wanted: $wanted);
+		$period  = trim((string)$this->request->getParam(key: 'period', default: ''));
+		$section = (new ReportJsonSection(period: $period))->pick(document: $document, wanted: $wanted);
 		if ($section === null) {
-			return new JSONResponse(data: ['error' => 'The report has no section ' . $wanted], statusCode: Http::STATUS_NOT_FOUND);
+			return new JSONResponse(data: ['error' => $this->missingSection(wanted: $wanted, period: $period)], statusCode: Http::STATUS_NOT_FOUND);
 		}
 
 		return new JSONResponse(data: $section);
 	}//end sectionAnswer()
+
+	/**
+	 * The 404 message for a section the report does not have, naming the period when one was asked.
+	 *
+	 * @param string $wanted The section key or position.
+	 * @param string $period The comparison asked for, or ''.
+	 *
+	 * @return string
+	 */
+	private function missingSection(string $wanted, string $period): string {
+		if ($period === '') {
+			return 'The report has no section ' . $wanted;
+		}
+
+		return 'The report has no section ' . $wanted . ' for the period ' . $period;
+	}//end missingSection()
 
 	/**
 	 * The template with the sent parameter values bound into its filters.

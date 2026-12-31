@@ -33,7 +33,7 @@ final class CredentialMint {
 	 * @param string               $provider The provider identifier (the caller validates it against the catalogue).
 	 * @param string               $owner    The owning user's UID (asserted by the trusted caller; never request input).
 	 * @param array<string, mixed> $metadata Additional NON-SECRET connection properties, reduced to the allow-list
-	 *                                       of {@see CredentialBrokerService::connectionMetadata()}.
+	 *                                       of {@see \OCA\OpenRegister\Service\Credential\CredentialMinting::connectionMetadata()}.
 	 *
 	 * @return void
 	 */

@@ -20,10 +20,14 @@ use OCA\OpenRegister\Service\Form\JourneyItemStamps;
 use OCA\OpenRegister\Service\Form\JourneyStepCommit;
 use OCA\OpenRegister\Service\Form\JourneyStepInput;
 use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use RuntimeException;
 
 #[CoversClass(\OCA\OpenRegister\Service\Form\JourneyItemStamps::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Service\Form\FormSubmitter::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Service\Form\JourneyStepCommit::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Service\Form\JourneyStepInput::class)]
 final class JourneyItemStampsTest extends TestCase {
 
 	/**
@@ -71,7 +75,7 @@ final class JourneyItemStampsTest extends TestCase {
 	 * @return void
 	 */
 	public function testNoStampWithoutAReference(): void {
-		$this->assertNull($this->stamps()->stamp(step: self::step(reference: null), name: 'line', index: 0));
+		$this->assertNull($this->stamps()->stamp(step: self::step(reference: null), item: ['line', 0]));
 	}//end testNoStampWithoutAReference()
 
 	/**
@@ -81,13 +85,13 @@ final class JourneyItemStampsTest extends TestCase {
 	 */
 	public function testTheStampIsAStableVersion8Uuid(): void {
 		$stamps = $this->stamps();
-		$first  = $stamps->stamp(step: self::step(reference: 'run-1'), name: 'line', index: 0);
+		$first  = $stamps->stamp(step: self::step(reference: 'run-1'), item: ['line', 0]);
 
 		$this->assertMatchesRegularExpression('/^[0-9a-f]{8}-[0-9a-f]{4}-8[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/', (string)$first);
-		$this->assertSame($first, $stamps->stamp(step: self::step(reference: 'run-1'), name: 'line', index: 0));
-		$this->assertNotSame($first, $stamps->stamp(step: self::step(reference: 'run-1'), name: 'line', index: 1));
-		$this->assertNotSame($first, $stamps->stamp(step: self::step(reference: 'run-1'), name: 'line', index: null));
-		$this->assertNotSame($first, $stamps->stamp(step: self::step(reference: 'run-2'), name: 'line', index: 0));
+		$this->assertSame($first, $stamps->stamp(step: self::step(reference: 'run-1'), item: ['line', 0]));
+		$this->assertNotSame($first, $stamps->stamp(step: self::step(reference: 'run-1'), item: ['line', 1]));
+		$this->assertNotSame($first, $stamps->stamp(step: self::step(reference: 'run-1'), item: ['line', null]));
+		$this->assertNotSame($first, $stamps->stamp(step: self::step(reference: 'run-2'), item: ['line', 0]));
 	}//end testTheStampIsAStableVersion8Uuid()
 
 	/**

@@ -31,16 +31,16 @@ use OCA\OpenRegister\Service\ExampleSet\RewriteTally;
 use OCA\OpenRegister\Service\ExampleSet\KeptObjectRewrite;
 use OCA\OpenRegister\Service\ExampleSet\ExampleSetRewriter;
 use OCA\OpenRegister\Service\ExampleSet\ExampleSetStore;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 
-/**
- * @covers \OCA\OpenRegister\Service\ExampleSet\ExampleSetRewriter
- * @uses \OCA\OpenRegister\Kernel\Contracts\ObjectRef
- * @uses \OCA\OpenRegister\Service\ExampleSet\KeptObjectRewrite
- * @uses \OCA\OpenRegister\Service\ExampleSet\RewriteRun
- * @uses \OCA\OpenRegister\Service\ExampleSet\RewriteTally
- * @uses \OCA\OpenRegister\Service\ExampleSet\RewrittenObject
- */
+#[CoversClass(\OCA\OpenRegister\Service\ExampleSet\ExampleSetRewriter::class)]
+#[UsesClass(\OCA\OpenRegister\Kernel\Contracts\ObjectRef::class)]
+#[UsesClass(\OCA\OpenRegister\Service\ExampleSet\KeptObjectRewrite::class)]
+#[UsesClass(\OCA\OpenRegister\Service\ExampleSet\RewriteRun::class)]
+#[UsesClass(\OCA\OpenRegister\Service\ExampleSet\RewriteTally::class)]
+#[UsesClass(\OCA\OpenRegister\Service\ExampleSet\RewrittenObject::class)]
 class ExampleSetRewriterGoldenTest extends TestCase {
 	/**
 	 * Store calls, in order.

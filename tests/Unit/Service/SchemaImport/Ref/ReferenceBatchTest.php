@@ -36,32 +36,33 @@ use OCA\OpenRegister\Service\SchemaImport\Ref\ReferenceSource;
 use OCA\OpenRegister\Service\SchemaImport\Ref\RefHostPolicy;
 use OCA\OpenRegister\Service\SchemaImport\Ref\RefResolver;
 use OCA\OpenRegister\Service\SchemaImport\Ref\RefUrl;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 
 /**
  * REQ-SIE-003: a cycle imports each schema once, an undecided reference blocks the import, the
  * depth stops at five, children follow their suggestion, inline nests the referenced properties.
  *
- * @covers \OCA\OpenRegister\Service\SchemaImport\Ref\ReferenceBatch
- * @covers \OCA\OpenRegister\Service\SchemaImport\Ref\BatchRun
- * @covers \OCA\OpenRegister\Service\SchemaImport\Ref\BatchRequest
- * @uses \OCA\OpenRegister\Service\SchemaImport\Ref\RefResolver
- * @uses \OCA\OpenRegister\Service\SchemaImport\Ref\RefUrl
- * @uses \OCA\OpenRegister\Service\SchemaImport\Ref\RefHostPolicy
- * @uses \OCA\OpenRegister\Service\SchemaImport\Ref\RefPointer
- * @uses \OCA\OpenRegister\Service\SchemaImport\Ref\RefPass
- * @uses \OCA\OpenRegister\Service\SchemaImport\Ref\RefResolution
- * @uses \OCA\OpenRegister\Service\SchemaImport\Ref\RefDocument
- * @uses \OCA\OpenRegister\Service\SchemaImport\Ref\RefContext
- * @uses \OCA\OpenRegister\Service\SchemaImport\Ref\ReferencePlan
- * @uses \OCA\OpenRegister\Service\SchemaImport\OpenRegisterMapper
- * @uses \OCA\OpenRegister\Service\SchemaImport\Fetch\FetchUrlGuard
- * @uses \OCA\OpenRegister\Service\SchemaImport\Fetch\SchemaFetchException
- * @uses \OCA\OpenRegister\Service\SchemaImport\Provider\SchemaProvider
- * @uses \OCA\OpenRegister\Service\SchemaImport\Provider\SchemaProviderPresets
- *
  * @spec openspec/changes/schema-import-external-sources/specs/schema-import/spec.md#REQ-SIE-003
  */
+#[CoversClass(\OCA\OpenRegister\Service\SchemaImport\Ref\ReferenceBatch::class)]
+#[CoversClass(\OCA\OpenRegister\Service\SchemaImport\Ref\BatchRun::class)]
+#[CoversClass(\OCA\OpenRegister\Service\SchemaImport\Ref\BatchRequest::class)]
+#[UsesClass(\OCA\OpenRegister\Service\SchemaImport\Ref\RefResolver::class)]
+#[UsesClass(\OCA\OpenRegister\Service\SchemaImport\Ref\RefUrl::class)]
+#[UsesClass(\OCA\OpenRegister\Service\SchemaImport\Ref\RefHostPolicy::class)]
+#[UsesClass(\OCA\OpenRegister\Service\SchemaImport\Ref\RefPointer::class)]
+#[UsesClass(\OCA\OpenRegister\Service\SchemaImport\Ref\RefPass::class)]
+#[UsesClass(\OCA\OpenRegister\Service\SchemaImport\Ref\RefResolution::class)]
+#[UsesClass(\OCA\OpenRegister\Service\SchemaImport\Ref\RefDocument::class)]
+#[UsesClass(\OCA\OpenRegister\Service\SchemaImport\Ref\RefContext::class)]
+#[UsesClass(\OCA\OpenRegister\Service\SchemaImport\Ref\ReferencePlan::class)]
+#[UsesClass(\OCA\OpenRegister\Service\SchemaImport\OpenRegisterMapper::class)]
+#[UsesClass(\OCA\OpenRegister\Service\SchemaImport\Fetch\FetchUrlGuard::class)]
+#[UsesClass(\OCA\OpenRegister\Service\SchemaImport\Fetch\SchemaFetchException::class)]
+#[UsesClass(\OCA\OpenRegister\Service\SchemaImport\Provider\SchemaProvider::class)]
+#[UsesClass(\OCA\OpenRegister\Service\SchemaImport\Provider\SchemaProviderPresets::class)]
 class ReferenceBatchTest extends TestCase {
 
 	private const BASE = 'https://static.developer.overheid.nl/schemas/don/';
@@ -156,5 +157,44 @@ class ReferenceBatchTest extends TestCase {
 
 		$this->assertCount(1, $run->schemas);
 		$this->assertSame(['street' => ['type' => 'string']], $run->schemas[0]['properties']['addresses']['items']['properties']);
+	}
+
+	private function parentReference(): array {
+		return [
+			'kind' => 'allOf', 'property' => 'allOf:Parent', 'ref' => 'https://static.developer.overheid.nl/schemas/don/parent', 'resolvedUrl' => self::BASE . 'parent',
+			'title' => 'Parent', 'array' => false, 'suggested' => 'imported', 'inherited' => ['type', 'title'],
+		];
+	}
+
+	public function testAnAllOfParentIsImportedAndLinkedByDefault(): void {
+		$this->documents[self::BASE . 'parent'] = $this->doc('Parent', ['type' => ['type' => 'string']]);
+		$run = new \OCA\OpenRegister\Service\SchemaImport\Ref\BatchRun($this->request([]));
+
+		$this->batch()->around([$this->parentReference()], $run);
+
+		$this->assertSame(['don-parent'], $run->parents);
+		$this->assertSame(['type', 'title'], $run->inherited);
+		$this->assertSame([], $run->root);
+		$this->assertSame(['don-parent'], array_column($run->schemas, 'slug'));
+	}
+
+	public function testAnInlinedAllOfParentIsNeitherImportedNorLinked(): void {
+		$run = new \OCA\OpenRegister\Service\SchemaImport\Ref\BatchRun($this->request(['allOf:Parent' => ['mode' => 'inline']]));
+
+		$this->batch()->around([$this->parentReference()], $run);
+
+		$this->assertSame([], $run->parents);
+		$this->assertSame([], $run->inherited);
+		$this->assertSame([], $run->schemas);
+		$this->assertSame([], $this->fetched);
+	}
+
+	public function testAnAllOfParentBoundToAnExistingSchemaLinksThatSlug(): void {
+		$run = new \OCA\OpenRegister\Service\SchemaImport\Ref\BatchRun($this->request(['allOf:Parent' => ['mode' => 'bound', 'schema' => 'problem-details']]));
+
+		$this->batch()->around([$this->parentReference()], $run);
+
+		$this->assertSame(['problem-details'], $run->parents);
+		$this->assertSame([], $run->schemas);
 	}
 }

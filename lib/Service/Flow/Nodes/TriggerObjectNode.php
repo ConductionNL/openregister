@@ -104,6 +104,17 @@ class TriggerObjectNode extends TriggerNodeBase implements TriggerObjectNodeInte
 	public const TRANSITION_LISTS = ['actions', 'from', 'to'];
 
 	/**
+	 * Each event-bound filter key and the one event it belongs to.
+	 *
+	 * @var array<string, string>
+	 */
+	private const FILTER_EVENTS = [
+		'visibility' => 'object.noteAdded',
+		'transition' => 'object.transitioned',
+		'changedFields' => 'object.updated',
+	];
+
+	/**
 	 * The node type.
 	 *
 	 * @return string The id.
@@ -177,7 +188,7 @@ class TriggerObjectNode extends TriggerNodeBase implements TriggerObjectNodeInte
 	 * @return array<int, array<string, mixed>> The field descriptions.
 	 *
 	 * @spec openspec/specs/flow-engine/spec.md#requirement-a-node-type-declares-its-own-form-and-its-own-run-log-actions
-	 * @spec openspec/changes/archive/2026-11-30-server-hands-out-versioned-paths/tasks.md
+	 * @spec openspec/specs/openapi-generation/spec.md
 	 */
 	#[\Override]
 	public function configForm(): array {
@@ -353,7 +364,7 @@ class TriggerObjectNode extends TriggerNodeBase implements TriggerObjectNodeInte
 			return;
 		}
 
-		$this->assertFilterEvent(config: $config, key: 'visibility', event: 'object.noteAdded');
+		$this->assertFilterEvent(config: $config, key: 'visibility');
 		$this->assertNameList(names: $config['visibility'], key: 'visibility');
 		$unknown = array_diff($config['visibility'], self::NOTE_VISIBILITIES);
 		if ($unknown !== []) {
@@ -403,7 +414,7 @@ class TriggerObjectNode extends TriggerNodeBase implements TriggerObjectNodeInte
 			return;
 		}
 
-		$this->assertFilterEvent(config: $config, key: 'transition', event: 'object.transitioned');
+		$this->assertFilterEvent(config: $config, key: 'transition');
 
 		$filter = $config['transition'];
 		if (is_array($filter) === false || ($filter !== [] && array_is_list($filter) === true)) {
@@ -453,7 +464,7 @@ class TriggerObjectNode extends TriggerNodeBase implements TriggerObjectNodeInte
 			return;
 		}
 
-		$this->assertFilterEvent(config: $config, key: 'changedFields', event: 'object.updated');
+		$this->assertFilterEvent(config: $config, key: 'changedFields');
 		$this->assertNameList(names: $config['changedFields'], key: 'changedFields');
 	}//end assertChangedFields()
 
@@ -461,14 +472,14 @@ class TriggerObjectNode extends TriggerNodeBase implements TriggerObjectNodeInte
 	 * Refuse a filter on an event that cannot carry it.
 	 *
 	 * @param array<string, mixed> $config The trigger config.
-	 * @param string               $key    The filter key.
-	 * @param string               $event  The one event the filter belongs to.
+	 * @param string               $key    The filter key, one of FILTER_EVENTS.
 	 *
 	 * @return void
 	 *
-	 * @throws InvalidArgumentException When the trigger names another event.
+	 * @throws InvalidArgumentException When the trigger names another event than the filter's own.
 	 */
-	private function assertFilterEvent(array $config, string $key, string $event): void {
+	private function assertFilterEvent(array $config, string $key): void {
+		$event = self::FILTER_EVENTS[$key];
 		if (trim((string)($config['event'] ?? '')) !== $event) {
 			throw new InvalidArgumentException(
 				sprintf('"%s" filters %s only; this trigger names "%s".', $key, $event, trim((string)($config['event'] ?? '')))

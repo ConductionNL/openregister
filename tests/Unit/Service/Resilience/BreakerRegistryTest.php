@@ -24,12 +24,15 @@ declare(strict_types=1);
 
 namespace OCA\OpenRegister\Tests\Unit\Service\Resilience;
 
+use OCA\OpenRegister\Service\Resilience\BreakerBackends;
 use OCA\OpenRegister\Service\Resilience\BreakerRegistry;
 use OCA\OpenRegister\Service\Resilience\DependencyUnavailableException;
 use OCP\AppFramework\Utility\ITimeFactory;
 use OCP\IAppConfig;
 use OCP\ICache;
 use OCP\ICacheFactory;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
@@ -37,16 +40,15 @@ use RuntimeException;
 
 require_once __DIR__ . '/FakeMemcache.php';
 
-/**
- * @covers \OCA\OpenRegister\Service\Resilience\BreakerRegistry
- * @uses   \OCA\OpenRegister\Service\Resilience\BreakerThresholds
- * @uses   \OCA\OpenRegister\Service\Resilience\BreakerTrip
- * @uses   \OCA\OpenRegister\Service\Resilience\BreakerBackoff
- * @uses   \OCA\OpenRegister\Service\Resilience\BreakerWindow
- * @uses   \OCA\OpenRegister\Service\Resilience\CircuitBreaker
- * @uses   \OCA\OpenRegister\Service\Resilience\DependencyUnavailableException
- * @uses \OCA\OpenRegister\Service\Resilience\BreakerKeys
- */
+#[CoversClass(\OCA\OpenRegister\Service\Resilience\BreakerRegistry::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Resilience\BreakerThresholds::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Resilience\BreakerTrip::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Resilience\BreakerBackoff::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Resilience\BreakerWindow::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Resilience\CircuitBreaker::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Resilience\DependencyUnavailableException::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Resilience\BreakerKeys::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Resilience\BreakerBackends::class)]
 class BreakerRegistryTest extends TestCase {
 
 	/** @var ICacheFactory&MockObject */
@@ -86,8 +88,7 @@ class BreakerRegistryTest extends TestCase {
 		$clock->method('getTime')->willReturn(1_000_000);
 
 		$this->registry = new BreakerRegistry(
-			cacheFactory: $this->cacheFactory,
-			appConfig: $this->appConfig,
+			backends: new BreakerBackends(cacheFactory: $this->cacheFactory, appConfig: $this->appConfig),
 			clock: $clock,
 			logger: $this->logger
 		);
@@ -214,8 +215,7 @@ class BreakerRegistryTest extends TestCase {
 		);
 
 		$registry = new BreakerRegistry(
-			cacheFactory: $this->cacheFactory,
-			appConfig: $appConfig,
+			backends: new BreakerBackends(cacheFactory: $this->cacheFactory, appConfig: $appConfig),
 			clock: $this->createMock(ITimeFactory::class),
 			logger: $this->logger
 		);

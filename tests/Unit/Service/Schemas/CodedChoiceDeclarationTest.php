@@ -33,19 +33,20 @@ use OCA\OpenRegister\Service\Schemas\CodedChoiceDeclaration;
 use OCA\OpenRegister\Service\Schemas\CodedChoiceException;
 use OCA\OpenRegister\Service\Schemas\PropertyVocabularyException;
 use OCA\OpenRegister\Service\Vocabulary\CodedPropertyDeclaration;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 
 /**
  * The save-time guard on a coded choice.
- *
- * @covers \OCA\OpenRegister\Service\Schemas\CodedChoiceDeclaration
- * @uses \OCA\OpenRegister\Service\Schemas\CodedChoiceException
- * @uses \OCA\OpenRegister\Service\Schemas\PropertyVocabularyException
- * @uses \OCA\OpenRegister\Service\Vocabulary\CodedPropertyDeclaration
- * @uses \OCA\OpenRegister\Service\Vocabulary\CodedPropertyDeclarationFactory
- * @uses \OCA\OpenRegister\Service\Vocabulary\CodedNarrowing
- * @uses \OCA\OpenRegister\Service\Vocabulary\CodedValueRules
  */
+#[CoversClass(\OCA\OpenRegister\Service\Schemas\CodedChoiceDeclaration::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Schemas\CodedChoiceException::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Schemas\PropertyVocabularyException::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Vocabulary\CodedPropertyDeclaration::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Vocabulary\CodedPropertyDeclarationFactory::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Vocabulary\CodedNarrowing::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Vocabulary\CodedValueRules::class)]
 class CodedChoiceDeclarationTest extends TestCase {
 
 	/**
@@ -82,7 +83,7 @@ class CodedChoiceDeclarationTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/property-code-list-from-concept-scheme/specs/skos-concept-registers/spec.md
+	 * @spec openspec/specs/skos-concept-registers/spec.md
 	 */
 	public function testTwoSpellingsAreRefused(): void {
 		try {
@@ -110,7 +111,7 @@ class CodedChoiceDeclarationTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/property-code-list-from-concept-scheme/specs/skos-concept-registers/spec.md
+	 * @spec openspec/specs/skos-concept-registers/spec.md
 	 */
 	public function testASchemeBesideAnEnumIsRefused(): void {
 		foreach (

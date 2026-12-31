@@ -26,15 +26,16 @@ use OCA\OpenRegister\Controller\Support\ProcessingLogPolicy;
 use OCA\OpenRegister\Tests\Unit\Db\RecordsQueries;
 use OCP\DB\QueryBuilder\IQueryBuilder;
 use OCP\IAppConfig;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 
 /**
  * Golden range refusal and audit count query.
- *
- * @covers \OCA\OpenRegister\Controller\Support\ProcessingLogPolicy
- * @covers \OCA\OpenRegister\Controller\Support\ProcessingActivityAuditCounts
- * @uses \OCA\OpenRegister\AppInfo\ClassAliasMap
  */
+#[CoversClass(\OCA\OpenRegister\Controller\Support\ProcessingLogPolicy::class)]
+#[CoversClass(\OCA\OpenRegister\Controller\Support\ProcessingActivityAuditCounts::class)]
+#[UsesClass(\OCA\OpenRegister\AppInfo\ClassAliasMap::class)]
 final class ProcessingLogSupportGoldenTest extends TestCase {
 	use RecordsQueries;
 

@@ -160,11 +160,8 @@ class FacetHandler {
 	private function storedFacets(string $cacheKey, FacetRun $run): array {
 		$schemas = $this->getSchemasForQuery(baseQuery: $run->query);
 		$facetableConfig = $this->getFacetableFieldsFromSchemas(schemas: $schemas);
-		$result = $this->calculateFacets(
-			facetQuery: $run->query,
-			facetableConfig: $facetableConfig,
-			weeks: $this->policies->weekNumbering?->labelsFor(schemas: $schemas)
-		);
+		$result = $this->facetCalculation(weeks: $this->policies->weekNumbering?->labelsFor(schemas: $schemas))
+			->calculate(facetQuery: $run->query, facetableConfig: $facetableConfig);
 		$result['performance_metadata']['total_execution_time_ms'] = $run->elapsedMs();
 		$this->responseCache->put(cacheKey: $cacheKey, result: $result);
 		$this->logCompletion(result: $result);
@@ -268,20 +265,17 @@ class FacetHandler {
 	}//end getFacetableFields()
 
 	/**
-	 * Calculate the facets, with week buckets labelled by a declared first week when one applies.
+	 * The facet calculation, with week buckets labelled by a declared first week when one applies.
 	 *
-	 * @param array                $facetQuery      Query for facet calculation (without pagination).
-	 * @param array                $facetableConfig Facetable field configuration from schema discovery.
 	 * @param FacetWeekRelabelInterface|null $weeks Relabels week buckets; null keeps ISO weeks.
 	 *
-	 * @return array Facets with performance metadata.
+	 * @return FacetCalculation Calculates the facets with performance metadata for a query and its facetable fields.
 	 *
 	 * @spec openspec/specs/flow-business-timers/spec.md#requirement-a-calendar-declares-blackout-periods-and-its-first-week-of-the-year-req-wca-007
 	 */
-	private function calculateFacets(array $facetQuery, array $facetableConfig, ?FacetWeekRelabelInterface $weeks): array {
-		return (new FacetCalculation(mapper: $this->unifiedObjectMapper, logger: $this->logger, weeks: $weeks))
-			->calculate(facetQuery: $facetQuery, facetableConfig: $facetableConfig);
-	}//end calculateFacets()
+	private function facetCalculation(?FacetWeekRelabelInterface $weeks): FacetCalculation {
+		return new FacetCalculation(mapper: $this->unifiedObjectMapper, logger: $this->logger, weeks: $weeks);
+	}//end facetCalculation()
 
 	/**
 	 * Get schemas relevant to the current query.

@@ -268,7 +268,7 @@ class FlowRunAdvancer implements FlowRunAdvancerInterface {
 	 *
 	 * @return FlowRun The run after the pass.
 	 *
-	 * @spec openspec/changes/archive/2026-12-05-sensitive-field-reveal-audit/specs/row-field-level-security/spec.md
+	 * @spec openspec/specs/row-field-level-security/spec.md
 	 */
 	private function asRevealingProcess(FlowRun $run, callable $operation): FlowRun {
 		if ($this->processAudit === null) {

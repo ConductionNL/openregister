@@ -17,8 +17,6 @@ use PHPUnit\Framework\TestCase;
  * them in the shape and order the migration used as constants before: tables in creation order, columns as
  * [type, options] or [name, type, options], indexes as [columns, unique] or name => column.
  *
- * @covers \OCA\OpenRegister\Migration\MigrationData
- *
  * @spec exclude Refactoring test without behaviour of its own (#19399).
  */
 class MigrationTableFilesTest extends TestCase {
@@ -38,6 +36,8 @@ class MigrationTableFilesTest extends TestCase {
 			],
 			'approval'        => ['approval-tables.json', ['openregister_approval_chains', 'openregister_approval_steps']],
 			'conversation'    => ['conversation-tables.json', ['openregister_conversations', 'openregister_messages']],
+			'import preview'  => ['import-preview-tables.json', ['openregister_import_previews', 'openregister_import_preview_rows']],
+			'bulk job'        => ['bulk-job-tables.json', ['openregister_bulk_jobs', 'openregister_bulk_job_members']],
 		];
 	}
 

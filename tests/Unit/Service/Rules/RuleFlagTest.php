@@ -26,11 +26,10 @@ namespace OCA\OpenRegister\Tests\Unit\Service\Rules;
 // phpcs:disable CustomSniffs.Functions.NamedParameters.RequireNamedParameters -- PHPUnit positional assertions.
 
 use OCA\OpenRegister\Service\Rules\RuleFlag;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 
-/**
- * @covers \OCA\OpenRegister\Service\Rules\RuleFlag
- */
+#[CoversClass(\OCA\OpenRegister\Service\Rules\RuleFlag::class)]
 class RuleFlagTest extends TestCase {
 
 	public function testWalksThePathKeepingTheSwitch(): void {

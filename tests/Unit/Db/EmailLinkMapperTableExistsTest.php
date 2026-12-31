@@ -20,12 +20,11 @@ namespace OCA\OpenRegister\Tests\Unit\Db;
 
 use OCA\OpenRegister\Db\EmailLinkMapper;
 use OCP\IDBConnection;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 use RuntimeException;
 
-/**
- * @covers \OCA\OpenRegister\Db\EmailLinkMapper
- */
+#[CoversClass(\OCA\OpenRegister\Db\EmailLinkMapper::class)]
 class EmailLinkMapperTableExistsTest extends TestCase {
 
 	/**

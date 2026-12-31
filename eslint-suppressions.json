@@ -936,9 +936,6 @@
     }
   },
   "src/views/object/ObjectsIndex.vue": {
-    "no-console": {
-      "count": 2
-    },
     "vue/prefer-define-options": {
       "count": 1
     }

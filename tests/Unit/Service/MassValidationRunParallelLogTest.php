@@ -20,18 +20,19 @@ namespace OCA\OpenRegister\Tests\Unit\Service;
 use OCA\OpenRegister\Kernel\Contracts\Core\ObjectTableScanInterface;
 use OCA\OpenRegister\Kernel\Contracts\AppSettingsInterface;
 use OCA\OpenRegister\Service\MassValidationRun;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Container\ContainerInterface;
 use Psr\Log\LoggerInterface;
 
 /**
  * A parallel run logs the start and the end of each chunk of up to four batches.
- *
- * @covers \OCA\OpenRegister\Service\MassValidationRun
- * @covers \OCA\OpenRegister\Service\MassValidationOutcome
- * @covers \OCA\OpenRegister\Service\MassValidationLog
- * @uses \OCA\OpenRegister\Service\ValidationChunkResult
  */
+#[CoversClass(\OCA\OpenRegister\Service\MassValidationRun::class)]
+#[CoversClass(\OCA\OpenRegister\Service\MassValidationOutcome::class)]
+#[CoversClass(\OCA\OpenRegister\Service\MassValidationLog::class)]
+#[UsesClass(\OCA\OpenRegister\Service\ValidationChunkResult::class)]
 class MassValidationRunParallelLogTest extends TestCase {
 
 	/**

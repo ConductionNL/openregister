@@ -21,11 +21,10 @@ declare(strict_types=1);
 namespace OCA\OpenRegister\Tests\Unit\Service\ExternalLink;
 
 use OCA\OpenRegister\Service\ExternalLink\ExternalLinkResolver;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 
-/**
- * @covers \OCA\OpenRegister\Service\ExternalLink\ExternalLinkResolver
- */
+#[CoversClass(\OCA\OpenRegister\Service\ExternalLink\ExternalLinkResolver::class)]
 class ExternalLinkResolverTest extends TestCase {
 
 	/**

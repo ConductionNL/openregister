@@ -25,15 +25,16 @@ use OCA\OpenRegister\Db\SchemaMapperInterface;
 use OCA\OpenRegister\Kernel\Contracts\FlowNamingDocumentsInterface;
 use OCA\OpenRegister\Kernel\Contracts\ViewNamingDocumentsInterface;
 use OCA\OpenRegister\Service\Schema\RenameReferenceWarnings;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 
 /**
- * @covers \OCA\OpenRegister\Service\Schema\RenameReferenceWarnings
- * @uses \OCA\OpenRegister\Db\Schema
- *
- * @spec openspec/changes/archive/2026-12-05-modelling-rename-without-loss/tasks.md#1.2
+ * @spec openspec/specs/schema-migration/spec.md
  */
+#[CoversClass(\OCA\OpenRegister\Service\Schema\RenameReferenceWarnings::class)]
+#[UsesClass(\OCA\OpenRegister\Db\Schema::class)]
 class RenameReferenceWarningsTest extends TestCase {
 
 	/**

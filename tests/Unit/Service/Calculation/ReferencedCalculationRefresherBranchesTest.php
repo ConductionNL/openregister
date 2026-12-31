@@ -429,7 +429,7 @@ class ReferencedCalculationRefresherBranchesTest extends TestCase {
 	 * @spec openspec/specs/computed-fields/spec.md#requirement-a-referenced-change-refreshes-the-materialised-values-that-read-it
 	 */
 	public function testACascadeIsQueuedInsteadOfResavedInline(): void {
-		$queue = $this->createMock(originalClassName: \OCA\OpenRegister\Kernel\Contracts\CalculationRecomputeQueueInterface::class);
+		$queue = $this->createMock(type: \OCA\OpenRegister\Kernel\Contracts\CalculationRecomputeQueueInterface::class);
 		$queue->expects($this->once())->method('queue')->with(
 			$this->callback(
 				callback: static fn (array $argument): bool => $argument['filters'] === ['caseType' => 'type-1'] && $argument['dryRun'] === false
@@ -466,7 +466,7 @@ class ReferencedCalculationRefresherBranchesTest extends TestCase {
 
 		$this->rows->method('findAllInRegisterSchemaTable')->willReturn($batch);
 		$this->objects->expects($this->exactly(count: $below))->method('saveObject')->willReturn(new ObjectEntity());
-		$queue = $this->createMock(originalClassName: \OCA\OpenRegister\Kernel\Contracts\CalculationRecomputeQueueInterface::class);
+		$queue = $this->createMock(type: \OCA\OpenRegister\Kernel\Contracts\CalculationRecomputeQueueInterface::class);
 		$queue->expects($this->never())->method('queue');
 
 		$saved = $this->refresher(queue: $queue)->refresh(updated: $this->caseType(data: ['startableFlows' => [1]]), old: null);
@@ -481,7 +481,7 @@ class ReferencedCalculationRefresherBranchesTest extends TestCase {
 	 * @spec openspec/specs/computed-fields/spec.md#requirement-a-referenced-change-refreshes-the-materialised-values-that-read-it
 	 */
 	public function testTheInlineLimitIsSmall(): void {
-		$this->assertLessThanOrEqual(expected: 25, actual: ReferencedCalculationRefresher::SYNC_LIMIT);
+		$this->assertLessThanOrEqual(maximum: 25, actual: ReferencedCalculationRefresher::SYNC_LIMIT);
 	}//end testTheInlineLimitIsSmall()
 
 	public function testDependenciesIgnoreSchemasWithoutReferences(): void {
