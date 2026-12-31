@@ -109,4 +109,18 @@ final class ReportConditionFieldsTest extends TestCase {
 
 		$this->assertGreaterThan(0, $this->reads);
 	}
+
+	/**
+	 * A dotted condition field is checked on its first segment, as a path into a property.
+	 *
+	 * @return void
+	 */
+	public function testADottedConditionFieldIsCheckedOnItsFirstSegment(): void {
+		$query   = $this->query();
+		$section = ['type' => 'metric', 'expression' => "SUM(total, status.code='x')"];
+
+		$query->data(self::source(), $section, new ReportPeriod(from: '2026-01-01', to: '2026-03-31'));
+
+		$this->assertGreaterThan(0, $this->reads);
+	}
 }

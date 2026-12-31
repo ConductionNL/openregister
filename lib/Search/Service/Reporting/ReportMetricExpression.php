@@ -224,20 +224,37 @@ final class ReportMetricExpression {
 	 * @return array<int, string>
 	 */
 	private static function filterFields(array $node): array {
+		if (($node['metric'] ?? null) === 'count') {
+			unset($node['filter']);
+		}
+
 		$fields = [];
 		foreach ($node as $key => $child) {
-			if ($key === 'filter' && is_array($child) === true && ($node['metric'] ?? null) !== 'count') {
-				$fields = array_merge($fields, array_map('strval', array_keys($child)));
-				continue;
-			}
-
-			if ($key !== 'filter' && is_array($child) === true) {
-				$fields = array_merge($fields, self::filterFields(node: $child));
-			}
+			$fields = array_merge($fields, self::fieldsUnder(key: $key, child: $child));
 		}
 
 		return array_values(array_unique($fields));
 	}//end filterFields()
+
+	/**
+	 * The condition fields one entry of a node holds: its own filter's keys, or those of the nodes under it.
+	 *
+	 * @param int|string $key   The entry's key.
+	 * @param mixed      $child The entry.
+	 *
+	 * @return array<int, string>
+	 */
+	private static function fieldsUnder(int|string $key, mixed $child): array {
+		if (is_array($child) === false) {
+			return [];
+		}
+
+		if ($key === 'filter') {
+			return array_map('strval', array_keys($child));
+		}
+
+		return self::filterFields(node: $child);
+	}//end fieldsUnder()
 
 	/**
 	 * The value per group of `groupBy`, each aggregation run once, grouped.

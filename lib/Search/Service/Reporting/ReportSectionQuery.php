@@ -247,35 +247,69 @@ class ReportSectionQuery {
 	 * @spec openspec/changes/report-grouped-calculated-columns/specs/rapportage-bi-export/spec.md
 	 */
 	private function assertConditionFields(ReportSectionSource $source, array $section): void {
-		$fields = [];
-		foreach (array_merge([(string)($section['expression'] ?? '')], self::columnExpressions(section: $section)) as $text) {
-			if ($text === '') {
-				continue;
-			}
-
-			try {
-				$fields = array_merge($fields, (new ReportMetricExpression(expression: $text))->conditionFields());
-			} catch (InvalidArgumentException) {
-				// Not this grammar (a per-object SUMEXPR expression); its own reader refuses it when malformed.
-				continue;
-			}
-		}
-
+		$fields = self::conditionFieldsOf(section: $section);
 		if ($fields === [] || $source->schema === '') {
 			return;
 		}
 
 		$properties = $this->services->runner->findSchema(schemaRef: $source->schema, registerRef: $source->register)->getProperties();
-		foreach (array_unique($fields) as $field) {
-			if (str_starts_with($field, '@self.') === true) {
-				continue;
-			}
-
-			if (isset($properties[$field]) === false) {
-				throw new InvalidArgumentException(sprintf('A condition reads "%s", which schema "%s" does not have', $field, $source->schema));
-			}
+		foreach ($fields as $field) {
+			self::assertKnownField(field: $field, properties: $properties);
 		}
 	}//end assertConditionFields()
+
+	/**
+	 * The fields the conditions of a section's expression and calculated columns read.
+	 *
+	 * @param array<string, mixed> $section The section.
+	 *
+	 * @return array<int, string>
+	 */
+	private static function conditionFieldsOf(array $section): array {
+		$fields = [];
+		foreach (array_merge([(string)($section['expression'] ?? '')], self::columnExpressions(section: $section)) as $text) {
+			$fields = array_merge($fields, self::fieldsOfText(text: $text));
+		}
+
+		return array_values(array_unique($fields));
+	}//end conditionFieldsOf()
+
+	/**
+	 * The condition fields of one expression text; none for an empty text or another grammar.
+	 *
+	 * @param string $text The expression.
+	 *
+	 * @return array<int, string>
+	 */
+	private static function fieldsOfText(string $text): array {
+		if ($text === '') {
+			return [];
+		}
+
+		try {
+			return (new ReportMetricExpression(expression: $text))->conditionFields();
+		} catch (InvalidArgumentException) {
+			// Not this grammar (a per-object SUMEXPR expression); its own reader refuses it when malformed.
+			return [];
+		}
+	}//end fieldsOfText()
+
+	/**
+	 * Refuse a condition field whose first segment is not a schema property; `@self.` metadata is never refused.
+	 *
+	 * @param string               $field      The condition field, possibly a dotted path.
+	 * @param array<string, mixed> $properties The schema's properties.
+	 *
+	 * @return void
+	 *
+	 * @throws InvalidArgumentException When the property is missing.
+	 */
+	private static function assertKnownField(string $field, array $properties): void {
+		$name = explode('.', $field)[0];
+		if ($name !== '@self' && isset($properties[$name]) === false) {
+			throw new InvalidArgumentException(sprintf('A condition reads "%s", which the schema does not have', $field));
+		}
+	}//end assertKnownField()
 
 	/**
 	 * The expressions of a grouped section's calculated columns.
