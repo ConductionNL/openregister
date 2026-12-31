@@ -33,7 +33,7 @@ final class ReferencedByRequestTest extends TestCase {
 	public function testItCarriesTheQueryAndTheAccessFlagAsGiven(): void {
 		$request = new ReferencedByRequest(query: ['_schema' => 'melding', '_limit' => 2], rbac: false);
 
-		self::assertSame(['_schema' => 'melding', '_limit' => 2], $request->query);
-		self::assertFalse($request->rbac);
+		self::assertSame(expected: ['_schema' => 'melding', '_limit' => 2], actual: $request->query);
+		self::assertFalse(condition: $request->rbac);
 	}//end testItCarriesTheQueryAndTheAccessFlagAsGiven()
 }//end class

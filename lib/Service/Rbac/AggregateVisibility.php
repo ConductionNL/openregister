@@ -26,7 +26,7 @@ use OCA\OpenRegister\Kernel\Contracts\PropertyAuthorization;
 use OCA\OpenRegister\Service\PropertyAccessRequest;
 use OCA\OpenRegister\Service\SchemaProperty;
 use OCA\OpenRegister\Db\Schema;
-use OCA\OpenRegister\Service\PropertyRbacHandlerInterface;
+use OCA\OpenRegister\Kernel\Contracts\Core\PropertyRbacHandlerInterface;
 use OCA\OpenRegister\Service\SystemOperationContext;
 use Psr\Log\LoggerInterface;
 use Throwable;

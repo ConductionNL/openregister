@@ -50,10 +50,8 @@ use Psr\Log\LoggerInterface;
  */
 #[CoversClass(\OCA\OpenRegister\Db\EntityRelationMapper::class)]
 #[CoversClass(\OCA\OpenRegister\Db\EntityRelation::class)]
-#[CoversClass(\OCA\OpenRegister\Migration\Version1Date20261114100100::class)]
 #[UsesClass(\OCA\OpenRegister\Db\DecisionMetadataEdit::class)]
 #[UsesClass(\OCA\OpenRegister\Db\DecisionMetadataChange::class)]
-#[UsesClass(\OCA\OpenRegister\Db\EntityRelation\EntityRelationFieldTypes::class)]
 #[UsesClass(\OCA\OpenRegister\Db\TypedFieldsJson::class)]
 #[UsesClass(\OCA\OpenRegister\Exception\CustomValidationException::class)]
 #[UsesClass(\OCA\OpenRegister\Service\Registers\EntityEventPublisher::class)]

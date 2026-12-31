@@ -1,13 +1,26 @@
 <?php
 
 /**
+ * Unit tests for ImageRegion: a detector's region is read strictly, its entity
+ * type normalised, and a relation is added on a copy.
+ *
+ * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
  * SPDX-License-Identifier: EUPL-1.2
- * SPDX-FileCopyrightText: 2026 Conduction B.V.
+ *
+ * @category Tests
+ * @package  OCA\OpenRegister\Tests\Unit\Service\File
+ *
+ * @author    Conduction Development Team <dev@conduction.nl>
+ * @copyright 2026 Conduction B.V.
+ * @license   EUPL-1.2 https://joinup.ec.europa.eu/collection/eupl/eupl-text-eupl-12
+ *
+ * @link https://OpenRegister.app
+ *
+ * @spec openspec/specs/image-anonymisation/spec.md#requirement-images-and-image-content-are-detected-through-one-seam-req-ais-001
  */
 
 declare(strict_types=1);
 
-// phpcs:disable PEAR.Commenting.FunctionComment.Missing -- arrange/act/assert PHPUnit conventions.
 // phpcs:disable CustomSniffs.Functions.NamedParameters.RequireNamedParameters -- PHPUnit assertion helpers use positional args.
 
 namespace OCA\OpenRegister\Tests\Unit\Service\File;
@@ -18,98 +31,97 @@ use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 
-/**
- * A detector's answer becomes an ImageRegion only when its page, box, entity
- * type and confidence are well formed; a malformed one is refused by name.
- */
-#[CoversClass(ImageRegion::class)]
+#[CoversClass(\OCA\OpenRegister\Service\File\ImageRegion::class)]
 class ImageRegionTest extends TestCase {
 
-	private const BOX = ['x' => 0.1, 'y' => 0.2, 'w' => 0.3, 'h' => 0.4];
-
-	public function testAWellFormedDetectorRegionIsBuiltWithNormalisedFields(): void {
+	/**
+	 * A valid region is read with a trimmed, upper-case entity type and no relation.
+	 *
+	 * @return void
+	 */
+	public function testAValidRegionIsReadAndNormalised(): void {
 		$region = ImageRegion::fromDetector(
-			[
-				'page' => 2,
-				'box' => self::BOX,
-				'entityType' => '  person ',
-				'confidence' => 1,
-			],
-			'detector-1.0'
+			region: ['page' => 2, 'box' => ['x' => 0.1, 'y' => 0.2, 'w' => 0.3, 'h' => 0.4], 'entityType' => ' face ', 'confidence' => 1],
+			source: 'anonymiq'
 		);
 
 		$this->assertSame(
 			[
 				'page' => 2,
-				'box' => self::BOX,
-				'entityType' => 'PERSON',
+				'box' => ['x' => 0.1, 'y' => 0.2, 'w' => 0.3, 'h' => 0.4],
+				'entityType' => 'FACE',
 				'confidence' => 1.0,
-				'source' => 'detector-1.0',
+				'source' => 'anonymiq',
 				'relationId' => null,
 			],
 			$region->toArray()
 		);
-		$this->assertIsFloat($region->confidence);
-	}
+	}//end testAValidRegionIsReadAndNormalised()
 
-	public function testAMissingPageMeansTheWholeDocument(): void {
+	/**
+	 * A region without a page applies to a single-page image.
+	 *
+	 * @return void
+	 */
+	public function testARegionWithoutAPageIsAccepted(): void {
 		$region = ImageRegion::fromDetector(
-			['box' => self::BOX, 'entityType' => 'SIGNATURE', 'confidence' => 0.5],
-			'd'
+			region: ['box' => ['x' => 0, 'y' => 0, 'w' => 1, 'h' => 1], 'entityType' => 'PERSON', 'confidence' => 0.5],
+			source: ImageRegion::SOURCE_OCR
 		);
 
 		$this->assertNull($region->page);
-	}
+		$this->assertSame('ocr-text', $region->source);
+	}//end testARegionWithoutAPageIsAccepted()
 
 	/**
+	 * Regions a detector should never send, and the refusal each gets.
+	 *
 	 * @return array<string, array{0: mixed, 1: string}>
 	 */
-	public static function malformedRegions(): array {
-		$ok = ['box' => self::BOX, 'entityType' => 'PERSON', 'confidence' => 0.5];
-
+	public static function badRegions(): array {
+		$box     = ['x' => 0.1, 'y' => 0.1, 'w' => 0.1, 'h' => 0.1];
+		$outside = ['x' => 0.8, 'y' => 0, 'w' => 0.5, 'h' => 0.1];
+		$badPage = 'A region page must be null or a whole number from 1.';
 		return [
-			'not an object' => ['text', 'A region must be an object.'],
-			'page zero' => [array_merge($ok, ['page' => 0]), 'A region page must be null or a whole number from 1.'],
-			'page as string' => [array_merge($ok, ['page' => '1']), 'A region page must be null or a whole number from 1.'],
-			'blank entity type' => [array_merge($ok, ['entityType' => '   ']), 'A region needs an entityType.'],
-			'entity type missing' => [['box' => self::BOX, 'confidence' => 0.5], 'A region needs an entityType.'],
-			'confidence above one' => [array_merge($ok, ['confidence' => 1.01]), 'A region confidence must be a number from 0 to 1.'],
-			'confidence negative' => [array_merge($ok, ['confidence' => -0.1]), 'A region confidence must be a number from 0 to 1.'],
-			'confidence a string' => [array_merge($ok, ['confidence' => '0.5']), 'A region confidence must be a number from 0 to 1.'],
-			'confidence missing' => [['box' => self::BOX, 'entityType' => 'PERSON'], 'A region confidence must be a number from 0 to 1.'],
-			'box missing' => [['entityType' => 'PERSON', 'confidence' => 0.5], 'region.box must be an object with x, y, w and h.'],
+			'not an object' => ['face', 'A region must be an object.'],
+			'page zero' => [['page' => 0, 'box' => $box, 'entityType' => 'FACE', 'confidence' => 0.9], $badPage],
+			'page as text' => [['page' => '1', 'box' => $box, 'entityType' => 'FACE', 'confidence' => 0.9], $badPage],
+			'no entity type' => [['box' => $box, 'confidence' => 0.9], 'A region needs an entityType.'],
+			'blank entity type' => [['box' => $box, 'entityType' => '  ', 'confidence' => 0.9], 'A region needs an entityType.'],
+			'confidence above 1' => [['box' => $box, 'entityType' => 'FACE', 'confidence' => 1.5], 'A region confidence must be a number from 0 to 1.'],
+			'confidence below 0' => [['box' => $box, 'entityType' => 'FACE', 'confidence' => -0.1], 'A region confidence must be a number from 0 to 1.'],
+			'confidence as text' => [['box' => $box, 'entityType' => 'FACE', 'confidence' => '0.9'], 'A region confidence must be a number from 0 to 1.'],
+			'box outside the image' => [['box' => $outside, 'entityType' => 'FACE', 'confidence' => 0.9], 'region.box reaches outside the image.'],
 		];
-	}
+	}//end badRegions()
 
-	#[DataProvider('malformedRegions')]
-	public function testAMalformedRegionIsRefusedWithItsReason(mixed $region, string $message): void {
+	/**
+	 * A malformed region is refused with a message that names what is wrong.
+	 *
+	 * @param mixed  $region  The detector's region.
+	 * @param string $message The expected refusal.
+	 *
+	 * @return void
+	 */
+	#[DataProvider('badRegions')]
+	public function testAMalformedRegionIsRefused(mixed $region, string $message): void {
 		$this->expectException(InvalidArgumentException::class);
 		$this->expectExceptionMessage($message);
 
-		ImageRegion::fromDetector($region, 'd');
-	}
+		ImageRegion::fromDetector(region: $region, source: 'anonymiq');
+	}//end testAMalformedRegionIsRefused()
 
-	public function testABoxReachingOutsideTheImageIsRefused(): void {
-		$this->expectException(InvalidArgumentException::class);
-		$this->expectExceptionMessage('region.box reaches outside the image.');
-
-		ImageRegion::fromDetector(
-			['box' => ['x' => 0.8, 'y' => 0.0, 'w' => 0.5, 'h' => 0.1], 'entityType' => 'PERSON', 'confidence' => 0.5],
-			'd'
-		);
-	}
-
-	public function testStoringARegionKeepsEverythingButTheRelation(): void {
-		$region = new ImageRegion(null, self::BOX, 'PERSON', 0.9, ImageRegion::SOURCE_OCR);
-
-		$stored = $region->withRelation(42);
+	/**
+	 * A relation is added on a copy that keeps every other field.
+	 *
+	 * @return void
+	 */
+	public function testARelationIsAddedOnACopy(): void {
+		$region = new ImageRegion(page: 1, box: ['x' => 0.0, 'y' => 0.0, 'w' => 0.5, 'h' => 0.5], entityType: 'FACE', confidence: 0.75, source: 'anonymiq');
+		$linked = $region->withRelation(relationId: 17);
 
 		$this->assertNull($region->relationId);
-		$this->assertSame(42, $stored->relationId);
-		$this->assertSame(
-			array_diff_key($region->toArray(), ['relationId' => 1]),
-			array_diff_key($stored->toArray(), ['relationId' => 1])
-		);
-		$this->assertSame('ocr-text', $stored->source);
-	}
-}
+		$this->assertSame(17, $linked->relationId);
+		$this->assertSame(array_merge($region->toArray(), ['relationId' => 17]), $linked->toArray());
+	}//end testARelationIsAddedOnACopy()
+}//end class

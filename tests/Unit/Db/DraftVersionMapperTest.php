@@ -35,7 +35,6 @@ use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 
 #[CoversClass(\OCA\OpenRegister\Db\DraftVersionMapper::class)]
-#[CoversClass(\OCA\OpenRegister\Migration\Version1Date20261113140200::class)]
 #[UsesClass(\OCA\OpenRegister\Db\DraftVersion::class)]
 #[UsesClass(\OCA\OpenRegister\AppInfo\ClassAliasMap::class)]
 final class DraftVersionMapperTest extends TestCase {

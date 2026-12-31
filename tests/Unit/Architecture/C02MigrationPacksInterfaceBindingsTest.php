@@ -28,14 +28,13 @@ use OCA\OpenRegister\Service\MigrationPack\MigrationPackErrorResponder;
 use OCA\OpenRegister\Service\MigrationPack\MigrationPackErrorResponderInterface;
 use OCA\OpenRegister\Service\MigrationPack\MigrationPackRequestReader;
 use OCA\OpenRegister\Service\MigrationPack\MigrationPackRequestReaderInterface;
+use PHPUnit\Framework\Attributes\CoversNothing;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 use RecursiveDirectoryIterator;
 use RecursiveIteratorIterator;
 
-/**
- * @coversNothing
- */
+#[CoversNothing]
 final class C02MigrationPacksInterfaceBindingsTest extends TestCase {
 
 	/**

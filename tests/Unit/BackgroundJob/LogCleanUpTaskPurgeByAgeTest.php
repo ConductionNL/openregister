@@ -265,7 +265,11 @@ class LogCleanUpTaskPurgeByAgeTest extends TestCase {
 		$container = $this->createMock(ContainerInterface::class);
 		$container->method('get')->willThrowException(new \RuntimeException('not registered'));
 
-		return new AuditRetentionResolver($container, new NullLogger());
+		// This test is about the 30-day minimum; the ten-year floor has its own tests.
+		$appConfig = $this->createMock(\OCP\IAppConfig::class);
+		$appConfig->method('getValueString')->willReturn('P30D');
+
+		return new AuditRetentionResolver($container, new NullLogger(), $appConfig);
 	}//end resolver()
 
 	/**

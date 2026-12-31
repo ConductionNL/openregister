@@ -13,6 +13,7 @@ declare(strict_types=1);
 namespace OCA\OpenRegister\Tests\Unit\Service;
 
 use Exception;
+use OCA\OpenRegister\Service\Object\WriteTarget;
 use OCA\OpenRegister\Contract\SearchOptions;
 use OCA\OpenRegister\Db\MagicMapperInterface;
 use OCA\OpenRegister\Dto\DeletionAnalysis;
@@ -47,8 +48,7 @@ use ReflectionClass;
 use ReflectionMethod;
 
 #[CoversClass(\OCA\OpenRegister\Service\ObjectService::class)]
-#[UsesClass(\OCA\OpenRegister\Contract\SearchOptions::class)]
-#[UsesClass(\OCA\OpenRegister\Contract\ObjectSelection::class)]
+#[UsesClass(WriteTarget::class)]
 #[UsesClass(\OCA\OpenRegister\Db\Schema::class)]
 #[UsesClass(\OCA\OpenRegister\Service\Object\ClientWrite::class)]
 #[UsesClass(\OCA\OpenRegister\Service\Object\SystemOwnedProperties::class)]
@@ -56,7 +56,6 @@ use ReflectionMethod;
 #[UsesClass(\OCA\OpenRegister\Service\Search\SnippetBuilder::class)]
 #[UsesClass(\OCA\OpenRegister\Service\Object\Collaborators\ObjectRemovalServices::class)]
 #[UsesClass(\OCA\OpenRegister\Service\Object\SampleValidationErrors::class)]
-#[UsesClass(\OCA\OpenRegister\Contract\ObjectValidationVerdict::class)]
 #[UsesClass(\OCA\OpenRegister\Dto\DeletionAnalysis::class)]
 #[UsesClass(\OCA\OpenRegister\Dto\DeletionEffects::class)]
 #[UsesClass(\OCA\OpenRegister\Service\Object\DeletionGraph\ReadableDeletionAnalysis::class)]
@@ -158,21 +157,39 @@ final class ObjectServiceSmallPathsTest extends TestCase {
 	}//end testTheContainersSnippetFinderIsUsed()
 
 	/**
-	 * When the stored row cannot be read, an explicit-reveal write keeps the incoming data as it is.
+	 * When no stored row matches, an explicit-reveal write keeps the incoming data as it is.
 	 *
 	 * @return void
 	 */
-	public function testAnUnreadableStoredRowKeepsTheIncomingData(): void {
+	public function testAMissingStoredRowKeepsTheIncomingData(): void {
 		$schema = new Schema();
 		$schema->setProperties(['bsn' => ['type' => 'string', 'authorization' => ['reveal' => 'explicit']]]);
 
 		$mapper = $this->createMock(MagicMapperInterface::class);
-		$mapper->expects($this->once())->method('find')->willThrowException(new \RuntimeException('gone'));
+		$mapper->expects($this->once())->method('find')->willThrowException(new \OCP\AppFramework\Db\DoesNotExistException('gone'));
 
 		$service = $this->service(['currentSchema' => $schema, 'objectMapper' => $mapper]);
 
-		$this->assertSame(['bsn' => '*****6789'], $this->call($service, 'restoreMaskedReveals', [['bsn' => '*****6789'], 'u-1']));
-	}//end testAnUnreadableStoredRowKeepsTheIncomingData()
+		$this->assertSame(['bsn' => '*****6789'], $this->call($service, 'restoreMaskedReveals', [['bsn' => '*****6789'], new WriteTarget(uuid: 'u-1')]));
+	}//end testAMissingStoredRowKeepsTheIncomingData()
+
+	/**
+	 * When the stored row cannot be read for another reason, the write stops instead of skipping the rules that compare against it.
+	 *
+	 * @return void
+	 */
+	public function testAnUnreadableStoredRowStopsTheWrite(): void {
+		$schema = new Schema();
+		$schema->setProperties(['bsn' => ['type' => 'string', 'authorization' => ['reveal' => 'explicit']]]);
+
+		$mapper = $this->createMock(MagicMapperInterface::class);
+		$mapper->expects($this->once())->method('find')->willThrowException(new \RuntimeException('database unavailable'));
+
+		$service = $this->service(['currentSchema' => $schema, 'objectMapper' => $mapper]);
+
+		$this->expectException(\RuntimeException::class);
+		$this->call($service, 'restoreMaskedReveals', [['bsn' => '*****6789'], new WriteTarget(uuid: 'u-1')]);
+	}//end testAnUnreadableStoredRowStopsTheWrite()
 
 	/**
 	 * A migration side whose register or schema does not resolve has no table.

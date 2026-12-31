@@ -49,15 +49,6 @@ use RuntimeException;
 #[UsesClass(\OCA\OpenRegister\Service\CauseFrame::class)]
 #[UsesClass(\OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindOptions::class)]
 #[UsesClass(\OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindTarget::class)]
-#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Contract\ObjectFindOptions::class)]
-#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Contract\BulkBatchDefaults::class)]
-#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Contract\BulkSaveOptions::class)]
-#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Contract\ObjectFindTarget::class)]
-#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Contract\ObjectSaveOptions::class)]
-#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Contract\ObjectSelection::class)]
-#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Contract\SaveActor::class)]
-#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Contract\SavePolicy::class)]
-#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Contract\SearchOptions::class)]
 #[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Service\Organisation\GraphTransferRequest::class)]
 class ObjectTransferControllerTest extends TestCase {
 
@@ -123,7 +114,7 @@ class ObjectTransferControllerTest extends TestCase {
 	public function testTheRootReadIsALookup(): void {
 		(new WriteCause())->reset();
 		$seen = [];
-		$objects = $this->createMock(originalClassName: ObjectOperationsInterface::class);
+		$objects = $this->createMock(type: ObjectOperationsInterface::class);
 		$objects->method('find')->willReturnCallback(
 			static function () use (&$seen): ObjectEntity {
 				$seen[] = (new WriteCause())->current()['cause'];
@@ -131,7 +122,7 @@ class ObjectTransferControllerTest extends TestCase {
 			}
 		);
 
-		$transfer = $this->createMock(originalClassName: ObjectGraphTransfer::class);
+		$transfer = $this->createMock(type: ObjectGraphTransfer::class);
 		$this->controller(body: ['targetOrganisation' => 'org-b'], objects: $objects, transfer: $transfer)
 			->preview('zaken', 'zaak', 'case-1');
 

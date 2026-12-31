@@ -42,7 +42,7 @@ class NominationDerivationTest extends TestCase {
 
 	protected function setUp(): void {
 		parent::setUp();
-		$this->retention = $this->getMockBuilder(RetentionService::class)
+		$this->retention = $this->getMockBuilder(className: RetentionService::class)
 			->disableOriginalConstructor()
 			->onlyMethods(['lookupSelectielijstEntry', 'calculateArchiveActionDate'])
 			->getMock();
@@ -74,14 +74,14 @@ class NominationDerivationTest extends TestCase {
 		$run     = $this->runFor(archive: ['classification' => '11.1']);
 		$derived = $this->derivation->derive(run: $run);
 
-		$this->assertSame(ArchivalNominationService::STATUS_NOMINATED, $derived['status']);
-		$this->assertSame(ArchivalNominationService::RULE_SELECTION_LIST, $derived['rule']);
-		$this->assertSame('vernietigen', $derived['appraisal']);
-		$this->assertSame('P10Y', $derived['period']);
-		$this->assertSame('2036-01-01', $derived['disposalDate']);
-		$this->assertSame('11.1', $derived['selectionListRow']);
-		$this->assertSame('Selectielijst 2020', $derived['source']);
-		$this->assertSame('11.1', $run->classification);
+		$this->assertSame(expected: ArchivalNominationService::STATUS_NOMINATED, actual: $derived['status']);
+		$this->assertSame(expected: ArchivalNominationService::RULE_SELECTION_LIST, actual: $derived['rule']);
+		$this->assertSame(expected: 'vernietigen', actual: $derived['appraisal']);
+		$this->assertSame(expected: 'P10Y', actual: $derived['period']);
+		$this->assertSame(expected: '2036-01-01', actual: $derived['disposalDate']);
+		$this->assertSame(expected: '11.1', actual: $derived['selectionListRow']);
+		$this->assertSame(expected: 'Selectielijst 2020', actual: $derived['source']);
+		$this->assertSame(expected: '11.1', actual: $run->classification);
 	}
 
 	public function testALocalOverrideTakesThePeriodFromTheSchemaDefault(): void {
@@ -92,9 +92,9 @@ class NominationDerivationTest extends TestCase {
 			run: $this->runFor(archive: ['classification' => '9.9', 'defaultNominatie' => 'vernietigen', 'defaultBewaartermijn' => 'P5Y', 'bewaartermijnOverride' => 'P1Y'])
 		);
 
-		$this->assertSame(ArchivalNominationService::RULE_LOCAL_OVERRIDE, $derived['rule']);
-		$this->assertSame('P1Y', $derived['period']);
-		$this->assertSame('vernietigen', $derived['appraisal']);
+		$this->assertSame(expected: ArchivalNominationService::RULE_LOCAL_OVERRIDE, actual: $derived['rule']);
+		$this->assertSame(expected: 'P1Y', actual: $derived['period']);
+		$this->assertSame(expected: 'vernietigen', actual: $derived['appraisal']);
 	}
 
 	public function testNoSourceAtAllIsUnnominatableAndSaysWhichCategory(): void {
@@ -102,8 +102,8 @@ class NominationDerivationTest extends TestCase {
 
 		$derived = $this->derivation->derive(run: $this->runFor(archive: ['classification' => '4.2']));
 
-		$this->assertSame(ArchivalNominationService::STATUS_UNNOMINATABLE, $derived['status']);
-		$this->assertStringContainsString('category 4.2', $derived['reason']);
+		$this->assertSame(expected: ArchivalNominationService::STATUS_UNNOMINATABLE, actual: $derived['status']);
+		$this->assertStringContainsString(needle: 'category 4.2', haystack: $derived['reason']);
 	}
 
 	public function testAPeriodThatCannotBeCountedIsUnnominatable(): void {
@@ -114,8 +114,8 @@ class NominationDerivationTest extends TestCase {
 			run: $this->runFor(archive: ['defaultNominatie' => 'vernietigen', 'defaultBewaartermijn' => 'P5Y'])
 		);
 
-		$this->assertSame(ArchivalNominationService::STATUS_UNNOMINATABLE, $derived['status']);
-		$this->assertStringContainsString('P5Y could not be counted', $derived['reason']);
+		$this->assertSame(expected: ArchivalNominationService::STATUS_UNNOMINATABLE, actual: $derived['status']);
+		$this->assertStringContainsString(needle: 'P5Y could not be counted', haystack: $derived['reason']);
 	}
 
 	public function testAnUnknownCategoryIsRefusedAndNullIsAccepted(): void {
@@ -123,7 +123,7 @@ class NominationDerivationTest extends TestCase {
 
 		$this->derivation->assertKnownCategory(classification: null);
 
-		$this->expectException(ValidationException::class);
+		$this->expectException(exception: ValidationException::class);
 		$this->derivation->assertKnownCategory(classification: '99.99');
 	}
 }

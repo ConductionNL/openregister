@@ -170,6 +170,8 @@ class ImportHandlerSeedDataGoldenTest extends TestCase {
 	 * @param string $name The case name.
 	 *
 	 * @return void
+	 *
+	 * @spec openspec/specs/import-resilient-per-entity-and-no-user-context/spec.md#scenario-a-bad-seed-schema-slug-skips-only-that-schemas-objects
 	 */
 	#[DataProvider('cases')]
 	public function testSeedDataMatchesGolden(string $name): void {

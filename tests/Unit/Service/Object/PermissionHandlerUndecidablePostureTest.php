@@ -42,6 +42,7 @@ use OCP\IGroupManager;
 use OCP\IUser;
 use OCP\IUserManager;
 use OCP\IUserSession;
+use PHPUnit\Framework\Attributes\UsesTrait;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\Attributes\DataProvider;
@@ -62,7 +63,7 @@ use OCA\OpenRegister\Service\Object\PermissionAsk;
 #[UsesClass(\OCA\OpenRegister\Db\Schema::class)]
 #[UsesClass(\OCA\OpenRegister\Event\CustomScopeEvaluatedEvent::class)]
 #[UsesClass(\OCA\OpenRegister\Event\CustomScopeEvaluatingEvent::class)]
-#[UsesClass(\OCA\OpenRegister\Event\EvaluatedSchemaActionAccessors::class)]
+#[UsesTrait(\OCA\OpenRegister\Event\EvaluatedSchemaActionAccessors::class)]
 #[UsesClass(\OCA\OpenRegister\Kernel\Contracts\ListQuery::class)]
 #[UsesClass(\OCA\OpenRegister\Service\AnonymousEvaluationContext::class)]
 #[UsesClass(\OCA\OpenRegister\Service\ConditionUserResolvers::class)]
@@ -276,6 +277,13 @@ final class PermissionHandlerUndecidablePostureTest extends TestCase {
 		$this->assertSame('Unable to resolve register for schema 41', $refusal['error'] ?? null, 'the refusal must name what was missing');
 	}//end testANonOpenSchemaRefusesWhenTheCascadeFails()
 
+	/**
+	 * A schema that says open grants an undecidable question and logs a warning naming the object and what was missing.
+	 *
+	 * @spec openspec/specs/object-access-contract/spec.md#scenario-a-schema-that-says-open-is-honoured-and-still-logged
+	 *
+	 * @return void
+	 */
 	public function testAnOpenSchemaGrantsWhenTheCascadeFailsAndNamesTheObjectAndWhatWasMissing(): void {
 		$verdict = $this->asks($this->handler(), self::schema(['onUndecidable' => 'open']), 'update');
 

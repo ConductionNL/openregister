@@ -11,6 +11,10 @@ declare(strict_types=1);
 
 namespace OCA\OpenRegister\Tests\Unit\Service;
 
+use OCA\OpenRegister\BackgroundJob\FlowCalendarWorker;
+use OCA\OpenRegister\BackgroundJob\FlowRunWorker;
+use OCA\OpenRegister\BackgroundJob\FlowScheduleWorker;
+use OCA\OpenRegister\BackgroundJob\FlowTimerWorker;
 use OCA\OpenRegister\BackgroundJob\ProcessesJobHandlesInterface;
 use OCA\OpenRegister\Db\Flow;
 use OCA\OpenRegister\Db\FlowRun;
@@ -70,7 +74,17 @@ final class ProcessPortConstantsTest extends TestCase {
 	 */
 	public function testObservedJobsThroughThePortAreTheEnqueuedBulkJob(): void {
 		$runs = (new ReflectionClass(OperationsRuns::class))->newInstanceWithoutConstructor();
-		$this->assertSame([ProcessesJobHandlesInterface::BULK_JOB_RUNNER], $runs->observedJobs());
+		$this->assertSame(
+			[
+				ProcessesJobHandlesInterface::BULK_JOB_RUNNER,
+				FlowRunWorker::class,
+				FlowScheduleWorker::class,
+				FlowTimerWorker::class,
+				FlowCalendarWorker::class,
+			],
+			$runs->observedJobs(),
+			'The bulk job runner and the four flow workers, whose runs are kept in the flow run history.'
+		);
 	}//end testObservedJobsThroughThePortAreTheEnqueuedBulkJob()
 
 	/**

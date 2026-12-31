@@ -152,7 +152,9 @@ final class PropertyDefaults {
 		$sentEmpty = array_merge(array_keys($data, null, true), array_keys($data, '', true));
 		$cleared   = [];
 		foreach ($declared as $key => $property) {
-			if (in_array($key, $sentEmpty, true) === true && self::isRequiredWithDefault(property: $property, listed: in_array($key, $required, true)) === true) {
+			if (in_array($key, $sentEmpty, true) === true
+				&& self::isRequiredWithDefault(property: $property, listed: in_array($key, $required, true)) === true
+			) {
 				$cleared[] = (string)$key;
 			}
 		}

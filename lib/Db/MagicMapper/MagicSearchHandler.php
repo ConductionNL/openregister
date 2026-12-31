@@ -280,6 +280,13 @@ class MagicSearchHandler implements MagicFacetQueryInterface {
 	private NestedPathFilter $nestedPaths;
 
 	/**
+	 * Writes filters and sorts on calculations that are not stored, at one current time per request.
+	 *
+	 * @var VirtualCalculationQuery|null
+	 */
+	private ?VirtualCalculationQuery $virtualCalculations = null;
+
+	/**
 	 * Constructor for MagicSearchHandler
 	 *
 	 * @param MagicSearchCore                $core                 The connection, logger and value converters
@@ -4943,6 +4950,18 @@ class MagicSearchHandler implements MagicFacetQueryInterface {
 	}//end refuseEncryptedFieldFilters()
 
 	/**
+	 * The writer of filters and sorts on calculations that are not stored, made once per request.
+	 *
+	 * @return VirtualCalculationQuery
+	 *
+	 * @spec openspec/specs/computed-fields/spec.md#requirement-read-time-evaluation
+	 */
+	private function virtualCalculations(): VirtualCalculationQuery {
+		$this->virtualCalculations ??= new VirtualCalculationQuery();
+		return $this->virtualCalculations;
+	}//end virtualCalculations()
+
+	/**
 	 * Apply every plain object-field filter on the QueryBuilder path
 	 *
 	 * @param ObjectFilterRun      $fields  The object-filter pass: filter pass, declared properties, platform.
@@ -4950,11 +4969,17 @@ class MagicSearchHandler implements MagicFacetQueryInterface {
 	 *
 	 * @return void
 	 *
+	 * @throws \OCA\OpenRegister\Service\Calculation\Query\UntranslatableCalculationException When a filter on a
+	 *                                                                                       virtual calculation has no query form.
 	 * @spec openspec/specs/zoeken-filteren/spec.md
 	 */
 	private function applyFieldFilters(ObjectFilterRun $fields, array $filters): void {
 		$qb = $fields->table->qb;
 		foreach ($filters as $field => $value) {
+			if ($this->virtualCalculations()->filter(fields: $fields, filter: [$field, $value]) === true) {
+				continue;
+			}
+
 			$filter = $fields->fieldFilter(field: $field);
 			if ($filter === null) {
 				$this->ignoreUndeclaredFieldFilter(qb: $qb, field: $field);
@@ -6762,6 +6787,8 @@ class MagicSearchHandler implements MagicFacetQueryInterface {
 	 * @return void
 	 *
 	 * @throws EncryptedFieldSortException When the order names an encrypted property.
+	 * @throws \OCA\OpenRegister\Service\Calculation\Query\UntranslatableCalculationException When the order names a
+	 *                                                                                       virtual calculation without a query form.
 	 *
 	 * @spec openspec/specs/register-i18n/spec.md#requirement-ordering-by-a-translatable-property-must-follow-the-value-a-person-sees
 	 * @spec openspec/specs/register-i18n/spec.md#requirement-ordering-by-a-text-property-must-ignore-case
@@ -6809,12 +6836,33 @@ class MagicSearchHandler implements MagicFacetQueryInterface {
 			return true;
 		}
 
-		if ($this->applyPropertyOrder(sort: $sort, term: $term) === true) {
+		if ($this->applyCalculationOrPropertyOrder(sort: $sort, term: $term) === true) {
 			return true;
 		}
 
 		return $this->applyReferenceOrder(sort: $sort, term: $term);
 	}//end applyFieldOrder()
+
+	/**
+	 * Order by a calculation that is not stored, through the dates it reads, or else by a schema property.
+	 *
+	 * @param SortRequest $sort The requested order.
+	 * @param FieldOrder  $term The field and its direction.
+	 *
+	 * @return bool Whether an order term was added
+	 *
+	 * @throws \OCA\OpenRegister\Service\Calculation\Query\UntranslatableCalculationException When the field is a
+	 *                                                                                       calculation without a query form.
+	 *
+	 * @spec openspec/specs/computed-fields/spec.md#requirement-read-time-evaluation
+	 */
+	private function applyCalculationOrPropertyOrder(SortRequest $sort, FieldOrder $term): bool {
+		if ($this->virtualCalculations()->order(properties: $sort->schema->getProperties(), term: $term) === true) {
+			return true;
+		}
+
+		return $this->applyPropertyOrder(sort: $sort, term: $term);
+	}//end applyCalculationOrPropertyOrder()
 
 	/**
 	 * Order by relevance when the search can score it; otherwise add nothing.

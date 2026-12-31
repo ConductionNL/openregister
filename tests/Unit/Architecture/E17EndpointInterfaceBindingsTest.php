@@ -32,12 +32,11 @@ use OCA\OpenRegister\Service\RecordTemplate\RecordTemplateService;
 use OCA\OpenRegister\Service\RecordTemplate\RecordTemplateStoreInterface;
 use OCA\OpenRegister\Service\Registry\RegistrySubscriptionLifecycleInterface;
 use OCA\OpenRegister\Service\Registry\RegistrySubscriptionService;
+use PHPUnit\Framework\Attributes\CoversNothing;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 
-/**
- * @coversNothing
- */
+#[CoversNothing]
 final class E17EndpointInterfaceBindingsTest extends TestCase {
 
 	/**
@@ -74,7 +73,7 @@ final class E17EndpointInterfaceBindingsTest extends TestCase {
 	 * @return void
 	 */
 	#[DataProvider('bindings')]
-	public function testTheClassImplementsTheInterface(string $interface, string $class): void {
+	public function testTheClassImplementsTheInterface(string $interface, string $class, string $registrar): void {
 		$this->assertTrue(interface_exists($interface), $interface . ' exists');
 		$this->assertTrue(is_subclass_of($class, $interface), $class . ' implements ' . $interface);
 	}//end testTheClassImplementsTheInterface()

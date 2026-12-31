@@ -72,7 +72,6 @@ use Psr\Log\LoggerInterface;
 #[UsesClass(\OCA\OpenRegister\Kernel\Contracts\Value\SavePolicy::class)]
 #[UsesClass(\OCA\OpenRegister\Service\Federation\ShareCrosses::class)]
 #[UsesClass(\OCA\OpenRegister\Service\Federation\ShareLifetime::class)]
-#[UsesClass(\OCA\OpenRegister\Contract\ObjectFindOptions::class)]
 #[UsesClass(\OCA\OpenRegister\Service\Federation\FederationShareRules::class)]
 #[UsesClass(\OCA\OpenRegister\Service\Federation\FederationShareRuntime::class)]
 #[UsesClass(\OCA\OpenRegister\Contract\BulkBatchDefaults::class)]

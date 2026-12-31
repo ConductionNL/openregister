@@ -52,7 +52,7 @@ final class FlowRunRowWritesTest extends TestCase {
 	private function writes(int $affected=1): FlowRunRowWrites {
 		$this->queryLog     = [];
 		$this->affectedRows = $affected;
-		$db = $this->createMock(IDBConnection::class);
+		$db = $this->createMock(type: IDBConnection::class);
 		$db->method('getQueryBuilder')->willReturnCallback(fn (): IQueryBuilder => $this->recordingBuilder());
 
 		return new FlowRunRowWrites(db: $db, table: 'openregister_flow_runs', conditions: new FlowRunConditions());
@@ -64,14 +64,14 @@ final class FlowRunRowWritesTest extends TestCase {
 	 * @return void
 	 */
 	public function testTouchMovesOnlyARunningRun(): void {
-		$this->assertTrue($this->writes()->touch(uuid: 'u1', when: new DateTime('2026-01-01')));
-		$this->assertContains('#1 update(openregister_flow_runs, NULL)', $this->queryLog);
-		$this->assertContains('#1 set(updated, :p1)', $this->queryLog);
-		$this->assertContains('#1 param :p2 = u1, 2', $this->queryLog);
-		$this->assertContains('#1 param :p3 = running, 2', $this->queryLog);
-		$this->assertContains('#1 andWhere(eq(status, :p3, NULL))', $this->queryLog);
+		$this->assertTrue(condition: $this->writes()->touch(uuid: 'u1', when: new DateTime('2026-01-01')));
+		$this->assertContains(needle: '#1 update(openregister_flow_runs, NULL)', haystack: $this->queryLog);
+		$this->assertContains(needle: '#1 set(updated, :p1)', haystack: $this->queryLog);
+		$this->assertContains(needle: '#1 param :p2 = u1, 2', haystack: $this->queryLog);
+		$this->assertContains(needle: '#1 param :p3 = running, 2', haystack: $this->queryLog);
+		$this->assertContains(needle: '#1 andWhere(eq(status, :p3, NULL))', haystack: $this->queryLog);
 
-		$this->assertFalse($this->writes(affected: 0)->touch(uuid: 'u1', when: new DateTime('2026-01-01')));
+		$this->assertFalse(condition: $this->writes(affected: 0)->touch(uuid: 'u1', when: new DateTime('2026-01-01')));
 	}//end testTouchMovesOnlyARunningRun()
 
 	/**
@@ -80,8 +80,8 @@ final class FlowRunRowWritesTest extends TestCase {
 	 * @return void
 	 */
 	public function testAnEmptyUuidNeverQueries(): void {
-		$this->assertFalse($this->writes()->touch(uuid: '', when: new DateTime('2026-01-01')));
-		$this->assertSame([], $this->queryLog);
+		$this->assertFalse(condition: $this->writes()->touch(uuid: '', when: new DateTime('2026-01-01')));
+		$this->assertSame(expected: [], actual: $this->queryLog);
 	}//end testAnEmptyUuidNeverQueries()
 
 	/**
@@ -94,16 +94,16 @@ final class FlowRunRowWritesTest extends TestCase {
 		$run->setId(7);
 		$run->setSubjects(['object' => 'abc']);
 
-		$this->assertTrue($this->writes()->writeSubjects(run: $run));
-		$this->assertContains('#1 param :p1 = {"object":"abc"}, 2', $this->queryLog);
-		$this->assertContains('#1 set(subjects, :p1)', $this->queryLog);
-		$this->assertContains('#1 param :p2 = 7, 1', $this->queryLog);
-		$this->assertCount(1, preg_grep('/ set\(/', $this->queryLog));
+		$this->assertTrue(condition: $this->writes()->writeSubjects(run: $run));
+		$this->assertContains(needle: '#1 param :p1 = {"object":"abc"}, 2', haystack: $this->queryLog);
+		$this->assertContains(needle: '#1 set(subjects, :p1)', haystack: $this->queryLog);
+		$this->assertContains(needle: '#1 param :p2 = 7, 1', haystack: $this->queryLog);
+		$this->assertCount(expectedCount: 1, haystack: preg_grep('/ set\(/', $this->queryLog));
 
 		$bare = new FlowRun();
 		$bare->setId(8);
 		$this->writes()->writeSubjects(run: $bare);
-		$this->assertNotEmpty(preg_grep('/ param :p[0-9]+ = NULL, 2$/', $this->queryLog), 'no subjects write null');
+		$this->assertNotEmpty(actual: preg_grep('/ param :p[0-9]+ = NULL, 2$/', $this->queryLog), message: 'no subjects write null');
 	}//end testWriteSubjectsWritesOnlyThatColumn()
 
 	/**
@@ -112,10 +112,10 @@ final class FlowRunRowWritesTest extends TestCase {
 	 * @return void
 	 */
 	public function testPruneDeletesOnlyOldTerminalRuns(): void {
-		$this->assertSame(4, $this->writes(affected: 4)->pruneBefore(before: new DateTime('2026-01-01')));
-		$this->assertContains('#1 delete(openregister_flow_runs, NULL)', $this->queryLog);
-		$this->assertContains('#1 param :p1 = ["completed","stopped","dead_letter","failed"], 102', $this->queryLog);
-		$this->assertContains('#1 andWhere(lt(updated, :p2, NULL))', $this->queryLog);
+		$this->assertSame(expected: 4, actual: $this->writes(affected: 4)->pruneBefore(before: new DateTime('2026-01-01')));
+		$this->assertContains(needle: '#1 delete(openregister_flow_runs, NULL)', haystack: $this->queryLog);
+		$this->assertContains(needle: '#1 param :p1 = ["completed","stopped","dead_letter","failed"], 102', haystack: $this->queryLog);
+		$this->assertContains(needle: '#1 andWhere(lt(updated, :p2, NULL))', haystack: $this->queryLog);
 	}//end testPruneDeletesOnlyOldTerminalRuns()
 
 	/**
@@ -124,11 +124,11 @@ final class FlowRunRowWritesTest extends TestCase {
 	 * @return void
 	 */
 	public function testPinTouchesOnlyUnversionedActiveRunsOfTheFlow(): void {
-		$this->assertSame(2, $this->writes(affected: 2)->pinUnversionedActive(flowUuid: 'f1', version: 3));
-		$this->assertContains('#1 param :p1 = 3, 1', $this->queryLog);
-		$this->assertContains('#1 set(flow_version, :p1)', $this->queryLog);
-		$this->assertContains('#1 where(eq(flow_id, :p2, NULL))', $this->queryLog);
-		$this->assertNotEmpty(preg_grep('/isNull\(flow_version/', $this->queryLog));
-		$this->assertNotEmpty(preg_grep('/in\(status, :p3/', $this->queryLog));
+		$this->assertSame(expected: 2, actual: $this->writes(affected: 2)->pinUnversionedActive(flowUuid: 'f1', version: 3));
+		$this->assertContains(needle: '#1 param :p1 = 3, 1', haystack: $this->queryLog);
+		$this->assertContains(needle: '#1 set(flow_version, :p1)', haystack: $this->queryLog);
+		$this->assertContains(needle: '#1 where(eq(flow_id, :p2, NULL))', haystack: $this->queryLog);
+		$this->assertNotEmpty(actual: preg_grep('/isNull\(flow_version/', $this->queryLog));
+		$this->assertNotEmpty(actual: preg_grep('/in\(status, :p3/', $this->queryLog));
 	}//end testPinTouchesOnlyUnversionedActiveRunsOfTheFlow()
 }//end class

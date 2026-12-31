@@ -24,11 +24,10 @@ namespace OCA\OpenRegister\Tests\Unit\Service\Dmn\Interchange;
 // phpcs:disable CustomSniffs.Functions.NamedParameters.RequireNamedParameters -- PHPUnit positional assertions.
 
 use OCA\OpenRegister\Service\Dmn\Interchange\DmnRuleDraft;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 
-/**
- * @covers \OCA\OpenRegister\Service\Dmn\Interchange\DmnRuleDraft
- */
+#[CoversClass(\OCA\OpenRegister\Service\Dmn\Interchange\DmnRuleDraft::class)]
 class DmnRuleDraftTest extends TestCase {
 
 	public function testAnEmptyRuleHasItsIdAndNoCellsAndNoDescription(): void {

@@ -39,8 +39,8 @@ class NotificationPreferenceKeysTest extends TestCase {
 	public function testAGlobalUserOverrideKeepsItsOriginalKey(): void {
 		$keys = new NotificationPreferenceKeys();
 
-		$this->assertSame('notification_pref/zaak/termijn', $keys->userKeyFor(address: new PreferenceAddress(schemaSlug: 'zaak', notificationKey: 'termijn')));
-		$this->assertSame($keys->configKey(schemaSlug: 'zaak', notificationKey: 'termijn'), $keys->userKeyFor(address: new PreferenceAddress(schemaSlug: 'zaak', notificationKey: 'termijn')));
+		$this->assertSame(expected: 'notification_pref/zaak/termijn', actual: $keys->userKeyFor(address: new PreferenceAddress(schemaSlug: 'zaak', notificationKey: 'termijn')));
+		$this->assertSame(expected: $keys->configKey(schemaSlug: 'zaak', notificationKey: 'termijn'), actual: $keys->userKeyFor(address: new PreferenceAddress(schemaSlug: 'zaak', notificationKey: 'termijn')));
 	}//end testAGlobalUserOverrideKeepsItsOriginalKey()
 
 	/**
@@ -51,7 +51,7 @@ class NotificationPreferenceKeysTest extends TestCase {
 	public function testAScopedUserOverrideUsesTheScopedKey(): void {
 		$address = new PreferenceAddress(schemaSlug: 'zaak', notificationKey: 'termijn', scope: 'register:1');
 
-		$this->assertSame('notif_pref_s/register:1/zaak/termijn', (new NotificationPreferenceKeys())->userKeyFor(address: $address));
+		$this->assertSame(expected: 'notif_pref_s/register:1/zaak/termijn', actual: (new NotificationPreferenceKeys())->userKeyFor(address: $address));
 	}//end testAScopedUserOverrideUsesTheScopedKey()
 
 	/**
@@ -62,8 +62,8 @@ class NotificationPreferenceKeysTest extends TestCase {
 	public function testAGroupDefaultCarriesTheGroup(): void {
 		$keys = new NotificationPreferenceKeys();
 
-		$this->assertSame('notif_grp_pref/staff/schema:2/zaak/termijn', $keys->groupKeyFor(groupId: 'staff', address: new PreferenceAddress(schemaSlug: 'zaak', notificationKey: 'termijn', scope: 'schema:2')));
-		$this->assertStringStartsWith('notif_grp_pref/staff/', $keys->groupKeyFor(groupId: 'staff', address: new PreferenceAddress(schemaSlug: 'zaak', notificationKey: 'termijn')));
+		$this->assertSame(expected: 'notif_grp_pref/staff/schema:2/zaak/termijn', actual: $keys->groupKeyFor(groupId: 'staff', address: new PreferenceAddress(schemaSlug: 'zaak', notificationKey: 'termijn', scope: 'schema:2')));
+		$this->assertStringStartsWith(prefix: 'notif_grp_pref/staff/', string: $keys->groupKeyFor(groupId: 'staff', address: new PreferenceAddress(schemaSlug: 'zaak', notificationKey: 'termijn')));
 	}//end testAGroupDefaultCarriesTheGroup()
 
 	/**
@@ -76,8 +76,8 @@ class NotificationPreferenceKeysTest extends TestCase {
 		$long = str_repeat('s', 60);
 
 		$first = $keys->configKey(schemaSlug: $long, notificationKey: 'assigned');
-		$this->assertSame(64, strlen($first));
-		$this->assertSame($first, $keys->configKey(schemaSlug: $long, notificationKey: 'assigned'));
-		$this->assertNotSame($first, $keys->configKey(schemaSlug: $long, notificationKey: 'assigned-to-you'));
+		$this->assertSame(expected: 64, actual: strlen($first));
+		$this->assertSame(expected: $first, actual: $keys->configKey(schemaSlug: $long, notificationKey: 'assigned'));
+		$this->assertNotSame(expected: $first, actual: $keys->configKey(schemaSlug: $long, notificationKey: 'assigned-to-you'));
 	}//end testALongKeyIsCompressedStably()
 }//end class

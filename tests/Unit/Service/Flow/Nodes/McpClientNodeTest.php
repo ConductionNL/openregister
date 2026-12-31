@@ -193,6 +193,13 @@ class McpClientNodeTest extends TestCase {
 		$this->assertSame(['item' => 1], $out[1][FlowItems::PAIRED_ITEM]);
 	}//end testEachItemCallsTheToolWithItsOwnArgumentsAndCarriesTheAnswer()
 
+	/**
+	 * The step names its credential by id only; the call carries that id and the run's credential identity, and the broker resolves it.
+	 *
+	 * @spec openspec/specs/flow-mcp/spec.md#scenario-the-credential-never-appears-in-the-flow
+	 *
+	 * @return void
+	 */
 	public function testTheCredentialResolvesAsTheRunsCredentialIdentity(): void {
 		$this->caller->expects($this->once())->method('callTool')->with(
 			$this->callTo(url: 'https://mcp.example.org/mcp', toolName: 'lookup', credentialId: 'cred-1', actingUserId: 'owner-uid')

@@ -33,7 +33,7 @@ final class PersonValueQueryTest extends TestCase {
 		$who   = new PersonMatch(field: 'uid', userId: 'ines');
 		$query = new PersonValueQuery(property: 'department', who: $who);
 
-		self::assertSame('department', $query->property);
-		self::assertSame($who, $query->who);
+		self::assertSame(expected: 'department', actual: $query->property);
+		self::assertSame(expected: $who, actual: $query->who);
 	}//end testItCarriesThePropertyAndTheMatchAsGiven()
 }//end class
