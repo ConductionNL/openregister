@@ -2317,3 +2317,5 @@ pat-check jc as=juanclaude-conduction expected=juanclaude-conduction pat=present
 2026-12-31T19:40:42Z jc-3 start pat-check jc as=juanclaude-conduction expected=juanclaude-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL config skill:yes reviewskill:yes
 2026-12-31T19:47:33Z jc-3 run-end 10m reason:other: auto mode refused review-queue post (APPROVE dossiq#11170, hand-written marker line); unclaimed stories:none
 2026-12-31T20:08:05Z jc-7 start pat-check jc as=juanclaude-conduction expected=juanclaude-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL config skill:yes reviewskill:yes
+2026-12-31T20:48:13Z jc-7 end ConductionNL/openregister#21072 conflict resolved and component files regenerated, FIXED; approved openregister#23256; CHANGES on decidiq#3674 (stored links refused under a web root); pcov survey slice for openregister#23052
+- 2026-12-31T20:48:13Z jc-7 run-end 43m reason:other: 45 minutes used stories:ConductionNL/openregister#21072,ConductionNL/openregister#23256,ConductionNL/decidiq#3674,ConductionNL/openregister#23052
