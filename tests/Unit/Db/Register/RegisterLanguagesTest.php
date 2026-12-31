@@ -62,6 +62,8 @@ class RegisterLanguagesTest extends TestCase {
 	/**
 	 * Reordering the languages of a register moves the default to the new first one.
 	 *
+	 * @return void
+	 *
 	 * @spec openspec/specs/register-i18n/spec.md#scenario-reorder-languages-to-change-default
 	 */
 	public function testReorderingTheLanguagesChangesTheDefault(): void {
