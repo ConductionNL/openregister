@@ -401,6 +401,7 @@ class DbalObjectSourceProvider implements WritableObjectSourceProvider {
 				return null;
 			}
 
+			$this->logger->warning('[ObjectSource:dbal-source] connection unavailable for list: '.$e->getMessage());
 			throw new DbalObjectSourceException('The external database is unreachable.', 503, $e);
 		}
 	}//end connectForList()

@@ -23,7 +23,6 @@ use PHPUnit\Framework\TestCase;
 /**
  * Created once with the register's columns and lookup indexes; left alone when present.
  *
- * @covers \OCA\OpenRegister\Migration\Version1Date20260430160000
  */
 class Version1Date20260430160000Test extends TestCase {
 	use SchemaTableMockTrait;

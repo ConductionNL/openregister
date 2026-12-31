@@ -24,14 +24,13 @@ namespace OCA\OpenRegister\Tests\Unit\Architecture;
 
 use OCA\OpenRegister\Service\Oas\OasValidationReport;
 use OCA\OpenRegister\Service\Oas\OasValidationReportInterface;
+use PHPUnit\Framework\Attributes\CoversNothing;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 use RecursiveDirectoryIterator;
 use RecursiveIteratorIterator;
 
-/**
- * @coversNothing
- */
+#[CoversNothing]
 final class K19OasInterfaceBindingsTest extends TestCase {
 
 	/**

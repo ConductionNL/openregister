@@ -52,6 +52,8 @@ use PHPUnit\Framework\TestCase;
 #[UsesClass(\OCA\OpenRegister\Exception\HookStoppedException::class)]
 #[UsesClass(\OCA\OpenRegister\Controller\ObjectsController::class)]
 #[UsesClass(\OCA\OpenRegister\AppInfo\ClassAliasMap::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Db\Schema\SchemaHydrateInput::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Service\Schemas\UniqueConstraintDeclarations::class)]
 final class IdentityGuardListenerTest extends TestCase {
 
 	private function listener(bool $withIdentity = true): IdentityGuardListener {

@@ -27,6 +27,7 @@ use OCA\OpenRegister\Controller\Support\ArchivalNominationDesk;
 use OCA\OpenRegister\Controller\Support\ControllerSession;
 use OCA\OpenRegister\Kernel\Contracts\AppIdentity;
 use OCA\OpenRegister\Service\Archival\ArchivalNominationServiceInterface;
+use OCA\OpenRegister\Service\Archival\ArchivistRole;
 use OCA\OpenRegister\Service\Archival\RecordCategoryWrite;
 use OCP\AppFramework\Controller;
 use OCP\AppFramework\Http;
@@ -48,12 +49,6 @@ use Throwable;
  * @spec openspec/specs/archival-destruction-workflow/spec.md
  */
 class ArchivalClassificationController extends Controller {
-	/**
-	 * The group whose members may set a category, besides administrators.
-	 *
-	 * @var string
-	 */
-	private const ARCHIVIST_GROUP = 'archivaris';
 
 	/**
 	 * Stores a category as the record's classification assignment.
@@ -169,7 +164,7 @@ class ArchivalClassificationController extends Controller {
 		}
 
 		$uid = $user->getUID();
-		if ($this->session->groupManager->isInGroup($uid, self::ARCHIVIST_GROUP) === false && $this->session->groupManager->isAdmin($uid) === false) {
+		if ((new ArchivistRole(groupManager: $this->session->groupManager))->isArchivistOrAdmin(uid: $uid) === false) {
 			return $this->answer(error: 'Onvoldoende rechten: archivaris rol is vereist', status: Http::STATUS_FORBIDDEN);
 		}
 
