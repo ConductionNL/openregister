@@ -26,6 +26,7 @@ use OCA\OpenRegister\Db\Schema;
 use OCA\OpenRegister\Service\Object\SaveObject;
 use OCA\OpenRegister\Service\Object\SaveObject\ObjectSaveCall;
 use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use ReflectionMethod;
 
@@ -33,6 +34,10 @@ use ReflectionMethod;
  * Tests SaveObject::knownStoredObject through its two scope helpers.
  */
 #[CoversClass(SaveObject::class)]
+#[UsesClass(ObjectEntity::class)]
+#[UsesClass(Register::class)]
+#[UsesClass(Schema::class)]
+#[UsesClass(ObjectSaveCall::class)]
 class SaveObjectKnownStoredObjectTest extends TestCase {
 
 	/**
