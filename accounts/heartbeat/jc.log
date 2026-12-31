@@ -2288,3 +2288,8 @@ pat-check jc as=juanclaude-conduction expected=juanclaude-conduction pat=present
 - 2026-12-31T17:34:52Z jc-6 end: reviewed 17 PRs (all APPROVE: decidiq#3554 #3552 #3656 #11164 #11166 #11167, workspace-demo#448, openregister#23190 #23191 #23193 #23197, nextcloud-vue#3873 #3888, learniq#4553 #4564, portaliq#6031, hermiq#3261, pipelinq#6770); pushed dossiq#11162 follow-up fixes
 - 2026-12-31T17:34:52Z jc-6 run-end 34m reason:other: review queue emptied (remaining PRs held by siblings or authored by my own account), no unclaimed buildable story fit the time left stories:ConductionNL/dossiq#11162
 - 2026-12-31T17:57:40Z jc-5 start pat-check jc as=juanclaude-conduction pat=present graphql=blocked write=WRITE config skill:yes reviewskill:yes
+- 2026-12-31T18:02:44Z jc-6 start pat-check jc as=juanclaude-conduction pat=present graphql=blocked write=WRITE config skill:yes reviewskill:yes
+- 2026-12-31T18:26:26Z jc-6 end ConductionNL/openregister#23052 part 9 pushed d724985c (3 more test files fixed)
+- 2026-12-31T18:26:26Z jc-6 run-end 30m reason:other: review queue held by a sibling; one coverage-target slice pushed, Configuration/Archival/Object surveys still open stories:ConductionNL/openregister#23052
+2026-12-31T18:09:12Z jc-7 start pat-check jc as=juanclaude-conduction expected=juanclaude-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL config skill:yes reviewskill:yes
+2026-12-31T18:16:23Z jc-8 start pat-check jc as=juanclaude-conduction expected=juanclaude-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL config skill:yes reviewskill:yes
