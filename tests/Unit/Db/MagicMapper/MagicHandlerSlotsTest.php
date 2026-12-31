@@ -35,7 +35,6 @@ use ReflectionProperty;
  * helper reaches a slot and a plain mapper field alike.
  */
 #[CoversClass(\OCA\OpenRegister\Db\MagicMapper\MagicHandlerSlots::class)]
-#[CoversClass(\OCA\OpenRegister\Tests\Unit\Db\MagicMapper\Support\MagicMapperFields::class)]
 class MagicHandlerSlotsTest extends TestCase {
 
 	/**
