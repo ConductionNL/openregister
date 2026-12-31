@@ -20,17 +20,14 @@ declare(strict_types=1);
 
 namespace OCA\OpenRegister\Tests\Unit\Service;
 
-use OCA\OpenRegister\AppInfo\ClassAliasMap;
 use OCA\OpenRegister\Kernel\Contracts\Core\SharedMasterDataServiceInterface;
 use OCA\OpenRegister\Service\CoreServiceBindings;
 use OCA\OpenRegister\Service\SharedMasterDataService;
 use PHPUnit\Framework\Attributes\CoversNothing;
-use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use ReflectionClass;
 
 #[CoversNothing]
-#[UsesClass(ClassAliasMap::class)]
 class SharedMasterDataServiceContractTest extends TestCase {
 
 	/**
