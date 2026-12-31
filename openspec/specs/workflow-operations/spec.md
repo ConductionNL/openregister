@@ -175,6 +175,7 @@ The system MUST support configurable multi-step approval workflows where objects
 - WHEN the afdelingshoofd approves step 2
 - THEN the object's status MUST be set to the final `statusOnApprove` (e.g., `"goedgekeurd"`)
 - AND no further steps exist -- the chain is complete
+- @e2e exclude a service decision with no screen of its own; covered by tests/Unit/Service/Task/TaskSequenceCloserTest.php::testCompleteSequenceUsesTheSnapshotStatusOnApprove (phpunit; completing the last position closes the sequence as completed with the position's `statusOnApprove` "goedgekeurd" as its outcome, and announces it in a `TaskSequenceCompletedEvent`)
 
 #### Scenario: List objects in approval chain with progress
 @e2e exclude an HTTP contract with no screen of its own; Playwright tests the UI only, the API check is Newman's job
