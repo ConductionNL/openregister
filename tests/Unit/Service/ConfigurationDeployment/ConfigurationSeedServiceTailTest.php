@@ -29,6 +29,7 @@ use OCA\OpenRegister\Service\ConfigurationDeployment\SeedActionProviderInterface
 use OCA\OpenRegister\Service\ConfigurationDeployment\SeedActionProviderRegistry;
 use OCP\EventDispatcher\IEventDispatcher;
 use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesTrait;
 use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 
@@ -39,7 +40,7 @@ use PHPUnit\Framework\TestCase;
 #[UsesClass(\OCA\OpenRegister\Db\ConfigurationDraft::class)]
 #[UsesClass(\OCA\OpenRegister\Db\ConfigurationDraftSet::class)]
 #[UsesClass(\OCA\OpenRegister\Db\TypedFieldsJson::class)]
-#[UsesClass(\OCA\OpenRegister\Db\TypedFieldsJsonTrait::class)]
+#[UsesTrait(\OCA\OpenRegister\Db\TypedFieldsJsonTrait::class)]
 #[UsesClass(\OCA\OpenRegister\Service\ConfigurationDeployment\ConfigurationAddress::class)]
 #[UsesClass(\OCA\OpenRegister\Service\ConfigurationDeployment\ConfigurationDraftTarget::class)]
 #[UsesClass(\OCA\OpenRegister\Service\ConfigurationDeployment\ConfigurationSnapshot::class)]

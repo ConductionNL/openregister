@@ -46,7 +46,6 @@ use RuntimeException;
 #[UsesClass(\OCA\OpenRegister\Notifications\Service\Notification\MailContent::class)]
 #[UsesClass(\OCA\OpenRegister\Kernel\Contracts\MailObjectBinding::class)]
 #[UsesClass(\OCA\OpenRegister\Db\EmailLink::class)]
-#[UsesClass(\OCA\OpenRegister\Db\EmailLink\EmailLinkFieldTypes::class)]
 #[UsesClass(\OCA\OpenRegister\Db\RfcMessageIdColumn::class)]
 class EmailSenderOutboundLinkTest extends TestCase {
 
