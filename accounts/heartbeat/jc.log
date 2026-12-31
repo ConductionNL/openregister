@@ -1954,3 +1954,4 @@ pat-check jc as=juanclaude-conduction expected=juanclaude-conduction pat=present
 2026-12-31T01:24:56Z jc-1 start pat-check jc as=juanclaude-conduction expected=juanclaude-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
 2026-12-31T01:32:40Z jc-2 start
 2026-12-31T01:32:40Z jc-2 pat-check jc as=juanclaude-conduction expected=juanclaude-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+2026-12-31T01:54:33Z jc-2 end ConductionNL/thematiq#3757 slice: admin-settings panel absent when disabled, PR thematiq#4437; reviews: shillinq#5254, launchpad#5328, thematiq#4435, integriq#6086, openregister#22887 approve
