@@ -1360,3 +1360,5 @@ pat-check ag as=algorithm-conduction expected=algorithm-conduction pat=present s
 2026-12-31T09:57:15Z ag-6 start
 pat-check ag as=algorithm-conduction expected=algorithm-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
 - 2026-12-31T10:04:39Z ag-7 start pat-check ag as=algorithm-conduction expected=algorithm-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+- 2026-12-31T10:47:10Z ag-7 end ConductionNL/shillinq#5113 slices #5369 and #5370 (compliance-deadline-calendar); nextcloud-vue#3874 leave-view fallback pushed (3143bdb7); reviews: openregister#22803, nextcloud-vue#3846, hermiq#3222, learniq#4518, #4521, #4523
+- 2026-12-31T10:47:10Z ag-7 run-end 43m reason:other: 45-minute run used stories:ConductionNL/nextcloud-vue#3874,ConductionNL/shillinq#5113
