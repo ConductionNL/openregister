@@ -2148,4 +2148,6 @@ pat-check jc as=juanclaude-conduction expected=juanclaude-conduction pat=present
 - 2026-12-31T09:51:22Z jc-7 run-end 45m reason:other: time used stories:ConductionNL/openregister#23052
 2026-12-31T09:55:49Z jc-5 start
 pat-check jc as=juanclaude-conduction expected=juanclaude-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+2026-12-31T10:04:19Z jc-5 end ConductionNL/openregister#23023 progress comment posted, claim released; hermiq#3221 promotion skipped (phpmd, format and schema-l10n red)
+- 2026-12-31T10:04:19Z jc-5 run-end 28m reason:other: review queue held one red promotion; thematiq coverage slices found already covered; openproject-thematiq stories outside this session's repo scope stories:ConductionNL/openregister#23023
 - 2026-12-31T10:00:24Z jc-1 run-end 36m reason:other: queue had two reviews, then coverage slices on thematiq#3757 until the budget; 21 PRs opened stories:ConductionNL/thematiq#3757
