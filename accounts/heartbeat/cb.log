@@ -2119,3 +2119,4 @@ pat-check cb as=clydebarcode-conduction expected=clydebarcode-conduction pat=pre
 2026-12-31T12:45:17Z cb-2 start pat-check cb as=clydebarcode-conduction expected=clydebarcode-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL config skill:yes reviewskill:yes
 - 2026-12-31T12:55:30Z cb-2 end ConductionNL/shillinq#5115 slice inventory-multi-warehouse not built, named; no PR
 - 2026-12-31T12:55:30Z cb-2 run-end 34m reason:other: review queue held by siblings, one coverage slice found not built, no code produced stories:ConductionNL/shillinq#5115
+2026-12-31T12:52:08Z cb-3 start pat-check cb as=clydebarcode-conduction verdict=NO-GRAPHQL config skill:yes reviewskill:yes
