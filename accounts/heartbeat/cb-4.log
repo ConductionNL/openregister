@@ -327,3 +327,6 @@ pat-check cb as=clydebarcode-conduction expected=clydebarcode-conduction pat=pre
 2026-12-31T16:59:06Z cb-4 start pat-check cb as=clydebarcode-conduction verdict=NO-GRAPHQL config skill:yes reviewskill:no
 2026-12-31T17:19:33Z cb-4 review openregister#23185 APPROVE (promo, 1 bot commit); portaliq#6062 CHANGES; openregister#21706 CHANGES (empty after merge main); nextcloud-vue#3791 APPROVE refused by auto mode, unclaimed
 - 2026-12-31T17:19:33Z cb-4 run-end 21m reason:other: auto mode refused the nextcloud-vue#3791 APPROVE post (marker line typed by hand, Skill tool gave no marker); review unclaimed, not retried stories:none
+2026-12-31T17:59:39Z cb-4 start pat-check cb as=clydebarcode-conduction expected=clydebarcode-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL config skill:yes reviewskill:no
+- 2026-12-31T18:31:25Z cb-4 end openregister#21072,thematiq#4619,nextcloud-vue#3854,humaniq#2230,portaliq#6064,portaliq#6065 reviews/conflict fixes posted; pipelinq#6772 unclaimed (approve refused by safety check, diff not read in full); nextcloud-vue#3891 already built by #3892
+- 2026-12-31T18:31:25Z cb-4 run-end 34m reason:other: tool refusals (pushes to a PR branch and one approve were refused by auto mode) stories:ConductionNL/nextcloud-vue#3891
