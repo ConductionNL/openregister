@@ -109,6 +109,7 @@ Every function an app contributes through `RegisterMappingFunctionsEvent` SHALL 
 #### Scenario: Existing registrations keep working
 - **WHEN** an app calls `registerFunction()` without an owner, with a callable in `OCA\Integriq\`
 - **THEN** the function is registered under owner `integriq` and mappings call it by its existing name.
+- @e2e exclude a registration contract with no screen of its own; asserted by phpunit:Service\MappingFunctionOwnerScenariosTest::testAnUnownedRegistrationIsOwnedByItsNamespaceAndStillCallable (a function registered without an owner from `OCA\Integriq\` is owned by `integriq` and a mapping still calls it by its name, with no clash warning)
 
 ### Requirement: A rule value is looked up as an input path only when it can be one
 
