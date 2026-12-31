@@ -156,6 +156,24 @@ final class GitHubRepoReaderTest extends TestCase {
 		self::assertNull($reader->file(read: GitHubRepoRead::of(repo: 'acme/skill'), path: ''));
 	}
 
+	public function testAnUnreadableFileCountsTowardNeitherBoundAndAnEmptyOrExactlyFittingFileIsKept(): void {
+		$tree   = (string)json_encode(['tree' => [['type' => 'blob', 'path' => 'a-gone.md'], ['type' => 'blob', 'path' => 'b-empty.md'], ['type' => 'blob', 'path' => 'c.md']]]);
+		$reader = $this->reader(anonymous: [
+			'https://api.github.com/repos/acme/skill/tarball/HEAD' => [404, ''],
+			'https://api.github.com/repos/acme/skill/git/trees/HEAD?recursive=1' => [200, $tree],
+			'https://api.github.com/repos/acme/skill/contents/a-gone.md' => [404, ''],
+			'https://api.github.com/repos/acme/skill/contents/b-empty.md' => [200, (string)json_encode(['content' => ''])],
+			'https://api.github.com/repos/acme/skill/contents/c.md' => [200, (string)json_encode(['content' => base64_encode('CCCC')])],
+		]);
+
+		$answer = $reader->files(
+			read: GitHubRepoRead::of(repo: 'acme/skill'),
+			selection: new GitHubFileSelection(paths: [], budget: new GitHubFileBudget(maxBytes: 4, maxFiles: 2))
+		);
+
+		self::assertSame(['files' => ['b-empty.md' => '', 'c.md' => 'CCCC'], 'truncated' => false, 'source' => 'tree'], $answer);
+	}
+
 	public function testAnUnreadableRepositoryAnswersNoFiles(): void {
 		$reader = $this->reader(anonymous: []);
 

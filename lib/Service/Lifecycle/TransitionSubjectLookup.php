@@ -67,6 +67,11 @@ final class TransitionSubjectLookup {
 	 * endpoint hides. The `update` denial on an object the caller CAN see stays
 	 * a 403 in {@see TransitionEngine::resolveTransitionSubject()}.
 	 *
+	 * The not-found exception is a distinct type, still a RuntimeException: the
+	 * write endpoint has to tell "this object is gone" (404) apart from "this
+	 * move was refused" (422) and "the provider broke" (502), and those first
+	 * two shared a status code until this type existed.
+	 *
 	 * @param string $objectId Object id/uuid/slug.
 	 * @param bool $asSystem True on the system path: read without RBAC and the organisation filter.
 	 *
@@ -91,10 +96,6 @@ final class TransitionSubjectLookup {
 		}
 
 		if ($object === null) {
-			// A distinct type, still a RuntimeException: the write endpoint has
-			// to tell "this object is gone" (404) apart from "this move was
-			// refused" (422) and "the provider broke" (502), and those first two
-			// shared a status code until this type existed.
 			throw new LifecycleSubjectNotFoundException(message: $notFound);
 		}
 

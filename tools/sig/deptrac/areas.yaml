@@ -474,7 +474,7 @@ deptrac:
         - type: directory
           value: 'lib/Command/Support/PurgeSwitches[.]php$'
         - type: directory
-          value: 'lib/Controller/(AccessLinkController|AccessLinkJourneyController|AccessLinkPageController|ActionRightsController|ApiSurfaceController|BreakGlassController|BulkController|ContextsController|DelegationController|DeletedController|DeletedDestructionController|DerivedGrantsController|IconController|IdentifierSchemeMigrationsController|MachineCredentialsController|McpController|OasController|ObjectDraftController|ObjectGrantsController|ObjectOwnershipController|ObjectPermissionsController|ObjectReadStateController|ObjectRelationsController|ObjectSharingController|ObjectStateController|ObjectTransferController|ObjectsController|ObjectsSharedWithMeController|OpenApiController|OperationsQueryController|OperationsReindexController|OrganisationController|PermissionsAuditController|PermissionsController|PersonalTokenGrantsController|PrincipalReachController|PropertyVocabularyController|QualityController|RecordImportController|RegistersController|RegistrySubscriptionController|RegistryUpdatesController|RemoteObjectGrantController|RevertController|SchemaChangeFollowersController|SchemaImportController|SchemaMigrationController|SchemaProvidersController|SchemaSourceUpdateController|SchemasController|ScopesController|SurvivorshipController|TablesController|TagsController|TmloController|TranslationController|UrnController|VersionsController|VocabularyController|WhoamiController)[.]php$'
+          value: 'lib/Controller/(AccessLinkController|AccessLinkJourneyController|AccessLinkPageController|ActionRightsController|ApiSurfaceController|BreakGlassController|BulkController|ContextsController|DelegationController|DeletedController|DeletedDestructionController|DerivedGrantsController|IconController|IdentifierSchemeMigrationsController|MachineCredentialsController|McpController|OasController|ObjectDraftController|ObjectGrantsController|ObjectOwnershipController|ObjectPermissionsController|ObjectReadStateController|ObjectRelationGraphController|ObjectRelationsController|ObjectSharingController|ObjectStateController|ObjectTransferController|ObjectsController|ObjectsSharedWithMeController|OpenApiController|OperationsQueryController|OperationsReindexController|OrganisationController|PermissionsAuditController|PermissionsController|PersonalTokenGrantsController|PrincipalReachController|PropertyVocabularyController|QualityController|RecordImportController|RegistersController|RegistrySubscriptionController|RegistryUpdatesController|RemoteObjectGrantController|RevertController|SchemaChangeFollowersController|SchemaImportController|SchemaMigrationController|SchemaProvidersController|SchemaSourceUpdateController|SchemasController|ScopesController|SurvivorshipController|TablesController|TagsController|TmloController|TranslationController|UrnController|VersionsController|VocabularyController|WhoamiController)[.]php$'
         - type: directory
           value: 'lib/Controller/Support/AccessLinkControllerServices[.]php$'
         - type: directory
@@ -666,6 +666,8 @@ deptrac:
         - type: directory
           value: 'lib/Controller/Support/ObjectReadStateControllerServices[.]php$'
         - type: directory
+          value: 'lib/Controller/Support/ObjectRelationGraphServices[.]php$'
+        - type: directory
           value: 'lib/Controller/Support/ObjectRelationsControllerServices[.]php$'
         - type: directory
           value: 'lib/Controller/Support/ObjectRelationsDeriver[.]php$'
@@ -673,8 +675,6 @@ deptrac:
           value: 'lib/Controller/Support/ObjectRelationsGraph[.]php$'
         - type: directory
           value: 'lib/Controller/Support/ObjectRelationsGuards[.]php$'
-        - type: directory
-          value: 'lib/Controller/Support/ObjectRelationsMappers[.]php$'
         - type: directory
           value: 'lib/Controller/Support/ObjectRelationsPurposeScope[.]php$'
         - type: directory
@@ -1019,6 +1019,8 @@ deptrac:
           value: 'lib/Db/MagicMapper/ConditionSqlRun[.]php$'
         - type: directory
           value: 'lib/Db/MagicMapper/DateHistogramUnion[.]php$'
+        - type: directory
+          value: 'lib/Db/MagicMapper/DefaultOrganisationLookup[.]php$'
         - type: directory
           value: 'lib/Db/MagicMapper/DeferredChange[.]php$'
         - type: directory
@@ -1386,6 +1388,8 @@ deptrac:
         - type: directory
           value: 'lib/Db/MagicMapper/MultiSchemaSearch[.]php$'
         - type: directory
+          value: 'lib/Db/MagicMapper/MultitenancySwitches[.]php$'
+        - type: directory
           value: 'lib/Db/MagicMapper/NestedColumnRef[.]php$'
         - type: directory
           value: 'lib/Db/MagicMapper/NestedPathFilter[.]php$'
@@ -1537,6 +1541,8 @@ deptrac:
           value: 'lib/Db/MagicMapper/SearchTermRun[.]php$'
         - type: directory
           value: 'lib/Db/MagicMapper/SearchedProperty[.]php$'
+        - type: directory
+          value: 'lib/Db/MagicMapper/SharedHolderLookup[.]php$'
         - type: directory
           value: 'lib/Db/MagicMapper/SlugBackfillCursor[.]php$'
         - type: directory
@@ -1941,6 +1947,10 @@ deptrac:
           value: 'lib/Service/Authorization/ServiceAccountRequest[.]php$'
         - type: directory
           value: 'lib/Service/Authorization/TokenGrantCeiling[.]php$'
+        - type: directory
+          value: 'lib/Service/BulkJob/BulkJobReversalWindow[.]php$'
+        - type: directory
+          value: 'lib/Service/BulkJob/BulkJobSchemaVersions[.]php$'
         - type: directory
           value: 'lib/Service/Confidentiality/[^/]*$'
         - type: directory
@@ -5152,7 +5162,65 @@ deptrac:
         - type: directory
           value: 'lib/Service/(ApprovalChainAnnotationInstaller|ApprovalChainPositions|AutomationOutcome|AutomationRecordDraft|AutomationRecordService|AutomationRecordWriter|BulkActionRegistry|BulkActionRegistryInterface|CommentsCollectionCatalog|ContactMatchFormatter|ContactMatchQuery|ContactMatchingMappers|ContactMatchingService|OperationsConsoleJobs|OperationsConsoleRules|OperationsRuns|ProcessesServiceBindings|ProcessesServiceRegistrar|RunningNumbers|SequenceScope|SequenceService|SequenceServiceInterface|StoredTask|TaskService|TaskVtodoDocument)[.]php$'
         - type: directory
-          value: 'lib/Service/BulkJob/[^/]*$'
+          value: 'lib/Service/BulkJob/BulkJobActionCall[.]php$'
+        - type: directory
+          value: 'lib/Service/BulkJob/BulkJobActions[.]php$'
+        - type: directory
+          value: 'lib/Service/BulkJob/BulkJobControlInterface[.]php$'
+        - type: directory
+          value: 'lib/Service/BulkJob/BulkJobEnvironment[.]php$'
+        - type: directory
+          value: 'lib/Service/BulkJob/BulkJobExecutor[.]php$'
+        - type: directory
+          value: 'lib/Service/BulkJob/BulkJobExecutorServices[.]php$'
+        - type: directory
+          value: 'lib/Service/BulkJob/BulkJobExecutorStores[.]php$'
+        - type: directory
+          value: 'lib/Service/BulkJob/BulkJobGuards[.]php$'
+        - type: directory
+          value: 'lib/Service/BulkJob/BulkJobLimitsInterface[.]php$'
+        - type: directory
+          value: 'lib/Service/BulkJob/BulkJobPass[.]php$'
+        - type: directory
+          value: 'lib/Service/BulkJob/BulkJobProgressInterface[.]php$'
+        - type: directory
+          value: 'lib/Service/BulkJob/BulkJobRefusal[.]php$'
+        - type: directory
+          value: 'lib/Service/BulkJob/BulkJobRequest[.]php$'
+        - type: directory
+          value: 'lib/Service/BulkJob/BulkJobReversal[.]php$'
+        - type: directory
+          value: 'lib/Service/BulkJob/BulkJobReversalInterface[.]php$'
+        - type: directory
+          value: 'lib/Service/BulkJob/BulkJobRules[.]php$'
+        - type: directory
+          value: 'lib/Service/BulkJob/BulkJobRunRecords[.]php$'
+        - type: directory
+          value: 'lib/Service/BulkJob/BulkJobSelection[.]php$'
+        - type: directory
+          value: 'lib/Service/BulkJob/BulkJobService[.]php$'
+        - type: directory
+          value: 'lib/Service/BulkJob/BulkJobServiceInterface[.]php$'
+        - type: directory
+          value: 'lib/Service/BulkJob/BulkJobSetupInterface[.]php$'
+        - type: directory
+          value: 'lib/Service/BulkJob/BulkJobStall[.]php$'
+        - type: directory
+          value: 'lib/Service/BulkJob/BulkJobStore[.]php$'
+        - type: directory
+          value: 'lib/Service/BulkJob/BulkSelectionResolver[.]php$'
+        - type: directory
+          value: 'lib/Service/BulkJob/RehearsedJob[.]php$'
+        - type: directory
+          value: 'lib/Service/BulkJob/ResolvedSelection[.]php$'
+        - type: directory
+          value: 'lib/Service/BulkJob/ReversalRequest[.]php$'
+        - type: directory
+          value: 'lib/Service/BulkJob/ReversibilityAnnotationValidator[.]php$'
+        - type: directory
+          value: 'lib/Service/BulkJob/ReversibilityAnnotationValidatorInterface[.]php$'
+        - type: directory
+          value: 'lib/Service/BulkJob/ReversibilityDeclarationException[.]php$'
         - type: directory
           value: 'lib/Service/Calculation/AbsentOperand[.]php$'
         - type: directory
@@ -6311,6 +6379,8 @@ deptrac:
           value: 'lib/Service/Configuration/SeedReport[.]php$'
         - type: directory
           value: 'lib/Service/Configuration/SeedReportStore[.]php$'
+        - type: directory
+          value: 'lib/Service/Configuration/SeedShipmentRecord[.]php$'
         - type: directory
           value: 'lib/Service/Configuration/SeedSlugs[.]php$'
         - type: directory

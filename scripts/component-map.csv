@@ -386,6 +386,7 @@ Controller/ObjectIntegrationsController.php,247,Controller,Integrations,Integrat
 Controller/ObjectOwnershipController.php,172,Controller,Access,Access/Controller/ObjectOwnershipController.php,0,,Core
 Controller/ObjectPermissionsController.php,85,Controller,Access,Access/Controller/ObjectPermissionsController.php,0,,Core
 Controller/ObjectReadStateController.php,124,Controller,Service,Service/Controller/ObjectReadStateController.php,0,,Core
+Controller/ObjectRelationGraphController.php,,Controller,,,,,Core
 Controller/ObjectRelationsController.php,542,Controller,Service,Service/Controller/ObjectRelationsController.php,0,,Core
 Controller/ObjectShareLinkController.php,137,Controller,Integrations,Integrations/Controller/ObjectShareLinkController.php,0,,Integrations
 Controller/ObjectSharingController.php,205,Controller,Access,Access/Controller/ObjectSharingController.php,0,,Core
@@ -626,10 +627,10 @@ Controller/Support/ObjectIntegrationRoute.php,,Controller,,,,,Integrations
 Controller/Support/ObjectIntegrationsAccess.php,,Controller,,,,,Integrations
 Controller/Support/ObjectLinkRoute.php,11,Controller,Integrations,Integrations/Controller/Support/ObjectLinkRoute.php,0,,Kernel
 Controller/Support/ObjectOwnershipControllerServices.php,16,Controller,Access,Access/Controller/Support/ObjectOwnershipControllerServices.php,0,,Core
+Controller/Support/ObjectRelationGraphServices.php,,Controller,,,,,Core
 Controller/Support/ObjectRelationsControllerServices.php,11,Controller,Service,Service/Controller/Support/ObjectRelationsControllerServices.php,0,,Core
 Controller/Support/ObjectRelationsGraph.php,16,Controller,Service,Service/Controller/Support/ObjectRelationsGraph.php,0,,Core
 Controller/Support/ObjectRelationsGuards.php,14,Controller,Service,Service/Controller/Support/ObjectRelationsGuards.php,0,,Core
-Controller/Support/ObjectRelationsMappers.php,10,Controller,Service,Service/Controller/Support/ObjectRelationsMappers.php,0,,Core
 Controller/Support/ObjectRequestParams.php,105,Controller,Service,Service/Controller/Support/ObjectRequestParams.php,0,,Core
 Controller/Support/ObjectShareLinkControllerServices.php,16,Controller,Integrations,Integrations/Controller/Support/ObjectShareLinkControllerServices.php,0,,Integrations
 Controller/Support/ObjectSharingControllerServices.php,16,Controller,Access,Access/Controller/Support/ObjectSharingControllerServices.php,0,,Core
@@ -964,6 +965,9 @@ Db/MagicMapper/MagicNumberColumn.php,106,Db,Service,Service/Db/MagicMapper/Magic
 Db/MagicMapper/MagicNumberColumnSizes.php,34,Db,Service,Service/Db/MagicMapper/MagicNumberColumnSizes.php,0,,Core
 Db/MagicMapper/MagicObjectLookup.php,19,Db,Service,Service/Db/MagicMapper/MagicObjectLookup.php,0,,Core
 Db/MagicMapper/MagicOrganizationHandler.php,203,Db,Service,Service/Db/MagicMapper/MagicOrganizationHandler.php,4,,Core
+Db/MagicMapper/DefaultOrganisationLookup.php,,Db,,,,,Core
+Db/MagicMapper/MultitenancySwitches.php,,Db,,,,,Core
+Db/MagicMapper/SharedHolderLookup.php,,Db,,,,,Core
 Db/MagicMapper/MagicRbacHandler.php,1574,Db,Service,Service/Db/MagicMapper/MagicRbacHandler.php,5,,Core
 Db/MagicMapper/MagicRbacQueryInterface.php,20,Db,Service,Service/Db/MagicMapper/MagicRbacQueryInterface.php,0,,Core
 Db/MagicMapper/MagicRowWrite.php,18,Db,Service,Service/Db/MagicMapper/MagicRowWrite.php,0,,Core
@@ -5244,6 +5248,7 @@ Service/RegisterServiceStorage.php,,Service,,,,,Core
 Service/RegisterSlugProbe.php,,Service,,,,,Core
 Service/RetentionClock.php,,Service,,,,,Compliance
 Service/RetentionRules.php,,Service,,,,,Compliance
+Service/RetentionArchivalChecks.php,,Service,,,,,Compliance
 Service/RetentionStores.php,,Service,,,,,Compliance
 Service/ScheduledReportDelivery.php,,Service,,,,,Configuration
 Service/ScheduledReportExportQuery.php,,Service,,,,,Configuration
@@ -7579,3 +7584,6 @@ Service/BugReport/,,Service,,,,,Platform
 Service/NewContactCard.php,,Service,,,,,Integrations
 Service/Deferral/DeferredCauseSegments.php,,Service,,,,,Core
 Service/Deferral/DeferredEntryLog.php,,Service,,,,,Core
+Service/JsonLd/JsonLdPaginationTerms.php,,Service,,,,,Core
+Service/BulkJob/BulkJobSchemaVersions.php,,Service,,,,,Core
+Service/BulkJob/BulkJobReversalWindow.php,,Service,,,,,Core

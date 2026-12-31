@@ -21,6 +21,7 @@ declare(strict_types=1);
 namespace OCA\OpenRegister\Tests\Unit\Db;
 
 use OCA\OpenRegister\Db\ObjectIndexMapper;
+use OCA\OpenRegister\Db\ObjectIndexProbe;
 use OCP\DB\QueryBuilder\IQueryBuilder;
 use OCP\IAppConfig;
 use OCP\IDBConnection;
@@ -147,7 +148,7 @@ final class ObjectIndexMapperEdgesTest extends TestCase {
 		$db = $this->createMock(IDBConnection::class);
 		$db->method('getQueryBuilder')->willReturnCallback(fn (): IQueryBuilder => $this->recordingBuilder());
 
-		$this->assertSame([], $this->mapper($db)->locate('onbekende-zaak', false, null));
+		$this->assertSame([], $this->mapper($db)->locate(new ObjectIndexProbe('onbekende-zaak', false, null)));
 		$this->assertCount(2, array_filter($this->queryLog, static fn (string $line): bool => str_ends_with($line, 'executeQuery()')));
 		$this->assertNotEmpty(array_filter($this->queryLog, static fn (string $line): bool => str_starts_with($line, '#2 ') && str_contains($line, 'uri')), 'the second probe reads the uri');
 	}//end testAnIdentifierFoundNowhereProbesEveryColumnSetAndFindsNothing()

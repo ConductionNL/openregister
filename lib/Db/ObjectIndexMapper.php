@@ -417,22 +417,19 @@ class ObjectIndexMapper implements ObjectIndexInvalidatorInterface {
 	 * slug are probed first (both indexed) and the uri only when they found
 	 * nothing (the uri is unbounded text, like the magic tables' own column).
 	 *
-	 * @param string   $identifier      The uuid, slug or uri.
-	 * @param bool     $includeDeleted  Whether a soft-deleted row counts.
-	 * @param int|null $registerIdScope The register to stay inside, or null for every register.
-	 * @param bool     $uuidOnly        Whether only the uuid may match.
+	 * @param ObjectIndexProbe $probe    The identifier, whether a soft-deleted row counts and the register to stay inside.
+	 * @param bool             $uuidOnly Whether only the uuid may match.
 	 *
 	 * @return string[] Unprefixed magic table names, without duplicates.
 	 *
 	 * @SuppressWarnings(PHPMD.BooleanArgumentFlag) Mirrors the scan's uuid-only pass.
 	 */
-	public function locate(string $identifier, bool $includeDeleted, ?int $registerIdScope, bool $uuidOnly=false): array {
+	public function locate(ObjectIndexProbe $probe, bool $uuidOnly=false): array {
 		$columns = [['uuid', 'slug'], ['uri']];
 		if ($uuidOnly === true) {
 			$columns = [['uuid']];
 		}
 
-		$probe = new ObjectIndexProbe(identifier: $identifier, includeDeleted: $includeDeleted, registerIdScope: $registerIdScope);
 		foreach ($columns as $set) {
 			$tables = $this->locateIn(probe: $probe, columns: $set);
 			if ($tables !== []) {

@@ -89,6 +89,23 @@ final class FlowProgressPeriod {
 			$start = $this->moment(name: 'from', value: (string)$from);
 		}
 
+		self::checkSpan(start: $start, end: $end);
+
+		$this->from = $start;
+		$this->to = $end;
+	}//end __construct()
+
+	/**
+	 * Refuse a reversed window and one longer than MAX_DAYS.
+	 *
+	 * @param DateTime $start The first moment counted.
+	 * @param DateTime $end   The last moment counted.
+	 *
+	 * @return void
+	 *
+	 * @throws InvalidArgumentException When the window is reversed or too long.
+	 */
+	private static function checkSpan(DateTime $start, DateTime $end): void {
 		if ($start > $end) {
 			throw new InvalidArgumentException('Parameter "from" must not be after "to".');
 		}
@@ -99,10 +116,7 @@ final class FlowProgressPeriod {
 				sprintf('Parameter "from" is too early: a window spans at most %s days.', self::MAX_DAYS)
 			);
 		}
-
-		$this->from = $start;
-		$this->to = $end;
-	}//end __construct()
+	}//end checkSpan()
 
 	/**
 	 * Whether a parameter was given at all.

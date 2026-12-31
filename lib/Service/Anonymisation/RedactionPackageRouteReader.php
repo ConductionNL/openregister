@@ -70,6 +70,17 @@ final class RedactionPackageRouteReader {
 	private const ATTACHMENT_PARTS = '#(^|/)embeddings/|^object \d+/|\.bin$#';
 
 	/**
+	 * The routes a whole part feeds when its name matches, by route.
+	 */
+	private const NAMED_PARTS = [
+		RedactionLeakRoute::EMBEDDED_PREVIEW => self::PREVIEW_PARTS,
+		RedactionLeakRoute::EXIF => self::PROPERTY_PARTS,
+		RedactionLeakRoute::ANNOTATIONS_AND_FIELDS => self::ANNOTATION_PARTS,
+		RedactionLeakRoute::INCREMENTAL_UPDATE => self::REVISION_PARTS,
+		RedactionLeakRoute::EMBEDDED_ATTACHMENT => self::ATTACHMENT_PARTS,
+	];
+
+	/**
 	 * Marker pairs of tracked deletions and earlier revisions inside a part.
 	 *
 	 * @var list<array{0: string, 1: string}>
@@ -130,14 +141,7 @@ final class RedactionPackageRouteReader {
 		$regions[RedactionLeakRoute::TEXT_UNDER_MARK] .= $content . "\n";
 		$regions[RedactionLeakRoute::XMP]             .= $this->between(haystack: $content, markers: ['<x:xmpmeta', '</x:xmpmeta>']);
 
-		$byName = [
-			RedactionLeakRoute::EMBEDDED_PREVIEW => self::PREVIEW_PARTS,
-			RedactionLeakRoute::EXIF => self::PROPERTY_PARTS,
-			RedactionLeakRoute::ANNOTATIONS_AND_FIELDS => self::ANNOTATION_PARTS,
-			RedactionLeakRoute::INCREMENTAL_UPDATE => self::REVISION_PARTS,
-			RedactionLeakRoute::EMBEDDED_ATTACHMENT => self::ATTACHMENT_PARTS,
-		];
-		foreach ($byName as $route => $pattern) {
+		foreach (self::NAMED_PARTS as $route => $pattern) {
 			if (preg_match($pattern, $name) === 1) {
 				$regions[$route] .= $content . "\n";
 			}
@@ -191,11 +195,22 @@ final class RedactionPackageRouteReader {
 			file_put_contents($path, $bytes);
 			return $this->readFile(path: $path, depth: $depth);
 		} finally {
-			if (file_exists($path) === true) {
-				unlink($path);
-			}
+			self::removeFile(path: $path);
 		}
 	}//end parts()
+
+	/**
+	 * Remove a temporary file when it is still there.
+	 *
+	 * @param string $path The file.
+	 *
+	 * @return void
+	 */
+	private static function removeFile(string $path): void {
+		if (file_exists($path) === true) {
+			unlink($path);
+		}
+	}//end removeFile()
 
 	/**
 	 * Every part of the package stored at a path.
