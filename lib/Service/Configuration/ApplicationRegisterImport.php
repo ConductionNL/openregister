@@ -104,7 +104,7 @@ final class ApplicationRegisterImport {
 		$this->linkConfigurationRegister(configuration: $configuration, register: $register);
 
 		if ($magicMapper !== null) {
-			(new ApplicationMagicTables(logger: $this->logger))->ensure(register: $register, schemas: $schemas, magicMapper: $magicMapper);
+			(new ApplicationMagicTables(logger: $this->logger, magicMapper: $magicMapper))->ensure(register: $register, schemas: $schemas);
 		}
 	}//end apply()
 

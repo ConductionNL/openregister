@@ -80,7 +80,7 @@ final class ApplicationMagicTablesTest extends TestCase {
 		$logger->expects($this->never())->method('warning');
 
 		$schemas = [self::schema(id: 11, slug: 'call_log'), new stdClass(), self::schema(id: 12, slug: 'job_log')];
-		(new ApplicationMagicTables(logger: $logger))->ensure(register: self::register(), schemas: $schemas, magicMapper: $mapper);
+		(new ApplicationMagicTables(logger: $logger, magicMapper: $mapper))->ensure(register: self::register(), schemas: $schemas);
 
 		$this->assertSame(expected: [[7, 11], [7, 12]], actual: $calls);
 	}//end testEverySchemaGetsItsTable()
@@ -115,7 +115,7 @@ final class ApplicationMagicTablesTest extends TestCase {
 		);
 
 		$schemas = [self::schema(id: 11, slug: 'call_log'), self::schema(id: 12, slug: 'job_log')];
-		(new ApplicationMagicTables(logger: $logger))->ensure(register: self::register(), schemas: $schemas, magicMapper: $mapper);
+		(new ApplicationMagicTables(logger: $logger, magicMapper: $mapper))->ensure(register: self::register(), schemas: $schemas);
 
 		$this->assertSame(expected: [11, 12], actual: $calls);
 	}//end testAFailedTableIsLoggedAndTheRestRun()

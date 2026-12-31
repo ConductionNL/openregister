@@ -38,10 +38,12 @@ final class ApplicationMagicTables {
 	/**
 	 * Constructor.
 	 *
-	 * @param LoggerInterface $logger Where a failed table is reported.
+	 * @param LoggerInterface               $logger      Where a failed table is reported.
+	 * @param ObjectTableLifecycleInterface $magicMapper The magic mapper.
 	 */
 	public function __construct(
 		private readonly LoggerInterface $logger,
+		private readonly ObjectTableLifecycleInterface $magicMapper,
 	) {
 	}//end __construct()
 
@@ -57,17 +59,16 @@ final class ApplicationMagicTables {
 	 * re-import: ensureTableForRegisterSchema short-circuits when the table
 	 * already exists. A failure is logged so the rest of the import completes.
 	 *
-	 * @param Register                      $register    The application register.
-	 * @param array                         $schemas     The imported schemas; entries that are no Schema are skipped.
-	 * @param ObjectTableLifecycleInterface $magicMapper The magic mapper.
+	 * @param Register $register The application register.
+	 * @param array    $schemas  The imported schemas; entries that are no Schema are skipped.
 	 *
 	 * @return void
 	 *
 	 * @spec openspec/specs/data-import-export/spec.md
 	 */
-	public function ensure(Register $register, array $schemas, ObjectTableLifecycleInterface $magicMapper): void {
+	public function ensure(Register $register, array $schemas): void {
 		foreach (self::registerSchemas(register: $register, schemas: $schemas) as $pair) {
-			$this->ensureApplicationMagicTable(pair: $pair, magicMapper: $magicMapper);
+			$this->ensureApplicationMagicTable(pair: $pair);
 		}
 	}//end ensure()
 
@@ -95,16 +96,15 @@ final class ApplicationMagicTables {
 	/**
 	 * Pre-create the magic mapper table of one schema of an auto-created register; a failure is logged, not thrown.
 	 *
-	 * @param RegisterSchema                $pair        The auto-created register and the schema.
-	 * @param ObjectTableLifecycleInterface $magicMapper The magic mapper.
+	 * @param RegisterSchema $pair The auto-created register and the schema.
 	 *
 	 * @return void
 	 *
 	 * @spec openspec/specs/data-import-export/spec.md
 	 */
-	private function ensureApplicationMagicTable(RegisterSchema $pair, ObjectTableLifecycleInterface $magicMapper): void {
+	private function ensureApplicationMagicTable(RegisterSchema $pair): void {
 		try {
-			$magicMapper->ensureTableForRegisterSchema(register: $pair->register, schema: $pair->schema);
+			$this->magicMapper->ensureTableForRegisterSchema(register: $pair->register, schema: $pair->schema);
 		} catch (\Exception $e) {
 			$this->logMagicTableFailure(pair: $pair, error: $e);
 		}
