@@ -3238,3 +3238,5 @@ pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=prese
 - 2026-12-31T23:23:36Z bb-5 run-end 45m reason:other: review queue claimed by others, coverage stories already built; one refactor slice PR opened stories:ConductionNL/larpinq#1459
 2026-12-31T23:13:36Z bb-4 end ConductionNL/thematiq#3758 slice PR #4631 (HeaderSearchService::inject)
 - 2026-12-31T23:13:36Z bb-4 run-end 28m reason:other: review queue held by siblings, stories pick found little buildable (pipelinq#5616 waits on measure/merge, larpinq coverage complete); one refactor slice shipped stories:ConductionNL/thematiq#3758
+2026-12-31T23:24:42Z bb-5 end ConductionNL/versioniq#1343 PR #1601 refactor slice
+- 2026-12-31T23:24:42Z bb-5 run-end 45m reason:other: two refactor slice PRs opened (larpinq#1755, versioniq#1601); review queue claimed by others stories:ConductionNL/larpinq#1459,ConductionNL/versioniq#1343
