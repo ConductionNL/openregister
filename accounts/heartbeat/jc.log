@@ -2288,5 +2288,18 @@ pat-check jc as=juanclaude-conduction expected=juanclaude-conduction pat=present
 - 2026-12-31T17:34:52Z jc-6 end: reviewed 17 PRs (all APPROVE: decidiq#3554 #3552 #3656 #11164 #11166 #11167, workspace-demo#448, openregister#23190 #23191 #23193 #23197, nextcloud-vue#3873 #3888, learniq#4553 #4564, portaliq#6031, hermiq#3261, pipelinq#6770); pushed dossiq#11162 follow-up fixes
 - 2026-12-31T17:34:52Z jc-6 run-end 34m reason:other: review queue emptied (remaining PRs held by siblings or authored by my own account), no unclaimed buildable story fit the time left stories:ConductionNL/dossiq#11162
 - 2026-12-31T17:57:40Z jc-5 start pat-check jc as=juanclaude-conduction pat=present graphql=blocked write=WRITE config skill:yes reviewskill:yes
+- 2026-12-31T18:36:01Z jc-5 end ConductionNL/openregister#23052 part 12 PR #23211; reviewed openregister#23194 and nextcloud-vue#3820 (APPROVE); hermiq#3262 review refused by auto mode, unclaimed
+- 2026-12-31T18:36:01Z jc-5 run-end 41m reason:other: auto mode refused the hermiq#3262 review post; remaining time went to the PHPUnit 13 story stories:ConductionNL/openregister#23052
 - 2026-12-31T18:02:44Z jc-6 start pat-check jc as=juanclaude-conduction pat=present graphql=blocked write=WRITE config skill:yes reviewskill:yes
+- 2026-12-31T18:26:26Z jc-6 end ConductionNL/openregister#23052 part 9 pushed d724985c (3 more test files fixed)
+- 2026-12-31T18:26:26Z jc-6 run-end 30m reason:other: review queue held by a sibling; one coverage-target slice pushed, Configuration/Archival/Object surveys still open stories:ConductionNL/openregister#23052
 2026-12-31T18:09:12Z jc-7 start pat-check jc as=juanclaude-conduction expected=juanclaude-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL config skill:yes reviewskill:yes
+2026-12-31T18:42:19Z jc-7 end ConductionNL/keepiq#2445 PRs #3234 (staff page e2e) and #3235 (note warning, closes) open on auto-merge; reviews: nextcloud-vue#3892 APPROVE, openregister#23200 FIXED, nextcloud-vue#3815 unclaimed after a refused post
+- 2026-12-31T18:42:19Z jc-7 run-end 36m reason:story-done-next-taken stories:ConductionNL/keepiq#2445,ConductionNL/nextcloud-vue#3893
+2026-12-31T18:16:23Z jc-8 start pat-check jc as=juanclaude-conduction expected=juanclaude-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL config skill:yes reviewskill:yes
+- 2026-12-31T18:40:07Z jc-8 end ConductionNL/openregister#21181 PR #23215 (table write reuses the caller's live row); auto-merge refused by auto mode, not set
+- 2026-12-31T18:40:07Z jc-8 run-end 41m reason:other: run time used; review queue held by siblings; built part of #21181 stories:ConductionNL/openregister#21181
+2026-12-31T18:30:18Z jc-1 start pat-check jc as=juanclaude-conduction expected=juanclaude-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL config skill:yes reviewskill:yes
+2026-12-31T18:34:14Z jc-1 end ConductionNL/openregister#23052 part 13 opened as #23213
+- 2026-12-31T18:34:14Z jc-1 run-end 20m reason:other: queue empty, one slice built; budget remaining but sandbox has no vendor tree for tests stories:ConductionNL/openregister#23052
+2026-12-31T18:32:32Z jc-2 start pat-check jc as=juanclaude-conduction expected=juanclaude-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL config skill:yes reviewskill:yes
