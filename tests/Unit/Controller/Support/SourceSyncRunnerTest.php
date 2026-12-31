@@ -42,22 +42,22 @@ use OCA\OpenRegister\Service\Sync\SourceFetcherInterface;
 use OCA\OpenRegister\Service\Sync\SourceFetcherLookupInterface;
 use OCP\AppFramework\Db\DoesNotExistException;
 use OCP\IL10N;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use RuntimeException;
 
-/**
- * @covers \OCA\OpenRegister\Controller\Support\SourceSyncRunner
- * @uses   \OCA\OpenRegister\Controller\Support\SourcesDomain
- * @uses   \OCA\OpenRegister\Controller\Support\SourcesDatabase
- * @uses   \OCA\OpenRegister\Controller\Support\SourcesDatabaseReading
- * @uses   \OCA\OpenRegister\Controller\Support\SourcesFetching
- * @uses   \OCA\OpenRegister\Controller\Support\SourcesHarvesting
- * @uses   \OCA\OpenRegister\Controller\Support\SourcesWriting
- * @uses   \OCA\OpenRegister\Db\Source
- * @uses   \OCA\OpenRegister\Db\Source\SourceJson
- * @uses   \OCA\OpenRegister\Service\Sync\HarvestRun
- */
+#[CoversClass(\OCA\OpenRegister\Controller\Support\SourceSyncRunner::class)]
+#[UsesClass(\OCA\OpenRegister\Controller\Support\SourcesDomain::class)]
+#[UsesClass(\OCA\OpenRegister\Controller\Support\SourcesDatabase::class)]
+#[UsesClass(\OCA\OpenRegister\Controller\Support\SourcesDatabaseReading::class)]
+#[UsesClass(\OCA\OpenRegister\Controller\Support\SourcesFetching::class)]
+#[UsesClass(\OCA\OpenRegister\Controller\Support\SourcesHarvesting::class)]
+#[UsesClass(\OCA\OpenRegister\Controller\Support\SourcesWriting::class)]
+#[UsesClass(\OCA\OpenRegister\Db\Source::class)]
+#[UsesClass(\OCA\OpenRegister\Db\Source\SourceJson::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Sync\HarvestRun::class)]
 class SourceSyncRunnerTest extends TestCase {
 
 	/** @var SourceFetcherLookupInterface&MockObject */

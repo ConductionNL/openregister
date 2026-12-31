@@ -28,11 +28,10 @@ declare(strict_types=1);
 namespace OCA\OpenRegister\Tests\Unit\Controller\Support;
 
 use OCA\OpenRegister\Controller\Support\DraftKeysRequest;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 
-/**
- * @covers \OCA\OpenRegister\Controller\Support\DraftKeysRequest
- */
+#[CoversClass(\OCA\OpenRegister\Controller\Support\DraftKeysRequest::class)]
 final class DraftKeysRequestTest extends TestCase {
 
 	public function testTrueLikeValuesAsk(): void {
