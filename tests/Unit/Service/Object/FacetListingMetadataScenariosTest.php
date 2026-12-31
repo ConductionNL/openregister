@@ -27,6 +27,7 @@ use OCA\OpenRegister\Db\MagicMapper\MagicObjectSearchInterface;
 use OCA\OpenRegister\Service\Object\FacetCalculation;
 use OCA\OpenRegister\Service\Object\FacetHandler;
 use OCA\OpenRegister\Service\Object\FacetListing;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\NullLogger;
 use ReflectionClass;
@@ -35,10 +36,9 @@ use ReflectionMethod;
 /**
  * Asserts the response form of the `_schema` and `_register` facets, and that page 1 and page 3 of one
  * filter give the same facets.
- *
- * @covers \OCA\OpenRegister\Service\Object\FacetListing
- * @covers \OCA\OpenRegister\Service\Object\FacetCalculation
  */
+#[CoversClass(\OCA\OpenRegister\Service\Object\FacetListing::class)]
+#[CoversClass(\OCA\OpenRegister\Service\Object\FacetCalculation::class)]
 class FacetListingMetadataScenariosTest extends TestCase {
 
 	/**

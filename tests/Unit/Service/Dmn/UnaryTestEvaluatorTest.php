@@ -19,7 +19,7 @@
  *
  * @link https://conduction.nl
  *
- * @spec openspec/changes/shared-decision-table-evaluator/specs/shared-decision-tables/spec.md
+ * @spec openspec/specs/shared-decision-tables/spec.md
  */
 
 declare(strict_types=1);
@@ -28,15 +28,14 @@ namespace OCA\OpenRegister\Tests\Unit\Service\Dmn;
 
 use OCA\OpenRegister\Service\Dmn\DecisionEvaluationException;
 use OCA\OpenRegister\Service\Dmn\UnaryTestEvaluator;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use OCA\OpenRegister\Service\Dmn\UnaryTestValue;
 
-/**
- * @covers \OCA\OpenRegister\Service\Dmn\UnaryTestEvaluator
- *
- * @uses \OCA\OpenRegister\Service\Dmn\DecisionEvaluationException
- * @uses \OCA\OpenRegister\Service\Dmn\UnaryTestValue
- */
+#[CoversClass(\OCA\OpenRegister\Service\Dmn\UnaryTestEvaluator::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Dmn\DecisionEvaluationException::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Dmn\UnaryTestValue::class)]
 class UnaryTestEvaluatorTest extends TestCase {
 
 	/**

@@ -210,7 +210,7 @@ class GovernedPropertyDescriptionTest extends TestCase {
 	}//end testAnUngovernedSchemaStatesNoWithheldCount()
 
 	#[DataProvider('objectFields')]
-	public function testOnlyAnAdministratorReadsTheGroupsOfARule(?string $uid): void {
+	public function testOnlyAnAdministratorReadsTheGroupsOfARule(?string $uid, array $expected): void {
 		$type = $this->generated($uid)->getType('People');
 		$this->assertInstanceOf(ObjectType::class, $type);
 		$notes = array_map(static fn (FieldDefinition $field): ?string => $field->description, $type->getFields());

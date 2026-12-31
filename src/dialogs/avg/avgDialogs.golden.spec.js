@@ -1,4 +1,4 @@
-/**
+/*!
  * Golden record of the two AVG dialogs' writes: what saving a processing
  * activity (new or existing) and applying a redaction send to the store,
  * which event they emit, and what a refused write shows.
@@ -7,6 +7,7 @@
  * @license EUPL-1.2
  * @copyright 2026 Conduction B.V.
  */
+
 import EditActivityDialog from './EditActivityDialog.vue'
 import RedactionDialog from './RedactionDialog.vue'
 import { avgStore } from '../../store/store.js'

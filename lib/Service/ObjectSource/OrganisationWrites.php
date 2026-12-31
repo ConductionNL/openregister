@@ -35,7 +35,7 @@ use Throwable;
 /**
  * Writes the projected identity facet of an organisation.
  *
- * @spec openspec/changes/the-organisation-projection-is-writable/specs/organisation-projection/spec.md#requirement-an-organisation-can-be-created-through-the-projection-req-orp-104
+ * @spec openspec/specs/organisation-projection/spec.md#requirement-an-organisation-can-be-created-through-the-projection-req-orp-104
  */
 class OrganisationWrites {
 
@@ -134,7 +134,7 @@ class OrganisationWrites {
 	 *
 	 * @SuppressWarnings(PHPMD.ShortVariable) $id is the interface's name.
 	 *
-	 * @spec openspec/changes/the-organisation-projection-is-writable/specs/organisation-projection/spec.md#requirement-only-an-organisations-administrator-may-write-it-req-orp-105
+	 * @spec openspec/specs/organisation-projection/spec.md#requirement-only-an-organisations-administrator-may-write-it-req-orp-105
 	 */
 	private function writable(string $id): Organisation {
 		try {
@@ -199,7 +199,7 @@ class OrganisationWrites {
 	 *
 	 * @return Organisation The saved organisation.
 	 *
-	 * @spec openspec/changes/the-organisation-projection-is-writable/specs/organisation-projection/spec.md#requirement-only-the-identity-facet-is-writable-req-orp-107
+	 * @spec openspec/specs/organisation-projection/spec.md#requirement-only-the-identity-facet-is-writable-req-orp-107
 	 */
 	private function applyProjectedFields(Organisation $organisation, array $data): Organisation {
 		$values = $this->projectedValues(data: $data);

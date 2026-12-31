@@ -21,17 +21,18 @@ namespace OCA\OpenRegister\Tests\Unit\Service\Object;
 use OCA\OpenRegister\Db\ObjectEntity;
 use OCA\OpenRegister\Service\Object\PatchDataMerge;
 use OCA\OpenRegister\Service\Object\SavedObjectScope;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use RuntimeException;
 
 /**
  * Null clears, maps merge recursively, lists replace wholesale; the log context names the object.
- *
- * @covers \OCA\OpenRegister\Service\Object\PatchDataMerge
- * @covers \OCA\OpenRegister\Service\Object\SavedObjectScope
- * @uses \OCA\OpenRegister\Db\ObjectEntity
- * @uses \OCA\OpenRegister\AppInfo\ClassAliasMap
  */
+#[CoversClass(\OCA\OpenRegister\Service\Object\PatchDataMerge::class)]
+#[CoversClass(\OCA\OpenRegister\Service\Object\SavedObjectScope::class)]
+#[UsesClass(\OCA\OpenRegister\Db\ObjectEntity::class)]
+#[UsesClass(\OCA\OpenRegister\AppInfo\ClassAliasMap::class)]
 final class PatchDataMergeTest extends TestCase {
 
 	/**

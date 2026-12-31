@@ -19,13 +19,14 @@ namespace OCA\OpenRegister\Tests\Unit\Service\Geo;
 use OCA\OpenRegister\Service\Geo\PdokConnection;
 use OCA\OpenRegister\Service\Geo\PdokGeocoder;
 use OCP\App\IAppManager;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Container\ContainerInterface;
 use Psr\Log\NullLogger;
 
-/**
- * @covers \OCA\OpenRegister\Service\Geo\PdokConnection
- */
+#[CoversClass(\OCA\OpenRegister\Service\Geo\PdokConnection::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Geo\PdokGeocoder::class)]
 final class PdokConnectionTest extends TestCase {
 
 	/**

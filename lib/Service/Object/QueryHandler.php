@@ -300,22 +300,51 @@ class QueryHandler implements QueryHandlerInterface {
 		// routes (openregister#3990).
 		$query = $this->scopedByViews(query: $this->normaliseReferences(query: $query), options: $options);
 
-		// Execute database search.
-		$result = $this->objectMapper->searchObjects(
-			query: $query,
-			_activeOrgUuid: $this->activeOrganisation(multitenancy: $_multitenancy),
-			_rbac: $_rbac,
-			_multitenancy: $_multitenancy,
-			ids: $options->selection->ids,
-			uses: $options->selection->uses
-		);
+		$guards = ['rbac' => $_rbac, 'multitenancy' => $_multitenancy];
+		$result = $this->mapperSearch(query: $query, guards: $guards, selection: $options->selection);
+		return $this->shaped(result: $result, query: $query, guards: $guards);
+	}//end searchObjects()
 
+	/**
+	 * Run a search query through the object mapper, inside the active organisation when multitenancy applies.
+	 *
+	 * @param array<string, mixed>                     $query     The search query, references resolved.
+	 * @param array{rbac: bool, multitenancy: bool}    $guards    Whether RBAC and multitenancy apply.
+	 * @param ObjectSelection                          $selection The object ids and the uses filter the search is restricted to.
+	 *
+	 * @return array|int The mapper's result.
+	 *
+	 * @spec openspec/specs/zoeken-filteren/spec.md
+	 */
+	private function mapperSearch(array $query, array $guards, ObjectSelection $selection): array|int {
+		return $this->objectMapper->searchObjects(
+			query: $query,
+			_activeOrgUuid: $this->activeOrganisation(multitenancy: $guards['multitenancy']),
+			_rbac: $guards['rbac'],
+			_multitenancy: $guards['multitenancy'],
+			ids: $selection->ids,
+			uses: $selection->uses
+		);
+	}//end mapperSearch()
+
+	/**
+	 * Shape a mapper result into the search response: rendered rows, or the count as it came.
+	 *
+	 * @param array|int                             $result The mapper's result.
+	 * @param array<string, mixed>                  $query  The search query the result answers.
+	 * @param array{rbac: bool, multitenancy: bool} $guards Whether RBAC and multitenancy applied.
+	 *
+	 * @return array|int The shaped result.
+	 *
+	 * @spec openspec/specs/zoeken-filteren/spec.md
+	 */
+	private function shaped(array|int $result, array $query, array $guards): array|int {
 		$shaper = new SearchResultShaper(renderHandler: $this->renderHandler, container: $this->container);
 		return $shaper->shape(
 			result: $result,
-			request: new SearchRenderRequest(query: $query, rbac: $_rbac, multitenancy: $_multitenancy)
+			request: new SearchRenderRequest(query: $query, rbac: $guards['rbac'], multitenancy: $guards['multitenancy'])
 		);
-	}//end searchObjects()
+	}//end shaped()
 
 	/**
 	 * The query with the search's views applied.
@@ -570,7 +599,7 @@ class QueryHandler implements QueryHandlerInterface {
 	 *
 	 * @return array{search: array, count: array}
 	 *
-	 * @spec openspec/changes/search-over-history-and-an-administered-dictionary/specs/zoeken-filteren/spec.md
+	 * @spec openspec/specs/zoeken-filteren/spec.md
 	 */
 	private static function withExpandedTerm(array $queries, ?\OCA\OpenRegister\Service\Search\DictionaryExpansion $expansion): array {
 		if ($expansion !== null && $expansion->changed() === true) {
@@ -594,7 +623,7 @@ class QueryHandler implements QueryHandlerInterface {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/search-over-history-and-an-administered-dictionary/specs/zoeken-filteren/spec.md
+	 * @spec openspec/specs/zoeken-filteren/spec.md
 	 */
 	private function narrowByHistory(SearchPageRun $run, HistoryPredicate $predicate): void {
 		$run->scope['narrowedToNothing'] = false;
@@ -973,7 +1002,7 @@ class QueryHandler implements QueryHandlerInterface {
 	 *
 	 * @return \OCA\OpenRegister\Service\Search\DictionaryExpansion|null The expansion, or null.
 	 *
-	 * @spec openspec/changes/search-over-history-and-an-administered-dictionary/specs/zoeken-filteren/spec.md
+	 * @spec openspec/specs/zoeken-filteren/spec.md
 	 */
 	private function expandSearchTerm(array $query): ?\OCA\OpenRegister\Service\Search\DictionaryExpansion {
 		$term = self::plainSearchTerm(query: $query);

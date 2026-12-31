@@ -59,7 +59,9 @@ use RuntimeException;
 #[UsesClass(\OCA\OpenRegister\Service\CauseFrame::class)]
 #[UsesClass(\OCA\OpenRegister\Service\Credential\OAuth2CredentialObjects::class)]
 #[UsesClass(\OCA\OpenRegister\Service\Credential\OAuth2InstanceOrigin::class)]
-#[UsesClass(\OCA\OpenRegister\Contract\ObjectFindOptions::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Db\ObjectEntity\ObjectEntityJson::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Db\ObjectEntity\ObjectSelfOverrides::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Db\ObjectEntity\ObjectTransientFields::class)]
 class OAuth2InstanceClientTest extends TestCase {
 	/** @var array<int, string> Every URL the service POSTed to. */
 	private array $posts = [];
@@ -85,6 +87,11 @@ class OAuth2InstanceClientTest extends TestCase {
 		$this->assertSame('minted-uuid', $claims[OAuth2InstanceClient::MINTED_KEY], 'a fresh client is named so a failed start can remove it');
 	}
 
+	/**
+	 * A client secret the server issues becomes its own brokered credential, never a field on the connection.
+	 *
+	 * @spec openspec/specs/credential-oauth2-token-set/spec.md#scenario-a-client-secret-is-referenced-never-stored
+	 */
 	public function testTheIssuedClientSecretBecomesItsOwnBrokeredCredential(): void {
 		$this->makeClient()->ensure(registration: new \OCA\OpenRegister\Service\Credential\OAuth2ClientRegistration(
 			provider: $this->mastodon(),

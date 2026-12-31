@@ -27,13 +27,13 @@ namespace OCA\OpenRegister\Tests\Unit\Service\Federation;
 use InvalidArgumentException;
 use OCA\OpenRegister\Db\FederatedShare;
 use OCA\OpenRegister\Service\Federation\ShareFields;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 
-/**
- * @covers \OCA\OpenRegister\Service\Federation\ShareFields
- * @uses \OCA\OpenRegister\Db\FederatedShare
- */
+#[CoversClass(\OCA\OpenRegister\Service\Federation\ShareFields::class)]
+#[UsesClass(\OCA\OpenRegister\Db\FederatedShare::class)]
 final class ShareFieldsTest extends TestCase {
 
 	private const OBJECT = [

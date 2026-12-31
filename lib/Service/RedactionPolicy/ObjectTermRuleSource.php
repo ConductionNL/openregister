@@ -17,7 +17,7 @@
  *
  * @link https://OpenRegister.app
  *
- * @spec openspec/changes/archive/2026-12-05-redaction-policy-as-data/specs/redaction-policy/spec.md#REQ-RPD-001
+ * @spec openspec/specs/redaction-policy/spec.md#REQ-RPD-001
  */
 
 declare(strict_types=1);
@@ -35,7 +35,7 @@ use OCA\OpenRegister\Kernel\Contracts\ObjectOperationsInterface;
  * release every term on the always list. The exception reaches the caller,
  * and PolicyIndexCache keeps no index, so the next use reads again.
  *
- * @spec openspec/changes/archive/2026-12-05-redaction-policy-as-data/specs/redaction-policy/spec.md#REQ-RPD-001
+ * @spec openspec/specs/redaction-policy/spec.md#REQ-RPD-001
  */
 class ObjectTermRuleSource implements TermRuleSourceInterface, DetectionPatternSourceInterface, RedactionProfileSourceInterface {
 
@@ -63,7 +63,7 @@ class ObjectTermRuleSource implements TermRuleSourceInterface, DetectionPatternS
 	/**
 	 * Slug of the redactionProfile schema.
 	 *
-	 * @spec openspec/changes/archive/2026-12-05-redaction-policy-as-data/specs/redaction-policy/spec.md#REQ-RPD-006
+	 * @spec openspec/specs/redaction-policy/spec.md#REQ-RPD-006
 	 */
 	public const PROFILE_SCHEMA = 'redactionProfile';
 
@@ -87,7 +87,7 @@ class ObjectTermRuleSource implements TermRuleSourceInterface, DetectionPatternS
 	 *
 	 * @return array<int, array<string, mixed>> The objects.
 	 *
-	 * @spec openspec/changes/archive/2026-12-05-redaction-policy-as-data/specs/redaction-policy/spec.md#REQ-RPD-001
+	 * @spec openspec/specs/redaction-policy/spec.md#REQ-RPD-001
 	 */
 	#[\Override]
 	public function termRuleObjects(): array {
@@ -99,7 +99,7 @@ class ObjectTermRuleSource implements TermRuleSourceInterface, DetectionPatternS
 	 *
 	 * @return array<int, array<string, mixed>>
 	 *
-	 * @spec openspec/changes/archive/2026-12-05-redaction-policy-as-data/specs/redaction-policy/spec.md#requirement-an-officers-own-pattern-runs-beside-the-model-req-rpd-004
+	 * @spec openspec/specs/redaction-policy/spec.md#requirement-an-officers-own-pattern-runs-beside-the-model-req-rpd-004
 	 */
 	#[\Override]
 	public function detectionPatternObjects(): array {
@@ -111,7 +111,7 @@ class ObjectTermRuleSource implements TermRuleSourceInterface, DetectionPatternS
 	 *
 	 * @return array<int, array<string, mixed>>
 	 *
-	 * @spec openspec/changes/archive/2026-12-05-redaction-policy-as-data/specs/redaction-policy/spec.md#REQ-RPD-006
+	 * @spec openspec/specs/redaction-policy/spec.md#REQ-RPD-006
 	 */
 	#[\Override]
 	public function redactionProfileObjects(): array {
@@ -146,7 +146,7 @@ class ObjectTermRuleSource implements TermRuleSourceInterface, DetectionPatternS
 	 *
 	 * @return array{filters: array{register: string, schema: string}, limit: int, offset: int} The query.
 	 *
-	 * @spec openspec/changes/archive/2026-12-05-redaction-policy-as-data/specs/redaction-policy/spec.md#REQ-RPD-001
+	 * @spec openspec/specs/redaction-policy/spec.md#REQ-RPD-001
 	 */
 	private function pageQuery(string $schema, int $offset): array {
 		return [
@@ -163,7 +163,7 @@ class ObjectTermRuleSource implements TermRuleSourceInterface, DetectionPatternS
 	 *
 	 * @return list<array<string, mixed>> The rows.
 	 *
-	 * @spec openspec/changes/archive/2026-12-05-redaction-policy-as-data/specs/redaction-policy/spec.md#REQ-RPD-001
+	 * @spec openspec/specs/redaction-policy/spec.md#REQ-RPD-001
 	 */
 	private static function rowsOf(array $page): array {
 		$rows = [];

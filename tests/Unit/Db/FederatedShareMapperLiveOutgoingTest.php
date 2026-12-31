@@ -35,7 +35,6 @@ use PHPUnit\Framework\TestCase;
  * The administrator report reads every live outgoing share, across organisations.
  */
 #[CoversClass(\OCA\OpenRegister\Db\FederatedShareMapper::class)]
-#[UsesClass(\OCA\OpenRegister\Tests\Unit\Db\Tenancy\RecordingMapperTenancy::class)]
 #[UsesClass(\OCA\OpenRegister\Db\Tenancy\TenancyServices::class)]
 #[UsesClass(\OCA\OpenRegister\Db\TenantedTable::class)]
 class FederatedShareMapperLiveOutgoingTest extends TestCase {

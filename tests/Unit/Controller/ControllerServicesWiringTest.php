@@ -129,7 +129,12 @@ class ControllerServicesWiringTest extends TestCase {
 
 			$value  = $this->standIn(type: $paramType->getName(), leaves: $leaves);
 			$args[] = $value;
-			if ($this->isBundle(type: $type) === true && $this->isBundle(type: $paramType->getName()) === false) {
+			// An argument the bundle only unpacks in its constructor (a catalogue it reads three
+			// mappers from) has no property of its own name and is not a leaf.
+			if ($this->isBundle(type: $type) === true
+				&& $this->isBundle(type: $paramType->getName()) === false
+				&& $reflection->hasProperty($param->getName()) === true
+			) {
 				$leaves[$reflection->getShortName() . '::$' . $param->getName()] = $value;
 			}
 		}

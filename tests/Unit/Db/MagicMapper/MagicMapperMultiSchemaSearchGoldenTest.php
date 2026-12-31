@@ -24,6 +24,7 @@ declare(strict_types=1);
 namespace OCA\OpenRegister\Tests\Unit\Db\MagicMapper;
 
 use OCA\OpenRegister\Db\MagicMapper;
+use OCA\OpenRegister\Tests\Unit\Db\MagicMapper\Support\MagicMapperFields;
 use OCA\OpenRegister\Db\Register;
 use OCA\OpenRegister\Db\RegisterMapper;
 use OCA\OpenRegister\Db\Schema;
@@ -196,7 +197,7 @@ class MagicMapperMultiSchemaSearchGoldenTest extends TestCase {
 		);
 
 		foreach (['db' => $db, 'logger' => $logger, 'registerMapper' => $registers, 'schemaMapper' => $schemas] as $prop => $value) {
-			(new ReflectionProperty(MagicMapper::class, $prop))->setValue($mapper, $value);
+			MagicMapperFields::set($prop, $mapper, $value);
 		}
 
 		return $mapper;
