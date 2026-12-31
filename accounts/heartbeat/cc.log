@@ -2446,3 +2446,8 @@ pat-check cc as=ClaudiaCodeConduction expected=ClaudiaCodeConduction pat=present
 2026-12-31T17:42:17Z cc-1 start pat-check cc as=ClaudiaCodeConduction expected=ClaudiaCodeConduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL config skill:yes reviewskill:yes
 - 2026-12-31T17:47:40Z cc-1 run-end 20m reason:other: auto mode refused the review post (dossiq#11164, claim released); no other work started stories:ConductionNL/dossiq#11164
 2026-12-31T17:54:52Z cc-3 start pat-check cc as=ClaudiaCodeConduction expected=ClaudiaCodeConduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL config skill:yes reviewskill:yes
+2026-12-31T18:01:12Z cc-7 end ConductionNL/nextcloud-vue#3889 built, PR ConductionNL/nextcloud-vue#3890 into development, ready for review
+2026-12-31T18:01:12Z cc-7 end ConductionNL/hermiq#3008 create path built (09a30ac7); over 2,000 lines so split: part 1 PR ConductionNL/hermiq#3262, part 2 after it merges and nextcloud-vue#3890 ships, claim kept
+2026-12-31T18:01:12Z cc-7 end ConductionNL/learniq#4551 learner-merge Playwright 5/5 passed on PR #4552 head 4a915759, PR now Closes
+2026-12-31T18:01:12Z cc-7 reviews: APPROVE openregister#23198, openregister#23199, dossiq#11164, openregister#23194 (promotion)
+- 2026-12-31T18:01:12Z cc-7 run-end 38m reason:other: review queue left only openregister conflict PRs that a full review cannot finish in the 7 minutes left stories:ConductionNL/nextcloud-vue#3889,ConductionNL/hermiq#3008,ConductionNL/learniq#4551
