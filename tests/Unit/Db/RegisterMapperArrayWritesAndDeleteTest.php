@@ -40,6 +40,7 @@ use OCP\IGroupManager;
 use OCP\IUserSession;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\UsesClass;
+use PHPUnit\Framework\Attributes\UsesTrait;
 use PHPUnit\Framework\TestCase;
 use Psr\Container\ContainerInterface;
 use Psr\Log\NullLogger;
@@ -55,12 +56,12 @@ use Psr\Log\NullLogger;
 #[UsesClass(\OCA\OpenRegister\Db\Register\RegisterJson::class)]
 #[UsesClass(\OCA\OpenRegister\Db\Register\RegisterSchemaIds::class)]
 #[UsesClass(\OCA\OpenRegister\Db\Tenancy\OrganisationFilterOptions::class)]
-#[UsesClass(\OCA\OpenRegister\Db\Tenancy\OrganisationFilterTrait::class)]
+#[UsesTrait(\OCA\OpenRegister\Db\Tenancy\OrganisationFilterTrait::class)]
 #[UsesClass(\OCA\OpenRegister\Event\RegisterUpdatedEvent::class)]
 #[UsesClass(\OCA\OpenRegister\Db\JsonArrayColumn::class)]
 #[UsesClass(\OCA\OpenRegister\Db\Register\ExactKeyHydration::class)]
-#[UsesClass(\OCA\OpenRegister\Db\Tenancy\OrganisationWriteGuardTrait::class)]
-#[UsesClass(\OCA\OpenRegister\Db\Tenancy\TenancyIdentityTrait::class)]
+#[UsesTrait(\OCA\OpenRegister\Db\Tenancy\OrganisationWriteGuardTrait::class)]
+#[UsesTrait(\OCA\OpenRegister\Db\Tenancy\TenancyIdentityTrait::class)]
 #[UsesClass(\OCA\OpenRegister\Event\AbstractRegisterEvent::class)]
 #[UsesClass(\OCA\OpenRegister\Kernel\Contracts\ListQuery::class)]
 #[UsesClass(\OCA\OpenRegister\Db\Register::class)]

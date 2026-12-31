@@ -28,7 +28,7 @@ use OCA\OpenRegister\Db\RegisterSchema;
 use OCA\OpenRegister\Db\Schema;
 use OCA\OpenRegister\Service\ObjectSource\ReadsRowsById;
 use OCA\OpenRegister\Service\ObjectSource\SourcedTable;
-use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\CoversTrait;
 use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 
@@ -65,7 +65,7 @@ final class FixedRowsSource {
 	}//end readRows()
 }//end class
 
-#[CoversClass(\OCA\OpenRegister\Service\ObjectSource\ReadsRowsById::class)]
+#[CoversTrait(\OCA\OpenRegister\Service\ObjectSource\ReadsRowsById::class)]
 #[UsesClass(\OCA\OpenRegister\Service\ObjectSource\SourcedTable::class)]
 #[UsesClass(\OCA\OpenRegister\Service\ObjectSource\SourcedObjectBinding::class)]
 #[UsesClass(\OCA\OpenRegister\Db\ObjectEntity::class)]

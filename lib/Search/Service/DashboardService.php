@@ -350,7 +350,7 @@ class DashboardService {
 	 *
 	 * @return array<int, array{register: int, schema: int}>
 	 *
-	 * @spec openspec/changes/dashboard-orphan-walk-reads-schemas-once/tasks.md#task-1.1
+	 * @spec openspec/specs/built-in-dashboards/spec.md
 	 */
 	private function validCombinations(): array {
 		$combinations = [];
@@ -377,7 +377,7 @@ class DashboardService {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/dashboard-orphan-walk-reads-schemas-once/tasks.md#task-1.1
+	 * @spec openspec/specs/built-in-dashboards/spec.md
 	 */
 	private function preloadLinkedSchemas(array $registers): void {
 		$linked = array_merge([], ...array_map(static fn ($register): array => ($register->getSchemas() ?? []), $registers));

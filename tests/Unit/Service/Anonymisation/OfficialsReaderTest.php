@@ -15,7 +15,7 @@
  *
  * @link https://OpenRegister.app
  *
- * @spec openspec/changes/archive/2026-12-05-detection-knows-the-person/tasks.md#task-1.3
+ * @spec openspec/specs/person-aware-detection/spec.md
  */
 
 declare(strict_types=1);

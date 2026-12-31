@@ -24,17 +24,8 @@ use RuntimeException;
 
 #[CoversClass(\OCA\OpenRegister\Service\Sharing\CredentialShareGrantMigration::class)]
 #[UsesClass(\OCA\OpenRegister\Db\ObjectEntity::class)]
-#[UsesClass(\OCA\OpenRegister\Contract\RegisterSchemaSlugs::class)]
 #[UsesClass(\OCA\OpenRegister\Service\Sharing\SharePrincipalDeriver::class)]
 #[UsesClass(\OCA\OpenRegister\Service\Sharing\CredentialGrantPass::class)]
-#[UsesClass(\OCA\OpenRegister\Contract\BulkBatchDefaults::class)]
-#[UsesClass(\OCA\OpenRegister\Contract\BulkSaveOptions::class)]
-#[UsesClass(\OCA\OpenRegister\Contract\ObjectFindTarget::class)]
-#[UsesClass(\OCA\OpenRegister\Contract\ObjectSaveOptions::class)]
-#[UsesClass(\OCA\OpenRegister\Contract\ObjectSelection::class)]
-#[UsesClass(\OCA\OpenRegister\Contract\SaveActor::class)]
-#[UsesClass(\OCA\OpenRegister\Contract\SavePolicy::class)]
-#[UsesClass(\OCA\OpenRegister\Contract\SearchOptions::class)]
 final class CredentialShareGrantMigrationEdgeTest extends TestCase {
 
 	/**

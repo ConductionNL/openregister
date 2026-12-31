@@ -29,6 +29,7 @@ declare(strict_types=1);
 namespace OCA\OpenRegister\Tests\Unit\Service;
 
 use OCA\OpenRegister\Db\ObjectEntity;
+use OCA\OpenRegister\Service\Object\WriteTarget;
 use OCA\OpenRegister\Db\Register;
 use OCA\OpenRegister\Db\Schema;
 use OCA\OpenRegister\Exception\ValidationException;
@@ -47,6 +48,7 @@ use ReflectionProperty;
 use RuntimeException;
 
 #[CoversClass(\OCA\OpenRegister\Service\ObjectService::class)]
+#[UsesClass(WriteTarget::class)]
 #[UsesClass(\OCA\OpenRegister\Db\ObjectEntity::class)]
 #[UsesClass(\OCA\OpenRegister\Db\Register::class)]
 #[UsesClass(\OCA\OpenRegister\Db\Schema::class)]
@@ -178,7 +180,7 @@ final class ObjectServiceSoftPathsDirectTest extends TestCase {
 		$this->expectException(ValidationException::class);
 		$this->expectExceptionMessage('Schema could not be resolved for this object; provide a valid register/schema.');
 
-		$this->call($this->service(), 'validateObjectIfRequired', object: ['name' => 'x'], uuid: null);
+		$this->call($this->service(), 'validateObjectIfRequired', object: ['name' => 'x'], target: new WriteTarget(uuid: null));
 	}//end testValidationWithoutASchemaIsRefused()
 
 	/**
