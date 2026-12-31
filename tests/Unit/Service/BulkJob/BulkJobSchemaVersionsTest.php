@@ -33,6 +33,7 @@ use OCA\OpenRegister\Exception\BulkJobRefusedException;
 use OCA\OpenRegister\Service\BulkJob\BulkJobReversalWindow;
 use OCA\OpenRegister\Service\BulkJob\BulkJobSchemaVersions;
 use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 
 /**
@@ -40,6 +41,8 @@ use PHPUnit\Framework\TestCase;
  */
 #[CoversClass(BulkJobSchemaVersions::class)]
 #[CoversClass(BulkJobReversalWindow::class)]
+#[UsesClass(BulkJob::class)]
+#[UsesClass(ObjectEntity::class)]
 final class BulkJobSchemaVersionsTest extends TestCase {
 
 	/**

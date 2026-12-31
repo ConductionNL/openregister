@@ -23,6 +23,7 @@ use OCA\OpenRegister\Service\Configuration\SeedShipmentRecord;
 use OCA\OpenRegister\Service\Configuration\ShippedSeedContent;
 use OCP\IAppConfig;
 use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 
 /**
@@ -31,6 +32,10 @@ use PHPUnit\Framework\TestCase;
  * @spec openspec/specs/data-import-export/spec.md
  */
 #[CoversClass(\OCA\OpenRegister\Service\Configuration\SeedShipmentRecord::class)]
+#[UsesClass(ListedSeed::class)]
+#[UsesClass(Register::class)]
+#[UsesClass(Schema::class)]
+#[UsesClass(ShippedSeedContent::class)]
 class SeedShipmentRecordTest extends TestCase {
 
 	/**

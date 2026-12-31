@@ -29,12 +29,14 @@ use OCA\OpenRegister\Controller\Support\ObjectRelationsRequest;
 use OCA\OpenRegister\Db\ObjectEntity;
 use OCP\IRequest;
 use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 
 /**
  * Depth, language, string, CSV and list parameters of the relations routes.
  */
 #[CoversClass(\OCA\OpenRegister\Controller\Support\ObjectRelationsRequest::class)]
+#[UsesClass(ObjectEntity::class)]
 #[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Service\Relation\RelationEndpoint::class)]
 class ObjectRelationsRequestTest extends TestCase {
 	/**

@@ -39,7 +39,6 @@ use ReflectionClass;
 #[CoversClass(\OCA\OpenRegister\Db\MagicMapper::class)]
 #[UsesClass(\OCA\OpenRegister\Db\MagicMapper\MagicColumnSql::class)]
 #[UsesClass(\OCA\OpenRegister\Db\MagicMapper\MagicColumnAdder::class)]
-#[UsesClass(\OCA\OpenRegister\Db\MagicMapper::class)]
 class MagicMapperAddJsonColumnTest extends TestCase {
 
 	/**

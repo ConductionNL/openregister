@@ -27,6 +27,7 @@ use OCA\OpenRegister\Service\Deferral\DeferredCauseSegments;
 use OCA\OpenRegister\Service\Deferral\DeferredEntryLog;
 use OCA\OpenRegister\Service\Deferral\JobArgumentBudget;
 use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 
@@ -35,6 +36,8 @@ use Psr\Log\LoggerInterface;
  */
 #[CoversClass(DeferredCauseSegments::class)]
 #[CoversClass(DeferredEntryLog::class)]
+#[UsesClass(CauseFrame::class)]
+#[UsesClass(JobArgumentBudget::class)]
 final class DeferredCauseAndLogTest extends TestCase {
 
 	/**

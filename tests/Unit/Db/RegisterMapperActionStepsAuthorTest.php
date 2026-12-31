@@ -59,7 +59,6 @@ use Psr\Log\LoggerInterface;
 #[UsesClass(\OCA\OpenRegister\Db\EntityChangeDetector::class)]
 #[UsesClass(\OCA\OpenRegister\Db\JsonArrayColumn::class)]
 #[UsesClass(\OCA\OpenRegister\Db\Register::class)]
-#[UsesClass(\OCA\OpenRegister\Db\RegisterMapper::class)]
 #[UsesClass(\OCA\OpenRegister\Db\RegisterMapperServices::class)]
 #[UsesClass(\OCA\OpenRegister\Db\Register\ExactKeyHydration::class)]
 #[UsesClass(\OCA\OpenRegister\Db\Register\RegisterJson::class)]

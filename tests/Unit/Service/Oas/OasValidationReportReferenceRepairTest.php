@@ -29,7 +29,6 @@ use PHPUnit\Framework\TestCase;
 
 #[CoversClass(\OCA\OpenRegister\Service\Oas\OasValidationReport::class)]
 #[UsesClass(\OCA\OpenRegister\Service\Oas\OasReferenceRepair::class)]
-#[UsesClass(\OCA\OpenRegister\Service\Oas\OasValidationReport::class)]
 #[UsesClass(\OCA\OpenRegister\Service\Oas\OasIssue::class)]
 final class OasValidationReportReferenceRepairTest extends TestCase {
 
