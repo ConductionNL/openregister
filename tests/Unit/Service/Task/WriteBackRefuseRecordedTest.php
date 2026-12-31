@@ -36,19 +36,20 @@ use OCA\OpenRegister\Service\Task\WriteBack\WriteBackAttempt;
 use OCA\OpenRegister\Service\Task\WriteBack\WriteBackRefusal;
 use OCA\OpenRegister\Service\Task\WriteBack\WriteBackRefusalAudit;
 use OCA\OpenRegister\Service\Task\WriteBack\WriteBackRefusalNotice;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 
 /**
  * WriteBackRefusal::refuseRecorded.
- *
- * @covers \OCA\OpenRegister\Service\Task\WriteBack\WriteBackRefusal
- * @uses   \OCA\OpenRegister\Service\Task\WriteBack\WriteBackAttempt
- * @uses   \OCA\OpenRegister\Service\Task\WriteBack\WriteBackRefusalAudit
- * @uses   \OCA\OpenRegister\Service\Task\WriteBack\WriteBackRefusalNotice
- * @uses   \OCA\OpenRegister\Notifications\Service\Notification\TransitionNotice
- * @uses   \OCA\OpenRegister\Db\Task
  */
+#[CoversClass(\OCA\OpenRegister\Service\Task\WriteBack\WriteBackRefusal::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Task\WriteBack\WriteBackAttempt::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Task\WriteBack\WriteBackRefusalAudit::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Task\WriteBack\WriteBackRefusalNotice::class)]
+#[UsesClass(\OCA\OpenRegister\Notifications\Service\Notification\TransitionNotice::class)]
+#[UsesClass(\OCA\OpenRegister\Db\Task::class)]
 class WriteBackRefuseRecordedTest extends TestCase {
 
 	public function testARecordedRefusalReconcilesTellsAndLogsWithoutAuditingAgain(): void {

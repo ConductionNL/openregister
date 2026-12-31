@@ -21,12 +21,11 @@ namespace OCA\OpenRegister\Tests\Unit\Service\Capability;
 
 use OCA\OpenRegister\Service\Capability\ToolGrantResolver;
 use OCA\OpenRegister\Service\Capability\ToolGrantSet;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 
-/**
- * @covers \OCA\OpenRegister\Service\Capability\ToolGrantSet
- * @covers \OCA\OpenRegister\Service\Capability\ToolGrantResolver
- */
+#[CoversClass(\OCA\OpenRegister\Service\Capability\ToolGrantSet::class)]
+#[CoversClass(\OCA\OpenRegister\Service\Capability\ToolGrantResolver::class)]
 class ToolGrantWaiverRoundTripTest extends TestCase {
 
 	/**

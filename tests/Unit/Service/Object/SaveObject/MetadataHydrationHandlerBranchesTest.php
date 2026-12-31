@@ -24,6 +24,8 @@ use OCA\OpenRegister\Db\ObjectEntity;
 use OCA\OpenRegister\Db\Schema;
 use OCA\OpenRegister\Service\Object\CacheHandlerInterface;
 use OCA\OpenRegister\Service\Object\SaveObject\MetadataHydrationHandler;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
@@ -31,23 +33,22 @@ use OCA\OpenRegister\Service\Object\SaveObject\TemplateSource;
 
 /**
  * What each path through the metadata hydration decides.
- *
- * @covers \OCA\OpenRegister\Service\Object\SaveObject\MetadataHydrationHandler
- * @uses \OCA\OpenRegister\Service\Object\SaveObject\TemplateSource
- * @uses \OCA\OpenRegister\Service\Object\SaveObject\MetadataField
- * @uses \OCA\OpenRegister\Service\Object\SaveObject\FieldValue
- * @uses \OCA\OpenRegister\Service\Object\SaveObject\MapFilterDefinition
- * @uses \OCA\OpenRegister\Service\Object\SaveObject\RelationPropertyShape
- * @uses \OCA\OpenRegister\Service\Object\SaveObject\UuidReference
- * @uses \OCA\OpenRegister\Service\Object\SaveObject\LanguageMapText
- * @uses \OCA\OpenRegister\Service\Object\LanguageKeyedMap
- * @uses \OCA\OpenRegister\Db\ObjectEntity
- * @uses \OCA\OpenRegister\Db\Schema
- * @uses \OCA\OpenRegister\Db\Schema\ConfigurationEntryRules
- * @uses \OCA\OpenRegister\Db\Schema\ConfigurationValidator
- * @uses \OCA\OpenRegister\Db\Schema\ConfigurationValueRules
- * @uses \OCA\OpenRegister\AppInfo\ClassAliasMap
  */
+#[CoversClass(\OCA\OpenRegister\Service\Object\SaveObject\MetadataHydrationHandler::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Object\SaveObject\TemplateSource::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Object\SaveObject\MetadataField::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Object\SaveObject\FieldValue::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Object\SaveObject\MapFilterDefinition::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Object\SaveObject\RelationPropertyShape::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Object\SaveObject\UuidReference::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Object\SaveObject\LanguageMapText::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Object\LanguageKeyedMap::class)]
+#[UsesClass(\OCA\OpenRegister\Db\ObjectEntity::class)]
+#[UsesClass(\OCA\OpenRegister\Db\Schema::class)]
+#[UsesClass(\OCA\OpenRegister\Db\Schema\ConfigurationEntryRules::class)]
+#[UsesClass(\OCA\OpenRegister\Db\Schema\ConfigurationValidator::class)]
+#[UsesClass(\OCA\OpenRegister\Db\Schema\ConfigurationValueRules::class)]
+#[UsesClass(\OCA\OpenRegister\AppInfo\ClassAliasMap::class)]
 class MetadataHydrationHandlerBranchesTest extends TestCase {
 
 	private const UUID = '0b0e9f3c-1d2a-4c5b-8e6f-7a8b9c0d1e2f';

@@ -58,9 +58,9 @@ final class ReportGroupRankingTest extends TestCase {
 			section: ['orderBy' => 'value', 'direction' => 'desc', 'limit' => 5]
 		);
 
-		$this->assertSame(['g20', 'g19', 'g18', 'g17', 'g16', 'other'], array_column($result, 'key'));
-		$this->assertSame([20, 19, 18, 17, 16, 120], array_column($result, 'value'));
-		$this->assertTrue($result[5]['other']);
+		$this->assertSame(expected: ['g20', 'g19', 'g18', 'g17', 'g16', 'other'], actual: array_column($result, 'key'));
+		$this->assertSame(expected: [20, 19, 18, 17, 16, 120], actual: array_column($result, 'value'));
+		$this->assertTrue(condition: $result[5]['other']);
 	}//end testTopFiveKeepsFiveInOrderAndSumsTheRestAsOther()
 
 	/**
@@ -73,8 +73,8 @@ final class ReportGroupRankingTest extends TestCase {
 		$groups = [['key' => 'b', 'value' => 3], ['key' => 'c', 'value' => 9], ['key' => 'a', 'value' => 3]];
 
 		$ranking = new ReportGroupRanking();
-		$this->assertSame(['c', 'a', 'other'], array_column($ranking->ranked(groups: $groups, section: $section), 'key'));
-		$this->assertSame(['c', 'a', 'other'], array_column($ranking->ranked(groups: array_reverse($groups), section: $section), 'key'));
+		$this->assertSame(expected: ['c', 'a', 'other'], actual: array_column($ranking->ranked(groups: $groups, section: $section), 'key'));
+		$this->assertSame(expected: ['c', 'a', 'other'], actual: array_column($ranking->ranked(groups: array_reverse($groups), section: $section), 'key'));
 	}//end testTiesAtTheCutAreOrderedByKey()
 
 	/**
@@ -85,7 +85,7 @@ final class ReportGroupRankingTest extends TestCase {
 	public function testWithoutOptionsTheGroupsAreUntouched(): void {
 		$groups = [['key' => 'b', 'value' => 1], ['key' => 'a', 'value' => 2]];
 
-		$this->assertSame($groups, (new ReportGroupRanking())->ranked(groups: $groups, section: ['groupBy' => 'status']));
+		$this->assertSame(expected: $groups, actual: (new ReportGroupRanking())->ranked(groups: $groups, section: ['groupBy' => 'status']));
 	}//end testWithoutOptionsTheGroupsAreUntouched()
 
 	/**
@@ -97,9 +97,9 @@ final class ReportGroupRankingTest extends TestCase {
 		$groups = [['key' => 'b', 'value' => 1], ['key' => 'c', 'value' => 5], ['key' => 'a', 'value' => 2]];
 		$ranking = new ReportGroupRanking();
 
-		$this->assertSame(['a', 'b', 'c'], array_column($ranking->ranked(groups: $groups, section: ['orderBy' => 'key']), 'key'));
-		$this->assertSame(['c', 'b', 'a'], array_column($ranking->ranked(groups: $groups, section: ['orderBy' => 'key', 'direction' => 'desc']), 'key'));
-		$this->assertSame(['b', 'a', 'c'], array_column($ranking->ranked(groups: $groups, section: ['orderBy' => 'value', 'direction' => 'asc']), 'key'));
+		$this->assertSame(expected: ['a', 'b', 'c'], actual: array_column($ranking->ranked(groups: $groups, section: ['orderBy' => 'key']), 'key'));
+		$this->assertSame(expected: ['c', 'b', 'a'], actual: array_column($ranking->ranked(groups: $groups, section: ['orderBy' => 'key', 'direction' => 'desc']), 'key'));
+		$this->assertSame(expected: ['b', 'a', 'c'], actual: array_column($ranking->ranked(groups: $groups, section: ['orderBy' => 'value', 'direction' => 'asc']), 'key'));
 	}//end testOrderingWithoutLimitKeepsEveryGroup()
 
 	/**
@@ -111,8 +111,8 @@ final class ReportGroupRankingTest extends TestCase {
 		$groups = [['key' => 'a', 'value' => 1], ['key' => 'b', 'value' => 5]];
 		$ranking = new ReportGroupRanking();
 
-		$this->assertSame(['b', 'a'], array_column($ranking->ranked(groups: $groups, section: ['limit' => 2]), 'key'));
-		$this->assertSame(['b', 'other'], array_column($ranking->ranked(groups: $groups, section: ['limit' => 1]), 'key'));
+		$this->assertSame(expected: ['b', 'a'], actual: array_column($ranking->ranked(groups: $groups, section: ['limit' => 2]), 'key'));
+		$this->assertSame(expected: ['b', 'other'], actual: array_column($ranking->ranked(groups: $groups, section: ['limit' => 1]), 'key'));
 	}//end testALimitAloneOrdersByValueAndNeedsARest()
 
 	/**
@@ -125,10 +125,10 @@ final class ReportGroupRankingTest extends TestCase {
 		$ranking = new ReportGroupRanking();
 
 		$labelled = $ranking->ranked(groups: $groups, section: ['limit' => 1, 'other' => 'Overig']);
-		$this->assertSame([['key' => 'b', 'value' => 5], ['key' => 'Overig', 'value' => 3, 'other' => true]], $labelled);
+		$this->assertSame(expected: [['key' => 'b', 'value' => 5], ['key' => 'Overig', 'value' => 3, 'other' => true]], actual: $labelled);
 
 		$cut = $ranking->ranked(groups: $groups, section: ['limit' => 1, 'other' => false]);
-		$this->assertSame([['key' => 'b', 'value' => 5]], $cut);
+		$this->assertSame(expected: [['key' => 'b', 'value' => 5]], actual: $cut);
 	}//end testTheRestRowIsLabelledOrLeftOut()
 
 	/**
@@ -140,10 +140,10 @@ final class ReportGroupRankingTest extends TestCase {
 		$groups = [['key' => 'a', 'value' => 7.5], ['key' => 'b', 'value' => 9.0], ['key' => 'c', 'value' => 2.0], ['key' => 'd', 'value' => 4.0]];
 		$ranking = new ReportGroupRanking();
 
-		$this->assertSame(2.0, $ranking->ranked(groups: $groups, section: ['limit' => 1, 'metric' => 'min'])[1]['value']);
-		$this->assertSame(7.5, $ranking->ranked(groups: $groups, section: ['limit' => 1, 'metric' => 'max'])[1]['value']);
-		$this->assertSame(13.5, $ranking->ranked(groups: $groups, section: ['limit' => 1, 'metric' => 'sum'])[1]['value']);
-		$this->assertSame(['b'], array_column($ranking->ranked(groups: $groups, section: ['limit' => 1, 'metric' => 'avg']), 'key'));
+		$this->assertSame(expected: 2.0, actual: $ranking->ranked(groups: $groups, section: ['limit' => 1, 'metric' => 'min'])[1]['value']);
+		$this->assertSame(expected: 7.5, actual: $ranking->ranked(groups: $groups, section: ['limit' => 1, 'metric' => 'max'])[1]['value']);
+		$this->assertSame(expected: 13.5, actual: $ranking->ranked(groups: $groups, section: ['limit' => 1, 'metric' => 'sum'])[1]['value']);
+		$this->assertSame(expected: ['b'], actual: array_column($ranking->ranked(groups: $groups, section: ['limit' => 1, 'metric' => 'avg']), 'key'));
 	}//end testTheRestCombinesByMetric()
 
 	/**
@@ -155,11 +155,11 @@ final class ReportGroupRankingTest extends TestCase {
 		$groups = [['key' => 'a', 'value' => null], ['key' => 'b', 'value' => 3], ['key' => 'c', 'value' => 1]];
 		$ranking = new ReportGroupRanking();
 
-		$this->assertSame(['b', 'c', 'a'], array_column($ranking->ranked(groups: $groups, section: ['orderBy' => 'value']), 'key'));
-		$this->assertSame(['c', 'b', 'a'], array_column($ranking->ranked(groups: $groups, section: ['orderBy' => 'value', 'direction' => 'asc']), 'key'));
+		$this->assertSame(expected: ['b', 'c', 'a'], actual: array_column($ranking->ranked(groups: $groups, section: ['orderBy' => 'value']), 'key'));
+		$this->assertSame(expected: ['c', 'b', 'a'], actual: array_column($ranking->ranked(groups: $groups, section: ['orderBy' => 'value', 'direction' => 'asc']), 'key'));
 
 		$rest = $ranking->ranked(groups: $groups, section: ['limit' => 2]);
-		$this->assertSame(['key' => 'other', 'value' => null, 'other' => true], $rest[2]);
+		$this->assertSame(expected: ['key' => 'other', 'value' => null, 'other' => true], actual: $rest[2]);
 	}//end testGroupsWithoutANumberSortLast()
 
 	/**
@@ -173,7 +173,7 @@ final class ReportGroupRankingTest extends TestCase {
 		$ranking->assertSection(section: ['orderBy' => 'key', 'direction' => 'asc', 'limit' => 1, 'other' => false], index: 0);
 		$ranking->assertSection(section: ['metric' => 'avg', 'limit' => 3], index: 0);
 		$ranking->assertSection(section: [], index: 0);
-		$this->addToAssertionCount(1);
+		$this->addToAssertionCount(count: 1);
 	}//end testValidOptionsPass()
 
 	/**
@@ -186,8 +186,8 @@ final class ReportGroupRankingTest extends TestCase {
 	 */
 	#[DataProvider('invalidSections')]
 	public function testInvalidOptionsAreRefused(array $section, string $option): void {
-		$this->expectException(InvalidArgumentException::class);
-		$this->expectExceptionMessage(sprintf('Section 3: `%s`', $option));
+		$this->expectException(exception: InvalidArgumentException::class);
+		$this->expectExceptionMessage(message: sprintf('Section 3: `%s`', $option));
 
 		(new ReportGroupRanking())->assertSection(section: $section, index: 3);
 	}//end testInvalidOptionsAreRefused()
@@ -208,4 +208,39 @@ final class ReportGroupRankingTest extends TestCase {
 			'other on an average' => [['metric' => 'avg', 'other' => 'Overig'], 'other'],
 		];
 	}//end invalidSections()
+
+	/**
+	 * A pivot or metric-list section has no single figure per group, so an ordering option on it is refused, naming the option.
+	 */
+	#[DataProvider('unrankedSections')]
+	public function testAPivotOrMetricListSectionRefusesAnOrderingOption(array $section, string $option, string $kind): void {
+		try {
+			(new ReportGroupRanking())->assertSection(section: $section, index: 2);
+			$this->fail(message: 'An ordering option on a '.$kind.' was accepted');
+		} catch (InvalidArgumentException $exception) {
+			$this->assertStringContainsString(needle: 'Section 2: `'.$option.'`', haystack: $exception->getMessage());
+			$this->assertStringContainsString(needle: $kind, haystack: $exception->getMessage());
+		}
+	}//end testAPivotOrMetricListSectionRefusesAnOrderingOption()
+
+	/**
+	 * @return array<string, array{0: array<string, mixed>, 1: string, 2: string}>
+	 */
+	public static function unrankedSections(): array {
+		return [
+			'pivot limit' => [['groupBy' => 'a', 'columnBy' => 'b', 'limit' => 2], 'limit', '`columnBy`'],
+			'pivot orderBy' => [['groupBy' => 'a', 'columnBy' => 'b', 'orderBy' => 'key'], 'orderBy', '`columnBy`'],
+			'pivot other' => [['groupBy' => 'a', 'columnBy' => 'b', 'other' => 'Rest'], 'other', '`columnBy`'],
+			'metric list direction' => [['groupBy' => 'a', 'metrics' => [['metric' => 'count']], 'direction' => 'asc'], 'direction', '`metrics`'],
+			'metric list limit' => [['groupBy' => 'a', 'metrics' => [['metric' => 'count']], 'limit' => 3], 'limit', '`metrics`'],
+		];
+	}//end unrankedSections()
+
+	public function testAPivotWithoutOrderingOptionsOrWithOtherFalsePasses(): void {
+		$ranking = new ReportGroupRanking();
+		$ranking->assertSection(section: ['groupBy' => 'a', 'columnBy' => 'b'], index: 0);
+		$ranking->assertSection(section: ['groupBy' => 'a', 'columnBy' => 'b', 'other' => false], index: 0);
+		$ranking->assertSection(section: ['groupBy' => 'a', 'metrics' => [['metric' => 'count']]], index: 0);
+		$this->addToAssertionCount(count: 3);
+	}//end testAPivotWithoutOrderingOptionsOrWithOtherFalsePasses()
 }//end class

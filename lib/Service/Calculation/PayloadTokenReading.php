@@ -47,7 +47,7 @@ trait PayloadTokenReading {
 	 *
 	 * @return mixed The resolved value.
 	 *
-	 * @spec openspec/changes/calc-engine-reference-lookup/tasks.md#task-2
+	 * @spec openspec/specs/computed-fields/spec.md
 	 */
 	private function resolveToken(array $payload, mixed $token): mixed {
 		if (is_string($token) === true) {
@@ -118,7 +118,7 @@ trait PayloadTokenReading {
 	 *
 	 * @return int|null The year, or null when the inner token is not a parseable date.
 	 *
-	 * @spec openspec/changes/calc-engine-reference-lookup/tasks.md#task-2
+	 * @spec openspec/specs/computed-fields/spec.md
 	 */
 	private function yearToken(array $payload, mixed $arg): ?int {
 		$raw = $this->resolveToken(payload: $payload, token: $arg);
@@ -141,7 +141,7 @@ trait PayloadTokenReading {
 	 *
 	 * @return mixed The resolved value, or null when the path is missing.
 	 *
-	 * @spec openspec/changes/calc-engine-reference-lookup/tasks.md#task-2
+	 * @spec openspec/specs/computed-fields/spec.md
 	 */
 	private function readPath(array $payload, string $path): mixed {
 		$parts = explode('.', $path);

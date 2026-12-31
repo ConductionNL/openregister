@@ -416,7 +416,7 @@ class AccessLinkReader implements AccessLinkReaderInterface {
 	 *
 	 * @return array<string, mixed> The published projection.
 	 *
-	 * @spec openspec/changes/archive/2026-12-05-public-pages-open-without-a-session/specs/apphost-public-pages/spec.md#requirement-an-anonymous-caller-reads-no-more-than-the-access-link-reader-publishes-req-pub-003
+	 * @spec openspec/specs/apphost-public-pages/spec.md#requirement-an-anonymous-caller-reads-no-more-than-the-access-link-reader-publishes-req-pub-003
 	 */
 	#[\Override]
 	public function publish(ObjectEntityInterface $object): array {

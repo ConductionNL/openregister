@@ -27,21 +27,21 @@ use OCA\OpenRegister\Service\Task\TaskState;
 use OCP\AppFramework\Db\DoesNotExistException;
 use OCP\Notification\IManager as INotificationManager;
 use OCP\Notification\INotification;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use RuntimeException;
 
-/**
- * @covers \OCA\OpenRegister\Service\Task\TaskSeeds
- * @uses \OCA\OpenRegister\Service\Flow\FlowRunSeeds
- * @uses \OCA\OpenRegister\Service\Task\TaskImport
- * @uses \OCA\OpenRegister\Service\Task\TaskSeedRows
- * @uses \OCA\OpenRegister\Service\Task\TaskState
- * @uses \OCA\OpenRegister\Db\Flow\FlowSelection
- * @uses \OCA\OpenRegister\Db\Task
- * @uses \OCA\OpenRegister\Db\TaskAudit
- * @uses \OCA\OpenRegister\Kernel\Contracts\ListQuery
- */
+#[CoversClass(\OCA\OpenRegister\Service\Task\TaskSeeds::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Flow\FlowRunSeeds::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Task\TaskImport::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Task\TaskSeedRows::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Task\TaskState::class)]
+#[UsesClass(\OCA\OpenRegister\Db\Flow\FlowSelection::class)]
+#[UsesClass(\OCA\OpenRegister\Db\Task::class)]
+#[UsesClass(\OCA\OpenRegister\Db\TaskAudit::class)]
+#[UsesClass(\OCA\OpenRegister\Kernel\Contracts\ListQuery::class)]
 final class TaskSeedsTest extends TestCase {
 
 	/**

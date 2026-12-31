@@ -26,6 +26,8 @@ use OCP\AppFramework\Http\TemplateResponse;
 use OCP\AppFramework\Services\IInitialState;
 use OCP\IAppConfig;
 use OCP\IURLGenerator;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 use ReflectionClass;
@@ -34,16 +36,15 @@ use ReflectionProperty;
 /**
  * Pins the value-object construction of the generic settings classes and
  * that the built objects answer exactly as the former scalar constructors did.
- *
- * @covers \OCA\OpenRegister\AppHost\Settings\GenericAdminSettings
- * @covers \OCA\OpenRegister\AppHost\Settings\GenericSettingsSection
- * @covers \OCA\OpenRegister\AppHost\Repair\GenericInitializeSettings
- * @covers \OCA\OpenRegister\AppHost\Settings\SettingsPlacement
- * @covers \OCA\OpenRegister\AppHost\Settings\SectionAppearance
- * @covers \OCA\OpenRegister\AppHost\Settings\AdminFormServices
- * @covers \OCA\OpenRegister\AppHost\Repair\CredentialOnboarding
- * @uses \OCA\OpenRegister\Service\Credential\BrokerTokenBinding
  */
+#[CoversClass(\OCA\OpenRegister\AppHost\Settings\GenericAdminSettings::class)]
+#[CoversClass(\OCA\OpenRegister\AppHost\Settings\GenericSettingsSection::class)]
+#[CoversClass(\OCA\OpenRegister\AppHost\Repair\GenericInitializeSettings::class)]
+#[CoversClass(\OCA\OpenRegister\AppHost\Settings\SettingsPlacement::class)]
+#[CoversClass(\OCA\OpenRegister\AppHost\Settings\SectionAppearance::class)]
+#[CoversClass(\OCA\OpenRegister\AppHost\Settings\AdminFormServices::class)]
+#[CoversClass(\OCA\OpenRegister\AppHost\Repair\CredentialOnboarding::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Credential\BrokerTokenBinding::class)]
 #[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\AppInfo\ClassAliasMap::class)]
 class GenericSettingsConstructionTest extends TestCase
 {

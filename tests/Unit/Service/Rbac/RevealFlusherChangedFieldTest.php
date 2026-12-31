@@ -14,11 +14,10 @@ namespace OCA\OpenRegister\Tests\Unit\Service\Rbac;
 // phpcs:disable CustomSniffs.Functions.NamedParameters.RequireNamedParameters -- PHPUnit positional assertions and reflection calls.
 
 use OCA\OpenRegister\Service\Rbac\RevealFlusher;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 
-/**
- * @covers \OCA\OpenRegister\Service\Rbac\RevealFlusher
- */
+#[CoversClass(\OCA\OpenRegister\Service\Rbac\RevealFlusher::class)]
 final class RevealFlusherChangedFieldTest extends TestCase {
 
 	/**

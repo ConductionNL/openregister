@@ -19,6 +19,7 @@ declare(strict_types=1);
 namespace OCA\OpenRegister\Tests\Unit\Db\MagicMapper;
 
 use OCA\OpenRegister\Db\MagicMapper;
+use OCA\OpenRegister\Tests\Unit\Db\MagicMapper\Support\MagicMapperFields;
 use OCA\OpenRegister\Db\MagicMapper\LinkedEntityRef;
 use OCA\OpenRegister\Db\Schema;
 use OCP\DB\IPreparedStatement;
@@ -55,7 +56,7 @@ final class MagicMapperLinkedToDirectTest extends TestCase {
 		$config->method('getSystemValue')->willReturn('oc_');
 
 		foreach (['db' => $db, 'logger' => $logger, 'config' => $config] as $name => $value) {
-			(new ReflectionProperty(MagicMapper::class, $name))->setValue($mapper, $value);
+			MagicMapperFields::set($name, $mapper, $value);
 		}
 
 		return $mapper;

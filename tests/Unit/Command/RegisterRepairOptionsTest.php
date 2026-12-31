@@ -24,6 +24,7 @@ namespace OCA\OpenRegister\Tests\Unit\Command;
 // phpcs:disable PEAR.Commenting.FunctionComment.Missing -- arrange/act/assert PHPUnit conventions.
 
 use OCA\OpenRegister\Command\RegisterRepairOptions;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 use Symfony\Component\Console\Command\Command;
 use Symfony\Component\Console\Input\ArrayInput;
@@ -32,9 +33,8 @@ use Symfony\Component\Console\Output\BufferedOutput;
 
 /**
  * RegisterRepairOptions.
- *
- * @covers \OCA\OpenRegister\Command\RegisterRepairOptions
  */
+#[CoversClass(\OCA\OpenRegister\Command\RegisterRepairOptions::class)]
 class RegisterRepairOptionsTest extends TestCase {
 
 	private function command(): Command {

@@ -499,6 +499,13 @@ mapper/service.
 - **AND** an unknown id MUST return HTTP 404 with `{error: "Schema not found"}`
 - @e2e exclude an HTTP route with no screen of its own; asserted by phpunit:Controller\SchemasControllerTest::testDownloadReturnsSchema (200 with the schema as the body) and Controller\SchemasControllerTest::testDownloadReturns404WhenNotFound (404 with error "Schema not found")
 
+#### Scenario: An upload to an unknown schema id answers 404
+- **GIVEN** no schema with id 999
+- **WHEN** a client calls `PUT /api/schemas/999/upload` with a schema document
+- **THEN** the response MUST return HTTP 404 with `{error: "Schema not found"}`
+- **AND** no schema MUST be written
+- @e2e exclude a server-side rule (computation, validation, authorisation or storage) with no screen of its own; asserted by phpunit:Controller\SchemasControllerTest::testUploadToAnUnknownSchemaIdAnswers404 (404 with error "Schema not found" and the mapper's update never called)
+
 #### Scenario: Explore discovers undeclared properties
 - **GIVEN** a schema whose objects carry properties not present in the schema definition
 - **WHEN** `GET /api/schemas/{id}/explore` is called

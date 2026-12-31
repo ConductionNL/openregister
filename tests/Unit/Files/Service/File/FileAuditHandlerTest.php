@@ -126,8 +126,9 @@ class FileAuditHandlerTest extends TestCase {
 			)
 		);
 
-		$this->assertSame('Anonymous', $captured->getUser());
-		$this->assertStringContainsString('192.168.1.50', $captured->getUserName());
+		$this->assertSame('anonymous', $captured->getUser());
+		$this->assertSame('anonymous', $captured->getUserName());
+		$this->assertSame('192.168.1.50', $captured->getChanged()['remoteAddress']);
 	}//end testLogBulkDownloadAnonymous()
 
 	/**
@@ -217,7 +218,7 @@ class FileAuditHandlerTest extends TestCase {
 
 	/**
 	 * Test that logFileAction falls back to 'System' when no user is
-	 * authenticated (e.g. background job).
+	 * authenticated and there is no web caller (e.g. background job).
 	 */
 	public function testLogFileActionFallsBackToSystemUser(): void {
 		$this->userSession->method('getUser')->willReturn(null);
@@ -240,4 +241,71 @@ class FileAuditHandlerTest extends TestCase {
 
 		$this->handler->logFileAction($object, 42, 'file.unlocked', ['force' => false]);
 	}//end testLogFileActionFallsBackToSystemUser()
+
+	/**
+	 * An anonymous web caller's download is recorded as `anonymous`, with the
+	 * caller's address and user-agent in the row's data.
+	 *
+	 * @spec openspec/specs/file-actions/spec.md#requirement-download-with-access-logging
+	 */
+	public function testAnAnonymousDownloadNamesTheCallersAddressAndBrowser(): void {
+		$this->userSession->method('getUser')->willReturn(null);
+		$this->request->method('getRemoteAddress')->willReturn('203.0.113.7');
+		$this->request->method('getHeader')->willReturnMap([['User-Agent', 'Mozilla/5.0 (X11; Linux x86_64)']]);
+
+		$object = new ObjectEntity();
+		$object->setId(7);
+		$object->setUuid('abc-123');
+
+		$captured = null;
+		$this->auditTrailMapper->expects($this->once())
+			->method('insert')
+			->with($this->callback(
+				function ($auditTrail) use (&$captured) {
+					$captured = $auditTrail;
+					return true;
+				}
+			))
+			->willReturnArgument(0);
+
+		$this->handler->logFileAction($object, 42, 'file.downloaded', ['fileId' => 42, 'fileName' => 'rapport.pdf']);
+
+		$this->assertSame('anonymous', $captured->getUser());
+		$this->assertSame('anonymous', $captured->getUserName());
+		$this->assertSame('203.0.113.7', $captured->getIpAddress());
+		$this->assertSame(
+			[
+				'fileId' => 42,
+				'data' => [
+					'fileId' => 42,
+					'fileName' => 'rapport.pdf',
+					'remoteAddress' => '203.0.113.7',
+					'userAgent' => 'Mozilla/5.0 (X11; Linux x86_64)',
+				],
+			],
+			$captured->getChanged()
+		);
+	}//end testAnAnonymousDownloadNamesTheCallersAddressAndBrowser()
+
+	/**
+	 * A signed-in user's row carries neither the address nor the user-agent in its data.
+	 */
+	public function testASignedInDownloadAddsNoCallerDetails(): void {
+		$user = $this->createMock(IUser::class);
+		$user->method('getUID')->willReturn('behandelaar-1');
+		$user->method('getDisplayName')->willReturn('Behandelaar 1');
+		$this->userSession->method('getUser')->willReturn($user);
+		$this->request->method('getRemoteAddress')->willReturn('203.0.113.7');
+
+		$object = new ObjectEntity();
+		$object->setId(7);
+		$object->setUuid('abc-123');
+
+		$this->auditTrailMapper->method('insert')->willReturnArgument(0);
+
+		$row = $this->handler->logFileAction($object, 42, 'file.downloaded', ['fileId' => 42]);
+
+		$this->assertSame('behandelaar-1', $row->getUser());
+		$this->assertSame(['fileId' => 42, 'data' => ['fileId' => 42]], $row->getChanged());
+	}//end testASignedInDownloadAddsNoCallerDetails()
 }//end class

@@ -19,7 +19,7 @@
  *
  * @link https://www.OpenRegister.app
  *
- * @spec openspec/changes/import-preview-and-conflict-policy/specs/data-import-export/spec.md
+ * @spec openspec/specs/data-import-export/spec.md
  */
 
 declare(strict_types=1);
@@ -34,7 +34,7 @@ namespace OCA\OpenRegister\Service\Import;
  * reads, so it lives beside the preview in Configuration, and the preview
  * needs no reference to Core's MatchResolver.
  *
- * @spec openspec/changes/import-preview-and-conflict-policy/specs/data-import-export/spec.md
+ * @spec openspec/specs/data-import-export/spec.md
  */
 final class MatchKey {
 
@@ -48,7 +48,7 @@ final class MatchKey {
 	 *
 	 * @return array<int, string> The property names, possibly empty.
 	 *
-	 * @spec openspec/changes/import-preview-and-conflict-policy/specs/data-import-export/spec.md
+	 * @spec openspec/specs/data-import-export/spec.md
 	 */
 	public static function normalise(array|string|null $matchKey): array {
 		if ($matchKey === null) {

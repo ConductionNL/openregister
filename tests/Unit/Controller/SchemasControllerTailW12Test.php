@@ -49,6 +49,8 @@ use OCP\IAppConfig;
 use OCP\IRequest;
 use OCP\IUser;
 use OCP\IUserSession;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use Psr\Container\ContainerInterface;
@@ -56,30 +58,29 @@ use Psr\Log\LoggerInterface;
 use ReflectionMethod;
 use RuntimeException;
 
-/**
- * @covers \OCA\OpenRegister\Controller\SchemasController
- * @uses \OCA\OpenRegister\Controller\Support\RegisterMappers
- * @uses \OCA\OpenRegister\Controller\Support\SchemaPlatform
- * @uses \OCA\OpenRegister\Controller\Support\SchemaSemantics
- * @uses \OCA\OpenRegister\Controller\Support\SchemaServices
- * @uses \OCA\OpenRegister\Controller\Support\SchemasControllerServices
- * @uses \OCA\OpenRegister\Controller\Support\EncodedJsonResponse
- * @uses \OCA\OpenRegister\Db\Register
- * @uses \OCA\OpenRegister\Db\Schema
- * @uses \OCA\OpenRegister\Db\SchemaCatalog
- * @uses \OCA\OpenRegister\Exception\SchemaImportException
- * @uses \OCA\OpenRegister\Kernel\Contracts\LastAdministratorGuard
- * @uses \OCA\OpenRegister\Kernel\Contracts\ListQuery
- * @uses \OCA\OpenRegister\Service\RegisterScopedSchemaResolver
- * @uses \OCA\OpenRegister\Service\RegisterScopedSchemaResolvers
- * @uses \OCA\OpenRegister\Service\Schemas\SchemaCatalogue
- * @uses \OCA\OpenRegister\Service\AcceptLanguageHeader
- * @uses \OCA\OpenRegister\Service\Schemas\PropertyTitles
- * @uses \OCA\OpenRegister\Db\MagicMapper\StatisticsScope
- * @uses \OCA\OpenRegister\Db\JsonArrayColumn
- * @uses \OCA\OpenRegister\Db\Schema\PropertySourceConfigShape
- * @uses \OCA\OpenRegister\Service\Schemas\ReferenceFilterOperandGuard
- */
+#[CoversClass(\OCA\OpenRegister\Controller\SchemasController::class)]
+#[UsesClass(\OCA\OpenRegister\Controller\Support\RegisterMappers::class)]
+#[UsesClass(\OCA\OpenRegister\Controller\Support\SchemaPlatform::class)]
+#[UsesClass(\OCA\OpenRegister\Controller\Support\SchemaSemantics::class)]
+#[UsesClass(\OCA\OpenRegister\Controller\Support\SchemaServices::class)]
+#[UsesClass(\OCA\OpenRegister\Controller\Support\SchemasControllerServices::class)]
+#[UsesClass(\OCA\OpenRegister\Controller\Support\EncodedJsonResponse::class)]
+#[UsesClass(\OCA\OpenRegister\Db\Register::class)]
+#[UsesClass(\OCA\OpenRegister\Db\Schema::class)]
+#[UsesClass(\OCA\OpenRegister\Db\SchemaCatalog::class)]
+#[UsesClass(\OCA\OpenRegister\Exception\SchemaImportException::class)]
+#[UsesClass(\OCA\OpenRegister\Kernel\Contracts\LastAdministratorGuard::class)]
+#[UsesClass(\OCA\OpenRegister\Kernel\Contracts\ListQuery::class)]
+#[UsesClass(\OCA\OpenRegister\Service\RegisterScopedSchemaResolver::class)]
+#[UsesClass(\OCA\OpenRegister\Service\RegisterScopedSchemaResolvers::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Schemas\SchemaCatalogue::class)]
+#[UsesClass(\OCA\OpenRegister\Service\AcceptLanguageHeader::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Schemas\PropertyTitles::class)]
+#[UsesClass(\OCA\OpenRegister\Db\MagicMapper\StatisticsScope::class)]
+#[UsesClass(\OCA\OpenRegister\Db\JsonArrayColumn::class)]
+#[UsesClass(\OCA\OpenRegister\Db\Schema\PropertySourceConfigShape::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Schemas\ReferenceFilterOperandGuard::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Db\Schema\SchemaJson::class)]
 class SchemasControllerTailW12Test extends TestCase {
 	private IRequest&MockObject $request;
 	private SchemaMapper&MockObject $schemaMapper;

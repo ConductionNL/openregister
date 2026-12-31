@@ -29,20 +29,20 @@ use OCA\OpenRegister\Kernel\Contracts\TimerSubjectRef;
 use OCA\OpenRegister\Listener\FlowTimerSubjectTerminalListener;
 use OCA\OpenRegister\Service\Flow\Timer\FlowTimerService;
 use OCP\EventDispatcher\Event;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 use RuntimeException;
 
-/**
- * @covers \OCA\OpenRegister\Listener\FlowTimerSubjectTerminalListener
- * @covers \OCA\OpenRegister\Db\Task
- * @covers \OCA\OpenRegister\Event\FlowRunTerminalEvent
- * @covers \OCA\OpenRegister\Event\TaskTerminalEvent
- * @uses \OCA\OpenRegister\Event\AbstractTaskEvent
- * @uses \OCA\OpenRegister\Kernel\Contracts\TimerChange
- * @uses \OCA\OpenRegister\Kernel\Contracts\TimerSubjectRef
- */
+#[CoversClass(\OCA\OpenRegister\Listener\FlowTimerSubjectTerminalListener::class)]
+#[CoversClass(\OCA\OpenRegister\Db\Task::class)]
+#[CoversClass(\OCA\OpenRegister\Event\FlowRunTerminalEvent::class)]
+#[CoversClass(\OCA\OpenRegister\Event\TaskTerminalEvent::class)]
+#[UsesClass(\OCA\OpenRegister\Event\AbstractTaskEvent::class)]
+#[UsesClass(\OCA\OpenRegister\Kernel\Contracts\TimerChange::class)]
+#[UsesClass(\OCA\OpenRegister\Kernel\Contracts\TimerSubjectRef::class)]
 class FlowTimerSubjectTerminalListenerTest extends TestCase {
 
 	private FlowTimerService&MockObject $timers;

@@ -35,21 +35,33 @@ use OCA\OpenRegister\Notifications\Service\Notification\ScheduledFilterTarget;
 final class ScheduledRuleRun {
 
 	/**
+	 * Watched fields and fingerprints of a fire. It holds no state, so the run builds it itself.
+	 *
+	 * @var ScheduledFireFingerprint
+	 */
+	private readonly ScheduledFireFingerprint $fingerprints;
+
+	/**
+	 * Dispatches for an object unless its fingerprint is unchanged. The run builds it over its own delivery.
+	 *
+	 * @var ScheduledDedupedDispatch
+	 */
+	private readonly ScheduledDedupedDispatch $dispatch;
+
+	/**
 	 * Constructor.
 	 *
-	 * @param ScheduledObjectSources        $sources      Schemas, objects and the filter evaluator.
-	 * @param ScheduledNotificationDelivery $delivery     Dispatcher, dedup state, app config and logger.
-	 * @param ScheduledFireFingerprint      $fingerprints Watched fields and fingerprints of a fire.
-	 * @param ScheduledDedupedDispatch      $dispatch     Dispatches for an object unless its fingerprint is unchanged.
+	 * @param ScheduledObjectSources        $sources  Schemas, objects and the filter evaluator.
+	 * @param ScheduledNotificationDelivery $delivery Dispatcher, dedup state, app config and logger.
 	 *
 	 * @return void
 	 */
 	public function __construct(
 		private readonly ScheduledObjectSources $sources,
 		private readonly ScheduledNotificationDelivery $delivery,
-		private readonly ScheduledFireFingerprint $fingerprints,
-		private readonly ScheduledDedupedDispatch $dispatch,
 	) {
+		$this->fingerprints = new ScheduledFireFingerprint();
+		$this->dispatch     = new ScheduledDedupedDispatch(delivery: $delivery);
 	}//end __construct()
 
 	/**
