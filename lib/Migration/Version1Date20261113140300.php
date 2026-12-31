@@ -15,7 +15,7 @@
  *
  * @link https://OpenRegister.app
  *
- * @spec openspec/changes/search-accent-insensitive/tasks.md#1.1
+ * @spec openspec/specs/zoeken-filteren/spec.md
  */
 
 declare(strict_types=1);
@@ -74,7 +74,7 @@ class Version1Date20261113140300 extends TargetedMigrationStep {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/search-accent-insensitive/tasks.md#1.1
+	 * @spec openspec/specs/zoeken-filteren/spec.md
 	 */
 	#[\Override]
 	protected function afterTargetedSchemaChange(IOutput $output, Closure $schemaClosure, array $options): void {

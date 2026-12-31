@@ -29,7 +29,7 @@ use OCA\OpenRegister\Kernel\Contracts\Core\ListenerDeferralInterface;
 /**
  * The schemas a source-record change is matched against, the deferral it is queued through and the master recompute it ends in.
  *
- * @spec openspec/changes/archive/2026-10-05-mdm-reverse-fk-source-resolution/tasks.md#4.1
+ * @spec openspec/specs/mdm-reverse-fk-source-resolution/spec.md
  */
 final readonly class SourceRecordChangeServices {
 	/**
@@ -39,7 +39,7 @@ final readonly class SourceRecordChangeServices {
 	 * @param ListenerDeferralInterface $deferral     Queues the recompute after the request.
 	 * @param ObjectWriterInterface     $recompute    Recomputes a master inline (Core's object writer port).
 	 *
-	 * @spec openspec/changes/archive/2026-10-05-mdm-reverse-fk-source-resolution/tasks.md#4.1
+	 * @spec openspec/specs/mdm-reverse-fk-source-resolution/spec.md
 	 */
 	public function __construct(
 		public SchemaMapperInterface $schemaMapper,

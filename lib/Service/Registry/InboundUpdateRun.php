@@ -28,7 +28,7 @@ namespace OCA\OpenRegister\Service\Registry;
  * The update being applied and what came of it per subscription so far.
  * Built and read by RegistrySubscriptionService only.
  *
- * @spec openspec/changes/registry-subscriptions/specs/registry-subscriptions/spec.md#requirement-an-inbound-registry-update-writes-owned-properties-only
+ * @spec openspec/specs/registry-subscriptions/spec.md#requirement-an-inbound-registry-update-writes-owned-properties-only
  */
 final class InboundUpdateRun {
 
@@ -51,7 +51,7 @@ final class InboundUpdateRun {
 	 *
 	 * @param InboundUpdate $update The update being applied.
 	 *
-	 * @spec openspec/changes/registry-subscriptions/specs/registry-subscriptions/spec.md#requirement-an-inbound-registry-update-writes-owned-properties-only
+	 * @spec openspec/specs/registry-subscriptions/spec.md#requirement-an-inbound-registry-update-writes-owned-properties-only
 	 */
 	public function __construct(
 		public readonly InboundUpdate $update,
@@ -66,7 +66,7 @@ final class InboundUpdateRun {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/registry-subscriptions/specs/registry-subscriptions/spec.md#requirement-an-inbound-registry-update-writes-owned-properties-only
+	 * @spec openspec/specs/registry-subscriptions/spec.md#requirement-an-inbound-registry-update-writes-owned-properties-only
 	 */
 	public function reject(string $objectUuid, array $properties): void {
 		$this->rejected[] = ['objectUuid' => $objectUuid, 'properties' => $properties];

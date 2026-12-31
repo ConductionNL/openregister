@@ -29,14 +29,13 @@ use OCA\OpenRegister\Notifications\Service\Notification\TaskObjectAdapters;
 use OCA\OpenRegister\Notifications\Service\Notification\TaskTransitionNotifier;
 use OCA\OpenRegister\Notifications\Service\Notification\TaskTransitionNotifierInterface;
 use OCP\AppFramework\Bootstrap\IRegistrationContext;
+use PHPUnit\Framework\Attributes\CoversNothing;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 use RecursiveDirectoryIterator;
 use RecursiveIteratorIterator;
 
-/**
- * @coversNothing
- */
+#[CoversNothing]
 final class H12InterfaceBindingsTest extends TestCase {
 
 	/**

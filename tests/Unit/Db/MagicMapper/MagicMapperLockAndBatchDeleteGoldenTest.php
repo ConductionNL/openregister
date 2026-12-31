@@ -19,6 +19,7 @@ declare(strict_types=1);
 namespace OCA\OpenRegister\Tests\Unit\Db\MagicMapper;
 
 use OCA\OpenRegister\Db\MagicMapper\MagicObjectLock;
+use OCA\OpenRegister\Tests\Unit\Db\MagicMapper\Support\MagicMapperFields;
 use Exception;
 use OCA\OpenRegister\Db\MagicMapper;
 use OCA\OpenRegister\Db\ObjectEntity;
@@ -88,7 +89,7 @@ class MagicMapperLockAndBatchDeleteGoldenTest extends TestCase {
 		);
 
 		foreach (['userSession' => $session, 'eventDispatcher' => $events, 'logger' => new NullLogger(), 'db' => $this->db()] as $name => $value) {
-			(new ReflectionProperty(MagicMapper::class, $name))->setValue($mapper, $value);
+			MagicMapperFields::set($name, $mapper, $value);
 		}
 
 		return $mapper;
@@ -255,7 +256,7 @@ class MagicMapperLockAndBatchDeleteGoldenTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/archive/2026-11-30-run-scoped-object-locking/tasks.md#3-1
+	 * @spec openspec/specs/run-scoped-object-locking/spec.md
 	 */
 	public function testARunUuidIsForwardedIntoTheLock(): void {
 		[$register, $schema] = $this->table();
@@ -274,7 +275,7 @@ class MagicMapperLockAndBatchDeleteGoldenTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/archive/2026-11-30-run-scoped-object-locking/tasks.md#3-1
+	 * @spec openspec/specs/run-scoped-object-locking/spec.md
 	 */
 	public function testARunLockIsReleasedOnlyByItsOwnRun(): void {
 		[$register, $schema] = $this->table();

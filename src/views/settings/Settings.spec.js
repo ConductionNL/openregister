@@ -1,9 +1,10 @@
-/**
+/*!
  * Settings: loads every settings section's data on creation and wires the app-store cache button.
  *
  * @license EUPL-1.2
  * @copyright 2026 Conduction B.V.
  */
+
 import { flushPromises, mount } from '@vue/test-utils'
 import { createPinia, setActivePinia } from 'pinia'
 import Settings from './Settings.vue'
@@ -164,6 +165,13 @@ jest.mock('./sections/ReadEventVisibilityConfiguration.vue', () => ({
 	default: {
 		name: 'ReadEventVisibilityConfiguration',
 		props: ['pushStatus'],
+		render: () => null,
+	},
+}))
+jest.mock('./sections/DomainRetentionFloorConfiguration.vue', () => ({
+	__esModule: true,
+	default: {
+		name: 'DomainRetentionFloorConfiguration',
 		render: () => null,
 	},
 }))
@@ -423,6 +431,7 @@ describe('Settings', () => {
 				'MachineCredentials',
 				'ActionRights',
 				'ReadEventVisibilityConfiguration',
+				'DomainRetentionFloorConfiguration',
 			])
 			expect(sectionsIn(wrapper, 'tab-flows')).toEqual([
 				'FlowConfiguration',

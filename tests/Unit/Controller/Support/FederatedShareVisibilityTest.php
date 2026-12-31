@@ -35,6 +35,7 @@ use OCA\OpenRegister\Db\FederatedShareMapperInterface;
 use OCA\OpenRegister\Db\ObjectEntity;
 use OCA\OpenRegister\Kernel\Contracts\Core\SharedObjectPropertiesInterface;
 use OCA\OpenRegister\Kernel\Contracts\ObjectOperationsInterface;
+use OCA\OpenRegister\Service\Federation\RecipientAct;
 use OCA\OpenRegister\Service\Federation\RemoteRecipientGate;
 use OCA\OpenRegister\Service\FederationShareServiceInterface;
 use OCP\Security\Bruteforce\IThrottler;
@@ -176,7 +177,7 @@ class FederatedShareVisibilityTest extends TestCase {
 		$share  = $this->share('object');
 		$secret = $this->object('c', 'org-1', ['vertrouwelijkheidaanduiding' => 'geheim', 'internal' => 'x']);
 		$this->creatorProperties->expects($this->once())->method('readable')
-			->with($share, $secret, $this->isType('array'))
+			->with($share, $secret, $this->isArray())
 			->willReturnCallback(static function ($share, $object, array $rendered): array {
 				unset($rendered['internal']);
 				return $rendered;
@@ -196,7 +197,7 @@ class FederatedShareVisibilityTest extends TestCase {
 		$a     = $this->object('a', 'org-1');
 		$b     = $this->object('b', 'org-1');
 		$this->gate->method('refuses')->willReturnCallback(
-			static fn (FederatedShare $s, ObjectEntity $object, string $verb): bool => $verb === 'read' && $object->getUuid() === 'b'
+			static fn (FederatedShare $s, RecipientAct $act): bool => $act->verb === 'read' && $act->object->getUuid() === 'b'
 		);
 		$this->assertSame(['a'], self::uuids($this->visibility->visible([$a, $b], $share)));
 	}

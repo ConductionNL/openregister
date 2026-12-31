@@ -26,23 +26,23 @@ use OCA\OpenRegister\Db\MagicMapper\MagicObjectSearchInterface;
 use OCA\OpenRegister\Service\Flow\Timer\WorkingCalendar;
 use OCA\OpenRegister\Service\Object\FacetCalculation;
 use OCA\OpenRegister\Service\Object\FacetWeekLabels;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\NullLogger;
 
-/**
- * @covers \OCA\OpenRegister\Service\Object\FacetWeekLabels
- * @covers \OCA\OpenRegister\Service\Object\FacetCalculation
- * @uses   \OCA\OpenRegister\Service\Flow\Timer\CalendarBlackouts
- * @uses   \OCA\OpenRegister\Service\Flow\Timer\CalendarWeekNumbering
- * @uses   \OCA\OpenRegister\Service\Flow\Timer\ServiceHours
- * @uses   \OCA\OpenRegister\Service\Flow\Timer\ServiceHoursDeclaration
- * @uses   \OCA\OpenRegister\Service\Flow\Timer\WorkingCalendar
- * @uses   \OCA\OpenRegister\Service\Flow\Timer\WorkingCalendarDefinition
- * @uses   \OCA\OpenRegister\Service\Flow\Timer\WorkingCalendarHolidays
- * @uses   \OCA\OpenRegister\Service\Flow\Timer\WorkingCalendarRules
- * @uses   \OCA\OpenRegister\Service\Object\FacetEntry
- * @uses   \OCA\OpenRegister\Service\Object\FacetListing
- */
+#[CoversClass(\OCA\OpenRegister\Service\Object\FacetWeekLabels::class)]
+#[CoversClass(\OCA\OpenRegister\Service\Object\FacetCalculation::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Flow\Timer\CalendarBlackouts::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Flow\Timer\CalendarWeekNumbering::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Flow\Timer\ServiceHours::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Flow\Timer\ServiceHoursDeclaration::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Flow\Timer\WorkingCalendar::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Flow\Timer\WorkingCalendarDefinition::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Flow\Timer\WorkingCalendarHolidays::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Flow\Timer\WorkingCalendarRules::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Object\FacetEntry::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Object\FacetListing::class)]
 class FacetWeekLabelsTest extends TestCase {
 
 	/**

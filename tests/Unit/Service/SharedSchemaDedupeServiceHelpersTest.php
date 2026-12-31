@@ -23,6 +23,7 @@ use PHPUnit\Framework\TestCase;
 #[CoversClass(\OCA\OpenRegister\Service\SharedSchemaDedupeService::class)]
 #[UsesClass(\OCA\OpenRegister\Service\SharedSchema\SharedSchemaOwnership::class)]
 #[UsesClass(\OCA\OpenRegister\Service\Configuration\SchemaImportOptions::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Service\SharedSchema\SharedSchemaPlanner::class)]
 final class SharedSchemaDedupeServiceHelpersTest extends TestCase {
 
 	/**

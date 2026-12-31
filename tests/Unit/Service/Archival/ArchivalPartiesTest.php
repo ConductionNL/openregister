@@ -18,7 +18,7 @@ use PHPUnit\Framework\TestCase;
 /**
  * The parties a schema's archival block names, read off one row.
  *
- * @spec openspec/changes/archive/2026-11-30-archival-conformance/tasks.md#task-1.2
+ * @spec openspec/specs/edepot-transfer/spec.md
  */
 #[CoversClass(\OCA\OpenRegister\Service\Archival\ArchivalParties::class)]
 class ArchivalPartiesTest extends TestCase {

@@ -82,7 +82,7 @@ class IdentifierSchemeMigrationJob extends QueuedJob {
 	}//end run()
 
 	/**
-	 * Rewrite one batch of the run; a failure is logged and stops the run.
+	 * Rewrite one batch of the run; a failure is logged with the run's id and stops the run.
 	 *
 	 * @param IdentifierSchemeRun $run       The running run.
 	 * @param int                 $batchSize The batch size.

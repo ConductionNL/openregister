@@ -1,0 +1,298 @@
+{
+    "tables": {
+        "openregister_import_previews": {
+            "columns": {
+                "id": [
+                    "bigint",
+                    {
+                        "autoincrement": true,
+                        "notnull": true,
+                        "unsigned": true
+                    }
+                ],
+                "uuid": [
+                    "string",
+                    {
+                        "notnull": false,
+                        "length": 36
+                    }
+                ],
+                "register_id": [
+                    "bigint",
+                    {
+                        "notnull": false,
+                        "unsigned": true
+                    }
+                ],
+                "schema_id": [
+                    "bigint",
+                    {
+                        "notnull": false,
+                        "unsigned": true
+                    }
+                ],
+                "pack_slug": [
+                    "string",
+                    {
+                        "notnull": false,
+                        "length": 128
+                    }
+                ],
+                "policy": [
+                    "string",
+                    {
+                        "notnull": true,
+                        "length": 32,
+                        "default": "upsert"
+                    }
+                ],
+                "match_key": [
+                    "text",
+                    {
+                        "notnull": false
+                    }
+                ],
+                "source_name": [
+                    "string",
+                    {
+                        "notnull": false,
+                        "length": 255
+                    }
+                ],
+                "source_format": [
+                    "string",
+                    {
+                        "notnull": false,
+                        "length": 16
+                    }
+                ],
+                "source_hash": [
+                    "string",
+                    {
+                        "notnull": false,
+                        "length": 64
+                    }
+                ],
+                "source_path": [
+                    "string",
+                    {
+                        "notnull": false,
+                        "length": 512
+                    }
+                ],
+                "state": [
+                    "string",
+                    {
+                        "notnull": true,
+                        "length": 16,
+                        "default": "pending"
+                    }
+                ],
+                "total": [
+                    "integer",
+                    {
+                        "notnull": true,
+                        "default": 0,
+                        "unsigned": true
+                    }
+                ],
+                "processed": [
+                    "integer",
+                    {
+                        "notnull": true,
+                        "default": 0,
+                        "unsigned": true
+                    }
+                ],
+                "to_create": [
+                    "integer",
+                    {
+                        "notnull": true,
+                        "default": 0,
+                        "unsigned": true
+                    }
+                ],
+                "to_update": [
+                    "integer",
+                    {
+                        "notnull": true,
+                        "default": 0,
+                        "unsigned": true
+                    }
+                ],
+                "to_skip": [
+                    "integer",
+                    {
+                        "notnull": true,
+                        "default": 0,
+                        "unsigned": true
+                    }
+                ],
+                "to_refuse": [
+                    "integer",
+                    {
+                        "notnull": true,
+                        "default": 0,
+                        "unsigned": true
+                    }
+                ],
+                "applied": [
+                    "integer",
+                    {
+                        "notnull": true,
+                        "default": 0,
+                        "unsigned": true
+                    }
+                ],
+                "failed": [
+                    "integer",
+                    {
+                        "notnull": true,
+                        "default": 0,
+                        "unsigned": true
+                    }
+                ],
+                "report": [
+                    "text",
+                    {
+                        "notnull": false
+                    }
+                ],
+                "created_by": [
+                    "string",
+                    {
+                        "notnull": false,
+                        "length": 64
+                    }
+                ],
+                "created": [
+                    "datetime",
+                    {
+                        "notnull": false
+                    }
+                ],
+                "updated": [
+                    "datetime",
+                    {
+                        "notnull": false
+                    }
+                ]
+            },
+            "indexes": {
+                "idx_or_imprev_uuid": [
+                    [
+                        "uuid"
+                    ],
+                    true
+                ],
+                "idx_or_imprev_actor": [
+                    [
+                        "created_by",
+                        "state"
+                    ],
+                    false
+                ],
+                "idx_or_imprev_state": [
+                    [
+                        "state"
+                    ],
+                    false
+                ]
+            }
+        },
+        "openregister_import_preview_rows": {
+            "columns": {
+                "id": [
+                    "bigint",
+                    {
+                        "autoincrement": true,
+                        "notnull": true,
+                        "unsigned": true
+                    }
+                ],
+                "preview_id": [
+                    "bigint",
+                    {
+                        "notnull": true,
+                        "unsigned": true
+                    }
+                ],
+                "source_row": [
+                    "integer",
+                    {
+                        "notnull": true,
+                        "default": 0,
+                        "unsigned": true
+                    }
+                ],
+                "decision": [
+                    "string",
+                    {
+                        "notnull": true,
+                        "length": 16,
+                        "default": "create"
+                    }
+                ],
+                "reason": [
+                    "text",
+                    {
+                        "notnull": false
+                    }
+                ],
+                "target_uuid": [
+                    "string",
+                    {
+                        "notnull": false,
+                        "length": 36
+                    }
+                ],
+                "candidates": [
+                    "text",
+                    {
+                        "notnull": false
+                    }
+                ],
+                "payload": [
+                    "text",
+                    {
+                        "notnull": false
+                    }
+                ],
+                "applied_at": [
+                    "datetime",
+                    {
+                        "notnull": false
+                    }
+                ],
+                "created": [
+                    "datetime",
+                    {
+                        "notnull": false
+                    }
+                ]
+            },
+            "indexes": {
+                "idx_or_improw_preview": [
+                    [
+                        "preview_id"
+                    ],
+                    false
+                ],
+                "idx_or_improw_decision": [
+                    [
+                        "preview_id",
+                        "decision"
+                    ],
+                    false
+                ],
+                "idx_or_improw_unique": [
+                    [
+                        "preview_id",
+                        "source_row"
+                    ],
+                    true
+                ]
+            }
+        }
+    }
+}

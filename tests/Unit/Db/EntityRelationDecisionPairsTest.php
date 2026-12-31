@@ -33,8 +33,8 @@ class EntityRelationDecisionPairsTest extends TestCase {
 	 * @return void
 	 */
 	public function testTheStoreHoldsTheMapperAndTheConnection(): void {
-		$mapper = $this->createMock(originalClassName: EntityRelationMapper::class);
-		$db     = $this->createMock(originalClassName: IDBConnection::class);
+		$mapper = $this->createMock(type: EntityRelationMapper::class);
+		$db     = $this->createMock(type: IDBConnection::class);
 
 		$store = new EntityRelationDecisionStore(mapper: $mapper, db: $db);
 
@@ -48,8 +48,8 @@ class EntityRelationDecisionPairsTest extends TestCase {
 	 * @return void
 	 */
 	public function testTheNoticesHoldTheAuditPortAndTheEvents(): void {
-		$audit  = $this->createMock(originalClassName: RetainedAuditRowInterface::class);
-		$events = $this->createMock(originalClassName: RecordEventsInterface::class);
+		$audit  = $this->createMock(type: RetainedAuditRowInterface::class);
+		$events = $this->createMock(type: RecordEventsInterface::class);
 
 		$notices = new EntityRelationDecisionNotices(auditTrailMapper: $audit, entityEvents: $events);
 
