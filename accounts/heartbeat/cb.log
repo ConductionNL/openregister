@@ -2113,3 +2113,7 @@ pat-check cb as=clydebarcode-conduction expected=clydebarcode-conduction pat=pre
 - 2026-12-31T12:13:10Z cb-5 run-end 20m reason:other: auto mode refused one review post and one compound command; story slice pushed, PR opened stories:ConductionNL/openregister#23119
 - 2026-12-31T12:21:23Z cb-7 start pat-check cb as=clydebarcode-conduction expected=clydebarcode-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL config skill:yes reviewskill:yes
 - 2026-12-31T12:28:04Z cb-8 start pat-check cb as=clydebarcode-conduction expected=clydebarcode-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL config skill:yes reviewskill:yes
+- 2026-12-31T13:01:27Z cb-8 end ConductionNL/hermiq#3244 CHANGES (psalm 7.58 adds 20 errors), story hermiq#3250 opened
+- 2026-12-31T13:01:27Z cb-8 end ConductionNL/hermiq#3250 PR hermiq#3251 fixes 8 of 20 findings; branch feature/3250/psalm-7-58-guards fixes 2 more; claim kept
+- 2026-12-31T13:01:27Z cb-8 end ConductionNL/openregister#21072 conflict resolved and FIXED (head d24448f0)
+- 2026-12-31T13:01:27Z cb-8 run-end 34m reason:other: run time used stories:ConductionNL/hermiq#3244,ConductionNL/hermiq#3250,ConductionNL/openregister#21072
