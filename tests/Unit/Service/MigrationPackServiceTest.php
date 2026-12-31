@@ -125,6 +125,24 @@ class MigrationPackServiceTest extends TestCase {
 		$this->assertFalse($pack->getBuiltin());
 	}
 
+	/**
+	 * A pack whose version is not MAJOR.MINOR.PATCH is refused with a reason naming the version.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/migration-mapping-packs/spec.md#scenario-non-semver-version-is-rejected
+	 */
+	public function testCreateRejectsANonSemverVersion(): void {
+		$this->mapper->expects($this->never())->method('insert');
+
+		try {
+			$this->service->create($this->validDefinition(['version' => 'v1']));
+			$this->fail('A pack with version "v1" must be refused.');
+		} catch (InvalidPackDefinitionException $e) {
+			$this->assertStringContainsString('"version" must be a semver string', implode(' ', $e->getErrors()));
+		}
+	}//end testCreateRejectsANonSemverVersion()
+
 	public function testCreateRejectsDuplicateSlug(): void {
 		$existing = new MigrationPack();
 		$existing->setPackSlug('test-pack');
