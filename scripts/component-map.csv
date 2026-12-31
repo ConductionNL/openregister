@@ -2014,7 +2014,6 @@ Notifications/Service/Notification/ScheduledMessageSweep.php,40,Notifications,No
 Notifications/Service/Notification/SystemEntityChange.php,70,Notifications,Notifications,Notifications/Service/Notification/SystemEntityChange.php,0,,Notifications
 Notifications/Service/Notification/SystemEntityObjectAdapter.php,39,Notifications,Notifications,Notifications/Service/Notification/SystemEntityObjectAdapter.php,0,,Notifications
 Notifications/Service/Notification/SystemSchemaRules.php,129,Notifications,Notifications,Notifications/Service/Notification/SystemSchemaRules.php,0,,Notifications
-Notifications/Service/Notification/TalkSendException.php,6,Notifications,Notifications,Notifications/Service/Notification/TalkSendException.php,0,490,Kernel
 Notifications/Service/Notification/TalkSender.php,102,Notifications,Notifications,Notifications/Service/Notification/TalkSender.php,0,269,Notifications
 Notifications/Service/Notification/TalkSenderInterface.php,7,Notifications,Notifications,Notifications/Service/Notification/TalkSenderInterface.php,0,,Notifications
 Notifications/Service/Notification/TaskNotificationRules.php,206,Notifications,Notifications,Notifications/Service/Notification/TaskNotificationRules.php,0,110,Notifications

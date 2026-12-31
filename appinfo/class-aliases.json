@@ -897,8 +897,8 @@
 			"service": true
 		},
 		"OCA\\OpenRegister\\Service\\Notification\\TalkSendException": {
-			"class": "OCA\\OpenRegister\\Notifications\\Service\\Notification\\TalkSendException",
-			"eager": false,
+			"class": "OCA\\OpenRegister\\Kernel\\Contracts\\Notifications\\TalkSendException",
+			"eager": true,
 			"service": true
 		},
 		"OCA\\OpenRegister\\Service\\Notification\\TalkSender": {
@@ -1864,6 +1864,11 @@
 		"OCA\\OpenRegister\\Controller\\Support\\FileTextPlatform": {
 			"class": "OCA\\OpenRegister\\Files\\Controller\\Support\\FileTextPlatform",
 			"eager": false,
+			"service": true
+		},
+		"OCA\\OpenRegister\\Notifications\\Service\\Notification\\TalkSendException": {
+			"class": "OCA\\OpenRegister\\Kernel\\Contracts\\Notifications\\TalkSendException",
+			"eager": true,
 			"service": true
 		},
 		"OCA\\OpenRegister\\Service\\ObjectSource\\TablesCatalogueInterface": {
