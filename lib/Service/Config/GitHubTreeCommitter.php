@@ -89,18 +89,47 @@ class GitHubTreeCommitter {
 		$tip  = $this->branchTip(destination: $destination, repo: $repo);
 
 		$treeSha = $this->uploadTree(destination: $destination, entries: $entries, baseTree: $this->baseTreeOf(destination: $destination, tip: $tip));
-
-		$commitBody   = ['message' => $message, 'tree' => $treeSha, 'parents' => [$tip]];
-		$commitCall   = GitHubApiCall::post(path: $repo . '/git/commits', body: self::encoded(body: $commitBody));
-		$commitAnswer = $this->json(destination: $destination, call: $commitCall);
-		$commit       = $this->requiredSha(answer: $commitAnswer, what: 'commit creation');
-
-		$branch = rawurlencode($destination->target->branch);
-		$moveCall = GitHubApiCall::patch(path: $repo . '/git/refs/heads/' . $branch, body: self::encoded(body: ['sha' => $commit]));
-		$this->json(destination: $destination, call: $moveCall);
+		$body    = ['message' => $message, 'tree' => $treeSha, 'parents' => [$tip]];
+		$commit  = $this->newCommit(destination: $destination, repo: $repo, body: $body);
+		$this->moveBranch(destination: $destination, repo: $repo, commit: $commit);
 
 		return ['commit' => $commit, 'files' => count($entries)];
 	}//end commit()
+
+	/**
+	 * Create a commit and return its sha.
+	 *
+	 * @param BrokeredPublishTarget $destination The repository and broker credential.
+	 * @param string                $repo        The repository's API path.
+	 * @param array<string, mixed>  $body        The commit: message, tree sha and parents.
+	 *
+	 * @return string
+	 *
+	 * @throws RuntimeException When the GitHub call fails or names no sha.
+	 */
+	private function newCommit(BrokeredPublishTarget $destination, string $repo, array $body): string {
+		$call   = GitHubApiCall::post(path: $repo . '/git/commits', body: self::encoded(body: $body));
+		$answer = $this->json(destination: $destination, call: $call);
+
+		return $this->requiredSha(answer: $answer, what: 'commit creation');
+	}//end newCommit()
+
+	/**
+	 * Move the target branch to a commit.
+	 *
+	 * @param BrokeredPublishTarget $destination The repository, branch and broker credential.
+	 * @param string                $repo        The repository's API path.
+	 * @param string                $commit      The commit sha the branch moves to.
+	 *
+	 * @return void
+	 *
+	 * @throws RuntimeException When the GitHub call fails.
+	 */
+	private function moveBranch(BrokeredPublishTarget $destination, string $repo, string $commit): void {
+		$branch = rawurlencode($destination->target->branch);
+		$call   = GitHubApiCall::patch(path: $repo . '/git/refs/heads/' . $branch, body: self::encoded(body: ['sha' => $commit]));
+		$this->json(destination: $destination, call: $call);
+	}//end moveBranch()
 
 	/**
 	 * The sha of the target branch's tip, or a failure naming the branch.
