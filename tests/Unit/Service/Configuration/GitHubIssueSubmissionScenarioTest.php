@@ -43,6 +43,12 @@ use RuntimeException;
 #[UsesClass(\OCA\OpenRegister\Kernel\Contracts\Value\GitHubIssueText::class)]
 #[UsesClass(\OCA\OpenRegister\Service\Configuration\GitHubHandlerFactory::class)]
 #[UsesClass(\OCA\OpenRegister\Service\Configuration\GitHubTokens::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Service\Configuration\GitHubConfigDetails::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Service\Configuration\GitHubIssueCreator::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Service\Configuration\GitHubIssueDelivery::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Service\Configuration\GitHubIssueReader::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Service\Configuration\GitHubPublisher::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Service\Configuration\GitHubRepositoryReader::class)]
 class GitHubIssueSubmissionScenarioTest extends TestCase {
 
 	/**
