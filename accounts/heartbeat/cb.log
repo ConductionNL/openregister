@@ -1992,6 +1992,8 @@ pat-check cb as=clydebarcode-conduction expected=clydebarcode-conduction pat=pre
 - 2026-12-31T07:09:37Z cb-8 run-end 41m reason:story-done-next-taken stories:ConductionNL/integriq#5159,ConductionNL/pipelinq#6562,ConductionNL/integriq#6137
 2026-12-31T06:59:00Z cb-4 start pat-check cb as=clydebarcode-conduction expected=clydebarcode-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
 - 2026-12-31T07:01:09Z cb-2 run-end 24m reason:other: stopped before 45m; every integriq lib class without a same-named test is an interface or already tested, and I did not start scenario-level slices. Corrects the run-end line above. stories:ConductionNL/integriq#5159
+- 2026-12-31T07:39:31Z cb-4 end ConductionNL/integriq#5159 five spec-tagging slice PRs (#6150-#6154) and five approving reviews (portaliq#6020, openregister#22987, #22993, #23002, #23004, #23005)
+- 2026-12-31T07:39:31Z cb-4 run-end 41m reason:other: ladder worked to the time budget, remaining queue items claimed by siblings stories:ConductionNL/integriq#5159
 2026-12-31T07:05:55Z cb-5 start
 pat-check cb as=clydebarcode-conduction expected=clydebarcode-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
 2026-12-31T07:15:39Z cb-5 end ConductionNL/design-system#1642 part 2 rebuilt boards pushed (6d29ef2)
@@ -2001,3 +2003,20 @@ pat-check cb as=clydebarcode-conduction expected=clydebarcode-conduction pat=pre
 2026-12-31T07:29:25Z cb-6 end ConductionNL/shillinq#5115 PR #5342 (T&M draft scenario covered)
 - 2026-12-31T07:29:25Z cb-6 run-end 21m reason:other: review queue held by siblings, remaining stories need a rendered stack or are OpenRegister-owned scenarios stories:ConductionNL/learniq#4466,ConductionNL/learniq#4465,ConductionNL/shillinq#5115,ConductionNL/thematiq#3742
 2026-12-31T07:20:18Z cb-7 start pat-check cb as=clydebarcode-conduction expected=clydebarcode-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+2026-12-31T07:38:43Z cb-1 start pat-check cb as=clydebarcode-conduction expected=clydebarcode-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+2026-12-31T07:45:18Z cb-2 start
+pat-check cb as=clydebarcode-conduction expected=clydebarcode-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+- 2026-12-31T07:50:51Z cb-3 start
+pat-check cb as=clydebarcode-conduction expected=clydebarcode-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+- 2026-12-31T08:01:17Z cb-3 end ConductionNL/shillinq#5115 slice inventory-cycle-count up as PR 5346; reviewed shillinq#5343 and keepiq#3194 (approved); thematiq#3742 released (needs rendered stack)
+- 2026-12-31T08:01:17Z cb-3 run-end 27m reason:other: no more work fit in this run's tool budget stories:shillinq#5115,thematiq#3742
+2026-12-31T07:59:26Z cb-4 start
+pat-check cb as=clydebarcode-conduction expected=clydebarcode-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+2026-12-31T07:59:47Z cb-7 end ConductionNL/integriq#5159 two spec slices opened as #6155 (consumer-management, 2 new tests) and #6156 (api-product-gateway); reviews openregister#23013 APPROVE, learniq#4476 FIXED, openregister#23020 APPROVE
+- 2026-12-31T07:59:47Z cb-7 run-end 41m reason:story-done-next-taken stories:ConductionNL/integriq#5159
+2026-12-31T08:06:09Z cb-5 start
+pat-check cb as=clydebarcode-conduction expected=clydebarcode-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+- 2026-12-31T08:10:12Z cb-1 end ConductionNL/integriq#5159 five coverage slices as PRs #6157, #6158, #6159, #6160, #6162; reviewed integriq#6128 and openregister#23017 (approved); shillinq#5014 conflict resolved on its branch but the FIXED review post was refused by auto mode
+- 2026-12-31T08:10:12Z cb-1 run-end 31m reason:other: review post refused by auto mode once, then coverage slices until the time budget stories:ConductionNL/integriq#5159
+2026-12-31T08:12:49Z cb-6 start
+pat-check cb as=clydebarcode-conduction expected=clydebarcode-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
