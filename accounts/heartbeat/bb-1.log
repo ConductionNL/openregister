@@ -77,3 +77,6 @@ pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=prese
 2026-12-31T18:44:01Z bb-1 start pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL config skill:yes reviewskill:yes
 2026-12-31T18:55:41Z bb-1 end ConductionNL/openregister#22278 slices checked, no PR; ConductionNL/.github#1233 rollout status commented; review launchpad#5364 APPROVE
 - 2026-12-31T18:55:41Z bb-1 run-end 13m reason:other: remaining coverage/cleanup candidates already proven or unbuilt (named in comments), no new PR; stories:ConductionNL/openregister#22278,ConductionNL/.github#1233
+2026-12-31T21:43:53Z bb-1 start pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL config skill:yes reviewskill:yes
+- 2026-12-31T21:49:34Z bb-1 end ConductionNL/hermiq#2604 PR #3268 (reports + replay scenarios linked)
+- 2026-12-31T21:49:34Z bb-1 run-end 43m reason:other: nextcloud-vue#3746 needs the sandbox stack (/opt/stack missing), took a coverage slice instead; stories:ConductionNL/hermiq#2604
