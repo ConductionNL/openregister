@@ -2962,3 +2962,5 @@ pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=prese
 2026-12-31T07:26:19Z bb-7 start pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
 2026-12-31T07:34:01Z bb-8 start pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
 2026-12-31T07:45:17Z bb-1 start pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+2026-12-31T08:24:07Z bb-1 end ConductionNL/hermiq#2604 8 reviews posted (keepiq#3192, openregister#23020, shillinq#5344, learniq#4482, shillinq#5093, openregister#22801, openregister#22903 approved; shillinq#5244, integriq#6066, learniq#4448 conflicts fixed and handed back); coverage slice remote-agents PR hermiq#3208
+- 2026-12-31T08:24:07Z bb-1 run-end 40m reason:other: review queue emptied of claimable PRs, one coverage slice opened, other claims lost to siblings stories:ConductionNL/hermiq#2604
