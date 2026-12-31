@@ -152,6 +152,23 @@ class RequestMetricsProvider implements IMetricsProvider {
 	 * @return MetricSample
 	 */
 	private function durationHistogram(array $requests, array $buckets): MetricSample {
+		return new MetricSample(
+			name: 'request_duration_seconds',
+			type: 'histogram',
+			help: 'API request duration in seconds by method and endpoint',
+			samples: self::histogramPoints(series: $this->durationSeries(requests: $requests, buckets: $buckets))
+		);
+	}//end durationHistogram()
+
+	/**
+	 * The duration series by method and endpoint: bucket counts from the bucket rows, the sum from the request rows.
+	 *
+	 * @param array<int, array{method: string, route: string, status: string, count: int, sumMs: int}> $requests The request rows (for the sum).
+	 * @param array<int, array{method: string, route: string, bucket: string, count: int}>               $buckets  The bucket rows.
+	 *
+	 * @return array<string, array<string, mixed>> The series by id.
+	 */
+	private function durationSeries(array $requests, array $buckets): array {
 		$series = [];
 		foreach ($buckets as $row) {
 			$id = $this->seriesId(row: $row, series: $series);
@@ -163,13 +180,8 @@ class RequestMetricsProvider implements IMetricsProvider {
 			$series[$id]['sumMs'] += $row['sumMs'];
 		}
 
-		return new MetricSample(
-			name: 'request_duration_seconds',
-			type: 'histogram',
-			help: 'API request duration in seconds by method and endpoint',
-			samples: self::histogramPoints(series: $series)
-		);
-	}//end durationHistogram()
+		return $series;
+	}//end durationSeries()
 
 	/**
 	 * Counts and overflow of a series with no observation yet.

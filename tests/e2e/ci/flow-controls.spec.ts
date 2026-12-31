@@ -1,4 +1,4 @@
-/*
+/*!
  * SPDX-FileCopyrightText: 2026 Open Register Contributors
  * SPDX-License-Identifier: EUPL-1.2
  *
@@ -101,6 +101,7 @@
  * are 5s router and read-back assertions. If any of these defects returns, this
  * spec fails in about a second, quoting the server's own reason.
  */
+
 import type { Locator } from '@playwright/test'
 import type { Page } from '@playwright/test'
 

@@ -1,7 +1,7 @@
 <?php
 
 /**
- * FacetHandler::calculateFacets() builds facets and their scoped queries exactly as recorded.
+ * FacetHandler's facet calculation builds facets and their scoped queries exactly as recorded.
  *
  * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
  * SPDX-License-Identifier: EUPL-1.2
@@ -18,6 +18,8 @@ use OCA\OpenRegister\Service\Object\FacetHandler;
 use OCA\OpenRegister\Service\Object\FacetPolicies;
 use OCA\OpenRegister\Service\Object\FacetLookups;
 use OCA\OpenRegister\Service\Object\FacetResponseCache;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 use ReflectionMethod;
@@ -31,19 +33,19 @@ use Throwable;
  * restrictive and open filters, empty results, fields configured only as non-aggregated, titled
  * and untitled facet keys, colliding and numeric keys, scoped queries that fail or miss the field,
  * per-facet metrics and malformed scoped results. Set OR_GOLDEN_RECORD=1 to rewrite the fixture.
- *
- * @covers \OCA\OpenRegister\Service\Object\FacetHandler
- * @uses   \OCA\OpenRegister\Service\Object\FacetPolicies
- * @covers \OCA\OpenRegister\Service\Object\FacetCalculation
- * @covers \OCA\OpenRegister\Service\Object\FacetListing
- * @covers \OCA\OpenRegister\Service\Object\FacetEntry
- * @covers \OCA\OpenRegister\Service\Object\FacetableFieldDiscovery
- * @covers \OCA\OpenRegister\Service\Object\FacetRun
- * @covers \OCA\OpenRegister\Service\Object\NonAggregatedFacetKey
- * @uses \OCA\OpenRegister\Service\Object\FacetLookups
- * @uses \OCA\OpenRegister\Db\MagicMapper\StatisticsScope
- * @uses \OCA\OpenRegister\Kernel\Contracts\ListQuery
  */
+#[CoversClass(\OCA\OpenRegister\Service\Object\FacetHandler::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Object\FacetPolicies::class)]
+#[CoversClass(\OCA\OpenRegister\Service\Object\FacetCalculation::class)]
+#[CoversClass(\OCA\OpenRegister\Service\Object\FacetListing::class)]
+#[CoversClass(\OCA\OpenRegister\Service\Object\FacetEntry::class)]
+#[CoversClass(\OCA\OpenRegister\Service\Object\FacetableFieldDiscovery::class)]
+#[CoversClass(\OCA\OpenRegister\Service\Object\FacetRun::class)]
+#[CoversClass(\OCA\OpenRegister\Service\Object\NonAggregatedFacetKey::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Object\FacetLookups::class)]
+#[UsesClass(\OCA\OpenRegister\Db\MagicMapper\StatisticsScope::class)]
+#[UsesClass(\OCA\OpenRegister\Kernel\Contracts\ListQuery::class)]
+#[UsesClass(\OCA\OpenRegister\Search\Service\Search\PropertySearchProfile::class)]
 class FacetHandlerFacetsWithFallbackGoldenTest extends TestCase {
 
 	private const FIXTURE = __DIR__ . '/fixtures/facet-handler-facets-with-fallback-golden.json';
@@ -156,11 +158,10 @@ class FacetHandlerFacetsWithFallbackGoldenTest extends TestCase {
 		);
 
 		// No week numbering: the buckets stay as the mapper keyed them.
-		$method = new ReflectionMethod(FacetHandler::class, 'calculateFacets');
-		$args   = [$scenario['query'], $scenario['config'], null];
+		$method = new ReflectionMethod(FacetHandler::class, 'facetCalculation');
 
 		try {
-			$record['result'] = $method->invokeArgs($handler, $args);
+			$record['result'] = $method->invoke($handler, null)->calculate($scenario['query'], $scenario['config']);
 		} catch (Throwable $e) {
 			$record['threw'] = get_class($e);
 		}

@@ -51,12 +51,11 @@ use OCA\OpenRegister\Service\TranslationStatusService;
 use OCP\DB\QueryBuilder\IQueryBuilder;
 use OCP\IUserManager;
 use OCP\IUserSession;
+use PHPUnit\Framework\Attributes\Group;
 use PHPUnit\Framework\TestCase;
 use Symfony\Component\Uid\Uuid;
 
-/**
- * @group DB
- */
+#[Group('DB')]
 class RegisterI18nIntegrationTest extends TestCase {
 	private TranslationMapper $translationMapper;
 	private TranslationProjectionService $projection;

@@ -23,8 +23,8 @@ namespace OCA\OpenRegister\Service\Archival;
 /**
  * Approve the whole list, or approve it with some records taken off and why.
  *
- * Built by {@see DestructionServiceInterface::approvalChoice()}, so callers
- * outside this component never name it.
+ * Built by ArchivalController from the approve request; both live in the
+ * Compliance area, so no other area names it.
  *
  * @spec openspec/specs/archival-destruction-workflow/spec.md
  */

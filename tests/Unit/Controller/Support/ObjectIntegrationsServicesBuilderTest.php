@@ -16,7 +16,7 @@ namespace OCA\OpenRegister\Tests\Unit\Controller\Support;
 // phpcs:disable PEAR.Commenting.FunctionComment.Missing -- arrange/act/assert PHPUnit conventions.
 
 use OCA\OpenRegister\Controller\Support\ObjectIntegrationsServicesBuilder;
-use OCA\OpenRegister\Service\Integration\IntegrationCatalogueInterface;
+use OCA\OpenRegister\Kernel\Contracts\Integrations\IntegrationCatalogueInterface;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;

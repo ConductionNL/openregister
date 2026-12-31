@@ -27,7 +27,7 @@
  *
  * @link https://www.OpenRegister.app
  *
- * @spec openspec/changes/import-preview-and-conflict-policy/specs/data-import-export/spec.md
+ * @spec openspec/specs/data-import-export/spec.md
  */
 
 declare(strict_types=1);
@@ -44,7 +44,7 @@ use Throwable;
 /**
  * Finds the objects a mapped row matches, by the import's declared key.
  *
- * @spec openspec/changes/import-preview-and-conflict-policy/specs/data-import-export/spec.md
+ * @spec openspec/specs/data-import-export/spec.md
  */
 class MatchResolver implements MatchLookupInterface {
 
@@ -89,7 +89,7 @@ class MatchResolver implements MatchLookupInterface {
 	 *
 	 * @throws MatchLookupFailedException When the lookup cannot run.
 	 *
-	 * @spec openspec/changes/import-preview-and-conflict-policy/specs/data-import-export/spec.md
+	 * @spec openspec/specs/data-import-export/spec.md
 	 */
 	#[\Override]
 	public function matchesOf(MatchQuery $query): array {

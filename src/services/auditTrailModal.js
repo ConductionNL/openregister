@@ -1,4 +1,4 @@
-/**
+/*!
  * What the audit trail changes and details modals share: reading the changed
  * data of the selected trail, formatting it, copying it and closing.
  *
@@ -6,6 +6,7 @@
  * @license EUPL-1.2
  * @copyright 2026 Conduction B.V.
  */
+
 import { showError, showSuccess } from '@nextcloud/dialogs'
 import { auditTrailStore, navigationStore } from '../store/store.js'
 

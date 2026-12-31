@@ -16,7 +16,7 @@
  *
  * @link https://www.OpenRegister.app
  *
- * @spec openspec/changes/archive/2026-12-05-exchange-encrypted-instance-export/design.md
+ * @spec openspec/specs/data-import-export/spec.md
  */
 
 declare(strict_types=1);
@@ -149,7 +149,12 @@ final class InstanceSetEncryptionPathsTest extends TestCase {
 		$header = self::passphraseHeader();
 		$this->keys->expects($this->once())->method('passphraseHeader')->willReturn($header);
 		$this->keys->expects($this->once())->method('passphraseKey')->with('geheim', $header)->willReturn(str_repeat('k', 32));
-		$this->jobKeys->expects($this->once())->method('store')->with('job', str_repeat('k', 32), 'org-1', 'alice')->willReturn('cred-1');
+		$this->jobKeys->expects($this->once())->method('store')
+			->with(
+				$this->callback(static fn (JobKeyRequest $job): bool => $job->jobName === 'job' && $job->organisation === 'org-1' && $job->uid === 'alice'),
+				str_repeat('k', 32)
+			)
+			->willReturn('cred-1');
 
 		$this->assertSame(
 			['mode' => 'passphrase', 'credential' => 'cred-1', 'organisation' => 'org-1', 'header' => base64_encode($header->bytes)],
@@ -182,8 +187,8 @@ final class InstanceSetEncryptionPathsTest extends TestCase {
 	public function testAPassphraseEntryRunsWithTheCarriedHeader(): void {
 		$header = self::passphraseHeader();
 		$this->jobKeys->expects($this->once())->method('withKey')
-			->willReturnCallback(static function (string $credentialId, string $organisation, callable $work): mixed {
-				return $work($credentialId.'@'.$organisation);
+			->willReturnCallback(static function (array $entry, callable $work): mixed {
+				return $work($entry['credential'].'@'.$entry['organisation']);
 			});
 
 		$result = $this->encryption()->withKey(
@@ -203,7 +208,7 @@ final class InstanceSetEncryptionPathsTest extends TestCase {
 	public function testAPassphraseEntryPrefersTheFileHeader(): void {
 		$header = self::passphraseHeader();
 		$this->jobKeys->method('withKey')
-			->willReturnCallback(static fn (string $credentialId, string $organisation, callable $work): mixed => $work('key'));
+			->willReturnCallback(static fn (array $entry, callable $work): mixed => $work('key'));
 
 		$result = $this->encryption()->withKey(
 			['mode' => 'passphrase', 'credential' => 'cred-1', 'organisation' => 'org-1', 'header' => 'not base64!'],

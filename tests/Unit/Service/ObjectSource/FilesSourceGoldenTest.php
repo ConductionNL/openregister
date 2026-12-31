@@ -42,23 +42,24 @@ use OCP\Files\IRootFolder;
 use OCP\Files\Node;
 use OCP\IUser;
 use OCP\IUserSession;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\AbstractLogger;
 use RuntimeException;
 
 /**
  * The files object source, recorded.
- *
- * @covers \OCA\OpenRegister\Service\ObjectSource\FilesObjectSourceProvider
- * @uses \OCA\OpenRegister\Db\ObjectEntity
- * @uses \OCA\OpenRegister\Db\Register
- * @uses \OCA\OpenRegister\Db\RegisterSchema
- * @uses \OCA\OpenRegister\Db\Schema
- * @uses \OCA\OpenRegister\Service\LinkSessionRuntime
- * @uses \OCA\OpenRegister\Service\ObjectSource\FilesScan
- * @uses \OCA\OpenRegister\Service\ObjectSource\SourcedObjectBinding
- * @uses \OCA\OpenRegister\Service\ObjectSource\SourcedTable
  */
+#[CoversClass(\OCA\OpenRegister\Service\ObjectSource\FilesObjectSourceProvider::class)]
+#[UsesClass(\OCA\OpenRegister\Db\ObjectEntity::class)]
+#[UsesClass(\OCA\OpenRegister\Db\Register::class)]
+#[UsesClass(\OCA\OpenRegister\Db\RegisterSchema::class)]
+#[UsesClass(\OCA\OpenRegister\Db\Schema::class)]
+#[UsesClass(\OCA\OpenRegister\Service\LinkSessionRuntime::class)]
+#[UsesClass(\OCA\OpenRegister\Service\ObjectSource\FilesScan::class)]
+#[UsesClass(\OCA\OpenRegister\Service\ObjectSource\SourcedObjectBinding::class)]
+#[UsesClass(\OCA\OpenRegister\Service\ObjectSource\SourcedTable::class)]
 class FilesSourceGoldenTest extends TestCase {
 
 	private const FIXTURE = __DIR__.'/fixtures/files-source-golden.json';

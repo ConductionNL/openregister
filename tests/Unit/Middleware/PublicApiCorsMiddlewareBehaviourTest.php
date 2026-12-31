@@ -25,15 +25,15 @@ use OCP\AppFramework\Http\Response;
 use OCP\AppFramework\Utility\IControllerMethodReflector;
 use OCP\IRequest;
 use OCP\IUserSession;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 use RuntimeException;
 
-/**
- * @covers \OCA\OpenRegister\Middleware\PublicApiCorsMiddleware
- * @uses \OCA\OpenRegister\Middleware\DispatchedMethod
- * @uses \OCA\OpenRegister\Middleware\InboundCall
- */
+#[CoversClass(\OCA\OpenRegister\Middleware\PublicApiCorsMiddleware::class)]
+#[UsesClass(\OCA\OpenRegister\Middleware\DispatchedMethod::class)]
+#[UsesClass(\OCA\OpenRegister\Middleware\InboundCall::class)]
 class PublicApiCorsMiddlewareBehaviourTest extends TestCase {
 
 	private function middleware(AllowedOriginsInterface $policy, IControllerMethodReflector $reflector): PublicApiCorsMiddleware {

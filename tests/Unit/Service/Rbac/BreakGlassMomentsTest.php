@@ -9,7 +9,7 @@
  * SPDX-License-Identifier: EUPL-1.2
  * SPDX-FileCopyrightText: 2026 Conduction B.V.
  *
- * @spec openspec/changes/grants-that-follow-a-slot-a-relation-or-a-reason/specs/rbac-scopes/spec.md#requirement-emergency-self-granted-access-is-declared-bounded-and-announced-req-gsr-004
+ * @spec openspec/specs/rbac-scopes/spec.md#requirement-emergency-self-granted-access-is-declared-bounded-and-announced-req-gsr-004
  */
 
 declare(strict_types=1);
@@ -18,12 +18,11 @@ namespace OCA\OpenRegister\Tests\Unit\Service\Rbac;
 
 use OCA\OpenRegister\Service\Rbac\BreakGlassMoments;
 use OCA\OpenRegister\Service\Rbac\BreakGlassTake;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 
-/**
- * @covers \OCA\OpenRegister\Service\Rbac\BreakGlassMoments
- * @covers \OCA\OpenRegister\Service\Rbac\BreakGlassTake
- */
+#[CoversClass(\OCA\OpenRegister\Service\Rbac\BreakGlassMoments::class)]
+#[CoversClass(\OCA\OpenRegister\Service\Rbac\BreakGlassTake::class)]
 class BreakGlassMomentsTest extends TestCase {
 
 	public function testTheTakeCarriesEachMomentItWasGiven(): void {

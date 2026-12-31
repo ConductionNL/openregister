@@ -35,16 +35,16 @@ use OCP\DB\IResult;
 use OCP\IAppConfig;
 use OCP\IConfig;
 use OCP\IDBConnection;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\NullLogger;
 use RuntimeException;
 
-/**
- * @covers \OCA\OpenRegister\Search\Service\Search\SearchIndexSnapshotRestore
- * @uses \OCA\OpenRegister\Search\Service\Search\SearchIndexMaintenance
- * @uses \OCA\OpenRegister\Search\Service\Search\SearchIndexPass
- * @uses \OCA\OpenRegister\Search\Service\Search\SearchIndexStores
- */
+#[CoversClass(\OCA\OpenRegister\Search\Service\Search\SearchIndexSnapshotRestore::class)]
+#[UsesClass(\OCA\OpenRegister\Search\Service\Search\SearchIndexMaintenance::class)]
+#[UsesClass(\OCA\OpenRegister\Search\Service\Search\SearchIndexPass::class)]
+#[UsesClass(\OCA\OpenRegister\Search\Service\Search\SearchIndexStores::class)]
 class SearchIndexSnapshotRestoreTest extends TestCase {
 
 	private string $path = '';

@@ -24,6 +24,8 @@ namespace OCA\OpenRegister\Tests\Unit\Service\Lifecycle;
 
 use OCA\OpenRegister\Service\Lifecycle\LifecycleGraph;
 use OCA\OpenRegister\Service\Lifecycle\LifecycleTransitionsValidator;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 
@@ -34,11 +36,10 @@ use PHPUnit\Framework\TestCase;
  * two full error lists, order included, are compared with
  * fixtures/lifecycle-transitions-golden.json. Set UPDATE_GOLDEN=1 to rewrite
  * the fixture.
- *
- * @covers \OCA\OpenRegister\Service\Lifecycle\LifecycleTransitionsValidator
- * @uses \OCA\OpenRegister\Service\Lifecycle\LifecycleGraph
- * @uses \OCA\OpenRegister\Service\Lifecycle\LifecycleGraphCheck
  */
+#[CoversClass(\OCA\OpenRegister\Service\Lifecycle\LifecycleTransitionsValidator::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Lifecycle\LifecycleGraph::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Lifecycle\LifecycleGraphCheck::class)]
 class LifecycleTransitionsValidatorGoldenTest extends TestCase {
 	private const FIXTURE = __DIR__ . '/fixtures/lifecycle-transitions-golden.json';
 

@@ -1,10 +1,11 @@
-/**
+/*!
  * Select data of the schema property editor.
  *
  * @spec exclude Client-side schema property form handling.
  * @license EUPL-1.2
  * @copyright 2026 Conduction B.V.
  */
+
 import { inversedBySelect, MIME_TYPES } from './propertySelects.js'
 
 describe('MIME_TYPES', () => {

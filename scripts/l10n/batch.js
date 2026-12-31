@@ -1,6 +1,6 @@
 #!/usr/bin/env node
  
-/**
+/*!
  * Read-only status and worklist for one locale.
  *
  *   node scripts/l10n/batch.js status <loc>

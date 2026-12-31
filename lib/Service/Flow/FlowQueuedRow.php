@@ -42,19 +42,19 @@ final class FlowQueuedRow {
 	 * Constructor.
 	 *
 	 * @param ContainerInterface $container Lazily resolves the flow mapper.
+	 * @param FlowRunStamp       $stamp     The run's attribution and pinned version.
 	 */
 	public function __construct(
 		private readonly ContainerInterface $container,
+		private readonly FlowRunStamp $stamp,
 	) {
 	}//end __construct()
 
 	/**
 	 * The row of a run about to be queued.
 	 *
-	 * @param string               $flowId      The flow.
-	 * @param FlowRunQueueOptions  $options     The queue request.
-	 * @param array<string, mixed> $attribution The resolved attribution.
-	 * @param mixed                $version     The pinned published version, or null.
+	 * @param string              $flowId  The flow.
+	 * @param FlowRunQueueOptions $options The queue request.
 	 *
 	 * @return FlowRun The unsaved run.
 	 *
@@ -62,10 +62,10 @@ final class FlowQueuedRow {
 	 *
 	 * @spec openspec/specs/flow-runs/spec.md
 	 */
-	public function build(string $flowId, FlowRunQueueOptions $options, array $attribution, mixed $version): FlowRun {
+	public function build(string $flowId, FlowRunQueueOptions $options): FlowRun {
 		$flow     = $this->flowFor(flowId: $flowId);
-		$identity = FlowCredentialIdentity::resolve(flow: $flow, runAs: $attribution['user']);
-		$row      = new FlowRunRow(attribution: $attribution, version: $version, credentialIdentity: $identity);
+		$identity = FlowCredentialIdentity::resolve(flow: $flow, runAs: $this->stamp->user());
+		$row      = $this->stamp->row(credentialIdentity: $identity);
 
 		return $row->build(flowId: $flowId, options: (new FlowRunDebugItems())->options(options: $options, flow: $flow));
 	}//end build()

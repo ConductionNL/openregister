@@ -29,21 +29,21 @@ use OCA\OpenRegister\Db\SchemaMapper\ArchivalDeclarationRefusals;
 use OCA\OpenRegister\Kernel\Contracts\Core\RetentionDeclarationCheckInterface;
 use OCA\OpenRegister\Service\Archival\InheritedAppraisal;
 use OCA\OpenRegister\Service\Schemas\RetentionAnnotationValidator;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\NullLogger;
 
-/**
- * @covers \OCA\OpenRegister\Service\Schemas\RetentionAnnotationValidator
- * @covers \OCA\OpenRegister\Listener\ArchivalDeclarationChecksListener
- * @uses \OCA\OpenRegister\Db\Schema
- * @uses \OCA\OpenRegister\Db\SchemaMapper\AnnotationFaults
- * @uses \OCA\OpenRegister\Db\SchemaMapper\SchemaAnnotation
- * @uses \OCA\OpenRegister\Db\Schema\ConfigurationEntryRules
- * @uses \OCA\OpenRegister\Db\Schema\ConfigurationValidator
- * @uses \OCA\OpenRegister\Service\Relation\RelationAnnotationValidator
- * @uses \OCA\OpenRegister\Db\SchemaMapper\ArchivalDeclarationRefusals
- * @uses \OCA\OpenRegister\Service\Relation\RelationPropertyShape
- */
+#[CoversClass(\OCA\OpenRegister\Service\Schemas\RetentionAnnotationValidator::class)]
+#[CoversClass(\OCA\OpenRegister\Listener\ArchivalDeclarationChecksListener::class)]
+#[UsesClass(\OCA\OpenRegister\Db\Schema::class)]
+#[UsesClass(\OCA\OpenRegister\Db\SchemaMapper\AnnotationFaults::class)]
+#[UsesClass(\OCA\OpenRegister\Db\SchemaMapper\SchemaAnnotation::class)]
+#[UsesClass(\OCA\OpenRegister\Db\Schema\ConfigurationEntryRules::class)]
+#[UsesClass(\OCA\OpenRegister\Db\Schema\ConfigurationValidator::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Relation\RelationAnnotationValidator::class)]
+#[UsesClass(\OCA\OpenRegister\Db\SchemaMapper\ArchivalDeclarationRefusals::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Relation\RelationPropertyShape::class)]
 class RetentionAnnotationValidatorTest extends TestCase {
 
 	private const PROPERTIES = [

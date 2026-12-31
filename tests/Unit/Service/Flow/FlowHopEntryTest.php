@@ -25,17 +25,17 @@ namespace OCA\OpenRegister\Tests\Unit\Service\Flow;
 use OCA\OpenRegister\Db\FlowRun;
 use OCA\OpenRegister\Db\FlowRunStep;
 use OCA\OpenRegister\Service\Flow\FlowHopEntry;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 
-/**
- * @covers \OCA\OpenRegister\Service\Flow\FlowHopEntry
- * @uses   \OCA\OpenRegister\Db\FlowRun
- * @uses   \OCA\OpenRegister\Db\FlowRunStep
- * @uses   \OCA\OpenRegister\Kernel\Contracts\Core\AuditEntry
- * @uses   \OCA\OpenRegister\Kernel\Contracts\Core\AuditActor
- * @uses   \OCA\OpenRegister\Kernel\Contracts\Core\AuditChange
- * @uses   \OCA\OpenRegister\Kernel\Contracts\Core\AuditFlowHop
- */
+#[CoversClass(\OCA\OpenRegister\Service\Flow\FlowHopEntry::class)]
+#[UsesClass(\OCA\OpenRegister\Db\FlowRun::class)]
+#[UsesClass(\OCA\OpenRegister\Db\FlowRunStep::class)]
+#[UsesClass(\OCA\OpenRegister\Kernel\Contracts\Core\AuditEntry::class)]
+#[UsesClass(\OCA\OpenRegister\Kernel\Contracts\Core\AuditActor::class)]
+#[UsesClass(\OCA\OpenRegister\Kernel\Contracts\Core\AuditChange::class)]
+#[UsesClass(\OCA\OpenRegister\Kernel\Contracts\Core\AuditFlowHop::class)]
 class FlowHopEntryTest extends TestCase {
 
 	/**

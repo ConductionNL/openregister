@@ -54,18 +54,18 @@ class QuietEventListenersTest extends TestCase {
 	}//end quietCreated()
 
 	public function testTheNotificationListenerNotifiesNobody(): void {
-		$rules = $this->createMock(NotificationRulesInterface::class);
+		$rules = $this->createMock(type: NotificationRulesInterface::class);
 		$rules->expects($this->never())->method('dispatch');
-		$schemas = $this->createMock(SchemaMapper::class);
+		$schemas = $this->createMock(type: SchemaMapper::class);
 		$schemas->expects($this->never())->method('find');
-		$deferral = $this->createMock(ListenerDeferralService::class);
+		$deferral = $this->createMock(type: ListenerDeferralService::class);
 		$deferral->expects($this->never())->method('defer');
 
 		(new AnnotationNotificationListener(dispatcher: $rules, schemaMapper: $schemas, deferral: $deferral))->handle($this->quietCreated());
 	}
 
 	public function testTheActivityListenerPublishesNothing(): void {
-		$activity = $this->createMock(ActivityService::class);
+		$activity = $this->createMock(type: ActivityService::class);
 		$activity->expects($this->never())->method($this->anything());
 
 		$listener = new ActivityEventListener(activityService: $activity);
@@ -74,23 +74,23 @@ class QuietEventListenersTest extends TestCase {
 	}
 
 	public function testTheWebhookListenerDeliversNothing(): void {
-		$webhooks = $this->createMock(WebhookService::class);
+		$webhooks = $this->createMock(type: WebhookService::class);
 		$webhooks->expects($this->never())->method($this->anything());
 
-		(new WebhookEventListener($webhooks, $this->createMock(LoggerInterface::class)))->handle($this->quietCreated());
+		(new WebhookEventListener(webhookService: $webhooks, logger: $this->createMock(type: LoggerInterface::class)))->handle($this->quietCreated());
 	}
 
 	public function testTheFlowTriggerListenerStartsNoFlow(): void {
-		$triggers = $this->createMock(FlowTriggerServiceInterface::class);
+		$triggers = $this->createMock(type: FlowTriggerServiceInterface::class);
 		$triggers->expects($this->never())->method('fire');
 
-		(new FlowTriggerListener($triggers, $this->createMock(IUserSession::class), $this->createMock(FlowTriggerSlugsInterface::class)))->handle($this->quietCreated());
+		(new FlowTriggerListener(triggers: $triggers, userSession: $this->createMock(type: IUserSession::class), slugs: $this->createMock(type: FlowTriggerSlugsInterface::class)))->handle($this->quietCreated());
 	}
 
 	public function testAnEventThatIsNotQuietStillReachesTheWebhookListener(): void {
-		$webhooks = $this->createMock(WebhookService::class);
+		$webhooks = $this->createMock(type: WebhookService::class);
 		$webhooks->expects($this->once())->method('hasWebhooksFor')->willReturn(false);
 
-		(new WebhookEventListener($webhooks, $this->createMock(LoggerInterface::class)))->handle(new ObjectCreatedEvent(object: new ObjectEntity()));
+		(new WebhookEventListener(webhookService: $webhooks, logger: $this->createMock(type: LoggerInterface::class)))->handle(new ObjectCreatedEvent(object: new ObjectEntity()));
 	}
 }

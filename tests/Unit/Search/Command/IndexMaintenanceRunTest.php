@@ -23,15 +23,14 @@ declare(strict_types=1);
 namespace OCA\OpenRegister\Tests\Unit\Search\Command;
 
 use OCA\OpenRegister\Search\Command\IndexMaintenanceRun;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 use Symfony\Component\Console\Input\ArrayInput;
 use Symfony\Component\Console\Input\InputDefinition;
 use Symfony\Component\Console\Input\InputOption;
 use Symfony\Component\Console\Output\NullOutput;
 
-/**
- * @covers \OCA\OpenRegister\Search\Command\IndexMaintenanceRun
- */
+#[CoversClass(\OCA\OpenRegister\Search\Command\IndexMaintenanceRun::class)]
 class IndexMaintenanceRunTest extends TestCase {
 
 	/**

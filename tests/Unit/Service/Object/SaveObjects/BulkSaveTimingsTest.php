@@ -21,12 +21,12 @@ namespace OCA\OpenRegister\Tests\Unit\Service\Object\SaveObjects;
 
 use OCA\OpenRegister\Service\Object\SaveObjects\BulkSaveRun;
 use OCA\OpenRegister\Service\Object\SaveObjects\BulkSaveTimings;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 
-/**
- * @covers \OCA\OpenRegister\Service\Object\SaveObjects\BulkSaveTimings
- * @uses   \OCA\OpenRegister\Service\Object\SaveObjects\BulkSaveRun
- */
+#[CoversClass(\OCA\OpenRegister\Service\Object\SaveObjects\BulkSaveTimings::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Object\SaveObjects\BulkSaveRun::class)]
 class BulkSaveTimingsTest extends TestCase
 {
     public function testFreshTimingsAreAllZero(): void

@@ -33,6 +33,8 @@ use OCP\IAppConfig;
 use OCP\ICache;
 use OCP\ICacheFactory;
 use OCP\IConfig;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
@@ -44,12 +46,13 @@ use OCA\OpenRegister\Kernel\Contracts\Value\GitHubFileWrite;
  * (or the thrown message) and every HTTP and log call with
  * `fixtures/github-publish-golden.json`. Set `OR_GOLDEN_WRITE=1` to
  * regenerate the fixture.
- *
- * @covers \OCA\OpenRegister\Service\Configuration\GitHubHandler
- * @covers \OCA\OpenRegister\Kernel\Contracts\Value\GitHubFileLocation
- * @uses \OCA\OpenRegister\Kernel\Contracts\Value\GitHubFileWrite
- * @uses \OCA\OpenRegister\AppInfo\ClassAliasMap
  */
+#[CoversClass(\OCA\OpenRegister\Service\Configuration\GitHubHandler::class)]
+#[CoversClass(\OCA\OpenRegister\Kernel\Contracts\Value\GitHubFileLocation::class)]
+#[UsesClass(\OCA\OpenRegister\Kernel\Contracts\Value\GitHubFileWrite::class)]
+#[UsesClass(\OCA\OpenRegister\AppInfo\ClassAliasMap::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Configuration\GitHubHandlerFactory::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Configuration\GitHubTokens::class)]
 class GitHubHandlerPublishGoldenTest extends TestCase {
 
 	/**

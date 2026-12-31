@@ -236,6 +236,47 @@ class NoteServiceTest extends TestCase {
 	}
 
 	/**
+	 * Unlinking a synced note removes its source id and link, keeps its text and other metadata, and saves it.
+	 *
+	 * @spec openspec/changes/synced-notes/specs/flow-object-notes-and-follows/spec.md
+	 */
+	public function testUnlinkingANoteRemovesItsSourceAndKeepsItsText(): void {
+		$comment = $this->createStatefulComment(
+			'9',
+			'Old text',
+			'admin',
+			['visibility' => 'public', 'externalId' => 'c-1', 'sourceLink' => ['system' => 'tracker', 'externalId' => 'c-1', 'metadata' => ['originalAuthorId' => 'acc-7']], 'syncedText' => 'abc']
+		);
+		$comment->expects($this->never())->method('setMessage');
+		$this->commentsManager->method('get')->with('9')->willReturn($comment);
+		$this->commentsManager->expects($this->once())->method('save')->with($comment);
+
+		$note = $this->service->unlinkNote(9);
+
+		$this->assertSame(['visibility' => 'public'], $comment->getMetaData());
+		$this->assertArrayNotHasKey('externalId', $note);
+		$this->assertArrayNotHasKey('sourceLink', $note);
+		$this->assertSame('Old text', $note['message']);
+		$this->assertSame('public', $note['visibility']);
+	}
+
+	/**
+	 * Unlinking a note that has no source link changes and saves nothing.
+	 *
+	 * @spec openspec/changes/synced-notes/specs/flow-object-notes-and-follows/spec.md
+	 */
+	public function testUnlinkingANoteWithoutASourceSavesNothing(): void {
+		$comment = $this->createStatefulComment('9', 'Plain text', 'admin', ['visibility' => 'internal']);
+		$this->commentsManager->method('get')->with('9')->willReturn($comment);
+		$this->commentsManager->expects($this->never())->method('save');
+
+		$note = $this->service->unlinkNote(9);
+
+		$this->assertSame(['visibility' => 'internal'], $comment->getMetaData());
+		$this->assertSame('Plain text', $note['message']);
+	}
+
+	/**
 	 * Attributing an adopted note files it under the external author with the source's name; its text stays.
 	 *
 	 * @spec openspec/changes/synced-notes/specs/flow-object-notes-and-follows/spec.md#requirement-adopting-a-note-can-set-its-author-req-syn-012
