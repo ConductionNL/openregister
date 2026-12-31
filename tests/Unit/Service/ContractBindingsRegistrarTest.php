@@ -28,12 +28,12 @@ use OCA\OpenRegister\Service\ContractBindingsRegistrar;
 use OCA\OpenRegister\Service\Rbac\AdminGate;
 use OCA\OpenRegister\Service\Rbac\AdminGateInterface;
 use OCP\AppFramework\Bootstrap\IRegistrationContext;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 
-/**
- * @covers \OCA\OpenRegister\Service\ContractBindingsRegistrar
- * @uses   \OCA\OpenRegister\Service\ContractBindings
- */
+#[CoversClass(\OCA\OpenRegister\Service\ContractBindingsRegistrar::class)]
+#[UsesClass(\OCA\OpenRegister\Service\ContractBindings::class)]
 class ContractBindingsRegistrarTest extends TestCase
 {
     public function testEveryBindingIsRegisteredAsAServiceAliasExactlyOnce(): void
@@ -48,8 +48,8 @@ class ContractBindingsRegistrarTest extends TestCase
 
         ContractBindingsRegistrar::register($context);
 
-        $this->assertCount(count(ContractBindings::BINDINGS), $aliases);
-        $this->assertSame(ContractBindings::BINDINGS, array_column($aliases, 1, 0));
+        $this->assertCount(count(ContractBindings::bindings()), $aliases);
+        $this->assertSame(ContractBindings::bindings(), array_column($aliases, 1, 0));
         $this->assertContains([ConfigurationServiceInterface::class, ConfigurationService::class], $aliases);
         $this->assertNotContains([AdminGateInterface::class, AdminGate::class], $aliases);
     }//end testEveryBindingIsRegisteredAsAServiceAliasExactlyOnce()

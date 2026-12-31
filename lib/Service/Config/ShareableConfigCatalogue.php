@@ -26,7 +26,7 @@ declare(strict_types=1);
 
 namespace OCA\OpenRegister\Service\Config;
 
-use OCA\OpenRegister\AppHost\Store\DeclaredShareableType;
+use OCA\OpenRegister\Kernel\Contracts\Value\DeclaredShareableType;
 use OCA\OpenRegister\Kernel\Contracts\Integrations\ShareableConfigCatalogueInterface;
 use OCA\OpenRegister\Kernel\Contracts\Value\BundleObjectStamp;
 
@@ -125,7 +125,7 @@ final class ShareableConfigCatalogue implements ShareableConfigCatalogueInterfac
 	 * @return array<string, mixed> The install report.
 	 *
 	 * @spec openspec/changes/store-over-federated-config/specs/apphost-store-plane/spec.md#requirement-a-configuration-install-must-run-through-its-owning-type
-	 * @spec openspec/changes/store-install-target/specs/apphost-store-plane/spec.md#requirement-an-install-can-go-into-a-target-the-app-declares
+	 * @spec openspec/specs/apphost-store-plane/spec.md#requirement-an-install-can-go-into-a-target-the-app-declares
 	 */
 	#[\Override]
 	public function install(string $typeId, array $bundle, string $source, ?BundleObjectStamp $stamp = null): array {

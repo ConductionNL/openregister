@@ -27,16 +27,16 @@ use OCA\OpenRegister\Db\Register;
 use OCA\OpenRegister\Db\Schema;
 use OCA\OpenRegister\Kernel\Contracts\GrantHoldInterface;
 use OCP\AppFramework\Http;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Container\ContainerInterface;
 use RuntimeException;
 use stdClass;
 
-/**
- * @covers \OCA\OpenRegister\Controller\Support\HeldGrantAnswer
- * @uses \OCA\OpenRegister\Db\Register
- * @uses \OCA\OpenRegister\Db\Schema
- */
+#[CoversClass(\OCA\OpenRegister\Controller\Support\HeldGrantAnswer::class)]
+#[UsesClass(\OCA\OpenRegister\Db\Register::class)]
+#[UsesClass(\OCA\OpenRegister\Db\Schema::class)]
 class HeldGrantAnswerTest extends TestCase {
 
 	/**

@@ -30,16 +30,12 @@ use OCP\DB\ISchemaWrapper;
 use OCP\DB\Types;
 use OCP\IDBConnection;
 use OCP\Migration\IOutput;
-use PHPUnit\Framework\Attributes\CoversClass;
-use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 
 /**
  * The step is targeted, adds the nullable category column with its index, and
  * leaves a table that already has both alone.
  */
-#[CoversClass(Version1Date20261114230015::class)]
-#[UsesClass(TargetedMigrationStep::class)]
 class Version1Date20261114230015Test extends TestCase {
 	use SchemaTableMockTrait;
 

@@ -36,33 +36,34 @@ use OCA\OpenRegister\Db\SchemaMapper\AuthorizationBlockCheck;
 use OCA\OpenRegister\Exception\AuthorizationBlockException;
 use OCP\EventDispatcher\IEventDispatcher;
 use OCP\IDBConnection;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 
 /**
  * The schema-save authorization check, without the mapper around it.
- *
- * @covers \OCA\OpenRegister\Db\SchemaMapper\AuthorizationBlockCheck
- * @uses \OCA\OpenRegister\Db\Schema
- * @uses \OCA\OpenRegister\Db\Schema\ConfigurationEntryRules
- * @uses \OCA\OpenRegister\Db\Schema\ConfigurationValidator
- * @uses \OCA\OpenRegister\Db\Schema\DeclaredActions
- * @uses \OCA\OpenRegister\Event\PermissionsDeclaringEvent
- * @uses \OCA\OpenRegister\Service\Rbac\AccessDeclarationValidators
- * @uses \OCA\OpenRegister\Service\Rbac\AuthorizationDenyValidator
- * @uses \OCA\OpenRegister\Service\Rbac\AuthorizationEdit
- * @uses \OCA\OpenRegister\Service\Rbac\DenyResolver
- * @uses \OCA\OpenRegister\Service\Rbac\GrantDeclaration
- * @uses \OCA\OpenRegister\Service\Rbac\MetadataConditionFindings
- * @uses \OCA\OpenRegister\Service\Rbac\PermissionCatalogue
- * @uses \OCA\OpenRegister\Service\Rbac\RbacChecks
- * @uses \OCA\OpenRegister\Service\Rbac\RecordMetadataConditions
- * @uses \OCA\OpenRegister\Service\Rbac\RuleColumns
- * @uses \OCA\OpenRegister\Service\Rbac\SchemaSave
- * @uses \OCA\OpenRegister\Service\Rbac\StoredRuleBlocks
- * @uses \OCA\OpenRegister\Service\Rbac\UnknownRuleKeyFindings
- * @uses \OCA\OpenRegister\Service\Rbac\DenyCollision
- * @uses \OCA\OpenRegister\Service\Rbac\DenyEntryMatcher
  */
+#[CoversClass(\OCA\OpenRegister\Db\SchemaMapper\AuthorizationBlockCheck::class)]
+#[UsesClass(\OCA\OpenRegister\Db\Schema::class)]
+#[UsesClass(\OCA\OpenRegister\Db\Schema\ConfigurationEntryRules::class)]
+#[UsesClass(\OCA\OpenRegister\Db\Schema\ConfigurationValidator::class)]
+#[UsesClass(\OCA\OpenRegister\Db\Schema\DeclaredActions::class)]
+#[UsesClass(\OCA\OpenRegister\Event\PermissionsDeclaringEvent::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Rbac\AccessDeclarationValidators::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Rbac\AuthorizationDenyValidator::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Rbac\AuthorizationEdit::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Rbac\DenyResolver::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Rbac\GrantDeclaration::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Rbac\MetadataConditionFindings::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Rbac\PermissionCatalogue::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Rbac\RbacChecks::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Rbac\RecordMetadataConditions::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Rbac\RuleColumns::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Rbac\SchemaSave::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Rbac\StoredRuleBlocks::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Rbac\UnknownRuleKeyFindings::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Rbac\DenyCollision::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Rbac\DenyEntryMatcher::class)]
 class AuthorizationBlockCheckDirectTest extends TestCase {
 
 	/**

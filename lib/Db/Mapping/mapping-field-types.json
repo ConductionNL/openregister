@@ -1,0 +1,16 @@
+{
+    "uuid": "string",
+    "reference": "string",
+    "version": "string",
+    "name": "string",
+    "description": "string",
+    "mapping": "json",
+    "unset": "json",
+    "cast": "json",
+    "passThrough": "boolean",
+    "configurations": "json",
+    "slug": "string",
+    "organisation": "string",
+    "created": "datetime",
+    "updated": "datetime"
+}

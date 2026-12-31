@@ -116,13 +116,26 @@ class ArchivalClassificationController extends Controller {
 			return $this->answer(error: 'Setting a category is recorded, so a classification and a reason are required', status: Http::STATUS_BAD_REQUEST);
 		}
 
+		return $this->setCategory(id: $id, classification: $classification, reason: $reason);
+	}//end update()
+
+	/**
+	 * Set an object's category with its reason, and answer what the write that was used answered.
+	 *
+	 * @param string $id             The record uuid.
+	 * @param mixed  $classification The category, null to remove the assignment, or anything else to refuse.
+	 * @param string $reason         Why, recorded with the act.
+	 *
+	 * @return JSONResponse
+	 */
+	private function setCategory(string $id, mixed $classification, string $reason): JSONResponse {
 		try {
 			return $this->write(id: $id, classification: $classification, reason: $reason);
 		} catch (Throwable $e) {
 			$this->session->logger->error('[ArchivalClassificationController] Could not set the category of ' . $id . ': ' . $e->getMessage());
 			return $this->answer(error: 'The category could not be set', status: Http::STATUS_INTERNAL_SERVER_ERROR);
 		}
-	}//end update()
+	}//end setCategory()
 
 	/**
 	 * Write the category through the override property when the schema declares one, else as the assignment.

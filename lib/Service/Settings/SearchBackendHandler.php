@@ -56,7 +56,7 @@ class SearchBackendHandler implements SearchBackendSettingsInterface {
 	 *
 	 * @param AccentFoldingStateInterface|null $accentFolding The choice and the database's ability to fold (Core).
 	 *
-	 * @spec openspec/changes/search-accent-insensitive/specs/zoeken-filteren/spec.md#requirement-accent-folding-is-visible-to-administrators-and-can-be-bypassed
+	 * @spec openspec/specs/zoeken-filteren/spec.md#requirement-accent-folding-is-visible-to-administrators-and-can-be-bypassed
 	 */
 	public function __construct(
 		private readonly ?AccentFoldingStateInterface $accentFolding = null,
@@ -78,7 +78,7 @@ class SearchBackendHandler implements SearchBackendSettingsInterface {
 	 * @throws \RuntimeException If backend configuration retrieval fails.
 	 *
 	 * @spec openspec/specs/zoeken-filteren/spec.md#requirement-database-backed-search-architecture
-	 * @spec openspec/changes/search-accent-insensitive/specs/zoeken-filteren/spec.md#requirement-accent-folding-is-visible-to-administrators-and-can-be-bypassed
+	 * @spec openspec/specs/zoeken-filteren/spec.md#requirement-accent-folding-is-visible-to-administrators-and-can-be-bypassed
 	 */
 	#[\Override]
 	public function getSearchBackendConfig(): array {
@@ -94,7 +94,7 @@ class SearchBackendHandler implements SearchBackendSettingsInterface {
 	 *
 	 * @return array{enabled: bool, available: bool, reason: string}
 	 *
-	 * @spec openspec/changes/search-accent-insensitive/specs/zoeken-filteren/spec.md#requirement-accent-folding-is-visible-to-administrators-and-can-be-bypassed
+	 * @spec openspec/specs/zoeken-filteren/spec.md#requirement-accent-folding-is-visible-to-administrators-and-can-be-bypassed
 	 */
 	public function accentInsensitive(): array {
 		$reason    = $this->unavailableReason();
@@ -112,34 +112,60 @@ class SearchBackendHandler implements SearchBackendSettingsInterface {
 	}//end accentInsensitive()
 
 	/**
-	 * Switch accent-insensitive search on or off.
+	 * Switch accent-insensitive search on.
 	 *
-	 * Switching it off always works. Switching it on where the database
-	 * cannot fold accents is refused, naming the reason.
-	 *
-	 * @param bool $enabled Whether object search is to ignore accents.
+	 * Where the database cannot fold accents this is refused, naming the reason.
 	 *
 	 * @return array{enabled: bool, available: bool, reason: string} The state afterwards.
 	 *
-	 * @throws InvalidArgumentException When enabling it where it is unavailable, or without app config.
+	 * @throws InvalidArgumentException When it is unavailable, or without app config.
 	 *
-	 * @spec openspec/changes/search-accent-insensitive/specs/zoeken-filteren/spec.md#requirement-accent-folding-is-visible-to-administrators-and-can-be-bypassed
+	 * @spec openspec/specs/zoeken-filteren/spec.md#requirement-accent-folding-is-visible-to-administrators-and-can-be-bypassed
 	 */
 	#[\Override]
-	public function setAccentInsensitive(bool $enabled): array {
-		if ($this->accentFolding === null) {
-			throw new InvalidArgumentException('The search settings cannot be stored.');
-		}
+	public function enableAccentInsensitive(): array {
+		$this->requireAccentFoldingStore();
 
 		$reason = $this->unavailableReason();
-		if ($enabled === true && $reason !== '') {
+		if ($reason !== '') {
 			throw new InvalidArgumentException('Accent-insensitive search is not available: ' . $reason . '.');
 		}
 
-		$this->accentFolding->store(enabled: $enabled);
+		$this->accentFolding->store(enabled: true);
 
 		return $this->accentInsensitive();
-	}//end setAccentInsensitive()
+	}//end enableAccentInsensitive()
+
+	/**
+	 * Switch accent-insensitive search off.
+	 *
+	 * @return array{enabled: bool, available: bool, reason: string} The state afterwards.
+	 *
+	 * @throws InvalidArgumentException When there is no app config to store the setting in.
+	 *
+	 * @spec openspec/specs/zoeken-filteren/spec.md#requirement-accent-folding-is-visible-to-administrators-and-can-be-bypassed
+	 */
+	#[\Override]
+	public function disableAccentInsensitive(): array {
+		$this->requireAccentFoldingStore();
+
+		$this->accentFolding->store(enabled: false);
+
+		return $this->accentInsensitive();
+	}//end disableAccentInsensitive()
+
+	/**
+	 * Refuse when there is no app config to store the accent setting in.
+	 *
+	 * @return void
+	 *
+	 * @throws InvalidArgumentException When the setting cannot be stored.
+	 */
+	private function requireAccentFoldingStore(): void {
+		if ($this->accentFolding === null) {
+			throw new InvalidArgumentException('The search settings cannot be stored.');
+		}
+	}//end requireAccentFoldingStore()
 
 	/**
 	 * Why the database cannot fold accents, or '' when it can.

@@ -25,6 +25,7 @@ namespace OCA\OpenRegister\Service\Import\RecordImport;
 use Generator;
 use InvalidArgumentException;
 use PhpOffice\PhpSpreadsheet\Reader\Xlsx;
+use PhpOffice\PhpSpreadsheet\Worksheet\Worksheet;
 
 /**
  * Reads CSV, TSV, XLSX and JSON-lines files as rows keyed by column name.
@@ -241,15 +242,26 @@ class RecordFileReader {
 			$filter->first = $first;
 			$filter->last = min($lastRow, $first + self::XLSX_CHUNK - 1);
 			$sheet = $reader->load($path)->getSheet(0);
-			$width = $sheet->getHighestDataColumn();
-			for ($row = $filter->first; $row <= $filter->last; $row++) {
-				$cells = $sheet->rangeToArray('A' . $row . ':' . $width . $row, null, true, false)[0] ?? [];
-				yield ['line' => $row, 'cells' => array_values($cells)];
-			}
-
+			yield from $this->sheetRows(sheet: $sheet, range: $filter);
 			$sheet->getParent()?->disconnectWorksheets();
 		}
 	}//end sheetLines()
+
+	/**
+	 * The rows of the current chunk of a loaded sheet, each with its line number.
+	 *
+	 * @param Worksheet      $sheet The sheet the current chunk was loaded into.
+	 * @param RowRangeFilter $range The first and last row of the chunk.
+	 *
+	 * @return Generator<int, array{line: int, cells: list<mixed>}>
+	 */
+	private function sheetRows(Worksheet $sheet, RowRangeFilter $range): Generator {
+		$width = $sheet->getHighestDataColumn();
+		for ($row = $range->first; $row <= $range->last; $row++) {
+			$cells = $sheet->rangeToArray('A' . $row . ':' . $width . $row, null, true, false)[0] ?? [];
+			yield ['line' => $row, 'cells' => array_values($cells)];
+		}
+	}//end sheetRows()
 
 	/**
 	 * The rows of a JSON-lines file: one object per non-blank line.

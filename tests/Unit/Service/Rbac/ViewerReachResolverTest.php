@@ -237,7 +237,7 @@ class ViewerReachResolverTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/archive/2026-10-30-saved-view-user-shares/tasks.md#task-2
+	 * @spec openspec/specs/saved-search-views/spec.md
 	 */
 	public function testUserSharesAreCheckedAgainstTheUserManager(): void {
 		$users = $this->createMock(IUserManager::class);

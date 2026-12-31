@@ -227,24 +227,11 @@ class AttachTargetFilter {
 		$results = [];
 
 		foreach ($hits as $hit) {
-			if (is_array($hit) === false) {
+			if (self::isOfferable(hit: $hit, offerable: $offerable) === false) {
 				continue;
 			}
 
-			// A hit outside the offerable schemas is dropped in silence and
-			// NOT counted. Nobody is owed a tally of objects they may not
-			// write to, and a count of them names the registers they live in.
-			if (in_array((string)($hit['schema'] ?? ''), $offerable, true) === false) {
-				continue;
-			}
-
-			$results[] = [
-				'objectUuid' => (string)($hit['objectUuid'] ?? ''),
-				'title' => trim((string)($hit['title'] ?? '')),
-				'schema' => (string)($hit['schema'] ?? ''),
-				'register' => (string)($hit['register'] ?? ''),
-			];
-
+			$results[] = self::resultOf(hit: $hit);
 			if (count($results) >= self::MAX_RESULTS) {
 				break;
 			}
@@ -252,4 +239,36 @@ class AttachTargetFilter {
 
 		return $results;
 	}//end searchResults()
+
+	/**
+	 * Whether a search hit may be offered: a well-formed hit in one of the offerable schemas.
+	 *
+	 * A hit outside the offerable schemas is dropped in silence and NOT counted.
+	 * Nobody is owed a tally of objects they may not write to, and a count of
+	 * them names the registers they live in.
+	 *
+	 * @param mixed             $hit       The hit.
+	 * @param array<int,string> $offerable The schemas the picker may offer.
+	 *
+	 * @return bool True when the hit may be offered.
+	 */
+	private static function isOfferable(mixed $hit, array $offerable): bool {
+		return is_array($hit) === true && in_array((string)($hit['schema'] ?? ''), $offerable, true) === true;
+	}//end isOfferable()
+
+	/**
+	 * The result entry of an offerable hit.
+	 *
+	 * @param array<string,mixed> $hit The hit.
+	 *
+	 * @return array<string,string> Its object uuid, title, schema and register.
+	 */
+	private static function resultOf(array $hit): array {
+		return [
+			'objectUuid' => (string)($hit['objectUuid'] ?? ''),
+			'title' => trim((string)($hit['title'] ?? '')),
+			'schema' => (string)($hit['schema'] ?? ''),
+			'register' => (string)($hit['register'] ?? ''),
+		];
+	}//end resultOf()
 }//end class

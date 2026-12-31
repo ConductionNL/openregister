@@ -93,14 +93,7 @@ class ActivityEventListener implements IEventListener {
 			return;
 		}
 
-		$announcements = new SoftDeleteAnnouncements(consumer: 'activity');
-		$softDeleted   = $announcements->deletedObject(event: $event);
-		if ($softDeleted !== null) {
-			// One soft delete is one "deleted" entry, whether it arrives as the update that stamps it, the soft delete event, or both.
-			if ($announcements->isFirst(object: $softDeleted) === true) {
-				$this->activityService->publishObjectDeleted($softDeleted);
-			}
-
+		if ($this->publishedSoftDelete(event: $event) === true) {
 			return;
 		}
 
@@ -112,11 +105,46 @@ class ActivityEventListener implements IEventListener {
 			return;
 		}
 
+		$this->publishCarriedEntity(event: $event);
+	}//end handle()
+
+	/**
+	 * Publish a soft delete the event announces, once per object.
+	 *
+	 * One soft delete is one "deleted" entry, whether it arrives as the update
+	 * that stamps it, the soft delete event, or both.
+	 *
+	 * @param Event $event The dispatched event.
+	 *
+	 * @return bool Whether the event announces a soft delete, published or already published.
+	 */
+	private function publishedSoftDelete(Event $event): bool {
+		$announcements = new SoftDeleteAnnouncements(consumer: 'activity');
+		$softDeleted   = $announcements->deletedObject(event: $event);
+		if ($softDeleted === null) {
+			return false;
+		}
+
+		if ($announcements->isFirst(object: $softDeleted) === true) {
+			$this->activityService->publishObjectDeleted($softDeleted);
+		}
+
+		return true;
+	}//end publishedSoftDelete()
+
+	/**
+	 * Publish the one entity a single-entity event carries, if the event is one of them.
+	 *
+	 * @param Event $event The dispatched event.
+	 *
+	 * @return void
+	 */
+	private function publishCarriedEntity(Event $event): void {
 		foreach (self::PUBLISHERS as $eventClass => [$getter, $publish]) {
 			if ($event instanceof $eventClass) {
 				$this->activityService->{$publish}($event->{$getter}());
 				return;
 			}
 		}
-	}//end handle()
+	}//end publishCarriedEntity()
 }//end class

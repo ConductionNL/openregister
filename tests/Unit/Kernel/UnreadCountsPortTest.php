@@ -47,13 +47,15 @@ final class UnreadCountsPortTest extends TestCase {
 	}
 
 	public function testTheProcessesMapBindsThePortToTheCounter(): void {
-		$this->assertSame(UnreadCountCalculator::class, FlowWiring::BINDINGS[UnreadCountsInterface::class]);
+		$this->assertSame(UnreadCountCalculator::class, FlowWiring::bindings()[UnreadCountsInterface::class]);
 	}
 
-	public function testTheReadStateHandsTheReadersRowToThePort(): void {
+	public function testTheReadStateHandsTheReadersSeenMomentsToThePort(): void {
 		$object = new ObjectEntity();
 		$object->setUuid('obj-1');
 		$row = new ObjectReadState();
+		$row->setLastSeenAt(new \DateTime('2026-01-10T00:00:00+00:00'));
+		$row->setSubSeen(['notes' => '2026-01-05T00:00:00+00:00']);
 
 		$mapper = $this->createMock(ObjectReadStateMapperInterface::class);
 		$mapper->expects($this->once())->method('findOne')->with('alice', 'obj-1')->willReturn($row);
@@ -61,10 +63,26 @@ final class UnreadCountsPortTest extends TestCase {
 		$counter = $this->createMock(UnreadCountsInterface::class);
 		$counter->expects($this->once())
 			->method('countsFor')
-			->with($this->identicalTo($object), $this->identicalTo($row))
+			->with($this->identicalTo($object), $this->identicalTo($row->getLastSeenAt()), ['notes' => '2026-01-05T00:00:00+00:00'])
 			->willReturn(['notes' => 2]);
 
 		$this->assertSame(['notes' => 2], $this->service(mapper: $mapper, counter: $counter)->unreadCounts($object));
+	}
+
+	public function testAReaderWithoutARowHandsNullAndNoStamps(): void {
+		$object = new ObjectEntity();
+		$object->setUuid('obj-1');
+
+		$mapper = $this->createMock(ObjectReadStateMapperInterface::class);
+		$mapper->method('findOne')->willReturn(null);
+
+		$counter = $this->createMock(UnreadCountsInterface::class);
+		$counter->expects($this->once())
+			->method('countsFor')
+			->with($this->identicalTo($object), null, [])
+			->willReturn(['notes' => 5]);
+
+		$this->assertSame(['notes' => 5], $this->service(mapper: $mapper, counter: $counter)->unreadCounts($object));
 	}
 
 	public function testAnAnonymousReaderAsksNothing(): void {

@@ -31,7 +31,7 @@ use Psr\Container\ContainerInterface;
 /**
  * Where an object preview reads from: the object, its deep link, and its schema and register names.
  *
- * @spec openspec/changes/schema-scoped-smart-picker/design.md#d1
+ * @spec openspec/specs/schema-scoped-reference-providers/spec.md
  */
 final class ObjectPreviewSources {
 
@@ -56,7 +56,7 @@ final class ObjectPreviewSources {
 	 * @param SchemaMapperInterface   $schemaMapper     Resolves schema names and icons.
 	 * @param RegisterMapperInterface $registerMapper   Resolves register names.
 	 *
-	 * @spec openspec/changes/schema-scoped-smart-picker/design.md#d1
+	 * @spec openspec/specs/schema-scoped-reference-providers/spec.md
 	 */
 	public function __construct(
 		private readonly ContainerInterface $container,
@@ -71,7 +71,7 @@ final class ObjectPreviewSources {
 	 *
 	 * @return ObjectOperationsInterface The object service.
 	 *
-	 * @spec openspec/changes/schema-scoped-smart-picker/design.md#d1
+	 * @spec openspec/specs/schema-scoped-reference-providers/spec.md
 	 */
 	public function objectService(): ObjectOperationsInterface {
 		return $this->objectService ??= $this->container->get(ObjectOperationsInterface::class);

@@ -17,7 +17,7 @@
  *
  * @link https://OpenRegister.app
  *
- * @spec openspec/changes/archive/2026-12-05-redaction-policy-as-data/specs/redaction-policy/spec.md#requirement-an-officers-own-pattern-runs-beside-the-model-req-rpd-004
+ * @spec openspec/specs/redaction-policy/spec.md#requirement-an-officers-own-pattern-runs-beside-the-model-req-rpd-004
  */
 
 declare(strict_types=1);
@@ -45,7 +45,7 @@ use Throwable;
  *
  * @template-implements ObjectWriteValidatorInterface<Event>
  *
- * @spec openspec/changes/archive/2026-12-05-redaction-policy-as-data/specs/redaction-policy/spec.md#requirement-an-officers-own-pattern-runs-beside-the-model-req-rpd-004
+ * @spec openspec/specs/redaction-policy/spec.md#requirement-an-officers-own-pattern-runs-beside-the-model-req-rpd-004
  */
 class DetectionPatternValidationListener implements ObjectWriteValidatorInterface {
 
@@ -58,14 +58,14 @@ class DetectionPatternValidationListener implements ObjectWriteValidatorInterfac
 	/**
 	 * The redactionProfile schema: a profile may not bind a document type another profile binds.
 	 *
-	 * @spec openspec/changes/archive/2026-12-05-redaction-policy-as-data/specs/redaction-policy/spec.md#REQ-RPD-006
+	 * @spec openspec/specs/redaction-policy/spec.md#REQ-RPD-006
 	 */
 	public const PROFILE_SCHEMA = 'redactionProfile';
 
 	/**
 	 * The error code of a profile refused for a document type another profile binds.
 	 *
-	 * @spec openspec/changes/archive/2026-12-05-redaction-policy-as-data/specs/redaction-policy/spec.md#REQ-RPD-006
+	 * @spec openspec/specs/redaction-policy/spec.md#REQ-RPD-006
 	 */
 	public const PROFILE_ERROR_CODE = 'redaction-profile-binding-taken';
 
@@ -76,7 +76,7 @@ class DetectionPatternValidationListener implements ObjectWriteValidatorInterfac
 	 * @param RegisterMapperInterface              $registers Resolves its register.
 	 * @param RedactionProfileSourceInterface|null $profiles  The other redaction profiles, for the binding check.
 	 *
-	 * @spec openspec/changes/archive/2026-12-05-redaction-policy-as-data/specs/redaction-policy/spec.md#requirement-an-officers-own-pattern-runs-beside-the-model-req-rpd-004
+	 * @spec openspec/specs/redaction-policy/spec.md#requirement-an-officers-own-pattern-runs-beside-the-model-req-rpd-004
 	 */
 	public function __construct(
 		private readonly SchemaMapperInterface $schemas,
@@ -92,7 +92,7 @@ class DetectionPatternValidationListener implements ObjectWriteValidatorInterfac
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/archive/2026-12-05-redaction-policy-as-data/specs/redaction-policy/spec.md#requirement-an-officers-own-pattern-runs-beside-the-model-req-rpd-004
+	 * @spec openspec/specs/redaction-policy/spec.md#requirement-an-officers-own-pattern-runs-beside-the-model-req-rpd-004
 	 */
 	#[\Override]
 	public function handle(Event $event): void {
@@ -117,16 +117,13 @@ class DetectionPatternValidationListener implements ObjectWriteValidatorInterfac
 	 * @listener-placement inline cheap-bounded — one schema lookup, and for a pattern one register lookup and a
 	 *   bounded regex check; deferred, the bad pattern would already be stored.
 	 *
-	 * @spec openspec/changes/archive/2026-12-05-redaction-policy-as-data/specs/redaction-policy/spec.md#requirement-an-officers-own-pattern-runs-beside-the-model-req-rpd-004
+	 * @spec openspec/specs/redaction-policy/spec.md#requirement-an-officers-own-pattern-runs-beside-the-model-req-rpd-004
 	 */
 	private function validate(ObjectCreatingEvent|ObjectUpdatingEvent $event, ObjectEntity $object): void {
 		$findSchema = fn (string $ref) => $this->schemas->find($ref, _rbac: false, _multitenancy: false);
 		$schemaSlug = $this->slugOf(find: $findSchema, reference: (string)$object->getSchema());
 		if ($schemaSlug === self::PROFILE_SCHEMA) {
-			if ($this->inPolicyRegister(register: (string)$object->getRegister()) === true) {
-				$this->validateProfile(event: $event, object: $object);
-			}
-
+			$this->validatePolicyProfile(event: $event, object: $object);
 			return;
 		}
 
@@ -139,6 +136,20 @@ class DetectionPatternValidationListener implements ObjectWriteValidatorInterfac
 		$event->setErrors(['code' => self::ERROR_CODE, 'message' => 'The detection pattern cannot be saved: '.implode('; ', $problems).'.']);
 		$event->stopPropagation();
 	}//end validate()
+
+	/**
+	 * Check a profile when it lives in the redaction policy register; a profile elsewhere is not ours.
+	 *
+	 * @param ObjectCreatingEvent|ObjectUpdatingEvent $event  The pre-write event.
+	 * @param ObjectEntity                            $object The profile about to be written.
+	 *
+	 * @return void
+	 */
+	private function validatePolicyProfile(ObjectCreatingEvent|ObjectUpdatingEvent $event, ObjectEntity $object): void {
+		if ($this->inPolicyRegister(register: (string)$object->getRegister()) === true) {
+			$this->validateProfile(event: $event, object: $object);
+		}
+	}//end validatePolicyProfile()
 
 	/**
 	 * What is wrong with the object as a detection pattern: nothing when it is none,
@@ -169,7 +180,7 @@ class DetectionPatternValidationListener implements ObjectWriteValidatorInterfac
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/archive/2026-12-05-redaction-policy-as-data/specs/redaction-policy/spec.md#REQ-RPD-006
+	 * @spec openspec/specs/redaction-policy/spec.md#REQ-RPD-006
 	 */
 	private function validateProfile(ObjectCreatingEvent|ObjectUpdatingEvent $event, ObjectEntity $object): void {
 		if ($this->profiles === null) {
@@ -183,19 +194,25 @@ class DetectionPatternValidationListener implements ObjectWriteValidatorInterfac
 			return;
 		}
 
+		$event->setErrors(['code' => self::PROFILE_ERROR_CODE, 'message' => self::conflictMessage(conflicts: $conflicts)]);
+		$event->stopPropagation();
+	}//end validateProfile()
+
+	/**
+	 * The refusal naming each document type that another profile already binds.
+	 *
+	 * @param array<string, string> $conflicts The holder per document type.
+	 *
+	 * @return string
+	 */
+	private static function conflictMessage(array $conflicts): string {
 		$named = [];
 		foreach ($conflicts as $type => $holder) {
 			$named[] = '"'.$type.'" (bound by '.$holder.')';
 		}
 
-		$event->setErrors(
-			[
-				'code'    => self::PROFILE_ERROR_CODE,
-				'message' => 'The redaction profile cannot be saved: another profile is already bound to document type '.implode(', ', $named).'.',
-			]
-		);
-		$event->stopPropagation();
-	}//end validateProfile()
+		return 'The redaction profile cannot be saved: another profile is already bound to document type '.implode(', ', $named).'.';
+	}//end conflictMessage()
 
 	/**
 	 * Whether a register reference is the redaction policy register; an unreadable one is not.

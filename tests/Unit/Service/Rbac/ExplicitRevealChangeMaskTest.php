@@ -23,16 +23,16 @@ declare(strict_types=1);
 namespace OCA\OpenRegister\Tests\Unit\Service\Rbac;
 
 use OCA\OpenRegister\Service\Rbac\ExplicitRevealChangeMask;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 
 /**
  * Masking of one history change, diff or plain.
- *
- * @covers \OCA\OpenRegister\Service\Rbac\ExplicitRevealChangeMask
- * @uses \OCA\OpenRegister\Service\Rbac\ExplicitReveal
- * @uses   \OCA\OpenRegister\Service\Rbac\ExplicitReveal
- * @uses \OCA\OpenRegister\Service\Rbac\ExplicitRevealRules
  */
+#[CoversClass(\OCA\OpenRegister\Service\Rbac\ExplicitRevealChangeMask::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Rbac\ExplicitReveal::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Rbac\ExplicitRevealRules::class)]
 class ExplicitRevealChangeMaskTest extends TestCase {
 
 	/**

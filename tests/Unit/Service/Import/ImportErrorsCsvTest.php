@@ -19,15 +19,16 @@ namespace OCA\OpenRegister\Tests\Unit\Service\Import;
 
 use OCA\OpenRegister\Service\Import\ImportErrorsCsv;
 use OCA\OpenRegister\Tests\Support\FunctionShadow;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 
 /**
  * One row per error under a BOM and a header; scalars as text, structures as JSON, anything else blank.
- *
- * @covers \OCA\OpenRegister\Service\Import\ImportErrorsCsv
- * @uses \OCA\OpenRegister\Service\Export\SpreadsheetCell
- * @uses \OCA\OpenRegister\Kernel\Contracts\CsvCell
  */
+#[CoversClass(\OCA\OpenRegister\Service\Import\ImportErrorsCsv::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Export\SpreadsheetCell::class)]
+#[UsesClass(\OCA\OpenRegister\Kernel\Contracts\CsvCell::class)]
 class ImportErrorsCsvTest extends TestCase {
 
 	/**

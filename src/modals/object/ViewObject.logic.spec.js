@@ -1,4 +1,4 @@
-/**
+/*!
  * The record modal's derived state and helpers: the new-record scope, the
  * property rows, the schema with inherited properties, file paging and
  * selection, metadata rows, the relation context, titles, property messages
@@ -9,6 +9,7 @@
  * @license EUPL-1.2
  * @copyright 2026 Conduction B.V.
  */
+
 import { showWarning } from '@nextcloud/dialogs'
 import ViewObject from './ViewObject.vue'
 

@@ -25,21 +25,22 @@ use OCA\DAV\CalDAV\CalDavBackend;
 use OCA\OpenRegister\Db\CalendarLinkMapper;
 use OCA\OpenRegister\Service\CalendarEventService;
 use OCA\OpenRegister\Service\CalendarLinkService;
-use OCA\OpenRegister\Service\CalendarPickerWindow;
+use OCA\OpenRegister\Kernel\Contracts\Integrations\CalendarPickerWindow;
 use OCA\OpenRegister\Service\LinkSessionRuntime;
 use OCP\IUser;
 use OCP\IUserSession;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 use Throwable;
 
-/**
- * @covers \OCA\OpenRegister\Service\CalendarLinkService
- * @covers \OCA\OpenRegister\Service\CalendarPickerScan
- * @uses \OCA\OpenRegister\Service\CalendarPickerWindow
- * @uses \OCA\OpenRegister\Service\LinkSessionRuntime
- */
+#[CoversClass(\OCA\OpenRegister\Service\CalendarLinkService::class)]
+#[CoversClass(\OCA\OpenRegister\Service\CalendarPickerScan::class)]
+#[UsesClass(\OCA\OpenRegister\Kernel\Contracts\Integrations\CalendarPickerWindow::class)]
+#[UsesClass(\OCA\OpenRegister\Service\LinkSessionRuntime::class)]
+#[UsesClass(\OCA\OpenRegister\Service\CalendarVeventReader::class)]
 class CalendarLinkServicePickerGoldenTest extends TestCase {
 
 	/**

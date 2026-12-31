@@ -15,7 +15,7 @@
  *
  * @link https://www.OpenRegister.nl
  *
- * @spec openspec/changes/archive/2026-11-30-records-draft-versions/design.md
+ * @spec openspec/specs/content-versioning/spec.md
  */
 
 declare(strict_types=1);
@@ -28,19 +28,20 @@ use OCA\OpenRegister\Db\ObjectEntity;
 use OCA\OpenRegister\Db\Schema;
 use OCA\OpenRegister\Service\Object\DraftAccess;
 use OCA\OpenRegister\Service\Object\DraftService;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 
 /**
  * The draft overlay behind `?version=<key>` (records-draft-versions 2.1).
  *
- * @covers \OCA\OpenRegister\Controller\Support\DraftVersionRead
- * @uses   \OCA\OpenRegister\Db\DraftVersion
- * @uses   \OCA\OpenRegister\Db\ObjectEntity
- * @uses   \OCA\OpenRegister\Db\Schema
- * @uses   \OCA\OpenRegister\Service\Object\DraftAccess
- *
- * @spec openspec/changes/archive/2026-11-30-records-draft-versions/design.md
+ * @spec openspec/specs/content-versioning/spec.md
  */
+#[CoversClass(\OCA\OpenRegister\Controller\Support\DraftVersionRead::class)]
+#[UsesClass(\OCA\OpenRegister\Db\DraftVersion::class)]
+#[UsesClass(\OCA\OpenRegister\Db\ObjectEntity::class)]
+#[UsesClass(\OCA\OpenRegister\Db\Schema::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Object\DraftAccess::class)]
 class DraftVersionReadTest extends TestCase {
 
 	/**
@@ -71,7 +72,7 @@ class DraftVersionReadTest extends TestCase {
 		)->willReturn($draft);
 		$drafts->method('merged')->with($object, $draft)->willReturn(['title' => 'New title', 'amount' => 10]);
 
-		$read = DraftVersionRead::of(drafts: $drafts, object: $object, schema: new Schema(), key: 'update-1', caller: 'alice');
+		$read = DraftVersionRead::of(drafts: $drafts, access: new DraftAccess(object: $object, schema: new Schema(), caller: 'alice'), key: 'update-1');
 
 		self::assertNotNull($read);
 		self::assertNotSame($object, $read->entity);
@@ -89,7 +90,7 @@ class DraftVersionReadTest extends TestCase {
 		$drafts->method('find')->willReturn(null);
 		$drafts->expects(self::never())->method('merged');
 
-		self::assertNull(DraftVersionRead::of(drafts: $drafts, object: self::object(), schema: new Schema(), key: 'update-1', caller: 'bob'));
+		self::assertNull(DraftVersionRead::of(drafts: $drafts, access: new DraftAccess(object: self::object(), schema: new Schema(), caller: 'bob'), key: 'update-1'));
 	}//end testAnInvisibleDraftReadsAsNothing()
 
 	/**
@@ -102,7 +103,7 @@ class DraftVersionReadTest extends TestCase {
 		$drafts->method('find')->willReturn(self::draft());
 		$drafts->method('merged')->willReturn(['title' => 'New title']);
 
-		$read = DraftVersionRead::of(drafts: $drafts, object: self::object(), schema: new Schema(), key: 'update-1', caller: 'alice');
+		$read = DraftVersionRead::of(drafts: $drafts, access: new DraftAccess(object: self::object(), schema: new Schema(), caller: 'alice'), key: 'update-1');
 
 		self::assertSame(
 			['title' => 'New title', '@self' => ['id' => 'obj-1', '_version' => ['key' => 'update-1', 'name' => 'Price update', 'base' => '1.0.3']]],

@@ -30,7 +30,6 @@ declare(strict_types=1);
 
 namespace OCA\OpenRegister\Service\ExampleSet;
 
-use Closure;
 use OCA\OpenRegister\Kernel\Contracts\ObjectRef;
 
 /**
@@ -63,11 +62,11 @@ class ExampleSetRemover implements ExampleSetRemoverInterface {
 	];
 
 	/**
-	 * Accounts and groups.
+	 * Removes the memberships, groups, accounts and organisations the set made.
 	 *
-	 * @var ExampleSetAccounts
+	 * @var ExampleSetPeopleRemoval
 	 */
-	private readonly ExampleSetAccounts $accounts;
+	private readonly ExampleSetPeopleRemoval $people;
 
 	/**
 	 * Deletes the tasks and saved views the set wrote; null names them as failed.
@@ -92,7 +91,7 @@ class ExampleSetRemover implements ExampleSetRemoverInterface {
 		ExampleSetRemoverRows $rows,
 		private readonly ?ExampleSetLock $lock=null,
 	) {
-		$this->accounts   = $rows->accounts;
+		$this->people     = new ExampleSetPeopleRemoval(accounts: $rows->accounts, instance: $settings->instance, record: $objects->record);
 		$this->engineRows = $rows->engineRows;
 	}//end __construct()
 
@@ -143,7 +142,7 @@ class ExampleSetRemover implements ExampleSetRemoverInterface {
 		// Before the accounts: an account the set created goes, an adopted one keeps its own values.
 		$preferences = fn (array $entry): string => $this->settings->userPreferences->revert(entry: $entry);
 		$this->restore(run: $run, part: new ExampleSetRestorePart(part: 'userPreferences', revert: $preferences));
-		$this->removeMemberships(run: $run);
+		$this->people->removeMemberships(run: $run);
 		$this->removeAccountsAndLast(run: $run);
 
 		return $run->report;
@@ -194,11 +193,11 @@ class ExampleSetRemover implements ExampleSetRemoverInterface {
 	 */
 	private function removeAccountsAndLast(ExampleSetRemovalRun $run): void {
 		$run->accounts = array_map('strval', array_keys($run->record['users']));
-		$this->removeGroupsAndAccounts(run: $run);
+		$this->people->removeGroupsAndAccounts(run: $run);
 		$this->written(run: $run);
 
 		$this->removeImports(run: $run);
-		$this->removeOrganisations(run: $run);
+		$this->people->removeOrganisations(run: $run);
 	}//end removeAccountsAndLast()
 
 	/**
@@ -447,104 +446,4 @@ class ExampleSetRemover implements ExampleSetRemoverInterface {
 
 		return 'user preference '.$entry->name;
 	}//end restoreLabel()
-
-	/**
-	 * Take the sub-admins and the members the set added out of their groups, and keep the record.
-	 *
-	 * @param ExampleSetRemovalRun $run The remove; loses what was taken out, counts and failures are added.
-	 *
-	 * @return void
-	 */
-	private function removeMemberships(ExampleSetRemovalRun $run): void {
-		$removal = new ExampleSetAccountsRemoval(accounts: $this->accounts);
-		$run->record['subAdmins']   = $removal->removeSubAdmins(pairs: $run->record['subAdmins'], report: $run->report);
-		$run->record['memberships'] = $removal->removeMembers(pairs: $run->record['memberships'], report: $run->report);
-		$this->written(run: $run);
-	}//end removeMemberships()
-
-	/**
-	 * Delete the OpenRegister organisations the set created.
-	 *
-	 * The accounts the record held before remove deleted them, and any member that is no account any more, do not
-	 * keep an organisation.
-	 *
-	 * @param ExampleSetRemovalRun $run The remove; counts, organisations kept and failures are added.
-	 *
-	 * @return void
-	 */
-	private function removeOrganisations(ExampleSetRemovalRun $run): void {
-		$left = [];
-		foreach ($run->record['organisations'] as $uuid) {
-			if ($this->keepsOrganisation(run: $run, uuid: $uuid) === true) {
-				$left[] = $uuid;
-			}
-		}
-
-		$run->record['organisations'] = $left;
-		$this->written(run: $run);
-	}//end removeOrganisations()
-
-	/**
-	 * Delete one organisation the set created; true when it stays (it could not be deleted, has members the set did
-	 * not add, or objects still belong to it), which the report names.
-	 *
-	 * @param ExampleSetRemovalRun $run  The remove; counts, organisations kept and failures are added.
-	 * @param string               $uuid The organisation's uuid.
-	 *
-	 * @return bool
-	 *
-	 * @spec openspec/specs/example-sets/spec.md#requirement-remove-deletes-exactly-what-the-install-made-req-exs-007
-	 */
-	private function keepsOrganisation(ExampleSetRemovalRun $run, string $uuid): bool {
-		$outcome = $this->settings->instance->delete(uuid: $uuid, ignorable: $this->ignorable(accounts: $run->accounts));
-		if ($outcome === ExampleSetInstance::FAILED) {
-			$run->report['failed'][] = 'OpenRegister organisation '.$uuid;
-			return true;
-		}
-
-		if ($outcome === ExampleSetInstance::LEFT) {
-			$run->report['left'][] = 'OpenRegister organisation '.$uuid.', which has members the set did not add';
-			return true;
-		}
-
-		if ($outcome === ExampleSetInstance::IN_USE) {
-			$run->report['left'][] = 'OpenRegister organisation '.$uuid.', which objects the set did not remove still belong to';
-			return true;
-		}
-
-		$run->report['removed']['organisations']++;
-
-		return false;
-	}//end keepsOrganisation()
-
-	/**
-	 * Which members do not keep an organisation: the accounts the record held, and any member that is no account
-	 * any more.
-	 *
-	 * @param array<int, string> $accounts The accounts the record held before remove deleted them.
-	 *
-	 * @return Closure(string): bool
-	 */
-	private function ignorable(array $accounts): Closure {
-		return fn (string $member): bool => (
-			in_array($member, $accounts, true) === true || $this->accounts->userExists(uid: $member) === false
-		);
-	}//end ignorable()
-
-	/**
-	 * Delete created groups and created accounts; forget adopted accounts.
-	 *
-	 * @param ExampleSetRemovalRun $run The remove; loses what is gone, counts and failures are added.
-	 *
-	 * @return void
-	 */
-	private function removeGroupsAndAccounts(ExampleSetRemovalRun $run): void {
-		$removal = new ExampleSetAccountsRemoval(accounts: $this->accounts);
-		$run->record['groupNames'] = $removal->restoreGroupNames(names: $run->record['groupNames']);
-		$run->record['groups']     = $removal->deleteGroups(groups: $run->record['groups'], report: $run->report);
-		$this->written(run: $run);
-
-		$run->record['users'] = $removal->removeUsers(users: $run->record['users'], report: $run->report);
-	}//end removeGroupsAndAccounts()
-
 }//end class

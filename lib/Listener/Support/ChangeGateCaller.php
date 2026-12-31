@@ -28,7 +28,7 @@ use OCP\IUserSession;
 /**
  * Who submits a gated write, and the groups that may exempt them.
  *
- * @spec openspec/changes/records-change-held-for-approval/specs/approval-workflow/spec.md#requirement-an-approval-chain-can-hold-a-change-until-it-is-approved
+ * @spec openspec/specs/approval-workflow/spec.md#requirement-an-approval-chain-can-hold-a-change-until-it-is-approved
  */
 final readonly class ChangeGateCaller {
 	/**
@@ -37,7 +37,7 @@ final readonly class ChangeGateCaller {
 	 * @param IUserSession  $userSession The submitter.
 	 * @param IGroupManager $groups      The submitter's groups, for the exemption.
 	 *
-	 * @spec openspec/changes/records-change-held-for-approval/specs/approval-workflow/spec.md#requirement-an-approval-chain-can-hold-a-change-until-it-is-approved
+	 * @spec openspec/specs/approval-workflow/spec.md#requirement-an-approval-chain-can-hold-a-change-until-it-is-approved
 	 */
 	public function __construct(
 		public IUserSession $userSession,

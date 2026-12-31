@@ -1,0 +1,36 @@
+{
+  "change": "scheduled-lifecycle-transition",
+  "project": "openregister",
+  "repo": "ConductionNL/openregister",
+  "base_branch": "main",
+  "tracking_issue": 20745,
+  "feature_branch": "feature/20745/scheduled-lifecycle-transition",
+  "created": "2026-12-28",
+  "tasks": [
+    {
+      "id": 1,
+      "title": "1.1 Schema save accepts and validates firesAt",
+      "status": "done"
+    },
+    {
+      "id": 2,
+      "title": "2.1 FlowTimerFactory accepts an enforcing lifecycle-origin timer",
+      "status": "done"
+    },
+    {
+      "id": 3,
+      "title": "2.2 applyOutcome applies transition:<name> to an object subject",
+      "status": "done"
+    },
+    {
+      "id": 4,
+      "title": "3.1 LifecycleScheduleReconciler arms, supersedes and cancels",
+      "status": "done"
+    },
+    {
+      "id": 5,
+      "title": "4.1 Register authoring docs describe firesAt",
+      "status": "done"
+    }
+  ]
+}

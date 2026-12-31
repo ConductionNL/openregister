@@ -1,4 +1,4 @@
-/**
+/*!
  * Start the Dashboard's library widget chunks together with the view's own.
  *
  * The Dashboard view is a lazy chunk, and a library-typed widget (the `tasks`

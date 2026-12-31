@@ -8,7 +8,7 @@
  *
  * @license EUPL-1.2 https://joinup.ec.europa.eu/collection/eupl/eupl-text-eupl-12
  *
- * @spec openspec/changes/add-archival-annotation-support/tasks.md#task-4-3
+ * @spec openspec/specs/archival-annotation-vocabulary/spec.md#requirement-retentionevaluator-computes-effectiveretention-matchedrule-expiresat
  */
 
 declare(strict_types=1);
@@ -99,7 +99,7 @@ final class RetentionEvaluatorTest extends TestCase {
 	}//end testDeclaredPartiesAreReadOffTheRow()
 
 	/**
-	 * @spec openspec/changes/archive/2026-11-30-archival-conformance/tasks.md#task-1.3
+	 * @spec openspec/specs/edepot-transfer/spec.md
 	 */
 	public function testDeclaredContainmentListsThePartsOffTheRow(): void {
 		$result = $this->makeEvaluator()->evaluate(

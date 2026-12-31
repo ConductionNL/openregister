@@ -47,6 +47,8 @@ use OCP\ITempManager;
 use OCP\IUser;
 use Opis\JsonSchema\ValidationResult;
 use Opis\JsonSchema\Validator;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
@@ -59,68 +61,67 @@ use OCA\OpenRegister\Kernel\Contracts\Value\ObjectDeletion;
 
 /**
  * The submit contract against real stores, a real opis validator and a fake creating listener.
- *
- * @covers \OCA\OpenRegister\Service\Form\FormSubmitService
- * @uses \OCA\OpenRegister\Service\Form\FormPayloadFindings
- * @uses \OCA\OpenRegister\Event\AbstractObjectEntityEvent
- * @uses \OCA\OpenRegister\Service\Form\FormFileStorage
- * @uses \OCA\OpenRegister\Service\Form\FormPayloadMapper
- * @uses \OCA\OpenRegister\Service\Form\FormSubmission
- * @uses \OCA\OpenRegister\Service\Form\FormSubmitDestinations
- * @uses \OCA\OpenRegister\Service\Form\FormSubmitKeeping
- * @uses \OCA\OpenRegister\Service\Form\FormSubmitPlatform
- * @uses \OCA\OpenRegister\Service\Form\FormSubmitRefusals
- * @uses \OCA\OpenRegister\Service\Form\FormSubmitter
- * @uses \OCA\OpenRegister\Service\Form\FormWriteCompensation
- * @uses \OCA\OpenRegister\Service\Form\FormWriteContext
- * @uses \OCA\OpenRegister\Service\Form\FormWriteReferences
- * @uses \OCA\OpenRegister\Service\Form\FormIdempotencyStore
- * @uses \OCA\OpenRegister\Service\Form\FormUploadStore
- * @uses \OCA\OpenRegister\Service\Form\FormDestinationValidator
- * @uses \OCA\OpenRegister\Service\File\FilePropertyRules
- * @uses \OCA\OpenRegister\Exception\FormSubmitRefusedException
- * @uses \OCA\OpenRegister\Db\Schema
- * @uses \OCA\OpenRegister\Db\Register
- * @uses \OCA\OpenRegister\Db\ObjectEntity
- * @uses \OCA\OpenRegister\Exception\CustomValidationException
- * @uses \OCA\OpenRegister\Exception\NotAuthorizedException
- * @uses \OCA\OpenRegister\Event\ObjectActivatedEvent
- * @uses \OCA\OpenRegister\Event\ObjectCreatedEvent
- * @uses \OCA\OpenRegister\Service\Object\ObjectEventGate
- * @uses \OCA\OpenRegister\Service\Object\DraftFinder
- * @uses \OCA\OpenRegister\Service\Object\DraftOwner
- * @uses \OCA\OpenRegister\Service\Object\DraftStatusPolicy
- * @uses \OCA\OpenRegister\Exception\DraftAlreadyLeftException
- * @uses \OCA\OpenRegister\Exception\ValidationException
- * @uses \OCA\OpenRegister\Service\Form\FormUploadClaims
- * @uses \OCA\OpenRegister\Service\Form\NestedIdentityGuard
- * @uses \OCA\OpenRegister\Kernel\Contracts\Value\ObjectDeletion
- * @uses \OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindOptions
- * @uses \OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindTarget
- * @uses \OCA\OpenRegister\Kernel\Contracts\Value\ObjectSaveOptions
- * @uses \OCA\OpenRegister\Kernel\Contracts\Value\SaveActor
- * @uses \OCA\OpenRegister\Kernel\Contracts\Value\SavePolicy
- * @uses \OCA\OpenRegister\Service\Form\FormFinding
- * @uses \OCA\OpenRegister\Service\Form\FormSubmitFailure
- * @uses \OCA\OpenRegister\Service\Form\FormUploadClaim
- * @uses \OCA\OpenRegister\Service\Form\FormUploadTarget
- * @uses \OCA\OpenRegister\Service\Form\IdempotentRequest
- * @uses \OCA\OpenRegister\Service\Form\OwnedDraft
- * @uses \OCA\OpenRegister\Service\Object\DraftAddress
- * @uses \OCA\OpenRegister\Service\Object\OwnDraftSearch
- * @uses \OCA\OpenRegister\Service\Form\ExtendingFormValues
- * @uses \OCA\OpenRegister\Service\Form\FormUploadIntake
- * @uses \OCA\OpenRegister\Service\Form\FormUploadTokenFiles
- * @uses \OCA\OpenRegister\Service\Object\ServerFilledProperty
- * @uses \OCA\OpenRegister\Contract\ObjectDeletion
- * @uses \OCA\OpenRegister\Contract\ObjectFindOptions
- * @uses \OCA\OpenRegister\Contract\ObjectFindTarget
- * @uses \OCA\OpenRegister\Contract\ObjectSaveOptions
- * @uses \OCA\OpenRegister\Contract\ObjectSelection
- * @uses \OCA\OpenRegister\Contract\SaveActor
- * @uses \OCA\OpenRegister\Contract\SavePolicy
- * @uses \OCA\OpenRegister\Contract\SearchOptions
  */
+#[CoversClass(\OCA\OpenRegister\Service\Form\FormSubmitService::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Form\FormPayloadFindings::class)]
+#[UsesClass(\OCA\OpenRegister\Event\AbstractObjectEntityEvent::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Form\FormFileStorage::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Form\FormPayloadMapper::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Form\FormSubmission::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Form\FormSubmitDestinations::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Form\FormSubmitKeeping::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Form\FormSubmitPlatform::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Form\FormSubmitRefusals::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Form\FormSubmitter::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Form\FormWriteCompensation::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Form\FormWriteContext::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Form\FormWriteReferences::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Form\FormIdempotencyStore::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Form\FormUploadStore::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Form\FormDestinationValidator::class)]
+#[UsesClass(\OCA\OpenRegister\Service\File\FilePropertyRules::class)]
+#[UsesClass(\OCA\OpenRegister\Exception\FormSubmitRefusedException::class)]
+#[UsesClass(\OCA\OpenRegister\Db\Schema::class)]
+#[UsesClass(\OCA\OpenRegister\Db\Register::class)]
+#[UsesClass(\OCA\OpenRegister\Db\ObjectEntity::class)]
+#[UsesClass(\OCA\OpenRegister\Exception\CustomValidationException::class)]
+#[UsesClass(\OCA\OpenRegister\Exception\NotAuthorizedException::class)]
+#[UsesClass(\OCA\OpenRegister\Event\ObjectActivatedEvent::class)]
+#[UsesClass(\OCA\OpenRegister\Event\ObjectCreatedEvent::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Object\ObjectEventGate::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Object\DraftFinder::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Object\DraftOwner::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Object\DraftStatusPolicy::class)]
+#[UsesClass(\OCA\OpenRegister\Exception\DraftAlreadyLeftException::class)]
+#[UsesClass(\OCA\OpenRegister\Exception\ValidationException::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Form\FormUploadClaims::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Form\NestedIdentityGuard::class)]
+#[UsesClass(\OCA\OpenRegister\Kernel\Contracts\Value\ObjectDeletion::class)]
+#[UsesClass(\OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindOptions::class)]
+#[UsesClass(\OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindTarget::class)]
+#[UsesClass(\OCA\OpenRegister\Kernel\Contracts\Value\ObjectSaveOptions::class)]
+#[UsesClass(\OCA\OpenRegister\Kernel\Contracts\Value\SaveActor::class)]
+#[UsesClass(\OCA\OpenRegister\Kernel\Contracts\Value\SavePolicy::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Form\FormFinding::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Form\FormSubmitFailure::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Form\FormUploadClaim::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Form\FormUploadTarget::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Form\IdempotentRequest::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Form\OwnedDraft::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Object\DraftAddress::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Object\OwnDraftSearch::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Form\ExtendingFormValues::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Form\FormUploadIntake::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Form\FormUploadTokenFiles::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Object\ServerFilledProperty::class)]
+#[UsesClass(\OCA\OpenRegister\Contract\ObjectDeletion::class)]
+#[UsesClass(\OCA\OpenRegister\Contract\ObjectFindOptions::class)]
+#[UsesClass(\OCA\OpenRegister\Contract\ObjectFindTarget::class)]
+#[UsesClass(\OCA\OpenRegister\Contract\ObjectSaveOptions::class)]
+#[UsesClass(\OCA\OpenRegister\Contract\ObjectSelection::class)]
+#[UsesClass(\OCA\OpenRegister\Contract\SaveActor::class)]
+#[UsesClass(\OCA\OpenRegister\Contract\SavePolicy::class)]
+#[UsesClass(\OCA\OpenRegister\Contract\SearchOptions::class)]
 #[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\AppInfo\ClassAliasMap::class)]
 class FormSubmitServiceTest extends TestCase {
 
@@ -314,7 +315,7 @@ class FormSubmitServiceTest extends TestCase {
 
 		$appData = new MemoryAppData();
 		$this->locks = new MemoryLockingProvider();
-		$this->uploads = new FormUploadStore(storage: new FormFileStorage(appData: $appData, time: $time), temp: $temp, rules: new FilePropertyRules(), l10n: $l10n);
+		$this->uploads = new FormUploadStore(storage: new FormFileStorage(appData: $appData, time: $time), temp: $temp, l10n: $l10n);
 
 		$this->service = new FormSubmitService(
 			destinations: new FormSubmitDestinations(
@@ -1269,7 +1270,7 @@ class FormSubmitServiceTest extends TestCase {
 	/**
 	 * A uuid the caller stamps for a named write is the uuid that write is stored under; other writes get their own.
 	 *
-	 * @spec openspec/changes/or-form-and-journey-registry/specs/form-and-journey-registry/spec.md#requirement-repeated-items-may-hang-under-one-bundle-and-must-commit-and-retry-per-item-req-fjr-010
+	 * @spec openspec/specs/form-and-journey-registry/spec.md#requirement-repeated-items-may-hang-under-one-bundle-and-must-commit-and-retry-per-item-req-fjr-010
 	 */
 	public function testAStampedUuidIsTheUuidOfItsWriteOnly(): void {
 		$destination = ['register' => 'dossiq', 'schema' => 'case', 'mapping' => null];
@@ -1295,7 +1296,7 @@ class FormSubmitServiceTest extends TestCase {
 	 * write (an allowance for an object that is no longer a draft), so no
 	 * second `ObjectCreatedEvent` goes out.
 	 *
-	 * @spec openspec/changes/draft-creation-side-effects/specs/object-events/spec.md#requirement-creation-side-effects-must-be-held-for-a-draft-and-run-once-when-it-leaves-draft
+	 * @spec openspec/specs/object-events/spec.md#requirement-creation-side-effects-must-be-held-for-a-draft-and-run-once-when-it-leaves-draft
 	 */
 	public function testALostRaceToLeaveDraftAnnouncesNothing(): void {
 		$destination = ['register' => 'dossiq', 'schema' => 'case'];
@@ -1322,7 +1323,7 @@ class FormSubmitServiceTest extends TestCase {
 	 * returned an object that was already `active`; goes red without the
 	 * check on the allowance after the write.
 	 *
-	 * @spec openspec/changes/draft-creation-side-effects/specs/object-events/spec.md#requirement-creation-side-effects-must-be-held-for-a-draft-and-run-once-when-it-leaves-draft
+	 * @spec openspec/specs/object-events/spec.md#requirement-creation-side-effects-must-be-held-for-a-draft-and-run-once-when-it-leaves-draft
 	 */
 	public function testASaveThatDidNotUseThePromotionAnnouncesNothing(): void {
 		$destination = ['register' => 'dossiq', 'schema' => 'case'];

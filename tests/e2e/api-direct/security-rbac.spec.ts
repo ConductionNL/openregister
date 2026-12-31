@@ -1,4 +1,4 @@
-/*
+/*!
  * SPDX-FileCopyrightText: 2026 Open Register Contributors
  * SPDX-License-Identifier: EUPL-1.2
  *
@@ -10,6 +10,7 @@
  *
  * These are API tests verifying auth/security surface behaviors.
  */
+
 import { expect, test } from '@playwright/test'
 
 // ─────────────────────────────────────────────────────────────────────────────

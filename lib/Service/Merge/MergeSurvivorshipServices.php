@@ -30,7 +30,7 @@ use OCA\OpenRegister\Service\Survivorship\TrustTierResolver;
 /**
  * The schema lookup and survivorship resolvers a merge recomputes its survivor with.
  *
- * @spec openspec/changes/mdm-merge-engine/tasks.md#4.1
+ * @spec openspec/specs/mdm-merge/spec.md
  */
 final readonly class MergeSurvivorshipServices {
 
@@ -42,7 +42,7 @@ final readonly class MergeSurvivorshipServices {
 	 * @param TrustTierResolver     $trustResolver        Pure trust-tier lookup + decay engine.
 	 * @param SourceRecordResolver  $sourceRecordResolver Mode-aware source-record resolver (embedded | reverseFk).
 	 *
-	 * @spec openspec/changes/mdm-merge-engine/tasks.md#4.1
+	 * @spec openspec/specs/mdm-merge/spec.md
 	 */
 	public function __construct(
 		public SchemaMapperInterface $schemaMapper,

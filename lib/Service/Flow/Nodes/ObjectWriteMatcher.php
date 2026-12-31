@@ -120,16 +120,23 @@ final class ObjectWriteMatcher {
 	 * @SuppressWarnings(PHPMD.StaticAccess) Uuid::isValid is a pure validator; there is nothing to inject.
 	 */
 	public function insertUuid(ObjectWritePlan $plan, array $json): string {
-		if (count($plan->pairs) !== 1) {
+		if ($this->setsOnlyTheUuid(plan: $plan) === false) {
 			return '';
 		}
 
-		$property = (string)($plan->pairs[0]['property'] ?? '');
-		if (in_array($property, ['uuid', '@self.uuid'], true) === false) {
-			return '';
-		}
+		return $this->resolvedUuid(value: ($plan->pairs[0]['value'] ?? null), json: $json);
+	}//end insertUuid()
 
-		$resolved = $this->template->resolve(value: ($plan->pairs[0]['value'] ?? null), json: $json);
+	/**
+	 * The valid uuid a pair's value resolves to against the item, or '' when it resolves to none.
+	 *
+	 * @param mixed $value The pair's value, possibly a template.
+	 * @param array $json  The item.
+	 *
+	 * @return string
+	 */
+	private function resolvedUuid(mixed $value, array $json): string {
+		$resolved = $this->template->resolve(value: $value, json: $json);
 		if ($resolved['resolved'] !== true || is_scalar($resolved['value']) === false) {
 			return '';
 		}
@@ -140,7 +147,22 @@ final class ObjectWriteMatcher {
 		}
 
 		return $uuid;
-	}//end insertUuid()
+	}//end resolvedUuid()
+
+	/**
+	 * Whether the plan writes one pair, and that pair sets the object's uuid.
+	 *
+	 * @param ObjectWritePlan $plan The parsed write.
+	 *
+	 * @return bool
+	 */
+	private function setsOnlyTheUuid(ObjectWritePlan $plan): bool {
+		if (count($plan->pairs) !== 1) {
+			return false;
+		}
+
+		return in_array((string)($plan->pairs[0]['property'] ?? ''), ['uuid', '@self.uuid'], true);
+	}//end setsOnlyTheUuid()
 
 	/**
 	 * Build the filter set of one item's match.

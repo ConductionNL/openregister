@@ -21,13 +21,12 @@ declare(strict_types=1);
 
 namespace OCA\OpenRegister\Tests\Unit\Service\Edepot;
 
+use PHPUnit\Framework\Attributes\CoversNothing;
 use PHPUnit\Framework\TestCase;
 use phpseclib4\Crypt\PublicKeyLoader;
 use phpseclib4\Net\SFTP;
 
-/**
- * @coversNothing
- */
+#[CoversNothing]
 class SftpLibraryContractTest extends TestCase {
 
 	/**

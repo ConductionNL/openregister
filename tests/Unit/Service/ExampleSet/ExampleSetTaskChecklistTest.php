@@ -19,11 +19,10 @@ declare(strict_types=1);
 namespace OCA\OpenRegister\Tests\Unit\Service\ExampleSet;
 
 use OCA\OpenRegister\Service\ExampleSet\ExampleSetTaskChecklist;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 
-/**
- * @covers \OCA\OpenRegister\Service\ExampleSet\ExampleSetTaskChecklist
- */
+#[CoversClass(\OCA\OpenRegister\Service\ExampleSet\ExampleSetTaskChecklist::class)]
 class ExampleSetTaskChecklistTest extends TestCase {
 	/**
 	 * No checklist key means nothing to check.

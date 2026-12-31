@@ -86,18 +86,15 @@ class OasIssueLog {
 		}
 
 		$cache = $this->cache();
-		if ($cache === null) {
-			$this->write(logger: $logger, issues: $issues);
-			return;
-		}
-
 		$key = hash('xxh128', (string)json_encode(array_values($issues)));
-		if ($this->wasLogged(cache: $cache, key: $key) === true) {
+		if ($cache !== null && $this->wasLogged(cache: $cache, key: $key) === true) {
 			return;
 		}
 
 		$this->write(logger: $logger, issues: $issues);
-		$this->markLogged(cache: $cache, key: $key);
+		if ($cache !== null) {
+			$this->markLogged(cache: $cache, key: $key);
+		}
 	}//end log()
 
 	/**

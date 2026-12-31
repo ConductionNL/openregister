@@ -1,0 +1,22 @@
+[
+    "title",
+    "description",
+    "order",
+    "icon",
+    "placeholder",
+    "help",
+    "example",
+    "examples",
+    "$comment",
+    "deprecated",
+    "readOnly",
+    "writeOnly",
+    "default",
+    "x-order",
+    "x-display",
+    "x-tabName",
+    "x-section",
+    "ui:order",
+    "ui:widget",
+    "ui:options"
+]

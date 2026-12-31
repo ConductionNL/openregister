@@ -18,7 +18,7 @@
  *
  * @link https://OpenRegister.app
  *
- * @spec openspec/changes/or-flow-engine/specs/flow-engine/spec.md
+ * @spec openspec/specs/flow-engine/spec.md
  */
 
 declare(strict_types=1);
@@ -84,7 +84,7 @@ final class FlowItemShape {
 	 *
 	 * @return array<int, array<string, mixed>> A well-formed item list.
 	 *
-	 * @spec openspec/changes/or-flow-engine/specs/flow-engine/spec.md
+	 * @spec openspec/specs/flow-engine/spec.md
 	 */
 	public static function normalise(mixed $value, ?int $fromItemIndex = null): array {
 		if (is_array($value) === false || $value === []) {
@@ -109,7 +109,7 @@ final class FlowItemShape {
 	 *
 	 * @return array<string, mixed> The item.
 	 *
-	 * @spec openspec/changes/or-flow-engine/specs/flow-engine/spec.md
+	 * @spec openspec/specs/flow-engine/spec.md
 	 */
 	public static function item(array $json, FlowItemOptions $options=new FlowItemOptions()): array {
 		$paired = null;
@@ -157,7 +157,7 @@ final class FlowItemShape {
 	 *
 	 * @return string|null The branch, or null when none is recorded.
 	 *
-	 * @spec openspec/changes/archive/2026-12-24-flow-token-semantics/specs/flow-token-semantics/spec.md
+	 * @spec openspec/specs/flow-token-semantics/spec.md
 	 */
 	public static function branchOf(array $member): ?string {
 		$branch = ($member[self::BRANCH] ?? null);
@@ -217,7 +217,7 @@ final class FlowItemShape {
 	 *
 	 * @return array The item.
 	 *
-	 * @spec openspec/changes/archive/2026-12-24-flow-token-semantics/specs/flow-token-semantics/spec.md
+	 * @spec openspec/specs/flow-token-semantics/spec.md
 	 */
 	public static function onBranch(array $item, ?string $branch): array {
 		if ($branch !== null && $branch !== '') {
@@ -238,7 +238,7 @@ final class FlowItemShape {
 	 *
 	 * @return int|null The paired input index.
 	 *
-	 * @spec openspec/changes/or-flow-engine/specs/flow-engine/spec.md
+	 * @spec openspec/specs/flow-engine/spec.md
 	 */
 	private static function pairedIndex(array $member, ?int $fallback): ?int {
 		$tracked = self::trackedIndex(paired: ($member[self::PAIRED_ITEM] ?? null));

@@ -214,6 +214,23 @@ class ExampleSetRegisters {
 			return false;
 		}
 
+		$clean = self::deleteAll(objects: $objects, uuids: $uuids);
+		if ($clean === true) {
+			$this->container->get(AppImportJobRecorder::class)->forget(appId: $appId, importJobId: $jobId);
+		}
+
+		return $clean;
+	}//end removeImport()
+
+	/**
+	 * Delete each object, going on past a failure.
+	 *
+	 * @param ObjectOperationsInterface $objects The object operations.
+	 * @param array<int, string>        $uuids   The uuids to delete.
+	 *
+	 * @return bool True when every delete went through.
+	 */
+	private static function deleteAll(ObjectOperationsInterface $objects, array $uuids): bool {
 		$clean = true;
 		foreach ($uuids as $uuid) {
 			try {
@@ -223,10 +240,6 @@ class ExampleSetRegisters {
 			}
 		}
 
-		if ($clean === true) {
-			$this->container->get(AppImportJobRecorder::class)->forget(appId: $appId, importJobId: $jobId);
-		}
-
 		return $clean;
-	}//end removeImport()
+	}//end deleteAll()
 }//end class

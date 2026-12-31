@@ -95,29 +95,9 @@ class Version1Date20260903090000 extends SimpleMigrationStep {
 	 */
 	#[\Override]
 	public function changeSchema(IOutput $output, Closure $schemaClosure, array $options): ?ISchemaWrapper {
-		// @var ISchemaWrapper $schema
-		$schema = $schemaClosure();
-		$prefix = $this->config->getSystemValueString('dbtableprefix', 'oc_');
-		$changed = 0;
-
-		foreach ($schema->getTables() as $table) {
-			if (str_starts_with($table->getName(), $prefix.'openregister_table_') === false) {
-				continue;
-			}
-
-			// A table sharing the prefix but missing the signature column is
-			// not an object table. Adding a column to it would be a guess.
-			if ($table->hasColumn(self::SIGNATURE_COLUMN) === false) {
-				continue;
-			}
-
-			if ($table->hasColumn(self::QUALITY_COLUMN) === true) {
-				continue;
-			}
-
-			$table->addColumn(self::QUALITY_COLUMN, Types::JSON, ['notnull' => false]);
-			$changed++;
-		}//end foreach
+		$schema  = $schemaClosure();
+		$prefix  = $this->config->getSystemValueString('dbtableprefix', 'oc_');
+		$changed = $this->addQualityColumns(tables: $schema->getTables(), prefix: $prefix);
 
 		if ($changed === 0) {
 			$output->info('quality metadata: every per-schema object table already has _quality, nothing to do');
@@ -130,4 +110,41 @@ class Version1Date20260903090000 extends SimpleMigrationStep {
 
 	}//end changeSchema()
 
+	/**
+	 * Add `_quality` to each per-schema object table that lacks it.
+	 *
+	 * @param iterable<object> $tables The schema's tables (ITable or Doctrine Table).
+	 * @param string           $prefix The configured database table prefix.
+	 *
+	 * @return integer How many tables got the column.
+	 */
+	private function addQualityColumns(iterable $tables, string $prefix): int {
+		$changed = 0;
+		foreach ($tables as $table) {
+			if ($this->lacksQualityColumn(table: $table, prefix: $prefix) === true) {
+				$table->addColumn(self::QUALITY_COLUMN, Types::JSON, ['notnull' => false]);
+				$changed++;
+			}
+		}
+
+		return $changed;
+	}//end addQualityColumns()
+
+	/**
+	 * Whether the table is a per-schema object table without `_quality`.
+	 *
+	 * A table sharing the prefix but missing the signature column is not an
+	 * object table: adding a column to it would be a guess. Untyped on purpose:
+	 * Nextcloud 35 hands an ITable, Nextcloud 32-34 a Doctrine Table.
+	 *
+	 * @param object $table  The table (ITable or Doctrine Table).
+	 * @param string $prefix The configured database table prefix.
+	 *
+	 * @return bool True when the step should add the column.
+	 */
+	private function lacksQualityColumn(object $table, string $prefix): bool {
+		return str_starts_with($table->getName(), $prefix.'openregister_table_') === true
+			&& $table->hasColumn(self::SIGNATURE_COLUMN) === true
+			&& $table->hasColumn(self::QUALITY_COLUMN) === false;
+	}//end lacksQualityColumn()
 }//end class

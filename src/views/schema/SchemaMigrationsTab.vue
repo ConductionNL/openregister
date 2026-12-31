@@ -186,7 +186,7 @@ import {
  * finished run can be rolled back once. A renamed record type keeps answering on
  * its old address.
  *
- * @spec openspec/changes/archive/2026-12-05-modelling-rename-without-loss/tasks.md#3.1
+ * @spec openspec/specs/schema-migration/spec.md
  */
 /**
  * Why a migration request was refused, as shown to the reader.
