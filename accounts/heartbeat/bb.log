@@ -3145,3 +3145,5 @@ pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=prese
 - 2026-12-31T17:12:18Z bb-4 run-end 14m reason:other: auto mode refused the promotion APPROVE post (learniq#4564); unclaimed; no further reviews attempted stories:none
 - 2026-12-31T17:20:00Z bb-6 start pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL config skill:yes reviewskill:yes
 2026-12-31T17:26:42Z bb-7 start pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL config skill:yes reviewskill:yes
+2026-12-31T17:59:58Z bb-7 end ConductionNL/integriq#5385 N.77 fixed (webhook keeps its item past the inbound sub-flow), full collection green on PostgreSQL, ready PR #6212 replaces draft #5389; nextcloud-vue#3812 review in progress (src read)
+- 2026-12-31T17:59:58Z bb-7 run-end 34m reason:story-done-next-taken stories:ConductionNL/integriq#5385,ConductionNL/nextcloud-vue#3812
