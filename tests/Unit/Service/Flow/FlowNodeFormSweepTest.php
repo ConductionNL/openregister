@@ -37,6 +37,7 @@ use OCP\WorkflowEngine\IManager;
 use PHPUnit\Framework\AssertionFailedError;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\UsesClass;
+use PHPUnit\Framework\Attributes\UsesTrait;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 use ReflectionClass;
@@ -104,7 +105,7 @@ use ReflectionNamedType;
 #[UsesClass(\OCA\OpenRegister\Service\Flow\Nodes\FilterNode::class)]
 #[UsesClass(\OCA\OpenRegister\Service\Flow\Nodes\FlowNodePresentation::class)]
 #[UsesClass(\OCA\OpenRegister\Service\Flow\Nodes\FlowStateNode::class)]
-#[UsesClass(\OCA\OpenRegister\Service\Flow\Nodes\FormFieldsTrait::class)]
+#[UsesTrait(\OCA\OpenRegister\Service\Flow\Nodes\FormFieldsTrait::class)]
 #[UsesClass(\OCA\OpenRegister\Service\Flow\Nodes\IterateNode::class)]
 #[UsesClass(\OCA\OpenRegister\Service\Flow\Nodes\LinkObjectNode::class)]
 #[UsesClass(\OCA\OpenRegister\Service\Flow\Nodes\LockObjectNode::class)]
@@ -137,7 +138,7 @@ use ReflectionNamedType;
 #[UsesClass(\OCA\OpenRegister\Service\Flow\Nodes\TagObjectNode::class)]
 #[UsesClass(\OCA\OpenRegister\Service\Flow\Nodes\TagStepConfig::class)]
 #[UsesClass(\OCA\OpenRegister\Service\Flow\Nodes\TaskConfigCommon::class)]
-#[UsesClass(\OCA\OpenRegister\Service\Flow\Nodes\TaskNodeTrait::class)]
+#[UsesTrait(\OCA\OpenRegister\Service\Flow\Nodes\TaskNodeTrait::class)]
 #[UsesClass(\OCA\OpenRegister\Service\Flow\Nodes\TransitionNode::class)]
 #[UsesClass(\OCA\OpenRegister\Service\Flow\Nodes\TriggerCalendarNode::class)]
 #[UsesClass(\OCA\OpenRegister\Service\Flow\Nodes\TriggerManualNode::class)]
