@@ -99,7 +99,7 @@ final class MagicMapperColumnHealingRetryTest extends TestCase
 		$mapper->events = &$this->events;
 		$base           = new ReflectionClass(MagicMapper::class);
 		$base->getProperty('db')->setValue(objectOrValue: $mapper, value: $this->connection());
-		$base->getProperty('logger')->setValue(objectOrValue: $mapper, value: $this->createStub(originalClassName: LoggerInterface::class));
+		$base->getProperty('logger')->setValue(objectOrValue: $mapper, value: $this->createStub(type: LoggerInterface::class));
 		$base->getProperty('objectIndex')->setValue(objectOrValue: $mapper, value: null);
 
 		return $mapper;
@@ -107,8 +107,8 @@ final class MagicMapperColumnHealingRetryTest extends TestCase
 
 	private function connection(): IDBConnection
 	{
-		$expr = $this->createStub(originalClassName: IExpressionBuilder::class);
-		$qb   = $this->createStub(originalClassName: IQueryBuilder::class);
+		$expr = $this->createStub(type: IExpressionBuilder::class);
+		$qb   = $this->createStub(type: IQueryBuilder::class);
 		foreach (['insert', 'update', 'setValue', 'set', 'where', 'andWhere'] as $method) {
 			$qb->method($method)->willReturnSelf();
 		}
@@ -127,7 +127,7 @@ final class MagicMapperColumnHealingRetryTest extends TestCase
 			}
 		);
 
-		$db = $this->createStub(originalClassName: IDBConnection::class);
+		$db = $this->createStub(type: IDBConnection::class);
 		$db->method('getQueryBuilder')->willReturn($qb);
 		$db->method('inTransaction')->willReturn(true);
 		$db->method('lastInsertId')->willReturn(5);
