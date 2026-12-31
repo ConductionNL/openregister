@@ -79,7 +79,7 @@ final class F04SearchGrammarInterfacesTest extends TestCase {
 	 * @return void
 	 */
 	#[DataProvider('hiddenClasses')]
-	public function testTheClassImplementsItsInterface(string $class, string $interface): void {
+	public function testTheClassImplementsItsInterface(string $class, string $interface, ?string $registrar, string $component): void {
 		$this->assertTrue(interface_exists($interface), $interface . ' exists');
 		$this->assertTrue(is_subclass_of($class, $interface), $class . ' implements ' . $interface);
 	}//end testTheClassImplementsItsInterface()
@@ -94,7 +94,7 @@ final class F04SearchGrammarInterfacesTest extends TestCase {
 	 * @return void
 	 */
 	#[DataProvider('hiddenClasses')]
-	public function testTheRegistrarBindsTheInterface(string $class, string $interface, ?string $registrar): void {
+	public function testTheRegistrarBindsTheInterface(string $class, string $interface, ?string $registrar, string $component): void {
 		if ($registrar === null) {
 			$this->assertFalse(class_exists($interface), $interface . ' is an interface; its component builds the class');
 			return;

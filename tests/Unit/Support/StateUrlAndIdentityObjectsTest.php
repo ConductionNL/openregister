@@ -33,6 +33,8 @@ use OCA\OpenRegister\Listener\LifecycleCreate;
 use OCA\OpenRegister\Listener\LifecycleDeclaration;
 use OCA\OpenRegister\Listener\Support\StateFieldVersion;
 use OCA\OpenRegister\Listener\Support\StateFieldWrite;
+use OCA\OpenRegister\Search\SearchProviderClaim;
+use OCA\OpenRegister\Search\SearchProviderDisplay;
 use OCA\OpenRegister\Search\SearchProviderIdentity;
 use OCA\OpenRegister\Search\Service\Aggregation\ThresholdRun;
 use OCP\IConfig;
@@ -58,6 +60,8 @@ use Psr\Log\LoggerInterface;
 #[UsesClass(\OCA\OpenRegister\Listener\Support\StateFieldVersion::class)]
 #[UsesClass(\OCA\OpenRegister\Event\WriteVetoState::class)]
 #[UsesClass(\OCA\OpenRegister\Event\ObjectCreatingEvent::class)]
+#[UsesClass(\OCA\OpenRegister\Search\SearchProviderClaim::class)]
+#[UsesClass(\OCA\OpenRegister\Search\SearchProviderDisplay::class)]
 final class StateUrlAndIdentityObjectsTest extends TestCase {
 
 	public function testACreateHasNoOldData(): void {
@@ -211,12 +215,14 @@ final class StateUrlAndIdentityObjectsTest extends TestCase {
 	public function testAProviderClaimsNormalisedPairs(): void {
 		$this->assertSame('zaken::besluit', SearchProviderIdentity::pairKey(' Zaken ', 'BESLUIT '));
 
-		$provider = new SearchProviderIdentity('dossiq', 'Dossiq', 20, ['zaken::besluit']);
+		$provider = new SearchProviderIdentity(new SearchProviderClaim('dossiq', ['zaken::besluit']), new SearchProviderDisplay('Dossiq', 20));
 		$this->assertTrue($provider->claims('Zaken', 'Besluit'));
 		$this->assertFalse($provider->claims('zaken', 'zaak'));
 		$this->assertFalse($provider->isOpenRegister());
 		$this->assertSame(['id' => 'dossiq', 'name' => 'Dossiq', 'order' => 20], $provider->jsonSerialize());
-		$this->assertTrue((new SearchProviderIdentity('openregister', 'OpenRegister', 0))->isOpenRegister());
+		$this->assertSame(['zaken::besluit'], $provider->pairs);
+		$this->assertSame([], (new SearchProviderClaim('openregister'))->pairs);
+		$this->assertTrue((new SearchProviderIdentity(new SearchProviderClaim('openregister'), new SearchProviderDisplay('OpenRegister', 0)))->isOpenRegister());
 	}
 
 	public function testAThresholdStateKeyNamesSchemaAndNotification(): void {

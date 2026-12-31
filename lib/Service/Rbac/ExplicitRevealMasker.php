@@ -32,7 +32,7 @@ use OCA\OpenRegister\Service\PropertyAccessRequest;
 use OCA\OpenRegister\Service\SchemaProperty;
 use OCA\OpenRegister\Db\Schema;
 use OCA\OpenRegister\Formats\UuidFormat;
-use OCA\OpenRegister\Service\PropertyRbacHandlerInterface;
+use OCA\OpenRegister\Kernel\Contracts\Core\PropertyRbacHandlerInterface;
 use OCP\IUserSession;
 use Throwable;
 
@@ -64,16 +64,17 @@ class ExplicitRevealMasker {
 	/**
 	 * Mask an object's explicit-reveal properties, keeping the granted ones.
 	 *
-	 * @param Schema|null          $schema    The object's schema.
-	 * @param array<string, mixed> $object    The object.
-	 * @param array<int, string>   $objectIds The ids the object answers to (uuid, id, slug).
+	 * An object read without the ids it answers to; `mask()` takes them.
+	 *
+	 * @param Schema|null          $schema The object's schema.
+	 * @param array<string, mixed> $object The object.
 	 *
 	 * @return array{0: array<string, mixed>, 1: array<int, string>} The object and the masked property names.
 	 *
 	 * @spec openspec/specs/row-field-level-security/spec.md
 	 */
-	public function maskObject(?Schema $schema, array $object, array $objectIds = []): array {
-		return $this->mask(run: new RevealMaskRun(schema: $schema, object: $object, objectIds: $objectIds));
+	public function maskObject(?Schema $schema, array $object): array {
+		return $this->mask(run: new RevealMaskRun(schema: $schema, object: $object, objectIds: []));
 	}//end maskObject()
 
 	/**
@@ -82,8 +83,10 @@ class ExplicitRevealMasker {
 	 * @param RevealMaskRun $run The schema, the object and the ids it was given.
 	 *
 	 * @return array{0: array<string, mixed>, 1: array<int, string>} The object and the masked property names.
+	 *
+	 * @spec openspec/specs/row-field-level-security/spec.md
 	 */
-	private function mask(RevealMaskRun $run): array {
+	public function mask(RevealMaskRun $run): array {
 		$names = ExplicitRevealRules::explicitProperties(schema: $run->schema);
 		if ($names === [] || $this->reveal->isTrusted() === true) {
 			return [$run->object, []];

@@ -1247,7 +1247,7 @@ class ObjectsControllerTest extends TestCase {
 	/**
 	 * An object of another schema that did not move from here is not at this address.
 	 *
-	 * @spec openspec/changes/show-refuses-an-object-of-another-schema/specs/objects-crud/spec.md
+	 * @spec openspec/specs/objects-crud/spec.md
 	 *
 	 * @return void
 	 */
@@ -1264,7 +1264,7 @@ class ObjectsControllerTest extends TestCase {
 	/**
 	 * An object of another register that did not move from here is not at this address.
 	 *
-	 * @spec openspec/changes/show-refuses-an-object-of-another-schema/specs/objects-crud/spec.md
+	 * @spec openspec/specs/objects-crud/spec.md
 	 *
 	 * @return void
 	 */
@@ -1279,7 +1279,7 @@ class ObjectsControllerTest extends TestCase {
 	/**
 	 * The object's own address keeps answering.
 	 *
-	 * @spec openspec/changes/show-refuses-an-object-of-another-schema/specs/objects-crud/spec.md
+	 * @spec openspec/specs/objects-crud/spec.md
 	 *
 	 * @return void
 	 */
@@ -2181,6 +2181,34 @@ class ObjectsControllerTest extends TestCase {
 
 		$this->assertInstanceOf(\OCP\AppFramework\Http\JSONResponse::class, $result);
 		$this->assertSame(200, $result->getStatus());
+	}
+
+	/**
+	 * One register and one schema without magic mapping answer the paginated search's envelope, rows stripped of empty values.
+	 *
+	 * @spec openspec/specs/object-lifecycle/spec.md#scenario-single-registerschema-served-via-paginated-search
+	 *
+	 * @return void
+	 */
+	public function testOneRegisterAndSchemaAnswerThePaginatedEnvelopeWithEmptyValuesStripped(): void {
+		$this->request->method('getParams')->willReturn(['register' => '1', 'schema' => '2']);
+		$this->objectService->method('setRegister')->willReturnSelf();
+		$this->objectService->method('setSchema')->willReturnSelf();
+		$this->objectService->method('getRegister')->willReturn(1);
+		$this->objectService->method('getSchema')->willReturn(2);
+		$this->objectService->method('buildSearchQuery')->willReturn(['_limit' => 20]);
+		$this->objectService->expects($this->once())->method('searchObjectsPaginated')->willReturn([
+			'results' => [['uuid' => 'uuid-1', 'title' => 'Melding', 'description' => '', 'tags' => [], 'note' => null]],
+			'total' => 41,
+			'pages' => 3,
+			'page' => 2,
+			'limit' => 20,
+		]);
+
+		$data = $this->controller->objects($this->objectService)->getData();
+
+		$this->assertSame([41, 3, 2, 20], [$data['total'], $data['pages'], $data['page'], $data['limit']]);
+		$this->assertSame([['uuid' => 'uuid-1', 'title' => 'Melding']], $data['results']);
 	}
 
 	/**

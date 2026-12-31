@@ -1,4 +1,4 @@
-/**
+/*!
  * Mass-validating the selected objects: each row is saved as it is (fetched
  * first when the list did not load it), the outcome is reported, and the
  * dialog closes by itself only when every object was saved. Runs on the
@@ -8,6 +8,7 @@
  * @license EUPL-1.2
  * @copyright 2026 Conduction B.V.
  */
+
 import MassValidateObjects from './MassValidateObjects.vue'
 import { refreshObjectLists } from './selectedObjectsDialog.js'
 

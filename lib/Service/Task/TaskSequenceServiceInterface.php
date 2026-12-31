@@ -66,19 +66,19 @@ interface TaskSequenceServiceInterface {
 	public function chain(array $template, ?array $tierPositions = null): ResolvedChain;
 
 	/**
-	 * What a sequence is about: the object, the requester and the register.
+	 * What a sequence is about: the object and the requester.
 	 *
 	 * Built here, so callers outside this component never name the anchor class.
+	 * The register is added with {@see SequenceAnchor::inRegister()}.
 	 *
 	 * @param string      $objectUuid  The object the approval is about.
 	 * @param string|null $requesterId Who attempted the gated transition.
-	 * @param int|null    $registerId  The anchor's register.
 	 *
 	 * @return SequenceAnchor The anchor, to hand to {@see provision()}.
 	 *
 	 * @spec openspec/specs/flow-approval-consolidation/spec.md#requirement-an-approval-is-an-ordered-task-sequence-with-one-position-enabled-at-a-time
 	 */
-	public function anchorOf(string $objectUuid, ?string $requesterId, ?int $registerId = null): SequenceAnchor;
+	public function anchorOf(string $objectUuid, ?string $requesterId): SequenceAnchor;
 
 	/**
 	 * Progress a sequence after one of its tasks reached a terminal state.

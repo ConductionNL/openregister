@@ -139,6 +139,7 @@ final class FileUploadGuardTest extends TestCase {
 	 *
 	 *
 	 * @spec openspec/changes/archive/2026-11-30-capability-rows-verified-c/tasks.md
+	 * @spec openspec/specs/file-actions/spec.md#scenario-a-file-of-the-wrong-type-is-refused
 	 */
 	#[DataProvider('pdfOnlyProperties')]
 	public function testAPngOnAPdfOnlyPropertyIsRefusedByType(array $fileConfig): void {

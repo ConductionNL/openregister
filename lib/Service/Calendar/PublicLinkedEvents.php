@@ -17,7 +17,7 @@
  * @version   GIT: <git-id>
  * @link      https://OpenRegister.app
  *
- * @spec openspec/changes/calendar-link-public-words/specs/calendar-link-public-words/spec.md
+ * @spec openspec/specs/calendar-link-public-words/spec.md
  */
 
 declare(strict_types=1);
@@ -32,7 +32,7 @@ use OCA\OpenRegister\Db\CalendarLinkMapperInterface;
 /**
  * Reads an object's public linked events, without a user.
  *
- * @spec openspec/changes/calendar-link-public-words/specs/calendar-link-public-words/spec.md#requirement-an-objects-public-events-can-be-read-without-a-user
+ * @spec openspec/specs/calendar-link-public-words/spec.md#requirement-an-objects-public-events-can-be-read-without-a-user
  */
 class PublicLinkedEvents {
 
@@ -58,7 +58,7 @@ class PublicLinkedEvents {
 	 *
 	 * @return array<int, array{title: string, location: string, start: string, end: string}>
 	 *
-	 * @spec openspec/changes/calendar-link-public-words/specs/calendar-link-public-words/spec.md#requirement-an-objects-public-events-can-be-read-without-a-user
+	 * @spec openspec/specs/calendar-link-public-words/spec.md#requirement-an-objects-public-events-can-be-read-without-a-user
 	 */
 	public function forObject(string $objectUuid): array {
 		if (trim($objectUuid) === '') {

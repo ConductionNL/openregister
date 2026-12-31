@@ -27,21 +27,23 @@ use OCA\OpenRegister\Service\SchemaImport\Provider\SchemaProvider;
 use OCA\OpenRegister\Service\SchemaImport\Provider\SchemaProviderPresets;
 use OCA\OpenRegister\Service\SchemaImport\Provider\SchemaProviderStore;
 use OCA\OpenRegister\Service\Shacl\ShapesSource;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 
 /**
  * A shapes URL is fetched through the safe fetcher, and a provider's licence
  * and release travel into the slice source (shacl-validation REQ-SHV-001).
  *
- * @covers \OCA\OpenRegister\Service\Shacl\ShapesSource
- * @uses \OCA\OpenRegister\Service\Shacl\ShapesDocument
- * @uses \OCA\OpenRegister\Service\SchemaImport\Fetch\FetchedDocument
- * @uses \OCA\OpenRegister\Service\SchemaImport\Provider\SchemaProvider
- * @uses \OCA\OpenRegister\Service\SchemaImport\Provider\SchemaProviderPresets
- * @uses \OCA\OpenRegister\Db\Schema\ShaclConfigurationException
  *
  * @spec openspec/changes/shacl-validation/specs/shacl-validation/spec.md
  */
+#[CoversClass(\OCA\OpenRegister\Service\Shacl\ShapesSource::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Shacl\ShapesDocument::class)]
+#[UsesClass(\OCA\OpenRegister\Service\SchemaImport\Fetch\FetchedDocument::class)]
+#[UsesClass(\OCA\OpenRegister\Service\SchemaImport\Provider\SchemaProvider::class)]
+#[UsesClass(\OCA\OpenRegister\Service\SchemaImport\Provider\SchemaProviderPresets::class)]
+#[UsesClass(\OCA\OpenRegister\Db\Schema\ShaclConfigurationException::class)]
 class ShapesSourceTest extends TestCase
 {
 
@@ -62,7 +64,7 @@ class ShapesSourceTest extends TestCase
 	 * @return ShapesSource The subject.
 	 */
 	private function source(?string $contentType='text/turtle'): ShapesSource {
-		$fetcher = $this->createMock(SchemaDocumentFetcher::class);
+		$fetcher = $this->createMock(type: SchemaDocumentFetcher::class);
 		$fetcher->method('get')->willReturnCallback(
 			function (SchemaProvider $provider, string $url) use ($contentType): FetchedDocument {
 				$this->fetchedThrough[$url] = $provider;
@@ -70,7 +72,7 @@ class ShapesSourceTest extends TestCase
 			}
 		);
 
-		$store = $this->createMock(SchemaProviderStore::class);
+		$store = $this->createMock(type: SchemaProviderStore::class);
 		$store->method('get')->willReturnCallback(static fn (string $id): ?SchemaProvider => (new SchemaProviderPresets())->get(id: $id));
 
 		return new ShapesSource(fetcher: $fetcher, providers: $store);
@@ -84,15 +86,15 @@ class ShapesSourceTest extends TestCase
 	public function testTheGgmShapesCarryTheProvidersReleaseAndLicence(): void {
 		$document = $this->source()->fromUrl(url: self::GGM_URL, via: ['provider' => 'ggm', 'reference' => 'v3.0.0#Nummeraanduiding']);
 
-		$this->assertSame('ggm', $this->fetchedThrough[self::GGM_URL]->id, 'fetched with the provider\'s credentials and host rules');
-		$this->assertSame('turtle', $document->format);
-		$this->assertSame('# shapes', $document->body);
-		$this->assertSame('provider', $document->source['kind']);
-		$this->assertSame('ggm', $document->source['provider']);
-		$this->assertSame('v3.0.0#Nummeraanduiding', $document->source['reference']);
-		$this->assertSame(self::GGM_URL, $document->source['url']);
-		$this->assertSame('v3.0.0', $document->source['version']);
-		$this->assertSame('EUPL-1.2', $document->source['license']['spdx']);
+		$this->assertSame(expected: 'ggm', actual: $this->fetchedThrough[self::GGM_URL]->id, message: 'fetched with the provider\'s credentials and host rules');
+		$this->assertSame(expected: 'turtle', actual: $document->format);
+		$this->assertSame(expected: '# shapes', actual: $document->body);
+		$this->assertSame(expected: 'provider', actual: $document->source['kind']);
+		$this->assertSame(expected: 'ggm', actual: $document->source['provider']);
+		$this->assertSame(expected: 'v3.0.0#Nummeraanduiding', actual: $document->source['reference']);
+		$this->assertSame(expected: self::GGM_URL, actual: $document->source['url']);
+		$this->assertSame(expected: 'v3.0.0', actual: $document->source['version']);
+		$this->assertSame(expected: 'EUPL-1.2', actual: $document->source['license']['spdx']);
 	}//end testTheGgmShapesCarryTheProvidersReleaseAndLicence()
 
 	/**
@@ -103,9 +105,9 @@ class ShapesSourceTest extends TestCase
 	public function testAPlainUrlIsAUrlSource(): void {
 		$document = $this->source(contentType: 'application/ld+json; charset=utf-8')->fromUrl(url: 'https://example.org/shapes');
 
-		$this->assertSame(['kind' => 'url', 'url' => 'https://example.org/shapes'], $document->source);
-		$this->assertSame('jsonld', $document->format);
-		$this->assertSame('url', $this->fetchedThrough['https://example.org/shapes']->id);
+		$this->assertSame(expected: ['kind' => 'url', 'url' => 'https://example.org/shapes'], actual: $document->source);
+		$this->assertSame(expected: 'jsonld', actual: $document->format);
+		$this->assertSame(expected: 'url', actual: $this->fetchedThrough['https://example.org/shapes']->id);
 	}//end testAPlainUrlIsAUrlSource()
 
 	/**
@@ -116,13 +118,13 @@ class ShapesSourceTest extends TestCase
 	public function testAnUnknownProviderIsRefused(): void {
 		try {
 			$this->source()->fromUrl(url: 'https://example.org/shapes.ttl', via: ['provider' => 'nope']);
-			$this->fail('An unknown provider was used.');
+			$this->fail(message: 'An unknown provider was used.');
 		} catch (ShaclConfigurationException $refusal) {
-			$this->assertSame('shacl_config_invalid', $refusal->getErrorCode());
-			$this->assertSame('provider', $refusal->getDetail()['key']);
+			$this->assertSame(expected: 'shacl_config_invalid', actual: $refusal->getErrorCode());
+			$this->assertSame(expected: 'provider', actual: $refusal->getDetail()['key']);
 		}
 
-		$this->assertSame([], $this->fetchedThrough);
+		$this->assertSame(expected: [], actual: $this->fetchedThrough);
 	}//end testAnUnknownProviderIsRefused()
 
 	/**
@@ -135,9 +137,9 @@ class ShapesSourceTest extends TestCase
 
 		$document = $this->source()->forRefresh(slice: $slice);
 
-		$this->assertSame('ggm', $this->fetchedThrough[self::GGM_URL]->id);
-		$this->assertSame('v3.0.0#Nummeraanduiding', $document->source['reference']);
-		$this->assertSame('a', $document->shape, 'the refreshed document names its slice');
+		$this->assertSame(expected: 'ggm', actual: $this->fetchedThrough[self::GGM_URL]->id);
+		$this->assertSame(expected: 'v3.0.0#Nummeraanduiding', actual: $document->source['reference']);
+		$this->assertSame(expected: 'a', actual: $document->shape, message: 'the refreshed document names its slice');
 	}//end testARefreshFetchesTheSlicesSourceAgain()
 
 	/**
@@ -148,13 +150,13 @@ class ShapesSourceTest extends TestCase
 	public function testASliceWithoutAUrlCannotBeRefreshed(): void {
 		try {
 			$this->source()->forRefresh(slice: ['uuid' => 'b', 'source' => ['kind' => 'upload']]);
-			$this->fail('A slice without a URL was refreshed.');
+			$this->fail(message: 'A slice without a URL was refreshed.');
 		} catch (ShaclConfigurationException $refusal) {
-			$this->assertSame('shapes_no_source_url', $refusal->getErrorCode());
-			$this->assertSame(['shape' => 'b'], $refusal->getDetail());
+			$this->assertSame(expected: 'shapes_no_source_url', actual: $refusal->getErrorCode());
+			$this->assertSame(expected: ['shape' => 'b'], actual: $refusal->getDetail());
 		}
 
-		$this->assertSame([], $this->fetchedThrough);
+		$this->assertSame(expected: [], actual: $this->fetchedThrough);
 	}//end testASliceWithoutAUrlCannotBeRefreshed()
 
 	/**
@@ -163,7 +165,7 @@ class ShapesSourceTest extends TestCase
 	 * @return void
 	 */
 	public function testTheGgmProviderNamesItsShapesFile(): void {
-		$this->assertSame(self::GGM_URL, $this->source()->providerShapesUrl(providerId: 'ggm'));
-		$this->assertNull($this->source()->providerShapesUrl(providerId: 'schemaorg'));
+		$this->assertSame(expected: self::GGM_URL, actual: $this->source()->providerShapesUrl(providerId: 'ggm'));
+		$this->assertNull(actual: $this->source()->providerShapesUrl(providerId: 'schemaorg'));
 	}//end testTheGgmProviderNamesItsShapesFile()
 }//end class

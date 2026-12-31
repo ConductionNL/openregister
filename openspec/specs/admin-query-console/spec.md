@@ -28,6 +28,7 @@ Open Register SHALL offer administrators `POST /api/operations/query`, which run
 - **GIVEN** a query that would list 40,000 cases
 - **WHEN** a functional administrator runs it
 - **THEN** 1,000 rows are returned, `truncated` is true, and the section says the result was cut at 1,000 rows
+- @e2e exclude a 40,000-row fixture is not a browser run; asserted by phpunit:OCA\OpenRegister\Tests\Unit\Service\GraphQL\GraphQLResolverBoundedTest::testAQueryForFortyThousandCasesStopsAtTheConsolesCap (1,000 rows, truncated) and jest:src/views/operations/QueryConsoleSection.spec.js "shows the truncation notice at 1,000 rows"
 
 #### Scenario: a caseworker cannot use the console
 

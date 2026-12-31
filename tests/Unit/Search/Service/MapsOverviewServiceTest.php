@@ -26,7 +26,7 @@
  *
  * @link https://conduction.nl
  *
- * @spec openspec/changes/integration-maps-overview-page-surface/specs/integration-maps-overview/spec.md
+ * @spec openspec/specs/integration-maps-overview/spec.md
  */
 
 declare(strict_types=1);

@@ -32,11 +32,13 @@ input.
 
 - **WHEN** the value `000000000` is validated as a BSN
 - **THEN** validation fails
+- @e2e exclude format validation with no screen of its own; PHPUnit BsnFormatTest::testTheAllZeroBsnIsRejectedThoughItPassesTheChecksum
 
 #### Scenario: Over-length numeric input is rejected
 
 - **WHEN** a numeric string longer than nine digits is validated as a BSN
 - **THEN** validation fails (it is not silently left-padded and checksummed)
+- @e2e exclude format validation with no screen of its own; PHPUnit BsnFormatTest::testAnOverLengthNumberIsRejectedForItsLengthNotItsChecksum
 
 ### Requirement: User datetime input is normalised centrally
 

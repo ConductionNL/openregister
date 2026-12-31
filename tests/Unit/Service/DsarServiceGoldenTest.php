@@ -20,6 +20,7 @@ use OCA\OpenRegister\Db\VerwerkingsactiviteitMapper;
 use OCA\OpenRegister\Service\Archival\ArchivalRetentionGuard;
 use OCA\OpenRegister\Service\DsarGuards;
 use OCA\OpenRegister\Service\DsarService;
+use OCA\OpenRegister\Service\DsarObjectAccess;
 use OCA\OpenRegister\Service\DsarStores;
 use OCA\OpenRegister\Service\DsarSubjectQuery;
 use OCP\AppFramework\Db\DoesNotExistException;
@@ -53,6 +54,7 @@ use Throwable;
 #[UsesClass(\OCA\OpenRegister\Service\DsarGuards::class)]
 #[UsesClass(\OCA\OpenRegister\Service\DsarStores::class)]
 #[UsesClass(\OCA\OpenRegister\Service\DsarSubjectQuery::class)]
+#[UsesClass(\OCA\OpenRegister\Service\DsarObjectAccess::class)]
 class DsarServiceGoldenTest extends TestCase {
 
 	/**
@@ -239,7 +241,7 @@ class DsarServiceGoldenTest extends TestCase {
 		}
 
 		return new DsarService(
-			stores: new DsarStores(db: $db, objects: $objects, writer: $writer, vrwMapper: $activities, appConfig: $config),
+			stores: new DsarStores(db: $db, access: new DsarObjectAccess(objects: $objects, writer: $writer), vrwMapper: $activities, appConfig: $config),
 			guards: new DsarGuards(userSession: $session, groupManager: $groups, archivalGuard: $guard),
 			logger: $logger
 		);

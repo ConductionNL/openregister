@@ -22,18 +22,19 @@ namespace OCA\OpenRegister\Tests\Unit\Db\Schema;
 
 use OCA\OpenRegister\Db\Schema\ShaclConfigurationException;
 use OCA\OpenRegister\Db\Schema\ShaclConfigurationRule;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 
 /**
  * The value rules of the `shacl` block: allowed values, exact slice keys, caps.
  *
- * @covers \OCA\OpenRegister\Db\Schema\ShaclConfigurationRule
- * @covers \OCA\OpenRegister\Db\Schema\ShaclConfigurationException
- * @covers \OCA\OpenRegister\Db\Schema\ShaclValuePath
  *
  * @spec openspec/changes/shacl-validation/specs/shacl-validation/spec.md
  */
+#[CoversClass(\OCA\OpenRegister\Db\Schema\ShaclConfigurationRule::class)]
+#[CoversClass(\OCA\OpenRegister\Db\Schema\ShaclConfigurationException::class)]
+#[CoversClass(\OCA\OpenRegister\Db\Schema\ShaclValuePath::class)]
 class ShaclConfigurationRuleTest extends TestCase
 {
 
@@ -145,7 +146,7 @@ class ShaclConfigurationRuleTest extends TestCase
 	 * @return void
 	 */
 	public function testAnOversizedSliceIsNotParsed(): void {
-		$bodies = $this->createMock(\OCA\OpenRegister\Kernel\Contracts\Core\ShaclShapesBodyCheckInterface::class);
+		$bodies = $this->createMock(type: \OCA\OpenRegister\Kernel\Contracts\Core\ShaclShapesBodyCheckInterface::class);
 		$bodies->expects($this->never())->method('refuseUnparseable');
 		$slice = array_merge(ConfigurationEntryRulesTest::slice(), ['body' => str_repeat('#', ShaclConfigurationRule::SLICE_BYTES + 1)]);
 

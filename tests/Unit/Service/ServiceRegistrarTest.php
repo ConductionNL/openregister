@@ -76,6 +76,8 @@ class ServiceRegistrarTest extends TestCase {
 				'OCA\OpenRegister\Service\Schema\SchemaVersioningService',
 				'OCA\OpenRegister\Service\Schema\SchemaRevalidationService',
 				'OCA\OpenRegister\Service\Schema\SchemaMigrationService',
+				'OCA\OpenRegister\Service\SchemaImport\Fetch\SchemaFetchTransport',
+				'OCA\OpenRegister\Service\SchemaImport\Fetch\FetchUrlGuard',
 				'OCA\OpenRegister\Service\Object\Collaborators\ObjectStorageServices',
 				'OCA\OpenRegister\Service\Object\RenderFileSources',
 			],

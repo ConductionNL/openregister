@@ -25,6 +25,7 @@ declare(strict_types=1);
 namespace OCA\OpenRegister\Tests\Unit\Db\MagicMapper;
 
 use Exception;
+use OCA\OpenRegister\Tests\Unit\Db\MagicMapper\Support\MagicMapperFields;
 use OCA\OpenRegister\Db\MagicMapper;
 use OCA\OpenRegister\Db\MagicMapper\MagicCrossTableHit;
 use OCA\OpenRegister\Db\MagicMapper\MagicIdentifierProbe;
@@ -162,7 +163,7 @@ class MagicMapperDelegationAndGuardTest extends TestCase {
 	}
 
 	private function inject(MagicMapper $mapper, string $property, object $handler): void {
-		(new ReflectionProperty(MagicMapper::class, $property))->setValue($mapper, $handler);
+		MagicMapperFields::set($property, $mapper, $handler);
 	}
 
 	private function invokePrivate(MagicMapper $mapper, string $method, mixed ...$args): mixed {

@@ -91,7 +91,7 @@ class ProtectStoredSecretsTest extends TestCase {
 			}
 		);
 
-		(new ProtectStoredSecrets($this->database->idbConnection(), $crypto, $this->config))->run($output);
+		(new ProtectStoredSecrets($this->database->idbConnection(), new SecretAtRest(crypto: $crypto), $this->config))->run($output);
 
 		return $info;
 	}//end runStep()

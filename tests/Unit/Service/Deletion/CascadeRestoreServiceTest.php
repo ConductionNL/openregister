@@ -34,6 +34,7 @@ use OCA\OpenRegister\Db\ObjectEntity;
 use OCA\OpenRegister\Db\Schema;
 use OCA\OpenRegister\Kernel\Contracts\ObjectOperationsInterface;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectPatch;
+use OCA\OpenRegister\Service\Deletion\CascadeDependantTiming;
 use OCA\OpenRegister\Service\Deletion\CascadeRestoreClassifier;
 use OCA\OpenRegister\Service\Deletion\CascadeRestoreRefusedException;
 use OCA\OpenRegister\Service\Deletion\CascadeRestoreService;
@@ -78,6 +79,8 @@ use RuntimeException;
 #[UsesClass(\OCA\OpenRegister\Contract\SavePolicy::class)]
 #[UsesClass(\OCA\OpenRegister\Contract\SearchOptions::class)]
 #[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\AppInfo\ClassAliasMap::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Deletion\CascadeRestoreClassifier::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Deletion\CascadeDependantTiming::class)]
 final class CascadeRestoreServiceTest extends TestCase {
 	private const ROOT = 'root-0000-0000-0000-000000000001';
 	private const DELETED_AT = '2026-11-20T10:00:00+00:00';
@@ -612,29 +615,33 @@ final class CascadeRestoreServiceTest extends TestCase {
 		$this->service->restore(root: self::root(), cascade: true);
 	}//end testAFailedRelinkRollsBackTheWholeAct()
 
+	private function timing(): CascadeDependantTiming {
+		return new CascadeDependantTiming(authorizer: $this->authorizer, windows: $this->windows);
+	}//end timing()
+
 	public function testDeletedWithAcceptsTheCascadeSpanAndRefusesALaterDeletion(): void {
 		$root = self::root();
 
-		self::assertTrue(CascadeRestoreClassifier::deletedWith(object: self::object(uuid: 'a', schema: 2, deletedAt: '2026-11-20T09:56:00+00:00'), root: $root));
-		self::assertTrue(CascadeRestoreClassifier::deletedWith(object: self::object(uuid: 'a', schema: 2, deletedAt: '2026-11-20T10:00:01+00:00'), root: $root));
-		self::assertFalse(CascadeRestoreClassifier::deletedWith(object: self::object(uuid: 'a', schema: 2, deletedAt: '2026-11-20T10:00:02+00:00'), root: $root));
-		self::assertFalse(CascadeRestoreClassifier::deletedWith(object: self::object(uuid: 'a', schema: 2, deletedAt: '2026-11-20T09:54:59+00:00'), root: $root));
+		self::assertTrue($this->timing()->deletedWith(object: self::object(uuid: 'a', schema: 2, deletedAt: '2026-11-20T09:56:00+00:00'), root: $root));
+		self::assertTrue($this->timing()->deletedWith(object: self::object(uuid: 'a', schema: 2, deletedAt: '2026-11-20T10:00:01+00:00'), root: $root));
+		self::assertFalse($this->timing()->deletedWith(object: self::object(uuid: 'a', schema: 2, deletedAt: '2026-11-20T10:00:02+00:00'), root: $root));
+		self::assertFalse($this->timing()->deletedWith(object: self::object(uuid: 'a', schema: 2, deletedAt: '2026-11-20T09:54:59+00:00'), root: $root));
 	}//end testDeletedWithAcceptsTheCascadeSpanAndRefusesALaterDeletion()
 
 	public function testDeletedWithGivesTheBenefitOfTheDoubtWhenAMomentIsUnrecordedOrUnreadable(): void {
 		$root = self::root();
 
 		// No deletion metadata on the dependant: nothing to compare, so it counts as deleted with the root.
-		self::assertTrue(CascadeRestoreClassifier::deletedWith(object: self::object(uuid: 'a', schema: 2), root: $root));
+		self::assertTrue($this->timing()->deletedWith(object: self::object(uuid: 'a', schema: 2), root: $root));
 
 		// A deletedAt that is not a string, or not a date, is unreadable and counts the same way.
 		$numeric = self::object(uuid: 'b', schema: 2);
 		$numeric->setDeleted(['deletedAt' => 1763632800, 'deletedBy' => 'manager']);
-		self::assertTrue(CascadeRestoreClassifier::deletedWith(object: $numeric, root: $root));
-		self::assertTrue(CascadeRestoreClassifier::deletedWith(object: self::object(uuid: 'c', schema: 2, deletedAt: 'not-a-date'), root: $root));
+		self::assertTrue($this->timing()->deletedWith(object: $numeric, root: $root));
+		self::assertTrue($this->timing()->deletedWith(object: self::object(uuid: 'c', schema: 2, deletedAt: 'not-a-date'), root: $root));
 
 		// The same holds when the root's own moment is missing.
 		$dependant = self::object(uuid: 'd', schema: 2, deletedAt: '2020-01-01T00:00:00+00:00');
-		self::assertTrue(CascadeRestoreClassifier::deletedWith(object: $dependant, root: self::object(uuid: 'root', schema: 1)));
+		self::assertTrue($this->timing()->deletedWith(object: $dependant, root: self::object(uuid: 'root', schema: 1)));
 	}//end testDeletedWithGivesTheBenefitOfTheDoubtWhenAMomentIsUnrecordedOrUnreadable()
 }//end class

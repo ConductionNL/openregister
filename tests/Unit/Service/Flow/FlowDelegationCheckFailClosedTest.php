@@ -104,8 +104,8 @@ class FlowDelegationCheckFailClosedTest extends TestCase {
 
 		$refusal = $this->refusal();
 
-		$this->assertSame(DelegationVerdict::REASON_UNREADABLE, $refusal->getVerdict()->reason);
-		$this->assertSame('The delegation store did not answer, so the delegation is refused.', $refusal->getVerdict()->detail);
+		$this->assertSame(DelegationVerdict::REASON_UNREADABLE, $refusal->getVerdict()->reason());
+		$this->assertSame('The delegation store did not answer, so the delegation is refused.', $refusal->getVerdict()->detail());
 	}//end testAnEntryThatIsNotTheServiceRefusesAsUnreadable()
 
 	/**
@@ -124,7 +124,7 @@ class FlowDelegationCheckFailClosedTest extends TestCase {
 
 		$refusal = $this->refusal();
 
-		$this->assertSame('The delegation store could not be reached, so the delegation is refused.', $refusal->getVerdict()->detail);
+		$this->assertSame('The delegation store could not be reached, so the delegation is refused.', $refusal->getVerdict()->detail());
 	}//end testAnUnreachableStoreIsLoggedAndRefused()
 
 	/**
@@ -155,7 +155,7 @@ class FlowDelegationCheckFailClosedTest extends TestCase {
 
 		$refusal = $this->refusal();
 
-		$this->assertSame(DelegationVerdict::REASON_EXPIRED, $refusal->getVerdict()->reason);
+		$this->assertSame(DelegationVerdict::REASON_EXPIRED, $refusal->getVerdict()->reason());
 		$this->assertCount(2, $warnings, 'the refusal itself, then the failure to record it');
 		$this->assertSame('[FlowDelegationCheck] Could not record the delegation refusal on the flow: mapper gone', $warnings[1][0]);
 		$this->assertSame('flow-1', $warnings[1][1]['flow']);

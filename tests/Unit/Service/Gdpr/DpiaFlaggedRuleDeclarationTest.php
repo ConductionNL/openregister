@@ -21,7 +21,7 @@
  *
  * @link https://OpenRegister.app
  *
- * @spec openspec/changes/dsar-escalation-and-dpia/specs/dsar-dpia-detection/spec.md
+ * @spec openspec/specs/dsar-dpia-detection/spec.md
  */
 
 declare(strict_types=1);
@@ -105,6 +105,8 @@ final class DpiaFlaggedRuleDeclarationTest extends TestCase {
 	/**
 	 * The recipient is the pack-resolved privacy officer, delivered as an in-app notification.
 	 *
+	 * @spec openspec/specs/dsar-dpia-detection/spec.md#scenario-officer-notified-on-detection-flag
+	 *
 	 * @return void
 	 */
 	public function testRecipientIsThePackResolvedPrivacyOfficer(): void {
@@ -123,6 +125,8 @@ final class DpiaFlaggedRuleDeclarationTest extends TestCase {
 
 	/**
 	 * A flag set by the job or by a handler crosses the boundary once; anything else stays quiet.
+	 *
+	 * @spec openspec/specs/dsar-dpia-detection/spec.md#scenario-officer-notified-on-detection-flag
 	 *
 	 * @return void
 	 */

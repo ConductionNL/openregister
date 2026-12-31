@@ -29,6 +29,7 @@ declare(strict_types=1);
 
 namespace OCA\OpenRegister\Db\Support;
 
+use OCA\OpenRegister\Kernel\Contracts\Integrations\StoredSecretSealerInterface;
 use OCP\Security\ICrypto;
 use Psr\Log\LoggerInterface;
 use Throwable;
@@ -38,7 +39,7 @@ use Throwable;
  *
  * @spec openspec/specs/auth-system/spec.md
  */
-final class SecretAtRest {
+final class SecretAtRest implements StoredSecretSealerInterface {
 	/**
 	 * The prefix of a sealed value.
 	 *

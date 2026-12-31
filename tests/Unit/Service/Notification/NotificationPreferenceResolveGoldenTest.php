@@ -20,6 +20,7 @@ declare(strict_types=1);
 namespace OCA\OpenRegister\Tests\Unit\Service\Notification;
 
 use OCA\OpenRegister\Db\SchemaMapper;
+use OCA\OpenRegister\Notifications\Service\Notification\NotificationPreferenceKeys;
 use OCA\OpenRegister\Notifications\Service\Notification\NotificationPreferenceService;
 use OCA\OpenRegister\Notifications\Service\Notification\PreferenceResolution;
 use OCA\OpenRegister\Notifications\Service\Notification\PreferenceTopic;
@@ -149,11 +150,7 @@ final class NotificationPreferenceResolveGoldenTest extends TestCase {
 		$this->calls = [];
 		[$schemaDefault, $stored, $scopes, $groupIds] = $case;
 
-		$keys = new NotificationPreferenceService(
-			config: $this->createMock(IConfig::class),
-			schemaMapper: $this->createMock(SchemaMapper::class),
-			logger: $this->createMock(LoggerInterface::class)
-		);
+		$keys = new NotificationPreferenceKeys();
 		$store = [];
 		foreach ($stored as [$party, $scope, $value]) {
 			$raw = is_string($value) === true ? $value : (string)json_encode($value);

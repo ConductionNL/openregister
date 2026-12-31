@@ -75,6 +75,20 @@ class EntityRelationMapper extends QBMapper implements EntityRelationMapperInter
 	private readonly EntityRelationDecisionWriter $decisionWriter;
 
 	/**
+	 * Reads the relation positions of files.
+	 *
+	 * @var EntityRelationPositions
+	 */
+	private readonly EntityRelationPositions $positions;
+
+	/**
+	 * Marks rows anonymized and selects a file's anonymised rows.
+	 *
+	 * @var EntityRelationAnonymiser
+	 */
+	private readonly EntityRelationAnonymiser $anonymiser;
+
+	/**
 	 * Shapes insert rows and the raw rows of the per-file reads.
 	 *
 	 * @var EntityRelationRows
@@ -99,12 +113,10 @@ class EntityRelationMapper extends QBMapper implements EntityRelationMapperInter
 		parent::__construct(db: $db, tableName: 'openregister_entity_relations', entityClass: EntityRelation::class);
 		$this->decisionRules  = new EntityRelationDecisionRules();
 		$this->rows           = new EntityRelationRows();
-		$this->decisionWriter = new EntityRelationDecisionWriter(
-			store: new EntityRelationDecisionStore(mapper: $this, db: $db),
-			notices: $notices,
-			userSession: $userSession,
-			logger: $logger,
-		);
+		$this->positions      = new EntityRelationPositions(db: $db, tableName: $this->getTableName());
+		$this->anonymiser     = new EntityRelationAnonymiser(db: $db, tableName: $this->getTableName());
+		$store                = new EntityRelationDecisionStore(mapper: $this, db: $db);
+		$this->decisionWriter = new EntityRelationDecisionWriter(store: $store, notices: $notices, userSession: $userSession, logger: $logger);
 	}//end __construct()
 
 	/**
@@ -295,32 +307,11 @@ class EntityRelationMapper extends QBMapper implements EntityRelationMapperInter
 	public function findAnonymisedEntitiesWithBasesForFile(int $fileId): array {
 		return array_map(
 			fn (array $row): array => $this->rows->normaliseAnonymised(row: $row),
-			$this->fetchAllRows(qb: $this->anonymisedEntitiesQuery(fileId: $fileId))
+			$this->fetchAllRows(
+				qb: $this->anonymiser->anonymisedRowsQuery(fileId: $fileId, columns: self::selectColumns(key: 'anonymisedEntity'))
+			)
 		);
 	}//end findAnonymisedEntitiesWithBasesForFile()
-
-	/**
-	 * The query for a file's anonymised relation rows with their entities, in position order.
-	 *
-	 * @param int $fileId Nextcloud file ID.
-	 *
-	 * @return IQueryBuilder
-	 */
-	private function anonymisedEntitiesQuery(int $fileId): IQueryBuilder {
-		$qb = $this->db->getQueryBuilder();
-		$qb->select(...self::selectColumns(key: 'anonymisedEntity'))
-			->from($this->getTableName(), 'r')
-			->innerJoin('r', 'openregister_entities', 'e', $qb->expr()->eq('r.entity_id', 'e.id'))
-			->where(
-				$qb->expr()->andX(
-					$qb->expr()->eq('r.file_id', $qb->createNamedParameter($fileId, IQueryBuilder::PARAM_INT)),
-					$qb->expr()->eq('r.anonymized', $qb->createNamedParameter(true, IQueryBuilder::PARAM_BOOL))
-				)
-			)
-			->orderBy('r.position_start', 'ASC');
-
-		return $qb;
-	}//end anonymisedEntitiesQuery()
 
 	/**
 	 * Run a select and return all its rows, closing the cursor.
@@ -397,40 +388,12 @@ class EntityRelationMapper extends QBMapper implements EntityRelationMapperInter
 			return [];
 		}
 
-		$ids = array_values(array_unique(array_map('intval', $fileIds)));
-
-		// Chunk below the 1000-expression IN() ceiling (Oracle limit enforced by
-		// Nextcloud's QueryBuilder): a dossier can legitimately hold more than
-		// 1000 files.
-		$rows = [];
-		foreach (array_chunk($ids, self::MAX_IN_LIST_SIZE) as $chunk) {
-			$rows = array_merge($rows, $this->relationPositionRows(fileIds: $chunk));
-		}
+		// Chunked below the 1000-expression IN() ceiling (Oracle limit enforced by
+		// Nextcloud's QueryBuilder): a dossier can legitimately hold more than 1000 files.
+		$rows = $this->positions->rowsOnFiles(fileIds: $fileIds);
 
 		return array_map($this->rows->positionRecord(...), $rows);
 	}//end findEntityIdsByValueForFiles()
-
-	/**
-	 * The `(entity_id, file_id, position_start)` rows of the relations on at most
-	 * MAX_IN_LIST_SIZE files.
-	 *
-	 * @param array<int, int> $fileIds The file ids, one IN() list.
-	 *
-	 * @return array<int, array<string, mixed>> The raw rows.
-	 */
-	private function relationPositionRows(array $fileIds): array {
-		$qb = $this->db->getQueryBuilder();
-		$qb->select('entity_id', 'file_id', 'position_start')
-			->from($this->getTableName())
-			->where(
-				$qb->expr()->in(
-					'file_id',
-					$qb->createNamedParameter($fileIds, IQueryBuilder::PARAM_INT_ARRAY)
-				)
-			);
-
-		return $this->fetchAllRows(qb: $qb);
-	}//end relationPositionRows()
 
 	/**
 	 * Probe whether a relation already exists at a specific position
@@ -545,35 +508,8 @@ class EntityRelationMapper extends QBMapper implements EntityRelationMapperInter
 		int $fileId,
 		array $placeholders,
 	): int {
-		$total = 0;
-		foreach ($placeholders as $entityId => $placeholder) {
-			$qb = $this->anonymizeUpdate(fileId: $fileId, entityId: (int)$entityId);
-			$qb->set('anonymized_value', $qb->createNamedParameter((string)$placeholder));
-			$total += $qb->executeStatement();
-		}
-
-		return $total;
+		return $this->anonymiser->markWithPlaceholders(fileId: $fileId, placeholders: $placeholders);
 	}//end markAsAnonymizedWithPlaceholders()
-
-	/**
-	 * The update that marks one entity's relation rows in a file anonymized, sparing rows marked skip.
-	 *
-	 * @param int $fileId   Nextcloud file ID.
-	 * @param int $entityId The entity whose rows are marked.
-	 *
-	 * @return IQueryBuilder The update, without the placeholder it stores.
-	 */
-	private function anonymizeUpdate(int $fileId, int $entityId): IQueryBuilder {
-		$qb = $this->db->getQueryBuilder();
-		$qb->update($this->getTableName())
-			->set('anonymized', $qb->createNamedParameter(true, IQueryBuilder::PARAM_BOOL))
-			->where($qb->expr()->eq('file_id', $qb->createNamedParameter($fileId, IQueryBuilder::PARAM_INT)))
-			->andWhere($qb->expr()->eq('entity_id', $qb->createNamedParameter($entityId, IQueryBuilder::PARAM_INT)))
-			->andWhere(
-				$qb->expr()->eq('skip_anonymization', $qb->createNamedParameter(false, IQueryBuilder::PARAM_BOOL))
-			);
-		return $qb;
-	}//end anonymizeUpdate()
 
 	/**
 	 * Find entity relations for the anonymise pass — skip-aware.

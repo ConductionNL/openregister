@@ -43,6 +43,30 @@ use OCP\Migration\IOutput;
 class Version1Date20261114100018 extends TargetedMigrationStep {
 
 	/**
+	 * The table's columns, in order: name => [type, options].
+	 */
+	private const COLUMNS = [
+		'id'           => [Types::BIGINT, ['autoincrement' => true, 'notnull' => true, 'unsigned' => true]],
+		'register_id'  => [Types::BIGINT, ['notnull' => true, 'unsigned' => true]],
+		'old_id'       => [Types::BIGINT, ['notnull' => true, 'unsigned' => true]],
+		'new_id'       => [Types::BIGINT, ['notnull' => false, 'unsigned' => true]],
+		'kind'         => [Types::STRING, ['notnull' => true, 'length' => 16]],
+		'version_time' => [Types::BIGINT, ['notnull' => false]],
+		'sha256'       => [Types::STRING, ['notnull' => false, 'length' => 64]],
+		'state'        => [Types::STRING, ['notnull' => true, 'length' => 16]],
+		'reason'       => [Types::STRING, ['notnull' => false, 'length' => 1024]],
+		'moved_at'     => [Types::DATETIME, ['notnull' => true]],
+	];
+
+	/**
+	 * The table's indexes, in order: name => [columns, unique].
+	 */
+	private const INDEXES = [
+		'idx_or_docmove_reg_state' => [['register_id', 'state'], false],
+		'idx_or_docmove_old'       => [['old_id'], false],
+	];
+
+	/**
 	 * Change the database schema.
 	 *
 	 * @param IOutput                 $output        Output for the migration process.
@@ -65,21 +89,7 @@ class Version1Date20261114100018 extends TargetedMigrationStep {
 			return $schema;
 		}
 
-		$table = $schema->createTable('openregister_document_moves');
-		$table->addColumn('id', Types::BIGINT, ['autoincrement' => true, 'notnull' => true, 'unsigned' => true]);
-		$table->addColumn('register_id', Types::BIGINT, ['notnull' => true, 'unsigned' => true]);
-		$table->addColumn('old_id', Types::BIGINT, ['notnull' => true, 'unsigned' => true]);
-		$table->addColumn('new_id', Types::BIGINT, ['notnull' => false, 'unsigned' => true]);
-		$table->addColumn('kind', Types::STRING, ['notnull' => true, 'length' => 16]);
-		$table->addColumn('version_time', Types::BIGINT, ['notnull' => false]);
-		$table->addColumn('sha256', Types::STRING, ['notnull' => false, 'length' => 64]);
-		$table->addColumn('state', Types::STRING, ['notnull' => true, 'length' => 16]);
-		$table->addColumn('reason', Types::STRING, ['notnull' => false, 'length' => 1024]);
-		$table->addColumn('moved_at', Types::DATETIME, ['notnull' => true]);
-
-		$table->setPrimaryKey(['id']);
-		$table->addIndex(['register_id', 'state'], 'idx_or_docmove_reg_state');
-		$table->addIndex(['old_id'], 'idx_or_docmove_old');
+		(new TableBlueprint(columns: self::COLUMNS, indexes: self::INDEXES))->createIn(schema: $schema, tableName: 'openregister_document_moves');
 
 		$output->info('Created openregister_document_moves table');
 

@@ -79,7 +79,7 @@ class OperationsQueryControllerTest extends TestCase {
 			static fn (string $key, $default = null) => ($params[$key] ?? $default)
 		);
 
-		return new OperationsQueryController($this->request, $this->runner, new AdminQueryExport(), $this->audit);
+		return new OperationsQueryController($this->request, $this->runner, $this->audit);
 	}//end controller()
 
 	public function testARunAnswersTheResultAndAuditsIt(): void {
@@ -96,6 +96,11 @@ class OperationsQueryControllerTest extends TestCase {
 		$this->assertSame(['data' => ['things' => []], 'extensions' => ['rows' => 0, 'truncated' => false, 'durationMs' => 5]], $response->getData());
 	}//end testARunAnswersTheResultAndAuditsIt()
 
+	/**
+	 * A writing query answers 400 READ_ONLY and is audited as refused.
+	 *
+	 * @spec openspec/specs/admin-query-console/spec.md#scenario-a-mutation-is-refused-before-it-runs
+	 */
 	public function testAWritingQueryIsFourHundredReadOnlyAndAuditedAsRefused(): void {
 		$this->runner->method('run')->willThrowException(new ReadOnlyQueryException('A mutation is not allowed here.'));
 		$this->audit->expects($this->once())->method('record')->with(

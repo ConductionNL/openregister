@@ -56,16 +56,16 @@ final class FlowRunServiceHasActiveRunDirectTest extends TestCase {
 	 * @return FlowRunService The service.
 	 */
 	private function service(): FlowRunService {
-		$this->runs = $this->createMock(originalClassName: FlowRunMapper::class);
+		$this->runs = $this->createMock(type: FlowRunMapper::class);
 
 		return new FlowRunService(
-			stores: new FlowRunStores(mapper: $this->runs, stateMapper: $this->createMock(originalClassName: FlowStateMapper::class)),
+			stores: new FlowRunStores(mapper: $this->runs, stateMapper: $this->createMock(type: FlowStateMapper::class)),
 			walk: new FlowRunWalkServices(
-				engine: $this->createMock(originalClassName: FlowEngine::class),
-				registry: $this->createMock(originalClassName: FlowNodeRegistry::class)
+				engine: $this->createMock(type: FlowEngine::class),
+				registry: $this->createMock(type: FlowNodeRegistry::class)
 			),
-			logger: $this->createMock(originalClassName: LoggerInterface::class),
-			container: $this->createMock(originalClassName: ContainerInterface::class)
+			logger: $this->createMock(type: LoggerInterface::class),
+			container: $this->createMock(type: ContainerInterface::class)
 		);
 	}//end service()
 

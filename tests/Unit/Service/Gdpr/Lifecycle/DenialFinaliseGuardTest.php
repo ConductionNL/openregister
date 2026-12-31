@@ -76,6 +76,8 @@ class DenialFinaliseGuardTest extends TestCase {
 	/**
 	 * finaliseDenial is permitted once a regulatorReference is present.
 	 *
+	 * @spec openspec/specs/dsar-case-lifecycle/spec.md#scenario-finalise-denial-succeeds-once-the-reference-is-recorded
+	 *
 	 * @return void
 	 */
 	public function testFinaliseAllowedWithRegulatorReference(): void {

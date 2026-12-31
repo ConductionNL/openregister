@@ -12,7 +12,7 @@
  *
  * @link https://conduction.nl
  *
- * @spec openspec/changes/openregister-system-notifications/tasks.md#task-5
+ * @spec openspec/specs/notificatie-engine/spec.md
  */
 
 declare(strict_types=1);
@@ -37,7 +37,7 @@ class SystemEntityObjectAdapterTest extends TestCase {
 		$source->setUuid('test-uuid-123');
 		$source->setTitle('Test Source');
 
-		$adapter = new SystemEntityObjectAdapter(entity: $source, systemSlug: SystemSchemaRules::SLUG_SOURCE);
+		$adapter = (new SystemEntityObjectAdapter())->wrap(entity: $source, systemSlug: SystemSchemaRules::SLUG_SOURCE);
 
 		$this->assertSame(SystemSchemaRules::SLUG_SOURCE, $adapter->getSchema());
 	}//end testAdapterSetsSchemaToSystemSlug()
@@ -50,7 +50,7 @@ class SystemEntityObjectAdapterTest extends TestCase {
 		$source->setUuid('abc-def-456');
 		$source->setTitle('My Source');
 
-		$adapter = new SystemEntityObjectAdapter(entity: $source, systemSlug: SystemSchemaRules::SLUG_SOURCE);
+		$adapter = (new SystemEntityObjectAdapter())->wrap(entity: $source, systemSlug: SystemSchemaRules::SLUG_SOURCE);
 
 		$this->assertSame('abc-def-456', $adapter->getUuid());
 	}//end testAdapterExposesEntityUuid()
@@ -63,7 +63,7 @@ class SystemEntityObjectAdapterTest extends TestCase {
 		$source->setUuid('uuid-1');
 		$source->setTitle('My Source Title');
 
-		$adapter = new SystemEntityObjectAdapter(entity: $source, systemSlug: SystemSchemaRules::SLUG_SOURCE);
+		$adapter = (new SystemEntityObjectAdapter())->wrap(entity: $source, systemSlug: SystemSchemaRules::SLUG_SOURCE);
 
 		$this->assertSame('My Source Title', $adapter->getName());
 	}//end testAdapterExposesEntityTitleAsName()
@@ -76,7 +76,7 @@ class SystemEntityObjectAdapterTest extends TestCase {
 		$source->setUuid('uuid-payload');
 		$source->setTitle('Payload Source');
 
-		$adapter = new SystemEntityObjectAdapter(entity: $source, systemSlug: SystemSchemaRules::SLUG_SOURCE);
+		$adapter = (new SystemEntityObjectAdapter())->wrap(entity: $source, systemSlug: SystemSchemaRules::SLUG_SOURCE);
 
 		$objectData = $adapter->getObject();
 		$this->assertIsArray($objectData);
@@ -91,9 +91,31 @@ class SystemEntityObjectAdapterTest extends TestCase {
 		$source = new Source();
 		$source->setUuid('uuid-no-reg');
 
-		$adapter = new SystemEntityObjectAdapter(entity: $source, systemSlug: SystemSchemaRules::SLUG_SOURCE);
+		$adapter = (new SystemEntityObjectAdapter())->wrap(entity: $source, systemSlug: SystemSchemaRules::SLUG_SOURCE);
 
 		$this->assertNull($adapter->getRegister());
 	}//end testAdapterRegisterIsNull()
+
+	/**
+	 * wrap() fills and returns the same adapter.
+	 */
+	public function testWrapReturnsTheAdapterItFilled(): void {
+		$source = new Source();
+		$source->setUuid('same-uuid');
+		$adapter = new SystemEntityObjectAdapter();
+
+		$this->assertSame($adapter, $adapter->wrap(entity: $source, systemSlug: SystemSchemaRules::SLUG_SOURCE));
+		$this->assertSame('same-uuid', $adapter->getUuid());
+	}//end testWrapReturnsTheAdapterItFilled()
+
+	/**
+	 * The entity framework can build the adapter the way it builds every entity, with new static().
+	 */
+	public function testTheEntityFrameworkCanBuildTheAdapterFromARow(): void {
+		$adapter = SystemEntityObjectAdapter::fromRow(['uuid' => 'row-uuid']);
+
+		$this->assertInstanceOf(SystemEntityObjectAdapter::class, $adapter);
+		$this->assertSame('row-uuid', $adapter->getUuid());
+	}//end testTheEntityFrameworkCanBuildTheAdapterFromARow()
 
 }//end class

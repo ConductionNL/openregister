@@ -27,7 +27,6 @@ namespace OCA\OpenRegister\Tests\Unit\Service\ExampleSet;
 use OCA\OpenRegister\Kernel\Contracts\ObjectRef;
 use OCA\OpenRegister\Service\ExampleSet\ExampleSetChangeFields;
 use OCA\OpenRegister\Service\ExampleSet\ExampleSetChangeReadBack;
-use OCA\OpenRegister\Service\ExampleSet\ExampleSetPaths;
 use OCA\OpenRegister\Service\ExampleSet\ExampleSetStore;
 use OCA\OpenRegister\Service\ExampleSet\ExampleSetWrittenValue;
 use PHPUnit\Framework\Attributes\CoversClass;
@@ -63,7 +62,7 @@ class ExampleSetChangeReadBackRevertTest extends TestCase {
 				return '';
 			}
 		);
-		$readBack = new ExampleSetChangeReadBack($store, new ExampleSetPaths(), $fields, new ExampleSetWrittenValue());
+		$readBack = new ExampleSetChangeReadBack($store, $fields);
 
 		$outcome = $readBack->revert(entry: ['register' => 'cases', 'schema' => 'case', 'id' => 'c-1', 'set' => $set, 'append' => []]);
 		return [$outcome, $written];
