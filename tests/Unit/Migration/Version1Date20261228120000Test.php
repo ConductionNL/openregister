@@ -33,11 +33,6 @@ use OCP\IDBConnection;
 use OCP\Migration\IOutput;
 use PHPUnit\Framework\TestCase;
 
-/**
- * @covers \OCA\OpenRegister\Migration\Version1Date20261228120000
- *
- * @uses \OCA\OpenRegister\Migration\TargetedMigrationStep
- */
 class Version1Date20261228120000Test extends TestCase {
 
 	private const OLD = 'openregister_verwerkingsactiviteiten';

@@ -22,7 +22,6 @@ use PHPUnit\Framework\TestCase;
 /**
  * Creates the anonymisation log, one row per anonymised file with its engine, outcome and counts, indexed for every lookup, only when it is missing.
  *
- * @covers \OCA\OpenRegister\Migration\Version1Date20260611000000
  */
 final class Version1Date20260611000000CoverageTest extends TestCase {
 	use SchemaTableMockTrait;

@@ -6132,6 +6132,8 @@ deptrac:
         - type: directory
           value: 'lib/Service/Configuration/AppSchemaBySlug[.]php$'
         - type: directory
+          value: 'lib/Service/Configuration/ApplicationMagicTables[.]php$'
+        - type: directory
           value: 'lib/Service/Configuration/ApplicationRegisterImport[.]php$'
         - type: directory
           value: 'lib/Service/Configuration/ApplicationRegisterStore[.]php$'
@@ -6609,6 +6611,8 @@ deptrac:
           value: 'lib/Service/ExampleSet/ExampleSetPeopleRemoval[.]php$'
         - type: directory
           value: 'lib/Service/ExampleSet/ExampleSetPeopleRun[.]php$'
+        - type: directory
+          value: 'lib/Service/ExampleSet/ExampleSetPlaceholderLookup[.]php$'
         - type: directory
           value: 'lib/Service/ExampleSet/ExampleSetPlannedTargets[.]php$'
         - type: directory
@@ -7601,6 +7605,8 @@ deptrac:
           value: 'lib/Service/Audit/ContentReportService[.]php$'
         - type: directory
           value: 'lib/Service/Audit/ContentReportServiceInterface[.]php$'
+        - type: directory
+          value: 'lib/Service/Audit/DomainRetentionFloor[.]php$'
         - type: directory
           value: 'lib/Service/Audit/EditedValue[.]php$'
         - type: directory

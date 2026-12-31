@@ -59,6 +59,7 @@ use Psr\Log\NullLogger;
 #[UsesClass(\OCA\OpenRegister\Controller\Support\OrganisationEdit::class)]
 #[UsesClass(\OCA\OpenRegister\Controller\Support\OrganisationMappers::class)]
 #[UsesClass(\OCA\OpenRegister\Service\Rbac\SpecialRightChange::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Db\Organisation\OrganisationJson::class)]
 class OrganisationSpecialRightsEditTest extends TestCase {
 
 	private IRequest&MockObject $request;

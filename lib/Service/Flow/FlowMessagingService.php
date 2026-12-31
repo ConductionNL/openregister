@@ -392,7 +392,7 @@ class FlowMessagingService {
 	 * @spec openspec/specs/flow-messaging-nodes/spec.md#requirement-flows-send-through-the-notification-subsystem-never-beside-it
 	 */
 	private function sendItem(FlowSend $send, FlowSendItem $item): void {
-		$values = new PlaceholderValues(data: $item->json, context: $this->scalarContext(context: $send->context));
+		$values = $this->itemValues(send: $send, json: $item->json);
 		$templating = $this->channels->messages;
 		$item->title = $templating->render(template: (string)($send->config[$send->titleKey] ?? ''), values: $values);
 		$item->body = $templating->render(template: (string)($send->config[$send->bodyKey] ?? ''), values: $values);
@@ -626,7 +626,9 @@ class FlowMessagingService {
 	 * @return PlaceholderValues The values.
 	 */
 	private function itemValues(FlowSend $send, array $json): PlaceholderValues {
-		return new PlaceholderValues(data: $json, context: $this->scalarContext(context: $send->context));
+		$context = (new FlowItemUuidContext())->withUuid(context: $this->scalarContext(context: $send->context), json: $json);
+
+		return new PlaceholderValues(data: $json, context: $context);
 	}//end itemValues()
 
 	/**
