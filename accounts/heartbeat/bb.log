@@ -3014,3 +3014,5 @@ pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=prese
 pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
 2026-12-31T09:51:09Z bb-2 start
 pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+2026-12-31T10:33:43Z bb-2 end ConductionNL/hermiq#2604 3 coverage slices (PRs hermiq#3222, #3223, #3225); reviews: nextcloud-vue#3796, learniq#4508 #4510 #4519, integriq#6167 #6168, openregister#23063 approved
+- 2026-12-31T10:33:43Z bb-2 run-end 46m reason:other: review queue emptied and three coverage slices opened, 45 minutes used stories:ConductionNL/hermiq#2604
