@@ -25,11 +25,10 @@ use OCA\OpenRegister\Kernel\Contracts\ScheduledReportInterface;
 use OCA\OpenRegister\Notifications\Db\ScheduledReport;
 use OCA\OpenRegister\Notifications\Db\ScheduledReportMapper;
 use OCP\IDBConnection;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 
-/**
- * @covers \OCA\OpenRegister\Notifications\Db\ScheduledReportMapper
- */
+#[CoversClass(\OCA\OpenRegister\Notifications\Db\ScheduledReportMapper::class)]
 final class ScheduledReportMapperUpdateReportTest extends TestCase {
 
 	/**

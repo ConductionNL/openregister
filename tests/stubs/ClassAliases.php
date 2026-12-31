@@ -46,13 +46,13 @@ namespace OCA\OpenRegister\Kernel\Contracts\Core {
 	}
 }
 
-namespace OCA\OpenRegister\Service {
-	interface DemoDataServiceInterface extends \OCA\OpenRegister\Kernel\Contracts\Core\DemoDataServiceInterface {
+namespace OCA\OpenRegister\Listener {
+	interface UniqueConstraintListenerInterface extends \OCA\OpenRegister\Kernel\Contracts\Core\UniqueConstraintListenerInterface {
 	}
 }
 
-namespace OCA\OpenRegister\Listener {
-	interface UniqueConstraintListenerInterface extends \OCA\OpenRegister\Kernel\Contracts\Core\UniqueConstraintListenerInterface {
+namespace OCA\OpenRegister\Service {
+	interface DemoDataServiceInterface extends \OCA\OpenRegister\Kernel\Contracts\Core\DemoDataServiceInterface {
 	}
 }
 
@@ -98,6 +98,11 @@ namespace OCA\OpenRegister\Service\Notification {
 
 namespace OCA\OpenRegister\Service {
 	interface PropertyRbacHandlerInterface extends \OCA\OpenRegister\Kernel\Contracts\Core\PropertyRbacHandlerInterface {
+	}
+}
+
+namespace OCA\OpenRegister\Service\Rbac {
+	interface RevealFlusherInterface extends \OCA\OpenRegister\Kernel\Contracts\Core\RevealFlusherInterface {
 	}
 }
 

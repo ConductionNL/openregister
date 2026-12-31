@@ -498,7 +498,7 @@ class ImportHandler {
 	 *
 	 * @var FirstPassWrites
 	 */
-	private readonly FirstPassWrites $firstPass;
+	private FirstPassWrites $firstPass;
 
 	/**
 	 * Finds the app's own schema that no register lists yet, made on first use.

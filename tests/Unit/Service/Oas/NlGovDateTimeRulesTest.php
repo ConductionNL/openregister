@@ -29,16 +29,15 @@ use OCA\OpenRegister\Service\Oas\NlGovDateTimeRules;
 use OCA\OpenRegister\Service\Oas\NlGovFindings;
 use OCA\OpenRegister\Service\Oas\OasValidationReport;
 use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 
-/**
- * @uses   \OCA\OpenRegister\Service\Oas\NlGovFindings
- * @uses   \OCA\OpenRegister\Service\Oas\NlGovRuleCatalogue
- * @uses   \OCA\OpenRegister\Service\Oas\OasValidationReport
- * @uses   \OCA\OpenRegister\Service\Oas\OasIssue
- * @uses   \OCA\OpenRegister\Service\Oas\OasIssueLog
- */
 #[CoversClass(\OCA\OpenRegister\Service\Oas\NlGovDateTimeRules::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Oas\NlGovFindings::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Oas\NlGovRuleCatalogue::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Oas\OasValidationReport::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Oas\OasIssue::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Oas\OasIssueLog::class)]
 class NlGovDateTimeRulesTest extends TestCase {
 
 	private const FORMAT = '/core/date-time/format';
