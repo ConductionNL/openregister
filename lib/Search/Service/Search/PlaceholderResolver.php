@@ -45,6 +45,13 @@ use OCP\IUserSession;
  * (`$startOfMonth-1` = one month earlier).
  */
 final class PlaceholderResolver implements PlaceholderResolverInterface {
+
+	/**
+	 * The `modify()` word of each offset unit; an unknown unit counts in days.
+	 *
+	 * @var array<string, string>
+	 */
+	private const OFFSET_UNIT_WORDS = ['d' => 'days', 'w' => 'weeks', 'm' => 'months', 'y' => 'years'];
 	/**
 	 * Constructor.
 	 *
@@ -185,13 +192,7 @@ final class PlaceholderResolver implements PlaceholderResolverInterface {
 			return null;
 		}
 
-		$unitWord = match ($unit) {
-			'd' => 'days',
-			'w' => 'weeks',
-			'm' => 'months',
-			'y' => 'years',
-			default => 'days',
-		};
+		$unitWord = (self::OFFSET_UNIT_WORDS[$unit] ?? 'days');
 
 		$signChar = '+';
 		if ($sign < 0) {

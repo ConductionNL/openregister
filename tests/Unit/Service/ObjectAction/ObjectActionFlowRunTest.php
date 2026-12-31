@@ -92,7 +92,10 @@ class ObjectActionFlowRunTest extends TestCase {
 
 	public function testAFailedStartIsLoggedAndAnswered422(): void {
 		$this->flows->method('runForAction')->willThrowException(new RuntimeException('No engine.'));
-		$this->logger->expects($this->once())->method('warning');
+		$this->logger->expects($this->once())->method('warning')->with(
+			$this->anything(),
+			$this->callback(static fn (array $context): bool => $context['action'] === 'sign' && $context['error'] === 'No engine.')
+		);
 
 		$answer = $this->body()->run(new ObjectActionTarget(new ObjectEntity(), new Schema(), '', ''), new ObjectActionInvocation($this->sign(), []));
 

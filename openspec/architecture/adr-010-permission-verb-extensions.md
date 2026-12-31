@@ -97,7 +97,7 @@ schema.
   decided by the broker's fail-closed guard chain, not by RBAC.
 - Company ADR-011 (reuse, don't reimplement) — the same instinct, applied to
   evaluators rather than to utilities.
-- `openspec/changes/object-level-sharing-and-private-scope/design.md`, Q5 and Q6
+- `openspec/changes/archive/2026-12-26-object-level-sharing-and-private-scope/design.md`, Q5 and Q6
   — where this was settled, including why `read` and `use` are separate verbs
   and why `use` implies `read`.
 - `ObjectGrantResolver::permissionFor()` — Rules 1 and 2, in code.

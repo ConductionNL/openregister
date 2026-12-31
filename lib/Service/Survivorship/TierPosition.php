@@ -24,7 +24,7 @@ namespace OCA\OpenRegister\Service\Survivorship;
  * The starting tier of a source and the tier order it can step down along,
  * as {@see TrustTierResolver::applyFreshnessDecay()} reads them.
  *
- * @spec openspec/changes/mdm-survivorship-engine/tasks.md#1.1
+ * @spec openspec/specs/mdm-survivorship/spec.md
  */
 final class TierPosition {
 

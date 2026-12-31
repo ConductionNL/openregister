@@ -65,6 +65,11 @@ final class LifecycleAnnotationCheck {
 	 * into that state with a refusal the user cannot satisfy. No schema shipped
 	 * in openregister or dossiq trips any of the three.
 	 *
+	 * The five `firesAt` codes join them because a `firesAt` that names nothing,
+	 * or no date, arms no timer: the author believes the object moves on its own
+	 * when a date passes, and it never does. No register carries the key before
+	 * the scheduled-lifecycle-transition change ships it.
+	 *
 	 * @var array<int, string>
 	 */
 	private const BLOCKING_CODES = [
@@ -79,6 +84,11 @@ final class LifecycleAnnotationCheck {
 		'lifecycle-state-field-missing',
 		'lifecycle-state-unknown',
 		'lifecycle-input-hidden-in-target',
+		'lifecycle-firesat-malformed',
+		'lifecycle-firesat-property-missing',
+		'lifecycle-firesat-not-a-date',
+		'lifecycle-firesat-with-autowhen',
+		'lifecycle-firesat-graph-unsupported',
 	];
 
 	/**
@@ -125,12 +135,24 @@ final class LifecycleAnnotationCheck {
 		}
 
 		$annotation->faults()->refuseInvalid(errors: $this->blocking(errors: $errors));
-		$this->logger->warning(
-			$annotation->label() . ' is invalid; it was stored as written and the lifecycle listener still acts on it: '
-			. implode(' ', array_map(static fn (array $err) => $err['message'], $errors))
-		);
+		$this->warnStored(label: $annotation->label(), errors: $errors);
 		$this->discarded?->record(family: 'x-openregister-lifecycle', schema: $schema, errors: $errors);
 	}//end check()
+
+	/**
+	 * Log that an invalid lifecycle block was stored as written.
+	 *
+	 * @param string                                           $label  The annotation's label.
+	 * @param array<int, array{code: string, message: string}> $errors The validator's errors.
+	 *
+	 * @return void
+	 */
+	private function warnStored(string $label, array $errors): void {
+		$this->logger->warning(
+			$label . ' is invalid; it was stored as written and the lifecycle listener still acts on it: '
+			. implode(' ', array_map(static fn (array $err) => $err['message'], $errors))
+		);
+	}//end warnStored()
 
 	/**
 	 * The errors that refuse the save.

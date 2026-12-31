@@ -35,7 +35,7 @@
  *
  * @link https://OpenRegister.app
  *
- * @spec openspec/changes/or-flow-scheduled-trigger/specs/flow-scheduled-trigger/spec.md
+ * @spec openspec/specs/flow-scheduled-trigger/spec.md
  */
 
 declare(strict_types=1);
@@ -96,7 +96,7 @@ class FlowScheduleService implements FlowScheduleServiceInterface {
 	 *
 	 * @return array<int, string> The uuids of the flows that fired.
 	 *
-	 * @spec openspec/changes/or-flow-scheduled-trigger/specs/flow-scheduled-trigger/spec.md
+	 * @spec openspec/specs/flow-scheduled-trigger/spec.md
 	 */
 	#[\Override]
 	public function fireDueFlows(DateTimeInterface $now): array {
@@ -109,13 +109,49 @@ class FlowScheduleService implements FlowScheduleServiceInterface {
 
 		$fired = [];
 		foreach ($candidates as $candidate) {
-			if ($this->fireIfDue(candidate: $candidate, now: $now) === true) {
+			if ($this->fireCandidate(candidate: $candidate, now: $now) === true) {
 				$fired[] = $candidate['id'];
 			}
 		}
 
 		return $fired;
 	}//end fireDueFlows()
+
+	/**
+	 * Fire one candidate; whatever it throws is logged against it and never ends the tick.
+	 *
+	 * @param array<string, mixed> $candidate The scheduled-flow candidate.
+	 * @param DateTimeInterface    $now       The tick.
+	 *
+	 * @return bool True when the flow fired.
+	 *
+	 * @spec openspec/changes/schedule-tick-per-flow/specs/flow-scheduled-trigger/spec.md
+	 */
+	private function fireCandidate(array $candidate, DateTimeInterface $now): bool {
+		try {
+			return $this->fireIfDue(candidate: $candidate, now: $now);
+		} catch (Throwable $e) {
+			$this->reportFailure(uuid: (string)($candidate['id'] ?? ''), failure: $e);
+			return false;
+		}
+	}//end fireCandidate()
+
+	/**
+	 * Report a due flow whose firing failed in a way no refusal covers.
+	 *
+	 * @param string    $uuid    The flow that failed.
+	 * @param Throwable $failure What it threw.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/changes/schedule-tick-per-flow/specs/flow-scheduled-trigger/spec.md
+	 */
+	private function reportFailure(string $uuid, Throwable $failure): void {
+		$this->logger->error(
+			message: '[FlowSchedule] Skipping due flow — firing it failed: ' . $failure->getMessage(),
+			context: ['file' => __FILE__, 'line' => __LINE__, 'flow' => $uuid, 'exception' => $failure]
+		);
+	}//end reportFailure()
 
 	/**
 	 * The next run of every enabled scheduled flow, read without firing or recording anything.
@@ -145,29 +181,55 @@ class FlowScheduleService implements FlowScheduleServiceInterface {
 
 		$next = [];
 		foreach ($candidates as $candidate) {
-			$cron = $this->crons->cronOf(candidate: $candidate);
-			if ($cron === null) {
-				continue;
-			}
-
-			$uuid = (string)$candidate['id'];
-			$baseline = $this->appConfig->getValueString(self::APP_ID, self::LAST_FIRE_KEY . $uuid, '');
-			if ($baseline === '') {
-				$baseline = (string)($candidate['since'] ?? '');
-			}
-
-			if ($baseline === '') {
-				$baseline = $now->format(DATE_ATOM);
-			}
-
-			$run = $this->crons->nextAfter(candidate: $candidate, baseline: $baseline);
+			$run = $this->nextRunOf(candidate: $candidate, now: $now);
 			if ($run !== null) {
-				$next[$uuid] = $run;
+				$next[(string)$candidate['id']] = $run;
 			}
 		}
 
 		return $next;
 	}//end nextRuns()
+
+	/**
+	 * One flow's next run, or null when its cron cannot be read.
+	 *
+	 * @param array<string, mixed> $candidate The scheduled-flow candidate.
+	 * @param DateTimeInterface    $now       The moment to read against.
+	 *
+	 * @return DateTimeInterface|null The next run, or null.
+	 *
+	 * @spec openspec/specs/flow-scheduled-trigger/spec.md#requirement-a-scheduled-flows-next-run-is-readable-without-firing-it-req-sch-005
+	 */
+	private function nextRunOf(array $candidate, DateTimeInterface $now): ?DateTimeInterface {
+		if ($this->crons->cronOf(candidate: $candidate) === null) {
+			return null;
+		}
+
+		return $this->crons->nextAfter(candidate: $candidate, baseline: $this->readBaseline(candidate: $candidate, now: $now));
+	}//end nextRunOf()
+
+	/**
+	 * The moment a flow's schedule counts from, read only: its last fire, else its last save, else now.
+	 *
+	 * @param array<string, mixed> $candidate The scheduled-flow candidate.
+	 * @param DateTimeInterface    $now       The moment to read against.
+	 *
+	 * @return string The baseline as an ATOM timestamp.
+	 *
+	 * @spec openspec/specs/flow-scheduled-trigger/spec.md#requirement-a-scheduled-flows-next-run-is-readable-without-firing-it-req-sch-005
+	 */
+	private function readBaseline(array $candidate, DateTimeInterface $now): string {
+		$baseline = $this->appConfig->getValueString(self::APP_ID, self::LAST_FIRE_KEY . (string)$candidate['id'], '');
+		if ($baseline === '') {
+			$baseline = (string)($candidate['since'] ?? '');
+		}
+
+		if ($baseline === '') {
+			$baseline = $now->format(DATE_ATOM);
+		}
+
+		return $baseline;
+	}//end readBaseline()
 
 	/**
 	 * Fire one candidate when it is a valid schedule, due, and not still running.
@@ -177,7 +239,7 @@ class FlowScheduleService implements FlowScheduleServiceInterface {
 	 *
 	 * @return bool True when the flow fired.
 	 *
-	 * @spec openspec/changes/or-flow-scheduled-trigger/specs/flow-scheduled-trigger/spec.md
+	 * @spec openspec/specs/flow-scheduled-trigger/spec.md
 	 */
 	private function fireIfDue(array $candidate, DateTimeInterface $now): bool {
 		if ($this->isDue(candidate: $candidate, now: $now) === false) {
@@ -283,7 +345,7 @@ class FlowScheduleService implements FlowScheduleServiceInterface {
 	 *
 	 * @return bool True when it fired, false when it was refused.
 	 *
-	 * @spec openspec/changes/or-flow-scheduled-trigger/specs/flow-scheduled-trigger/spec.md
+	 * @spec openspec/specs/flow-scheduled-trigger/spec.md
 	 */
 	private function tryFire(string $uuid, DateTimeInterface $now): bool {
 		try {
@@ -301,22 +363,54 @@ class FlowScheduleService implements FlowScheduleServiceInterface {
 			$this->reportRefusedDelegation(uuid: $uuid, refusal: $e);
 			return false;
 		} catch (FlowDeadEnd $e) {
-			// The refusal already recorded status/status_message on the
-			// flow itself, so the author can see why without reading logs.
-			$this->logger->warning(
-				message: '[FlowSchedule] Skipping due flow — it is not runnable: ' . $e->getMessage(),
-				context: [
-					'file' => __FILE__,
-					'line' => __LINE__,
-					'flow' => $uuid,
-					'nodes' => $e->getNodeIds(),
-				]
-			);
+			$this->reportDeadEnd(uuid: $uuid, refusal: $e);
 			return false;
-		}
+		} catch (FlowLifecycleRefused $e) {
+			// No published version: the last fire is not recorded, so the flow
+			// fires on the first tick after one is published.
+			$this->reportUnpublished(uuid: $uuid, refusal: $e);
+			return false;
+		}//end try
 
 		return true;
 	}//end tryFire()
+
+	/**
+	 * Report a due flow with a node its token cannot leave.
+	 *
+	 * The refusal already recorded status/status_message on the flow itself,
+	 * so the author can see why without reading logs.
+	 *
+	 * @param string      $uuid    The flow that was refused.
+	 * @param FlowDeadEnd $refusal The refusal.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/flow-scheduled-trigger/spec.md
+	 */
+	private function reportDeadEnd(string $uuid, FlowDeadEnd $refusal): void {
+		$this->logger->warning(
+			message: '[FlowSchedule] Skipping due flow — it is not runnable: ' . $refusal->getMessage(),
+			context: ['file' => __FILE__, 'line' => __LINE__, 'flow' => $uuid, 'nodes' => $refusal->getNodeIds()]
+		);
+	}//end reportDeadEnd()
+
+	/**
+	 * Report a due flow refused by its lifecycle, such as one with no published version.
+	 *
+	 * @param string               $uuid    The flow that was refused.
+	 * @param FlowLifecycleRefused $refusal The refusal.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/changes/schedule-tick-per-flow/specs/flow-scheduled-trigger/spec.md
+	 */
+	private function reportUnpublished(string $uuid, FlowLifecycleRefused $refusal): void {
+		$this->logger->warning(
+			message: '[FlowSchedule] Skipping due flow — ' . $refusal->getMessage(),
+			context: ['file' => __FILE__, 'line' => __LINE__, 'flow' => $uuid, 'reason' => $refusal->getReason()]
+		);
+	}//end reportUnpublished()
 
 	/**
 	 * Report a due flow that named no acting identity.
@@ -373,7 +467,7 @@ class FlowScheduleService implements FlowScheduleServiceInterface {
 				'flow' => $uuid,
 				'principal' => $refusal->getPrincipal(),
 				'actingAs' => $refusal->getActingAs(),
-				'reason' => $refusal->getVerdict()->reason,
+				'reason' => $refusal->getVerdict()->reason(),
 			]
 		);
 
@@ -418,6 +512,7 @@ class FlowScheduleService implements FlowScheduleServiceInterface {
 	 *
 	 * @throws FlowUnattributed   When the schedule trigger names no acting identity.
 	 * @throws FlowDeadEnd       When the flow has a node that cannot pass its token on.
+	 * @throws FlowLifecycleRefused When the flow has no published version.
 	 * @throws DelegationRefused When the trigger asserts a delegation that is no
 	 *                           longer live. Declared SEPARATELY from
 	 *                           FlowUnattributed on purpose — the sweep catches

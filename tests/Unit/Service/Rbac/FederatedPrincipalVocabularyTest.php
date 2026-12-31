@@ -31,7 +31,7 @@
  *
  * @link https://conduction.nl
  *
- * @spec openspec/changes/object-level-sharing-and-private-scope/specs/share-links-and-email-invites/spec.md#requirement-a-remote-principal-is-one-more-principal
+ * @spec openspec/specs/share-links-and-email-invites/spec.md#requirement-a-remote-principal-is-one-more-principal
  */
 
 declare(strict_types=1);

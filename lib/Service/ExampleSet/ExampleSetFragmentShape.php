@@ -84,6 +84,13 @@ class ExampleSetFragmentShape {
 	private readonly ExampleSetConfigShape $config;
 
 	/**
+	 * Whether an object or change entry has the parts it needs.
+	 *
+	 * @var ExampleSetEntryCompleteness
+	 */
+	private readonly ExampleSetEntryCompleteness $completeness;
+
+	/**
 	 * Constructor.
 	 *
 	 * @param string $app  The app that ships the fragment.
@@ -96,6 +103,7 @@ class ExampleSetFragmentShape {
 		private readonly string $file,
 	) {
 		$this->config = new ExampleSetConfigShape(app: $app, file: $file);
+		$this->completeness = new ExampleSetEntryCompleteness();
 	}//end __construct()
 
 	/**
@@ -178,7 +186,7 @@ class ExampleSetFragmentShape {
 		$entries = [];
 		foreach ($declared as $index => $entry) {
 			$key = $this->keyOf(entry: $entry);
-			if ($key === '' || $this->complete(entry: (array) $entry, kind: $kind) === false) {
+			if ($key === '' || $this->completeness->complete(entry: (array) $entry, kind: $kind) === false) {
 				throw new ExampleSetException($this->file.': '.$kind.' '.$index.' needs '.self::NEEDS[$kind].'.');
 			}
 
@@ -205,81 +213,6 @@ class ExampleSetFragmentShape {
 
 		$this->seen[$key] = true;
 	}//end claim()
-
-	/**
-	 * Whether an object or change has every part it needs.
-	 *
-	 * @param array<string, mixed> $entry The entry.
-	 * @param string               $kind  `object` or `change`.
-	 *
-	 * @return bool
-	 */
-	private function complete(array $entry, string $kind): bool {
-		if (($entry['register'] ?? '') === '' || ($entry['schema'] ?? '') === '') {
-			return false;
-		}
-
-		if ($kind === 'object') {
-			return $this->completeObject(entry: $entry);
-		}
-
-		return $this->completeChange(entry: $entry);
-	}//end complete()
-
-	/**
-	 * Whether an object has data and only safe files.
-	 *
-	 * @param array<string, mixed> $entry The object.
-	 *
-	 * @return bool
-	 */
-	private function completeObject(array $entry): bool {
-		return is_array($entry['data'] ?? null) === true && $this->safeFiles(files: (array) ($entry['files'] ?? [])) === true;
-	}//end completeObject()
-
-	/**
-	 * Whether a change names what it changes (a where or an object) and how (a set or an append).
-	 *
-	 * @param array<string, mixed> $entry The change.
-	 *
-	 * @return bool
-	 */
-	private function completeChange(array $entry): bool {
-		return (is_array($entry['where'] ?? null) === true || is_string($entry['object'] ?? null) === true)
-			&& (is_array($entry['set'] ?? null) === true || is_array($entry['append'] ?? null) === true);
-	}//end completeChange()
-
-	/**
-	 * Whether every file of an object names a path inside its fragment's folder.
-	 *
-	 * @param array<int|string, mixed> $files The declared files.
-	 *
-	 * @return bool
-	 */
-	private function safeFiles(array $files): bool {
-		foreach ($files as $file) {
-			if (is_array($file) === false || $this->safePath(path: (string) ($file['path'] ?? '')) === false) {
-				return false;
-			}
-		}
-
-		return true;
-	}//end safeFiles()
-
-	/**
-	 * Whether a path is relative, inside its folder, and without `..`, a backslash or a NUL.
-	 *
-	 * @param string $path The declared path.
-	 *
-	 * @return bool
-	 */
-	private function safePath(string $path): bool {
-		if ($path === '' || str_starts_with($path, '/') === true || preg_match('#(^|/)\.\.(/|$)#', $path) === 1) {
-			return false;
-		}
-
-		return str_contains($path, '\\') === false && str_contains($path, "\0") === false;
-	}//end safePath()
 
 	/**
 	 * One `{key, data}` list of the fragment: a key each, unique in the list, and the row's fields.
@@ -355,7 +288,7 @@ class ExampleSetFragmentShape {
 	 *
 	 * @throws ExampleSetException When another app declares it, or it names no group.
 	 *
-	 * @spec openspec/changes/example-sets-from-config/specs/example-sets/spec.md#requirement-a-set-may-route-self-registered-accounts-to-its-own-group
+	 * @spec openspec/specs/example-sets/spec.md#requirement-a-set-may-route-self-registered-accounts-to-its-own-group
 	 */
 	private function registration(array $declared): array {
 		if ($declared === []) {

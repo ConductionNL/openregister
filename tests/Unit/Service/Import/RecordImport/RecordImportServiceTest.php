@@ -34,28 +34,29 @@ use OCA\OpenRegister\Service\Object\BatchOperationStatus;
 use OCA\OpenRegister\Service\Object\RowFailure;
 use OCA\OpenRegister\Service\Object\SaveObject\StreamingSave;
 use OCA\OpenRegister\Service\ObjectService;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 
 /**
  * The object service is the persistence boundary: its streaming save is stubbed to
  * consume the rows the way the real one does and record an outcome per row.
- *
- * @covers \OCA\OpenRegister\Service\Import\RecordImport\RecordImportService
- * @covers \OCA\OpenRegister\Service\Import\RecordImport\RecordImportRequest
- * @uses   \OCA\OpenRegister\Service\Import\RecordImport\RecordFileReader
- * @uses   \OCA\OpenRegister\Service\Import\RecordImport\RecordImportTally
- * @uses   \OCA\OpenRegister\Service\Import\RecordImport\ColumnMapper
- * @uses   \OCA\OpenRegister\Service\Import\RecordImport\ConfirmedMapping
- * @uses   \OCA\OpenRegister\Service\Object\BatchOperationStatus
- * @uses   \OCA\OpenRegister\Service\Object\RowFailure
- * @uses   \OCA\OpenRegister\Service\Object\SaveObject\StreamingSave
- * @uses   \OCA\OpenRegister\Db\Register
- * @uses   \OCA\OpenRegister\Db\Schema
- * @uses   \OCA\OpenRegister\Db\ObjectEntity
- * @uses \OCA\OpenRegister\Contract\ObjectSelection
- * @uses \OCA\OpenRegister\Contract\SearchOptions
  */
+#[CoversClass(\OCA\OpenRegister\Service\Import\RecordImport\RecordImportService::class)]
+#[CoversClass(\OCA\OpenRegister\Service\Import\RecordImport\RecordImportRequest::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Import\RecordImport\RecordFileReader::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Import\RecordImport\RecordImportTally::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Import\RecordImport\ColumnMapper::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Import\RecordImport\ConfirmedMapping::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Object\BatchOperationStatus::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Object\RowFailure::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Object\SaveObject\StreamingSave::class)]
+#[UsesClass(\OCA\OpenRegister\Db\Register::class)]
+#[UsesClass(\OCA\OpenRegister\Db\Schema::class)]
+#[UsesClass(\OCA\OpenRegister\Db\ObjectEntity::class)]
+#[UsesClass(\OCA\OpenRegister\Contract\ObjectSelection::class)]
+#[UsesClass(\OCA\OpenRegister\Contract\SearchOptions::class)]
 class RecordImportServiceTest extends TestCase {
 
 	/**
@@ -146,7 +147,7 @@ class RecordImportServiceTest extends TestCase {
 	}
 
 	private function service(): RecordImportService {
-		return new RecordImportService($this->objects, new RecordFileReader());
+		return new RecordImportService($this->objects);
 	}
 
 	public function testWithoutAnIdentifierEveryRowIsCreatedAndAFailureNamesItsLine(): void {
@@ -283,15 +284,20 @@ A-3,Ede,z
 		$this->streamingSave();
 		$progress = $this->createMock(ImportProgress::class);
 		$reports  = [];
-		$progress->expects($this->exactly(3))->method('report')->willReturnCallback(
-			static function (string $key, int $rows, bool $done = false) use (&$reports): void {
-				$reports[] = [$key, $rows, $done];
+		$progress->expects($this->exactly(2))->method('reading')->willReturnCallback(
+			static function (string $key, int $rows) use (&$reports): void {
+				$reports[] = [$key, $rows, false];
+			}
+		);
+		$progress->expects($this->once())->method('finished')->willReturnCallback(
+			static function (string $key, int $rows) use (&$reports): void {
+				$reports[] = [$key, $rows, true];
 			}
 		);
 		$plain   = $this->request(self::rowsCsv(120), null);
 		$request = new RecordImportRequest($plain->path, $plain->format, $plain->register, $plain->schema, $plain->mapping, 'key-1');
 
-		$result = (new RecordImportService($this->objects, new RecordFileReader(), $progress))->import($request);
+		$result = (new RecordImportService($this->objects, $progress))->import($request);
 
 		$this->assertSame(120, $result['createdCount']);
 		$this->assertSame([['key-1', 50, false], ['key-1', 100, false], ['key-1', 120, true]], $reports);
@@ -301,11 +307,12 @@ A-3,Ede,z
 		$this->streamingSave();
 		$this->objects->method('searchObjects')->willReturn([new ObjectEntity(), new ObjectEntity()]);
 		$progress = $this->createMock(ImportProgress::class);
-		$progress->expects($this->once())->method('report')->with('key-2', 2, true);
+		$progress->expects($this->never())->method('reading');
+		$progress->expects($this->once())->method('finished')->with('key-2', 2);
 		$plain   = $this->request("ref,Plaats,note\nA-1,Utrecht,x\nA-2,Zeist,y\n", 'reference');
 		$request = new RecordImportRequest($plain->path, $plain->format, $plain->register, $plain->schema, $plain->mapping, 'key-2');
 
-		$result = (new RecordImportService($this->objects, new RecordFileReader(), $progress))->dryRun($request);
+		$result = (new RecordImportService($this->objects, $progress))->dryRun($request);
 
 		$this->assertSame(2, $result['failedCount']);
 	}
@@ -313,8 +320,9 @@ A-3,Ede,z
 	public function testAnImportWithoutAProgressKeyReportsNothing(): void {
 		$this->streamingSave();
 		$progress = $this->createMock(ImportProgress::class);
-		$progress->expects($this->never())->method('report');
+		$progress->expects($this->never())->method('reading');
+		$progress->expects($this->never())->method('finished');
 
-		(new RecordImportService($this->objects, new RecordFileReader(), $progress))->import($this->request(self::rowsCsv(60), null));
+		(new RecordImportService($this->objects, $progress))->import($this->request(self::rowsCsv(60), null));
 	}
 }

@@ -27,21 +27,22 @@ use OCA\OpenRegister\Service\SchemaImport\ImportedSchemaDefinition;
 use OCA\OpenRegister\Service\SchemaImport\ImportedSchemaHeading;
 use OCA\OpenRegister\Service\SchemaImport\ProvenanceBlock;
 use OCA\OpenRegister\Service\SchemaImport\Provider\SchemaProviderPresets;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 
 /**
  * Provenance: a provider import records dialect, provider, reference, upstream, licence, who and
  * when, the chosen properties and the reference plan; the schema's source is upstream.url.
  *
- * @covers \OCA\OpenRegister\Service\SchemaImport\ProvenanceBlock
- * @covers \OCA\OpenRegister\Service\SchemaImport\ImportedSchema
- * @uses \OCA\OpenRegister\Service\SchemaImport\ImportedSchemaHeading
- * @uses \OCA\OpenRegister\Service\SchemaImport\ImportedSchemaDefinition
- * @uses \OCA\OpenRegister\Service\SchemaImport\Provider\SchemaProvider
- * @uses \OCA\OpenRegister\Service\SchemaImport\Provider\SchemaProviderPresets
- *
  * @spec openspec/changes/schema-import-external-sources/specs/schema-import/spec.md#requirement-imported-schemas-must-record-provenance-and-support-guarded-update-from-source
  */
+#[CoversClass(\OCA\OpenRegister\Service\SchemaImport\ProvenanceBlock::class)]
+#[CoversClass(\OCA\OpenRegister\Service\SchemaImport\ImportedSchema::class)]
+#[UsesClass(\OCA\OpenRegister\Service\SchemaImport\ImportedSchemaHeading::class)]
+#[UsesClass(\OCA\OpenRegister\Service\SchemaImport\ImportedSchemaDefinition::class)]
+#[UsesClass(\OCA\OpenRegister\Service\SchemaImport\Provider\SchemaProvider::class)]
+#[UsesClass(\OCA\OpenRegister\Service\SchemaImport\Provider\SchemaProviderPresets::class)]
 class ProvenanceBlockTest extends TestCase {
 
 	private const URL = 'https://static.developer.overheid.nl/schemas/don/api';
@@ -71,11 +72,30 @@ class ProvenanceBlockTest extends TestCase {
 		$this->assertSame('don', $block['provider']);
 		$this->assertSame(['url', 'iri', 'version', 'commit', 'fetchedAt'], array_keys($block['upstream']));
 		$this->assertSame('EUPL-1.2', $block['license']['spdx']);
+		$this->assertSame('2026-12-22T10:04:12+00:00', $block['importedAt']);
 		$this->assertSame('sanne', $block['importedBy']);
+		$this->assertArrayNotHasKey('secret', $block);
 		$this->assertSame(['contact', 'title'], $block['include']);
 		$this->assertSame('don-organisation', $block['references']['organisation']['schema']);
 		$this->assertSame(['at' => '2026-12-22T10:04:12+00:00', 'upstreamVersion' => '2026-12-16', 'updateAvailable' => false], $block['lastCheck']);
 		$this->assertStringNotContainsString('secret', (string) json_encode($block));
+	}
+
+	/**
+	 * Scenario: schema.org attribution is recorded.
+	 *
+	 * @spec openspec/changes/schema-import-external-sources/specs/schema-import/spec.md
+	 *
+	 * @return void
+	 */
+	public function testSchemaOrgAttributionIsRecorded(): void {
+		$provider = (new SchemaProviderPresets())->get('schemaorg');
+		$this->assertNotNull($provider);
+		$block = (new ProvenanceBlock())->build($provider, ['reference' => 'Person', 'upstream' => ['url' => 'https://schema.org/version/30.1/', 'version' => '30.1']]);
+
+		$this->assertSame('schemaorg', $block['provider']);
+		$this->assertSame('CC-BY-SA-3.0', $block['license']['spdx']);
+		$this->assertStringContainsString('Schema.org', $block['license']['attribution']);
 	}
 
 	public function testTheIriIsLeftOutWhenItEqualsTheUrl(): void {

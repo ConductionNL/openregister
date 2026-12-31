@@ -413,6 +413,7 @@ conflicted.
 - **GIVEN** a refused write
 - **WHEN** the object's audit trail is read
 - **THEN** it holds an entry naming the expected version, the current version and the actor
+- @e2e exclude an audit row with no screen of its own; asserted by phpunit:Controller\Support\ConflictTrailRefusalRowTest::testARefusedWriteLeavesARowNamingBothVersionsAndTheActor (a stale `_expectedUpdated` answers 409 and stores one `refused` row on the object whose `changed` names `expectedUpdated` and `currentUpdated`, attributed to the signed-in user by id and display name)
 
 ### Requirement: A write can create or update by a declared key in one call
 
@@ -868,6 +869,7 @@ the matching uuids when more than one does. RBAC and multitenancy MUST apply as 
 `objects#show`.
 
 #### Scenario: An outside system fetches a case by its number
+@e2e exclude covered by tests/Unit/Service/Object/ObjectKeyResolverTest.php::testOneMatchIsLookedUpByTheIdentityUnderTheCallersAccess, tests/Unit/Controller/ObjectsControllerByKeyTest.php::testOneMatchGoesOnToTheActionWithItsUuid and tests/Unit/Service/Object/RecordAnnotationsKeyTest.php::testTheKeyJoinsTheIdentityValuesInDeclaredOrder (phpunit)
 
 - **GIVEN** a case in schema `zaken` with `gemeentecode` 0363 and `zaaknummer` Z-2026-0042
 - **WHEN** a synchronisation client with read access requests `GET /api/objects/zaken-register/zaken/by-key?gemeentecode=0363&zaaknummer=Z-2026-0042`
@@ -875,6 +877,7 @@ the matching uuids when more than one does. RBAC and multitenancy MUST apply as 
 - **AND** the body carries `@self.key` `0363:Z-2026-0042`
 
 #### Scenario: A caller who may not read the case gets not found
+@e2e exclude covered by tests/Unit/Service/Object/ObjectKeyResolverTest.php::testOneMatchIsLookedUpByTheIdentityUnderTheCallersAccess (the lookup runs under the caller's RBAC) and tests/Unit/Controller/ObjectsControllerByKeyTest.php::testAKeyNoObjectHasIsNotFound (phpunit)
 
 - **GIVEN** the same case and a user without read access to it
 - **WHEN** the user requests the same by-key URL
@@ -895,6 +898,7 @@ identity property of an existing object. Only the audited schema migration path
 SHALL rewrite identity values.
 
 #### Scenario: A caseworker cannot renumber a case by editing it
+@e2e exclude covered by tests/Unit/Listener/IdentityGuardListenerTest.php::testARenumberingPatchIsAnswered422NamingTheProperty (phpunit)
 
 - **GIVEN** an existing case with `zaaknummer` Z-2026-0042
 - **WHEN** a caseworker sends `PATCH /api/objects/zaken-register/zaken/{id}` with `zaaknummer` Z-2026-0043

@@ -709,11 +709,25 @@ The system SHALL log all file download events to the audit trail for compliance 
   - `userId: "behandelaar-1"`
   - `objectUuid: "abc-123"`
   - `data: {"fileId": 42, "fileName": "rapport.pdf", "fileSize": 245760, "mimeType": "application/pdf"}`
+- @e2e exclude an audit row with no screen of its own; asserted by phpunit:Controller\FilesDownloadAuditNamesTheFileTest::testTheDownloadRowNamesTheFile
 
 #### Scenario: Anonymous download logged
 - **GIVEN** file 42 is published and accessed via a public endpoint
 - **WHEN** the file is downloaded without authentication
 - **THEN** an audit trail entry MUST be created with `userId: "anonymous"` and `data` including the remote IP address and user-agent
+- @e2e exclude an audit row with no screen of its own; asserted by phpunit:Files\Service\File\FileAuditHandlerTest::testAnAnonymousDownloadNamesTheCallersAddressAndBrowser
+
+#### Scenario: A background job run by AJAX or webcron is recorded as System
+- **GIVEN** Nextcloud runs background jobs in AJAX or webcron mode
+- **WHEN** a job writes a file action (for example a lock expiry) inside that web request without a session
+- **THEN** the audit row's user MUST be `System`, not `anonymous`, and the row MUST carry no caller address
+- @e2e exclude an audit row with no screen of its own; asserted by phpunit:Service\File\FileAuditHandlerFileActionGoldenTest::testABackgroundJobInAWebRequestIsSystemWithoutACallerAddress
+
+#### Scenario: An anonymous bulk download reads like a single one
+- **GIVEN** a caller without a session downloads several files of an object as one ZIP
+- **WHEN** the bulk row is written
+- **THEN** its user MUST be `anonymous` and its data MUST hold the remote address and user-agent, as for a single download
+- @e2e exclude an audit row with no screen of its own; asserted by phpunit:Service\File\FileAuditHandlerBulkDownloadGoldenTest::testAnAnonymousDownloadIsAttributedToTheRemoteAddress
 
 #### Scenario: Download count in file metadata
 @e2e exclude an HTTP contract with no screen of its own; Playwright tests the UI only, the API check is Newman's job
@@ -1240,7 +1254,6 @@ A file property MAY declare the file types it accepts and a largest size. The sy
 - **GIVEN** the same property with a largest size of 5 MB
 - **WHEN** a user saves an object with a 12 MB PDF in `bijlage`
 - **THEN** the save is refused with a message that names the limit and the file's size
-- @e2e exclude behaviour asserted in unit tests, no screen of its own; asserted by phpunit:Service\Object\SaveObject\FileUploadGuardTest::testAPdfAboveTheLimitIsRefusedBySize
 
 #### Scenario: A property without a list accepts any safe file
 - **GIVEN** a file property that declares no types and no size
@@ -1679,6 +1692,7 @@ Every file read of an object SHALL require read on that object, decided by the s
 - **AND** no file content is returned
 
 #### Scenario: An admin reads the attachments
+@e2e exclude covered by tests/Unit/Controller/FilesControllerObjectAccessTest.php::testAnAdminListsAndDownloadsBothAttachments (phpunit)
 
 - **GIVEN** the same submission
 - **AND** user `admin` is a member of the `admin` group
@@ -1870,6 +1884,7 @@ Every OpenRegister upload path SHALL call `MalwareScanGate` on the bytes before 
 - **GIVEN** `files_antivirus` is not installed
 - **WHEN** an integrator posts a file to an object
 - **THEN** the response is 503 naming `files_antivirus`, nothing is written, and the file configuration page says uploads are refused until it is installed
+- @e2e exclude covered by tests/Unit/Service/File/MalwareScanGateTest.php::testAnAbsentAppRefusesTheUpload (phpunit); nothing written: tests/Unit/Service/File/ObjectFileCarrierTest.php::testWithoutAScannerNothingIsWritten; page notice: src/views/settings/sections/MalwareScanStatus.spec.js
 
 #### Scenario: a clean file says it was scanned
 @e2e exclude the scan verdict lives in file metadata the API returns; no screen shows it
@@ -1953,6 +1968,7 @@ When a file becomes public, through `FilePublishingHandler::publishFile()` or th
 - **WHEN** an officer publishes it
 - **THEN** the file API returns `published.sha256` equal to the SHA-256 of the bytes, and the audit trail holds a `file.published` row with that digest
 - **AND** `GET /api/audit-trails/verify` reports the chain valid
+- @e2e exclude the digest and its audit row are written inside the publish transaction and checked byte for byte, which a browser cannot see; asserted by phpunit:OCA\OpenRegister\Tests\Unit\Service\File\PublishedDigestTest::testPublishingRecordsTheDigest (the record and the file's metadata hold the SHA-256 of the bytes, before the share is created) and ::testTheAuditRowCarriesTheDigest (one `file.published` row with the digest and size, inserted unhashed so the seal sweep chains it like every other row)
 
 #### Scenario: no seal, no publication
 @e2e exclude needs a failing audit insert, which cannot be staged from a browser

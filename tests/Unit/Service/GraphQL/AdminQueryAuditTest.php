@@ -35,21 +35,22 @@ use OCA\OpenRegister\Service\GraphQL\AdminQueryRequest;
 use OCA\OpenRegister\Service\OrganisationServiceInterface;
 use OCP\IUser;
 use OCP\IUserSession;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 
 /**
- * @covers \OCA\OpenRegister\Service\GraphQL\AdminQueryAudit
- * @uses \OCA\OpenRegister\Db\AuditTrail
- * @uses \OCA\OpenRegister\Db\Organisation
- * @uses \OCA\OpenRegister\Service\Audit\AuditEntryWriter
- *
  * @spec openspec/specs/admin-query-console/spec.md
- * @uses \OCA\OpenRegister\Kernel\Contracts\Core\AuditEntry
- * @uses \OCA\OpenRegister\Kernel\Contracts\Core\AuditActor
- * @uses \OCA\OpenRegister\Kernel\Contracts\Core\AuditChange
- * @uses \OCA\OpenRegister\Service\GraphQL\AdminQueryRequest
  */
+#[CoversClass(\OCA\OpenRegister\Service\GraphQL\AdminQueryAudit::class)]
+#[UsesClass(\OCA\OpenRegister\Db\AuditTrail::class)]
+#[UsesClass(\OCA\OpenRegister\Db\Organisation::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Audit\AuditEntryWriter::class)]
+#[UsesClass(\OCA\OpenRegister\Kernel\Contracts\Core\AuditEntry::class)]
+#[UsesClass(\OCA\OpenRegister\Kernel\Contracts\Core\AuditActor::class)]
+#[UsesClass(\OCA\OpenRegister\Kernel\Contracts\Core\AuditChange::class)]
+#[UsesClass(\OCA\OpenRegister\Service\GraphQL\AdminQueryRequest::class)]
 class AdminQueryAuditTest extends TestCase {
 
 	/** @var AuditTrailMapperInterface&MockObject */

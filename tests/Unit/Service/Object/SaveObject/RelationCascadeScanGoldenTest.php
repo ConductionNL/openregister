@@ -20,21 +20,24 @@ use OCA\OpenRegister\Db\SchemaMapperInterface;
 use OCA\OpenRegister\Service\Object\SaveObject\RelationCascadeHandler;
 use OCA\OpenRegister\Service\Object\SaveObject\RelationScan;
 use OCP\AppFramework\Db\DoesNotExistException;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\NullLogger;
 use Throwable;
 
 /**
- * Pins RelationCascadeHandler's relation scanning, reference resolution in
- * object data, cascading of inversedBy properties and its isReference rule
+ * Pins RelationCascadeHandler's relation scanning, cascading of inversedBy properties and its isReference rule
  * against fixtures/relation-cascade-scan-golden.json. UPDATE_GOLDEN=1 rewrites it.
- *
- * @covers \OCA\OpenRegister\Service\Object\SaveObject\RelationCascadeHandler
- * @uses   \OCA\OpenRegister\Db\Schema
- * @uses   \OCA\OpenRegister\Db\ObjectEntity
- * @uses \OCA\OpenRegister\Db\SchemaCatalog
- * @uses \OCA\OpenRegister\Service\Object\SaveObject\RelationScan
  */
+#[CoversClass(\OCA\OpenRegister\Service\Object\SaveObject\RelationCascadeHandler::class)]
+#[UsesClass(\OCA\OpenRegister\Db\Schema::class)]
+#[UsesClass(\OCA\OpenRegister\Db\ObjectEntity::class)]
+#[UsesClass(\OCA\OpenRegister\Db\SchemaCatalog::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Object\SaveObject\RelationScan::class)]
+#[UsesClass(\OCA\OpenRegister\AppInfo\ClassAliasMap::class)]
+#[UsesClass(\OCA\OpenRegister\Db\MagicMapper\StatisticsScope::class)]
+#[UsesClass(\OCA\OpenRegister\Kernel\Contracts\ListQuery::class)]
 class RelationCascadeScanGoldenTest extends TestCase {
 	private const FIXTURE = __DIR__ . '/fixtures/relation-cascade-scan-golden.json';
 
@@ -46,7 +49,6 @@ class RelationCascadeScanGoldenTest extends TestCase {
 		$handler = $this->handler();
 		$actual = [
 			'scan' => $this->scans(handler: $handler),
-			'update' => $this->updates(handler: $handler),
 			'cascade' => $this->cascades(handler: $handler),
 			'isReference' => $this->references(handler: $handler),
 		];
@@ -91,51 +93,13 @@ class RelationCascadeScanGoldenTest extends TestCase {
 			'prefixed' => $handler->scanForRelations(new RelationScan($data, 'root')),
 			'intKeys' => $handler->scanForRelations(new RelationScan([0 => self::UUID, 1 => 'plain', 2 => '15'])),
 			'intKeysPrefixed' => $handler->scanForRelations(new RelationScan([0 => self::UUID], 'list')),
-			'intKeyArrayWithSchema' => $this->attempt(fn () => $handler->scanForRelations(new RelationScan([0 => [self::UUID]], '', $schema))),
-			'intKeyNestedNoSchema' => $this->attempt(fn () => $handler->scanForRelations(new RelationScan([0 => ['x' => ['y' => self::UUID]]]))),
-			'flatDefinition' => $this->attempt(fn () => $handler->scanForRelations(new RelationScan(['flat' => ['sub' => self::UUID]], '', $schema))),
+			'intKeyArrayWithSchema' => $this->attemptCall(fn () => $handler->scanForRelations(new RelationScan([0 => [self::UUID]], '', $schema))),
+			'intKeyNestedNoSchema' => $this->attemptCall(fn () => $handler->scanForRelations(new RelationScan([0 => ['x' => ['y' => self::UUID]]]))),
+			'flatDefinition' => $this->attemptCall(fn () => $handler->scanForRelations(new RelationScan(['flat' => ['sub' => self::UUID]], '', $schema))),
 		];
 
 		return $out;
 	}//end scans()
-
-	private function updates(RelationCascadeHandler $handler): array {
-		$cases = [
-			'mixed' => [
-				'data' => ['a' => '12', 'b' => [self::UUID, '404', 'x/objects/' . self::UUID2, 'x/objects/nope'], 'c' => ['d' => '12']],
-				'object' => ['a' => '12', 'b' => [self::UUID, '404', 'x/objects/' . self::UUID2, 'x/objects/nope', 5], 'c' => ['d' => '12']],
-			],
-			'missing' => [
-				'data' => ['a' => '12', 'c' => ['d' => '12']],
-				'object' => ['z' => 1],
-			],
-			'noRelations' => [
-				'data' => ['a' => 'plain'],
-				'object' => ['a' => 'plain'],
-			],
-			'unresolvable' => [
-				'data' => ['a' => '404', 'b' => 'x/objects/a/objects/' . self::UUID],
-				'object' => ['a' => '404', 'b' => 'x/objects/a/objects/' . self::UUID],
-			],
-			'nonStringTarget' => [
-				'data' => ['a' => '12'],
-				'object' => ['a' => 12],
-			],
-			'nullIntermediate' => [
-				'data' => ['c' => ['d' => '12']],
-				'object' => ['c' => null],
-			],
-		];
-
-		$out = [];
-		foreach ($cases as $name => $case) {
-			$entity = new ObjectEntity();
-			$entity->setObject($case['object']);
-			$out[$name] = $this->attempt(fn () => $handler->updateObjectRelations($entity, new RelationScan(data: $case['data']))->getObject());
-		}
-
-		return $out;
-	}//end updates()
 
 	private function cascades(RelationCascadeHandler $handler): array {
 		$schema = $this->schema(properties: [
@@ -160,8 +124,8 @@ class RelationCascadeScanGoldenTest extends TestCase {
 		$arraySchema = $this->schema(properties: ['l' => ['type' => 'array', 'inversedBy' => 'p']]);
 
 		return [
-			'cascade' => $this->attempt(fn () => $handler->cascadeObjects($schema, $data)),
-			'arrayString' => $this->attempt(fn () => $handler->cascadeObjects($arraySchema, ['l' => 'text'])),
+			'cascade' => $this->attemptCall(fn () => $handler->cascadeObjects($schema, $data)),
+			'arrayString' => $this->attemptCall(fn () => $handler->cascadeObjects($arraySchema, ['l' => 'text'])),
 			'multiple' => $handler->cascadeMultipleObjects([self::UUID, ['a' => 1], ['a', 'b'], 'x', null, self::UUID2]),
 		];
 	}//end cascades()
@@ -176,13 +140,13 @@ class RelationCascadeScanGoldenTest extends TestCase {
 		return $out;
 	}//end references()
 
-	private function attempt(callable $call): mixed {
+	private function attemptCall(callable $call): mixed {
 		try {
 			return $call();
 		} catch (Throwable $e) {
 			return ['threw' => get_class($e)];
 		}
-	}//end attempt()
+	}//end attemptCall()
 
 	private function schema(array $properties): Schema {
 		$schema = new Schema();

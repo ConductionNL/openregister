@@ -31,6 +31,8 @@ use OCP\IUserSession;
 use OCP\SystemTag\ISystemTag;
 use OCP\SystemTag\ISystemTagManager;
 use OCP\SystemTag\ISystemTagObjectMapper;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
@@ -39,12 +41,12 @@ use RuntimeException;
 /**
  * TaggingHandler tag checks and colours.
  *
- * @covers \OCA\OpenRegister\Files\Service\File\TaggingHandler
- * @covers \OCA\OpenRegister\Files\Service\File\TagColour
- * @uses \OCA\OpenRegister\Files\Service\File\TagCaller
  *
  * @spec openspec/specs/flow-engine/spec.md
  */
+#[CoversClass(\OCA\OpenRegister\Files\Service\File\TaggingHandler::class)]
+#[CoversClass(\OCA\OpenRegister\Files\Service\File\TagColour::class)]
+#[UsesClass(\OCA\OpenRegister\Files\Service\File\TagCaller::class)]
 class TaggingHandlerTest extends TestCase {
 
 	private const LEAD = 'lead-1';

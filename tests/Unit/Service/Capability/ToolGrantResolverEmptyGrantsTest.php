@@ -26,15 +26,15 @@ declare(strict_types=1);
 namespace OCA\OpenRegister\Tests\Unit\Service\Capability;
 
 use OCA\OpenRegister\Service\Capability\ToolGrantResolver;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 
-/**
- * @covers \OCA\OpenRegister\Service\Capability\ToolGrantResolver
- * @uses   \OCA\OpenRegister\Service\Capability\ToolGrantSet
- * @uses   \OCA\OpenRegister\Service\Capability\ToolGrantCoordinates
- * @uses \OCA\OpenRegister\Service\Capability\ToolGrantCodec
- * @uses \OCA\OpenRegister\AppInfo\ClassAliasMap
- */
+#[CoversClass(\OCA\OpenRegister\Service\Capability\ToolGrantResolver::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Capability\ToolGrantSet::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Capability\ToolGrantCoordinates::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Capability\ToolGrantCodec::class)]
+#[UsesClass(\OCA\OpenRegister\AppInfo\ClassAliasMap::class)]
 class ToolGrantResolverEmptyGrantsTest extends TestCase {
 
 	/**

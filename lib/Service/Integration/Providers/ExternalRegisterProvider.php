@@ -23,7 +23,7 @@
  *
  * @link https://conduction.nl
  *
- * @spec openspec/changes/external-register-view-leaf/specs/object-source-providers/spec.md
+ * @spec openspec/specs/object-source-providers/spec.md
  */
 
 declare(strict_types=1);
@@ -43,7 +43,7 @@ use OCP\IL10N;
  * schema, and a missing one is an explained state of the read, not a reason
  * to hide the leaf. The record is never copied into the host object.
  *
- * @spec openspec/changes/external-register-view-leaf/specs/object-source-providers/spec.md
+ * @spec openspec/specs/object-source-providers/spec.md
  */
 class ExternalRegisterProvider extends AbstractIntegrationProvider {
 
@@ -55,36 +55,11 @@ class ExternalRegisterProvider extends AbstractIntegrationProvider {
 	public const ID = 'external-register';
 
 	/**
-	 * What a placement of this leaf declares.
+	 * What a placement of this leaf declares, as a JSON Schema in a file beside this provider.
 	 *
-	 * @var array<string, mixed>
+	 * @var string
 	 */
-	public const PLACEMENT_SCHEMA = [
-		'type' => 'object',
-		'required' => ['schema', 'key'],
-		'additionalProperties' => false,
-		'properties' => [
-			'register' => [
-				'type' => 'string',
-				'description' => 'The register of the sourced schema; the host object\'s register when absent.',
-			],
-			'schema' => [
-				'type' => 'string',
-				'minLength' => 1,
-				'description' => 'The sourced schema (x-openregister-object-source) whose record is shown.',
-			],
-			'key' => [
-				'type' => 'string',
-				'minLength' => 1,
-				'description' => 'The host object\'s property holding the key, as a dot path.',
-			],
-			'display' => [
-				'type' => 'array',
-				'items' => ['type' => 'string', 'minLength' => 1],
-				'description' => 'The record fields to show, in this order; all of them when absent.',
-			],
-		],
-	];
+	private const PLACEMENT_SCHEMA_FILE = __DIR__ . '/external-register-placement-schema.json';
 
 	/**
 	 * Constructor.
@@ -92,7 +67,7 @@ class ExternalRegisterProvider extends AbstractIntegrationProvider {
 	 * @param ExternalRegisterLookupInterface $lookup Reads the record and names its state.
 	 * @param IL10N                           $l10n   Localises the label.
 	 *
-	 * @spec openspec/changes/external-register-view-leaf/specs/object-source-providers/spec.md
+	 * @spec openspec/specs/object-source-providers/spec.md
 	 */
 	public function __construct(
 		private readonly ExternalRegisterLookupInterface $lookup,
@@ -101,11 +76,23 @@ class ExternalRegisterProvider extends AbstractIntegrationProvider {
 	}//end __construct()
 
 	/**
+	 * What a placement of this leaf declares: the sourced schema, the host property
+	 * holding the key, and optionally the register and the fields to show.
+	 *
+	 * @return array<string, mixed> The placement's JSON Schema.
+	 *
+	 * @spec openspec/specs/object-source-providers/spec.md
+	 */
+	public static function placementSchema(): array {
+		return json_decode((string) file_get_contents(self::PLACEMENT_SCHEMA_FILE), true, 8, JSON_THROW_ON_ERROR);
+	}//end placementSchema()
+
+	/**
 	 * {@inheritDoc}
 	 *
 	 * @return string The leaf id.
 	 *
-	 * @spec openspec/changes/external-register-view-leaf/specs/object-source-providers/spec.md
+	 * @spec openspec/specs/object-source-providers/spec.md
 	 */
 	#[\Override]
 	public function getId(): string {
@@ -117,7 +104,7 @@ class ExternalRegisterProvider extends AbstractIntegrationProvider {
 	 *
 	 * @return string The label.
 	 *
-	 * @spec openspec/changes/external-register-view-leaf/specs/object-source-providers/spec.md
+	 * @spec openspec/specs/object-source-providers/spec.md
 	 */
 	#[\Override]
 	public function getLabel(): string {
@@ -129,7 +116,7 @@ class ExternalRegisterProvider extends AbstractIntegrationProvider {
 	 *
 	 * @return string The MDI icon name.
 	 *
-	 * @spec openspec/changes/external-register-view-leaf/specs/object-source-providers/spec.md
+	 * @spec openspec/specs/object-source-providers/spec.md
 	 */
 	#[\Override]
 	public function getIcon(): string {
@@ -141,7 +128,7 @@ class ExternalRegisterProvider extends AbstractIntegrationProvider {
 	 *
 	 * @return string|null The group.
 	 *
-	 * @spec openspec/changes/external-register-view-leaf/specs/object-source-providers/spec.md
+	 * @spec openspec/specs/object-source-providers/spec.md
 	 */
 	#[\Override]
 	public function getGroup(): ?string {
@@ -153,7 +140,7 @@ class ExternalRegisterProvider extends AbstractIntegrationProvider {
 	 *
 	 * @return string|null Null: the sourced schema carries its own dependency.
 	 *
-	 * @spec openspec/changes/external-register-view-leaf/specs/object-source-providers/spec.md
+	 * @spec openspec/specs/object-source-providers/spec.md
 	 */
 	#[\Override]
 	public function getRequiredApp(): ?string {
@@ -165,7 +152,7 @@ class ExternalRegisterProvider extends AbstractIntegrationProvider {
 	 *
 	 * @return string `external`: nothing is stored.
 	 *
-	 * @spec openspec/changes/external-register-view-leaf/specs/object-source-providers/spec.md
+	 * @spec openspec/specs/object-source-providers/spec.md
 	 */
 	#[\Override]
 	public function getStorageStrategy(): string {
@@ -177,7 +164,7 @@ class ExternalRegisterProvider extends AbstractIntegrationProvider {
 	 *
 	 * @return bool Always true; an unavailable source is a state of the read.
 	 *
-	 * @spec openspec/changes/external-register-view-leaf/specs/object-source-providers/spec.md
+	 * @spec openspec/specs/object-source-providers/spec.md
 	 */
 	#[\Override]
 	public function isEnabled(): bool {
@@ -197,7 +184,7 @@ class ExternalRegisterProvider extends AbstractIntegrationProvider {
 	 *
 	 * @return array<int, array<string, mixed>> The answer, or none.
 	 *
-	 * @spec openspec/changes/external-register-view-leaf/specs/object-source-providers/spec.md#requirement-an-external-register-record-renders-on-another-object
+	 * @spec openspec/specs/object-source-providers/spec.md#requirement-an-external-register-record-renders-on-another-object
 	 */
 	public function list(ObjectRef $ref, array $filters = []): array {
 		$schema = trim((string)($filters['schema'] ?? ''));

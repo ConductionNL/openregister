@@ -285,7 +285,7 @@ class ObjectOwnershipService implements ObjectOwnershipServiceInterface {
 	 * @return array The outcome, as {@see transfer()} describes it.
 	 *
 	 * @spec openspec/specs/object-ownership/spec.md
-	 * @spec openspec/changes/grants-that-follow-a-slot-a-relation-or-a-reason/specs/rbac-scopes/spec.md
+	 * @spec openspec/specs/rbac-scopes/spec.md
 	 */
 	#[\Override]
 	public function assign(OwnedRecord $record, OwnershipHandover $handover): array {
@@ -294,6 +294,26 @@ class ObjectOwnershipService implements ObjectOwnershipServiceInterface {
 
 		return $this->transfer(record: $record, handover: $handover);
 	}//end assign()
+
+	/**
+	 * Whether the caller may assign this record to somebody else, by the rule assign() applies.
+	 *
+	 * @param OwnedRecord $record The record, its register and schema.
+	 *
+	 * @return bool True when assign() would not refuse the caller.
+	 *
+	 * @spec openspec/changes/flow-write-owner/specs/flow-object-write-node/spec.md
+	 */
+	#[\Override]
+	public function mayAssign(OwnedRecord $record): bool {
+		try {
+			$this->requireAssignRight(record: $record, cascade: false);
+		} catch (NotAuthorizedException) {
+			return false;
+		}
+
+		return true;
+	}//end mayAssign()
 
 	/**
 	 * Hand a stored record to the system identity.
@@ -563,7 +583,7 @@ class ObjectOwnershipService implements ObjectOwnershipServiceInterface {
 	private function handOver(OwnedRecord $record, OwnershipHandover $handover): array {
 		$this->writeAndAuditOwner(record: $record, newOwner: $handover->newOwner);
 
-		$this->notice->tell(record: $record, newOwner: $handover->newOwner);
+		$this->notice->tell(record: $record, handover: $handover);
 
 		if ($handover->cascade === true && $record->depth < OwnershipCascader::MAX_DEPTH) {
 			return $this->cascader->carry(parent: $record, handover: $handover);
@@ -613,7 +633,7 @@ class ObjectOwnershipService implements ObjectOwnershipServiceInterface {
 	 *
 	 * @SuppressWarnings(PHPMD.BooleanArgumentFlag) The cascade is a property of the request.
 	 *
-	 * @spec openspec/changes/grants-that-follow-a-slot-a-relation-or-a-reason/specs/rbac-scopes/spec.md
+	 * @spec openspec/specs/rbac-scopes/spec.md
 	 */
 	private function requireAssignRight(OwnedRecord $record, bool $cascade): void {
 		if ((new SystemOperationContext())->isActive() === true

@@ -25,12 +25,12 @@ namespace OCA\OpenRegister\Tests\Unit\Db;
 use DateTime;
 use DateTimeZone;
 use OCA\OpenRegister\Db\ExportProfile;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 
-/**
- * @covers \OCA\OpenRegister\Db\ExportProfile
- * @uses \OCA\OpenRegister\Db\TypedFieldsJson
- */
+#[CoversClass(\OCA\OpenRegister\Db\ExportProfile::class)]
+#[UsesClass(\OCA\OpenRegister\Db\TypedFieldsJson::class)]
 class ExportProfileTest extends TestCase {
 
 	public function testFieldsAreEmptyWhenUnsetBlankOrNotAJsonArray(): void {

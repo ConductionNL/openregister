@@ -18,7 +18,7 @@
  *
  * @link https://OpenRegister.app
  *
- * @spec openspec/changes/integration-email/tasks.md
+ * @spec openspec/specs/integration-email/spec.md
  */
 
 declare(strict_types=1);
@@ -33,6 +33,7 @@ use OCA\OpenRegister\Service\EmailLinkService;
 use OCA\OpenRegister\Service\EmailMessageRef;
 use OCA\OpenRegister\Service\LinkServiceRuntime;
 use OCA\OpenRegister\Service\LinkTarget;
+use OCA\OpenRegister\Kernel\Contracts\ListQuery;
 use OCP\App\IAppManager;
 use OCP\DB\IResult;
 use OCP\DB\QueryBuilder\IExpressionBuilder;
@@ -61,7 +62,7 @@ class EmailLinkServiceTest extends TestCase {
 		$this->mapper = $this->getMockBuilder(EmailLinkMapper::class)
 			->disableOriginalConstructor()
 			->onlyMethods([
-				'findByObjectUuid',
+				'findByObject',
 				'findByObjectAndMessage',
 				'findByObjectAccountMessageUid',
 				'countByObjectUuid',
@@ -215,8 +216,8 @@ class EmailLinkServiceTest extends TestCase {
 
 		$this->mapper
 			->expects($this->once())
-			->method('findByObjectUuid')
-			->with('uuid', 51, 0)
+			->method('findByObject')
+			->with('uuid', new ListQuery(limit: 51, offset: 0))
 			->willReturn([$link]);
 		$this->mapper
 			->expects($this->once())
@@ -243,7 +244,7 @@ class EmailLinkServiceTest extends TestCase {
 		}
 
 		$this->mapper
-			->method('findByObjectUuid')
+			->method('findByObject')
 			->willReturn($links);
 		$this->mapper
 			->method('countByObjectUuid')

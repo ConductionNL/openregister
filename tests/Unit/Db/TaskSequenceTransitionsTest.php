@@ -16,11 +16,10 @@ namespace OCA\OpenRegister\Tests\Unit\Db;
 
 use DateTime;
 use OCA\OpenRegister\Db\TaskSequence;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 
-/**
- * @covers \OCA\OpenRegister\Db\TaskSequence
- */
+#[CoversClass(\OCA\OpenRegister\Db\TaskSequence::class)]
 final class TaskSequenceTransitionsTest extends TestCase {
 
 	/**

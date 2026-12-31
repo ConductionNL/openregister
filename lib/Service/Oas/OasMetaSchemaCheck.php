@@ -81,19 +81,18 @@ class OasMetaSchemaCheck {
 	 */
 	public function errors(OasRequestValidator $validator, array $oas, array $meta): array {
 		$cache = $this->cache();
-		$key = null;
-		if ($cache !== null) {
-			$key = $this->key(oas: $oas, meta: $meta);
-			$known = $this->remembered(cache: $cache, key: $key);
-			if ($known !== null) {
-				return $known;
-			}
+		if ($cache === null) {
+			return $validator->validate(body: $oas, schema: $meta);
+		}
+
+		$key = $this->key(oas: $oas, meta: $meta);
+		$known = $this->remembered(cache: $cache, key: $key);
+		if ($known !== null) {
+			return $known;
 		}
 
 		$errors = $validator->validate(body: $oas, schema: $meta);
-		if ($cache !== null && $key !== null) {
-			$this->remember(cache: $cache, key: $key, errors: $errors);
-		}
+		$this->remember(key: $key, errors: $errors);
 
 		return $errors;
 	}//end errors()
@@ -202,15 +201,19 @@ class OasMetaSchemaCheck {
 	}//end isError()
 
 	/**
-	 * Remember a verdict; a cache that refuses it is ignored.
+	 * Remember a verdict in the distributed cache; no cache, or a cache that refuses it, is ignored.
 	 *
-	 * @param ICache                                           $cache  The cache.
 	 * @param string                                           $key    The key.
 	 * @param array<int, array{path: string, message: string}> $errors The violations.
 	 *
 	 * @return void
 	 */
-	private function remember(ICache $cache, string $key, array $errors): void {
+	private function remember(string $key, array $errors): void {
+		$cache = $this->cache();
+		if ($cache === null) {
+			return;
+		}
+
 		try {
 			$cache->set($key, (string)json_encode(array_values($errors)), self::TTL);
 		} catch (Throwable) {

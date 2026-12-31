@@ -1,0 +1,226 @@
+{
+  "change": "schema-import-external-sources",
+  "project": "openregister",
+  "repo": "ConductionNL/openregister",
+  "base_branch": "main",
+  "tracking_issue": 17023,
+  "feature_branch": "feature/17023/schema-import-external-sources",
+  "created": "2026-12-24",
+  "tasks": [
+    {
+      "id": 1,
+      "title": "1.1 `SchemaProvider` value object, `SchemaProviderPresets` (don, ggm, schemaorg declared in PHP), `SchemaProviderStore` over `IAppConfig` (list in `schema_providers`, secrets in `schema_provider_secret_<id>` with `sensit",
+      "status": "pending"
+    },
+    {
+      "id": 2,
+      "title": "1.2 `SchemaProvidersController`: `GET /api/schema-providers` (`NoAdminRequired`, admins see disabled ones, never a secret), `POST`, `PUT /{id}`, `DELETE /{id}` (admin; preset: 422 on delete or on a changed config field),",
+      "status": "pending"
+    },
+    {
+      "id": 3,
+      "title": "1.3 `SchemaDocumentFetcher`: `SafeFetchUrl::assert` on the URL and on each redirect hop (manual redirects, max 3), 10 s connect, 30 s total, 8 MiB cap, credential header per kind sent to the configured host only, `ICache",
+      "status": "pending"
+    },
+    {
+      "id": 4,
+      "title": "1.4 `SchemaDialectImporter` changed to `dialect()`, `probe()`, `browse()`, `import(provider, reference, options)`, `upstreamVersion()`; `BrowseQuery`, `BrowseResult`, `ProbeResult`, `UpstreamVersion` value objects; `Impo",
+      "status": "pending"
+    },
+    {
+      "id": 5,
+      "title": "1.5 `RefResolver`: base URI from `$id` or fetch URL, `idRewrite`, local `#/$defs`, `#/definitions`, `#/components/schemas`, inline for non-object definitions, reference list with `bound` suggestion by `importSource.upstr",
+      "status": "pending"
+    },
+    {
+      "id": 6,
+      "title": "1.6 `OpenRegisterMapper` guard rails: no type arrays, `nullable` dropped, `format` allowlist read from `PropertyValidatorHandler::STRING_FORMATS`, `x-source-format`, no presentation keys, `required` only from source, slu",
+      "status": "pending"
+    },
+    {
+      "id": 7,
+      "title": "1.7 Provenance block extended (`provider`, `upstream`, `license`, `importedBy`, `include`, `references`, `lastCheck`), `Schema::source` set to `upstream.url`; `ConfigurationEntryRules` comment updated. @spec provenance r",
+      "status": "pending"
+    },
+    {
+      "id": 8,
+      "title": "1.8 `SchemaImportController`: `GET /api/schema-providers/{id}/browse`, `POST .../preview`, `POST .../import` (`NoAdminRequired` with the create-right guard `SchemasController::createSchema()` applies, named in the tests)",
+      "status": "pending"
+    },
+    {
+      "id": 9,
+      "title": "1.9 Repair step `MigrateImportSourceSnapshots` (idempotent) and removal of `BundledImporters::bundled()` from DI; `BundledImporters::at()` moves to `tests/Unit/Service/SchemaImport/Support/FixtureImporters.php`; `lib/Res",
+      "status": "pending"
+    },
+    {
+      "id": 10,
+      "title": "1.10 `CheckSchemaSourcesJob` (`TimedJob`, 24 h, time-insensitive, registered on install, on by default, off via `schema_import_nightly_check = false`): group by provider and upstream document, conditional requests, commi",
+      "status": "pending"
+    },
+    {
+      "id": 11,
+      "title": "1.11 Unit tests (PHPUnit, fake transport for the fetcher): store round trip without secrets in `list()`; preset immutability; fetcher redirect to private address refused; credential not sent cross-host; `If-None-Match` a",
+      "status": "pending"
+    },
+    {
+      "id": 12,
+      "title": "2.1 `JsonSchemaImporter` (dialect `json-schema`) serving kinds `json-schema-url` (document plus `$defs`) and `json-schema-tree` (GitHub trees listing of `*.json`, `*.schema.json` under the path; `fetchBase + path` or raw",
+      "status": "pending"
+    },
+    {
+      "id": 13,
+      "title": "2.2 `OpenApiImporter` (dialect `openapi`, kind `openapi-document`): browse `components.schemas`, import one component, `#/components/schemas/*` as local refs, `nullable` dropped. @spec REQ-SIE-006",
+      "status": "pending"
+    },
+    {
+      "id": 14,
+      "title": "2.3 `DialectDetector`: no change for these two; regression tests kept.",
+      "status": "pending"
+    },
+    {
+      "id": 15,
+      "title": "2.4 Unit tests over recorded fixtures (`tests/fixtures/schema-import/don/*.json` recorded 22 Dec 2026, an OpenAPI 3.0 petstore): DON `api` preview with two references, `organisation` bound when a local schema exists, tre",
+      "status": "pending"
+    },
+    {
+      "id": 16,
+      "title": "3.1 `GgmImporter` rewritten over kind `ggm-release`: trees listing of `<tag>/jsonschema/**` (one call, cached), browse as domain, sub-folder, diagram, class with property counts; percent-encoding of names with spaces and",
+      "status": "pending"
+    },
+    {
+      "id": 17,
+      "title": "3.2 Relations, cardinality and required through L5's `RdfGraphMapper` with a MIM profile (`mim:Relatiesoort`, `mim:Attribuutsoort`, `mim:kardinaliteit`, `mim:lengte`, `rdfs:label`) over the diagram's `.ttl`; the release'",
+      "status": "pending"
+    },
+    {
+      "id": 18,
+      "title": "3.3 `GgmHierarchyExtractor`: the model-wide `Linked Data.ttl` (28.9 MB) through `SchemaDocumentFetcher::getToFile()`, line reader for `rdfs:subClassOf` statements (prefixed and full IRIs, `@prefix` handling), index child",
+      "status": "pending"
+    },
+    {
+      "id": 19,
+      "title": "3.4 Fixtures: `IMBAG.json` and `imbag.ttl` from `v3.0.0` (recorded), a trees response, a second diagram sharing the `Gemeente` title, a recorded excerpt of the model-wide Turtle with the BAG hierarchy, an excerpt of the ",
+      "status": "pending"
+    },
+    {
+      "id": 20,
+      "title": "3.5 Unit tests: Nummeraanduiding metadata and types, `ligtInBuurt` relation required and referencing `Buurt`, shapes preferred over MIM when both present, `Gemeente` once with two diagrams, missing `.ttl` warning, `Verbl",
+      "status": "pending"
+    },
+    {
+      "id": 21,
+      "title": "4.1 `ObjecttypenImporter` (dialect `objecttypen`, kind `objecttypen-api`): browse objecttypes with pagination, versions per objecttype, import the chosen or latest published version's `jsonSchema` through the JSON Schema",
+      "status": "pending"
+    },
+    {
+      "id": 22,
+      "title": "4.2 `DialectDetector` gains `objecttypen` for a document with `jsonSchema` and `objectType` keys; regression tests for the other dialects.",
+      "status": "pending"
+    },
+    {
+      "id": 23,
+      "title": "4.3 Unit tests against a fake transport built from the Objecttypen v2 OpenAPI: browse, versions, import latest, update when version 3 appears, token not sent elsewhere. Expectation: both REQ-SIE-005 scenarios.",
+      "status": "pending"
+    },
+    {
+      "id": 24,
+      "title": "5.1 Add `sweetrdf/easyrdf` `^1.19` to `composer.json` after re-verifying on packagist (name, latest, BSD-3-Clause, PHP `^8.0`); note the transitive `ml/json-ld` (MIT). Record the check in the PR body. `composer audit` cl",
+      "status": "pending"
+    },
+    {
+      "id": 25,
+      "title": "5.2 `RdfImporter` (dialect `rdf`, aliases `schema.org` for the deprecated routes) serving kinds `rdf-vocabulary` (URL, or GitHub tree of `.ttl`/`.jsonld`) and `rdf-upload`; `RdfDocumentParser` over EasyRdf (`format: turt",
+      "status": "pending"
+    },
+    {
+      "id": 26,
+      "title": "5.3 `RdfGraphMapper`: SHACL path (`sh:NodeShape`, `sh:targetClass`, `sh:property`, `sh:path`, `sh:datatype`, `sh:class`, `sh:node`, `sh:minCount`, `sh:maxCount`, `sh:in`, `sh:pattern`, `sh:maxLength`, `sh:minLength`, `sh",
+      "status": "pending"
+    },
+    {
+      "id": 27,
+      "title": "5.4 schema.org profile on the RDFS path: document `/version/latest/` pinned to `/version/<schemaVersion>/`, direct properties by default, ancestors opt-in, `supersededBy` skipped, schema.org datatype table, Enumeration m",
+      "status": "pending"
+    },
+    {
+      "id": 28,
+      "title": "5.5 Upload path: `POST /api/schema-import/upload/preview` and `.../import` (`NoAdminRequired`, create right on the target register, 8 MiB body cap, dialect detector gains Turtle by `@prefix`/`PREFIX` and JSON-LD by `@con",
+      "status": "pending"
+    },
+    {
+      "id": 29,
+      "title": "5.6 Fixtures: the current 20 KB schema.org subset renamed plus a recorded header set with `schemaVersion: 30.1`; a hand-written Turtle vocabulary (`ex:Boom`, `ex:Perceel`, `ex:Loofboom`) with and without a SHACL shape; a",
+      "status": "pending"
+    },
+    {
+      "id": 30,
+      "title": "5.7 Unit tests: existing schema.org mapping tests migrated to the fetched document, offline 502, version pin, marker, licence `CC-BY-SA-3.0`; Turtle class import, SHACL required/array/enum/pattern/maxLength, shapes prefe",
+      "status": "pending"
+    },
+    {
+      "id": 31,
+      "title": "6.1 `src/modals/schema/ImportSchemaWizard.vue` with the five steps of design.md section 10; `src/stores/schemaImport.js` (providers, browse, preview, import, upload); entry \"Import from provider\" in `SchemasIndex.vue` be",
+      "status": "pending"
+    },
+    {
+      "id": 32,
+      "title": "6.2 Source panel in `SchemaDetails.vue` beside Catalogue, \"Update available\" badge in the schemas list, actions \"Check for updates\", \"Update from source\", \"Relink\". @spec REQ-SIE-008",
+      "status": "pending"
+    },
+    {
+      "id": 33,
+      "title": "6.3 `src/modals/schema/UpdateSchemaFromSource.vue`: old and new version, classified diff table, per-conflict radio, breaking rows, acknowledgement checkbox, `changeNotice`, \"Apply update\" or \"Apply breaking update\". @spe",
+      "status": "pending"
+    },
+    {
+      "id": 34,
+      "title": "6.4 Vitest: wizard step gating (no next without a pick, no import with an undecided reference), include toggles alter the payload, result table renders drops, Source panel states (up to date, update available, reference ",
+      "status": "pending"
+    },
+    {
+      "id": 35,
+      "title": "6.5 Playwright: `tests/e2e/schema-import/import-wizard-don.spec.ts`, `import-wizard-upload.spec.ts` (pasted Turtle) and `update-from-source.spec.ts` against a fake provider served by the test fixture route (no live egres",
+      "status": "pending"
+    },
+    {
+      "id": 36,
+      "title": "7.1 `src/views/settings/sections/SchemaProviders.vue` under tab `integrations` (`SECTION_TABS['schema-providers'] = 'integrations'`), list with toggle, credential state, last probe, nightly-job summary per provider (last",
+      "status": "pending"
+    },
+    {
+      "id": 37,
+      "title": "7.2 Vitest: preset rows hide Remove and lock config fields, credential field empties after save and shows \"Credential stored\", test connection renders the probe result, `inputLabel` on every select.",
+      "status": "pending"
+    },
+    {
+      "id": 38,
+      "title": "7.3 Playwright `tests/e2e/schema-import/admin-schema-providers.spec.ts`. @e2e of REQ-SIE-008",
+      "status": "pending"
+    },
+    {
+      "id": 39,
+      "title": "8.1 `ValidateObject::externalSchema()` moves onto `SchemaDocumentFetcher` with no provider: `SafeFetchUrl::assert`, redirect hops checked, timeouts, body cap, no credentials. Behaviour with `allowExternalSchemas` off unc",
+      "status": "pending"
+    },
+    {
+      "id": 40,
+      "title": "8.2 Unit tests: private address refused, redirect to private refused, size cap, off switch returns empty.",
+      "status": "pending"
+    },
+    {
+      "id": 41,
+      "title": "8.3 PR body states the hole plainly without a CVE claim; Ruben decides whether a HackerOne note is due (OpenRegister is Conduction's own app, so this is an internal fix).",
+      "status": "pending"
+    },
+    {
+      "id": 42,
+      "title": "9.1 Fold `boards/OrSchemaImport.html`, `boards/OrSchemaSource.html`, `boards/OrAdminSchemaProviders.html` into `screens-src/zuiddrecht/` as `.dc.html` (DqHeader import, `--sc-*` tokens), register in `screens-src/zuiddrec",
+      "status": "pending"
+    },
+    {
+      "id": 43,
+      "title": "9.2 Update this change's `screens.md` and `openspec/specs/schema-import/screens.md` with the three board URLs once deployed.",
+      "status": "pending"
+    }
+  ]
+}

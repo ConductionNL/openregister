@@ -19,7 +19,7 @@
  *
  * @link https://www.OpenRegister.app
  *
- * @spec openspec/changes/archive/2026-12-05-history-schema-and-settings-edits-audited/specs/history-schema-and-settings-edits-audited/spec.md#requirement-the-one-trail-separates-administrative-from-domain-history-req-hsa-011
+ * @spec openspec/specs/audit-trail-immutable/spec.md#requirement-the-one-trail-separates-administrative-from-domain-history-req-hsa-011
  */
 
 declare(strict_types=1);
@@ -56,7 +56,6 @@ use Psr\Log\LoggerInterface;
 
 #[UsesClass(\OCA\OpenRegister\AppInfo\ClassAliasMap::class)]
 #[CoversClass(AuditCategory::class)]
-#[CoversClass(Version1Date20261114230015::class)]
 #[UsesClass(AuditTrail::class)]
 #[UsesClass(AuditTrailMapper::class)]
 #[UsesClass(AuditTrailMapperServices::class)]

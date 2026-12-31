@@ -30,7 +30,7 @@ use Twig\Environment;
 use Twig\Loader\ArrayLoader;
 
 /**
- * @spec openspec/changes/mapping-structured-results/specs/flow-mapping/spec.md#requirement-a-single-expression-rule-keeps-its-native-type
+ * @spec openspec/specs/flow-mapping/spec.md#requirement-a-single-expression-rule-keeps-its-native-type
  */
 class MappingRuleShapeTest extends TestCase {
 

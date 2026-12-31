@@ -1,4 +1,4 @@
-/**
+/*!
  * Golden record of the record modal's schema merge, field list, schema
  * watcher, row click and value messages, for every branch they take.
  *
@@ -6,6 +6,7 @@
  * @license EUPL-1.2
  * @copyright 2026 Conduction B.V.
  */
+
 import ViewObject from './ViewObject.vue'
 import { objectStore, registerStore, schemaStore } from '../../store/store.js'
 

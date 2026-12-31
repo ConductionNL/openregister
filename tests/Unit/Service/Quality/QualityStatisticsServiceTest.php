@@ -20,7 +20,7 @@
  *
  * @link https://OpenRegister.app
  *
- * @spec openspec/changes/mdm-surface-api/tasks.md#task-4
+ * @spec openspec/specs/mdm-quality-api/spec.md
  */
 
 declare(strict_types=1);
@@ -36,7 +36,6 @@ use OCA\OpenRegister\Db\SchemaMapper;
 use OCA\OpenRegister\Service\ObjectService;
 use OCA\OpenRegister\Service\Quality\QualityListingWindow;
 use OCA\OpenRegister\Service\Quality\QualityScopeMappers;
-use OCA\OpenRegister\Service\Quality\QualityScorer;
 use OCA\OpenRegister\Service\Quality\QualityStatisticsService;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
@@ -65,7 +64,6 @@ class QualityStatisticsServiceTest extends TestCase {
 		$this->service = new QualityStatisticsService(
 			$this->objectService,
 			new QualityScopeMappers($this->schemaMapper, $this->registerMapper),
-			new QualityScorer(),
 			$this->createMock(LoggerInterface::class)
 		);
 	}//end setUp()
@@ -168,6 +166,9 @@ class QualityStatisticsServiceTest extends TestCase {
 		$this->assertSame(1, $stats['buckets']['poor']);
 	}//end testStatusBucketsHonourSchemaThresholds()
 
+	/**
+	 * @spec openspec/specs/mdm-quality-api/spec.md#scenario-score-distribution-histogram
+	 */
 	public function testHistogramSumsToTotal(): void {
 		$this->stubQualityAnnotation([]);
 
@@ -183,6 +184,11 @@ class QualityStatisticsServiceTest extends TestCase {
 		$stats = $this->service->statisticsFor('reg', 'sch');
 
 		$this->assertCount(10, $stats['histogram']);
+		$this->assertEqualsWithDelta(0.0, $stats['histogram'][0]['min'], 1e-9, 'the first bucket starts at 0');
+		$this->assertEqualsWithDelta(1.0, $stats['histogram'][9]['max'], 1e-9, 'the last bucket ends at 1');
+		for ($i = 1; $i < 10; $i++) {
+			$this->assertEqualsWithDelta($stats['histogram'][$i - 1]['max'], $stats['histogram'][$i]['min'], 1e-9, 'the buckets are contiguous');
+		}
 
 		$histogramSum = 0;
 		foreach ($stats['histogram'] as $bucket) {
@@ -327,6 +333,35 @@ class QualityStatisticsServiceTest extends TestCase {
 		$this->assertSame(1, $stats['buckets']['poor']);
 	}//end testAnAnnotationThatIsNoObjectIsIgnored()
 
+	/**
+	 * The statistics and the lowest-quality listing load the caller's own objects:
+	 * one read of the register and schema, with RBAC and multitenancy left on.
+	 *
+	 * @spec openspec/specs/mdm-quality-api/spec.md#scenario-rbac-and-tenant-scoping-are-respected
+	 * @spec openspec/specs/mdm-quality-api/spec.md#scenario-listing-respects-rbac
+	 *
+	 * @return void
+	 */
+	public function testObjectsAreLoadedWithTheCallersRbacAndTenantScope(): void {
+		$this->stubQualityAnnotation([]);
+		$calls = [];
+		$this->objectService->method('findAll')->willReturnCallback(
+			function (array $config, bool $rbac = true, bool $multitenancy = true) use (&$calls): array {
+				$calls[] = [$config['filters'], $rbac, $multitenancy];
+				return [$this->makeObject('00000000-0000-0000-0000-000000000001', ['qualityScore' => 0.4])];
+			}
+		);
+
+		$this->service->statisticsFor('reg', 'sch');
+		$this->service->lowestQuality(new QualityListingRequest('reg', 'sch', null, new QualityListingWindow()));
+
+		$scope = [['register' => 'reg', 'schema' => 'sch'], true, true];
+		$this->assertSame([$scope, $scope], $calls);
+	}//end testObjectsAreLoadedWithTheCallersRbacAndTenantScope()
+
+	/**
+	 * @spec openspec/specs/mdm-quality-api/spec.md#scenario-worst-objects-first
+	 */
 	public function testLowestQualityOrdersAscendingByScore(): void {
 		$this->stubQualityAnnotation([]);
 
@@ -363,6 +398,9 @@ class QualityStatisticsServiceTest extends TestCase {
 		$this->assertSame(0.2, $result['items'][0]['qualityScore']);
 	}//end testLowestQualityFiltersByStatus()
 
+	/**
+	 * @spec openspec/specs/mdm-quality-api/spec.md#scenario-pagination
+	 */
 	public function testLowestQualityPaginates(): void {
 		$this->stubQualityAnnotation([]);
 
@@ -381,5 +419,7 @@ class QualityStatisticsServiceTest extends TestCase {
 		$this->assertCount(1, $page2['items']);
 		$this->assertSame(3, $page1['total']);
 		$this->assertSame(3, $page2['total']);
+		$this->assertSame([0.1, 0.2], array_column($page1['items'], 'qualityScore'));
+		$this->assertSame([0.3], array_column($page2['items'], 'qualityScore'), 'the second page holds the rest');
 	}//end testLowestQualityPaginates()
 }//end class

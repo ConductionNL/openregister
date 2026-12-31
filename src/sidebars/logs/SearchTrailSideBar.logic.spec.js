@@ -1,4 +1,4 @@
-/**
+/*!
  * The search trail sidebar's logic: loading and showing statistics, the
  * filters it sends to the store, the route query it writes and reads, and the
  * labels of complexity, scope and browser rows. Methods run against a plain
@@ -8,6 +8,7 @@
  * @license EUPL-1.2
  * @copyright 2026 Conduction B.V.
  */
+
 import SearchTrailSideBar from './SearchTrailSideBar.vue'
 
 jest.mock('../../store/store.js', () => ({
@@ -188,6 +189,41 @@ describe('SearchTrailSideBar statistics', () => {
 		expect(vm.getBrowserName({ browser_info: { browser: 'Edge' } })).toBe('Edge')
 		expect(vm.getBrowserName({ user_agent: 'curl/8' })).toBe('curl/8')
 		expect(vm.getBrowserName({})).toBe('Unknown Browser')
+	})
+})
+
+describe('SearchTrailSideBar analytics scenarios', () => {
+	it('computes the complexity percentage against the bucket total and never divides by zero', () => {
+		const vm = sidebar({ queryComplexity: { simple: 3, medium: 1, complex: 0 } })
+		expect(vm.getComplexityPercentage('simple')).toBe(75)
+		vm.queryComplexity = { simple: 0, medium: 0, complex: 0 }
+		expect(vm.getComplexityPercentage('simple')).toBe(0)
+	})
+
+	it('degrades a failing statistics loader to zero defaults without throwing', async () => {
+		searchTrailStore.getStatistics.mockRejectedValue(new Error('down'))
+		const vm = sidebar({
+			totalSearchTrails: 9,
+			successRate: 80,
+			queryComplexity: { simple: 4, medium: 3, complex: 2 },
+		})
+		await expect(vm.loadStatistics()).resolves.toBeUndefined()
+		expect(vm.totalSearchTrails).toBe(0)
+		expect(vm.successRate).toBe(0)
+		expect(vm.uniqueUsers).toBe(0)
+		expect(vm.queryComplexity).toEqual({ simple: 0, medium: 0, complex: 0 })
+	})
+
+	it('reloads activity for the selected period and mirrors it in the route query', async () => {
+		searchTrailStore.getActivity.mockResolvedValue([{ label: 'Dec', count: 3 }])
+		const vm = sidebar()
+		vm.selectedActivityPeriod = vm.activityPeriodOptions.find(
+			(o) => o.value === 'monthly',
+		)
+		await vm.loadActivityData()
+		expect(searchTrailStore.getActivity).toHaveBeenCalledWith('monthly')
+		expect(vm.currentActivityData).toEqual([{ label: 'Dec', count: 3 }])
+		expect(vm.updateRouteQueryFromState).toHaveBeenCalledTimes(1)
 	})
 })
 

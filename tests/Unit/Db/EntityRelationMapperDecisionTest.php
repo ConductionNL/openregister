@@ -25,17 +25,21 @@ namespace OCA\OpenRegister\Tests\Unit\Db;
 use InvalidArgumentException;
 use OCA\OpenRegister\Db\AuditTrailMapperInterface;
 use OCA\OpenRegister\Db\EntityRelation;
+use OCA\OpenRegister\Db\EntityRelationDecisionRules;
+use OCA\OpenRegister\Db\EntityRelationDecisionNotices;
 use OCA\OpenRegister\Db\EntityRelationMapper;
 use OCA\OpenRegister\Kernel\Contracts\EntityEventsInterface;
 use OCP\IDBConnection;
 use OCP\IUserSession;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 use ReflectionMethod;
 
-/**
- * @covers \OCA\OpenRegister\Db\EntityRelationMapper
- */
+#[CoversClass(\OCA\OpenRegister\Db\EntityRelationMapper::class)]
+#[UsesClass(\OCA\OpenRegister\Db\EntityRelationDecisionNotices::class)]
+#[UsesClass(\OCA\OpenRegister\Db\EntityRelationDecisionRules::class)]
 class EntityRelationMapperDecisionTest extends TestCase {
 
 	/**
@@ -44,14 +48,15 @@ class EntityRelationMapperDecisionTest extends TestCase {
 	 * @return void
 	 */
 	public function testTheDecisionVocabularyRoundTrips(): void {
-		$skipOf     = new ReflectionMethod(EntityRelationMapper::class, 'skipOf');
-		$decisionOf = new ReflectionMethod(EntityRelationMapper::class, 'decisionOf');
+		$skipOf     = new ReflectionMethod(EntityRelationDecisionRules::class, 'skipOf');
+		$decisionOf = new ReflectionMethod(EntityRelationDecisionRules::class, 'decisionOf');
+		$rules      = new EntityRelationDecisionRules();
 
-		$this->assertTrue($skipOf->invoke(null, EntityRelation::DECISION_RELEASE));
-		$this->assertFalse($skipOf->invoke(null, EntityRelation::DECISION_REDACT));
-		$this->assertNull($skipOf->invoke(null, 'undecided'));
-		$this->assertSame(EntityRelation::DECISION_RELEASE, $decisionOf->invoke(null, true));
-		$this->assertSame(EntityRelation::DECISION_REDACT, $decisionOf->invoke(null, false));
+		$this->assertTrue($skipOf->invoke($rules, EntityRelation::DECISION_RELEASE));
+		$this->assertFalse($skipOf->invoke($rules, EntityRelation::DECISION_REDACT));
+		$this->assertNull($skipOf->invoke($rules, 'undecided'));
+		$this->assertSame(EntityRelation::DECISION_RELEASE, $decisionOf->invoke($rules, true));
+		$this->assertSame(EntityRelation::DECISION_REDACT, $decisionOf->invoke($rules, false));
 	}//end testTheDecisionVocabularyRoundTrips()
 
 	/**
@@ -64,9 +69,8 @@ class EntityRelationMapperDecisionTest extends TestCase {
 		$db->expects($this->never())->method('getQueryBuilder');
 		$mapper = new EntityRelationMapper(
 			$db,
-			$this->createMock(AuditTrailMapperInterface::class),
+			new EntityRelationDecisionNotices($this->createMock(AuditTrailMapperInterface::class), $this->createMock(EntityEventsInterface::class)),
 			$this->createMock(IUserSession::class),
-			$this->createMock(EntityEventsInterface::class),
 			$this->createMock(LoggerInterface::class)
 		);
 

@@ -28,19 +28,20 @@ use OCA\OpenRegister\Service\Object\DeletionAttribution;
 use OCA\OpenRegister\Service\Object\DeletionTarget;
 use OCP\IUser;
 use OCP\IUserSession;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 use RuntimeException;
 
 /**
  * The deleted metadata and the acting user, with and without a session user, organisation or window service.
- *
- * @covers \OCA\OpenRegister\Service\Object\DeletionAttribution
- * @uses \OCA\OpenRegister\Service\Object\DeletionTarget
- * @uses \OCA\OpenRegister\Service\WritePhaseProbe
- * @uses \OCA\OpenRegister\Db\ObjectEntity
- * @uses \OCA\OpenRegister\Db\Schema
  */
+#[CoversClass(\OCA\OpenRegister\Service\Object\DeletionAttribution::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Object\DeletionTarget::class)]
+#[UsesClass(\OCA\OpenRegister\Service\WritePhaseProbe::class)]
+#[UsesClass(\OCA\OpenRegister\Db\ObjectEntity::class)]
+#[UsesClass(\OCA\OpenRegister\Db\Schema::class)]
 final class DeletionAttributionTest extends TestCase {
 
 	/**
@@ -168,6 +169,8 @@ final class DeletionAttributionTest extends TestCase {
 	 * The acting user is the session user with the organisation, or system with none.
 	 *
 	 * @return void
+	 *
+	 * @spec openspec/specs/deletion-audit-trail/spec.md#scenario-api-consumer-context-via-jwt
 	 */
 	public function testTheActingUser(): void {
 		$this->assertSame(['alice', 'org-1'], $this->attribution(uid: 'alice', org: 'org-1')->actingUser());

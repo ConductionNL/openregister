@@ -15,7 +15,7 @@
  * SPDX-License-Identifier: EUPL-1.2
  * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
  *
- * @spec openspec/changes/store-through-federated-config
+ * @spec openspec/specs/apphost-store-plane/spec.md
  */
 
 declare(strict_types=1);
@@ -31,7 +31,7 @@ use RuntimeException;
  * GitHub API path, so a caller-supplied value can never reach another
  * endpoint or another host.
  *
- * @spec openspec/changes/store-through-federated-config
+ * @spec openspec/specs/apphost-store-plane/spec.md
  */
 final class GitHubRepoRead {
 
@@ -48,18 +48,16 @@ final class GitHubRepoRead {
 	/**
 	 * Constructor.
 	 *
-	 * @param string         $owner        The repository owner.
-	 * @param string         $name         The repository name.
-	 * @param string|null    $ref          The ref, or null for the default branch.
-	 * @param string|null    $credentialId The broker credential, or null for an anonymous read.
-	 * @param BrokerIdentity $identity     Who a brokered read is made for.
+	 * @param string           $owner  The repository owner.
+	 * @param string           $name   The repository name.
+	 * @param string|null      $ref    The ref, or null for the default branch.
+	 * @param GitHubReadAccess $access The broker credential (null for an anonymous read) and who a brokered read is made for.
 	 */
 	private function __construct(
 		public readonly string $owner,
 		public readonly string $name,
 		public readonly ?string $ref,
-		public readonly ?string $credentialId,
-		public readonly BrokerIdentity $identity,
+		public readonly GitHubReadAccess $access,
 	) {
 	}//end __construct()
 
@@ -75,7 +73,7 @@ final class GitHubRepoRead {
 	 *
 	 * @throws RuntimeException When the repository or the ref is not a safe GitHub coordinate.
 	 *
-	 * @spec openspec/changes/store-through-federated-config
+	 * @spec openspec/specs/apphost-store-plane/spec.md
 	 */
 	public static function of(string $repo, ?string $ref = null, ?string $credentialId = null, ?BrokerIdentity $identity = null): self {
 		[$owner, $name] = self::ownerAndName(repo: $repo);
@@ -84,8 +82,7 @@ final class GitHubRepoRead {
 			owner: $owner,
 			name: $name,
 			ref: self::safeRefOrNull(ref: $ref),
-			credentialId: self::trimmedOrNull(value: $credentialId),
-			identity: ($identity ?? BrokerIdentity::of())
+			access: GitHubReadAccess::of(credentialId: self::trimmedOrNull(value: $credentialId), identity: $identity)
 		);
 	}//end of()
 
@@ -172,7 +169,7 @@ final class GitHubRepoRead {
 	 *
 	 * @return string
 	 *
-	 * @spec openspec/changes/store-through-federated-config
+	 * @spec openspec/specs/apphost-store-plane/spec.md
 	 */
 	public function apiPath(): string {
 		return '/repos/' . $this->owner . '/' . $this->name;
@@ -183,7 +180,7 @@ final class GitHubRepoRead {
 	 *
 	 * @return string
 	 *
-	 * @spec openspec/changes/store-through-federated-config
+	 * @spec openspec/specs/apphost-store-plane/spec.md
 	 */
 	public function treeRef(): string {
 		return ($this->ref ?? 'HEAD');

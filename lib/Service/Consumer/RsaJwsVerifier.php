@@ -15,7 +15,7 @@
  *
  * @link https://OpenRegister.app
  *
- * @spec openspec/changes/authorization-service-public-hardened/specs/auth-system/spec.md
+ * @spec openspec/specs/auth-system/spec.md
  */
 
 declare(strict_types=1);
@@ -34,7 +34,7 @@ use Throwable;
  * Only the pinned algorithm is loaded into the verifier, so the token's
  * header cannot select another one.
  *
- * @spec openspec/changes/authorization-service-public-hardened/specs/auth-system/spec.md
+ * @spec openspec/specs/auth-system/spec.md
  */
 class RsaJwsVerifier {
 
@@ -46,7 +46,7 @@ class RsaJwsVerifier {
 	 *
 	 * @return bool True when the signature is valid; false for anything else, including a key that is not RSA.
 	 *
-	 * @spec openspec/changes/authorization-service-public-hardened/specs/auth-system/spec.md
+	 * @spec openspec/specs/auth-system/spec.md
 	 */
 	public function verify(string $token, JwsKey $key): bool {
 		$verifierAlgorithm = (new RsaSignatureAlgorithms())->named(algorithm: $key->algorithm);

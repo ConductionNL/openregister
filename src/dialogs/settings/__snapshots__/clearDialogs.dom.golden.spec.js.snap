@@ -1,14 +1,14 @@
 // Jest Snapshot v1, https://goo.gl/fbAQLP
 
 exports[`clear dialog audit renders with clearing false 1`] = `
-"<x-ncdialog name="t:Clear audit trails" size="small" noclose="false" class="cn-dialog cn-dialog--shell" open="true">
+"<x-ncdialog name="t:Clear audit trails" size="small" noclose="false" class="cn-dialog cn-dialog--shell cn-dialog--no-footer" open="true">
   <slot-default>
     <div class="cn-dialog__head" data-testid="cn-dialog-head">
       <div class="cn-dialog-header" data-testid="cn-dialog-header">
         <div class="cn-dialog-header__text">
           <h2 id="cn-dialog-title-1" class="cn-dialog-header__title" data-testid="cn-dialog-title">t:Clear audit trails</h2>
         </div>
-        <x-ncbutton class="cn-dialog-header__close" variant="tertiary" aria-label="t:Close" disabled="false" data-testid="cn-dialog-close">
+        <x-ncbutton class="cn-dialog-header__close cn-dialog-header__close--quiet" variant="tertiary" aria-label="t:Close" disabled="false" data-testid="cn-dialog-close">
           <slot-icon>
             <x-close size="20"></x-close>
           </slot-icon>
@@ -36,14 +36,14 @@ exports[`clear dialog audit renders with clearing false 1`] = `
 `;
 
 exports[`clear dialog audit renders with clearing true 1`] = `
-"<x-ncdialog name="t:Clear audit trails" size="small" noclose="false" class="cn-dialog cn-dialog--shell" open="true">
+"<x-ncdialog name="t:Clear audit trails" size="small" noclose="false" class="cn-dialog cn-dialog--shell cn-dialog--no-footer" open="true">
   <slot-default>
     <div class="cn-dialog__head" data-testid="cn-dialog-head">
       <div class="cn-dialog-header" data-testid="cn-dialog-header">
         <div class="cn-dialog-header__text">
           <h2 id="cn-dialog-title-2" class="cn-dialog-header__title" data-testid="cn-dialog-title">t:Clear audit trails</h2>
         </div>
-        <x-ncbutton class="cn-dialog-header__close" variant="tertiary" aria-label="t:Close" disabled="false" data-testid="cn-dialog-close">
+        <x-ncbutton class="cn-dialog-header__close cn-dialog-header__close--quiet" variant="tertiary" aria-label="t:Close" disabled="false" data-testid="cn-dialog-close">
           <slot-icon>
             <x-close size="20"></x-close>
           </slot-icon>
@@ -71,14 +71,14 @@ exports[`clear dialog audit renders with clearing true 1`] = `
 `;
 
 exports[`clear dialog blob renders with clearing false 1`] = `
-"<x-ncdialog name="t:Clear blob storage objects" size="small" noclose="false" class="cn-dialog cn-dialog--shell" open="true">
+"<x-ncdialog name="t:Clear blob storage objects" size="small" noclose="false" class="cn-dialog cn-dialog--shell cn-dialog--no-footer" open="true">
   <slot-default>
     <div class="cn-dialog__head" data-testid="cn-dialog-head">
       <div class="cn-dialog-header" data-testid="cn-dialog-header">
         <div class="cn-dialog-header__text">
           <h2 id="cn-dialog-title-4" class="cn-dialog-header__title" data-testid="cn-dialog-title">t:Clear blob storage objects</h2>
         </div>
-        <x-ncbutton class="cn-dialog-header__close" variant="tertiary" aria-label="t:Close" disabled="false" data-testid="cn-dialog-close">
+        <x-ncbutton class="cn-dialog-header__close cn-dialog-header__close--quiet" variant="tertiary" aria-label="t:Close" disabled="false" data-testid="cn-dialog-close">
           <slot-icon>
             <x-close size="20"></x-close>
           </slot-icon>
@@ -107,14 +107,14 @@ exports[`clear dialog blob renders with clearing false 1`] = `
 `;
 
 exports[`clear dialog blob renders with clearing true 1`] = `
-"<x-ncdialog name="t:Clear blob storage objects" size="small" noclose="false" class="cn-dialog cn-dialog--shell" open="true">
+"<x-ncdialog name="t:Clear blob storage objects" size="small" noclose="false" class="cn-dialog cn-dialog--shell cn-dialog--no-footer" open="true">
   <slot-default>
     <div class="cn-dialog__head" data-testid="cn-dialog-head">
       <div class="cn-dialog-header" data-testid="cn-dialog-header">
         <div class="cn-dialog-header__text">
           <h2 id="cn-dialog-title-5" class="cn-dialog-header__title" data-testid="cn-dialog-title">t:Clear blob storage objects</h2>
         </div>
-        <x-ncbutton class="cn-dialog-header__close" variant="tertiary" aria-label="t:Close" disabled="false" data-testid="cn-dialog-close">
+        <x-ncbutton class="cn-dialog-header__close cn-dialog-header__close--quiet" variant="tertiary" aria-label="t:Close" disabled="false" data-testid="cn-dialog-close">
           <slot-icon>
             <x-close size="20"></x-close>
           </slot-icon>
@@ -143,14 +143,14 @@ exports[`clear dialog blob renders with clearing true 1`] = `
 `;
 
 exports[`clear dialog search renders with clearing false 1`] = `
-"<x-ncdialog name="t:Clear search trails" size="small" noclose="false" class="cn-dialog cn-dialog--shell" open="true">
+"<x-ncdialog name="t:Clear search trails" size="small" noclose="false" class="cn-dialog cn-dialog--shell cn-dialog--no-footer" open="true">
   <slot-default>
     <div class="cn-dialog__head" data-testid="cn-dialog-head">
       <div class="cn-dialog-header" data-testid="cn-dialog-header">
         <div class="cn-dialog-header__text">
           <h2 id="cn-dialog-title-7" class="cn-dialog-header__title" data-testid="cn-dialog-title">t:Clear search trails</h2>
         </div>
-        <x-ncbutton class="cn-dialog-header__close" variant="tertiary" aria-label="t:Close" disabled="false" data-testid="cn-dialog-close">
+        <x-ncbutton class="cn-dialog-header__close cn-dialog-header__close--quiet" variant="tertiary" aria-label="t:Close" disabled="false" data-testid="cn-dialog-close">
           <slot-icon>
             <x-close size="20"></x-close>
           </slot-icon>
@@ -178,14 +178,14 @@ exports[`clear dialog search renders with clearing false 1`] = `
 `;
 
 exports[`clear dialog search renders with clearing true 1`] = `
-"<x-ncdialog name="t:Clear search trails" size="small" noclose="false" class="cn-dialog cn-dialog--shell" open="true">
+"<x-ncdialog name="t:Clear search trails" size="small" noclose="false" class="cn-dialog cn-dialog--shell cn-dialog--no-footer" open="true">
   <slot-default>
     <div class="cn-dialog__head" data-testid="cn-dialog-head">
       <div class="cn-dialog-header" data-testid="cn-dialog-header">
         <div class="cn-dialog-header__text">
           <h2 id="cn-dialog-title-8" class="cn-dialog-header__title" data-testid="cn-dialog-title">t:Clear search trails</h2>
         </div>
-        <x-ncbutton class="cn-dialog-header__close" variant="tertiary" aria-label="t:Close" disabled="false" data-testid="cn-dialog-close">
+        <x-ncbutton class="cn-dialog-header__close cn-dialog-header__close--quiet" variant="tertiary" aria-label="t:Close" disabled="false" data-testid="cn-dialog-close">
           <slot-icon>
             <x-close size="20"></x-close>
           </slot-icon>

@@ -12,7 +12,7 @@
  *
  * @link https://conduction.nl
  *
- * @spec openspec/changes/portable-flows/specs/flow-portability/spec.md
+ * @spec openspec/specs/flow-portability/spec.md
  */
 
 declare(strict_types=1);
@@ -24,11 +24,8 @@ use OCA\OpenRegister\Db\Flow;
 use OCA\OpenRegister\Db\Flow\FlowSelection;
 use OCA\OpenRegister\Db\FlowMapperInterface;
 use OCA\OpenRegister\Db\FlowVersion;
-use OCA\OpenRegister\Service\Flow\FlowIdentity;
 use OCA\OpenRegister\Service\Flow\FlowImportDrafts;
-use OCA\OpenRegister\Service\Flow\FlowImportMatcher;
 use OCA\OpenRegister\Service\Flow\FlowPortability;
-use OCA\OpenRegister\Service\Flow\FlowReferences;
 use OCA\OpenRegister\Service\Flow\FlowPortableDocument;
 use OCA\OpenRegister\Service\Flow\FlowService;
 use OCA\OpenRegister\Service\Flow\FlowVersionServiceInterface;
@@ -127,10 +124,9 @@ class FlowPortabilityTest extends TestCase {
 	private function portability(?IDBConnection $db=null): FlowPortability {
 		return new FlowPortability(
 			flows: $this->flows,
-			drafts: new FlowImportDrafts(versions: $this->versions, db: ($db ?? $this->createMock(originalClassName: IDBConnection::class))),
-			matcher: new FlowImportMatcher(flows: $this->flows, identity: new FlowIdentity(mapper: $this->mapper)),
-			logger: new NullLogger(),
-			references: new FlowReferences(mapper: $this->mapper)
+			drafts: new FlowImportDrafts(versions: $this->versions, db: ($db ?? $this->createMock(type: IDBConnection::class))),
+			mapper: $this->mapper,
+			logger: new NullLogger()
 		);
 	}//end portability()
 
@@ -427,7 +423,7 @@ class FlowPortabilityTest extends TestCase {
 		$this->versions->method('versionsOf')->willReturn([]);
 		$this->versions->expects($this->once())->method('createDraft')->with($stored);
 		$this->flows->method('save')->willThrowException(new RuntimeException('runAs is required'));
-		$db = $this->createMock(originalClassName: IDBConnection::class);
+		$db = $this->createMock(type: IDBConnection::class);
 		$db->expects($this->once())->method('beginTransaction');
 		$db->expects($this->never())->method('commit');
 		$db->expects($this->once())->method('rollBack');
@@ -440,6 +436,47 @@ class FlowPortabilityTest extends TestCase {
 	}//end testARefusedSaveRollsItsNewDraftBack()
 
 	/**
+	 * One flow's refused save fails that flow alone: its draft is rolled back and the package's other flows still import.
+	 *
+	 * @spec openspec/changes/flow-import-hygiene/specs/flow-import-hygiene/spec.md#scenario-a-refused-save-rolls-its-new-draft-back
+	 *
+	 * @return void
+	 */
+	public function testARefusedSaveFailsOnlyThatFlowAndTheRestStillImport(): void {
+		$first = $this->stored();
+		$second = $this->stored(uuid: '22222222-2222-4222-8222-222222222222');
+		$entryFirst = self::exported(flow: $first);
+		$entryFirst['nodes'][1]['config']['mapping'] = 'issue-v2';
+		$entrySecond = self::exported(flow: $second);
+		$entrySecond['nodes'][1]['config']['mapping'] = 'issue-v2';
+		$this->versions->method('versionsOf')->willReturn([]);
+		$this->versions->expects($this->exactly(2))->method('createDraft');
+		$calls = 0;
+		$this->flows->method('save')->willReturnCallback(
+			static function (array $data, ?string $uuid=null) use (&$calls, $second): Flow {
+				$calls++;
+				if ($calls === 1) {
+					throw new RuntimeException('runAs is required');
+				}
+
+				return $second;
+			}
+		);
+		$db = $this->createMock(type: IDBConnection::class);
+		$db->expects($this->exactly(2))->method('beginTransaction');
+		$db->expects($this->once())->method('commit');
+		$db->expects($this->once())->method('rollBack');
+
+		$report = $this->portability(db: $db)->import(document: [$entryFirst, $entrySecond]);
+
+		$this->assertSame(expected: FlowPortability::ACTION_FAILED, actual: $report['flows'][0]['action']);
+		$this->assertSame(expected: 'runAs is required', actual: $report['flows'][0]['message']);
+		$this->assertSame(expected: FlowPortability::ACTION_UPDATE, actual: $report['flows'][1]['action']);
+		$this->assertSame(expected: 1, actual: $report['summary'][FlowPortability::ACTION_FAILED]);
+		$this->assertSame(expected: 1, actual: $report['summary'][FlowPortability::ACTION_UPDATE]);
+	}//end testARefusedSaveFailsOnlyThatFlowAndTheRestStillImport()
+
+	/**
 	 * A new draft and its graph write commit together.
 	 *
 	 * @return void
@@ -450,7 +487,7 @@ class FlowPortabilityTest extends TestCase {
 		$entry['nodes'][1]['config']['mapping'] = 'issue-v2';
 		$this->versions->method('versionsOf')->willReturn([]);
 		$this->flows->method('save')->willReturn($stored);
-		$db = $this->createMock(originalClassName: IDBConnection::class);
+		$db = $this->createMock(type: IDBConnection::class);
 		$db->expects($this->once())->method('beginTransaction');
 		$db->expects($this->once())->method('commit');
 		$db->expects($this->never())->method('rollBack');

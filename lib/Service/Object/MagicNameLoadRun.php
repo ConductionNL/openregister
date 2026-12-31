@@ -20,6 +20,8 @@
 
 namespace OCA\OpenRegister\Service\Object;
 
+use OCA\OpenRegister\Db\Register;
+
 /**
  * The UUIDs asked, the schemas of the registers walked, and the names found so far.
  *
@@ -54,4 +56,34 @@ final class MagicNameLoadRun {
 		public readonly array $uuidList,
 	) {
 	}//end __construct()
+
+	/**
+	 * The UUIDs asked that have no name yet, in the order they were asked.
+	 *
+	 * @return string[] The UUIDs still open.
+	 *
+	 * @spec openspec/specs/object-lifecycle/spec.md
+	 */
+	public function remainingUuids(): array {
+		return array_values(array_diff($this->uuidList, array_keys($this->results)));
+	}//end remainingUuids()
+
+	/**
+	 * The name query on one schema's magic table in a register, for the UUIDs still open.
+	 *
+	 * @param Register   $register The register.
+	 * @param int|string $schemaId The schema id, as the register lists it.
+	 *
+	 * @return NameTableQuery The query.
+	 *
+	 * @spec openspec/specs/object-lifecycle/spec.md
+	 */
+	public function tableQuery(Register $register, int|string $schemaId): NameTableQuery {
+		$table = new MagicNameTable(registerId: $register->getId(), schemaId: $schemaId);
+		return new NameTableQuery(
+			tableName: $table->tableName(),
+			uuids: $this->remainingUuids(),
+			source: ObjectNameSource::of(register: $table->registerId, schema: $table->schemaId)
+		);
+	}//end tableQuery()
 }//end class

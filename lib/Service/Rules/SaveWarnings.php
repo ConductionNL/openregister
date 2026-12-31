@@ -17,7 +17,7 @@
  *
  * @link https://OpenRegister.app
  *
- * @spec openspec/changes/rules-compose-read-transitions-and-time/specs/object-lifecycle/spec.md
+ * @spec openspec/specs/object-lifecycle/spec.md
  */
 
 declare(strict_types=1);
@@ -33,7 +33,7 @@ use OCA\OpenRegister\Kernel\Contracts\SaveWarningsInterface;
  * and nothing drains the collector there, so it keeps the first
  * {@see self::LIMIT} warnings and drops the rest instead of growing without end.
  *
- * @spec openspec/changes/rules-compose-read-transitions-and-time/specs/object-lifecycle/spec.md
+ * @spec openspec/specs/object-lifecycle/spec.md
  */
 final class SaveWarnings implements SaveWarningsInterface {
 
@@ -57,7 +57,7 @@ final class SaveWarnings implements SaveWarningsInterface {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/rules-compose-read-transitions-and-time/specs/object-lifecycle/spec.md
+	 * @spec openspec/specs/object-lifecycle/spec.md
 	 */
 	#[\Override]
 	public function add(?string $object, array $warning): void {
@@ -73,7 +73,7 @@ final class SaveWarnings implements SaveWarningsInterface {
 	 *
 	 * @return array<int, array<string, mixed>> The warnings, in the order they were raised, each naming its object.
 	 *
-	 * @spec openspec/changes/rules-compose-read-transitions-and-time/specs/object-lifecycle/spec.md
+	 * @spec openspec/specs/object-lifecycle/spec.md
 	 */
 	#[\Override]
 	public function drain(): array {

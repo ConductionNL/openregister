@@ -25,14 +25,14 @@ declare(strict_types=1);
 namespace OCA\OpenRegister\Tests\Unit\Db\MagicMapper;
 
 use OCA\OpenRegister\Db\MagicMapper\IdentifierFilterLift;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 
 /**
  * An undeclared `id`/`uuid` key moves into `@self.uuid`; a declared property,
  * an explicit `@self.uuid` and other filters are left alone.
- *
- * @covers \OCA\OpenRegister\Db\MagicMapper\IdentifierFilterLift
  */
+#[CoversClass(\OCA\OpenRegister\Db\MagicMapper\IdentifierFilterLift::class)]
 class IdentifierFilterLiftTest extends TestCase {
 
 	private const UUID = 'ee02000a-0000-4000-8000-000000000525';

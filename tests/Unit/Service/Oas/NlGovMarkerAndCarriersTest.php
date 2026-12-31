@@ -33,18 +33,19 @@ use OCA\OpenRegister\Service\Oas\NlGovRuleCatalogue;
 use OCA\OpenRegister\Service\Oas\OasIssue;
 use OCA\OpenRegister\Service\Oas\OasValidationReport;
 use OCA\OpenRegister\Service\RegisterImportDocument;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 
 /**
  * NlGovMarker::forReport, FlowNodeHop::logEntry and RegisterImportDocument.
- *
- * @covers \OCA\OpenRegister\Service\Oas\NlGovMarker
- * @covers \OCA\OpenRegister\Service\Flow\FlowNodeHop
- * @covers \OCA\OpenRegister\Service\RegisterImportDocument
- * @uses   \OCA\OpenRegister\Service\Oas\NlGovRuleCatalogue
- * @uses   \OCA\OpenRegister\Service\Oas\OasIssue
- * @uses   \OCA\OpenRegister\Service\Oas\OasValidationReport
  */
+#[CoversClass(\OCA\OpenRegister\Service\Oas\NlGovMarker::class)]
+#[CoversClass(\OCA\OpenRegister\Service\Flow\FlowNodeHop::class)]
+#[CoversClass(\OCA\OpenRegister\Service\RegisterImportDocument::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Oas\NlGovRuleCatalogue::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Oas\OasIssue::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Oas\OasValidationReport::class)]
 class NlGovMarkerAndCarriersTest extends TestCase {
 
 	private static function ruleIds(string $kind): array {

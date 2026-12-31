@@ -264,13 +264,25 @@ class SchemaTableMigrator {
 				array_keys($this->tables->buildTableColumnsFromSchema(schema: $transient))
 			);
 		} catch (Throwable $e) {
-			$this->logger->warning(
-				message: '[SharedSchemaDedupe] Could not predict columns: ' . $e->getMessage(),
-				context: ['file' => __FILE__, 'line' => __LINE__],
-			);
-			return [];
+			return $this->noColumnPrediction(failure: $e);
 		}
 	}//end columnsForDefinition()
+
+	/**
+	 * Log that the column builder refused a definition, and predict no columns.
+	 *
+	 * @param Throwable $failure Why the builder refused.
+	 *
+	 * @return string[] An empty list.
+	 */
+	private function noColumnPrediction(Throwable $failure): array {
+		$this->logger->warning(
+			message: '[SharedSchemaDedupe] Could not predict columns: ' . $failure->getMessage(),
+			context: ['file' => __FILE__, 'line' => __LINE__],
+		);
+
+		return [];
+	}//end noColumnPrediction()
 
 	/**
 	 * Count the rows in a bare magic table.
@@ -518,6 +530,17 @@ class SchemaTableMigrator {
 	 * @return bool True when it exists.
 	 */
 	private function tableExists(string $table): bool {
+		return $this->tables->sqliteTableExists(fullTableName: $table) ?? $this->informationSchemaHasTable(table: $table);
+	}//end tableExists()
+
+	/**
+	 * Ask information_schema whether a fully qualified table exists; a failed query counts as absent.
+	 *
+	 * @param string $table The fully qualified table name.
+	 *
+	 * @return bool True when it exists.
+	 */
+	private function informationSchemaHasTable(string $table): bool {
 		try {
 			$stmt = $this->db->prepare(
 				'SELECT 1 FROM information_schema.tables WHERE table_name = ? AND table_schema = ' . $this->currentSchemaFunction() . ' LIMIT 1'
@@ -528,7 +551,7 @@ class SchemaTableMigrator {
 			unset($e);
 			return false;
 		}
-	}//end tableExists()
+	}//end informationSchemaHasTable()
 
 	/**
 	 * The SQL function that names the instance's own database, to keep a catalogue query inside it.

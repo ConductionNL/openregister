@@ -17,7 +17,7 @@
  *
  * @link https://OpenRegister.app
  *
- * @spec openspec/changes/flow-calendar-and-webhook-triggers
+ * @spec openspec/specs/flow-engine/spec.md
  */
 
 declare(strict_types=1);

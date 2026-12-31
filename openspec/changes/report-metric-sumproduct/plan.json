@@ -1,0 +1,5 @@
+{
+    "change": "report-metric-sumproduct",
+    "tracking_issue": 17302,
+    "feature_branch": "feature/17302/report-metric-sumproduct"
+}
