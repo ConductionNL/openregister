@@ -57,9 +57,7 @@ use ReflectionMethod;
 // phpcs:disable PEAR.Commenting.FunctionComment.Missing -- arrange/act/assert PHPUnit conventions.
 // phpcs:disable CustomSniffs.Functions.NamedParameters.RequireNamedParameters -- PHPUnit positional assertions.
 
-/**
- * @coversDefaultClass \OCA\OpenRegister\Notifications\Service\Notification\AnnotationNotificationDispatcher
- */
+#[\PHPUnit\Framework\Attributes\CoversClass(\OCA\OpenRegister\Notifications\Service\Notification\AnnotationNotificationDispatcher::class)]
 #[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Notifications\Service\Notification\RuleFiring::class)]
 class AnnotationNotificationDispatcherSmsChannelTest extends TestCase {
 	/**

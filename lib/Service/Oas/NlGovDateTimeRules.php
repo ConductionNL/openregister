@@ -215,21 +215,34 @@ final class NlGovDateTimeRules {
 			return;
 		}
 
+		['ruleId' => $ruleId, 'message' => $message] = self::valueFinding(format: $format, value: $value);
+		$this->findings->add(ruleId: $ruleId, path: $path, message: $message);
+	}//end checkValue()
+
+	/**
+	 * The rule and message for a value that does not match its RFC 3339 format.
+	 *
+	 * A date that carries a time portion has a rule of its own; any other
+	 * mismatch is a plain format finding.
+	 *
+	 * @param string $format The format.
+	 * @param string $value  The value that does not match it.
+	 *
+	 * @return array{ruleId: string, message: string} The finding's rule id and message.
+	 */
+	private static function valueFinding(string $format, string $value): array {
 		if ($format === 'date' && preg_match('/^\d{4}-\d{2}-\d{2}[Tt ]/', $value) === 1) {
-			$this->findings->add(
-				ruleId: '/core/date-time/date-omit-time-portion',
-				path: $path,
-				message: sprintf('The date "%s" carries a time portion.', $value)
-			);
-			return;
+			return [
+				'ruleId'  => '/core/date-time/date-omit-time-portion',
+				'message' => sprintf('The date "%s" carries a time portion.', $value),
+			];
 		}
 
-		$this->findings->add(
-			ruleId: '/core/date-time/format',
-			path: $path,
-			message: sprintf('The value "%s" is not an RFC 3339 %s.', $value, $format)
-		);
-	}//end checkValue()
+		return [
+			'ruleId'  => '/core/date-time/format',
+			'message' => sprintf('The value "%s" is not an RFC 3339 %s.', $value, $format),
+		];
+	}//end valueFinding()
 
 	/**
 	 * The value when it is an array, else an empty array.

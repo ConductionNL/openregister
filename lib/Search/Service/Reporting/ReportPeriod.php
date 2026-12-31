@@ -177,24 +177,37 @@ final class ReportPeriod {
 			return self::monthsBefore(start: $start, end: $end);
 		}
 
-		$days = ((int)$start->diff($end)->days + 1);
-
-		return new self(
-			from: $start->modify(sprintf('-%d days', $days))->format('Y-m-d'),
-			to: $start->modify('-1 day')->format('Y-m-d')
-		);
+		return self::previousDays(start: $start, end: $end);
 	}//end previousPeriod()
 
 	/**
-	 * The window of as many hours that ends where this hours window starts.
+	 * The same number of hours just before a period of hours.
 	 *
 	 * @return self
 	 */
 	private function previousHours(): self {
 		$start = new DateTimeImmutable((string)$this->fromMoment);
 		$hours = (int)(((new DateTimeImmutable((string)$this->toMoment))->getTimestamp() - $start->getTimestamp()) / 3600);
+
 		return self::lastHours(end: $start, hours: $hours);
 	}//end previousHours()
+
+	/**
+	 * The same number of days just before a period of days.
+	 *
+	 * @param DateTimeImmutable $start The first day of the period.
+	 * @param DateTimeImmutable $end   The last day of the period.
+	 *
+	 * @return self
+	 */
+	private static function previousDays(DateTimeImmutable $start, DateTimeImmutable $end): self {
+		$days = ((int)$start->diff($end)->days + 1);
+
+		return new self(
+			from: $start->modify(sprintf('-%d days', $days))->format('Y-m-d'),
+			to: $start->modify('-1 day')->format('Y-m-d')
+		);
+	}//end previousDays()
 
 	/**
 	 * The same number of whole months, ending the day before a whole-month period starts.
@@ -337,7 +350,8 @@ final class ReportPeriod {
 
 	/**
 	 * A filter map narrowed to this period on a date property; a condition
-	 * already on that property is kept beside it.
+	 * already on that property is kept beside it. A date property of `none`
+	 * leaves the filter map as it is.
 	 *
 	 * @param array<string, mixed> $filter The filter map.
 	 * @param string               $field  The date property.
@@ -347,6 +361,11 @@ final class ReportPeriod {
 	 * @spec openspec/specs/rapportage-bi-export/spec.md#requirement-the-system-must-support-configurable-report-templates
 	 */
 	public function narrow(array $filter, string $field): array {
+		if ($field === ReportDateWindow::NONE) {
+			// A template without a date window counts every object its filters select.
+			return $filter;
+		}
+
 		$existing = ($filter[$field] ?? []);
 		if (is_array($existing) === false) {
 			$existing = ['eq' => $existing];

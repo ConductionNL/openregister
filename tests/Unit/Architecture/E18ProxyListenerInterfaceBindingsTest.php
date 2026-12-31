@@ -24,14 +24,13 @@ namespace OCA\OpenRegister\Tests\Unit\Architecture;
 
 use OCA\OpenRegister\Listener\ListenerClassesInterface;
 use OCA\OpenRegister\Listener\ObjectEventProxyListener;
+use PHPUnit\Framework\Attributes\CoversNothing;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 use RecursiveDirectoryIterator;
 use RecursiveIteratorIterator;
 
-/**
- * @coversNothing
- */
+#[CoversNothing]
 final class E18ProxyListenerInterfaceBindingsTest extends TestCase {
 
 	/**

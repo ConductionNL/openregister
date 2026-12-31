@@ -559,31 +559,41 @@ class ToolGrantResolver {
 	public function waivedConstraintSets(array $grants): array {
 		$sets = [];
 		foreach ($this->sanitizeGrants(grants: $grants) as $grant) {
-			[$stripped, $waived] = ToolGrantCodec::splitWaiver(grant: $grant);
-			if ($waived === false) {
-				continue;
+			$waived = $this->waivedBaseAndConstraints(grant: $grant);
+			if ($waived !== null) {
+				$sets[$waived[0]][] = $waived[1];
 			}
-
-			[$base, $query] = ToolGrantCodec::splitGrantQuery(grant: $stripped);
-			if ($this->isWildcardGrant(grant: $base) === true) {
-				// A waived wildcard would hand the model unattended use of every
-				// id the catalogue happens to contain, including ones added
-				// after the owner wrote the grant. `expandGrant()` already
-				// refuses a CONSTRAINED wildcard for the same reason; a waived
-				// one is the same mistake with a worse blast radius.
-				continue;
-			}
-
-			$parsed = [];
-			if ($query !== null) {
-				$parsed = ToolGrantCodec::parseConstraintSet(query: $query);
-			}
-
-			$sets[$base][] = $parsed;
-		}//end foreach
+		}
 
 		return $sets;
 	}//end waivedConstraintSets()
+
+	/**
+	 * The base and parsed constraints of a waived, non-wildcard grant, or null for any other grant.
+	 *
+	 * @param string $grant One sanitised grant.
+	 *
+	 * @return array{0: string, 1: array}|null The base and its constraints, or null.
+	 *
+	 * @SuppressWarnings(PHPMD.StaticAccess) `ToolGrantCodec` is the stateless owner of the tool-id grammar
+	 *      (structured-tool-grants); there is nothing to inject.
+	 */
+	private function waivedBaseAndConstraints(string $grant): ?array {
+		[$stripped, $waived] = ToolGrantCodec::splitWaiver(grant: $grant);
+		if ($waived === false) {
+			return null;
+		}
+
+		[$base, $query] = ToolGrantCodec::splitGrantQuery(grant: $stripped);
+		// A waived wildcard would hand the model unattended use of every id the catalogue
+		// happens to contain, including ones added after the owner wrote the grant;
+		// `expandGrant()` refuses a CONSTRAINED wildcard for the same reason.
+		if ($this->isWildcardGrant(grant: $base) === true) {
+			return null;
+		}
+
+		return [$base, $this->constraintSetOf(query: $query)];
+	}//end waivedBaseAndConstraints()
 
 	/**
 	 * Whether a specific invocation is covered by a waived grant entry.

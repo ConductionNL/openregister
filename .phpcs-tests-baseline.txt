@@ -70,6 +70,7 @@ tests/Service/ObjectInteractionsIntegrationTest.php
 tests/Service/ObjectServiceIntegrationTest.php
 tests/Service/ObjectsControllerIntegrationTest.php
 tests/Service/OrganisationServiceIntegrationTest.php
+tests/Service/ProcessingActivitiesControllerIntegrationTest.php
 tests/Service/ProductionObservabilityIntegrationTest.php
 tests/Service/RbacOperatorMatchingIntegrationTest.php
 tests/Service/RbacScopeDiscoveryIntegrationTest.php
@@ -95,7 +96,6 @@ tests/Service/TextExtractionWordExtractionTest.php
 tests/Service/UrnCapabilityIntegrationTest.php
 tests/Service/UrnResourceAddressingIntegrationTest.php
 tests/Service/VectorSearchHandlerIntegrationTest.php
-tests/Service/VerwerkingsactiviteitenControllerIntegrationTest.php
 tests/Service/WebhookServiceIntegrationTest.php
 tests/Support/BuildsAuditCursors.php
 tests/Support/BuildsReaderHistory.php
@@ -1888,6 +1888,7 @@ tests/Unit/Db/PollLinkTest.php
 tests/Unit/Db/PortalTaskDeliveryMapperTest.php
 tests/Unit/Db/PortalTaskDeliverySummariseGoldenTest.php
 tests/Unit/Db/PreviewAuditFireMappersMigratedTest.php
+tests/Unit/Db/ProcessingActivityMapperMigratedTest.php
 tests/Unit/Db/ProcessingAndSearchTrailReadsGoldenTest.php
 tests/Unit/Db/ProcessingEntitiesSerialisationGoldenTest.php
 tests/Unit/Db/ProcessingLogMapperFindBySubjectTest.php
@@ -2076,7 +2077,6 @@ tests/Unit/Db/TranslationMapperGoldenTest.php
 tests/Unit/Db/TranslationValuesTest.php
 tests/Unit/Db/UnknownMetadataConditionSaveRefusalTest.php
 tests/Unit/Db/UploadSessionReceivedTest.php
-tests/Unit/Db/VerwerkingsactiviteitMapperMigratedTest.php
 tests/Unit/Db/ViewMapperListQueriesGoldenTest.php
 tests/Unit/Db/ViewMapperListsOnlyReachableViewsTest.php
 tests/Unit/Db/WebhookAccessGoldenTest.php

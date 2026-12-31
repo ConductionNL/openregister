@@ -27,11 +27,11 @@ namespace OCA\OpenRegister\Tests\Unit\Db;
 
 use OCA\OpenRegister\Db\Configuration;
 use OCA\OpenRegister\Db\ManagedByConfigurationTrait;
-use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\CoversTrait;
 use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 
-#[CoversClass(\OCA\OpenRegister\Db\ManagedByConfigurationTrait::class)]
+#[CoversTrait(\OCA\OpenRegister\Db\ManagedByConfigurationTrait::class)]
 #[UsesClass(\OCA\OpenRegister\Db\Configuration::class)]
 class ManagedByConfigurationTraitTest extends TestCase {
 

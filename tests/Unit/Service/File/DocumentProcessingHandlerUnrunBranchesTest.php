@@ -30,6 +30,7 @@ use OCA\OpenRegister\Db\EntityRelationMapper;
 use OCA\OpenRegister\Exception\PdfAnonymisationException;
 use OCA\OpenRegister\Files\Db\AnonymisationLog;
 use OCA\OpenRegister\Files\Service\File\AnonymisationLogWriter;
+use OCA\OpenRegister\Files\Service\File\AnonymisationRunRecord;
 use OCA\OpenRegister\Files\Service\File\DocumentProcessingHandler;
 use OCA\OpenRegister\Files\Service\File\DossierFiles;
 use OCA\OpenRegister\Files\Service\File\DocumentProcessingPlatform;
@@ -469,7 +470,7 @@ class DocumentProcessingHandlerUnrunBranchesTest extends TestCase {
 		);
 
 		(new ReflectionMethod(AnonymisationLogWriter::class, 'setRunRecords'))
-			->invoke($writer, $entity, $profile, null);
+			->invoke($writer, $entity, new AnonymisationRunRecord(fileId: 0, mimeType: '', replacements: 0, profile: $profile));
 	}//end setRunRecords()
 
 	/**
