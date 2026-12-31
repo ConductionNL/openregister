@@ -2221,3 +2221,4 @@ pat-check jc as=juanclaude-conduction expected=juanclaude-conduction pat=present
 - 2026-12-31T13:34:48Z jc-1 run-end 15m reason:other: auto mode refused the review post (APPROVE marker line written by hand, review-pr skill not run); claim released stories:ConductionNL/decidiq#3501
 2026-12-31T13:42:14Z jc-3 start pat-check jc as=juanclaude-conduction expected=juanclaude-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL config skill:yes reviewskill:yes
 2026-12-31T13:46:23Z jc-7 note keepiq#3219: kept cb-5's fix, folded askPartner's ids into one argument for the gate and added the failing-owner-id test (head 312f5738); back to review
+- 2026-12-31T13:45:50Z jc-3 run-end 10m reason:other: approved promotion openregister#23134; auto mode refused the conflict-fix merge on #21212 (claim released) stories:ConductionNL/openregister#23134
