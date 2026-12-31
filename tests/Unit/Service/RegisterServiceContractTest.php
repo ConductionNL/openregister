@@ -26,14 +26,15 @@ use OCA\OpenRegister\Kernel\Contracts\Core\RegisterServiceReaderInterface;
 use OCA\OpenRegister\Kernel\Contracts\Core\RegisterServiceWriterInterface;
 use OCA\OpenRegister\Service\CoreServiceBindings;
 use OCA\OpenRegister\Service\RegisterService;
+use PHPUnit\Framework\Attributes\CoversNothing;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 use ReflectionClass;
 
 /**
- * @coversNothing
- * @uses \OCA\OpenRegister\AppInfo\ClassAliasMap
+ * The register service contracts sit in the Core contracts under both names.
  */
+#[CoversNothing]
 class RegisterServiceContractTest extends TestCase {
 
 	/**
