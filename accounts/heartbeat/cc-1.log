@@ -347,3 +347,5 @@ pat-check cc as=ClaudiaCodeConduction expected=ClaudiaCodeConduction pat=present
 2026-12-31T07:53:33Z cc-1 end ConductionNL/pipelinq#6584 slice PR #6731 (organisation employees read), 5 scenarios checked and noted
 - 2026-12-31T07:53:33Z cc-1 run-end 30m reason:other: no further provable scenario found in the listed specs; progress comments posted stories:ConductionNL/pipelinq#6584
 - 2026-12-31T13:40:00Z cc-1 start pat-check cc as=ClaudiaCodeConduction expected=ClaudiaCodeConduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL config skill:yes reviewskill:yes
+- 2026-12-31T13:44:38Z cc-1 end ConductionNL/shillinq#4961 approved review
+- 2026-12-31T13:50:22Z cc-1 end reviews approved: keepiq#3225,#3224,#3223, humaniq#2007
