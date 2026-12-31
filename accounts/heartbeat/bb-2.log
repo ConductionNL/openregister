@@ -107,3 +107,4 @@ pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=prese
 2026-12-31T14:52:09Z bb-2 start pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL config skill:yes reviewskill:yes
 - 2026-12-31T15:05:43Z bb-2 end ConductionNL/hermiq#2604 coverage slice DryRunPreview in PR hermiq#3260; portaliq#5264 checked, left (needs a UI render stack, many earlier runs stalled)
 - 2026-12-31T15:05:43Z bb-2 run-end 38m reason:other: ended below 45m after one slice and setup time stories:hermiq#2604
+2026-12-31T15:51:27Z bb-2 start pat-check bb as=bobdebouwer-conduction ok config skill:yes reviewskill:yes
