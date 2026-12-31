@@ -4834,55 +4834,46 @@ class SaveObject implements SaveObjectInterface {
 	 * @spec openspec/specs/file-actions/spec.md
 	 */
 	private function bindSelfFolder(ObjectEntity $objectEntity, FolderBind|null $bind): void {
-		// Propagate @self.folder so the access-control check governs the bind
-		// (numeric → access-checked, empty/legacy → auto-create). Without
-		// propagation a user-supplied @self.folder is silently dropped —
-		// defeating the whole `self-folder-access-control` capability.
+		// Without this a user-supplied @self.folder would be dropped silently,
+		// bypassing the self-folder access control.
 		if ($bind === null) {
 			return;
 		}
 
-		$folderValue = $bind->folder;
-
-		// For folder values that are a bare positive integer node id (the
-		// format produced by explicit `@self.folder` writes), require that
-		// the acting user can read the target folder — otherwise reject the
-		// bind with `FolderAccessDeniedException`. We gate on `ctype_digit`
-		// rather than `is_numeric` so floats / scientific-notation / signed
-		// strings (e.g. "42.5", "4e2", "+42") don't slip through and then
-		// get `(int)`-truncated to a *different* node than was validated.
-		// Legacy non-numeric values fall through to the auto-create path.
-		// A payload that echoes the folder the object already has is not a
-		// bind: the stored value was written by OpenRegister and is
-		// re-validated as a managed folder in ensureObjectFolder(). Asking
-		// the caller-supplied question here refused every editor, because a
-		// managed folder sits in the openregister account's home and in
-		// nobody's own mount.
-		$storedFolder = (string)($objectEntity->getFolder() ?? '');
-		$isUnchanged = ($storedFolder !== '' && $storedFolder === $folderValue);
-
-		if (ctype_digit($folderValue) === true && $isUnchanged === false) {
-			// Pass `$currentUser` through so the access check uses the
-			// SAME user identity that the downstream
-			// `createObjectFolderById` check uses on the lazy-init path.
-			// When `$currentUser` is null (HTTP path), both checks fall
-			// back to `IUserSession::getUser()` and agree by default.
-			// When `$currentUser` is non-null (DI / event listener path),
-			// both checks use it explicitly — no chance of one site
-			// passing while another denies because of session vs explicit
-			// user disagreement.
-			$this->folderManagementHandler->assertFolderIsAccessible(
-				check: new FolderAccessCheck(folderId: $folderValue, currentUser: $bind->actingUser, objectEntity: $objectEntity)
-			);
-
-			// Normalise to the canonical integer string so the persisted
-			// value matches the node that was validated (no "42.5" vs "42"
-			// drift in audit / analytics / equality checks).
-			$folderValue = (string)(int)$folderValue;
-		}//end if
-
-		$objectEntity->setFolder($folderValue);
+		$objectEntity->setFolder($this->checkedFolderValue(objectEntity: $objectEntity, bind: $bind));
 	}//end bindSelfFolder()
+
+	/**
+	 * The folder value to store: a new numeric folder id after the acting user's access check, as its canonical
+	 * integer string; anything else as given.
+	 *
+	 * Only a bare positive integer (`ctype_digit`, so "42.5", "4e2" or "+42" cannot be truncated to another node) is
+	 * checked. A value equal to the stored folder is not a bind: OpenRegister wrote it and ensureObjectFolder()
+	 * re-validates it as a managed folder, which sits in nobody's own mount. The acting user is passed on so this
+	 * check and the lazy-init check in createObjectFolderById use the same identity.
+	 *
+	 * @param ObjectEntity $objectEntity The object entity the folder is bound to.
+	 * @param FolderBind   $bind         The requested bind.
+	 *
+	 * @return string The folder value to store.
+	 *
+	 * @throws \OCA\OpenRegister\Exception\FolderAccessDeniedException When the acting user cannot read the folder.
+	 *
+	 * @spec openspec/specs/file-actions/spec.md
+	 */
+	private function checkedFolderValue(ObjectEntity $objectEntity, FolderBind $bind): string {
+		$folderValue  = $bind->folder;
+		$storedFolder = (string)($objectEntity->getFolder() ?? '');
+		if (ctype_digit($folderValue) === false || ($storedFolder !== '' && $storedFolder === $folderValue)) {
+			return $folderValue;
+		}
+
+		$this->folderManagementHandler->assertFolderIsAccessible(
+			check: new FolderAccessCheck(folderId: $folderValue, currentUser: $bind->actingUser, objectEntity: $objectEntity)
+		);
+
+		return (string)(int)$folderValue;
+	}//end checkedFolderValue()
 
 	/**
 	 * Applies @self.geo, the object's geographical metadata.
