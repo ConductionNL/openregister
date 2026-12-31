@@ -2275,3 +2275,4 @@ pat-check cb as=clydebarcode-conduction expected=clydebarcode-conduction pat=pre
 - 2026-12-31T21:52:50Z cb-3 start pat-check cb as=clydebarcode-conduction expected=clydebarcode-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL config skill:yes reviewskill:yes
 - 2026-12-31T21:58:27Z cb-4 start pat-check cb as=clydebarcode-conduction expected=clydebarcode-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL config skill:yes reviewskill:yes
 - 2026-12-31T22:06:09Z cb-4 end ConductionNL/learniq#3613 PR #4568 bumps nextcloud-vue to dev.28 (duplicate counts read); reviews integriq#6224 and shillinq#5415 approved
+- 2026-12-31T22:15:51Z cb-4 end ConductionNL/integriq#5159 slices PR 6225, 6227, 6228
