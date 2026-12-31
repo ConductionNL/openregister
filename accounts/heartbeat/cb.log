@@ -2021,3 +2021,5 @@ pat-check cb as=clydebarcode-conduction expected=clydebarcode-conduction pat=pre
 2026-12-31T08:12:49Z cb-6 start
 pat-check cb as=clydebarcode-conduction expected=clydebarcode-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
 2026-12-31T08:19:47Z cb-7 start pat-check cb as=clydebarcode-conduction expected=clydebarcode-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+- 2026-12-31T08:19:22Z cb-6 end ConductionNL/portaliq#5229 static compare done, render not possible, claim released
+- 2026-12-31T08:19:22Z cb-6 run-end 25m reason:other: no story built; signed-in render not reachable, review queue empty stories:ConductionNL/portaliq#5229
