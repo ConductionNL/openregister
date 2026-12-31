@@ -1927,3 +1927,5 @@ pat-check jc as=juanclaude-conduction expected=juanclaude-conduction pat=present
 2026-12-31T00:15:16Z jc-8 start pat-check jc as=juanclaude-conduction expected=juanclaude-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
 2026-12-31T00:32:51Z jc-2 start
 pat-check jc as=juanclaude-conduction expected=juanclaude-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+2026-12-31T00:43:02Z jc-2 end ConductionNL/thematiq#3757 PR #4421 links converter tests to spec scenarios
+- 2026-12-31T00:43:02Z jc-2 run-end 20m reason:context-full stories:ConductionNL/thematiq#3757
