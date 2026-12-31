@@ -1,0 +1,94 @@
+{
+    "string": [
+        "string",
+        null
+    ],
+    "ascii_string": [
+        "string",
+        null
+    ],
+    "text": [
+        "string",
+        null
+    ],
+    "guid": [
+        "string",
+        "uuid"
+    ],
+    "integer": [
+        "integer",
+        null
+    ],
+    "smallint": [
+        "integer",
+        null
+    ],
+    "bigint": [
+        "integer",
+        null
+    ],
+    "decimal": [
+        "number",
+        null
+    ],
+    "float": [
+        "number",
+        null
+    ],
+    "boolean": [
+        "boolean",
+        null
+    ],
+    "date": [
+        "string",
+        "date"
+    ],
+    "date_immutable": [
+        "string",
+        "date"
+    ],
+    "time": [
+        "string",
+        "time"
+    ],
+    "time_immutable": [
+        "string",
+        "time"
+    ],
+    "datetime": [
+        "string",
+        "date-time"
+    ],
+    "datetime_immutable": [
+        "string",
+        "date-time"
+    ],
+    "datetimetz": [
+        "string",
+        "date-time"
+    ],
+    "datetimetz_immutable": [
+        "string",
+        "date-time"
+    ],
+    "json": [
+        "object",
+        null
+    ],
+    "binary": [
+        "string",
+        null
+    ],
+    "blob": [
+        "string",
+        null
+    ],
+    "simple_array": [
+        "array",
+        null
+    ],
+    "array": [
+        "array",
+        null
+    ]
+}

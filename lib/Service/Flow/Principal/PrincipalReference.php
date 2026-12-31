@@ -31,7 +31,7 @@
  *
  * @link https://OpenRegister.app
  *
- * @spec openspec/changes/flow-typed-principals/specs/flow-typed-principals/spec.md
+ * @spec openspec/specs/flow-typed-principals/spec.md
  */
 
 declare(strict_types=1);
@@ -78,7 +78,7 @@ final class PrincipalReference implements JsonSerializable {
 	 *
 	 * @return self|null The reference, or null when there is none.
 	 *
-	 * @spec openspec/changes/flow-typed-principals/specs/flow-typed-principals/spec.md
+	 * @spec openspec/specs/flow-typed-principals/spec.md
 	 */
 	public static function from(mixed $value): ?self {
 		if (is_string($value) === true) {
@@ -140,15 +140,27 @@ final class PrincipalReference implements JsonSerializable {
 	 *
 	 * @return array<int, self> The references, in order, without the unusable ones.
 	 *
-	 * @spec openspec/changes/flow-typed-principals/specs/flow-typed-principals/spec.md
+	 * @spec openspec/specs/flow-typed-principals/spec.md
 	 */
 	public static function listFrom(mixed $value): array {
 		if ($value === null || $value === '' || $value === []) {
 			return [];
 		}
 
+		return self::referencesAmong(candidates: self::candidatesIn(value: $value));
+
+	}//end listFrom()
+
+	/**
+	 * The candidates that read as a principal reference, in order; the rest are dropped.
+	 *
+	 * @param array<mixed> $candidates The candidate values.
+	 *
+	 * @return list<self> The references.
+	 */
+	private static function referencesAmong(array $candidates): array {
 		$references = [];
-		foreach (self::candidatesIn(value: $value) as $candidate) {
+		foreach ($candidates as $candidate) {
 			$reference = self::from(value: $candidate);
 			if ($reference !== null) {
 				$references[] = $reference;
@@ -157,7 +169,7 @@ final class PrincipalReference implements JsonSerializable {
 
 		return $references;
 
-	}//end listFrom()
+	}//end referencesAmong()
 
 	/**
 	 * The values to read as references: the list's items, or the single value as a list of one.
@@ -191,7 +203,7 @@ final class PrincipalReference implements JsonSerializable {
 	 *
 	 * @return array<int, self> The references.
 	 *
-	 * @spec openspec/changes/flow-typed-principals/specs/flow-typed-principals/spec.md
+	 * @spec openspec/specs/flow-typed-principals/spec.md
 	 */
 	public static function listOfType(mixed $value, string $type): array {
 		$references = [];
@@ -214,7 +226,7 @@ final class PrincipalReference implements JsonSerializable {
 	 *
 	 * @return array{type: string, id: string} The stored shape.
 	 *
-	 * @spec openspec/changes/flow-typed-principals/specs/flow-typed-principals/spec.md
+	 * @spec openspec/specs/flow-typed-principals/spec.md
 	 */
 	#[\Override]
 	public function jsonSerialize(): array {
@@ -227,7 +239,7 @@ final class PrincipalReference implements JsonSerializable {
 	 *
 	 * @return string The reference as `type:id`.
 	 *
-	 * @spec openspec/changes/flow-typed-principals/specs/flow-typed-principals/spec.md
+	 * @spec openspec/specs/flow-typed-principals/spec.md
 	 */
 	public function __toString(): string {
 		return $this->type . ':' . $this->id;
@@ -258,7 +270,7 @@ final class PrincipalReference implements JsonSerializable {
 	 *
 	 * @return string The stored form, or '' when there is no single one.
 	 *
-	 * @spec openspec/changes/flow-typed-principals/specs/flow-typed-principals/spec.md
+	 * @spec openspec/specs/flow-typed-principals/spec.md
 	 */
 	public static function storedString(mixed $value): string {
 		if (is_string($value) === true) {

@@ -1,0 +1,117 @@
+{
+    "OCA\\OpenRegister\\Service\\ObjectSource\\ObjectSourceRegistry": {
+        "logger": "Psr\\Log\\LoggerInterface"
+    },
+    "OCA\\OpenRegister\\Service\\ObjectSource\\FederatedObjectSourceProvider": {
+        "clientService": "OCP\\Http\\Client\\IClientService",
+        "logger": "Psr\\Log\\LoggerInterface"
+    },
+    "OCA\\OpenRegister\\Service\\ObjectSource\\OptionalAppBridge": {
+        "appManager": "OCP\\App\\IAppManager",
+        "container": "(container)",
+        "logger": "Psr\\Log\\LoggerInterface"
+    },
+    "OCA\\OpenRegister\\Service\\ObjectSource\\CalDavVtodoObjectSourceProvider": {
+        "taskService": "OCA\\OpenRegister\\Kernel\\Contracts\\Core\\UserTaskListInterface",
+        "app": "OCA\\OpenRegister\\Service\\ObjectSource\\OptionalAppBridge"
+    },
+    "OCA\\OpenRegister\\Service\\ObjectSource\\UserDirectoryObjectSourceProvider": {
+        "userManager": "OCP\\IUserManager",
+        "userSession": "OCP\\IUserSession",
+        "groupManager": "OCP\\IGroupManager",
+        "logger": "Psr\\Log\\LoggerInterface"
+    },
+    "OCA\\OpenRegister\\Service\\ObjectSource\\GroupObjectSourceProvider": {
+        "groupManager": "OCP\\IGroupManager",
+        "session": "OCA\\OpenRegister\\Service\\LinkSessionRuntime"
+    },
+    "OCA\\OpenRegister\\Service\\ObjectSource\\OrganisationActingUser": {
+        "userSession": "OCP\\IUserSession",
+        "groupManager": "OCP\\IGroupManager"
+    },
+    "OCA\\OpenRegister\\Service\\ObjectSource\\OrganisationPublication": {
+        "organisationMapper": "OCA\\OpenRegister\\Db\\OrganisationMapperInterface",
+        "eventDispatcher": "OCP\\EventDispatcher\\IEventDispatcher",
+        "logger": "Psr\\Log\\LoggerInterface"
+    },
+    "OCA\\OpenRegister\\Service\\ObjectSource\\OrganisationObjectSourceProvider": {
+        "organisationMapper": "OCA\\OpenRegister\\Db\\OrganisationMapperInterface",
+        "actingUser": "OCA\\OpenRegister\\Service\\ObjectSource\\OrganisationActingUser",
+        "logger": "Psr\\Log\\LoggerInterface",
+        "organisationService": "OCA\\OpenRegister\\Service\\OrganisationServiceInterface",
+        "publication": "OCA\\OpenRegister\\Service\\ObjectSource\\OrganisationPublication"
+    },
+    "OCA\\OpenRegister\\Service\\ObjectSource\\ContactsObjectSourceProvider": {
+        "contactsManager": "OCP\\Contacts\\IManager",
+        "app": "OCA\\OpenRegister\\Service\\ObjectSource\\OptionalAppBridge"
+    },
+    "OCA\\OpenRegister\\Service\\ObjectSource\\CalendarEventObjectSourceProvider": {
+        "calendarEventService": "OCA\\OpenRegister\\Kernel\\Contracts\\Core\\UserCalendarEventsInterface",
+        "app": "OCA\\OpenRegister\\Service\\ObjectSource\\OptionalAppBridge"
+    },
+    "OCA\\OpenRegister\\Service\\ObjectSource\\FilesObjectSourceProvider": {
+        "rootFolder": "OCP\\Files\\IRootFolder",
+        "session": "OCA\\OpenRegister\\Service\\LinkSessionRuntime"
+    },
+    "OCA\\OpenRegister\\Service\\ObjectSource\\DeckObjectSourceProvider": {
+        "app": "OCA\\OpenRegister\\Service\\ObjectSource\\OptionalAppBridge",
+        "userSession": "OCP\\IUserSession"
+    },
+    "OCA\\OpenRegister\\Service\\ObjectSource\\TalkObjectSourceProvider": {
+        "app": "OCA\\OpenRegister\\Service\\ObjectSource\\OptionalAppBridge",
+        "userSession": "OCP\\IUserSession"
+    },
+    "OCA\\OpenRegister\\Service\\ObjectSource\\CommentNoteObjectSourceProvider": {
+        "appManager": "OCP\\App\\IAppManager",
+        "db": "OCP\\IDBConnection",
+        "userSession": "OCP\\IUserSession",
+        "objects": "OCA\\OpenRegister\\Db\\MagicMapper\\MagicCrossTableReaderInterface",
+        "logger": "Psr\\Log\\LoggerInterface"
+    },
+    "OCA\\OpenRegister\\Service\\Dbal\\DbalConnectionFactory": {
+        "credentialStore": "OCA\\OpenRegister\\Kernel\\Contracts\\Core\\CredentialSecretReaderInterface",
+        "logger": "Psr\\Log\\LoggerInterface"
+    },
+    "OCA\\OpenRegister\\Service\\Dbal\\SqlTypeMapper": {
+        "logger": "Psr\\Log\\LoggerInterface"
+    },
+    "OCA\\OpenRegister\\Service\\Dbal\\DatabaseIntrospectionService": {
+        "tools": "OCA\\OpenRegister\\Service\\Dbal\\IntrospectionTools",
+        "registerMapper": "OCA\\OpenRegister\\Db\\RegisterMapperInterface",
+        "schemaMapper": "OCA\\OpenRegister\\Db\\SchemaMapperInterface",
+        "logger": "Psr\\Log\\LoggerInterface"
+    },
+    "OCA\\OpenRegister\\Service\\ObjectSource\\DbalReadGuards": {
+        "breakers": "OCA\\OpenRegister\\Kernel\\Contracts\\DependencyBreakerInterface"
+    },
+    "OCA\\OpenRegister\\Service\\ObjectSource\\DbalObjectSourceProvider": {
+        "sources": "OCA\\OpenRegister\\Kernel\\Contracts\\Core\\ConnectedSourcesInterface",
+        "connectionFactory": "OCA\\OpenRegister\\Service\\Dbal\\DbalConnectionFactory",
+        "logger": "Psr\\Log\\LoggerInterface",
+        "guards": "OCA\\OpenRegister\\Service\\ObjectSource\\DbalReadGuards"
+    },
+    "OCA\\OpenRegister\\Service\\ObjectSource\\TablesUuidDeriver": [],
+    "OCA\\OpenRegister\\Service\\ObjectSource\\TablesTableReader": {
+        "app": "OCA\\OpenRegister\\Service\\ObjectSource\\OptionalAppBridge"
+    },
+    "OCA\\OpenRegister\\Service\\ObjectSource\\TablesColumnMapper": {
+        "uuidDeriver": "OCA\\OpenRegister\\Service\\ObjectSource\\TablesUuidDeriver",
+        "logger": "Psr\\Log\\LoggerInterface"
+    },
+    "OCA\\OpenRegister\\Service\\ObjectSource\\TablesSchemaSyncService": {
+        "registerMapper": "OCA\\OpenRegister\\Db\\RegisterMapperInterface",
+        "schemaMapper": "OCA\\OpenRegister\\Db\\SchemaMapperInterface",
+        "columnMapper": "OCA\\OpenRegister\\Service\\ObjectSource\\TablesColumnMapper",
+        "logger": "Psr\\Log\\LoggerInterface"
+    },
+    "OCA\\OpenRegister\\Service\\ObjectSource\\TablesProviderParts": {
+        "reader": "OCA\\OpenRegister\\Service\\ObjectSource\\TablesTableReader",
+        "columnMapper": "OCA\\OpenRegister\\Service\\ObjectSource\\TablesColumnMapper",
+        "uuidDeriver": "OCA\\OpenRegister\\Service\\ObjectSource\\TablesUuidDeriver",
+        "syncService": "OCA\\OpenRegister\\Service\\ObjectSource\\TablesSchemaSyncService"
+    },
+    "OCA\\OpenRegister\\Service\\ObjectSource\\TablesObjectSourceProvider": {
+        "parts": "OCA\\OpenRegister\\Service\\ObjectSource\\TablesProviderParts",
+        "session": "OCA\\OpenRegister\\Service\\LinkSessionRuntime"
+    }
+}

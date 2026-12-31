@@ -51,8 +51,9 @@ final class ConfigurationExplainerTest extends TestCase {
 	 */
 	private function explainer(array $byLayer, ?ConfigurationDeployment $deployment = null): ConfigurationExplainer {
 		$store = $this->createMock(ConfigurationValueStore::class);
-		$store->method('read')->willReturnCallback(
-			static function (string $layer, ?string $ref, string $key) use ($byLayer): ConfigurationSnapshot {
+		$store->method('readAt')->willReturnCallback(
+			static function (ConfigurationAddress $address) use ($byLayer): ConfigurationSnapshot {
+				[$layer, $ref, $key] = [$address->layer, $address->layerRef, $address->configKey];
 				return ($byLayer[$layer] ?? ConfigurationSnapshot::absent(new ConfigurationAddress($layer, $ref, $key)));
 			}
 		);

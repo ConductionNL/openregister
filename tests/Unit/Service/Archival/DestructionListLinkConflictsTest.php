@@ -18,7 +18,7 @@
  *
  * @link https://OpenRegister.app
  *
- * @spec openspec/changes/retention-linked-destruction-conflict/specs/archival-destruction-workflow/spec.md#requirement-a-destruction-list-names-the-linked-records-its-entries-clash-with
+ * @spec openspec/specs/archival-destruction-workflow/spec.md#requirement-a-destruction-list-names-the-linked-records-its-entries-clash-with
  */
 
 declare(strict_types=1);
@@ -32,17 +32,17 @@ use OCA\OpenRegister\Db\SchemaMapperInterface;
 use OCA\OpenRegister\Service\Archival\DestructionListLinkConflicts;
 use OCA\OpenRegister\Service\Archival\LinkedRetentionConflictFinder;
 use OCA\OpenRegister\Service\Archival\ReferencingSchema;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 use RuntimeException;
 
-/**
- * @covers \OCA\OpenRegister\Service\Archival\DestructionListLinkConflicts
- * @uses   \OCA\OpenRegister\Db\ObjectEntity
- * @uses   \OCA\OpenRegister\Db\Schema
- * @uses   \OCA\OpenRegister\Service\Archival\ReferencingSchema
- */
+#[CoversClass(\OCA\OpenRegister\Service\Archival\DestructionListLinkConflicts::class)]
+#[UsesClass(\OCA\OpenRegister\Db\ObjectEntity::class)]
+#[UsesClass(\OCA\OpenRegister\Db\Schema::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Archival\ReferencingSchema::class)]
 class DestructionListLinkConflictsTest extends TestCase {
 
 	private const CASE_UUID = '5d0c1a3e-0000-4000-8000-00000000000a';

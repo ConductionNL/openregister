@@ -30,6 +30,8 @@ namespace OCA\OpenRegister\Tests\Unit\Service\TextExtraction;
 use Exception;
 use OCA\OpenRegister\Files\Service\TextExtraction\SpreadsheetExtractor;
 use OCP\Files\File;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PhpOffice\PhpSpreadsheet\Spreadsheet;
 use PhpOffice\PhpSpreadsheet\Writer\Xlsx;
 use PHPUnit\Framework\TestCase;
@@ -37,10 +39,9 @@ use Psr\Log\AbstractLogger;
 
 /**
  * Pins SpreadsheetExtractor::extract().
- *
- * @covers \OCA\OpenRegister\Files\Service\TextExtraction\SpreadsheetExtractor
- * @uses \OCA\OpenRegister\AppInfo\ClassAliasMap
  */
+#[CoversClass(\OCA\OpenRegister\Files\Service\TextExtraction\SpreadsheetExtractor::class)]
+#[UsesClass(\OCA\OpenRegister\AppInfo\ClassAliasMap::class)]
 class SpreadsheetExtractorGoldenTest extends TestCase {
 
 	/**

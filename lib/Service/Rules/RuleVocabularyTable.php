@@ -39,79 +39,70 @@ namespace OCA\OpenRegister\Service\Rules;
 final class RuleVocabularyTable {
 
 	/**
-	 * Every kind, with the annotation it is read from and what it does.
+	 * The kinds, verdicts and actions tables, in a JSON file beside this class.
 	 *
-	 * `order` is the position the save pipeline evaluates the kind in, and it
-	 * is the sort key of the inventory. It is a property of the pipeline, not
-	 * of an individual rule: a calculation always runs before a lifecycle
-	 * condition sees the object, because the condition reads what it wrote.
+	 * Under `kinds`, each kind's `order` is the position the save pipeline
+	 * evaluates it in, and the sort key of the inventory. It is a property of the
+	 * pipeline, not of an individual rule: a calculation always runs before a
+	 * lifecycle condition sees the object, because the condition reads what it
+	 * wrote. A flow sits after the administered validation (5 after 4) because a
+	 * validation refuses before the object is stored and a flow runs after it is.
 	 *
-	 * @var array<string, array{order: int, source: string, actions: array<int, string>, description: string}>
+	 * @var string
 	 */
-	public const KINDS = [
-		RuleVocabulary::KIND_CALCULATION => [
-			'order' => 1,
-			'source' => 'x-openregister-calculations',
-			'actions' => [RuleVocabulary::ACTION_SET_VALUE],
-			'description' => 'Derives a value from the object and writes it before the object is stored.',
-		],
-		RuleVocabulary::KIND_STATE_FIELD_RULE => [
-			'order' => 2,
-			'source' => 'x-openregister-lifecycle.states',
-			'actions' => [RuleVocabulary::ACTION_HIDE_FIELD, RuleVocabulary::ACTION_READ_ONLY_FIELD, RuleVocabulary::ACTION_REQUIRE_FIELD],
-			'description' => 'Hides, freezes or requires a property while the object is in one state.',
-		],
-		RuleVocabulary::KIND_LIFECYCLE_CONDITION => [
-			'order' => 3,
-			'source' => 'x-openregister-lifecycle.transitions',
-			'actions' => [RuleVocabulary::ACTION_REFUSE_TRANSITION],
-			'description' => 'Decides whether a transition may proceed, and refuses it when it may not.',
-		],
-		RuleVocabulary::KIND_ADMINISTERED_VALIDATION => [
-			'order' => 4,
-			'source' => 'x-openregister-validations',
-			'actions' => [RuleVocabulary::ACTION_REFUSE_WRITE],
-			'description' => 'Refuses or warns about a write, in the sentence the administrator wrote.',
-		],
-		RuleVocabulary::KIND_FLOW => [
-			// Moved from 4 to 5 so the validation sits in front of it. That is
-			// the pipeline's real order, not a preference: a validation refuses
-			// BEFORE the object is stored, and a flow runs AFTER it is. `order`
-			// is the sort key of the inventory, so this changes where the two
-			// appear in a list and nothing else.
-			'order' => 5,
-			'source' => 'openregister_flow_triggers',
-			'actions' => [RuleVocabulary::ACTION_RUN_FLOW],
-			'description' => 'Runs a flow after the object is stored.',
-		],
-	];
+	private const FILE = __DIR__ . '/rule-vocabulary.json';
+
+	/**
+	 * The three tables, read from FILE once per process.
+	 *
+	 * @var array<string, array<string, mixed>>|null
+	 */
+	private static ?array $tables = null;
+
+	/**
+	 * Every kind, with the annotation it is read from, its actions and what it does.
+	 *
+	 * @return array<string, array{order: int, source: string, actions: array<int, string>, description: string}>
+	 *
+	 * @spec openspec/specs/flow-engine/spec.md
+	 */
+	public static function kinds(): array {
+		return self::part(name: 'kinds');
+	}//end kinds()
 
 	/**
 	 * Every verdict, with the sentence a surface renders for it.
 	 *
-	 * @var array<string, string>
+	 * @return array<string, string>
+	 *
+	 * @spec openspec/specs/flow-engine/spec.md
 	 */
-	public const VERDICTS = [
-		RuleVocabulary::VERDICT_FIRED => 'The rule ran and did what it declares.',
-		RuleVocabulary::VERDICT_NO_MATCH => 'The rule was evaluated and its condition did not hold.',
-		RuleVocabulary::VERDICT_REFUSED => 'The rule held and refused the write it was guarding.',
-		RuleVocabulary::VERDICT_ERROR => 'The rule could not be evaluated.',
-	];
+	public static function verdicts(): array {
+		return self::part(name: 'verdicts');
+	}//end verdicts()
 
 	/**
 	 * Every action, with the sentence a surface renders for it.
 	 *
-	 * @var array<string, string>
+	 * @return array<string, string>
+	 *
+	 * @spec openspec/specs/flow-engine/spec.md
 	 */
-	public const ACTIONS = [
-		RuleVocabulary::ACTION_SET_VALUE => 'Writes a value onto the object being saved.',
-		RuleVocabulary::ACTION_HIDE_FIELD => 'Keeps a property out of the rendered object.',
-		RuleVocabulary::ACTION_READ_ONLY_FIELD => 'Renders a property but refuses a change to it.',
-		RuleVocabulary::ACTION_REQUIRE_FIELD => 'Refuses a save that leaves a property empty.',
-		RuleVocabulary::ACTION_REFUSE_TRANSITION => 'Refuses the transition the condition guards.',
-		RuleVocabulary::ACTION_REFUSE_WRITE => 'Refuses the write, in the sentence the administrator wrote.',
-		RuleVocabulary::ACTION_RUN_FLOW => 'Starts a flow run.',
-	];
+	public static function actions(): array {
+		return self::part(name: 'actions');
+	}//end actions()
+
+	/**
+	 * One table of FILE.
+	 *
+	 * @param string $name `kinds`, `verdicts` or `actions`.
+	 *
+	 * @return array<string, mixed>
+	 */
+	private static function part(string $name): array {
+		self::$tables ??= json_decode((string) file_get_contents(self::FILE), true, 8, JSON_THROW_ON_ERROR);
+		return self::$tables[$name];
+	}//end part()
 
 	/**
 	 * The whole vocabulary, in the shape a consuming surface renders.
@@ -123,14 +114,14 @@ final class RuleVocabularyTable {
 	 */
 	public function listing(): array {
 		$kinds = [];
-		foreach (self::KINDS as $kind => $descriptor) {
+		foreach (self::kinds() as $kind => $descriptor) {
 			$kinds[] = array_merge(['kind' => (string)$kind], $descriptor);
 		}
 
 		return [
 			'kinds' => $kinds,
-			'verdicts' => $this->pairs(table: self::VERDICTS, key: 'verdict'),
-			'actions' => $this->pairs(table: self::ACTIONS, key: 'action'),
+			'verdicts' => $this->pairs(table: self::verdicts(), key: 'verdict'),
+			'actions' => $this->pairs(table: self::actions(), key: 'action'),
 		];
 	}//end listing()
 

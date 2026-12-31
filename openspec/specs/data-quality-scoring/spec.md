@@ -115,3 +115,4 @@ and the failing records of a run SHALL be exportable.
 - **GIVEN** a run with forty failing records
 - **WHEN** its failures are exported
 - **THEN** each row names the record and the rules it failed
+- @e2e exclude a CSV body with no screen of its own; asserted by phpunit:Service\Quality\QualityAuditServiceTest::testTheFailuresExportNamesEachRecordAndItsRules (the row reads the record and its rules joined)

@@ -1,10 +1,11 @@
-/**
+/*!
  * The record page's Follow props and read-state requests.
  *
  * @spec openspec/changes/archive/2026-12-05-record-star-follow-and-unread-on-screen/tasks.md
  * @license EUPL-1.2
  * @copyright 2026 Conduction B.V.
  */
+
 import {
 	fetchRecordCan,
 	followProps,
@@ -178,6 +179,24 @@ describe('schemaNotifiesWatchers', () => {
 
 	it('does not know without a schema', () => {
 		expect(schemaNotifiesWatchers(null)).toBeNull()
+		expect(schemaNotifiesWatchers('zaken')).toBeNull()
+	})
+
+	it('skips empty rules and reads a rule that follows one', () => {
+		const configuration = {
+			'x-openregister-notifications': {
+				empty: null,
+				noRecipients: {},
+				watchers: { recipients: [null, { watchers: true }] },
+			},
+		}
+		expect(schemaNotifiesWatchers({ id: 4, configuration })).toBe(true)
+		expect(
+			schemaNotifiesWatchers({
+				id: 4,
+				configuration: { 'x-openregister-notifications': 'all' },
+			}),
+		).toBe(false)
 	})
 })
 

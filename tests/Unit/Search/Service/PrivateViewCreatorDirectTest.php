@@ -36,9 +36,7 @@ class PrivateViewCreatorDirectTest extends TestCase {
 		);
 
 		$id = (new PrivateViewCreator(views: $views))->createPrivateView(
-			name: 'Open taken',
-			description: 'Wat nog moet',
-			query: ['registers' => [3], 'schemas' => [11]],
+			view: ['name' => 'Open taken', 'description' => 'Wat nog moet', 'query' => ['registers' => [3], 'schemas' => [11]]],
 			owner: 'sanne'
 		);
 
@@ -60,6 +58,6 @@ class PrivateViewCreatorDirectTest extends TestCase {
 		$views = $this->createMock(ViewService::class);
 		$views->method('create')->willReturn(new View());
 
-		$this->assertSame(0, (new PrivateViewCreator(views: $views))->createPrivateView(name: 'x', description: '', query: [], owner: 'bob'));
+		$this->assertSame(0, (new PrivateViewCreator(views: $views))->createPrivateView(view: ['name' => 'x', 'description' => '', 'query' => []], owner: 'bob'));
 	}//end testAStoredViewWithoutAnIdComesBackAsZero()
 }//end class

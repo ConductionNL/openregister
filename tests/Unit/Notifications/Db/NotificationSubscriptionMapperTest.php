@@ -29,14 +29,14 @@ use OCP\AppFramework\Db\DoesNotExistException;
 use OCP\AppFramework\Db\Entity;
 use OCP\DB\Exception as DbException;
 use OCP\IDBConnection;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use OCA\OpenRegister\Notifications\Db\SubscriptionKey;
 
-/**
- * @covers \OCA\OpenRegister\Notifications\Db\NotificationSubscriptionMapper
- * @covers \OCA\OpenRegister\Notifications\Db\NotificationSubscription
- * @uses \OCA\OpenRegister\Notifications\Db\SubscriptionKey
- */
+#[CoversClass(\OCA\OpenRegister\Notifications\Db\NotificationSubscriptionMapper::class)]
+#[CoversClass(\OCA\OpenRegister\Notifications\Db\NotificationSubscription::class)]
+#[UsesClass(\OCA\OpenRegister\Notifications\Db\SubscriptionKey::class)]
 final class NotificationSubscriptionMapperTest extends TestCase {
 	use RecordingQueryBuilderTrait;
 

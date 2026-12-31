@@ -10,17 +10,18 @@ namespace OCA\OpenRegister\Tests\Unit\Service\Object;
 use DateTimeImmutable;
 use OCA\OpenRegister\Service\DateTimeNormalizer;
 use OCA\OpenRegister\Service\Object\ObjectDateValues;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\NullLogger;
 
 /**
  * The cases were recorded on the private ObjectService::normalizeDateValues().
- *
- * @covers \OCA\OpenRegister\Service\Object\ObjectDateValues
- * @uses \OCA\OpenRegister\Service\DateTimeNormalizer
- * @uses \OCA\OpenRegister\AppInfo\ClassAliasMap
  */
+#[CoversClass(\OCA\OpenRegister\Service\Object\ObjectDateValues::class)]
+#[UsesClass(\OCA\OpenRegister\Service\DateTimeNormalizer::class)]
+#[UsesClass(\OCA\OpenRegister\AppInfo\ClassAliasMap::class)]
 class ObjectDateValuesTest extends TestCase {
 	/**
 	 * @return array<string, array{0: mixed, 1: array<string, mixed>, 2: mixed}>

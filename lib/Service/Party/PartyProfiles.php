@@ -15,7 +15,7 @@
  *
  * @link https://OpenRegister.app
  *
- * @spec openspec/changes/organisation-register-profile/specs/party-model/spec.md
+ * @spec openspec/specs/party-model/spec.md
  */
 
 declare(strict_types=1);
@@ -25,7 +25,7 @@ namespace OCA\OpenRegister\Service\Party;
 /**
  * Finds a shipped profile by name in `lib/Settings/party-profiles/<name>.json`.
  *
- * @spec openspec/changes/organisation-register-profile/specs/party-model/spec.md#requirement-a-party-schema-may-declare-a-shipped-profile
+ * @spec openspec/specs/party-model/spec.md#requirement-a-party-schema-may-declare-a-shipped-profile
  */
 final class PartyProfiles {
 
@@ -46,9 +46,9 @@ final class PartyProfiles {
 	 *
 	 * @return PartyProfile|null The profile, null when none ships by that name.
 	 *
-	 * @spec openspec/changes/organisation-register-profile/specs/party-model/spec.md#requirement-a-party-schema-may-declare-a-shipped-profile
+	 * @spec openspec/specs/party-model/spec.md#requirement-a-party-schema-may-declare-a-shipped-profile
 	 */
-	public function find(string $name): ?PartyProfile {
+	public function find(string $name): PartyProfile|null {
 		if (preg_match('/^[a-z0-9]+(-[a-z0-9]+)*$/', $name) !== 1) {
 			return null;
 		}

@@ -1,4 +1,4 @@
-/**
+/*!
  * AvgFormFooter renders what the three AVG case dialogs wrote inline before
  * their </form>: the error and the Cancel / submit buttons, disabled while
  * saving or while the form is incomplete.
@@ -8,6 +8,7 @@
  *
  * @spec exclude Unit test of a presentational form footer.
  */
+
 import { mount } from '@vue/test-utils'
 import AvgFormFooter from './AvgFormFooter.vue'
 

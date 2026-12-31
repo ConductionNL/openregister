@@ -32,21 +32,22 @@ use OCP\ICache;
 use OCP\ICacheFactory;
 use OCP\IConfig;
 use OCP\IDBConnection;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 use RuntimeException;
 
 /**
  * Answers are held under a generation that every organisation write replaces.
- *
- * @covers \OCA\OpenRegister\Db\OrganisationReadCache
- * @covers \OCA\OpenRegister\Db\OrganisationMapper
- * @uses \OCA\OpenRegister\Db\Support\ConfigServices
- * @uses \OCA\OpenRegister\Service\Registers\EntityEventPublisher
- * @uses \OCA\OpenRegister\Db\Organisation
- * @uses \OCA\OpenRegister\Event\OrganisationUpdatedEvent
- * @uses \OCA\OpenRegister\Event\AbstractOrganisationEvent
  */
+#[CoversClass(\OCA\OpenRegister\Db\OrganisationReadCache::class)]
+#[CoversClass(\OCA\OpenRegister\Db\OrganisationMapper::class)]
+#[UsesClass(\OCA\OpenRegister\Db\Support\ConfigServices::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Registers\EntityEventPublisher::class)]
+#[UsesClass(\OCA\OpenRegister\Db\Organisation::class)]
+#[UsesClass(\OCA\OpenRegister\Event\OrganisationUpdatedEvent::class)]
+#[UsesClass(\OCA\OpenRegister\Event\AbstractOrganisationEvent::class)]
 final class OrganisationReadCacheTest extends TestCase {
 	use RecordsQueries;
 

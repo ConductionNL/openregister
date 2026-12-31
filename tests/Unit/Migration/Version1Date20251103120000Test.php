@@ -17,8 +17,6 @@ use PHPUnit\Framework\TestCase;
 /**
  * The copy of `openregister_views` into `openregister_view` after the schema change.
  *
- * @covers \OCA\OpenRegister\Migration\Version1Date20251103120000
- *
  * @spec openspec/changes/unit-test-coverage/tasks.md
  */
 class Version1Date20251103120000Test extends TestCase {

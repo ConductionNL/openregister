@@ -24,6 +24,8 @@ use OCA\OpenRegister\Service\Object\SaveObject\ComputedFieldHandler;
 use OCA\OpenRegister\Twig\MappingExtension;
 use OCA\OpenRegister\Twig\MappingRuntimeLoader;
 use OCA\OpenRegister\Twig\MappingTwigInstallerInterface;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
@@ -31,15 +33,14 @@ use Twig\Environment;
 
 /**
  * Pins rendered and cast values, evaluation-mode selection and the sandbox.
- *
- * @covers \OCA\OpenRegister\Service\Object\SaveObject\ComputedFieldHandler
- * @uses \OCA\OpenRegister\Db\Schema
- * @uses \OCA\OpenRegister\Service\Object\SaveObject\ComputedExpression
- * @uses \OCA\OpenRegister\Service\Object\SaveObject\ComputedFieldCycleWalk
- * @uses \OCA\OpenRegister\Service\Object\SaveObject\ComputedPass
- * @uses \OCA\OpenRegister\Twig\MappingExtension
- * @uses \OCA\OpenRegister\AppInfo\ClassAliasMap
  */
+#[CoversClass(\OCA\OpenRegister\Service\Object\SaveObject\ComputedFieldHandler::class)]
+#[UsesClass(\OCA\OpenRegister\Db\Schema::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Object\SaveObject\ComputedExpression::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Object\SaveObject\ComputedFieldCycleWalk::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Object\SaveObject\ComputedPass::class)]
+#[UsesClass(\OCA\OpenRegister\Twig\MappingExtension::class)]
+#[UsesClass(\OCA\OpenRegister\AppInfo\ClassAliasMap::class)]
 class ComputedFieldEvaluationGoldenTest extends TestCase {
 
 	/**
@@ -218,6 +219,29 @@ class ComputedFieldEvaluationGoldenTest extends TestCase {
 			)
 		);
 	}//end testAFailingFieldDoesNotAffectAValidOne()
+
+	/**
+	 * A computed field that references computed fields declared after it is evaluated after them,
+	 * along the whole chain, and the object keeps its declared key order.
+	 *
+	 * @spec openspec/specs/computed-fields/spec.md#scenario-valid-dependency-chain-is-not-flagged
+	 *
+	 * @return void
+	 */
+	public function testAFieldIsEvaluatedAfterTheComputedFieldsItReferences(): void {
+		$schema = new Schema();
+		$schema->setProperties([
+			'total' => ['computed' => ['expression' => '{{ net + tax }}']],
+			'tax' => ['computed' => ['expression' => '{{ net / 4 }}']],
+			'net' => ['computed' => ['expression' => '{{ bedrag * 2 }}']],
+			'label' => ['computed' => ['expression' => '{{ bedrag }}-x']],
+		]);
+
+		$result = $this->handler()->evaluateComputedFields(['bedrag' => 4], new ComputedPass(schema: $schema));
+
+		$this->assertSame(['bedrag' => 4, 'total' => 10, 'tax' => 2, 'net' => 8, 'label' => '4-x'], $result);
+		$this->assertSame(['bedrag', 'total', 'tax', 'net', 'label'], array_keys($result));
+	}//end testAFieldIsEvaluatedAfterTheComputedFieldsItReferences()
 
 	/**
 	 * The default filter supplies a missing source property and the expression evaluates without error.

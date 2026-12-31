@@ -26,14 +26,14 @@ declare(strict_types=1);
 namespace OCA\OpenRegister\Tests\Unit\Mcp\Attribute;
 
 use OCA\OpenRegister\Mcp\Attribute\McpTool;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 use ReflectionClass;
 
 /**
  * Golden constructor signature of McpTool.
- *
- * @covers \OCA\OpenRegister\Mcp\Attribute\McpTool
  */
+#[CoversClass(\OCA\OpenRegister\Mcp\Attribute\McpTool::class)]
 final class McpToolSignatureTest extends TestCase {
 
 	/**

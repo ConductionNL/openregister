@@ -75,6 +75,24 @@ final class TranslatableValueMatch {
 	 * @spec openspec/specs/register-i18n/spec.md#requirement-search-must-support-cross-language-and-language-specific-queries
 	 */
 	public function patterns(string $value): array {
+		$patterns = [];
+		foreach (self::tokens(value: $value) as $token) {
+			foreach ([':', ': '] as $separator) {
+				$patterns[] = '{%' . addcslashes($separator . $token, '\\%_') . '%';
+			}
+		}
+
+		return array_values(array_unique($patterns));
+	}//end patterns()
+
+	/**
+	 * The value as JSON, escaped and unescaped, without duplicates.
+	 *
+	 * @param string $value The value filtered on.
+	 *
+	 * @return list<string> The distinct JSON tokens.
+	 */
+	private static function tokens(string $value): array {
 		$tokens = [];
 		foreach ([0, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES] as $flags) {
 			$token = json_encode($value, $flags);
@@ -83,15 +101,8 @@ final class TranslatableValueMatch {
 			}
 		}
 
-		$patterns = [];
-		foreach (array_unique($tokens) as $token) {
-			foreach ([':', ': '] as $separator) {
-				$patterns[] = '{%' . addcslashes($separator . $token, '\\%_') . '%';
-			}
-		}
-
-		return array_values(array_unique($patterns));
-	}//end patterns()
+		return array_values(array_unique($tokens));
+	}//end tokens()
 
 	/**
 	 * The whole condition: the plain equality, or the value in a stored map.

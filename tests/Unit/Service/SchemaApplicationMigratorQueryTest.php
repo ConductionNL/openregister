@@ -32,12 +32,12 @@ use OCP\DB\QueryBuilder\IFunctionBuilder;
 use OCP\DB\QueryBuilder\IQueryBuilder;
 use OCP\DB\QueryBuilder\IQueryFunction;
 use OCP\IDBConnection;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 
-/**
- * @covers \OCA\OpenRegister\Service\SchemaApplicationMigrator
- * @uses \OCA\OpenRegister\Service\ApplicationMove
- */
+#[CoversClass(\OCA\OpenRegister\Service\SchemaApplicationMigrator::class)]
+#[UsesClass(\OCA\OpenRegister\Service\ApplicationMove::class)]
 class SchemaApplicationMigratorQueryTest extends TestCase {
 
 	/**

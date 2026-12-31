@@ -25,6 +25,7 @@ namespace OCA\OpenRegister\Controller\Support;
 use Closure;
 use OCA\OpenRegister\Db\ObjectEntity;
 use OCA\OpenRegister\Exception\NotAuthorizedException;
+use OCA\OpenRegister\Kernel\Contracts\Core\ObjectSharingEndpointInterface;
 use OCA\OpenRegister\Kernel\Contracts\ObjectOperationsInterface;
 use OCA\OpenRegister\Kernel\Contracts\ObjectRef;
 use OCP\AppFramework\Db\DoesNotExistException;
@@ -47,7 +48,7 @@ use Psr\Log\LoggerInterface;
  *
  * @spec openspec/specs/object-level-sharing/spec.md
  */
-final class ObjectSharingEndpoint {
+final class ObjectSharingEndpoint implements ObjectSharingEndpointInterface {
 	/**
 	 * Hold the resolver and the failure reporting of one controller.
 	 *
@@ -77,6 +78,7 @@ final class ObjectSharingEndpoint {
 	 *
 	 * @spec openspec/specs/object-level-sharing/spec.md
 	 */
+	#[\Override]
 	public function resolve(ObjectRef $ref): ObjectEntity|JSONResponse {
 		// An unknown register or schema is the caller's 404 like an unknown
 		// object (a made-up path answered 500 before); any other failure of
@@ -218,6 +220,7 @@ final class ObjectSharingEndpoint {
 	 *
 	 * @spec openspec/specs/object-level-sharing/spec.md
 	 */
+	#[\Override]
 	public function run(Closure $operation, string $context): mixed {
 		try {
 			return $operation();

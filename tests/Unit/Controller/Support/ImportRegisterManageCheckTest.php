@@ -23,17 +23,17 @@ use OCP\BackgroundJob\IJobList;
 use OCP\IGroupManager;
 use OCP\IUser;
 use OCP\IUserSession;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 
-/**
- * @covers \OCA\OpenRegister\Controller\Support\ImportRegisterManageCheck
- * @uses   \OCA\OpenRegister\Controller\Support\ImportPreviewMappers
- * @uses   \OCA\OpenRegister\Controller\Support\ImportPreviewPlatform
- * @uses   \OCA\OpenRegister\Controller\Support\SessionPrincipal
- * @uses   \OCA\OpenRegister\Db\Register
- * @uses   \OCA\OpenRegister\AppInfo\ClassAliasMap
- */
+#[CoversClass(\OCA\OpenRegister\Controller\Support\ImportRegisterManageCheck::class)]
+#[UsesClass(\OCA\OpenRegister\Controller\Support\ImportPreviewMappers::class)]
+#[UsesClass(\OCA\OpenRegister\Controller\Support\ImportPreviewPlatform::class)]
+#[UsesClass(\OCA\OpenRegister\Controller\Support\SessionPrincipal::class)]
+#[UsesClass(\OCA\OpenRegister\Db\Register::class)]
+#[UsesClass(\OCA\OpenRegister\AppInfo\ClassAliasMap::class)]
 final class ImportRegisterManageCheckTest extends TestCase {
 
 	private RegisterMapperInterface&MockObject $registerMapper;

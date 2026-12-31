@@ -8,7 +8,7 @@
  * half of the same mistake: the layer a schema is SAVED through had not been
  * told the new key exists.
  *
- * - `x-openregister-hierarchy` was missing from `Schema::ANNOTATION_VOCABULARY`,
+ * - `x-openregister-hierarchy` was missing from `AnnotationVocabulary::keys()`,
  *   so `setConfiguration()` dropped it. The save-time validator then returned
  *   early on a key that could never be there, and the expander found no edge
  *   to descend: a grant on a root stopped at the root.
@@ -55,6 +55,7 @@ use OCP\IAppConfig;
 use OCP\IDBConnection;
 use OCP\IGroupManager;
 use OCP\IUserSession;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 use ReflectionMethod;
@@ -64,30 +65,30 @@ use OCA\OpenRegister\Db\Schema\DeclaredActions;
 
 /**
  * Save-time survival of the hierarchy annotation and the department matrix.
- * @uses \OCA\OpenRegister\Db\SchemaMapper\AdvisoryAnnotationChecks
- * @uses \OCA\OpenRegister\Db\SchemaMapper\SchemaAnnotation
- * @uses \OCA\OpenRegister\Db\SchemaMapper\AnnotationFaults
- * @uses \OCA\OpenRegister\Db\SchemaMapper\RecordAnnotationRefusals
- * @uses \OCA\OpenRegister\Db\SchemaMapper\PropertyDeclarationRefusals
- * @uses \OCA\OpenRegister\Db\SchemaMapper\LifecycleAnnotationCheck
- * @uses \OCA\OpenRegister\Db\SchemaMapper\CalculationAnnotationCheck
- * @uses \OCA\OpenRegister\Db\SchemaMapper\RelationDeclarationCheck
- * @uses \OCA\OpenRegister\Db\SchemaMapper\DeclaredActionCheck
- * @uses \OCA\OpenRegister\Db\SchemaMapper\ReferenceLoopCheck
- * @uses \OCA\OpenRegister\Db\SchemaMapper\ReferenceLoops
- * @uses \OCA\OpenRegister\Db\SchemaMapper\ReferenceNormaliser
- * @uses \OCA\OpenRegister\Db\SchemaMapper\SchemaDefaults
- * @uses \OCA\OpenRegister\Db\SchemaMapper\ConfigurationFields
- * @uses \OCA\OpenRegister\Db\SchemaMapper\FacetConfiguration
- * @uses \OCA\OpenRegister\Db\SchemaMapper\SchemaComposition
- * @uses \OCA\OpenRegister\Db\SchemaMapper\ParentReference
- * @uses \OCA\OpenRegister\Db\SchemaMapper\PropertyMerge
- * @uses \OCA\OpenRegister\Db\SchemaMapper\PropertyDelta
- * @uses \OCA\OpenRegister\Db\SchemaMapper\ExtendedByReads
- * @uses \OCA\OpenRegister\Db\SchemaMapper\AccessDeclarationChecks
- * @uses \OCA\OpenRegister\Db\SchemaMapper\SubjectDeclarationRefusals
- * @uses \OCA\OpenRegister\Db\SchemaMapper\AuthorizationBlockCheck
  */
+#[UsesClass(\OCA\OpenRegister\Db\SchemaMapper\AdvisoryAnnotationChecks::class)]
+#[UsesClass(\OCA\OpenRegister\Db\SchemaMapper\SchemaAnnotation::class)]
+#[UsesClass(\OCA\OpenRegister\Db\SchemaMapper\AnnotationFaults::class)]
+#[UsesClass(\OCA\OpenRegister\Db\SchemaMapper\RecordAnnotationRefusals::class)]
+#[UsesClass(\OCA\OpenRegister\Db\SchemaMapper\PropertyDeclarationRefusals::class)]
+#[UsesClass(\OCA\OpenRegister\Db\SchemaMapper\LifecycleAnnotationCheck::class)]
+#[UsesClass(\OCA\OpenRegister\Db\SchemaMapper\CalculationAnnotationCheck::class)]
+#[UsesClass(\OCA\OpenRegister\Db\SchemaMapper\RelationDeclarationCheck::class)]
+#[UsesClass(\OCA\OpenRegister\Db\SchemaMapper\DeclaredActionCheck::class)]
+#[UsesClass(\OCA\OpenRegister\Db\SchemaMapper\ReferenceLoopCheck::class)]
+#[UsesClass(\OCA\OpenRegister\Db\SchemaMapper\ReferenceLoops::class)]
+#[UsesClass(\OCA\OpenRegister\Db\SchemaMapper\ReferenceNormaliser::class)]
+#[UsesClass(\OCA\OpenRegister\Db\SchemaMapper\SchemaDefaults::class)]
+#[UsesClass(\OCA\OpenRegister\Db\SchemaMapper\ConfigurationFields::class)]
+#[UsesClass(\OCA\OpenRegister\Db\SchemaMapper\FacetConfiguration::class)]
+#[UsesClass(\OCA\OpenRegister\Db\SchemaMapper\SchemaComposition::class)]
+#[UsesClass(\OCA\OpenRegister\Db\SchemaMapper\ParentReference::class)]
+#[UsesClass(\OCA\OpenRegister\Db\SchemaMapper\PropertyMerge::class)]
+#[UsesClass(\OCA\OpenRegister\Db\SchemaMapper\PropertyDelta::class)]
+#[UsesClass(\OCA\OpenRegister\Db\SchemaMapper\ExtendedByReads::class)]
+#[UsesClass(\OCA\OpenRegister\Db\SchemaMapper\AccessDeclarationChecks::class)]
+#[UsesClass(\OCA\OpenRegister\Db\SchemaMapper\SubjectDeclarationRefusals::class)]
+#[UsesClass(\OCA\OpenRegister\Db\SchemaMapper\AuthorizationBlockCheck::class)]
 class SchemaKeepsTheRbacControlBlocksTest extends TestCase {
 
 	private SchemaMapper $mapper;

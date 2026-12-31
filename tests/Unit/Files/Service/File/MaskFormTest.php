@@ -25,13 +25,13 @@ namespace OCA\OpenRegister\Tests\Unit\Files\Service\File;
 
 use OCA\OpenRegister\Exception\UnknownMaskFormException;
 use OCA\OpenRegister\Files\Service\File\MaskForm;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 
 /**
  * The mask forms of REQ-PIS-010: what each keeps, and when the placeholder wins.
- *
- * @covers \OCA\OpenRegister\Files\Service\File\MaskForm
  */
+#[CoversClass(\OCA\OpenRegister\Files\Service\File\MaskForm::class)]
 class MaskFormTest extends TestCase {
 
 	/**

@@ -24,13 +24,13 @@ namespace OCA\OpenRegister\Tests\Unit\Service\Gdpr\Seam;
 
 use InvalidArgumentException;
 use OCA\OpenRegister\Service\Gdpr\Seam\SeamStatusSet;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 
 /**
  * Pins which statuses a seam result accepts and the refusal for the rest.
- *
- * @covers \OCA\OpenRegister\Service\Gdpr\Seam\SeamStatusSet
  */
+#[CoversClass(\OCA\OpenRegister\Service\Gdpr\Seam\SeamStatusSet::class)]
 final class SeamStatusSetTest extends TestCase {
 
 	/**

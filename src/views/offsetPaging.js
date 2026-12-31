@@ -1,4 +1,4 @@
-/**
+/*!
  * Paging over a list read by offset.
  *
  * @spec exclude Client-side paging shared by the list pages.

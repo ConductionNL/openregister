@@ -1,0 +1,52 @@
+{
+    "countedTables": {
+        "total_audit_trails": "openregister_audit_trails",
+        "total_search_trails": "openregister_search_trails",
+        "total_configurations": "openregister_configurations",
+        "total_organisations": "openregister_organisations",
+        "total_registers": "openregister_registers",
+        "total_schemas": "openregister_schemas"
+    },
+    "warnings": {
+        "auditTrailsWithoutExpiry": "audit_trails_without_expiry",
+        "searchTrailsWithoutExpiry": "search_trails_without_expiry",
+        "expiredAuditTrails": "expired_audit_trails",
+        "expiredSearchTrails": "expired_search_trails"
+    },
+    "totals": {
+        "totalAuditTrails": "total_audit_trails",
+        "totalSearchTrails": "total_search_trails",
+        "totalConfigurations": "total_configurations",
+        "totalOrganisations": "total_organisations",
+        "totalRegisters": "total_registers",
+        "totalSchemas": "total_schemas",
+        "totalSources": "total_sources",
+        "totalWebhookLogs": "total_webhook_logs"
+    },
+    "emptyWarnings": [
+        "objectsWithoutOwner",
+        "objectsWithoutOrganisation",
+        "auditTrailsWithoutExpiry",
+        "searchTrailsWithoutExpiry",
+        "expiredAuditTrails",
+        "expiredSearchTrails",
+        "expiredObjects"
+    ],
+    "emptyTotals": [
+        "totalObjects",
+        "totalBlobObjects",
+        "totalMagicObjects",
+        "totalSize",
+        "totalBlobSize",
+        "totalMagicSize",
+        "totalAuditTrails",
+        "totalSearchTrails",
+        "totalConfigurations",
+        "totalOrganisations",
+        "totalRegisters",
+        "totalSchemas",
+        "totalSources",
+        "totalWebhookLogs",
+        "deletedObjects"
+    ]
+}

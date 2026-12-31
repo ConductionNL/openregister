@@ -27,7 +27,6 @@ use OCA\OpenRegister\Db\SchemaMapperInterface;
 use OCA\OpenRegister\Exception\FormSubmitRefusedException;
 use OCA\OpenRegister\Exception\NotAuthorizedException;
 use OCA\OpenRegister\Kernel\Contracts\ObjectOperationsInterface;
-use OCA\OpenRegister\Service\File\FilePropertyRules;
 use OCA\OpenRegister\Service\Form\FormFileStorage;
 use OCA\OpenRegister\Service\Form\FormIdempotencyStore;
 use OCA\OpenRegister\Service\Form\FormPayloadFindings;
@@ -165,7 +164,7 @@ class FormSubmitServiceAccessGoldenTest extends TestCase {
 			keeping: new FormSubmitKeeping(
 				findings: new FormPayloadFindings(),
 				keys: new FormIdempotencyStore(storage: $storage, locks: new MemoryLockingProvider(), l10n: $l10n),
-				uploads: new FormUploadStore(storage: $storage, temp: $temp, rules: new FilePropertyRules(), l10n: $l10n)
+				uploads: new FormUploadStore(storage: $storage, temp: $temp, l10n: $l10n)
 			),
 			platform: new FormSubmitPlatform(
 				l10n: $l10n,

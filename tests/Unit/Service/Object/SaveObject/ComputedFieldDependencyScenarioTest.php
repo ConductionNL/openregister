@@ -20,16 +20,18 @@ namespace OCA\OpenRegister\Tests\Unit\Service\Object\SaveObject;
 use OCA\OpenRegister\Db\Schema;
 use OCA\OpenRegister\Service\Object\SaveObject\ComputedFieldCycleWalk;
 use OCA\OpenRegister\Service\Object\SaveObject\ComputedFieldHandler;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use ReflectionClass;
 use ReflectionMethod;
 
 /**
  * Each scenario of the dependency-graph requirements, with the spec's own expressions and graphs.
- *
- * @covers \OCA\OpenRegister\Service\Object\SaveObject\ComputedFieldHandler
- * @covers \OCA\OpenRegister\Service\Object\SaveObject\ComputedFieldCycleWalk
  */
+#[CoversClass(\OCA\OpenRegister\Service\Object\SaveObject\ComputedFieldHandler::class)]
+#[CoversClass(\OCA\OpenRegister\Service\Object\SaveObject\ComputedFieldCycleWalk::class)]
+#[UsesClass(\OCA\OpenRegister\Db\Schema::class)]
 class ComputedFieldDependencyScenarioTest extends TestCase {
 
 	/**

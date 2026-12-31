@@ -30,12 +30,16 @@ use OCA\OpenRegister\Service\ImportService;
 use OCA\OpenRegister\Service\MigrationPack\MappingEngine;
 use OCA\OpenRegister\Service\MigrationPackService;
 use OCP\AppFramework\Db\DoesNotExistException;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 
-/**
- * @covers \OCA\OpenRegister\Service\Import\ImportPreviewLookup
- * @uses   \OCA\OpenRegister\Service\Import\SchemaMappingCheck
- */
+#[CoversClass(\OCA\OpenRegister\Service\Import\ImportPreviewLookup::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Import\SchemaMappingCheck::class)]
+#[UsesClass(\OCA\OpenRegister\Db\MigrationPack::class)]
+#[UsesClass(\OCA\OpenRegister\Db\Schema::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Import\ImportPreviewMatching::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Import\ImportPreviewTargets::class)]
 final class ImportPreviewLookupPackTest extends TestCase {
 
 	/**

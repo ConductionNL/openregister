@@ -37,7 +37,7 @@
  *
  * @link https://OpenRegister.app
  *
- * @spec openspec/changes/flow-typed-principals/specs/flow-typed-principals/spec.md#requirement-stored-assignee-strings-are-migrated-once-and-what-cannot-be-migrated-is-reported
+ * @spec openspec/specs/flow-typed-principals/spec.md#requirement-stored-assignee-strings-are-migrated-once-and-what-cannot-be-migrated-is-reported
  */
 
 declare(strict_types=1);
@@ -60,7 +60,7 @@ use Throwable;
  *
  * The walk itself, and what it collects, is one {@see PerformerTyping} per run.
  *
- * @spec openspec/changes/flow-typed-principals/specs/flow-typed-principals/spec.md#requirement-stored-assignee-strings-are-migrated-once-and-what-cannot-be-migrated-is-reported
+ * @spec openspec/specs/flow-typed-principals/spec.md#requirement-stored-assignee-strings-are-migrated-once-and-what-cannot-be-migrated-is-reported
  */
 class TypePerformerReferences implements IRepairStep {
 
@@ -75,7 +75,7 @@ class TypePerformerReferences implements IRepairStep {
 	 * @param ContainerInterface $container The app container.
 	 * @param LoggerInterface    $logger    Diagnostics.
 	 *
-	 * @spec openspec/changes/flow-typed-principals/specs/flow-typed-principals/spec.md#requirement-stored-assignee-strings-are-migrated-once-and-what-cannot-be-migrated-is-reported
+	 * @spec openspec/specs/flow-typed-principals/spec.md#requirement-stored-assignee-strings-are-migrated-once-and-what-cannot-be-migrated-is-reported
 	 */
 	public function __construct(
 		private readonly ContainerInterface $container,
@@ -89,7 +89,7 @@ class TypePerformerReferences implements IRepairStep {
 	 *
 	 * @return string The name.
 	 *
-	 * @spec openspec/changes/flow-typed-principals/specs/flow-typed-principals/spec.md#requirement-stored-assignee-strings-are-migrated-once-and-what-cannot-be-migrated-is-reported
+	 * @spec openspec/specs/flow-typed-principals/spec.md#requirement-stored-assignee-strings-are-migrated-once-and-what-cannot-be-migrated-is-reported
 	 */
 	#[\Override]
 	public function getName(): string {
@@ -103,7 +103,7 @@ class TypePerformerReferences implements IRepairStep {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/flow-typed-principals/specs/flow-typed-principals/spec.md#requirement-stored-assignee-strings-are-migrated-once-and-what-cannot-be-migrated-is-reported
+	 * @spec openspec/specs/flow-typed-principals/spec.md#requirement-stored-assignee-strings-are-migrated-once-and-what-cannot-be-migrated-is-reported
 	 */
 	#[\Override]
 	public function run(IOutput $output): void {
@@ -119,12 +119,29 @@ class TypePerformerReferences implements IRepairStep {
 
 		$typing = new PerformerTyping(flows: $flows, kinds: $kinds);
 
+		$this->typeEveryFlow(flows: $flows, typing: $typing);
+
+		$output->info(sprintf('Typed %d stored performer(s).', $typing->rewritten()));
+		$typing->report(output: $output);
+
+	}//end run()
+
+	/**
+	 * Type the performers of every stored flow; a flow that cannot be typed is
+	 * logged and skipped, so it neither stops the rest nor fails the upgrade.
+	 *
+	 * @param FlowMapperInterface $flows  The flows.
+	 * @param PerformerTyping     $typing The typing that counts and reports.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/flow-typed-principals/spec.md#requirement-stored-assignee-strings-are-migrated-once-and-what-cannot-be-migrated-is-reported
+	 */
+	private function typeEveryFlow(FlowMapperInterface $flows, PerformerTyping $typing): void {
 		foreach ((new EveryFlow(flows: $flows))->read() as $flow) {
 			try {
 				$typing->typeFlow(flow: $flow);
 			} catch (Throwable $e) {
-				// One unreadable flow must not stop the rest, and must not
-				// fail the upgrade.
 				$this->logger->warning(
 					message: '[TypePerformerReferences] Could not type flow "'
 						. (string)$flow->getUuid() . '": ' . $e->getMessage(),
@@ -132,9 +149,5 @@ class TypePerformerReferences implements IRepairStep {
 				);
 			}
 		}
-
-		$output->info(sprintf('Typed %d stored performer(s).', $typing->rewritten()));
-		$typing->report(output: $output);
-
-	}//end run()
+	}//end typeEveryFlow()
 }//end class

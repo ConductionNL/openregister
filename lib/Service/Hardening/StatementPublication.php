@@ -25,7 +25,7 @@ namespace OCA\OpenRegister\Service\Hardening;
 /**
  * An administrator's request to publish a statement, or a new version of one; {@see self::trimmed()} is the form stored.
  *
- * @spec openspec/changes/instance-hardening-controls/specs/instance-hardening/spec.md#requirement-a-published-statement-is-accepted-before-use-per-version-req-ihc-001
+ * @spec openspec/specs/instance-hardening/spec.md#requirement-a-published-statement-is-accepted-before-use-per-version-req-ihc-001
  */
 final class StatementPublication {
 	/**

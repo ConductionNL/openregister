@@ -29,7 +29,7 @@ use OCA\OpenRegister\Service\SchemaProperty;
 /**
  * Whether properties may be written: one property for one request, the unauthorised properties of a write, and whether the caller is an admin.
  *
- * A role of {@see \OCA\OpenRegister\Service\PropertyRbacHandlerInterface}, which extends it.
+ * A role of {@see \OCA\OpenRegister\Kernel\Contracts\Core\PropertyRbacHandlerInterface}, which extends it.
  */
 interface PropertyWriteAccessInterface {
 

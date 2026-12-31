@@ -22,6 +22,8 @@ use OCA\OpenRegister\Service\Export\ExportRequest;
 use OCA\OpenRegister\Service\Export\PdfReportHtml;
 use OCA\OpenRegister\Service\ExportService;
 use OCA\OpenRegister\Service\PropertyRbacHandler;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use ReflectionClass;
 use ReflectionMethod;
@@ -30,20 +32,20 @@ use stdClass;
 
 /**
  * The branches no end-to-end export reaches cheaply.
- *
- * @covers \OCA\OpenRegister\Service\ExportService
- * @uses   \OCA\OpenRegister\Service\Export\ExportRequest
- * @uses   \OCA\OpenRegister\Kernel\Contracts\Value\ObjectExportRequest
- * @uses   \OCA\OpenRegister\Exception\OfficeServerRequiredException
- * @uses   \OCA\OpenRegister\Db\Register
- * @uses   \OCA\OpenRegister\Db\Schema
- * @uses   \OCA\OpenRegister\Db\ObjectEntity
- * @uses   \OCA\OpenRegister\Db\JsonArrayColumn
- * @uses   \OCA\OpenRegister\Service\Rbac\ExplicitReveal
- * @uses   \OCA\OpenRegister\Service\Rbac\ExplicitRevealRules
- * @uses   \OCA\OpenRegister\Service\PropertyAccessRequest
- * @uses   \OCA\OpenRegister\Service\SchemaProperty
  */
+#[CoversClass(\OCA\OpenRegister\Service\ExportService::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Export\ExportRequest::class)]
+#[UsesClass(\OCA\OpenRegister\Kernel\Contracts\Value\ObjectExportRequest::class)]
+#[UsesClass(\OCA\OpenRegister\Exception\OfficeServerRequiredException::class)]
+#[UsesClass(\OCA\OpenRegister\Db\Register::class)]
+#[UsesClass(\OCA\OpenRegister\Db\Schema::class)]
+#[UsesClass(\OCA\OpenRegister\Db\ObjectEntity::class)]
+#[UsesClass(\OCA\OpenRegister\Db\JsonArrayColumn::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Rbac\ExplicitReveal::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Rbac\ExplicitRevealRules::class)]
+#[UsesClass(\OCA\OpenRegister\Service\PropertyAccessRequest::class)]
+#[UsesClass(\OCA\OpenRegister\Service\SchemaProperty::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Export\PdfReportHtml::class)]
 class ExportServicePrivateEdgesTest extends TestCase {
 
 	/**
@@ -52,7 +54,10 @@ class ExportServicePrivateEdgesTest extends TestCase {
 	 * @return ExportService
 	 */
 	private function service(): ExportService {
-		return (new ReflectionClass(ExportService::class))->newInstanceWithoutConstructor();
+		$service = (new ReflectionClass(ExportService::class))->newInstanceWithoutConstructor();
+		(new ReflectionClass(ExportService::class))->getProperty('reveal')->setValue($service, (new ReflectionClass(\OCA\OpenRegister\Service\Rbac\ExplicitReveal::class))->newInstanceWithoutConstructor());
+
+		return $service;
 	}//end service()
 
 	/**

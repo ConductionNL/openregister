@@ -38,7 +38,7 @@ use OCP\Migration\IOutput;
  * be tied to one uuid are dropped and their id is extracted again. A chunk that already has a uuid is
  * left alone, so running this again changes nothing.
  *
- * @spec openspec/changes/text-extraction-object-chunk-key/specs/text-extraction/spec.md
+ * @spec openspec/specs/text-extraction/spec.md#requirement-an-objects-chunks-are-keyed-by-the-objects-uuid-req-006
  */
 class Version1Date20261227100000 extends TargetedMigrationStep {
 

@@ -22,16 +22,15 @@ use OCA\OpenRegister\Db\Schema;
 use OCA\OpenRegister\Exception\ObjectStateWriteException;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\DataProvider;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 
-/**
- * @covers \OCA\OpenRegister\Db\ObjectEntity
- * @covers \OCA\OpenRegister\Db\Schema
- * @covers \OCA\OpenRegister\Exception\ObjectStateWriteException
- * @covers \OCA\OpenRegister\Exception\ObjectStateMarker
- * @uses \OCA\OpenRegister\Db\Schema\ConfigurationEntryRules
- * @uses \OCA\OpenRegister\Db\Schema\ConfigurationValidator
- */
+#[CoversClass(\OCA\OpenRegister\Db\ObjectEntity::class)]
+#[CoversClass(\OCA\OpenRegister\Db\Schema::class)]
+#[CoversClass(\OCA\OpenRegister\Exception\ObjectStateWriteException::class)]
+#[CoversClass(\OCA\OpenRegister\Exception\ObjectStateMarker::class)]
+#[UsesClass(\OCA\OpenRegister\Db\Schema\ConfigurationEntryRules::class)]
+#[UsesClass(\OCA\OpenRegister\Db\Schema\ConfigurationValidator::class)]
 final class PreservationStateTest extends TestCase {
 
 	/**

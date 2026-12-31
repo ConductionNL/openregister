@@ -27,12 +27,11 @@ use OCA\OpenRegister\Service\ContractBindings;
 use OCA\OpenRegister\Service\Integration\IntegrationWiring;
 use OCA\OpenRegister\Service\ProcessesServiceBindings;
 use OCA\OpenRegister\Service\CoreServiceBindings;
+use PHPUnit\Framework\Attributes\CoversNothing;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 
-/**
- * @coversNothing
- */
+#[CoversNothing]
 final class D8InterfaceBindingsTest extends TestCase {
 
 	/**
@@ -113,7 +112,7 @@ final class D8InterfaceBindingsTest extends TestCase {
 	#[DataProvider('classes')]
 	public function testInterfaceIsBound(string $class): void {
 		$interface = $this->interfaceOf(class: $class);
-		$this->assertSame($class, (ContractBindings::BINDINGS + IntegrationWiring::BINDINGS + CoreServiceBindings::BINDINGS + ProcessesServiceBindings::BINDINGS)[$interface] ?? null, $interface . ' is bound in its area map');
+		$this->assertSame($class, (ContractBindings::bindings() + IntegrationWiring::bindings() + CoreServiceBindings::BINDINGS + ProcessesServiceBindings::BINDINGS)[$interface] ?? null, $interface . ' is bound in its area map');
 	}//end testInterfaceIsBound()
 
 	/**

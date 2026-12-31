@@ -16,17 +16,18 @@ use OCP\DB\IResult;
 use OCP\IConfig;
 use OCP\IDBConnection;
 use OCP\IMemcache;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\NullLogger;
 use RuntimeException;
 
 /**
- * @covers \OCA\OpenRegister\Db\MagicMapper\MagicTableBuildLock
- * @uses \OCA\OpenRegister\Db\MagicMapper\MagicTableSql
- *
  * @spec openspec/specs/magic-table-columns/spec.md
- * @uses \OCA\OpenRegister\AppInfo\ClassAliasMap
  */
+#[CoversClass(\OCA\OpenRegister\Db\MagicMapper\MagicTableBuildLock::class)]
+#[UsesClass(\OCA\OpenRegister\Db\MagicMapper\MagicTableSql::class)]
+#[UsesClass(\OCA\OpenRegister\AppInfo\ClassAliasMap::class)]
 final class MagicTableBuildLockTest extends TestCase {
 
 	/**

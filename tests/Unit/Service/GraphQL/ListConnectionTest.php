@@ -25,16 +25,17 @@ namespace OCA\OpenRegister\Tests\Unit\Service\GraphQL;
 use OCA\OpenRegister\Db\Schema;
 use OCA\OpenRegister\Service\GraphQL\ListConnection;
 use OCA\OpenRegister\Service\GraphQL\ListRequest;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 
 /**
  * Pins the GraphQL connection a list result becomes: edges with cursors,
  * page info, total count and facets.
- *
- * @covers \OCA\OpenRegister\Service\GraphQL\ListConnection
- * @uses \OCA\OpenRegister\Service\GraphQL\ListRequest
- * @uses \OCA\OpenRegister\Db\Schema
  */
+#[CoversClass(\OCA\OpenRegister\Service\GraphQL\ListConnection::class)]
+#[UsesClass(\OCA\OpenRegister\Service\GraphQL\ListRequest::class)]
+#[UsesClass(\OCA\OpenRegister\Db\Schema::class)]
 final class ListConnectionTest extends TestCase {
 
 	/**

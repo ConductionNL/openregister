@@ -60,6 +60,13 @@ class ReferencedByService implements ReferencedByServiceInterface {
 	public const MAX_GROUP_LIMIT = 100;
 
 	/**
+	 * Summarises the referencing records of one group.
+	 *
+	 * @var ReferencingRecordSummary
+	 */
+	private readonly ReferencingRecordSummary $summaries;
+
+	/**
 	 * Wire the mappers the reverse view reads through.
 	 *
 	 * @param SchemaCatalogInterface $catalog The register and schema lookups and the object tables.
@@ -71,34 +78,31 @@ class ReferencedByService implements ReferencedByServiceInterface {
 		private readonly SchemaCatalogInterface $catalog,
 		private readonly LoggerInterface $logger,
 	) {
+		$this->summaries = new ReferencingRecordSummary();
 	}//end __construct()
 
 	/**
 	 * Read the records that reference one object, grouped by schema.
 	 *
-	 * @param ObjectEntity $object The object being read as the hinge.
-	 * @param array        $query  Paging: `_limit`, `_offset`, and `_schema` to page one group.
-	 * @param bool         $_rbac  Apply the caller's access inside the query.
+	 * @param ObjectEntity             $object  The object being read as the hinge.
+	 * @param ReferencedByRequest|null $request The paging query and the access flag; the first page with access applied when null.
 	 *
 	 * @return array{object: array, groups: array<int, array>, total: int}
 	 *                                                                    The grouped reverse view.
 	 *
-	 * @SuppressWarnings(PHPMD.BooleanArgumentFlag) `_rbac` is the established
-	 *   access-flag convention across the object layer (MagicSearchHandler,
-	 *   PermissionHandlerInterface, ObjectService all take it); splitting this one method
-	 *   in two would make it the exception rather than the rule.
-	 *
 	 * @spec openspec/specs/linked-entity-types/spec.md
 	 */
 	#[\Override]
-	public function getReferencingGroups(ObjectEntity $object, array $query = [], bool $_rbac = true): array {
-		$page = new ReferencedByPage(
+	public function getReferencingGroups(ObjectEntity $object, ?ReferencedByRequest $request=null): array {
+		$request ??= new ReferencedByRequest(query: [], rbac: true);
+		$query     = $request->query;
+		$page      = new ReferencedByPage(
 			targetUuid: (string)$object->getUuid(),
 			limit: $this->resolveLimit(value: ($query['_limit'] ?? null)),
 			offset: max(0, (int)($query['_offset'] ?? 0)),
-			rbac: $_rbac
+			rbac: $request->rbac
 		);
-		$groups = $this->groupsFor(page: $page, onlySchema: ($query['_schema'] ?? null));
+		$groups    = $this->groupsFor(page: $page, onlySchema: ($query['_schema'] ?? null));
 
 		return ['object' => $this->describeObject(object: $object), 'groups' => $groups, 'total' => $this->totalOf(groups: $groups)];
 	}//end getReferencingGroups()
@@ -117,7 +121,7 @@ class ReferencedByService implements ReferencedByServiceInterface {
 	 *
 	 * @spec openspec/specs/linked-entity-types/spec.md#requirement-any-object-reads-the-records-that-reference-it-req-ohc-001
 	 */
-	private function groupsFor(ReferencedByPage $page, ?string $onlySchema): array {
+	private function groupsFor(ReferencedByPage $page, string|null $onlySchema): array {
 		$relating = $this->relatingTableKeys(uuid: $page->targetUuid);
 		$groups   = [];
 		foreach ($this->catalog->tables()->getExistingRegisterSchemaTables() as $tableInfo) {
@@ -239,7 +243,7 @@ class ReferencedByService implements ReferencedByServiceInterface {
 		}
 
 		$records = $this->referencingRecords(rows: $found['rows'], targetUuid: $page->targetUuid);
-		$results = $this->summarisedRecords(schema: $table->schema, records: $records);
+		$results = $this->summaries->summarisedRecords(schema: $table->schema, records: $records);
 
 		return $this->describeTable(table: $table) + [
 			'total' => $found['total'],
@@ -262,24 +266,6 @@ class ReferencedByService implements ReferencedByServiceInterface {
 			'schema' => $this->describe(entity: $table->schema),
 		];
 	}//end describeTable()
-
-	/**
-	 * Summarise the referencing records of a group, with the status its schema's lifecycle field gives.
-	 *
-	 * @param Schema         $schema  The group's schema.
-	 * @param ObjectEntity[] $records The referencing records.
-	 *
-	 * @return array<int, array> The summaries, in order.
-	 */
-	private function summarisedRecords(Schema $schema, array $records): array {
-		$statusField = $this->resolveStatusField(schema: $schema);
-		$results     = [];
-		foreach ($records as $record) {
-			$results[] = $this->summarise(record: $record, statusField: $statusField);
-		}
-
-		return $results;
-	}//end summarisedRecords()
 
 	/**
 	 * Resolve a table's register and schema, keeping it only when it is the schema asked for.
@@ -438,83 +424,6 @@ class ReferencedByService implements ReferencedByServiceInterface {
 
 		return $records;
 	}//end referencingRecords()
-
-	/**
-	 * Summarise one referencing record: what it is, where it stands, when it moved.
-	 *
-	 * @param ObjectEntity $record      The referencing record.
-	 * @param string|null  $statusField The schema's declared lifecycle field, when it has one.
-	 *
-	 * @return array{id: string, title: string|null, status: string|null, updated: string|null}
-	 *                                                                                         The summary.
-	 */
-	private function summarise(ObjectEntity $record, ?string $statusField): array {
-		$status = null;
-		if ($statusField !== null) {
-			$status = $this->statusOf(record: $record, statusField: $statusField);
-		}
-
-		return [
-			'id' => (string)$record->getUuid(),
-			'title' => $record->getName(),
-			'status' => $status,
-			'updated' => $this->updatedOf(record: $record),
-		];
-	}//end summarise()
-
-	/**
-	 * When a record last moved, as an ISO 8601 timestamp.
-	 *
-	 * @param ObjectEntity $record The referencing record.
-	 *
-	 * @return string|null The timestamp, or null when the record has none.
-	 */
-	private function updatedOf(ObjectEntity $record): ?string {
-		$updated = $record->getUpdated();
-		if ($updated === null) {
-			return null;
-		}
-
-		return $updated->format(\DateTimeInterface::ATOM);
-	}//end updatedOf()
-
-	/**
-	 * The lifecycle status a record holds in its schema's status field.
-	 *
-	 * @param ObjectEntity $record      The referencing record.
-	 * @param string       $statusField The schema's declared lifecycle field.
-	 *
-	 * @return string|null The status, or null when the record holds no scalar there.
-	 */
-	private function statusOf(ObjectEntity $record, string $statusField): ?string {
-		$data = $record->getObject();
-		if (is_scalar(($data[$statusField] ?? null)) === true) {
-			return (string)$data[$statusField];
-		}
-
-		return null;
-	}//end statusOf()
-
-	/**
-	 * The property a schema keeps its status in, from its lifecycle annotation.
-	 *
-	 * @param Schema $schema The referencing record's schema.
-	 *
-	 * @return string|null The status property name, or null when the schema declares none.
-	 */
-	private function resolveStatusField(Schema $schema): ?string {
-		$annotation = (($schema->getConfiguration() ?? [])['x-openregister-lifecycle'] ?? null);
-		if (is_array($annotation) === false) {
-			return null;
-		}
-
-		$field = ($annotation['field'] ?? ($annotation['property'] ?? null));
-		if (is_string($field) === false || $field === '') {
-			return null;
-		}
-
-		return $field;
-	}//end resolveStatusField()
 
 	/**
 	 * Whether a schema is the one the caller asked to page.

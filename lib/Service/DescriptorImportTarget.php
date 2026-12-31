@@ -25,7 +25,7 @@ namespace OCA\OpenRegister\Service;
 /**
  * The label and configuration id a descriptor file is imported under.
  *
- * @spec openspec/changes/reimport-real-register-configuration/specs/register-descriptor-admin/spec.md
+ * @spec openspec/specs/register-descriptor-admin/spec.md
  */
 final class DescriptorImportTarget {
 	/**
@@ -34,7 +34,7 @@ final class DescriptorImportTarget {
 	 * @param string $via      The label naming the descriptor file.
 	 * @param string $configId The configuration id the file imports under.
 	 *
-	 * @spec openspec/changes/reimport-real-register-configuration/specs/register-descriptor-admin/spec.md
+	 * @spec openspec/specs/register-descriptor-admin/spec.md
 	 */
 	public function __construct(
 		public readonly string $via,

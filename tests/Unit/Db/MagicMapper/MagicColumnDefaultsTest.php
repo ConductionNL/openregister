@@ -28,21 +28,22 @@ use OCA\OpenRegister\Db\MagicMapper\MagicColumnDrift;
 use OCA\OpenRegister\Db\MagicMapper\MagicDdlRunner;
 use OCA\OpenRegister\Db\MagicMapper\TableStructureSync;
 use OCP\IDBConnection;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 use RuntimeException;
 
 /**
- * @covers \OCA\OpenRegister\Db\MagicMapper\MagicColumnDefaults
- * @uses   \OCA\OpenRegister\Db\MagicMapper\MagicColumnAdder
- * @uses   \OCA\OpenRegister\Db\MagicMapper\MagicColumnDrift
- * @uses   \OCA\OpenRegister\Db\MagicMapper\MagicColumnSql
- * @uses   \OCA\OpenRegister\Db\MagicMapper\MagicDdlFailure
- * @uses   \OCA\OpenRegister\Db\MagicMapper\MagicDdlRunner
- * @uses   \OCA\OpenRegister\Db\MagicMapper\TableStructureSync
- *
  * @spec openspec/specs/magic-table-columns/spec.md#requirement-a-property-columns-default-follows-its-schema-req-mtc-004
  */
+#[CoversClass(\OCA\OpenRegister\Db\MagicMapper\MagicColumnDefaults::class)]
+#[UsesClass(\OCA\OpenRegister\Db\MagicMapper\MagicColumnAdder::class)]
+#[UsesClass(\OCA\OpenRegister\Db\MagicMapper\MagicColumnDrift::class)]
+#[UsesClass(\OCA\OpenRegister\Db\MagicMapper\MagicColumnSql::class)]
+#[UsesClass(\OCA\OpenRegister\Db\MagicMapper\MagicDdlFailure::class)]
+#[UsesClass(\OCA\OpenRegister\Db\MagicMapper\MagicDdlRunner::class)]
+#[UsesClass(\OCA\OpenRegister\Db\MagicMapper\TableStructureSync::class)]
 class MagicColumnDefaultsTest extends TestCase {
 
 	/**

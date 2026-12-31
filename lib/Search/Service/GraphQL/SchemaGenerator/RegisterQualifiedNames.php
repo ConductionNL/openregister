@@ -61,27 +61,40 @@ final class RegisterQualifiedNames {
 	 */
 	public function entries(array $entries): array {
 		$uses   = self::nameUses(entries: $entries);
-		$slugs  = null;
+		$state  = ['slugs' => null, 'taken' => []];
 		$result = [];
-		$taken  = [];
 		foreach ($entries as $entry) {
 			if (self::isShared(entry: $entry, uses: $uses) === false) {
 				$result[] = $entry;
 				continue;
 			}
 
-			$slugs ??= $this->registerSlugs();
-			$prefix = $this->qualifierFor(schema: $entry->schema, slugs: $slugs);
-			if (isset($taken[$prefix.'_'.$entry->plural]) === true) {
-				$prefix = 'schema'.$entry->schema->getId();
-			}
-
-			$taken[$prefix.'_'.$entry->plural] = true;
-			$result[] = self::qualified(entry: $entry, prefix: $prefix);
-		}//end foreach
+			$result[] = $this->qualifyShared(entry: $entry, state: $state);
+		}
 
 		return $result;
 	}//end entries()
+
+	/**
+	 * A shared entry qualified by its register, or by its schema id when that name is taken already.
+	 *
+	 * The register slugs are read once, on the first shared entry.
+	 *
+	 * @param SchemaEntry                                                      $entry The entry.
+	 * @param array{slugs: array<int|string, string>|null, taken: array<string, true>} $state The slugs read so far and the names given out.
+	 *
+	 * @return SchemaEntry
+	 */
+	private function qualifyShared(SchemaEntry $entry, array &$state): SchemaEntry {
+		$state['slugs'] ??= $this->registerSlugs();
+		$prefix = $this->qualifierFor(schema: $entry->schema, slugs: $state['slugs']);
+		if (isset($state['taken'][$prefix.'_'.$entry->plural]) === true) {
+			$prefix = 'schema'.$entry->schema->getId();
+		}
+
+		$state['taken'][$prefix.'_'.$entry->plural] = true;
+		return self::qualified(entry: $entry, prefix: $prefix);
+	}//end qualifyShared()
 
 	/**
 	 * How many schemas use each name, as singular or plural (a schema whose two are equal counts once).
