@@ -123,12 +123,14 @@ of one group SHALL be refused.
 - **WHEN** the object is read and the property's options are read
 - **THEN** the object still resolves the concept with its label
 - **AND** the options do not offer it
+- @e2e exclude a save-time guard and an options read with no screen of their own; asserted by phpunit:Service\Vocabulary\CodedValueGuardTest::testARetiredValueIsAbsentFromTheOptionsAndStillResolves
 
 #### Scenario: a retired value cannot be written today
 
 - **GIVEN** the same concept
 - **WHEN** a new object is saved with it
 - **THEN** the save fails with 422 naming the concept and its window
+- @e2e exclude a save-time guard with no screen of its own; asserted by phpunit:Service\Vocabulary\CodedValueGuardTest::testARetiredValueCannotBeWrittenToday (422, the concept and its window) and ::testTheSameValueIsAcceptedInsideItsWindow
 
 #### Scenario: a list item carries its own fields
 @e2e exclude an import rule (a concept missing a field its scheme declares is reported invalid, naming the field); no screen exists yet for vocabulary import
@@ -142,6 +144,7 @@ of one group SHALL be refused.
 - **GIVEN** a scheme with concepts `spoed` and `regulier` in one exclusive group
 - **WHEN** an object is saved holding both
 - **THEN** the save fails with 422 naming the group and both concepts
+- @e2e exclude a save-time guard with no screen of its own; asserted by phpunit:Service\Vocabulary\CodedValueGuardTest::testTwoConceptsOfOneExclusiveGroupAreRefused (names the property and both concepts) and Service\Vocabulary\CodedValueRefusalsExclusiveGroupTest::testEachBranchMatchesTheGolden
 
 ### Requirement: A property uses the hierarchy, the context and the weights (REQ-CLH-002)
 
@@ -165,6 +168,7 @@ evaluated by the calculation engine.
 - **GIVEN** a property whose option subset is bound to the value of `zaaktype`
 - **WHEN** the options are read for `zaaktype: bezwaar` and for `zaaktype: melding`
 - **THEN** each read returns only its own subset
+- @e2e exclude an options read with no screen of its own; asserted by phpunit:Service\Vocabulary\CodedValueGuardTest::testOnePropertyServesTwoCaseTypesWithDifferentValues
 
 #### Scenario: a leaf rule refuses a broader value
 @e2e exclude a validation rule (422 naming the concept when a leaf-only property is saved with a concept that has narrower concepts) with no screen of its own
@@ -193,12 +197,14 @@ does not define, SHALL stay deletable.
 - **GIVEN** a concept marked as system-defined
 - **WHEN** it is deleted through the objects API
 - **THEN** the delete is refused and the message points at the validity window
+- @e2e exclude the refusal is asserted below the objects API, with no screen of its own: phpunit:Service\Vocabulary\ConceptDeleteGuardTest::testASystemDefinedValueCannotBeDeleted (the guard flags it and its message points at the validity window)
 
 #### Scenario: a value in use cannot be deleted, and the refusal names the count
 
 - **GIVEN** a concept and objects holding it
 - **WHEN** it is deleted through the objects API
 - **THEN** the delete is refused naming how many objects hold it
+- @e2e exclude the refusal is asserted below the objects API, with no screen of its own: phpunit:Service\Vocabulary\ConceptDeleteGuardTest::testAValueInUseIsCountedOnlyWhereItCouldBeHeld (the count) and Service\Vocabulary\ConceptDeleteGuardRefusalTest::testInUseMessageNamesWhereTheValueIsHeld (the message names the total)
 
 #### Scenario: a value nothing holds stays deletable
 
