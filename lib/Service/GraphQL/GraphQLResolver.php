@@ -175,42 +175,81 @@ class GraphQLResolver implements GraphQLObjectResolverInterface {
 	 */
 	#[\Override]
 	public function resolveList(Schema $schema, array $args, ?array $context = null): array {
-		// Check schema-level RBAC.
 		$this->checkSchemaPermission(schema: $schema, action: 'read');
 
-		// A bounded run (the admin query console) caps the rows across the whole
-		// document and refuses the rest once its deadline has passed. The cap
-		// and deadline ride in the context; an ordinary GraphQL request carries
-		// neither, so nothing here changes for it.
-		$bounded = ($context[BoundedQueryRunInterface::CONTEXT_KEY] ?? null);
-		if ($bounded instanceof BoundedQueryRunInterface === true) {
-			$bounded->assertWithinDeadline();
-			$args['first'] = $bounded->clampFirst(requested: (int) ($args['first'] ?? 20));
-		}
+		$bounded = $this->boundedRun(context: $context);
+		$args    = $this->clampedArgs(args: $args, bounded: $bounded);
 
 		$register = $this->findRegisterForSchema(schema: $schema);
-		$request = new ListRequest(schema: $schema, register: $register, args: $args);
-		$query = $this->searchQuery(request: $request);
+		$request  = new ListRequest(schema: $schema, register: $register, args: $args);
 
 		// Multitenancy is handled by the query context (ObjectService checks active org).
 		// RBAC is handled by checkSchemaPermission above.
-		$result = $this->searchPage(query: $query);
+		$result = $this->searchPage(query: $this->searchQuery(request: $request));
+		$rows   = $this->visibleRows(schema: $schema, result: $result);
 
-		// Convert results to arrays and apply property-level RBAC.
-		$objects         = array_filter(
-			($result['results'] ?? []),
-			static fn (mixed $item): bool => $item instanceof ObjectEntity === true || is_array(value: $item) === true
-		);
-		$filteredResults = array_values(array_map(fn ($item): array => $this->filterProperties(schema: $schema, item: $item), $objects));
-
-		if ($bounded instanceof BoundedQueryRunInterface === true) {
-			$bounded->consume(rows: count($filteredResults));
+		if ($bounded !== null) {
+			$bounded->consume(rows: count($rows));
 		}
 
 		$connection = new ListConnection(result: $result, request: $request);
 
-		return $this->aggregations()->addTo(connection: $connection->build(rows: $filteredResults), request: $request);
+		return $this->aggregations()->addTo(connection: $connection->build(rows: $rows), request: $request);
 	}//end resolveList()
+
+	/**
+	 * The bounded run the admin query console put in the context, if any.
+	 *
+	 * An ordinary GraphQL request carries none, so nothing changes for it.
+	 *
+	 * @param array|null $context The resolver context.
+	 *
+	 * @return BoundedQueryRunInterface|null The bounded run, or null.
+	 */
+	private function boundedRun(?array $context): ?BoundedQueryRunInterface {
+		$bounded = ($context[BoundedQueryRunInterface::CONTEXT_KEY] ?? null);
+		if ($bounded instanceof BoundedQueryRunInterface === true) {
+			return $bounded;
+		}
+
+		return null;
+	}//end boundedRun()
+
+	/**
+	 * Cap the page size to the bounded run's remaining rows and refuse past its deadline.
+	 *
+	 * @param array                         $args    Query arguments.
+	 * @param BoundedQueryRunInterface|null $bounded The bounded run, or null.
+	 *
+	 * @return array The arguments, with `first` clamped for a bounded run.
+	 */
+	private function clampedArgs(array $args, ?BoundedQueryRunInterface $bounded): array {
+		if ($bounded === null) {
+			return $args;
+		}
+
+		$bounded->assertWithinDeadline();
+		$args['first'] = $bounded->clampFirst(requested: (int) ($args['first'] ?? 20));
+
+		return $args;
+	}//end clampedArgs()
+
+	/**
+	 * The result rows as arrays, with property-level RBAC applied.
+	 *
+	 * @param Schema $schema The register schema.
+	 * @param array  $result The search page.
+	 *
+	 * @return array<int, array> The visible rows.
+	 */
+	private function visibleRows(Schema $schema, array $result): array {
+		$objects = array_filter(
+			($result['results'] ?? []),
+			static fn (mixed $item): bool => $item instanceof ObjectEntity === true || is_array(value: $item) === true
+		);
+
+		return array_values(array_map(fn ($item): array => $this->filterProperties(schema: $schema, item: $item), $objects));
+	}//end visibleRows()
 
 	/**
 	 * Point ObjectService at the register and schema, and build the search query.
