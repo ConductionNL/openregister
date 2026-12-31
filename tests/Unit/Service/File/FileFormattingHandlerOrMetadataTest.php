@@ -45,6 +45,8 @@ use RuntimeException;
 #[UsesClass(\OCA\OpenRegister\Service\File\FileLockEnvelope::class)]
 #[UsesClass(\OCA\OpenRegister\Service\File\FileListFilter::class)]
 #[UsesClass(\OCA\OpenRegister\Service\File\FileSession::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Service\File\FileLockFields::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Service\File\FileOrMetadata::class)]
 class FileFormattingHandlerOrMetadataTest extends TestCase {
 
 	/**
