@@ -312,24 +312,41 @@ class GraphQLResolver implements GraphQLObjectResolverInterface {
 	public function resolveUpdate(Schema $schema, array $args): array {
 		$this->checkSchemaPermission(schema: $schema, action: 'update');
 
-		$id = (string) $args['id'];
-		$input = $args['input'];
-		$register = $this->findRegisterForSchema(schema: $schema);
+		$scope = new ReadScope(register: $this->findRegisterForSchema(schema: $schema), schema: $schema);
 
 		try {
-			$this->refuseUnwritableFields(scope: new ReadScope(register: $register, schema: $schema), args: $args);
-
-			return $this->arrays->of(object: $this->objects->objectService->saveObject(
-				object: $input,
-				options: new ObjectSaveOptions(target: new ObjectFindTarget(register: $register, schema: $schema), uuid: (string) $id)
-			));
+			return $this->saveUpdate(scope: $scope, args: $args);
 		} catch (\OCP\AppFramework\Db\DoesNotExistException $e) {
-			throw $this->notFoundError(schema: $schema, id: (string) $id);
+			throw $this->notFoundError(schema: $schema, id: (string) $args['id']);
 		} catch (\OCA\OpenRegister\Exception\ValidationException $e) {
 			throw $this->validationError(cause: $e);
 		}//end try
 
 	}//end resolveUpdate()
+
+	/**
+	 * Check the incoming fields against the stored record, then save the update.
+	 *
+	 * @param ReadScope            $scope The register and schema being written.
+	 * @param array<string, mixed> $args  The mutation arguments: the object `id` and the incoming `input`.
+	 *
+	 * @return array<string, mixed> The updated object data
+	 *
+	 * @throws Error With code FIELD_FORBIDDEN when any field is refused.
+	 * @throws \OCP\AppFramework\Db\DoesNotExistException When the object does not exist.
+	 * @throws \OCA\OpenRegister\Exception\ValidationException When the input fails validation.
+	 */
+	private function saveUpdate(ReadScope $scope, array $args): array {
+		$this->refuseUnwritableFields(scope: $scope, args: $args);
+
+		return $this->arrays->of(object: $this->objects->objectService->saveObject(
+			object: $args['input'],
+			options: new ObjectSaveOptions(
+				target: new ObjectFindTarget(register: $scope->register, schema: $scope->schema),
+				uuid: (string) $args['id']
+			)
+		));
+	}//end saveUpdate()
 
 	/**
 	 * Refuse an update that writes a property the caller may not write, judged against the stored record.
