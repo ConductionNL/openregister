@@ -897,8 +897,8 @@
 			"service": true
 		},
 		"OCA\\OpenRegister\\Service\\Notification\\TalkSendException": {
-			"class": "OCA\\OpenRegister\\Notifications\\Service\\Notification\\TalkSendException",
-			"eager": false,
+			"class": "OCA\\OpenRegister\\Kernel\\Contracts\\Notifications\\TalkSendException",
+			"eager": true,
 			"service": true
 		},
 		"OCA\\OpenRegister\\Service\\Notification\\TalkSender": {
@@ -1866,6 +1866,11 @@
 			"eager": false,
 			"service": true
 		},
+		"OCA\\OpenRegister\\Notifications\\Service\\Notification\\TalkSendException": {
+			"class": "OCA\\OpenRegister\\Kernel\\Contracts\\Notifications\\TalkSendException",
+			"eager": true,
+			"service": true
+		},
 		"OCA\\OpenRegister\\Service\\ObjectSource\\TablesCatalogueInterface": {
 			"class": "OCA\\OpenRegister\\Kernel\\Contracts\\Core\\TablesCatalogueInterface",
 			"eager": false,
@@ -2033,6 +2038,11 @@
 		},
 		"OCA\\OpenRegister\\Service\\Schemas\\ExtendingFormDeclarationInterface": {
 			"class": "OCA\\OpenRegister\\Kernel\\Contracts\\Core\\ExtendingFormDeclarationInterface",
+			"eager": false,
+			"service": true
+		},
+		"OCA\\OpenRegister\\Service\\TranslationStatusServiceInterface": {
+			"class": "OCA\\OpenRegister\\Kernel\\Contracts\\Core\\TranslationStatusServiceInterface",
 			"eager": false,
 			"service": true
 		}
