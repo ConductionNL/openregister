@@ -2539,3 +2539,4 @@ pat-check cb as=clydebarcode-conduction expected=clydebarcode-conduction pat=pre
 pat-check cb as=clydebarcode-conduction expected=clydebarcode-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
 - 2026-12-30T20:14:25Z cb-1 end reviews: planninq#1950, thematiq#4122, humaniq#2193/#2194 (approve), humaniq#2192 (changes: peer conflict with nextcloud-vue), dossiq#11003, buildiq#2926/#2911, hermiq#3096/#3097/#3140, shillinq#4846/#4956 (approve); promotions learniq#4392, hermiq#3158, humaniq#2199 fixed and handed back (gate 122 units still red)
 - 2026-12-30T20:14:25Z cb-1 run-end 36m reason:other: reviews done, run cut at about 36 minutes by the wall clock available stories:none
+2026-12-31T11:37:28Z cb-1 start pat-check cb as=clydebarcode-conduction expected=clydebarcode-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL config skill:yes reviewskill:yes

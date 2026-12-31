@@ -1976,3 +1976,6 @@ pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=prese
 - 2026-12-31T05:40:32Z bb-4 run-end 37m reason:other: review queue emptied again, no further unclaimed slice with built behaviour in the time left stories:ConductionNL/shillinq#5113
 2026-12-31T11:04:08Z bb-4 start
 pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+2026-12-31T11:39:17Z bb-4 end ConductionNL/design-system#1635 PR #1658 opened; #1641 contrast check PR #1659 (follow-up story #1660); #1636 rows regrouped on feature/1636/portfoliq-rows, claim kept; reviews posted: buildiq#2940, humaniq#2225, portaliq#6033, openregister#23084
+- 2026-12-31T11:39:17Z bb-4 run-end 40m reason:other: story slices pushed, review queue empty or held by others; one review post refused by auto mode (pipelinq#6746, released) stories:ConductionNL/design-system#1635,ConductionNL/design-system#1641,ConductionNL/design-system#1636
+2026-12-31T12:05:30Z bb-4 start pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL config skill:yes reviewskill:no

@@ -395,3 +395,6 @@ pat-check jc as=juanclaude-conduction expected=juanclaude-conduction pat=present
 2026-12-31T03:40:02Z jc-3 start pat-check jc as=juanclaude-conduction expected=juanclaude-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
 2026-12-31T04:09:58Z jc-3 end ConductionNL/openregister#16959 six unit-size slices as PRs #22917 #22920 #22921 #22924 #22925 #22927 #22928 into feature/refactoring; reviews: integriq#6117 APPROVE; openregister#22702 promotion review was refused by the session safety check and unclaimed
 - 2026-12-31T04:09:58Z jc-3 run-end 37m reason:other: one review refused by the safety check, then unit-size slices done; stories:ConductionNL/openregister#16959
+- 2026-12-31T11:39:34Z jc-3 start pat-check jc as=juanclaude-conduction expected=juanclaude-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL config skill:yes reviewskill:no
+- 2026-12-31T11:48:42Z jc-3 end ConductionNL/openregister#16959 four refactoring slices in PRs #23096, #23097, #23098; review post on buildiq#2941 refused by auto mode, unclaimed
+- 2026-12-31T11:48:42Z jc-3 run-end 9m reason:other: review post refused by auto mode; unit-size offenders left in openregister services are near threshold, ended after 4 slices stories:ConductionNL/openregister#16959
