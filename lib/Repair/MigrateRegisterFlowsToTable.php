@@ -266,41 +266,58 @@ class MigrateRegisterFlowsToTable implements IRepairStep {
 			return $tally;
 		}
 
-		try {
-			$existing = $this->flowMapper->findByUuid($row['uuid']);
-		} catch (DoesNotExistException $e) {
-			$this->insertFlow(row: $row, tally: $tally);
-			return $tally;
-		} catch (Throwable $e) {
-			$this->logger->warning('[MigrateRegisterFlowsToTable] lookup failed for ' . $row['uuid'] . ': ' . $e->getMessage());
-			$tally->failed++;
-			return $tally;
-		}
-
-		$this->refreshFlow(flow: $existing, row: $row, tally: $tally);
+		$this->insertOrRefresh(row: $row, tally: $tally);
 		return $tally;
 	}//end copyOne()
 
 	/**
-	 * Refresh the COPIED fields of a flow already in the table from its register object.
+	 * Insert the flow when the table does not hold it yet, else refresh the copy it holds.
 	 *
-	 * @param Flow                                                                                  $flow  The table row.
 	 * @param array{uuid: string, data: array<string, mixed>, owner: ?string, organisation: ?string} $row   The normalised row.
 	 * @param MigrateRegisterFlowsRun                                                               $tally The counts.
 	 *
 	 * @return void
+	 */
+	private function insertOrRefresh(array $row, MigrateRegisterFlowsRun $tally): void {
+		try {
+			$existing = $this->flowMapper->findByUuid($row['uuid']);
+		} catch (DoesNotExistException $e) {
+			$this->insertFlow(row: $row, tally: $tally);
+			return;
+		} catch (Throwable $e) {
+			$this->logger->warning('[MigrateRegisterFlowsToTable] lookup failed for ' . $row['uuid'] . ': ' . $e->getMessage());
+			$tally->failed++;
+			return;
+		}
+
+		$tally->recordRefresh(refreshed: $this->refreshFlow(flow: $existing, row: $row));
+	}//end insertOrRefresh()
+
+	/**
+	 * Refresh the COPIED fields of a flow already in the table from its register object.
+	 *
+	 * A row the object leaves unchanged is not written, so copying a table flow into
+	 * its object (occ openregister:flows:to-objects) does not touch the row it came from.
+	 *
+	 * @param Flow                                                                                  $flow The table row.
+	 * @param array{uuid: string, data: array<string, mixed>, owner: ?string, organisation: ?string} $row  The normalised row.
+	 *
+	 * @return bool Whether the flow was refreshed; a failure is logged.
 	 *
 	 * @spec openspec/specs/register-descriptor-admin/spec.md
 	 */
-	private function refreshFlow(Flow $flow, array $row, MigrateRegisterFlowsRun $tally): void {
+	private function refreshFlow(Flow $flow, array $row): bool {
 		try {
 			$this->copyFields(flow: $flow, object: $row['data']);
-			$flow->setUpdated(new DateTime());
-			$this->flowMapper->update($flow);
-			$tally->already++;
+			if ($flow->getUpdatedFields() !== []) {
+				$flow->setUpdated(new DateTime());
+				$this->flowMapper->update($flow);
+			}
+
+			return true;
 		} catch (Throwable $e) {
 			$this->logger->warning('[MigrateRegisterFlowsToTable] could not refresh ' . $row['uuid'] . ': ' . $e->getMessage());
-			$tally->failed++;
+			return false;
 		}
 	}//end refreshFlow()
 

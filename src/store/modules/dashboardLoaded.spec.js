@@ -1,7 +1,8 @@
-/**
+/*!
  * @license EUPL-1.2
  * @copyright 2026 Conduction B.V.
  */
+
 import { hasLoadedCharts, hasLoadedPanels } from './dashboardLoaded.js'
 
 describe('hasLoadedPanels', () => {

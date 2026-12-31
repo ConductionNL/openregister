@@ -23,13 +23,13 @@ declare(strict_types=1);
 namespace OCA\OpenRegister\Tests\Unit\Service\Vocabulary;
 
 use OCA\OpenRegister\Service\Vocabulary\BranchFilter;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 
 /**
  * Parsing a `{branch, depth}` filter value.
- *
- * @covers \OCA\OpenRegister\Service\Vocabulary\BranchFilter
  */
+#[CoversClass(\OCA\OpenRegister\Service\Vocabulary\BranchFilter::class)]
 class BranchFilterTest extends TestCase {
 
 	/**

@@ -15,7 +15,7 @@
  *
  * @link https://www.OpenRegister.nl
  *
- * @spec openspec/changes/archive/2026-12-05-redaction-policy-as-data/tasks.md#task-2.2
+ * @spec openspec/specs/redaction-policy/spec.md
  */
 
 declare(strict_types=1);
@@ -28,7 +28,7 @@ namespace OCA\OpenRegister\Kernel\Contracts;
  * Detection (Files) asks this after every method; the term lists belong to
  * Configuration, which binds its DetectionPolicy to this contract (ADR-013).
  *
- * @spec openspec/changes/archive/2026-12-05-redaction-policy-as-data/specs/redaction-policy/spec.md#REQ-RPD-001
+ * @spec openspec/specs/redaction-policy/spec.md#requirement-always-and-never-redact-term-lists-apply-on-every-detection-path-req-rpd-001-carried-from-filinq-entity-publication-policies
  */
 interface DetectionPolicyInterface {
 
@@ -45,7 +45,7 @@ interface DetectionPolicyInterface {
 	 *
 	 * @return array<int, array<string, mixed>> The detections, the added ones last.
 	 *
-	 * @spec openspec/changes/archive/2026-12-05-redaction-policy-as-data/specs/redaction-policy/spec.md#REQ-RPD-001
+	 * @spec openspec/specs/redaction-policy/spec.md#requirement-always-and-never-redact-term-lists-apply-on-every-detection-path-req-rpd-001-carried-from-filinq-entity-publication-policies
 	 */
 	public function apply(array $detected, string $text, ?string $requestRef=null): array;
 }//end interface

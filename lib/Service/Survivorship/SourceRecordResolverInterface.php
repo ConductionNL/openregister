@@ -38,7 +38,7 @@ interface SourceRecordResolverInterface {
 	 *
 	 * @return array<int, array<string, mixed>> Resolved source-record payloads.
 	 *
-	 * @spec openspec/changes/archive/2026-10-05-mdm-reverse-fk-source-resolution/tasks.md#2.1
+	 * @spec openspec/specs/mdm-reverse-fk-source-resolution/spec.md
 	 */
 	public function resolveSources(MasterRecord $master, array $config): array;
 
@@ -49,7 +49,7 @@ interface SourceRecordResolverInterface {
 	 *
 	 * @return bool True when a well-formed reverse-FK `sourceLink` is present.
 	 *
-	 * @spec openspec/changes/archive/2026-10-05-mdm-reverse-fk-source-resolution/tasks.md#2.1
+	 * @spec openspec/specs/mdm-reverse-fk-source-resolution/spec.md
 	 */
 	public function isReverseFk(array $config): bool;
 }//end interface

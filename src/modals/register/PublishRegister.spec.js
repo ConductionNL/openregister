@@ -1,4 +1,4 @@
-/**
+/*!
  * The publish-register modal: it hands the selected register, its default
  * file path and the register texts to the shared GitHub publish form, and
  * refreshes the register list after a publish.
@@ -7,6 +7,7 @@
  * @license EUPL-1.2
  * @copyright 2026 Conduction B.V.
  */
+
 import PublishRegister from './PublishRegister.vue'
 
 jest.mock('@nextcloud/l10n', () => ({ translate: (app, s) => `[${app}] ${s}` }))

@@ -24,14 +24,15 @@ namespace OCA\OpenRegister\Tests\Unit\Service\ShippedBaseline;
 
 use OCA\OpenRegister\Service\ShippedBaseline\AuthorizationBlocks;
 use OCA\OpenRegister\Service\ShippedBaseline\DescriptorParts;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 
 /**
  * Root paths, numeric property names, and a property block reported as a tree.
- *
- * @covers \OCA\OpenRegister\Service\ShippedBaseline\AuthorizationBlocks
- * @uses   \OCA\OpenRegister\Service\ShippedBaseline\DescriptorParts
  */
+#[CoversClass(\OCA\OpenRegister\Service\ShippedBaseline\AuthorizationBlocks::class)]
+#[UsesClass(\OCA\OpenRegister\Service\ShippedBaseline\DescriptorParts::class)]
 class AuthorizationBlocksEdgesTest extends TestCase {
 
 	/**

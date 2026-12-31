@@ -112,15 +112,23 @@ final class RdfTerm {
 			return '<' . $this->value . '>';
 		}
 
-		$quoted = '"' . addcslashes($this->value, "\\\"\n\r\t") . '"';
+		return '"' . addcslashes($this->value, "\\\"\n\r\t") . '"' . $this->literalSuffix();
+	}//end toTurtle()
+
+	/**
+	 * What follows the quoted value of a literal: its language tag, or its datatype.
+	 *
+	 * @return string
+	 */
+	private function literalSuffix(): string {
 		if ($this->lang() !== null) {
-			return $quoted . $this->type;
+			return $this->type;
 		}
 
 		if (str_starts_with($this->type, self::XSD) === true) {
-			return $quoted . '^^xsd:' . substr($this->type, strlen(self::XSD));
+			return '^^xsd:' . substr($this->type, strlen(self::XSD));
 		}
 
-		return $quoted . '^^<' . $this->type . '>';
-	}//end toTurtle()
+		return '^^<' . $this->type . '>';
+	}//end literalSuffix()
 }//end class

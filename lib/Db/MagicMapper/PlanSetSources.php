@@ -28,11 +28,10 @@ use OCA\OpenRegister\Db\MagicMapper\Plan\InvalidPlan;
 use OCA\OpenRegister\Db\MagicMapper\Plan\PlanNode;
 use OCA\OpenRegister\Db\MagicMapper\Plan\Union;
 use OCA\OpenRegister\Db\MagicMapper\Plan\Values;
-use ReflectionClass;
 
 /**
- * Compiles the set-shaped sources of a plan: inline rows, a union of sub-plans, and an
- * extend that adds a computed column. Sub-plans are composed by the composer, so every
+ * Compiles the set-shaped sources of a plan: inline rows, a union of sub-plans, an
+ * extend that adds a computed column, and an expand of an array column into rows. Sub-plans are composed by the composer, so every
  * scan under them keeps its rules.
  *
  * @spec openspec/changes/sparql-endpoint/tasks.md#task-C.1
@@ -61,6 +60,13 @@ final class PlanSetSources {
 	private readonly PlanExtend $extends;
 
 	/**
+	 * Compiles expansions of array columns, composing each input with the composer.
+	 *
+	 * @var PlanExpand
+	 */
+	private readonly PlanExpand $expands;
+
+	/**
 	 * Constructor.
 	 *
 	 * @param Closure(PlanNode): ?CompiledScan $compose Composes a whole sub-plan.
@@ -70,10 +76,11 @@ final class PlanSetSources {
 		$this->inlineRows = new PlanInlineRows(dialect: $dialect);
 		$this->unions     = new PlanUnion(compose: $compose, dialect: $dialect);
 		$this->extends    = new PlanExtend(compose: $compose, dialect: $dialect, unions: $this->unions);
+		$this->expands    = new PlanExpand(compose: $compose, dialect: $dialect);
 	}//end __construct()
 
 	/**
-	 * The derived table of a Union, an Extend or inline rows.
+	 * The derived table of a Union, an Extend, an Expand or inline rows.
 	 *
 	 * @param PlanNode $node The node.
 	 *
@@ -96,6 +103,23 @@ final class PlanSetSources {
 			return $this->extends->compile(extend: $node);
 		}
 
-		throw new InvalidPlan(message: 'The plan composer does not compose a '.(new ReflectionClass($node))->getShortName().' node yet');
+		return $this->expanded(node: $node);
 	}//end compile()
+
+	/**
+	 * The derived table of an Expand, or a refusal for a node that is not composed yet.
+	 *
+	 * @param PlanNode $node The node.
+	 *
+	 * @return CompiledScan|null The derived table, or null when a scan under it cannot be compiled.
+	 *
+	 * @throws InvalidPlan When the node is not composed yet.
+	 */
+	private function expanded(PlanNode $node): ?CompiledScan {
+		if ($this->expands->handles(node: $node) === true) {
+			return $this->expands->compile(expand: $node);
+		}
+
+		throw new InvalidPlan(message: 'The plan composer does not compose a '.substr(strrchr('\\'.$node::class, '\\'), 1).' node yet');
+	}//end expanded()
 }//end class

@@ -15,13 +15,13 @@ namespace OCA\OpenRegister\Tests\Unit\Mcp\Attribute;
 
 use OCA\OpenRegister\Mcp\Attribute\McpTool;
 use OCA\OpenRegister\Mcp\Attribute\McpToolTitle;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use ReflectionMethod;
 
-/**
- * @covers \OCA\OpenRegister\Mcp\Attribute\McpTool
- * @uses \OCA\OpenRegister\Mcp\Attribute\McpToolTitle
- */
+#[CoversClass(\OCA\OpenRegister\Mcp\Attribute\McpTool::class)]
+#[UsesClass(\OCA\OpenRegister\Mcp\Attribute\McpToolTitle::class)]
 final class McpToolTitleOnTest extends TestCase {
 
 	/**

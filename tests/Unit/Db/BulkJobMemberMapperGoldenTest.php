@@ -26,13 +26,13 @@ use OCA\OpenRegister\Db\BulkJobMemberMapper;
 use OCA\OpenRegister\Db\IdCursor;
 use OCP\DB\QueryBuilder\IQueryBuilder;
 use OCP\IDBConnection;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 
-/**
- * @covers \OCA\OpenRegister\Db\BulkJobMemberMapper
- * @uses   \OCA\OpenRegister\Db\BulkJobMember
- * @uses   \OCA\OpenRegister\Db\IdCursor
- */
+#[CoversClass(\OCA\OpenRegister\Db\BulkJobMemberMapper::class)]
+#[UsesClass(\OCA\OpenRegister\Db\BulkJobMember::class)]
+#[UsesClass(\OCA\OpenRegister\Db\IdCursor::class)]
 class BulkJobMemberMapperGoldenTest extends TestCase {
 	use RecordingQueryBuilderTrait;
 

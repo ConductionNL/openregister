@@ -38,7 +38,7 @@ interface GitHubRequestValidatorInterface {
 	 *
 	 * @return JSONResponse|null Null on success, 400 `repo_invalid_format` on failure.
 	 *
-	 * @spec openspec/changes/add-features-roadmap-menu/tasks.md#task-3
+	 * @spec openspec/specs/features-roadmap-menu/spec.md
 	 */
 	public function validateRepoFormat(string $repo): ?JSONResponse;
 
@@ -49,7 +49,7 @@ interface GitHubRequestValidatorInterface {
 	 *
 	 * @return JSONResponse|null
 	 *
-	 * @spec openspec/changes/add-features-roadmap-menu/tasks.md#task-3
+	 * @spec openspec/specs/features-roadmap-menu/spec.md
 	 */
 	public function validatePerPage(int $perPage): ?JSONResponse;
 
@@ -60,7 +60,7 @@ interface GitHubRequestValidatorInterface {
 	 *
 	 * @return JSONResponse|null
 	 *
-	 * @spec openspec/changes/add-features-roadmap-menu/tasks.md#task-3
+	 * @spec openspec/specs/features-roadmap-menu/spec.md
 	 */
 	public function validateTitleLength(string $title): ?JSONResponse;
 
@@ -71,7 +71,7 @@ interface GitHubRequestValidatorInterface {
 	 *
 	 * @return JSONResponse|null
 	 *
-	 * @spec openspec/changes/add-features-roadmap-menu/tasks.md#task-3
+	 * @spec openspec/specs/features-roadmap-menu/spec.md
 	 */
 	public function validateBodyLength(string $body): ?JSONResponse;
 
@@ -82,7 +82,7 @@ interface GitHubRequestValidatorInterface {
 	 *
 	 * @return JSONResponse|null Null on success/absence, 400 `specref_invalid_format` on failure.
 	 *
-	 * @spec openspec/changes/add-features-roadmap-menu/tasks.md#task-16
+	 * @spec openspec/specs/features-roadmap-menu/spec.md
 	 */
 	public function validateSpecRef(?string $specRef): ?JSONResponse;
 
@@ -93,7 +93,7 @@ interface GitHubRequestValidatorInterface {
 	 *
 	 * @return JSONResponse|null Null on allowed value, 400 `sort_invalid_value` otherwise.
 	 *
-	 * @spec openspec/changes/add-features-roadmap-menu/tasks.md#task-20
+	 * @spec openspec/specs/features-roadmap-menu/spec.md
 	 */
 	public function validateSort(string $sort): ?JSONResponse;
 

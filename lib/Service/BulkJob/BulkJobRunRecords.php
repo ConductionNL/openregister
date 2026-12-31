@@ -27,7 +27,7 @@ use OCP\AppFramework\Db\DoesNotExistException;
 /**
  * Stores another area's run as a bulk job the executor never walks.
  *
- * @spec openspec/changes/import-preview-and-conflict-policy/specs/data-import-export/spec.md
+ * @spec openspec/specs/data-import-export/spec.md
  */
 class BulkJobRunRecords implements RunRecordsInterface {
 
@@ -48,7 +48,7 @@ class BulkJobRunRecords implements RunRecordsInterface {
 	 *
 	 * @return array<string, mixed>
 	 *
-	 * @spec openspec/changes/import-preview-and-conflict-policy/specs/data-import-export/spec.md
+	 * @spec openspec/specs/data-import-export/spec.md
 	 */
 	#[\Override]
 	public function open(array $fields): array {
@@ -63,7 +63,7 @@ class BulkJobRunRecords implements RunRecordsInterface {
 	 *
 	 * @return array<string, mixed>
 	 *
-	 * @spec openspec/changes/import-preview-and-conflict-policy/specs/data-import-export/spec.md
+	 * @spec openspec/specs/data-import-export/spec.md
 	 */
 	#[\Override]
 	public function save(int $id, array $fields): array {
@@ -80,7 +80,7 @@ class BulkJobRunRecords implements RunRecordsInterface {
 	 *
 	 * @return array<string, mixed>|null
 	 *
-	 * @spec openspec/changes/import-preview-and-conflict-policy/specs/data-import-export/spec.md
+	 * @spec openspec/specs/data-import-export/spec.md
 	 */
 	#[\Override]
 	public function find(int $id): ?array {
@@ -98,7 +98,7 @@ class BulkJobRunRecords implements RunRecordsInterface {
 	 *
 	 * @return string|null
 	 *
-	 * @spec openspec/changes/import-preview-and-conflict-policy/specs/data-import-export/spec.md
+	 * @spec openspec/specs/data-import-export/spec.md
 	 */
 	#[\Override]
 	public function readState(int $id): ?string {
@@ -113,6 +113,17 @@ class BulkJobRunRecords implements RunRecordsInterface {
 	 * @return array<string, mixed>
 	 */
 	private static function record(BulkJob $job): array {
+		return self::definitionOf(job: $job) + self::progressOf(job: $job);
+	}//end record()
+
+	/**
+	 * What a job was asked to do: its identity, action, parameters and selection.
+	 *
+	 * @param BulkJob $job The job.
+	 *
+	 * @return array<string, mixed>
+	 */
+	private static function definitionOf(BulkJob $job): array {
 		return [
 			'id'            => $job->getId(),
 			'uuid'          => $job->getUuid(),
@@ -122,15 +133,27 @@ class BulkJobRunRecords implements RunRecordsInterface {
 			'selection'     => $job->getSelection(),
 			'registerId'    => $job->getRegisterId(),
 			'schemaId'      => $job->getSchemaId(),
-			'state'         => $job->getState(),
-			'total'         => $job->getTotal(),
-			'processed'     => $job->getProcessed(),
-			'applied'       => $job->getApplied(),
-			'skipped'       => $job->getSkipped(),
-			'refused'       => $job->getRefused(),
-			'failed'        => $job->getFailed(),
-			'report'        => $job->getReport(),
-			'startedBy'     => $job->getStartedBy(),
 		];
-	}//end record()
+	}//end definitionOf()
+
+	/**
+	 * How far a job got: its state, its counts, its report and who started it.
+	 *
+	 * @param BulkJob $job The job.
+	 *
+	 * @return array<string, mixed>
+	 */
+	private static function progressOf(BulkJob $job): array {
+		return [
+			'state'     => $job->getState(),
+			'total'     => $job->getTotal(),
+			'processed' => $job->getProcessed(),
+			'applied'   => $job->getApplied(),
+			'skipped'   => $job->getSkipped(),
+			'refused'   => $job->getRefused(),
+			'failed'    => $job->getFailed(),
+			'report'    => $job->getReport(),
+			'startedBy' => $job->getStartedBy(),
+		];
+	}//end progressOf()
 }//end class

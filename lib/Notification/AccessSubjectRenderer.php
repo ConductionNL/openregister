@@ -285,22 +285,17 @@ class AccessSubjectRenderer extends SubjectRenderer {
 	 *
 	 * @return INotification The prepared notification
 	 *
-	 * @spec openspec/changes/grants-that-follow-a-slot-a-relation-or-a-reason/specs/rbac-scopes/spec.md#requirement-emergency-self-granted-access-is-declared-bounded-and-announced-req-gsr-004
+	 * @spec openspec/specs/rbac-scopes/spec.md#requirement-emergency-self-granted-access-is-declared-bounded-and-announced-req-gsr-004
 	 */
 	private function breakGlassTaken(INotification $notification, IL10N $l): INotification {
 		$parameters = $notification->getSubjectParameters();
+		$text       = static fn (string $key): string => (string)($parameters[$key] ?? '');
 
 		$notification->setParsedSubject(
-			$l->t(
-				'%1$s took emergency access to "%2$s"',
-				[(string)($parameters['grantee'] ?? ''), (string)($parameters['objectTitle'] ?? '')]
-			)
+			$l->t('%1$s took emergency access to "%2$s"', [$text('grantee'), $text('objectTitle')])
 		);
 		$notification->setParsedMessage(
-			$l->t(
-				'Access: %1$s, until %2$s. Reason: %3$s',
-				[(string)($parameters['verbs'] ?? ''), (string)($parameters['until'] ?? ''), (string)($parameters['reason'] ?? '')]
-			)
+			$l->t('Access: %1$s, until %2$s. Reason: %3$s', [$text('verbs'), $text('until'), $text('reason')])
 		);
 
 		return $this->withAppIcon(notification: $notification);

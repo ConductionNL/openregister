@@ -48,19 +48,24 @@ class PdfPayloadStripper {
 	 */
 	public const PRESERVED_RELATIONSHIPS = ['Source', 'Data'];
 
+	/**
+	 * Reads values out of the document; it holds no state, so the stripper builds its own.
+	 *
+	 * @var PdfValueReader
+	 */
+	private readonly PdfValueReader $values;
 
 	/**
 	 * Build the stripper.
 	 *
-	 * @param PdfValueReader          $values        Reads values out of the document.
 	 * @param PdfAnnotationStripper   $annotations   Strips each page's annotations and actions.
 	 * @param PdfEmbeddedFileStripper $embeddedFiles Strips the embedded files.
 	 */
 	public function __construct(
-		private readonly PdfValueReader $values = new PdfValueReader(),
 		private readonly PdfAnnotationStripper $annotations = new PdfAnnotationStripper(),
 		private readonly PdfEmbeddedFileStripper $embeddedFiles = new PdfEmbeddedFileStripper(),
 	) {
+		$this->values = new PdfValueReader();
 	}//end __construct()
 
 	/**

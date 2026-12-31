@@ -28,13 +28,13 @@ use OCA\OpenRegister\Db\FlowDefinitionMapper;
 use OCA\OpenRegister\Tests\Unit\Db\Support\RecordsQueries;
 use OCP\DB\QueryBuilder\IQueryBuilder;
 use OCP\IDBConnection;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use RuntimeException;
 
-/**
- * @covers \OCA\OpenRegister\Db\FlowDefinitionMapper
- * @uses   \OCA\OpenRegister\Db\FlowDefinition
- */
+#[CoversClass(\OCA\OpenRegister\Db\FlowDefinitionMapper::class)]
+#[UsesClass(\OCA\OpenRegister\Db\FlowDefinition::class)]
 class FlowDefinitionMapperTest extends TestCase {
 	use RecordsQueries;
 

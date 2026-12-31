@@ -118,7 +118,7 @@ final class BulkJobServiceBatchTest extends TestCase {
 		$job = $this->job();
 		$actor = $this->createMock(IUser::class);
 		$this->users->method('get')->with('coordinator')->willReturn($actor);
-		$this->objects->expects($this->once())->method('runAs')->with($actor, $this->isType('callable'))
+		$this->objects->expects($this->once())->method('runAs')->with($actor, $this->isCallable())
 			->willReturnCallback(static fn (IUser $user, callable $operation) => $operation());
 		$this->executor->expects($this->once())->method('processBatch')->with($job, 40)->willReturn(true);
 		$this->jobMapper->expects($this->never())->method('save');

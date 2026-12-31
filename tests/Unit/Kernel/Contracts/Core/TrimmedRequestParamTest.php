@@ -7,7 +7,7 @@
  * SPDX-FileCopyrightText: 2026 Conduction B.V.
  *
  * @category Tests
- * @package  OCA\OpenRegister\Tests\Unit\Controller\Support
+ * @package  OCA\OpenRegister\Tests\Unit\Kernel\Contracts\Core
  *
  * @author    Conduction Development Team <info@conduction.nl>
  * @copyright 2026 Conduction B.V.
@@ -27,13 +27,13 @@ namespace OCA\OpenRegister\Tests\Unit\Kernel\Contracts\Core;
 
 use OCA\OpenRegister\Kernel\Contracts\Core\TrimmedRequestParam;
 use OCP\IRequest;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 
 /**
  * A request parameter read as trimmed, non-empty text.
- *
- * @covers \OCA\OpenRegister\Kernel\Contracts\Core\TrimmedRequestParam
  */
+#[CoversClass(\OCA\OpenRegister\Kernel\Contracts\Core\TrimmedRequestParam::class)]
 class TrimmedRequestParamTest extends TestCase {
 	private function request(array $params): IRequest {
 		$request = $this->createMock(IRequest::class);

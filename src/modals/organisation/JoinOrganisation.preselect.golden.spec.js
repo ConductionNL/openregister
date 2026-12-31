@@ -1,4 +1,4 @@
-/**
+/*!
  * Golden record of JoinOrganisation's preselected organisation: where the
  * option comes from, what is added to the options and what gets selected.
  *
@@ -6,6 +6,7 @@
  * @license EUPL-1.2
  * @copyright 2026 Conduction B.V.
  */
+
 import JoinOrganisation from './JoinOrganisation.vue'
 
 jest.mock('@nextcloud/l10n', () => ({ translate: (app, text) => text }))

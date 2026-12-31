@@ -24,6 +24,8 @@ namespace OCA\OpenRegister\Service;
 
 use Exception;
 use OCA\OpenRegister\Db\CalendarLink;
+use OCA\OpenRegister\Kernel\Contracts\Integrations\CalendarEventKey;
+use OCA\OpenRegister\Kernel\Contracts\Integrations\CalendarPickerWindow;
 
 /**
  * The methods of CalendarLinkService that callers outside the Service component use.

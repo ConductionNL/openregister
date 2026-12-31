@@ -17,7 +17,7 @@
  *
  * @link https://OpenRegister.app
  *
- * @spec openspec/changes/integration-deck/tasks.md
+ * @spec openspec/specs/integration-deck/spec.md
  */
 
 declare(strict_types=1);
@@ -39,6 +39,7 @@ use OCA\OpenRegister\Service\ObjectService;
 use OCA\OpenRegister\Service\SettingsService;
 use OCA\OpenRegister\Tests\Unit\Controller\Support\DeckLinksControllerFactory;
 use OCP\IRequest;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 
@@ -46,8 +47,8 @@ use PHPUnit\Framework\TestCase;
  * DeckLinksControllerTest.
  *
  * @SuppressWarnings(PHPMD.TooManyPublicMethods)
- * @uses \OCA\OpenRegister\Service\LinkTarget
  */
+#[UsesClass(\OCA\OpenRegister\Service\LinkTarget::class)]
 class DeckLinksControllerTest extends TestCase {
 
 	/**

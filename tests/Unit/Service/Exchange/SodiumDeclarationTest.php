@@ -22,14 +22,14 @@ declare(strict_types=1);
 
 namespace OCA\OpenRegister\Tests\Unit\Service\Exchange;
 
+use PHPUnit\Framework\Attributes\CoversNothing;
 use PHPUnit\Framework\TestCase;
 
 /**
  * The secretstream cipher (design D-1) comes from PHP's bundled ext-sodium; an
  * install without it must be refused by Composer, not fail on the first export.
- *
- * @coversNothing
  */
+#[CoversNothing]
 class SodiumDeclarationTest extends TestCase {
 
 	/**

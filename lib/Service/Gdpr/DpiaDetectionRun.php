@@ -27,7 +27,7 @@ use DateTimeImmutable;
  *
  * Built by DpiaPatternDetectionService::detect() and never handed out of it.
  *
- * @spec openspec/changes/dsar-escalation-and-dpia/specs/dsar-dpia-detection/spec.md
+ * @spec openspec/specs/dsar-dpia-detection/spec.md
  */
 final class DpiaDetectionRun {
 	/**
@@ -45,7 +45,7 @@ final class DpiaDetectionRun {
 	 * @param DateTimeImmutable $windowStart Start of the rolling window (inclusive).
 	 * @param DateTimeImmutable $now         The evaluation clock, end of the window (inclusive).
 	 *
-	 * @spec openspec/changes/dsar-escalation-and-dpia/specs/dsar-dpia-detection/spec.md
+	 * @spec openspec/specs/dsar-dpia-detection/spec.md
 	 */
 	public function __construct(
 		public readonly int $threshold,

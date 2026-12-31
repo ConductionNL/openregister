@@ -92,6 +92,7 @@ final class StateFieldRules implements JsonSerializable, StateFieldRulesInterfac
 	 *
 	 * @spec openspec/specs/row-field-level-security/spec.md
 	 */
+	#[\Override]
 	public function getState(): ?string {
 		return $this->state;
 	}//end getState()
@@ -142,6 +143,7 @@ final class StateFieldRules implements JsonSerializable, StateFieldRulesInterfac
 	 *
 	 * @spec openspec/specs/row-field-level-security/spec.md
 	 */
+	#[\Override]
 	public function isEmpty(): bool {
 		return ($this->hidden === [] && $this->readOnly === [] && $this->required === []);
 	}//end isEmpty()

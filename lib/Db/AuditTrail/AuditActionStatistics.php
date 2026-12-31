@@ -82,6 +82,18 @@ final class AuditActionStatistics {
 			return array_fill_keys(array_keys($counts), 0);
 		}
 
+		return array_replace($counts, self::knownCounts(rows: $rows));
+	}//end windowedActions()
+
+	/**
+	 * The counts of the known actions in the rows, by their windowed key.
+	 *
+	 * @param array<int, array<string, mixed>> $rows The action rows.
+	 *
+	 * @return array<string, int>
+	 */
+	private static function knownCounts(array $rows): array {
+		$counts = [];
 		foreach ($rows as $row) {
 			$key = (self::WINDOWED_KEYS[(string) $row['action']] ?? null);
 			if ($key !== null) {
@@ -90,7 +102,7 @@ final class AuditActionStatistics {
 		}
 
 		return $counts;
-	}//end windowedActions()
+	}//end knownCounts()
 
 	/**
 	 * Lifetime counts per action. The total counts every row, including rows
@@ -150,6 +162,17 @@ final class AuditActionStatistics {
 		)
 			->groupBy('action');
 
+		return $this->countsByAction(qb: $qb);
+	}//end countByActionPrefix()
+
+	/**
+	 * Run a grouped action query and key its counts by action.
+	 *
+	 * @param IQueryBuilder $qb The query.
+	 *
+	 * @return array<string, int>
+	 */
+	private function countsByAction(IQueryBuilder $qb): array {
 		$result = $qb->executeQuery();
 		$counts = [];
 		while (($row = $result->fetch()) !== false) {
@@ -159,7 +182,7 @@ final class AuditActionStatistics {
 		$result->closeCursor();
 
 		return $counts;
-	}//end countByActionPrefix()
+	}//end countsByAction()
 
 	/**
 	 * The actions in the window, each with its count and share of the rows.
@@ -175,15 +198,26 @@ final class AuditActionStatistics {
 			return ['actions' => []];
 		}
 
-		$total = array_sum(array_map('intval', array_column($rows, 'count')));
+		return ['actions' => self::withShares(rows: $rows)];
+	}//end actionDistribution()
+
+	/**
+	 * Each action row with its share of the rows' total.
+	 *
+	 * @param array<int, array<string, mixed>> $rows The action rows.
+	 *
+	 * @return array<int, array<string, mixed>>
+	 */
+	private static function withShares(array $rows): array {
+		$total   = array_sum(array_map('intval', array_column($rows, 'count')));
 		$actions = [];
 		foreach ($rows as $row) {
-			$count = (int) $row['count'];
+			$count     = (int) $row['count'];
 			$actions[] = ['name' => $row['action'], 'count' => $count, 'percentage' => self::percentage(part: $count, total: $total)];
 		}
 
-		return ['actions' => $actions];
-	}//end actionDistribution()
+		return $actions;
+	}//end withShares()
 
 	/**
 	 * A part of a total as a percentage with two decimals.
@@ -266,6 +300,23 @@ final class AuditActionStatistics {
 	 * @return array{labels: array<int, string>, series: array<int, array{name: string, data: array<int, int>}>}
 	 */
 	private static function chartOf(array $rows): array {
+		$days   = self::daysOf(rows: $rows);
+		$series = [];
+		foreach (self::CHART_ACTIONS as $action) {
+			$series[] = ['name' => ucfirst($action), 'data' => array_column($days, $action)];
+		}
+
+		return ['labels' => array_keys($days), 'series' => $series];
+	}//end chartOf()
+
+	/**
+	 * The action counts of every day in the rows, dates in order.
+	 *
+	 * @param array<int, array<string, mixed>> $rows The rows.
+	 *
+	 * @return array<string, array<string, int>>
+	 */
+	private static function daysOf(array $rows): array {
 		$days = [];
 		foreach ($rows as $row) {
 			$days[$row['date']] = ($days[$row['date']] ?? array_fill_keys(self::CHART_ACTIONS, 0));
@@ -274,13 +325,8 @@ final class AuditActionStatistics {
 
 		ksort($days);
 
-		$series = [];
-		foreach (self::CHART_ACTIONS as $action) {
-			$series[] = ['name' => ucfirst($action), 'data' => array_column($days, $action)];
-		}
-
-		return ['labels' => array_keys($days), 'series' => $series];
-	}//end chartOf()
+		return $days;
+	}//end daysOf()
 
 	/**
 	 * The count per action in the window.

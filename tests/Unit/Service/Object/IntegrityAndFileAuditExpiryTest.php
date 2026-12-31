@@ -59,6 +59,8 @@ use OCP\ICacheFactory;
 use OCP\IDBConnection;
 use OCP\IRequest;
 use OCP\IUserSession;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use Psr\Container\ContainerInterface;
@@ -67,34 +69,32 @@ use Psr\Log\NullLogger;
 use OCA\OpenRegister\Db\SchemaCatalog;
 use OCA\OpenRegister\Db\MagicMapperInterface;
 
-/**
- * @covers \OCA\OpenRegister\Service\Object\ReferentialIntegrityService
- * @uses \OCA\OpenRegister\Service\Object\IntegrityAuditEntry
- * @covers \OCA\OpenRegister\Files\Service\File\FileAuditHandler
- * @covers \OCA\OpenRegister\Db\AuditTrailMapper
- * @uses \OCA\OpenRegister\Db\AuditTrail
- * @uses \OCA\OpenRegister\Db\ObjectEntity
- * @uses \OCA\OpenRegister\Dto\DeletionAnalysis
- * @uses \OCA\OpenRegister\Service\Archival\ArchivalRetentionGuard
- * @uses \OCA\OpenRegister\Service\Object\CascadeDeleteOrigin
- * @uses \OCA\OpenRegister\Service\AuditRetentionResolver
- * @uses \OCA\OpenRegister\Service\Object\DeletionGraph\DeclaredRelation
- * @uses \OCA\OpenRegister\Db\AuditTrail\AuditTrailMapperServices
- * @uses \OCA\OpenRegister\Db\SchemaCatalog
- * @uses \OCA\OpenRegister\Dto\DeletionEffects
- * @uses \OCA\OpenRegister\Files\Service\File\BulkDownloadArchive
- * @uses \OCA\OpenRegister\Service\Archival\ArchivalSchemaLookup
- * @uses \OCA\OpenRegister\Service\Audit\AuditTrailCollaborators
- * @uses \OCA\OpenRegister\Service\Audit\AuditTrailAttributionFactories
- * @uses \OCA\OpenRegister\Service\Audit\AuditTrailContainerReads
- * @uses \OCA\OpenRegister\Service\Object\IntegrityCascadeControls
- * @uses \OCA\OpenRegister\Service\Object\IntegrityRelationIndex
- * @uses \OCA\OpenRegister\Service\Object\IntegrityStorage
- * @uses \OCA\OpenRegister\Service\Object\RefusedDeletion
- * @uses \OCA\OpenRegister\Db\MagicMapper\StatisticsScope
- * @uses \OCA\OpenRegister\Kernel\Contracts\ListQuery
- * @uses \OCA\OpenRegister\AppInfo\ClassAliasMap
- */
+#[CoversClass(\OCA\OpenRegister\Service\Object\ReferentialIntegrityService::class)]
+#[UsesClass(\OCA\OpenRegister\Kernel\Contracts\Core\Audit\IntegrityAuditEntry::class)]
+#[CoversClass(\OCA\OpenRegister\Files\Service\File\FileAuditHandler::class)]
+#[CoversClass(\OCA\OpenRegister\Db\AuditTrailMapper::class)]
+#[UsesClass(\OCA\OpenRegister\Db\AuditTrail::class)]
+#[UsesClass(\OCA\OpenRegister\Db\ObjectEntity::class)]
+#[UsesClass(\OCA\OpenRegister\Dto\DeletionAnalysis::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Archival\ArchivalRetentionGuard::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Object\CascadeDeleteOrigin::class)]
+#[UsesClass(\OCA\OpenRegister\Service\AuditRetentionResolver::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Object\DeletionGraph\DeclaredRelation::class)]
+#[UsesClass(\OCA\OpenRegister\Db\AuditTrail\AuditTrailMapperServices::class)]
+#[UsesClass(\OCA\OpenRegister\Db\SchemaCatalog::class)]
+#[UsesClass(\OCA\OpenRegister\Dto\DeletionEffects::class)]
+#[UsesClass(\OCA\OpenRegister\Files\Service\File\BulkDownloadArchive::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Archival\ArchivalSchemaLookup::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Audit\AuditTrailCollaborators::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Audit\AuditTrailAttributionFactories::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Audit\AuditTrailContainerReads::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Object\IntegrityCascadeControls::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Object\IntegrityRelationIndex::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Object\IntegrityStorage::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Object\RefusedDeletion::class)]
+#[UsesClass(\OCA\OpenRegister\Db\MagicMapper\StatisticsScope::class)]
+#[UsesClass(\OCA\OpenRegister\Kernel\Contracts\ListQuery::class)]
+#[UsesClass(\OCA\OpenRegister\AppInfo\ClassAliasMap::class)]
 class IntegrityAndFileAuditExpiryTest extends TestCase {
 
 	/**
@@ -210,7 +210,7 @@ class IntegrityAndFileAuditExpiryTest extends TestCase {
 	 * @return void
 	 */
 	private function objectIsFound(ObjectEntity $object): void {
-		$this->objectMapper->method('findAcrossAllSources')->willReturn(
+		$this->objectMapper->method('findAcross')->willReturn(
 			['object' => $object, 'register' => null, 'schema' => null]
 		);
 
@@ -287,7 +287,7 @@ class IntegrityAndFileAuditExpiryTest extends TestCase {
 	 */
 	public function testARowWhoseObjectCannotBeFoundIsKept(): void {
 		$service = $this->integrityService();
-		$this->objectMapper->method('findAcrossAllSources')->willThrowException(new \RuntimeException('gone'));
+		$this->objectMapper->method('findAcross')->willThrowException(new \RuntimeException('gone'));
 
 		$service->logRestrictBlock(
 			refused: new RefusedDeletion(objectUuid: '11111111-1111-4111-8111-111111111111', schemaId: '2', userId: 'alice'),

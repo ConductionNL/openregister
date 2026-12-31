@@ -24,6 +24,7 @@ namespace OCA\OpenRegister\Tests\Unit\BackgroundJob;
 use OCA\OpenRegister\BackgroundJob\TransferExecutionJob;
 use OCA\OpenRegister\Service\Edepot\EdepotTransferAttemptInterface;
 use OCA\OpenRegister\Service\Edepot\EdepotTransferService;
+use OCA\OpenRegister\Service\Edepot\TransferAttempt;
 use OCA\OpenRegister\Service\Edepot\TransferListRunInterface;
 use OCA\OpenRegister\Service\Edepot\TransferListService;
 use OCA\OpenRegister\Service\Edepot\TransferRecordService;
@@ -38,6 +39,8 @@ use OCA\OpenRegister\Service\Edepot\Transport\TransportInterface;
 use OCP\AppFramework\Utility\ITimeFactory;
 use OCP\BackgroundJob\IJobList;
 use OCP\IAppConfig;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 use ReflectionClass;
@@ -47,13 +50,12 @@ use ReflectionNamedType;
 /**
  * Pins every call run() makes, whatever shape the job's constructor takes:
  * the job is built by reflection from a map of the collaborators below.
- *
- * @covers \OCA\OpenRegister\BackgroundJob\TransferExecutionJob
- * @uses \OCA\OpenRegister\BackgroundJob\Support\TransferExecutionPlatform
- * @uses \OCA\OpenRegister\BackgroundJob\Support\TransferExecutionRecords
- * @uses \OCA\OpenRegister\BackgroundJob\Support\TransferExecutionTransports
- * @uses \OCA\OpenRegister\BackgroundJob\TransferAttemptRun
  */
+#[CoversClass(\OCA\OpenRegister\BackgroundJob\TransferExecutionJob::class)]
+#[UsesClass(\OCA\OpenRegister\BackgroundJob\Support\TransferExecutionPlatform::class)]
+#[UsesClass(\OCA\OpenRegister\BackgroundJob\Support\TransferExecutionRecords::class)]
+#[UsesClass(\OCA\OpenRegister\BackgroundJob\Support\TransferExecutionTransports::class)]
+#[UsesClass(\OCA\OpenRegister\BackgroundJob\TransferAttemptRun::class)]
 class TransferExecutionJobGoldenTest extends TestCase {
 
 	/**
@@ -118,8 +120,8 @@ class TransferExecutionJobGoldenTest extends TestCase {
 
 		$transfer = $this->createMock(EdepotTransferService::class);
 		$transfer->method('executeAttempt')->willReturnCallback(
-			function (array $list, TransportInterface $transport, int $attempt): array {
-				$this->calls[] = ['execute', $list['uuid'], $this->transportName(transport: $transport), $attempt];
+			function (array $list, TransferAttempt $attempt): array {
+				$this->calls[] = ['execute', $list['uuid'], $this->transportName(transport: $attempt->transport), $attempt->number];
 				if ($this->outcome === null) {
 					throw new \RuntimeException('transport down');
 				}
@@ -245,6 +247,7 @@ class TransferExecutionJobGoldenTest extends TestCase {
 		$this->assertSame(
 			[
 				['load', 't1'],
+				['save', ['uuid' => 't1', 'status' => TransferListService::STATUS_IN_PROGRESS]],
 				['execute', 't1', 'rest', 1],
 				['save', ['uuid' => 't1', 'status' => TransferListService::STATUS_COMPLETED]],
 				['info', '[TransferExecutionJob] Transfer completed', ['transferListId' => 't1', 'attempt' => 1]],
@@ -258,7 +261,7 @@ class TransferExecutionJobGoldenTest extends TestCase {
 			$this->calls                      = [];
 			$this->config['edepot_transport'] = $setting;
 			$this->runJob(['transferListId' => 't1', 'attempt' => 3]);
-			$this->assertSame(['execute', 't1', $name, 3], $this->calls[1], $setting);
+			$this->assertSame(['execute', 't1', $name, 3], $this->calls[2], $setting);
 		}
 	}//end testConfiguredTransportIsUsed()
 
@@ -266,19 +269,20 @@ class TransferExecutionJobGoldenTest extends TestCase {
 		$this->outcome = TransferListService::STATUS_PARTIALLY_FAILED;
 		$this->runJob(['transferListId' => 't1', 'attempt' => 2]);
 
-		$this->assertCount(5, $this->calls);
+		$this->assertCount(6, $this->calls);
 		$this->assertSame(['load', 't1'], $this->calls[0]);
-		$this->assertSame(['execute', 't1', 'rest', 2], $this->calls[1]);
-		$this->assertSame(['save', ['uuid' => 't1', 'status' => TransferListService::STATUS_IN_PROGRESS]], $this->calls[2]);
+		$this->assertSame(['save', ['uuid' => 't1', 'status' => TransferListService::STATUS_IN_PROGRESS]], $this->calls[1]);
+		$this->assertSame(['execute', 't1', 'rest', 2], $this->calls[2]);
+		$this->assertSame(['save', ['uuid' => 't1', 'status' => TransferListService::STATUS_IN_PROGRESS]], $this->calls[3]);
 
 		// Attempt 2 backs off 120 s with up to 10 % jitter either way.
-		[$verb, $class, $runAfter, $argument] = $this->calls[3];
+		[$verb, $class, $runAfter, $argument] = $this->calls[4];
 		$this->assertSame(['schedule', TransferExecutionJob::class, ['transferListId' => 't1', 'attempt' => 3]], [$verb, $class, $argument]);
 		$this->assertGreaterThanOrEqual(1000108, $runAfter);
 		$this->assertLessThanOrEqual(1000132, $runAfter);
 
 		$context = ['transferListId' => 't1', 'attempt' => 2, 'nextAttempt' => 3, 'delaySeconds' => ($runAfter - 1000000)];
-		$this->assertSame(['info', '[TransferExecutionJob] Attempt failed — rescheduled', $context], $this->calls[4]);
+		$this->assertSame(['info', '[TransferExecutionJob] Attempt failed — rescheduled', $context], $this->calls[5]);
 	}//end testFailedAttemptIsRescheduledWithBackoff()
 
 	public function testThrownAttemptCountsAsAFailure(): void {
@@ -290,6 +294,7 @@ class TransferExecutionJobGoldenTest extends TestCase {
 		$this->assertSame(
 			[
 				['load', 't1'],
+				['save', ['uuid' => 't1', 'status' => TransferListService::STATUS_IN_PROGRESS]],
 				['execute', 't1', 'rest', 1],
 				['error', '[TransferExecutionJob] Attempt threw: transport down', ['transferListId' => 't1', 'attempt' => 1]],
 				['save', $failed],
@@ -309,11 +314,11 @@ class TransferExecutionJobGoldenTest extends TestCase {
 		$this->config['edepot_transfer_max_attempts'] = '0';
 		$this->runJob(['transferListId' => 't1', 'attempt' => 10]);
 
-		$this->assertSame('notify', $this->calls[3][0]);
-		$this->assertSame(['transferListId' => 't1', 'attempt' => 10, 'maxAttempts' => 10], $this->calls[4][2]);
+		$this->assertSame('notify', $this->calls[4][0]);
+		$this->assertSame(['transferListId' => 't1', 'attempt' => 10, 'maxAttempts' => 10], $this->calls[5][2]);
 
 		$this->calls = [];
 		$this->runJob(['transferListId' => 't1', 'attempt' => 9]);
-		$this->assertSame('schedule', $this->calls[3][0]);
+		$this->assertSame('schedule', $this->calls[4][0]);
 	}//end testAttemptCapFallsBackToTenWhenConfiguredBelowOne()
 }//end class

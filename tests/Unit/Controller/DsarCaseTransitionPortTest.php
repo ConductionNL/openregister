@@ -52,11 +52,25 @@ use RuntimeException;
  */
 final class DsarCaseTransitionPortTest extends TestCase {
 
+	/**
+	 * The port the endpoint calls is answered by the lifecycle TransitionEngine.
+	 *
+	 * @spec openspec/specs/dsar-case-api/spec.md#scenario-transition-endpoint-drives-the-declared-lifecycle
+	 *
+	 * @return void
+	 */
 	public function testTheLifecycleEngineAnswersThePort(): void {
 		$this->assertTrue(is_subclass_of(TransitionEngine::class, LifecycleTransitionInterface::class));
-		$this->assertSame(TransitionEngine::class, FlowWiring::BINDINGS[LifecycleTransitionInterface::class]);
+		$this->assertSame(TransitionEngine::class, FlowWiring::bindings()[LifecycleTransitionInterface::class]);
 	}
 
+	/**
+	 * The transition endpoint hands the named action to the port and answers the moved case.
+	 *
+	 * @spec openspec/specs/dsar-case-api/spec.md#scenario-transition-endpoint-drives-the-declared-lifecycle
+	 *
+	 * @return void
+	 */
 	public function testTheEndpointMovesTheCaseThroughThePort(): void {
 		$saved = new ObjectEntity();
 		$saved->setUuid('case-1');

@@ -15,6 +15,7 @@ use OCA\OpenRegister\Tests\Unit\Support\OneServiceContainer;
 use OCA\OpenRegister\Db\TaskInboxCriteria;
 use OCA\OpenRegister\Search\FlowTaskEntries;
 use OCA\OpenRegister\Search\FlowTaskInboxQuery;
+use OCA\OpenRegister\Search\FlowTaskLinks;
 use OCA\OpenRegister\Search\FlowTasksProvider;
 use OCA\OpenRegister\Kernel\Contracts\Core\AppDeepLinksInterface;
 use OCA\OpenRegister\Service\Task\TaskInboxPage;
@@ -25,23 +26,28 @@ use OCP\IL10N;
 use OCP\IURLGenerator;
 use OCP\IUser;
 use OCP\Search\ISearchQuery;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 
 /**
  * Nextcloud search finds the flow tasks a user may see.
  *
- * @covers \OCA\OpenRegister\Search\FlowTasksProvider
- * @uses   \OCA\OpenRegister\Db\TaskInboxAudience
- * @uses   \OCA\OpenRegister\Db\TaskInboxCriteria
- * @uses   \OCA\OpenRegister\Db\TaskInboxFilter
- * @uses   \OCA\OpenRegister\Db\TaskInboxOrder
- * @uses   \OCA\OpenRegister\Db\TaskInboxSelection
- * @uses   \OCA\OpenRegister\Db\TaskInboxAnchor
- * @uses   \OCA\OpenRegister\Db\TaskInboxDueWindow
- * @uses   \OCA\OpenRegister\Service\Task\TaskInboxPage
  *
- * @spec openspec/changes/archive/2026-11-30-flow-task-search-provider/tasks.md#task-2.1
+ * @spec openspec/specs/unified-search-provider/spec.md
  */
+#[CoversClass(\OCA\OpenRegister\Search\FlowTasksProvider::class)]
+#[UsesClass(\OCA\OpenRegister\Db\TaskInboxAudience::class)]
+#[UsesClass(\OCA\OpenRegister\Db\TaskInboxCriteria::class)]
+#[UsesClass(\OCA\OpenRegister\Db\TaskInboxFilter::class)]
+#[UsesClass(\OCA\OpenRegister\Db\TaskInboxOrder::class)]
+#[UsesClass(\OCA\OpenRegister\Db\TaskInboxSelection::class)]
+#[UsesClass(\OCA\OpenRegister\Db\TaskInboxAnchor::class)]
+#[UsesClass(\OCA\OpenRegister\Db\TaskInboxDueWindow::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Task\TaskInboxPage::class)]
+#[UsesClass(\OCA\OpenRegister\Search\FlowTaskEntries::class)]
+#[UsesClass(\OCA\OpenRegister\Search\FlowTaskLinks::class)]
+#[UsesClass(\OCA\OpenRegister\Search\FlowTaskInboxQuery::class)]
 class FlowTasksProviderTest extends TestCase {
 
 	/**
@@ -77,11 +83,9 @@ class FlowTasksProviderTest extends TestCase {
 
 		return new FlowTasksProvider(
 			new OneServiceContainer(TaskInboxServiceInterface::class, $inbox),
-			$l10n,
-			$urls,
 			new FlowTaskInboxQuery($groups),
 			new FlowTaskEntries($l10n, $dates),
-			$deepLinks
+			new FlowTaskLinks($urls, $deepLinks)
 		);
 	}//end provider()
 
@@ -98,10 +102,9 @@ class FlowTasksProviderTest extends TestCase {
 		$l10n->method('t')->willReturnArgument(0);
 		$provider = new FlowTasksProvider(
 			$container,
-			$l10n,
-			$this->createMock(IURLGenerator::class),
 			new FlowTaskInboxQuery($this->createMock(IGroupManager::class)),
-			new FlowTaskEntries($l10n, $this->createMock(IDateTimeFormatter::class))
+			new FlowTaskEntries($l10n, $this->createMock(IDateTimeFormatter::class)),
+			new FlowTaskLinks($this->createMock(IURLGenerator::class))
 		);
 
 		$this->assertSame('openregister_flow_tasks', $provider->getId());

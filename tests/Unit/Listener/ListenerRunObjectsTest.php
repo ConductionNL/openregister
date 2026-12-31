@@ -102,7 +102,7 @@ final class ListenerRunObjectsTest extends TestCase {
 	 * @return void
 	 */
 	#[DataProvider('runObjects')]
-	public function testARunIsFinalAndBuiltEmpty(string $class): void {
+	public function testARunIsFinalAndBuiltEmpty(string $class, array $defaults): void {
 		$reflection = new ReflectionClass($class);
 
 		$this->assertTrue($reflection->isFinal());

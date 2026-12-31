@@ -26,6 +26,7 @@ declare(strict_types=1);
 namespace OCA\OpenRegister\Tests\Unit\Db\MagicMapper;
 
 use OCA\OpenRegister\Db\MagicMapper;
+use OCA\OpenRegister\Tests\Unit\Db\MagicMapper\Support\MagicMapperFields;
 use OCA\OpenRegister\Db\MagicMapper\MagicMapperIdentity;
 use OCA\OpenRegister\Db\MagicMapper\MagicMapperLookups;
 use OCA\OpenRegister\Db\MagicMapper\MagicMapperRuntime;
@@ -77,7 +78,7 @@ class MagicMapperRelationOrganisationFilterTest extends TestCase {
 
 		$rbac = $this->createMock(MagicRbacHandler::class);
 		$rbac->method('isTrustedSystemCaller')->willReturn($trustedSystem);
-		(new ReflectionProperty(MagicMapper::class, 'rbacHandler'))->setValue($mapper, $rbac);
+		MagicMapperFields::set('rbacHandler', $mapper, $rbac);
 
 		return (new ReflectionMethod(MagicMapper::class, 'buildOrganisationFilterForRelation'))->invoke($mapper);
 	}//end filterFor()

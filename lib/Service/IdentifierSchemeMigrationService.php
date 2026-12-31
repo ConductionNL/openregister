@@ -26,7 +26,7 @@
  *
  * @link https://www.OpenRegister.app
  *
- * @spec openspec/changes/generated-identifier/specs/computed-fields/spec.md
+ * @spec openspec/specs/computed-fields/spec.md
  */
 
 declare(strict_types=1);
@@ -43,7 +43,7 @@ use OCP\DB\Exception as DbException;
 /**
  * Starts, advances and reports identifier scheme migrations.
  *
- * @spec openspec/changes/generated-identifier/specs/computed-fields/spec.md#requirement-a-second-human-identifier-reserved-values-and-a-scheme-change-as-a-migration-req-gid-006
+ * @spec openspec/specs/computed-fields/spec.md#requirement-a-second-human-identifier-reserved-values-and-a-scheme-change-as-a-migration-req-gid-006
  */
 class IdentifierSchemeMigrationService {
 
@@ -71,7 +71,7 @@ class IdentifierSchemeMigrationService {
 	 * @param IdentifierSchemeCarryOver       $carryOver Keeps each previous value findable and the counter past it.
 	 * @param IJobList                        $jobList   Queues the background job.
 	 *
-	 * @spec openspec/changes/generated-identifier/specs/computed-fields/spec.md#requirement-a-second-human-identifier-reserved-values-and-a-scheme-change-as-a-migration-req-gid-006
+	 * @spec openspec/specs/computed-fields/spec.md#requirement-a-second-human-identifier-reserved-values-and-a-scheme-change-as-a-migration-req-gid-006
 	 */
 	public function __construct(
 		private readonly IdentifierSchemeMigrationStores $stores,
@@ -91,7 +91,7 @@ class IdentifierSchemeMigrationService {
 	 * @throws InvalidArgumentException When the property, the formats or the kind do not allow a rewrite.
 	 * @throws IdentifierSchemeMigrationRunningException When the sequence is already being migrated.
 	 *
-	 * @spec openspec/changes/generated-identifier/specs/computed-fields/spec.md#requirement-a-second-human-identifier-reserved-values-and-a-scheme-change-as-a-migration-req-gid-006
+	 * @spec openspec/specs/computed-fields/spec.md#requirement-a-second-human-identifier-reserved-values-and-a-scheme-change-as-a-migration-req-gid-006
 	 */
 	public function start(IdentifierSchemeMigrationRequest $request): IdentifierSchemeRun {
 		$sequence = $this->batch->sequenceOf(request: $request);
@@ -137,7 +137,7 @@ class IdentifierSchemeMigrationService {
 	 *
 	 * @return IdentifierSchemeRun|null
 	 *
-	 * @spec openspec/changes/generated-identifier/specs/computed-fields/spec.md#requirement-a-second-human-identifier-reserved-values-and-a-scheme-change-as-a-migration-req-gid-006
+	 * @spec openspec/specs/computed-fields/spec.md#requirement-a-second-human-identifier-reserved-values-and-a-scheme-change-as-a-migration-req-gid-006
 	 */
 	public function find(int $id): ?IdentifierSchemeRun {
 		return $this->stores->runs->findById(id: $id);
@@ -151,7 +151,7 @@ class IdentifierSchemeMigrationService {
 	 *
 	 * @return bool True when another batch may remain; false once the run stopped.
 	 *
-	 * @spec openspec/changes/generated-identifier/specs/computed-fields/spec.md#requirement-a-second-human-identifier-reserved-values-and-a-scheme-change-as-a-migration-req-gid-006
+	 * @spec openspec/specs/computed-fields/spec.md#requirement-a-second-human-identifier-reserved-values-and-a-scheme-change-as-a-migration-req-gid-006
 	 */
 	public function processBatch(IdentifierSchemeRun $run, int $batchSize=self::DEFAULT_BATCH): bool {
 		if ($run->getState() !== IdentifierSchemeRun::STATE_RUNNING) {
@@ -174,7 +174,7 @@ class IdentifierSchemeMigrationService {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/generated-identifier/specs/computed-fields/spec.md#requirement-a-second-human-identifier-reserved-values-and-a-scheme-change-as-a-migration-req-gid-006
+	 * @spec openspec/specs/computed-fields/spec.md#requirement-a-second-human-identifier-reserved-values-and-a-scheme-change-as-a-migration-req-gid-006
 	 */
 	public function fail(IdentifierSchemeRun $run, string $error): void {
 		$run->setLastError($error);
@@ -189,7 +189,7 @@ class IdentifierSchemeMigrationService {
 	 *
 	 * @return string The issuer name.
 	 *
-	 * @spec openspec/changes/generated-identifier/specs/computed-fields/spec.md#requirement-a-second-human-identifier-reserved-values-and-a-scheme-change-as-a-migration-req-gid-006
+	 * @spec openspec/specs/computed-fields/spec.md#requirement-a-second-human-identifier-reserved-values-and-a-scheme-change-as-a-migration-req-gid-006
 	 */
 	public function previousIssuer(): string {
 		return $this->carryOver->previousIssuer();

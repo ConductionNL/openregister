@@ -249,6 +249,7 @@ entry.
 - GIVEN an update adding an optional property
 - WHEN it is submitted without `acknowledgeBreaking`
 - THEN it succeeds
+- @e2e exclude schema change classification with no screen of its own; asserted by phpunit:Service\Schema\SchemaVersioningServiceTest::testAddingAnOptionalPropertyNeedsNoAcknowledgement (an added optional property classifies as compatible from the two definitions and passes the gate unacknowledged; the same property made required is breaking)
 
 ### Requirement: Migrations are reachable from the schema page
 

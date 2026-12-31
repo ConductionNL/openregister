@@ -26,6 +26,8 @@ use OCA\OpenRegister\Service\Rbac\CallerContext;
 use OCP\IGroupManager;
 use OCP\IUser;
 use OCP\IUserSession;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
@@ -34,17 +36,16 @@ use RuntimeException;
 /**
  * The destroy right refuses whenever it cannot be read: a failing
  * authorization lookup, a malformed grant or a failing permission check.
- *
- * @covers \OCA\OpenRegister\Service\Deletion\DestroyRightService
- * @uses   \OCA\OpenRegister\Service\Deletion\DestroyRightRun
- * @uses   \OCA\OpenRegister\Service\Deletion\DestructionRefusedException
- * @uses   \OCA\OpenRegister\Exception\RuleRefusedException
- * @uses   \OCA\OpenRegister\Service\Rbac\CallerContext
- * @uses   \OCA\OpenRegister\Db\ObjectEntity
- * @uses   \OCA\OpenRegister\Db\Schema
- * @uses   \OCA\OpenRegister\Service\Object\PermissionCheckOptions
- * @uses \OCA\OpenRegister\Service\Object\PermissionAsk
  */
+#[CoversClass(\OCA\OpenRegister\Service\Deletion\DestroyRightService::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Deletion\DestroyRightRun::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Deletion\DestructionRefusedException::class)]
+#[UsesClass(\OCA\OpenRegister\Exception\RuleRefusedException::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Rbac\CallerContext::class)]
+#[UsesClass(\OCA\OpenRegister\Db\ObjectEntity::class)]
+#[UsesClass(\OCA\OpenRegister\Db\Schema::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Object\PermissionCheckOptions::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Object\PermissionAsk::class)]
 final class DestroyRightServiceFailClosedTest extends TestCase {
 
 	/** @var PermissionHandlerInterface&MockObject */

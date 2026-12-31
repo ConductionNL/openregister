@@ -24,16 +24,16 @@ use OCA\OpenRegister\Notifications\Service\Notification\DigestScheduleEvaluator;
 use OCA\OpenRegister\Notifications\Service\Notification\NotificationDeliveryWindowService;
 use OCA\OpenRegister\Notifications\Service\Notification\RuleFiring;
 use OCP\AppFramework\Utility\ITimeFactory;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 
-/**
- * @covers \OCA\OpenRegister\Notifications\Service\Notification\DeliveryHold
- * @uses \OCA\OpenRegister\Db\ObjectEntity
- * @uses \OCA\OpenRegister\Db\Schema
- * @uses \OCA\OpenRegister\Notifications\Db\QueuedNotification
- * @uses \OCA\OpenRegister\Notifications\Service\Notification\RuleFiring
- * @uses \OCA\OpenRegister\Notifications\Service\Notification\HoldDecision
- */
+#[CoversClass(\OCA\OpenRegister\Notifications\Service\Notification\DeliveryHold::class)]
+#[UsesClass(\OCA\OpenRegister\Db\ObjectEntity::class)]
+#[UsesClass(\OCA\OpenRegister\Db\Schema::class)]
+#[UsesClass(\OCA\OpenRegister\Notifications\Db\QueuedNotification::class)]
+#[UsesClass(\OCA\OpenRegister\Notifications\Service\Notification\RuleFiring::class)]
+#[UsesClass(\OCA\OpenRegister\Notifications\Service\Notification\HoldDecision::class)]
 final class DeliveryHoldEdgesTest extends TestCase {
 
 	/**

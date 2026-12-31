@@ -343,6 +343,54 @@ import {
 } from './detailChartOptions.js'
 import { getTheme } from '@/services/getTheme.js'
 
+/**
+ * Whether a register's schema entry is a full schema object rather than a bare id.
+ *
+ * @param {unknown} schema The entry
+ * @return {boolean} True for an object
+ */
+function isSchemaObject(schema) {
+	return schema !== null && typeof schema === 'object'
+}
+
+/**
+ * The values of a schema's validity pie chart: valid, invalid, deleted and locked objects.
+ *
+ * @param {object} schema The schema row
+ * @return {Array<number>} The series
+ */
+function pieSeriesOf(schema) {
+	const objects = schema.stats?.objects || {}
+	return ['valid', 'invalid', 'deleted', 'locked'].map(
+		(state) => objects[state] || 0,
+	)
+}
+
+/**
+ * The configuration that manages a register, if any.
+ *
+ * @param {Array<object>} configurations The known configurations
+ * @param {string|number} registerId The register id
+ * @return {object|null} The managing configuration
+ */
+function managingConfigurationOf(configurations, registerId) {
+	const managing = configurations.find(
+		(config) =>
+			Array.isArray(config.registers) && config.registers.includes(registerId),
+	)
+	return managing || null
+}
+
+/**
+ * Format a chart tooltip value as an object count.
+ *
+ * @param {number} val The data point value
+ * @return {string} The label
+ */
+function objectCountLabel(val) {
+	return val + ' objects'
+}
+
 export default {
 	name: 'RegisterDetail',
 	components: {
@@ -437,7 +485,7 @@ export default {
 		/**
 		 * Whether the signed-in user is an administrator: the edit history is theirs only.
 		 *
-		 * @spec openspec/changes/archive/2026-12-05-history-schema-and-settings-edits-audited/tasks.md#task-3-1
+		 * @spec openspec/specs/audit-trail-immutable/spec.md
 		 * @return {boolean}
 		 */
 		isAdmin() {
@@ -567,64 +615,9 @@ export default {
 	 * @return {Promise<void>}
 	 */
 	async mounted() {
-		// The active register normally reaches the store from RegistersIndex before
-		// it navigates here. A deep link or page refresh has no such hand-off, so
-		// seed the store from the `:id` route param — without this the page bounced
-		// straight back to /registers.
-		const routeId = this.$route.params.id
-		if (
-			routeId
-			&& String(registerStore.getRegisterItem?.id || '') !== String(routeId)
-		) {
-			registerStore.setRegisterItem({ id: routeId })
-		}
+		if (!this.seedRegisterFromRoute()) return
 
-		if (!registerStore.getRegisterItem?.id) {
-			// No id in the route and none in the store — nothing to render.
-			this.hydrating = false
-			this.$router.push('/registers')
-			return
-		}
-
-		// If we have a register ID but no data, fetch the register first: the
-		// charts, stats and schemas below need its real id.
-		let chartsWanted = !this.register || !hasLoadedCharts(dashboardStore)
-		// A numeric seed already IS the id the chart reads send, so they go
-		// out beside the register read instead of after it. A slug or uuid
-		// seed still waits for the register to resolve to its id.
-		let early = null
-		if (
-			!this.register
-			&& isNumericId(registerStore.getRegisterItem?.id)
-			&& chartsWanted
-		) {
-			early = dashboardStore.fetchAllChartData()
-			chartsWanted = false
-		}
-		if (!this.register) {
-			try {
-				await dashboardStore.fetchRegisters()
-			} catch (error) {
-				// Stay on the page: CnDetailPage surfaces dashboardStore.error with a
-				// "Back to registers" action, which beats a silent redirect.
-				console.error('Failed to fetch register details:', error)
-				chartsWanted = false
-			}
-		}
-		// PROMOTE THE SEED TO THE REAL REGISTER once one resolves. The seed above
-		// holds whatever the route said, and a cross-app link says the SLUG,
-		// because the numeric id differs per instance. Everything below this line
-		// reads `getRegisterItem.id` and hands it on: the chart reads to the
-		// dashboard endpoints, `viewObjects()` into `/tables?register=`. Leaving the
-		// slug in the store makes each of those a separate question about whether
-		// that particular consumer resolves one, and `/tables` does not.
-		if (
-			this.register?.id
-			&& String(registerStore.getRegisterItem?.id) !== String(this.register.id)
-		) {
-			registerStore.setRegisterItem(this.register)
-		}
-
+		const { early, chartsWanted } = await this.resolveRegister()
 		this.hydrating = false
 
 		// The charts (when not loaded yet; each chart read logs its own
@@ -635,14 +628,126 @@ export default {
 		await Promise.all([
 			early,
 			chartsWanted ? dashboardStore.fetchAllChartData() : null,
-			(async () => {
-				await this.loadSchemas()
-				await this.checkManagingConfiguration()
-			})(),
+			this.loadSchemasAndConfiguration(),
 		])
 	},
 
 	methods: {
+		/**
+		 * Seed the active register from the `:id` route param. The active register
+		 * normally reaches the store from RegistersIndex before it navigates here;
+		 * a deep link or page refresh has no such hand-off, and without the seed
+		 * the page bounced straight back to /registers.
+		 *
+		 * @spec exclude UI plumbing — route-to-store seeding on mount.
+		 * @return {boolean} False when there is no register to show (and we left)
+		 */
+		seedRegisterFromRoute() {
+			const routeId = this.$route.params.id
+			const current = String(registerStore.getRegisterItem?.id || '')
+			if (routeId && current !== String(routeId)) {
+				registerStore.setRegisterItem({ id: routeId })
+			}
+			if (registerStore.getRegisterItem?.id) return true
+
+			// No id in the route and none in the store — nothing to render.
+			this.hydrating = false
+			this.$router.push('/registers')
+			return false
+		},
+
+		/**
+		 * Fetch the register when it is not loaded yet, starting the chart reads
+		 * beside it when the seed is already a numeric id, then promote the seed.
+		 *
+		 * @spec exclude UI plumbing — mount-time register resolution.
+		 * @return {Promise<{early: Promise|null, chartsWanted: boolean}>} The chart
+		 *     read already under way, and whether the charts still need reading
+		 */
+		async resolveRegister() {
+			let chartsWanted = !this.register || !hasLoadedCharts(dashboardStore)
+			let early = null
+			if (chartsWanted && this.canStartChartsEarly()) {
+				early = dashboardStore.fetchAllChartData()
+				chartsWanted = false
+			}
+			if (!(await this.ensureRegister())) chartsWanted = false
+			this.promoteSeededRegister()
+			return { early, chartsWanted }
+		},
+
+		/**
+		 * Start the chart reads beside the register read when that is possible. A
+		 * numeric seed already IS the id the chart reads send, so they go out
+		 * beside the register read instead of after it. A slug or uuid seed still
+		 * waits for the register to resolve to its id.
+		 *
+		 * @spec exclude UI plumbing — early start of the chart reads.
+		 * @return {boolean} True when the chart reads need not wait
+		 */
+		canStartChartsEarly() {
+			return !this.register && isNumericId(registerStore.getRegisterItem?.id)
+		},
+
+		/**
+		 * The register is loaded, or a read of the registers succeeded.
+		 *
+		 * @spec exclude UI plumbing — store read with logged failure.
+		 * @return {Promise<boolean>} False when the register read failed
+		 */
+		async ensureRegister() {
+			return Boolean(this.register) || this.fetchRegisters()
+		},
+
+		/**
+		 * Read the registers; a failure is logged and the page stays, because
+		 * CnDetailPage surfaces dashboardStore.error with a "Back to registers"
+		 * action, which beats a silent redirect.
+		 *
+		 * @spec exclude UI plumbing — store read with logged failure.
+		 * @return {Promise<boolean>} Whether the read succeeded
+		 */
+		async fetchRegisters() {
+			try {
+				await dashboardStore.fetchRegisters()
+				return true
+			} catch (error) {
+				console.error('Failed to fetch register details:', error)
+				return false
+			}
+		},
+
+		/**
+		 * Replace the route seed in the store with the real register once one
+		 * resolves. A cross-app link says the SLUG, because the numeric id differs
+		 * per instance, while everything after this reads `getRegisterItem.id` and
+		 * hands it on: the chart reads to the dashboard endpoints, `viewObjects()`
+		 * into `/tables?register=`, and `/tables` does not resolve a slug.
+		 *
+		 * @spec exclude UI plumbing — store hand-off of the resolved register.
+		 * @return {void}
+		 */
+		promoteSeededRegister() {
+			if (
+				this.register?.id
+				&& String(registerStore.getRegisterItem?.id)
+					!== String(this.register.id)
+			) {
+				registerStore.setRegisterItem(this.register)
+			}
+		},
+
+		/**
+		 * Load the schema cards, then check which configuration manages the register.
+		 *
+		 * @spec exclude UI plumbing — sequencing of two local loaders.
+		 * @return {Promise<void>}
+		 */
+		async loadSchemasAndConfiguration() {
+			await this.loadSchemas()
+			await this.checkManagingConfiguration()
+		},
+
 		/**
 		 * The values of a schema's validity pie chart: valid, invalid, deleted
 		 * and locked objects. The same array while the values stay the same:
@@ -656,13 +761,7 @@ export default {
 		 * @return {Array<number>} The series
 		 */
 		schemaPieSeries(schema) {
-			const objects = schema.stats?.objects || {}
-			const series = [
-				objects.valid || 0,
-				objects.invalid || 0,
-				objects.deleted || 0,
-				objects.locked || 0,
-			]
+			const series = pieSeriesOf(schema)
 			this.pieSeriesCache = this.pieSeriesCache || new Map()
 			const key = schema.id ?? schema.uuid
 			const kept = this.pieSeriesCache.get(key)
@@ -684,32 +783,11 @@ export default {
 		 */
 		getSchemaChartOptions() {
 			return {
-				chart: {
-					type: 'pie',
-					animations: { enabled: false },
-				},
-
+				chart: { type: 'pie', animations: { enabled: false } },
 				labels: ['Valid', 'Invalid', 'Deleted', 'Locked'],
-				legend: {
-					position: 'bottom',
-					fontSize: '14px',
-				},
-
+				legend: { position: 'bottom', fontSize: '14px' },
 				colors: ['#41B883', '#E46651', '#00D8FF', '#DD6B20'],
-				tooltip: {
-					y: {
-						/**
-						 * Format a chart tooltip value as an object count.
-						 *
-						 * @spec exclude UI plumbing — inline chart tooltip formatter, no observable contract.
-						 * @param {number} val - data point value
-						 * @return {string}
-						 */
-						formatter(val) {
-							return val + ' objects'
-						},
-					},
-				},
+				tooltip: { y: { formatter: objectCountLabel } },
 			}
 		},
 
@@ -794,50 +872,71 @@ export default {
 			// nothing to fetch: take them as they are, without the loading state.
 			// Showing it for that one tick swapped the card grid for the spinner
 			// and back, so every schema card (and its chart) was built anew.
-			if (
-				schemas.every(
-					(schema) => schema !== null && typeof schema === 'object',
-				)
-			) {
-				this.loadedSchemas = schemas.map((schema) =>
-					this.normalizeSchema(schema),
-				)
+			if (schemas.every(isSchemaObject)) {
+				this.loadedSchemas = schemas.map(this.normalizeSchema)
 				return
 			}
 
 			this.loadingSchemas = true
-			try {
-				// The dashboard endpoint replaces register.schemas with full schema
-				// objects that also carry the per-schema `stats` the cards render and
-				// GET /api/schemas/{id} does not return — so use those as they are.
-				// Only bare ids need fetching (stringifying an object gave us
-				// /api/schemas/[object Object]).
-				const promises = schemas.map(async (schema) => {
-					if (schema !== null && typeof schema === 'object') {
-						return this.normalizeSchema(schema)
-					}
-					try {
-						const response = await fetch(
-							`/index.php/apps/openregister/api/v1/schemas/${schema}`,
-						)
-						if (response.ok) {
-							return this.normalizeSchema(await response.json())
-						}
-						return null
-					} catch (error) {
-						console.error(`Failed to load schema ${schema}:`, error)
-						return null
-					}
-				})
+			this.loadedSchemas = await this.fetchSchemaCards(schemas)
+			this.loadingSchemas = false
+		},
 
-				const loaded = await Promise.all(promises)
-				this.loadedSchemas = loaded.filter(Boolean) // Remove null entries
+		/**
+		 * The schema cards for a list of schema objects and bare ids; none when
+		 * the reads fail as a whole.
+		 *
+		 * @spec exclude UI plumbing — parallel fetch hydrating local schema cards.
+		 * @param {Array} schemas - schema objects and bare ids
+		 * @return {Promise<Array<object>>} The schemas that could be read
+		 */
+		async fetchSchemaCards(schemas) {
+			try {
+				const loaded = await Promise.all(
+					schemas.map((schema) => this.loadSchema(schema)),
+				)
+				return loaded.filter(Boolean) // Remove null entries
 			} catch (error) {
 				console.error('Error loading schemas:', error)
-				this.loadedSchemas = []
-			} finally {
-				this.loadingSchemas = false
+				return []
 			}
+		},
+
+		/**
+		 * One schema for the cards. The dashboard endpoint replaces register.schemas
+		 * with full schema objects that also carry the per-schema `stats` the cards
+		 * render and GET /api/schemas/{id} does not return, so those are used as
+		 * they are. Only a bare id is fetched (stringifying an object gave us
+		 * /api/schemas/[object Object]).
+		 *
+		 * @spec exclude UI plumbing — fetch of one schema card; schema contract owned elsewhere.
+		 * @param {object|string|number} schema - schema object or bare id
+		 * @return {Promise<object|null>} The schema, or null when it could not be read
+		 */
+		async loadSchema(schema) {
+			if (isSchemaObject(schema)) {
+				return this.normalizeSchema(schema)
+			}
+			try {
+				return await this.fetchSchemaById(schema)
+			} catch (error) {
+				console.error(`Failed to load schema ${schema}:`, error)
+				return null
+			}
+		},
+
+		/**
+		 * Read one schema by id from the API.
+		 *
+		 * @spec exclude UI plumbing — single schema read.
+		 * @param {string|number} id - the schema id
+		 * @return {Promise<object|null>} The schema, or null on a non-OK answer
+		 */
+		async fetchSchemaById(id) {
+			const response = await fetch(
+				`/index.php/apps/openregister/api/v1/schemas/${id}`,
+			)
+			return response.ok ? this.normalizeSchema(await response.json()) : null
 		},
 
 		/**
@@ -853,19 +952,10 @@ export default {
 			}
 
 			try {
-				// Check all configurations to see if any manages this register
-				const configurations = configurationStore.configurationList || []
-				for (const config of configurations) {
-					if (
-						config.registers
-						&& Array.isArray(config.registers)
-						&& config.registers.includes(this.register.id)
-					) {
-						this.managingConfiguration = config
-						return
-					}
-				}
-				this.managingConfiguration = null
+				this.managingConfiguration = managingConfigurationOf(
+					configurationStore.configurationList || [],
+					this.register.id,
+				)
 			} catch (error) {
 				console.error('Error checking managing configuration:', error)
 				this.managingConfiguration = null
