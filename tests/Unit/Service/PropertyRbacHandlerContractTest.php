@@ -28,12 +28,10 @@ use OCA\OpenRegister\Service\Object\Permission\PropertyWriteAccessInterface;
 use OCA\OpenRegister\Service\Object\Permission\WriteOnlyPropertiesInterface;
 use OCA\OpenRegister\Service\PropertyRbacHandler;
 use PHPUnit\Framework\Attributes\CoversNothing;
-use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use ReflectionClass;
 
 #[CoversNothing]
-#[UsesClass(\OCA\OpenRegister\AppInfo\ClassAliasMap::class)]
 class PropertyRbacHandlerContractTest extends TestCase {
 
 	/**
