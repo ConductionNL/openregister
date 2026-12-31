@@ -1812,3 +1812,13 @@ pat-check cb as=clydebarcode-conduction expected=clydebarcode-conduction pat=pre
 2026-12-30T23:45:49Z cb-2 start pat-check cb as=clydebarcode-conduction expected=clydebarcode-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
 2026-12-31T00:06:12Z cb-2 end ConductionNL/integriq#5159 PR #6052 links three adapter-configuration scenarios; reviewed thematiq#4409 and launchpad#5320
 - 2026-12-31T00:06:12Z cb-2 run-end 30m reason:other: review queue emptied, one coverage slice opened; stories:ConductionNL/integriq#5159
+2026-12-30T23:50:38Z cb-3 start pat-check cb as=clydebarcode-conduction expected=clydebarcode-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+2026-12-30T23:57:58Z cb-3 end ConductionNL/integriq#5159 slice RateLimitDecision tests, PR integriq#6049 (Refs)
+- 2026-12-30T23:57:58Z cb-3 run-end 15m reason:other: the session safety check refused the write step of a second slice twice, not retried again; the next run of cb continues stories:ConductionNL/integriq#5159
+- 2026-12-30T23:57:16Z cb-7 end ConductionNL/integriq#5159 three coverage PRs (#6043 fixes the Berichtenbox fake's test CA on Python 3.13 plus two excludes, #6044 certificate-reference test, #6046 Talk search test); ibabs, fsc and kiss surveyed; stories #6045 and #6047 opened
+- 2026-12-30T23:57:16Z cb-7 end ConductionNL/integriq#6047 built as PR #6048 (provider registries for FSC and KISS)
+- 2026-12-30T23:57:16Z cb-7 end ConductionNL/dossiq#11019 last open scenarios checked, all not built; closes when #11114 merges
+- 2026-12-30T23:57:16Z cb-7 end ConductionNL/pipelinq#6509 approved its library PRs nextcloud-vue#3840 and #3841; reviews also on shillinq#5240 and launchpad#5320
+- 2026-12-30T23:57:16Z cb-7 run-end 38m reason:other: time left too short for the next full review (pipelinq#6704, 1300 lines) stories:ConductionNL/integriq#5159,ConductionNL/integriq#6047,ConductionNL/dossiq#11019,ConductionNL/pipelinq#6509
+2026-12-31T00:02:18Z cb-8 end ConductionNL/opencatalogi#4124 APPROVE openregister#22815, shillinq#5238; FIXED thematiq#4403 (admin block statement per spec, dc354228); nextcloud-vue#3845 fix 57232518 (detail page honours idParam, test), found running opencatalogi#4124 on the sandbox; findings posted on opencatalogi#4206 (cb-1's PR); my duplicate layout commit not pushed
+- 2026-12-31T00:02:18Z cb-8 run-end 35m reason:other: review queue listing timed out twice near the end, story PR already opened by cb-1 stories:ConductionNL/opencatalogi#4124,ConductionNL/nextcloud-vue#3845,ConductionNL/thematiq#4403
