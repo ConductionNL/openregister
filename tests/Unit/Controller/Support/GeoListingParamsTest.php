@@ -25,11 +25,13 @@ declare(strict_types=1);
 namespace OCA\OpenRegister\Tests\Unit\Controller\Support;
 
 use OCA\OpenRegister\Controller\Support\GeoListingParams;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 
 /**
  * The spatial filter's keys leave the listing parameters; everything else stays.
  */
+#[CoversClass(GeoListingParams::class)]
 class GeoListingParamsTest extends TestCase {
 
 	/**

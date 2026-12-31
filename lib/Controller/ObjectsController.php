@@ -2124,8 +2124,9 @@ class ObjectsController extends Controller implements
 	 */
 	private function buildListingQuery(array $listing, ObjectOperationsInterface $objectService): array {
 		$params = array_diff_key(($listing['params'] ?? $this->request->getParams()), array_flip($this->withheldListParams));
-		if ($this->asksForGeoFilter(flatParams: $this->flattenGeoParams(params: $params)) === true) {
-			$params = (new GeoListingParams())->withoutFilter(params: $params);
+		$withoutGeo = (new GeoListingParams())->withoutFilter(params: $params);
+		if ($withoutGeo !== $params && $this->asksForGeoFilter(flatParams: $this->flattenGeoParams(params: $params)) === true) {
+			$params = $withoutGeo;
 		}
 
 		$query = $objectService->buildSearchQuery(

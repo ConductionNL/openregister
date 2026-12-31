@@ -31,12 +31,21 @@ use OCA\OpenRegister\Search\Service\Geo\GeoFilterApplier;
 use OCA\OpenRegister\Search\Service\Geo\GeoFilterParser;
 use OCA\OpenRegister\Search\Service\Geo\GeoSpatialEvaluator;
 use OCA\OpenRegister\Search\Service\Geo\SpatialFilter;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use ReflectionClass;
 
 /**
  * The listing query carries the property filter and not the spatial one; the rows are narrowed by both.
  */
+#[CoversClass(ObjectsController::class)]
+#[UsesClass(\OCA\OpenRegister\Controller\Support\GeoListingParams::class)]
+#[UsesClass(GeoServices::class)]
+#[UsesClass(SpatialFilter::class)]
+#[UsesClass(GeoFilterParser::class)]
+#[UsesClass(GeoFilterApplier::class)]
+#[UsesClass(GeoSpatialEvaluator::class)]
 class ObjectsControllerGeoListingFilterTest extends TestCase {
 
 	/**
