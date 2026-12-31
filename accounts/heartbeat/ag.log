@@ -1387,7 +1387,12 @@ pat-check ag as=algorithm-conduction expected=algorithm-conduction pat=present s
 - 2026-12-31T11:02:44Z ag-1 end reviews: learniq#4514, hermiq#3224, versioniq#1584, learniq#4519, nextcloud-vue#3713, #3688, #3720, #3748, #3828, #3842, #3811, shillinq#4956, openregister#20105, #20311, #21507, hermiq#3230, workspace-demo#448 all APPROVE
 - 2026-12-31T11:02:44Z ag-1 run-end 41m reason:other: review queue worked down, remaining items are promotion PRs and PRs held by sibling workers stories:none
 2026-12-31T11:05:08Z ag-7 start pat-check ag as=algorithm-conduction expected=algorithm-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+2026-12-31T11:46:20Z ag-7 end ConductionNL/openregister#23082 built in #23090 (section id pattern anchored with \z); reviewed integriq#6186, pipelinq#6740 x2, larpinq#1728, pipelinq#6742, filinq#3478, openregister#22702 (approved), shillinq#5371 (fixed red PHPUnit, b7e48136), integriq#6188 (changes: nothing left to promote)
+- 2026-12-31T11:46:20Z ag-7 run-end 45m reason:other: run time used stories:ConductionNL/openregister#23082
 2026-12-31T11:11:51Z ag-8 start pat-check ag as=algorithm-conduction expected=algorithm-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+2026-12-31T11:48:13Z ag-8 end ConductionNL/integriq#5606 PR integriq#6197 (past OpenBesluitvorming meetings arrive closed, Closes); reviews: pipelinq#6741 APPROVE, openregister#23073 APPROVE; pipelinq#6746 dependabot progress comment, unclaimed
+- 2026-12-31T11:48:13Z ag-8 run-end 40m reason:other: run time used; story PR open, reviews posted stories:ConductionNL/integriq#5606
 2026-12-31T11:28:32Z ag-2 start pat-check ag as=algorithm-conduction expected=algorithm-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL config skill:yes reviewskill:yes
 - 2026-12-31T11:43:33Z ag-2 end ConductionNL/larpinq#1735 approved; openregister#20879 review not posted (auto mode refused post), claim released
 - 2026-12-31T11:43:33Z ag-2 run-end 25m reason:other: auto mode refused the review post on openregister#20879 (claim released, not retried); larpinq#1735 approved stories:none
+2026-12-31T12:03:55Z ag-7 start pat-check ag as=algorithm-conduction expected=algorithm-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL config skill:yes reviewskill:yes
