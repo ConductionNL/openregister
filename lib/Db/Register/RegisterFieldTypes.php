@@ -22,6 +22,8 @@ declare(strict_types=1);
 
 namespace OCA\OpenRegister\Db\Register;
 
+use OCA\OpenRegister\Db\FieldTypesFile;
+
 /**
  * The column types of a register, in registration order.
  *
@@ -30,38 +32,13 @@ namespace OCA\OpenRegister\Db\Register;
 final class RegisterFieldTypes {
 
 	/**
-	 * Field name to Nextcloud entity type.
+	 * Field name to Nextcloud entity type, read from register-field-types.json beside this class.
 	 *
-	 * @var array<string, string>
+	 * @return array<string, string> Field name => entity type, in registration order.
+	 *
+	 * @spec exclude entity plumbing: the column types moved out of the entity, not a capability of its own
 	 */
-	public const TYPES = [
-		'uuid' => 'string',
-		'slug' => 'string',
-		'title' => 'string',
-		'version' => 'string',
-		'description' => 'string',
-		'schemas' => 'json',
-		'source' => 'string',
-		'tablePrefix' => 'string',
-		'folder' => 'string',
-		'updated' => 'datetime',
-		'created' => 'datetime',
-		'owner' => 'string',
-		'application' => 'string',
-		'organisation' => 'string',
-		'authorization' => 'json',
-		'sharedWith' => 'json',
-		'groups' => 'json',
-		'deleted' => 'datetime',
-		'type' => 'string',
-		'languages' => 'json',
-		'configuration' => 'json',
-		'mail' => 'json',
-		'contacts' => 'json',
-		'notes' => 'json',
-		'todos' => 'json',
-		'calendar' => 'json',
-		'talk' => 'json',
-		'deck' => 'json',
-	];
+	public static function types(): array {
+		return FieldTypesFile::read(path: __DIR__ . '/register-field-types.json');
+	}//end types()
 }//end class

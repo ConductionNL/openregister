@@ -26,14 +26,15 @@ use OCA\OpenRegister\Search\Db\ViewMapperInterface;
 use OCA\OpenRegister\Search\Service\StoredViewQueries;
 use OCA\OpenRegister\Search\Service\ViewService;
 use OCP\AppFramework\Db\DoesNotExistException;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 
 /**
  * The guarded read passes its flag to the mapper's RBAC and multitenancy; the usable read goes through the view service.
- *
- * @covers \OCA\OpenRegister\Search\Service\StoredViewQueries
- * @uses   \OCA\OpenRegister\Search\Db\View
  */
+#[CoversClass(\OCA\OpenRegister\Search\Service\StoredViewQueries::class)]
+#[UsesClass(\OCA\OpenRegister\Search\Db\View::class)]
 final class StoredViewQueriesTest extends TestCase {
 
 	/**

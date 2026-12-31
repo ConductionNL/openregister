@@ -39,7 +39,6 @@ use OCA\OpenRegister\Db\Schema;
 /**
  * Resolves per-property relation descriptors from a schema.
  *
- * @SuppressWarnings(PHPMD.ExcessiveClassComplexity)
  * @SuppressWarnings(PHPMD.CyclomaticComplexity)
  * Reason: resolution IS a fallback chain. A label may be inline or a
  * vocabulary key, a string or a per-language map, and when none of those
@@ -50,20 +49,6 @@ use OCA\OpenRegister\Db\Schema;
  * @spec openspec/specs/referential-integrity/spec.md
  */
 class RelationTypeResolver implements RelationTypeResolverInterface {
-	/**
-	 * What the far side reads when the referencing property declares nothing.
-	 *
-	 * @var string
-	 */
-	public const FALLBACK_INVERSE_LABEL = 'referenced by';
-
-	/**
-	 * The row travels from another object towards the object being read.
-	 *
-	 * @var string
-	 */
-	public const DIRECTION_INCOMING = 'incoming';
-
 	/**
 	 * Descriptor sets already resolved this request, keyed by schema and language.
 	 *
@@ -176,6 +161,7 @@ class RelationTypeResolver implements RelationTypeResolverInterface {
 	 *
 	 * @spec openspec/specs/referential-integrity/spec.md
 	 */
+	#[\Override]
 	public function descriptorFor(?Schema $schema, string $property, string $language = 'nl'): ?array {
 		$descriptors = $this->descriptors(schema: $schema, language: $language);
 		$name = self::propertyNameOf(path: $property);
@@ -200,6 +186,7 @@ class RelationTypeResolver implements RelationTypeResolverInterface {
 	 *
 	 * @spec openspec/specs/referential-integrity/spec.md
 	 */
+	#[\Override]
 	public function row(?array $descriptor, string $direction, ?string $path = null): array {
 		$descriptor = ($descriptor ?? self::fallbackDescriptor(path: $path));
 

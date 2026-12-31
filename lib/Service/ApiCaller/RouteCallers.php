@@ -26,7 +26,7 @@ use OCA\OpenRegister\Kernel\Contracts\Core\RouteCallWindow;
 /**
  * Answers a schema change notice's question for route callers from the recorder and its records.
  *
- * @spec openspec/changes/schema-breaking-change-notice/specs/schema-migration/spec.md#requirement-the-breaking-change-gate-shows-who-will-be-affected
+ * @spec openspec/specs/schema-migration/spec.md#requirement-the-breaking-change-gate-shows-who-will-be-affected
  */
 final class RouteCallers implements RouteCallersInterface {
 
@@ -47,7 +47,7 @@ final class RouteCallers implements RouteCallersInterface {
 	 *
 	 * @return bool
 	 *
-	 * @spec openspec/changes/schema-breaking-change-notice/specs/schema-migration/spec.md#requirement-the-breaking-change-gate-shows-who-will-be-affected
+	 * @spec openspec/specs/schema-migration/spec.md#requirement-the-breaking-change-gate-shows-who-will-be-affected
 	 */
 	#[\Override]
 	public function isRecording(): bool {
@@ -62,11 +62,11 @@ final class RouteCallers implements RouteCallersInterface {
 	 *
 	 * @return array<int, array{principal: string, calls: int, lastSeen: string|null}> The callers.
 	 *
-	 * @spec openspec/changes/schema-breaking-change-notice/specs/schema-migration/spec.md#requirement-the-breaking-change-gate-shows-who-will-be-affected
+	 * @spec openspec/specs/schema-migration/spec.md#requirement-the-breaking-change-gate-shows-who-will-be-affected
 	 */
 	#[\Override]
 	public function callersOf(RouteCallWindow $window, int $limit): array {
-		return $this->records->findCallersOfRoutes(prefixes: $window->prefixes, from: $window->from, limit: $limit);
+		return $this->records->findCallersOfRoutes(window: $window, limit: $limit);
 	}//end callersOf()
 
 	/**
@@ -76,10 +76,10 @@ final class RouteCallers implements RouteCallersInterface {
 	 *
 	 * @return int The number of distinct principals.
 	 *
-	 * @spec openspec/changes/schema-breaking-change-notice/specs/schema-migration/spec.md#requirement-the-breaking-change-gate-shows-who-will-be-affected
+	 * @spec openspec/specs/schema-migration/spec.md#requirement-the-breaking-change-gate-shows-who-will-be-affected
 	 */
 	#[\Override]
 	public function countCallersOf(RouteCallWindow $window): int {
-		return $this->records->countCallersOfRoutes(prefixes: $window->prefixes, from: $window->from);
+		return $this->records->countCallersOfRoutes(window: $window);
 	}//end countCallersOf()
 }//end class

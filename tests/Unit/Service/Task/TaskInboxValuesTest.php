@@ -22,14 +22,14 @@ namespace OCA\OpenRegister\Tests\Unit\Service\Task;
 use OCA\OpenRegister\Db\Task;
 use OCA\OpenRegister\Service\Task\PositionAdvance;
 use OCA\OpenRegister\Service\Task\TaskInboxPage;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\DataProvider;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 
-/**
- * @covers \OCA\OpenRegister\Service\Task\TaskInboxPage
- * @covers \OCA\OpenRegister\Service\Task\PositionAdvance
- * @uses \OCA\OpenRegister\Db\Task
- */
+#[CoversClass(\OCA\OpenRegister\Service\Task\TaskInboxPage::class)]
+#[CoversClass(\OCA\OpenRegister\Service\Task\PositionAdvance::class)]
+#[UsesClass(\OCA\OpenRegister\Db\Task::class)]
 final class TaskInboxValuesTest extends TestCase {
 
 	/**

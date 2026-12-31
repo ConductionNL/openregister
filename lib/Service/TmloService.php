@@ -597,6 +597,17 @@ class TmloService implements TmloServiceInterface, ObjectArchivalMetadataInterfa
 			return false;
 		}
 
+		return self::hasArchivalRetention(retention: $retention);
+	}//end hasTmlo()
+
+	/**
+	 * Whether a retention block carries any archival key with a value.
+	 *
+	 * @param array<string, mixed> $retention The retention block.
+	 *
+	 * @return bool
+	 */
+	private static function hasArchivalRetention(array $retention): bool {
 		foreach (self::RETENTION_ARCHIVAL_KEYS as $key) {
 			if (($retention[$key] ?? null) !== null && $retention[$key] !== '') {
 				return true;
@@ -604,7 +615,7 @@ class TmloService implements TmloServiceInterface, ObjectArchivalMetadataInterfa
 		}
 
 		return false;
-	}//end hasTmlo()
+	}//end hasArchivalRetention()
 
 	/**
 	 * Generate the object's MDTO document and import its root into the envelope document.

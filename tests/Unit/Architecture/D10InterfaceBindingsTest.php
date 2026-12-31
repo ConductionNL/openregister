@@ -33,14 +33,13 @@ use OCA\OpenRegister\Service\ObjectAction\ObjectActionValidator;
 use OCA\OpenRegister\Service\ObjectAction\ObjectActionValidatorInterface;
 use OCA\OpenRegister\Service\Schemas\PropertyValidatorHandler;
 use OCA\OpenRegister\Service\Schemas\PropertyValidatorHandlerInterface;
+use PHPUnit\Framework\Attributes\CoversNothing;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 use RecursiveDirectoryIterator;
 use RecursiveIteratorIterator;
 
-/**
- * @coversNothing
- */
+#[CoversNothing]
 final class D10InterfaceBindingsTest extends TestCase {
 
 	/**
@@ -110,8 +109,8 @@ final class D10InterfaceBindingsTest extends TestCase {
 	 */
 	#[DataProvider('classes')]
 	public function testTheInterfaceIsBound(string $class, string $contract): void {
-		$this->assertArrayHasKey($contract, (ContractBindings::BINDINGS + CoreServiceBindings::BINDINGS + ProcessesServiceBindings::BINDINGS));
-		$this->assertSame($class, (ContractBindings::BINDINGS + CoreServiceBindings::BINDINGS + ProcessesServiceBindings::BINDINGS)[$contract]);
+		$this->assertArrayHasKey($contract, (ContractBindings::bindings() + CoreServiceBindings::BINDINGS + ProcessesServiceBindings::BINDINGS));
+		$this->assertSame($class, (ContractBindings::bindings() + CoreServiceBindings::BINDINGS + ProcessesServiceBindings::BINDINGS)[$contract]);
 	}//end testTheInterfaceIsBound()
 
 	/**

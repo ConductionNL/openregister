@@ -1,4 +1,4 @@
-/**
+/*!
  * A schema share sent to a second instance: accept, open, revoke, fail to open.
  *
  * Needs two Nextcloud instances with OpenRegister that can reach each other.
@@ -11,7 +11,7 @@
  * SPDX-License-Identifier: EUPL-1.2
  * SPDX-FileCopyrightText: 2026 Conduction B.V.
  *
- * @spec openspec/changes/archive/2026-12-05-platform-cloud-federation-provider/tasks.md
+ * @spec openspec/specs/federation/spec.md
  */
 
 import type { APIRequestContext } from '@playwright/test'

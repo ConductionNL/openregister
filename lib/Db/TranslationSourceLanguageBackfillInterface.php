@@ -37,7 +37,7 @@ interface TranslationSourceLanguageBackfillInterface {
 	 *
 	 * @return int Number of rows updated across all batches.
 	 *
-	 * @spec openspec/changes/i18n-source-of-truth/tasks.md#phase-1
+	 * @spec openspec/specs/i18n-source-of-truth/spec.md
 	 */
 	public function backfillSourceLanguage(array $registerDefaults, int $batchSize = 1000): int;
 
@@ -46,7 +46,7 @@ interface TranslationSourceLanguageBackfillInterface {
 	 *
 	 * @return int Count of rows still pending back-fill.
 	 *
-	 * @spec openspec/changes/i18n-source-of-truth/tasks.md#phase-1
+	 * @spec openspec/specs/i18n-source-of-truth/spec.md
 	 */
 	public function countMissingSourceLanguage(): int;
 }//end interface

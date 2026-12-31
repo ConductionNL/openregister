@@ -39,7 +39,7 @@ namespace OCA\OpenRegister\Notifications\BackgroundJob;
 use DateTime;
 use OCA\OpenRegister\Notifications\Db\ScheduledReportMapper;
 use OCA\OpenRegister\Kernel\Contracts\ScheduledReportInterface;
-use OCA\OpenRegister\Kernel\Contracts\ScheduledReportsInterface;
+use OCA\OpenRegister\Kernel\Contracts\ScheduledReportRunnerInterface;
 use OCP\AppFramework\Utility\ITimeFactory;
 use OCP\BackgroundJob\TimedJob;
 use Psr\Log\LoggerInterface;
@@ -86,13 +86,13 @@ class ScheduledReportJob extends TimedJob {
 	 *
 	 * @param ITimeFactory $time Time factory.
 	 * @param ScheduledReportMapper $mapper Scheduled report mapper.
-	 * @param ScheduledReportsInterface $service Due-check + execution logic.
+	 * @param ScheduledReportRunnerInterface $service Due-check + execution logic.
 	 * @param LoggerInterface $logger Logger.
 	 */
 	public function __construct(
 		ITimeFactory $time,
 		private readonly ScheduledReportMapper $mapper,
-		private readonly ScheduledReportsInterface $service,
+		private readonly ScheduledReportRunnerInterface $service,
 		private readonly LoggerInterface $logger,
 	) {
 		parent::__construct(time: $time);

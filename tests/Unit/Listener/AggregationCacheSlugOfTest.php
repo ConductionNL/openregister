@@ -24,15 +24,15 @@ namespace OCA\OpenRegister\Tests\Unit\Listener;
 
 use OCA\OpenRegister\Listener\AggregationCacheInvalidationListener;
 use OCA\OpenRegister\Kernel\Contracts\Core\AggregationCacheInterface;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Container\ContainerInterface;
 use RuntimeException;
 
 /**
  * A numeric reference becomes the entity's slug; anything else, or any failure, keeps the reference.
- *
- * @covers \OCA\OpenRegister\Listener\AggregationCacheInvalidationListener
  */
+#[CoversClass(\OCA\OpenRegister\Listener\AggregationCacheInvalidationListener::class)]
 class AggregationCacheSlugOfTest extends TestCase {
 
 	/**

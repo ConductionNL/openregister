@@ -18,7 +18,7 @@
  *
  * @link https://OpenRegister.app
  *
- * @spec openspec/changes/several-legal-entities-in-one-instance/specs/saas-multi-tenant/spec.md#requirement-an-object-graph-moves-between-organisations-under-a-per-type-policy-req-sle-002
+ * @spec openspec/specs/saas-multi-tenant/spec.md#requirement-an-object-graph-moves-between-organisations-under-a-per-type-policy-req-sle-002
  *
  * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
  * SPDX-License-Identifier: EUPL-1.2
@@ -65,7 +65,7 @@ use Throwable;
  * @SuppressWarnings(PHPMD.StaticAccess) AffectedSets::deriver() is the affected-set factory the relations routes use.
  * @SuppressWarnings(PHPMD.CouplingBetweenObjects) The transfer composes the read, save, graph, audit and transaction ports.
  *
- * @spec openspec/changes/several-legal-entities-in-one-instance/specs/saas-multi-tenant/spec.md#requirement-an-object-graph-moves-between-organisations-under-a-per-type-policy-req-sle-002
+ * @spec openspec/specs/saas-multi-tenant/spec.md#requirement-an-object-graph-moves-between-organisations-under-a-per-type-policy-req-sle-002
  */
 class ObjectGraphTransfer {
 
@@ -124,7 +124,7 @@ class ObjectGraphTransfer {
 	 * @param GraphTransferPorts   $ports   Reads and saves the objects, walks the graph, resolves the organisation and schema.
 	 * @param GraphTransferJournal $journal The transaction, the audit trails and the acting administrator.
 	 *
-	 * @spec openspec/changes/several-legal-entities-in-one-instance/specs/saas-multi-tenant/spec.md#requirement-an-object-graph-moves-between-organisations-under-a-per-type-policy-req-sle-002
+	 * @spec openspec/specs/saas-multi-tenant/spec.md#requirement-an-object-graph-moves-between-organisations-under-a-per-type-policy-req-sle-002
 	 */
 	public function __construct(
 		private readonly GraphTransferPorts $ports,
@@ -141,7 +141,7 @@ class ObjectGraphTransfer {
 	 *
 	 * @throws ObjectGraphTransferRefusal When the plan cannot be made, naming why.
 	 *
-	 * @spec openspec/changes/several-legal-entities-in-one-instance/specs/saas-multi-tenant/spec.md#requirement-an-object-graph-moves-between-organisations-under-a-per-type-policy-req-sle-002
+	 * @spec openspec/specs/saas-multi-tenant/spec.md#requirement-an-object-graph-moves-between-organisations-under-a-per-type-policy-req-sle-002
 	 */
 	public function preview(GraphTransferRequest $request): array {
 		$source = (string)$request->root->getOrganisation();
@@ -187,15 +187,14 @@ class ObjectGraphTransfer {
 	 * @throws ObjectGraphTransferRefusal When the plan cannot be made or is not the approved one; nothing is written.
 	 * @throws Throwable                  When a write fails; the transaction is rolled back.
 	 *
-	 * @spec openspec/changes/several-legal-entities-in-one-instance/specs/saas-multi-tenant/spec.md#requirement-an-object-graph-moves-between-organisations-under-a-per-type-policy-req-sle-002
+	 * @spec openspec/specs/saas-multi-tenant/spec.md#requirement-an-object-graph-moves-between-organisations-under-a-per-type-policy-req-sle-002
 	 */
 	public function transfer(GraphTransferRequest $request, string $approval): array {
 		$plan = $this->approvedPlan(request: $request, approval: $approval);
 
-		$done = ['correlation' => Uuid::v4()->toRfc4122(), 'moved' => [], 'copied' => [], 'dropped' => []];
 		$this->journal->db->beginTransaction();
 		try {
-			$done = $this->apply(plan: $plan, done: $done);
+			$done = $this->apply(plan: $plan, done: ['correlation' => Uuid::v4()->toRfc4122(), 'moved' => [], 'copied' => [], 'dropped' => []]);
 			$this->record(plan: $plan, done: $done);
 			$this->journal->db->commit();
 		} catch (Throwable $e) {
@@ -307,24 +306,33 @@ class ObjectGraphTransfer {
 		$graph = $this->ports->graphs->graph(rootUuid: (string)$root->getUuid(), options: new GraphExportOptions(depth: $depth));
 		self::checkWalk(graph: $graph);
 
-		$set = AffectedSets::deriver()->derive(graph: $graph, query: new AffectedSetQuery());
-		$objects = [];
-		foreach (array_merge((array)($set['objects'] ?? []), (array)($set['parties'] ?? [])) as $node) {
-			if (($node['external'] ?? false) === true || isset($node['uuid'], $node['schema']) === false) {
-				continue;
-			}
+		$set   = AffectedSets::deriver()->derive(graph: $graph, query: new AffectedSetQuery());
+		$nodes = array_merge((array)($set['objects'] ?? []), (array)($set['parties'] ?? []));
+		$refs  = array_filter(array_map(static fn (mixed $node): ?array => self::nodeRef(node: (array)$node), $nodes));
 
-			$objects[] = $this->read(
-				ref: [
-					'uuid'     => (string)$node['uuid'],
-					'register' => (string)($node['register'] ?? ''),
-					'schema'   => (string)$node['schema'],
-				]
-			);
+		return array_map(fn (array $ref): ObjectEntity => $this->read(ref: $ref), array_values($refs));
+	}//end reached()
+
+	/**
+	 * The reference of a local node of the walk, or null for an external node or one without a uuid or schema.
+	 *
+	 * @param array<string, mixed> $node The node.
+	 *
+	 * @return array{uuid: string, register: string, schema: string}|null
+	 *
+	 * @spec openspec/specs/saas-multi-tenant/spec.md#requirement-an-object-graph-moves-between-organisations-under-a-per-type-policy-req-sle-002
+	 */
+	private static function nodeRef(array $node): array|null {
+		if (($node['external'] ?? false) === true || isset($node['uuid'], $node['schema']) === false) {
+			return null;
 		}
 
-		return $objects;
-	}//end reached()
+		return [
+			'uuid'     => (string)$node['uuid'],
+			'register' => (string)($node['register'] ?? ''),
+			'schema'   => (string)$node['schema'],
+		];
+	}//end nodeRef()
 
 	/**
 	 * Refuse a walk that stopped early or reached an object the caller may not read.
@@ -341,11 +349,24 @@ class ObjectGraphTransfer {
 		}
 
 		foreach ((array)($graph['nodes'] ?? []) as $node) {
-			if (is_array($node) === true && ($node['resolved'] ?? false) !== true && ($node['external'] ?? false) !== true) {
+			if (self::isUnreadable(node: $node) === true) {
 				throw new ObjectGraphTransferRefusal('The transfer reaches an object you may not read: '.(string)($node['uuid'] ?? ''), 403);
 			}
 		}
 	}//end checkWalk()
+
+	/**
+	 * Whether a walked node is an object of this instance the caller could not read.
+	 *
+	 * @param mixed $node One node of the walk.
+	 *
+	 * @return bool
+	 *
+	 * @psalm-assert-if-true array $node
+	 */
+	private static function isUnreadable(mixed $node): bool {
+		return is_array($node) === true && ($node['resolved'] ?? false) !== true && ($node['external'] ?? false) !== true;
+	}//end isUnreadable()
 
 	/**
 	 * One object, read by the caller.

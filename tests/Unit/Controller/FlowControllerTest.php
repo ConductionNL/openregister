@@ -40,49 +40,51 @@ use OCP\IRequest;
 use OCP\IUser;
 use OCP\IUserSession;
 use OCP\WorkflowEngine\IManager;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 
 /**
- * @covers \OCA\OpenRegister\Controller\FlowController
- * @uses \OCA\OpenRegister\Controller\Support\FlowCatalogue
- * @uses \OCA\OpenRegister\Controller\Support\FlowNodeTypes
- * @uses \OCA\OpenRegister\Controller\Support\FlowDefinitions
- * @uses \OCA\OpenRegister\Controller\Support\FlowControllerServices
- *
  * The uses-list below is load-bearing, not decoration. phpunit.xml sets
  * `beStrictAboutCoverageMetadata`, so a covers-tagged test that executes an
  * unlisted class is RISKY and PHPUnit discards its coverage entirely — this
  * class's whole coverage was being thrown away over the real FlowAccess it
  * deliberately constructs, and the CI coverage guard read that as the
  * controller being untested.
- *
- * @uses \OCA\OpenRegister\Service\Flow\FlowAccess
- * @uses \OCA\OpenRegister\Db\Flow
- * @uses \OCA\OpenRegister\Db\FlowState
- * @uses \OCA\OpenRegister\Service\Flow\FlowAdoptionRefused
- * @uses \OCA\OpenRegister\Exception\BpmnSchemaInvalid
- * @uses \OCA\OpenRegister\Service\Flow\Bpmn\BpmnSchemaValidator
- * @uses \OCA\OpenRegister\Service\Flow\Bpmn\BpmnVocabulary
- * @uses \OCA\OpenRegister\Service\Flow\Bpmn\FlowBpmnExporter
- * @uses \OCA\OpenRegister\Service\Flow\Bpmn\FlowBpmnImporter
- * @uses \OCA\OpenRegister\Exception\FlowRunRefused
- * @uses \OCA\OpenRegister\Service\Flow\Bpmn\BpmnDiagramLayout
- * @uses \OCA\OpenRegister\Service\Flow\Bpmn\BpmnMappingReport
- * @uses \OCA\OpenRegister\Db\Flow\FlowJson
- * @uses \OCA\OpenRegister\Db\TypedFieldsJson
- * @uses \OCA\OpenRegister\Service\Flow\Bpmn\BpmnExportDiagram
- * @uses \OCA\OpenRegister\Service\Flow\Bpmn\BpmnExportDocument
- * @uses \OCA\OpenRegister\Service\Flow\Bpmn\BpmnExportElements
- * @uses \OCA\OpenRegister\Service\Flow\Bpmn\BpmnExportGraph
- * @uses \OCA\OpenRegister\Service\Flow\Bpmn\BpmnExportGraphBuilder
- * @uses \OCA\OpenRegister\Service\Flow\Bpmn\BpmnImportPass
- * @uses \OCA\OpenRegister\Service\Flow\Bpmn\BpmnReading
- * @uses \OCA\OpenRegister\Service\Flow\Bpmn\FlowBpmnInterchange
- * @uses   \OCA\OpenRegister\Service\Flow\FlowNodeRightsGuard
- * @uses   \OCA\OpenRegister\Service\Flow\FlowPublishOptions
- * @uses \OCA\OpenRegister\Exception\BpmnImportRefused
- * @uses \OCA\OpenRegister\AppInfo\ClassAliasMap
  */
+#[CoversClass(\OCA\OpenRegister\Controller\FlowController::class)]
+#[UsesClass(\OCA\OpenRegister\Controller\Support\FlowCatalogue::class)]
+#[UsesClass(\OCA\OpenRegister\Controller\Support\FlowNodeTypes::class)]
+#[UsesClass(\OCA\OpenRegister\Controller\Support\FlowDefinitions::class)]
+#[UsesClass(\OCA\OpenRegister\Controller\Support\FlowControllerServices::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Flow\FlowAccess::class)]
+#[UsesClass(\OCA\OpenRegister\Db\Flow::class)]
+#[UsesClass(\OCA\OpenRegister\Db\FlowState::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Flow\FlowAdoptionRefused::class)]
+#[UsesClass(\OCA\OpenRegister\Exception\BpmnSchemaInvalid::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Flow\Bpmn\BpmnSchemaValidator::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Flow\Bpmn\BpmnVocabulary::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Flow\Bpmn\FlowBpmnExporter::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Flow\Bpmn\FlowBpmnImporter::class)]
+#[UsesClass(\OCA\OpenRegister\Exception\FlowRunRefused::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Flow\Bpmn\BpmnDiagramLayout::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Flow\Bpmn\BpmnMappingReport::class)]
+#[UsesClass(\OCA\OpenRegister\Db\Flow\FlowJson::class)]
+#[UsesClass(\OCA\OpenRegister\Db\TypedFieldsJson::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Flow\Bpmn\BpmnExportDiagram::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Flow\Bpmn\BpmnExportDocument::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Flow\Bpmn\BpmnExportElements::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Flow\Bpmn\BpmnExportGraph::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Flow\Bpmn\BpmnExportGraphBuilder::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Flow\Bpmn\BpmnImportPass::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Flow\Bpmn\BpmnReading::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Flow\Bpmn\FlowBpmnInterchange::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Flow\FlowNodeRightsGuard::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Flow\FlowPublishOptions::class)]
+#[UsesClass(\OCA\OpenRegister\Exception\BpmnImportRefused::class)]
+#[UsesClass(\OCA\OpenRegister\AppInfo\ClassAliasMap::class)]
+#[UsesClass(\OCA\OpenRegister\Db\FlowVersion::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Flow\FlowNodePreflight::class)]
 class FlowControllerTest extends TestCase {
 
 	/**
@@ -1030,7 +1032,7 @@ class FlowControllerTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/flow-list-carries-run-summary/specs/flow-run-summary/spec.md
+	 * @spec openspec/specs/flow-run-summary/spec.md
 	 */
 	public function testIndexCarriesTheRunSummaryOfTheListedFlowsWhenAsked(): void {
 		$this->stubParams(['runSummarySince' => '2026-12-07T00:00:00+01:00']);
@@ -1060,7 +1062,7 @@ class FlowControllerTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/flow-list-carries-run-summary/specs/flow-run-summary/spec.md
+	 * @spec openspec/specs/flow-run-summary/spec.md
 	 */
 	public function testIndexCarriesNoRunSummaryUnlessAReadableMomentIsAsked(): void {
 		$this->stubParams(['runSummarySince' => 'not a date']);

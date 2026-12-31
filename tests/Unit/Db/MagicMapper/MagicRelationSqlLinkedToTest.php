@@ -23,12 +23,12 @@ declare(strict_types=1);
 namespace OCA\OpenRegister\Tests\Unit\Db\MagicMapper;
 
 use OCA\OpenRegister\Db\MagicMapper\MagicRelationSql;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 
-/**
- * @covers \OCA\OpenRegister\Db\MagicMapper\MagicRelationSql
- * @uses   \OCA\OpenRegister\Db\MagicMapper\MagicColumnSql
- */
+#[CoversClass(\OCA\OpenRegister\Db\MagicMapper\MagicRelationSql::class)]
+#[UsesClass(\OCA\OpenRegister\Db\MagicMapper\MagicColumnSql::class)]
 class MagicRelationSqlLinkedToTest extends TestCase {
 
 	public function testOnMySqlALinkIsFoundWithJsonSearchAndANullDeleteMarker(): void {

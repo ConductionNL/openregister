@@ -22,13 +22,13 @@ namespace OCA\OpenRegister\Tests\Unit\Service\Credential;
 
 use OCA\OpenRegister\Service\Credential\OAuth2RelayGuard;
 use OCP\IAppConfig;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 
 /**
  * The port is part of the origin on both sides; entries without a host are dropped.
- *
- * @covers \OCA\OpenRegister\Service\Credential\OAuth2RelayGuard
  */
+#[CoversClass(\OCA\OpenRegister\Service\Credential\OAuth2RelayGuard::class)]
 final class OAuth2RelayGuardPortTest extends TestCase {
 
 	/**

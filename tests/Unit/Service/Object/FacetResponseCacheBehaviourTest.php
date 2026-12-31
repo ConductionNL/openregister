@@ -23,6 +23,7 @@ use OCP\ICache;
 use OCP\ICacheFactory;
 use OCP\IUser;
 use OCP\IUserSession;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
@@ -30,9 +31,8 @@ use RuntimeException;
 
 /**
  * The cache-backend fallbacks, the RBAC-aware key and the failure tolerance of get and put.
- *
- * @covers \OCA\OpenRegister\Service\Object\FacetResponseCache
  */
+#[CoversClass(\OCA\OpenRegister\Service\Object\FacetResponseCache::class)]
 class FacetResponseCacheBehaviourTest extends TestCase {
 
 	/**

@@ -339,18 +339,13 @@ export default {
 			const request = this.request
 			if (!request) return
 			this.saving = true
+			const title = this.name
 			try {
 				await axios.post(request.url, request.body)
-				showSuccess(
-					t('openregister', 'Added to {title}', { title: this.name }),
-				)
+				showSuccess(t('openregister', 'Added to {title}', { title }))
 				this.$emit('added', this.kind)
 			} catch {
-				showError(
-					t('openregister', 'Could not add to {title}', {
-						title: this.name,
-					}),
-				)
+				showError(t('openregister', 'Could not add to {title}', { title }))
 			} finally {
 				this.saving = false
 			}
@@ -396,6 +391,18 @@ function taskState() {
 }
 
 /**
+ * The autocomplete query for people, up to ten, without the search text.
+ *
+ * @type {object}
+ */
+const PEOPLE_SEARCH = {
+	itemType: ' ',
+	itemId: ' ',
+	'shareTypes[]': 0,
+	limit: 10,
+}
+
+/**
  * The people the autocomplete finds for what was typed, without the signed-in person.
  *
  * @param {string} query What was typed, trimmed.
@@ -404,13 +411,7 @@ function taskState() {
  */
 async function autocompletePeople(query, myId) {
 	const response = await axios.get(generateOcsUrl('core/autocomplete/get'), {
-		params: {
-			search: query,
-			itemType: ' ',
-			itemId: ' ',
-			'shareTypes[]': 0,
-			limit: 10,
-		},
+		params: { search: query, ...PEOPLE_SEARCH },
 		headers: { 'OCS-APIRequest': 'true' },
 	})
 	return (response.data?.ocs?.data || [])

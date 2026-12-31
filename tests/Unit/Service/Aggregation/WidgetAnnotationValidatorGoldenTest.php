@@ -23,6 +23,8 @@ declare(strict_types=1);
 namespace OCA\OpenRegister\Tests\Unit\Service\Aggregation;
 
 use OCA\OpenRegister\Service\Aggregation\WidgetAnnotationValidator;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 
 /**
@@ -30,10 +32,9 @@ use PHPUnit\Framework\TestCase;
  * findings (code and message, in order) with
  * fixtures/widget-annotation-validator-golden.json. Set UPDATE_GOLDEN=1 to
  * rewrite the fixture.
- *
- * @covers \OCA\OpenRegister\Service\Aggregation\WidgetAnnotationValidator
- * @uses \OCA\OpenRegister\AppInfo\ClassAliasMap
  */
+#[CoversClass(\OCA\OpenRegister\Service\Aggregation\WidgetAnnotationValidator::class)]
+#[UsesClass(\OCA\OpenRegister\AppInfo\ClassAliasMap::class)]
 class WidgetAnnotationValidatorGoldenTest extends TestCase {
 	private const FIXTURE = __DIR__ . '/fixtures/widget-annotation-validator-golden.json';
 

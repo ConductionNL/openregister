@@ -133,9 +133,11 @@ class TaskProcessingTranslationProvider implements DetailedTranslationProviderIn
 	 */
 	#[\Override]
 	public function translateDetailed(string $text, LanguagePair $pair, ?string $register=null): ?TranslationOutcome {
-		$entries = $this->glossary->entriesFor(text: $text, pair: $pair, register: $register);
-		$style   = $this->glossary->styleGuideFor(language: $pair->toLong);
-		$task    = $this->taskFor(candidates: self::candidateInputs(text: $text, pair: $pair, entries: $entries, style: $style));
+		$guidance = new TranslationGuidance(
+			entries: $this->glossary->entriesFor(text: $text, pair: $pair, register: $register),
+			style: $this->glossary->styleGuideFor(language: $pair->toLong)
+		);
+		$task     = $this->taskFor(candidates: self::candidateInputs(translate: self::translateInput(text: $text, pair: $pair), guidance: $guidance));
 		if ($task === null) {
 			return null;
 		}
@@ -145,7 +147,7 @@ class TaskProcessingTranslationProvider implements DetailedTranslationProviderIn
 			return null;
 		}
 
-		return new TranslationOutcome(text: $output, missingTerms: self::missingTerms(entries: $entries, output: $output));
+		return new TranslationOutcome(text: $output, missingTerms: self::missingTerms(entries: $guidance->entries, output: $output));
 	}//end translateDetailed()
 
 	/**
@@ -153,23 +155,33 @@ class TaskProcessingTranslationProvider implements DetailedTranslationProviderIn
 	 * text-to-text prompt when there are matched terms or a style guide, then
 	 * the dedicated translate task.
 	 *
-	 * @param string                                               $text    The source text.
-	 * @param LanguagePair                                         $pair    The language pair.
-	 * @param list<array<string, mixed>>                           $entries The matched entries.
-	 * @param array{formality: string, instructions: string}|null $style   The style guide.
+	 * @param array{input: string, origin_language: string, target_language: string} $translate The input of the dedicated translate task.
+	 * @param TranslationGuidance                                                     $guidance  The matched entries and the style guide.
 	 *
 	 * @return array<string, array<string, string>> Task type id => task input.
 	 */
-	private static function candidateInputs(string $text, LanguagePair $pair, array $entries, ?array $style): array {
+	private static function candidateInputs(array $translate, TranslationGuidance $guidance): array {
 		$candidates = [];
-		if ($entries !== [] || $style !== null) {
-			$candidates[TextToText::ID] = ['input' => self::prompt(text: $text, pair: $pair, entries: $entries, style: $style)];
+		if ($guidance->isEmpty() === false) {
+			$candidates[TextToText::ID] = ['input' => self::fencedPrompt(translate: $translate, guidance: $guidance)];
 		}
 
-		$candidates[TextToTextTranslate::ID] = ['input' => $text, 'origin_language' => $pair->fromLong, 'target_language' => $pair->toLong];
+		$candidates[TextToTextTranslate::ID] = $translate;
 
 		return $candidates;
 	}//end candidateInputs()
+
+	/**
+	 * The input of the dedicated translate task: the text and both languages.
+	 *
+	 * @param string       $text The source text.
+	 * @param LanguagePair $pair The language pair.
+	 *
+	 * @return array{input: string, origin_language: string, target_language: string} The task input.
+	 */
+	private static function translateInput(string $text, LanguagePair $pair): array {
+		return ['input' => $text, 'origin_language' => $pair->fromLong, 'target_language' => $pair->toLong];
+	}//end translateInput()
 
 	/**
 	 * The task for the first candidate whose task type is available to the
@@ -195,29 +207,41 @@ class TaskProcessingTranslationProvider implements DetailedTranslationProviderIn
 	 * The fenced prompt: the instructions first, built from administered data
 	 * only, and the record's text last between tags, so it is read as data.
 	 *
-	 * @param string                                               $text    The source text.
-	 * @param LanguagePair                                         $pair    The language pair.
-	 * @param list<array<string, mixed>>                           $entries The matched entries (GlossaryService::entriesFor()).
-	 * @param array{formality: string, instructions: string}|null $style   The style guide.
+	 * @param string              $text     The source text.
+	 * @param LanguagePair        $pair     The language pair.
+	 * @param TranslationGuidance $guidance The matched entries (GlossaryService::entriesFor()) and the style guide.
 	 *
 	 * @return string
 	 *
 	 * @spec openspec/changes/ai-translation-with-a-glossary/specs
 	 */
-	public static function prompt(string $text, LanguagePair $pair, array $entries, ?array $style): string {
-		$lines = [sprintf('Translate the text between <text> tags from %s to %s.', $pair->fromLong, $pair->toLong)];
+	public static function prompt(string $text, LanguagePair $pair, TranslationGuidance $guidance): string {
+		return self::fencedPrompt(translate: self::translateInput(text: $text, pair: $pair), guidance: $guidance);
+	}//end prompt()
 
-		$lines = array_merge($lines, self::termInstructions(entries: $entries));
+	/**
+	 * The fenced prompt for a translate task input and its guidance.
+	 *
+	 * @param array{input: string, origin_language: string, target_language: string} $translate The text and both languages.
+	 * @param TranslationGuidance                                                     $guidance  The matched entries and the style guide.
+	 *
+	 * @return string
+	 */
+	private static function fencedPrompt(array $translate, TranslationGuidance $guidance): string {
+		$lines = [sprintf('Translate the text between <text> tags from %s to %s.', $translate['origin_language'], $translate['target_language'])];
 
+		$lines = array_merge($lines, self::termInstructions(entries: $guidance->entries));
+
+		$style = $guidance->style;
 		if ($style !== null) {
 			$lines[] = trim(sprintf('Style: %s. %s', $style['formality'], $style['instructions']));
 		}
 
 		$lines[] = 'Return only the translation, without the tags and without comments.';
-		$lines[] = '<text>'.$text.'</text>';
+		$lines[] = '<text>'.$translate['input'].'</text>';
 
 		return implode("\n", $lines);
-	}//end prompt()
+	}//end fencedPrompt()
 
 	/**
 	 * The prompt lines that name the terms to translate exactly and the terms to keep.

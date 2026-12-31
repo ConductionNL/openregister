@@ -112,7 +112,7 @@ class ExampleSetConfigTrigger {
 		$report  = $this->settle(applied: $applied);
 
 		foreach ($this->configuredEntries() as $set => $entry) {
-			$outcome = $this->queueChanged(set: (string) $set, entry: $entry, applied: $applied);
+			$outcome = $this->queueChanged(line: ['set' => (string) $set, 'entry' => $entry], applied: $applied);
 			if ($outcome !== null) {
 				$report[$set] = $outcome;
 			}
@@ -150,13 +150,13 @@ class ExampleSetConfigTrigger {
 	/**
 	 * Queue one set when its entry changed (or a refused or skipped set may be retried), and record the attempt.
 	 *
-	 * @param string                              $set     The set id.
-	 * @param array<mixed>                        $entry   Its options.
-	 * @param array<string, array<string, mixed>> $applied The applied record, updated in place.
+	 * @param array{set: string, entry: array<mixed>} $line    The set id and its options.
+	 * @param array<string, array<string, mixed>>     $applied The applied record, updated in place.
 	 *
 	 * @return string|null The outcome of the queue, or null when the entry did not change.
 	 */
-	private function queueChanged(string $set, array $entry, array &$applied): ?string {
+	private function queueChanged(array $line, array &$applied): ?string {
+		['set' => $set, 'entry' => $entry] = $line;
 		$fingerprint = self::fingerprint(entry: $entry);
 		if (($applied[$set]['fingerprint'] ?? null) === $fingerprint && $this->retriesUnchangedLine(set: $set, applied: $applied[$set]) === false) {
 			return null;
@@ -307,7 +307,7 @@ class ExampleSetConfigTrigger {
 			}
 
 			$runs ??= array_column($this->service->sets(), 'run', 'id');
-			$report[$set] = $this->settleRun(set: (string) $set, run: ($runs[$set] ?? null), applied: $applied);
+			$report[$set] = $this->settleRun(finished: ['set' => (string) $set, 'run' => ($runs[$set] ?? null)], applied: $applied);
 		}
 
 		return $report;
@@ -316,13 +316,13 @@ class ExampleSetConfigTrigger {
 	/**
 	 * Fold one finished run into the applied record.
 	 *
-	 * @param string                              $set     The set id.
-	 * @param mixed                               $run     The set's last run, as the admin service lists it.
-	 * @param array<string, array<string, mixed>> $applied The applied record, updated in place.
+	 * @param array{set: string, run: mixed}      $finished The set id, and its last run as the admin service lists it.
+	 * @param array<string, array<string, mixed>> $applied  The applied record, updated in place.
 	 *
 	 * @return string `done`, `refused` or `retry`.
 	 */
-	private function settleRun(string $set, mixed $run, array &$applied): string {
+	private function settleRun(array $finished, array &$applied): string {
+		['set' => $set, 'run' => $run] = $finished;
 		if (is_array($run) === false || ($run['state'] ?? '') !== 'done') {
 			// The run failed or vanished: forget the fingerprint so the next tick queues it again.
 			unset($applied[$set]);

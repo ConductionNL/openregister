@@ -84,6 +84,7 @@ The implementation of the lightweight default SHALL use a single batched lookup 
 - **WHEN** the consumer requests the list with no extend parameter
 - **THEN** the implementation SHALL issue exactly ONE database query to retrieve file IDs for all 50 objects (regardless of how many files each object has)
 - **AND** SHALL NOT issue per-object queries for the lightweight default
+- @e2e exclude a query count with no screen of its own; asserted by phpunit:Service\Object\RenderObjectTest::testAPageOfFiftyObjectsReadsItsFileIdsInOneQuery (fifty objects, one getFileIdsForObjects call, no per-object file lookup)
 
 #### Scenario: Show endpoint with no extend produces one file-ID query
 @e2e exclude an HTTP contract with no screen of its own; Playwright tests the UI only, the API check is Newman's job

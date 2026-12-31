@@ -23,7 +23,7 @@ declare(strict_types=1);
 namespace OCA\OpenRegister\Service\Task\WriteBack;
 
 use OCA\OpenRegister\Db\Task;
-use OCA\OpenRegister\Db\TaskMapper;
+use OCA\OpenRegister\Db\TaskMapperInterface;
 use OCP\AppFramework\Db\DoesNotExistException;
 use Psr\Log\LoggerInterface;
 
@@ -44,11 +44,11 @@ final class WriteBackTaskResolver {
 	/**
 	 * Constructor.
 	 *
-	 * @param TaskMapper      $mapper Resolves the task the VTODO names.
+	 * @param TaskMapperInterface $mapper Resolves the task the VTODO names.
 	 * @param LoggerInterface $logger Where the refusal is recorded.
 	 */
 	public function __construct(
-		private readonly TaskMapper $mapper,
+		private readonly TaskMapperInterface $mapper,
 		private readonly LoggerInterface $logger,
 	) {
 

@@ -28,12 +28,11 @@ use OCA\OpenRegister\Service\Flow\FlowTriggerSlugsInterface;
 use OCP\EventDispatcher\Event;
 use OCP\IUser;
 use OCP\IUserSession;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 use ReflectionMethod;
 
-/**
- * @covers \OCA\OpenRegister\Listener\FlowTriggerListener
- */
+#[CoversClass(\OCA\OpenRegister\Listener\FlowTriggerListener::class)]
 class FlowTriggerListenerObjectGapsTest extends TestCase {
 
 	/**

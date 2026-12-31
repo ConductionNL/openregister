@@ -15,12 +15,11 @@ namespace OCA\OpenRegister\Tests\Unit\Notifications\Service\Notification;
 // phpcs:disable CustomSniffs.Functions.NamedParameters.RequireNamedParameters -- PHPUnit positional assertions.
 
 use OCA\OpenRegister\Notifications\Service\Notification\FilterValueComparison;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 
-/**
- * @covers \OCA\OpenRegister\Notifications\Service\Notification\FilterValueComparison
- */
+#[CoversClass(\OCA\OpenRegister\Notifications\Service\Notification\FilterValueComparison::class)]
 final class FilterValueComparisonTest extends TestCase {
 
 	/**
@@ -91,6 +90,6 @@ final class FilterValueComparisonTest extends TestCase {
 	 */
 	#[DataProvider('cases')]
 	public function testSame(mixed $actual, mixed $expected, string $type, bool $same): void {
-		$this->assertSame($same, (new FilterValueComparison())->same($actual, $expected, $type));
+		$this->assertSame($same, (new FilterValueComparison())->same(['actual' => $actual, 'type' => $type], $expected));
 	}
 }//end class

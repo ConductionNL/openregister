@@ -36,7 +36,7 @@
  *
  * @link https://www.OpenRegister.nl
  *
- * @spec openspec/changes/archive/2026-12-06-feature-toggle-surface/specs/apphost-settings-plane/spec.md
+ * @spec openspec/specs/apphost-settings-plane/spec.md
  */
 
 declare(strict_types=1);
@@ -53,7 +53,7 @@ use Throwable;
 /**
  * The merged feature-toggle map, and the one reader PHP uses.
  *
- * @spec openspec/changes/archive/2026-12-06-feature-toggle-surface/specs/apphost-settings-plane/spec.md
+ * @spec openspec/specs/apphost-settings-plane/spec.md
  */
 class FeatureToggleService implements FeatureTogglesInterface {
 
@@ -139,7 +139,7 @@ class FeatureToggleService implements FeatureTogglesInterface {
 	 *
 	 * @return array<string, bool> The defaults.
 	 *
-	 * @spec openspec/changes/archive/2026-12-06-feature-toggle-surface/specs/apphost-settings-plane/spec.md
+	 * @spec openspec/specs/apphost-settings-plane/spec.md
 	 */
 	public function defaults(array $declarations): array {
 		$defaults = [];
@@ -157,7 +157,7 @@ class FeatureToggleService implements FeatureTogglesInterface {
 	 *
 	 * @return array<string, string> Key to fail mode.
 	 *
-	 * @spec openspec/changes/archive/2026-12-06-feature-toggle-surface/specs/apphost-settings-plane/spec.md
+	 * @spec openspec/specs/apphost-settings-plane/spec.md
 	 */
 	public function failModes(array $declarations): array {
 		$modes = [];
@@ -203,7 +203,7 @@ class FeatureToggleService implements FeatureTogglesInterface {
 	 *
 	 * @return string|null The first undeclared key, or null.
 	 *
-	 * @spec openspec/changes/archive/2026-12-06-feature-toggle-surface/specs/apphost-settings-plane/spec.md
+	 * @spec openspec/specs/apphost-settings-plane/spec.md
 	 */
 	public function undeclaredKeyIn(array $overrides, array $declarations): ?string {
 		$declared = $this->defaults(declarations: $declarations);
@@ -231,7 +231,7 @@ class FeatureToggleService implements FeatureTogglesInterface {
 	 *
 	 * @return array<string, bool> The effective toggles.
 	 *
-	 * @spec openspec/changes/archive/2026-12-06-feature-toggle-surface/specs/apphost-settings-plane/spec.md
+	 * @spec openspec/specs/apphost-settings-plane/spec.md
 	 */
 	#[\Override]
 	public function merged(string $app, array $declarations): array {
@@ -311,7 +311,7 @@ class FeatureToggleService implements FeatureTogglesInterface {
 	 *
 	 * @return bool True when the feature is on.
 	 *
-	 * @spec openspec/changes/archive/2026-12-06-feature-toggle-surface/specs/apphost-settings-plane/spec.md
+	 * @spec openspec/specs/apphost-settings-plane/spec.md
 	 */
 	public function isEnabled(string $app, string $key, array $declarations = []): bool {
 		$merged = $this->merged(app: $app, declarations: $declarations);
@@ -330,7 +330,7 @@ class FeatureToggleService implements FeatureTogglesInterface {
 	 *
 	 * @throws FeatureToggleRefusedException When a key is not declared.
 	 *
-	 * @spec openspec/changes/archive/2026-12-06-feature-toggle-surface/specs/apphost-settings-plane/spec.md
+	 * @spec openspec/specs/apphost-settings-plane/spec.md
 	 */
 	public function update(string $app, array $declarations, array $overrides): array {
 		return $this->updateToggles(toggles: new ToggleSet(app: $app, declarations: $declarations), overrides: $overrides);
@@ -347,7 +347,7 @@ class FeatureToggleService implements FeatureTogglesInterface {
 	 *
 	 * @throws FeatureToggleRefusedException When a key is not declared.
 	 *
-	 * @spec openspec/changes/archive/2026-12-06-feature-toggle-surface/specs/apphost-settings-plane/spec.md
+	 * @spec openspec/specs/apphost-settings-plane/spec.md
 	 */
 	public function updateToggles(ToggleSet $toggles, array $overrides): array {
 		$app = $toggles->app;
@@ -358,6 +358,23 @@ class FeatureToggleService implements FeatureTogglesInterface {
 
 		$before = $this->merged(app: $app, declarations: $toggles->declarations);
 
+		$this->storeOverrides(app: $app, overrides: $overrides);
+
+		$after = $this->merged(app: $app, declarations: $toggles->declarations);
+		$this->audit(app: $app, change: new ToggleChange(before: $before, after: $after));
+
+		return $after;
+	}//end updateToggles()
+
+	/**
+	 * Fold overrides into the app's stored ones, as booleans, and forget the memoised map.
+	 *
+	 * @param string $app The app id.
+	 * @param array<array-key, mixed> $overrides The declared keys to set.
+	 *
+	 * @return void
+	 */
+	private function storeOverrides(string $app, array $overrides): void {
 		$stored = ($this->storedOverrides(app: $app) ?? []);
 		foreach ($overrides as $key => $value) {
 			$stored[(string)$key] = $this->asBool(value: $value);
@@ -368,12 +385,7 @@ class FeatureToggleService implements FeatureTogglesInterface {
 		// The memo is this request's answer and it is now stale. Dropping it
 		// here rather than recomputing keeps one place where the map is built.
 		unset($this->memo[$app]);
-
-		$after = $this->merged(app: $app, declarations: $toggles->declarations);
-		$this->audit(app: $app, change: new ToggleChange(before: $before, after: $after));
-
-		return $after;
-	}//end updateToggles()
+	}//end storeOverrides()
 
 	/**
 	 * The stored overrides, or null when they cannot be read.
@@ -386,7 +398,7 @@ class FeatureToggleService implements FeatureTogglesInterface {
 	 *
 	 * @return array<string, mixed>|null The overrides, or null when unreadable.
 	 *
-	 * @spec openspec/changes/archive/2026-12-06-feature-toggle-surface/specs/apphost-settings-plane/spec.md
+	 * @spec openspec/specs/apphost-settings-plane/spec.md
 	 */
 	public function storedOverrides(string $app): ?array {
 		$raw = $this->appConfig->getValueString($app, self::OVERRIDE_KEY, '');
@@ -416,27 +428,41 @@ class FeatureToggleService implements FeatureTogglesInterface {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/archive/2026-12-06-feature-toggle-surface/specs/apphost-settings-plane/spec.md
+	 * @spec openspec/specs/apphost-settings-plane/spec.md
 	 */
 	private function audit(string $app, ToggleChange $change): void {
 		try {
-			$auditor = $this->container->get(self::AUDITOR);
-			if (method_exists($auditor, 'recordUpdate') === false) {
-				return;
-			}
-
-			$auditor->recordUpdate(
-				$app,
-				$this->prefixed(map: $change->before),
-				$this->prefixed(map: $change->after),
-				[]
-			);
+			$this->recordOnTrail(app: $app, change: $change);
 		} catch (Throwable $e) {
 			$this->logger->warning(
 				sprintf('[AppHost:%s] feature toggle changed but not audited: %s', $app, $e->getMessage())
 			);
 		}
 	}//end audit()
+
+	/**
+	 * Hand the change to the settings trail, when an auditor that records updates is installed.
+	 *
+	 * @param string       $app    The app.
+	 * @param ToggleChange $change The merged map before and after the write.
+	 *
+	 * @return void
+	 *
+	 * @throws Throwable When the container or the auditor fails; audit() catches it.
+	 */
+	private function recordOnTrail(string $app, ToggleChange $change): void {
+		$auditor = $this->container->get(self::AUDITOR);
+		if (method_exists($auditor, 'recordUpdate') === false) {
+			return;
+		}
+
+		$auditor->recordUpdate(
+			$app,
+			$this->prefixed(map: $change->before),
+			$this->prefixed(map: $change->after),
+			[]
+		);
+	}//end recordOnTrail()
 
 	/**
 	 * The map with its keys prefixed, so a trail row names a toggle.

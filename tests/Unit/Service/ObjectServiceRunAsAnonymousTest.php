@@ -18,7 +18,7 @@ namespace OCA\OpenRegister\Tests\Unit\Service;
 
 use OCA\OpenRegister\Service\AnonymousEvaluationContext;
 use OCA\OpenRegister\Service\ObjectService;
-use OCA\OpenRegister\Service\Rbac\TokenGrant;
+use OCA\OpenRegister\Service\Rbac\StoredTokenGrant;
 use OCA\OpenRegister\Service\Rbac\TokenGrantSource;
 use OCA\OpenRegister\Service\SystemOperationContext;
 use OCP\IUser;
@@ -186,7 +186,7 @@ class ObjectServiceRunAsAnonymousTest extends TestCase {
 	 */
 	public function testTheTokenGrantIsSuspendedInsideTheScope(): void {
 		$source = new TokenGrantSource();
-		$grant  = TokenGrant::fromStored(stored: ['read' => ['*']], tokenId: 'consumer-1');
+		$grant  = StoredTokenGrant::read(stored: ['read' => ['*']], tokenId: 'consumer-1');
 		$source->bind(grant: $grant);
 
 		$service = $this->serviceWithGrantSource($source);
@@ -239,7 +239,7 @@ class ObjectServiceRunAsAnonymousTest extends TestCase {
 	 */
 	public function testTheGrantIsVisibleOutsideTheScope(): void {
 		$source = new TokenGrantSource();
-		$grant  = TokenGrant::fromStored(stored: ['read' => ['*']], tokenId: 'consumer-1');
+		$grant  = StoredTokenGrant::read(stored: ['read' => ['*']], tokenId: 'consumer-1');
 		$source->bind(grant: $grant);
 
 		$this->serviceWithGrantSource($source);
@@ -257,7 +257,7 @@ class ObjectServiceRunAsAnonymousTest extends TestCase {
 	 */
 	public function testTheTokenGrantIsRestoredWhenTheCallableThrows(): void {
 		$source = new TokenGrantSource();
-		$grant  = TokenGrant::fromStored(stored: ['read' => ['*']], tokenId: 'consumer-1');
+		$grant  = StoredTokenGrant::read(stored: ['read' => ['*']], tokenId: 'consumer-1');
 		$source->bind(grant: $grant);
 
 		$service = $this->serviceWithGrantSource($source);

@@ -96,7 +96,18 @@ class AuditReportController extends Controller {
 			return $this->unsupportedFormat(format: $format);
 		}
 
-		$register = trim((string)$this->request->getParam('register', ''));
+		return $this->downloadFor(register: trim((string)$this->request->getParam('register', '')), format: $format);
+	}//end audit()
+
+	/**
+	 * The report of the register a request names, or 404 when there is no such register.
+	 *
+	 * @param string $register The requested register, by id or slug; empty for all.
+	 * @param string $format The report format.
+	 *
+	 * @return DataDownloadResponse|JSONResponse
+	 */
+	private function downloadFor(string $register, string $format): DataDownloadResponse|JSONResponse {
 		try {
 			$registerId = $this->registerId(register: $register);
 		} catch (Throwable) {
@@ -104,7 +115,7 @@ class AuditReportController extends Controller {
 		}
 
 		return $this->download(registerId: $registerId, format: $format);
-	}//end audit()
+	}//end downloadFor()
 
 	/**
 	 * The refusal of a caller who may not generate the report: 401 when nobody is signed in, 403 for a non-administrator.

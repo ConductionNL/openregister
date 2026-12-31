@@ -26,14 +26,14 @@ use InvalidArgumentException;
 use OCA\OpenRegister\Service\ActionRightsCatalogue;
 use OCA\OpenRegister\Service\Flow\FlowNodeRightsGuardInterface;
 use OCA\OpenRegister\Service\OpenRegisterActionAuthService;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 
 /**
  * What the catalogue lists, and what it refuses to write.
- *
- * @covers \OCA\OpenRegister\Service\ActionRightsCatalogue
  */
+#[CoversClass(\OCA\OpenRegister\Service\ActionRightsCatalogue::class)]
 final class ActionRightsCatalogueTest extends TestCase {
 
 	/**

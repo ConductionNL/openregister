@@ -27,19 +27,20 @@ use OCP\DB\IResult;
 use OCP\DB\QueryBuilder\IQueryBuilder;
 use OCP\IConfig;
 use OCP\IDBConnection;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 
 /**
  * LoadLiveMagicTables over a doubled MySQL-style catalogue and doubled register/schema id lists.
  *
- * @covers \OCA\OpenRegister\Db\MagicMapper
- * @uses \OCA\OpenRegister\Db\CatalogueScope
- * @uses \OCA\OpenRegister\Db\MagicMapper\SqliteCatalogue
- * @uses \OCA\OpenRegister\Service\WritePhase
- * @uses \OCA\OpenRegister\Service\WritePhaseProbe
- *
  * @spec openspec/specs/magic-table-reads/spec.md
  */
+#[CoversClass(\OCA\OpenRegister\Db\MagicMapper::class)]
+#[UsesClass(\OCA\OpenRegister\Db\CatalogueScope::class)]
+#[UsesClass(\OCA\OpenRegister\Db\MagicMapper\SqliteCatalogue::class)]
+#[UsesClass(\OCA\OpenRegister\Service\WritePhase::class)]
+#[UsesClass(\OCA\OpenRegister\Service\WritePhaseProbe::class)]
 class MagicMapperLiveTableListingTest extends TestCase {
 
 	/**

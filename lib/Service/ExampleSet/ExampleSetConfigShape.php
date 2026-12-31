@@ -227,14 +227,34 @@ class ExampleSetConfigShape {
 			return;
 		}
 
-		if ($type === 'int' && $this->integerValue(entry: $entry) === false) {
-			throw new ExampleSetException($this->file.': app config '.$index.' ("'.(string) $entry['key'].'") is an integer; its value is not.');
-		}
-
-		if ($type === 'bool' && in_array(($entry['value'] ?? null), [true, false, 'true', 'false', '1', '0'], true) === false) {
-			throw new ExampleSetException($this->file.': app config '.$index.' ("'.(string) $entry['key'].'") is a boolean; its value is not.');
+		if ($this->valueFitsType(entry: $entry, type: $type) === false) {
+			$kind = match ($type) {
+				'int' => 'an integer',
+				default => 'a boolean',
+			};
+			throw new ExampleSetException($this->file.': app config '.$index.' ("'.(string) $entry['key'].'") is '.$kind.'; its value is not.');
 		}
 	}//end refuseValueOfType()
+
+	/**
+	 * Whether an entry's written value fits its type; only integers and booleans are checked.
+	 *
+	 * @param array<string, mixed> $entry The declared entry.
+	 * @param string               $type  The entry's type.
+	 *
+	 * @return bool
+	 */
+	private function valueFitsType(array $entry, string $type): bool {
+		if ($type === 'int') {
+			return $this->integerValue(entry: $entry);
+		}
+
+		if ($type === 'bool') {
+			return in_array(($entry['value'] ?? null), [true, false, 'true', 'false', '1', '0'], true);
+		}
+
+		return true;
+	}//end valueFitsType()
 
 	/**
 	 * The type of a listed Nextcloud app config key the entry names, when this is the set's own file; else null.
@@ -326,10 +346,21 @@ class ExampleSetConfigShape {
 	 * @return bool
 	 */
 	private function hasPreference(array $entry): bool {
-		return ($this->forEveryone(entry: $entry) === true || (is_string($entry['user'] ?? null) === true && $entry['user'] !== ''))
-			&& is_string($entry['key'] ?? null) === true && $entry['key'] !== ''
+		return ($this->forEveryone(entry: $entry) === true || $this->isNonEmptyString(value: ($entry['user'] ?? null)) === true)
+			&& $this->isNonEmptyString(value: ($entry['key'] ?? null)) === true
 			&& is_scalar($entry['value'] ?? null) === true;
 	}//end hasPreference()
+
+	/**
+	 * Whether a value is a string with something in it.
+	 *
+	 * @param mixed $value The value.
+	 *
+	 * @return bool
+	 */
+	private function isNonEmptyString(mixed $value): bool {
+		return is_string($value) === true && $value !== '';
+	}//end isNonEmptyString()
 
 	/**
 	 * Whether an entry is for the fragment's own app: it names none, or names that app.

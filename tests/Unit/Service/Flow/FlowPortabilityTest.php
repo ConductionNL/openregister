@@ -12,7 +12,7 @@
  *
  * @link https://conduction.nl
  *
- * @spec openspec/changes/portable-flows/specs/flow-portability/spec.md
+ * @spec openspec/specs/flow-portability/spec.md
  */
 
 declare(strict_types=1);
@@ -24,11 +24,8 @@ use OCA\OpenRegister\Db\Flow;
 use OCA\OpenRegister\Db\Flow\FlowSelection;
 use OCA\OpenRegister\Db\FlowMapperInterface;
 use OCA\OpenRegister\Db\FlowVersion;
-use OCA\OpenRegister\Service\Flow\FlowIdentity;
 use OCA\OpenRegister\Service\Flow\FlowImportDrafts;
-use OCA\OpenRegister\Service\Flow\FlowImportMatcher;
 use OCA\OpenRegister\Service\Flow\FlowPortability;
-use OCA\OpenRegister\Service\Flow\FlowReferences;
 use OCA\OpenRegister\Service\Flow\FlowPortableDocument;
 use OCA\OpenRegister\Service\Flow\FlowService;
 use OCA\OpenRegister\Service\Flow\FlowVersionServiceInterface;
@@ -127,10 +124,9 @@ class FlowPortabilityTest extends TestCase {
 	private function portability(?IDBConnection $db=null): FlowPortability {
 		return new FlowPortability(
 			flows: $this->flows,
-			drafts: new FlowImportDrafts(versions: $this->versions, db: ($db ?? $this->createMock(originalClassName: IDBConnection::class))),
-			matcher: new FlowImportMatcher(flows: $this->flows, identity: new FlowIdentity(mapper: $this->mapper)),
-			logger: new NullLogger(),
-			references: new FlowReferences(mapper: $this->mapper)
+			drafts: new FlowImportDrafts(versions: $this->versions, db: ($db ?? $this->createMock(type: IDBConnection::class))),
+			mapper: $this->mapper,
+			logger: new NullLogger()
 		);
 	}//end portability()
 
@@ -427,7 +423,7 @@ class FlowPortabilityTest extends TestCase {
 		$this->versions->method('versionsOf')->willReturn([]);
 		$this->versions->expects($this->once())->method('createDraft')->with($stored);
 		$this->flows->method('save')->willThrowException(new RuntimeException('runAs is required'));
-		$db = $this->createMock(originalClassName: IDBConnection::class);
+		$db = $this->createMock(type: IDBConnection::class);
 		$db->expects($this->once())->method('beginTransaction');
 		$db->expects($this->never())->method('commit');
 		$db->expects($this->once())->method('rollBack');
@@ -466,7 +462,7 @@ class FlowPortabilityTest extends TestCase {
 				return $second;
 			}
 		);
-		$db = $this->createMock(originalClassName: IDBConnection::class);
+		$db = $this->createMock(type: IDBConnection::class);
 		$db->expects($this->exactly(2))->method('beginTransaction');
 		$db->expects($this->once())->method('commit');
 		$db->expects($this->once())->method('rollBack');
@@ -491,7 +487,7 @@ class FlowPortabilityTest extends TestCase {
 		$entry['nodes'][1]['config']['mapping'] = 'issue-v2';
 		$this->versions->method('versionsOf')->willReturn([]);
 		$this->flows->method('save')->willReturn($stored);
-		$db = $this->createMock(originalClassName: IDBConnection::class);
+		$db = $this->createMock(type: IDBConnection::class);
 		$db->expects($this->once())->method('beginTransaction');
 		$db->expects($this->once())->method('commit');
 		$db->expects($this->never())->method('rollBack');

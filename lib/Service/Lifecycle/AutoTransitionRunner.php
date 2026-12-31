@@ -189,12 +189,12 @@ class AutoTransitionRunner {
 	/**
 	 * The named-transition engine, resolved at the moment a move is made.
 	 *
-	 * @return TransitionEngine The engine every automatic move goes through.
+	 * @return TransitionEngineInterface The engine every automatic move goes through.
 	 *
 	 * @spec openspec/specs/object-lifecycle/spec.md
 	 */
-	private function engine(): TransitionEngine {
-		return $this->container->get(TransitionEngine::class);
+	private function engine(): TransitionEngineInterface {
+		return $this->container->get(TransitionEngineInterface::class);
 	}//end engine()
 
 	/**
