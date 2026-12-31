@@ -2119,6 +2119,20 @@ class ImportHandler {
 			return true;
 		}
 
+		$this->logChangedWithoutNewerVersion(update: $update);
+		return false;
+	}//end isUnchangedReimport()
+
+	/**
+	 * Log that a re-import applies although its version is not newer, because its content differs.
+	 *
+	 * @param ImportedSchemaUpdate $update The normalised definition and the stored schema.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/data-import-export/spec.md
+	 */
+	private function logChangedWithoutNewerVersion(ImportedSchemaUpdate $update): void {
 		$this->logger->info(
 			message: '[ImportHandler] Schema version not newer but content differs; applying update anyway.',
 			context: [
@@ -2128,8 +2142,7 @@ class ImportHandler {
 				'schema_id' => $update->existing->getId(),
 			]
 		);
-		return false;
-	}//end isUnchangedReimport()
+	}//end logChangedWithoutNewerVersion()
 
 	/**
 	 * The schema data with the stored version kept, bumped when the change classification says so.
