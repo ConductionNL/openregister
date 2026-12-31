@@ -1968,5 +1968,7 @@ pat-check jc as=juanclaude-conduction expected=juanclaude-conduction pat=present
 - 2026-12-31T01:54:56Z jc-3 run-end 22m reason:other: reviewable queue held by siblings, remaining untested-class candidates already covered indirectly stories:ConductionNL/pipelinq#6589
 - 2026-12-31T01:56:30Z jc-5 start
 pat-check jc as=juanclaude-conduction expected=juanclaude-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+2026-12-31T02:08:51Z jc-2 run-end 37m reason:review queue emptied to claims lost to siblings and slow gh listing; slices done stories:ConductionNL/thematiq#3757
 - 2026-12-31T02:01:10Z jc-6 start
 pat-check jc as=juanclaude-conduction expected=juanclaude-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+2026-12-31T02:07:54Z jc-7 start pat-check jc as=juanclaude-conduction expected=juanclaude-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
