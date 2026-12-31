@@ -2160,3 +2160,4 @@ pat-check cc as=ClaudiaCodeConduction expected=ClaudiaCodeConduction pat=present
 2026-12-31T00:40:21Z cc-1 start pat-check cc as=ClaudiaCodeConduction expected=ClaudiaCodeConduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
 2026-12-31T00:53:26Z cc-1 progress reviews integriq#6063 learniq#4418 openregister#22850 approved, nextcloud-vue#3862 fixed (test added)
 2026-12-31T00:49:10Z cc-2 start pat-check cc as=ClaudiaCodeConduction expected=ClaudiaCodeConduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+2026-12-31T01:18:24Z cc-1 end ConductionNL/nextcloud-vue#3834,#3827,#3793,#3862 reviews: 12 PRs approved or fixed-and-handed-back (integriq#6063, learniq#4418, openregister#22850, nextcloud-vue#3795 #3762 #3759 #3784 #3791 #3801 #3821 #3818; FIXED #3862 #3793 #3834 #3827)
