@@ -22,7 +22,6 @@ use PHPUnit\Framework\TestCase;
 /**
  * Creates the sequences table, one counter per register, schema and scope, only when it is missing.
  *
- * @covers \OCA\OpenRegister\Migration\Version1Date20260625000000
  */
 final class Version1Date20260625000000Test extends TestCase {
 	use SchemaTableMockTrait;

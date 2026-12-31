@@ -32,6 +32,11 @@ namespace OCA\OpenRegister\Db {
 }
 
 namespace OCA\OpenRegister\Db {
+	interface RunObjectLockMapperInterface extends \OCA\OpenRegister\Kernel\Contracts\Core\RunObjectLockMapperInterface {
+	}
+}
+
+namespace OCA\OpenRegister\Db {
 	interface TranslationSourceLanguageBackfillInterface extends \OCA\OpenRegister\Kernel\Contracts\Core\TranslationSourceLanguageBackfillInterface {
 	}
 }

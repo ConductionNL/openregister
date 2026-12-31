@@ -22,7 +22,6 @@ use PHPUnit\Framework\TestCase;
 /**
  * Adds the nullable profile column to the anonymisation log, once, and says so.
  *
- * @covers \OCA\OpenRegister\Migration\Version1Date20261205160000
  */
 final class Version1Date20261205160000Test extends TestCase {
 	use SchemaTableMockTrait;
