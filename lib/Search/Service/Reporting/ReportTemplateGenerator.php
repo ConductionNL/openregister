@@ -351,8 +351,9 @@ class ReportTemplateGenerator {
 	private function resolvedSection(array $template, array $section, ReportPeriod $period, array $sets = []): array {
 		$source = new ReportSectionSource(template: $template, section: $section);
 		$data = $this->sectionData(run: new ReportSectionRun(source: $source, section: $section, period: $period), sets: $sets);
-		// A section counted without a date window is not limited to the period, so it names none.
-		$subtitle = (ReportDateWindow::hasNoWindow(template: $template, section: $section) === true) ? '' : $period->label();
+		// A section counted without a date window is not limited to the period, so it names none:
+		// the same date property its counts are narrowed on.
+		$subtitle = ($source->dateField === ReportDateWindow::NONE) ? '' : $period->label();
 		if (($data['note'] ?? null) === ReportMultiValueGroups::NOTE) {
 			$parts    = array_filter([$subtitle, ReportMultiValueGroups::NOTE], static fn (string $part): bool => $part !== '');
 			$subtitle = implode(separator: ' · ', array: $parts);
