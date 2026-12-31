@@ -26,16 +26,16 @@ namespace OCA\OpenRegister\Tests\Unit\Service\Rbac;
 use OCA\OpenRegister\Db\AuditTrail;
 use OCA\OpenRegister\Db\AuditTrailMapperInterface;
 use OCA\OpenRegister\Service\Rbac\AuditRowWriter;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use OCA\OpenRegister\Service\Rbac\RevealFlusher;
 use OCA\OpenRegister\Service\Rbac\RevealFlusherInterface;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 use RuntimeException;
 
-/**
- * @covers \OCA\OpenRegister\Service\Rbac\AuditRowWriter
- * @uses   \OCA\OpenRegister\Db\AuditTrail
- */
+#[CoversClass(\OCA\OpenRegister\Service\Rbac\AuditRowWriter::class)]
+#[UsesClass(\OCA\OpenRegister\Db\AuditTrail::class)]
 class AuditRowWriterTest extends TestCase {
 
 	public function testAllRowsAreWrittenInRevealChunks(): void {

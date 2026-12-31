@@ -23,7 +23,6 @@ use PHPUnit\Framework\TestCase;
  * still an integer; schemas whenever it is not a string; the view, sources and registers
  * tables gain the column and its index when it is missing.
  *
- *
  * @spec openspec/changes/unit-test-coverage/tasks.md
  */
 #[CoversClass(\OCA\OpenRegister\Migration\Version1Date20251106120000::class)]

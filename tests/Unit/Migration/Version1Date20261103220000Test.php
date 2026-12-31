@@ -28,7 +28,6 @@ use OCP\Migration\IOutput;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 
-#[CoversClass(\OCA\OpenRegister\Migration\Version1Date20261103220000::class)]
 class Version1Date20261103220000Test extends TestCase {
 
 	/**

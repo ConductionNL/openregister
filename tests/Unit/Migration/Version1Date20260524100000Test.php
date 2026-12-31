@@ -18,7 +18,6 @@ use PHPUnit\Framework\TestCase;
 /**
  * The Tier-2 columns and the unique index on contact links.
  *
- *
  * @spec openspec/changes/unit-test-coverage/tasks.md
  */
 #[CoversClass(\OCA\OpenRegister\Migration\Version1Date20260524100000::class)]

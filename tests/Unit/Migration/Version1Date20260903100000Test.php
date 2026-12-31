@@ -18,7 +18,6 @@ use PHPUnit\Framework\TestCase;
 /**
  * The publication window columns and the depublished index on files.
  *
- *
  * @spec openspec/changes/unit-test-coverage/tasks.md
  */
 #[CoversClass(\OCA\OpenRegister\Migration\Version1Date20260903100000::class)]

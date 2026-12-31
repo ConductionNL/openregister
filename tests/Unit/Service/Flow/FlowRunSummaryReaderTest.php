@@ -36,7 +36,7 @@ use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 
 /**
- * @spec openspec/changes/flow-list-carries-run-summary/specs/flow-run-summary/spec.md
+ * @spec openspec/specs/flow-run-summary/spec.md
  */
 class FlowRunSummaryReaderTest extends TestCase {
 

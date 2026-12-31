@@ -22,6 +22,7 @@ declare(strict_types=1);
 
 namespace OCA\OpenRegister\Service\Flow;
 
+use OCA\OpenRegister\Kernel\Contracts\ObjectRef;
 use OCP\AppFramework\Db\DoesNotExistException;
 
 /**
@@ -31,12 +32,10 @@ use OCP\AppFramework\Db\DoesNotExistException;
 interface FlowDryRunServiceInterface {
 
 	/**
-	 * The steps a flow would take for an object, and what each would do.
+	 * The steps a flow would take for the referenced object, and what each would do.
 	 *
-	 * @param string $flowId   The flow uuid.
-	 * @param string $register The object's register.
-	 * @param string $schema   The object's schema.
-	 * @param string $objectId The object's uuid.
+	 * @param string    $flowId The flow uuid.
+	 * @param ObjectRef $ref    The object's register, schema and uuid.
 	 *
 	 * @return array{status: string, error?: string, steps: array<int, array<string, mixed>>}
 	 *
@@ -44,7 +43,7 @@ interface FlowDryRunServiceInterface {
 	 *
 	 * @spec openspec/specs/flow-engine/spec.md#requirement-a-flow-can-be-tried-against-an-object-without-effect
 	 */
-	public function dryRun(string $flowId, string $register, string $schema, string $objectId): array;
+	public function dryRunObject(string $flowId, ObjectRef $ref): array;
 
 	/**
 	 * The steps a flow would take for an example payload, and what each would do.

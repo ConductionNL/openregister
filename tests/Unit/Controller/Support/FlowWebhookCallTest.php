@@ -21,16 +21,17 @@ declare(strict_types=1);
 namespace OCA\OpenRegister\Tests\Unit\Controller\Support;
 
 use OCA\OpenRegister\Controller\Support\FlowWebhookCall;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 
 /**
  * One webhook call keeps its token, path, body and headers as given.
  *
- * @covers \OCA\OpenRegister\Controller\Support\FlowWebhookCall
- * @uses   \OCA\OpenRegister\Service\Flow\Nodes\WebhookTriggerOptions
- *
- * @spec openspec/changes/archive/2026-12-05-flow-calendar-and-webhook-triggers/tasks.md#2-incoming-webhook-trigger
+ * @spec openspec/specs/flow-engine/spec.md
  */
+#[CoversClass(\OCA\OpenRegister\Controller\Support\FlowWebhookCall::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Flow\Nodes\WebhookTriggerOptions::class)]
 final class FlowWebhookCallTest extends TestCase {
 
 	/**

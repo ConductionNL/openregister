@@ -17,7 +17,6 @@ use PHPUnit\Framework\TestCase;
 /**
  * The case tokens and analytics series tables.
  *
- *
  * @spec openspec/changes/unit-test-coverage/tasks.md
  */
 #[CoversClass(\OCA\OpenRegister\Migration\Version1Date20260615000000::class)]

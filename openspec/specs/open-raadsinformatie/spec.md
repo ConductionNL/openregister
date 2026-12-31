@@ -17,3 +17,4 @@ Implementers MUST consult the canonical specification owned by Procest instead o
 - **WHEN** a developer needs the requirements for Open Raadsinformatie
 - **THEN** they MUST refer to `procest/openspec/specs/open-raadsinformatie/spec.md`
 - **AND** they MUST NOT derive normative behavior from this stub
+- @e2e exclude a pointer for developers reading the spec tree; nothing in the app shows or drives it

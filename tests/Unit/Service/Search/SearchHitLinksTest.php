@@ -18,14 +18,14 @@ use OCA\OpenRegister\Service\Search\ObjectSearchHit;
 use OCA\OpenRegister\Service\Search\SearchHitExcerpt;
 use OCA\OpenRegister\Service\Search\SearchHitLinks;
 use OCP\IURLGenerator;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use RuntimeException;
 
-/**
- * @covers \OCA\OpenRegister\Service\Search\SearchHitLinks
- * @uses \OCA\OpenRegister\Service\Search\SearchHitExcerpt
- * @uses \OCA\OpenRegister\Service\Search\ObjectSearchHit
- */
+#[CoversClass(\OCA\OpenRegister\Service\Search\SearchHitLinks::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Search\SearchHitExcerpt::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Search\ObjectSearchHit::class)]
 final class SearchHitLinksTest extends TestCase {
 
 	/**

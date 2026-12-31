@@ -18,7 +18,6 @@ use PHPUnit\Framework\TestCase;
  * A blueprint creates its table with the columns in order, `id` as primary key, then its indexes in order,
  * and hands the table back.
  *
- *
  * @spec openspec/changes/unit-test-coverage/tasks.md
  */
 #[CoversClass(\OCA\OpenRegister\Migration\TableBlueprint::class)]

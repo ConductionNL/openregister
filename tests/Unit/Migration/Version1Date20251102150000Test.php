@@ -20,7 +20,6 @@ use PHPUnit\Framework\TestCase;
  * The views table moved from a configuration blob to query + favourites, and the register/schema
  * `source` columns made nullable with an `internal` default.
  *
- *
  * @spec openspec/changes/unit-test-coverage/tasks.md
  */
 #[CoversClass(\OCA\OpenRegister\Migration\Version1Date20251102150000::class)]

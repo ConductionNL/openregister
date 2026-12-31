@@ -20,7 +20,6 @@ use PHPUnit\Framework\TestCase;
 /**
  * The copy of a configuration's `owner` into `app` after the schema change.
  *
- *
  * @spec openspec/changes/unit-test-coverage/tasks.md
  */
 #[CoversClass(\OCA\OpenRegister\Migration\Version1Date20250830120000::class)]

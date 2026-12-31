@@ -21,11 +21,15 @@ use OCA\OpenRegister\Service\Dbal\DbalConnectionException;
 use OCA\OpenRegister\Service\Dbal\DbalConnectionFactory;
 use OCA\OpenRegister\Service\ObjectSource\DbalObjectSourceException;
 use OCA\OpenRegister\Service\ObjectSource\DbalSourceConnector;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 
 /**
- * @covers \OCA\OpenRegister\Service\ObjectSource\DbalSourceConnector
  */
+#[CoversClass(\OCA\OpenRegister\Service\ObjectSource\DbalSourceConnector::class)]
+#[UsesClass(\OCA\OpenRegister\Db\Source::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Dbal\DbalConnectionException::class)]
 final class DbalSourceConnectorTest extends TestCase {
 
 	/**

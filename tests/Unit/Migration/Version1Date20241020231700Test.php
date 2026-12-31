@@ -19,7 +19,6 @@ use PHPUnit\Framework\TestCase;
 /**
  * The audit trail table and the objects' text_representation column.
  *
- *
  * @spec openspec/changes/unit-test-coverage/tasks.md
  */
 #[CoversClass(\OCA\OpenRegister\Migration\Version1Date20241020231700::class)]

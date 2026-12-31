@@ -17,7 +17,6 @@ use PHPUnit\Framework\TestCase;
 /**
  * The uri, files and relations columns on the objects table.
  *
- *
  * @spec openspec/changes/unit-test-coverage/tasks.md
  */
 #[CoversClass(\OCA\OpenRegister\Migration\Version1Date20241128221000::class)]

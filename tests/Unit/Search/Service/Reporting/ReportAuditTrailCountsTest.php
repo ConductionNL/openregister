@@ -36,12 +36,21 @@ use OCA\OpenRegister\Search\Service\Reporting\ReportSectionRun;
 use OCA\OpenRegister\Search\Service\Reporting\ReportSectionSource;
 use OCP\IUser;
 use OCP\IUserSession;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 use RuntimeException;
 
 /**
  * A trail that holds entries per object and hands a user only the entries of the objects that user may read.
  */
+#[CoversClass(\OCA\OpenRegister\Search\Service\Reporting\ReportAuditTrailCounts::class)]
+#[CoversClass(\OCA\OpenRegister\Search\Service\Reporting\ReportAuditTrailReader::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Db\Register::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Db\Schema::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Search\Service\Reporting\ReportAuditTrailScope::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Search\Service\Reporting\ReportPeriod::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Search\Service\Reporting\ReportSectionRun::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Search\Service\Reporting\ReportSectionSource::class)]
 final class FakeReadableAuditTrail implements ReadableAuditTrailInterface {
 	/**
 	 * The filters and user of the last walk.
@@ -67,10 +76,6 @@ final class FakeReadableAuditTrail implements ReadableAuditTrailInterface {
 	}
 }
 
-/**
- * @covers \OCA\OpenRegister\Search\Service\Reporting\ReportAuditTrailCounts
- * @covers \OCA\OpenRegister\Search\Service\Reporting\ReportAuditTrailReader
- */
 class ReportAuditTrailCountsTest extends TestCase {
 
 	private const ENTRIES = [
@@ -116,6 +121,16 @@ class ReportAuditTrailCountsTest extends TestCase {
 
 		$this->assertSame(
 			[['key' => 'update', 'value' => 3], ['key' => 'create', 'value' => 2], ['key' => 'delete', 'value' => 1]],
+			$data['groups']
+		);
+	}
+
+	public function testAGroupedSectionIsOrderedAndCutAsItAsks(): void {
+		$section = ['type' => 'grouped', 'groupBy' => 'action', 'orderBy' => 'key', 'direction' => 'asc', 'limit' => 2, 'other' => 'Rest'];
+		$data = $this->counts()->data(new ReportSectionRun(self::source(), $section, self::quarter()));
+
+		$this->assertSame(
+			[['key' => 'create', 'value' => 2], ['key' => 'delete', 'value' => 1], ['key' => 'Rest', 'value' => 3, 'other' => true]],
 			$data['groups']
 		);
 	}

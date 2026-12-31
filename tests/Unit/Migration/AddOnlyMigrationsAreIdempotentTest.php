@@ -23,7 +23,6 @@ use PHPUnit\Framework\TestCase;
  * that already hold every column and index, each must add nothing and hand the schema back: a
  * step without its `hasColumn`/`hasIndex` guard fails an upgrade that meets the column already.
  *
- *
  * @spec openspec/changes/unit-test-coverage/tasks.md
  */
 #[CoversNothing]

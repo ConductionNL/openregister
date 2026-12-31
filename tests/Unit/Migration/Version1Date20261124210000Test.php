@@ -24,7 +24,6 @@ use PHPUnit\Framework\TestCase;
 /**
  * Version1Date20261124210000: the audit trail's rule_digest and rule_version columns.
  *
- *
  * @spec openspec/specs/audit-trail-immutable/spec.md#requirement-a-read-entry-names-the-access-rule-that-let-the-reader-see-the-object
  */
 #[CoversClass(\OCA\OpenRegister\Migration\Version1Date20261124210000::class)]

@@ -22,7 +22,6 @@ use PHPUnit\Framework\TestCase;
  * Only tables named `<prefix>openregister_table_*` that carry `_uuid` (a real object table)
  * and lack `_quality` are changed; the prefix is the instance's own.
  *
- *
  * @spec openspec/changes/unit-test-coverage/tasks.md
  */
 #[CoversClass(\OCA\OpenRegister\Migration\Version1Date20260903090000::class)]

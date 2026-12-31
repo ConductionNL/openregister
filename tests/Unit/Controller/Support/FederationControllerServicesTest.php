@@ -22,17 +22,17 @@ use OCA\OpenRegister\Kernel\Contracts\ObjectOperationsInterface;
 use OCA\OpenRegister\Service\FederationShareServiceInterface;
 use OCA\OpenRegister\Service\Federation\RemoteRecipientGate;
 use OCP\Security\Bruteforce\IThrottler;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 
 /**
  * Every service is reachable on the bundle under its own name through the pair bundles.
- *
- * @covers \OCA\OpenRegister\Controller\Support\FederationControllerServices
- * @covers \OCA\OpenRegister\Controller\Support\FederationShareLimits
- * @covers \OCA\OpenRegister\Controller\Support\FederationSharePrincipals
- * @covers \OCA\OpenRegister\Controller\Support\FederationShareStore
- * @covers \OCA\OpenRegister\Controller\Support\FederationShares
  */
+#[CoversClass(\OCA\OpenRegister\Controller\Support\FederationControllerServices::class)]
+#[CoversClass(\OCA\OpenRegister\Controller\Support\FederationShareLimits::class)]
+#[CoversClass(\OCA\OpenRegister\Controller\Support\FederationSharePrincipals::class)]
+#[CoversClass(\OCA\OpenRegister\Controller\Support\FederationShareStore::class)]
+#[CoversClass(\OCA\OpenRegister\Controller\Support\FederationShares::class)]
 class FederationControllerServicesTest extends TestCase {
 
 	/**

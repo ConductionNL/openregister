@@ -29,7 +29,7 @@ use OCA\OpenRegister\Listener\ConsentPropertyEvaluation;
 use OCA\OpenRegister\Search\Service\Search\PlaceholderResolver;
 use OCA\OpenRegister\Service\Calculation\CalculationEvaluator;
 use OCA\OpenRegister\Service\Consent\ConsentEnvelopeEvaluator;
-use OCA\OpenRegister\Service\Consent\ConsentEvidenceSource;
+use OCA\OpenRegister\Kernel\Contracts\Core\ConsentEvidenceSource;
 use OCA\OpenRegister\Kernel\Contracts\Core\ConsentPropertyWrite;
 use OCA\OpenRegister\Service\CoreServiceBindings;
 use OCA\OpenRegister\Service\Rules\ExpressionDefaults;

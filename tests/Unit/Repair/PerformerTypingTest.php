@@ -23,7 +23,6 @@ use PHPUnit\Framework\TestCase;
  * assignee and routingFallback are typed by what answers to the name, and left as they are
  * (with a warning) when nothing or more than one kind does.
  *
- *
  * @spec openspec/changes/unit-test-coverage/tasks.md
  */
 #[CoversClass(\OCA\OpenRegister\Repair\PerformerTyping::class)]

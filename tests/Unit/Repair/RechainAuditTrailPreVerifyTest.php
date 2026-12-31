@@ -47,7 +47,6 @@ use RuntimeException;
 /**
  * Pre-verify discrimination and the re-chain's safety properties (tasks 5.2 and 5.3).
  *
- *
  * @spec openspec/changes/archive/2026-11-30-flow-object-attribution/tasks.md
  */
 #[CoversClass(\OCA\OpenRegister\Repair\RechainAuditTrailForFlowAttribution::class)]
@@ -62,6 +61,8 @@ class RechainAuditTrailPreVerifyTest extends TestCase {
 	 * An intact v1 chain verifies, and every row is counted.
 	 *
 	 * @return void
+	 *
+	 * @spec openspec/specs/audit-hash-chain/spec.md#scenario-an-intact-chain-is-re-sealed-and-recorded-as-intact
 	 */
 	public function testAnIntactChainIsRecordedValid(): void {
 		$verdict = $this->verdictOver(rows: self::chain(count: 4));
@@ -75,6 +76,8 @@ class RechainAuditTrailPreVerifyTest extends TestCase {
 	 * A row changed after it was sealed is named in the stored verdict.
 	 *
 	 * @return void
+	 *
+	 * @spec openspec/specs/audit-hash-chain/spec.md#scenario-a-broken-chain-is-recorded-before-it-is-re-sealed-over
 	 */
 	public function testATamperedRowIsNamedInTheVerdict(): void {
 		$rows = self::chain(count: 5);

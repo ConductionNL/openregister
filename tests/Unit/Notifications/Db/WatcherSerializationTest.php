@@ -21,11 +21,10 @@ namespace OCA\OpenRegister\Tests\Unit\Notifications\Db;
 
 use DateTime;
 use OCA\OpenRegister\Notifications\Db\Watcher;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 
-/**
- * @covers \OCA\OpenRegister\Notifications\Db\Watcher
- */
+#[CoversClass(\OCA\OpenRegister\Notifications\Db\Watcher::class)]
 final class WatcherSerializationTest extends TestCase {
 
 	public function testTheRowSaysWhoWatchesWhatAndSince(): void {

@@ -15,12 +15,12 @@ namespace OCA\OpenRegister\Tests\Unit\Service\Flow;
 
 use OCA\OpenRegister\Db\FlowRun;
 use OCA\OpenRegister\Service\Flow\FlowRunPass;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 
-/**
- * @covers \OCA\OpenRegister\Service\Flow\FlowRunPass
- * @uses   \OCA\OpenRegister\Db\FlowRun
- */
+#[CoversClass(\OCA\OpenRegister\Service\Flow\FlowRunPass::class)]
+#[UsesClass(\OCA\OpenRegister\Db\FlowRun::class)]
 final class FlowRunPassTest extends TestCase {
 
 	/**

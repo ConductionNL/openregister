@@ -19,7 +19,6 @@ use PHPUnit\Framework\TestCase;
 /**
  * Adding the `crosses` column to the federated shares table.
  *
- *
  * @spec openspec/specs/federation/spec.md#requirement-a-federated-share-declares-what-crosses-req-pcf-002
  */
 #[CoversClass(\OCA\OpenRegister\Migration\Version1Date20261121170011::class)]

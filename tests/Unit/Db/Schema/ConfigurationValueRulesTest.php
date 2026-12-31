@@ -20,11 +20,10 @@ namespace OCA\OpenRegister\Tests\Unit\Db\Schema;
 
 use InvalidArgumentException;
 use OCA\OpenRegister\Db\Schema\ConfigurationValueRules;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 
-/**
- * @covers \OCA\OpenRegister\Db\Schema\ConfigurationValueRules
- */
+#[CoversClass(\OCA\OpenRegister\Db\Schema\ConfigurationValueRules::class)]
 final class ConfigurationValueRulesTest extends TestCase {
 
 	private function refusal(callable $call): string {

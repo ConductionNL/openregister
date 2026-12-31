@@ -128,6 +128,15 @@ class AttributeToolScannerSchemaFixture
  * Pins every descriptor and every warning the scanner produces for
  * AttributeToolScannerSchemaFixture; set UPDATE_GOLDEN=1 to rewrite it.
  */
+#[CoversClass(\OCA\OpenRegister\Mcp\AttributeToolScanner::class)]
+#[UsesClass(\OCA\OpenRegister\Mcp\Attribute\McpTool::class)]
+#[UsesClass(\OCA\OpenRegister\Mcp\Attribute\McpToolTitle::class)]
+#[UsesClass(\OCA\OpenRegister\Mcp\MethodScanRun::class)]
+#[UsesClass(\OCA\OpenRegister\Mcp\ReflectionJsonType::class)]
+#[UsesClass(\OCA\OpenRegister\Mcp\ToolDeclarationCheck::class)]
+#[UsesClass(\OCA\OpenRegister\Mcp\ToolDescriptorExtras::class)]
+#[UsesClass(\OCA\OpenRegister\Mcp\ToolDocblock::class)]
+#[UsesClass(\OCA\OpenRegister\Mcp\ToolScanSubject::class)]
 class AttributeToolScannerSchemaGoldenTest extends TestCase
 {
     private const FIXTURE = __DIR__ . '/fixtures/attribute-tool-scanner-schema-golden.json';

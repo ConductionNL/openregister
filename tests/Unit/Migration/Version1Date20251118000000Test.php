@@ -20,7 +20,6 @@ use PHPUnit\Framework\TestCase;
  * Each table is dropped only when it exists; a missing one is reported and skipped, and one
  * missing table does not stop the other from being dropped.
  *
- *
  * @spec openspec/changes/unit-test-coverage/tasks.md
  */
 #[CoversClass(\OCA\OpenRegister\Migration\Version1Date20251118000000::class)]

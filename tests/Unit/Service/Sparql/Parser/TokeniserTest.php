@@ -110,4 +110,36 @@ final class TokeniserTest extends TestCase {
 			$this->assertStringContainsString(needle: 'line 1, column 25', haystack: $e->getMessage());
 		}
 	}//end testAnUnknownCharacterIsRefusedAtItsSpot()
+
+	/**
+	 * A variable run straight into a colon is refused whole, whatever its length: `?xy:a` must not split into `?x` and `y:a`.
+	 *
+	 * @return void
+	 */
+	public function testAVariableRunIntoAColonIsNotSplit(): void {
+		foreach (['SELECT * { ?x:a ?p ?o }', 'SELECT * { ?xy:a ?p ?o }'] as $text) {
+			$tokens = [];
+			try {
+				$tokens = (new Tokeniser())->tokenise(text: $text);
+			} catch (SparqlSyntaxException $e) {
+				// Refusing the run outright is fine too.
+			}
+
+			$variables = array_values(array_filter($tokens, static fn ($token): bool => $token->type === TokenType::VARIABLE));
+			$this->assertNotContains(needle: 'x', haystack: array_map(static fn ($token): string => $token->value, $variables), message: $text);
+		}
+	}//end testAVariableRunIntoAColonIsNotSplit()
+
+	/**
+	 * A surrogate escape is refused, but an escaped backslash followed by the text `uD800` is an ordinary string.
+	 *
+	 * @return void
+	 */
+	public function testOnlyARealSurrogateEscapeIsRefused(): void {
+		$tokens = (new Tokeniser())->tokenise(text: 'SELECT * { ?s ?p "a\\\\uD800b" }');
+		$this->assertNotSame(expected: [], actual: $tokens);
+
+		$this->expectException(exception: SparqlSyntaxException::class);
+		(new Tokeniser())->tokenise(text: 'SELECT * { ?s ?p "a\\uD800b" }');
+	}//end testOnlyARealSurrogateEscapeIsRefused()
 }//end class

@@ -24,11 +24,10 @@ namespace OCA\OpenRegister\Tests\Unit\Service\Rbac;
 // phpcs:disable CustomSniffs.Functions.NamedParameters.RequireNamedParameters -- PHPUnit positional assertions.
 
 use OCA\OpenRegister\Service\Rbac\SpecialRightGrant;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 
-/**
- * @covers \OCA\OpenRegister\Service\Rbac\SpecialRightGrant
- */
+#[CoversClass(\OCA\OpenRegister\Service\Rbac\SpecialRightGrant::class)]
 class SpecialRightGrantTest extends TestCase {
 
 	public function testAnUnscopedGrantIsTheGroupAlone(): void {

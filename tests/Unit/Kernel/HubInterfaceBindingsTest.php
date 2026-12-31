@@ -49,7 +49,6 @@ use PHPUnit\Framework\TestCase;
  * interface is asked for, so a caller that type-hints the interface and one
  * that type-hints the class get the same object.
  */
-#[UsesClass(DirectServiceAliases::class)]
 #[CoversClass(\OCA\OpenRegister\Service\ContractBindings::class)]
 #[CoversClass(\OCA\OpenRegister\Service\Integration\IntegrationWiring::class)]
 #[CoversClass(\OCA\OpenRegister\Service\Integration\IntegrationListenerWiring::class)]
@@ -67,6 +66,16 @@ use PHPUnit\Framework\TestCase;
 #[UsesClass(\OCA\OpenRegister\Search\SearchProviderRegistrar::class)]
 #[UsesClass(\OCA\OpenRegister\Service\Object\DeferredFileAccessRegistrar::class)]
 #[UsesClass(\OCA\OpenRegister\Db\ServiceAliases::class)]
+#[UsesClass(\OCA\OpenRegister\AppInfo\ClassAliasMap::class)]
+#[UsesClass(DirectServiceAliases::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Service\BindingMap::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Service\Integration\BuiltinIntegrationServices::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Service\Integration\IntegrationFlowLinkFactory::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Service\Integration\IntegrationMailSeams::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Service\Integration\IntegrationRegistryFactories::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Service\Integration\IntegrationSeamFactories::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Service\Integration\IntegrationsCapabilityFactory::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Service\Schema\SchemaServiceRegistrar::class)]
 class HubInterfaceBindingsTest extends TestCase {
 
 	/**

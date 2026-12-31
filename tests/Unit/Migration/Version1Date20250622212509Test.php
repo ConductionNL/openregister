@@ -22,7 +22,6 @@ use PHPUnit\Framework\TestCase;
  * immutable and configuration; registers gain groups; organisations and data-access profiles
  * are created when missing.
  *
- *
  * @spec openspec/changes/unit-test-coverage/tasks.md
  */
 #[CoversClass(\OCA\OpenRegister\Migration\Version1Date20250622212509::class)]

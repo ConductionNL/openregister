@@ -17,7 +17,6 @@ use PHPUnit\Framework\TestCase;
 /**
  * The webhooks and webhook logs tables.
  *
- *
  * @spec openspec/changes/unit-test-coverage/tasks.md
  */
 #[CoversClass(\OCA\OpenRegister\Migration\Version1Date20251120210000::class)]

@@ -11,7 +11,7 @@ declare(strict_types=1);
  * @author   Conduction Development Team <dev@conduction.nl>
  * @license  EUPL-1.2
  *
- * @spec openspec/changes/archive/2026-12-05-redaction-policy-as-data/specs/redaction-policy/spec.md#REQ-RPD-001
+ * @spec openspec/specs/redaction-policy/spec.md#REQ-RPD-001
  */
 
 namespace OCA\OpenRegister\Tests\Unit\Kernel\Contracts\Value;
@@ -23,7 +23,7 @@ use PHPUnit\Framework\TestCase;
 /**
  * Tests for AlwaysMatchRelease.
  *
- * @spec openspec/changes/archive/2026-12-05-redaction-policy-as-data/specs/redaction-policy/spec.md#REQ-RPD-001
+ * @spec openspec/specs/redaction-policy/spec.md#REQ-RPD-001
  */
 #[CoversClass(AlwaysMatchRelease::class)]
 class AlwaysMatchReleaseTest extends TestCase {

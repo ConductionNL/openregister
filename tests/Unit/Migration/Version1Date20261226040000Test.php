@@ -19,7 +19,6 @@ use PHPUnit\Framework\TestCase;
 /**
  * Adding the `fields` column to the federated shares table.
  *
- *
  * @spec openspec/changes/federated-share-field-projection/specs/federation-scope-enforcement/spec.md#requirement-a-share-may-name-the-fields-it-serves-req-fse-006
  */
 #[CoversClass(\OCA\OpenRegister\Migration\Version1Date20261226040000::class)]

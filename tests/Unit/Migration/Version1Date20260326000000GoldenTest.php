@@ -21,7 +21,6 @@ use PHPUnit\Framework\TestCase;
  * constant, so each column's type and options, the primary key, every index (unique or not, its name and
  * columns) and the order of all of them stay exactly as they were.
  *
- *
  * @spec openspec/changes/unit-test-coverage/tasks.md
  */
 #[CoversClass(\OCA\OpenRegister\Migration\Version1Date20260326000000::class)]

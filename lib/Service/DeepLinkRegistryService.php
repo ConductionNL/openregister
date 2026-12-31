@@ -381,7 +381,7 @@ class DeepLinkRegistryService implements DeepLinkRegistryServiceInterface, AppDe
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/notification-links-in-releases-and-case-insensitive-order/specs/deep-link-registry/spec.md#requirement-the-registry-must-fill-itself-in-a-process-that-never-booted-openregister
+	 * @spec openspec/specs/deep-link-registry/spec.md#requirement-the-registry-must-fill-itself-in-a-process-that-never-booted-openregister
 	 */
 	#[\Override]
 	public function requestRegistrations(?IEventDispatcher $dispatcher = null): void {

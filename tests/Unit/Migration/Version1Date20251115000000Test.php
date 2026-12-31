@@ -19,7 +19,6 @@ use PHPUnit\Framework\TestCase;
  * The configurations table gains its sync columns, each only when missing; every column
  * that exists is reported, and a missing table is reported too.
  *
- *
  * @spec openspec/changes/unit-test-coverage/tasks.md
  */
 #[CoversClass(\OCA\OpenRegister\Migration\Version1Date20251115000000::class)]

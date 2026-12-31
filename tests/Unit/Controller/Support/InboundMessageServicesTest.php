@@ -19,17 +19,17 @@ use OCA\OpenRegister\Files\Service\File\FileReadScope;
 use OCA\OpenRegister\Files\Service\InboundMessage\InboundMessageView;
 use OCP\Files\IRootFolder;
 use OCP\IUserSession;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 
 /**
  * Every service is reachable on the bundle under its own name through the pair bundles.
- *
- * @covers \OCA\OpenRegister\Controller\Support\InboundMessageAccess
- * @covers \OCA\OpenRegister\Controller\Support\InboundMessageReader
- * @covers \OCA\OpenRegister\Controller\Support\InboundMessageServices
- * @covers \OCA\OpenRegister\Controller\Support\InboundMessageViewing
  */
+#[CoversClass(\OCA\OpenRegister\Controller\Support\InboundMessageAccess::class)]
+#[CoversClass(\OCA\OpenRegister\Controller\Support\InboundMessageReader::class)]
+#[CoversClass(\OCA\OpenRegister\Controller\Support\InboundMessageServices::class)]
+#[CoversClass(\OCA\OpenRegister\Controller\Support\InboundMessageViewing::class)]
 class InboundMessageServicesTest extends TestCase {
 
 	/**

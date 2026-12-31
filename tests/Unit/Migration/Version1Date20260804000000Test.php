@@ -20,7 +20,6 @@ use PHPUnit\Framework\TestCase;
 /**
  * The rename of the `openregister.loop` flow node to `openregister.batch` in stored flows.
  *
- *
  * @spec openspec/changes/unit-test-coverage/tasks.md
  */
 #[CoversClass(\OCA\OpenRegister\Migration\Version1Date20260804000000::class)]

@@ -19,6 +19,7 @@ use PHPUnit\Framework\TestCase;
  * The three CRUD tool providers read their descriptors from JSON files beside them.
  * Each file must describe exactly one tool under the provider's TOOL_ID, and carry the
  * action and paging properties that CrudToolSchema declares.
+ *
  */
 #[CoversClass(\OCA\OpenRegister\Mcp\BuiltIn\ObjectsToolProvider::class)]
 #[CoversClass(\OCA\OpenRegister\Mcp\BuiltIn\RegistersToolProvider::class)]

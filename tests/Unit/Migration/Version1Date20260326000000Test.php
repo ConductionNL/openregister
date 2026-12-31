@@ -20,7 +20,6 @@ use PHPUnit\Framework\TestCase;
  * Pins which tables are created, that each gets an `id` primary key and its unique indexes, and that
  * a table already present is left alone.
  *
- *
  * @spec openspec/changes/unit-test-coverage/tasks.md
  */
 #[CoversClass(\OCA\OpenRegister\Migration\Version1Date20260326000000::class)]

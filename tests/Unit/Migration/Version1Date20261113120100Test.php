@@ -21,7 +21,6 @@ use PHPUnit\Framework\TestCase;
  * Called outside Nextcloud's migration service, so the targeted step runs its schema change
  * directly on the schema handed in.
  *
- *
  * @spec openspec/changes/unit-test-coverage/tasks.md
  */
 #[CoversClass(\OCA\OpenRegister\Migration\Version1Date20261113120100::class)]

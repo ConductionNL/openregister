@@ -20,7 +20,6 @@ use RuntimeException;
 /**
  * The move of an organisation's `roles` into a new `groups` column.
  *
- *
  * @spec openspec/changes/unit-test-coverage/tasks.md
  */
 #[CoversClass(\OCA\OpenRegister\Migration\Version1Date20251102180000::class)]

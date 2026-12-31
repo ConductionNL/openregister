@@ -16,7 +16,6 @@ use PHPUnit\Framework\TestCase;
 /**
  * The drop of the retired authorization-exceptions table.
  *
- *
  * @spec openspec/changes/unit-test-coverage/tasks.md
  */
 #[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\AppInfo\ClassAliasMap::class)]

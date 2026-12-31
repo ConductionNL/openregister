@@ -25,12 +25,12 @@ namespace OCA\OpenRegister\Tests\Unit\Service\Rbac;
 
 use OCA\OpenRegister\Service\Rbac\HierarchyDescent;
 use OCA\OpenRegister\Service\Rbac\HierarchyInheritanceRun;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 
-/**
- * @covers \OCA\OpenRegister\Service\Rbac\HierarchyInheritanceRun
- * @uses   \OCA\OpenRegister\Service\Rbac\HierarchyDescent
- */
+#[CoversClass(\OCA\OpenRegister\Service\Rbac\HierarchyInheritanceRun::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Rbac\HierarchyDescent::class)]
 class HierarchyInheritanceRunTest extends TestCase {
 
 	private function inheritanceRun(array $granted = [], array $sources = []): HierarchyInheritanceRun {

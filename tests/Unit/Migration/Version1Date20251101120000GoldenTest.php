@@ -21,7 +21,6 @@ use PHPUnit\Framework\TestCase;
  * column's type and options, the primary key, every index, the output messages and the order of all of
  * them stay exactly as they were.
  *
- *
  * @spec openspec/changes/unit-test-coverage/tasks.md
  */
 #[CoversClass(\OCA\OpenRegister\Migration\Version1Date20251101120000::class)]

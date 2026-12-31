@@ -28,25 +28,27 @@ use OCA\OpenRegister\Service\Object\SaveObject;
 use OCA\OpenRegister\Service\Object\SaveObjects;
 use OCA\OpenRegister\Service\OrganisationService;
 use OCP\IUserSession;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 use ReflectionMethod;
 
 /**
  * Pins handleBulkInverseRelationsWithAnalysis: which targets get which source uuids, in which order.
- *
- * @covers \OCA\OpenRegister\Service\Object\SaveObjects
- * @uses \OCA\OpenRegister\Db\SchemaCatalog
- * @uses \OCA\OpenRegister\Service\Object\BulkRowChecks
- * @uses \OCA\OpenRegister\Service\Object\BulkSaveReporting
- * @uses \OCA\OpenRegister\Service\Object\BulkSaveSession
- * @uses \OCA\OpenRegister\Service\Object\BulkSaveStores
- * @uses \OCA\OpenRegister\Service\Object\SaveObjects\BulkInverseEdge
- * @uses \OCA\OpenRegister\Service\Object\SaveObjects\BulkInverseRelations
- * @uses \OCA\OpenRegister\Db\MagicMapper\StatisticsScope
- * @uses \OCA\OpenRegister\Kernel\Contracts\ListQuery
- * @uses \OCA\OpenRegister\Service\Object\ObjectUpdateOptions
  */
+#[CoversClass(\OCA\OpenRegister\Service\Object\SaveObjects::class)]
+#[UsesClass(\OCA\OpenRegister\Db\SchemaCatalog::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Object\BulkRowChecks::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Object\BulkSaveReporting::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Object\BulkSaveSession::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Object\BulkSaveStores::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Object\SaveObjects\BulkInverseEdge::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Object\SaveObjects\BulkInverseRelations::class)]
+#[UsesClass(\OCA\OpenRegister\Db\MagicMapper\StatisticsScope::class)]
+#[UsesClass(\OCA\OpenRegister\Kernel\Contracts\ListQuery::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Object\ObjectUpdateOptions::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\AppInfo\ClassAliasMap::class)]
 class SaveObjectsBulkInverseRelationsGoldenTest extends TestCase {
 
 	private const A = 'aaaaaaaa-1111-4111-8111-111111111111';

@@ -23,7 +23,6 @@ use PHPUnit\Framework\TestCase;
  * must get one primary key over its own columns and indexes over columns it has; on a schema
  * whose tables already hold every column and index the step must create and add nothing.
  *
- *
  * @spec openspec/changes/unit-test-coverage/tasks.md
  */
 #[CoversNothing]

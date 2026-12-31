@@ -17,7 +17,6 @@ use PHPUnit\Framework\TestCase;
 /**
  * The drop of the three per-integration link tables replaced by generic linked-entity columns.
  *
- *
  * @spec openspec/changes/unit-test-coverage/tasks.md
  */
 #[CoversClass(\OCA\OpenRegister\Migration\Version1Date20260326100001::class)]

@@ -22,7 +22,6 @@ use RuntimeException;
  * Pins the introspection query per platform, which index names are dropped on PostgreSQL,
  * the MySQL statement, that a failing table is reported and the rest still repaired, and the count.
  *
- *
  * @spec openspec/changes/unit-test-coverage/tasks.md
  */
 #[CoversClass(\OCA\OpenRegister\Migration\Version1Date20260521120000::class)]

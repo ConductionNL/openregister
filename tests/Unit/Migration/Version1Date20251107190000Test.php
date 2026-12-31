@@ -17,7 +17,6 @@ use PHPUnit\Framework\TestCase;
 /**
  * The removal of the `is_default` column from organisations.
  *
- *
  * @spec openspec/changes/unit-test-coverage/tasks.md
  */
 #[CoversClass(\OCA\OpenRegister\Migration\Version1Date20251107190000::class)]

@@ -17,7 +17,6 @@ use PHPUnit\Framework\TestCase;
 /**
  * The uuid and version columns on sources, schemas, registers and objects.
  *
- *
  * @spec openspec/changes/unit-test-coverage/tasks.md
  */
 #[CoversClass(\OCA\OpenRegister\Migration\Version1Date20241019205009::class)]

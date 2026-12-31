@@ -18,7 +18,6 @@ use PHPUnit\Framework\TestCase;
 /**
  * The purged_at tombstone column and its index on audit trails.
  *
- *
  * @spec openspec/changes/unit-test-coverage/tasks.md
  */
 #[CoversClass(\OCA\OpenRegister\Migration\Version1Date20260805000000::class)]

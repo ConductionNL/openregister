@@ -36,7 +36,6 @@ use RuntimeException;
 /**
  * REQ-SIE-009: a snapshot-era schema is migrated once; baseline and reference are kept.
  *
- *
  * @spec openspec/changes/schema-import-external-sources/specs/schema-import/spec.md#REQ-SIE-009
  */
 #[CoversClass(\OCA\OpenRegister\Repair\MigrateImportSourceSnapshots::class)]
@@ -45,6 +44,7 @@ use RuntimeException;
 #[UsesClass(\OCA\OpenRegister\Service\SchemaImport\Provider\SchemaProviderPresets::class)]
 #[UsesClass(\OCA\OpenRegister\Service\SchemaImport\PresetDialectAliases::class)]
 #[UsesClass(\OCA\OpenRegister\Service\SchemaImport\GgmUploadImport::class)]
+#[UsesClass(\OCA\OpenRegister\Db\Schema::class)]
 class MigrateImportSourceSnapshotsTest extends TestCase {
 
 	private const BASELINE = ['name' => ['type' => 'string']];

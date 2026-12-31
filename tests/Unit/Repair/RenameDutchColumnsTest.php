@@ -272,6 +272,8 @@ final class FakeStatement implements IPreparedStatement {
 	}//end rowCount()
 }//end class
 
+#[CoversClass(\OCA\OpenRegister\Repair\RenameDutchColumns::class)]
+#[UsesClass(\OCA\OpenRegister\Repair\Support\ColumnMove::class)]
 class RenameDutchColumnsTest extends TestCase {
 	/** @var array<int, string> Every statement the step executed. */
 	private array $executed = [];
@@ -327,7 +329,7 @@ class RenameDutchColumnsTest extends TestCase {
 					if (str_contains($sql, 'information_schema.tables') === true) {
 						return new FakeStatement(
 							static fn (): array => array_map(
-								static fn (string $t): array => ['table_name' => $t],
+								static fn (string $t): array => ['name' => $t],
 								$tables
 							)
 						);
@@ -337,7 +339,7 @@ class RenameDutchColumnsTest extends TestCase {
 						static function (array $bound) use ($columns): array {
 							$asked = (string)($bound['table'] ?? '');
 							return array_map(
-								static fn (string $c): array => ['column_name' => $c],
+								static fn (string $c): array => ['name' => $c],
 								($columns[$asked] ?? [])
 							);
 						}

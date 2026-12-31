@@ -18,7 +18,6 @@ use PHPUnit\Framework\TestCase;
 /**
  * The quota and groups columns on agents.
  *
- *
  * @spec openspec/changes/unit-test-coverage/tasks.md
  */
 #[CoversClass(\OCA\OpenRegister\Migration\Version1Date20251106000001::class)]

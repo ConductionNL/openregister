@@ -17,7 +17,6 @@ use PHPUnit\Framework\TestCase;
 /**
  * The flow timer, fire and event tables are created when absent.
  *
- *
  * @spec openspec/changes/unit-test-coverage/tasks.md
  */
 #[CoversClass(\OCA\OpenRegister\Migration\Version1Date20260901170000::class)]

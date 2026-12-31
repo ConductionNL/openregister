@@ -21,13 +21,13 @@ use OCA\OpenRegister\Service\Query\RelatedRowColumnSql;
 use OCA\OpenRegister\Service\Query\RelatedRowExistsClause;
 use OCA\OpenRegister\Service\Query\RelatedRowField;
 use OCA\OpenRegister\Service\Query\RelatedRowSqlTarget;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 
-/**
- * @covers \OCA\OpenRegister\Service\Query\RelatedRowColumnSql
- * @uses \OCA\OpenRegister\Service\Query\RelatedRowSqlTarget
- * @uses \OCA\OpenRegister\Service\Query\RelatedRowField
- */
+#[CoversClass(\OCA\OpenRegister\Service\Query\RelatedRowColumnSql::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Query\RelatedRowSqlTarget::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Query\RelatedRowField::class)]
 final class RelatedRowColumnSqlTest extends TestCase {
 
 	/**

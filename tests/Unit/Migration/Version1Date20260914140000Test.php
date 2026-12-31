@@ -19,7 +19,6 @@ use ReflectionMethod;
 /**
  * The object read-state table and the widened notification history.
  *
- *
  * @spec openspec/specs/object-read-state/spec.md
  */
 #[CoversClass(\OCA\OpenRegister\Migration\Version1Date20260914140000::class)]

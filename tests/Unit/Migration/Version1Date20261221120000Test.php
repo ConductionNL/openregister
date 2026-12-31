@@ -18,7 +18,6 @@ use ReflectionMethod;
 /**
  * The slug and configuration columns and their indexes on flows.
  *
- *
  * @spec openspec/changes/unit-test-coverage/tasks.md
  */
 #[CoversClass(\OCA\OpenRegister\Migration\Version1Date20261221120000::class)]

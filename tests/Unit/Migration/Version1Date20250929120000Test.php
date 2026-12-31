@@ -21,7 +21,6 @@ use RuntimeException;
 /**
  * The report after the `searchable` column landed on schemas.
  *
- *
  * @spec openspec/changes/unit-test-coverage/tasks.md
  */
 #[CoversClass(\OCA\OpenRegister\Migration\Version1Date20250929120000::class)]

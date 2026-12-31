@@ -17,7 +17,6 @@ use RuntimeException;
 /**
  * The `ON UPDATE CURRENT_TIMESTAMP` change (MySQL syntax) on the objects table's `updated` column.
  *
- *
  * @spec openspec/changes/unit-test-coverage/tasks.md
  */
 #[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\AppInfo\ClassAliasMap::class)]

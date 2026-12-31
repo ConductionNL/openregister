@@ -29,7 +29,6 @@ use PHPUnit\Framework\TestCase;
 /**
  * The step sorts after the step that creates the table, and adds the columns only when missing.
  *
- *
  * @spec openspec/specs/production-observability/spec.md
  */
 #[CoversClass(\OCA\OpenRegister\Migration\Version002006000Date20261126010000::class)]

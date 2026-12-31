@@ -44,35 +44,35 @@ use OCA\OpenRegister\Tests\Unit\Controller\Support\DeletedControllerFactory;
 use OCP\IRequest;
 use OCP\IUser;
 use OCP\IUserSession;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 
-/**
- * @covers \OCA\OpenRegister\Controller\DeletedController
- * @uses \OCA\OpenRegister\Controller\Support\BatchOutcome
- * @uses \OCA\OpenRegister\Controller\Support\DeletedAccess
- * @uses \OCA\OpenRegister\Controller\Support\DeletedControllerServices
- * @uses \OCA\OpenRegister\Controller\Support\DeletedStore
- * @uses \OCA\OpenRegister\Db\AuditTrail
- * @uses \OCA\OpenRegister\Db\AuditTrail\NamedActor
- * @uses \OCA\OpenRegister\Db\AuditTrail\ObjectAuditEvent
- * @uses \OCA\OpenRegister\Db\AuditTrail\ObjectAuditEventOptions
- * @uses \OCA\OpenRegister\Db\ObjectEntity
- * @uses \OCA\OpenRegister\Service\Deletion\CascadeRestoreItem
- * @uses \OCA\OpenRegister\Service\Deletion\CascadeRestorePlan
- * @uses \OCA\OpenRegister\Service\Deletion\CascadeRestoreRefusedException
- * @uses \OCA\OpenRegister\Service\Deletion\CascadeRestoreResult
- * @uses \OCA\OpenRegister\Service\Deletion\DeletionServiceBundle
- * @uses \OCA\OpenRegister\Service\Deletion\DeletionWindowQuery
- * @uses \OCA\OpenRegister\Service\Deletion\DestructionServices
- * @uses \OCA\OpenRegister\Db\LockTerms
- * @uses \OCA\OpenRegister\Db\SoftDeletion
- * @uses \OCA\OpenRegister\Service\Deletion\CascadeRelink
- * @uses \OCA\OpenRegister\Service\Deletion\CascadeRestoreSubject
- * @uses \OCA\OpenRegister\Db\MagicMapper\StatisticsScope
- * @uses \OCA\OpenRegister\Kernel\Contracts\ListQuery
- * @uses \OCA\OpenRegister\AppInfo\ClassAliasMap
- */
+#[CoversClass(\OCA\OpenRegister\Controller\DeletedController::class)]
+#[UsesClass(\OCA\OpenRegister\Controller\Support\BatchOutcome::class)]
+#[UsesClass(\OCA\OpenRegister\Controller\Support\DeletedAccess::class)]
+#[UsesClass(\OCA\OpenRegister\Controller\Support\DeletedControllerServices::class)]
+#[UsesClass(\OCA\OpenRegister\Controller\Support\DeletedStore::class)]
+#[UsesClass(\OCA\OpenRegister\Db\AuditTrail::class)]
+#[UsesClass(\OCA\OpenRegister\Db\AuditTrail\NamedActor::class)]
+#[UsesClass(\OCA\OpenRegister\Db\AuditTrail\ObjectAuditEvent::class)]
+#[UsesClass(\OCA\OpenRegister\Db\AuditTrail\ObjectAuditEventOptions::class)]
+#[UsesClass(\OCA\OpenRegister\Db\ObjectEntity::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Deletion\CascadeRestoreItem::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Deletion\CascadeRestorePlan::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Deletion\CascadeRestoreRefusedException::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Deletion\CascadeRestoreResult::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Deletion\DeletionServiceBundle::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Deletion\DeletionWindowQuery::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Deletion\DestructionServices::class)]
+#[UsesClass(\OCA\OpenRegister\Db\LockTerms::class)]
+#[UsesClass(\OCA\OpenRegister\Db\SoftDeletion::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Deletion\CascadeRelink::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Deletion\CascadeRestoreSubject::class)]
+#[UsesClass(\OCA\OpenRegister\Db\MagicMapper\StatisticsScope::class)]
+#[UsesClass(\OCA\OpenRegister\Kernel\Contracts\ListQuery::class)]
+#[UsesClass(\OCA\OpenRegister\AppInfo\ClassAliasMap::class)]
 final class DeletedControllerCascadeRestoreTest extends TestCase {
 	private const ROOT = 'lead-0000-0000-0000-000000000001';
 

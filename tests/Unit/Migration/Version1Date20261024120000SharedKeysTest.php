@@ -31,7 +31,6 @@ use OCP\IDBConnection;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 
-#[CoversClass(\OCA\OpenRegister\Migration\Version1Date20261024120000::class)]
 final class Version1Date20261024120000SharedKeysTest extends TestCase {
 
 	/**

@@ -17,7 +17,6 @@ use PHPUnit\Framework\TestCase;
 /**
  * The source column on registers and schemas becomes nullable with the default `internal`.
  *
- *
  * @spec openspec/changes/unit-test-coverage/tasks.md
  */
 #[CoversClass(\OCA\OpenRegister\Migration\Version1Date20250626031231::class)]

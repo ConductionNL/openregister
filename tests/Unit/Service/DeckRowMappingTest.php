@@ -13,6 +13,8 @@ declare(strict_types=1);
 namespace OCA\OpenRegister\Tests\Unit\Service;
 
 use OCA\OpenRegister\Service\DeckCardService;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\Attributes\DataProvider;
 use Psr\Container\ContainerInterface;
 use OCA\OpenRegister\Service\DeckPlatform;
@@ -28,12 +30,11 @@ use RuntimeException;
 /**
  * Pins the leaf-row shape both Deck services give a label and an assignment,
  * including every getter that throws or returns something odd.
- *
- * @covers \OCA\OpenRegister\Service\DeckCardService
- * @covers \OCA\OpenRegister\Service\DeckCardFields
- * @uses   \OCA\OpenRegister\Service\DeckRowMapper
- * @uses \OCA\OpenRegister\Service\DeckPlatform
  */
+#[CoversClass(\OCA\OpenRegister\Service\DeckCardService::class)]
+#[CoversClass(\OCA\OpenRegister\Service\DeckCardFields::class)]
+#[UsesClass(\OCA\OpenRegister\Service\DeckRowMapper::class)]
+#[UsesClass(\OCA\OpenRegister\Service\DeckPlatform::class)]
 class DeckRowMappingTest extends TestCase {
 
 	/**

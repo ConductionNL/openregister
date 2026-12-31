@@ -39,7 +39,6 @@ use Psr\Log\LoggerInterface;
 use RuntimeException;
 
 /**
- *
  * @spec exclude No canonical spec covers the OCA\OpenRegister\Cron ->
  *  OCA\OpenRegister\BackgroundJob move; ADR-100 Decision 3 is an architecture record,
  *  not a capability spec. Pointing this at an existing spec would report

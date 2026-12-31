@@ -21,11 +21,10 @@ declare(strict_types=1);
 namespace OCA\OpenRegister\Tests\Unit\Service\Task;
 
 use OCA\OpenRegister\Service\Task\ApprovingOutcomeSet;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 
-/**
- * @covers \OCA\OpenRegister\Service\Task\ApprovingOutcomeSet
- */
+#[CoversClass(\OCA\OpenRegister\Service\Task\ApprovingOutcomeSet::class)]
 class ApprovingOutcomeSetTest extends TestCase {
 
 	public function testEntriesAreTrimmedAndLowercased(): void {

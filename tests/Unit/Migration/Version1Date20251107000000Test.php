@@ -17,7 +17,6 @@ use PHPUnit\Framework\TestCase;
 /**
  * The removal of the deprecated `roles` column from organisations.
  *
- *
  * @spec openspec/changes/unit-test-coverage/tasks.md
  */
 #[CoversClass(\OCA\OpenRegister\Migration\Version1Date20251107000000::class)]

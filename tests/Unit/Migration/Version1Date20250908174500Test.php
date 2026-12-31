@@ -18,7 +18,6 @@ use RuntimeException;
 /**
  * The unique uuid index on objects.
  *
- *
  * @spec openspec/changes/unit-test-coverage/tasks.md
  */
 #[CoversClass(\OCA\OpenRegister\Migration\Version1Date20250908174500::class)]

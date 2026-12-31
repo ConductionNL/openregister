@@ -24,7 +24,6 @@ use PHPUnit\Framework\TestCase;
  * over columns it has; on a schema where those tables exist the step must create nothing and
  * hand the schema back.
  *
- *
  * @spec openspec/changes/unit-test-coverage/tasks.md
  */
 #[CoversNothing]

@@ -16,7 +16,6 @@ use PHPUnit\Framework\TestCase;
 /**
  * A missing table is created from its definition; an older one gets only the columns it lacks.
  *
- *
  * @spec openspec/changes/unit-test-coverage/tasks.md
  */
 #[CoversClass(\OCA\OpenRegister\Migration\CreateOrExtendTable::class)]

@@ -17,7 +17,6 @@ use PHPUnit\Framework\TestCase;
 /**
  * The schema changelog, schema runs and schema run entries tables.
  *
- *
  * @spec openspec/changes/unit-test-coverage/tasks.md
  */
 #[CoversClass(\OCA\OpenRegister\Migration\Version1Date20260614120000::class)]

@@ -40,12 +40,19 @@ use OCA\OpenRegister\Service\Import\BaseSetReader;
 use OCA\OpenRegister\Service\Import\BaseTableImporter;
 use OCA\OpenRegister\Service\Import\ImportPreviewServiceInterface;
 use OCP\BackgroundJob\IJobList;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use ReflectionProperty;
 
-/**
- * @covers \OCA\OpenRegister\Service\Import\BaseImportParts
- */
+#[CoversClass(\OCA\OpenRegister\Service\Import\BaseImportParts::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Import\BaseImportExtras::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Import\BaseImportPlanner::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Import\BaseImportRunServices::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Import\BaseImportWriters::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Import\BaseSchemaProposer::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Import\BaseSetReader::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Import\BaserowBaseReader::class)]
 final class BaseImportPartsTest extends TestCase {
 
 	private function services(): BaseImportRunServices {

@@ -111,13 +111,12 @@ class CrossRegisterReportController extends Controller {
 			$metric = AggregationQuery::METRIC_COUNT;
 		}
 
-		$registers = $this->registerRefs();
 		$interval = strtolower(trim((string)$this->request->getParam('interval', '')));
 		if ($interval !== '') {
-			return $this->series(metric: $metric, registers: $registers, interval: $interval);
+			return $this->series(metric: $metric, interval: $interval);
 		}
 
-		return $this->totals(metric: $metric, registers: $registers);
+		return $this->totals(metric: $metric, registers: $this->registerRefs());
 	}//end aggregate()
 
 	/**
@@ -158,15 +157,14 @@ class CrossRegisterReportController extends Controller {
 	}//end totals()
 
 	/**
-	 * The count time series, one series per register.
+	 * The count time series, one series per register of `registers` (every register when empty).
 	 *
-	 * @param string             $metric    The requested metric; only count is accepted.
-	 * @param array<int, string> $registers The register refs, every register when empty.
-	 * @param string             $interval  The bucket width.
+	 * @param string $metric   The requested metric; only count is accepted.
+	 * @param string $interval The bucket width.
 	 *
 	 * @return JSONResponse
 	 */
-	private function series(string $metric, array $registers, string $interval): JSONResponse {
+	private function series(string $metric, string $interval): JSONResponse {
 		$refusal = $this->seriesRefusal(metric: $metric, interval: $interval);
 		if ($refusal !== null) {
 			return new JSONResponse(['error' => $refusal], Http::STATUS_BAD_REQUEST);
@@ -174,7 +172,7 @@ class CrossRegisterReportController extends Controller {
 
 		$range = $this->seriesRange(interval: $interval);
 		$queryFor = $this->seriesQueryFor(interval: $interval, range: $range);
-		$result = $this->report->series(registerRefs: $registers, gap: $interval, range: $range, queryFor: $queryFor);
+		$result = $this->report->series(registerRefs: $this->registerRefs(), gap: $interval, range: $range, queryFor: $queryFor);
 
 		return new JSONResponse($result + ['metric' => $metric, 'interval' => $interval]);
 	}//end series()

@@ -18,7 +18,6 @@ use PHPUnit\Framework\TestCase;
 /**
  * The audit trail hash chain columns and their indexes.
  *
- *
  * @spec openspec/changes/unit-test-coverage/tasks.md
  */
 #[CoversClass(\OCA\OpenRegister\Migration\Version1Date20260322100000::class)]

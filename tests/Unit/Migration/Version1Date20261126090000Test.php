@@ -25,7 +25,6 @@ use PHPUnit\Framework\TestCase;
 /**
  * Version1Date20261126090000: nullable mismatch columns on openregister_file_digests.
  *
- *
  * @spec openspec/specs/file-actions/spec.md#requirement-a-published-file-is-checked-against-its-digest-when-it-is-read-req-pfd-002
  */
 #[CoversClass(\OCA\OpenRegister\Migration\Version1Date20261126090000::class)]

@@ -85,14 +85,7 @@ final class FlowTaskListenerRegistrar {
 		$context->registerEventListener(ObjectCreatedEvent::class, ObjectChangeListener::class);
 		$context->registerEventListener(ObjectUpdatedEvent::class, ObjectChangeListener::class);
 
-		// Automatic lifecycle transitions: note the written object so the
-		// request-scoped pass can decide its `autoWhen` rules once the write is
-		// finished. The listener records and nothing else; applying here would
-		// be lost to the second write a file-bearing save makes. NOT wired to
-		// ObjectTransitionedEvent: a named transition's save already dispatched
-		// ObjectUpdatedEvent, so both would record it twice.
-		$context->registerEventListener(ObjectCreatedEvent::class, AutoTransitionRecordListener::class);
-		$context->registerEventListener(ObjectUpdatedEvent::class, AutoTransitionRecordListener::class);
+		$this->registerLifecycleListeners(context: $context);
 
 		// Object-lifecycle flow triggers: queue a run for every flow wired to a
 		// lifecycle event. Create / update / delete plus lock / unlock / revert /
@@ -112,6 +105,33 @@ final class FlowTaskListenerRegistrar {
 		$context->registerEventListener(ObjectCreatedEvent::class, FlowCalendarIndexListener::class);
 		$context->registerEventListener(ObjectUpdatedEvent::class, FlowCalendarIndexListener::class);
 	}//end registerExtractionAndTriggerListeners()
+
+	/**
+	 * The listeners behind automatic and date-driven lifecycle transitions, on object create and update.
+	 *
+	 * @param IRegistrationContext $context The registration context
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/changes/scheduled-lifecycle-transition/specs/object-lifecycle/spec.md#requirement-a-lifecycle-transition-may-fire-when-a-named-date-property-passes
+	 */
+	private function registerLifecycleListeners(IRegistrationContext $context): void {
+		// Automatic lifecycle transitions: note the written object so the
+		// request-scoped pass can decide its `autoWhen` rules once the write is
+		// finished. The listener records and nothing else; applying here would
+		// be lost to the second write a file-bearing save makes. NOT wired to
+		// ObjectTransitionedEvent: a named transition's save already dispatched
+		// ObjectUpdatedEvent, so both would record it twice.
+		$context->registerEventListener(ObjectCreatedEvent::class, AutoTransitionRecordListener::class);
+		$context->registerEventListener(ObjectUpdatedEvent::class, AutoTransitionRecordListener::class);
+
+		// Date-driven lifecycle transitions: arm, re-arm or cancel the timer of
+		// every transition that declares `firesAt`. A named transition's save
+		// dispatches ObjectUpdatedEvent, so leaving the source state cancels too.
+		$context->registerEventListener(ObjectCreatedEvent::class, LifecycleScheduleListener::class);
+		$context->registerEventListener(ObjectUpdatedEvent::class, LifecycleScheduleListener::class);
+		$context->registerEventListener(ObjectDeletedEvent::class, LifecycleScheduleListener::class);
+	}//end registerLifecycleListeners()
 
 	/**
 	 * Register-flow write-through, the flow calendar index on delete, flow preflight and the run-terminal task and lock release.

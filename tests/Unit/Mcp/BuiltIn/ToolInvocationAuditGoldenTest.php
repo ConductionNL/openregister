@@ -33,7 +33,6 @@ use OCA\OpenRegister\Mcp\BuiltIn\SchemaDerivedToolServices;
  * write per invocation: the digest of the key-sorted canonical arguments
  * and the result summary.
  */
-#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\AppInfo\ClassAliasMap::class)]
 #[CoversClass(\OCA\OpenRegister\Mcp\BuiltIn\AttributeToolProvider::class)]
 #[CoversClass(\OCA\OpenRegister\Mcp\BuiltIn\SchemaDerivedToolProvider::class)]
 #[UsesClass(\OCA\OpenRegister\Kernel\Contracts\Core\AuditedObject::class)]
@@ -58,6 +57,8 @@ use OCA\OpenRegister\Mcp\BuiltIn\SchemaDerivedToolServices;
 #[UsesClass(\OCA\OpenRegister\Mcp\ToolDocblock::class)]
 #[UsesClass(\OCA\OpenRegister\Mcp\ToolScanSubject::class)]
 #[UsesClass(\OCA\OpenRegister\Db\AuditTrail::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\AppInfo\ClassAliasMap::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Mcp\ToolDescriptorBuilder::class)]
 class ToolInvocationAuditGoldenTest extends TestCase
 {
 

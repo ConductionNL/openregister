@@ -28,6 +28,7 @@ use PHPUnit\Framework\TestCase;
  * JSON-schema parameter definitions become LLPhant parameters: scalars as
  * they are, objects with nested properties, free-form objects as a JSON
  * string, and arrays by their item type.
+ *
  */
 #[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\AppInfo\ClassAliasMap::class)]
 #[CoversClass(\OCA\OpenRegister\Mcp\Service\Chat\ToolParameterSchema::class)]

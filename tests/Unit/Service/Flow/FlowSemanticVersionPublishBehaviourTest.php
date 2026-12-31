@@ -23,16 +23,16 @@ namespace OCA\OpenRegister\Tests\Unit\Service\Flow;
 use OCA\OpenRegister\Service\Flow\FlowGraphDiff;
 use OCA\OpenRegister\Service\Flow\FlowGraphFinding;
 use OCA\OpenRegister\Service\Flow\FlowSemanticVersion;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use UnexpectedValueException;
 
-/**
- * @covers \OCA\OpenRegister\Service\Flow\FlowSemanticVersion
- * @uses \OCA\OpenRegister\Service\Flow\FlowGraphDiff
- * @uses \OCA\OpenRegister\Service\Flow\FlowGraphFinding
- * @uses \OCA\OpenRegister\Service\Flow\FlowGraphRevision
- * @uses \OCA\OpenRegister\AppInfo\ClassAliasMap
- */
+#[CoversClass(\OCA\OpenRegister\Service\Flow\FlowSemanticVersion::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Flow\FlowGraphDiff::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Flow\FlowGraphFinding::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Flow\FlowGraphRevision::class)]
+#[UsesClass(\OCA\OpenRegister\AppInfo\ClassAliasMap::class)]
 class FlowSemanticVersionPublishBehaviourTest extends TestCase {
 
 	private FlowSemanticVersion $versions;

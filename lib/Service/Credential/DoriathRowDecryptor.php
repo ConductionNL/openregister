@@ -112,7 +112,15 @@ class DoriathRowDecryptor implements DoriathCredentialKeys {
 			return null;
 		}
 
-		return $this->rsaDecrypt(ciphertext: $ciphertext, privatePem: $privatePem, uuid: $uuid);
+		try {
+			return (string)($this->decryptService)()->rsaDecrypt($ciphertext, $privatePem);
+		} catch (Throwable $e) {
+			$this->logger->warning(
+				'[DoriathCredentialStore] decryption failed — failing closed',
+				['credential' => $uuid, 'error' => $e->getMessage()]
+			);
+			return null;
+		}
 	}//end decrypt()
 
 	/**
@@ -199,26 +207,4 @@ class DoriathRowDecryptor implements DoriathCredentialKeys {
 
 		return $privatePem;
 	}//end privateKey()
-
-	/**
-	 * Decrypt one ciphertext blob through Doriath's DecryptService; null (logged) on any failure.
-	 *
-	 * @param string $ciphertext The base64 RSA-OAEP blob.
-	 * @param string $privatePem OR's private key PEM. Never logged.
-	 * @param string $uuid       The credential UUID (secret-free logging only).
-	 *
-	 * @return string|null The plaintext, or null (fail closed).
-	 */
-	private function rsaDecrypt(string $ciphertext, #[\SensitiveParameter] string $privatePem, string $uuid): ?string {
-		try {
-			$decryptService = ($this->decryptService)();
-			return (string)$decryptService->rsaDecrypt($ciphertext, $privatePem);
-		} catch (Throwable $e) {
-			$this->logger->warning(
-				'[DoriathCredentialStore] decryption failed — failing closed',
-				['credential' => $uuid, 'error' => $e->getMessage()]
-			);
-			return null;
-		}
-	}//end rsaDecrypt()
 }//end class

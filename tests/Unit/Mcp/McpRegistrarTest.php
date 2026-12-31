@@ -16,10 +16,10 @@ use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 
-#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Kernel\Compat\DirectServiceAliases::class)]
 #[CoversClass(\OCA\OpenRegister\Mcp\McpRegistrar::class)]
 #[UsesClass(\OCA\OpenRegister\Mcp\McpProviderDiscovery::class)]
 #[UsesClass(\OCA\OpenRegister\Mcp\McpWiring::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Kernel\Compat\DirectServiceAliases::class)]
 class McpRegistrarTest extends TestCase
 {
     public function testEveryInterfaceIsBoundToItsImplementation(): void

@@ -17,7 +17,6 @@ use PHPUnit\Framework\TestCase;
 /**
  * The scheduled workflows table.
  *
- *
  * @spec openspec/changes/unit-test-coverage/tasks.md
  */
 #[CoversClass(\OCA\OpenRegister\Migration\Version1Date20260325000002::class)]

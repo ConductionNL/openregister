@@ -19,7 +19,6 @@ use ReflectionMethod;
 /**
  * The shared_with column on registers and schemas.
  *
- *
  * @spec openspec/changes/unit-test-coverage/tasks.md
  */
 #[CoversClass(\OCA\OpenRegister\Migration\Version1Date20260916094217::class)]

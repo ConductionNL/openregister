@@ -20,7 +20,6 @@ use RuntimeException;
 /**
  * Stored flow nodes with a renamed type id get their current id, one flow at a time.
  *
- *
  * @spec openspec/changes/unit-test-coverage/tasks.md
  */
 #[CoversClass(\OCA\OpenRegister\Repair\FlowNodeTypeRewrite::class)]

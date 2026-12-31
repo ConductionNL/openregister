@@ -18,7 +18,6 @@ use PHPUnit\Framework\TestCase;
 /**
  * The application_slug column and its index on flows.
  *
- *
  * @spec openspec/changes/unit-test-coverage/tasks.md
  */
 #[CoversClass(\OCA\OpenRegister\Migration\Version1Date20260818090000::class)]

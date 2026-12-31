@@ -18,7 +18,6 @@ use PHPUnit\Framework\TestCase;
 /**
  * The step that sets `groups` to an empty list on organisations that have none.
  *
- *
  * @spec openspec/changes/unit-test-coverage/tasks.md
  */
 #[CoversClass(\OCA\OpenRegister\Migration\Version1Date20250102000000::class)]

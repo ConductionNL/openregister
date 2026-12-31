@@ -18,7 +18,6 @@ use PHPUnit\Framework\TestCase;
 /**
  * The agent `tools` and `user` columns.
  *
- *
  * @spec openspec/changes/unit-test-coverage/tasks.md
  */
 #[CoversClass(\OCA\OpenRegister\Migration\Version1Date20251107180000::class)]

@@ -14,8 +14,8 @@ use OCA\OpenRegister\Mcp\Tool\AbstractTool;
 use OCA\OpenRegister\Mcp\Tool\ToolCallTrail;
 use OCP\IUserSession;
 use PHPUnit\Framework\Attributes\CoversClass;
-use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\Attributes\UsesClass;
+use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 

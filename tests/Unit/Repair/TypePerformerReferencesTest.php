@@ -21,7 +21,7 @@
  *
  * @link https://OpenRegister.app
  *
- * @spec openspec/changes/flow-typed-principals/specs/flow-typed-principals/spec.md#requirement-stored-assignee-strings-are-migrated-once-and-what-cannot-be-migrated-is-reported
+ * @spec openspec/specs/flow-typed-principals/spec.md#requirement-stored-assignee-strings-are-migrated-once-and-what-cannot-be-migrated-is-reported
  */
 
 declare(strict_types=1);
@@ -101,6 +101,17 @@ class NamedResolver implements IPrincipalResolver {
 /**
  * Tests for {@see TypePerformerReferences}.
  */
+#[CoversClass(\OCA\OpenRegister\Repair\TypePerformerReferences::class)]
+#[CoversClass(\OCA\OpenRegister\Repair\PerformerTyping::class)]
+#[CoversClass(\OCA\OpenRegister\Repair\PerformerField::class)]
+#[CoversClass(\OCA\OpenRegister\Service\Flow\Principal\PrincipalKinds::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Flow\Principal\PrincipalReference::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Flow\Principal\PrincipalResolverRegistry::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Flow\Principal\RegisterPrincipalResolversEvent::class)]
+#[UsesClass(\OCA\OpenRegister\Db\Flow::class)]
+#[UsesClass(\OCA\OpenRegister\Db\Flow\FlowSelection::class)]
+#[UsesClass(\OCA\OpenRegister\Kernel\Contracts\ListQuery::class)]
+#[UsesClass(\OCA\OpenRegister\Repair\Support\EveryFlow::class)]
 final class TypePerformerReferencesTest extends TestCase {
 
 	/**

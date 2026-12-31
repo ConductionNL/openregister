@@ -49,12 +49,12 @@ use Psr\Log\NullLogger;
 use RuntimeException;
 
 /**
- *
  * @spec openspec/specs/organisation-special-rights/spec.md
  */
 #[CoversClass(\OCA\OpenRegister\Repair\OpenSpecialRightsToEveryone::class)]
 #[UsesClass(\OCA\OpenRegister\Service\Rbac\OrganisationSpecialRights::class)]
 #[UsesClass(\OCA\OpenRegister\Db\Organisation::class)]
+#[UsesClass(\OCA\OpenRegister\Repair\Support\SpecialRightsStore::class)]
 class OpenSpecialRightsToEveryoneTest extends TestCase {
 
 	/**

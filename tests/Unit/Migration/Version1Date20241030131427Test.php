@@ -20,7 +20,6 @@ use PHPUnit\Framework\TestCase;
  * The schema validation/archive/source columns with the object audit-log table, and the retired
  * extend-column step that only reports.
  *
- *
  * @spec openspec/changes/unit-test-coverage/tasks.md
  */
 #[CoversClass(\OCA\OpenRegister\Migration\Version1Date20241030131427::class)]

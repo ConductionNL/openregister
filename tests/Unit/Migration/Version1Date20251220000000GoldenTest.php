@@ -20,7 +20,6 @@ use PHPUnit\Framework\TestCase;
  * file was written from the migration as it was before it was restructured, so the column's type and
  * options, the output messages and the order of all of them stay exactly as they were.
  *
- *
  * @spec openspec/changes/unit-test-coverage/tasks.md
  */
 #[CoversClass(\OCA\OpenRegister\Migration\Version1Date20251220000000::class)]

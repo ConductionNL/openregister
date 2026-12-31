@@ -18,7 +18,6 @@ use PHPUnit\Framework\TestCase;
 /**
  * The delivery mode and recipients columns on scheduled reports.
  *
- *
  * @spec openspec/changes/unit-test-coverage/tasks.md
  */
 #[CoversClass(\OCA\OpenRegister\Migration\Version1Date20260714000000::class)]

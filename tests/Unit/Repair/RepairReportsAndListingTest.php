@@ -62,6 +62,7 @@ use RuntimeException;
 #[UsesClass(\OCA\OpenRegister\Db\Register::class)]
 #[UsesClass(\OCA\OpenRegister\Db\Schema::class)]
 #[UsesClass(\OCA\OpenRegister\Repair\Support\WorkingCalendarStore::class)]
+#[UsesClass(\OCA\OpenRegister\Repair\Support\CalendarTimeZoneSources::class)]
 class RepairReportsAndListingTest extends TestCase {
 
 	private function zones(string $configured, ?IOutput $output=null, ?LoggerInterface $logger=null): string {

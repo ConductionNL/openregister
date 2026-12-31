@@ -50,6 +50,7 @@ use RuntimeException;
 #[UsesClass(\OCA\OpenRegister\Repair\AppRegisterDescriptor::class)]
 #[UsesClass(\OCA\OpenRegister\Repair\RegisterDescriptorImport::class)]
 #[UsesClass(\OCA\OpenRegister\Repair\DescriptorVersion::class)]
+#[UsesClass(\OCA\OpenRegister\Repair\Support\FlowTimerTables::class)]
 class FlowTimerRepairStepsTest extends TestCase {
 
 	public function testTheSeedImportsTheDecodedDescriptorWithoutForce(): void {

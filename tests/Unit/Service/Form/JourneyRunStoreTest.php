@@ -7,7 +7,7 @@
  * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
  * SPDX-License-Identifier: EUPL-1.2
  *
- * @spec openspec/changes/or-form-and-journey-registry/specs/form-and-journey-registry/spec.md#requirement-a-saved-journey-must-be-its-draft-objects-and-must-commit-a-step-all-or-none
+ * @spec openspec/specs/form-and-journey-registry/spec.md#requirement-a-saved-journey-must-be-its-draft-objects-and-must-commit-a-step-all-or-none
  */
 
 declare(strict_types=1);
@@ -21,20 +21,24 @@ use OCA\OpenRegister\Service\Form\FormSubmission;
 use OCA\OpenRegister\Service\Form\FormSubmitServiceInterface;
 use OCA\OpenRegister\Service\Form\FormSubmitter;
 use OCA\OpenRegister\Service\Form\JourneyRunStore;
+use OCA\OpenRegister\Service\Form\JourneyStepCommit;
+use OCA\OpenRegister\Service\Form\JourneyStepInput;
 use OCP\IL10N;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use RuntimeException;
 
-/**
- * @covers \OCA\OpenRegister\Service\Form\JourneyRunStore
- * @uses \OCA\OpenRegister\Db\ObjectEntity
- * @uses \OCA\OpenRegister\Exception\FormSubmitRefusedException
- * @uses \OCA\OpenRegister\Service\Form\FormSubmission
- * @uses \OCA\OpenRegister\Service\Form\FormSubmitter
- * @uses \OCA\OpenRegister\Service\Form\JourneyDefinition
- * @uses \OCA\OpenRegister\Service\Form\JourneyRepeatingCommit
- */
+#[CoversClass(\OCA\OpenRegister\Service\Form\JourneyRunStore::class)]
+#[UsesClass(\OCA\OpenRegister\Db\ObjectEntity::class)]
+#[UsesClass(\OCA\OpenRegister\Exception\FormSubmitRefusedException::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Form\FormSubmission::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Form\FormSubmitter::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Form\JourneyDefinition::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Form\JourneyRepeatingCommit::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Form\JourneyStepCommit::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Form\JourneyStepInput::class)]
 final class JourneyRunStoreTest extends TestCase {
 
 	private ObjectOperationsInterface&MockObject $objects;
@@ -142,7 +146,7 @@ final class JourneyRunStoreTest extends TestCase {
 	}//end testOnlyAForEachWriteRepeats()
 
 	/**
-	 * A commit hands the writes, the answers and the submitter's scope to submit(), with the Idempotency-Key.
+	 * A commit hands the submission (writes, answers, the submitter's scope) to submit(), with the Idempotency-Key.
 	 *
 	 * @return void
 	 */
@@ -155,7 +159,7 @@ final class JourneyRunStoreTest extends TestCase {
 			)
 			->willReturn(['committed' => true]);
 
-		$out = $this->store()->commit(writes: $writes, answers: ['kind' => 'a'], submitter: new FormSubmitter(scope: 'journey-1'), idempotencyKey: 'key-1');
+		$out = $this->store()->commit(submission: new FormSubmission(writes: $writes, payload: ['kind' => 'a'], submitter: new FormSubmitter(scope: 'journey-1')), idempotencyKey: 'key-1');
 
 		$this->assertSame(['committed' => true], $out);
 	}//end testACommitIsOneSubmitWithTheIdempotencyKey()
@@ -171,8 +175,88 @@ final class JourneyRunStoreTest extends TestCase {
 			->with($this->callback(static fn (FormSubmission $s): bool => $s->writes === [$destination] && $s->payload === ['kind' => 'a'] && $s->draftId === 'd-1'))
 			->willReturn(['id' => 'd-1', 'status' => 'draft']);
 
-		$out = $this->store()->saveDraft(destination: $destination, answers: ['kind' => 'a'], submitter: new FormSubmitter(draftId: 'd-1'));
+		$out = $this->store()->saveDraft(submission: new FormSubmission(writes: [$destination], payload: ['kind' => 'a'], submitter: new FormSubmitter(draftId: 'd-1')));
 
 		$this->assertSame(['id' => 'd-1', 'status' => 'draft'], $out);
 	}//end testADraftIsSavedIntoTheDestination()
+
+	/**
+	 * A step that writes nothing commits nothing and answers null.
+	 *
+	 * @return void
+	 */
+	public function testAStepWithoutWritesCommitsNothing(): void {
+		$this->submits->expects($this->never())->method('submit');
+
+		$out = $this->store()->commitStep(step: new JourneyStepCommit(input: new JourneyStepInput(journeyId: 'journey-1', stepId: 'about', answers: ['kind' => 'a']), writes: [], submitter: new FormSubmitter()));
+
+		$this->assertNull($out);
+	}//end testAStepWithoutWritesCommitsNothing()
+
+	/**
+	 * A step's writes are one submit, scoped to the journey, keeping the draft id, with the step's Idempotency-Key.
+	 *
+	 * @return void
+	 */
+	public function testAStepCommitIsScopedToTheJourney(): void {
+		$writes = [['register' => 'r', 'schema' => 's']];
+		$this->submits->expects($this->once())->method('submit')
+			->with(
+				$this->callback(static fn (FormSubmission $s): bool => $s->writes === $writes && $s->payload === ['kind' => 'a'] && $s->scope === 'journey-1' && $s->draftId === 'd-1'),
+				'key-1'
+			)
+			->willReturn(['committed' => true]);
+
+		$out = $this->store()->commitStep(
+			step: new JourneyStepCommit(
+				input: new JourneyStepInput(journeyId: 'journey-1', stepId: 'about', answers: ['kind' => 'a'], reference: 'key-1'),
+				writes: $writes,
+				submitter: new FormSubmitter(scope: 'elsewhere', draftId: 'd-1')
+			)
+		);
+
+		$this->assertSame(['committed' => true], $out);
+	}//end testAStepCommitIsScopedToTheJourney()
+
+	/**
+	 * A repeating step commits each item scoped to the journey and without a draft.
+	 *
+	 * @return void
+	 */
+	public function testARepeatingStepCommitsEachItemWithoutADraft(): void {
+		$writes = [['register' => 'r', 'schema' => 's', 'forEach' => 'children']];
+		$this->submits->expects($this->atLeastOnce())->method('submit')
+			->with($this->callback(static fn (FormSubmission $s): bool => $s->scope === 'journey-1' && $s->draftId === null))
+			->willReturn(['id' => 'o-1', 'reference' => 'o-1']);
+
+		$out = $this->store()->commitStep(
+			step: new JourneyStepCommit(
+				input: new JourneyStepInput(journeyId: 'journey-1', stepId: 'kids', answers: ['children' => [['name' => 'A']]]),
+				writes: $writes,
+				submitter: new FormSubmitter(scope: 'elsewhere')
+			)
+		);
+
+		$this->assertTrue($out['complete']);
+		$this->assertCount(1, $out['items']);
+		$this->assertNull($out['reference']);
+	}//end testARepeatingStepCommitsEachItemWithoutADraft()
+
+	/**
+	 * A run's draft is the destination write alone, with the answers so far, owned by the given submitter.
+	 *
+	 * @return void
+	 */
+	public function testARunDraftIsSavedIntoTheDestination(): void {
+		$destination = ['register' => 'r', 'schema' => 's'];
+		$this->submits->expects($this->once())->method('saveDraft')
+			->with($this->callback(static fn (FormSubmission $s): bool => $s->writes === [$destination] && $s->payload === ['kind' => 'a'] && $s->scope === 'journey-1'))
+			->willReturn(['id' => 'd-2', 'status' => 'draft']);
+
+		$out = $this->store()->saveRunDraft(
+			draft: new JourneyStepCommit(input: new JourneyStepInput(journeyId: 'journey-1', stepId: 'about', answers: ['kind' => 'a']), writes: [$destination], submitter: new FormSubmitter(scope: 'journey-1'))
+		);
+
+		$this->assertSame(['id' => 'd-2', 'status' => 'draft'], $out);
+	}//end testARunDraftIsSavedIntoTheDestination()
 }//end class

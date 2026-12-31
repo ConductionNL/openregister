@@ -40,12 +40,11 @@ use OCP\IInitialStateService;
 use OCP\IL10N;
 use OCP\IRequest;
 use OCP\IUserSession;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 use ReflectionProperty;
 
-/**
- * @covers \OCA\OpenRegister\Controller\PublicFormPageController
- */
+#[CoversClass(\OCA\OpenRegister\Controller\PublicFormPageController::class)]
 class PublicFormPageControllerShellTest extends TestCase {
 
 	/**

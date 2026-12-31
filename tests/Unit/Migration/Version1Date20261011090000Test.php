@@ -20,7 +20,6 @@ use PHPUnit\Framework\TestCase;
  * The record template table is created once, with the sharing columns of a
  * saved view and index names Oracle accepts.
  *
- *
  * @spec openspec/specs/record-templates/spec.md#requirement-a-user-can-save-and-share-a-named-record-template
  */
 #[CoversClass(\OCA\OpenRegister\Migration\Version1Date20261011090000::class)]

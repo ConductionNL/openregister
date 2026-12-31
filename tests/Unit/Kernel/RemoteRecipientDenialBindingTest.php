@@ -37,13 +37,13 @@ use OCP\IAppConfig;
 use OCP\IGroupManager;
 use OCP\IUserManager;
 use OCP\IUserSession;
-use PHPUnit\Framework\Attributes\CoversMethod;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Container\ContainerInterface;
 use Psr\Log\LoggerInterface;
 
-#[CoversMethod(\OCA\OpenRegister\Service\Object\PermissionHandler::class, 'remoteRecipientDenial')]
+#[CoversClass(\OCA\OpenRegister\Service\Object\PermissionHandler::class)]
 #[UsesClass(\OCA\OpenRegister\Service\Object\Permission\PermissionCallerServices::class)]
 #[UsesClass(\OCA\OpenRegister\Service\Object\Permission\PermissionDataServices::class)]
 #[UsesClass(\OCA\OpenRegister\Service\Object\Permission\PermissionDenyServices::class)]
@@ -52,7 +52,6 @@ use Psr\Log\LoggerInterface;
 #[UsesClass(\OCA\OpenRegister\Service\Object\Permission\PermissionRuleServices::class)]
 #[UsesClass(\OCA\OpenRegister\Service\Object\Permission\PermissionScopeServices::class)]
 #[UsesClass(\OCA\OpenRegister\Service\Object\Permission\PermissionPartyServices::class)]
-#[UsesClass(\OCA\OpenRegister\Service\Object\PermissionHandler::class)]
 final class RemoteRecipientDenialBindingTest extends TestCase {
 
 	public function testThePortResolvesToThePermissionEvaluator(): void {

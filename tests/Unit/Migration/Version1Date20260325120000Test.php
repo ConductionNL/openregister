@@ -18,7 +18,6 @@ use PHPUnit\Framework\TestCase;
 /**
  * The file action columns on the files table.
  *
- *
  * @spec openspec/changes/unit-test-coverage/tasks.md
  */
 #[CoversClass(\OCA\OpenRegister\Migration\Version1Date20260325120000::class)]
