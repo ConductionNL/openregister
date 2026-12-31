@@ -342,7 +342,7 @@ class ObjectsControllerTailW12Test extends TestCase {
 		$responses = $this->createMock(FacetResponseCache::class);
 		$responses->method('get')->willReturn(null);
 		$responses->expects($this->once())->method('put')
-			->with($this->isType('string'), $this->callback(fn (array $kept): bool => in_array(['status' => ['open' => 2]], $kept, true)));
+			->with($this->isString(), $this->callback(fn (array $kept): bool => in_array(['status' => ['open' => 2]], $kept, true)));
 		$this->services[ListFacetCache::class] = new ListFacetCache($responses, $this->userSession, $this->groupManager);
 
 		$magicMapper = $this->createMock(MagicMapper::class);

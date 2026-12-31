@@ -15,7 +15,7 @@
  *
  * @link https://OpenRegister.app
  *
- * @spec openspec/changes/or-flow-engine/specs/flow-engine/spec.md
+ * @spec openspec/specs/flow-engine/spec.md
  */
 
 declare(strict_types=1);
@@ -25,7 +25,7 @@ namespace OCA\OpenRegister\Service\Flow;
 /**
  * The transition a walk chose, with the step behind it and the items on its input places.
  *
- * @spec openspec/changes/or-flow-engine/specs/flow-engine/spec.md
+ * @spec openspec/specs/flow-engine/spec.md
  */
 final class FlowHopPlan {
 	/**
@@ -35,7 +35,7 @@ final class FlowHopPlan {
 	 * @param array             $step       The step definition behind it.
 	 * @param array<int, mixed> $itemsIn    The items the step receives.
 	 *
-	 * @spec openspec/changes/or-flow-engine/specs/flow-engine/spec.md
+	 * @spec openspec/specs/flow-engine/spec.md
 	 */
 	public function __construct(
 		public readonly object $transition,

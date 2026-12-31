@@ -37,6 +37,7 @@ use OCA\OpenRegister\Db\SchemaMapper;
 use OCA\OpenRegister\Service\ExportService;
 use OCA\OpenRegister\Service\Hinge\InheritedGeoCollector;
 use OCA\OpenRegister\Service\Hinge\InheritedGeoCollectorInterface;
+use OCA\OpenRegister\Service\Hinge\ReferencedByRequest;
 use OCA\OpenRegister\Service\Hinge\ReferencedByService;
 use OCA\OpenRegister\Service\Hinge\ReferencedByServiceInterface;
 use OCA\OpenRegister\Service\ImportService;
@@ -158,11 +159,10 @@ final class ObjectsControllerHingeTest extends TestCase {
 			->method('getReferencingGroups')
 			->with(
 				$this->isInstanceOf(ObjectEntity::class),
-				$this->arrayHasKey('_limit'),
 				// An ordinary caller reads with the access filter on. An
 				// endpoint that decided this after the query would return a
 				// total that advertises what the list withholds.
-				true
+				$this->callback(static fn (ReferencedByRequest $request): bool => array_key_exists('_limit', $request->query) && $request->rbac === true)
 			)
 			->willReturn($answer);
 

@@ -131,7 +131,7 @@ class SpreadsheetExtractorTest extends TestCase {
 
 		$this->logger->expects($this->once())
 			->method('warning')
-			->with('[SpreadsheetExtractor] PhpSpreadsheet library not available', $this->isType('array'));
+			->with('[SpreadsheetExtractor] PhpSpreadsheet library not available', $this->isArray());
 
 		$this->expectException(Exception::class);
 		$this->expectExceptionMessage('PhpSpreadsheet library (phpoffice/phpspreadsheet) is not installed. Run: composer require phpoffice/phpspreadsheet');

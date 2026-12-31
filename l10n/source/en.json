@@ -3439,6 +3439,7 @@
         "Id, uuid, slug or uri": "Id, uuid, slug or uri",
         "Job {id} is waiting for you to commit it, on the bulk jobs page.": "Job {id} is waiting for you to commit it, on the bulk jobs page.",
         "Last run": "Last run",
+        "Runs this week": "Runs this week",
         "Leave empty to search every register": "Leave empty to search every register",
         "Never": "Never",
         "No engine holds the operator \"{op}\". The schema save would refuse this.": "No engine holds the operator \"{op}\". The schema save would refuse this.",

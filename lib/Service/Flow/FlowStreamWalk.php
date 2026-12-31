@@ -183,15 +183,15 @@ class FlowStreamWalk {
 	 * are how the caller says what its commit is about to change.
 	 *
 	 * @param array<int, object> $transitions The enabled transitions.
-	 * @param array<int, string> $produced The places the commit is about to put tokens on.
-	 * @param string|null $settling A stream whose current place is about to stop counting: it is parking, or ending.
+	 * @param FlowPendingCommit  $commit      The places the commit is about to put tokens on, and the stream whose
+	 *                                        current place is about to stop counting: it is parking, or ending.
 	 *
 	 * @return bool True when an unparked stream has an enabled transition.
 	 *
 	 * @spec openspec/specs/flow-parallel-streams/spec.md#requirement-a-runs-status-must-stay-derivable-from-its-streams-with-no-new-value
 	 */
-	public function workRemains(array $transitions, array $produced = [], ?string $settling = null): bool {
-		return $this->anyEnabledFrom(transitions: $transitions, live: $this->livePlacesAfter(produced: $produced, settling: $settling));
+	public function workRemains(array $transitions, FlowPendingCommit $commit=new FlowPendingCommit()): bool {
+		return $this->anyEnabledFrom(transitions: $transitions, live: $this->livePlacesAfter(commit: $commit));
 	}//end workRemains()
 
 	/**
@@ -220,17 +220,16 @@ class FlowStreamWalk {
 	 * the parked streams' — see {@see self::workRemains()} for why the answer
 	 * cannot be read off the walk's own picture.
 	 *
-	 * @param array<int, string> $produced The places the commit is about to mark.
-	 * @param string|null $settling A stream whose place stops counting.
+	 * @param FlowPendingCommit $commit The places the commit is about to mark, and the stream whose place stops counting.
 	 *
 	 * @return array<string, true> The places, as a set.
 	 *
 	 * @spec openspec/specs/flow-parallel-streams/spec.md#requirement-a-runs-status-must-stay-derivable-from-its-streams-with-no-new-value
 	 */
-	private function livePlacesAfter(array $produced, ?string $settling): array {
-		$live = array_fill_keys(array_map('strval', $produced), true);
+	private function livePlacesAfter(FlowPendingCommit $commit): array {
+		$live = $commit->producedPlaces();
 		foreach ($this->streams as $id => $stream) {
-			if ($stream['place'] !== null && $this->holdsWork(id: $id, settling: $settling) === true) {
+			if ($stream['place'] !== null && $this->holdsWork(id: $id, settling: $commit->settling) === true) {
 				$live[$stream['place']] = true;
 			}
 		}
@@ -315,7 +314,7 @@ class FlowStreamWalk {
 	 *
 	 * @return array<string, int> Place => streams.
 	 *
-	 * @spec openspec/changes/archive/2026-12-24-flow-token-semantics/specs/flow-token-semantics/spec.md
+	 * @spec openspec/specs/flow-token-semantics/spec.md
 	 */
 	public function tokensOn(array $places): array {
 		$tokens = [];

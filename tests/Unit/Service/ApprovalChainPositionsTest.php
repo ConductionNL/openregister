@@ -56,4 +56,21 @@ class ApprovalChainPositionsTest extends TestCase {
 	public function testNoApproversGiveNoPositions(): void {
 		$this->assertSame([], (new ApprovalChainPositions())->compile(approvers: [], schemaId: 1));
 	}
+
+	/**
+	 * A tier with a form keeps its number first, then its role, thresholds and form.
+	 *
+	 * @return void
+	 */
+	public function testATierWithAFormIsNumberedFirstAndCarriesItsForm(): void {
+		$positions = (new ApprovalChainPositions())->compile(
+			approvers: ['not a tier', ['role' => 'board', 'min' => 2, 'form' => ['kind' => 'checklist']]],
+			schemaId: 7
+		);
+
+		$this->assertCount(expectedCount: 1, haystack: $positions);
+		$this->assertSame(expected: ['order', 'role', 'min', 'form'], actual: array_keys($positions[0]));
+		$this->assertSame(expected: 1, actual: $positions[0]['order']);
+		$this->assertSame(expected: 'checklist', actual: $positions[0]['form']['kind']);
+	}
 }

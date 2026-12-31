@@ -101,7 +101,7 @@ class NotificationClearingServiceTest extends TestCase {
 	 * @return INotificationManager
 	 */
 	private function bellHanding(INotification $notification): INotificationManager {
-		$bell = $this->createMock(originalClassName: INotificationManager::class);
+		$bell = $this->createMock(type: INotificationManager::class);
 		$bell->method('createNotification')->willReturn($notification);
 
 		return $bell;
@@ -313,7 +313,7 @@ class NotificationClearingServiceTest extends TestCase {
 	 */
 	public function testOpeningTheObjectDismissesItsInAppNotification(): void {
 		$this->mapper->method('markReadForSubject')->willReturn(1);
-		$notification = $this->createMock(originalClassName: INotification::class);
+		$notification = $this->createMock(type: INotification::class);
 		$notification->expects($this->once())->method('setApp')->with('openregister')->willReturnSelf();
 		$notification->expects($this->once())->method('setUser')->with('alice')->willReturnSelf();
 		$notification->expects($this->once())->method('setObject')->with('object', 'uuid-case-1')->willReturnSelf();
@@ -333,7 +333,7 @@ class NotificationClearingServiceTest extends TestCase {
 	 */
 	public function testOpeningATabLeavesTheInAppNotification(): void {
 		$this->mapper->method('markReadForSubject')->willReturn(1);
-		$bell = $this->createMock(originalClassName: INotificationManager::class);
+		$bell = $this->createMock(type: INotificationManager::class);
 		$bell->expects($this->never())->method('markProcessed');
 
 		$this->serviceAs(uid: 'alice', bell: $bell)->clearForSubResource(objectUuid: 'uuid-case-1', subjectId: 'files');
@@ -349,11 +349,11 @@ class NotificationClearingServiceTest extends TestCase {
 	 */
 	public function testTheBellIsBestEffortAndNeverAnonymous(): void {
 		$this->mapper->method('markReadForSubject')->willReturn(2);
-		$anonymous = $this->createMock(originalClassName: INotificationManager::class);
+		$anonymous = $this->createMock(type: INotificationManager::class);
 		$anonymous->expects($this->never())->method('markProcessed');
 		$this->serviceAs(uid: null, bell: $anonymous)->clearForObject(objectUuid: 'uuid-case-1');
 
-		$broken = $this->createMock(originalClassName: INotificationManager::class);
+		$broken = $this->createMock(type: INotificationManager::class);
 		$broken->method('createNotification')->willThrowException(new \RuntimeException(message: 'no bell'));
 		$this->assertSame(expected: 2, actual: $this->serviceAs(uid: 'alice', bell: $broken)->clearForObject(objectUuid: 'uuid-case-1'));
 
@@ -366,7 +366,7 @@ class NotificationClearingServiceTest extends TestCase {
 	 */
 	public function testAFailingBellIsLogged(): void {
 		$this->mapper->method('markReadForSubject')->willReturn(1);
-		$broken = $this->createMock(originalClassName: INotificationManager::class);
+		$broken = $this->createMock(type: INotificationManager::class);
 		$broken->method('createNotification')->willThrowException(new \RuntimeException(message: 'no bell'));
 		$this->logger->expects($this->once())->method('warning')
 			->with('[NotificationClearingService] dismissing the in-app notice failed for uuid-case-1: no bell');
@@ -384,7 +384,7 @@ class NotificationClearingServiceTest extends TestCase {
 	 */
 	public function testAnEmptyReaderClearsNothing(): void {
 		$this->mapper->expects($this->never())->method('markReadForSubject');
-		$bell = $this->createMock(originalClassName: INotificationManager::class);
+		$bell = $this->createMock(type: INotificationManager::class);
 		$bell->expects($this->never())->method('createNotification');
 		$service = $this->serviceAs(uid: '', bell: $bell);
 

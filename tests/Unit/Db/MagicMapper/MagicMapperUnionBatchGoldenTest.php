@@ -24,6 +24,7 @@ declare(strict_types=1);
 namespace OCA\OpenRegister\Tests\Unit\Db\MagicMapper;
 
 use Doctrine\DBAL\Platforms\MySQLPlatform;
+use OCA\OpenRegister\Tests\Unit\Db\MagicMapper\Support\MagicMapperFields;
 use Doctrine\DBAL\Platforms\PostgreSQLPlatform;
 use OCA\OpenRegister\Db\MagicMapper;
 use OCA\OpenRegister\Db\MagicMapper\MagicUnionBatch;
@@ -347,9 +348,7 @@ class MagicMapperUnionBatchGoldenTest extends TestCase {
 		$this->events = [];
 		(new \OCA\OpenRegister\Service\Rbac\AuthorizationRuleEvaluator())->forgetRecordedRefusals();
 		foreach (['columnExistsCache', 'columnTypeCache'] as $cache) {
-			$property = new \ReflectionProperty(MagicMapper::class, $cache);
-			$property->setAccessible(true);
-			$property->setValue(null, []);
+			MagicMapperFields::set($cache, null, []);
 		}
 
 		$mapper = $this->makeMapper(platform: $platform);
@@ -945,7 +944,7 @@ class MagicMapperUnionBatchGoldenTest extends TestCase {
 	 */
 	public function testColumnsAreReadOnlyForTheTablesThatGetAnArm(): void {
 		foreach (['columnExistsCache', 'columnTypeCache'] as $cache) {
-			(new \ReflectionProperty(MagicMapper::class, $cache))->setValue(null, []);
+			MagicMapperFields::set($cache, null, []);
 		}
 
 		$this->existingTables = ['oc_openregister_table_1_2', 'oc_openregister_table_1_3', 'oc_openregister_table_1_4'];

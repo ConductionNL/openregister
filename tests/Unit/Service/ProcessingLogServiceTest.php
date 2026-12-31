@@ -42,6 +42,7 @@ use OCA\OpenRegister\Db\Schema;
 use OCA\OpenRegister\Db\SchemaMapper;
 use OCA\OpenRegister\Db\Verwerkingsactiviteit;
 use OCA\OpenRegister\Db\VerwerkingsactiviteitMapper;
+use OCA\OpenRegister\Service\ProcessingLogLookups;
 use OCA\OpenRegister\Service\ProcessingLogService;
 use OCA\OpenRegister\Kernel\Contracts\Compliance\ProcessingRead;
 use OCP\IUser;
@@ -68,6 +69,7 @@ use OCA\OpenRegister\Db\MagicMapperInterface;
 #[UsesClass(\OCA\OpenRegister\Db\ProcessingLogReadScope::class)]
 #[UsesClass(\OCA\OpenRegister\Db\Register::class)]
 #[UsesClass(\OCA\OpenRegister\Db\Schema::class)]
+#[UsesClass(\OCA\OpenRegister\Service\ProcessingLogLookups::class)]
 class ProcessingLogServiceTest extends TestCase {
 
 	/**
@@ -115,8 +117,7 @@ class ProcessingLogServiceTest extends TestCase {
 
 		$this->service = new ProcessingLogService(
 			logMapper: $this->logMapper,
-			vrwMapper: $this->vrwMapper,
-			catalog: new SchemaCatalog(registers: $this->registerMapper, schemas: $this->schemaMapper, tables: $this->createMock(MagicMapperInterface::class)),
+			lookups: new ProcessingLogLookups(catalog: new SchemaCatalog(registers: $this->registerMapper, schemas: $this->schemaMapper, tables: $this->createMock(MagicMapperInterface::class)), activities: $this->vrwMapper),
 			userSession: $this->userSession,
 			logger: new NullLogger()
 		);

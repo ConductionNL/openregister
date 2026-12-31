@@ -11,16 +11,16 @@ use OCA\OpenRegister\Migration\TableBlueprint;
 use OCA\OpenRegister\Tests\Support\SchemaTableMockTrait;
 use OCP\DB\ISchemaWrapper;
 use OCP\DB\Types;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 
 /**
  * A blueprint creates its table with the columns in order, `id` as primary key, then its indexes in order,
  * and hands the table back.
  *
- * @covers \OCA\OpenRegister\Migration\TableBlueprint
- *
  * @spec openspec/changes/unit-test-coverage/tasks.md
  */
+#[CoversClass(\OCA\OpenRegister\Migration\TableBlueprint::class)]
 class TableBlueprintTest extends TestCase {
 	use SchemaTableMockTrait;
 

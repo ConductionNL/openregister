@@ -163,6 +163,7 @@ final class UnlockObjectNodeTest extends TestCase {
 	 */
 	public function testAnUnresolvableTargetThrows(): void {
 		$this->expectException(RuntimeException::class);
+		$this->expectExceptionMessage('An unlock step could not work out which object to release from the item it received.');
 		$this->node->execute(new FlowNodeCall(items: [FlowItems::item(json: ['name' => 'no uuid'])], config: [], context: $this->context()));
 	}//end testAnUnresolvableTargetThrows()
 

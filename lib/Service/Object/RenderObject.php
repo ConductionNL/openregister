@@ -35,7 +35,6 @@ use OCA\OpenRegister\Service\ObjectSource\SourcedTable;
 use OCA\OpenRegister\Db\RegisterSchema;
 use OCA\OpenRegister\Service\Object\SaveObject\ComputedPass;
 use Adbar\Dot;
-use DateTimeImmutable;
 use Exception;
 use OCA\OpenRegister\Db\ObjectEntity;
 use OCA\OpenRegister\Db\Register;
@@ -61,6 +60,7 @@ use OCA\OpenRegister\Service\Rbac\ExplicitReveal;
 use OCA\OpenRegister\Service\Rbac\ExplicitRevealRules;
 use OCA\OpenRegister\Service\Rbac\ExplicitRevealMasker;
 use OCA\OpenRegister\Service\Rbac\ObjectScopeResolver;
+use OCA\OpenRegister\Service\Rbac\RevealMaskRun;
 use Symfony\Component\Uid\Uuid;
 use WeakMap;
 
@@ -254,7 +254,7 @@ class RenderObject implements RenderObjectInterface, ObjectRenderingInterface {
 	 *
 	 * @return Schema|null The schema or null if not found
 	 *
-	 * @spec openspec/changes/render-remembers-an-unresolved-schema-ref/specs/upgrade-performance/spec.md#requirement-a-render-resolves-each-schema-reference-once
+	 * @spec openspec/specs/upgrade-performance/spec.md#requirement-a-render-resolves-each-schema-reference-once
 	 */
 	private function getSchema(int|string $id): ?Schema {
 		// Return from cache if available, a remembered miss included.
@@ -447,6 +447,7 @@ class RenderObject implements RenderObjectInterface, ObjectRenderingInterface {
 	 *
 	 * @spec openspec/archive/retrofit-object-lifecycle-2026-04-28/tasks.md
 	 */
+	#[\Override]
 	public function getObjectsCache(): array {
 		$result = [];
 		foreach ($this->objectsCache as $key => $object) {
@@ -1206,10 +1207,8 @@ class RenderObject implements RenderObjectInterface, ObjectRenderingInterface {
 			return $objectData;
 		}
 
-		[$objectData, $masked] = $this->revealMasker()->maskObject(
-			schema: $read->schema,
-			object: $objectData,
-			objectIds: [(string)$read->entity->getUuid()]
+		[$objectData, $masked] = $this->revealMasker()->mask(
+			run: new RevealMaskRun(schema: $read->schema, object: $objectData, objectIds: [(string)$read->entity->getUuid()])
 		);
 		$this->withholdEntityCopies(
 			entity: $read->entity,
@@ -2313,23 +2312,26 @@ class RenderObject implements RenderObjectInterface, ObjectRenderingInterface {
 	 *
 	 * @return ObjectEntity The rendered entity with applied extensions and filters
 	 *
+	 * @deprecated Since this release; removed in the next major. Call render() with a RenderRequest instead.
+	 *
 	 * @SuppressWarnings(PHPMD.UnusedFormalParameter)
 	 * @SuppressWarnings(PHPMD.ExcessiveParameterList) Required for flexible rendering options
 	 * @SuppressWarnings(PHPMD.BooleanArgumentFlag)    RBAC and multitenancy flags control security behavior
 	 *
 	 * @spec openspec/archive/retrofit-object-lifecycle-2026-04-28/tasks.md
 	 */
+	#[\Override]
 	public function renderEntity(
 		ObjectEntity $entity,
 		array|string|null $_extend = [],
 		int $depth = 0,
-		?array $filter = [],
-		?array $fields = [],
-		?array $unset = [],
-		?array $registers = [],
-		?array $schemas = [],
-		?array $objects = [],
-		?array $visitedIds = [],
+		array|null $filter = [],
+		array|null $fields = [],
+		array|null $unset = [],
+		array|null $registers = [],
+		array|null $schemas = [],
+		array|null $objects = [],
+		array|null $visitedIds = [],
 		bool $_rbac = true,
 		bool $_multitenancy = true,
 	): ObjectEntity {
@@ -2353,6 +2355,7 @@ class RenderObject implements RenderObjectInterface, ObjectRenderingInterface {
 	 *
 	 * @spec openspec/archive/retrofit-object-lifecycle-2026-04-28/tasks.md
 	 */
+	#[\Override]
 	public function render(ObjectEntity $entity, RenderRequest $request, bool $_rbac = true, bool $_multitenancy = true): ObjectEntity {
 		if (self::isVisited(entity: $entity, visitedIds: $request->path->visitedIds) === true) {
 			// @psalm-suppress NullableReturnStatement - setObject() returns $this (ObjectEntity) despite void annotation
@@ -2497,9 +2500,7 @@ class RenderObject implements RenderObjectInterface, ObjectRenderingInterface {
 	private function attachConfidentiality(RenderRun $run, array $unprojectedData): void {
 		(new RecordAnnotations(logger: $this->runtime->logger))->attachConfidentiality(
 			entity: $run->entity,
-			schema: $run->schema,
-			stored: $unprojectedData,
-			now: new DateTimeImmutable()
+			reading: new ConfidentialityReading(schema: $run->schema, stored: $unprojectedData)
 		);
 	}//end attachConfidentiality()
 
@@ -3764,7 +3765,7 @@ class RenderObject implements RenderObjectInterface, ObjectRenderingInterface {
 	 *
 	 * @return array<string, mixed>|null
 	 *
-	 * @spec openspec/changes/registry-subscriptions/specs/registry-subscriptions/spec.md#requirement-an-object-carries-a-subscription-state-a-user-can-request-or-end
+	 * @spec openspec/specs/registry-subscriptions/spec.md#requirement-an-object-carries-a-subscription-state-a-user-can-request-or-end
 	 */
 	private function registryStateOf(RegistrySubscriptionService $registrySubscriptions, string $uuid): ?array {
 		$primed = ($this->memo()->registryStates ?? []);
@@ -4301,7 +4302,7 @@ class RenderObject implements RenderObjectInterface, ObjectRenderingInterface {
 	 *
 	 * @return array<string, bool>
 	 *
-	 * @spec openspec/changes/the-organisation-projection-is-writable/specs/organisation-projection/spec.md#requirement-only-an-organisations-administrator-may-write-it-req-orp-105
+	 * @spec openspec/specs/organisation-projection/spec.md#requirement-only-an-organisations-administrator-may-write-it-req-orp-105
 	 */
 	private static function keepSourceDenials(array $can, ?array $source): array {
 		foreach (($source ?? []) as $right => $allowed) {
@@ -5064,7 +5065,7 @@ class RenderObject implements RenderObjectInterface, ObjectRenderingInterface {
 	 *
 	 * @return array<string, array<string, mixed>> The descriptors, keyed by property name.
 	 *
-	 * @spec openspec/changes/archive/2026-12-05-relations-that-travel-and-what-they-expose/specs/referential-integrity/spec.md
+	 * @spec openspec/specs/referential-integrity/spec.md
 	 */
 	private function exposuresFor(?Schema $schema): array {
 		if ($schema === null) {
@@ -5088,7 +5089,7 @@ class RenderObject implements RenderObjectInterface, ObjectRenderingInterface {
 	 *
 	 * @return LinkExposure
 	 *
-	 * @spec openspec/changes/archive/2026-12-05-relations-that-travel-and-what-they-expose/specs/referential-integrity/spec.md
+	 * @spec openspec/specs/referential-integrity/spec.md
 	 */
 	private function exposureRules(): LinkExposure {
 		$this->linkExposure ??= new LinkExposure();
@@ -5115,7 +5116,7 @@ class RenderObject implements RenderObjectInterface, ObjectRenderingInterface {
 	 *
 	 * @return array<string, mixed> The projection.
 	 *
-	 * @spec openspec/changes/archive/2026-12-05-relations-that-travel-and-what-they-expose/specs/row-field-level-security/spec.md
+	 * @spec openspec/specs/row-field-level-security/spec.md
 	 */
 	private function applyLinkExposure(array $rendered, ?array $descriptor): array {
 		if ($descriptor === null) {
@@ -5143,7 +5144,7 @@ class RenderObject implements RenderObjectInterface, ObjectRenderingInterface {
 	 *
 	 * @return array{0: array<string, mixed>, 1: array<string, mixed>} The envelope and the body.
 	 *
-	 * @spec openspec/changes/archive/2026-12-05-relations-that-travel-and-what-they-expose/specs/row-field-level-security/spec.md
+	 * @spec openspec/specs/row-field-level-security/spec.md
 	 */
 	private static function splitEnvelope(array $rendered): array {
 		$envelope = [];
@@ -6005,7 +6006,7 @@ class RenderObject implements RenderObjectInterface, ObjectRenderingInterface {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/registry-subscriptions/specs/registry-subscriptions/spec.md#requirement-an-object-carries-a-subscription-state-a-user-can-request-or-end
+	 * @spec openspec/specs/registry-subscriptions/spec.md#requirement-an-object-carries-a-subscription-state-a-user-can-request-or-end
 	 */
 	private function prefetchPageRegistryStates(array $entities): void {
 		if ($this->runtime->container === null) {
@@ -6027,7 +6028,7 @@ class RenderObject implements RenderObjectInterface, ObjectRenderingInterface {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/registry-subscriptions/specs/registry-subscriptions/spec.md#requirement-an-object-carries-a-subscription-state-a-user-can-request-or-end
+	 * @spec openspec/specs/registry-subscriptions/spec.md#requirement-an-object-carries-a-subscription-state-a-user-can-request-or-end
 	 */
 	private function primeRegistryStates(RegistrySubscriptionService $registrySubscriptions, array $entities): void {
 		$uuids = $this->registryRowUuids(registrySubscriptions: $registrySubscriptions, entities: $entities);
@@ -6052,7 +6053,7 @@ class RenderObject implements RenderObjectInterface, ObjectRenderingInterface {
 	 *
 	 * @return list<string>
 	 *
-	 * @spec openspec/changes/registry-subscriptions/specs/registry-subscriptions/spec.md#requirement-an-object-carries-a-subscription-state-a-user-can-request-or-end
+	 * @spec openspec/specs/registry-subscriptions/spec.md#requirement-an-object-carries-a-subscription-state-a-user-can-request-or-end
 	 */
 	private function registryRowUuids(RegistrySubscriptionService $registrySubscriptions, array $entities): array {
 		$declares = [];
@@ -6095,7 +6096,7 @@ class RenderObject implements RenderObjectInterface, ObjectRenderingInterface {
 	 *
 	 * @return bool
 	 *
-	 * @spec openspec/changes/registry-subscriptions/specs/registry-subscriptions/spec.md#requirement-an-object-carries-a-subscription-state-a-user-can-request-or-end
+	 * @spec openspec/specs/registry-subscriptions/spec.md#requirement-an-object-carries-a-subscription-state-a-user-can-request-or-end
 	 */
 	private function declaresRegistry(RegistrySubscriptionService $registrySubscriptions, string $schemaId): bool {
 		$schema = $this->getSchema(id: $schemaId);

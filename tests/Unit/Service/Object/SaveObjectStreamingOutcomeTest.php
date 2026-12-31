@@ -42,6 +42,7 @@ use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\MockObject\MockObject;
 use OCA\OpenRegister\Db\ObjectEntity;
 use OCA\OpenRegister\Service\Object\SaveObject;
+use OCA\OpenRegister\Service\Object\SaveObject\SaveVerdict;
 use OCA\OpenRegister\Service\Object\SaveObject\SaveHelperMemo;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
@@ -78,6 +79,7 @@ use ReflectionProperty;
 #[UsesClass(\OCA\OpenRegister\Contract\SavePolicy::class)]
 #[UsesClass(\OCA\OpenRegister\Service\Object\SaveObject\ObjectSaveGuards::class)]
 #[UsesClass(\OCA\OpenRegister\Service\Object\SaveObject\SaveHelperMemo::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Object\SaveObject\SaveVerdict::class)]
 class SaveObjectStreamingOutcomeTest extends TestCase {
 
 	/**
@@ -111,12 +113,12 @@ class SaveObjectStreamingOutcomeTest extends TestCase {
 		// reference cache and this one method.
 		$handler = $this->streamingHandler();
 
-		$slot = new ReflectionProperty(SaveObject::class, 'lastSaveOutcome');
-		$slot->setAccessible(true);
+		$slot = new SaveVerdict();
+		(new ReflectionProperty(SaveObject::class, 'verdict'))->setValue($handler, $slot);
 
 		$call = 0;
 		$handler->method('saveObject')->willReturnCallback(
-			function () use ($handler, $slot, $verdicts, &$call): ObjectEntity {
+			function () use ($slot, $verdicts, &$call): ObjectEntity {
 				$verdict = ($verdicts[$call] ?? null);
 				$call++;
 
@@ -124,7 +126,7 @@ class SaveObjectStreamingOutcomeTest extends TestCase {
 				// the stub does the same so the loop sees it exactly as it would
 				// in production.
 				if ($verdict !== null) {
-					$slot->setValue($handler, $verdict);
+					$slot->outcome = $verdict;
 				}
 
 				$entity = new ObjectEntity();

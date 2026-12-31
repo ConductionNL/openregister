@@ -520,7 +520,7 @@ class FileSettingsHandler implements
 	 *
 	 * @return float A number between 0 and 1; the default when none is stored.
 	 *
-	 * @spec openspec/changes/anonymisation-discloses-itself/specs/anonymisation-disclosure/spec.md#requirement-the-confidence-threshold-is-an-organisation-setting-req-adi-007
+	 * @spec openspec/specs/anonymisation-disclosure/spec.md#requirement-the-confidence-threshold-is-an-organisation-setting-req-adi-007
 	 */
 	#[\Override]
 	public function confidenceThreshold(): float {

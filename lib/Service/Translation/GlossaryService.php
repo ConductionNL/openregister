@@ -116,7 +116,7 @@ class GlossaryService {
 
 		$matched = [];
 		foreach (self::forRegister(terms: $this->termsFor(pair: $pair), register: $register) as $entry) {
-			if (self::occurs(needle: $entry['term'], haystack: $text, caseSensitive: $entry['caseSensitive']) === true) {
+			if (self::occurs(entry: $entry, haystack: $text) === true) {
 				$matched[] = $entry;
 			}
 		}
@@ -313,21 +313,20 @@ class GlossaryService {
 	}//end isForPair()
 
 	/**
-	 * Whether a term occurs in a text as a whole word or phrase.
+	 * Whether an entry's term occurs in a text as a whole word or phrase, matching case only when the entry says so.
 	 *
-	 * @param string $needle        The term.
-	 * @param string $haystack      The text.
-	 * @param bool   $caseSensitive Whether case must match.
+	 * @param array{term: string, caseSensitive: bool} $entry    The glossary entry: its term and whether case must match.
+	 * @param string                                   $haystack The text.
 	 *
 	 * @return bool
 	 */
-	private static function occurs(string $needle, string $haystack, bool $caseSensitive): bool {
+	private static function occurs(array $entry, string $haystack): bool {
 		$flags = 'u';
-		if ($caseSensitive === false) {
+		if ($entry['caseSensitive'] === false) {
 			$flags = 'iu';
 		}
 
-		$pattern = '/(?<![\p{L}\p{N}])'.preg_quote($needle, '/').'(?![\p{L}\p{N}])/'.$flags;
+		$pattern = '/(?<![\p{L}\p{N}])'.preg_quote($entry['term'], '/').'(?![\p{L}\p{N}])/'.$flags;
 
 		return preg_match($pattern, $haystack) === 1;
 	}//end occurs()
