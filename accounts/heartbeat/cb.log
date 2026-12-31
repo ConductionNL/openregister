@@ -2074,3 +2074,4 @@ pat-check cb as=clydebarcode-conduction expected=clydebarcode-conduction pat=pre
 2026-12-31T10:38:30Z cb-1 start
 pat-check cb as=clydebarcode-conduction expected=clydebarcode-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
 2026-12-31T10:44:16Z cb-2 start pat-check cb as=clydebarcode-conduction expected=clydebarcode-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+- 2026-12-31T10:52:51Z cb-2 run-end 25m reason:other: review post refused by auto mode (learniq#4524 unclaimed); one coverage slice pushed stories:ConductionNL/integriq#5159
