@@ -2952,3 +2952,5 @@ pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=prese
 - 2026-12-31T07:04:06Z bb-3 run-end 17m reason:other: remaining avg-verwerkingsregister scenarios are unbuilt (CSV/PDF export) or already covered, so no honest further slice found stories:ConductionNL/openregister#22271
 2026-12-31T07:05:41Z bb-4 start
 pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+2026-12-31T07:43:30Z bb-4 end ConductionNL/openregister#22271 15 coverage slice PRs into feature/test-coverage (Refs), claim kept for the next slices
+- 2026-12-31T07:43:30Z bb-4 run-end 38m reason:other: review queue list timed out (slow, nothing offered), coverage story 22271 worked in 15 slices stories:ConductionNL/openregister#22271
