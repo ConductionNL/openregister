@@ -35,7 +35,7 @@ use OCA\OpenRegister\Db\Schema;
 use OCA\OpenRegister\Db\SchemaMapperInterface;
 use OCA\OpenRegister\Db\TranslationMapperInterface;
 use OCA\OpenRegister\Kernel\Contracts\Core\BulkTranslationServiceInterface;
-use OCA\OpenRegister\Service\TranslationStatusServiceInterface;
+use OCA\OpenRegister\Kernel\Contracts\Core\TranslationStatusServiceInterface;
 use OCP\IRequest;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\UsesClass;

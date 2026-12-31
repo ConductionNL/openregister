@@ -20,12 +20,13 @@
 
 declare(strict_types=1);
 
-namespace OCA\OpenRegister\Service;
+namespace OCA\OpenRegister\Kernel\Contracts\Core;
 
 use InvalidArgumentException;
 use OCA\OpenRegister\Db\Schema;
 use OCA\OpenRegister\Db\Translation;
 use OCA\OpenRegister\Db\TranslationSlot;
+use OCA\OpenRegister\Service\TranslationSearch;
 
 /**
  * The methods of TranslationStatusService that callers outside its component use.

@@ -13,7 +13,7 @@
 declare(strict_types=1);
 
 return [
-	'jsonSize' => 75938,
+	'jsonSize' => 76348,
 	'entries'  => [
 		'OCA\\OpenRegister\\Kernel\\Contracts\\Core\\JobRunRecordingInterface' => ['class' => 'OCA\\OpenRegister\\Kernel\\Contracts\\JobRunRecordingInterface', 'eager' => false, 'service' => true],
 		'OCA\\OpenRegister\\BackgroundJob\\AggregationThresholdJob' => ['class' => 'OCA\\OpenRegister\\Search\\BackgroundJob\\AggregationThresholdJob', 'eager' => false, 'service' => true],
@@ -194,7 +194,7 @@ return [
 		'OCA\\OpenRegister\\Service\\Notification\\SystemEntityChange' => ['class' => 'OCA\\OpenRegister\\Notifications\\Service\\Notification\\SystemEntityChange', 'eager' => false, 'service' => true],
 		'OCA\\OpenRegister\\Service\\Notification\\SystemEntityObjectAdapter' => ['class' => 'OCA\\OpenRegister\\Notifications\\Service\\Notification\\SystemEntityObjectAdapter', 'eager' => false, 'service' => true],
 		'OCA\\OpenRegister\\Service\\Notification\\SystemSchemaRules' => ['class' => 'OCA\\OpenRegister\\Notifications\\Service\\Notification\\SystemSchemaRules', 'eager' => false, 'service' => true],
-		'OCA\\OpenRegister\\Service\\Notification\\TalkSendException' => ['class' => 'OCA\\OpenRegister\\Notifications\\Service\\Notification\\TalkSendException', 'eager' => false, 'service' => true],
+		'OCA\\OpenRegister\\Service\\Notification\\TalkSendException' => ['class' => 'OCA\\OpenRegister\\Kernel\\Contracts\\Notifications\\TalkSendException', 'eager' => true, 'service' => true],
 		'OCA\\OpenRegister\\Service\\Notification\\TalkSender' => ['class' => 'OCA\\OpenRegister\\Notifications\\Service\\Notification\\TalkSender', 'eager' => false, 'service' => true],
 		'OCA\\OpenRegister\\Service\\Notification\\TaskNotificationRules' => ['class' => 'OCA\\OpenRegister\\Notifications\\Service\\Notification\\TaskNotificationRules', 'eager' => false, 'service' => true],
 		'OCA\\OpenRegister\\Service\\Notification\\TaskObjectAdapter' => ['class' => 'OCA\\OpenRegister\\Notifications\\Service\\Notification\\TaskObjectAdapter', 'eager' => false, 'service' => true],
@@ -388,6 +388,7 @@ return [
 		'OCA\\OpenRegister\\Controller\\Support\\FileTextDomain' => ['class' => 'OCA\\OpenRegister\\Files\\Controller\\Support\\FileTextDomain', 'eager' => false, 'service' => true],
 		'OCA\\OpenRegister\\Controller\\Support\\FileTextMappers' => ['class' => 'OCA\\OpenRegister\\Files\\Controller\\Support\\FileTextMappers', 'eager' => false, 'service' => true],
 		'OCA\\OpenRegister\\Controller\\Support\\FileTextPlatform' => ['class' => 'OCA\\OpenRegister\\Files\\Controller\\Support\\FileTextPlatform', 'eager' => false, 'service' => true],
+		'OCA\\OpenRegister\\Notifications\\Service\\Notification\\TalkSendException' => ['class' => 'OCA\\OpenRegister\\Kernel\\Contracts\\Notifications\\TalkSendException', 'eager' => true, 'service' => true],
 		'OCA\\OpenRegister\\Service\\ObjectSource\\TablesCatalogueInterface' => ['class' => 'OCA\\OpenRegister\\Kernel\\Contracts\\Core\\TablesCatalogueInterface', 'eager' => false, 'service' => true],
 		'OCA\\OpenRegister\\Db\\RunObjectLockMapperInterface' => ['class' => 'OCA\\OpenRegister\\Kernel\\Contracts\\Core\\RunObjectLockMapperInterface', 'eager' => false, 'service' => true],
 		'OCA\\OpenRegister\\Service\\LanguageServiceInterface' => ['class' => 'OCA\\OpenRegister\\Kernel\\Contracts\\Core\\LanguageServiceInterface', 'eager' => false, 'service' => true],
@@ -422,5 +423,6 @@ return [
 		'OCA\\OpenRegister\\Service\\Retention\\ExpiredObjectStoreInterface' => ['class' => 'OCA\\OpenRegister\\Kernel\\Contracts\\Core\\ExpiredObjectStoreInterface', 'eager' => false, 'service' => true],
 		'OCA\\OpenRegister\\Service\\MdiIconSvgInterface' => ['class' => 'OCA\\OpenRegister\\Kernel\\Contracts\\Core\\MdiIconSvgInterface', 'eager' => false, 'service' => true],
 		'OCA\\OpenRegister\\Service\\Aggregation\\AggregationRunnerInterface' => ['class' => 'OCA\\OpenRegister\\Kernel\\Contracts\\Core\\AggregationRunnerInterface', 'eager' => false, 'service' => true],
+		'OCA\\OpenRegister\\Service\\TranslationStatusServiceInterface' => ['class' => 'OCA\\OpenRegister\\Kernel\\Contracts\\Core\\TranslationStatusServiceInterface', 'eager' => false, 'service' => true],
 	],
 ];
