@@ -1866,6 +1866,11 @@
 			"eager": false,
 			"service": true
 		},
+		"OCA\\OpenRegister\\Db\\RunObjectLockMapperInterface": {
+			"class": "OCA\\OpenRegister\\Kernel\\Contracts\\Core\\RunObjectLockMapperInterface",
+			"eager": false,
+			"service": true
+		},
 		"OCA\\OpenRegister\\Service\\LanguageServiceInterface": {
 			"class": "OCA\\OpenRegister\\Kernel\\Contracts\\Core\\LanguageServiceInterface",
 			"eager": false,

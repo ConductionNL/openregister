@@ -23,7 +23,6 @@ use PHPUnit\Framework\TestCase;
 /**
  * The organisation table gains the lifecycle columns it lacks; the usage table is created once.
  *
- * @covers \OCA\OpenRegister\Migration\Version1Date20260322000000
  */
 class Version1Date20260322000000CoverageTest extends TestCase {
 	use SchemaTableMockTrait;

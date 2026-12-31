@@ -23,8 +23,6 @@ use PHPUnit\Framework\TestCase;
 /**
  * Each of the four configuration tables is created with its keys and indexes when absent, and left alone when present.
  *
- * @covers \OCA\OpenRegister\Migration\Version1Date20260915224500
- * @uses   \OCA\OpenRegister\Migration\TargetedMigrationStep
  */
 class Version1Date20260915224500Test extends TestCase {
 	use SchemaTableMockTrait;
