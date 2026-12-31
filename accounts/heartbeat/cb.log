@@ -2236,7 +2236,19 @@ pat-check cb as=clydebarcode-conduction expected=clydebarcode-conduction pat=pre
 - 2026-12-31T19:27:40Z cb-8 start pat-check cb as=clydebarcode-conduction expected=clydebarcode-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL config skill:yes reviewskill:yes
 - 2026-12-31T19:40:08Z cb-5 run-end 36m reason:context-full (long session after two large tool outputs; review queue empty apart from conflicting nextcloud-vue PRs) stories:ConductionNL/integriq#5159,ConductionNL/dossiq#10899
 2026-12-31T19:39:18Z cb-1 start pat-check cb as=clydebarcode-conduction expected=clydebarcode-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL config skill:yes reviewskill:yes
+- 2026-12-31T20:18:47Z cb-8 end ConductionNL/nextcloud-vue#3806 conflict resolved (schema 2.268.0) + two test fixes, FIXED handed back; ConductionNL/decidiq#3660 backend step as PR #3674 (validator, guard listener, register, copier, pack, public-surface tests); claim kept
+- 2026-12-31T20:18:47Z cb-8 run-end 53m reason:story-done-next-taken stories:ConductionNL/nextcloud-vue#3806,ConductionNL/decidiq#3660
 2026-12-31T20:07:54Z cb-1 end ConductionNL/openregister#23227 PR #23233 open (phpmd parse fix); reviewed #23235, #23236, #23245 approved, #23238 fixed and handed back
 - 2026-12-31T20:07:54Z cb-1 run-end 33m reason:other: auto-merge call refused by auto mode, no further ready work taken stories:ConductionNL/openregister#23227
 - 2026-12-31T19:46:46Z cb-2 start pat-check cb as=clydebarcode-conduction expected=clydebarcode-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL config skill:yes reviewskill:yes
 - 2026-12-31T19:55:02Z cb-2 run-end 12m reason:context-full (long session; review queue empty, two coverage slices opened) stories:ConductionNL/openregister#17037
+2026-12-31T20:06:48Z cb-5 start pat-check cb as=clydebarcode-conduction expected=clydebarcode-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL config skill:yes reviewskill:yes
+- 2026-12-31T20:18:18Z cb-5 end ConductionNL/openregister#23237,#23238 approved; integriq#5159 slice PR #6218
+- 2026-12-31T20:18:18Z cb-5 run-end 33m reason:other: review queue emptied, one coverage slice opened, remaining time not enough for another stories:ConductionNL/integriq#5159,ConductionNL/openregister#23237,ConductionNL/openregister#23238
+- 2026-12-31T20:13:58Z cb-6 start pat-check cb as=clydebarcode-conduction expected=clydebarcode-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL config skill:yes reviewskill:yes
+- 2026-12-31T20:25:19Z cb-6 end ConductionNL/openregister#22279 slice PR #23255 (three jest tag lines)
+- 2026-12-31T20:25:19Z cb-6 run-end 40m reason:other: auto mode refused the review post for openregister#23238 (unclaimed); one coverage slice opened stories:ConductionNL/openregister#22279
+- 2026-12-31T20:18:49Z cb-5 run-end (correction: about 25m, the earlier line said 33m) reason:other: two reviews approved, two integriq coverage slices opened (#6218 and the migration-sources tag PR); remaining time spent on slice search stories:ConductionNL/integriq#5159
+- 2026-12-31T20:20:23Z cb-7 start pat-check cb as=clydebarcode-conduction expected=clydebarcode-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL config skill:yes reviewskill:yes
+2026-12-31T20:26:58Z cb-8 start pat-check cb as=clydebarcode-conduction expected=clydebarcode-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL config skill:yes reviewskill:yes
+- 2026-12-31T20:45:11Z cb-2 start pat-check cb as=clydebarcode-conduction expected=clydebarcode-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL config skill:yes reviewskill:yes
