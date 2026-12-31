@@ -1940,3 +1940,6 @@ pat-check cb as=clydebarcode-conduction expected=clydebarcode-conduction pat=pre
 2026-12-31T04:51:42Z cb-3 start pat-check cb as=clydebarcode-conduction expected=clydebarcode-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
 2026-12-31T04:58:16Z cb-4 start
 pat-check cb as=clydebarcode-conduction expected=clydebarcode-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+2026-12-31T05:06:16Z cb-5 start pat-check cb as=clydebarcode-conduction expected=clydebarcode-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+2026-12-31T05:15:34Z cb-5 end ConductionNL/pipelinq#6562 progress comment; accepted shillinq#5287 and #5291
+2026-12-31T05:15:34Z cb-5 run-end 20m reason:other: review queue empty, only story waits on workspace-demo#455 review stories:ConductionNL/pipelinq#6562
