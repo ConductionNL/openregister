@@ -2873,3 +2873,5 @@ pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=prese
 - 2026-12-31T02:58:42Z bb-3 start
 pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
 - 2026-12-31T03:05:10Z bb-1 run-end 22m reason:other: stopped early at my own judgement, before the 45 minutes (not a budget stop); 9 hermiq coverage slice PRs (#3171-3179) stories:ConductionNL/hermiq#2604,ConductionNL/planninq#1922
+2026-12-31T03:04:50Z bb-4 start
+pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
