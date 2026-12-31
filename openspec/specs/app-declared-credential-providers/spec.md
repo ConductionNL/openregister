@@ -319,3 +319,4 @@ declaration, so no seed row can ever admit a provider.
 
 - **WHEN** the Repair step runs on an install that already has credentials
 - **THEN** the schema is added and no existing credential or provider changes
+- @e2e exclude an install step with no screen; asserted by phpunit:Repair\ImportCredentialBrokerRegisterUpgradeTest::testAnUpgradeAddsTheSchemaAndShipsOnlyExampleRows (the step adds the approval schema, does not force the import and ships only example rows, so no installed credential or approval is addressed) and phpunit:Service\Configuration\ImportHandlerSeedObjectUpgradeTest::testASeedAtTheSameVersionIsLeftAlone (a stored seed at an unchanged version is not written)
