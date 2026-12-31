@@ -3014,3 +3014,7 @@ pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=prese
 pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
 2026-12-31T09:51:09Z bb-2 start
 pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+2026-12-31T09:57:10Z bb-3 start
+pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+2026-12-31T10:39:59Z bb-3 end ConductionNL/larpinq#1453 3 coverage PRs (#1725 #1726 #1727); 10 reviews approved (thematiq 4581 4582, integriq 6169 6170 6171 6174 6176, openregister 23074, learniq 4517 4518)
+- 2026-12-31T10:39:59Z bb-3 run-end 43m reason:other: 45 minutes used, review queue empty or held by siblings stories:ConductionNL/larpinq#1453,ConductionNL/thematiq#4061(released)
