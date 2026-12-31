@@ -324,3 +324,4 @@ pat-check cb as=clydebarcode-conduction expected=clydebarcode-conduction pat=pre
 2026-12-31T14:00:18Z cb-4 start pat-check cb as=clydebarcode-conduction expected=clydebarcode-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL config skill:yes reviewskill:yes
 2026-12-31T14:09:18Z cb-4 end ConductionNL/dossiq#10816 PR 10902 review findings fixed (27d2f6e), handed back for re-review
 - 2026-12-31T14:09:18Z cb-4 run-end 14m reason:other: auto mode refused the review-queue post of an approval for design-system#1663 (claim released); remaining ladder items were exhausted or needed a signed-in render stories:ConductionNL/dossiq#10816
+2026-12-31T16:59:06Z cb-4 start pat-check cb as=clydebarcode-conduction verdict=NO-GRAPHQL config skill:yes reviewskill:no
