@@ -46,6 +46,11 @@ class Version1Date20260325120000 extends SimpleMigrationStep {
 	private const DATA_FILE = __DIR__ . '/file-action-columns.json';
 
 	/**
+	 * The table the file action columns are added to.
+	 */
+	private const TABLE = 'openregister_files';
+
+	/**
 	 * Change the database schema.
 	 *
 	 * @param IOutput $output Migration output
@@ -57,14 +62,14 @@ class Version1Date20260325120000 extends SimpleMigrationStep {
 	#[\Override]
 	public function changeSchema(IOutput $output, Closure $schemaClosure, array $options): ?ISchemaWrapper {
 		$schema = $schemaClosure();
-		$tableName = 'openregister_files';
+		$tableName = self::TABLE;
 
 		if ($schema->hasTable($tableName) === false) {
 			$output->info("Table {$tableName} does not exist, skipping migration");
 			return $schema;
 		}
 
-		if ($this->addMissingColumns(table: $schema->getTable($tableName), tableName: $tableName, output: $output) === false) {
+		if ($this->addMissingColumns(table: $schema->getTable($tableName), output: $output) === false) {
 			$output->info("All file action columns already exist on {$tableName}, skipping");
 		}
 
@@ -74,13 +79,12 @@ class Version1Date20260325120000 extends SimpleMigrationStep {
 	/**
 	 * Add each file action column the table lacks.
 	 *
-	 * @param mixed   $table     The files table.
-	 * @param string  $tableName The table name, for the output.
-	 * @param IOutput $output    Migration output
+	 * @param mixed   $table  The files table.
+	 * @param IOutput $output Migration output
 	 *
 	 * @return bool True when at least one column was added.
 	 */
-	private function addMissingColumns($table, string $tableName, IOutput $output): bool {
+	private function addMissingColumns($table, IOutput $output): bool {
 		$changed = false;
 		foreach ((new MigrationData())->read(file: self::DATA_FILE)['file_action_columns'] as $name => [$type, $spec]) {
 			if ($table->hasColumn($name) === true) {
@@ -88,7 +92,7 @@ class Version1Date20260325120000 extends SimpleMigrationStep {
 			}
 
 			$table->addColumn($name, $type, $spec);
-			$output->info("Added '{$name}' column to {$tableName}");
+			$output->info("Added '{$name}' column to ".self::TABLE);
 			$changed = true;
 		}
 

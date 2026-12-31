@@ -34,9 +34,9 @@ class MagicWriteStateTest extends TestCase {
 
 		$this->assertSame('', $state->lastWriteAction);
 		$this->assertNull($state->replacedByLastInsert);
-		$this->assertFalse($state->deferNextAnnouncement);
+		$this->assertFalse($state->holdNextInsert);
 		$this->assertFalse($state->holdThisInsert);
-		$this->assertSame([], $state->deferredInsertAnnouncements);
+		$this->assertSame([], $state->heldAnnouncements);
 		$this->assertSame([], $state->liveRowOnlyWrites);
 	}//end testAFreshStateReportsNoWriteAndHoldsNothingBack()
 

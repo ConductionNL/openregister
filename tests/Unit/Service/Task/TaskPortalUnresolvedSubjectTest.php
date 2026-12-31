@@ -38,7 +38,7 @@ use PHPUnit\Framework\TestCase;
 use Psr\Log\NullLogger;
 
 /**
- * The step a portal completion takes first (PortalTaskService::completeTask opens the task for the subject's actor),
+ * The step a portal completion takes first (PortalTaskService::complete opens the task for the subject's actor),
  * with the real authorization rules and the real audit path.
  */
 #[CoversClass(\OCA\OpenRegister\Service\Task\TaskService::class)]

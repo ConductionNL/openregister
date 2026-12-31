@@ -29,6 +29,7 @@ use OCA\OpenRegister\Controller\FederationController;
 use OCA\OpenRegister\Db\FederatedShare;
 use OCA\OpenRegister\Db\FederatedShareMapper;
 use OCA\OpenRegister\Db\ObjectEntity;
+use OCA\OpenRegister\Service\Federation\RecipientAct;
 use OCA\OpenRegister\Service\Federation\RemoteRecipientGate;
 use OCA\OpenRegister\Service\FederationShareService;
 use OCA\OpenRegister\Service\ObjectService;
@@ -62,7 +63,9 @@ final class FederationControllerRemoteRecipientTest extends TestCase {
 			public function __construct(private readonly array $refused, private readonly FederationControllerRemoteRecipientTest $test) {
 			}
 
-			public function refuses(FederatedShare $share, ObjectEntity $object, string $verb): bool {
+			public function refuses(FederatedShare $share, RecipientAct $act): bool {
+				$object = $act->object;
+				$verb   = $act->verb;
 				$this->test->asked[] = $object->getUuid() . '|' . $verb;
 				return in_array($object->getUuid() . '|' . $verb, $this->refused, true);
 			}

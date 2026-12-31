@@ -17,7 +17,7 @@ declare(strict_types=1);
  *
  * @link https://OpenRegister.app
  *
- * @spec openspec/changes/insert-race-follow-ups/specs/object-lifecycle/spec.md
+ * @spec openspec/specs/object-lifecycle/spec.md
  */
 
 namespace OCA\OpenRegister\Tests\Unit\Service;

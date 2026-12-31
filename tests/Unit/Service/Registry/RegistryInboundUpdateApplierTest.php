@@ -15,7 +15,7 @@
  *
  * @link https://OpenRegister.app
  *
- * @spec openspec/changes/registry-subscriptions/specs/registry-subscriptions/spec.md#requirement-an-inbound-registry-update-writes-owned-properties-only
+ * @spec openspec/specs/registry-subscriptions/spec.md#requirement-an-inbound-registry-update-writes-owned-properties-only
  */
 
 declare(strict_types=1);
@@ -125,7 +125,19 @@ class RegistryInboundUpdateApplierTest extends TestCase {
 		$result = $this->applier->apply(update: $this->update(properties: []));
 
 		$this->assertSame(RegistrySubscription::STATE_ACTIVE, $row->getState());
+		$this->assertNull($row->getRefusalReason());
 		$this->assertSame([], $result['applied']);
+	}
+
+	public function testAFailureWithoutAnErrorIsStoredWithThePlainReason(): void {
+		$row = $this->row(state: RegistrySubscription::STATE_REQUESTED);
+		$this->mapper->method('findLiveByIdentity')->willReturn([$row]);
+		$this->objects->expects($this->never())->method('patchObject');
+
+		$this->applier->apply(update: $this->update(properties: [], state: RegistrySubscription::STATE_FAILED, error: ''));
+
+		$this->assertSame(RegistrySubscription::STATE_FAILED, $row->getState());
+		$this->assertSame('The connector could not subscribe.', $row->getRefusalReason());
 	}
 
 	public function testAnOwnedUpdateIsPatchedStampedAndAudited(): void {

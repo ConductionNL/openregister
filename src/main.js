@@ -20,6 +20,7 @@ import menuLayout from './menu-layout.json'
 import modalEntries from './modalEntries.js'
 import pinia from './pinia.js'
 import registry from './registry.js'
+import { redirectRoutes } from './router/redirects.js'
 import {
 	registerLibraryTranslations,
 	whenLibraryTranslated,
@@ -261,6 +262,7 @@ function routesFromManifest(manifest) {
 	// it simply never matches, so an unknown route renders the shell with an
 	// empty <main> and no console output. The named-param form is the
 	// replacement.
+	routes.push(...redirectRoutes)
 	routes.push({ path: '/:pathMatch(.*)*', redirect: '/' })
 	return routes
 }

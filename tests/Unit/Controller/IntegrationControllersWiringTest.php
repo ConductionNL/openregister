@@ -26,7 +26,7 @@ use OCA\OpenRegister\Controller\ObjectIntegrationsController;
 use OCA\OpenRegister\Db\SchemaMapperInterface;
 use OCA\OpenRegister\Kernel\Contracts\ObjectOperationsInterface;
 use OCA\OpenRegister\Kernel\Contracts\Notifications\ObjectTimelineInterface;
-use OCA\OpenRegister\Service\Integration\IntegrationCatalogueInterface;
+use OCA\OpenRegister\Kernel\Contracts\Integrations\IntegrationCatalogueInterface;
 use OCA\OpenRegister\Service\Integration\IntegrationCreateIdempotency;
 use OCA\OpenRegister\Kernel\Contracts\Core\ObjectAccessInterface;
 use OCP\AppFramework\Bootstrap\IRegistrationContext;

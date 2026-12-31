@@ -3562,6 +3562,7 @@
         "Id, uuid, slug or uri": "Id, uuid, slug of uri",
         "Job {id} is waiting for you to commit it, on the bulk jobs page.": "Taak {id} wacht totdat je die vastlegt, op de pagina met bulktaken.",
         "Last run": "Laatste uitvoering",
+        "Runs this week": "Uitvoeringen deze week",
         "Leave empty to search every register": "Laat leeg om elk register te doorzoeken",
         "Never": "Nooit",
         "No engine holds the operator \"{op}\". The schema save would refuse this.": "Geen enkele engine bevat de operator \"{op}\". Het opslaan van het schema zou dit weigeren.",

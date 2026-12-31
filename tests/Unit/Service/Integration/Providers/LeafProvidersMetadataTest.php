@@ -628,14 +628,7 @@ class LeafProvidersMetadataTest extends TestCase {
 	 * @return void
 	 */
 	#[DataProvider('greenfieldStubProvider')]
-	public function testGreenfieldProviderHidesWhenRequiredAppMissing(
-		string $class,
-		string $id,
-		string $label,
-		string $icon,
-		string $group,
-		string $requiredApp,
-	): void {
+	public function testGreenfieldProviderHidesWhenRequiredAppMissing(string $class, string $id, string $label, string $icon, string $group, string $requiredApp, string $storage): void {
 		$provider = $this->buildGreenfieldProviderMissingApp($class);
 
 		$this->assertFalse($provider->isEnabled());

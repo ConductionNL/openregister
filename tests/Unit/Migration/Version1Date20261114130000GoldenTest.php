@@ -77,7 +77,7 @@ class Version1Date20261114130000GoldenTest extends TestCase {
 			],
 			actual: $created
 		);
-		$this->assertGreaterThan(expected: 30, actual: count(value: $golden));
+		$this->assertGreaterThan(minimum: 30, actual: count(value: $golden));
 	}
 
 	/**
@@ -115,13 +115,13 @@ class Version1Date20261114130000GoldenTest extends TestCase {
 	 * @return void
 	 */
 	private function migrate(array $existing): void {
-		$schema = $this->createMock(originalClassName: ISchemaWrapper::class);
+		$schema = $this->createMock(type: ISchemaWrapper::class);
 		$schema->method('hasTable')->willReturnCallback(
 			static fn (string $name): bool => in_array(needle: $name, haystack: $existing, strict: true)
 		);
 		$schema->method('createTable')->willReturnCallback(fn (string $name) => $this->recordingTable(name: $name));
 
-		$output = $this->createMock(originalClassName: IOutput::class);
+		$output = $this->createMock(type: IOutput::class);
 		$output->method('info')->willReturnCallback(function (string $message): void {
 			$this->calls[] = ['output', 'info', $message];
 		});

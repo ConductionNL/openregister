@@ -64,7 +64,7 @@ class OAuth2CredentialMinterTest extends TestCase {
 		$minted->setUuid('cred-new');
 
 		$seen  = [];
-		$store = $this->createMock(originalClassName: CredentialBrokerStoreInterface::class);
+		$store = $this->createMock(type: CredentialBrokerStoreInterface::class);
 		$store->expects($this->once())
 			->method('mintCredential')
 			->willReturnCallback(
@@ -100,7 +100,7 @@ class OAuth2CredentialMinterTest extends TestCase {
 		$minted = new ObjectEntity();
 		$minted->setUuid('cred-2');
 
-		$store = $this->createMock(originalClassName: CredentialBrokerStoreInterface::class);
+		$store = $this->createMock(type: CredentialBrokerStoreInterface::class);
 		$store->expects($this->once())
 			->method('mintCredential')
 			->with(

@@ -243,6 +243,8 @@ final class DuplicateTextRuleTest extends TestCase {
 	/**
 	 * Two objects whose attached files are near-identical are paired, matched on text.
 	 *
+	 * @spec openspec/specs/duplicate-detection/spec.md#scenario-the-duplicates-review-shows-a-text-duplicate
+	 *
 	 * @return void
 	 */
 	public function testTwoObjectsWithNearIdenticalFilesArePaired(): void {

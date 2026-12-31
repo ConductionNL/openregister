@@ -43,9 +43,9 @@ use PHPUnit\Framework\TestCase;
 #[CoversClass(SeedSlugs::class)]
 #[UsesClass(SeedDataObject::class)]
 #[UsesClass(SeedImport::class)]
-#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Db\ObjectEntity::class)]
-#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Db\Register::class)]
-#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Db\Schema::class)]
+#[UsesClass(\OCA\OpenRegister\Db\ObjectEntity::class)]
+#[UsesClass(\OCA\OpenRegister\Db\Register::class)]
+#[UsesClass(\OCA\OpenRegister\Db\Schema::class)]
 final class SeedSlugsTest extends TestCase
 {
 

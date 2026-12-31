@@ -29,6 +29,8 @@ namespace OCA\OpenRegister\Tests\Unit\Db;
 
 use Exception;
 use OCA\OpenRegister\Db\Organisation;
+use OCA\OpenRegister\Db\Register;
+use OCA\OpenRegister\Db\RegisterMapperServices;
 use OCA\OpenRegister\Db\OrganisationMapper;
 use OCA\OpenRegister\Db\RegisterMapper;
 use OCA\OpenRegister\Db\Schema;
@@ -42,8 +44,10 @@ use OCP\IDBConnection;
 use OCP\IGroupManager;
 use OCP\IUser;
 use OCP\IUserSession;
+use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
+use Psr\Container\ContainerInterface;
 use Psr\Log\LoggerInterface;
 use ReflectionClass;
 use ReflectionMethod;
@@ -151,6 +155,76 @@ class AuthorizationRbacScenariosTest extends TestCase {
 		$this->expectExceptionCode(403);
 		$this->expectExceptionMessage('Access denied: You do not have permission to update schema entities.');
 		$mapper->update($this->schemaInTheOrganisation());
+	}
+
+	/**
+	 * Scenario "Org member without write role is denied": a member of the
+	 * organisation who lacks the register-write role is refused with 403 on
+	 * create, update and delete, and the database is never touched.
+	 *
+	 * Membership alone is what the organisation scope check admits, so this
+	 * guards the RBAC check that must stand in front of it.
+	 *
+	 * @param string $action The mapper method and RBAC action.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/authorization-rbac/spec.md#scenario-org-member-without-write-role-is-denied
+	 */
+	#[DataProvider('registerWrites')]
+	public function testAMemberWithoutTheRegisterWriteRoleIsRefusedAndNothingIsWritten(string $action): void {
+		$user = $this->createMock(IUser::class);
+		$user->method('getUID')->willReturn('alice');
+		$this->userSession->method('getUser')->willReturn($user);
+		$this->groupManager->method('isAdmin')->willReturn(false);
+		$this->groupManager->method('getUserGroupIds')->willReturn(['users']);
+		$this->organisationMapper->method('isEntityRbacEnforcementEnabled')->willReturn(true);
+		$this->organisationMapper->method('getActiveOrganisationWithFallback')->willReturn('org-uuid-1');
+		$organisation = new Organisation();
+		$organisation->setUuid('org-uuid-1');
+		$organisation->setUsers(['alice']);
+		$organisation->setAuthorization(['register' => ['create' => ['editors'], 'update' => ['editors'], 'delete' => ['editors']]]);
+		$this->organisationMapper->method('findByUuid')->willReturn($organisation);
+
+		$db = $this->createMock(IDBConnection::class);
+		$db->expects($this->never())->method('getQueryBuilder');
+		$mapper = new RegisterMapper(
+			$db,
+			new TenancyServices($this->organisationMapper, $this->userSession, $this->groupManager),
+			$this->createMock(IAppConfig::class),
+			new RegisterMapperServices(
+				$this->createMock(SchemaMapper::class),
+				$this->createMock(ContainerInterface::class),
+				$this->createMock(IEventDispatcher::class),
+				$this->createMock(LoggerInterface::class)
+			)
+		);
+		$register = new Register();
+		$register->setOrganisation('org-uuid-1');
+		if ($action !== 'create') {
+			$register->setId(3);
+		}
+
+		$this->expectExceptionCode(403);
+		$this->expectExceptionMessage("Access denied: You do not have permission to {$action} register entities.");
+		match ($action) {
+			'create' => $mapper->insert($register),
+			'update' => $mapper->update($register),
+			'delete' => $mapper->delete($register),
+		};
+	}
+
+	/**
+	 * The three register writes the scenario names.
+	 *
+	 * @return array<string, array{0: string}>
+	 */
+	public static function registerWrites(): array {
+		return [
+			'create' => ['create'],
+			'update' => ['update'],
+			'delete' => ['delete'],
+		];
 	}
 
 	/**

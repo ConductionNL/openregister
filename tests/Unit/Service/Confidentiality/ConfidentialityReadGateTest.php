@@ -185,11 +185,21 @@ final class ConfidentialityReadGateTest extends TestCase {
 		$this->assertFalse($refused);
 	}
 
+	/**
+	 * A schema without the annotation gets no rule and its reads are not refused.
+	 *
+	 * @spec openspec/specs/confidentiality-classification/spec.md#scenario-a-schema-with-no-confidentiality-annotation-is-unaffected
+	 */
 	public function testASchemaWithoutTheBlockIsUnaffected(): void {
 		$this->assertNull(ConfidentialityReadGate::ruleFor(self::schema(null)));
 		$this->assertFalse($this->refused(['confidentialityTier' => 'confidential'], [], self::schema(null)));
 	}
 
+	/**
+	 * An invalid annotation hides every tiered object from a non-owner and logs the schema and the error.
+	 *
+	 * @spec openspec/specs/confidentiality-classification/spec.md#scenario-an-invalid-annotation-denies-read-rather-than-granting-it
+	 */
 	public function testAnInvalidBlockFailsClosedAndLogsAnError(): void {
 		$invalid = array_merge(self::BESLUIT, ['clearance' => ['secret' => 'college']]);
 		$schema = self::schema($invalid, 4402);

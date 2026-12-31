@@ -31,7 +31,6 @@ use OCA\OpenRegister\Exception\ChunkMatcherException;
 use OCA\OpenRegister\Exception\ManualEntityException;
 use OCA\OpenRegister\Files\Db\Chunk;
 use OCA\OpenRegister\Files\Db\ChunkMapper;
-use OCA\OpenRegister\Files\Service\File\ChunkTextMatcher;
 use OCA\OpenRegister\Files\Service\File\ManualEntityCatalogue;
 use OCA\OpenRegister\Files\Service\File\ManualEntityContext;
 use OCA\OpenRegister\Files\Service\File\ManualEntityRecording;
@@ -146,8 +145,7 @@ class ManualEntityServiceEdgesTest extends TestCase {
 			catalogue: new ManualEntityCatalogue(
 				gdprEntityMapper: $this->gdprMapper,
 				entityRelationMapper: $this->relationMapper,
-				chunkMapper: $this->chunkMapper,
-				matcher: new ChunkTextMatcher()
+				chunkMapper: $this->chunkMapper
 			),
 			recording: new ManualEntityRecording(
 				auditTrailMapper: $audit,

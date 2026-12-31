@@ -20,6 +20,7 @@ namespace OCA\OpenRegister\Tests\Unit\Service\Export\Odt;
 use OCA\OpenRegister\Files\Service\File\Pdf\Fallback\NcOfficeConverterInterface;
 use OCA\OpenRegister\Kernel\Contracts\Search\HtmlPdfConverterInterface;
 use OCA\OpenRegister\Service\ContractBindings;
+use OCA\OpenRegister\Service\Export\Odt\OdtLayout;
 use OCA\OpenRegister\Service\Export\Odt\OdtWriterInterface;
 use OCA\OpenRegister\Service\Export\Odt\OfficeHtmlPdfConverter;
 use PHPUnit\Framework\Attributes\CoversClass;
@@ -38,7 +39,7 @@ class OfficeHtmlPdfConverterTest extends TestCase {
 	 */
 	public function testTheHtmlIsWrittenAsAnOdtAndThatOdtIsConverted(): void {
 		$odtWriter = $this->createMock(OdtWriterInterface::class);
-		$odtWriter->expects($this->once())->method('fromHtml')->with('<p>Kwartaal</p>', true)->willReturn('odt-bytes');
+		$odtWriter->expects($this->once())->method('fromHtml')->with('<p>Kwartaal</p>', $this->callback(static fn (OdtLayout $layout): bool => $layout->landscape === true && $layout->houseStyle === null))->willReturn('odt-bytes');
 		$office = $this->createMock(NcOfficeConverterInterface::class);
 		$office->expects($this->once())->method('odtToPdf')->with('odt-bytes')->willReturn('%PDF-1.7');
 
@@ -54,7 +55,7 @@ class OfficeHtmlPdfConverterTest extends TestCase {
 	 */
 	public function testThePortraitConversionWritesNoLandscapePages(): void {
 		$odtWriter = $this->createMock(OdtWriterInterface::class);
-		$odtWriter->expects($this->once())->method('fromHtml')->with('<p>Kwartaal</p>', false)->willReturn('odt-bytes');
+		$odtWriter->expects($this->once())->method('fromHtml')->with('<p>Kwartaal</p>', $this->callback(static fn (OdtLayout $layout): bool => $layout->landscape === false && $layout->houseStyle === null))->willReturn('odt-bytes');
 		$office = $this->createMock(NcOfficeConverterInterface::class);
 		$office->expects($this->once())->method('odtToPdf')->with('odt-bytes')->willReturn('%PDF-1.7');
 

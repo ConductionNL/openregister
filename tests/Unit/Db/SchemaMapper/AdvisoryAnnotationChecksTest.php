@@ -201,7 +201,7 @@ final class AdvisoryAnnotationChecksTest extends TestCase {
 	 * @spec openspec/specs/annotation-validation-surfacing/spec.md
 	 */
 	#[DataProvider('checks')]
-	public function testNothingIsRecordedWithoutAFault(string $method, string $key): void {
+	public function testNothingIsRecordedWithoutAFault(string $method, string $key, string $prefix, array $block): void {
 		$discarded = new DiscardedAnnotations();
 		$checks = new AdvisoryAnnotationChecks(logger: $this->createMock(LoggerInterface::class), discarded: $discarded);
 
@@ -222,7 +222,7 @@ final class AdvisoryAnnotationChecksTest extends TestCase {
 	 * @return void
 	 */
 	#[DataProvider('checks')]
-	public function testAnAbsentOrScalarAnnotationIsSilent(string $method, string $key): void {
+	public function testAnAbsentOrScalarAnnotationIsSilent(string $method, string $key, string $prefix, array $block): void {
 		$logger = $this->createMock(LoggerInterface::class);
 		$logger->expects(self::never())->method('warning');
 		$checks = new AdvisoryAnnotationChecks(logger: $logger);

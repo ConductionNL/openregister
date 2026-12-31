@@ -78,18 +78,18 @@ class DeckCardBackLinkTest extends TestCase {
 				return $this->card;
 			}
 		};
-		$this->logger = $this->createMock(originalClassName: LoggerInterface::class);
+		$this->logger = $this->createMock(type: LoggerInterface::class);
 	}
 
 	private function backLink(): DeckCardBackLink {
-		$container = $this->createMock(originalClassName: ContainerInterface::class);
+		$container = $this->createMock(type: ContainerInterface::class);
 		$container->method('get')->with('OCA\\Deck\\Service\\CardService')->willReturn($this->cardService);
 
 		return new DeckCardBackLink(
-			deck: new DeckPlatform(userManager: $this->createMock(originalClassName: IUserManager::class), container: $container),
+			deck: new DeckPlatform(userManager: $this->createMock(type: IUserManager::class), container: $container),
 			runtime: new LinkServiceRuntime(
-				appManager: $this->createMock(originalClassName: IAppManager::class),
-				userSession: $this->createMock(originalClassName: IUserSession::class),
+				appManager: $this->createMock(type: IAppManager::class),
+				userSession: $this->createMock(type: IUserSession::class),
 				logger: $this->logger
 			)
 		);

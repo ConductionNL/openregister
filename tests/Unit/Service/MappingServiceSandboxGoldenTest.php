@@ -205,6 +205,63 @@ class MappingServiceSandboxGoldenTest extends TestCase {
 		$this->assertContains('contributed', $this->policyList($policy, 'allowedFunctions'));
 	}
 
+	/**
+	 * An app that registers `max` does not replace Twig's own `max`.
+	 *
+	 * The engine's names are reserved under the owner `openregister` before any
+	 * app contributes, so the app's function is refused as a clash and the
+	 * mapping still computes a maximum.
+	 *
+	 * @spec openspec/specs/flow-mapping/spec.md#scenario-an-app-cannot-replace-a-built-in-function
+	 *
+	 * @return void
+	 */
+	public function testAnAppCannotReplaceTheBuiltInMax(): void {
+		$clashes = null;
+		$events  = $this->createMock(IEventDispatcher::class);
+		$events->method('dispatchTyped')->willReturnCallback(
+			static function (RegisterMappingFunctionsEvent $event) use (&$clashes): void {
+				$event->registerFunction(new TwigFunction('max', static fn (): string => 'hijacked'), 'someapp');
+				$clashes = $event->getClashes();
+			}
+		);
+		$logger = $this->createMock(LoggerInterface::class);
+		$logger->expects($this->once())->method('warning')->with(
+			$this->logicalAnd($this->stringContains('"max"'), $this->stringContains('openregister, someapp')),
+			$this->anything()
+		);
+
+		$service = $this->service($events, null, $logger);
+
+		$this->assertSame('5', $this->render($service, '{{ max(1, 5) }}'));
+		$this->assertSame(['max' => ['openregister', 'someapp']], $clashes);
+	}
+
+	/**
+	 * @spec openspec/specs/flow-mapping/spec.md#scenario-two-apps-register-the-same-name
+	 */
+	public function testTwoAppsRegisteringOneNameKeepTheFirstAndAWarningNamesBoth(): void {
+		$clashes = null;
+		$events  = $this->createMock(IEventDispatcher::class);
+		$events->method('dispatchTyped')->willReturnCallback(
+			static function (RegisterMappingFunctionsEvent $event) use (&$clashes): void {
+				$event->registerFunction(new TwigFunction('twice', static fn (): string => 'first'), 'first');
+				$event->registerFunction(new TwigFunction('twice', static fn (): string => 'second'), 'second');
+				$clashes = $event->getClashes();
+			}
+		);
+		$logger = $this->createMock(LoggerInterface::class);
+		$logger->expects($this->once())->method('warning')->with(
+			$this->logicalAnd($this->stringContains('"twice"'), $this->stringContains('first, second')),
+			$this->anything()
+		);
+
+		$service = $this->service($events, null, $logger);
+
+		$this->assertSame('first', $this->render($service, '{{ twice() }}'));
+		$this->assertSame(['twice' => ['first', 'second']], $clashes);
+	}
+
 	public function testConstructionDispatchesNothing(): void {
 		// A contributor that resolves services depending on MappingService (integriq) recursed
 		// forever when the event fired from the constructor; it fires on first render instead.

@@ -596,11 +596,9 @@ return \OCA\OpenRegister\Middleware\Support\ApiPathAliases::withVersionedPaths([
         ['name' => 'verwerkingsactiviteiten#update',         'url' => '/api/avg/processing-activities/{id}',   'verb' => 'PUT',    'requirements' => ['id' => '[^/]+']],
         ['name' => 'verwerkingsactiviteiten#destroy',        'url' => '/api/avg/processing-activities/{id}',   'verb' => 'DELETE', 'requirements' => ['id' => '[^/]+']],
         ['name' => 'verwerkingsactiviteiten#accountability', 'url' => '/api/avg/accountability',               'verb' => 'GET'],
-        // Doelbinding: the administered purposes a read may be made under, and
-        // the count of entries per purpose. `report` is registered ABOVE
-        // `show` so the literal segment wins over the {id} placeholder.
+        // Doelbinding: the administered purposes a read may be made under. The
+        // count of entries per purpose is the `processing-purpose-report` report template.
         ['name' => 'processingPurpose#index',   'url' => '/api/avg/purposes',        'verb' => 'GET'],
-        ['name' => 'processingPurpose#report',  'url' => '/api/avg/purposes/report', 'verb' => 'GET'],
         ['name' => 'processingPurpose#show',    'url' => '/api/avg/purposes/{id}',   'verb' => 'GET',    'requirements' => ['id' => '[^/]+']],
         ['name' => 'processingPurpose#create',  'url' => '/api/avg/purposes',        'verb' => 'POST'],
         ['name' => 'processingPurpose#update',  'url' => '/api/avg/purposes/{id}',   'verb' => 'PUT',    'requirements' => ['id' => '[^/]+']],
@@ -2285,14 +2283,9 @@ return \OCA\OpenRegister\Middleware\Support\ApiPathAliases::withVersionedPaths([
 		//
 		// Distinct action name (`ui#objectDetail`) so OC's `OC\Route\Router`
 		// duplicate-route-name guard does not drop one of the two `/objects*`
-		// declarations — same pattern as `ui#integrationsView` below. See
+		// declarations — same pattern as the other UI routes. See
 		// ConductionNL/openregister#1962.
 		['name' => 'ui#objectDetail', 'url' => '/objects/{register}/{schema}/{id}', 'verb' => 'GET', 'requirements' => ['register' => '[^/]+', 'schema' => '[^/]+', 'id' => '[^/]+']],
-		// Standalone integrations view (per-leaf screenshot harness target).
-		// Bypasses ObjectDetails; Vue Router resolves to IntegrationsView.vue.
-		// Has its own action `ui#integrationsView` so the duplicate-route-name
-		// guard in OC's Router doesn't reject it.
-		['name' => 'ui#integrationsView', 'url' => '/integrations/{register}/{schema}/{objectId}', 'verb' => 'GET', 'requirements' => ['register' => '[^/]+', 'schema' => '[^/]+', 'objectId' => '[^/]+']],
 		['name' => 'ui#tables', 'url' => '/tables', 'verb' => 'GET'],
 		['name' => 'ui#configurations', 'url' => '/configurations', 'verb' => 'GET'],
 		['name' => 'ui#deleted', 'url' => '/deleted', 'verb' => 'GET'],
