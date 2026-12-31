@@ -73,8 +73,8 @@ Depends on: F.
 
 Depends on: A, B, F (for `WHERE` evaluation).
 
-- [ ] H.1 Verify the CSRF posture for app-password Basic auth on supported Nextcloud versions; decide route form (design 10.1) (REQ-SPU-001). 1 pt
-- [ ] H.2 Graph-to-object mapping: subject classification, predicate to property, term to JSON type, skolem and blank nodes to nested objects, JSON patch per subject (REQ-SPU-002). 3 pt
+- [x] H.1 Verify the CSRF posture for app-password Basic auth on supported Nextcloud versions; decide route form (design 10.1) (REQ-SPU-001). 1 pt
+- [x] H.2 Graph-to-object mapping: subject classification, predicate to property, term to JSON type, skolem and blank nodes to nested objects, JSON patch per subject (REQ-SPU-002). 3 pt
 - [ ] H.3 `INSERT DATA`, `DELETE DATA`, `DELETE/INSERT WHERE` through `ObjectService::saveObject` and `deleteObject`, one transaction per request, outcome body, refusal codes of design 5.3, 500-object cap (REQ-SPU-003, REQ-SPU-004, REQ-SPU-005). 3 pt
 - [ ] H.4 W3C SPARQL 1.1 Update tests that fit the mapping, refusal tests, SHACL rollback test. 1 pt
 
