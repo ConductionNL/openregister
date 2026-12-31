@@ -465,7 +465,8 @@ final class ReportMetricExpression {
 	private static function aggregateOf(string $name): string {
 		return self::AGGREGATES[strtoupper($name)] ?? throw new InvalidArgumentException(
 			sprintf(
-				'Unknown function "%s" in the metric expression; use one of %s, DATEDIFF, DATEDIFF_WORKDAYS, SUMPRODUCT, SUMEXPR, ANNUALISE, MEDIAN, P<n>, WITHIN, GROUPS',
+				'Unknown function "%s" in the metric expression; use one of %s, '
+				.'DATEDIFF, DATEDIFF_WORKDAYS, SUMPRODUCT, SUMEXPR, ANNUALISE, MEDIAN, P<n>, WITHIN, GROUPS',
 				$name,
 				implode(', ', array_keys(self::AGGREGATES))
 			)
