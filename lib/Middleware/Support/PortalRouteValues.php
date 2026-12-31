@@ -39,7 +39,7 @@ use Throwable;
 /**
  * The schema, sent values and stored object of a portal request on an objects route.
  *
- * @spec openspec/changes/a-property-says-what-the-portal-may-do-with-it/specs/schema-property-exploration/spec.md#requirement-a-property-declares-what-the-portal-may-do-with-it
+ * @spec openspec/specs/schema-property-exploration/spec.md#requirement-a-property-declares-what-the-portal-may-do-with-it
  */
 class PortalRouteValues {
 
@@ -69,7 +69,7 @@ class PortalRouteValues {
 	 *
 	 * @return ObjectOperationsInterface The object service, reading through RBAC.
 	 *
-	 * @spec openspec/changes/a-property-says-what-the-portal-may-do-with-it/specs/schema-property-exploration/spec.md#requirement-a-property-declares-what-the-portal-may-do-with-it
+	 * @spec openspec/specs/schema-property-exploration/spec.md#requirement-a-property-declares-what-the-portal-may-do-with-it
 	 */
 	private function objects(): ObjectOperationsInterface {
 		return $this->container->get(ObjectOperationsInterface::class);
@@ -117,7 +117,7 @@ class PortalRouteValues {
 	 *
 	 * @return array<string, mixed>|null The stored values.
 	 *
-	 * @spec openspec/changes/a-property-says-what-the-portal-may-do-with-it/specs/schema-property-exploration/spec.md#requirement-a-property-declares-what-the-portal-may-do-with-it
+	 * @spec openspec/specs/schema-property-exploration/spec.md#requirement-a-property-declares-what-the-portal-may-do-with-it
 	 */
 	public function stored(string $methodName): ?array {
 		$id = $this->storedId(methodName: $methodName);

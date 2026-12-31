@@ -34,10 +34,10 @@ use Psr\Container\ContainerInterface;
  * Boots Nextcloud for one lean objects read without `OC::init()`.
  *
  * `OC::init()` registers every enabled app, starts a PHP session, runs the server checks and sets up hooks a
- * stateless consumer read never uses. This class loads Nextcloud's `OC` class without running `init()` (from a
- * copy of `lib/base.php` without its last line), then runs only: PHP settings, the autoloaders, the server
- * container, the error handlers, the registration of core, OpenRegister and the authentication apps, an
- * in-memory session, and the user and group backends. What it skips and why is in ADR-015.
+ * stateless consumer read never uses. {@see LeanBaseCopy} loads Nextcloud's `OC` class without running
+ * `init()`; this class then runs only: PHP settings, the autoloaders, the server container, the error
+ * handlers, the registration of core, OpenRegister and the authentication apps, an in-memory session, and
+ * the user and group backends. What it skips and why is in ADR-015.
  *
  * Everything that cannot be decided before the boot is checked after it; when one of those checks fails,
  * {@see self::completeAndHandle()} runs the rest of `OC::init()` and hands the request to
@@ -65,94 +65,6 @@ final class LeanBoot {
 	 * @var array<string, true>
 	 */
 	private static array $done = [];
-
-	/**
-	 * The source of `lib/base.php` without its last `OC::init();`.
-	 *
-	 * @param string $source The source of `lib/base.php`, {@see LeanPreflight::strippable()}.
-	 *
-	 * @return string The source that declares `OC` and runs nothing.
-	 *
-	 * @spec openspec/architecture/adr-015-lean-api-entry-point.md
-	 */
-	public static function strip(string $source): string {
-		$trimmed = rtrim($source);
-		return substr($trimmed, 0, (strlen($trimmed) - strlen(LeanPreflight::INIT_CALL))) . "\n";
-	}//end strip()
-
-	/**
-	 * Load the `OC` class from a stripped copy of `lib/base.php`, cached in the data directory.
-	 *
-	 * @param string               $root    The Nextcloud root.
-	 * @param array<string, mixed> $request The preflight request ({@see LeanPreflight::reason()}): `config`
-	 *                                      for the data directory, `baseSource` for the source.
-	 *
-	 * @return bool False when the copy cannot be written; `OC` is then not loaded and the caller boots normally.
-	 *
-	 * @spec openspec/architecture/adr-015-lean-api-entry-point.md
-	 */
-	public static function loadOcClass(string $root, array $request): bool {
-		$source  = (string)($request['baseSource'] ?? '');
-		$dataDir = (string)(($request['config'] ?? [])['datadirectory'] ?? ($root . '/data'));
-		$file    = rtrim($dataDir, '/') . '/openregister_lean/base-' . sha1($root . "\0" . $source) . '.php';
-		if (is_file($file) === false && self::writeCopy(file: $file, content: self::relocate(root: $root, source: $source)) === false) {
-			return false;
-		}
-
-		require_once $file;
-		return true;
-	}//end loadOcClass()
-
-	/**
-	 * The stripped `base.php` with `__DIR__` and its relative includes pointing at the real `lib/`.
-	 *
-	 * @param string $root   The Nextcloud root.
-	 * @param string $source The source of `lib/base.php`.
-	 *
-	 * @return string The source to store.
-	 */
-	private static function relocate(string $root, string $source): string {
-		$stripped = str_replace('__DIR__', var_export($root . '/lib', true), self::strip(source: $source));
-		return (string)preg_replace(
-			'/\\b((?:require|include)(?:_once)?)\\s+\'(?!\\/)([^\']+)\';/',
-			'$1 ' . var_export($root . '/lib/', true) . " . '$2';",
-			$stripped
-		);
-	}//end relocate()
-
-	/**
-	 * Write the copy atomically, only into a directory that is (or can be made) writable.
-	 *
-	 * @param string $file    The target file.
-	 * @param string $content The content.
-	 *
-	 * @return bool True when the file is in place.
-	 *
-	 * @spec openspec/architecture/adr-015-lean-api-entry-point.md
-	 */
-	public static function writeCopy(string $file, string $content): bool {
-		if (self::writableDirectory(dir: dirname($file)) === false) {
-			return false;
-		}
-
-		$tmp = $file . '.' . bin2hex(random_bytes(4));
-		return file_put_contents($tmp, $content) !== false && rename($tmp, $file) === true;
-	}//end writeCopy()
-
-	/**
-	 * Whether the directory exists and is writable, creating it when its parent is writable.
-	 *
-	 * @param string $dir The directory.
-	 *
-	 * @return bool True when files can be written there.
-	 */
-	private static function writableDirectory(string $dir): bool {
-		if (is_dir($dir) === false && is_writable(dirname($dir)) === true) {
-			mkdir($dir, 0750, true);
-		}
-
-		return is_dir($dir) === true && is_writable($dir) === true;
-	}//end writableDirectory()
 
 	/**
 	 * Boot: everything of `OC::init()` a stateless objects read needs before any app is registered.
@@ -481,13 +393,27 @@ final class LeanBoot {
 			self::runController(route: $route);
 		} catch (\Throwable $exception) {
 			// The same last resort as Nextcloud's index.php: log and answer 500 without leaking the exception.
-			self::container()->get(\Psr\Log\LoggerInterface::class)->error(
-				$exception->getMessage(),
-				['app' => 'openregister', 'exception' => $exception]
-			);
+			self::logException(container: self::container(), exception: $exception);
 			http_response_code(500);
 		}
 	}//end dispatch()
+
+	/**
+	 * Log an exception the lean path could not answer, through the container's logger.
+	 *
+	 * @param ContainerInterface $container The server container.
+	 * @param \Throwable         $exception The exception, logged with its message and as context.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/architecture/adr-015-lean-api-entry-point.md
+	 */
+	public static function logException(ContainerInterface $container, \Throwable $exception): void {
+		$container->get(\Psr\Log\LoggerInterface::class)->error(
+			$exception->getMessage(),
+			['app' => 'openregister', 'exception' => $exception]
+		);
+	}//end logException()
 
 	/**
 	 * The controller action through `App::main`, with the request's decoding error raised first.

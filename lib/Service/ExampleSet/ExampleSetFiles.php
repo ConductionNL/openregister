@@ -304,7 +304,7 @@ class ExampleSetFiles {
 		);
 
 		$kept = new AttachedFile(id: (string) $added->getId(), name: basename($file->path));
-		$this->assertKept(added: $kept, objectId: $run->objectId, size: strlen($content));
+		$this->assertKept(added: $kept, sent: [$run->objectId, strlen($content)]);
 
 		return ['id' => (string) $added->getId(), 'name' => basename($file->path), 'shared' => $file->share];
 	}//end add()
@@ -317,9 +317,8 @@ class ExampleSetFiles {
 	 * read-back that cannot run proves nothing either way and is not a refusal; nor is an id that cannot be
 	 * found while the object's folder still lists the file by its name (getFileById answers null on any error).
 	 *
-	 * @param AttachedFile $added    The id the write returned and the file's name.
-	 * @param string       $objectId The object's id.
-	 * @param int          $size     The number of bytes that were sent.
+	 * @param AttachedFile             $added The id the write returned and the file's name.
+	 * @param array{0: string, 1: int} $sent  The object's id and the number of bytes that were sent.
 	 *
 	 * @return void
 	 *
@@ -327,7 +326,8 @@ class ExampleSetFiles {
 	 *
 	 * @spec openspec/specs/example-sets/spec.md#requirement-an-object-of-a-set-may-carry-files-from-its-fragment-req-exs-013
 	 */
-	private function assertKept(AttachedFile $added, string $objectId, int $size): void {
+	private function assertKept(AttachedFile $added, array $sent): void {
+		[$objectId, $size] = $sent;
 		try {
 			$stored = $this->fileReader()->getFileById(fileId: (int) $added->id);
 		} catch (Throwable) {

@@ -29,11 +29,10 @@ namespace OCA\OpenRegister\Tests\Unit\Service\Schema;
 // phpcs:disable CustomSniffs.Functions.NamedParameters.RequireNamedParameters -- PHPUnit positional assertions.
 
 use OCA\OpenRegister\Service\Schema\PropertyConversionService;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 
-/**
- * @covers \OCA\OpenRegister\Service\Schema\PropertyConversionService
- */
+#[CoversClass(\OCA\OpenRegister\Service\Schema\PropertyConversionService::class)]
 class PropertyConversionPreviewSamplesTest extends TestCase {
 
 	public function testRejectionsAreCountedInFullButSampledUpToTheCap(): void {

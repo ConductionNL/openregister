@@ -27,8 +27,8 @@ use OCA\OpenRegister\Db\Source;
 use OCA\OpenRegister\Service\Sync\RestApiSourceFetcher;
 use OCP\Security\ICrypto;
 use PHPUnit\Framework\Attributes\CoversClass;
-use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\Attributes\UsesClass;
+use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 

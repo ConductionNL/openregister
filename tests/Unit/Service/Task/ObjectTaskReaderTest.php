@@ -39,7 +39,6 @@ use PHPUnit\Framework\TestCase;
  * The published read: a delegated decision, a direct one, an open step, and no tasks.
  */
 #[CoversClass(\OCA\OpenRegister\Service\Task\ObjectTaskReader::class)]
-#[CoversClass(\OCA\OpenRegister\Contract\ObjectTaskRecord::class)]
 #[UsesClass(\OCA\OpenRegister\Db\Task::class)]
 class ObjectTaskReaderTest extends TestCase {
 

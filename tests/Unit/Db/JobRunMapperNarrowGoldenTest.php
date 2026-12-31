@@ -26,15 +26,16 @@ use OCP\DB\QueryBuilder\IFunctionBuilder;
 use OCP\DB\QueryBuilder\IQueryBuilder;
 use OCP\DB\QueryBuilder\IQueryFunction;
 use OCP\IDBConnection;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 
 /**
  * Pins the SQL calls and the bound parameters of the run-log reads.
- *
- * @covers \OCA\OpenRegister\Db\JobRunMapper
- * @uses \OCA\OpenRegister\Db\JobRunFilter
- * @uses \OCA\OpenRegister\Kernel\Contracts\ListQuery
  */
+#[CoversClass(\OCA\OpenRegister\Db\JobRunMapper::class)]
+#[UsesClass(\OCA\OpenRegister\Db\JobRunFilter::class)]
+#[UsesClass(\OCA\OpenRegister\Kernel\Contracts\ListQuery::class)]
 final class JobRunMapperNarrowGoldenTest extends TestCase {
 
 	/**

@@ -29,6 +29,7 @@ use OCA\OpenRegister\Service\Flow\FlowNodeRegistryInterface;
 use OCA\OpenRegister\Service\Flow\IFlowNode;
 use OCA\OpenRegister\Service\Flow\IFlowNodeConfigForm;
 use OCA\OpenRegister\Service\Flow\IFlowNodeConfigKeys;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
@@ -36,9 +37,8 @@ use Psr\Log\LoggerInterface;
 /**
  * Only the keys a node declares (its config keys, else its config form) are
  * taken from the caller; a node that declares none takes nothing.
- *
- * @covers \OCA\OpenRegister\Service\Flow\FlowNodeCallerConfig
  */
+#[CoversClass(\OCA\OpenRegister\Service\Flow\FlowNodeCallerConfig::class)]
 final class FlowNodeCallerConfigTest extends TestCase {
 
 	/**

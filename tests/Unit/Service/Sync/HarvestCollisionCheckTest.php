@@ -35,6 +35,10 @@ use PHPUnit\Framework\TestCase;
 #[UsesClass(\OCA\OpenRegister\Service\Sync\HarvestedRecord::class)]
 #[UsesClass(\OCA\OpenRegister\Service\Sync\HarvestImportServices::class)]
 #[UsesClass(\OCA\OpenRegister\Db\ObjectEntity::class)]
+#[UsesClass(\OCA\OpenRegister\Db\Source::class)]
+#[UsesClass(\OCA\OpenRegister\Db\SyncRecord::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Dmn\DecisionTableEvaluator::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Sync\SyncConflictResolver::class)]
 final class HarvestCollisionCheckTest extends TestCase {
 
 	/**

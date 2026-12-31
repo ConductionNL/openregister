@@ -1,4 +1,4 @@
-/**
+/*!
  * Paging over a list its store fetches page by page.
  *
  * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>

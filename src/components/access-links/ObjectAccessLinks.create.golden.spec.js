@@ -1,4 +1,4 @@
-/**
+/*!
  * Golden record of creating an access link from the object panel: what is
  * minted, what the form keeps, and what a refused or impossible create does.
  * The expiry is compared as a local date, so the record does not depend on
@@ -8,6 +8,7 @@
  * @license EUPL-1.2
  * @copyright 2026 Conduction B.V.
  */
+
 import axios from '@nextcloud/axios'
 import SubjectAccessLinks from './SubjectAccessLinks.vue'
 import { mintPayload } from '../../services/accessLinks.js'

@@ -28,13 +28,13 @@ namespace OCA\OpenRegister\Tests\Unit\Service\Rules;
 use OCA\OpenRegister\Service\Rules\RuleDescriptor;
 use OCA\OpenRegister\Service\Rules\RuleDescriptorJson;
 use OCA\OpenRegister\Service\Rules\RuleVocabulary;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 
-/**
- * @covers \OCA\OpenRegister\Service\Rules\RuleDescriptorJson
- * @uses   \OCA\OpenRegister\Service\Rules\RuleDescriptor
- * @uses   \OCA\OpenRegister\Service\Rules\RuleVocabulary
- */
+#[CoversClass(\OCA\OpenRegister\Service\Rules\RuleDescriptorJson::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Rules\RuleDescriptor::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Rules\RuleVocabulary::class)]
 class RuleDescriptorJsonTest extends TestCase {
 
 	/**

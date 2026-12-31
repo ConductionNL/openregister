@@ -23,13 +23,13 @@ namespace OCA\OpenRegister\Tests\Unit\Db\MagicMapper;
 use Exception;
 use OCA\OpenRegister\Db\MagicMapper\MagicTableAlreadyExists;
 use PDOException;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 
-/**
- * @covers \OCA\OpenRegister\Db\MagicMapper\MagicTableAlreadyExists
- * @uses \OCA\OpenRegister\Exception\DatabaseErrorChain
- * @uses \OCA\OpenRegister\AppInfo\ClassAliasMap
- */
+#[CoversClass(\OCA\OpenRegister\Db\MagicMapper\MagicTableAlreadyExists::class)]
+#[UsesClass(\OCA\OpenRegister\Exception\DatabaseErrorChain::class)]
+#[UsesClass(\OCA\OpenRegister\AppInfo\ClassAliasMap::class)]
 final class MagicTableAlreadyExistsTest extends TestCase {
 
 	/**

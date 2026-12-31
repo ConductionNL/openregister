@@ -42,8 +42,6 @@ use Psr\Log\LoggerInterface;
  * dangerous at the same time: a `_watching=true` that resolves to "no
  * restriction" returns the WHOLE register while the caller reads it as "the
  * cases I follow". So every assertion here is about what is EXCLUDED.
- *
- * @coversDefaultClass \OCA\OpenRegister\Service\Object\SearchQueryHandler
  */
 class SearchQueryHandlerWatchingLensTest extends TestCase {
 

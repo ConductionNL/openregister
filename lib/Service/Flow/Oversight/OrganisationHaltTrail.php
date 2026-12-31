@@ -15,7 +15,7 @@
  *
  * @link https://OpenRegister.app
  *
- * @spec openspec/changes/organisation-capability-halt/specs/flow-engine/spec.md
+ * @spec openspec/specs/flow-engine/spec.md
  */
 
 declare(strict_types=1);
@@ -33,7 +33,7 @@ use Symfony\Component\Uid\Uuid;
 /**
  * The history of organisation halts: who engaged or released which one, and when.
  *
- * @spec openspec/changes/organisation-capability-halt/specs/flow-engine/spec.md
+ * @spec openspec/specs/flow-engine/spec.md
  */
 final class OrganisationHaltTrail {
 	/**
@@ -42,7 +42,7 @@ final class OrganisationHaltTrail {
 	 * @param AuditEntryWriterInterface $audit   Where the history goes.
 	 * @param IUserSession              $session Who is acting.
 	 *
-	 * @spec openspec/changes/organisation-capability-halt/specs/flow-engine/spec.md
+	 * @spec openspec/specs/flow-engine/spec.md
 	 */
 	public function __construct(
 		private readonly AuditEntryWriterInterface $audit,
@@ -58,7 +58,7 @@ final class OrganisationHaltTrail {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/organisation-capability-halt/specs/flow-engine/spec.md
+	 * @spec openspec/specs/flow-engine/spec.md
 	 */
 	public function record(string $action, array $changed): void {
 		$user = $this->session->getUser();

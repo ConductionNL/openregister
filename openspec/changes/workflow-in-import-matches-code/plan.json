@@ -1,0 +1,10 @@
+{
+  "change": "workflow-in-import-matches-code",
+  "project": "openregister",
+  "repo": "ConductionNL/openregister",
+  "base_branch": "main",
+  "tracking_issue": 17983,
+  "feature_branch": "feature/17983/workflow-in-import-matches-code",
+  "created": "2026-12-28",
+  "tasks": [{"id": 1, "title": "Rewrite the workflow-in-import spec to what the import does and link its scenarios", "status": "done"}]
+}

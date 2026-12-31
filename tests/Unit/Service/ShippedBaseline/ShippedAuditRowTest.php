@@ -20,11 +20,10 @@ namespace OCA\OpenRegister\Tests\Unit\Service\ShippedBaseline;
 use DateTime;
 use OCA\OpenRegister\Service\ShippedBaseline\ShippedAuditRow;
 use OCP\IUser;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 
-/**
- * @covers \OCA\OpenRegister\Service\ShippedBaseline\ShippedAuditRow
- */
+#[CoversClass(\OCA\OpenRegister\Service\ShippedBaseline\ShippedAuditRow::class)]
 class ShippedAuditRowTest extends TestCase
 {
     public function testARowBySignedInUserCarriesTheirIdAndName(): void
@@ -33,7 +32,7 @@ class ShippedAuditRowTest extends TestCase
         $user->method('getUID')->willReturn('alice');
         $user->method('getDisplayName')->willReturn('Alice A.');
 
-        $row = ShippedAuditRow::of(action: 'shipped.decided', changed: ['path' => 'a.b'], user: $user);
+        $row = (new ShippedAuditRow(user: $user))->of(action: 'shipped.decided', changed: ['path' => 'a.b']);
 
         $this->assertSame('shipped.decided', $row->getAction());
         $this->assertSame('alice', $row->getUser());
@@ -45,7 +44,7 @@ class ShippedAuditRowTest extends TestCase
 
     public function testARowWithoutUserIsTheSystems(): void
     {
-        $row = ShippedAuditRow::of(action: 'shipped.recorded', changed: [], user: null);
+        $row = (new ShippedAuditRow(user: null))->of(action: 'shipped.recorded', changed: []);
 
         $this->assertSame('system', $row->getUser());
         $this->assertSame('System', $row->getUserName());
@@ -53,8 +52,8 @@ class ShippedAuditRowTest extends TestCase
 
     public function testEveryRowGetsItsOwnUuid(): void
     {
-        $a = ShippedAuditRow::of(action: 'x', changed: [], user: null);
-        $b = ShippedAuditRow::of(action: 'x', changed: [], user: null);
+        $a = (new ShippedAuditRow(user: null))->of(action: 'x', changed: []);
+        $b = (new ShippedAuditRow(user: null))->of(action: 'x', changed: []);
 
         $this->assertNotSame($a->getUuid(), $b->getUuid());
     }
