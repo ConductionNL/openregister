@@ -30,13 +30,13 @@ use OCA\OpenRegister\Db\Schema;
 use OCP\DB\IPreparedStatement;
 use OCP\DB\IResult;
 use OCP\IDBConnection;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 use RuntimeException;
 
 /**
- * @covers \OCA\OpenRegister\Db\MagicMapper\MagicIndexDropper
  * @uses   \OCA\OpenRegister\Db\MagicMapper\MagicColumnNameTrait
  * @uses   \OCA\OpenRegister\Db\MagicMapper\MagicIndexDeclarations
  * @uses   \OCA\OpenRegister\Db\MagicMapper\MagicPgTrgmProbe
@@ -49,6 +49,7 @@ use RuntimeException;
  *
  * @spec openspec/specs/magic-table-columns/spec.md
  */
+#[CoversClass(\OCA\OpenRegister\Db\MagicMapper\MagicIndexDropper::class)]
 class MagicIndexDropperTest extends TestCase {
 
 	/**

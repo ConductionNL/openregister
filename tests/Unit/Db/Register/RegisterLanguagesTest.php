@@ -24,13 +24,13 @@ namespace OCA\OpenRegister\Tests\Unit\Db\Register;
 // phpcs:disable PEAR.Commenting.FunctionComment.Missing -- arrange/act/assert PHPUnit conventions.
 
 use OCA\OpenRegister\Db\Register\RegisterLanguages;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 
 /**
  * A register's first language is its default; a register that names none speaks Dutch only.
- *
- * @covers \OCA\OpenRegister\Db\Register\RegisterLanguages
  */
+#[CoversClass(\OCA\OpenRegister\Db\Register\RegisterLanguages::class)]
 class RegisterLanguagesTest extends TestCase {
 
 	public function testTheFirstLanguageIsTheDefault(): void {

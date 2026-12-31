@@ -74,7 +74,7 @@ class ExportRunLogTest extends TestCase {
 	 * @return ContainerInterface
 	 */
 	private function container(object $recorder): ContainerInterface {
-		$container = $this->createStub(originalClassName: ContainerInterface::class);
+		$container = $this->createStub(type: ContainerInterface::class);
 		$container->method('get')->willReturn(value: $recorder);
 
 		return $container;
@@ -87,14 +87,14 @@ class ExportRunLogTest extends TestCase {
 	 */
 	public function testRecordsAnAdHocApiRunByTheActor(): void {
 		$seen = [];
-		$recorder = $this->createMock(originalClassName: ExportRunRecorder::class);
+		$recorder = $this->createMock(type: ExportRunRecorder::class);
 		$recorder->expects($this->once())->method('record')->willReturnCallback(
 			static function (ExportRunOrigin $origin, ExportRunContent $content, ExportRunFile $file, ?int $retentionSeconds) use (&$seen): ExportRun {
 				$seen = [$origin, $content, $file, $retentionSeconds];
 				return new ExportRun();
 			}
 		);
-		$logger = $this->createMock(originalClassName: LoggerInterface::class);
+		$logger = $this->createMock(type: LoggerInterface::class);
 		$logger->expects($this->never())->method('warning');
 
 		$log = new ExportRunLog(lookup: new ExportServiceLookup(container: $this->container(recorder: $recorder), logger: $logger));
@@ -113,7 +113,7 @@ class ExportRunLogTest extends TestCase {
 	 */
 	public function testForActorLeavesTheOriginalUntouched(): void {
 		$actors = [];
-		$recorder = $this->createMock(originalClassName: ExportRunRecorder::class);
+		$recorder = $this->createMock(type: ExportRunRecorder::class);
 		$recorder->method('record')->willReturnCallback(
 			static function (ExportRunOrigin $origin) use (&$actors): ExportRun {
 				$actors[] = $origin->actor;
@@ -122,7 +122,7 @@ class ExportRunLogTest extends TestCase {
 		);
 		$lookup = new ExportServiceLookup(
 			container: $this->container(recorder: $recorder),
-			logger: $this->createStub(originalClassName: LoggerInterface::class)
+			logger: $this->createStub(type: LoggerInterface::class)
 		);
 		$log = new ExportRunLog(lookup: $lookup);
 
@@ -138,10 +138,10 @@ class ExportRunLogTest extends TestCase {
 	 * @return void
 	 */
 	public function testAFailingRecorderIsLoggedNotThrown(): void {
-		$recorder = $this->createStub(originalClassName: ExportRunRecorder::class);
+		$recorder = $this->createStub(type: ExportRunRecorder::class);
 		$recorder->method('record')->willThrowException(exception: new RuntimeException(message: 'disk full'));
 		$warnings = [];
-		$logger = $this->createMock(originalClassName: LoggerInterface::class);
+		$logger = $this->createMock(type: LoggerInterface::class);
 		$logger->expects($this->once())->method('warning')->willReturnCallback(
 			static function (string $message, array $context) use (&$warnings): void {
 				$warnings[] = [$message, $context];
@@ -161,7 +161,7 @@ class ExportRunLogTest extends TestCase {
 	 * @return void
 	 */
 	public function testNoRecorderRecordsNothing(): void {
-		$logger = $this->createMock(originalClassName: LoggerInterface::class);
+		$logger = $this->createMock(type: LoggerInterface::class);
 		$logger->expects($this->never())->method('warning');
 
 		$log = new ExportRunLog(lookup: new ExportServiceLookup(container: $this->container(recorder: new stdClass()), logger: $logger));

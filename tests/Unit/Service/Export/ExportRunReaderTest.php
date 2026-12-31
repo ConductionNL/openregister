@@ -33,12 +33,12 @@ use OCP\Files\File;
 use OCP\Files\Folder;
 use OCP\Files\IRootFolder;
 use OCP\Files\NotPermittedException;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 
 /**
- * @covers \OCA\OpenRegister\Service\Export\ExportRunReader
  * @uses   \OCA\OpenRegister\Service\Export\ExportRunSweeper
  * @uses   \OCA\OpenRegister\Service\Export\ExportRunViewer
  * @uses   \OCA\OpenRegister\Db\ExportRun
@@ -46,6 +46,7 @@ use Psr\Log\LoggerInterface;
  *
  * @spec openspec/specs/data-import-export/spec.md
  */
+#[CoversClass(\OCA\OpenRegister\Service\Export\ExportRunReader::class)]
 final class ExportRunReaderTest extends TestCase {
 
 	private const NOW = '2026-12-26T12:00:00Z';

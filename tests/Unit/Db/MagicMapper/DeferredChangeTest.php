@@ -28,18 +28,19 @@ use OCA\OpenRegister\Db\ObjectEntity;
 use OCA\OpenRegister\Db\Register;
 use OCA\OpenRegister\Db\RegisterSchema;
 use OCA\OpenRegister\Db\Schema;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 
 /**
  * A deferred change becomes the background job's argument: the object, its register and schema ids, the action and
  * the snapshot to read it from.
  *
- * @covers \OCA\OpenRegister\Db\MagicMapper\DeferredChange
  * @uses \OCA\OpenRegister\Db\ObjectEntity
  * @uses \OCA\OpenRegister\Db\Register
  * @uses \OCA\OpenRegister\Db\RegisterSchema
  * @uses \OCA\OpenRegister\Db\Schema
  */
+#[CoversClass(\OCA\OpenRegister\Db\MagicMapper\DeferredChange::class)]
 class DeferredChangeTest extends TestCase {
 
 	public function testTheArgumentNamesTheObjectTableActionAndSnapshot(): void {

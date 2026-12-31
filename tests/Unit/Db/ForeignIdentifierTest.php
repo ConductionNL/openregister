@@ -25,13 +25,13 @@ namespace OCA\OpenRegister\Tests\Unit\Db;
 
 use DateTime;
 use OCA\OpenRegister\Db\ForeignIdentifier;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 
 /**
  * A foreign identifier serialises as issuer, value, the object it identifies and its creation time.
- *
- * @covers \OCA\OpenRegister\Db\ForeignIdentifier
  */
+#[CoversClass(\OCA\OpenRegister\Db\ForeignIdentifier::class)]
 class ForeignIdentifierTest extends TestCase {
 
 	public function testItSerialisesItsFieldsWithTheObjectUnderObject(): void {

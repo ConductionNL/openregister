@@ -23,15 +23,16 @@ namespace OCA\OpenRegister\Tests\Unit\Service\Flow;
 
 use OCA\OpenRegister\Service\Flow\FlowNodePreflight;
 use OCA\OpenRegister\Service\Flow\FlowPerArrivalMerges;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 
 /**
- * @covers \OCA\OpenRegister\Service\Flow\FlowPerArrivalMerges
  * @uses   \OCA\OpenRegister\Service\Flow\FlowGraph
  * @uses   \OCA\OpenRegister\Service\Flow\FlowMergeNodes
  *
  * @spec openspec/specs/flow-engine/spec.md
  */
+#[CoversClass(\OCA\OpenRegister\Service\Flow\FlowPerArrivalMerges::class)]
 class FlowPerArrivalMergesTest extends TestCase {
 
 	/**

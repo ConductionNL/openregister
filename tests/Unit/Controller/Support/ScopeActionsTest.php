@@ -31,14 +31,14 @@ use OCA\OpenRegister\Db\Schema;
 use OCA\OpenRegister\Service\Object\PermissionAsk;
 use OCA\OpenRegister\Service\Object\PermissionHandlerInterface;
 use OCA\OpenRegister\Service\Object\ProvenanceRequest;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 use RuntimeException;
 
 /**
  * The actions a caller holds on a schema, and the rule behind each answer.
- *
- * @covers \OCA\OpenRegister\Controller\Support\ScopeActions
  */
+#[CoversClass(\OCA\OpenRegister\Controller\Support\ScopeActions::class)]
 class ScopeActionsTest extends TestCase {
 	public function testAnAdministratorHoldsEveryActionWithoutAskingTheChain(): void {
 		$handler = $this->createMock(PermissionHandlerInterface::class);

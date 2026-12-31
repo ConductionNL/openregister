@@ -5203,6 +5203,7 @@ Service/ObjectRelationCleanupLinks.php,,Service,,,,,Integrations
 Service/ObjectRelationCleanupServiceInterface.php,,Service,,,,,Kernel
 Service/ObjectStreamingSaveInterface.php,,Service,,,,,Core
 Service/OpenProjectLinkServiceInterface.php,,Service,,,,,Integrations
+Service/OperationsConsoleFlowRuns.php,,Service,,,,,Processes
 Service/OperationsConsoleJobs.php,,Service,,,,,Processes
 Service/OperationsConsoleNotifications.php,,Service,,,,,Configuration
 Service/OperationsConsoleRules.php,,Service,,,,,Processes
@@ -7581,6 +7582,10 @@ Service/Credential/BrokerCallPath.php,,Service,,,,,Integrations
 Service/Credential/InjectableAdmission.php,,Service,,,,,Integrations
 Kernel/Contracts/Notifications/OutboundMessage.php,,Kernel,,,,,Notifications
 Kernel/Contracts/Notifications/MessageDispatcherInterface.php,,Kernel,,,,,Notifications
+Service/Shacl/Constraint/ConstraintInput.php,,Service,,,,,Core
+Service/Shacl/Constraint/ValueNodes.php,,Service,,,,,Core
+Service/Shacl/PathCompiler.php,,Service,,,,,Core
+Service/Shacl/PathWalker.php,,Service,,,,,Core
 Kernel/Contracts/Integrations/IntegrationCatalogueInterface.php,,Kernel,,,,,Integrations
 Kernel/Contracts/Core/PropertyRbacHandlerInterface.php,,Kernel,,,,,Core
 Files/Service/NoteObjectSweep.php,,Files,,,,,Files

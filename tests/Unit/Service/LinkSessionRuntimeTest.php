@@ -39,8 +39,8 @@ final class LinkSessionRuntimeTest extends TestCase {
 	 * @return void
 	 */
 	public function testItCarriesTheSessionAndTheLogger(): void {
-		$session = $this->createMock(originalClassName: IUserSession::class);
-		$logger  = $this->createMock(originalClassName: LoggerInterface::class);
+		$session = $this->createMock(type: IUserSession::class);
+		$logger  = $this->createMock(type: LoggerInterface::class);
 
 		$runtime = new LinkSessionRuntime(userSession: $session, logger: $logger);
 
@@ -55,11 +55,11 @@ final class LinkSessionRuntimeTest extends TestCase {
 	 */
 	public function testTheSessionCannotBeReplaced(): void {
 		$runtime = new LinkSessionRuntime(
-			userSession: $this->createMock(originalClassName: IUserSession::class),
-			logger: $this->createMock(originalClassName: LoggerInterface::class)
+			userSession: $this->createMock(type: IUserSession::class),
+			logger: $this->createMock(type: LoggerInterface::class)
 		);
 
 		$this->expectException(exception: Error::class);
-		$runtime->userSession = $this->createMock(originalClassName: IUserSession::class);
+		$runtime->userSession = $this->createMock(type: IUserSession::class);
 	}//end testTheSessionCannotBeReplaced()
 }//end class

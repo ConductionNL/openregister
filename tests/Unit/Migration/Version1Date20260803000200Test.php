@@ -12,6 +12,7 @@ use OCA\OpenRegister\Tests\Support\SchemaTableMockTrait;
 use OCP\DB\IResult;
 use OCP\DB\ISchemaWrapper;
 use OCP\DB\QueryBuilder\IExpressionBuilder;
+use OCP\DB\QueryBuilder\IParameter;
 use OCP\DB\QueryBuilder\IQueryBuilder;
 use OCP\IConfig;
 use OCP\IDBConnection;
@@ -426,9 +427,18 @@ class Version1Date20260803000200Test extends TestCase {
 
 		$qb = $this->createMock(IQueryBuilder::class);
 		$qb->method('expr')->willReturn($this->createMock(IExpressionBuilder::class));
-		$qb->method('createNamedParameter')->willReturnCallback(static function ($value) use ($state): string {
+		$qb->method('createNamedParameter')->willReturnCallback(static function ($value) use ($state): IParameter {
 			$state->params[] = $value;
-			return ':p' . (count($state->params) - 1);
+			$placeholder = ':p' . (count($state->params) - 1);
+
+			return new class($placeholder) implements IParameter {
+				public function __construct(private readonly string $placeholder) {
+				}
+
+				public function __toString(): string {
+					return $this->placeholder;
+				}
+			};
 		});
 		foreach (['select', 'where', 'setMaxResults'] as $method) {
 			$qb->method($method)->willReturnSelf();
@@ -446,7 +456,7 @@ class Version1Date20260803000200Test extends TestCase {
 		$qb->method('executeStatement')->willReturnCallback(function () use ($state): int {
 			$row = [];
 			foreach ($state->values as $column => $placeholder) {
-				$row[$column] = $state->params[(int) substr($placeholder, 2)];
+				$row[$column] = $state->params[(int) substr((string) $placeholder, 2)];
 			}
 
 			$this->inserted[] = $row;

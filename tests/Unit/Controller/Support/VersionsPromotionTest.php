@@ -46,14 +46,14 @@ use OCA\OpenRegister\Service\Object\DraftService;
 use OCA\OpenRegister\Service\Sharing\AccessLinkServiceInterface;
 use OCP\AppFramework\Http\JSONResponse;
 use OCP\IUserSession;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 
 /**
  * Promotes a draft onto its published object and answers every way that can end.
- *
- * @covers \OCA\OpenRegister\Controller\Support\VersionsPromotion
  */
+#[CoversClass(\OCA\OpenRegister\Controller\Support\VersionsPromotion::class)]
 class VersionsPromotionTest extends TestCase {
 	/**
 	 * @var DraftPromoter&MockObject The promoter double.

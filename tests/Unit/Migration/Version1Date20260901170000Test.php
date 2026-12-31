@@ -11,15 +11,15 @@ use OCA\OpenRegister\Migration\Version1Date20260901170000;
 use OCA\OpenRegister\Tests\Support\SchemaTableMockTrait;
 use OCP\DB\ISchemaWrapper;
 use OCP\Migration\IOutput;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 
 /**
  * The flow timer, fire and event tables are created when absent.
  *
- * @covers \OCA\OpenRegister\Migration\Version1Date20260901170000
- *
  * @spec openspec/changes/unit-test-coverage/tasks.md
  */
+#[CoversClass(\OCA\OpenRegister\Migration\Version1Date20260901170000::class)]
 class Version1Date20260901170000Test extends TestCase {
 	use SchemaTableMockTrait;
 

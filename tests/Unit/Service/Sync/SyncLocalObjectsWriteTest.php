@@ -38,6 +38,7 @@ use OCA\OpenRegister\Service\Sync\HarvestImportServices;
 use OCA\OpenRegister\Service\Sync\SyncConflictResolver;
 use OCA\OpenRegister\Service\Sync\SyncLocalObjects;
 use OCA\OpenRegister\Service\Sync\SyncObjectRights;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 
@@ -45,14 +46,14 @@ use PHPUnit\Framework\TestCase;
  * A harvested write saves the payload into the source's target, over the local object when there is one,
  * and answers the uuid of the object written.
  *
- * @covers \OCA\OpenRegister\Service\Sync\SyncLocalObjects
- * @covers \OCA\OpenRegister\Service\Sync\HarvestedWrite
  * @uses   \OCA\OpenRegister\Service\Sync\HarvestImportServices
  * @uses   \OCA\OpenRegister\Service\Sync\SyncObjectRights
  * @uses   \OCA\OpenRegister\Service\Sync\SyncConflictResolver
  * @uses   \OCA\OpenRegister\Db\Source
  * @uses   \OCA\OpenRegister\Db\ObjectEntity
  */
+#[CoversClass(\OCA\OpenRegister\Service\Sync\SyncLocalObjects::class)]
+#[CoversClass(\OCA\OpenRegister\Service\Sync\HarvestedWrite::class)]
 final class SyncLocalObjectsWriteTest extends TestCase {
 
 	/**

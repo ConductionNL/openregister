@@ -22,13 +22,13 @@ use OCA\OpenRegister\Db\FlowRunMapperInterface;
 use OCA\OpenRegister\Db\FlowStream;
 use OCA\OpenRegister\Db\FlowStreamMapperInterface;
 use OCA\OpenRegister\Service\Flow\FlowLocatorInterface;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 use RuntimeException;
 
 /**
- * @covers \OCA\OpenRegister\BackgroundJob\Support\FlowClaimReaper
  * @uses   \OCA\OpenRegister\BackgroundJob\Support\AbandonedFlowClaim
  * @uses   \OCA\OpenRegister\BackgroundJob\Support\CrashedSliceRecovery
  * @uses   \OCA\OpenRegister\BackgroundJob\Support\FlowReapRun
@@ -39,6 +39,7 @@ use RuntimeException;
  * @uses   \OCA\OpenRegister\Db\FlowRun
  * @uses   \OCA\OpenRegister\Db\FlowStream
  */
+#[CoversClass(\OCA\OpenRegister\BackgroundJob\Support\FlowClaimReaper::class)]
 final class FlowClaimReaperTest extends TestCase {
 
 	/** @var FlowRunMapperInterface&MockObject */

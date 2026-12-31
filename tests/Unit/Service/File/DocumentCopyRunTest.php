@@ -29,11 +29,10 @@ namespace OCA\OpenRegister\Tests\Unit\Service\File;
 use OCA\OpenRegister\Service\File\DocumentCopyRun;
 use OCA\OpenRegister\Service\File\DocumentMoveOutcome;
 use OCP\Files\Node;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 
-/**
- * @covers \OCA\OpenRegister\Service\File\DocumentCopyRun
- */
+#[CoversClass(\OCA\OpenRegister\Service\File\DocumentCopyRun::class)]
 class DocumentCopyRunTest extends TestCase
 {
     private function newRun(): DocumentCopyRun

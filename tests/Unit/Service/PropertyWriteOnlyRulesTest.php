@@ -27,15 +27,16 @@ use OCA\OpenRegister\Db\Schema;
 use OCA\OpenRegister\Service\PropertyWriteOnlyRules;
 use OCA\OpenRegister\Service\Rbac\OmittedWriteOnly;
 use OCA\OpenRegister\Service\Rbac\WriteOnlyPathWalker;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 use Psr\Log\NullLogger;
 
 /**
- * @covers \OCA\OpenRegister\Service\PropertyWriteOnlyRules
  * @uses   \OCA\OpenRegister\Service\Rbac\WriteOnlyPathWalker
  * @uses   \OCA\OpenRegister\Service\Rbac\OmittedWriteOnly
  */
+#[CoversClass(\OCA\OpenRegister\Service\PropertyWriteOnlyRules::class)]
 class PropertyWriteOnlyRulesTest extends TestCase {
 
 	/**

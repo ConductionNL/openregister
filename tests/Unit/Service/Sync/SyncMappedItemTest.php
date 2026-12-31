@@ -27,16 +27,17 @@ use OCA\OpenRegister\Service\Sync\ResolutionRefused;
 use OCA\OpenRegister\Service\Sync\SourceMapping;
 use OCA\OpenRegister\Service\Sync\SyncConflictResolver;
 use OCA\OpenRegister\Service\Sync\SyncMappedItem;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use RuntimeException;
 
 /**
- * @covers \OCA\OpenRegister\Service\Sync\SyncMappedItem
  * @uses \OCA\OpenRegister\Service\Sync\ConflictCase
  * @uses \OCA\OpenRegister\Service\Sync\HarvestImportServices
  * @uses \OCA\OpenRegister\Service\Sync\ResolutionRefused
  */
+#[CoversClass(\OCA\OpenRegister\Service\Sync\SyncMappedItem::class)]
 final class SyncMappedItemTest extends TestCase {
 
 	/**

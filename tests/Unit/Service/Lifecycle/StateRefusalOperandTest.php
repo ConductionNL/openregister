@@ -25,12 +25,11 @@ namespace OCA\OpenRegister\Tests\Unit\Service\Lifecycle;
 use OCA\OpenRegister\Service\Calculation\CalculationEvaluatorInterface;
 use OCA\OpenRegister\Service\Lifecycle\StateRefusalOperand;
 use OCA\OpenRegister\Service\Rules\ConditionDialect;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 
-/**
- * @covers \OCA\OpenRegister\Service\Lifecycle\StateRefusalOperand
- */
+#[CoversClass(\OCA\OpenRegister\Service\Lifecycle\StateRefusalOperand::class)]
 class StateRefusalOperandTest extends TestCase {
 
 	/**

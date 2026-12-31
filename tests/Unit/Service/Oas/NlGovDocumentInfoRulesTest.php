@@ -28,10 +28,10 @@ namespace OCA\OpenRegister\Tests\Unit\Service\Oas;
 use OCA\OpenRegister\Service\Oas\NlGovDocumentInfoRules;
 use OCA\OpenRegister\Service\Oas\NlGovFindings;
 use OCA\OpenRegister\Service\Oas\OasValidationReport;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 
 /**
- * @covers \OCA\OpenRegister\Service\Oas\NlGovDocumentInfoRules
  * @uses   \OCA\OpenRegister\Service\Oas\NlGovFindings
  * @uses   \OCA\OpenRegister\Service\Oas\NlGovRuleCatalogue
  * @uses   \OCA\OpenRegister\Service\Oas\OasValidationReport
@@ -39,6 +39,7 @@ use PHPUnit\Framework\TestCase;
  * @uses   \OCA\OpenRegister\Service\Oas\OasIssueLog
  * @uses   \OCA\OpenRegister\Formats\FormatFactory
  */
+#[CoversClass(\OCA\OpenRegister\Service\Oas\NlGovDocumentInfoRules::class)]
 class NlGovDocumentInfoRulesTest extends TestCase {
 
 	/**

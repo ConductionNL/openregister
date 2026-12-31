@@ -76,9 +76,8 @@ final class ShapeCompiler {
 				continue;
 			}
 
-			$properties = $shapes->all($shape->getUri(), '<'.self::SH.'property>');
-			$compiled[$shape->getUri()] = $this->shape(shapes: $shapes, shape: $shape, properties: $properties);
-			$pending = array_merge($pending, array_filter($properties, static fn ($node): bool => $node instanceof Resource));
+			$compiled[$shape->getUri()] = $this->shape(shapes: $shapes, shape: $shape);
+			$pending = array_merge($pending, $this->propertyShapes(shapes: $shapes, shape: $shape));
 		}
 
 		return ['shapes' => $compiled];
@@ -87,20 +86,19 @@ final class ShapeCompiler {
 	/**
 	 * One shape as an array.
 	 *
-	 * @param Graph                $shapes     The shapes graph.
-	 * @param Resource             $shape      The shape.
-	 * @param array<int, mixed>    $properties Its sh:property objects.
+	 * @param Graph    $shapes The shapes graph.
+	 * @param Resource $shape  The shape.
 	 *
 	 * @return array<string, mixed>
 	 */
-	private function shape(Graph $shapes, Resource $shape, array $properties): array {
+	private function shape(Graph $shapes, Resource $shape): array {
 		$path     = $shapes->get($shape->getUri(), '<'.self::SH.'path>');
 		$compiled = null;
 		if ($path instanceof Resource) {
 			$compiled = $this->paths->compile(shapes: $shapes, node: $path);
 		}
 
-		$nested = array_filter($properties, static fn ($node): bool => $node instanceof Resource);
+		$nested = $this->propertyShapes(shapes: $shapes, shape: $shape);
 
 		return [
 			'id'          => $shape->getUri(),
@@ -110,6 +108,21 @@ final class ShapeCompiler {
 			'properties'  => array_values(array_map(static fn (Resource $node): string => $node->getUri(), $nested)),
 		];
 	}//end shape()
+
+	/**
+	 * The `sh:property` objects of a shape that are nodes.
+	 *
+	 * @param Graph    $shapes The shapes graph.
+	 * @param Resource $shape  The shape.
+	 *
+	 * @return array<int, Resource>
+	 */
+	private function propertyShapes(Graph $shapes, Resource $shape): array {
+		return array_filter(
+			$shapes->all($shape->getUri(), '<'.self::SH.'property>'),
+			static fn ($node): bool => $node instanceof Resource
+		);
+	}//end propertyShapes()
 
 	/**
 	 * The shapes the graph declares by type, target or path.

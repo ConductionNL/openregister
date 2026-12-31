@@ -12,11 +12,10 @@ declare(strict_types=1);
 namespace OCA\OpenRegister\Tests\Unit\Service\Task;
 
 use OCA\OpenRegister\Service\Task\TaskVtodoFields;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 
-/**
- * @covers \OCA\OpenRegister\Service\Task\TaskVtodoFields
- */
+#[CoversClass(\OCA\OpenRegister\Service\Task\TaskVtodoFields::class)]
 final class TaskVtodoFieldsTest extends TestCase {
 
 	/**
