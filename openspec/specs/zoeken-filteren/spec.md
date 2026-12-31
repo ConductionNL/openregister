@@ -917,18 +917,18 @@ matching objects, bounded by the facet limit.
 - **WHEN** facets are requested for `_related[caseProperty][case][value]`
 - **THEN** the facet lists `A` with count 2 and `B` with count 1
 
-### Requirement: The search backend translates or falls back
+### Requirement: A related-schema block is answered by the database path
 
-With a search backend configured the `_related` block SHALL be translated to
-the backend's join query when the related schema is mirrored, and SHALL
-otherwise fall back to the database path for that request and name the path
-taken in the response.
+The `_related` block SHALL be answered by the database path (the magic tables),
+which is the only search path; there is no external search backend to translate
+it to and none to fall back from.
 
-#### Scenario: an unmirrored related schema falls back
+#### Scenario: a related block is answered by the database path
 
-- **GIVEN** a Solr backend and a related schema that is not mirrored
+- **GIVEN** a related schema holding rows for the cases
 - **WHEN** a query with a `_related` block on it runs
-- **THEN** the results come from the database path and the response names it
+- **THEN** the results come from the database path
+- @e2e exclude covered by tests/Unit/Service/Query/RelatedRowPropertyValueDatabaseTest.php::testACaseIsFoundByThePropertyRowValueAndNotByTextOrder (phpunit)
 
 ### Requirement: A boolean filter value filters like its string form
 
@@ -1146,11 +1146,13 @@ The system MUST support pagination through `_limit`, `_offset`, and `_page` para
 The search system MUST operate exclusively on the database (Magic-Tables) backend using SQL `ILIKE`/`pg_trgm` on PostgreSQL and the JSON path on MariaDB. There is no external search engine, no `SearchBackendInterface` and no `IndexService` facade. `MagicSearchHandler` and `MagicMapper` MUST own all search execution, indexing-free, querying the live dynamic tables. `GET /api/settings/search-backend` MUST stay available as a read-only report and MUST answer `{ active: "database", available: ["database"] }`; there is no endpoint to select another backend.
 
 #### Scenario: Database-backed search is the only path
+- @e2e exclude covered by tests/Unit/Db/MagicSearchDutchTest.php::testPostgresOrsTheStemmedArmOnTheUnionPath (phpunit; the full-text search compiles to an `ILIKE '%term%'` condition on the dynamic table) and tests/Unit/Service/Object/SearchPagingQueriesResponseTest.php::testTheResponseCountsThePagesAndEchoesTheWindow (phpunit; the answer carries `results`, `total`, `page` and `pages`); the response-time figure is a timing and is not asserted
 - **GIVEN** an OpenRegister instance (no external search engine can be configured)
 - **WHEN** the user performs a full-text search
 - **THEN** `MagicSearchHandler` MUST execute SQL queries with ILIKE patterns against the dynamic tables
 - **AND** results MUST be returned within acceptable response times for datasets under 100,000 objects
 - **AND** the response envelope MUST be `{ results, total, page, pages }`
+- @e2e exclude covered by tests/Unit/Db/MagicMapper/MagicSearchHandlerTest.php::testBuildSearchConditionSqlQuotesEveryStringPropertyOnPostgres and ::testASearchTermMatchesAStringPropertyCaseInsensitivelyOnBothPlatforms (phpunit; the search term becomes an ILIKE condition on each string column of the dynamic table) and tests/Unit/Service/Object/SearchPagingQueriesResponseTest.php::testTheResponseCountsThePagesAndEchoesTheWindow (phpunit; the envelope carries results, total, page and pages); the response time for under 100,000 objects is not asserted by a test
 
 #### Scenario: No object indexing step on save
 - **GIVEN** an object is created or updated via `ObjectService`
@@ -1185,6 +1187,7 @@ Matching terms in search results MUST be visually highlightable. The database ba
 The system MUST support Dutch language search capabilities. Stemming and stop-word analysis are not provided (they were Solr-only). The database backend MUST support case-insensitive matching for Dutch diacritics via PostgreSQL's `ILIKE` which handles UTF-8 natively.
 
 #### Scenario: Case-insensitive diacritics in database backend
+- @e2e exclude a query-building rule with no screen of its own (a search term matches a string property with ILIKE on PostgreSQL and LOWER() on both sides of LIKE on MariaDB); asserted by phpunit:Db\MagicMapper\MagicSearchHandlerTest::testASearchTermMatchesAStringPropertyCaseInsensitivelyOnBothPlatforms
 - **GIVEN** the database search backend
 - **AND** an object has location `Cafe de Flore` (without accent)
 - **WHEN** the user searches for `cafe`
@@ -1354,8 +1357,8 @@ condition. PHP callers SHALL pass the same tree through
 The list API SHALL answer 400 with the error and the path of the failing node
 when `_where` is not a valid group, a group is empty, a type is not `AND` or
 `OR`, a leaf names an undeclared or encrypted property, an operator is
-unknown, the tree is deeper than 5 groups or holds more than 200 leaves, or
-the schema's search backend does not support condition groups. It SHALL NOT
+unknown, or the tree is deeper than 5 groups or holds more than 200 leaves.
+It SHALL NOT
 return an empty list or an unfiltered list in those cases.
 
 #### Scenario: an unknown property
@@ -1363,12 +1366,6 @@ return an empty list or an unfiltered list in those cases.
 - **WHEN** a caller sends `_where` = AND(place eq Zuiddrecht, OR(branche eq horeca)) and the schema declares no `branche`
 - **THEN** the answer is 400 with path `$.children[1].children[0]`
 - @e2e exclude behaviour with no screen of its own, asserted by the unit test; asserted by phpunit:Db\MagicMapper\MagicSearchHandlerConditionGroupTest::testALeafTheSchemaCannotAnswerIsRefusedWithItsPathOnBothPaths and Middleware\ConditionGroupMiddlewareTest::testARefusedTreeAnswers400WithItsPath
-
-#### Scenario: a backend without support
-
-- **GIVEN** a schema searched through Solr
-- **WHEN** a caller sends any `_where`
-- **THEN** the answer is 400 saying the backend does not support condition groups
 
 ### Requirement: A property can ask for an index without being a facet
 

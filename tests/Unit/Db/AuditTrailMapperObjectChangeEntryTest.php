@@ -113,6 +113,31 @@ final class AuditTrailMapperObjectChangeEntryTest extends TestCase {
 	}//end testEveryChangeIsItsOwnRowNumberedInOrder()
 
 	/**
+	 * Every create, update and delete row names who acted, from where, on which object, with the diff and a moment.
+	 *
+	 * @spec openspec/specs/production-observability/spec.md#scenario-every-data-mutation-is-audit-logged
+	 *
+	 * @return void
+	 */
+	public function testEveryMutationRowCarriesTheActorTheOriginAndTheObject(): void {
+		$rows = $this->writeThreeChanges();
+
+		$this->assertSame(['create', 'update', 'delete'], array_column($rows, 'action'));
+		foreach ($rows as $row) {
+			$this->assertSame('behandelaar-1', $row['user']);
+			$this->assertSame('Behandelaar 1', $row['user_name']);
+			$this->assertSame('melding-1', $row['object_uuid']);
+			$this->assertSame(1, (int)$row['register']);
+			$this->assertSame(2, (int)$row['schema']);
+			$this->assertNotEmpty(json_decode((string)$row['changed'], true), 'the row carries the diff');
+			$this->assertSame('127.0.0.1', $row['ip_address']);
+			$this->assertSame('req-1', $row['request']);
+			$this->assertArrayHasKey('session', $row);
+			$this->assertNotEmpty($row['created']);
+		}
+	}//end testEveryMutationRowCarriesTheActorTheOriginAndTheObject()
+
+	/**
 	 * Create, update and delete one object and read every row back.
 	 *
 	 * @return array<int, array<string, mixed>>

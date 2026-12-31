@@ -501,6 +501,7 @@ When a data subject exercises their right to erasure (AVG Article 17), deletion 
 - **WHEN** `burger-123` requests erasure
 - **THEN** `medewerker-1` in the `user` field MUST NOT be erased (they are the actor)
 - **AND** personal data of `burger-123` in the `changed` field MUST be pseudonymized
+- @e2e exclude behaviour with no screen of its own, asserted by the unit test; asserted by phpunit:Service\Archival\AuditTrailAnonymisationTargetTest::testTheActorOfAChangeStaysWhileTheDataSubjectIsPseudonymised (the acting `user` and `user_name` of every rewritten entry are unchanged while the data subject's name is gone from `changed`)
 
 #### Scenario: Deletion audit retained during legal hold
 - **GIVEN** deletion audit trail entries are subject to a legal hold (per `archivering-vernietiging` spec)

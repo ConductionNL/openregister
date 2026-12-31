@@ -151,4 +151,28 @@ final class ConfidentialityRuleTest extends TestCase {
 		$this->assertSame('public', self::rule()->describe([], self::now())['tier']);
 		$this->assertNull(self::rule(['clearance' => ['x' => 'y']])->describe(['confidentialityTier' => 'confidential'], self::now())['tier']);
 	}
+
+	/**
+	 * The legal ground is opaque: whatever an object carries there, the rule reads it back as written and it never changes who may read the object.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/confidentiality-classification/spec.md#scenario-groundproperty-content-is-opaque-to-openregister
+	 */
+	public function testTheGroundIsOpaqueToTheRule(): void {
+		$grounds = ['Gemeentewet art. 25', '', 'Woo 5.1 lid 2 sub e; zie ook art. 10', 42, ['wet' => 'Woo', 'artikel' => '5.2']];
+		foreach (['public', 'confidential'] as $tier) {
+			foreach ([[], ['raadsleden']] as $groups) {
+				$without = self::rule()->admits(['confidentialityTier' => $tier], $groups, self::now());
+				foreach ($grounds as $ground) {
+					$object = ['confidentialityTier' => $tier, 'confidentialityGround' => $ground];
+					$this->assertSame(expected: $without, actual: self::rule()->admits($object, $groups, self::now()), message: 'the ground never changes admission');
+					$this->assertSame(expected: $ground, actual: self::rule()->describe($object, self::now())['ground'], message: 'the ground is shown as written');
+				}
+			}
+		}
+
+		$this->assertStringNotContainsString(needle: 'confidentialityGround', haystack: (string)json_encode(value: self::rule()->readRules()), message: 'no read rule constrains the ground');
+		$this->assertSame(expected: [], actual: self::rule()->errors(), message: 'a block naming a ground property is valid whatever the values');
+	}
 }

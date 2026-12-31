@@ -110,6 +110,7 @@ storage.
 - **GIVEN** the acting user has VTODOs in a calendar selected by the provider config
 - **WHEN** `findAll()` runs for a schema bound to `caldav-vtodo`
 - **THEN** each VTODO appears as a virtual object with title/assignee/dueDate/status mapped from the VTODO.
+- @e2e exclude a provider read with no screen of its own; asserted by phpunit:OCA\OpenRegister\Tests\Unit\Service\ObjectSource\CalDavVtodoObjectSourceProviderTest::testFindAllMapsVtodos (title, status and dueDate mapped from the VTODO, the uid as uuid) and ::testNonCoreFieldsRoundTrip (the assignee read back from the VTODO)
 
 #### Scenario: Provider disabled when Tasks/Calendar absent
 - **GIVEN** the Calendar/Tasks capability is unavailable
@@ -150,7 +151,7 @@ degrading to an explained empty result when the source is unavailable.
 - **GIVEN** the seeded `bag-adres` schema bound to a configured BAG source
 - **WHEN** `GET /api/objects/{register}/bag-adres/0363200000006110` is called
 - **THEN** the mapped address is returned as a non-persisted object
-- @e2e exclude covered by `tests/Unit/Service/ObjectSource/OpenConnectorHttpProviderTest.php::testFindAsksTheSourceByKeyAndServesTheRecord` and `::testADeclaredMappingShapesTheRecord` (phpunit); the openconnector-http provider asks the BAG source for `/adressen/0363200000006110` and serves the record, reshaped by the declared mapping, as an object that is never saved; the route `GET /api/objects/{register}/bag-adres/{id}` reaching the provider is not covered by them
+- @e2e exclude a provider read with no screen of its own; asserted by phpunit:OCA\OpenRegister\Tests\Unit\Service\ObjectSource\OpenConnectorHttpProviderTest::testFindAsksTheSourceByKeyAndServesTheRecord (the BAG source is asked for /adressen/0363200000006110 and the record is served under that key, read-only) and ::testADeclaredMappingShapesTheRecord (the declared bag-adres mapping shapes it)
 
 #### Scenario: a missing source degrades
 

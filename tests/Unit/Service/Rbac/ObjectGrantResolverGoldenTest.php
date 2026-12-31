@@ -355,6 +355,35 @@ final class ObjectGrantResolverGoldenTest extends TestCase {
 	}//end testTheShareWalkGolden()
 
 	/**
+	 * Revocation: once the share is gone, the next decision denies, with no cache or job in between.
+	 *
+	 * @spec openspec/specs/object-level-sharing/spec.md#scenario-revocation-denies-immediately
+	 *
+	 * @return void
+	 */
+	public function testARevokedGrantDeniesOnTheNextDecisionWithoutWaiting(): void {
+		$shares   = [$this->share(self::UUID_A, Constants::PERMISSION_READ)];
+		$provider = static function (int $type) use (&$shares) {
+			return ($type === IShare::TYPE_USER) ? $shares : [];
+		};
+
+		$resolver = $this->resolver($provider);
+		$this->assertTrue($resolver->isGranted(new GrantLookup('alice', self::UUID_A), 'read'));
+
+		// The owner revokes: core drops the share record.
+		$shares = [];
+
+		// The very next request builds a fresh resolver, which reads the share manager and denies.
+		$nextRequest = $this->resolver($provider);
+		$this->assertFalse($nextRequest->isGranted(new GrantLookup('alice', self::UUID_A), 'read'));
+		$this->assertSame([], $nextRequest->grantedObjectUuids('alice'));
+
+		// Within the same request, forgetting the caller re-reads the manager instead of waiting on a cache.
+		$resolver->forget('alice');
+		$this->assertFalse($resolver->isGranted(new GrantLookup('alice', self::UUID_A), 'read'));
+	}//end testARevokedGrantDeniesOnTheNextDecisionWithoutWaiting()
+
+	/**
 	 * A principal granted only read can read the object and is refused every other action.
 	 *
 	 * @spec openspec/specs/object-level-sharing/spec.md#scenario-a-read-only-recipient-is-refused-the-action

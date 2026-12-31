@@ -524,6 +524,34 @@ class MagicSearchHandlerTest extends TestCase {
 		$this->assertTrue($method->invoke($this->handler, true), '_fuzzy=true with pg_trgm turns it on');
 	}//end testFuzzySearchIsOffUnlessTheClientAsksForItEvenWithPgTrgm()
 
+	/**
+	 * Scenario: Case-insensitive diacritics in database backend.
+	 *
+	 * A search term is matched against a string property case-insensitively on both platforms:
+	 * ILIKE on PostgreSQL, LOWER() on both sides of LIKE on MariaDB.
+	 *
+	 * @spec openspec/specs/zoeken-filteren/spec.md
+	 *
+	 * @return void
+	 */
+	public function testASearchTermMatchesAStringPropertyCaseInsensitivelyOnBothPlatforms(): void {
+		$postgres = $this->invokeBuildSearchConditionSql(
+			search: 'cafe',
+			properties: ['location' => ['type' => 'string']],
+			isPostgres: true
+		);
+		$mysql = $this->invokeBuildSearchConditionSql(
+			search: 'cafe',
+			properties: ['location' => ['type' => 'string']],
+			isPostgres: false
+		);
+
+		$this->assertNotNull(actual: $postgres);
+		$this->assertStringContainsString(needle: 'location::text ILIKE', haystack: str_replace('"', '', $postgres));
+		$this->assertNotNull(actual: $mysql);
+		$this->assertStringContainsString(needle: 'LOWER(CAST(`location` AS CHAR)) LIKE LOWER(', haystack: $mysql);
+	}//end testASearchTermMatchesAStringPropertyCaseInsensitivelyOnBothPlatforms()
+
 	public function testBuildSearchConditionSqlWithFuzzyOnMySqlDoesNotEmitSimilarity(): void {
 		// The `_fuzzy=true` param is honoured only when pg_trgm is available.
 		// hasPgTrgmExtension() short-circuits to false on non-PostgreSQL, so

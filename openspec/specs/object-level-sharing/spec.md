@@ -32,6 +32,7 @@ only and SHALL NEVER be a tenant discriminator.
 - **WHEN** an owner invites a user on one private object
 - **THEN** that user can read that object
 - **AND** other objects of the same schema remain inaccessible to them
+- @e2e exclude covered by tests/Unit/Service/Rbac/ObjectScopeInvitedReachTest.php::testAnInvitedUserReachesOneObjectAndNotItsSiblings (phpunit; the private scope's reachable-row predicate, run on three private objects of one schema with an invitation on one, returns that one and neither sibling)
 
 #### Scenario: A recipient cannot re-share
 
@@ -56,6 +57,7 @@ only and SHALL NEVER be a tenant discriminator.
 - **WHEN** an owner revokes a principal's grant
 - **AND** that principal next requests the object
 - **THEN** the request is denied, without waiting for a cache to expire or a job to run
+- @e2e exclude an access contract with no screen of its own; asserted by phpunit:Service\Rbac\ObjectGrantResolverGoldenTest::testARevokedGrantDeniesOnTheNextDecisionWithoutWaiting (after the share record is gone, a fresh request denies and so does the same request once the caller is forgotten, with no cache or job in between)
 
 ### Requirement: Share records live in Nextcloud core and are read through, never cached
 
@@ -73,6 +75,7 @@ access-control bug in both directions.
 
 - **WHEN** a share is deleted through Nextcloud's own share machinery rather than through OpenRegister
 - **THEN** the next OpenRegister access decision for that principal denies
+- @e2e exclude an access contract with no screen of its own; asserted by phpunit:Service\Rbac\ObjectGrantResolverGoldenTest::testARevokedGrantDeniesOnTheNextDecisionWithoutWaiting (the share record is removed from the share manager, which stands for core deleting it, and the next decision denies; OpenRegister keeps no copy of the share)
 
 #### Scenario: An expired share stops admitting
 
