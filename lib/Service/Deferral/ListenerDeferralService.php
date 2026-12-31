@@ -481,7 +481,11 @@ class ListenerDeferralService implements ListenerDeferralInterface {
 		try {
 			$stub = $this->queue->aside->put(entry: $entry);
 		} catch (\Throwable $e) {
-			DeferredEntryLog::asideFailed(logger: $this->queue->logger, about: ['jobClass' => $budget->jobClass, 'uuid' => (string)($entry['uuid'] ?? '')], error: $e);
+			DeferredEntryLog::asideFailed(
+				logger: $this->queue->logger,
+				about: ['jobClass' => $budget->jobClass, 'uuid' => (string)($entry['uuid'] ?? '')],
+				error: $e
+			);
 			return null;
 		}
 

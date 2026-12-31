@@ -43,6 +43,8 @@ final class DeferredEntryLog {
 	 * @param \Throwable           $error  What the store threw.
 	 *
 	 * @return void
+	 *
+	 * @spec openspec/specs/enhanced-audit-trail/spec.md
 	 */
 	public static function asideFailed(LoggerInterface $logger, array $about, \Throwable $error): void {
 		$logger->error(
@@ -58,6 +60,8 @@ final class DeferredEntryLog {
 	 * @param array<string, mixed> $about  The job class, the stub's uuid and the entry's length.
 	 *
 	 * @return void
+	 *
+	 * @spec openspec/specs/enhanced-audit-trail/spec.md
 	 */
 	public static function storedAside(LoggerInterface $logger, array $about): void {
 		$logger->info(
@@ -76,6 +80,8 @@ final class DeferredEntryLog {
 	 * @param int                                             $limit  The argument limit of a job.
 	 *
 	 * @return void
+	 *
+	 * @spec openspec/specs/enhanced-audit-trail/spec.md
 	 */
 	public static function oversized(LoggerInterface $logger, array $fitted, JobArgumentBudget $budget, int $limit): void {
 		$logger->error(
@@ -100,6 +106,8 @@ final class DeferredEntryLog {
 	 * @param int                  $limit  The argument limit of a job.
 	 *
 	 * @return void
+	 *
+	 * @spec openspec/specs/enhanced-audit-trail/spec.md
 	 */
 	public static function oldDataDropped(LoggerInterface $logger, array $entry, JobArgumentBudget $budget, int $limit): void {
 		$logger->warning(
@@ -124,6 +132,8 @@ final class DeferredEntryLog {
 	 * @param int    $fallback     The limit that is safe everywhere.
 	 *
 	 * @return int The limit in characters.
+	 *
+	 * @spec openspec/specs/enhanced-audit-trail/spec.md
 	 */
 	public static function serverLimit(string $constantName, int $fallback): int {
 		if (defined($constantName) === true) {
