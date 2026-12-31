@@ -2171,3 +2171,6 @@ pat-check jc as=juanclaude-conduction expected=juanclaude-conduction pat=present
 pat-check jc as=juanclaude-conduction expected=juanclaude-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
 2026-12-31T11:07:11Z jc-7 start pat-check jc as=juanclaude-conduction expected=juanclaude-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
 2026-12-31T11:15:40Z jc-8 start pat-check jc as=juanclaude-conduction expected=juanclaude-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+2026-12-31T11:27:00Z jc-1 start pat-check jc as=juanclaude-conduction expected=juanclaude-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL config skill:no reviewskill:no
+2026-12-31T11:41:22Z jc-1 end ConductionNL/thematiq#3757 slice custom-token-sets PR #4598
+2026-12-31T11:41:22Z jc-1 run-end 40m reason:other: time used on reviews (all claimed by siblings) and one slice stories:ConductionNL/thematiq#3757
