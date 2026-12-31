@@ -5617,7 +5617,7 @@
   "lib/Search/Service/Reporting/ReportFieldProduct.php": {"c": [0, 0, 0], "i": [14, 0, 0], "lang": "php", "loc": 38, "s": [0, 0, 0], "sha": "b3717c5c37c4"},
   "lib/Search/Service/Reporting/ReportFiscalYear.php": {"c": [0, 0, 0], "i": [0, 0, 0], "lang": "php", "loc": 14, "s": [0, 0, 0], "sha": "8fb5c206e688"},
   "lib/Search/Service/Reporting/ReportGroupLabel.php": {"c": [0, 0, 0], "i": [0, 0, 0], "lang": "php", "loc": 7, "s": [0, 0, 0], "sha": "1593afed0e7d"},
-  "lib/Search/Service/Reporting/ReportGroupRanking.php": {"c": [11, 0, 0], "i": [0, 0, 0], "lang": "php", "loc": 138, "s": [0, 0, 0], "sha": "c18fa41c9e7c"},
+  "lib/Search/Service/Reporting/ReportGroupRanking.php": {"c": [0, 0, 0], "i": [0, 0, 0], "lang": "php", "loc": 146, "s": [0, 0, 0], "sha": "0a03b0db1ddc"},
   "lib/Search/Service/Reporting/ReportGroupShaping.php": {"c": [0, 0, 0], "i": [0, 0, 0], "lang": "php", "loc": 57, "s": [0, 0, 0], "sha": "e2e0cc451d0a"},
   "lib/Search/Service/Reporting/ReportGroupedColumns.php": {"c": [0, 0, 0], "i": [0, 0, 0], "lang": "php", "loc": 76, "s": [0, 0, 0], "sha": "4eaf62788c79"},
   "lib/Search/Service/Reporting/ReportGroupedExtras.php": {"c": [0, 0, 0], "i": [6, 0, 0], "lang": "php", "loc": 6, "s": [0, 0, 0], "sha": "9c61b675f2c0"},
