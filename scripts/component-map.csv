@@ -4596,7 +4596,6 @@ Service/Object/AccessFlags.php,,Service,,,,,Kernel
 Service/Object/BatchOperationStatusInterface.php,,Service,,,,,Core
 Service/ObjectAction/,,Service,,,,,Processes
 Service/ObjectSource/,,Service,,,,,Core
-Service/ObjectSource/TablesCatalogueInterface.php,,Service,,,,,Kernel
 Service/ObjectSource/TablesSchemaReconcilerInterface.php,,Service,,,,,Kernel
 Service/Operations/,,Service,,,,,Configuration
 Service/Organisation/,,Service,,,,,Core
