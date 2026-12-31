@@ -413,6 +413,7 @@ return [
 		'OCA\\OpenRegister\\Service\\Integration\\LeafRegistryInterface' => ['class' => 'OCA\\OpenRegister\\Kernel\\Contracts\\Integrations\\LeafRegistryInterface', 'eager' => false, 'service' => true],
 		'OCA\\OpenRegister\\Service\\Integration\\IntegrationCatalogueInterface' => ['class' => 'OCA\\OpenRegister\\Kernel\\Contracts\\Integrations\\IntegrationCatalogueInterface', 'eager' => false, 'service' => true],
 		'OCA\\OpenRegister\\Service\\Flow\\FlowNodeRightsGuardInterface' => ['class' => 'OCA\\OpenRegister\\Kernel\\Contracts\\Processes\\FlowNodeRightsGuardInterface', 'eager' => false, 'service' => true],
+		'OCA\\OpenRegister\\Listener\\UniqueConstraintListenerInterface' => ['class' => 'OCA\\OpenRegister\\Kernel\\Contracts\\Core\\UniqueConstraintListenerInterface', 'eager' => false, 'service' => true],
 		'OCA\\OpenRegister\\Db\\TranslationSourceLanguageBackfillInterface' => ['class' => 'OCA\\OpenRegister\\Kernel\\Contracts\\Core\\TranslationSourceLanguageBackfillInterface', 'eager' => false, 'service' => true],
 		'OCA\\OpenRegister\\Service\\Retention\\ExpiredObjectStoreInterface' => ['class' => 'OCA\\OpenRegister\\Kernel\\Contracts\\Core\\ExpiredObjectStoreInterface', 'eager' => false, 'service' => true],
 		'OCA\\OpenRegister\\Service\\MdiIconSvgInterface' => ['class' => 'OCA\\OpenRegister\\Kernel\\Contracts\\Core\\MdiIconSvgInterface', 'eager' => false, 'service' => true],
