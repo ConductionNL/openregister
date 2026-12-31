@@ -114,6 +114,17 @@ final class ServiceRegistrar {
 		// re-read the register table once per call site.
 		$context->registerService(RegisterSlugResolver::class, self::buildRegisterSlugResolver(...));
 
+		self::registerPublishedReaders(context: $context);
+	}//end registerRequestScoped()
+
+	/**
+	 * Register the published read contracts consuming apps type-hint, each bound to its shared instance.
+	 *
+	 * @param IRegistrationContext $context The registration context.
+	 *
+	 * @return void
+	 */
+	private static function registerPublishedReaders(IRegistrationContext $context): void {
 		// The published contract (ADR-084) consuming apps type-hint. Bound to
 		// the same shared instance, so an app that injects the interface and one
 		// that injects the class share a memo rather than probing twice.
@@ -135,7 +146,7 @@ final class ServiceRegistrar {
 		// Core's object-files role, answered by the file service. Resolved through the Kernel port the
 		// Files area binds, so Core names no Files class and every caller gets the same shared instance.
 		$context->registerService(ObjectFilesInterface::class, self::buildObjectFiles(...));
-	}//end registerRequestScoped()
+	}//end registerPublishedReaders()
 
 	/**
 	 * The object-files role: the shared service behind the Kernel stored-file port.
@@ -305,29 +316,62 @@ final class ServiceRegistrar {
 	 * @return CacheHandlerInterface
 	 */
 	private static function buildCacheHandler(ContainerInterface $container): CacheHandlerInterface {
-			return new CacheHandler(
-				stores: new CacheHandlerStores(
-					organisationMapper: $container->get(OrganisationMapperInterface::class),
-					registerMapper: $container->get(RegisterMapperInterface::class),
-					schemaMapper: $container->get(SchemaMapperInterface::class),
-					db: $container->get('OCP\IDBConnection')
-				),
-				runtime: new CacheHandlerRuntime(
-					logger: $container->get('Psr\Log\LoggerInterface'),
-					cacheFactory: $container->get('OCP\ICacheFactory'),
-					container: $container,
-					metrics: $container->get(\OCA\OpenRegister\Kernel\Contracts\RequestMetricsInterface::class)
-				),
-				nameScope: new CacheNameScopeSources(
-					userSession: $container->get('OCP\IUserSession'),
-					// The name scope reads the multitenancy switches and the
-					// admin override through these two; without them it
-					// treats multitenancy as on and the override as off.
-					groupManager: $container->get('OCP\IGroupManager'),
-					appConfig: $container->get('OCP\IAppConfig')
-				)
-			);
+		return new CacheHandler(
+			stores: self::buildCacheHandlerStores(container: $container),
+			runtime: self::buildCacheHandlerRuntime(container: $container),
+			nameScope: self::buildCacheNameScopeSources(container: $container)
+		);
 	}//end buildCacheHandler()
+
+	/**
+	 * Build the stores the CacheHandler reads registers, schemas and organisations from.
+	 *
+	 * @param ContainerInterface $container The container.
+	 *
+	 * @return CacheHandlerStores
+	 */
+	private static function buildCacheHandlerStores(ContainerInterface $container): CacheHandlerStores {
+		return new CacheHandlerStores(
+			organisationMapper: $container->get(OrganisationMapperInterface::class),
+			registerMapper: $container->get(RegisterMapperInterface::class),
+			schemaMapper: $container->get(SchemaMapperInterface::class),
+			db: $container->get('OCP\IDBConnection')
+		);
+	}//end buildCacheHandlerStores()
+
+	/**
+	 * Build the runtime collaborators of the CacheHandler: logging, cache factory and metrics.
+	 *
+	 * @param ContainerInterface $container The container.
+	 *
+	 * @return CacheHandlerRuntime
+	 */
+	private static function buildCacheHandlerRuntime(ContainerInterface $container): CacheHandlerRuntime {
+		return new CacheHandlerRuntime(
+			logger: $container->get('Psr\Log\LoggerInterface'),
+			cacheFactory: $container->get('OCP\ICacheFactory'),
+			container: $container,
+			metrics: $container->get(\OCA\OpenRegister\Kernel\Contracts\RequestMetricsInterface::class)
+		);
+	}//end buildCacheHandlerRuntime()
+
+	/**
+	 * Build the sources the CacheHandler scopes cache names with.
+	 *
+	 * @param ContainerInterface $container The container.
+	 *
+	 * @return CacheNameScopeSources
+	 */
+	private static function buildCacheNameScopeSources(ContainerInterface $container): CacheNameScopeSources {
+		return new CacheNameScopeSources(
+			userSession: $container->get('OCP\IUserSession'),
+			// The name scope reads the multitenancy switches and the
+			// admin override through these two; without them it
+			// treats multitenancy as on and the override as off.
+			groupManager: $container->get('OCP\IGroupManager'),
+			appConfig: $container->get('OCP\IAppConfig')
+		);
+	}//end buildCacheNameScopeSources()
 
 	/**
 	 * Build the FolderManagementHandler service.
