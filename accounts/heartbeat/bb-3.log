@@ -75,3 +75,5 @@ pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=prese
 - 2026-12-31T03:36:13Z bb-3 end reviews: decidiq#3633 #3634 #3635, keepiq#3178 #3181, portaliq#6013, thematiq#4464, openregister#22907, integriq#6112 all APPROVE
 - 2026-12-31T03:36:13Z bb-3 run-end 38m reason:other: review queue worked (9 approvals); a post was refused by auto mode on a stacked PR, unclaimed it; queue listing then timed out stories:none
 2026-12-31T05:56:35Z bb-3 start pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+- 2026-12-31T06:06:49Z bb-3 end reviews: integriq#6129, shillinq#5319, thematiq#4510 APPROVE; planninq#2055 post refused by auto mode, unclaimed
+- 2026-12-31T06:06:49Z bb-3 run-end 12m reason:other: auto mode refused the planninq#2055 review post; stopped there instead of working around it stories:none
