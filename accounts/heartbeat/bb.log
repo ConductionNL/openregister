@@ -3149,3 +3149,5 @@ pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=prese
 2026-12-31T17:26:42Z bb-7 start pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL config skill:yes reviewskill:yes
 2026-12-31T17:33:00Z bb-8 start pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL config skill:yes reviewskill:yes
 2026-12-31T17:51:53Z bb-2 start pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL config skill:yes reviewskill:yes
+2026-12-31T18:01:02Z bb-2 end ConductionNL/versioniq#1207 released unworked: every lib class already named in a test; 135 uncovered scenarios remain
+- 2026-12-31T18:01:02Z bb-2 run-end 22m reason:other: review claims lost to siblings (pipelinq#6771, decidiq#3664, nextcloud-vue#3812); openregister#23194 promotion checks still running so no APPROVE; no coverage slice written stories:ConductionNL/versioniq#1207
