@@ -1887,3 +1887,5 @@ pat-check cb as=clydebarcode-conduction expected=clydebarcode-conduction pat=pre
 2026-12-31T02:59:28Z cb-4 start pat-check cb as=clydebarcode-conduction expected=clydebarcode-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
 2026-12-31T03:05:11Z cb-5 start
 pat-check cb as=clydebarcode-conduction expected=clydebarcode-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+2026-12-31T03:37:24Z cb-5 end ConductionNL/integriq#5159 three coverage slices (PRs 6112, 6113, 6115); 7 reviews posted (portaliq#6012, thematiq#4459/4458/4460, keepiq#3177, hermiq#3180/3181, learniq#4455/4456, openregister#22909)
+- 2026-12-31T03:37:24Z cb-5 run-end 34m reason:other: queue and slices worked until the time I judged used; remaining flow-orchestration scenarios need a Playwright stack stories:ConductionNL/integriq#5159,ConductionNL/pipelinq#6562
