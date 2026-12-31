@@ -343,19 +343,7 @@ class AuthorizationService implements ConsumerCredentialCheckInterface {
 	#[\Override]
 	public function authorizeJwt(string $authorization, ConsumerSource|null $consumers=null): void {
 		$this->resolvedConsumer = null;
-		$token = substr(string: $authorization, offset: strlen(string: 'Bearer '));
-
-		$validator = new JwtValidator(cacheFactory: $this->cacheFactory);
-		[$header, $payload] = $validator->decode(token: $token);
-
-		$issuer = $this->findIssuer(issuer: (string)$payload['iss'], consumers: $this->sourceFor(consumers: $consumers));
-		$authConf = $issuer->configuration;
-
-		// The algorithm comes from the issuer's stored configuration, never
-		// from the token header (algorithm confusion); RS/PS are verified
-		// against the RSA public key and never fall through to HMAC.
-		$validator->verifyPinned(jwt: new Consumer\DecodedJwt(token: $token, header: $header), configuration: $authConf);
-		$validator->validateClaims(payload: $payload);
+		[$issuer, $payload] = $this->verifiedJwtIssuer(authorization: $authorization, consumers: $consumers);
 
 		// 🔴 THIS LINE IS THE ROW. Making the Consumer act AS its Nextcloud
 		// user is what gives a supplier the handler's whole desk: the token
@@ -378,18 +366,58 @@ class AuthorizationService implements ConsumerCredentialCheckInterface {
 		$this->resolvedConsumer = $issuer;
 		$this->actAs(user: $issuerUser);
 
-		// The JWT's own id when it carries one, so a single credential can be
-		// revoked by name. The token itself is never passed on: the audit trail
-		// is shipped off the instance and retained for years, and a credential
-		// in it is a breach waiting for somebody to grep for it.
-		$jti = null;
-		if (isset($payload['jti']) === true && is_string($payload['jti']) === true && $payload['jti'] !== '') {
-			$jti = $payload['jti'];
-		}
-
-		$this->claimConsumerToken(consumer: $issuer, credential: ['mechanism' => 'jwt', 'reference' => ($jti ?? $issuer->uuid)]);
+		$reference = $this->jwtReference(payload: $payload, issuer: $issuer);
+		$this->claimConsumerToken(consumer: $issuer, credential: ['mechanism' => 'jwt', 'reference' => $reference]);
 
 	}//end authorizeJwt()
+
+	/**
+	 * Decode a bearer JWT, find its issuer and verify the token against that issuer.
+	 *
+	 * @param string              $authorization The Authorization header value, `Bearer <token>`.
+	 * @param ConsumerSource|null $consumers     Where the issuers are read from, or null for the default source.
+	 *
+	 * @return array{0: ResolvedConsumer, 1: array<string, mixed>} The issuer and the verified payload.
+	 *
+	 * @throws AuthenticationException When the token, its signature or its claims are not valid.
+	 */
+	private function verifiedJwtIssuer(string $authorization, ConsumerSource|null $consumers): array {
+		$token = substr(string: $authorization, offset: strlen(string: 'Bearer '));
+
+		$validator = new JwtValidator(cacheFactory: $this->cacheFactory);
+		[$header, $payload] = $validator->decode(token: $token);
+
+		$issuer = $this->findIssuer(issuer: (string)$payload['iss'], consumers: $this->sourceFor(consumers: $consumers));
+
+		// The algorithm comes from the issuer's stored configuration, never
+		// from the token header (algorithm confusion); RS/PS are verified
+		// against the RSA public key and never fall through to HMAC.
+		$validator->verifyPinned(jwt: new Consumer\DecodedJwt(token: $token, header: $header), configuration: $issuer->configuration);
+		$validator->validateClaims(payload: $payload);
+
+		return [$issuer, $payload];
+	}//end verifiedJwtIssuer()
+
+	/**
+	 * The reference a JWT use is recorded under: its own `jti`, else the issuer's uuid.
+	 *
+	 * The JWT's own id lets a single credential be revoked by name. The token
+	 * itself is never passed on: the audit trail is shipped off the instance and
+	 * retained for years, and a credential in it is a breach waiting for somebody
+	 * to grep for it.
+	 *
+	 * @param array<string, mixed> $payload The verified JWT payload.
+	 * @param ResolvedConsumer     $issuer  The consumer that issued the token.
+	 *
+	 * @return string|null The reference.
+	 */
+	private function jwtReference(array $payload, ResolvedConsumer $issuer): string|null {
+		if (isset($payload['jti']) === true && is_string($payload['jti']) === true && $payload['jti'] !== '') {
+			return $payload['jti'];
+		}
+
+		return $issuer->uuid;
+	}//end jwtReference()
 
 	/**
 	 * Authorize user based on HTTP Basic Auth.
