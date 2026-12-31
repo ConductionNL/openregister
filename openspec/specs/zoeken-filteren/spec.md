@@ -1653,6 +1653,8 @@ SHALL be used unchanged.
 - **WHEN** a query matching it runs
 - **THEN** the expansion stops at the cap and the response reports it as capped
 
+- @e2e exclude covered in part by tests/Unit/Service/Search/SearchDictionaryTest.php::testThePerGroupCapBoundsOneWord and ::testThePerQueryCapBoundsTheWholeTerm (phpunit; the expansion stops at the per-group and per-query caps). Not covered: the response reporting the cap, since the dictionary report carries only original, searched, added and removedStopwords
+
 #### Scenario: a query of only stopwords still searches
 
 - **GIVEN** a query consisting entirely of declared stopwords
