@@ -78,14 +78,12 @@ final class TransitionSubjectLookup {
 	 * @SuppressWarnings(PHPMD.BooleanArgumentFlag) Set only on the system path, see transitionAsSystem().
 	 *
 	 * @spec openspec/specs/object-lifecycle/spec.md
-	 *
-	 * @SuppressWarnings(PHPMD.StaticAccess) (new WriteCause())->asLookup() is the ambient audit-cause frame; there is no instance to inject.
 	 */
 	public function find(string $objectId, bool $asSystem = false): ObjectEntity {
 		$notFound = sprintf('Object "%s" not found.', $objectId);
 
 		try {
-			$object = $this->lookup(objectId: $objectId, scoped: ($asSystem === false));
+			$object = $this->read(objectId: $objectId, asSystem: $asSystem);
 		} catch (DoesNotExistException | NotAuthorizedException $e) {
 			throw new LifecycleSubjectNotFoundException(message: $notFound, previous: $e);
 		}
@@ -102,26 +100,25 @@ final class TransitionSubjectLookup {
 	}//end find()
 
 	/**
-	 * Read the object in the ambient lookup frame, with or without the caller's access checks.
+	 * Read the object as a lookup, with RBAC and the organisation filter unless on the system path.
 	 *
-	 * @param string $objectId The object's id or uuid.
-	 * @param bool   $scoped   Whether RBAC and multitenancy apply; false only on the system path.
+	 * @param string $objectId Object id/uuid/slug.
+	 * @param bool   $asSystem True on the system path.
 	 *
-	 * @return ObjectEntity|null The object, or null when the read returns none.
+	 * @return ObjectEntity|null The object, or null when the service finds none.
 	 *
 	 * @throws DoesNotExistException When the object does not exist.
 	 * @throws NotAuthorizedException When the caller may not read it.
 	 *
-	 * @SuppressWarnings(PHPMD.BooleanArgumentFlag) Set only on the system path, see transitionAsSystem().
-	 * @SuppressWarnings(PHPMD.StaticAccess) (new WriteCause())->asLookup() is the ambient audit-cause frame; there is no instance to inject.
-	 *
 	 * @spec openspec/specs/object-lifecycle/spec.md
+	 *
+	 * @SuppressWarnings(PHPMD.StaticAccess) (new WriteCause())->asLookup() is the ambient audit-cause frame; there is no instance to inject.
 	 */
-	private function lookup(string $objectId, bool $scoped): ?ObjectEntity {
+	private function read(string $objectId, bool $asSystem): ?ObjectEntity {
 		return (new WriteCause())->asLookup(fn () => $this->objectService->find(
 			id: $objectId,
-			_rbac: $scoped,
-			_multitenancy: $scoped
+			_rbac: ($asSystem === false),
+			_multitenancy: ($asSystem === false)
 		));
-	}//end lookup()
+	}//end read()
 }//end class
