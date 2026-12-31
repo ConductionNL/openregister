@@ -63,34 +63,34 @@ class RegisterDescriptorIncompleteTest extends TestCase {
 		$this->appRoot = sys_get_temp_dir() . '/or-incomplete-' . bin2hex(random_bytes(6));
 		mkdir($this->appRoot . '/lib/Settings/register.d', 0o777, true);
 
-		$appManager = $this->createMock(IAppManager::class);
+		$appManager = $this->createMock(type: IAppManager::class);
 		$appManager->method('getInstalledApps')->willReturn(['fixtureapp']);
 		$appManager->method('getAppPath')->willReturn($this->appRoot);
 
-		$this->registerMapper = $this->createMock(RegisterMapper::class);
-		$this->schemaMapper   = $this->createMock(SchemaMapper::class);
-		$configuration        = $this->createMock(ConfigurationService::class);
+		$this->registerMapper = $this->createMock(type: RegisterMapper::class);
+		$this->schemaMapper   = $this->createMock(type: SchemaMapper::class);
+		$configuration        = $this->createMock(type: ConfigurationService::class);
 		$catalog              = new SchemaCatalog(
 			registers: $this->registerMapper,
 			schemas: $this->schemaMapper,
-			tables: $this->createMock(MagicMapperInterface::class)
+			tables: $this->createMock(type: MagicMapperInterface::class)
 		);
 
 		$this->service = new RegisterDescriptorService(
-			$appManager,
-			$this->registerMapper,
-			new RegisterImporters(
-				$configuration,
-				new CountedRegisterImport(catalog: $catalog, decision: new ShippedAuthorizationDecision()),
-				new AppRegisterImportRunner(
+			appManager: $appManager,
+			registerMapper: $this->registerMapper,
+			importers: new RegisterImporters(
+				configurationService: $configuration,
+				counted: new CountedRegisterImport(catalog: $catalog, decision: new ShippedAuthorizationDecision()),
+				importRunner: new AppRegisterImportRunner(
 					appManager: $appManager,
-					containers: $this->createMock(AppContainerLocator::class),
+					containers: $this->createMock(type: AppContainerLocator::class),
 					configurationService: $configuration,
 					documents: new RegisterDocumentLoader(appManager: $appManager)
 				)
 			),
-			$this->createMock(LoggerInterface::class),
-			new RegisterSchemaCompleteness(catalog: $catalog)
+			logger: $this->createMock(type: LoggerInterface::class),
+			completeness: new RegisterSchemaCompleteness(catalog: $catalog)
 		);
 	}
 
@@ -164,63 +164,63 @@ class RegisterDescriptorIncompleteTest extends TestCase {
 	}
 
 	public function testARegisterMissingAShippedSchemaIsIncompleteAndNamesIt(): void {
-		$this->ship(['lead', 'ticket']);
-		$this->install('1.0.0', ['lead']);
+		$this->ship(schemas: ['lead', 'ticket']);
+		$this->install(version: '1.0.0', held: ['lead']);
 
 		$rows = $this->service->inventory();
 
-		$this->assertCount(1, $rows);
-		$this->assertSame(RegisterDescriptorService::STATE_INCOMPLETE, $rows[0]['state']);
-		$this->assertSame(['ticket'], $rows[0]['missingSchemas']);
-		$this->assertSame('1.0.0', $rows[0]['installedVersion']);
+		$this->assertCount(expectedCount: 1, haystack: $rows);
+		$this->assertSame(expected: RegisterDescriptorService::STATE_INCOMPLETE, actual: $rows[0]['state']);
+		$this->assertSame(expected: ['ticket'], actual: $rows[0]['missingSchemas']);
+		$this->assertSame(expected: '1.0.0', actual: $rows[0]['installedVersion']);
 	}
 
 	public function testASchemaAFragmentAddsCountsAsShipped(): void {
-		$this->ship(['lead']);
+		$this->ship(schemas: ['lead']);
 		file_put_contents(
 			$this->appRoot . '/lib/Settings/register.d/15-ticket.json',
 			json_encode(['components' => ['schemas' => ['ticket' => ['slug' => 'ticket', 'title' => 'Ticket']]]])
 		);
-		$this->install('1.0.0', ['lead']);
+		$this->install(version: '1.0.0', held: ['lead']);
 
 		$rows = $this->service->inventory();
 
-		$this->assertSame(RegisterDescriptorService::STATE_INCOMPLETE, $rows[0]['state']);
-		$this->assertSame(['ticket'], $rows[0]['missingSchemas']);
+		$this->assertSame(expected: RegisterDescriptorService::STATE_INCOMPLETE, actual: $rows[0]['state']);
+		$this->assertSame(expected: ['ticket'], actual: $rows[0]['missingSchemas']);
 	}
 
 	public function testARegisterHoldingEveryShippedSchemaKeepsItsState(): void {
-		$this->ship(['lead', 'ticket']);
-		$this->install('1.0.0', ['Ticket', 'lead']);
+		$this->ship(schemas: ['lead', 'ticket']);
+		$this->install(version: '1.0.0', held: ['Ticket', 'lead']);
 
 		$rows = $this->service->inventory();
 
-		$this->assertSame(RegisterDescriptorService::STATE_CURRENT, $rows[0]['state']);
-		$this->assertArrayNotHasKey('missingSchemas', $rows[0]);
+		$this->assertSame(expected: RegisterDescriptorService::STATE_CURRENT, actual: $rows[0]['state']);
+		$this->assertArrayNotHasKey(key: 'missingSchemas', array: $rows[0]);
 	}
 
 	public function testABehindRegisterThatMissesASchemaIsIncomplete(): void {
-		$this->ship(['lead', 'ticket']);
-		$this->install('0.9.0', ['lead']);
+		$this->ship(schemas: ['lead', 'ticket']);
+		$this->install(version: '0.9.0', held: ['lead']);
 
 		$rows = $this->service->inventory();
 
-		$this->assertSame(RegisterDescriptorService::STATE_INCOMPLETE, $rows[0]['state']);
-		$this->assertSame('0.9.0', $rows[0]['installedVersion']);
+		$this->assertSame(expected: RegisterDescriptorService::STATE_INCOMPLETE, actual: $rows[0]['state']);
+		$this->assertSame(expected: '0.9.0', actual: $rows[0]['installedVersion']);
 	}
 
 	public function testAnAbsentRegisterStaysAbsent(): void {
-		$this->ship(['lead', 'ticket']);
+		$this->ship(schemas: ['lead', 'ticket']);
 		$this->registerMapper->method('findAll')->willReturn([]);
 
 		$rows = $this->service->inventory();
 
-		$this->assertSame(RegisterDescriptorService::STATE_ABSENT, $rows[0]['state']);
-		$this->assertArrayNotHasKey('missingSchemas', $rows[0]);
+		$this->assertSame(expected: RegisterDescriptorService::STATE_ABSENT, actual: $rows[0]['state']);
+		$this->assertArrayNotHasKey(key: 'missingSchemas', array: $rows[0]);
 	}
 
 	public function testARegisterWithNoSchemasAtAllMissesEveryShippedOne(): void {
-		$this->ship(['lead', 'ticket']);
+		$this->ship(schemas: ['lead', 'ticket']);
 		$register = new Register();
 		$register->setSlug('crm');
 		$register->setVersion('1.0.0');
@@ -229,11 +229,11 @@ class RegisterDescriptorIncompleteTest extends TestCase {
 
 		$rows = $this->service->inventory();
 
-		$this->assertSame(['lead', 'ticket'], $rows[0]['missingSchemas']);
+		$this->assertSame(expected: ['lead', 'ticket'], actual: $rows[0]['missingSchemas']);
 	}
 
 	public function testTwoDescriptorsOfOneRegisterAddTheirShippedSchemasUp(): void {
-		$this->ship(['lead']);
+		$this->ship(schemas: ['lead']);
 		file_put_contents(
 			$this->appRoot . '/lib/Settings/extra_register.json',
 			json_encode(
@@ -245,11 +245,11 @@ class RegisterDescriptorIncompleteTest extends TestCase {
 				]
 			)
 		);
-		$this->install('1.0.0', ['ticket']);
+		$this->install(version: '1.0.0', held: ['ticket']);
 
 		$rows = $this->service->inventory();
 
-		$this->assertSame(RegisterDescriptorService::STATE_INCOMPLETE, $rows[0]['state']);
-		$this->assertSame(['lead'], $rows[0]['missingSchemas']);
+		$this->assertSame(expected: RegisterDescriptorService::STATE_INCOMPLETE, actual: $rows[0]['state']);
+		$this->assertSame(expected: ['lead'], actual: $rows[0]['missingSchemas']);
 	}
 }

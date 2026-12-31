@@ -34,13 +34,13 @@ use PHPUnit\Framework\TestCase;
 class RegisterSchemaCompletenessTest extends TestCase {
 
 	private function completeness(): RegisterSchemaCompleteness {
-		return new RegisterSchemaCompleteness(catalog: $this->createMock(RegisterSchemaCatalogInterface::class));
+		return new RegisterSchemaCompleteness(catalog: $this->createMock(type: RegisterSchemaCatalogInterface::class));
 	}
 
 	public function testAListedSchemaIsShipped(): void {
 		$document = ['components' => ['registers' => ['One' => ['slug' => 'one', 'schemas' => ['a', 'b']], 'two' => ['schemas' => ['c']]]]];
 
-		$this->assertSame(['one' => ['a', 'b'], 'two' => ['c']], $this->completeness()->shippedSlugs(document: $document));
+		$this->assertSame(expected: ['one' => ['a', 'b'], 'two' => ['c']], actual: $this->completeness()->shippedSlugs(document: $document));
 	}
 
 	public function testASingleRegisterAlsoShipsEverySchemaTheDocumentDefines(): void {
@@ -51,7 +51,7 @@ class RegisterSchemaCompletenessTest extends TestCase {
 			],
 		];
 
-		$this->assertSame(['crm' => ['lead', 'ticket', 'plain']], $this->completeness()->shippedSlugs(document: $document));
+		$this->assertSame(expected: ['crm' => ['lead', 'ticket', 'plain']], actual: $this->completeness()->shippedSlugs(document: $document));
 	}
 
 	public function testSchemasOfAMultiRegisterDocumentAreNotGuessedPerRegister(): void {
@@ -62,10 +62,10 @@ class RegisterSchemaCompletenessTest extends TestCase {
 			],
 		];
 
-		$this->assertSame(['one' => ['a'], 'two' => []], $this->completeness()->shippedSlugs(document: $document));
+		$this->assertSame(expected: ['one' => ['a'], 'two' => []], actual: $this->completeness()->shippedSlugs(document: $document));
 	}
 
 	public function testADocumentWithoutRegistersShipsNothing(): void {
-		$this->assertSame([], $this->completeness()->shippedSlugs(document: []));
+		$this->assertSame(expected: [], actual: $this->completeness()->shippedSlugs(document: []));
 	}
 }
