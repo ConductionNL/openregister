@@ -38,4 +38,16 @@ Audit trail entries MUST be retained for at least 10 years, with configurable re
 - GIVEN an administrator sets the floor below `P10Y` without a reason
 - WHEN the setting is stored
 - THEN it is refused
-- @e2e exclude covered by tests/Unit/Service/Audit/DomainRetentionFloorTest.php::testLoweringNeedsAReason (phpunit; no admin screen or route stores the floor yet)
+- @e2e exclude covered by tests/Unit/Service/Audit/DomainRetentionFloorTest.php::testLoweringNeedsAReason (phpunit)
+
+#### Scenario: The settings save refuses a lowered floor without a reason
+- GIVEN a settings save whose `audit` block carries `domainRetentionFloor` `P5Y` and no `domainRetentionFloorReason`
+- WHEN the save is made
+- THEN it is refused before any section is written, and the stored floor stays as it was
+- @e2e exclude covered by tests/Unit/Service/Settings/ConfigurationSettingsHandlerSubmittedSectionsTest.php::testLoweredFloorIsStoredWithItsReasonOrRefusedBeforeAnyWrite (phpunit; the save is the existing settings route, and the admin screen for it is a later slice)
+
+#### Scenario: The settings save stores a lowered floor with its reason
+- GIVEN a settings save whose `audit` block carries `domainRetentionFloor` `P5Y` and a `domainRetentionFloorReason`
+- WHEN the save is made
+- THEN both are stored through `DomainRetentionFloor::store()` and the settings read returns them
+- @e2e exclude covered by tests/Unit/Service/Settings/AuditSettingsSectionTest.php::testALoweredFloorWithAReasonIsStoredThroughTheFloor (phpunit; the admin screen for it is a later slice)

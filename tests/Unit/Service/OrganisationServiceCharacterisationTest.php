@@ -63,6 +63,7 @@ use RuntimeException;
 #[UsesClass(\OCA\OpenRegister\Service\Organisation\NewOrganisation::class)]
 #[UsesClass(\OCA\OpenRegister\Service\Organisation\OrganisationPlatformServices::class)]
 #[UsesClass(\OCA\OpenRegister\Service\Organisation\OrganisationUserServices::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Db\Organisation\OrganisationJson::class)]
 class OrganisationServiceCharacterisationTest extends TestCase {
 
 	private OrganisationMapper&MockObject $mapper;

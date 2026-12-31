@@ -41,6 +41,8 @@ use Symfony\Component\Console\Tester\CommandTester;
 #[CoversClass(\OCA\OpenRegister\Command\AdoptLeafOrganisationsCommand::class)]
 #[UsesClass(\OCA\OpenRegister\Db\Organisation::class)]
 #[UsesClass(\OCA\OpenRegister\Command\LeafOrganisationStores::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Command\AdoptionRun::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Command\Support\CommandOptions::class)]
 class AdoptionRollbackTest extends TestCase {
 
 	private const A = '11111111-1111-4111-8111-111111111111';
