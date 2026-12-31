@@ -353,3 +353,4 @@ pat-check cb as=clydebarcode-conduction expected=clydebarcode-conduction pat=pre
 pat-check cb as=clydebarcode-conduction expected=clydebarcode-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
 2026-12-31T09:11:14Z cb-3 end ConductionNL/openregister#23039 PR #23045 opened
 - 2026-12-31T09:11:14Z cb-3 run-end 47m reason:other: one story built and PR opened, review queue held by siblings stories:ConductionNL/openregister#23039
+- 2026-12-31T13:52:36Z cb-3 start pat-check cb as=clydebarcode-conduction expected=clydebarcode-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL config skill:yes reviewskill:yes
