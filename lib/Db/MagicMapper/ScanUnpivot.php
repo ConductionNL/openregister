@@ -108,9 +108,17 @@ final class ScanUnpivot {
 
 		$branches = [];
 		$bindings = [];
+		$seen     = [];
 		foreach ($properties as $property => $column) {
-			$branches[] = $this->branch(rows: $rows->sql, column: $this->dialect->quoted(column: $column));
-			$bindings[] = [$property, $this->datatype(subject: $subject, property: $property), ...$rows->bindings];
+			// Two property names can sanitise to one column; that column yields its triples once.
+			if (isset($seen[$column]) === true) {
+				continue;
+			}
+
+			$seen[$column] = true;
+			$datatype      = $this->datatype(subject: $subject, property: $property);
+			$branches[]    = $this->branch(rows: $rows->sql, column: $this->dialect->quoted(column: $column), datatype: $datatype);
+			$bindings[]    = [$property, $datatype, ...$rows->bindings];
 		}
 
 		return new CompiledScan(sql: implode(' UNION ALL ', $branches), bindings: array_merge(...$bindings));
@@ -138,16 +146,22 @@ final class ScanUnpivot {
 	 * The predicate and datatype are bound, never written into the SQL, because a property name is user data.
 	 *
 	 * @param string $rows   The scan's row set.
-	 * @param string $column The quoted column.
+	 * @param string      $column   The quoted column.
+	 * @param string|null $datatype The property's XML Schema datatype; a boolean's object is normalised to `true` or `false`.
 	 *
 	 * @return string
 	 */
-	private function branch(string $rows, string $column): string {
-		$row = $this->dialect->quoted(column: 'u');
+	private function branch(string $rows, string $column, ?string $datatype): string {
+		$row    = $this->dialect->quoted(column: 'u');
+		$object = $row.'.'.$column;
+		if ($datatype === self::XSD.'boolean') {
+			// PostgreSQL stores a boolean, SQLite and MySQL an integer: one lexical form on every database.
+			$object = "(CASE WHEN ".$object." THEN 'true' ELSE 'false' END)";
+		}
 
 		return 'SELECT '.$row.'.'.$this->dialect->quoted(column: '_uuid').' AS '.$this->dialect->quoted(column: 'subject')
 			.', '.$this->text(expression: '?').' AS '.$this->dialect->quoted(column: 'predicate')
-			.', '.$this->text(expression: $row.'.'.$column).' AS '.$this->dialect->quoted(column: 'object')
+			.', '.$this->text(expression: $object).' AS '.$this->dialect->quoted(column: 'object')
 			.', '.$this->text(expression: '?').' AS '.$this->dialect->quoted(column: 'datatype')
 			.', '.$this->text(expression: 'NULL').' AS '.$this->dialect->quoted(column: 'lang')
 			.' FROM ('.$rows.') AS '.$row.' WHERE '.$row.'.'.$column.' IS NOT NULL';
@@ -164,7 +178,10 @@ final class ScanUnpivot {
 			self::TRIPLE
 		);
 
-		return 'SELECT '.implode(', ', $columns).' WHERE 1 = 0';
+		// A derived table gives the SELECT a FROM that every dialect accepts; MySQL and MariaDB refuse a bare WHERE.
+		$none = $this->dialect->quoted(column: 'u');
+
+		return 'SELECT '.implode(', ', $columns).' FROM (SELECT 1 AS '.$this->dialect->quoted(column: 'one').') AS '.$none.' WHERE 1 = 0';
 	}//end noTriples()
 
 	/**
