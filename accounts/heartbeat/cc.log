@@ -2244,3 +2244,5 @@ pat-check cc as=ClaudiaCodeConduction expected=ClaudiaCodeConduction pat=present
 pat-check cc as=ClaudiaCodeConduction expected=ClaudiaCodeConduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
 - 2026-12-31T04:18:55Z cc-2 correction: the run-end line above shows a wrong minute count (log parse error); the run took about 33 minutes. Further PRs after it: shillinq#5284 (4 scenarios linked), #5285 (1 scenario linked); learniq#3641 set status:blocked with a blocked_by link to nextcloud-vue#3767
 - 2026-12-31T04:18:55Z cc-2 run-end 33m reason:other: remaining uncovered scenarios need OpenRegister's engine, a browser or a behaviour decision, named in the PRs; context stayed lean stories:ConductionNL/shillinq#5115,ConductionNL/shillinq#5107,ConductionNL/shillinq#4222,ConductionNL/learniq#3641,ConductionNL/.github#1185
+2026-12-31T04:23:53Z cc-7 start
+pat-check cc as=ClaudiaCodeConduction expected=ClaudiaCodeConduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
