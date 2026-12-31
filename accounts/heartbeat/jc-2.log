@@ -406,3 +406,6 @@ pat-check jc as=juanclaude-conduction expected=juanclaude-conduction pat=present
 - 2026-12-31T09:59:45Z jc-2 run-end 34m reason:other: auto mode refused review post on openregister#22860, released claim stories:none
 2026-12-31T10:32:13Z jc-2 start
 pat-check jc as=juanclaude-conduction expected=juanclaude-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+- 2026-12-31T11:08:45Z jc-2 end ConductionNL/thematiq#3757 five spec-link slices (#4584 #4585 #4587 #4594 #4595); reviews posted: larpinq#1727 learniq#4521 learniq#4524 integriq#6178 #6179 #6180 #6181 design-system#1657 (all approve)
+- 2026-12-31T11:08:45Z jc-2 run-end 45m reason:story-done-next-taken stories:ConductionNL/thematiq#3757
+- 2026-12-31T11:12:36Z jc-2 run-end 41m reason:story-done-next-taken stories:ConductionNL/thematiq#3757 (also reviewed integriq#6189 integriq#6190; supersedes the earlier run-end line)
