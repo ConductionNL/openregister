@@ -176,6 +176,17 @@ class OutboundAddressGuard implements OutboundAddressesInterface {
 			$addresses = [];
 		}
 
+		return array_merge($addresses, $this->ipv6Addresses(host: $host));
+	}//end resolve()
+
+	/**
+	 * The AAAA addresses of a host name.
+	 *
+	 * @param string $host The host name, without brackets.
+	 *
+	 * @return array<string> Every IPv6 address found; empty when there is none.
+	 */
+	private function ipv6Addresses(string $host): array {
 		// A failed AAAA lookup warns; that is not an error here.
 		set_error_handler(callback: static fn (): bool => true);
 		try {
@@ -184,18 +195,15 @@ class OutboundAddressGuard implements OutboundAddressesInterface {
 			restore_error_handler();
 		}
 
-		if ($records === false) {
-			$records = [];
-		}
-
-		foreach ($records as $record) {
+		$addresses = [];
+		foreach (($records === false ? [] : $records) as $record) {
 			if (isset($record['ipv6']) === true) {
 				$addresses[] = (string) $record['ipv6'];
 			}
 		}
 
 		return $addresses;
-	}//end resolve()
+	}//end ipv6Addresses()
 
 
 	/**
