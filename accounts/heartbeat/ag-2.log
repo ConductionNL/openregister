@@ -307,3 +307,6 @@ pat-check ag as=algorithm-conduction expected=algorithm-conduction pat=present s
 2026-12-31T01:29:01Z ag-2 start pat-check ag as=algorithm-conduction expected=algorithm-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
 2026-12-31T01:51:26Z ag-2 end ConductionNL/shillinq#5112 PR #5259 (trial balance excludes reversed); reviewed portaliq#6000, openregister#22879, integriq#6087, openregister#22884 (all approved); decidiq#3477 psalm Mcp false-positive findings noted
 - 2026-12-31T02:15:33Z ag-2 run-end 47m reason:other: 45-minute run used stories:ConductionNL/shillinq#5112,ConductionNL/decidiq#3477
+- 2026-12-31T12:29:45Z ag-2 start pat-check ag as=algorithm-conduction expected=algorithm-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL config skill:yes reviewskill:no
+- 2026-12-31T13:10:24Z ag-2 end ConductionNL/decidiq#3643 PR #3657 (series standing agenda, backend and series tab); reviewed thematiq#4605, decidiq#3653, hermiq#3251, learniq#4531, openregister#23139, integriq#6207 (approved); resolved the conflict of openregister#21157 (FIXED); learniq#4527 review post was refused and released
+- 2026-12-31T13:10:24Z ag-2 run-end 41m reason:other: 45-minute run used, review queue left only conflicts stories:ConductionNL/decidiq#3643
