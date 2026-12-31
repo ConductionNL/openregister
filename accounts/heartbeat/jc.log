@@ -2088,3 +2088,5 @@ pat-check jc as=juanclaude-conduction expected=juanclaude-conduction pat=present
 pat-check jc as=juanclaude-conduction expected=juanclaude-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
 2026-12-31T07:39:36Z jc-3 start
 pat-check jc as=juanclaude-conduction expected=juanclaude-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+2026-12-31T07:57:46Z jc-3 end ConductionNL/openregister#23023 PR #23025 opened (baseline + split), workflow step left
+- 2026-12-31T07:57:46Z jc-3 run-end 45m reason:other: review queue drained by siblings, built one story stories:ConductionNL/openregister#23023
