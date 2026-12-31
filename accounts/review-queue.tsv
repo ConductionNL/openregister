@@ -1,4 +1,4 @@
-# Unreviewed PRs whose checks are green, and (kind conflict) PRs that conflict with their base, at 2026-12-31T02:23:48Z: ref, head, author worker, created, base<-head, title, kind. Rewritten by review-queue.py refresh.
-ConductionNL/integriq#6100	8d03c96d8bcc6d9359f59e5e418ecfb60252203e	-	2026-12-31	feature/test-coverage<-feature/5159/cov-cb6-data-residency	test(residency): the undeclared destination scenario names its test (slice)	review
-ConductionNL/learniq#4431	fd082e692a832dd79696a8aedde843e8b38be986	-	2026-12-31	feature/test-coverage<-feature/3614/cov-pupil-key-figures	test(pupil-dossier): the key figures scenario names its tests	review
-ConductionNL/thematiq#4447	ec95fbfcb90d7b22d473415ad38a5ac8795880fa	-	2026-12-31	feature/test-coverage<-feature/3757/cov-icon-assets-image-path	test(icon-assets): a pack icon and a logo resolve through the image-path API (sl	review
+# Unreviewed PRs whose checks are green, and (kind conflict) PRs that conflict with their base, at 2026-12-31T03:22:47Z: ref, head, author worker, created, base<-head, title, kind. Rewritten by review-queue.py refresh.
+ConductionNL/openregister#22684	1c2a901620431cad83201c71395b713fcb723e6a	-	2026-12-30	feature/test-coverage<-feature/17037/cov-object-read-options	test(object-read): ObjectReadOptions reads the render options and the caller's s	review
+ConductionNL/thematiq#4463	1008ef974477ca225b786834f3caecd1bcb7e2f4	-	2026-12-31	feature/test-coverage<-feature/3757/freshness-iconpacks-jc6	test(upstream-freshness): the check never applies anything; icon pack indicator 	review
+ConductionNL/thematiq#4464	f6d41a3d40d23a07fbbb2d70992086083ed3449c	-	2026-12-31	main<-feature/3742/nav-count-badge	refactor(navigation): the 22px count badge of baarn, kvk and zuiddrecht is one s	review
