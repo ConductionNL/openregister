@@ -100,16 +100,28 @@ class InstanceSecretFilter {
 				continue;
 			}
 
-			if (is_array($value) === true) {
-				[$value, $inner] = $this->strip(node: $value, path: $at);
-				$excluded        = array_merge($excluded, $inner);
-			}
-
-			$clean[$key] = $value;
+			[$clean[$key], $inner] = $this->stripValue(value: $value, path: $at);
+			$excluded = array_merge($excluded, $inner);
 		}
 
 		return [$clean, $excluded];
 	}//end strip()
+
+	/**
+	 * A value with its secrets left out: a nested array is stripped, anything else kept as it is.
+	 *
+	 * @param mixed  $value The value.
+	 * @param string $path  The value's dotted path, where its excluded keys are reported.
+	 *
+	 * @return array{0: mixed, 1: list<string>} The cleaned value and the paths left out of it.
+	 */
+	private function stripValue(mixed $value, string $path): array {
+		if (is_array($value) === false) {
+			return [$value, []];
+		}
+
+		return $this->strip(node: $value, path: $path);
+	}//end stripValue()
 
 	/**
 	 * Whether a value under a secret-named key holds anything worth leaving out.

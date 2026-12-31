@@ -15,18 +15,19 @@ use OCA\OpenRegister\Service\Flow\FlowEdgeConditions;
 use OCA\OpenRegister\Service\Flow\FlowNodeCatalogueInterface;
 use OCA\OpenRegister\Service\Flow\FlowNodePreflight;
 use OCP\App\IAppManager;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 
 /**
  * A condition written on an edge is read by no router, so the preflight warns
  * and names the node whose exits should carry it (#3287).
- *
- * @covers \OCA\OpenRegister\Service\Flow\FlowEdgeConditions
- * @covers \OCA\OpenRegister\Service\Flow\FlowNodePreflight
- * @uses \OCA\OpenRegister\Service\Flow\FlowConnectivity
- * @uses \OCA\OpenRegister\Service\Flow\FlowGraph
  */
+#[CoversClass(\OCA\OpenRegister\Service\Flow\FlowEdgeConditions::class)]
+#[CoversClass(\OCA\OpenRegister\Service\Flow\FlowNodePreflight::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Flow\FlowConnectivity::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Flow\FlowGraph::class)]
 class FlowEdgeConditionsTest extends TestCase {
 
 	/**

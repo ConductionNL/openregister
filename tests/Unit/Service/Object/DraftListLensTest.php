@@ -16,20 +16,21 @@ namespace OCA\OpenRegister\Tests\Unit\Service\Object;
 use OCA\OpenRegister\Service\Object\DraftListing;
 use OCA\OpenRegister\Db\Schema;
 use OCA\OpenRegister\Service\Object\DraftListLens;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 
 /**
  * Decision 201: a work list hides drafts by default, with a filter to show them.
- *
- * @covers \OCA\OpenRegister\Service\Object\DraftListLens
- * @uses \OCA\OpenRegister\Service\Object\DraftStatusPolicy
- * @uses \OCA\OpenRegister\Db\Schema
- * @uses \OCA\OpenRegister\Db\Schema\ConfigurationEntryRules
- * @uses \OCA\OpenRegister\Db\Schema\ConfigurationValidator
- * @uses \OCA\OpenRegister\Db\Schema\ConfigurationValueRules
- * @uses \OCA\OpenRegister\Service\Object\DraftListing
  */
+#[CoversClass(\OCA\OpenRegister\Service\Object\DraftListLens::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Object\DraftStatusPolicy::class)]
+#[UsesClass(\OCA\OpenRegister\Db\Schema::class)]
+#[UsesClass(\OCA\OpenRegister\Db\Schema\ConfigurationEntryRules::class)]
+#[UsesClass(\OCA\OpenRegister\Db\Schema\ConfigurationValidator::class)]
+#[UsesClass(\OCA\OpenRegister\Db\Schema\ConfigurationValueRules::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Object\DraftListing::class)]
 class DraftListLensTest extends TestCase {
 
 	/**

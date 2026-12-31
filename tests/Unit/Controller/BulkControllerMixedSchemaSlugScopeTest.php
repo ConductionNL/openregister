@@ -34,38 +34,38 @@ use OCP\IGroupManager;
 use OCP\IRequest;
 use OCP\IUser;
 use OCP\IUserSession;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 
-/**
- * @covers \OCA\OpenRegister\Controller\BulkController
- * @uses \OCA\OpenRegister\Controller\Support\BulkBatchWriter
- * @uses \OCA\OpenRegister\Controller\Support\BulkRefusals
- * @uses \OCA\OpenRegister\Controller\Support\BulkSaveResponses
- * @uses   \OCA\OpenRegister\Service\Schemas\RowSchemaRefsInRegister
- * @uses   \OCA\OpenRegister\Service\Schemas\SchemaRefInRegister
- * @uses   \OCA\OpenRegister\Service\Rbac\SchemaManageGate
- * @uses \OCA\OpenRegister\Contract\BulkBatchDefaults
- * @uses \OCA\OpenRegister\Contract\BulkSaveOptions
- * @uses \OCA\OpenRegister\Controller\Support\BulkControllerServices
- * @uses \OCA\OpenRegister\Controller\Support\BulkPlatform
- * @uses \OCA\OpenRegister\Controller\Support\BulkSaveBatch
- * @uses \OCA\OpenRegister\Controller\Support\BulkSaveCounts
- * @uses \OCA\OpenRegister\Controller\Support\BulkSaveReport
- * @uses \OCA\OpenRegister\Controller\Support\BulkSaveSummary
- * @uses \OCA\OpenRegister\Controller\Support\BulkStore
- * @uses \OCA\OpenRegister\Controller\Support\FormerSlugSignal
- * @uses \OCA\OpenRegister\Controller\Support\SessionPrincipal
- * @uses \OCA\OpenRegister\Db\Register
- * @uses \OCA\OpenRegister\Db\Register\RegisterSchemaIds
- * @uses \OCA\OpenRegister\Db\Schema
- * @uses \OCA\OpenRegister\Dto\BulkRowCount
- * @uses \OCA\OpenRegister\Dto\BulkSaveOutcome
- * @uses \OCA\OpenRegister\Dto\BulkSaveOutcomes
- * @uses \OCA\OpenRegister\Kernel\Contracts\RegisterSchemaRef
- * @uses \OCA\OpenRegister\Service\Rbac\RbacCollaborators
- * @uses \OCA\OpenRegister\AppInfo\ClassAliasMap
- */
+#[CoversClass(\OCA\OpenRegister\Controller\BulkController::class)]
+#[UsesClass(\OCA\OpenRegister\Controller\Support\BulkBatchWriter::class)]
+#[UsesClass(\OCA\OpenRegister\Controller\Support\BulkRefusals::class)]
+#[UsesClass(\OCA\OpenRegister\Controller\Support\BulkSaveResponses::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Schemas\RowSchemaRefsInRegister::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Schemas\SchemaRefInRegister::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Rbac\SchemaManageGate::class)]
+#[UsesClass(\OCA\OpenRegister\Controller\Support\BulkControllerServices::class)]
+#[UsesClass(\OCA\OpenRegister\Controller\Support\BulkPlatform::class)]
+#[UsesClass(\OCA\OpenRegister\Controller\Support\BulkSaveBatch::class)]
+#[UsesClass(\OCA\OpenRegister\Controller\Support\BulkSaveCounts::class)]
+#[UsesClass(\OCA\OpenRegister\Controller\Support\BulkSaveReport::class)]
+#[UsesClass(\OCA\OpenRegister\Controller\Support\BulkSaveSummary::class)]
+#[UsesClass(\OCA\OpenRegister\Controller\Support\BulkStore::class)]
+#[UsesClass(\OCA\OpenRegister\Controller\Support\FormerSlugSignal::class)]
+#[UsesClass(\OCA\OpenRegister\Controller\Support\SessionPrincipal::class)]
+#[UsesClass(\OCA\OpenRegister\Db\Register::class)]
+#[UsesClass(\OCA\OpenRegister\Db\Register\RegisterSchemaIds::class)]
+#[UsesClass(\OCA\OpenRegister\Db\Schema::class)]
+#[UsesClass(\OCA\OpenRegister\Dto\BulkRowCount::class)]
+#[UsesClass(\OCA\OpenRegister\Dto\BulkSaveOutcome::class)]
+#[UsesClass(\OCA\OpenRegister\Dto\BulkSaveOutcomes::class)]
+#[UsesClass(\OCA\OpenRegister\Kernel\Contracts\RegisterSchemaRef::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Rbac\RbacCollaborators::class)]
+#[UsesClass(\OCA\OpenRegister\AppInfo\ClassAliasMap::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Controller\Support\BulkSaveSummaries::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Controller\Support\BulkSchemaGate::class)]
 final class BulkControllerMixedSchemaSlugScopeTest extends TestCase {
 
 	/** @var IRequest&MockObject */

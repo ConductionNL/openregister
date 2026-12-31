@@ -36,37 +36,37 @@ use OCA\OpenRegister\Db\TaskRelationMapper;
 use OCA\OpenRegister\Db\TaskSequenceMapper;
 use OCP\DB\QueryBuilder\IQueryBuilder;
 use OCP\IDBConnection;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 
-/**
- * @covers \OCA\OpenRegister\Db\AnalyticsSeriesMapper
- * @covers \OCA\OpenRegister\Db\CalendarLinkMapper
- * @covers \OCA\OpenRegister\Db\ExportProfileMapper
- * @covers \OCA\OpenRegister\Db\FlowClaimMapper
- * @covers \OCA\OpenRegister\Db\FlowRunStepMapper
- * @covers \OCA\OpenRegister\Db\FlowStreamMapper
- * @covers \OCA\OpenRegister\Db\FlowTimerEventMapper
- * @covers \OCA\OpenRegister\Db\FlowTimerFireMapper
- * @covers \OCA\OpenRegister\Db\FlowVersionMapper
- * @covers \OCA\OpenRegister\Db\MigrationPackMapper
- * @covers \OCA\OpenRegister\Db\TaskProjectionStateMapper
- * @covers \OCA\OpenRegister\Db\TaskRelationMapper
- * @covers \OCA\OpenRegister\Db\TaskSequenceMapper
- * @uses   \OCA\OpenRegister\Db\AnalyticsSeries
- * @uses   \OCA\OpenRegister\Db\CalendarLink
- * @uses   \OCA\OpenRegister\Db\ExportProfile
- * @uses   \OCA\OpenRegister\Db\FlowClaim
- * @uses   \OCA\OpenRegister\Db\FlowRunStep
- * @uses   \OCA\OpenRegister\Db\FlowStream
- * @uses   \OCA\OpenRegister\Db\FlowTimerEvent
- * @uses   \OCA\OpenRegister\Db\FlowTimerFire
- * @uses   \OCA\OpenRegister\Db\FlowVersion
- * @uses   \OCA\OpenRegister\Db\MigrationPack
- * @uses   \OCA\OpenRegister\Db\TaskProjectionState
- * @uses   \OCA\OpenRegister\Db\TaskRelation
- * @uses   \OCA\OpenRegister\Db\TaskSequence
- * @uses   \OCA\OpenRegister\Db\LinkColumn
- */
+#[CoversClass(\OCA\OpenRegister\Db\AnalyticsSeriesMapper::class)]
+#[CoversClass(\OCA\OpenRegister\Db\CalendarLinkMapper::class)]
+#[CoversClass(\OCA\OpenRegister\Db\ExportProfileMapper::class)]
+#[CoversClass(\OCA\OpenRegister\Db\FlowClaimMapper::class)]
+#[CoversClass(\OCA\OpenRegister\Db\FlowRunStepMapper::class)]
+#[CoversClass(\OCA\OpenRegister\Db\FlowStreamMapper::class)]
+#[CoversClass(\OCA\OpenRegister\Db\FlowTimerEventMapper::class)]
+#[CoversClass(\OCA\OpenRegister\Db\FlowTimerFireMapper::class)]
+#[CoversClass(\OCA\OpenRegister\Db\FlowVersionMapper::class)]
+#[CoversClass(\OCA\OpenRegister\Db\MigrationPackMapper::class)]
+#[CoversClass(\OCA\OpenRegister\Db\TaskProjectionStateMapper::class)]
+#[CoversClass(\OCA\OpenRegister\Db\TaskRelationMapper::class)]
+#[CoversClass(\OCA\OpenRegister\Db\TaskSequenceMapper::class)]
+#[UsesClass(\OCA\OpenRegister\Db\AnalyticsSeries::class)]
+#[UsesClass(\OCA\OpenRegister\Db\CalendarLink::class)]
+#[UsesClass(\OCA\OpenRegister\Db\ExportProfile::class)]
+#[UsesClass(\OCA\OpenRegister\Db\FlowClaim::class)]
+#[UsesClass(\OCA\OpenRegister\Db\FlowRunStep::class)]
+#[UsesClass(\OCA\OpenRegister\Db\FlowStream::class)]
+#[UsesClass(\OCA\OpenRegister\Db\FlowTimerEvent::class)]
+#[UsesClass(\OCA\OpenRegister\Db\FlowTimerFire::class)]
+#[UsesClass(\OCA\OpenRegister\Db\FlowVersion::class)]
+#[UsesClass(\OCA\OpenRegister\Db\MigrationPack::class)]
+#[UsesClass(\OCA\OpenRegister\Db\TaskProjectionState::class)]
+#[UsesClass(\OCA\OpenRegister\Db\TaskRelation::class)]
+#[UsesClass(\OCA\OpenRegister\Db\TaskSequence::class)]
+#[UsesClass(\OCA\OpenRegister\Db\LinkColumn::class)]
 class MapperSelectByColumnGoldenTest extends TestCase {
 	use RecordingQueryBuilderTrait;
 

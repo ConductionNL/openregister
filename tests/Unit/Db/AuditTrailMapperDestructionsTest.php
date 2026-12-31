@@ -30,20 +30,20 @@ use OCA\OpenRegister\Kernel\Contracts\Value\DestructionQuery;
 use OCA\OpenRegister\Tests\Support\MigratedSqliteDatabase;
 use OCP\IRequest;
 use OCP\IUserSession;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Container\ContainerInterface;
 use Psr\Log\NullLogger;
 
 /**
  * Only destruction entries, at or after the moment, within register, schema and actor, oldest first.
- *
- * @coversDefaultClass \OCA\OpenRegister\Db\AuditTrailMapper
- * @uses \OCA\OpenRegister\Kernel\Contracts\Value\DestructionQuery
- * @uses \OCA\OpenRegister\AppInfo\ClassAliasMap
- * @uses \OCA\OpenRegister\Db\AuditTrail
- * @uses \OCA\OpenRegister\Db\AuditTrailMapper
- * @uses \OCA\OpenRegister\Db\AuditTrail\AuditTrailMapperServices
  */
+#[UsesClass(\OCA\OpenRegister\Kernel\Contracts\Value\DestructionQuery::class)]
+#[UsesClass(\OCA\OpenRegister\AppInfo\ClassAliasMap::class)]
+#[UsesClass(\OCA\OpenRegister\Db\AuditTrail::class)]
+#[CoversClass(\OCA\OpenRegister\Db\AuditTrailMapper::class)]
+#[UsesClass(\OCA\OpenRegister\Db\AuditTrail\AuditTrailMapperServices::class)]
 class AuditTrailMapperDestructionsTest extends TestCase {
 
 	private MigratedSqliteDatabase $database;
@@ -108,9 +108,6 @@ class AuditTrailMapperDestructionsTest extends TestCase {
 	}//end objects()
 
 	/**
-	 * @covers ::findDestructions
-	 * @covers ::countDestructions
-	 *
 	 * @return void
 	 */
 	public function testOnlyDestructionsAtOrAfterTheMomentAreReadOldestFirst(): void {
@@ -126,9 +123,6 @@ class AuditTrailMapperDestructionsTest extends TestCase {
 	}//end testOnlyDestructionsAtOrAfterTheMomentAreReadOldestFirst()
 
 	/**
-	 * @covers ::findDestructions
-	 * @covers ::countDestructions
-	 *
 	 * @return void
 	 */
 	public function testRegisterSchemaAndActorNarrowTheEntries(): void {
@@ -144,9 +138,6 @@ class AuditTrailMapperDestructionsTest extends TestCase {
 	}//end testRegisterSchemaAndActorNarrowTheEntries()
 
 	/**
-	 * @covers ::findDestructions
-	 * @covers ::countDestructions
-	 *
 	 * @return void
 	 */
 	public function testAPageSkipsAndLimitsButTheCountDoesNot(): void {
@@ -161,8 +152,6 @@ class AuditTrailMapperDestructionsTest extends TestCase {
 	}//end testAPageSkipsAndLimitsButTheCountDoesNot()
 
 	/**
-	 * @covers ::oldestDestruction
-	 *
 	 * @return void
 	 */
 	public function testTheOldestDestructionHeldIsTheCoverage(): void {

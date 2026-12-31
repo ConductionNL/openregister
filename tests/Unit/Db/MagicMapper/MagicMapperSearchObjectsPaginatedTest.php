@@ -9,7 +9,7 @@
  * SPDX-License-Identifier: EUPL-1.2
  * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
  *
- * @spec openspec/changes/unified-search-index/specs/unified-search-provider/spec.md
+ * @spec openspec/specs/unified-search-provider/spec.md
  */
 
 declare(strict_types=1);
@@ -19,6 +19,7 @@ namespace OCA\OpenRegister\Tests\Unit\Db\MagicMapper;
 // phpcs:disable CustomSniffs.Functions.NamedParameters.RequireNamedParameters -- PHPUnit positional assertions.
 
 use OCA\OpenRegister\Db\RegisterSchema;
+use OCA\OpenRegister\Tests\Unit\Db\MagicMapper\Support\MagicMapperFields;
 use Psr\Container\ContainerInterface;
 use OCA\OpenRegister\Service\Audit\PurposeGuard;
 use OCA\OpenRegister\Kernel\Contracts\Core\ReadPurposeGuardInterface;
@@ -29,6 +30,10 @@ use OCA\OpenRegister\Db\Register;
 use OCA\OpenRegister\Db\RegisterMapper;
 use OCA\OpenRegister\Db\Schema;
 use OCA\OpenRegister\Db\SchemaMapper;
+use Doctrine\DBAL\Platforms\MySQLPlatform;
+use OCP\DB\IPreparedStatement;
+use OCP\DB\IResult;
+use OCP\IConfig;
 use OCP\IDBConnection;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
@@ -427,11 +432,29 @@ class MagicMapperSearchObjectsPaginatedTest extends TestCase {
 
 		$db = $this->createMock(IDBConnection::class);
 		$db->method('getQueryBuilder')->willThrowException(new RuntimeException('no database'));
+		// The row probe of a global text search finds a row in every table, so no pair is left out.
+		$db->method('getDatabasePlatform')->willReturn($this->createMock(MySQLPlatform::class));
+		$db->method('prepare')->willReturnCallback(
+			function (): IPreparedStatement {
+				$rows = [['probe_index' => '0'], ['probe_index' => '1']];
+				$stmt = $this->createMock(IPreparedStatement::class);
+				$stmt->method('execute')->willReturn($this->createMock(IResult::class));
+				$stmt->method('fetch')->willReturnCallback(
+					function () use (&$rows) {
+						return (array_shift($rows) ?? false);
+					}
+				);
+				return $stmt;
+			}
+		);
+		$config = $this->createMock(IConfig::class);
+		$config->method('getSystemValue')->willReturn('oc_');
 		$rbac = $this->createMock(MagicRbacHandler::class);
 		$rbac->method('isAdmin')->willReturn(true);
 
 		$collaborators = [
 			'db'             => $db,
+			'config'         => $config,
 			'logger'         => $logger,
 			'registerMapper' => $this->registerMapper(),
 			'schemaMapper'   => $this->schemaMapper(),
@@ -439,7 +462,7 @@ class MagicMapperSearchObjectsPaginatedTest extends TestCase {
 			'container'      => $this->container(refused: ($case['refused'] ?? [])),
 		];
 		foreach ($collaborators as $name => $value) {
-			(new ReflectionProperty(MagicMapper::class, $name))->setValue($mapper, $value);
+			MagicMapperFields::set($name, $mapper, $value);
 		}
 
 		return $mapper;

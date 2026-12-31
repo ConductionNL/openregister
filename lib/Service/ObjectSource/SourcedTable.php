@@ -17,7 +17,7 @@
  *
  * @link https://www.OpenRegister.app
  *
- * @spec openspec/changes/object-source-providers/tasks.md#task-1.1
+ * @spec openspec/specs/object-source-providers/spec.md#requirement-pluggable-object-source-provider-interface
  */
 
 declare(strict_types=1);
@@ -29,7 +29,7 @@ use OCA\OpenRegister\Db\RegisterSchema;
 /**
  * The register and schema one object-source call reads or writes, and the schema's object-source `config` block.
  *
- * @spec openspec/changes/object-source-providers/tasks.md#task-1.1
+ * @spec openspec/specs/object-source-providers/spec.md#requirement-pluggable-object-source-provider-interface
  */
 final class SourcedTable {
 
@@ -39,7 +39,7 @@ final class SourcedTable {
 	 * @param RegisterSchema       $table  The register and the sourced schema.
 	 * @param array<string, mixed> $config The schema's object-source `config` block.
 	 *
-	 * @spec openspec/changes/object-source-providers/tasks.md#task-1.1
+	 * @spec openspec/specs/object-source-providers/spec.md#requirement-pluggable-object-source-provider-interface
 	 */
 	public function __construct(
 		public readonly RegisterSchema $table,
@@ -52,7 +52,7 @@ final class SourcedTable {
 	 *
 	 * @return SourcedObjectBinding The binding of this table.
 	 *
-	 * @spec openspec/changes/object-source-providers/tasks.md#task-5.1
+	 * @spec openspec/specs/object-source-providers/spec.md#requirement-caldav-vtodo-reference-object-source-provider
 	 */
 	public function binding(): SourcedObjectBinding {
 		return new SourcedObjectBinding(register: $this->table->register, schema: $this->table->schema);

@@ -15,7 +15,7 @@
  *
  * @link https://OpenRegister.app
  *
- * @spec openspec/changes/archive/2026-12-05-archive-members-are-searchable/specs/text-extraction/spec.md
+ * @spec openspec/specs/text-extraction/spec.md
  */
 
 declare(strict_types=1);
@@ -26,7 +26,7 @@ namespace OCA\OpenRegister\Files\Service\TextExtraction;
  * What reading an archive produced: the text of each member that could be
  * read, and every member that could not, with the reason.
  *
- * @spec openspec/changes/archive/2026-12-05-archive-members-are-searchable/specs/text-extraction/spec.md
+ * @spec openspec/specs/text-extraction/spec.md
  */
 final class ArchiveExtraction {
 
@@ -87,7 +87,7 @@ final class ArchiveExtraction {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/archive/2026-12-05-archive-members-are-searchable/specs/text-extraction/spec.md
+	 * @spec openspec/specs/text-extraction/spec.md
 	 */
 	public function addText(string $path, string $text): void {
 		$this->texts[] = ['path' => $path, 'text' => $text];
@@ -101,7 +101,7 @@ final class ArchiveExtraction {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/archive/2026-12-05-archive-members-are-searchable/specs/text-extraction/spec.md
+	 * @spec openspec/specs/text-extraction/spec.md
 	 */
 	public function addUnread(string $path, string $reason): void {
 		$this->unread[] = ['path' => $path, 'reason' => $reason];
@@ -112,7 +112,7 @@ final class ArchiveExtraction {
 	 *
 	 * @return array<int, array{path: string, text: string}>
 	 *
-	 * @spec openspec/changes/archive/2026-12-05-archive-members-are-searchable/specs/text-extraction/spec.md
+	 * @spec openspec/specs/text-extraction/spec.md
 	 */
 	public function texts(): array {
 		return $this->texts;
@@ -123,7 +123,7 @@ final class ArchiveExtraction {
 	 *
 	 * @return array<int, array{path: string, reason: string}>
 	 *
-	 * @spec openspec/changes/archive/2026-12-05-archive-members-are-searchable/specs/text-extraction/spec.md
+	 * @spec openspec/specs/text-extraction/spec.md
 	 */
 	public function unread(): array {
 		return $this->unread;
@@ -134,7 +134,7 @@ final class ArchiveExtraction {
 	 *
 	 * @return string One of the class constants.
 	 *
-	 * @spec openspec/changes/archive/2026-12-05-archive-members-are-searchable/specs/text-extraction/spec.md
+	 * @spec openspec/specs/text-extraction/spec.md
 	 */
 	public function status(): string {
 		if ($this->supported === false) {
@@ -153,7 +153,7 @@ final class ArchiveExtraction {
 	 *
 	 * @return array{type: string, status: string, members: int, unread: array<int, array{path: string, reason: string}>}
 	 *
-	 * @spec openspec/changes/archive/2026-12-05-archive-members-are-searchable/specs/text-extraction/spec.md#requirement-what-could-not-be-opened-is-reported-req-ams-003
+	 * @spec openspec/specs/text-extraction/spec.md#requirement-what-could-not-be-opened-is-reported-req-ams-003
 	 */
 	public function report(): array {
 		return [

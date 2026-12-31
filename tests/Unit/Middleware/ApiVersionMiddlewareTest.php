@@ -39,21 +39,21 @@ use OCP\AppFramework\Http;
 use OCP\AppFramework\Http\JSONResponse;
 use OCP\IAppConfig;
 use OCP\IRequest;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 use RuntimeException;
 
-/**
- * @covers \OCA\OpenRegister\Middleware\ApiVersionMiddleware
- * @covers \OCA\OpenRegister\Middleware\Exception\ApiVersionRefusedException
- * @uses \OCA\OpenRegister\Service\ApiVersion\ApiVersion
- * @uses \OCA\OpenRegister\Service\ApiVersion\ApiVersionCatalogue
- * @uses \OCA\OpenRegister\Service\ApiVersion\ApiVersionNegotiation
- * @uses \OCA\OpenRegister\Service\ApiVersion\ApiVersionNegotiator
- * @uses \OCA\OpenRegister\Service\ApiVersion\ApiVersionLifecycle
- * @uses \OCA\OpenRegister\Service\ApiVersion\ApiVersionField
- * @uses \OCA\OpenRegister\Service\ApiVersion\ApiVersions
- */
+#[CoversClass(\OCA\OpenRegister\Middleware\ApiVersionMiddleware::class)]
+#[CoversClass(\OCA\OpenRegister\Middleware\Exception\ApiVersionRefusedException::class)]
+#[UsesClass(\OCA\OpenRegister\Service\ApiVersion\ApiVersion::class)]
+#[UsesClass(\OCA\OpenRegister\Service\ApiVersion\ApiVersionCatalogue::class)]
+#[UsesClass(\OCA\OpenRegister\Service\ApiVersion\ApiVersionNegotiation::class)]
+#[UsesClass(\OCA\OpenRegister\Service\ApiVersion\ApiVersionNegotiator::class)]
+#[UsesClass(\OCA\OpenRegister\Service\ApiVersion\ApiVersionLifecycle::class)]
+#[UsesClass(\OCA\OpenRegister\Service\ApiVersion\ApiVersionField::class)]
+#[UsesClass(\OCA\OpenRegister\Service\ApiVersion\ApiVersions::class)]
 class ApiVersionMiddlewareTest extends TestCase {
 
 	/**

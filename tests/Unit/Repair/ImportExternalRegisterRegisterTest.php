@@ -15,7 +15,7 @@
  * SPDX-License-Identifier: EUPL-1.2
  * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
  *
- * @spec openspec/changes/external-register-view-leaf/specs/object-source-providers/spec.md
+ * @spec openspec/specs/object-source-providers/spec.md
  */
 
 declare(strict_types=1);
@@ -28,14 +28,14 @@ namespace OCA\OpenRegister\Tests\Unit\Repair;
 use OCA\OpenRegister\Repair\ImportExternalRegisterRegister;
 use OCA\OpenRegister\Service\Configuration\DescriptorConfigIdsInterface;
 use OCA\OpenRegister\Service\ObjectSource\OpenConnectorHttpProvider;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use ReflectionClass;
 use ReflectionClassConstant;
 
-/**
- * @covers \OCA\OpenRegister\Repair\ImportExternalRegisterRegister
- * @uses \OCA\OpenRegister\Repair\AbstractRegisterImportStep
- */
+#[CoversClass(\OCA\OpenRegister\Repair\ImportExternalRegisterRegister::class)]
+#[UsesClass(\OCA\OpenRegister\Repair\AbstractRegisterImportStep::class)]
 final class ImportExternalRegisterRegisterTest extends TestCase {
 
 	private const SCHEMAS = ['bag-adres', 'brk-perceel', 'woz-waarde'];

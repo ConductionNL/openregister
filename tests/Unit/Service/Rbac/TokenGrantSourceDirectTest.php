@@ -25,17 +25,17 @@ use OCA\OpenRegister\Service\Rbac\TokenGrantSource;
 use OCA\OpenRegister\Service\Rbac\TokenGrantTerms;
 use OCP\ICacheFactory;
 use OCP\IMemcache;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use RuntimeException;
 
-/**
- * @covers \OCA\OpenRegister\Service\Rbac\TokenGrantSource
- * @uses \OCA\OpenRegister\Service\Rbac\TokenGrant
- * @uses \OCA\OpenRegister\Service\Rbac\TokenGrantRateLimiter
- * @uses \OCA\OpenRegister\Service\Rbac\TokenGrantTerms
- * @uses   \OCA\OpenRegister\Exception\AuthenticationException
- * @uses   \OCA\OpenRegister\Exception\TokenRateLimitExceededException
- */
+#[CoversClass(\OCA\OpenRegister\Service\Rbac\TokenGrantSource::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Rbac\TokenGrant::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Rbac\TokenGrantRateLimiter::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Rbac\TokenGrantTerms::class)]
+#[UsesClass(\OCA\OpenRegister\Exception\AuthenticationException::class)]
+#[UsesClass(\OCA\OpenRegister\Exception\TokenRateLimitExceededException::class)]
 final class TokenGrantSourceDirectTest extends TestCase {
 
 	private function grant(string $tokenId = 'tok-1', ?int $rateLimit = null): TokenGrant {

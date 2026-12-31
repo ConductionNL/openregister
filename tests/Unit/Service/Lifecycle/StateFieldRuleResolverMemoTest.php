@@ -20,31 +20,34 @@ declare(strict_types=1);
 namespace OCA\OpenRegister\Tests\Unit\Service\Lifecycle;
 
 use OCA\OpenRegister\Db\Schema;
+use OCA\OpenRegister\Service\Lifecycle\StateFieldAudience;
 use OCA\OpenRegister\Service\Lifecycle\StateFieldRuleResolver;
 use OCA\OpenRegister\Service\Calculation\CalculationEvaluatorInterface;
 use OCA\OpenRegister\Service\Rules\ConditionDialect;
 use OCP\IGroupManager;
 use OCP\IUserSession;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 
 /**
  * A state whose rules depend on nothing but the state is resolved once per request;
  * a state with a conditional rule is resolved every time, because its answer depends on the data.
- *
- * @covers \OCA\OpenRegister\Service\Lifecycle\StateFieldRuleResolver
- * @uses \OCA\OpenRegister\Db\Schema
- * @uses \OCA\OpenRegister\Db\Schema\ConfigurationEntryRules
- * @uses \OCA\OpenRegister\Db\Schema\ConfigurationValidator
- * @uses \OCA\OpenRegister\Service\Lifecycle\ConditionUser
- * @uses \OCA\OpenRegister\Service\Lifecycle\StateFieldLists
- * @uses \OCA\OpenRegister\Service\Lifecycle\StateFieldRules
- * @uses \OCA\OpenRegister\Service\Rules\ConditionDialect
- * @uses \OCA\OpenRegister\Service\Flow\FlowExpression
- * @uses \OCA\OpenRegister\Service\Rules\NamedConditionEvaluator
- * @uses \OCA\OpenRegister\Service\Rules\NamedConditionScope
- * @uses \OCA\OpenRegister\Service\Rules\ConditionEvaluation
- * @uses \OCA\OpenRegister\Service\Rules\NamedConditionLibrary
  */
+#[CoversClass(\OCA\OpenRegister\Service\Lifecycle\StateFieldRuleResolver::class)]
+#[UsesClass(\OCA\OpenRegister\Db\Schema::class)]
+#[UsesClass(\OCA\OpenRegister\Db\Schema\ConfigurationEntryRules::class)]
+#[UsesClass(\OCA\OpenRegister\Db\Schema\ConfigurationValidator::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Lifecycle\ConditionUser::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Lifecycle\StateFieldLists::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Lifecycle\StateFieldRules::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Rules\ConditionDialect::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Flow\FlowExpression::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Rules\NamedConditionEvaluator::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Rules\NamedConditionScope::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Rules\ConditionEvaluation::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Rules\NamedConditionLibrary::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Lifecycle\StateFieldAudience::class)]
 class StateFieldRuleResolverMemoTest extends TestCase {
 
 	/**
@@ -57,8 +60,7 @@ class StateFieldRuleResolverMemoTest extends TestCase {
 		$session->method('getUser')->willReturn(null);
 
 		return new StateFieldRuleResolver(
-			$session,
-			$this->createMock(IGroupManager::class),
+			new StateFieldAudience($session, $this->createMock(IGroupManager::class)),
 			new ConditionDialect($this->createMock(CalculationEvaluatorInterface::class))
 		);
 
@@ -90,8 +92,8 @@ class StateFieldRuleResolverMemoTest extends TestCase {
 		$schema   = $this->schema(['open' => ['fields' => 'not-a-list']]);
 
 		$this->assertSame($resolver->resolve($schema, ['status' => 'open']), $resolver->resolve($schema, ['status' => 'open']));
-		$this->assertSame($resolver->resolve($schema, [], 'unknown'), $resolver->resolve($schema, [], 'unknown'));
-		$this->assertNotSame($resolver->resolve($schema, [], 'open'), $resolver->resolve($schema, [], 'unknown'));
+		$this->assertSame($resolver->resolve($schema, ['status' => 'unknown']), $resolver->resolve($schema, ['status' => 'unknown']));
+		$this->assertNotSame($resolver->resolve($schema, ['status' => 'open']), $resolver->resolve($schema, ['status' => 'unknown']));
 
 	}//end testUnconditionalStatesAreMemoised()
 

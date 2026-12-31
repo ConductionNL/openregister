@@ -92,8 +92,6 @@ use RuntimeException;
  * `co-` coalesced, `off-` has the rule switched off, `em-` keeps only e-mail,
  * `q-` is inside quiet hours, `qx-` is inside quiet hours with a failing
  * queue, `nl-` reads Dutch.
- *
- * @coversDefaultClass \OCA\OpenRegister\Notifications\Service\Notification\AnnotationNotificationDispatcher
  */
 #[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Notifications\Service\Notification\GroupRecipients::class)]
 #[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Notifications\Service\Notification\WatcherRecipients::class)]
