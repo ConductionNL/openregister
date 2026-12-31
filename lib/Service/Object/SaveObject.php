@@ -478,14 +478,7 @@ class SaveObject implements SaveObjectInterface {
 		}
 
 		try {
-			$resolver->assertWritable(
-				row: new DeclaredRow(table: SharedMasterDataService::REGISTERS, id: $target->registerId),
-				activeOrgUuids: $activeOrgUuids
-			);
-			$resolver->assertWritable(
-				row: new DeclaredRow(table: SharedMasterDataService::SCHEMAS, id: $target->schemaId),
-				activeOrgUuids: $activeOrgUuids
-			);
+			$this->assertTargetWritable(resolver: $resolver, target: $target, activeOrgUuids: $activeOrgUuids);
 		} catch (SharedMasterDataWriteException $refusal) {
 			$this->recordSharedMasterDataRefusal(
 				refusal: $refusal,
@@ -495,6 +488,28 @@ class SaveObject implements SaveObjectInterface {
 			throw $refusal;
 		}//end try
 	}//end refuseSharedMasterDataWrite()
+
+	/**
+	 * Ask the shared master data guard whether the target's register and schema rows accept this write.
+	 *
+	 * @param SharedMasterDataService $resolver       The shared master data guard.
+	 * @param ObjectWriteTarget       $target         The register and schema being written.
+	 * @param array<int, string>      $activeOrgUuids The caller's active organisations.
+	 *
+	 * @return void
+	 *
+	 * @throws SharedMasterDataWriteException When either row is shared and not writable.
+	 */
+	private function assertTargetWritable(SharedMasterDataService $resolver, ObjectWriteTarget $target, array $activeOrgUuids): void {
+		$resolver->assertWritable(
+			row: new DeclaredRow(table: SharedMasterDataService::REGISTERS, id: $target->registerId),
+			activeOrgUuids: $activeOrgUuids
+		);
+		$resolver->assertWritable(
+			row: new DeclaredRow(table: SharedMasterDataService::SCHEMAS, id: $target->schemaId),
+			activeOrgUuids: $activeOrgUuids
+		);
+	}//end assertTargetWritable()
 
 	/**
 	 * The caller's active organisations, as the shared master data guard reads them.
