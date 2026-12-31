@@ -2329,3 +2329,5 @@ pat-check jc as=juanclaude-conduction expected=juanclaude-conduction pat=present
 2026-12-31T20:39:01Z jc-3 start pat-check jc as=juanclaude-conduction expected=juanclaude-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL config skill:yes reviewskill:yes
 2026-12-31T21:00:37Z jc-6 start pat-check jc as=juanclaude-conduction expected=juanclaude-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL config skill:yes reviewskill:yes
 2026-12-31T21:07:40Z jc-7 start pat-check jc as=juanclaude-conduction expected=juanclaude-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL config skill:yes reviewskill:yes
+2026-12-31T21:51:07Z jc-7 end reviews: APPROVE openregister#23267 openregister#21984 buildiq#2964 pipelinq#6776 versioniq#1600 shillinq#5413 shillinq#5410 portaliq#6075 portaliq#6074 thematiq#4626; FIXED buildiq#2965 (npm ci ERESOLVE, override added)
+- 2026-12-31T21:51:07Z jc-7 run-end 43m reason:other: 45-minute run used on reviews (queue list timed out at the end) stories:none
