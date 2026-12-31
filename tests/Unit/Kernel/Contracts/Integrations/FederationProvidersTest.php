@@ -23,13 +23,13 @@ namespace OCA\OpenRegister\Tests\Unit\Kernel\Contracts\Integrations;
 use OCA\OpenRegister\Capabilities\PlatformIntegrations;
 use OCA\OpenRegister\Federation\OpenRegisterCloudFederationProvider;
 use OCA\OpenRegister\Kernel\Contracts\Integrations\FederationProviders;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use ReflectionClass;
 
-/**
- * @covers \OCA\OpenRegister\Kernel\Contracts\Integrations\FederationProviders
- * @uses   \OCA\OpenRegister\Capabilities\PlatformIntegrations
- */
+#[CoversClass(\OCA\OpenRegister\Kernel\Contracts\Integrations\FederationProviders::class)]
+#[UsesClass(\OCA\OpenRegister\Capabilities\PlatformIntegrations::class)]
 final class FederationProvidersTest extends TestCase {
 
 	/**

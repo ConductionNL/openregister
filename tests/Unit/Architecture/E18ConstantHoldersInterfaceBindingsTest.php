@@ -30,14 +30,13 @@ use OCA\OpenRegister\Repair\SeedFlowTimerRegister;
 use OCA\OpenRegister\Repair\SeedIntakeSourceRegister;
 use OCA\OpenRegister\Search\Service\Vectorization\Handlers\PgVectorPlatform;
 use OCA\OpenRegister\Search\Service\Vectorization\Handlers\VectorSidecarTableInterface;
+use PHPUnit\Framework\Attributes\CoversNothing;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 use RecursiveDirectoryIterator;
 use RecursiveIteratorIterator;
 
-/**
- * @coversNothing
- */
+#[CoversNothing]
 final class E18ConstantHoldersInterfaceBindingsTest extends TestCase {
 
 	/**

@@ -147,7 +147,7 @@ final class LifecycleActionListing {
 			current: (string)($data[$field] ?? '')
 		);
 
-		return $this->edges->withVerdicts(annotation: $annotation, available: $available, object: $data);
+		return $this->edges->withVerdicts(annotation: $annotation, listing: ['available' => $available, 'object' => $data]);
 	}//end actionsFromAnnotation()
 
 	/**

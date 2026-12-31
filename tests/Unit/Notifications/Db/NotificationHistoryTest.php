@@ -14,7 +14,7 @@ use PHPUnit\Framework\TestCase;
  * Verifies the entity round-trips every typed field through its
  * accessors and that `jsonSerialize()` returns the documented shape.
  *
- * @spec openspec/changes/notificatie-engine/tasks.md
+ * @spec openspec/specs/notificatie-engine/spec.md
  */
 class NotificationHistoryTest extends TestCase {
 

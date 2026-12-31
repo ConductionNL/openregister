@@ -31,6 +31,7 @@ use InvalidArgumentException;
 use OCA\OpenRegister\Kernel\Contracts\Integrations\ConnectionHealthOptions;
 use OCA\OpenRegister\Kernel\Contracts\Integrations\ConnectionHealthReportInterface;
 use OCA\OpenRegister\Kernel\Contracts\ScheduledReportInterface;
+use OCA\OpenRegister\Kernel\Contracts\ScheduledTemplateReportInterface;
 
 /**
  * Options and run of the connection-health report kind.
@@ -67,14 +68,21 @@ class ConnectionReportKind implements ConnectionHealthReportInterface {
 	public const QUIET_DAY = ConnectionHealthOptions::QUIET_DAY;
 
 	/**
+	 * The report template this kind renders.
+	 */
+	public const TEMPLATE = 'connection-health-report';
+
+	/**
 	 * Constructor.
 	 *
-	 * @param ConnectionHealthReportBuilder $builder Builds the report.
+	 * @param ScheduledTemplateReportInterface $templates Renders the template on the report engine.
+	 * @param ConnectionHealthTemplateMail     $mail      Reads the mail out of the json render.
 	 *
-	 * @spec openspec/specs/scheduled-report-jobs/spec.md#requirement-a-scheduled-report-can-be-a-daily-connection-health-report
+	 * @spec openspec/changes/connection-health-report-engine-template/specs/scheduled-report-jobs/spec.md#requirement-the-report-says-what-needs-attention-and-what-each-source-delivered
 	 */
 	public function __construct(
-		private readonly ConnectionHealthReportBuilder $builder,
+		private readonly ScheduledTemplateReportInterface $templates,
+		private readonly ConnectionHealthTemplateMail $mail,
 	) {
 	}//end __construct()
 
@@ -88,6 +96,8 @@ class ConnectionReportKind implements ConnectionHealthReportInterface {
 	 * @throws InvalidArgumentException When they are not valid.
 	 *
 	 * @spec openspec/specs/scheduled-report-jobs/spec.md#requirement-a-scheduled-report-can-be-a-daily-connection-health-report
+	 *
+	 * @SuppressWarnings(PHPMD.StaticAccess) ConnectionHealthOptions::normalise() is that kind's pure option validator.
 	 */
 	public static function options(mixed $options): array {
 		return ConnectionHealthOptions::normalise(options: $options);
@@ -101,22 +111,54 @@ class ConnectionReportKind implements ConnectionHealthReportInterface {
 	 *
 	 * @return array{bytes: string, rowCount: int, attention: int, subject: string, lines: array<int, string>, quiet: bool} The run.
 	 *
-	 * @throws ConnectionRegistryMissingException When register `integriq` does not exist.
+	 * @throws \RuntimeException When register `integriq` or the template does not exist.
 	 *
 	 * @spec openspec/specs/scheduled-report-jobs/spec.md#requirement-a-scheduled-report-can-be-a-daily-connection-health-report
 	 */
 	#[\Override]
 	public function run(array $options, DateTimeImmutable $now): array {
 		$options = self::options(options: $options);
-		$report = $this->builder->build(lookbackHours: $options['lookbackHours'], now: $now);
+		$window = ['hours' => $options['lookbackHours'], 'now' => $now];
+		$mail = $this->mail->mail(json: $this->render(window: $window, format: 'json'), now: $now);
+		$csv = $this->render(window: $window, format: 'csv');
 
 		return [
-			'bytes' => $report->csv,
-			'rowCount' => $report->rowCount,
-			'attention' => $report->attention,
-			'subject' => $report->subject,
-			'lines' => $report->lines,
-			'quiet' => ($options['onlyWhenAttention'] === true && $report->attention === 0),
+			'bytes' => $csv,
+			'rowCount' => self::csvRows(csv: $csv),
+			'attention' => $mail['attention'],
+			'subject' => $mail['subject'],
+			'lines' => $mail['lines'],
+			'quiet' => ($options['onlyWhenAttention'] === true && $mail['attention'] === 0),
 		];
 	}//end run()
+
+	/**
+	 * The template rendered on the engine over the lookback window, in one format.
+	 *
+	 * @param array{hours: int, now: DateTimeImmutable} $window The lookback in hours and its end.
+	 * @param string                                    $format json or csv.
+	 *
+	 * @return string The rendered bytes.
+	 */
+	private function render(array $window, string $format): string {
+		$options = ['templateId' => self::TEMPLATE, 'period' => 'last-hours', 'hours' => $window['hours'], 'format' => $format];
+
+		return $this->templates->run(options: $options, now: $window['now'])['bytes'];
+	}//end render()
+
+	/**
+	 * The non-empty lines of the engine's csv.
+	 *
+	 * @param string $csv The csv.
+	 *
+	 * @return int The line count.
+	 */
+	private static function csvRows(string $csv): int {
+		$lines = preg_split('/\r\n|\n/', $csv);
+		if ($lines === false) {
+			return 0;
+		}
+
+		return count(array_filter($lines, static fn (string $line): bool => trim($line, " ,\u{FEFF}") !== ''));
+	}//end csvRows()
 }//end class

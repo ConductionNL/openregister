@@ -31,8 +31,23 @@ namespace OCA\OpenRegister\Db {
 	}
 }
 
+namespace OCA\OpenRegister\Db {
+	interface RunObjectLockMapperInterface extends \OCA\OpenRegister\Kernel\Contracts\Core\RunObjectLockMapperInterface {
+	}
+}
+
+namespace OCA\OpenRegister\Db {
+	interface TranslationSourceLanguageBackfillInterface extends \OCA\OpenRegister\Kernel\Contracts\Core\TranslationSourceLanguageBackfillInterface {
+	}
+}
+
 namespace OCA\OpenRegister\Kernel\Contracts\Core {
 	interface JobRunRecordingInterface extends \OCA\OpenRegister\Kernel\Contracts\JobRunRecordingInterface {
+	}
+}
+
+namespace OCA\OpenRegister\Listener {
+	interface UniqueConstraintListenerInterface extends \OCA\OpenRegister\Kernel\Contracts\Core\UniqueConstraintListenerInterface {
 	}
 }
 
@@ -46,8 +61,33 @@ namespace OCA\OpenRegister\Service\File\Sanitizer {
 	}
 }
 
+namespace OCA\OpenRegister\Service\Flow {
+	interface FlowNodeRightsGuardInterface extends \OCA\OpenRegister\Kernel\Contracts\Processes\FlowNodeRightsGuardInterface {
+	}
+}
+
+namespace OCA\OpenRegister\Service\Integration {
+	interface IntegrationCatalogueInterface extends \OCA\OpenRegister\Kernel\Contracts\Integrations\IntegrationCatalogueInterface {
+	}
+}
+
+namespace OCA\OpenRegister\Service\Integration {
+	interface LeafRegistryInterface extends \OCA\OpenRegister\Kernel\Contracts\Integrations\LeafRegistryInterface {
+	}
+}
+
 namespace OCA\OpenRegister\Service\Integration\Providers {
 	interface MessageDispatcherInterface extends \OCA\OpenRegister\Kernel\Contracts\Notifications\MessageDispatcherInterface {
+	}
+}
+
+namespace OCA\OpenRegister\Service {
+	interface LanguageServiceInterface extends \OCA\OpenRegister\Kernel\Contracts\Core\LanguageServiceInterface {
+	}
+}
+
+namespace OCA\OpenRegister\Service {
+	interface MdiIconSvgInterface extends \OCA\OpenRegister\Kernel\Contracts\Core\MdiIconSvgInterface {
 	}
 }
 
@@ -58,6 +98,26 @@ namespace OCA\OpenRegister\Service\Notification {
 
 namespace OCA\OpenRegister\Service\Notification {
 	interface RecipientResolverInterface extends \OCA\OpenRegister\Notifications\Service\Notification\RecipientResolverInterface {
+	}
+}
+
+namespace OCA\OpenRegister\Service\ObjectSource {
+	interface TablesCatalogueInterface extends \OCA\OpenRegister\Kernel\Contracts\Core\TablesCatalogueInterface {
+	}
+}
+
+namespace OCA\OpenRegister\Service {
+	interface PropertyRbacHandlerInterface extends \OCA\OpenRegister\Kernel\Contracts\Core\PropertyRbacHandlerInterface {
+	}
+}
+
+namespace OCA\OpenRegister\Service\Rbac {
+	interface RevealFlusherInterface extends \OCA\OpenRegister\Kernel\Contracts\Core\RevealFlusherInterface {
+	}
+}
+
+namespace OCA\OpenRegister\Service\Retention {
+	interface ExpiredObjectStoreInterface extends \OCA\OpenRegister\Kernel\Contracts\Core\ExpiredObjectStoreInterface {
 	}
 }
 
@@ -73,6 +133,16 @@ namespace OCA\OpenRegister\Service\TextExtraction\PatternSet {
 
 namespace OCA\OpenRegister\Service\TextExtraction {
 	interface TextExtractionHandlerInterface extends \OCA\OpenRegister\Files\Service\TextExtraction\TextExtractionHandlerInterface {
+	}
+}
+
+namespace OCA\OpenRegister\Service {
+	interface TranslationStatusServiceInterface extends \OCA\OpenRegister\Kernel\Contracts\Core\TranslationStatusServiceInterface {
+	}
+}
+
+namespace OCA\OpenRegister\Service {
+	interface UrnServiceInterface extends \OCA\OpenRegister\Kernel\Contracts\Core\UrnServiceInterface {
 	}
 }
 
@@ -159,6 +229,7 @@ namespace {
 	class_alias('OCA\\OpenRegister\\Notifications\\Controller\\Support\\TimelineEntriesControllerServices', 'OCA\\OpenRegister\\Controller\\Support\\TimelineEntriesControllerServices');
 	class_alias('OCA\\OpenRegister\\Notifications\\Controller\\Support\\TimelineEntriesDomain', 'OCA\\OpenRegister\\Controller\\Support\\TimelineEntriesDomain');
 	class_alias('OCA\\OpenRegister\\Notifications\\Controller\\Support\\TimelineEntriesVisibility', 'OCA\\OpenRegister\\Controller\\Support\\TimelineEntriesVisibility');
+	class_alias('OCA\\OpenRegister\\Kernel\\Contracts\\Core\\TrimmedRequestParam', 'OCA\\OpenRegister\\Controller\\Support\\TrimmedRequestParam');
 	class_alias('OCA\\OpenRegister\\Search\\Controller\\Support\\ViewPatch', 'OCA\\OpenRegister\\Controller\\Support\\ViewPatch');
 	class_alias('OCA\\OpenRegister\\Notifications\\Controller\\TimelineAdminController', 'OCA\\OpenRegister\\Controller\\TimelineAdminController');
 	class_alias('OCA\\OpenRegister\\Notifications\\Controller\\TimelineEntriesController', 'OCA\\OpenRegister\\Controller\\TimelineEntriesController');
@@ -214,6 +285,8 @@ namespace {
 	class_alias('OCA\\OpenRegister\\Notifications\\Db\\TimelineEntryMapper', 'OCA\\OpenRegister\\Db\\TimelineEntryMapper');
 	class_alias('OCA\\OpenRegister\\Notifications\\Db\\TimelineKind', 'OCA\\OpenRegister\\Db\\TimelineKind');
 	class_alias('OCA\\OpenRegister\\Notifications\\Db\\TimelineKindMapper', 'OCA\\OpenRegister\\Db\\TimelineKindMapper');
+	class_alias('OCA\\OpenRegister\\Db\\ProcessingActivity', 'OCA\\OpenRegister\\Db\\Verwerkingsactiviteit');
+	class_alias('OCA\\OpenRegister\\Db\\ProcessingActivityMapper', 'OCA\\OpenRegister\\Db\\VerwerkingsactiviteitMapper');
 	class_alias('OCA\\OpenRegister\\Search\\Db\\View', 'OCA\\OpenRegister\\Db\\View');
 	class_alias('OCA\\OpenRegister\\Search\\Db\\ViewMapper', 'OCA\\OpenRegister\\Db\\ViewMapper');
 	class_alias('OCA\\OpenRegister\\Notifications\\Db\\Watcher', 'OCA\\OpenRegister\\Db\\Watcher');
@@ -229,6 +302,7 @@ namespace {
 	class_alias('OCA\\OpenRegister\\Notifications\\Listener\\Registrar\\NotificationsListenerRegistrar', 'OCA\\OpenRegister\\Listener\\Registrar\\NotificationsListenerRegistrar');
 	class_alias('OCA\\OpenRegister\\Notifications\\Listener\\SystemEntityNotificationListener', 'OCA\\OpenRegister\\Listener\\SystemEntityNotificationListener');
 	class_alias('OCA\\OpenRegister\\Mcp\\Listener\\ToolRegistrationListener', 'OCA\\OpenRegister\\Listener\\ToolRegistrationListener');
+	class_alias('OCA\\OpenRegister\\Kernel\\Contracts\\Notifications\\TalkSendException', 'OCA\\OpenRegister\\Notifications\\Service\\Notification\\TalkSendException');
 	class_alias('OCA\\OpenRegister\\Files\\Repair\\MoveObjectFilesToOpenRegisterAccount', 'OCA\\OpenRegister\\Repair\\MoveObjectFilesToOpenRegisterAccount');
 	class_alias('OCA\\OpenRegister\\Notifications\\Search\\TimelineEntriesProvider', 'OCA\\OpenRegister\\Search\\TimelineEntriesProvider');
 	class_alias('OCA\\OpenRegister\\Notifications\\Service\\ActivityService', 'OCA\\OpenRegister\\Service\\ActivityService');
@@ -371,7 +445,7 @@ namespace {
 	class_alias('OCA\\OpenRegister\\Notifications\\Service\\Notification\\SystemEntityChange', 'OCA\\OpenRegister\\Service\\Notification\\SystemEntityChange');
 	class_alias('OCA\\OpenRegister\\Notifications\\Service\\Notification\\SystemEntityObjectAdapter', 'OCA\\OpenRegister\\Service\\Notification\\SystemEntityObjectAdapter');
 	class_alias('OCA\\OpenRegister\\Notifications\\Service\\Notification\\SystemSchemaRules', 'OCA\\OpenRegister\\Service\\Notification\\SystemSchemaRules');
-	class_alias('OCA\\OpenRegister\\Notifications\\Service\\Notification\\TalkSendException', 'OCA\\OpenRegister\\Service\\Notification\\TalkSendException');
+	class_alias('OCA\\OpenRegister\\Kernel\\Contracts\\Notifications\\TalkSendException', 'OCA\\OpenRegister\\Service\\Notification\\TalkSendException');
 	class_alias('OCA\\OpenRegister\\Notifications\\Service\\Notification\\TalkSender', 'OCA\\OpenRegister\\Service\\Notification\\TalkSender');
 	class_alias('OCA\\OpenRegister\\Notifications\\Service\\Notification\\TaskNotificationRules', 'OCA\\OpenRegister\\Service\\Notification\\TaskNotificationRules');
 	class_alias('OCA\\OpenRegister\\Notifications\\Service\\Notification\\TaskObjectAdapter', 'OCA\\OpenRegister\\Service\\Notification\\TaskObjectAdapter');

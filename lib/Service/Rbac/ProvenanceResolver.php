@@ -464,7 +464,7 @@ class ProvenanceResolver {
 	 *
 	 * @return array<int, string> The slots to read that level's rules against.
 	 *
-	 * @spec openspec/changes/grants-that-follow-a-slot-a-relation-or-a-reason/specs/rbac-scopes/spec.md#requirement-a-grant-may-name-a-role-slot-on-the-record-rather-than-a-principal-req-gsr-001
+	 * @spec openspec/specs/rbac-scopes/spec.md#requirement-a-grant-may-name-a-role-slot-on-the-record-rather-than-a-principal-req-gsr-001
 	 */
 	private static function slotsReadAt(string $level, array $heldSlots): array {
 		if ($level !== self::SOURCE_OBJECT) {

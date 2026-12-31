@@ -43,6 +43,8 @@ use RuntimeException;
 #[CoversClass(AbstractRegisterImportStep::class)]
 #[CoversClass(RegisterDescriptorImport::class)]
 #[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Repair\DescriptorVersion::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\AppInfo\ClassAliasMap::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Kernel\Contracts\Value\AppImport::class)]
 class ImportCredentialBrokerRegisterTest extends TestCase {
 
 	/**

@@ -29,6 +29,7 @@ use OCP\IGroupManager;
 use OCP\IUserSession;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\UsesClass;
+use PHPUnit\Framework\Attributes\UsesTrait;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 
@@ -38,7 +39,7 @@ use PHPUnit\Framework\TestCase;
 #[CoversClass(\OCA\OpenRegister\Db\SourceMapper::class)]
 #[UsesClass(\OCA\OpenRegister\Db\EmptyJsonHydration::class)]
 #[UsesClass(\OCA\OpenRegister\Db\HydrationKey::class)]
-#[UsesClass(\OCA\OpenRegister\Db\JsonFieldsTrait::class)]
+#[UsesTrait(\OCA\OpenRegister\Db\JsonFieldsTrait::class)]
 #[UsesClass(\OCA\OpenRegister\Db\Source::class)]
 #[UsesClass(\OCA\OpenRegister\Db\Tenancy\MapperTenancy::class)]
 #[UsesClass(\OCA\OpenRegister\Db\Tenancy\TenancyServices::class)]

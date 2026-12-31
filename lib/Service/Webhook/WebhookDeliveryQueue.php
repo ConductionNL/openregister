@@ -43,12 +43,15 @@ final class WebhookDeliveryQueue {
 	/**
 	 * Constructor.
 	 *
-	 * @param IJobList        $jobList The background job list.
-	 * @param LoggerInterface $logger  Logger.
+	 * @param IJobList                                  $jobList The background job list.
+	 * @param LoggerInterface                           $logger  Logger.
+	 * @param (Closure(Webhook, WebhookEvent): bool)|null $skips   Whether a broadcast queues no job for a
+	 *                                                           webhook; null skips none.
 	 */
 	public function __construct(
 		private readonly IJobList $jobList,
 		private readonly LoggerInterface $logger,
+		private readonly ?Closure $skips=null,
 	) {
 	}//end __construct()
 
@@ -61,18 +64,17 @@ final class WebhookDeliveryQueue {
 	 * latency a function of third-party uptime (async-webhook-delivery /
 	 * ADR-009 Rule 5). WebhookDeliveryJob performs the same delivery + logging.
 	 *
-	 * @param iterable<Webhook>                    $webhooks The webhooks subscribed to the event.
-	 * @param WebhookEvent                         $event    The event name and payload.
-	 * @param Closure(Webhook, WebhookEvent): bool $skips    Whether the broadcast queues no job for a webhook.
+	 * @param iterable<Webhook> $webhooks The webhooks subscribed to the event.
+	 * @param WebhookEvent      $event    The event name and payload.
 	 *
 	 * @return int The number of jobs queued (skipped and refused ones excluded).
 	 *
 	 * @spec openspec/specs/webhook-payload-mapping/spec.md#requirement-webhook-delivery-must-support-async-processing-via-background-jobs
 	 */
-	public function queueDeliveries(iterable $webhooks, WebhookEvent $event, Closure $skips): int {
+	public function queueDeliveries(iterable $webhooks, WebhookEvent $event): int {
 		$queued = 0;
 		foreach ($webhooks as $webhook) {
-			if ($skips($webhook, $event) === false
+			if ($this->skips(webhook: $webhook, event: $event) === false
 				&& $this->queueDeliveryJob(arguments: $this->deliveryJobArguments(webhook: $webhook, event: $event)) === true
 			) {
 				$queued++;
@@ -81,6 +83,22 @@ final class WebhookDeliveryQueue {
 
 		return $queued;
 	}//end queueDeliveries()
+
+	/**
+	 * Whether a broadcast of the event queues no job for the webhook.
+	 *
+	 * @param Webhook      $webhook The webhook subscribed to the event.
+	 * @param WebhookEvent $event   The event name and payload.
+	 *
+	 * @return bool True to queue no job.
+	 */
+	private function skips(Webhook $webhook, WebhookEvent $event): bool {
+		if ($this->skips === null) {
+			return false;
+		}
+
+		return ($this->skips)($webhook, $event);
+	}//end skips()
 
 	/**
 	 * Log that an event goes out to its webhooks.

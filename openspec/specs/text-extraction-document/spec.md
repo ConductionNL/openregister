@@ -100,6 +100,7 @@ Consecutive numbered or bulleted paragraphs of the same list SHALL become one `l
 - **GIVEN** a LibreOffice document whose heading style carries outline numbering with the number format `none`
 - **WHEN** the document is extracted
 - **THEN** each heading opens a section and no list block holds a heading text
+- @e2e exclude text extraction with no screen of its own; asserted by phpunit:OCA\OpenRegister\Tests\Unit\Files\Service\TextExtraction\DocumentExtractorTest::testALibreOfficeDocumentReadsAsTheTeacherWroteIt (headings numbered with the format none open sections; seen red with a list classification beating the heading)
 
 ### Requirement: Tables come back as rows of cell text (REQ-DOCX-005)
 
@@ -110,6 +111,7 @@ Each table SHALL become a `table` block in its place, holding its rows in order,
 - **GIVEN** a table with the rows "Stof", "Rol" and "CO2", "Bouwstof"
 - **WHEN** the document is extracted
 - **THEN** the section holds a table block with the rows `[["Stof", "Rol"], ["CO2", "Bouwstof"]]`
+- @e2e exclude text extraction with no screen of its own; asserted by phpunit:OCA\OpenRegister\Tests\Unit\Files\Service\TextExtraction\DocumentExtractorTest::testATableComesBackAsRowsOfCellText (seen red with the table rows reordered)
 
 ### Requirement: Image references come back in document order (REQ-DOCX-006)
 

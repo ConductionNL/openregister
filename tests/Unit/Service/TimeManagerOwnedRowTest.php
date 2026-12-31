@@ -24,11 +24,10 @@ namespace OCA\OpenRegister\Tests\Unit\Service;
 // phpcs:disable CustomSniffs.Functions.NamedParameters.RequireNamedParameters -- PHPUnit positional assertions.
 
 use OCA\OpenRegister\Service\TimeManagerOwnedRow;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 
-/**
- * @covers \OCA\OpenRegister\Service\TimeManagerOwnedRow
- */
+#[CoversClass(\OCA\OpenRegister\Service\TimeManagerOwnedRow::class)]
 class TimeManagerOwnedRowTest extends TestCase {
 
 	public function testItCarriesTheRowsUuidAndItsOwner(): void {

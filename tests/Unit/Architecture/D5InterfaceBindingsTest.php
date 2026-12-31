@@ -26,14 +26,13 @@ use OCA\OpenRegister\Service\ContractBindings;
 use OCA\OpenRegister\Service\Integration\IntegrationWiring;
 use OCA\OpenRegister\Service\CoreServiceBindings;
 use OCA\OpenRegister\Service\Flow\FlowWiring;
+use PHPUnit\Framework\Attributes\CoversNothing;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 use RecursiveDirectoryIterator;
 use RecursiveIteratorIterator;
 
-/**
- * @coversNothing
- */
+#[CoversNothing]
 final class D5InterfaceBindingsTest extends TestCase {
 
 	/**
@@ -75,7 +74,7 @@ final class D5InterfaceBindingsTest extends TestCase {
 			CoreServiceBindings::class,
 		],
 		'OCA\OpenRegister\Service\TranslationStatusService' => [
-			'OCA\OpenRegister\Service\TranslationStatusServiceInterface',
+			'OCA\OpenRegister\Kernel\Contracts\Core\TranslationStatusServiceInterface',
 			CoreServiceBindings::class,
 		],
 		'OCA\OpenRegister\Service\XwikiLinkService' => ['OCA\OpenRegister\Service\XwikiLinkServiceInterface', IntegrationWiring::class],

@@ -65,7 +65,7 @@ class ContextChatEventsTest extends TestCase {
 	public function testDeferralQueuesOneJobPerUuid(): void {
 		$this->assertFalse(condition: (new ContextChatEvents(deferral: null))->defers());
 
-		$deferral = $this->createMock(originalClassName: ListenerDeferralInterface::class);
+		$deferral = $this->createMock(type: ListenerDeferralInterface::class);
 		$deferral->method('isDeferralEnabled')->willReturn(true);
 		$deferral->expects($this->once())->method('deferEntry')->with(
 			$this->callback(callback: static fn (DeferredEntry $entry): bool => $entry->jobClass === IntegrationsJobHandlesInterface::CONTEXT_CHAT_SUBMISSION
