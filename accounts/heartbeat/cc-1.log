@@ -353,3 +353,4 @@ pat-check cc as=ClaudiaCodeConduction expected=ClaudiaCodeConduction pat=present
 - 2026-12-31T14:00:54Z cc-1 end nextcloud-vue#3704 conflict resolved (schema 2.259.0 clash -> 2.260.0), FIXED posted
 - 2026-12-31T14:16:52Z cc-1 end ConductionNL/portaliq#6047 progress: session/nextcloud to own sign-in page, card posts from the page with wrong-password message, zuiddrecht u-form texts (branch bf5c9126, no PR yet; reset set-page and e2e open)
 - 2026-12-31T14:16:52Z cc-1 run-end 40m reason:story-done-next-taken stories:ConductionNL/portaliq#6047,ConductionNL/shillinq#4961,ConductionNL/keepiq#3225,ConductionNL/keepiq#3224,ConductionNL/keepiq#3223,ConductionNL/humaniq#2007,ConductionNL/decidiq#3653,ConductionNL/nextcloud-vue#3704
+- 2026-12-31T16:43:00Z cc-1 start pat-check cc as=ClaudiaCodeConduction expected=ClaudiaCodeConduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL config skill:yes reviewskill:yes
