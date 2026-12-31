@@ -255,9 +255,7 @@ class EmailSender implements EmailSenderInterface {
 				recipient: $sent['recipient']
 			);
 		} catch (Throwable $e) {
-			$this->logger->warning(
-				sprintf('[EmailSender] the sent mail was not linked to its object (%s)', $e->getMessage())
-			);
+			$this->logger->warning(sprintf('[EmailSender] the sent mail was not linked to its object (%s)', $e->getMessage()));
 		}
 	}//end linkSent()
 
