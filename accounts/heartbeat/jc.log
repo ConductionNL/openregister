@@ -1932,6 +1932,9 @@ pat-check jc as=juanclaude-conduction expected=juanclaude-conduction pat=present
 - 2026-12-31T00:58:20Z jc-1 run-end 31m reason:other: remaining coverage slices held by sibling workers; one review post (promotion openregister#22702) refused by the safety check and unclaimed stories:ConductionNL/thematiq#3757
 2026-12-31T00:32:51Z jc-2 start
 pat-check jc as=juanclaude-conduction expected=juanclaude-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+2026-12-31T00:41:25Z jc-3 start
+pat-check jc as=juanclaude-conduction expected=juanclaude-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+- 2026-12-31T00:52:05Z jc-3 run-end 22m reason:other: stopped early by my own choice, not a budget stop stories:ConductionNL/thematiq#4317
 2026-12-31T00:43:02Z jc-2 end ConductionNL/thematiq#3757 PR #4421 links converter tests to spec scenarios
 - 2026-12-31T00:43:02Z jc-2 run-end 20m reason:context-full stories:ConductionNL/thematiq#3757
 2026-12-31T00:41:48Z jc-7 end ConductionNL/shillinq#4283 ledger lines back link repointed to the engine balance sheet; 11 reviews posted
