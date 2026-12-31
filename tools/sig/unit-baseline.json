@@ -9764,7 +9764,7 @@
   "lib/Service/Object/SaveObject/ObjectUpdateRun.php": {"c": [0, 0, 0], "i": [0, 0, 0], "lang": "php", "loc": 0, "s": [0, 0, 0], "sha": "eacc41b23f43"},
   "lib/Service/Object/SaveObject/ObjectWriteTarget.php": {"c": [0, 0, 0], "i": [6, 0, 0], "lang": "php", "loc": 6, "s": [0, 0, 0], "sha": "ef39e519c669"},
   "lib/Service/Object/SaveObject/OutdatedTranslations.php": {"c": [0, 0, 0], "i": [7, 0, 0], "lang": "php", "loc": 58, "s": [0, 0, 0], "sha": "f4cf95814932"},
-  "lib/Service/Object/SaveObject/PropertyDefaults.php": {"c": [15, 0, 0], "i": [0, 0, 0], "lang": "php", "loc": 149, "s": [0, 0, 0], "sha": "e695e05236f1"},
+  "lib/Service/Object/SaveObject/PropertyDefaults.php": {"c": [0, 0, 0], "i": [0, 0, 0], "lang": "php", "loc": 149, "s": [0, 0, 0], "sha": "8bc85ec5b233"},
   "lib/Service/Object/SaveObject/ReferenceAdminBypass.php": {"c": [0, 0, 0], "i": [0, 0, 0], "lang": "php", "loc": 15, "s": [0, 0, 0], "sha": "c331a5a4c995"},
   "lib/Service/Object/SaveObject/ReferenceCheck.php": {"c": [0, 0, 0], "i": [0, 0, 0], "lang": "php", "loc": 8, "s": [0, 0, 0], "sha": "29aa4695fda6"},
   "lib/Service/Object/SaveObject/ReferenceEvents.php": {"c": [0, 0, 0], "i": [0, 0, 0], "lang": "php", "loc": 29, "s": [0, 0, 0], "sha": "5d3543955a8c"},
