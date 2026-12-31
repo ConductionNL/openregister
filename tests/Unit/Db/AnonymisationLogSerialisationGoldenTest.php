@@ -21,15 +21,16 @@ namespace OCA\OpenRegister\Tests\Unit\Db;
 
 use DateTime;
 use OCA\OpenRegister\Files\Db\AnonymisationLog;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 
 /**
  * Golden serialised shape of an anonymisation log entry.
- *
- * @covers \OCA\OpenRegister\Files\Db\AnonymisationLog
- * @uses \OCA\OpenRegister\Db\TypedFieldsJson
- * @uses \OCA\OpenRegister\AppInfo\ClassAliasMap
  */
+#[CoversClass(\OCA\OpenRegister\Files\Db\AnonymisationLog::class)]
+#[UsesClass(\OCA\OpenRegister\Db\TypedFieldsJson::class)]
+#[UsesClass(\OCA\OpenRegister\AppInfo\ClassAliasMap::class)]
 final class AnonymisationLogSerialisationGoldenTest extends TestCase {
 
 	/**

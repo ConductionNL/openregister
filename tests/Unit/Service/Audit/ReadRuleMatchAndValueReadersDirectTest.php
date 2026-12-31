@@ -25,9 +25,13 @@ namespace OCA\OpenRegister\Tests\Unit\Service\Audit;
 use OCA\OpenRegister\Db\ObjectEntity;
 use OCA\OpenRegister\Db\Schema;
 use OCA\OpenRegister\Db\SchemaMapperInterface;
+use OCA\OpenRegister\Kernel\Contracts\ReadRuleMatch;
+use OCA\OpenRegister\Service\Audit\ReadRuleBlock;
 use OCA\OpenRegister\Service\Audit\ReadRuleCaller;
 use OCA\OpenRegister\Service\Audit\ReadRuleCallers;
+use OCA\OpenRegister\Service\Audit\ReadRuleRequests;
 use OCA\OpenRegister\Service\Audit\ReadRuleResolver;
+use OCA\OpenRegister\Service\Audit\ReadRuleSchemaBlocks;
 use OCA\OpenRegister\Service\Audit\RuleDigest;
 use OCA\OpenRegister\Service\ConditionMatcher;
 use OCA\OpenRegister\Service\Edepot\ArchivalFactKey;
@@ -51,11 +55,15 @@ class ReadRuleMatchAndValueReadersDirectTest extends TestCase
     private function resolver(): ReadRuleResolver
     {
         return new ReadRuleResolver(
-            $this->createMock(SchemaMapperInterface::class),
+            new ReadRuleSchemaBlocks($this->createMock(SchemaMapperInterface::class), new NullLogger()),
             new ReadRuleCallers($this->createMock(IUserSession::class), $this->createMock(IGroupManager::class)),
-            $this->createMock(ConditionMatcher::class),
-            new NullLogger()
+            $this->createMock(ConditionMatcher::class)
         );
+    }
+
+    private function matchFor(?array $rules, ?string $version, ObjectEntity $object, ReadRuleCaller $caller): ?ReadRuleMatch
+    {
+        return $this->resolver()->matchFor(new ReadRuleBlock($rules, $version), new ReadRuleRequests($caller, $object));
     }
 
     private function object(string $owner = 'eigenaar'): ObjectEntity
@@ -71,19 +79,19 @@ class ReadRuleMatchAndValueReadersDirectTest extends TestCase
     {
         $rules = ['read' => ['redactie', 'admin']];
 
-        $this->assertNull($this->resolver()->matchFor($rules, '1.0', $this->object(), new ReadRuleCaller('anna', ['admin'])));
-        $this->assertSame('admin', $this->resolver()->matchFor($rules, '1.0', $this->object(), new ReadRuleCaller('anna', ['admin'], false))?->rule);
-        $this->assertNull($this->resolver()->matchFor($rules, '1.0', $this->object('anna'), new ReadRuleCaller('anna', ['redactie'])));
+        $this->assertNull($this->matchFor($rules, '1.0', $this->object(), new ReadRuleCaller('anna', ['admin'])));
+        $this->assertSame('admin', $this->matchFor($rules, '1.0', $this->object(), new ReadRuleCaller('anna', ['admin'], false))?->rule);
+        $this->assertNull($this->matchFor($rules, '1.0', $this->object('anna'), new ReadRuleCaller('anna', ['redactie'])));
     }
 
     public function testNoRuleWithoutReadEntriesOrOnAPublicSchema(): void
     {
         $caller = new ReadRuleCaller('anna', ['redactie'], false);
 
-        $this->assertNull($this->resolver()->matchFor(null, null, $this->object(), $caller));
-        $this->assertNull($this->resolver()->matchFor(['read' => []], null, $this->object(), $caller));
-        $this->assertNull($this->resolver()->matchFor(['read' => 'redactie'], null, $this->object(), $caller));
-        $this->assertNull($this->resolver()->matchFor(['public' => true, 'read' => ['redactie']], null, $this->object(), $caller));
+        $this->assertNull($this->matchFor(null, null, $this->object(), $caller));
+        $this->assertNull($this->matchFor(['read' => []], null, $this->object(), $caller));
+        $this->assertNull($this->matchFor(['read' => 'redactie'], null, $this->object(), $caller));
+        $this->assertNull($this->matchFor(['public' => true, 'read' => ['redactie']], null, $this->object(), $caller));
     }
 
     public function testTheFirstAdmittingEntryIsNamedSkippingScopeEntries(): void
@@ -91,7 +99,7 @@ class ReadRuleMatchAndValueReadersDirectTest extends TestCase
         $rules  = ['read' => [McpScope::SCOPE, 42, 'burgerzaken', 'redactie', 'public']];
         $caller = new ReadRuleCaller('anna', ['redactie'], false);
 
-        $match = $this->resolver()->matchFor($rules, '2.1', $this->object(), $caller);
+        $match = $this->matchFor($rules, '2.1', $this->object(), $caller);
 
         $this->assertNotNull($match);
         $this->assertSame('redactie', $match->rule);
@@ -103,8 +111,8 @@ class ReadRuleMatchAndValueReadersDirectTest extends TestCase
     {
         $anonymous = new ReadRuleCaller(null, ['admin']);
 
-        $this->assertNull($this->resolver()->matchFor(['read' => ['admin', 'redactie']], null, $this->object(), $anonymous));
-        $this->assertSame('public', $this->resolver()->matchFor(['read' => ['admin', 'public']], null, $this->object(), $anonymous)?->rule);
+        $this->assertNull($this->matchFor(['read' => ['admin', 'redactie']], null, $this->object(), $anonymous));
+        $this->assertSame('public', $this->matchFor(['read' => ['admin', 'public']], null, $this->object(), $anonymous)?->rule);
     }
 
     public function testMdtoValueReaders(): void

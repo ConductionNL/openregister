@@ -39,7 +39,7 @@ use Throwable;
 /**
  * Provider escape-hatch source via container-alias discovery.
  *
- * @spec openspec/changes/apphost-observability-engine/tasks.md#task-3.5
+ * @spec openspec/specs/apphost-observability/spec.md
  */
 class ProviderMetricSource implements MetricSourceInterface {
 	/**
@@ -59,7 +59,7 @@ class ProviderMetricSource implements MetricSourceInterface {
 	 *
 	 * @return string
 	 *
-	 * @spec openspec/changes/apphost-observability-engine/tasks.md#task-3.5
+	 * @spec openspec/specs/apphost-observability/spec.md
 	 */
 	#[\Override]
 	public function kind(): string {
@@ -74,7 +74,7 @@ class ProviderMetricSource implements MetricSourceInterface {
 	 *
 	 * @return MetricSample[]
 	 *
-	 * @spec openspec/changes/apphost-observability-engine/tasks.md#task-3.5
+	 * @spec openspec/specs/apphost-observability/spec.md
 	 */
 	#[\Override]
 	public function collect(string $appId, MetricDescriptor $descriptor): array {

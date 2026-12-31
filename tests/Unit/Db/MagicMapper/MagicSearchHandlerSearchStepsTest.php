@@ -14,25 +14,23 @@ declare(strict_types=1);
 namespace OCA\OpenRegister\Tests\Unit\Db\MagicMapper;
 
 use OCA\OpenRegister\Db\MagicMapper\FieldOrder;
+use OCA\OpenRegister\Db\MagicMapper\HiddenParents;
 use OCA\OpenRegister\Db\MagicMapper\MagicSearchHandler;
-use OCA\OpenRegister\Db\MagicMapper\TableSearch;
 use OCA\OpenRegister\Db\ObjectEntity;
-use OCA\OpenRegister\Db\Register;
-use OCA\OpenRegister\Db\RegisterSchema;
-use OCA\OpenRegister\Db\Schema;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 
-/**
- * @covers \OCA\OpenRegister\Db\MagicMapper\MagicSearchHandler
- * @covers \OCA\OpenRegister\Db\MagicMapper\FieldOrder
- * @uses \OCA\OpenRegister\Db\MagicMapper\TableSearch
- * @uses \OCA\OpenRegister\Db\ObjectEntity
- * @uses \OCA\OpenRegister\Db\Register
- * @uses \OCA\OpenRegister\Db\RegisterSchema
- * @uses \OCA\OpenRegister\Db\Schema
- * @uses \OCA\OpenRegister\Service\Rbac\AccessDeclarationValidators
- */
+#[CoversClass(\OCA\OpenRegister\Db\MagicMapper\MagicSearchHandler::class)]
+#[CoversClass(\OCA\OpenRegister\Db\MagicMapper\FieldOrder::class)]
+#[UsesClass(\OCA\OpenRegister\Db\MagicMapper\TableSearch::class)]
+#[UsesClass(\OCA\OpenRegister\Db\ObjectEntity::class)]
+#[UsesClass(\OCA\OpenRegister\Db\Register::class)]
+#[UsesClass(\OCA\OpenRegister\Db\RegisterSchema::class)]
+#[UsesClass(\OCA\OpenRegister\Db\Schema::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Rbac\AccessDeclarationValidators::class)]
+#[UsesClass(\OCA\OpenRegister\Db\MagicMapper\HiddenParents::class)]
 final class MagicSearchHandlerSearchStepsTest extends TestCase {
 
 	/**
@@ -118,22 +116,6 @@ final class MagicSearchHandlerSearchStepsTest extends TestCase {
 	}//end testFuzzyIsOffByDefaultEvenWithPgTrgmInstalled()
 
 	/**
-	 * A table search over a schema whose hierarchy hangs records under `parent`.
-	 *
-	 * @param bool $hierarchy Whether the schema declares a hierarchy
-	 *
-	 * @return TableSearch
-	 */
-	private function tableSearch(bool $hierarchy): TableSearch {
-		$schema = new Schema();
-		if ($hierarchy === true) {
-			$schema->setConfiguration([Schema::HIERARCHY_ANNOTATION => ['parent' => 'parent']]);
-		}
-
-		return new TableSearch(table: new RegisterSchema(register: new Register(), schema: $schema), tableName: 't');
-	}//end tableSearch()
-
-	/**
 	 * An object whose `parent` property holds the given value.
 	 *
 	 * @param mixed $parent The value
@@ -172,7 +154,7 @@ final class MagicSearchHandlerSearchStepsTest extends TestCase {
 			'none'      => $this->objectUnder(null),
 		];
 
-		$this->step('markHiddenParents', array_values($objects), ['p-1', 'p-2', '7'], $this->tableSearch(hierarchy: true));
+		$this->step('markHiddenParents', array_values($objects), new HiddenParents(parent: 'parent', uuids: ['p-1', 'p-2', '7']));
 
 		$marks = array_map(fn (ObjectEntity $object): ?bool => $this->parentHidden($object), $objects);
 		$this->assertSame(
@@ -182,14 +164,15 @@ final class MagicSearchHandlerSearchStepsTest extends TestCase {
 	}//end testRecordsUnderAHiddenParentAreMarked()
 
 	/**
-	 * No root read, no hidden parents, or no hierarchy: nothing is marked.
+	 * No root read (or no hierarchy), no hidden parents, or another parent property: nothing is marked.
 	 *
 	 * @return void
 	 */
 	public function testNothingIsMarkedOutsideAHiddenRootRead(): void {
-		foreach ([[null, true], [[], true], [['p-1'], false]] as [$hidden, $hierarchy]) {
+		$answers = [null, new HiddenParents(parent: 'parent', uuids: []), new HiddenParents(parent: 'owner', uuids: ['p-1'])];
+		foreach ($answers as $hidden) {
 			$object = $this->objectUnder('p-1');
-			$this->step('markHiddenParents', [$object], $hidden, $this->tableSearch(hierarchy: $hierarchy));
+			$this->step('markHiddenParents', [$object], $hidden);
 			$this->assertNull($this->parentHidden($object));
 		}
 	}//end testNothingIsMarkedOutsideAHiddenRootRead()

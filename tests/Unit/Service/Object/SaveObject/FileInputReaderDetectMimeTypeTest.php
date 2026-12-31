@@ -16,15 +16,14 @@ namespace OCA\OpenRegister\Tests\Unit\Service\Object\SaveObject;
 
 use OCA\OpenRegister\Service\Object\SaveObject\FileInputReader;
 use OCA\OpenRegister\Service\Object\SaveObject\FilePropertyLog;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\NullLogger;
 
-/**
- * @covers \OCA\OpenRegister\Service\Object\SaveObject\FileInputReader::detectMimeType
- * @uses \OCA\OpenRegister\Service\Object\SaveObject\FilePropertyLog
- * @uses   \OCA\OpenRegister\Service\Object\SaveObject\FileInputReader
- * @uses \OCA\OpenRegister\AppInfo\ClassAliasMap
- */
+#[CoversClass(\OCA\OpenRegister\Service\Object\SaveObject\FileInputReader::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Object\SaveObject\FilePropertyLog::class)]
+#[UsesClass(\OCA\OpenRegister\AppInfo\ClassAliasMap::class)]
 final class FileInputReaderDetectMimeTypeTest extends TestCase {
 
 	/**

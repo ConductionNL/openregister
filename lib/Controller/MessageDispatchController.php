@@ -58,7 +58,7 @@ use OCA\OpenRegister\Kernel\Contracts\Notifications\ScheduledMessagesInterface;
 use OCA\OpenRegister\Kernel\Contracts\ObjectOperationsInterface;
 use OCA\OpenRegister\Controller\Support\EmailDispatchMessage;
 use OCA\OpenRegister\Notifications\Controller\Support\ReadableObject;
-use OCA\OpenRegister\Service\Integration\Providers\MessageDispatcherInterface;
+use OCA\OpenRegister\Kernel\Contracts\Notifications\MessageDispatcherInterface;
 use OCP\AppFramework\Controller;
 use OCP\AppFramework\Http\Attribute\NoAdminRequired;
 use OCP\AppFramework\Http\Attribute\UserRateLimit;
@@ -179,24 +179,34 @@ class MessageDispatchController extends Controller {
 			return new JSONResponse(['error' => $built], 400);
 		}
 
-		$messageId = $built['messageId'];
-		$message   = $built['message'];
-		$source    = MessageDispatcherInterface::EMAIL_SOURCE;
-
 		if (trim((string)$this->request->getParam('sendAt', '')) !== '') {
-			$composed = ['body' => $message->body, 'headers' => $message->headers];
-			$response = $this->scheduleSend(channel: 'email', source: $source, path: $message->path, composed: $composed);
-			if ($response->getStatus() === 202) {
-				$response->setData(((array)$response->getData()) + ['messageId' => $messageId]);
-			}
-
-			return $response;
+			return $this->scheduleEmail(built: $built);
 		}
 
-		$result = $this->provider->dispatch(source: $source, message: $message);
+		$source = MessageDispatcherInterface::EMAIL_SOURCE;
+		$result = $this->provider->dispatch(source: $source, message: $built['message']);
 
 		return $this->relayResult(source: $source, result: $result);
 	}//end emailSend()
+
+	/**
+	 * Schedule a built e-mail for its `sendAt`, and return its Message-ID with an accepted schedule.
+	 *
+	 * @param array $built The built message and the Message-ID minted for it, as EmailDispatchMessage::build() returns them.
+	 *
+	 * @return JSONResponse 202 with the scheduled message and its `messageId`, or the scheduler's refusal.
+	 */
+	private function scheduleEmail(array $built): JSONResponse {
+		$message  = $built['message'];
+		$composed = ['body' => $message->body, 'headers' => $message->headers];
+		$route    = ['channel' => 'email', 'source' => MessageDispatcherInterface::EMAIL_SOURCE, 'path' => $message->path];
+		$response = $this->scheduleSend(route: $route, composed: $composed);
+		if ($response->getStatus() === 202) {
+			$response->setData(((array)$response->getData()) + ['messageId' => $built['messageId']]);
+		}
+
+		return $response;
+	}//end scheduleEmail()
 
 	/**
 	 * Shared send relay — validates the request, gates the `source` to the
@@ -226,7 +236,7 @@ class MessageDispatchController extends Controller {
 		}
 
 		if (trim((string)$this->request->getParam('sendAt', '')) !== '') {
-			return $this->scheduleSend(channel: $channel, source: $source, path: $path);
+			return $this->scheduleSend(route: ['channel' => $channel, 'source' => $source, 'path' => $path]);
 		}
 
 		$result = $this->sendThroughProvider(source: $source, path: $path);
@@ -241,16 +251,14 @@ class MessageDispatchController extends Controller {
 	 * is a 404, and without the scheduler the send is refused with 503 rather
 	 * than sent now.
 	 *
-	 * @param string                    $channel The channel.
-	 * @param string                    $source  The messaging source.
-	 * @param string                    $path    The provider path.
-	 * @param array<string,array<mixed>>|null $composed The composed `body` and `headers`; null reads them from the request.
+	 * @param array{channel: string, source: string, path: string} $route    The channel, messaging source and provider path.
+	 * @param array<string,array<mixed>>|null                      $composed The composed `body` and `headers`; null reads them from the request.
 	 *
 	 * @return JSONResponse The scheduled message, or the refusal.
 	 *
 	 * @spec openspec/specs/integration-message-dispatch/spec.md#requirement-a-send-may-be-scheduled-and-bound-to-an-object
 	 */
-	private function scheduleSend(string $channel, string $source, string $path, ?array $composed = null): JSONResponse {
+	private function scheduleSend(array $route, ?array $composed = null): JSONResponse {
 		if ($this->scheduler === null) {
 			return new JSONResponse(['error' => 'scheduled sending is not available'], 503);
 		}
@@ -260,25 +268,50 @@ class MessageDispatchController extends Controller {
 			return $object;
 		}
 
+		$message = $route + $this->scheduledParts(composed: $composed);
+
+		return $this->storeScheduled(message: $message, object: $object);
+	}//end scheduleSend()
+
+	/**
+	 * Hand a send to the scheduler and answer 202 with the stored message, or
+	 * 400 when the scheduler refuses it (a past or unreadable `sendAt`). Only
+	 * called once the scheduler is known to be there.
+	 *
+	 * @param array<string,mixed> $message The send: route, `body`, `headers` and `sendAt`.
+	 * @param ObjectEntity|null   $object  The object the send is bound to, if any.
+	 *
+	 * @return JSONResponse The scheduled message, or the refusal.
+	 *
+	 * @spec openspec/specs/integration-message-dispatch/spec.md#requirement-a-send-may-be-scheduled-and-bound-to-an-object
+	 */
+	private function storeScheduled(array $message, ?ObjectEntity $object): JSONResponse {
 		try {
-			$scheduled = $this->scheduler->schedule(
-				message: [
-					'channel' => $channel,
-					'source' => $source,
-					'path' => $path,
-					'body' => ($composed['body'] ?? $this->arrayParam(name: 'body')),
-					'headers' => ($composed['headers'] ?? $this->stringifyHeaders(headers: $this->arrayParam(name: 'headers'))),
-					'sendAt' => (string)$this->request->getParam('sendAt', ''),
-				],
-				object: $object,
-				now: new DateTimeImmutable()
-			);
+			$scheduled = $this->scheduler->schedule(message: $message, object: $object, now: new DateTimeImmutable());
 		} catch (InvalidArgumentException $e) {
 			return new JSONResponse(['error' => $e->getMessage()], 400);
 		}
 
 		return new JSONResponse($scheduled, 202);
-	}//end scheduleSend()
+	}//end storeScheduled()
+
+	/**
+	 * The scheduled message's `body`, `headers` and `sendAt`: the composed body
+	 * and headers when given, otherwise the request's, and the request's `sendAt`.
+	 *
+	 * @param array<string,array<mixed>>|null $composed The composed `body` and `headers`; null reads them from the request.
+	 *
+	 * @return array{body: array<mixed>, headers: array<mixed>, sendAt: string}
+	 *
+	 * @spec openspec/specs/integration-message-dispatch/spec.md#requirement-a-send-may-be-scheduled-and-bound-to-an-object
+	 */
+	private function scheduledParts(?array $composed): array {
+		return [
+			'body'    => ($composed['body'] ?? $this->arrayParam(name: 'body')),
+			'headers' => ($composed['headers'] ?? $this->stringifyHeaders(headers: $this->arrayParam(name: 'headers'))),
+			'sendAt'  => (string) $this->request->getParam('sendAt', ''),
+		];
+	}//end scheduledParts()
 
 	/**
 	 * The object named by `object: {register, schema, id}`, null when none is

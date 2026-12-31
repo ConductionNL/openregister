@@ -1,0 +1,162 @@
+<?php
+
+/**
+ * Every call the quality audit tables migration makes on an empty schema, in order, against a recorded golden file.
+ *
+ * The golden file was written from the migration as it was before its table definitions moved into
+ * quality-audit-tables.json, so each column's type and options, the primary key, every index (unique or not,
+ * its name and columns), the log lines and the order of all of them stay exactly as they were.
+ *
+ * @category Test
+ * @package  OCA\OpenRegister\Tests\Unit\Migration
+ *
+ * @author    Conduction Development Team <info@conduction.nl>
+ * @copyright 2026 Conduction B.V.
+ * @license   EUPL-1.2 https://joinup.ec.europa.eu/collection/eupl/eupl-text-eupl-12
+ *
+ * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
+ * SPDX-License-Identifier: EUPL-1.2
+ *
+ * @link https://OpenRegister.app
+ *
+ * @spec openspec/specs/data-quality-scoring/spec.md
+ */
+
+declare(strict_types=1);
+
+namespace OCA\OpenRegister\Tests\Unit\Migration;
+
+use OCA\OpenRegister\Migration\Version1Date20261114130000;
+use OCA\OpenRegister\Tests\Support\SchemaTableMockTrait;
+use OCP\DB\ISchemaWrapper;
+use OCP\Migration\IOutput;
+use PHPUnit\Framework\TestCase;
+use ReflectionMethod;
+
+/**
+ * The three quality audit tables are created exactly as recorded, and an existing table is left alone.
+ */
+class Version1Date20261114130000GoldenTest extends TestCase {
+	use SchemaTableMockTrait;
+
+	private const GOLDEN = __DIR__ . '/fixtures/Version1Date20261114130000.golden.json';
+
+	/**
+	 * Every call, as [table, method, arguments...], in the order the migration made it.
+	 *
+	 * @var array<int, array<int, mixed>>
+	 */
+	private array $calls = [];
+
+	/**
+	 * An empty schema gets the three tables, call for call as recorded.
+	 *
+	 * @return void
+	 */
+	public function testAnEmptySchemaGetsExactlyTheRecordedTables(): void {
+		$this->migrate(existing: []);
+
+		$golden = json_decode(json: (string) file_get_contents(filename: self::GOLDEN), associative: true);
+		$this->assertSame(expected: $golden, actual: $this->calls);
+	}
+
+	/**
+	 * The golden file covers all three tables.
+	 *
+	 * @return void
+	 */
+	public function testTheGoldenFileCoversAllThreeTables(): void {
+		$golden  = json_decode(json: (string) file_get_contents(filename: self::GOLDEN), associative: true);
+		$created = $this->createdTables(calls: $golden);
+
+		$this->assertSame(
+			expected: [
+				'openregister_quality_audits',
+				'openregister_quality_audit_runs',
+				'openregister_quality_audit_failures',
+			],
+			actual: $created
+		);
+		$this->assertGreaterThan(minimum: 30, actual: count(value: $golden));
+	}
+
+	/**
+	 * A table that exists is skipped and the others are still created.
+	 *
+	 * @return void
+	 */
+	public function testAnExistingTableIsSkipped(): void {
+		$this->migrate(existing: ['openregister_quality_audit_runs']);
+
+		$created = $this->createdTables();
+		$this->assertNotContains(needle: 'openregister_quality_audit_runs', haystack: $created);
+		$this->assertContains(needle: 'openregister_quality_audit_failures', haystack: $created);
+		$this->assertCount(expectedCount: 2, haystack: $created);
+	}
+
+	/**
+	 * The tables a call list creates, in order.
+	 *
+	 * @param array<int, array<int, mixed>>|null $calls The calls; the recorded ones when null.
+	 *
+	 * @return list<string> The created table names.
+	 */
+	private function createdTables(?array $calls=null): array {
+		$creates = array_filter(array: ($calls ?? $this->calls), callback: static fn (array $call): bool => $call[1] === 'createTable');
+
+		return array_column(array: $creates, column_key: 0);
+	}
+
+	/**
+	 * Run the protected targeted change over a schema that has the given tables.
+	 *
+	 * @param list<string> $existing The tables the schema already has.
+	 *
+	 * @return void
+	 */
+	private function migrate(array $existing): void {
+		$schema = $this->createMock(type: ISchemaWrapper::class);
+		$schema->method('hasTable')->willReturnCallback(
+			static fn (string $name): bool => in_array(needle: $name, haystack: $existing, strict: true)
+		);
+		$schema->method('createTable')->willReturnCallback(fn (string $name) => $this->recordingTable(name: $name));
+
+		$output = $this->createMock(type: IOutput::class);
+		$output->method('info')->willReturnCallback(function (string $message): void {
+			$this->calls[] = ['output', 'info', $message];
+		});
+
+		$method = new ReflectionMethod(objectOrMethod: Version1Date20261114130000::class, method: 'changeTargetedSchema');
+		$this->assertSame(expected: $schema, actual: $method->invoke(new Version1Date20261114130000(), $output, static fn () => $schema, []));
+	}
+
+	/**
+	 * A table double that records every call made on it.
+	 *
+	 * @param string $name The table name.
+	 *
+	 * @return mixed The double.
+	 */
+	private function recordingTable(string $name): mixed {
+		$this->calls[] = [$name, 'createTable'];
+		$table         = $this->createTableMock();
+		$table->method('addColumn')->willReturnCallback(function (string $column, string $type, array $options) use ($name) {
+			$this->calls[] = [$name, 'addColumn', $column, $type, $options];
+			return $this->createColumnMock();
+		});
+		$table->method('setPrimaryKey')->willReturnCallback(function (array $columns) use ($name, $table) {
+			$this->calls[] = [$name, 'setPrimaryKey', $columns];
+			return $table;
+		});
+		$table->method('addUniqueIndex')->willReturnCallback(function (array $columns, string $index) use ($name, $table) {
+			$this->calls[] = [$name, 'addUniqueIndex', $columns, $index];
+			return $table;
+		});
+		$table->method('addIndex')->willReturnCallback(function (array $columns, string $index) use ($name, $table) {
+			$this->calls[] = [$name, 'addIndex', $columns, $index];
+			return $table;
+		});
+
+		return $table;
+	}
+}

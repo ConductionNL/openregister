@@ -28,12 +28,12 @@ use DOMElement;
 use DOMXPath;
 use OCA\OpenRegister\Service\Flow\Bpmn\BpmnImportPass;
 use OCA\OpenRegister\Service\Flow\Bpmn\BpmnMappingReport;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 
-/**
- * @covers \OCA\OpenRegister\Service\Flow\Bpmn\BpmnImportPass
- * @uses   \OCA\OpenRegister\Service\Flow\Bpmn\BpmnMappingReport
- */
+#[CoversClass(\OCA\OpenRegister\Service\Flow\Bpmn\BpmnImportPass::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Flow\Bpmn\BpmnMappingReport::class)]
 class BpmnImportPassExtensionTest extends TestCase {
 
 	/**

@@ -1,0 +1,121 @@
+{
+    "columns": {
+        "openregister_sources": [
+            [
+                "application",
+                "string",
+                {
+                    "notnull": false,
+                    "length": 64
+                }
+            ],
+            [
+                "config",
+                "text",
+                {
+                    "notnull": false
+                }
+            ],
+            [
+                "run_as",
+                "string",
+                {
+                    "notnull": false,
+                    "length": 64
+                }
+            ],
+            [
+                "schedule",
+                "string",
+                {
+                    "notnull": false,
+                    "length": 64
+                }
+            ],
+            [
+                "flow_id",
+                "string",
+                {
+                    "notnull": false,
+                    "length": 36
+                }
+            ],
+            [
+                "identity_property",
+                "string",
+                {
+                    "notnull": false,
+                    "length": 255
+                }
+            ],
+            [
+                "protected_fields",
+                "text",
+                {
+                    "notnull": false
+                }
+            ],
+            [
+                "provenance",
+                "text",
+                {
+                    "notnull": false
+                }
+            ],
+            [
+                "conflict_rules",
+                "text",
+                {
+                    "notnull": false
+                }
+            ],
+            [
+                "max_items_per_run",
+                "integer",
+                {
+                    "notnull": false,
+                    "unsigned": true
+                }
+            ]
+        ],
+        "openregister_sync_records": [
+            [
+                "conflict_reason",
+                "string",
+                {
+                    "notnull": false,
+                    "length": 32
+                }
+            ],
+            [
+                "tombstoned",
+                "boolean",
+                {
+                    "notnull": false,
+                    "default": false
+                }
+            ],
+            [
+                "tombstoned_at",
+                "datetime",
+                {
+                    "notnull": false
+                }
+            ],
+            [
+                "last_applied_at",
+                "datetime",
+                {
+                    "notnull": false
+                }
+            ],
+            [
+                "resolutions",
+                "text",
+                {
+                    "notnull": false
+                }
+            ]
+        ]
+    }
+}

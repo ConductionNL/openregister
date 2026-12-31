@@ -55,6 +55,9 @@ class UserTaskAgentRequestTest extends TestCase {
 		);
 	}//end testTheFirstAgentAssigneeIsAsked()
 
+	/**
+	 * @spec openspec/specs/flow-actions/spec.md#requirement-a-step-without-an-agent-performer-asks-nobody
+	 */
 	public function testAStepWithoutAnAgentAsksNobody(): void {
 		$events = $this->createMock(IEventDispatcher::class);
 		$events->expects($this->never())->method('dispatchTyped');
@@ -62,11 +65,17 @@ class UserTaskAgentRequestTest extends TestCase {
 		(new UserTaskAgentRequest($events))->ask(new UserTaskStep([], ['assignee' => 'alice']), $this->task());
 	}//end testAStepWithoutAnAgentAsksNobody()
 
+	/**
+	 * @spec openspec/specs/flow-actions/spec.md#requirement-a-missing-dispatcher-never-blocks-the-step
+	 */
 	public function testWithoutADispatcherNothingIsAsked(): void {
 		(new UserTaskAgentRequest())->ask(new UserTaskStep([], ['assignee' => ['type' => 'agent', 'id' => 'bot']]), $this->task());
 
 		$this->addToAssertionCount(1);
 	}//end testWithoutADispatcherNothingIsAsked()
+	/**
+	 * @spec openspec/specs/flow-actions/spec.md#requirement-a-user-task-step-with-an-agent-performer-dispatches-a-typed-cross-app-event
+	 */
 	public function testEveryStepSettingReachesTheEvent(): void {
 		$seen   = null;
 		$events = $this->createMock(IEventDispatcher::class);
@@ -107,6 +116,9 @@ class UserTaskAgentRequestTest extends TestCase {
 		$this->assertSame('Intake', $seen->getFlowName());
 	}//end testEveryStepSettingReachesTheEvent()
 
+	/**
+	 * @spec openspec/specs/flow-actions/spec.md#requirement-a-user-task-step-with-an-agent-performer-dispatches-a-typed-cross-app-event
+	 */
 	public function testUnsetSettingsTakeTheirDefaults(): void {
 		$seen   = null;
 		$events = $this->createMock(IEventDispatcher::class);

@@ -73,20 +73,6 @@ final class ViewAlert implements JsonSerializable, ViewAlertInterface {
 	public const USER_PREFIX = 'user:';
 
 	/**
-	 * Waiting for the count to cross.
-	 *
-	 * @var string
-	 */
-	public const ARMED = 'armed';
-
-	/**
-	 * Crossed, and said so. Stays here until the count comes back.
-	 *
-	 * @var string
-	 */
-	public const FIRED = 'fired';
-
-	/**
 	 * Shortest interval a view may be evaluated on, in seconds.
 	 *
 	 * A count is a query. One view asking every ten seconds is a load nobody
@@ -174,7 +160,7 @@ final class ViewAlert implements JsonSerializable, ViewAlertInterface {
 	 *
 	 * @throws InvalidViewAlertException When a declared alert is not an object.
 	 */
-	private static function declaredBlock(mixed $raw): ?array {
+	private static function declaredBlock(mixed $raw): array|null {
 		if ($raw === null || $raw === [] || $raw === '') {
 			return null;
 		}
@@ -220,13 +206,13 @@ final class ViewAlert implements JsonSerializable, ViewAlertInterface {
 	 *
 	 * @spec openspec/specs/saved-search-views/spec.md#requirement-a-view-may-declare-a-count-alert
 	 */
-	public static function declaredIn(array $body): ?array {
+	public static function declaredIn(array $body): array|null {
 		if (array_key_exists('alert', $body) === false) {
 			return null;
 		}
 
 		$raw = $body['alert'];
-		if ($raw === null || $raw === '' || $raw === []) {
+		if (in_array($raw, [null, '', []], true) === true) {
 			return [];
 		}
 
@@ -396,6 +382,7 @@ final class ViewAlert implements JsonSerializable, ViewAlertInterface {
 	 *
 	 * @spec openspec/specs/saved-search-views/spec.md#requirement-a-view-may-declare-a-count-alert
 	 */
+	#[\Override]
 	public function isDue(?int $lastEvaluated, int $now): bool {
 		if ($lastEvaluated === null) {
 			return true;

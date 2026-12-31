@@ -20,11 +20,10 @@ namespace OCA\OpenRegister\Tests\Unit\Service\Flow\Timer;
 
 use OCA\OpenRegister\Exception\FlowTimerValidationException;
 use OCA\OpenRegister\Service\Flow\Timer\WorkingCalendarRules;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 
-/**
- * @covers \OCA\OpenRegister\Service\Flow\Timer\WorkingCalendarRules
- */
+#[CoversClass(\OCA\OpenRegister\Service\Flow\Timer\WorkingCalendarRules::class)]
 final class WorkingCalendarRulesTest extends TestCase {
 
 	private function rules(): WorkingCalendarRules {

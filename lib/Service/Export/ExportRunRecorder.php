@@ -45,7 +45,7 @@ namespace OCA\OpenRegister\Service\Export;
 
 use InvalidArgumentException;
 use OCA\OpenRegister\Db\ExportRun;
-use OCA\OpenRegister\Db\ExportRunMapper;
+use OCA\OpenRegister\Db\ExportRunMapperInterface;
 use OCA\OpenRegister\Kernel\Contracts\ListQuery;
 use OCP\AppFramework\Utility\ITimeFactory;
 use OCP\Files\File;
@@ -97,13 +97,13 @@ class ExportRunRecorder {
 	/**
 	 * Constructor.
 	 *
-	 * @param ExportRunMapper $mapper     The runs.
+	 * @param ExportRunMapperInterface $mapper     The runs.
 	 * @param IRootFolder     $rootFolder Resolves a produced file so the sweep can delete it.
 	 * @param ITimeFactory    $time       The clock, injected so expiry is tested by moving it.
 	 * @param LoggerInterface $logger     Logger.
 	 */
 	public function __construct(
-		ExportRunMapper $mapper,
+		ExportRunMapperInterface $mapper,
 		IRootFolder $rootFolder,
 		ITimeFactory $time,
 		LoggerInterface $logger,
@@ -129,7 +129,10 @@ class ExportRunRecorder {
 		ExportRunFile $file=new ExportRunFile(),
 		?int $retentionSeconds=self::DEFAULT_RETENTION_SECONDS,
 	): ExportRun {
-		return $this->parts->writer->record(origin: $origin, content: $content, file: $file, retentionSeconds: $retentionSeconds);
+		return $this->parts->writer->record(
+			origin: $origin,
+			output: ['content' => $content, 'file' => $file, 'retentionSeconds' => $retentionSeconds]
+		);
 	}//end record()
 
 	/**
@@ -159,7 +162,10 @@ class ExportRunRecorder {
 		ExportRunFile $file,
 		?int $retentionSeconds,
 	): ExportRun {
-		return $this->parts->writer->recordAppended(origin: $origin, format: $format, file: $file, retentionSeconds: $retentionSeconds);
+		return $this->parts->writer->recordAppended(
+			origin: $origin,
+			output: ['format' => $format, 'file' => $file, 'retentionSeconds' => $retentionSeconds]
+		);
 	}//end recordAppended()
 
 	/**
@@ -179,40 +185,13 @@ class ExportRunRecorder {
 	 *     and its file, or 404/410 with an error.
 	 *
 	 * @SuppressWarnings(PHPMD.BooleanArgumentFlag) The caller's scope, answered by
-	 *     ExportRightService, as in listFor().
+	 *     ExportRightService, as in the ExportRunViewer listVisible() takes.
 	 *
 	 * @spec openspec/specs/data-import-export/spec.md#requirement-downloads-are-counted-on-the-run
 	 */
 	public function openForDownload(string $uuid, string $callerUid, bool $seesEveryRun): array {
 		return $this->parts->reader->openForDownload(uuid: $uuid, viewer: new ExportRunViewer(actor: $callerUid, seesEveryRun: $seesEveryRun));
 	}//end openForDownload()
-
-	/**
-	 * The runs one caller sees in the area.
-	 *
-	 * Kept for its caller in ExportRunsController; builds the viewer and the
-	 * page and delegates to listVisible().
-	 *
-	 * @param string|null $actor   The caller.
-	 * @param bool        $isAdmin Whether the caller is an instance administrator.
-	 * @param array       $filters Equality filters on register, schema, profile, source or status.
-	 * @param int         $limit   Page size.
-	 * @param int         $offset  Page offset.
-	 *
-	 * @return array<int, array<string, mixed>> The runs, each saying whether it has expired.
-	 *
-	 * @SuppressWarnings(PHPMD.BooleanArgumentFlag) `isAdmin` is the caller's role, not a mode
-	 *     switch: it decides whose runs are in scope, which is the one question this method
-	 *     answers. Two methods would give the scope rule two places to be wrong in.
-	 *
-	 * @spec openspec/specs/data-import-export/spec.md
-	 */
-	public function listFor(?string $actor, bool $isAdmin=false, array $filters=[], int $limit=50, int $offset=0): array {
-		return $this->listVisible(
-			viewer: new ExportRunViewer(actor: $actor, seesEveryRun: $isAdmin),
-			query: new ListQuery(limit: $limit, offset: $offset, filters: $filters)
-		);
-	}//end listFor()
 
 	/**
 	 * The runs one viewer sees in the area.

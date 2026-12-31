@@ -6,7 +6,7 @@
  * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
  * SPDX-License-Identifier: EUPL-1.2
  *
- * @spec openspec/changes/action-refusal-carries-details/specs/object-actions/spec.md#requirement-a-steps-refusal-can-carry-details-to-the-actions-answer
+ * @spec openspec/specs/object-actions/spec.md#requirement-a-steps-refusal-can-carry-details-to-the-actions-answer
  */
 
 declare(strict_types=1);

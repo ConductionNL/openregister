@@ -22,7 +22,7 @@ use RuntimeException;
 /**
  * The calendar tick: asks the service for the due moments at the job's clock and never throws.
  *
- * @spec openspec/changes/flow-calendar-and-webhook-triggers/tasks.md#1-calendar-trigger
+ * @spec openspec/specs/flow-engine/spec.md
  */
 class FlowCalendarWorkerTest extends TestCase {
 

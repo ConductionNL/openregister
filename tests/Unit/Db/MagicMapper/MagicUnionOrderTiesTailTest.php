@@ -28,7 +28,7 @@ use PHPUnit\Framework\TestCase;
 use PHPUnit\Framework\Attributes\UsesClass;
 #[CoversClass(MagicUnionOrder::class)]
 #[CoversClass(MagicSequentialOrder::class)]
-#[UsesClass(\OCA\OpenRegister\Support\OrderParameter::class)]
+#[UsesClass(\OCA\OpenRegister\Db\MagicMapper\OrderParameter::class)]
 final class MagicUnionOrderTiesTailTest extends TestCase {
 
 	public function testRowsTiedOnEveryKeyKeepTheirArrivalOrder(): void {

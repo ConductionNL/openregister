@@ -57,28 +57,28 @@ use OCP\EventDispatcher\Event;
 use OCP\EventDispatcher\IEventDispatcher;
 use OCP\IL10N;
 use OCP\IURLGenerator;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 use UnexpectedValueException;
 
-/**
- * @covers \OCA\OpenRegister\Service\Flow\FlowNodePreflight
- * @uses \OCA\OpenRegister\Service\Flow\FlowConnectivity
- * @uses \OCA\OpenRegister\Service\Flow\FlowExpression
- * @uses \OCA\OpenRegister\Service\Flow\FlowGraph
- * @uses \OCA\OpenRegister\Service\Flow\FlowNodeRegistry
- * @uses \OCA\OpenRegister\Service\Flow\FlowNodeTaxonomyResolver
- * @uses \OCA\OpenRegister\Service\Flow\Nodes\RouterNode
- * @uses \OCA\OpenRegister\Service\Flow\Nodes\SetFieldsNode
- * @uses \OCA\OpenRegister\Service\Flow\RegisterFlowNodesEvent
- * @uses \OCA\OpenRegister\Service\Flow\FlowExpressionDataOptions
- * @uses \OCA\OpenRegister\Service\Flow\FlowPreflightStep
- * @uses \OCA\OpenRegister\Service\Flow\Nodes\LogicNodeBase
- * @uses \OCA\OpenRegister\Service\Flow\FlowEdgeConditions
- * @uses \OCA\OpenRegister\Service\Flow\FlowStepCondition
- * @uses \OCA\OpenRegister\Service\Flow\FlowStepConditionReader
- * @uses \OCA\OpenRegister\Service\Flow\FlowExpressionOperators
- */
+#[CoversClass(\OCA\OpenRegister\Service\Flow\FlowNodePreflight::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Flow\FlowConnectivity::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Flow\FlowExpression::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Flow\FlowGraph::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Flow\FlowNodeRegistry::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Flow\FlowNodeTaxonomyResolver::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Flow\Nodes\RouterNode::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Flow\Nodes\SetFieldsNode::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Flow\RegisterFlowNodesEvent::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Flow\FlowExpressionDataOptions::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Flow\FlowPreflightStep::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Flow\Nodes\LogicNodeBase::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Flow\FlowEdgeConditions::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Flow\FlowStepCondition::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Flow\FlowStepConditionReader::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Flow\FlowExpressionOperators::class)]
 class FlowNodeConfigDialectTest extends TestCase {
 	use FiltersFlowLevelFindings;
 

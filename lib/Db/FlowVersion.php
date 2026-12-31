@@ -207,7 +207,7 @@ class FlowVersion extends Entity implements \JsonSerializable {
 	 * Constructor.
 	 */
 	public function __construct() {
-		foreach (FlowVersionFieldTypes::TYPES as $fieldName => $type) {
+		foreach (FlowVersionFieldTypes::types() as $fieldName => $type) {
 			$this->addType(fieldName: $fieldName, type: $type);
 		}
 	}//end __construct()

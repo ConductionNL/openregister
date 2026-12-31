@@ -32,7 +32,6 @@ Schema property definitions MUST accept a `translatable: true` attribute indicat
 - **WHEN** an object is created or rendered
 - **THEN** the `code` property SHALL have a single value regardless of language
 - **AND** `TranslationHandler` SHALL skip this property during normalization and resolution
-- @e2e exclude a backend schema-property rule with no screen of its own; asserted by phpunit:Service\Object\TranslatableFlagTest::testAPlainPropertyIsLeftAloneOnRender (the plain code property keeps both language values while the translatable one resolves to a single value)
 
 #### Scenario: Mark multiple properties as translatable
 
@@ -41,7 +40,6 @@ Schema property definitions MUST accept a `translatable: true` attribute indicat
 - **WHEN** the admin marks `naam` and `omschrijving` as `translatable: true` but leaves `categorie` and `prijs` as non-translatable
 - **THEN** `TranslationHandler::getTranslatableProperties()` SHALL return `["naam", "omschrijving"]`
 - **AND** `categorie` and `prijs` SHALL behave as single-value properties
-- @e2e exclude a backend schema-property rule with no screen of its own; asserted by phpunit:Service\Object\TranslatableFlagTest::testOnlyTheMarkedPropertiesAreReturned (naam and omschrijving returned, categorie and prijs left out) and testATruthyButNonBooleanFlagDoesNotCount
 
 #### Scenario: Translatable flag on nested object properties
 
@@ -175,7 +173,6 @@ Each register MUST define an ordered fallback chain for language resolution. Whe
 - **WHEN** the system validates the language array
 - **THEN** each language code MUST conform to BCP 47 / RFC 5646 pattern (`/^[a-z]{2,3}(-[a-zA-Z0-9]{2,8})*$/`)
 - **AND** invalid codes SHALL be rejected with a `400 Bad Request` response
-- @e2e exclude register update refusal with no screen of its own; asserted by phpunit:Controller\RegistersControllerTest::testUpdateRejectsInvalidLanguageCode, phpunit:Controller\RegistersControllerTest::testCreateRejectsInvalidLanguageCode and phpunit:Controller\Support\RegisterLanguageCodesTest
 
 ### Requirement: Nextcloud IL10N integration MUST translate app UI independently from object content
 
@@ -445,6 +442,7 @@ The system MUST track and expose translation completeness metrics at both the ob
 - **AND** all 4 properties have Dutch values, 3 have English values, and 1 has a German value
 - **WHEN** the object completeness is calculated
 - **THEN** the completeness SHALL be: `{"nl": 100, "en": 75, "de": 25}` (percentages)
+- @e2e exclude completeness is computed by the service, no screen of its own; asserted by phpunit:Service\TranslationStatusServiceGoldenTest::testObjectCompletenessIsAShareOfTheTranslatablePropertiesPerLanguage
 
 #### Scenario: Register-level translation dashboard
 - **GIVEN** register `producten` with 100 objects, each with 3 translatable properties, and languages `["nl", "en"]`
@@ -524,7 +522,6 @@ The register settings page MUST include a language configuration section where a
 - **WHEN** the admin reorders to `["en", "nl"]`
 - **THEN** `Register::getDefaultLanguage()` SHALL now return `"en"`
 - **AND** new objects created without explicit language keys SHALL have their simple values stored under `"en"`
-- @e2e exclude register entity behaviour with no screen of its own; asserted by phpunit:Service\Object\RegisterLanguageScenarioTest::testReorderingTheLanguagesChangesTheDefault (default becomes en, simple value stored under en)
 
 #### Scenario: Language selector shows native names
 - **GIVEN** the language configuration UI
@@ -933,3 +930,17 @@ The object page SHALL offer a "Translate" action to administrators when the obje
 - `i18n-dutch-translations` -- Dutch translation completeness and terminology consistency
 - `data-import-export` -- Import/export pipeline must handle translatable property columns
 - `row-field-level-security` -- Property-level RBAC may restrict translation editing per language
+
+### Requirement: Ordering by a text property MUST ignore case
+
+Ordering objects by a plain string property (other than a date or date-time),
+by a translatable property, or by the `_name`, `_description` or `_summary`
+metadata SHALL compare lower-cased values, on PostgreSQL, MySQL/MariaDB and
+SQLite, so the order matches OpenRegister's own lists.
+
+#### Scenario: capitals do not sort first
+
+- **GIVEN** objects titled "Leverancier IBAN-wijziging" and "Leverancier accreditatie"
+- **WHEN** a client orders by `title` ascending
+- **THEN** "Leverancier accreditatie" comes first
+- @e2e exclude covered by tests/Unit/Db/MagicSearchHandlerDateSortTest.php::testNonDatePropertyKeepsBareColumn (phpunit; ordering on the string property title compares LOWER(title) first, so 'Leverancier accreditatie' precedes 'Leverancier IBAN-wijziging')

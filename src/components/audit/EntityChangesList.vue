@@ -115,7 +115,7 @@ export default {
 		 *
 		 * @param {number} page The page.
 		 * @return {Promise<void>}
-		 * @spec openspec/changes/archive/2026-12-05-history-schema-and-settings-edits-audited/tasks.md#task-3-1
+		 * @spec openspec/specs/audit-trail-immutable/spec.md
 		 */
 		/**
 		 * The changes endpoint of this entity.
@@ -149,7 +149,7 @@ export default {
 		 * @param {number} page The page
 		 * @param {object} data The response body: `results` and `hasMore`
 		 * @return {void}
-		 * @spec openspec/changes/archive/2026-12-05-history-schema-and-settings-edits-audited/tasks.md#task-3-1
+		 * @spec openspec/specs/audit-trail-immutable/spec.md
 		 */
 		showPage(page, data) {
 			const results = Array.isArray(data.results) ? data.results : []

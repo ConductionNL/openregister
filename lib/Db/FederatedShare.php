@@ -74,6 +74,8 @@ use Symfony\Component\Uid\Uuid;
  * @method void setExpiresAt(?DateTime $expiresAt)
  * @method array|null getCrosses()
  * @method void setCrosses(?array $crosses)
+ * @method array|null getFields()
+ * @method void setFields(?array $fields)
  *
  * @SuppressWarnings(PHPMD.TooManyFields) One property per column of
  * `openregister_federated_shares`; Nextcloud's Entity maps each column to one property.
@@ -219,10 +221,18 @@ class FederatedShare extends Entity implements JsonSerializable, FederatedShareI
 	protected ?array $crosses = null;
 
 	/**
+	 * The object properties a share serves, or null for every property.
+	 * Only a read-only share may name them (see ShareFields).
+	 *
+	 * @var array|null
+	 */
+	protected ?array $fields = null;
+
+	/**
 	 * Constructor: registers field types.
 	 */
 	public function __construct() {
-		foreach (FederatedShareFieldTypes::TYPES as $fieldName => $type) {
+		foreach (FederatedShareFieldTypes::types() as $fieldName => $type) {
 			$this->addType(fieldName: $fieldName, type: $type);
 		}
 	}//end __construct()

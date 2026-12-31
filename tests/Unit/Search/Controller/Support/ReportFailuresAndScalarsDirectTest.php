@@ -51,6 +51,19 @@ class ReportFailuresAndScalarsDirectTest extends TestCase {
 		$this->assertSame(['error' => $error->getMessage()], $response->getData());
 	}//end testAKnownFailureAnswersItsStatusWithItsMessageAndIsNotLogged()
 
+	public function testABadRequestAnswers400WithTheSameBodyAsAnInvalidArgument(): void {
+		$logger = $this->createMock(LoggerInterface::class);
+		$logger->expects($this->never())->method('error');
+		$failures = new ReportGenerationFailures($logger);
+
+		$refused = $failures->badRequest(message: '`year` is required');
+		$thrown = $failures->response('woo-compliance', new \InvalidArgumentException('`year` is required'));
+
+		$this->assertSame(400, $refused->getStatus());
+		$this->assertSame($thrown->getStatus(), $refused->getStatus());
+		$this->assertSame($thrown->getData(), $refused->getData());
+	}//end testABadRequestAnswers400WithTheSameBodyAsAnInvalidArgument()
+
 	public function testAMissingOfficeServerIsItsOwnAnswerNotARuntimeMiss(): void {
 		$error = new OfficeServerRequiredException();
 		$response = (new ReportGenerationFailures($this->createMock(LoggerInterface::class)))->response('tpl-1', $error);

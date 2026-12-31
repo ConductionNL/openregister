@@ -29,6 +29,8 @@ use OCA\OpenRegister\Service\Rbac\CallerContext;
 use OCP\IGroupManager;
 use OCP\IUser;
 use OCP\IUserSession;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use RuntimeException;
@@ -37,17 +39,16 @@ use OCA\OpenRegister\Service\Object\PermissionAsk;
 /**
  * Acting on a deleted object refuses for an anonymous caller, an unresolvable
  * schema or a failing check, and an archival schema refuses the purge.
- *
- * @covers \OCA\OpenRegister\Service\Deletion\DeletedObjectAuthorizer
- * @uses   \OCA\OpenRegister\Service\Rbac\CallerContext
- * @uses   \OCA\OpenRegister\Exception\ArchivalImmutableException
- * @uses   \OCA\OpenRegister\Db\AuditTrail
- * @uses   \OCA\OpenRegister\Db\ObjectEntity
- * @uses   \OCA\OpenRegister\Db\Schema
- * @uses   \OCA\OpenRegister\Db\Schema\ConfigurationEntryRules
- * @uses   \OCA\OpenRegister\Db\Schema\ConfigurationValidator
- * @uses \OCA\OpenRegister\Service\Object\PermissionAsk
  */
+#[CoversClass(\OCA\OpenRegister\Service\Deletion\DeletedObjectAuthorizer::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Rbac\CallerContext::class)]
+#[UsesClass(\OCA\OpenRegister\Exception\ArchivalImmutableException::class)]
+#[UsesClass(\OCA\OpenRegister\Db\AuditTrail::class)]
+#[UsesClass(\OCA\OpenRegister\Db\ObjectEntity::class)]
+#[UsesClass(\OCA\OpenRegister\Db\Schema::class)]
+#[UsesClass(\OCA\OpenRegister\Db\Schema\ConfigurationEntryRules::class)]
+#[UsesClass(\OCA\OpenRegister\Db\Schema\ConfigurationValidator::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Object\PermissionAsk::class)]
 final class DeletedObjectAuthorizerFailClosedTest extends TestCase {
 
 	/** @var SchemaMapperInterface&MockObject */

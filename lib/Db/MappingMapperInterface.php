@@ -23,15 +23,17 @@ declare(strict_types=1);
 namespace OCA\OpenRegister\Db;
 
 use OCP\AppFramework\Db\DoesNotExistException;
+use OCA\OpenRegister\Kernel\Contracts\Integrations\MappingImportStoreInterface;
 use OCP\AppFramework\Db\Entity;
 use OCP\AppFramework\Db\MultipleObjectsReturnedException;
 
 /**
  * The mapping queries and writes that callers outside lib/Db use.
  *
- * Bound to MappingMapper in IntegrationsMapperRegistrar.
+ * Bound to MappingMapper in IntegrationsMapperRegistrar. It narrows the Kernel
+ * import port's returns to the Mapping entity.
  */
-interface MappingMapperInterface {
+interface MappingMapperInterface extends MappingImportStoreInterface {
 
 	/**
 	 * Create a new mapping from array data
@@ -41,6 +43,7 @@ interface MappingMapperInterface {
 	 * @return Mapping
 	 * @throws \Exception
 	 */
+	#[\Override]
 	public function createFromArray(array $data): Mapping;
 
 	/**
@@ -71,6 +74,7 @@ interface MappingMapperInterface {
 	 *
 	 * @SuppressWarnings(PHPMD.BooleanArgumentFlag) Query-scope flags (RBAC, tenancy, deleted rows), passed by name.
 	 */
+	#[\Override]
 	public function find(int|string $id, bool $includeNullOrg = true): Mapping;
 
 	/**
@@ -108,6 +112,7 @@ interface MappingMapperInterface {
 	 * @throws MultipleObjectsReturnedException
 	 * @throws \Exception
 	 */
+	#[\Override]
 	public function updateFromArray(int $id, array $data): Mapping;
 
 	/**
@@ -121,5 +126,6 @@ interface MappingMapperInterface {
 	 *
 	 * @SuppressWarnings(PHPMD.BooleanArgumentFlag) Query-scope flags (RBAC, tenancy, deleted rows), passed by name.
 	 */
+	#[\Override]
 	public function getSlugToIdMap(bool $includeNullOrg = true): array;
 }//end interface

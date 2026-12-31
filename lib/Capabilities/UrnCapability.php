@@ -30,7 +30,7 @@ declare(strict_types=1);
 
 namespace OCA\OpenRegister\Capabilities;
 
-use OCA\OpenRegister\Service\UrnServiceInterface;
+use OCA\OpenRegister\Kernel\Contracts\Core\UrnInstanceInterface;
 use OCP\Capabilities\ICapability;
 
 /**
@@ -67,11 +67,11 @@ class UrnCapability implements ICapability {
 	/**
 	 * Constructor.
 	 *
-	 * @param UrnServiceInterface $urnService URN identifier service used to read
-	 *                               the configured instance slug.
+	 * @param UrnInstanceInterface $urnService URN identifier service used to read
+	 *                                         the configured instance slug.
 	 */
 	public function __construct(
-		private readonly UrnServiceInterface $urnService,
+		private readonly UrnInstanceInterface $urnService,
 	) {
 	}//end __construct()
 
@@ -106,7 +106,7 @@ class UrnCapability implements ICapability {
 				'urn' => [
 					'enabled' => true,
 					'version' => '1',
-					'nid' => UrnServiceInterface::DEFAULT_NID,
+					'nid' => UrnInstanceInterface::DEFAULT_NID,
 					'instance' => $this->urnService->getInstanceSlug(),
 					'endpoints' => self::ENDPOINTS,
 					'features' => self::FEATURES,

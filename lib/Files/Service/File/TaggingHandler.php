@@ -26,7 +26,6 @@ use OCA\OpenRegister\Kernel\Contracts\TaggingHandlerInterface;
 use OCP\SystemTag\ISystemTag;
 use OCP\SystemTag\ISystemTagManager;
 use OCP\SystemTag\ISystemTagObjectMapper;
-use OCP\SystemTag\TagAlreadyExistsException;
 use OCP\SystemTag\TagCreationForbiddenException;
 use OCP\SystemTag\TagNotFoundException;
 use Psr\Log\LoggerInterface;
@@ -72,11 +71,11 @@ class TaggingHandler implements TaggingHandlerInterface {
 	public const OBJECT_TAG_PREFIX = 'object:';
 
 	/**
-	 * Colours a tag that has none.
+	 * Finds or creates a tag by its name.
 	 *
-	 * @var TagColour
+	 * @var NamedTagResolver
 	 */
-	private readonly TagColour $colours;
+	private readonly NamedTagResolver $namedTags;
 
 	/**
 	 * Constructor for TaggingHandler.
@@ -92,7 +91,7 @@ class TaggingHandler implements TaggingHandlerInterface {
 		private readonly LoggerInterface $logger,
 		private readonly TagCaller $caller,
 	) {
-		$this->colours = new TagColour(systemTagManager: $systemTagManager, logger: $logger);
+		$this->namedTags = new NamedTagResolver(systemTagManager: $systemTagManager, logger: $logger, caller: $caller);
 	}//end __construct()
 
 	/**
@@ -160,7 +159,7 @@ class TaggingHandler implements TaggingHandlerInterface {
 		try {
 			return [$this->tagIdFor(tag: $tag)];
 		} catch (TagNotFoundException) {
-			return [$this->findOrCreateTag(tagName: $tag)->getId()];
+			return [$this->namedTags->findOrCreate(tagName: $tag)->getId()];
 		} catch (Exception $e) {
 			$this->logger->error(
 				message: '[TaggingHandler] Error processing tag ' . $tag . ': ' . $e->getMessage(),
@@ -190,7 +189,7 @@ class TaggingHandler implements TaggingHandlerInterface {
 			return $tag;
 		}
 
-		return $this->findOrCreateTag(tagName: $tag)->getId();
+		return $this->namedTags->findOrCreate(tagName: $tag)->getId();
 	}//end tagIdFor()
 
 	/**
@@ -202,7 +201,7 @@ class TaggingHandler implements TaggingHandlerInterface {
 	 */
 	private function retryCreateTag(mixed $tag): array {
 		try {
-			return [$this->findOrCreateTag(tagName: $tag)->getId()];
+			return [$this->namedTags->findOrCreate(tagName: $tag)->getId()];
 		} catch (Exception $e) {
 			$this->logger->error(
 				message: '[TaggingHandler] Failed to create tag ' . $tag . ': ' . $e->getMessage(),
@@ -211,129 +210,6 @@ class TaggingHandler implements TaggingHandlerInterface {
 			return [];
 		}
 	}//end retryCreateTag()
-
-	/**
-	 * Find tag by name or create it if it doesn't exist.
-	 *
-	 * @param string      $tagName Tag name.
-	 * @param string|null $color   A colour to give the tag when it has none, as six hex digits; null for none.
-	 *
-	 * @return ISystemTag The tag object.
-	 *
-	 * @throws Exception If tag creation fails.
-	 */
-	private function findOrCreateTag(string $tagName, ?string $color = null): ISystemTag {
-		try {
-			$tag = $this->findTagByName(tagName: $tagName) ?? $this->createNamedTag(tagName: $tagName);
-		} catch (TagAlreadyExistsException $e) {
-			// Tag exists, get it by searching again.
-			$tag = $this->findTagByName(tagName: $tagName) ?? throw new Exception('Tag exists but could not be found: ' . $tagName);
-		}
-
-		$this->colours->applyIfUncoloured(tag: $tag, color: $color);
-
-		return $tag;
-	}//end findOrCreateTag()
-
-	/**
-	 * The tag with exactly this name, hidden when it is an internal one, or null.
-	 *
-	 * @param string $tagName Tag name.
-	 *
-	 * @return ISystemTag|null The tag, or null when no tag has this name.
-	 */
-	private function findTagByName(string $tagName): ?ISystemTag {
-		$allTags = $this->systemTagManager->getAllTags(visibilityFilter: null, nameSearchPattern: $tagName);
-		foreach ($allTags as $tag) {
-			if ($tag->getName() === $tagName) {
-				return $this->hideInternalTag(tag: $tag);
-			}
-		}
-
-		return null;
-	}//end findTagByName()
-
-	/**
-	 * Create a tag by name.
-	 *
-	 * The internal object link is bookkeeping: hidden from users and not
-	 * assignable, so it stays out of the Files tag picker and of every user's
-	 * tag list.
-	 *
-	 * @param string $tagName Tag name.
-	 *
-	 * @return ISystemTag The new tag.
-	 *
-	 * @spec openspec/specs/file-actions/spec.md
-	 */
-	private function createNamedTag(string $tagName): ISystemTag {
-		$userFacing = str_starts_with($tagName, self::OBJECT_TAG_PREFIX) === false;
-
-		return $this->caller->createTag(tagName: $tagName, visible: $userFacing, assignable: $userFacing);
-	}//end createNamedTag()
-
-	/**
-	 * Hide an existing internal `object:<uuid>` tag from users, when it is still visible or assignable.
-	 *
-	 * 🔴 CREATION IS NOT THE ONLY WAY AN OBJECT TAG EXISTS. A tag created before
-	 * the hidden/not-assignable default, or first created by a user in the Files
-	 * tag UI under the same name, keeps `userVisible` and `userAssignable` true,
-	 * so the "out of every user's tag list" outcome held for new installs only.
-	 * Every attach goes through here, so the tag is repaired the next time it is
-	 * touched. A tag that is never attached again is not reached; hiding those
-	 * needs an upgrade step. Best effort: a refused update is logged and the tag
-	 * is still used, because losing the file link is worse than a visible tag.
-	 *
-	 * @param ISystemTag $tag The tag that was found.
-	 *
-	 * @return ISystemTag The same tag.
-	 */
-	private function hideInternalTag(ISystemTag $tag): ISystemTag {
-		if ($this->isExposedInternalTag(tag: $tag) === true) {
-			$this->hideTag(tag: $tag);
-		}
-
-		return $tag;
-	}//end hideInternalTag()
-
-	/**
-	 * Whether a tag is an internal object tag that users can still see or assign.
-	 *
-	 * @param ISystemTag $tag The tag.
-	 *
-	 * @return bool True when it should be hidden.
-	 */
-	private function isExposedInternalTag(ISystemTag $tag): bool {
-		if (str_starts_with($tag->getName(), self::OBJECT_TAG_PREFIX) === false) {
-			return false;
-		}
-
-		return $tag->isUserVisible() === true || $tag->isUserAssignable() === true;
-	}//end isExposedInternalTag()
-
-	/**
-	 * Make a tag invisible and not assignable, logging a refusal instead of failing.
-	 *
-	 * @param ISystemTag $tag The tag.
-	 *
-	 * @return void
-	 */
-	private function hideTag(ISystemTag $tag): void {
-		try {
-			$this->systemTagManager->updateTag(
-				tagId: $tag->getId(),
-				newName: $tag->getName(),
-				userVisible: false,
-				userAssignable: false,
-				color: $tag->getColor()
-			);
-		} catch (Exception $e) {
-			$this->logger->warning(
-				message: '[TaggingHandler] Could not hide the internal tag ' . $tag->getName() . ': ' . $e->getMessage(),
-				context: ['file' => __FILE__, 'line' => __LINE__]
-			);
-		}
-	}//end hideTag()
 
 	/**
 	 * Get tags for a file.
@@ -449,7 +325,7 @@ class TaggingHandler implements TaggingHandlerInterface {
 	#[\Override]
 	public function addObjectTag(string $objectUuid, string $tagName, ?string $color = null): void {
 		try {
-			$tag = $this->findOrCreateTag(tagName: $tagName, color: $color);
+			$tag = $this->namedTags->findOrCreate(tagName: $tagName, color: $color);
 		} catch (TagCreationForbiddenException $e) {
 			throw new NotAuthorizedException(message: 'You may not create the tag \'' . $tagName . '\'.');
 		}

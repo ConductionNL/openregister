@@ -15,7 +15,7 @@ use PHPUnit\Framework\TestCase;
 /**
  * The raw body is read as sent, and never past the limit asked for.
  *
- * @spec openspec/changes/flow-calendar-and-webhook-triggers/tasks.md#2-incoming-webhook-trigger
+ * @spec openspec/specs/flow-engine/spec.md
  */
 class RawRequestBodyTest extends TestCase {
 

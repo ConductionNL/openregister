@@ -32,6 +32,7 @@ use OCP\IDBConnection;
 use OCP\Security\ICrypto;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\UsesClass;
+use PHPUnit\Framework\Attributes\UsesTrait;
 use PHPUnit\Framework\TestCase;
 
 /**
@@ -40,7 +41,7 @@ use PHPUnit\Framework\TestCase;
 #[CoversClass(ConsumerMapper::class)]
 #[UsesClass(Consumer::class)]
 #[UsesClass(SecretAtRest::class)]
-#[UsesClass(ColumnFiltersTrait::class)]
+#[UsesTrait(ColumnFiltersTrait::class)]
 #[UsesClass(ListQuery::class)]
 #[UsesClass(\OCA\OpenRegister\Db\HydrationKey::class)]
 #[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Db\Support\SealedSecret::class)]
@@ -97,7 +98,7 @@ class ConsumerMapperTest extends TestCase {
 		);
 
 		$this->assertSame(11, $consumer->getId());
-		$this->assertNotNull($consumer->getUuid());
+		$this->assertMatchesRegularExpression('/^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/', (string) $consumer->getUuid(), 'a new consumer gets a version 4 UUID as text');
 		$this->assertSame(['apiKey' => 'k-1', 'header' => 'X-Key'], $consumer->getAuthorizationConfiguration());
 		$this->assertCount(1, $this->jsonParams());
 		$this->assertStringContainsString('"apiKey":"orenc:v1:E(k-1)"', $this->jsonParams()[0]);

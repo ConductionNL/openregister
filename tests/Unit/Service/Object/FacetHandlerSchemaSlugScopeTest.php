@@ -31,9 +31,12 @@ use OCA\OpenRegister\Db\Schema;
 use OCA\OpenRegister\Db\SchemaMapperInterface;
 use OCA\OpenRegister\Search\Service\Search\PropertySearchProfile;
 use OCA\OpenRegister\Service\Object\FacetHandler;
+use OCA\OpenRegister\Service\Object\FacetPolicies;
 use OCA\OpenRegister\Service\Object\FacetLookups;
 use OCA\OpenRegister\Service\Object\FacetResponseCache;
 use OCP\AppFramework\Db\DoesNotExistException;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\NullLogger;
@@ -41,14 +44,15 @@ use ReflectionMethod;
 
 /**
  * Two registers carry a schema with one slug; the facet query's register decides which one is read.
- *
- * @covers \OCA\OpenRegister\Service\Object\FacetHandler
- * @uses   \OCA\OpenRegister\Service\Object\FacetLookups
- * @uses   \OCA\OpenRegister\Service\Schemas\SchemaRefInRegister
- * @uses   \OCA\OpenRegister\Db\Register
- * @uses   \OCA\OpenRegister\Db\Schema
- * @uses   \OCA\OpenRegister\Db\Register\RegisterSchemaIds
  */
+#[CoversClass(\OCA\OpenRegister\Service\Object\FacetHandler::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Object\FacetPolicies::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Object\FacetLookups::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Schemas\SchemaRefInRegister::class)]
+#[UsesClass(\OCA\OpenRegister\Db\Register::class)]
+#[UsesClass(\OCA\OpenRegister\Db\Schema::class)]
+#[UsesClass(\OCA\OpenRegister\Db\Register\RegisterSchemaIds::class)]
+#[UsesClass(\OCA\OpenRegister\Search\Service\Search\PropertySearchProfile::class)]
 final class FacetHandlerSchemaSlugScopeTest extends TestCase {
 
 	private SchemaMapperInterface&MockObject $schemas;
@@ -82,7 +86,7 @@ final class FacetHandlerSchemaSlugScopeTest extends TestCase {
 			lookups: new FacetLookups($this->createMock(MagicMapper::class), $this->schemas, $registers),
 			responseCache: $this->createMock(FacetResponseCache::class),
 			logger: new NullLogger(),
-			searchProfile: new PropertySearchProfile()
+			policies: new FacetPolicies(searchProfile: new PropertySearchProfile())
 		);
 
 		return (new ReflectionMethod(FacetHandler::class, 'getSchemasForQuery'))->invoke($handler, $query);

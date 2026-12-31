@@ -292,6 +292,7 @@ The `_facets` query parameter MUST control which facets are computed. It MUST ac
 - **WHEN** the API receives `?_facets[]=status&_facets[]=wijk`
 - **THEN** only `status` and `wijk` facets MUST be computed
 - **AND** other facetable properties MUST be skipped for performance
+- @e2e exclude covered by tests/Unit/Db/MagicMapper/MagicFacetHandlerRequestedFacetsOnlyTest.php::testFacetsArrayRequestsSpecificFacetsOnly (phpunit)
 
 #### Scenario: Multi-schema facet config merging
 @e2e exclude a PHP service call with no screen of its own; asserted by PHPUnit
@@ -746,7 +747,6 @@ never by a second pass over the result set, and the bucket SHALL be
 selectable as a filter that returns exactly those objects.
 
 #### Scenario: the cases with no result type are counted and clickable
-@e2e exclude an HTTP contract with no screen of its own; Playwright tests the UI only, the API check is Newman's job
 
 - **GIVEN** forty objects of which twelve hold no `resultType`
 - **WHEN** the facet for `resultType` is requested

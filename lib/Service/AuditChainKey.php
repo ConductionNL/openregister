@@ -155,14 +155,20 @@ class AuditChainKey {
 	 * @return array{from: int|null, intact: bool}
 	 */
 	private function boundary(): array {
-		if ($this->boundary !== null) {
-			return $this->boundary;
-		}
+		$this->boundary ??= $this->readBoundary();
 
+		return $this->boundary;
+	}//end boundary()
+
+	/**
+	 * Read the stored boundary from the app config and check it.
+	 *
+	 * @return array{from: int|null, intact: bool}
+	 */
+	private function readBoundary(): array {
 		$stored = $this->appConfig->getValueString('openregister', self::KEYED_FROM_KEY, '');
 		if ($stored === '') {
-			$this->boundary = ['from' => null, 'intact' => true];
-			return $this->boundary;
+			return ['from' => null, 'intact' => true];
 		}
 
 		$parts = explode(':', $stored, 2);
@@ -171,11 +177,20 @@ class AuditChainKey {
 			$from = max(1, (int)$parts[0]);
 		}
 
-		$intact = (count($parts) === 2 && hash_equals($this->boundaryMac(id: $from), $parts[1]) === true && (string)$from === $parts[0]);
+		return ['from' => $from, 'intact' => $this->isIntact(parts: $parts, from: $from)];
+	}//end readBoundary()
 
-		$this->boundary = ['from' => $from, 'intact' => $intact];
-		return $this->boundary;
-	}//end boundary()
+	/**
+	 * Whether a stored boundary is whole: `<from>:<mac>`, with a canonical number and a matching MAC.
+	 *
+	 * @param array<int, string> $parts The stored value split on its first colon.
+	 * @param int                $from  The boundary parsed from the first part.
+	 *
+	 * @return bool
+	 */
+	private function isIntact(array $parts, int $from): bool {
+		return count($parts) === 2 && hash_equals($this->boundaryMac(id: $from), $parts[1]) === true && (string)$from === $parts[0];
+	}//end isIntact()
 
 	/**
 	 * The HMAC binding a boundary row id to the key.

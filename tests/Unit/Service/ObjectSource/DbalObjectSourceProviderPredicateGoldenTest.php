@@ -17,6 +17,10 @@ use Doctrine\DBAL\Query\QueryBuilder;
 use OCA\OpenRegister\Kernel\Contracts\Core\ConnectedSourcesInterface;
 use OCA\OpenRegister\Service\Dbal\DbalConnectionFactory;
 use OCA\OpenRegister\Service\ObjectSource\DbalObjectSourceProvider;
+use OCA\OpenRegister\Service\ObjectSource\DbalSourceConfig;
+use OCA\OpenRegister\Service\ObjectSource\DbalWritePayload;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\NullLogger;
 use ReflectionMethod;
@@ -27,15 +31,16 @@ use Throwable;
  * `_search` filters, sorting, and the single and composite id predicates on the read and the
  * write path, including a composite id of the wrong shape. Set OR_GOLDEN_RECORD=1 to rewrite
  * the fixture.
- *
- * @covers \OCA\OpenRegister\Service\ObjectSource\DbalObjectSourceProvider
- * @uses   \OCA\OpenRegister\Db\LikeOperator
- * @uses   \OCA\OpenRegister\Service\ObjectSource\DbalStatement
- * @uses   \OCA\OpenRegister\Service\ObjectSource\DbalWriteException
- * @uses   \OCA\OpenRegister\Db\LikeOperators
- * @uses   \OCA\OpenRegister\Service\ObjectSource\DbalAggregator
- * @uses   \OCA\OpenRegister\Service\ObjectSource\DbalListClauses
  */
+#[CoversClass(\OCA\OpenRegister\Service\ObjectSource\DbalObjectSourceProvider::class)]
+#[UsesClass(\OCA\OpenRegister\Db\LikeOperator::class)]
+#[UsesClass(\OCA\OpenRegister\Service\ObjectSource\DbalStatement::class)]
+#[UsesClass(\OCA\OpenRegister\Service\ObjectSource\DbalWriteException::class)]
+#[UsesClass(\OCA\OpenRegister\Db\LikeOperators::class)]
+#[UsesClass(\OCA\OpenRegister\Service\ObjectSource\DbalAggregator::class)]
+#[UsesClass(\OCA\OpenRegister\Service\ObjectSource\DbalListClauses::class)]
+#[UsesClass(\OCA\OpenRegister\Service\ObjectSource\DbalSourceConfig::class)]
+#[UsesClass(\OCA\OpenRegister\Service\ObjectSource\DbalWritePayload::class)]
 class DbalObjectSourceProviderPredicateGoldenTest extends TestCase {
 
 	private const FIXTURE = __DIR__ . '/fixtures/dbal-object-source-predicate-golden.json';
@@ -144,7 +149,7 @@ class DbalObjectSourceProviderPredicateGoldenTest extends TestCase {
 	 * @return void
 	 */
 	private function filters(QueryBuilder $qb, Connection $connection, array $query, array $config): void {
-		$filterable = (new ReflectionMethod(DbalObjectSourceProvider::class, 'filterableColumns'))->invoke($this->provider(), self::COLUMNS, $config);
+		$filterable = (new DbalSourceConfig())->filterableColumns(columns: self::COLUMNS, config: $config);
 		if (method_exists(DbalObjectSourceProvider::class, 'applyFilters') === false) {
 			$this->clauses(qb: $qb, connection: $connection, filterable: $filterable)->filter(query: $query);
 			return;
@@ -209,9 +214,13 @@ class DbalObjectSourceProviderPredicateGoldenTest extends TestCase {
 			return;
 		}
 
-		$pairs = ($old === 'applyIdPredicate') ? 'idPairs' : 'writeIdPairs';
 		$statementClass = 'OCA\\OpenRegister\\Service\\ObjectSource\\DbalStatement';
-		(new $statementClass($qb, $connection))->andEquals((new ReflectionMethod(DbalObjectSourceProvider::class, $pairs))->invoke(null, $columns, $id));
+		if ($old === 'applyIdPredicate') {
+			(new $statementClass($qb, $connection))->andEquals((new DbalSourceConfig())->idPairs(idColumns: $columns, id: $id));
+			return;
+		}
+
+		(new $statementClass($qb, $connection))->andEquals((new DbalWritePayload())->writeIdPairs(idColumns: $columns, id: $id));
 	}//end idPredicate()
 
 	/**

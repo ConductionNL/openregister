@@ -33,30 +33,74 @@ use Psr\Log\LoggerInterface;
 /**
  * The services of the object sharing API.
  *
- * @spec openspec/changes/object-level-sharing-and-private-scope/specs/object-level-sharing/spec.md
+ * @spec openspec/specs/object-level-sharing/spec.md
  */
 final class ObjectSharingControllerServices {
+
+	/**
+	 * Resolves an object through the RBAC boundary.
+	 *
+	 * @var ObjectOperationsInterface
+	 */
+	public readonly ObjectOperationsInterface $objectService;
+
+	/**
+	 * Resolves the register and schema entities.
+	 *
+	 * @var SchemaCatalogInterface
+	 */
+	public readonly SchemaCatalogInterface $catalog;
+
+	/**
+	 * Records unexpected failures.
+	 *
+	 * @var LoggerInterface
+	 */
+	public readonly LoggerInterface $logger;
+
+	/**
+	 * Performs the checked writes.
+	 *
+	 * @var ObjectSharingServiceInterface
+	 */
+	public readonly ObjectSharingServiceInterface $sharing;
+
+	/**
+	 * Writes an object's own deny list (REQ-PPD-002).
+	 *
+	 * @var ObjectDenyWriter|null
+	 */
+	public readonly ?ObjectDenyWriter $denies;
+
+	/**
+	 * Refuses a grant beyond the granter's own rights (REQ-RAH-002).
+	 *
+	 * @var GrantCeiling|null
+	 */
+	public readonly ?GrantCeiling $ceiling;
+
+	/**
+	 * The granter.
+	 *
+	 * @var IUserSession|null
+	 */
+	public readonly ?IUserSession $userSession;
+
 	/**
 	 * Bundle the services.
 	 *
-	 * @param ObjectOperationsInterface       $objectService Resolves an object through the RBAC boundary.
-	 * @param SchemaCatalogInterface          $catalog       Resolves the register and schema entities.
-	 * @param ObjectSharingServiceInterface   $sharing       Performs the checked writes.
-	 * @param LoggerInterface                 $logger        Records unexpected failures.
-	 * @param GrantCeiling|null               $ceiling       Refuses a grant beyond the granter's own rights (REQ-RAH-002).
-	 * @param IUserSession|null               $userSession   The granter.
-	 * @param ObjectDenyWriter|null           $denies        Writes an object's own deny list (REQ-PPD-002).
+	 * @param ObjectSharingReads  $reads  The object targets and the logger.
+	 * @param ObjectSharingWrites $writes The grant stores and the granter.
 	 *
-	 * @spec openspec/changes/object-level-sharing-and-private-scope/specs/object-level-sharing/spec.md
+	 * @spec openspec/specs/object-level-sharing/spec.md
 	 */
-	public function __construct(
-		public readonly ObjectOperationsInterface $objectService,
-		public readonly SchemaCatalogInterface $catalog,
-		public readonly ObjectSharingServiceInterface $sharing,
-		public readonly LoggerInterface $logger,
-		public readonly ?GrantCeiling $ceiling = null,
-		public readonly ?IUserSession $userSession = null,
-		public readonly ?ObjectDenyWriter $denies = null,
-	) {
+	public function __construct(ObjectSharingReads $reads, ObjectSharingWrites $writes) {
+		$this->objectService = $reads->targets->objectService;
+		$this->catalog       = $reads->targets->catalog;
+		$this->logger        = $reads->logger;
+		$this->sharing       = $writes->stores->sharing;
+		$this->denies        = $writes->stores->denies;
+		$this->ceiling       = $writes->granter->ceiling;
+		$this->userSession   = $writes->granter->userSession;
 	}//end __construct()
 }//end class

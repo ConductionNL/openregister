@@ -77,6 +77,30 @@ class FlowWriteSimulatorTest extends TestCase {
 		$this->assertSame(0, $result['preview'][FlowWriteOutcomes::REPORT_KEY][FlowWriteOutcomes::CREATED]);
 	}
 
+	/**
+	 * A step that reported its own outcomes (a sub-flow adding up its children) keeps them.
+	 *
+	 * @spec openspec/changes/dry-run-sub-flow-outcomes/specs/flow-run-outcome-summary/spec.md
+	 */
+	public function testAStepThatReportedItsOwnOutcomesKeepsThem(): void {
+		$report = new FlowStepReport();
+		$children = (new FlowWriteOutcomes())->sum(left: [], right: [FlowWriteOutcomes::CREATED => 7, FlowWriteOutcomes::SKIPPED => 2]);
+		$written = $this->item(FlowWriteOutcomes::UPDATED, 'c');
+		$node = $this->createMockForIntersectionOfInterfaces([IFlowNode::class, IFlowWriteSimulation::class]);
+		$node->method('simulate')->willReturnCallback(
+			static function () use ($report, $children, $written): array {
+				$report->put(key: FlowWriteOutcomes::REPORT_KEY, value: $children);
+				return [$written];
+			}
+		);
+		$node->method('getDisplayName')->willReturn('Run a flow');
+
+		$result = (new FlowWriteSimulator())->simulate($node, new FlowNodeCall(items: [], context: [FlowStepReport::CONTEXT_KEY => $report]));
+
+		$this->assertSame($children, $result['preview'][FlowWriteOutcomes::REPORT_KEY], 'the children\'s outcomes, not a recount of the output items');
+		$this->assertSame($children, $report->take()[FlowWriteOutcomes::REPORT_KEY]);
+	}
+
 	public function testAFailingSimulationAnswersItsErrorAndNoItems(): void {
 		$node = $this->createMockForIntersectionOfInterfaces([IFlowNode::class, IFlowWriteSimulation::class]);
 		$node->method('simulate')->willThrowException(new RuntimeException('schema gone'));

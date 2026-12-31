@@ -25,11 +25,10 @@ namespace OCA\OpenRegister\Tests\Unit\Service\Rules;
 // phpcs:disable CustomSniffs.Functions.NamedParameters.RequireNamedParameters -- PHPUnit positional assertions.
 
 use OCA\OpenRegister\Service\Rules\RuleScope;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 
-/**
- * @covers \OCA\OpenRegister\Service\Rules\RuleScope
- */
+#[CoversClass(\OCA\OpenRegister\Service\Rules\RuleScope::class)]
 class RuleScopeTest extends TestCase {
 
 	public function testAScopeIsAPropertyAndAScalarValueAsString(): void {

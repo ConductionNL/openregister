@@ -43,21 +43,20 @@ use OCA\OpenRegister\Service\Rbac\TokenGrantSource;
 use OCA\OpenRegister\Service\SystemOperationContext;
 use OCP\AppFramework\Bootstrap\IRegistrationContext;
 use OCP\IDBConnection;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Container\ContainerInterface;
 use Psr\Log\LoggerInterface;
 use Psr\Log\NullLogger;
 
-/**
- * @covers \OCA\OpenRegister\Service\Rbac\RbacWiring
- * @uses \OCA\OpenRegister\Service\Rbac\HierarchyDescender
- * @uses \OCA\OpenRegister\Service\Rbac\HierarchyGrantExpander
- * @uses \OCA\OpenRegister\Service\Rbac\ObjectGrantResolver
- * @uses   \OCA\OpenRegister\Service\Rbac\HierarchyDescender
- * @uses   \OCA\OpenRegister\Service\Rbac\HierarchyGrantExpander
- * @uses   \OCA\OpenRegister\Service\Rbac\ObjectGrantResolver
- * @uses \OCA\OpenRegister\Kernel\Compat\DirectServiceAliases
- */
+#[CoversClass(\OCA\OpenRegister\Service\Rbac\RbacWiring::class)]
+#[CoversClass(\OCA\OpenRegister\Service\Rbac\RbacHierarchyWiring::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Rbac\HierarchyDescender::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Rbac\HierarchyGrantExpander::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Rbac\ObjectGrantResolver::class)]
+#[UsesClass(\OCA\OpenRegister\Kernel\Compat\DirectServiceAliases::class)]
+#[UsesClass(\OCA\OpenRegister\Service\SystemOperationContext::class)]
 class RbacWiringGoldenTest extends TestCase {
 
 	/**

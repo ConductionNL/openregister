@@ -33,6 +33,8 @@ use OCA\OpenRegister\Service\Consumer\JwtValidator;
 use OCA\OpenRegister\Service\Consumer\RsaJwsVerifier;
 use OCP\ICache;
 use OCP\ICacheFactory;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 use OCA\OpenRegister\Service\Consumer\DecodedJwt;
@@ -42,15 +44,14 @@ use OCA\OpenRegister\Service\Consumer\DecodedJwt;
  * so no test depends on when it runs. The PS* (RSA-PSS) algorithms are not
  * exercised: without gmp or bcmath they run in pure-PHP big-integer arithmetic
  * and take minutes per signature.
- *
- * @covers \OCA\OpenRegister\Service\Consumer\JwtValidator
- * @covers \OCA\OpenRegister\Service\Consumer\RsaJwsVerifier
- * @uses   \OCA\OpenRegister\Exception\AuthenticationException
- * @uses \OCA\OpenRegister\Service\Consumer\ClaimValidationRun
- * @uses \OCA\OpenRegister\Service\Consumer\DecodedJwt
- * @uses \OCA\OpenRegister\Service\Consumer\JwsKey
- * @uses \OCA\OpenRegister\Service\Consumer\HmacJwsVerifier
  */
+#[CoversClass(\OCA\OpenRegister\Service\Consumer\JwtValidator::class)]
+#[CoversClass(\OCA\OpenRegister\Service\Consumer\RsaJwsVerifier::class)]
+#[UsesClass(\OCA\OpenRegister\Exception\AuthenticationException::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Consumer\ClaimValidationRun::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Consumer\DecodedJwt::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Consumer\JwsKey::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Consumer\HmacJwsVerifier::class)]
 class JwtValidatorBehaviourTest extends TestCase
 {
     private const SECRET = 'a-shared-secret-of-at-least-32-bytes!!';

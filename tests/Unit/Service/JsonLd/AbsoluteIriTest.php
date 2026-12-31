@@ -24,14 +24,14 @@ namespace OCA\OpenRegister\Tests\Unit\Service\JsonLd;
 
 use OCA\OpenRegister\Service\JsonLd\AbsoluteIri;
 use OCA\OpenRegister\Service\JsonLd\JsonLdContextService;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 
 /**
  * Pins AbsoluteIri::matches and that JsonLdContextService::isAbsoluteIriValue delegates.
- *
- * @covers \OCA\OpenRegister\Service\JsonLd\AbsoluteIri
- * @covers \OCA\OpenRegister\Service\JsonLd\JsonLdContextService
  */
+#[CoversClass(\OCA\OpenRegister\Service\JsonLd\AbsoluteIri::class)]
+#[CoversClass(\OCA\OpenRegister\Service\JsonLd\JsonLdContextService::class)]
 final class AbsoluteIriTest extends TestCase {
 
 	/**

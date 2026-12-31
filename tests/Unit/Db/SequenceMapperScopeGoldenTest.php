@@ -26,13 +26,13 @@ use OCA\OpenRegister\Db\SequenceMapper;
 use OCA\OpenRegister\Service\SequenceScope;
 use OCP\DB\QueryBuilder\IQueryBuilder;
 use OCP\IDBConnection;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 
-/**
- * @covers \OCA\OpenRegister\Db\SequenceMapper
- * @uses \OCA\OpenRegister\Db\Sequence
- * @uses \OCA\OpenRegister\Service\SequenceScope
- */
+#[CoversClass(\OCA\OpenRegister\Db\SequenceMapper::class)]
+#[UsesClass(\OCA\OpenRegister\Db\Sequence::class)]
+#[UsesClass(\OCA\OpenRegister\Service\SequenceScope::class)]
 final class SequenceMapperScopeGoldenTest extends TestCase {
 	use RecordingQueryBuilderTrait;
 

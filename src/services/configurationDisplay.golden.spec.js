@@ -1,4 +1,4 @@
-/**
+/*!
  * Golden record of what the configuration card, list and import modal share:
  * the source and sync labels and the version check.
  *
@@ -6,6 +6,7 @@
  * @license EUPL-1.2
  * @copyright 2026 Conduction B.V.
  */
+
 import ConfigurationCard from '../components/cards/ConfigurationCard.vue'
 import ImportConfiguration from '../modals/configuration/ImportConfiguration.vue'
 import ConfigurationsIndex from '../views/configuration/ConfigurationsIndex.vue'

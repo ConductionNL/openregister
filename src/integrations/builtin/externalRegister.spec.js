@@ -1,4 +1,4 @@
-/**
+/*!
  * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
  * SPDX-License-Identifier: EUPL-1.2
  *
@@ -6,6 +6,7 @@
  *
  * @spec exclude Unit test of the client-side external register integration.
  */
+
 jest.mock('@nextcloud/l10n', () => ({ t: (app, text) => `${app}:${text}` }))
 jest.mock('./ExternalRegisterCard.vue', () => ({ name: 'ExternalRegisterCard' }))
 const mockApps = []
@@ -16,8 +17,8 @@ jest.mock('vue', () => ({
 		return app
 	}),
 }))
-jest.mock('@conduction/nextcloud-vue/dist/esm/utils/lazyComponent.js', () => ({
-	lazyComponent: (loader, name) => ({ name: `Lazy${name}`, loader }),
+jest.mock('@conduction/nextcloud-vue/dist/esm/utils/lazyLoader.js', () => ({
+	lazyLoader: (loader, name) => ({ name: `Lazy${name}`, loader }),
 }))
 
 let mod

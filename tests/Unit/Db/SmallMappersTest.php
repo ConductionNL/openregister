@@ -39,6 +39,7 @@ use OCP\DB\QueryBuilder\IQueryBuilder;
 use OCP\IDBConnection;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\UsesClass;
+use PHPUnit\Framework\Attributes\UsesTrait;
 use PHPUnit\Framework\TestCase;
 
 /**
@@ -50,9 +51,9 @@ use PHPUnit\Framework\TestCase;
 #[UsesClass(SubjectExport::class)]
 #[UsesClass(Feedback::class)]
 #[UsesClass(SchemaChangelog::class)]
-#[UsesClass(HydrateBySettersTrait::class)]
-#[UsesClass(HydrateEmptyJsonAsNullTrait::class)]
-#[UsesClass(JsonFieldsTrait::class)]
+#[UsesTrait(HydrateBySettersTrait::class)]
+#[UsesTrait(HydrateEmptyJsonAsNullTrait::class)]
+#[UsesTrait(JsonFieldsTrait::class)]
 #[UsesClass(QueryPage::class)]
 #[UsesClass(ListQuery::class)]
 #[UsesClass(\OCA\OpenRegister\Db\HydrationKey::class)]
