@@ -3192,3 +3192,5 @@ pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=prese
 2026-12-31T20:02:41Z bb-7 end ConductionNL/openregister#23080 seven gate-122 slice PRs (#23230 #23232 #23234 #23235 #23243 #23245 #23246) and conflict fix + FIXED review on openregister#21970
 - 2026-12-31T20:02:41Z bb-7 run-end 40m reason:story-done-next-taken stories:ConductionNL/openregister#23080,ConductionNL/openregister#21970
 2026-12-31T20:04:58Z bb-4 start pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL config skill:yes reviewskill:yes
+2026-12-31T20:17:45Z bb-4 end ConductionNL/openregister#16954 PR #23247 (three listener units within the size bound); closed pipelinq#6145 (built on main via #6417)
+- 2026-12-31T20:17:45Z bb-4 run-end 45m reason:story-done-next-taken stories:ConductionNL/openregister#16954,ConductionNL/pipelinq#6145
