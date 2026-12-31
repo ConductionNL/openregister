@@ -49,8 +49,6 @@ use ReflectionMethod;
 
 #[CoversClass(\OCA\OpenRegister\Service\ObjectService::class)]
 #[UsesClass(WriteTarget::class)]
-#[UsesClass(\OCA\OpenRegister\Contract\SearchOptions::class)]
-#[UsesClass(\OCA\OpenRegister\Contract\ObjectSelection::class)]
 #[UsesClass(\OCA\OpenRegister\Db\Schema::class)]
 #[UsesClass(\OCA\OpenRegister\Service\Object\ClientWrite::class)]
 #[UsesClass(\OCA\OpenRegister\Service\Object\SystemOwnedProperties::class)]
@@ -58,7 +56,6 @@ use ReflectionMethod;
 #[UsesClass(\OCA\OpenRegister\Service\Search\SnippetBuilder::class)]
 #[UsesClass(\OCA\OpenRegister\Service\Object\Collaborators\ObjectRemovalServices::class)]
 #[UsesClass(\OCA\OpenRegister\Service\Object\SampleValidationErrors::class)]
-#[UsesClass(\OCA\OpenRegister\Contract\ObjectValidationVerdict::class)]
 #[UsesClass(\OCA\OpenRegister\Dto\DeletionAnalysis::class)]
 #[UsesClass(\OCA\OpenRegister\Dto\DeletionEffects::class)]
 #[UsesClass(\OCA\OpenRegister\Service\Object\DeletionGraph\ReadableDeletionAnalysis::class)]

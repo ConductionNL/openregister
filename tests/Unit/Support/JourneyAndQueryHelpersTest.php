@@ -40,14 +40,6 @@ use PHPUnit\Framework\TestCase;
 #[CoversClass(\OCA\OpenRegister\AppHost\Routes::class)]
 #[CoversClass(\OCA\OpenRegister\Command\AdoptLeafOrganisationsCommand::class)]
 #[UsesClass(\OCA\OpenRegister\Db\Organisation::class)]
-#[UsesClass(\OCA\OpenRegister\Contract\BulkBatchDefaults::class)]
-#[UsesClass(\OCA\OpenRegister\Contract\BulkSaveOptions::class)]
-#[UsesClass(\OCA\OpenRegister\Contract\ObjectFindTarget::class)]
-#[UsesClass(\OCA\OpenRegister\Contract\ObjectSaveOptions::class)]
-#[UsesClass(\OCA\OpenRegister\Contract\ObjectSelection::class)]
-#[UsesClass(\OCA\OpenRegister\Contract\SaveActor::class)]
-#[UsesClass(\OCA\OpenRegister\Contract\SavePolicy::class)]
-#[UsesClass(\OCA\OpenRegister\Contract\SearchOptions::class)]
 final class JourneyAndQueryHelpersTest extends TestCase {
 
 	public function testAnUnmappedWriteKeepsTheAnswersOnly(): void {
