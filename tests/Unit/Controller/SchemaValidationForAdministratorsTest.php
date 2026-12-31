@@ -60,6 +60,7 @@ use RuntimeException;
 #[UsesClass(\OCA\OpenRegister\AppInfo\ClassAliasMap::class)]
 #[UsesClass(\OCA\OpenRegister\Controller\Support\BulkBatchWriter::class)]
 #[UsesClass(\OCA\OpenRegister\Controller\Support\BulkSaveResponses::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Controller\Support\BulkSchemaGate::class)]
 class SchemaValidationForAdministratorsTest extends TestCase {
 
 	/**
