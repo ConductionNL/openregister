@@ -64,7 +64,8 @@ class ExportServicePropertyFilterTest extends TestCase {
 			),
 			new ExportServiceAccess(
 				$this->createMock(IGroupManager::class),
-				$this->createMock(PropertyRbacHandler::class)
+				$this->createMock(PropertyRbacHandler::class),
+				(new \ReflectionClass(\OCA\OpenRegister\Service\Rbac\ExplicitReveal::class))->newInstanceWithoutConstructor()
 			)
 		);
 

@@ -40,7 +40,6 @@ use OCA\OpenRegister\Service\Import\ImportPreviewStore;
 use OCA\OpenRegister\Service\Import\ImportPreviewTargets;
 use OCA\OpenRegister\Kernel\Contracts\Core\Import\MatchQuery;
 use OCA\OpenRegister\Service\Import\MatchResolver;
-use OCA\OpenRegister\Service\Import\SourceRowReader;
 use OCA\OpenRegister\Service\ImportService;
 use OCA\OpenRegister\Service\MigrationPack\MappingEngine;
 use OCA\OpenRegister\Service\MigrationPackService;
@@ -138,7 +137,7 @@ final class ImportRunRecordTest extends TestCase {
 		);
 
 		$this->service = new ImportPreviewService(
-			new ImportPreviewStore($this->previewMapper, $rowMapper, new SourceRowReader(), new NullLogger()),
+			new ImportPreviewStore($this->previewMapper, $rowMapper, new NullLogger()),
 			new ImportPreviewMatching(
 				$this->matchResolver,
 				$this->createMock(MappingEngine::class),

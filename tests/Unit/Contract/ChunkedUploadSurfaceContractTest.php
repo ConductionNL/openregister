@@ -33,14 +33,14 @@ namespace OCA\OpenRegister\Tests\Unit\Contract;
 use OCA\OpenRegister\Controller\ChunkedUploadController;
 use OCA\OpenRegister\Tests\Unit\Support\DeclaredRoutes;
 use OCP\AppFramework\Http\Attribute\NoAdminRequired;
+use PHPUnit\Framework\Attributes\CoversNothing;
 use PHPUnit\Framework\TestCase;
 use ReflectionMethod;
 
 /**
  * The routes, their controller methods and the documented surface.
- *
- * @coversNothing
  */
+#[CoversNothing]
 class ChunkedUploadSurfaceContractTest extends TestCase {
 
 	private const OPENAPI = __DIR__ . '/../../../openapi.json';

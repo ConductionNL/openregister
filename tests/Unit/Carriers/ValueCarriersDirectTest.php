@@ -31,6 +31,7 @@ use OCA\OpenRegister\Service\Archival\DestructionApproval;
 use OCA\OpenRegister\Service\BookmarkSearch;
 use OCA\OpenRegister\Service\Calculation\BandPosition;
 use OCA\OpenRegister\Service\Calculation\ReferencedChange;
+use OCA\OpenRegister\Service\Calendar\ObjectDateExtent;
 use OCA\OpenRegister\Service\Calendar\ObjectDateLayout;
 use OCA\OpenRegister\Service\Calendar\ObjectDateTerm;
 use OCA\OpenRegister\Service\ExampleSet\ExampleSetKeptObject;
@@ -83,15 +84,15 @@ class ValueCarriersDirectTest extends TestCase
 
     public function testCalendarCarriersAcceptNothingForEveryField(): void
     {
-        $layout = new ObjectDateLayout('{title}', 'endDate', 30, 'attendees');
+        $layout = new ObjectDateLayout('{title}', new ObjectDateExtent('endDate', 30), 'attendees');
         $this->assertSame(
             ['{title}', 'endDate', 30, 'attendees'],
-            [$layout->summaryTemplate, $layout->endProperty, $layout->durationMinutes, $layout->attendeesProperty]
+            [$layout->summaryTemplate, $layout->extent->endProperty, $layout->extent->durationMinutes, $layout->attendeesProperty]
         );
-        $empty = new ObjectDateLayout(null, null, null, null);
+        $empty = new ObjectDateLayout(null, new ObjectDateExtent(), null);
         $this->assertSame(
             [null, null, null, null],
-            [$empty->summaryTemplate, $empty->endProperty, $empty->durationMinutes, $empty->attendeesProperty]
+            [$empty->summaryTemplate, $empty->extent->endProperty, $empty->extent->durationMinutes, $empty->attendeesProperty]
         );
 
         $term = new ObjectDateTerm(-2, 'reminder', 'deadlines');

@@ -109,7 +109,7 @@ class ReadableAuditCursor {
 	 * @spec openspec/specs/audit-trail-immutable/spec.md#requirement-the-audit-trail-is-readable-within-a-callers-own-scope
 	 */
 	public function open(int|string|null $cursor, ?string $scope): int {
-		if ($scope === null || is_string($cursor) === false || $cursor === '' || ctype_digit($cursor) === true) {
+		if ($scope === null || $this->isOpaqueCursor(cursor: $cursor) === false) {
 			return 0;
 		}
 
@@ -118,14 +118,36 @@ class ReadableAuditCursor {
 			return 0;
 		}
 
-		$prefix = self::PURPOSE . $scope . ':';
+		return $this->offsetOf(plain: $plain, prefix: (self::PURPOSE . $scope . ':'));
+	}//end open()
+
+	/**
+	 * Whether a cursor is a non-empty string that is not a plain offset.
+	 *
+	 * @param int|string|null $cursor The cursor as sent.
+	 *
+	 * @return bool True for a cursor that may be sealed.
+	 */
+	private function isOpaqueCursor(int|string|null $cursor): bool {
+		return is_string($cursor) === true && $cursor !== '' && ctype_digit($cursor) === false;
+	}//end isOpaqueCursor()
+
+	/**
+	 * The offset a decrypted cursor holds after its prefix, or zero.
+	 *
+	 * @param string $plain  The decrypted cursor.
+	 * @param string $prefix The prefix this walk expects.
+	 *
+	 * @return int The offset, never negative.
+	 */
+	private function offsetOf(string $plain, string $prefix): int {
 		$offset = substr($plain, strlen($prefix));
 		if (str_starts_with($plain, $prefix) === false || ctype_digit($offset) === false) {
 			return 0;
 		}
 
 		return (int)$offset;
-	}//end open()
+	}//end offsetOf()
 
 	/**
 	 * A cursor's plain text, or null when it does not decrypt.

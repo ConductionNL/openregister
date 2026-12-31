@@ -26,16 +26,17 @@ use OCA\OpenRegister\Db\Register;
 use OCA\OpenRegister\Db\Schema;
 use OCA\OpenRegister\Search\Service\Quality\DedupRuleResolver;
 use OCA\OpenRegister\Kernel\Contracts\Core\SchemaLookupInterface;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use RuntimeException;
 
 /**
  * A numeric reference and a slug land on the same dismissal rows; an unresolvable one is kept as given.
- *
- * @covers \OCA\OpenRegister\Search\Service\Quality\DedupRuleResolver
- * @uses   \OCA\OpenRegister\Db\Register
- * @uses   \OCA\OpenRegister\Db\Schema
  */
+#[CoversClass(\OCA\OpenRegister\Search\Service\Quality\DedupRuleResolver::class)]
+#[UsesClass(\OCA\OpenRegister\Db\Register::class)]
+#[UsesClass(\OCA\OpenRegister\Db\Schema::class)]
 class DedupRuleResolverScopeSlugsTest extends TestCase {
 
 	private function resolver(?Register $register, ?Schema $schema, bool $fails = false): DedupRuleResolver {

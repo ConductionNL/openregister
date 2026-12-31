@@ -20,11 +20,10 @@ namespace OCA\OpenRegister\Tests\Unit\Db\Schema;
 
 use InvalidArgumentException;
 use OCA\OpenRegister\Db\Schema\VocabularyEntries;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 
-/**
- * @covers \OCA\OpenRegister\Db\Schema\VocabularyEntries
- */
+#[CoversClass(\OCA\OpenRegister\Db\Schema\VocabularyEntries::class)]
 class VocabularyEntriesPartyKindsTest extends TestCase {
 
 	/**

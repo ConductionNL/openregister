@@ -202,9 +202,7 @@ class UploadHandler {
 		try {
 			$response = $this->client->request('GET', $url);
 		} catch (GuzzleException $e) {
-			$this->logger->warning('[UploadHandler] Fetching an import from {url} failed', ['url' => $url, 'exception' => $e]);
-			$error = ['error' => 'Failed to do a GET api-call on url: ' . $url . ' ' . $e->getMessage()];
-			return new JSONResponse(data: $error, statusCode: 400);
+			return $this->fetchFailed(url: $url, failure: $e);
 		}
 
 		$contentType = $response->getHeaderLine('Content-Type');
@@ -216,6 +214,23 @@ class UploadHandler {
 
 		return $phpArray;
 	}//end getJSONfromURL()
+
+	/**
+	 * Log a failed fetch of an import and answer it with a 400.
+	 *
+	 * @param string           $url     The URL that was called.
+	 * @param GuzzleException $failure Why the call failed.
+	 *
+	 * @return JSONResponse The 400 naming the URL and the failure.
+	 *
+	 * @psalm-return JSONResponse<400, array{error: string}, array{}>
+	 */
+	private function fetchFailed(string $url, GuzzleException $failure): JSONResponse {
+		$this->logger->warning('[UploadHandler] Fetching an import from {url} failed', ['url' => $url, 'exception' => $failure]);
+		$error = ['error' => 'Failed to do a GET api-call on url: ' . $url . ' ' . $failure->getMessage()];
+
+		return new JSONResponse(data: $error, statusCode: 400);
+	}//end fetchFailed()
 
 	/**
 	 * Uses the given string or array as PHP array for creating/updating an object.

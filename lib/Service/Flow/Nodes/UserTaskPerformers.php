@@ -26,7 +26,7 @@
  *
  * @link https://OpenRegister.app
  *
- * @spec openspec/changes/flow-typed-principals/specs/flow-typed-principals/spec.md
+ * @spec openspec/specs/flow-typed-principals/spec.md
  */
 
 declare(strict_types=1);
@@ -37,7 +37,7 @@ use DateTimeImmutable;
 use DateTimeInterface;
 use OCA\OpenRegister\Db\Task;
 use OCA\OpenRegister\Service\Flow\Principal\PrincipalReference;
-use OCA\OpenRegister\Service\Flow\Principal\PrincipalResolverRegistry;
+use OCA\OpenRegister\Service\Flow\Principal\PrincipalResolverRegistryInterface;
 use OCP\IL10N;
 use RuntimeException;
 use UnexpectedValueException;
@@ -52,9 +52,9 @@ class UserTaskPerformers {
 	/**
 	 * Resolves a reference to who it currently means.
 	 *
-	 * @var PrincipalResolverRegistry|null
+	 * @var PrincipalResolverRegistryInterface|null
 	 */
-	private readonly ?PrincipalResolverRegistry $principals;
+	private readonly ?PrincipalResolverRegistryInterface $principals;
 
 	/**
 	 * Asks an agent performer for its turn.
@@ -69,7 +69,7 @@ class UserTaskPerformers {
 	 * @param UserTaskConfig $config Reads the step's performer fields.
 	 * @param UserTaskHooks  $hooks  The principal resolvers and the event dispatcher an agent's turn is asked on.
 	 *
-	 * @spec openspec/changes/flow-typed-principals/specs/flow-typed-principals/spec.md
+	 * @spec openspec/specs/flow-typed-principals/spec.md
 	 */
 	public function __construct(
 		private readonly UserTaskConfig $config,
@@ -102,7 +102,7 @@ class UserTaskPerformers {
 	 *
 	 * @throws RuntimeException When every named performer resolves to nobody.
 	 *
-	 * @spec openspec/changes/flow-typed-principals/specs/flow-typed-principals/spec.md
+	 * @spec openspec/specs/flow-typed-principals/spec.md
 	 */
 	public function refuseIfNobodyHoldsThem(array $config): void {
 		if ($this->principals === null) {
@@ -143,16 +143,7 @@ class UserTaskPerformers {
 	 * @spec openspec/specs/flow-typed-principals/spec.md#requirement-a-reference-that-resolves-to-nobody-refuses-the-task
 	 */
 	private function whyNobody(array $named): string {
-		$missing = [];
-		$empty   = [];
-		foreach ($named as $reference) {
-			$exists = $this->principals?->exists(reference: $reference);
-			if ($exists === false) {
-				$missing[] = (string)$reference;
-			} else if ($exists === true) {
-				$empty[] = (string)$reference;
-			}
-		}
+		[$missing, $empty] = $this->sortByExistence(named: $named);
 
 		$why = '';
 		if ($missing !== []) {
@@ -166,6 +157,30 @@ class UserTaskPerformers {
 		return $why;
 
 	}//end whyNobody()
+
+	/**
+	 * Sort the named principals into those that do not exist and those that do.
+	 *
+	 * A principal whose existence cannot be told (no principal directory) is in neither list.
+	 *
+	 * @param array $named The principal references the step names.
+	 *
+	 * @return array{0: list<string>, 1: list<string>} The missing references, then the existing ones.
+	 */
+	private function sortByExistence(array $named): array {
+		$missing = [];
+		$empty   = [];
+		foreach ($named as $reference) {
+			$exists = $this->principals?->exists(reference: $reference);
+			if ($exists === false) {
+				$missing[] = (string)$reference;
+			} else if ($exists === true) {
+				$empty[] = (string)$reference;
+			}
+		}
+
+		return [$missing, $empty];
+	}//end sortByExistence()
 
 	/**
 	 * Who the step's performers resolved to when the task was raised, as evidence.
@@ -182,7 +197,7 @@ class UserTaskPerformers {
 	 * @return array{resolvedAt: string, principals: list<string>, users: list<string>}|null
 	 *   Null when nothing can resolve or the step names no performer.
 	 *
-	 * @spec openspec/changes/flow-typed-principals/tasks.md
+	 * @spec openspec/specs/flow-typed-principals/spec.md#requirement-authorisation-to-answer-is-resolver-backed
 	 */
 	public function resolutionEvidence(array $config): ?array {
 		if ($this->principals === null) {
@@ -211,7 +226,7 @@ class UserTaskPerformers {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/flow-typed-principals/specs/flow-typed-principals/spec.md
+	 * @spec openspec/specs/flow-typed-principals/spec.md
 	 */
 	public function askAnyAgent(UserTaskStep $step, Task $task): void {
 		$this->agents->ask(step: $step, task: $task);
@@ -240,7 +255,7 @@ class UserTaskPerformers {
 	 *
 	 * @return string One of Task::PERFORMER_TYPES.
 	 *
-	 * @spec openspec/changes/flow-typed-principals/specs/flow-typed-principals/spec.md
+	 * @spec openspec/specs/flow-typed-principals/spec.md
 	 */
 	public static function kindFor(array $config, array $performers): string {
 		$authored = trim((string)($config['performerType'] ?? ''));
@@ -279,7 +294,7 @@ class UserTaskPerformers {
 	 *
 	 * @throws UnexpectedValueException When a performer names an unknown type.
 	 *
-	 * @spec openspec/changes/flow-typed-principals/specs/flow-typed-principals/spec.md
+	 * @spec openspec/specs/flow-typed-principals/spec.md
 	 */
 	public function refuseUnknownTypes(array $config, IL10N $l10n): void {
 		if ($this->principals === null) {

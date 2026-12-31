@@ -22,13 +22,15 @@ declare(strict_types=1);
 
 namespace OCA\OpenRegister\BackgroundJob\Support;
 
+use OCA\OpenRegister\Db\MagicMapper\DeferredEventSnapshots;
 use OCA\OpenRegister\Db\MagicMapperInterface;
 use OCA\OpenRegister\Db\RegisterMapperInterface;
 use OCA\OpenRegister\Db\SchemaCatalogInterface;
 use OCA\OpenRegister\Db\SchemaMapperInterface;
 
 /**
- * The mappers that re-read a deferred object, scoped to its register and schema.
+ * The mappers that re-read a deferred object, scoped to its register and schema, and the state kept
+ * from before an update or delete.
  *
  * @spec openspec/changes/object-write-sub-500ms/specs/object-write-performance/spec.md
  */
@@ -57,11 +59,15 @@ final class DeferredObjectEventLookup {
 	/**
 	 * Bundle the services.
 	 *
-	 * @param SchemaCatalogInterface $catalog The register, schema and magic-table mappers.
+	 * @param SchemaCatalogInterface $catalog   The register, schema and magic-table mappers.
+	 * @param DeferredEventSnapshots $snapshots The state from before an update or delete.
 	 *
 	 * @spec openspec/changes/object-write-sub-500ms/specs/object-write-performance/spec.md
 	 */
-	public function __construct(SchemaCatalogInterface $catalog) {
+	public function __construct(
+		SchemaCatalogInterface $catalog,
+		public readonly DeferredEventSnapshots $snapshots,
+	) {
 		$this->objectMapper = $catalog->tables();
 		$this->registerMapper = $catalog->registers();
 		$this->schemaMapper = $catalog->schemas();

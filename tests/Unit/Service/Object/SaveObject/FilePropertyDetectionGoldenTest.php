@@ -17,22 +17,24 @@ namespace OCA\OpenRegister\Tests\Unit\Service\Object\SaveObject;
 use OCA\OpenRegister\Db\Schema;
 use OCA\OpenRegister\Service\FileService;
 use OCA\OpenRegister\Service\Object\SaveObject\FilePropertyHandler;
+use OCA\OpenRegister\Service\Object\SaveObject\FilePropertyParts;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 
 /**
- * @covers \OCA\OpenRegister\Service\Object\SaveObject\FilePropertyHandler
- * @uses \OCA\OpenRegister\Db\Schema
- * @uses \OCA\OpenRegister\Service\Object\SaveObject\FileInputReader
- * @uses \OCA\OpenRegister\Service\Object\SaveObject\FilePropertyConfigs
- * @uses \OCA\OpenRegister\Service\Object\SaveObject\FilePropertyFiles
- * @uses \OCA\OpenRegister\Service\Object\SaveObject\FilePropertyLog
- * @uses \OCA\OpenRegister\Service\Object\SaveObject\FilePropertyParts
- * @uses \OCA\OpenRegister\Service\Object\SaveObject\FileUploadGuard
- *
  * @spec openspec/specs/content-versioning/spec.md
- * @uses \OCA\OpenRegister\AppInfo\ClassAliasMap
  */
+#[CoversClass(\OCA\OpenRegister\Service\Object\SaveObject\FilePropertyHandler::class)]
+#[UsesClass(\OCA\OpenRegister\Db\Schema::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Object\SaveObject\FileInputReader::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Object\SaveObject\FilePropertyConfigs::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Object\SaveObject\FilePropertyFiles::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Object\SaveObject\FilePropertyLog::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Object\SaveObject\FilePropertyParts::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Object\SaveObject\FileUploadGuard::class)]
+#[UsesClass(\OCA\OpenRegister\AppInfo\ClassAliasMap::class)]
 class FilePropertyDetectionGoldenTest extends TestCase {
 	private const FIXTURE = __DIR__ . '/fixtures/file-property-detection-golden.json';
 
@@ -90,7 +92,7 @@ class FilePropertyDetectionGoldenTest extends TestCase {
 	}//end schemaCases()
 
 	public function testDetectionMatchesGolden(): void {
-		$handler = new FilePropertyHandler($this->createMock(LoggerInterface::class), $this->createMock(FileService::class));
+		$handler = new FilePropertyHandler(new FilePropertyParts($this->createMock(LoggerInterface::class), $this->createMock(FileService::class)));
 		$actual = [];
 		foreach (self::values() as $name => $value) {
 			$actual['value: ' . $name] = $handler->isFileValue($value);

@@ -30,11 +30,13 @@ use OCA\OpenRegister\Db\Schema;
 use OCA\OpenRegister\Db\SchemaMapperInterface;
 use OCA\OpenRegister\Service\Object\PermissionCheckOptions;
 use OCA\OpenRegister\Service\DeepLinkRegistryService;
-use OCA\OpenRegister\Db\Integration\IntegrationIdIndexInterface;
+use OCA\OpenRegister\Kernel\Contracts\Core\IntegrationIdIndexInterface;
 use OCA\OpenRegister\Service\LinkedEntityIntegrations;
 use OCA\OpenRegister\Service\LinkedEntityMappers;
 use OCA\OpenRegister\Service\LinkedEntityService;
 use OCA\OpenRegister\Service\Object\PermissionHandlerInterface;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
@@ -42,24 +44,22 @@ use OCA\OpenRegister\Service\EntityLink;
 
 /**
  * What each branch of the linked-entity service decides.
- *
- * @covers \OCA\OpenRegister\Service\LinkedEntityService
- * @covers \OCA\OpenRegister\Service\LinkedEntityLookup
- * @uses \OCA\OpenRegister\Service\LinkedEntityMappers
- * @uses \OCA\OpenRegister\Service\LinkedEntityIntegrations
- * @uses \OCA\OpenRegister\Db\ObjectEntity
- * @uses \OCA\OpenRegister\Db\Register
- * @uses \OCA\OpenRegister\Db\Register\RegisterSchemaIds
- * @uses \OCA\OpenRegister\Db\Schema
- * @uses \OCA\OpenRegister\Db\Schema\ConfigurationEntryRules
- * @uses \OCA\OpenRegister\Db\Schema\ConfigurationValidator
- * @uses \OCA\OpenRegister\Db\Schema\ConfigurationValueRules
- * @uses \OCA\OpenRegister\Db\Schema\LinkedTypesRule
- * @uses \OCA\OpenRegister\Db\Organisation
- * @uses \OCA\OpenRegister\Db\SchemaCatalog
- * @uses \OCA\OpenRegister\Service\EntityLink
- * @uses \OCA\OpenRegister\Service\Object\PermissionCheckOptions
  */
+#[CoversClass(\OCA\OpenRegister\Service\LinkedEntityService::class)]
+#[CoversClass(\OCA\OpenRegister\Service\LinkedEntityLookup::class)]
+#[UsesClass(\OCA\OpenRegister\Service\LinkedEntityMappers::class)]
+#[UsesClass(\OCA\OpenRegister\Service\LinkedEntityIntegrations::class)]
+#[UsesClass(\OCA\OpenRegister\Db\ObjectEntity::class)]
+#[UsesClass(\OCA\OpenRegister\Db\Register::class)]
+#[UsesClass(\OCA\OpenRegister\Db\Register\RegisterSchemaIds::class)]
+#[UsesClass(\OCA\OpenRegister\Db\Schema::class)]
+#[UsesClass(\OCA\OpenRegister\Db\Schema\ConfigurationEntryRules::class)]
+#[UsesClass(\OCA\OpenRegister\Db\Schema\ConfigurationValidator::class)]
+#[UsesClass(\OCA\OpenRegister\Db\Schema\ConfigurationValueRules::class)]
+#[UsesClass(\OCA\OpenRegister\Db\Schema\LinkedTypesRule::class)]
+#[UsesClass(\OCA\OpenRegister\Db\Organisation::class)]
+#[UsesClass(\OCA\OpenRegister\Service\EntityLink::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Object\PermissionCheckOptions::class)]
 class LinkedEntityServiceBehaviourTest extends TestCase {
 
 	/**
@@ -143,7 +143,7 @@ class LinkedEntityServiceBehaviourTest extends TestCase {
 	 */
 	private function service(): LinkedEntityService {
 		return new LinkedEntityService(
-			new LinkedEntityMappers(new \OCA\OpenRegister\Db\SchemaCatalog(registers: $this->registerMapper, schemas: $this->schemaMapper, tables: $this->magicMapper), $this->organisationMapper),
+			new LinkedEntityMappers($this->magicMapper, $this->schemaMapper, $this->registerMapper, $this->organisationMapper),
 			new LinkedEntityIntegrations($this->registry, $this->permissionHandler, $this->deepLinks),
 			$this->logger
 		);

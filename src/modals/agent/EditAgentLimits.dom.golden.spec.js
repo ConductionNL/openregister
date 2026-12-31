@@ -1,4 +1,4 @@
-/**
+/*!
  * Golden record of the agent limits dialog: the two selects it renders, the
  * dialog shell around them, what saving sends and what a refused save shows.
  *
@@ -6,6 +6,7 @@
  * @license EUPL-1.2
  * @copyright 2026 Conduction B.V.
  */
+
 import axios from '@nextcloud/axios'
 import { flushPromises, mount } from '@vue/test-utils'
 import EditAgentLimits from './EditAgentLimits.vue'

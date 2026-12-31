@@ -29,6 +29,8 @@ use OCA\OpenRegister\Db\MagicMapper\ConditionGroup;
 use OCA\OpenRegister\Db\MagicMapper\ConditionGroupParser;
 use OCA\OpenRegister\Db\MagicMapper\ConditionLeaf;
 use OCA\OpenRegister\Exception\ConditionGroupException;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 use ReflectionClass;
@@ -37,14 +39,13 @@ use ReflectionClass;
  * The parser turns `_where` into a validated tree with node paths, and refuses
  * a malformed one (design D-3) with the path of the row that failed.
  *
- * @covers \OCA\OpenRegister\Db\MagicMapper\ConditionGroupParser
- * @uses \OCA\OpenRegister\Db\MagicMapper\ConditionGroup
- * @uses \OCA\OpenRegister\Db\MagicMapper\ConditionLeaf
- * @uses \OCA\OpenRegister\Exception\ConditionGroupException
- *
  * @spec openspec/specs/zoeken-filteren/spec.md
- * @uses \OCA\OpenRegister\AppInfo\ClassAliasMap
  */
+#[CoversClass(\OCA\OpenRegister\Db\MagicMapper\ConditionGroupParser::class)]
+#[UsesClass(\OCA\OpenRegister\Db\MagicMapper\ConditionGroup::class)]
+#[UsesClass(\OCA\OpenRegister\Db\MagicMapper\ConditionLeaf::class)]
+#[UsesClass(\OCA\OpenRegister\Exception\ConditionGroupException::class)]
+#[UsesClass(\OCA\OpenRegister\AppInfo\ClassAliasMap::class)]
 class ConditionGroupParserTest extends TestCase {
 
 	/**

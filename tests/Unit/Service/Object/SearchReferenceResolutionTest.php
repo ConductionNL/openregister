@@ -45,6 +45,7 @@ use OCA\OpenRegister\Service\SearchTrailService;
 use OCA\OpenRegister\Service\SettingsService;
 use OCP\AppFramework\Db\DoesNotExistException;
 use OCP\AppFramework\IAppContainer;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 use OCA\OpenRegister\Db\SchemaCatalog;
@@ -66,11 +67,9 @@ use OCA\OpenRegister\Service\Object\QueryRefinements;
  * mapper int-casts exactly as MagicMapper does and answers `0` when the cast
  * lands on an id no register carries. So a test that passes here can only pass
  * because the reference was resolved before the mapper saw it.
- *
- * @coversDefaultClass \OCA\OpenRegister\Service\Object\SearchReferenceResolver
- * @uses \OCA\OpenRegister\Service\Object\SearchReferenceKey
- * @uses \OCA\OpenRegister\Service\Object\SearchReferenceText
  */
+#[UsesClass(\OCA\OpenRegister\Service\Object\SearchReferenceKey::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Object\SearchReferenceText::class)]
 class SearchReferenceResolutionTest extends TestCase {
 
 	/**

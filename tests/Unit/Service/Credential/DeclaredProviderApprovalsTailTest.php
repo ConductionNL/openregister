@@ -33,7 +33,6 @@ use Psr\Log\LoggerInterface;
  * DeclaredProviderApprovals::decisionsFor() over a count answer.
  */
 #[CoversClass(DeclaredProviderApprovals::class)]
-#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Contract\RegisterSchemaSlugs::class)]
 class DeclaredProviderApprovalsTailTest extends TestCase {
 
 	/**

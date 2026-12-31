@@ -26,9 +26,10 @@ namespace OCA\OpenRegister\Db;
  * The methods of BulkJobMemberMapper that callers outside the Db component use.
  *
  * Callers type against this interface and resolve it from the container; the
- * registrar binds it to BulkJobMemberMapper.
+ * registrar binds it to BulkJobMemberMapper. The reads of one job's members are
+ * their own role, BulkJobMemberReaderInterface, for callers that only read.
  */
-interface BulkJobMemberMapperInterface {
+interface BulkJobMemberMapperInterface extends BulkJobMemberReaderInterface {
 
 	/**
 	 * Count the members of a job per outcome.
@@ -64,31 +65,6 @@ interface BulkJobMemberMapperInterface {
 	public function createFromArray(array $data): BulkJobMember;
 
 	/**
-	 * Find the members of a job, optionally filtered by outcome.
-	 *
-	 * @param int $jobId The job id.
-	 * @param OutcomeFilter|null $filter Optional outcome and page.
-	 *
-	 * @return BulkJobMember[] The members.
-	 */
-	public function findByJob(int $jobId, ?OutcomeFilter $filter = null): array;
-
-	/**
-	 * Find one member of a job by the object it covers.
-	 *
-	 * The reversal reads the original job's member row to learn what that job
-	 * wrote and what it wrote over.
-	 *
-	 * @param int    $jobId      The job id.
-	 * @param string $objectUuid The object's uuid.
-	 *
-	 * @return BulkJobMember|null The member, or null when the job never held it.
-	 *
-	 * @spec openspec/specs/bulk-action-jobs/spec.md
-	 */
-	public function findByJobAndObject(int $jobId, string $objectUuid): ?BulkJobMember;
-
-	/**
 	 * Find the next batch of members a commit still has to walk.
 	 *
 	 * Members that were actually WRITTEN are excluded, which is what makes a
@@ -104,33 +80,6 @@ interface BulkJobMemberMapperInterface {
 	 * @return BulkJobMember[] The members still to walk.
 	 */
 	public function findPendingBatch(int $jobId, IdCursor $cursor): array;
-
-	/**
-	 * The uuids already held by a job, for the commit-time delta.
-	 *
-	 * @param int $jobId The job id.
-	 *
-	 * @return array<int, string> The member uuids.
-	 */
-	public function findUuidsByJob(int $jobId): array;
-
-	/**
-	 * The uuids of the members a job actually WROTE.
-	 *
-	 * The selection of a reversal. A member the job skipped, refused or never
-	 * reached has nothing to undo, and putting it in the reversal would report
-	 * a hundred members where twelve were written (D-1).
-	 *
-	 * The test is `applied_at`, never the outcome column: a previewed member
-	 * carries outcome `applied` and has not been written.
-	 *
-	 * @param int $jobId The job id.
-	 *
-	 * @return array<int, string> The written members' uuids, in id order.
-	 *
-	 * @spec openspec/specs/bulk-action-jobs/spec.md
-	 */
-	public function findWrittenUuidsByJob(int $jobId): array;
 
 	/**
 	 * Persist a member's outcome, refreshing the updated timestamp.

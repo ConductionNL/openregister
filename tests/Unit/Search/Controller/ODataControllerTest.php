@@ -130,7 +130,7 @@ class ODataControllerTest extends TestCase {
 	public function testAnEntitySetPassesTheQueryOn(): void {
 		$params = ['$top' => '2', '$filter' => "status eq 'open'"];
 		$this->odata->expects($this->once())->method('entitySet')
-			->with('woo', 'besluit', $params, 'https://nc.example/odata/')
+			->with(['root' => 'https://nc.example/odata/', 'register' => 'woo', 'schema' => 'besluit'], $params)
 			->willReturn(['@odata.context' => 'x', 'value' => [['id' => 'u-1']]]);
 
 		$response = $this->controller(route: 'https://nc.example/odata/', params: $params)->entitySet(register: 'woo', schema: 'besluit');

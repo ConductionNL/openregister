@@ -33,11 +33,9 @@ use OCA\OpenRegister\Service\Flow\FlowRunServiceInterface;
 use OCA\OpenRegister\Service\Flow\Nodes\ObjectWriteItem;
 use OCA\OpenRegister\Service\Flow\Nodes\ObjectWriteLifecycleImport;
 use OCA\OpenRegister\Service\Flow\Nodes\ObjectWritePlan;
-use OCA\OpenRegister\Service\Flow\Nodes\ObjectWritePlatform;
-use OCP\IAppConfig;
+use OCA\OpenRegister\Service\Flow\Nodes\ObjectWriteLifecycleServices;
 use OCP\IL10N;
 use OCP\IUser;
-use OCP\IUserManager;
 use PHPUnit\Framework\TestCase;
 use RuntimeException;
 
@@ -53,15 +51,9 @@ class ObjectWriteLifecycleImportTest extends TestCase {
 	): ObjectWriteLifecycleImport {
 		$l10n = $this->createMock(IL10N::class);
 		$l10n->method('t')->willReturnArgument(0);
-		$platform = new ObjectWritePlatform(
-			userManager: $this->createMock(IUserManager::class),
-			appConfig: $this->createMock(IAppConfig::class),
-			lifecycleKeeper: $keeper,
-			lifecycleMove: $move,
-			transientInputs: $inputs,
-		);
+		$services = new ObjectWriteLifecycleServices(keeper: $keeper, move: $move, transientInputs: $inputs);
 
-		return new ObjectWriteLifecycleImport($platform, $l10n);
+		return new ObjectWriteLifecycleImport($services, $l10n);
 	}
 
 	private function stored(string $status): ObjectEntity {

@@ -22,6 +22,7 @@ declare(strict_types=1);
 
 namespace OCA\OpenRegister\Repair;
 
+use OCA\OpenRegister\Repair\Support\UniqueUuidIndexTargets;
 use OCA\OpenRegister\Command\MagicTableSelection;
 use OCA\OpenRegister\Command\MagicTableTarget;
 use OCA\OpenRegister\Service\Object\UniqueUuidIndex;
@@ -46,17 +47,31 @@ use Throwable;
 class AddUniqueUuidIndex implements IRepairStep {
 
 	/**
+	 * The magic tables.
+	 *
+	 * @var MagicTableSelection
+	 */
+	private readonly MagicTableSelection $selection;
+
+	/**
+	 * Reads and adds the index.
+	 *
+	 * @var UniqueUuidIndex
+	 */
+	private readonly UniqueUuidIndex $index;
+
+	/**
 	 * Constructor.
 	 *
-	 * @param MagicTableSelection $selection The magic tables.
-	 * @param UniqueUuidIndex     $index     Reads and adds the index.
+	 * @param UniqueUuidIndexTargets $pair The magic tables and the index the unique uuid step reads and adds.
 	 * @param LoggerInterface     $logger    Logger.
 	 */
 	public function __construct(
-		private readonly MagicTableSelection $selection,
-		private readonly UniqueUuidIndex $index,
+		UniqueUuidIndexTargets $pair,
 		private readonly LoggerInterface $logger,
 	) {
+		$this->selection = $pair->selection;
+		$this->index = $pair->index;
 	}//end __construct()
 
 	/**
@@ -82,28 +97,50 @@ class AddUniqueUuidIndex implements IRepairStep {
 	 */
 	#[\Override]
 	public function run(IOutput $output): void {
+		$tables = $this->objectTables(output: $output);
+		foreach (($tables ?? []) as $target) {
+			$this->repairOrSkip(target: $target, output: $output);
+		}
+	}//end run()
+
+	/**
+	 * Every object table of every register and schema, or null after a warning when they cannot be listed.
+	 *
+	 * @param IOutput $output The repair output.
+	 *
+	 * @return list<MagicTableTarget>|null The tables.
+	 */
+	private function objectTables(IOutput $output): ?array {
 		try {
-			$tables = $this->selection->tables(
+			return $this->selection->tables(
 				registers: $this->selection->registers(registerRef: null),
 				schemas: $this->selection->schemas(schemaRef: null)
 			);
 		} catch (Throwable $e) {
 			$output->warning('Could not list the object tables: ' . $e->getMessage());
-			return;
+			return null;
 		}
+	}//end objectTables()
 
-		foreach ($tables as $target) {
-			try {
-				$this->repairTable(target: $target, output: $output);
-			} catch (Throwable $e) {
-				$this->logger->warning(
-					message: '[AddUniqueUuidIndex] Skipped a table',
-					context: ['table' => $target->tableName, 'exception' => $e->getMessage()]
-				);
-				$output->warning($target->label() . ': skipped, ' . $e->getMessage());
-			}
+	/**
+	 * Repair one table; a failure is logged and warned, and the run goes on with the next table.
+	 *
+	 * @param MagicTableTarget $target The table.
+	 * @param IOutput          $output The repair output.
+	 *
+	 * @return void
+	 */
+	private function repairOrSkip(MagicTableTarget $target, IOutput $output): void {
+		try {
+			$this->repairTable(target: $target, output: $output);
+		} catch (Throwable $e) {
+			$this->logger->warning(
+				message: '[AddUniqueUuidIndex] Skipped a table',
+				context: ['table' => $target->tableName, 'exception' => $e->getMessage()]
+			);
+			$output->warning($target->label() . ': skipped, ' . $e->getMessage());
 		}
-	}//end run()
+	}//end repairOrSkip()
 
 	/**
 	 * Report one table's duplicates, or add its index.

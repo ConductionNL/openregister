@@ -15,17 +15,17 @@ namespace OCA\OpenRegister\Tests\Unit\AppHost\Store;
 // phpcs:disable CustomSniffs.Functions.NamedParameters.RequireNamedParameters -- PHPUnit positional assertions.
 
 use OCA\OpenRegister\AppHost\Store\StoreManifest;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 
-/**
- * @covers \OCA\OpenRegister\AppHost\Store\StoreManifest
- * @uses \OCA\OpenRegister\AppHost\Store\StoreInstallTarget
- * @uses \OCA\OpenRegister\AppHost\Store\StoreManifestCatalogue
- * @uses \OCA\OpenRegister\AppHost\Store\StoreManifestContent
- * @uses \OCA\OpenRegister\AppHost\Store\StoreManifestDiscovery
- * @uses \OCA\OpenRegister\AppHost\Store\StoreManifestPermissions
- * @uses \OCA\OpenRegister\AppHost\Store\StoreManifestTarget
- */
+#[CoversClass(\OCA\OpenRegister\AppHost\Store\StoreManifest::class)]
+#[UsesClass(\OCA\OpenRegister\AppHost\Store\StoreInstallTarget::class)]
+#[UsesClass(\OCA\OpenRegister\AppHost\Store\StoreManifestCatalogue::class)]
+#[UsesClass(\OCA\OpenRegister\AppHost\Store\StoreManifestContent::class)]
+#[UsesClass(\OCA\OpenRegister\AppHost\Store\StoreManifestDiscovery::class)]
+#[UsesClass(\OCA\OpenRegister\AppHost\Store\StoreManifestPermissions::class)]
+#[UsesClass(\OCA\OpenRegister\AppHost\Store\StoreManifestTarget::class)]
 final class StoreManifestIsConfigurableTest extends TestCase {
 
 	/**

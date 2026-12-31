@@ -29,6 +29,7 @@ namespace OCA\OpenRegister\Service\Object;
 
 use OCA\OpenRegister\Kernel\Contracts\ListQuery;
 use OCA\OpenRegister\Db\MagicMapperInterface;
+use OCA\OpenRegister\Db\MagicMapper\MagicIdentifierFind;
 use OCA\OpenRegister\Db\MagicMapper\MagicListRequest;
 use OCA\OpenRegister\Db\ObjectEntity;
 use OCA\OpenRegister\Db\Organisation;
@@ -301,25 +302,28 @@ class CacheHandler implements CacheHandlerInterface, ObjectNameCacheInterface {
 	}//end logDebug()
 
 	/**
-	 * Count lookups of one cache for the metrics endpoint; counting never fails a lookup.
+	 * Count lookups of one cache for the metrics endpoint, hits before misses; counting never fails a lookup.
 	 *
-	 * @param string $cache The cache (`object`, `name`).
-	 * @param bool   $hit   Whether the lookups were answered from the cache.
-	 * @param int    $count The number of lookups; nothing is counted below 1.
+	 * @param string                         $cache  The cache (`object`, `name`).
+	 * @param array{hit?: int, miss?: int}   $counts The lookups answered from the cache and those that were not;
+	 *                                               a count below 1 is not recorded.
 	 *
 	 * @return void
 	 *
 	 * @spec openspec/specs/production-observability/spec.md#requirement-performance-baseline-metrics
 	 */
-	private function countLookups(string $cache, bool $hit, int $count=1): void {
-		if ($count < 1 || $this->runtime->metrics === null) {
-			return;
-		}
+	private function countLookups(string $cache, array $counts): void {
+		foreach (['hit' => true, 'miss' => false] as $outcome => $hit) {
+			$count = ($counts[$outcome] ?? 0);
+			if ($count < 1 || $this->runtime->metrics === null) {
+				continue;
+			}
 
-		try {
-			$this->runtime->metrics->recordCacheLookup(cache: $cache, hit: $hit, count: $count);
-		} catch (\Throwable $e) {
-			return;
+			try {
+				$this->runtime->metrics->recordCacheLookup(cache: $cache, hit: $hit, count: $count);
+			} catch (\Throwable $e) {
+				continue;
+			}
 		}
 	}//end countLookups()
 
@@ -371,13 +375,13 @@ class CacheHandler implements CacheHandlerInterface, ObjectNameCacheInterface {
 		// Check cache first.
 		if (($this->objectCache[$key] ?? null) !== null) {
 			$this->stats['hits']++;
-			$this->countLookups(cache: 'object', hit: true);
+			$this->countLookups(cache: 'object', counts: ['hit' => 1]);
 			return $this->objectCache[$key];
 		}
 
 		// Cache miss - load from database (RBAC + multitenancy enforced by find()).
 		$this->stats['misses']++;
-		$this->countLookups(cache: 'object', hit: false);
+		$this->countLookups(cache: 'object', counts: ['miss' => 1]);
 
 		return $this->loadObject(identifier: $identifier);
 	}//end getObject()
@@ -467,7 +471,7 @@ class CacheHandler implements CacheHandlerInterface, ObjectNameCacheInterface {
 	/**
 	 * Resolve which organisations' names the current caller may see (SEC-CTRL-2 step 2).
 	 *
-	 * Mirrors Db\MultiTenancyTrait::applyOrganisationFilter() so a name is never
+	 * Mirrors Db\MultiTenancyTrait::applyOrganisationScope() so a name is never
 	 * resolvable for an object the caller could not have read in the first place:
 	 *
 	 * - multitenancy switched off in config  -> unrestricted (null)
@@ -489,9 +493,21 @@ class CacheHandler implements CacheHandlerInterface, ObjectNameCacheInterface {
 
 		$this->nameScopeResolved = true;
 		$this->resolvedNameScope = [];
+		$this->resolvedNameScope = $this->computeNameScopeOrDeny();
 
+		return $this->resolvedNameScope;
+	}//end resolveNameScope()
+
+	/**
+	 * Compute the name scope, or deny every cached name when it cannot be established.
+	 *
+	 * @return array<int, string>|null Allowed organisation UUIDs, null for unrestricted, [] on failure
+	 *
+	 * @spec openspec/specs/object-lifecycle/spec.md
+	 */
+	private function computeNameScopeOrDeny(): ?array {
 		try {
-			$this->resolvedNameScope = $this->computeNameScope();
+			return $this->computeNameScope();
 		} catch (\Throwable $e) {
 			// Never let scope resolution grant more than it should: an error means
 			// no organisation could be established, so nothing is visible.
@@ -499,11 +515,9 @@ class CacheHandler implements CacheHandlerInterface, ObjectNameCacheInterface {
 				message: '[CacheHandler] Name scope could not be resolved; denying all cached names',
 				context: ['file' => __FILE__, 'line' => __LINE__, 'error' => $e->getMessage()]
 			);
-			$this->resolvedNameScope = [];
+			return [];
 		}//end try
-
-		return $this->resolvedNameScope;
-	}//end resolveNameScope()
+	}//end computeNameScopeOrDeny()
 
 	/**
 	 * Compute the name scope; resolveNameScope() memoises it and turns a failure into [].
@@ -716,11 +730,7 @@ class CacheHandler implements CacheHandlerInterface, ObjectNameCacheInterface {
 	 * @spec openspec/specs/schema-driven-read-coercion/spec.md
 	 */
 	public static function objectNameSource(mixed $register, mixed $schema): ?string {
-		if (is_numeric($register) === false || is_numeric($schema) === false) {
-			return null;
-		}
-
-		return (int)$register . ':' . (int)$schema;
+		return ObjectNameSource::of(register: $register, schema: $schema);
 	}//end objectNameSource()
 
 	/**
@@ -756,9 +766,20 @@ class CacheHandler implements CacheHandlerInterface, ObjectNameCacheInterface {
 	private function isUsableNameEnvelope(mixed $cached): bool {
 		return is_array($cached) === true
 			&& is_string($cached['n'] ?? null) === true
-			&& $this->isEnvelopeOrganisation(organisation: ($cached['o'] ?? null)) === true
-			&& $this->isEnvelopeSource(source: ($cached['s'] ?? null)) === true;
+			&& $this->hasUsableOrigin(cached: $cached) === true;
 	}//end isUsableNameEnvelope()
+
+	/**
+	 * Whether an envelope's organisation and source are both usable.
+	 *
+	 * @param array<string, mixed> $cached The envelope
+	 *
+	 * @return bool True when usable
+	 */
+	private function hasUsableOrigin(array $cached): bool {
+		return $this->isEnvelopeOrganisation(organisation: ($cached['o'] ?? null)) === true
+			&& $this->isEnvelopeSource(source: ($cached['s'] ?? null)) === true;
+	}//end hasUsableOrigin()
 
 	/**
 	 * Whether an envelope's organisation is usable: null (unknown) or a string.
@@ -856,10 +877,7 @@ class CacheHandler implements CacheHandlerInterface, ObjectNameCacheInterface {
 	private function sortNameCandidate(NameVisibilityRun $run, string $key): void {
 		$source = $this->nameSources[$key] ?? null;
 		if ($source === self::NAME_SOURCE_ORGANISATION) {
-			if ($this->hasOrganisationAccess(organisation: ($this->nameOrganisations[$key] ?? null)) === true) {
-				$run->visible[$key] = $run->candidates[$key];
-			}
-
+			$this->keepIfOrganisationVisible(run: $run, key: $key);
 			return;
 		}
 
@@ -867,6 +885,20 @@ class CacheHandler implements CacheHandlerInterface, ObjectNameCacheInterface {
 			$run->uuidsBySource[$source][] = $key;
 		}
 	}//end sortNameCandidate()
+
+	/**
+	 * Mark a candidate visible when the caller has access to its organisation.
+	 *
+	 * @param NameVisibilityRun $run The visibility run
+	 * @param string            $key The candidate's UUID
+	 *
+	 * @return void
+	 */
+	private function keepIfOrganisationVisible(NameVisibilityRun $run, string $key): void {
+		if ($this->hasOrganisationAccess(organisation: ($this->nameOrganisations[$key] ?? null)) === true) {
+			$run->visible[$key] = $run->candidates[$key];
+		}
+	}//end keepIfOrganisationVisible()
 
 	/**
 	 * Ask the read path about the UUIDs of one source not yet in the caller's memo.
@@ -959,7 +991,8 @@ class CacheHandler implements CacheHandlerInterface, ObjectNameCacheInterface {
 			return array_filter(array_map(fn ($id) => $this->cachedObject(identifier: $id), $identifiers), fn ($obj) => $obj !== null);
 		}
 
-		return $this->bulkLoadObjects(identifiers: array_values($identifiersToLoad), registerId: $registerId, schemaIds: $schemaIds);
+		$scope = new ObjectPreloadScope(registerId: $registerId, schemaIds: $schemaIds);
+		return $this->bulkLoadObjects(identifiers: array_values($identifiersToLoad), scope: $scope);
 	}//end preloadObjects()
 
 	/**
@@ -978,17 +1011,16 @@ class CacheHandler implements CacheHandlerInterface, ObjectNameCacheInterface {
 	/**
 	 * Load objects in bulk and cache them; a failure is logged and loads nothing.
 	 *
-	 * @param array<int|string> $identifiers The identifiers to load.
-	 * @param int|null          $registerId  The register to look in first.
-	 * @param list<int>|null    $schemaIds   The schemas to look in before the register.
+	 * @param array<int|string>  $identifiers The identifiers to load.
+	 * @param ObjectPreloadScope $scope       The register and schemas to look in first.
 	 *
 	 * @return ObjectEntity[] The objects found.
 	 *
 	 * @spec openspec/specs/object-lifecycle/spec.md
 	 */
-	private function bulkLoadObjects(array $identifiers, ?int $registerId, ?array $schemaIds = null): array {
+	private function bulkLoadObjects(array $identifiers, ObjectPreloadScope $scope): array {
 		try {
-			$objects = $this->findForPreload(identifiers: $identifiers, registerId: $registerId, schemaIds: $schemaIds);
+			$objects = $this->findForPreload(identifiers: $identifiers, scope: $scope);
 			array_walk($objects, fn (ObjectEntity $object) => $this->cacheObject(object: $object));
 			$this->stats['preloads'] += count($objects);
 			return $objects;
@@ -1004,26 +1036,25 @@ class CacheHandler implements CacheHandlerInterface, ObjectNameCacheInterface {
 	/**
 	 * Load objects by identifier: from the given schemas' tables first, then one register's tables, then every table.
 	 *
-	 * @param array<int|string> $identifiers The identifiers to load.
-	 * @param int|null          $registerId  The register to look in first.
-	 * @param list<int>|null    $schemaIds   The schemas to look in before the register.
+	 * @param array<int|string>  $identifiers The identifiers to load.
+	 * @param ObjectPreloadScope $scope       The register and schemas to look in first.
 	 *
 	 * @return ObjectEntity[] The objects found.
 	 *
 	 * @spec openspec/specs/object-lifecycle/spec.md
 	 */
-	private function findForPreload(array $identifiers, ?int $registerId, ?array $schemaIds = null): array {
-		if ($schemaIds === null || $schemaIds === []) {
-			return $this->findInRegister(identifiers: $identifiers, registerId: $registerId);
+	private function findForPreload(array $identifiers, ObjectPreloadScope $scope): array {
+		if ($scope->namesSchemas() === false) {
+			return $this->findInRegister(identifiers: $identifiers, registerId: $scope->registerId);
 		}
 
-		$objects = $this->getObjectMapper()->findMultipleAcrossAllMagicTables(uuids: $identifiers, schemaIdScope: $schemaIds);
+		$objects = $this->getObjectMapper()->findMultipleAcrossAllMagicTables(uuids: $identifiers, schemaIdScope: $scope->schemaIds);
 		$missing = self::notFound(identifiers: $identifiers, objects: $objects);
 		if ($missing === []) {
 			return $objects;
 		}
 
-		return array_merge($objects, $this->findInRegister(identifiers: $missing, registerId: $registerId));
+		return array_merge($objects, $this->findInRegister(identifiers: $missing, registerId: $scope->registerId));
 	}//end findForPreload()
 
 	/**
@@ -1765,7 +1796,7 @@ class CacheHandler implements CacheHandlerInterface, ObjectNameCacheInterface {
 	 * Provides ultra-fast name lookup for frontend rendering.
 	 * Falls back to database if not cached.
 	 *
-	 * The database LOOKUP is unscoped (`findAcrossAllSources(..., _rbac: false,
+	 * The database LOOKUP is unscoped (`findAcross(..., _rbac: false,
 	 * _multitenancy: false)`, organisations first), so it can find anything. The
 	 * ANSWER is not: an object's name is only returned when the caller may read
 	 * the object (the object read path decides, see visibleNames()), and an
@@ -1800,7 +1831,7 @@ class CacheHandler implements CacheHandlerInterface, ObjectNameCacheInterface {
 		}
 
 		$this->stats['name_misses']++;
-		$this->countLookups(cache: 'name', hit: false);
+		$this->countLookups(cache: 'name', counts: ['miss' => 1]);
 
 		return $this->loadSingleName(identifier: $identifier);
 	}//end getSingleObjectName()
@@ -1845,10 +1876,8 @@ class CacheHandler implements CacheHandlerInterface, ObjectNameCacheInterface {
 	 * @spec openspec/specs/schema-driven-read-coercion/spec.md
 	 */
 	private function cachedSingleName(string $key): ?array {
-		if (($this->nameCache[$key] ?? null) !== null && isset($this->nameSources[$key]) === true) {
-			$this->stats['name_hits']++;
-			$this->countLookups(cache: 'name', hit: true);
-			return ['name' => ($this->visibleNames(candidates: [$key => $this->nameCache[$key]])[$key] ?? null)];
+		if ($this->isMemoisedName(key: $key) === true) {
+			return $this->memoisedName(key: $key);
 		}
 
 		if ($this->nameDistributedCache === null) {
@@ -1857,6 +1886,30 @@ class CacheHandler implements CacheHandlerInterface, ObjectNameCacheInterface {
 
 		return $this->distributedSingleName(key: $key);
 	}//end cachedSingleName()
+
+	/**
+	 * Whether a UUID's name and source are both in the in-memory memo.
+	 *
+	 * @param string $key The UUID
+	 *
+	 * @return bool
+	 */
+	private function isMemoisedName(string $key): bool {
+		return ($this->nameCache[$key] ?? null) !== null && isset($this->nameSources[$key]) === true;
+	}//end isMemoisedName()
+
+	/**
+	 * A memoised name, counted as a hit and decided for the caller.
+	 *
+	 * @param string $key The UUID
+	 *
+	 * @return array{name: string|null}
+	 */
+	private function memoisedName(string $key): array {
+		$this->stats['name_hits']++;
+		$this->countLookups(cache: 'name', counts: ['hit' => 1]);
+		return ['name' => ($this->visibleNames(candidates: [$key => $this->nameCache[$key]])[$key] ?? null)];
+	}//end memoisedName()
 
 	/**
 	 * A distributed-cache hit for one UUID, taken into memory and decided.
@@ -1896,7 +1949,7 @@ class CacheHandler implements CacheHandlerInterface, ObjectNameCacheInterface {
 	private function takeDistributedName(string $key, array $envelope): array {
 		$this->rememberName(key: (string) $key, entry: new CachedName(name: $envelope['n'], organisation: $envelope['o'], source: $envelope['s']));
 		$this->stats['name_hits']++;
-		$this->countLookups(cache: 'name', hit: true);
+		$this->countLookups(cache: 'name', counts: ['hit' => 1]);
 		return ['name' => ($this->visibleNames(candidates: [$key => $envelope['n']])[$key] ?? null)];
 	}//end takeDistributedName()
 
@@ -1957,9 +2010,8 @@ class CacheHandler implements CacheHandlerInterface, ObjectNameCacheInterface {
 	 * @spec openspec/specs/schema-driven-read-coercion/spec.md
 	 */
 	private function objectSingleName(string|int $identifier): ?string {
-		$result = $this->getObjectMapper()->findAcrossAllSources(
-			identifier: $identifier,
-			includeDeleted: false,
+		$result = $this->getObjectMapper()->findAcross(
+			find: new MagicIdentifierFind(identifier: $identifier),
 			_rbac: false,
 			_multitenancy: false
 		);
@@ -1990,17 +2042,29 @@ class CacheHandler implements CacheHandlerInterface, ObjectNameCacheInterface {
 
 		$uuid  = (string)$object->getUuid();
 		$entry = new CachedName(name: $name, organisation: $object->getOrganisation(), source: $source);
-		foreach (array_unique([(string)$identifier, $uuid]) as $key) {
-			$this->cacheName(key: $key, entry: $entry);
-		}
+		$this->cacheNameUnder(keys: [(string)$identifier, $uuid], entry: $entry);
 
 		return ($this->visibleNames(candidates: [$uuid => $name])[$uuid] ?? null);
 	}//end foundObjectName()
 
 	/**
+	 * Cache one name entry under each distinct key.
+	 *
+	 * @param array<int, string> $keys  The keys, which may repeat
+	 * @param CachedName         $entry The entry
+	 *
+	 * @return void
+	 */
+	private function cacheNameUnder(array $keys, CachedName $entry): void {
+		foreach (array_unique($keys) as $key) {
+			$this->cacheName(key: $key, entry: $entry);
+		}
+	}//end cacheNameUnder()
+
+	/**
 	 * The name source of a found object: the register and schema it was found in, else its own.
 	 *
-	 * @param array        $result The findAcrossAllSources() result.
+	 * @param array        $result The findAcross() result.
 	 * @param ObjectEntity $object The found object.
 	 *
 	 * @return string|null The source, or null when either id is missing
@@ -2073,8 +2137,7 @@ class CacheHandler implements CacheHandlerInterface, ObjectNameCacheInterface {
 	private function collectNameCandidates(array $identifiers): NameLookupRun {
 		$run = $this->collectCachedNames(identifiers: $identifiers);
 		$this->collectDistributedNames(run: $run);
-		$this->countLookups(cache: 'name', hit: true, count: (count($identifiers) - count($run->missing)));
-		$this->countLookups(cache: 'name', hit: false, count: count($run->missing));
+		$this->countLookups(cache: 'name', counts: ['hit' => (count($identifiers) - count($run->missing)), 'miss' => count($run->missing)]);
 
 		if (empty($run->missing) === false) {
 			$this->loadNamesFromDatabase(run: $run);
@@ -2198,17 +2261,31 @@ class CacheHandler implements CacheHandlerInterface, ObjectNameCacheInterface {
 		try {
 			$this->loadNamesBySource(run: $run);
 		} catch (\Exception $e) {
-			$this->runtime->logger->error(
-				message: '[CacheHandler] Failed to bulk load names from database',
-				context: [
-					'file' => __FILE__,
-					'line' => __LINE__,
-					'identifiers' => count($run->missing),
-					'error' => $e->getMessage(),
-				]
-			);
+			$this->logBulkLoadFailure(run: $run, error: $e);
 		}//end try
 	}//end loadNamesFromDatabase()
+
+	/**
+	 * Log a failed bulk name load, with how many identifiers were still missing.
+	 *
+	 * @param NameLookupRun $run   The lookup.
+	 * @param \Exception    $error The failure.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/schema-driven-read-coercion/spec.md
+	 */
+	private function logBulkLoadFailure(NameLookupRun $run, \Exception $error): void {
+		$this->runtime->logger->error(
+			message: '[CacheHandler] Failed to bulk load names from database',
+			context: [
+				'file' => __FILE__,
+				'line' => __LINE__,
+				'identifiers' => count($run->missing),
+				'error' => $error->getMessage(),
+			]
+		);
+	}//end logBulkLoadFailure()
 
 	/**
 	 * Load the missing names from organisations, then objects, then magic tables, stopping when none is missing.
@@ -2416,10 +2493,7 @@ class CacheHandler implements CacheHandlerInterface, ObjectNameCacheInterface {
 		$this->beginNameScope();
 		$startTime = microtime(true);
 
-		$shouldWarmup = $forceWarmup || empty($this->nameCache);
-		if ($shouldWarmup === true) {
-			$this->warmupNameCache();
-		}
+		$shouldWarmup = $this->warmupNamesWhenNeeded(forceWarmup: $forceWarmup);
 
 		$uuidNames = $this->visibleUuidNames();
 		$this->runtime->logger->debug(
@@ -2432,6 +2506,24 @@ class CacheHandler implements CacheHandlerInterface, ObjectNameCacheInterface {
 
 		return $uuidNames;
 	}//end readAllObjectNames()
+
+	/**
+	 * Warm the name cache when forced or when it is still empty.
+	 *
+	 * @param bool $forceWarmup Whether to warm even a filled cache.
+	 *
+	 * @return bool Whether the cache was warmed.
+	 *
+	 * @spec openspec/specs/object-lifecycle/spec.md
+	 */
+	private function warmupNamesWhenNeeded(bool $forceWarmup): bool {
+		$shouldWarmup = $forceWarmup || empty($this->nameCache);
+		if ($shouldWarmup === true) {
+			$this->warmupNameCache();
+		}
+
+		return $shouldWarmup;
+	}//end warmupNamesWhenNeeded()
 
 	/**
 	 * The UUID to name entries this caller may see.
@@ -2499,10 +2591,23 @@ class CacheHandler implements CacheHandlerInterface, ObjectNameCacheInterface {
 			]
 		);
 
+		return $this->recordWarmupBreakdown(breakdown: $breakdown);
+	}//end warmAllNames()
+
+	/**
+	 * Keep the warmup's per-source breakdown, with the unique total, in the stats.
+	 *
+	 * @param array{organisations: int, objects_table: int, magic_tables: int} $breakdown What each source gave.
+	 *
+	 * @return int How many names the cache holds.
+	 *
+	 * @spec openspec/specs/object-lifecycle/spec.md
+	 */
+	private function recordWarmupBreakdown(array $breakdown): int {
 		$breakdown['total_unique'] = count($this->nameCache);
 		$this->stats['warmup_breakdown'] = $breakdown;
 		return count($this->nameCache);
-	}//end warmAllNames()
+	}//end recordWarmupBreakdown()
 
 	/**
 	 * Cache the names of organisations, the objects table and, when wired, the magic tables.
@@ -2573,13 +2678,25 @@ class CacheHandler implements CacheHandlerInterface, ObjectNameCacheInterface {
 	private function warmObjectName(ObjectEntity $object): void {
 		$name = $object->getName() ?? $object->getUuid();
 		$uuid = $object->getUuid();
-		if ($uuid === null || $name === null || ($this->nameCache[$uuid] ?? null) !== null) {
+		if ($this->isWarmable(uuid: $uuid, name: $name) === false) {
 			return;
 		}
 
 		$source = self::objectNameSource(register: $object->getRegister(), schema: $object->getSchema());
 		$this->rememberName(key: $uuid, entry: new CachedName(name: $name, organisation: $object->getOrganisation(), source: $source));
 	}//end warmObjectName()
+
+	/**
+	 * Whether an object has a UUID and a name and is not yet in the memo.
+	 *
+	 * @param string|null $uuid The object's UUID
+	 * @param string|null $name The object's name
+	 *
+	 * @return bool
+	 */
+	private function isWarmable(?string $uuid, ?string $name): bool {
+		return $uuid !== null && $name !== null && ($this->nameCache[$uuid] ?? null) === null;
+	}//end isWarmable()
 
 	/**
 	 * Load object names from magic tables.
@@ -2603,14 +2720,27 @@ class CacheHandler implements CacheHandlerInterface, ObjectNameCacheInterface {
 				$loadedCount += $this->loadNamesOfRegister(register: $register);
 			}
 		} catch (\Exception $e) {
-			$this->runtime->logger->warning(
-				message: '[CacheHandler] Failed to load names from magic tables',
-				context: ['file' => __FILE__, 'line' => __LINE__, 'error' => $e->getMessage()]
-			);
+			$this->warnMagicTablesFailed(error: $e);
 		}
 
 		return $loadedCount;
 	}//end loadNamesFromMagicTables()
+
+	/**
+	 * Log that the magic tables could not be read for names.
+	 *
+	 * @param \Exception $error The failure.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/object-lifecycle/spec.md
+	 */
+	private function warnMagicTablesFailed(\Exception $error): void {
+		$this->runtime->logger->warning(
+			message: '[CacheHandler] Failed to load names from magic tables',
+			context: ['file' => __FILE__, 'line' => __LINE__, 'error' => $error->getMessage()]
+		);
+	}//end warnMagicTablesFailed()
 
 	/**
 	 * Load the names of every schema one register keeps in a magic table.
@@ -2723,14 +2853,28 @@ class CacheHandler implements CacheHandlerInterface, ObjectNameCacheInterface {
 
 			$result->closeCursor();
 		} catch (\Exception $e) {
-			$this->runtime->logger->debug(
-				message: '[CacheHandler] Could not query magic table for names',
-				context: ['file' => __FILE__, 'line' => __LINE__, 'table' => $tableName, 'error' => $e->getMessage()]
-			);
+			$this->debugMagicTableFailed(tableName: $tableName, error: $e);
 		}
 
 		return $loadedCount;
 	}//end loadNamesFromMagicTable()
+
+	/**
+	 * Log that one magic table could not be queried for names.
+	 *
+	 * @param string     $tableName The table.
+	 * @param \Exception $error     The failure.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/object-lifecycle/spec.md
+	 */
+	private function debugMagicTableFailed(string $tableName, \Exception $error): void {
+		$this->runtime->logger->debug(
+			message: '[CacheHandler] Could not query magic table for names',
+			context: ['file' => __FILE__, 'line' => __LINE__, 'table' => $tableName, 'error' => $error->getMessage()]
+		);
+	}//end debugMagicTableFailed()
 
 	/**
 	 * Cache one magic row's name, its UUID when the name is blank, and its tenancy.
@@ -2748,14 +2892,28 @@ class CacheHandler implements CacheHandlerInterface, ObjectNameCacheInterface {
 			return 0;
 		}
 
-		$name = ($row['_name'] ?? null);
-		if ($name === null || trim($name) === '') {
-			$name = $uuid;
-		}
+		$name = $this->magicRowName(row: $row, uuid: $uuid);
 
 		$this->rememberName(key: $uuid, entry: new CachedName(name: $name, organisation: $row['_organisation'] ?? null, source: $source));
 		return 1;
 	}//end cacheMagicRow()
+
+	/**
+	 * A magic row's display name, falling back to its UUID when the name is missing or blank.
+	 *
+	 * @param array<string, mixed> $row  The magic table row
+	 * @param string               $uuid The row's UUID
+	 *
+	 * @return string
+	 */
+	private function magicRowName(array $row, string $uuid): string {
+		$name = ($row['_name'] ?? null);
+		if ($name === null || trim($name) === '') {
+			return $uuid;
+		}
+
+		return $name;
+	}//end magicRowName()
 
 	/**
 	 * Batch load names for specific UUIDs from magic tables.
@@ -2859,23 +3017,16 @@ class CacheHandler implements CacheHandlerInterface, ObjectNameCacheInterface {
 	 * @spec openspec/specs/object-lifecycle/spec.md
 	 */
 	private function batchLoadNamesFromRegister(MagicNameLoadRun $run, Register $register): bool {
-		foreach ($register->getSchemas() as $schemaId) {
+		foreach ($this->magicNameSchemaIds(run: $run, register: $register) as $schemaId) {
 			if (count($run->results) >= count($run->uuidList)) {
 				return true;
 			}
 
-			// Only a known schema that the register keeps in a magic table holds names.
-			$schema = ($run->schemaMap[(int)$schemaId] ?? null);
-			if ($schema === null || $register->isMagicMappingEnabledForSchema(schemaId: (int)$schemaId, schemaSlug: $schema->getSlug()) === false) {
-				continue;
-			}
-
-			$remainingUuids = array_diff($run->uuidList, array_keys($run->results));
-			if (empty($remainingUuids) === true) {
+			if (empty($run->remainingUuids()) === true) {
 				return false;
 			}
 
-			$tableResults = $this->queryTableForNames(query: $this->nameTableQuery(register: $register, schemaId: $schemaId, uuids: $remainingUuids));
+			$tableResults = $this->queryTableForNames(query: $run->tableQuery(register: $register, schemaId: $schemaId));
 			$run->results = array_merge($run->results, $tableResults);
 		}//end foreach
 
@@ -2883,21 +3034,26 @@ class CacheHandler implements CacheHandlerInterface, ObjectNameCacheInterface {
 	}//end batchLoadNamesFromRegister()
 
 	/**
-	 * The name query on one schema's magic table in a register.
+	 * The schema ids of a register that hold names: known schemas the register keeps in a magic table.
 	 *
-	 * @param Register   $register The register.
-	 * @param int|string $schemaId The schema id, as the register lists it.
-	 * @param string[]   $uuids    The UUIDs not resolved yet.
+	 * @param MagicNameLoadRun $run      The load, with its schema map.
+	 * @param Register         $register The register.
 	 *
-	 * @return NameTableQuery The query.
+	 * @return array<int, int|string> The schema ids, as the register lists them.
+	 *
+	 * @spec openspec/specs/object-lifecycle/spec.md
 	 */
-	private function nameTableQuery(Register $register, int|string $schemaId, array $uuids): NameTableQuery {
-		return new NameTableQuery(
-			tableName: '*PREFIX*openregister_table_' . $register->getId() . '_' . $schemaId,
-			uuids: array_values($uuids),
-			source: self::objectNameSource(register: $register->getId(), schema: $schemaId)
-		);
-	}//end nameTableQuery()
+	private function magicNameSchemaIds(MagicNameLoadRun $run, Register $register): array {
+		$schemaIds = [];
+		foreach ($register->getSchemas() as $schemaId) {
+			$schema = ($run->schemaMap[(int)$schemaId] ?? null);
+			if ($schema !== null && $register->isMagicMappingEnabledForSchema(schemaId: (int)$schemaId, schemaSlug: $schema->getSlug()) === true) {
+				$schemaIds[] = $schemaId;
+			}
+		}
+
+		return $schemaIds;
+	}//end magicNameSchemaIds()
 
 	/**
 	 * Load every schema the registers list in one query, keyed by schema id.
@@ -2963,10 +3119,7 @@ class CacheHandler implements CacheHandlerInterface, ObjectNameCacheInterface {
 	 * @spec openspec/specs/schema-driven-read-coercion/spec.md
 	 */
 	private function readsNamesFromColumn(NameTableQuery $query, string $column): bool {
-		$nested = ($this->stores->db?->inTransaction() === true);
-		if ($nested === true) {
-			$this->stores->db->beginTransaction();
-		}
+		$nested = $this->beginNestedNameRead();
 
 		try {
 			$this->readNameColumn(query: $query, column: $column);
@@ -2984,6 +3137,22 @@ class CacheHandler implements CacheHandlerInterface, ObjectNameCacheInterface {
 			return false;
 		}//end try
 	}//end readsNamesFromColumn()
+
+	/**
+	 * Open a nested transaction for a name probe when one is already running.
+	 *
+	 * @return bool Whether a nested transaction was opened.
+	 *
+	 * @spec openspec/specs/schema-driven-read-coercion/spec.md
+	 */
+	private function beginNestedNameRead(): bool {
+		$nested = ($this->stores->db?->inTransaction() === true);
+		if ($nested === true) {
+			$this->stores->db->beginTransaction();
+		}
+
+		return $nested;
+	}//end beginNestedNameRead()
 
 	/**
 	 * Read one name column of a table into the query.
@@ -3051,16 +3220,30 @@ class CacheHandler implements CacheHandlerInterface, ObjectNameCacheInterface {
 				$storedCount++;
 			} catch (\Exception $e) {
 				if ($storedCount === 0) {
-					$this->runtime->logger->warning(
-						message: '[CacheHandler] Failed to persist name cache entry to distributed cache',
-						context: ['file' => __FILE__, 'line' => __LINE__, 'identifier' => $identifier, 'error' => $e->getMessage()]
-					);
+					$this->warnNameStoreFailed(identifier: $identifier, error: $e);
 				}
 			}
 		}
 
 		return $storedCount;
 	}//end storeNamesInDistributed()
+
+	/**
+	 * Log that a name could not be stored in the distributed cache.
+	 *
+	 * @param int|string $identifier The identifier whose name was not stored.
+	 * @param \Exception $error      The failure.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/object-lifecycle/spec.md
+	 */
+	private function warnNameStoreFailed(int|string $identifier, \Exception $error): void {
+		$this->runtime->logger->warning(
+			message: '[CacheHandler] Failed to persist name cache entry to distributed cache',
+			context: ['file' => __FILE__, 'line' => __LINE__, 'identifier' => $identifier, 'error' => $error->getMessage()]
+		);
+	}//end warnNameStoreFailed()
 
 	/**
 	 * Store one name with its tenancy.

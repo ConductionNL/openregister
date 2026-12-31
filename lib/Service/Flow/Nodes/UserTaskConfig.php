@@ -35,7 +35,7 @@ use DateTime;
 use OCA\OpenRegister\Db\Task;
 use OCA\OpenRegister\Service\Flow\Principal\PrincipalReference;
 use OCA\OpenRegister\Service\Flow\FlowAdvanceBudget;
-use OCA\OpenRegister\Service\Flow\FlowTaskBridge;
+use OCA\OpenRegister\Service\Flow\FlowTaskNodeBridgeInterface;
 use OCA\OpenRegister\Service\Task\TaskFormReader;
 use OCP\IL10N;
 use UnexpectedValueException;
@@ -239,18 +239,32 @@ final class UserTaskConfig {
 			$state = Task::STATE_ACTIVE;
 		}
 
-		return [
+		$fields = [
 			'state' => $state,
 			'performerType' => UserTaskPerformers::kindFor(config: $config, performers: $this->performers(config: $config)),
 			'priority' => trim((string)($config['priority'] ?? 'normal')),
 			'assignee' => $this->nullIfEmpty(value: $assignee),
+		];
+
+		return array_merge($fields, $this->candidateFields(config: $config));
+	}//end assignmentFields()
+
+	/**
+	 * Who else may take the task: the candidate users, groups and role, and the routing.
+	 *
+	 * @param array<string, mixed> $config The step configuration.
+	 *
+	 * @return array<string, mixed> The fields from candidateUsers to routingFallback, in payload order.
+	 */
+	private function candidateFields(array $config): array {
+		return [
 			'candidateUsers' => $this->nullIfEmptyList(value: $this->common->listOf(value: ($config['candidateUsers'] ?? null))),
 			'candidateGroups' => $this->nullIfEmptyList(value: $this->common->listOf(value: ($config['candidateGroups'] ?? null))),
 			'candidateRole' => $this->nullIfEmpty(value: trim((string)($config['candidateRole'] ?? ''))),
 			'routingStrategy' => $this->nullIfEmpty(value: trim((string)($config['routingStrategy'] ?? ''))),
 			'routingFallback' => $this->nullIfEmpty(value: PrincipalReference::storedString(value: ($config['routingFallback'] ?? ''))),
 		];
-	}//end assignmentFields()
+	}//end candidateFields()
 
 	/**
 	 * When the task is due or expires (templated), what happens on timeout or rejection,
@@ -309,9 +323,9 @@ final class UserTaskConfig {
 		$config = $step->config;
 
 		return [
-			FlowTaskBridge::SLOT_TASK_UUID => $taskUuid,
-			FlowTaskBridge::SLOT_ASKED_AT => (new DateTime())->format('c'),
-			FlowTaskBridge::SLOT_ADVANCE => FlowAdvanceBudget::fromConfig(config: $config)->toStored(),
+			FlowTaskNodeBridgeInterface::SLOT_TASK_UUID => $taskUuid,
+			FlowTaskNodeBridgeInterface::SLOT_ASKED_AT => (new DateTime())->format('c'),
+			FlowTaskNodeBridgeInterface::SLOT_ADVANCE => FlowAdvanceBudget::fromConfig(config: $config)->toStored(),
 			'assignee' => $this->assigneeValue(config: $config),
 			'title' => $this->renderedTitle(config: $config, items: $step->items),
 		];
@@ -328,7 +342,7 @@ final class UserTaskConfig {
 	 *
 	 * @return string The stored assignee, or ''.
 	 *
-	 * @spec openspec/changes/flow-typed-principals/specs/flow-typed-principals/spec.md
+	 * @spec openspec/specs/flow-typed-principals/spec.md
 	 */
 	public function assignee(array $config): string {
 		return PrincipalReference::storedString(value: ($config['assignee'] ?? ''));
@@ -341,7 +355,7 @@ final class UserTaskConfig {
 	 *
 	 * @return string|array<mixed> The configured assignee.
 	 *
-	 * @spec openspec/changes/flow-typed-principals/specs/flow-typed-principals/spec.md
+	 * @spec openspec/specs/flow-typed-principals/spec.md
 	 */
 	public function assigneeValue(array $config): string|array {
 		$value = ($config['assignee'] ?? '');
@@ -385,7 +399,7 @@ final class UserTaskConfig {
 	 * canonical PHP idiom and indistinguishable to this rule from a static call
 	 * into a service.
 	 *
-	 * @spec openspec/changes/flow-typed-principals/specs/flow-typed-principals/spec.md
+	 * @spec openspec/specs/flow-typed-principals/spec.md
 	 */
 	public function performers(array $config): array {
 		return array_merge(

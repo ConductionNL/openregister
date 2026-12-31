@@ -23,6 +23,8 @@ use OCA\OpenRegister\Files\Command\MoveObjectFilesCommand;
 use OCA\OpenRegister\Files\Repair\MoveObjectFilesToOpenRegisterAccount;
 use OCA\OpenRegister\Files\Service\File\ObjectFileMigration;
 use OCP\Migration\IOutput;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Container\ContainerInterface;
 use Psr\Log\LoggerInterface;
@@ -32,11 +34,10 @@ use Symfony\Component\Console\Output\BufferedOutput;
 
 /**
  * Golden reports of the object file move.
- *
- * @covers \OCA\OpenRegister\Files\Repair\MoveObjectFilesToOpenRegisterAccount
- * @covers \OCA\OpenRegister\Files\Command\MoveObjectFilesCommand
- * @uses \OCA\OpenRegister\Files\Repair\ObjectFileMoveCounts
  */
+#[CoversClass(\OCA\OpenRegister\Files\Repair\MoveObjectFilesToOpenRegisterAccount::class)]
+#[CoversClass(\OCA\OpenRegister\Files\Command\MoveObjectFilesCommand::class)]
+#[UsesClass(\OCA\OpenRegister\Files\Repair\ObjectFileMoveCounts::class)]
 final class MoveObjectFilesReportGoldenTest extends TestCase {
 
 	/**

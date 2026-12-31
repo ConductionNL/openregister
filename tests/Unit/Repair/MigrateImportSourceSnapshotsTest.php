@@ -28,21 +28,23 @@ use OCA\OpenRegister\Repair\MigrateImportSourceSnapshots;
 use OCA\OpenRegister\Service\SchemaImport\Provider\SchemaProviderPresets;
 use OCA\OpenRegister\Service\SchemaImport\SnapshotProvenanceMigration;
 use OCP\Migration\IOutput;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use RuntimeException;
 
 /**
  * REQ-SIE-009: a snapshot-era schema is migrated once; baseline and reference are kept.
  *
- * @covers \OCA\OpenRegister\Repair\MigrateImportSourceSnapshots
- * @covers \OCA\OpenRegister\Service\SchemaImport\SnapshotProvenanceMigration
- * @uses \OCA\OpenRegister\Service\SchemaImport\Provider\SchemaProvider
- * @uses \OCA\OpenRegister\Service\SchemaImport\Provider\SchemaProviderPresets
- * @uses \OCA\OpenRegister\Service\SchemaImport\PresetDialectAliases
- * @uses \OCA\OpenRegister\Service\SchemaImport\GgmUploadImport
- *
  * @spec openspec/changes/schema-import-external-sources/specs/schema-import/spec.md#REQ-SIE-009
  */
+#[CoversClass(\OCA\OpenRegister\Repair\MigrateImportSourceSnapshots::class)]
+#[CoversClass(\OCA\OpenRegister\Service\SchemaImport\SnapshotProvenanceMigration::class)]
+#[UsesClass(\OCA\OpenRegister\Service\SchemaImport\Provider\SchemaProvider::class)]
+#[UsesClass(\OCA\OpenRegister\Service\SchemaImport\Provider\SchemaProviderPresets::class)]
+#[UsesClass(\OCA\OpenRegister\Service\SchemaImport\PresetDialectAliases::class)]
+#[UsesClass(\OCA\OpenRegister\Service\SchemaImport\GgmUploadImport::class)]
+#[UsesClass(\OCA\OpenRegister\Db\Schema::class)]
 class MigrateImportSourceSnapshotsTest extends TestCase {
 
 	private const BASELINE = ['name' => ['type' => 'string']];

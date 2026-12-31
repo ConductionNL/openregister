@@ -31,7 +31,7 @@ use Opis\JsonSchema\Parsers\SchemaParser;
 /**
  * The `allOf` Opis parses, as an AllErrorsAllOfKeyword.
  *
- * @spec openspec/changes/or-form-and-journey-registry/specs/form-and-journey-registry/spec.md#requirement-a-form-body-must-validate-through-the-canonical-manifest-validator
+ * @spec openspec/specs/form-and-journey-registry/spec.md#requirement-a-form-body-must-validate-through-the-canonical-manifest-validator
  */
 final class AllErrorsAllOfKeywordParser extends AllOfKeywordParser {
 	/**
@@ -55,7 +55,7 @@ final class AllErrorsAllOfKeywordParser extends AllOfKeywordParser {
 	 *
 	 * @return Keyword|null The keyword, or null when every branch is trivially true.
 	 *
-	 * @spec openspec/changes/or-form-and-journey-registry/specs/form-and-journey-registry/spec.md#requirement-a-form-body-must-validate-through-the-canonical-manifest-validator
+	 * @spec openspec/specs/form-and-journey-registry/spec.md#requirement-a-form-body-must-validate-through-the-canonical-manifest-validator
 	 */
 	#[\Override]
 	public function parse(SchemaInfo $info, SchemaParser $parser, object $shared): ?Keyword {

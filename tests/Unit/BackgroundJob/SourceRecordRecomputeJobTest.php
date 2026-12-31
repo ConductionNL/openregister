@@ -18,6 +18,7 @@ declare(strict_types=1);
 namespace OCA\OpenRegister\Tests\Unit\BackgroundJob;
 
 use OCA\OpenRegister\BackgroundJob\SourceRecordRecomputeJob;
+use OCA\OpenRegister\BackgroundJob\ForwardedJobRunner;
 use OCA\OpenRegister\BackgroundJob\Support\ActorForwardingServices;
 use OCA\OpenRegister\Db\MagicMapper\MagicObjectWriterInterface;
 use OCA\OpenRegister\Db\ObjectEntity;
@@ -42,7 +43,7 @@ use Psr\Log\LoggerInterface;
 /**
  * Pins which masters the deferred source-record recompute reaches, and as whom.
  *
- * @spec openspec/changes/archive/2026-12-05-object-event-sync-async-split/tasks.md#4.1
+ * @spec openspec/specs/event-driven-architecture/spec.md
  */
 class SourceRecordRecomputeJobTest extends TestCase {
 
@@ -62,11 +63,14 @@ class SourceRecordRecomputeJobTest extends TestCase {
 
 		$job = new SourceRecordRecomputeJob(
 			time: $this->createMock(ITimeFactory::class),
-			actor: new ActorForwardingServices(
-				userSession: $this->createMock(IUserSession::class),
-				userManager: $this->createMock(IUserManager::class),
-				organisation: $this->createMock(OrganisationServiceInterface::class),
-				logger: $this->createMock(LoggerInterface::class)
+			forwarded: new ForwardedJobRunner(
+				time: $this->createMock(ITimeFactory::class),
+				actor: new ActorForwardingServices(
+					userSession: $this->createMock(IUserSession::class),
+					userManager: $this->createMock(IUserManager::class),
+					organisation: $this->createMock(OrganisationServiceInterface::class),
+					logger: $this->createMock(LoggerInterface::class)
+				)
 			),
 			recompute: $recompute
 		);
@@ -214,11 +218,14 @@ runState: new ObjectWriteRunState(runLocks: $this->createMock(RunLockReleaseInte
 	): SourceRecordRecomputeJob {
 		return new SourceRecordRecomputeJob(
 			time: $this->createMock(ITimeFactory::class),
-			actor: new ActorForwardingServices(
-				userSession: $session ?? $this->createMock(IUserSession::class),
-				userManager: $users ?? $this->createMock(IUserManager::class),
-				organisation: $this->createMock(OrganisationServiceInterface::class),
-				logger: $this->createMock(LoggerInterface::class)
+			forwarded: new ForwardedJobRunner(
+				time: $this->createMock(ITimeFactory::class),
+				actor: new ActorForwardingServices(
+					userSession: $session ?? $this->createMock(IUserSession::class),
+					userManager: $users ?? $this->createMock(IUserManager::class),
+					organisation: $this->createMock(OrganisationServiceInterface::class),
+					logger: $this->createMock(LoggerInterface::class)
+				)
 			),
 			recompute: $recompute
 		);

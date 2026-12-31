@@ -132,14 +132,8 @@ class TimeseriesDateBucketValidator {
 		$field = (string) ($input['field'] ?? '');
 		$format = $this->fieldFormat(schema: $schema, field: $field);
 		if ($format !== 'date-time') {
-			throw new InvalidArgumentException(
-				sprintf(
-					'sub-day interval "%s" requires a `date-time` field; "%s" has format "%s"',
-					$intervalKey,
-					$field,
-					$format ?? 'unspecified'
-				)
-			);
+			$message = 'sub-day interval "%s" requires a `date-time` field; "%s" has format "%s"';
+			throw new InvalidArgumentException(sprintf($message, $intervalKey, $field, ($format ?? 'unspecified')));
 		}
 	}//end assertSubDayIntervalField()
 

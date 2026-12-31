@@ -33,18 +33,24 @@ use OCA\OpenRegister\Search\Service\Geo\GeoFeatureCollectionBuilder;
  */
 final class MapsOverviewSources {
 	/**
+	 * Extracts geometry from object rows. Stateless, so this class builds it itself.
+	 *
+	 * @var GeoFeatureCollectionBuilder
+	 */
+	public readonly GeoFeatureCollectionBuilder $geoBuilder;
+
+	/**
 	 * Bundle the services.
 	 *
 	 * @param ObjectOperationsInterface      $objectService Canonical RBAC-scoped object read facade.
-	 * @param GeoFeatureCollectionBuilder    $geoBuilder    Extracts geometry from object rows.
 	 * @param PageWidgetDeclarationInterface $registry      Registry for the page-widget surface.
 	 *
 	 * @spec openspec/specs/integration-maps-overview/spec.md
 	 */
 	public function __construct(
 		public readonly ObjectOperationsInterface $objectService,
-		public readonly GeoFeatureCollectionBuilder $geoBuilder,
 		public readonly PageWidgetDeclarationInterface $registry,
 	) {
+		$this->geoBuilder = new GeoFeatureCollectionBuilder();
 	}//end __construct()
 }//end class

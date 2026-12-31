@@ -61,7 +61,7 @@ final class ViewSeedingTest extends TestCase {
 	}
 
 	public function testSearchBindsThePortToTheSeeding(): void {
-		$this->assertSame(ViewSeeding::class, SearchWiring::BINDINGS[ViewSeedInterface::class] ?? null);
+		$this->assertSame(ViewSeeding::class, SearchWiring::bindings()[ViewSeedInterface::class] ?? null);
 		$this->assertInstanceOf(ViewSeedInterface::class, $this->seeding());
 	}
 

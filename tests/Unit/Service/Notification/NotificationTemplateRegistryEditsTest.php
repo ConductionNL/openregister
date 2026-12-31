@@ -24,15 +24,16 @@ use OCA\OpenRegister\Kernel\Contracts\TemplateRendering;
 use OCA\OpenRegister\Service\Notification\NotificationTemplateRegistry;
 use OCA\OpenRegister\Service\Notification\TemplateCatalogue;
 use OCP\IConfig;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 
 /**
  * Restoring the shipped text, cleaning an edit, unreadable edits, the any-locale fallback and long keys.
- *
- * @covers \OCA\OpenRegister\Service\Notification\NotificationTemplateRegistry
- * @uses \OCA\OpenRegister\Kernel\Contracts\TemplateRendering
- * @uses \OCA\OpenRegister\Service\Notification\TemplateCatalogue
  */
+#[CoversClass(\OCA\OpenRegister\Service\Notification\NotificationTemplateRegistry::class)]
+#[UsesClass(\OCA\OpenRegister\Kernel\Contracts\TemplateRendering::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Notification\TemplateCatalogue::class)]
 class NotificationTemplateRegistryEditsTest extends TestCase {
 
 	/**

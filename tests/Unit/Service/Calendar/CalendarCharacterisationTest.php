@@ -664,7 +664,7 @@ class CalendarCharacterisationTest extends TestCase {
 
 		$service = new ObjectCalendarFeedService(
 			new ObjectCalendarFeedSources($this->objectsIn($objects), $schemas, $this->createMock(SavedViewsInterface::class), $users),
-			new ObjectCalendarFeedRendering($zone, $this->builderIn($builder), new IcalendarWriter()),
+			new ObjectCalendarFeedRendering($zone, $this->builderIn($builder)),
 			$this->createMock(LoggerInterface::class)
 		);
 

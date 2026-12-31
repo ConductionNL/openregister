@@ -131,7 +131,7 @@ class ExampleSetEngineKinds {
 	 *
 	 * @return array<int, string> One refusal per part that quotes it elsewhere.
 	 *
-	 * @spec openspec/changes/example-set-access-links-and-grants/specs/example-sets/spec.md#requirement-a-change-may-quote-an-access-link-of-its-fragment
+	 * @spec openspec/specs/example-sets/spec.md#requirement-a-change-may-quote-an-access-link-of-its-fragment
 	 */
 	private function addressRefusals(array $fragment): array {
 		$parts = array_diff_key($fragment, ['app' => true, 'file' => true, 'dir' => true, 'changes' => true]);
@@ -244,7 +244,7 @@ class ExampleSetEngineKinds {
 	 * @return bool Whether the record changed and is to be written.
 	 *
 	 * @spec openspec/specs/example-sets/spec.md#requirement-a-change-may-quote-a-flow-of-its-fragment
-	 * @spec openspec/changes/example-set-access-links-and-grants/specs/example-sets/spec.md#requirement-a-change-may-quote-an-access-link-of-its-fragment
+	 * @spec openspec/specs/example-sets/spec.md#requirement-a-change-may-quote-an-access-link-of-its-fragment
 	 */
 	public function installBeforeChanges(ExampleSetFragmentWrite $write, RecordLedger $ledger): bool {
 		$changed = false;
@@ -267,7 +267,7 @@ class ExampleSetEngineKinds {
 	 *
 	 * @return array<string, array{id: int, uuid: string, url: string}> None when this OpenRegister cannot mint links.
 	 *
-	 * @spec openspec/changes/example-set-access-links-and-grants/specs/example-sets/spec.md#requirement-a-change-may-quote-an-access-link-of-its-fragment
+	 * @spec openspec/specs/example-sets/spec.md#requirement-a-change-may-quote-an-access-link-of-its-fragment
 	 */
 	public function accessLinksOf(array $fragment, ?array $record): array {
 		return ($this->links->accessLinks?->placeholders(fragment: $fragment, record: $record) ?? []);

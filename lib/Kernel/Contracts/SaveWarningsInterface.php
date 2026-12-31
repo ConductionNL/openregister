@@ -17,7 +17,7 @@
  *
  * @link https://OpenRegister.app
  *
- * @spec openspec/changes/rules-compose-read-transitions-and-time/specs/object-lifecycle/spec.md
+ * @spec openspec/specs/object-lifecycle/spec.md
  */
 
 declare(strict_types=1);
@@ -29,7 +29,7 @@ namespace OCA\OpenRegister\Kernel\Contracts;
  * can carry them (task 4.3b). A save event only carries errors; a warning
  * saves, so it travels beside the event instead of on it.
  *
- * @spec openspec/changes/rules-compose-read-transitions-and-time/specs/object-lifecycle/spec.md
+ * @spec openspec/specs/object-lifecycle/spec.md
  */
 interface SaveWarningsInterface {
 
@@ -41,7 +41,7 @@ interface SaveWarningsInterface {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/rules-compose-read-transitions-and-time/specs/object-lifecycle/spec.md
+	 * @spec openspec/specs/object-lifecycle/spec.md
 	 */
 	public function add(?string $object, array $warning): void;
 
@@ -50,7 +50,7 @@ interface SaveWarningsInterface {
 	 *
 	 * @return array<int, array<string, mixed>> The warnings, in the order they were raised, each naming its object.
 	 *
-	 * @spec openspec/changes/rules-compose-read-transitions-and-time/specs/object-lifecycle/spec.md
+	 * @spec openspec/specs/object-lifecycle/spec.md
 	 */
 	public function drain(): array;
 }//end interface
