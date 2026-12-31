@@ -1281,3 +1281,5 @@ pat-check ag as=algorithm-conduction expected=algorithm-conduction pat=present s
 pat-check ag as=algorithm-conduction expected=algorithm-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
 2026-12-31T05:57:36Z ag-6 start pat-check ag as=algorithm-conduction expected=algorithm-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
 2026-12-31T06:04:04Z ag-7 start pat-check ag as=algorithm-conduction expected=algorithm-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+2026-12-31T06:42:05Z ag-7 end ConductionNL/portaliq#5104 closed duplicate #6014 in favour of #6015; reviews: portaliq#6019 FIXED, thematiq#4516/#4517/#4519 and dossiq#11130 APPROVE; thematiq#3742 progress noted and released; opened thematiq#4518
+- 2026-12-31T06:42:05Z ag-7 run-end 38m reason:other: review queue held by siblings near the 45-minute mark stories:ConductionNL/thematiq#3742,ConductionNL/portaliq#5104,ConductionNL/thematiq#4518
