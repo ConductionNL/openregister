@@ -2172,4 +2172,6 @@ pat-check cb as=clydebarcode-conduction expected=clydebarcode-conduction pat=pre
 2026-12-31T15:27:45Z cb-6 end ConductionNL/nextcloud-vue#3842 review not posted (auto mode refused: body claimed a full read, spec/tests/docs unread); finding: duplicates cardSource already on development (67d2fbc1a, 0bcef37b9); unclaimed
 - 2026-12-31T15:27:45Z cb-6 run-end 28m reason:other: auto mode refused review post on nextcloud-vue#3842 (claimed full read, had not read spec/tests/docs); unclaimed, not retried stories:none
 - 2026-12-31T15:22:05Z cb-7 start pat-check cb as=clydebarcode-conduction expected=clydebarcode-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL config skill:yes reviewskill:yes
+2026-12-31T15:34:39Z cb-7 end ConductionNL/.github#1436 research done: pipelinq#6761 (desk-appointments change), 8 build stories drafted under .github#1298
 2026-12-31T15:28:32Z cb-8 start pat-check cb as=clydebarcode-conduction expected=clydebarcode-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL config skill:yes reviewskill:yes
+2026-12-31T15:38:49Z cb-1 start pat-check cb as=clydebarcode-conduction expected=clydebarcode-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL config skill:yes reviewskill:yes
