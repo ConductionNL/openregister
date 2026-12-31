@@ -1831,3 +1831,5 @@ pat-check cb as=clydebarcode-conduction expected=clydebarcode-conduction pat=pre
 - 2026-12-31T00:54:21Z cb-2 run-end 37m reason:other: ladder worked, design-system#1637 part built and pushed, the rest continues next run stories:ConductionNL/design-system#1637,ConductionNL/pipelinq#6562
 2026-12-31T00:51:20Z cb-3 start
 pat-check cb as=clydebarcode-conduction expected=clydebarcode-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+2026-12-31T00:55:24Z cb-7 end ConductionNL/integriq#5159 three coverage slices up (#6071 #6072 #6076); fixes #6075 (closes #6074) and #6078 (closes #6077) opened from defects found while slicing; one review post refused by auto mode, review released
+- 2026-12-31T00:55:24Z cb-7 run-end 34m reason:other: time used; review posting refused once, built instead stories:ConductionNL/integriq#5159,ConductionNL/integriq#6074,ConductionNL/integriq#6077,ConductionNL/pipelinq#6562,ConductionNL/pipelinq#6509
