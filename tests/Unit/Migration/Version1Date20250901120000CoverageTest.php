@@ -22,7 +22,6 @@ use PHPUnit\Framework\TestCase;
 /**
  * Adds the nullable summary column to the objects table, once, and says so.
  *
- * @covers \OCA\OpenRegister\Migration\Version1Date20250901120000
  */
 final class Version1Date20250901120000CoverageTest extends TestCase {
 	use SchemaTableMockTrait;

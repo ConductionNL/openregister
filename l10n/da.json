@@ -2732,6 +2732,7 @@
         "Tools respect the agent's views, permissions, and organization boundaries.": "Værktøjer respekterer agentens visninger, tilladelser og organisationsgrænser.",
         "Top Deleters": "Hyppigste slettere",
         "Total": "I alt",
+        "(no value)": "(ingen værdi)",
         "Total Audit Trails": "Revisionsspor i alt",
         "Total Chunks Available:": "Tilgængelige chunks i alt:",
         "Total Deleted Items": "Slettede elementer i alt",
