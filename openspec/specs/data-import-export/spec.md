@@ -656,6 +656,7 @@ configuration with the resulting GitHub source information.
 - **GIVEN** a publishable local configuration and valid GitHub publish parameters
 - **WHEN** `publishToGitHub()` runs
 - **THEN** the configuration MUST be exported, an existing file SHA detected for updates, the content published to the target repository, and the local configuration updated with the GitHub source info
+- @e2e exclude covered by tests/Unit/Controller/ConfigurationControllerHelperChainGoldenTest.php::testAPublishSendsTheLocationAndAnswersTheCommit (phpunit)
 
 #### Scenario: Reject publishing with missing parameters
 - **GIVEN** a publish request missing required GitHub parameters
