@@ -7578,3 +7578,5 @@ Controller/Support/SupportLogControllerServices.php,,Controller,,,,,Platform
 Service/BugReport/,,Service,,,,,Platform
 Service/NewContactCard.php,,Service,,,,,Integrations
 Service/JsonLd/JsonLdPaginationTerms.php,,Service,,,,,Core
+Service/BulkJob/BulkJobSchemaVersions.php,,Service,,,,,Core
+Service/BulkJob/BulkJobReversalWindow.php,,Service,,,,,Core
