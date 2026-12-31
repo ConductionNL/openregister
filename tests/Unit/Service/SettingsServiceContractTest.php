@@ -26,13 +26,14 @@ use OCA\OpenRegister\Service\ContractBindings;
 use OCA\OpenRegister\Service\SettingsCacheInterface;
 use OCA\OpenRegister\Service\SettingsService;
 use OCA\OpenRegister\Service\SettingsValidationInterface;
+use PHPUnit\Framework\Attributes\CoversNothing;
 use PHPUnit\Framework\TestCase;
 use ReflectionClass;
 
 /**
- * @coversNothing
- * @uses \OCA\OpenRegister\AppInfo\ClassAliasMap
+ * The settings service contract: its namespace, its own methods, its roles and its binding.
  */
+#[CoversNothing]
 class SettingsServiceContractTest extends TestCase {
 
 	/**
