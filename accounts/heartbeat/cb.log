@@ -2053,3 +2053,5 @@ pat-check cb as=clydebarcode-conduction expected=clydebarcode-conduction pat=pre
 pat-check cb as=clydebarcode-conduction expected=clydebarcode-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
 2026-12-31T09:52:08Z cb-3 start
 pat-check cb as=clydebarcode-conduction expected=clydebarcode-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+2026-12-31T10:15:16Z cb-3 end ConductionNL/integriq#5159 two coverage slices (#6165, #6173); learniq#4507 promotion approved
+- 2026-12-31T10:15:16Z cb-3 run-end 22m reason:other: review post refused once (unclaimed), then two coverage slices; session ended early by tool refusals stories:ConductionNL/integriq#5159
