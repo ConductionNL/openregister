@@ -15,7 +15,7 @@
  *
  * @link https://OpenRegister.app
  *
- * @spec openspec/changes/archive/2026-12-05-redaction-release-safeguards/tasks.md#task-2.1
+ * @spec openspec/specs/redaction-output-guarantee/spec.md#requirement-nothing-is-written-until-a-person-has-checked-it-req-rrs-002-carried-from-filinq-req-rwb-02
  */
 
 // phpcs:disable PEAR.Commenting.FunctionComment.Missing -- arrange/act/assert PHPUnit conventions.
@@ -50,10 +50,8 @@ use Psr\Log\LoggerInterface;
  */
 #[CoversClass(\OCA\OpenRegister\Db\EntityRelationMapper::class)]
 #[CoversClass(\OCA\OpenRegister\Db\EntityRelation::class)]
-#[CoversClass(\OCA\OpenRegister\Migration\Version1Date20261114100100::class)]
 #[UsesClass(\OCA\OpenRegister\Db\DecisionMetadataEdit::class)]
 #[UsesClass(\OCA\OpenRegister\Db\DecisionMetadataChange::class)]
-#[UsesClass(\OCA\OpenRegister\Db\EntityRelation\EntityRelationFieldTypes::class)]
 #[UsesClass(\OCA\OpenRegister\Db\TypedFieldsJson::class)]
 #[UsesClass(\OCA\OpenRegister\Exception\CustomValidationException::class)]
 #[UsesClass(\OCA\OpenRegister\Service\Registers\EntityEventPublisher::class)]

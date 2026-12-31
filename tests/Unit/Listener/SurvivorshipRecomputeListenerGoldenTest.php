@@ -34,7 +34,7 @@ use OCA\OpenRegister\Listener\Support\SurvivorshipResolvers;
  * that trust rows are read RBAC- and tenant-scoped. Pinned on the code before
  * the A29 refactor so the refactor cannot change them.
  *
- * @spec openspec/changes/mdm-survivorship-engine/tasks.md#4.1
+ * @spec openspec/specs/mdm-survivorship/spec.md
  */
 class SurvivorshipRecomputeListenerGoldenTest extends TestCase {
 

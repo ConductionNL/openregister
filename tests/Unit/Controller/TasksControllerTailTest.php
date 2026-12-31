@@ -46,6 +46,9 @@ use PHPUnit\Framework\Attributes\UsesClass;
 #[UsesClass(\OCA\OpenRegister\Db\TaskInboxOrder::class)]
 #[UsesClass(\OCA\OpenRegister\Db\TaskInboxSelection::class)]
 #[UsesClass(\OCA\OpenRegister\Service\Task\TaskInboxPage::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Controller\Support\TaskInboxAnswers::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Controller\Support\TaskInboxCaller::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Controller\Support\TaskInboxQuery::class)]
 final class TasksControllerTailTest extends TestCase {
 
 	public function testASessionGoneAtTheGroupReadAsksTheInboxWithNoGroups(): void {

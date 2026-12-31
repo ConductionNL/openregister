@@ -1,4 +1,4 @@
-/**
+/*!
  * The Dutch API design rules dialog: reads a register's report, shows the rules
  * grouped by result with their findings, and lets an administrator probe.
  *
@@ -6,6 +6,7 @@
  * @license EUPL-1.2
  * @copyright 2026 Conduction B.V.
  */
+
 import { getCurrentUser } from '@nextcloud/auth'
 import axios from '@nextcloud/axios'
 import { mount } from '@vue/test-utils'

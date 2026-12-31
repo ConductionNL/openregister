@@ -22,6 +22,8 @@ declare(strict_types=1);
 
 namespace OCA\OpenRegister\Tests\Unit\Db;
 
+// phpcs:disable CustomSniffs.Functions.NamedParameters.RequireNamedParameters -- PHPUnit positional assertions.
+
 use OCA\OpenRegister\Db\AuditTrail\AuditedChange;
 use OCA\OpenRegister\Db\AuditTrail\AuditedChangeDetails;
 use OCA\OpenRegister\Db\AuditTrail\AuditTrailMapperServices;
@@ -56,25 +58,25 @@ class AuditTrailMapperReadEntryTest extends TestCase {
 	 * @return AuditTrailMapper
 	 */
 	private function mapper(): AuditTrailMapper {
-		$container = $this->createMock(originalClassName: ContainerInterface::class);
+		$container = $this->createMock(type: ContainerInterface::class);
 		$container->method('get')->willThrowException(new \RuntimeException('not registered'));
 
-		$request = $this->createMock(originalClassName: IRequest::class);
+		$request = $this->createMock(type: IRequest::class);
 		$request->method('getId')->willReturn('req-1');
 		$request->method('getRemoteAddress')->willReturn('127.0.0.1');
 
-		$user = $this->createMock(originalClassName: IUser::class);
+		$user = $this->createMock(type: IUser::class);
 		$user->method('getUID')->willReturn('clerk-1');
 		$user->method('getDisplayName')->willReturn('Clerk One');
 
-		$session = $this->createMock(originalClassName: IUserSession::class);
+		$session = $this->createMock(type: IUserSession::class);
 		$session->method('getUser')->willReturn($user);
 
 		return new AuditTrailMapper(
-			db: $this->createMock(originalClassName: IDBConnection::class),
+			db: $this->createMock(type: IDBConnection::class),
 			services: new AuditTrailMapperServices(
 				container: $container,
-				logger: $this->createMock(originalClassName: LoggerInterface::class),
+				logger: $this->createMock(type: LoggerInterface::class),
 				userSession: $session,
 				request: $request
 			)

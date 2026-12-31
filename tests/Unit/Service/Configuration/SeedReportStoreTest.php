@@ -65,6 +65,26 @@ final class SeedReportStoreTest extends TestCase {
 		$this->assertArrayHasKey(SeedReportStore::REPORT_KEY, $this->values);
 	}//end testAReportWithoutDigestKeepsTheEarlierDigest()
 
+	public function testAProblemThatIsNotUtf8StillLeavesAReport(): void {
+		$store  = $this->store();
+		$report = new SeedReport(directory: '/seed', digest: 'd1', moment: 'm', files: [], problems: ["caf\xE9.json could not be read"]);
+
+		$store->remember(report: $report, digest: 'd1');
+
+		$stored = $store->lastReport();
+		$this->assertIsArray($stored);
+		$this->assertSame('/seed', $stored['directory']);
+		$this->assertSame(["caf\u{FFFD}.json could not be read"], $stored['problems']);
+		$this->assertTrue($store->isLastDigest(digest: 'd1'));
+	}//end testAProblemThatIsNotUtf8StillLeavesAReport()
+
+	public function testADigestWithoutAStoredReportDoesNotCountAsSeen(): void {
+		$this->values[SeedReportStore::DIGEST_KEY] = 'd1';
+		$this->values[SeedReportStore::REPORT_KEY] = '';
+
+		$this->assertFalse($this->store()->isLastDigest(digest: 'd1'));
+	}//end testADigestWithoutAStoredReportDoesNotCountAsSeen()
+
 	public function testNoOrAnUndecodableReportIsNull(): void {
 		$this->assertNull($this->store()->lastReport());
 

@@ -1,4 +1,4 @@
-/**
+/*!
  * What the flow overview and the run page derive from the flow and run
  * records: step order, the failed step, durations and run counts.
  *
@@ -104,6 +104,14 @@ const TRIGGER_LABELS = new Map([
 	['schedule', () => t('openregister', 'On a schedule')],
 	['manual', () => t('openregister', 'Someone starts it')],
 	['test', () => t('openregister', 'A test run')],
+	['sub-flow', () => t('openregister', 'Started by another flow')],
+	['retry', () => t('openregister', 'A retry of an earlier run')],
+	['scheduled', () => t('openregister', 'On a schedule')],
+	['object.transitioned', () => t('openregister', 'An object changes state')],
+	['transition', () => t('openregister', 'An object changes state')],
+	['created', () => t('openregister', 'An object is created')],
+	['updated', () => t('openregister', 'An object changes')],
+	['deleted', () => t('openregister', 'An object is deleted')],
 ])
 
 /**
@@ -259,13 +267,14 @@ function runLog(run) {
 }
 
 /**
- * A run's duration: the sum of its recorded step durations.
+ * The summed durations of a run's recorded steps: the time spent working,
+ * not the time between start and end.
  *
  * @param {object} run The run record.
  * @return {number|null} Milliseconds, or null when no step recorded one.
- * @spec openspec/specs/flow-and-run-detail-pages/spec.md#requirement-the-overview-summarises-the-run-history-it-loaded
+ * @spec openspec/specs/flow-and-run-detail-pages/spec.md#requirement-a-run-has-its-own-page
  */
-export function runDuration(run) {
+export function runStepTime(run) {
 	let total = null
 	for (const entry of runLog(run)) {
 		if (typeof entry?.durationMs === 'number') {
@@ -273,6 +282,92 @@ export function runDuration(run) {
 		}
 	}
 	return total
+}
+
+/**
+ * A run's duration: the wall-clock time from its start to its end for a
+ * finished run, else the summed step durations.
+ *
+ * A parent run waits for its sub-runs, so the step sum alone said 4.8 s for a
+ * run that took four minutes.
+ *
+ * @param {object} run The run record.
+ * @return {number|null} Milliseconds, or null when neither is known.
+ * @spec openspec/specs/flow-and-run-detail-pages/spec.md#requirement-the-overview-summarises-the-run-history-it-loaded
+ */
+export function runDuration(run) {
+	return wallClock(run) ?? runStepTime(run)
+}
+
+/**
+ * A finished run's time from start to end.
+ *
+ * @param {object} run The run record.
+ * @return {number|null} Milliseconds, or null for a run still going or without both times.
+ * @spec openspec/specs/flow-and-run-detail-pages/spec.md#requirement-a-run-has-its-own-page
+ */
+function wallClock(run) {
+	if (!RUN_TERMINAL_STATUSES.includes(run?.status)) {
+		return null
+	}
+	// NaN when either time is missing, which fails the comparison below.
+	const elapsed = Date.parse(run.updated) - Date.parse(run.created)
+	return elapsed >= 0 ? elapsed : null
+}
+
+/**
+ * The write outcomes the server counts, in the order a person reads them.
+ * Mirrors FlowWriteOutcomes::ALL.
+ */
+const OUTCOME_LABELS = [
+	['created', () => t('openregister', 'Created')],
+	['updated', () => t('openregister', 'Updated')],
+	['unchanged', () => t('openregister', 'Unchanged')],
+	['kept', () => t('openregister', 'Kept')],
+	['deleted', () => t('openregister', 'Deleted')],
+	['skipped', () => t('openregister', 'Skipped')],
+	['failed', () => t('openregister', 'Failed')],
+]
+
+/**
+ * Outcome counts as labelled rows; a count of zero stays, so "wrote nothing"
+ * reads as created 0, updated 0.
+ *
+ * @param {object} counts Outcome key to count.
+ * @return {Array<{key: string, label: string, count: number}>} The rows.
+ * @spec openspec/specs/flow-and-run-detail-pages/spec.md#requirement-a-run-has-its-own-page
+ */
+function outcomeRows(counts) {
+	return OUTCOME_LABELS.map(([key, label]) => ({
+		key,
+		label: label(),
+		count: Number(counts?.[key] ?? 0),
+	})).filter(
+		(row) =>
+			row.count > 0
+			|| ['created', 'updated', 'unchanged', 'failed'].includes(row.key),
+	)
+}
+
+/**
+ * What a run's writes did: the totals of `summary.outcomes` and the same
+ * counts per write step from `summary.steps`.
+ *
+ * @param {object} run The run record.
+ * @return {{total: Array<object>, steps: Object<string, Array<object>>}|null} The outcomes, or null when the run wrote through no write step.
+ * @spec openspec/changes/flow-engine-sync-readiness/specs/flow-run-outcome-summary/spec.md#requirement-a-run-rolls-up-the-outcomes-of-its-steps-req-fesr-020
+ */
+export function runWriteOutcomes(run) {
+	const summary = run?.summary
+	const steps = Object(summary?.steps ?? {})
+	if (!summary?.outcomes || Object.keys(steps).length === 0) {
+		return null
+	}
+	const perStep = {}
+	for (const [nodeId, step] of Object.entries(steps)) {
+		perStep[nodeId] = outcomeRows(step?.outcomes)
+	}
+	return { total: outcomeRows(summary.outcomes), steps: perStep }
 }
 
 /**
@@ -627,4 +722,59 @@ export function formatDateTime(iso) {
 		dateStyle: 'medium',
 		timeStyle: 'medium',
 	})
+}
+
+/**
+ * A run's touched objects split into what it changed and what it only read:
+ * an audit row with the action `read` is not a change.
+ *
+ * @param {Array<{node: string, objects: Array<object>}>} groups The touched-objects answer, per node.
+ * @return {{changed: Array<{node: string, objects: Array<object>}>, read: Array<object>}} The changed groups (nodes that only read are dropped) and the reads.
+ * @spec openspec/specs/flow-and-run-detail-pages/spec.md#requirement-a-run-has-its-own-page
+ */
+export function splitReads(groups) {
+	const changed = []
+	const read = []
+	for (const group of Array.isArray(groups) ? groups : []) {
+		const objects = Array.isArray(group?.objects) ? group.objects : []
+		const writes = objects.filter((object) => object?.action !== 'read')
+		read.push(...objects.filter((object) => object?.action === 'read'))
+		if (writes.length > 0) {
+			changed.push({ ...group, objects: writes })
+		}
+	}
+	return { changed, read }
+}
+
+/**
+ * Where an object lives, by name: "Register › Schema", falling back to the
+ * id for a register or schema whose name could not be read.
+ *
+ * @param {{register: (string|number), schema: (string|number)}} object The object row.
+ * @param {{registers: Object<string, string>, schemas: Object<string, string>}} names Id to name.
+ * @return {string} The place, or "" when the row names neither.
+ * @spec openspec/specs/flow-and-run-detail-pages/spec.md#requirement-a-run-has-its-own-page
+ */
+export function placeLabel(object, names = {}) {
+	return [
+		nameOf(names.registers, object?.register),
+		nameOf(names.schemas, object?.schema),
+	]
+		.filter(Boolean)
+		.join(' › ')
+}
+
+/**
+ * The name an id maps to, or the id itself.
+ *
+ * @param {Object<string, string>|undefined} names Id to name.
+ * @param {string|number|null|undefined} id The id.
+ * @return {string} The name, the id, or "" without an id.
+ * @spec openspec/specs/flow-and-run-detail-pages/spec.md#requirement-a-run-has-its-own-page
+ */
+function nameOf(names, id) {
+	if (id === undefined || id === null || id === '') {
+		return ''
+	}
+	return names?.[String(id)] || String(id)
 }

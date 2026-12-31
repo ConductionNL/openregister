@@ -1,4 +1,4 @@
-/**
+/*!
  * Golden record of the API backend fields of the file settings: the label,
  * text field and hint of the Dolphin, Presidio and external OpenAnonymiser
  * connections.
@@ -7,6 +7,7 @@
  * @license EUPL-1.2
  * @copyright 2026 Conduction B.V.
  */
+
 import { flushPromises, mount } from '@vue/test-utils'
 import FileConfiguration from './FileConfiguration.vue'
 

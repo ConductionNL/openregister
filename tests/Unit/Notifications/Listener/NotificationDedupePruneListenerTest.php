@@ -86,7 +86,7 @@ class NotificationDedupePruneListenerTest extends TestCase {
 		$object = new ObjectEntity();
 		$object->setUuid('aaaa-bbbb-cccc-dddd');
 
-		$mapper = $this->createMock(originalClassName: NotificationDedupeStateMapper::class);
+		$mapper = $this->createMock(type: NotificationDedupeStateMapper::class);
 		$mapper->expects($this->never())->method('deleteByObject');
 
 		$listener = new NotificationDedupePruneListener(mapper: $mapper, logger: new NullLogger());

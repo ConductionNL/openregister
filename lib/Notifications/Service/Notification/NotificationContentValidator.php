@@ -194,7 +194,7 @@ final class NotificationContentValidator {
 			return $this->urlTargetErrors(href: (string)($target['href'] ?? ''), where: $where);
 		}
 
-		return [];
+		return (new ObjectDetailSection())->targetErrors(target: $target, where: $where);
 	}//end actionTargetErrors()
 
 	/**

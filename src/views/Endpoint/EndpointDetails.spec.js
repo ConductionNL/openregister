@@ -1,9 +1,10 @@
-/**
+/*!
  * EndpointDetails: shows the selected endpoint and wires edit, test and delete.
  *
  * @license EUPL-1.2
  * @copyright 2026 Conduction B.V.
  */
+
 import { flushPromises, mount } from '@vue/test-utils'
 import EndpointDetails from './EndpointDetails.vue'
 import { endpointStore, navigationStore } from '../../store/store.js'

@@ -15,7 +15,7 @@
  *
  * @link https://www.OpenRegister.app
  *
- * @spec openspec/changes/archive/2026-12-09-notification-created-filter-type-aware-comparison/tasks.md#task-2.1
+ * @spec openspec/specs/notificatie-engine/spec.md
  */
 
 declare(strict_types=1);
@@ -29,7 +29,7 @@ namespace OCA\OpenRegister\Notifications\Service\Notification;
  * or null value as '', a number compares numerically and a boolean as a
  * boolean. A value that cannot be read as the type is compared as text.
  *
- * @spec openspec/changes/archive/2026-12-09-notification-created-filter-type-aware-comparison/tasks.md#task-2.1
+ * @spec openspec/specs/notificatie-engine/spec.md
  */
 final class FilterValueComparison {
 
@@ -40,7 +40,7 @@ final class FilterValueComparison {
 	 *
 	 * @return array<string, string> Property name to its `type`, when it declares one as a string.
 	 *
-	 * @spec openspec/changes/archive/2026-12-09-notification-created-filter-type-aware-comparison/tasks.md#task-2.1
+	 * @spec openspec/specs/notificatie-engine/spec.md
 	 */
 	public function declaredTypes(array $properties): array {
 		$types = [];
@@ -60,7 +60,7 @@ final class FilterValueComparison {
 	 *
 	 * @return string
 	 *
-	 * @spec openspec/changes/archive/2026-12-09-notification-created-filter-type-aware-comparison/tasks.md#task-2.1
+	 * @spec openspec/specs/notificatie-engine/spec.md
 	 */
 	public function typeOf(mixed $value): string {
 		return match (true) {
@@ -78,7 +78,7 @@ final class FilterValueComparison {
 	 *
 	 * @return bool
 	 *
-	 * @spec openspec/changes/archive/2026-12-09-notification-created-filter-type-aware-comparison/tasks.md#task-2.1
+	 * @spec openspec/specs/notificatie-engine/spec.md
 	 */
 	public function same(array $read, mixed $expected): bool {
 		$actual = $read['actual'];
