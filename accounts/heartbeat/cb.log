@@ -2082,6 +2082,8 @@ pat-check cb as=clydebarcode-conduction expected=clydebarcode-conduction pat=pre
 2026-12-31T10:44:16Z cb-2 start pat-check cb as=clydebarcode-conduction expected=clydebarcode-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
 - 2026-12-31T10:52:51Z cb-2 run-end 25m reason:other: review post refused by auto mode (learniq#4524 unclaimed); one coverage slice pushed stories:ConductionNL/integriq#5159
 2026-12-31T10:50:50Z cb-3 start pat-check cb as=clydebarcode-conduction expected=clydebarcode-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+- 2026-12-31T11:27:45Z cb-3 end ConductionNL/integriq#5159 ten coverage slice PRs (#6184 #6186 #6189 #6190 #6191 #6192 #6199 #6200 #6201 #6202), plus reviews thematiq#4584 #4588 #4596, humaniq#2224, pipelinq#6740 conflict fixed
+- 2026-12-31T11:27:45Z cb-3 run-end 38m reason:other: remaining A-M gaps need a running stack or unbuilt features, no free buildable slice stories:ConductionNL/integriq#5159,ConductionNL/pipelinq#6590
 2026-12-31T11:00:09Z cb-4 start pat-check cb as=clydebarcode-conduction expected=clydebarcode-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
 2026-12-31T11:07:47Z cb-4 end ConductionNL/integriq#5159 two coverage slices (MigrationSubject #6185, DatasourceQuery)
 - 2026-12-31T11:07:47Z cb-4 run-end 16m reason:other: coverage slices done, no review/ready story needed me stories:ConductionNL/integriq#5159
