@@ -1951,3 +1951,4 @@ pat-check cb as=clydebarcode-conduction expected=clydebarcode-conduction pat=pre
 pat-check cb as=clydebarcode-conduction expected=clydebarcode-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
 - 2026-12-31T05:26:34Z cb-6 run-end 25m reason:other: reviews hermiq#3194 thematiq#4501 approved; pipelinq#6562 only awaits merge; stopped early on a tool timeout after queue listing slowness stories:ConductionNL/pipelinq#6562
 2026-12-31T05:19:48Z cb-7 start pat-check cb as=clydebarcode-conduction expected=clydebarcode-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+2026-12-31T05:28:14Z cb-8 start pat-check cb as=clydebarcode-conduction expected=clydebarcode-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
