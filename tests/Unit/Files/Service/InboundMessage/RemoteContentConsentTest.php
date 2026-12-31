@@ -23,13 +23,12 @@ namespace OCA\OpenRegister\Tests\Unit\Files\Service\InboundMessage;
 use OCA\OpenRegister\Files\Service\InboundMessage\RemoteContentConsent;
 use OCA\OpenRegister\Kernel\Contracts\OperatorActionAuditInterface;
 use OCP\IConfig;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 use RuntimeException;
 
-/**
- * @covers \OCA\OpenRegister\Files\Service\InboundMessage\RemoteContentConsent
- */
+#[CoversClass(\OCA\OpenRegister\Files\Service\InboundMessage\RemoteContentConsent::class)]
 class RemoteContentConsentTest extends TestCase {
 
 	/**

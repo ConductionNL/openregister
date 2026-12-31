@@ -99,7 +99,7 @@ final class JsonReportWriter {
 	/**
 	 * One section as the document holds it.
 	 *
-	 * @param array<string, mixed>      $widget The section's widget: key, title, subtitle (the period), type.
+	 * @param array<string, mixed>      $widget The section's widget: key, title, subtitle (the period), type, and comparison for a comparison block.
 	 * @param array<string, mixed>|null $data   The section's data: groups, and a table or a metric when it has one.
 	 *
 	 * @return array<string, mixed>
@@ -119,6 +119,23 @@ final class JsonReportWriter {
 			}
 		}
 
-		return $section;
+		return $this->withComparison(section: $section, widget: $widget);
 	}//end section()
+
+	/**
+	 * The section with the comparison its block is, so a widget can pick it by key and period.
+	 *
+	 * @param array<string, mixed> $section The built section.
+	 * @param array<string, mixed> $widget  The section's widget.
+	 *
+	 * @return array<string, mixed>
+	 */
+	private function withComparison(array $section, array $widget): array {
+		$comparison = (string)($widget['comparison'] ?? '');
+		if ($comparison !== '') {
+			$section['comparison'] = $comparison;
+		}
+
+		return $section;
+	}//end withComparison()
 }//end class

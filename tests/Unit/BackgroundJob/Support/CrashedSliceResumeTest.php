@@ -20,6 +20,8 @@ use PHPUnit\Framework\TestCase;
 
 #[CoversClass(\OCA\OpenRegister\BackgroundJob\Support\CrashedSliceResume::class)]
 #[CoversMethod(\OCA\OpenRegister\Service\Flow\Nodes\IterationSliceConfig::class, 'replaySafe')]
+
+#[CoversClass(\OCA\OpenRegister\Service\Flow\Nodes\IterationSliceConfig::class)]
 class CrashedSliceResumeTest extends TestCase {
 
 	/**

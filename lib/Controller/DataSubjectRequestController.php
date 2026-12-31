@@ -72,7 +72,7 @@ class DataSubjectRequestController extends Controller {
 	 *   unauthorised subject ids resolve to no rows. Admin DSAR case-management lives in the separate
 	 *   DsarController (ADR-047).
 	 *
-	 * @spec openspec/changes/gdpr-data-subject-rights/tasks.md#task-2.2
+	 * @spec openspec/specs/gdpr-data-subject-rights/spec.md
 	 */
 	public function subjectData(): JSONResponse {
 		$subject = (string)($this->request->getParam(key: 'subject') ?? '');
@@ -101,7 +101,7 @@ class DataSubjectRequestController extends Controller {
 	 * @no-admin-idor-exempt Guarded downstream: as subjectData; every object is loaded via
 	 *   MagicMapper::find(_rbac:true,_multitenancy:true), so only objects the caller may read are exported.
 	 *
-	 * @spec openspec/changes/gdpr-data-subject-rights/tasks.md#task-2.3
+	 * @spec openspec/specs/gdpr-data-subject-rights/spec.md
 	 */
 	public function accessExport(): JSONResponse {
 		$subject = (string)($this->request->getParam(key: 'subject') ?? '');
@@ -129,7 +129,7 @@ class DataSubjectRequestController extends Controller {
 	 *   MagicMapper::find(_rbac:true,_multitenancy:true); an unauthorised or absent id yields 404 and the write
 	 *   is re-scoped with the same flags.
 	 *
-	 * @spec openspec/changes/gdpr-data-subject-rights/tasks.md#task-2.4
+	 * @spec openspec/specs/gdpr-data-subject-rights/spec.md
 	 */
 	public function rectify(): JSONResponse {
 		$objectId = (string)($this->request->getParam(key: 'object') ?? '');
@@ -155,7 +155,7 @@ class DataSubjectRequestController extends Controller {
 	 *   MagicMapper::find(_rbac:true,_multitenancy:true); unauthorised loads are excluded and saveObject
 	 *   re-enforces _rbac + _multitenancy.
 	 *
-	 * @spec openspec/changes/gdpr-data-subject-rights/tasks.md#task-2.5
+	 * @spec openspec/specs/gdpr-data-subject-rights/spec.md
 	 */
 	public function erase(): JSONResponse {
 		$subject = (string)($this->request->getParam(key: 'subject') ?? '');
@@ -186,7 +186,7 @@ class DataSubjectRequestController extends Controller {
 	 * @no-admin-idor-exempt Guarded downstream: DataSubjectRequestService::setRestriction loads the object via
 	 *   MagicMapper::find(_rbac:true,_multitenancy:true); a null result yields 404.
 	 *
-	 * @spec openspec/changes/gdpr-data-subject-rights/tasks.md#task-2.6
+	 * @spec openspec/specs/gdpr-data-subject-rights/spec.md
 	 */
 	public function restrict(): JSONResponse {
 		$objectId = (string)($this->request->getParam(key: 'object') ?? '');
@@ -209,7 +209,7 @@ class DataSubjectRequestController extends Controller {
 	 * @no-admin-idor-exempt Guarded downstream: DataSubjectRequestService::setObjection loads the object via
 	 *   MagicMapper::find(_rbac:true,_multitenancy:true); a null result yields 404.
 	 *
-	 * @spec openspec/changes/gdpr-data-subject-rights/tasks.md#task-2.6
+	 * @spec openspec/specs/gdpr-data-subject-rights/spec.md
 	 */
 	public function objection(): JSONResponse {
 		$objectId = (string)($this->request->getParam(key: 'object') ?? '');

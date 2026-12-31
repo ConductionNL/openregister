@@ -34,10 +34,13 @@ use OCA\OpenRegister\Notifications\Service\Webhook\CloudEventFormatterInterface;
 use OCA\OpenRegister\Notifications\Service\Webhook\WebhookInterceptionCache;
 use OCA\OpenRegister\Service\MappingService;
 use OCA\OpenRegister\Service\WebhookDispatchServices;
+use OCA\OpenRegister\Service\Webhook\WebhookPayloadFilter;
 use OCA\OpenRegister\Service\WebhookService;
 use OCA\OpenRegister\Service\WebhookStores;
 use OCP\BackgroundJob\IJobList;
 use OCP\IRequest;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
@@ -45,22 +48,31 @@ use Psr\Log\LoggerInterface;
 
 /**
  * interceptRequest with matching webhooks.
- *
- * @covers \OCA\OpenRegister\Service\WebhookService
- * @uses \OCA\OpenRegister\Db\Webhook
- * @uses \OCA\OpenRegister\Db\WebhookLog
- * @uses \OCA\OpenRegister\Service\WebhookDelivery
- * @uses \OCA\OpenRegister\Service\WebhookDeliveryAttempt
- * @uses \OCA\OpenRegister\Service\WebhookDeliveryRecorder
- * @uses \OCA\OpenRegister\Service\WebhookDispatchServices
- * @uses \OCA\OpenRegister\Service\WebhookEvent
- * @uses \OCA\OpenRegister\Service\WebhookRequestOptions
- * @uses \OCA\OpenRegister\Service\WebhookStores
- * @uses \OCA\OpenRegister\Notifications\Service\Webhook\CloudEventAttributes
- * @uses \OCA\OpenRegister\Service\Http\OutboundUrlGuard
- * @uses   \OCA\OpenRegister\Db\Support\SecretAtRest
- * @uses \OCA\OpenRegister\Db\Support\SealedSecret
  */
+#[CoversClass(\OCA\OpenRegister\Service\WebhookService::class)]
+#[UsesClass(\OCA\OpenRegister\Db\Webhook::class)]
+#[UsesClass(\OCA\OpenRegister\Db\WebhookLog::class)]
+#[UsesClass(\OCA\OpenRegister\Service\WebhookDelivery::class)]
+#[UsesClass(\OCA\OpenRegister\Service\WebhookDeliveryAttempt::class)]
+#[UsesClass(\OCA\OpenRegister\Service\WebhookDeliveryRecorder::class)]
+#[UsesClass(\OCA\OpenRegister\Service\WebhookDispatchServices::class)]
+#[UsesClass(\OCA\OpenRegister\Service\WebhookEvent::class)]
+#[UsesClass(\OCA\OpenRegister\Service\WebhookRequestOptions::class)]
+#[UsesClass(\OCA\OpenRegister\Service\WebhookStores::class)]
+#[UsesClass(\OCA\OpenRegister\Notifications\Service\Webhook\CloudEventAttributes::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Http\OutboundUrlGuard::class)]
+#[UsesClass(\OCA\OpenRegister\Db\Support\SecretAtRest::class)]
+#[UsesClass(\OCA\OpenRegister\Db\Support\SealedSecret::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Webhook\WebhookPayloadFilter::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\AppInfo\ClassAliasMap::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Service\Security\SafeFetchUrl::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Service\Webhook\WebhookInterception::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Service\Webhook\WebhookInterceptionMatcher::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Service\Webhook\WebhookMappingRunner::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Service\Webhook\WebhookPayloadBuilder::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Service\Webhook\WebhookReceiverBreaker::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Service\Webhook\WebhookRequestSender::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Service\Webhook\WebhookResponseBodyPreview::class)]
 class WebhookInterceptRequestCharacterisationTest extends TestCase {
 
 	private WebhookMapper&MockObject $webhookMapper;
@@ -329,9 +341,7 @@ class WebhookInterceptRequestCharacterisationTest extends TestCase {
 		$webhook->setFilters(json_encode($filters));
 		$payload = ['action' => 'create', 'count' => 3, 'object' => ['schema' => 7]];
 
-		$method = new \ReflectionMethod(WebhookService::class, 'passesFilters');
-
-		$this->assertSame($expected, $method->invoke($this->service(), $webhook, $payload));
+		$this->assertSame($expected, (new WebhookPayloadFilter())->passes(webhook: $webhook, payload: $payload));
 	}//end testPassesFilters()
 
 	/**

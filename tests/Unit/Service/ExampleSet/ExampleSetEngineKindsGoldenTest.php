@@ -57,22 +57,22 @@ use OCA\OpenRegister\Service\ExampleSet\ExampleSetValues;
 use OCA\OpenRegister\Service\ExampleSet\RecordLedger;
 use OCA\OpenRegister\Service\ExampleSet\ExampleSetWatchers;
 use OCA\OpenRegister\Service\ExampleSet\ExampleSetWorkRowKinds;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 
-/**
- * @covers \OCA\OpenRegister\Service\ExampleSet\ExampleSetEngineKinds
- * @covers \OCA\OpenRegister\Service\ExampleSet\ExampleSetWorkRowKinds
- * @covers \OCA\OpenRegister\Service\ExampleSet\ExampleSetOwnRowKinds
- * @covers \OCA\OpenRegister\Service\ExampleSet\ExampleSetLinkRowKinds
- * @covers \OCA\OpenRegister\Service\ExampleSet\ExampleSetAppRowKinds
- * @covers \OCA\OpenRegister\Service\ExampleSet\ExampleSetHistoryRowKinds
- * @uses \OCA\OpenRegister\Service\ExampleSet\ExampleSetAppAndHistoryRowKinds
- * @uses \OCA\OpenRegister\Service\ExampleSet\ExampleSetFragmentRows
- * @uses \OCA\OpenRegister\Service\ExampleSet\ExampleSetFragmentWrite
- * @uses \OCA\OpenRegister\Service\ExampleSet\ExampleSetValues
- * @uses \OCA\OpenRegister\Service\ExampleSet\RecordLedger
- * @uses \OCA\OpenRegister\Service\ExampleSet\ExampleSetFragmentCheck
- */
+#[CoversClass(\OCA\OpenRegister\Service\ExampleSet\ExampleSetEngineKinds::class)]
+#[CoversClass(\OCA\OpenRegister\Service\ExampleSet\ExampleSetWorkRowKinds::class)]
+#[CoversClass(\OCA\OpenRegister\Service\ExampleSet\ExampleSetOwnRowKinds::class)]
+#[CoversClass(\OCA\OpenRegister\Service\ExampleSet\ExampleSetLinkRowKinds::class)]
+#[CoversClass(\OCA\OpenRegister\Service\ExampleSet\ExampleSetAppRowKinds::class)]
+#[CoversClass(\OCA\OpenRegister\Service\ExampleSet\ExampleSetHistoryRowKinds::class)]
+#[UsesClass(\OCA\OpenRegister\Service\ExampleSet\ExampleSetAppAndHistoryRowKinds::class)]
+#[UsesClass(\OCA\OpenRegister\Service\ExampleSet\ExampleSetFragmentRows::class)]
+#[UsesClass(\OCA\OpenRegister\Service\ExampleSet\ExampleSetFragmentWrite::class)]
+#[UsesClass(\OCA\OpenRegister\Service\ExampleSet\ExampleSetValues::class)]
+#[UsesClass(\OCA\OpenRegister\Service\ExampleSet\RecordLedger::class)]
+#[UsesClass(\OCA\OpenRegister\Service\ExampleSet\ExampleSetFragmentCheck::class)]
 class ExampleSetEngineKindsGoldenTest extends TestCase {
 	/**
 	 * Each part, in the order the kinds run, with its writer class and its noun.

@@ -41,6 +41,8 @@ use OCP\IUser;
 use OCP\IUserSession;
 use OCP\Share\IManager;
 use OCP\Share\IShare;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Container\ContainerInterface;
 use Psr\Container\NotFoundExceptionInterface;
@@ -49,17 +51,16 @@ use RuntimeException;
 
 /**
  * Edge tests for ShareLinkService.
- *
- * @covers \OCA\OpenRegister\Service\ShareLinkService
- * @uses   \OCA\OpenRegister\Service\Sharing\ObjectShareLookup
- * @uses   \OCA\OpenRegister\Service\ShareDraft
- * @uses   \OCA\OpenRegister\Db\ObjectEntity
- * @uses   \OCA\OpenRegister\Db\Schema
- * @uses   \OCA\OpenRegister\Service\Object\PermissionAsk
- * @uses   \OCA\OpenRegister\Service\Object\PermissionCheckOptions
- * @uses   \OCA\OpenRegister\Service\ShareRequest
- * @uses   \OCA\OpenRegister\Service\ShareListingRun
  */
+#[CoversClass(\OCA\OpenRegister\Service\ShareLinkService::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Sharing\ObjectShareLookup::class)]
+#[UsesClass(\OCA\OpenRegister\Service\ShareDraft::class)]
+#[UsesClass(\OCA\OpenRegister\Db\ObjectEntity::class)]
+#[UsesClass(\OCA\OpenRegister\Db\Schema::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Object\PermissionAsk::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Object\PermissionCheckOptions::class)]
+#[UsesClass(\OCA\OpenRegister\Service\ShareRequest::class)]
+#[UsesClass(\OCA\OpenRegister\Service\ShareListingRun::class)]
 class ShareLinkServiceEdgeTest extends TestCase {
 
 	private function node(int $id, string $type = FileInfo::TYPE_FILE): Node {

@@ -31,6 +31,9 @@ use PHPUnit\Framework\TestCase;
 #[UsesClass(\OCA\OpenRegister\BackgroundJob\Support\CrashedSliceResume::class)]
 #[UsesClass(\OCA\OpenRegister\BackgroundJob\Support\AbandonedFlowClaim::class)]
 #[UsesClass(\OCA\OpenRegister\BackgroundJob\Support\FlowReapRun::class)]
+#[UsesClass(\OCA\OpenRegister\Db\FlowClaim::class)]
+#[UsesClass(\OCA\OpenRegister\Db\FlowRun::class)]
+#[UsesClass(\OCA\OpenRegister\Db\FlowStream::class)]
 class CrashedSliceRecoveryTest extends TestCase {
 
 	private FlowRun $run;

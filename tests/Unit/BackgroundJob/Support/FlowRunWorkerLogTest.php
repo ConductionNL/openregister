@@ -28,6 +28,8 @@ use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 
 #[CoversClass(\OCA\OpenRegister\BackgroundJob\Support\FlowRunWorkerLog::class)]
+#[CoversClass(FlowRunWorkerLog::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Db\FlowRun::class)]
 final class FlowRunWorkerLogTest extends TestCase {
 
 	public function testSettledRunsAreLoggedWithTheirCounts(): void {

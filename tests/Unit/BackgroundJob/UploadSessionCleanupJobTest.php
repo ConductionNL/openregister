@@ -47,6 +47,7 @@ use RuntimeException;
 #[UsesClass(\OCA\OpenRegister\Service\Settings\AnonymisationSettingsForm::class)]
 #[UsesClass(\OCA\OpenRegister\Service\File\ChunkedUploadOutput::class)]
 #[UsesClass(\OCA\OpenRegister\Service\File\ChunkedUploadStorage::class)]
+#[UsesClass(\OCA\OpenRegister\Files\Service\FileSettingRules::class)]
 class UploadSessionCleanupJobTest extends TestCase {
 
 	/**

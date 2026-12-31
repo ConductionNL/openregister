@@ -35,31 +35,29 @@ use OCP\IL10N;
 use OCP\IURLGenerator;
 use OCP\IUser;
 use OCP\IUserManager;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use RuntimeException;
 use UnexpectedValueException;
 use OCA\OpenRegister\Kernel\Contracts\Value\LockRequest;
 
-/**
- * @covers \OCA\OpenRegister\Service\Flow\Nodes\LockObjectNode
- * @uses \OCA\OpenRegister\Exception\LockedException
- * @uses \OCA\OpenRegister\Service\Flow\FlowItems
- * @uses \OCA\OpenRegister\Service\Flow\FlowNodeResumeState
- * @uses \OCA\OpenRegister\Service\Flow\FlowResumeState
- * @uses \OCA\OpenRegister\Service\Flow\FlowSuspension
- * @uses \OCA\OpenRegister\Kernel\Contracts\Value\LockRequest
- * @uses \OCA\OpenRegister\Kernel\Contracts\Value\LockRunStep
- * @uses \OCA\OpenRegister\Service\Flow\FlowItemOptions
- * @uses \OCA\OpenRegister\Service\Flow\FlowItemShape
- * @uses \OCA\OpenRegister\Service\Flow\FlowNodeCall
- * @uses \OCA\OpenRegister\Service\Flow\Nodes\FlowNodePresentation
- * @uses \OCA\OpenRegister\Service\Flow\Nodes\LockAttempt
- * @uses \OCA\OpenRegister\Service\Flow\Nodes\LockHold
- * @uses \OCA\OpenRegister\Service\Flow\Nodes\LockStepContext
- * @uses \OCA\OpenRegister\Service\Flow\Nodes\LockStepRun
- * @uses \OCA\OpenRegister\Contract\LockRequest
- * @uses \OCA\OpenRegister\Contract\LockRunStep
- */
+#[CoversClass(\OCA\OpenRegister\Service\Flow\Nodes\LockObjectNode::class)]
+#[UsesClass(\OCA\OpenRegister\Exception\LockedException::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Flow\FlowItems::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Flow\FlowNodeResumeState::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Flow\FlowResumeState::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Flow\FlowSuspension::class)]
+#[UsesClass(\OCA\OpenRegister\Kernel\Contracts\Value\LockRequest::class)]
+#[UsesClass(\OCA\OpenRegister\Kernel\Contracts\Value\LockRunStep::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Flow\FlowItemOptions::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Flow\FlowItemShape::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Flow\FlowNodeCall::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Flow\Nodes\FlowNodePresentation::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Flow\Nodes\LockAttempt::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Flow\Nodes\LockHold::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Flow\Nodes\LockStepContext::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Flow\Nodes\LockStepRun::class)]
 final class LockObjectNodeTest extends TestCase {
 
 	private const RUN = 'run-aaaaaaaa-0000-0000-0000-000000000001';
@@ -341,6 +339,7 @@ final class LockObjectNodeTest extends TestCase {
 	 */
 	public function testAnUnresolvableTargetThrows(): void {
 		$this->expectException(RuntimeException::class);
+		$this->expectExceptionMessage('A lock step could not work out which object to lock from the item it received.');
 		$this->node->execute(new FlowNodeCall(items: [FlowItems::item(json: ['name' => 'no uuid here'])], config: [], context: $this->context()));
 	}//end testAnUnresolvableTargetThrows()
 
@@ -350,6 +349,8 @@ final class LockObjectNodeTest extends TestCase {
 
 	/**
 	 * A wait budget that is not a positive number is refused at authoring time.
+	 *
+	 * @spec openspec/specs/run-scoped-object-locking/spec.md#scenario-configuration-is-validated-before-the-flow-is-published
 	 *
 	 * @return void
 	 */

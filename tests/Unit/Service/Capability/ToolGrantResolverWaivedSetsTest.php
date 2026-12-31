@@ -21,11 +21,10 @@ declare(strict_types=1);
 namespace OCA\OpenRegister\Tests\Unit\Service\Capability;
 
 use OCA\OpenRegister\Service\Capability\ToolGrantResolver;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 
-/**
- * @covers \OCA\OpenRegister\Service\Capability\ToolGrantResolver
- */
+#[CoversClass(\OCA\OpenRegister\Service\Capability\ToolGrantResolver::class)]
 class ToolGrantResolverWaivedSetsTest extends TestCase {
 
 	/**

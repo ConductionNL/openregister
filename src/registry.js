@@ -1,4 +1,4 @@
-/**
+/*!
  * OpenRegister v2 component registry (ADR-036).
  *
  * Kind-tagged map passed as the `registry` prop to CnAppRoot. CnPageRenderer
@@ -103,7 +103,6 @@ export default {
 	FeaturesRoadmapIndex: page(
 		() => import('./views/roadmap/FeaturesRoadmapIndex.vue'),
 	),
-	IntegrationsView: page(() => import('./views/integration/IntegrationsView.vue')),
 	QualityIndex: page(() => import('./views/quality/QualityIndex.vue')),
 	DuplicatesIndex: page(() => import('./views/quality/DuplicatesIndex.vue')),
 	MasterEntitiesIndex: page(

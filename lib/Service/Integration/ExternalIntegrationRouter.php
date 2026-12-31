@@ -216,7 +216,7 @@ class ExternalIntegrationRouter implements ExternalIntegrationRouterInterface {
 	 * @throws ProviderUnavailableException When OpenConnector or the upstream
 	 *                                      service is unavailable.
 	 *
-	 * @spec openspec/changes/integration-brp-audit-metadata/tasks.md
+	 * @spec openspec/specs/integration-person-lookup/spec.md
 	 */
 	#[\Override]
 	public function callWithMeta(IntegrationProvider $provider, UpstreamRequest $request): array {

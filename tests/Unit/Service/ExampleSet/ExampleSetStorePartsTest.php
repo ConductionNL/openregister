@@ -24,6 +24,8 @@ use OCA\OpenRegister\Service\ExampleSet\ExampleSetStoreParts;
 use OCA\OpenRegister\Service\ExampleSet\ExampleSetValidation;
 use OCA\OpenRegister\Service\ExampleSet\ObjectCheck;
 use OCA\OpenRegister\Service\Object\ObjectValidatorInterface;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Container\ContainerInterface;
 use Psr\Log\LoggerInterface;
@@ -32,14 +34,18 @@ use RuntimeException;
 /**
  * The schema reads, ownership, validation and create parts, and the bundle that builds them.
  *
- * @covers \OCA\OpenRegister\Service\ExampleSet\ExampleSetStoreParts
- * @covers \OCA\OpenRegister\Service\ExampleSet\ExampleSetSchemaReads
- * @covers \OCA\OpenRegister\Service\ExampleSet\ExampleSetOwnership
- * @covers \OCA\OpenRegister\Service\ExampleSet\ExampleSetValidation
- * @covers \OCA\OpenRegister\Service\ExampleSet\ExampleSetCreate
- *
  * @spec openspec/specs/example-sets/spec.md#requirement-check-validates-every-object-against-its-real-schema-without-writing-req-exs-004
  */
+#[CoversClass(\OCA\OpenRegister\Service\ExampleSet\ExampleSetStoreParts::class)]
+#[CoversClass(\OCA\OpenRegister\Service\ExampleSet\ExampleSetSchemaReads::class)]
+#[CoversClass(\OCA\OpenRegister\Service\ExampleSet\ExampleSetOwnership::class)]
+#[CoversClass(\OCA\OpenRegister\Service\ExampleSet\ExampleSetValidation::class)]
+#[CoversClass(\OCA\OpenRegister\Service\ExampleSet\ExampleSetCreate::class)]
+#[UsesClass(\OCA\OpenRegister\Db\Schema::class)]
+#[UsesClass(\OCA\OpenRegister\Kernel\Contracts\ObjectRef::class)]
+#[UsesClass(\OCA\OpenRegister\Kernel\Contracts\RegisterSchemaRef::class)]
+#[UsesClass(\OCA\OpenRegister\Service\ExampleSet\ExampleSetRowWrites::class)]
+#[UsesClass(\OCA\OpenRegister\Service\ExampleSet\ObjectCheck::class)]
 class ExampleSetStorePartsTest extends TestCase {
 
 	/**
@@ -176,12 +182,13 @@ class ExampleSetStorePartsTest extends TestCase {
 		$create = new ExampleSetCreate(writes: new ExampleSetRowWrites(objectService: static fn (): ?ObjectOperationsInterface => null));
 		$draft  = ['title' => 'A', '@self' => ['status' => 'draft', 'owner' => 'portal:abc']];
 
+		$table = new RegisterSchemaRef(register: 'zaken', schema: 'zaak');
 		$this->assertSame(
 			['id' => '', 'error' => 'a draft names its own owner; it may not also name an owner from the cast'],
-			$create->create(register: 'zaken', schema: 'zaak', data: $draft, owner: 'jan')
+			$create->create(table: $table, data: $draft, owner: 'jan')
 		);
-		$this->assertSame(['id' => '', 'error' => '@self status may only be "draft"'], $create->create(register: 'zaken', schema: 'zaak', data: ['@self' => ['status' => 'published']]));
-		$this->assertSame(['id' => '', 'error' => 'OpenRegister\'s object service is not available'], $create->create(register: 'zaken', schema: 'zaak', data: $draft));
+		$this->assertSame(['id' => '', 'error' => '@self status may only be "draft"'], $create->create(table: $table, data: ['@self' => ['status' => 'published']]));
+		$this->assertSame(['id' => '', 'error' => 'OpenRegister\'s object service is not available'], $create->create(table: $table, data: $draft));
 	}//end testACreateRefusesAContradictingOrBadDraftBeforeWriting()
 
 	/**

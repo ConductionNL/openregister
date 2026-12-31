@@ -1,4 +1,4 @@
-/**
+/*!
  * The upload schema modal: prettifying the JSON, uploading a cleaned copy and
  * closing after a success, showing the error of a failed upload, and resetting
  * on close. Methods run against a plain `this` with a stub schema store.
@@ -7,6 +7,7 @@
  * @license EUPL-1.2
  * @copyright 2026 Conduction B.V.
  */
+
 import UploadSchema from './UploadSchema.vue'
 
 jest.mock('@codemirror/lang-json', () => ({

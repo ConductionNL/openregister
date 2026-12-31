@@ -29,24 +29,25 @@ declare(strict_types=1);
 namespace OCA\OpenRegister\Tests\Unit\Files\Service\File\Sanitizer;
 
 use OCA\OpenRegister\Files\Service\File\Sanitizer\PptxSanitizer;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use ZipArchive;
 
 /**
  * A presentation with gaps in it is sanitised without losing what it has.
- *
- * @covers \OCA\OpenRegister\Files\Service\File\Sanitizer\PptxSanitizer
- * @uses   \OCA\OpenRegister\Files\Service\File\Sanitizer\OoxmlPackage
- * @uses   \OCA\OpenRegister\Files\Service\File\Sanitizer\OoxmlPackageReader
- * @uses   \OCA\OpenRegister\Files\Service\File\Sanitizer\OoxmlPartNames
- * @uses   \OCA\OpenRegister\Files\Service\File\Sanitizer\OoxmlCommonParts
- * @uses   \OCA\OpenRegister\Files\Service\File\Sanitizer\OfficePartSurgery
- * @uses   \OCA\OpenRegister\Files\Service\File\Sanitizer\MetadataMask
- * @uses   \OCA\OpenRegister\Files\Service\File\SanitizationHiddenCounts
- * @uses   \OCA\OpenRegister\Files\Service\File\SanitizationReport
- * @uses   \OCA\OpenRegister\Files\Service\File\SanitizationRevisionCounts
- * @uses   \OCA\OpenRegister\Files\Service\File\SanitizationStructureCounts
  */
+#[CoversClass(\OCA\OpenRegister\Files\Service\File\Sanitizer\PptxSanitizer::class)]
+#[UsesClass(\OCA\OpenRegister\Files\Service\File\Sanitizer\OoxmlPackage::class)]
+#[UsesClass(\OCA\OpenRegister\Files\Service\File\Sanitizer\OoxmlPackageReader::class)]
+#[UsesClass(\OCA\OpenRegister\Files\Service\File\Sanitizer\OoxmlPartNames::class)]
+#[UsesClass(\OCA\OpenRegister\Files\Service\File\Sanitizer\OoxmlCommonParts::class)]
+#[UsesClass(\OCA\OpenRegister\Files\Service\File\Sanitizer\OfficePartSurgery::class)]
+#[UsesClass(\OCA\OpenRegister\Files\Service\File\Sanitizer\MetadataMask::class)]
+#[UsesClass(\OCA\OpenRegister\Files\Service\File\SanitizationHiddenCounts::class)]
+#[UsesClass(\OCA\OpenRegister\Files\Service\File\SanitizationReport::class)]
+#[UsesClass(\OCA\OpenRegister\Files\Service\File\SanitizationRevisionCounts::class)]
+#[UsesClass(\OCA\OpenRegister\Files\Service\File\SanitizationStructureCounts::class)]
 class PptxSanitizerCoverageTest extends TestCase {
 
 	private const NS = 'xmlns:p="http://schemas.openxmlformats.org/presentationml/2006/main" xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships"';

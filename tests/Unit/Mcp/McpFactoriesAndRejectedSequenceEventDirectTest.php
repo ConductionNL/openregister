@@ -38,18 +38,20 @@ use OCA\OpenRegister\Mcp\Service\Chat\StreamYieldChannel;
 use OCA\OpenRegister\Mcp\Service\Chat\StreamYieldChannels;
 use OCA\OpenRegister\Mcp\Service\Mcp\McpAnnotationValidator;
 use OCA\OpenRegister\Mcp\Service\Mcp\McpAnnotationValidators;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 
 /**
  * Two factories that hand out a fresh instance each call, and an event's getters.
- *
- * @covers \OCA\OpenRegister\Mcp\Service\Chat\StreamYieldChannels
- * @covers \OCA\OpenRegister\Mcp\Service\Mcp\McpAnnotationValidators
- * @covers \OCA\OpenRegister\Event\TaskSequenceRejectedEvent
- * @uses \OCA\OpenRegister\Db\Task
- * @uses \OCA\OpenRegister\Db\TaskSequence
- * @uses \OCA\OpenRegister\Event\AbstractTaskSequenceEvent
  */
+#[CoversClass(\OCA\OpenRegister\Mcp\Service\Chat\StreamYieldChannels::class)]
+#[CoversClass(\OCA\OpenRegister\Mcp\Service\Mcp\McpAnnotationValidators::class)]
+#[CoversClass(\OCA\OpenRegister\Event\TaskSequenceRejectedEvent::class)]
+#[UsesClass(\OCA\OpenRegister\Db\Task::class)]
+#[UsesClass(\OCA\OpenRegister\Db\TaskSequence::class)]
+#[UsesClass(\OCA\OpenRegister\Event\AbstractTaskSequenceEvent::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\AppInfo\ClassAliasMap::class)]
 class McpFactoriesAndRejectedSequenceEventDirectTest extends TestCase {
 
 	/**

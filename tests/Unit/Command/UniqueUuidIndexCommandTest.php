@@ -28,21 +28,21 @@ use OCA\OpenRegister\Command\UniqueUuidIndexCommand;
 use OCA\OpenRegister\Db\Register;
 use OCA\OpenRegister\Db\Schema;
 use OCA\OpenRegister\Service\Object\UniqueUuidIndex;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use RuntimeException;
 use Symfony\Component\Console\Command\Command;
 use Symfony\Component\Console\Tester\CommandTester;
 
-/**
- * @covers \OCA\OpenRegister\Command\UniqueUuidIndexCommand
- * @uses   \OCA\OpenRegister\Command\MagicTableCommand
- * @uses   \OCA\OpenRegister\Command\MagicTableRun
- * @uses   \OCA\OpenRegister\Command\MagicTableTarget
- * @uses   \OCA\OpenRegister\Repair\AddUniqueUuidIndex
- * @uses \OCA\OpenRegister\Db\Register
- * @uses \OCA\OpenRegister\Db\Schema
- */
+#[CoversClass(\OCA\OpenRegister\Command\UniqueUuidIndexCommand::class)]
+#[UsesClass(\OCA\OpenRegister\Command\MagicTableCommand::class)]
+#[UsesClass(\OCA\OpenRegister\Command\MagicTableRun::class)]
+#[UsesClass(\OCA\OpenRegister\Command\MagicTableTarget::class)]
+#[UsesClass(\OCA\OpenRegister\Repair\AddUniqueUuidIndex::class)]
+#[UsesClass(\OCA\OpenRegister\Db\Register::class)]
+#[UsesClass(\OCA\OpenRegister\Db\Schema::class)]
 class UniqueUuidIndexCommandTest extends TestCase {
 
 	/**

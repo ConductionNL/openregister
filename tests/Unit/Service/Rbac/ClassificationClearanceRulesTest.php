@@ -15,13 +15,13 @@ namespace OCA\OpenRegister\Tests\Unit\Service\Rbac;
 
 use OCA\OpenRegister\Service\Rbac\ClassificationClearanceRules;
 use OCA\OpenRegister\Service\Rbac\ClassificationScale;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 
-/**
- * @covers \OCA\OpenRegister\Service\Rbac\ClassificationClearanceRules
- * @covers \OCA\OpenRegister\Service\Rbac\ClassificationScale
- * @uses   \OCA\OpenRegister\Service\Rbac\ClassificationClearances
- */
+#[CoversClass(\OCA\OpenRegister\Service\Rbac\ClassificationClearanceRules::class)]
+#[CoversClass(\OCA\OpenRegister\Service\Rbac\ClassificationScale::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Rbac\ClassificationClearances::class)]
 final class ClassificationClearanceRulesTest extends TestCase {
 
 	public function testEmptyRulesClearNobodyAndBindNoAdministrator(): void {
