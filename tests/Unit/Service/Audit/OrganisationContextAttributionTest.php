@@ -19,13 +19,13 @@ namespace OCA\OpenRegister\Tests\Unit\Service\Audit;
 use OCA\OpenRegister\Db\AuditTrail;
 use OCA\OpenRegister\Service\Audit\OrganisationContextAttribution;
 use OCA\OpenRegister\Service\OrganisationContext;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 
-/**
- * @covers \OCA\OpenRegister\Service\Audit\OrganisationContextAttribution
- * @uses   \OCA\OpenRegister\Service\OrganisationContext
- * @uses   \OCA\OpenRegister\Db\AuditTrail
- */
+#[CoversClass(\OCA\OpenRegister\Service\Audit\OrganisationContextAttribution::class)]
+#[UsesClass(\OCA\OpenRegister\Service\OrganisationContext::class)]
+#[UsesClass(\OCA\OpenRegister\Db\AuditTrail::class)]
 class OrganisationContextAttributionTest extends TestCase {
 
 	public function testARowInsideAContextNamesTheOrganisation(): void {

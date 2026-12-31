@@ -3,8 +3,7 @@
 /**
  * Golden record of the AuditTrailMapper read path: the queries it builds, what it groups, which activity it tags.
  *
- * Pins the exact queries and results of getProcessingActivities() and
- * countByPurpose(), the precedence and fall-through of the AVG processing
+ * Pins the exact queries and results of getProcessingActivities(), the precedence and fall-through of the AVG processing
  * activity a row is tagged with (override, then schema, then register; with
  * every lookup that refuses or misses, and the RBAC/multitenancy flags each
  * lookup is made with), and the version handling and refusal of revertObject().
@@ -28,8 +27,6 @@ declare(strict_types=1);
 
 namespace OCA\OpenRegister\Tests\Unit\Db;
 
-use DateTime;
-use DateTimeZone;
 use OCA\OpenRegister\Db\AuditTrail\RevertOptions;
 use OCA\OpenRegister\Db\AuditTrailMapper;
 use OCA\OpenRegister\Db\AuditTrail\AuditTrailMapperServices;
@@ -45,29 +42,29 @@ use OCP\DB\QueryBuilder\IQueryBuilder;
 use OCP\IDBConnection;
 use OCP\IRequest;
 use OCP\IUserSession;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Container\ContainerInterface;
 use Psr\Log\AbstractLogger;
 use ReflectionMethod;
 
-/**
- * @covers \OCA\OpenRegister\Db\AuditTrailMapper
- * @uses   \OCA\OpenRegister\Db\AuditTrail
- * @uses   \OCA\OpenRegister\Db\AuditTrailPayloadHelper
- * @uses   \OCA\OpenRegister\Db\AuditTrail\AuditTrailMapperServices
- * @uses   \OCA\OpenRegister\Db\AuditTrail\RevertOptions
- * @uses   \OCA\OpenRegister\Db\JsonArrayColumn
- * @uses   \OCA\OpenRegister\Db\MagicMapper\StatisticsScope
- * @uses   \OCA\OpenRegister\Db\ObjectEntity
- * @uses   \OCA\OpenRegister\Db\Register
- * @uses   \OCA\OpenRegister\Db\Schema
- * @uses   \OCA\OpenRegister\Db\Schema\AnnotationVocabulary
- * @uses   \OCA\OpenRegister\Db\Schema\ConfigurationEntryRules
- * @uses   \OCA\OpenRegister\Db\Schema\ConfigurationValidator
- * @uses   \OCA\OpenRegister\Db\Verwerkingsactiviteit
- * @uses   \OCA\OpenRegister\Kernel\Contracts\ListQuery
- * @uses \OCA\OpenRegister\AppInfo\ClassAliasMap
- */
+#[CoversClass(\OCA\OpenRegister\Db\AuditTrailMapper::class)]
+#[UsesClass(\OCA\OpenRegister\Db\AuditTrail::class)]
+#[UsesClass(\OCA\OpenRegister\Db\AuditTrailPayloadHelper::class)]
+#[UsesClass(\OCA\OpenRegister\Db\AuditTrail\AuditTrailMapperServices::class)]
+#[UsesClass(\OCA\OpenRegister\Db\AuditTrail\RevertOptions::class)]
+#[UsesClass(\OCA\OpenRegister\Db\JsonArrayColumn::class)]
+#[UsesClass(\OCA\OpenRegister\Db\MagicMapper\StatisticsScope::class)]
+#[UsesClass(\OCA\OpenRegister\Db\ObjectEntity::class)]
+#[UsesClass(\OCA\OpenRegister\Db\Register::class)]
+#[UsesClass(\OCA\OpenRegister\Db\Schema::class)]
+#[UsesClass(\OCA\OpenRegister\Db\Schema\AnnotationVocabulary::class)]
+#[UsesClass(\OCA\OpenRegister\Db\Schema\ConfigurationEntryRules::class)]
+#[UsesClass(\OCA\OpenRegister\Db\Schema\ConfigurationValidator::class)]
+#[UsesClass(\OCA\OpenRegister\Db\Verwerkingsactiviteit::class)]
+#[UsesClass(\OCA\OpenRegister\Kernel\Contracts\ListQuery::class)]
+#[UsesClass(\OCA\OpenRegister\AppInfo\ClassAliasMap::class)]
 final class AuditTrailMapperReadPathGoldenTest extends TestCase {
 	use RecordingQueryBuilderTrait;
 
@@ -96,22 +93,6 @@ final class AuditTrailMapperReadPathGoldenTest extends TestCase {
 			}
 		}
 
-		$from = new DateTime('2026-01-01 00:00:00', new DateTimeZone('UTC'));
-		$to = new DateTime('2026-02-01 00:00:00', new DateTimeZone('UTC'));
-		$purposeRows = [
-			['purpose' => 'zaakbehandeling', 'entry_count' => '4'],
-			['purpose' => null, 'entry_count' => '2'],
-			['purpose' => '', 'entry_count' => '3'],
-			['purpose' => 0, 'entry_count' => 1],
-			['purpose' => 'zaakbehandeling', 'entry_count' => '9'],
-		];
-		foreach (['none' => [null, null], 'from' => [$from, null], 'to' => [null, $to], 'both' => [$from, $to]] as $name => [$f, $t]) {
-			$actual['purpose: ' . $name] = $this->recorded(
-				rows: [$purposeRows],
-				call: fn (AuditTrailMapper $m): mixed => $m->countByPurpose($f, $t)
-			);
-		}
-
 		foreach (self::activityCases() as $name => $case) {
 			$actual['tag: ' . $name] = $this->tagged(case: $case);
 		}
@@ -127,6 +108,32 @@ final class AuditTrailMapperReadPathGoldenTest extends TestCase {
 		$expected = json_decode((string)file_get_contents(self::FIXTURE), true);
 		$this->assertSame($expected, json_decode((string)json_encode($actual, JSON_PRESERVE_ZERO_FRACTION), true));
 	}//end testOutcomesMatchGolden()
+
+	/**
+	 * A schema's `x-openregister-processing.attribution.default` tags its writes, ahead of the legacy annotation.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/avg-verwerkingsregister/spec.md
+	 */
+	public function testSchemaAttributionDefaultTagsWrites(): void {
+		$known = ['pa-default' => 'uuid-default', 'pa-legacy' => 'uuid-legacy'];
+		$dialect = static fn (string $ref): array => ['x-openregister-processing' => ['attribution' => ['default' => $ref]]];
+
+		$only = $this->tagged(case: ['schema' => 3, 'schemaConfig' => $dialect('pa-default'), 'known' => $known]);
+		$this->assertSame('uuid-default', $only['result']);
+
+		$both = $this->tagged(case: ['schema' => 3, 'schemaConfig' => ($dialect('pa-default') + ['x-openregister-processing-activity' => 'pa-legacy']), 'known' => $known]);
+		$this->assertSame('uuid-default', $both['result']);
+		$this->assertNotContains('resolveReference(pa-legacy)', $both['calls']);
+
+		$override = $this->tagged(case: ['override' => 'pa-legacy', 'schema' => 3, 'schemaConfig' => $dialect('pa-default'), 'known' => $known]);
+		$this->assertSame('uuid-legacy', $override['result']);
+
+		$unknown = $this->tagged(case: ['schema' => 3, 'schemaConfig' => $dialect('typo'), 'known' => $known]);
+		$this->assertNull($unknown['result']);
+		$this->assertContains('resolveReference(typo)', $unknown['calls']);
+	}//end testSchemaAttributionDefaultTagsWrites()
 
 	/**
 	 * Keep one collaborator call or log line.

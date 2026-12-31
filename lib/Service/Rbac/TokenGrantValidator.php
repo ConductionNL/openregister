@@ -180,7 +180,7 @@ class TokenGrantValidator {
 	 * @return string|null The reason, or null.
 	 */
 	private static function parsedExpiryRefusal(array $grant, DateTimeInterface $now): ?string {
-		$parsed = TokenGrant::fromStored(stored: $grant);
+		$parsed = StoredTokenGrant::read(stored: $grant);
 		if ($parsed === null || $parsed->expiresAt === null) {
 			return sprintf('the end date "%s" could not be read as a date', $grant['expiresAt']);
 		}

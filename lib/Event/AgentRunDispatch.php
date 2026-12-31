@@ -19,7 +19,7 @@
  *
  * @link https://www.OpenRegister.app
  *
- * @spec openspec/changes/archive/2026-10-05-flow-agent-action/tasks.md#task-1-1
+ * @spec openspec/specs/flow-actions/spec.md
  */
 
 declare(strict_types=1);
@@ -29,7 +29,7 @@ namespace OCA\OpenRegister\Event;
 /**
  * How a requested agent run is dispatched.
  *
- * @spec openspec/changes/archive/2026-10-05-flow-agent-action/tasks.md#task-1-1
+ * @spec openspec/specs/flow-actions/spec.md
  */
 final class AgentRunDispatch {
 	/**

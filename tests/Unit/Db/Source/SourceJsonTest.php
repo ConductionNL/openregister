@@ -27,11 +27,10 @@ namespace OCA\OpenRegister\Tests\Unit\Db\Source;
 
 use DateTime;
 use OCA\OpenRegister\Db\Source\SourceJson;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 
-/**
- * @covers \OCA\OpenRegister\Db\Source\SourceJson
- */
+#[CoversClass(\OCA\OpenRegister\Db\Source\SourceJson::class)]
 class SourceJsonTest extends TestCase {
 
 	/**

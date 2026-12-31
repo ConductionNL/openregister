@@ -35,20 +35,20 @@ use OCP\IGroupManager;
 use OCP\IRequest;
 use OCP\IUser;
 use OCP\IUserSession;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\NullLogger;
 use ReflectionMethod;
 
-/**
- * @covers \OCA\OpenRegister\Controller\OrganisationController
- * @uses   \OCA\OpenRegister\Controller\Support\OrganisationMappers
- * @uses   \OCA\OpenRegister\Controller\Support\OrganisationDomain
- * @uses   \OCA\OpenRegister\Controller\Support\OrganisationAuditing
- * @uses   \OCA\OpenRegister\Controller\Support\OrganisationControllerServices
- * @uses   \OCA\OpenRegister\Controller\Support\ControllerSession
- * @uses   \OCA\OpenRegister\Db\Organisation
- */
+#[CoversClass(\OCA\OpenRegister\Controller\OrganisationController::class)]
+#[UsesClass(\OCA\OpenRegister\Controller\Support\OrganisationMappers::class)]
+#[UsesClass(\OCA\OpenRegister\Controller\Support\OrganisationDomain::class)]
+#[UsesClass(\OCA\OpenRegister\Controller\Support\OrganisationAuditing::class)]
+#[UsesClass(\OCA\OpenRegister\Controller\Support\OrganisationControllerServices::class)]
+#[UsesClass(\OCA\OpenRegister\Controller\Support\ControllerSession::class)]
+#[UsesClass(\OCA\OpenRegister\Db\Organisation::class)]
 class OrganisationControllerMemberRightsTest extends TestCase {
 
 	private IUserSession&MockObject $session;

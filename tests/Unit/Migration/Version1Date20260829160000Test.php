@@ -16,8 +16,6 @@ use PHPUnit\Framework\TestCase;
 /**
  * The schema-level drop of the thirteen old Dutch processing-activity columns.
  *
- * @covers \OCA\OpenRegister\Migration\Version1Date20260829160000
- *
  * @spec openspec/changes/unit-test-coverage/tasks.md
  */
 class Version1Date20260829160000Test extends TestCase {

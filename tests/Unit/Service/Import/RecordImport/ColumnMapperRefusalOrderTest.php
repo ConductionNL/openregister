@@ -24,13 +24,13 @@ namespace OCA\OpenRegister\Tests\Unit\Service\Import\RecordImport;
 
 use OCA\OpenRegister\Service\Import\RecordImport\ColumnMapper;
 use OCA\OpenRegister\Service\Import\RecordImport\UnconfirmedMappingException;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 
-/**
- * @covers \OCA\OpenRegister\Service\Import\RecordImport\ColumnMapper
- * @uses \OCA\OpenRegister\Service\Import\RecordImport\UnconfirmedMappingException
- * @uses \OCA\OpenRegister\Service\Import\RecordImport\ConfirmedMapping
- */
+#[CoversClass(\OCA\OpenRegister\Service\Import\RecordImport\ColumnMapper::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Import\RecordImport\UnconfirmedMappingException::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Import\RecordImport\ConfirmedMapping::class)]
 class ColumnMapperRefusalOrderTest extends TestCase {
 
 	private const PROPERTIES = ['reference', 'streetName', 'city'];

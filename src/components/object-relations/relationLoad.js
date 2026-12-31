@@ -1,4 +1,4 @@
-/**
+/*!
  * How a relation tab that fetches its own data runs that fetch.
  *
  * @spec exclude Client-side tab plumbing; each relation's contract lives in its own capability.

@@ -24,15 +24,16 @@ use OCA\OpenRegister\Notifications\Db\TextBlockMapper;
 use OCA\OpenRegister\Notifications\Db\TextBlockScope;
 use OCA\OpenRegister\Tests\Unit\Db\RecordingQueryBuilderTrait;
 use OCP\IDBConnection;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\CoversTrait;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 
-/**
- * @covers \OCA\OpenRegister\Notifications\Db\TextBlockMapper
- * @covers \OCA\OpenRegister\Notifications\Db\NotificationQueryTrait
- * @uses   \OCA\OpenRegister\Notifications\Db\TextBlock
- * @uses \OCA\OpenRegister\Notifications\Db\AdministeredDeclaration
- * @uses \OCA\OpenRegister\Notifications\Db\TextBlockScope
- */
+#[CoversClass(\OCA\OpenRegister\Notifications\Db\TextBlockMapper::class)]
+#[CoversTrait(\OCA\OpenRegister\Notifications\Db\NotificationQueryTrait::class)]
+#[UsesClass(\OCA\OpenRegister\Notifications\Db\TextBlock::class)]
+#[UsesClass(\OCA\OpenRegister\Notifications\Db\AdministeredDeclaration::class)]
+#[UsesClass(\OCA\OpenRegister\Notifications\Db\TextBlockScope::class)]
 final class TextBlockMapperTest extends TestCase {
 	use RecordingQueryBuilderTrait;
 

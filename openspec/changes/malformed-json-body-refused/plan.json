@@ -1,0 +1,32 @@
+{
+  "change": "malformed-json-body-refused",
+  "tracking_issue": 17409,
+  "feature_branch": "feature/17409/malformed-json-body-refused",
+  "tasks": [
+    {
+      "id": 1,
+      "title": "Refuse a JSON write body that does not decode with 400",
+      "status": "done"
+    },
+    {
+      "id": 2,
+      "title": "A missing required property is reported by validation",
+      "status": "done"
+    },
+    {
+      "id": 3,
+      "title": "Database errors on the write path reach the client as a generic message",
+      "status": "done"
+    },
+    {
+      "id": 4,
+      "title": "Unit tests and the Newman case",
+      "status": "done"
+    },
+    {
+      "id": 5,
+      "title": "OpenSpec change",
+      "status": "done"
+    }
+  ]
+}

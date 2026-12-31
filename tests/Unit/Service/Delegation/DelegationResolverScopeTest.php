@@ -31,15 +31,15 @@ use OCA\OpenRegister\Db\DelegationGrantMapperInterface;
 use OCA\OpenRegister\Service\Delegation\DelegationRequest;
 use OCA\OpenRegister\Service\Delegation\DelegationResolver;
 use OCA\OpenRegister\Service\Delegation\DelegationVerdict;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 
-/**
- * @covers \OCA\OpenRegister\Service\Delegation\DelegationResolver
- * @uses   \OCA\OpenRegister\Service\Delegation\DelegationVerdict
- * @uses   \OCA\OpenRegister\Db\DelegationGrant
- * @uses \OCA\OpenRegister\Service\Delegation\DelegationRequest
- */
+#[CoversClass(\OCA\OpenRegister\Service\Delegation\DelegationResolver::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Delegation\DelegationVerdict::class)]
+#[UsesClass(\OCA\OpenRegister\Db\DelegationGrant::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Delegation\DelegationRequest::class)]
 class DelegationResolverScopeTest extends TestCase {
 
 	/**

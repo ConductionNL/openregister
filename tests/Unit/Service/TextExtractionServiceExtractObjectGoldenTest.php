@@ -31,6 +31,8 @@ use OCA\OpenRegister\Files\Service\TextExtractionService;
 use OCP\AppFramework\Db\DoesNotExistException;
 use OCP\Files\IRootFolder;
 use OCP\IDBConnection;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
@@ -38,45 +40,32 @@ use Psr\Log\LoggerInterface;
 /**
  * Records the log lines, chunk writes and entity calls of extractObject(), per scenario,
  * against fixtures/text-extraction-object-golden.json. Set UPDATE_GOLDEN=1 to rewrite the fixture.
- *
- * @covers \OCA\OpenRegister\Files\Service\TextExtractionService
- * @uses   \OCA\OpenRegister\Files\Service\TextExtraction\ObjectHandler
- * @uses   \OCA\OpenRegister\Files\Service\TextExtraction\SpreadsheetExtractor
- * @uses   \OCA\OpenRegister\Files\Service\TextExtraction\PdfExtractor
- * @uses   \OCA\OpenRegister\Files\Service\TextExtraction\WordExtractor
- * @uses   \OCA\OpenRegister\Files\Db\Chunk
- * @uses   \OCA\OpenRegister\Db\ObjectEntity
- * @uses \OCA\OpenRegister\Db\SchemaCatalog
- * @uses \OCA\OpenRegister\Db\TypedFieldsJson
- * @uses \OCA\OpenRegister\Files\Service\ChunkSizing
- * @uses \OCA\OpenRegister\Files\Service\ChunkingPlan
- * @uses \OCA\OpenRegister\Files\Service\SourceStamp
- * @uses \OCA\OpenRegister\Files\Service\TextExtraction\ChunkOwnership
- * @uses \OCA\OpenRegister\Files\Service\TextExtraction\ChunkSource
- * @uses \OCA\OpenRegister\Files\Service\TextExtraction\ObjectTextPath
- * @uses \OCA\OpenRegister\Files\Service\TextExtraction\SourceText
- * @uses \OCA\OpenRegister\Files\Service\TextExtraction\TextExtractionAnalysis
- * @uses \OCA\OpenRegister\Files\Service\TextExtraction\TextExtractionObjects
- * @uses \OCA\OpenRegister\Files\Service\TextExtraction\TextExtractionReaders
- * @uses \OCA\OpenRegister\Files\Service\TextExtraction\TextExtractionSources
- * @uses \OCA\OpenRegister\Files\Service\TextExtraction\TextExtractionStorage
- * @uses   \OCA\OpenRegister\Files\Service\ChunkSizing
- * @uses   \OCA\OpenRegister\Files\Service\ChunkingPlan
- * @uses   \OCA\OpenRegister\Files\Service\SourceStamp
- * @uses   \OCA\OpenRegister\Files\Service\TextExtraction\ChunkOwnership
- * @uses   \OCA\OpenRegister\Files\Service\TextExtraction\ChunkSource
- * @uses   \OCA\OpenRegister\Files\Service\TextExtraction\ObjectTextPath
- * @uses   \OCA\OpenRegister\Files\Service\TextExtraction\SourceText
- * @uses   \OCA\OpenRegister\Files\Service\TextExtraction\TextExtractionAnalysis
- * @uses   \OCA\OpenRegister\Files\Service\TextExtraction\TextExtractionObjects
- * @uses   \OCA\OpenRegister\Files\Service\TextExtraction\TextExtractionReaders
- * @uses   \OCA\OpenRegister\Files\Service\TextExtraction\TextExtractionSources
- * @uses   \OCA\OpenRegister\Files\Service\TextExtraction\TextExtractionStorage
- * @uses \OCA\OpenRegister\Db\MagicMapper\StatisticsScope
- * @uses \OCA\OpenRegister\Files\Db\ChunkRelationCarryOver
- * @uses \OCA\OpenRegister\Files\Db\FileSourceOrder
- * @uses \OCA\OpenRegister\Kernel\Contracts\ListQuery
  */
+#[CoversClass(\OCA\OpenRegister\Files\Service\TextExtractionService::class)]
+#[UsesClass(\OCA\OpenRegister\Files\Service\TextExtraction\ObjectHandler::class)]
+#[UsesClass(\OCA\OpenRegister\Files\Service\TextExtraction\SpreadsheetExtractor::class)]
+#[UsesClass(\OCA\OpenRegister\Files\Service\TextExtraction\PdfExtractor::class)]
+#[UsesClass(\OCA\OpenRegister\Files\Service\TextExtraction\WordExtractor::class)]
+#[UsesClass(\OCA\OpenRegister\Files\Db\Chunk::class)]
+#[UsesClass(\OCA\OpenRegister\Db\ObjectEntity::class)]
+#[UsesClass(\OCA\OpenRegister\Db\SchemaCatalog::class)]
+#[UsesClass(\OCA\OpenRegister\Db\TypedFieldsJson::class)]
+#[UsesClass(\OCA\OpenRegister\Files\Service\ChunkSizing::class)]
+#[UsesClass(\OCA\OpenRegister\Files\Service\ChunkingPlan::class)]
+#[UsesClass(\OCA\OpenRegister\Files\Service\SourceStamp::class)]
+#[UsesClass(\OCA\OpenRegister\Files\Service\TextExtraction\ChunkOwnership::class)]
+#[UsesClass(\OCA\OpenRegister\Files\Service\TextExtraction\ChunkSource::class)]
+#[UsesClass(\OCA\OpenRegister\Files\Service\TextExtraction\ObjectTextPath::class)]
+#[UsesClass(\OCA\OpenRegister\Files\Service\TextExtraction\SourceText::class)]
+#[UsesClass(\OCA\OpenRegister\Files\Service\TextExtraction\TextExtractionAnalysis::class)]
+#[UsesClass(\OCA\OpenRegister\Files\Service\TextExtraction\TextExtractionObjects::class)]
+#[UsesClass(\OCA\OpenRegister\Files\Service\TextExtraction\TextExtractionReaders::class)]
+#[UsesClass(\OCA\OpenRegister\Files\Service\TextExtraction\TextExtractionSources::class)]
+#[UsesClass(\OCA\OpenRegister\Files\Service\TextExtraction\TextExtractionStorage::class)]
+#[UsesClass(\OCA\OpenRegister\Db\MagicMapper\StatisticsScope::class)]
+#[UsesClass(\OCA\OpenRegister\Files\Db\ChunkRelationCarryOver::class)]
+#[UsesClass(\OCA\OpenRegister\Files\Db\FileSourceOrder::class)]
+#[UsesClass(\OCA\OpenRegister\Kernel\Contracts\ListQuery::class)]
 class TextExtractionServiceExtractObjectGoldenTest extends TestCase {
 
 	/**

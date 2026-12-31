@@ -15,7 +15,7 @@
  *
  * @link https://www.OpenRegister.app
  *
- * @spec openspec/changes/rules-compose-read-transitions-and-time/specs/object-lifecycle/spec.md
+ * @spec openspec/specs/object-lifecycle/spec.md
  */
 
 declare(strict_types=1);
@@ -28,7 +28,7 @@ use OCA\OpenRegister\Service\Rules\Support\AdministeredValidationChecks;
 /**
  * Reads the validations a schema declares and evaluates them over a document.
  *
- * @spec openspec/changes/rules-compose-read-transitions-and-time/specs/object-lifecycle/spec.md
+ * @spec openspec/specs/object-lifecycle/spec.md
  */
 class AdministeredValidationEvaluation {
 
@@ -48,6 +48,8 @@ class AdministeredValidationEvaluation {
 	 * @param Schema|null $schema The schema, or null when it could not be resolved.
 	 *
 	 * @return array<string, mixed>|null The declared validations; null when absent, empty or not a map.
+	 *
+	 * @spec openspec/specs/object-lifecycle/spec.md
 	 */
 	public function declaredOn(?Schema $schema): ?array {
 		$declared = (($schema?->getConfiguration() ?? [])[AdministeredValidations::ANNOTATION] ?? null);
@@ -65,9 +67,11 @@ class AdministeredValidationEvaluation {
 	 * @param array<string, mixed> $document The document to evaluate.
 	 *
 	 * @return array{refusals: array<int, array<string, mixed>>, warnings: array<int, array<string, mixed>>} The outcome.
+	 *
+	 * @spec openspec/specs/object-lifecycle/spec.md
 	 */
 	public function evaluate(ValidatedWrite $write, array $document): array {
-		$library = $this->checks->conditions->libraryFrom(annotation: ($write->configuration()[NamedConditionLibrary::ANNOTATION] ?? null));
+		$library = $this->checks->conditions->libraryFrom(annotation: ($write->configuration()[NamedConditionLibraryInterface::ANNOTATION] ?? null));
 		$input   = new ValidationInput(
 			document: $document,
 			library: $library,

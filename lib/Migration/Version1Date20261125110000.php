@@ -17,15 +17,20 @@ namespace OCA\OpenRegister\Migration;
 
 use Closure;
 use OCP\DB\ISchemaWrapper;
-use OCP\DB\Types;
 use OCP\Migration\IOutput;
 
 /**
  * The table that records which objects are closed to new timeline entries and notes.
  *
- * @spec openspec/changes/archive/2026-12-05-object-archive-state/specs/object-lifecycle/spec.md#requirement-a-record-closes-to-new-entries-and-an-entry-can-be-withdrawn-or-locked-req-oas-006
+ * @spec openspec/specs/object-lifecycle/spec.md#requirement-a-record-closes-to-new-entries-and-an-entry-can-be-withdrawn-or-locked-req-oas-006
  */
 class Version1Date20261125110000 extends TargetedMigrationStep {
+
+	/**
+	 * The JSON file beside this migration that holds the table it creates: its columns (name => [type, options])
+	 * and its indexes (name => [columns, unique]). The primary key is `id`.
+	 */
+	private const TABLE_FILE = __DIR__ . '/entry-closures-table.json';
 
 	/**
 	 * Create `openregister_entry_closures`: one row per closed object.
@@ -36,7 +41,7 @@ class Version1Date20261125110000 extends TargetedMigrationStep {
 	 *
 	 * @return ISchemaWrapper|null The schema.
 	 *
-	 * @spec openspec/changes/archive/2026-12-05-object-archive-state/specs/object-lifecycle/spec.md#requirement-a-record-closes-to-new-entries-and-an-entry-can-be-withdrawn-or-locked-req-oas-006
+	 * @spec openspec/specs/object-lifecycle/spec.md#requirement-a-record-closes-to-new-entries-and-an-entry-can-be-withdrawn-or-locked-req-oas-006
 	 */
 	#[\Override]
 	protected function changeTargetedSchema(IOutput $output, Closure $schemaClosure, array $options): ?ISchemaWrapper {
@@ -46,16 +51,9 @@ class Version1Date20261125110000 extends TargetedMigrationStep {
 			return $schema;
 		}
 
-		$table = $schema->createTable('openregister_entry_closures');
-		$table->addColumn('id', Types::BIGINT, ['autoincrement' => true, 'notnull' => true, 'unsigned' => true]);
-		$table->addColumn('object_uuid', Types::STRING, ['notnull' => true, 'length' => 255]);
-		$table->addColumn('closed_by', Types::STRING, ['notnull' => true, 'length' => 64]);
-		$table->addColumn('closed_at', Types::DATETIME, ['notnull' => true]);
-		$table->addColumn('reason', Types::STRING, ['notnull' => true, 'length' => 1024]);
-
-		$table->setPrimaryKey(['id']);
-		$table->addUniqueIndex(['object_uuid'], 'uniq_or_entry_closure_obj');
-
+		$definition = (new MigrationData())->read(file: self::TABLE_FILE);
+		$blueprint  = new TableBlueprint(columns: $definition['columns'], indexes: $definition['indexes']);
+		$blueprint->createIn(schema: $schema, tableName: 'openregister_entry_closures');
 		$output->info('Created openregister_entry_closures table');
 
 		return $schema;

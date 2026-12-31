@@ -129,17 +129,29 @@ class ObjectArchivalAnnotation {
 		}
 
 		try {
-			$annotation = $this->archivalAnnotation(schemaId: $schemaId);
-			if ($annotation === null) {
-				return [];
-			}
-
-			return $this->evaluateAnnotation(object: $object, annotation: $annotation);
+			return $this->evaluateSchemaAnnotation(object: $object, schemaId: $schemaId);
 		} catch (Throwable $e) {
 			$this->logEvaluationFailure(object: $object, error: $e);
 			return [];
 		}
 	}//end evaluateFor()
+
+	/**
+	 * Evaluate the object against its schema's archival annotation, when the schema declares one.
+	 *
+	 * @param ObjectEntity $object   The object.
+	 * @param int|string   $schemaId The object's schema id.
+	 *
+	 * @return array<string, mixed> The evaluated fields, or none without an annotation.
+	 */
+	private function evaluateSchemaAnnotation(ObjectEntity $object, int|string $schemaId): array {
+		$annotation = $this->archivalAnnotation(schemaId: $schemaId);
+		if ($annotation === null) {
+			return [];
+		}
+
+		return $this->evaluateAnnotation(object: $object, annotation: $annotation);
+	}//end evaluateSchemaAnnotation()
 
 	/**
 	 * The schema's archival annotation, or null when it declares none.

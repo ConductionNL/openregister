@@ -121,6 +121,19 @@ final class LifecycleEdgesOptionsCheck {
 	 * @return array<int, array{code: string, message: string}> List of errors.
 	 */
 	private function wrongKinds(array $defaults): array {
+		return array_merge($this->notNonEmptyStrings(defaults: $defaults), $this->notLists(defaults: $defaults));
+	}//end wrongKinds()
+
+	/**
+	 * Refuse a `label` or `requires` that is not a non-empty string.
+	 *
+	 * @param array<string, mixed> $defaults The declared defaults.
+	 *
+	 * @return array<int, array{code: string, message: string}> List of errors.
+	 *
+	 * @spec openspec/specs/object-lifecycle/spec.md
+	 */
+	private function notNonEmptyStrings(array $defaults): array {
 		$errors = [];
 		foreach (['label', 'requires'] as $key) {
 			if (isset($defaults[$key]) === true && (is_string($defaults[$key]) === false || $defaults[$key] === '')) {
@@ -129,6 +142,20 @@ final class LifecycleEdgesOptionsCheck {
 			}
 		}
 
+		return $errors;
+	}//end notNonEmptyStrings()
+
+	/**
+	 * Refuse `actions` or `inputs` that is not a list.
+	 *
+	 * @param array<string, mixed> $defaults The declared defaults.
+	 *
+	 * @return array<int, array{code: string, message: string}> List of errors.
+	 *
+	 * @spec openspec/specs/object-lifecycle/spec.md
+	 */
+	private function notLists(array $defaults): array {
+		$errors = [];
 		foreach (['actions', 'inputs'] as $key) {
 			$list = ($defaults[$key] ?? []);
 			if (is_array($list) === false || array_is_list($list) === false) {
@@ -138,5 +165,5 @@ final class LifecycleEdgesOptionsCheck {
 		}
 
 		return $errors;
-	}//end wrongKinds()
+	}//end notLists()
 }//end class

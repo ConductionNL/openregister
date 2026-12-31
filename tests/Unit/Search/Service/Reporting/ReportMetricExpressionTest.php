@@ -158,6 +158,74 @@ final class ReportMetricExpressionTest extends TestCase {
 		$this->assertSame(['green', 'yellow', 'red'], array_column($thresholds, 'level'));
 	}//end testEightyFivePercentIsYellow()
 
+	/**
+	 * A SUM takes a condition on a field, like COUNT: net sales are one expression of two conditional sums.
+	 *
+	 * @return void
+	 */
+	public function testASumTakesACondition(): void {
+		$asked     = [];
+		$aggregate = static function (string $metric, ?string $field, array $filter) use (&$asked): float {
+			$asked[] = [$metric, $field, $filter];
+			return match (true) {
+				$filter === ['status' => ['ne' => 'refunded']] => 120.5,
+				$filter === ['status' => 'refunded'] => 20.25,
+				default => 0.0,
+			};
+		};
+
+		$value = (new ReportMetricExpression("SUM(total, status!='refunded') - SUM(total, status='refunded')"))->evaluate($aggregate);
+
+		$this->assertSame(100.25, $value);
+		$this->assertSame(
+			[['sum', 'total', ['status' => ['ne' => 'refunded']]], ['sum', 'total', ['status' => 'refunded']]],
+			$asked
+		);
+	}//end testASumTakesACondition()
+
+	/**
+	 * @return array<string, array{0: string, 1: string}>
+	 */
+	public static function conditionalFunctions(): array {
+		return [
+			'avg' => ['AVG(rate, kind="hourly")', 'avg'],
+			'min' => ["MIN(total, status = 'open')", 'min'],
+			'max' => ["MAX(total, status != 'open')", 'max'],
+		];
+	}//end conditionalFunctions()
+
+	#[DataProvider('conditionalFunctions')]
+	public function testTheOtherAggregatesTakeAConditionToo(string $expression, string $metric): void {
+		$seen = [];
+		(new ReportMetricExpression($expression))->evaluate(
+			static function (string $m, ?string $field, array $filter) use (&$seen): int {
+				$seen = [$m, $filter];
+				return 1;
+			}
+		);
+
+		$this->assertSame($metric, $seen[0]);
+		$this->assertNotSame([], $seen[1]);
+	}//end testTheOtherAggregatesTakeAConditionToo()
+
+	/**
+	 * @return array<string, array{0: string}>
+	 */
+	public static function badSumConditions(): array {
+		return [
+			'comma without condition' => ['SUM(total,)'],
+			'condition no value'      => ["SUM(total, status =)"],
+			'condition no operator'   => ["SUM(total, status)"],
+		];
+	}//end badSumConditions()
+
+	#[DataProvider('badSumConditions')]
+	public function testABadSumConditionIsRefused(string $expression): void {
+		$this->expectException(InvalidArgumentException::class);
+
+		(new ReportMetricExpression($expression))->evaluate(static fn (): int => 0);
+	}//end testABadSumConditionIsRefused()
+
 	public function testAThresholdWithoutLevelIsRefused(): void {
 		$this->expectException(InvalidArgumentException::class);
 
@@ -175,7 +243,7 @@ final class ReportMetricExpressionTest extends TestCase {
 			'count of a number'     => ['COUNT(5)', 'COUNT needs a field'],
 			'datediff of a number'  => ['DATEDIFF(@self.updated, 5)', 'DATEDIFF needs two date fields'],
 			'a string as a value'   => ["'open' + 1", 'The metric expression ends where a value was expected'],
-			'unknown function'      => ['STDDEV(x)', 'Unknown function "STDDEV" in the metric expression; use one of COUNT, COUNT_DISTINCT, SUM, AVG, MIN, MAX, DATEDIFF, SUMPRODUCT, SUMEXPR, MEDIAN, P<n>, WITHIN, GROUPS'],
+			'unknown function'      => ['STDDEV(x)', 'Unknown function "STDDEV" in the metric expression; use one of COUNT, COUNT_DISTINCT, SUM, AVG, MIN, MAX, DATEDIFF, SUMPRODUCT, SUMEXPR, ANNUALISE, MEDIAN, P<n>, WITHIN, GROUPS'],
 			'sumproduct one field'  => ['SUMPRODUCT(position)', 'The metric expression expects ","'],
 			'sumproduct of a string' => ["SUMPRODUCT(position, 'x')", 'SUMPRODUCT needs two number fields'],
 			'datediff bare unit'    => ['DATEDIFF(a, b, days)', "DATEDIFF takes its unit quoted, as 'days'"],

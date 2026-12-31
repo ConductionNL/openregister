@@ -9,7 +9,7 @@
   place. The read never serves every item of a large run, so a run of
   thousands of items opens as fast as a run of five.
 
-  @spec openspec/changes/flow-run-log-size/specs/flow-runs/spec.md#requirement-the-run-page-shows-a-runs-items-as-a-count-and-a-paged-sample
+  @spec openspec/specs/flow-runs/spec.md#requirement-the-run-page-shows-a-runs-items-as-a-count-and-a-paged-sample-req-frls-003
 -->
 <template>
 	<div class="runItems" data-testid="run-items">
@@ -96,28 +96,28 @@ export default {
 
 	computed: {
 		/**
-		 * @spec openspec/changes/flow-run-log-size/specs/flow-runs/spec.md#requirement-the-run-page-shows-a-runs-items-as-a-count-and-a-paged-sample
+		 * @spec openspec/specs/flow-runs/spec.md#requirement-the-run-page-shows-a-runs-items-as-a-count-and-a-paged-sample-req-frls-003
 		 */
 		sample() {
 			return runItemSample(this.run)
 		},
 
 		/**
-		 * @spec openspec/changes/flow-run-log-size/specs/flow-runs/spec.md#requirement-the-run-page-shows-a-runs-items-as-a-count-and-a-paged-sample
+		 * @spec openspec/specs/flow-runs/spec.md#requirement-the-run-page-shows-a-runs-items-as-a-count-and-a-paged-sample-req-frls-003
 		 */
 		current() {
 			return itemPage(this.sample.items, this.page)
 		},
 
 		/**
-		 * @spec openspec/changes/flow-run-log-size/specs/flow-runs/spec.md#requirement-the-run-page-shows-a-runs-items-as-a-count-and-a-paged-sample
+		 * @spec openspec/specs/flow-runs/spec.md#requirement-the-run-page-shows-a-runs-items-as-a-count-and-a-paged-sample-req-frls-003
 		 */
 		places() {
 			return placeSamples(this.run)
 		},
 
 		/**
-		 * @spec openspec/changes/flow-run-log-size/specs/flow-runs/spec.md#requirement-the-run-page-shows-a-runs-items-as-a-count-and-a-paged-sample
+		 * @spec openspec/specs/flow-runs/spec.md#requirement-the-run-page-shows-a-runs-items-as-a-count-and-a-paged-sample-req-frls-003
 		 */
 		empty() {
 			return this.sample.count === 0 && this.places.length === 0

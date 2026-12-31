@@ -92,7 +92,7 @@ final class OtherProductBaseReadersTest extends TestCase {
 	}
 
 	#[DataProvider('readers')]
-	public function testTheProposalHasTwoSchemasOneRelationAndNamesTheDanglingLink(BaseSetReaderInterface $reader, string $fixture): void {
+	public function testTheProposalHasTwoSchemasOneRelationAndNamesTheDanglingLink(BaseSetReaderInterface $reader, string $fixture, string $project, string $task): void {
 		$proposal = (new BaseSchemaProposer())->propose($reader->read(self::FIXTURES.$fixture));
 
 		$this->assertSame(['Projecten', 'Taken'], array_keys($proposal['schemas']));
@@ -103,7 +103,7 @@ final class OtherProductBaseReadersTest extends TestCase {
 	}
 
 	#[DataProvider('readers')]
-	public function testAZipArchiveReadsTheSameAsItsJson(BaseSetReaderInterface $reader, string $fixture): void {
+	public function testAZipArchiveReadsTheSameAsItsJson(BaseSetReaderInterface $reader, string $fixture, string $project, string $task): void {
 		$path = (string) tempnam(sys_get_temp_dir(), 'base');
 		$this->temporary[] = $path;
 		$zip = new ZipArchive();
@@ -116,7 +116,7 @@ final class OtherProductBaseReadersTest extends TestCase {
 	}
 
 	#[DataProvider('readers')]
-	public function testAnotherProductsExportIsRefused(BaseSetReaderInterface $reader): void {
+	public function testAnotherProductsExportIsRefused(BaseSetReaderInterface $reader, string $fixture, string $project, string $task): void {
 		$this->expectException(InvalidArgumentException::class);
 		$this->expectExceptionMessage('is not a');
 		$reader->read(self::FIXTURES.'baserow-projecten-taken.json');
@@ -151,7 +151,7 @@ final class OtherProductBaseReadersTest extends TestCase {
 	}
 
 	#[DataProvider('readers')]
-	public function testRecordViewsAreReadAndFormsLeftOut(BaseSetReaderInterface $reader, string $fixture): void {
+	public function testRecordViewsAreReadAndFormsLeftOut(BaseSetReaderInterface $reader, string $fixture, string $project, string $task): void {
 		$set = $reader->read(self::FIXTURES.$fixture);
 
 		$this->assertSame(['Alle taken', 'Per status'], $set->table('Taken')->views);

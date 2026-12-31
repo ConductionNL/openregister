@@ -27,7 +27,7 @@ use DateTimeImmutable;
  * date. The standing before any winner is rank -1 with no date, which every
  * eligible rank (>= 0) beats.
  *
- * @spec openspec/changes/mdm-survivorship-engine/tasks.md#2.1
+ * @spec openspec/specs/mdm-survivorship/spec.md
  */
 final readonly class CandidateStanding {
 
@@ -37,7 +37,7 @@ final readonly class CandidateStanding {
 	 * @param int                    $rank The tier rank, -1 before any winner.
 	 * @param DateTimeImmutable|null $date The parsed date, null when absent.
 	 *
-	 * @spec openspec/changes/mdm-survivorship-engine/tasks.md#2.1
+	 * @spec openspec/specs/mdm-survivorship/spec.md
 	 */
 	public function __construct(
 		public int $rank,

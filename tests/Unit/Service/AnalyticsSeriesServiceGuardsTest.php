@@ -32,14 +32,14 @@ use OCA\OpenRegister\Service\Integration\PageWidgetRegistryInterface;
 use OCP\IGroupManager;
 use OCP\IUser;
 use OCP\IUserSession;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 
-/**
- * @covers \OCA\OpenRegister\Service\AnalyticsSeriesService
- * @uses   \OCA\OpenRegister\Db\AnalyticsSeries
- * @uses \OCA\OpenRegister\Db\TypedFieldsJson
- */
+#[CoversClass(\OCA\OpenRegister\Service\AnalyticsSeriesService::class)]
+#[UsesClass(\OCA\OpenRegister\Db\AnalyticsSeries::class)]
+#[UsesClass(\OCA\OpenRegister\Db\TypedFieldsJson::class)]
 class AnalyticsSeriesServiceGuardsTest extends TestCase {
 
 	private AnalyticsSeriesMapperInterface&MockObject $mapper;

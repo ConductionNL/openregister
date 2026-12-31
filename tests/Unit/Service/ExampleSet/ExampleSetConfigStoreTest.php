@@ -28,14 +28,14 @@ use OCA\OpenRegister\Service\ExampleSet\ExampleSetConfigStore;
 use OCA\OpenRegister\Service\ExampleSet\ExampleSetConfigKey;
 use OCA\OpenRegister\Service\ExampleSet\ExampleSetConfigValue;
 use OCP\IAppConfig;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use RuntimeException;
 
-/**
- * @covers \OCA\OpenRegister\Service\ExampleSet\ExampleSetConfigStore
- * @uses \OCA\OpenRegister\Service\ExampleSet\ExampleSetConfigKey
- * @uses \OCA\OpenRegister\Service\ExampleSet\ExampleSetConfigValue
- */
+#[CoversClass(\OCA\OpenRegister\Service\ExampleSet\ExampleSetConfigStore::class)]
+#[UsesClass(\OCA\OpenRegister\Service\ExampleSet\ExampleSetConfigKey::class)]
+#[UsesClass(\OCA\OpenRegister\Service\ExampleSet\ExampleSetConfigValue::class)]
 class ExampleSetConfigStoreTest extends TestCase {
 
 	public function testAnIntegerKeyIsReadAsTextAndAMissingOneAsEmpty(): void {

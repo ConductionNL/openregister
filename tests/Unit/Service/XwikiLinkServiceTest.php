@@ -23,7 +23,7 @@
  *
  * @link https://OpenRegister.app
  *
- * @spec openspec/changes/integration-xwiki/tasks.md
+ * @spec openspec/specs/integration-xwiki/spec.md
  */
 
 declare(strict_types=1);
@@ -44,6 +44,7 @@ use OCA\OpenRegister\Service\XwikiPageDraft;
 use OCP\App\IAppManager;
 use OCP\IUser;
 use OCP\IUserSession;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use Psr\Container\ContainerInterface;
@@ -53,8 +54,8 @@ use Psr\Log\LoggerInterface;
  * XwikiLinkServiceTest.
  *
  * @SuppressWarnings(PHPMD.TooManyPublicMethods)
- * @uses \OCA\OpenRegister\Service\LinkTarget
  */
+#[UsesClass(\OCA\OpenRegister\Service\LinkTarget::class)]
 class XwikiLinkServiceTest extends TestCase {
 
 	private XwikiLinkMapper&MockObject $mapper;

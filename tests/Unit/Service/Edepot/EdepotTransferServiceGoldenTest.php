@@ -28,6 +28,7 @@ use OCA\OpenRegister\Db\ObjectEntity;
 use OCA\OpenRegister\Service\Edepot\EdepotTransferService;
 use OCA\OpenRegister\Service\Edepot\PackagedFileChecksum;
 use OCA\OpenRegister\Service\Edepot\SipPackageBuilder;
+use OCA\OpenRegister\Service\Edepot\TransferAttempt;
 use OCA\OpenRegister\Service\Edepot\TransferListService;
 use OCA\OpenRegister\Service\Edepot\TransferRecordService;
 use OCA\OpenRegister\Service\Edepot\Transport\TransportInterface;
@@ -35,6 +36,8 @@ use OCA\OpenRegister\Service\Edepot\Transport\TransportResult;
 use OCP\IAppConfig;
 use OCP\Notification\IManager as INotificationManager;
 use OCP\Notification\INotification;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 use ReflectionClass;
@@ -50,27 +53,26 @@ use ReflectionNamedType;
  * transferred (and only it gets a proof and an audit entry); an object it
  * REFUSED gets a transfer error and keeps its archival state; an object
  * already transferred is never resent.
- *
- * @covers \OCA\OpenRegister\Service\Edepot\EdepotTransferService
- * @uses \OCA\OpenRegister\Db\AuditTrail
- * @uses \OCA\OpenRegister\Db\ObjectEntity
- * @uses \OCA\OpenRegister\Service\Edepot\AuditRecording
- * @uses \OCA\OpenRegister\Service\Edepot\ObjectConfirmation
- * @uses \OCA\OpenRegister\Service\Edepot\PackagedFileChecksum
- * @uses \OCA\OpenRegister\Service\Edepot\TransferAttempt
- * @uses \OCA\OpenRegister\Service\Edepot\TransferAuditLog
- * @uses \OCA\OpenRegister\Service\Edepot\TransferContext
- * @uses \OCA\OpenRegister\Service\Edepot\TransferDelivery
- * @uses \OCA\OpenRegister\Service\Edepot\TransferFailure
- * @uses \OCA\OpenRegister\Service\Edepot\TransferObjectGatherer
- * @uses \OCA\OpenRegister\Service\Edepot\TransferOutcomeRecorder
- * @uses \OCA\OpenRegister\Service\Edepot\TransferPackageRequest
- * @uses \OCA\OpenRegister\Service\Edepot\TransferPipeline
- * @uses \OCA\OpenRegister\Service\Edepot\TransferResultProcessor
- * @uses \OCA\OpenRegister\Service\Edepot\TransferSettings
- * @uses \OCA\OpenRegister\Service\Edepot\TransferStores
- * @uses \OCA\OpenRegister\Service\Edepot\Transport\TransportResult
  */
+#[CoversClass(\OCA\OpenRegister\Service\Edepot\EdepotTransferService::class)]
+#[UsesClass(\OCA\OpenRegister\Db\AuditTrail::class)]
+#[UsesClass(\OCA\OpenRegister\Db\ObjectEntity::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Edepot\AuditRecording::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Edepot\ObjectConfirmation::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Edepot\PackagedFileChecksum::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Edepot\TransferAttempt::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Edepot\TransferAuditLog::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Edepot\TransferContext::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Edepot\TransferDelivery::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Edepot\TransferFailure::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Edepot\TransferObjectGatherer::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Edepot\TransferOutcomeRecorder::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Edepot\TransferPackageRequest::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Edepot\TransferPipeline::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Edepot\TransferResultProcessor::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Edepot\TransferSettings::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Edepot\TransferStores::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Edepot\Transport\TransportResult::class)]
 class EdepotTransferServiceGoldenTest extends TestCase {
 
 	/**
@@ -342,7 +344,7 @@ class EdepotTransferServiceGoldenTest extends TestCase {
 
 		$service = $this->build(EdepotTransferService::class);
 
-		return $this->normalise(value: $service->executeAttempt($list, $transport, $attempt));
+		return $this->normalise(value: $service->executeAttempt($list, new TransferAttempt(number: $attempt, transport: $transport)));
 	}//end attemptCall()
 
 	public function testAcceptedAndRefusedObjectsGetTheirOwnOutcome(): void {

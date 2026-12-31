@@ -45,6 +45,7 @@ A detector SHALL implement `IImageRegionDetector::detect(string $imageBytes, ?in
 - **GIVEN** anonymiq answering `detector.classes: [SIGNATURE]` (FACE has no model past its recall floor)
 - **WHEN** detection runs on a scanned PDF and finds nothing
 - **THEN** the run records `checkedClasses: [SIGNATURE]`, so the absence of faces is not read as a page without faces
+- @e2e exclude a detection record with no screen of its own; asserted by phpunit:Service\File\ImageRedactionServiceTest::testARunRecordsOnlyTheClassesTheDetectorChecked
 
 #### Scenario: no detector installed
 
@@ -89,6 +90,7 @@ Detection SHALL hand every installed detector the image of each PDF page that ho
 - **GIVEN** a PDF exported from a word processor, with text chunks, no OCR words, and one embedded image on page 1
 - **WHEN** detection runs and the detector answers one SIGNATURE region for that image
 - **THEN** an `EntityRelation` of type SIGNATURE is stored for page 1 with the returned box, on the file's first chunk
+- @e2e exclude PDF processing on the server, no screen of its own; asserted by phpunit:OCA\OpenRegister\Tests\Unit\Service\File\ImageRedactionServiceTest::testABornDigitalPdfHandsItsPageImageToTheDetectorAndStoresTheRegionOnThatPage
 
 #### Scenario: a born-digital PDF without an image is not called clean
 <!-- @e2e exclude Server-side refusal; covered by PHPUnit ImageRedactionServiceTest::testABornDigitalPdfWithoutAnImageIsStillNotDetected. -->

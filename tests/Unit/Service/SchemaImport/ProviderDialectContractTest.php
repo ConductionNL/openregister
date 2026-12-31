@@ -35,35 +35,38 @@ use OCA\OpenRegister\Service\SchemaImport\SchemaImportService;
 use OCA\OpenRegister\Service\SchemaImport\SourceReference;
 use OCA\OpenRegister\Service\SchemaImport\ThreeWayMerge;
 use OCA\OpenRegister\Service\SchemaImport\UpstreamVersion;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 
 /**
  * The importer contract of design.md section 3.2: probe, browse, import against a provider, upstreamVersion.
  *
- * @covers \OCA\OpenRegister\Service\SchemaImport\BrowseQuery
- * @covers \OCA\OpenRegister\Service\SchemaImport\BrowseResult
- * @covers \OCA\OpenRegister\Service\SchemaImport\ProbeResult
- * @covers \OCA\OpenRegister\Service\SchemaImport\UpstreamVersion
- * @uses \OCA\OpenRegister\Service\SchemaImport\SnapshotDialectImporter
- * @uses \OCA\OpenRegister\Service\SchemaImport\SourceReference
- * @covers \OCA\OpenRegister\Service\SchemaImport\ImportOptions
- * @covers \OCA\OpenRegister\Service\SchemaImport\SchemaImportService
- * @covers \OCA\OpenRegister\Service\SchemaImport\ProviderImportService
- * @covers \OCA\OpenRegister\Service\SchemaImport\PresetDialectAliases
- * @covers \OCA\OpenRegister\Service\SchemaImport\SchemaOrgImporter
- * @covers \OCA\OpenRegister\Service\SchemaImport\GgmImporter
- * @uses \OCA\OpenRegister\Service\SchemaImport\BundledImporters
- * @uses \OCA\OpenRegister\Service\SchemaImport\GgmSnapshot
- * @uses \OCA\OpenRegister\Service\SchemaImport\SchemaOrgSnapshot
- * @uses \OCA\OpenRegister\Service\SchemaImport\ImportedSchema
- * @uses \OCA\OpenRegister\Service\SchemaImport\ImportedSchemaDefinition
- * @uses \OCA\OpenRegister\Service\SchemaImport\ImportedSchemaHeading
- * @uses \OCA\OpenRegister\Service\SchemaImport\Provider\SchemaProvider
- * @uses \OCA\OpenRegister\Service\SchemaImport\Provider\SchemaProviderPresets
- * @uses \OCA\OpenRegister\Service\SchemaImport\GgmUploadImport
- *
  * @spec openspec/changes/schema-import-external-sources/specs/schema-import/spec.md#REQ-SIE-002
  */
+#[CoversClass(\OCA\OpenRegister\Service\SchemaImport\BrowseQuery::class)]
+#[CoversClass(\OCA\OpenRegister\Service\SchemaImport\BrowseResult::class)]
+#[CoversClass(\OCA\OpenRegister\Service\SchemaImport\ProbeResult::class)]
+#[CoversClass(\OCA\OpenRegister\Service\SchemaImport\UpstreamVersion::class)]
+#[UsesClass(\OCA\OpenRegister\Service\SchemaImport\SnapshotDialectImporter::class)]
+#[UsesClass(\OCA\OpenRegister\Service\SchemaImport\SourceReference::class)]
+#[CoversClass(\OCA\OpenRegister\Service\SchemaImport\ImportOptions::class)]
+#[CoversClass(\OCA\OpenRegister\Service\SchemaImport\SchemaImportService::class)]
+#[CoversClass(\OCA\OpenRegister\Service\SchemaImport\ProviderImportService::class)]
+#[CoversClass(\OCA\OpenRegister\Service\SchemaImport\PresetDialectAliases::class)]
+#[CoversClass(\OCA\OpenRegister\Service\SchemaImport\SchemaOrgImporter::class)]
+#[CoversClass(\OCA\OpenRegister\Service\SchemaImport\GgmImporter::class)]
+#[UsesClass(\OCA\OpenRegister\Service\SchemaImport\BundledImporters::class)]
+#[UsesClass(\OCA\OpenRegister\Service\SchemaImport\GgmSnapshot::class)]
+#[UsesClass(\OCA\OpenRegister\Service\SchemaImport\SchemaOrgSnapshot::class)]
+#[UsesClass(\OCA\OpenRegister\Service\SchemaImport\ImportedSchema::class)]
+#[UsesClass(\OCA\OpenRegister\Service\SchemaImport\ImportedSchemaDefinition::class)]
+#[UsesClass(\OCA\OpenRegister\Service\SchemaImport\ImportedSchemaHeading::class)]
+#[UsesClass(\OCA\OpenRegister\Service\SchemaImport\Provider\SchemaProvider::class)]
+#[UsesClass(\OCA\OpenRegister\Service\SchemaImport\Provider\SchemaProviderPresets::class)]
+#[UsesClass(\OCA\OpenRegister\Service\SchemaImport\GgmUploadImport::class)]
+#[UsesClass(\OCA\OpenRegister\Service\SchemaImport\DialectDetector::class)]
+#[UsesClass(\OCA\OpenRegister\Service\SchemaImport\ThreeWayMerge::class)]
 class ProviderDialectContractTest extends TestCase {
 
 	private function service(): SchemaImportService {

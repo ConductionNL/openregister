@@ -29,18 +29,19 @@ use OCA\OpenRegister\Service\ConfigurationDeployment\ConfigurationScope;
 use OCA\OpenRegister\Service\ConfigurationDeployment\ConfigurationSnapshot;
 use OCA\OpenRegister\Service\ConfigurationDeployment\ConfigurationValueStore;
 use OCA\OpenRegister\Service\ConfigurationDeployment\ShippedDivergenceSourceInterface;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 
 /**
  * The explainer's `divergence` block.
- *
- * @covers \OCA\OpenRegister\Service\ConfigurationDeployment\ConfigurationExplainer
- * @uses \OCA\OpenRegister\Service\ConfigurationDeployment\ConfigurationAddress
- * @uses \OCA\OpenRegister\Service\ConfigurationDeployment\ConfigurationScope
- * @uses \OCA\OpenRegister\Service\ConfigurationDeployment\ConfigurationSnapshot
- * @uses \OCA\OpenRegister\Service\ConfigurationDeployment\ConfigurationLayer
- * @uses \OCA\OpenRegister\AppInfo\ClassAliasMap
  */
+#[CoversClass(\OCA\OpenRegister\Service\ConfigurationDeployment\ConfigurationExplainer::class)]
+#[UsesClass(\OCA\OpenRegister\Service\ConfigurationDeployment\ConfigurationAddress::class)]
+#[UsesClass(\OCA\OpenRegister\Service\ConfigurationDeployment\ConfigurationScope::class)]
+#[UsesClass(\OCA\OpenRegister\Service\ConfigurationDeployment\ConfigurationSnapshot::class)]
+#[UsesClass(\OCA\OpenRegister\Service\ConfigurationDeployment\ConfigurationLayer::class)]
+#[UsesClass(\OCA\OpenRegister\AppInfo\ClassAliasMap::class)]
 final class ConfigurationExplainerDivergenceTest extends TestCase {
 
 	/**
@@ -59,8 +60,8 @@ final class ConfigurationExplainerDivergenceTest extends TestCase {
 	 */
 	private function explainer(bool $withSource = true): ConfigurationExplainer {
 		$store = $this->createMock(ConfigurationValueStore::class);
-		$store->method('read')->willReturnCallback(
-			static fn (string $layer, ?string $ref, string $key): ConfigurationSnapshot => ConfigurationSnapshot::absent(new ConfigurationAddress($layer, $ref, $key))
+		$store->method('readAt')->willReturnCallback(
+			static fn (ConfigurationAddress $address): ConfigurationSnapshot => ConfigurationSnapshot::absent($address)
 		);
 
 		$source = null;

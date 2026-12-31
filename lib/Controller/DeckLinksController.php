@@ -364,7 +364,7 @@ class DeckLinksController extends Controller {
 	 *   There is no per-object resource to scope; the value is shared config
 	 *   for everyone authoring objects of this schema.
 	 *
-	 * @spec openspec/changes/nextcloud-entity-relations/tasks.md#deck-card-relations
+	 * @spec openspec/specs/nextcloud-entity-relations/spec.md
 	 */
 	public function getDefault(string $schema): JSONResponse {
 		$default = $this->services->settingsService->getDeckDefault(schemaSlug: $schema);
@@ -391,7 +391,7 @@ class DeckLinksController extends Controller {
 	 *   There is no per-object resource to scope; the value is shared config
 	 *   for everyone authoring objects of this schema.
 	 *
-	 * @spec openspec/changes/nextcloud-entity-relations/tasks.md#deck-card-relations
+	 * @spec openspec/specs/nextcloud-entity-relations/spec.md
 	 */
 	public function setDefault(string $schema): JSONResponse {
 		$placement = $this->services->placementFrom(request: $this->request);

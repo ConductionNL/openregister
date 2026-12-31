@@ -29,17 +29,19 @@ use OCA\OpenRegister\Db\Register;
 use OCA\OpenRegister\Db\Schema;
 use OCA\OpenRegister\Db\SchemaMapper;
 use OCA\OpenRegister\Service\Configuration\RegisterBundleBinding;
+use OCA\OpenRegister\Service\Rbac\SchemaAuthorizationRules;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\DataProvider;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 
-/**
- * @covers \OCA\OpenRegister\Service\Configuration\RegisterBundleBinding
- * @uses   \OCA\OpenRegister\Db\Register
- * @uses   \OCA\OpenRegister\Db\Schema
- * @uses   \OCA\OpenRegister\Service\Rbac\CrossOrganisationMarkerChange
- * @uses \OCA\OpenRegister\Db\Register\RegisterSchemaIds
- * @uses \OCA\OpenRegister\Service\Configuration\RegisterBundleEntryRules
- */
+#[CoversClass(\OCA\OpenRegister\Service\Configuration\RegisterBundleBinding::class)]
+#[UsesClass(\OCA\OpenRegister\Db\Register::class)]
+#[UsesClass(\OCA\OpenRegister\Db\Schema::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Rbac\CrossOrganisationMarkerChange::class)]
+#[UsesClass(\OCA\OpenRegister\Db\Register\RegisterSchemaIds::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Configuration\RegisterBundleEntryRules::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Rbac\SchemaAuthorizationRules::class)]
 class RegisterBundleBindingTest extends TestCase {
 
 	private const MARKED = ['read' => [['group' => 'public', 'crossOrganisation' => true]]];
@@ -98,7 +100,7 @@ class RegisterBundleBindingTest extends TestCase {
 			}
 		);
 
-		$result = (new RegisterBundleBinding(schemaMapper: $mapper))->refusalFor(register: $register, bundle: $bundle);
+		$result = (new RegisterBundleBinding(schemaMapper: $mapper, rules: new SchemaAuthorizationRules()))->refusalFor(register: $register, bundle: $bundle);
 
 		if ($refusal === null) {
 			self::assertNull($result);

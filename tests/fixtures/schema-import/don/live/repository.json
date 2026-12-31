@@ -1,0 +1,351 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://schemas.developer.overheid.nl/schemas/don/repository",
+  "title": "Repository",
+  "description": "An open source repository",
+  "type": "object",
+  "required": [ "url", "organisation" ],
+  "properties": {
+    "url": {
+      "description": "URL of the source code repository.",
+      "examples": [
+        "https://github.com/developer-overheid-nl/oas-generator",
+        "https://gitlab.com/gemeente-den-haag/parkeren"
+      ],
+      "type": "string",
+      "format": "uri"
+    },
+    "forkType": {
+      "description": "Fork classification of the repository, derived from the fork flag of the code hosting platform and the `url` and `isBasedOn` keys in its publiccode.yml:\n\n- `TECHNICAL_FORK`: a fork created to contribute changes back to the original software. Its publiccode.yml still describes the original: the `url` points to the original repository.\n- `VARIANT_FORK`: a fork that is maintained as separate software. Its publiccode.yml has its own `url` and refers to the original software in `isBasedOn`.\n- `GIT_FORK`: marked as a fork by the code hosting platform, without publiccode.yml metadata that identifies it as a technical fork or a variant.\n- `URL_MISTAKE`: not marked as a fork, but the `url` in its publiccode.yml points to a different repository. The repository is either an unmarked fork, or the `url` was filled in incorrectly.",
+      "examples": [ "GIT_FORK", "VARIANT_FORK" ],
+      "type": "string",
+      "enum": [ "TECHNICAL_FORK", "VARIANT_FORK", "GIT_FORK", "URL_MISTAKE" ]
+    },
+    "organisation": {
+      "$ref": "organisation"
+    },
+    "publiccodeUrl": {
+      "description": "URL of publiccode.yml in the repository.",
+      "examples": [
+        "https://github.com/developer-overheid-nl/oas-generator/blob/main/publiccode.yml",
+        "https://gitlab.com/gemeente-den-haag/parkeren/-/blob/main/publiccode.yml"
+      ],
+      "type": "string"
+    },
+    "shortDescription": {
+      "description": "Description of the repository from the git hosting (e.g. the repository description). Used as a fallback when no publiccode.yml is available.",
+      "examples": [
+        "Generator for OpenAPI documents that comply with the API Design Rules",
+        "Parking permits for residents"
+      ],
+      "type": "string"
+    },
+    "name": {
+      "description": "Name of the repository from the git hosting. Used as a fallback when no publiccode.yml is available.",
+      "examples": [ "oas-generator", "parkeren" ],
+      "type": "string"
+    },
+    "lastActivityAt": {
+      "examples": [ "2026-10-14T09:01:52Z", "2026-09-30T15:42:10+02:00" ],
+      "type": "string",
+      "format": "date-time"
+    },
+    "archived": {
+      "description": "Whether the repository is archived and hidden from default repository listings.",
+      "examples": [ false, true ],
+      "type": "boolean"
+    },
+    "publiccode": {
+      "description": "Mandatory and conditionally mandatory fields extracted from publiccode.yml v0.5.0.",
+      "type": "object",
+      "required": [
+        "publiccodeYmlVersion",
+        "name",
+        "url",
+        "platforms",
+        "developmentStatus",
+        "softwareType",
+        "description",
+        "legal",
+        "maintenance",
+        "localisation"
+      ],
+      "properties": {
+        "publiccodeYmlVersion": {
+          "description": "Version of the publiccode.yml schema.",
+          "examples": [ "0.5", "0.4" ],
+          "type": "string",
+          "enum": [
+            "0",
+            "0.2",
+            "0.2.0",
+            "0.2.1",
+            "0.2.2",
+            "0.3",
+            "0.3.0",
+            "0.4",
+            "0.4.0",
+            "0.5",
+            "0.5.0"
+          ]
+        },
+        "name": {
+          "description": "Software name from publiccode.yml.",
+          "examples": [ "OAS Generator", "Parkeren" ],
+          "type": "string"
+        },
+        "url": {
+          "description": "Repository or project URL from publiccode.yml.",
+          "examples": [
+            "https://github.com/developer-overheid-nl/oas-generator",
+            "https://gitlab.com/gemeente-den-haag/parkeren"
+          ],
+          "type": "string",
+          "format": "uri"
+        },
+        "landingURL": {
+          "description": "Landing page URL from publiccode.yml.",
+          "examples": [
+            "https://developer-overheid-nl.github.io/oas-generator/",
+            "https://www.denhaag.nl/parkeren"
+          ],
+          "type": "string",
+          "format": "uri"
+        },
+        "platforms": {
+          "description": "Supported platforms.",
+          "type": "array",
+          "items": {
+            "examples": [ "web", "linux" ],
+            "type": "string"
+          }
+        },
+        "developmentStatus": {
+          "description": "Development status from publiccode.yml.",
+          "examples": [ "beta", "stable" ],
+          "type": "string",
+          "enum": [ "concept", "development", "beta", "stable", "obsolete" ]
+        },
+        "softwareType": {
+          "description": "Software type from publiccode.yml.",
+          "examples": [ "standalone/web", "library" ],
+          "type": "string",
+          "enum": [
+            "standalone/mobile",
+            "standalone/iot",
+            "standalone/desktop",
+            "standalone/web",
+            "standalone/backend",
+            "standalone/other",
+            "addon",
+            "library",
+            "configurationFiles"
+          ]
+        },
+        "legal": {
+          "type": "object",
+          "required": [ "license" ],
+          "properties": {
+            "license": {
+              "description": "SPDX license expression.",
+              "examples": [ "EUPL-1.2", "MIT" ],
+              "type": "string"
+            }
+          },
+          "additionalProperties": false
+        },
+        "description": {
+          "description": "Localized description blocks keyed by language tag.",
+          "type": "object",
+          "additionalProperties": {
+            "type": "object",
+            "required": [ "shortDescription" ],
+            "properties": {
+              "shortDescription": {
+                "examples": [
+                  "Genereert een OpenAPI-document dat voldoet aan de API Design Rules.",
+                  "Generates an OpenAPI document that complies with the API Design Rules."
+                ],
+                "type": "string",
+                "maxLength": 150
+              },
+              "longDescription": {
+                "examples": [
+                  "De OAS Generator maakt op basis van een korte configuratie een OpenAPI-document dat voldoet aan de API Design Rules. Het document dient als startpunt voor het ontwikkelen van API's voor de overheid.",
+                  "The OAS Generator creates an OpenAPI document from a short configuration that complies with the Dutch API Design Rules. The document serves as a starting point for developing government APIs."
+                ],
+                "type": "string",
+                "maxLength": 10000,
+                "minLength": 150
+              },
+              "features": {
+                "type": "array",
+                "items": {
+                  "examples": [
+                    "OpenAPI-document genereren uit een korte configuratie",
+                    "Invoer valideren tegen een schema"
+                  ],
+                  "type": "string"
+                }
+              }
+            },
+            "additionalProperties": false
+          }
+        },
+        "maintenance": {
+          "description": "This section provides information on the maintenance status of the software, useful to evaluate whether the software is actively developed or not.",
+          "type": "object",
+          "required": [ "type" ],
+          "properties": {
+            "type": {
+              "examples": [ "internal", "contract" ],
+              "type": "string",
+              "enum": [ "internal", "contract", "community", "none" ]
+            },
+            "contacts": {
+              "type": "array",
+              "items": {
+                "type": "object",
+                "required": [ "name" ],
+                "properties": {
+                  "name": {
+                    "examples": [ "Developer Overheid", "Team Parkeren" ],
+                    "type": "string"
+                  }
+                },
+                "additionalProperties": false
+              }
+            },
+            "contractors": {
+              "type": "array",
+              "items": {
+                "type": "object",
+                "required": [ "name", "until" ],
+                "properties": {
+                  "name": {
+                    "examples": [ "Geonovum", "Logius" ],
+                    "type": "string"
+                  },
+                  "until": {
+                    "examples": [ "2027-12-31", "2026-06-30" ],
+                    "type": "string",
+                    "format": "date"
+                  }
+                },
+                "additionalProperties": false
+              }
+            }
+          },
+          "additionalProperties": false
+        },
+        "localisation": {
+          "type": "object",
+          "required": [ "localisationReady", "availableLanguages" ],
+          "properties": {
+            "localisationReady": {
+              "examples": [ true, false ],
+              "type": "boolean"
+            },
+            "availableLanguages": {
+              "type": "array",
+              "items": {
+                "examples": [ "nl", "en" ],
+                "type": "string"
+              }
+            }
+          },
+          "additionalProperties": false
+        },
+        "organisation": {
+          "type": "object",
+          "required": [ "uri" ],
+          "properties": {
+            "uri": {
+              "description": "The unique identifier for an organisation",
+              "examples": [
+                "https://identifier.overheid.nl/tooi/id/gemeente/gm0518",
+                "https://identifier.overheid.nl/tooi/id/gemeente/gm0142"
+              ],
+              "type": "string",
+              "format": "uri"
+            }
+          },
+          "additionalProperties": false
+        },
+        "dependsOn": {
+          "type": "object",
+          "properties": {
+            "open": {
+              "type": "array",
+              "items": {
+                "type": "object",
+                "required": [ "name" ],
+                "properties": {
+                  "name": {
+                    "examples": [ "PostgreSQL", "Node.js" ],
+                    "type": "string"
+                  }
+                },
+                "additionalProperties": false
+              }
+            },
+            "proprietary": {
+              "type": "array",
+              "items": {
+                "type": "object",
+                "required": [ "name" ],
+                "properties": {
+                  "name": {
+                    "examples": [ "Microsoft SQL Server", "Oracle Database" ],
+                    "type": "string"
+                  }
+                },
+                "additionalProperties": false
+              }
+            },
+            "hardware": {
+              "type": "array",
+              "items": {
+                "type": "object",
+                "required": [ "name" ],
+                "properties": {
+                  "name": {
+                    "examples": [ "Raspberry Pi", "NVIDIA GPU" ],
+                    "type": "string"
+                  }
+                },
+                "additionalProperties": false
+              }
+            }
+          },
+          "additionalProperties": false
+        },
+        "fundedBy": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "name": {
+                "examples": [
+                  "Ministerie van Binnenlandse Zaken en Koninkrijksrelaties",
+                  "Gemeente Den Haag"
+                ],
+                "type": "string"
+              }
+            },
+            "additionalProperties": false
+          }
+        }
+      },
+      "additionalProperties": false
+    },
+    "longDescription": {
+      "description": "Long description of the repository, typically from publiccode.yml.",
+      "examples": [
+        "The OAS Generator creates an OpenAPI document from a short configuration that complies with the Dutch API Design Rules. The document serves as a starting point for developing government APIs.",
+        "Application for residents of The Hague to apply for and manage parking permits."
+      ],
+      "type": "string"
+    }
+  }
+}

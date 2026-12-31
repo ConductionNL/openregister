@@ -410,7 +410,7 @@ final class SaveLookups {
 	 *
 	 * @return string|null The schema id; null for an id, a uuid, no register, or a slug the register lacks.
 	 */
-	private function schemaIdInRegister(string $slug, mixed $register): ?string {
+	private function schemaIdInRegister(string $slug, mixed $register): string|null {
 		$registerKey = self::registerKey(register: $register);
 		if ($registerKey === null || $slug === '' || (new ReferenceText())->isIdentifier(value: $slug) === true) {
 			return null;
@@ -463,7 +463,7 @@ final class SaveLookups {
 	 *
 	 * @return string|null The key.
 	 */
-	private static function registerKey(mixed $register): ?string {
+	private static function registerKey(mixed $register): string|null {
 		if ($register instanceof Register) {
 			return 'id:' . (string)$register->getId();
 		}
