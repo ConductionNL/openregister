@@ -305,3 +305,7 @@ pat-check cc as=ClaudiaCodeConduction expected=ClaudiaCodeConduction pat=present
 2026-12-30T20:09:49Z cc-5 start pat-check cc as=ClaudiaCodeConduction expected=ClaudiaCodeConduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
 2026-12-30T20:39:34Z cc-5 end ConductionNL/learniq#3614 slice PR learniq#4399 (navigation sidebar scenarios linked); reviewed hermiq#3158, portaliq#5994, learniq#4398 (promotions) and larpinq#1696, #1697, all approved
 - 2026-12-30T20:39:34Z cc-5 run-end 33m reason:other: review queue empty after 7 approvals, remaining learniq scenarios are linked from the test side, ran out of findable slices stories:ConductionNL/learniq#3614
+- 2026-12-31T02:09:17Z cc-5 start
+- pat-check cc as=ClaudiaCodeConduction expected=ClaudiaCodeConduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+- 2026-12-31T02:24:12Z cc-5 end ConductionNL/learniq#3614 five coverage slices in PRs 4428-4432 into feature/test-coverage
+- 2026-12-31T02:24:12Z cc-5 run-end 20m reason:other: the coverage scenarios left in learniq need a Nextcloud stack or an unbuilt change; five slices opened stories:ConductionNL/learniq#3614
