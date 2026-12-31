@@ -1839,6 +1839,9 @@ pat-check cb as=clydebarcode-conduction expected=clydebarcode-conduction pat=pre
 2026-12-31T01:00:24Z cb-4 start pat-check cb as=clydebarcode-conduction expected=clydebarcode-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
 - 2026-12-31T01:12:56Z cb-4 run-end 40m reason:other: time used stories:ConductionNL/pipelinq#6562,ConductionNL/integriq#5159
 2026-12-31T01:03:29Z cb-3 end ConductionNL/openregister#22798 PR #22860 opened; also approved thematiq#4426 and #4425
+2026-12-31T01:06:25Z cb-5 start pat-check cb as=clydebarcode-conduction expected=clydebarcode-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+2026-12-31T01:30:11Z cb-5 end ConductionNL/integriq#5159 slice dead-letter-replay listing, PR #6082; reviewed larpinq#1707,#1709,#1710,#1712 and openregister#22867
+- 2026-12-31T01:30:11Z cb-5 run-end 48m reason:other: queue emptied, slice PR opened, then ran out of time stories:ConductionNL/integriq#5159
 2026-12-31T01:12:52Z cb-6 start
 pat-check cb as=clydebarcode-conduction expected=clydebarcode-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
 2026-12-31T01:16:46Z cb-3 end ConductionNL/openregister#22276 slices openproject (PR #22864) and mock-registers trade name (PR #22865); reviews: thematiq#4426 #4425, larpinq#1708 #1707 #1706 approved
@@ -1847,3 +1850,13 @@ pat-check cb as=clydebarcode-conduction expected=clydebarcode-conduction pat=pre
 pat-check cb as=clydebarcode-conduction expected=clydebarcode-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
 2026-12-31T02:00:47Z cb-7 end ConductionNL/integriq#5159 slices PR #6083 #6084 #6086 #6087 #6089 #6091; reviews: humaniq#2215, openregister#22883 #22882 #22885 #22886 #22895, thematiq#4437 approved; openregister#21362 and pipelinq#6509 linked as blocked; draft story integriq#6088
 - 2026-12-31T02:00:47Z cb-7 run-end 42m reason:other: review queue empty and under 5 minutes left after the last slice stories:ConductionNL/integriq#5159,ConductionNL/openregister#21362,ConductionNL/pipelinq#6509,ConductionNL/integriq#6088
+2026-12-31T01:26:48Z cb-8 start pat-check cb as=clydebarcode-conduction expected=clydebarcode-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+2026-12-31T01:41:39Z cb-5 end ConductionNL/integriq#5159 second slice dead-letter-replay detail, PR #6085; reviewed dossiq#11120, keepiq#3175, launchpad#5328 (the run-end line above was written early by mistake)
+- 2026-12-31T01:41:39Z cb-5 run-end 36m reason:other: wrote the earlier run-end line too soon; stopped here with the review queue empty and two slice PRs open stories:ConductionNL/integriq#5159
+2026-12-31T01:38:17Z cb-1 start
+pat-check cb as=clydebarcode-conduction expected=clydebarcode-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+2026-12-31T01:50:31Z cb-3 start pat-check cb as=clydebarcode-conduction expected=clydebarcode-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+2026-12-31T01:53:34Z cb-6 end reviews: openregister#22871,#22884,#22888,#22890, hermiq#3168, thematiq#4428,#4431,#4432,#4434,#4436, shillinq#5258 approved; keepiq#3175 post refused by safety check, unclaimed
+- 2026-12-31T01:53:34Z cb-6 run-end 41m reason:other: review queue emptied for what I could take; no buildable coverage slice (checked 22276, 5159); keepiq#3175 review refused twice by auto mode stories:ConductionNL/openregister#22276,ConductionNL/integriq#5159,ConductionNL/pipelinq#6562
+2026-12-31T01:58:53Z cb-4 start
+pat-check cb as=clydebarcode-conduction expected=clydebarcode-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
