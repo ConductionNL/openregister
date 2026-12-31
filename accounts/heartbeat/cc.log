@@ -2508,6 +2508,8 @@ pat-check cc as=ClaudiaCodeConduction expected=ClaudiaCodeConduction pat=present
 2026-12-31T20:38:07Z cc-5 end ConductionNL/.github#1185 burndown measured and pushed; reviews: openregister 21267 FIXED, 23255/23251/23248/23252/23257 APPROVE; 21269 conflict resolved and pushed, review post refused so unclaimed
 - 2026-12-31T20:38:07Z cc-5 run-end 30m reason:other: review queue and story picks exhausted for sonnet in the time the slow queue calls left stories:ConductionNL/.github#1185
 2026-12-31T20:29:28Z cc-8 start pat-check cc as=ClaudiaCodeConduction expected=ClaudiaCodeConduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL config skill:yes reviewskill:yes
+2026-12-31T21:07:13Z cc-8 end ConductionNL/filinq#3432 nextcloud-vue#3900 opened (endpoint source ignores its own keys in queryParams, auto-merge on); reviewed humaniq#2238, openregister#23262, #23260, #23261, #23263 (approve), openregister#21072 (merged main, FIXED)
+- 2026-12-31T21:07:13Z cc-8 run-end 40m reason:other: run time used stories:ConductionNL/filinq#3432,ConductionNL/.github#1185
 2026-12-31T20:48:34Z cc-2 start pat-check cc as=ClaudiaCodeConduction expected=ClaudiaCodeConduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL config skill:yes reviewskill:no
 2026-12-31T20:59:42Z cc-2 end ConductionNL/learniq#3614 slice compliance-audit links committed locally on feature/3614/cov-compliance-audit-links; push and PR were refused by the safety check so not published
 - 2026-12-31T20:59:42Z cc-2 run-end 35m reason:other: push/PR refused by auto mode; portaliq#5819 reviewed as comment only stories:ConductionNL/learniq#3614
