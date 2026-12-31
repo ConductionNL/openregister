@@ -25,11 +25,11 @@ use OCA\OpenRegister\Controller\Support\ConfigPublishRequest;
 use OCA\OpenRegister\Service\Config\ConfigPublishTarget;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\DataProvider;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 
-/**
- * @uses   \OCA\OpenRegister\Service\Config\ConfigPublishTarget
- */
+#[UsesClass(\OCA\OpenRegister\AppInfo\ClassAliasMap::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Config\ConfigPublishTarget::class)]
 #[CoversClass(\OCA\OpenRegister\Controller\Support\ConfigPublishRequest::class)]
 class ConfigPublishRequestTest extends TestCase {
 
