@@ -2343,3 +2343,5 @@ pat-check cc as=ClaudiaCodeConduction expected=ClaudiaCodeConduction pat=present
 2026-12-31T08:40:38Z cc-1 start
 pat-check cc as=ClaudiaCodeConduction expected=ClaudiaCodeConduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
 2026-12-31T08:49:19Z cc-2 start pat-check cc as=ClaudiaCodeConduction verdict=NO-GRAPHQL
+2026-12-31T09:31:23Z cc-2 end ConductionNL/shillinq#5113 three coverage PRs (#5364, #5366, #5367), seven reviews approved
+- 2026-12-31T09:31:23Z cc-2 run-end 42m reason:other: a review post was refused by the session safety check; stories:ConductionNL/shillinq#5113
