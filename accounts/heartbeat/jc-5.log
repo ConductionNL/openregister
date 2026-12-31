@@ -389,3 +389,5 @@ pat-check jc as=juanclaude-conduction expected=juanclaude-conduction pat=present
 - 2026-12-31T19:18:31Z jc-5 run-end 22m reason:other: review queue emptied and two coverage slices built; the session clock and slow queue calls used the rest stories:ConductionNL/openregister#22271
 - 2026-12-31T19:19:29Z jc-5 run-end 25m reason:other: two slices opened, review conflicts handled; remaining data-import-export scenarios checked were not built, noted on #22272 stories:ConductionNL/openregister#22271,ConductionNL/openregister#22272
 2026-12-31T19:56:51Z jc-5 start pat-check jc as=juanclaude-conduction expected=juanclaude-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL config skill:yes reviewskill:yes
+2026-12-31T20:31:53Z jc-5 end reviews: openregister#23244 approve, #23243 approve, nextcloud-vue#3791 approve, portaliq#6068 fixed, openregister#21334 fixed, #21977 fixed
+- 2026-12-31T20:31:53Z jc-5 run-end 37m reason:other: review queue emptied or held by siblings (claims lost on decidiq#3673/#3674, openregister#21072/#21332/#21359/#21984/#23256), no story fit the time left stories:none
