@@ -3015,3 +3015,5 @@ pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=prese
 2026-12-31T09:51:09Z bb-2 start
 pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
 2026-12-31T10:05:52Z bb-4 start pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+- 2026-12-31T10:45:23Z bb-4 end ConductionNL/hermiq#2604 six coverage slices as PRs #3224 #3226 #3227 #3228 #3229 #3230; reviews: integriq#6168 #6169 approved, learniq#4513 fixed (anchor)
+- 2026-12-31T10:45:23Z bb-4 run-end 41m reason:other: review queue emptied by siblings, coverage slices done stories:ConductionNL/hermiq#2604
