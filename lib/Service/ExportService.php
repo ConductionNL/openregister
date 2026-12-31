@@ -1085,14 +1085,7 @@ class ExportService implements ObjectExporterInterface, TablePdfRendererInterfac
 		$selection = $this->exportSelection(request: $request);
 		$query     = $this->filters->pagedQuery(query: $selection['query'], request: $request);
 
-		$search = fn (): array => $this->objectService->searchObjects(
-			query: $query,
-			_rbac: true,
-			// Apply RBAC filtering.
-			_multitenancy: $selection['multitenancy'],
-			// Apply multi-tenancy filtering (respects explicit _multi parameter).
-			options: new SearchOptions(selection: new ObjectSelection(ids: $selection['ids']))
-		);
+		$search = fn (): array => $this->searchSelection(query: $query, selection: $selection);
 
 		if ($this->processAudit === null) {
 			return $search();
@@ -1100,6 +1093,23 @@ class ExportService implements ObjectExporterInterface, TablePdfRendererInterfac
 
 		return $this->processAudit->run(run: new RevealingProcess(process: 'export', runId: Uuid::v4()->toRfc4122()), operation: $search);
 	}//end fetchObjectsForExport()
+
+	/**
+	 * Search the objects of an export selection, with RBAC and multi-tenancy filtering applied.
+	 *
+	 * @param array $query     The paged search query.
+	 * @param array{multitenancy: bool, ids: array<int, string>|null} $selection The export selection.
+	 *
+	 * @return array The search result.
+	 */
+	private function searchSelection(array $query, array $selection): array {
+		return $this->objectService->searchObjects(
+			query: $query,
+			_rbac: true,
+			_multitenancy: $selection['multitenancy'],
+			options: new SearchOptions(selection: new ObjectSelection(ids: $selection['ids']))
+		);
+	}//end searchSelection()
 
 	/**
 	 * How many objects the export's selection holds over all its pages.
