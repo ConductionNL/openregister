@@ -29,6 +29,8 @@ use OCA\OpenRegister\Exception\SchemaNotFoundException;
 use OCA\OpenRegister\Service\Object\SearchReferenceResolver;
 use OCP\AppFramework\Db\DoesNotExistException;
 use OCP\AppFramework\Db\MultipleObjectsReturnedException;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
@@ -39,16 +41,15 @@ use OCA\OpenRegister\Db\MagicMapperInterface;
 
 /**
  * The answers, lookups and log lines of the search reference resolver.
- *
- * @covers \OCA\OpenRegister\Service\Object\SearchReferenceResolver
- * @uses   \OCA\OpenRegister\Service\Object\SearchReferenceKey
- * @uses   \OCA\OpenRegister\Db\Register
- * @uses   \OCA\OpenRegister\Db\Schema
- * @uses   \OCA\OpenRegister\Exception\RegisterNotFoundException
- * @uses   \OCA\OpenRegister\Exception\SchemaNotFoundException
- * @uses \OCA\OpenRegister\Service\Object\SearchReferenceText
- * @uses \OCA\OpenRegister\Db\SchemaCatalog
  */
+#[CoversClass(\OCA\OpenRegister\Service\Object\SearchReferenceResolver::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Object\SearchReferenceKey::class)]
+#[UsesClass(\OCA\OpenRegister\Db\Register::class)]
+#[UsesClass(\OCA\OpenRegister\Db\Schema::class)]
+#[UsesClass(\OCA\OpenRegister\Exception\RegisterNotFoundException::class)]
+#[UsesClass(\OCA\OpenRegister\Exception\SchemaNotFoundException::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Object\SearchReferenceText::class)]
+#[UsesClass(\OCA\OpenRegister\Db\SchemaCatalog::class)]
 final class SearchReferenceResolverGoldenTest extends TestCase {
 	/**
 	 * Lookups asked of the mappers, as `kind:reference:rbac:multitenancy`.

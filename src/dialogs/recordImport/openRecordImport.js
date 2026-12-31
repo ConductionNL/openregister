@@ -1,4 +1,4 @@
-/**
+/*!
  * Hand a record file to the record-import dialog.
  *
  * The one entry point a drop target uses: it passes the file and the
@@ -10,6 +10,7 @@
  * SPDX-License-Identifier: EUPL-1.2
  * SPDX-FileCopyrightText: 2026 Conduction B.V.
  */
+
 import { isRecordFile } from '../../services/recordImport.js'
 import { navigationStore } from '../../store/store.js'
 

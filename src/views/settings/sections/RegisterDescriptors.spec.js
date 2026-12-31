@@ -1,4 +1,4 @@
-/**
+/*!
  * The Register descriptors panel: a re-import asks first, and when it took
  * authorization from the file over a local change it says so, naming each block.
  *
@@ -6,7 +6,7 @@
  * <div data-nc="Name"> that renders its slots and passes its listeners to the
  * element, so a click on a button reaches the panel's own handler.
  *
- * @spec openspec/changes/reimport-real-register-configuration/specs/register-descriptor-admin/spec.md
+ * @spec openspec/specs/register-descriptor-admin/spec.md
  * @license EUPL-1.2
  * @copyright 2026 Conduction B.V.
  */
@@ -266,6 +266,8 @@ describe('RegisterDescriptors display helpers', () => {
 		expect(ctx.stateLabel('absent')).toBe('Missing')
 		expect(ctx.stateLabel('behind')).toBe('Out of date')
 		expect(ctx.stateLabel('current')).toBe('Present')
+		expect(ctx.stateLabel('incomplete', { missingSchemas: ['lead', 'ticket'] })).toBe('Missing: lead, ticket')
+		expect(ctx.stateLabel('incomplete')).toBe('Missing')
 	})
 
 	it('summarises the installed and shipped versions', () => {

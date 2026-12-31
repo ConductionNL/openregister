@@ -29,7 +29,7 @@ use OCP\IAppConfig;
 /**
  * The platform services the generic admin settings form renders through.
  *
- * @spec openspec/changes/apphost-boilerplate-controllers/tasks.md#task-2.4
+ * @spec openspec/specs/apphost-boilerplate/spec.md
  */
 final class AdminFormServices {
 	/**

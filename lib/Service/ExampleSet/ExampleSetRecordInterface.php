@@ -60,4 +60,16 @@ interface ExampleSetRecordInterface {
 	 * @spec openspec/specs/example-sets/spec.md#requirement-a-second-install-writes-nothing-req-exs-005
 	 */
 	public function isEmpty(array $record): bool;
+
+	/**
+	 * Whether a record holds anything of the set's own, beyond the prerequisites (imported registers and created
+	 * organisations) that a refused install can leave behind.
+	 *
+	 * @param array<string, mixed> $record The record.
+	 *
+	 * @return bool
+	 *
+	 * @spec openspec/changes/example-set-refused-install-not-installed/specs/example-sets/spec.md#requirement-only-a-set-that-wrote-its-own-data-reads-as-installed
+	 */
+	public function isInstalled(array $record): bool;
 }//end interface

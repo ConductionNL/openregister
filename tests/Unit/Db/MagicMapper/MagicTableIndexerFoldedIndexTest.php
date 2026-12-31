@@ -15,7 +15,7 @@
  * SPDX-License-Identifier: EUPL-1.2
  * SPDX-FileCopyrightText: 2026 Conduction B.V.
  *
- * @spec openspec/changes/search-accent-insensitive/specs/zoeken-filteren/spec.md#requirement-object-search-ignores-accents-where-the-database-supports-it
+ * @spec openspec/specs/zoeken-filteren/spec.md#requirement-object-search-ignores-accents-where-the-database-supports-it
  */
 
 declare(strict_types=1);
@@ -33,6 +33,7 @@ use OCA\OpenRegister\Db\MagicMapper\MagicUnaccentProbe;
 use OCA\OpenRegister\Db\MagicMapper\SearchFolding;
 use OCA\OpenRegister\Db\Schema;
 use OCP\IDBConnection;
+use PHPUnit\Framework\Attributes\UsesTrait;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
@@ -46,7 +47,7 @@ use RuntimeException;
  * expression {@see SearchFolding::column()} compares; anywhere else none.
  */
 #[CoversClass(\OCA\OpenRegister\Db\MagicMapper\MagicTableIndexer::class)]
-#[UsesClass(\OCA\OpenRegister\Db\MagicMapper\MagicColumnNameTrait::class)]
+#[UsesTrait(\OCA\OpenRegister\Db\MagicMapper\MagicColumnNameTrait::class)]
 #[UsesClass(\OCA\OpenRegister\Db\MagicMapper\MagicColumnSql::class)]
 #[UsesClass(\OCA\OpenRegister\Db\MagicMapper\MagicPgTrgmProbe::class)]
 #[UsesClass(\OCA\OpenRegister\Db\MagicMapper\MagicTableIndexRun::class)]
@@ -102,7 +103,7 @@ class MagicTableIndexerFoldedIndexTest extends TestCase {
 		$schema = new Schema();
 		$schema->setProperties($properties);
 
-		(new MagicTableIndexer($db, $logger, $trgmProbe, new MagicPostgresIndexes(db: $db, logger: $logger, trgm: $trgmProbe, unaccent: $unaccent)))->create(new MagicTableIndexRun('t', 'oc_t'), $schema);
+		(new MagicTableIndexer(new MagicPostgresIndexes($db, $logger, $trgmProbe, $unaccent)))->create(new MagicTableIndexRun('t', 'oc_t'), $schema);
 
 		return array_values(array_filter($this->statements, static fn (string $sql): bool => str_contains($sql, MagicTableIndexer::FOLDED_TRIGRAM_SUFFIX)));
 	}//end folded()

@@ -13,13 +13,13 @@ namespace OCA\OpenRegister\Tests\Unit\Service\Calendar;
 
 use OCA\OpenRegister\Service\Calendar\ObjectDateExtent;
 use OCA\OpenRegister\Service\Calendar\ObjectDateLayout;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 
-/**
- * @covers \OCA\OpenRegister\Service\Calendar\ObjectDateExtent
- * @covers \OCA\OpenRegister\Service\Calendar\ObjectDateLayout
- * @uses \OCA\OpenRegister\AppInfo\ClassAliasMap
- */
+#[CoversClass(\OCA\OpenRegister\Service\Calendar\ObjectDateExtent::class)]
+#[CoversClass(\OCA\OpenRegister\Service\Calendar\ObjectDateLayout::class)]
+#[UsesClass(\OCA\OpenRegister\AppInfo\ClassAliasMap::class)]
 final class ObjectDateExtentTest extends TestCase {
 
 	/**

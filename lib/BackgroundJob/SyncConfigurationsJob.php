@@ -27,7 +27,7 @@ use Exception;
 use OCA\OpenRegister\Db\Configuration;
 use OCA\OpenRegister\Db\ConfigurationMapperInterface;
 use OCA\OpenRegister\Db\ConfigurationSyncResult;
-use OCA\OpenRegister\Db\Schema;
+use OCA\OpenRegister\Db\Schema\TopLevelAnnotationFold;
 use OCA\OpenRegister\Kernel\Contracts\Value\AppImport;
 use OCA\OpenRegister\Service\AppConfigurationImporterInterface;
 use OCA\OpenRegister\Service\Config\ConfigurationRecords;
@@ -304,7 +304,7 @@ class SyncConfigurationsJob extends TimedJob {
 	 *
 	 * @throws Exception When a schema declares `elevate`.
 	 *
-	 * @spec openspec/changes/archive/2026-12-06-object-actions-declared-and-run/specs/declared-actions/spec.md#requirement-elevation-is-declared-scoped-and-attributed
+	 * @spec openspec/specs/declared-actions/spec.md#requirement-elevation-is-declared-scoped-and-attributed
 	 */
 	private function refuseElevation(array $configData): void {
 		$schemas = ($configData['components']['schemas'] ?? []);
@@ -338,7 +338,7 @@ class SyncConfigurationsJob extends TimedJob {
 			$schema['configuration'] = json_decode($schema['configuration'], true);
 		}
 
-		$configuration = (Schema::foldTopLevelAnnotations(object: $schema)['configuration'] ?? []);
+		$configuration = ((new TopLevelAnnotationFold())->folded(object: $schema)['configuration'] ?? []);
 		if (is_array($configuration) === false) {
 			return null;
 		}

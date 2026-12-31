@@ -67,7 +67,7 @@
             "created": "2026-09-17T07:04:05+02:00"
         }
     },
-    "OCA\\OpenRegister\\Db\\Verwerkingsactiviteit": {
+    "OCA\\OpenRegister\\Db\\ProcessingActivity": {
         "types": {
             "id": "integer",
             "uuid": "string",
