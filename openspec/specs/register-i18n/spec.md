@@ -564,6 +564,7 @@ Properties that use `$ref` to reference other objects SHALL NOT be translatable 
 - **WHEN** the `producten` object is rendered with `_extend[]=eigenaar` and `Accept-Language: en`
 - **THEN** the resolved `personen` object's `naam` SHALL be in English (or fallback)
 - **AND** the language resolution SHALL apply recursively to all extended references
+- @e2e exclude covered by tests/Unit/Service/Object/RenderObjectExtendedReferenceLanguageTest.php::testTheLanguageReachesEveryExtendedLevel (phpunit)
 
 #### Scenario: Reference list with mixed translation completeness
 - **GIVEN** a `producten` object referencing 3 `categorie` objects, 2 with English translations and 1 without
