@@ -102,22 +102,35 @@ class BaseImportFiles {
 
 		$archive = $this->archive(path: $exportPath);
 		try {
-			foreach (self::attachments(table: $table, uuids: $uuids) as $attachment) {
-				$written = $this->writeOne(file: $attachment['file'], uuid: $attachment['uuid'], archive: $archive);
-				if (is_int($written) === true) {
-					$outcome['files']++;
-					$outcome['bytes'] += $written;
-					continue;
-				}
-
-				$outcome['skipped'][] = ['row' => $attachment['row'], 'file' => $attachment['file']['name']] + $written;
-			}
+			return $this->writeAll(attachments: self::attachments(table: $table, uuids: $uuids), archive: $archive);
 		} finally {
 			$archive?->close();
 		}
+	}//end attach()
+
+	/**
+	 * Write every attachment, counting what was written and listing what was skipped.
+	 *
+	 * @param iterable<array{row:string,uuid:string,file:array{name:string,size:int,mime:string,url:string,entry:string}}> $attachments The files.
+	 * @param ZipArchive|null                                                                                              $archive     The archive.
+	 *
+	 * @return array{files: int, bytes: int, skipped: list<array{row: string, file: string, reason: string, message: string}>}
+	 */
+	private function writeAll(iterable $attachments, ?ZipArchive $archive): array {
+		$outcome = ['files' => 0, 'bytes' => 0, 'skipped' => []];
+		foreach ($attachments as $attachment) {
+			$written = $this->writeOne(file: $attachment['file'], uuid: $attachment['uuid'], archive: $archive);
+			if (is_int($written) === true) {
+				$outcome['files']++;
+				$outcome['bytes'] += $written;
+				continue;
+			}
+
+			$outcome['skipped'][] = ['row' => $attachment['row'], 'file' => $attachment['file']['name']] + $written;
+		}
 
 		return $outcome;
-	}//end attach()
+	}//end writeAll()
 
 	/**
 	 * The attachment columns of a table.
@@ -183,17 +196,29 @@ class BaseImportFiles {
 				return self::tooLarge();
 			}
 
-			$scanner = $this->scanner();
-			$verdict = $scanner->scanBytes(fileName: $file['name'], bytes: $bytes);
-			$object  = $this->objects->findSilent(id: $uuid, _rbac: false, _multitenancy: false);
-			$stored  = $this->files->writeObjectFile(object: $object, fileName: $file['name'], content: $bytes);
-			$scanner->record(fileId: (int) $stored->getId(), verdict: $verdict);
+			$this->scanAndWrite(uuid: $uuid, upload: ['name' => $file['name'], 'bytes' => $bytes]);
 		} catch (Throwable $error) {
 			return ['reason' => self::NOT_WRITTEN, 'message' => $error->getMessage()];
 		}
 
 		return strlen($bytes);
 	}//end writeOne()
+
+	/**
+	 * Scan one file's bytes, write them onto the object and record the scan verdict for the stored file.
+	 *
+	 * @param string                             $uuid   The object.
+	 * @param array{name: string, bytes: string} $upload The file name and its content.
+	 *
+	 * @return void
+	 */
+	private function scanAndWrite(string $uuid, array $upload): void {
+		$scanner = $this->scanner();
+		$verdict = $scanner->scanBytes(fileName: $upload['name'], bytes: $upload['bytes']);
+		$object  = $this->objects->findSilent(id: $uuid, _rbac: false, _multitenancy: false);
+		$stored  = $this->files->writeObjectFile(object: $object, fileName: $upload['name'], content: $upload['bytes']);
+		$scanner->record(fileId: (int) $stored->getId(), verdict: $verdict);
+	}//end scanAndWrite()
 
 	/**
 	 * Why a file larger than MAX_BYTES was skipped.
