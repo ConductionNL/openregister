@@ -1295,3 +1295,4 @@ pat-check ag as=algorithm-conduction expected=algorithm-conduction pat=present s
 - 2026-12-31T06:52:12Z ag-3 run-end 25m reason:other: no budget issue, queue empty and open stories waiting on merges or saturated by siblings stories:ConductionNL/humaniq#1913,ConductionNL/openregister#22974
 2026-12-31T06:43:18Z ag-4 start
 pat-check ag as=algorithm-conduction expected=algorithm-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+- 2026-12-31T06:53:56Z ag-3 run-end 30m reason:other: remaining humaniq StaticAccess slices are held by cc-3 or need TaxTables' static API changed, too large for the time left stories:ConductionNL/humaniq#1913
