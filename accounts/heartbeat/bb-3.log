@@ -70,3 +70,5 @@ pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=prese
 pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
 2026-12-31T02:12:50Z bb-3 end ConductionNL/openregister#22271 PR #22898 SearchPageRun tests
 - 2026-12-31T02:12:50Z bb-3 run-end 35m reason:other: review queue had one PR already claimed, one slice built stories:ConductionNL/openregister#22271
+- 2026-12-31T02:15:22Z bb-3 run-end 33m reason:other: two test slices pushed (PR 22898, 22899); story left open for further slices stories:ConductionNL/openregister#22271
+- 2026-12-31T02:18:39Z bb-3 run-end 33m reason:other: candidate search for untested classes ran dry after 2 slices stories:ConductionNL/openregister#22271
