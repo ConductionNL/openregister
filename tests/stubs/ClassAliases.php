@@ -139,6 +139,9 @@ namespace OCA\OpenRegister\Service\TextExtraction {
 namespace OCA\OpenRegister\Service {
 	interface TranslationStatusServiceInterface extends \OCA\OpenRegister\Kernel\Contracts\Core\TranslationStatusServiceInterface {
 	}
+}
+
+namespace OCA\OpenRegister\Service {
 	interface UrnServiceInterface extends \OCA\OpenRegister\Kernel\Contracts\Core\UrnServiceInterface {
 	}
 }
