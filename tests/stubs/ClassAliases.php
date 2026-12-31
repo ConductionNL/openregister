@@ -96,6 +96,11 @@ namespace OCA\OpenRegister\Service {
 	}
 }
 
+namespace OCA\OpenRegister\Service\Rbac {
+	interface RevealFlusherInterface extends \OCA\OpenRegister\Kernel\Contracts\Core\RevealFlusherInterface {
+	}
+}
+
 namespace OCA\OpenRegister\Service {
 	interface RegisterServiceInterface extends \OCA\OpenRegister\Kernel\Contracts\Core\RegisterServiceInterface {
 	}

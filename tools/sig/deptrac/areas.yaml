@@ -4144,8 +4144,6 @@ deptrac:
         - type: directory
           value: 'lib/Service/Rbac/RevealFlusher[.]php$'
         - type: directory
-          value: 'lib/Service/Rbac/RevealFlusherInterface[.]php$'
-        - type: directory
           value: 'lib/Service/Rbac/RevealMaskRun[.]php$'
         - type: directory
           value: 'lib/Service/Rbac/RevealRecording[.]php$'

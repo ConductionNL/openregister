@@ -226,10 +226,9 @@ class ChunkedUploadService {
 		$assembled = $this->assemble(session: $session);
 		try {
 			$this->assertAssembledAsDeclared(session: $session, assembled: $assembled);
-			rewind($assembled['stream']);
 			$file = $this->writeScanned(
 				target: new FileTarget(object: $object),
-				upload: new FileUpload(fileName: $session->getName(), content: $assembled['stream'], share: false)
+				upload: $this->rewoundUpload(session: $session, stream: $assembled['stream'])
 			);
 		} finally {
 			// Nextcloud's file write closes the stream it was handed; close it only when it is still open.
@@ -240,6 +239,20 @@ class ChunkedUploadService {
 
 		return $file;
 	}//end complete()
+
+	/**
+	 * The assembled file as an upload, read from its first byte.
+	 *
+	 * @param UploadSession $session The session, which names the file.
+	 * @param resource      $stream  The assembled stream.
+	 *
+	 * @return FileUpload
+	 */
+	private function rewoundUpload(UploadSession $session, mixed $stream): FileUpload {
+		rewind($stream);
+
+		return new FileUpload(fileName: $session->getName(), content: $stream, share: false);
+	}//end rewoundUpload()
 
 	/**
 	 * Remove every session that expired, with its parts.

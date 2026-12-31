@@ -7566,6 +7566,7 @@ Kernel/Contracts/Core/RegisterServiceInterface.php,,Kernel,,,,,Core
 Kernel/Contracts/Core/RegisterServiceListInterface.php,,Kernel,,,,,Core
 Kernel/Contracts/Core/RegisterServiceReaderInterface.php,,Kernel,,,,,Core
 Kernel/Contracts/Core/RegisterServiceWriterInterface.php,,Kernel,,,,,Core
+Kernel/Contracts/Core/RevealFlusherInterface.php,,Kernel,,,,,Core
 BackgroundJob/PhotoGpsSweepJob.php,,BackgroundJob,,,,,Integrations
 Command/Support/CommandOptions.php,,Command,,,,,Kernel
 Controller/Support/SupportDiagnosticsControllerServices.php,,Controller,,,,,Platform
