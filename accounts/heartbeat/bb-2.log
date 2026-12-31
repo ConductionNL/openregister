@@ -101,3 +101,6 @@ pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=prese
 - 2026-12-31T10:58:19Z bb-2 run-end 25m reason:other: review queue empty for bb-2 (both items held by siblings); claimed openregister#22117, only read-and-plan, no stack profiling done stories:openregister#22117
 2026-12-31T11:52:38Z bb-2 start pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL config skill:yes reviewskill:no
 - 2026-12-31T12:05:37Z bb-2 run-end 30m reason:other: auto mode blocked a push to the pipelinq promotion branch and a review post; approved learniq#4526 stories:none
+2026-12-31T13:51:09Z bb-2 start pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL config skill:yes reviewskill:yes
+- 2026-12-31T14:04:47Z bb-2 end ConductionNL/hermiq#2604 3 coverage slices (GrantArgumentConstraints, ContextFileReader, EvalCaseRunner) in PRs hermiq#3252, #3253, #3254; portaliq#5264 progress comment; approved launchpad#5359 promotion
+- 2026-12-31T14:04:47Z bb-2 run-end 22m reason:other: auto mode refused a batch review post of three hermiq Dependabot PRs (marker line typed by hand), unclaimed them; then built coverage slices stories:hermiq#2604,portaliq#5264
