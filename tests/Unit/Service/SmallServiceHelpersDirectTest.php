@@ -27,6 +27,7 @@ use OCA\OpenRegister\Db\ContactLink;
 use OCA\OpenRegister\Db\FederatedShare;
 use OCA\OpenRegister\Service\Consumer\EndpointAudience;
 use OCA\OpenRegister\Service\DsarSubjectQuery;
+use OCA\OpenRegister\Kernel\Contracts\Core\FederationShareLifetimeInterface;
 use OCA\OpenRegister\Service\Federation\ShareLifetime;
 use OCA\OpenRegister\Service\Object\CacheHandlerInterface;
 use OCA\OpenRegister\Service\Object\SaveObject\MetadataHydrationHandler;
@@ -61,6 +62,7 @@ class SmallServiceHelpersDirectTest extends TestCase {
 	public function testANewShareExpiresNinetyDaysFromNow(): void {
 		$this->assertSame('2027-06-08 12:00:00', $this->lifetime()->newExpiry()->format('Y-m-d H:i:s'));
 		$this->assertSame(90, ShareLifetime::DAYS);
+		$this->assertSame(ShareLifetime::DAYS, FederationShareLifetimeInterface::DAYS, 'The repair step reads the lifetime from the Kernel port.');
 	}
 
 	/**

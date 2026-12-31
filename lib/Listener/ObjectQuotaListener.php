@@ -227,7 +227,7 @@ class ObjectQuotaListener implements IEventListener {
 	private static function exceededRefusal(array $scope, Schema $schema): array {
 		return [
 			'code' => self::ERROR_CODE,
-			'message' => self::exceededMessage(count: $scope['count'], limit: $scope['limit'], schema: (string)$schema->getSlug()),
+			'message' => self::exceededMessage(held: $scope, schema: (string)$schema->getSlug()),
 			'schema' => (string)$schema->getSlug(),
 			'organisation' => $scope['organisation'],
 			'count' => $scope['count'],
@@ -238,16 +238,15 @@ class ObjectQuotaListener implements IEventListener {
 	/**
 	 * The refusal message of a create past the cap, shared with the bulk path.
 	 *
-	 * @param int    $count  How many the organisation holds.
-	 * @param int    $limit  The cap.
-	 * @param string $schema The schema slug.
+	 * @param array{count: int, limit: int} $held   How many the organisation holds, and the cap.
+	 * @param string                        $schema The schema slug.
 	 *
 	 * @return string The message.
 	 *
 	 * @spec openspec/specs/tenant-quotas/spec.md#requirement-a-create-past-an-organisations-cap-is-refused-req-oqp-002
 	 */
-	public static function exceededMessage(int $count, int $limit, string $schema): string {
-		return (new ObjectQuotaRefusal(schema: $schema, held: $count, limit: $limit))->message();
+	public static function exceededMessage(array $held, string $schema): string {
+		return (new ObjectQuotaRefusal(schema: $schema, held: $held['count'], limit: $held['limit']))->message();
 	}//end exceededMessage()
 
 	/**

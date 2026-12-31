@@ -21,7 +21,7 @@
  *
  * @link https://conduction.nl
  *
- * @spec openspec/changes/shared-decision-table-evaluator/specs/shared-decision-tables/spec.md
+ * @spec openspec/specs/shared-decision-tables/spec.md
  */
 
 declare(strict_types=1);
@@ -33,7 +33,7 @@ use RuntimeException;
 /**
  * Typed evaluation failure with a stable machine-readable error code.
  *
- * @spec openspec/changes/shared-decision-table-evaluator/specs/shared-decision-tables/spec.md
+ * @spec openspec/specs/shared-decision-tables/spec.md
  */
 class DecisionEvaluationException extends RuntimeException {
 	/**
@@ -54,7 +54,7 @@ class DecisionEvaluationException extends RuntimeException {
 	 *
 	 * @return string
 	 *
-	 * @spec openspec/changes/shared-decision-table-evaluator/specs/shared-decision-tables/spec.md
+	 * @spec openspec/specs/shared-decision-tables/spec.md
 	 */
 	public function getErrorCode(): string {
 		return $this->errorCode;
@@ -65,7 +65,7 @@ class DecisionEvaluationException extends RuntimeException {
 	 *
 	 * @return array<string, mixed>
 	 *
-	 * @spec openspec/changes/shared-decision-table-evaluator/specs/shared-decision-tables/spec.md
+	 * @spec openspec/specs/shared-decision-tables/spec.md
 	 */
 	public function getDetails(): array {
 		return $this->details;

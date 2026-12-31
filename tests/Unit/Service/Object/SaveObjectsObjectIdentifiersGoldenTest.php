@@ -18,15 +18,15 @@ declare(strict_types=1);
 namespace OCA\OpenRegister\Tests\Unit\Service\Object;
 
 use OCA\OpenRegister\Service\Object\SaveObjects;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 use ReflectionClass;
 use ReflectionMethod;
 
 /**
  * Pins generateObjectIdentifiers: which id wins, when a uuid is generated, and the register/schema fallbacks.
- *
- * @covers \OCA\OpenRegister\Service\Object\SaveObjects
  */
+#[CoversClass(\OCA\OpenRegister\Service\Object\SaveObjects::class)]
 class SaveObjectsObjectIdentifiersGoldenTest extends TestCase {
 
 	private const UUID_PATTERN = '/^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/';

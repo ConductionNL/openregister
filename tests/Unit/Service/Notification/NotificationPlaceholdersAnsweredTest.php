@@ -32,7 +32,7 @@
  * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
  * SPDX-License-Identifier: EUPL-1.2
  *
- * @spec openspec/changes/notification-placeholders-refuse/specs/notificatie-engine/spec.md
+ * @spec openspec/specs/notificatie-engine/spec.md
  */
 
 declare(strict_types=1);
@@ -40,7 +40,10 @@ declare(strict_types=1);
 namespace OCA\OpenRegister\Tests\Unit\Service\Notification;
 
 use OCA\OpenRegister\Service\Notification\NotificationTemplateRegistry;
+use OCA\OpenRegister\Service\Notification\TemplateCatalogue;
 use OCA\OpenRegister\Notifications\Service\Notification\NotificationTemplating;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\NullLogger;
 use ReflectionClass;
@@ -48,11 +51,10 @@ use OCA\OpenRegister\Notifications\Service\Notification\PlaceholderValues;
 
 /**
  * The evaluator's rule, and the shipped templates held to it.
- *
- * @covers \OCA\OpenRegister\Notifications\Service\Notification\NotificationTemplating
- * @uses \OCA\OpenRegister\Formats\UuidFormat
- * @uses \OCA\OpenRegister\Notifications\Service\Notification\PlaceholderValues
  */
+#[CoversClass(\OCA\OpenRegister\Notifications\Service\Notification\NotificationTemplating::class)]
+#[UsesClass(\OCA\OpenRegister\Formats\UuidFormat::class)]
+#[UsesClass(\OCA\OpenRegister\Notifications\Service\Notification\PlaceholderValues::class)]
 class NotificationPlaceholdersAnsweredTest extends TestCase {
 
 	/**
@@ -178,7 +180,7 @@ class NotificationPlaceholdersAnsweredTest extends TestCase {
 	/**
 	 * No shipped template names a key its own event never supplies.
 	 *
-	 * 🔴 BOTH SIDES DERIVED. The placeholders are read out of `SHIPPED`, and
+	 * 🔴 BOTH SIDES DERIVED. The placeholders are read out of the shipped texts (TemplateCatalogue::platform()), and
 	 * the answerable names out of the `variables` each event declares beside
 	 * it. A list written into this test would be a third copy of the same
 	 * knowledge and would drift from both.
@@ -186,9 +188,8 @@ class NotificationPlaceholdersAnsweredTest extends TestCase {
 	 * @return void
 	 */
 	public function testNoShippedTemplateNamesAnUnsuppliedKey(): void {
-		$reflection = new ReflectionClass(NotificationTemplateRegistry::class);
-		$shipped = $reflection->getConstant('SHIPPED');
-		$declared = $reflection->getConstant('EVENTS');
+		$shipped = TemplateCatalogue::platform()->shipped;
+		$declared = TemplateCatalogue::platform()->events;
 
 		$this->assertIsArray($shipped);
 		$this->assertGreaterThan(

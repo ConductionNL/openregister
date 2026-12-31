@@ -35,16 +35,16 @@ use OCA\OpenRegister\Notifications\Service\Notification\ScheduledMessageStoreInt
 use OCA\OpenRegister\Notifications\Service\TimelineVisibilityService;
 use OCP\IUser;
 use OCP\IUserSession;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\DataProvider;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 
-/**
- * @covers \OCA\OpenRegister\Notifications\Service\Notification\ScheduledMessageScheduler
- * @covers \OCA\OpenRegister\Notifications\Service\Notification\ScheduledMessageRefusal
- * @uses \OCA\OpenRegister\Kernel\Contracts\Core\ObjectAuditEntry
- * @uses \OCA\OpenRegister\Db\ObjectEntity
- */
+#[CoversClass(\OCA\OpenRegister\Notifications\Service\Notification\ScheduledMessageScheduler::class)]
+#[CoversClass(\OCA\OpenRegister\Notifications\Service\Notification\ScheduledMessageRefusal::class)]
+#[UsesClass(\OCA\OpenRegister\Kernel\Contracts\Core\ObjectAuditEntry::class)]
+#[UsesClass(\OCA\OpenRegister\Db\ObjectEntity::class)]
 class ScheduledMessageSchedulerTest extends TestCase {
 
 	private const NOW = '2026-11-13T16:00:00+00:00';
@@ -205,6 +205,13 @@ class ScheduledMessageSchedulerTest extends TestCase {
 		);
 	}
 
+	/**
+	 * The author cancels: the message reads cancelled and the object's audit trail records it.
+	 *
+	 * @spec openspec/specs/integration-message-dispatch/spec.md#scenario-a-cancelled-message-never-leaves
+	 *
+	 * @return void
+	 */
 	public function testTheAuthorCancelsAndTheCancellationIsAudited(): void {
 		$id = $this->scheduled(author: 'handler');
 

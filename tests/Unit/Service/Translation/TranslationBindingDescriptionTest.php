@@ -28,14 +28,14 @@ use OCA\OpenRegister\Service\Translation\IdentityTranslationProvider;
 use OCA\OpenRegister\Service\Translation\TaskProcessingTranslationProvider;
 use OCA\OpenRegister\Service\Translation\TranslationBindingDescription;
 use OCA\OpenRegister\Service\Translation\TranslationProviderInterface;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Container\ContainerInterface;
 use RuntimeException;
 
-/**
- * @covers \OCA\OpenRegister\Service\Translation\TranslationBindingDescription
- * @uses   \OCA\OpenRegister\Service\Translation\IdentityTranslationProvider
- */
+#[CoversClass(\OCA\OpenRegister\Service\Translation\TranslationBindingDescription::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Translation\IdentityTranslationProvider::class)]
 final class TranslationBindingDescriptionTest extends TestCase {
 
 	/**
@@ -146,6 +146,6 @@ final class TranslationBindingDescriptionTest extends TestCase {
 	 * @return void
 	 */
 	public function testThePortIsBound(): void {
-		$this->assertSame(TranslationBindingDescription::class, ContractBindings::BINDINGS[TranslationBindingInterface::class]);
+		$this->assertSame(TranslationBindingDescription::class, ContractBindings::bindings()[TranslationBindingInterface::class]);
 	}//end testThePortIsBound()
 }//end class

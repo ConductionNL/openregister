@@ -1,0 +1,101 @@
+{
+    "columns": {
+        "id": [
+            "bigint",
+            {
+                "autoincrement": true,
+                "notnull": true,
+                "unsigned": true
+            }
+        ],
+        "uuid": [
+            "string",
+            {
+                "notnull": true,
+                "length": 36
+            }
+        ],
+        "object_uuid": [
+            "string",
+            {
+                "notnull": true,
+                "length": 36
+            }
+        ],
+        "object_register": [
+            "string",
+            {
+                "notnull": false,
+                "length": 64
+            }
+        ],
+        "object_schema": [
+            "string",
+            {
+                "notnull": false,
+                "length": 64
+            }
+        ],
+        "draft_key": [
+            "string",
+            {
+                "notnull": true,
+                "length": 64
+            }
+        ],
+        "name": [
+            "string",
+            {
+                "notnull": false,
+                "length": 255
+            }
+        ],
+        "created_by": [
+            "string",
+            {
+                "notnull": false,
+                "length": 64
+            }
+        ],
+        "base_version": [
+            "string",
+            {
+                "notnull": false,
+                "length": 32
+            }
+        ],
+        "delta": [
+            "text",
+            {
+                "notnull": false
+            }
+        ],
+        "created": [
+            "datetime",
+            {
+                "notnull": false
+            }
+        ],
+        "updated": [
+            "datetime",
+            {
+                "notnull": false
+            }
+        ]
+    },
+    "indexes": {
+        "idx_or_objdraft_uuid": [
+            [
+                "uuid"
+            ],
+            true
+        ],
+        "idx_or_objdraft_key": [
+            [
+                "object_uuid",
+                "draft_key"
+            ],
+            true
+        ]
+    }
+}

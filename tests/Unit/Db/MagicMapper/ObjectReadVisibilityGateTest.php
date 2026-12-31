@@ -35,19 +35,19 @@ use OCP\IGroupManager;
 use OCP\IUser;
 use OCP\IUserManager;
 use OCP\IUserSession;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Container\ContainerInterface;
 use Psr\Log\LoggerInterface;
 
-/**
- * @covers \OCA\OpenRegister\Db\MagicMapper\MagicRbacHandler
- * @uses   \OCA\OpenRegister\Db\Schema
- * @uses   \OCA\OpenRegister\Db\MagicMapper\MagicMapperIdentity
- * @uses   \OCA\OpenRegister\Db\MagicMapper\MagicRbacSettings
- * @uses   \OCA\OpenRegister\Db\MagicMapper\MagicRbacSupport
- * @uses   \OCA\OpenRegister\Db\MagicMapper\RbacAccessCall
- * @uses   \OCA\OpenRegister\Service\Object\PermissionHandler
- */
+#[CoversClass(\OCA\OpenRegister\Db\MagicMapper\MagicRbacHandler::class)]
+#[UsesClass(\OCA\OpenRegister\Db\Schema::class)]
+#[UsesClass(\OCA\OpenRegister\Db\MagicMapper\MagicMapperIdentity::class)]
+#[UsesClass(\OCA\OpenRegister\Db\MagicMapper\MagicRbacSettings::class)]
+#[UsesClass(\OCA\OpenRegister\Db\MagicMapper\MagicRbacSupport::class)]
+#[UsesClass(\OCA\OpenRegister\Db\MagicMapper\RbacAccessCall::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Object\PermissionHandler::class)]
 final class ObjectReadVisibilityGateTest extends TestCase {
 
 	private function handler(?string $userId): MagicRbacHandler {

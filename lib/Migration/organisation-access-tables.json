@@ -1,0 +1,112 @@
+{
+    "tables": {
+        "openregister_organisations": {
+            "columns": {
+                "id": [
+                    "integer",
+                    {
+                        "autoincrement": true,
+                        "notnull": true
+                    }
+                ],
+                "uuid": [
+                    "string",
+                    {
+                        "notnull": true,
+                        "length": 255
+                    }
+                ],
+                "name": [
+                    "string",
+                    {
+                        "notnull": true,
+                        "length": 255
+                    }
+                ],
+                "description": [
+                    "text",
+                    {
+                        "notnull": false
+                    }
+                ],
+                "created": [
+                    "datetime",
+                    {
+                        "notnull": false
+                    }
+                ],
+                "updated": [
+                    "datetime",
+                    {
+                        "notnull": false
+                    }
+                ]
+            },
+            "indexes": {
+                "openregister_organisations_uuid_index": [
+                    [
+                        "uuid"
+                    ],
+                    true
+                ]
+            }
+        },
+        "openregister_data_access_profiles": {
+            "columns": {
+                "id": [
+                    "integer",
+                    {
+                        "autoincrement": true,
+                        "notnull": true
+                    }
+                ],
+                "uuid": [
+                    "string",
+                    {
+                        "notnull": true,
+                        "length": 255
+                    }
+                ],
+                "name": [
+                    "string",
+                    {
+                        "notnull": true,
+                        "length": 255
+                    }
+                ],
+                "description": [
+                    "text",
+                    {
+                        "notnull": false
+                    }
+                ],
+                "permissions": [
+                    "json",
+                    {
+                        "notnull": false
+                    }
+                ],
+                "created": [
+                    "datetime",
+                    {
+                        "notnull": false
+                    }
+                ],
+                "updated": [
+                    "datetime",
+                    {
+                        "notnull": false
+                    }
+                ]
+            },
+            "indexes": {
+                "openregister_dap_uuid_index": [
+                    [
+                        "uuid"
+                    ],
+                    true
+                ]
+            }
+        }
+    }
+}

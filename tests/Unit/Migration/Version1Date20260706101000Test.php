@@ -129,4 +129,20 @@ class Version1Date20260706101000Test extends TestCase {
 
 		$this->migration->postSchemaChange($output, fn () => $schema, []);
 	}//end testPostSchemaChangeIdempotentWhenIndexExists()
+
+	public function testAnUnreadableCatalogueLeavesAWarningAndNoIndex(): void {
+		$output = $this->createMock(IOutput::class);
+		$schema = $this->makeSchema(true);
+
+		$this->connection->method('getDatabasePlatform')->willReturn(new PostgreSQLPlatform());
+		$this->connection->expects($this->once())->method('executeQuery')
+			->with('SELECT 1 FROM pg_indexes WHERE indexname = :idx', ['idx' => 'idx_or_chunks_text_search_gin'])
+			->willThrowException(new \Exception('permission denied'));
+		$this->connection->expects($this->never())->method('executeStatement');
+		$output->expects($this->once())->method('warning')->with(
+			'Failed to create functional GIN index on oc_openregister_chunks: permission denied. Ranked keyword search over chunk text stays unavailable.'
+		);
+
+		$this->migration->postSchemaChange($output, fn () => $schema, []);
+	}//end testAnUnreadableCatalogueLeavesAWarningAndNoIndex()
 }//end class

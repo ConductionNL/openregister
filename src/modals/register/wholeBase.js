@@ -1,10 +1,10 @@
-/**
+/*!
  * The whole-base import: what the screen sends and how it reads the job.
  *
  * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
  * SPDX-License-Identifier: EUPL-1.2
  *
- * @spec openspec/changes/import-preview-and-conflict-policy/specs/data-import-export/spec.md#REQ-IPC-006
+ * @spec openspec/specs/data-import-export/spec.md#REQ-IPC-006
  * @spec openspec/specs/data-import-export/spec.md#requirement-the-whole-base-import-screen-follows-its-board-req-wbb-001
  */
 
@@ -169,6 +169,22 @@ function historyParent(schemas, entry) {
 }
 
 /**
+ * The outcome of every table whose rows the job has written, keyed by table.
+ *
+ * @param {object} job The bulk job as /api/bulk-jobs/{id} answers it
+ * @return {object} The `rows` outcome per table
+ */
+function rowOutcomesByTable(job) {
+	const done = {}
+	for (const row of tableOutcomes(job)) {
+		if (row.pass === 'rows') {
+			done[row.table] = row
+		}
+	}
+	return done
+}
+
+/**
  * The status of every table of a running or finished job, in load order:
  * `done` with its records, `running` for the table being written, `waiting`.
  *
@@ -177,12 +193,7 @@ function historyParent(schemas, entry) {
  * @return {Array<{table: string, status: string, records: number, failed: number, files: number, filesTooLarge: number, filesNotWritten: number}>} One row per table
  */
 export function jobTables(plan, job) {
-	const done = {}
-	for (const row of tableOutcomes(job)) {
-		if (row.pass === 'rows') {
-			done[row.table] = row
-		}
-	}
+	const done = rowOutcomesByTable(job)
 	let runningGiven = isFinished(job)
 	return (plan?.order || [])
 		.map((table) => {

@@ -13,13 +13,13 @@ namespace OCA\OpenRegister\Tests\Unit\Service\Oas;
 
 use OCA\OpenRegister\Service\Oas\OasExtendedTypes;
 use OCA\OpenRegister\Service\Oas\OasPropertySanitizer;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 
-/**
- * @covers \OCA\OpenRegister\Service\Oas\OasExtendedTypes
- * @covers \OCA\OpenRegister\Service\Oas\OasPropertySanitizer
- * @uses   \OCA\OpenRegister\Service\Oas\OasNames
- */
+#[CoversClass(\OCA\OpenRegister\Service\Oas\OasExtendedTypes::class)]
+#[CoversClass(\OCA\OpenRegister\Service\Oas\OasPropertySanitizer::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Oas\OasNames::class)]
 class OasExtendedTypesTest extends TestCase {
 
 	public function testEachTypeIsDescribedByAReferenceToItsComponent(): void {

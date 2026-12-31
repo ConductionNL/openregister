@@ -108,9 +108,8 @@ class FlowNodeRightsGuard implements FlowNodeRightsGuardInterface {
 	 * The stored document counts because editing a powerful flow one could not
 	 * have built is how the restriction would otherwise be walked round.
 	 *
-	 * @param IUser                     $user     The author.
-	 * @param array<string, mixed>      $document The document being saved.
-	 * @param array<string, mixed>|null $stored   The stored document, or null.
+	 * @param IUser            $user The author.
+	 * @param FlowDocumentEdit $edit The document being saved and the stored one, if any.
 	 *
 	 * @return void
 	 *
@@ -119,8 +118,8 @@ class FlowNodeRightsGuard implements FlowNodeRightsGuardInterface {
 	 * @spec openspec/specs/flow-engine/spec.md#requirement-a-flow-with-a-restricted-step-is-saved-only-by-someone-who-holds-its-right
 	 */
 	#[\Override]
-	public function assertMayAuthor(IUser $user, array $document, ?array $stored=null): void {
-		$this->assertHolds(user: $user, document: $document, stored: $stored);
+	public function assertMayAuthor(IUser $user, FlowDocumentEdit $edit): void {
+		$this->assertHolds(user: $user, steps: $this->guardedSteps(document: $edit->document, stored: $edit->stored));
 	}//end assertMayAuthor()
 
 	/**
@@ -145,7 +144,7 @@ class FlowNodeRightsGuard implements FlowNodeRightsGuardInterface {
 			return;
 		}
 
-		$this->assertHolds(user: $user, document: $document, stored: $stored);
+		$this->assertHolds(user: $user, steps: $this->guardedSteps(document: $document, stored: $stored));
 	}//end assertCallerMayAuthor()
 
 	/**
@@ -186,19 +185,18 @@ class FlowNodeRightsGuard implements FlowNodeRightsGuardInterface {
 	}//end assertCallerMayDeclareActionSteps()
 
 	/**
-	 * Refuse unless the user holds the right of every step; no user holds none.
+	 * Refuse unless the user holds the right of every guarded step; no user holds none.
 	 *
-	 * @param IUser|null                $user     The author, or null.
-	 * @param array<string, mixed>      $document The document being saved.
-	 * @param array<string, mixed>|null $stored   The stored document, or null.
+	 * @param IUser|null                                              $user  The author, or null.
+	 * @param array<int, array{type: string, label: string, right: string}> $steps The guarded steps, in order.
 	 *
 	 * @return void
 	 *
 	 * @throws FlowNodeRightRefused For the first step whose right the user lacks.
 	 */
-	private function assertHolds(?IUser $user, array $document, ?array $stored): void {
+	private function assertHolds(?IUser $user, array $steps): void {
 		$held = [];
-		foreach ($this->guardedSteps(document: $document, stored: $stored) as $step) {
+		foreach ($steps as $step) {
 			$right          = $step['right'];
 			$held[$right] ??= $this->userMay(user: $user, right: $right);
 			if ($held[$right] === false) {
@@ -333,7 +331,7 @@ class FlowNodeRightsGuard implements FlowNodeRightsGuardInterface {
 			}
 
 			foreach ($node->declaredRights() as $right => $description) {
-				$rights = self::withRight(rights: $rights, right: (string) $right, description: (string) $description, type: $type);
+				$rights = self::withRight(rights: $rights, requirement: ['right' => (string) $right, 'description' => (string) $description, 'type' => $type]);
 			}
 		}
 
@@ -373,7 +371,7 @@ class FlowNodeRightsGuard implements FlowNodeRightsGuardInterface {
 		foreach ($map as $type => $right) {
 			if ($right !== null) {
 				$description = sprintf('Use the step "%s" in a flow (set by an administrator).', $type);
-				$rights      = self::withRight(rights: $rights, right: $right, description: $description, type: (string) $type);
+				$rights      = self::withRight(rights: $rights, requirement: ['right' => $right, 'description' => $description, 'type' => (string) $type]);
 			}
 		}
 
@@ -399,13 +397,12 @@ class FlowNodeRightsGuard implements FlowNodeRightsGuardInterface {
 	 * The rights list with one more node type requiring a right.
 	 *
 	 * @param array<string, array{description: string, nodeTypes: array<int, string>}> $rights      The list so far.
-	 * @param string                                                                   $right       The right.
-	 * @param string                                                                   $description Its description.
-	 * @param string                                                                   $type        The node type.
+	 * @param array{right: string, description: string, type: string}                  $requirement The right, its description, the node type.
 	 *
 	 * @return array<string, array{description: string, nodeTypes: array<int, string>}>
 	 */
-	private static function withRight(array $rights, string $right, string $description, string $type): array {
+	private static function withRight(array $rights, array $requirement): array {
+		['right' => $right, 'description' => $description, 'type' => $type] = $requirement;
 		$rights[$right] ??= ['description' => $description, 'nodeTypes' => []];
 		if (in_array($type, $rights[$right]['nodeTypes'], true) === false) {
 			$rights[$right]['nodeTypes'][] = $type;

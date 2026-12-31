@@ -29,15 +29,15 @@ use OCA\OpenRegister\Db\SchemaMapperInterface;
 use OCA\OpenRegister\Service\Flow\FlowLifecycleRefused;
 use OCA\OpenRegister\Service\Flow\FlowTriggerFieldsCheck;
 use OCP\AppFramework\Db\DoesNotExistException;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 
-/**
- * @covers \OCA\OpenRegister\Service\Flow\FlowTriggerFieldsCheck
- * @uses \OCA\OpenRegister\Service\Flow\FlowLifecycleRefused
- * @uses \OCA\OpenRegister\Db\Register
- * @uses \OCA\OpenRegister\Db\Schema
- * @uses \OCA\OpenRegister\Db\Register\RegisterSchemaIds
- */
+#[CoversClass(\OCA\OpenRegister\Service\Flow\FlowTriggerFieldsCheck::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Flow\FlowLifecycleRefused::class)]
+#[UsesClass(\OCA\OpenRegister\Db\Register::class)]
+#[UsesClass(\OCA\OpenRegister\Db\Schema::class)]
+#[UsesClass(\OCA\OpenRegister\Db\Register\RegisterSchemaIds::class)]
 final class FlowTriggerFieldsCheckTest extends TestCase {
 
 	/**

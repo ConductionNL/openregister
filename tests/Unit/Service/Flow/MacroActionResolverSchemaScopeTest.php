@@ -26,11 +26,10 @@ use OCA\OpenRegister\Db\SchemaMapperInterface;
 use OCA\OpenRegister\Service\Flow\FlowService;
 use OCA\OpenRegister\Service\Flow\MacroActionResolver;
 use OCP\AppFramework\Db\DoesNotExistException;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 
-/**
- * @covers \OCA\OpenRegister\Service\Flow\MacroActionResolver
- */
+#[CoversClass(\OCA\OpenRegister\Service\Flow\MacroActionResolver::class)]
 class MacroActionResolverSchemaScopeTest extends TestCase {
 
 	/**

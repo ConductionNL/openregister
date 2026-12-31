@@ -6,7 +6,7 @@
  * SPDX-License-Identifier: EUPL-1.2
  * SPDX-FileCopyrightText: 2026 Conduction B.V.
  *
- * @spec openspec/changes/instance-hardening-controls/specs/instance-hardening/spec.md#requirement-a-scope-may-require-a-second-factor-and-a-surface-may-be-bound-to-addresses-req-ihc-003
+ * @spec openspec/specs/instance-hardening/spec.md#requirement-a-scope-may-require-a-second-factor-and-a-surface-may-be-bound-to-addresses-req-ihc-003
  */
 
 declare(strict_types=1);
@@ -14,12 +14,11 @@ declare(strict_types=1);
 namespace OCA\OpenRegister\Tests\Unit\Service\Hardening;
 
 use OCA\OpenRegister\Service\Hardening\AddressAllowlist;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 
-/**
- * @covers \OCA\OpenRegister\Service\Hardening\AddressAllowlist
- */
+#[CoversClass(\OCA\OpenRegister\Service\Hardening\AddressAllowlist::class)]
 class AddressAllowlistTest extends TestCase {
 
 	/**

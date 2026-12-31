@@ -43,7 +43,7 @@ use OCA\OpenRegister\Service\Lifecycle\AutoTransitionQueue;
 use OCA\OpenRegister\Service\Lifecycle\AutoTransitionSelector;
 use OCA\OpenRegister\Service\Lifecycle\LifecycleConditionEvaluator;
 use OCA\OpenRegister\Service\Lifecycle\LifecycleConditionReporting;
-use OCA\OpenRegister\Service\Lifecycle\TransitionEngine;
+use OCA\OpenRegister\Service\Lifecycle\TransitionEngineInterface;
 use OCP\IGroupManager;
 use OCP\IL10N;
 use OCP\IUserSession;
@@ -91,7 +91,7 @@ class AutoTransitionRunnerTest extends TestCase {
 
 	private DeferredEntryObjectResolverInterface&MockObject $resolver;
 
-	private TransitionEngine&MockObject $engine;
+	private TransitionEngineInterface&MockObject $engine;
 
 	private LoggerInterface&MockObject $logger;
 
@@ -105,7 +105,7 @@ class AutoTransitionRunnerTest extends TestCase {
 		$this->schemaMapper = $this->createMock(SchemaMapper::class);
 		$this->deferral = $this->createMock(ListenerDeferralInterface::class);
 		$this->resolver = $this->createMock(DeferredEntryObjectResolverInterface::class);
-		$this->engine = $this->createMock(TransitionEngine::class);
+		$this->engine = $this->createMock(TransitionEngineInterface::class);
 		$this->logger = $this->createMock(LoggerInterface::class);
 
 		$this->container->method('get')->willReturnCallback(
@@ -114,7 +114,7 @@ class AutoTransitionRunnerTest extends TestCase {
 					return $this->resolver;
 				}
 
-				if ($id === TransitionEngine::class) {
+				if ($id === TransitionEngineInterface::class) {
 					return $this->engine;
 				}
 

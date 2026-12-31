@@ -30,26 +30,28 @@ use OCA\OpenRegister\Service\Credential\CredentialStoreResolver;
 use OCA\OpenRegister\Service\Credential\DoriathCredentialStore;
 use OCA\OpenRegister\Service\Credential\OAuth2CredentialObjects;
 use OCA\OpenRegister\Service\Credential\VaultBacklogMigrator;
+use OCA\OpenRegister\Service\Credential\VaultBacklogStores;
 use OCA\OpenRegister\Tests\Support\ResultRowReaderTrait;
 use OCP\DB\IResult;
 use OCP\DB\QueryBuilder\IExpressionBuilder;
 use OCP\DB\QueryBuilder\IQueryBuilder;
 use OCP\IDBConnection;
 use OCP\Security\ICredentialsManager;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 use RuntimeException;
 
 /**
  * The vault listing and the throwing credential lookup.
- *
- * @covers \OCA\OpenRegister\Service\Credential\VaultBacklogMigrator
- * @uses   \OCA\OpenRegister\Service\Credential\OAuth2CredentialObjects
- * @uses   \OCA\OpenRegister\Service\WriteCause
- * @uses   \OCA\OpenRegister\Service\CauseFrame
- * @uses   \OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindOptions
- * @uses \OCA\OpenRegister\Contract\ObjectFindOptions
  */
+#[CoversClass(\OCA\OpenRegister\Service\Credential\VaultBacklogMigrator::class)]
+#[CoversClass(\OCA\OpenRegister\Service\Credential\VaultBacklogStores::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Credential\OAuth2CredentialObjects::class)]
+#[UsesClass(\OCA\OpenRegister\Service\WriteCause::class)]
+#[UsesClass(\OCA\OpenRegister\Service\CauseFrame::class)]
+#[UsesClass(\OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindOptions::class)]
 class VaultBacklogMigratorRowsTest extends TestCase {
 	use ResultRowReaderTrait;
 
@@ -102,7 +104,7 @@ class VaultBacklogMigratorRowsTest extends TestCase {
 			$this->callback(static fn (array $ctx): bool => $ctx['error'] === 'lookup down')
 		);
 
-		$migrator = new VaultBacklogMigrator($resolver, $doriath, $this->createMock(ICredentialsManager::class), $db, new OAuth2CredentialObjects($objects), $logger);
+		$migrator = new VaultBacklogMigrator(new VaultBacklogStores($resolver, $doriath, $this->createMock(ICredentialsManager::class), $db), new OAuth2CredentialObjects($objects), $logger);
 
 		$this->assertSame(['migrated' => 0, 'cleared' => 0, 'kept' => 2], $migrator->migrate(limit: 7));
 		$this->assertSame(['u-1', 'u-2'], $seen);

@@ -27,6 +27,7 @@ All OpenRegister events follow a consistent structure:
 - [View Events](#view-events)
 - [Conversation Events](#conversation-events)
 - [Organisation Events](#organisation-events)
+- [Data Subject Events](#data-subject-events)
 
 ---
 
@@ -740,6 +741,25 @@ $event->getOldOrganisation();
 
 // Deleted
 $event->getOrganisation();
+```
+
+---
+
+## Data Subject Events
+
+### DataSubjectErasedEvent
+
+**Event Class**: `OCA\OpenRegister\Event\DataSubjectErasedEvent`
+
+Dispatched by `POST /api/gdpr/erase` after a real (not dry-run) erasure, so an app that keeps personal data outside OpenRegister can erase the same subject. It is dispatched whatever the summary says, also when every object failed or was held: read the summary to see what happened. A dry run and a request without a subject announce nothing.
+
+**PHP Access**:
+
+```php
+$event->getSubjectId(); // The trimmed subject value that was erased
+$event->getType();      // The entity type filter of the request, or null
+$event->getEraseMode(); // pseudonymise | whole-object
+$event->getSummary();   // erased, held, withheld and failed buckets
 ```
 
 ---

@@ -87,7 +87,7 @@ interface ObjectPatchDeleteInterface
      * `(register, schema)` magic table MUST NOT be touched. See #1638.
      *
      * When EITHER `$register` or `$schema` is null, the legacy unscoped
-     * cross-table lookup (`findAcrossAllSources`) is used — preserves backward
+     * cross-table lookup (`findAcross`) is used — preserves backward
      * compatibility for the dozens of callers passing only `$uuid`. The
      * unscoped form is soft-deprecated: prefer the scoped signature for new
      * call sites so the storage layer can refuse cross-scope deletes by

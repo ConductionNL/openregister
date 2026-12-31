@@ -27,13 +27,12 @@ use OCA\OpenRegister\Service\Oas\OasIssueLog;
 use OCA\OpenRegister\Service\Oas\OasValidationReport;
 use OCP\ICache;
 use OCP\ICacheFactory;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\AbstractLogger;
 use RuntimeException;
 
-/**
- * @covers \OCA\OpenRegister\Service\Oas\OasIssueLog
- */
+#[CoversClass(\OCA\OpenRegister\Service\Oas\OasIssueLog::class)]
 class OasIssueLogTest extends TestCase {
 
 	/** @var array<string, mixed> What the cache holds. */

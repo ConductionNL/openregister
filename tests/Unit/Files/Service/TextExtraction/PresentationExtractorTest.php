@@ -295,6 +295,8 @@ class PresentationExtractorTest extends TestCase {
 	/**
 	 * Slides follow the deck's slide list, not the file names.
 	 *
+	 * @spec openspec/specs/text-extraction-presentation/spec.md#scenario-slide-files-named-out-of-order-still-come-back-in-deck-order
+	 *
 	 * @return void
 	 */
 	public function testSlidesComeBackInDeckOrderNotFileOrder(): void {
@@ -358,6 +360,8 @@ class PresentationExtractorTest extends TestCase {
 
 	/**
 	 * Notes come from the notes body only, not the slide image or number placeholders.
+	 *
+	 * @spec openspec/specs/text-extraction-presentation/spec.md#scenario-notes-leave-out-the-page-furniture
 	 *
 	 * @return void
 	 */
@@ -712,7 +716,7 @@ class PresentationExtractorTest extends TestCase {
 
 		$this->logger->expects($this->once())
 			->method('warning')
-			->with('[PresentationExtractor] PHP zip extension not available', $this->isType('array'));
+			->with('[PresentationExtractor] PHP zip extension not available', $this->isArray());
 
 		$this->expectException(Exception::class);
 		$this->expectExceptionMessage('The PHP zip extension is not installed. Install php-zip to read presentations.');

@@ -35,25 +35,63 @@ use OCP\Security\Bruteforce\IThrottler;
  * @spec openspec/specs/federation-scope-enforcement/spec.md#requirement-a-share-never-grants-more-than-its-creator-holds-req-fse-005
  */
 final class FederationControllerServices {
+
+	/**
+	 * Federated-share persistence.
+	 *
+	 * @var FederatedShareMapperInterface
+	 */
+	public readonly FederatedShareMapperInterface $shareMapper;
+
+	/**
+	 * Share management (list/create/revoke).
+	 *
+	 * @var FederationShareServiceInterface
+	 */
+	public readonly FederationShareServiceInterface $shareService;
+
+	/**
+	 * Object read service.
+	 *
+	 * @var ObjectOperationsInterface
+	 */
+	public readonly ObjectOperationsInterface $objectService;
+
+	/**
+	 * Brute-force throttler for rejected tokens.
+	 *
+	 * @var IThrottler
+	 */
+	public readonly IThrottler $throttler;
+
+	/**
+	 * Keeps an object-scope share to the properties its creator may read.
+	 *
+	 * @var SharedObjectPropertiesInterface
+	 */
+	public readonly SharedObjectPropertiesInterface $creatorProperties;
+
+	/**
+	 * Judges the share's recipient by the deny rules, as one more principal.
+	 *
+	 * @var RemoteRecipientGate
+	 */
+	public readonly RemoteRecipientGate $remoteRecipients;
+
 	/**
 	 * Bundle the services.
 	 *
-	 * @param FederatedShareMapperInterface   $shareMapper   Federated-share persistence.
-	 * @param ObjectOperationsInterface          $objectService Object read service.
-	 * @param FederationShareServiceInterface $shareService  Share management (list/create/revoke).
-	 * @param IThrottler             $throttler     Brute-force throttler for rejected tokens.
-	 * @param SharedObjectPropertiesInterface $creatorProperties Keeps an object-scope share to the properties its creator may read.
-	 * @param RemoteRecipientGate    $remoteRecipients  Judges the share's recipient by the deny rules, as one more principal.
+	 * @param FederationShares      $shares The share store, management and the objects.
+	 * @param FederationShareLimits $limits The throttler and the creator and recipient rules.
 	 *
 	 * @spec openspec/specs/federation-scope-enforcement/spec.md#requirement-a-share-never-grants-more-than-its-creator-holds-req-fse-005
 	 */
-	public function __construct(
-		public readonly FederatedShareMapperInterface $shareMapper,
-		public readonly ObjectOperationsInterface $objectService,
-		public readonly FederationShareServiceInterface $shareService,
-		public readonly IThrottler $throttler,
-		public readonly SharedObjectPropertiesInterface $creatorProperties,
-		public readonly RemoteRecipientGate $remoteRecipients,
-	) {
+	public function __construct(FederationShares $shares, FederationShareLimits $limits) {
+		$this->shareMapper       = $shares->store->shareMapper;
+		$this->shareService      = $shares->store->shareService;
+		$this->objectService     = $shares->objectService;
+		$this->throttler         = $limits->throttler;
+		$this->creatorProperties = $limits->principals->creatorProperties;
+		$this->remoteRecipients  = $limits->principals->remoteRecipients;
 	}//end __construct()
 }//end class

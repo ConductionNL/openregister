@@ -15,13 +15,13 @@ use DateTime;
 use OCA\OpenRegister\BackgroundJob\Support\AbandonedFlowClaim;
 use OCA\OpenRegister\BackgroundJob\Support\FlowReapRun;
 use OCA\OpenRegister\Db\FlowClaim;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 
-/**
- * @covers \OCA\OpenRegister\BackgroundJob\Support\AbandonedFlowClaim
- * @covers \OCA\OpenRegister\BackgroundJob\Support\FlowReapRun
- * @uses \OCA\OpenRegister\Db\FlowClaim
- */
+#[CoversClass(\OCA\OpenRegister\BackgroundJob\Support\AbandonedFlowClaim::class)]
+#[CoversClass(\OCA\OpenRegister\BackgroundJob\Support\FlowReapRun::class)]
+#[UsesClass(\OCA\OpenRegister\Db\FlowClaim::class)]
 class AbandonedFlowClaimTest extends TestCase {
 
 	public function testCutoffIsNowMinusTheWindowAndLeavesNowUntouched(): void {

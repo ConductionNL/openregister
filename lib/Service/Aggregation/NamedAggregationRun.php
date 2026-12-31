@@ -59,6 +59,13 @@ final class NamedAggregationRun {
 	public array $extraFilter = [];
 
 	/**
+	 * The caller's period bounds for `@period.from` and `@period.to` in the declared filter.
+	 *
+	 * @var array<string, mixed>
+	 */
+	public array $period = [];
+
+	/**
 	 * The acting user, null for an anonymous session.
 	 *
 	 * @var string|null

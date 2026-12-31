@@ -23,14 +23,15 @@ namespace OCA\OpenRegister\Tests\Unit\Service\Audit;
 use OCA\OpenRegister\Service\Audit\TokenContext;
 use OCA\OpenRegister\Kernel\Contracts\Value\TokenIdentity;
 use OCA\OpenRegister\Service\Audit\TokenResolver;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 
 /**
  * A claimed identity wins; otherwise the request is resolved once and remembered until cleared.
- *
- * @covers \OCA\OpenRegister\Service\Audit\TokenContext
- * @uses \OCA\OpenRegister\Kernel\Contracts\Value\TokenIdentity
  */
+#[CoversClass(\OCA\OpenRegister\Service\Audit\TokenContext::class)]
+#[UsesClass(\OCA\OpenRegister\Kernel\Contracts\Value\TokenIdentity::class)]
 final class TokenContextTest extends TestCase {
 
 	/**

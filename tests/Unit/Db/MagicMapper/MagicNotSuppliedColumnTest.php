@@ -26,6 +26,7 @@ use OCA\OpenRegister\Db\SchemaMapper;
 use OCA\OpenRegister\Service\DateTimeNormalizer;
 use OCA\OpenRegister\Service\Object\SchemaTypeConverter;
 use OCA\OpenRegister\Service\Rbac\RuleColumns;
+use OCA\OpenRegister\Db\MagicMapper\BulkUpsertCommand;
 use OCP\IConfig;
 use OCP\IDBConnection;
 use PHPUnit\Framework\TestCase;
@@ -41,8 +42,8 @@ use ReflectionMethod;
 class MagicNotSuppliedColumnTest extends TestCase {
 
 	public function testEveryMagicTableCarriesTheColumn(): void {
-		$this->assertArrayHasKey(MagicNotSuppliedColumn::COLUMN, MagicMetadataColumns::ALL);
-		$this->assertSame('json', MagicMetadataColumns::ALL[MagicNotSuppliedColumn::COLUMN]['type']);
+		$this->assertArrayHasKey(MagicNotSuppliedColumn::COLUMN, MagicMetadataColumns::all());
+		$this->assertSame('json', MagicMetadataColumns::all()[MagicNotSuppliedColumn::COLUMN]['type']);
 		$this->assertContains(MagicNotSuppliedColumn::COLUMN, RuleColumns::METADATA);
 	}//end testEveryMagicTableCarriesTheColumn()
 
@@ -158,9 +159,10 @@ class MagicNotSuppliedColumnTest extends TestCase {
 		$schema->setId(1);
 		$schema->setProperties(['naam' => ['type' => 'string'], 'bsn' => ['type' => 'string']]);
 
-		$method = new ReflectionMethod(MagicBulkHandler::class, 'prepareObjectsForDynamicTable');
+		$method = new ReflectionMethod(MagicBulkHandler::class, 'preparedRows');
 		$method->setAccessible(true);
-		$rows = $method->invoke($handler, [['uuid' => 'u-1', 'naam' => 'Jan', '@notSupplied' => ['bsn' => 'unknown']]], $register, $schema);
+		$objects = [['uuid' => 'u-1', 'naam' => 'Jan', '@notSupplied' => ['bsn' => 'unknown']]];
+		$rows    = $method->invoke($handler, new BulkUpsertCommand(objects: $objects, table: new RegisterSchema(register: $register, schema: $schema), tableName: 't'));
 
 		$this->assertSame('{"bsn":"unknown"}', $rows[0][MagicNotSuppliedColumn::COLUMN]);
 	}//end testABulkRowCarriesTheRecordInTheSameColumn()

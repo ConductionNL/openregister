@@ -22,14 +22,15 @@ namespace OCA\OpenRegister\Tests\Unit\Db\MagicMapper;
 
 use OCA\OpenRegister\Db\MagicMapper\ConditionGroup;
 use OCA\OpenRegister\Db\MagicMapper\ConditionLeaf;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 
 /**
  * A condition group lists every leaf beneath it, depth first and in order.
- *
- * @covers \OCA\OpenRegister\Db\MagicMapper\ConditionGroup
- * @uses   \OCA\OpenRegister\Db\MagicMapper\ConditionLeaf
  */
+#[CoversClass(\OCA\OpenRegister\Db\MagicMapper\ConditionGroup::class)]
+#[UsesClass(\OCA\OpenRegister\Db\MagicMapper\ConditionLeaf::class)]
 class ConditionGroupTest extends TestCase {
 	/**
 	 * Leaves of nested groups come back flattened, in document order.

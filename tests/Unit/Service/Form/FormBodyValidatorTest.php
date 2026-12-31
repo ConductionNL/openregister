@@ -6,7 +6,7 @@
  * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
  * SPDX-License-Identifier: EUPL-1.2
  *
- * @spec openspec/changes/or-form-and-journey-registry/specs/form-and-journey-registry/spec.md#requirement-a-form-body-must-validate-through-the-canonical-manifest-validator
+ * @spec openspec/specs/form-and-journey-registry/spec.md#requirement-a-form-body-must-validate-through-the-canonical-manifest-validator
  */
 
 declare(strict_types=1);
@@ -23,6 +23,8 @@ use OCA\OpenRegister\Service\Form\LocalConditionEvaluator;
 use OCA\OpenRegister\Tests\Support\FunctionShadow;
 use OCP\AppFramework\Db\DoesNotExistException;
 use OCP\IL10N;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 
 /**
@@ -31,36 +33,35 @@ use PHPUnit\Framework\TestCase;
  * page of a manifest, recorded by `scripts/record-form-body-fixture.cjs`. The
  * PHP path must find the same errors: every recorded error that names a rule
  * (Ajv's `if`/`anyOf` summary lines name none) with the page prefix taken off.
- *
- * @covers \OCA\OpenRegister\Service\Form\FormBodyValidator
- * @covers \OCA\OpenRegister\Service\Form\AllErrorsSchemaParser
- * @covers \OCA\OpenRegister\Service\Form\AllErrorsDraft202012
- * @covers \OCA\OpenRegister\Service\Form\AllErrorsAllOfKeywordParser
- * @covers \OCA\OpenRegister\Service\Form\AllErrorsAllOfKeyword
- * @covers \OCA\OpenRegister\Service\Form\AllErrorsObjectSchema
- * @covers \OCA\OpenRegister\Service\Form\ContextDataInfo
- * @uses \OCA\OpenRegister\Service\Form\JourneyAuthoringValidator
- * @uses \OCA\OpenRegister\Service\Form\JourneyRepeatingWriteCheck
- * @uses \OCA\OpenRegister\Service\Form\JourneyPaymentStepCheck
- * @uses \OCA\OpenRegister\Service\Form\JourneyDefinition
- * @uses \OCA\OpenRegister\Service\Form\LocalConditionEvaluator
- * @uses \OCA\OpenRegister\Service\Form\FormDestinationValidator
- * @uses \OCA\OpenRegister\Service\Form\FormDestination
- * @uses \OCA\OpenRegister\Service\Form\FormFieldRules
- * @uses \OCA\OpenRegister\Service\Form\FormFinding
- * @uses \OCA\OpenRegister\Service\Form\MappedField
- * @uses \OCA\OpenRegister\Service\Form\FixedValue
- * @uses \OCA\OpenRegister\Db\Schema
- * @uses \OCA\OpenRegister\Db\Schema\ConfigurationEntryRules
- * @uses \OCA\OpenRegister\Db\Schema\ConfigurationValidator
- * @uses \OCA\OpenRegister\Db\Schema\ConfigurationValueRules
- * @uses \OCA\OpenRegister\Service\Form\FormDestinationAccessFindings
- * @uses \OCA\OpenRegister\Service\Form\FormFieldValueFindings
- * @uses \OCA\OpenRegister\Service\Form\FormRequiredFindings
- * @uses \OCA\OpenRegister\Service\Form\ExtendingFormValues
- * @uses \OCA\OpenRegister\Notifications\Service\Notification\RuleReachRecorder
- * @uses \OCA\OpenRegister\Service\Form\JourneyStepContext
  */
+#[CoversClass(\OCA\OpenRegister\Service\Form\FormBodyValidator::class)]
+#[CoversClass(\OCA\OpenRegister\Service\Form\AllErrorsSchemaParser::class)]
+#[CoversClass(\OCA\OpenRegister\Service\Form\AllErrorsDraft202012::class)]
+#[CoversClass(\OCA\OpenRegister\Service\Form\AllErrorsAllOfKeywordParser::class)]
+#[CoversClass(\OCA\OpenRegister\Service\Form\AllErrorsAllOfKeyword::class)]
+#[CoversClass(\OCA\OpenRegister\Service\Form\AllErrorsObjectSchema::class)]
+#[CoversClass(\OCA\OpenRegister\Service\Form\ContextDataInfo::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Form\JourneyAuthoringValidator::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Form\JourneyRepeatingWriteCheck::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Form\JourneyPaymentStepCheck::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Form\JourneyDefinition::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Form\LocalConditionEvaluator::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Form\FormDestinationValidator::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Form\FormDestination::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Form\FormFieldRules::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Form\FormFinding::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Form\MappedField::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Form\FixedValue::class)]
+#[UsesClass(\OCA\OpenRegister\Db\Schema::class)]
+#[UsesClass(\OCA\OpenRegister\Db\Schema\ConfigurationEntryRules::class)]
+#[UsesClass(\OCA\OpenRegister\Db\Schema\ConfigurationValidator::class)]
+#[UsesClass(\OCA\OpenRegister\Db\Schema\ConfigurationValueRules::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Form\FormDestinationAccessFindings::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Form\FormFieldValueFindings::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Form\FormRequiredFindings::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Form\ExtendingFormValues::class)]
+#[UsesClass(\OCA\OpenRegister\Notifications\Service\Notification\RuleReachRecorder::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Form\JourneyStepContext::class)]
 class FormBodyValidatorTest extends TestCase {
 
 	/**
@@ -108,7 +109,7 @@ class FormBodyValidatorTest extends TestCase {
 		sort($expected);
 		sort($actual);
 		$this->assertFalse($fixture['validateV2']['valid']);
-		$this->assertCount(22, $expected, 'The fixture still exercises every rule it was written for.');
+		$this->assertCount(23, $expected, 'The fixture still exercises every rule it was written for.');
 		$this->assertSame($expected, $actual);
 	}//end testAFormBodyGetsTheErrorsValidateV2Recorded()
 

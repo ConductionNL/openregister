@@ -21,6 +21,8 @@ declare(strict_types=1);
 namespace OCA\OpenRegister\Tests\Unit\Service\Mcp;
 
 use OCA\OpenRegister\Mcp\Service\Mcp\McpAnnotationValidator;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 
@@ -29,10 +31,9 @@ use PHPUnit\Framework\TestCase;
  *
  * The errors are compared with fixtures/mcp-annotation-validator-golden.json.
  * Set UPDATE_GOLDEN=1 to rewrite it.
- *
- * @covers \OCA\OpenRegister\Mcp\Service\Mcp\McpAnnotationValidator
- * @uses   \OCA\OpenRegister\Mcp\Service\Mcp\McpVerbAnnotation
  */
+#[CoversClass(\OCA\OpenRegister\Mcp\Service\Mcp\McpAnnotationValidator::class)]
+#[UsesClass(\OCA\OpenRegister\Mcp\Service\Mcp\McpVerbAnnotation::class)]
 class McpAnnotationValidatorGoldenTest extends TestCase {
 	private const FIXTURE = __DIR__ . '/fixtures/mcp-annotation-validator-golden.json';
 
