@@ -1920,3 +1920,6 @@ pat-check cb as=clydebarcode-conduction expected=clydebarcode-conduction pat=pre
 2026-12-31T04:01:15Z cb-4 start
 pat-check cb as=clydebarcode-conduction expected=clydebarcode-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
 2026-12-31T04:04:58Z cb-5 start pat-check cb as=clydebarcode-conduction expected=clydebarcode-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+2026-12-31T04:12:32Z cb-6 start pat-check cb as=clydebarcode-conduction expected=clydebarcode-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+2026-12-31T04:33:48Z cb-6 end ConductionNL/openregister#22272 5 coverage slices as PRs #22944 #22946 #22950 #22951 #22952; reviewed #22935 (approved); #22227 review not posted (auto mode refused, unclaimed)
+- 2026-12-31T04:33:48Z cb-6 run-end 25m reason:other: session ended after coverage slices, review post for openregister#22227 was refused by auto mode stories:ConductionNL/openregister#22272
