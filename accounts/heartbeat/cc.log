@@ -2177,4 +2177,8 @@ pat-check cc as=ClaudiaCodeConduction expected=ClaudiaCodeConduction pat=present
 2026-12-31T01:22:22Z cc-1 end ConductionNL/nextcloud-vue#3809,#3832 reviewed; 15 PRs reviewed this run, 6 handed back FIXED with tests/catalogue/schema fixes pushed
 - 2026-12-31T01:22:22Z cc-1 run-end 43m reason:other: review queue and unreviewed PR sweep done; stories not started (learniq slice had nothing to add) stories:launchpad#5309
 2026-12-31T01:23:27Z cc-7 start pat-check cc as=ClaudiaCodeConduction expected=ClaudiaCodeConduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+2026-12-31T01:50:12Z cc-5 end ConductionNL/larpinq#1711 #1709, openregister#22867 #22869 #22876 #22878 #22886, integriq#6081 #6082 #6089, pipelinq#6706, shillinq#5250, thematiq#4433 reviewed and approved (13 reviews)
+- 2026-12-31T01:50:12Z cc-5 run-end 41m reason:other: review queue emptied (claims on the last few lost to siblings), no buildable story slice found in the time left stories:none
 2026-12-31T01:31:07Z cc-8 start pat-check cc as=ClaudiaCodeConduction expected=ClaudiaCodeConduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+2026-12-31T01:40:39Z cc-1 start pat-check cc as=ClaudiaCodeConduction expected=ClaudiaCodeConduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+- 2026-12-31T01:49:16Z cc-1 run-end 40m reason:other: review queue held by another worker, thematiq#4343 waits on #4346 review by another account, one coverage slice done (learniq#4425) stories:ConductionNL/learniq#3614
