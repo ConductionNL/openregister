@@ -2277,3 +2277,12 @@ pat-check cc as=ClaudiaCodeConduction expected=ClaudiaCodeConduction pat=present
 2026-12-31T05:23:39Z cc-7 start pat-check cc as=ClaudiaCodeConduction expected=ClaudiaCodeConduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
 - 2026-12-31T05:43:48Z cc-4 run-end 43m reason:other: review queue empty and 45 minutes used; PRs openregister#22966 and #22967, pipelinq#6714; reviews thematiq#4506, hermiq#3198, shillinq#5317 stories:ConductionNL/openregister#16984,ConductionNL/pipelinq#6584
 2026-12-31T05:30:39Z cc-8 start pat-check cc as=ClaudiaCodeConduction expected=ClaudiaCodeConduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+2026-12-31T05:41:47Z cc-1 start pat-check cc as=ClaudiaCodeConduction expected=ClaudiaCodeConduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+- 2026-12-31T05:53:02Z cc-1 run-end 28m reason:other: sandbox had no stack, postgres or newman for the held story; review queue items were taken by other workers stories:ConductionNL/integriq#5385
+2026-12-31T05:47:27Z cc-2 start pat-check cc as=ClaudiaCodeConduction expected=ClaudiaCodeConduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+- 2026-12-31T06:16:02Z cc-2 run-end 28m reason:other: review queue emptied and coverage slices mined out stories:ConductionNL/pipelinq#6584,ConductionNL/dossiq#11016
+2026-12-31T06:05:12Z cc-7 end ConductionNL/integriq#5385 ran the github-issues collection on PostgreSQL: inbound still fails (no_edge_to_status, written.caseType empty); 11 reviews posted
+- 2026-12-31T06:05:12Z cc-7 run-end 43m reason:other: 45 minutes used stories:ConductionNL/integriq#5385
+- 2026-12-31T06:05:24Z cc-8 end ConductionNL/integriq#5385 ran the GitHub issues collection on a fresh PostgreSQL stack: 57/80 pass, G.30 still no_edge_to_status, lead (status name lookup across case types) posted; reviewed and approved shillinq#5315, hermiq#3198; integriq#6128 review post refused by auto mode, unclaimed
+- 2026-12-31T06:05:24Z cc-8 run-end 42m reason:other: review queue empty, story progress posted and next run continues it stories:ConductionNL/integriq#5385,ConductionNL/.github#1185
+2026-12-31T06:22:37Z cc-7 start pat-check cc as=ClaudiaCodeConduction expected=ClaudiaCodeConduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
