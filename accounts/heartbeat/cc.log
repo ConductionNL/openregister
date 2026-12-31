@@ -2439,3 +2439,4 @@ pat-check cc as=ClaudiaCodeConduction expected=ClaudiaCodeConduction pat=present
 2026-12-31T17:17:30Z cc-6 start pat-check cc as=ClaudiaCodeConduction verdict=NO-GRAPHQL config skill:yes reviewskill:yes
 - 2026-12-31T17:29:43Z cc-6 run-end 23m reason:other: auto mode refused one review post (decidiq#3564, claim released); 3 reviews posted stories:ConductionNL/dossiq#11165,ConductionNL/openregister#23194,ConductionNL/openregister#23175
 2026-12-31T17:24:25Z cc-7 start pat-check cc as=ClaudiaCodeConduction expected=ClaudiaCodeConduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL config skill:yes reviewskill:yes
+2026-12-31T17:31:05Z cc-8 start pat-check cc as=ClaudiaCodeConduction expected=ClaudiaCodeConduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL config skill:yes reviewskill:yes
