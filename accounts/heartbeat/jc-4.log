@@ -531,3 +531,5 @@ pat-check jc as=juanclaude-conduction expected=juanclaude-conduction pat=present
 2026-12-31T15:57:31Z jc-4 end ConductionNL/shillinq#5115 slice inventory-lot-batch-expiry: nothing buildable (alert not implemented), released
 - 2026-12-31T15:57:31Z jc-4 run-end 33m reason:other: review queue held by siblings or red checks, PHPUnit13 story awaits main CI, coverage slice had nothing buildable stories:ConductionNL/shillinq#5115
 2026-12-31T16:47:39Z jc-4 start pat-check jc as=juanclaude-conduction expected=juanclaude-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL config skill:yes reviewskill:no
+2026-12-31T17:18:12Z jc-4 end ConductionNL/decidiq#3644 reviewed and approved integriq#5865, learniq#4553, openregister#23190, #23187, #23195; resolved class-alias conflicts and posted FIXED on openregister#21157, #21240, #21296; built the series timezone repair step on feature/3644/series-timezone-repair (head 46a81796, PR waits for #3663)
+- 2026-12-31T17:18:12Z jc-4 run-end 32m reason:other: review queue emptied except PRs too large for the time left and promotions with pending checks stories:ConductionNL/decidiq#3644
