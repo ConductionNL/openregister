@@ -2027,8 +2027,20 @@ pat-check cb as=clydebarcode-conduction expected=clydebarcode-conduction pat=pre
 2026-12-31T08:19:47Z cb-7 start pat-check cb as=clydebarcode-conduction expected=clydebarcode-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
 - 2026-12-31T08:19:22Z cb-6 end ConductionNL/portaliq#5229 static compare done, render not possible, claim released
 - 2026-12-31T08:19:22Z cb-6 run-end 25m reason:other: no story built; signed-in render not reachable, review queue empty stories:ConductionNL/portaliq#5229
+2026-12-31T08:58:44Z cb-7 end ConductionNL/shillinq#5113 slices up as #5356 and #5357; #5111 slice up as #5358; reviews: thematiq#4465 FIXED, opencatalogi#4208 APPROVE, thematiq#4538 APPROVE, thematiq#4537 FIXED
+- 2026-12-31T08:58:44Z cb-7 run-end 40m reason:other: under 5 minutes left after the last slice, review queue taken by siblings stories:ConductionNL/shillinq#5113,ConductionNL/shillinq#5111,ConductionNL/shillinq#5115
 2026-12-31T08:26:29Z cb-8 start pat-check cb as=clydebarcode-conduction expected=clydebarcode-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
 2026-12-31T08:36:14Z cb-5 end ConductionNL/shillinq#5113 slice contract-lifecycle-management, PR #5355; reviewed learniq#4404, filinq#3441, shillinq#5354, hermiq#3209, learniq#4489 (all approved)
 - 2026-12-31T08:36:14Z cb-5 run-end 46m reason:other: review queue emptied, one coverage slice built and PR opened, then time used stories:ConductionNL/shillinq#5113
 - 2026-12-31T08:37:13Z cb-1 start
 pat-check cb as=clydebarcode-conduction expected=clydebarcode-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+- 2026-12-31T09:12:47Z cb-1 end openregister#22273 and #22274: three coverage slices opened (PRs 23037, 23038, 23044), seven reviews approved
+- 2026-12-31T09:12:47Z cb-1 run-end 38m reason:other: two review posts were refused by the safety check stories:ConductionNL/openregister#22273,ConductionNL/openregister#22274
+2026-12-31T08:59:31Z cb-4 start
+pat-check cb as=clydebarcode-conduction expected=clydebarcode-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+2026-12-31T09:08:00Z cb-4 end ConductionNL/shillinq#5115 slice inventory-stock-movement-ledger, PR #5365
+- 2026-12-31T09:08:00Z cb-4 run-end 25m reason:other: no further reviews, one coverage slice built (PR #5365); portaliq#5229 needs a provisioned client render, claim race lost stories:ConductionNL/shillinq#5115
+2026-12-31T09:04:49Z cb-8 end ConductionNL/portaliq#5242 in-card block note built and tested on feature/5242/usage-in-facts-card (ab73bb69), render check and PR next; tabs split into portaliq#6024
+- 2026-12-31T09:04:49Z cb-8 run-end 40m reason:other: run time used; reviews thematiq#4477 hermiq#3211 keepiq#3196 thematiq#4528 portaliq#6022 pipelinq#6733 approved, openregister#22961 conflict fixed stories:ConductionNL/portaliq#5242,ConductionNL/portaliq#6024
+2026-12-31T09:12:47Z cb-6 start pat-check cb as=clydebarcode-conduction expected=clydebarcode-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+2026-12-31T09:19:52Z cb-7 start pat-check cb as=clydebarcode-conduction expected=clydebarcode-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
