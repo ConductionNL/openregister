@@ -2991,3 +2991,6 @@ pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=prese
 - 2026-12-31T08:56:34Z bb-1 run-end 25m reason:other: three coverage slices built and pushed; session wrapped up stories:ConductionNL/hermiq#2604
 2026-12-31T08:56:18Z bb-3 start
 pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+2026-12-31T09:04:34Z bb-4 start
+pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+2026-12-31T09:26:35Z bb-4 end ConductionNL/openregister#22271 slice PR #23050 (processing-log read entry test); reviews: openregister#22891 FIXED, learniq#4428 FIXED, nextcloud-vue#3722 APPROVE; nextcloud-vue#3715 review post refused by safety check (review text named files not read), unclaimed
