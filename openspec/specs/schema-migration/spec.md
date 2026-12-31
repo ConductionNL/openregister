@@ -290,6 +290,7 @@ naming the current path. A current slug MUST win over a former one.
 - **WHEN** an integration requests `GET /api/objects/meldingen-register/melding`
 - **THEN** the response is 200 with the objects of `signaal`
 - **AND** it carries `Deprecation` and a `Link` to `/api/objects/meldingen-register/signaal`
+- @e2e exclude covered by tests/Unit/Service/Schema/FormerSlugResolutionTest.php::testAFormerSlugResolvesInsideTheRegisterAfterTheCurrentSlugsMiss (phpunit; the former slug finds the renamed schema), ::testAFormerSlugCarriesDeprecationAndASuccessorLink and ::testTheSignalIsAddedToTheResponse (phpunit; `Deprecation: true` and a `Link` to the current path with `rel="successor-version"`, set on the response)
 
 #### Scenario: An app update does not recreate a renamed schema
 

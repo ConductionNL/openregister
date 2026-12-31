@@ -8,6 +8,7 @@ use OCA\OpenRegister\Tests\Unit\Controller\Support\ConfigurationControllerFactor
 use OCA\OpenRegister\Controller\ConfigurationController;
 use OCA\OpenRegister\Db\Configuration;
 use OCA\OpenRegister\Db\ConfigurationMapper;
+use OCA\OpenRegister\Kernel\Contracts\Value\GitHubFileLocation;
 use OCA\OpenRegister\Service\Configuration\GitHubHandler;
 use OCA\OpenRegister\Service\Configuration\GitLabHandler;
 use OCA\OpenRegister\Service\ConfigurationService;
@@ -484,6 +485,35 @@ class ConfigurationControllerTest extends TestCase {
 		$this->assertEquals(200, $result->getStatus());
 		$this->assertArrayHasKey('files', $result->getData());
 	}
+
+	/**
+	 * Listing a repository's configuration files answers exactly the files the GitHub handler finds there.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/data-import-export/spec.md#scenario-discover-github-configuration-files
+	 */
+	public function testDiscoverGitHubConfigurationFilesListsTheRepositoryFiles(): void {
+		$files = [
+			['path' => 'configurations/zaken.json', 'name' => 'zaken.json'],
+			['path' => 'lib/Settings/register.json', 'name' => 'register.json'],
+		];
+		$this->request->method('getParams')->willReturn(['owner' => 'ConductionNL', 'repo' => 'dossiq', 'branch' => 'development']);
+		$this->githubHandler->expects($this->once())->method('listConfigurationFiles')
+			->with(
+				$this->callback(
+					callback: static fn (GitHubFileLocation $at): bool => $at->owner === 'ConductionNL'
+						&& $at->repo === 'dossiq'
+						&& $at->branch === 'development'
+				)
+			)
+			->willReturn($files);
+
+		$result = $this->controller->getGitHubConfigurations();
+
+		$this->assertSame(expected: 200, actual: $result->getStatus());
+		$this->assertSame(expected: ['files' => $files], actual: $result->getData());
+	}//end testDiscoverGitHubConfigurationFilesListsTheRepositoryFiles()
 
 	public function testGetGitHubConfigurationsException(): void {
 		$this->request->method('getParams')->willReturn([

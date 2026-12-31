@@ -365,6 +365,7 @@ Schema administrators need a user-friendly way to enable and configure calendar 
 - **WHEN** the schema detail tabs are rendered
 - **THEN** a "Calendar" tab MUST be visible
 - **AND** clicking it MUST show the calendar provider configuration form
+- @e2e exclude {a component contract below the screen; asserted by jest:src/views/schema/SchemaDetails.spec.js 'starts on the dashboard and mounts one tab at a time for the schema' (the Calendar tab opens the provider tab for the schema)}
 
 #### Scenario: Configuration form shows available properties
 - **GIVEN** a schema with properties `startdatum` (date), `einddatum` (date), `titel` (string), `status` (string)
@@ -372,6 +373,7 @@ Schema administrators need a user-friendly way to enable and configure calendar 
 - **THEN** the `dtstart` dropdown MUST show `startdatum` and `einddatum` as options
 - **AND** the `dtend` dropdown MUST show the same date properties
 - **AND** the `titleTemplate` field MUST show available placeholders: `{startdatum}`, `{einddatum}`, `{titel}`, `{status}`
+- @e2e exclude {a component contract below the screen; asserted by jest:src/views/schema/CalendarProviderTab.logic.spec.js 'offers date, date-time and legacy date properties as dates, in schema order' and 'offers only string properties as text fields', and jest:src/views/schema/CalendarProviderTab.mount.spec.js 'saves the fields the user fills in onto the schema configuration' (the placeholders of the string properties show)}
 
 #### Scenario: Saving configuration updates schema
 - **GIVEN** the admin fills in the calendar provider form and clicks "Save"
@@ -384,6 +386,7 @@ Schema administrators need a user-friendly way to enable and configure calendar 
 - **WHEN** the admin toggles the "Enable calendar" switch
 - **THEN** the form fields MUST be shown/hidden accordingly
 - **AND** the enabled state MUST be saved as `calendarProvider.enabled`
+- @e2e exclude {a component contract below the screen; asserted by jest:src/views/schema/CalendarProviderTab.mount.spec.js 'shows only the switch while the provider is off' and 'saves the fields the user fills in onto the schema configuration' (the saved configuration holds `calendarProvider.enabled: true`)}
 
 ---
 

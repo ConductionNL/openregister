@@ -320,6 +320,7 @@ For datasets exceeding 10,000 objects, the export MUST use streaming output to a
 - **WHEN** the user requests Excel export
 - **THEN** the system SHALL write directly to `php://output` using `PhpSpreadsheet\Writer\Xlsx::save('php://output')`
 - **AND** the response MUST include appropriate Content-Disposition and Content-Type headers
+- @e2e exclude behaviour with no screen of its own; asserted by phpunit:Controller\Support\SpreadsheetExportFormatsTest::testExcelIsTheWorkbookWrittenToTheOutputAsAnXlsxDownload (the xlsx is written to `php://output` as a real workbook with the xlsx Content-Type and an attachment Content-Disposition; the test does not export 50,000 objects)
 
 #### Scenario: JSON Lines export for very large datasets
 - **GIVEN** more than 100,000 objects match the export filter
@@ -338,6 +339,7 @@ Users MUST be able to map source file columns to target schema properties and de
 - **WHEN** the user provides a mapping: `{"Titel": "title", "Omschrijving": "description", "Locatie": "location"}`
 - **THEN** the system SHALL apply the mapping before creating objects
 - **AND** unmapped CSV columns SHALL be ignored
+- @e2e exclude behaviour with no screen of its own; asserted by phpunit:Service\MigrationPack\MappingEngineColumnMappingTest::testDutchColumnsBecomeEnglishPropertiesAndUnmappedColumnsAreIgnored (Titel, Omschrijving and Locatie become title, description and location; a column the mapping does not name is left out)
 
 #### Scenario: Default values for unmapped properties
 - **GIVEN** the CSV has no `status` column
@@ -345,6 +347,7 @@ Users MUST be able to map source file columns to target schema properties and de
 - **WHEN** the import creates objects
 - **THEN** all imported objects MUST have `status: "nieuw"`
 - **AND** if a CSV column `status` does exist, its value SHALL override the default
+- @e2e exclude behaviour with no screen of its own; asserted by phpunit:Service\MigrationPack\MappingEngineDefaultsTest::testObjectsOfAFileWithoutTheColumnGetTheDefault and testAColumnThatExistsOverridesTheDefault (every mapped row carries the default `status`, and a mapped `status` column replaces it)
 
 #### Scenario: Array value parsing from CSV
 - **GIVEN** a CSV cell contains `["tag1", "tag2", "tag3"]` (JSON array syntax)
@@ -604,6 +607,7 @@ register portability" requirement and are not redefined here.
 - **WHEN** `GET /api/configurations/github/files` is called for a repository
 - **THEN** the response MUST list the configuration files in that repository
 - **AND** repositories or files the caller cannot access MUST NOT be returned
+- @e2e exclude import/export service behaviour with no screen of its own (API, file format, CLI or background job); asserted by ConfigurationControllerTest::testDiscoverGitHubConfigurationFilesListsTheRepositoryFiles and ConfigurationControllerTest::testDiscoveryEndpointsRejectNonAdmin; gap: the route is admin-only and lists what the instance's GitHub credential can read, with no per-caller file filtering of its own
 
 ### Requirement: Configurations MUST be publishable to and discoverable from remote GitHub, GitLab, and URL sources
 
@@ -1455,6 +1459,7 @@ A change to the rules an import writes by SHALL invalidate the app-level fast-sk
 - **GIVEN** a remembered hash equal to the shipped content
 - **WHEN** the app imports again
 - **THEN** the stored object, edits included, is left alone
+- @e2e exclude import/export service behaviour with no screen of its own (API, file format, CLI or background job); asserted by ShippedSeedContentTest::testUnchangedContentLeavesAnEditedSeedAlone
 
 #### Scenario: only the seed data changed
 - **GIVEN** a configuration imported before, with the same version and the same `components`, whose `x-openregister.seedData` now holds one more object
@@ -2226,6 +2231,7 @@ In an encrypted set, a property flagged for field-level encryption SHALL be writ
 - **WHEN** an administrator exports encrypted and loads the set into a second instance with the right passphrase
 - **THEN** reading the person on the second instance returns the `bsn` value
 - **AND** the stored value on the second instance is an envelope of the second instance's key
+- @e2e exclude the content of an export set and the stored value, no screen of its own; asserted by phpunit:OCA\OpenRegister\Tests\Unit\Service\Exchange\EncryptedSerialisationTest::testTheRightPassphraseLoadsTheSetWithTheOpenedValue (the load hands the opened bsn to the import) and ProtectedFieldMovesHostTest::testTheLoadedValueIsStoredUnderTheSecondHostsKeyAndReadsBack (the write on the second host stores it as an envelope of that host's key, which that host reads back and the first cannot)
 
 #### Scenario: a plain set says what it left out
 
