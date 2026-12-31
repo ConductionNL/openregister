@@ -46,8 +46,6 @@ use Psr\Log\LoggerInterface;
 #[UsesClass(AuditEntryWriter::class)]
 #[UsesClass(\OCA\OpenRegister\Kernel\Contracts\Core\AuditEntry::class)]
 #[\PHPUnit\Framework\Attributes\UsesClass(BagAddressRecord::class)]
-#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Contract\BulkBatchDefaults::class)]
-#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Contract\BulkSaveOptions::class)]
 #[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Kernel\Contracts\Core\AuditActor::class)]
 #[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Kernel\Contracts\Core\AuditChange::class)]
 final class BagBulkLoaderTest extends TestCase {
