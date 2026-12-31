@@ -47,6 +47,8 @@ use PHPUnit\Framework\TestCase;
 #[CoversClass(\OCA\OpenRegister\Service\Sync\SourceValidators::class)]
 #[UsesClass(\OCA\OpenRegister\Service\Sync\HarvestTombstonePass::class)]
 #[UsesClass(\OCA\OpenRegister\Service\Sync\HarvestPipelineService::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\AppInfo\ClassAliasMap::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Service\Sync\SourceWriteChecks::class)]
 class SourceServiceRefusalDetailTest extends TestCase {
 
 	/** @var SourceFetcherLookupInterface&MockObject */
