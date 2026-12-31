@@ -1953,7 +1953,22 @@ pat-check cb as=clydebarcode-conduction expected=clydebarcode-conduction pat=pre
 pat-check cb as=clydebarcode-conduction expected=clydebarcode-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
 - 2026-12-31T05:26:34Z cb-6 run-end 25m reason:other: reviews hermiq#3194 thematiq#4501 approved; pipelinq#6562 only awaits merge; stopped early on a tool timeout after queue listing slowness stories:ConductionNL/pipelinq#6562
 2026-12-31T05:19:48Z cb-7 start pat-check cb as=clydebarcode-conduction expected=clydebarcode-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+2026-12-31T05:57:03Z cb-7 end ConductionNL/shillinq#5107 four coverage slices up (#5318 #5319 #5320 #5321); fixed red PHPUnit again on openregister#22860 (40c430f3); reviews approved shillinq#5308, thematiq#4504, opencatalogi#4207, hermiq#3203, hermiq#3204
+- 2026-12-31T05:57:03Z cb-7 run-end 37m reason:other: 45-minute budget nearly used, queue items left were held by other workers stories:ConductionNL/shillinq#5107,ConductionNL/openregister#22860
 - 2026-12-31T05:32:59Z cb-6 run-end 27m reason:other: auto mode refused pushing the conflict merge for thematiq#4236 and its FIXED review; claim released stories:ConductionNL/pipelinq#6562,ConductionNL/thematiq#4236
 2026-12-31T05:28:14Z cb-8 start pat-check cb as=clydebarcode-conduction expected=clydebarcode-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
 2026-12-31T05:37:06Z cb-1 start
 pat-check cb as=clydebarcode-conduction expected=clydebarcode-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+2026-12-31T05:50:47Z cb-1 end ConductionNL/integriq#5159 slice logs-and-statistics PR #6129; reviewed hermiq#3202
+- 2026-12-31T05:50:47Z cb-1 run-end 25m reason:other: tool refusals and slow queues ended the run early stories:ConductionNL/integriq#5159
+2026-12-31T05:52:25Z cb-3 start
+- 2026-12-31T05:59:42Z cb-4 start pat-check cb as=clydebarcode-conduction expected=clydebarcode-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+- 2026-12-31T06:21:35Z cb-4 end ConductionNL/portaliq#5229 signed-in render done, blocked on seeded contact; reviewed shillinq#5306,#5324,#5323
+2026-12-31T06:05:21Z cb-5 start
+pat-check cb as=clydebarcode-conduction expected=clydebarcode-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+2026-12-31T06:08:30Z cb-8 end ConductionNL/portaliq#5229 PR #6019 seat line without a known limit; reviews: shillinq#5313 hermiq#3203 openregister#19785 openregister#19802 openregister#19917 keepiq#3184 shillinq#5323 approved, stackiq#3431 fixed, stackiq#3430 changes; thematiq#3939 post refused, unclaimed
+- 2026-12-31T06:08:30Z cb-8 run-end 43m reason:other: 45-minute run used stories:ConductionNL/portaliq#5229
+- 2026-12-31T06:13:32Z cb-6 start
+pat-check cb as=clydebarcode-conduction expected=clydebarcode-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+2026-12-31T06:20:20Z cb-7 start pat-check cb as=clydebarcode-conduction expected=clydebarcode-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+- 2026-12-31T06:25:13Z cb-4 run-end 37m reason:other: review queue listing timed out, built one coverage slice stories:ConductionNL/portaliq#5229,ConductionNL/integriq#5159
