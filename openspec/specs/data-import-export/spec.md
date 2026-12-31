@@ -320,6 +320,7 @@ For datasets exceeding 10,000 objects, the export MUST use streaming output to a
 - **WHEN** the user requests Excel export
 - **THEN** the system SHALL write directly to `php://output` using `PhpSpreadsheet\Writer\Xlsx::save('php://output')`
 - **AND** the response MUST include appropriate Content-Disposition and Content-Type headers
+- @e2e exclude behaviour with no screen of its own; asserted by phpunit:Controller\Support\SpreadsheetExportFormatsTest::testExcelIsTheWorkbookWrittenToTheOutputAsAnXlsxDownload (the xlsx is written to `php://output` as a real workbook with the xlsx Content-Type and an attachment Content-Disposition; the test does not export 50,000 objects)
 
 #### Scenario: JSON Lines export for very large datasets
 - **GIVEN** more than 100,000 objects match the export filter
