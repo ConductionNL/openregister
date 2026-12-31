@@ -196,19 +196,17 @@ class ReportSectionQuery {
 	 *
 	 * @return array<string, mixed> `{groups, pivot, table}`, as ReportPivotSection gives it.
 	 *
-	 * @throws InvalidArgumentException When no relation reader is wired or the section's metric is refused.
-	 *
-	 * @SuppressWarnings(PHPMD.StaticAccess) ReportRelationGroups::groupsBy() is a pure parse of the field name.
+	 * @throws InvalidArgumentException When the section's metric is refused.
 	 *
 	 * @spec openspec/changes/report-relation-path-sums/specs/rapportage-bi-export/spec.md
 	 */
 	private function pivotData(array $request): array {
 		$section = $request['section'];
-		if (ReportRelationGroups::groupsBy(groupBy: (string)($section['groupBy'] ?? '')) === false) {
+		$related = ($this->readers ?? new ReportSectionReaders())->related();
+		if ($related->groupsRelation(source: $request['source'], groupBy: (string)($section['groupBy'] ?? '')) === false) {
 			return (new ReportSectionRows())->pivot(request: $request + ['run' => $this->run(...)]);
 		}
 
-		$related = ($this->readers ?? new ReportSectionReaders())->related();
 		$pivot = $related->groups()->pivot(source: $request['source'], call: ['section' => $section, 'filter' => $request['filter']]);
 
 		return ['groups' => $pivot['rowTotals'], 'pivot' => $pivot, 'table' => (new ReportPivotTable())->table(section: $section, pivot: $pivot)];
@@ -315,16 +313,12 @@ class ReportSectionQuery {
 	 *
 	 * @return array<int, array<string, mixed>> The groups.
 	 *
-	 * @throws InvalidArgumentException When the section groups by a relation path and no relation reader is wired.
-	 *
-	 * @SuppressWarnings(PHPMD.StaticAccess) ReportRelationGroups::groupsBy() is a pure parse of the field name.
-	 *
 	 * @spec openspec/specs/rapportage-bi-export/spec.md#requirement-the-system-must-support-configurable-report-templates
 	 */
 	private function groupedBy(ReportSectionSource $source, array $call): array {
 		$groupBy = (string)$call['section']['groupBy'];
-		if (ReportRelationGroups::groupsBy(groupBy: $groupBy) === true) {
-			$related = ($this->readers ?? new ReportSectionReaders())->related();
+		$related = ($this->readers ?? new ReportSectionReaders())->related();
+		if ($related->groupsRelation(source: $source, groupBy: $groupBy) === true) {
 			return $related->groups()->groups(source: $source, call: ['section' => $call['section'], 'filter' => $call['filter']]);
 		}
 
