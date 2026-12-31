@@ -2353,3 +2353,6 @@ pat-check jc as=juanclaude-conduction expected=juanclaude-conduction pat=present
 2026-12-31T22:25:44Z jc-1 start pat-check jc as=juanclaude-conduction expected=juanclaude-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL config skill:yes reviewskill:yes
 - 2026-12-31T22:30:54Z jc-1 end ConductionNL/openregister#22271 no PR; findings posted, claim released
 - 2026-12-31T22:30:54Z jc-1 run-end 20m reason:other: queue empty, decidiq#3643 waits on clydebarcode re-review, openregister#22271 scenarios checked and mostly unbuilt (findings posted) stories:ConductionNL/decidiq#3643,ConductionNL/openregister#22271
+2026-12-31T22:32:44Z jc-2 start pat-check jc as=juanclaude-conduction expected=juanclaude-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL config skill:yes reviewskill:yes
+- 2026-12-31T22:41:27Z jc-2 end ConductionNL/shillinq#5424 approved; ConductionNL/openregister#21977 conflict fixed and handed back
+- 2026-12-31T22:41:27Z jc-2 run-end 25m reason:other: stopped early, ended after two reviews (context of long instructions), more conflicts in review queue (openregister#21984, #21993) stories:none
