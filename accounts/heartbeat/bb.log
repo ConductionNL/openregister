@@ -3195,3 +3195,5 @@ pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=prese
 2026-12-31T20:17:45Z bb-4 end ConductionNL/openregister#16954 PR #23247 (three listener units within the size bound); closed pipelinq#6145 (built on main via #6417)
 - 2026-12-31T20:17:45Z bb-4 run-end 45m reason:story-done-next-taken stories:ConductionNL/openregister#16954,ConductionNL/pipelinq#6145
 - 2026-12-31T20:26:08Z bb-7 start pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL config skill:yes reviewskill:yes
+- 2026-12-31T21:05:46Z bb-7 end ConductionNL/openregister#23080 gate-122 slice PR #23263 (IntegrationCreateIdempotency, auto-merge on); conflict fix + FIXED on openregister#23185 (b6cb6a39); APPROVE nextcloud-vue#3899 and shillinq#5409
+- 2026-12-31T21:05:46Z bb-7 run-end 41m reason:story-done-next-taken stories:ConductionNL/openregister#23080,ConductionNL/openregister#23185
