@@ -185,6 +185,75 @@ final class CredentialSecretReader {
 	}//end storedLogin()
 
 	/**
+	 * The stored secret of an admitted credential, required: refused when nothing is stored.
+	 *
+	 * @param array<string, mixed> $data         The admitted credential's data.
+	 * @param string               $credentialId The credential uuid.
+	 *
+	 * @return string The secret.
+	 *
+	 * @throws CredentialAccessDeniedException When nothing is stored, or the outside vault cannot be read.
+	 *
+	 * @spec openspec/specs/credential-broker/spec.md
+	 */
+	public function requiredSecret(array $data, string $credentialId): string {
+		$secret = $this->storedSecret(data: $data, credentialId: $credentialId);
+		if ($secret === null) {
+			$this->deny(reason: 'no secret stored for inject-only credential', credentialId: $credentialId);
+		}
+
+		return $secret;
+	}//end requiredSecret()
+
+	/**
+	 * The one-hour installation token a stored GitHub App key resolves to (openregister#2281).
+	 *
+	 * @param string $document     The stored GitHub App key document.
+	 * @param string $credentialId The credential uuid.
+	 *
+	 * @return string The installation token.
+	 *
+	 * @throws CredentialAccessDeniedException When no GitHub App token minter is configured.
+	 *
+	 * @spec openspec/specs/credential-broker/spec.md
+	 */
+	public function installationToken(#[\SensitiveParameter] string $document, string $credentialId): string {
+		$minter = $this->outbound->tokens->githubAppTokens;
+		if ($minter === null) {
+			$this->deny(reason: 'GitHub App token minting is unavailable', credentialId: $credentialId);
+		}
+
+		return $minter->tokenFor(document: $document, credentialId: $credentialId);
+	}//end installationToken()
+
+	/**
+	 * Whether the store holds named fields for this credential, rather than one value.
+	 *
+	 * @param array<string, mixed> $data The admitted credential's data.
+	 *
+	 * @return bool False for a single-value store and for a credential held in an outside vault.
+	 *
+	 * @spec openspec/specs/credential-broker/spec.md#requirement-a-multi-field-credential-is-read-field-by-field
+	 */
+	public function holdsFields(array $data): bool {
+		return $this->sources->credentialStore instanceof CredentialFieldReader
+			&& OutsideCustody::isOutside(data: $data) === false;
+	}//end holdsFields()
+
+	/**
+	 * A single secret as the one `key` field of a field-by-field answer.
+	 *
+	 * @param string $secret The secret.
+	 *
+	 * @return array<string, array{value: string, secret: bool}> The one field.
+	 *
+	 * @spec openspec/specs/credential-broker/spec.md#requirement-a-multi-field-credential-is-read-field-by-field
+	 */
+	public static function asKeyField(#[\SensitiveParameter] string $secret): array {
+		return [CredentialFieldReader::FIELD_KEY => ['value' => $secret, 'secret' => true]];
+	}//end asKeyField()
+
+	/**
 	 * Log the real reason server-side (secret-free) and fail closed with a static message.
 	 *
 	 * @param string $reason       The server-side reason.
@@ -198,7 +267,7 @@ final class CredentialSecretReader {
 	 */
 	private function deny(string $reason, string $credentialId): never {
 		$this->outbound->logger->warning(
-			'[CredentialBrokerService] request denied: ' . $reason,
+			CredentialAccessDeniedException::LOG_PREFIX . $reason,
 			['credential' => $credentialId]
 		);
 		throw new CredentialAccessDeniedException(message: 'Request not permitted');

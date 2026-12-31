@@ -65,25 +65,19 @@ class BulkJobExecutor {
 	public const RULE_NOT_VISIBLE = 'the object does not exist, or the read rule on its schema does not include you';
 
 	/**
-	 * Reads and counts the schema versions of a selection.
-	 *
-	 * @var BulkJobSchemaVersions
-	 */
-	private readonly BulkJobSchemaVersions $versions;
-
-	/**
 	 * Constructor.
 	 *
 	 * @param BulkJobExecutorStores   $stores   The persistence collaborators of the bulk job executor.
 	 * @param BulkJobExecutorServices $services The selection, action, access and actor collaborators of the bulk job executor.
 	 * @param LoggerInterface         $logger   Logger.
+	 * @param BulkJobSchemaVersions   $versions Reads schema versions and applies the homogeneity guard.
 	 */
 	public function __construct(
 		private readonly BulkJobExecutorStores $stores,
 		private readonly BulkJobExecutorServices $services,
 		private readonly LoggerInterface $logger,
+		private readonly BulkJobSchemaVersions $versions = new BulkJobSchemaVersions(),
 	) {
-		$this->versions = new BulkJobSchemaVersions();
 	}//end __construct()
 
 	/**
@@ -99,21 +93,7 @@ class BulkJobExecutor {
 	 * @spec openspec/specs/bulk-action-jobs/spec.md
 	 */
 	public function assertGuards(BulkActionInterface $action, array $objects): void {
-		if (in_array(BulkActionInterface::GUARD_HOMOGENEITY, $action->getGuards(), true) === false) {
-			return;
-		}
-
-		$versions = $this->versions->counts(objects: $objects);
-		if (count($versions) < 2) {
-			return;
-		}
-
-		throw new BulkJobRefusedException(
-			message: 'The action '.$action->getId().' refuses a selection spanning more than one schema version. '
-				.'This selection holds '.$this->versions->describe(versions: $versions).'.',
-			reason: 'homogeneity',
-			details: ['versions' => $versions]
-		);
+		$this->versions->assertGuards(action: $action, objects: $objects);
 	}//end assertGuards()
 
 	/**
@@ -164,10 +144,7 @@ class BulkJobExecutor {
 	private function previewRow(BulkJobPass $pass, string $uuid): array {
 		$object = $pass->object(uuid: $uuid);
 		$result = $this->rehearse(pass: $pass, object: $object);
-		$version = null;
-		if ($object !== null) {
-			$version = $this->versions->of(object: $object);
-		}
+		$version = $this->versions->versionOf(object: $object);
 
 		return [
 			'jobId' => $pass->job->getId(),
@@ -247,7 +224,7 @@ class BulkJobExecutor {
 	private function complete(BulkJob $job): void {
 		$this->refreshCounts(job: $job);
 		$job->setState(BulkJob::STATE_COMPLETED);
-		$this->stampReversalDeadline(job: $job);
+		BulkJobReversalWindow::stamp(job: $job);
 		$this->stores->jobMapper->save($job);
 	}//end complete()
 
@@ -590,30 +567,9 @@ class BulkJobExecutor {
 
 		$job->setReport($report);
 		$job->setState(BulkJob::STATE_CANCELLED);
-		$this->stampReversalDeadline(job: $job);
+		BulkJobReversalWindow::stamp(job: $job);
 		$this->stores->jobMapper->save($job);
 	}//end stopAtBoundary()
-
-	/**
-	 * Fix the reversal deadline at the moment the job stopped writing.
-	 *
-	 * The window runs from when the job actually wrote, not from when somebody
-	 * opened the dialog. Creation stamps a provisional deadline so the preview
-	 * can name one; this is the one a reversal is measured against.
-	 *
-	 * @param BulkJob $job The job that has just reached a terminal state.
-	 *
-	 * @return void
-	 *
-	 * @spec openspec/specs/bulk-action-jobs/spec.md
-	 */
-	private function stampReversalDeadline(BulkJob $job): void {
-		if ($job->isReversible() === false) {
-			return;
-		}
-
-		$job->setReversibleUntil((new DateTime())->modify('+'.(int)$job->getReversalWindow().' seconds'));
-	}//end stampReversalDeadline()
 
 	/**
 	 * The actor a job runs as.

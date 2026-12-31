@@ -24,15 +24,15 @@ namespace OCA\OpenRegister\Tests\Unit\Service\Consumer;
 
 use OCA\OpenRegister\Service\Consumer\JwsKey;
 use OCA\OpenRegister\Service\Consumer\RsaJwsVerifier;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 
 /**
  * An RS256-signed token verifies under an RS256 pin and under no other RS or PS pin.
- *
- * @covers \OCA\OpenRegister\Service\Consumer\RsaJwsVerifier
- *
- * @uses \OCA\OpenRegister\Service\Consumer\JwsKey
  */
+#[CoversClass(\OCA\OpenRegister\Service\Consumer\RsaJwsVerifier::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Consumer\JwsKey::class)]
 final class RsaJwsVerifierPinnedAlgorithmTest extends TestCase {
 
 	/**

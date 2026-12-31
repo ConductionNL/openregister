@@ -26,7 +26,9 @@ use OCA\OpenRegister\Kernel\Contracts\Core\ObjectAccessInterface;
 use OCA\OpenRegister\Service\ObjectService;
 use OCP\AppFramework\Db\DoesNotExistException;
 use OCP\IRequest;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\DataProvider;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 use OCA\OpenRegister\Kernel\Contracts\ListQuery;
@@ -36,20 +38,21 @@ use OCA\OpenRegister\Tests\Unit\Service\Object\PermissionAskArgs;
 /**
  * Golden: the status, body and call order of index/create/destroy on the email links API,
  * for every allowed and refused path.
- *
- * @covers \OCA\OpenRegister\Notifications\Controller\EmailsController
- * @uses \OCA\OpenRegister\Db\EmailLink
- * @uses \OCA\OpenRegister\Db\ObjectEntity
- * @uses \OCA\OpenRegister\Db\Schema
- * @uses \OCA\OpenRegister\Kernel\Contracts\ListQuery
- * @uses \OCA\OpenRegister\Kernel\Contracts\ObjectRef
- * @uses \OCA\OpenRegister\Notifications\Controller\Support\EmailsControllerServices
- * @uses \OCA\OpenRegister\Notifications\Controller\Support\EmailsDomain
- * @uses \OCA\OpenRegister\Notifications\Controller\Support\EmailsObjectAccess
- * @uses \OCA\OpenRegister\Notifications\Controller\Support\EmailsPlatform
- * @uses \OCA\OpenRegister\Notifications\Service\EmailLinkRequest
- * @uses \OCA\OpenRegister\Service\Object\PermissionAsk
  */
+#[CoversClass(\OCA\OpenRegister\Notifications\Controller\EmailsController::class)]
+#[UsesClass(\OCA\OpenRegister\Db\EmailLink::class)]
+#[UsesClass(\OCA\OpenRegister\Db\ObjectEntity::class)]
+#[UsesClass(\OCA\OpenRegister\Db\Schema::class)]
+#[UsesClass(\OCA\OpenRegister\Kernel\Contracts\ListQuery::class)]
+#[UsesClass(\OCA\OpenRegister\Kernel\Contracts\ObjectRef::class)]
+#[UsesClass(\OCA\OpenRegister\Notifications\Controller\Support\EmailsControllerServices::class)]
+#[UsesClass(\OCA\OpenRegister\Notifications\Controller\Support\EmailsDomain::class)]
+#[UsesClass(\OCA\OpenRegister\Notifications\Controller\Support\EmailsObjectAccess::class)]
+#[UsesClass(\OCA\OpenRegister\Notifications\Controller\Support\EmailsPlatform::class)]
+#[UsesClass(\OCA\OpenRegister\Notifications\Service\EmailLinkRequest::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Object\PermissionAsk::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\AppInfo\ClassAliasMap::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Notifications\Controller\Support\EmailLinkActions::class)]
 class EmailsControllerGoldenTest extends TestCase
 {
 

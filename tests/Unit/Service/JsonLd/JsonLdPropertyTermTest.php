@@ -22,15 +22,15 @@ declare(strict_types=1);
 
 namespace OCA\OpenRegister\Tests\Unit\Service\JsonLd;
 
-use OCA\OpenRegister\Service\JsonLd\JsonLdPropertyTerm;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\DataProvider;
+use OCA\OpenRegister\Service\JsonLd\JsonLdPropertyTerm;
 use PHPUnit\Framework\TestCase;
 
 /**
  * The mapped IRI wins over the fragment term; relations and URIs coerce to @id, dates to xsd.
- *
- * @covers \OCA\OpenRegister\Service\JsonLd\JsonLdPropertyTerm
  */
+#[CoversClass(\OCA\OpenRegister\Service\JsonLd\JsonLdPropertyTerm::class)]
 final class JsonLdPropertyTermTest extends TestCase {
 
 	/**

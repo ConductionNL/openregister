@@ -17,12 +17,13 @@ use OCA\OpenRegister\Service\Rules\ConditionRefusedException;
 use OCA\OpenRegister\Service\Rules\RelativeTimeCondition;
 use OCA\OpenRegister\Service\Rules\RelativeTimeEvaluation;
 use OCP\AppFramework\Utility\ITimeFactory;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 
-/**
- * @covers \OCA\OpenRegister\Service\Rules\RelativeTimeEvaluation
- * @uses   \OCA\OpenRegister\Service\Rules\ConditionRefusedException
- */
+#[CoversClass(\OCA\OpenRegister\Service\Rules\RelativeTimeEvaluation::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Rules\ConditionRefusedException::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Rules\ConditionEvaluation::class)]
 final class RelativeTimeEvaluationRefusalTest extends TestCase {
 
 	/**

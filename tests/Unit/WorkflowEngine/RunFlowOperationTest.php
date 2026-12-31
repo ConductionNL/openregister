@@ -34,25 +34,28 @@ use OCP\IL10N;
 use OCP\IURLGenerator;
 use OCP\WorkflowEngine\IManager;
 use OCP\WorkflowEngine\IRuleMatcher;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 use UnexpectedValueException;
 use OCA\OpenRegister\Service\Flow\FlowRunQueueOptions;
 
-/**
- * @covers \OCA\OpenRegister\WorkflowEngine\RunFlowOperation
- * @uses \OCA\OpenRegister\Db\Flow
- * @uses \OCA\OpenRegister\Db\FlowRun
- * @uses \OCA\OpenRegister\Db\Flow\FlowSelection
- * @uses \OCA\OpenRegister\Db\ObjectEntity
- * @uses \OCA\OpenRegister\Event\AbstractObjectEntityEvent
- * @uses \OCA\OpenRegister\Kernel\Contracts\ListQuery
- * @uses \OCA\OpenRegister\Service\Flow\FlowRunQueueOptions
- * @uses \OCA\OpenRegister\Service\Flow\Nodes\FlowNodePresentation
- * @uses \OCA\OpenRegister\WorkflowEngine\LifecycleEventObject
- * @uses \OCA\OpenRegister\WorkflowEngine\RunFlowOperationFlows
- */
+#[CoversClass(\OCA\OpenRegister\WorkflowEngine\RunFlowOperation::class)]
+#[UsesClass(\OCA\OpenRegister\Db\Flow::class)]
+#[UsesClass(\OCA\OpenRegister\Db\FlowRun::class)]
+#[UsesClass(\OCA\OpenRegister\Db\Flow\FlowSelection::class)]
+#[UsesClass(\OCA\OpenRegister\Db\ObjectEntity::class)]
+#[UsesClass(\OCA\OpenRegister\Event\AbstractObjectEntityEvent::class)]
+#[UsesClass(\OCA\OpenRegister\Kernel\Contracts\ListQuery::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Flow\FlowRunQueueOptions::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Flow\Nodes\FlowNodePresentation::class)]
+#[UsesClass(\OCA\OpenRegister\WorkflowEngine\LifecycleEventObject::class)]
+#[UsesClass(\OCA\OpenRegister\WorkflowEngine\RunFlowOperationFlows::class)]
+#[UsesClass(\OCA\OpenRegister\Event\ObjectCreatedEvent::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\AppInfo\ClassAliasMap::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Kernel\Contracts\Objects\QuietWrites::class)]
 final class RunFlowOperationTest extends TestCase {
 
 	/**

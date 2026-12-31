@@ -95,6 +95,9 @@ use RuntimeException;
 #[UsesClass(NotAuthorizedException::class)]
 #[UsesClass(ObjectSaveOptions::class)]
 #[UsesClass(TrustTierResolver::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Db\Schema\SchemaHydrateInput::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Service\Merge\ReferenceRelinkUuids::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Service\Survivorship\SourceSchemaIds::class)]
 class MergeServiceReferenceRelinkTest extends TestCase {
 
 	/** @var array<string, array{register: string, schema: string, data: array<string, mixed>}> */

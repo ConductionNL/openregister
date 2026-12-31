@@ -28,14 +28,14 @@ namespace OCA\OpenRegister\Tests\Unit\Controller\Support;
 use OCA\OpenRegister\Controller\Support\DenyRuleEntries;
 use OCA\OpenRegister\Service\Rbac\DenyResolverInterface;
 use OCA\OpenRegister\Service\Rbac\PermissionCatalogueInterface;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 
 /**
  * One authorization block's deny rules, flattened into deny preview entries.
- *
- * @covers \OCA\OpenRegister\Controller\Support\DenyRuleEntries
  */
+#[CoversClass(\OCA\OpenRegister\Controller\Support\DenyRuleEntries::class)]
 class DenyRuleEntriesTest extends TestCase {
 
 	/**

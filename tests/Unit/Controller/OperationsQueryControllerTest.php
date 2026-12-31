@@ -35,19 +35,21 @@ use OCA\OpenRegister\Service\GraphQL\AdminQueryExport;
 use OCA\OpenRegister\Service\GraphQL\AdminQueryRunner;
 use OCP\AppFramework\Http\DataDownloadResponse;
 use OCP\IRequest;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 
 /**
- * @covers \OCA\OpenRegister\Controller\OperationsQueryController
- * @uses \OCA\OpenRegister\Service\GraphQL\AdminQueryExport
- * @uses \OCA\OpenRegister\Service\Export\SpreadsheetCell
- * @uses \OCA\OpenRegister\Exception\NoTabularResultException
- * @uses \OCA\OpenRegister\Kernel\Contracts\CsvCell
- *
  * @spec openspec/specs/admin-query-console/spec.md
- * @uses \OCA\OpenRegister\Service\GraphQL\AdminQueryRequest
  */
+#[CoversClass(\OCA\OpenRegister\Controller\OperationsQueryController::class)]
+#[UsesClass(\OCA\OpenRegister\Service\GraphQL\AdminQueryExport::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Export\SpreadsheetCell::class)]
+#[UsesClass(\OCA\OpenRegister\Exception\NoTabularResultException::class)]
+#[UsesClass(\OCA\OpenRegister\Kernel\Contracts\CsvCell::class)]
+#[UsesClass(\OCA\OpenRegister\Service\GraphQL\AdminQueryRequest::class)]
+#[UsesClass(\OCA\OpenRegister\Exception\ReadOnlyQueryException::class)]
 class OperationsQueryControllerTest extends TestCase {
 
 	/** @var AdminQueryRunner&MockObject */

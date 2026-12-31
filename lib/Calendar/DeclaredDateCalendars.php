@@ -130,15 +130,17 @@ class DeclaredDateCalendars {
 	/**
 	 * The platform calendar of a schema that declares date kinds.
 	 *
-	 * @param Schema               $schema       The schema.
-	 * @param array<string, mixed> $config       Its calendar provider configuration.
-	 * @param string               $principalUri The principal.
+	 * @param CalendarDefinition $definition   The schema and its calendar provider configuration.
+	 * @param string             $principalUri The principal.
 	 *
 	 * @return ObjectDateCalendar The calendar.
 	 *
 	 * @spec openspec/specs/calendar-provider/spec.md#requirement-declared-object-dates-appear-as-platform-calendars-req-pcb-001
 	 */
-	public function schemaCalendar(Schema $schema, array $config, string $principalUri): ObjectDateCalendar {
+	public function schemaCalendar(CalendarDefinition $definition, string $principalUri): ObjectDateCalendar {
+		$schema = $definition->schema;
+		$config = $definition->config;
+
 		return new ObjectDateCalendar(
 			scope: new ObjectDateCalendarScope(
 				label: new ObjectDateCalendarLabel(

@@ -26,12 +26,11 @@ namespace OCA\OpenRegister\Tests\Unit\Service\Export;
 use InvalidArgumentException;
 use OCA\OpenRegister\Db\ExportProfile;
 use OCA\OpenRegister\Service\Export\ExportProfileValidator;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 
-/**
- * @covers \OCA\OpenRegister\Service\Export\ExportProfileValidator
- */
+#[CoversClass(\OCA\OpenRegister\Service\Export\ExportProfileValidator::class)]
 class ExportProfileValidatorTest extends TestCase {
 
 	/**

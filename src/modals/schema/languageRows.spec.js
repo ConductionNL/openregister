@@ -1,10 +1,11 @@
-/**
+/*!
  * The editable rows for texts per language: validation messages and names.
  *
  * @spec openspec/specs/schema-validation-messages/spec.md#requirement-a-property-may-declare-its-own-validation-messages
  * @license EUPL-1.2
  * @copyright 2026 Conduction B.V.
  */
+
 import {
 	assignOrRemove,
 	messageRowsFrom,

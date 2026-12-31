@@ -29,6 +29,8 @@ use OCA\OpenRegister\Service\Object\SaveObject;
 use OCA\OpenRegister\Service\Object\SaveObjects;
 use OCA\OpenRegister\Service\OrganisationService;
 use OCP\IUserSession;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 use ReflectionClass;
@@ -36,33 +38,23 @@ use ReflectionMethod;
 
 /**
  * Pins the metadata field map and the inverse relation properties a bulk save reads from a schema.
- *
- * @covers \OCA\OpenRegister\Service\Object\SaveObjects
- * @uses   \OCA\OpenRegister\Db\Schema
- * @uses   \OCA\OpenRegister\Db\SchemaCatalog
- * @uses   \OCA\OpenRegister\Db\Schema\AnnotationVocabulary
- * @uses   \OCA\OpenRegister\Db\Schema\ConfigurationEntryRules
- * @uses   \OCA\OpenRegister\Db\Schema\ConfigurationValidator
- * @uses   \OCA\OpenRegister\Db\Schema\ConfigurationValueRules
- * @uses   \OCA\OpenRegister\Service\Object\BulkRowChecks
- * @uses   \OCA\OpenRegister\Service\Object\BulkSaveReporting
- * @uses   \OCA\OpenRegister\Service\Object\BulkSaveSession
- * @uses   \OCA\OpenRegister\Service\Object\BulkSaveStores
- * @uses   \OCA\OpenRegister\Service\Object\SaveObjects\BulkSchemaAnalysis
- * @uses   \OCA\OpenRegister\Db\MagicMapper\StatisticsScope
- * @uses   \OCA\OpenRegister\Kernel\Contracts\ListQuery
- * @uses   \OCA\OpenRegister\Service\Object\ObjectUpdateOptions
- * @uses \OCA\OpenRegister\Db\SchemaCatalog
- * @uses \OCA\OpenRegister\Db\Schema\AnnotationVocabulary
- * @uses \OCA\OpenRegister\Db\Schema\ConfigurationEntryRules
- * @uses \OCA\OpenRegister\Db\Schema\ConfigurationValidator
- * @uses \OCA\OpenRegister\Db\Schema\ConfigurationValueRules
- * @uses \OCA\OpenRegister\Service\Object\BulkRowChecks
- * @uses \OCA\OpenRegister\Service\Object\BulkSaveReporting
- * @uses \OCA\OpenRegister\Service\Object\BulkSaveSession
- * @uses \OCA\OpenRegister\Service\Object\BulkSaveStores
- * @uses \OCA\OpenRegister\Service\Object\SaveObjects\BulkSchemaAnalysis
  */
+#[CoversClass(\OCA\OpenRegister\Service\Object\SaveObjects::class)]
+#[UsesClass(\OCA\OpenRegister\Db\Schema::class)]
+#[UsesClass(\OCA\OpenRegister\Db\SchemaCatalog::class)]
+#[UsesClass(\OCA\OpenRegister\Db\Schema\AnnotationVocabulary::class)]
+#[UsesClass(\OCA\OpenRegister\Db\Schema\ConfigurationEntryRules::class)]
+#[UsesClass(\OCA\OpenRegister\Db\Schema\ConfigurationValidator::class)]
+#[UsesClass(\OCA\OpenRegister\Db\Schema\ConfigurationValueRules::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Object\BulkRowChecks::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Object\BulkSaveReporting::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Object\BulkSaveSession::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Object\BulkSaveStores::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Object\SaveObjects\BulkSchemaAnalysis::class)]
+#[UsesClass(\OCA\OpenRegister\Db\MagicMapper\StatisticsScope::class)]
+#[UsesClass(\OCA\OpenRegister\Kernel\Contracts\ListQuery::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Object\ObjectUpdateOptions::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Db\Schema\SchemaHydrateInput::class)]
 class SaveObjectsSchemaAnalysisGoldenTest extends TestCase {
 
 	protected function setUp(): void {

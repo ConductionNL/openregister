@@ -27,14 +27,16 @@ namespace OCA\OpenRegister\Tests\Unit\Files\Db;
 use OCA\OpenRegister\Files\Db\ChunkMapper;
 use OCA\OpenRegister\Tests\Unit\Db\RecordsQueries;
 use OCP\DB\QueryBuilder\IQueryBuilder;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 
 /**
  * ChunkMapper::getLatestUpdatedTimestamp().
- *
- * @covers \OCA\OpenRegister\Files\Db\ChunkMapper
- * @uses   \OCA\OpenRegister\Files\Db\ChunkKeywordSearch
  */
+#[CoversClass(\OCA\OpenRegister\Files\Db\ChunkMapper::class)]
+#[UsesClass(\OCA\OpenRegister\Files\Db\ChunkKeywordSearch::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Files\Db\ChunkSourceRef::class)]
 final class ChunkMapperLatestUpdateTest extends TestCase {
 	use RecordsQueries;
 

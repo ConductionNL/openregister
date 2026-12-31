@@ -15,6 +15,7 @@ use OCP\DB\QueryBuilder\IQueryFunction;
 use OCP\IAppConfig;
 use OCP\IDBConnection;
 use OCP\Migration\IOutput;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
@@ -26,10 +27,9 @@ use RuntimeException;
  * The table is dropped only when it exists, the blob migration is recorded complete, and a
  * count proves it empty; every other case keeps it and says why.
  *
- * @covers \OCA\OpenRegister\Migration\Version1Date20260313120000
- *
  * @spec openspec/changes/unit-test-coverage/tasks.md
  */
+#[CoversClass(\OCA\OpenRegister\Migration\Version1Date20260313120000::class)]
 class Version1Date20260313120000Test extends TestCase {
 
 	public function testAnEmptyTableAfterACompleteMigrationIsDropped(): void {

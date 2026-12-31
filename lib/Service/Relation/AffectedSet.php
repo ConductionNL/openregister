@@ -151,12 +151,7 @@ class AffectedSet implements AffectedSetInterface {
 		foreach ($edges as $edge) {
 			$type = (string)($edge['type'] ?? '');
 			if ($query->prunes(type: $type) === true) {
-				[$near, $far] = [(string)($edge['from'] ?? ''), (string)($edge['to'] ?? '')];
-				if (($edge['direction'] ?? null) === RelationTypeResolverInterface::DIRECTION_INCOMING) {
-					[$near, $far] = [$far, $near];
-				}
-
-				$split['pruned'][] = ['type' => $type, 'at' => $near, 'to' => $far];
+				$split['pruned'][] = self::cut(edge: $edge, type: $type);
 				continue;
 			}
 
@@ -167,6 +162,23 @@ class AffectedSet implements AffectedSetInterface {
 
 		return $split;
 	}//end partitionEdges()
+
+	/**
+	 * Where a pruned edge was cut: from the node the walk stood on to the one it did not reach.
+	 *
+	 * @param array<string, mixed> $edge The pruned edge.
+	 * @param string               $type Its relation type.
+	 *
+	 * @return array{type: string, at: string, to: string} The cut, oriented along the walk.
+	 */
+	private static function cut(array $edge, string $type): array {
+		[$near, $far] = [(string)($edge['from'] ?? ''), (string)($edge['to'] ?? '')];
+		if (($edge['direction'] ?? null) === RelationTypeResolverInterface::DIRECTION_INCOMING) {
+			[$near, $far] = [$far, $near];
+		}
+
+		return ['type' => $type, 'at' => $near, 'to' => $far];
+	}//end cut()
 
 	/**
 	 * The reached nodes, each carrying the path that reached it, in walk order.

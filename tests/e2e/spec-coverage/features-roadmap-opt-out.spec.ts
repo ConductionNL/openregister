@@ -1,4 +1,4 @@
-/*
+/*!
  * SPDX-FileCopyrightText: 2026 Open Register Contributors
  * SPDX-License-Identifier: EUPL-1.2
  *
@@ -20,6 +20,7 @@
  * Self-cleaning: the key is deleted in `finally`, which restores the absent
  * state the instance started in.
  */
+
 import type { Page } from '@playwright/test'
 
 import { expect, test } from '@playwright/test'

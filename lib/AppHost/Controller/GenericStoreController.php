@@ -45,7 +45,6 @@ namespace OCA\OpenRegister\AppHost\Controller;
 
 use OCA\OpenRegister\AppHost\Controller\Support\GenericStoreControllerServices;
 use OCA\OpenRegister\AppHost\Controller\Support\ResolvedStoreItem;
-use OCA\OpenRegister\AppHost\Controller\Support\StoreInstallPlan;
 use OCA\OpenRegister\AppHost\Controller\Support\StoreSearchFallback;
 use OCA\OpenRegister\AppHost\Controller\Support\StoreSearchKinds;
 use OCA\OpenRegister\AppHost\Service\GenericStoreService;
@@ -56,6 +55,7 @@ use OCA\OpenRegister\AppHost\Service\StoreSharing;
 use OCA\OpenRegister\AppHost\Store\StoreActionAuthorizer;
 use OCA\OpenRegister\AppHost\Store\StoreActionCheck;
 use OCA\OpenRegister\AppHost\Store\StoreInstallChoice;
+use OCA\OpenRegister\AppHost\Store\StoreInstallPlan;
 use OCA\OpenRegister\AppHost\Store\StoreManifest;
 use OCP\AppFramework\Controller;
 use OCP\AppFramework\Http;
@@ -411,12 +411,12 @@ class GenericStoreController extends Controller {
 	 * @spec openspec/specs/apphost-store-plane/spec.md#requirement-an-install-can-go-into-a-target-the-app-declares
 	 */
 	private function installReport(StoreInstallPlan $plan, ResolvedStoreItem $resolved): array {
-		$target = $plan->choice->target;
 		if ($resolved->isFederated() === true) {
-			return $this->services->sources->catalog->install(ref: $resolved->item, stamp: $plan->store->installTarget->stampFor(target: $target));
+			$stamp = $plan->store->installTarget->stampFor(target: $plan->choice->target);
+			return $this->services->sources->catalog->install(ref: $resolved->item, stamp: $stamp);
 		}
 
-		return $this->services->install->installer->install(store: $plan->store, item: $resolved->item, target: $target);
+		return $this->services->install->installer->install(plan: $plan, item: $resolved->item);
 	}//end installReport()
 
 	/**

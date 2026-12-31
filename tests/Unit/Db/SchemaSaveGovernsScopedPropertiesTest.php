@@ -38,6 +38,8 @@ use OCP\IDBConnection;
 use OCP\IGroupManager;
 use OCP\IUser;
 use OCP\IUserSession;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\NullLogger;
 use ReflectionMethod;
@@ -46,23 +48,22 @@ use OCA\OpenRegister\Db\Tenancy\TenancyServices;
 
 /**
  * `SchemaMapper::assertScopedPropertiesAreGoverned()`.
- *
- * @covers \OCA\OpenRegister\Db\SchemaMapper
- * @uses \OCA\OpenRegister\Db\Schema
- * @uses \OCA\OpenRegister\Service\Schemas\PropertyValidatorHandler
- * @uses \OCA\OpenRegister\Service\Schemas\PropertyVocabularyException
- * @uses \OCA\OpenRegister\Service\Schemas\ScopedPropertyGovernance
- * @uses   \OCA\OpenRegister\Service\Rbac\RuleColumns
- * @uses   \OCA\OpenRegister\Service\Rbac\UnknownRuleKeyFindings
- * @uses \OCA\OpenRegister\Service\Rbac\StoredRuleBlocks
- * @uses \OCA\OpenRegister\Db\SchemaMapper\SchemaMapperServices
- * @uses \OCA\OpenRegister\Db\Tenancy\TenancyServices
- * @uses \OCA\OpenRegister\Service\Schemas\ScopedField
- * @uses \OCA\OpenRegister\Db\SchemaMapper\SchemaListAnswerCache
- * @uses \OCA\OpenRegister\Db\SchemaMapper\SchemaRowCache
- * @uses \OCA\OpenRegister\Kernel\Contracts\AdministratorCheck
- * @uses \OCA\OpenRegister\Db\Schema\ConfigurationCheck
  */
+#[CoversClass(\OCA\OpenRegister\Db\SchemaMapper::class)]
+#[UsesClass(\OCA\OpenRegister\Db\Schema::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Schemas\PropertyValidatorHandler::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Schemas\PropertyVocabularyException::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Schemas\ScopedPropertyGovernance::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Rbac\RuleColumns::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Rbac\UnknownRuleKeyFindings::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Rbac\StoredRuleBlocks::class)]
+#[UsesClass(\OCA\OpenRegister\Db\SchemaMapper\SchemaMapperServices::class)]
+#[UsesClass(\OCA\OpenRegister\Db\Tenancy\TenancyServices::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Schemas\ScopedField::class)]
+#[UsesClass(\OCA\OpenRegister\Db\SchemaMapper\SchemaListAnswerCache::class)]
+#[UsesClass(\OCA\OpenRegister\Db\SchemaMapper\SchemaRowCache::class)]
+#[UsesClass(\OCA\OpenRegister\Kernel\Contracts\AdministratorCheck::class)]
+#[UsesClass(\OCA\OpenRegister\Db\Schema\ConfigurationCheck::class)]
 class SchemaSaveGovernsScopedPropertiesTest extends TestCase {
 
 	/**

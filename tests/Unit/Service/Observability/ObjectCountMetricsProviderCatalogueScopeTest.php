@@ -15,13 +15,12 @@ use Doctrine\DBAL\Platforms\PostgreSQLPlatform;
 use OCA\OpenRegister\Service\Observability\ObjectCountMetricsProvider;
 use OCP\IConfig;
 use OCP\IDBConnection;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 use RuntimeException;
 
-/**
- * @covers \OCA\OpenRegister\Service\Observability\ObjectCountMetricsProvider
- */
+#[CoversClass(\OCA\OpenRegister\Service\Observability\ObjectCountMetricsProvider::class)]
 final class ObjectCountMetricsProviderCatalogueScopeTest extends TestCase {
 
 	/**

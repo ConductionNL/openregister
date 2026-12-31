@@ -4313,7 +4313,7 @@ class MagicSearchHandler implements MagicFacetQueryInterface {
 	 *
 	 * @return string One of the ARCHIVED_* constants.
 	 *
-	 * @spec openspec/changes/archive/2026-12-05-object-archive-state/specs/object-lifecycle/spec.md
+	 * @spec openspec/specs/object-lifecycle/spec.md
 	 */
 	private function resolveArchivedMode(array $query): string {
 		return (new ArchivedLens())->modeOf(query: $query);

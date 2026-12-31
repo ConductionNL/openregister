@@ -110,6 +110,7 @@ namespace OCA\OpenRegister\Db\Mapping {
 namespace OCA\OpenRegister\Tests\Unit\Db\Mapping {
 
 	use OCA\OpenRegister\Db\Mapping\MappingSlug;
+	use PHPUnit\Framework\Attributes\CoversClass;
 	use PHPUnit\Framework\TestCase;
 
 	/**
@@ -166,9 +167,7 @@ namespace OCA\OpenRegister\Tests\Unit\Db\Mapping {
 		}//end reset()
 	}//end class
 
-	/**
-	 * @covers \OCA\OpenRegister\Db\Mapping\MappingSlug
-	 */
+	#[CoversClass(\OCA\OpenRegister\Db\Mapping\MappingSlug::class)]
 	class MappingSlugFallbacksTest extends TestCase {
 
 		/**

@@ -38,7 +38,7 @@ use RuntimeException;
  *
  * @package OCA\OpenRegister\Service\Configuration
  *
- * @spec openspec/changes/add-features-roadmap-menu/tasks.md#task-2
+ * @spec openspec/specs/features-roadmap-menu/spec.md
  */
 class GitHubIssueCreator {
 	/**
@@ -84,8 +84,8 @@ class GitHubIssueCreator {
 	 * @throws \RuntimeException `github_pat_not_configured` when neither PAT is available
 	 * @throws GuzzleException Network errors not covered by structured mapping
 	 *
-	 * @spec openspec/changes/add-features-roadmap-menu/tasks.md#task-2
-	 * @spec openspec/changes/add-features-roadmap-menu/tasks.md#task-8
+	 * @spec openspec/specs/features-roadmap-menu/spec.md
+	 * @spec openspec/specs/features-roadmap-menu/spec.md
 	 */
 	public function createIssue(GitHubIssueSubmission $submission, GitHubIssueText $text): array {
 		$delivery = $this->resolveCreateIssueDelivery(submission: $submission);
@@ -129,7 +129,7 @@ class GitHubIssueCreator {
 	 *
 	 * @throws \RuntimeException `github_pat_not_configured` when neither PAT is available.
 	 *
-	 * @spec openspec/changes/add-features-roadmap-menu/tasks.md#task-2
+	 * @spec openspec/specs/features-roadmap-menu/spec.md
 	 */
 	private function resolveCreateIssueDelivery(GitHubIssueSubmission $submission): GitHubIssueDelivery {
 		$userToken = $this->tokens->getUserToken(userId: $submission->userId);
@@ -197,13 +197,7 @@ class GitHubIssueCreator {
 	private function dispatchCreateIssue(GitHubIssueDelivery $delivery, array $payload): array {
 		$submission = $delivery->submission;
 		try {
-			$headers = [
-				'Accept' => 'application/vnd.github+json',
-				'X-GitHub-Api-Version' => '2022-11-28',
-				'Authorization' => 'Bearer '.$delivery->token,
-				'Content-Type' => 'application/json',
-			];
-			$options = ['headers' => $headers, 'body' => json_encode($payload, JSON_THROW_ON_ERROR)];
+			$options  = $this->requestOptions(delivery: $delivery, payload: $payload);
 			$response = $this->client->request('POST', $submission->issuesUrl(apiBase: self::API_BASE), $options);
 		} catch (Exception $exception) {
 			$failure = ['error_code' => $exception::class, 'github_status' => $this->extractGitHubStatus(exception: $exception)];
@@ -215,6 +209,28 @@ class GitHubIssueCreator {
 		$this->auditServerPatSuccess(delivery: $delivery, issueNumber: (int)($data['number'] ?? 0));
 		return self::createdIssue(data: $data, delivery: $delivery);
 	}//end dispatchCreateIssue()
+
+	/**
+	 * The HTTP options of the create-issue request: the GitHub API headers with the
+	 * delivery's token, and the payload as JSON.
+	 *
+	 * @param GitHubIssueDelivery  $delivery The submission and its credential.
+	 * @param array<string, mixed> $payload  The issue payload.
+	 *
+	 * @return array{headers: array<string, string>, body: string} The request options.
+	 *
+	 * @throws \JsonException When the payload cannot be encoded.
+	 */
+	private function requestOptions(GitHubIssueDelivery $delivery, array $payload): array {
+		$headers = [
+			'Accept' => 'application/vnd.github+json',
+			'X-GitHub-Api-Version' => '2022-11-28',
+			'Authorization' => 'Bearer '.$delivery->token,
+			'Content-Type' => 'application/json',
+		];
+
+		return ['headers' => $headers, 'body' => json_encode($payload, JSON_THROW_ON_ERROR)];
+	}//end requestOptions()
 
 	/**
 	 * The decoded Issues API response, or an empty array when it is not a JSON object.

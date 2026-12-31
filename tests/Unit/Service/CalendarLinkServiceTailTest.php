@@ -22,15 +22,16 @@ use OCA\OpenRegister\Service\CalendarLinkService;
 use OCA\OpenRegister\Service\LinkSessionRuntime;
 use OCP\IUser;
 use OCP\IUserSession;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 
 /**
  * A calendar whose component list names no VEVENT is not offered.
- *
- * @covers \OCA\OpenRegister\Service\CalendarLinkService
- * @uses \OCA\OpenRegister\Service\LinkSessionRuntime
  */
+#[CoversClass(\OCA\OpenRegister\Service\CalendarLinkService::class)]
+#[UsesClass(\OCA\OpenRegister\Service\LinkSessionRuntime::class)]
 final class CalendarLinkServiceTailTest extends TestCase {
 
 	/**

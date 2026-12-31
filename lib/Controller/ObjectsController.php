@@ -28,6 +28,7 @@ declare(strict_types=1);
 namespace OCA\OpenRegister\Controller;
 
 use OCA\OpenRegister\Controller\Support\CrossTableTargets;
+use OCA\OpenRegister\Controller\Support\MalformedJsonBody;
 use OCA\OpenRegister\Controller\Support\RawRequestBody;
 use OCA\OpenRegister\Db\MagicMapper\MagicIdentifierFind;
 use OCA\OpenRegister\Service\Rbac\TokenGrantSource;
@@ -115,6 +116,7 @@ use OCA\OpenRegister\Exception\ValidationException;
 use OCA\OpenRegister\Contract\SearchOptions;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindOptions;
 use OCA\OpenRegister\Service\Hinge\InheritedGeoCollectorInterface;
+use OCA\OpenRegister\Service\Hinge\ReferencedByRequest;
 use OCA\OpenRegister\Service\Hinge\ReferencedByServiceInterface;
 use OCA\OpenRegister\Service\Object\ListFacetCache;
 use OCA\OpenRegister\Service\Object\MoveAddress;
@@ -2418,7 +2420,7 @@ class ObjectsController extends Controller implements
 	 */
 	private function activeOrganisationUuid(): ?string {
 		try {
-			$organisationService = $this->container->get(\OCA\OpenRegister\Service\OrganisationService::class);
+			$organisationService = $this->container->get(\OCA\OpenRegister\Service\OrganisationServiceInterface::class);
 			$activeOrg = $organisationService?->getActiveOrganisation();
 			return $activeOrg?->getUuid();
 		} catch (\Throwable $e) {
@@ -2556,7 +2558,10 @@ class ObjectsController extends Controller implements
 			return $compute();
 		}
 
-		return $cache->facets(query: $listing['query'], organisation: $this->activeOrganisationUuid(), compute: $compute);
+		return $cache->facets(
+			question: ['query' => $listing['query'], 'organisation' => $this->activeOrganisationUuid()],
+			compute: $compute
+		);
 	}//end magicFacets()
 
 	/**
@@ -3790,7 +3795,7 @@ class ObjectsController extends Controller implements
 	 *
 	 * @return JSONResponse The object, or 400, 404 or 409.
 	 *
-	 * @spec openspec/changes/archive/2026-12-05-modelling-composite-identity/specs/objects-crud/spec.md
+	 * @spec openspec/specs/objects-crud/spec.md
 	 */
 	#[UserRateLimit(limit: 600, period: 60)]
 	#[AnonRateLimit(limit: 120, period: 60)]
@@ -3817,7 +3822,7 @@ class ObjectsController extends Controller implements
 	 *
 	 * @return JSONResponse The updated object, or 400, 404 or 409.
 	 *
-	 * @spec openspec/changes/archive/2026-12-05-modelling-composite-identity/specs/objects-crud/spec.md
+	 * @spec openspec/specs/objects-crud/spec.md
 	 */
 	#[UserRateLimit(limit: 300, period: 60)]
 	#[AnonRateLimit(limit: 30, period: 60)]
@@ -3844,7 +3849,7 @@ class ObjectsController extends Controller implements
 	 *
 	 * @return JSONResponse The patched object, or 400, 404 or 409.
 	 *
-	 * @spec openspec/changes/archive/2026-12-05-modelling-composite-identity/specs/objects-crud/spec.md
+	 * @spec openspec/specs/objects-crud/spec.md
 	 */
 	#[UserRateLimit(limit: 300, period: 60)]
 	#[AnonRateLimit(limit: 30, period: 60)]
@@ -3871,7 +3876,7 @@ class ObjectsController extends Controller implements
 	 *
 	 * @return JSONResponse The deletion's answer, or 400, 404 or 409.
 	 *
-	 * @spec openspec/changes/archive/2026-12-05-modelling-composite-identity/specs/objects-crud/spec.md
+	 * @spec openspec/specs/objects-crud/spec.md
 	 */
 	#[UserRateLimit(limit: 300, period: 60)]
 	#[AnonRateLimit(limit: 30, period: 60)]
@@ -3897,7 +3902,7 @@ class ObjectsController extends Controller implements
 	 *
 	 * @return string|JSONResponse The uuid, or the refusal.
 	 *
-	 * @spec openspec/changes/archive/2026-12-05-modelling-composite-identity/specs/objects-crud/spec.md
+	 * @spec openspec/specs/objects-crud/spec.md
 	 */
 	private function idByKey(array|JSONResponse $target, ObjectKeyResolver $keys): string|JSONResponse {
 		if ($target instanceof JSONResponse) {
@@ -3920,7 +3925,7 @@ class ObjectsController extends Controller implements
 	 *
 	 * @return array|JSONResponse The resolved register and schema, or the 404.
 	 *
-	 * @spec openspec/changes/archive/2026-12-05-modelling-composite-identity/specs/objects-crud/spec.md
+	 * @spec openspec/specs/objects-crud/spec.md
 	 */
 	private function keyTarget(array $path, ObjectOperationsInterface $objectService): array|JSONResponse {
 		try {
@@ -4861,7 +4866,7 @@ class ObjectsController extends Controller implements
 		$controls = new ObjectCreateControls(request: $this->request, caller: $this->writeCaller());
 		$create = new ObjectCreate(object: $object, resolved: $resolved, objectService: $objectService, controls: $controls);
 
-		return ($this->upsertRefusal(create: $create) ?? $this->createdResponse(create: $create));
+		return ($this->malformedBodyRefusal() ?? $this->upsertRefusal(create: $create) ?? $this->createdResponse(create: $create));
 	}//end create()
 
 	/**
@@ -5113,6 +5118,19 @@ class ObjectsController extends Controller implements
 
 		return $kept;
 	}//end rawBodyValues()
+
+	/**
+	 * The 400 for a write whose JSON body does not decode, or null.
+	 *
+	 * @return JSONResponse|null The refusal, or null when the body may go on.
+	 *
+	 * @spec openspec/changes/malformed-json-body-refused/specs/objects-crud/spec.md#requirement-a-request-body-that-is-not-valid-json-is-refused
+	 */
+	private function malformedBodyRefusal(): ?JSONResponse {
+		$this->rawRequestBody ??= new RawRequestBody();
+
+		return (new MalformedJsonBody(request: $this->request, raw: $this->rawRequestBody, maxBytes: self::RAW_BODY_MAX_BYTES))->refusal();
+	}//end malformedBodyRefusal()
 
 	/**
 	 * The decoded request body alone, without the route's or the query's parameters.
@@ -5643,7 +5661,7 @@ class ObjectsController extends Controller implements
 			return $existing;
 		}
 
-		return $this->updatedResponse(update: $update, existing: $existing);
+		return ($this->malformedBodyRefusal() ?? $this->updatedResponse(update: $update, existing: $existing));
 	}//end update()
 
 	/**
@@ -5886,7 +5904,7 @@ class ObjectsController extends Controller implements
 		$this->logPatchScope(patch: $patch);
 
 		try {
-			return $this->patchedResponse(patch: $patch);
+			return ($this->malformedBodyRefusal() ?? $this->patchedResponse(patch: $patch));
 		} catch (\Exception $exception) {
 			return ($this->knownPatchRefusal(exception: $exception, objectService: $objectService) ?? $this->unexpectedPatchFailure(exception: $exception));
 		}
@@ -8880,8 +8898,7 @@ class ObjectsController extends Controller implements
 
 		return $this->container->get(ReferencedByServiceInterface::class)->getReferencingGroups(
 			object: $object,
-			query: $query,
-			_rbac: $rbac
+			request: new ReferencedByRequest(query: $query, rbac: $rbac)
 		);
 	}//end referencingGroups()
 

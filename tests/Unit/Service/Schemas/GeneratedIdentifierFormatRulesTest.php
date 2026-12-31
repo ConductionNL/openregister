@@ -22,19 +22,21 @@ declare(strict_types=1);
 
 namespace OCA\OpenRegister\Tests\Unit\Service\Schemas;
 
+use PHPUnit\Framework\Attributes\DataProvider;
 use OCA\OpenRegister\Service\Schemas\GeneratedIdentifierDeclaration;
 use OCA\OpenRegister\Service\Schemas\GeneratedIdentifierException;
 use OCA\OpenRegister\Service\Schemas\GeneratedIdentifierFormatRules;
-use PHPUnit\Framework\Attributes\DataProvider;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 
 /**
  * Unknown placeholders, a missing {seq} and a yearly reset without {year} are refused; a renderable format passes.
  *
- * @covers \OCA\OpenRegister\Service\Schemas\GeneratedIdentifierFormatRules
- * @uses   \OCA\OpenRegister\Service\Schemas\GeneratedIdentifierException
- * @uses   \OCA\OpenRegister\Service\Schemas\PropertyVocabularyException
  */
+#[CoversClass(\OCA\OpenRegister\Service\Schemas\GeneratedIdentifierFormatRules::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Schemas\GeneratedIdentifierException::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Schemas\PropertyVocabularyException::class)]
 final class GeneratedIdentifierFormatRulesTest extends TestCase {
 
 	/**

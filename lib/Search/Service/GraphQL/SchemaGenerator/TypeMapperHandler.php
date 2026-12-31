@@ -25,7 +25,6 @@ use GraphQL\Type\Definition\InputObjectType;
 use GraphQL\Type\Definition\ObjectType;
 use GraphQL\Type\Definition\Type;
 use OCA\OpenRegister\Db\Schema as RegisterSchema;
-use OCA\OpenRegister\Kernel\Contracts\Core\AggregateVisibilities;
 use OCA\OpenRegister\Service\PropertyRbacHandlerInterface;
 
 /**
@@ -1007,17 +1006,14 @@ class TypeMapperHandler {
 	 * @spec openspec/specs/rbac-scopes/spec.md
 	 */
 	public function mayCarryField(RegisterSchema $schema, string $property): bool {
-		return AggregateVisibilities::over(rbac: $this->propertyRbac)->mayReadOnSomeRow(
-			schema: $schema,
-			property: $property
-		);
+		return $this->propertyRbac->mayReadOnSomeRow(schema: $schema, property: $property);
 	}//end mayCarryField()
 
 	/**
 	 * Whether this caller may be told that a property exists.
 	 *
-	 * Asks the same `AggregateVisibility` the OpenAPI description asks, which in
-	 * turn asks `PropertyRbacHandler`. One answer to "may this person see this
+	 * Asks `PropertyRbacHandler`, which answers through the same `AggregateVisibility`
+	 * the OpenAPI description asks. One answer to "may this person see this
 	 * field", asked in more places; this class holds no rule of its own.
 	 *
 	 * @param RegisterSchema $schema   The schema.
@@ -1028,10 +1024,7 @@ class TypeMapperHandler {
 	 * @spec openspec/specs/rbac-scopes/spec.md
 	 */
 	private function mayDescribe(RegisterSchema $schema, string $property): bool {
-		return AggregateVisibilities::over(rbac: $this->propertyRbac)->maySummarise(
-			schema: $schema,
-			property: $property
-		);
+		return $this->propertyRbac->maySummarise(schema: $schema, property: $property);
 	}//end mayDescribe()
 
 }//end class

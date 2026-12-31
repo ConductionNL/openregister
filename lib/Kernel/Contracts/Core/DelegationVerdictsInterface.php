@@ -20,7 +20,6 @@ declare(strict_types=1);
 namespace OCA\OpenRegister\Kernel\Contracts\Core;
 
 use OCA\OpenRegister\Service\Delegation\DelegationRequest;
-use OCA\OpenRegister\Service\Delegation\DelegationVerdict;
 
 /**
  * Judges whether one principal may act as another.
@@ -36,9 +35,9 @@ interface DelegationVerdictsInterface {
 	 *
 	 * @param DelegationRequest $request Who would do the work, whose rights it would use, what it needs and when.
 	 *
-	 * @return DelegationVerdict The verdict.
+	 * @return DelegationVerdictInterface The verdict.
 	 *
 	 * @spec openspec/specs/delegation-grants/spec.md
 	 */
-	public function verdictFor(DelegationRequest $request): DelegationVerdict;
+	public function verdictFor(DelegationRequest $request): DelegationVerdictInterface;
 }//end interface

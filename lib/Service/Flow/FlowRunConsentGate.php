@@ -93,18 +93,33 @@ final class FlowRunConsentGate {
 			return $run;
 		}
 
-		$parking = new FlowConsentParking(
+		return $this->parking()->parkFor(run: $run, ask: $this->askFor(park: $park));
+	}//end parkIfAwaiting()
+
+	/**
+	 * The parking collaborator, with the delegation verdicts resolved from the container.
+	 *
+	 * @return FlowConsentParking The parking for an unanswered delegation.
+	 */
+	private function parking(): FlowConsentParking {
+		return new FlowConsentParking(
 			runs: $this->runs,
 			delegation: $this->container->get(DelegationVerdictsInterface::class),
 			logger: $this->logger
 		);
+	}//end parking()
 
-		return $parking->parkFor(
-			run: $run,
-			ask: new ConsentAsk(
-				parties: new ConsentParties(declaredBy: $park['principal'], runAs: $park['actingAs']),
-				reason: $park['reason']
-			)
+	/**
+	 * What the run is parked to ask: who declared it, whom it runs as, and why.
+	 *
+	 * @param array<string, mixed> $park Park instructions from the delegation check.
+	 *
+	 * @return ConsentAsk The ask.
+	 */
+	private function askFor(array $park): ConsentAsk {
+		return new ConsentAsk(
+			parties: new ConsentParties(declaredBy: $park['principal'], runAs: $park['actingAs']),
+			reason: $park['reason']
 		);
-	}//end parkIfAwaiting()
+	}//end askFor()
 }//end class

@@ -40,6 +40,7 @@ use PHPUnit\Framework\TestCase;
 #[CoversClass(NoteJournalExporter::class)]
 #[UsesClass(RowsTable::class)]
 #[UsesClass(RowsPdfSection::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\AppInfo\ClassAliasMap::class)]
 class NoteJournalExporterTest extends TestCase {
 
 	public function testThreeNotesAreListedOldestFirstWithTheSecondMarkedLocked(): void {

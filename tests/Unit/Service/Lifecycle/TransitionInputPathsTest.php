@@ -30,9 +30,6 @@ namespace OCA\OpenRegister\Tests\Unit\Service\Lifecycle;
 use OCA\OpenRegister\Service\Lifecycle\TransitionInputPaths;
 use PHPUnit\Framework\TestCase;
 
-/**
- * @coversDefaultClass \OCA\OpenRegister\Service\Lifecycle\TransitionInputPaths
- */
 class TransitionInputPathsTest extends TestCase {
 	private const DECLARED = [
 		'feedback.route' => true,

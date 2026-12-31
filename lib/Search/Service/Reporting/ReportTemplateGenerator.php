@@ -167,6 +167,11 @@ class ReportTemplateGenerator {
 
 		$current = $this->resolvedSection(template: $run['template'], section: $section, period: $run['period'], sets: $run['state']->sets());
 		$current['data'] = $run['state']->settle(section: $section, data: $current['data']);
+		if ((new ReportSectionPeriods())->listsMissingKeys(section: $section) === true) {
+			$previous = $this->resolvedSection(template: $run['template'], section: $section, period: $run['period']->previousPeriod());
+			return [self::withMissingKeys(current: $current, previous: $previous)];
+		}
+
 		return $this->periodBlocks(template: $run['template'], section: $section, period: $run['period'], current: $current);
 	}//end renderedSection()
 
@@ -384,9 +389,10 @@ class ReportTemplateGenerator {
 	 * @return array<string, mixed>
 	 */
 	private function objectData(ReportSectionRun $run, array $sets): array {
-		$scope = $this->sectionQuery->scopeFor(source: $run->source, period: $run->period)->withSets(sets: $sets);
-		$data  = $this->sectionQuery->data(scope: $scope, section: $run->section);
 		$shaping = new ReportGroupShaping(grouped: $this->grouped);
+		$counted = $shaping->countedSection(section: $run->section);
+		$scope   = $this->sectionQuery->scopeFor(source: $run->source, period: $run->period)->withSets(sets: $sets);
+		$data    = $this->sectionQuery->data(scope: $scope, section: $counted);
 
 		return $shaping->apply(shape: ['source' => $run->source, 'section' => $run->section, 'data' => $data]);
 	}//end objectData()
@@ -415,6 +421,25 @@ class ReportTemplateGenerator {
 
 		return $blocks;
 	}//end periodBlocks()
+
+	/**
+	 * The section over the period, holding only the group keys counted in the previous period and not in the period.
+	 *
+	 * @param array{widget: array<string, mixed>, data: array<string, mixed>} $current  The section over the requested period.
+	 * @param array{widget: array<string, mixed>, data: array<string, mixed>} $previous The section over the previous period.
+	 *
+	 * @return array{widget: array<string, mixed>, data: array<string, mixed>}
+	 *
+	 * @spec openspec/changes/report-condition-now-and-missing-keys/specs/rapportage-bi-export/spec.md#requirement-a-grouped-section-can-list-the-keys-missing-from-the-period
+	 */
+	private static function withMissingKeys(array $current, array $previous): array {
+		$current['data']['groups'] = (new ReportSectionPeriods())->missingFromPeriod(
+			current: ($current['data']['groups'] ?? []),
+			previous: ($previous['data']['groups'] ?? [])
+		);
+
+		return $current;
+	}//end withMissingKeys()
 
 	/**
 	 * The report's own payload as the writers read it.

@@ -12,11 +12,11 @@ declare(strict_types=1);
 namespace OCA\OpenRegister\Tests\Unit\Files\Db;
 
 use OCA\OpenRegister\Files\Db\FileChunkSearch;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 
-/**
- * @covers \OCA\OpenRegister\Files\Db\FileChunkSearch
- */
+#[CoversClass(\OCA\OpenRegister\Files\Db\FileChunkSearch::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\AppInfo\ClassAliasMap::class)]
 final class FileChunkSearchFileIdListTest extends TestCase {
 
 	/**

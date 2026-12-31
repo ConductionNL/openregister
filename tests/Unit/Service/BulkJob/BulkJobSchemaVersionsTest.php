@@ -1,21 +1,19 @@
 <?php
 
 /**
- * Unit tests for BulkJobSchemaVersions.
+ * Unit coverage for BulkJobSchemaVersions and BulkJobReversalWindow.
  *
- * SPDX-License-Identifier: EUPL-1.2
- * SPDX-FileCopyrightText: 2026 Conduction B.V.
- *
- * @category Tests
+ * @category Test
  * @package  OCA\OpenRegister\Tests\Unit\Service\BulkJob
  *
- * @author    Conduction Development Team <dev@conduction.nl>
+ * @author    Conduction Development Team <info@conduction.nl>
  * @copyright 2026 Conduction B.V.
  * @license   EUPL-1.2 https://joinup.ec.europa.eu/collection/eupl/eupl-text-eupl-12
  *
- * @version GIT: <git-id>
+ * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
+ * SPDX-License-Identifier: EUPL-1.2
  *
- * @link https://www.OpenRegister.app
+ * @link https://OpenRegister.app
  *
  * @spec openspec/specs/bulk-action-jobs/spec.md
  */
@@ -24,19 +22,28 @@ declare(strict_types=1);
 
 namespace OCA\OpenRegister\Tests\Unit\Service\BulkJob;
 
+
+namespace OCA\OpenRegister\Tests\Unit\Service\BulkJob;
+
+use DateTime;
+use OCA\OpenRegister\BulkAction\BulkActionInterface;
+use OCA\OpenRegister\Db\BulkJob;
 use OCA\OpenRegister\Db\ObjectEntity;
+use OCA\OpenRegister\Exception\BulkJobRefusedException;
+use OCA\OpenRegister\Service\BulkJob\BulkJobReversalWindow;
 use OCA\OpenRegister\Service\BulkJob\BulkJobSchemaVersions;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 
 /**
- * The homogeneity guard reads, counts and names the schema versions of a selection.
+ * Locks the schema version reads, the homogeneity guard and the reversal window.
  */
 #[CoversClass(BulkJobSchemaVersions::class)]
+#[CoversClass(BulkJobReversalWindow::class)]
 final class BulkJobSchemaVersionsTest extends TestCase {
 
 	/**
-	 * An object at a schema version.
+	 * An object with the given schema version.
 	 *
 	 * @param string|null $version The version, or null for none.
 	 *
@@ -52,38 +59,81 @@ final class BulkJobSchemaVersionsTest extends TestCase {
 	}//end objectAt()
 
 	/**
-	 * An object without a schema version, or with an empty one, has none; a versioned one gives its version.
+	 * An action that declares the given guards.
+	 *
+	 * @param array<int, string> $guards The guards.
+	 *
+	 * @return BulkActionInterface The action.
+	 */
+	private function actionWith(array $guards): BulkActionInterface {
+		$action = $this->createMock(BulkActionInterface::class);
+		$action->method('getGuards')->willReturn($guards);
+		$action->method('getId')->willReturn('close');
+
+		return $action;
+	}//end actionWith()
+
+	/**
+	 * An object without a schema version has none; a versioned one gives its version.
 	 *
 	 * @return void
 	 */
 	public function testAnUnversionedObjectHasNoVersion(): void {
 		$versions = new BulkJobSchemaVersions();
 
-		self::assertNull($versions->of(object: self::objectAt(version: null)));
-		self::assertNull($versions->of(object: self::objectAt(version: '')));
-		self::assertSame('1.2.0', $versions->of(object: self::objectAt(version: '1.2.0')));
+		$this->assertNull($versions->versionOf(object: new ObjectEntity()));
+		$this->assertNull($versions->versionOf(object: null));
+		$this->assertSame('1.2.0', $versions->versionOf(object: self::objectAt('1.2.0')));
 	}//end testAnUnversionedObjectHasNoVersion()
 
 	/**
-	 * Objects are counted per version, sorted, with the unversioned ones under their own name.
+	 * A mixed selection is refused with the counts per version.
 	 *
 	 * @return void
 	 */
-	public function testObjectsAreCountedPerVersionInOrder(): void {
-		$counts = (new BulkJobSchemaVersions())->counts(
-			objects: [self::objectAt(version: '2.0.0'), self::objectAt(version: '1.0.0'), self::objectAt(version: null), self::objectAt(version: '1.0.0')]
-		);
+	public function testAMixedSelectionIsRefusedWithTheCountsPerVersion(): void {
+		$objects = ['a' => self::objectAt('2.0.0'), 'b' => self::objectAt('1.0.0'), 'c' => self::objectAt('1.0.0'), 'd' => self::objectAt(null)];
 
-		self::assertSame(['1.0.0' => 2, '2.0.0' => 1, 'unversioned' => 1], $counts);
-	}//end testObjectsAreCountedPerVersionInOrder()
+		try {
+			(new BulkJobSchemaVersions())->assertGuards(action: $this->actionWith([BulkActionInterface::GUARD_HOMOGENEITY]), objects: $objects);
+			$this->fail('The mixed selection was not refused.');
+		} catch (BulkJobRefusedException $exception) {
+			$this->assertStringContainsString('1.0.0 (2), 2.0.0 (1), unversioned (1)', $exception->getMessage());
+		}
+	}//end testAMixedSelectionIsRefusedWithTheCountsPerVersion()
 
 	/**
-	 * The readable list names each version with its count.
+	 * One version, or an action without the guard, passes.
 	 *
 	 * @return void
 	 */
-	public function testTheListNamesEachVersionWithItsCount(): void {
-		self::assertSame('1.0.0 (3), 2.0.0 (1)', (new BulkJobSchemaVersions())->describe(versions: ['1.0.0' => 3, '2.0.0' => 1]));
-		self::assertSame('', (new BulkJobSchemaVersions())->describe(versions: []));
-	}//end testTheListNamesEachVersionWithItsCount()
+	public function testOneVersionOrNoGuardPasses(): void {
+		$versions = new BulkJobSchemaVersions();
+		$same     = [self::objectAt('1.0.0'), self::objectAt('1.0.0')];
+		$mixed    = [self::objectAt('1.0.0'), self::objectAt('2.0.0')];
+
+		$versions->assertGuards(action: $this->actionWith([BulkActionInterface::GUARD_HOMOGENEITY]), objects: $same);
+		$versions->assertGuards(action: $this->actionWith([]), objects: $mixed);
+		$this->addToAssertionCount(1);
+	}//end testOneVersionOrNoGuardPasses()
+
+	/**
+	 * A reversible job gets its deadline from now; a job that is not reversible gets none.
+	 *
+	 * @return void
+	 */
+	public function testAReversibleJobGetsADeadlineFromNow(): void {
+		$job = new BulkJob();
+		BulkJobReversalWindow::stamp(job: $job);
+		$this->assertNull($job->getReversibleUntil());
+
+		$job->setReversalWindow(3600);
+		$before = time();
+		BulkJobReversalWindow::stamp(job: $job);
+
+		$until = $job->getReversibleUntil();
+		$this->assertInstanceOf(DateTime::class, $until);
+		$this->assertGreaterThanOrEqual($before + 3600, $until->getTimestamp());
+		$this->assertLessThanOrEqual(time() + 3600, $until->getTimestamp());
+	}//end testAReversibleJobGetsADeadlineFromNow()
 }//end class

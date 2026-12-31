@@ -46,38 +46,39 @@ use OCA\OpenRegister\Service\Dbal\IntrospectionTools;
 use OCA\OpenRegister\Service\Dbal\SqlTypeMapper;
 use OCA\OpenRegister\Service\ObjectSource\DbalObjectSourceProvider;
 use OCA\OpenRegister\Service\ObjectSource\SourcedTable;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\NullLogger;
 use ReflectionClass;
 
 /**
  * Introspect, read and follow a relation over the permits fixture.
- *
- * @covers \OCA\OpenRegister\Service\Dbal\DatabaseIntrospectionService
- * @covers \OCA\OpenRegister\Service\ObjectSource\DbalObjectSourceProvider
- * @uses   \OCA\OpenRegister\Db\ObjectEntity
- * @uses   \OCA\OpenRegister\Db\Register
- * @uses   \OCA\OpenRegister\Db\RegisterSchema
- * @uses   \OCA\OpenRegister\Db\Schema
- * @uses   \OCA\OpenRegister\Db\Schema\ConfigurationEntryRules
- * @uses   \OCA\OpenRegister\Db\Schema\ConfigurationValidator
- * @uses   \OCA\OpenRegister\Db\Source
- * @uses   \OCA\OpenRegister\Service\Dbal\DbalConnectionFactory
- * @uses   \OCA\OpenRegister\Service\Dbal\IntrospectionTools
- * @uses   \OCA\OpenRegister\Service\Dbal\SourceIntrospection
- * @uses   \OCA\OpenRegister\Service\Dbal\SqlTypeMapper
- * @uses   \OCA\OpenRegister\Service\Dbal\TableForeignKey
- * @uses   \OCA\OpenRegister\Service\Dbal\TableRef
- * @uses   \OCA\OpenRegister\Service\ObjectSource\DbalAggregator
- * @uses   \OCA\OpenRegister\Service\ObjectSource\DbalListClauses
- * @uses   \OCA\OpenRegister\Service\ObjectSource\DbalObjectRef
- * @uses   \OCA\OpenRegister\Service\ObjectSource\DbalStatement
- * @uses   \OCA\OpenRegister\Service\ObjectSource\DbalTarget
- * @uses   \OCA\OpenRegister\Service\ObjectSource\SourcedTable
- * @uses \OCA\OpenRegister\Service\ObjectSource\DbalIdShape
- * @uses \OCA\OpenRegister\Service\ObjectSource\DbalReadGuards
- * @uses \OCA\OpenRegister\AppInfo\ClassAliasMap
  */
+#[CoversClass(\OCA\OpenRegister\Service\Dbal\DatabaseIntrospectionService::class)]
+#[CoversClass(\OCA\OpenRegister\Service\ObjectSource\DbalObjectSourceProvider::class)]
+#[UsesClass(\OCA\OpenRegister\Db\ObjectEntity::class)]
+#[UsesClass(\OCA\OpenRegister\Db\Register::class)]
+#[UsesClass(\OCA\OpenRegister\Db\RegisterSchema::class)]
+#[UsesClass(\OCA\OpenRegister\Db\Schema::class)]
+#[UsesClass(\OCA\OpenRegister\Db\Schema\ConfigurationEntryRules::class)]
+#[UsesClass(\OCA\OpenRegister\Db\Schema\ConfigurationValidator::class)]
+#[UsesClass(\OCA\OpenRegister\Db\Source::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Dbal\DbalConnectionFactory::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Dbal\IntrospectionTools::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Dbal\SourceIntrospection::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Dbal\SqlTypeMapper::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Dbal\TableForeignKey::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Dbal\TableRef::class)]
+#[UsesClass(\OCA\OpenRegister\Service\ObjectSource\DbalAggregator::class)]
+#[UsesClass(\OCA\OpenRegister\Service\ObjectSource\DbalListClauses::class)]
+#[UsesClass(\OCA\OpenRegister\Service\ObjectSource\DbalObjectRef::class)]
+#[UsesClass(\OCA\OpenRegister\Service\ObjectSource\DbalStatement::class)]
+#[UsesClass(\OCA\OpenRegister\Service\ObjectSource\DbalTarget::class)]
+#[UsesClass(\OCA\OpenRegister\Service\ObjectSource\SourcedTable::class)]
+#[UsesClass(\OCA\OpenRegister\Service\ObjectSource\DbalIdShape::class)]
+#[UsesClass(\OCA\OpenRegister\Service\ObjectSource\DbalReadGuards::class)]
+#[UsesClass(\OCA\OpenRegister\AppInfo\ClassAliasMap::class)]
 class VirtualRegisterReadThroughTest extends TestCase {
 
 	/**

@@ -26,16 +26,15 @@ declare(strict_types=1);
 namespace OCA\OpenRegister\Tests\Unit\Service\Lifecycle;
 
 use OCA\OpenRegister\Db\ObjectEntity;
-use OCA\OpenRegister\Exception\InvalidTransitionInputException;
 use OCA\OpenRegister\Service\Lifecycle\GraphMoveCatalogue;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
-use RuntimeException;
 
-/**
- * @covers \OCA\OpenRegister\Service\Lifecycle\GraphMoveCatalogue
- * @uses   \OCA\OpenRegister\Db\ObjectEntity
- * @uses   \OCA\OpenRegister\Exception\InvalidTransitionInputException
- */
+#[CoversClass(\OCA\OpenRegister\Service\Lifecycle\GraphMoveCatalogue::class)]
+#[UsesClass(\OCA\OpenRegister\Db\ObjectEntity::class)]
+#[UsesClass(\OCA\OpenRegister\Exception\InvalidTransitionInputException::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Lifecycle\GraphMoveForms::class)]
 class GraphMoveCatalogueTest extends TestCase {
 
 	/**
@@ -108,70 +107,6 @@ class GraphMoveCatalogueTest extends TestCase {
 		$any = ['form' => ['properties' => ['note']]];
 		self::assertSame(['properties' => ['note'], 'required' => []], $this->catalogue->moveForm(graph: $any, targetFinal: false));
 	}//end testAFinalOnlyFormAppliesOnlyToAFinalMove()
-
-	/**
-	 * A published action carries its form's inputs; without a form it is unchanged.
-	 *
-	 * @return void
-	 */
-	public function testAnActionCarriesItsFormsInputs(): void {
-		$action = ['action' => 'close', 'inputs' => []];
-		self::assertSame($action, $this->catalogue->withForm(action: $action, form: null));
-
-		$form = ['properties' => ['outcome', 'note'], 'required' => ['outcome']];
-		$published = $this->catalogue->withForm(action: $action, form: $form);
-
-		self::assertSame(
-			[['field' => 'outcome', 'required' => true], ['field' => 'note', 'required' => false]],
-			$published['inputs']
-		);
-		self::assertSame($form, $published['form']);
-		self::assertSame('close', $published['action']);
-	}//end testAnActionCarriesItsFormsInputs()
-
-	/**
-	 * Values the form declares, with every required one present, are accepted as given.
-	 *
-	 * @return void
-	 */
-	public function testDeclaredValuesAreAccepted(): void {
-		$form = ['properties' => ['outcome', 'note'], 'required' => ['outcome']];
-		$data = ['outcome' => 'granted', 'note' => ''];
-
-		self::assertSame($data, $this->catalogue->acceptedValues(form: $form, data: $data, action: 'close'));
-		self::assertSame([], $this->catalogue->acceptedValues(form: null, data: [], action: 'close'));
-	}//end testDeclaredValuesAreAccepted()
-
-	/**
-	 * A value the form does not declare is refused and named.
-	 *
-	 * @return void
-	 */
-	public function testAnUndeclaredValueIsRefusedAndNamed(): void {
-		$form = ['properties' => ['outcome'], 'required' => []];
-
-		try {
-			$this->catalogue->acceptedValues(form: $form, data: ['outcome' => 'x', 'secret' => 1, 3 => 'y'], action: 'close');
-			self::fail('An undeclared value was accepted.');
-		} catch (InvalidTransitionInputException $e) {
-			self::assertSame(['secret', '3'], $e->getFields());
-			self::assertSame('Transition "close" does not accept input field(s): "secret", "3".', $e->getMessage());
-		}
-	}//end testAnUndeclaredValueIsRefusedAndNamed()
-
-	/**
-	 * A required value that is absent, null or empty is refused and named.
-	 *
-	 * @return void
-	 */
-	public function testAMissingRequiredValueIsRefusedAndNamed(): void {
-		$form = ['properties' => ['outcome', 'reason', 'note'], 'required' => ['outcome', 'reason', 'note']];
-
-		$this->expectException(RuntimeException::class);
-		$this->expectExceptionMessage('Transition "close" is missing required form value(s): "outcome", "reason", "note".');
-
-		$this->catalogue->acceptedValues(form: $form, data: ['reason' => null, 'note' => ''], action: 'close');
-	}//end testAMissingRequiredValueIsRefusedAndNamed()
 
 	/**
 	 * A side move whose flag is set freezes the graph; an unset flag does not.
@@ -356,18 +291,6 @@ class GraphMoveCatalogueTest extends TestCase {
 	public function testADeclaredRequirementIsKeptUntrimmed(): void {
 		self::assertSame(' reopen-case ', $this->catalogue->reopen(graph: ['reopen' => ['requires' => ' reopen-case ']])['requires']);
 	}//end testADeclaredRequirementIsKeptUntrimmed()
-
-	/**
-	 * Without a form, no value is accepted and an empty post passes.
-	 *
-	 * @return void
-	 */
-	public function testWithoutAFormOnlyAnEmptyPostIsAccepted(): void {
-		self::assertSame([], $this->catalogue->acceptedValues(form: null, data: [], action: 'close'));
-
-		$this->expectException(InvalidTransitionInputException::class);
-		$this->catalogue->acceptedValues(form: null, data: ['why' => 'x'], action: 'close');
-	}//end testWithoutAFormOnlyAnEmptyPostIsAccepted()
 
 	/**
 	 * A sibling object.

@@ -136,17 +136,13 @@ class DocumentStoreObjects {
 	 * @return bool Whether the object changed.
 	 */
 	private function rewriteOne(ObjectEntity $object, array $run): bool {
-		[$register, $schema, $properties] = [$run['register'], $run['schema'], $run['properties']];
-		[$moved, $withoutVersions] = [$run['moved'], $run['withoutVersions']];
 		$old = clone $object;
 
-		$changed = self::moveFolder(object: $object, moved: $moved);
+		$changed = self::moveFolder(object: $object, moved: $run['moved']);
 
 		$data = $object->getObject();
-		$held = $this->map->objectFileIds(object: $data, properties: $properties);
-		$rewritten = $this->map->rewriteObject(object: $data, properties: $properties, moved: $moved);
-		if ($rewritten !== $data) {
-			$object->setObject($rewritten);
+		$held = $this->map->objectFileIds(object: $data, properties: $run['properties']);
+		if ($this->rewriteData(object: $object, data: $data, run: $run) === true) {
 			$changed = true;
 		}
 
@@ -154,15 +150,52 @@ class DocumentStoreObjects {
 			return false;
 		}
 
-		$this->objects->update(entity: $object, register: $register, schema: $schema, oldEntity: $old);
+		$this->store(object: $object, old: $old, run: $run, held: $held);
+		return true;
+	}//end rewriteOne()
+
+	/**
+	 * Point the object's file properties at the moved ids, when any of them moved.
+	 *
+	 * @param ObjectEntity         $object The object.
+	 * @param array<string, mixed> $data   Its data before the rewrite.
+	 * @param array<string, mixed> $run    Its file properties (`properties`) and the moved ids old => new (`moved`).
+	 *
+	 * @psalm-param array{register: Register, schema: Schema, properties: list<string>, moved: array<int, int>, withoutVersions: array<int, int>} $run
+	 *
+	 * @return bool Whether the data changed.
+	 */
+	private function rewriteData(ObjectEntity $object, array $data, array $run): bool {
+		$rewritten = $this->map->rewriteObject(object: $data, properties: $run['properties'], moved: $run['moved']);
+		if ($rewritten === $data) {
+			return false;
+		}
+
+		$object->setObject($rewritten);
+		return true;
+	}//end rewriteData()
+
+	/**
+	 * Store the rewritten object and record the rewrite in its audit trail.
+	 *
+	 * @param ObjectEntity         $object The rewritten object.
+	 * @param ObjectEntity         $old    The object before the rewrite.
+	 * @param array<string, mixed> $run    Its register and schema, and the files copied without versions.
+	 * @param array<string, list<int>> $held   Property => the file ids it held before the rewrite.
+	 *
+	 * @psalm-param array{register: Register, schema: Schema, properties: list<string>, moved: array<int, int>, withoutVersions: array<int, int>} $run
+	 *
+	 * @return void
+	 */
+	private function store(ObjectEntity $object, ObjectEntity $old, array $run, array $held): void {
+		$this->objects->update(entity: $object, register: $run['register'], schema: $run['schema'], oldEntity: $old);
 		$this->auditTrails->createAuditTrail(
 			old: $old,
 			new: $object,
 			action: self::ACTION,
-			cascadeContext: self::context(held: $held, withoutVersions: $withoutVersions)
+			cascadeContext: self::context(held: $held, withoutVersions: $run['withoutVersions'])
 		);
-		return true;
-	}//end rewriteOne()
+	}//end store()
 
 	/**
 	 * Point the object at its folder's new node id, when that folder moved.

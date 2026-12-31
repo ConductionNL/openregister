@@ -128,11 +128,9 @@ class MdtoSupplements {
 	 */
 	private function applyOne(DOMElement $root, array $supplement): void {
 		$name = $supplement['name'];
+		$context = ['element' => $name, 'source' => $supplement['source'], 'uuid' => $supplement['uuid']];
 		if (in_array($name, self::SINGLE, true) === true && $this->hasChild(root: $root, name: $name) === true) {
-			$this->logger->info(
-				'[MdtoSupplements] Kept the record\'s own {element}; the supplement from {source} was not added',
-				['element' => $name, 'source' => $supplement['source'], 'uuid' => $supplement['uuid']]
-			);
+			$this->keepOwn(context: $context);
 			return;
 		}
 
@@ -141,16 +139,40 @@ class MdtoSupplements {
 		$root->insertBefore($element, $this->placement->successor(root: $root, name: $name));
 
 		$errors = $this->schemaCheck->errors(document: $root->ownerDocument);
-		if ($errors === []) {
-			return;
+		if ($errors !== []) {
+			$this->drop(element: $element, context: $context + ['errors' => implode('; ', $errors)]);
 		}
+	}//end applyOne()
 
-		$root->removeChild($element);
+	/**
+	 * Log that the record's own element stays and the supplement was not added.
+	 *
+	 * @param array<string, mixed> $context The element, the supplement's source and the record's uuid.
+	 *
+	 * @return void
+	 */
+	private function keepOwn(array $context): void {
+		$this->logger->info(
+			'[MdtoSupplements] Kept the record\'s own {element}; the supplement from {source} was not added',
+			$context
+		);
+	}//end keepOwn()
+
+	/**
+	 * Take a supplement out of the document again and log why.
+	 *
+	 * @param DOMElement           $element The supplement's element, a child of the informatieobject element.
+	 * @param array<string, mixed> $context The element, the supplement's source, the record's uuid and the validation errors.
+	 *
+	 * @return void
+	 */
+	private function drop(DOMElement $element, array $context): void {
+		$element->parentNode?->removeChild($element);
 		$this->logger->warning(
 			'[MdtoSupplements] Dropped the {element} supplement from {source}: the MDTO document would not validate ({errors})',
-			['element' => $name, 'source' => $supplement['source'], 'uuid' => $supplement['uuid'], 'errors' => implode('; ', $errors)]
+			$context
 		);
-	}//end applyOne()
+	}//end drop()
 
 	/**
 	 * Fill an element with a text or with child elements, recursively.

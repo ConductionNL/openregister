@@ -67,10 +67,11 @@ class ReportStatusHistory {
 	}//end __construct()
 
 	/**
-	 * The section's groups: one total row, or one row per status, `from`, `to` or transition.
+	 * The section's groups: one total row, or one row per status, `from`, `to` or transition,
+	 * ordered and cut as the section asks.
 	 *
 	 * @param ReportSectionSpan    $span    Where the section counts (its source's `statusField` is the field) and over which period.
-	 * @param array<string, mixed> $section The section: `type`, `groupBy`, `metric`, `durationUnit`, `rows`.
+	 * @param array<string, mixed> $section The section: `type`, `groupBy`, `metric`, `durationUnit`, `rows`, and the ordering options.
 	 *
 	 * @return array<int, array<string, mixed>>
 	 *
@@ -86,7 +87,7 @@ class ReportStatusHistory {
 			return [['key' => (string)($section['title'] ?? 'Total'), 'value' => self::measure(durations: ($buckets[''] ?? []), plan: $plan)]];
 		}
 
-		return (new ReportSectionRows())->withListedRows(groups: self::measured(buckets: $buckets, plan: $plan), rows: ($section['rows'] ?? []));
+		return (new ReportSectionRows())->shaped(groups: self::measured(buckets: $buckets, plan: $plan), section: $section);
 	}//end groups()
 
 	/**

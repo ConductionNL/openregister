@@ -260,7 +260,7 @@ class MdtoXmlGeneratorXsdTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/archive/2026-11-30-archival-conformance/tasks.md#task-1.2
+	 * @spec openspec/specs/edepot-transfer/spec.md
 	 */
 	public function testADeclaredPartyIsOneBetrokkene(): void {
 		$base = ['archiefnominatie' => 'bewaren', 'bewaartermijn' => 'P20Y'];
@@ -293,7 +293,7 @@ class MdtoXmlGeneratorXsdTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/archive/2026-11-30-archival-conformance/tasks.md#task-1.3
+	 * @spec openspec/specs/edepot-transfer/spec.md
 	 */
 	public function testAParentAndItsChildrenPointAtEachOther(): void {
 		$parentUuid = '7f0c1f8e-1d2a-4c3b-9e4f-5a6b7c8d9e01';
@@ -344,7 +344,7 @@ class MdtoXmlGeneratorXsdTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/archive/2026-11-30-archival-conformance/tasks.md#task-1.3
+	 * @spec openspec/specs/edepot-transfer/spec.md
 	 */
 	public function testWithoutDeclarationsThereIsNoPartyOrContainment(): void {
 		$objects = $this->createMock(ObjectReaderInterface::class);

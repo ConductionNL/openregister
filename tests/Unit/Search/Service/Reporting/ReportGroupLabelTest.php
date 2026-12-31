@@ -18,11 +18,10 @@ namespace OCA\OpenRegister\Tests\Unit\Search\Service\Reporting;
 // phpcs:disable CustomSniffs.Functions.NamedParameters.RequireNamedParameters -- PHPUnit positional assertions.
 
 use OCA\OpenRegister\Search\Service\Reporting\ReportGroupLabel;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 
-/**
- * @covers \OCA\OpenRegister\Search\Service\Reporting\ReportGroupLabel
- */
+#[CoversClass(\OCA\OpenRegister\Search\Service\Reporting\ReportGroupLabel::class)]
 final class ReportGroupLabelTest extends TestCase {
 
 	public function testAProjectedBucketReadsAsForecast(): void {

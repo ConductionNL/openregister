@@ -20,12 +20,12 @@ declare(strict_types=1);
 namespace OCA\OpenRegister\Tests\Unit\Service\View;
 
 use OCA\OpenRegister\Service\View\ViewAlert;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 
-/**
- * @covers \OCA\OpenRegister\Service\View\ViewAlert
- * @uses \OCA\OpenRegister\Service\View\ViewAlertLine
- */
+#[CoversClass(\OCA\OpenRegister\Service\View\ViewAlert::class)]
+#[UsesClass(\OCA\OpenRegister\Service\View\ViewAlertLine::class)]
 class ViewAlertStoredShapeTest extends TestCase {
 
 	/**

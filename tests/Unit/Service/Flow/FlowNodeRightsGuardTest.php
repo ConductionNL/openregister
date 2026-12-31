@@ -31,17 +31,18 @@ use OCA\OpenRegister\Service\Flow\IFlowNode;
 use OCA\OpenRegister\Service\Flow\IFlowNodeRequiresRight;
 use OCP\IAppConfig;
 use OCP\IUser;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use UnexpectedValueException;
 
 /**
  * The guard's decisions.
- *
- * @covers \OCA\OpenRegister\Service\Flow\FlowNodeRightsGuard
- * @uses   \OCA\OpenRegister\Service\Flow\FlowNodeRightRefused
- * @uses   \OCA\OpenRegister\Service\Flow\FlowDocumentEdit
  */
+#[CoversClass(\OCA\OpenRegister\Service\Flow\FlowNodeRightsGuard::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Flow\FlowNodeRightRefused::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Flow\FlowDocumentEdit::class)]
 final class FlowNodeRightsGuardTest extends TestCase {
 
 	/**

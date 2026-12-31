@@ -34,16 +34,16 @@ use OCA\OpenRegister\Service\Flow\FlowServiceInterface;
 use OCP\AppFramework\Db\DoesNotExistException;
 use OCP\IRequest;
 use OCP\IUser;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 
-/**
- * @covers \OCA\OpenRegister\Controller\FlowProgressController
- * @uses \OCA\OpenRegister\Service\Flow\FlowProgressPeriod
- * @uses \OCA\OpenRegister\Service\Task\TaskTemporalProjection
- * @uses \OCA\OpenRegister\Db\Flow
- * @uses \OCA\OpenRegister\AppInfo\ClassAliasMap
- */
+#[CoversClass(\OCA\OpenRegister\Controller\FlowProgressController::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Flow\FlowProgressPeriod::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Task\TaskTemporalProjection::class)]
+#[UsesClass(\OCA\OpenRegister\Db\Flow::class)]
+#[UsesClass(\OCA\OpenRegister\AppInfo\ClassAliasMap::class)]
 class FlowProgressControllerTest extends TestCase {
 
 	private IRequest&MockObject $request;

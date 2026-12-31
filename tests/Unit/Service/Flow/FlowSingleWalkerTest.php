@@ -22,6 +22,8 @@ use OCA\OpenRegister\Service\Flow\FlowRunStart;
 use OCA\OpenRegister\Service\Flow\FlowSingleWalker;
 use OCA\OpenRegister\Service\Flow\FlowStepDispatcher;
 use OCA\OpenRegister\Service\Flow\FlowWalkParts;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 use RuntimeException;
@@ -31,11 +33,14 @@ use Symfony\Component\Workflow\Workflow;
 /**
  * Walks a flow through FlowSingleWalker without FlowEngine, so the walk is tested on its own.
  *
- * @covers \OCA\OpenRegister\Service\Flow\FlowSingleWalker
- * @covers \OCA\OpenRegister\Service\Flow\FlowWalkParts
  *
  * @spec openspec/specs/flow-engine/spec.md
  */
+#[CoversClass(\OCA\OpenRegister\Service\Flow\FlowSingleWalker::class)]
+#[CoversClass(\OCA\OpenRegister\Service\Flow\FlowWalkParts::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Flow\FlowDefinitionBuilder::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Flow\FlowEngineServices::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Flow\FlowRunStart::class)]
 class FlowSingleWalkerTest extends TestCase {
 
 	/**

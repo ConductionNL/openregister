@@ -24,13 +24,13 @@ use OCA\OpenRegister\Service\ExampleSet\ExampleSetFollowedEntry;
 use OCA\OpenRegister\Service\ExampleSet\ExampleSetRecord;
 use OCA\OpenRegister\Service\ExampleSet\RecordLedger;
 use OCP\IAppConfig;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 
-/**
- * @covers \OCA\OpenRegister\Service\ExampleSet\ExampleSetRecord
- * @uses \OCA\OpenRegister\Service\ExampleSet\ExampleSetFollowedEntry
- * @uses \OCA\OpenRegister\Service\ExampleSet\RecordLedger
- */
+#[CoversClass(\OCA\OpenRegister\Service\ExampleSet\ExampleSetRecord::class)]
+#[UsesClass(\OCA\OpenRegister\Service\ExampleSet\ExampleSetFollowedEntry::class)]
+#[UsesClass(\OCA\OpenRegister\Service\ExampleSet\RecordLedger::class)]
 class ExampleSetRecordHoldTest extends TestCase {
 	/**
 	 * Hold one followed entry, returning the report, the record and how often the record was written.

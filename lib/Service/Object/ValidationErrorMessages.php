@@ -96,9 +96,19 @@ final class ValidationErrorMessages {
 			return $declared;
 		}
 
-		$keyword = $error->keyword();
-		$path    = $this->propertyPath(error: $error);
+		return $this->byKeyword(error: $error, path: $this->propertyPath(error: $error));
+	}//end forError()
 
+	/**
+	 * The built-in message for one error, chosen by its keyword.
+	 *
+	 * @param ValidationError $error The validation error.
+	 * @param string          $path  The dotted path of the failing property.
+	 *
+	 * @return string The message.
+	 */
+	private function byKeyword(ValidationError $error, string $path): string {
+		$keyword = $error->keyword();
 		if (isset(self::table(name: 'simpleMessages')[$keyword]) === true) {
 			return $this->simpleMessage(error: $error, path: $path);
 		}
@@ -111,7 +121,7 @@ final class ValidationErrorMessages {
 			'enum' => $this->enumMessage(error: $error, path: $path),
 			default => $this->otherMessage(error: $error, path: $path),
 		};
-	}//end forError()
+	}//end byKeyword()
 
 	/**
 	 * The dotted path of the failing property, `root` for the document itself.

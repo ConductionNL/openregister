@@ -15,7 +15,7 @@
  *
  * @link https://conduction.nl
  *
- * @spec openspec/changes/archive/2026-10-05-messaging-dispatch-leaf/tasks.md
+ * @spec openspec/specs/integration-message-dispatch/spec.md
  */
 
 declare(strict_types=1);
@@ -27,7 +27,7 @@ use RuntimeException;
 /**
  * Shapes one {@see ExternalIntegrationRouter} call for the connector.
  *
- * @spec openspec/changes/archive/2026-10-05-messaging-dispatch-leaf/tasks.md
+ * @spec openspec/specs/integration-message-dispatch/spec.md
  */
 trait ConnectorRequestTrait {
 	/**
@@ -45,7 +45,7 @@ trait ConnectorRequestTrait {
 	 *
 	 * @return string The endpoint to append to the source location.
 	 *
-	 * @spec openspec/changes/archive/2026-10-05-messaging-dispatch-leaf/tasks.md
+	 * @spec openspec/specs/integration-message-dispatch/spec.md
 	 */
 	private function connectorEndpoint($source, string $path): string {
 		$relative = ltrim($path, '/');
@@ -112,7 +112,7 @@ trait ConnectorRequestTrait {
 	 *
 	 * @return array<string,mixed> Guzzle request options.
 	 *
-	 * @spec openspec/changes/archive/2026-10-05-messaging-dispatch-leaf/tasks.md
+	 * @spec openspec/specs/integration-message-dispatch/spec.md
 	 */
 	private function connectorOptions(array $options): array {
 		if (isset($options['body']) === false || is_array($options['body']) === false) {

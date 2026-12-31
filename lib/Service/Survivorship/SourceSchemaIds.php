@@ -22,7 +22,7 @@
  *
  * @link https://OpenRegister.app
  *
- * @spec openspec/changes/archive/2026-10-05-mdm-reverse-fk-source-resolution/tasks.md#2.1
+ * @spec openspec/specs/mdm-reverse-fk-source-resolution/spec.md
  */
 
 declare(strict_types=1);
@@ -38,7 +38,7 @@ use Throwable;
 /**
  * Source-schema reference to numeric schema id, memoised.
  *
- * @spec openspec/changes/archive/2026-10-05-mdm-reverse-fk-source-resolution/tasks.md#2.1
+ * @spec openspec/specs/mdm-reverse-fk-source-resolution/spec.md
  */
 final class SourceSchemaIds {
 
@@ -61,7 +61,7 @@ final class SourceSchemaIds {
 	 * @param SchemaMapperInterface        $schemaMapper   Schema lookup.
 	 * @param RegisterMapperInterface|null $registerMapper Reads the source register, so a slug resolves inside it; absent, globally.
 	 *
-	 * @spec openspec/changes/archive/2026-10-05-mdm-reverse-fk-source-resolution/tasks.md#2.1
+	 * @spec openspec/specs/mdm-reverse-fk-source-resolution/spec.md
 	 */
 	public function __construct(
 		private readonly SchemaMapperInterface $schemaMapper,
@@ -80,7 +80,7 @@ final class SourceSchemaIds {
 	 *
 	 * @return string Numeric schema id, or '' when unresolved.
 	 *
-	 * @spec openspec/changes/archive/2026-10-05-mdm-reverse-fk-source-resolution/tasks.md#2.1
+	 * @spec openspec/specs/mdm-reverse-fk-source-resolution/spec.md
 	 */
 	public function resolve(string $ref, string $register = ''): string {
 		if ($ref === '') {
@@ -91,12 +91,9 @@ final class SourceSchemaIds {
 			return $ref;
 		}
 
-		$key = self::cacheKey(ref: $ref, register: $register);
-		if (array_key_exists($key, self::$schemaIdCache) === true) {
-			return self::$schemaIdCache[$key];
-		}
+		$cached = self::$schemaIdCache[self::cacheKey(ref: $ref, register: $register)] ?? null;
 
-		return $this->lookupSchemaId(ref: $ref, register: $register);
+		return $cached ?? $this->lookupSchemaId(ref: $ref, register: $register);
 	}//end resolve()
 
 	/**
@@ -107,7 +104,7 @@ final class SourceSchemaIds {
 	 *
 	 * @return string Numeric schema id, or '' when the lookup throws.
 	 *
-	 * @spec openspec/changes/archive/2026-10-05-mdm-reverse-fk-source-resolution/tasks.md#2.1
+	 * @spec openspec/specs/mdm-reverse-fk-source-resolution/spec.md
 	 */
 	private function lookupSchemaId(string $ref, string $register = ''): string {
 		try {

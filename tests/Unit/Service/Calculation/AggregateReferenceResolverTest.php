@@ -32,7 +32,7 @@ use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 
 /**
- * @spec openspec/changes/calc-engine-aggregate-reference/tasks.md#task-5
+ * @spec openspec/specs/computed-fields/spec.md
  */
 class AggregateReferenceResolverTest extends TestCase {
 	/** @var AdhocAggregationInterface&MockObject */

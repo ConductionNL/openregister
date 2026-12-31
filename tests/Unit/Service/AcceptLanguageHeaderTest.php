@@ -26,17 +26,18 @@ namespace OCA\OpenRegister\Tests\Unit\Service;
 use OCA\OpenRegister\Service\AcceptLanguageHeader;
 use OCA\OpenRegister\Service\LanguageService;
 use OCA\OpenRegister\Service\Schemas\PropertyTitles;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 use ReflectionClass;
 
 /**
- * @covers \OCA\OpenRegister\Service\AcceptLanguageHeader
- * @uses   \OCA\OpenRegister\Service\LanguageService
- * @uses   \OCA\OpenRegister\Service\Schemas\PropertyTitles
- *
  * @spec openspec/specs/register-i18n/spec.md#the-api-must-support-language-negotiation-via-accept-language-header
  */
+#[CoversClass(\OCA\OpenRegister\Service\AcceptLanguageHeader::class)]
+#[UsesClass(\OCA\OpenRegister\Service\LanguageService::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Schemas\PropertyTitles::class)]
 final class AcceptLanguageHeaderTest extends TestCase {
 
 	/**

@@ -24,11 +24,10 @@ namespace OCA\OpenRegister\Tests\Unit\Service\Flow\Timer;
 
 use DateTimeImmutable;
 use OCA\OpenRegister\Service\Flow\Timer\WalkCollector;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 
-/**
- * @covers \OCA\OpenRegister\Service\Flow\Timer\WalkCollector
- */
+#[CoversClass(\OCA\OpenRegister\Service\Flow\Timer\WalkCollector::class)]
 class WalkCollectorTest extends TestCase {
 
 	/**

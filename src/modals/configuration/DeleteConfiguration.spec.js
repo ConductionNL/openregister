@@ -1,4 +1,4 @@
-/**
+/*!
  * The delete-configuration dialog: when it shows, what it names, and what
  * confirming and cancelling do to the store and its own state.
  *
@@ -6,6 +6,7 @@
  * @license EUPL-1.2
  * @copyright 2026 Conduction B.V.
  */
+
 import { mount } from '@vue/test-utils'
 import DeleteConfiguration from './DeleteConfiguration.vue'
 

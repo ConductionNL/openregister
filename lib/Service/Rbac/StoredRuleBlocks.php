@@ -91,19 +91,31 @@ class StoredRuleBlocks {
 		$blocks = [];
 
 		foreach ($save->schema->getProperties() as $property => $config) {
-			if (is_array($config) === false || is_array(($config['authorization'] ?? null)) === false) {
-				continue;
+			if (is_array($config) === true && is_array(($config['authorization'] ?? null)) === true) {
+				$blocks[] = self::propertyBlock(authorization: $config['authorization'], property: $property, name: $name, storedProperties: $storedProperties);
 			}
-
-			$blocks[] = [
-				'authorization' => $config['authorization'],
-				'context'       => sprintf('property "%s" of %s', (string)$property, $name),
-				'stored'        => self::heldBlock(storedProperties: $storedProperties, property: $property),
-			];
 		}
 
 		return $blocks;
 	}//end propertyBlocks()
+
+	/**
+	 * One property's authorization block with its context and what is stored for it.
+	 *
+	 * @param array                    $authorization    The property's authorization block.
+	 * @param int|string               $property         The property.
+	 * @param string                   $name             How a message names the schema.
+	 * @param array<int|string, mixed> $storedProperties The stored schema's properties.
+	 *
+	 * @return array{authorization: array, context: string, stored: array|null} The block.
+	 */
+	private static function propertyBlock(array $authorization, int|string $property, string $name, array $storedProperties): array {
+		return [
+			'authorization' => $authorization,
+			'context'       => sprintf('property "%s" of %s', (string)$property, $name),
+			'stored'        => self::heldBlock(storedProperties: $storedProperties, property: $property),
+		];
+	}//end propertyBlock()
 
 	/**
 	 * The authorization block stored for one property, or null when none is stored.

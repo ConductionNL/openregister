@@ -49,19 +49,20 @@ use OCP\AppFramework\Http;
 use OCP\IRequest;
 use OCP\IUser;
 use OCP\IUserSession;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 
 /**
  * Authorization and HTTP translation for /api/flow-tasks/{uuid}/events.
- *
- * @covers \OCA\OpenRegister\Controller\TaskEventsController
- * @uses \OCA\OpenRegister\Controller\Support\TaskEventsControllerServices
- * @uses \OCA\OpenRegister\Db\Task
- * @uses \OCA\OpenRegister\Controller\Support\TaskLeafGuard
- * @uses \OCA\OpenRegister\Kernel\Contracts\ObjectRef
- * @uses \OCA\OpenRegister\Db\CalendarLink
  */
+#[CoversClass(\OCA\OpenRegister\Controller\TaskEventsController::class)]
+#[UsesClass(\OCA\OpenRegister\Controller\Support\TaskEventsControllerServices::class)]
+#[UsesClass(\OCA\OpenRegister\Db\Task::class)]
+#[UsesClass(\OCA\OpenRegister\Controller\Support\TaskLeafGuard::class)]
+#[UsesClass(\OCA\OpenRegister\Kernel\Contracts\ObjectRef::class)]
+#[UsesClass(\OCA\OpenRegister\Db\CalendarLink::class)]
 class TaskEventsControllerTest extends TestCase {
 
 	/**

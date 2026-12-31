@@ -48,6 +48,8 @@ use OCA\OpenRegister\Service\Object\TranslationHandler;
 use OCA\OpenRegister\Service\OrganisationService;
 use OCP\IDBConnection;
 use OCP\IUserSession;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use ReflectionMethod;
 use RuntimeException;
@@ -57,25 +59,24 @@ use RuntimeException;
  * pins its edge: skipped group fields, unparsable date-looking strings, the
  * empty reducer, boolean spellings, the MySQL bucket expressions per gap,
  * date binding, and the two guard exceptions of joins and cross-schema runs.
- *
- * @covers \OCA\OpenRegister\Service\Aggregation\AggregationRunner
- * @uses   \OCA\OpenRegister\Service\Aggregation\AggregationSources
- * @uses   \OCA\OpenRegister\Service\Aggregation\AggregationAccess
- * @uses   \OCA\OpenRegister\Service\Aggregation\AggregationCaller
- * @uses   \OCA\OpenRegister\Service\Aggregation\AggregationPresentation
- * @uses   \OCA\OpenRegister\Service\Aggregation\NamedAggregationRun
- * @uses   \OCA\OpenRegister\Db\SchemaCatalog
- * @uses   \OCA\OpenRegister\Search\Service\Search\PlaceholderResolver
- * @uses   \OCA\OpenRegister\Search\Service\Aggregation\AggregationQuery
- * @uses   \OCA\OpenRegister\Search\Service\Aggregation\AggregationQueryShape
- * @uses   \OCA\OpenRegister\Service\Aggregation\MetricExpressionEvaluator
- * @uses   \OCA\OpenRegister\Service\RegisterScopedSchemaResolver
- * @uses   \OCA\OpenRegister\Db\MagicMapper\StatisticsScope
- * @uses   \OCA\OpenRegister\Kernel\Contracts\ListQuery
- * @uses   \OCA\OpenRegister\Kernel\Contracts\Value\MagicMappingOptions
- * @uses   \OCA\OpenRegister\Service\Object\PermissionCheckOptions
- * @uses \OCA\OpenRegister\AppInfo\ClassAliasMap
  */
+#[CoversClass(\OCA\OpenRegister\Service\Aggregation\AggregationRunner::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Aggregation\AggregationSources::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Aggregation\AggregationAccess::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Aggregation\AggregationCaller::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Aggregation\AggregationPresentation::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Aggregation\NamedAggregationRun::class)]
+#[UsesClass(\OCA\OpenRegister\Db\SchemaCatalog::class)]
+#[UsesClass(\OCA\OpenRegister\Search\Service\Search\PlaceholderResolver::class)]
+#[UsesClass(\OCA\OpenRegister\Search\Service\Aggregation\AggregationQuery::class)]
+#[UsesClass(\OCA\OpenRegister\Search\Service\Aggregation\AggregationQueryShape::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Aggregation\MetricExpressionEvaluator::class)]
+#[UsesClass(\OCA\OpenRegister\Service\RegisterScopedSchemaResolver::class)]
+#[UsesClass(\OCA\OpenRegister\Db\MagicMapper\StatisticsScope::class)]
+#[UsesClass(\OCA\OpenRegister\Kernel\Contracts\ListQuery::class)]
+#[UsesClass(\OCA\OpenRegister\Kernel\Contracts\Value\MagicMappingOptions::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Object\PermissionCheckOptions::class)]
+#[UsesClass(\OCA\OpenRegister\AppInfo\ClassAliasMap::class)]
 class AggregationRunnerPrivateTailsTest extends TestCase {
 
 	public function testGroupFieldsSkipEmptyNonStringAndRepeatedEntries(): void {

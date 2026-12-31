@@ -1,11 +1,10 @@
 <?php
 
 /**
- * OpenRegister Bulk Job Schema Versions
+ * OpenRegister bulk job schema versions
  *
- * The schema versions of a bulk job's selection: the version each object
- * records, the count per version, and a readable list of them for the
- * homogeneity guard's refusal.
+ * Reads the schema version of the objects a bulk job selected and refuses a
+ * selection that spans more than one version when the action asks for it.
  *
  * SPDX-License-Identifier: EUPL-1.2
  * SPDX-FileCopyrightText: 2026 Conduction B.V.
@@ -19,34 +18,101 @@
  *
  * @version GIT: <git-id>
  *
- * @link https://www.OpenRegister.app
- *
- * @spec openspec/specs/bulk-action-jobs/spec.md
+ * @link https://OpenRegister.app
  */
 
 declare(strict_types=1);
 
 namespace OCA\OpenRegister\Service\BulkJob;
 
+use OCA\OpenRegister\BulkAction\BulkActionInterface;
 use OCA\OpenRegister\Db\ObjectEntity;
+use OCA\OpenRegister\Exception\BulkJobRefusedException;
 
 /**
- * Reads and counts the schema versions of a selection.
+ * The schema versions of a bulk job's selection.
  *
  * @spec openspec/specs/bulk-action-jobs/spec.md
  */
 final class BulkJobSchemaVersions {
 
 	/**
-	 * The schema version an object carries, if it records one.
+	 * Refuse a selection that spans more than one schema version.
 	 *
-	 * @param ObjectEntity $object The object.
+	 * @param BulkActionInterface $action The action, which declares its guards.
+	 * @param array<string, ObjectEntity> $objects The hydrated selection.
 	 *
-	 * @return string|null The schema version.
+	 * @return void
+	 *
+	 * @throws BulkJobRefusedException When the guard refuses the selection.
 	 *
 	 * @spec openspec/specs/bulk-action-jobs/spec.md
 	 */
-	public function of(ObjectEntity $object): ?string {
+	public function assertGuards(BulkActionInterface $action, array $objects): void {
+		if (in_array(BulkActionInterface::GUARD_HOMOGENEITY, $action->getGuards(), true) === false) {
+			return;
+		}
+
+		$versions = $this->versionCounts(objects: $objects);
+		if (count($versions) < 2) {
+			return;
+		}
+
+		throw new BulkJobRefusedException(
+			message: 'The action '.$action->getId().' refuses a selection spanning more than one schema version. '
+				.'This selection holds '.$this->describeVersions(versions: $versions).'.',
+			reason: 'homogeneity',
+			details: ['versions' => $versions]
+		);
+	}//end assertGuards()
+
+	/**
+	 * Count the objects per schema version, sorted by version.
+	 *
+	 * @param ObjectEntity[] $objects The resolved selection
+	 *
+	 * @return array<string, int> Object count keyed by version ('unversioned' for none)
+	 */
+	private function versionCounts(array $objects): array {
+		$versions = [];
+		foreach ($objects as $object) {
+			$version = ($this->versionOf(object: $object) ?? 'unversioned');
+			$versions[$version] = (($versions[$version] ?? 0) + 1);
+		}
+
+		ksort($versions);
+
+		return $versions;
+	}//end versionCounts()
+
+	/**
+	 * Name each version with its count, e.g. "1.0.0 (3), 2.0.0 (1)".
+	 *
+	 * @param array<string, int> $versions Object count keyed by version
+	 *
+	 * @return string The readable list
+	 */
+	private function describeVersions(array $versions): string {
+		$named = [];
+		foreach ($versions as $version => $count) {
+			$named[] = $version.' ('.$count.')';
+		}
+
+		return implode(', ', $named);
+	}//end describeVersions()
+
+	/**
+	 * The schema version an object carries, if it records one.
+	 *
+	 * @param ObjectEntity|null $object The object, or null when it is unreadable.
+	 *
+	 * @return string|null The schema version, null for no object or none recorded.
+	 */
+	public function versionOf(ObjectEntity|null $object): ?string {
+		if ($object === null) {
+			return null;
+		}
+
 		// The getter resolves through Entity::__call, and the @method
 		// annotation on ObjectEntity is what makes it visible to static
 		// analysis. Reading the version off jsonSerialize() does NOT work:
@@ -59,44 +125,5 @@ final class BulkJobSchemaVersions {
 		}
 
 		return $version;
-	}//end of()
-
-	/**
-	 * Count the objects per schema version, sorted by version.
-	 *
-	 * @param ObjectEntity[] $objects The resolved selection
-	 *
-	 * @return array<string, int> Object count keyed by version ('unversioned' for none)
-	 *
-	 * @spec openspec/specs/bulk-action-jobs/spec.md
-	 */
-	public function counts(array $objects): array {
-		$versions = [];
-		foreach ($objects as $object) {
-			$version = ($this->of(object: $object) ?? 'unversioned');
-			$versions[$version] = (($versions[$version] ?? 0) + 1);
-		}
-
-		ksort($versions);
-
-		return $versions;
-	}//end counts()
-
-	/**
-	 * Name each version with its count, e.g. "1.0.0 (3), 2.0.0 (1)".
-	 *
-	 * @param array<string, int> $versions Object count keyed by version
-	 *
-	 * @return string The readable list
-	 *
-	 * @spec openspec/specs/bulk-action-jobs/spec.md
-	 */
-	public function describe(array $versions): string {
-		$named = [];
-		foreach ($versions as $version => $count) {
-			$named[] = $version.' ('.$count.')';
-		}
-
-		return implode(', ', $named);
-	}//end describe()
+	}//end versionOf()
 }//end class
