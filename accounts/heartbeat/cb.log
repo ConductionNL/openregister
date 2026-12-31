@@ -1950,3 +1950,5 @@ pat-check cb as=clydebarcode-conduction expected=clydebarcode-conduction pat=pre
 2026-12-31T05:13:14Z cb-6 start
 pat-check cb as=clydebarcode-conduction expected=clydebarcode-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
 2026-12-31T05:19:48Z cb-7 start pat-check cb as=clydebarcode-conduction expected=clydebarcode-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+2026-12-31T05:57:03Z cb-7 end ConductionNL/shillinq#5107 four coverage slices up (#5318 #5319 #5320 #5321); fixed red PHPUnit again on openregister#22860 (40c430f3); reviews approved shillinq#5308, thematiq#4504, opencatalogi#4207, hermiq#3203, hermiq#3204
+- 2026-12-31T05:57:03Z cb-7 run-end 37m reason:other: 45-minute budget nearly used, queue items left were held by other workers stories:ConductionNL/shillinq#5107,ConductionNL/openregister#22860
