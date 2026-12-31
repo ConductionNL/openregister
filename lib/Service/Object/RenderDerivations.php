@@ -23,6 +23,7 @@ declare(strict_types=1);
 namespace OCA\OpenRegister\Service\Object;
 
 use OCA\OpenRegister\Kernel\Contracts\Core\ExpressionEvaluatorInterface;
+use OCA\OpenRegister\Kernel\Contracts\Core\TemporalValuesInterface;
 use OCA\OpenRegister\Service\Object\SaveObject\ComputedFieldHandler;
 use OCA\OpenRegister\Service\UrnService;
 
@@ -39,14 +40,17 @@ final class RenderDerivations {
 	 * @param ExpressionEvaluatorInterface       $calculationEvaluator Evaluates derived properties.
 	 * @param LinkedEntityEnricher               $linkedEntityEnricher Enriches linked entity metadata.
 	 * @param UrnService                         $urnService           Resolves register, schema and object URNs.
+	 * @param TemporalValuesInterface|null       $temporalValues       Today's values of temporal calculations; none skips them.
 	 *
 	 * @spec openspec/archive/retrofit-object-lifecycle-2026-04-28/tasks.md
+	 * @spec openspec/changes/temporal-values-without-sweep/specs/computed-fields/spec.md#requirement-a-temporal-value-is-derived-when-the-object-is-read
 	 */
 	public function __construct(
 		public readonly ComputedFieldHandler $computedFieldHandler,
 		public readonly ExpressionEvaluatorInterface $calculationEvaluator,
 		public readonly LinkedEntityEnricher $linkedEntityEnricher,
 		public readonly UrnService $urnService,
+		public readonly ?TemporalValuesInterface $temporalValues = null,
 	) {
 	}//end __construct()
 }//end class
