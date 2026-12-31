@@ -288,17 +288,7 @@ class MessageDispatchProvider extends AbstractIntegrationProvider implements Mes
 	 */
 	#[\Override]
 	public function configurationOf(string $source): array {
-		$result = $this->sendThrough(
-			source: trim($source),
-			send: function (): array {
-				try {
-					return ['configuration' => $this->router->sourceConfiguration(provider: $this)];
-				} catch (ProviderUnavailableException $e) {
-					return [];
-				}
-			}
-		);
-
+		$result        = $this->sendThrough(source: trim($source), send: $this->routedConfiguration(...));
 		$configuration = ($result['configuration'] ?? []);
 		if (is_array($configuration) === false) {
 			return [];
@@ -306,6 +296,19 @@ class MessageDispatchProvider extends AbstractIntegrationProvider implements Mes
 
 		return $configuration;
 	}//end configurationOf()
+
+	/**
+	 * The configuration of the source the router is pinned to, or nothing when it cannot be reached.
+	 *
+	 * @return array{configuration?: array<string, mixed>} The configuration under `configuration`, or an empty array.
+	 */
+	private function routedConfiguration(): array {
+		try {
+			return ['configuration' => $this->router->sourceConfiguration(provider: $this)];
+		} catch (ProviderUnavailableException $e) {
+			return [];
+		}
+	}//end routedConfiguration()
 
 	/**
 	 * Make one call through an allowed messaging source; refuse any other source.

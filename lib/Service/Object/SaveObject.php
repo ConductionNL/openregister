@@ -2131,32 +2131,78 @@ class SaveObject implements SaveObjectInterface {
 	 */
 	#[\Override]
 	public function saveObject(array $data, ObjectSaveOptions $options, ObjectSaveGuards $guards = new ObjectSaveGuards()): ObjectEntity {
+		$schema = self::schemaToSaveAgainst(options: $options);
+
+		// Extract UUID and @self metadata from data, then put the uploaded files in.
+		[$uuid, $selfData, $data] = $this->splitOwnIdentity(data: $data, schema: $schema, uuid: $options->uuid);
+
+		$call = $this->newSaveCall(options: $options, guards: $guards);
+		$call->data = $this->injectUploadedFiles(data: $data, uploadedFiles: $options->uploadedFiles);
+		$call->selfData = $selfData;
+		$call->uuid = $uuid;
+		$this->settleSaveCall(call: $call, options: $options);
+
+		return $this->saveInNestedTransaction(call: $call);
+	}//end saveObject()
+
+	/**
+	 * The schema a save validates against; a save without one is refused.
+	 *
+	 * @param ObjectSaveOptions $options The save options.
+	 *
+	 * @return Schema|int|string The schema, or its id or slug.
+	 *
+	 * @throws InvalidArgumentException When the save names no schema.
+	 *
+	 * @spec openspec/archive/retrofit-object-lifecycle-2026-04-28/tasks.md
+	 */
+	private static function schemaToSaveAgainst(ObjectSaveOptions $options): Schema|int|string {
 		$schema = $options->target->schema;
 		if ($schema === null) {
 			throw new InvalidArgumentException('An object save names the schema it validates against');
 		}
 
-		// Extract UUID and @self metadata from data, then put the uploaded files in.
-		[$uuid, $selfData, $data] = $this->splitOwnIdentity(data: $data, schema: $schema, uuid: $options->uuid);
-		$data = $this->injectUploadedFiles(data: $data, uploadedFiles: $options->uploadedFiles);
+		return $schema;
+	}//end schemaToSaveAgainst()
 
+	/**
+	 * A save call carrying the save's flags and the row the caller already found.
+	 *
+	 * @param ObjectSaveOptions $options The save options: actor and policy.
+	 * @param ObjectSaveGuards  $guards  The guards: RBAC, multitenancy, persist and the stored row.
+	 *
+	 * @return ObjectSaveCall The call, without its data yet.
+	 *
+	 * @spec openspec/archive/retrofit-object-lifecycle-2026-04-28/tasks.md
+	 */
+	private function newSaveCall(ObjectSaveOptions $options, ObjectSaveGuards $guards): ObjectSaveCall {
 		$call = new ObjectSaveCall();
 		$call->flags = $this->saveFlags(options: $options, guards: $guards);
-		$call->data = $data;
-		$call->selfData = $selfData;
-		$call->uuid = $uuid;
 		$call->stored = $guards->stored;
+
+		return $call;
+	}//end newSaveCall()
+
+	/**
+	 * Read what the body asks of the save, then resolve its schema and register to entities.
+	 *
+	 * @param ObjectSaveCall    $call    The save call, with its data.
+	 * @param ObjectSaveOptions $options The save options: the target schema and register.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/archive/retrofit-object-lifecycle-2026-04-28/tasks.md
+	 */
+	private function settleSaveCall(ObjectSaveCall $call, ObjectSaveOptions $options): void {
 		$this->takeDedupOverrideFromBody(call: $call);
 		$this->readClientCauseAttempt(call: $call);
 
 		// Resolve schema and register to entity objects.
 		[$call->schema, $call->schemaId, $call->register, $call->registerId] = $this->resolveSchemaAndRegister(
-			schema: $schema,
+			schema: self::schemaToSaveAgainst(options: $options),
 			register: $options->target->register
 		);
-
-		return $this->saveInNestedTransaction(call: $call);
-	}//end saveObject()
+	}//end settleSaveCall()
 
 	/**
 	 * The flags of one save, read from its options and guards.
@@ -3398,20 +3444,23 @@ class SaveObject implements SaveObjectInterface {
 		}
 
 		$call->storedRow = (self::knownStoredObject(call: $call) ?? $this->lookUpStoredObject(call: $call));
+
 		return $call->storedRow;
 	}//end findStoredObject()
 
 	/**
-	 * Look the save call's object up in the mapper, past RBAC and multitenancy; a miss is kept on the call.
+	 * Look up the stored object the save call's uuid names, remembering a miss on the call.
 	 *
 	 * RBAC and multitenancy are always off for this internal lookup, to avoid
-	 * permission errors when validating an existing object.
+	 * permission errors when validating existing objects.
 	 *
 	 * @param ObjectSaveCall $call The save call: the object UUID, register and schema.
 	 *
 	 * @return ObjectEntity The stored object.
 	 *
 	 * @throws DoesNotExistException When no object matches.
+	 *
+	 * @spec openspec/archive/retrofit-object-lifecycle-2026-04-28/tasks.md
 	 */
 	private function lookUpStoredObject(ObjectSaveCall $call): ObjectEntity {
 		try {
@@ -3445,28 +3494,48 @@ class SaveObject implements SaveObjectInterface {
 	 */
 	private static function knownStoredObject(ObjectSaveCall $call): ?ObjectEntity {
 		$stored = $call->stored;
-		if ($stored === null || $call->uuid === null) {
-			return null;
-		}
-
-		if (strcasecmp((string) $stored->getUuid(), $call->uuid) !== 0) {
-			return null;
-		}
-
-		if ($call->register !== null && (string) $stored->getRegister() !== (string) $call->register->getId()) {
-			return null;
-		}
-
-		if ($call->schema !== null && (string) $stored->getSchema() !== (string) $call->schema->getId()) {
-			return null;
-		}
-
-		if (empty($stored->getDeleted()) === false) {
+		if ($stored === null || $call->uuid === null || self::isLiveRowOfCall(call: $call, stored: $stored) === false) {
 			return null;
 		}
 
 		return clone $stored;
 	}//end knownStoredObject()
+
+	/**
+	 * Whether a row is the live row of the save call's uuid.
+	 *
+	 * @param ObjectSaveCall $call   The save call: the uuid, register and schema.
+	 * @param ObjectEntity   $stored The row the caller found.
+	 *
+	 * @return bool True when the uuid matches, the row is not deleted and it lies in the call's register and schema.
+	 *
+	 * @spec exclude Performance only: the same row the lookup would return, without a second query.
+	 */
+	private static function isLiveRowOfCall(ObjectSaveCall $call, ObjectEntity $stored): bool {
+		if (strcasecmp((string) $stored->getUuid(), (string) $call->uuid) !== 0 || empty($stored->getDeleted()) === false) {
+			return false;
+		}
+
+		return self::rowInCallScope(call: $call, stored: $stored);
+	}//end isLiveRowOfCall()
+
+	/**
+	 * Whether a row lies in the register and schema of the save call, where those are set.
+	 *
+	 * @param ObjectSaveCall $call   The save call: the register and schema.
+	 * @param ObjectEntity   $stored The row the caller found.
+	 *
+	 * @return bool True when neither the call's register nor its schema rules the row out.
+	 *
+	 * @spec exclude Performance only: the same row the lookup would return, without a second query.
+	 */
+	private static function rowInCallScope(ObjectSaveCall $call, ObjectEntity $stored): bool {
+		if ($call->register !== null && (string) $stored->getRegister() !== (string) $call->register->getId()) {
+			return false;
+		}
+
+		return ($call->schema === null || (string) $stored->getSchema() === (string) $call->schema->getId());
+	}//end rowInCallScope()
 
 	/**
 	 * Refuse a write to an object another user or run holds the lock on.
