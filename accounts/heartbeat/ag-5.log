@@ -302,3 +302,5 @@ pat-check ag as=algorithm-conduction expected=algorithm-conduction pat=present s
 - 2026-12-30T19:35:27Z ag-5 end ConductionNL/openregister#22419 PR #22701 quiet-hours not an alarm; reviews: learniq#4392 FIXED, decidiq#3597 FIXED, 9 approvals
 - 2026-12-30T19:35:27Z ag-5 run-end 43m reason:other: ladder worked to the 45 minute mark; review queue emptied except conflicts held by siblings stories:ConductionNL/openregister#22419
 2026-12-31T04:50:17Z ag-5 start pat-check ag as=algorithm-conduction expected=algorithm-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+2026-12-31T05:28:23Z ag-5 end ConductionNL/shillinq#5110 PR 5304 (lease-disclosures slice); reviews: stackiq#3704,#3705,#3707, hermiq#3186,#3191,#3195, shillinq#5302,#5307, openregister#22964,#22965 approved; openregister#22279 PR 22963
+- 2026-12-31T05:28:23Z ag-5 run-end 40m reason:other: review queue emptied after 10 approvals and two coverage slices; further slices in the stories I tried were stale or not built, recorded on the stories stories:ConductionNL/shillinq#5110,ConductionNL/shillinq#5112,ConductionNL/openregister#22279
