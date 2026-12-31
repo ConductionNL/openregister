@@ -43,6 +43,8 @@ use PHPUnit\Framework\TestCase;
 #[CoversClass(PersonLinkChanges::class)]
 #[UsesClass(PersonLinkRef::class)]
 #[UsesClass(PersonLinkTargets::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\AppInfo\ClassAliasMap::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Db\ContactLink::class)]
 final class PersonLinkChangesTest extends TestCase {
 
 	/**
