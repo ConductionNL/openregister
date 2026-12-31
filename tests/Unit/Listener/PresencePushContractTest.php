@@ -22,13 +22,14 @@ namespace OCA\OpenRegister\Tests\Unit\Listener;
 
 use OCA\OpenRegister\Kernel\Contracts\Core\PresencePushInterface;
 use OCA\OpenRegister\Listener\NotifyPushListener;
+use PHPUnit\Framework\Attributes\CoversNothing;
 use PHPUnit\Framework\TestCase;
 use ReflectionClass;
 
 /**
- * @coversNothing
- * @uses \OCA\OpenRegister\AppInfo\ClassAliasMap
+ * The presence push contract sits in the Core contracts under both names.
  */
+#[CoversNothing]
 class PresencePushContractTest extends TestCase {
 
 	/**
