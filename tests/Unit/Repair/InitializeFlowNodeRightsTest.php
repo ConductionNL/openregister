@@ -23,7 +23,7 @@ declare(strict_types=1);
 namespace OCA\OpenRegister\Tests\Unit\Repair;
 
 use OCA\OpenRegister\Repair\InitializeFlowNodeRights;
-use OCA\OpenRegister\Service\Flow\FlowNodeRightsGuardInterface;
+use OCA\OpenRegister\Kernel\Contracts\Processes\FlowNodeRightsGuardInterface;
 use OCA\OpenRegister\Service\OpenRegisterActionAuthService;
 use OCP\IAppConfig;
 use OCP\IGroupManager;
