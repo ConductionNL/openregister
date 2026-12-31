@@ -99,13 +99,13 @@ class OpenProjectLinkService implements OpenProjectLinkServiceInterface {
 	 * @param OpenProjectLinkMapperInterface $openProjectLinkMapper Persistence for link rows.
 	 * @param OpenProjectProvider $provider Provider exposing the external dispatch.
 	 * @param ExternalIntegrationRouterInterface $router External-call router (OpenConnector).
-	 * @param LinkServiceRuntime $runtime Whether the app is enabled, the current user, and the logger.
+	 * @param LinkServiceRuntimeInterface $runtime Whether the app is enabled, the current user, and the logger.
 	 */
 	public function __construct(
 		private readonly OpenProjectLinkMapperInterface $openProjectLinkMapper,
 		private readonly OpenProjectProvider $provider,
 		private readonly ExternalIntegrationRouterInterface $router,
-		private readonly LinkServiceRuntime $runtime,
+		private readonly LinkServiceRuntimeInterface $runtime,
 	) {
 	}//end __construct()
 

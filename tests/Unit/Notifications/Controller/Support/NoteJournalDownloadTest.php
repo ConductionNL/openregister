@@ -199,7 +199,7 @@ class NoteJournalDownloadTest extends TestCase {
 		$export = $this->createMock(TablePdfRendererInterface::class);
 		$export->method('isPdfAvailable')->willReturn(true);
 		$export->expects($this->once())->method('renderRowsToPdf')
-			->with('Journal: Dossier', $this->isType('array'), $this->callback(static fn (array $rows): bool => count($rows) === 1))
+			->with('Journal: Dossier', $this->isArray(), $this->callback(static fn (array $rows): bool => count($rows) === 1))
 			->willReturn('%PDF-1.7');
 		$response = $this->download($export)->of($this->object('Dossier'), 'pdf');
 		$this->assertInstanceOf(DataDownloadResponse::class, $response);

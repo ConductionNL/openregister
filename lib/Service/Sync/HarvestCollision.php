@@ -27,7 +27,7 @@ use OCA\OpenRegister\Db\Source;
 /**
  * Where a harvested item collided: the source it came from and the local object it collided with.
  *
- * @spec openspec/changes/app-harvest-fetchers-and-flow-node/specs/data-sync-harvesting/spec.md#requirement-a-collision-follows-the-sources-strategy-or-a-decision-table-req-haf-007
+ * @spec openspec/specs/data-sync-harvesting/spec.md#requirement-a-collision-follows-the-sources-strategy-or-a-decision-table-req-haf-007
  */
 final readonly class HarvestCollision {
 

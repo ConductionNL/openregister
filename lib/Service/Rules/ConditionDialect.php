@@ -27,7 +27,7 @@ declare(strict_types=1);
 
 namespace OCA\OpenRegister\Service\Rules;
 
-use OCA\OpenRegister\Service\Calculation\CalculationEvaluator;
+use OCA\OpenRegister\Service\Calculation\CalculationOperatorTable;
 use OCA\OpenRegister\Service\Calculation\CalculationEvaluatorInterface;
 use OCA\OpenRegister\Service\Flow\FlowExpression;
 use Throwable;
@@ -166,7 +166,7 @@ final class ConditionDialect {
 	 */
 	public static function isAstOperator(string $op): bool {
 		return (in_array($op, self::SHARED_SPELLINGS, true) === false
-			&& array_key_exists($op, CalculationEvaluator::operators()) === true);
+			&& CalculationOperatorTable::has($op) === true);
 	}//end isAstOperator()
 
 	/**

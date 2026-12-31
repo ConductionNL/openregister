@@ -38,7 +38,7 @@ interface ObjectSourceProvidersInterface {
 	 *
 	 * @return bool True when accepted, false when rejected (duplicate id).
 	 *
-	 * @spec openspec/changes/object-source-providers/tasks.md#task-1.2
+	 * @spec openspec/specs/object-source-providers/spec.md
 	 */
 	public function addProvider(ObjectSourceProviderInterface $provider): bool;
 
@@ -49,7 +49,7 @@ interface ObjectSourceProvidersInterface {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/object-source-providers/tasks.md#task-1.2
+	 * @spec openspec/specs/object-source-providers/spec.md
 	 */
 	public function addLoader(callable $loader): void;
 }//end interface

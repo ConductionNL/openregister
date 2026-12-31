@@ -57,7 +57,6 @@ use Psr\Log\LoggerInterface;
 #[UsesClass(\OCA\OpenRegister\Service\Security\SafeFetchUrl::class)]
 #[UsesClass(\OCA\OpenRegister\Service\Security\OutboundAddressGuard::class)]
 #[UsesClass(\OCA\OpenRegister\AppInfo\ClassAliasMap::class)]
-#[UsesClass(\OCA\OpenRegister\Kernel\Contracts\UploadCeilingInterface::class)]
 #[UsesClass(\OCA\OpenRegister\Service\File\UrlFileIntake::class)]
 #[UsesClass(\OCA\OpenRegister\Service\File\UrlFileProvenance::class)]
 class UrlFileSourceTest extends TestCase {

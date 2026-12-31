@@ -32,7 +32,7 @@
  *
  * @link https://conduction.nl
  *
- * @spec openspec/changes/shared-decision-table-evaluator/specs/shared-decision-tables/spec.md
+ * @spec openspec/specs/shared-decision-tables/spec.md
  */
 
 declare(strict_types=1);
@@ -62,7 +62,7 @@ use Throwable;
  * is a closed, bounded grammar with no code execution in it. The old name
  * invited someone to reach for it as a general evaluator.
  *
- * @spec openspec/changes/shared-decision-table-evaluator/specs/shared-decision-tables/spec.md
+ * @spec openspec/specs/shared-decision-tables/spec.md
  *
  * @SuppressWarnings(PHPMD.ExcessiveClassComplexity) — a closed grammar parser is
  * branchy by nature; every branch is a fixed, tested form. Carried over with the
@@ -90,7 +90,7 @@ class UnaryTestEvaluator {
 	 *                                     `type_mismatch` when a literal in the expression
 	 *                                     cannot be coerced to the subject's type.
 	 *
-	 * @spec openspec/changes/shared-decision-table-evaluator/specs/shared-decision-tables/spec.md
+	 * @spec openspec/specs/shared-decision-tables/spec.md
 	 */
 	public function matchesValue(string $expression, UnaryTestValue $subject): bool {
 		$trimmed = trim($expression);
@@ -196,7 +196,7 @@ class UnaryTestEvaluator {
 	 *
 	 * @throws DecisionEvaluationException `type_mismatch` when coercion fails.
 	 *
-	 * @spec openspec/changes/shared-decision-table-evaluator/specs/shared-decision-tables/spec.md
+	 * @spec openspec/specs/shared-decision-tables/spec.md
 	 */
 	public function coerce(mixed $value, string $type): string|float|bool|int {
 		return match ($type) {
@@ -275,7 +275,7 @@ class UnaryTestEvaluator {
 	 *
 	 * @return bool|null The boolean, or null when the value stands for none.
 	 *
-	 * @spec openspec/changes/shared-decision-table-evaluator/specs/shared-decision-tables/spec.md
+	 * @spec openspec/specs/shared-decision-tables/spec.md
 	 */
 	private static function booleanOf(mixed $value): bool|null {
 		if (is_int($value) === true && ($value === 0 || $value === 1)) {
@@ -296,7 +296,7 @@ class UnaryTestEvaluator {
 	 *
 	 * @return bool|null The boolean, or null for any other string.
 	 *
-	 * @spec openspec/changes/shared-decision-table-evaluator/specs/shared-decision-tables/spec.md
+	 * @spec openspec/specs/shared-decision-tables/spec.md
 	 */
 	private static function booleanOfString(string $value): bool|null {
 		return match (strtolower(trim($value))) {

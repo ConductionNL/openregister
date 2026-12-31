@@ -121,29 +121,39 @@ final class ImageDetection {
 	 * @spec openspec/specs/image-anonymisation/spec.md#requirement-region-detectors-plug-into-the-seam-and-an-absent-one-is-never-read-as-run-req-ais-002
 	 */
 	public function checkedClasses(): array|null {
-		$checked = [];
-		$ran = false;
+		$lists = $this->ranClassLists();
+		if ($lists === null || $lists === []) {
+			return null;
+		}
+
+		$checked = array_values(array_unique(array_merge(...$lists)));
+		sort($checked);
+		return $checked;
+	}//end checkedClasses()
+
+	/**
+	 * The class list of every detector that ran, or null when one of them did not say.
+	 *
+	 * @return list<list<string>>|null One list per detector that ran; empty when none ran.
+	 *
+	 * @spec openspec/specs/image-anonymisation/spec.md#requirement-region-detectors-plug-into-the-seam-and-an-absent-one-is-never-read-as-run-req-ais-002
+	 */
+	private function ranClassLists(): array|null {
+		$lists = [];
 		foreach ($this->detectors as $state) {
 			if ($state['status'] !== self::DETECTOR_RAN) {
 				continue;
 			}
 
-			$ran = true;
 			if (isset($state['classes']) === false) {
 				return null;
 			}
 
-			$checked = array_merge($checked, $state['classes']);
+			$lists[] = $state['classes'];
 		}
 
-		if ($ran === false) {
-			return null;
-		}
-
-		$checked = array_values(array_unique($checked));
-		sort($checked);
-		return $checked;
-	}//end checkedClasses()
+		return $lists;
+	}//end ranClassLists()
 
 	/**
 	 * The run as an array, for the run record and the API.

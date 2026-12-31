@@ -32,14 +32,13 @@ use OCA\OpenRegister\Service\ApiVersion\ApiContractServiceInterface;
 use OCA\OpenRegister\Service\ApiVersion\ApiVersionCatalogue;
 use OCA\OpenRegister\Service\ApiVersion\ApiVersionCatalogueInterface;
 use OCA\OpenRegister\Service\CoreServiceBindings;
+use PHPUnit\Framework\Attributes\CoversNothing;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 use RecursiveDirectoryIterator;
 use RecursiveIteratorIterator;
 
-/**
- * @coversNothing
- */
+#[CoversNothing]
 final class C01ApiVersionInterfaceBindingsTest extends TestCase {
 
 	/**

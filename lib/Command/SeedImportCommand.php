@@ -23,6 +23,7 @@ declare(strict_types=1);
 namespace OCA\OpenRegister\Command;
 
 use OCA\OpenRegister\Service\Configuration\SeedDirectoryImporter;
+use OCA\OpenRegister\Service\Configuration\SeedFileEntry;
 use OCA\OpenRegister\Service\Configuration\SeedReport;
 use Symfony\Component\Console\Command\Command;
 use Symfony\Component\Console\Input\InputInterface;
@@ -131,7 +132,7 @@ class SeedImportCommand extends Command {
 	 */
 	private static function fileLine(array $file): string {
 		$counts = [];
-		foreach (SeedReport::KINDS as $kind) {
+		foreach (SeedFileEntry::KINDS as $kind) {
 			$kindCounts = $file['counts'][$kind];
 			$counts[]   = sprintf('%s %d/%d/%d', $kind, $kindCounts['imported'], $kindCounts['skipped'], $kindCounts['failed']);
 		}

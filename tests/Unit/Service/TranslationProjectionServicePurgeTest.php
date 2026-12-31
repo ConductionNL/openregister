@@ -28,17 +28,17 @@ use OCA\OpenRegister\Service\TranslationProjectionService;
 use OCA\OpenRegister\Service\TranslationRows;
 use OCA\OpenRegister\Service\TranslationTargets;
 use OCP\IUserSession;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 use RuntimeException;
 
-/**
- * @covers \OCA\OpenRegister\Service\TranslationProjectionService
- * @covers \OCA\OpenRegister\Service\TranslationRows
- * @covers \OCA\OpenRegister\Service\TranslationTargets
- * @uses   \OCA\OpenRegister\Db\ObjectEntity
- */
+#[CoversClass(\OCA\OpenRegister\Service\TranslationProjectionService::class)]
+#[CoversClass(\OCA\OpenRegister\Service\TranslationRows::class)]
+#[CoversClass(\OCA\OpenRegister\Service\TranslationTargets::class)]
+#[UsesClass(\OCA\OpenRegister\Db\ObjectEntity::class)]
 final class TranslationProjectionServicePurgeTest extends TestCase {
 
 	/**

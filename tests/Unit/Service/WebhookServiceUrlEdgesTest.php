@@ -12,14 +12,20 @@ declare(strict_types=1);
 namespace OCA\OpenRegister\Tests\Unit\Service;
 
 use OCA\OpenRegister\Db\Webhook;
+use OCA\OpenRegister\Db\WebhookLogMapperInterface;
 use OCA\OpenRegister\Kernel\Contracts\DependencyBreakerInterface;
+use OCA\OpenRegister\Service\Webhook\WebhookReceiverBreaker;
+use OCA\OpenRegister\Service\Webhook\WebhookResponseBodyPreview;
 use OCA\OpenRegister\Service\WebhookService;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
+use Psr\Log\LoggerInterface;
 
-/**
- * @covers \OCA\OpenRegister\Service\WebhookService
- * @uses   \OCA\OpenRegister\Db\Webhook
- */
+#[CoversClass(\OCA\OpenRegister\Service\WebhookService::class)]
+#[UsesClass(\OCA\OpenRegister\Db\Webhook::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Webhook\WebhookReceiverBreaker::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Webhook\WebhookResponseBodyPreview::class)]
 final class WebhookServiceUrlEdgesTest extends TestCase {
 
 	/**
@@ -44,8 +50,9 @@ final class WebhookServiceUrlEdgesTest extends TestCase {
 	 * @return void
 	 */
 	public function testAHostlessUrlPreviewsTheBody(): void {
-		$preview = (new \ReflectionMethod(WebhookService::class, 'previewResponseBody'))
-			->invoke($this->service(), '{"ok":true}', 'not a url');
+		$service       = $this->service();
+		$isPrivateHost = (new \ReflectionMethod(WebhookService::class, 'isPrivateHost'))->getClosure($service);
+		$preview       = (new WebhookResponseBodyPreview(isPrivateHost: $isPrivateHost))->preview(body: '{"ok":true}', url: 'not a url');
 
 		$this->assertSame('{"ok":true}', $preview);
 	}//end testAHostlessUrlPreviewsTheBody()
@@ -62,7 +69,12 @@ final class WebhookServiceUrlEdgesTest extends TestCase {
 		$webhook = new Webhook();
 		$webhook->setUrl('/relative/path');
 
-		$key = (new \ReflectionMethod(WebhookService::class, 'receiverBreakerKey'))->invoke($this->service($breakers), $webhook);
+		$breaker = new WebhookReceiverBreaker(
+			logs: $this->createMock(type: WebhookLogMapperInterface::class),
+			logger: $this->createMock(type: LoggerInterface::class),
+			breakers: $breakers
+		);
+		$key     = $breaker->key(webhook: $webhook);
 
 		$this->assertNull($key);
 	}//end testAHostlessUrlHasNoBreakerKey()

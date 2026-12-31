@@ -22,21 +22,23 @@ use OCA\OpenRegister\Service\ObjectService;
 use OCA\OpenRegister\Service\Quality\UniqueHintChecker;
 use OCA\OpenRegister\Service\Quality\UniqueHintScope;
 use OCA\OpenRegister\Service\Quality\UniqueHintWarnings;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 
 /**
  * Pins the allowed and refused disclosure of {@see UniqueHintChecker}.
- *
- * @covers \OCA\OpenRegister\Service\Quality\UniqueHintChecker
- * @uses \OCA\OpenRegister\Db\ObjectEntity
- * @uses \OCA\OpenRegister\Search\Service\Quality\UniqueHintAnnotationValidator
- * @uses \OCA\OpenRegister\Service\Quality\ObjectEntities
- * @uses \OCA\OpenRegister\Service\Quality\UniqueHintCandidate
- * @uses \OCA\OpenRegister\Service\Quality\UniqueHintLookup
- * @uses \OCA\OpenRegister\Service\Quality\UniqueHintScope
- * @uses \OCA\OpenRegister\Service\Quality\UniqueHintWarnings
  */
+#[CoversClass(\OCA\OpenRegister\Service\Quality\UniqueHintChecker::class)]
+#[UsesClass(\OCA\OpenRegister\Db\ObjectEntity::class)]
+#[UsesClass(\OCA\OpenRegister\Search\Service\Quality\UniqueHintAnnotationValidator::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Quality\ObjectEntities::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Quality\UniqueHintCandidate::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Quality\UniqueHintLookup::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Quality\UniqueHintScope::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Quality\UniqueHintWarnings::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\AppInfo\ClassAliasMap::class)]
 class UniqueHintCheckerAccessGoldenTest extends TestCase {
 
 	/**

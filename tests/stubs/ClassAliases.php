@@ -31,8 +31,23 @@ namespace OCA\OpenRegister\Db {
 	}
 }
 
+namespace OCA\OpenRegister\Db {
+	interface RunObjectLockMapperInterface extends \OCA\OpenRegister\Kernel\Contracts\Core\RunObjectLockMapperInterface {
+	}
+}
+
+namespace OCA\OpenRegister\Db {
+	interface TranslationSourceLanguageBackfillInterface extends \OCA\OpenRegister\Kernel\Contracts\Core\TranslationSourceLanguageBackfillInterface {
+	}
+}
+
 namespace OCA\OpenRegister\Kernel\Contracts\Core {
 	interface JobRunRecordingInterface extends \OCA\OpenRegister\Kernel\Contracts\JobRunRecordingInterface {
+	}
+}
+
+namespace OCA\OpenRegister\Listener {
+	interface UniqueConstraintListenerInterface extends \OCA\OpenRegister\Kernel\Contracts\Core\UniqueConstraintListenerInterface {
 	}
 }
 
@@ -46,6 +61,26 @@ namespace OCA\OpenRegister\Service\File\Sanitizer {
 	}
 }
 
+namespace OCA\OpenRegister\Service\Integration {
+	interface IntegrationCatalogueInterface extends \OCA\OpenRegister\Kernel\Contracts\Integrations\IntegrationCatalogueInterface {
+	}
+}
+
+namespace OCA\OpenRegister\Service\Integration {
+	interface LeafRegistryInterface extends \OCA\OpenRegister\Kernel\Contracts\Integrations\LeafRegistryInterface {
+	}
+}
+
+namespace OCA\OpenRegister\Service\Integration\Providers {
+	interface MessageDispatcherInterface extends \OCA\OpenRegister\Kernel\Contracts\Notifications\MessageDispatcherInterface {
+	}
+}
+
+namespace OCA\OpenRegister\Service {
+	interface MdiIconSvgInterface extends \OCA\OpenRegister\Kernel\Contracts\Core\MdiIconSvgInterface {
+	}
+}
+
 namespace OCA\OpenRegister\Service\Notification {
 	interface OutboundTransportInterface extends \OCA\OpenRegister\Notifications\Service\Notification\OutboundTransportInterface {
 	}
@@ -53,6 +88,16 @@ namespace OCA\OpenRegister\Service\Notification {
 
 namespace OCA\OpenRegister\Service\Notification {
 	interface RecipientResolverInterface extends \OCA\OpenRegister\Notifications\Service\Notification\RecipientResolverInterface {
+	}
+}
+
+namespace OCA\OpenRegister\Service {
+	interface PropertyRbacHandlerInterface extends \OCA\OpenRegister\Kernel\Contracts\Core\PropertyRbacHandlerInterface {
+	}
+}
+
+namespace OCA\OpenRegister\Service\Retention {
+	interface ExpiredObjectStoreInterface extends \OCA\OpenRegister\Kernel\Contracts\Core\ExpiredObjectStoreInterface {
 	}
 }
 
@@ -154,6 +199,7 @@ namespace {
 	class_alias('OCA\\OpenRegister\\Notifications\\Controller\\Support\\TimelineEntriesControllerServices', 'OCA\\OpenRegister\\Controller\\Support\\TimelineEntriesControllerServices');
 	class_alias('OCA\\OpenRegister\\Notifications\\Controller\\Support\\TimelineEntriesDomain', 'OCA\\OpenRegister\\Controller\\Support\\TimelineEntriesDomain');
 	class_alias('OCA\\OpenRegister\\Notifications\\Controller\\Support\\TimelineEntriesVisibility', 'OCA\\OpenRegister\\Controller\\Support\\TimelineEntriesVisibility');
+	class_alias('OCA\\OpenRegister\\Kernel\\Contracts\\Core\\TrimmedRequestParam', 'OCA\\OpenRegister\\Controller\\Support\\TrimmedRequestParam');
 	class_alias('OCA\\OpenRegister\\Search\\Controller\\Support\\ViewPatch', 'OCA\\OpenRegister\\Controller\\Support\\ViewPatch');
 	class_alias('OCA\\OpenRegister\\Notifications\\Controller\\TimelineAdminController', 'OCA\\OpenRegister\\Controller\\TimelineAdminController');
 	class_alias('OCA\\OpenRegister\\Notifications\\Controller\\TimelineEntriesController', 'OCA\\OpenRegister\\Controller\\TimelineEntriesController');
@@ -209,6 +255,8 @@ namespace {
 	class_alias('OCA\\OpenRegister\\Notifications\\Db\\TimelineEntryMapper', 'OCA\\OpenRegister\\Db\\TimelineEntryMapper');
 	class_alias('OCA\\OpenRegister\\Notifications\\Db\\TimelineKind', 'OCA\\OpenRegister\\Db\\TimelineKind');
 	class_alias('OCA\\OpenRegister\\Notifications\\Db\\TimelineKindMapper', 'OCA\\OpenRegister\\Db\\TimelineKindMapper');
+	class_alias('OCA\\OpenRegister\\Db\\ProcessingActivity', 'OCA\\OpenRegister\\Db\\Verwerkingsactiviteit');
+	class_alias('OCA\\OpenRegister\\Db\\ProcessingActivityMapper', 'OCA\\OpenRegister\\Db\\VerwerkingsactiviteitMapper');
 	class_alias('OCA\\OpenRegister\\Search\\Db\\View', 'OCA\\OpenRegister\\Db\\View');
 	class_alias('OCA\\OpenRegister\\Search\\Db\\ViewMapper', 'OCA\\OpenRegister\\Db\\ViewMapper');
 	class_alias('OCA\\OpenRegister\\Notifications\\Db\\Watcher', 'OCA\\OpenRegister\\Db\\Watcher');
@@ -244,6 +292,8 @@ namespace {
 	class_alias('OCA\\OpenRegister\\Mcp\\Service\\Chat\\ResponseGenerationHandler', 'OCA\\OpenRegister\\Service\\Chat\\ResponseGenerationHandler');
 	class_alias('OCA\\OpenRegister\\Mcp\\Service\\Chat\\StreamYieldChannel', 'OCA\\OpenRegister\\Service\\Chat\\StreamYieldChannel');
 	class_alias('OCA\\OpenRegister\\Mcp\\Service\\Chat\\ToolManagementHandler', 'OCA\\OpenRegister\\Service\\Chat\\ToolManagementHandler');
+	class_alias('OCA\\OpenRegister\\Kernel\\Contracts\\Integrations\\BrokerCaller', 'OCA\\OpenRegister\\Service\\Credential\\BrokerCaller');
+	class_alias('OCA\\OpenRegister\\Kernel\\Contracts\\Integrations\\BrokerOutboundCall', 'OCA\\OpenRegister\\Service\\Credential\\BrokerOutboundCall');
 	class_alias('OCA\\OpenRegister\\Kernel\\Contracts\\Value\\CredentialMint', 'OCA\\OpenRegister\\Service\\Credential\\CredentialMint');
 	class_alias('OCA\\OpenRegister\\Kernel\\Contracts\\Value\\CredentialMintOptions', 'OCA\\OpenRegister\\Service\\Credential\\CredentialMintOptions');
 	class_alias('OCA\\OpenRegister\\Search\\Service\\DashboardService', 'OCA\\OpenRegister\\Service\\DashboardService');
@@ -313,8 +363,11 @@ namespace {
 	class_alias('OCA\\OpenRegister\\Search\\Service\\GraphQL\\SchemaGenerator\\CompositionHandler', 'OCA\\OpenRegister\\Service\\GraphQL\\SchemaGenerator\\CompositionHandler');
 	class_alias('OCA\\OpenRegister\\Search\\Service\\GraphQL\\SchemaGenerator\\TypeMapperHandler', 'OCA\\OpenRegister\\Service\\GraphQL\\SchemaGenerator\\TypeMapperHandler');
 	class_alias('OCA\\OpenRegister\\Notifications\\Service\\GraphQL\\SubscriptionService', 'OCA\\OpenRegister\\Service\\GraphQL\\SubscriptionService');
+	class_alias('OCA\\OpenRegister\\Kernel\\Contracts\\Integrations\\HandoffRequest', 'OCA\\OpenRegister\\Service\\Handoff\\HandoffRequest');
+	class_alias('OCA\\OpenRegister\\Kernel\\Contracts\\Integrations\\HandoffSourceRef', 'OCA\\OpenRegister\\Service\\Handoff\\HandoffSourceRef');
 	class_alias('OCA\\OpenRegister\\Files\\Service\\Integration\\AttachTargetFilter', 'OCA\\OpenRegister\\Service\\Integration\\AttachTargetFilter');
 	class_alias('OCA\\OpenRegister\\Search\\Service\\Integration\\ContactSearch', 'OCA\\OpenRegister\\Service\\Integration\\ContactSearch');
+	class_alias('OCA\\OpenRegister\\Kernel\\Contracts\\Notifications\\OutboundMessage', 'OCA\\OpenRegister\\Service\\Integration\\Providers\\OutboundMessage');
 	class_alias('OCA\\OpenRegister\\Files\\Service\\Integration\\TalkChatExporter', 'OCA\\OpenRegister\\Service\\Integration\\TalkChatExporter');
 	class_alias('OCA\\OpenRegister\\Search\\Service\\MapsOverviewService', 'OCA\\OpenRegister\\Service\\MapsOverviewService');
 	class_alias('OCA\\OpenRegister\\Mcp\\Service\\Mcp\\McpAnnotationValidator', 'OCA\\OpenRegister\\Service\\Mcp\\McpAnnotationValidator');

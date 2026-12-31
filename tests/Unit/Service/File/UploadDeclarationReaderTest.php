@@ -21,14 +21,13 @@ declare(strict_types=1);
 
 namespace OCA\OpenRegister\Tests\Unit\Service\File;
 
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\DataProvider;
 use OCA\OpenRegister\Files\Controller\Support\FileActionRefusal;
 use OCA\OpenRegister\Service\File\UploadDeclarationReader;
 use PHPUnit\Framework\TestCase;
 
-/**
- * @covers \OCA\OpenRegister\Service\File\UploadDeclarationReader
- */
+#[CoversClass(\OCA\OpenRegister\Service\File\UploadDeclarationReader::class)]
 class UploadDeclarationReaderTest extends TestCase {
 
 	private const DIGEST = 'abcdef0123456789abcdef0123456789abcdef0123456789abcdef0123456789';

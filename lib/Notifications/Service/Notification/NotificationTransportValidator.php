@@ -37,24 +37,6 @@ final class NotificationTransportValidator {
 	private const VALID_TRANSPORT_KINDS = ['outbound'];
 
 	/**
-	 * Every diagnostic this class reports: fault => [error code, sprintf format].
-	 */
-	private const FAULTS = [
-		'transports-malformed' => ['notification-transports-malformed', 'Notification "%s" transports must be an array.'],
-		'transport-malformed'  => ['notification-transport-malformed', 'Notification "%s" transports[%s] must be an object.'],
-		'transport-bad-kind'   => ['notification-transport-bad-kind', 'Notification "%s" transports[%s] kind "%s" not in [%s].'],
-		'bad-opt-in-channel'   => ['notification-bad-opt-in-channel', 'Notification "%s" opt-in channel "%s" is not in [%s].'],
-		'bad-message-category' => [
-			'notification-bad-message-category',
-			'Notification "%s" messageCategory "%s" is not in [%s].',
-		],
-		'transport-no-handler' => [
-			'notification-transport-no-handler',
-			'Notification "%s" transports[%s] kind=outbound requires a handler (DI tag or FQCN).',
-		],
-	];
-
-	/**
 	 * Validate the optional `transports` block.
 	 *
 	 * Only `outbound` is a transport a rule declares here; the in-app notice,
@@ -111,13 +93,13 @@ final class NotificationTransportValidator {
 	/**
 	 * One error as the annotation reports it.
 	 *
-	 * @param string            $fault A key of self::FAULTS.
+	 * @param string            $fault A key of the `transport` table in notification-faults.json.
 	 * @param array<int, mixed> $args  The values its format interpolates.
 	 *
 	 * @return array{code: string, message: string}
 	 */
 	private function fault(string $fault, array $args): array {
-		[$code, $format] = self::FAULTS[$fault];
+		[$code, $format] = NotificationFaults::describe(table: 'transport', fault: $fault);
 
 		return ['code' => $code, 'message' => sprintf($format, ...$args)];
 	}//end fault()

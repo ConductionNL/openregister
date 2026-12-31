@@ -46,9 +46,9 @@ class EntityRelationMentionsTest extends TestCase {
 	public function testARowWithAllFiveValuesExists(): void {
 		$this->results = [[['id' => 5]]];
 
-		$this->assertTrue($this->exists());
-		$this->assertStringContainsString('select(id) from(openregister_entity_relations) where(andX(eq(file_id, :p0), eq(entity_id, :p1), eq(chunk_id, :p2), eq(position_start, :p3), eq(position_end, :p4))) setMaxResults(1)', $this->sql());
-		$this->assertSame([42, 7, 100, 13, 23], [$this->bound(':p0'), $this->bound(':p1'), $this->bound(':p2'), $this->bound(':p3'), $this->bound(':p4')]);
+		$this->assertTrue(condition: $this->exists());
+		$this->assertStringContainsString(needle: 'select(id) from(openregister_entity_relations) where(andX(eq(file_id, :p0), eq(entity_id, :p1), eq(chunk_id, :p2), eq(position_start, :p3), eq(position_end, :p4))) setMaxResults(1)', haystack: $this->sql());
+		$this->assertSame(expected: [42, 7, 100, 13, 23], actual: [$this->bound(placeholder: ':p0'), $this->bound(placeholder: ':p1'), $this->bound(placeholder: ':p2'), $this->bound(placeholder: ':p3'), $this->bound(placeholder: ':p4')]);
 	}//end testARowWithAllFiveValuesExists()
 
 	/**
@@ -59,6 +59,6 @@ class EntityRelationMentionsTest extends TestCase {
 	public function testNoRowMeansItDoesNotExist(): void {
 		$this->results = [[]];
 
-		$this->assertFalse($this->exists());
+		$this->assertFalse(condition: $this->exists());
 	}//end testNoRowMeansItDoesNotExist()
 }//end class
