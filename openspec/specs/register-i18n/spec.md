@@ -202,6 +202,7 @@ The app UI (labels, buttons, error messages, navigation) MUST use Nextcloud's `I
 - **WHEN** the controller returns an error
 - **THEN** the error message SHALL be in Dutch via `$this->l10n->t()`
 - **AND** this is independent of the object's content language
+- @e2e exclude covered by tests/Unit/Controller/ObjectDraftControllerTest.php::testARefusalFollowsTheInterfaceLanguageNotTheContentLanguage (phpunit)
 
 ### Requirement: The UI MUST provide a language-aware object editor with translation status
 
@@ -351,6 +352,7 @@ Data import and export operations (CSV, Excel, JSON, XML) MUST handle translatab
 - **WHEN** the user imports this file into a schema with `omschrijving` marked as `translatable: true`
 - **THEN** the system SHALL store both language variants correctly
 - **AND** `TranslationHandler::normalizeTranslationsForSave()` SHALL validate the language keys against the register's configured languages
+- @e2e exclude a save rule with no screen of its own; both language variants are kept by phpunit:Service\Object\TranslationHandlerJsonImportTest::testAnImportedRowKeepsBothLanguageVariants (the register's language validation is not asserted here)
 
 #### Scenario: CSV import with language columns
 - **GIVEN** a CSV file with columns `naam_nl`, `naam_en`, `code`
@@ -538,6 +540,7 @@ The GraphQL endpoint MUST support the same language negotiation as the REST API,
 - **GIVEN** a GraphQL query `{ objects(register: "producten", schema: "producten") { naam omschrijving } }`
 - **WHEN** the request includes `Accept-Language: en`
 - **THEN** `naam` and `omschrijving` SHALL be resolved to their English values (or fallback)
+- @e2e exclude no screen: a GraphQL answer; asserted by phpunit:Service\GraphQL\GraphQLResolverAcceptLanguageTest::testEnglishHeaderResolvesEnglishValuesOrFallsBack (a list node carries the English value, and the property with no English value falls back), seen failing with the resolver's translation step removed
 
 #### Scenario: GraphQL field-level language argument
 - **GIVEN** a GraphQL query `{ objects(register: "producten", schema: "producten") { naam(language: "en") omschrijving(language: "nl") } }`
@@ -564,12 +567,14 @@ Properties that use `$ref` to reference other objects SHALL NOT be translatable 
 - **WHEN** the `producten` object is rendered with `_extend[]=eigenaar` and `Accept-Language: en`
 - **THEN** the resolved `personen` object's `naam` SHALL be in English (or fallback)
 - **AND** the language resolution SHALL apply recursively to all extended references
+- @e2e exclude covered by tests/Unit/Service/Object/RenderObjectExtendedReferenceLanguageTest.php::testTheLanguageReachesEveryExtendedLevel (phpunit)
 
 #### Scenario: Reference list with mixed translation completeness
 - **GIVEN** a `producten` object referencing 3 `categorie` objects, 2 with English translations and 1 without
 - **WHEN** the list is rendered with `Accept-Language: en`
 - **THEN** the 2 translated categories SHALL show English names
 - **AND** the 1 untranslated category SHALL show the Dutch fallback name
+- @e2e exclude covered by tests/Unit/Service/Object/RenderObjectExtendedReferenceLanguageTest.php::testAListOfReferencesShowsEachInEnglishOrItsDutchFallback (phpunit)
 
 ### Requirement: The translations sidecar MUST expose a REST surface for search, per-object retrieval, status promotion, and bulk machine-translation
 

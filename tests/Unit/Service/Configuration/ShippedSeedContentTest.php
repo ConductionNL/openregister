@@ -92,4 +92,20 @@ class ShippedSeedContentTest extends TestCase {
 
 		$this->assertSame(['Ontvangst', 'Binnengekomen'], [$update['phase'], $update['name']]);
 	}//end testUnchangedContentStillFillsAMissingField()
+
+	/**
+	 * Unchanged shipped content leaves the stored seed alone, the values an administrator edited included.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/data-import-export/spec.md#scenario-unchanged-content
+	 */
+	public function testUnchangedContentLeavesAnEditedSeedAlone(): void {
+		$content = new ShippedSeedContent();
+		$edited  = ['@self' => ['id' => 'u-1'], 'phase' => 'Intake', 'name' => 'Aanvraag binnen', 'order' => 7];
+
+		$update = $content->updateFrom(stored: $edited, shipped: new ShippedSeed(content: self::shipped(), remembered: $content->hash(shipped: self::shipped())));
+
+		$this->assertNull($update);
+	}//end testUnchangedContentLeavesAnEditedSeedAlone()
 }//end class

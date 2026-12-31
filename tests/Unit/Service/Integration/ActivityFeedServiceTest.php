@@ -117,6 +117,25 @@ class ActivityFeedServiceTest extends TestCase {
 	}//end service()
 
 	/**
+	 * An edit, then a file, then a note appear newest first, each with its kind and actor.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/integration-activity/spec.md#scenario-three-kinds-of-write-appear-as-three-rows-in-order
+	 */
+	public function testThreeKindsOfWriteAppearAsThreeRowsInOrderWithTheirActors(): void {
+		$service = $this->service([$this->entry('a1', 'update', 100)]);
+
+		$page = $service->page(new ActivityFeedObject('dossiq', 'case', 'obj-1'), new ActivityFeedOptions(handedIn: [
+			'file' => [['id' => 'f1', 'timestamp' => 200, 'actor' => 'bob', 'summary' => 'gevel.jpg']],
+			'note' => [['id' => 'n1', 'timestamp' => 300, 'actor' => 'carol', 'summary' => 'gebeld']],
+		]));
+
+		$this->assertSame(['note', 'file', 'audit'], array_column($page['rows'], 'kind'));
+		$this->assertSame(['carol', 'bob', 'alice'], array_column($page['rows'], 'actor'));
+	}//end testThreeKindsOfWriteAppearAsThreeRowsInOrderWithTheirActors()
+
+	/**
 	 * The service over a given history and the Activity rows.
 	 *
 	 * @param ObjectHistoryForReaders $history The object's history.

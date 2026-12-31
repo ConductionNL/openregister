@@ -67,6 +67,7 @@ legacy notification dialect (singular `channel`/`recipient`, `idempotencyKey`,
 - **WHEN** a case's effective deadline passes without the case being closed
 - **THEN** a breach notification MUST be dispatched once
 - **AND** the same breach MUST NOT re-notify on subsequent scheduler ticks
+- @e2e exclude a scheduler pass with no screen of its own; asserted by phpunit:Notifications\BackgroundJob\ScheduledDedupedDispatchTest::testANewObjectIsDispatchedAndRecordedAsDispatched (the first tick dispatches once and records it) and ::testAnUnchangedFingerprintOnlyTouchesTheRow (a later tick with the same state dispatches nothing)
 
 #### Scenario: Rules use the canonical notification dialect
 - **WHEN** the notification rules are declared on the schema

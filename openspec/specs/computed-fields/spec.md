@@ -1214,6 +1214,7 @@ detection SHALL run on the derived list.
 - **GIVEN** a forwarded calculation naming an operator the catalogue does not hold
 - **WHEN** the schema is saved
 - **THEN** the save fails with 422 naming the operator
+- @e2e exclude a schema-save refusal with no screen of its own; asserted by phpunit:Db\SchemaMapper\CalculationAnnotationCheckDirectTest::testAnUnknownOperatorRefusesTheSaveNamingIt (the refusal names the operator and carries the declaration-refusal marker, which SchemasController answers with 422)
 
 #### Scenario: a cycle is caught on the derived list
 - **GIVEN** two calculations that read each other's properties, with no declared dependency lists
@@ -1577,6 +1578,7 @@ The calculation engine MUST provide a `pick` operator taking `{from, where, equa
 - **GIVEN** the same case
 - **WHEN** the `pick` of drempel from `properties` is evaluated
 - **THEN** the result MUST be null
+- @e2e exclude behaviour with no screen of its own; asserted by phpunit:OCA\OpenRegister\Tests\Unit\Service\Calculation\BandAndPickScenarioTest::testNothingMatches and OCA\OpenRegister\Tests\Unit\Service\Calculation\PickOperatorTest::testNothingMatchingYieldsNull
 
 ### Requirement: A malformed pick is refused (REQ-PICK-02)
 
