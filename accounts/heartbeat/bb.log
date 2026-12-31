@@ -2868,6 +2868,9 @@ pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=prese
 - 2026-12-31T02:37:00Z bb-7 end ConductionNL/.github#1383 live PostgreSQL check started: settings, schema refusal, admin switch API pass; switch UI defect filed as .github#1433; claim kept
 - 2026-12-31T02:37:00Z bb-7 run-end 13m reason:other: 45 minutes used, story continues next run stories:ConductionNL/integriq#6104,ConductionNL/.github#1383,ConductionNL/.github#1433
 2026-12-31T02:34:11Z bb-8 start pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+2026-12-31T02:51:56Z bb-2 start pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+2026-12-31T03:15:09Z bb-2 end ConductionNL/pipelinq#6590 slice PR pipelinq#6712; hermiq#2604 PRs #3180 #3181; approved thematiq#4447 learniq#4431 integriq#6100
+- 2026-12-31T03:15:09Z bb-2 run-end 23m reason:other: promo review post refused by the safety check (unclaimed); remaining coverage scenarios are browser-only or not built, named on the stories stories:ConductionNL/pipelinq#6590,ConductionNL/hermiq#2604
 2026-12-31T02:43:53Z bb-1 start pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
 2026-12-31T03:00:59Z bb-1 end ConductionNL/hermiq#2604 8 coverage slices as PRs hermiq#3171-3178
 - 2026-12-31T02:58:42Z bb-3 start
