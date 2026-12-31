@@ -2962,3 +2962,5 @@ pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=prese
 2026-12-31T07:26:19Z bb-7 start pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
 2026-12-31T07:34:01Z bb-8 start pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
 2026-12-31T07:45:17Z bb-1 start pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+2026-12-31T08:11:57Z bb-8 end ConductionNL/versioniq#1207 slice PR #1581 (scenario anchors for the last four scenarios); reviews: openregister#23006 #23003 #23016, learniq#4474, nextcloud-vue#3867 #3864 #3862 #3860 #3742 approved; review-queue search now covers development (nextcloud-vue)
+- 2026-12-31T08:11:57Z bb-8 run-end 39m reason:other: review queue and slice done, too little left for a Dependabot major bump stories:ConductionNL/versioniq#1207
