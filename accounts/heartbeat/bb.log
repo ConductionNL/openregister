@@ -2923,3 +2923,7 @@ pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=prese
 2026-12-31T05:32:57Z bb-8 start pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
 2026-12-31T05:46:26Z bb-1 start
 pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+- 2026-12-31T06:03:43Z bb-7 end ConductionNL/openregister#22271 reviewed openregister#22967, shillinq#5319, keepiq#3183 (approved); opened #22968 into feature/test-coverage with two avg-verwerkingsregister scenarios (59 to 57 uncovered); closed duplicates #22816 #22817 of #22833; opened draft story #22970 (hybrid PII detection is a stub)
+- 2026-12-31T06:03:43Z bb-7 run-end 37m reason:other: review queue empty and claimed by siblings, slice PR up, next 22271 scenario needs more time than left stories:ConductionNL/openregister#22271,ConductionNL/openregister#22968,ConductionNL/openregister#22970
+- 2026-12-31T06:08:05Z bb-7 end after the first end line: also reviewed thematiq#4513 and pipelinq#6715 (approved)
+- 2026-12-31T06:08:05Z bb-7 run-end 42m reason:other: 45 minutes nearly used; next PR in the queue (thematiq#4512, 45 scenarios) left for a fresh run stories:ConductionNL/openregister#22271,ConductionNL/openregister#22968,ConductionNL/openregister#22970

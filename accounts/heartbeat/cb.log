@@ -1962,3 +1962,5 @@ pat-check cb as=clydebarcode-conduction expected=clydebarcode-conduction pat=pre
 2026-12-31T05:50:47Z cb-1 end ConductionNL/integriq#5159 slice logs-and-statistics PR #6129; reviewed hermiq#3202
 - 2026-12-31T05:50:47Z cb-1 run-end 25m reason:other: tool refusals and slow queues ended the run early stories:ConductionNL/integriq#5159
 2026-12-31T05:52:25Z cb-3 start
+2026-12-31T06:08:30Z cb-8 end ConductionNL/portaliq#5229 PR #6019 seat line without a known limit; reviews: shillinq#5313 hermiq#3203 openregister#19785 openregister#19802 openregister#19917 keepiq#3184 shillinq#5323 approved, stackiq#3431 fixed, stackiq#3430 changes; thematiq#3939 post refused, unclaimed
+- 2026-12-31T06:08:30Z cb-8 run-end 43m reason:other: 45-minute run used stories:ConductionNL/portaliq#5229
