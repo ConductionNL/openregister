@@ -1093,7 +1093,7 @@
   "lib/Service/Hardening/AllowedOriginsInterface.php",
   "lib/Service/Integration/IntegrationsBootstrap.php",
   "lib/Service/Interaction/AddressedObject.php",
-  "lib/Service/LanguageServiceInterface.php",
+  "lib/Kernel/Contracts/Core/LanguageServiceInterface.php",
   "lib/Service/Lifecycle/StateFieldRulesInterface.php",
   "lib/Service/Lifecycle/TransitionActor.php",
   "lib/Service/Lifecycle/TransitionMove.php",
