@@ -74,6 +74,12 @@ export default {
 		NcTextField,
 	},
 
+	/**
+	 * The settings store the section reads and saves through.
+	 *
+	 * @spec openspec/changes/audit-retention-default-floor/specs/audit-trail-immutable/spec.md
+	 * @return {object} The store.
+	 */
 	setup() {
 		return { settingsStore: useSettingsStore() }
 	},
@@ -124,6 +130,12 @@ export default {
 		},
 	},
 
+	/**
+	 * Show the stored floor and its reason.
+	 *
+	 * @spec openspec/changes/audit-retention-default-floor/specs/audit-trail-immutable/spec.md
+	 * @return {Promise<void>}
+	 */
 	async mounted() {
 		const loaded = await this.settingsStore.loadAuditSettings()
 		this.period = loaded?.domainRetentionFloor || DEFAULT_FLOOR
