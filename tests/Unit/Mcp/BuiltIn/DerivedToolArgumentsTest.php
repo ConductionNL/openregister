@@ -25,13 +25,13 @@ use OCA\OpenRegister\Mcp\BuiltIn\DerivedSearchPage;
 use OCA\OpenRegister\Mcp\BuiltIn\DerivedToolArguments;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\DataProvider;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 
 /**
- * @uses   \OCA\OpenRegister\Mcp\BuiltIn\DerivedSearchPage
- *
  * @spec openspec/specs/ai-mcp/spec.md
  */
+#[UsesClass(\OCA\OpenRegister\Mcp\BuiltIn\DerivedSearchPage::class)]
 #[CoversClass(\OCA\OpenRegister\Mcp\BuiltIn\DerivedToolArguments::class)]
 final class DerivedToolArgumentsTest extends TestCase {
 
