@@ -2956,6 +2956,11 @@ pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=prese
 - 2026-12-31T07:04:06Z bb-3 run-end 17m reason:other: remaining avg-verwerkingsregister scenarios are unbuilt (CSV/PDF export) or already covered, so no honest further slice found stories:ConductionNL/openregister#22271
 2026-12-31T07:05:41Z bb-4 start
 pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+2026-12-31T07:43:30Z bb-4 end ConductionNL/openregister#22271 15 coverage slice PRs into feature/test-coverage (Refs), claim kept for the next slices
+- 2026-12-31T07:43:30Z bb-4 run-end 38m reason:other: review queue list timed out (slow, nothing offered), coverage story 22271 worked in 15 slices stories:ConductionNL/openregister#22271
 2026-12-31T07:18:57Z bb-6 start pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
 2026-12-31T07:53:52Z bb-6 end review round: approved shillinq#5340, learniq#4467, integriq#6153, integriq#6154, thematiq#4527, openregister#22992, #23006, #23005, #23003; CHANGES (branch cut from the wrong base, 2,300 stray commits) on openregister#22997, #23008
 - 2026-12-31T07:53:52Z bb-6 run-end 33m reason:other: review queue emptied; no story slice buildable in the time left (nextcloud-vue#3874 waits on #3873 and #3875, still open) stories:ConductionNL/nextcloud-vue#3874
+2026-12-31T07:26:19Z bb-7 start pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+2026-12-31T07:34:01Z bb-8 start pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+2026-12-31T07:45:17Z bb-1 start pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
