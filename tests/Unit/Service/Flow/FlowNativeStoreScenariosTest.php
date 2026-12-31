@@ -1,7 +1,7 @@
 <?php
 
 /**
- * Scenarios of the flow-native-store spec: a stored flow resolves to its document, and an unreadable store lists no flows.
+ * Scenarios of the flow-native-store spec: a stored flow resolves, a non-flow id does not, and an unreadable store lists no flows.
  *
  * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
  * SPDX-License-Identifier: EUPL-1.2
@@ -21,6 +21,7 @@ use OCA\OpenRegister\Service\Flow\FlowLocator;
 use OCA\OpenRegister\Service\Flow\FlowLocatorStores;
 use OCA\OpenRegister\Service\ObjectService;
 use OCA\OpenRegister\Tests\Unit\Support\OneServiceContainer;
+use OCP\AppFramework\Db\DoesNotExistException;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\NullLogger;
@@ -86,6 +87,23 @@ final class FlowNativeStoreScenariosTest extends TestCase {
 		$this->assertSame(expected: $nodes, actual: $document['nodes']);
 		$this->assertSame(expected: $edges, actual: $document['edges']);
 	}//end testAStoredFlowResolvesToItsNodesAndEdges()
+
+	/**
+	 * Scenario "A non-flow object is not a flow": an id the flow store holds no flow row for resolves to null, and asking again still does.
+	 *
+	 * @spec openspec/specs/flow-native-store/spec.md#scenario-a-non-flow-object-is-not-a-flow
+	 *
+	 * @return void
+	 */
+	public function testAnObjectThatIsNotAFlowResolvesToNull(): void {
+		$mapper = $this->createMock(originalClassName: FlowMapper::class);
+		$mapper->expects($this->once())->method('findByUuid')->with('object-1')->willThrowException(new DoesNotExistException(msg: 'no such flow'));
+
+		$locator = $this->locator(mapper: $mapper);
+
+		$this->assertNull(actual: $locator->resolveFlow(flowId: 'object-1'));
+		$this->assertNull(actual: $locator->resolveFlow(flowId: 'object-1'));
+	}//end testAnObjectThatIsNotAFlowResolvesToNull()
 
 	/**
 	 * Scenario "No flow store, no triggers": when the store cannot be read, listing flows for an event is empty and raises nothing.
