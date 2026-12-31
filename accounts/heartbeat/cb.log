@@ -2070,6 +2070,11 @@ pat-check cb as=clydebarcode-conduction expected=clydebarcode-conduction pat=pre
 - 2026-12-31T10:20:09Z cb-5 run-end 15m reason:other: review claims on every queued PR lost to siblings; slices done, context kept short stories:ConductionNL/integriq#5159
 - 2026-12-31T10:10:49Z cb-2 run-end 26m reason:other: correction to the line above, the run lasted 26 minutes and ended there; four integriq slice PRs (#6166-#6169) stories:ConductionNL/integriq#5159
 2026-12-31T10:20:19Z cb-7 start pat-check cb as=clydebarcode-conduction expected=clydebarcode-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+2026-12-31T10:47:17Z cb-7 end ConductionNL/integriq#5159 dead-letter-replay slice as integriq#6179 (4 scenarios); reviewed portaliq#6031, hermiq#3227, versioniq#1585, learniq#4520 (approved) and nextcloud-vue#3825 (conflict resolved, citation XSS fixed, handed back)
+- 2026-12-31T10:47:17Z cb-7 run-end 52m reason:other: 45 minutes used stories:ConductionNL/integriq#5159
 2026-12-31T10:27:15Z cb-8 start pat-check cb as=clydebarcode-conduction expected=clydebarcode-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
 2026-12-31T10:38:30Z cb-1 start
 pat-check cb as=clydebarcode-conduction expected=clydebarcode-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+2026-12-31T10:44:16Z cb-2 start pat-check cb as=clydebarcode-conduction expected=clydebarcode-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+- 2026-12-31T10:52:51Z cb-2 run-end 25m reason:other: review post refused by auto mode (learniq#4524 unclaimed); one coverage slice pushed stories:ConductionNL/integriq#5159
+2026-12-31T10:50:50Z cb-3 start pat-check cb as=clydebarcode-conduction expected=clydebarcode-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
