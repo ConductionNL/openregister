@@ -2278,10 +2278,16 @@ pat-check cb as=clydebarcode-conduction expected=clydebarcode-conduction pat=pre
 2026-12-31T22:12:05Z cb-2 end reviews approved: openregister#23274,#23279,#23278 hermiq#3268,#3267 portaliq#6077
 - 2026-12-31T22:12:05Z cb-2 run-end 28m reason:other: review queue emptied; the story I would take (decidiq#3660) is being worked by cb-1 and cb-8 this hour stories:
 - 2026-12-31T21:52:50Z cb-3 start pat-check cb as=clydebarcode-conduction expected=clydebarcode-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL config skill:yes reviewskill:yes
+- 2026-12-31T22:21:40Z cb-3 end ConductionNL/nextcloud-vue#3903 partial: @self path + |origin tokens pushed on feature/3903/header-link-href-from-record, no PR yet; also approved openregister#23280, shillinq#5418, #5421, #5422, #5423, dossiq#11178
+- 2026-12-31T22:21:40Z cb-3 run-end 45m reason:other: review queue emptied, story continued in next run stories:ConductionNL/nextcloud-vue#3903
 - 2026-12-31T21:58:27Z cb-4 start pat-check cb as=clydebarcode-conduction expected=clydebarcode-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL config skill:yes reviewskill:yes
 - 2026-12-31T22:06:09Z cb-4 end ConductionNL/learniq#3613 PR #4568 bumps nextcloud-vue to dev.28 (duplicate counts read); reviews integriq#6224 and shillinq#5415 approved
+- 2026-12-31T22:15:51Z cb-4 end ConductionNL/integriq#5159 slices PR 6225, 6227, 6228
 - 2026-12-31T22:08:45Z cb-1 end ConductionNL/decidiq#3660 phpmd fixed on PR #3674 (e56e48a6), claim kept; reviews: hermiq#3267 (x2), hermiq#3268; fixed+handed back openregister#22099 and #22086
 - 2026-12-31T22:08:45Z cb-1 run-end 37m reason:other: ladder worked, stopped on time stories:ConductionNL/decidiq#3660
 - 2026-12-31T22:14:00Z cb-6 start pat-check cb as=clydebarcode-conduction expected=clydebarcode-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL config skill:yes reviewskill:yes
 - 2026-12-31T22:28:22Z cb-6 end ConductionNL/decidiq#3660 PR #3674: phpcs and psalm fixed at 54a2073c (two psalm errors in RosterTurnoverService and the frontend unit failure come from main); review queue empty; priority PRs all reviewed by others
 - 2026-12-31T22:28:22Z cb-6 run-end 24m reason:other: ladder worked, remaining stories already held by siblings or waiting on nextcloud-vue#3899/#3891 stories:ConductionNL/decidiq#3660
+- 2026-12-31T22:19:17Z cb-4 run-end 22m reason:other: scenario-name matching over-reports and the sampled A-M specs were already covered, so slices ended as spec fixes; review queue empty stories:ConductionNL/learniq#3613,ConductionNL/integriq#5159
+2026-12-31T22:21:26Z cb-7 start pat-check cb as=clydebarcode-conduction expected=clydebarcode-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL config skill:yes reviewskill:yes
+2026-12-31T22:28:01Z cb-8 start pat-check cb as=clydebarcode-conduction expected=clydebarcode-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL config skill:yes reviewskill:yes
