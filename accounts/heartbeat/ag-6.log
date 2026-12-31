@@ -286,3 +286,5 @@ pat-check ag as=algorithm-conduction expected=algorithm-conduction pat=present s
 pat-check ag as=algorithm-conduction expected=algorithm-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
 2026-12-31T01:31:20Z ag-6 end ConductionNL/openregister#22279 reviews APPROVE thematiq#4427, keepiq#3173, design-system#1646, larpinq#1710, larpinq#1709, learniq#4423; PR openregister#22876 rewrites the two Solr-named zoeken-filteren scenarios to the database-only search (mutation checked); slices workflow-operations (released, needs a spec decision: approval chains moved to task sequences) and others held by siblings
 - 2026-12-31T01:31:20Z ag-6 run-end 33m reason:other: every open review and slice was held by a sibling worker stories:ConductionNL/openregister#22279,ConductionNL/openregister#22278
+- 2026-12-31T06:57:56Z ag-6 start
+pat-check ag as=algorithm-conduction expected=algorithm-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
