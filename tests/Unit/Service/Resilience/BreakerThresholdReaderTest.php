@@ -86,7 +86,7 @@ class BreakerThresholdReaderTest extends TestCase {
 	 *
 	 * @return void
 	 */
-	public function testDefaults(): void {
+	public function testWithoutSettingsTheDefaultsApply(): void {
 		$this->config([]);
 		$this->logger->expects($this->never())->method('warning');
 
@@ -96,7 +96,7 @@ class BreakerThresholdReaderTest extends TestCase {
 			[10, 5, 50, 30, 300],
 			[$thresholds->minCalls, $thresholds->minFailures, $thresholds->failurePercent, $thresholds->coolDown, $thresholds->maxCoolDown]
 		);
-	}//end testDefaults()
+	}//end testWithoutSettingsTheDefaultsApply()
 
 	/**
 	 * Valid settings are used, including the bounds of the failure percentage.

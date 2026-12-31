@@ -116,7 +116,7 @@ final class CountConstraintsTest extends TestCase {
 	 * @return void
 	 */
 	#[DataProvider('minCases')]
-	public function testMinCount(int $count, ?string $bound, bool $reports): void {
+	public function testTooFewValuesBreakMinCount(int $count, ?string $bound, bool $reports): void {
 		$results = $this->resultsOf(new MinCountConstraint(), $count, $bound);
 
 		if ($reports === true) {
@@ -125,7 +125,7 @@ final class CountConstraintsTest extends TestCase {
 		}
 
 		$this->assertSame([], $results);
-	}//end testMinCount()
+	}//end testTooFewValuesBreakMinCount()
 
 	/**
 	 * Value-node counts against a bound, and whether sh:maxCount reports.
@@ -153,7 +153,7 @@ final class CountConstraintsTest extends TestCase {
 	 * @return void
 	 */
 	#[DataProvider('maxCases')]
-	public function testMaxCount(int $count, ?string $bound, bool $reports): void {
+	public function testTooManyValuesBreakMaxCount(int $count, ?string $bound, bool $reports): void {
 		$results = $this->resultsOf(new MaxCountConstraint(), $count, $bound);
 
 		if ($reports === true) {
@@ -162,5 +162,5 @@ final class CountConstraintsTest extends TestCase {
 		}
 
 		$this->assertSame([], $results);
-	}//end testMaxCount()
+	}//end testTooManyValuesBreakMaxCount()
 }//end class

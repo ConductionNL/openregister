@@ -101,9 +101,9 @@ final class RefUrlTest extends TestCase {
 	 * @return void
 	 */
 	#[DataProvider('references')]
-	public function testResolve(string $base, string $ref, string $expected): void {
+	public function testARefResolvesAgainstItsBase(string $base, string $ref, string $expected): void {
 		$this->assertSame(expected: $expected, actual: (new RefUrl())->resolve(base: $base, ref: $ref));
-	}//end testResolve()
+	}//end testARefResolvesAgainstItsBase()
 
 	/**
 	 * The idRewrite rule replaces a matching prefix and leaves other URLs alone.

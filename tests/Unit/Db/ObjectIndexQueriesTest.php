@@ -87,9 +87,9 @@ final class ObjectIndexQueriesTest extends TestCase {
 	 *
 	 * @return void
 	 */
-	public function testTableOf(): void {
+	public function testTheMagicTableIsNamedAfterRegisterAndSchema(): void {
 		$this->assertSame('openregister_table_3_9', (new ObjectIndexQueries())->tableOf(['register_id' => '3', 'schema_id' => 9]));
-	}//end testTableOf()
+	}//end testTheMagicTableIsNamedAfterRegisterAndSchema()
 
 	/**
 	 * The rows are read and the cursor closed.

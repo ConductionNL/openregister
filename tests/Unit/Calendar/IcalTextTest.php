@@ -143,8 +143,8 @@ class IcalTextTest extends TestCase {
 	 * @return void
 	 */
 	#[DataProvider('unescapeCases')]
-	public function testUnescape(string $escaped, string $expected): void {
+	public function testTextEscapesAreUndoneLongestMatchFirst(string $escaped, string $expected): void {
 		$this->assertSame(expected: $expected, actual: $this->text->unescape(text: $escaped));
-	}//end testUnescape()
+	}//end testTextEscapesAreUndoneLongestMatchFirst()
 
 }//end class

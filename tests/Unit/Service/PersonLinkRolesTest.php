@@ -102,11 +102,11 @@ class PersonLinkRolesTest extends TestCase {
 	 *
 	 * @return void
 	 */
-	public function testRoleOf(): void {
+	public function testTheRoleIsTrimmedAndEmptyIsNull(): void {
 		$this->assertSame('owner', $this->roles->roleOf(['role' => '  owner ']));
 		$this->assertNull($this->roles->roleOf(['role' => '   ']));
 		$this->assertNull($this->roles->roleOf([]));
-	}//end testRoleOf()
+	}//end testTheRoleIsTrimmedAndEmptyIsNull()
 
 	/**
 	 * A role in the vocabulary, no role at all, and any role on a schema without a vocabulary are allowed.

@@ -63,7 +63,7 @@ class ExampleSetRowValuesTest extends TestCase
     }
 
     #[DataProvider('ids')]
-    public function testIdOf(array $row, string $id): void
+    public function testTheRowIdIsReadFromTheRow(array $row, string $id): void
     {
         self::assertSame($id, $this->values->idOf($row));
     }

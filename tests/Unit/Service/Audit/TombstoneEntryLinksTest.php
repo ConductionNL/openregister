@@ -110,9 +110,9 @@ final class TombstoneEntryLinksTest extends TestCase {
 	 * @return void
 	 */
 	#[DataProvider('keyedFlags')]
-	public function testIsKeyed(mixed $flag, bool $expected): void {
+	public function testWhichStoredFlagsCountAsKeyed(mixed $flag, bool $expected): void {
 		$this->assertSame(expected: $expected, actual: (new TombstoneEntryLinks())->isKeyed(row: ['keyed' => $flag]));
-	}//end testIsKeyed()
+	}//end testWhichStoredFlagsCountAsKeyed()
 
 	/**
 	 * Stored flags and whether they mean keyed.
@@ -148,7 +148,7 @@ final class TombstoneEntryLinksTest extends TestCase {
 	 *
 	 * @return void
 	 */
-	public function testCanKey(): void {
+	public function testTheLedgerKeysOnlyWithAKeyedKey(): void {
 		$this->assertFalse(condition: (new TombstoneEntryLinks())->canKey());
 
 		$unset = $this->createMock(type: AuditChainKey::class);
@@ -158,5 +158,5 @@ final class TombstoneEntryLinksTest extends TestCase {
 		$set = $this->createMock(type: AuditChainKey::class);
 		$set->method('keyedFrom')->willReturn(17);
 		$this->assertTrue(condition: (new TombstoneEntryLinks(chainKey: $set))->canKey());
-	}//end testCanKey()
+	}//end testTheLedgerKeysOnlyWithAKeyedKey()
 }//end class

@@ -99,16 +99,16 @@ class FlowImportReportTest extends TestCase {
 	 * @return void
 	 */
 	#[DataProvider('entries')]
-	public function testInvalid(array $entry, ?string $expected): void {
+	public function testAnInvalidFlowDefinitionIsReported(array $entry, ?string $expected): void {
 		$this->assertSame(expected: $expected, actual: FlowImportReport::invalid(entry: $entry));
-	}//end testInvalid()
+	}//end testAnInvalidFlowDefinitionIsReported()
 
 	/**
 	 * A failed report carries the message, needs no publish, and drops its draft.
 	 *
 	 * @return void
 	 */
-	public function testFailed(): void {
+	public function testAFailedReportCarriesTheMessageAndDropsItsDraft(): void {
 		$report = FlowImportReport::BLANK_REPORT;
 		$report['draft']        = ['nodes' => []];
 		$report['draftVersion'] = 2;
@@ -120,14 +120,14 @@ class FlowImportReportTest extends TestCase {
 		$this->assertFalse(condition: $failed['needsPublish']);
 		$this->assertNull(actual: $failed['draft']);
 		$this->assertNull(actual: $failed['draftVersion']);
-	}//end testFailed()
+	}//end testAFailedReportCarriesTheMessageAndDropsItsDraft()
 
 	/**
 	 * The summary counts each action and the flows that need a publish.
 	 *
 	 * @return void
 	 */
-	public function testSummary(): void {
+	public function testTheSummaryCountsActionsAndFlowsToPublish(): void {
 		$report = [
 			['action' => FlowPortability::ACTION_CREATE, 'needsPublish' => true],
 			['action' => FlowPortability::ACTION_CREATE, 'needsPublish' => false],
@@ -141,6 +141,6 @@ class FlowImportReportTest extends TestCase {
 			actual: FlowImportReport::summary(report: $report)
 		);
 		$this->assertSame(expected: FlowImportReport::EMPTY_SUMMARY, actual: FlowImportReport::summary(report: []));
-	}//end testSummary()
+	}//end testTheSummaryCountsActionsAndFlowsToPublish()
 
 }//end class

@@ -62,12 +62,12 @@ final class MappingLoopKeyVisitorTest extends TestCase
      *
      * @return void
      */
-    public function testKeyNames(): void
+    public function testTheRenamedKeyNamesAreKnown(): void
     {
         $this->assertSame(expected: '_key', actual: MappingLoopKeyVisitor::TWIG_LOOP_KEY);
         $this->assertSame(expected: '__mapping_loop_key', actual: MappingLoopKeyVisitor::LOOP_KEY);
 
-    }//end testKeyNames()
+    }//end testTheRenamedKeyNamesAreKnown()
 
     /**
      * Inside a loop without an explicit key, `_key` reads the context's field, not the loop index.
