@@ -104,6 +104,13 @@ class TenantLifecycleServiceTest extends TestCase {
 		];
 	}
 
+	/**
+	 * Suspending an active organisation sets the suspended status and its timestamp.
+	 *
+	 * @spec openspec/specs/tenant-lifecycle/spec.md#scenario-active-organisation-can-be-suspended
+	 *
+	 * @return void
+	 */
 	public function testSuspendSetsStatusAndTimestamp(): void {
 		$org = new Organisation();
 		$org->setStatus('active');
