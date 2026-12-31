@@ -18,6 +18,7 @@ Every redacted copy `FileService::anonymizeDocument()` writes SHALL be verified 
 - **GIVEN** a PDF with a name redacted by the anonymise endpoint
 - **WHEN** an officer downloads the written copy and its text is extracted
 - **THEN** the name does not appear, and the anonymise response carried `verification.verdict` `clean` with seven routes checked
+- @e2e exclude behaviour with no screen of its own (an API response and the written file's bytes); asserted by phpunit:Service\File\AnonymiseVerificationTest::testNoLiveTextUnderTheMark (the text extracted from the written PDF copy no longer holds the name, and the anonymise response built by AnonymizationReport carries verification with verdict clean, seven routes checked and no findings)
 
 #### Scenario: an incremental update that kept the original is caught
 

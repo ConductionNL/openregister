@@ -26,6 +26,7 @@ declare(strict_types=1);
 namespace OCA\OpenRegister\Tests\Unit\Service\File;
 
 use OCA\OpenRegister\Db\EntityRelationMapper;
+use OCA\OpenRegister\Files\Controller\Support\AnonymizationReport;
 use OCA\OpenRegister\Files\Db\AnonymisationLog;
 use OCA\OpenRegister\Files\Db\AnonymisationLogMapper;
 use OCA\OpenRegister\Files\Service\File\DocumentProcessingHandler;
@@ -33,6 +34,7 @@ use OCA\OpenRegister\Files\Service\File\DocumentProcessingPlatform;
 use OCA\OpenRegister\Files\Service\File\DocumentRedactionRecords;
 use OCA\OpenRegister\Files\Service\File\DocumentRedactionServices;
 use OCA\OpenRegister\Files\Service\File\OfficeDocumentSanitizer;
+use OCA\OpenRegister\Files\Service\TextExtraction\PdfExtractor;
 use OCA\OpenRegister\Service\Anonymisation\RedactionVerdictStore;
 use OCA\OpenRegister\Service\FileService;
 use OCP\Files\File;
@@ -46,6 +48,7 @@ use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\AbstractLogger;
+use Psr\Log\NullLogger;
 use ReflectionProperty;
 use ZipArchive;
 
@@ -57,6 +60,7 @@ use ZipArchive;
 #[CoversClass(\OCA\OpenRegister\Service\Anonymisation\RedactionVerdictStore::class)]
 #[CoversClass(\OCA\OpenRegister\Service\FileService::class)]
 #[CoversClass(\OCA\OpenRegister\Files\Db\AnonymisationLog::class)]
+#[CoversClass(\OCA\OpenRegister\Files\Controller\Support\AnonymizationReport::class)]
 #[UsesClass(\OCA\OpenRegister\Service\Anonymisation\RedactionIrreversibilityVerifier::class)]
 #[UsesClass(\OCA\OpenRegister\Service\Anonymisation\RedactionOutputMode::class)]
 #[UsesClass(\OCA\OpenRegister\Service\Anonymisation\RedactionLeakRoute::class)]
@@ -327,6 +331,41 @@ class AnonymiseVerificationTest extends TestCase {
 		$this->assertCount(1, $this->logRows);
 		$this->assertSame($verification, $this->logRows[0]->getVerificationArray());
 	}//end testTheVerdictIsTakenOnTheWrittenBytes()
+
+	/**
+	 * Scenario "no live text under the mark": the text extracted from the written PDF copy no longer
+	 * holds the name, and the anonymise response carries `verification` with verdict `clean` and
+	 * seven routes checked.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/redaction-output-guarantee/spec.md#scenario-no-live-text-under-the-mark
+	 */
+	public function testNoLiveTextUnderTheMark(): void {
+		$service   = $this->fileService();
+		$source    = self::pdf();
+		$extractor = new PdfExtractor(new NullLogger());
+		$this->assertStringContainsString('Jan Jansen', $extractor->extractText($source), 'The fixture names the person before it is redacted.');
+
+		$service->anonymizeDocument(
+			node: $this->node(name: 'brief.pdf', content: $source, mime: 'application/pdf'),
+			entities: [['text' => 'Jan Jansen', 'entityType' => 'PERSON', 'key' => 'p1']]
+		);
+
+		$this->assertCount(1, $this->written);
+		$copy = (string) reset($this->written);
+		$this->assertStringNotContainsString('Jan Jansen', $extractor->extractText($copy));
+
+		$report = new AnonymizationReport(fileService: $service, logger: new NullLogger());
+		$ids    = ['original_file_id' => 77, 'anonymized_file_id' => 78, 'anonymized_path' => '/admin/files/brief_anonymized.pdf'];
+		$data   = $report->response($report->responseData([[['text' => 'Jan Jansen']], null], $ids))->getData();
+
+		$this->assertTrue($data['complete']);
+
+		$this->assertSame('clean', $data['verification']['verdict']);
+		$this->assertCount(7, $data['verification']['routesChecked']);
+		$this->assertSame([], $data['verification']['findings']);
+	}//end testNoLiveTextUnderTheMark()
 
 	/**
 	 * The DOCX title is not touched by the text pass, so the written copy still names the person there.
