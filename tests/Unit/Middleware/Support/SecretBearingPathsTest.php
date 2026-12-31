@@ -18,8 +18,8 @@ namespace OCA\OpenRegister\Tests\Unit\Middleware\Support;
 
 use OCA\OpenRegister\Middleware\Support\SecretBearingPaths;
 use PHPUnit\Framework\Attributes\CoversClass;
-use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\Attributes\UsesClass;
+use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 
 #[CoversClass(\OCA\OpenRegister\Middleware\Support\SecretBearingPaths::class)]

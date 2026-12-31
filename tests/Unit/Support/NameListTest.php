@@ -9,6 +9,8 @@ namespace OCA\OpenRegister\Tests\Unit\Support;
 
 use JsonException;
 use OCA\OpenRegister\Support\NameList;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 use UnexpectedValueException;
 
@@ -16,10 +18,9 @@ use UnexpectedValueException;
  * A name-list file is returned in file order, read once per request, and refused unless it is a JSON array of strings.
  * The classes that keep their names in such a file find them there.
  *
- * @covers \OCA\OpenRegister\Support\NameList
- *
  * @spec exclude Refactoring helper without behaviour of its own (#19399).
  */
+#[CoversClass(\OCA\OpenRegister\Support\NameList::class)]
 class NameListTest extends TestCase {
 	/**
 	 * Temporary files written by a test.
@@ -84,9 +85,8 @@ class NameListTest extends TestCase {
 	 * @param class-string<\Throwable> $exception The refusal expected.
 	 *
 	 * @return void
-	 *
-	 * @dataProvider notAList
 	 */
+	#[DataProvider('notAList')]
 	public function testItRefusesAFileThatIsNotAListOfNames(string $contents, string $exception): void {
 		$file = $this->writeFile($contents);
 
@@ -119,9 +119,8 @@ class NameListTest extends TestCase {
 	 * @param string $expected A name the list must hold.
 	 *
 	 * @return void
-	 *
-	 * @dataProvider listFiles
 	 */
+	#[DataProvider('listFiles')]
 	public function testEachShippedListHoldsItsNames(string $path, string $expected): void {
 		$names = NameList::read(file: dirname(__DIR__, 3) . '/lib/' . $path);
 

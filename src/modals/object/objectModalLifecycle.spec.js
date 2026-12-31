@@ -1,4 +1,4 @@
-/**
+/*!
  * How the copy, lock and download modals open and close: the state each
  * resets, the store call that closes it, a pending close that is cancelled,
  * the copy name proposed when the copy dialog opens, and the download that
@@ -7,6 +7,7 @@
  * @license EUPL-1.2
  * @copyright 2026 Conduction B.V.
  */
+
 import CopyObject from './CopyObject.vue'
 import DownloadObject from './DownloadObject.vue'
 import LockObject from './LockObject.vue'

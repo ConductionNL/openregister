@@ -22,16 +22,16 @@ use OCA\OpenRegister\AppHost\Observability\MetricSample;
 use OCA\OpenRegister\Service\Observability\RequestMetricsProvider;
 use OCA\OpenRegister\Service\Observability\RequestMetricsStore;
 use OCA\OpenRegister\Service\Observability\RouteTemplates;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 use RuntimeException;
 
-/**
- * @covers \OCA\OpenRegister\Service\Observability\RequestMetricsProvider
- * @uses   \OCA\OpenRegister\Service\Observability\RouteTemplates
- * @uses   \OCA\OpenRegister\Service\Observability\HistogramPoints
- * @uses   \OCA\OpenRegister\AppHost\Observability\MetricSample
- */
+#[CoversClass(\OCA\OpenRegister\Service\Observability\RequestMetricsProvider::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Observability\RouteTemplates::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Observability\HistogramPoints::class)]
+#[UsesClass(\OCA\OpenRegister\AppHost\Observability\MetricSample::class)]
 final class RequestMetricsProviderTest extends TestCase {
 
 	/**

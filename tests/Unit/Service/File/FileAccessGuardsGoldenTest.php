@@ -48,34 +48,34 @@ use OCP\IGroupManager;
 use OCP\IServerContainer;
 use OCP\IUser;
 use OCP\IUserSession;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\AbstractLogger;
 use Psr\Log\LoggerInterface;
 
-/**
- * @covers \OCA\OpenRegister\Service\File\FileLockHandler
- * @covers \OCA\OpenRegister\Service\File\FilePublishingHandler
- * @covers \OCA\OpenRegister\Service\File\FileValidationHandler
- * @uses \OCA\OpenRegister\Db\ObjectEntity
- * @uses \OCA\OpenRegister\Service\File\FileSession
- * @uses \OCA\OpenRegister\Service\File\ObjectFileFinder
- * @uses \OCA\OpenRegister\Service\File\ObjectFileLookup
- * @uses \OCA\OpenRegister\Service\File\ExecutableContentDetector
- * @uses   \OCA\OpenRegister\Db\ObjectEntity
- * @uses   \OCA\OpenRegister\Service\File\FileSession
- * @uses   \OCA\OpenRegister\Service\File\ObjectFileFinder
- * @uses   \OCA\OpenRegister\Service\File\ObjectFileLookup
- * @uses   \OCA\OpenRegister\Service\File\ExecutableContentDetector
- * @uses \OCA\OpenRegister\Service\Anonymisation\OriginalCustodyService
- * @uses \OCA\OpenRegister\Db\FileDigest
- * @uses \OCA\OpenRegister\Db\MagicMapper\StatisticsScope
- * @uses \OCA\OpenRegister\Files\Db\PublicShareRequest
- * @uses \OCA\OpenRegister\Kernel\Contracts\ListQuery
- * @uses \OCA\OpenRegister\Exception\FileActionRefusedException
- * @uses \OCA\OpenRegister\Service\Anonymisation\AnonymisedCopyName
- * @uses \OCA\OpenRegister\Files\Db\PublicationWindow
- * @uses \OCA\OpenRegister\AppInfo\ClassAliasMap
- */
+#[CoversClass(\OCA\OpenRegister\Service\File\FileLockHandler::class)]
+#[CoversClass(\OCA\OpenRegister\Service\File\FilePublishingHandler::class)]
+#[CoversClass(\OCA\OpenRegister\Service\File\FileValidationHandler::class)]
+#[UsesClass(\OCA\OpenRegister\Db\ObjectEntity::class)]
+#[UsesClass(\OCA\OpenRegister\Service\File\FileSession::class)]
+#[UsesClass(\OCA\OpenRegister\Service\File\ObjectFileFinder::class)]
+#[UsesClass(\OCA\OpenRegister\Service\File\ObjectFileLookup::class)]
+#[UsesClass(\OCA\OpenRegister\Service\File\ExecutableContentDetector::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Anonymisation\OriginalCustodyService::class)]
+#[UsesClass(\OCA\OpenRegister\Db\FileDigest::class)]
+#[UsesClass(\OCA\OpenRegister\Db\MagicMapper\StatisticsScope::class)]
+#[UsesClass(\OCA\OpenRegister\Files\Db\PublicShareRequest::class)]
+#[UsesClass(\OCA\OpenRegister\Kernel\Contracts\ListQuery::class)]
+#[UsesClass(\OCA\OpenRegister\Exception\FileActionRefusedException::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Anonymisation\AnonymisedCopyName::class)]
+#[UsesClass(\OCA\OpenRegister\Files\Db\PublicationWindow::class)]
+#[UsesClass(\OCA\OpenRegister\AppInfo\ClassAliasMap::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Service\File\FilePublicShares::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Service\File\FilePublicationGuard::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Service\File\FilePublishingParts::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Service\File\ObjectFilesZip::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Service\File\RedactedCopyCustody::class)]
 class FileAccessGuardsGoldenTest extends TestCase {
 	use PassThroughDigestsTrait;
 

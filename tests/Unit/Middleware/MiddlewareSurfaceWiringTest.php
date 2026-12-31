@@ -20,7 +20,6 @@ use PHPUnit\Framework\TestCase;
  * positions 21 to 30 of MiddlewareReplay::order(), in that order,
  * and which of them are registered globally.
  *
- *
  * @spec openspec/specs/objects-crud/spec.md#requirement-a-batched-read-answers-what-its-get-answers
  */
 #[CoversClass(\OCA\OpenRegister\Middleware\MiddlewareSurfaceWiring::class)]

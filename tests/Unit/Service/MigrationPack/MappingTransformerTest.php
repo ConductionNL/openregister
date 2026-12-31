@@ -25,14 +25,15 @@ namespace OCA\OpenRegister\Tests\Unit\Service\MigrationPack;
 use OCA\OpenRegister\Service\MigrationPack\MappingTransformer;
 use OCA\OpenRegister\Service\MigrationPack\TransformRequest;
 use OCP\IL10N;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 
 /**
  * Transforms return a value or a translated error; pointers walk nested rows.
- *
- * @covers \OCA\OpenRegister\Service\MigrationPack\MappingTransformer
- * @uses \OCA\OpenRegister\Service\MigrationPack\TransformRequest
  */
+#[CoversClass(\OCA\OpenRegister\Service\MigrationPack\MappingTransformer::class)]
+#[UsesClass(\OCA\OpenRegister\Service\MigrationPack\TransformRequest::class)]
 class MappingTransformerTest extends TestCase {
 
 	/**

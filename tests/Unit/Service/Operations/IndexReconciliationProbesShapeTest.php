@@ -4,7 +4,7 @@
  * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
  * SPDX-License-Identifier: EUPL-1.2
  *
- * The exact shape of IndexReconciliationProbes::probes(): the five slugs in
+ * The exact shape of IndexReconciliationProbes::probes(): the six slugs in
  * order, every key of every probe in order with its value, the skip reason of
  * the embedding probe with vectorisation off and on, and that each `query` is
  * a closure over the named query builder of that probe.
@@ -27,10 +27,12 @@ use ReflectionFunction;
 
 class IndexReconciliationProbesShapeTest extends TestCase
 {
-    private function probes(mixed $stored): array
+    private function probes(mixed $stored, string $objectIndexComplete = '1'): array
     {
         $appConfig = $this->createStub(IAppConfig::class);
-        $appConfig->method('getValueString')->willReturn($stored);
+        $appConfig->method('getValueString')->willReturnCallback(
+            fn (string $app, string $key): string => $key === 'object_index_complete' ? $objectIndexComplete : $stored
+        );
 
         return (new IndexReconciliationProbes($appConfig))->probes();
     }
@@ -48,7 +50,7 @@ class IndexReconciliationProbesShapeTest extends TestCase
         return $shape;
     }
 
-    private function expected(?string $skip): array
+    private function expected(?string $skip, ?string $objectIndexSkip = null): array
     {
         return [
             'index-file-missing' => [
@@ -67,6 +69,15 @@ class IndexReconciliationProbesShapeTest extends TestCase
                 'repairKind' => 'delete',
                 'table' => 'openregister_chunks',
                 'query' => 'orphanedChunksQuery',
+            ],
+            'index-object-chunk-orphaned' => [
+                'title' => 'Chunks of an object that is gone',
+                'description' => 'A chunk whose source object no longer exists.',
+                'repair' => 'Delete the chunks.',
+                'repairKind' => 'delete',
+                'table' => 'openregister_chunks',
+                'skip' => $objectIndexSkip,
+                'query' => 'orphanedObjectChunksQuery',
             ],
             'index-chunk-stale' => [
                 'title' => 'Chunks older than their file',
@@ -108,5 +119,16 @@ class IndexReconciliationProbesShapeTest extends TestCase
     public function testWithVectorisationOnNoProbeSkips(): void
     {
         $this->assertSame($this->expected(null), $this->withoutQueries($this->probes('{"vectorizationEnabled":true}')));
+    }
+
+    public function testWithAnIncompleteObjectIndexTheOrphanedObjectChunkProbeSaysWhyItSkips(): void
+    {
+        $expected = $this->expected(
+            null,
+            'The object index is not complete yet, so a missing object cannot be told from one the index has not read.'
+        );
+
+        $this->assertSame($expected, $this->withoutQueries($this->probes('{"vectorizationEnabled":true}', '0')));
+        $this->assertSame($expected, $this->withoutQueries($this->probes('{"vectorizationEnabled":true}', '')));
     }
 }

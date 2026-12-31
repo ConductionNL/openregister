@@ -1,4 +1,4 @@
-/**
+/*!
  * The deleted-items sidebar: the deleter choices from the list, loading the
  * statistics, the route query it writes and reads back, and the filters it
  * announces on the event bus. Hooks and methods run against a plain `this`
@@ -8,6 +8,7 @@
  * @license EUPL-1.2
  * @copyright 2026 Conduction B.V.
  */
+
 import DeletedSideBar from './DeletedSideBar.vue'
 
 jest.mock('@nextcloud/vue', () => ({}))

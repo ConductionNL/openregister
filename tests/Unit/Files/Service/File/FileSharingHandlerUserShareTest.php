@@ -31,6 +31,8 @@ use OCP\IUser;
 use OCP\IUserManager;
 use OCP\Share\IManager;
 use OCP\Share\IShare;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
@@ -39,11 +41,10 @@ use OCA\OpenRegister\Files\Service\File\UserShareGrant;
 /**
  * A file is shared once per user; a folder only with an existing user; failures are
  * re-thrown for files and swallowed into null for folders.
- *
- * @covers \OCA\OpenRegister\Files\Service\File\FileSharingHandler
- * @covers \OCA\OpenRegister\Files\Service\File\FileSharingAccounts
- * @uses \OCA\OpenRegister\Files\Service\File\UserShareGrant
  */
+#[CoversClass(\OCA\OpenRegister\Files\Service\File\FileSharingHandler::class)]
+#[CoversClass(\OCA\OpenRegister\Files\Service\File\FileSharingAccounts::class)]
+#[UsesClass(\OCA\OpenRegister\Files\Service\File\UserShareGrant::class)]
 final class FileSharingHandlerUserShareTest extends TestCase {
 
 	private IManager&MockObject $shares;

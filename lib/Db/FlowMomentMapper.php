@@ -165,7 +165,7 @@ class FlowMomentMapper extends QBMapper {
 	 *
 	 * @return int The rows removed.
 	 *
-	 * @spec openspec/changes/archive/2026-12-05-flow-calendar-and-webhook-triggers/specs/flow-engine/spec.md#scenario-a-cleared-date-or-a-deleted-record-cancels-the-run
+	 * @spec openspec/specs/flow-engine/spec.md#requirement-a-calendar-trigger-starts-a-flow-at-a-date-held-on-a-record
 	 */
 	public function deleteForObject(string $objectUuid): int {
 		$qb = $this->db->getQueryBuilder();

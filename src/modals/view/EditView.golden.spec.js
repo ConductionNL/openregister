@@ -1,4 +1,4 @@
-/**
+/*!
  * Golden record of EditView's save and user search: the store and OCS calls,
  * the state left behind, what is logged and what is emitted.
  *
@@ -6,6 +6,7 @@
  * @license EUPL-1.2
  * @copyright 2026 Conduction B.V.
  */
+
 import EditView from './EditView.vue'
 import { viewsStore } from '../../store/store.js'
 

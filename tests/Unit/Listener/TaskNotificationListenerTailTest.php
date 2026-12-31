@@ -34,6 +34,7 @@ use PHPUnit\Framework\Attributes\UsesClass;
 #[UsesClass(\OCA\OpenRegister\Event\AbstractTaskEvent::class)]
 #[UsesClass(\OCA\OpenRegister\Event\TaskTransitionedEvent::class)]
 #[UsesClass(\OCA\OpenRegister\Notifications\Service\Notification\TransitionNotice::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\AppInfo\ClassAliasMap::class)]
 final class TaskNotificationListenerTailTest extends TestCase {
 
 	public function testATaskWithoutAUuidHasNothingToWithdraw(): void {

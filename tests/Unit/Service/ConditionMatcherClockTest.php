@@ -28,6 +28,7 @@ use OCA\OpenRegister\Service\ConditionUserResolvers;
 use OCA\OpenRegister\Service\OperatorEvaluator;
 use OCP\AppFramework\Utility\ITimeFactory;
 use OCP\IUserSession;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Container\ContainerInterface;
 use Psr\Log\LoggerInterface;
@@ -35,9 +36,8 @@ use Psr\Log\LoggerInterface;
 /**
  * A publication window (`{"publicatieDatum": {"$lte": "$now"}}`) must be testable on both sides
  * of its date, so `$now` comes from a clock a test can set.
- *
- * @covers \OCA\OpenRegister\Service\ConditionMatcher
  */
+#[CoversClass(\OCA\OpenRegister\Service\ConditionMatcher::class)]
 final class ConditionMatcherClockTest extends TestCase {
 
 	/**

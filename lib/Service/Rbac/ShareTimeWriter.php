@@ -20,7 +20,7 @@
  *
  * @link https://www.OpenRegister.app
  *
- * @spec openspec/changes/example-set-access-links-and-grants/specs/example-sets/spec.md#requirement-a-fragment-may-declare-grants-on-its-objects
+ * @spec openspec/specs/example-sets/spec.md#requirement-a-fragment-may-declare-grants-on-its-objects
  */
 
 declare(strict_types=1);
@@ -34,7 +34,7 @@ use OCP\IDBConnection;
 /**
  * Writes `stime` of one share and its per-recipient rows.
  *
- * @spec openspec/changes/example-set-access-links-and-grants/specs/example-sets/spec.md#requirement-a-fragment-may-declare-grants-on-its-objects
+ * @spec openspec/specs/example-sets/spec.md#requirement-a-fragment-may-declare-grants-on-its-objects
  */
 class ShareTimeWriter {
 
@@ -56,7 +56,7 @@ class ShareTimeWriter {
 	 *
 	 * @return int How many rows were written.
 	 *
-	 * @spec openspec/changes/example-set-access-links-and-grants/specs/example-sets/spec.md#requirement-a-fragment-may-declare-grants-on-its-objects
+	 * @spec openspec/specs/example-sets/spec.md#requirement-a-fragment-may-declare-grants-on-its-objects
 	 */
 	public function stamp(int $shareId, DateTimeInterface $moment): int {
 		$qb = $this->db->getQueryBuilder();

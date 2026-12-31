@@ -23,11 +23,10 @@ declare(strict_types=1);
 namespace OCA\OpenRegister\Tests\Unit\Db;
 
 use OCA\OpenRegister\Db\FlowVersion;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 
-/**
- * @covers \OCA\OpenRegister\Db\FlowVersion
- */
+#[CoversClass(\OCA\OpenRegister\Db\FlowVersion::class)]
 class FlowVersionStatusTest extends TestCase {
 
 	/**

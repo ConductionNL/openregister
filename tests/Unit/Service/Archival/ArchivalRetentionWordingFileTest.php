@@ -13,6 +13,7 @@ declare(strict_types=1);
 namespace OCA\OpenRegister\Tests\Unit\Service\Archival;
 
 use OCA\OpenRegister\Service\Archival\ArchivalRetentionGuard;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 use ReflectionMethod;
 
@@ -20,9 +21,8 @@ use ReflectionMethod;
  * The refusal wording ArchivalRetentionGuard reads from archival-retention-wording.json:
  * every context has a text for every ground, keyed by the class's own constants, and
  * every text says what happened, on what basis and what happens next.
- *
- * @covers \OCA\OpenRegister\Service\Archival\ArchivalRetentionGuard
  */
+#[CoversClass(\OCA\OpenRegister\Service\Archival\ArchivalRetentionGuard::class)]
 class ArchivalRetentionWordingFileTest extends TestCase {
 
 	/**

@@ -24,14 +24,14 @@ namespace OCA\OpenRegister\Tests\Unit\Service\Merge;
 
 use OCA\OpenRegister\Service\Merge\MergeService;
 use OCA\OpenRegister\Service\Merge\RoundTripDates;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 
 /**
  * Pins RoundTripDates::normalise and that MergeService::normaliseRoundTripDates delegates.
- *
- * @covers \OCA\OpenRegister\Service\Merge\RoundTripDates
- * @covers \OCA\OpenRegister\Service\Merge\MergeService
  */
+#[CoversClass(\OCA\OpenRegister\Service\Merge\RoundTripDates::class)]
+#[CoversClass(\OCA\OpenRegister\Service\Merge\MergeService::class)]
 final class RoundTripDatesTest extends TestCase {
 
 	/**

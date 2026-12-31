@@ -23,12 +23,11 @@ namespace OCA\OpenRegister\Tests\Unit\Service\Edepot;
 
 use OCA\OpenRegister\Service\Edepot\EdepotTransferService;
 use OCA\OpenRegister\Service\Edepot\TransferPipeline;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 use ReflectionClass;
 
-/**
- * @covers \OCA\OpenRegister\Service\Edepot\TransferPipeline
- */
+#[CoversClass(\OCA\OpenRegister\Service\Edepot\TransferPipeline::class)]
 class TransferPipelineTest extends TestCase {
 
 	public function testTheServiceTakesItsStepsAsOneBundleOfAtMostFour(): void {

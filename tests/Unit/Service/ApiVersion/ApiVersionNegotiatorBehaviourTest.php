@@ -25,18 +25,18 @@ use OCA\OpenRegister\Service\ApiVersion\ApiVersion;
 use OCA\OpenRegister\Service\ApiVersion\ApiVersionCatalogue;
 use OCA\OpenRegister\Service\ApiVersion\ApiVersionNegotiator;
 use OCP\IRequest;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 
-/**
- * @covers \OCA\OpenRegister\Service\ApiVersion\ApiVersionNegotiator
- * @uses   \OCA\OpenRegister\Service\ApiVersion\ApiVersionNegotiation
- * @uses   \OCA\OpenRegister\Service\ApiVersion\ApiVersion
- * @uses   \OCA\OpenRegister\Service\ApiVersion\ApiVersionLifecycle
- * @uses   \OCA\OpenRegister\Service\ApiVersion\ApiVersionField
- * @uses \OCA\OpenRegister\AppInfo\ClassAliasMap
- */
+#[CoversClass(\OCA\OpenRegister\Service\ApiVersion\ApiVersionNegotiator::class)]
+#[UsesClass(\OCA\OpenRegister\Service\ApiVersion\ApiVersionNegotiation::class)]
+#[UsesClass(\OCA\OpenRegister\Service\ApiVersion\ApiVersion::class)]
+#[UsesClass(\OCA\OpenRegister\Service\ApiVersion\ApiVersionLifecycle::class)]
+#[UsesClass(\OCA\OpenRegister\Service\ApiVersion\ApiVersionField::class)]
+#[UsesClass(\OCA\OpenRegister\AppInfo\ClassAliasMap::class)]
 class ApiVersionNegotiatorBehaviourTest extends TestCase
 {
     /** @var ApiVersionCatalogue&MockObject */

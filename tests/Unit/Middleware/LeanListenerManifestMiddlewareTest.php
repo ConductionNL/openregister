@@ -97,7 +97,6 @@ class LeanListenerManifestMiddlewareTest extends TestCase {
 	/**
 	 * On the lean entry point itself nothing is read or recorded: its listeners are not the full stack's.
 	 *
-	 *
 	 * @return void
 	 */
 	#[RunInSeparateProcess]

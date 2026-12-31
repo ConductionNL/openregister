@@ -28,15 +28,16 @@ use OCA\OpenRegister\Tests\Unit\Controller\Support\ManifestControllerFactory;
 use OCP\App\IAppManager;
 use OCP\AppFramework\Http;
 use OCP\IRequest;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 
 /**
  * A read that fails after the readability check answers 404, not an empty manifest.
- *
- * @covers \OCA\OpenRegister\Controller\ManifestController
- * @uses   \OCA\OpenRegister\Controller\Support\ManifestControllerServices
  */
+#[CoversClass(\OCA\OpenRegister\Controller\ManifestController::class)]
+#[UsesClass(\OCA\OpenRegister\Controller\Support\ManifestControllerServices::class)]
 class ManifestControllerUnreadableFileTest extends TestCase {
 
 	/**

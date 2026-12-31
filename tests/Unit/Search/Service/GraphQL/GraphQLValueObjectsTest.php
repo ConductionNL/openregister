@@ -32,13 +32,13 @@ use OCA\OpenRegister\Search\Service\GraphQL\SchemaGenerator;
 use OCA\OpenRegister\Service\GraphQL\GraphQLResolver;
 use OCA\OpenRegister\Kernel\Contracts\Core\ObjectAccessInterface;
 use OCA\OpenRegister\Kernel\Contracts\Core\PropertyAccessInterface;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 
-/**
- * @covers \OCA\OpenRegister\Search\Service\GraphQL\GraphQLRequest
- * @covers \OCA\OpenRegister\Search\Service\GraphQL\GraphQLSchemaServices
- * @covers \OCA\OpenRegister\Search\Service\GraphQL\GraphQLAccessServices
- */
+#[CoversClass(\OCA\OpenRegister\Search\Service\GraphQL\GraphQLRequest::class)]
+#[CoversClass(\OCA\OpenRegister\Search\Service\GraphQL\GraphQLSchemaServices::class)]
+#[CoversClass(\OCA\OpenRegister\Search\Service\GraphQL\GraphQLAccessServices::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Search\Service\GraphQL\GraphQLErrorFormatter::class)]
 class GraphQLValueObjectsTest extends TestCase {
 
 	public function testARequestDefaultsToNoVariablesAndNoOperationName(): void {

@@ -67,6 +67,7 @@ use OCP\AppFramework\Http\JSONResponse;
 use OCP\IAppConfig;
 use OCP\IDBConnection;
 use OCP\IRequest;
+use PHPUnit\Framework\Attributes\Group;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
@@ -80,11 +81,10 @@ use OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindTarget;
  * Exercises the controller round-trip (POST → cache → GET → PUT → cache →
  * DELETE without/with force) directly against the real services to prove the
  * cache invalidation chain holds in the same PHP worker.
- *
- * @group DB
- * @group integration
- * @group runtime-schema-api
  */
+#[Group('DB')]
+#[Group('integration')]
+#[Group('runtime-schema-api')]
 class RuntimeSchemaReloadTest extends TestCase {
 
 	/**

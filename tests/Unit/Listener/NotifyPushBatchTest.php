@@ -13,13 +13,13 @@ namespace OCA\OpenRegister\Tests\Unit\Listener;
 
 use OCA\OpenRegister\Listener\NotifyPushBatch;
 use OCA\OpenRegister\Listener\NotifyPushListener;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 
-/**
- * @covers \OCA\OpenRegister\Listener\NotifyPushBatch
- * @uses \OCA\OpenRegister\Listener\NotifyPushListener
- * @uses \OCA\OpenRegister\Listener\CollectionHint
- */
+#[CoversClass(\OCA\OpenRegister\Listener\NotifyPushBatch::class)]
+#[UsesClass(\OCA\OpenRegister\Listener\NotifyPushListener::class)]
+#[UsesClass(\OCA\OpenRegister\Listener\CollectionHint::class)]
 final class NotifyPushBatchTest extends TestCase {
 
 	protected function setUp(): void {

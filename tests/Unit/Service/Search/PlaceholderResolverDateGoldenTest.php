@@ -20,6 +20,7 @@ use DateTimeImmutable;
 use DateTimeZone;
 use OCA\OpenRegister\Search\Service\Search\PlaceholderResolver;
 use OCP\IUserSession;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 
@@ -27,9 +28,8 @@ use PHPUnit\Framework\TestCase;
  * Each placeholder is compared with the same date computed independently at
  * test time, so no date is pinned; strings that are not date placeholders
  * come back unchanged.
- *
- * @covers \OCA\OpenRegister\Search\Service\Search\PlaceholderResolver
  */
+#[CoversClass(\OCA\OpenRegister\Search\Service\Search\PlaceholderResolver::class)]
 final class PlaceholderResolverDateGoldenTest extends TestCase {
 
 	/**

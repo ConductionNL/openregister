@@ -27,14 +27,14 @@ use OCA\OpenRegister\Listener\FlowTriggerListener;
 use OCA\OpenRegister\Service\Flow\Nodes\TriggerObjectNode;
 use OCP\IL10N;
 use OCP\IURLGenerator;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use ReflectionClass;
 
-/**
- * @covers \OCA\OpenRegister\Service\Flow\Nodes\TriggerObjectNode
- * @uses \OCA\OpenRegister\Service\Flow\Nodes\TriggerNodeBase
- * @uses \OCA\OpenRegister\Service\Rules\RuleScope
- */
+#[CoversClass(\OCA\OpenRegister\Service\Flow\Nodes\TriggerObjectNode::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Flow\Nodes\TriggerNodeBase::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Rules\RuleScope::class)]
 final class TriggerObjectNodeTest extends TestCase {
 
 	private TriggerObjectNode $node;
@@ -121,6 +121,15 @@ final class TriggerObjectNodeTest extends TestCase {
 	public function testTransitionOnTheWrongEventIsRefused(): void {
 		$this->assertRefused($this->config('object.created', ['transition' => ['to' => ['closed']]]), ['"transition"', 'object.transitioned', 'object.created']);
 	}//end testTransitionOnTheWrongEventIsRefused()
+
+	/**
+	 * A visibility filter on another event than a note being added names the key and the event it belongs to.
+	 *
+	 * @return void
+	 */
+	public function testVisibilityOnTheWrongEventIsRefused(): void {
+		$this->assertRefused($this->config('object.updated', ['visibility' => 'public']), ['"visibility"', 'object.noteAdded', 'object.updated']);
+	}//end testVisibilityOnTheWrongEventIsRefused()
 
 	/**
 	 * A malformed transition filter is refused, naming what is wrong.

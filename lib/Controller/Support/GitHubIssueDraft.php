@@ -25,7 +25,7 @@ namespace OCA\OpenRegister\Controller\Support;
 /**
  * The caller-supplied fields of one GitHub issue submission.
  *
- * @spec openspec/changes/add-features-roadmap-menu/tasks.md#task-6
+ * @spec openspec/specs/features-roadmap-menu/spec.md
  */
 final class GitHubIssueDraft {
 	/**
@@ -36,7 +36,7 @@ final class GitHubIssueDraft {
 	 * @param string $body The issue body.
 	 * @param ?string $specRef The capability slug, or null.
 	 *
-	 * @spec openspec/changes/add-features-roadmap-menu/tasks.md#task-6
+	 * @spec openspec/specs/features-roadmap-menu/spec.md
 	 */
 	public function __construct(
 		public readonly string $repo,

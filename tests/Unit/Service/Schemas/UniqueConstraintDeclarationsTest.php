@@ -22,12 +22,12 @@ declare(strict_types=1);
 namespace OCA\OpenRegister\Tests\Unit\Service\Schemas;
 
 use OCA\OpenRegister\Service\Schemas\UniqueConstraintDeclarations;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 
-/**
- * @covers \OCA\OpenRegister\Service\Schemas\UniqueConstraintDeclarations
- * @uses   \OCA\OpenRegister\Service\Schemas\UniqueConstraintEvaluator
- */
+#[CoversClass(\OCA\OpenRegister\Service\Schemas\UniqueConstraintDeclarations::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Schemas\UniqueConstraintEvaluator::class)]
 class UniqueConstraintDeclarationsTest extends TestCase {
 
 	/**

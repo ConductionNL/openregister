@@ -31,25 +31,26 @@ use OCA\OpenRegister\Service\Audit\AuditResealInterface;
 use OCA\OpenRegister\Service\Archival\DraftTrailRedaction;
 use OCP\IUser;
 use OCP\IUserSession;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 use RuntimeException;
 
 /**
  * Tests for DraftTrailRedaction.
- *
- * @covers \OCA\OpenRegister\Service\Archival\DraftTrailRedaction
- * @covers \OCA\OpenRegister\Service\Archival\ObjectTrailRedaction
- * @uses \OCA\OpenRegister\Db\AuditTrail
- * @uses \OCA\OpenRegister\Service\Archival\TrailRedactionRequest
- * @uses \OCA\OpenRegister\Db\ObjectEntity
- * @uses \OCA\OpenRegister\Service\Archival\AnonymisationAuthority
- * @uses \OCA\OpenRegister\Service\Archival\AnonymisationPlan
- * @uses \OCA\OpenRegister\Service\Archival\AnonymisedPayload
- * @uses \OCA\OpenRegister\Service\Archival\AuditDiffRedactionTarget
- * @uses \OCA\OpenRegister\Service\Archival\AuditTrailAnonymisationTarget
- * @uses \OCA\OpenRegister\AppInfo\ClassAliasMap
  */
+#[CoversClass(\OCA\OpenRegister\Service\Archival\DraftTrailRedaction::class)]
+#[CoversClass(\OCA\OpenRegister\Service\Archival\ObjectTrailRedaction::class)]
+#[UsesClass(\OCA\OpenRegister\Db\AuditTrail::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Archival\TrailRedactionRequest::class)]
+#[UsesClass(\OCA\OpenRegister\Db\ObjectEntity::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Archival\AnonymisationAuthority::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Archival\AnonymisationPlan::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Archival\AnonymisedPayload::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Archival\AuditDiffRedactionTarget::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Archival\AuditTrailAnonymisationTarget::class)]
+#[UsesClass(\OCA\OpenRegister\AppInfo\ClassAliasMap::class)]
 class DraftTrailRedactionTest extends TestCase {
 
 	/**

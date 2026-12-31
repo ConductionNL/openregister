@@ -17,16 +17,21 @@ use OCA\OpenRegister\Db\ObjectEntity;
 use OCA\OpenRegister\Kernel\Contracts\ObjectOperationsInterface;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindOptions;
 use OCA\OpenRegister\Service\WriteCause;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use ReflectionMethod;
 
 /**
  * The draft-key loader of a listing finds one object by uuid with the listing's own find options.
  *
- * @covers \OCA\OpenRegister\Controller\ObjectsController
- *
  * @spec openspec/specs/content-versioning/spec.md#requirement-drafts-never-appear-as-objects-in-lists-or-search
  */
+#[CoversClass(\OCA\OpenRegister\Controller\ObjectsController::class)]
+#[UsesClass(\OCA\OpenRegister\Db\ObjectEntity::class)]
+#[UsesClass(\OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindOptions::class)]
+#[UsesClass(\OCA\OpenRegister\Service\WriteCause::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Service\CauseFrame::class)]
 class ObjectsControllerLookupLoaderTest extends TestCase {
 
 	public function testTheLoaderFindsTheUuidWithTheListingsOptions(): void {
@@ -51,7 +56,7 @@ class ObjectsControllerLookupLoaderTest extends TestCase {
 	public function testEachLoadIsALookup(): void {
 		(new WriteCause())->reset();
 		$seen    = [];
-		$service = $this->createMock(originalClassName: ObjectOperationsInterface::class);
+		$service = $this->createMock(type: ObjectOperationsInterface::class);
 		$service->method('find')->willReturnCallback(
 			static function () use (&$seen): ObjectEntity {
 				$seen[] = (new WriteCause())->current()['cause'];
