@@ -2034,3 +2034,5 @@ pat-check cb as=clydebarcode-conduction expected=clydebarcode-conduction pat=pre
 - 2026-12-31T08:36:14Z cb-5 run-end 46m reason:other: review queue emptied, one coverage slice built and PR opened, then time used stories:ConductionNL/shillinq#5113
 - 2026-12-31T08:37:13Z cb-1 start
 pat-check cb as=clydebarcode-conduction expected=clydebarcode-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+2026-12-31T08:59:31Z cb-4 start
+pat-check cb as=clydebarcode-conduction expected=clydebarcode-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
