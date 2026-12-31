@@ -1880,3 +1880,5 @@ pat-check cb as=clydebarcode-conduction expected=clydebarcode-conduction pat=pre
 - 2026-12-31T02:47:51Z cb-5 run-end 41m reason:other: auto mode refused the FIXED review post on openregister#22702, claim released stories:ConductionNL/.github#1423,ConductionNL/design-system#1643,ConductionNL/design-system#1642,ConductionNL/integriq#5608
 2026-12-31T02:45:18Z cb-2 start
 pat-check cb as=clydebarcode-conduction expected=clydebarcode-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+2026-12-31T02:52:01Z cb-3 start
+pat-check cb as=clydebarcode-conduction expected=clydebarcode-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
