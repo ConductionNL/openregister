@@ -1865,3 +1865,5 @@ pat-check cb as=clydebarcode-conduction expected=clydebarcode-conduction pat=pre
 2026-12-31T01:58:53Z cb-4 start
 pat-check cb as=clydebarcode-conduction expected=clydebarcode-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
 2026-12-31T02:21:13Z cb-7 start pat-check cb as=clydebarcode-conduction expected=clydebarcode-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+2026-12-31T03:02:34Z cb-7 end reviews 14 PRs approved (coverage slices), no own PR needed work
+- 2026-12-31T03:02:34Z cb-7 run-end 42m reason:other: review queue worked for the whole run, 14 approvals stories:ConductionNL/learniq#4431,ConductionNL/thematiq#4448,ConductionNL/learniq#4435,ConductionNL/learniq#4438,ConductionNL/learniq#4437,ConductionNL/learniq#4443,ConductionNL/shillinq#5270,ConductionNL/learniq#4445,ConductionNL/learniq#4444,ConductionNL/stackiq#3702,ConductionNL/pipelinq#6711,ConductionNL/learniq#4452,ConductionNL/thematiq#4455,ConductionNL/dossiq#11121
