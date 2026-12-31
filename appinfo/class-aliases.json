@@ -1975,6 +1975,11 @@
 			"class": "OCA\\OpenRegister\\Kernel\\Contracts\\Integrations\\IntegrationCatalogueInterface",
 			"eager": false,
 			"service": true
+		},
+		"OCA\\OpenRegister\\Service\\MdiIconSvgInterface": {
+			"class": "OCA\\OpenRegister\\Kernel\\Contracts\\Core\\MdiIconSvgInterface",
+			"eager": false,
+			"service": true
 		}
 	}
 }

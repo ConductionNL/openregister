@@ -61,6 +61,11 @@ namespace OCA\OpenRegister\Service\Integration\Providers {
 	}
 }
 
+namespace OCA\OpenRegister\Service {
+	interface MdiIconSvgInterface extends \OCA\OpenRegister\Kernel\Contracts\Core\MdiIconSvgInterface {
+	}
+}
+
 namespace OCA\OpenRegister\Service\Notification {
 	interface OutboundTransportInterface extends \OCA\OpenRegister\Notifications\Service\Notification\OutboundTransportInterface {
 	}
