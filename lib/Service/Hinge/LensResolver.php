@@ -248,7 +248,7 @@ class LensResolver {
 				$this->referencedMemo = [];
 			}
 
-			$this->referencedMemo[$reference] = $this->readReferenced(reference: $reference);
+			$this->referencedMemo[$reference] = $this->fetchReferenced(reference: $reference);
 		}
 
 		$referenced = $this->referencedMemo[$reference];
@@ -266,7 +266,7 @@ class LensResolver {
 	 *
 	 * @return ObjectEntity|false The referenced object, or false.
 	 */
-	private function readReferenced(string $reference): ObjectEntity|false {
+	private function fetchReferenced(string $reference): ObjectEntity|false {
 		try {
 			// Read the referenced object WITHOUT the access filter, then decide.
 			// A filtered read cannot tell "there is no besluit" from "you may not
@@ -284,7 +284,7 @@ class LensResolver {
 			);
 			return false;
 		}
-	}//end readReferenced()
+	}//end fetchReferenced()
 
 	/**
 	 * Whether the caller may read the referenced object.
