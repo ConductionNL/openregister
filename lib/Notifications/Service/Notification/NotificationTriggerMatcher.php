@@ -168,7 +168,7 @@ final class NotificationTriggerMatcher {
 			return true;
 		}
 
-		return (new TriggerDataFilter())->holds(filter: $triggerSpec['filter'], data: ($this->context['_data'] ?? null), types: $this->contextTypes());
+		return (new TriggerDataFilter(types: $this->contextTypes()))->holds(filter: $triggerSpec['filter'], data: ($this->context['_data'] ?? null));
 	}//end dataFilterMatches()
 
 	/**

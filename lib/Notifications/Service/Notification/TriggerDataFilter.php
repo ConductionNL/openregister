@@ -37,26 +37,35 @@ use DateTimeImmutable;
 final class TriggerDataFilter {
 
 	/**
+	 * Constructor.
+	 *
+	 * @param array<string, string> $types Declared property types by name; a field without one is read as the filter value's own type.
+	 */
+	public function __construct(
+		private readonly array $types = [],
+	) {
+	}//end __construct()
+
+	/**
 	 * Whether the data satisfies the filter. Fail-closed when either is not an array.
 	 *
-	 * @param mixed                 $filter The declared `trigger.filter`.
-	 * @param mixed                 $data   The object's data.
-	 * @param array<string, string> $types  Declared property types by name.
+	 * @param mixed $filter The declared `trigger.filter`.
+	 * @param mixed $data   The object's data.
 	 *
 	 * @return bool
 	 *
 	 * @spec openspec/changes/notification-filter-on-change-triggers/specs/notificatie-engine/spec.md#requirement-a-trigger-filter-narrows-updated-and-transition-rules
 	 */
-	public function holds(mixed $filter, mixed $data, array $types): bool {
+	public function holds(mixed $filter, mixed $data): bool {
 		if (is_array($filter) === false || is_array($data) === false) {
 			return false;
 		}
 
 		if (self::isClauseFilter(filter: $filter) === true) {
-			return self::clauseFilterMatches(filter: $filter, data: $data, types: $types);
+			return self::clauseFilterMatches(filter: $filter, data: $data, types: $this->types);
 		}
 
-		return self::createdFilterMatches(filter: $filter, data: $data, types: $types);
+		return self::createdFilterMatches(filter: $filter, data: $data, types: $this->types);
 	}//end holds()
 
 	/**
