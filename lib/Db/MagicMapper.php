@@ -18230,20 +18230,12 @@ class MagicMapper extends AbstractObjectMapper implements
 			return $idPairs;
 		}
 
-		$tables = [];
-		foreach ($idPairs as $index => $idPair) {
-			$table = self::TABLE_PREFIX . $idPair['registerId'] . '_' . $idPair['schemaId'];
-			// A table named by a hash (ids too long for the name) is not probed and keeps its pair.
-			if (strlen($table) <= self::MAX_TABLE_NAME_LENGTH) {
-				$tables[$index] = $table;
-			}
+		$tables  = $this->probeableTables(idPairs: $idPairs);
+		$holding = null;
+		if (count($tables) >= 2) {
+			$holding = $this->tablesHoldingRowsOrNone(tables: $tables);
 		}
 
-		if (count($tables) < 2) {
-			return $idPairs;
-		}
-
-		$holding = $this->tablesHoldingRowsOrNone(tables: $tables);
 		if ($holding === null) {
 			return $idPairs;
 		}
@@ -18251,6 +18243,27 @@ class MagicMapper extends AbstractObjectMapper implements
 		$empty = array_filter($tables, static fn (string $table): bool => isset($holding[$table]) === false);
 		return array_values(array_diff_key($idPairs, $empty));
 	}//end idPairsWithRows()
+
+	/**
+	 * The magic table name of each id pair that a row probe can name, keyed by the pair's index.
+	 *
+	 * A table named by a hash (ids too long for the name) is not probed and keeps its pair.
+	 *
+	 * @param array<array{registerId: int, schemaId: int}> $idPairs The register/schema id pairs.
+	 *
+	 * @return array<int|string, string> The table names, keyed by the index of their pair.
+	 */
+	private function probeableTables(array $idPairs): array {
+		$tables = [];
+		foreach ($idPairs as $index => $idPair) {
+			$table = self::TABLE_PREFIX . $idPair['registerId'] . '_' . $idPair['schemaId'];
+			if (strlen($table) <= self::MAX_TABLE_NAME_LENGTH) {
+				$tables[$index] = $table;
+			}
+		}
+
+		return $tables;
+	}//end probeableTables()
 
 	/**
 	 * Add one readable table to the globally readable set.
