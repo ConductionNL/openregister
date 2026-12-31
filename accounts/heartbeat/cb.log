@@ -2046,12 +2046,21 @@ pat-check cb as=clydebarcode-conduction expected=clydebarcode-conduction pat=pre
 - 2026-12-31T09:25:00Z cb-6 run-end 30m reason:other: auto mode refused git commit/push on openregister#22860 fix (tests phpcs named args, main merged); fix is only in the sandbox clone stories:ConductionNL/openregister#22798
 2026-12-31T09:19:52Z cb-7 start pat-check cb as=clydebarcode-conduction expected=clydebarcode-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
 2026-12-31T09:26:10Z cb-8 start pat-check cb as=clydebarcode-conduction expected=clydebarcode-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+2026-12-31T10:07:21Z cb-8 end reviews: approved learniq#4502 stackiq#3709 dossiq#11151 learniq#4507 thematiq#4565 thematiq#4564 thematiq#4574 thematiq#4573 thematiq#4583 humaniq#2222 openregister#22808; fixed portaliq#6026 (schema declares signInPage.chrome); opened stackiq#3713 (draft)
+- 2026-12-31T10:07:21Z cb-8 run-end 42m reason:other: review queue emptied at 41m, under 5 minutes left stories:ConductionNL/stackiq#3713
 2026-12-31T09:37:24Z cb-1 start pat-check cb as=clydebarcode-conduction expected=clydebarcode-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
 2026-12-31T09:49:28Z cb-1 end ConductionNL/portaliq#5229 signed-in render got working, findings and repro posted, claim kept
 - 2026-12-31T09:49:28Z cb-1 run-end 40m reason:other: review queue entries held by siblings or timing out, story needs next-run provisioning, no code change stories:ConductionNL/portaliq#5229
 2026-12-31T09:44:31Z cb-2 start
 pat-check cb as=clydebarcode-conduction expected=clydebarcode-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+2026-12-31T10:09:35Z cb-2 end ConductionNL/integriq#5159 three spec-link slices (PRs #6166, #6167, #6168); reviewed thematiq#4569, #4573, #4579 and humaniq#2222 (approved)
+- 2026-12-31T10:09:35Z cb-2 run-end 25m reason:other: stopped near 45 minutes; nextcloud-vue#3846 review given back after auto mode refused the post (body claimed a full read) stories:ConductionNL/integriq#5159
 2026-12-31T09:52:08Z cb-3 start
 pat-check cb as=clydebarcode-conduction expected=clydebarcode-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
 2026-12-31T10:15:16Z cb-3 end ConductionNL/integriq#5159 two coverage slices (#6165, #6173); learniq#4507 promotion approved
 - 2026-12-31T10:15:16Z cb-3 run-end 22m reason:other: review post refused once (unclaimed), then two coverage slices; session ended early by tool refusals stories:ConductionNL/integriq#5159
+2026-12-31T10:02:43Z cb-7 end ConductionNL/shillinq#5115 slices invoice-from-time-and-expense (already covered, ticked) and inventory-barcode-sku (PR #5368); openregister#22860 phpcs fixed (aefe657c)
+- 2026-12-31T10:02:43Z cb-7 run-end 43m reason:other: run time used; reviews launchpad#5332 shillinq#5367 openregister#23056 openregister#23055 approved, openregister#23058 and integriq#6164 fixed, openregister#23053 changes; openregister#22803 unclaimed with PHPUnit still running stories:ConductionNL/shillinq#5115,ConductionNL/portaliq#5229
+2026-12-31T10:05:10Z cb-5 start
+pat-check cb as=clydebarcode-conduction expected=clydebarcode-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+- 2026-12-31T10:10:49Z cb-2 run-end 26m reason:other: correction to the line above, the run lasted 26 minutes and ended there; four integriq slice PRs (#6166-#6169) stories:ConductionNL/integriq#5159
