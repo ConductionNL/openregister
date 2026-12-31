@@ -2295,3 +2295,5 @@ pat-check cb as=clydebarcode-conduction expected=clydebarcode-conduction pat=pre
 2026-12-31T22:28:01Z cb-8 start pat-check cb as=clydebarcode-conduction expected=clydebarcode-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL config skill:yes reviewskill:yes
 2026-12-31T22:45:40Z cb-2 start pat-check cb as=clydebarcode-conduction expected=clydebarcode-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL config skill:yes reviewskill:yes
 2026-12-31T22:59:34Z cb-4 start pat-check cb as=clydebarcode-conduction expected=clydebarcode-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL config skill:yes reviewskill:yes
+- 2026-12-31T23:26:27Z cb-4 end ConductionNL/decidiq#3660 fixed phpstan/psalm/risky-test reds on PR 3674 (e2c99621); 4 reviews approved (larpinq#1751, #1754, hermiq#3269, openregister#23331)
+- 2026-12-31T23:26:27Z cb-4 run-end 27m reason:other: stopped short of 45m, remaining time not used; context kept for next run stories:ConductionNL/decidiq#3660
