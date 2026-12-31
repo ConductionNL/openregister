@@ -71,6 +71,18 @@ class SubjectObjectLoader {
 			return null;
 		}
 
+		return $this->findOrNull(identifier: $identifier, scope: $scope);
+	}//end loadEntry()
+
+	/**
+	 * Find an object by identifier under the scope, or null when it is absent or not authorised.
+	 *
+	 * @param int|string       $identifier The numeric id or the uuid.
+	 * @param SubjectReadScope $scope      The RBAC and tenant scoping to load under.
+	 *
+	 * @return ObjectEntity|null
+	 */
+	private function findOrNull(int|string $identifier, SubjectReadScope $scope): ?ObjectEntity {
 		try {
 			return $this->objectMapper->find(
 				$identifier,
@@ -80,14 +92,25 @@ class SubjectObjectLoader {
 		} catch (DoesNotExistException $e) {
 			return null;
 		} catch (\Throwable $e) {
-			$this->logger->debug(
-				message: '[DSR] Object load skipped (not found or not authorised)',
-				context: ['identifier' => $identifier, 'error' => $e->getMessage()]
-			);
+			$this->logSkipped(identifier: $identifier, error: $e->getMessage());
 			return null;
 		}//end try
+	}//end findOrNull()
 
-	}//end loadEntry()
+	/**
+	 * Record an object that could not be loaded for the request.
+	 *
+	 * @param int|string $identifier The numeric id or the uuid.
+	 * @param string     $error      Why the load failed.
+	 *
+	 * @return void
+	 */
+	private function logSkipped(int|string $identifier, string $error): void {
+		$this->logger->debug(
+			message: '[DSR] Object load skipped (not found or not authorised)',
+			context: ['identifier' => $identifier, 'error' => $error]
+		);
+	}//end logSkipped()
 
 	/**
 	 * Load a single object by id/uuid, with RBAC and tenant scoping on.
