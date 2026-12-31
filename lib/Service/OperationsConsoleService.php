@@ -95,13 +95,26 @@ class OperationsConsoleService implements OperationsConsoleServiceInterface {
 	/**
 	 * The dispatch statuses that record a choice, not a failure.
 	 *
-	 * A recipient who opted out, a notice folded into an earlier one and a notice held for
-	 * the digest all did what was asked of them, so none of them wants a look. Any other
+	 * A recipient who opted out, a notice folded into an earlier one, a notice held for the
+	 * digest and a notice held for the recipient's quiet hours all did what was asked of
+	 * them, so none of them wants a look. Any other
 	 * status is still counted, so a reason invented later is not hidden.
 	 *
 	 * @var list<string>
 	 */
-	public const STATUSES_BY_CHOICE = ['preference-off', 'coalesced', 'queued-digest'];
+	public const STATUSES_BY_CHOICE = ['preference-off', 'coalesced', 'queued-digest', 'queued-quiet-hours'];
+
+	/**
+	 * The jobs whose runs are kept in the flow run history rather than in the run log.
+	 *
+	 * @var array<int, string>
+	 */
+	public const FLOW_RUN_JOBS = [
+		'OCA\\OpenRegister\\BackgroundJob\\FlowRunWorker',
+		'OCA\\OpenRegister\\BackgroundJob\\FlowScheduleWorker',
+		'OCA\\OpenRegister\\BackgroundJob\\FlowTimerWorker',
+		'OCA\\OpenRegister\\BackgroundJob\\FlowCalendarWorker',
+	];
 
 	/**
 	 * The job-list page the console reads.
@@ -183,11 +196,13 @@ class OperationsConsoleService implements OperationsConsoleServiceInterface {
 	 * @param OperationsRunsInterface        $runs          The bulk jobs and rule-engine runs, through the Processes port
 	 * @param OperationsConsoleNotifications $notifications The notification dispatch history, queue and templates
 	 * @param IJobList                       $jobList       Nextcloud's background job list
+	 * @param OperationsConsoleFlowRuns|null $flowRuns      The flow run history, for counting failed flow runs
 	 */
 	public function __construct(
 		private readonly OperationsRunsInterface $runs,
 		private readonly OperationsConsoleNotifications $notifications,
 		private readonly IJobList $jobList,
+		private readonly ?OperationsConsoleFlowRuns $flowRuns = null,
 	) {
 	}//end __construct()
 
@@ -215,7 +230,7 @@ class OperationsConsoleService implements OperationsConsoleServiceInterface {
 				'since' => $since->format(DateTime::ATOM),
 			],
 			'panes' => [
-				$this->jobsPane(),
+				$this->jobsPane(since: $since),
 				$this->notificationsPane(since: $since),
 				$this->ruleRunsPane(since: $since),
 			],
@@ -223,22 +238,26 @@ class OperationsConsoleService implements OperationsConsoleServiceInterface {
 	}//end panes()
 
 	/**
-	 * The job pane: the bulk jobs by state, and how much runs unwatched.
+	 * The job pane: the bulk jobs by state, failed flow runs, and how much runs unwatched.
+	 *
+	 * @param DateTime $since The start of the window.
 	 *
 	 * @return array<string, mixed> The pane.
 	 *
 	 * @spec openspec/specs/operations-console/spec.md#requirement-every-background-run-is-listed-with-its-outcome-req-aoc-001
 	 */
-	private function jobsPane(): array {
+	private function jobsPane(DateTime $since): array {
 		$states = $this->runs->bulkJobCounts();
 		$inventory = $this->backgroundJobs();
 		$unobserved = count(array_filter($inventory, static fn (array $job): bool => $job['observed'] === false));
+		$failedFlowRuns = ($this->flowRuns?->failedSince(since: $since) ?? 0);
 
 		return [
 			'id' => 'jobs',
 			'total' => array_sum($states),
-			'attention' => (int)($states[self::STATE_FAILED] ?? 0),
+			'attention' => ((int)($states[self::STATE_FAILED] ?? 0) + $failedFlowRuns),
 			'counts' => $states,
+			'failedFlowRuns' => $failedFlowRuns,
 			'registered' => count($inventory),
 			'unobserved' => $unobserved,
 		];
@@ -284,6 +303,23 @@ class OperationsConsoleService implements OperationsConsoleServiceInterface {
 			'templateGaps' => count($gaps),
 		];
 	}//end notificationsPane()
+
+	/**
+	 * Where a job's runs are kept when that is not the run log.
+	 *
+	 * @param string $class The job class.
+	 *
+	 * @return string|null The place, or null for the run log.
+	 *
+	 * @spec openspec/specs/operations-console/spec.md#requirement-every-background-run-is-listed-with-its-outcome-req-aoc-001
+	 */
+	private function recordedIn(string $class): ?string {
+		if (in_array($class, self::FLOW_RUN_JOBS, true) === true) {
+			return 'flow-runs';
+		}
+
+		return null;
+	}//end recordedIn()
 
 	/**
 	 * The rule pane: runs by verdict, and the rules holding an error.
@@ -472,12 +508,26 @@ class OperationsConsoleService implements OperationsConsoleServiceInterface {
 	 * @spec openspec/specs/operations-console/spec.md#requirement-every-background-run-is-listed-with-its-outcome-req-aoc-001
 	 */
 	private function inventoryRow(?array $row, IJob $job): array {
-		$class = $job::class;
 		if ($row !== null) {
 			$row['queued'] = ((int)$row['queued'] + 1);
 			$row['lastRun'] = max((int)$row['lastRun'], $job->getLastRun());
 			return $row;
 		}
+
+		return $this->firstInventoryRow(job: $job);
+	}//end inventoryRow()
+
+	/**
+	 * The inventory row of the first queued job of a class.
+	 *
+	 * @param IJob $job The queued job.
+	 *
+	 * @return array<string, mixed> The row.
+	 *
+	 * @spec openspec/specs/operations-console/spec.md#requirement-every-background-run-is-listed-with-its-outcome-req-aoc-001
+	 */
+	private function firstInventoryRow(IJob $job): array {
+		$class = $job::class;
 
 		return [
 			'class' => $class,
@@ -485,8 +535,9 @@ class OperationsConsoleService implements OperationsConsoleServiceInterface {
 			'queued' => 1,
 			'lastRun' => $job->getLastRun(),
 			'observed' => $this->isObserved(class: $class),
+			'recordedIn' => $this->recordedIn(class: $class),
 		];
-	}//end inventoryRow()
+	}//end firstInventoryRow()
 
 	/**
 	 * Does this job leave a run row behind.
@@ -508,7 +559,7 @@ class OperationsConsoleService implements OperationsConsoleServiceInterface {
 		// more than it does, so it is observed without implementing RecordsItsRuns. Every other
 		// observed job is recognised by that interface rather than by being named here: a
 		// hand-kept list of what a monitor watches is exactly how a job goes missing from it.
-		if (in_array($class, $this->runs->observedJobs(), true) === true) {
+		if (in_array($class, $this->runs->observedJobs(), true) === true || in_array($class, self::FLOW_RUN_JOBS, true) === true) {
 			return true;
 		}
 

@@ -31,6 +31,7 @@ use PHPUnit\Framework\TestCase;
 
 #[CoversClass(\OCA\OpenRegister\Files\Service\File\PipelineStepImplementers::class)]
 #[UsesClass(\OCA\OpenRegister\Service\Anonymisation\PipelineSteps::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\AppInfo\ClassAliasMap::class)]
 final class PipelineStepImplementersTest extends TestCase {
 
 	/**

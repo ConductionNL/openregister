@@ -25,6 +25,7 @@ use ReflectionClass;
 #[UsesClass(\OCA\OpenRegister\Service\Flow\FlowItemOptions::class)]
 #[UsesClass(\OCA\OpenRegister\Service\Flow\FlowItemShape::class)]
 #[UsesClass(\OCA\OpenRegister\Service\Flow\FlowItems::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Service\Flow\FlowRunKit::class)]
 final class FlowRunServiceSeedItemsTest extends TestCase {
 
 	/**

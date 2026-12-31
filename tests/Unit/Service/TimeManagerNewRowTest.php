@@ -25,11 +25,10 @@ namespace OCA\OpenRegister\Tests\Unit\Service;
 
 use OCA\OpenRegister\Service\TimeManagerNewRow;
 use OCA\OpenRegister\Service\TimeManagerRows;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 
-/**
- * @covers \OCA\OpenRegister\Service\TimeManagerNewRow
- */
+#[CoversClass(\OCA\OpenRegister\Service\TimeManagerNewRow::class)]
 class TimeManagerNewRowTest extends TestCase {
 
 	public function testItCarriesTheTableAndTheRowsOwnColumnsUnchanged(): void {

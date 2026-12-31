@@ -37,6 +37,7 @@ use Psr\Log\LoggerInterface;
  * and content hash, and the source has no shares.
  */
 #[CoversClass(ObjectFileMovedCopy::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\AppInfo\ClassAliasMap::class)]
 class ObjectFileMovedCopyTest extends TestCase {
 
 	private ObjectFileShareReowner&MockObject $shares;
@@ -51,8 +52,8 @@ class ObjectFileMovedCopyTest extends TestCase {
 	 * @return void
 	 */
 	protected function setUp(): void {
-		$this->shares    = $this->createMock(originalClassName: ObjectFileShareReowner::class);
-		$this->logger    = $this->createMock(originalClassName: LoggerInterface::class);
+		$this->shares    = $this->createMock(type: ObjectFileShareReowner::class);
+		$this->logger    = $this->createMock(type: LoggerInterface::class);
 		$this->movedCopy = new ObjectFileMovedCopy(shareReowner: $this->shares, logger: $this->logger);
 	}//end setUp()
 
@@ -66,7 +67,7 @@ class ObjectFileMovedCopyTest extends TestCase {
 	 * @return File&MockObject
 	 */
 	private function file(int $size, string|false $hash, int $id=7): File&MockObject {
-		$file = $this->createMock(originalClassName: File::class);
+		$file = $this->createMock(type: File::class);
 		$file->method('getName')->willReturn('report.pdf');
 		$file->method('getPath')->willReturn('/alice/files/report.pdf');
 		$file->method('getSize')->willReturn($size);
@@ -83,7 +84,7 @@ class ObjectFileMovedCopyTest extends TestCase {
 	 * @return Folder&MockObject
 	 */
 	private function target(mixed $existing): Folder&MockObject {
-		$target = $this->createMock(originalClassName: Folder::class);
+		$target = $this->createMock(type: Folder::class);
 		$target->method('nodeExists')->with('report.pdf')->willReturn($existing !== null);
 		if ($existing !== null) {
 			$target->method('get')->with('report.pdf')->willReturn($existing);
@@ -122,9 +123,9 @@ class ObjectFileMovedCopyTest extends TestCase {
 	 * @return void
 	 */
 	public function testFolderSourceIsNotAMovedCopy(): void {
-		$source = $this->createMock(originalClassName: Folder::class);
+		$source = $this->createMock(type: Folder::class);
 		$source->method('getName')->willReturn('report.pdf');
-		$target = $this->createMock(originalClassName: Folder::class);
+		$target = $this->createMock(type: Folder::class);
 		$target->expects($this->never())->method('get');
 		$this->shares->expects($this->never())->method('hasShares');
 
@@ -150,7 +151,7 @@ class ObjectFileMovedCopyTest extends TestCase {
 	public function testFolderOfThatNameIsNotAMovedCopy(): void {
 		$this->shares->expects($this->never())->method('hasShares');
 
-		$existing = $this->createMock(originalClassName: Folder::class);
+		$existing = $this->createMock(type: Folder::class);
 		$this->assertFalse(condition: $this->movedCopy->isMovedCopy($this->file(size: 10, hash: 'abc'), $this->target(existing: $existing)));
 	}//end testFolderOfThatNameIsNotAMovedCopy()
 
@@ -179,7 +180,7 @@ class ObjectFileMovedCopyTest extends TestCase {
 	 * @return void
 	 */
 	public function testFailedComparisonIsLoggedAndNotAMovedCopy(): void {
-		$target = $this->createMock(originalClassName: Folder::class);
+		$target = $this->createMock(type: Folder::class);
 		$target->method('nodeExists')->willReturn(true);
 		$target->method('get')->willThrowException(new NotFoundException('gone'));
 		$this->shares->expects($this->never())->method('hasShares');

@@ -33,7 +33,7 @@ declare(strict_types=1);
 
 namespace OCA\OpenRegister\Repair;
 
-use OCA\OpenRegister\Service\ObjectSource\TablesCatalogueInterface;
+use OCA\OpenRegister\Kernel\Contracts\Core\TablesCatalogueInterface;
 use OCA\OpenRegister\Kernel\Contracts\Core\TablesSchemaReconcilerInterface;
 use OCP\IGroupManager;
 use OCP\Migration\IOutput;

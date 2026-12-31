@@ -881,6 +881,8 @@ class DocumentExtractorTest extends TestCase {
 	 * A table comes back as rows of cell text, in place.
 	 *
 	 * @return void
+	 *
+	 * @spec openspec/specs/text-extraction-document/spec.md#scenario-a-two-by-two-table
 	 */
 	public function testATableComesBackAsRowsOfCellText(): void {
 		$result = $this->extract(
@@ -1088,6 +1090,8 @@ class DocumentExtractorTest extends TestCase {
 	 * LibreOffice's numbered headings stay headings, its text frame is read once, and its picture keeps its alt text.
 	 *
 	 * @return void
+	 *
+	 * @spec openspec/specs/text-extraction-document/spec.md#scenario-a-numbered-heading-stays-a-heading
 	 */
 	public function testALibreOfficeDocumentReadsAsTheTeacherWroteIt(): void {
 		$result = $this->extract($this->libreOfficeDocument());

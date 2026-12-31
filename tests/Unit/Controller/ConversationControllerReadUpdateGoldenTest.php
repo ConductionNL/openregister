@@ -51,6 +51,8 @@ use RuntimeException;
 #[UsesClass(\OCA\OpenRegister\Controller\Support\ConversationChange::class)]
 #[UsesClass(\OCA\OpenRegister\Kernel\Contracts\ListQuery::class)]
 #[UsesClass(\OCA\OpenRegister\Kernel\Contracts\Value\ConversationScope::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Controller\Support\ConversationListing::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Controller\Support\NewConversationRequest::class)]
 class ConversationControllerReadUpdateGoldenTest extends TestCase {
 	private const FIXTURE = __DIR__ . '/fixtures/conversation-read-update-golden.json';
 

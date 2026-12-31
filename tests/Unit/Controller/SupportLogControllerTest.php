@@ -56,8 +56,8 @@ final class SupportLogControllerTest extends TestCase {
 	 */
 	protected function setUp(): void {
 		parent::setUp();
-		$this->logs    = $this->createMock(originalClassName: SupportLogService::class);
-		$this->request = $this->createMock(originalClassName: IRequest::class);
+		$this->logs    = $this->createMock(type: SupportLogService::class);
+		$this->request = $this->createMock(type: IRequest::class);
 	}//end setUp()
 
 	/**
@@ -68,11 +68,11 @@ final class SupportLogControllerTest extends TestCase {
 	 * @return SupportLogController The controller
 	 */
 	private function controller(bool $isAdmin): SupportLogController {
-		$user = $this->createMock(originalClassName: IUser::class);
+		$user = $this->createMock(type: IUser::class);
 		$user->method('getUID')->willReturn('alice');
-		$session = $this->createMock(originalClassName: IUserSession::class);
+		$session = $this->createMock(type: IUserSession::class);
 		$session->method('getUser')->willReturn($user);
-		$groups = $this->createMock(originalClassName: IGroupManager::class);
+		$groups = $this->createMock(type: IGroupManager::class);
 		$groups->method('isAdmin')->with('alice')->willReturn($isAdmin);
 
 		return new SupportLogController(
@@ -133,12 +133,12 @@ final class SupportLogControllerTest extends TestCase {
 	 * @return void
 	 */
 	public function testLogWithoutAUserIsForbidden(): void {
-		$session = $this->createMock(originalClassName: IUserSession::class);
+		$session = $this->createMock(type: IUserSession::class);
 		$session->method('getUser')->willReturn(null);
 		$this->logs->expects($this->never())->method('lines');
 		$controller = new SupportLogController(
 			request: $this->request,
-			services: new SupportLogControllerServices(userSession: $session, groupManager: $this->createMock(originalClassName: IGroupManager::class), parser: new LogQueryParser(), logs: $this->logs)
+			services: new SupportLogControllerServices(userSession: $session, groupManager: $this->createMock(type: IGroupManager::class), parser: new LogQueryParser(), logs: $this->logs)
 		);
 
 		$this->assertSame(expected: Http::STATUS_FORBIDDEN, actual: $controller->log()->getStatus());

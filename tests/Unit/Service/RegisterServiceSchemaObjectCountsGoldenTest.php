@@ -40,6 +40,10 @@ use Psr\Log\LoggerInterface;
 #[UsesClass(\OCA\OpenRegister\Service\RegisterServiceStorage::class)]
 #[UsesClass(\OCA\OpenRegister\Service\SchemaObjectTally::class)]
 #[UsesClass(\OCA\OpenRegister\Db\CatalogueScope::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\AppInfo\ClassAliasMap::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Service\RegisterFolderKeeper::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Service\RegisterPayload::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Service\RegisterSchemaObjectCounter::class)]
 class RegisterServiceSchemaObjectCountsGoldenTest extends TestCase {
 
 	/**

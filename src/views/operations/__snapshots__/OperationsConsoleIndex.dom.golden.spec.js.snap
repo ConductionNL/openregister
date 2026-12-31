@@ -74,7 +74,7 @@ exports[`OperationsConsoleIndex tables shows the jobs, notification outcomes, er
         "r1",
         "zaak",
         "Division by zero",
-        "2026-11-01",
+        "locale(2026-11-01T00:00)",
       ],
     ],
   },

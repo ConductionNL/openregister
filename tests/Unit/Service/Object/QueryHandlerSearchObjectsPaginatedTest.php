@@ -26,11 +26,9 @@ use ReflectionParameter;
  * What QueryHandler::searchObjectsPaginated() hands the database search and how it annotates the answer.
  */
 #[CoversClass(\OCA\OpenRegister\Service\Object\QueryHandler::class)]
-#[UsesClass(\OCA\OpenRegister\Contract\ObjectSelection::class)]
 #[UsesClass(\OCA\OpenRegister\Service\Object\QueryHandlers::class)]
 #[UsesClass(\OCA\OpenRegister\Service\Object\QueryPlatform::class)]
 #[UsesClass(\OCA\OpenRegister\Service\Object\QueryRefinements::class)]
-#[UsesClass(\OCA\OpenRegister\Contract\SearchOptions::class)]
 class QueryHandlerSearchObjectsPaginatedTest extends TestCase {
 
 	/**
