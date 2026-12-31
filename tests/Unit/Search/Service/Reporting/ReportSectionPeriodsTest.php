@@ -52,6 +52,14 @@ class ReportSectionPeriodsTest extends TestCase {
 		$this->assertSame(['2024-01-01..2024-12-31', '2025-01-01..2025-12-31'], self::labels($earlier));
 	}
 
+	public function testEachComparedPeriodIsNamedByItsComparison(): void {
+		$section     = ['compareWithPreviousYear' => true, 'compareWithPreviousPeriod' => true];
+		$comparisons = (new ReportSectionPeriods())->comparisons($section, new ReportPeriod('2026-01-01', '2026-03-31'));
+
+		$this->assertSame([ReportSectionPeriods::PREVIOUS_PERIOD, ReportSectionPeriods::PREVIOUS_YEAR], array_keys($comparisons));
+		$this->assertSame('2025-01-01', $comparisons[ReportSectionPeriods::PREVIOUS_YEAR]->from);
+	}
+
 	public function testAComparingSectionShowsThePreviousPeriodThenThePreviousYear(): void {
 		$compared = (new ReportSectionPeriods())->compared(
 			['compareWithPreviousPeriod' => true, 'compareWithPreviousYear' => true],
@@ -87,5 +95,34 @@ class ReportSectionPeriodsTest extends TestCase {
 				$this->assertSame('Section trend: `years` MUST be a whole number from 1 to 5', $e->getMessage());
 			}
 		}
+	}
+
+	/**
+	 * A key with runs in the previous period and none in the period is listed with its previous value; a key in both is not.
+	 *
+	 * @return void
+	 */
+	public function testMissingFromPeriodListsOnlyKeysThatDroppedOut(): void {
+		$periods  = new ReportSectionPeriods();
+		$current  = [['key' => 'B', 'value' => 24], ['key' => 'C', 'value' => 0]];
+		$previous = [['key' => 'A', 'value' => 12], ['key' => 'B', 'value' => 20], ['key' => 'C', 'value' => 3], ['key' => 'D', 'value' => 0]];
+
+		$this->assertSame([['key' => 'A', 'value' => 12], ['key' => 'C', 'value' => 3]], $periods->missingFromPeriod($current, $previous));
+		$this->assertSame([], $periods->missingFromPeriod($current, []));
+	}
+
+	/**
+	 * Only a grouped section with both `missingFromPeriod` and `compareWithPreviousPeriod` lists missing keys.
+	 *
+	 * @return void
+	 */
+	public function testListsMissingKeysNeedsTheComparisonPeriod(): void {
+		$periods = new ReportSectionPeriods();
+
+		$this->assertTrue($periods->listsMissingKeys(['type' => 'grouped', 'missingFromPeriod' => true, 'compareWithPreviousPeriod' => true]));
+		$this->assertFalse($periods->listsMissingKeys(['type' => 'grouped', 'missingFromPeriod' => true]));
+		$this->assertFalse($periods->listsMissingKeys(['type' => 'grouped', 'missingFromPeriod' => 'yes', 'compareWithPreviousPeriod' => true]));
+		$this->assertFalse($periods->listsMissingKeys(['type' => 'grouped', 'compareWithPreviousPeriod' => true]));
+		$this->assertFalse($periods->listsMissingKeys(['type' => 'total', 'missingFromPeriod' => true, 'compareWithPreviousPeriod' => true]));
 	}
 }
