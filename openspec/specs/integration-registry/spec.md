@@ -347,6 +347,7 @@ register descriptor of their own, which have no objects for a leaf to attach to.
 - AND pipelinq ships a register descriptor of its own
 - WHEN a pipelinq page is rendered for a logged-in user
 - THEN `planninq-leaves` MUST be enqueued
+- @e2e exclude no browser surface; asserted by phpunit:Listener\LeafScriptListenerTest::testLoadsAProvidingAppsBundleOnAConsumingPage (planninq is a leaf app for a pipelinq page) and ::testHandleQueuesEachProvidingAppsLeafEntryOnAConsumingPage (rendering a pipelinq page queues `planninq/js/planninq-leaves`)
 
 #### Scenario: A providing app with no built bundle is skipped
 - GIVEN planninq declares a leaf but ships no `js/planninq-leaves.js`
@@ -365,3 +366,4 @@ register descriptor of their own, which have no objects for a leaf to attach to.
 - GIVEN the Files app ships no OpenRegister register descriptor
 - WHEN a Files page is rendered
 - THEN no leaf bundle MUST be enqueued
+- @e2e exclude no browser surface; asserted by phpunit:Listener\LeafScriptListenerTest::testSkipsAppsThatShipNoRegisterDescriptor (an app without a register descriptor gets no leaf apps)
