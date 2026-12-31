@@ -2048,3 +2048,14 @@ pat-check cb as=clydebarcode-conduction expected=clydebarcode-conduction pat=pre
 2026-12-31T09:26:10Z cb-8 start pat-check cb as=clydebarcode-conduction expected=clydebarcode-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
 2026-12-31T10:07:21Z cb-8 end reviews: approved learniq#4502 stackiq#3709 dossiq#11151 learniq#4507 thematiq#4565 thematiq#4564 thematiq#4574 thematiq#4573 thematiq#4583 humaniq#2222 openregister#22808; fixed portaliq#6026 (schema declares signInPage.chrome); opened stackiq#3713 (draft)
 - 2026-12-31T10:07:21Z cb-8 run-end 42m reason:other: review queue emptied at 41m, under 5 minutes left stories:ConductionNL/stackiq#3713
+2026-12-31T09:37:24Z cb-1 start pat-check cb as=clydebarcode-conduction expected=clydebarcode-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+2026-12-31T09:49:28Z cb-1 end ConductionNL/portaliq#5229 signed-in render got working, findings and repro posted, claim kept
+- 2026-12-31T09:49:28Z cb-1 run-end 40m reason:other: review queue entries held by siblings or timing out, story needs next-run provisioning, no code change stories:ConductionNL/portaliq#5229
+2026-12-31T09:44:31Z cb-2 start
+pat-check cb as=clydebarcode-conduction expected=clydebarcode-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+2026-12-31T09:52:08Z cb-3 start
+pat-check cb as=clydebarcode-conduction expected=clydebarcode-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+2026-12-31T10:02:43Z cb-7 end ConductionNL/shillinq#5115 slices invoice-from-time-and-expense (already covered, ticked) and inventory-barcode-sku (PR #5368); openregister#22860 phpcs fixed (aefe657c)
+- 2026-12-31T10:02:43Z cb-7 run-end 43m reason:other: run time used; reviews launchpad#5332 shillinq#5367 openregister#23056 openregister#23055 approved, openregister#23058 and integriq#6164 fixed, openregister#23053 changes; openregister#22803 unclaimed with PHPUnit still running stories:ConductionNL/shillinq#5115,ConductionNL/portaliq#5229
+2026-12-31T10:05:10Z cb-5 start
+pat-check cb as=clydebarcode-conduction expected=clydebarcode-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
