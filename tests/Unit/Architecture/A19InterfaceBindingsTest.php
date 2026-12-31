@@ -42,12 +42,11 @@ use OCA\OpenRegister\Service\FileService;
 use OCA\OpenRegister\Service\FileServiceInterface;
 use OCA\OpenRegister\Service\FileWriterInterface;
 use OCA\OpenRegister\Kernel\Contracts\Core\ObjectFilesInterface;
+use PHPUnit\Framework\Attributes\CoversNothing;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 
-/**
- * @coversNothing
- */
+#[CoversNothing]
 final class A19InterfaceBindingsTest extends TestCase {
 
 	/**
