@@ -16,11 +16,11 @@ use OCA\OpenRegister\Service\Flow\FlowNodeCall;
 use OCA\OpenRegister\Service\Flow\Nodes\FilterNode;
 use OCP\IL10N;
 use OCP\IURLGenerator;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 use UnexpectedValueException;
 
 /**
- * @covers \OCA\OpenRegister\Service\Flow\Nodes\FilterNode
  *
  * @uses \OCA\OpenRegister\Service\Flow\FlowExpression
  * @uses \OCA\OpenRegister\Service\Flow\FlowExpressionDataOptions
@@ -31,6 +31,7 @@ use UnexpectedValueException;
  * @uses \OCA\OpenRegister\Service\Flow\FlowNodeCall
  * @uses \OCA\OpenRegister\Service\Flow\Nodes\LogicNodeBase
  */
+#[CoversClass(\OCA\OpenRegister\Service\Flow\Nodes\FilterNode::class)]
 final class FilterNodeTest extends TestCase {
 
 	/**

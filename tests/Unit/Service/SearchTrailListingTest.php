@@ -43,7 +43,7 @@ class SearchTrailListingTest extends TestCase {
 	 */
 	protected function setUp(): void {
 		parent::setUp();
-		$this->trails = $this->createMock(originalClassName: SearchTrailMapperInterface::class);
+		$this->trails = $this->createMock(type: SearchTrailMapperInterface::class);
 	}//end setUp()
 
 	/**
@@ -89,12 +89,12 @@ class SearchTrailListingTest extends TestCase {
 		$schema = new Schema();
 		$schema->setTitle('Klant');
 
-		$registers = $this->createMock(originalClassName: RegisterMapperInterface::class);
+		$registers = $this->createMock(type: RegisterMapperInterface::class);
 		$registers->method('find')->with(5)->willReturn($register);
-		$schemas = $this->createMock(originalClassName: SchemaMapperInterface::class);
+		$schemas = $this->createMock(type: SchemaMapperInterface::class);
 		$schemas->method('find')->with(9)->willReturn($schema);
 
-		$catalog = $this->createMock(originalClassName: RegisterSchemaCatalogInterface::class);
+		$catalog = $this->createMock(type: RegisterSchemaCatalogInterface::class);
 		$catalog->method('registers')->willReturn($registers);
 		$catalog->method('schemas')->willReturn($schemas);
 

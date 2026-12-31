@@ -51,7 +51,7 @@ final class ScheduledReportMailTextTest extends TestCase {
 	 * @return void
 	 */
 	public function testALineWithATranslatorIsTranslated(): void {
-		$l10n = $this->createMock(originalClassName: IL10N::class);
+		$l10n = $this->createMock(type: IL10N::class);
 		$l10n->expects($this->once())->method('t')
 			->with('Schedule: %s.', ['weekly'])
 			->willReturn('Planning: wekelijks.');
@@ -78,7 +78,7 @@ final class ScheduledReportMailTextTest extends TestCase {
 	 * @return void
 	 */
 	public function testTheDeliveredLineWithATranslatorUsesItsPlural(): void {
-		$l10n = $this->createMock(originalClassName: IL10N::class);
+		$l10n = $this->createMock(type: IL10N::class);
 		$l10n->expects($this->once())->method('n')
 			->with(
 				'Your scheduled report "%s" ran and delivered %n row.',

@@ -26,13 +26,13 @@ use OCA\OpenRegister\Event\QuietAwareEvent;
 use OCA\OpenRegister\Event\QuietEventTrait;
 use OCA\OpenRegister\Kernel\Contracts\Objects\QuietWrites;
 use OCP\EventDispatcher\Event;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 
 /**
  * The quiet flag of an event.
- *
- * @covers \OCA\OpenRegister\Event\QuietEventTrait
  */
+#[CoversClass(\OCA\OpenRegister\Event\QuietEventTrait::class)]
 class QuietEventTraitTest extends TestCase {
 
 	/**

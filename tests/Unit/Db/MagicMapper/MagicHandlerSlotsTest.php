@@ -64,7 +64,7 @@ class MagicHandlerSlotsTest extends TestCase {
 	public function testAMapperKeepsOneSlotsObject(): void {
 		$mapper = (new ReflectionClass(objectOrClass: MagicMapper::class))->newInstanceWithoutConstructor();
 		$read   = new ReflectionMethod(objectOrMethod: MagicMapper::class, method: 'slots');
-		$bulk   = $this->createMock(originalClassName: MagicBulkHandler::class);
+		$bulk   = $this->createMock(type: MagicBulkHandler::class);
 
 		$read->invoke($mapper)->bulkHandler = $bulk;
 
@@ -79,7 +79,7 @@ class MagicHandlerSlotsTest extends TestCase {
 	 */
 	public function testTheHelperFindsTheHolderOfAField(): void {
 		$mapper = (new ReflectionClass(objectOrClass: MagicMapper::class))->newInstanceWithoutConstructor();
-		$bulk   = $this->createMock(originalClassName: MagicBulkHandler::class);
+		$bulk   = $this->createMock(type: MagicBulkHandler::class);
 
 		MagicMapperFields::set('bulkHandler', $mapper, $bulk);
 		MagicMapperFields::set('writeState', $mapper, null);

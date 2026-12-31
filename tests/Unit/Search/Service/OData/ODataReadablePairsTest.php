@@ -67,17 +67,17 @@ class ODataReadablePairsTest extends TestCase {
 	 * @return ODataReadablePairs The pairs.
 	 */
 	private function pairs(?ReadPurposeCheckInterface $purpose = null): ODataReadablePairs {
-		$registers = $this->createMock(originalClassName: RegisterMapperInterface::class);
+		$registers = $this->createMock(type: RegisterMapperInterface::class);
 		$registers->method('findAll')->willReturn([$this->register]);
 		$registers->method('find')->willReturnCallback(
 			fn (string|int $id): Register => (string)$id === '4' ? $this->register : throw new RuntimeException('no')
 		);
 		$byId    = [12 => $this->open, 13 => $this->closed];
-		$schemas = $this->createMock(originalClassName: SchemaMapperInterface::class);
+		$schemas = $this->createMock(type: SchemaMapperInterface::class);
 		$schemas->method('find')->willReturnCallback(fn (string|int $id): Schema => $byId[(int)$id] ?? throw new RuntimeException('no'));
 		$schemas->method('findBySlugInIds')->willReturnCallback(fn (string $slug): ?Schema => ['open' => $this->open, 'closed' => $this->closed][$slug] ?? null);
 
-		$permissions = $this->createMock(originalClassName: SchemaPermissionCheckInterface::class);
+		$permissions = $this->createMock(type: SchemaPermissionCheckInterface::class);
 		$permissions->method('checkPermission')->willReturnCallback(
 			static function (Schema $schema): void {
 				if ($schema->getSlug() === 'closed') {
@@ -87,8 +87,8 @@ class ODataReadablePairsTest extends TestCase {
 		);
 		$rules = new ODataReadRules(
 			permissions: $permissions,
-			propertyRbac: $this->createMock(originalClassName: PropertyReadRulesInterface::class),
-			masks: $this->createMock(originalClassName: ExplicitRevealMaskerInterface::class),
+			propertyRbac: $this->createMock(type: PropertyReadRulesInterface::class),
+			masks: $this->createMock(type: ExplicitRevealMaskerInterface::class),
 			purposeGuard: $purpose
 		);
 
@@ -100,7 +100,7 @@ class ODataReadablePairsTest extends TestCase {
 	}
 
 	public function testAPurposeGuardThatRefusesHidesThePair(): void {
-		$purpose = $this->createMock(originalClassName: ReadPurposeCheckInterface::class);
+		$purpose = $this->createMock(type: ReadPurposeCheckInterface::class);
 		$purpose->method('allows')->willReturn(false);
 
 		$this->assertSame(expected: [], actual: $this->pairs(purpose: $purpose)->readablePairs());

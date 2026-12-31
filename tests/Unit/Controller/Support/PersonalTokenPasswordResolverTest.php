@@ -39,12 +39,11 @@ use OCP\AppFramework\Http;
 use OCP\Authentication\Token\IProvider as ITokenProvider;
 use OCP\Authentication\Token\IToken;
 use OCP\IRequest;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 use RuntimeException;
 
-/**
- * @covers \OCA\OpenRegister\Controller\Support\PersonalTokenPasswordResolver
- */
+#[CoversClass(\OCA\OpenRegister\Controller\Support\PersonalTokenPasswordResolver::class)]
 class PersonalTokenPasswordResolverTest extends TestCase
 {
     private function resolver(

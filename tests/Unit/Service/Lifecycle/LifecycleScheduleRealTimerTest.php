@@ -54,14 +54,14 @@ class LifecycleScheduleRealTimerTest extends TestCase {
 
 	protected function setUp(): void {
 		parent::setUp();
-		$this->store = new InMemoryTimerStore(db: $this->createMock(originalClassName: IDBConnection::class));
-		$definitions = $this->createMock(originalClassName: FlowTimerDefinitionStore::class);
+		$this->store = new InMemoryTimerStore(db: $this->createMock(type: IDBConnection::class));
+		$definitions = $this->createMock(type: FlowTimerDefinitionStore::class);
 		$definitions->method('calendars')->willReturn(self::calendars());
 		$definitions->method('ladders')->willReturn([]);
 		$calculator = new SlaCalculator();
 		$service = new FlowTimerService(
-			storage: new FlowTimerStorage(timers: $this->store->timerMapper(), fires: $this->store->fireMapper(), events: $this->store->eventMapper(), db: $this->createMock(originalClassName: IDBConnection::class)),
-			subjects: new FlowTimerSubjects(tasks: $this->store->taskMapper(), taskService: $this->createMock(originalClassName: TaskService::class), dispatcher: $this->createMock(originalClassName: IEventDispatcher::class), objects: null),
+			storage: new FlowTimerStorage(timers: $this->store->timerMapper(), fires: $this->store->fireMapper(), events: $this->store->eventMapper(), db: $this->createMock(type: IDBConnection::class)),
+			subjects: new FlowTimerSubjects(tasks: $this->store->taskMapper(), taskService: $this->createMock(type: TaskService::class), dispatcher: $this->createMock(type: IEventDispatcher::class), objects: null),
 			arithmetic: new FlowTimerArithmetic(
 				calendars: new WorkingCalendarService(definitions: $definitions),
 				calculator: $calculator,

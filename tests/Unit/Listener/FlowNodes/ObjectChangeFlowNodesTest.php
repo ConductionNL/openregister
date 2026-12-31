@@ -40,9 +40,9 @@ class ObjectChangeFlowNodesTest extends TestCase {
 	 * @return void
 	 */
 	public function testNodesAreTheGivenInstancesInRegistrationOrder(): void {
-		$write      = $this->createStub(originalClassName: ObjectWriteNodeInterface::class);
-		$transition = $this->createStub(originalClassName: TransitionNodeInterface::class);
-		$tag        = $this->createStub(originalClassName: TagObjectNodeInterface::class);
+		$write      = $this->createStub(type: ObjectWriteNodeInterface::class);
+		$transition = $this->createStub(type: TransitionNodeInterface::class);
+		$tag        = $this->createStub(type: TagObjectNodeInterface::class);
 
 		$bundle = new ObjectChangeFlowNodes(objectWrite: $write, transition: $transition, tagObject: $tag);
 		$nodes  = $bundle->nodes();
@@ -61,9 +61,9 @@ class ObjectChangeFlowNodesTest extends TestCase {
 	 */
 	public function testNodesIsStableAcrossCalls(): void {
 		$bundle = new ObjectChangeFlowNodes(
-			objectWrite: $this->createStub(originalClassName: ObjectWriteNodeInterface::class),
-			transition: $this->createStub(originalClassName: TransitionNodeInterface::class),
-			tagObject: $this->createStub(originalClassName: TagObjectNodeInterface::class),
+			objectWrite: $this->createStub(type: ObjectWriteNodeInterface::class),
+			transition: $this->createStub(type: TransitionNodeInterface::class),
+			tagObject: $this->createStub(type: TagObjectNodeInterface::class),
 		);
 
 		self::assertSame(expected: $bundle->nodes(), actual: $bundle->nodes());
