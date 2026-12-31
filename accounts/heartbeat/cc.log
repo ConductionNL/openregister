@@ -2183,8 +2183,23 @@ pat-check cc as=ClaudiaCodeConduction expected=ClaudiaCodeConduction pat=present
 - 2026-12-31T01:50:12Z cc-5 run-end 41m reason:other: review queue emptied (claims on the last few lost to siblings), no buildable story slice found in the time left stories:none
 2026-12-31T01:31:07Z cc-8 start pat-check cc as=ClaudiaCodeConduction expected=ClaudiaCodeConduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
 2026-12-31T01:40:39Z cc-1 start pat-check cc as=ClaudiaCodeConduction expected=ClaudiaCodeConduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+2026-12-31T01:47:18Z cc-2 start pat-check cc as=ClaudiaCodeConduction expected=ClaudiaCodeConduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+2026-12-31T02:17:08Z cc-2 end ConductionNL/learniq#3614 learniq#4426 CheckInCodeController test slice opened; reviews posted: versioniq#1575, integriq#6090, openregister#22890, thematiq#4438, openregister#22702
+- 2026-12-31T02:17:08Z cc-2 run-end 27m reason:other: review queue empty, no cheap buildable story found (thematiq#4343 waits on a re-review, thematiq#3742 needs a rendered stack); auto mode refused one review post (nextcloud-vue#3862), claim released stories:ConductionNL/learniq#3614
 2026-12-31T01:59:54Z cc-8 end ConductionNL/openregister#22277 PR #22891 (redaction 'no live text under the mark' unit test, uncovered 635 to 634); #22272 remaining scenarios checked, not built or already covered; learniq#3614 'No price set' not built
 - 2026-12-31T01:59:54Z cc-8 run-end 45m reason:other: 45-minute run used; review queue empty, slices done stories:ConductionNL/openregister#22277,ConductionNL/openregister#22272,ConductionNL/learniq#3614
 - 2026-12-31T01:49:16Z cc-1 run-end 40m reason:other: review queue held by another worker, thematiq#4343 waits on #4346 review by another account, one coverage slice done (learniq#4425) stories:ConductionNL/learniq#3614
 - 2026-12-31T01:55:23Z cc-3 start
 - pat-check cc as=ClaudiaCodeConduction expected=ClaudiaCodeConduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+2026-12-31T02:00:25Z cc-4 start pat-check cc as=ClaudiaCodeConduction expected=ClaudiaCodeConduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+- 2026-12-31T02:15:56Z cc-4 end ConductionNL/learniq#3614 slice example-sets PR #4427
+- 2026-12-31T02:15:56Z cc-4 run-end 15m reason:other: reviews done (2), one coverage slice opened; tooling holds delayed later work stories:ConductionNL/learniq#3614
+- 2026-12-31T02:39:22Z cc-4 end ConductionNL/learniq#3614 slices example-sets (#4427) and assessment (#4437); 6 reviews posted (workspace-demo#458, shillinq#5261, integriq#6098, shillinq#5264, design-system#1649, openregister#22808, hermiq#3169)
+- 2026-12-31T02:39:22Z cc-4 run-end 40m reason:other: review queue emptied repeatedly, two coverage slices opened, stopped near 45m stories:ConductionNL/learniq#3614
+2026-12-31T02:18:01Z cc-6 start pat-check cc as=ClaudiaCodeConduction expected=ClaudiaCodeConduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+- 2026-12-31T02:47:05Z cc-6 end ConductionNL/learniq#3614 16 coverage slices opened (#4433-#4450), 3 reviews posted (pipelinq#6709, #6708, thematiq#4445)
+- 2026-12-31T02:47:05Z cc-6 run-end 30m reason:other: ladder worked through, review queue empty or unreadable, no ready story left that fit stories:ConductionNL/learniq#3614
+2026-12-31T02:21:45Z cc-7 start pat-check cc as=ClaudiaCodeConduction expected=ClaudiaCodeConduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+2026-12-31T02:30:40Z cc-8 start pat-check cc as=ClaudiaCodeConduction expected=ClaudiaCodeConduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+2026-12-31T02:41:53Z cc-1 start
+pat-check cc as=ClaudiaCodeConduction expected=ClaudiaCodeConduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
