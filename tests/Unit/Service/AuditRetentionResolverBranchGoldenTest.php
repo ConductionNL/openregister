@@ -89,7 +89,11 @@ class AuditRetentionResolverBranchGoldenTest extends TestCase {
 			}
 		};
 
-		return new AuditRetentionResolver($container, $logger);
+		// The golden values below predate the ten-year floor; the floor is tested on its own.
+		$appConfig = $this->createMock(\OCP\IAppConfig::class);
+		$appConfig->method('getValueString')->willReturn('P30D');
+
+		return new AuditRetentionResolver($container, $logger, $appConfig);
 	}//end resolver()
 
 	/**
