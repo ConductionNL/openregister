@@ -47,6 +47,7 @@ use PHPUnit\Framework\TestCase;
 #[CoversClass(\OCA\OpenRegister\Service\Shacl\ShaclAttachQueue::class)]
 #[CoversClass(\OCA\OpenRegister\Service\Shacl\ShaclAttachPending::class)]
 #[CoversClass(\OCA\OpenRegister\Service\Shacl\ShapesDocument::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\AppInfo\ClassAliasMap::class)]
 class ShapesAttachRequestTest extends TestCase
 {
 
