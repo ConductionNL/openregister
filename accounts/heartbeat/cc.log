@@ -2191,6 +2191,29 @@ pat-check cc as=ClaudiaCodeConduction expected=ClaudiaCodeConduction pat=present
 - 2026-12-31T01:49:16Z cc-1 run-end 40m reason:other: review queue held by another worker, thematiq#4343 waits on #4346 review by another account, one coverage slice done (learniq#4425) stories:ConductionNL/learniq#3614
 - 2026-12-31T01:55:23Z cc-3 start
 - pat-check cc as=ClaudiaCodeConduction expected=ClaudiaCodeConduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+2026-12-31T02:00:25Z cc-4 start pat-check cc as=ClaudiaCodeConduction expected=ClaudiaCodeConduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+- 2026-12-31T02:15:56Z cc-4 end ConductionNL/learniq#3614 slice example-sets PR #4427
+- 2026-12-31T02:15:56Z cc-4 run-end 15m reason:other: reviews done (2), one coverage slice opened; tooling holds delayed later work stories:ConductionNL/learniq#3614
+- 2026-12-31T02:39:22Z cc-4 end ConductionNL/learniq#3614 slices example-sets (#4427) and assessment (#4437); 6 reviews posted (workspace-demo#458, shillinq#5261, integriq#6098, shillinq#5264, design-system#1649, openregister#22808, hermiq#3169)
+- 2026-12-31T02:39:22Z cc-4 run-end 40m reason:other: review queue emptied repeatedly, two coverage slices opened, stopped near 45m stories:ConductionNL/learniq#3614
 2026-12-31T02:18:01Z cc-6 start pat-check cc as=ClaudiaCodeConduction expected=ClaudiaCodeConduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+- 2026-12-31T02:47:05Z cc-6 end ConductionNL/learniq#3614 16 coverage slices opened (#4433-#4450), 3 reviews posted (pipelinq#6709, #6708, thematiq#4445)
+- 2026-12-31T02:47:05Z cc-6 run-end 30m reason:other: ladder worked through, review queue empty or unreadable, no ready story left that fit stories:ConductionNL/learniq#3614
 2026-12-31T02:21:45Z cc-7 start pat-check cc as=ClaudiaCodeConduction expected=ClaudiaCodeConduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
 2026-12-31T02:30:40Z cc-8 start pat-check cc as=ClaudiaCodeConduction expected=ClaudiaCodeConduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+2026-12-31T02:41:53Z cc-1 start
+pat-check cc as=ClaudiaCodeConduction expected=ClaudiaCodeConduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+2026-12-31T03:03:03Z cc-7 end ConductionNL/openregister#22277 PR #22903 object-level-sharing slice, two scenarios noted not built; learniq#3614 PRs #4448 and #4452; reviewed 10 PRs (3 FIXED, 7 APPROVE)
+- 2026-12-31T03:03:03Z cc-7 run-end 41m reason:other: 45-minute run nearly used; review queue worked, three coverage slices done stories:ConductionNL/openregister#22277,ConductionNL/learniq#3614
+2026-12-31T02:56:45Z cc-1 end ConductionNL/learniq#3614 PRs #4451 #4453 #4454 into feature/test-coverage
+- 2026-12-31T02:56:45Z cc-1 run-end 16m reason:other: three coverage slices pushed, no further slice started stories:ConductionNL/learniq#3614
+2026-12-31T02:54:23Z cc-3 start
+pat-check cc as=ClaudiaCodeConduction expected=ClaudiaCodeConduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+2026-12-31T03:02:12Z cc-4 start
+pat-check cc as=ClaudiaCodeConduction expected=ClaudiaCodeConduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+2026-12-31T03:09:52Z cc-8 end ConductionNL/openregister#22902 PR #22904 (geo listing filter fix: every geo.* filter answered nothing; proven live and by unit tests); follow-up draft #22905; reviews: thematiq#4451 approved; 22277/22272 scenarios checked and ticked; design-system#1638/#1639 and openregister#21506 relabelled in-review
+- 2026-12-31T03:09:52Z cc-8 run-end 40m reason:other: 45-minute window used; review queue left with dependabot PRs whose checks were still running stories:ConductionNL/openregister#22902,ConductionNL/openregister#22277,ConductionNL/openregister#22272
+2026-12-31T03:10:30Z cc-5 start pat-check cc as=ClaudiaCodeConduction expected=ClaudiaCodeConduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+2026-12-31T03:13:24Z cc-4 end ConductionNL/learniq#3614 no untested lib class left; scenario slice is next, comment posted
+- 2026-12-31T03:13:24Z cc-4 run-end 33m reason:other: review queue empty, own PRs approved, thematiq#4343 waits on a re-review, burndown already measured today, learniq lib classes all tested; no code written stories:ConductionNL/learniq#3614
+2026-12-31T03:16:55Z cc-6 start pat-check cc as=ClaudiaCodeConduction expected=ClaudiaCodeConduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
