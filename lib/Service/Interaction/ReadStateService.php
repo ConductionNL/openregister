@@ -446,18 +446,29 @@ class ReadStateService implements ReadStateServiceInterface, ObjectUnreadMarkerI
 			return $this->seenByCallerMemo;
 		}
 
-		try {
-			$this->seenByCallerMemo = array_fill_keys($this->mapper->uuidsForUser(userId: $uid), true);
-		} catch (\Throwable $e) {
-			$this->logger->warning(
-				sprintf('[ReadStateService] seen set lookup failed for "%s": %s', $uid, $e->getMessage())
-			);
-			$this->seenByCallerMemo = [];
-		}
+		$this->seenByCallerMemo = $this->loadSeenSet(uid: $uid);
 
 		return $this->seenByCallerMemo;
 
 	}//end seenSetForCaller()
+
+	/**
+	 * One user's seen set as the mapper holds it; empty, with a warning, when the lookup fails.
+	 *
+	 * @param string $uid The user.
+	 *
+	 * @return array<string, bool> Seen uuid to true.
+	 */
+	private function loadSeenSet(string $uid): array {
+		try {
+			return array_fill_keys($this->mapper->uuidsForUser(userId: $uid), true);
+		} catch (\Throwable $e) {
+			$this->logger->warning(
+				sprintf('[ReadStateService] seen set lookup failed for "%s": %s', $uid, $e->getMessage())
+			);
+			return [];
+		}
+	}//end loadSeenSet()
 
 
 	/**
