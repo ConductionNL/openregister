@@ -338,3 +338,4 @@ pat-check cb as=clydebarcode-conduction expected=clydebarcode-conduction pat=pre
 pat-check cb as=clydebarcode-conduction expected=clydebarcode-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
 - 2026-12-31T11:22:02Z cb-6 end ConductionNL/integriq#5159 4 slice PRs (#6193 #6195 #6196 #6198), story #6194 opened
 - 2026-12-31T11:22:02Z cb-6 run-end 16m reason:context-full stories:ConductionNL/integriq#5159
+- 2026-12-31T12:13:34Z cb-6 start pat-check cb as=clydebarcode-conduction expected=clydebarcode-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL config skill:no reviewskill:no
