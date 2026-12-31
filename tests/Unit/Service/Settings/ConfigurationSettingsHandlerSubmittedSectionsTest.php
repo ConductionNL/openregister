@@ -90,4 +90,29 @@ class ConfigurationSettingsHandlerSubmittedSectionsTest extends TestCase {
 		$this->expectExceptionMessage('The administrative audit retention must be an ISO 8601 duration such as P10Y.');
 		$this->store($appConfig, ['audit' => ['administrativeRetention' => 10], 'party' => ['queryCap' => 5]]);
 	}//end testNonTextRetentionIsRefusedBeforeAnyWrite()
+
+	/**
+	 * A floor below ten years with a reason is stored with it; without a reason nothing is written.
+	 *
+	 * @return void
+	 */
+	public function testLoweredFloorIsStoredWithItsReasonOrRefusedBeforeAnyWrite(): void {
+		$strings   = [];
+		$appConfig = $this->createMock(IAppConfig::class);
+		$appConfig->method('setValueString')->willReturnCallback(
+			static function (string $app, string $key, string $value) use (&$strings): bool {
+				$strings[$key] = $value;
+				return true;
+			}
+		);
+		$this->store($appConfig, ['audit' => ['domainRetentionFloor' => 'P5Y', 'domainRetentionFloorReason' => 'Privacy review']]);
+		$this->assertSame('P5Y', $strings['audit.domainRetentionFloor']);
+		$this->assertSame('Privacy review', $strings['audit.domainRetentionFloorReason']);
+
+		$refused = $this->createMock(IAppConfig::class);
+		$refused->expects($this->never())->method('setValueString');
+		$refused->expects($this->never())->method('setValueInt');
+		$this->expectException(InvalidArgumentException::class);
+		$this->store($refused, ['audit' => ['domainRetentionFloor' => 'P5Y'], 'party' => ['queryCap' => 5]]);
+	}//end testLoweredFloorIsStoredWithItsReasonOrRefusedBeforeAnyWrite()
 }//end class

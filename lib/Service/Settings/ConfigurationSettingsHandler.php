@@ -400,6 +400,7 @@ class ConfigurationSettingsHandler {
 		// Validated before anything is written, so a refused period leaves the whole save unstored.
 		$audit     = $this->auditSection();
 		$retention = $audit->submittedRetention(audit: $data['audit'] ?? null);
+		$floor     = $audit->submittedFloor(audit: $data['audit'] ?? null);
 
 		if (($data['rbac'] ?? null) !== null) {
 			$this->storeSection(key: 'rbac', values: $data['rbac']);
@@ -408,6 +409,7 @@ class ConfigurationSettingsHandler {
 		$this->storeEngineSections(data: $data);
 		$audit->storeReadEventGroups(audit: $data['audit'] ?? null);
 		$audit->storeRetention(period: $retention);
+		$audit->storeFloor(floor: $floor);
 
 		foreach (['multitenancy', 'retention'] as $key) {
 			if (($data[$key] ?? null) !== null) {

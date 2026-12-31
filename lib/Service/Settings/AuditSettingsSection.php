@@ -26,6 +26,7 @@ use InvalidArgumentException;
 use OCA\OpenRegister\Kernel\Contracts\AdministrativeRetentionPeriod;
 use OCA\OpenRegister\Kernel\Contracts\AppIdentity;
 use OCA\OpenRegister\Kernel\Contracts\Compliance\AuditSettingsInterface;
+use OCA\OpenRegister\Service\Audit\DomainRetentionFloor;
 use OCP\IAppConfig;
 
 /**
@@ -66,7 +67,8 @@ final class AuditSettingsSection {
 	/**
 	 * The stored audit block.
 	 *
-	 * @return array{readEventsVisibleTo: array<int, string>, administrativeRetention: string}
+	 * @return array{readEventsVisibleTo: array<int, string>, administrativeRetention: string,
+	 *               domainRetentionFloor: string, domainRetentionFloorReason: string}
 	 *
 	 * @spec openspec/specs/audit-trail-immutable/spec.md#requirement-the-one-trail-separates-administrative-from-domain-history-req-hsa-011
 	 */
@@ -77,6 +79,9 @@ final class AuditSettingsSection {
 			) ?? [],
 			// REQ-HSA-011: how long administrative audit rows are kept.
 			'administrativeRetention' => (new AdministrativeRetentionPeriod(appConfig: $this->appConfig))->period(),
+			// The shortest time a domain audit row is kept, and why it is below ten years when it is.
+			'domainRetentionFloor'       => $this->floor()->period(),
+			'domainRetentionFloorReason' => $this->floor()->reason(),
 		];
 	}//end read()
 
@@ -140,6 +145,60 @@ final class AuditSettingsSection {
 			(new AdministrativeRetentionPeriod(appConfig: $this->appConfig))->store(period: $period);
 		}
 	}//end storeRetention()
+
+	/**
+	 * The domain retention floor a save carries, validated; null when it carries none.
+	 *
+	 * A floor below the default needs a reason, which a save may carry in `domainRetentionFloorReason`;
+	 * nothing is written here, so a refused floor leaves the whole save unstored.
+	 *
+	 * @param mixed $audit The submitted `audit` block.
+	 *
+	 * @return array{period: string, reason: string}|null The floor and its reason to store.
+	 *
+	 * @throws \InvalidArgumentException When the floor is not text or a duration, or is below the default without a reason.
+	 *
+	 * @spec openspec/changes/audit-retention-default-floor/specs/audit-trail-immutable/spec.md
+	 */
+	public function submittedFloor($audit): ?array {
+		if (is_array($audit) === false || ($audit['domainRetentionFloor'] ?? null) === null) {
+			return null;
+		}
+
+		$period = $audit['domainRetentionFloor'];
+		$reason = ($audit['domainRetentionFloorReason'] ?? '');
+		if (is_string($period) === false || is_string($reason) === false) {
+			throw new InvalidArgumentException('The domain retention floor and its reason must be text; the floor is an ISO 8601 duration such as P10Y.');
+		}
+
+		DomainRetentionFloor::assertAllowed(period: $period, reason: $reason);
+
+		return ['period' => trim($period), 'reason' => trim($reason)];
+	}//end submittedFloor()
+
+	/**
+	 * Store a validated domain retention floor with its reason; null stores nothing.
+	 *
+	 * @param array{period: string, reason: string}|null $floor What submittedFloor() returned.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/changes/audit-retention-default-floor/specs/audit-trail-immutable/spec.md
+	 */
+	public function storeFloor(?array $floor): void {
+		if ($floor !== null) {
+			$this->floor()->store(period: $floor['period'], reason: $floor['reason']);
+		}
+	}//end storeFloor()
+
+	/**
+	 * The domain retention floor over this section's app config.
+	 *
+	 * @return DomainRetentionFloor
+	 */
+	private function floor(): DomainRetentionFloor {
+		return new DomainRetentionFloor(appConfig: $this->appConfig);
+	}//end floor()
 
 	/**
 	 * Store which groups see who read a record, as a JSON list of group ids.
