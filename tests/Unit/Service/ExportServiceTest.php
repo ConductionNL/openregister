@@ -606,6 +606,33 @@ class ExportServiceTest extends TestCase {
 		$this->assertStringContainsString('Beta', $csv);
 	}
 
+	/**
+	 * A computed field stored on save is exported with its computed value, like any other property.
+	 *
+	 * @spec openspec/specs/computed-fields/spec.md#scenario-export-includes-computed-field-values
+	 *
+	 * @return void
+	 */
+	public function testAComputedFieldIsExportedWithItsComputedValue(): void {
+		$schema = new Schema();
+		$schema->setSlug('factuur');
+		$schema->setProperties([
+			'bedrag' => ['type' => 'number'],
+			'bedrag_incl_btw' => ['type' => 'number', 'computed' => ['expression' => 'bedrag * 1.21', 'evaluateOn' => 'save']],
+		]);
+
+		$invoice = $this->createObjectEntity('uuid-1', 'Invoice', ['bedrag' => 100, 'bedrag_incl_btw' => 121]);
+
+		$this->propertyRbacHandler->method('canReadProperty')->willReturn(true);
+		$this->objectService->method('searchObjects')->willReturn([$invoice]);
+
+		$rows = array_map(static fn (string $line): array => str_getcsv($line, ',', '"', ''), array_values(array_filter(explode("\n", $this->service->exportToCsv(request: new ObjectExportRequest(schema: $schema))), static fn (string $line): bool => trim($line) !== '')));
+		$column = array_search('bedrag_incl_btw', $rows[0], true);
+
+		$this->assertIsInt($column, 'The computed field has a column.');
+		$this->assertSame('121', $rows[1][$column]);
+	}//end testAComputedFieldIsExportedWithItsComputedValue()
+
 	public function testExportToCsvSkipsHiddenOnCollectionProperties(): void {
 		$schema = new Schema();
 		$schema->setSlug('test');
