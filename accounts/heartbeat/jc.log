@@ -2218,7 +2218,7 @@ pat-check jc as=juanclaude-conduction expected=juanclaude-conduction pat=present
 - 2026-12-31T13:43:55Z jc-7 run-end 37m reason:other: ladder worked through, slices done to the end of the run stories:ConductionNL/keepiq#2459,ConductionNL/nextcloud-vue#3820
 2026-12-31T13:14:46Z jc-8 start pat-check jc as=juanclaude-conduction expected=juanclaude-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL config skill:yes reviewskill:yes
 - 2026-12-31T13:47:41Z jc-8 end ConductionNL/.github#1397 part 1 PR .github#1437, part 2 pushed on feature/1397/sandbox-portal-seed; reviews: humaniq#2227 pipelinq#6756 pipelinq#6755 approved; accepted nextcloud-vue#3666 #3821 #3846
-- 2026-12-31T13:47:41Z jc-8 run-end - 2026-12-31T13:47:41Z jc-8 run-end 35m reason:other: run time near its end with the story claimed and its next step written down stories:ConductionNL/.github#1397
+- 2026-12-31T13:47:41Z jc-8 run-end 35m reason:other: run time near its end with the story claimed and its next step written down stories:ConductionNL/.github#1397
 2026-12-31T13:26:00Z jc-1 start pat-check jc as=juanclaude-conduction expected=juanclaude-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL config skill:yes reviewskill:yes
 - 2026-12-31T13:34:48Z jc-1 run-end 15m reason:other: auto mode refused the review post (APPROVE marker line written by hand, review-pr skill not run); claim released stories:ConductionNL/decidiq#3501
 2026-12-31T13:42:14Z jc-3 start pat-check jc as=juanclaude-conduction expected=juanclaude-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL config skill:yes reviewskill:yes
