@@ -71,17 +71,11 @@ class WebhookProfileVerifier {
 	 * @spec openspec/specs/flow-webhook-delivery/spec.md#requirement-a-webhook-trigger-may-verify-with-alternative-credentials
 	 */
 	public function admits(array $config, WebhookCall $call): bool {
-		try {
-			$profiles = WebhookVerificationProfile::allFromConfig(config: $config);
-		} catch (InvalidArgumentException) {
-			return false;
-		}
-
 		if (trim($call->actingUserId) === '') {
 			return false;
 		}
 
-		foreach ($profiles as $profile) {
+		foreach (self::profilesOf(config: $config) as $profile) {
 			if ($this->verify(profile: $profile, call: $call) === true) {
 				return true;
 			}
@@ -89,6 +83,21 @@ class WebhookProfileVerifier {
 
 		return false;
 	}//end admits()
+
+	/**
+	 * The profile and its alternatives a trigger's config declares; none when the profile is malformed.
+	 *
+	 * @param array<string, mixed> $config The trigger node's config.
+	 *
+	 * @return list<WebhookVerificationProfile> The profiles, so a malformed one admits no call.
+	 */
+	private static function profilesOf(array $config): array {
+		try {
+			return WebhookVerificationProfile::allFromConfig(config: $config);
+		} catch (InvalidArgumentException) {
+			return [];
+		}
+	}//end profilesOf()
 
 	/**
 	 * Whether the call carries a valid signature under the profile.
