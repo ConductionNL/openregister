@@ -295,7 +295,7 @@ class EmailSender implements EmailSenderInterface {
 		}
 
 		try {
-			self::replaceIdHeader(message: $message, id: $id);
+			self::replaceIdHeader(headers: $message->getSymfonyEmail()->getHeaders(), id: $id);
 		} catch (Throwable $e) {
 			$this->logger->debug(sprintf('[EmailSender] could not set the Message-ID (%s)', $e->getMessage()));
 			return false;
@@ -305,15 +305,17 @@ class EmailSender implements EmailSenderInterface {
 	}//end setMessageId()
 
 	/**
-	 * Put the id in the message's `Message-ID` header, removing the one it had.
+	 * Put the id in the `Message-ID` header, removing the one it had.
 	 *
-	 * @param IMessage $message The message; it exposes its Symfony mail object.
-	 * @param string   $id      The id, without angle brackets.
+	 * Takes the headers rather than the message: `getSymfonyEmail()` is not on
+	 * OCP's IMessage, so it is only called where `method_exists` narrowed it.
+	 *
+	 * @param object $headers The Symfony mail object's header bag.
+	 * @param string $id      The id, without angle brackets.
 	 *
 	 * @return void
 	 */
-	private static function replaceIdHeader(IMessage $message, string $id): void {
-		$headers = $message->getSymfonyEmail()->getHeaders();
+	private static function replaceIdHeader(object $headers, string $id): void {
 		if ($headers->has('Message-ID') === true) {
 			$headers->remove('Message-ID');
 		}
