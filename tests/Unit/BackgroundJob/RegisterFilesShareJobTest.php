@@ -37,7 +37,7 @@ use RuntimeException;
 #[UsesClass(\OCA\OpenRegister\Service\File\RegisterFilesSharePolicy::class)]
 #[UsesClass(\OCA\OpenRegister\Db\Register::class)]
 #[UsesClass(\OCA\OpenRegister\Db\JsonArrayColumn::class)]
-#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Service\File\RegisterFilesShareRefusals::class)]
+#[UsesClass(\OCA\OpenRegister\Service\File\RegisterFilesShareRefusals::class)]
 class RegisterFilesShareJobTest extends TestCase {
 
 	/**

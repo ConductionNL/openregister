@@ -58,6 +58,8 @@ class ReportSectionQuery {
 	 * @param ReportObjectMetrics|null      $objects  Answers DATEDIFF, SUMPRODUCT, SUMEXPR and status history sections; without it they are refused.
 	 * @param ReportSectionReaders|null     $readers  Counts through a related object (`currentValue`, a relation path) or across
 	 *                                                the whole instance (`scope: instance`); a reader left out refuses its sections.
+	 *
+	 * @spec openspec/specs/rapportage-bi-export/spec.md#requirement-the-system-must-support-configurable-report-templates
 	 */
 	public function __construct(
 		private readonly AggregationControllerServices $services,
@@ -79,16 +81,15 @@ class ReportSectionQuery {
 	 * @throws \OCA\OpenRegister\Exception\NotAuthorizedException When the caller may not read the section's schema.
 	 * @throws \RuntimeException When the section's register or schema does not exist.
 	 *
+	 * @SuppressWarnings(PHPMD.StaticAccess) ReportRelationRowFilter::split() is a pure parse of the filter keys.
+	 *
 	 * @spec openspec/specs/rapportage-bi-export/spec.md#requirement-the-system-must-support-configurable-report-templates
 	 */
 	public function data(ReportSectionSource $source, array $section, ReportPeriod $period, array $sets=[]): array {
 		(new ReportInstanceRoute())->runner(instance: $this->readers?->instance, source: $source)?->assertCountable(source: $source, section: $section);
-		if ($source->statusField !== null) {
-			return ['groups' => $this->statusHistoryGroups(source: $source, section: $section, period: $period)];
-		}
-
-		if ((string)($section['type'] ?? 'grouped') === 'series') {
-			return ['groups' => $this->seriesGroups(source: $source, section: $section, period: $period)];
+		$answered = $this->answeredByReader(source: $source, call: ['section' => $section, 'period' => $period]);
+		if ($answered !== null) {
+			return $answered;
 		}
 
 		$filter = $period->narrow(filter: $source->filter, field: $source->dateField);
@@ -101,6 +102,37 @@ class ReportSectionQuery {
 	}//end data()
 
 	/**
+	 * The data of a section answered by its own reader: status history, a relation-path filter or date, or a series.
+	 *
+	 * @param ReportSectionSource  $source Where the section counts.
+	 * @param array<string, mixed> $call   `{section, period}`: the section and the period.
+	 *
+	 * @return array<string, mixed>|null The data, or null when the section is counted through the period-narrowed filter.
+	 *
+	 * @SuppressWarnings(PHPMD.StaticAccess) ReportRelationRowFilter::split() is a pure parse of the filter keys.
+	 *
+	 * @spec openspec/changes/report-relation-path-filters/specs/rapportage-bi-export/spec.md#requirement-a-section-filters-and-dates-its-rows-through-a-relation-path
+	 */
+	private function answeredByReader(ReportSectionSource $source, array $call): ?array {
+		if ($source->statusField !== null) {
+			return ['groups' => $this->statusHistoryGroups(source: $source, section: $call['section'], period: $call['period'])];
+		}
+
+		$rows = ReportRelationRowFilter::split(filter: $source->filter, dateField: $source->dateField);
+		if ($rows->readsRelations() === true) {
+			$filtered = new ReportRelationFilteredSection(groups: ($this->readers ?? new ReportSectionReaders())->related()->groups());
+			return $filtered->data(source: $source, call: $call + ['rows' => $rows]);
+		}
+
+		if ((string)($call['section']['type'] ?? 'grouped') === 'series') {
+			$series = new ReportSeriesSection(services: $this->services, run: $this->run(...));
+			return ['groups' => $series->groups(source: $source, call: $call)];
+		}
+
+		return null;
+	}//end answeredByReader()
+
+	/**
 	 * A metric, pivot, total or grouped section over the period-narrowed filter.
 	 *
 	 * @param ReportSectionSource  $source  Where the section counts.
@@ -109,6 +141,8 @@ class ReportSectionQuery {
 	 * @param array<string, array{within: int, groups: int}> $sets The rendered sections, by key.
 	 *
 	 * @return array<string, mixed>
+	 *
+	 * @spec openspec/specs/rapportage-bi-export/spec.md#requirement-the-system-must-support-configurable-report-templates
 	 */
 	private function periodData(ReportSectionSource $source, array $section, array $filter, array $sets): array {
 		$type = (string)($section['type'] ?? 'grouped');
@@ -231,6 +265,8 @@ class ReportSectionQuery {
 	 * @param array<string, mixed> $filter  The source filter, narrowed to the period.
 	 *
 	 * @return array<int, array<string, mixed>> The groups.
+	 *
+	 * @spec openspec/specs/rapportage-bi-export/spec.md#requirement-the-system-must-support-configurable-report-templates
 	 */
 	private function aggregateGroups(ReportSectionSource $source, array $section, array $filter): array {
 		if ((string)($section['type'] ?? 'grouped') === 'histogram') {
@@ -253,6 +289,8 @@ class ReportSectionQuery {
 	 * @param array<string, mixed> $read   `{section, filter}`: the section, and the source filter narrowed to the period.
 	 *
 	 * @return array<int, array<string, mixed>> The groups.
+	 *
+	 * @spec openspec/specs/rapportage-bi-export/spec.md#requirement-the-system-must-support-configurable-report-templates
 	 */
 	private function runnerGroups(ReportSectionSource $source, array $read): array {
 		$section = (array)($read['section'] ?? []);
@@ -415,6 +453,8 @@ class ReportSectionQuery {
 	 * @param array<string, array{within: int, groups: int}> $sets The rendered sections, by key.
 	 *
 	 * @return float|null The value, or null when the expression has none.
+	 *
+	 * @spec openspec/specs/rapportage-bi-export/spec.md#requirement-the-system-must-support-configurable-report-templates
 	 */
 	private function metricValue(ReportSectionSource $source, array $section, array $filter, array $sets=[]): ?float {
 		$expression = new ReportMetricExpression(expression: (string)($section['expression'] ?? ''));
@@ -439,6 +479,8 @@ class ReportSectionQuery {
 	 * @return ReportObjectMetrics
 	 *
 	 * @throws InvalidArgumentException When no per-object reader is wired.
+	 *
+	 * @spec openspec/specs/rapportage-bi-export/spec.md#requirement-the-system-must-support-configurable-report-templates
 	 */
 	private function rowReader(): ReportObjectMetrics {
 		if ($this->objects === null) {
@@ -480,54 +522,10 @@ class ReportSectionQuery {
 	 * @spec openspec/specs/rapportage-bi-export/spec.md#requirement-the-system-must-support-custom-calculated-metrics
 	 */
 	private function objectSection(array $request): array {
-		if ($this->objects === null) {
-			throw new InvalidArgumentException('SUMEXPR is not available here');
-		}
+		$objects = ($this->objects ?? throw new InvalidArgumentException('SUMEXPR is not available here'));
 
-		return $this->objects->section(request: $request);
+		return $objects->section(request: $request);
 	}//end objectSection()
-
-	/**
-	 * A series section: one labelled bucket per interval of the period, none missing.
-	 *
-	 * @param ReportSectionSource  $source  Where the section counts.
-	 * @param array<string, mixed> $section The section.
-	 * @param ReportPeriod         $period  The period.
-	 *
-	 * @return array<int, array<string, mixed>>
-	 */
-	private function seriesGroups(ReportSectionSource $source, array $section, ReportPeriod $period): array {
-		$gap = strtolower((string)($section['interval'] ?? 'month'));
-		$range = ['from' => $period->from, 'to' => $period->exclusiveEnd()];
-		$query = $this->seriesQuery(source: $source, gap: $gap, range: $range);
-
-		return $period->labelledSeries(groups: ($this->run(source: $source, query: $query)['groups'] ?? []), gap: $gap);
-	}//end seriesGroups()
-
-	/**
-	 * The validated count-per-interval query of a series section.
-	 *
-	 * @param ReportSectionSource               $source Where the section counts.
-	 * @param string                            $gap    The interval.
-	 * @param array{from: mixed, to: mixed}     $range  The period, its end exclusive.
-	 *
-	 * @return AggregationQuery The query.
-	 */
-	private function seriesQuery(ReportSectionSource $source, string $gap, array $range): AggregationQuery {
-		return $this->services->validator->validate(
-			input: [
-				'field' => $source->dateField,
-				'interval' => $gap,
-				'from' => $range['from'],
-				'to' => $range['to'],
-				'metric' => AggregationQuery::METRIC_COUNT,
-				'metricField' => null,
-				'filter' => $source->filter,
-				'cumulative' => false,
-			],
-			schema: $this->services->runner->findSchema(schemaRef: $source->schema, registerRef: $source->register)
-		);
-	}//end seriesQuery()
 
 	/**
 	 * The validated query of a total or grouped section.
@@ -541,6 +539,8 @@ class ReportSectionQuery {
 	 *
 	 * @SuppressWarnings(PHPMD.StaticAccess) AggregationQuery::grouped() is the engine's fail-fast static
 	 *   factory (mirrors AggregationRunner's own usage); no instance alternative exists.
+	 *
+	 * @spec openspec/specs/rapportage-bi-export/spec.md#requirement-the-system-must-support-configurable-report-templates
 	 */
 	private function query(string $metric, ?string $field, array $filter, ?array $groupBy): AggregationQuery {
 		return AggregationQuery::grouped(metric: $metric, field: $field, filter: $filter, groupBy: $groupBy);
@@ -553,6 +553,8 @@ class ReportSectionQuery {
 	 * @param string               $metric  The metric.
 	 *
 	 * @return string|null
+	 *
+	 * @spec openspec/specs/rapportage-bi-export/spec.md#requirement-the-system-must-support-configurable-report-templates
 	 */
 	private function metricField(array $section, string $metric): ?string {
 		if ($metric === AggregationQuery::METRIC_COUNT || is_string($section['field'] ?? null) === false) {
@@ -569,6 +571,8 @@ class ReportSectionQuery {
 	 * @param AggregationQuery    $query  The query.
 	 *
 	 * @return array<string, mixed> The runner's envelope.
+	 *
+	 * @spec openspec/specs/rapportage-bi-export/spec.md#requirement-the-system-must-support-configurable-report-templates
 	 */
 	private function run(ReportSectionSource $source, AggregationQuery $query): array {
 		$instance = (new ReportInstanceRoute())->runner(instance: $this->readers?->instance, source: $source);
@@ -583,6 +587,8 @@ class ReportSectionQuery {
 	 * @param array<string, mixed> $result The runner's envelope.
 	 *
 	 * @return int|float
+	 *
+	 * @spec openspec/specs/rapportage-bi-export/spec.md#requirement-the-system-must-support-configurable-report-templates
 	 */
 	private function scalar(array $result): int|float {
 		$value = ($result['value'] ?? $result['count'] ?? 0);

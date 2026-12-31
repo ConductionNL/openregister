@@ -78,6 +78,13 @@ use OCA\OpenRegister\Kernel\Contracts\Value\ObjectSaveOptions;
 #[UsesClass(\OCA\OpenRegister\Contract\SaveActor::class)]
 #[UsesClass(\OCA\OpenRegister\Contract\SavePolicy::class)]
 #[UsesClass(\OCA\OpenRegister\Service\Object\PermissionAsk::class)]
+#[UsesClass(\OCA\OpenRegister\Controller\Support\ObjectRelationsDeriver::class)]
+#[UsesClass(\OCA\OpenRegister\AppInfo\ClassAliasMap::class)]
+#[UsesClass(\OCA\OpenRegister\Controller\Support\ObjectRelationsProvenance::class)]
+#[UsesClass(\OCA\OpenRegister\Controller\Support\ObjectRelationsRecorder::class)]
+#[UsesClass(\OCA\OpenRegister\Controller\Support\ObjectRelationsRecordings::class)]
+#[UsesClass(\OCA\OpenRegister\Controller\Support\ObjectRelationsUpdateRight::class)]
+#[UsesClass(\OCA\OpenRegister\Controller\Support\RelationGraphDownload::class)]
 class ObjectRelationsControllerRouteAddressTest extends TestCase {
 
 	/**

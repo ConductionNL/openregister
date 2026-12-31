@@ -149,6 +149,29 @@ describe('dashboard store golden', () => {
 		}).toMatchSnapshot()
 	})
 
+	/**
+	 * Every field the spec names is back at its initial value after reset().
+	 *
+	 * @spec openspec/specs/frontend-store-client-state/spec.md#scenario-reset-returns-cached-state-to-its-initial-shape
+	 */
+	it('reset returns every cached field to its initial value', () => {
+		const store = freshStore(ANSWERS[0][1], [])
+		const fields = ['registers', 'chartData', 'chartLoading', 'statisticsData', 'statisticsLoading', 'dateRange', 'isInitialized']
+		const initial = JSON.parse(JSON.stringify(store.$state))
+		store.registers = [{ id: 1 }]
+		store.isInitialized = true
+		store.dateRange = { from: 'a', till: 'b' }
+		store.chartData.auditTrailActions = [1]
+		store.chartLoading.objectsBySize = true
+		store.statisticsData.mostActiveObjects = [2]
+		store.statisticsLoading.actionDistribution = true
+		store.reset()
+		const after = JSON.parse(JSON.stringify(store.$state))
+		for (const field of fields) {
+			expect(after[field]).toEqual(initial[field])
+		}
+	})
+
 	it('skips a fetch that is already loading', async () => {
 		const requests = []
 		const store = freshStore(ANSWERS[0][1], requests)

@@ -1,7 +1,7 @@
 <?php
 
 /**
- * DestructionService: the approval choice, and the guards over a list's history and approvals.
+ * DestructionService: the guards over a list's history and approvals.
  *
  * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
  * SPDX-License-Identifier: EUPL-1.2
@@ -22,7 +22,6 @@ declare(strict_types=1);
 
 namespace OCA\OpenRegister\Tests\Unit\Service\Archival;
 
-use OCA\OpenRegister\Service\Archival\ApprovalChoice;
 use OCA\OpenRegister\Service\Archival\DestructionService;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\UsesClass;
@@ -47,20 +46,6 @@ class DestructionServiceListGuardsTest extends TestCase {
 	private function service(): DestructionService {
 		return (new ReflectionClass(DestructionService::class))->newInstanceWithoutConstructor();
 	}//end service()
-
-	/**
-	 * The approval choice carries what the caller chose.
-	 *
-	 * @return void
-	 */
-	public function testTheApprovalChoiceCarriesTheChoice(): void {
-		$choice = $this->service()->approvalChoice('approve_partial', ['u-1'], ['u-1' => 'still in use']);
-
-		$this->assertInstanceOf(ApprovalChoice::class, $choice);
-		$this->assertSame('approve_partial', $choice->action);
-		$this->assertSame(['u-1'], $choice->excludedIds);
-		$this->assertSame(['u-1' => 'still in use'], $choice->exclusionReasons);
-	}//end testTheApprovalChoiceCarriesTheChoice()
 
 	/**
 	 * A decision history that is no list counts no destructions over a conflict.

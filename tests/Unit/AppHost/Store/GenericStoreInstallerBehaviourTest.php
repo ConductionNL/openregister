@@ -26,6 +26,8 @@ declare(strict_types=1);
 namespace OCA\OpenRegister\Tests\Unit\AppHost\Store;
 
 use OCA\OpenRegister\AppHost\Store\GenericStoreInstaller;
+use OCA\OpenRegister\AppHost\Store\StoreInstallChoice;
+use OCA\OpenRegister\AppHost\Store\StoreInstallPlan;
 use OCA\OpenRegister\AppHost\Store\StoreManifest;
 use OCA\OpenRegister\Kernel\Contracts\ObjectOperationsInterface;
 use OCP\IAppConfig;
@@ -79,8 +81,8 @@ class GenericStoreInstallerBehaviourTest extends TestCase {
 		);
 
 		$report = $installer->install(
-			$this->store(),
-			['components' => [['op' => 'setAppConfig', 'key' => 'enableSoapAdapter', 'value' => 42]]]
+			plan: self::plan(store: $this->store()),
+			item: ['components' => [['op' => 'setAppConfig', 'key' => 'enableSoapAdapter', 'value' => 42]]]
 		);
 
 		$this->assertFalse($report['success']);
@@ -116,8 +118,8 @@ class GenericStoreInstallerBehaviourTest extends TestCase {
 		);
 
 		$report = $installer->install(
-			$this->store(),
-			['components' => [['op' => 'setAppConfig', 'key' => 'enableSoapAdapter', 'value' => 42]]]
+			plan: self::plan(store: $this->store()),
+			item: ['components' => [['op' => 'setAppConfig', 'key' => 'enableSoapAdapter', 'value' => 42]]]
 		);
 
 		$this->assertTrue($report['success']);
@@ -148,8 +150,8 @@ class GenericStoreInstallerBehaviourTest extends TestCase {
 			['store' => ['schema' => 'catalog_item', 'installable' => ['catalog_item'], 'configurable' => ['enableSoapAdapter']]]
 		);
 		$report = $installer->install(
-			$store,
-			['components' => [
+			plan: self::plan(store: $store),
+			item: ['components' => [
 				['schema' => 'catalog_item', 'object' => ['title' => 'x']],
 				['schema' => 'other', 'object' => ['title' => 'y']],
 				['schema' => 'catalog_item'],
@@ -170,4 +172,16 @@ class GenericStoreInstallerBehaviourTest extends TestCase {
 			$report['components']
 		);
 	}//end testObjectRowsAndFailureLogAreExact()
+
+	/**
+	 * The install plan for a store block and an optional target.
+	 *
+	 * @param StoreManifest $store  The declared store block.
+	 * @param string        $target The chosen install target, '' for none.
+	 *
+	 * @return StoreInstallPlan The plan the installer takes.
+	 */
+	private static function plan(StoreManifest $store, string $target=''): StoreInstallPlan {
+		return new StoreInstallPlan(store: $store, choice: new StoreInstallChoice(slug: 'an-item', target: $target));
+	}//end plan()
 }//end class

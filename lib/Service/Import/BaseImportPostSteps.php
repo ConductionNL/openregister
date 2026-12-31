@@ -49,11 +49,12 @@ class BaseImportPostSteps {
 	 * @spec openspec/changes/import-preview-and-conflict-policy/specs/data-import-export/spec.md#REQ-IPC-006
 	 */
 	public function historyReport(BaseSet $read, BaseImportPass $pass): array {
-		if ($this->history === null || BaseHistoryTables::detect(set: $read) === []) {
+		$outcomes = $this->writeHistory(read: $read, pass: $pass);
+		if ($outcomes === null) {
 			return [];
 		}
 
-		return ['history' => $this->writeHistory(read: $read, pass: $pass)];
+		return ['history' => $outcomes];
 	}//end historyReport()
 
 	/**
@@ -87,20 +88,24 @@ class BaseImportPostSteps {
 	 * @param BaseSet        $read The base as read, history tables included.
 	 * @param BaseImportPass $pass The pass that imported the parents, and its user.
 	 *
-	 * @return list<array{table: string, parent: string, entries: int, skipped: int}>
+	 * @return list<array{table: string, parent: string, entries: int, skipped: int}>|null The outcomes, or null
+	 *         when the base has no history tables or no history writer is wired.
 	 */
-	private function writeHistory(BaseSet $read, BaseImportPass $pass): array {
-		$outcomes = [];
-		foreach (BaseHistoryTables::detect(set: $read) as $name => $entry) {
-			$table = $read->table(name: (string) $name);
-			if ($table === null || $this->history === null) {
-				continue;
-			}
+	private function writeHistory(BaseSet $read, BaseImportPass $pass): ?array {
+		$history = BaseHistoryTables::detect(set: $read);
+		if ($history === [] || $this->history === null) {
+			return null;
+		}
 
-			$outcomes[] = $this->history->write(
-				write: new BaseHistoryWrite(table: $table, entry: $entry, source: $read->source, actor: $pass->user),
-				pass: $pass
-			);
+		$outcomes = [];
+		foreach ($history as $name => $entry) {
+			$table = $read->table(name: (string) $name);
+			if ($table !== null) {
+				$outcomes[] = $this->history->write(
+					write: new BaseHistoryWrite(table: $table, entry: $entry, source: $read->source, actor: $pass->user),
+					pass: $pass
+				);
+			}
 		}
 
 		return $outcomes;

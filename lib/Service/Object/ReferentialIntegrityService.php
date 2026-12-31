@@ -351,12 +351,8 @@ class ReferentialIntegrityService {
 		$reported = [];
 
 		foreach ($cascadeTargets as $target) {
-			$uuid = (string)($target['objectUuid'] ?? '');
-			if (isset($reported[$uuid]) === true) {
-				continue;
-			}
-
-			$refusal = $this->retentionRefusal(uuid: $uuid, target: $target);
+			$uuid    = (string)($target['objectUuid'] ?? '');
+			$refusal = ($reported[$uuid] ?? $this->retentionRefusal(uuid: $uuid, target: $target));
 			if ($refusal === null) {
 				$proceed[] = $target;
 				continue;
@@ -530,25 +526,57 @@ class ReferentialIntegrityService {
 			return $owner;
 		}
 
-		$this->ensureSchemaDetail();
-		$schemaId = $this->resolveSchemaRef(ref: $targetRef, allSchemas: ($this->schemaCache ?? []));
-		$schema   = ($this->schemaCache[$schemaId ?? ''] ?? null);
-		if ($schema === null) {
+		$resolved = $this->cascadeTargetSchema(targetRef: $targetRef);
+		if ($resolved === null) {
 			return null;
 		}
 
-		$ownerSchemas = array_map('strval', array_filter($owner->register->getSchemas(), 'is_scalar'));
-		$register     = ($this->schemaRegisterMap[$schemaId] ?? null);
-		if (in_array($schemaId, $ownerSchemas, true) === true) {
-			$register = $owner->register;
-		}
-
+		$register = $this->registerHoldingSchema(schemaId: $resolved['id'], owner: $owner);
 		if ($register === null) {
 			return null;
 		}
 
-		return new RegisterSchema(register: $register, schema: $schema);
+		return new RegisterSchema(register: $register, schema: $resolved['schema']);
 	}//end cascadePropertyTable()
+
+	/**
+	 * The schema a cascade property's `$ref` names, with its id.
+	 *
+	 * @param string $targetRef The property's `$ref`.
+	 *
+	 * @return array{id: string, schema: \OCA\OpenRegister\Db\Schema}|null The schema, or null when the ref does not resolve.
+	 *
+	 * @spec openspec/specs/object-lifecycle/spec.md
+	 */
+	private function cascadeTargetSchema(string $targetRef): array|null {
+		$this->ensureSchemaDetail();
+		$schemaId = ($this->resolveSchemaRef(ref: $targetRef, allSchemas: ($this->schemaCache ?? [])) ?? '');
+		$schema   = ($this->schemaCache[$schemaId] ?? null);
+		if ($schema === null) {
+			return null;
+		}
+
+		return ['id' => $schemaId, 'schema' => $schema];
+	}//end cascadeTargetSchema()
+
+	/**
+	 * The register whose table holds a schema: the owner's own register when it lists the schema.
+	 *
+	 * @param string         $schemaId The schema id.
+	 * @param RegisterSchema $owner    The register and schema of the object holding the property.
+	 *
+	 * @return Register|null The register, or null when none holds the schema.
+	 *
+	 * @spec openspec/specs/object-lifecycle/spec.md
+	 */
+	private function registerHoldingSchema(string $schemaId, RegisterSchema $owner): Register|null {
+		$ownerSchemas = array_map('strval', array_filter($owner->register->getSchemas(), 'is_scalar'));
+		if (in_array($schemaId, $ownerSchemas, true) === true) {
+			return $owner->register;
+		}
+
+		return ($this->schemaRegisterMap[$schemaId] ?? null);
+	}//end registerHoldingSchema()
 
 	/**
 	 * Build the relation index from all schemas if not already cached.

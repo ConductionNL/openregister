@@ -7,13 +7,14 @@
  * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
  * SPDX-License-Identifier: EUPL-1.2
  *
- * @spec openspec/changes/archive/2026-12-13-flow-code-step-in-a-sidecar/specs/flow-engine/spec.md#requirement-without-the-runner-the-code-step-is-hidden-and-refused
+ * @spec openspec/specs/flow-engine/spec.md#requirement-without-the-runner-the-code-step-is-hidden-and-refused
  */
 
 declare(strict_types=1);
 
 namespace OCA\OpenRegister\Tests\Unit\Service\Flow\Nodes;
 
+use OCA\OpenRegister\Service\Flow\FlowDocumentEdit;
 use OCA\OpenRegister\Service\Flow\CodeRun;
 use OCA\OpenRegister\Service\Flow\CodeRunAnswer;
 use OCA\OpenRegister\Service\Flow\CodeRunFailedException;
@@ -63,6 +64,7 @@ use UnexpectedValueException;
 #[UsesClass(\OCA\OpenRegister\Service\Flow\FlowEdgeConditions::class)]
 #[UsesClass(\OCA\OpenRegister\Service\Flow\FlowStepCondition::class)]
 #[UsesClass(\OCA\OpenRegister\Service\Flow\FlowStepConditionReader::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Flow\FlowDocumentEdit::class)]
 final class CodeNodeRunnerAndRightTest extends TestCase {
 
 	private const SOURCE = 'item.json.naam = item.json.naam.toUpperCase(); return item;';
@@ -226,7 +228,7 @@ final class CodeNodeRunnerAndRightTest extends TestCase {
 			$this->expectExceptionMessageMatches('/flow\.code/');
 		}
 
-		$guard->assertMayAuthor(user: $this->createMock(IUser::class), document: self::codeFlow());
+		$guard->assertMayAuthor(user: $this->createMock(IUser::class), edit: new FlowDocumentEdit(document: self::codeFlow()));
 		$this->addToAssertionCount(1);
 	}
 

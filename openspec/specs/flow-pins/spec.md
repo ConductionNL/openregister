@@ -39,6 +39,7 @@ Because a pinned step is not dispatched, it SHALL neither stop, suspend nor fail
 - **GIVEN** a step that would throw, pinned
 - **WHEN** the flow runs
 - **THEN** the run completes using the pinned output
+- @e2e exclude pins reach the engine only through the run context; no screen sends a pin; asserted by phpunit:OCA\OpenRegister\Tests\Unit\Service\Flow\FlowEngineTest::testAPinnedStepThatWouldHaveFailedStillSucceeds (seen red with usePinned() never using a pin)
 
 the authoring UI that captures pins is a separate change
 
@@ -74,3 +75,4 @@ of the document a live run walks: no live run reads them.
 - **GIVEN** a flow whose draft pins a step
 - **WHEN** a trigger runs the flow
 - **THEN** the step runs, because the document the run walks carries no pins
+- @e2e exclude a trigger-driven run with no screen of its own; asserted by phpunit:OCA\OpenRegister\Tests\Unit\Service\Flow\FlowDraftPinsTest::testTheDocumentALiveRunWalksCarriesNoPins (seen red with FlowLocator copying the draft pins into the run document)

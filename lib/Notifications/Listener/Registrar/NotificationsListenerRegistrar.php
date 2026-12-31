@@ -26,6 +26,7 @@ use OCA\OpenRegister\Notifications\Listener\GraphQLSubscriptionListener;
 use OCA\OpenRegister\Notifications\Listener\NotificationDedupeAnnotationSyncListener;
 use OCA\OpenRegister\Notifications\Listener\NotificationDedupePruneListener;
 use OCA\OpenRegister\Notifications\Listener\NotificationDeclarationCheckListener;
+use OCA\OpenRegister\Notifications\Listener\ObjectNotificationDismissListener;
 use OCA\OpenRegister\Notifications\Listener\SystemEntityNotificationListener;
 use OCP\AppFramework\Bootstrap\IRegistrationContext;
 
@@ -40,6 +41,9 @@ use OCP\AppFramework\Bootstrap\IRegistrationContext;
  * in registration order. ListenerRegistrar calls the public slots below at
  * their place in that list, so the order stays where it was while only this
  * component names its listeners.
+ *
+ * @SuppressWarnings(PHPMD.CouplingBetweenObjects) A registrar names every listener
+ *   and every event it wires; the count grows with the listeners, not with logic.
  */
 final class NotificationsListenerRegistrar {
 
@@ -92,7 +96,8 @@ final class NotificationsListenerRegistrar {
 	/**
 	 * Scheduled-notification per-object dedup pruning (Phase 3.4).
 	 *
-	 * Drops dedup rows on object purge so a re-created UUID re-arms cleanly, and
+	 * Drops dedup rows on object purge so a re-created UUID re-arms cleanly,
+	 * takes a deleted object's notifications out of every bell, and
 	 * drops dedup rows for rule keys removed or renamed in the schema annotation
 	 * so orphan state does not pile up after edits.
 	 *
@@ -107,6 +112,7 @@ final class NotificationsListenerRegistrar {
 			context: $context,
 			wiring: [
 				NotificationDedupePruneListener::class => NotificationEntityEvents::OBJECT_DELETES,
+				ObjectNotificationDismissListener::class => NotificationEntityEvents::OBJECT_DELETES,
 				NotificationDedupeAnnotationSyncListener::class => NotificationEntityEvents::SCHEMA_SAVES,
 			]
 		);

@@ -37,7 +37,7 @@ use Throwable;
  * names: the run then changes no confidence for it, drops nothing, and the
  * failure is logged.
  *
- * @spec openspec/changes/archive/2026-12-05-detection-knows-the-person/specs/person-aware-detection/spec.md#requirement-a-person-detection-is-checked-against-the-organisations-own-registers-before-it-is-proposed-req-dkp-003
+ * @spec openspec/specs/person-aware-detection/spec.md#requirement-a-person-detection-is-checked-against-the-organisations-own-registers-before-it-is-proposed-req-dkp-003
  */
 class PersonRegisterMatcher {
 
@@ -56,15 +56,15 @@ class PersonRegisterMatcher {
 	/**
 	 * The run for one batch of detections.
 	 *
-	 * @param array<string, string>|null $personRegister The persons register and purpose (PersonRegisterSource::personRegister()).
-	 * @param float                      $boost          The confidence a match adds.
-	 * @param array<string, string>|null $placeRegister  The place register (PersonRegisterSource::placeRegister()).
+	 * @param PersonRegisterSettings     $persons       The persons register and purpose, and the boost a match adds.
+	 * @param array<string, string>|null $placeRegister The place register (PersonRegisterSource::placeRegister()).
 	 *
 	 * @return PersonRegisterRun
 	 *
 	 * @spec openspec/changes/archive/2026-12-05-detection-knows-the-person/tasks.md#task-3.2
 	 */
-	public function run(?array $personRegister, float $boost, ?array $placeRegister): PersonRegisterRun {
+	public function run(PersonRegisterSettings $persons, ?array $placeRegister): PersonRegisterRun {
+		$personRegister = $persons->personRegister;
 		if ($personRegister === null) {
 			return PersonRegisterRun::notConfigured(placeNames: $this->normalisedNames(source: $placeRegister));
 		}
@@ -72,7 +72,7 @@ class PersonRegisterMatcher {
 		return new PersonRegisterRun(
 			register: PersonRegisterSource::label(source: $personRegister),
 			purpose: $personRegister['purpose'],
-			boost: $boost,
+			boost: $persons->boost,
 			personNames: $this->normalisedNames(source: $personRegister),
 			placeNames: $this->normalisedNames(source: $placeRegister)
 		);

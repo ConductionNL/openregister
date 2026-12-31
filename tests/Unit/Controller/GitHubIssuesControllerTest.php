@@ -86,7 +86,7 @@ class GitHubIssuesControllerTest extends TestCase {
 	/**
 	 * @return void
 	 *
-	 * @spec openspec/changes/add-features-roadmap-menu/specs/github-issue-proxy/spec.md (scenario "Unauthenticated submission")
+	 * @spec openspec/specs/github-issue-proxy/spec.md (scenario "Unauthenticated submission")
 	 */
 	public function testCreateUnauthenticatedReturns401(): void {
 		$controller = $this->buildController(
@@ -101,7 +101,7 @@ class GitHubIssuesControllerTest extends TestCase {
 	/**
 	 * @return void
 	 *
-	 * @spec openspec/changes/add-features-roadmap-menu/specs/github-issue-proxy/spec.md (scenario "Title too short")
+	 * @spec openspec/specs/github-issue-proxy/spec.md (scenario "Title too short")
 	 * @spec openspec/specs/github-issue-proxy/spec.md#scenario-title-too-short
 	 * @e2e github-issue-proxy::title-too-short
 	 */
@@ -236,7 +236,7 @@ class GitHubIssuesControllerTest extends TestCase {
 	 * detected by this assertion is unambiguous.
 	 *
 	 * @spec openspec/changes/add-features-roadmap-menu/tasks.md#task-11
-	 * @spec openspec/changes/add-features-roadmap-menu/specs/github-issue-proxy/spec.md (requirement "PAT never leaks")
+	 * @spec openspec/specs/github-issue-proxy/spec.md (requirement "PAT never leaks")
 	 */
 	public function testPlaceholderPatNeverLeaksInResponses(): void {
 		// 1. Successful list (cache miss + handler returns sanitized DTO).
@@ -284,7 +284,7 @@ class GitHubIssuesControllerTest extends TestCase {
 	/**
 	 * @return void
 	 *
-	 * @spec openspec/changes/add-features-roadmap-menu/specs/github-issue-proxy/spec.md (requirement "Authentication and authorization")
+	 * @spec openspec/specs/github-issue-proxy/spec.md (requirement "Authentication and authorization")
 	 */
 	/**
 	 * A second submission by the same user within the window is a 429 with Retry-After, and reaches GitHub once.
@@ -326,7 +326,7 @@ class GitHubIssuesControllerTest extends TestCase {
 	/**
 	 * @return void
 	 *
-	 * @spec openspec/changes/add-features-roadmap-menu/specs/github-issue-proxy/spec.md (requirement "Authentication and authorization")
+	 * @spec openspec/specs/github-issue-proxy/spec.md (requirement "Authentication and authorization")
 	 */
 	public function testPostMethodDoesNotCarryNoCSRFRequired(): void {
 		$reflection = new ReflectionMethod(GitHubIssuesController::class, 'create');

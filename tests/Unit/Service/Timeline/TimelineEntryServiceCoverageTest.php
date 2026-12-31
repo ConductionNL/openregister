@@ -50,6 +50,7 @@ use OCA\OpenRegister\Notifications\Service\Timeline\TimelineEntryGuards;
 #[UsesClass(\OCA\OpenRegister\Notifications\Service\Timeline\TimelineEntryRecords::class)]
 #[UsesClass(\OCA\OpenRegister\Notifications\Service\Timeline\LanguageDetector::class)]
 #[UsesClass(\OCA\OpenRegister\Notifications\Service\Timeline\TimelineAudience::class)]
+#[UsesClass(\OCA\OpenRegister\Notifications\Service\Timeline\TimelineEntryGuards::class)]
 class TimelineEntryServiceCoverageTest extends TestCase {
 	/**
 	 * Record mapper mock.

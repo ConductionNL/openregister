@@ -305,7 +305,7 @@ class ChunkVectorizationJobGoldenTest extends TestCase
         $this->registerService(
             VectorIndexInterface::class,
             fn () => new ChunkVectorIndex(
-                vectorization: $this->createMock(originalClassName: VectorizationServiceInterface::class),
+                vectorization: $this->createMock(type: VectorizationServiceInterface::class),
                 vectors: new ChunkVectorFactory(),
                 storage: $storage
             )

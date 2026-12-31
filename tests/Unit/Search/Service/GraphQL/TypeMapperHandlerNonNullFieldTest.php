@@ -42,7 +42,7 @@ final class TypeMapperHandlerNonNullFieldTest extends TestCase {
 	 * @return void
 	 */
 	public function testAFieldConfigHasItsTypeMadeNonNull(): void {
-		$handler  = new TypeMapperHandler([], static fn () => null, $this->createMock(GraphQLNames::class), $this->createMock(PropertyRbacHandler::class));
+		$handler  = new TypeMapperHandler([], static fn () => null, $this->createMock(GraphQLNames::class), \OCA\OpenRegister\Tests\Support\PropertyRbacMocks::answeringVisibility($this->createMock(\OCA\OpenRegister\Service\PropertyRbacHandler::class)));
 		$nonNull  = new ReflectionMethod(TypeMapperHandler::class, 'nonNullField');
 		$string   = Type::string();
 

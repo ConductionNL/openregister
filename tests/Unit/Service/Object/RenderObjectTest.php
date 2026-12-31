@@ -791,7 +791,7 @@ class RenderObjectTest extends TestCase {
 	/**
 	 * A reference that names no schema is looked up once per render, not once per row.
 	 *
-	 * @spec openspec/changes/render-remembers-an-unresolved-schema-ref/specs/upgrade-performance/spec.md#requirement-a-render-resolves-each-schema-reference-once
+	 * @spec openspec/specs/upgrade-performance/spec.md#requirement-a-render-resolves-each-schema-reference-once
 	 */
 	public function testGetSchemaRemembersAMiss(): void {
 		$this->schemaMapper->expects($this->once())
@@ -807,7 +807,7 @@ class RenderObjectTest extends TestCase {
 	/**
 	 * A remembered miss is forgotten with the rest of the render caches.
 	 *
-	 * @spec openspec/changes/render-remembers-an-unresolved-schema-ref/specs/upgrade-performance/spec.md#requirement-a-render-resolves-each-schema-reference-once
+	 * @spec openspec/specs/upgrade-performance/spec.md#requirement-a-render-resolves-each-schema-reference-once
 	 */
 	public function testClearCacheForgetsARememberedMiss(): void {
 		$schema = $this->createSchema(5);
@@ -6503,6 +6503,47 @@ class RenderObjectTest extends TestCase {
 			'Lightweight default must surface the integer ID list from getFileIdsForObjects.'
 		);
 	}//end testRenderEntityEmitsLightweightFileIdsWhenExtendOmitsFiles()
+
+	/**
+	 * A page of fifty objects asks for the file ids of all fifty in ONE query.
+	 *
+	 * Without extend the list carries the lightweight id list, read for the
+	 * whole page at once; no object is asked for its files on its own.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/files-render-extension/spec.md#scenario-list-page-with-n-objects-produces-one-file-id-query
+	 */
+	public function testAPageOfFiftyObjectsReadsItsFileIdsInOneQuery(): void {
+		$this->schemaMapper->method('find')->willThrowException(new Exception('Not found'));
+
+		$entities = [];
+		$uuids    = [];
+		for ($i = 1; $i <= 50; $i++) {
+			$uuid       = sprintf('aaaaaaaa-0000-0000-0000-%012d', $i);
+			$uuids[]    = $uuid;
+			$entities[] = $this->createBasicEntity(id: $i, uuid: $uuid, objectData: ['name' => 'Object '.$i]);
+		}
+
+		$this->fileMapper->expects($this->once())
+			->method('getFileIdsForObjects')
+			->with($this->equalTo($uuids))
+			->willReturnCallback(
+				static fn (array $asked): array => array_combine($asked, array_map(static fn (int $n): array => [1000 + $n], array_keys($asked)))
+			);
+		$this->fileMapper->expects($this->never())->method('getFilesForObject');
+
+		$rendered = $this->handler->renderRows(
+			entities: $entities,
+			selection: new \OCA\OpenRegister\Kernel\Contracts\RenderSelection(extend: [], filter: [], fields: [], unset: []),
+			_rbac: false,
+			_multitenancy: false
+		);
+
+		$this->assertCount(50, $rendered);
+		$this->assertSame([1000], $rendered[0]->getFiles());
+		$this->assertSame([1049], $rendered[49]->getFiles());
+	}//end testAPageOfFiftyObjectsReadsItsFileIdsInOneQuery()
 
 	public function testRenderEntityRoutesThroughRenderFilesWhenExtendCoversFiles(): void {
 		$entity = $this->createBasicEntity(id: 2, uuid: 'def-456', objectData: ['name' => 'B']);

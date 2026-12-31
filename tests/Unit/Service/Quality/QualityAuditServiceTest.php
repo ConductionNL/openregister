@@ -340,6 +340,13 @@ final class QualityAuditServiceTest extends TestCase {
 		$this->assertSame($runs, $this->service()->trend($this->audit(), $query));
 	}
 
+	/**
+	 * The failures export has one row per failing record, naming it and the rules it failed.
+	 *
+	 * @spec openspec/specs/data-quality-scoring/spec.md#scenario-the-failures-are-workable
+	 *
+	 * @return void
+	 */
 	public function testTheFailuresExportNamesEachRecordAndItsRules(): void {
 		$failure = new QualityAuditFailure();
 		$failure->setRecord('addr-4');

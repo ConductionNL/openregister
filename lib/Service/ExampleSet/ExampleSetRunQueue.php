@@ -17,7 +17,7 @@
  *
  * @link https://www.OpenRegister.nl
  *
- * @spec openspec/changes/example-set-admin-http/specs/example-sets/spec.md#requirement-an-administrator-can-run-an-example-set-over-http
+ * @spec openspec/specs/example-sets/spec.md#requirement-an-administrator-can-run-an-example-set-over-http
  */
 
 declare(strict_types=1);
@@ -30,7 +30,7 @@ use OCP\BackgroundJob\IJobList;
 /**
  * The job list that queues a run, the lock that keeps one run per set, and the clock that stamps it.
  *
- * @spec openspec/changes/example-set-admin-http/specs/example-sets/spec.md#requirement-an-administrator-can-run-an-example-set-over-http
+ * @spec openspec/specs/example-sets/spec.md#requirement-an-administrator-can-run-an-example-set-over-http
  */
 final class ExampleSetRunQueue {
 	/**
@@ -40,7 +40,7 @@ final class ExampleSetRunQueue {
 	 * @param ExampleSetLock $lock One run of a set at a time.
 	 * @param ITimeFactory   $time Stamps the run.
 	 *
-	 * @spec openspec/changes/example-set-admin-http/specs/example-sets/spec.md#requirement-an-administrator-can-run-an-example-set-over-http
+	 * @spec openspec/specs/example-sets/spec.md#requirement-an-administrator-can-run-an-example-set-over-http
 	 */
 	public function __construct(
 		public readonly IJobList $jobs,

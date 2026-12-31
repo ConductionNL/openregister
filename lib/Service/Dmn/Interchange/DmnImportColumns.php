@@ -156,60 +156,43 @@ final class DmnImportColumns {
 	/**
 	 * One rule.
 	 *
-	 * @param DOMElement                         $rule    The rule.
-	 * @param string                             $key     The decision id, stripped from rule ids an export wrote.
-	 * @param array<int, array<string, mixed>>   $outputs The output columns read so far, to name a cell's column.
+	 * @param DOMElement           $rule  The rule.
+	 * @param array<string, mixed> $table The decision table read so far: its key is stripped from rule ids an export wrote,
+	 *                                    its outputs name a cell's column.
 	 *
 	 * @return array<string, mixed> The rule: id, inputEntries, outputEntries, and the description when there is one.
 	 *
 	 * @spec openspec/specs/decision-table-dmn-interchange/spec.md#requirement-dmn-import-takes-the-subset-the-evaluator-runs-and-refuses-the-rest-by-name-req-dmnx-002
 	 */
-	public function rule(DOMElement $rule, string $key, array $outputs): array {
-		$result = ['id' => $this->ruleId(rule: $rule, key: $key), 'inputEntries' => [], 'outputEntries' => []];
+	public function rule(DOMElement $rule, array $table): array {
+		$draft = new DmnRuleDraft(
+			id: $this->ruleId(rule: $rule, key: (string)($table['key'] ?? '')),
+			outputs: (array)($table['outputs'] ?? [])
+		);
 		foreach ($this->dom->children(parent: $rule) as $child) {
-			$result = $this->ruleContent(child: $child, rule: $result, outputs: $outputs);
+			$this->ruleContent(child: $child, draft: $draft);
 		}
 
-		return $result;
+		return $draft->toArray();
 	}//end rule()
 
 	/**
 	 * One child of a rule read into the rule: an input cell, an output cell or the description; anything else is refused.
 	 *
-	 * @param DOMElement                       $child   The child.
-	 * @param array<string, mixed>             $rule    The rule read so far.
-	 * @param array<int, array<string, mixed>> $outputs The output columns, to name a cell's column.
+	 * @param DOMElement   $child The child.
+	 * @param DmnRuleDraft $draft The rule read so far.
 	 *
-	 * @return array<string, mixed> The rule with the child read.
+	 * @return void
 	 */
-	private function ruleContent(DOMElement $child, array $rule, array $outputs): array {
+	private function ruleContent(DOMElement $child, DmnRuleDraft $draft): void {
+		$text = $this->dom->text(element: $child);
 		match ($child->localName) {
-			'inputEntry' => $rule['inputEntries'][] = $this->inputEntry(
-				text: $this->dom->text(element: $child),
-				where: sprintf('rule %s, input %d', $rule['id'], (count($rule['inputEntries']) + 1))
-			),
-			'outputEntry' => $rule['outputEntries'][] = $this->literal(
-				text: $this->dom->text(element: $child),
-				where: sprintf('rule %s, output %s', $rule['id'], self::columnName(outputs: $outputs, index: count($rule['outputEntries'])))
-			),
-			'description' => $rule['description'] = trim((string)$child->textContent),
-			default => $this->refuseRuleContent(id: $rule['id'], child: $child),
+			'inputEntry' => $draft->addInput(entry: $this->inputEntry(text: $text, where: $draft->inputWhere())),
+			'outputEntry' => $draft->addOutput(entry: $this->literal(text: $text, where: $draft->outputWhere())),
+			'description' => $draft->describe(text: trim((string)$child->textContent)),
+			default => $this->refuseRuleContent(id: $draft->id, child: $child),
 		};
-
-		return $rule;
 	}//end ruleContent()
-
-	/**
-	 * The name of an output column, its position when it has none.
-	 *
-	 * @param array<int, array<string, mixed>> $outputs The output columns.
-	 * @param int                              $index   The column's position.
-	 *
-	 * @return string The name.
-	 */
-	private static function columnName(array $outputs, int $index): string {
-		return (string)($outputs[$index]['name'] ?? $index);
-	}//end columnName()
 
 	/**
 	 * Refuse rule content the import does not take.

@@ -187,6 +187,8 @@ class TaskMapperQueriesTest extends TestCase {
 	 * bounded by a floored batch limit.
 	 *
 	 * @return void
+	 *
+	 * @spec openspec/specs/task-expiry-and-outcomes/spec.md#scenario-a-task-without-a-declared-behaviour-is-left-alone
 	 */
 	public function testFindDueTimeoutsScansOpenDeclaredRowsBoundedAndOrdered(): void {
 		$mapper = new TaskMapper(db: $this->connectionWith(rows: [$this->row()]));
@@ -326,6 +328,7 @@ class TaskMapperQueriesTest extends TestCase {
 	 * @return void
 	 *
 	 * @spec openspec/specs/flow-tasks/spec.md#scenario-a-group-task-has-no-assignee-until-someone-claims-it
+	 * @spec openspec/specs/flow-approval-consolidation/spec.md#scenario-a-role-position-is-a-group-task-with-no-assignee
 	 */
 	public function testAGroupMembersUnclaimedInboxAsksForNoAssigneeAndTheirGroup(): void {
 		$mapper = new TaskMapper(db: $this->connectionWith());

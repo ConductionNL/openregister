@@ -110,6 +110,7 @@ class TranslationStatusServiceGoldenTest extends TestCase {
 
 	/**
 	 * @spec openspec/specs/register-i18n/spec.md#scenario-promote-a-translation-slot-s-status
+	 * @spec openspec/specs/register-i18n/spec.md#scenario-mark-translation-as-approved
 	 */
 	public function testSetStatusUpsertsExistingValueWithSessionTranslator(): void {
 		$existing = $this->row('u1', 'title', 'en', 'Hello');

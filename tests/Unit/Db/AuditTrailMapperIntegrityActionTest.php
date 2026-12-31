@@ -153,6 +153,7 @@ final class AuditTrailMapperIntegrityActionTest extends TestCase {
 	 * @return void
 	 *
 	 * @spec openspec/specs/deletion-audit-trail/spec.md#requirement-audittrail-entries-for-all-referential-integrity-actions-must-include-the-initiating-user-context
+	 * @spec openspec/specs/deletion-audit-trail/spec.md#scenario-api-consumer-context-via-jwt
 	 */
 	public function testEveryRowOfTheChainCarriesTheDeletersNameAndRequest(): void {
 		$admin = $this->createMock(IUser::class);

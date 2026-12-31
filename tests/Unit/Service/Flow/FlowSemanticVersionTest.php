@@ -61,6 +61,8 @@ class FlowSemanticVersionTest extends TestCase {
 	 * nothing would be arithmetic rather than meaning.
 	 *
 	 * @return void
+	 *
+	 * @spec openspec/specs/flow-semantic-versions/spec.md#scenario-the-first-publish-is-100
 	 */
 	public function testTheFirstPublishIsOneZeroZeroWhateverTheDiffSaid(): void {
 		$this->assertSame('1.0.0', $this->semver->next(previous: null, verdict: FlowGraphDiff::MINOR));
@@ -170,6 +172,8 @@ class FlowSemanticVersionTest extends TestCase {
 	 * teaches an author to stop reading it.
 	 *
 	 * @return void
+	 *
+	 * @spec openspec/specs/flow-semantic-versions/spec.md#scenario-the-preflight-names-what-was-removed
 	 */
 	public function testThePreviewNamesTheRemovedStepAndTheRemovedEdge(): void {
 		$published = [
