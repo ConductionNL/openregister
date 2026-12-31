@@ -99,3 +99,4 @@ pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=prese
 2026-12-31T10:51:02Z bb-2 start
 pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
 - 2026-12-31T10:58:19Z bb-2 run-end 25m reason:other: review queue empty for bb-2 (both items held by siblings); claimed openregister#22117, only read-and-plan, no stack profiling done stories:openregister#22117
+2026-12-31T11:52:38Z bb-2 start pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL config skill:yes reviewskill:no
