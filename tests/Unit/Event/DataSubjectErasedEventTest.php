@@ -21,11 +21,15 @@ namespace OCA\OpenRegister\Tests\Unit\Event;
 
 use OCA\OpenRegister\Event\DataSubjectErasedEvent;
 use OCA\OpenRegister\Service\Gdpr\ErasureRequest;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 
 /**
  * DataSubjectErasedEvent hands back exactly what it was given.
  */
+#[CoversClass(DataSubjectErasedEvent::class)]
+#[UsesClass(ErasureRequest::class)]
 class DataSubjectErasedEventTest extends TestCase {
 
 	/**
