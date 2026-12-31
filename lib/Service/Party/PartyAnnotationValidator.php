@@ -159,16 +159,25 @@ class PartyAnnotationValidator {
 		$name    = $annotation['profile'];
 		$profile = self::shippedProfile(name: $name);
 		if ($profile === null) {
-			return [
-				[
-					'code' => 'party.unknown-profile',
-					'message' => sprintf('x-openregister-party "profile" names %s, which is not a profile OpenRegister ships.', json_encode($name)),
-				],
-			];
+			return [self::unknownProfile(name: $name)];
 		}
 
 		return $profile->departures(declared: (array) ($schema['properties'] ?? []));
 	}//end validateProfile()
+
+	/**
+	 * The error for a declared profile OpenRegister does not ship.
+	 *
+	 * @param mixed $name The declared profile name.
+	 *
+	 * @return array{code: string, message: string} The error.
+	 */
+	private static function unknownProfile(mixed $name): array {
+		return [
+			'code' => 'party.unknown-profile',
+			'message' => sprintf('x-openregister-party "profile" names %s, which is not a profile OpenRegister ships.', json_encode($name)),
+		];
+	}//end unknownProfile()
 
 	/**
 	 * The shipped profile a declared name points at, or null when the name is not a string or not shipped.
