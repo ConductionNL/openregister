@@ -4788,8 +4788,7 @@ class MagicMapper extends AbstractObjectMapper implements
 		try {
 			$write->insertedId = $this->insertObjectInRegisterSchemaTable(data: $write->row, tableName: $write->tableName);
 		} catch (\Throwable $e) {
-			$this->closeSavepoint(open: $savepoint, keep: false);
-			if ($this->columnHealing()->mends(error: $e, write: $write) === true) {
+			if ($this->settleFailedWrite(write: $write, error: $e, savepoint: $savepoint) === true) {
 				return $this->insertClaimedRow(write: $write);
 			}
 
@@ -5560,11 +5559,9 @@ class MagicMapper extends AbstractObjectMapper implements
 	private function updateObjectInRegisterSchemaTable(MagicRowWrite $write, ?string $onlyFromStatus = null): int {
 		$savepoint = $this->openSavepoint();
 		try {
-			$qb      = $this->rowUpdateQuery(write: $write, onlyFromStatus: $onlyFromStatus);
-			$changed = $this->executeLiveGuardedUpdate(qb: $qb, uuid: $write->uuid);
+			$changed = $this->runRowUpdate(write: $write, onlyFromStatus: $onlyFromStatus);
 		} catch (\Throwable $e) {
-			$this->closeSavepoint(open: $savepoint, keep: false);
-			if ($this->columnHealing()->mends(error: $e, write: $write) === true) {
+			if ($this->settleFailedWrite(write: $write, error: $e, savepoint: $savepoint) === true) {
 				return $this->updateObjectInRegisterSchemaTable(write: $write, onlyFromStatus: $onlyFromStatus);
 			}
 
@@ -5572,12 +5569,40 @@ class MagicMapper extends AbstractObjectMapper implements
 		}
 
 		$this->closeSavepoint(open: $savepoint, keep: true);
+		return $changed;
+	}//end updateObjectInRegisterSchemaTable()
+
+	/**
+	 * Run the row update and record the row in the object index when it changed.
+	 *
+	 * @param MagicRowWrite $write          The write.
+	 * @param string|null   $onlyFromStatus When set, the row is only changed while its stored `_status` is this.
+	 *
+	 * @return int The number of rows changed.
+	 */
+	private function runRowUpdate(MagicRowWrite $write, ?string $onlyFromStatus): int {
+		$qb      = $this->rowUpdateQuery(write: $write, onlyFromStatus: $onlyFromStatus);
+		$changed = $this->executeLiveGuardedUpdate(qb: $qb, uuid: $write->uuid);
 		if ($changed > 0) {
 			$this->objectIndex()?->record(tableName: $write->tableName, row: array_merge($write->row, [self::METADATA_PREFIX . 'uuid' => $write->uuid]));
 		}
 
 		return $changed;
-	}//end updateObjectInRegisterSchemaTable()
+	}//end runRowUpdate()
+
+	/**
+	 * Roll back the savepoint of a failed write and mend the table when a missing column caused the failure.
+	 *
+	 * @param MagicRowWrite $write     The failed write.
+	 * @param \Throwable    $error     The failure.
+	 * @param bool          $savepoint True when the write opened a savepoint.
+	 *
+	 * @return bool True when the table was mended and the write should run again.
+	 */
+	private function settleFailedWrite(MagicRowWrite $write, \Throwable $error, bool $savepoint): bool {
+		$this->closeSavepoint(open: $savepoint, keep: false);
+		return $this->columnHealing()->mends(error: $error, write: $write);
+	}//end settleFailedWrite()
 
 	/**
 	 * Execute a row update, limited to live rows when the write asked for that.
