@@ -298,7 +298,11 @@ class SchemaImportFixturesTest extends TestCase {
 		$outside = $dir . '-outside.json';
 		mkdir($dir);
 		file_put_contents($outside, '{"secret":true}');
-		symlink($outside, $dir . '/doc.json');
+		if (@symlink($outside, $dir . '/doc.json') === false) {
+			unlink($outside);
+			rmdir($dir);
+			$this->markTestSkipped(message: 'This filesystem does not allow symlinks.');
+		}
 		file_put_contents($dir . '/manifest.json', json_encode(['responses' => ['https://a.example.org/x' => ['file' => 'doc.json']]]));
 
 		try {
@@ -322,7 +326,11 @@ class SchemaImportFixturesTest extends TestCase {
 		$dir = sys_get_temp_dir() . '/schema-fixture-' . bin2hex(random_bytes(4));
 		mkdir($dir);
 		file_put_contents($dir . '/real.json', '{"ok":true}');
-		symlink($dir . '/real.json', $dir . '/doc.json');
+		if (@symlink($dir . '/real.json', $dir . '/doc.json') === false) {
+			unlink($dir . '/real.json');
+			rmdir($dir);
+			$this->markTestSkipped(message: 'This filesystem does not allow symlinks.');
+		}
 		file_put_contents($dir . '/manifest.json', json_encode(['responses' => ['https://a.example.org/x' => ['file' => 'doc.json']]]));
 
 		try {
