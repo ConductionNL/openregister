@@ -140,6 +140,13 @@ use PHPUnit\Framework\Attributes\DataProvider;
 #[UsesClass(\OCA\OpenRegister\Service\Flow\FlowDefinitionVersions::class)]
 #[UsesClass(\OCA\OpenRegister\Service\Flow\FlowNewOwnership::class)]
 #[UsesClass(\OCA\OpenRegister\Service\Flow\FlowRunSeeds::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Service\ExampleSet\ExampleSetChangeResolver::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Service\ExampleSet\ExampleSetEntryCompleteness::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Service\ExampleSet\ExampleSetEventIcs::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Service\ExampleSet\ExampleSetLetGo::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Service\ExampleSet\ExampleSetPeoplePlan::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Service\ExampleSet\ExampleSetPeopleRefusals::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Service\ExampleSet\ExampleSetSeedShape::class)]
 class ExampleSetFlowsTest extends ExampleSetTestCase {
 	/**
 	 * The cast, no objects.

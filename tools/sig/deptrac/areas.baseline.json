@@ -1,19 +1,4 @@
 [
-"Compliance -> Integrations: OCA\\OpenRegister\\BackgroundJob\\Support\\ContextChatEntrySync -> OCA\\OpenRegister\\ContextChat\\Listener\\ContextChatSubmissionListenerInterface",
-"Compliance -> Processes: OCA\\OpenRegister\\BackgroundJob\\Support\\TaskSubstitutionPages -> OCA\\OpenRegister\\BackgroundJob\\TaskSubstitutionJob",
-"Compliance -> Processes: OCA\\OpenRegister\\BackgroundJob\\Support\\TaskSubstitutionPages -> OCA\\OpenRegister\\Db\\Task",
-"Compliance -> Processes: OCA\\OpenRegister\\BackgroundJob\\Support\\TaskSubstitutionPages -> OCA\\OpenRegister\\Db\\TaskMapperInterface",
-"Configuration -> Platform: OCA\\OpenRegister\\Controller\\ExportRunsController -> OCA\\OpenRegister\\AppInfo\\Application",
-"Core -> Compliance: OCA\\OpenRegister\\Controller\\Support\\HeldGrantChangeLog -> OCA\\OpenRegister\\Service\\AuthorizationAuditService",
 "Core -> Compliance: OCA\\OpenRegister\\Db\\MagicMapper -> OCA\\OpenRegister\\Service\\Audit\\PurposeRefusedException",
-"Core -> Configuration: OCA\\OpenRegister\\Command\\AdoptLeafOrganisationsCommand -> OCA\\OpenRegister\\Command\\Support\\CommandOptions",
-"Core -> Configuration: OCA\\OpenRegister\\Command\\DedupCollidedSchemasCommand -> OCA\\OpenRegister\\Command\\Support\\CommandOptions",
-"Core -> Configuration: OCA\\OpenRegister\\Command\\DocumentStoreMoveCommand -> OCA\\OpenRegister\\Command\\Support\\CommandOptions",
-"Core -> Configuration: OCA\\OpenRegister\\Command\\PruneRetiredSchemasCommand -> OCA\\OpenRegister\\Command\\Support\\CommandOptions",
-"Core -> Configuration: OCA\\OpenRegister\\Command\\PurgeObjectCommand -> OCA\\OpenRegister\\Command\\Support\\CommandOptions",
-"Core -> Files: OCA\\OpenRegister\\Service\\Vectorization\\Strategies\\FileVectorizationStrategy -> OCA\\OpenRegister\\Files\\Db\\Chunk",
-"Notifications -> Integrations: OCA\\OpenRegister\\Notifications\\Service\\Notification\\SmsMessage -> OCA\\OpenRegister\\Service\\Integration\\Providers\\OutboundMessage",
-"Notifications -> Integrations: OCA\\OpenRegister\\Notifications\\Service\\Notification\\SmsSender -> OCA\\OpenRegister\\Service\\Integration\\Providers\\MessageDispatcherInterface",
-"Processes -> Platform: OCA\\OpenRegister\\Controller\\SurveyResultsController -> OCA\\OpenRegister\\AppInfo\\Application",
-"Processes -> Platform: OCA\\OpenRegister\\Repair\\FillCalendarTimeZones -> OCA\\OpenRegister\\Repair\\Support\\WorkingCalendarStore"
+"Core -> Files: OCA\\OpenRegister\\Service\\Vectorization\\Strategies\\FileVectorizationStrategy -> OCA\\OpenRegister\\Files\\Db\\Chunk"
 ]

@@ -86,12 +86,12 @@ class RedactionIrreversibilityVerifierEdgesTest extends TestCase {
 	 */
 	public function testRoutesLeftUnexaminedMakeACleanScanUnverifiable(): void {
 		$verifier = new RedactionIrreversibilityVerifier();
-		$result   = (new ReflectionMethod($verifier, 'scan'))->invoke(
+		$examined = (new ReflectionMethod($verifier, 'examine'))->invoke(
 			$verifier,
 			[RedactionLeakRoute::TEXT_UNDER_MARK => 'nothing to see'],
-			['jansen' => ['jansen']],
-			'pdf'
+			['jansen' => ['jansen']]
 		);
+		$result   = (new ReflectionMethod($verifier, 'resultFor'))->invoke($verifier, $examined, 'pdf');
 
 		$unchecked = array_values(array_diff(RedactionLeakRoute::ALL, [RedactionLeakRoute::TEXT_UNDER_MARK]));
 		$this->assertSame(RedactionIrreversibilityVerifier::UNVERIFIABLE, $result['verdict']);

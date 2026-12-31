@@ -17,7 +17,7 @@ namespace OCA\OpenRegister\Tests\Unit\Service\ExampleSet;
 
 use DateTime;
 use OCA\OpenRegister\Db\ExportRun;
-use OCA\OpenRegister\Db\ExportRunMapper;
+use OCA\OpenRegister\Db\ExportRunMapperInterface;
 use OCA\OpenRegister\Service\ExampleSet\ExampleSetExportRuns;
 use OCA\OpenRegister\Service\ExampleSet\ExampleSetRow;
 use OCA\OpenRegister\Service\Export\ExportRunContent;
@@ -77,7 +77,7 @@ class ExampleSetExportRunsTest extends TestCase {
 		$root = $this->createMock(IRootFolder::class);
 		$root->method('getUserFolder')->willReturn($folder);
 
-		$mapper = $this->createMock(ExportRunMapper::class);
+		$mapper = $this->createMock(ExportRunMapperInterface::class);
 		$mapper->method('findByUuid')->willReturnCallback(fn (string $uuid): ExportRun => $this->runs[$uuid] ?? throw new \OCP\AppFramework\Db\DoesNotExistException($uuid));
 		$mapper->method('update')->willReturnCallback(fn (ExportRun $run): ExportRun => $this->runs[$run->getUuid()] = $run);
 		$mapper->method('delete')->willReturnCallback(function (ExportRun $run): ExportRun {
@@ -108,7 +108,7 @@ class ExampleSetExportRunsTest extends TestCase {
 		$container = $this->createMock(ContainerInterface::class);
 		$container->method('get')->willReturnCallback(static fn (string $id): object => match ($id) {
 			IRootFolder::class       => $root,
-			ExportRunMapper::class   => $mapper,
+			ExportRunMapperInterface::class   => $mapper,
 			ExportRunRecorder::class => $recorder,
 		});
 

@@ -47,7 +47,7 @@ interface SemanticTypeResolverInterface {
 	 *
 	 * @return Schema|null The implementing schema, or null when none is installed.
 	 *
-	 * @spec openspec/changes/cross-app-semantic-references/specs/semantic-schema-references/spec.md
+	 * @spec openspec/specs/semantic-schema-references/spec.md
 	 *   (Requirement: Resolution is null-safe across installed schemas)
 	 */
 	public function resolveSchemaByImplements(string $uri, ?int $consumingRegisterId = null): ?Schema;
@@ -64,7 +64,7 @@ interface SemanticTypeResolverInterface {
 	 *
 	 * @return Register|null The owning register, or null when none is found.
 	 *
-	 * @spec openspec/changes/cross-app-semantic-references/specs/semantic-schema-references/spec.md
+	 * @spec openspec/specs/semantic-schema-references/spec.md
 	 *   (Requirement: Resolution is null-safe across installed schemas)
 	 */
 	public function findRegisterForSchema(Schema $schema): ?Register;

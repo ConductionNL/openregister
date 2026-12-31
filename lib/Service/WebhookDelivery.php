@@ -42,4 +42,22 @@ final class WebhookDelivery {
 		public readonly ?int $timeoutCapSeconds = null,
 	) {
 	}//end __construct()
+
+	/**
+	 * The same delivery carrying another event; webhook, attempt and timeout cap stay.
+	 *
+	 * @param WebhookEvent $event The event to deliver instead.
+	 *
+	 * @return self The delivery with that event.
+	 *
+	 * @spec openspec/specs/webhook-payload-mapping/spec.md
+	 */
+	public function withEvent(WebhookEvent $event): self {
+		return new self(
+			webhook: $this->webhook,
+			event: $event,
+			attempt: $this->attempt,
+			timeoutCapSeconds: $this->timeoutCapSeconds
+		);
+	}//end withEvent()
 }//end class

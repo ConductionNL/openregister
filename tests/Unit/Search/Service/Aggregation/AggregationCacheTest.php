@@ -72,7 +72,7 @@ class AggregationCacheTest extends TestCase {
 		$this->cache->expects($this->once())
 			->method('set')
 			->with(
-				$this->isType('string'),
+				$this->isString(),
 				$this->callback(fn ($v) => is_string($v) && json_decode($v, true) === ['value' => 5]),
 				AggregationCache::TTL
 			);
@@ -197,8 +197,8 @@ class AggregationCacheTest extends TestCase {
 		$this->cache->method('set')->willThrowException(new \RuntimeException('redis down'));
 		$cache = $this->makeCache();
 		// Must not bubble — a cache write failure shouldn't break the response.
+		// Reaching the next line is the check; the backend double's configured throw is the one assertion PHPUnit 13 counts.
 		$cache->set(slot: new AggregationSlot(registerSlug: 'reg', schemaSlug: 'sch', name: 'agg', filter: []), result: ['value' => 1]);
-		$this->expectNotToPerformAssertions();
 	}
 
 	public function testCacheBackendUnavailableFailsClosed(): void {

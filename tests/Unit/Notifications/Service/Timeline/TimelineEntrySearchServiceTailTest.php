@@ -22,6 +22,7 @@ use OCA\OpenRegister\Notifications\Db\TimelineEntryScope;
 use OCA\OpenRegister\Notifications\Db\TimelineSearch;
 use OCA\OpenRegister\Notifications\Service\Timeline\EntrySearch;
 use OCA\OpenRegister\Notifications\Service\Timeline\TimelineEntrySearchService;
+use OCA\OpenRegister\Notifications\Service\Timeline\TimelineHitObjects;
 use OCA\OpenRegister\Notifications\Service\TimelineVisibilityService;
 use OCA\OpenRegister\Service\ObjectService;
 use PHPUnit\Framework\Attributes\CoversClass;
@@ -34,10 +35,13 @@ use Psr\Log\LoggerInterface;
  */
 #[CoversClass(TimelineEntrySearchService::class)]
 #[UsesClass(EntrySearch::class)]
+#[UsesClass(TimelineHitObjects::class)]
 #[UsesClass(TimelineEntry::class)]
 #[UsesClass(TimelineSearch::class)]
 #[UsesClass(TimelineEntryScope::class)]
 #[UsesClass(ObjectEntity::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\AppInfo\ClassAliasMap::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Kernel\Contracts\ListQuery::class)]
 final class TimelineEntrySearchServiceTailTest extends TestCase {
 
 	/**
@@ -55,9 +59,8 @@ final class TimelineEntrySearchServiceTailTest extends TestCase {
 		$objects->expects($this->never())->method('find');
 		$service = new TimelineEntrySearchService(
 			$entries,
-			$objects,
-			$this->createMock(TimelineVisibilityService::class),
-			$this->createMock(LoggerInterface::class)
+			new TimelineHitObjects($objects, $this->createMock(LoggerInterface::class)),
+			$this->createMock(TimelineVisibilityService::class)
 		);
 
 		$this->assertSame([], $service->findHits(new EntrySearch('Jansen')));

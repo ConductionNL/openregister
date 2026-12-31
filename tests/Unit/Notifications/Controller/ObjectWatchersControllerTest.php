@@ -46,6 +46,8 @@ use RuntimeException;
 #[UsesClass(\OCA\OpenRegister\Notifications\Controller\Support\ReadableObject::class)]
 #[UsesClass(\OCA\OpenRegister\Service\Interaction\AddressedObject::class)]
 #[UsesClass(\OCA\OpenRegister\Db\ObjectEntity::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\AppInfo\ClassAliasMap::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Notifications\Controller\Support\WatcherResponses::class)]
 class ObjectWatchersControllerTest extends TestCase {
 
 	/**

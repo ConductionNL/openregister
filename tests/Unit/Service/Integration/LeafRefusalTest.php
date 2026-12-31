@@ -15,7 +15,7 @@
  *
  * @link https://conduction.nl
  *
- * @spec openspec/changes/app-leaf-provider-registration/specs/leaf-provider-registration/spec.md
+ * @spec openspec/specs/leaf-provider-registration/spec.md
  */
 
 declare(strict_types=1);
@@ -130,6 +130,6 @@ class LeafRefusalTest extends TestCase {
 			expected: '[LeafRegistry] leaf "acme-tab" declares the data-provider kind but supplied no provider — skipping',
 			actual: $refusal->forLeaf(descriptor: $leaf, provider: null)
 		);
-		$this->assertNull(actual: $refusal->forLeaf(descriptor: $leaf, provider: $this->createMock(originalClassName: IntegrationProvider::class)));
+		$this->assertNull(actual: $refusal->forLeaf(descriptor: $leaf, provider: $this->createMock(type: IntegrationProvider::class)));
 	}//end testADataProviderLeafNeedsAProvider()
 }//end class
