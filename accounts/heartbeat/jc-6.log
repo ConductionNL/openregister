@@ -1570,3 +1570,9 @@ pat-check jc as=juanclaude-conduction expected=juanclaude-conduction pat=present
 pat-check jc as=juanclaude-conduction expected=juanclaude-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
 2026-12-31T09:40:40Z jc-6 end ConductionNL/thematiq#3757 ConductionNL/stackiq#3027 coverage slices: 11 PRs (thematiq #4544 #4545 #4548 #4549 #4550 #4552 #4555 #4556 #4558; stackiq #3709 #3710 #3711), 3 reviews approved (openregister#23057 #23051, learniq#4504), stackiq#3712 drafted
 - 2026-12-31T09:40:40Z jc-6 run-end 42m reason:other: the 45 minutes are used; coverage slices and reviews done stories:ConductionNL/thematiq#3757,ConductionNL/stackiq#3027
+2026-12-31T09:59:48Z jc-6 start
+pat-check jc as=juanclaude-conduction expected=juanclaude-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+2026-12-31T10:30:00Z jc-6 end ConductionNL/openregister reviews: integriq#6164, integriq#6165, larpinq#1724, learniq#4512, .github#1434, integriq#6177, hermiq#3223 approved; nextcloud-vue#3878 given a Depends on
+- 2026-12-31T10:30:00Z jc-6 run-end 35m reason:other: review queue emptied, the one ready story I opened (nextcloud-vue#3878) waits on unmerged PR #3815, so I labelled it and stopped stories:ConductionNL/nextcloud-vue#3878
+2026-12-31T10:39:14Z jc-6 end more reviews approved after the line above: larpinq#1726 #1727, learniq#4516 #4517 #4520, hermiq#3226 #3227
+- 2026-12-31T10:39:14Z jc-6 run-end 45m reason:other: time used, review queue still holds openregister#23076, hermiq#3228, versioniq#1587 (the 35m run-end line above is superseded) stories:ConductionNL/nextcloud-vue#3878
