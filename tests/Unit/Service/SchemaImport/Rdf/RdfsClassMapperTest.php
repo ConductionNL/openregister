@@ -26,7 +26,6 @@ use EasyRdf\Graph;
 use OCA\OpenRegister\Service\SchemaImport\Rdf\RdfDocumentParser;
 use OCA\OpenRegister\Service\SchemaImport\Rdf\RdfLabels;
 use OCA\OpenRegister\Service\SchemaImport\Rdf\RdfsClassMapper;
-use OCA\OpenRegister\Service\SchemaImport\Rdf\XsdDatatypeMap;
 use PHPUnit\Framework\TestCase;
 
 /**
@@ -106,7 +105,7 @@ class RdfsClassMapperTest extends TestCase {
 	 */
 	public function testLabelsFollowTheLanguageOrder(): void {
 		$graph  = $this->fixtureGraph('trees.ttl');
-		$mapper = new RdfsClassMapper(new XsdDatatypeMap(), new RdfLabels(['en', 'nl']));
+		$mapper = new RdfsClassMapper(new RdfLabels(['en', 'nl']));
 		$draft  = $mapper->map($graph, self::EX.'Boom');
 
 		$this->assertSame('Tree', $draft['title']);

@@ -69,17 +69,23 @@ class RdfsClassMapper {
 	private const PROPERTY_TYPES = ['rdf:Property', 'owl:DatatypeProperty', 'owl:ObjectProperty'];
 
 	/**
+	 * The XSD table.
+	 *
+	 * @var XsdDatatypeMap
+	 */
+	private readonly XsdDatatypeMap $datatypes;
+
+	/**
 	 * Constructor.
 	 *
-	 * @param XsdDatatypeMap $datatypes The XSD table.
-	 * @param RdfLabels      $labels    Titles and descriptions in the provider's language order.
-	 * @param string         $cardinality         CARDINALITY_MANY makes a property without owl:FunctionalProperty an array.
+	 * @param RdfLabels $labels      Titles and descriptions in the provider's language order.
+	 * @param string    $cardinality CARDINALITY_MANY makes a property without owl:FunctionalProperty an array.
 	 */
 	public function __construct(
-		private readonly XsdDatatypeMap $datatypes=new XsdDatatypeMap(),
 		private readonly RdfLabels $labels=new RdfLabels(),
 		private readonly string $cardinality=self::CARDINALITY_SINGLE,
 	) {
+		$this->datatypes = new XsdDatatypeMap();
 	}//end __construct()
 
 	/**
