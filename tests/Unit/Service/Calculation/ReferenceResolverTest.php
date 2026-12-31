@@ -126,6 +126,28 @@ class ReferenceResolverTest extends TestCase {
 		$this->assertFalse($captured['_multitenancy'] ?? $captured[6]);
 	}//end testResolveRelatedObjectByFk()
 
+	/**
+	 * A reference read computes a value; it is not a user-facing read and writes no `read` audit entry.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/changes/temporal-values-without-sweep/specs/audit-trail-immutable/spec.md#requirement-a-read-made-to-compute-a-value-is-not-a-user-facing-read
+	 */
+	public function testAReferenceReadWritesNoReadAuditEntry(): void {
+		$captured = null;
+		$this->objectService->expects($this->once())
+			->method('find')
+			->willReturnCallback(function (...$args) use (&$captured) {
+				$captured = FindCallShape::find(args: $args);
+				return $this->entity(['processingDeadline' => 'P8W']);
+			});
+
+		$this->resolver->resolveAll(['caseType' => 'ct-1', '@self' => ['uuid' => 'case-1']], $this->caseTypeReference(), 'reg-1', 'org-a');
+
+		$this->assertNotNull($captured);
+		$this->assertFalse($captured[8]);
+	}//end testAReferenceReadWritesNoReadAuditEntry()
+
 	public function testResolveLookupEffectiveDated(): void {
 		$captured = null;
 		$this->objectService->expects($this->once())

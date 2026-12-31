@@ -50,7 +50,7 @@ final class PhotoExifStoreTest extends TestCase {
 	 * @return void
 	 */
 	public function testAFileWithoutARowHasNoCache(): void {
-		$this->assertNull((new PhotoExifStore(db: $this->db(row: false)))->find(fileId: 41));
+		$this->assertNull(actual: (new PhotoExifStore(db: $this->db(row: false)))->find(fileId: 41));
 		$this->assertSame(expected: [41], actual: $this->bound);
 	}//end testAFileWithoutARowHasNoCache()
 
@@ -77,7 +77,7 @@ final class PhotoExifStoreTest extends TestCase {
 
 		$this->assertSame(expected: ['delete', 'insert'], actual: $this->statements);
 		$this->assertSame(expected: [41, 41, 'etag-2', '{"Make":"Canon"}'], actual: array_slice($this->bound, 0, 4));
-		$this->assertInstanceOf(\DateTimeImmutable::class, $this->bound[4]);
+		$this->assertInstanceOf(expected: \DateTimeImmutable::class, actual: $this->bound[4]);
 	}//end testASaveReplacesTheFilesRow()
 
 	/**
@@ -142,13 +142,13 @@ final class PhotoExifStoreTest extends TestCase {
 	 * @return IDBConnection
 	 */
 	private function db(array|false $row, ?Exception $insertFails = null): IDBConnection {
-		$db = $this->createMock(IDBConnection::class);
+		$db = $this->createMock(type: IDBConnection::class);
 		$db->method('getQueryBuilder')->willReturnCallback(
 			function () use ($row, $insertFails): IQueryBuilder {
-				$expr = $this->createMock(IExpressionBuilder::class);
+				$expr = $this->createMock(type: IExpressionBuilder::class);
 				$expr->method('eq')->willReturn('eq');
 				$expr->method('gt')->willReturn('gt');
-				$qb = $this->createMock(IQueryBuilder::class);
+				$qb = $this->createMock(type: IQueryBuilder::class);
 				foreach (['select', 'from', 'where', 'setMaxResults', 'values', 'orderBy', 'set'] as $fluent) {
 					$qb->method($fluent)->willReturnSelf();
 				}
@@ -178,7 +178,7 @@ final class PhotoExifStoreTest extends TestCase {
 						return ':p' . count($this->bound);
 					}
 				);
-				$result = $this->createMock(IResult::class);
+				$result = $this->createMock(type: IResult::class);
 				$result->method('fetchAll')->willReturn(($row === false) ? [] : [$row]);
 				$qb->method('executeQuery')->willReturn($result);
 				$qb->method('executeStatement')->willReturnCallback(
