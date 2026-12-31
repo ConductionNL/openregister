@@ -3144,3 +3144,5 @@ pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=prese
 - 2026-12-31T17:12:18Z bb-4 end learniq#4564 promotion APPROVE refused by auto mode, claim released
 - 2026-12-31T17:12:18Z bb-4 run-end 14m reason:other: auto mode refused the promotion APPROVE post (learniq#4564); unclaimed; no further reviews attempted stories:none
 - 2026-12-31T17:20:00Z bb-6 start pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL config skill:yes reviewskill:yes
+- 2026-12-31T17:27:32Z bb-6 end decidiq#3564 conflict resolved and pushed (88e2bf44, vitest + manifest check green); FIXED review post refused by auto mode, claim released
+- 2026-12-31T17:27:32Z bb-6 run-end 14m reason:other: auto mode refused the review-queue post (decidiq#3564); design-system#1636/#1639 need openproject-* repos; larpinq coverage slices already covered (classes and world-maps have tests) stories:ConductionNL/decidiq#3564
