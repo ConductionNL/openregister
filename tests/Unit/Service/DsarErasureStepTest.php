@@ -33,19 +33,19 @@ use OCP\AppFramework\Db\DoesNotExistException;
 use OCP\IAppConfig;
 use OCP\IDBConnection;
 use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 use RuntimeException;
 
 /**
- * @uses   \OCA\OpenRegister\Service\DsarErasureRun
- * @uses   \OCA\OpenRegister\Service\DsarStores
- * @uses   \OCA\OpenRegister\Service\DsarObjectAccess
- * @uses   \OCA\OpenRegister\Db\ObjectEntity
- *
  * @spec openspec/specs/gdpr-data-subject-rights/spec.md
  */
+#[UsesClass(\OCA\OpenRegister\Service\DsarErasureRun::class)]
+#[UsesClass(\OCA\OpenRegister\Service\DsarStores::class)]
+#[UsesClass(\OCA\OpenRegister\Service\DsarObjectAccess::class)]
+#[UsesClass(\OCA\OpenRegister\Db\ObjectEntity::class)]
 #[CoversClass(\OCA\OpenRegister\Service\DsarErasureStep::class)]
 final class DsarErasureStepTest extends TestCase {
 
