@@ -2888,3 +2888,8 @@ pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=prese
 - 2026-12-31T03:33:40Z bb-6 run-end 45m reason:other: auto mode stopped the push and PR step stories:ConductionNL/hermiq#2604
 2026-12-31T03:26:03Z bb-7 start pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
 2026-12-31T03:34:25Z bb-8 start pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+2026-12-31T03:45:39Z bb-1 start
+pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+- 2026-12-31T03:52:52Z bb-1 run-end 18m reason:other: auto mode refused review-queue.py post (thematiq#4463 approve), review unclaimed; no story built stories:ConductionNL/thematiq#4463
+2026-12-31T03:52:05Z bb-2 start pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+- 2026-12-31T04:00:16Z bb-2 run-end 27m reason:other: reviewed thematiq#4485 (approved); openregister#22918 held by another worker; thematiq refactor slices all held; no sandbox stack for portaliq#5242 stories:ConductionNL/thematiq#3758
