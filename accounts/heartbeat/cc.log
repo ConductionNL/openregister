@@ -2315,3 +2315,5 @@ pat-check cc as=ClaudiaCodeConduction expected=ClaudiaCodeConduction pat=present
 2026-12-31T10:47:08Z cc-2 start
 pat-check cc as=ClaudiaCodeConduction expected=ClaudiaCodeConduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
 2026-12-31T10:55:34Z cc-3 start pat-check cc as=ClaudiaCodeConduction expected=ClaudiaCodeConduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+2026-12-31T11:34:39Z cc-3 end ConductionNL/integriq#5385 progress comment: PG stack recipe, 3 failing assertions identified (N.77 needs worker, S.61)
+- 2026-12-31T11:34:39Z cc-3 run-end 46m reason:other: story continued with a progress comment, 2 reviews posted (openregister#23073, thematiq#4594) stories:ConductionNL/integriq#5385
