@@ -1177,3 +1177,8 @@ pat-check ag as=algorithm-conduction expected=algorithm-conduction pat=present s
 2026-12-31T00:34:36Z ag-2 end ConductionNL/portaliq#5264 analysed the Alles count, no code, claim released
 2026-12-31T00:34:36Z ag-2 run-end 28m reason:remaining ready stories need repos outside this session's GitHub scope or a sandbox stack stories:ConductionNL/openregister#21505,ConductionNL/pipelinq#5660,ConductionNL/portaliq#5264
 2026-12-31T00:38:20Z ag-3 start pat-check ag as=algorithm-conduction expected=algorithm-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+2026-12-31T00:50:39Z ag-5 start
+pat-check ag as=algorithm-conduction expected=algorithm-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+2026-12-31T00:52:50Z ag-8 end ConductionNL/humaniq#1913 six phpmd StaticAccess slices into feature/refactoring: humaniq#2209-#2214; reviews APPROVE openregister#22844, openregister#22843, thematiq#4416, integriq#6071, integriq#6075, portaliq#5999; FIXED openregister#21001 (CoversClass for PHPUnit 13); merged main into promotion openregister#22702 (conflict resolved, approval refused by auto mode as self-approval, unclaimed with an explanatory comment); next humaniq slice: RegisterRows::idOf to an instance method (RetroDeltaCalculator, RetroSettlementRuns)
+- 2026-12-31T00:52:50Z ag-8 run-end 41m reason:other: 45-minute run used stories:ConductionNL/humaniq#1913,ConductionNL/openregister#22702
+- 2026-12-31T01:05:06Z ag-7 start pat-check ag as=algorithm-conduction expected=algorithm-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
