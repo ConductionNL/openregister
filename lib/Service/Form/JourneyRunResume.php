@@ -66,33 +66,25 @@ class JourneyRunResume {
 	 * @spec openspec/specs/form-and-journey-registry/spec.md#requirement-a-run-must-be-resumable-without-becoming-an-oracle
 	 */
 	public function run(JourneyDefinition $journey, array $destination, FormSubmitter $runner): array {
-		$draft = $this->ownDraft(destination: $destination, submitter: $runner);
+		$draft   = $this->ownDraft(destination: $destination, submitter: $runner);
+		$reached = $this->reachedWith(journey: $journey, answers: self::answersFrom(write: $destination, data: $draft['data']));
 
-		return $this->resumedRun(journey: $journey, destination: $destination, draft: $draft);
+		return ['journey' => $journey->id, 'run' => $draft['id']] + $reached + ['updatedAt' => $draft['updatedAt']];
 	}//end run()
 
 	/**
-	 * A resumed run: its answers read back from the draft, and the step it reached.
+	 * Where a run with these answers resumes: the step it reached, that step's fields, and the answers.
 	 *
-	 * @param JourneyDefinition                                                                  $journey     The journey.
-	 * @param array<string, mixed>                                                               $destination The first write.
-	 * @param array{id: string, status: string, data: array<string, mixed>, updatedAt: string} $draft       The run's draft.
+	 * @param JourneyDefinition    $journey The journey.
+	 * @param array<string, mixed> $answers The answers read back from the run's draft.
 	 *
-	 * @return array{journey: string, run: string, step: string, fields: list<string>, answers: array<string, mixed>, updatedAt: string} The run.
+	 * @return array{step: string, fields: list<string>, answers: array<string, mixed>} The step, its fields and the answers.
 	 */
-	private function resumedRun(JourneyDefinition $journey, array $destination, array $draft): array {
-		$answers = self::answersFrom(write: $destination, data: $draft['data']);
-		$step    = $this->reachedStep(journey: $journey, answers: $answers);
+	private function reachedWith(JourneyDefinition $journey, array $answers): array {
+		$step = $this->reachedStep(journey: $journey, answers: $answers);
 
-		return [
-			'journey' => $journey->id,
-			'run' => $draft['id'],
-			'step' => $step,
-			'fields' => $journey->fieldsOf(stepId: $step),
-			'answers' => $answers,
-			'updatedAt' => $draft['updatedAt'],
-		];
-	}//end resumedRun()
+		return ['step' => $step, 'fields' => $journey->fieldsOf(stepId: $step), 'answers' => $answers];
+	}//end reachedWith()
 
 	/**
 	 * The answers a draft records: its properties mapped back to the fields that wrote them.
@@ -225,8 +217,27 @@ class JourneyRunResume {
 	 * @throws FormSubmitRefusedException 404 no such run; any other refusal of readDraft().
 	 */
 	private function namedDraft(array $destination, FormSubmitter $submitter): array {
+		return $this->missIsNoSuchRun(call: fn (): array => $this->submits->readDraft(destination: $destination, submitter: $submitter));
+	}//end namedDraft()
+
+	/**
+	 * Run a lookup of a run, its draft or its journey, with its 404 answered as the one "no such run".
+	 *
+	 * Every other refusal passes through as it is.
+	 *
+	 * @template T
+	 *
+	 * @param callable():T $call The lookup.
+	 *
+	 * @return T What the lookup returns.
+	 *
+	 * @throws FormSubmitRefusedException 404 no such run; any other refusal of the lookup.
+	 *
+	 * @spec openspec/specs/form-and-journey-registry/spec.md#requirement-a-run-must-be-resumable-without-becoming-an-oracle
+	 */
+	public function missIsNoSuchRun(callable $call): mixed {
 		try {
-			return $this->submits->readDraft(destination: $destination, submitter: $submitter);
+			return $call();
 		} catch (FormSubmitRefusedException $refused) {
 			if ($refused->getStatus() === 404) {
 				throw $this->noSuchRun();
@@ -234,7 +245,7 @@ class JourneyRunResume {
 
 			throw $refused;
 		}
-	}//end namedDraft()
+	}//end missIsNoSuchRun()
 
 	/**
 	 * The one 404 every miss answers.
