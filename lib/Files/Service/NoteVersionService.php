@@ -304,9 +304,11 @@ class NoteVersionService {
 	 */
 	public function auditCreate(ObjectEntity $object, array $note): bool {
 		return $this->writeEditEntry(
-			object: $object,
-			context: ['noteId' => (int)($note['id'] ?? 0), 'message' => (string)($note['message'] ?? '')],
-			action: self::CREATE_AUDIT_ACTION
+			entry: new ObjectAuditEntry(
+				object: $object,
+				action: self::CREATE_AUDIT_ACTION,
+				context: ['noteId' => (int)($note['id'] ?? 0), 'message' => (string)($note['message'] ?? '')]
+			)
 		);
 	}//end auditCreate()
 
