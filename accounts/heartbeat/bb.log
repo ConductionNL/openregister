@@ -2887,9 +2887,16 @@ pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=prese
 - 2026-12-31T03:33:40Z bb-6 end ConductionNL/hermiq#2604 test for GrantArgumentConstraints written and passing locally, push and PR stopped by the auto-mode check and not retried; 3 reviews approved (hermiq#3171, learniq#4451, learniq#4452)
 - 2026-12-31T03:33:40Z bb-6 run-end 45m reason:other: auto mode stopped the push and PR step stories:ConductionNL/hermiq#2604
 2026-12-31T03:26:03Z bb-7 start pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+2026-12-31T04:04:14Z bb-7 end ConductionNL/thematiq#3758 reviewed 9 PRs (integriq#6112 #6116, thematiq#4466 #4482 #4489, openregister#22913, shillinq#5272 #5274 approved), opened thematiq#4479 and #4480 into feature/refactoring, moved planninq#1922 to in-review, slice check on openregister#22271
+- 2026-12-31T04:04:14Z bb-7 run-end 41m reason:other: review queue taken by siblings and every free thematiq slice locked; next large PR (thematiq#4488, 4k lines) left for a fresh run stories:ConductionNL/thematiq#3758,ConductionNL/planninq#1922,ConductionNL/openregister#22271
 2026-12-31T03:34:25Z bb-8 start pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+2026-12-31T04:15:52Z bb-8 end ConductionNL/nextcloud-vue#3869 gallery view finished as PR #3873 (empty-cover icon fallback, manifest schema 2.258.0, partials, full jest green); #3868/#3871 relabelled in-review; approved openregister#22919, shillinq#5274, thematiq#4492, thematiq#4491, shillinq#5279; unclaimed design-system#1650 (too large for the time left)
+- 2026-12-31T04:15:52Z bb-8 run-end 40m reason:other: review queue emptied near the 45-minute mark stories:ConductionNL/nextcloud-vue#3869,ConductionNL/nextcloud-vue#3868,ConductionNL/nextcloud-vue#3871,ConductionNL/openregister#22919,ConductionNL/shillinq#5274,ConductionNL/thematiq#4492,ConductionNL/thematiq#4491,ConductionNL/shillinq#5279
 2026-12-31T03:45:39Z bb-1 start
 pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
 - 2026-12-31T03:52:52Z bb-1 run-end 18m reason:other: auto mode refused review-queue.py post (thematiq#4463 approve), review unclaimed; no story built stories:ConductionNL/thematiq#4463
 2026-12-31T03:52:05Z bb-2 start pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+2026-12-31T03:59:36Z bb-3 start
+pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
 - 2026-12-31T04:00:16Z bb-2 run-end 27m reason:other: reviewed thematiq#4485 (approved); openregister#22918 held by another worker; thematiq refactor slices all held; no sandbox stack for portaliq#5242 stories:ConductionNL/thematiq#3758
+2026-12-31T04:13:14Z bb-5 start pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
