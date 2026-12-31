@@ -112,6 +112,38 @@ class SetFieldsNodeTest extends TestCase {
 		$this->node->validateConfig([]);
 	}
 
+	/**
+	 * An "Edit fields" step with nothing to set, rename or remove fails validation and says what is missing.
+	 *
+	 * @spec openspec/specs/flow-nodes/spec.md#scenario-an-empty-edit-fields-configuration-is-rejected
+	 *
+	 * @return void
+	 */
+	public function testAnEmptyConfigurationNamesWhatIsMissing(): void {
+		$this->expectException(exception: UnexpectedValueException::class);
+		$this->expectExceptionMessage(message: 'Choose at least one field to set, compute, rename or remove.');
+
+		$this->node->validateConfig(config: ['set' => [], 'compute' => [], 'rename' => [], 'remove' => []]);
+	}
+
+	/**
+	 * A `set` entry with an empty path fails validation and names the offending configuration key.
+	 *
+	 * @spec openspec/specs/flow-nodes/spec.md#scenario-an-empty-field-path-is-refused-when-the-flow-is-saved
+	 *
+	 * @return void
+	 */
+	public function testAnEmptyFieldPathNamesTheConfigurationKey(): void {
+		$l10n = $this->createMock(originalClassName: IL10N::class);
+		$l10n->method('t')->willReturnCallback(callback: static fn (string $text, array $params = []): string => vsprintf(format: $text, values: $params));
+		$node = new SetFieldsNode(l10n: $l10n, urls: $this->createMock(originalClassName: IURLGenerator::class));
+
+		$this->expectException(exception: UnexpectedValueException::class);
+		$this->expectExceptionMessage(message: 'A "set" entry has an empty field path.');
+
+		$node->validateConfig(config: ['set' => ['status' => 'open', '  ' => 'x']]);
+	}
+
 	public function testAUsefulConfigurationValidates(): void {
 		$this->node->validateConfig(['set' => ['a' => 1]]);
 		$this->addToAssertionCount(1);
