@@ -563,6 +563,11 @@ describe('RegisterDetail mounted', () => {
 	})
 })
 
+/**
+ * The three scenarios of the register-detail spec, one test each.
+ *
+ * @spec openspec/specs/register-detail/spec.md#requirement-the-register-detail-page-shows-the-registers-identifiers
+ */
 describe('RegisterDetail identifiers', () => {
 	const { showSuccess, showError } = jest.requireMock('@nextcloud/dialogs')
 

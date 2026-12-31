@@ -131,6 +131,12 @@ class MagicRbacHandlerHasPermissionGoldenTest extends TestCase {
 		];
 	}//end objects()
 
+	/**
+	 * @return void
+	 *
+	 * @spec openspec/specs/rbac-default-deny/spec.md#requirement-an-empty-authorization-block-shall-preserve-open-default-allow
+	 * @spec openspec/specs/rbac-default-deny/spec.md#requirement-admin-group-and-object-owner-bypasses-shall-be-retained
+	 */
 	public function testHasPermissionMatchesGolden(): void {
 		$actual = [];
 		foreach (['wired', 'inherit off', 'bare', 'unresolvable'] as $wiring) {

@@ -61,12 +61,7 @@ final class SnippetSearch {
 	 */
 	public static function parse(string $search): self {
 		$terms = [];
-		$words = preg_split('/\s+/u', mb_strtolower(trim($search)));
-		if ($words === false) {
-			$words = [];
-		}
-
-		foreach ($words as $term) {
+		foreach (self::words(search: $search) as $term) {
 			$term = trim($term, '"\'*%');
 			if (mb_strlen($term) >= 2) {
 				$terms[$term] = true;
@@ -79,4 +74,20 @@ final class SnippetSearch {
 
 		return new self(text: $search, terms: $terms);
 	}//end parse()
+
+	/**
+	 * The lower-cased words of the search text, split on whitespace.
+	 *
+	 * @param string $search The search text.
+	 *
+	 * @return list<string> The words, empty when the text cannot be split.
+	 */
+	private static function words(string $search): array {
+		$words = preg_split('/\s+/u', mb_strtolower(trim($search)));
+		if ($words === false) {
+			return [];
+		}
+
+		return $words;
+	}//end words()
 }//end class

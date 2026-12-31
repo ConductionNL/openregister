@@ -43,7 +43,7 @@ final class LifecycleHandoffsPortTest extends TestCase {
 		$methods = get_class_methods(LifecycleHandoffsInterface::class);
 		sort($methods);
 
-		$this->assertSame(['declaredHandoffs', 'execute'], $methods);
+		$this->assertSame(['declaredHandoffs', 'execute', 'handoff'], $methods);
 		$this->assertTrue(is_subclass_of(LifecycleHandoffsInterface::class, ObjectHandoffInterface::class));
 	}
 

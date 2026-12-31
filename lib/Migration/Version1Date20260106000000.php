@@ -34,6 +34,16 @@ use OCP\Migration\SimpleMigrationStep;
  * Mappings use Twig templating for dynamic value transformation and
  * support type casting, key unsetting, and pass-through modes.
  *
+ * Column notes (carried over from the inline definitions that moved to
+ * mappings-table.json): the mapping itself is a JSON object of Twig templates;
+ * "unset" is a JSON array of keys removed from the output; "cast" is a JSON
+ * object of type casting rules; "pass_through" is a flag that copies the input
+ * through unchanged; "configurations" is a JSON array of configuration IDs;
+ * "slug" is the URL-friendly name; "organisation" is the organisation UUID used
+ * for multi-tenancy; "uuid" is the identifier used for external references and
+ * "reference" is the external reference identifier. The primary key is set
+ * first, then the indexes for common queries are added.
+ *
  * @category  Migration
  * @package   OCA\OpenRegister\Migration
  * @author    Conduction Development Team <dev@conduction.nl>

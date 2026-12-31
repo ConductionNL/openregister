@@ -108,6 +108,7 @@
 		"OCA\\OpenRegister\\Listener\\ChangeGateListener"
 	],
 	"OCA\\OpenRegister\\Event\\ObjectDeletedEvent": [
+		"OCA\\OpenRegister\\Listener\\LifecycleScheduleListener",
 		"OCA\\OpenRegister\\Listener\\FlowTriggerListener",
 		"OCA\\OpenRegister\\Listener\\FlowCalendarIndexListener",
 		"OCA\\OpenRegister\\AppHost\\Listener\\ApplicationPublishListener",
@@ -122,6 +123,7 @@
 		"OCA\\OpenRegister\\Listener\\SearchIndexListener",
 		"OCA\\OpenRegister\\Listener\\TranslationProjectionListener",
 		"OCA\\OpenRegister\\Notifications\\Listener\\NotificationDedupePruneListener",
+		"OCA\\OpenRegister\\Notifications\\Listener\\ObjectNotificationDismissListener",
 		"OCA\\OpenRegister\\Listener\\WatcherPruneListener",
 		"OCA\\OpenRegister\\Listener\\ReadStatePruneListener",
 		"OCA\\OpenRegister\\Listener\\ObjectChunksPruneListener",

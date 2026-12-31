@@ -68,8 +68,8 @@ use Psr\Log\LoggerInterface;
 #[UsesClass(\OCA\OpenRegister\Service\Credential\OutsideCustody::class)]
 #[UsesClass(\OCA\OpenRegister\Service\Credential\OAuth2InstanceOrigin::class)]
 #[UsesClass(\OCA\OpenRegister\Contract\ObjectFindOptions::class)]
-#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Service\Credential\CredentialTokenSources::class)]
-#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Service\Credential\OAuth2TokenExchanges::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Credential\CredentialTokenSources::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Credential\OAuth2TokenExchanges::class)]
 class CredentialBrokerOAuth2Test extends TestCase {
 	/** @var array<string, mixed>|null The options the outbound client was called with. */
 	private ?array $capturedOptions = null;
@@ -393,7 +393,8 @@ class CredentialBrokerOAuth2Test extends TestCase {
 				userSession: $session,
 				organisationService: $this->createMock(OrganisationService::class),
 				groupManager: null,
-				userManager: null
+				userManager: null,
+				objectGrants: null
 			),
 			outbound: new CredentialOutbound(
 				clientService: $clientService,
@@ -401,8 +402,7 @@ class CredentialBrokerOAuth2Test extends TestCase {
 				tokens: new CredentialTokenSources(
 					oauth2: new OAuth2TokenExchanges(oauth2Refresh: $refresh)
 				)
-			),
-			objectGrants: null
+			)
 		);
 	}
 }

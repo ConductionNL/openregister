@@ -94,6 +94,7 @@ report SHALL be sent on every request (ADR-076).
 - **GIVEN** the e-Depot transport points at an endpoint that does not answer
 - **WHEN** the admin runs the e-Depot connection test
 - **THEN** OpenRegister SHALL report `edepot` as `error` naming the transport
+- @e2e exclude a report to integriq with no screen of its own in OpenRegister; asserted by phpunit:Controller\Settings\EdepotSettingsControllerGoldenTest::testActionMatchesTheRecording, case "test sftp fails" (the failed test reports `edepot` as `error`, naming sftp)
 
 #### Scenario: saving a GitHub token asks integriq to look again
 @e2e tests/e2e/connections-page.spec.ts

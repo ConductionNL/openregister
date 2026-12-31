@@ -88,12 +88,12 @@ final class BulkBatchWriter {
 	 */
 	public function streamed(BulkSaveBatch $batch): JSONResponse {
 		$status  = $this->streamRows(batch: $batch);
-		$summary = BulkSaveResponses::streamedSummary(status: $status, requestedCount: count($batch->objects));
+		$summary = BulkSaveSummaries::streamedSummary(status: $status, requestedCount: count($batch->objects));
 
 		return BulkSaveResponses::bulkSaveResponse(
 			report: new BulkSaveReport(
 				summary: $summary,
-				outcome: BulkSaveResponses::saveOutcome(result: $status, summary: $summary),
+				outcome: BulkSaveSummaries::saveOutcome(result: $status, summary: $summary),
 				partial: $batch->partial
 			)
 		);
@@ -110,12 +110,12 @@ final class BulkBatchWriter {
 	 */
 	public function checked(BulkSaveBatch $batch): JSONResponse {
 		$savedObjects = $this->saveChecked(batch: $batch);
-		$summary      = BulkSaveResponses::checkedSummary(savedObjects: $savedObjects, requestedCount: count($batch->objects));
+		$summary      = BulkSaveSummaries::checkedSummary(savedObjects: $savedObjects, requestedCount: count($batch->objects));
 
 		return BulkSaveResponses::bulkSaveResponse(
 			report: new BulkSaveReport(
 				summary: $summary,
-				outcome: BulkSaveResponses::saveOutcome(result: $savedObjects, summary: $summary),
+				outcome: BulkSaveSummaries::saveOutcome(result: $savedObjects, summary: $summary),
 				partial: $batch->partial
 			)
 		);

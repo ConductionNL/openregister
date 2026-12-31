@@ -47,6 +47,7 @@ use Psr\Log\LoggerInterface;
 #[UsesClass(\OCA\OpenRegister\Service\Flow\FlowRunStreamStores::class)]
 #[UsesClass(\OCA\OpenRegister\Service\Flow\FlowRunWalkServices::class)]
 #[UsesClass(\OCA\OpenRegister\Db\FlowRun::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Flow\ConsentParties::class)]
 class FlowRunServiceConsentParkingTest extends TestCase {
 
 	public function testRunWithoutParkInstructionsIsReturnedUntouched(): void {

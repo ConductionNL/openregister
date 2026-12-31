@@ -40,14 +40,14 @@ use OCA\OpenRegister\Db\Tenancy\TenancyServices;
 
 #[CoversClass(\OCA\OpenRegister\Db\SchemaMapper::class)]
 #[UsesClass(\OCA\OpenRegister\Db\SchemaMapper\SchemaLookup::class)]
-#[UsesClass(\OCA\OpenRegister\Db\SchemaMapper\SchemaPage::class)]
+#[UsesClass(\OCA\OpenRegister\Db\SchemaListing\SchemaPage::class)]
 #[UsesClass(\OCA\OpenRegister\Db\Schema::class)]
 #[UsesClass(\OCA\OpenRegister\Db\SchemaMapper\SchemaComposition::class)]
 #[UsesClass(\OCA\OpenRegister\Db\SchemaMapper\ParentReference::class)]
 #[UsesClass(\OCA\OpenRegister\Db\SchemaMapper\PropertyMerge::class)]
 #[UsesClass(\OCA\OpenRegister\Db\SchemaMapper\PropertyDelta::class)]
 #[UsesClass(\OCA\OpenRegister\Db\SchemaMapper\SchemaReadTrace::class)]
-#[UsesClass(\OCA\OpenRegister\Db\SchemaMapper\SchemaSearchConditions::class)]
+#[UsesClass(\OCA\OpenRegister\Db\SchemaListing\SchemaSearchConditions::class)]
 #[UsesClass(\OCA\OpenRegister\Db\SchemaMapper\SchemaRegisterReads::class)]
 #[UsesClass(\OCA\OpenRegister\Db\MappingMapper::class)]
 #[UsesClass(\OCA\OpenRegister\Db\SchemaMapper\SchemaMapperServices::class)]
@@ -162,13 +162,15 @@ class SchemaMapperReadsGoldenTest extends TestCase {
 	}//end testReadsMatchGolden()
 
 	/**
-	 * findBySlug() runs the same query in main's ListQuery form and in the release's limit and offset form.
+	 * findBySlug() runs the same query in main's ListQuery form and in the release's limit and offset form,
+	 * and the typed slugMatches() it delegates to runs that query too.
 	 */
 	public function testTheReleaseFormsOfFindBySlugRunTheSameQuery(): void {
 		$forms = [
 			static fn (SchemaMapper $mapper) => $mapper->findBySlug('seven', new ListQuery(limit: 2, offset: 4), _multitenancy: false),
 			static fn (SchemaMapper $mapper) => $mapper->findBySlug('seven', 2, 4, true, false),
 			static fn (SchemaMapper $mapper) => $mapper->findBySlug(slug: 'seven', limit: 2, offset: 4, _multitenancy: false),
+			static fn (SchemaMapper $mapper) => $mapper->slugMatches(slug: 'seven', query: new ListQuery(limit: 2, offset: 4), multitenancy: false),
 		];
 
 		$runs = [];
@@ -184,6 +186,7 @@ class SchemaMapperReadsGoldenTest extends TestCase {
 		$this->assertNotEmpty($runs[0]['queries']);
 		$this->assertSame($runs[0], $runs[1]);
 		$this->assertSame($runs[0], $runs[2]);
+		$this->assertSame(expected: $runs[0], actual: $runs[3]);
 	}//end testTheReleaseFormsOfFindBySlugRunTheSameQuery()
 
 	/**

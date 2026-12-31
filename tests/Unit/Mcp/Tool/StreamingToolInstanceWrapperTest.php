@@ -14,7 +14,7 @@ declare(strict_types=1);
  * @package  OCA\OpenRegister\Tests\Unit\Mcp\Tool
  * @license  EUPL-1.2 https://joinup.ec.europa.eu/collection/eupl/eupl-text-eupl-12
  *
- * @spec openspec/changes/ai-chat-companion-streaming/specs/chat-ai/spec.md#tool-call-and-tool-result-sse-events
+ * @spec openspec/specs/chat-ai/spec.md#requirement-tool-call-and-tool-result-sse-events
  */
 
 namespace OCA\OpenRegister\Tests\Unit\Mcp\Tool;

@@ -135,11 +135,11 @@ final class FacetableFieldDiscoveryTest extends TestCase {
 	 * @return void
 	 */
 	public function testAFailureIsLoggedWithTheSchemaId(): void {
-		$profile = $this->createMock(originalClassName: PropertySearchProfileInterface::class);
+		$profile = $this->createMock(type: PropertySearchProfileInterface::class);
 		$profile->method('declaredBy')->willThrowException(exception: new \RuntimeException(message: 'unreadable'));
 
 		$logged = [];
-		$logger = $this->createMock(originalClassName: \Psr\Log\LoggerInterface::class);
+		$logger = $this->createMock(type: \Psr\Log\LoggerInterface::class);
 		$logger->method('error')->willReturnCallback(
 			static function (string|\Stringable $message, array $context = []) use (&$logged): void {
 				$logged[] = $context;

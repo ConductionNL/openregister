@@ -69,7 +69,7 @@ class SaveObjectKnownStoredRowTest extends TestCase
         parent::setUp();
 
         $this->mapperRow = $this->row(uuid: self::UUID, register: '3', schema: '7');
-        $mapper          = $this->createMock(originalClassName: MagicMapperInterface::class);
+        $mapper          = $this->createMock(type: MagicMapperInterface::class);
         $mapper->method('find')->willReturnCallback(function () {
             $this->finds++;
             return $this->mapperRow;

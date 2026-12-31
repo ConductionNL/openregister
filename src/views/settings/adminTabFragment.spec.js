@@ -3,6 +3,7 @@ import path from 'path'
 /**
  * adminTabFragment: an older `#<section id>` link opens the tab that holds the section.
  *
+ * @spec openspec/specs/admin-settings/spec.md#requirement-an-older-section-link-opens-the-tab-that-holds-the-section
  * @license EUPL-1.2
  * @copyright 2026 Conduction B.V.
  */

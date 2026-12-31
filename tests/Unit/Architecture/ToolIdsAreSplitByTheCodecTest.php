@@ -49,6 +49,33 @@ final class ToolIdsAreSplitByTheCodecTest extends TestCase {
 	 * @return void
 	 */
 	public function testNoConsumerSplitsAToolIdItself(): void {
+		$offenders = $this->filesMatching(pattern: "/explode\\(\\s*'\\.'/");
+		$this->assertSame(expected: [], actual: $offenders, message: 'These files split an id on a dot; read it through ToolGrantCodec instead');
+	}//end testNoConsumerSplitsAToolIdItself()
+
+	/**
+	 * No file outside the codec parses a grant's constraints or its waiver.
+	 *
+	 * @spec openspec/specs/structured-tool-grants/spec.md#requirement-the-legacy-grant-grammar-lives-in-exactly-one-place
+	 *
+	 * @return void
+	 */
+	public function testNoConsumerParsesGrantConstraintsItself(): void {
+		$calls     = '(?:strpos|explode|str_ends_with|str_contains)';
+		$grammar   = "(?:CONSTRAINT_OPENER|CONSTRAINT_SEPARATOR|WAIVER_FRAGMENT|CONSTRAINT_SET_PREFIX|'#noapproval'|'in:')";
+		$pattern   = '/' . $calls . '\\([^;]*?' . $grammar . '/';
+		$offenders = $this->filesMatching(pattern: $pattern);
+		$this->assertSame(expected: [], actual: $offenders, message: 'These files parse grant constraints; read them through ToolGrantCodec instead');
+	}//end testNoConsumerParsesGrantConstraintsItself()
+
+	/**
+	 * The PHP files under the scanned directories, outside the allowed ones, whose source matches a pattern.
+	 *
+	 * @param string $pattern A PCRE pattern.
+	 *
+	 * @return list<string> Their paths relative to the app root, sorted.
+	 */
+	private function filesMatching(string $pattern): array {
 		$root      = dirname(__DIR__, 3);
 		$offenders = [];
 		foreach (self::DIRECTORIES as $directory) {
@@ -59,13 +86,13 @@ final class ToolIdsAreSplitByTheCodecTest extends TestCase {
 					continue;
 				}
 
-				if (preg_match("/explode\\(\\s*'\\.'/", (string) file_get_contents($file->getPathname())) === 1) {
+				if (preg_match($pattern, (string) file_get_contents($file->getPathname())) === 1) {
 					$offenders[] = $relative;
 				}
 			}
 		}
 
 		sort($offenders);
-		$this->assertSame(expected: [], actual: $offenders, message: 'These files split an id on a dot; read it through ToolGrantCodec instead');
-	}//end testNoConsumerSplitsAToolIdItself()
+		return $offenders;
+	}//end filesMatching()
 }//end class

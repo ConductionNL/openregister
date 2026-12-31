@@ -86,8 +86,8 @@ class ObjectServiceFolderRevalidationTest extends TestCase
         foreach ([
             'storage'         => new ObjectStorageServices(
             	fileService: $this->files,
-            	cacheHandler: $this->createMock(originalClassName: CacheHandlerInterface::class),
-            	objectSourceRegistry: $this->createMock(originalClassName: ObjectSourceRegistry::class)
+            	cacheHandler: $this->createMock(type: CacheHandlerInterface::class),
+            	objectSourceRegistry: $this->createMock(type: ObjectSourceRegistry::class)
             ),
             'objectMapper'    => $this->mapper,
             'logger'          => $this->logger,

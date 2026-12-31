@@ -23,6 +23,7 @@ declare(strict_types=1);
 namespace OCA\OpenRegister\Service\Lifecycle;
 
 use DateTimeImmutable;
+use DateTimeZone;
 use OCA\OpenRegister\Db\FlowTimer;
 use OCA\OpenRegister\Db\FlowTimer\TimerSubject;
 use OCA\OpenRegister\Db\FlowTimerMapperInterface;
@@ -155,13 +156,18 @@ final class LifecycleScheduleTimers {
 	}//end config()
 
 	/**
-	 * The anchor one calendar day before the moment.
+	 * The anchor one calendar day before the moment, in UTC.
+	 *
+	 * The timer walks its one calendar day in UTC, the zone Nextcloud runs PHP in and the
+	 * zone a stored anchor is read back in. Subtracting the day in the moment's own zone
+	 * would land an hour off across a DST change, so the timer would fire at the wrong
+	 * moment and the reconciler would re-arm it on every save.
 	 *
 	 * @param DateTimeImmutable $moment When the timer fires.
 	 *
 	 * @return DateTimeImmutable The anchor.
 	 */
 	private function anchorOf(DateTimeImmutable $moment): DateTimeImmutable {
-		return $moment->modify('-1 day');
+		return $moment->setTimezone(new DateTimeZone('UTC'))->modify('-1 day');
 	}//end anchorOf()
 }//end class

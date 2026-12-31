@@ -47,8 +47,8 @@ final class SmsSenderTest extends TestCase {
 
 	protected function setUp(): void {
 		parent::setUp();
-		$this->dispatcher = $this->createMock(MessageDispatcherInterface::class);
-		$this->logger     = $this->createMock(LoggerInterface::class);
+		$this->dispatcher = $this->createMock(type: MessageDispatcherInterface::class);
+		$this->logger     = $this->createMock(type: LoggerInterface::class);
 		$this->sender     = new SmsSender(dispatcher: $this->dispatcher, logger: $this->logger);
 	}//end setUp()
 
@@ -63,12 +63,12 @@ final class SmsSenderTest extends TestCase {
 		$this->dispatcher->expects($this->once())->method('dispatch')
 			->with(
 				'messagebird-sms',
-				$this->callback(static fn (OutboundMessage $m): bool => $m->path === '/messages'
+				$this->callback(callback: static fn (OutboundMessage $m): bool => $m->path === '/messages'
 					&& $m->body === ['originator' => 'Gemeente', 'recipients' => ['+31612345678'], 'body' => 'Calamity'])
 			)
 			->willReturn(['status' => 'sent', 'source' => 'messagebird-sms', 'response' => []]);
 
-		$this->assertSame(SmsSender::OUTCOME_DISPATCHED, $this->sender->send(source: 'messagebird-sms', phone: '+31612345678', text: 'Calamity'));
+		$this->assertSame(expected: SmsSender::OUTCOME_DISPATCHED, actual: $this->sender->send(source: 'messagebird-sms', phone: '+31612345678', text: 'Calamity'));
 	}//end testASmsGoesOutThroughTheNamedSource()
 
 	/**
@@ -81,7 +81,7 @@ final class SmsSenderTest extends TestCase {
 		$this->dispatcher->expects($this->never())->method('dispatch');
 		$this->logger->expects($this->once())->method('info');
 
-		$this->assertSame(SmsSender::OUTCOME_SKIPPED, $this->sender->send(source: 'cmcom-sms', phone: ' ', text: 'Calamity'));
+		$this->assertSame(expected: SmsSender::OUTCOME_SKIPPED, actual: $this->sender->send(source: 'cmcom-sms', phone: ' ', text: 'Calamity'));
 	}//end testAnEmptyNumberIsSkippedNotFailed()
 
 	/**
@@ -94,7 +94,7 @@ final class SmsSenderTest extends TestCase {
 		$this->dispatcher->expects($this->never())->method('dispatch');
 		$this->logger->expects($this->once())->method('warning');
 
-		$this->assertSame(SmsSender::OUTCOME_SKIPPED, $this->sender->send(source: 'twilio-sms', phone: '+31612345678', text: 'Calamity'));
+		$this->assertSame(expected: SmsSender::OUTCOME_SKIPPED, actual: $this->sender->send(source: 'twilio-sms', phone: '+31612345678', text: 'Calamity'));
 	}//end testAnIncompleteSourceIsSkipped()
 
 	/**
@@ -107,6 +107,6 @@ final class SmsSenderTest extends TestCase {
 		$this->dispatcher->method('dispatch')->willReturn(['unavailable' => true, 'cause' => 'upstream-service-down']);
 		$this->logger->expects($this->once())->method('warning');
 
-		$this->assertSame(SmsSender::OUTCOME_FAILED, $this->sender->send(source: 'cmcom-sms', phone: '+31612345678', text: 'Calamity'));
+		$this->assertSame(expected: SmsSender::OUTCOME_FAILED, actual: $this->sender->send(source: 'cmcom-sms', phone: '+31612345678', text: 'Calamity'));
 	}//end testAnUnavailableSourceFails()
 }//end class

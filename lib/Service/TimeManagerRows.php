@@ -68,46 +68,44 @@ class TimeManagerRows {
 	/**
 	 * Whether a row exists for the user and is not deleted.
 	 *
-	 * @param string $table The TimeManager table.
-	 * @param string $uuid  The row's uuid.
-	 * @param string $uid   The user it must belong to.
+	 * @param string              $table The TimeManager table.
+	 * @param TimeManagerOwnedRow $row   The row's uuid and the user it must belong to.
 	 *
 	 * @return bool True when the row is live and the user's.
 	 *
 	 * @spec openspec/specs/integration-time-tracker/spec.md
 	 */
-	public function isLive(string $table, string $uuid, string $uid): bool {
+	public function isLive(string $table, TimeManagerOwnedRow $row): bool {
 		$qb = $this->db->getQueryBuilder();
 		$qb->select('uuid', 'status')
 			->from($table)
-			->where($qb->expr()->eq('uuid', $qb->createNamedParameter($uuid)))
-			->andWhere($qb->expr()->eq('user_id', $qb->createNamedParameter($uid)))
+			->where($qb->expr()->eq('uuid', $qb->createNamedParameter($row->uuid)))
+			->andWhere($qb->expr()->eq('user_id', $qb->createNamedParameter($row->uid)))
 			->setMaxResults(1);
 
 		$result = $qb->executeQuery();
-		$row = $result->fetch();
+		$found = $result->fetch();
 		$result->closeCursor();
 
-		return is_array($row) === true && ($row['status'] ?? null) !== self::DELETED;
+		return is_array($found) === true && ($found['status'] ?? null) !== self::DELETED;
 	}//end isLive()
 
 	/**
 	 * The uuid of the user's live project with this name under a client, if there is one.
 	 *
-	 * @param string $clientUuid The client's uuid.
-	 * @param string $name       The project name.
-	 * @param string $uid        The user.
+	 * @param TimeManagerOwnedRow $client The client's uuid and the user.
+	 * @param string              $name   The project name.
 	 *
 	 * @return string|null The project's uuid.
 	 *
 	 * @spec openspec/specs/integration-time-tracker/spec.md
 	 */
-	public function projectNamed(string $clientUuid, string $name, string $uid): string|null {
+	public function projectNamed(TimeManagerOwnedRow $client, string $name): string|null {
 		$qb = $this->db->getQueryBuilder();
 		$qb->select('uuid', 'name', 'status')
 			->from(self::PROJECTS)
-			->where($qb->expr()->eq('client_uuid', $qb->createNamedParameter($clientUuid)))
-			->andWhere($qb->expr()->eq('user_id', $qb->createNamedParameter($uid)))
+			->where($qb->expr()->eq('client_uuid', $qb->createNamedParameter($client->uuid)))
+			->andWhere($qb->expr()->eq('user_id', $qb->createNamedParameter($client->uid)))
 			->orderBy('id', 'ASC');
 
 		$result = $qb->executeQuery();
@@ -169,21 +167,20 @@ class TimeManagerRows {
 	/**
 	 * Insert a TimeManager row with its uuid, owner, timestamps and commit filled in.
 	 *
-	 * @param string                      $table  The TimeManager table.
-	 * @param array<string, string|bool>  $values The row's own columns (name, project_uuid, start, billable, ...).
-	 * @param array{0: string, 1: string} $owner  The user and the commit uuid.
+	 * @param TimeManagerNewRow           $row   The table and the row's own columns.
+	 * @param array{0: string, 1: string} $owner The user and the commit uuid.
 	 *
 	 * @return string The new row's uuid.
 	 *
 	 * @spec openspec/specs/integration-time-tracker/spec.md
 	 */
-	public function insert(string $table, array $values, array $owner): string {
+	public function insert(TimeManagerNewRow $row, array $owner): string {
 		[$uid, $commit] = $owner;
 		$uuid = self::uuid();
 		$now = self::now();
 		$this->write(
-			table: $table,
-			values: array_merge($values, ['user_id' => $uid, 'uuid' => $uuid, 'created' => $now, 'changed' => $now, 'commit' => $commit, 'status' => ''])
+			table: $row->table,
+			values: array_merge($row->values, ['user_id' => $uid, 'uuid' => $uuid, 'created' => $now, 'changed' => $now, 'commit' => $commit, 'status' => ''])
 		);
 
 		return $uuid;

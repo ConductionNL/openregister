@@ -55,9 +55,9 @@ final class FlowLocatorResolveFlowTest extends TestCase {
 	 */
 	private function locator(FlowMapper $mapper, FlowTriggerMapper $trigger): FlowLocator {
 		return new FlowLocator(
-			new FlowLocatorStores($mapper, $trigger, $this->createMock(FlowVersionMapper::class)),
-			$this->createMock(ContainerInterface::class),
-			new NullLogger()
+			stores: new FlowLocatorStores(mapper: $mapper, triggerMapper: $trigger, versions: $this->createMock(type: FlowVersionMapper::class)),
+			container: $this->createMock(type: ContainerInterface::class),
+			logger: new NullLogger()
 		);
 	}//end locator()
 
@@ -74,16 +74,16 @@ final class FlowLocatorResolveFlowTest extends TestCase {
 		$flow->setEdges([['from' => 'a', 'to' => 'b']]);
 		$flow->setLimits(['maxNodes' => 50]);
 
-		$mapper = $this->createMock(FlowMapper::class);
+		$mapper = $this->createMock(type: FlowMapper::class);
 		$mapper->method('findByUuid')->with('flow-1')->willReturn($flow);
 
-		$document = $this->locator($mapper, $this->createMock(FlowTriggerMapper::class))->resolveFlow('flow-1');
+		$document = $this->locator(mapper: $mapper, trigger: $this->createMock(type: FlowTriggerMapper::class))->resolveFlow('flow-1');
 
-		$this->assertSame('flow-1', $document['id']);
-		$this->assertSame('Welcome', $document['name']);
-		$this->assertSame([['id' => 'a']], $document['nodes']);
-		$this->assertSame([['from' => 'a', 'to' => 'b']], $document['edges']);
-		$this->assertSame(['maxNodes' => 50], $document['limits']);
+		$this->assertSame(expected: 'flow-1', actual: $document['id']);
+		$this->assertSame(expected: 'Welcome', actual: $document['name']);
+		$this->assertSame(expected: [['id' => 'a']], actual: $document['nodes']);
+		$this->assertSame(expected: [['from' => 'a', 'to' => 'b']], actual: $document['edges']);
+		$this->assertSame(expected: ['maxNodes' => 50], actual: $document['limits']);
 	}//end testAStoredFlowResolvesToItsDocument()
 
 	/**
@@ -92,10 +92,10 @@ final class FlowLocatorResolveFlowTest extends TestCase {
 	 * @return void
 	 */
 	public function testAnIdThatIsNotAStoredFlowResolvesToNull(): void {
-		$mapper = $this->createMock(FlowMapper::class);
+		$mapper = $this->createMock(type: FlowMapper::class);
 		$mapper->method('findByUuid')->willThrowException(new DoesNotExistException('no such flow'));
 
-		$this->assertNull($this->locator($mapper, $this->createMock(FlowTriggerMapper::class))->resolveFlow('object-uuid'));
+		$this->assertNull(actual: $this->locator(mapper: $mapper, trigger: $this->createMock(type: FlowTriggerMapper::class))->resolveFlow('object-uuid'));
 	}//end testAnIdThatIsNotAStoredFlowResolvesToNull()
 
 	/**
@@ -104,12 +104,12 @@ final class FlowLocatorResolveFlowTest extends TestCase {
 	 * @return void
 	 */
 	public function testAnEventWithNoWiredFlowListsNothing(): void {
-		$mapper = $this->createMock(FlowMapper::class);
+		$mapper = $this->createMock(type: FlowMapper::class);
 		$mapper->method('findByTrigger')->willReturn([]);
-		$trigger = $this->createMock(FlowTriggerMapper::class);
+		$trigger = $this->createMock(type: FlowTriggerMapper::class);
 		$trigger->method('flowUuidsSubscribedTo')->willReturn([]);
 		$trigger->method('representedFlowUuids')->willReturn([]);
 
-		$this->assertSame([], $this->locator($mapper, $trigger)->flowsForEvent('object.created', new RegisterSchemaRef(register: 'r', schema: 's')));
+		$this->assertSame(expected: [], actual: $this->locator(mapper: $mapper, trigger: $trigger)->flowsForEvent('object.created', new RegisterSchemaRef(register: 'r', schema: 's')));
 	}//end testAnEventWithNoWiredFlowListsNothing()
 }//end class

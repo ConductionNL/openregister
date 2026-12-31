@@ -85,6 +85,13 @@ class FlowDraftPinsTest extends TestCase {
 		(new FlowDraftPins())->normalise(pins: ['fetch' => ['blob' => str_repeat('x', FlowDraftPins::MAX_BYTES)]], nodes: self::NODES);
 	}
 
+	/**
+	 * The flow document a live run walks carries no pins, so the draft's pins never skip a step there.
+	 *
+	 * @spec openspec/specs/flow-pins/spec.md#scenario-a-live-run-never-reads-the-drafts-pins
+	 *
+	 * @return void
+	 */
 	public function testTheDocumentALiveRunWalksCarriesNoPins(): void {
 		$flow = new Flow();
 		$flow->setUuid('f1');

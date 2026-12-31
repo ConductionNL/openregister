@@ -109,7 +109,7 @@ class ObjectServiceSaveFindsOnceTest extends TestCase {
 		$this->stored = new ObjectEntity();
 		$this->stored->setUuid('3f2c1d7e-0b8a-4c1e-9f6d-2a5b7c9e1d40');
 
-		$objectMapper = $this->createMock(originalClassName: MagicMapperInterface::class);
+		$objectMapper = $this->createMock(type: MagicMapperInterface::class);
 		$objectMapper->method('find')->willReturnCallback(
 			function (): ObjectEntity {
 				$this->finds++;
@@ -121,7 +121,7 @@ class ObjectServiceSaveFindsOnceTest extends TestCase {
 			}
 		);
 		$this->setProperty(name: 'objectMapper', value: $objectMapper);
-		$this->setProperty(name: 'permissionHandler', value: $this->createMock(originalClassName: PermissionHandlerInterface::class));
+		$this->setProperty(name: 'permissionHandler', value: $this->createMock(type: PermissionHandlerInterface::class));
 		$schema = new Schema();
 		$schema->setSlug('notes');
 		$this->setProperty(name: 'currentSchema', value: $schema);

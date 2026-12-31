@@ -52,7 +52,6 @@ use Psr\Log\LoggerInterface;
 #[UsesClass(\OCA\OpenRegister\Service\Object\Permission\PermissionRuleServices::class)]
 #[UsesClass(\OCA\OpenRegister\Service\Object\Permission\PermissionScopeServices::class)]
 #[UsesClass(\OCA\OpenRegister\Service\Object\Permission\PermissionPartyServices::class)]
-#[UsesClass(\OCA\OpenRegister\Service\Object\PermissionHandler::class)]
 final class RemoteRecipientDenialBindingTest extends TestCase {
 
 	public function testThePortResolvesToThePermissionEvaluator(): void {
