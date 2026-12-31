@@ -2214,3 +2214,5 @@ pat-check cb as=clydebarcode-conduction expected=clydebarcode-conduction pat=pre
 2026-12-31T18:39:33Z cb-1 start pat-check cb as=clydebarcode-conduction expected=clydebarcode-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL config skill:yes reviewskill:yes
 2026-12-31T18:45:21Z cb-2 start pat-check cb as=clydebarcode-conduction expected=clydebarcode-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL config skill:yes reviewskill:yes
 2026-12-31T18:51:59Z cb-3 start pat-check cb as=clydebarcode-conduction expected=clydebarcode-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL config skill:yes reviewskill:yes
+- 2026-12-31T19:11:51Z cb-3 end ConductionNL/dossiq#10899 PR #11170 opened (auto-merge on); response-on-task branch d55fc14cb pushed; reviewed shillinq#5399 APPROVE
+- 2026-12-31T19:11:51Z cb-3 run-end 30m reason:story-done-next-taken stories:ConductionNL/dossiq#10899,ConductionNL/shillinq#5399
