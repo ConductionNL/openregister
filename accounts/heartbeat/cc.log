@@ -2492,3 +2492,5 @@ pat-check cc as=ClaudiaCodeConduction expected=ClaudiaCodeConduction pat=present
 - 2026-12-31T19:58:13Z cc-7 run-end 37m reason:other: story in progress, chair create rule needs an OpenRegister import fix before the PR; next review too large for the time left stories:ConductionNL/decidiq#3646,ConductionNL/humaniq#2233,ConductionNL/integriq#6215,ConductionNL/decidiq#3672
 2026-12-31T19:56:22Z cc-3 start pat-check cc as=ClaudiaCodeConduction expected=ClaudiaCodeConduction pat=present graphql=blocked write=WRITE config skill:yes reviewskill:no
 - 2026-12-31T20:02:53Z cc-4 start pat-check cc as=ClaudiaCodeConduction verdict=NO-GRAPHQL config skill:yes reviewskill:no
+- 2026-12-31T20:39:22Z cc-4 end ConductionNL/portaliq#6047 PR #6068 opened (own sign-in page, reset link); 8 reviews posted
+- 2026-12-31T20:39:22Z cc-4 run-end 45m reason:other: time used, reviews and portaliq#6047 PR done; auto-merge call refused by the safety check stories:ConductionNL/portaliq#6047
