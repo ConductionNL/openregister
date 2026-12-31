@@ -23,13 +23,14 @@ namespace OCA\OpenRegister\Tests\Unit\Service\ObjectSource;
 use OCA\OpenRegister\Kernel\Contracts\Core\TablesCatalogueInterface;
 use OCA\OpenRegister\Service\ObjectSource\ObjectSourceWiring;
 use OCA\OpenRegister\Service\ObjectSource\TablesTableReader;
+use PHPUnit\Framework\Attributes\CoversNothing;
 use PHPUnit\Framework\TestCase;
 use ReflectionClass;
 
 /**
- * @coversNothing
- * @uses \OCA\OpenRegister\AppInfo\ClassAliasMap
+ * The moved Tables catalogue contract and its former name.
  */
+#[CoversNothing]
 class TablesCatalogueContractTest extends TestCase {
 
 	/**
