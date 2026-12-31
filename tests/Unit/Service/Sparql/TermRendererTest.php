@@ -38,6 +38,8 @@ use PHPUnit\Framework\TestCase;
 #[CoversClass(\OCA\OpenRegister\Service\Sparql\TermRenderer::class)]
 #[CoversClass(\OCA\OpenRegister\Service\Sparql\RdfTerm::class)]
 #[CoversClass(\OCA\OpenRegister\Service\Sparql\PropertyShape::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\AppInfo\ClassAliasMap::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Service\Sparql\ObjectRef::class)]
 final class TermRendererTest extends TestCase {
 
 	/**
