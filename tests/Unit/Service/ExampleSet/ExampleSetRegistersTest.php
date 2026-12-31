@@ -38,11 +38,6 @@ use OCA\OpenRegister\Kernel\Contracts\Value\ObjectDeletion;
 #[UsesClass(\OCA\OpenRegister\Service\ShippedRegister::class)]
 #[UsesClass(\OCA\OpenRegister\AppInfo\ClassAliasMap::class)]
 #[UsesClass(\OCA\OpenRegister\Db\AuditRecording\AuditTrailRecorder::class)]
-#[UsesClass(\OCA\OpenRegister\Contract\ObjectSaveOptions::class)]
-#[UsesClass(\OCA\OpenRegister\Contract\ObjectSelection::class)]
-#[UsesClass(\OCA\OpenRegister\Contract\SaveActor::class)]
-#[UsesClass(\OCA\OpenRegister\Contract\SavePolicy::class)]
-#[UsesClass(\OCA\OpenRegister\Contract\SearchOptions::class)]
 #[UsesClass(\OCA\OpenRegister\Db\AuditTrail::class)]
 class ExampleSetRegistersTest extends TestCase {
 	/**
