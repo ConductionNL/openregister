@@ -42,9 +42,9 @@ class AdhocAggregationRunTest extends TestCase {
 
 		$run = new AdhocAggregationRun(table: $table, query: $query, resolvedQuery: $query);
 
-		$this->assertSame($table, $run->table);
-		$this->assertSame($register, $run->register);
-		$this->assertSame($schema, $run->schema);
+		$this->assertSame(expected: $table, actual: $run->table);
+		$this->assertSame(expected: $register, actual: $run->register);
+		$this->assertSame(expected: $schema, actual: $run->schema);
 	}//end testRegisterAndSchemaComeFromTheTable()
 
 	/**
@@ -59,11 +59,11 @@ class AdhocAggregationRunTest extends TestCase {
 
 		$run = new AdhocAggregationRun(table: $table, query: $query, resolvedQuery: $resolved);
 
-		$this->assertSame($query, $run->query);
-		$this->assertSame($resolved, $run->resolvedQuery);
-		$this->assertFalse($run->bypassRbac);
+		$this->assertSame(expected: $query, actual: $run->query);
+		$this->assertSame(expected: $resolved, actual: $run->resolvedQuery);
+		$this->assertFalse(condition: $run->bypassRbac);
 
 		$system = new AdhocAggregationRun(table: $table, query: $query, resolvedQuery: $resolved, bypassRbac: true);
-		$this->assertTrue($system->bypassRbac);
+		$this->assertTrue(condition: $system->bypassRbac);
 	}//end testQueriesStayApartAndBypassIsOffByDefault()
 }//end class

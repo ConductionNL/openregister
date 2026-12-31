@@ -50,6 +50,7 @@ use OCA\OpenRegister\Service\Object\Collaborators\ObjectWriteServices;
 use OCA\OpenRegister\Service\Organisation\OrganisationPlatformServices;
 use OCA\OpenRegister\Service\Organisation\OrganisationUserServices;
 use OCA\OpenRegister\Service\SchemaImport\DialectDetector;
+use OCA\OpenRegister\Service\SchemaImport\Fetch\SchemaFetchBinding;
 use OCA\OpenRegister\Service\SchemaImport\Objecttypen\ObjecttypenImporter;
 use OCA\OpenRegister\Service\SchemaImport\SchemaImportService;
 use OCA\OpenRegister\Service\SchemaImport\ThreeWayMerge;
@@ -65,6 +66,7 @@ use LogicException;
  *
  * @SuppressWarnings(PHPMD.CouplingBetweenObjects) A registrar names every service it wires.
  * @SuppressWarnings(PHPMD.ExcessiveMethodLength)  Factory closures list every constructor argument.
+ * @SuppressWarnings(PHPMD.StaticAccess)           register() hands each area to its own static registrar.
  */
 final class ServiceRegistrar {
 
@@ -85,6 +87,7 @@ final class ServiceRegistrar {
 		self::registerUserAndOrganisation(context: $context);
 		self::registerObjectServices(context: $context);
 		SchemaServiceRegistrar::register(context: $context);
+		SchemaFetchBinding::register(context: $context);
 		DeferredFileAccessRegistrar::register(context: $context);
 	}//end register()
 

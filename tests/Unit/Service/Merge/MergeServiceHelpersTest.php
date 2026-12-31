@@ -50,7 +50,6 @@ use RuntimeException;
 #[UsesClass(\OCA\OpenRegister\Db\AuditTrail\ObjectAuditEvent::class)]
 #[UsesClass(\OCA\OpenRegister\Db\AuditTrail\ObjectAuditEventOptions::class)]
 #[UsesClass(\OCA\OpenRegister\Db\AuditTrail\NamedActor::class)]
-#[UsesClass(\OCA\OpenRegister\Contract\ObjectFindOptions::class)]
 #[UsesClass(\OCA\OpenRegister\Service\SchemaProperty::class)]
 #[UsesClass(\OCA\OpenRegister\Service\PropertyAccessRequest::class)]
 #[UsesClass(\OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindOptions::class)]

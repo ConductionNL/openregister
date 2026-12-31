@@ -102,7 +102,7 @@ class RecordCategoryWrite {
 	 * @throws Throwable When storing the record fails for another reason.
 	 */
 	private function recategorise(ObjectEntity $object, Schema $schema, array $change, ClassificationOverride $override): RecordCategoryAnswer {
-		$previous = ($object->getObject() ?? []);
+		$previous = $object->getObject();
 		$object->setObject(array_merge($previous, [$change['property'] => $change['category']]));
 		$stamped = $this->stamp(update: new RecordUpdate(object: $object, schema: $schema, previousData: $previous));
 		if ($stamped instanceof RecordCategoryAnswer) {

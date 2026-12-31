@@ -72,17 +72,29 @@ class ReferencedSchemas {
 		[$located, $other] = self::partition(references: (array) $draft['references']);
 		$placed = (new ReferencePlacement())->place(references: $other, plan: $this->decided(request: $request));
 		if ($located === []) {
-			return $placed + ['schemas' => [], 'warnings' => []];
+			return $placed + ['schemas' => [], 'warnings' => [], 'allOf' => [], 'inherited' => []];
 		}
 
 		$run = $this->batch->around(references: $located, run: $this->run(request: $request, draft: $draft));
-		return [
+		return $this->planned(run: $run, placed: $placed);
+	}//end plan()
+
+	/**
+	 * The plan the batch run and the placed references add up to.
+	 *
+	 * @param BatchRun             $run    The finished batch run.
+	 * @param array<string, mixed> $placed The placed relation properties and skipped references.
+	 *
+	 * @return array<string, array<mixed>> properties, schemas, skipped, warnings, allOf and inherited.
+	 */
+	private function planned(BatchRun $run, array $placed): array {
+		$counts = ['allOf' => $run->parents, 'inherited' => $run->inherited, 'warnings' => $run->warnings];
+		return $counts + [
 			'properties' => array_merge($placed['properties'], $run->root),
 			'schemas' => $this->guarded(schemas: $run->schemas),
 			'skipped' => $placed['skipped'],
-			'warnings' => $run->warnings,
 		];
-	}//end plan()
+	}//end planned()
 
 	/**
 	 * The decided reference plan of the request.

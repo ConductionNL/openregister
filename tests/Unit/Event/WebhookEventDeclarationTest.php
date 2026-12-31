@@ -53,10 +53,10 @@ final class WebhookEventDeclarationTest extends TestCase {
 	public function testThePayloadMethodDefaultsToGetPayload(): void {
 		$declaration = self::declaration();
 
-		self::assertSame('getPayload', $declaration->payload());
+		self::assertSame(expected: 'getPayload', actual: $declaration->payload());
 		self::assertSame(
-			['OCA\\Some\\Event', 'Things', 'Signed', 'A thing was signed'],
-			[$declaration->event, $declaration->entry->category, $declaration->entry->label->name, $declaration->entry->label->description]
+			expected: ['OCA\\Some\\Event', 'Things', 'Signed', 'A thing was signed'],
+			actual: [$declaration->event, $declaration->entry->category, $declaration->entry->label->name, $declaration->entry->label->description]
 		);
 	}//end testThePayloadMethodDefaultsToGetPayload()
 
@@ -69,8 +69,8 @@ final class WebhookEventDeclarationTest extends TestCase {
 		$declaration = self::declaration();
 		$other       = $declaration->withPayload(payload: 'toArray');
 
-		self::assertSame('toArray', $other->payload());
-		self::assertSame('getPayload', $declaration->payload());
-		self::assertSame($declaration->entry, $other->entry);
+		self::assertSame(expected: 'toArray', actual: $other->payload());
+		self::assertSame(expected: 'getPayload', actual: $declaration->payload());
+		self::assertSame(expected: $declaration->entry, actual: $other->entry);
 	}//end testWithPayloadChangesOnlyACopy()
 }//end class

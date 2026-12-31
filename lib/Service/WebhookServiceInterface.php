@@ -47,6 +47,8 @@ interface WebhookServiceInterface {
 	 * @return void
 	 *
 	 * @throws InvalidArgumentException When no event name or payload is given.
+	 *
+	 * @spec openspec/specs/webhook-payload-mapping/spec.md#requirement-request-interception-must-support-pre-event-webhooks
 	 */
 	public function dispatchEvent(
 		string|Event|null $eventName = null,
@@ -61,6 +63,8 @@ interface WebhookServiceInterface {
 	 * @param string $eventName Event class name.
 	 *
 	 * @return bool True when at least one webhook is subscribed.
+	 *
+	 * @spec openspec/specs/event-driven-architecture/spec.md#requirement-trigger-flow-and-rule-resolution-must-filter-at-query-time
 	 */
 	public function hasWebhooksFor(string $eventName): bool;
 
@@ -70,6 +74,8 @@ interface WebhookServiceInterface {
 	 * @param WebhookDelivery $delivery The webhook, event, attempt number and optional timeout cap.
 	 *
 	 * @return bool Success status.
+	 *
+	 * @spec openspec/specs/webhook-payload-mapping/spec.md
 	 */
 	public function deliverWebhook(WebhookDelivery $delivery): bool;
 
@@ -80,6 +86,8 @@ interface WebhookServiceInterface {
 	 * @param WebhookEvent $event   The event name and payload.
 	 *
 	 * @return array{payload: array, mapped: bool}
+	 *
+	 * @spec openspec/specs/webhook-payload-mapping/spec.md
 	 */
 	public function previewPayload(Webhook $webhook, WebhookEvent $event): array;
 
@@ -90,6 +98,8 @@ interface WebhookServiceInterface {
 	 * @param string   $eventType The event type (e.g., 'object.creating').
 	 *
 	 * @return array Modified request data or original request data.
+	 *
+	 * @spec openspec/specs/webhook-payload-mapping/spec.md#requirement-request-interception-must-support-pre-event-webhooks
 	 */
 	public function interceptRequest(IRequest $request, string $eventType): array;
 }//end interface

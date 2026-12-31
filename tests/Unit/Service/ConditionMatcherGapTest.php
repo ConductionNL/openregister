@@ -7,6 +7,8 @@ namespace OCA\OpenRegister\Tests\Unit\Service;
 use OCA\OpenRegister\Service\ConditionMatcher;
 use OCA\OpenRegister\Service\ConditionUserResolvers;
 use OCA\OpenRegister\Service\OperatorEvaluator;
+use OCA\OpenRegister\Tests\Support\Doubles\ActiveOrganisationSource;
+use OCA\OpenRegister\Tests\Support\Doubles\HasUuid;
 use OCP\IUserSession;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
@@ -42,14 +44,10 @@ class ConditionMatcherGapTest extends TestCase {
 	 */
 	public function testOrganisationVariableResolvesViaService(): void {
 		// Create a mock organisation object
-		$orgMock = $this->getMockBuilder(\stdClass::class)
-			->addMethods(['getUuid'])
-			->getMock();
+		$orgMock = $this->createMock(HasUuid::class);
 		$orgMock->method('getUuid')->willReturn('org-uuid-123');
 
-		$orgServiceMock = $this->getMockBuilder(\stdClass::class)
-			->addMethods(['getActiveOrganisation'])
-			->getMock();
+		$orgServiceMock = $this->createMock(ActiveOrganisationSource::class);
 		$orgServiceMock->method('getActiveOrganisation')->willReturn($orgMock);
 
 		$this->container->method('get')
@@ -72,14 +70,10 @@ class ConditionMatcherGapTest extends TestCase {
 	 * Test $activeOrganisation variable (alias for $organisation).
 	 */
 	public function testActiveOrganisationVariableAlias(): void {
-		$orgMock = $this->getMockBuilder(\stdClass::class)
-			->addMethods(['getUuid'])
-			->getMock();
+		$orgMock = $this->createMock(HasUuid::class);
 		$orgMock->method('getUuid')->willReturn('org-uuid-456');
 
-		$orgServiceMock = $this->getMockBuilder(\stdClass::class)
-			->addMethods(['getActiveOrganisation'])
-			->getMock();
+		$orgServiceMock = $this->createMock(ActiveOrganisationSource::class);
 		$orgServiceMock->method('getActiveOrganisation')->willReturn($orgMock);
 
 		$this->container->method('get')
@@ -97,9 +91,7 @@ class ConditionMatcherGapTest extends TestCase {
 	 * Test $organisation when service returns null (covers null branch).
 	 */
 	public function testOrganisationVariableReturnsNullWhenNoActiveOrg(): void {
-		$orgServiceMock = $this->getMockBuilder(\stdClass::class)
-			->addMethods(['getActiveOrganisation'])
-			->getMock();
+		$orgServiceMock = $this->createMock(ActiveOrganisationSource::class);
 		$orgServiceMock->method('getActiveOrganisation')->willReturn(null);
 
 		$this->container->method('get')

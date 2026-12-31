@@ -66,8 +66,6 @@ use RuntimeException;
 #[UsesClass(\OCA\OpenRegister\Db\ObjectEntity::class)]
 #[UsesClass(\OCA\OpenRegister\Kernel\Contracts\ListQuery::class)]
 #[UsesClass(\OCA\OpenRegister\Kernel\Contracts\KeywordChunkSearch::class)]
-#[UsesClass(\OCA\OpenRegister\Contract\ObjectSelection::class)]
-#[UsesClass(\OCA\OpenRegister\Contract\SearchOptions::class)]
 #[UsesClass(\OCA\OpenRegister\Search\SearchProviderIdentities::class)]
 #[UsesClass(\OCA\OpenRegister\Search\SearchScopeTargets::class)]
 #[UsesClass(\OCA\OpenRegister\Db\Register::class)]

@@ -150,6 +150,8 @@ class WebhookMappingPreviewTest extends TestCase {
 
 	/**
 	 * The preview of a mapped webhook is the mapped payload, as the delivery builds it.
+	 *
+	 * @spec openspec/specs/webhook-payload-mapping/spec.md#scenario-an-administrator-shapes-the-payload
 	 */
 	public function testThePreviewIsWhatTheDeliverySends(): void {
 		$this->request->method('getParams')->willReturn(

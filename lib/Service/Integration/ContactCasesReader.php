@@ -81,7 +81,10 @@ class ContactCasesReader {
 
 		return $this->resolver->panelFor(
 			links: $links,
-			resolve: fn (string $register, string $schema, string $uuid): ?array => $this->read(uuid: $uuid, linked: ['register' => $register, 'schema' => $schema])
+			resolve: fn (string $register, string $schema, string $uuid): ?array => $this->read(
+				uuid: $uuid,
+				linked: ['register' => $register, 'schema' => $schema]
+			)
 		);
 	}//end forContact()
 

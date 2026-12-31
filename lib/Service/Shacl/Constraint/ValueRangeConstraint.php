@@ -25,7 +25,6 @@ declare(strict_types=1);
 namespace OCA\OpenRegister\Service\Shacl\Constraint;
 
 
-use EasyRdf\Graph;
 use EasyRdf\Literal;
 use EasyRdf\Resource;
 use DateTimeImmutable;
@@ -106,9 +105,7 @@ final class ValueRangeConstraint implements ConstraintComponent {
 	/**
 	 * {@inheritDoc}
 	 *
-	 * @param Graph                                            $data       The data graph.
-	 * @param Resource|Literal                                 $focus      The focus node.
-	 * @param array<int, Resource|Literal>                     $values     The value nodes.
+	 * @param ConstraintInput                                  $input      The data graph, the focus node and its value nodes.
 	 * @param array<string, array<int, array<string, string>>> $parameters The parameter values.
 	 *
 	 * @return array<int, Resource|Literal|null>
@@ -116,13 +113,13 @@ final class ValueRangeConstraint implements ConstraintComponent {
 	 * @spec openspec/changes/shacl-validation/specs/shacl-validation/spec.md
 	 */
 	#[\Override]
-	public function validate(Graph $data, Resource|Literal $focus, array $values, array $parameters): array {
+	public function validate(ConstraintInput $input, array $parameters): array {
 		$bound   = ($parameters[$this->parameters()[0]][0] ?? []);
 		$passing = self::PASSING[$this->parameter];
 
 		return array_values(
 			array_filter(
-				$values,
+				$input->values(),
 				fn (Resource|Literal $value): bool => in_array($this->compare(value: $value, bound: $bound), $passing, true) === false
 			)
 		);
@@ -137,30 +134,31 @@ final class ValueRangeConstraint implements ConstraintComponent {
 	 * @return int|null
 	 */
 	private function compare(Resource|Literal $value, array $bound): ?int {
-		if ($value instanceof Resource || ($bound['type'] ?? '') !== 'literal') {
-			return null;
-		}
-
-		$term = $value->toRdfPhp();
-		$kind = $this->sharedKind(term: $term, bound: $bound);
+		$kind = $this->sharedKind(value: $value, bound: $bound);
 		if ($kind === null) {
 			return null;
 		}
 
-		return $this->compareAs(kind: $kind, value: (string)$term['value'], bound: (string)$bound['value']);
+		return $this->compareAs(kind: $kind, pair: [(string)$value->toRdfPhp()['value'], (string)$bound['value']]);
 	}//end compare()
 
 	/**
-	 * The comparison kind a value term and the bound share, or null when they do not share one.
+	 * The kind a literal value and the bound share, or null when they are not comparable.
 	 *
-	 * @param array<string, mixed>  $term  The value as an RDF/PHP term.
-	 * @param array<string, string> $bound The bound as an RDF/PHP term.
+	 * @param Resource|Literal     $value The value node.
+	 * @param array<string, mixed> $bound The bound as an RDF/PHP term.
 	 *
-	 * @return string|null
+	 * @return string|null `number`, `date`, `dateTime`, `time`, another ordered kind, or null.
+	 *
+	 * @spec openspec/changes/shacl-validation/specs/shacl-validation/spec.md
 	 */
-	private function sharedKind(array $term, array $bound): ?string {
-		$kind = $this->kindOf(datatype: ($term['datatype'] ?? self::XSD.'string'));
-		if ($kind === null || $kind !== $this->kindOf(datatype: ($bound['datatype'] ?? self::XSD.'string'))) {
+	private function sharedKind(Resource|Literal $value, array $bound): ?string {
+		if ($value instanceof Resource || ($bound['type'] ?? '') !== 'literal') {
+			return null;
+		}
+
+		$kind = $this->kindOf(datatype: ($value->toRdfPhp()['datatype'] ?? self::XSD.'string'));
+		if ($kind !== $this->kindOf(datatype: ($bound['datatype'] ?? self::XSD.'string'))) {
 			return null;
 		}
 
@@ -168,24 +166,25 @@ final class ValueRangeConstraint implements ConstraintComponent {
 	}//end sharedKind()
 
 	/**
-	 * Compare two lexical forms of one kind: -1, 0, 1, or null when they do not compare.
+	 * Compare two lexical forms of one kind.
 	 *
-	 * @param string $kind  The shared kind: number, date, dateTime, time or string.
-	 * @param string $value The value's lexical form.
-	 * @param string $bound The bound's lexical form.
+	 * @param string                      $kind The shared kind.
+	 * @param array{0: string, 1: string} $pair The value's and the bound's lexical forms.
 	 *
-	 * @return int|null
+	 * @return int|null -1, 0 or 1, or null when they cannot be compared.
+	 *
+	 * @spec openspec/changes/shacl-validation/specs/shacl-validation/spec.md
 	 */
-	private function compareAs(string $kind, string $value, string $bound): ?int {
+	private function compareAs(string $kind, array $pair): ?int {
 		if ($kind === 'number') {
-			return $this->compareNumbers(value: $value, bound: $bound);
+			return $this->compareNumbers(value: $pair[0], bound: $pair[1]);
 		}
 
 		if (in_array($kind, ['date', 'dateTime', 'time'], true) === true) {
-			return $this->compareTemporal(value: $value, bound: $bound, kind: $kind);
+			return $this->compareTemporal(pair: $pair, kind: $kind);
 		}
 
-		return (strcmp($value, $bound) <=> 0);
+		return (strcmp($pair[0], $pair[1]) <=> 0);
 	}//end compareAs()
 
 	/**
@@ -210,37 +209,64 @@ final class ValueRangeConstraint implements ConstraintComponent {
 	}//end compareNumbers()
 
 	/**
-	 * Compare two dates, times or dateTimes on the timeline. A value with a
-	 * timezone and one without do not compare (XSD leaves the order open), so
-	 * they give null.
+	 * Compare two dates, date-times or times; a zoned and an unzoned form are not comparable.
 	 *
-	 * @param string $value The value's lexical form.
-	 * @param string $bound The bound's lexical form.
-	 * @param string $kind  date, dateTime or time.
+	 * @param array{0: string, 1: string} $pair The value's and the bound's lexical forms.
+	 * @param string                      $kind `date`, `dateTime` or `time`.
 	 *
-	 * @return int|null
+	 * @return int|null -1, 0 or 1, or null when they cannot be compared.
+	 *
+	 * @spec openspec/changes/shacl-validation/specs/shacl-validation/spec.md
 	 */
-	private function compareTemporal(string $value, string $bound, string $kind): ?int {
-		$zone = '/(Z|[+-]\d{2}:\d{2})$/';
-		if ((preg_match($zone, $value) === 1) !== (preg_match($zone, $bound) === 1)) {
+	private function compareTemporal(array $pair, string $kind): ?int {
+		if (self::zoned(lexical: $pair[0]) !== self::zoned(lexical: $pair[1])) {
 			return null;
 		}
 
+		$left  = self::instant(lexical: $pair[0], kind: $kind);
+		$right = self::instant(lexical: $pair[1], kind: $kind);
+		if ($left === null || $right === null) {
+			return null;
+		}
+
+		return ($left <=> $right);
+	}//end compareTemporal()
+
+	/**
+	 * Whether a temporal lexical form carries a time zone.
+	 *
+	 * @param string $lexical The lexical form.
+	 *
+	 * @return bool
+	 *
+	 * @spec openspec/changes/shacl-validation/specs/shacl-validation/spec.md
+	 */
+	private static function zoned(string $lexical): bool {
+		return preg_match('/(Z|[+-]\d{2}:\d{2})$/', $lexical) === 1;
+	}//end zoned()
+
+	/**
+	 * A temporal lexical form as an instant, read in UTC; a time is placed on a fixed day.
+	 *
+	 * @param string $lexical The lexical form.
+	 * @param string $kind    `date`, `dateTime` or `time`.
+	 *
+	 * @return DateTimeImmutable|null Null when the form does not parse.
+	 *
+	 * @spec openspec/changes/shacl-validation/specs/shacl-validation/spec.md
+	 */
+	private static function instant(string $lexical, string $kind): ?DateTimeImmutable {
 		$prefix = '';
 		if ($kind === 'time') {
 			$prefix = '1972-12-31T';
 		}
 
 		try {
-			$utc   = new DateTimeZone('UTC');
-			$left  = new DateTimeImmutable($prefix.$value, $utc);
-			$right = new DateTimeImmutable($prefix.$bound, $utc);
+			return new DateTimeImmutable($prefix.$lexical, new DateTimeZone('UTC'));
 		} catch (Exception) {
 			return null;
 		}
-
-		return ($left <=> $right);
-	}//end compareTemporal()
+	}//end instant()
 
 	/**
 	 * What a datatype compares as: "number", the ordered type's local name, or null.

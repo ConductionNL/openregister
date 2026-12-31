@@ -446,6 +446,11 @@
 			"eager": false,
 			"service": true
 		},
+		"OCA\\OpenRegister\\Controller\\Support\\TrimmedRequestParam": {
+			"class": "OCA\\OpenRegister\\Kernel\\Contracts\\Core\\TrimmedRequestParam",
+			"eager": false,
+			"service": true
+		},
 		"OCA\\OpenRegister\\Controller\\TimelineAdminController": {
 			"class": "OCA\\OpenRegister\\Notifications\\Controller\\TimelineAdminController",
 			"eager": false,
@@ -1861,6 +1866,16 @@
 			"eager": false,
 			"service": true
 		},
+		"OCA\\OpenRegister\\Db\\Verwerkingsactiviteit": {
+			"class": "OCA\\OpenRegister\\Db\\ProcessingActivity",
+			"eager": true,
+			"service": true
+		},
+		"OCA\\OpenRegister\\Db\\VerwerkingsactiviteitMapper": {
+			"class": "OCA\\OpenRegister\\Db\\ProcessingActivityMapper",
+			"eager": true,
+			"service": true
+		},
 		"OCA\\OpenRegister\\Service\\Operations\\JobRunStart": {
 			"class": "OCA\\OpenRegister\\Kernel\\Contracts\\JobRunStart",
 			"eager": false,
@@ -1948,6 +1963,21 @@
 		},
 		"OCA\\OpenRegister\\Service\\Integration\\Providers\\OutboundMessage": {
 			"class": "OCA\\OpenRegister\\Kernel\\Contracts\\Notifications\\OutboundMessage",
+			"eager": false,
+			"service": true
+		},
+		"OCA\\OpenRegister\\Service\\PropertyRbacHandlerInterface": {
+			"class": "OCA\\OpenRegister\\Kernel\\Contracts\\Core\\PropertyRbacHandlerInterface",
+			"eager": false,
+			"service": true
+		},
+		"OCA\\OpenRegister\\Service\\Integration\\LeafRegistryInterface": {
+			"class": "OCA\\OpenRegister\\Kernel\\Contracts\\Integrations\\LeafRegistryInterface",
+			"eager": false,
+			"service": true
+		},
+		"OCA\\OpenRegister\\Service\\Integration\\IntegrationCatalogueInterface": {
+			"class": "OCA\\OpenRegister\\Kernel\\Contracts\\Integrations\\IntegrationCatalogueInterface",
 			"eager": false,
 			"service": true
 		}

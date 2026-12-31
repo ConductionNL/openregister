@@ -53,6 +53,7 @@ use Psr\Log\LoggerInterface;
 #[UsesClass(\OCA\OpenRegister\Service\Credential\CredentialSecretReader::class)]
 #[UsesClass(\OCA\OpenRegister\Service\Credential\CredentialShareAdmission::class)]
 #[UsesClass(\OCA\OpenRegister\Service\Credential\CredentialSources::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Credential\AdmittedCredential::class)]
 #[UsesClass(\OCA\OpenRegister\Service\Credential\InjectableSecretRead::class)]
 #[UsesClass(\OCA\OpenRegister\Service\Credential\InjectableSecretRequest::class)]
 #[UsesClass(\OCA\OpenRegister\Service\Credential\InjectableSecretWrites::class)]

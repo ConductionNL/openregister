@@ -34,27 +34,27 @@ class OasMetaChecksTest extends TestCase {
 	}//end document()
 
 	public function testTheBuiltValidatorRunsTheGivenMetaSchemaValidator(): void {
-		$validator = $this->createMock(OasRequestValidator::class);
+		$validator = $this->createMock(type: OasRequestValidator::class);
 		$validator->expects($this->once())->method('validate')->willThrowException(new RuntimeException('meta check ran'));
 
 		$oas   = $this->document();
 		$error = (new OasMetaChecks(validator: $validator))->integrityValidator()->validate(oas: $oas, report: new OasValidationReport());
 
-		$this->assertSame('meta check ran', $error);
+		$this->assertSame(expected: 'meta check ran', actual: $error);
 	}//end testTheBuiltValidatorRunsTheGivenMetaSchemaValidator()
 
 	public function testWithoutAValidatorTheMetaSchemaCheckIsSkipped(): void {
 		$checks = new OasMetaChecks();
 		$oas    = $this->document();
 
-		$this->assertNull($checks->validator);
-		$this->assertNull($checks->verdicts);
-		$this->assertNull($checks->integrityValidator()->validate(oas: $oas, report: new OasValidationReport()));
+		$this->assertNull(actual: $checks->validator);
+		$this->assertNull(actual: $checks->verdicts);
+		$this->assertNull(actual: $checks->integrityValidator()->validate(oas: $oas, report: new OasValidationReport()));
 	}//end testWithoutAValidatorTheMetaSchemaCheckIsSkipped()
 
 	public function testEachCallBuildsItsOwnValidator(): void {
 		$checks = new OasMetaChecks();
 
-		$this->assertNotSame($checks->integrityValidator(), $checks->integrityValidator());
+		$this->assertNotSame(expected: $checks->integrityValidator(), actual: $checks->integrityValidator());
 	}//end testEachCallBuildsItsOwnValidator()
 }//end class

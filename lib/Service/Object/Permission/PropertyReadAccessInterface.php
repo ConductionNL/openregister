@@ -27,7 +27,7 @@ use OCA\OpenRegister\Service\SchemaProperty;
 /**
  * Whether a property may be read: one property for one request, any property of a schema, the readable part of an object, and value summaries.
  *
- * A role of {@see \OCA\OpenRegister\Service\PropertyRbacHandlerInterface}, which extends it.
+ * A role of {@see \OCA\OpenRegister\Kernel\Contracts\Core\PropertyRbacHandlerInterface}, which extends it.
  */
 interface PropertyReadAccessInterface {
 

@@ -96,9 +96,9 @@ class RelinkRegisterSchemasCommand extends Command {
 	/**
 	 * Apply the repairs when `--write` is given; otherwise say it was a dry run.
 	 *
-	 * @param InputInterface       $input  The console input.
-	 * @param OutputInterface      $output The console output.
-	 * @param array<string, mixed> $report The inspection report.
+	 * @param InputInterface                   $input  The console input.
+	 * @param OutputInterface                  $output The console output.
+	 * @param array<int, array<string, mixed>> $report The inspection report.
 	 *
 	 * @return void
 	 */

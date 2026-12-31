@@ -39,6 +39,9 @@ declare(strict_types=1);
 
 namespace OCA\OpenRegister\Db;
 
+use OCA\OpenRegister\Exception\ConditionGroupException;
+use OCA\OpenRegister\Exception\EncryptedFieldFilterException;
+use OCA\OpenRegister\Service\Calculation\Query\UntranslatableCalculationException;
 use OCA\OpenRegister\Service\Schemas\SchemaRefInRegister;
 use OCA\OpenRegister\Db\MagicMapper\MagicColumnDriftRetry;
 use OCA\OpenRegister\Db\MagicMapper\DeletedFilter;
@@ -115,6 +118,7 @@ use OCA\OpenRegister\Db\MagicMapper\MagicNumberColumnSizes;
 use OCA\OpenRegister\Db\MagicMapper\MagicOrganizationHandler;
 use OCA\OpenRegister\Db\MagicMapper\Plan\InvalidPlan;
 use OCA\OpenRegister\Db\MagicMapper\Plan\MagicQueryPlan;
+use OCA\OpenRegister\Db\MagicMapper\Plan\QueryTooComplex;
 use OCA\OpenRegister\Db\MagicMapper\Plan\Scan;
 use OCA\OpenRegister\Db\MagicMapper\Plan\ScanTarget;
 use OCA\OpenRegister\Db\MagicMapper\PlanExecutor;
@@ -127,6 +131,7 @@ use OCA\OpenRegister\Db\MagicMapper\ScanListLenses;
 use OCA\OpenRegister\Db\MagicMapper\ScanRules;
 use OCA\OpenRegister\Db\MagicMapper\ScanSource;
 use OCA\OpenRegister\Db\MagicMapper\ScanTable;
+use OCA\OpenRegister\Db\MagicMapper\ScanUnpivot;
 use OCA\OpenRegister\Db\MagicMapper\OrganisationScopeMembership;
 use OCA\OpenRegister\Db\MagicMapper\MagicRbacHandler;
 use OCA\OpenRegister\Db\MagicMapper\MagicRbacSettings;
@@ -223,7 +228,7 @@ use OCP\IGroupManager;
 use OCP\IUserManager;
 use OCP\IUserSession;
 use OCA\OpenRegister\Service\Object\SaveObject\ObjectSlugTargetInterface;
-use OCA\OpenRegister\Service\PropertyRbacHandlerInterface;
+use OCA\OpenRegister\Kernel\Contracts\Core\PropertyRbacHandlerInterface;
 use OCA\OpenRegister\Service\Rbac\RbacRuleChecks;
 use Psr\Container\ContainerInterface;
 use Psr\Log\LoggerInterface;
@@ -1632,7 +1637,8 @@ class MagicMapper extends AbstractObjectMapper implements
 	 *
 	 * @return list<array<string, mixed>>|null The rows, or null when the plan cannot run as one statement.
 	 *
-	 * @throws InvalidPlan When the plan names something the composer refuses.
+	 * @throws InvalidPlan     When the plan names something the composer refuses.
+	 * @throws QueryTooComplex When an unpivot scan passes the plan's column cap.
 	 *
 	 * @spec openspec/changes/sparql-endpoint/tasks.md#task-C.1
 	 */
@@ -1640,10 +1646,13 @@ class MagicMapper extends AbstractObjectMapper implements
 		$platform = (string) $this->db->getDatabaseProvider();
 		$resolver = $this->planResolver(platform: $platform);
 		$lenses   = new ScanListLenses(healer: $this->getMetadataColumnHealer(), owner: $this->userSession->getUser()?->getUID());
+		$columns  = $this->planColumns();
+		$dialect  = new ScanTable(name: '', platform: $platform);
+		$unpivot  = new ScanUnpivot(columns: $columns, dialect: $dialect);
 		$executor = new PlanExecutor(
 			resolve: static fn (Scan $scan): ?ResolvedScan => $resolver->resolve(scan: $scan),
-			compiler: new ScanCompiler(rules: new ScanRules(lenses: $lenses), columns: $this->planColumns()),
-			dialect: new ScanTable(name: '', platform: $platform),
+			compiler: new ScanCompiler(rules: new ScanRules(lenses: $lenses), columns: $columns, unpivot: $unpivot),
+			dialect: $dialect,
 			run: fn (string $sql, array $bindings): array => $this->db->executeQuery($sql, $bindings)->fetchAll()
 		);
 
@@ -1967,7 +1976,7 @@ class MagicMapper extends AbstractObjectMapper implements
 
 		try {
 			return $this->countMatching(query: $query, target: $target);
-		} catch (\OCA\OpenRegister\Exception\EncryptedFieldFilterException | \OCA\OpenRegister\Exception\ConditionGroupException $e) {
+		} catch (EncryptedFieldFilterException | ConditionGroupException | UntranslatableCalculationException $e) {
 			// Fail loud (design intent): never degrade a filter on an encrypted
 			// property, or a refused `_where` tree, to a silent count of 0.
 			throw $e;
@@ -2543,7 +2552,11 @@ class MagicMapper extends AbstractObjectMapper implements
 	private function pairParts(array $pair): ?array {
 		['register' => $register, 'schema' => $schema] = ($pair + ['register' => null, 'schema' => null]);
 
-		return ($register !== null && $schema !== null) ? [$register, $schema] : null;
+		if ($register !== null && $schema !== null) {
+			return [$register, $schema];
+		}
+
+		return null;
 	}//end pairParts()
 
 	/**
@@ -4579,7 +4592,7 @@ class MagicMapper extends AbstractObjectMapper implements
 	 */
 	private function createTableIndexes(string $tableName, Schema $schema): void {
 		$run = new MagicTableIndexRun(tableName: $tableName, fullTableName: $this->getFullTableName(tableName: $tableName));
-		$indexer = new MagicTableIndexer(new MagicPostgresIndexes(
+		$indexer = new MagicTableIndexer(postgres: new MagicPostgresIndexes(
 			db: $this->db,
 			logger: $this->logger,
 			trgm: $this->trgmProbe(),
@@ -4605,7 +4618,7 @@ class MagicMapper extends AbstractObjectMapper implements
 	private function createNewTableIndexes(string $tableName, Schema $schema): void {
 		$run = new MagicTableIndexRun(tableName: $tableName, fullTableName: $this->getFullTableName(tableName: $tableName));
 		$run->indexesAtOnce = ($this->db->getDatabasePlatform() instanceof MariaDBPlatform);
-		$indexer = new MagicTableIndexer(new MagicPostgresIndexes(
+		$indexer = new MagicTableIndexer(postgres: new MagicPostgresIndexes(
 			db: $this->db,
 			logger: $this->logger,
 			trgm: $this->trgmProbe(),
@@ -4699,7 +4712,11 @@ class MagicMapper extends AbstractObjectMapper implements
 	private function rowUuid(MagicRowWrite $write): mixed {
 		$existingUuid = ($write->row[self::METADATA_PREFIX . 'uuid'] ?? $this->uuidInObject(objectData: $write->objectData));
 
-		return (empty($existingUuid) === false) ? $existingUuid : Uuid::v4()->toRfc4122();
+		if (empty($existingUuid) === false) {
+			return $existingUuid;
+		}
+
+		return Uuid::v4()->toRfc4122();
 	}//end rowUuid()
 
 	/**
@@ -5930,7 +5947,7 @@ class MagicMapper extends AbstractObjectMapper implements
 		$isPostgres = stripos($this->db->getDatabasePlatform()::class, 'PostgreSQL') !== false;
 		$existing   = (new MagicTableIndexCatalogue(db: $this->db))->names(fullTableName: $run->fullTableName, isPostgres: $isPostgres);
 
-		$indexer    = new MagicTableIndexer(new MagicPostgresIndexes(db: $this->db, logger: $this->logger, trgm: $this->trgmProbe()));
+		$indexer    = new MagicTableIndexer(postgres: new MagicPostgresIndexes(db: $this->db, logger: $this->logger, trgm: $this->trgmProbe()));
 
 		return $indexer->describe(run: $run, schema: $schema, existing: $existing);
 	}//end tableIndexes()
@@ -5981,7 +5998,7 @@ class MagicMapper extends AbstractObjectMapper implements
 	 */
 	private function dropUnaskedIndexes(string $tableName, Schema $schema): void {
 		$run     = new MagicTableIndexRun(tableName: $tableName, fullTableName: $this->getFullTableName(tableName: $tableName));
-		$indexer = new MagicTableIndexer(new MagicPostgresIndexes(db: $this->db, logger: $this->logger, trgm: $this->trgmProbe()));
+		$indexer = new MagicTableIndexer(postgres: new MagicPostgresIndexes(db: $this->db, logger: $this->logger, trgm: $this->trgmProbe()));
 		$isPostgres = stripos($this->db->getDatabasePlatform()::class, 'PostgreSQL') !== false;
 		try {
 			$existing = (new MagicTableIndexCatalogue(db: $this->db))->names(fullTableName: $run->fullTableName, isPostgres: $isPostgres);
@@ -7466,7 +7483,11 @@ class MagicMapper extends AbstractObjectMapper implements
 	private function modelsOf(array $found): ?array {
 		['register' => $register, 'schema' => $schema] = ($found + ['register' => null, 'schema' => null]);
 
-		return (($register instanceof Register) && ($schema instanceof Schema)) ? [$register, $schema] : null;
+		if (($register instanceof Register) && ($schema instanceof Schema)) {
+			return [$register, $schema];
+		}
+
+		return null;
 	}//end modelsOf()
 
 	/**
@@ -13112,14 +13133,15 @@ class MagicMapper extends AbstractObjectMapper implements
 	}//end primeTableExistenceForPairs()
 
 	/**
-	 * Mark the wanted tables that exist, one catalogue query per chunk (not on SQLite).
+	 * Mark the wanted tables that exist: one sqlite_master read on SQLite, otherwise one catalogue query per chunk.
 	 *
 	 * @param array $wanted The tables whose existence is not yet known.
 	 *
 	 * @return void
 	 */
 	private function markWantedTablesInChunks(array $wanted): void {
-		if ($this->db->getDatabasePlatform() instanceof SqlitePlatform) {
+		if (SqliteCatalogue::appliesTo(db: $this->db) === true) {
+			$this->markExistingSqliteTables(wanted: $wanted);
 			return;
 		}
 
@@ -13178,6 +13200,31 @@ class MagicMapper extends AbstractObjectMapper implements
 
 		return null;
 	}//end tableNameOfPair()
+
+	/**
+	 * Record which of the wanted tables exist on SQLite, with one sqlite_master read.
+	 *
+	 * SQLite has no information_schema. Without this, a cross-register search
+	 * on SQLite knew none of its tables to exist, so the row probe left every
+	 * empty table in the union (223 arms where 58 tables held rows).
+	 *
+	 * @param array<string, string> $wanted Table names keyed by their lower-cased prefixed name.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/upgrade-performance/spec.md#requirement-a-plain-text-search-across-many-tables-leaves-out-the-tables-without-rows
+	 */
+	private function markExistingSqliteTables(array $wanted): void {
+		$tables = (new SqliteCatalogue(db: $this->db))->tablesLike(
+			pattern: $this->getTablePrefix() . MagicMapperInterface::TABLE_PREFIX . '%'
+		);
+		foreach ($tables as $row) {
+			$found = strtolower($row['table_name']);
+			if (isset($wanted[$found]) === true) {
+				$this->requestMemo()->tableExists[$wanted[$found]] = true;
+			}
+		}
+	}//end markExistingSqliteTables()
 
 	/**
 	 * Record which tables of one chunk exist, with one information_schema.tables read.
@@ -16095,7 +16142,11 @@ class MagicMapper extends AbstractObjectMapper implements
 			$schemaIds = [$schemaId];
 		}
 
-		return is_array($schemaIds) ? $schemaIds : [];
+		if (is_array($schemaIds) === true) {
+			return $schemaIds;
+		}
+
+		return [];
 	}//end facetSchemaIds()
 
 	/**
@@ -16386,7 +16437,7 @@ class MagicMapper extends AbstractObjectMapper implements
 
 		try {
 			return $this->searchObjectsInRegisterSchemaTable(table: $this->soleTable(registerId: $refs[0], schemaId: $refs[1]), query: $query);
-		} catch (\OCA\OpenRegister\Exception\EncryptedFieldFilterException | \OCA\OpenRegister\Exception\ConditionGroupException $e) {
+		} catch (EncryptedFieldFilterException | ConditionGroupException | UntranslatableCalculationException $e) {
 			throw $e;
 		} catch (\Exception $e) {
 			return $this->unresolvedSearch(error: $e);
@@ -16648,7 +16699,7 @@ class MagicMapper extends AbstractObjectMapper implements
 		try {
 			$table = $this->soleTable(registerId: $refs[0], schemaId: $refs[1]);
 			return $this->countObjectsInRegisterSchemaTable(query: $query, register: $table->register, schema: $table->schema);
-		} catch (\OCA\OpenRegister\Exception\EncryptedFieldFilterException | \OCA\OpenRegister\Exception\ConditionGroupException $e) {
+		} catch (EncryptedFieldFilterException | ConditionGroupException | UntranslatableCalculationException $e) {
 			throw $e;
 		} catch (\Exception $e) {
 			return $this->unresolvedCount(error: $e);
@@ -17322,9 +17373,9 @@ class MagicMapper extends AbstractObjectMapper implements
 	 * @param array  $request The search request.
 	 * @param string $uuid    The related uuid.
 	 *
-	 * @return array|null The search answer.
+	 * @return array The search answer.
 	 */
-	private function searchRelatedTables(array $request, string $uuid): ?array {
+	private function searchRelatedTables(array $request, string $uuid): array {
 		$relResults = $this->findByRelationAcrossAllMagicTables(uuid: $uuid, includeDeleted: false);
 		$readable   = $this->purposeBoundTables()->readable(pairs: $this->tablesOfRows(rows: $relResults));
 
@@ -17746,7 +17797,7 @@ class MagicMapper extends AbstractObjectMapper implements
 				register: $pair['register'],
 				schema: $pair['schema']
 			);
-		} catch (\OCA\OpenRegister\Exception\EncryptedFieldFilterException | \OCA\OpenRegister\Exception\ConditionGroupException $e) {
+		} catch (EncryptedFieldFilterException | ConditionGroupException | UntranslatableCalculationException $e) {
 			// Fail loud: never silently drop a schema from the total because its
 			// count hit an encrypted-field filter or a refused `_where` tree.
 			throw $e;
@@ -18003,7 +18054,7 @@ class MagicMapper extends AbstractObjectMapper implements
 	 * @spec openspec/specs/upgrade-performance/spec.md#requirement-a-global-text-search-counts-its-total-in-one-statement
 	 */
 	private function searchObjectsGloballyBySearch(array $request): array {
-		$tables = $this->globallyReadableTables();
+		$tables = $this->globallyReadableTables(query: $request['search']);
 		if (empty($tables['pairs']) === true) {
 			return $this->emptyGlobalSearch(tables: $tables);
 		}
@@ -18128,12 +18179,18 @@ class MagicMapper extends AbstractObjectMapper implements
 	 * A pair whose register or schema cannot be loaded is skipped. The
 	 * registers and schemas are loaded with one query each first.
 	 *
+	 * Tables without a single row are left out before anything is loaded when
+	 * the query is a plain text search (see pairsWithRows()), so their
+	 * registers and schemas are neither loaded nor listed in the response.
+	 *
+	 * @param array $query The search query, which decides whether empty tables may be left out.
+	 *
 	 * @return array{pairs: list<array{register: Register, schema: Schema}>, registers: array, schemas: array}
 	 *
 	 * @spec openspec/specs/upgrade-performance/spec.md#requirement-a-search-across-every-table-loads-its-registers-and-schemas-in-one-query-each
 	 */
-	private function globallyReadableTables(): array {
-		$idPairs = $this->getAllRegisterSchemaPairs();
+	private function globallyReadableTables(array $query=[]): array {
+		$idPairs = $this->idPairsWithRows(query: $query, idPairs: $this->getAllRegisterSchemaPairs());
 		$gate    = $this->purposeBoundTables();
 		$found   = ['pairs' => [], 'registers' => [], 'schemas' => []];
 
@@ -18150,6 +18207,63 @@ class MagicMapper extends AbstractObjectMapper implements
 
 		return $found;
 	}//end globallyReadableTables()
+
+	/**
+	 * The id pairs of a plain text search whose tables hold at least one row.
+	 *
+	 * The id pairs come from the list of magic tables, so each names a table
+	 * that exists. One `LIMIT 1` probe per table, all in one statement, says
+	 * which hold rows; the others are left out before their registers and
+	 * schemas are loaded. Queries with any key outside ROW_PROBE_SAFE_KEYS keep
+	 * every pair, so a per-schema refusal still fires. A failed probe keeps
+	 * every pair.
+	 *
+	 * @param array                                      $query   The search query.
+	 * @param array<array{registerId: int, schemaId: int}> $idPairs The register/schema id pairs.
+	 *
+	 * @return array<array{registerId: int, schemaId: int}> The id pairs to load, in their order.
+	 *
+	 * @spec openspec/specs/upgrade-performance/spec.md#requirement-a-plain-text-search-across-many-tables-leaves-out-the-tables-without-rows
+	 */
+	private function idPairsWithRows(array $query, array $idPairs): array {
+		if (count($idPairs) < 2 || array_diff(array_map('strval', array_keys($query)), self::ROW_PROBE_SAFE_KEYS) !== []) {
+			return $idPairs;
+		}
+
+		$tables  = $this->probeableTables(idPairs: $idPairs);
+		$holding = null;
+		if (count($tables) >= 2) {
+			$holding = $this->tablesHoldingRowsOrNone(tables: $tables);
+		}
+
+		if ($holding === null) {
+			return $idPairs;
+		}
+
+		$empty = array_filter($tables, static fn (string $table): bool => isset($holding[$table]) === false);
+		return array_values(array_diff_key($idPairs, $empty));
+	}//end idPairsWithRows()
+
+	/**
+	 * The magic table name of each id pair that a row probe can name, keyed by the pair's index.
+	 *
+	 * A table named by a hash (ids too long for the name) is not probed and keeps its pair.
+	 *
+	 * @param array<array{registerId: int, schemaId: int}> $idPairs The register/schema id pairs.
+	 *
+	 * @return array<int|string, string> The table names, keyed by the index of their pair.
+	 */
+	private function probeableTables(array $idPairs): array {
+		$tables = [];
+		foreach ($idPairs as $index => $idPair) {
+			$table = self::TABLE_PREFIX . $idPair['registerId'] . '_' . $idPair['schemaId'];
+			if (strlen($table) <= self::MAX_TABLE_NAME_LENGTH) {
+				$tables[$index] = $table;
+			}
+		}
+
+		return $tables;
+	}//end probeableTables()
 
 	/**
 	 * Add one readable table to the globally readable set.

@@ -45,7 +45,6 @@ use PHPUnit\Framework\Attributes\UsesClass;
 #[UsesClass(\OCA\OpenRegister\Db\Register::class)]
 #[UsesClass(\OCA\OpenRegister\Db\Schema::class)]
 #[UsesClass(\OCA\OpenRegister\Exception\RegisterNotFoundException::class)]
-#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Contract\ObjectFindOptions::class)]
 #[UsesClass(\OCA\OpenRegister\Controller\Support\RecordPdfReader::class)]
 #[UsesClass(\OCA\OpenRegister\Controller\Support\RecordPdfReading::class)]
 #[UsesClass(\OCA\OpenRegister\Controller\Support\RecordPdfRendering::class)]
