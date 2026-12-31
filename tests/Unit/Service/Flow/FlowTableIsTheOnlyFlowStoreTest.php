@@ -67,6 +67,12 @@ use RuntimeException;
 #[UsesClass(\OCA\OpenRegister\Service\Flow\FlowTriggerDelegation::class)]
 #[UsesClass(\OCA\OpenRegister\Service\Flow\FlowTriggerNodeCheck::class)]
 #[UsesClass(\OCA\OpenRegister\Service\Flow\FlowWebhookResponse::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Db\Flow\FlowSelection::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Kernel\Contracts\ListQuery::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Service\Flow\FlowEditableFields::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Service\Flow\FlowGraphDocument::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Service\Flow\FlowIdentity::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Service\Flow\FlowTemplateExpressionCheck::class)]
 final class FlowTableIsTheOnlyFlowStoreTest extends TestCase {
 
 	/**

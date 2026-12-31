@@ -32,6 +32,7 @@ use RuntimeException;
 
 #[CoversClass(\OCA\OpenRegister\Listener\WebhookRequestInterceptionListener::class)]
 #[UsesClass(\OCA\OpenRegister\Event\ObjectWriteRequestEvent::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\AppInfo\ClassAliasMap::class)]
 class WebhookRequestInterceptionListenerTest extends TestCase {
 
 	/**
