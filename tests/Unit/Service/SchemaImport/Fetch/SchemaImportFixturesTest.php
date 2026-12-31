@@ -22,6 +22,7 @@ declare(strict_types=1);
 namespace OCA\OpenRegister\Tests\Unit\Service\SchemaImport\Fetch;
 
 use InvalidArgumentException;
+use OCA\OpenRegister\Service\SchemaImport\BrowseQuery;
 use OCA\OpenRegister\Service\SchemaImport\Fetch\CredentialHeaders;
 use OCA\OpenRegister\Service\SchemaImport\Fetch\FetchRequest;
 use OCA\OpenRegister\Service\SchemaImport\Fetch\FetchResponse;
@@ -36,8 +37,15 @@ use OCA\OpenRegister\Service\SchemaImport\Fetch\SchemaFetchBinding;
 use OCA\OpenRegister\Service\SchemaImport\Fetch\SchemaFetchException;
 use OCA\OpenRegister\Service\SchemaImport\Fetch\SchemaFetchTransport;
 use OCA\OpenRegister\Service\SchemaImport\JsonSchema\GithubTreeListing;
+use OCA\OpenRegister\Service\SchemaImport\JsonSchema\SchemaDocumentMapper;
+use OCA\OpenRegister\Service\SchemaImport\Objecttypen\ObjecttypenApi;
+use OCA\OpenRegister\Service\SchemaImport\OpenApi\OpenApiImporter;
 use OCA\OpenRegister\Service\SchemaImport\Provider\SchemaProvider;
 use OCA\OpenRegister\Service\SchemaImport\Provider\SchemaProviderStore;
+use OCA\OpenRegister\Service\SchemaImport\Ref\BoundSchemaLookup;
+use OCA\OpenRegister\Service\SchemaImport\Ref\RefHostPolicy;
+use OCA\OpenRegister\Service\SchemaImport\Ref\RefResolver;
+use OCA\OpenRegister\Service\SchemaImport\Ref\RefUrl;
 use OCP\ICache;
 use OCP\ICacheFactory;
 use PHPUnit\Framework\TestCase;
@@ -281,6 +289,62 @@ class SchemaImportFixturesTest extends TestCase {
 	}//end testAFileOutsideTheDirectoryIsRefused()
 
 	/**
+	 * A manifest file that is a symlink to a file outside the fixture directory is refused.
+	 *
+	 * @return void
+	 */
+	public function testASymlinkOutsideTheDirectoryIsRefused(): void {
+		$dir     = sys_get_temp_dir() . '/schema-fixture-' . bin2hex(random_bytes(4));
+		$outside = $dir . '-outside.json';
+		mkdir($dir);
+		file_put_contents($outside, '{"secret":true}');
+		if (@symlink($outside, $dir . '/doc.json') === false) {
+			unlink($outside);
+			rmdir($dir);
+			$this->markTestSkipped(message: 'This filesystem does not allow symlinks.');
+		}
+		file_put_contents($dir . '/manifest.json', json_encode(['responses' => ['https://a.example.org/x' => ['file' => 'doc.json']]]));
+
+		try {
+			$this->expectException(exception: InvalidArgumentException::class);
+			$this->expectExceptionMessage(message: 'must be inside the fixture directory: doc.json');
+			FixtureManifest::load($dir)->response('https://a.example.org/x');
+		} finally {
+			unlink($dir . '/doc.json');
+			unlink($dir . '/manifest.json');
+			unlink($outside);
+			rmdir($dir);
+		}
+	}//end testASymlinkOutsideTheDirectoryIsRefused()
+
+	/**
+	 * A manifest file that is a symlink to another file inside the fixture directory is read.
+	 *
+	 * @return void
+	 */
+	public function testASymlinkInsideTheDirectoryIsRead(): void {
+		$dir = sys_get_temp_dir() . '/schema-fixture-' . bin2hex(random_bytes(4));
+		mkdir($dir);
+		file_put_contents($dir . '/real.json', '{"ok":true}');
+		if (@symlink($dir . '/real.json', $dir . '/doc.json') === false) {
+			unlink($dir . '/real.json');
+			rmdir($dir);
+			$this->markTestSkipped(message: 'This filesystem does not allow symlinks.');
+		}
+		file_put_contents($dir . '/manifest.json', json_encode(['responses' => ['https://a.example.org/x' => ['file' => 'doc.json']]]));
+
+		try {
+			$response = FixtureManifest::load($dir)->response('https://a.example.org/x');
+			$this->assertSame(expected: '{"ok":true}', actual: $response['body'] ?? null);
+		} finally {
+			unlink($dir . '/doc.json');
+			unlink($dir . '/real.json');
+			unlink($dir . '/manifest.json');
+			rmdir($dir);
+		}
+	}//end testASymlinkInsideTheDirectoryIsRead()
+
+	/**
 	 * The stubbed lookup answers the listed addresses, case-insensitively, and nothing for an unlisted host.
 	 *
 	 * @return void
@@ -361,5 +425,76 @@ class SchemaImportFixturesTest extends TestCase {
 			$this->assertSame(expected: 'object', actual: json_decode($document->body, true)['type'], message: $file);
 		}
 	}//end testTheDonPresetReadsItsFixtures()
+
+	/**
+	 * An Objecttypen API is listed over its pages, and a `next` link to another host is not followed.
+	 *
+	 * @return void
+	 */
+	public function testTheObjecttypenApiReadsItsFixtures(): void {
+		$provider = new SchemaProvider(
+			record: [
+				'id' => 'objecttypen-fixture',
+				'preset' => null,
+				'kind' => 'objecttypen-api',
+				'dialect' => 'json-schema',
+				'title' => 'Objecttypen fixture',
+				'enabled' => true,
+				'config' => ['baseUrl' => 'https://objecttypen.example.org'],
+				'license' => [],
+				'hasSecret' => false,
+				'secretLabel' => '',
+			]
+		);
+		$api      = new ObjecttypenApi(fetcher: $this->fetcher());
+
+		$listing = $api->objecttypes(provider: $provider);
+		$this->assertSame(expected: ['Boom', 'Lantaarnpaal'], actual: array_column($listing['items'], 'name'));
+		$this->assertSame(expected: 2, actual: $listing['count']);
+		$this->assertSame(expected: '"objecttypes-v1"', actual: $listing['etag']);
+
+		$uuid = '0b6f3c1e-2a4d-4f6b-9c1e-7d8a9b0c1d2e';
+		$this->assertSame(expected: 'Bomen', actual: $api->objecttype(provider: $provider, uuid: $uuid)['namePlural']);
+
+		$versions = $api->versions(provider: $provider, uuid: $uuid);
+		$this->assertCount(expectedCount: 1, haystack: $versions);
+		$this->assertSame(expected: ['soort'], actual: $versions[0]['jsonSchema']['required']);
+	}//end testTheObjecttypenApiReadsItsFixtures()
+
+	/**
+	 * An OpenAPI document in YAML is fetched from the fixtures and lists its object components.
+	 *
+	 * @return void
+	 */
+	public function testAnOpenApiDocumentIsReadFromTheFixtures(): void {
+		$provider = SchemaProvider::fromArray(
+			[
+				'id' => 'openapi-fixture',
+				'kind' => 'openapi-document',
+				'title' => 'OpenAPI fixture',
+				'config' => ['url' => 'https://api.fixture.example.org/openapi.yaml'],
+			]
+		);
+		$bound    = new class implements BoundSchemaLookup {
+
+			/**
+			 * No upstream URL is bound to a register schema here.
+			 *
+			 * @param string $url The upstream URL.
+			 *
+			 * @return string|null Always null.
+			 */
+			public function slugForUpstreamUrl(string $url): ?string {
+				return null;
+			}//end slugForUpstreamUrl()
+		};
+		$hosts    = new RefHostPolicy(guard: SchemaFetchBinding::guard(FixtureManifest::load(self::FIXTURES)));
+		$mapper   = new SchemaDocumentMapper(resolver: new RefResolver(urls: new RefUrl(), hosts: $hosts), bound: $bound);
+		$importer = new OpenApiImporter(fetcher: $this->fetcher(), mapper: $mapper);
+
+		$result = $importer->browse(provider: $provider, query: BrowseQuery::fromArray([]));
+		$this->assertSame(expected: ['Case', 'Status'], actual: array_column($result->items, 'label'));
+		$this->assertSame(expected: '"openapi-v1.2.0"', actual: $result->upstreamVersion->etag);
+	}//end testAnOpenApiDocumentIsReadFromTheFixtures()
 
 }//end class
