@@ -7,13 +7,14 @@
  * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
  * SPDX-License-Identifier: EUPL-1.2
  *
- * @spec openspec/changes/archive/2026-12-13-flow-code-step-in-a-sidecar/specs/flow-engine/spec.md#requirement-without-the-runner-the-code-step-is-hidden-and-refused
+ * @spec openspec/specs/flow-engine/spec.md#requirement-without-the-runner-the-code-step-is-hidden-and-refused
  */
 
 declare(strict_types=1);
 
 namespace OCA\OpenRegister\Tests\Unit\Service\Flow\Nodes;
 
+use OCA\OpenRegister\Service\Flow\FlowDocumentEdit;
 use OCA\OpenRegister\Service\Flow\CodeRun;
 use OCA\OpenRegister\Service\Flow\CodeRunAnswer;
 use OCA\OpenRegister\Service\Flow\CodeRunFailedException;
@@ -34,35 +35,36 @@ use OCP\IAppConfig;
 use OCP\IL10N;
 use OCP\IURLGenerator;
 use OCP\IUser;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\DataProvider;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 use UnexpectedValueException;
 
-/**
- * @covers \OCA\OpenRegister\Service\Flow\Nodes\CodeNode
- * @covers \OCA\OpenRegister\Service\Flow\Nodes\CodeStepRun
- * @covers \OCA\OpenRegister\Service\Flow\FlowNodePreflight
- * @covers \OCA\OpenRegister\Service\Flow\FlowNodeRightsGuard
- * @uses \OCA\OpenRegister\Service\Flow\CodeRun
- * @uses \OCA\OpenRegister\Service\Flow\CodeRunLimits
- * @uses \OCA\OpenRegister\Service\Flow\CodeRunAnswer
- * @uses \OCA\OpenRegister\Service\Flow\FlowConnectivity
- * @uses \OCA\OpenRegister\Service\Flow\FlowGraph
- * @uses \OCA\OpenRegister\Service\Flow\FlowItemOptions
- * @uses \OCA\OpenRegister\Service\Flow\FlowItemShape
- * @uses \OCA\OpenRegister\Service\Flow\FlowItems
- * @uses \OCA\OpenRegister\Service\Flow\FlowNodeCall
- * @uses \OCA\OpenRegister\Service\Flow\FlowPreflightStep
- * @uses \OCA\OpenRegister\Service\Flow\FlowStepReport
- * @uses \OCA\OpenRegister\Service\Flow\Nodes\LogicNodeBase
- * @uses \OCA\OpenRegister\Service\Flow\CodeRunFailedException
- * @uses \OCA\OpenRegister\Service\Flow\FlowNodeRightRefused
- * @uses \OCA\OpenRegister\Service\Flow\FlowEdgeConditions
- * @uses \OCA\OpenRegister\Service\Flow\FlowStepCondition
- * @uses \OCA\OpenRegister\Service\Flow\FlowStepConditionReader
- */
+#[CoversClass(\OCA\OpenRegister\Service\Flow\Nodes\CodeNode::class)]
+#[CoversClass(\OCA\OpenRegister\Service\Flow\Nodes\CodeStepRun::class)]
+#[CoversClass(\OCA\OpenRegister\Service\Flow\FlowNodePreflight::class)]
+#[CoversClass(\OCA\OpenRegister\Service\Flow\FlowNodeRightsGuard::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Flow\CodeRun::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Flow\CodeRunLimits::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Flow\CodeRunAnswer::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Flow\FlowConnectivity::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Flow\FlowGraph::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Flow\FlowItemOptions::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Flow\FlowItemShape::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Flow\FlowItems::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Flow\FlowNodeCall::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Flow\FlowPreflightStep::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Flow\FlowStepReport::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Flow\Nodes\LogicNodeBase::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Flow\CodeRunFailedException::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Flow\FlowNodeRightRefused::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Flow\FlowEdgeConditions::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Flow\FlowStepCondition::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Flow\FlowStepConditionReader::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Flow\FlowDocumentEdit::class)]
 final class CodeNodeRunnerAndRightTest extends TestCase {
 
 	private const SOURCE = 'item.json.naam = item.json.naam.toUpperCase(); return item;';
@@ -226,7 +228,7 @@ final class CodeNodeRunnerAndRightTest extends TestCase {
 			$this->expectExceptionMessageMatches('/flow\.code/');
 		}
 
-		$guard->assertMayAuthor(user: $this->createMock(IUser::class), document: self::codeFlow());
+		$guard->assertMayAuthor(user: $this->createMock(IUser::class), edit: new FlowDocumentEdit(document: self::codeFlow()));
 		$this->addToAssertionCount(1);
 	}
 

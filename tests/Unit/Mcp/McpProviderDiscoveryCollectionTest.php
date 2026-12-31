@@ -27,25 +27,25 @@ use OCA\OpenRegister\Mcp\McpProviderDiscovery;
 use OCA\OpenRegister\Mcp\RegisterMcpToolProvidersEvent;
 use OCA\OpenRegister\Service\ObjectService;
 use OCP\EventDispatcher\IEventDispatcher;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Container\ContainerInterface;
 use Psr\Log\LoggerInterface;
 use ReflectionMethod;
 use RuntimeException;
 
-/**
- * @covers \OCA\OpenRegister\Mcp\McpProviderDiscovery
- * @uses   \OCA\OpenRegister\Mcp\BuiltIn\SchemaDerivedToolProvider
- * @uses   \OCA\OpenRegister\Mcp\RegisterMcpToolProvidersEvent
- * @uses   \OCA\OpenRegister\Db\Schema
- * @uses   \OCA\OpenRegister\Db\Register
- * @uses \OCA\OpenRegister\Db\Schema\ConfigurationEntryRules
- * @uses \OCA\OpenRegister\Db\Schema\ConfigurationValidator
- * @uses \OCA\OpenRegister\Mcp\BuiltIn\SchemaDerivedToolServices
- * @uses \OCA\OpenRegister\Mcp\McpDiscoveryRun
- * @uses \OCA\OpenRegister\Mcp\McpLeafApp
- * @uses \OCA\OpenRegister\Mcp\McpSchemaOwnership
- */
+#[CoversClass(\OCA\OpenRegister\Mcp\McpProviderDiscovery::class)]
+#[UsesClass(\OCA\OpenRegister\Mcp\BuiltIn\SchemaDerivedToolProvider::class)]
+#[UsesClass(\OCA\OpenRegister\Mcp\RegisterMcpToolProvidersEvent::class)]
+#[UsesClass(\OCA\OpenRegister\Db\Schema::class)]
+#[UsesClass(\OCA\OpenRegister\Db\Register::class)]
+#[UsesClass(\OCA\OpenRegister\Db\Schema\ConfigurationEntryRules::class)]
+#[UsesClass(\OCA\OpenRegister\Db\Schema\ConfigurationValidator::class)]
+#[UsesClass(\OCA\OpenRegister\Mcp\BuiltIn\SchemaDerivedToolServices::class)]
+#[UsesClass(\OCA\OpenRegister\Mcp\McpDiscoveryRun::class)]
+#[UsesClass(\OCA\OpenRegister\Mcp\McpLeafApp::class)]
+#[UsesClass(\OCA\OpenRegister\Mcp\McpSchemaOwnership::class)]
 class McpProviderDiscoveryCollectionTest extends TestCase {
 
 	/**

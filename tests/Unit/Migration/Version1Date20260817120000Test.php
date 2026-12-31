@@ -14,16 +14,16 @@ use OCP\DB\Types;
 use OCP\DB\Schema\ITable;
 use OCP\IDBConnection;
 use OCP\Migration\IOutput;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 use RuntimeException;
 
 /**
  * The smart_picker_enabled column on schemas, and the report after it landed.
  *
- * @covers \OCA\OpenRegister\Migration\Version1Date20260817120000
- *
  * @spec openspec/changes/unit-test-coverage/tasks.md
  */
+#[CoversClass(\OCA\OpenRegister\Migration\Version1Date20260817120000::class)]
 class Version1Date20260817120000Test extends TestCase {
 
 	public function testExistingSchemasAreCounted(): void {

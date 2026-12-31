@@ -28,14 +28,14 @@ namespace OCA\OpenRegister\Tests\Unit\Service\Object\SaveObject;
 use OCA\OpenRegister\Db\Schema;
 use OCA\OpenRegister\Service\Object\SaveObject\EmptyValues;
 use OCP\IURLGenerator;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 
-/**
- * @covers \OCA\OpenRegister\Service\Object\SaveObject\EmptyValues
- * @uses   \OCA\OpenRegister\Db\Schema
- * @uses   \OCA\OpenRegister\Db\Schema\SchemaPropertyDocument
- * @uses \OCA\OpenRegister\Db\Schema\InlineComposition
- */
+#[CoversClass(\OCA\OpenRegister\Service\Object\SaveObject\EmptyValues::class)]
+#[UsesClass(\OCA\OpenRegister\Db\Schema::class)]
+#[UsesClass(\OCA\OpenRegister\Db\Schema\SchemaPropertyDocument::class)]
+#[UsesClass(\OCA\OpenRegister\Db\Schema\InlineComposition::class)]
 class EmptyValuesTest extends TestCase {
 
 	private function values(): EmptyValues {

@@ -32,25 +32,27 @@ use OCA\OpenRegister\Files\Service\File\OfficeDocumentSanitizer;
 use OCA\OpenRegister\Files\Service\File\SanitizationReport;
 use OCA\OpenRegister\Files\Service\File\Sanitizer\MetadataMask;
 use OCA\OpenRegister\Files\Service\File\Sanitizer\MetadataMaskingSanitizerInterface;
+use OCA\OpenRegister\Files\Service\File\Sanitizer\SanitizationPaths;
 use OCA\OpenRegister\Files\Service\File\Sanitizer\SanitizerInterface;
 use OCP\Files\File;
 use OCP\Files\Folder;
 use OCP\Files\IRootFolder;
 use OCP\ITempManager;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\NullLogger;
 use RuntimeException;
 
-/**
- * @covers \OCA\OpenRegister\Files\Service\File\OfficeDocumentSanitizer
- * @uses   \OCA\OpenRegister\Exception\SanitizationException
- * @uses   \OCA\OpenRegister\Files\Service\File\SanitizationReport
- * @uses   \OCA\OpenRegister\Files\Service\File\SanitizationResult
- * @uses   \OCA\OpenRegister\Files\Service\File\SanitizationRevisionCounts
- * @uses   \OCA\OpenRegister\Files\Service\File\SanitizationStructureCounts
- * @uses   \OCA\OpenRegister\Files\Service\File\Sanitizer\MetadataMask
- */
+#[CoversClass(\OCA\OpenRegister\Files\Service\File\OfficeDocumentSanitizer::class)]
+#[UsesClass(\OCA\OpenRegister\Exception\SanitizationException::class)]
+#[UsesClass(\OCA\OpenRegister\Files\Service\File\SanitizationReport::class)]
+#[UsesClass(\OCA\OpenRegister\Files\Service\File\SanitizationResult::class)]
+#[UsesClass(\OCA\OpenRegister\Files\Service\File\SanitizationRevisionCounts::class)]
+#[UsesClass(\OCA\OpenRegister\Files\Service\File\SanitizationStructureCounts::class)]
+#[UsesClass(\OCA\OpenRegister\Files\Service\File\Sanitizer\MetadataMask::class)]
+#[UsesClass(\OCA\OpenRegister\Files\Service\File\Sanitizer\SanitizationPaths::class)]
 class OfficeDocumentSanitizerFailureTest extends TestCase {
 
 	/**
@@ -282,7 +284,7 @@ class OfficeDocumentSanitizerFailureTest extends TestCase {
 		$strategy = $this->createMock(MetadataMaskingSanitizerInterface::class);
 		$strategy->method('supports')->willReturn(true);
 		$strategy->expects($this->never())->method('sanitize');
-		$strategy->expects($this->once())->method('sanitizeMasked')->with($temp, $temp, $mask)->willReturn($report);
+		$strategy->expects($this->once())->method('sanitizeMasked')->with(new SanitizationPaths(sourcePath: $temp, destPath: $temp), $mask)->willReturn($report);
 
 		$result = $this->service($strategy)->sanitize(11, $mask);
 

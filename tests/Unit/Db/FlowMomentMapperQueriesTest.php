@@ -34,14 +34,14 @@ use OCA\OpenRegister\Db\FlowMoment;
 use OCA\OpenRegister\Db\FlowMomentKey;
 use OCA\OpenRegister\Db\FlowMomentMapper;
 use OCA\OpenRegister\Tests\Support\MigratedSqliteDatabase;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 
-/**
- * @covers \OCA\OpenRegister\Db\FlowMomentMapper
- * @uses   \OCA\OpenRegister\AppInfo\ClassAliasMap
- * @uses   \OCA\OpenRegister\Db\FlowMoment
- * @uses   \OCA\OpenRegister\Db\FlowMomentKey
- */
+#[CoversClass(\OCA\OpenRegister\Db\FlowMomentMapper::class)]
+#[UsesClass(\OCA\OpenRegister\AppInfo\ClassAliasMap::class)]
+#[UsesClass(\OCA\OpenRegister\Db\FlowMoment::class)]
+#[UsesClass(\OCA\OpenRegister\Db\FlowMomentKey::class)]
 final class FlowMomentMapperQueriesTest extends TestCase {
 
 	private const TABLE = 'openregister_flow_moments';

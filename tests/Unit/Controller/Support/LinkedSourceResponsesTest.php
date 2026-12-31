@@ -28,13 +28,13 @@ namespace OCA\OpenRegister\Tests\Unit\Controller\Support;
 use Exception;
 use JsonSerializable;
 use OCA\OpenRegister\Controller\Support\LinkedSourceResponses;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 
 /**
  * The replies the linked-source endpoints send.
- *
- * @covers \OCA\OpenRegister\Controller\Support\LinkedSourceResponses
  */
+#[CoversClass(\OCA\OpenRegister\Controller\Support\LinkedSourceResponses::class)]
 class LinkedSourceResponsesTest extends TestCase {
 	public function testCreatedSendsTheSerialisedLinkWith201(): void {
 		$link = new class implements JsonSerializable {

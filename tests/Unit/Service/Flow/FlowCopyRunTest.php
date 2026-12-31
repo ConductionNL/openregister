@@ -27,16 +27,16 @@ class FlowCopyRunTest extends TestCase {
 	public function testARunKnowsTheFlowsThatHaveTheirObject(): void {
 		$run = new FlowCopyRun(apply: false, copied: ['f1']);
 
-		$this->assertFalse($run->apply);
-		$this->assertTrue($run->has(uuid: 'f1'));
-		$this->assertFalse($run->has(uuid: 'f2'));
+		$this->assertFalse(condition: $run->apply);
+		$this->assertTrue(condition: $run->has(uuid: 'f1'));
+		$this->assertFalse(condition: $run->has(uuid: 'f2'));
 	}
 
 	public function testACopiedFlowIsAdded(): void {
 		$run = new FlowCopyRun(apply: true);
 		$run->add(uuid: 'f2');
 
-		$this->assertTrue($run->apply);
-		$this->assertTrue($run->has(uuid: 'f2'));
+		$this->assertTrue(condition: $run->apply);
+		$this->assertTrue(condition: $run->has(uuid: 'f2'));
 	}
 }

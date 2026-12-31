@@ -68,6 +68,8 @@ class CaseAccessControlTest extends TestCase {
 	/**
 	 * The assigned handler may act on their own case.
 	 *
+	 * @spec openspec/specs/dsar-case-api/spec.md#scenario-a-handler-acts-only-on-their-own-cases
+	 *
 	 * @return void
 	 */
 	public function testHandlerActsOnOwnCase(): void {
@@ -78,6 +80,8 @@ class CaseAccessControlTest extends TestCase {
 
 	/**
 	 * A handler is refused on another handler's case without the officer role.
+	 *
+	 * @spec openspec/specs/dsar-case-api/spec.md#scenario-a-handler-acts-only-on-their-own-cases
 	 *
 	 * @return void
 	 */

@@ -72,7 +72,7 @@ class RetrievedContextBuilderTest extends TestCase {
 	 * @return array<string, mixed>
 	 */
 	private function build(array $results, array $settings): array {
-		$logger = $this->createMock(originalClassName: LoggerInterface::class);
+		$logger = $this->createMock(type: LoggerInterface::class);
 		$logger->expects($this->never())->method('warning');
 		return (new RetrievedContextBuilder(logger: $logger))->build(results: $results, settings: $settings);
 	}//end build()
@@ -140,7 +140,7 @@ class RetrievedContextBuilderTest extends TestCase {
 	 * @return void
 	 */
 	public function testNonArrayResultIsSkippedWithAWarning(): void {
-		$logger = $this->createMock(originalClassName: LoggerInterface::class);
+		$logger = $this->createMock(type: LoggerInterface::class);
 		$logger->expects($this->once())
 			->method('warning')
 			->with(

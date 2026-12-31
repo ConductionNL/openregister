@@ -38,6 +38,8 @@ use OCP\DB\IPreparedStatement;
 use OCP\DB\IResult;
 use OCP\IConfig;
 use OCP\IDBConnection;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
@@ -45,20 +47,19 @@ use Psr\Log\LoggerInterface;
 use ReflectionMethod;
 use ReflectionProperty;
 
-/**
- * @covers \OCA\OpenRegister\Db\MagicMapper\MagicBulkHandler
- * @uses   \OCA\OpenRegister\Db\MagicMapper\MagicTableSql
- * @uses   \OCA\OpenRegister\Db\MagicMapper\SqliteCatalogue
- * @uses   \OCA\OpenRegister\Db\MagicMapper\MagicBulkUpsertSql
- * @uses   \OCA\OpenRegister\Db\MagicMapper\MagicMetadataColumn
- * @uses   \OCA\OpenRegister\Service\DateTimeNormalizer
- * @uses \OCA\OpenRegister\Db\MagicMapper\MagicRowMetadata
- * @uses \OCA\OpenRegister\Db\Register
- * @uses \OCA\OpenRegister\Db\Schema
- * @uses \OCA\OpenRegister\Service\Object\ObjectVersionHandler
- * @uses \OCA\OpenRegister\Db\RegisterSchema
- * @uses \OCA\OpenRegister\Db\MagicMapper\MagicBulkPropertyColumns
- */
+#[CoversClass(\OCA\OpenRegister\Db\MagicMapper\MagicBulkHandler::class)]
+#[UsesClass(\OCA\OpenRegister\Db\MagicMapper\MagicTableSql::class)]
+#[UsesClass(\OCA\OpenRegister\Db\MagicMapper\SqliteCatalogue::class)]
+#[UsesClass(\OCA\OpenRegister\Db\MagicMapper\MagicBulkUpsertSql::class)]
+#[UsesClass(\OCA\OpenRegister\Db\MagicMapper\MagicMetadataColumn::class)]
+#[UsesClass(\OCA\OpenRegister\Service\DateTimeNormalizer::class)]
+#[UsesClass(\OCA\OpenRegister\Db\MagicMapper\MagicRowMetadata::class)]
+#[UsesClass(\OCA\OpenRegister\Db\Register::class)]
+#[UsesClass(\OCA\OpenRegister\Db\Schema::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Object\ObjectVersionHandler::class)]
+#[UsesClass(\OCA\OpenRegister\Db\RegisterSchema::class)]
+#[UsesClass(\OCA\OpenRegister\Db\MagicMapper\MagicBulkPropertyColumns::class)]
+#[UsesClass(\OCA\OpenRegister\Db\MagicMapper\BulkUpsertCommand::class)]
 class MagicBulkHandlerSizingAndPrepareTest extends TestCase {
 
 	/** @var IDBConnection&MockObject */

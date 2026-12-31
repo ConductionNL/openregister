@@ -16,12 +16,11 @@ use OCA\OpenRegister\Service\SharedSchema\SchemaTableMigrator;
 use OCP\DB\IPreparedStatement;
 use OCP\IConfig;
 use OCP\IDBConnection;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 
-/**
- * @covers \OCA\OpenRegister\Service\SharedSchema\SchemaTableMigrator
- */
+#[CoversClass(\OCA\OpenRegister\Service\SharedSchema\SchemaTableMigrator::class)]
 final class SchemaTableMigratorSqliteCatalogueTest extends TestCase {
 
 	/**
@@ -35,9 +34,9 @@ final class SchemaTableMigratorSqliteCatalogueTest extends TestCase {
 	private function exists(IDBConnection $db, ObjectTablesInterface $tables): bool {
 		$migrator = new SchemaTableMigrator(
 			db: $db,
-			config: $this->createMock(IConfig::class),
+			config: $this->createMock(type: IConfig::class),
 			tables: $tables,
-			logger: $this->createMock(LoggerInterface::class)
+			logger: $this->createMock(type: LoggerInterface::class)
 		);
 
 		return (new \ReflectionMethod(SchemaTableMigrator::class, 'tableExists'))->invoke($migrator, 'oc_openregister_table_1_5');
@@ -49,12 +48,12 @@ final class SchemaTableMigratorSqliteCatalogueTest extends TestCase {
 	 * @return void
 	 */
 	public function testOnSqliteTheCatalogueAnswers(): void {
-		$db = $this->createMock(IDBConnection::class);
+		$db = $this->createMock(type: IDBConnection::class);
 		$db->expects($this->never())->method('prepare');
-		$tables = $this->createMock(ObjectTablesInterface::class);
+		$tables = $this->createMock(type: ObjectTablesInterface::class);
 		$tables->method('sqliteTableExists')->with('oc_openregister_table_1_5')->willReturn(true);
 
-		$this->assertTrue($this->exists(db: $db, tables: $tables));
+		$this->assertTrue(condition: $this->exists(db: $db, tables: $tables));
 	}//end testOnSqliteTheCatalogueAnswers()
 
 	/**
@@ -63,12 +62,12 @@ final class SchemaTableMigratorSqliteCatalogueTest extends TestCase {
 	 * @return void
 	 */
 	public function testOnSqliteAMissingTableIsAbsent(): void {
-		$db = $this->createMock(IDBConnection::class);
+		$db = $this->createMock(type: IDBConnection::class);
 		$db->expects($this->never())->method('prepare');
-		$tables = $this->createMock(ObjectTablesInterface::class);
+		$tables = $this->createMock(type: ObjectTablesInterface::class);
 		$tables->method('sqliteTableExists')->willReturn(false);
 
-		$this->assertFalse($this->exists(db: $db, tables: $tables));
+		$this->assertFalse(condition: $this->exists(db: $db, tables: $tables));
 	}//end testOnSqliteAMissingTableIsAbsent()
 
 	/**
@@ -77,13 +76,13 @@ final class SchemaTableMigratorSqliteCatalogueTest extends TestCase {
 	 * @return void
 	 */
 	public function testElsewhereInformationSchemaDecides(): void {
-		$statement = $this->createMock(IPreparedStatement::class);
+		$statement = $this->createMock(type: IPreparedStatement::class);
 		$statement->method('fetchOne')->willReturn(false);
-		$db = $this->createMock(IDBConnection::class);
-		$db->expects($this->once())->method('prepare')->with($this->stringContains('information_schema.tables'))->willReturn($statement);
-		$tables = $this->createMock(ObjectTablesInterface::class);
+		$db = $this->createMock(type: IDBConnection::class);
+		$db->expects($this->once())->method('prepare')->with($this->stringContains(string: 'information_schema.tables'))->willReturn($statement);
+		$tables = $this->createMock(type: ObjectTablesInterface::class);
 		$tables->method('sqliteTableExists')->willReturn(null);
 
-		$this->assertFalse($this->exists(db: $db, tables: $tables));
+		$this->assertFalse(condition: $this->exists(db: $db, tables: $tables));
 	}//end testElsewhereInformationSchemaDecides()
 }//end class

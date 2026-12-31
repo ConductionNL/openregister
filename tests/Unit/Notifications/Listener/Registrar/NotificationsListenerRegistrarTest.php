@@ -36,17 +36,18 @@ use OCA\OpenRegister\Notifications\Listener\ActivityEventListener;
 use OCA\OpenRegister\Notifications\Listener\GraphQLSubscriptionListener;
 use OCA\OpenRegister\Notifications\Listener\NotificationDedupeAnnotationSyncListener;
 use OCA\OpenRegister\Notifications\Listener\NotificationDedupePruneListener;
+use OCA\OpenRegister\Notifications\Listener\ObjectNotificationDismissListener;
 use OCA\OpenRegister\Notifications\Listener\NotificationDeclarationCheckListener;
 use OCA\OpenRegister\Notifications\Listener\Registrar\NotificationsListenerRegistrar;
 use OCA\OpenRegister\Notifications\Listener\SystemEntityNotificationListener;
 use OCA\OpenRegister\Tests\Unit\AppHost\RecordingRegistrationContext;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 
 /**
  * Each slot registers exactly the listeners it names, in the order ListenerRegistrar had them.
- *
- * @covers \OCA\OpenRegister\Notifications\Listener\Registrar\NotificationsListenerRegistrar
  */
+#[CoversClass(\OCA\OpenRegister\Notifications\Listener\Registrar\NotificationsListenerRegistrar::class)]
 final class NotificationsListenerRegistrarTest extends TestCase {
 
 	/**
@@ -104,6 +105,7 @@ final class NotificationsListenerRegistrarTest extends TestCase {
 		$this->assertSame(
 			[
 				[ObjectDeletedEvent::class, NotificationDedupePruneListener::class],
+				[ObjectDeletedEvent::class, ObjectNotificationDismissListener::class],
 				[SchemaCreatedEvent::class, NotificationDedupeAnnotationSyncListener::class],
 				[SchemaUpdatedEvent::class, NotificationDedupeAnnotationSyncListener::class],
 			],

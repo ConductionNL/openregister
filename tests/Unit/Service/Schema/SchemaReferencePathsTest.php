@@ -25,13 +25,14 @@ namespace OCA\OpenRegister\Tests\Unit\Service\Schema;
 use OCA\OpenRegister\Service\Schema\SchemaReferencePaths;
 use OCA\OpenRegister\Service\Schema\SchemaSlugMove;
 use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 
 /**
  * Pins SchemaReferencePaths::rewrite() and restore().
  */
 #[CoversClass(SchemaReferencePaths::class)]
-#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Service\Schema\SchemaSlugMove::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Schema\SchemaSlugMove::class)]
 class SchemaReferencePathsTest extends TestCase {
 
 	/**

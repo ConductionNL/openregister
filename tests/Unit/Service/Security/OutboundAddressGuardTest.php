@@ -24,14 +24,14 @@ namespace OCA\OpenRegister\Tests\Unit\Service\Security;
 
 use OCA\OpenRegister\Service\Security\OutboundAddressGuard;
 use OCA\OpenRegister\Tests\Support\FunctionShadow;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 
 /**
  * Address normalisation and classification for outbound requests.
- *
- * @covers \OCA\OpenRegister\Service\Security\OutboundAddressGuard
  */
+#[CoversClass(\OCA\OpenRegister\Service\Security\OutboundAddressGuard::class)]
 class OutboundAddressGuardTest extends TestCase {
 	/**
 	 * The guard under test.

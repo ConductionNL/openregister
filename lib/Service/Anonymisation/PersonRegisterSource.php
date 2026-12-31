@@ -37,7 +37,7 @@ use OCA\OpenRegister\Exception\PersonRegisterPurposeMissingException;
  * the lookup is made for. A place register is an OpenRegister schema with a
  * name property. A value of another shape is no register.
  *
- * @spec openspec/changes/archive/2026-12-05-detection-knows-the-person/specs/person-aware-detection/spec.md#requirement-a-person-detection-is-checked-against-the-organisations-own-registers-before-it-is-proposed-req-dkp-003
+ * @spec openspec/specs/person-aware-detection/spec.md#requirement-a-person-detection-is-checked-against-the-organisations-own-registers-before-it-is-proposed-req-dkp-003
  */
 final class PersonRegisterSource {
 

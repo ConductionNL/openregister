@@ -291,7 +291,7 @@ class ReportTemplateGenerator {
 	 *
 	 * @throws InvalidArgumentException When the section is malformed.
 	 *
-	 * @spec openspec/changes/report-pivot-sections/specs/rapportage-bi-export/spec.md#requirement-a-grouped-report-section-must-support-several-metrics
+	 * @spec openspec/specs/rapportage-bi-export/spec.md#requirement-a-grouped-report-section-must-support-several-metrics
 	 */
 	private function assertGroupedSection(array $section, int|string $index): void {
 		if (is_string($section['groupBy'] ?? null) === false) {
@@ -389,9 +389,10 @@ class ReportTemplateGenerator {
 	 * @return array<string, mixed>
 	 */
 	private function objectData(ReportSectionRun $run, array $sets): array {
-		$scope = $this->sectionQuery->scopeFor(source: $run->source, period: $run->period)->withSets(sets: $sets);
-		$data  = $this->sectionQuery->data(scope: $scope, section: $run->section);
 		$shaping = new ReportGroupShaping(grouped: $this->grouped);
+		$counted = $shaping->countedSection(section: $run->section);
+		$scope   = $this->sectionQuery->scopeFor(source: $run->source, period: $run->period)->withSets(sets: $sets);
+		$data    = $this->sectionQuery->data(scope: $scope, section: $counted);
 
 		return $shaping->apply(shape: ['source' => $run->source, 'section' => $run->section, 'data' => $data]);
 	}//end objectData()

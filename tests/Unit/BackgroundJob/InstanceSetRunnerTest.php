@@ -13,7 +13,7 @@
  * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
  * SPDX-License-Identifier: EUPL-1.2
  *
- * @spec openspec/changes/import-preview-and-conflict-policy/specs/data-import-export/spec.md#REQ-IPC-005
+ * @spec openspec/specs/data-import-export/spec.md#requirement-the-instance-serialises-and-loads-without-secrets-req-ipc-005
  */
 
 declare(strict_types=1);
@@ -38,6 +38,7 @@ use RuntimeException;
  * The runner's four outcomes: no job id, a job that is gone, a starter who is gone, and the run itself.
  */
 #[CoversClass(\OCA\OpenRegister\BackgroundJob\InstanceSetRunner::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Service\Import\InstanceSetActor::class)]
 class InstanceSetRunnerTest extends TestCase {
 
 	/**

@@ -367,10 +367,10 @@ class Version1Date20260824120000Test extends TestCase {
 	 * @return void
 	 */
 	public function testAMissingFlowRunsTableIsReportedAndNotAltered(): void {
-		$schema = $this->createMock(originalClassName: ISchemaWrapper::class);
+		$schema = $this->createMock(type: ISchemaWrapper::class);
 		$schema->method('hasTable')->with('openregister_flow_runs')->willReturn(false);
 		$schema->expects($this->never())->method('getTable');
-		$output = $this->createMock(originalClassName: IOutput::class);
+		$output = $this->createMock(type: IOutput::class);
 		$output->expects($this->once())->method('info')
 			->with('[or-delegated-identity] openregister_flow_runs does not exist; nothing to alter.');
 
@@ -407,7 +407,7 @@ class Version1Date20260824120000Test extends TestCase {
 	 * @return ISchemaWrapper The schema double.
 	 */
 	private function schemaWith(object $table): ISchemaWrapper {
-		$schema = $this->createMock(originalClassName: ISchemaWrapper::class);
+		$schema = $this->createMock(type: ISchemaWrapper::class);
 		$schema->method('hasTable')->with('openregister_flow_runs')->willReturn(true);
 		$schema->method('getTable')->with('openregister_flow_runs')->willReturn($table);
 
@@ -424,6 +424,6 @@ class Version1Date20260824120000Test extends TestCase {
 	private function changeSchema(ISchemaWrapper $schema): ?ISchemaWrapper {
 		$migration = new Version1Date20260824120000(connection: $this->connection());
 
-		return $migration->changeSchema(output: $this->createMock(originalClassName: IOutput::class), schemaClosure: static fn () => $schema, options: []);
+		return $migration->changeSchema(output: $this->createMock(type: IOutput::class), schemaClosure: static fn () => $schema, options: []);
 	}
 }

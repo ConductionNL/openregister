@@ -20,6 +20,7 @@ declare(strict_types=1);
 namespace OCA\OpenRegister\Tests\Unit\Db\MagicMapper;
 
 use Doctrine\DBAL\Platforms\MariaDBPlatform;
+use OCA\OpenRegister\Tests\Unit\Db\MagicMapper\Support\MagicMapperFields;
 use Doctrine\DBAL\Platforms\PostgreSQLPlatform;
 use Doctrine\DBAL\Platforms\SqlitePlatform;
 use Exception;
@@ -43,6 +44,8 @@ use OCP\IGroupManager;
 use OCP\IUserManager;
 use OCP\IUserSession;
 use OCP\IDBConnection;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Container\ContainerInterface;
 use Psr\Log\LoggerInterface;
@@ -50,37 +53,35 @@ use ReflectionMethod;
 use ReflectionProperty;
 use RuntimeException;
 
-/**
- * @covers \OCA\OpenRegister\Db\MagicMapper
- * @uses   \OCA\OpenRegister\Db\MagicMapper\SqliteCatalogue
- * @uses   \OCA\OpenRegister\Db\MagicMapper\MagicMetadataColumnHealer
- * @uses   \OCA\OpenRegister\Db\MagicMapper\MagicTableSql
- * @uses   \OCA\OpenRegister\Db\MagicMapper\MagicMapperIdentity
- * @uses   \OCA\OpenRegister\Db\MagicMapper\MagicRbacSettings
- * @uses   \OCA\OpenRegister\Db\MagicMapper\MagicTableTarget
- * @uses   \OCA\OpenRegister\Db\MagicMapper\MagicRowWrite
- * @uses   \OCA\OpenRegister\Db\CatalogueScope
- * @uses   \OCA\OpenRegister\Db\Register
- * @uses   \OCA\OpenRegister\Db\RegisterSchema
- * @uses   \OCA\OpenRegister\Db\Schema
- * @uses   \OCA\OpenRegister\Db\ObjectEntity
- * @uses   \OCA\OpenRegister\Service\WritePhase
- * @uses   \OCA\OpenRegister\Db\MagicMapper\MagicIdentifierFind
- * @uses   \OCA\OpenRegister\Db\MagicMapper\MultiSchemaSearch
- * @uses   \OCA\OpenRegister\Db\MagicMapper\MagicTableIndexCatalogue
- * @uses   \OCA\OpenRegister\Db\MagicMapper\MagicColumnSql
- * @uses   \OCA\OpenRegister\Db\MagicMapper\MagicPgTrgmProbe
- * @uses   \OCA\OpenRegister\Db\MagicMapper\MagicTableCreator
- * @uses   \OCA\OpenRegister\Db\MagicMapper\MagicTableDdl
- * @uses   \OCA\OpenRegister\Db\MagicMapper\MagicTableIdentityIndex
- * @uses   \OCA\OpenRegister\Db\MagicMapper\MagicTableIndexRun
- * @uses   \OCA\OpenRegister\Db\MagicMapper\MagicTableIndexer
- * @uses \OCA\OpenRegister\Service\Schemas\SchemaDeclarationValidators
- * @uses \OCA\OpenRegister\Service\Schemas\UniqueConstraintEvaluator
- * @uses \OCA\OpenRegister\Service\WritePhaseProbe
- * @uses \OCA\OpenRegister\Db\MagicMapper\MagicCatalogueCache
- * @uses \OCA\OpenRegister\AppInfo\ClassAliasMap
- */
+#[CoversClass(\OCA\OpenRegister\Db\MagicMapper::class)]
+#[UsesClass(\OCA\OpenRegister\Db\MagicMapper\SqliteCatalogue::class)]
+#[UsesClass(\OCA\OpenRegister\Db\MagicMapper\MagicMetadataColumnHealer::class)]
+#[UsesClass(\OCA\OpenRegister\Db\MagicMapper\MagicTableSql::class)]
+#[UsesClass(\OCA\OpenRegister\Db\MagicMapper\MagicMapperIdentity::class)]
+#[UsesClass(\OCA\OpenRegister\Db\MagicMapper\MagicRbacSettings::class)]
+#[UsesClass(\OCA\OpenRegister\Db\MagicMapper\MagicTableTarget::class)]
+#[UsesClass(\OCA\OpenRegister\Db\MagicMapper\MagicRowWrite::class)]
+#[UsesClass(\OCA\OpenRegister\Db\CatalogueScope::class)]
+#[UsesClass(\OCA\OpenRegister\Db\Register::class)]
+#[UsesClass(\OCA\OpenRegister\Db\RegisterSchema::class)]
+#[UsesClass(\OCA\OpenRegister\Db\Schema::class)]
+#[UsesClass(\OCA\OpenRegister\Db\ObjectEntity::class)]
+#[UsesClass(\OCA\OpenRegister\Service\WritePhase::class)]
+#[UsesClass(\OCA\OpenRegister\Db\MagicMapper\MagicIdentifierFind::class)]
+#[UsesClass(\OCA\OpenRegister\Db\MagicMapper\MultiSchemaSearch::class)]
+#[UsesClass(\OCA\OpenRegister\Db\MagicMapper\MagicTableIndexCatalogue::class)]
+#[UsesClass(\OCA\OpenRegister\Db\MagicMapper\MagicColumnSql::class)]
+#[UsesClass(\OCA\OpenRegister\Db\MagicMapper\MagicPgTrgmProbe::class)]
+#[UsesClass(\OCA\OpenRegister\Db\MagicMapper\MagicTableCreator::class)]
+#[UsesClass(\OCA\OpenRegister\Db\MagicMapper\MagicTableDdl::class)]
+#[UsesClass(\OCA\OpenRegister\Db\MagicMapper\MagicTableIdentityIndex::class)]
+#[UsesClass(\OCA\OpenRegister\Db\MagicMapper\MagicTableIndexRun::class)]
+#[UsesClass(\OCA\OpenRegister\Db\MagicMapper\MagicTableIndexer::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Schemas\SchemaDeclarationValidators::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Schemas\UniqueConstraintEvaluator::class)]
+#[UsesClass(\OCA\OpenRegister\Service\WritePhaseProbe::class)]
+#[UsesClass(\OCA\OpenRegister\Db\MagicMapper\MagicCatalogueCache::class)]
+#[UsesClass(\OCA\OpenRegister\AppInfo\ClassAliasMap::class)]
 class MagicMapperRemainingBranchesTest extends TestCase {
 
 	/**
@@ -143,7 +144,7 @@ class MagicMapperRemainingBranchesTest extends TestCase {
 			'appConfig' => $this->createMock(IAppConfig::class),
 		];
 		foreach ($values as $name => $value) {
-			(new ReflectionProperty(MagicMapper::class, $name))->setValue($mapper, $value);
+			MagicMapperFields::set($name, $mapper, $value);
 		}
 
 		return $mapper;
@@ -258,7 +259,7 @@ class MagicMapperRemainingBranchesTest extends TestCase {
 		$stub = $this->createMock(MagicMetadataColumnHealer::class);
 		$stub->expects($this->once())->method('inspect')->with('openregister_table_1_2')->willReturn(['_status' => ['name' => '_status']]);
 		$stub->expects($this->once())->method('heal')->with('openregister_table_1_2')->willReturn(['added' => ['_status'], 'failed' => []]);
-		(new ReflectionProperty(MagicMapper::class, 'metadataColumnHealer'))->setValue($mapper, $stub);
+		MagicMapperFields::set('metadataColumnHealer', $mapper, $stub);
 
 		$this->assertSame(['_status' => ['name' => '_status']], $mapper->inspectMetadataColumns('openregister_table_1_2'));
 		$this->assertSame(['added' => ['_status'], 'failed' => []], $mapper->healMetadataColumns('openregister_table_1_2'));
@@ -316,11 +317,11 @@ class MagicMapperRemainingBranchesTest extends TestCase {
 	}//end testColumnSetFromSqliteAndOnFailure()
 
 	/**
-	 * Priming table existence skips SQLite and survives a failing catalogue read.
+	 * Priming table existence reads SQLite's own catalogue once, and survives a failing catalogue read on either platform.
 	 *
 	 * @return void
 	 */
-	public function testPrimingTableExistenceSkipsSqliteAndSurvivesFailure(): void {
+	public function testPrimingTableExistenceReadsSqliteOnceAndSurvivesFailure(): void {
 		[$register, $schemaA] = self::pair(1, 2);
 		[, $schemaB] = self::pair(1, 3);
 		$pairs = [['register' => $register, 'schema' => $schemaA], ['register' => $register, 'schema' => $schemaB]];
@@ -328,18 +329,19 @@ class MagicMapperRemainingBranchesTest extends TestCase {
 
 		$sqlite = $this->createMock(IDBConnection::class);
 		$sqlite->method('getDatabasePlatform')->willReturn(new SqlitePlatform());
-		$sqlite->expects($this->never())->method('prepare');
+		$sqlite->expects($this->once())->method('prepare')->willThrowException(new Exception('no sqlite_master'));
 		$mapper = $this->mapper($sqlite, ['getTableNameForRegisterSchema']);
 		$mapper->method('getTableNameForRegisterSchema')->willReturnCallback($names);
 		$this->call($mapper, 'primeTableExistenceForPairs', ['registerSchemaPairs' => $pairs]);
+		$this->assertSame('[MagicMapper] Batched table existence read failed, probing tables one by one', $this->logs[0][1]);
 		$this->assertSame([], (new \ReflectionMethod(MagicMapper::class, 'requestMemo'))->invoke($mapper)->tableExists);
 
 		$mapper = $this->mapper($this->failingDb(new MariaDBPlatform()), ['getTableNameForRegisterSchema']);
 		$mapper->method('getTableNameForRegisterSchema')->willReturnCallback($names);
 		$this->call($mapper, 'primeTableExistenceForPairs', ['registerSchemaPairs' => $pairs]);
-		$this->assertSame('[MagicMapper] Batched table existence read failed, probing tables one by one', $this->logs[0][1]);
+		$this->assertSame('[MagicMapper] Batched table existence read failed, probing tables one by one', $this->logs[1][1]);
 		$this->assertSame([], (new \ReflectionMethod(MagicMapper::class, 'requestMemo'))->invoke($mapper)->tableExists);
-	}//end testPrimingTableExistenceSkipsSqliteAndSurvivesFailure()
+	}//end testPrimingTableExistenceReadsSqliteOnceAndSurvivesFailure()
 
 	/**
 	 * A union row carries its search score over as a relevance percentage.

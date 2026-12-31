@@ -172,6 +172,13 @@ final class DeploymentServiceTest extends TestCase {
 		$this->assertFalse($deployment->isRollback());
 	}//end testADeploymentRecordsBothSidesOfEveryValueItMoved()
 
+	/**
+	 * A set holding one refusing value is refused whole, naming the value, and nothing is written.
+	 *
+	 * @spec openspec/specs/configuration-deployment/spec.md#scenario-a-partial-deployment-does-not-happen
+	 *
+	 * @return void
+	 */
 	public function testASetHoldingOneRefusingValueWritesNothingAtAll(): void {
 		$preview = [
 			'changes' => [

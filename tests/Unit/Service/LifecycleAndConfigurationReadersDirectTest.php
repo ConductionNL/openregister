@@ -30,6 +30,7 @@ use OCA\OpenRegister\Service\ConfigurationDeployment\ConfigurationLayer;
 use OCA\OpenRegister\Service\ConfigurationDeployment\ConfigurationProvenance;
 use OCA\OpenRegister\Service\ConfigurationDeployment\ConfigurationSnapshot;
 use OCA\OpenRegister\Service\Handoff\HandoffKindContract;
+use OCA\OpenRegister\Service\Lifecycle\StateFieldAudience;
 use OCA\OpenRegister\Service\Lifecycle\StateFieldRuleResolver;
 use OCA\OpenRegister\Service\Lifecycle\TransitionPayload;
 use OCA\OpenRegister\Service\Rules\ConditionDialect;
@@ -48,8 +49,7 @@ use ReflectionClass;
 class LifecycleAndConfigurationReadersDirectTest extends TestCase {
 	private function rules(): StateFieldRuleResolver {
 		return new StateFieldRuleResolver(
-			$this->createMock(IUserSession::class),
-			$this->createMock(IGroupManager::class),
+			new StateFieldAudience($this->createMock(IUserSession::class), $this->createMock(IGroupManager::class)),
 			new ConditionDialect($this->createMock(CalculationEvaluatorInterface::class))
 		);
 	}

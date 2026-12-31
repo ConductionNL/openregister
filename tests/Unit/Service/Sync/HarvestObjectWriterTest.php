@@ -23,17 +23,23 @@ use OCA\OpenRegister\Service\MappingService;
 use OCA\OpenRegister\Service\Sync\HarvestedRecord;
 use OCA\OpenRegister\Service\Sync\HarvestImportServices;
 use OCA\OpenRegister\Service\Sync\HarvestObjectWriter;
+use OCA\OpenRegister\Service\Sync\HarvestWriteTarget;
 use OCA\OpenRegister\Service\Dmn\DecisionTableEvaluator;
 use OCA\OpenRegister\Service\Sync\SyncConflictResolver;
 use OCA\OpenRegister\Service\Sync\SyncRecordStatus;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 
-/**
- * @covers \OCA\OpenRegister\Service\Sync\HarvestObjectWriter
- * @uses \OCA\OpenRegister\Service\Sync\HarvestedRecord
- * @uses \OCA\OpenRegister\Service\Sync\HarvestImportServices
- * @uses \OCA\OpenRegister\Db\ObjectEntity
- */
+#[CoversClass(\OCA\OpenRegister\Service\Sync\HarvestObjectWriter::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Sync\HarvestedRecord::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Sync\HarvestImportServices::class)]
+#[UsesClass(\OCA\OpenRegister\Db\ObjectEntity::class)]
+#[UsesClass(\OCA\OpenRegister\Db\Source::class)]
+#[UsesClass(\OCA\OpenRegister\Db\SyncRecord::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Dmn\DecisionTableEvaluator::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Sync\SyncConflictResolver::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Sync\HarvestWriteTarget::class)]
 final class HarvestObjectWriterTest extends TestCase {
 
 	/**
@@ -91,7 +97,7 @@ final class HarvestObjectWriterTest extends TestCase {
 		$record->setConflictReason('old');
 		$item = new HarvestedRecord($record, ['title' => 'A'], 'h1', null);
 
-		$this->assertSame('created', $this->writer('new-1', $saves)->writeAndSettle(new Source(), $item, null));
+		$this->assertSame('created', $this->writer('new-1', $saves)->writeAndSettle($item, new HarvestWriteTarget(new Source(), null)));
 		$this->assertSame([[['title' => 'A'], null]], $saves);
 		$this->assertSame('new-1', $record->getObjectUuid());
 		$this->assertSame('h1', $record->getContentHash());
@@ -110,7 +116,7 @@ final class HarvestObjectWriterTest extends TestCase {
 		$record = new SyncRecord();
 		$item   = new HarvestedRecord($record, ['title' => 'B'], 'h2', null);
 
-		$this->assertSame('updated', $this->writer(null, $saves)->writeAndSettle(new Source(), $item, 'obj-1'));
+		$this->assertSame('updated', $this->writer(null, $saves)->writeAndSettle($item, new HarvestWriteTarget(new Source(), 'obj-1')));
 		$this->assertSame('obj-1', $saves[0][1]);
 		$this->assertSame('obj-1', $record->getObjectUuid());
 	}//end testATrackedItemIsUpdatedAndKeepsItsUuid()

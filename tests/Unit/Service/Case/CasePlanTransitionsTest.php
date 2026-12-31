@@ -25,16 +25,17 @@ namespace OCA\OpenRegister\Tests\Unit\Service\Case;
 use OCA\OpenRegister\Db\CaseItem;
 use OCA\OpenRegister\Exception\CaseTransitionException;
 use OCA\OpenRegister\Service\Case\CasePlanTransitions;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 
 /**
  * Table-driven coverage of CasePlanTransitions.
- *
- * @covers \OCA\OpenRegister\Service\Case\CasePlanTransitions
- * @covers \OCA\OpenRegister\Exception\CaseTransitionException
- * @uses \OCA\OpenRegister\Db\CaseItem
  */
+#[CoversClass(\OCA\OpenRegister\Service\Case\CasePlanTransitions::class)]
+#[CoversClass(\OCA\OpenRegister\Exception\CaseTransitionException::class)]
+#[UsesClass(\OCA\OpenRegister\Db\CaseItem::class)]
 class CasePlanTransitionsTest extends TestCase {
 
 	/**

@@ -11,15 +11,15 @@ use OCA\OpenRegister\Controller\ObjectsController;
 use OCP\AppFramework\Db\DoesNotExistException;
 use OCP\AppFramework\Http\JSONResponse;
 use OCP\IRequest;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 use ReflectionClass;
 use ReflectionMethod;
 
 /**
  * The helpers split out of merge() and moveToRequestedTarget() keep their answers.
- *
- * @covers \OCA\OpenRegister\Controller\ObjectsController
  */
+#[CoversClass(\OCA\OpenRegister\Controller\ObjectsController::class)]
 class ObjectsControllerSplitUnitsTest extends TestCase {
 
 	private static function mergeFailure(\Exception $exception): JSONResponse {

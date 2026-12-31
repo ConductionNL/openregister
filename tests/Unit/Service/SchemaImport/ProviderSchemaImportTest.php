@@ -66,6 +66,13 @@ class ProviderSchemaImportTest extends TestCase {
 	private array $written = [];
 
 	/**
+	 * A schema the fake importer reports instead of the DON api schema.
+	 *
+	 * @var ImportedSchema|null
+	 */
+	private ?ImportedSchema $reported = null;
+
+	/**
 	 * The referenced documents the fake source serves, by URL.
 	 *
 	 * @var array<string, array<string, mixed>>
@@ -152,7 +159,7 @@ class ProviderSchemaImportTest extends TestCase {
 	 */
 	private function subject(?\Throwable $refusal = null): ProviderSchemaImport {
 		$imports = $this->createMock(ProviderImportService::class);
-		$imports->method('preview')->willReturn($this->donApi());
+		$imports->method('preview')->willReturn($this->reported ?? $this->donApi());
 
 		$writer = $this->createMock(ImportedSchemaWriter::class);
 		$writer->method('slugTaken')->willReturn(false);
@@ -169,6 +176,62 @@ class ProviderSchemaImportTest extends TestCase {
 
 		return new ProviderSchemaImport(preview: new ProviderPreview(imports: $imports, mapper: new OpenRegisterMapper()), writer: $writer, referenced: $this->referenced());
 	}//end subject()
+
+	/**
+	 * A schema that extends a remote parent: its own property, the two it inherited, and the allOf reference.
+	 *
+	 * @return ImportedSchema The imported schema.
+	 */
+	private function badRequest(): ImportedSchema {
+		$base = 'https://static.developer.overheid.nl/schemas/don/';
+		return new ImportedSchema([
+			'heading' => new ImportedSchemaHeading(title: 'Bad request', description: ''),
+			'definition' => new ImportedSchemaDefinition(
+				properties: ['invalidParams' => ['type' => 'string'], 'type' => ['type' => 'string'], 'title' => ['type' => 'string']],
+				jsonld: []
+			),
+			'importSource' => ['upstream' => ['url' => $base.'bad-request', 'iri' => $base.'bad-request', 'commit' => '9b2c4e1']],
+			'references' => [
+				['kind' => 'allOf', 'property' => 'allOf:Problem', 'ref' => 'problem', 'resolvedUrl' => $base.'problem', 'title' => 'Problem', 'array' => false, 'suggested' => 'imported', 'inherited' => ['type', 'title']],
+			],
+		]);
+	}//end badRequest()
+
+	/**
+	 * Scenario "An allOf parent is linked": the parent is created first, the root sets allOf to it and no longer repeats the inherited properties.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/changes/schema-import-external-sources/specs/schema-import/spec.md#REQ-SIE-003
+	 */
+	public function testALinkedAllOfParentIsImportedAndTheRootExtendsIt(): void {
+		$this->reported = $this->badRequest();
+		$this->documents['https://static.developer.overheid.nl/schemas/don/problem'] = ['title' => 'Problem', 'properties' => ['type' => ['type' => 'string'], 'title' => ['type' => 'string']]];
+		$result = $this->subject()->import(request: $this->request(plan: ['allOf:Problem' => ['mode' => 'imported']]), userId: 'sanne');
+
+		$this->assertSame(['don-problem', 'don-bad-request'], array_column($result->created, 'slug'));
+		[$parent, $root] = $this->written;
+		$this->assertSame(['type', 'title'], array_keys($parent['properties']));
+		$this->assertSame(['don-problem'], $root['allOf']);
+		$this->assertSame(['invalidParams'], array_keys($root['properties']));
+	}//end testALinkedAllOfParentIsImportedAndTheRootExtendsIt()
+
+	/**
+	 * Scenario "An allOf parent is inlined": nothing is fetched, the root keeps the merged properties and has no allOf.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/changes/schema-import-external-sources/specs/schema-import/spec.md#REQ-SIE-003
+	 */
+	public function testAnInlinedAllOfParentStaysMergedAndIsNotLinked(): void {
+		$this->reported = $this->badRequest();
+		$result = $this->subject()->import(request: $this->request(plan: ['allOf:Problem' => ['mode' => 'inline']]), userId: 'sanne');
+
+		$this->assertSame(['don-bad-request'], array_column($result->created, 'slug'));
+		$this->assertArrayNotHasKey('allOf', $this->written[0]);
+		$this->assertSame(['invalidParams', 'type', 'title'], array_keys($this->written[0]['properties']));
+		$this->assertSame([], $this->fetched);
+	}//end testAnInlinedAllOfParentStaysMergedAndIsNotLinked()
 
 	/**
 	 * A request for the DON api schema with a reference plan.

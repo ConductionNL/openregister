@@ -40,6 +40,7 @@ transition and re-enters the step that asked to wait.
 - **WHEN** the run executes
 - **THEN** its status is `suspended` and `resumeAt` is set
 - **AND** its marking still holds the place before the suspended step
+- @e2e exclude engine-internal run state with no screen of its own; asserted by phpunit:OCA\OpenRegister\Tests\Unit\Service\Flow\FlowRunServiceTest::testInATwoNodeFlowTheRunWaitsBeforeTheSuspendedStep (a two-node flow whose second step suspends: status suspended, resumeAt set, the first step ran once and the token waits on the suspended step's place), ::testAStepThatSuspendsLeavesTheRunResumable and ::testASuspendedRunKeepsItsPlaceInTheGraph
 
 ### Requirement: Resuming carries the run's own items (REQ-FR-003)
 

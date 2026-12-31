@@ -30,8 +30,6 @@ use PHPUnit\Framework\TestCase;
  * reach each branch of the trigger validator. Expected values were recorded
  * from the code before its refactor and live in
  * `fixtures/notification-trigger-validator-golden.json`.
- *
- * @coversDefaultClass \OCA\OpenRegister\Notifications\Service\Notification\NotificationTriggerValidator
  */
 class NotificationTriggerValidatorGoldenTest extends TestCase {
 

@@ -40,7 +40,7 @@
  *
  * @link https://www.OpenRegister.app
  *
- * @spec openspec/changes/pdf-anonymisation/specs/pdf-anonymisation/spec.md
+ * @spec openspec/specs/pdf-anonymisation/spec.md
  */
 
 declare(strict_types=1);
@@ -50,6 +50,7 @@ namespace OCA\OpenRegister\Tests\Integration\Pdf;
 use OCA\OpenRegister\Exception\PdfAnonymisationException;
 use OCA\OpenRegister\Files\Service\File\Pdf\PdfTextReplacer;
 use OCA\OpenRegister\Files\Service\File\Pdf\RedactionPlan;
+use PHPUnit\Framework\Attributes\Group;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 
@@ -65,10 +66,9 @@ use Psr\Log\LoggerInterface;
  *   "must_be_absent": ["Jan Jansen", "Janssen"]
  * }
  * ```
- *
- * @group integration
- * @group pdf-anonymisation
  */
+#[Group('integration')]
+#[Group('pdf-anonymisation')]
 class AnonymisationFlowTest extends TestCase {
 
 	/**
@@ -166,7 +166,7 @@ class AnonymisationFlowTest extends TestCase {
 						. '(GDPR-anonymisation invariant — see spec REQ %s).',
 						basename($pdfPath),
 						json_encode($needle),
-						'openspec/changes/pdf-anonymisation/specs/pdf-anonymisation/spec.md'
+						'openspec/specs/pdf-anonymisation/spec.md'
 					)
 				);
 			}

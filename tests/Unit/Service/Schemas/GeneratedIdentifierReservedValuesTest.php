@@ -25,15 +25,17 @@ namespace OCA\OpenRegister\Tests\Unit\Service\Schemas;
 use PHPUnit\Framework\Attributes\DataProvider;
 use OCA\OpenRegister\Service\Schemas\GeneratedIdentifierException;
 use OCA\OpenRegister\Service\Schemas\GeneratedIdentifierReservedValues;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 
 /**
  * Exact values and /patterns/ are reserved; a list that is not a list of non-empty strings, or a broken pattern, is refused.
  *
- * @covers \OCA\OpenRegister\Service\Schemas\GeneratedIdentifierReservedValues
- * @uses   \OCA\OpenRegister\Service\Schemas\GeneratedIdentifierException
- * @uses   \OCA\OpenRegister\Service\Schemas\PropertyVocabularyException
  */
+#[CoversClass(\OCA\OpenRegister\Service\Schemas\GeneratedIdentifierReservedValues::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Schemas\GeneratedIdentifierException::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Schemas\PropertyVocabularyException::class)]
 final class GeneratedIdentifierReservedValuesTest extends TestCase {
 
 	/**
@@ -91,6 +93,7 @@ final class GeneratedIdentifierReservedValuesTest extends TestCase {
 	 *
 	 * @param mixed  $reserved The reserved value.
 	 * @param string $fragment A fragment of the refusal.
+	 *
 	 *
 	 * @return void
 	 */

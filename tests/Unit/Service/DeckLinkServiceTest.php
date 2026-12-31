@@ -36,6 +36,7 @@ use OCP\App\IAppManager;
 use OCP\IUser;
 use OCP\IUserManager;
 use OCP\IUserSession;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use Psr\Container\ContainerInterface;
@@ -45,11 +46,11 @@ use Psr\Log\LoggerInterface;
  * DeckLinkServiceTest.
  *
  * @SuppressWarnings(PHPMD.TooManyPublicMethods)
- * @uses \OCA\OpenRegister\Service\LinkTarget
- * @uses \OCA\OpenRegister\Service\DeckRowMapper
- * @uses   \OCA\OpenRegister\Service\DeckCardFields
- * @uses   \OCA\OpenRegister\Service\DeckPickerRows
  */
+#[UsesClass(\OCA\OpenRegister\Service\LinkTarget::class)]
+#[UsesClass(\OCA\OpenRegister\Service\DeckRowMapper::class)]
+#[UsesClass(\OCA\OpenRegister\Service\DeckCardFields::class)]
+#[UsesClass(\OCA\OpenRegister\Service\DeckPickerRows::class)]
 class DeckLinkServiceTest extends TestCase {
 	private DeckLinkMapper&MockObject $mapper;
 	private IAppManager&MockObject $appManager;

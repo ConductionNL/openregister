@@ -40,19 +40,20 @@ use OCP\IRequest;
 use OCP\ISession;
 use OCP\IUser;
 use OCP\IUserSession;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 
 /**
  * Only a signed-in person who can read the file sets a review mark.
- *
- * @covers \OCA\OpenRegister\Controller\RedactionReviewMarkController
- * @covers \OCA\OpenRegister\Controller\Support\RedactionReviewCaller
- * @covers \OCA\OpenRegister\Controller\Support\RedactionReviewMarkServices
- * @covers \OCA\OpenRegister\Db\RedactionReviewMark
- * @uses   \OCA\OpenRegister\Files\Service\File\CallerFileAccess
- * @uses   \OCA\OpenRegister\Service\Anonymisation\RedactionRunFingerprint
- * @uses \OCA\OpenRegister\AppInfo\ClassAliasMap
  */
+#[CoversClass(\OCA\OpenRegister\Controller\RedactionReviewMarkController::class)]
+#[CoversClass(\OCA\OpenRegister\Controller\Support\RedactionReviewCaller::class)]
+#[CoversClass(\OCA\OpenRegister\Controller\Support\RedactionReviewMarkServices::class)]
+#[CoversClass(\OCA\OpenRegister\Db\RedactionReviewMark::class)]
+#[UsesClass(\OCA\OpenRegister\Files\Service\File\CallerFileAccess::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Anonymisation\RedactionRunFingerprint::class)]
+#[UsesClass(\OCA\OpenRegister\AppInfo\ClassAliasMap::class)]
 class ReviewMarkControllerTest extends TestCase {
 
 	/**

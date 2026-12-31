@@ -9,7 +9,7 @@
  * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
  * SPDX-License-Identifier: EUPL-1.2
  *
- * @spec openspec/changes/app-harvest-fetchers-and-flow-node/specs/data-sync-harvesting/spec.md
+ * @spec openspec/specs/data-sync-harvesting/spec.md
  */
 
 declare(strict_types=1);
@@ -38,7 +38,7 @@ use PHPUnit\Framework\TestCase;
 #[CoversClass(BoundaryFlowNodes::class)]
 #[UsesClass(CaseFlowNodes::class)]
 #[UsesClass(TriggerFlowNodes::class)]
-#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Listener\FlowNodes\DateAndWebhookTriggerFlowNodes::class)]
+#[UsesClass(\OCA\OpenRegister\Listener\FlowNodes\DateAndWebhookTriggerFlowNodes::class)]
 final class BoundaryFlowNodesTailTest extends TestCase {
 
 	public function testTheHarvestSourceNodeComesLastWhenWired(): void {

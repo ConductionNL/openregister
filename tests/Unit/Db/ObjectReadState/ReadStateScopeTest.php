@@ -14,12 +14,12 @@ namespace OCA\OpenRegister\Tests\Unit\Db\ObjectReadState;
 use OCA\OpenRegister\Db\ObjectReadState\ReadStateScope;
 use OCP\DB\QueryBuilder\IExpressionBuilder;
 use OCP\DB\QueryBuilder\IQueryBuilder;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 
-/**
- * @covers \OCA\OpenRegister\Db\ObjectReadState\ReadStateScope
- * @uses \OCA\OpenRegister\AppInfo\ClassAliasMap
- */
+#[CoversClass(\OCA\OpenRegister\Db\ObjectReadState\ReadStateScope::class)]
+#[UsesClass(\OCA\OpenRegister\AppInfo\ClassAliasMap::class)]
 class ReadStateScopeTest extends TestCase {
 
 	public function testBothColumnsAreConstrainedInOrder(): void {

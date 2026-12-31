@@ -20,8 +20,8 @@ declare(strict_types=1);
 
 namespace OCA\OpenRegister\Tests\Unit\Service\Credential;
 
-use OCA\OpenRegister\Service\Credential\BrokerCaller;
-use OCA\OpenRegister\Service\Credential\BrokerOutboundCall;
+use OCA\OpenRegister\Kernel\Contracts\Integrations\BrokerCaller;
+use OCA\OpenRegister\Kernel\Contracts\Integrations\BrokerOutboundCall;
 use PHPUnit\Framework\TestCase;
 
 /**
@@ -29,14 +29,15 @@ use PHPUnit\Framework\TestCase;
  */
 class BrokerBackgroundCallObjectsTest extends TestCase {
 	/**
-	 * A caller keeps the credential, the app and the user, and names nobody by default.
+	 * A caller keeps the credential, the app and the user; by default it names nobody (a system call), and an empty user stays empty.
 	 */
 	public function testCallerKeepsItsValuesAndNamesNobodyByDefault(): void {
 		$caller = new BrokerCaller(credentialId: 'uuid-1', appId: 'hermiq', actingUserId: 'bob');
 		$this->assertSame('uuid-1', $caller->credentialId);
 		$this->assertSame('hermiq', $caller->appId);
 		$this->assertSame('bob', $caller->actingUserId);
-		$this->assertSame('', (new BrokerCaller(credentialId: 'uuid-1', appId: 'hermiq'))->actingUserId);
+		$this->assertNull((new BrokerCaller(credentialId: 'uuid-1', appId: 'hermiq'))->actingUserId);
+		$this->assertSame('', (new BrokerCaller(credentialId: 'uuid-1', appId: 'hermiq', actingUserId: ''))->actingUserId);
 	}
 
 	/**

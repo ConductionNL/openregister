@@ -86,7 +86,7 @@ interface RedactionSettingsInterface extends PersonDetectionSourcesInterface {
 	 *
 	 * @return bool True when review is required.
 	 *
-	 * @spec openspec/changes/archive/2026-12-05-redaction-release-safeguards/tasks.md#task-2.3
+	 * @spec openspec/specs/redaction-output-guarantee/spec.md
 	 */
 	public function requireReview(): bool;
 
@@ -95,7 +95,7 @@ interface RedactionSettingsInterface extends PersonDetectionSourcesInterface {
 	 *
 	 * @return bool True when a colleague must anonymise what someone checked.
 	 *
-	 * @spec openspec/changes/archive/2026-12-05-redaction-release-safeguards/tasks.md#task-2.3
+	 * @spec openspec/specs/redaction-output-guarantee/spec.md
 	 */
 	public function fourEyes(): bool;
 

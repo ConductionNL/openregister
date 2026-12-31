@@ -626,6 +626,7 @@ disk and is then deleted wholesale, taking the runs that mattered with it.
 - **WHEN** its log entry is inspected
 - **THEN** the input it received, the output it produced (if any) and its log
   lines MUST all be available
+- @e2e exclude a run-log storage rule with no screen of its own; asserted by phpunit:OCA\OpenRegister\Tests\Unit\Service\Flow\FlowWalkHopEntriesTest::testAFailedEntryCarriesItsInputAndItsLogLines (the failed entry holds the input sample, no output, and the node's log lines with their levels) and ::testFailedEntrySaysWhatItReceived (a long input is sampled and says so)
 
 #### Scenario: A large item list is sampled, and says so
 - **GIVEN** a node that returns more items than the record's bound
@@ -1083,7 +1084,7 @@ writing anything.
 - **GIVEN** a schedule trigger whose `runAs` names a user that does not resolve
 - **WHEN** its config is validated
 - **THEN** the save MUST be refused, naming the unresolvable user
-- @e2e exclude engine behaviour with no screen of its own (run lifecycle, Petri-net core, document validation or API); asserted by phpunit:FlowTriggerValidatorTest::testAScheduleTriggerNamingAGhostIsRefusedNamingTheUser
+- @e2e exclude behaviour with no screen of its own, asserted by the unit test; asserted by phpunit:Service\Flow\FlowTriggerValidatorTest::testAScheduleTriggerNamingAGhostIsRefusedNamingTheUser
 
 #### Scenario: A disabled flow's schedule trigger may wait for its runAs
 - **GIVEN** a flow saved with `enabled` false whose schedule trigger has a valid
@@ -1120,6 +1121,7 @@ with a reason naming it, rather than continuing under any fallback.
 - **AND** C's permission on that schema is removed while the run is suspended
 - **WHEN** the run resumes and reaches a write to that schema
 - **THEN** the write is refused
+- @e2e exclude no screen: the refusal happens when a background resume walks a write step after the acting user's right was removed; asserted by phpunit:Unit\Service\Flow\FlowRunAsResumeRightsTest::testAWriteAfterResumeIsRefusedOnceTheRightIsRevoked and FlowRunAsResumeRightsTest::testTheResumedStepResolvesTheIdentityAgain
 
 #### Scenario: A run whose identity has gone fails closed on resume
 - **GIVEN** a suspended run whose `runAs` names a user since removed
@@ -1247,7 +1249,7 @@ to be present and resolvable; this adds that the author must be entitled to it.
 
 - **WHEN** an author saves a schedule trigger naming themselves
 - **THEN** the save succeeds without consulting the grant store
-- @e2e exclude engine behaviour with no screen of its own (run lifecycle, Petri-net core, document validation or API); asserted by phpunit:FlowTriggerValidatorTest::testNamingYourselfNeedsNoGrant, testNamingYourselfSavesEvenWhenTheGrantStoreIsDown
+- @e2e exclude behaviour with no screen of its own, asserted by the unit test; asserted by phpunit:Service\Flow\FlowTriggerValidatorTest::testNamingYourselfSavesEvenWhenTheGrantStoreIsDown
 
 ### Requirement: A run MUST be able to park awaiting consent
 
@@ -1294,7 +1296,6 @@ switch SHALL be recorded in the audit trail with the actor.
 - **WHEN** the rule inventory for that schema is read
 - **THEN** four entries are returned in evaluation order
 - **AND** each names its source annotation and whether it is enabled
-- @e2e exclude rule inventory asserted in unit tests, no screen of its own; asserted by phpunit:Service\Rules\RuleInventoryServiceTest::testAnAdministratorReadsWhatWillRunInEvaluationOrder
 
 #### Scenario: a removed annotation leaves the inventory
 
@@ -1327,7 +1328,7 @@ last run and the last error after the detail rows are pruned.
 - **WHEN** the object is saved and the rule is evaluated
 - **THEN** the run log records verdict `no_match` for that rule and object
 - **AND** the entry names `bedrag` and the value 120
-- @e2e exclude engine behaviour with no screen of its own (run lifecycle, Petri-net core, document validation or API); asserted by phpunit:Rules\RuleRunRecorderTest::testARefusalIsRecordedWithItsDecidingOperand
+- @e2e exclude behaviour with no screen of its own, asserted by the unit test; asserted by phpunit:Service\Rules\RuleRunRecorderTest::testARefusalIsRecordedWithItsDecidingOperand
 
 #### Scenario: a calculation over an absent operand says which one
 
@@ -2175,14 +2176,13 @@ when it cannot reach what it needs to decide.
 - **GIVEN** a signed-in user in the same organisation as a flow, who does not own it and is not invited to run it
 - **WHEN** they call any endpoint that runs it
 - **THEN** the run is refused and no run row is created
-- @e2e exclude engine behaviour with no screen of its own (run lifecycle, Petri-net core, document validation or API); asserted by phpunit:FlowRunAuthorizationTest::testAColleagueWhoNeitherOwnsItNorMayEditIsRefused (the resolver refuses before any run is queued)
+- @e2e exclude behaviour with no screen of its own, asserted by the unit test; asserted by phpunit:Service\Flow\FlowRunAuthorizationTest::testAColleagueWhoNeitherOwnsItNorMayEditIsRefused
 
 #### Scenario: the owner may run their own flow
 
 - **GIVEN** the flow's owner, holding only the seeded `flow.run` right
 - **WHEN** they run it
 - **THEN** it runs
-- @e2e exclude covered by tests/Unit/Service/Flow/FlowRunAuthorizationTest.php::testTheOwnerMayRunTheirOwnFlow (phpunit)
 
 #### Scenario: the editing right alone does not run somebody else's flow
 
@@ -2218,26 +2218,25 @@ An owner or an administrator SHALL be able to invite a user or a group to run on
 - **GIVEN** a flow owned by one colleague and a second colleague without `flow.update`
 - **WHEN** the owner invites the second colleague and the second colleague runs the flow
 - **THEN** the run SHALL start
-- @e2e exclude engine behaviour with no screen of its own (run lifecycle, Petri-net core, document validation or API); asserted by phpunit:FlowInvitationTest::testTheRunDecisionAndTheDispatchCheckAgree (data set 'invited user': the run decision admits the invitee)
+- @e2e exclude behaviour with no screen of its own, asserted by the unit test; asserted by phpunit:Service\Flow\FlowInvitationTest::testTheRunDecisionAndTheDispatchCheckAgree
 
 #### Scenario: An invitation to a group admits its members
 - **GIVEN** a flow owned by one colleague and a group the second colleague is in
 - **WHEN** the owner invites the group and the second colleague runs the flow
 - **THEN** the run SHALL start
-- @e2e exclude engine behaviour with no screen of its own (run lifecycle, Petri-net core, document validation or API); asserted by phpunit:FlowInvitationTest::testTheRunDecisionAndTheDispatchCheckAgree (data set 'invited group')
+- @e2e exclude behaviour with no screen of its own, asserted by the unit test; asserted by phpunit:Service\Flow\FlowInvitationTest::testTheRunDecisionAndTheDispatchCheckAgree
 
 #### Scenario: A withdrawn invitation refuses again
 - **GIVEN** the second colleague's invitation is taken back
 - **WHEN** the second colleague runs the flow
 - **THEN** the run SHALL be refused and no run row SHALL be created
-- @e2e exclude engine behaviour with no screen of its own (run lifecycle, Petri-net core, document validation or API); asserted by phpunit:FlowInvitationTest::testWithdrawingAnInvitationRefusesTheNextRun (the run decision is refused, so nothing is queued)
 - **AND** a caller who can still see the flow (a `read` share) SHALL be told it is not shared with them to run; one who cannot see it SHALL get the same answer as for a flow that does not exist
+- @e2e exclude behaviour with no screen of its own, asserted by the unit test; asserted by phpunit:Service\Flow\FlowInvitationTest::testWithdrawingAnInvitationRefusesTheNextRun
 
 #### Scenario: Only the owner or an administrator invites
 - **GIVEN** a flow and a colleague who does not own it
 - **WHEN** that colleague tries to invite somebody to run it
 - **THEN** the invitation SHALL be refused and the share list SHALL be unchanged
-- @e2e exclude a share-list rule with no screen of its own; asserted by phpunit:Service\Flow\FlowServiceSharingTest::testARecipientCannotEditDeleteOrReshare (a non-owner's share update is refused and the list stays as it was)
 
 ### Requirement: A manual trigger declares where the person goes next
 

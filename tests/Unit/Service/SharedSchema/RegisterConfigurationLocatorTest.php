@@ -27,6 +27,8 @@ use OCA\OpenRegister\Service\SharedSchema\RegisterConfigurationLocator;
 use OCA\OpenRegister\Tests\Support\FunctionShadow;
 use OCP\App\AppPathNotFoundException;
 use OCP\App\IAppManager;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
@@ -34,11 +36,9 @@ use Psr\Log\LoggerInterface;
 /**
  * Exercises discovery, fragment merging and the register/schema slug matching
  * against real configuration documents written to a temporary app directory.
- *
- * @covers \OCA\OpenRegister\Service\SharedSchema\RegisterConfigurationLocator
- * @uses   \OCA\OpenRegister\Db\Register
- * @uses \OCA\OpenRegister\Db\Register
  */
+#[CoversClass(\OCA\OpenRegister\Service\SharedSchema\RegisterConfigurationLocator::class)]
+#[UsesClass(\OCA\OpenRegister\Db\Register::class)]
 class RegisterConfigurationLocatorTest extends TestCase {
 
 	/**

@@ -32,15 +32,16 @@ use OCA\OpenRegister\Search\Service\GraphQL\BoundedRun;
 use OCA\OpenRegister\Search\Service\GraphQL\GraphQLRequest;
 use OCA\OpenRegister\Search\Service\GraphQL\GraphQLService;
 use OCA\OpenRegister\Service\GraphQL\AdminQueryRunner;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 
 /**
- * @covers \OCA\OpenRegister\Service\GraphQL\AdminQueryRunner
- * @uses \OCA\OpenRegister\Exception\ReadOnlyQueryException
- *
  * @spec openspec/specs/admin-query-console/spec.md
  */
+#[CoversClass(\OCA\OpenRegister\Service\GraphQL\AdminQueryRunner::class)]
+#[UsesClass(\OCA\OpenRegister\Exception\ReadOnlyQueryException::class)]
 class AdminQueryRunnerTest extends TestCase {
 
 	/** @var GraphQLService&MockObject */
@@ -77,6 +78,11 @@ class AdminQueryRunnerTest extends TestCase {
 		$bound->assertWithinDeadline(static fn (): float => $after + 30.001);
 	}//end testAReadOnlyQueryRunsBoundedAtAThousandRowsAndThirtySeconds()
 
+	/**
+	 * A mutation is refused before the schema runs any resolver.
+	 *
+	 * @spec openspec/specs/admin-query-console/spec.md#scenario-a-mutation-is-refused-before-it-runs
+	 */
 	public function testAMutationIsRefusedAndNeverReachesTheSchema(): void {
 		$this->graphql->expects($this->never())->method('executeBounded');
 
