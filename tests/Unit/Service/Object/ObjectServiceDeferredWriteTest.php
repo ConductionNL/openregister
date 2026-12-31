@@ -47,10 +47,6 @@ use ReflectionNamedType;
 #[UsesClass(\OCA\OpenRegister\Service\SearchPeriod::class)]
 #[UsesClass(\OCA\OpenRegister\Service\Object\ObjectUpdateOptions::class)]
 #[UsesClass(\OCA\OpenRegister\AppInfo\ClassAliasMap::class)]
-#[UsesClass(\OCA\OpenRegister\Contract\BulkBatchDefaults::class)]
-#[UsesClass(\OCA\OpenRegister\Contract\BulkSaveOptions::class)]
-#[UsesClass(\OCA\OpenRegister\Contract\ObjectSelection::class)]
-#[UsesClass(\OCA\OpenRegister\Contract\SearchOptions::class)]
 #[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Service\Object\SaveObject\ObjectSaveGuards::class)]
 class ObjectServiceDeferredWriteTest extends TestCase {
 
