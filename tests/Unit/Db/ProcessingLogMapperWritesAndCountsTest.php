@@ -289,14 +289,14 @@ class ProcessingLogMapperWritesAndCountsTest extends TestCase {
 	 */
 	public function testASubjectReadHasNoConditionOnAnErasure(): void {
 		$this->mapper()->findForSubject(
-			new ProcessingLogSubject('BSN', '123456789'),
-			new ProcessingLogReadScope(null, null, null, true)
+			subject: new ProcessingLogSubject(type: 'BSN', value: '123456789'),
+			scope: new ProcessingLogReadScope(from: null, to: null, organisationId: null, includeConfidential: true)
 		);
 
 		$log = strtolower($this->log());
-		$this->assertStringContainsString('from(openregister_processing_log', $log);
+		$this->assertStringContainsString(needle: 'from(openregister_processing_log', haystack: $log);
 		foreach (['deleted', 'eras', 'vergetelheid', 'anonym', 'pseudonym', 'redact'] as $erasureMark) {
-			$this->assertStringNotContainsString($erasureMark, $log, 'an erased subject is read like any other');
+			$this->assertStringNotContainsString(needle: $erasureMark, haystack: $log, message: 'an erased subject is read like any other');
 		}
 	}//end testASubjectReadHasNoConditionOnAnErasure()
 
