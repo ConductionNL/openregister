@@ -48,6 +48,7 @@ use RuntimeException;
 #[UsesClass(\OCA\OpenRegister\Event\ObjectDeletedEvent::class)]
 #[UsesClass(\OCA\OpenRegister\Db\Schema::class)]
 #[UsesClass(\OCA\OpenRegister\Event\AbstractObjectEntityEvent::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Kernel\Contracts\Objects\QuietWrites::class)]
 final class RedactionPolicyCacheListenerTest extends TestCase {
 
 	/**
