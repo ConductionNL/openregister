@@ -87,6 +87,8 @@ class ProcessingLogMapperMigratedTest extends TestCase {
 	 * A subject's entries oldest first: its own rows and list rows naming it, never another type.
 	 *
 	 * @return void
+	 *
+	 * @spec openspec/specs/avg-verwerkingsregister/spec.md#scenario-confidential-activity-entries-are-fg-only
 	 */
 	public function testFindForSubject(): void {
 		$subject = new ProcessingLogSubject(type: 'bsn', value: '999990019');

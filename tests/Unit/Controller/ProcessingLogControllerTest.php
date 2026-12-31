@@ -185,6 +185,8 @@ class ProcessingLogControllerTest extends TestCase {
 	 * confidential entries.
 	 *
 	 * @return void
+	 *
+	 * @spec openspec/specs/avg-verwerkingsregister/spec.md#scenario-confidential-activity-entries-are-fg-only
 	 */
 	public function testPrivacyOfficerIsScopedAndSeesConfidential(): void {
 		$this->asUser('fg', ['privacy-officer']);

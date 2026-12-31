@@ -964,6 +964,7 @@ result, including the per-subject extract.
 - **WHEN** a non-FG administrator queries the log or generates a per-subject extract
 - **THEN** those entries MUST be excluded from the results
 - **AND** an FG-role user running the same query MUST see them
+- @e2e exclude covered by Db\ProcessingLogMapperMigratedTest::testFindForSubject (the default read scope leaves the confidential entry out and the scope that includes confidential entries returns it, on a real table) and Controller\ProcessingLogControllerTest::testPrivacyOfficerIsScopedAndSeesConfidential (an FG-role caller asks the mapper for confidential entries; a caller without the FG or admin role gets 403 from testNonPrivilegedUserIsForbidden) (phpunit)
 
 ### Requirement: The register MUST support org-level Art. 30 export and a per-subject extract, scoped and PII-safe (OR-PA-7)
 
