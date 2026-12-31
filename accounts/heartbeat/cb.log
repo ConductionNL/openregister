@@ -2090,3 +2090,5 @@ pat-check cb as=clydebarcode-conduction expected=clydebarcode-conduction pat=pre
 pat-check cb as=clydebarcode-conduction expected=clydebarcode-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
 2026-12-31T11:19:31Z cb-7 start pat-check cb as=clydebarcode-conduction expected=clydebarcode-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
 2026-12-31T11:26:48Z cb-8 start pat-check cb as=clydebarcode-conduction expected=clydebarcode-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL config skill:yes reviewskill:yes
+2026-12-31T12:03:57Z cb-8 end ConductionNL/portaliq#6037 PR #6038 (seat count singular); 7 reviews posted (larpinq#1734 #1733 #1732, design-system#1659, openregister#23089 #23088 #23087); portaliq#5229 signed-in render with a client organisation done, progress commented
+- 2026-12-31T12:03:57Z cb-8 run-end 39m reason:other: review queue empty twice, story built and PR open, render progress posted; under 6 minutes left stories:ConductionNL/portaliq#5229,ConductionNL/portaliq#6037
