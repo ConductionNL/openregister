@@ -54,10 +54,10 @@ class NotificationTemplatingReservedTest extends TestCase {
 	 * @return void
 	 */
 	public function testUuidFillsInAsItselfWithoutARelationLookup(): void {
-		$objects = $this->createMock(originalClassName: ObjectOperationsInterface::class);
+		$objects = $this->createMock(type: ObjectOperationsInterface::class);
 		$objects->expects(self::never())->method(constraint: 'find');
 
-		$text = (new NotificationTemplating(logger: $this->createMock(originalClassName: LoggerInterface::class), objectService: $objects))->render(
+		$text = (new NotificationTemplating(logger: $this->createMock(type: LoggerInterface::class), objectService: $objects))->render(
 			template: 'Id {{_uuid}}',
 			values: new PlaceholderValues(data: [], context: ['_uuid' => self::UUID])
 		);
@@ -116,6 +116,6 @@ class NotificationTemplatingReservedTest extends TestCase {
 	 * @return NotificationTemplating
 	 */
 	private function templating(): NotificationTemplating {
-		return new NotificationTemplating(logger: $this->createMock(originalClassName: LoggerInterface::class));
+		return new NotificationTemplating(logger: $this->createMock(type: LoggerInterface::class));
 	}//end templating()
 }//end class
