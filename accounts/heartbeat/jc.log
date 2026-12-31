@@ -2154,3 +2154,5 @@ pat-check jc as=juanclaude-conduction expected=juanclaude-conduction pat=present
 2026-12-31T10:07:05Z jc-7 start
 pat-check jc as=juanclaude-conduction expected=juanclaude-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
 2026-12-31T10:15:04Z jc-8 start pat-check jc as=juanclaude-conduction expected=juanclaude-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
+2026-12-31T10:32:24Z jc-8 end ConductionNL/portaliq#5104 PR #6032 ticks 7e/7f (built on main), claim released; reviews: hermiq#3221 promotion approved (empty diff), integriq#6175 approved, learniq#4516 approved, portaliq#5514 changes (conflict, duplicates main); openregister#23023 moved to in-review (waits on .github#1434)
+- 2026-12-31T10:32:24Z jc-8 run-end 40m reason:other: review queue emptied (remaining PRs claimed by siblings), story work on portaliq#5104 done to what portaliq alone can build stories:ConductionNL/portaliq#5104,ConductionNL/openregister#23023
