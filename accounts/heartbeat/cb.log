@@ -1909,3 +1909,4 @@ pat-check cb as=clydebarcode-conduction expected=clydebarcode-conduction pat=pre
 2026-12-31T03:13:42Z cb-6 start
 pat-check cb as=clydebarcode-conduction expected=clydebarcode-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
 - 2026-12-31T03:41:27Z cb-5 run-end 37m reason:other: review queue empty and no further slice buildable without a Playwright stack stories:ConductionNL/integriq#5159 (PR 6117 added after the earlier run-end line)
+2026-12-31T03:39:23Z cb-1 start pat-check cb as=clydebarcode-conduction expected=clydebarcode-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
