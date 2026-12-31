@@ -150,6 +150,18 @@ final class AnonymisationLogWriter {
 			$entity->setDetector($detector);
 		}
 
+		self::setSanitizationReport(entity: $entity, sanitization: $sanitization);
+	}//end setDiagnostics()
+
+	/**
+	 * Set the sanitisation report on a log row, as JSON, when there is one.
+	 *
+	 * @param AnonymisationLog        $entity       The row.
+	 * @param SanitizationReport|null $sanitization The last sanitisation report, if any.
+	 *
+	 * @return void
+	 */
+	private static function setSanitizationReport(AnonymisationLog $entity, ?SanitizationReport $sanitization): void {
 		if ($sanitization === null) {
 			return;
 		}
@@ -158,7 +170,7 @@ final class AnonymisationLogWriter {
 		if (is_string($encoded) === true) {
 			$entity->setSanitization($encoded);
 		}
-	}//end setDiagnostics()
+	}//end setSanitizationReport()
 
 	/**
 	 * The version record of the detection backend in effect, as JSON, with the
