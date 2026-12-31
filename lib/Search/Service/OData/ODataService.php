@@ -183,18 +183,14 @@ class ODataService {
 	 * @spec openspec/specs/rapportage-bi-export/spec.md#requirement-the-system-must-provide-an-odata-v4-endpoint-for-external-bi-tool-integration
 	 */
 	public static function nextLink(array $options, array $params): ?string {
-		$nextSkip = ($options['skip'] + $options['limit']);
-		if ($nextSkip >= $options['total']) {
+		$nextSkip  = ($options['skip'] + $options['limit']);
+		$remaining = self::remainingTop(options: $options);
+		if ($nextSkip >= $options['total'] || $remaining === 0) {
 			return null;
 		}
 
 		$next = self::carriedOptions(params: $params);
-		if ($options['top'] !== null) {
-			$remaining = ($options['top'] - $options['limit']);
-			if ($remaining <= 0) {
-				return null;
-			}
-
+		if ($remaining !== null) {
 			$next['$top'] = (string)$remaining;
 		}
 
@@ -202,6 +198,21 @@ class ODataService {
 
 		return self::queryString(options: $next);
 	}//end nextLink()
+
+	/**
+	 * The rows a `$top` still asks for after this page: 0 when its window is served, null without `$top`.
+	 *
+	 * @param array{top: int|null, skip: int, limit: int, total: int} $options The translated options and the matching row count.
+	 *
+	 * @return int|null
+	 */
+	private static function remainingTop(array $options): ?int {
+		if ($options['top'] === null) {
+			return null;
+		}
+
+		return max(0, ($options['top'] - $options['limit']));
+	}//end remainingTop()
 
 	/**
 	 * The non-empty options a next page repeats: `$filter`, `$select`, `$orderby` and `$count`.
