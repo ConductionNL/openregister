@@ -36,34 +36,32 @@ use OCP\IL10N;
 use OCP\IURLGenerator;
 use OCP\IUser;
 use OCP\IUserManager;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use RuntimeException;
 
-/**
- * @covers \OCA\OpenRegister\Service\Flow\Nodes\ObjectWriteBulk
- * @uses \OCA\OpenRegister\Db\Register
- * @uses \OCA\OpenRegister\Db\Register\RegisterSchemaIds
- * @uses \OCA\OpenRegister\Db\Schema
- * @uses \OCA\OpenRegister\Service\Flow\FlowItemShape
- * @uses \OCA\OpenRegister\Service\Flow\FlowItems
- * @uses \OCA\OpenRegister\Service\Flow\Nodes\FlowNodePresentation
- * @uses \OCA\OpenRegister\Service\Flow\Nodes\ObjectWriteBulkPage
- * @uses \OCA\OpenRegister\Service\Flow\Nodes\ObjectWriteConfigValidator
- * @uses \OCA\OpenRegister\Service\Flow\Nodes\ObjectWriteNode
- * @uses \OCA\OpenRegister\Service\Flow\Nodes\ObjectWriteOptions
- * @uses \OCA\OpenRegister\Service\Flow\Nodes\ObjectWritePayload
- * @uses \OCA\OpenRegister\Service\Flow\Nodes\ObjectWritePlan
- * @uses \OCA\OpenRegister\Service\Flow\Nodes\ObjectWritePlatform
- * @uses \OCA\OpenRegister\Service\Flow\Nodes\ObjectWriteStores
- * @uses \OCA\OpenRegister\Service\Flow\Nodes\ObjectWriteTemplate
- * @uses \OCA\OpenRegister\Kernel\Contracts\Value\BulkBatchDefaults
- * @uses \OCA\OpenRegister\Kernel\Contracts\Value\BulkSaveOptions
- * @uses \OCA\OpenRegister\Service\Flow\FlowItemOptions
- * @uses \OCA\OpenRegister\Service\Flow\FlowNodeCall
- * @uses \OCA\OpenRegister\Service\Flow\Nodes\ObjectWriteTypes
- * @uses \OCA\OpenRegister\Contract\BulkBatchDefaults
- * @uses \OCA\OpenRegister\Contract\BulkSaveOptions
- */
+#[CoversClass(\OCA\OpenRegister\Service\Flow\Nodes\ObjectWriteBulk::class)]
+#[UsesClass(\OCA\OpenRegister\Db\Register::class)]
+#[UsesClass(\OCA\OpenRegister\Db\Register\RegisterSchemaIds::class)]
+#[UsesClass(\OCA\OpenRegister\Db\Schema::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Flow\FlowItemShape::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Flow\FlowItems::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Flow\Nodes\FlowNodePresentation::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Flow\Nodes\ObjectWriteBulkPage::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Flow\Nodes\ObjectWriteConfigValidator::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Flow\Nodes\ObjectWriteNode::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Flow\Nodes\ObjectWriteOptions::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Flow\Nodes\ObjectWritePayload::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Flow\Nodes\ObjectWritePlan::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Flow\Nodes\ObjectWritePlatform::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Flow\Nodes\ObjectWriteStores::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Flow\Nodes\ObjectWriteTemplate::class)]
+#[UsesClass(\OCA\OpenRegister\Kernel\Contracts\Value\BulkBatchDefaults::class)]
+#[UsesClass(\OCA\OpenRegister\Kernel\Contracts\Value\BulkSaveOptions::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Flow\FlowItemOptions::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Flow\FlowNodeCall::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Flow\Nodes\ObjectWriteTypes::class)]
 class ObjectWriteBulkRejectionBehaviourTest extends TestCase {
 
 	/**

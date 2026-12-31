@@ -23,17 +23,17 @@ use OCA\OpenRegister\Db\FlowState;
 use OCA\OpenRegister\Db\FlowStateMapperInterface;
 use OCA\OpenRegister\Service\Flow\FlowStateBinding;
 use OCA\OpenRegister\Service\Flow\FlowStateHandle;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 use RuntimeException;
 
-/**
- * @covers \OCA\OpenRegister\Service\Flow\FlowStateBinding
- * @covers \OCA\OpenRegister\Service\Flow\FlowStateHandle
- * @uses   \OCA\OpenRegister\Db\FlowRun
- * @uses   \OCA\OpenRegister\Db\FlowState
- */
+#[CoversClass(\OCA\OpenRegister\Service\Flow\FlowStateBinding::class)]
+#[CoversClass(\OCA\OpenRegister\Service\Flow\FlowStateHandle::class)]
+#[UsesClass(\OCA\OpenRegister\Db\FlowRun::class)]
+#[UsesClass(\OCA\OpenRegister\Db\FlowState::class)]
 class FlowStateBindingTest extends TestCase {
 
 	/**

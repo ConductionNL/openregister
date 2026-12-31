@@ -25,7 +25,7 @@ namespace OCA\OpenRegister\Service\File;
 
 use InvalidArgumentException;
 use OCA\OpenRegister\Kernel\Contracts\UrlFileFetchInterface;
-use OCA\OpenRegister\Service\SecurityService;
+use OCA\OpenRegister\Service\Security\SafeFetchUrl;
 
 /**
  * The shared fetch: the address checked first, one request, at most the
@@ -53,52 +53,78 @@ class UrlFileFetcher implements UrlFileFetchInterface {
 	}//end __construct()
 
 	/**
-	 * Fetch the bytes at a URL.
+	 * Fetch the bytes at a URL, refusing any answer outside 2xx and an empty body.
 	 *
-	 * Strict (the default, creating a file from a URL) refuses any answer outside
-	 * 2xx and an empty body. Not strict keeps the object-save file property's
-	 * long-standing contract: an answer below 400, or one without a status line,
-	 * is read, and an empty body is returned as it is.
+	 * This is the default, used when creating a file from a URL.
 	 *
 	 * @param string $url      The URL.
 	 * @param int    $maxBytes The size ceiling; reading stops past it.
-	 * @param bool   $strict   Whether a non-2xx answer and an empty body are refused.
 	 *
 	 * @return string The body.
 	 *
 	 * @throws UrlFetchRefused With the reason when no bytes can be returned.
 	 *
 	 * @spec openspec/specs/file-actions/spec.md
-	 *
-	 * @SuppressWarnings(PHPMD.StaticAccess) The address guard is SecurityService's static check, shared by every fetch.
-	 * @SuppressWarnings(PHPMD.BooleanArgumentFlag) $strict keeps the property path's long-standing lenient contract on the same fetch.
 	 */
 	#[\Override]
-	public function fetch(string $url, int $maxBytes, bool $strict = true): string {
-		self::assertSafeAddress(url: $url);
+	public function fetch(string $url, int $maxBytes): string {
+		$body = $this->readAnswer(ask: ['url' => $url, 'maxBytes' => $maxBytes], refusesStatus: self::isOutsideSuccess(...));
+		if ($body === '') {
+			throw new UrlFetchRefused(reason: UrlFetchRefused::EMPTY, message: 'The URL answered with an empty body.');
+		}
 
-		$opened = $this->opener->open(url: $url);
+		return $body;
+	}//end fetch()
+
+	/**
+	 * Fetch the bytes at a URL, reading any answer below 400 and an empty body as it is.
+	 *
+	 * This keeps the object-save file property's long-standing contract: an answer
+	 * without a status line is read too.
+	 *
+	 * @param string $url      The URL.
+	 * @param int    $maxBytes The size ceiling; reading stops past it.
+	 *
+	 * @return string The body, possibly empty.
+	 *
+	 * @throws UrlFetchRefused With the reason when no bytes can be returned.
+	 *
+	 * @spec openspec/specs/file-actions/spec.md
+	 */
+	#[\Override]
+	public function fetchLenient(string $url, int $maxBytes): string {
+		return $this->readAnswer(ask: ['url' => $url, 'maxBytes' => $maxBytes], refusesStatus: self::isErrorStatus(...));
+	}//end fetchLenient()
+
+	/**
+	 * Check the address, make one request and read at most the ceiling.
+	 *
+	 * @param array{url: string, maxBytes: int} $ask           The URL, and the size ceiling past which reading stops.
+	 * @param callable(?int): bool              $refusesStatus Whether an answer's status refuses the fetch.
+	 *
+	 * @return string The body.
+	 *
+	 * @throws UrlFetchRefused With the reason when no bytes can be returned.
+	 */
+	private function readAnswer(array $ask, callable $refusesStatus): string {
+		self::assertSafeAddress(url: $ask['url']);
+
+		$opened = $this->opener->open(url: $ask['url']);
 		if ($opened['stream'] === null) {
 			throw new UrlFetchRefused(reason: UrlFetchRefused::TIMEOUT, message: 'The URL could not be reached in time.');
 		}
 
 		try {
 			$status = $opened['status'];
-			if (self::isRefusedStatus(status: $status, strict: $strict) === true) {
+			if ($refusesStatus($status) === true) {
 				throw new UrlFetchRefused(reason: UrlFetchRefused::STATUS, message: sprintf('The URL answered with status %s.', ($status ?? 'unknown')));
 			}
 
-			$body = self::read(stream: $opened['stream'], maxBytes: $maxBytes);
+			return self::read(stream: $opened['stream'], maxBytes: $ask['maxBytes']);
 		} finally {
 			fclose($opened['stream']);
 		}
-
-		if ($body === '' && $strict === true) {
-			throw new UrlFetchRefused(reason: UrlFetchRefused::EMPTY, message: 'The URL answered with an empty body.');
-		}
-
-		return $body;
-	}//end fetch()
+	}//end readAnswer()
 
 	/**
 	 * Refuse an address the shared fetch guard refuses.
@@ -109,31 +135,15 @@ class UrlFileFetcher implements UrlFileFetchInterface {
 	 *
 	 * @throws UrlFetchRefused With REFUSED_ADDRESS and the guard's reason.
 	 *
-	 * @SuppressWarnings(PHPMD.StaticAccess) The address guard is SecurityService's static check, shared by every fetch.
+	 * @SuppressWarnings(PHPMD.StaticAccess) SafeFetchUrl::assert is the app's one shared outbound URL guard.
 	 */
 	private static function assertSafeAddress(string $url): void {
 		try {
-			SecurityService::assertSafeFetchUrl($url);
+			SafeFetchUrl::assert(url: $url);
 		} catch (InvalidArgumentException $refusal) {
 			throw new UrlFetchRefused(reason: UrlFetchRefused::REFUSED_ADDRESS, message: $refusal->getMessage());
 		}
 	}//end assertSafeAddress()
-
-	/**
-	 * Whether an answer's status refuses the fetch.
-	 *
-	 * @param int|null $status The HTTP status, null without a status line.
-	 * @param bool     $strict Whether only 2xx is accepted.
-	 *
-	 * @return bool
-	 */
-	private static function isRefusedStatus(?int $status, bool $strict): bool {
-		if ($strict === false) {
-			return self::isErrorStatus(status: $status);
-		}
-
-		return self::isOutsideSuccess(status: $status);
-	}//end isRefusedStatus()
 
 	/**
 	 * Whether a status line says the request failed (400 and up); no status line is no failure.

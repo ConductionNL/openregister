@@ -36,9 +36,9 @@ class QuietWritesTest extends TestCase {
 		]);
 
 		foreach ($events as $event) {
-			$this->assertTrue($event->isQuiet(), get_class($event));
+			$this->assertTrue(condition: $event->isQuiet(), message: get_class($event));
 			// The flag travels with the event: a listener run later still sees it.
-			$this->assertTrue($quiet->silences(event: $event));
+			$this->assertTrue(condition: $quiet->silences(event: $event));
 		}
 	}
 
@@ -46,16 +46,16 @@ class QuietWritesTest extends TestCase {
 		$object = new ObjectEntity();
 		$quiet  = new QuietWrites();
 
-		$this->assertFalse((new ObjectCreatedEvent(object: $object))->isQuiet());
-		$this->assertFalse((new ObjectUpdatedEvent(newObject: $object))->isQuiet());
-		$this->assertFalse($quiet->silences(event: new ObjectCreatedEvent(object: $object)));
+		$this->assertFalse(condition: (new ObjectCreatedEvent(object: $object))->isQuiet());
+		$this->assertFalse(condition: (new ObjectUpdatedEvent(newObject: $object))->isQuiet());
+		$this->assertFalse(condition: $quiet->silences(event: new ObjectCreatedEvent(object: $object)));
 	}
 
 	public function testAnyEventDispatchedInsideTheScopeIsSilenced(): void {
 		$quiet = new QuietWrites();
 
-		$this->assertFalse($quiet->silences(event: new Event()));
-		$this->assertTrue($quiet->during(operation: static fn (): bool => $quiet->silences(event: new Event())));
+		$this->assertFalse(condition: $quiet->silences(event: new Event()));
+		$this->assertTrue(condition: $quiet->during(operation: static fn (): bool => $quiet->silences(event: new Event())));
 	}
 
 	public function testAFailingWriteClosesTheScope(): void {
@@ -69,8 +69,8 @@ class QuietWritesTest extends TestCase {
 			// The write failed; what matters is the scope after it.
 		}
 
-		$this->assertFalse($quiet->active());
-		$this->assertFalse((new ObjectCreatedEvent(object: new ObjectEntity()))->isQuiet());
+		$this->assertFalse(condition: $quiet->active());
+		$this->assertFalse(condition: (new ObjectCreatedEvent(object: new ObjectEntity()))->isQuiet());
 	}
 
 	public function testNestedScopesStayQuietUntilTheOuterOneCloses(): void {
@@ -78,9 +78,9 @@ class QuietWritesTest extends TestCase {
 
 		$quiet->during(operation: function () use ($quiet): void {
 			$quiet->during(operation: static fn (): null => null);
-			$this->assertTrue($quiet->active());
+			$this->assertTrue(condition: $quiet->active());
 		});
 
-		$this->assertFalse($quiet->active());
+		$this->assertFalse(condition: $quiet->active());
 	}
 }

@@ -24,6 +24,7 @@ declare(strict_types=1);
 namespace OCA\OpenRegister\Tests\Unit\Service\Object;
 
 use OCA\OpenRegister\Db\MagicMapper;
+use OCA\OpenRegister\Db\MagicMapper\MagicIdentifierFind;
 use OCA\OpenRegister\Db\ObjectEntity;
 use OCA\OpenRegister\Db\Organisation;
 use OCA\OpenRegister\Db\OrganisationMapper;
@@ -575,7 +576,7 @@ class CacheHandlerNameScopePolicyTest extends TestCase {
 		$this->organisationMapper->method('getOrganisationHierarchy')->willReturn([self::ORG_B]);
 		$this->organisationMapper->method('findByUuid')
 			->willThrowException(new \RuntimeException('not an organisation'));
-		$this->objectMapper->method('findAcrossAllSources')->willReturn(['object' => null]);
+		$this->objectMapper->method('findAcross')->willReturn(['object' => null]);
 
 		$handler = $this->buildHandler();
 		$handler->setObjectName(identifier: 'dddd4444-dddd-4444-dddd-444444444444', name: 'Alpha Name', organisation: self::ORG_A);
@@ -595,8 +596,9 @@ class CacheHandlerNameScopePolicyTest extends TestCase {
 		$this->organisationMapper->method('getOrganisationHierarchy')->willReturn([self::ORG_B]);
 		$this->organisationMapper->method('findByUuid')
 			->willThrowException(new \RuntimeException('not an organisation'));
-		$this->objectMapper->method('findAcrossAllSources')
-			->willReturnCallback(function (string|int $identifier) {
+		$this->objectMapper->method('findAcross')
+			->willReturnCallback(function (MagicIdentifierFind $find) {
+				$identifier = $find->identifier;
 				if ((string)$identifier === 'eeee5555-eeee-5555-eeee-555555555555') {
 					return ['object' => $this->createObject((string)$identifier, 'Alpha Only', self::ORG_A)];
 				}

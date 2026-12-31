@@ -72,6 +72,21 @@ final class ReportVocabularyRows {
 	}//end apply()
 
 	/**
+	 * Whether a section names a vocabulary: `true`, or a scheme uri that is not empty.
+	 *
+	 * @param array<string, mixed> $section The section definition.
+	 *
+	 * @return bool
+	 *
+	 * @spec openspec/specs/rapportage-bi-export/spec.md#requirement-the-system-must-support-configurable-report-templates
+	 */
+	public static function names(array $section): bool {
+		$vocabulary = ($section['vocabulary'] ?? null);
+
+		return $vocabulary === true || (is_string($vocabulary) === true && $vocabulary !== '');
+	}//end names()
+
+	/**
 	 * The vocabulary's values and labels, in its own order; empty when the section names none.
 	 *
 	 * @param ReportSectionSource  $source  The section's register and schema.
@@ -84,10 +99,11 @@ final class ReportVocabularyRows {
 	 * @spec openspec/specs/rapportage-bi-export/spec.md#requirement-the-system-must-support-configurable-report-templates
 	 */
 	public function labels(ReportSectionSource $source, array $section): array {
-		$vocabulary = ($section['vocabulary'] ?? null);
-		if ($vocabulary !== true && (is_string($vocabulary) === false || $vocabulary === '')) {
+		if (self::names(section: $section) === false) {
 			return [];
 		}
+
+		$vocabulary = $section['vocabulary'];
 
 		$labels = $this->readLabels(source: $source, section: $section, vocabulary: $vocabulary);
 		if ($labels === null) {

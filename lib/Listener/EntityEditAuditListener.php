@@ -43,7 +43,7 @@ use OCP\EventDispatcher\IEventListener;
  *
  * @template-implements IEventListener<Event>
  *
- * @spec openspec/changes/archive/2026-12-05-history-schema-and-settings-edits-audited/design.md
+ * @spec openspec/specs/audit-trail-immutable/spec.md
  */
 class EntityEditAuditListener implements IEventListener {
 
@@ -64,7 +64,7 @@ class EntityEditAuditListener implements IEventListener {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/archive/2026-12-05-history-schema-and-settings-edits-audited/design.md
+	 * @spec openspec/specs/audit-trail-immutable/spec.md
 	 */
 	#[\Override]
 	public function handle(Event $event): void {

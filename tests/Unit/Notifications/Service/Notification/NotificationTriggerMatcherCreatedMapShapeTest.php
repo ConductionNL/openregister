@@ -21,20 +21,20 @@ declare(strict_types=1);
 namespace OCA\OpenRegister\Tests\Unit\Notifications\Service\Notification;
 
 use OCA\OpenRegister\Notifications\Service\Notification\NotificationTriggerMatcher;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\DataProvider;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 
-/**
- * @covers \OCA\OpenRegister\Notifications\Service\Notification\NotificationTriggerMatcher
- * @uses \OCA\OpenRegister\Notifications\Service\Notification\FilterValueComparison
- * @uses \OCA\OpenRegister\Notifications\Service\Notification\ScheduledFilterClause
- * @uses \OCA\OpenRegister\Notifications\Service\Notification\ScheduledFilterDates
- * @uses \OCA\OpenRegister\Notifications\Service\Notification\ScheduledFilterEvaluator
- * @uses \OCA\OpenRegister\Notifications\Service\Notification\ScheduledFilterGrammar
- * @uses \OCA\OpenRegister\Notifications\Service\Notification\ScheduledFilterParser
- * @uses \OCA\OpenRegister\Notifications\Service\Notification\ScheduledFilterPosition
- * @uses \OCA\OpenRegister\Notifications\Service\Notification\ScheduledFilterTarget
- */
+#[CoversClass(\OCA\OpenRegister\Notifications\Service\Notification\NotificationTriggerMatcher::class)]
+#[UsesClass(\OCA\OpenRegister\Notifications\Service\Notification\FilterValueComparison::class)]
+#[UsesClass(\OCA\OpenRegister\Notifications\Service\Notification\ScheduledFilterClause::class)]
+#[UsesClass(\OCA\OpenRegister\Notifications\Service\Notification\ScheduledFilterDates::class)]
+#[UsesClass(\OCA\OpenRegister\Notifications\Service\Notification\ScheduledFilterEvaluator::class)]
+#[UsesClass(\OCA\OpenRegister\Notifications\Service\Notification\ScheduledFilterGrammar::class)]
+#[UsesClass(\OCA\OpenRegister\Notifications\Service\Notification\ScheduledFilterParser::class)]
+#[UsesClass(\OCA\OpenRegister\Notifications\Service\Notification\ScheduledFilterPosition::class)]
+#[UsesClass(\OCA\OpenRegister\Notifications\Service\Notification\ScheduledFilterTarget::class)]
 final class NotificationTriggerMatcherCreatedMapShapeTest extends TestCase {
 
 	/**

@@ -24,23 +24,26 @@ use OCA\OpenRegister\Search\Service\ViewAudience;
 use OCA\OpenRegister\Search\Service\ViewDefinition;
 use OCA\OpenRegister\Search\Service\ViewEdit;
 use OCA\OpenRegister\Search\Service\ViewService;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 
 /**
  * The fields a created view carries, the default it takes over, and the refusals before the insert.
- *
- * @covers \OCA\OpenRegister\Search\Service\ViewService
- * @uses \OCA\OpenRegister\Search\Db\View
- * @uses \OCA\OpenRegister\Search\Service\PresentationCheck
- * @uses \OCA\OpenRegister\Search\Service\ViewAudience
- * @uses \OCA\OpenRegister\Search\Service\ViewDefinition
- * @uses \OCA\OpenRegister\Search\Service\ViewEdit
- * @uses \OCA\OpenRegister\Service\View\ViewAlert
- * @uses \OCA\OpenRegister\Service\View\ViewAlertLine
- * @uses \OCA\OpenRegister\Exception\InvalidViewAlertException
- * @uses \OCA\OpenRegister\Service\View\ViewAlertDeclarations
  */
+#[CoversClass(\OCA\OpenRegister\Search\Service\ViewService::class)]
+#[UsesClass(\OCA\OpenRegister\Search\Db\View::class)]
+#[UsesClass(\OCA\OpenRegister\Search\Service\PresentationCheck::class)]
+#[UsesClass(\OCA\OpenRegister\Search\Service\ViewAudience::class)]
+#[UsesClass(\OCA\OpenRegister\Search\Service\ViewDefinition::class)]
+#[UsesClass(\OCA\OpenRegister\Search\Service\ViewEdit::class)]
+#[UsesClass(\OCA\OpenRegister\Service\View\ViewAlert::class)]
+#[UsesClass(\OCA\OpenRegister\Service\View\ViewAlertLine::class)]
+#[UsesClass(\OCA\OpenRegister\Exception\InvalidViewAlertException::class)]
+#[UsesClass(\OCA\OpenRegister\Service\View\ViewAlertDeclarations::class)]
+#[UsesClass(\OCA\OpenRegister\Search\Service\ViewEditApplier::class)]
+#[UsesClass(\OCA\OpenRegister\Search\Service\ViewPresentationRules::class)]
 final class ViewServiceCreateGoldenTest extends TestCase {
 
 	/** @var array<string, mixed> A well-formed alert as a client sends it. */
@@ -81,7 +84,7 @@ final class ViewServiceCreateGoldenTest extends TestCase {
 			}
 		);
 
-		return new ViewService($mapper, $this->createMock(LoggerInterface::class), $this->createMock(SchemaMapperInterface::class), objectAccess: new \OCA\OpenRegister\Tests\Unit\Service\Support\HierarchyOnlyAccess(), viewAlerts: new \OCA\OpenRegister\Service\View\ViewAlertDeclarations());
+		return new ViewService(viewMapper: $mapper, logger: $this->createMock(LoggerInterface::class), edits: new \OCA\OpenRegister\Search\Service\ViewEditApplier(viewMapper: $mapper, viewAlerts: new \OCA\OpenRegister\Service\View\ViewAlertDeclarations(), presentationRules: new \OCA\OpenRegister\Search\Service\ViewPresentationRules(schemaMapper: $this->createMock(SchemaMapperInterface::class), objectAccess: new \OCA\OpenRegister\Tests\Unit\Service\Support\HierarchyOnlyAccess())));
 	}//end service()
 
 	/**

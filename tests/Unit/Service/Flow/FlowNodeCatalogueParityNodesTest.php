@@ -45,24 +45,25 @@ use OCP\IL10N;
 use OCP\IURLGenerator;
 use OCP\IUserManager;
 use OCP\WorkflowEngine\IManager;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 
-/**
- * @covers \OCA\OpenRegister\Service\Flow\FlowNodeRegistry
- * @uses   \OCA\OpenRegister\Service\Flow\FlowNodeTaxonomyResolver
- * @uses   \OCA\OpenRegister\Service\Flow\FlowTaxonomyVocabulary
- * @uses   \OCA\OpenRegister\Service\Flow\RegisterFlowNodesEvent
- * @uses   \OCA\OpenRegister\Service\Flow\Nodes\AuditTrailNode
- * @uses   \OCA\OpenRegister\Service\Flow\Nodes\AuditTrailReader
- * @uses \OCA\OpenRegister\Service\Flow\Nodes\AuditTrailServices
- * @uses   \OCA\OpenRegister\Service\Flow\Nodes\ExtendInputNode
- * @uses   \OCA\OpenRegister\Service\Flow\Nodes\FlowNodePresentation
- * @uses   \OCA\OpenRegister\Service\Flow\Nodes\LogicNodeBase
- * @uses   \OCA\OpenRegister\Service\Flow\Nodes\MapNode
- * @uses   \OCA\OpenRegister\Service\Flow\Nodes\ObjectNodeBase
- * @uses \OCA\OpenRegister\AppInfo\ClassAliasMap
- */
+#[CoversClass(\OCA\OpenRegister\Service\Flow\FlowNodeRegistry::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Flow\FlowNodeTaxonomyResolver::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Flow\FlowTaxonomyVocabulary::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Flow\RegisterFlowNodesEvent::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Flow\Nodes\AuditTrailNode::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Flow\Nodes\AuditTrailReader::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Flow\Nodes\AuditTrailServices::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Flow\Nodes\ExtendInputNode::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Flow\Nodes\FlowNodePresentation::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Flow\Nodes\LogicNodeBase::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Flow\Nodes\MapNode::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Flow\Nodes\ObjectNodeBase::class)]
+#[UsesClass(\OCA\OpenRegister\AppInfo\ClassAliasMap::class)]
+#[UsesClass(\OCA\OpenRegister\Service\WriteCauseLookup::class)]
 class FlowNodeCatalogueParityNodesTest extends TestCase {
 
 	/**

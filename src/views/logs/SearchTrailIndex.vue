@@ -232,13 +232,23 @@ import { recountOnChange } from './recountOnChange.js'
  */
 function searchSummaryLines(searchTrail) {
 	return [
-		`Search Term: ${searchTrail.searchTerm || 'N/A'}`,
+		`Search Term: ${firstOrNA(searchTrail.searchTerm)}`,
 		`Timestamp: ${new Date(searchTrail.created).toLocaleString()}`,
-		`Register: ${searchTrail.registerName || searchTrail.register || 'N/A'}`,
-		`Schema: ${searchTrail.schemaName || searchTrail.schema || 'N/A'}`,
-		`User: ${searchTrail.userName || searchTrail.user || 'N/A'}`,
+		`Register: ${firstOrNA(searchTrail.registerName, searchTrail.register)}`,
+		`Schema: ${firstOrNA(searchTrail.schemaName, searchTrail.schema)}`,
+		`User: ${firstOrNA(searchTrail.userName, searchTrail.user)}`,
 		`Results: ${searchTrail.totalResults || 0}`,
 	]
+}
+
+/**
+ * The first value that is set, 'N/A' when none is.
+ *
+ * @param {...unknown} values The candidates, in order
+ * @return {unknown} The first truthy value, or 'N/A'
+ */
+function firstOrNA(...values) {
+	return values.find(Boolean) || 'N/A'
 }
 
 /**
@@ -507,13 +517,24 @@ export default {
 					run: () => this.rerunSearch(searchTrail),
 					hidden: !searchTrail.searchTerm,
 				},
-				{
-					label: t('openregister', 'Delete'),
-					icon: Delete,
-					run: () => this.deleteSearchTrail(searchTrail),
-					class: 'deleteAction',
-				},
+				this.deleteAction(searchTrail),
 			]
+		},
+
+		/**
+		 * The row menu entry that deletes a search trail.
+		 *
+		 * @spec exclude Client-side menu composition.
+		 * @param {object} searchTrail The search trail
+		 * @return {object} The ActionMenu entry
+		 */
+		deleteAction(searchTrail) {
+			return {
+				label: t('openregister', 'Delete'),
+				icon: Delete,
+				run: () => this.deleteSearchTrail(searchTrail),
+				class: 'deleteAction',
+			}
 		},
 
 		/**

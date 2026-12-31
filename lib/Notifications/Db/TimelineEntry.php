@@ -35,6 +35,7 @@ declare(strict_types=1);
 
 namespace OCA\OpenRegister\Notifications\Db;
 
+use OCA\OpenRegister\Db\FieldTypesFile;
 use DateTime;
 use JsonSerializable;
 use OCP\AppFramework\Db\Entity;
@@ -314,44 +315,10 @@ class TimelineEntry extends Entity implements JsonSerializable {
 	protected ?DateTime $updated = null;
 
 	/**
-	 * The column types, in the order the table declares them.
-	 *
-	 * @var array<string, string>
-	 */
-	private const FIELD_TYPES = [
-		'uuid' => 'string',
-		'objectUuid' => 'string',
-		'register' => 'string',
-		'schema' => 'string',
-		'commentId' => 'integer',
-		'kind' => 'string',
-		'author' => 'string',
-		'visibility' => 'string',
-		'message' => 'string',
-		'fields' => 'json',
-		'followUp' => 'string',
-		'closedBy' => 'string',
-		'closedAt' => 'datetime',
-		'pinned' => 'boolean',
-		'pinnedBy' => 'string',
-		'pinnedAt' => 'datetime',
-		'language' => 'string',
-		'audienceGroups' => 'string',
-		'withdrawnBy' => 'string',
-		'withdrawnAt' => 'datetime',
-		'withdrawnReason' => 'string',
-		'rawSource' => 'string',
-		'rawHeaders' => 'json',
-		'siblings' => 'json',
-		'created' => 'datetime',
-		'updated' => 'datetime',
-	];
-
-	/**
 	 * Constructor.
 	 */
 	public function __construct() {
-		foreach (self::FIELD_TYPES as $fieldName => $type) {
+		foreach (FieldTypesFile::read(path: __DIR__ . '/timeline-entry-field-types.json') as $fieldName => $type) {
 			$this->addType(fieldName: $fieldName, type: $type);
 		}
 
@@ -526,7 +493,7 @@ class TimelineEntry extends Entity implements JsonSerializable {
 	 *
 	 * @return array{by: string|null, at: string, reason: string|null}|null
 	 *
-	 * @spec openspec/changes/archive/2026-12-05-object-archive-state/specs/object-lifecycle/spec.md#requirement-a-record-closes-to-new-entries-and-an-entry-can-be-withdrawn-or-locked-req-oas-006
+	 * @spec openspec/specs/object-lifecycle/spec.md#requirement-a-record-closes-to-new-entries-and-an-entry-can-be-withdrawn-or-locked-req-oas-006
 	 */
 	public function withdrawal(): ?array {
 		if ($this->withdrawnAt === null) {

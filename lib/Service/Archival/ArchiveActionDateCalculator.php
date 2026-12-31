@@ -43,8 +43,8 @@ use DateInterval;
 use DateTime;
 use Exception;
 use OCA\OpenRegister\Db\ObjectEntity;
-use OCA\OpenRegister\Db\Schema;
 use OCA\OpenRegister\Kernel\Contracts\Core\ObjectReaderInterface;
+use OCA\OpenRegister\Service\RetentionClock;
 use Psr\Log\LoggerInterface;
 
 /**
@@ -54,80 +54,11 @@ use Psr\Log\LoggerInterface;
 class ArchiveActionDateCalculator implements ArchiveReferenceReaderInterface {
 
 	/**
-	 * Valid afleidingswijze methods.
+	 * Resolves the record a relation property points at.
+	 *
+	 * @var ArchivalRelatedRecord
 	 */
-	private const VALID_AFLEIDINGSWIJZEN = [
-		'afgehandeld',
-		'ander_datumkenmerk',
-		'eigenschap',
-		'gerelateerde_zaak',
-		'hoofdzaak',
-		'ingangsdatum_besluit',
-		'termijn',
-		'vervaldatum_besluit',
-		'zaakobject',
-	];
-
-	/**
-	 * The derivation methods that must NOT silently fall back to a date.
-	 *
-	 * For `afgehandeld` and `termijn` the creation date is a defensible source:
-	 * a record with no recorded closure was created and has been open since.
-	 * For these, it is not. A schema that says "date this from the related
-	 * decision" and cannot find that decision has produced no answer, and a
-	 * plausible wrong disposal date is worse than a visible gap a records
-	 * officer can act on. Same reasoning as gap C2.
-	 *
-	 * `eigenschap` is deliberately NOT in this list. It predates the change
-	 * and existing installs may rely on its fallback; moving it is a separate
-	 * decision from implementing the six that never worked at all.
-	 *
-	 * @var string[]
-	 */
-	private const REFUSE_WITHOUT_BRONDATUM = [
-		'ander_datumkenmerk',
-		...self::RELATION_AFLEIDINGSWIJZEN,
-	];
-
-	/**
-	 * The derivation methods that follow a relation to another object.
-	 *
-	 * GAP C1. ZGW names five of these after zaak and besluit concepts, but the
-	 * mechanic underneath all five is identical: follow a reference held on
-	 * this object, then read a date property off whatever it points at.
-	 * openregister stays schema-agnostic, so it implements the mechanic once
-	 * and lets the schema say which property holds the reference and which
-	 * property on the target holds the date. It never learns what a zaak is.
-	 *
-	 * @var string[]
-	 */
-	private const RELATION_AFLEIDINGSWIJZEN = [
-		'gerelateerde_zaak',
-		'hoofdzaak',
-		'ingangsdatum_besluit',
-		'vervaldatum_besluit',
-		'zaakobject',
-	];
-
-	/**
-	 * The derivation methods that read a date property on this record: the
-	 * config key naming the property, and whether the method requires it.
-	 *
-	 * `eigenschap` and the closure field are OPTIONAL, so an unconfigured one
-	 * is silence rather than an error: they have a creation-date fallback and
-	 * always did. `ander_datumkenmerk` (GAP C1) is ZGW's catch-all: a date
-	 * attribute on this record that is not a zaak-eigenschap. Same mechanic as
-	 * `eigenschap`, its own config key so a schema can carry both, and
-	 * REQUIRED, because this method has no fallback to be silent in favour of.
-	 *
-	 * @var array<string, array{0: string, 1: bool}>
-	 */
-	private const DATE_PROPERTY_KEYS = [
-		'eigenschap' => ['bronEigenschap', false],
-		'ander_datumkenmerk' => ['sourceDateProperty', true],
-		'afgehandeld' => ['closureField', false],
-		'termijn' => ['closureField', false],
-	];
+	private readonly ArchivalRelatedRecord $related;
 
 	/**
 	 * Constructor.
@@ -139,6 +70,7 @@ class ArchiveActionDateCalculator implements ArchiveReferenceReaderInterface {
 		private readonly ObjectReaderInterface $objectReader,
 		private readonly LoggerInterface $logger,
 	) {
+		$this->related = new ArchivalRelatedRecord(objectReader: $objectReader, logger: $logger);
 	}//end __construct()
 
 	/**
@@ -166,7 +98,7 @@ class ArchiveActionDateCalculator implements ArchiveReferenceReaderInterface {
 
 		// Every method is the same two questions: which property holds the
 		// date, and is it on this record or on one this record points at.
-		if (array_key_exists($dating->afleidingswijze, self::DATE_PROPERTY_KEYS) === true) {
+		if (array_key_exists($dating->afleidingswijze, self::methods(table: 'datePropertyKeys')) === true) {
 			return $this->brondatumFromOwnProperty(objectData: $objectData, dating: $dating);
 		}
 
@@ -186,7 +118,7 @@ class ArchiveActionDateCalculator implements ArchiveReferenceReaderInterface {
 	 * @return DateTime|null The date, or null
 	 */
 	private function brondatumFromOwnProperty(array $objectData, RecordDating $dating): ?DateTime {
-		[$key, $required] = self::DATE_PROPERTY_KEYS[$dating->afleidingswijze];
+		[$key, $required] = self::methods(table: 'datePropertyKeys')[$dating->afleidingswijze];
 		$source = new DateSource(property: ($dating->archive[$key] ?? null), label: $key);
 		if ($required === true) {
 			return $this->brondatumFromProperty(objectData: $objectData, source: $source);
@@ -230,8 +162,8 @@ class ArchiveActionDateCalculator implements ArchiveReferenceReaderInterface {
 	 * @return string|null The key, or null when the method has none
 	 */
 	private function sourceKeyOf(mixed $afleidingswijze): ?string {
-		if (is_string($afleidingswijze) === true && array_key_exists($afleidingswijze, self::DATE_PROPERTY_KEYS) === true) {
-			return self::DATE_PROPERTY_KEYS[$afleidingswijze][0];
+		if (is_string($afleidingswijze) === true && array_key_exists($afleidingswijze, self::methods(table: 'datePropertyKeys')) === true) {
+			return self::methods(table: 'datePropertyKeys')[$afleidingswijze][0];
 		}
 
 		if ($this->isRelationMethod(afleidingswijze: $afleidingswijze) === true) {
@@ -251,7 +183,7 @@ class ArchiveActionDateCalculator implements ArchiveReferenceReaderInterface {
 	 * @spec openspec/specs/retention-management/spec.md#requirement-the-destruction-date-follows-its-source-date-under-every-method
 	 */
 	public function isRelationMethod(string $afleidingswijze): bool {
-		return in_array($afleidingswijze, self::RELATION_AFLEIDINGSWIJZEN, true);
+		return in_array($afleidingswijze, self::methods(table: 'relation'), true);
 	}//end isRelationMethod()
 
 	/**
@@ -265,7 +197,7 @@ class ArchiveActionDateCalculator implements ArchiveReferenceReaderInterface {
 	 */
 	#[\Override]
 	public function referenceOf(mixed $value): ?string {
-		return $this->firstReference(value: $value);
+		return $this->related->firstReference(value: $value);
 	}//end referenceOf()
 
 	/**
@@ -370,7 +302,7 @@ class ArchiveActionDateCalculator implements ArchiveReferenceReaderInterface {
 			return null;
 		}
 
-		$relatedData = $this->relatedData(reference: $this->firstReference(value: ($objectData[$relation] ?? null)));
+		$relatedData = $this->related->relatedData(reference: $this->related->firstReference(value: ($objectData[$relation] ?? null)));
 		if ($relatedData === null) {
 			return null;
 		}
@@ -379,88 +311,19 @@ class ArchiveActionDateCalculator implements ArchiveReferenceReaderInterface {
 	}//end brondatumFromRelation()
 
 	/**
-	 * The data of the record a reference points at, or null when it cannot be read.
-	 *
-	 * @param string|null $reference The reference, or null when there is none
-	 *
-	 * @return array|null The related record's data
-	 */
-	private function relatedData(?string $reference): ?array {
-		if ($reference === null) {
-			return null;
-		}
-
-		$relatedData = $this->findRelated(reference: $reference)?->getObject();
-		if (is_array($relatedData) === false) {
-			return null;
-		}
-
-		return $relatedData;
-	}//end relatedData()
-
-	/**
-	 * The record a reference points at, or null when it cannot be resolved.
-	 *
-	 * @param string $reference The reference
-	 *
-	 * @return ObjectEntity|null The related record
-	 */
-	private function findRelated(string $reference): ?ObjectEntity {
-		try {
-			return $this->objectReader->findOne(identifier: $reference);
-		} catch (Exception $e) {
-			$this->logger->warning(
-				'[RetentionService] Cannot resolve the related object for a brondatum: ' . $reference,
-				['exception' => $e]
-			);
-
-			return null;
-		}
-	}//end findRelated()
-
-	/**
-	 * The single reference a relation property points at.
-	 *
-	 * A relation is stored as a uuid, a uri, or a list of either. A list
-	 * resolves through its FIRST entry and says so in the log, because a
-	 * disposal date derived from several unrelated dates is not derived at
-	 * all, and picking silently would hide that the schema is ambiguous.
-	 *
-	 * @param mixed $value The raw relation value
-	 *
-	 * @return string|null The reference, or null when there is none
-	 */
-	private function firstReference(mixed $value): ?string {
-		if (is_array($value) === true) {
-			if ($value === []) {
-				return null;
-			}
-
-			$this->logger->info(
-				'[RetentionService] Relation holds several references; the brondatum uses the first'
-			);
-			$value = reset($value);
-		}
-
-		return ArchivalText::fromStringOrInt(value: $value);
-	}//end firstReference()
-
-	/**
 	 * Calculate archiefactiedatum based on the schema's afleidingswijze.
 	 *
-	 * @param ObjectEntity $object The object to calculate for
-	 * @param Schema $schema The schema with afleidingswijze config
-	 * @param string $retentionPeriod ISO 8601 duration (e.g., P5Y, P20Y)
+	 * @param RetentionClock $clock The object, its schema (with the afleidingswijze config) and the ISO 8601 retention period (e.g. P5Y, P20Y)
 	 *
 	 * @return string|null ISO 8601 date string or null if calculation not possible
 	 *
 	 * @spec openspec/specs/retention-management/spec.md#requirement-the-system-must-calculate-archiefactiedatum-using-configurable-afleidingswijzen
 	 * @spec openspec/specs/retention-management/spec.md
 	 */
-	public function calculate(ObjectEntity $object, Schema $schema, string $retentionPeriod): ?string {
-		$archive = $schema->getArchive();
-		$dating = new RecordDating(object: $object, archive: $archive, afleidingswijze: ($archive['afleidingswijze'] ?? 'afgehandeld'));
-		return $this->dated(dating: $dating, retentionPeriod: $retentionPeriod);
+	public function calculate(RetentionClock $clock): ?string {
+		$archive = $clock->schema->getArchive();
+		$dating = new RecordDating(object: $clock->object, archive: $archive, afleidingswijze: ($archive['afleidingswijze'] ?? 'afgehandeld'));
+		return $this->dated(dating: $dating, retentionPeriod: $clock->retentionPeriod);
 	}//end calculate()
 
 	/**
@@ -519,7 +382,7 @@ class ArchiveActionDateCalculator implements ArchiveReferenceReaderInterface {
 	 * @return bool True when the method is supported
 	 */
 	private function isSupported(RecordDating $dating): bool {
-		if (in_array($dating->afleidingswijze, self::VALID_AFLEIDINGSWIJZEN, true) === true) {
+		if (in_array($dating->afleidingswijze, self::methods(table: 'valid'), true) === true) {
 			return true;
 		}
 
@@ -527,7 +390,7 @@ class ArchiveActionDateCalculator implements ArchiveReferenceReaderInterface {
 			'[ArchiveActionDateCalculator] Unsupported afleidingswijze; no archiefactiedatum calculated',
 			[
 				'afleidingswijze' => $dating->afleidingswijze,
-				'supported' => self::VALID_AFLEIDINGSWIJZEN,
+				'supported' => self::methods(table: 'valid'),
 				'objectUuid' => $dating->object->getUuid(),
 			]
 		);
@@ -618,7 +481,7 @@ class ArchiveActionDateCalculator implements ArchiveReferenceReaderInterface {
 	 * @spec openspec/specs/retention-management/spec.md
 	 */
 	private function brondatumFallback(ObjectEntity $object, string $afleidingswijze): ?DateTime {
-		if (in_array($afleidingswijze, self::REFUSE_WITHOUT_BRONDATUM, true) === true) {
+		if (in_array($afleidingswijze, self::methods(table: 'refusedWithoutSourceDate'), true) === true) {
 			$this->logger->error(
 				'[ArchiveActionDateCalculator] No brondatum for this derivation method; no archiefactiedatum calculated',
 				['afleidingswijze' => $afleidingswijze, 'objectUuid' => $object->getUuid()]
@@ -666,5 +529,41 @@ class ArchiveActionDateCalculator implements ArchiveReferenceReaderInterface {
 			);
 		}//end try
 	}//end addProcestermijn()
+
+	/**
+	 * One of the derivation-method tables, read once per process from
+	 * archive-action-date-methods.json beside this class.
+	 *
+	 * - `valid`: every afleidingswijze this calculator supports.
+	 * - `refusedWithoutSourceDate`: the methods that must NOT silently fall back
+	 *   to a date. For `afgehandeld` and `termijn` the creation date is a
+	 *   defensible source: a record with no recorded closure was created and has
+	 *   been open since. For these it is not: a schema that says "date this from
+	 *   the related decision" and cannot find that decision has produced no
+	 *   answer, and a plausible wrong disposal date is worse than a visible gap a
+	 *   records officer can act on (gap C2). `eigenschap` is deliberately not in
+	 *   it: it predates the change and existing installs may rely on its fallback.
+	 *   The list is `ander_datumkenmerk` plus every relation method.
+	 * - `relation`: the methods that follow a relation to another object (gap C1).
+	 *   ZGW names five after zaak and besluit concepts, but the mechanic is one:
+	 *   follow a reference held on this object, then read a date property off
+	 *   whatever it points at. The schema says which property holds the reference
+	 *   and which property on the target holds the date.
+	 * - `datePropertyKeys`: the methods that read a date property on this record,
+	 *   as method => [config key naming the property, whether the method requires
+	 *   it]. `eigenschap` and the closure field are optional, so an unconfigured
+	 *   one is silence: they have a creation-date fallback. `ander_datumkenmerk`
+	 *   is required, because it has no fallback.
+	 *
+	 * @param string $table The table's key in the JSON file
+	 *
+	 * @return array<int|string, mixed> The table
+	 */
+	private static function methods(string $table): array {
+		static $tables = null;
+		$tables ??= json_decode((string) file_get_contents(__DIR__ . '/archive-action-date-methods.json'), true, 4, JSON_THROW_ON_ERROR);
+
+		return $tables[$table];
+	}//end methods()
 
 }//end class

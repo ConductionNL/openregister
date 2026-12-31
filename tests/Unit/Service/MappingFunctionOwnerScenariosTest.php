@@ -50,7 +50,7 @@ namespace OCA\OpenRegister\Tests\Unit\Service {
 	/**
 	 * The owner a registration gets when the app names none, and the name mappings call it by.
 	 *
-	 * @spec openspec/changes/mapping-structured-results/specs/flow-mapping/spec.md
+	 * @spec openspec/specs/flow-mapping/spec.md
 	 */
 	class MappingFunctionOwnerScenariosTest extends TestCase {
 

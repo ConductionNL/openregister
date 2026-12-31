@@ -29,16 +29,16 @@ use OCA\OpenRegister\Service\Rbac\ShareTimeWriter;
 use OCP\IConfig;
 use OCP\IGroupManager;
 use OCP\Share\IManager;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use Psr\Log\NullLogger;
 use PHPUnit\Framework\TestCase;
 
-/**
- * @covers \OCA\OpenRegister\Service\Rbac\ObjectShareSurface
- * @covers \OCA\OpenRegister\Service\Rbac\ObjectShareGrantParts
- * @uses   \OCA\OpenRegister\Service\Rbac\GrantHolderCeiling
- * @uses   \OCA\OpenRegister\Service\Rbac\GrantAcceptance
- * @uses \OCA\OpenRegister\AppInfo\ClassAliasMap
- */
+#[CoversClass(\OCA\OpenRegister\Service\Rbac\ObjectShareSurface::class)]
+#[CoversClass(\OCA\OpenRegister\Service\Rbac\ObjectShareGrantParts::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Rbac\GrantHolderCeiling::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Rbac\GrantAcceptance::class)]
+#[UsesClass(\OCA\OpenRegister\AppInfo\ClassAliasMap::class)]
 final class ObjectShareSurfaceTest extends TestCase {
 
 	public function testWithoutGrantPartsEveryOptionalCollaboratorIsNull(): void {

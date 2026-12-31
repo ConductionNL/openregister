@@ -17,7 +17,7 @@
  *
  * @link https://OpenRegister.app
  *
- * @spec openspec/changes/skos-concept-registers/specs/skos-concept-registers/spec.md#skos-002
+ * @spec openspec/specs/skos-concept-registers/spec.md#requirement-idempotent-skos-import-keyed-on-uri-skos-002
  */
 
 declare(strict_types=1);

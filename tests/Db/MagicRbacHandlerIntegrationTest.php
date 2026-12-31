@@ -14,6 +14,7 @@
 namespace OCA\OpenRegister\Tests\Db;
 
 use OCA\OpenRegister\Db\MagicMapper;
+use OCA\OpenRegister\Db\MagicMapper\MagicObjectInsert;
 use OCA\OpenRegister\Db\MagicMapper\MagicRbacHandler;
 use OCA\OpenRegister\Db\MagicMapper\RbacPermissionAsk;
 use OCA\OpenRegister\Db\MagicMapper\RbacAccessCall;
@@ -24,12 +25,11 @@ use OCA\OpenRegister\Db\RegisterSchema;
 use OCA\OpenRegister\Db\Schema;
 use OCA\OpenRegister\Db\SchemaMapper;
 use OCP\DB\QueryBuilder\IQueryBuilder;
+use PHPUnit\Framework\Attributes\Group;
 use PHPUnit\Framework\TestCase;
 use Symfony\Component\Uid\Uuid;
 
-/**
- * @group DB
- */
+#[Group('DB')]
 class MagicRbacHandlerIntegrationTest extends TestCase {
 	private MagicMapper $mapper;
 	private MagicRbacHandler $rbacHandler;
@@ -152,7 +152,7 @@ class MagicRbacHandlerIntegrationTest extends TestCase {
 			$entity->setOwner($owner);
 		}
 
-		return $this->mapper->insertObjectEntity($entity, $register, $schema, false, false);
+		return $this->mapper->insertObjectIn(new RegisterSchema(register: $register, schema: $schema), new MagicObjectInsert(entity: $entity, dispatchEvents: false, failIfExists: false));
 	}
 
 	// =========================================================================

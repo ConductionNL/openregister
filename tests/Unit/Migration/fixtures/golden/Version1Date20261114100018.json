@@ -1,0 +1,114 @@
+{
+    "empty": {
+        "tables": {
+            "openregister_document_moves": {
+                "columns": [
+                    [
+                        "id",
+                        "bigint",
+                        {
+                            "autoincrement": true,
+                            "notnull": true,
+                            "unsigned": true
+                        }
+                    ],
+                    [
+                        "register_id",
+                        "bigint",
+                        {
+                            "notnull": true,
+                            "unsigned": true
+                        }
+                    ],
+                    [
+                        "old_id",
+                        "bigint",
+                        {
+                            "notnull": true,
+                            "unsigned": true
+                        }
+                    ],
+                    [
+                        "new_id",
+                        "bigint",
+                        {
+                            "notnull": false,
+                            "unsigned": true
+                        }
+                    ],
+                    [
+                        "kind",
+                        "string",
+                        {
+                            "notnull": true,
+                            "length": 16
+                        }
+                    ],
+                    [
+                        "version_time",
+                        "bigint",
+                        {
+                            "notnull": false
+                        }
+                    ],
+                    [
+                        "sha256",
+                        "string",
+                        {
+                            "notnull": false,
+                            "length": 64
+                        }
+                    ],
+                    [
+                        "state",
+                        "string",
+                        {
+                            "notnull": true,
+                            "length": 16
+                        }
+                    ],
+                    [
+                        "reason",
+                        "string",
+                        {
+                            "notnull": false,
+                            "length": 1024
+                        }
+                    ],
+                    [
+                        "moved_at",
+                        "datetime",
+                        {
+                            "notnull": true
+                        }
+                    ]
+                ],
+                "primary": [
+                    "id"
+                ],
+                "indexes": {
+                    "idx_or_docmove_reg_state": [
+                        [
+                            "register_id",
+                            "state"
+                        ],
+                        false
+                    ],
+                    "idx_or_docmove_old": [
+                        [
+                            "old_id"
+                        ],
+                        false
+                    ]
+                }
+            }
+        },
+        "output": [
+            "info: Created openregister_document_moves table"
+        ]
+    },
+    "existing": {
+        "tables": [],
+        "output": []
+    }
+}

@@ -28,20 +28,21 @@ use OCA\OpenRegister\Service\ConfigurationDeployment\ConfigurationBundleService;
 use OCA\OpenRegister\Service\ConfigurationDeployment\DeploymentRefusedException;
 use OCP\AppFramework\Http;
 use OCP\IRequest;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use ReflectionMethod;
 
 /**
  * Tests for ConfigurationBundleController.
- *
- * @covers \OCA\OpenRegister\Controller\ConfigurationBundleController
- * @uses   \OCA\OpenRegister\Service\ConfigurationDeployment\DeploymentRefusedException
- * @uses \OCA\OpenRegister\Db\ConfigurationBinding
- * @uses \OCA\OpenRegister\Service\ConfigurationDeployment\ConfigurationMatrixCopy
- * @uses \OCA\OpenRegister\Db\TypedFieldsJson
- * @uses \OCA\OpenRegister\AppInfo\ClassAliasMap
  */
+#[CoversClass(\OCA\OpenRegister\Controller\ConfigurationBundleController::class)]
+#[UsesClass(\OCA\OpenRegister\Service\ConfigurationDeployment\DeploymentRefusedException::class)]
+#[UsesClass(\OCA\OpenRegister\Db\ConfigurationBinding::class)]
+#[UsesClass(\OCA\OpenRegister\Service\ConfigurationDeployment\ConfigurationMatrixCopy::class)]
+#[UsesClass(\OCA\OpenRegister\Db\TypedFieldsJson::class)]
+#[UsesClass(\OCA\OpenRegister\AppInfo\ClassAliasMap::class)]
 final class ConfigurationBundleControllerTest extends TestCase {
 
 	/**

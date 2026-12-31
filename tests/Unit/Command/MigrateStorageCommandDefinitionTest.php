@@ -21,15 +21,15 @@ namespace OCA\OpenRegister\Tests\Unit\Command;
 
 use OCA\OpenRegister\Command\MigrateStorageCommand;
 use OCA\OpenRegister\Service\MigrationServiceInterface;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 use Symfony\Component\Console\Input\InputArgument;
 use Symfony\Component\Console\Input\InputOption;
 
 /**
  * The command's name, description, help, arguments and options.
- *
- * @covers \OCA\OpenRegister\Command\MigrateStorageCommand
  */
+#[CoversClass(\OCA\OpenRegister\Command\MigrateStorageCommand::class)]
 class MigrateStorageCommandDefinitionTest extends TestCase {
 
 	/**

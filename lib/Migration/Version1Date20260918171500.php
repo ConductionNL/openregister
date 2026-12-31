@@ -87,8 +87,19 @@ class Version1Date20260918171500 extends TargetedMigrationStep {
 			return $schema;
 		}
 
-		$table = $schema->getTable(tableName: self::TABLE_AUDIT);
+		$this->addCause(table: $schema->getTable(tableName: self::TABLE_AUDIT));
 
+		return $schema;
+	}//end changeTargetedSchema()
+
+	/**
+	 * Add the cause and cause_run columns and their index, each only when missing.
+	 *
+	 * @param object $table The audit trail table (an ITable or a Doctrine Table).
+	 *
+	 * @return void
+	 */
+	private function addCause(object $table): void {
 		if ($table->hasColumn('cause') === false) {
 			// 32, because the vocabulary is six words and the longest is nine
 			// characters. A wider column would invite somebody to put a
@@ -103,7 +114,5 @@ class Version1Date20260918171500 extends TargetedMigrationStep {
 		if ($table->hasIndex('or_audit_cause') === false) {
 			$table->addIndex(['cause', 'cause_run'], 'or_audit_cause');
 		}
-
-		return $schema;
-	}//end changeTargetedSchema()
+	}//end addCause()
 }//end class

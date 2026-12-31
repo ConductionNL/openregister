@@ -24,9 +24,6 @@ use OCA\OpenRegister\Db\ObjectEntity;
 use OCA\OpenRegister\Exception\LifecycleOffEdgeRefusedException;
 use OCA\OpenRegister\Kernel\Contracts\Processes\LifecycleOffEdgeMoveInterface;
 use OCA\OpenRegister\Kernel\Contracts\StringTypedValuesRestorerInterface;
-use OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindTarget;
-use OCA\OpenRegister\Kernel\Contracts\Value\ObjectSaveOptions;
-use OCA\OpenRegister\Kernel\Contracts\Value\SaveActor;
 
 /**
  * Moves an object to a state its lifecycle knows, off the declared transitions, as the system for an app.
@@ -53,22 +50,59 @@ final class LifecycleOffEdgeMove implements LifecycleOffEdgeMoveInterface {
 	private readonly LifecycleOffEdgeSubject $subject;
 
 	/**
+	 * The object service and the schema catalog.
+	 *
+	 * @var TransitionSubjects
+	 */
+	private readonly TransitionSubjects $subjects;
+
+	/**
+	 * The write boundary (system mark) and the edges resolver.
+	 *
+	 * @var TransitionDispatch
+	 */
+	private readonly TransitionDispatch $dispatch;
+
+	/**
+	 * The session (acting user) and the logger.
+	 *
+	 * @var TransitionPlatform
+	 */
+	private readonly TransitionPlatform $platform;
+
+	/**
+	 * Saves the moved object as the system.
+	 *
+	 * @var LifecycleSystemSave
+	 */
+	private readonly LifecycleSystemSave $systemSave;
+
+	/**
+	 * Puts string-typed JSON values back as text before the save; null leaves them decoded.
+	 *
+	 * @var StringTypedValuesRestorerInterface|null
+	 */
+	private readonly ?StringTypedValuesRestorerInterface $stringTypes;
+
+	/**
 	 * Constructor.
 	 *
-	 * @param TransitionSubjects                      $subjects    The object service and the schema catalog.
-	 * @param TransitionDispatch                      $dispatch    The write boundary (system mark) and the edges resolver.
-	 * @param TransitionPlatform                      $platform    The session (acting user) and the logger.
-	 * @param LifecycleOffEdgeMarks                   $marks       The moves off the transitions in flight; the container shares one.
-	 * @param StringTypedValuesRestorerInterface|null $stringTypes Puts string-typed JSON values back as text before the save.
+	 * Takes the transition engine's own service bundle. Its access guard is not
+	 * used: a move off the transitions runs no guard (see the class comment).
+	 *
+	 * @param TransitionEngineServices $services The subjects, the dispatch, the platform and the string-type restorer.
+	 * @param LifecycleOffEdgeMarks    $marks    The moves off the transitions in flight; the container shares one.
 	 */
 	public function __construct(
-		private readonly TransitionSubjects $subjects,
-		private readonly TransitionDispatch $dispatch,
-		private readonly TransitionPlatform $platform,
+		TransitionEngineServices $services,
 		private readonly LifecycleOffEdgeMarks $marks,
-		private readonly ?StringTypedValuesRestorerInterface $stringTypes=null,
 	) {
-		$this->subject = new LifecycleOffEdgeSubject(subjects: $subjects, edgeResolver: $dispatch->edgeResolver);
+		$this->subjects    = $services->subjects;
+		$this->dispatch    = $services->dispatch;
+		$this->platform    = $services->platform;
+		$this->stringTypes = $services->stringTypes;
+		$this->systemSave  = new LifecycleSystemSave(objects: $services->subjects->objectService, userSession: $services->platform->userSession);
+		$this->subject     = new LifecycleOffEdgeSubject(subjects: $this->subjects, edgeResolver: $this->dispatch->edgeResolver);
 	}//end __construct()
 
 	/**
@@ -160,11 +194,14 @@ final class LifecycleOffEdgeMove implements LifecycleOffEdgeMoveInterface {
 		$data       = ($object->getObject() ?? []);
 		$current    = (string)($data[$field] ?? '');
 
-		$this->checkTarget(toState: $toState, current: $current, known: $this->subject->knownStates(annotation: $annotation, object: $object));
+		$known      = $this->subject->knownStates(annotation: $annotation, object: $object);
+
+		self::checkTarget(toState: $toState, current: $current);
+		self::checkKnown(toState: $toState, known: $known);
 
 		$data[$field] = $toState;
 
-		return [$this->withStringTypesRestored(properties: $subject['properties'], data: $data, field: $field), $current];
+		return [$this->withStringTypesRestored(data: $data, properties: array_diff_key($subject['properties'], [$field => true])), $current];
 	}//end movedData()
 
 	/**
@@ -184,7 +221,7 @@ final class LifecycleOffEdgeMove implements LifecycleOffEdgeMoveInterface {
 		try {
 			return $this->dispatch->writeBoundary->runningAsSystem(
 				approval: new SystemApproval(app: $app, uuid: $uuid),
-				write: fn (): ObjectEntity => $this->save(object: $object, data: $move['data'])
+				write: fn (): ObjectEntity => $this->systemSave->save(object: $object, data: $move['data'])
 			);
 		} finally {
 			$this->marks->leave(uuid: $uuid);
@@ -214,17 +251,16 @@ final class LifecycleOffEdgeMove implements LifecycleOffEdgeMoveInterface {
 	}//end logMove()
 
 	/**
-	 * Refuse an empty, current or unknown target state.
+	 * Refuse an empty target state, or the state the object is already in.
 	 *
-	 * @param string             $toState The state asked for.
-	 * @param string             $current The object's state now.
-	 * @param array<string, int> $known   The states the lifecycle knows, as keys.
+	 * @param string $toState The state asked for.
+	 * @param string $current The object's state now.
 	 *
 	 * @return void
 	 *
-	 * @throws LifecycleOffEdgeRefusedException When the state may not be moved to.
+	 * @throws LifecycleOffEdgeRefusedException When the state is empty or the current one.
 	 */
-	private function checkTarget(string $toState, string $current, array $known): void {
+	private static function checkTarget(string $toState, string $current): void {
 		if ($toState === '') {
 			throw new LifecycleOffEdgeRefusedException(reason: 'no state was given.');
 		}
@@ -232,50 +268,40 @@ final class LifecycleOffEdgeMove implements LifecycleOffEdgeMoveInterface {
 		if ($toState === $current) {
 			throw new LifecycleOffEdgeRefusedException(reason: sprintf('the object is already in state "%s".', $toState));
 		}
+	}//end checkTarget()
 
+	/**
+	 * Refuse a target state the lifecycle does not know.
+	 *
+	 * @param string             $toState The state asked for.
+	 * @param array<string, int> $known   The states the lifecycle knows, as keys.
+	 *
+	 * @return void
+	 *
+	 * @throws LifecycleOffEdgeRefusedException When the lifecycle does not know the state.
+	 */
+	private static function checkKnown(string $toState, array $known): void {
 		if (isset($known[$toState]) === false) {
 			throw new LifecycleOffEdgeRefusedException(reason: sprintf('"%s" is not a state this lifecycle knows.', $toState));
 		}
-	}//end checkTarget()
+	}//end checkKnown()
 
 	/**
 	 * String-typed values the read decoded, put back as text; the lifecycle field is left as set.
 	 *
-	 * @param array<string, mixed> $properties The schema's properties.
 	 * @param array<string, mixed> $data       The data about to be saved.
-	 * @param string               $field      The lifecycle field.
+	 * @param array<string, mixed> $properties The schema's properties without the lifecycle field.
 	 *
 	 * @return array<string, mixed> The data to save.
 	 */
-	private function withStringTypesRestored(array $properties, array $data, string $field): array {
+	private function withStringTypesRestored(array $data, array $properties): array {
 		if ($this->stringTypes === null) {
 			return $data;
 		}
 
 		return $this->stringTypes->restoreStringTypedValues(
 			data: $data,
-			properties: array_diff_key($properties, [$field => true])
+			properties: $properties
 		);
 	}//end withStringTypesRestored()
-
-	/**
-	 * Save the object as the system.
-	 *
-	 * @param ObjectEntity         $object The object as read.
-	 * @param array<string, mixed> $data   The data with the new state.
-	 *
-	 * @return ObjectEntity The saved object.
-	 */
-	private function save(ObjectEntity $object, array $data): ObjectEntity {
-		return $this->subjects->objectService->saveObject(
-			object: $data,
-			options: new ObjectSaveOptions(
-				target: new ObjectFindTarget(register: $object->getRegister(), schema: $object->getSchema()),
-				uuid: $object->getUuid(),
-				actor: new SaveActor(currentUser: $this->platform->userSession->getUser())
-			),
-			_rbac: false,
-			_multitenancy: false
-		);
-	}//end save()
 }//end class

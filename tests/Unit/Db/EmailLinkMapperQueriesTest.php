@@ -21,6 +21,7 @@ use OCA\OpenRegister\Db\EmailLink;
 use OCA\OpenRegister\Db\EmailLink\EmailLinkMessageIdMapper;
 use OCA\OpenRegister\Db\EmailLinkMapper;
 use OCA\OpenRegister\Db\MailMessageKey;
+use OCA\OpenRegister\Kernel\Contracts\ListQuery;
 use OCP\DB\QueryBuilder\IQueryBuilder;
 use PHPUnit\Framework\TestCase;
 
@@ -70,14 +71,14 @@ class EmailLinkMapperQueriesTest extends TestCase {
 	}//end testFindBindsTheIdAsAnInteger()
 
 	/**
-	 * findByObjectUuid() lists newest mail first with no paging by default.
+	 * findByObject() lists newest mail first with no paging by default.
 	 *
 	 * @return void
 	 */
 	public function testFindByObjectUuidListsNewestMailFirst(): void {
 		$this->results[] = [['id' => 2], ['id' => 1]];
 
-		$links = $this->mapper->findByObjectUuid('obj-1');
+		$links = $this->mapper->findByObject('obj-1', new ListQuery(limit: ListQuery::UNBOUNDED));
 
 		$this->assertSame([2, 1], array_map(static fn (EmailLink $l): int => $l->getId(), $links));
 		$this->assertSame(
@@ -87,12 +88,12 @@ class EmailLinkMapperQueriesTest extends TestCase {
 	}//end testFindByObjectUuidListsNewestMailFirst()
 
 	/**
-	 * findByObjectUuid() pages when asked.
+	 * findByObject() pages when asked.
 	 *
 	 * @return void
 	 */
 	public function testFindByObjectUuidPages(): void {
-		$this->mapper->findByObjectUuid('obj-1', 20, 40);
+		$this->mapper->findByObject('obj-1', new ListQuery(limit: 20, offset: 40));
 
 		$this->assertStringEndsWith('orderBy(mail_date, DESC) setMaxResults(20) setFirstResult(40) executeQuery()', $this->sql());
 	}//end testFindByObjectUuidPages()

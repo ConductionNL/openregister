@@ -86,7 +86,7 @@ class InfoXmlDeclaredClassesTest extends TestCase
      * @return void
      */
     #[DataProvider('lists')]
-    public function testNoListNamesAClassTwice(string $path): void
+    public function testNoListNamesAClassTwice(string $path, string $kind): void
     {
         $names = array_map(static fn (SimpleXMLElement $node): string => trim((string) $node), self::info()->xpath($path));
 

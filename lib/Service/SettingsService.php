@@ -24,9 +24,9 @@ namespace OCA\OpenRegister\Service;
 
 use Exception;
 use InvalidArgumentException;
-use OCA\OpenRegister\Db\MagicMapperInterface;
 use OCA\OpenRegister\Kernel\Contracts\AppIdentity;
 use OCA\OpenRegister\Kernel\Contracts\AppSettingsInterface;
+use OCA\OpenRegister\Kernel\Contracts\Core\ObjectTableScanInterface;
 use OCA\OpenRegister\Kernel\Contracts\DeckPlacement;
 use OCA\OpenRegister\Kernel\Contracts\MassValidationRequest;
 use OCA\OpenRegister\Service\ConfigurationDeployment\SettingsDomainMap;
@@ -144,13 +144,6 @@ class SettingsService implements SettingsServiceInterface, AppSettingsInterface 
 	private LoggerInterface $logger;
 
 	/**
-	 * REMOVED: Object mapper (unused, caused circular dependency)
-	 *
-	 * @var MagicMapperInterface|null
-	 */
-	// Private ?MagicMapper $objectMapper;.
-
-	/**
 	 * This property holds the name of the application, which is used for identification and configuration purposes.
 	 *
 	 * @var string $appName The name of the app.
@@ -179,84 +172,11 @@ class SettingsService implements SettingsServiceInterface, AppSettingsInterface 
 		. "THEN CAST(_size AS BIGINT) ELSE 0 END ), 0) as total_size";
 
 	/**
-	 * Tables counted in the database statistics, by result column.
+	 * The database statistics tables, read once from settings-database-stats.json.
 	 *
-	 * @var array<string, string>
+	 * @var array<string, array<int|string, string>>|null
 	 */
-	private const DATABASE_STATS_COUNTED_TABLES = [
-		'total_audit_trails' => 'openregister_audit_trails',
-		'total_search_trails' => 'openregister_search_trails',
-		'total_configurations' => 'openregister_configurations',
-		'total_organisations' => 'openregister_organisations',
-		'total_registers' => 'openregister_registers',
-		'total_schemas' => 'openregister_schemas',
-	];
-
-	/**
-	 * Warning keys in the database statistics and the result column each reads.
-	 *
-	 * @var array<string, string>
-	 */
-	private const DATABASE_STATS_WARNINGS = [
-		'auditTrailsWithoutExpiry' => 'audit_trails_without_expiry',
-		'searchTrailsWithoutExpiry' => 'search_trails_without_expiry',
-		'expiredAuditTrails' => 'expired_audit_trails',
-		'expiredSearchTrails' => 'expired_search_trails',
-	];
-
-	/**
-	 * Total keys in the database statistics (after the object totals) and the result column each reads.
-	 *
-	 * @var array<string, string>
-	 */
-	private const DATABASE_STATS_TOTALS = [
-		'totalAuditTrails' => 'total_audit_trails',
-		'totalSearchTrails' => 'total_search_trails',
-		'totalConfigurations' => 'total_configurations',
-		'totalOrganisations' => 'total_organisations',
-		'totalRegisters' => 'total_registers',
-		'totalSchemas' => 'total_schemas',
-		'totalSources' => 'total_sources',
-		'totalWebhookLogs' => 'total_webhook_logs',
-	];
-
-	/**
-	 * Warning keys reported as 0 when the database statistics cannot be loaded.
-	 *
-	 * @var list<string>
-	 */
-	private const EMPTY_STATS_WARNINGS = [
-		'objectsWithoutOwner',
-		'objectsWithoutOrganisation',
-		'auditTrailsWithoutExpiry',
-		'searchTrailsWithoutExpiry',
-		'expiredAuditTrails',
-		'expiredSearchTrails',
-		'expiredObjects',
-	];
-
-	/**
-	 * Total keys reported as 0 when the database statistics cannot be loaded.
-	 *
-	 * @var list<string>
-	 */
-	private const EMPTY_STATS_TOTALS = [
-		'totalObjects',
-		'totalBlobObjects',
-		'totalMagicObjects',
-		'totalSize',
-		'totalBlobSize',
-		'totalMagicSize',
-		'totalAuditTrails',
-		'totalSearchTrails',
-		'totalConfigurations',
-		'totalOrganisations',
-		'totalRegisters',
-		'totalSchemas',
-		'totalSources',
-		'totalWebhookLogs',
-		'deletedObjects',
-	];
+	private static ?array $statsTables = null;
 
 	/**
 	 * Container for lazy loading services to break circular dependencies
@@ -864,7 +784,7 @@ class SettingsService implements SettingsServiceInterface, AppSettingsInterface 
 		$this->assertValidMassValidation(request: $request);
 
 		$run = new MassValidationRun(
-			objectMapper: $this->container->get(MagicMapperInterface::class),
+			objectMapper: $this->container->get(ObjectTableScanInterface::class),
 			settings: $this,
 			logger: $this->logger,
 			container: $this->container
@@ -1088,8 +1008,8 @@ class SettingsService implements SettingsServiceInterface, AppSettingsInterface 
 				context: ['file' => __FILE__, 'line' => __LINE__, 'error' => $e->getMessage()]
 			);
 			return [
-				'warnings' => array_fill_keys(self::EMPTY_STATS_WARNINGS, 0),
-				'totals' => array_fill_keys(self::EMPTY_STATS_TOTALS, 0),
+				'warnings' => array_fill_keys(self::statsTable(name: 'emptyWarnings'), 0),
+				'totals' => array_fill_keys(self::statsTable(name: 'emptyTotals'), 0),
 			];
 		}
 	}//end databaseStatsOrEmpty()
@@ -1142,9 +1062,9 @@ class SettingsService implements SettingsServiceInterface, AppSettingsInterface 
 	 */
 	private function statsFromRow(array $magicTotals, ?array $row): array {
 		return [
-			'warnings' => $this->countsFromRow(row: $row, columns: self::DATABASE_STATS_WARNINGS),
+			'warnings' => $this->countsFromRow(row: $row, columns: self::statsTable(name: 'warnings')),
 			'totals' => ['totalObjects' => $magicTotals['count'], 'totalSize' => $magicTotals['size']]
-				+ $this->countsFromRow(row: $row, columns: self::DATABASE_STATS_TOTALS),
+				+ $this->countsFromRow(row: $row, columns: self::statsTable(name: 'totals')),
 		];
 	}//end statsFromRow()
 
@@ -1254,7 +1174,7 @@ class SettingsService implements SettingsServiceInterface, AppSettingsInterface 
 		$searchTable = $qb->getTableName('openregister_search_trails');
 
 		$counts = [];
-		foreach (self::DATABASE_STATS_COUNTED_TABLES as $alias => $table) {
+		foreach (self::statsTable(name: 'countedTables') as $alias => $table) {
 			$counts[$alias] = "(SELECT COUNT(*) FROM {$qb->getTableName($table)})";
 		}
 
@@ -1470,4 +1390,21 @@ class SettingsService implements SettingsServiceInterface, AppSettingsInterface 
 	 * setting, which is a different change from this one.
 	 */
 
+	/**
+	 * One of the database statistics tables.
+	 *
+	 * @param string $name The table: countedTables, warnings, totals, emptyWarnings or emptyTotals.
+	 *
+	 * @return array<int|string, string> The table.
+	 *
+	 * @spec exclude reader of the statistics tables moved out of this class, no capability of its own
+	 */
+	private static function statsTable(string $name): array {
+		if (self::$statsTables === null) {
+			$json = (string) file_get_contents(__DIR__.'/settings-database-stats.json');
+			self::$statsTables = json_decode($json, true, 4, JSON_THROW_ON_ERROR);
+		}
+
+		return self::$statsTables[$name];
+	}//end statsTable()
 }//end class

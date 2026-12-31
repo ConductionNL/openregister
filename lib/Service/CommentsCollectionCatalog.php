@@ -19,13 +19,14 @@
  * @version   GIT: <git-id>
  * @link      https://OpenRegister.app
  *
- * @spec openspec/changes/platform-comments-entity/specs/object-interactions/spec.md
+ * @spec openspec/specs/object-interactions/spec.md
  */
 
 declare(strict_types=1);
 
 namespace OCA\OpenRegister\Service;
 
+use OCA\OpenRegister\Db\ObjectEntity;
 use OCA\OpenRegister\Kernel\Contracts\Core\AppDeepLinksInterface;
 use OCP\App\IAppManager;
 use OCP\IURLGenerator;
@@ -42,7 +43,7 @@ use Throwable;
  * @category Service
  * @package  OCA\OpenRegister\Service
  *
- * @spec openspec/changes/platform-comments-entity/specs/object-interactions/spec.md
+ * @spec openspec/specs/object-interactions/spec.md
  */
 class CommentsCollectionCatalog {
 
@@ -99,25 +100,24 @@ class CommentsCollectionCatalog {
 	}//end names()
 
 	/**
-	 * Whether a collection accepts an object of a register and schema.
+	 * Whether a collection accepts an object, by the object's register and schema.
 	 *
 	 * The legacy collection accepts every object; an app's collection accepts
 	 * only the pairs that app claimed.
 	 *
-	 * @param string $collection The collection name.
-	 * @param int    $registerId The object's register id.
-	 * @param int    $schemaId   The object's schema id.
+	 * @param string       $collection The collection name.
+	 * @param ObjectEntity $object     The object the comments are about.
 	 *
 	 * @return bool True when the collection accepts the object.
 	 *
 	 * @spec openspec/changes/platform-comments-entity/tasks.md#task-1.2
 	 */
-	public function accepts(string $collection, int $registerId, int $schemaId): bool {
+	public function accepts(string $collection, ObjectEntity $object): bool {
 		if ($collection === self::LEGACY_COLLECTION) {
 			return true;
 		}
 
-		return $this->deepLinks->resolve(registerId: $registerId, schemaId: $schemaId)?->appId === $collection;
+		return $this->deepLinks->resolve(registerId: (int)$object->getRegister(), schemaId: (int)$object->getSchema())?->appId === $collection;
 
 	}//end accepts()
 
@@ -155,16 +155,7 @@ class CommentsCollectionCatalog {
 			return self::LEGACY_DISPLAY_NAME;
 		}
 
-		try {
-			$name = trim((string)($this->appManager->getAppInfo($appId)['name'] ?? ''));
-		} catch (Throwable $e) {
-			$this->logger->debug(
-				'CommentsCollectionCatalog: no app info for comments collection',
-				['app' => $appId, 'exception' => $e->getMessage()]
-			);
-			$name = '';
-		}
-
+		$name = $this->appInfoName(appId: $appId);
 		if ($name === '') {
 			return $appId;
 		}
@@ -172,6 +163,25 @@ class CommentsCollectionCatalog {
 		return $name;
 
 	}//end displayName()
+
+	/**
+	 * The name an app's info gives, or empty when there is none or it cannot be read.
+	 *
+	 * @param string $appId The app id.
+	 *
+	 * @return string The trimmed name, or empty.
+	 */
+	private function appInfoName(string $appId): string {
+		try {
+			return trim((string)($this->appManager->getAppInfo($appId)['name'] ?? ''));
+		} catch (Throwable $e) {
+			$this->logger->debug(
+				'CommentsCollectionCatalog: no app info for comments collection',
+				['app' => $appId, 'exception' => $e->getMessage()]
+			);
+			return '';
+		}
+	}//end appInfoName()
 
 	/**
 	 * The URL of an app's icon, or an empty string when the app ships none.

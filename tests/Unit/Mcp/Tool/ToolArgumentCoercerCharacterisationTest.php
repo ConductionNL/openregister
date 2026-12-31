@@ -10,14 +10,14 @@
 namespace OCA\OpenRegister\Tests\Unit\Mcp\Tool;
 
 use OCA\OpenRegister\Mcp\Tool\ToolArgumentCoercer;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 use ReflectionMethod;
 
 /**
  * Pins how a tool call's arguments are matched to a method and cast.
- *
- * @covers \OCA\OpenRegister\Mcp\Tool\ToolArgumentCoercer
  */
+#[CoversClass(\OCA\OpenRegister\Mcp\Tool\ToolArgumentCoercer::class)]
 final class ToolArgumentCoercerCharacterisationTest extends TestCase {
 
 	/**

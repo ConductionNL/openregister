@@ -29,13 +29,13 @@ use OCA\OpenRegister\Controller\Support\OperationsActingRequest;
 use OCP\IRequest;
 use OCP\IUser;
 use OCP\IUserSession;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 
 /**
  * The acting user and the typed parameters of an operations request.
- *
- * @covers \OCA\OpenRegister\Controller\Support\OperationsActingRequest
  */
+#[CoversClass(\OCA\OpenRegister\Controller\Support\OperationsActingRequest::class)]
 class OperationsActingRequestTest extends TestCase {
 	private function acting(array $params, ?string $uid = null): OperationsActingRequest {
 		$request = $this->createMock(IRequest::class);

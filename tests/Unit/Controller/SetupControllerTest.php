@@ -425,6 +425,39 @@ class SetupControllerTest extends TestCase {
 	}
 
 	/**
+	 * A card load and then a close: the load stays recorded exactly as the load wrote it.
+	 *
+	 * @spec openspec/specs/first-time-setup/spec.md
+	 */
+	public function testClosingAfterACardLoadKeepsTheRecordedLoad(): void {
+		$store = [];
+		$this->appConfig->method('getValueString')->willReturnCallback(
+			static function (string $app, string $key, string $default = '') use (&$store): string {
+				return ($store[$key] ?? $default);
+			}
+		);
+		$this->appConfig->method('setValueString')->willReturnCallback(
+			static function (string $app, string $key, string $value) use (&$store): bool {
+				$store[$key] = $value;
+				return true;
+			}
+		);
+		$this->demoData->method('listChoices')->willReturn([
+			['id' => 'demo', 'label' => 'Example data', 'description' => '', 'objectCount' => 66, 'icon' => ''],
+		]);
+		$this->demoData->method('install')->willReturn(['objects' => 66, 'registers' => 1, 'schemas' => 4]);
+
+		$this->assertSame(200, $this->controllerPosting(['dataset' => 'demo'])->runAction('load-demo-data')->getStatus());
+		$loaded = $store;
+		$this->assertSame(['demo_dataset' => 'demo', 'demo_data_decided' => 'installed'], $loaded);
+
+		$this->assertSame(200, $this->controller->runAction('dismiss-setup')->getStatus());
+
+		$this->assertSame($loaded, $store, 'the close changes nothing the load recorded');
+		$this->assertTrue($this->controller->status()->getData()['steps']['demo-data']['done']);
+	}
+
+	/**
 	 * A controller whose request answers the given params and which knows the example sets.
 	 *
 	 * @param array<string, mixed> $params

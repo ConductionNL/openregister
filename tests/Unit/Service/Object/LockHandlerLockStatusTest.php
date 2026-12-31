@@ -22,6 +22,7 @@ namespace OCA\OpenRegister\Tests\Unit\Service\Object;
 use DateTime;
 use OCA\OpenRegister\Db\AuditTrailMapper;
 use OCA\OpenRegister\Db\MagicMapper;
+use OCA\OpenRegister\Db\MagicMapper\MagicIdentifierFind;
 use OCA\OpenRegister\Db\ObjectEntity;
 use OCA\OpenRegister\Db\SchemaMapper;
 use OCA\OpenRegister\Service\Object\AdvisoryLockStore;
@@ -33,6 +34,8 @@ use OCP\AppFramework\Db\DoesNotExistException;
 use OCP\IAppConfig;
 use OCP\IGroupManager;
 use OCP\IUserSession;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
@@ -40,16 +43,15 @@ use Psr\Log\LoggerInterface;
 /**
  * Pins what isLocked() and getLockInfo() answer for a locked, an unlocked,
  * an expired and an unreadable object.
- *
- * @covers \OCA\OpenRegister\Service\Object\LockHandler
- * @uses   \OCA\OpenRegister\Db\MagicMapper\StatisticsScope
- * @uses   \OCA\OpenRegister\Db\ObjectEntity
- * @uses   \OCA\OpenRegister\Kernel\Contracts\ListQuery
- * @uses   \OCA\OpenRegister\Service\Object\AdvisoryLockStore
- * @uses   \OCA\OpenRegister\Service\Object\LockAuthorization
- * @uses   \OCA\OpenRegister\Service\Object\LockStores
- * @uses   \OCA\OpenRegister\Service\Object\PermissionCheckOptions
  */
+#[CoversClass(\OCA\OpenRegister\Service\Object\LockHandler::class)]
+#[UsesClass(\OCA\OpenRegister\Db\MagicMapper\StatisticsScope::class)]
+#[UsesClass(\OCA\OpenRegister\Db\ObjectEntity::class)]
+#[UsesClass(\OCA\OpenRegister\Kernel\Contracts\ListQuery::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Object\AdvisoryLockStore::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Object\LockAuthorization::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Object\LockStores::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Object\PermissionCheckOptions::class)]
 final class LockHandlerLockStatusTest extends TestCase {
 
 	/**
@@ -114,8 +116,8 @@ final class LockHandlerLockStatusTest extends TestCase {
 		$object->setLocked($locked);
 
 		$this->magicMapper->expects($this->once())
-			->method('findAcrossAllSources')
-			->with('obj-1', false, true, true)
+			->method('findAcross')
+			->with($this->callback(static fn (MagicIdentifierFind $find): bool => $find->identifier === 'obj-1' && $find->includeDeleted === false), true, true)
 			->willReturn(['object' => $object, 'register' => null, 'schema' => null]);
 	}//end storedWithLock()
 
@@ -164,7 +166,7 @@ final class LockHandlerLockStatusTest extends TestCase {
 	 * @return void
 	 */
 	public function testAnUnreadableObjectIsReportedUnlockedAndLogged(): void {
-		$this->magicMapper->method('findAcrossAllSources')->willThrowException(new DoesNotExistException('gone'));
+		$this->magicMapper->method('findAcross')->willThrowException(new DoesNotExistException('gone'));
 		$this->logger->expects($this->once())
 			->method('warning')
 			->with('[LockHandler] Failed to check lock status', $this->callback(static fn (array $context): bool => in_array('obj-1', $context, true) === true));
@@ -224,7 +226,7 @@ final class LockHandlerLockStatusTest extends TestCase {
 	 * @return void
 	 */
 	public function testAnUnreadableObjectHasNoLockInfo(): void {
-		$this->magicMapper->method('findAcrossAllSources')->willThrowException(new DoesNotExistException('gone'));
+		$this->magicMapper->method('findAcross')->willThrowException(new DoesNotExistException('gone'));
 		$this->logger->expects($this->once())->method('warning')->with('[LockHandler] Failed to get lock info', $this->anything());
 
 		$this->assertNull($this->handler->getLockInfo('obj-1'));

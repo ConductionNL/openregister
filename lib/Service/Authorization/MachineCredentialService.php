@@ -124,15 +124,44 @@ class MachineCredentialService {
 			throw new InvalidArgumentException(sprintf('A user "%s" already exists.', $uid));
 		}
 
+		$this->createAccountUser(uid: $uid, displayName: trim($request->name));
+		foreach (self::detailsOf(request: $request, createdBy: $createdBy) as $key => $value) {
+			$this->config->setUserValue($uid, self::APP, $key, $value);
+		}
+
+		return $this->describe(uid: $uid);
+	}//end provision()
+
+	/**
+	 * Create the account's Nextcloud user with a random password nobody is told.
+	 *
+	 * @param string $uid         The account's user id.
+	 * @param string $displayName Its display name.
+	 *
+	 * @return void
+	 *
+	 * @throws InvalidArgumentException When the user cannot be created.
+	 */
+	private function createAccountUser(string $uid, string $displayName): void {
 		$password = $this->random->generate(self::PASSWORD_LENGTH, ISecureRandom::CHAR_ALPHANUMERIC.ISecureRandom::CHAR_SYMBOLS);
 		$user     = $this->users->createUser($uid, $password);
 		if (($user instanceof IUser) === false) {
 			throw new InvalidArgumentException(sprintf('The user "%s" could not be created.', $uid));
 		}
 
-		$user->setDisplayName(trim($request->name));
+		$user->setDisplayName($displayName);
+	}//end createAccountUser()
 
-		$details = [
+	/**
+	 * The user values that mark the account and record its owner, contact, purpose and creator.
+	 *
+	 * @param ServiceAccountRequest $request   The complete request.
+	 * @param string                $createdBy The administrator who provisions it.
+	 *
+	 * @return array<string, string> Config key => value.
+	 */
+	private static function detailsOf(ServiceAccountRequest $request, string $createdBy): array {
+		return [
 			self::MARKER => '1',
 			'service_account_owner_group' => trim($request->ownerGroup),
 			'service_account_contact_name' => trim($request->contactName),
@@ -140,12 +169,7 @@ class MachineCredentialService {
 			'service_account_purpose' => trim($request->purpose),
 			'service_account_created_by' => $createdBy,
 		];
-		foreach ($details as $key => $value) {
-			$this->config->setUserValue($uid, self::APP, $key, $value);
-		}
-
-		return $this->describe(uid: $uid);
-	}//end provision()
+	}//end detailsOf()
 
 	/**
 	 * Whether a user is a service account.

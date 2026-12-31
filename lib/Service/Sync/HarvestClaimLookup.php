@@ -92,7 +92,7 @@ final readonly class HarvestClaimLookup {
 	 *
 	 * @return string|null
 	 */
-	private static function uuidOf(mixed $found): ?string {
+	private static function uuidOf(mixed $found): string|null {
 		if (is_object($found) === true && method_exists($found, 'getUuid') === true) {
 			return (string)$found->getUuid();
 		}

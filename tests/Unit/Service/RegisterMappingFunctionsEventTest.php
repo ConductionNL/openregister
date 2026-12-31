@@ -27,12 +27,13 @@ use OCA\OpenRegister\Db\MappingMapperInterface;
 use OCA\OpenRegister\Service\MappingServiceInterface;
 use OCA\OpenRegister\Service\RegisterMappingFunctionsEvent;
 use OCA\OpenRegister\Twig\MappingRuntime;
+use PHPUnit\Framework\Attributes\UsesClass;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 use Twig\TwigFunction;
 
-/**
- * @covers \OCA\OpenRegister\Service\RegisterMappingFunctionsEvent
- */
+#[CoversClass(\OCA\OpenRegister\Service\RegisterMappingFunctionsEvent::class)]
+#[UsesClass(\OCA\OpenRegister\Twig\MappingRuntime::class)]
 class RegisterMappingFunctionsEventTest extends TestCase {
 
 	public function testANewEventOffersNoFunctions(): void {

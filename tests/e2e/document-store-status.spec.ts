@@ -1,4 +1,4 @@
-/*
+/*!
  * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
  * SPDX-License-Identifier: EUPL-1.2
  *
@@ -14,6 +14,7 @@
  *
  * @e2e file-actions::the-administrator-reads-where-documents-live
  */
+
 import { expect, request as playwrightRequest, test } from '@playwright/test'
 import * as path from 'path'
 import { resolveBaseUrl } from './base-url.ts'
