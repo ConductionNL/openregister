@@ -79,6 +79,8 @@ final class ExampleSetPeopleRun {
 	 * @param array<string,string> $names The old and the new display name.
 	 *
 	 * @return void
+	 *
+	 * @spec openspec/specs/example-sets/spec.md#requirement-accounts-and-groups-come-from-the-cast-and-are-never-taken-over-req-exs-003
 	 */
 	public function keepFirstGroupName(string $gid, array $names): void {
 		$this->record['groupNames'][$gid] = ($this->record['groupNames'][$gid] ?? $names);
