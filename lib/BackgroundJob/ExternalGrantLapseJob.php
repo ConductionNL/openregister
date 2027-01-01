@@ -23,10 +23,10 @@ declare(strict_types=1);
 namespace OCA\OpenRegister\BackgroundJob;
 
 use OCA\OpenRegister\Db\Schema;
+use OCA\OpenRegister\BackgroundJob\Support\ExternalGrantLapseSources;
 use OCA\OpenRegister\Db\SchemaMapperInterface;
 use OCA\OpenRegister\Service\Rbac\RbacChecks;
 use OCA\OpenRegister\Kernel\Contracts\Core\ExternalGrantLapseNotifierInterface;
-use OCP\AppFramework\Utility\ITimeFactory;
 use OCP\BackgroundJob\TimedJob;
 use Psr\Log\LoggerInterface;
 use Throwable;
@@ -46,20 +46,40 @@ class ExternalGrantLapseJob extends TimedJob {
 	private const INTERVAL_SECONDS = 86400;
 
 	/**
+	 * Logger, taken from the constructor bundle.
+	 *
+	 * @var LoggerInterface
+	 */
+	private readonly LoggerInterface $logger;
+
+	/**
+	 * Schemas, taken from the constructor bundle.
+	 *
+	 * @var SchemaMapperInterface
+	 */
+	private readonly SchemaMapperInterface $schemas;
+
+	/**
+	 * Notifier, taken from the constructor bundle.
+	 *
+	 * @var ExternalGrantLapseNotifierInterface
+	 */
+	private readonly ExternalGrantLapseNotifierInterface $notifier;
+
+	/**
 	 * Constructor.
 	 *
-	 * @param ITimeFactory               $time     Time factory for TimedJob.
-	 * @param LoggerInterface            $logger   Diagnostics.
-	 * @param SchemaMapperInterface      $schemas  Lists the schemas whose grants are read.
-	 * @param ExternalGrantLapseNotifierInterface $notifier Warns the holders.
+	 * @param JobRuntime                $runtime  The job runtime: scheduler clock and run log.
+	 * @param ExternalGrantLapseSources $services The schemas whose external grants are read and the notifier that warns their holders.
 	 */
 	public function __construct(
-		ITimeFactory $time,
-		private readonly LoggerInterface $logger,
-		private readonly SchemaMapperInterface $schemas,
-		private readonly ExternalGrantLapseNotifierInterface $notifier,
+		JobRuntime $runtime,
+		ExternalGrantLapseSources $services,
 	) {
-		parent::__construct(time: $time);
+		$this->logger = $runtime->logger;
+		$this->schemas = $services->schemas;
+		$this->notifier = $services->notifier;
+		parent::__construct(time: $runtime->time);
 		$this->setInterval(seconds: self::INTERVAL_SECONDS);
 		$this->setTimeSensitivity(sensitivity: self::TIME_INSENSITIVE);
 	}//end __construct()

@@ -40,8 +40,8 @@ declare(strict_types=1);
 namespace OCA\OpenRegister\BackgroundJob;
 
 use OCA\OpenRegister\BackgroundJob\Support\ContextChatEntrySync;
+use OCA\OpenRegister\BackgroundJob\Support\ContextChatSubmissionWork;
 use OCA\OpenRegister\Kernel\Contracts\Core\ActorForwardedRunInterface;
-use OCP\AppFramework\Utility\ITimeFactory;
 use OCP\BackgroundJob\QueuedJob;
 use Psr\Log\LoggerInterface;
 use Throwable;
@@ -57,22 +57,42 @@ use Throwable;
  */
 class ContextChatSubmissionJob extends QueuedJob {
 	/**
+	 * Runs the work as the actor captured with the entries.
+	 *
+	 * @var ActorForwardedRunInterface
+	 */
+	private readonly ActorForwardedRunInterface $forwarded;
+
+	/**
+	 * Logs an entry whose update failed.
+	 *
+	 * @var LoggerInterface
+	 */
+	private readonly LoggerInterface $logger;
+
+	/**
+	 * Submits an entry's live object, or removes a gone one's content.
+	 *
+	 * @var ContextChatEntrySync
+	 */
+	private readonly ContextChatEntrySync $entries;
+
+	/**
 	 * Wire the collaborators.
 	 *
-	 * @param ITimeFactory                           $time       Time factory for the parent job class.
-	 * @param ActorForwardedRunInterface             $forwarded  Runs the work as the actor captured with the entries.
-	 * @param LoggerInterface                        $logger     Logs an entry whose update failed.
-	 * @param ContextChatEntrySync                   $entries    Submits an entry's live object, or removes a gone one's content.
+	 * @param JobRuntime                $runtime The job runtime: scheduler clock and run log.
+	 * @param ContextChatSubmissionWork $work    The forwarded-actor port and the entry sync.
 	 *
 	 * @return void
 	 */
 	public function __construct(
-		ITimeFactory $time,
-		private readonly ActorForwardedRunInterface $forwarded,
-		private readonly LoggerInterface $logger,
-		private readonly ContextChatEntrySync $entries,
+		JobRuntime $runtime,
+		ContextChatSubmissionWork $work,
 	) {
-		parent::__construct(time: $time);
+		$this->forwarded = $work->forwarded;
+		$this->logger = $runtime->logger;
+		$this->entries = $work->entries;
+		parent::__construct(time: $runtime->time);
 	}//end __construct()
 
 	/**

@@ -30,8 +30,8 @@ declare(strict_types=1);
 namespace OCA\OpenRegister\BackgroundJob;
 
 use OCA\OpenRegister\Service\ExampleSet\ExampleSetAdminServiceInterface;
+use OCA\OpenRegister\BackgroundJob\Support\ExampleSetRunServices;
 use OCA\OpenRegister\Service\ExampleSet\ExampleSetBackgroundRun;
-use OCP\AppFramework\Utility\ITimeFactory;
 use OCP\BackgroundJob\IJobList;
 use OCP\BackgroundJob\QueuedJob;
 use Psr\Log\LoggerInterface;
@@ -72,23 +72,35 @@ class ExampleSetRunJob extends QueuedJob {
 	private readonly LoggerInterface $logger;
 
 	/**
+	 * Service, taken from the constructor bundle.
+	 *
+	 * @var ExampleSetAdminServiceInterface
+	 */
+	private readonly ExampleSetAdminServiceInterface $service;
+
+	/**
+	 * Jobs, taken from the constructor bundle.
+	 *
+	 * @var IJobList
+	 */
+	private readonly IJobList $jobs;
+
+	/**
 	 * Constructor.
 	 *
-	 * @param ITimeFactory                    $time    The clock.
-	 * @param LoggerInterface                 $logger  Records a malformed argument.
-	 * @param ExampleSetAdminServiceInterface $service Performs the run.
-	 * @param IJobList                        $jobs    Re-queues a deferred run.
+	 * @param JobRuntime            $runtime  The job runtime: scheduler clock and run log.
+	 * @param ExampleSetRunServices $services The service that performs an example set run and the job list a deferred run is queued on again.
 	 *
 	 * @return void
 	 */
 	public function __construct(
-		ITimeFactory $time,
-		LoggerInterface $logger,
-		private readonly ExampleSetAdminServiceInterface $service,
-		private readonly IJobList $jobs,
+		JobRuntime $runtime,
+		ExampleSetRunServices $services,
 	) {
-		$this->logger = $logger;
-		parent::__construct(time: $time);
+		$this->service = $services->service;
+		$this->jobs = $services->jobs;
+		$this->logger = $runtime->logger;
+		parent::__construct(time: $runtime->time);
 	}//end __construct()
 
 	/**

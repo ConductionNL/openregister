@@ -88,10 +88,14 @@ class DbalIntrospectionJobTest extends TestCase {
 			->willReturn(['register' => 1, 'created' => [], 'updated' => ['t'], 'drift' => []]);
 
 		$job = new DbalIntrospectionJob(
-			time: $this->createMock(ITimeFactory::class),
-			sources: $sourceMapper,
-			introspectionService: $introspection,
-			logger: $this->createMock(LoggerInterface::class)
+			runtime: new \OCA\OpenRegister\BackgroundJob\JobRuntime(
+				time: $this->createMock(ITimeFactory::class),
+				logger: $this->createMock(LoggerInterface::class)
+			),
+			services: new \OCA\OpenRegister\BackgroundJob\Support\DbalIntrospectionServices(
+				sources: $sourceMapper,
+				introspectionService: $introspection
+			)
 		);
 
 		$this->runJob(job: $job);
@@ -132,10 +136,14 @@ class DbalIntrospectionJobTest extends TestCase {
 			->with($this->stringContains('s-down'));
 
 		$job = new DbalIntrospectionJob(
-			time: $this->createMock(ITimeFactory::class),
-			sources: $sourceMapper,
-			introspectionService: $introspection,
-			logger: $logger
+			runtime: new \OCA\OpenRegister\BackgroundJob\JobRuntime(
+				time: $this->createMock(ITimeFactory::class),
+				logger: $logger
+			),
+			services: new \OCA\OpenRegister\BackgroundJob\Support\DbalIntrospectionServices(
+				sources: $sourceMapper,
+				introspectionService: $introspection
+			)
 		);
 
 		$this->runJob(job: $job);
@@ -175,10 +183,14 @@ class DbalIntrospectionJobTest extends TestCase {
 		);
 
 		$job = new DbalIntrospectionJob(
-			time: $this->createMock(ITimeFactory::class),
-			sources: $sourceMapper,
-			introspectionService: $introspection,
-			logger: $logger
+			runtime: new \OCA\OpenRegister\BackgroundJob\JobRuntime(
+				time: $this->createMock(ITimeFactory::class),
+				logger: $logger
+			),
+			services: new \OCA\OpenRegister\BackgroundJob\Support\DbalIntrospectionServices(
+				sources: $sourceMapper,
+				introspectionService: $introspection
+			)
 		);
 
 		$this->runJob(job: $job);
@@ -201,10 +213,14 @@ class DbalIntrospectionJobTest extends TestCase {
 		$introspection->expects($this->never())->method('introspect');
 
 		$job = new DbalIntrospectionJob(
-			time: $this->createMock(ITimeFactory::class),
-			sources: $sourceMapper,
-			introspectionService: $introspection,
-			logger: $this->createMock(LoggerInterface::class)
+			runtime: new \OCA\OpenRegister\BackgroundJob\JobRuntime(
+				time: $this->createMock(ITimeFactory::class),
+				logger: $this->createMock(LoggerInterface::class)
+			),
+			services: new \OCA\OpenRegister\BackgroundJob\Support\DbalIntrospectionServices(
+				sources: $sourceMapper,
+				introspectionService: $introspection
+			)
 		);
 
 		$this->runJob(job: $job);

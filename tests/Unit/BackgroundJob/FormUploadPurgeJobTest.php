@@ -51,7 +51,16 @@ class FormUploadPurgeJobTest extends TestCase {
 			$this->equalTo(['uploadTokens' => 3, 'idempotencyKeys' => 0])
 		);
 
-		$job = new FormUploadPurgeJob(time: $this->createMock(ITimeFactory::class), uploads: $uploads, keys: $keys, logger: $logger);
+		$job = new FormUploadPurgeJob(
+			runtime: new \OCA\OpenRegister\BackgroundJob\JobRuntime(
+				time: $this->createMock(ITimeFactory::class),
+				logger: $logger
+			),
+			services: new \OCA\OpenRegister\BackgroundJob\Support\FormUploadStores(
+				uploads: $uploads,
+				keys: $keys
+			)
+		);
 		$this->assertSame(3600, $job->getInterval());
 		$this->runJob(job: $job);
 	}//end testItRunsHourlyAndLogsBothCounts()
@@ -65,7 +74,16 @@ class FormUploadPurgeJobTest extends TestCase {
 		$logger = $this->createMock(LoggerInterface::class);
 		$logger->expects($this->once())->method('error');
 
-		$job = new FormUploadPurgeJob(time: $this->createMock(ITimeFactory::class), uploads: $uploads, keys: $this->createMock(FormIdempotencyStore::class), logger: $logger);
+		$job = new FormUploadPurgeJob(
+			runtime: new \OCA\OpenRegister\BackgroundJob\JobRuntime(
+				time: $this->createMock(ITimeFactory::class),
+				logger: $logger
+			),
+			services: new \OCA\OpenRegister\BackgroundJob\Support\FormUploadStores(
+				uploads: $uploads,
+				keys: $this->createMock(FormIdempotencyStore::class)
+			)
+		);
 
 		$this->expectException(RuntimeException::class);
 		$this->runJob(job: $job);

@@ -11,8 +11,10 @@ namespace OCA\OpenRegister\Tests\Unit\BackgroundJob;
 
 use OCA\OpenRegister\BackgroundJob\DeferredObjectEventJob;
 use OCA\OpenRegister\BackgroundJob\Support\DeferredObjectEventActor;
+use OCA\OpenRegister\BackgroundJob\Support\DeferredObjectEventInputs;
 use OCA\OpenRegister\BackgroundJob\Support\DeferredObjectEventLookup;
 use OCA\OpenRegister\BackgroundJob\Support\DeferredObjectEventPlatform;
+use OCA\OpenRegister\BackgroundJob\Support\DeferredObjectEventServices;
 use OCA\OpenRegister\Db\MagicMapper\DeferredEventSnapshots;
 use OCA\OpenRegister\Db\MagicMapperInterface;
 use OCA\OpenRegister\Db\ObjectEntity;
@@ -54,16 +56,20 @@ class DeferredObjectEventJobQuietTest extends TestCase {
 
 		$job = new DeferredObjectEventJob(
 			$this->createMock(ITimeFactory::class),
-			new DeferredObjectEventLookup(
-				catalog: new SchemaCatalog(
-					registers: $this->createMock(RegisterMapperInterface::class),
-					schemas: $this->createMock(SchemaMapperInterface::class),
-					tables: $objects
+			new DeferredObjectEventServices(
+				inputs: new DeferredObjectEventInputs(
+					lookup: new DeferredObjectEventLookup(
+						catalog: new SchemaCatalog(
+							registers: $this->createMock(RegisterMapperInterface::class),
+							schemas: $this->createMock(SchemaMapperInterface::class),
+							tables: $objects
+						),
+						snapshots: $this->createMock(DeferredEventSnapshots::class)
+					),
+					actor: new DeferredObjectEventActor($this->createMock(IUserSession::class), $this->createMock(IUserManager::class))
 				),
-				snapshots: $this->createMock(DeferredEventSnapshots::class)
-			),
-			new DeferredObjectEventActor($this->createMock(IUserSession::class), $this->createMock(IUserManager::class)),
-			new DeferredObjectEventPlatform($events, new NullLogger())
+				platform: new DeferredObjectEventPlatform($events, new NullLogger())
+			)
 		);
 
 		$method = new \ReflectionMethod(DeferredObjectEventJob::class, 'run');

@@ -19,6 +19,7 @@ declare(strict_types=1);
 
 namespace OCA\OpenRegister\BackgroundJob;
 
+use OCA\OpenRegister\BackgroundJob\Support\SearchIndexSyncSources;
 use OCA\OpenRegister\Service\Search\SearchIndex\SearchIndexObjectTables;
 use OCA\OpenRegister\Service\Search\SearchIndex\SearchIndexState;
 use OCA\OpenRegister\Service\Search\SearchIndex\SearchIndexStore;
@@ -77,19 +78,39 @@ class SearchIndexSyncJob extends TimedJob {
 	private ?array $cursor = null;
 
 	/**
+	 * The object tables: their list, row counts, stale rows and row chunks.
+	 *
+	 * @var SearchIndexObjectTables
+	 */
+	private readonly SearchIndexObjectTables $objectTables;
+
+	/**
+	 * The index.
+	 *
+	 * @var SearchIndexStore
+	 */
+	private readonly SearchIndexStore $store;
+
+	/**
+	 * The flag, sync times and cursor.
+	 *
+	 * @var SearchIndexState
+	 */
+	private readonly SearchIndexState $state;
+
+	/**
 	 * Constructor.
 	 *
-	 * @param ITimeFactory             $time         The clock.
-	 * @param SearchIndexObjectTables  $objectTables The object tables: their list, row counts, stale rows and row chunks.
-	 * @param SearchIndexStore         $store        The index.
-	 * @param SearchIndexState         $state        The flag, sync times and cursor.
+	 * @param ITimeFactory           $time    The clock.
+	 * @param SearchIndexSyncSources $sources The object tables, the index and its sync state.
 	 */
 	public function __construct(
 		ITimeFactory $time,
-		private readonly SearchIndexObjectTables $objectTables,
-		private readonly SearchIndexStore $store,
-		private readonly SearchIndexState $state,
+		SearchIndexSyncSources $sources,
 	) {
+		$this->objectTables = $sources->objectTables;
+		$this->store        = $sources->index->store;
+		$this->state        = $sources->index->state;
 		parent::__construct(time: $time);
 		$this->setInterval(seconds: 900);
 		$this->setTimeSensitivity(sensitivity: self::TIME_INSENSITIVE);

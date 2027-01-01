@@ -305,9 +305,10 @@ class SearchIndexSyncJobTest extends TestCase {
 
 		return new SearchIndexSyncJob(
 			time: $this->createMock(ITimeFactory::class),
-			objectTables: new SearchIndexObjectTables(db: $db, config: $config, logger: $this->logger),
-			store: $this->store,
-			state: $this->state
+			sources: new \OCA\OpenRegister\BackgroundJob\Support\SearchIndexSyncSources(
+				objectTables: new SearchIndexObjectTables(db: $db, config: $config, logger: $this->logger),
+				index: new \OCA\OpenRegister\BackgroundJob\Support\SearchIndexSyncIndex(store: $this->store, state: $this->state)
+			)
 		);
 	}//end job()
 

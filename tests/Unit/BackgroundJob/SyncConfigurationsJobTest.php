@@ -48,10 +48,14 @@ class SyncConfigurationsJobTest extends TestCase {
 		$this->logger = $this->createMock(LoggerInterface::class);
 
 		$this->job = new SyncConfigurationsJob(
-			$timeFactory,
-			new ConfigurationRecords($this->configurationMapper, $this->configurationService),
-			new ConfigurationSourceFetcher(new ConfigurationGitSources($this->githubService, $this->gitlabService), $this->httpClient),
-			$this->logger,
+			runtime: new \OCA\OpenRegister\BackgroundJob\JobRuntime(
+				time: $timeFactory,
+				logger: $this->logger
+			),
+			services: new \OCA\OpenRegister\BackgroundJob\Support\ConfigurationSyncSources(
+				records: new ConfigurationRecords($this->configurationMapper, $this->configurationService),
+				sourceFetcher: new ConfigurationSourceFetcher(new ConfigurationGitSources($this->githubService, $this->gitlabService), $this->httpClient)
+			)
 		);
 	}
 

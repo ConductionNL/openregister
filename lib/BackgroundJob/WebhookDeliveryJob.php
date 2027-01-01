@@ -28,11 +28,11 @@ declare(strict_types=1);
 namespace OCA\OpenRegister\BackgroundJob;
 
 use OCA\OpenRegister\Db\Webhook;
+use OCA\OpenRegister\BackgroundJob\Support\WebhookDeliveryServices;
 use OCA\OpenRegister\Db\WebhookMapperInterface;
 use OCA\OpenRegister\Service\WebhookDelivery;
 use OCA\OpenRegister\Service\WebhookEvent;
 use OCA\OpenRegister\Service\WebhookServiceInterface;
-use OCP\AppFramework\Utility\ITimeFactory;
 use OCP\BackgroundJob\QueuedJob;
 use Psr\Log\LoggerInterface;
 
@@ -91,26 +91,22 @@ class WebhookDeliveryJob extends QueuedJob {
 	 * Initializes background job with required dependencies for webhook delivery.
 	 * Calls parent constructor to set up base job functionality with time factory.
 	 *
-	 * @param ITimeFactory $time Time factory for job scheduling
-	 * @param WebhookMapperInterface $webhookMapper Webhook mapper for database operations
-	 * @param WebhookServiceInterface $webhookService Webhook service for delivery logic
-	 * @param LoggerInterface $logger Logger for error tracking
+	 * @param JobRuntime              $runtime  The job runtime: scheduler clock and run log.
+	 * @param WebhookDeliveryServices $services The webhook store and the service a queued webhook delivery goes through.
 	 *
 	 * @return void
 	 */
 	public function __construct(
-		ITimeFactory $time,
-		WebhookMapperInterface $webhookMapper,
-		WebhookServiceInterface $webhookService,
-		LoggerInterface $logger,
+		JobRuntime $runtime,
+		WebhookDeliveryServices $services,
 	) {
 		// Call parent constructor to initialize base job with time factory.
-		parent::__construct(time: $time);
+		parent::__construct(time: $runtime->time);
 
 		// Store dependencies for use in job execution.
-		$this->webhookMapper = $webhookMapper;
-		$this->webhookService = $webhookService;
-		$this->logger = $logger;
+		$this->webhookMapper = $services->webhookMapper;
+		$this->webhookService = $services->webhookService;
+		$this->logger = $runtime->logger;
 	}//end __construct()
 
 	/**

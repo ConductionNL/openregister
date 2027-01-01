@@ -24,9 +24,9 @@ declare(strict_types=1);
 namespace OCA\OpenRegister\BackgroundJob;
 
 use OCA\OpenRegister\BackgroundJob\Support\TaskSubstitutionPages;
+use OCA\OpenRegister\BackgroundJob\Support\TaskSubstitutionSources;
 use OCA\OpenRegister\Db\Task;
 use OCA\OpenRegister\Service\Task\TaskService;
-use OCP\AppFramework\Utility\ITimeFactory;
 use OCP\BackgroundJob\QueuedJob;
 use Psr\Log\LoggerInterface;
 use Throwable;
@@ -65,22 +65,42 @@ class TaskSubstitutionJob extends QueuedJob {
 	public const MODE_END = 'end';
 
 	/**
+	 * Reads a page of a person's open tasks and requeues the job with its watermark.
+	 *
+	 * @var TaskSubstitutionPages
+	 */
+	private readonly TaskSubstitutionPages $pages;
+
+	/**
+	 * Substitutes and returns, audited.
+	 *
+	 * @var TaskService
+	 */
+	private readonly TaskService $tasker;
+
+	/**
+	 * Where a task that failed is recorded.
+	 *
+	 * @var LoggerInterface
+	 */
+	private readonly LoggerInterface $logger;
+
+	/**
 	 * Constructor.
 	 *
-	 * @param ITimeFactory          $time   The clock the job list schedules by.
-	 * @param TaskSubstitutionPages $pages  Reads a page of a person's open tasks and requeues the job with its watermark.
-	 * @param TaskService           $tasker Substitutes and returns, audited.
-	 * @param LoggerInterface       $logger Where a task that failed is recorded.
+	 * @param JobRuntime              $runtime The job runtime: scheduler clock and run log.
+	 * @param TaskSubstitutionSources $sources The pages of a person's open tasks and the task service.
 	 *
 	 * @spec openspec/specs/flow-tasks/spec.md#requirement-a-task-goes-to-the-stand-in-of-an-absent-assignee
 	 */
 	public function __construct(
-		ITimeFactory $time,
-		private readonly TaskSubstitutionPages $pages,
-		private readonly TaskService $tasker,
-		private readonly LoggerInterface $logger,
+		JobRuntime $runtime,
+		TaskSubstitutionSources $sources,
 	) {
-		parent::__construct(time: $time);
+		$this->pages = $sources->pages;
+		$this->tasker = $sources->tasker;
+		$this->logger = $runtime->logger;
+		parent::__construct(time: $runtime->time);
 	}//end __construct()
 
 	/**

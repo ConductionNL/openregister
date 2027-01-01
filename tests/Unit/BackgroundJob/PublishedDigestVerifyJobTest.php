@@ -151,7 +151,10 @@ class PublishedDigestVerifyJobTest extends TestCase {
 			}
 		);
 
-		$job = new PublishedDigestVerifyJob($this->createMock(ITimeFactory::class), new PublishedDigestRecords($digests, $root, $objects), $service, $logger);
+		$job = new PublishedDigestVerifyJob(
+			new \OCA\OpenRegister\BackgroundJob\JobRuntime(time: $this->createMock(ITimeFactory::class), logger: $logger),
+			new \OCA\OpenRegister\BackgroundJob\Support\PublishedDigestWork(records: new PublishedDigestRecords($digests, $root, $objects), service: $service)
+		);
 		(new \ReflectionMethod($job, 'run'))->invoke($job, null);
 	}
 
@@ -193,10 +196,11 @@ class PublishedDigestVerifyJobTest extends TestCase {
 
 	public function testItRunsDaily(): void {
 		$job = new PublishedDigestVerifyJob(
-			$this->createMock(ITimeFactory::class),
-			new PublishedDigestRecords($this->createMock(FileDigestMapper::class), $this->createMock(IRootFolder::class), $this->createMock(MagicObjectFinderInterface::class)),
-			$this->createMock(PublishedDigestService::class),
-			$this->createMock(LoggerInterface::class)
+			new \OCA\OpenRegister\BackgroundJob\JobRuntime(time: $this->createMock(ITimeFactory::class), logger: $this->createMock(LoggerInterface::class)),
+			new \OCA\OpenRegister\BackgroundJob\Support\PublishedDigestWork(
+				records: new PublishedDigestRecords($this->createMock(FileDigestMapper::class), $this->createMock(IRootFolder::class), $this->createMock(MagicObjectFinderInterface::class)),
+				service: $this->createMock(PublishedDigestService::class)
+			)
 		);
 
 		$this->assertSame(86400, (new \ReflectionProperty(\OCP\BackgroundJob\TimedJob::class, 'interval'))->getValue($job));

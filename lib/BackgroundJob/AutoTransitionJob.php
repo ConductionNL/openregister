@@ -28,12 +28,12 @@ declare(strict_types=1);
 namespace OCA\OpenRegister\BackgroundJob;
 
 use DateTimeInterface;
+use OCA\OpenRegister\BackgroundJob\Support\AutoTransitionRun;
 use OCA\OpenRegister\BackgroundJob\Support\AutoTransitionServices;
 use OCA\OpenRegister\Db\ObjectEntity;
 use OCA\OpenRegister\Kernel\Contracts\Core\ActorForwardedRunInterface;
 use OCA\OpenRegister\Service\Deferral\DeferredListenerContext;
 use OCA\OpenRegister\Service\Lifecycle\CarriedLineage;
-use OCP\AppFramework\Utility\ITimeFactory;
 use OCP\BackgroundJob\QueuedJob;
 use Psr\Log\LoggerInterface;
 use Throwable;
@@ -69,22 +69,42 @@ use Throwable;
 class AutoTransitionJob extends QueuedJob {
 
 	/**
+	 * Runs the work as the actor captured with the entries.
+	 *
+	 * @var ActorForwardedRunInterface
+	 */
+	private readonly ActorForwardedRunInterface $forwarded;
+
+	/**
+	 * Logs a refused move.
+	 *
+	 * @var LoggerInterface
+	 */
+	private readonly LoggerInterface $logger;
+
+	/**
+	 * The actor check, entry re-fetch, the transition engine and the pass.
+	 *
+	 * @var AutoTransitionServices
+	 */
+	private readonly AutoTransitionServices $moves;
+
+	/**
 	 * Wire the application collaborators.
 	 *
-	 * @param ITimeFactory               $time        Time factory for the parent job class.
-	 * @param ActorForwardedRunInterface $forwarded   Runs the work as the actor captured with the entries.
-	 * @param LoggerInterface            $logger      Logs a refused move.
-	 * @param AutoTransitionServices     $moves       The actor check, entry re-fetch, the transition engine and the pass.
+	 * @param JobRuntime        $runtime The job runtime: scheduler clock and run log.
+	 * @param AutoTransitionRun $run     The forwarded-actor port and the moves the run makes.
 	 *
 	 * @spec openspec/specs/object-lifecycle/spec.md
 	 */
 	public function __construct(
-		ITimeFactory $time,
-		private readonly ActorForwardedRunInterface $forwarded,
-		private readonly LoggerInterface $logger,
-		private readonly AutoTransitionServices $moves,
+		JobRuntime $runtime,
+		AutoTransitionRun $run,
 	) {
-		parent::__construct(time: $time);
+		$this->forwarded = $run->forwarded;
+		$this->logger = $runtime->logger;
+		$this->moves = $run->moves;
+		parent::__construct(time: $runtime->time);
 	}//end __construct()
 
 	/**
