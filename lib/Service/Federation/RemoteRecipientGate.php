@@ -111,22 +111,35 @@ class RemoteRecipientGate {
 	 */
 	public function refuses(FederatedShare $share, RecipientAct $act): bool {
 		$object = $act->object;
-		$verb   = $act->verb;
 		try {
-			$denial = $this->permissions->remoteRecipientDenial(
-				schema: $this->schemaOf(object: $object),
-				object: $object,
-				principals: self::principalsOf(share: $share),
-				action: $verb
-			);
+			$denial = $this->denialFor(share: $share, act: $act);
 		} catch (Throwable $e) {
 			return $this->unjudged(uuid: $object->getUuid(), error: $e);
 		}
 
 		return $denial !== null && $this->denied(
-			context: ['uuid' => $object->getUuid(), 'action' => $verb, 'principal' => ($denial['principal'] ?? null)]
+			context: ['uuid' => $object->getUuid(), 'action' => $act->verb, 'principal' => ($denial['principal'] ?? null)]
 		);
 	}//end refuses()
+
+	/**
+	 * The deny that takes this verb on this object from the share's recipient, or null when none does.
+	 *
+	 * @param FederatedShare $share The share being served.
+	 * @param RecipientAct   $act   The verb on the object.
+	 *
+	 * @return array<string, mixed>|null The denial.
+	 *
+	 * @throws Throwable When the schema or the permissions cannot be read.
+	 */
+	private function denialFor(FederatedShare $share, RecipientAct $act): ?array {
+		return $this->permissions->remoteRecipientDenial(
+			schema: $this->schemaOf(object: $act->object),
+			object: $act->object,
+			principals: self::principalsOf(share: $share),
+			action: $act->verb
+		);
+	}//end denialFor()
 
 	/**
 	 * The object's schema, read without RBAC or multitenancy: the gate judges for a remote
