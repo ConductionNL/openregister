@@ -3257,3 +3257,4 @@ pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=prese
 2027-01-01T00:26:54Z bb-7 start pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL config skill:yes reviewskill:yes
 2027-01-01T00:30:59Z bb-2 end ConductionNL/learniq#4589 reviews approved: learniq#4578, shillinq#5426, learniq#4580, filinq#3483, learniq#4589; openregister#23290 conflict resolved but the PR was closed meanwhile; versioniq#1207 slice found nothing to build
 - 2027-01-01T00:30:59Z bb-2 run-end 40m reason:other: review queue emptied, no story slice with an untested class found in versioniq stories:ConductionNL/versioniq#1207
+2027-01-01T00:33:26Z bb-8 start pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL config skill:yes reviewskill:yes
