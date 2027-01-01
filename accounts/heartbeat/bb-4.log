@@ -2004,3 +2004,6 @@ pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=prese
 2027-01-01T13:04:53Z bb-4 start pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL config skill:yes reviewskill:yes
 - 2027-01-01T13:11:37Z bb-4 end ConductionNL/filinq#3497 review not posted (auto mode refused the post); claim released
 - 2027-01-01T13:11:37Z bb-4 run-end 12m reason:error: auto mode refused review-queue.py post (hand-written body with typed marker line); stopped rather than retry stories:none
+2027-01-01T14:05:32Z bb-4 start pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL config skill:yes reviewskill:yes
+- 2027-01-01T14:12:43Z bb-4 end ConductionNL/dossiq#10439 first half built: PR dossiq#11289 (consultation template, spec change, parity test); claim kept for the screen and route half
+- 2027-01-01T14:12:43Z bb-4 run-end 20m reason:other: took dossiq#10439 first half; dossiq#10441 second half left to bb-8 who started it, it needs engine features missing (median, rework, bottleneck) stories:ConductionNL/dossiq#10439,ConductionNL/dossiq#10441
