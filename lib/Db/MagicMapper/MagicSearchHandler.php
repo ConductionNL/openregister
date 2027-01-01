@@ -3454,11 +3454,13 @@ class MagicSearchHandler implements MagicFacetQueryInterface {
 		}
 
 		return new RawObjectFieldFilter(
-			quotedCol: $this->quoteIdentifier(name: $this->sanitizeColumnName(name: $key), isPostgres: $run->isPostgres),
-			propertyType: $properties[$key]['type'] ?? 'string',
+			column: new ObjectFieldColumn(
+				name: $this->quoteIdentifier(name: $this->sanitizeColumnName(name: $key), isPostgres: $run->isPostgres),
+				propertyType: ($properties[$key]['type'] ?? 'string'),
+				translatable: (($properties[$key]['translatable'] ?? false) === true)
+			),
 			connection: $run->connection,
-			isPostgres: $run->isPostgres,
-			translatable: (($properties[$key]['translatable'] ?? false) === true)
+			isPostgres: $run->isPostgres
 		);
 	}//end rawObjectFieldFilter()
 

@@ -36,6 +36,7 @@ use OCA\OpenRegister\Db\MagicMapper\MagicRbacHandler;
 use OCA\OpenRegister\Db\MagicMapper\MagicReadTable;
 use OCA\OpenRegister\Db\MagicMapper\MagicSearchHandler;
 use OCA\OpenRegister\Db\MagicMapper\QuotedSqlColumn;
+use OCA\OpenRegister\Db\MagicMapper\ObjectFieldColumn;
 use OCA\OpenRegister\Db\MagicMapper\RawObjectFieldFilter;
 use OCA\OpenRegister\Db\MagicMapper\SearchFolding;
 use OCA\OpenRegister\Db\MagicMapper\SearchLeafRun;
@@ -238,7 +239,7 @@ final class MagicSearchHandlerBranchTailsTest extends TestCase {
 	 * @return RawObjectFieldFilter
 	 */
 	private function tagsField(bool $isPostgres): RawObjectFieldFilter {
-		return new RawObjectFieldFilter(quotedCol: 't.tags', propertyType: 'array', connection: $this->quotingConnection(), isPostgres: $isPostgres);
+		return new RawObjectFieldFilter(column: new ObjectFieldColumn(name: 't.tags', propertyType: 'array'), connection: $this->quotingConnection(), isPostgres: $isPostgres);
 	}//end tagsField()
 
 	public function testASortRequestCarriesTheSearchTermRecentViewsAndDateTimeColumns(): void {
