@@ -2822,3 +2822,5 @@ pat-check jc as=juanclaude-conduction expected=juanclaude-conduction pat=present
 2027-01-01T23:35:47Z jc-8 end unclaimed learniq#4677 (non-required PHPUnit red, not shown to predate the bump) and shillinq#5546 (required eslint check red: eslint failed to run)
 2027-01-01T23:33:15Z jc-2 start pat-check jc as=juanclaude-conduction expected=juanclaude-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL config skill:yes reviewskill:no
 2027-01-01T23:46:47Z jc-4 start pat-check jc as=juanclaude-conduction expected=juanclaude-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL config skill:yes reviewskill:no
+2027-01-01T23:55:00Z jc-4 end ConductionNL/planninq#2051 first slice pushed, draft PR planninq#2073 (status and portfolios endpoints)
+2027-01-01T23:55:00Z jc-4 run-end 43m reason:other: ended after one slice, plan to continue at step 3 next run; shillinq#5082/#5543 red on gate 53 waiting on .github#1454, not fixable here stories:ConductionNL/planninq#2051
