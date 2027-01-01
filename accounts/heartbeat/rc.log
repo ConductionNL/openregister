@@ -2492,3 +2492,4 @@ pat-check rc as=Rubenclaude-conduction expected=Rubenclaude-conduction pat=prese
 2027-01-01T12:15:14Z rc-3 end 22 reviews posted (approvals) plus nextcloud-vue#3804 conflict fixed and handed back; openregister#21984 conflict not taken (no clone of the large repo)
 - 2027-01-01T12:15:14Z rc-3 run-end 34m reason:other: review queue worked; remaining PRs large or held by siblings stories:none
 2027-01-01T12:12:22Z rc-7 start pat-check rc as=Rubenclaude-conduction expected=Rubenclaude-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL config skill:yes reviewskill:yes
+2027-01-01T12:17:36Z rc-8 start pat-check rc as=Rubenclaude-conduction expected=Rubenclaude-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL config skill:yes reviewskill:yes
