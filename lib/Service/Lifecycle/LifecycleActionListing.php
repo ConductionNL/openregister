@@ -125,7 +125,6 @@ final class LifecycleActionListing {
 	 * @spec openspec/specs/object-lifecycle/spec.md
 	 */
 	private function actionsFromAnnotation(array $annotation, ObjectEntity $object, Schema $schema): array {
-		$field = (string)($annotation['field'] ?? ($annotation['property'] ?? ''));
 		$transitions = (array)($annotation['transitions'] ?? []);
 
 		// Static transitions take precedence. When no non-empty static map is
@@ -141,14 +140,30 @@ final class LifecycleActionListing {
 			}
 		}
 
+		return $this->staticActions(annotation: $annotation, object: $object, schema: $schema);
+	}//end actionsFromAnnotation()
+
+	/**
+	 * The actions the annotation's static `transitions` map offers from the object's current state.
+	 *
+	 * @param array<string, mixed> $annotation The schema's lifecycle annotation.
+	 * @param ObjectEntity         $object     The object the actions are asked for.
+	 * @param Schema               $schema     The object's schema, which a move's `authorization` list is checked under.
+	 *
+	 * @return list<array<string, mixed>> The actions, in the shape availableActions() returns.
+	 *
+	 * @spec openspec/specs/object-lifecycle/spec.md
+	 */
+	private function staticActions(array $annotation, ObjectEntity $object, Schema $schema): array {
+		$field = (string)($annotation['field'] ?? ($annotation['property'] ?? ''));
 		$data = $object->getObject();
 		$available = $this->staticMode->actions(
-			transitions: $this->movesTheCallerMayMake(transitions: $transitions, schema: $schema),
+			transitions: $this->movesTheCallerMayMake(transitions: (array)($annotation['transitions'] ?? []), schema: $schema),
 			current: (string)($data[$field] ?? '')
 		);
 
 		return $this->edges->withVerdicts(annotation: $annotation, available: $available, object: $data);
-	}//end actionsFromAnnotation()
+	}//end staticActions()
 
 	/**
 	 * The static transitions without the moves whose `authorization` list the caller does not satisfy.
