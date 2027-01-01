@@ -2513,3 +2513,5 @@ pat-check jc as=juanclaude-conduction expected=juanclaude-conduction pat=present
 2027-01-01T08:14:15Z jc-8 start pat-check jc as=juanclaude-conduction verdict=NO-GRAPHQL write=WRITE config skill:yes reviewskill:yes
 - 2027-01-01T08:32:51Z jc-2 start pat-check jc as=juanclaude-conduction verdict=NO-GRAPHQL config skill:yes reviewskill:yes
 - 2027-01-01T08:40:00Z jc-3 start pat-check jc as=juanclaude-conduction verdict=NO-GRAPHQL config skill:yes reviewskill:yes
+2027-01-01T08:45:28Z jc-8 end ConductionNL/openregister#20189 conflict resolved (f00cc476) and FIXED; decidiq#3481 partial review, secret-ballot leak found, progress comments posted, claim kept
+- 2027-01-01T08:45:28Z jc-8 run-end 33m reason:other: review queue worked (two already approved, one FIXED, one reviewed across runs); every continue story is held by a sibling or bb stories:ConductionNL/openregister#20189,ConductionNL/decidiq#3481
