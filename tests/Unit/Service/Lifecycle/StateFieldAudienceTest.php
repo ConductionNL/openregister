@@ -42,11 +42,11 @@ class StateFieldAudienceTest extends TestCase {
 	 * @return StateFieldAudience
 	 */
 	private function audience(?string $uid, array $groups=[]): StateFieldAudience {
-		$session = $this->createMock(originalClassName: IUserSession::class);
-		$manager = $this->createMock(originalClassName: IGroupManager::class);
+		$session = $this->createMock(type: IUserSession::class);
+		$manager = $this->createMock(type: IGroupManager::class);
 		$user    = null;
 		if ($uid !== null) {
-			$user = $this->createMock(originalClassName: IUser::class);
+			$user = $this->createMock(type: IUser::class);
 			$user->method('getUID')->willReturn($uid);
 		}
 

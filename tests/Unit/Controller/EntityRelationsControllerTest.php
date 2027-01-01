@@ -71,7 +71,6 @@ use Psr\Log\LoggerInterface;
  * anonymise endpoint no longer accepts `bases`).
  *
  * @spec openspec/specs/entity-relation-grondslagen/spec.md
- * @spec openspec/changes/entity-relation-grondslagen/tasks.md#task-4.2
  */
 class EntityRelationsControllerTest extends TestCase {
 

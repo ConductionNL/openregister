@@ -42,6 +42,7 @@ use OCA\OpenRegister\Search\Service\DashboardSizes;
 use OCA\OpenRegister\Search\Service\RegisterSchemaLookup;
 use OCA\OpenRegister\Tests\Support\AuditTrailListing;
 use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesTrait;
 use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
@@ -49,7 +50,7 @@ use Psr\Log\LoggerInterface;
 #[CoversClass(\OCA\OpenRegister\Search\Service\DashboardService::class)]
 #[CoversClass(\OCA\OpenRegister\Search\Service\DashboardSizes::class)]
 #[CoversClass(\OCA\OpenRegister\Search\Service\RegisterSchemaLookup::class)]
-#[UsesClass(\OCA\OpenRegister\Search\Service\DashboardErrorLog::class)]
+#[UsesTrait(\OCA\OpenRegister\Search\Service\DashboardErrorLog::class)]
 #[UsesClass(\OCA\OpenRegister\Search\Service\DashboardScope::class)]
 #[UsesClass(\OCA\OpenRegister\Search\Service\RegisterSchemaPair::class)]
 #[UsesClass(\OCA\OpenRegister\Search\Service\SizeTally::class)]

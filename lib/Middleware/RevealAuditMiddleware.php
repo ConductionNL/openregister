@@ -43,7 +43,7 @@ declare(strict_types=1);
 namespace OCA\OpenRegister\Middleware;
 
 use Exception;
-use OCA\OpenRegister\Service\Rbac\RevealFlusherInterface;
+use OCA\OpenRegister\Kernel\Contracts\Core\RevealFlusherInterface;
 use OCP\AppFramework\Http\Response;
 use OCP\AppFramework\Middleware;
 use Psr\Log\LoggerInterface;

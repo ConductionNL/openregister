@@ -161,6 +161,13 @@ class ScheduledReportServiceRunOneTest extends TestCase {
 		return $folder;
 	}//end mockOwnerFolder()
 
+	/**
+	 * A successful run writes the file into the owner's Reports folder, marks the report a success and notifies the owner.
+	 *
+	 * @spec openspec/specs/scheduled-report-jobs/spec.md#scenario-successful-run-delivers-file-and-notifies
+	 *
+	 * @return void
+	 */
 	public function testSuccessfulRunSetsSuccessStatusAndNotifies(): void {
 		$report = $this->makeReport('csv');
 		$this->mockOwnerFolder(folderExists: false, fileExists: false);
@@ -334,6 +341,7 @@ class ScheduledReportServiceRunOneTest extends TestCase {
 	public function testRunOneRefusesAReportThatIsNotAStoredRow(): void {
 		$this->userManager->expects($this->never())->method('get');
 		$this->mapper->expects($this->never())->method('update');
+		$this->mapper->expects($this->never())->method('updateReport');
 		$this->exportService->expects($this->never())->method($this->anything());
 
 		$this->expectException(InvalidArgumentException::class);

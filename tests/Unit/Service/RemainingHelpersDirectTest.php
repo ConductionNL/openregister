@@ -26,7 +26,7 @@ use Doctrine\DBAL\Driver\Exception as DriverExceptionInterface;
 use Doctrine\DBAL\Exception\DriverException;
 use OCA\OpenRegister\Db\Register;
 use OCA\OpenRegister\Db\Schema;
-use OCA\OpenRegister\Db\VerwerkingsactiviteitMapperInterface;
+use OCA\OpenRegister\Db\ProcessingActivityMapperInterface;
 use OCA\OpenRegister\Service\FieldDecryptionScope;
 use OCA\OpenRegister\Service\Gdpr\ProcessingCatalogueSeeder;
 use OCA\OpenRegister\Service\JsonLd\JsonLdContextService;
@@ -84,7 +84,7 @@ class RemainingHelpersDirectTest extends TestCase {
 	}
 
 	public function testCatalogueEntriesComeFromRegistersAndSchemasFirstCodeWins(): void {
-		$seeder = new ProcessingCatalogueSeeder($this->createMock(VerwerkingsactiviteitMapperInterface::class), new NullLogger());
+		$seeder = new ProcessingCatalogueSeeder($this->createMock(ProcessingActivityMapperInterface::class), new NullLogger());
 		$key = ProcessingCatalogueSeeder::ANNOTATION;
 
 		$entries = $seeder->entries(['components' => [
@@ -106,7 +106,7 @@ class RemainingHelpersDirectTest extends TestCase {
 	}
 
 	public function testNoComponentsMeansNoEntries(): void {
-		$seeder = new ProcessingCatalogueSeeder($this->createMock(VerwerkingsactiviteitMapperInterface::class), new NullLogger());
+		$seeder = new ProcessingCatalogueSeeder($this->createMock(ProcessingActivityMapperInterface::class), new NullLogger());
 
 		$this->assertSame([], $seeder->entries([]));
 		$this->assertSame([], $seeder->entries(['components' => ['registers' => 'none', 'schemas' => null]]));

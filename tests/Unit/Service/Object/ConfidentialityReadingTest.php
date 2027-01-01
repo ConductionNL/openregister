@@ -25,14 +25,15 @@ namespace OCA\OpenRegister\Tests\Unit\Service\Object;
 use DateTimeImmutable;
 use OCA\OpenRegister\Db\Schema;
 use OCA\OpenRegister\Service\Object\ConfidentialityReading;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 
 /**
  * A reading carries the schema and the stored data, measured now unless set otherwise.
- *
- * @covers \OCA\OpenRegister\Service\Object\ConfidentialityReading
- * @uses   \OCA\OpenRegister\Db\Schema
  */
+#[CoversClass(\OCA\OpenRegister\Service\Object\ConfidentialityReading::class)]
+#[UsesClass(\OCA\OpenRegister\Db\Schema::class)]
 final class ConfidentialityReadingTest extends TestCase
 {
 	/**
@@ -47,8 +48,8 @@ final class ConfidentialityReadingTest extends TestCase
 
 		self::assertNull(actual: $reading->schema);
 		self::assertSame(expected: ['confidentialityTier' => 'public'], actual: $reading->stored);
-		self::assertGreaterThanOrEqual(expected: $before, actual: $reading->now);
-		self::assertLessThanOrEqual(expected: $after, actual: $reading->now);
+		self::assertGreaterThanOrEqual(minimum: $before, actual: $reading->now);
+		self::assertLessThanOrEqual(maximum: $after, actual: $reading->now);
 
 	}//end testAFreshReadingIsMeasuredNow()
 

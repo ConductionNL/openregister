@@ -49,6 +49,8 @@ use Psr\Log\LoggerInterface;
 #[UsesClass(\OCA\OpenRegister\Search\SearchProviderIdentities::class)]
 #[UsesClass(\OCA\OpenRegister\Search\SearchProviderIdentity::class)]
 #[UsesClass(\OCA\OpenRegister\Db\Register\RegisterSchemaIds::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Search\SearchProviderClaim::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Search\SearchProviderDisplay::class)]
 final class SearchScopeCatalogTest extends TestCase {
 
 	private SchemaMapperInterface&MockObject $schemas;

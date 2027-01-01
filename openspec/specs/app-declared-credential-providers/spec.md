@@ -143,7 +143,6 @@ MUST deny every call and every secret resolution for a `pending`, `rejected`, or
 - **WHEN** an administrator rejects a pending declaration
 - **THEN** the provider does not resolve and re-discovery does not re-open it as
   pending while the same digest is on record as rejected
-- @e2e exclude {declaration resolution with no screen of its own; asserted by phpunit:Service\Credential\DeclaredProviderDecisionsTest::testARejectedDeclarationStaysUnusable (no admitted entry) and ::testRediscoveryDoesNotReopenARejectedDigest (services built afresh read the same digest as rejected, not pending; a changed declaration is pending)}
 
 ### Requirement: Approval is pinned to a digest of the approved declaration
 
@@ -306,6 +305,7 @@ declaration, so no seed row can ever admit a provider.
 - **WHEN** the credential-broker Repair step runs on a fresh install
 - **THEN** the `credentialProviderApproval` schema exists in the credential-broker
   register with its seed rows
+- @e2e exclude an install step with no screen; asserted by phpunit:Repair\ImportCredentialBrokerRegisterTest::testAFreshInstallMaterialisesTheApprovalSchemaWithItsSeedRows (the importer receives the approval schema in the credential-broker register with its seed rows, each an `example-` row that is revoked with an all-zero digest)
 
 #### Scenario: Seed rows cannot admit anything
 

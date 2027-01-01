@@ -99,6 +99,9 @@ use Psr\Log\NullLogger;
 #[UsesClass(\OCA\OpenRegister\Search\Service\Quality\DedupTextSources::class)]
 #[UsesClass(\OCA\OpenRegister\AppInfo\ClassAliasMap::class)]
 #[UsesClass(\OCA\OpenRegister\Search\Controller\Support\DuplicateDetection::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Search\Controller\Support\DuplicatePairDismissals::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Search\Controller\Support\NearDuplicateSearch::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Search\Service\Quality\DismissedPairFilter::class)]
 final class NearDuplicateEndpointTest extends TestCase {
 
 	/**

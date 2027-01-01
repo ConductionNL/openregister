@@ -23,18 +23,24 @@ use OCA\OpenRegister\Service\Lifecycle\LifecycleEdgeVerdicts;
 use OCA\OpenRegister\Service\Lifecycle\TransitionInputs;
 use OCP\IUser;
 use OCP\IUserSession;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Container\ContainerInterface;
 use Psr\Log\LoggerInterface;
 
-/**
- * @covers \OCA\OpenRegister\Service\Lifecycle\LifecycleEdgeMode
- */
+#[\PHPUnit\Framework\Attributes\CoversClass(\OCA\OpenRegister\Service\Lifecycle\LifecycleEdgeMode::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\AppInfo\ClassAliasMap::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Db\ObjectEntity::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Service\Lifecycle\LifecycleDefinitionLookup::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Service\Lifecycle\LifecycleEdgeList::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Service\Lifecycle\LifecycleEdgeResolver::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Service\Lifecycle\LifecycleEdgeShape::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Service\Lifecycle\TransitionInputs::class)]
 final class LifecycleEdgeModeTest extends TestCase {
 	private function session(): IUserSession {
-		$user = $this->createMock(originalClassName: IUser::class);
+		$user = $this->createMock(type: IUser::class);
 		$user->method('getUID')->willReturn('anna');
-		$session = $this->createMock(originalClassName: IUserSession::class);
+		$session = $this->createMock(type: IUserSession::class);
 		$session->method('getUser')->willReturn($user);
 
 		return $session;
@@ -62,21 +68,21 @@ final class LifecycleEdgeModeTest extends TestCase {
 
 	public function testWithoutEdgesOrVerdictsTheActionsAreUnmarked(): void {
 		$available = [['action' => 'close', 'to' => 'closed']];
-		$verdicts = $this->createMock(originalClassName: LifecycleEdgeVerdicts::class);
+		$verdicts = $this->createMock(type: LifecycleEdgeVerdicts::class);
 		$verdicts->expects($this->never())->method('mark');
 
 		$withVerdicts = new LifecycleEdgeMode(resolver: null, verdicts: $verdicts, userSession: $this->session(), inputs: new TransitionInputs());
-		self::assertSame(expected: $available, actual: $withVerdicts->withVerdicts(annotation: ['transitions' => []], available: $available, object: []));
+		self::assertSame(expected: $available, actual: $withVerdicts->withVerdicts(annotation: ['transitions' => []], listing: ['available' => $available, 'object' => []]));
 
 		$withoutVerdicts = new LifecycleEdgeMode(resolver: null, verdicts: null, userSession: $this->session(), inputs: new TransitionInputs());
-		self::assertSame(expected: $available, actual: $withoutVerdicts->withVerdicts(annotation: ['edges' => []], available: $available, object: []));
+		self::assertSame(expected: $available, actual: $withoutVerdicts->withVerdicts(annotation: ['edges' => []], listing: ['available' => $available, 'object' => []]));
 	}
 
 	public function testTheVerdictsAreAskedForTheReaderWithEachEdgesDeclaredInputs(): void {
 		$available = [['action' => 'close', 'to' => 'closed']];
 		$marked = [['action' => 'close', 'to' => 'closed', 'blocked' => true]];
 		$asked = null;
-		$verdicts = $this->createMock(originalClassName: LifecycleEdgeVerdicts::class);
+		$verdicts = $this->createMock(type: LifecycleEdgeVerdicts::class);
 		$verdicts->expects($this->once())->method('mark')
 			->willReturnCallback(static function (array $items, LifecycleEdgeQuestion $question) use (&$asked, $marked): array {
 				$asked = $question;
@@ -86,8 +92,7 @@ final class LifecycleEdgeModeTest extends TestCase {
 		$mode = new LifecycleEdgeMode(resolver: null, verdicts: $verdicts, userSession: $this->session(), inputs: new TransitionInputs());
 		$result = $mode->withVerdicts(
 			annotation: ['edges' => ['schema' => 'edge'], 'transitions' => ['close' => ['inputs' => [['field' => 'reason', 'required' => true], ['field' => 'note']]]]],
-			available: $available,
-			object: ['status' => 'open']
+			listing: ['available' => $available, 'object' => ['status' => 'open']]
 		);
 
 		self::assertSame(expected: $marked, actual: $result);
@@ -107,11 +112,11 @@ final class LifecycleEdgeModeTest extends TestCase {
 		$template->setRegister('5');
 		$template->setObject(['caseType' => 'ct-1', 'transitions' => json_encode([['id' => 'start', 'fromStatus' => 'a', 'toStatus' => 'b']])]);
 
-		$store = $this->createMock(originalClassName: ObjectOperationsInterface::class);
+		$store = $this->createMock(type: ObjectOperationsInterface::class);
 		$store->method('findAll')->willReturn([$template]);
-		$container = $this->createMock(originalClassName: ContainerInterface::class);
+		$container = $this->createMock(type: ContainerInterface::class);
 		$container->method('get')->with(ObjectOperationsInterface::class)->willReturn($store);
-		$resolver = new LifecycleEdgeResolver(container: $container, logger: $this->createMock(originalClassName: LoggerInterface::class));
+		$resolver = new LifecycleEdgeResolver(container: $container, logger: $this->createMock(type: LoggerInterface::class));
 
 		$case = new ObjectEntity();
 		$case->setRegister('5');
