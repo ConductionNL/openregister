@@ -10,8 +10,8 @@
 
 const fs = require('fs')
 const path = require('path')
-const manifest = require('./manifest.json')
 const bundle = require('../lib/Resources/RapportageSchemas/report-bundle.json')
+const manifest = require('./manifest.json')
 
 describe('reports page (#21762)', () => {
 	const page = manifest.pages.find((p) => p.id === 'reports')
