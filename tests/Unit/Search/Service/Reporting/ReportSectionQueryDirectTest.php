@@ -526,6 +526,25 @@ final class ReportSectionQueryDirectTest extends TestCase {
 
 		$this->assertSame([['key' => 'Sales', 'value' => 19.0]], $data['pivot']['columnTotals']);
 	}
+	/**
+	 * An avg, min or max series leaves a month without rows empty (null), where count and sum show 0.
+	 *
+	 * @return void
+	 */
+	public function testAnAveragedSeriesLeavesEmptyMonthsEmptyNotZero(): void {
+		foreach (['avg', 'min', 'max'] as $metric) {
+			$relations = $this->createMock(\OCA\OpenRegister\Search\Service\Reporting\ReportRelationGroups::class);
+			$relations->method('seriesMetric')->willReturn(['totals' => ['2026-02' => 5], 'cells' => [], 'columns' => []]);
+			$readers = new \OCA\OpenRegister\Search\Service\Reporting\ReportSectionReaders(related: new \OCA\OpenRegister\Search\Service\Reporting\ReportRelatedReaders(groups: $relations));
+			$query   = new ReportSectionQuery(new AggregationControllerServices($this->createMock(AggregationRunnerInterface::class), $this->createMock(TimeseriesRequestValidator::class)), readers: $readers);
+			$source  = new ReportSectionSource(['dataSource' => ['register' => 'zaken', 'schema' => 'line'], 'dateField' => 'transaction.settledAt'], []);
+
+			$data = $query->data($source, ['type' => 'series', 'interval' => 'month', 'metric' => $metric, 'field' => 'amount'], self::period());
+
+			$this->assertSame([['2026-01', null], ['2026-02', 5], ['2026-03', null]], array_map(static fn (array $group): array => [$group['key'], $group['value']], $data['groups']), $metric);
+		}
+	}
+
 	public function testAPivotFilteredThroughARelationRoutesToTheRelationPivot(): void {
 		$pivot = ['rows' => ['Sales'], 'columns' => ['credit'], 'cells' => [['row' => 'Sales', 'column' => 'credit', 'value' => 4]], 'rowTotals' => [['key' => 'Sales', 'value' => 4]], 'columnTotals' => [['key' => 'credit', 'value' => 4]]];
 		$relations = $this->createMock(\OCA\OpenRegister\Search\Service\Reporting\ReportRelationGroups::class);
