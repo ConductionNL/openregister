@@ -23,17 +23,15 @@ declare(strict_types=1);
 namespace OCA\OpenRegister\Search\Service\Reporting;
 
 use InvalidArgumentException;
-use OCA\OpenRegister\Exception\NotAuthorizedException;
-use OCA\OpenRegister\Kernel\Contracts\Core\AdhocAggregationInterface;
 use OCA\OpenRegister\Kernel\Contracts\RegisterSchemaPairsInterface;
 use OCA\OpenRegister\Search\Service\Aggregation\AggregationQuery;
-use RuntimeException;
 
 /**
  * Counts an instance-wide `objects` section: the same query on every register and
  * schema pair, with the reader's rights, the answers added up. A pair the reader may
  * not aggregate adds nothing; a schema a register lists but that no longer exists
- * is skipped. Only COUNT adds up across pairs, so any other metric is refused.
+ * is skipped. Any other failure is logged with its register and schema and rethrown,
+ * so a broken pair never counts as zero. Only COUNT adds up across pairs, so any other metric is refused.
  *
  * @spec openspec/specs/rapportage-bi-export/spec.md#requirement-the-system-must-support-configurable-report-templates
  */
@@ -42,11 +40,11 @@ final class ReportInstanceObjects {
 	 * Constructor.
 	 *
 	 * @param RegisterSchemaPairsInterface $pairs  Lists the register and schema pairs that hold objects.
-	 * @param AdhocAggregationInterface    $runner Runs one pair's query with the reader's rights.
+	 * @param InstancePairAnswer           $runner Runs one pair's query with the reader's rights.
 	 */
 	public function __construct(
 		private readonly RegisterSchemaPairsInterface $pairs,
-		private readonly AdhocAggregationInterface $runner,
+		private readonly InstancePairAnswer $runner,
 	) {
 	}//end __construct()
 
@@ -113,7 +111,7 @@ final class ReportInstanceObjects {
 	private function answers(AggregationQuery $query): array {
 		$answers = [];
 		foreach ($this->pairs() as $pair) {
-			$answer = $this->answer(pair: $pair, query: $query);
+			$answer = $this->runner->of(pair: $pair, query: $query);
 			if ($answer !== null) {
 				$answers[] = $answer;
 			}
@@ -135,22 +133,6 @@ final class ReportInstanceObjects {
 
 		return $pairs;
 	}//end pairs()
-
-	/**
-	 * One pair's answer, null when the reader may not aggregate it or it no longer resolves.
-	 *
-	 * @param array{0: string, 1: string} $pair  The register id and the schema id.
-	 * @param AggregationQuery            $query The query.
-	 *
-	 * @return array<string, mixed>|null The runner's envelope.
-	 */
-	private function answer(array $pair, AggregationQuery $query): ?array {
-		try {
-			return $this->runner->runAdhocByRef(registerRef: $pair[0], schemaRef: $pair[1], query: $query);
-		} catch (NotAuthorizedException | RuntimeException) {
-			return null;
-		}
-	}//end answer()
 
 	/**
 	 * The sum of the ungrouped answers.
