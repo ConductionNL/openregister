@@ -112,7 +112,8 @@ final class ObjectPreviewFormatter implements ObjectPreviewFormatterInterface, R
 	 */
 	#[\Override]
 	public function parseReference(string $referenceText): ?array {
-		$escapedBase = preg_quote($this->baseUrl(), '/');
+		$base        = $this->baseUrl();
+		$escapedBase = preg_quote($base, '/');
 		foreach (self::shapes() as $pattern) {
 			$regex  = sprintf('/^%s(?:\/index\.php)?%s$/i', $escapedBase, sprintf($pattern['pathPattern'], self::UUID_PATTERN));
 			$parsed = self::matchReference(regex: $regex, referenceText: $referenceText);
@@ -121,7 +122,7 @@ final class ObjectPreviewFormatter implements ObjectPreviewFormatterInterface, R
 			}
 		}
 
-		return $this->parseAppRoute(referenceText: $referenceText);
+		return $this->parseAppRoute(referenceText: $referenceText, base: $base);
 	}//end parseReference()
 
 	/**
@@ -130,13 +131,13 @@ final class ObjectPreviewFormatter implements ObjectPreviewFormatterInterface, R
 	 * Only a link on this instance is looked up; the app route index answers the rest (design D2, D4).
 	 *
 	 * @param string $referenceText The URL to parse.
+	 * @param string $base          This instance's base URL, as parseReference() read it.
 	 *
 	 * @return array{registerId: int, schemaId: int, uuid: string}|null Parsed parts or null
 	 *
 	 * @spec openspec/changes/app-route-references/specs/app-route-references/spec.md
 	 */
-	private function parseAppRoute(string $referenceText): ?array {
-		$base = $this->baseUrl();
+	private function parseAppRoute(string $referenceText, string $base): ?array {
 		if (str_starts_with(strtolower($referenceText), strtolower($base.'/')) === false) {
 			return null;
 		}
