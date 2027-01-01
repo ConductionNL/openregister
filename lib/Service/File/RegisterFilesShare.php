@@ -110,23 +110,35 @@ final class RegisterFilesShare {
 	 */
 	private function reconcileFolder(Register $register, Folder $folder): array {
 		$setting = $this->policy->settingOf(configuration: $register->getConfiguration());
-		$ours    = $this->ourShares(folder: $folder);
 		if ($setting === null) {
-			$this->remove(shares: $ours);
+			$this->remove(shares: $this->ourShares(folder: $folder));
 			return $this->result(state: self::OFF, reasons: []);
 		}
 
 		$reasons = $this->refusals->refusals(register: $register, setting: $setting);
 		if ($reasons !== []) {
-			return $this->refuse(shares: $ours, context: ['register' => $register->getId(), 'group' => $setting['group'], 'reasons' => $reasons]);
+			$context = ['register' => $register->getId(), 'group' => $setting['group'], 'reasons' => $reasons];
+			return $this->refuse(shares: $this->ourShares(folder: $folder), context: $context);
 		}
 
-		if ($this->keepFirstMatch(shares: $ours, setting: $setting) === false) {
+		return $this->shared(folder: $folder, setting: $setting);
+	}//end reconcileFolder()
+
+	/**
+	 * Keep one of our shares that matches the setting, creating it when none does.
+	 *
+	 * @param Folder                                   $folder  The register folder.
+	 * @param array{group: string, permission: string} $setting The parsed setting.
+	 *
+	 * @return array{state: string, reasons: list<string>}
+	 */
+	private function shared(Folder $folder, array $setting): array {
+		if ($this->keepFirstMatch(shares: $this->ourShares(folder: $folder), setting: $setting) === false) {
 			$this->createShare(folder: $folder, setting: $setting);
 		}
 
 		return $this->result(state: self::SHARED, reasons: []);
-	}//end reconcileFolder()
+	}//end shared()
 
 	/**
 	 * Remove our shares and log why the setting was refused.

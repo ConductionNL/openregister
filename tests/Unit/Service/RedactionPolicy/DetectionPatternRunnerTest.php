@@ -88,6 +88,63 @@ class DetectionPatternRunnerTest extends TestCase {
 	}//end testAnOverrideSwitchesOffABaseRuleAcrossAnUpdate()
 
 	/**
+	 * Scenario "an update keeps the organisation's rules": after the base layer changes, the
+	 * organisation's own pattern still runs, its override still switches its base rule off, and
+	 * the updated base rules run.
+	 *
+	 * @spec openspec/specs/redaction-policy/spec.md#requirement-detection-rules-come-in-a-shipped-base-layer-and-an-organisation-layer-req-rpd-003
+	 *
+	 * @return void
+	 */
+	public function testAnUpdateKeepsTheOrganisationsRules(): void {
+		$local    = ['slug' => 'zaaknummer', 'layer' => 'local', 'kind' => 'regex', 'pattern' => '\bZK-\d{4}-\d{5}\b', 'entityType' => 'CASE_NUMBER'];
+		$override = [
+			'slug'       => 'geen-iban',
+			'layer'      => 'local',
+			'overrides'  => 'iban',
+			'active'     => false,
+			'kind'       => 'regex',
+			'pattern'    => 'x',
+			'entityType' => 'X',
+		];
+		$text     = 'Zaak ZK-2026-00412, rekening NL91ABNA0417164300, kenteken 12-ABC-3.';
+		$runner   = new DetectionPatternRunner();
+
+		$before = $runner->run(
+			patterns: [
+				['slug' => 'iban', 'layer' => 'base', 'kind' => 'regex', 'pattern' => 'NL\d{2}[A-Z]{4}\d{10}', 'entityType' => 'IBAN'],
+				$local,
+				$override,
+			],
+			text: $text
+		);
+		// The upgrade widens the IBAN rule and ships a new licence-plate rule.
+		$after = $runner->run(
+			patterns: [
+				['slug' => 'iban', 'layer' => 'base', 'kind' => 'regex', 'pattern' => '[A-Z]{2}\d{2}[A-Z0-9]{4,30}', 'entityType' => 'IBAN'],
+				['slug' => 'kenteken', 'layer' => 'base', 'kind' => 'regex', 'pattern' => '\b\d{2}-[A-Z]{3}-\d\b', 'entityType' => 'LICENSE_PLATE'],
+				$local,
+				$override,
+			],
+			text: $text
+		);
+
+		$methods = static function (array $result): array {
+			$found = array_column($result['detections'], 'detectionMethod', 'text');
+			ksort($found);
+			return $found;
+		};
+
+		self::assertSame(expected: ['ZK-2026-00412' => 'pattern:zaaknummer'], actual: $methods($before));
+		self::assertSame(
+			expected: ['12-ABC-3' => 'pattern:kenteken', 'ZK-2026-00412' => 'pattern:zaaknummer'],
+			actual: $methods($after),
+			message: 'the local pattern still runs, the override still holds IBAN off, and the new base rule runs'
+		);
+		self::assertSame(expected: [], actual: $after['failed']);
+	}//end testAnUpdateKeepsTheOrganisationsRules()
+
+	/**
 	 * An inactive pattern does not run, and a pattern that blows the limit at run time is reported, not silent.
 	 *
 	 * @return void

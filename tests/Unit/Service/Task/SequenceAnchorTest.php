@@ -13,12 +13,12 @@ namespace OCA\OpenRegister\Tests\Unit\Service\Task;
 
 use OCA\OpenRegister\Service\Task\SequenceAnchor;
 use OCA\OpenRegister\Service\Task\SequenceProvenance;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 
-/**
- * @covers \OCA\OpenRegister\Service\Task\SequenceAnchor
- * @uses   \OCA\OpenRegister\Service\Task\SequenceProvenance
- */
+#[CoversClass(\OCA\OpenRegister\Service\Task\SequenceAnchor::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Task\SequenceProvenance::class)]
 final class SequenceAnchorTest extends TestCase {
 
 	/**

@@ -1971,7 +1971,7 @@ class FilePropertyHandlerTest extends TestCase {
 			->method('addFile')
 			->with(
 				$this->callback(fn (FileTarget $target): bool => $target->object === $entity),
-				$this->callback(fn (FileUpload $upload): bool => $this->matchesRegularExpression('/^document_\d+_[a-f0-9]+\.txt$/')->evaluate($upload->fileName, '', true) && $upload->content === $content && $upload->share === true && $this->isType('array')->evaluate($upload->tags, '', true))
+				$this->callback(fn (FileUpload $upload): bool => $this->matchesRegularExpression('/^document_\d+_[a-f0-9]+\.txt$/')->evaluate($upload->fileName, '', true) && $upload->content === $content && $upload->share === true && $this->isArray()->evaluate($upload->tags, '', true))
 			)
 			->willReturn($fileMock);
 
@@ -2003,7 +2003,7 @@ class FilePropertyHandlerTest extends TestCase {
 			->method('addFile')
 			->with(
 				$this->callback(fn (FileTarget $target): bool => $target->object === $entity),
-				$this->callback(fn (FileUpload $upload): bool => $this->isType('string')->evaluate($upload->fileName, '', true) && $upload->content === $content && $upload->share === true && $this->isType('array')->evaluate($upload->tags, '', true))
+				$this->callback(fn (FileUpload $upload): bool => $this->isString()->evaluate($upload->fileName, '', true) && $upload->content === $content && $upload->share === true && $this->isArray()->evaluate($upload->tags, '', true))
 			)
 			->willReturn($fileMock);
 
@@ -2040,7 +2040,7 @@ class FilePropertyHandlerTest extends TestCase {
 			->method('addFile')
 			->with(
 				$this->callback(fn (FileTarget $target): bool => $target->object === $entity),
-				$this->callback(fn (FileUpload $upload): bool => $this->isType('string')->evaluate($upload->fileName, '', true) && $upload->content === $content && $upload->share === false && $upload->tags === ['property:photo', 'category:profile', 'public'])
+				$this->callback(fn (FileUpload $upload): bool => $this->isString()->evaluate($upload->fileName, '', true) && $upload->content === $content && $upload->share === false && $upload->tags === ['property:photo', 'category:profile', 'public'])
 			)
 			->willReturn($fileMock);
 
@@ -2262,7 +2262,7 @@ class FilePropertyHandlerTest extends TestCase {
 			->method('addFile')
 			->with(
 				$this->callback(fn (FileTarget $target): bool => $target->object === $entity),
-				$this->callback(fn (FileUpload $upload): bool => $this->matchesRegularExpression('/^images_3_\d+_[a-f0-9]+\.txt$/')->evaluate($upload->fileName, '', true) && $upload->content === $content && $upload->share === false && $this->isType('array')->evaluate($upload->tags, '', true))
+				$this->callback(fn (FileUpload $upload): bool => $this->matchesRegularExpression('/^images_3_\d+_[a-f0-9]+\.txt$/')->evaluate($upload->fileName, '', true) && $upload->content === $content && $upload->share === false && $this->isArray()->evaluate($upload->tags, '', true))
 			)
 			->willReturn($fileMock);
 
@@ -2608,7 +2608,7 @@ class FilePropertyHandlerTest extends TestCase {
 			->method('addFile')
 			->with(
 				$this->callback(fn (FileTarget $target): bool => $target->object === $entity),
-				$this->callback(fn (FileUpload $upload): bool => $this->isType('string')->evaluate($upload->fileName, '', true) && $upload->content === $content && $upload->share === false && $this->isType('array')->evaluate($upload->tags, '', true))
+				$this->callback(fn (FileUpload $upload): bool => $this->isString()->evaluate($upload->fileName, '', true) && $upload->content === $content && $upload->share === false && $this->isArray()->evaluate($upload->tags, '', true))
 			)
 			->willReturn($fileMock);
 

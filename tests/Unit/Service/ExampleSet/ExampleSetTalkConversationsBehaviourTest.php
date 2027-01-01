@@ -36,8 +36,8 @@ use OCA\OpenRegister\Service\ExampleSet\ExampleSetTalkStore;
 use OCA\OpenRegister\Service\ExampleSet\HeldTalkCall;
 use OCA\OpenRegister\Kernel\Contracts\ObjectOperationsInterface;
 use PHPUnit\Framework\Attributes\CoversClass;
-use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\Attributes\DataProvider;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use Psr\Container\ContainerInterface;
@@ -52,7 +52,6 @@ use RuntimeException;
 #[UsesClass(\OCA\OpenRegister\Service\ExampleSet\ExampleSetTalkRoom::class)]
 #[UsesClass(\OCA\OpenRegister\Service\ExampleSet\HeldTalkCall::class)]
 #[UsesClass(\OCA\OpenRegister\Service\ExampleSet\ExampleSetEngineRows::class)]
-#[UsesClass(\OCA\OpenRegister\Contract\ObjectFindOptions::class)]
 #[UsesClass(\OCA\OpenRegister\Service\ObjectLinkSeeds::class)]
 #[UsesClass(\OCA\OpenRegister\AppInfo\ClassAliasMap::class)]
 class ExampleSetTalkConversationsBehaviourTest extends TestCase {

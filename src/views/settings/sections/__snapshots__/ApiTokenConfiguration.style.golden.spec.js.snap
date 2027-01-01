@@ -5,11 +5,11 @@ exports[`API token section styles ApiTokenConfiguration.vue compiles to the same
   ".documentation-link": {
     "align-items": "center",
     "background": "var(--color-primary-element-light)",
-    "border-left": "3px solid var(--color-primary-element)",
     "border-radius": "var(--border-radius)",
     "display": "flex",
     "gap": "8px",
     "padding": "12px 16px",
+    "position": "relative",
   },
   ".documentation-link a": {
     "color": "var(--color-primary-element)",
@@ -62,11 +62,11 @@ exports[`API token section styles ApiTokenConfiguration.vue compiles to the same
   },
   ".main-description.info-note": {
     "background": "var(--color-background-dark)",
-    "border-left": "4px solid var(--color-primary-element)",
     "border-radius": "var(--border-radius)",
     "margin-bottom": "0",
     "margin-top": "16px",
     "padding": "12px 16px",
+    "position": "relative",
   },
   ".main-description.info-note strong": {
     "color": "var(--color-primary-element)",
@@ -144,13 +144,13 @@ exports[`API token section styles ApiTokenConfiguration.vue compiles to the same
   },
   ".scope-note": {
     "background": "var(--color-background-dark)",
-    "border-left": "3px solid var(--color-warning)",
     "border-radius": "var(--border-radius)",
     "color": "var(--color-text-maxcontrast)",
     "font-size": "13px !important",
     "font-style": "italic",
     "margin-top": "12px",
     "padding": "8px 12px",
+    "position": "relative",
   },
   ".scopes-info": {
     "gap": "16px",
@@ -231,10 +231,42 @@ exports[`API token section styles ApiTokenConfiguration.vue compiles to the same
     "margin-bottom": "20px",
     "padding": "20px",
   },
+  "/* The edge stops where the corner curve starts: a straight bar": {
+    "border-inline-start": "3px solid var(--color-primary-element)",
+    "content": """",
+    "inset-block": "var(--border-radius)",
+    "inset-inline-start": "0",
+    "pointer-events": "none",
+    "position": "absolute",
+  },
   "/* Token Configuration */ .token-config": {
     "display": "flex",
     "flex-direction": "column",
     "gap": "24px",
+  },
+  "never one that bends into the radius. */ .documentation-link::before": {
+    "border-inline-start": "3px solid var(--color-primary-element)",
+    "content": """",
+    "inset-block": "var(--border-radius)",
+    "inset-inline-start": "0",
+    "pointer-events": "none",
+    "position": "absolute",
+  },
+  "never one that bends into the radius. */ .main-description.info-note::before": {
+    "border-inline-start": "4px solid var(--color-primary-element)",
+    "content": """",
+    "inset-block": "var(--border-radius)",
+    "inset-inline-start": "0",
+    "pointer-events": "none",
+    "position": "absolute",
+  },
+  "never one that bends into the radius. */ .scope-note::before": {
+    "border-inline-start": "3px solid var(--color-warning)",
+    "content": """",
+    "inset-block": "var(--border-radius)",
+    "inset-inline-start": "0",
+    "pointer-events": "none",
+    "position": "absolute",
   },
 }
 `;

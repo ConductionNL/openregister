@@ -179,7 +179,7 @@ final class ArchivalRefusalsGoldenTest extends TestCase {
 	 * @return void
 	 */
 	#[DataProvider('reasonRoutes')]
-	public function testANonArchivistIsRefusedFirst(string $route): void {
+	public function testANonArchivistIsRefusedFirst(string $route, string $message): void {
 		$this->params = [];
 		$controller = $this->controller(isArchivist: false);
 		$this->objectMapper->expects($this->never())->method('find');

@@ -246,6 +246,8 @@ final class FlowRunSubjectsTest extends TestCase {
 	 * The trigger subject is the run's own subject columns, trimmed, under the `trigger` role.
 	 *
 	 * @return void
+	 *
+	 * @spec openspec/specs/flow-run-subjects/spec.md#scenario-a-run-with-no-declarations-holds-only-its-trigger
 	 */
 	public function testTheTriggerSubjectComesFromTheRunsSubjectColumns(): void {
 		$run = $this->newRun();
@@ -255,7 +257,9 @@ final class FlowRunSubjectsTest extends TestCase {
 
 		$this->subjects()->recordTrigger(run: $run);
 
-		$recorded = $this->subjects()->all(run: $run)['trigger'];
+		$held = $this->subjects()->all(run: $run);
+		$this->assertSame(expected: ['trigger'], actual: array_keys(array: $held), message: 'a run with no declarations holds only its trigger');
+		$recorded = $held['trigger'];
 		$this->assertSame('obj-9', $recorded['uuid']);
 		$this->assertSame('3', $recorded['register']);
 		$this->assertSame('7', $recorded['schema']);

@@ -245,13 +245,23 @@ final class JourneyRepeatingWriteCheck {
 			return [];
 		}
 
-		$message = $this->l10n->t(
+		return [$this->finding(code: self::FOREACH_NOT_A_LIST, message: $this->notAListMessage(write: $write, step: $step))];
+	}//end forEachFindings()
+
+	/**
+	 * The message for a `forEach` that names no list answer in scope.
+	 *
+	 * @param array<string, mixed> $write The write.
+	 * @param JourneyStepContext   $step  The step it is declared in.
+	 *
+	 * @return string The translated message.
+	 */
+	private function notAListMessage(array $write, JourneyStepContext $step): string {
+		return $this->l10n->t(
 			'A write of step %1$s repeats over %2$s, which is not a list answer of this step or an earlier one.',
 			[$step->stepId, trim((string)$write['forEach'])]
 		);
-
-		return [$this->finding(code: self::FOREACH_NOT_A_LIST, message: $message)];
-	}//end forEachFindings()
+	}//end notAListMessage()
 
 	/**
 	 * The list answer a declaration describes, or null when it is undeclared, a bare name, or not a list.

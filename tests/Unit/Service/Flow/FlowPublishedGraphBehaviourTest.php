@@ -127,6 +127,28 @@ class FlowPublishedGraphBehaviourTest extends TestCase {
 	}
 
 	/**
+	 * A run's graph is looked up by the ordinal it was pinned to, never by
+	 * whichever version is published now and never by a semantic version, so
+	 * publishing the flow again does not move the run.
+	 *
+	 * @spec openspec/specs/flow-semantic-versions/spec.md
+	 *
+	 * @return void
+	 */
+	public function testARunResolvesItsGraphByItsPinnedOrdinal(): void {
+		$pinnedVersion = $this->version(hash: 'h1');
+		$pinnedVersion->setVersion(3);
+		$pinnedVersion->setSemver('1.0.0');
+
+		$this->versions->expects($this->once())->method('find')->with('f-1', 3)->willReturn($pinnedVersion);
+		$this->versions->expects($this->never())->method('findPublished');
+		$run = $this->flowRun(version: 3);
+
+		$this->assertSame(expected: ['pinned'], actual: $this->graphs->ofRun(run: $run)['nodes']);
+		$this->assertSame(expected: 3, actual: $run->getFlowVersion());
+	}
+
+	/**
 	 * An unpinned run has no pinned graph and nothing is looked up.
 	 *
 	 * @return void

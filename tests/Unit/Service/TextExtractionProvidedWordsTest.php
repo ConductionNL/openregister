@@ -71,6 +71,8 @@ use Psr\Log\NullLogger;
 #[UsesClass(\OCA\OpenRegister\Files\Db\ChunkRelationCarryOver::class)]
 #[UsesClass(\OCA\OpenRegister\Files\Db\FileSourceOrder::class)]
 #[UsesClass(\OCA\OpenRegister\Kernel\Contracts\ListQuery::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Files\Service\DocumentChunker::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Files\Service\FileExtractionOptions::class)]
 final class TextExtractionProvidedWordsTest extends TestCase {
 
 	private FileMapper&MockObject $files;

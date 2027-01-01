@@ -30,21 +30,22 @@ use OCA\OpenRegister\Search\Service\Vectorization\EntityVectorizer;
 use OCA\OpenRegister\Search\Service\Vectorization\Handlers\StoredVector;
 use OCA\OpenRegister\Search\Service\Vectorization\VectorEmbeddingsInterface;
 use OCA\OpenRegister\Search\Service\Vectorization\VectorizationRun;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 
 /**
  * One entity's items are embedded serially or in batches, stored, and tallied.
- *
- * @covers \OCA\OpenRegister\Search\Service\Vectorization\EntityVectorizer
- * @uses \OCA\OpenRegister\Search\Service\Vectorization\Handlers\StoredVector
- * @uses \OCA\OpenRegister\Search\Service\Vectorization\Handlers\StoredVectorFactory
- * @uses \OCA\OpenRegister\Search\Service\Vectorization\Handlers\VectorChunkPosition
- * @uses \OCA\OpenRegister\Search\Service\Vectorization\Handlers\VectorPayload
- * @uses \OCA\OpenRegister\Search\Service\Vectorization\Handlers\VectorSubject
- * @uses \OCA\OpenRegister\Search\Service\Vectorization\VectorizationRun
- * @uses \OCA\OpenRegister\Search\Service\Vectorization\VectorizedEntity
  */
+#[CoversClass(\OCA\OpenRegister\Search\Service\Vectorization\EntityVectorizer::class)]
+#[UsesClass(\OCA\OpenRegister\Search\Service\Vectorization\Handlers\StoredVector::class)]
+#[UsesClass(\OCA\OpenRegister\Search\Service\Vectorization\Handlers\StoredVectorFactory::class)]
+#[UsesClass(\OCA\OpenRegister\Search\Service\Vectorization\Handlers\VectorChunkPosition::class)]
+#[UsesClass(\OCA\OpenRegister\Search\Service\Vectorization\Handlers\VectorPayload::class)]
+#[UsesClass(\OCA\OpenRegister\Search\Service\Vectorization\Handlers\VectorSubject::class)]
+#[UsesClass(\OCA\OpenRegister\Search\Service\Vectorization\VectorizationRun::class)]
+#[UsesClass(\OCA\OpenRegister\Search\Service\Vectorization\VectorizedEntity::class)]
 final class EntityVectorizerTest extends TestCase {
 
 	/**
@@ -62,7 +63,7 @@ final class EntityVectorizerTest extends TestCase {
 	 * @return VectorizationStrategyInterface
 	 */
 	private function strategy(array $items): VectorizationStrategyInterface {
-		$strategy = $this->createMock(originalClassName: VectorizationStrategyInterface::class);
+		$strategy = $this->createMock(type: VectorizationStrategyInterface::class);
 		$strategy->method('getEntityIdentifier')->willReturn('id-1');
 		$strategy->method('extractVectorizationItems')->willReturn($items);
 		$strategy->method('prepareVectorMetadata')->willReturnCallback(
@@ -77,7 +78,7 @@ final class EntityVectorizerTest extends TestCase {
 	 * @return EntityVectorizer
 	 */
 	private function vectorizer(): EntityVectorizer {
-		$vectors = $this->createMock(originalClassName: VectorEmbeddingsInterface::class);
+		$vectors = $this->createMock(type: VectorEmbeddingsInterface::class);
 		$vectors->method('generateEmbedding')->willReturnCallback(
 			static function (string $text): array {
 				if ($text === 'b') {
@@ -100,7 +101,7 @@ final class EntityVectorizerTest extends TestCase {
 			}
 		);
 
-		return new EntityVectorizer(vectorService: $vectors, logger: $this->createMock(originalClassName: LoggerInterface::class));
+		return new EntityVectorizer(vectorService: $vectors, logger: $this->createMock(type: LoggerInterface::class));
 	}//end vectorizer()
 
 	/**

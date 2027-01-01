@@ -30,6 +30,8 @@ namespace OCA\OpenRegister\Tests\Unit\Service;
 use DateTime;
 use OCA\OpenRegister\Kernel\Contracts\Notifications\NotificationStatisticsInterface;
 use OCA\OpenRegister\BackgroundJob\BulkJobRunner;
+use OCA\OpenRegister\BackgroundJob\FlowRunWorker;
+use OCA\OpenRegister\BackgroundJob\FlowTimerWorker;
 use OCA\OpenRegister\Notifications\BackgroundJob\NotificationQueueFlushJob;
 use OCA\OpenRegister\Db\BulkJob;
 use OCA\OpenRegister\Db\BulkJobMapper;
@@ -185,6 +187,24 @@ final class OperationsConsoleServiceTest extends TestCase {
 		);
 	}
 
+	public function testTheFlowWorkersAreRecordedInTheFlowRunHistory(): void {
+		$this->jobList = $this->createMock(IJobList::class);
+		$this->jobList->method('getJobsIterator')->willReturn(
+			[
+				$this->realJob(FlowRunWorker::class),
+				$this->realJob(FlowTimerWorker::class),
+			]
+		);
+
+		$jobs = $this->service()->jobs();
+		$byName = array_column($jobs['registered'], null, 'name');
+
+		$this->assertTrue($byName['FlowRunWorker']['observed']);
+		$this->assertSame('flow-runs', $byName['FlowRunWorker']['recordedIn']);
+		$this->assertSame('flow-runs', $byName['FlowTimerWorker']['recordedIn']);
+		$this->assertSame([], $jobs['unobserved'], 'They are named as recorded elsewhere, not as unobserved.');
+	}
+
 	public function testAJobWhoseRunsAreRecordedNowhereIsListedAsUnobserved(): void {
 		$this->jobList = $this->createMock(IJobList::class);
 		$this->jobList->method('getJobsIterator')->willReturn(
@@ -237,18 +257,18 @@ final class OperationsConsoleServiceTest extends TestCase {
 		$this->assertSame(2, $pane['templateGaps']);
 	}
 
-	public function testOptedOutAndFoldedNoticesAreNotAnAlarm(): void {
+	public function testOptedOutFoldedAndQuietHoursNoticesAreNotAnAlarm(): void {
 		$this->statistics = $this->createMock(NotificationStatisticsInterface::class);
 		$this->statistics->method('queuedCount')->willReturn(0);
 		$this->statistics->method('countByStatus')->willReturn(
-			['dispatched' => 4, 'preference-off' => 1580, 'coalesced' => 3, 'queued-digest' => 2, 'rate-limited' => 1]
+			['dispatched' => 4, 'preference-off' => 1580, 'coalesced' => 3, 'queued-digest' => 2, 'queued-quiet-hours' => 6, 'rate-limited' => 1]
 		);
 		$this->templates = $this->createMock(NotificationTemplatesInterface::class);
 		$this->templates->method('gaps')->willReturn([]);
 
 		$pane = $this->pane($this->service()->panes(), 'notifications');
 
-		$this->assertSame(1590, $pane['total']);
+		$this->assertSame(1596, $pane['total']);
 		$this->assertSame(1, $pane['attention'], 'Only the rate-limited notice needs a look.');
 	}
 

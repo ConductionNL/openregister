@@ -39,7 +39,7 @@ final class ReadRuleRequestsBypassTest extends TestCase {
 	 * @return ObjectEntityInterface
 	 */
 	private function object(?string $owner): ObjectEntityInterface {
-		$object = $this->createMock(originalClassName: ObjectEntityInterface::class);
+		$object = $this->createMock(type: ObjectEntityInterface::class);
 		$object->method('getOwner')->willReturn($owner);
 		return $object;
 	}//end object()

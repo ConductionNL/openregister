@@ -50,7 +50,7 @@ class WebhookInterceptionMatcherTest extends TestCase {
 	 * @return void
 	 */
 	protected function setUp(): void {
-		$this->mapper = $this->createMock(originalClassName: WebhookMapperInterface::class);
+		$this->mapper = $this->createMock(type: WebhookMapperInterface::class);
 	}//end setUp()
 
 	/**
@@ -107,7 +107,7 @@ class WebhookInterceptionMatcherTest extends TestCase {
 	 * @return void
 	 */
 	public function testAnyAnswersFromTheCache(): void {
-		$cache = $this->createMock(originalClassName: WebhookInterceptionCacheInterface::class);
+		$cache = $this->createMock(type: WebhookInterceptionCacheInterface::class);
 		$cache->method('get')->with('object.creating')->willReturn(false);
 		$cache->expects($this->never())->method('set');
 		$this->mapper->expects($this->never())->method('findEnabledForInterceptionScan');
@@ -121,7 +121,7 @@ class WebhookInterceptionMatcherTest extends TestCase {
 	 * @return void
 	 */
 	public function testAnyScansAndCachesOnAMiss(): void {
-		$cache = $this->createMock(originalClassName: WebhookInterceptionCacheInterface::class);
+		$cache = $this->createMock(type: WebhookInterceptionCacheInterface::class);
 		$cache->method('get')->willReturn(null);
 		$cache->expects($this->once())->method('set')->with('object.creating', true);
 		$this->mapper->method('findEnabledForInterceptionScan')->willReturn([

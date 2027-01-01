@@ -30,6 +30,7 @@ use Psr\Log\LoggerInterface;
 #[UsesClass(ContactCasesResolver::class)]
 #[UsesClass(ContactCasesPanel::class)]
 #[UsesClass(ObjectEntity::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\AppInfo\ClassAliasMap::class)]
 final class ContactCasesReaderTailTest extends TestCase {
 
 	public function testASchemalessLinkIsCountedApartWithoutLookingUpASchema(): void {

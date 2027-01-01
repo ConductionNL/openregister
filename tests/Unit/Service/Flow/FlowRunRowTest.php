@@ -54,6 +54,8 @@ final class FlowRunRowTest extends TestCase {
 	 * A dispatch without a subject, an organisation or a pin leaves those fields empty.
 	 *
 	 * @return void
+	 *
+	 * @spec openspec/specs/flow-active-runs/spec.md#requirement-a-queued-run-records-the-organisation-it-belongs-to
 	 */
 	public function testAnAbsentSubjectOrganisationAndPinStayNull(): void {
 		$run = (new FlowRunRow(attribution: ['user' => 'carol', 'organisation' => null], version: null))->build(flowId: 'flow-2', options: new FlowRunQueueOptions(subject: [], trigger: 'manual', context: []));

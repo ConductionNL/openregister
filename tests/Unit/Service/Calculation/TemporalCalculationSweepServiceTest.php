@@ -175,6 +175,7 @@ class TemporalCalculationSweepServiceTest extends TestCase {
 	 * write path; terminal cases and unchanged cases produce no write.
 	 *
 	 * @return void
+	 * @spec openspec/specs/dsar-deadline-escalation/spec.md#scenario-untouched-case-crosses-the-reminder-tier
 	 */
 	public function testSweepRewritesOnlyChangedNonTerminalObjects(): void {
 		$schema = $this->dsarSchema();
@@ -315,6 +316,7 @@ class TemporalCalculationSweepServiceTest extends TestCase {
 	 * the declarative write-once breachedAt stamp on a breach crossing.
 	 *
 	 * @return void
+	 * @spec openspec/specs/dsar-deadline-escalation/spec.md#scenario-breach-notifies-handler-and-privacy-officer
 	 */
 	public function testRecomputeMatrixIncludingBreachStamp(): void {
 		$schema = $this->dsarSchema();

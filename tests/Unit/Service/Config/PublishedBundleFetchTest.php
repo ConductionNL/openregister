@@ -50,11 +50,11 @@ class PublishedBundleFetchTest extends TestCase {
 	private PublishedBundleFetch $fetch;
 
 	protected function setUp(): void {
-		$this->broker = $this->createMock(originalClassName: CredentialBrokerInterface::class);
-		$this->client = $this->createMock(originalClassName: IClient::class);
-		$clients      = $this->createMock(originalClassName: IClientService::class);
+		$this->broker = $this->createMock(type: CredentialBrokerInterface::class);
+		$this->client = $this->createMock(type: IClient::class);
+		$clients      = $this->createMock(type: IClientService::class);
 		$clients->method('newClient')->willReturn($this->client);
-		$appConfig = $this->createMock(originalClassName: IAppConfig::class);
+		$appConfig = $this->createMock(type: IAppConfig::class);
 		$appConfig->method('getValueString')->willReturn('');
 		$this->fetch = new PublishedBundleFetch(
 			discovery: new GitHubDiscovery(
@@ -63,13 +63,13 @@ class PublishedBundleFetchTest extends TestCase {
 					signer: (new ReflectionClass(BundleSigner::class))->newInstanceWithoutConstructor(),
 					clientService: $clients
 				),
-				runtime: new FederatedConfigRuntime(appConfig: $appConfig, logger: $this->createMock(originalClassName: LoggerInterface::class))
+				runtime: new FederatedConfigRuntime(appConfig: $appConfig, logger: $this->createMock(type: LoggerInterface::class))
 			)
 		);
 	}
 
 	private function answer(string $body): void {
-		$response = $this->createMock(originalClassName: IResponse::class);
+		$response = $this->createMock(type: IResponse::class);
 		$response->method('getBody')->willReturn($body);
 		$this->client->method('get')->willReturn($response);
 	}
@@ -85,7 +85,7 @@ class PublishedBundleFetchTest extends TestCase {
 	}
 
 	public function testFetchReadsTheContentsPathOfTheRequest(): void {
-		$response = $this->createMock(originalClassName: IResponse::class);
+		$response = $this->createMock(type: IResponse::class);
 		$response->method('getBody')->willReturn(json_encode(['content' => base64_encode('{"a":1}')]));
 		$this->client->expects($this->once())->method('get')
 			->with($this->stringEndsWith(suffix: self::request()->contentsPath()), $this->anything())

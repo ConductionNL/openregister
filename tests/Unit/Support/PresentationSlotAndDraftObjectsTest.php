@@ -44,6 +44,7 @@ use ReflectionClass;
 #[UsesClass(\OCA\OpenRegister\Search\Service\Aggregation\AggregationQuery::class)]
 #[UsesClass(\OCA\OpenRegister\Search\Service\Aggregation\AggregationQueryRules::class)]
 #[UsesClass(\OCA\OpenRegister\Search\Service\Aggregation\AggregationQueryShape::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\AppInfo\ClassAliasMap::class)]
 final class PresentationSlotAndDraftObjectsTest extends TestCase {
 
 	public function testPresentationCheckReadsDeclaredPathsAndFirstRefs(): void {

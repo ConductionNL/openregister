@@ -115,7 +115,7 @@ class ShareLinkServiceAuditFailureTest extends TestCase {
 		$entity  = new ObjectEntity();
 		$auditor = $this->createMock(GrantChangeAuditor::class);
 		$auditor->expects($this->once())->method('recordRevoke')
-			->with($this->identicalTo($entity), $this->isType('array'), 'update')
+			->with($this->identicalTo($entity), $this->isArray(), 'update')
 			->willThrowException(new \Error('broken'));
 
 		$logger = $this->createMock(LoggerInterface::class);

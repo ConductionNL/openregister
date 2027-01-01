@@ -37,9 +37,9 @@ final class RegisterPayloadTest extends TestCase {
 	private RegisterPayload $payload;
 
 	protected function setUp(): void {
-		$this->schemaMapper = $this->createMock(originalClassName: SchemaMapperInterface::class);
-		$this->db           = $this->createMock(originalClassName: IDBConnection::class);
-		$logger             = $this->createMock(originalClassName: LoggerInterface::class);
+		$this->schemaMapper = $this->createMock(type: SchemaMapperInterface::class);
+		$this->db           = $this->createMock(type: IDBConnection::class);
+		$logger             = $this->createMock(type: LoggerInterface::class);
 		$this->payload      = new RegisterPayload(
 			serializer: new RegisterSerializer(schemaMapper: $this->schemaMapper, logger: $logger),
 			schemaMapper: $this->schemaMapper,

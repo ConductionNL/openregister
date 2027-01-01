@@ -24,7 +24,7 @@ use OCA\OpenRegister\Repair\RegisterDescriptorImport;
 use OCA\OpenRegister\Kernel\Contracts\Value\AppImport;
 use OCA\OpenRegister\Repair\ImportDsarRegisters;
 use OCA\OpenRegister\Service\AppConfigurationImporterInterface;
-use OCA\OpenRegister\Service\Configuration\DescriptorConfigIdsInterface;
+use OCA\OpenRegister\Kernel\Contracts\Configuration\DescriptorConfigIdsInterface;
 use OCP\App\IAppManager;
 use OCP\Migration\IOutput;
 use PHPUnit\Framework\Attributes\CoversClass;

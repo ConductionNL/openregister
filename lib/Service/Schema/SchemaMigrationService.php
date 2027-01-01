@@ -211,19 +211,29 @@ class SchemaMigrationService implements SchemaMigrationServiceInterface, SchemaB
 
 		$this->assertValidPlan(plan: $request->plan);
 		$this->assertNoActiveRun(schemaId: $request->schemaId);
+
+		return $this->runMapper->createFromArray($this->newRunFields(request: $request, startedBy: $startedBy));
+	}//end startMigration()
+
+	/**
+	 * The fields of a new running migration run: its scope, plan, options, population and empty report.
+	 *
+	 * @param MigrationRequest $request   The schema, register, plan and options.
+	 * @param string|null      $startedBy The starting user.
+	 *
+	 * @return array<string, mixed> The run fields.
+	 */
+	private function newRunFields(MigrationRequest $request, ?string $startedBy): array {
 		$scope = ['schemaId' => $request->schemaId, 'registerId' => $request->registerId];
 
-		return $this->runMapper->createFromArray(
-			$scope + self::RUNNING_MIGRATION + [
-				'plan' => $request->plan,
-				'options' => $request->options,
-				'total' => $this->countPopulation(schemaId: $request->schemaId, registerId: $request->registerId),
-				'startedBy' => $startedBy,
-				'report' => self::EMPTY_REPORT + $this->renames->declareTargets(schemaId: $request->schemaId, plan: $request->plan),
-			]
-		);
-
-	}//end startMigration()
+		return $scope + self::RUNNING_MIGRATION + [
+			'plan' => $request->plan,
+			'options' => $request->options,
+			'total' => $this->countPopulation(schemaId: $request->schemaId, registerId: $request->registerId),
+			'startedBy' => $startedBy,
+			'report' => self::EMPTY_REPORT + $this->renames->declareTargets(schemaId: $request->schemaId, plan: $request->plan),
+		];
+	}//end newRunFields()
 
 	/**
 	 * Process one batch of a migration run.
@@ -284,9 +294,23 @@ class SchemaMigrationService implements SchemaMigrationServiceInterface, SchemaB
 		}
 
 		$this->renames->restoreBefore(run: $run);
-		$batch = new SchemaRunBatch(run: $run, schema: $this->schemaMapper->find($run->getSchemaId()), emptyReport: []);
+		$this->markRolledBack(run: $run, tally: $this->rollBackEntries(run: $run, runId: $runId));
+
+		return $run;
+	}//end rollback()
+
+	/**
+	 * Roll back every object the run migrated, tallying restored and conflict-skipped objects.
+	 *
+	 * @param SchemaRun $run   The migration run.
+	 * @param int       $runId Its id.
+	 *
+	 * @return SchemaRollbackTally The tally.
+	 */
+	private function rollBackEntries(SchemaRun $run, int $runId): SchemaRollbackTally {
+		$batch   = new SchemaRunBatch(run: $run, schema: $this->schemaMapper->find($run->getSchemaId()), emptyReport: []);
 		$entries = $this->runEntryMapper->findByRun(runId: $runId, filter: new OutcomeFilter(outcome: SchemaRunEntry::OUTCOME_MIGRATED));
-		$tally = new SchemaRollbackTally();
+		$tally   = new SchemaRollbackTally();
 		foreach ($entries as $entry) {
 			$rollback        = new SchemaEntryRollbackRun();
 			$rollback->batch = $batch;
@@ -295,10 +319,8 @@ class SchemaMigrationService implements SchemaMigrationServiceInterface, SchemaB
 			$this->rollbackOne(rollback: $rollback);
 		}
 
-		$this->markRolledBack(run: $run, tally: $tally);
-
-		return $run;
-	}//end rollback()
+		return $tally;
+	}//end rollBackEntries()
 
 	/**
 	 * Undo a slug rename run and persist it as rolled back.

@@ -34,7 +34,7 @@ namespace OCA\OpenRegister\AppHost\Observability;
  *
  * @psalm-immutable
  *
- * @spec openspec/changes/apphost-observability-engine/tasks.md#task-1.1
+ * @spec openspec/specs/apphost-observability/spec.md
  */
 final class HealthCheckDescriptor {
 	/**
@@ -138,7 +138,7 @@ final class HealthCheckDescriptor {
 	 *
 	 * @throws ObservabilityValidationException When the entry is malformed.
 	 *
-	 * @spec openspec/changes/apphost-observability-engine/tasks.md#task-1.1
+	 * @spec openspec/specs/apphost-observability/spec.md
 	 */
 	public static function fromArray(array $raw, int $index = 0): self {
 		$type = self::oneOf(value: $raw['type'] ?? null, rule: ['allowed' => self::TYPES, 'message' => 'Unknown health check type "%s" (allowed: %s).']);
@@ -204,7 +204,7 @@ final class HealthCheckDescriptor {
 	 *
 	 * @throws ObservabilityValidationException When the value is not in the set.
 	 *
-	 * @spec openspec/changes/apphost-observability-engine/tasks.md#task-1.1
+	 * @spec openspec/specs/apphost-observability/spec.md
 	 */
 	private static function oneOf(mixed $value, array $rule): string {
 		if (is_string($value) === false || in_array($value, $rule['allowed'], true) === false) {
@@ -225,7 +225,7 @@ final class HealthCheckDescriptor {
 	 *
 	 * @throws ObservabilityValidationException When the app id is missing or malformed.
 	 *
-	 * @spec openspec/changes/apphost-observability-engine/tasks.md#task-1.1
+	 * @spec openspec/specs/apphost-observability/spec.md
 	 */
 	private static function appId(array $raw): string {
 		$app = $raw['app'] ?? null;
@@ -245,7 +245,7 @@ final class HealthCheckDescriptor {
 	 *
 	 * @throws ObservabilityValidationException When the key is empty or the assertion unknown.
 	 *
-	 * @spec openspec/changes/apphost-observability-engine/tasks.md#task-1.1
+	 * @spec openspec/specs/apphost-observability/spec.md
 	 */
 	private static function appConfigTarget(array $raw): HealthCheckTarget {
 		$key = $raw['key'] ?? null;

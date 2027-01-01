@@ -55,7 +55,7 @@ final class FlowRunProgressReadsTest extends TestCase {
 	private function reads(array $rows): FlowRunProgressReads {
 		$this->queryLog   = [];
 		$this->queuedRows = $rows;
-		$db = $this->createMock(originalClassName: IDBConnection::class);
+		$db = $this->createMock(type: IDBConnection::class);
 		$db->method('getQueryBuilder')->willReturnCallback(fn (): IQueryBuilder => $this->recordingBuilder());
 
 		return new FlowRunProgressReads(db: $db, table: 'openregister_flow_runs', support: new FlowRunMapperSupport());

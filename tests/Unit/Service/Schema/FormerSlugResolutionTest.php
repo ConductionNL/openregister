@@ -38,6 +38,7 @@ use OCA\OpenRegister\Service\ObjectService;
 use OCA\OpenRegister\Service\RegisterScopedSchemaResolver;
 use OCP\AppFramework\Http\JSONResponse;
 use OCP\IAppConfig;
+use PHPUnit\Framework\Attributes\UsesTrait;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
@@ -58,7 +59,7 @@ use ReflectionMethod;
 #[UsesClass(\OCA\OpenRegister\Service\Configuration\SeedRelatedItems::class)]
 #[UsesClass(\OCA\OpenRegister\Service\Configuration\ShippedRegisterBaseline::class)]
 #[UsesClass(\OCA\OpenRegister\Service\Configuration\ShippedSchemaBaseline::class)]
-#[UsesClass(\OCA\OpenRegister\Controller\Trait\ResolvesRegisterAndSchemaTrait::class)]
+#[UsesTrait(\OCA\OpenRegister\Controller\Trait\ResolvesRegisterAndSchemaTrait::class)]
 #[UsesClass(\OCA\OpenRegister\Db\Register::class)]
 #[UsesClass(\OCA\OpenRegister\Db\Register\RegisterSchemaIds::class)]
 #[UsesClass(\OCA\OpenRegister\Db\Schema::class)]
@@ -66,17 +67,12 @@ use ReflectionMethod;
 #[UsesClass(\OCA\OpenRegister\Exception\SchemaNotInRegisterException::class)]
 #[UsesClass(\OCA\OpenRegister\Formats\UuidFormat::class)]
 #[UsesClass(\OCA\OpenRegister\Kernel\Contracts\RegisterSchemaRef::class)]
-#[UsesClass(\OCA\OpenRegister\Contract\BulkBatchDefaults::class)]
-#[UsesClass(\OCA\OpenRegister\Contract\BulkSaveOptions::class)]
-#[UsesClass(\OCA\OpenRegister\Contract\ObjectFindTarget::class)]
-#[UsesClass(\OCA\OpenRegister\Contract\ObjectSaveOptions::class)]
-#[UsesClass(\OCA\OpenRegister\Contract\ObjectSelection::class)]
-#[UsesClass(\OCA\OpenRegister\Contract\SaveActor::class)]
-#[UsesClass(\OCA\OpenRegister\Contract\SavePolicy::class)]
-#[UsesClass(\OCA\OpenRegister\Contract\SearchOptions::class)]
 #[UsesClass(\OCA\OpenRegister\Service\Configuration\ImportHandlerServices::class)]
 #[UsesClass(\OCA\OpenRegister\Db\MagicMapper\StatisticsScope::class)]
 #[UsesClass(\OCA\OpenRegister\Kernel\Contracts\ListQuery::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Service\Configuration\AppImportJobRun::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Service\Configuration\ApplicationRegisterImport::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Service\Configuration\ApplicationRegisterStore::class)]
 class FormerSlugResolutionTest extends TestCase {
 	private static function renamed(): Schema {
 		$schema = new Schema();

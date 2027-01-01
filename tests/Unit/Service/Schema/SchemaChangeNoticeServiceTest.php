@@ -60,8 +60,6 @@ use OCA\OpenRegister\Service\Object\PermissionAsk;
 #[UsesClass(\OCA\OpenRegister\Service\Object\PermissionAsk::class)]
 #[UsesClass(\OCA\OpenRegister\Service\Schema\SchemaNoticeLookup::class)]
 #[UsesClass(\OCA\OpenRegister\Service\Schema\SchemaChangeNote::class)]
-#[UsesClass(\OCA\OpenRegister\Service\Schema\SchemaNoticeAudience::class)]
-#[UsesClass(\OCA\OpenRegister\Service\Schema\SchemaNoticeDelivery::class)]
 #[CoversClass(\OCA\OpenRegister\Service\Schema\SchemaChangeNoticeMessage::class)]
 final class SchemaChangeNoticeServiceTest extends TestCase {
 

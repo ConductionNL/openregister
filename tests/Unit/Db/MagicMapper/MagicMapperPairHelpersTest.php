@@ -93,7 +93,7 @@ class MagicMapperPairHelpersTest extends TestCase {
 			['_deleted' => '2026-12-27T10:00:00+00:00'],
 			['_deleted' => null],
 		];
-		$result = $this->createMock(originalClassName: IResult::class);
+		$result = $this->createMock(type: IResult::class);
 		$result->method('fetch')->willReturnCallback(static function () use (&$rows) {
 			return array_shift($rows) ?? false;
 		});

@@ -116,6 +116,7 @@ On successful execution, the generated export SHALL be written into the report o
 - **WHEN** `ScheduledReportJob` executes it
 - **THEN** a file named `meldingen_<current-date>.csv` is created under the owner's `Reports/` folder in Nextcloud Files
 - **AND** the owner receives a Nextcloud notification referencing the report and the delivery location
+- @e2e exclude a background job with no screen of its own; asserted by phpunit:OCA\OpenRegister\Tests\Unit\Service\ScheduledReportServiceRunOneTest::testSuccessfulRunSetsSuccessStatusAndNotifies (a new file in the owner's Reports folder, status success, one notification; seen red with the notification not sent), the dated file name by ScheduledReportServiceFilenameTest::testTheFormatNamesTheExtension (it is built from the report's name)
 - **AND** the report's `lastRunAt` is updated and `lastStatus` is set to `success`
 
 #### Scenario: Delivery folder path traversal is rejected
@@ -284,6 +285,7 @@ A scheduled report SHALL carry a `kind`, `export` by default, which keeps today'
 - **WHEN** the report runs
 - **THEN** the run is recorded as failed with "integriq is not installed, so there are no connection rows to report on"
 - **AND** no mail is sent
+- @e2e exclude {a background run with no screen of its own, and CI cannot remove integriq from a running instance; asserted by phpunit:Service\ScheduledReportConnectionHealthRunTest::testNoIntegriqFailsWithoutAMail (status failed with that sentence, the mailer never sends; mutation: recording the caught failure as a success turns it red)}
 
 ### Requirement: The report says what needs attention and what each source delivered
 
@@ -307,6 +309,7 @@ With the option `onlyWhenAttention`, a connection report run with nothing needin
 - **GIVEN** a connection report with "Only when something needs attention" on, and a day where every connection is configured and every run succeeded
 - **WHEN** the report runs
 - **THEN** no mail is sent and the run record says nothing needed attention
+- @e2e exclude {a background run with no screen of its own; asserted by phpunit:Service\ScheduledReportConnectionHealthRunTest::testAQuietDaySendsNothing (status success with "Nothing needed attention; no mail sent", the mailer never sends; mutation: ignoring the quiet flag turns it red)}
 
 ### Requirement: A report can go to all administrators
 
@@ -317,3 +320,4 @@ A scheduled report's recipients SHALL accept the token `@admins`, which SHALL ex
 - **GIVEN** a connection report addressed to `@admins`, and an administrator added to the `admin` group yesterday
 - **WHEN** the report runs today
 - **THEN** that administrator receives the mail
+- @e2e exclude {a background run that sends mail, with no screen of its own; asserted by phpunit:Service\ScheduledReportConnectionHealthRunTest::testAdminsAreMailedAndSkippedOnesNamed (the admin group is read when the report runs and its member with an address is the message's recipient; mutation: sending to a stale list instead of the expanded one turns it red)}

@@ -183,6 +183,34 @@ final class FlowWalkHopEntriesTest extends TestCase {
 	}
 
 	/**
+	 * One failed entry carries all three: the input it received, no output, and the log lines the node wrote.
+	 *
+	 * @spec openspec/specs/flow-engine/spec.md#scenario-a-failed-step-says-what-it-received
+	 *
+	 * @return void
+	 */
+	public function testAFailedEntryCarriesItsInputAndItsLogLines(): void {
+		$report = new FlowStepReport();
+		$report->line('info', 'connecting to smtp.example.test');
+		$report->line('error', 'SMTP weigert: 550');
+		$pass          = $this->pass();
+		$pass->context = [FlowStepReport::CONTEXT_KEY => $report];
+		$in            = [['to' => 'a@example.test'], ['to' => 'b@example.test']];
+
+		$entry = $this->hop($pass, $in)->failedEntry(new RuntimeException('SMTP weigert'));
+
+		$this->assertSame('failed', $entry['status']);
+		$this->assertSame(['count' => 2, 'truncated' => false, 'items' => $in], $entry['input']);
+		$this->assertArrayNotHasKey('output', $entry, 'a failed node produced no output');
+		$this->assertArrayHasKey('report', $entry, 'the log lines the node wrote before failing are kept');
+		$this->assertSame(
+			['connecting to smtp.example.test', 'SMTP weigert: 550'],
+			array_column($entry['report']['lines'], 'message')
+		);
+		$this->assertSame(['info', 'error'], array_column($entry['report']['lines'], 'level'));
+	}
+
+	/**
 	 * A refusal with details keeps them on the failed entry, also when wrapped; a plain failure carries none.
 	 *
 	 * @spec openspec/specs/object-actions/spec.md#requirement-a-steps-refusal-can-carry-details-to-the-actions-answer

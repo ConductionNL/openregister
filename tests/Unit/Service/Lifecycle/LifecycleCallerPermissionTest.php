@@ -32,13 +32,13 @@ final class LifecycleCallerPermissionTest extends TestCase
 	 * @return void
 	 */
 	public function testAsksTheHandlerForTheCallerAndAction(): void {
-		$user = $this->createMock(originalClassName: IUser::class);
+		$user = $this->createMock(type: IUser::class);
 		$user->method('getUID')->willReturn('alice');
-		$session = $this->createMock(originalClassName: IUserSession::class);
+		$session = $this->createMock(type: IUserSession::class);
 		$session->method('getUser')->willReturn($user);
 
 		$asks    = [];
-		$handler = $this->createMock(originalClassName: ObjectAccessInterface::class);
+		$handler = $this->createMock(type: ObjectAccessInterface::class);
 		$handler->method('hasPermission')->willReturnCallback(
 			static function (PermissionAsk $ask) use (&$asks): bool {
 				$asks[] = $ask;
@@ -50,8 +50,8 @@ final class LifecycleCallerPermissionTest extends TestCase
 		$object->setOwner('bob');
 		$check = new LifecycleCallerPermission(permissionHandler: $handler, userSession: $session);
 
-		$this->assertTrue(condition: $check->may(schema: new Schema(), object: $object, action: 'read'));
-		$this->assertFalse(condition: $check->may(schema: new Schema(), object: $object, action: 'reopen'));
+		$this->assertTrue(condition: $check->may(ask: new PermissionAsk(schema: new Schema(), action: 'read'), object: $object));
+		$this->assertFalse(condition: $check->may(ask: new PermissionAsk(schema: new Schema(), action: 'reopen'), object: $object));
 		$this->assertSame(expected: ['read', 'reopen'], actual: array_map(static fn (PermissionAsk $a): string => $a->action, $asks));
 		$this->assertSame(expected: 'alice', actual: $asks[0]->userId);
 		$this->assertSame(expected: 'bob', actual: $asks[0]->objectOwner);
@@ -64,15 +64,15 @@ final class LifecycleCallerPermissionTest extends TestCase
 	 * @return void
 	 */
 	public function testAnonymousCallerAsksWithoutUid(): void {
-		$session = $this->createMock(originalClassName: IUserSession::class);
+		$session = $this->createMock(type: IUserSession::class);
 		$session->method('getUser')->willReturn(null);
-		$handler = $this->createMock(originalClassName: ObjectAccessInterface::class);
+		$handler = $this->createMock(type: ObjectAccessInterface::class);
 		$handler->expects($this->once())->method('hasPermission')
 			->with($this->callback(callback: static fn (PermissionAsk $ask): bool => $ask->userId === null))
 			->willReturn(true);
 
 		$check = new LifecycleCallerPermission(permissionHandler: $handler, userSession: $session);
-		$this->assertTrue(condition: $check->may(schema: new Schema(), object: new ObjectEntity(), action: 'update'));
+		$this->assertTrue(condition: $check->may(ask: new PermissionAsk(schema: new Schema(), action: 'update'), object: new ObjectEntity()));
 	}//end testAnonymousCallerAsksWithoutUid()
 
 	/**
@@ -81,9 +81,9 @@ final class LifecycleCallerPermissionTest extends TestCase
 	 * @return void
 	 */
 	public function testAMoveWithoutAnAuthorizationListIsOpen(): void {
-		$handler = $this->createMock(originalClassName: ObjectAccessInterface::class);
+		$handler = $this->createMock(type: ObjectAccessInterface::class);
 		$handler->expects($this->never())->method('isTransitionAuthorized');
-		$check = new LifecycleCallerPermission(permissionHandler: $handler, userSession: $this->createMock(originalClassName: IUserSession::class));
+		$check = new LifecycleCallerPermission(permissionHandler: $handler, userSession: $this->createMock(type: IUserSession::class));
 
 		$this->assertTrue(condition: $check->mayMove(spec: ['from' => ['open'], 'to' => 'closed'], schema: new Schema()));
 		$this->assertTrue(condition: $check->mayMove(spec: ['from' => ['open'], 'to' => 'closed', 'authorization' => []], schema: new Schema()));
@@ -96,14 +96,14 @@ final class LifecycleCallerPermissionTest extends TestCase
 	 * @return void
 	 */
 	public function testAMoveWithAnAuthorizationListAsksTheHandler(): void {
-		$user = $this->createMock(originalClassName: IUser::class);
+		$user = $this->createMock(type: IUser::class);
 		$user->method('getUID')->willReturn('teacher');
-		$session = $this->createMock(originalClassName: IUserSession::class);
+		$session = $this->createMock(type: IUserSession::class);
 		$session->method('getUser')->willReturn($user);
 
 		$schema  = new Schema();
 		$asked   = [];
-		$handler = $this->createMock(originalClassName: ObjectAccessInterface::class);
+		$handler = $this->createMock(type: ObjectAccessInterface::class);
 		$handler->method('isTransitionAuthorized')->willReturnCallback(
 			static function (TransitionGate $gate, ?string $userId) use (&$asked, $schema): bool {
 				$asked[] = [$gate->authorizationList, $gate->schema === $schema, $userId];

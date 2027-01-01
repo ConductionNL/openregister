@@ -2723,7 +2723,7 @@ class AuditTrailMapper extends QBMapper implements AuditTrailMapperInterface, Au
 	 *   3. Register configuration key (same key).
 	 *
 	 * Each candidate is run through
-	 * `VerwerkingsactiviteitMapper::resolveReference` so operators can
+	 * `ProcessingActivityMapper::resolveReference` so operators can
 	 * use either the short readable `code` or the canonical `uuid`. A
 	 * miss is logged at debug level (typo guard) and falls through to
 	 * the next candidate; a fully-unresolved chain returns `null` and
@@ -2761,17 +2761,17 @@ class AuditTrailMapper extends QBMapper implements AuditTrailMapperInterface, Au
 	 * Untyped on purpose: whatever the container answers is used as it was
 	 * before this lookup moved into its own method.
 	 *
-	 * @return VerwerkingsactiviteitMapperInterface|null The mapper, or null.
+	 * @return ProcessingActivityMapperInterface|null The mapper, or null.
 	 *
 	 * @spec openspec/specs/verwerkingsregister-api/spec.md
 	 */
 	private function processingActivityMapper(): mixed {
 		try {
 			/*
-			 * @var VerwerkingsactiviteitMapper $vrwMapper
+			 * @var ProcessingActivityMapper $vrwMapper
 			 */
 
-			return $this->container->get(VerwerkingsactiviteitMapper::class);
+			return $this->container->get(ProcessingActivityMapper::class);
 		} catch (\Throwable $e) {
 			return null;
 		}
@@ -2782,14 +2782,14 @@ class AuditTrailMapper extends QBMapper implements AuditTrailMapperInterface, Au
 	 *
 	 * A miss is logged at debug level (typo guard).
 	 *
-	 * @param VerwerkingsactiviteitMapperInterface $vrwMapper    The mapper references resolve through.
+	 * @param ProcessingActivityMapperInterface $vrwMapper    The mapper references resolve through.
 	 * @param ObjectEntity                $objectEntity The entity being audited.
 	 *
-	 * @return Verwerkingsactiviteit|null The activity, or null.
+	 * @return ProcessingActivity|null The activity, or null.
 	 *
 	 * @spec openspec/specs/verwerkingsregister-api/spec.md
 	 */
-	private function overrideActivity($vrwMapper, ObjectEntity $objectEntity): Verwerkingsactiviteit|null {
+	private function overrideActivity($vrwMapper, ObjectEntity $objectEntity): ProcessingActivity|null {
 		$override = $objectEntity->getProcessingActivityId();
 		if ($override === null || $override === '') {
 			return null;
@@ -2809,14 +2809,14 @@ class AuditTrailMapper extends QBMapper implements AuditTrailMapperInterface, Au
 	/**
 	 * 2. The schema-level annotation, when it resolves; a miss is logged as a warning.
 	 *
-	 * @param VerwerkingsactiviteitMapperInterface $vrwMapper    The mapper references resolve through.
+	 * @param ProcessingActivityMapperInterface $vrwMapper    The mapper references resolve through.
 	 * @param ObjectEntity                $objectEntity The entity being audited.
 	 *
-	 * @return Verwerkingsactiviteit|null The activity, or null.
+	 * @return ProcessingActivity|null The activity, or null.
 	 *
 	 * @spec openspec/specs/verwerkingsregister-api/spec.md
 	 */
-	private function schemaActivity($vrwMapper, ObjectEntity $objectEntity): Verwerkingsactiviteit|null {
+	private function schemaActivity($vrwMapper, ObjectEntity $objectEntity): ProcessingActivity|null {
 		$schemaRef = $this->readProcessingActivityFromSchema(schemaId: $objectEntity->getSchema());
 		if ($schemaRef === null || $schemaRef === '') {
 			return null;
@@ -2836,14 +2836,14 @@ class AuditTrailMapper extends QBMapper implements AuditTrailMapperInterface, Au
 	/**
 	 * 3. The register-level fallback, when it resolves; a miss is logged as a warning.
 	 *
-	 * @param VerwerkingsactiviteitMapperInterface $vrwMapper    The mapper references resolve through.
+	 * @param ProcessingActivityMapperInterface $vrwMapper    The mapper references resolve through.
 	 * @param ObjectEntity                $objectEntity The entity being audited.
 	 *
-	 * @return Verwerkingsactiviteit|null The activity, or null.
+	 * @return ProcessingActivity|null The activity, or null.
 	 *
 	 * @spec openspec/specs/verwerkingsregister-api/spec.md
 	 */
-	private function registerActivity($vrwMapper, ObjectEntity $objectEntity): Verwerkingsactiviteit|null {
+	private function registerActivity($vrwMapper, ObjectEntity $objectEntity): ProcessingActivity|null {
 		$registerRef = $this->readProcessingActivityFromRegister(registerId: $objectEntity->getRegister());
 		if ($registerRef === null || $registerRef === '') {
 			return null;
@@ -4392,112 +4392,6 @@ class AuditTrailMapper extends QBMapper implements AuditTrailMapperInterface, Au
 
 		return $this->insertHashChained(auditTrail: $auditTrail);
 	}//end recordPurposeRefusal()
-
-	/**
-	 * Count audit rows per purpose over a period.
-	 *
-	 * This is the report the doelbinding requirement exists for: "a month of
-	 * queries under three purposes, each purpose carrying its own count". It
-	 * groups on the `purpose` COLUMN rather than on the sealed copy in
-	 * `result_summary`, because a `GROUP BY` inside a JSON document is not
-	 * portable across the databases this app supports, which is exactly why
-	 * the column exists.
-	 *
-	 * Rows with no purpose are counted too, under the key `null`. An
-	 * unattributed read is a finding, not a row to hide from the report.
-	 *
-	 * @param DateTime|null $from Start of the period, inclusive.
-	 * @param DateTime|null $to   End of the period, inclusive.
-	 *
-	 * @return array<string, int> Purpose code to count, unattributed rows under `null`.
-	 *
-	 * @spec openspec/specs/verwerkingsregister-api/spec.md
-	 */
-	#[\Override]
-	public function countByPurpose(?DateTime $from = null, ?DateTime $to = null): array {
-		$qb = $this->purposeCountQuery();
-		self::andCreatedFrom(qb: $qb, from: $from);
-		self::andCreatedUntil(qb: $qb, until: $to);
-
-		$result = $qb->executeQuery();
-		$counts = [];
-		while (($row = $result->fetch()) !== false) {
-			$counts[self::purposeKey(purpose: $row['purpose'])] = (int)$row['entry_count'];
-		}
-
-		$result->closeCursor();
-
-		return $counts;
-	}//end countByPurpose()
-
-	/**
-	 * The entry count per purpose, over the whole trail.
-	 *
-	 * @return IQueryBuilder The grouped count query.
-	 */
-	private function purposeCountQuery(): IQueryBuilder {
-		$qb = $this->db->getQueryBuilder();
-		$qb->select('purpose')
-			->selectAlias($qb->createFunction('COUNT(*)'), 'entry_count')
-			->from($this->getTableName())
-			->groupBy('purpose');
-
-		return $qb;
-	}//end purposeCountQuery()
-
-	/**
-	 * Bound `created` from below, only when a bound is given.
-	 *
-	 * A DateTime is bound as a date; an ISO-8601 string
-	 * is bound as it was given, and an empty one is no bound.
-	 *
-	 * @param IQueryBuilder        $qb   The query being built.
-	 * @param DateTime|string|null $from Inclusive lower bound.
-	 *
-	 * @return void
-	 */
-	private static function andCreatedFrom(IQueryBuilder $qb, DateTime|string|null $from): void {
-		if ($from instanceof DateTime) {
-			$qb->andWhere($qb->expr()->gte('created', $qb->createNamedParameter($from, IQueryBuilder::PARAM_DATETIME_MUTABLE)));
-		}
-
-		if (is_string($from) === true && $from !== '') {
-			$qb->andWhere($qb->expr()->gte('created', $qb->createNamedParameter($from)));
-		}
-	}//end andCreatedFrom()
-
-	/**
-	 * Bound `created` from above, only when a bound is given; bound the way andCreatedFrom() binds.
-	 *
-	 * @param IQueryBuilder        $qb    The query being built.
-	 * @param DateTime|string|null $until Inclusive upper bound.
-	 *
-	 * @return void
-	 */
-	private static function andCreatedUntil(IQueryBuilder $qb, DateTime|string|null $until): void {
-		if ($until instanceof DateTime) {
-			$qb->andWhere($qb->expr()->lte('created', $qb->createNamedParameter($until, IQueryBuilder::PARAM_DATETIME_MUTABLE)));
-		}
-
-		if (is_string($until) === true && $until !== '') {
-			$qb->andWhere($qb->expr()->lte('created', $qb->createNamedParameter($until)));
-		}
-	}//end andCreatedUntil()
-
-	/**
-	 * The count key of a purpose: the purpose as a string, or `null` for none.
-	 *
-	 * @param mixed $purpose The `purpose` column.
-	 *
-	 * @return string The key.
-	 */
-	private static function purposeKey(mixed $purpose): string {
-		if ($purpose !== null && $purpose !== '') {
-			return (string)$purpose;
-		}
-
-		return 'null';
-	}//end purposeKey()
 
 	/**
 	 * Hand freshly written rows to the configured file sink.

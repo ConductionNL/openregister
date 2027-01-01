@@ -28,6 +28,7 @@ action SHALL NOT overwrite a dataset that was picked or loaded.
 - GIVEN the administrator loaded the example data
 - WHEN they close the wizard
 - THEN the recorded load stays as it was
+- @e2e exclude a server-side record with no screen of its own; asserted by phpunit:Controller\SetupControllerTest::testClosingAfterACardLoadKeepsTheRecordedLoad (a card load records demo_dataset and installed, and the close after it changes neither) and Controller\SetupControllerTest::testClosingAfterALoadKeepsTheLoad
 
 #### Scenario: The manifest names the dismiss action
 
@@ -47,6 +48,7 @@ The `demo-data` setup step MUST be a cards choice step with `loadAction: load-de
 - THEN the wizard posts `{ "dataset": <card value> }` to `/api/setup/action/load-demo-data`
 - AND the server loads that dataset
 - AND the server records the dataset as the pick only after the load succeeds
+- @e2e exclude the card and its post are the library's card step (CnAppRoot posts { dataset } to the step's loadAction); asserted by jest:tests/unit/wizardLoadDemoDataAction.spec.js (the demo-data step shows cards whose loadAction is load-demo-data, which SetupController answers and reads the posted dataset for) and phpunit:Controller\SetupControllerTest::testTheCardPostsItsDatasetAndTheLoadRecordsTheChoice (the posted dataset is loaded and recorded) and Controller\SetupControllerTest::testAFailedCardLoadStoresNothing (nothing is recorded when the load fails)
 
 #### Scenario: An unknown dataset is refused
 

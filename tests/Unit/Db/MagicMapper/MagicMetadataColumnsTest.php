@@ -27,7 +27,7 @@ class MagicMetadataColumnsTest extends TestCase {
 	public function testEveryColumnIsKeyedByItsOwnName(): void {
 		$columns = MagicMetadataColumns::all();
 
-		$this->assertGreaterThan(expected: 20, actual: count(value: $columns));
+		$this->assertGreaterThan(minimum: 20, actual: count(value: $columns));
 		foreach ($columns as $key => $definition) {
 			$this->assertSame(expected: $key, actual: $definition['name']);
 			$this->assertStringStartsWith(prefix: '_', string: $key);

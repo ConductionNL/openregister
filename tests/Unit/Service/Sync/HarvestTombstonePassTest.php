@@ -40,8 +40,6 @@ use RuntimeException;
 #[UsesClass(\OCA\OpenRegister\Db\Source::class)]
 #[UsesClass(\OCA\OpenRegister\Kernel\Contracts\Value\ObjectDeletion::class)]
 #[UsesClass(\OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindTarget::class)]
-#[UsesClass(\OCA\OpenRegister\Contract\ObjectDeletion::class)]
-#[UsesClass(\OCA\OpenRegister\Contract\ObjectFindTarget::class)]
 class HarvestTombstonePassTest extends TestCase {
 
 	/** @var SyncRecordTombstonesInterface&MockObject */

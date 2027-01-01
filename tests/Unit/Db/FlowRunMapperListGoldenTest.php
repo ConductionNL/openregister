@@ -150,6 +150,11 @@ final class FlowRunMapperListGoldenTest extends TestCase {
 		];
 	}//end queueCases()
 
+	/**
+	 * @return void
+	 *
+	 * @spec openspec/specs/flow-active-runs/spec.md#requirement-the-run-history-surface-is-unchanged
+	 */
 	public function testOutcomesMatchGolden(): void {
 		$actual = [];
 		foreach (self::listCases() as $name => $args) {

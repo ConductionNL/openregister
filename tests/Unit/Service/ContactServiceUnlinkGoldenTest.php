@@ -30,6 +30,7 @@ use Throwable;
 #[CoversClass(\OCA\OpenRegister\Service\ContactService::class)]
 #[UsesClass(\OCA\OpenRegister\Db\ContactLink::class)]
 #[UsesClass(\OCA\OpenRegister\Service\LinkSessionRuntime::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Service\ContactCardReader::class)]
 class ContactServiceUnlinkGoldenTest extends TestCase {
 
 	/**

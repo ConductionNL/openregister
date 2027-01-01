@@ -23,8 +23,8 @@ namespace OCA\OpenRegister\Tests\Unit\Service\Audit;
 
 use OCA\OpenRegister\Db\ProcessingPurpose;
 use OCA\OpenRegister\Db\ProcessingPurposeMapper;
-use OCA\OpenRegister\Db\Verwerkingsactiviteit;
-use OCA\OpenRegister\Db\VerwerkingsactiviteitMapper;
+use OCA\OpenRegister\Db\ProcessingActivity;
+use OCA\OpenRegister\Db\ProcessingActivityMapper;
 use OCA\OpenRegister\Service\Audit\PurposeRefusedException;
 use OCA\OpenRegister\Service\Audit\PurposeRegistry;
 use PHPUnit\Framework\Attributes\DataProvider;
@@ -40,7 +40,7 @@ final class PurposeRegistryRefusalGoldenTest extends TestCase {
 		$purpose->setActivityUuid('activity-uuid');
 		$purpose->setStatus($status);
 
-		$activity = new Verwerkingsactiviteit();
+		$activity = new ProcessingActivity();
 		$activity->setUuid('activity-uuid');
 		$activity->setCode('VA-01');
 		$activity->setName('Adresonderzoek BRP');
@@ -51,7 +51,7 @@ final class PurposeRegistryRefusalGoldenTest extends TestCase {
 		$purposeMapper->method('resolveReference')->willReturnCallback(
 			static fn (string $reference): ?ProcessingPurpose => ($reference === 'brp-adresonderzoek' ? $purpose : null)
 		);
-		$activityMapper = $this->createMock(VerwerkingsactiviteitMapper::class);
+		$activityMapper = $this->createMock(ProcessingActivityMapper::class);
 		$activityMapper->method('resolveReference')->willReturn($activity);
 
 		return new PurposeRegistry($purposeMapper, $activityMapper);

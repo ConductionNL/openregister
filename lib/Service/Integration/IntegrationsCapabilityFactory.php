@@ -22,6 +22,7 @@ namespace OCA\OpenRegister\Service\Integration;
 
 use OCA\OpenRegister\Capabilities\IntegrationsCapability;
 use OCA\OpenRegister\Capabilities\IntegrationsCapabilityServices;
+use OCA\OpenRegister\Kernel\Contracts\Integrations\IntegrationCatalogueInterface;
 use OCA\OpenRegister\Kernel\Contracts\Integrations\LeafRegistryInterface;
 use OCA\OpenRegister\Kernel\Contracts\SemanticProvidersInterface;
 use OCP\AppFramework\Bootstrap\IRegistrationContext;

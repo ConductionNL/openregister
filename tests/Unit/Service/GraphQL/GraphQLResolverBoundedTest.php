@@ -33,6 +33,7 @@ use OCA\OpenRegister\Db\Schema;
 use OCA\OpenRegister\Search\Service\Aggregation\TimeseriesRequestValidator;
 use OCA\OpenRegister\Search\Service\GraphQL\BoundedRun;
 use OCA\OpenRegister\Service\Aggregation\AggregationRunner;
+use OCA\OpenRegister\Service\GraphQL\AdminQueryRunner;
 use OCA\OpenRegister\Service\GraphQL\GraphQLResolver;
 use OCA\OpenRegister\Service\GraphQL\GraphQLResolverObjects;
 use OCA\OpenRegister\Service\GraphQL\GraphQLResolverRights;
@@ -68,10 +69,9 @@ use Psr\Log\LoggerInterface;
 #[UsesClass(\OCA\OpenRegister\Service\Rbac\ExplicitReveal::class)]
 #[UsesClass(\OCA\OpenRegister\Db\Register\RegisterSchemaIds::class)]
 #[UsesClass(\OCA\OpenRegister\Service\Rbac\ExplicitRevealRules::class)]
-#[UsesClass(\OCA\OpenRegister\Contract\ObjectSelection::class)]
-#[UsesClass(\OCA\OpenRegister\Contract\SearchOptions::class)]
 #[UsesClass(\OCA\OpenRegister\Service\Object\ReadScope::class)]
 #[UsesClass(\OCA\OpenRegister\Service\Rbac\ExplicitRevealMasks::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\AppInfo\ClassAliasMap::class)]
 class GraphQLResolverBoundedTest extends TestCase {
 
 	/** @var array<int, mixed> */
@@ -178,6 +178,28 @@ class GraphQLResolverBoundedTest extends TestCase {
 		$this->assertTrue($bounded->truncated());
 		$this->assertSame(2, $bounded->rowsReturned());
 	}//end testTheRunCapsTheListsPageSizeToWhatIsLeftAndMarksItTruncated()
+
+	/**
+	 * A console question for 40,000 cases asks the store for no more than the console's cap of 1,000 rows,
+	 * returns those 1,000 and marks the run truncated.
+	 *
+	 * @spec openspec/specs/admin-query-console/spec.md#scenario-a-large-result-stops-at-the-cap
+	 *
+	 * @return void
+	 */
+	public function testAQueryForFortyThousandCasesStopsAtTheConsolesCap(): void {
+		$this->assertSame(1000, AdminQueryRunner::ROW_CAP);
+
+		$bounded  = new BoundedRun(rowCap: AdminQueryRunner::ROW_CAP, deadline: (microtime(true) + 30));
+		$resolver = $this->resolver(array_fill(0, AdminQueryRunner::ROW_CAP, ['amount' => 1]));
+
+		$result = $resolver->resolveList($this->schema(), ['first' => 40000], [BoundedRun::CONTEXT_KEY => $bounded]);
+
+		$this->assertSame(1000, $this->recordedLimit());
+		$this->assertTrue($bounded->truncated());
+		$this->assertSame(1000, $bounded->rowsReturned());
+		$this->assertCount(1000, $result['edges'] ?? $result);
+	}//end testAQueryForFortyThousandCasesStopsAtTheConsolesCap()
 
 	public function testAPageWithinTheCapIsNotTruncatedAndSpendsOnlyItsRows(): void {
 		$bounded = new BoundedRun(rowCap: 1000, deadline: (microtime(true) + 30));

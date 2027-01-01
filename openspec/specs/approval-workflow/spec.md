@@ -302,6 +302,7 @@ anyone acting on the submitter's behalf.
 - **WHEN** the clerk approves the task in their inbox
 - **THEN** the approval is refused with the separation-of-duties reason
 - **AND** the pending change stays open
+- @e2e exclude a decision guard with no screen of its own; asserted by phpunit:OCA\OpenRegister\Tests\Unit\Listener\ChangeGateListenerDecisionTest::testTheSubmittersOwnDecisionIsRefusedForSeparationOfDuties (the submitter's decision is refused naming separation of duties, a colleague's passes; seen red with the guard emptied)
 
 ### Requirement: Approval applies the change and rejection discards it
 

@@ -57,6 +57,7 @@ use OCA\OpenRegister\Mcp\BuiltIn\SchemaDerivedToolServices;
 #[UsesClass(\OCA\OpenRegister\Mcp\BuiltIn\DerivedToolDefinition::class)]
 #[UsesClass(\OCA\OpenRegister\Mcp\BuiltIn\SchemaDerivedToolProvider::class)]
 #[UsesClass(\OCA\OpenRegister\Mcp\BuiltIn\SchemaDerivedToolServices::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Mcp\ToolDescriptorBuilder::class)]
 class McpProviderDiscoveryAttributeCharacterisationTest extends TestCase
 {
 

@@ -25,7 +25,6 @@ declare(strict_types=1);
 namespace OCA\OpenRegister\Service\Shacl\Constraint;
 
 
-use EasyRdf\Graph;
 use EasyRdf\Literal;
 use EasyRdf\Resource;
 
@@ -56,8 +55,8 @@ final class DatatypeConstraint implements ConstraintComponent {
 		'double'   => '/^([+-]?(\d+(\.\d*)?|\.\d+)([eE][+-]?\d+)?|[+-]?INF|NaN)$/',
 		'float'    => '/^([+-]?(\d+(\.\d*)?|\.\d+)([eE][+-]?\d+)?|[+-]?INF|NaN)$/',
 		'date'     => '/^-?(\d{4,})-(\d{2})-(\d{2})(Z|[+-]\d{2}:\d{2})?$/',
-		'dateTime' => '/^-?(\d{4,})-(\d{2})-(\d{2})T([01]\d|2[0-3]):[0-5]\d:[0-5]\d(\.\d+)?(Z|[+-]\d{2}:\d{2})?$/',
-		'time'     => '/^([01]\d|2[0-3]):[0-5]\d:[0-5]\d(\.\d+)?(Z|[+-]\d{2}:\d{2})?$/',
+		'dateTime' => '/^-?(\d{4,})-(\d{2})-(\d{2})T(([01]\d|2[0-3]):[0-5]\d:[0-5]\d(\.\d+)?|24:00:00(\.0+)?)(Z|[+-]\d{2}:\d{2})?$/',
+		'time'     => '/^(([01]\d|2[0-3]):[0-5]\d:[0-5]\d(\.\d+)?|24:00:00(\.0+)?)(Z|[+-]\d{2}:\d{2})?$/',
 		'gYear'    => '/^-?\d{4,}(Z|[+-]\d{2}:\d{2})?$/',
 	];
 
@@ -116,9 +115,7 @@ final class DatatypeConstraint implements ConstraintComponent {
 	/**
 	 * {@inheritDoc}
 	 *
-	 * @param Graph                                            $data       The data graph.
-	 * @param Resource|Literal                                 $focus      The focus node.
-	 * @param array<int, Resource|Literal>                     $values     The value nodes.
+	 * @param ConstraintInput                                  $input      The data graph, the focus node and its value nodes.
 	 * @param array<string, array<int, array<string, string>>> $parameters The parameter values.
 	 *
 	 * @return array<int, Resource|Literal|null>
@@ -126,10 +123,15 @@ final class DatatypeConstraint implements ConstraintComponent {
 	 * @spec openspec/changes/shacl-validation/specs/shacl-validation/spec.md
 	 */
 	#[\Override]
-	public function validate(Graph $data, Resource|Literal $focus, array $values, array $parameters): array {
+	public function validate(ConstraintInput $input, array $parameters): array {
 		$datatype = (string)($parameters[$this->parameters()[0]][0]['value'] ?? '');
 
-		return array_values(array_filter($values, fn (Resource|Literal $value): bool => $this->satisfies(value: $value, datatype: $datatype) === false));
+		return array_values(
+			array_filter(
+				$input->values(),
+				fn (Resource|Literal $value): bool => $this->satisfies(value: $value, datatype: $datatype) === false
+			)
+		);
 	}//end validate()
 
 	/**
@@ -188,22 +190,21 @@ final class DatatypeConstraint implements ConstraintComponent {
 			return $this->inRange(lexical: $lexical, range: self::INTEGER_RANGES[$local]);
 		}
 
-		return $this->matchesLexical(lexical: $lexical, local: $local, datatype: $datatype);
+		return $this->lexicallyValid(lexical: $lexical, datatype: $datatype);
 	}//end wellFormed()
 
 	/**
-	 * Whether a lexical form matches its datatype's pattern, and names a real day for a date.
-	 *
-	 * A datatype without a pattern accepts every lexical form.
+	 * Whether a lexical form matches its datatype's lexical pattern, and a date names a real day.
 	 *
 	 * @param string $lexical  The lexical form.
-	 * @param string $local    The datatype's local name in the XSD namespace.
 	 * @param string $datatype The datatype IRI.
 	 *
-	 * @return bool
+	 * @return bool True when the datatype has no pattern, or the form matches it.
+	 *
+	 * @spec openspec/changes/shacl-validation/specs/shacl-validation/spec.md
 	 */
-	private function matchesLexical(string $lexical, string $local, string $datatype): bool {
-		$pattern = (self::LEXICAL[$local] ?? null);
+	private function lexicallyValid(string $lexical, string $datatype): bool {
+		$pattern = (self::LEXICAL[str_replace(self::XSD, '', $datatype)] ?? null);
 		if ($pattern === null) {
 			return true;
 		}
@@ -212,9 +213,12 @@ final class DatatypeConstraint implements ConstraintComponent {
 			return false;
 		}
 
-		return str_starts_with($datatype, self::XSD.'date') === false
-			|| checkdate((int)$match[2], (int)$match[3], (int)$match[1]);
-	}//end matchesLexical()
+		if (str_starts_with($datatype, self::XSD.'date') === true) {
+			return checkdate((int)$match[2], (int)$match[3], (int)$match[1]);
+		}
+
+		return true;
+	}//end lexicallyValid()
 
 	/**
 	 * Whether an integer lexical form lies within an integer subtype's bounds.

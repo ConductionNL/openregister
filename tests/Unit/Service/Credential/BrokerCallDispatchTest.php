@@ -128,24 +128,24 @@ class BrokerCallDispatchTest extends TestCase {
 		$this->calls  = [];
 		$this->logged = [];
 
-		$store = $this->createMock(originalClassName: CredentialStore::class);
+		$store = $this->createMock(type: CredentialStore::class);
 		$store->method('get')->willReturn($secret);
 
-		$client = $this->createMock(originalClassName: IClient::class);
+		$client = $this->createMock(type: IClient::class);
 		$client->method('request')->willReturnCallback(
 			function (string $method, string $url, array $options): IResponse {
 				$this->calls[] = ['method' => $method, 'url' => $url, 'options' => $options];
-				$response = $this->createMock(originalClassName: IResponse::class);
+				$response = $this->createMock(type: IResponse::class);
 				$response->method('getStatusCode')->willReturn(200);
 				$response->method('getHeaders')->willReturn([]);
 				$response->method('getBody')->willReturn('{}');
 				return $response;
 			}
 		);
-		$clientService = $this->createMock(originalClassName: IClientService::class);
+		$clientService = $this->createMock(type: IClientService::class);
 		$clientService->method('newClient')->willReturn($client);
 
-		$logger = $this->createMock(originalClassName: LoggerInterface::class);
+		$logger = $this->createMock(type: LoggerInterface::class);
 		$logger->method('info')->willReturnCallback(
 			function (string $message, array $context): void {
 				$this->logged[] = $context;
@@ -154,13 +154,13 @@ class BrokerCallDispatchTest extends TestCase {
 
 		$outbound = new CredentialOutbound(clientService: $clientService, logger: $logger);
 		$sources  = new CredentialSources(
-			objectService: $this->createMock(originalClassName: ObjectOperationsInterface::class),
+			objectService: $this->createMock(type: ObjectOperationsInterface::class),
 			credentialStore: $store,
-			catalogue: $this->createMock(originalClassName: ProviderCatalogue::class),
+			catalogue: $this->createMock(type: ProviderCatalogue::class),
 		);
 		$principals = new CredentialPrincipals(
-			userSession: $this->createMock(originalClassName: IUserSession::class),
-			organisationService: $this->createMock(originalClassName: TenancyInterface::class),
+			userSession: $this->createMock(type: IUserSession::class),
+			organisationService: $this->createMock(type: TenancyInterface::class),
 		);
 
 		return new BrokerCallDispatch(

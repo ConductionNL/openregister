@@ -386,7 +386,7 @@ class ExportHandlerTest extends TestCase {
 		$mapping = new Mapping();
 		$mapping->setSlug('kept-mapping');
 
-		$lookup = $this->createMock(originalClassName: MappingLookupInterface::class);
+		$lookup = $this->createMock(type: MappingLookupInterface::class);
 		$lookup->method('find')
 			->willReturnCallback(
 				function (int|string $id) use ($mapping): object {

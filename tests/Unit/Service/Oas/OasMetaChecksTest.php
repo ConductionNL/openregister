@@ -34,7 +34,7 @@ class OasMetaChecksTest extends TestCase {
 	}//end document()
 
 	public function testTheBuiltValidatorRunsTheGivenMetaSchemaValidator(): void {
-		$validator = $this->createMock(originalClassName: OasRequestValidator::class);
+		$validator = $this->createMock(type: OasRequestValidator::class);
 		$validator->expects($this->once())->method('validate')->willThrowException(new RuntimeException('meta check ran'));
 
 		$oas   = $this->document();

@@ -32,7 +32,7 @@ class PreferenceLayerStackTest extends TestCase {
 	 * @param array<string, array<string, mixed>> $groupDefaults Group values by "gid|scope".
 	 */
 	private function store(array $overrides = [], array $groupDefaults = []): NotificationPreferencesInterface {
-		$store = $this->createMock(originalClassName: NotificationPreferencesInterface::class);
+		$store = $this->createMock(type: NotificationPreferencesInterface::class);
 		$store->method('overrideAt')->willReturnCallback(
 			fn (string $userId, PreferenceAddress $address): ?array => $overrides[$userId . '|' . ($address->scope ?? 'global')] ?? null
 		);

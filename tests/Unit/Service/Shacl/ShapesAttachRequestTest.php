@@ -47,6 +47,7 @@ use PHPUnit\Framework\TestCase;
 #[CoversClass(\OCA\OpenRegister\Service\Shacl\ShaclAttachQueue::class)]
 #[CoversClass(\OCA\OpenRegister\Service\Shacl\ShaclAttachPending::class)]
 #[CoversClass(\OCA\OpenRegister\Service\Shacl\ShapesDocument::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\AppInfo\ClassAliasMap::class)]
 class ShapesAttachRequestTest extends TestCase
 {
 
@@ -79,7 +80,7 @@ class ShapesAttachRequestTest extends TestCase
 	 * @return ShaclAttachPending The store.
 	 */
 	private function pending(): ShaclAttachPending {
-		$appConfig = $this->createMock(originalClassName: IAppConfig::class);
+		$appConfig = $this->createMock(type: IAppConfig::class);
 		$appConfig->method('setValueString')->willReturnCallback(
 			function (string $app, string $key, string $value): bool {
 				$this->config[$key] = $value;
@@ -92,7 +93,7 @@ class ShapesAttachRequestTest extends TestCase
 				unset($this->config[$key]);
 			}
 		);
-		$time = $this->createMock(originalClassName: ITimeFactory::class);
+		$time = $this->createMock(type: ITimeFactory::class);
 		$time->method('getTime')->willReturn(1798416000);
 
 		return new ShaclAttachPending(appConfig: $appConfig, time: $time);
@@ -107,7 +108,7 @@ class ShapesAttachRequestTest extends TestCase
 	 * @return ShapesAttachRequest The subject.
 	 */
 	private function request(int $bytes, ShapeAttachment $attachment): ShapesAttachRequest {
-		$sources = $this->createMock(originalClassName: ShapesSource::class);
+		$sources = $this->createMock(type: ShapesSource::class);
 		$sources->method('fromUrl')->willReturnCallback(
 			function (string $url, array $via) use ($bytes): ShapesDocument {
 				$this->fetched[] = [$url, $via];
@@ -115,7 +116,7 @@ class ShapesAttachRequestTest extends TestCase
 				return new ShapesDocument(body: str_repeat('#', $bytes), about: ['format' => 'turtle', 'source' => array_filter($source)]);
 			}
 		);
-		$jobList = $this->createMock(originalClassName: IJobList::class);
+		$jobList = $this->createMock(type: IJobList::class);
 		$jobList->method('add')->willReturnCallback(
 			function (string $job, mixed $argument): void {
 				$this->jobs[] = [$job, $argument];
@@ -146,7 +147,7 @@ class ShapesAttachRequestTest extends TestCase
 	 */
 	public function testASmallDocumentIsAttachedInline(): void {
 		$updated    = self::schema();
-		$attachment = $this->createMock(originalClassName: ShapeAttachment::class);
+		$attachment = $this->createMock(type: ShapeAttachment::class);
 		$attachment->expects($this->once())->method('attach')
 			->with(
 				$this->anything(),
@@ -170,7 +171,7 @@ class ShapesAttachRequestTest extends TestCase
 	 * @return void
 	 */
 	public function testALargeDocumentIsQueuedAsPreparing(): void {
-		$attachment = $this->createMock(originalClassName: ShapeAttachment::class);
+		$attachment = $this->createMock(type: ShapeAttachment::class);
 		$attachment->expects($this->never())->method('attach');
 
 		$result = $this->request(bytes: (ShapesAttachRoute::INLINE_LIMIT_BYTES + 1), attachment: $attachment)
@@ -190,7 +191,7 @@ class ShapesAttachRequestTest extends TestCase
 	 * @return void
 	 */
 	public function testAnInlineRequestIsNeverQueued(): void {
-		$attachment = $this->createMock(originalClassName: ShapeAttachment::class);
+		$attachment = $this->createMock(type: ShapeAttachment::class);
 		$attachment->expects($this->once())->method('attach')->willReturn(self::schema());
 
 		$result = $this->request(bytes: (ShapesAttachRoute::INLINE_LIMIT_BYTES + 1), attachment: $attachment)

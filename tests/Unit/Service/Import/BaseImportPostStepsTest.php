@@ -119,4 +119,38 @@ final class BaseImportPostStepsTest extends TestCase {
 
 		self::assertSame(['history' => [$outcome]], (new BaseImportPostSteps(history: $history))->historyReport(read: $set, pass: $pass));
 	}
+
+	public function testEveryHistoryTableIsWrittenInTheOrderTheBaseHoldsThem(): void {
+		$set = new BaseSet(
+			name: 'Meldingen',
+			source: 'baserow',
+			tables: [
+				new BaseTable(name: 'Meldingen', columns: [new BaseColumn(name: 'Titel', type: BaseColumn::TYPE_STRING)], rows: ['1' => ['Titel' => 'Lantaarn kapot']]),
+				new BaseTable(
+					name: 'Historie',
+					columns: [new BaseColumn(name: 'Melding', type: BaseColumn::TYPE_LINK, linkTable: 'Meldingen')],
+					rows: ['1' => ['Melding' => ['1']]]
+				),
+				new BaseTable(
+					name: 'Logboek',
+					columns: [new BaseColumn(name: 'Melding', type: BaseColumn::TYPE_LINK, linkTable: 'Meldingen')],
+					rows: ['1' => ['Melding' => ['1']]]
+				),
+			]
+		);
+		$pass    = new BaseImportPass(set: $set, proposal: ['outcomes' => []], registerId: 3, schemaIds: ['Meldingen' => 10], policy: 'upsert', user: null);
+		$written = [];
+
+		$history = $this->createMock(BaseImportHistory::class);
+		$history->expects($this->exactly(2))->method('write')
+			->willReturnCallback(static function (BaseHistoryWrite $write) use (&$written): array {
+				$written[] = $write->table->name;
+				return ['table' => $write->table->name, 'parent' => $write->entry['parent'], 'entries' => 1, 'skipped' => 0];
+			});
+
+		$report = (new BaseImportPostSteps(history: $history))->historyReport(read: $set, pass: $pass);
+
+		self::assertSame(['Historie', 'Logboek'], $written);
+		self::assertSame(['Historie', 'Logboek'], array_column($report['history'], 'table'));
+	}
 }//end class

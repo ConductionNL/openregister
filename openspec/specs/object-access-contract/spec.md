@@ -68,6 +68,7 @@ schema says `open`.
 - **GIVEN** a schema declaring `onUndecidable: open`
 - **WHEN** the same evaluation cannot resolve the object
 - **THEN** access is granted and a warning still names the object and the missing input
+- @e2e exclude behaviour with no screen of its own; asserted by phpunit:Service\Object\PermissionHandlerUndecidablePostureTest::testAnOpenSchemaGrantsWhenTheCascadeFailsAndNamesTheObjectAndWhatWasMissing (granted, one warning naming the object uuid and the unresolved register)
 
 ### Requirement: The issuer of a grant holds the access they issued from
 

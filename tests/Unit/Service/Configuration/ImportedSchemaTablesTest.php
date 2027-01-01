@@ -58,9 +58,9 @@ final class ImportedSchemaTablesTest extends TestCase
 
 	protected function setUp(): void {
 		parent::setUp();
-		$this->registers = $this->createMock(originalClassName: RegisterMapperInterface::class);
-		$this->magic = $this->createMock(originalClassName: MagicMapperInterface::class);
-		$this->logger = $this->createMock(originalClassName: LoggerInterface::class);
+		$this->registers = $this->createMock(type: RegisterMapperInterface::class);
+		$this->magic = $this->createMock(type: MagicMapperInterface::class);
+		$this->logger = $this->createMock(type: LoggerInterface::class);
 		$this->tables = new ImportedSchemaTables(registerMapper: $this->registers, magicMapper: $this->magic, logger: $this->logger);
 	}//end setUp()
 

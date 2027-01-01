@@ -48,7 +48,7 @@ class FederatedConfigTrustTest extends TestCase {
 
 	protected function setUp(): void {
 		$this->stored = [];
-		$appConfig    = $this->createMock(originalClassName: IAppConfig::class);
+		$appConfig    = $this->createMock(type: IAppConfig::class);
 		$appConfig->method('getValueString')->willReturnCallback(
 			fn (string $app, string $key, string $default = ''): string => ($app === 'openregister' ? ($this->stored[$key] ?? $default) : $default)
 		);
@@ -58,7 +58,7 @@ class FederatedConfigTrustTest extends TestCase {
 				return true;
 			}
 		);
-		$this->signer = $this->createMock(originalClassName: BundleSigner::class);
+		$this->signer = $this->createMock(type: BundleSigner::class);
 		$this->trust  = new FederatedConfigTrust(appConfig: $appConfig, signer: $this->signer);
 	}
 

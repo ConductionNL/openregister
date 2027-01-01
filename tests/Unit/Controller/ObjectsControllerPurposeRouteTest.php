@@ -36,6 +36,7 @@ use OCP\IRequest;
 use OCP\IUserSession;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\UsesClass;
+use PHPUnit\Framework\Attributes\UsesTrait;
 use PHPUnit\Framework\TestCase;
 use Psr\Container\ContainerInterface;
 use ReflectionMethod;
@@ -49,7 +50,7 @@ use ReflectionMethod;
 #[UsesClass(\OCA\OpenRegister\Controller\Support\ObjectTransfer::class)]
 #[UsesClass(\OCA\OpenRegister\Controller\Support\ObjectsControllerServices::class)]
 #[UsesClass(\OCA\OpenRegister\Controller\Support\ObjectsExtensions::class)]
-#[UsesClass(\OCA\OpenRegister\Controller\Trait\ResolvesRegisterAndSchemaTrait::class)]
+#[UsesTrait(\OCA\OpenRegister\Controller\Trait\ResolvesRegisterAndSchemaTrait::class)]
 #[UsesClass(\OCA\OpenRegister\Exception\RegisterNotFoundException::class)]
 #[UsesClass(\OCA\OpenRegister\Kernel\Contracts\RegisterSchemaRef::class)]
 #[UsesClass(\OCA\OpenRegister\Controller\Support\LazyObjectTransfer::class)]

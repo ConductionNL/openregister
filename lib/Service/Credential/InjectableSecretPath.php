@@ -66,9 +66,11 @@ final class InjectableSecretPath {
 		[$request, $data] = $this->admitted(request: $request);
 
 		return $this->injectables->secret(
-			data: $data,
-			credentialId: $request->credentialId,
-			kind: $this->providers->kindOf(data: $data, credentialId: $request->credentialId)
+			credential: new AdmittedCredential(
+				data: $data,
+				credentialId: $request->credentialId,
+				kind: $this->providers->kindOf(data: $data, credentialId: $request->credentialId)
+			)
 		);
 	}//end secret()
 
@@ -131,9 +133,11 @@ final class InjectableSecretPath {
 		[$request, $data] = $this->admitted(request: $request);
 
 		return $this->injectables->fields(
-			data: $data,
-			credentialId: $request->credentialId,
-			kind: $this->providers->kindOf(data: $data, credentialId: $request->credentialId)
+			credential: new AdmittedCredential(
+				data: $data,
+				credentialId: $request->credentialId,
+				kind: $this->providers->kindOf(data: $data, credentialId: $request->credentialId)
+			)
 		);
 	}//end fields()
 

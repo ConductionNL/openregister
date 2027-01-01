@@ -36,10 +36,10 @@ class WordDocumentReplacementTest extends TestCase {
 	 * @return void
 	 */
 	public function testAFailureIsLoggedAndWrappedInTheWordReplacementException(): void {
-		$node = $this->createMock(originalClassName: File::class);
+		$node = $this->createMock(type: File::class);
 		$node->method('fopen')->willReturn(false);
 		$node->expects($this->never())->method('getParent');
-		$logger = $this->createMock(originalClassName: LoggerInterface::class);
+		$logger = $this->createMock(type: LoggerInterface::class);
 		$logger->expects($this->once())->method('error')->with($this->stringContains(string: 'Failed to replace words in Word document'));
 		$cleared = 0;
 		$words   = new WordDocumentReplacement(

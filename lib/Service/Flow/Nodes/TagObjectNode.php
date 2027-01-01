@@ -311,15 +311,14 @@ class TagObjectNode implements IFlowNode, IFlowNodeConfigKeys, IFlowNodeConfigFo
 	 * @spec openspec/specs/flow-engine/spec.md
 	 */
 	public function execute(FlowNodeCall $call): array {
-		$items = $call->items;
 		// An empty firing tags nothing and needs no identity: after a route,
 		// the un-taken branch's steps still fire with zero items.
-		if ($items === []) {
-			return $items;
+		if ($call->items === []) {
+			return $call->items;
 		}
 
 		$this->validateConfig(config: $call->config);
-		$changes = $this->changesFor(items: $items, config: $call->config);
+		$changes = $this->changesFor(items: $call->items, config: $call->config);
 		$actor = $this->actingUser(context: $call->context);
 		$this->ports->objects->runAs($actor, function () use ($changes, $call, $actor): void {
 			foreach ($changes as $change) {
@@ -328,7 +327,7 @@ class TagObjectNode implements IFlowNode, IFlowNodeConfigKeys, IFlowNodeConfigFo
 			}
 		});
 
-		return $items;
+		return $call->items;
 	}//end execute()
 
 	/**

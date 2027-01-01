@@ -17,7 +17,7 @@
  *
  * @link https://OpenRegister.app
  *
- * @spec openspec/changes/integration-activity/tasks.md#task-3
+ * @spec openspec/specs/integration-activity/spec.md
  */
 
 declare(strict_types=1);

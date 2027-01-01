@@ -58,6 +58,7 @@ use Psr\Log\LoggerInterface;
 #[CoversClass(\OCA\OpenRegister\Service\Integration\ExternalRecordRef::class)]
 #[CoversClass(\OCA\OpenRegister\Service\Integration\ExternalRegisterLookupAccess::class)]
 #[CoversClass(\OCA\OpenRegister\Service\Integration\ExternalRegisterLookupSource::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Db\Schema\SchemaHydrateInput::class)]
 final class ExternalRegisterLookupTest extends TestCase {
 
 	private const CONFIG = ['source' => 'bag', 'find' => '/adressen/{key}'];
@@ -120,7 +121,7 @@ final class ExternalRegisterLookupTest extends TestCase {
 		$this->http->expects($this->once())->method('lookup')->with(self::CONFIG, 'k')->willReturn(self::LOOKUP_OK);
 		$this->cache->method('get')->willReturn(null);
 		$this->cache->expects($this->once())->method('set')
-			->with($this->isType('string'), $this->callback(static fn (array $a): bool => $a['state'] === 'ok'), 900);
+			->with($this->isString(), $this->callback(static fn (array $a): bool => $a['state'] === 'ok'), 900);
 
 		$answer = $this->lookup()->read(new ExternalRecordRef('4', 'bag-adres', 'k'), false);
 

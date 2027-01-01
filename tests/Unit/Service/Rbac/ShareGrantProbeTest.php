@@ -71,17 +71,17 @@ final class ShareGrantProbeTest extends TestCase {
 	 * @return ContainerInterface The container.
 	 */
 	private function container(array|false|RuntimeException $row, array $groups = [], bool $known = true, ?IManager $shares = null): ContainerInterface {
-		$user  = $this->createMock(originalClassName: IUser::class);
-		$users = $this->createMock(originalClassName: IUserManager::class);
+		$user  = $this->createMock(type: IUser::class);
+		$users = $this->createMock(type: IUserManager::class);
 		$users->method('get')->willReturn($known === true ? $user : null);
-		$groupManager = $this->createMock(originalClassName: IGroupManager::class);
+		$groupManager = $this->createMock(type: IGroupManager::class);
 		$groupManager->method('getUserGroupIds')->willReturn($groups);
 
-		$result = $this->createMock(originalClassName: IResult::class);
+		$result = $this->createMock(type: IResult::class);
 		$result->method('fetch')->willReturn($row instanceof RuntimeException ? false : $row);
 
 		$columns = &$this->columns;
-		$expr    = $this->createMock(originalClassName: IExpressionBuilder::class);
+		$expr    = $this->createMock(type: IExpressionBuilder::class);
 		foreach (['eq', 'in', 'like'] as $method) {
 			$expr->method($method)->willReturnCallback(
 				static function ($column, $value) use ($method, &$columns): string {
@@ -91,10 +91,10 @@ final class ShareGrantProbeTest extends TestCase {
 			);
 		}
 
-		$expr->method('orX')->willReturn($this->createMock(originalClassName: ICompositeExpression::class));
+		$expr->method('orX')->willReturn($this->createMock(type: ICompositeExpression::class));
 
 		$params = &$this->params;
-		$qb     = $this->createMock(originalClassName: IQueryBuilder::class);
+		$qb     = $this->createMock(type: IQueryBuilder::class);
 		foreach (['select', 'from', 'innerJoin', 'where', 'andWhere', 'setMaxResults'] as $method) {
 			$qb->method($method)->willReturnSelf();
 		}
@@ -112,10 +112,10 @@ final class ShareGrantProbeTest extends TestCase {
 			$qb->method('executeQuery')->willReturn($result);
 		}
 
-		$db = $this->createMock(originalClassName: IDBConnection::class);
+		$db = $this->createMock(type: IDBConnection::class);
 		$db->method('getQueryBuilder')->willReturn($qb);
 
-		$container = $this->createMock(originalClassName: ContainerInterface::class);
+		$container = $this->createMock(type: ContainerInterface::class);
 		$container->method('get')->willReturnCallback(
 			static fn (string $id) => match ($id) {
 				IUserManager::class => $users,
@@ -195,14 +195,14 @@ final class ShareGrantProbeTest extends TestCase {
 			message: 'too many groups'
 		);
 
-		$bare = $this->createMock(originalClassName: ContainerInterface::class);
+		$bare = $this->createMock(type: ContainerInterface::class);
 		$bare->method('get')->willReturn(new \stdClass());
 		$this->assertTrue(
 			condition: (new ShareGrantProbe(container: $bare))->mayHoldGrants(userId: 'alice', shareTypes: self::TYPES),
 			message: 'no services'
 		);
 
-		$throws = $this->createMock(originalClassName: ContainerInterface::class);
+		$throws = $this->createMock(type: ContainerInterface::class);
 		$throws->method('get')->willThrowException(new RuntimeException('x'));
 		$this->assertTrue(
 			condition: (new ShareGrantProbe(container: $throws))->mayHoldGrants(userId: 'alice', shareTypes: self::TYPES),
@@ -216,7 +216,7 @@ final class ShareGrantProbeTest extends TestCase {
 	 * @return void
 	 */
 	public function testResolverSkipsTheWalkWhenTheProbeSaysNone(): void {
-		$manager = $this->createMock(originalClassName: IManager::class);
+		$manager = $this->createMock(type: IManager::class);
 		$manager->expects($this->never())->method('getSharedWith');
 		$manager->expects($this->never())->method('getSharesBy');
 
@@ -231,7 +231,7 @@ final class ShareGrantProbeTest extends TestCase {
 	 * @return void
 	 */
 	public function testResolverWalksWhenTheProbeSaysMaybe(): void {
-		$manager = $this->createMock(originalClassName: IManager::class);
+		$manager = $this->createMock(type: IManager::class);
 		$manager->expects($this->exactly(count: 4))->method('getSharedWith')->willReturn([]);
 		$manager->expects($this->exactly(count: 4))->method('getSharesBy')->willReturn([]);
 

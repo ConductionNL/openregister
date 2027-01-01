@@ -28,13 +28,12 @@ use OCA\OpenRegister\Service\Lifecycle\TransitionMove;
 use OCA\OpenRegister\Service\Lifecycle\TransitionRequest;
 use OCA\OpenRegister\Service\Lifecycle\TransitionSave;
 use OCP\IUserSession;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use RuntimeException;
 
-/**
- * @covers \OCA\OpenRegister\Service\Lifecycle\LifecycleGraphMode
- */
+#[CoversClass(\OCA\OpenRegister\Service\Lifecycle\LifecycleGraphMode::class)]
 final class LifecycleGraphModeTest extends TestCase {
 	private const GRAPH = ['schema' => 'step', 'parentField' => 'case', 'orderField' => 'pos', 'parentFrom' => 'case', 'allowedMoves' => 'forward'];
 
@@ -45,7 +44,7 @@ final class LifecycleGraphModeTest extends TestCase {
 
 	protected function setUp(): void {
 		$this->announced = [];
-		$this->objects = $this->createMock(originalClassName: ObjectOperationsInterface::class);
+		$this->objects = $this->createMock(type: ObjectOperationsInterface::class);
 		$this->objects->method('findAll')->willReturn([self::step(uuid: 'c', order: 3), self::step(uuid: 'a', order: 1), self::step(uuid: 'b', order: 2)]);
 	}
 
@@ -66,12 +65,12 @@ final class LifecycleGraphModeTest extends TestCase {
 	}
 
 	private function mode(): LifecycleGraphMode {
-		$session = $this->createMock(originalClassName: IUserSession::class);
+		$session = $this->createMock(type: IUserSession::class);
 
 		return new LifecycleGraphMode(
 			candidates: new LifecycleGraphCandidates(
 				objectService: $this->objects,
-				permission: new LifecycleCallerPermission(permissionHandler: $this->createMock(originalClassName: ObjectAccessInterface::class), userSession: $session),
+				permission: new LifecycleCallerPermission(permissionHandler: $this->createMock(type: ObjectAccessInterface::class), userSession: $session),
 				loadSchema: static fn (ObjectEntity $object): mixed => null
 			),
 			inputs: new TransitionInputs(),

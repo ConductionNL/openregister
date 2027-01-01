@@ -168,16 +168,16 @@ class ExampleSetSeedHookTest extends TestCase {
 	 * @return void
 	 */
 	public function testAFailingHookIsLoggedWithItsSet(): void {
-		$logger = $this->createMock(originalClassName: LoggerInterface::class);
+		$logger = $this->createMock(type: LoggerInterface::class);
 		$logger->expects($this->once())->method('warning')->with(
 			'[ExampleSetSeedHooks] A seed hook failed',
 			$this->callback(
 				callback: static fn (array $context): bool => $context['set'] === 'zuiddrecht' && $context['hook'] === 'OCA\LaunchPad\Service\DemoSeedHook'
 			)
 		);
-		$container = $this->createMock(originalClassName: ContainerInterface::class);
+		$container = $this->createMock(type: ContainerInterface::class);
 		$container->method('get')->willThrowException(new RuntimeException('not found'));
-		$hooks = new ExampleSetSeedHooks(appConfig: $this->createMock(originalClassName: IAppConfig::class), container: $container, logger: $logger);
+		$hooks = new ExampleSetSeedHooks(appConfig: $this->createMock(type: IAppConfig::class), container: $container, logger: $logger);
 
 		$this->assertSame(expected: ['launchpad' => 'failed: not found'], actual: $hooks->apply(set: 'zuiddrecht', plan: self::plan()));
 	}

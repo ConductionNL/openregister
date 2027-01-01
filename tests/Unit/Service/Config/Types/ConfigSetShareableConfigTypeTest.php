@@ -102,6 +102,8 @@ class ConfigSetShareableConfigTypeTest extends TestCase {
 	 * An install creates the Configuration it is tracked on and imports into it.
 	 *
 	 * @return void
+	 *
+	 * @spec openspec/specs/federated-config-sharing/spec.md#scenario-a-skill-set-from-the-store-is-installed
 	 */
 	public function testDeserialiseImportsTheSetIntoANewConfiguration(): void {
 		$bundle = [

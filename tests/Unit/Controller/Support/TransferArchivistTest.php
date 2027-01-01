@@ -43,10 +43,10 @@ class TransferArchivistTest extends TestCase {
 	 * @return IUserSession
 	 */
 	private function sessionOf(?string $uid): IUserSession {
-		$session = $this->createMock(originalClassName: IUserSession::class);
+		$session = $this->createMock(type: IUserSession::class);
 		$user = null;
 		if ($uid !== null) {
-			$user = $this->createMock(originalClassName: IUser::class);
+			$user = $this->createMock(type: IUser::class);
 			$user->method('getUID')->willReturn($uid);
 		}
 
@@ -71,7 +71,7 @@ class TransferArchivistTest extends TestCase {
 	 * @return void
 	 */
 	public function testArchivistMayApprove(): void {
-		$groups = $this->createMock(originalClassName: IGroupManager::class);
+		$groups = $this->createMock(type: IGroupManager::class);
 		$groups->method('isInGroup')->willReturnCallback(fn (string $uid, string $group): bool => $uid === 'a' && $group === 'archivaris');
 		$groups->method('isAdmin')->willReturn(false);
 
@@ -87,7 +87,7 @@ class TransferArchivistTest extends TestCase {
 	 * @return void
 	 */
 	public function testAdministratorMayApprove(): void {
-		$groups = $this->createMock(originalClassName: IGroupManager::class);
+		$groups = $this->createMock(type: IGroupManager::class);
 		$groups->method('isInGroup')->willReturn(false);
 		$groups->method('isAdmin')->willReturnCallback(fn (string $uid): bool => $uid === 'admin');
 

@@ -19,14 +19,14 @@ use OCA\OpenRegister\Db\SearchTrail;
 use OCA\OpenRegister\Db\SearchTrailMapperInterface;
 use OCA\OpenRegister\Kernel\Contracts\Core\RegisterSchemaCatalogInterface;
 use OCA\OpenRegister\Service\SearchTrailListing;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 
-/**
- * @covers \OCA\OpenRegister\Service\SearchTrailListing
- * @uses \OCA\OpenRegister\Service\SearchTrailNameEnricher
- * @uses \OCA\OpenRegister\Service\SearchTrailQueryConfig
- */
+#[CoversClass(\OCA\OpenRegister\Service\SearchTrailListing::class)]
+#[UsesClass(\OCA\OpenRegister\Service\SearchTrailNameEnricher::class)]
+#[UsesClass(\OCA\OpenRegister\Service\SearchTrailQueryConfig::class)]
 class SearchTrailListingTest extends TestCase {
 
 	/**
@@ -43,7 +43,7 @@ class SearchTrailListingTest extends TestCase {
 	 */
 	protected function setUp(): void {
 		parent::setUp();
-		$this->trails = $this->createMock(originalClassName: SearchTrailMapperInterface::class);
+		$this->trails = $this->createMock(type: SearchTrailMapperInterface::class);
 	}//end setUp()
 
 	/**
@@ -89,12 +89,12 @@ class SearchTrailListingTest extends TestCase {
 		$schema = new Schema();
 		$schema->setTitle('Klant');
 
-		$registers = $this->createMock(originalClassName: RegisterMapperInterface::class);
+		$registers = $this->createMock(type: RegisterMapperInterface::class);
 		$registers->method('find')->with(5)->willReturn($register);
-		$schemas = $this->createMock(originalClassName: SchemaMapperInterface::class);
+		$schemas = $this->createMock(type: SchemaMapperInterface::class);
 		$schemas->method('find')->with(9)->willReturn($schema);
 
-		$catalog = $this->createMock(originalClassName: RegisterSchemaCatalogInterface::class);
+		$catalog = $this->createMock(type: RegisterSchemaCatalogInterface::class);
 		$catalog->method('registers')->willReturn($registers);
 		$catalog->method('schemas')->willReturn($schemas);
 

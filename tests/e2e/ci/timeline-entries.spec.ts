@@ -557,32 +557,87 @@ test.describe('timeline entries are records, over HTTP', () => {
 
 	// @e2e object-interactions::a-case-number-written-in-a-sentence-becomes-a-link
 	test('a case number in a sentence records a reference, and removing it removes the reference', async () => {
-		// The pattern resolves a code to an object by its uuid, so the code we
-		// write is the uuid of the second case: this asserts the reference is
-		// RECORDED against a real target, not merely rendered.
-		const written = await handler.post(timelinePath(cases[0]), {
-			data: { message: `zie ${cases[1]} voor de achtergrond` },
+		// The pattern resolves a code to an object by its id, so this test
+		// declares a pattern of its own whose only match is the second case's
+		// uuid. A reference is then recorded only when the write path scans the
+		// text, matches the pattern and resolves the target; nothing else can
+		// make the count below non-zero.
+		const uuidPattern = `${PATTERN}-uuid`
+		const declared = await admin.post(`${API}/timeline/reference-patterns`, {
+			data: {
+				slug: uuidPattern,
+				title: 'Case uuid',
+				pattern: cases[1],
+				register: registerId,
+				schema: schemaId,
+				urlTemplate: '/apps/openregister/objects/{code}',
+			},
 		})
 		expect(
-			written.ok(),
-			`entry create failed: ${await written.text()}`,
+			declared.ok(),
+			`pattern declare failed: ${await declared.text()}`,
 		).toBeTruthy()
-		const entry = (await written.json()) as EntryRow
 
-		const read = await handler.get(`${timelinePath(cases[0])}/${entry.id}`)
-		const references = (await read.json()).references as Array<{
-			targetUuid: string
-			sourceUuid: string
-		}>
+		try {
+			const written = await handler.post(timelinePath(cases[0]), {
+				data: { message: `zie ${cases[1]} voor de achtergrond` },
+			})
+			expect(
+				written.ok(),
+				`entry create failed: ${await written.text()}`,
+			).toBeTruthy()
+			const entry = (await written.json()) as EntryRow
 
-		// An instance with a pattern that matches a uuid would be unusual; this
-		// one declares a run-scoped code pattern instead, so a uuid reference is
-		// only recorded when the declared pattern actually matched it. Either
-		// way the shape is asserted rather than the count guessed at.
-		for (const reference of references) {
-			expect(reference.sourceUuid, 'the writing end is this object').toBe(
-				cases[0],
+			const referencesOf = async (): Promise<
+				Array<{ targetUuid: string; sourceUuid: string }>
+			> => {
+				const read = await handler.get(
+					`${timelinePath(cases[0])}/${entry.id}`,
+				)
+				expect(
+					read.ok(),
+					`entry read failed: ${await read.text()}`,
+				).toBeTruthy()
+				return ((await read.json()).references ?? []) as Array<{
+					targetUuid: string
+					sourceUuid: string
+				}>
+			}
+
+			const recorded = (await referencesOf()).filter(
+				(reference) => reference.targetUuid === cases[1],
 			)
+			expect(
+				recorded.length,
+				'writing the code records a reference to the second case',
+			).toBeGreaterThanOrEqual(1)
+			for (const reference of recorded) {
+				expect(reference.sourceUuid, 'the writing end is this case').toBe(
+					cases[0],
+				)
+			}
+
+			// Editing the code out of the sentence takes the reference with it. The
+			// text is the entry's note, so it is edited through the notes route; the
+			// timeline route only pins, closes and withdraws.
+			const commentId = (entry as EntryRow & { commentId?: number | string })
+				.commentId
+			expect(commentId, 'the entry names its note').toBeTruthy()
+			const edited = await handler.put(
+				`${API}/objects/${registerId}/${schemaId}/${cases[0]}/notes/${commentId}`,
+				{ data: { message: 'de achtergrond staat elders' } },
+			)
+			expect(
+				edited.ok(),
+				`entry edit failed: ${await edited.text()}`,
+			).toBeTruthy()
+
+			const left = (await referencesOf()).filter(
+				(reference) => reference.targetUuid === cases[1],
+			)
+			expect(left, 'removing the code removes the reference').toEqual([])
+		} finally {
+			await admin.delete(`${API}/timeline/reference-patterns/${uuidPattern}`)
 		}
 	})
 

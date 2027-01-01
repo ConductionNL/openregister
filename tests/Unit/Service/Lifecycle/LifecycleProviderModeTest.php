@@ -26,30 +26,29 @@ use OCA\OpenRegister\Service\Lifecycle\TransitionRequest;
 use OCA\OpenRegister\Service\Lifecycle\TransitionRun;
 use OCP\IUser;
 use OCP\IUserSession;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 
-/**
- * @covers \OCA\OpenRegister\Service\Lifecycle\LifecycleProviderMode
- */
+#[CoversClass(\OCA\OpenRegister\Service\Lifecycle\LifecycleProviderMode::class)]
 final class LifecycleProviderModeTest extends TestCase {
 	/** @var list<TransitionMove> */
 	private array $announced = [];
 
 	private function mode(LifecycleActionProviderInterface $provider, ?ObjectOperationsInterface $objects = null): LifecycleProviderMode {
-		$registry = $this->createMock(originalClassName: LifecycleActionProviderRegistry::class);
+		$registry = $this->createMock(type: LifecycleActionProviderRegistry::class);
 		$registry->method('resolve')->with('zaak')->willReturn($provider);
-		$user = $this->createMock(originalClassName: IUser::class);
+		$user = $this->createMock(type: IUser::class);
 		$user->method('getUID')->willReturn('anna');
-		$session = $this->createMock(originalClassName: IUserSession::class);
+		$session = $this->createMock(type: IUserSession::class);
 		$session->method('getUser')->willReturn($user);
 
 		return new LifecycleProviderMode(
 			move: new LifecycleProviderMove(
 				registry: $registry,
-				objectService: ($objects ?? $this->createMock(originalClassName: ObjectOperationsInterface::class)),
+				objectService: ($objects ?? $this->createMock(type: ObjectOperationsInterface::class)),
 				userSession: $session,
-				logger: $this->createMock(originalClassName: LoggerInterface::class)
+				logger: $this->createMock(type: LoggerInterface::class)
 			),
 			inputs: new TransitionInputs(),
 			announce: function (ObjectEntity $object, TransitionMove $move): void {
@@ -67,7 +66,7 @@ final class LifecycleProviderModeTest extends TestCase {
 	}
 
 	public function testEntriesAreDroppedOrPublishedOnTheContract(): void {
-		$provider = $this->createMock(originalClassName: LifecycleActionProviderInterface::class);
+		$provider = $this->createMock(type: LifecycleActionProviderInterface::class);
 		$provider->method('availableActions')->willReturn([
 			'junk',
 			['to' => 'x'],
@@ -94,10 +93,10 @@ final class LifecycleProviderModeTest extends TestCase {
 
 	public function testTheMoveIsAnnouncedWithTheReportedTarget(): void {
 		$this->announced = [];
-		$provider = $this->createMock(originalClassName: LifecycleActionProviderInterface::class);
+		$provider = $this->createMock(type: LifecycleActionProviderInterface::class);
 		$provider->expects($this->once())->method('execute')->willReturn(['to' => 'archived']);
 		$reRead = self::object(status: 'closed');
-		$objects = $this->createMock(originalClassName: ObjectOperationsInterface::class);
+		$objects = $this->createMock(type: ObjectOperationsInterface::class);
 		$objects->method('find')->willReturn($reRead);
 		$run = new TransitionRun(
 			request: new TransitionRequest(object: self::object(status: 'open'), action: 'close', data: [], asSystem: false),
@@ -111,9 +110,9 @@ final class LifecycleProviderModeTest extends TestCase {
 
 	public function testWithoutAReportedTargetTheStoredStateIsAnnounced(): void {
 		$this->announced = [];
-		$provider = $this->createMock(originalClassName: LifecycleActionProviderInterface::class);
+		$provider = $this->createMock(type: LifecycleActionProviderInterface::class);
 		$provider->method('execute')->willReturn(['status' => 'whatever']);
-		$objects = $this->createMock(originalClassName: ObjectOperationsInterface::class);
+		$objects = $this->createMock(type: ObjectOperationsInterface::class);
 		$objects->method('find')->willReturn(self::object(status: 'closed'));
 		$run = new TransitionRun(
 			request: new TransitionRequest(object: self::object(status: 'open'), action: 'close', data: [], asSystem: true),

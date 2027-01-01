@@ -51,7 +51,6 @@ use RuntimeException;
 #[UsesClass(\OCA\OpenRegister\Service\CauseFrame::class)]
 #[UsesClass(ObjectFindOptions::class)]
 #[UsesClass(View::class)]
-#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Contract\ObjectFindOptions::class)]
 class VectorResultFilterTest extends TestCase {
 
 	private ReadableFileHitsInterface&MockObject $files;
@@ -160,7 +159,7 @@ class VectorResultFilterTest extends TestCase {
 	public function testTheObjectCheckIsALookupNotAPersonOpeningIt(): void {
 		(new WriteCause())->reset();
 		$seen = [];
-		$objects = $this->createMock(originalClassName: ObjectOperationsInterface::class);
+		$objects = $this->createMock(type: ObjectOperationsInterface::class);
 		$objects->method('find')->willReturnCallback(
 			static function () use (&$seen): ObjectEntity {
 				$seen[] = (new WriteCause())->current()['cause'];
@@ -170,7 +169,7 @@ class VectorResultFilterTest extends TestCase {
 		$filter = new VectorResultFilter(
 			files: $this->files,
 			objects: $objects,
-			views: new StoredViewQueries(viewMapper: $this->createMock(originalClassName: ViewMapperInterface::class), views: $this->views),
+			views: new StoredViewQueries(viewMapper: $this->createMock(type: ViewMapperInterface::class), views: $this->views),
 			userSession: $this->session
 		);
 

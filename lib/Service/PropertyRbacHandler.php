@@ -59,6 +59,10 @@ use OCA\OpenRegister\Kernel\Contracts\Core\PropertyRbacHandlerInterface;
  * Condition matching and operator evaluation are delegated to ConditionMatcher.
  *
  * @SuppressWarnings(PHPMD.BooleanArgumentFlag)
+ * @SuppressWarnings(PHPMD.TooManyPublicMethods) Every public method is a method of a contract this handler
+ *   implements (PropertyRbacHandlerInterface, PropertyAccessInterface); maySummariseValues(), maySummarise()
+ *   and mayReadOnSomeRow() are one-line delegations to AggregateVisibility, so callers outside Core ask
+ *   this handler instead of building the rule check themselves.
  */
 class PropertyRbacHandler implements PropertyRbacHandlerInterface, PropertyAccessInterface {
 	use PropertyRbacPortMethods;

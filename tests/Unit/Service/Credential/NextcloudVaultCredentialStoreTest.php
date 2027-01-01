@@ -122,6 +122,11 @@ class NextcloudVaultCredentialStoreTest extends TestCase {
 		$this->store->put('uuid-1', 'sekret', 'personal');
 	}
 
+	/**
+	 * An organisation-scoped secret is kept under the reserved system identity, whoever writes it.
+	 *
+	 * @spec openspec/specs/credential-oauth2-token-set/spec.md#scenario-a-rotation-stays-in-the-scope-the-credential-was-minted-with
+	 */
 	public function testOrganisationScopePutStoresUnderSystemIdentity(): void {
 		// The reserved system identity is the empty-string user — never 'alice'.
 		$this->vault->expects($this->once())

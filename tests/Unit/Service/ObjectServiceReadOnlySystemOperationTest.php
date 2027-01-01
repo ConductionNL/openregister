@@ -23,6 +23,7 @@ declare(strict_types=1);
 namespace OCA\OpenRegister\Tests\Unit\Service;
 
 use OCA\OpenRegister\Db\MagicMapper;
+use OCA\OpenRegister\Service\Object\WriteTarget;
 use OCA\OpenRegister\Db\ObjectEntity;
 use OCA\OpenRegister\Db\Schema;
 use OCA\OpenRegister\Exception\ValidationException;
@@ -94,7 +95,7 @@ class ObjectServiceReadOnlySystemOperationTest extends TestCase {
 	 */
 	private function enforce(ObjectService $service): void {
 		$method = (new ReflectionClass(ObjectService::class))->getMethod(name: 'enforceReadOnlyOnUpdate');
-		$method->invoke($service, ['title' => 'Case 1', 'paymentState' => 'paid'], 'case-1');
+		$method->invoke($service, ['title' => 'Case 1', 'paymentState' => 'paid'], new WriteTarget(uuid: 'case-1'));
 	}//end enforce()
 
 	/**
@@ -136,7 +137,7 @@ class ObjectServiceReadOnlySystemOperationTest extends TestCase {
 		}
 
 		$reflection->getMethod(name: 'enforceReadOnlyOnUpdate')
-			->invoke($service, ['title' => 'Case 2', '@self' => ['owner' => 'someone']], 'case-1');
+			->invoke($service, ['title' => 'Case 2', '@self' => ['owner' => 'someone']], new WriteTarget(uuid: 'case-1'));
 	}//end testTheRulesNeverSeeTheSelfBlock()
 
 	/**

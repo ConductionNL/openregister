@@ -38,7 +38,7 @@ class EntityRelationPositionsTest extends TestCase {
 	 * @return EntityRelationPositions
 	 */
 	private function positions(): EntityRelationPositions {
-		$db = $this->createMock(originalClassName: IDBConnection::class);
+		$db = $this->createMock(type: IDBConnection::class);
 		$db->method('getQueryBuilder')->willReturnCallback(fn () => $this->recordingBuilder());
 
 		return new EntityRelationPositions(db: $db, tableName: 'openregister_entity_relations');

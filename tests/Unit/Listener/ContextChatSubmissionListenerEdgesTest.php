@@ -198,6 +198,23 @@ class ContextChatSubmissionListenerEdgesTest extends TestCase {
 	}
 
 	/**
+	 * A publicly readable object of a schema that has not opted in is neither
+	 * submitted nor removed: Context Chat never holds it.
+	 *
+	 * @spec openspec/specs/context-chat-provider/spec.md#requirement-only-opted-in-published-objects-are-submitted-to-context-chat
+	 */
+	public function testAPublicObjectOfASchemaThatDidNotOptInIsNotSubmitted(): void {
+		$schema = new Schema();
+		$schema->setId(3);
+		$this->schemaMapper->method('find')->willReturn($schema);
+		$this->publiclyReadable(['alice']);
+		$this->contentManager->expects($this->never())->method('submitContent');
+		$this->contentManager->expects($this->never())->method('deleteContent');
+
+		$this->assertFalse($this->listener()->submitIfEligible($this->object()));
+	}
+
+	/**
 	 * An object without a schema id is not looked up and not submitted.
 	 */
 	public function testAnObjectWithoutASchemaIsNotSubmitted(): void {
@@ -229,6 +246,8 @@ class ContextChatSubmissionListenerEdgesTest extends TestCase {
 	/**
 	 * An authorization that cannot be resolved fails closed: the object is
 	 * not submitted and any earlier submission is removed.
+	 *
+	 * @spec openspec/specs/context-chat-provider/spec.md#requirement-only-opted-in-published-objects-are-submitted-to-context-chat
 	 */
 	public function testAnUnresolvableAuthorizationRemovesInsteadOfSubmitting(): void {
 		$this->schemaMapper->method('find')->willReturn($this->optedInSchema());

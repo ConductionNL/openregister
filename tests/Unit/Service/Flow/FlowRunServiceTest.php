@@ -438,6 +438,30 @@ class FlowRunServiceTest extends TestCase {
 		$this->assertSame(['hop' => 1], $run->getMarking());
 	}
 
+	/**
+	 * Two nodes, the second suspends: the first ran once, and the token waits on the second's place.
+	 *
+	 * @spec openspec/specs/flow-runs/spec.md#scenario-a-suspended-run-stays-where-it-was
+	 */
+	public function testInATwoNodeFlowTheRunWaitsBeforeTheSuspendedStep(): void {
+		$flow = [
+			'id' => 'f1',
+			'nodes' => [
+				['id' => 'first', 'type' => 'test.done'],
+				['id' => 'hop', 'type' => 'test.wait'],
+			],
+			'edges' => [['id' => 'e1', 'from' => 'first', 'to' => 'hop']],
+		];
+
+		$run = $this->service->queueRun(flowId: 'f1', options: new FlowRunQueueOptions(user: 'alice'));
+		$run = $this->service->executePass(pass: new FlowRunPass(run: $run, flow: $flow, subject: new RunSubject()), origin: new FlowRunOrigin());
+
+		$this->assertSame(FlowRun::STATUS_SUSPENDED, $run->getStatus());
+		$this->assertInstanceOf(DateTime::class, $run->getResumeAt());
+		$this->assertSame(1, $this->doneBranch->calls, 'the step before the suspending one runs exactly once');
+		$this->assertSame(['hop' => 1], $run->getMarking(), 'the token must wait on the suspended step, not past it or back on the first');
+	}
+
 	public function testResumingCarriesTheStoredItemsRatherThanReseeding(): void {
 		$run = $this->service->queueRun(flowId: 'f1', options: new FlowRunQueueOptions(user: 'alice'));
 		$run = $this->service->executePass(pass: new FlowRunPass(run: $run, flow: $this->waitFlow(), subject: new RunSubject()), origin: new FlowRunOrigin());

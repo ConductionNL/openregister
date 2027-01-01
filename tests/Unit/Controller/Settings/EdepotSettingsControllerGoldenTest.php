@@ -104,6 +104,11 @@ class EdepotSettingsControllerGoldenTest extends TestCase {
 		];
 	}
 
+	/**
+	 * @return void
+	 *
+	 * @spec openspec/specs/app-connections/spec.md#scenario-a-failed-e-depot-test-reaches-the-row
+	 */
 	#[DataProvider('cases')]
 	public function testActionMatchesTheRecording(string $action, array $case): void {
 		$this->calls = [];

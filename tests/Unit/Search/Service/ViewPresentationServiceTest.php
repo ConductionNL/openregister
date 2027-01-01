@@ -456,7 +456,7 @@ class ViewPresentationServiceTest extends TestCase {
 	 * @return void
 	 */
 	public function testBuildingTheServiceDoesNotResolveTheObjectService(): void {
-		$container = $this->createMock(originalClassName: \Psr\Container\ContainerInterface::class);
+		$container = $this->createMock(type: \Psr\Container\ContainerInterface::class);
 		$container->expects($this->never())->method('get');
 
 		$service = new ViewPresentationService(

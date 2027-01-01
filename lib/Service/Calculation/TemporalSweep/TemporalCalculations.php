@@ -28,6 +28,7 @@ declare(strict_types=1);
 namespace OCA\OpenRegister\Service\Calculation\TemporalSweep;
 
 use OCA\OpenRegister\Db\Schema;
+use OCA\OpenRegister\Service\Calculation\ClockReading;
 
 /**
  * Detect the `now`-dependent materialised calculations of a schema.
@@ -85,52 +86,11 @@ final class TemporalCalculations {
 	 */
 	public function anyTemporal(array $calculations): bool {
 		foreach ($calculations as $spec) {
-			if (is_array($spec) === true && $this->referencesNow(expression: ($spec['expression'] ?? null)) === true) {
+			if (is_array($spec) === true && (new ClockReading())->readsClock(expression: ($spec['expression'] ?? null)) === true) {
 				return true;
 			}
 		}
 
 		return false;
 	}//end anyTemporal()
-
-	/**
-	 * Recursively detect the `now` operator key or the literal string `"now"`
-	 * (accepted by `dateDiff`'s from/to arguments) in an expression tree.
-	 *
-	 * @param mixed $expression The (sub-)expression to scan.
-	 *
-	 * @return bool True when the expression references `now`.
-	 */
-	private function referencesNow(mixed $expression): bool {
-		if (is_string($expression) === true) {
-			return $expression === 'now';
-		}
-
-		if (is_array($expression) === false) {
-			return false;
-		}
-
-		if (array_key_exists('now', $expression) === true) {
-			return true;
-		}
-
-		return $this->anyReferencesNow(values: $expression);
-	}//end referencesNow()
-
-	/**
-	 * Whether any of the given sub-expressions references `now`.
-	 *
-	 * @param array<int|string, mixed> $values The sub-expressions.
-	 *
-	 * @return bool True when one of them does.
-	 */
-	private function anyReferencesNow(array $values): bool {
-		foreach ($values as $value) {
-			if ($this->referencesNow(expression: $value) === true) {
-				return true;
-			}
-		}
-
-		return false;
-	}//end anyReferencesNow()
 }//end class

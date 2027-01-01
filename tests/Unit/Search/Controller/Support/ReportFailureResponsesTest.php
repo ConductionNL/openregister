@@ -42,7 +42,7 @@ class ReportFailureResponsesTest extends TestCase {
 
 	protected function setUp(): void {
 		parent::setUp();
-		$this->logger   = $this->createMock(originalClassName: LoggerInterface::class);
+		$this->logger   = $this->createMock(type: LoggerInterface::class);
 		$this->failures = new ReportFailureResponses(logger: $this->logger);
 	}
 

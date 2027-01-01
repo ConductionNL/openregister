@@ -36,7 +36,9 @@ use Psr\Log\LoggerInterface;
 class ObjectSourceServicesTableTest extends TestCase {
 
 	/**
-	 * The table equals the constant it replaced, service for service and in order.
+	 * The table equals the constant it replaced, service for service and in order, except that
+	 * the organisation provider's `organisationService` argument is now resolved from
+	 * OrganisationServiceInterface (it was the concrete OrganisationService).
 	 *
 	 * @return void
 	 */
@@ -45,7 +47,7 @@ class ObjectSourceServicesTableTest extends TestCase {
 		$hash     = hash(algo: 'sha256', data: json_encode(value: $services, flags: JSON_THROW_ON_ERROR));
 
 		$this->assertCount(expectedCount: 26, haystack: $services);
-		$this->assertSame(expected: 'c771084ede057eaa8b47880161d069a3387f4f74ede41a3aa9e3ea296a3d10c8', actual: $hash);
+		$this->assertSame(expected: '18188aaf26a6a7e48af635a395f613e869ba237a90f1f328b254a926a9113c23', actual: $hash);
 	}//end testTheTableEqualsTheConstantItReplaced()
 
 	/**
@@ -71,7 +73,7 @@ class ObjectSourceServicesTableTest extends TestCase {
 	 */
 	public function testRegisterBuildsAServiceFromTheTable(): void {
 		$factories = [];
-		$context   = $this->createMock(originalClassName: IRegistrationContext::class);
+		$context   = $this->createMock(type: IRegistrationContext::class);
 		$context->method('registerService')->willReturnCallback(
 			function (string $name, callable $factory) use (&$factories): void {
 				$factories[$name] = $factory;
@@ -79,11 +81,11 @@ class ObjectSourceServicesTableTest extends TestCase {
 		);
 		ObjectSourceWiring::register(context: $context);
 
-		$container = $this->createMock(originalClassName: ContainerInterface::class);
+		$container = $this->createMock(type: ContainerInterface::class);
 		$container->method('get')->willReturnMap(
 			[
-				[IAppManager::class, $this->createMock(originalClassName: IAppManager::class)],
-				[LoggerInterface::class, $this->createMock(originalClassName: LoggerInterface::class)],
+				[IAppManager::class, $this->createMock(type: IAppManager::class)],
+				[LoggerInterface::class, $this->createMock(type: LoggerInterface::class)],
 			]
 		);
 

@@ -1,0 +1,50 @@
+{
+  "sha": "9b2c4e1f0a6d3b8c7e5f4a2d1c0b9e8f7a6d5c4b",
+  "truncated": false,
+  "tree": [
+    {
+      "path": "assets",
+      "type": "tree"
+    },
+    {
+      "path": "assets/schemas",
+      "type": "tree"
+    },
+    {
+      "path": "assets/schemas/don",
+      "type": "tree"
+    },
+    {
+      "path": "assets/schemas/README.md",
+      "type": "blob"
+    },
+    {
+      "path": "assets/schemas/don/api.json",
+      "type": "blob"
+    },
+    {
+      "path": "assets/schemas/don/apilifecycle.json",
+      "type": "blob"
+    },
+    {
+      "path": "assets/schemas/don/organisation.json",
+      "type": "blob"
+    },
+    {
+      "path": "assets/schemas/don/repository.json",
+      "type": "blob"
+    },
+    {
+      "path": "assets/schemas/don/contact.json",
+      "type": "blob"
+    },
+    {
+      "path": "assets/schemas/don/problem.json",
+      "type": "blob"
+    },
+    {
+      "path": "assets/schemas/don/link.json",
+      "type": "blob"
+    }
+  ]
+}

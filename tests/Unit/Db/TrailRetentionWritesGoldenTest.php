@@ -118,7 +118,7 @@ final class TrailRetentionWritesGoldenTest extends TestCase {
 	 * @return void
 	 */
 	#[DataProvider('mappers')]
-	public function testClearAllLogsDeletesTheWholeTable(string $kind, string $table): void {
+	public function testClearAllLogsDeletesTheWholeTable(string $kind, string $table, string $prefix, string $noun): void {
 		if ($kind === 'audit') {
 			// #1774: the audit trail has no public clear-all.
 			$this->assertFalse(is_callable([$this->mapper(kind: $kind), 'clearAllLogs']));
@@ -169,7 +169,7 @@ final class TrailRetentionWritesGoldenTest extends TestCase {
 	 * @return void
 	 */
 	#[DataProvider('mappers')]
-	public function testSetExpiryDateOnMysql(string $kind, string $table): void {
+	public function testSetExpiryDateOnMysql(string $kind, string $table, string $prefix, string $noun): void {
 		$this->assertSame(1, $this->mapper(kind: $kind)->setExpiryDate(90061500));
 		$this->assertSame(
 			[
@@ -191,7 +191,7 @@ final class TrailRetentionWritesGoldenTest extends TestCase {
 	 * @return void
 	 */
 	#[DataProvider('mappers')]
-	public function testSetExpiryDateOnPostgres(string $kind): void {
+	public function testSetExpiryDateOnPostgres(string $kind, string $table, string $prefix, string $noun): void {
 		$this->mapper(kind: $kind, platform: new PostgreSQLPlatform())->setExpiryDate(3600000);
 		$this->assertContains("#1 set(expires, created + INTERVAL '3600 seconds')", $this->queryLog);
 	}//end testSetExpiryDateOnPostgres()

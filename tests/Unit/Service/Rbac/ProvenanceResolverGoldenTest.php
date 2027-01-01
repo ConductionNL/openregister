@@ -41,6 +41,7 @@ use PHPUnit\Framework\TestCase;
 #[UsesClass(\OCA\OpenRegister\Service\Rbac\ProvenanceOptions::class)]
 #[UsesClass(\OCA\OpenRegister\Service\Rbac\RoleActionMap::class)]
 #[UsesClass(\OCA\OpenRegister\AppInfo\ClassAliasMap::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Service\Rbac\ProvenanceDenials::class)]
 final class ProvenanceResolverGoldenTest extends TestCase {
 
 	private const FIXTURE = __DIR__.'/fixtures/provenance-golden.json';
