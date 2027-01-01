@@ -103,7 +103,7 @@
 						"title": "Compliance",
 						"type": "record-list",
 						"content": {
-							"endpointSource": { "url": "/apps/openregister/api/v1/avg/compliance", "responsePath": "issues" },
+							"endpointSource": { "url": "/apps/openregister/api/v1/avg/compliance", "responsePath": "issues.unannotatedSchemasWithPii" },
 							"presentation": "table",
 							"limit": 200,
 							"columns": [

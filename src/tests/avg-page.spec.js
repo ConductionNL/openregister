@@ -87,7 +87,8 @@ describe('the AVG page', () => {
 		})
 		expect(widgets['avg-compliance'].content.endpointSource).toEqual({
 			url: `${API}/compliance`,
-			responsePath: 'issues',
+			// The scan answers { issues: { unannotatedSchemasWithPii: [...] } }; the list reads the array.
+			responsePath: 'issues.unannotatedSchemasWithPii',
 		})
 	})
 
