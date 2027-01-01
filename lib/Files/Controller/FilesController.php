@@ -1473,6 +1473,22 @@ class FilesController extends Controller {
 			target: new FileTarget(object: $object),
 			upload: $this->fetchedUpload(posted: $posted, fetched: $fetched)
 		);
+		$this->recordFetchedFile(object: $object, file: $file, fetched: $fetched);
+
+		$formatted = $this->withProvenance(formatted: $this->store->fileService->formatFile($file), fetched: $fetched);
+		return new JSONResponse(data: $this->recordedCheck(file: $file, verdict: $verdict)->withVerdict(formatted: $formatted, verdict: $verdict));
+	}//end addFetchedFile()
+
+	/**
+	 * Record a fetched file once it is stored: its source, the file-added event and the audit entry.
+	 *
+	 * @param ObjectEntity $object  The object the file was added to.
+	 * @param File         $file    The stored file.
+	 * @param FetchedFile  $fetched The fetched file, with its provenance.
+	 *
+	 * @return void
+	 */
+	private function recordFetchedFile(ObjectEntity $object, File $file, FetchedFile $fetched): void {
 		$this->urlSource()->remember(fileId: (int)$file->getId(), fetched: $fetched);
 		$this->dispatchFileAdded(object: $object, file: $file);
 		$this->guards->access->fileAuditHandler?->logFileAction(
@@ -1481,10 +1497,7 @@ class FilesController extends Controller {
 			action: 'file.fetched',
 			data: $fetched->metadata()
 		);
-
-		$formatted = $this->withProvenance(formatted: $this->store->fileService->formatFile($file), fetched: $fetched);
-		return new JSONResponse(data: $this->recordedCheck(file: $file, verdict: $verdict)->withVerdict(formatted: $formatted, verdict: $verdict));
-	}//end addFetchedFile()
+	}//end recordFetchedFile()
 
 	/**
 	 * The upload of a fetched file: the posted name, share and tags with the fetched bytes.
