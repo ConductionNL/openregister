@@ -773,7 +773,8 @@ class ChatController extends Controller implements ChatFamilyControllerInterface
 		}
 
 		$input['organisation'] = $this->organisationService->getActiveOrganisation()?->getUuid();
-		$feedback              = $this->feedbackWriter->save(conversation: $conversation, userId: $this->userId, input: $input);
+		$input['userId']       = $this->userId;
+		$feedback              = $this->feedbackWriter->save(conversation: $conversation, input: $input);
 
 		return new JSONResponse(data: $feedback->jsonSerialize(), statusCode: 200);
 	}//end saveFeedback()
