@@ -3705,6 +3705,7 @@ OC.L10N.register(
     "Read at {time}. Tables: {tables}, rows: {rows}, link fields: {links}" : "Nuskaityta {time}. Lentelės: {tables}, eilutės: {rows}, nuorodų laukai: {links}",
     "Read base" : "Nuskaityti bazę",
     "Read entry visibility updated" : "Skaitymo įrašų matomumas atnaujintas",
+    "Read from the repository, not yet published on the static site" : "Nuskaityta iš saugyklos, dar nepaskelbta statinėje svetainėje",
     "Read from {directory}" : "Perskaityta iš {directory}",
     "Read only" : "Tik skaitymui",
     "Read, not changed: {count}" : "Perskaityta, nepakeista: {count}",
