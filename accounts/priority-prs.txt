@@ -4,6 +4,27 @@ ConductionNL/openregister#23592  # snapshot promotion (Ruben 30 Dec): review by 
 ConductionNL/openregister#23582  # snapshot promotion (Ruben 30 Dec): review by its parts with promo-check
 ConductionNL/pipelinq#6907  # snapshot promotion (Ruben 30 Dec): review by its parts with promo-check
 ConductionNL/humaniq#2263  # snapshot promotion (Ruben 30 Dec): review by its parts with promo-check
+ConductionNL/buildiq#2963  # dependabot @nextcloud/l10n 3.4.1->4.0.0
+ConductionNL/portaliq#6007  # dependabot @nextcloud/l10n 3.4.1->4.0.0
+ConductionNL/launchpad#5341  # dependabot stylelint 17.15.0->18.3.0
+ConductionNL/versioniq#986  # dependabot stylelint-config-recommended-scss 17.0.1->18.0.0
+ConductionNL/launchpad#4682  # dependabot @nextcloud/l10n 3.4.1->4.0.0
+ConductionNL/planninq#2065  # dependabot minimatch 11.0.23->11.0.33, ws 8.21.3->8.23.4
+ConductionNL/larpinq#1784  # dependabot js-yaml 4.3.2->4.3.3, ws 7.5.14->7.5.16
+ConductionNL/pipelinq#6952  # dependabot dompurify 3.5.1->3.5.2
+ConductionNL/pipelinq#6950  # dependabot @vitejs/plugin-vue 6.1.1->6.1.2
+ConductionNL/pipelinq#6947  # dependabot marked 18.4.1->18.4.5
+ConductionNL/pipelinq#6936  # dependabot vimeo/psalm 7.16.0->7.59.0
+ConductionNL/pipelinq#6546  # dependabot @nextcloud/l10n 3.5.0->4.0.0
+ConductionNL/keepiq#2958  # dependabot vimeo/psalm 7.45.2->7.55.0
+ConductionNL/keepiq#2133  # dependabot go_modules group (go 1.22->1.25)
+ConductionNL/humaniq#2187  # dependabot vimeo/psalm 7.16.0->7.57.0
+ConductionNL/planninq#1948  # dependabot vimeo/psalm 7.15.0->7.54.0
+ConductionNL/openregister#21828  # dependabot theodo-group/llphant 1.10.12->1.11.0 (recreate requested)
+ConductionNL/openregister#21825  # dependabot phpoffice/phpspreadsheet 5.13.0->5.14.0 (recreate requested)
+ConductionNL/openregister#21824  # dependabot conduction/hydra-gates 1.19.0->1.21.0 (recreate requested)
+ConductionNL/openregister#21823  # dependabot sabre/xml 2.2.11->4.1.3 (recreate requested)
+ConductionNL/openregister#21827  # dependabot phpstan/phpstan 2.4.0->2.4.1 (recreate requested)
 ConductionNL/pipelinq#6540  # dependabot (Ruben 30 Dec: Dependabot PRs ride along)
 ConductionNL/planninq#1948  # dependabot (Ruben 30 Dec: Dependabot PRs ride along)
 ConductionNL/versioniq#1325  # dependabot (Ruben 30 Dec: Dependabot PRs ride along)
