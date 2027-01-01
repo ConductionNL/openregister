@@ -404,3 +404,6 @@ pat-check jc as=juanclaude-conduction expected=juanclaude-conduction pat=present
 2026-12-31T21:25:29Z jc-1 start pat-check jc as=juanclaude-conduction expected=juanclaude-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL config skill:yes reviewskill:yes
 2026-12-31T22:01:27Z jc-1 end ConductionNL/openregister#23052 PR #23268 (CoversNothing beside UsesClass), 14 Service folders pcov-clean
 - 2026-12-31T22:01:27Z jc-1 run-end 38m reason:other: coverage-target survey slice done, review queue empty (one PR held by another worker), claim kept stories:ConductionNL/openregister#23052
+2027-01-01T00:25:58Z jc-1 start pat-check jc as=juanclaude-conduction expected=juanclaude-conduction pat=present graphql=blocked write=WRITE config skill:yes reviewskill:no
+2027-01-01T00:48:57Z jc-1 end ConductionNL/openregister#23052 surveyed 8 Service folders, no invalid targets, no PR
+- 2027-01-01T00:48:57Z jc-1 run-end 40m reason:other: review-queue items were stale or claimed; survey-only slice, tool slowness stories:ConductionNL/openregister#23052
