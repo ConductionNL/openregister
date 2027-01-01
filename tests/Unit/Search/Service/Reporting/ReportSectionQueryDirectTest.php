@@ -77,6 +77,18 @@ final class ReportSectionQueryDirectTest extends TestCase {
 		$this->query([])->data(self::source(), ['type' => 'total', 'metric' => 'sum', 'field' => ['not', 'a', 'name']], self::period());
 	}//end testANoAnswerTotalIsZeroACountIgnoresAFieldAndASumNeedsANamedOne()
 
+	public function testATotalWithAMetricListIsOneRowWithACellPerMetricInThePeriod(): void {
+		$section = ['type' => 'total', 'metrics' => [['metric' => 'sum', 'field' => 'points', 'label' => 'Outstanding'], ['metric' => 'count', 'label' => 'Accounts']]];
+		$data = $this->query(['value' => 5500])->data(self::source(), $section, self::period());
+
+		$this->assertSame(['columns' => ['Outstanding', 'Accounts'], 'rows' => [[5500, 5500]]], $data['table']);
+		$this->assertSame(1, $data['groupCount']);
+		$this->assertCount(2, $this->sent);
+		$this->assertSame('sum', $this->sent[0][2]->metric);
+		$this->assertSame(['ingediend' => ['gte' => '2026-01-01', 'lt' => '2026-04-01']], $this->sent[0][2]->filter);
+		$this->assertNull($this->sent[0][2]->groupBy);
+	}//end testATotalWithAMetricListIsOneRowWithACellPerMetricInThePeriod()
+
 	public function testAGroupedSectionGroupsOnItsFieldAndKeepsListedRows(): void {
 		$data = $this->query(['groups' => [['key' => 'open', 'value' => 2]]])->data(
 			self::source(),

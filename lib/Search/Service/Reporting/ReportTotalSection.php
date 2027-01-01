@@ -35,6 +35,11 @@ use OCA\OpenRegister\Search\Service\Aggregation\AggregationQuery;
  */
 final class ReportTotalSection {
 	/**
+	 * The functions a total's metric list cannot read: another section's counts and the percentiles.
+	 */
+	private const UNREADABLE = [ReportMetricExpression::WITHIN, ReportMetricExpression::GROUPS, ReportMetricExpression::PERCENTILE];
+
+	/**
 	 * Constructor.
 	 *
 	 * @param Closure $run Runs an AggregationQuery with the caller's rights and answers the runner's envelope.
@@ -138,7 +143,7 @@ final class ReportTotalSection {
 	private function evaluated(string $expression, array $filter): ?float {
 		return (new ReportMetricExpression(expression: $expression))->evaluate(
 			aggregate: function (string $name, ?string $field, array $extra, array $dates) use ($filter): int|float {
-				if ($dates !== [] || in_array($name, [ReportMetricExpression::WITHIN, ReportMetricExpression::GROUPS], true) === true) {
+				if ($dates !== [] || in_array($name, self::UNREADABLE, true) === true) {
 					throw new InvalidArgumentException(sprintf('The `%s` function cannot be used in a total section\'s metric list.', $name));
 				}
 

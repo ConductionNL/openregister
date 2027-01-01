@@ -106,6 +106,18 @@ class ReportRowSectionsTest extends TestCase {
 	 *
 	 * @return void
 	 */
+	/**
+	 * A total section's metric list is checked with the rest of the configuration.
+	 *
+	 * @return void
+	 */
+	public function testATotalSectionWithAnUnreadableMetricExpressionIsRefusedUpFront(): void {
+		$sections = new ReportRowSections($this->createMock(ReportSectionQuery::class));
+
+		$this->expectException(InvalidArgumentException::class);
+		$sections->assertConfig(['type' => 'total', 'metrics' => [['expression' => 'SUM(currentBalance, currentBalance>0)']]]);
+	}
+
 	public function testWellFormedConfigurationPasses(): void {
 		$sections = new ReportRowSections($this->createMock(ReportSectionQuery::class));
 		$sections->assertConfig(['type' => 'rows', 'columns' => ['title'], 'condition' => 'a IS NULL']);

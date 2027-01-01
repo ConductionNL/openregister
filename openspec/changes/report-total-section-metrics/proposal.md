@@ -10,12 +10,13 @@ pipelinq's loyalty and lead pipeline templates hit it (ConductionNL/pipelinq#687
 
 - A `total` section with `metrics` renders one table row with one cell per metric and no group column,
   in the same `table` the writers already take, so csv, xlsx, ods, html and pdf carry the same figures.
-- The metric list, and every calculated expression in it, is checked when the template is saved, so an
+- The metric list, and every calculated expression in it, is checked when the template is validated,
+  before anything is read, so an
   expression the language cannot read (`SUM(a, a>0)`) is refused with its message instead of failing at render.
-- Functions that need a per-object read (`DATEDIFF`, `SUMPRODUCT`, `SUMEXPR`, percentiles) or another
+- Functions that need a per-object read (`DATEDIFF`, `SUMPRODUCT`, `SUMEXPR`) or percentiles (`MEDIAN`, `P<n>`), or another
   section (`WITHIN`, `GROUPS`) are refused at render in a total's list, naming the function.
 
 ## Impact
 
-`ReportSectionQuery`, `ReportTemplateGenerator` and the new `ReportTotalSection`. Total sections without
+`ReportSectionQuery`, `ReportRowSections` and the new `ReportTotalSection`. Total sections without
 `metrics` are unchanged.

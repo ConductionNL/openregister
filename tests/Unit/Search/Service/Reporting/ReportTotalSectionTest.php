@@ -101,6 +101,33 @@ final class ReportTotalSectionTest extends TestCase {
 		$section->data(['type' => 'total', 'metrics' => [['expression' => "DATEDIFF(closed, opened, 'days')"]]], []);
 	}
 
+	public function testAPercentileIsRefusedAtRenderNamingTheFunction(): void {
+		$section = $this->section([]);
+
+		$this->expectException(InvalidArgumentException::class);
+		$this->expectExceptionMessage('cannot be used in a total section');
+		$section->data(['type' => 'total', 'metrics' => [['expression' => 'MEDIAN(amount)']]], []);
+	}
+
+	public function testAMetricWithAConditionIsSentWithItAddedToTheFilter(): void {
+		$section = $this->section(['total' => 40]);
+
+		$data = $section->data(['type' => 'total', 'metrics' => [['expression' => "SUM(total, status='paid')"]]], ['type' => 'invoice']);
+
+		$this->assertSame([[40.0]], $data['table']['rows']);
+		$this->assertSame('sum', $this->sent[0]->metric);
+		$this->assertSame('paid', $this->sent[0]->filter['status'] ?? null);
+		$this->assertSame('invoice', $this->sent[0]->filter['type'] ?? null);
+	}
+
+	public function testADivisionByZeroLeavesTheCellEmpty(): void {
+		$section = $this->section(['earned' => 10, 'redeemed' => 0]);
+
+		$data = $section->data(['type' => 'total', 'metrics' => [['expression' => 'SUM(earned) / SUM(redeemed)']]], []);
+
+		$this->assertSame([[null]], $data['table']['rows']);
+	}
+
 	public function testAConditionTheExpressionLanguageCannotReadIsRefusedWhenChecked(): void {
 		$section = $this->section([]);
 
