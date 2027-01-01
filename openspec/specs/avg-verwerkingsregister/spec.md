@@ -473,7 +473,7 @@ In multi-tenant deployments, personal data and the verwerkingsregister MUST be s
 - **THEN** only verwerkingsactiviteiten belonging to `Gemeente Utrecht` MUST be returned
 - **AND** the MagicMapper's organisation filter (existing RBAC) MUST enforce this isolation at the query level
 - **AND** cross-organisation data access attempts MUST be logged as security events
-- @e2e exclude covered in part by Controller\VerwerkingsactiviteitenControllerA24GoldenTest::testIndexIsTenantScoped (phpunit: a member of one organisation lists only that organisation's activities, a caller without an organisation lists none, an administrator lists all). Not asserted: the filter running in the MagicMapper query (the controller filters the activities it read through the visibility service), and a security event for a cross-organisation attempt, which is not logged
+- @e2e exclude covered in part by Controller\VerwerkingsactiviteitenControllerA24GoldenTest::testIndexIsTenantScoped and Controller\ProcessingActivitiesScopeTest::testANonAdminListsTheActivitiesOfTheirActiveOrganisationOnly (a privacy officer in two organisations with one active lists only the active one's activities) (phpunit: a member of one organisation lists only that organisation's activities, a caller without an organisation lists none, an administrator lists all). Not asserted: the filter running in the MagicMapper query (the controller filters the activities it read through the visibility service), and a security event for a cross-organisation attempt, which is not logged
 
 #### Scenario: Data subject request scoped to organisation
 - **GIVEN** person with BSN `123456789` has data in both `Gemeente Utrecht` and `Gemeente Amersfoort`
@@ -1167,6 +1167,7 @@ Legal MUST confirm it before this change is archived.
 - **GIVEN** an erasure request for a data subject has been carried out and their entries are within retention
 - **WHEN** an FG-role user generates the per-subject extract for that subject
 - **THEN** the extract MUST contain those entries
+- @e2e exclude covered by Db\ProcessingLogMapperWritesAndCountsTest::testASubjectReadHasNoConditionOnAnErasure and Architecture\ProcessingLogLeavesOnlyByRetentionTest::testTheStoreRemovesEntriesByAgeOnly (phpunit): the subject read has no erasure condition, and no erasure flow can remove or change an entry
 
 #### Scenario: Entries of an erased subject leave at the end of retention
 - **GIVEN** an entry of a data subject whose erasure request was carried out earlier
