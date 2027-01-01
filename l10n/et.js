@@ -3705,6 +3705,7 @@ OC.L10N.register(
     "Read at {time}. Tables: {tables}, rows: {rows}, link fields: {links}" : "Loetud {time}. Tabelid: {tables}, read: {rows}, lingiväljad: {links}",
     "Read base" : "Loe andmebaas",
     "Read entry visibility updated" : "Lugemiskirjete nähtavus uuendatud",
+    "Read from the repository, not yet published on the static site" : "Loetud hoidlast, staatilisel saidil veel avaldamata",
     "Read from {directory}" : "Loetud asukohast {directory}",
     "Read only" : "Ainult lugemiseks",
     "Read, not changed: {count}" : "Loetud, muutmata: {count}",
