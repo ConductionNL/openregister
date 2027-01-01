@@ -2475,4 +2475,6 @@ pat-check rc as=Rubenclaude-conduction expected=Rubenclaude-conduction pat=prese
 2027-01-01T10:49:22Z rc-3 run-end 12m reason:other: auto mode refused the APPROVE post on pipelinq#6843 (diff fully read, pure createMock->createStub); unclaimed; stopped early stories:ConductionNL/pipelinq#6843
 2027-01-01T10:50:26Z rc-4 start pat-check rc as=Rubenclaude-conduction expected=Rubenclaude-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL config skill:yes reviewskill:yes
 2027-01-01T11:03:19Z rc-6 start pat-check rc as=Rubenclaude-conduction verdict=NO-GRAPHQL config skill:yes reviewskill:no
+2027-01-01T11:14:34Z rc-6 end ConductionNL/portaliq#6157,ConductionNL/keepiq#3270 approved; learniq#4618 review post refused by auto mode, unclaimed; openregister#20189 red is main drift (ratchet/modularity), keepiq#3271 promotion red on gate 122 sig-maintainability
+- 2027-01-01T11:14:34Z rc-6 run-end 35m reason:other: review post refused by auto mode (learniq#4618), tool-limit stories:portaliq#6157,keepiq#3270
 2027-01-01T11:10:43Z rc-7 start pat-check rc as=Rubenclaude-conduction expected=Rubenclaude-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL config skill:yes reviewskill:yes
