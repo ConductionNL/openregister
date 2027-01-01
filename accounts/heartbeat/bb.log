@@ -3324,3 +3324,6 @@ pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=prese
 2027-01-01T04:42:12Z bb-8 end ConductionNL/decidiq#3687 phpmd fix #3695 merged
 2027-01-01T04:33:13Z bb-8 start pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL config skill:yes reviewskill:yes
 2027-01-01T04:44:28Z bb-1 start pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL config skill:yes reviewskill:yes
+2027-01-01T04:52:04Z bb-2 start pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL config skill:yes reviewskill:yes
+2027-01-01T05:09:29Z bb-2 end ConductionNL/versioniq#1207 no class slice left (all classes already have tests); claim released
+- 2027-01-01T05:09:29Z bb-2 run-end 18m reason:other: review queue emptied after 4 approvals (integriq#6246, #6245, openregister#23508, decidiq#3694); coverage story had no class slice left and no per-scenario list to pick from stories:ConductionNL/versioniq#1207
