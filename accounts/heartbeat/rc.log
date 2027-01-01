@@ -2324,3 +2324,5 @@ pat-check rc as=Rubenclaude-conduction expected=Rubenclaude-conduction pat=prese
 - 2027-01-01T00:14:16Z rc-5 run-end 37m reason:other: time used; review queue items held by siblings stories:ConductionNL/pipelinq#6509,ConductionNL/shillinq#5021,ConductionNL/learniq#4580
 2027-01-01T00:11:52Z rc-7 start pat-check rc as=Rubenclaude-conduction expected=Rubenclaude-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL config skill:yes reviewskill:yes
 2027-01-01T00:18:14Z rc-8 start pat-check rc as=Rubenclaude-conduction expected=Rubenclaude-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL config skill:yes reviewskill:yes
+2027-01-01T00:50:58Z rc-8 end ConductionNL/openregister#16965 slice #23379 opened then closed as duplicate of #23390; reviews: APPROVE shillinq#5428, FIXED openregister#21334 (merged main, regenerated files)
+- 2027-01-01T00:50:58Z rc-8 run-end 38m reason:other: time used, no further slice fit after duplicate found stories:ConductionNL/openregister#16965,ConductionNL/shillinq#5428,ConductionNL/openregister#21334
