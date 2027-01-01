@@ -303,20 +303,19 @@ class ProvenanceResolver {
 	 * @return array<string, mixed>|null The grant half of the record, or null when the level gives none.
 	 */
 	private function grantInLevel(string $level, array $block, ProvenanceGrantAsk $ask): ?array {
-		$action = $ask->action;
-		$direct = $this->directGrantIn(block: $block, action: $action);
+		$direct = $this->directGrantIn(block: $block, action: $ask->action);
 		if ($direct !== null) {
-			return ['action' => $action, 'granted' => true, 'source' => $level] + $direct + ['role' => null];
+			return ['action' => $ask->action, 'granted' => true, 'source' => $level] + $direct + ['role' => null];
 		}
 
 		$viaRole = $this->roleGrantIn(block: $block, carrying: $ask->carrying);
 		if ($viaRole !== null) {
-			return ['action' => $action, 'granted' => true, 'source' => self::SOURCE_ROLE] + $viaRole + ['declaredAt' => $level];
+			return ['action' => $ask->action, 'granted' => true, 'source' => self::SOURCE_ROLE] + $viaRole + ['declaredAt' => $level];
 		}
 
-		$viaSlot = $this->slotGrantIn(entries: ($block[$action] ?? null), heldSlots: self::slotsReadAt(level: $level, heldSlots: $ask->heldSlots));
+		$viaSlot = $this->slotGrantIn(entries: ($block[$ask->action] ?? null), heldSlots: self::slotsReadAt(level: $level, heldSlots: $ask->heldSlots));
 		if ($viaSlot !== null) {
-			return ['action' => $action, 'granted' => true, 'source' => self::SOURCE_SLOT] + $viaSlot + ['role' => null, 'declaredAt' => $level];
+			return ['action' => $ask->action, 'granted' => true, 'source' => self::SOURCE_SLOT] + $viaSlot + ['role' => null, 'declaredAt' => $level];
 		}
 
 		return null;
