@@ -23,6 +23,7 @@ declare(strict_types=1);
 namespace OCA\OpenRegister\Notifications\Service\Notification;
 
 use OCA\OpenRegister\Kernel\Contracts\Notifications\MessageDispatcherInterface;
+use OCA\OpenRegister\Kernel\Contracts\Notifications\OutboundMessage;
 use Psr\Log\LoggerInterface;
 
 /**
@@ -105,6 +106,18 @@ class SmsSender {
 			return self::OUTCOME_SKIPPED;
 		}
 
+		return $this->dispatched(source: $source, message: $message);
+	}//end send()
+
+	/**
+	 * Hand a built SMS to the source's dispatcher and say how it went.
+	 *
+	 * @param string          $source  The SMS source slug.
+	 * @param OutboundMessage $message The built message.
+	 *
+	 * @return string OUTCOME_DISPATCHED when the source sent it, else OUTCOME_FAILED (logged).
+	 */
+	private function dispatched(string $source, OutboundMessage $message): string {
 		$result = $this->dispatcher->dispatch(source: $source, message: $message);
 		if (($result['status'] ?? null) !== 'sent') {
 			$this->logger->warning('SmsSender could not send a notification SMS.', ['source' => $source, 'cause' => ($result['cause'] ?? null)]);
@@ -112,5 +125,5 @@ class SmsSender {
 		}
 
 		return self::OUTCOME_DISPATCHED;
-	}//end send()
+	}//end dispatched()
 }//end class
