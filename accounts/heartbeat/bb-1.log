@@ -112,3 +112,5 @@ pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=prese
 2027-01-01T18:45:19Z bb-1 start pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL config skill:yes reviewskill:yes
 2027-01-01T18:55:16Z bb-1 end ConductionNL/opencatalogi#4126 queue board page pushed (0952b817); closed superseded openregister#18496
 - 2027-01-01T18:55:16Z bb-1 run-end 28m reason:other: stopped after the story slice and progress comment; review queue empty, one superseded PR closed stories:ConductionNL/opencatalogi#4126
+2027-01-01T19:06:56Z bb-1 end ConductionNL/thematiq#4655 PR #4679 widget title shared rule (correcting the earlier run-end line, which was written early)
+- 2027-01-01T19:06:56Z bb-1 run-end 20m reason:other: stopped after two story slices; earlier run-end line in this run was written early and is void stories:ConductionNL/opencatalogi#4126,ConductionNL/thematiq#4655
