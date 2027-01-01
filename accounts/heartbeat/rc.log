@@ -2594,3 +2594,10 @@ pat-check rc as=Rubenclaude-conduction expected=Rubenclaude-conduction pat=prese
 2027-01-01T18:03:22Z rc-6 start pat-check rc as=Rubenclaude-conduction expected=Rubenclaude-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL config skill:yes reviewskill:yes
 2027-01-01T18:12:03Z rc-4 end ConductionNL/learniq#4627 step 1 (endpoint) in PR #4651, claim kept
 2027-01-01T18:11:32Z rc-7 start pat-check rc as=Rubenclaude-conduction expected=Rubenclaude-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL config skill:yes reviewskill:yes
+2027-01-01T18:21:40Z rc-7 end ConductionNL/openregister#23621 route index built and merged with the earlier pattern slice, branch pushed at cd93d45ef, claim kept
+- 2027-01-01T18:21:40Z rc-7 run-end 45m reason:other: run time used, story continues next run stories:ConductionNL/openregister#23621
+2027-01-01T18:16:07Z rc-4 end ConductionNL/learniq#4627 PR #4651 complete
+- 2027-01-01T18:16:07Z rc-4 run-end 26m reason:other: context-full before the 45 minute mark was not the case; ended at the tool-limit of what I could still verify, stories:ConductionNL/nextcloud-vue#3974,ConductionNL/dossiq#11254,ConductionNL/learniq#4627
+2027-01-01T18:21:24Z rc-4 end ConductionNL/learniq#4629 slice 1 (free-text endpoint) in PR #4653, claim kept
+- 2027-01-01T18:21:24Z rc-4 run-end 36m reason:other: the next story slice (a sidebar-filtered page with no example in this app) did not fit the time left and was left as a progress comment; an earlier run-end line at 18:16 was written too early and is superseded by this one stories:ConductionNL/nextcloud-vue#3974,ConductionNL/dossiq#11254,ConductionNL/learniq#4627,ConductionNL/learniq#4629
+2027-01-01T18:18:31Z rc-8 start pat-check rc as=Rubenclaude-conduction expected=Rubenclaude-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL config skill:yes reviewskill:yes

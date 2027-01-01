@@ -2057,3 +2057,5 @@
 2027-01-01T16:14:06Z openregister feature/test-coverage #23592 held: new red: PHPUnit (PHP 8.4, NC stable35, sqlite);
 2027-01-01T16:14:25Z humaniq feature/test-coverage #2263 held: needs a bypass (ruleset blocks a normal merge)
 2027-01-01T17:11:32Z openregister feature/test-coverage #23592 held: new red: PHPUnit (PHP 8.4, NC stable35, sqlite);
+2027-01-01T18:14:55Z openregister feature/test-coverage #23592 held: new red: PHPUnit (PHP 8.4, NC stable35, sqlite);
+2027-01-01T18:15:36Z humaniq feature/test-coverage #2263 held: needs a bypass (ruleset blocks a normal merge)
