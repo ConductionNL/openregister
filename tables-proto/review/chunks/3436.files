@@ -1,0 +1,8 @@
+lib/Controller/RowRelationsController.php
+lib/Db/ColumnMapper.php
+lib/Service/RowRelationsService.php
+playwright/e2e/detail-page-files-and-readers.spec.ts
+playwright/e2e/detail-page-sidebar-relations.spec.ts
+src/modules/detail/DetailRowSidebar.vue
+src/modules/detail/RowRelations.vue
+tests/unit/Service/RowRelationsServiceTest.php
