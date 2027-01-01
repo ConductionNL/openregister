@@ -156,7 +156,12 @@ class CoverageMetadataListsBuiltClassesTest extends TestCase {
 		static $excludes = null;
 		if ($excludes === null) {
 			$excludes = [];
-			$config   = simplexml_load_file($root.'/phpunit.xml');
+			// Nextcloud's bootstrap blocks libxml from opening files itself, so read the file first.
+			$config = simplexml_load_string((string) file_get_contents($root.'/phpunit.xml'));
+			if ($config === false || isset($config->source->exclude) === false) {
+				throw new \RuntimeException('phpunit.xml has no <source><exclude> to read the coverage excludes from.');
+			}
+
 			foreach ($config->source->exclude->children() as $entry) {
 				$excludes[] = [$entry->getName(), rtrim((string) $entry, '/'), (string) ($entry['suffix'] ?? '')];
 			}
