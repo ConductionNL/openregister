@@ -171,7 +171,8 @@ final class ReportRelationSeries {
 	 * A series split by `columnBy`: the buckets with their total, and the pivot and table of the split.
 	 *
 	 * @param array<string, mixed> $read  The series read.
-	 * @param array<string, mixed> $parts `{series, cells, columnValues}`: the buckets with their total, the metric per bucket and column value, and the metric per column over all its rows.
+	 * @param array<string, mixed> $parts `{series, cells, columnValues}`: the buckets with their total, the metric per bucket and column,
+	 *                                    and the metric per column over all its rows.
 	 *
 	 * @return array<string, mixed> The section's data: its `groups`, `pivot` and `table`.
 	 *
