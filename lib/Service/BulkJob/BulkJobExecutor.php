@@ -42,7 +42,6 @@ use OCA\OpenRegister\Db\ObjectEntity;
 use OCA\OpenRegister\Db\Schema;
 use OCA\OpenRegister\Db\SchemaMapperInterface;
 use OCA\OpenRegister\Exception\BulkJobRefusedException;
-use OCA\OpenRegister\Kernel\Contracts\Core\ObjectAuditEntry;
 use OCA\OpenRegister\Service\BulkActionRegistry;
 use OCA\OpenRegister\Service\Object\PermissionAsk;
 use OCA\OpenRegister\Service\Object\PermissionCheckInterface;
@@ -528,7 +527,7 @@ class BulkJobExecutor {
 	 */
 	private function recordAudit(BulkJob $job, ObjectEntity $object): void {
 		try {
-			$this->stores->auditTrailMapper->writeObjectEvent(entry: $this->auditEntry(job: $job, object: $object));
+			$this->stores->auditTrailMapper->writeObjectEvent(entry: (new BulkJobMemberAudit())->entry(job: $job, object: $object));
 		} catch (\Throwable $exception) {
 			// The write already happened. Losing the extra entry is bad;
 			// pretending the write did not happen would be worse.
@@ -542,27 +541,6 @@ class BulkJobExecutor {
 			);
 		}
 	}//end recordAudit()
-
-	/**
-	 * The audit entry for one member the job wrote.
-	 *
-	 * @param BulkJob      $job    The job
-	 * @param ObjectEntity $object The object that was written
-	 *
-	 * @return ObjectAuditEntry The entry
-	 */
-	private function auditEntry(BulkJob $job, ObjectEntity $object): ObjectAuditEntry {
-		return new ObjectAuditEntry(
-			object: $object,
-			action: 'bulk.applied',
-			context: [
-				'bulkJob' => $job->getUuid(),
-				'bulkAction' => $job->getAction(),
-				'reason' => $job->getJustification(),
-			],
-			actorId: $job->getStartedBy()
-		);
-	}//end auditEntry()
 
 	/**
 	 * Stop the job before the member it was about to act on.

@@ -97,16 +97,31 @@ class ActivityEventListener implements IEventListener {
 			return;
 		}
 
-		if ($event instanceof ObjectUpdatedEvent) {
-			$this->activityService->publishObjectUpdated(
-				$event->getNewObject(),
-				$event->getOldObject()
-			);
+		if ($this->publishedUpdate(event: $event) === true) {
 			return;
 		}
 
 		$this->publishCarriedEntity(event: $event);
 	}//end handle()
+
+	/**
+	 * Publish an object update, the one event that carries both the new and the old object.
+	 *
+	 * @param Event $event The dispatched event.
+	 *
+	 * @return bool Whether the event was an object update and was published.
+	 */
+	private function publishedUpdate(Event $event): bool {
+		if (($event instanceof ObjectUpdatedEvent) === false) {
+			return false;
+		}
+
+		$this->activityService->publishObjectUpdated(
+			$event->getNewObject(),
+			$event->getOldObject()
+		);
+		return true;
+	}//end publishedUpdate()
 
 	/**
 	 * Publish a soft delete the event announces, once per object.

@@ -366,11 +366,8 @@ class QueryHandler implements QueryHandlerInterface {
 	 */
 	private function scopedByViews(array $query, SearchOptions $options): array {
 		if (empty($options->views) === false) {
-			return $this->searchQueryHandler->applyViewsToQuery(
-				query: $query,
-				viewIds: $options->views,
-				_viewScopeRequired: $options->viewScopeRequired
-			);
+			$required = $options->viewScopeRequired;
+			return $this->searchQueryHandler->applyViewsToQuery(query: $query, viewIds: $options->views, _viewScopeRequired: $required);
 		}
 
 		if ($options->viewScopeRequired === true) {
@@ -1015,11 +1012,19 @@ class QueryHandler implements QueryHandlerInterface {
 			return null;
 		}
 
-		return $dictionary->expand(
-			term: $term,
-			caps: new SynonymCaps(perGroup: $this->dictionary->perGroupCap(), perQuery: $this->dictionary->perQueryCap())
-		);
+		return $dictionary->expand(term: $term, caps: $this->synonymCaps(dictionary: $this->dictionary));
 	}//end expandSearchTerm()
+
+	/**
+	 * The synonym caps the search dictionary sets, per group and per query.
+	 *
+	 * @param SearchDictionaryProvider $dictionary The search dictionary.
+	 *
+	 * @return SynonymCaps The caps.
+	 */
+	private function synonymCaps(SearchDictionaryProvider $dictionary): SynonymCaps {
+		return new SynonymCaps(perGroup: $dictionary->perGroupCap(), perQuery: $dictionary->perQueryCap());
+	}//end synonymCaps()
 
 	/**
 	 * The search term, when it is plain words a dictionary can expand.

@@ -295,12 +295,7 @@ class EmailSender implements EmailSenderInterface {
 		}
 
 		try {
-			$headers = $message->getSymfonyEmail()->getHeaders();
-			if ($headers->has('Message-ID') === true) {
-				$headers->remove('Message-ID');
-			}
-
-			$headers->addIdHeader('Message-ID', $id);
+			self::replaceIdHeader(headers: $message->getSymfonyEmail()->getHeaders(), id: $id);
 		} catch (Throwable $e) {
 			$this->logger->debug(sprintf('[EmailSender] could not set the Message-ID (%s)', $e->getMessage()));
 			return false;
@@ -308,6 +303,25 @@ class EmailSender implements EmailSenderInterface {
 
 		return true;
 	}//end setMessageId()
+
+	/**
+	 * Put the id in the `Message-ID` header, removing the one it had.
+	 *
+	 * Takes the headers rather than the message: `getSymfonyEmail()` is not on
+	 * OCP's IMessage, so it is only called where `method_exists` narrowed it.
+	 *
+	 * @param object $headers The Symfony mail object's header bag.
+	 * @param string $id      The id, without angle brackets.
+	 *
+	 * @return void
+	 */
+	private static function replaceIdHeader(object $headers, string $id): void {
+		if ($headers->has('Message-ID') === true) {
+			$headers->remove('Message-ID');
+		}
+
+		$headers->addIdHeader('Message-ID', $id);
+	}//end replaceIdHeader()
 
 	/**
 	 * Whether a mail is bound to an object, links can be recorded and the mailer exposes its mail object.
