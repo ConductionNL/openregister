@@ -1155,15 +1155,29 @@ class ConfigurationService implements ConfigurationServiceInterface {
 		}
 
 		$result = $this->importSelectedPart(configuration: $configuration, data: $data);
-		$remoteVersion = $this->versionOf(document: $remoteData);
-		if ($whole === true && $remoteVersion !== null) {
-			$configuration->setLocalVersion((string)$remoteVersion);
+		if ($whole === true) {
+			$this->storeRemoteVersion(configuration: $configuration, remoteData: $remoteData);
 		}
 
 		$this->trackImported(configuration: $configuration, result: $result);
 		$this->logImported(configuration: $configuration, context: (['whole' => $whole] + $this->importCounts(result: $result)));
 		return $result;
 	}//end importConfigurationWithSelection()
+
+	/**
+	 * Record the remote document's version as the configuration's local version, when it names one.
+	 *
+	 * @param Configuration $configuration Configuration that was imported
+	 * @param array         $remoteData    The remote document the import read
+	 *
+	 * @return void
+	 */
+	private function storeRemoteVersion(Configuration $configuration, array $remoteData): void {
+		$remoteVersion = $this->versionOf(document: $remoteData);
+		if ($remoteVersion !== null) {
+			$configuration->setLocalVersion((string)$remoteVersion);
+		}
+	}//end storeRemoteVersion()
 
 	/**
 	 * Import a configuration document under the configuration's app, with the schemas whose local edits were kept.
