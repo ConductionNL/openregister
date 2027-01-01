@@ -2683,6 +2683,10 @@ pat-check jc as=juanclaude-conduction expected=juanclaude-conduction pat=present
 2027-01-01T17:01:37Z jc-5 end ConductionNL/opencatalogi#4191 opened PR #4230 (dashboard category donut)
 - 2027-01-01T17:01:37Z jc-5 run-end 22m reason:other: one story built, reviewed queue empty stories:ConductionNL/opencatalogi#4191
 - 2027-01-01T17:08:30Z jc-7 start pat-check jc as=juanclaude-conduction expected=juanclaude-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL config skill:yes reviewskill:yes
+- 2027-01-01T17:47:12Z jc-7 end ConductionNL/openproject-thematiq#228 living specs for 20 capabilities and a tag on every method under app/ and lib/, gate 46 clean, head 6ddf911, claim kept; reviewed nextcloud-vue#3979 (APPROVE)
+- 2027-01-01T17:47:12Z jc-7 run-end 41m reason:other: time used, story continues next run stories:ConductionNL/openproject-thematiq#228,ConductionNL/nextcloud-vue#3979
 2027-01-01T17:16:13Z jc-8 start pat-check jc as=juanclaude-conduction expected=juanclaude-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL config skill:yes reviewskill:yes
 2027-01-01T17:33:05Z jc-2 start pat-check jc as=juanclaude-conduction expected=juanclaude-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL config skill:yes reviewskill:yes
 2027-01-01T17:39:19Z jc-3 start pat-check jc as=juanclaude-conduction expected=juanclaude-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL config skill:yes reviewskill:no
+2027-01-01T17:47:12Z jc-4 start pat-check jc as=juanclaude-conduction expected=juanclaude-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL config skill:yes reviewskill:yes
+- 2027-01-01T17:47:31Z jc-7 note: left the changes rows openregister#21211 and #16603 alone; both are superseded by work already on main and two reviewers recommend closing them, which is the author's or Ruben's call
