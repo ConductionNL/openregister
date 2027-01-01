@@ -46,8 +46,6 @@ declare(strict_types=1);
 
 namespace OCA\OpenRegister\Notifications\Service\Notification;
 
-use OCA\OpenRegister\Db\SchemaMapperInterface;
-use OCA\OpenRegister\Kernel\Contracts\ActiveOrganisationReaderInterface;
 use OCA\OpenRegister\Kernel\Contracts\NotificationPreferencesInterface;
 use OCA\OpenRegister\Kernel\Contracts\PreferenceAddress;
 use OCA\OpenRegister\Kernel\Contracts\PreferenceWrite;
@@ -167,17 +165,15 @@ class NotificationPreferenceService implements NotificationPreferenceServiceInte
 	 * Constructor.
 	 *
 	 * @param IConfig $config Nextcloud config for per-user values.
-	 * @param SchemaMapperInterface $schemaMapper Mapper used to enumerate accessible schemas.
+	 * @param ReadableNotificationSchemas $schemas The schemas a reader's notifications come from.
 	 * @param LoggerInterface $logger Logger for diagnostics.
 	 * @param UserGroupServices|null $userGroups The user and group resolvers; null leaves the group layer empty.
-	 * @param ActiveOrganisationReaderInterface|null $organisations The reader's memberships; null lists the active organisation's schemas only.
 	 */
 	public function __construct(
 		private readonly IConfig $config,
-		private readonly SchemaMapperInterface $schemaMapper,
+		private readonly ReadableNotificationSchemas $schemas,
 		private readonly LoggerInterface $logger,
 		private readonly ?UserGroupServices $userGroups = null,
-		private readonly ?ActiveOrganisationReaderInterface $organisations = null,
 	) {
 		$this->keys = new NotificationPreferenceKeys();
 	}//end __construct()
@@ -440,7 +436,7 @@ class NotificationPreferenceService implements NotificationPreferenceServiceInte
 		// fetched hundreds of times (ADR-009).
 		$groupIds = $this->groupsOf(userId: $userId);
 
-		$listing = new EffectivePreferenceListing(schemaMapper: $this->schemaMapper, preferences: $this, organisations: $this->organisations);
+		$listing = new EffectivePreferenceListing(schemas: $this->schemas, preferences: $this);
 		$schemas = $listing->schemasOrNone(logger: $this->logger);
 
 		return $listing->entries(schemas: $schemas, reader: ['userId' => $userId, 'scopes' => $scopes, 'groupIds' => $groupIds]);

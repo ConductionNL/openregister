@@ -9,6 +9,7 @@ use OCA\OpenRegister\Kernel\Contracts\PreferenceAddress;
 use OCA\OpenRegister\Kernel\Contracts\PreferenceWrite;
 use OCA\OpenRegister\Notifications\Service\Notification\NotificationAnnotationValidator;
 use OCA\OpenRegister\Notifications\Service\Notification\NotificationPreferenceService;
+use OCA\OpenRegister\Notifications\Service\Notification\ReadableNotificationSchemas;
 use OCA\OpenRegister\Notifications\Service\Notification\PreferenceResolution;
 use OCA\OpenRegister\Notifications\Service\Notification\PreferenceTopic;
 use OCA\OpenRegister\Notifications\Service\Notification\UserGroupServices;
@@ -58,7 +59,7 @@ class NotificationOptInChannelsTest extends TestCase {
 
 		$this->service = new NotificationPreferenceService(
 			$config,
-			$this->createMock(SchemaMapper::class),
+			new ReadableNotificationSchemas($this->createMock(SchemaMapper::class)),
 			$this->createMock(LoggerInterface::class),
 			new UserGroupServices($groupManager, $userManager)
 		);

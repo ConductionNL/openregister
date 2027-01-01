@@ -7564,6 +7564,7 @@ Service/Reference/PreviewedObject.php,,Service,,,,,Configuration
 Service/Confidentiality/ConfidentialityFields.php,,Service,,,,,Core
 Kernel/Contracts/ObjectTextReextractorInterface.php,,Kernel,,,,,Kernel
 Files/Service/TextExtraction/ObjectTextReextractor.php,,Files,,,,,Files
+Notifications/Service/Notification/ReadableNotificationSchemas.php,,Notifications,,,,,Notifications
 Service/Dmn/Interchange/DmnRuleDraft.php,,Service,,,,,Processes
 Service/Party/ProfilePropertyPair.php,,Service,,,,,Processes
 Notifications/Service/Timeline/TimelineHitObjects.php,,Notifications,,,,,Notifications

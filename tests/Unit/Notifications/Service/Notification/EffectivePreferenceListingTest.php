@@ -16,6 +16,7 @@ use OCA\OpenRegister\Db\SchemaMapperInterface;
 use OCA\OpenRegister\Kernel\Contracts\ActiveOrganisationReaderInterface;
 use OCA\OpenRegister\Notifications\Service\Notification\EffectivePreferenceListing;
 use OCA\OpenRegister\Notifications\Service\Notification\NotificationPreferenceService;
+use OCA\OpenRegister\Notifications\Service\Notification\ReadableNotificationSchemas;
 use OCP\IConfig;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
@@ -62,9 +63,9 @@ class EffectivePreferenceListingTest extends TestCase {
 		$config = $this->createMock(IConfig::class);
 		$config->method('getUserValue')->willReturn('');
 		$config->method('getAppValue')->willReturn('');
-		$preferences = new NotificationPreferenceService($config, $mapper, $this->createMock(LoggerInterface::class));
+		$preferences = new NotificationPreferenceService($config, new ReadableNotificationSchemas($mapper), $this->createMock(LoggerInterface::class));
 
-		return new EffectivePreferenceListing(schemaMapper: $mapper, preferences: $preferences, organisations: $organisations);
+		return new EffectivePreferenceListing(schemas: new ReadableNotificationSchemas(schemaMapper: $mapper, organisations: $organisations), preferences: $preferences);
 	}
 
 	public function testTheHighestVersionOfASlugIsListedOnce(): void {
@@ -142,8 +143,8 @@ class EffectivePreferenceListingTest extends TestCase {
 	public function testSchemasOrNoneLogsAFailedEnumerationAndListsNothing(): void {
 		$mapper = $this->createMock(SchemaMapperInterface::class);
 		$mapper->method('findAll')->willThrowException(new \RuntimeException('database gone'));
-		$preferences = new NotificationPreferenceService($this->createMock(IConfig::class), $mapper, $this->createMock(LoggerInterface::class));
-		$listing = new EffectivePreferenceListing(schemaMapper: $mapper, preferences: $preferences);
+		$preferences = new NotificationPreferenceService($this->createMock(IConfig::class), new ReadableNotificationSchemas($mapper), $this->createMock(LoggerInterface::class));
+		$listing = new EffectivePreferenceListing(schemas: new ReadableNotificationSchemas(schemaMapper: $mapper), preferences: $preferences);
 		$logger = $this->createMock(LoggerInterface::class);
 		$logger->expects($this->once())->method('warning')->with('[NotificationPreferenceService] schema enumeration failed: database gone');
 

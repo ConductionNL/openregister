@@ -8,6 +8,7 @@ use OCA\OpenRegister\Db\SchemaMapper;
 use OCA\OpenRegister\Kernel\Contracts\PreferenceWrite;
 use OCA\OpenRegister\Notifications\Service\Notification\NotificationPreferenceKeys;
 use OCA\OpenRegister\Notifications\Service\Notification\NotificationPreferenceService;
+use OCA\OpenRegister\Notifications\Service\Notification\ReadableNotificationSchemas;
 use OCA\OpenRegister\Notifications\Service\Notification\PreferenceResolution;
 use OCA\OpenRegister\Notifications\Service\Notification\PreferenceTopic;
 use OCA\OpenRegister\Notifications\Service\Notification\UserGroupServices;
@@ -91,7 +92,7 @@ class NotificationPreferenceLayersTest extends TestCase {
 
 		$this->service = new NotificationPreferenceService(
 			$this->config,
-			$this->schemaMapper,
+			new ReadableNotificationSchemas($this->schemaMapper),
 			$this->logger,
 			new UserGroupServices($this->groupManager, $this->userManager)
 		);

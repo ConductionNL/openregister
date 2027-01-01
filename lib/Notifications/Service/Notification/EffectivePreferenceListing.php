@@ -28,8 +28,6 @@ declare(strict_types=1);
 namespace OCA\OpenRegister\Notifications\Service\Notification;
 
 use OCA\OpenRegister\Db\Schema;
-use OCA\OpenRegister\Db\SchemaMapperInterface;
-use OCA\OpenRegister\Kernel\Contracts\ActiveOrganisationReaderInterface;
 use Psr\Log\LoggerInterface;
 use Throwable;
 
@@ -43,14 +41,12 @@ final class EffectivePreferenceListing {
 	/**
 	 * Constructor.
 	 *
-	 * @param SchemaMapperInterface $schemaMapper Mapper used to enumerate accessible schemas.
+	 * @param ReadableNotificationSchemas $schemas The schemas the reader's notifications come from.
 	 * @param NotificationPreferenceService $preferences Resolves one notification's effective preference and names a declaration's channels.
-	 * @param ActiveOrganisationReaderInterface|null $organisations The reader's memberships; null lists the active organisation's schemas only.
 	 */
 	public function __construct(
-		private readonly SchemaMapperInterface $schemaMapper,
+		private readonly ReadableNotificationSchemas $schemas,
 		private readonly NotificationPreferenceService $preferences,
-		private readonly ?ActiveOrganisationReaderInterface $organisations = null,
 	) {
 	}//end __construct()
 
@@ -68,13 +64,9 @@ final class EffectivePreferenceListing {
 	 * @spec openspec/specs/notificatie-engine/spec.md#requirement-the-effective-preference-merges-schema-group-and-user-and-names-the-layer-req-nrg-002
 	 */
 	public function schemas(): array {
-		$schemas = $this->schemaMapper->findAll();
-		$activeIds = [];
-		foreach ($schemas as $schema) {
-			$activeIds[(int)$schema->getId()] = true;
-		}
+		$readable = $this->schemas->read();
 
-		return $this->onePerSlug(schemas: array_merge($schemas, $this->memberOrganisationSchemas()), activeIds: $activeIds);
+		return $this->onePerSlug(schemas: $readable['schemas'], activeIds: $readable['activeIds']);
 	}//end schemas()
 
 	/**
@@ -163,51 +155,6 @@ final class EffectivePreferenceListing {
 
 		return $this->isNewer(schema: $rows['schema'], than: $rows['than']);
 	}//end outranks()
-	/**
-	 * The schemas the reader's other organisations hold, beyond the active one's.
-	 *
-	 * An app's schemas belong to the organisation that imported them, so a
-	 * reader acting in another of their organisations would otherwise see an
-	 * empty list. Only organisations the reader is a member of count (and rows
-	 * held by no organisation); never another organisation's rows.
-	 *
-	 * @return array<int, Schema> The extra schemas.
-	 *
-	 * @spec openspec/specs/notificatie-engine/spec.md#requirement-the-effective-preference-merges-schema-group-and-user-and-names-the-layer-req-nrg-002
-	 */
-	private function memberOrganisationSchemas(): array {
-		if ($this->organisations === null) {
-			return [];
-		}
-
-		$members = array_fill_keys($this->organisations->memberOrganisationUuids(), true);
-		if ($members === []) {
-			return [];
-		}
-
-		return $this->schemasOwnedBy(members: $members);
-	}//end memberOrganisationSchemas()
-
-	/**
-	 * Every schema, across tenants, that has no organisation or belongs to one of these.
-	 *
-	 * @param array<string, true> $members The member organisation uuids, as keys.
-	 *
-	 * @return array<int, Schema>
-	 *
-	 * @spec openspec/specs/notificatie-engine/spec.md#requirement-the-effective-preference-merges-schema-group-and-user-and-names-the-layer-req-nrg-002
-	 */
-	private function schemasOwnedBy(array $members): array {
-		$extra = [];
-		foreach ($this->schemaMapper->findAll(_multitenancy: false) as $schema) {
-			$organisation = trim((string)($schema->getOrganisation() ?? ''));
-			if ($organisation === '' || isset($members[$organisation]) === true) {
-				$extra[] = $schema;
-			}
-		}
-
-		return $extra;
-	}//end schemasOwnedBy()
 	/**
 	 * The identity a schema is de-duplicated on: its owning app and its slug (or id).
 	 *

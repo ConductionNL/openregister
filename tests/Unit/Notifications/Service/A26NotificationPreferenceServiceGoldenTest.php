@@ -29,6 +29,7 @@ use OCA\OpenRegister\Db\SchemaMapperInterface;
 use OCA\OpenRegister\Kernel\Contracts\PreferenceWrite;
 use OCA\OpenRegister\Notifications\Service\Notification\NotificationPreferenceKeys;
 use OCA\OpenRegister\Notifications\Service\Notification\NotificationPreferenceService;
+use OCA\OpenRegister\Notifications\Service\Notification\ReadableNotificationSchemas;
 use OCA\OpenRegister\Notifications\Service\Notification\PreferenceResolution;
 use OCA\OpenRegister\Notifications\Service\Notification\PreferenceTopic;
 use OCA\OpenRegister\Notifications\Service\Notification\UserGroupServices;
@@ -251,10 +252,10 @@ class A26NotificationPreferenceServiceGoldenTest extends TestCase {
 		}
 
 		if ($groups === null) {
-			return new NotificationPreferenceService($config, $mapper, $this->createMock(LoggerInterface::class));
+			return new NotificationPreferenceService($config, new ReadableNotificationSchemas($mapper), $this->createMock(LoggerInterface::class));
 		}
 
-		return new NotificationPreferenceService($config, $mapper, $this->createMock(LoggerInterface::class), new UserGroupServices($this->groupManager(groups: $groups), $this->userManager()));
+		return new NotificationPreferenceService($config, new ReadableNotificationSchemas($mapper), $this->createMock(LoggerInterface::class), new UserGroupServices($this->groupManager(groups: $groups), $this->userManager()));
 	}//end service()
 
 	private function read(string $key, string $default): string {

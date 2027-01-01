@@ -11,6 +11,7 @@ use OCA\OpenRegister\Kernel\Contracts\PreferenceAddress;
 use OCA\OpenRegister\Kernel\Contracts\PreferenceWrite;
 use OCA\OpenRegister\Notifications\Service\Notification\NotificationPreferenceKeys;
 use OCA\OpenRegister\Notifications\Service\Notification\NotificationPreferenceService;
+use OCA\OpenRegister\Notifications\Service\Notification\ReadableNotificationSchemas;
 use OCA\OpenRegister\Notifications\Service\Notification\PreferenceResolution;
 use OCA\OpenRegister\Notifications\Service\Notification\PreferenceTopic;
 use OCP\IConfig;
@@ -35,7 +36,7 @@ class NotificationPreferenceServiceTest extends TestCase {
 		$this->logger = $this->createMock(LoggerInterface::class);
 		$this->service = new NotificationPreferenceService(
 			$this->config,
-			$this->schemaMapper,
+			new ReadableNotificationSchemas($this->schemaMapper),
 			$this->logger
 		);
 	}
@@ -242,9 +243,8 @@ class NotificationPreferenceServiceTest extends TestCase {
 
 		return new NotificationPreferenceService(
 			config: $this->config,
-			schemaMapper: $this->schemaMapper,
+			schemas: new ReadableNotificationSchemas(schemaMapper: $this->schemaMapper, organisations: $organisations),
 			logger: $this->logger,
-			organisations: $organisations,
 		);
 	}//end serviceForMember()
 

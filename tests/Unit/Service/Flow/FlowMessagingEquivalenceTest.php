@@ -57,6 +57,7 @@ use OCA\OpenRegister\Notifications\Service\Notification\NcNotificationSender;
 use OCA\OpenRegister\Notifications\Service\Notification\PushRideAlong;
 use OCA\OpenRegister\Notifications\Service\Notification\NotificationChannelPolicy;
 use OCA\OpenRegister\Notifications\Service\Notification\NotificationPreferenceService;
+use OCA\OpenRegister\Notifications\Service\Notification\ReadableNotificationSchemas;
 use OCA\OpenRegister\Notifications\Service\Notification\NotificationRecipientResolver;
 use OCA\OpenRegister\Notifications\Service\Notification\NotificationTemplating;
 use OCA\OpenRegister\Notifications\Service\Notification\RateLimiter;
@@ -243,7 +244,7 @@ class FlowMessagingEquivalenceTest extends TestCase {
 				),
 					preferences: new NotificationPreferenceService(
 					config: $config,
-					schemaMapper: $this->createMock(SchemaMapper::class),
+					schemas: new ReadableNotificationSchemas(schemaMapper: $this->createMock(SchemaMapper::class)),
 					logger: $this->logger
 				),
 					rateLimiter: new RateLimiter(
