@@ -7649,3 +7649,4 @@ Kernel/Contracts/Core/ExtendingFormDeclarationInterface.php,,Kernel,,,,,Core
 Kernel/Contracts/Core/TablesSchemaReconcilerInterface.php,,Kernel,,,,,Core
 Service/Rbac/ProvenanceGrantAsk.php,,Service,,,,,Core
 Service/File/EmbeddedImageDocument.php,,Service,,,,,Files
+Service/WebhookDeliveryGuards.php,,Service,,,,,Integrations
