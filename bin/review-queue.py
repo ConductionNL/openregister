@@ -70,7 +70,7 @@ SHARED = "rubenvdlinde"  # the login every worker without its own GitHub user st
 # The review-pr skill ends every verdict body with this line (hydra review-pr Step 25). While
 # accounts/review-skill-enforce.txt says "on", `post` refuses an APPROVE body without it.
 SKILL_MARKER = re.compile(r"^review-pr \S+: strictness (Quick|Standard|Thorough|Strict), \d+ findings inline, "
-                          r"gates (ran|skipped)\s*$", re.M)
+                          r"gates (ran|ci|skipped)\s*$", re.M)
 
 
 def gh(*args, data=None, paginate=False):
@@ -628,7 +628,7 @@ def skill_refusal(verdict, body, promotion=False):
     if verdict != "APPROVE" or promotion or not skill_enforced() or SKILL_MARKER.search(body or ""):
         return ""
     return ("refused: an APPROVE body must end with the review-pr marker line ('review-pr <version>: strictness <mode>, "
-            "<n> findings inline, gates <ran|skipped>'). Run the review-pr skill (hydra .claude/skills/review-pr/) on "
+            "<n> findings inline, gates <ran|ci|skipped>'). Run the review-pr skill (hydra .claude/skills/review-pr/) on "
             "this PR and post its verdict body; a review written in its style does not count.")
 
 
