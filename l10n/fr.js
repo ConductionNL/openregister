@@ -3705,6 +3705,7 @@ OC.L10N.register(
     "Read at {time}. Tables: {tables}, rows: {rows}, link fields: {links}" : "Lu à {time}. Tables : {tables}, lignes : {rows}, champs de lien : {links}",
     "Read base" : "Lire la base",
     "Read entry visibility updated" : "Visibilité des entrées de lecture mise à jour",
+    "Read from the repository, not yet published on the static site" : "Lu depuis le dépôt, pas encore publié sur le site statique",
     "Read from {directory}" : "Lu depuis {directory}",
     "Read only" : "Lecture seule",
     "Read, not changed: {count}" : "Lus, non modifiés : {count}",
