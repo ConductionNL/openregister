@@ -27,6 +27,8 @@ use RuntimeException;
 
 #[UsesClass(\OCA\OpenRegister\Search\Service\Reporting\ReportRowFields::class)]
 #[CoversClass(\OCA\OpenRegister\Search\Service\Reporting\ReportReadGuard::class)]
+#[UsesClass(\OCA\OpenRegister\Db\Schema::class)]
+#[UsesClass(\OCA\OpenRegister\Exception\NotAuthorizedException::class)]
 final class ReportReadGuardTest extends TestCase {
 
 	/**
