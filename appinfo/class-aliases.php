@@ -13,7 +13,7 @@
 declare(strict_types=1);
 
 return [
-	'jsonSize' => 78555,
+	'jsonSize' => 78955,
 	'entries'  => [
 		'OCA\\OpenRegister\\Kernel\\Contracts\\Core\\JobRunRecordingInterface' => ['class' => 'OCA\\OpenRegister\\Kernel\\Contracts\\JobRunRecordingInterface', 'eager' => false, 'service' => true],
 		'OCA\\OpenRegister\\BackgroundJob\\AggregationThresholdJob' => ['class' => 'OCA\\OpenRegister\\Search\\BackgroundJob\\AggregationThresholdJob', 'eager' => false, 'service' => true],
@@ -423,6 +423,8 @@ return [
 		'OCA\\OpenRegister\\Service\\PropertyRbacHandlerInterface' => ['class' => 'OCA\\OpenRegister\\Kernel\\Contracts\\Core\\PropertyRbacHandlerInterface', 'eager' => false, 'service' => true],
 		'OCA\\OpenRegister\\Service\\Integration\\LeafRegistryInterface' => ['class' => 'OCA\\OpenRegister\\Kernel\\Contracts\\Integrations\\LeafRegistryInterface', 'eager' => false, 'service' => true],
 		'OCA\\OpenRegister\\Service\\Integration\\IntegrationCatalogueInterface' => ['class' => 'OCA\\OpenRegister\\Kernel\\Contracts\\Integrations\\IntegrationCatalogueInterface', 'eager' => false, 'service' => true],
+		'OCA\\OpenRegister\\Service\\ApiVersion\\ApiVersionInterface' => ['class' => 'OCA\\OpenRegister\\Kernel\\Contracts\\Core\\ApiVersionInterface', 'eager' => false, 'service' => true],
+		'OCA\\OpenRegister\\Service\\ApiVersion\\ApiVersionNegotiationInterface' => ['class' => 'OCA\\OpenRegister\\Kernel\\Contracts\\Core\\ApiVersionNegotiationInterface', 'eager' => false, 'service' => true],
 		'OCA\\OpenRegister\\Repair\\FlowTimerRegisterPathInterface' => ['class' => 'OCA\\OpenRegister\\Kernel\\Contracts\\Processes\\FlowTimerRegisterPathInterface', 'eager' => false, 'service' => true],
 		'OCA\\OpenRegister\\Service\\Flow\\FlowNodeRightsGuardInterface' => ['class' => 'OCA\\OpenRegister\\Kernel\\Contracts\\Processes\\FlowNodeRightsGuardInterface', 'eager' => false, 'service' => true],
 		'OCA\\OpenRegister\\Service\\UrnServiceInterface' => ['class' => 'OCA\\OpenRegister\\Kernel\\Contracts\\Core\\UrnServiceInterface', 'eager' => false, 'service' => true],

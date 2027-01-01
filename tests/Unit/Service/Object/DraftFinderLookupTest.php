@@ -36,6 +36,9 @@ use RuntimeException;
 #[UsesClass(\OCA\OpenRegister\Service\Object\OwnDraftSearch::class)]
 #[CoversClass(\OCA\OpenRegister\Service\Object\DraftFinder::class)]
 #[CoversTrait(\OCA\OpenRegister\Service\Object\DraftFinderLookup::class)]
+#[UsesClass(\OCA\OpenRegister\Db\ObjectEntity::class)]
+#[UsesClass(\OCA\OpenRegister\Db\Register::class)]
+#[UsesClass(\OCA\OpenRegister\Db\Schema::class)]
 final class DraftFinderLookupTest extends TestCase {
 
 	private ObjectOperationsInterface&MockObject $objects;

@@ -39,6 +39,7 @@ use OCP\Files\IRootFolder;
 use OCP\IGroupManager;
 use OCP\IUserSession;
 use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 
@@ -46,6 +47,12 @@ use Psr\Log\LoggerInterface;
  * A folder counts as managed when one of its mounts lies under the managed root; a non-numeric id or a failed lookup does not.
  */
 #[CoversClass(\OCA\OpenRegister\Service\File\ManagedFolderCheck::class)]
+#[UsesClass(\OCA\OpenRegister\Service\File\FolderCaller::class)]
+#[UsesClass(\OCA\OpenRegister\Service\File\FolderManagementHandlerServices::class)]
+#[UsesClass(\OCA\OpenRegister\Service\File\FolderRecordMappers::class)]
+#[UsesClass(\OCA\OpenRegister\Service\File\FolderSignals::class)]
+#[UsesClass(\OCA\OpenRegister\Service\File\FolderTree::class)]
+#[UsesClass(\OCA\OpenRegister\Service\File\ManagedFolderPaths::class)]
 final class ManagedFolderCheckTest extends TestCase {
 
 	/**
