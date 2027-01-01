@@ -31,11 +31,10 @@ namespace OCA\OpenRegister\Tests\Unit\Service\Vocabulary;
 use DateTimeImmutable;
 use DateTimeZone;
 use OCA\OpenRegister\Service\Vocabulary\ConceptLifecycle;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 
-/**
- * @covers \OCA\OpenRegister\Service\Vocabulary\ConceptLifecycle
- */
+#[CoversClass(\OCA\OpenRegister\Service\Vocabulary\ConceptLifecycle::class)]
 class ConceptLifecycleShapeAndWindowTest extends TestCase {
 
 	private static function at(string $instant): DateTimeImmutable {

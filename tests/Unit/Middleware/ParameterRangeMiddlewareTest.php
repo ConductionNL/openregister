@@ -21,14 +21,14 @@ use OCA\OpenRegister\Middleware\ParameterRangeMiddleware;
 use OCP\AppFramework\Controller;
 use OCP\AppFramework\Http;
 use OCP\AppFramework\Http\ParameterOutOfRangeException;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 use RuntimeException;
 
 /**
  * An out-of-range parameter is a 400; every other exception passes through.
- *
- * @covers \OCA\OpenRegister\Middleware\ParameterRangeMiddleware
  */
+#[CoversClass(\OCA\OpenRegister\Middleware\ParameterRangeMiddleware::class)]
 class ParameterRangeMiddlewareTest extends TestCase {
 
 	/**
@@ -38,7 +38,7 @@ class ParameterRangeMiddlewareTest extends TestCase {
 	 */
 	public function testAnOutOfRangeParameterIsA400NamingTheRange(): void {
 		$response = (new ParameterRangeMiddleware())->afterException(
-			controller: $this->createMock(originalClassName: Controller::class),
+			controller: $this->createMock(type: Controller::class),
 			methodName: 'folder',
 			exception: new ParameterOutOfRangeException(parameterName: 'limit', actualValue: 1000, minValue: 1, maxValue: 500)
 		);
@@ -60,7 +60,7 @@ class ParameterRangeMiddlewareTest extends TestCase {
 		$this->expectExceptionMessage(message: 'boom');
 
 		(new ParameterRangeMiddleware())->afterException(
-			controller: $this->createMock(originalClassName: Controller::class),
+			controller: $this->createMock(type: Controller::class),
 			methodName: 'folder',
 			exception: new RuntimeException(message: 'boom')
 		);

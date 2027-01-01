@@ -35,7 +35,7 @@
  *
  * @link https://conduction.nl
  *
- * @spec openspec/changes/reimport-real-register-configuration/specs/register-descriptor-admin/spec.md
+ * @spec openspec/specs/register-descriptor-admin/spec.md
  */
 
 declare(strict_types=1);
@@ -50,11 +50,12 @@ use OCP\App\IAppManager;
 use Psr\Container\ContainerInterface;
 use ReflectionMethod;
 use Throwable;
+use OCA\OpenRegister\Kernel\Contracts\Core\SettingsServiceInterface;
 
 /**
  * Runs one app's forced register import, through the app where it can.
  *
- * @spec openspec/changes/reimport-real-register-configuration/specs/register-descriptor-admin/spec.md
+ * @spec openspec/specs/register-descriptor-admin/spec.md
  */
 class AppRegisterImportRunner implements AppRegisterImportRunnerInterface {
 	/**
@@ -115,7 +116,7 @@ class AppRegisterImportRunner implements AppRegisterImportRunnerInterface {
 	 * @return array{data: array<string, mixed>|null, version: string, fragments: int}
 	 *         `data` is null when the app ships no `<app>_register.json`.
 	 *
-	 * @spec openspec/changes/reimport-real-register-configuration/specs/register-descriptor-admin/spec.md
+	 * @spec openspec/specs/register-descriptor-admin/spec.md
 	 */
 	public function document(string $appId): array {
 		[$data, $version] = $this->documents->load(appId: $appId);
@@ -141,7 +142,7 @@ class AppRegisterImportRunner implements AppRegisterImportRunnerInterface {
 	 * @return array{success: bool, path: string, via: string, message: string}
 	 *         `via` names the method that ran, so the operator can tell which path it was.
 	 *
-	 * @spec openspec/changes/reimport-real-register-configuration/specs/register-descriptor-admin/spec.md
+	 * @spec openspec/specs/register-descriptor-admin/spec.md
 	 */
 	public function run(string $appId): array {
 		$entry = $this->appEntryPoint(appId: $appId);

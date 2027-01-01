@@ -155,18 +155,17 @@ final class ClassificationReadGate {
 	 * @spec openspec/specs/classification-clearance/spec.md#requirement-a-scale-may-bind-administrators-to-their-group-clearance
 	 */
 	private function clearanceRefusal(ClassificationScale $scale, ObjectEntity $object, ClassificationCaller $caller): ?string {
-		$data      = (array) $object->getObject();
-		$objectId  = (string) $object->getUuid();
-		$clearance = $this->clearances->resolve(scale: $scale, principal: $caller->userId, groups: $caller->groups);
+		$classified = new ClassifiedObject(scale: $scale, object: $object);
+		$clearance  = $this->clearances->resolve(scale: $scale, principal: $caller->userId, groups: $caller->groups);
 		if ($caller->isAdministrator() === true) {
 			$clearance = $this->clearances->forAdministrator(scale: $scale, groups: $caller->groups, principal: $caller->userId);
 		}
 
-		if ($this->classification->readable(scale: $scale, clearance: $clearance, objectId: $objectId, data: $data) === true) {
+		if ($this->classification->readable(object: $classified, clearance: $clearance) === true) {
 			return null;
 		}
 
-		$rank = $this->classification->rank(scale: $scale, objectId: $objectId, data: $data);
+		$rank = $this->classification->rank(object: $classified);
 
 		return 'The object is classified "' . $scale->levels()[$rank] . '", above the caller\'s clearance "' . $clearance . '"';
 	}//end clearanceRefusal()

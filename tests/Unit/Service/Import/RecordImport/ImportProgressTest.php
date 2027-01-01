@@ -15,7 +15,7 @@
  *
  * @link https://OpenRegister.app
  *
- * @spec openspec/changes/archive/2026-11-30-widget-record-import/tasks.md#5.2
+ * @spec openspec/specs/widget-record-import/spec.md
  */
 
 declare(strict_types=1);
@@ -25,11 +25,10 @@ namespace OCA\OpenRegister\Tests\Unit\Service\Import\RecordImport;
 use OCA\OpenRegister\Service\Import\RecordImport\ImportProgress;
 use OCP\ICache;
 use OCP\ICacheFactory;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 
-/**
- * @covers \OCA\OpenRegister\Service\Import\RecordImport\ImportProgress
- */
+#[CoversClass(\OCA\OpenRegister\Service\Import\RecordImport\ImportProgress::class)]
 class ImportProgressTest extends TestCase {
 
 	/** @var array<string, array{0: mixed, 1: int}> */

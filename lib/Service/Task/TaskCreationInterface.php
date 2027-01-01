@@ -138,4 +138,24 @@ interface TaskCreationInterface {
 	 * @spec openspec/specs/flow-tasks/spec.md#requirement-a-task-s-own-fields-can-be-edited-by-the-people-working-it
 	 */
 	public function edit(TaskActorRef $ref, array $changes): Task;
+
+	/**
+	 * Annotate a terminal task with metadata keys, without moving it.
+	 *
+	 * Authorization runs first (the requester or an administrator; a denial
+	 * is audited and writes nothing). An open task is refused with a
+	 * conflict, and the engine's own metadata keys are refused. The change
+	 * and its audit entry are written in one transaction.
+	 *
+	 * @param TaskActorRef         $ref      The task and the annotating identity.
+	 * @param array<string, mixed> $metadata The metadata keys to set, or null to remove.
+	 *
+	 * @return Task The task as it now stands.
+	 *
+	 * @throws \OCA\OpenRegister\Exception\TaskValidationException When the annotation is empty, not a map or names an engine key.
+	 * @throws \OCA\OpenRegister\Exception\TaskConflictException When the task is still open.
+	 *
+	 * @spec openspec/changes/task-annotate/specs/flow-tasks/spec.md
+	 */
+	public function annotate(TaskActorRef $ref, array $metadata): Task;
 }//end interface

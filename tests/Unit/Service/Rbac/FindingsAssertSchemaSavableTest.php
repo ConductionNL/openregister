@@ -23,21 +23,21 @@ use OCP\DB\IResult;
 use OCP\DB\QueryBuilder\IExpressionBuilder;
 use OCP\DB\QueryBuilder\IQueryBuilder;
 use OCP\IDBConnection;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 
-/**
- * @covers \OCA\OpenRegister\Service\Rbac\MetadataConditionFindings
- * @covers \OCA\OpenRegister\Service\Rbac\UnknownRuleKeyFindings
- * @uses \OCA\OpenRegister\Service\Rbac\AuthorizationEdit
- * @uses \OCA\OpenRegister\Service\Rbac\RecordMetadataConditions
- * @uses \OCA\OpenRegister\Service\Rbac\RuleColumns
- * @uses \OCA\OpenRegister\Service\Rbac\SchemaSave
- * @uses \OCA\OpenRegister\Service\Rbac\StoredRuleBlocks
- * @uses   \OCA\OpenRegister\Db\ObjectEntity
- * @uses   \OCA\OpenRegister\Db\Schema
- * @uses \OCA\OpenRegister\Service\Rbac\NestedMatchPath
- * @uses \OCA\OpenRegister\AppInfo\ClassAliasMap
- */
+#[CoversClass(\OCA\OpenRegister\Service\Rbac\MetadataConditionFindings::class)]
+#[CoversClass(\OCA\OpenRegister\Service\Rbac\UnknownRuleKeyFindings::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Rbac\AuthorizationEdit::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Rbac\RecordMetadataConditions::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Rbac\RuleColumns::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Rbac\SchemaSave::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Rbac\StoredRuleBlocks::class)]
+#[UsesClass(\OCA\OpenRegister\Db\ObjectEntity::class)]
+#[UsesClass(\OCA\OpenRegister\Db\Schema::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Rbac\NestedMatchPath::class)]
+#[UsesClass(\OCA\OpenRegister\AppInfo\ClassAliasMap::class)]
 final class FindingsAssertSchemaSavableTest extends TestCase {
 
 	/**

@@ -337,14 +337,14 @@ class NodePaletteLabelsDirectTest extends TestCase {
 	 * @return object
 	 */
 	private function build(string $class): object {
-		$l10n = $this->createMock(originalClassName: IL10N::class);
+		$l10n = $this->createMock(type: IL10N::class);
 		$l10n->method('t')->willReturnCallback(
 			function (string $text, array|string $parameters = []): string {
 				$this->translated[] = $text;
 				return '['.$text.']';
 			}
 		);
-		$urls = $this->createMock(originalClassName: IURLGenerator::class);
+		$urls = $this->createMock(type: IURLGenerator::class);
 		$urls->method('imagePath')->willReturnCallback(
 			static fn (string $app, string $image): string => '/img/'.$app.'/'.$image
 		);
@@ -411,6 +411,6 @@ class NodePaletteLabelsDirectTest extends TestCase {
 			return $this->construct(reflection: $target, l10n: $l10n, urls: $urls);
 		}
 
-		return $this->createMock(originalClassName: $name);
+		return $this->createMock(type: $name);
 	}//end argumentFor()
 }//end class

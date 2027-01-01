@@ -7,6 +7,7 @@ declare(strict_types=1);
 
 namespace OCA\OpenRegister\Tests\Unit\Migration;
 
+use PHPUnit\Framework\Attributes\DataProvider;
 use JsonException;
 use OCA\OpenRegister\Migration\MigrationData;
 use OCP\DB\Types;
@@ -15,8 +16,6 @@ use PHPUnit\Framework\TestCase;
 /**
  * A migration's data file is decoded as it is written, read once per request, and refused when it is not JSON.
  * The migrations that keep their tables in such a file find them there in the shape they use.
- *
- * @covers \OCA\OpenRegister\Migration\MigrationData
  *
  * @spec exclude Refactoring helper without behaviour of its own (#19399).
  */
@@ -84,9 +83,8 @@ class MigrationDataTest extends TestCase {
 	 * @param list<string> $keys Its top-level keys, in order.
 	 *
 	 * @return void
-	 *
-	 * @dataProvider migrationFiles
 	 */
+	#[DataProvider('migrationFiles')]
 	public function testEachMigrationFileHoldsItsTables(string $name, array $keys): void {
 		$data = (new MigrationData())->read(file: dirname(__DIR__, 3) . '/lib/Migration/' . $name);
 

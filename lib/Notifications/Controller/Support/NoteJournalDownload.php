@@ -36,7 +36,7 @@ use OCP\AppFramework\Http\JSONResponse;
  * The journal sheet of an object's notes as a download: Markdown, or PDF
  * through the PDF export format, holding only the notes the caller may see.
  *
- * @spec openspec/changes/archive/2026-12-05-notes-leaf-rich-text-lock-export/specs/object-interactions/spec.md#requirement-an-objects-notes-export-as-a-journal-sheet
+ * @spec openspec/specs/object-interactions/spec.md#requirement-an-objects-notes-export-as-a-journal-sheet
  */
 final class NoteJournalDownload {
 	/**
@@ -71,7 +71,7 @@ final class NoteJournalDownload {
 	 *
 	 * @return DataDownloadResponse|JSONResponse The Markdown or PDF file, or the PDF refusal.
 	 *
-	 * @spec openspec/changes/archive/2026-12-05-notes-leaf-rich-text-lock-export/specs/object-interactions/spec.md#requirement-an-objects-notes-export-as-a-journal-sheet
+	 * @spec openspec/specs/object-interactions/spec.md#requirement-an-objects-notes-export-as-a-journal-sheet
 	 */
 	public function of(ObjectEntity $object, mixed $format): DataDownloadResponse|JSONResponse {
 		if ($format === 'pdf') {
@@ -100,7 +100,7 @@ final class NoteJournalDownload {
 	 *
 	 * @return DataDownloadResponse|JSONResponse The PDF file, or the refusal.
 	 *
-	 * @spec openspec/changes/archive/2026-12-05-notes-leaf-rich-text-lock-export/specs/object-interactions/spec.md#requirement-an-objects-notes-export-as-a-journal-sheet
+	 * @spec openspec/specs/object-interactions/spec.md#requirement-an-objects-notes-export-as-a-journal-sheet
 	 */
 	private function pdfJournal(ObjectEntity $object): DataDownloadResponse|JSONResponse {
 		$export = $this->services->export;

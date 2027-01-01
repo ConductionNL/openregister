@@ -1,7 +1,7 @@
 <?php
 
 /**
- * BaserowCells: select cells map their option id to the option's label.
+ * A Baserow cell becomes the value OpenRegister stores, per Baserow field type.
  *
  * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
  * SPDX-License-Identifier: EUPL-1.2
@@ -9,25 +9,118 @@
  * @category Test
  * @package  OCA\OpenRegister\Tests\Unit\Service\Import
  *
- * @author    Conduction Development Team <info@conduction.nl>
+ * @author    Conduction Development Team <dev@conduction.nl>
  * @copyright 2026 Conduction B.V.
  * @license   EUPL-1.2 https://joinup.ec.europa.eu/collection/eupl/eupl-text-eupl-12
  *
- * @link https://www.OpenRegister.app
+ * @link https://OpenRegister.app
  */
 
 declare(strict_types=1);
 
-// phpcs:disable CustomSniffs.Functions.NamedParameters.RequireNamedParameters -- PHPUnit assertion helpers use positional args.
-
 namespace OCA\OpenRegister\Tests\Unit\Service\Import;
 
+// phpcs:disable PEAR.Commenting.FunctionComment.Missing -- arrange/act/assert PHPUnit conventions.
+// phpcs:disable CustomSniffs.Functions.NamedParameters.RequireNamedParameters -- PHPUnit positional assertions.
+
 use OCA\OpenRegister\Service\Import\BaserowCells;
-use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 
-#[CoversClass(BaserowCells::class)]
+/**
+ * Covers BaserowCells::value() for every field type it maps.
+ *
+ * @spec exclude unit test of the Baserow cell mapping; no scenario of its own
+ */
 final class BaserowCellsTest extends TestCase {
+
+	/**
+	 * The mapper under test.
+	 *
+	 * @var BaserowCells
+	 */
+	private BaserowCells $cells;
+
+	protected function setUp(): void {
+		$this->cells = new BaserowCells();
+	}//end setUp()
+
+	public function testAnEmptyCellIsNullWhateverTheType(): void {
+		$this->assertNull($this->cells->value(null, ['type' => 'number']));
+		$this->assertNull($this->cells->value('', ['type' => 'link_row']));
+	}//end testAnEmptyCellIsNullWhateverTheType()
+
+	public function testATextCellKeepsItsValueAndTheTypeDefaultsToText(): void {
+		$this->assertSame('Amsterdam', $this->cells->value('Amsterdam', ['type' => 'text']));
+		$this->assertSame('Utrecht', $this->cells->value('Utrecht', []));
+	}//end testATextCellKeepsItsValueAndTheTypeDefaultsToText()
+
+	public function testALinkRowBecomesTheLinkedRowIdsAsStrings(): void {
+		$raw = [['id' => 7, 'value' => 'Row seven'], 12, ['value' => 'no id']];
+
+		$this->assertSame(['7', '12', ''], $this->cells->value($raw, ['type' => 'link_row']));
+	}//end testALinkRowBecomesTheLinkedRowIdsAsStrings()
+
+	public function testASingleSelectBecomesTheOptionLabel(): void {
+		$field = [
+			'type'           => 'single_select',
+			'select_options' => [['id' => 1, 'value' => 'Open'], ['id' => 2, 'value' => 'Closed']],
+		];
+
+		$this->assertSame('Closed', $this->cells->value(2, $field));
+		$this->assertSame('Open', $this->cells->value('1', $field));
+	}//end testASingleSelectBecomesTheOptionLabel()
+
+	public function testAnUnknownOptionKeepsItsId(): void {
+		$field = ['type' => 'single_select', 'select_options' => ['not an option', ['id' => 1, 'value' => 'Open']]];
+
+		$this->assertSame('99', $this->cells->value(99, $field));
+	}//end testAnUnknownOptionKeepsItsId()
+
+	public function testAMultipleSelectBecomesOneLabelPerOption(): void {
+		$field = [
+			'type'           => 'multiple_select',
+			'select_options' => [['id' => 1, 'value' => 'Red'], ['id' => 2, 'value' => 'Blue']],
+		];
+
+		$this->assertSame(['Blue', 'Red', '3'], $this->cells->value([2, 1, 3], $field));
+	}//end testAMultipleSelectBecomesOneLabelPerOption()
+
+	public function testANumberBecomesAnIntegerOrAFloatAndNonNumericTextStays(): void {
+		$field = ['type' => 'number'];
+
+		$this->assertSame(42, $this->cells->value('42', $field));
+		$this->assertSame(3.5, $this->cells->value('3.5', $field));
+		$this->assertSame('n/a', $this->cells->value('n/a', $field));
+	}//end testANumberBecomesAnIntegerOrAFloatAndNonNumericTextStays()
+
+	public function testARatingBecomesAnInteger(): void {
+		$this->assertSame(4, $this->cells->value('4', ['type' => 'rating']));
+	}//end testARatingBecomesAnInteger()
+
+	public function testAFileCellNamesEachFileByItsVisibleNameAndKeepsItsArchiveEntry(): void {
+		$raw = [
+			[
+				'name'         => 'abc123_report.pdf',
+				'visible_name' => 'report.pdf',
+				'size'         => 2048,
+				'mime_type'    => 'application/pdf',
+				'url'          => 'https://baserow.example/media/abc123_report.pdf',
+			],
+		];
+
+		$this->assertSame(
+			[
+				[
+					'name'  => 'report.pdf',
+					'size'  => 2048,
+					'mime'  => 'application/pdf',
+					'url'   => 'https://baserow.example/media/abc123_report.pdf',
+					'entry' => 'abc123_report.pdf',
+				],
+			],
+			$this->cells->value($raw, ['type' => 'file'])
+		);
+	}//end testAFileCellNamesEachFileByItsVisibleNameAndKeepsItsArchiveEntry()
 
 	/**
 	 * The serialised select field the tests read.
@@ -69,28 +162,6 @@ final class BaserowCellsTest extends TestCase {
 
 		return ['result' => $result, 'warnings' => $warnings];
 	}//end watchWarnings()
-
-	/**
-	 * A single select shows the label of its option.
-	 *
-	 * @return void
-	 */
-	public function testSingleSelectMapsTheOptionIdToItsLabel(): void {
-		$value = (new BaserowCells())->value(2, $this->selectField('single_select'));
-
-		$this->assertSame('Closed', $value);
-	}//end testSingleSelectMapsTheOptionIdToItsLabel()
-
-	/**
-	 * An id the field does not list stays as the id itself.
-	 *
-	 * @return void
-	 */
-	public function testUnknownOptionIdIsKeptAsString(): void {
-		$value = (new BaserowCells())->value(99, $this->selectField('single_select'));
-
-		$this->assertSame('99', $value);
-	}//end testUnknownOptionIdIsKeptAsString()
 
 	/**
 	 * A non-scalar option id maps to null without a PHP warning.

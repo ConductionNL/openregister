@@ -24,14 +24,9 @@ use PHPUnit\Framework\TestCase;
 use RuntimeException;
 
 #[CoversClass(WorkingCalendarStore::class)]
-#[UsesClass(RegisterSchemaSlugs::class)]
 #[UsesClass(ObjectEntity::class)]
 #[UsesClass(\OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindTarget::class)]
 #[UsesClass(ObjectSaveOptions::class)]
-#[UsesClass(\OCA\OpenRegister\Contract\ObjectFindTarget::class)]
-#[UsesClass(\OCA\OpenRegister\Contract\ObjectSaveOptions::class)]
-#[UsesClass(\OCA\OpenRegister\Contract\SaveActor::class)]
-#[UsesClass(\OCA\OpenRegister\Contract\SavePolicy::class)]
 class WorkingCalendarStoreTest extends TestCase {
 
 	private ObjectOperationsInterface&MockObject $objects;

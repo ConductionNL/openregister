@@ -22,13 +22,13 @@ namespace OCA\OpenRegister\Tests\Unit\Files\Db;
 use OCA\OpenRegister\Files\Db\NoteVersionMapper;
 use OCA\OpenRegister\Tests\Unit\Db\RecordsQueries;
 use OCP\DB\QueryBuilder\IQueryBuilder;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 
 /**
  * Golden query and summaries of NoteVersionMapper::summariesFor().
- *
- * @covers \OCA\OpenRegister\Files\Db\NoteVersionMapper
  */
+#[CoversClass(\OCA\OpenRegister\Files\Db\NoteVersionMapper::class)]
 final class NoteVersionMapperSummariesGoldenTest extends TestCase {
 	use RecordsQueries;
 

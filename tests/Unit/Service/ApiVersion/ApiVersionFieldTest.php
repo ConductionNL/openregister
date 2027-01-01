@@ -20,12 +20,11 @@ namespace OCA\OpenRegister\Tests\Unit\Service\ApiVersion;
 use InvalidArgumentException;
 use OCA\OpenRegister\Service\ApiVersion\ApiVersion;
 use OCA\OpenRegister\Service\ApiVersion\ApiVersionField;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 
-/**
- * @covers \OCA\OpenRegister\Service\ApiVersion\ApiVersionField
- */
+#[CoversClass(\OCA\OpenRegister\Service\ApiVersion\ApiVersionField::class)]
 class ApiVersionFieldTest extends TestCase {
 
 	public function testIdentifierIsTrimmed(): void {

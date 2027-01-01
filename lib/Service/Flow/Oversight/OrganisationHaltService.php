@@ -15,7 +15,7 @@
  *
  * @link https://OpenRegister.app
  *
- * @spec openspec/changes/organisation-capability-halt/specs/flow-engine/spec.md
+ * @spec openspec/specs/flow-engine/spec.md
  */
 
 declare(strict_types=1);
@@ -43,7 +43,7 @@ use Throwable;
  * hop; their history (who engaged and released what, when, why) is on the
  * audit trail.
  *
- * @spec openspec/changes/organisation-capability-halt/specs/flow-engine/spec.md
+ * @spec openspec/specs/flow-engine/spec.md
  */
 class OrganisationHaltService implements OrganisationHaltServiceInterface {
 
@@ -82,7 +82,7 @@ class OrganisationHaltService implements OrganisationHaltServiceInterface {
 	 *
 	 * @throws InvalidArgumentException Without an actor, organisation, app or reason, or when one is already engaged.
 	 *
-	 * @spec openspec/changes/organisation-capability-halt/specs/flow-engine/spec.md
+	 * @spec openspec/specs/flow-engine/spec.md
 	 */
 	#[\Override]
 	public function engage(HaltRequest $request): array {
@@ -131,7 +131,7 @@ class OrganisationHaltService implements OrganisationHaltServiceInterface {
 	 *
 	 * @throws InvalidArgumentException Without an actor.
 	 *
-	 * @spec openspec/changes/organisation-capability-halt/specs/flow-engine/spec.md
+	 * @spec openspec/specs/flow-engine/spec.md
 	 */
 	#[\Override]
 	public function release(string $id): bool {
@@ -196,7 +196,7 @@ class OrganisationHaltService implements OrganisationHaltServiceInterface {
 	 *
 	 * @return array<int, array<string, string>> The halts.
 	 *
-	 * @spec openspec/changes/organisation-capability-halt/specs/flow-engine/spec.md
+	 * @spec openspec/specs/flow-engine/spec.md
 	 */
 	#[\Override]
 	public function list(?string $organisation=null): array {
@@ -224,7 +224,7 @@ class OrganisationHaltService implements OrganisationHaltServiceInterface {
 	 *
 	 * @return bool True when the entry is a complete halt and the organisation matches.
 	 *
-	 * @spec openspec/changes/organisation-capability-halt/specs/flow-engine/spec.md
+	 * @spec openspec/specs/flow-engine/spec.md
 	 */
 	private function isListedHalt(mixed $halt, ?string $organisation): bool {
 		if (is_array($halt) === false || isset($halt['id'], $halt['organisation'], $halt['app'], $halt['nodeTypePrefix']) === false) {
@@ -241,7 +241,7 @@ class OrganisationHaltService implements OrganisationHaltServiceInterface {
 	 *
 	 * @return array<string, string>|null The halt, or null.
 	 *
-	 * @spec openspec/changes/organisation-capability-halt/specs/flow-engine/spec.md
+	 * @spec openspec/specs/flow-engine/spec.md
 	 */
 	public function haltFor(HaltLookup $lookup): ?array {
 		foreach ($this->list(organisation: $lookup->organisation) as $halt) {
@@ -261,7 +261,7 @@ class OrganisationHaltService implements OrganisationHaltServiceInterface {
 	 *
 	 * @return bool True when the halt applies.
 	 *
-	 * @spec openspec/changes/organisation-capability-halt/specs/flow-engine/spec.md
+	 * @spec openspec/specs/flow-engine/spec.md
 	 */
 	private function haltCovers(array $halt, HaltLookup $lookup): bool {
 		if ($halt['app'] !== $lookup->app) {
@@ -278,7 +278,7 @@ class OrganisationHaltService implements OrganisationHaltServiceInterface {
 	 *
 	 * @return array<int, array<string, string>> The halts.
 	 *
-	 * @spec openspec/changes/organisation-capability-halt/specs/flow-engine/spec.md
+	 * @spec openspec/specs/flow-engine/spec.md
 	 */
 	public function haltsMatching(string $nodeType): array {
 		return array_values(

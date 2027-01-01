@@ -27,6 +27,7 @@ use OCP\IUserSession;
 use OCP\Security\Ip\IAddress;
 use OCP\Security\Ip\IFactory;
 use OCP\Security\Ip\IRange;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 use RuntimeException;
 
@@ -35,10 +36,9 @@ use RuntimeException;
  * an allowed range; a wrong token, a foreign address, a non-admin and anything
  * unreadable are refused.
  *
- * @covers \OCA\OpenRegister\AppHost\Observability\MetricsAccessGuard
- *
  * @spec openspec/specs/production-observability/spec.md#requirement-prometheus-metrics-endpoint
  */
+#[CoversClass(\OCA\OpenRegister\AppHost\Observability\MetricsAccessGuard::class)]
 #[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\AppInfo\ClassAliasMap::class)]
 class MetricsAccessGuardTest extends TestCase {
 

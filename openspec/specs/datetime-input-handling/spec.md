@@ -197,11 +197,13 @@ When OpenRegister renders an object whose user-defined property is declared with
 - **AND** the object is rendered via the standard read path
 - **THEN** the rendered `publishedAt` SHALL be `null`
 - **AND** the response SHALL NOT contain the current date-time for that field
+- @e2e exclude a stored empty string comes from older or directly imported rows, which the API cannot set up on demand; asserted by phpunit:OCA\OpenRegister\Tests\Unit\Db\MagicMapper\MagicStatisticsHandlerTest::testEmptyStringDateTimePropertyRendersAsNull (the row's `published_at` '' converts to `publishedAt` null) and ::testWhitespaceOnlyDateTimePropertyRendersAsNull
 
 #### Scenario: Null stored date on read
 - **WHEN** an object has a user-defined property `birthDate` with `format: "date"` whose stored value is `null`
 - **AND** the object is rendered via the standard read path
 - **THEN** the rendered `birthDate` SHALL be `null`
+- @e2e exclude row conversion with no screen of its own; asserted by phpunit:OCA\OpenRegister\Tests\Unit\Db\MagicMapper\MagicStatisticsHandlerTest::testNullStoredDatePropertyRendersAsNull (a NULL `birth_date` converts to `birthDate` null, not today)
 
 ### Requirement: Metadata datetime fields SHALL not accept empty-string input as "now"
 
@@ -210,6 +212,7 @@ When writing an object, if the caller explicitly provides `""` or a whitespace-o
 #### Scenario: Absent created field (unchanged)
 - **WHEN** an object is written without a `created` field in the incoming data
 - **THEN** `created` SHALL be populated with the current date-time (existing behavior preserved)
+- @e2e exclude a stored column default with no screen of its own; asserted by phpunit:Db\MagicMapper\MagicBulkRowPreparerCreatedTest::testAnAbsentCreatedIsTheCurrentDateTime (the row's `_created` is now when the object carries no `created`) and ::testAGivenCreatedIsKept (a given one is kept); the single-object save stamps `created` on every new object in SaveObject::prepareNewObject()
 
 #### Scenario: Empty-string expires field
 @e2e exclude the object form has no expires field; only an API write can send expires as an empty string

@@ -30,11 +30,11 @@ use OCA\OpenRegister\Db\FederatedShare;
  */
 final class FederatedSharePage {
 	/**
-	 * What a share reaches; it sets the serve context on the shared object service.
+	 * A share's scope config; it sets the serve context on the shared object service.
 	 *
-	 * @var FederatedShareReach
+	 * @var FederatedShareScope
 	 */
-	private readonly FederatedShareReach $reach;
+	private readonly FederatedShareScope $scope;
 
 	/**
 	 * Constructor.
@@ -44,7 +44,7 @@ final class FederatedSharePage {
 	 * @return void
 	 */
 	public function __construct(private readonly FederationControllerServices $services) {
-		$this->reach = new FederatedShareReach(services: $services);
+		$this->scope = new FederatedShareScope(services: $services);
 	}//end __construct()
 
 	/**
@@ -61,7 +61,7 @@ final class FederatedSharePage {
 	 * @spec openspec/specs/federation-scope-enforcement/spec.md
 	 */
 	public function served(FederatedShare $share, array $page): array {
-		$this->reach->setServeContext(share: $share);
+		$this->scope->setServeContext(share: $share);
 		return $this->services->objectService->findAll(
 			config: $this->pageConfig(share: $share, page: $page),
 			_rbac: false,
@@ -79,7 +79,7 @@ final class FederatedSharePage {
 	 * @return array<string, mixed> The config for ObjectService::findAll().
 	 */
 	private function pageConfig(FederatedShare $share, array $page): array {
-		$config           = $this->reach->scopeConfig(share: $share);
+		$config           = $this->scope->scopeConfig(share: $share);
 		$config['limit']  = $page['limit'];
 		$config['offset'] = $page['offset'];
 		$search           = $page['search'];

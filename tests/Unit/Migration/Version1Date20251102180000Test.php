@@ -19,8 +19,6 @@ use RuntimeException;
 /**
  * The move of an organisation's `roles` into a new `groups` column.
  *
- * @covers \OCA\OpenRegister\Migration\Version1Date20251102180000
- *
  * @spec openspec/changes/unit-test-coverage/tasks.md
  */
 class Version1Date20251102180000Test extends TestCase {

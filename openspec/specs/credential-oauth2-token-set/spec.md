@@ -14,6 +14,7 @@ A credential in any status MAY be returned to `active` by a successful re-author
 
 - **WHEN** a credential with two entries in `allowedApps` is re-authorised
 - **THEN** both entries survive and the credential is `active`
+- @e2e exclude broker-internal, no screen of its own; asserted by phpunit:OCA\OpenRegister\Tests\Unit\Service\Credential\OAuth2ReauthorisationTest::testReauthorisingKeepsTheCredentialIdAndMintsNothingNew and phpunit:OCA\OpenRegister\Tests\Unit\Service\Credential\OAuth2RefreshServiceGoldenTest::testARepairWriteKeepsBothGrantsAndTheOwnerAndIsActive
 
 #### Scenario: Re-authorisation cannot re-point a credential
 
@@ -59,6 +60,7 @@ The secret for an `oauth2-token-set` credential SHALL be a single serialised doc
 - **WHEN** the stored secret for an `oauth2-token-set` credential cannot be decoded into a token set
 - **THEN** the broker denies the call
 - **AND** the denial message names the decode failure without quoting any part of the stored value
+- @e2e exclude broker-internal, no screen of its own; asserted by phpunit:OCA\OpenRegister\Tests\Unit\Service\Credential\OAuth2RefreshServiceGoldenTest::testAnUnusableStoredSetIsRefused
 
 ### Requirement: Non-secret connection metadata lives on the credential object
 
@@ -76,6 +78,7 @@ The `brokeredcredential` schema SHALL carry `kind`, `status`, `scopes`, `account
 - **WHEN** a tenant supplies its own OAuth2 client for a provider
 - **THEN** the client identifier is stored on the object as `clientId`
 - **AND** the client secret is stored as a separate brokered credential whose UUID is recorded in `clientCredentialRef`
+- @e2e exclude broker-internal, no screen of its own; asserted by phpunit:OCA\OpenRegister\Tests\Unit\Service\Credential\OAuth2ConnectServiceGoldenTest::testAFirstConnectPostsTheExactTokenRequestAndMintsTheCredential and phpunit:OCA\OpenRegister\Tests\Unit\Service\Credential\OAuth2InstanceClientTest::testTheIssuedClientSecretBecomesItsOwnBrokeredCredential
 
 ### Requirement: A per-account host is pinned at mint and immutable afterwards
 
@@ -210,3 +213,4 @@ A token set for a person's own account SHALL be minted with `personal` scope. A 
 - **WHEN** an organisation-scoped token set is refreshed
 - **THEN** the rotated set is written under the same reserved system identity the original used
 - **AND** it is never rewritten under the refreshing user
+- @e2e exclude broker-internal, no screen of its own; asserted by phpunit:OCA\OpenRegister\Tests\Unit\Service\Credential\OAuth2RefreshServiceGoldenTest::testARotationByAMemberIsWrittenUnderTheOrganisationScope and phpunit:OCA\OpenRegister\Tests\Unit\Service\Credential\NextcloudVaultCredentialStoreTest::testOrganisationScopePutStoresUnderSystemIdentity

@@ -26,11 +26,10 @@ declare(strict_types=1);
 namespace OCA\OpenRegister\Tests\Unit\Db;
 
 use OCA\OpenRegister\Db\RegisterMapperHelper;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 
-/**
- * @covers \OCA\OpenRegister\Db\RegisterMapperHelper
- */
+#[CoversClass(\OCA\OpenRegister\Db\RegisterMapperHelper::class)]
 class RegisterMapperHelperGoldenTest extends TestCase {
 
 	private const BUMPS = [

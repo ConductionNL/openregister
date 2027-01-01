@@ -39,32 +39,34 @@ use OCA\OpenRegister\Service\Rules\RuleRunRecorderInterface;
 use OCA\OpenRegister\Service\Rules\RuleRunSubject;
 use OCA\OpenRegister\Service\Rules\RuleTrace;
 use OCA\OpenRegister\Service\Rules\RuleVocabulary;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 
 /**
  * A transition's condition is judged on the object's data, and its verdict is
  * recorded in the rule run log when it fires and when it refuses.
  *
- * @covers \OCA\OpenRegister\Listener\LifecycleConditionCheck
- * @uses \OCA\OpenRegister\Db\ObjectEntity
- * @uses \OCA\OpenRegister\Db\Schema
- * @uses \OCA\OpenRegister\Event\AbstractPreWriteObjectEvent
- * @uses \OCA\OpenRegister\Event\ObjectUpdatingEvent
- * @uses \OCA\OpenRegister\Listener\LifecycleAttempt
- * @uses \OCA\OpenRegister\Listener\LifecycleDeclaration
- * @uses \OCA\OpenRegister\Listener\LifecycleEdit
- * @uses \OCA\OpenRegister\Listener\Support\LifecycleTransitionChecks
- * @uses \OCA\OpenRegister\Service\Lifecycle\LifecycleWrite
- * @uses \OCA\OpenRegister\Service\Lifecycle\TransitionAttempt
- * @uses \OCA\OpenRegister\Service\Lifecycle\TransitionMove
- * @uses \OCA\OpenRegister\Service\Rules\ConditionJudgement
- * @uses \OCA\OpenRegister\Service\Rules\NamedConditionScope
- * @uses \OCA\OpenRegister\Service\Rules\RuleDescriptor
- * @uses \OCA\OpenRegister\Service\Rules\RuleRunSubject
- * @uses \OCA\OpenRegister\Service\Rules\RuleTrace
  *
  * @spec openspec/specs/object-lifecycle/spec.md
  */
+#[CoversClass(\OCA\OpenRegister\Listener\LifecycleConditionCheck::class)]
+#[UsesClass(\OCA\OpenRegister\Db\ObjectEntity::class)]
+#[UsesClass(\OCA\OpenRegister\Db\Schema::class)]
+#[UsesClass(\OCA\OpenRegister\Event\AbstractPreWriteObjectEvent::class)]
+#[UsesClass(\OCA\OpenRegister\Event\ObjectUpdatingEvent::class)]
+#[UsesClass(\OCA\OpenRegister\Listener\LifecycleAttempt::class)]
+#[UsesClass(\OCA\OpenRegister\Listener\LifecycleDeclaration::class)]
+#[UsesClass(\OCA\OpenRegister\Listener\LifecycleEdit::class)]
+#[UsesClass(\OCA\OpenRegister\Listener\Support\LifecycleTransitionChecks::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Lifecycle\LifecycleWrite::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Lifecycle\TransitionAttempt::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Lifecycle\TransitionMove::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Rules\ConditionJudgement::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Rules\NamedConditionScope::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Rules\RuleDescriptor::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Rules\RuleRunSubject::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Rules\RuleTrace::class)]
 class LifecycleConditionCheckTest extends TestCase {
 
 	private const CONDITION = ['==' => [['var' => 'motivering'], 'ja']];

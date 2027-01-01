@@ -25,6 +25,8 @@ use OCA\OpenRegister\Db\SchemaMapperInterface;
 use OCA\OpenRegister\Service\Deferral\DeferredEntryObjectResolverInterface;
 use OCA\OpenRegister\Service\Lifecycle\AutoTransitionDecider;
 use OCA\OpenRegister\Service\Lifecycle\AutoTransitionSelector;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Container\ContainerInterface;
 use Psr\Log\LoggerInterface;
@@ -32,11 +34,10 @@ use RuntimeException;
 
 /**
  * The two read failures before any transition is selected.
- *
- * @covers \OCA\OpenRegister\Service\Lifecycle\AutoTransitionDecider
- * @uses \OCA\OpenRegister\Db\ObjectEntity
- * @uses \OCA\OpenRegister\Service\Lifecycle\SchemaReading
  */
+#[CoversClass(\OCA\OpenRegister\Service\Lifecycle\AutoTransitionDecider::class)]
+#[UsesClass(\OCA\OpenRegister\Db\ObjectEntity::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Lifecycle\SchemaReading::class)]
 class AutoTransitionDeciderFailureTest extends TestCase {
 
 	/**

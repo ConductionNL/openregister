@@ -27,13 +27,13 @@ namespace OCA\OpenRegister\Tests\Unit\Controller\Support;
 
 use OCA\OpenRegister\Controller\Support\RequestIntParam;
 use OCP\IRequest;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 
 /**
  * An optional integer request parameter.
- *
- * @covers \OCA\OpenRegister\Controller\Support\RequestIntParam
  */
+#[CoversClass(\OCA\OpenRegister\Controller\Support\RequestIntParam::class)]
 class RequestIntParamTest extends TestCase {
 	private function reader(array $params): RequestIntParam {
 		$request = $this->createMock(IRequest::class);

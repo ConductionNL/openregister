@@ -39,13 +39,13 @@ final class WebhookDispatchServices {
 	 * @param IJobList                               $jobList             Background job list for async delivery
 	 * @param CloudEventFormatterInterface|null      $cloudEventFormatter CloudEvent formatter (optional)
 	 * @param WebhookInterceptionCacheInterface|null $interceptionCache   Interception-flag cache (optional)
-	 * @param OwnedWebhookView|null                  $ownedView           What an owned webhook may deliver; without it an owned webhook delivers nothing
+	 * @param WebhookDeliveryGuards|null             $guards              The owned-webhook view and the app withhold (optional)
 	 */
 	public function __construct(
 		public readonly IJobList $jobList,
 		public readonly ?CloudEventFormatterInterface $cloudEventFormatter = null,
 		public readonly ?WebhookInterceptionCacheInterface $interceptionCache = null,
-		public readonly ?OwnedWebhookView $ownedView = null,
+		public readonly ?WebhookDeliveryGuards $guards = null,
 	) {
 	}//end __construct()
 }//end class

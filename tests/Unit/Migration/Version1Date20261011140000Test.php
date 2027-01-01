@@ -19,8 +19,6 @@ use PHPUnit\Framework\TestCase;
  * The decision table is created once, and an entity relation gains the column
  * that links it to its current decision.
  *
- * @covers \OCA\OpenRegister\Migration\Version1Date20261011140000
- *
  * @spec openspec/specs/decisions/spec.md#requirement-a-decision-is-its-own-object-req-dec-001
  */
 class Version1Date20261011140000Test extends TestCase {

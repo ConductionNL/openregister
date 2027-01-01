@@ -23,7 +23,7 @@
  *
  * @link https://OpenRegister.app
  *
- * @spec openspec/changes/add-archival-annotation-support/tasks.md#task-3-1
+ * @spec openspec/specs/archival-annotation-vocabulary/spec.md
  */
 
 declare(strict_types=1);
@@ -53,7 +53,7 @@ use Throwable;
  * @category Exception
  * @package  OCA\OpenRegister\Exception
  *
- * @spec openspec/changes/add-archival-annotation-support/tasks.md#task-3
+ * @spec openspec/specs/archival-annotation-vocabulary/spec.md
  */
 class ArchivalImmutableException extends \Exception {
 
@@ -95,7 +95,7 @@ class ArchivalImmutableException extends \Exception {
 	 *
 	 * @return string The schema slug, UUID, or ID.
 	 *
-	 * @spec openspec/changes/add-archival-annotation-support/tasks.md#task-3
+	 * @spec openspec/specs/archival-annotation-vocabulary/spec.md
 	 */
 	public function getSchemaIdentifier(): string {
 		return $this->schemaIdentifier;
@@ -106,7 +106,7 @@ class ArchivalImmutableException extends \Exception {
 	 *
 	 * @return array{error: string, message: string, schema: string, operation: string, hint: string}
 	 *
-	 * @spec openspec/changes/add-archival-annotation-support/tasks.md#task-3
+	 * @spec openspec/specs/archival-annotation-vocabulary/spec.md
 	 */
 	public function toResponseBody(): array {
 		return [

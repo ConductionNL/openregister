@@ -26,7 +26,7 @@ namespace OCA\OpenRegister\Service\Gdpr;
  * The read log and data subject discovery both ask which field names the data
  * subject; reading the dialect in one place keeps them from disagreeing.
  *
- * @spec openspec/changes/dsar-finds-records-by-declared-subject-id/specs/gdpr-data-subject-rights/spec.md
+ * @spec openspec/specs/gdpr-data-subject-rights/spec.md
  */
 final class ProcessingAnnotationReader {
 
@@ -52,7 +52,7 @@ final class ProcessingAnnotationReader {
 	 * @return array{logReads: bool, attribution: array<array-key, mixed>, subjectIdFields: array<array-key, mixed>}|null
 	 *         The annotation, or null when there is none.
 	 *
-	 * @spec openspec/changes/dsar-finds-records-by-declared-subject-id/specs/gdpr-data-subject-rights/spec.md
+	 * @spec openspec/specs/gdpr-data-subject-rights/spec.md
 	 */
 	public function read(mixed $config): ?array {
 		if (is_array($config) === false) {
@@ -82,7 +82,7 @@ final class ProcessingAnnotationReader {
 	 *
 	 * @return array<string, string> The field per id type.
 	 *
-	 * @spec openspec/changes/dsar-finds-records-by-declared-subject-id/specs/gdpr-data-subject-rights/spec.md
+	 * @spec openspec/specs/gdpr-data-subject-rights/spec.md
 	 */
 	public function subjectIdFields(mixed $config, ?string $type = null): array {
 		$fields = array_filter(
@@ -105,7 +105,7 @@ final class ProcessingAnnotationReader {
 	 *
 	 * @return bool True for a non-empty string.
 	 *
-	 * @spec openspec/changes/dsar-finds-records-by-declared-subject-id/specs/gdpr-data-subject-rights/spec.md
+	 * @spec openspec/specs/gdpr-data-subject-rights/spec.md
 	 */
 	private function isFilled(mixed $value): bool {
 		return is_string($value) === true && $value !== '';
@@ -118,7 +118,7 @@ final class ProcessingAnnotationReader {
 	 *
 	 * @return array{logReads: false, attribution: array{default: string}, subjectIdFields: array{}}|null
 	 *
-	 * @spec openspec/changes/dsar-finds-records-by-declared-subject-id/specs/gdpr-data-subject-rights/spec.md#requirement-discovery-also-finds-records-through-schema-declared-subject-id-fields
+	 * @spec openspec/specs/gdpr-data-subject-rights/spec.md#requirement-discovery-also-finds-records-through-schema-declared-subject-id-fields
 	 */
 	private static function legacyAnnotation(mixed $legacy): ?array {
 		if (is_string($legacy) === false || $legacy === '') {
@@ -139,7 +139,7 @@ final class ProcessingAnnotationReader {
 	 *
 	 * @return array<array-key, mixed>
 	 *
-	 * @spec openspec/changes/dsar-finds-records-by-declared-subject-id/specs/gdpr-data-subject-rights/spec.md#requirement-discovery-also-finds-records-through-schema-declared-subject-id-fields
+	 * @spec openspec/specs/gdpr-data-subject-rights/spec.md#requirement-discovery-also-finds-records-through-schema-declared-subject-id-fields
 	 */
 	private static function asArray(mixed $value): array {
 		if (is_array($value) === true) {

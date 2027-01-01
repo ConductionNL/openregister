@@ -60,6 +60,13 @@ final class PlanComposer {
 	private readonly PlanClauses $clauses;
 
 	/**
+	 * Renders a Group layer's select list and GROUP BY.
+	 *
+	 * @var PlanGroupClauses
+	 */
+	private readonly PlanGroupClauses $groups;
+
+	/**
 	 * Compiles the node under the wrapping nodes.
 	 *
 	 * @var PlanSources
@@ -75,6 +82,7 @@ final class PlanComposer {
 	public function __construct(Closure $compileScan, ScanTable $dialect) {
 		$this->filters = new PlanFilterCompiler(dialect: $dialect);
 		$this->clauses = new PlanClauses(dialect: $dialect);
+		$this->groups  = new PlanGroupClauses(clauses: $this->clauses, dialect: $dialect);
 		$this->sources = new PlanSources(
 			compileScan: $compileScan,
 			compose: fn (PlanNode $plan): ?CompiledScan => $this->compose(plan: $plan),
@@ -103,8 +111,9 @@ final class PlanComposer {
 		}
 
 		$where  = $this->filters->where(filter: $layers->filter);
-		$select = 'SELECT '.self::distinct(distinct: $layers->distinct).$this->clauses->columns(project: $layers->project).' FROM ';
-		$sql    = $select.$source->sql.$where->sql.$this->clauses->orderBy(sort: $layers->sort).$this->clauses->limit(slice: $layers->slice);
+		$select = 'SELECT '.self::distinct(distinct: $layers->distinct).$this->groups->selectList(layers: $layers).' FROM ';
+		$sql    = $select.$source->sql.$where->sql.$this->groups->groupBy(layers: $layers);
+		$sql   .= $this->clauses->orderBy(sort: $layers->sort).$this->clauses->limit(slice: $layers->slice);
 
 		return new CompiledScan(sql: $sql, bindings: array_merge($source->bindings, $where->bindings));
 	}//end compose()

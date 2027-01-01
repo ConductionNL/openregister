@@ -64,7 +64,7 @@ final class ObservabilityWiring {
 		(new ObservabilityProviderWiring())->register(context: $context, appId: $appId);
 
 		// The object mapper (Core) times its queries through the Kernel contract.
-		(new DirectServiceAliases())->alias(context: $context, alias: QueryTimerInterface::class, target: DatabaseQueryTimer::class);
+		(new DirectServiceAliases())->aliasAll(context: $context, bindings: [QueryTimerInterface::class => DatabaseQueryTimer::class]);
 		$engine->registerEngine(context: $context);
 
 		(new ObservabilityControllerWiring())->register(context: $context, appId: $appId);

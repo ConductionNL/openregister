@@ -220,7 +220,7 @@ final class ApprovalPositionFormTest extends TestCase {
 	private function provision(TaskSequenceService $service, Schema $schema): void {
 		$template = (new ApprovalChainAnnotationInstaller(logger: new NullLogger()))->compile(schema: $schema, chainKey: 'budget');
 		self::assertIsArray($template);
-		$service->provision(chain: $service->chain(template: $template), anchor: $service->anchorOf(objectUuid: 'obj-1', requesterId: 'jan', registerId: 3));
+		$service->provision(chain: $service->chain(template: $template), anchor: $service->anchorOf(objectUuid: 'obj-1', requesterId: 'jan')->inRegister(registerId: 3));
 	}//end provision()
 
 	public function testTheDeclaredSpellingBecomesTheTaskFormRecord(): void {

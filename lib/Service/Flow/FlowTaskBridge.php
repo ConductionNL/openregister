@@ -115,6 +115,7 @@ class FlowTaskBridge implements FlowTaskBridgeInterface, FlowTaskNodeBridgeInter
 	 *
 	 * @spec openspec/specs/flow-user-task-node/spec.md#requirement-a-user-task-step-creates-exactly-one-task-and-suspends-the-run
 	 */
+	#[\Override]
 	public function createTask(array $data, string $runUuid, string $nodeId, ?string $actor): Task {
 		return $this->create(request: new FlowTaskRequest(data: $data, runUuid: $runUuid, nodeId: $nodeId, actor: $actor));
 	}//end createTask()
@@ -203,6 +204,7 @@ class FlowTaskBridge implements FlowTaskBridgeInterface, FlowTaskNodeBridgeInter
 	 *
 	 * @spec openspec/specs/flow-portal-task/spec.md#requirement-the-matched-party-comes-from-the-case-and-is-frozen-at-creation
 	 */
+	#[\Override]
 	public function record(TaskAuditEntry $entry): void {
 		$this->tasks->record(entry: $entry);
 	}//end record()
@@ -229,6 +231,7 @@ class FlowTaskBridge implements FlowTaskBridgeInterface, FlowTaskNodeBridgeInter
 	 *
 	 * @spec openspec/specs/flow-heartbeat-recovery/spec.md#requirement-a-heartbeat-recovered-delivery-is-recorded-on-the-tasks-audit
 	 */
+	#[\Override]
 	public function recordHeartbeatRecovery(Task $task): void {
 		try {
 			$this->tasks->record(entry: self::heartbeatRecoveryEntry(task: $task));
@@ -294,6 +297,7 @@ class FlowTaskBridge implements FlowTaskBridgeInterface, FlowTaskNodeBridgeInter
 	 *
 	 * @spec openspec/specs/flow-user-task-node/spec.md#requirement-the-run-continues-on-task-terminality-never-on-a-nudge
 	 */
+	#[\Override]
 	public function taskOrNull(string $uuid): ?Task {
 		try {
 			return $this->tasks->get(uuid: $uuid);
@@ -601,7 +605,7 @@ class FlowTaskBridge implements FlowTaskBridgeInterface, FlowTaskNodeBridgeInter
 	 * @return FlowRun|null The run.
 	 *
 	 * @spec openspec/specs/flow-user-task-node/spec.md#requirement-a-user-task-step-creates-exactly-one-task-and-suspends-the-run
-	 * @spec openspec/changes/archive/2026-12-05-tasks-progress-report/tasks.md#task-4.2
+	 * @spec openspec/specs/flow-progress-report/spec.md
 	 */
 	private function runOf(string $runUuid): ?FlowRun {
 		try {

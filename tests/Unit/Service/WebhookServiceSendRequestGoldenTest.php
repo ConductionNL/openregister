@@ -25,34 +25,36 @@ use OCA\OpenRegister\Service\WebhookDispatchServices;
 use OCA\OpenRegister\Service\WebhookService;
 use OCA\OpenRegister\Service\WebhookStores;
 use OCP\BackgroundJob\IJobList;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
-use ReflectionMethod;
 use Throwable;
 
 /**
- * Golden test for WebhookService::sendRequest().
+ * Golden test for a webhook delivery's request (WebhookRequestSender::send(), as WebhookService builds it).
  *
  * Records the method, URI and options handed to the HTTP client (the redirect
  * guard is exercised on a public and a private target), and the result, per case,
  * in fixtures/webhook-send-request-golden.json. Set UPDATE_GOLDEN=1 to rewrite it.
- *
- * @covers \OCA\OpenRegister\Service\WebhookService
- * @covers \OCA\OpenRegister\Service\WebhookRequestOptions
- * @uses   \OCA\OpenRegister\Db\Webhook
- * @uses   \OCA\OpenRegister\Service\Security\OutboundAddressGuard
- * @uses   \OCA\OpenRegister\Service\Security\SafeFetchUrl
- * @uses   \OCA\OpenRegister\Service\WebhookDeliveryRecorder
- * @uses \OCA\OpenRegister\Service\WebhookDelivery
- * @uses \OCA\OpenRegister\Service\WebhookDispatchServices
- * @uses \OCA\OpenRegister\Service\WebhookEvent
- * @uses \OCA\OpenRegister\Service\WebhookStores
- * @uses \OCA\OpenRegister\Service\Http\OutboundUrlGuard
- * @uses   \OCA\OpenRegister\Db\Support\SecretAtRest
- * @uses \OCA\OpenRegister\Db\Support\SealedSecret
- * @uses \OCA\OpenRegister\Kernel\Contracts\ListQuery
  */
+#[CoversClass(\OCA\OpenRegister\Service\WebhookService::class)]
+#[CoversClass(\OCA\OpenRegister\Service\WebhookRequestOptions::class)]
+#[UsesClass(\OCA\OpenRegister\Db\Webhook::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Security\OutboundAddressGuard::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Security\SafeFetchUrl::class)]
+#[UsesClass(\OCA\OpenRegister\Service\WebhookDeliveryRecorder::class)]
+#[UsesClass(\OCA\OpenRegister\Service\WebhookDelivery::class)]
+#[UsesClass(\OCA\OpenRegister\Service\WebhookDispatchServices::class)]
+#[UsesClass(\OCA\OpenRegister\Service\WebhookEvent::class)]
+#[UsesClass(\OCA\OpenRegister\Service\WebhookStores::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Http\OutboundUrlGuard::class)]
+#[UsesClass(\OCA\OpenRegister\Db\Support\SecretAtRest::class)]
+#[UsesClass(\OCA\OpenRegister\Db\Support\SealedSecret::class)]
+#[UsesClass(\OCA\OpenRegister\Kernel\Contracts\ListQuery::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Service\Webhook\WebhookRequestSender::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Service\Webhook\WebhookResponseBodyPreview::class)]
 class WebhookServiceSendRequestGoldenTest extends TestCase {
 
 	public static function cases(): array {
@@ -131,7 +133,7 @@ class WebhookServiceSendRequestGoldenTest extends TestCase {
 		}
 
 		try {
-			$result = (new ReflectionMethod(WebhookService::class, 'sendRequest'))->invoke($service, new \OCA\OpenRegister\Service\WebhookDelivery(webhook: $webhook, event: new \OCA\OpenRegister\Service\WebhookEvent(name: 'Golden\\Event', payload: []), timeoutCapSeconds: $case['cap'] ?? null), ['kind' => 'thing', 'id' => 5]);
+			$result = WebhookServiceTest::sendThroughSender(service: $service, delivery: new \OCA\OpenRegister\Service\WebhookDelivery(webhook: $webhook, event: new \OCA\OpenRegister\Service\WebhookEvent(name: 'Golden\\Event', payload: []), timeoutCapSeconds: $case['cap'] ?? null), payload: ['kind' => 'thing', 'id' => 5]);
 			$actual = ['result' => $result, 'sent' => $seen];
 		} catch (Throwable $e) {
 			$actual = ['error' => [get_class($e), $e->getMessage()], 'sent' => $seen];

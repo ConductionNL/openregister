@@ -23,12 +23,10 @@
                         "type": "string"
                     },
                     "p_notype": {
-                        "title": "p_notype",
-                        "type": "string"
+                        "title": "p_notype"
                     },
                     "p_null": {
-                        "title": "p_null",
-                        "type": "string"
+                        "title": "p_null"
                     },
                     "0": {
                         "type": "integer",

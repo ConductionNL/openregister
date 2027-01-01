@@ -23,11 +23,10 @@ namespace OCA\OpenRegister\Tests\Unit\Service;
 
 use Error;
 use OCA\OpenRegister\Service\CalendarObjectRef;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 
-/**
- * @covers \OCA\OpenRegister\Service\CalendarObjectRef
- */
+#[CoversClass(\OCA\OpenRegister\Service\CalendarObjectRef::class)]
 class CalendarObjectRefTest extends TestCase
 {
     public function testTheAddressIsFixedOnceMade(): void

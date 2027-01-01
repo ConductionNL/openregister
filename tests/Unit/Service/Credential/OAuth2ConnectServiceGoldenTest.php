@@ -142,6 +142,11 @@ class OAuth2ConnectServiceGoldenTest extends TestCase {
 		}
 	}
 
+	/**
+	 * The tenant's client id lands on the object and its secret only as a reference to a separate credential.
+	 *
+	 * @spec openspec/specs/credential-oauth2-token-set/spec.md#scenario-a-client-secret-is-referenced-never-stored
+	 */
 	public function testAFirstConnectPostsTheExactTokenRequestAndMintsTheCredential(): void {
 		$id = $this->service(provider: $this->mastodon())->complete(claims: [
 				'p' => 'mastodon', 'u' => 'alice', 'h' => 'https://mastodon.example', 's' => 'organisation', 'o' => 'org-1',

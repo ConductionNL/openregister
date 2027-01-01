@@ -30,12 +30,12 @@ use OCA\OpenRegister\Files\Db\ChunkRelationCarryOver;
 use OCP\DB\QueryBuilder\IExpressionBuilder;
 use OCP\DB\QueryBuilder\IQueryBuilder;
 use OCP\IDBConnection;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 
-/**
- * @covers \OCA\OpenRegister\Files\Db\ChunkRelationCarryOver
- * @uses \OCA\OpenRegister\Files\Db\Chunk
- */
+#[CoversClass(\OCA\OpenRegister\Files\Db\ChunkRelationCarryOver::class)]
+#[UsesClass(\OCA\OpenRegister\Files\Db\Chunk::class)]
 final class ChunkRelationCarryOverMatchingTest extends TestCase {
 
 	/**

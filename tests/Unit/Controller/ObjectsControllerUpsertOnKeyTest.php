@@ -50,7 +50,7 @@ use OCA\OpenRegister\Kernel\Contracts\Value\ObjectSaveOptions;
  * The controller, the UpsertOnKeyHandler, the UniqueConstraintEvaluator and
  * the MatchResolver are real; the object store and the lock provider are doubles.
  *
- * @spec openspec/changes/api-upsert-on-a-declared-key/specs/objects-crud/spec.md
+ * @spec openspec/specs/objects-crud/spec.md
  */
 class ObjectsControllerUpsertOnKeyTest extends TestCase {
 

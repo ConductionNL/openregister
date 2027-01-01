@@ -88,7 +88,7 @@ use OCA\OpenRegister\Service\Notification\ReferencedAddressNotifierInterface;
  * (recipient resolve, locale, history record, idempotency) requires its own method per the
  * single-responsibility principle.
  *
- * @spec openspec/changes/openregister-system-notifications/tasks.md#task-2
+ * @spec openspec/specs/notificatie-engine/spec.md
  */
 class AnnotationNotificationDispatcher implements NotificationRuleDispatcherInterface {
 
@@ -362,7 +362,7 @@ class AnnotationNotificationDispatcher implements NotificationRuleDispatcherInte
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/openregister-system-notifications/tasks.md#task-2
+	 * @spec openspec/specs/notificatie-engine/spec.md
 	 */
 	#[\Override]
 	public function dispatchWithSchema(ObjectEntity $object, string $trigger, array $context, Schema $schema): void {
@@ -381,7 +381,7 @@ class AnnotationNotificationDispatcher implements NotificationRuleDispatcherInte
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/openregister-system-notifications/tasks.md#task-2
+	 * @spec openspec/specs/notificatie-engine/spec.md
 	 */
 	private function fireRules(NotificationEvent $event, Schema $schema): void {
 		$notifications = $this->getAnnotation(schema: $schema);
@@ -547,7 +547,7 @@ class AnnotationNotificationDispatcher implements NotificationRuleDispatcherInte
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/openregister-system-notifications/tasks.md#task-2
+	 * @spec openspec/specs/notificatie-engine/spec.md
 	 * @spec openspec/specs/notificatie-engine/spec.md#requirement-the-record-reaches-a-person-not-only-a-log-req-rrn-03
 	 * @spec openspec/specs/notificatie-engine/spec.md#requirement-one-rule-reaches-a-person-and-an-integration-recorded-once-req-nrg-004
 	 */
@@ -675,7 +675,7 @@ class AnnotationNotificationDispatcher implements NotificationRuleDispatcherInte
 			return;
 		}
 
-		$firing->recipients = $readable->filter(uids: $uids, object: $firing->object, schema: $firing->schema);
+		$firing->recipients = $readable->filter(uids: $uids, target: new ReadTarget(object: $firing->object, schema: $firing->schema));
 	}//end narrowToNoteReaders()
 
 	/**
@@ -694,7 +694,7 @@ class AnnotationNotificationDispatcher implements NotificationRuleDispatcherInte
 	 *
 	 * @return array<string, string> Property name to its `type`, when it declares one as a string.
 	 *
-	 * @spec openspec/changes/archive/2026-12-09-notification-created-filter-type-aware-comparison/tasks.md#task-2.1
+	 * @spec openspec/specs/notificatie-engine/spec.md
 	 */
 	private static function propertyTypes(Schema $schema): array {
 		return (new FilterValueComparison())->declaredTypes(properties: (array)$schema->getProperties());
@@ -1029,26 +1029,47 @@ class AnnotationNotificationDispatcher implements NotificationRuleDispatcherInte
 	 * @param RecipientDelivery $delivery The recipient; receives the channels kept.
 	 *
 	 * @return bool False when the recipient switched the rule off.
-	 *
-	 * @SuppressWarnings(PHPMD.StaticAccess) NotificationPreferenceService is a stateless helper over its arguments; there is nothing to
-	 * inject.
 	 */
 	private function applyPreference(RuleFiring $firing, RecipientDelivery $delivery): bool {
-		$delivery->channels = $firing->channels;
+		// SMS costs money and reaches a phone, so it is opt-in: a recipient with no stored choice does not get it.
+		$delivery->channels = array_values(array_diff($firing->channels, ['sms']));
 		$pref = $this->storedPreference(firing: $firing, uid: $delivery->uid);
 		if ($pref['enabled'] === false) {
 			return false;
 		}
 
 		if ($pref['channels'] !== null) {
-			$delivery->channels = array_values(
-				array_intersect(NotificationPreferenceService::availableChannelsOf(spec: $firing->spec), $pref['channels'])
-			);
+			$delivery->channels = self::preferredChannels(firing: $firing, pref: $pref);
 		}
 
 		return true;
 
 	}//end applyPreference()
+
+	/**
+	 * The channels a stored preference keeps, out of those the rule makes available.
+	 *
+	 * The resolved channels start from the rule's own, which name `sms`; only a stored
+	 * choice keeps it, never the schema's default.
+	 *
+	 * @param RuleFiring                                                                 $firing The rule and the event.
+	 * @param array{enabled: bool, channels: array<int, string>|null, source?: string} $pref   The resolved preference, with channels.
+	 *
+	 * @return array<int, string> The channels kept.
+	 *
+	 * @SuppressWarnings(PHPMD.StaticAccess) NotificationPreferenceService is a stateless helper over its arguments; there is nothing to
+	 * inject.
+	 */
+	private static function preferredChannels(RuleFiring $firing, array $pref): array {
+		$channels = array_values(
+			array_intersect(NotificationPreferenceService::availableChannelsOf(spec: $firing->spec), (array)$pref['channels'])
+		);
+		if (($pref['source'] ?? 'schema-default') === 'schema-default') {
+			$channels = array_values(array_diff($channels, ['sms']));
+		}
+
+		return $channels;
+	}//end preferredChannels()
 
 	/**
 	 * The recipient's stored preference for the rule, over the schema's default.
@@ -1058,7 +1079,7 @@ class AnnotationNotificationDispatcher implements NotificationRuleDispatcherInte
 	 * @param RuleFiring $firing The rule and the event.
 	 * @param string     $uid    The recipient.
 	 *
-	 * @return array{enabled: bool, channels: array<int, string>|null} The preference as the preference service resolves it.
+	 * @return array{enabled: bool, channels: array<int, string>|null, source?: string} The preference as the preference service resolves it.
 	 */
 	private function storedPreference(RuleFiring $firing, string $uid): array {
 		if ($this->gates->preferenceService === null) {
@@ -1086,37 +1107,83 @@ class AnnotationNotificationDispatcher implements NotificationRuleDispatcherInte
 	 * @SuppressWarnings(PHPMD.StaticAccess) DeliveryOrigin is a stateless helper over its arguments; there is nothing to inject.
 	 */
 	private function emitToRecipient(RuleFiring $firing, RecipientDelivery $delivery): void {
-		$subject = (string)$delivery->subject;
 		$origin  = DeliveryOrigin::ofFiring(firing: $firing);
+		$senders = $this->personalSenders(firing: $firing, delivery: $delivery);
 		foreach (self::keptPersonalChannels(delivery: $delivery) as $channel) {
-			$record = self::personalRecord(delivery: $delivery, channel: $channel);
-			// The shared channel units, the same classes the flow messaging
-			// service invokes; the declarative path stays best-effort, so
-			// their outcomes are not escalated here.
-			$outcome = match ($channel) {
-				'nc-notification' => $this->ncSender()->notify(notice: $this->inAppNotice(firing: $firing, delivery: $delivery)),
-				'email' => $this->emailSender()->send(uid: $delivery->uid, subject: $subject, body: $subject),
-				'activity' => $this->emitActivity(origin: $origin, record: $record),
-			};
-
+			$record  = self::personalRecord(delivery: $delivery, channel: $channel);
+			$outcome = $senders[$channel]();
 			$firing->tally->delivery(channel: $channel, delivered: $outcome === NcNotificationSender::OUTCOME_DISPATCHED);
+			if ($channel === 'sms' && $outcome !== NcNotificationSender::OUTCOME_DISPATCHED) {
+				continue;
+			}
 
 			$this->recordHistory(origin: $origin, record: $record);
-		}//end foreach
+		}
 
 	}//end emitToRecipient()
 
 	/**
-	 * The personal channels the recipient keeps, in sending order: in-app notice, e-mail, activity.
+	 * The send step of each personal channel, called only for the channels the recipient keeps.
+	 *
+	 * These are the shared channel units, the same classes the flow messaging service invokes;
+	 * the declarative path stays best-effort, so their outcomes are not escalated.
+	 *
+	 * @param RuleFiring        $firing   The rule and the event.
+	 * @param RecipientDelivery $delivery The recipient.
+	 *
+	 * @return array<string, \Closure(): string> The send step per channel, returning its outcome.
+	 *
+	 * @SuppressWarnings(PHPMD.StaticAccess) DeliveryOrigin is a stateless helper over its arguments; there is nothing to inject.
+	 */
+	private function personalSenders(RuleFiring $firing, RecipientDelivery $delivery): array {
+		$subject = (string)$delivery->subject;
+		return [
+			'nc-notification' => fn (): string => $this->ncSender()->notify(notice: $this->inAppNotice(firing: $firing, delivery: $delivery)),
+			'email'           => fn (): string => $this->emailSender()->send(uid: $delivery->uid, subject: $subject, body: $subject),
+			'activity'        => fn (): string => $this->emitActivity(
+				origin: DeliveryOrigin::ofFiring(firing: $firing),
+				record: self::personalRecord(delivery: $delivery, channel: 'activity')
+			),
+			'sms'             => fn (): string => $this->emitSms(firing: $firing, text: $subject),
+		];
+	}//end personalSenders()
+
+	/**
+	 * Send the rule's SMS to the number the object holds in the rule's `phoneField`.
+	 *
+	 * A missing number, a missing source or no wired sender is a skip, never a failure, so the
+	 * rule's other channels still deliver.
+	 *
+	 * @param RuleFiring $firing The rule and the event.
+	 * @param string     $text   The message, the recipient's rendered subject.
+	 *
+	 * @return string One of the SmsSender OUTCOME_* constants.
+	 */
+	private function emitSms(RuleFiring $firing, string $text): string {
+		$sender = $this->channels->smsSender;
+		if ($sender === null) {
+			return SmsSender::OUTCOME_SKIPPED;
+		}
+
+		$phone = $firing->data[(string)($firing->spec['phoneField'] ?? '')] ?? '';
+		if (is_scalar($phone) === false) {
+			$phone = '';
+		}
+
+		return $sender->send(sms: new SmsRequest(source: (string)($firing->spec['source'] ?? ''), phone: (string)$phone, text: $text));
+	}//end emitSms()
+
+	/**
+	 * The personal channels the recipient keeps, in sending order: in-app notice, e-mail, activity, SMS.
 	 *
 	 * @param RecipientDelivery $delivery The recipient and the channels kept.
 	 *
-	 * @return list<'nc-notification'|'email'|'activity'> The channels to send on.
+	 * @return list<'nc-notification'|'email'|'activity'|'sms'> The channels to send on.
 	 */
 	private static function keptPersonalChannels(RecipientDelivery $delivery): array {
 		return array_values(
 			array_filter(
-				['nc-notification', 'email', 'activity'],
+				['nc-notification', 'email', 'activity', 'sms'],
 				static fn (string $channel): bool => in_array($channel, $delivery->channels, true)
 			)
 		);

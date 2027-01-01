@@ -1,6 +1,7 @@
 {
     "OCA\\OpenRegister\\Db\\AccessLinkMapperInterface": "OCA\\OpenRegister\\Db\\AccessLinkMapper",
     "OCA\\OpenRegister\\Kernel\\Contracts\\Core\\TextSignatureRowsInterface": "OCA\\OpenRegister\\Db\\TextSignatureMapper",
+    "OCA\\OpenRegister\\Kernel\\Contracts\\Core\\TextSignatureWritesInterface": "OCA\\OpenRegister\\Db\\TextSignatureMapper",
     "OCA\\OpenRegister\\Kernel\\Contracts\\Core\\MapperTenancyInterface": "OCA\\OpenRegister\\Db\\Tenancy\\MapperTenancy",
     "OCA\\OpenRegister\\Kernel\\Contracts\\Core\\AuditHistoryInterface": "OCA\\OpenRegister\\Db\\AuditTrailMapperInterface",
     "OCA\\OpenRegister\\Kernel\\Contracts\\Core\\AuditRecorderInterface": "OCA\\OpenRegister\\Db\\AuditRecording\\AuditTrailRecorder",
@@ -71,6 +72,7 @@
     "OCA\\OpenRegister\\Kernel\\Contracts\\Core\\ObjectReaderTableFindInterface": "OCA\\OpenRegister\\Db\\MagicMapper",
     "OCA\\OpenRegister\\Kernel\\Contracts\\Core\\ObjectReaderTranslatableInterface": "OCA\\OpenRegister\\Db\\MagicMapper",
     "OCA\\OpenRegister\\Kernel\\Contracts\\Core\\ObjectTablesInterface": "OCA\\OpenRegister\\Db\\MagicMapper",
+    "OCA\\OpenRegister\\Kernel\\Contracts\\Core\\TableCatalogueInterface": "OCA\\OpenRegister\\Db\\SqliteCatalogueReader",
     "OCA\\OpenRegister\\Kernel\\Contracts\\Core\\ObjectTableReconcileInterface": "OCA\\OpenRegister\\Db\\MagicMapper",
     "OCA\\OpenRegister\\Kernel\\Contracts\\Core\\ObjectTableScanInterface": "OCA\\OpenRegister\\Db\\MagicMapper",
     "OCA\\OpenRegister\\Kernel\\Contracts\\Core\\MagicTableResaveInterface": "OCA\\OpenRegister\\Db\\MagicMapper",
@@ -95,5 +97,5 @@
     "OCA\\OpenRegister\\Db\\TenantUsageMapperInterface": "OCA\\OpenRegister\\Db\\TenantUsageMapper",
     "OCA\\OpenRegister\\Db\\TranslationMapperInterface": "OCA\\OpenRegister\\Db\\TranslationMapper",
     "OCA\\OpenRegister\\Kernel\\Contracts\\Core\\TranslationRowStatusInterface": "OCA\\OpenRegister\\Db\\TranslationMapper",
-    "OCA\\OpenRegister\\Db\\TranslationSourceLanguageBackfillInterface": "OCA\\OpenRegister\\Db\\TranslationSourceLanguageBackfill"
+    "OCA\\OpenRegister\\Kernel\\Contracts\\Core\\TranslationSourceLanguageBackfillInterface": "OCA\\OpenRegister\\Db\\TranslationSourceLanguageBackfill"
 }

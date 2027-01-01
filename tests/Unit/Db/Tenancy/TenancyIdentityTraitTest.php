@@ -29,13 +29,15 @@ namespace OCA\OpenRegister\Tests\Unit\Db\Tenancy;
 
 use OCA\OpenRegister\Db\OrganisationMapper;
 use OCA\OpenRegister\Db\Tenancy\TenancyIdentityTrait;
-use OCA\OpenRegister\Service\SharedMasterDataServiceInterface;
+use OCA\OpenRegister\Kernel\Contracts\Core\SharedMasterDataServiceInterface;
 use OCA\OpenRegister\Service\TenantLogRedactor;
 use OCP\IAppConfig;
 use OCP\IDBConnection;
 use OCP\IGroupManager;
 use OCP\IUser;
 use OCP\IUserSession;
+use PHPUnit\Framework\Attributes\CoversTrait;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 use RuntimeException;
@@ -137,12 +139,10 @@ final class TenancyIdentityHost {
 	}//end call()
 }//end class
 
-/**
- * @covers \OCA\OpenRegister\Db\Tenancy\TenancyIdentityTrait
- * @uses   \OCA\OpenRegister\Service\TenancyCollaborators
- * @uses   \OCA\OpenRegister\Service\TenantLogRedactor
- * @uses \OCA\OpenRegister\Service\SharedMasterDataService
- */
+#[CoversTrait(\OCA\OpenRegister\Db\Tenancy\TenancyIdentityTrait::class)]
+#[UsesClass(\OCA\OpenRegister\Service\TenancyCollaborators::class)]
+#[UsesClass(\OCA\OpenRegister\Service\TenantLogRedactor::class)]
+#[UsesClass(\OCA\OpenRegister\Service\SharedMasterDataService::class)]
 final class TenancyIdentityTraitTest extends TestCase {
 
 	private const ORG = 'aaaaaaaa-0000-0000-0000-000000000001';

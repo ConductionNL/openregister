@@ -24,7 +24,7 @@ namespace OCA\OpenRegister\Service\Vectorization\Strategies;
 
 use OCA\OpenRegister\Kernel\Contracts\ObjectOperationsInterface;
 use OCA\OpenRegister\Contract\SearchOptions;
-use OCA\OpenRegister\Service\SettingsServiceInterface;
+use OCA\OpenRegister\Kernel\Contracts\Core\SettingsServiceInterface;
 use Psr\Log\LoggerInterface;
 
 /**
@@ -80,7 +80,7 @@ class ObjectVectorizationStrategy implements ObjectVectorizationStrategyInterfac
 
 		$this->logFetching(views: $views, limit: $limit);
 
-		$objects = $this->asObjectList(result: $this->searchViewObjects(views: $views, limit: $limit, offset: $offset));
+		$objects = $this->asObjectList(result: $this->searchViewObjects(views: $views, page: ['_limit' => $limit, '_offset' => $offset]));
 
 		$this->logFetchedCount(count: count($objects));
 
@@ -90,20 +90,16 @@ class ObjectVectorizationStrategy implements ObjectVectorizationStrategyInterfac
 	/**
 	 * Search the database for one batch of objects, scoped to the given views.
 	 *
-	 * @param mixed $views  The view IDs to apply, null for all objects
-	 * @param mixed $limit  The batch size
-	 * @param int   $offset The number of objects earlier batches covered
+	 * @param mixed                $views The view IDs to apply, null for all objects
+	 * @param array<string, mixed> $page  The batch: `_limit`, the batch size, and `_offset`, the number of
+	 *                                    objects earlier batches covered.
 	 *
 	 * @return mixed The search result: a list of objects, or a count.
 	 */
-	private function searchViewObjects(mixed $views, mixed $limit, int $offset): mixed {
+	private function searchViewObjects(mixed $views, array $page): mixed {
 		// Get objects using ObjectService with view support.
 		return $this->objectService->searchObjects(
-			query: [
-				'_limit' => $limit,
-				'_offset' => $offset,
-				'_source' => 'database',
-			],
+			query: $page + ['_source' => 'database'],
 			_rbac: false,
 			_multitenancy: false,
 			// The job has no session, so ViewMapper::find() denied, the view was

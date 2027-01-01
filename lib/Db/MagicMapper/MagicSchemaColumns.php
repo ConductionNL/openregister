@@ -48,14 +48,7 @@ final class MagicSchemaColumns {
 	 * `title`, `description` and `type` are absent: they are legitimate
 	 * property names (catalog.title, module.type).
 	 */
-	public const CONFIGURATION_FIELDS = [
-		'objectNameField',
-		'objectDescriptionField',
-		'objectSummaryField',
-		'required',
-		'$schema',
-		'$id',
-	];
+	public const CONFIGURATION_FIELDS = SchemaConfigurationEntry::FIELDS;
 
 	/**
 	 * The column shape of each string format with a column of its own.
@@ -88,16 +81,7 @@ final class MagicSchemaColumns {
 	 * @spec openspec/specs/magic-table-columns/spec.md
 	 */
 	public static function isConfigurationEntry(mixed $name, mixed $config): bool {
-		if (in_array($name, self::CONFIGURATION_FIELDS, true) === false) {
-			return false;
-		}
-
-		// `$schema` and `$id` are never a property name, whatever they hold.
-		if (str_starts_with((string) $name, '$') === true) {
-			return true;
-		}
-
-		return is_array($config) === false || array_is_list($config) === true;
+		return SchemaConfigurationEntry::matches(name: $name, config: $config);
 	}//end isConfigurationEntry()
 
 	/**
@@ -161,9 +145,28 @@ final class MagicSchemaColumns {
 			'array', 'object' => $this->structuredColumn(propertyName: $propertyName, propertyConfig: $propertyConfig),
 			// Stored as their object form: `{ start, end }` and `{ url, ... }`.
 			'calendar-range', 'image-url' => ['name' => $columnName, 'type' => 'json', 'nullable' => true],
+			'untyped' => $this->untypedColumn(propertyName: $propertyName, propertyConfig: $propertyConfig),
 			default => $this->unknownTypeColumn(propertyName: $propertyName, propertyConfig: $propertyConfig),
 		};
 	}//end forProperty()
+
+	/**
+	 * The JSON column of an untyped property: any JSON value, stored as its JSON text (UntypedProperty::stored()).
+	 *
+	 * @param string $propertyName   The property name.
+	 * @param array  $propertyConfig The property configuration.
+	 *
+	 * @return array Column definition, NOT NULL when the property is required.
+	 */
+	private function untypedColumn(string $propertyName, array $propertyConfig): array {
+		return [
+			'name' => $this->sanitizeColumnName(name: $propertyName),
+			'type' => 'json',
+			'nullable' => $this->isRequiredIn(name: $propertyName, propertyConfig: $propertyConfig) === false,
+			// Marks the column for the one retype that may re-encode its text (MagicColumnRetyper::untypedJson).
+			'untyped' => true,
+		];
+	}//end untypedColumn()
 
 	/**
 	 * Whether a schema entry is a real property.
@@ -239,13 +242,20 @@ final class MagicSchemaColumns {
 	}//end linkedTypeColumns()
 
 	/**
-	 * The declared type of a property; untyped is a string, and so is `true`.
+	 * The declared type of a property: `untyped` when it declares none (see
+	 * UntypedProperty), a string when only its format says so, and a string for `true`.
 	 *
 	 * @param array $propertyConfig The property configuration.
 	 *
 	 * @return mixed The type.
+	 *
+	 * @SuppressWarnings(PHPMD.StaticAccess) UntypedProperty is the one rule for an untyped property.
 	 */
 	private function declaredType(array $propertyConfig): mixed {
+		if (UntypedProperty::applies(config: $propertyConfig) === true) {
+			return 'untyped';
+		}
+
 		$type = $propertyConfig['type'] ?? 'string';
 		if ($type === true) {
 			return 'string';

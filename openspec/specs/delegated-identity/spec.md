@@ -130,6 +130,7 @@ administrator, or to no identity at all.
 - **THEN** its acting identity is resolved again before any step runs
 - **AND** the rights applied are those the identity holds at resumption, not
   those it held when the work was suspended
+- @e2e exclude a resumed flow run has no screen of its own; asserted by phpunit:OCA\OpenRegister\Tests\Unit\Service\Flow\Nodes\ObjectWriteResumedIdentityTest::testAnIdentityDisabledWhileSuspendedIsRefusedOnResume and ::testEveryWriteAppliesTheCurrentRights
 
 #### Scenario: A departed identity fails the work closed
 

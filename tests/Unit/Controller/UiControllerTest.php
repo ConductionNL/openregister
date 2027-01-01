@@ -105,10 +105,6 @@ class UiControllerTest extends TestCase {
 		$this->assertSpaShell($this->controller->schemasDetails());
 	}
 
-	public function testIntegrationsViewServesSpaShell(): void {
-		$this->assertSpaShell($this->controller->integrationsView());
-	}
-
 	public function testTablesServesSpaShell(): void {
 		$this->assertSpaShell($this->controller->tables());
 	}

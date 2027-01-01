@@ -20,7 +20,7 @@
  *
  * @link https://www.OpenRegister.app
  *
- * @spec openspec/changes/rules-compose-read-transitions-and-time/specs/flow-engine/spec.md
+ * @spec openspec/specs/flow-engine/spec.md
  */
 
 declare(strict_types=1);
@@ -31,6 +31,7 @@ use DateTimeImmutable;
 use DateTimeZone;
 use InvalidArgumentException;
 use OCA\OpenRegister\Kernel\Contracts\ObjectOperationsInterface;
+use OCA\OpenRegister\Service\Object\AccessFlags;
 
 /**
  * The query half of a relative-time rule (task 3.3b).
@@ -50,7 +51,7 @@ use OCA\OpenRegister\Kernel\Contracts\ObjectOperationsInterface;
  * transition, a notification) runs through its own engine, with that
  * engine's checks.
  *
- * @spec openspec/changes/rules-compose-read-transitions-and-time/specs/flow-engine/spec.md
+ * @spec openspec/specs/flow-engine/spec.md
  */
 final class RelativeTimeSweep {
 
@@ -84,7 +85,7 @@ final class RelativeTimeSweep {
 	 * @throws ConditionRefusedException When the condition or its calendar cannot be read.
 	 * @throws InvalidArgumentException  When a further filter already constrains the compared property or `@self`.
 	 *
-	 * @spec openspec/changes/rules-compose-read-transitions-and-time/specs/flow-engine/spec.md
+	 * @spec openspec/specs/flow-engine/spec.md
 	 */
 	public function query(RelativeTimeSweepTarget $target, mixed $node): ?array {
 		$comparison = $this->evaluation->comparisonFor(node: $node, organisation: $target->organisation);
@@ -112,7 +113,7 @@ final class RelativeTimeSweep {
 	 *
 	 * @throws InvalidArgumentException When a further filter constrains the compared property or `@self`.
 	 *
-	 * @spec openspec/changes/rules-compose-read-transitions-and-time/specs/flow-engine/spec.md
+	 * @spec openspec/specs/flow-engine/spec.md
 	 */
 	private static function assertFiltersLeaveReservedKeys(array $filters, string $property): void {
 		foreach ([$property, '@self'] as $reserved) {
@@ -131,7 +132,7 @@ final class RelativeTimeSweep {
 	 *
 	 * @return array{register: string, schema: string, organisation: string}
 	 *
-	 * @spec openspec/changes/rules-compose-read-transitions-and-time/specs/flow-engine/spec.md
+	 * @spec openspec/specs/flow-engine/spec.md
 	 */
 	private static function selfFilter(RelativeTimeSweepTarget $target): array {
 		$organisation = 'IS NULL';
@@ -147,38 +148,64 @@ final class RelativeTimeSweep {
 	}//end selfFilter()
 
 	/**
-	 * The due objects of one schema and organisation.
+	 * The due objects of one schema and organisation, as a request-bound caller sees them.
 	 *
-	 * The access flags are the caller's: a background sweep has no request
-	 * user and says so explicitly, a request-bound caller keeps both checks.
+	 * The caller's RBAC and multitenancy both apply.
 	 *
-	 * @param RelativeTimeSweepTarget $target       The register, schema, organisation and further filters.
-	 * @param mixed                   $node         The `$age` node.
-	 * @param bool                    $rbac         Whether the caller's RBAC applies.
-	 * @param bool                    $multitenancy Whether the caller's multitenancy applies.
+	 * @param RelativeTimeSweepTarget $target The register, schema, organisation and further filters.
+	 * @param mixed                   $node   The `$age` node.
 	 *
 	 * @return array<int, mixed> The due objects; none when the node is not a `$age` node.
 	 *
 	 * @throws ConditionRefusedException When the condition or its calendar cannot be read.
 	 * @throws InvalidArgumentException  When a further filter constrains the compared property or `@self`.
 	 *
-	 * @spec openspec/changes/rules-compose-read-transitions-and-time/specs/flow-engine/spec.md
-	 *
-	 * @SuppressWarnings(PHPMD.BooleanArgumentFlag) Query-scope flags (RBAC, tenancy, deleted rows), passed by name.
+	 * @spec openspec/specs/flow-engine/spec.md
 	 */
-	public function dueObjects(RelativeTimeSweepTarget $target, mixed $node, bool $rbac=true, bool $multitenancy=true): array {
-		$query = $this->query(target: $target, node: $node);
+	public function dueObjects(RelativeTimeSweepTarget $target, mixed $node): array {
+		return $this->found(query: $this->query(target: $target, node: $node), access: new AccessFlags(rbac: true, multitenancy: true));
+	}//end dueObjects()
+
+	/**
+	 * The due objects of one schema and organisation, for a background sweep.
+	 *
+	 * A background sweep has no request user, so neither RBAC nor multitenancy applies;
+	 * the target's organisation still narrows the search.
+	 *
+	 * @param RelativeTimeSweepTarget $target The register, schema, organisation and further filters.
+	 * @param mixed                   $node   The `$age` node.
+	 *
+	 * @return array<int, mixed> The due objects; none when the node is not a `$age` node.
+	 *
+	 * @throws ConditionRefusedException When the condition or its calendar cannot be read.
+	 * @throws InvalidArgumentException  When a further filter constrains the compared property or `@self`.
+	 *
+	 * @spec openspec/specs/flow-engine/spec.md
+	 */
+	public function dueObjectsUnscoped(RelativeTimeSweepTarget $target, mixed $node): array {
+		return $this->found(query: $this->query(target: $target, node: $node), access: new AccessFlags(rbac: false, multitenancy: false));
+	}//end dueObjectsUnscoped()
+
+	/**
+	 * The objects a compiled query finds, with these access checks.
+	 *
+	 * @param array<string, mixed>|null $query  The compiled query; null selects nothing.
+	 * @param AccessFlags               $access Whether RBAC and multitenancy apply.
+	 *
+	 * @return array<int, mixed> The found objects, as a list; none for a count answer.
+	 */
+	private function found(?array $query, AccessFlags $access): array {
 		if ($query === null) {
 			return [];
 		}
 
-		$found = $this->objects->searchObjects(query: $query, _rbac: $rbac, _multitenancy: $multitenancy);
+		$found = $this->objects->searchObjects(query: $query, _rbac: $access->rbac, _multitenancy: $access->multitenancy);
 		if (is_array($found) === false) {
 			return [];
 		}
 
 		return array_values($found);
-	}//end dueObjects()
+	}//end found()
 
 	/**
 	 * The compiled instant in UTC, so stored values and the threshold share one offset.

@@ -25,7 +25,7 @@ namespace OCA\OpenRegister\Tests\Unit\Search\Service\Reporting;
 use DateTimeImmutable;
 use InvalidArgumentException;
 use OCA\OpenRegister\Search\Controller\Support\AggregationControllerServices;
-use OCA\OpenRegister\Service\Aggregation\AggregationRunnerInterface;
+use OCA\OpenRegister\Kernel\Contracts\Core\AggregationRunnerInterface;
 use OCA\OpenRegister\Search\Service\Aggregation\TimeseriesRequestValidator;
 use OCA\OpenRegister\Search\Service\Reporting\ReportCondition;
 use OCA\OpenRegister\Search\Service\Reporting\ReportConditionCount;
@@ -118,6 +118,27 @@ class ReportSectionConditionTest extends TestCase {
 			$data
 		);
 	}//end testAGroupedSectionWithAConditionCountsPerGroup()
+
+	/**
+	 * A grouped section with a condition is ordered and cut like every grouped path, the rest summed in one row.
+	 *
+	 * @return void
+	 */
+	public function testAGroupedSectionWithAConditionIsRankedAndCut(): void {
+		$counter = $this->createMock(ReportConditionCount::class);
+		$counter->expects($this->once())->method('groupCounts')->willReturn(['a' => 1, 'b' => 5, 'c' => 3]);
+
+		$section = ['type' => 'grouped', 'groupBy' => 'category', 'orderBy' => 'value', 'direction' => 'desc', 'limit' => 1, 'other' => 'Rest', 'condition' => 'doneAt <= deadline'];
+		$data = $this->query($counter)->data(
+			new ReportReadScope(self::source(), new ReportReadWindow(new ReportPeriod('2026-01-01', '2026-03-31'), new DateTimeImmutable('2026-12-25'))),
+			$section
+		);
+
+		$this->assertSame('b', $data['groups'][0]['key']);
+		$this->assertSame(5, $data['groups'][0]['value']);
+		$this->assertCount(2, $data['groups']);
+		$this->assertSame(4, $data['groups'][1]['value']);
+	}//end testAGroupedSectionWithAConditionIsRankedAndCut()
 
 	/**
 	 * Without a counter a condition is refused rather than ignored.

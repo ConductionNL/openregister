@@ -26,11 +26,10 @@ namespace OCA\OpenRegister\Tests\Unit\Db\MagicMapper;
 // phpcs:disable CustomSniffs.Functions.NamedParameters.RequireNamedParameters -- PHPUnit positional assertions.
 
 use OCA\OpenRegister\Db\MagicMapper\StatisticsPairFilter;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 
-/**
- * @covers \OCA\OpenRegister\Db\MagicMapper\StatisticsPairFilter
- */
+#[CoversClass(\OCA\OpenRegister\Db\MagicMapper\StatisticsPairFilter::class)]
 class StatisticsPairFilterTest extends TestCase {
 
 	public function testNoWantedIdsMatchEveryPair(): void {

@@ -532,6 +532,34 @@
             "created": "2026-09-02T09:00:00+02:00"
         }
     ],
+    "testATimerWithoutARunOrNodeIsArmedLikeARunBoundOne ": [
+        {
+            "timer": 0,
+            "type": "armed",
+            "actor": "alice",
+            "reason": "Armed from anchor 2026-09-01T09:00:00+02:00.",
+            "priorFireAt": null,
+            "newFireAt": "2026-10-27T09:00:00+01:00",
+            "daysImpact": "NULL",
+            "basis": null,
+            "unrolledAt": null,
+            "rolledBy": null,
+            "created": "2026-09-01T09:00:00+02:00"
+        },
+        {
+            "timer": 1,
+            "type": "armed",
+            "actor": "alice",
+            "reason": "Armed from anchor 2026-09-01T09:00:00+02:00.",
+            "priorFireAt": null,
+            "newFireAt": "2026-10-27T09:00:00+01:00",
+            "daysImpact": "NULL",
+            "basis": null,
+            "unrolledAt": null,
+            "rolledBy": null,
+            "created": "2026-09-01T09:00:00+02:00"
+        }
+    ],
     "testAnAbsentTaskSubjectIsLoggedNotFatal ": [
         {
             "timer": 0,
@@ -573,6 +601,34 @@
             "unrolledAt": null,
             "rolledBy": null,
             "created": "2026-09-01T09:00:00+02:00"
+        }
+    ],
+    "testAnExpiredLifecycleTimerMovesItsObjectAndNotATask ": [
+        {
+            "timer": 0,
+            "type": "armed",
+            "actor": "openregister-lifecycle",
+            "reason": "Armed from anchor 2026-09-01T09:00:00+02:00.",
+            "priorFireAt": null,
+            "newFireAt": "2026-09-15T09:00:00+02:00",
+            "daysImpact": "NULL",
+            "basis": null,
+            "unrolledAt": null,
+            "rolledBy": null,
+            "created": "2026-09-01T09:00:00+02:00"
+        },
+        {
+            "timer": 0,
+            "type": "fired",
+            "actor": "flow-timer-sweep",
+            "reason": "Expiry reached; outcome 'transition:close-booking'.",
+            "priorFireAt": "2026-09-15T09:00:00+02:00",
+            "newFireAt": null,
+            "daysImpact": "NULL",
+            "basis": null,
+            "unrolledAt": null,
+            "rolledBy": null,
+            "created": "2026-09-16T09:00:00+02:00"
         }
     ],
     "testAnExtensionRecordsItsActorReasonAndBasisAndRefusesANonPositiveAmountFirst ": [
@@ -703,6 +759,47 @@
             "unrolledAt": null,
             "rolledBy": null,
             "created": "2026-09-01T09:00:00+02:00"
+        }
+    ],
+    "testCancelTimerCancelsOneTimerAndLeavesTheOthers ": [
+        {
+            "timer": 0,
+            "type": "armed",
+            "actor": "openregister-lifecycle",
+            "reason": "Armed from anchor 2026-09-01T09:00:00+02:00.",
+            "priorFireAt": null,
+            "newFireAt": "2026-09-15T09:00:00+02:00",
+            "daysImpact": "NULL",
+            "basis": null,
+            "unrolledAt": null,
+            "rolledBy": null,
+            "created": "2026-09-01T09:00:00+02:00"
+        },
+        {
+            "timer": 1,
+            "type": "armed",
+            "actor": "openregister-lifecycle",
+            "reason": "Armed from anchor 2026-09-01T09:00:00+02:00.",
+            "priorFireAt": null,
+            "newFireAt": "2026-09-15T09:00:00+02:00",
+            "daysImpact": "NULL",
+            "basis": null,
+            "unrolledAt": null,
+            "rolledBy": null,
+            "created": "2026-09-01T09:00:00+02:00"
+        },
+        {
+            "timer": 0,
+            "type": "cancelled",
+            "actor": "openregister-lifecycle",
+            "reason": "The object left the source state.",
+            "priorFireAt": "2026-09-15T09:00:00+02:00",
+            "newFireAt": null,
+            "daysImpact": "NULL",
+            "basis": null,
+            "unrolledAt": null,
+            "rolledBy": null,
+            "created": "2026-09-02T09:00:00+02:00"
         }
     ],
     "testCompletingTheWorkCancelsBothTimersAndRaisesNothing ": [

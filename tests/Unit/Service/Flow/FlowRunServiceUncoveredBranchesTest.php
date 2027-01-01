@@ -51,6 +51,8 @@ use OCA\OpenRegister\Service\Flow\RegisterFlowNodesEvent;
 use OCA\OpenRegister\Service\ObjectAction\ObjectActionSecrets;
 use OCP\EventDispatcher\Event;
 use OCP\EventDispatcher\IEventDispatcher;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use Psr\Container\ContainerInterface;
@@ -132,72 +134,108 @@ class ReportingNode implements IFlowNode {
 
 /**
  * The uncovered FlowRunService branches.
- *
- * @covers \OCA\OpenRegister\Service\Flow\FlowRunService
- * @uses \OCA\OpenRegister\Db\FlowDefinition
- * @uses \OCA\OpenRegister\Db\FlowRun
- * @uses \OCA\OpenRegister\Db\FlowVersion
- * @uses \OCA\OpenRegister\Kernel\Compat\ImplementationForm
- * @uses \OCA\OpenRegister\Service\Flow\DelegatedRun
- * @uses \OCA\OpenRegister\Service\Flow\FlowCredentialIdentity
- * @uses \OCA\OpenRegister\Service\Flow\FlowDefinitionPin
- * @uses \OCA\OpenRegister\Service\Flow\FlowPassOwnerToken
- * @uses \OCA\OpenRegister\Service\Flow\FlowStepCondition
- * @uses \OCA\OpenRegister\Service\Flow\FlowStepConditionReader
- * @uses \OCA\OpenRegister\Service\Flow\FlowDelegationCheck
- * @uses \OCA\OpenRegister\Service\Flow\FlowEngine
- * @uses \OCA\OpenRegister\Service\Flow\FlowEngineServices
- * @uses \OCA\OpenRegister\Service\Flow\FlowHopRouting
- * @uses \OCA\OpenRegister\Service\Flow\FlowHopAttempts
- * @uses \OCA\OpenRegister\Service\Flow\FlowItemOptions
- * @uses \OCA\OpenRegister\Service\Flow\FlowItemShape
- * @uses \OCA\OpenRegister\Service\Flow\FlowItems
- * @uses \OCA\OpenRegister\Service\Flow\FlowNodeCall
- * @uses \OCA\OpenRegister\Service\Flow\FlowNodeCallRun
- * @uses \OCA\OpenRegister\Service\Flow\FlowNodeHop
- * @uses \OCA\OpenRegister\Service\Flow\FlowNodeInvoker
- * @uses \OCA\OpenRegister\Service\Flow\FlowNodeRegistry
- * @uses \OCA\OpenRegister\Service\Flow\FlowNodeResumeState
- * @uses \OCA\OpenRegister\Service\Flow\FlowNodeTaxonomyResolver
- * @uses \OCA\OpenRegister\Service\Flow\FlowPublishedGraph
- * @uses \OCA\OpenRegister\Service\Flow\FlowResumeState
- * @uses \OCA\OpenRegister\Service\Flow\FlowRunAttribution
- * @uses \OCA\OpenRegister\Service\Flow\FlowRunGuard
- * @uses \OCA\OpenRegister\Service\Flow\FlowRunGuardClock
- * @uses \OCA\OpenRegister\Service\Flow\FlowRunMarkingStore
- * @uses \OCA\OpenRegister\Service\Flow\FlowRunOrigin
- * @uses \OCA\OpenRegister\Service\Flow\FlowRunPass
- * @uses \OCA\OpenRegister\Service\Flow\FlowRunQueueOptions
- * @uses \OCA\OpenRegister\Service\Flow\FlowRunRow
- * @uses \OCA\OpenRegister\Service\Flow\FlowRunStart
- * @uses \OCA\OpenRegister\Service\Flow\FlowRunStores
- * @uses \OCA\OpenRegister\Service\Flow\FlowRunStreamStores
- * @uses \OCA\OpenRegister\Service\Flow\FlowRunVersionPin
- * @uses \OCA\OpenRegister\Service\Flow\FlowDeadEndGate
- * @uses \OCA\OpenRegister\Service\Flow\FlowRunWalkServices
- * @uses \OCA\OpenRegister\Service\Flow\FlowStateBinding
- * @uses \OCA\OpenRegister\Service\Flow\FlowStateHandle
- * @uses \OCA\OpenRegister\Service\Flow\FlowStepHistory
- * @uses \OCA\OpenRegister\Service\Flow\FlowStepReport
- * @uses \OCA\OpenRegister\Service\Flow\FlowStreamAdvance
- * @uses \OCA\OpenRegister\Service\Flow\FlowSubjectItems
- * @uses \OCA\OpenRegister\Service\Flow\FlowToken
- * @uses \OCA\OpenRegister\Service\Flow\FlowTokenRouter
- * @uses \OCA\OpenRegister\Service\Flow\RegisterFlowNodesEvent
- * @uses \OCA\OpenRegister\Service\Flow\RegistryStepDispatcher
- * @uses \OCA\OpenRegister\Service\Flow\RunAttributionQuery
- * @uses \OCA\OpenRegister\Service\Flow\StepDispatch
- * @uses \OCA\OpenRegister\Service\ObjectAction\ObjectActionSecrets
- * @uses \OCA\OpenRegister\Service\ObjectAction\SecretCopies
- * @uses \OCA\OpenRegister\Service\Flow\FlowPlaceClaims
- * @uses \OCA\OpenRegister\Service\Flow\FlowRunEnding
- * @uses \OCA\OpenRegister\Service\Flow\FlowStreamEntries
- * @uses \OCA\OpenRegister\Service\Flow\FlowStreamVisits
- * @uses \OCA\OpenRegister\Service\Flow\FlowStreamWalk
- * @uses \OCA\OpenRegister\Service\Flow\FlowStreamWalkLimits
- * @uses \OCA\OpenRegister\Service\Flow\FlowStreamWalkParts
- * @uses \OCA\OpenRegister\AppInfo\ClassAliasMap
  */
+#[CoversClass(\OCA\OpenRegister\Service\Flow\FlowRunService::class)]
+#[UsesClass(\OCA\OpenRegister\Db\FlowDefinition::class)]
+#[UsesClass(\OCA\OpenRegister\Db\FlowRun::class)]
+#[UsesClass(\OCA\OpenRegister\Db\FlowVersion::class)]
+#[UsesClass(\OCA\OpenRegister\Kernel\Compat\ImplementationForm::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Flow\DelegatedRun::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Flow\FlowCredentialIdentity::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Flow\FlowDefinitionPin::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Flow\FlowPassOwnerToken::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Flow\FlowStepCondition::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Flow\FlowStepConditionReader::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Flow\FlowDelegationCheck::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Flow\FlowEngine::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Flow\FlowEngineServices::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Flow\FlowHopRouting::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Flow\FlowHopAttempts::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Flow\FlowItemOptions::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Flow\FlowItemShape::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Flow\FlowItems::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Flow\FlowNodeCall::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Flow\FlowNodeCallRun::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Flow\FlowNodeHop::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Flow\FlowNodeInvoker::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Flow\FlowNodeRegistry::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Flow\FlowNodeResumeState::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Flow\FlowNodeTaxonomyResolver::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Flow\FlowPublishedGraph::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Flow\FlowResumeState::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Flow\FlowRunAttribution::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Flow\FlowRunGuard::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Flow\FlowRunGuardClock::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Flow\FlowRunMarkingStore::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Flow\FlowRunOrigin::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Flow\FlowRunPass::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Flow\FlowRunQueueOptions::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Flow\FlowRunRow::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Flow\FlowRunStart::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Flow\FlowRunStores::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Flow\FlowRunStreamStores::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Flow\FlowRunVersionPin::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Flow\FlowDeadEndGate::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Flow\FlowRunWalkServices::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Flow\FlowStateBinding::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Flow\FlowStateHandle::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Flow\FlowStepHistory::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Flow\FlowStepReport::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Flow\FlowStreamAdvance::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Flow\FlowSubjectItems::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Flow\FlowToken::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Flow\FlowTokenRouter::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Flow\RegisterFlowNodesEvent::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Flow\RegistryStepDispatcher::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Flow\RunAttributionQuery::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Flow\StepDispatch::class)]
+#[UsesClass(\OCA\OpenRegister\Service\ObjectAction\ObjectActionSecrets::class)]
+#[UsesClass(\OCA\OpenRegister\Service\ObjectAction\SecretCopies::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Flow\FlowPlaceClaims::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Flow\FlowRunEnding::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Flow\FlowStreamEntries::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Flow\FlowStreamVisits::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Flow\FlowStreamWalk::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Flow\FlowStreamWalkLimits::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Flow\FlowStreamWalkParts::class)]
+#[UsesClass(\OCA\OpenRegister\AppInfo\ClassAliasMap::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Flow\FlowDefinitionBuilder::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Service\Flow\FlowDirectNodeCall::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Service\Flow\FlowExitChooser::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Service\Flow\FlowExitPlaces::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Service\Flow\FlowHopDispatch::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Service\Flow\FlowHopGuards::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Service\Flow\FlowLastRunRecorder::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Service\Flow\FlowNodeCallOutcome::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Service\Flow\FlowNodeCallerConfig::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Service\Flow\FlowNodeContext::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Service\Flow\FlowNodeIcon::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Service\Flow\FlowNodeResumeScope::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Service\Flow\FlowNodeRunner::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Service\Flow\FlowPaletteEntry::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Service\Flow\FlowQueuedRow::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Service\Flow\FlowRunAdmission::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Service\Flow\FlowRunConsentGate::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Service\Flow\FlowRunDebugItems::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Service\Flow\FlowRunEvents::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Service\Flow\FlowRunGraph::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Service\Flow\FlowRunGuardFactory::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Service\Flow\FlowRunKit::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Service\Flow\FlowRunMode::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Service\Flow\FlowRunQueuer::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Service\Flow\FlowRunRecords::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Service\Flow\FlowRunResultWriter::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Service\Flow\FlowRunRowWriter::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Service\Flow\FlowRunStamp::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Service\Flow\FlowRunStartBuilder::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Service\Flow\FlowRunStartParts::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Service\Flow\FlowSingleWalker::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Service\Flow\FlowStoredContext::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Service\Flow\FlowStreamPassWalker::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Service\Flow\FlowStreamWalkFactory::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Service\Flow\FlowTransitionChoice::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Service\Flow\FlowWalkAttempt::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Service\Flow\FlowWalkParts::class)]
 class FlowRunServiceUncoveredBranchesTest extends TestCase {
 	use PublishedVersionDouble;
 

@@ -55,15 +55,17 @@ final class ArchivalNominationDesk {
 	/**
 	 * Constructor.
 	 *
-	 * @param ArchivalAccess            $access   Who is calling, and the audit line.
-	 * @param ArchivalControllerServices $services The archival controller services.
+	 * @param ArchivalAccess                     $access      Who is calling, and the audit line.
+	 * @param ArchivalNominationServiceInterface $nominations Derives and writes an archival nomination.
+	 * @param ArchivalMappers                    $mappers     The mappers a nomination is read and written through.
 	 */
 	public function __construct(
 		private readonly ArchivalAccess $access,
-		ArchivalControllerServices $services,
+		ArchivalNominationServiceInterface $nominations,
+		ArchivalMappers $mappers,
 	) {
-		$this->nominations = $services->nomination->nominations;
-		$this->mappers = $services->mappers;
+		$this->nominations = $nominations;
+		$this->mappers = $mappers;
 	}//end __construct()
 
 	/**
@@ -143,7 +145,7 @@ final class ArchivalNominationDesk {
 	 * @param ArchivalNominationSubject $subject The record and its schema.
 	 * @param ArchivalReclassification  $change  The category (null removes the assignment) and why it changes.
 	 *
-	 * @return JSONResponse 200 with the classification and nomination, 400 for an unknown category, 409 for a schema that does not archive.
+	 * @return JSONResponse 200 with the classification and nomination, 422 for an unknown category, 409 for a schema that does not archive.
 	 */
 	private function reclassify(ArchivalNominationSubject $subject, ArchivalReclassification $change): JSONResponse {
 		$category = $change->category();
@@ -159,7 +161,7 @@ final class ArchivalNominationDesk {
 		}
 
 		$context = ['classification' => $category] + self::nominationAuditContext(nomination: $nomination, reason: $reason);
-		$this->access->recordAudit(event: new ObjectAuditEvent(object: $subject->object, action: 'archival.classification_changed', context: $context));
+		$this->access->recordAudit(event: new ObjectAuditEvent(object: $subject->object, action: 'archival.classification_set', context: $context));
 
 		return new JSONResponse(data: ['classification' => $category, 'nomination' => $nomination], statusCode: Http::STATUS_OK);
 	}//end reclassify()
@@ -191,7 +193,7 @@ final class ArchivalNominationDesk {
 		try {
 			$nomination = $this->nominations->reclassify(request: $request, classification: $category);
 		} catch (ValidationException $e) {
-			return self::error(error: $e->getMessage(), status: Http::STATUS_BAD_REQUEST);
+			return self::error(error: $e->getMessage(), status: Http::STATUS_UNPROCESSABLE_ENTITY);
 		}
 
 		if (self::isNotApplicable(nomination: $nomination) === true) {

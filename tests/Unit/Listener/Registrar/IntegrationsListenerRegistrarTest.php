@@ -21,6 +21,9 @@ namespace OCA\OpenRegister\Tests\Unit\Listener\Registrar;
 use OCA\OpenRegister\Event\ObjectCreatedEvent;
 use OCA\OpenRegister\Event\ObjectDeletedEvent;
 use OCA\OpenRegister\Event\ObjectLockedEvent;
+use OCA\OpenRegister\Event\ObjectCreatedInGeoFenceEvent;
+use OCA\OpenRegister\Event\ObjectEnteredGeoFenceEvent;
+use OCA\OpenRegister\Event\ObjectExitedGeoFenceEvent;
 use OCA\OpenRegister\Event\ObjectRevertedEvent;
 use OCA\OpenRegister\Event\ObjectUnlockedEvent;
 use OCA\OpenRegister\Event\ObjectUpdatedEvent;
@@ -39,12 +42,11 @@ use OCA\OpenRegister\Listener\Registrar\IntegrationWebhookEvents;
 use OCP\App\Events\AppEnableEvent;
 use OCP\AppFramework\Bootstrap\IRegistrationContext;
 use OCP\AppFramework\Http\Events\BeforeTemplateRenderedEvent;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 
-/**
- * @covers \OCA\OpenRegister\Listener\Registrar\IntegrationsListenerRegistrar
- * @covers \OCA\OpenRegister\Listener\Registrar\IntegrationWebhookEvents
- */
+#[CoversClass(\OCA\OpenRegister\Listener\Registrar\IntegrationsListenerRegistrar::class)]
+#[CoversClass(\OCA\OpenRegister\Listener\Registrar\IntegrationWebhookEvents::class)]
 class IntegrationsListenerRegistrarTest extends TestCase
 {
     /**
@@ -99,10 +101,10 @@ class IntegrationsListenerRegistrarTest extends TestCase
         $this->assertSame($expected, $this->wired([IntegrationsListenerRegistrar::class, 'webhookDelivery']));
     }
 
-    public function testObjectStateWebhooksListenToLockUnlockAndRevertInOrder(): void
+    public function testObjectStateWebhooksListenToLockUnlockRevertAndGeoFencesInOrder(): void
     {
         $expected = $this->pairs(
-            [ObjectLockedEvent::class, ObjectUnlockedEvent::class, ObjectRevertedEvent::class],
+            [ObjectLockedEvent::class, ObjectUnlockedEvent::class, ObjectRevertedEvent::class, ObjectCreatedInGeoFenceEvent::class, ObjectEnteredGeoFenceEvent::class, ObjectExitedGeoFenceEvent::class],
             WebhookDeliveryListenerInterface::class
         );
 

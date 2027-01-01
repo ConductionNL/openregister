@@ -23,6 +23,8 @@ use OCP\IAppConfig;
 use OCP\IGroupManager;
 use OCP\Share\IManager as IShareManager;
 use OCP\Share\IShare;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
@@ -32,15 +34,15 @@ use Symfony\Component\Console\Tester\CommandTester;
 
 /**
  * Switching a register's Files share on, off, or only re-checking it from the command line.
- *
- * @covers \OCA\OpenRegister\Command\RegisterFilesShareCommand
- * @uses   \OCA\OpenRegister\Service\File\RegisterFilesShare
- * @uses   \OCA\OpenRegister\Service\File\RegisterFilesSharePolicy
- * @uses   \OCA\OpenRegister\Db\Register
- * @uses   \OCA\OpenRegister\Db\Schema
- * @uses   \OCA\OpenRegister\Db\JsonArrayColumn
- * @uses   \OCA\OpenRegister\Db\Register\RegisterSchemaIds
  */
+#[CoversClass(\OCA\OpenRegister\Command\RegisterFilesShareCommand::class)]
+#[UsesClass(\OCA\OpenRegister\Service\File\RegisterFilesShare::class)]
+#[UsesClass(\OCA\OpenRegister\Service\File\RegisterFilesSharePolicy::class)]
+#[UsesClass(\OCA\OpenRegister\Db\Register::class)]
+#[UsesClass(\OCA\OpenRegister\Db\Schema::class)]
+#[UsesClass(\OCA\OpenRegister\Db\JsonArrayColumn::class)]
+#[UsesClass(\OCA\OpenRegister\Db\Register\RegisterSchemaIds::class)]
+#[UsesClass(\OCA\OpenRegister\Service\File\RegisterFilesShareRefusals::class)]
 class RegisterFilesShareCommandTest extends TestCase {
 
 	/**
