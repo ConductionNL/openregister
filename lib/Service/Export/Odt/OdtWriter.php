@@ -63,14 +63,11 @@ class OdtWriter implements OdtWriterInterface {
 		$converter  = new HtmlToOdt();
 		$text = $converter->convert(html: $html);
 		$title = $converter->title();
-		if ($title === '') {
-			$title = 'Document';
-		}
 
 		$parts = [
 			'content.xml' => $this->contentPart(text: $text, houseStyle: $houseStyle),
 			'styles.xml' => $this->styles(landscape: $layout->landscape, houseStyle: $houseStyle),
-			'meta.xml' => $this->metaPart(title: $title),
+			'meta.xml' => $this->metaPart(title: (($title === '') ? 'Document' : $title)),
 			'META-INF/manifest.xml' => $this->manifestPart(houseStyle: $houseStyle),
 		];
 
