@@ -227,23 +227,32 @@ class PromotionPackageReader implements PromotionPackageReaderInterface {
 		$components = [];
 		foreach ($entities as $entity) {
 			$row = $entity->jsonSerialize();
-			if (($row['organisation'] ?? null) !== $organisationUuid) {
-				continue;
+			if (($row['organisation'] ?? null) === $organisationUuid) {
+				$components[] = self::sourceComponent(row: $row);
 			}
-
-			$uuid = null;
-			if (is_string($row['uuid'] ?? null) === true) {
-				$uuid = $row['uuid'];
-			}
-
-			foreach (IntegrationPromotionRowsInterface::INSTANCE_FIELDS as $field) {
-				unset($row[$field]);
-			}
-
-			$components[] = new PromotionComponent(type: PromotionComponent::TYPE_SOURCE, sourceUuid: $uuid, definition: $row);
 		}
 
 		return $components;
 
 	}//end serialisedSources()
+
+	/**
+	 * One connected source as a component, without its instance-bound fields.
+	 *
+	 * @param array<string, mixed> $row The serialised source row.
+	 *
+	 * @return PromotionComponent The component.
+	 */
+	private static function sourceComponent(array $row): PromotionComponent {
+		$uuid = null;
+		if (is_string($row['uuid'] ?? null) === true) {
+			$uuid = $row['uuid'];
+		}
+
+		foreach (IntegrationPromotionRowsInterface::INSTANCE_FIELDS as $field) {
+			unset($row[$field]);
+		}
+
+		return new PromotionComponent(type: PromotionComponent::TYPE_SOURCE, sourceUuid: $uuid, definition: $row);
+	}//end sourceComponent()
 }//end class
