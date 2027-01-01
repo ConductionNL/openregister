@@ -2421,3 +2421,6 @@ pat-check cb as=clydebarcode-conduction expected=clydebarcode-conduction pat=pre
 - 2027-01-01T05:37:14Z cb-6 run-end 36m reason:other: review queue empty; the story I continued waits on a PR merge and the library release stories:ConductionNL/learniq#4157
 2027-01-01T05:20:57Z cb-7 start pat-check cb as=clydebarcode-conduction expected=clydebarcode-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL config skill:yes reviewskill:yes
 2027-01-01T05:26:40Z cb-8 start pat-check cb as=clydebarcode-conduction expected=clydebarcode-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL config skill:yes reviewskill:yes
+2027-01-01T06:08:48Z cb-3 start pat-check as=clydebarcode-conduction verdict=NO-GRAPHQL config skill:yes reviewskill:yes
+2027-01-01T06:08:48Z cb-3 end ConductionNL/shillinq#5451,filinq#3490,larpinq#1763 approved 3 reviews (filinq#3490 approval was superseded: a sibling had requested changes on gate-60, my Hydra Gates red was misread as inherited); learniq#4609 unclaimed (head moved)
+2027-01-01T06:08:48Z cb-3 run-end 18m reason:context stories:none
