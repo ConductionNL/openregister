@@ -3533,3 +3533,6 @@ pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=prese
 - 2027-01-01T16:02:56Z bb-2 note keepiq#2958 psalm bump: phpstan red was inherited (by-ref tally); fixed in 76d8e92, FIXED posted
 2027-01-01T16:12:32Z bb-1 end ConductionNL/openregister#23588 built NOT EXISTS report condition, PR #23615 (tests pass, phpcs/psalm clean); reviews: keepiq#2285 APPROVE, stackiq#3737 APPROVE, pipelinq#6959 FIXED (conflict resolved)
 - 2027-01-01T16:12:32Z bb-1 run-end 29m reason:other: queue empty, remaining ready stories not buildable here (learniq#4639 and shillinq#4960 need a live stack or library work, openregister#22274 exhausted); openregister#16217 left as design question stories:ConductionNL/openregister#23588
+2027-01-01T16:22:13Z bb-1 end reviews also: pipelinq#6546 APPROVE, nextcloud-vue#3970 APPROVE, openregister#18498 CHANGES (overlaps SeedShipmentRecord on base)
+- 2027-01-01T16:22:13Z bb-1 run-end 38m reason:other: built openregister#23588 (PR #23615), 6 reviews posted; remaining change-request rows (openregister#20512, #20712, #20788, #20688) need a fix-sized run stories:ConductionNL/openregister#23588
+2027-01-01T16:27:09Z bb-7 start pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL config skill:yes reviewskill:yes
