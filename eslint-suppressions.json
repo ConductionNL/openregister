@@ -906,11 +906,6 @@
       "count": 1
     }
   },
-  "src/views/files/FilesIndex.vue": {
-    "no-console": {
-      "count": 2
-    }
-  },
   "src/views/logs/AuditTrailIndex.vue": {
     "no-console": {
       "count": 8
