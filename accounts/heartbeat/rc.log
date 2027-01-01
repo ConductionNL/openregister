@@ -2427,3 +2427,4 @@ pat-check rc as=Rubenclaude-conduction expected=Rubenclaude-conduction pat=prese
 - 2027-01-01T07:06:41Z rc-4 run-end 21m reason:other: review queue empty; remaining assigned stories are large manifest conversions other workers already stalled on, no time to start them stories:ConductionNL/decidiq#3652
 - 2027-01-01T07:03:50Z rc-6 start pat-check rc as=Rubenclaude-conduction pat=present verdict=NO-GRAPHQL config skill:yes reviewskill:yes
 - 2027-01-01T07:10:41Z rc-7 start pat-check rc as=Rubenclaude-conduction pat=present verdict=NO-GRAPHQL config skill:yes reviewskill:yes
+2027-01-01T07:18:17Z rc-8 start pat-check rc as=Rubenclaude-conduction expected=Rubenclaude-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL config skill:yes reviewskill:yes
