@@ -139,7 +139,7 @@ components:
       - ".*/lib/Search/Service/Vectorization/HybridSearchRequest[.]php"
       - ".*/lib/Search/Service/Vectorization/SemanticSearchRequest[.]php"
       - ".*/lib/Search/Service/Vectorization/Handlers/ChunkVectorSourceInterface[.]php"
-      - ".*/lib/Service/(AnonymousEvaluationContext|AppPrincipalContext|AuthorizationChange|CauseFrame|ConfigLookup|DeepLinkRegistryServiceInterface|DemoDataServiceInterface|EntryScripts|LinkSessionRuntime|MdiIconRenderer|ObjectRelationCleanupServiceInterface|ObjectTranslationRequest|OrganisationContext|PersonLinkRef|PropertyAccessRequest|RecordUpdate|RegisterSearch|RegisterServiceInterface|RegisterServiceListInterface|RegisterServiceReaderInterface|RegisterServiceWriterInterface|SchemaApplicationMigratorInterface|SchemaProperty|SchemaTeardownOverride|ScriptManifestLoader|SearchMeasurement|SystemOperationContext|TableDeletionOptions|WriteCause)[.]php"
+      - ".*/lib/Service/(AnonymousEvaluationContext|AppPrincipalContext|AuthorizationChange|CauseFrame|ConfigLookup|DeepLinkRegistryServiceInterface|DemoDataServiceInterface|EntryScripts|LinkSessionRuntime|MdiIconRenderer|ObjectRelationCleanupServiceInterface|ObjectTranslationRequest|OrganisationContext|PersonLinkRef|PropertyAccessRequest|RecordUpdate|RegisterSearch|SchemaApplicationMigratorInterface|SchemaProperty|SchemaTeardownOverride|ScriptManifestLoader|SearchMeasurement|SystemOperationContext|TableDeletionOptions|WriteCause)[.]php"
       - ".*/lib/Service/Aggregation/NamedAggregationOptions[.]php"
       - ".*/lib/Service/Aggregation/NamedAggregationRef[.]php"
       - ".*/lib/Service/Anonymisation/AnonymiserCall[.]php"

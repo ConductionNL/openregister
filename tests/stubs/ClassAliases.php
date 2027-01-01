@@ -51,6 +51,11 @@ namespace OCA\OpenRegister\Listener {
 	}
 }
 
+namespace OCA\OpenRegister\Repair {
+	interface FlowTimerRegisterPathInterface extends \OCA\OpenRegister\Kernel\Contracts\Processes\FlowTimerRegisterPathInterface {
+	}
+}
+
 namespace OCA\OpenRegister\Service\Aggregation {
 	interface AggregationRunnerInterface extends \OCA\OpenRegister\Kernel\Contracts\Core\AggregationRunnerInterface {
 	}
@@ -58,6 +63,11 @@ namespace OCA\OpenRegister\Service\Aggregation {
 
 namespace OCA\OpenRegister\Service\Configuration {
 	interface DescriptorConfigIdsInterface extends \OCA\OpenRegister\Kernel\Contracts\Configuration\DescriptorConfigIdsInterface {
+	}
+}
+
+namespace OCA\OpenRegister\Service {
+	interface DemoDataServiceInterface extends \OCA\OpenRegister\Kernel\Contracts\Core\DemoDataServiceInterface {
 	}
 }
 
@@ -111,6 +121,11 @@ namespace OCA\OpenRegister\Service\Notification {
 	}
 }
 
+namespace OCA\OpenRegister\Service {
+	interface ObjectRelationCleanupServiceInterface extends \OCA\OpenRegister\Kernel\Contracts\Core\ObjectRelationCleanupServiceInterface {
+	}
+}
+
 namespace OCA\OpenRegister\Service\ObjectSource {
 	interface TablesCatalogueInterface extends \OCA\OpenRegister\Kernel\Contracts\Core\TablesCatalogueInterface {
 	}
@@ -131,6 +146,26 @@ namespace OCA\OpenRegister\Service\Rbac {
 	}
 }
 
+namespace OCA\OpenRegister\Service {
+	interface RegisterServiceInterface extends \OCA\OpenRegister\Kernel\Contracts\Core\RegisterServiceInterface {
+	}
+}
+
+namespace OCA\OpenRegister\Service {
+	interface RegisterServiceListInterface extends \OCA\OpenRegister\Kernel\Contracts\Core\RegisterServiceListInterface {
+	}
+}
+
+namespace OCA\OpenRegister\Service {
+	interface RegisterServiceReaderInterface extends \OCA\OpenRegister\Kernel\Contracts\Core\RegisterServiceReaderInterface {
+	}
+}
+
+namespace OCA\OpenRegister\Service {
+	interface RegisterServiceWriterInterface extends \OCA\OpenRegister\Kernel\Contracts\Core\RegisterServiceWriterInterface {
+	}
+}
+
 namespace OCA\OpenRegister\Service\Retention {
 	interface ExpiredObjectStoreInterface extends \OCA\OpenRegister\Kernel\Contracts\Core\ExpiredObjectStoreInterface {
 	}
@@ -143,6 +178,11 @@ namespace OCA\OpenRegister\Service\Schemas {
 
 namespace OCA\OpenRegister\Service {
 	interface SettingsServiceInterface extends \OCA\OpenRegister\Kernel\Contracts\Core\SettingsServiceInterface {
+	}
+}
+
+namespace OCA\OpenRegister\Service {
+	interface SharedMasterDataServiceInterface extends \OCA\OpenRegister\Kernel\Contracts\Core\SharedMasterDataServiceInterface {
 	}
 }
 

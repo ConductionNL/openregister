@@ -3705,6 +3705,7 @@ OC.L10N.register(
     "Read at {time}. Tables: {tables}, rows: {rows}, link fields: {links}" : "Nolasīts {time}. Tabulas: {tables}, rindas: {rows}, saišu lauki: {links}",
     "Read base" : "Nolasīt bāzi",
     "Read entry visibility updated" : "Lasījumu ierakstu redzamība atjaunināta",
+    "Read from the repository, not yet published on the static site" : "Nolasīts no repozitorija, vēl nav publicēts statiskajā vietnē",
     "Read from {directory}" : "Nolasīts no {directory}",
     "Read only" : "Tikai lasāms",
     "Read, not changed: {count}" : "Nolasīts, nav mainīts: {count}",
