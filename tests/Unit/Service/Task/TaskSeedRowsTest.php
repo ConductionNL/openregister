@@ -41,6 +41,7 @@ use RuntimeException;
 
 #[UsesClass(\OCA\OpenRegister\Service\Task\TaskState::class)]
 #[CoversClass(\OCA\OpenRegister\Service\Task\TaskSeedRows::class)]
+#[UsesClass(\OCA\OpenRegister\Db\Task::class)]
 class TaskSeedRowsTest extends TestCase {
 
 	/**
