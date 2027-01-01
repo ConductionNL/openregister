@@ -243,6 +243,23 @@ class FlowVersionService implements FlowVersionServiceInterface {
 			$options = new FlowPublishOptions(publishedBy: $publishedBy, bump: $bump);
 		}
 
+		return $this->publishWith(flow: $flow, options: $options);
+	}//end publish()
+
+	/**
+	 * Pin the head as publishable, then publish it in one transaction with the given options.
+	 *
+	 * @param Flow               $flow    The flow whose head is being published.
+	 * @param FlowPublishOptions $options Who publishes and the bump asked for.
+	 *
+	 * @throws FlowLifecycleRefused When the head is not a draft, or has a dead end.
+	 * @throws Throwable            When the transaction could not be committed.
+	 *
+	 * @return FlowVersion The now-published version.
+	 *
+	 * @spec openspec/specs/flow-definition-versioning/spec.md
+	 */
+	private function publishWith(Flow $flow, FlowPublishOptions $options): FlowVersion {
 		$run = new FlowPublishRun(flow: $flow, options: $options);
 		$run->graph = $this->graphOf(flow: $flow);
 		$run->hash = $this->pinPublishable(flow: $flow, graph: $run->graph);
@@ -251,10 +268,9 @@ class FlowVersionService implements FlowVersionServiceInterface {
 
 		return $this->transaction->run(
 			work: fn (): FlowVersion => $this->publishRun(run: $run),
-			flowId: $flowId,
-			failure: 'Publish failed for flow "' . $flowId . '"'
+			failure: ['flow' => $flowId, 'message' => 'Publish failed for flow "' . $flowId . '"']
 		);
-	}//end publish()
+	}//end publishWith()
 
 	/**
 	 * The release's positional `$publishedBy`: what was passed in the options slot when it is not options.
@@ -398,8 +414,7 @@ class FlowVersionService implements FlowVersionServiceInterface {
 
 		return $this->transaction->run(
 			work: fn (): FlowVersion => $this->storeDraft(flow: $flow),
-			flowId: $flowId,
-			failure: 'Could not create a draft of flow "' . $flowId . '"'
+			failure: ['flow' => $flowId, 'message' => 'Could not create a draft of flow "' . $flowId . '"']
 		);
 
 	}//end createDraft()
@@ -476,8 +491,7 @@ class FlowVersionService implements FlowVersionServiceInterface {
 
 		return $this->transaction->run(
 			work: fn (): FlowVersion => $this->storeDeprecation(flow: $flow, published: $published),
-			flowId: $flowId,
-			failure: 'Could not deprecate flow "' . $flowId . '"'
+			failure: ['flow' => $flowId, 'message' => 'Could not deprecate flow "' . $flowId . '"']
 		);
 
 	}//end deprecate()

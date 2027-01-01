@@ -66,6 +66,26 @@ final class ReportRelatedReaders {
 	}//end current()
 
 	/**
+	 * Whether a section's `groupBy` is a relation path of its source schema.
+	 *
+	 * False when no relation-path reader is wired, so a dotted field then stays with the aggregation runner.
+	 *
+	 * @param ReportSectionSource $source  Where the section counts.
+	 * @param string              $groupBy The field the section groups by.
+	 *
+	 * @return bool
+	 *
+	 * @spec openspec/specs/rapportage-bi-export/spec.md#requirement-the-system-must-support-configurable-report-templates
+	 */
+	public function groupsRelation(ReportSectionSource $source, string $groupBy): bool {
+		if ($this->groups === null) {
+			return false;
+		}
+
+		return $this->groups->readsPath(source: $source, groupBy: $groupBy);
+	}//end groupsRelation()
+
+	/**
 	 * The relation-path group reader.
 	 *
 	 * @return ReportRelationGroups

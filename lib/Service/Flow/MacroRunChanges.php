@@ -114,10 +114,7 @@ final class MacroRunChanges {
 			return null;
 		}
 
-		return [
-			'step' => ($labels[$node] ?? $node),
-			'kind' => $kind,
-		];
+		return ['step' => ($labels[$node] ?? $node), 'kind' => $kind];
 	}//end changeOf()
 
 	/**

@@ -110,9 +110,9 @@ class RegisterDescriptorController extends Controller {
 	}//end index()
 
 	/**
-	 * The inventory rows with their total and how many are absent or behind.
+	 * The inventory rows with their total and how many are absent, behind or incomplete.
 	 *
-	 * @return array{results: array<int, array<string, string|null>>, total: int, absent: int, behind: int} The payload.
+	 * @return array{results: array<int, array<string, string|null>>, total: int, absent: int, behind: int, incomplete: int} The payload.
 	 *
 	 * @spec openspec/specs/register-descriptor-admin/spec.md
 	 */
@@ -125,6 +125,7 @@ class RegisterDescriptorController extends Controller {
 			'total'   => count($rows),
 			'absent'  => count(array_keys($states, RegisterDescriptorServiceInterface::STATE_ABSENT, true)),
 			'behind'  => count(array_keys($states, RegisterDescriptorServiceInterface::STATE_BEHIND, true)),
+			'incomplete' => count(array_keys($states, RegisterDescriptorServiceInterface::STATE_INCOMPLETE, true)),
 		];
 	}//end inventoryPayload()
 

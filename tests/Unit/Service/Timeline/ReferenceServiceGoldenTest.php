@@ -33,6 +33,7 @@ use OCA\OpenRegister\Notifications\Service\Timeline\ReferenceService;
 use OCA\OpenRegister\Notifications\Service\Timeline\ReferenceSource;
 use OCA\OpenRegister\Tests\Unit\Support\FindCallShape;
 use OCP\AppFramework\Db\Entity;
+use PHPUnit\Framework\Attributes\UsesTrait;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
@@ -41,22 +42,13 @@ use RuntimeException;
 
 #[CoversClass(\OCA\OpenRegister\Notifications\Service\Timeline\ReferenceService::class)]
 #[UsesClass(\OCA\OpenRegister\Notifications\Service\Timeline\TimelineValidationException::class)]
-#[UsesClass(\OCA\OpenRegister\Notifications\Service\Timeline\OptionalPayloadString::class)]
+#[UsesTrait(\OCA\OpenRegister\Notifications\Service\Timeline\OptionalPayloadString::class)]
 #[UsesClass(\OCA\OpenRegister\Notifications\Service\Timeline\ReferenceSource::class)]
 #[UsesClass(\OCA\OpenRegister\Notifications\Db\EntryReference::class)]
 #[UsesClass(\OCA\OpenRegister\Notifications\Db\ReferencePattern::class)]
 #[UsesClass(\OCA\OpenRegister\Db\ObjectEntity::class)]
 #[UsesClass(\OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindOptions::class)]
 #[UsesClass(\OCA\OpenRegister\Notifications\Db\AdministeredDeclaration::class)]
-#[UsesClass(\OCA\OpenRegister\Contract\ObjectFindOptions::class)]
-#[UsesClass(\OCA\OpenRegister\Contract\BulkBatchDefaults::class)]
-#[UsesClass(\OCA\OpenRegister\Contract\BulkSaveOptions::class)]
-#[UsesClass(\OCA\OpenRegister\Contract\ObjectFindTarget::class)]
-#[UsesClass(\OCA\OpenRegister\Contract\ObjectSaveOptions::class)]
-#[UsesClass(\OCA\OpenRegister\Contract\ObjectSelection::class)]
-#[UsesClass(\OCA\OpenRegister\Contract\SaveActor::class)]
-#[UsesClass(\OCA\OpenRegister\Contract\SavePolicy::class)]
-#[UsesClass(\OCA\OpenRegister\Contract\SearchOptions::class)]
 class ReferenceServiceGoldenTest extends TestCase {
 	private const FIXTURE = __DIR__ . '/fixtures/reference-service-golden.json';
 

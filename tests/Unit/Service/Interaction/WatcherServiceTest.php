@@ -36,6 +36,8 @@ use OCA\OpenRegister\Service\Rbac\ObjectScopeResolver;
 use OCP\IGroupManager;
 use OCP\IUser;
 use OCP\IUserSession;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 
@@ -47,6 +49,14 @@ use Psr\Log\LoggerInterface;
  * because a service that quietly does nothing looks identical to one that
  * worked when only the mechanism is asserted.
  */
+#[CoversClass(\OCA\OpenRegister\Service\Interaction\WatcherService::class)]
+#[UsesClass(\OCA\OpenRegister\Db\ObjectEntity::class)]
+#[UsesClass(\OCA\OpenRegister\Db\Schema::class)]
+#[UsesClass(\OCA\OpenRegister\Notifications\Db\Watcher::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Interaction\AddressedObject::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Interaction\WatcherCaller::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Interaction\WatcherStore::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Rbac\ObjectScopeResolver::class)]
 class WatcherServiceTest extends TestCase {
 
 	/**

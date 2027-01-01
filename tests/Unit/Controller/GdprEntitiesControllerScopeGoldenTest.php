@@ -54,6 +54,7 @@ use RuntimeException;
 #[UsesClass(\OCA\OpenRegister\Db\Organisation::class)]
 #[UsesClass(\OCA\OpenRegister\Controller\Support\OrganisationScopeFilter::class)]
 #[UsesClass(\OCA\OpenRegister\Controller\Support\GdprEntityQueries::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\AppInfo\ClassAliasMap::class)]
 class GdprEntitiesControllerScopeGoldenTest extends TestCase {
 	private const FIXTURE = __DIR__ . '/fixtures/gdpr-entities-scope-golden.json';
 

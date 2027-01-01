@@ -31,15 +31,16 @@ use OCP\IDBConnection;
 use PDO;
 use PDOStatement;
 use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 
 /**
  * The reader answers catalogue questions against a real in-memory SQLite database.
  *
- * @uses   \OCA\OpenRegister\Db\MagicMapper\SqliteCatalogue
  *
  * @spec openspec/specs/magic-table-columns/spec.md#requirement-the-catalogue-of-a-magic-table-is-read-on-sqlite-too
  */
+#[UsesClass(\OCA\OpenRegister\Db\MagicMapper\SqliteCatalogue::class)]
 #[CoversClass(\OCA\OpenRegister\Db\SqliteCatalogueReader::class)]
 class SqliteCatalogueReaderTest extends TestCase {
 

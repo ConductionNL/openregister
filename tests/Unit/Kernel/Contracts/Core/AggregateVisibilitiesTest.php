@@ -24,14 +24,14 @@ use OCA\OpenRegister\Db\Schema;
 use OCA\OpenRegister\Kernel\Contracts\Core\AggregateVisibilities;
 use OCA\OpenRegister\Kernel\Contracts\Core\PropertyRbacHandlerInterface;
 use OCA\OpenRegister\Service\Rbac\AggregateVisibility;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use ReflectionClass;
 
-/**
- * @covers \OCA\OpenRegister\Kernel\Contracts\Core\AggregateVisibilities
- * @uses   \OCA\OpenRegister\Service\Rbac\RbacRuleChecks
- * @uses   \OCA\OpenRegister\Service\Rbac\AggregateVisibility
- */
+#[CoversClass(\OCA\OpenRegister\Kernel\Contracts\Core\AggregateVisibilities::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Rbac\RbacRuleChecks::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Rbac\AggregateVisibility::class)]
 final class AggregateVisibilitiesTest extends TestCase {
 
 	/**

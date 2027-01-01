@@ -576,11 +576,8 @@ class RelationGraphService implements RelationGraphServiceInterface {
 		$edges  = [];
 		foreach ($this->linksOf(relations: ($object->getRelations() ?? []), uuid: $uuid) as [$path, $target]) {
 			$descriptor = $this->sources->relationTypes->descriptorFor(schema: $schema, property: $path, language: $language);
-			$row        = $this->sources->relationTypes->row(
-				descriptor: $descriptor,
-				direction: RelationTypeResolverInterface::DIRECTION_OUTGOING,
-				path: $path
-			);
+			$direction  = RelationTypeResolverInterface::DIRECTION_OUTGOING;
+			$row        = $this->sources->relationTypes->row(descriptor: $descriptor, direction: $direction, path: $path);
 			$edges[]    = ['from' => $uuid, 'to' => $target] + $this->shapes->outgoingDetails(row: $row);
 		}
 

@@ -27,34 +27,69 @@ namespace OCA\OpenRegister\Search\Service\Reporting;
 /**
  * One section of a json report, named by its key or by its position.
  *
- * A key wins over a position. A section compared with the previous year appears
- * twice under the same key; the first one, the requested period, is picked.
+ * A key wins over a position. A section compared with earlier periods appears
+ * once per period under the same key, and each comparison block says which
+ * comparison it is. Without a period the block of the requested period is
+ * picked; with one, the block of that comparison.
  *
- * @spec openspec/specs/rapportage-bi-export/spec.md#requirement-the-system-must-support-configurable-report-templates
+ * @spec openspec/changes/report-section-comparison-period/specs/rapportage-bi-export/spec.md#requirement-a-widget-reads-a-report-section-of-a-chosen-comparison-period
  */
 final class ReportJsonSection {
 	/**
-	 * The section the widget asked for, or null when the report has none by that name.
+	 * Constructor.
+	 *
+	 * @param string $period A comparison (`previous-period`, `previous-year`, `earlier-year`), or '' for the requested period.
+	 */
+	public function __construct(
+		private readonly string $period='',
+	) {
+	}//end __construct()
+
+	/**
+	 * The section the widget asked for, or null when the report has none by that name and period.
 	 *
 	 * @param array<string, mixed> $document The json report.
 	 * @param string               $wanted   A section key, or its position counted from 0.
 	 *
 	 * @return array<string, mixed>|null
 	 *
-	 * @spec openspec/specs/rapportage-bi-export/spec.md#requirement-the-system-must-support-configurable-report-templates
+	 * @spec openspec/changes/report-section-comparison-period/specs/rapportage-bi-export/spec.md#requirement-a-widget-reads-a-report-section-of-a-chosen-comparison-period
 	 */
 	public function pick(array $document, string $wanted): ?array {
 		$sections = array_values(array_filter((array)($document['sections'] ?? []), 'is_array'));
-		foreach ($sections as $section) {
-			if (($section['key'] ?? '') === $wanted) {
-				return $section;
+		$keyed    = array_values(
+			array_filter($sections, static fn (array $section): bool => ($section['key'] ?? '') === $wanted)
+		);
+		if ($keyed !== []) {
+			return $this->block(blocks: $keyed);
+		}
+
+		if (ctype_digit($wanted) === false || $this->period !== '') {
+			return null;
+		}
+
+		return ($sections[(int)$wanted] ?? null);
+	}//end pick()
+
+	/**
+	 * The block of one section for the period: its comparison block, or the first
+	 * block that is no comparison (else the first block, for a document without marks).
+	 *
+	 * @param array<int, array<string, mixed>> $blocks The section's blocks, in document order.
+	 *
+	 * @return array<string, mixed>|null
+	 */
+	private function block(array $blocks): ?array {
+		foreach ($blocks as $block) {
+			if ((string)($block['comparison'] ?? '') === $this->period) {
+				return $block;
 			}
 		}
 
-		if (ctype_digit($wanted) === true) {
-			return ($sections[(int)$wanted] ?? null);
+		if ($this->period !== '') {
+			return null;
 		}
 
-		return null;
-	}//end pick()
+		return $blocks[0];
+	}//end block()
 }//end class

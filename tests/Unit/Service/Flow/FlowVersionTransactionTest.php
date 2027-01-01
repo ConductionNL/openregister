@@ -81,8 +81,7 @@ class FlowVersionTransactionTest extends TestCase {
 				$this->calls[] = 'work';
 				return $stored;
 			},
-			flowId: 'flow-1',
-			failure: 'Could not deprecate flow "flow-1"'
+			failure: ['flow' => 'flow-1', 'message' => 'Could not deprecate flow "flow-1"']
 		);
 
 		$this->assertSame(expected: $stored, actual: $result);
@@ -106,8 +105,7 @@ class FlowVersionTransactionTest extends TestCase {
 				work: static function (): FlowVersion {
 					throw new RuntimeException('flow row locked');
 				},
-				flowId: 'flow-1',
-				failure: 'Publish failed for flow "flow-1"'
+				failure: ['flow' => 'flow-1', 'message' => 'Publish failed for flow "flow-1"']
 			);
 			$this->fail(message: 'The failure was swallowed.');
 		} catch (RuntimeException $e) {
@@ -134,8 +132,7 @@ class FlowVersionTransactionTest extends TestCase {
 		try {
 			(new FlowVersionTransaction(db: $this->connection(commitFails: true), logger: $logger))->run(
 				work: static fn (): FlowVersion => new FlowVersion(),
-				flowId: 'flow-2',
-				failure: 'Could not create a draft of flow "flow-2"'
+				failure: ['flow' => 'flow-2', 'message' => 'Could not create a draft of flow "flow-2"']
 			);
 		} finally {
 			$this->assertSame(expected: ['begin', 'commit', 'rollBack'], actual: $this->calls);

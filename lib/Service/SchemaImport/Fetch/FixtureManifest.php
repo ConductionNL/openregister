@@ -150,8 +150,35 @@ final class FixtureManifest {
 			throw new InvalidArgumentException('A schema import fixture file must be inside the fixture directory: ' . $file . '.');
 		}
 
-		return self::read(path: $this->directory . '/' . $file, missing: 'The schema import fixture file ' . $file . ' cannot be read.');
+		$path = $this->directory . '/' . $file;
+		$this->assertInside(path: $path, file: $file);
+
+		return self::read(path: $path, missing: 'The schema import fixture file ' . $file . ' cannot be read.');
 	}//end body()
+
+	/**
+	 * Refuse a fixture file whose resolved path leaves the fixture directory, for example through a symlink.
+	 *
+	 * A path that does not resolve is left to read(), which reports it as unreadable.
+	 *
+	 * @param string $path The fixture file's path.
+	 * @param string $file The file as the manifest names it.
+	 *
+	 * @return void
+	 *
+	 * @throws InvalidArgumentException When the resolved file is outside the resolved directory.
+	 */
+	private function assertInside(string $path, string $file): void {
+		$root     = realpath($this->directory);
+		$resolved = realpath($path);
+		if ($root === false || $resolved === false) {
+			return;
+		}
+
+		if (str_starts_with($resolved, rtrim($root, '/') . '/') === false) {
+			throw new InvalidArgumentException('A schema import fixture file must be inside the fixture directory: ' . $file . '.');
+		}
+	}//end assertInside()
 
 	/**
 	 * The responses and the normalised host map of a decoded manifest.
