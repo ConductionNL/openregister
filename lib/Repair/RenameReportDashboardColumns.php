@@ -147,13 +147,21 @@ class RenameReportDashboardColumns implements IRepairStep {
 
 		if (in_array($move->new, $columns, true) === false) {
 			$renamed = $this->exec(sql: 'ALTER TABLE ' . $table . ' RENAME COLUMN ' . $old . ' TO ' . $new);
-			return ($renamed === true ? 'renamed' : null);
+			if ($renamed === true) {
+				return 'renamed';
+			}
+
+			return null;
 		}
 
 		$copied = $this->exec(
 			sql: 'UPDATE ' . $table . ' SET ' . $new . ' = ' . $old . ' WHERE ' . $new . ' IS NULL AND ' . $old . ' IS NOT NULL'
 		);
-		return ($copied === true ? 'copied' : null);
+		if ($copied === true) {
+			return 'copied';
+		}
+
+		return null;
 	}//end migrateColumn()
 
 	/**
