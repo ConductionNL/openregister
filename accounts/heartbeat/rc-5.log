@@ -291,3 +291,4 @@ pat-check rc as=Rubenclaude-conduction expected=Rubenclaude-conduction pat=prese
 2027-01-01T22:30:18Z rc-5 end ConductionNL/dossiq#11270 progress comment only (interim reports onto obligations needs a data-model step; plan for next run)
 2027-01-01T22:30:18Z rc-5 end ConductionNL/hermiq#3283 QUESTION posted, status:needs-ruben (story description is stale)
 - 2027-01-01T22:30:18Z rc-5 run-end 35m reason:other: review queue empty after resolving the pipelinq promotion conflict; GitHub search hit a secondary rate limit twice and repeated next returned my own claimed story, so I picked coverage stories by hand; auto mode bounced combined commit/push calls so I split them stories:ConductionNL/dossiq#11364,ConductionNL/filinq#3522,ConductionNL/filinq#3524,ConductionNL/filinq#3520,ConductionNL/opencatalogi#4223
+2027-01-01T22:32:52Z rc-5 end review ConductionNL/filinq#3576 APPROVE posted (small test-coverage PR)
