@@ -2489,6 +2489,15 @@ pat-check rc as=Rubenclaude-conduction expected=Rubenclaude-conduction pat=prese
 - 2027-01-01T12:10:52Z rc-4 end ConductionNL/pipelinq#6331 PR #6870 opened, about 41 PHPUnit deprecations removed
 - 2027-01-01T12:10:52Z rc-4 run-end 30m reason:other: review queue listing timed out and priority promotions were held by other workers; one slice PR opened stories:ConductionNL/pipelinq#6331
 2027-01-01T12:02:18Z rc-3 progress reviews approved: openregister#17230,#17656,#23516,#23517,#23525,#23506,#23567; nextcloud-vue#3953; opencatalogi#4209; dossiq#11217,#11218; pipelinq#6369,#6819; versioniq#1614
+- 2027-01-01T12:03:32Z rc-6 start pat-check rc as=Rubenclaude-conduction expected=Rubenclaude-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL config skill:yes reviewskill:yes
+- 2027-01-01T12:14:36Z rc-6 end ConductionNL/openregister#21634 merged main into PR 23555 (red checks were base-side); #20189 ratchet fixed by merging main
+- 2027-01-01T12:21:34Z rc-6 end ConductionNL/dossiq#11013 slice PR dossiq#11233 (erasure four-eyes, 1200->1199), spec drift findings posted; story released
+- 2027-01-01T12:21:34Z rc-6 run-end 18m reason:other: reviews blocked (review-pr skill in this sandbox has no pool mode, so APPROVE posts are refused without the marker; integriq#5499 too large); remaining dossiq coverage scenarios name code that no longer exists stories:ConductionNL/openregister#21634,ConductionNL/dossiq#11013
+2027-01-01T12:15:14Z rc-3 end 22 reviews posted (approvals) plus nextcloud-vue#3804 conflict fixed and handed back; openregister#21984 conflict not taken (no clone of the large repo)
+- 2027-01-01T12:15:14Z rc-3 run-end 34m reason:other: review queue worked; remaining PRs large or held by siblings stories:none
 2027-01-01T12:12:22Z rc-7 start pat-check rc as=Rubenclaude-conduction expected=Rubenclaude-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL config skill:yes reviewskill:yes
 2027-01-01T12:48:08Z rc-7 end reviews: buildiq#2972 CHANGES (2 bugs + gate 16), dossiq#11234/#11240/#11239/#11243 and hermiq#3279 APPROVE; merged main into workspace-demo#451 and thematiq#4627 (sibling had pushed the identical merge)
 - 2027-01-01T12:48:08Z rc-7 run-end 38m reason:other: queue down to conflicts and a medium repair PR that did not fit the time left stories:ConductionNL/thematiq#3742
+2027-01-01T12:17:36Z rc-8 start pat-check rc as=Rubenclaude-conduction expected=Rubenclaude-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL config skill:yes reviewskill:yes
+2027-01-01T12:36:08Z rc-2 start pat-check rc as=Rubenclaude-conduction expected=Rubenclaude-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL config skill:yes reviewskill:yes
+2027-01-01T12:43:06Z rc-3 start pat-check rc as=Rubenclaude-conduction expected=Rubenclaude-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL config skill:yes reviewskill:yes
