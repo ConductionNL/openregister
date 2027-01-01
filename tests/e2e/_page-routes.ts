@@ -82,13 +82,13 @@ export const SearchTrailIndex = '/search-trails'
 /** `src/views/logs/AuditTrailIndex.vue` — audit-trail log. */
 export const AuditTrailIndex = '/audit-trails'
 
-/** `src/views/files/FilesIndex.vue` — files surface. */
+/** The `files` manifest page (type `files`) — files surface. */
 export const FilesIndex = '/files'
 
 /** `src/views/avg/AvgIndex.vue` — AVG / GDPR surface. */
 export const AvgIndex = '/avg'
 
-/** `src/views/reports/ReportsIndex.vue` — report/dashboard list. */
+/** The shared `type: "reports"` page — report dashboards as cards. */
 export const ReportsIndex = '/reports'
 
 /** `src/views/account/MyAccount.vue` — the signed-in user's own account page. */

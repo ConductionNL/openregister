@@ -62,6 +62,8 @@ use RuntimeException;
 #[UsesClass(DeletionAttribution::class)]
 #[UsesClass(SourcedTable::class)]
 #[UsesClass(RegisterSchema::class)]
+#[UsesClass(\OCA\OpenRegister\Db\ObjectEntity::class)]
+#[UsesClass(\OCA\OpenRegister\Db\Register::class)]
 final class ExternalObjectDeleteTest extends TestCase {
 
 	/**

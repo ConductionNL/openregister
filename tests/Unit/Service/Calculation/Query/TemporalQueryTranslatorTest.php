@@ -28,7 +28,7 @@ use OCA\OpenRegister\Service\Calculation\Query\TemporalOrder;
 use OCA\OpenRegister\Service\Calculation\Query\TemporalPredicate;
 use OCA\OpenRegister\Service\Calculation\Query\TemporalOperands;
 use OCA\OpenRegister\Service\Calculation\Query\TemporalQueryTranslator;
-use OCA\OpenRegister\Service\Calculation\Query\UntranslatableCalculationException;
+use OCA\OpenRegister\Kernel\Contracts\Core\UntranslatableCalculationException;
 use OCA\OpenRegister\Service\Calculation\Query\ValueComparison;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\DataProvider;
