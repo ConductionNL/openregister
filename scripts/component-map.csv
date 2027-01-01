@@ -243,12 +243,12 @@ Command/UnknownMetadataConditionsCommand.php,56,Command,Service,Service/Command/
 Contacts/ContactsMenuProvider.php,128,Contacts,Platform,Platform/Contacts/ContactsMenuProvider.php,0,,Integrations
 ContextChat/ContentProvider.php,145,ContextChat,Platform,Platform/ContextChat/ContentProvider.php,1,194,Integrations
 ContextChat/ContentProviderRegistrationListener.php,26,ContextChat,Flows,Flows/ContextChat/ContentProviderRegistrationListener.php,0,,Integrations
-Contract/EmailLinkReaderInterface.php,6,Contract,Contract,Contract/EmailLinkReaderInterface.php,2,,Kernel
+Contract/EmailLinkReaderInterface.php,6,Contract,Contract,Contract/EmailLinkReaderInterface.php,2,,Integrations
 Contract/ObjectEntityInterface.php,12,Contract,Contract,Contract/ObjectEntityInterface.php,578,,Kernel
 Contract/ObjectServiceInterface.php,160,Contract,Contract,Contract/ObjectServiceInterface.php,2695,,Kernel
 Contract/RegisterSlugResolution.php,25,Contract,Contract,Contract/RegisterSlugResolution.php,46,,Kernel
 Contract/RegisterSlugResolverInterface.php,7,Contract,Contract,Contract/RegisterSlugResolverInterface.php,63,,Kernel
-Contract/ToolInvocationRecorderInterface.php,4,Contract,Contract,Contract/ToolInvocationRecorderInterface.php,1,,Kernel
+Contract/ToolInvocationRecorderInterface.php,4,Contract,Contract,Contract/ToolInvocationRecorderInterface.php,1,,Integrations
 Controller/AccessLinkController.php,272,Controller,Access,Access/Controller/AccessLinkController.php,0,,Core
 Controller/AccessLinkPageController.php,29,Controller,Access,Access/Controller/AccessLinkPageController.php,0,,Core
 Controller/ActivityFeedController.php,189,Controller,Integrations,Integrations/Controller/ActivityFeedController.php,0,,Integrations
@@ -5973,7 +5973,7 @@ Migration/Version1Date20261121190000.php,,Migration,,,,,Platform
 BackgroundJob/BackfillEmailLinkMessageIdJob.php,,BackgroundJob,,,,,Integrations
 Notifications/Service/EmailLinkMessageIdBackfill.php,,Notifications,,,,,Integrations
 Notifications/Service/OutboundMailLinkWriter.php,,Notifications,,,,,Integrations
-Contract/ReplyThreadResolutionInterface.php,,Contract,,,,,Kernel
+Contract/ReplyThreadResolutionInterface.php,,Contract,,,,,Integrations
 Service/Mail/MailThreadService.php,,Service,,,,,Files
 Migration/Version1Date20261114103700.php,,Migration,,,,,Platform
 Exception/TaskMandateRefusedException.php,,Exception,Exception,Exception/TaskMandateRefusedException.php,0,,Processes
@@ -6027,7 +6027,7 @@ Service/Export/PublicExportResult.php,,Service,,,,,Configuration
 Service/Export/PublicExportService.php,,Service,,,,,Configuration
 Service/Export/SheetTitle.php,,Service,,,,,Configuration
 Service/Export/SpreadsheetCell.php,,Service,,,,,Kernel
-Contract/ObjectFileReaderInterface.php,4,Contract,Contract,Contract/ObjectFileReaderInterface.php,1,,Kernel
+Contract/ObjectFileReaderInterface.php,4,Contract,Contract,Contract/ObjectFileReaderInterface.php,1,,Core
 Service/File/ObjectFileReader.php,14,Service,Service,Service/File/ObjectFileReader.php,0,,Core
 Controller/FileEntityRelationsController.php,,Controller,,,,,Processes
 Controller/Support/FileEntityRelationsServices.php,20,Controller,,,,,Processes
@@ -6534,7 +6534,7 @@ Service/Audit/ReadRuleRequests.php,,Service,Core,,0,,Core
 Service/Audit/ReadRuleBlock.php,,Service,Core,,0,,Core
 Service/Audit/ReadRuleSchemaBlocks.php,,Service,Core,,0,,Core
 Migration/Version1Date20261124210000.php,,Migration,,,,,Compliance
-Contract/FileTextReaderInterface.php,53,Contract,Contract,Contract/FileTextReaderInterface.php,0,,Kernel
+Contract/FileTextReaderInterface.php,53,Contract,Contract,Contract/FileTextReaderInterface.php,0,,Files
 Files/Service/TextExtraction/ExtractionTarget.php,58,Files,Files,Files/Service/TextExtraction/ExtractionTarget.php,0,,Files
 Files/Service/TextExtraction/FileTextReader.php,119,Files,Files,Files/Service/TextExtraction/FileTextReader.php,0,,Files
 Service/Schemas/PortalPropertyPolicy.php,,Service,,,,,Core
@@ -7531,6 +7531,10 @@ Db/FlowRun/FlowRunRowWrites.php,,Db,,,,,Processes
 Kernel/Contracts/Core/FolderAccessCheck.php,,Kernel,,,,,Core
 Controller/Support/CeilingGrants.php,,Controller,,,,,Core
 Controller/Support/RoleGain.php,,Controller,,,,,Core
+Contract/ObjectTaskRecord.php,,Contract,,,,,Processes
+Contract/ObjectTaskReaderInterface.php,,Contract,,,,,Processes
+Contract/IdentifierMatchInterface.php,,Contract,,,,,Core
+Contract/ActingAgentContextInterface.php,,Contract,,,,,Compliance
 BulkAction/ExportSelectionTarget.php,,BulkAction,,,,,Configuration
 Db/FlowMomentKey.php,,Db,,,,,Processes
 Db/FlowRun/FlowRunWindow.php,,Db,,,,,Processes
