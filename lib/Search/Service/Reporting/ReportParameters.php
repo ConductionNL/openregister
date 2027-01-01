@@ -66,14 +66,15 @@ final class ReportParameters {
 		$declared    = $this->declared(template: $template);
 		$bound       = $this->resolve(declared: $declared, values: $values);
 		$expressions = new ReportExpressionParameters(declared: $declared, bound: $bound);
+		$unset       = array_values(array_diff(array_keys($declared), array_keys($bound)));
 
 		if (isset($template['dataSource']) === true) {
-			$template['dataSource'] = $this->withFilters(entry: $template['dataSource'], bound: $bound);
+			$template['dataSource'] = $this->withFilters(entry: $template['dataSource'], bound: $bound, unset: $unset);
 		}
 
 		if (is_array($template['sections'] ?? null) === true) {
 			$template['sections'] = array_map(
-				fn (mixed $section): mixed => $expressions->apply(node: $this->withFilters(entry: $section, bound: $bound)),
+				fn (mixed $section): mixed => $expressions->apply(node: $this->withFilters(entry: $section, bound: $bound, unset: $unset)),
 				$template['sections']
 			);
 		}
@@ -286,16 +287,17 @@ final class ReportParameters {
 	 *
 	 * @param mixed                $entry The data source or section.
 	 * @param array<string, mixed> $bound The typed values.
+	 * @param array<int, string>   $unset The optional parameters without a value: their filter entries are dropped.
 	 *
 	 * @return mixed The entry, unchanged when it has no filters.
 	 */
-	private function withFilters(mixed $entry, array $bound): mixed {
+	private function withFilters(mixed $entry, array $bound, array $unset): mixed {
 		if (is_array($entry) === true && is_array($entry['filters'] ?? null) === true) {
-			$entry['filters'] = $this->replace(node: $entry['filters'], bound: $bound);
+			$entry['filters'] = $this->replace(node: $entry['filters'], bound: $bound, unset: $unset);
 		}
 
 		if (is_array($entry) === true && is_array($entry['rollUp']['filters'] ?? null) === true) {
-			$entry['rollUp']['filters'] = $this->replace(node: $entry['rollUp']['filters'], bound: $bound);
+			$entry['rollUp']['filters'] = $this->replace(node: $entry['rollUp']['filters'], bound: $bound, unset: $unset);
 		}
 
 		return $entry;
@@ -306,16 +308,24 @@ final class ReportParameters {
 	 *
 	 * @param array<mixed, mixed>  $node  The filter tree.
 	 * @param array<string, mixed> $bound The typed values.
+	 * @param array<int, string>   $unset The optional parameters without a value.
 	 *
-	 * @return array<mixed, mixed>
+	 * @return array<mixed, mixed> The tree, without the entries of an unset optional parameter.
 	 *
-	 * @throws InvalidArgumentException When a marker names a parameter without a value.
+	 * @throws InvalidArgumentException When a marker names an undeclared parameter.
 	 */
-	private function replace(array $node, array $bound): array {
+	private function replace(array $node, array $bound, array $unset): array {
 		foreach ($node as $key => $value) {
-			if (is_array($value) === true) {
-				$node[$key] = $this->replaceValue(value: $value, bound: $bound);
+			if (is_array($value) === false) {
+				continue;
 			}
+
+			if (array_keys($value) === [self::MARKER] && in_array(needle: (string)$value[self::MARKER], haystack: $unset, strict: true) === true) {
+				unset($node[$key]);
+				continue;
+			}
+
+			$node[$key] = $this->replaceValue(value: $value, bound: $bound, unset: $unset);
 		}
 
 		return $node;
@@ -326,14 +336,15 @@ final class ReportParameters {
 	 *
 	 * @param array<mixed, mixed>  $value The filter value.
 	 * @param array<string, mixed> $bound The typed values.
+	 * @param array<int, string>   $unset The optional parameters without a value.
 	 *
 	 * @return mixed
 	 *
-	 * @throws InvalidArgumentException When a marker names a parameter without a value.
+	 * @throws InvalidArgumentException When a marker names an undeclared parameter.
 	 */
-	private function replaceValue(array $value, array $bound): mixed {
+	private function replaceValue(array $value, array $bound, array $unset): mixed {
 		if (array_keys($value) !== [self::MARKER]) {
-			return $this->replace(node: $value, bound: $bound);
+			return $this->replace(node: $value, bound: $bound, unset: $unset);
 		}
 
 		$name = (string)$value[self::MARKER];

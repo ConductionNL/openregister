@@ -144,4 +144,45 @@ final class ReportParametersTest extends TestCase {
 
 		$this->assertSame(['b' => true, 'd' => '2026-01-31', 'n' => 1.5], $bound['dataSource']['filters']);
 	}
+
+	/**
+	 * A template with an optional `pipeline` (no default) used in a section filter and a roll-up filter.
+	 *
+	 * @param bool $required Whether `pipeline` is required.
+	 *
+	 * @return array<string, mixed>
+	 */
+	private function pipelineTemplate(bool $required = false): array {
+		return [
+			'parameters' => [['name' => 'pipeline', 'type' => 'string', 'required' => $required]],
+			'sections'   => [
+				[
+					'type'    => 'total',
+					'filters' => ['pipeline' => ['$param' => 'pipeline'], 'open' => true],
+					'rollUp'  => ['key' => 'code', 'filters' => ['pipeline' => ['$param' => 'pipeline']]],
+				],
+			],
+		];
+	}
+
+	public function testAnOptionalParameterWithoutAValueLeavesItsFilterOut(): void {
+		$bound = (new ReportParameters())->bind(template: $this->pipelineTemplate(), values: []);
+
+		$this->assertSame(['open' => true], $bound['sections'][0]['filters']);
+		$this->assertSame([], $bound['sections'][0]['rollUp']['filters']);
+	}
+
+	public function testAnOptionalParameterWithAValueFiltersOnIt(): void {
+		$bound = (new ReportParameters())->bind(template: $this->pipelineTemplate(), values: ['pipeline' => 'sales']);
+
+		$this->assertSame(['pipeline' => 'sales', 'open' => true], $bound['sections'][0]['filters']);
+		$this->assertSame(['pipeline' => 'sales'], $bound['sections'][0]['rollUp']['filters']);
+	}
+
+	public function testARequiredParameterWithoutAValueIsStillRefused(): void {
+		$this->expectException(InvalidArgumentException::class);
+		$this->expectExceptionMessage('Parameter `pipeline` is required');
+
+		(new ReportParameters())->bind(template: $this->pipelineTemplate(required: true), values: []);
+	}
 }
