@@ -146,6 +146,7 @@ use OCA\OpenRegister\Db\MagicMapper\MagicTombstoneReuse;
 use OCA\OpenRegister\Db\MagicMapper\MagicUnionArm;
 use OCA\OpenRegister\Db\MagicMapper\UnionPageLayout;
 use OCA\OpenRegister\Db\MagicMapper\MagicUnionBatch;
+use OCA\OpenRegister\Db\MagicMapper\MagicUnionBatchMode;
 use OCA\OpenRegister\Db\MagicMapper\MagicIdentifierFind;
 use OCA\OpenRegister\Db\MagicMapper\MagicPaginatedSearch;
 use OCA\OpenRegister\Db\MagicMapper\MagicSearchRequest;
@@ -2738,8 +2739,7 @@ class MagicMapper extends AbstractObjectMapper implements
 			query: $query,
 			registerSchemaPairs: $registerSchemaPairs,
 			textColumns: $textColumns,
-			withTotal: true,
-			pageKeysOnly: true
+			mode: new MagicUnionBatchMode(withTotal: true, pageKeysOnly: true)
 		);
 	}//end unionSearchOf()
 
@@ -3082,8 +3082,7 @@ class MagicMapper extends AbstractObjectMapper implements
 				query: $step,
 				registerSchemaPairs: $scope[0],
 				textColumns: $scope[1],
-				withTotal: $scope[2],
-				pageKeysOnly: true
+				mode: new MagicUnionBatchMode(withTotal: $scope[2], pageKeysOnly: true)
 			)
 		);
 	}//end unionStepRows()
