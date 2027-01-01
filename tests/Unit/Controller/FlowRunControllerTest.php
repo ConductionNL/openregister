@@ -634,7 +634,7 @@ class FlowRunControllerTest extends TestCase {
 			->method('findAllRuns')
 			->willReturnCallback(function (...$args): array {
 				$this->assertSame('2026-10-12', $args[0]->filter->since->format('Y-m-d'));
-				$this->assertSame(['flow-a', 'flow-b'], $args[0]->filter->flowIds);
+				$this->assertSame(['flow-a', 'flow-b'], $args[0]->filter->flows->flowIds);
 				return [];
 			});
 
@@ -757,7 +757,7 @@ class FlowRunControllerTest extends TestCase {
 			->method('findAllRuns')
 			->willReturnCallback(function (...$args): array {
 				$this->assertSame('parent-1', $args[0]->filter->parentRunUuid);
-				$this->assertNull($args[0]->filter->flowId);
+				$this->assertNull($args[0]->filter->flows->flowId);
 				$this->assertSame(FlowRunMapperInterface::LIGHT_COLUMNS, $args[0]->columns);
 				return [];
 			});

@@ -29,6 +29,7 @@ use OCA\OpenRegister\Db\FlowActivityWindow;
 use OCA\OpenRegister\Db\FlowRun\FlowRunActivitySummary;
 use OCA\OpenRegister\Db\FlowRun;
 use OCA\OpenRegister\Db\FlowRunFilter;
+use OCA\OpenRegister\Db\FlowRunFlows;
 use OCA\OpenRegister\Db\FlowRunListing;
 use OCA\OpenRegister\Db\FlowRunMapper;
 use OCA\OpenRegister\Db\FlowRunViewer;
@@ -245,10 +246,9 @@ final class FlowRunMapperListGoldenTest extends TestCase {
 		}
 
 		$filter = new FlowRunFilter(
-			flowId: ($args['flowId'] ?? null),
+			flows: new FlowRunFlows(flowId: ($args['flowId'] ?? null), flowIds: ($args['flowIds'] ?? [])),
 			status: ($args['status'] ?? null),
-			since: ($args['since'] ?? null),
-			flowIds: ($args['flowIds'] ?? [])
+			since: ($args['since'] ?? null)
 		);
 		return ['listing' => new FlowRunListing(filter: $filter, limit: ($args['limit'] ?? 50), offset: ($args['offset'] ?? 0)), 'viewer' => $viewer];
 	}//end valueObjectArgs()
