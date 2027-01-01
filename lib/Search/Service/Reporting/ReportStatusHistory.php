@@ -33,7 +33,9 @@ use OCA\OpenRegister\Kernel\Contracts\Core\Audit\AuditReaderInterface;
  * to another: `from`, `to`, and `duration`, the time between the change that
  * set `from` and the change that left it. The value an object is created with
  * starts the clock and is not a transition; the status an object is in now has
- * no end yet, so it counts in no duration.
+ * no end yet, so it counts in no duration unless the source sets `includeCurrent`:
+ * then it counts as one more transition whose `to` is empty and whose duration runs
+ * up to the object's end date (`endField`) or, without one, up to now.
  *
  * @spec openspec/specs/rapportage-bi-export/spec.md#requirement-the-system-must-support-configurable-report-templates
  */
@@ -101,9 +103,17 @@ class ReportStatusHistory {
 		$field = (string)$span->source->statusField;
 		[$register, $schema] = $this->reader->pair(registerRef: $span->source->register, schemaRef: $span->source->schema);
 
+		$endField = $span->source->statusEndField;
+		$fields   = array_values(array_filter([$field, $endField], static fn (?string $name): bool => $name !== null));
+
 		$transitions = [];
-		foreach ($this->reader->rows(register: $register, schema: $schema, filter: $span->narrowedFilter(), fields: [$field]) as $row) {
-			array_push($transitions, ...$this->transitionsOf(row: $row, field: $field));
+		foreach ($this->reader->rows(register: $register, schema: $schema, filter: $span->narrowedFilter(), fields: $fields) as $row) {
+			$until = null;
+			if ($span->source->statusIncludeCurrent === true) {
+				$until = self::endOf(row: $row, field: $endField, now: time());
+			}
+
+			array_push($transitions, ...$this->transitionsOf(row: $row, field: $field, until: $until));
 		}
 
 		return $transitions;
@@ -148,17 +158,47 @@ class ReportStatusHistory {
 	 *
 	 * @param array<string, mixed> $row   The rendered object.
 	 * @param string               $field The status field.
+	 * @param int|null             $until Where the status the object is in now ends, null to leave it out.
 	 *
 	 * @return list<array{from: string, to: string, duration: int}>
 	 */
-	private function transitionsOf(array $row, string $field): array {
+	private function transitionsOf(array $row, string $field, ?int $until): array {
 		$uuid = self::uuidOf(row: $row);
 		if ($uuid === '') {
 			return [];
 		}
 
-		return self::transitions(changes: self::changesOf(entries: $this->trail->findChangesForObject(objectUuid: $uuid), field: $field));
+		return self::transitions(changes: self::changesOf(entries: $this->trail->findChangesForObject(objectUuid: $uuid), field: $field), until: $until);
 	}//end transitionsOf()
+
+	/**
+	 * Where the current status of an object ends: its end date when it has one, else now.
+	 *
+	 * @param array<string, mixed> $row   The rendered object.
+	 * @param string|null          $field The end date field the source names, null for none.
+	 * @param int                  $now   The moment the report renders.
+	 *
+	 * @return int
+	 *
+	 * @spec openspec/changes/report-status-history-current-visit/specs/rapportage-bi-export/spec.md#requirement-a-status-history-can-count-the-current-status
+	 */
+	public static function endOf(array $row, ?string $field, int $now): int {
+		$value = null;
+		if ($field !== null) {
+			$value = ($row[$field] ?? null);
+		}
+
+		$time = false;
+		if (is_string($value) === true && $value !== '') {
+			$time = strtotime($value);
+		}
+
+		if ($time === false) {
+			return $now;
+		}
+
+		return $time;
+	}//end endOf()
 
 	/**
 	 * The value the field took at each change, oldest first.
@@ -211,12 +251,13 @@ class ReportStatusHistory {
 	 * Consecutive changes as transitions: each change to another value ends the previous one.
 	 *
 	 * @param list<array{value: string, at: int}> $changes The changes, oldest first.
+	 * @param int|null                            $until   Where the current status ends, as an extra transition with an empty `to`; null omits it.
 	 *
 	 * @return list<array{from: string, to: string, duration: int}>
 	 *
 	 * @spec openspec/specs/rapportage-bi-export/spec.md#requirement-the-system-must-support-configurable-report-templates
 	 */
-	public static function transitions(array $changes): array {
+	public static function transitions(array $changes, ?int $until=null): array {
 		$transitions = [];
 		$current = null;
 		foreach ($changes as $change) {
@@ -229,6 +270,10 @@ class ReportStatusHistory {
 			}
 
 			$current = $change;
+		}
+
+		if ($until !== null && $current !== null) {
+			$transitions[] = ['from' => $current['value'], 'to' => '', 'duration' => max(0, $until - $current['at'])];
 		}
 
 		return $transitions;
