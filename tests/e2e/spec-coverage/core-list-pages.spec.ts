@@ -252,6 +252,7 @@ test.describe('core-list-pages — real UI render + actions', () => {
 		expect(e.http, `5xx: ${e.http.join(' | ')}`).toHaveLength(0)
 	})
 
+	// @e2e openregister-app-manifest::the-objects-page-asks-for-a-register-and-schema
 	test('Objects page: asks for a register and schema first', async ({ page }) => {
 		const e = trackErrors(page)
 		await gotoPage(page, ObjectsIndex)

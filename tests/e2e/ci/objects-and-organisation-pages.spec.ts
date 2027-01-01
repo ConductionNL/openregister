@@ -14,13 +14,6 @@ import type { APIRequestContext, Page } from '@playwright/test'
  * page shows its Status and Quota columns with the active-organisation
  * banner, and an id that does not exist shows the shared not-found state.
  *
- * @e2e openregister-app-manifest::objects-page-takes-register-and-schema-from-the-address
- * @e2e openregister-app-manifest::another-schema-in-the-address-lists-that-schema
- * @e2e openregister-app-manifest::object-row-locked-and-unlocked-from-the-list
- * @e2e openregister-app-manifest::row-opens-the-object-detail-page
- * @e2e openregister-app-manifest::organisations-page-index-with-quota-and-status
- * @e2e openregister-app-manifest::record-the-reader-may-not-see-shows-not-found
- *
  * HERMETIC. It creates its own register, schemas and objects and removes them.
  */
 import { expect, request as pwRequest, test } from '@playwright/test'
@@ -141,12 +134,14 @@ test.describe('the objects and organisations pages', () => {
 		await admin.dispose()
 	})
 
+	// @e2e openregister-app-manifest::the-objects-page-takes-its-register-and-schema-from-the-address
 	test('the objects page lists the register and schema in the address', async ({ page }) => {
 		await open(page, `/objects/${registerId}/${schemaIds[0]}`)
 		await expect(rowOf(page, titles[0])).toBeVisible({ timeout: 20_000 })
 		await expect(page.getByTestId('cn-page-source-picker')).toHaveCount(0)
 	})
 
+	// @e2e openregister-app-manifest::another-schema-in-the-address-lists-that-schema
 	test('another schema in the address lists that schema', async ({ page }) => {
 		await open(page, `/objects/${registerId}/${schemaIds[0]}`)
 		await expect(rowOf(page, titles[0])).toBeVisible({ timeout: 20_000 })
@@ -155,6 +150,7 @@ test.describe('the objects and organisations pages', () => {
 		await expect(rowOf(page, titles[0])).toHaveCount(0)
 	})
 
+	// @e2e openregister-app-manifest::an-object-row-can-be-locked-and-unlocked-from-the-list
 	test('a row offers Lock when unlocked and Unlock when locked', async ({ page }) => {
 		await open(page, `/objects/${registerId}/${schemaIds[0]}`)
 		await expect(rowOf(page, titles[0])).toBeVisible({ timeout: 20_000 })
@@ -173,6 +169,7 @@ test.describe('the objects and organisations pages', () => {
 		expect(afterLock).not.toContain('Lock')
 	})
 
+	// @e2e openregister-app-manifest::a-row-opens-the-objects-detail-page
 	test('a row opens the object detail page', async ({ page }) => {
 		await open(page, `/objects/${registerId}/${schemaIds[1]}`)
 		await rowOf(page, titles[1]).getByTestId('cn-row-link').click()
@@ -180,6 +177,7 @@ test.describe('the objects and organisations pages', () => {
 		await expect(page.getByTestId('cn-detail-page-not-found')).toHaveCount(0)
 	})
 
+	// @e2e openregister-app-manifest::the-organisations-page-is-an-index-with-quota-and-status-columns
 	test('the organisations page shows status, quota and the active organisation', async ({ page }) => {
 		await open(page, '/organisation')
 		await expect(page.getByRole('columnheader', { name: /Status/ })).toBeVisible({ timeout: 20_000 })
@@ -187,11 +185,13 @@ test.describe('the objects and organisations pages', () => {
 		await expect(page.getByTestId('active-organisation-banner')).toBeVisible()
 	})
 
+	// @e2e openregister-app-manifest::a-record-the-reader-may-not-see-shows-the-shared-not-found-state
 	test('an object id that does not exist shows the not-found state', async ({ page }) => {
 		await open(page, `/objects/${registerId}/${schemaIds[0]}/${MISSING}`)
 		await expect(page.getByTestId('cn-detail-page-not-found')).toBeVisible({ timeout: 20_000 })
 	})
 
+	// @e2e openregister-app-manifest::a-record-the-reader-may-not-see-shows-the-shared-not-found-state
 	test('an organisation id that does not exist shows the not-found state', async ({ page }) => {
 		await open(page, `/organisation/${MISSING}`)
 		await expect(page.getByTestId('cn-detail-page-not-found')).toBeVisible({ timeout: 20_000 })
