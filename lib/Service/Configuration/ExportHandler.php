@@ -164,17 +164,28 @@ class ExportHandler {
 		$this->addMappings(run: $run);
 		$this->addFlows(run: $run);
 
-		// Declare the RBAC groups this configuration depends on, in the OAS-native
-		// slot. Without this the export is LOSSY: OasService emits the same scope
-		// map for API consumers, but the configuration document never carried it,
-		// so exporting a register and re-importing it silently dropped every group
-		// declaration and left the importer nothing to provision.
+		return $this->withDeclaredScopes(openApiSpec: $run->openApiSpec);
+	}//end exportConfig()
+
+	/**
+	 * The export document with the RBAC groups this configuration depends on, in the OAS-native slot.
+	 *
+	 * Without this the export is LOSSY: OasService emits the same scope map for
+	 * API consumers, but the configuration document never carried it, so
+	 * exporting a register and re-importing it silently dropped every group
+	 * declaration and left the importer nothing to provision.
+	 *
+	 * @param array<string, mixed> $openApiSpec The export document.
+	 *
+	 * @return array<string, mixed> The document, with the declared scopes when a group collector is wired.
+	 */
+	private function withDeclaredScopes(array $openApiSpec): array {
 		if ($this->groupCollector === null) {
-			return $run->openApiSpec;
+			return $openApiSpec;
 		}
 
-		return (new ExportDeclaredScopes(collector: $this->groupCollector))->attach(openApiSpec: $run->openApiSpec);
-	}//end exportConfig()
+		return (new ExportDeclaredScopes(collector: $this->groupCollector))->attach(openApiSpec: $openApiSpec);
+	}//end withDeclaredScopes()
 
 	/**
 	 * The export document before any register is added: the OAS version, empty components and the header.
