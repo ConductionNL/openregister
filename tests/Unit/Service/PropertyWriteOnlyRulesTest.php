@@ -36,6 +36,7 @@ use Psr\Log\NullLogger;
 #[UsesClass(\OCA\OpenRegister\Service\Rbac\WriteOnlyPathWalker::class)]
 #[UsesClass(\OCA\OpenRegister\Service\Rbac\OmittedWriteOnly::class)]
 #[CoversClass(\OCA\OpenRegister\Service\PropertyWriteOnlyRules::class)]
+#[UsesClass(\OCA\OpenRegister\Db\Schema::class)]
 class PropertyWriteOnlyRulesTest extends TestCase {
 
 	/**

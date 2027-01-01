@@ -32,6 +32,8 @@ use Symfony\Component\Console\Tester\CommandTester;
 
 #[CoversClass(SeedImportCommand::class)]
 #[UsesClass(SeedReport::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\AppInfo\ClassAliasMap::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Service\Configuration\SeedFileEntry::class)]
 class SeedImportCommandTest extends TestCase {
 
 	private SeedDirectoryImporter&MockObject $importer;

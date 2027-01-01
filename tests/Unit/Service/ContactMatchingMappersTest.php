@@ -28,6 +28,7 @@ use OCA\OpenRegister\Db\Schema;
 use OCA\OpenRegister\Db\SchemaMapperInterface;
 use OCA\OpenRegister\Service\ContactMatchingMappers;
 use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use RuntimeException;
@@ -36,6 +37,7 @@ use RuntimeException;
  * The register and schema pairs whose objects can be linked to contacts.
  */
 #[CoversClass(ContactMatchingMappers::class)]
+#[UsesClass(\OCA\OpenRegister\Db\Schema::class)]
 class ContactMatchingMappersTest extends TestCase {
 
 	/**

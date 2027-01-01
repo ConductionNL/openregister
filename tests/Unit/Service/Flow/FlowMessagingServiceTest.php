@@ -47,7 +47,7 @@ use OCA\OpenRegister\Notifications\Service\Notification\NotificationTemplating;
 use OCA\OpenRegister\Notifications\Service\Notification\RateLimiter;
 use OCA\OpenRegister\Notifications\Service\Notification\TalkMessage;
 use OCA\OpenRegister\Notifications\Service\Notification\TalkSender;
-use OCA\OpenRegister\Notifications\Service\Notification\TalkSendException;
+use OCA\OpenRegister\Kernel\Contracts\Notifications\TalkSendException;
 use OCP\BackgroundJob\IJobList;
 use OCP\Http\Client\IClientService;
 use OCP\IAppConfig;

@@ -71,6 +71,6 @@ Some objects have no date of their own. A ledger line, for example, belongs to a
 }
 ```
 
-A section can also set `dateField: none` for itself. A render still names a year or a date range, as every render does, and a schedule still stores its period; neither narrows what such a template counts.
+A section can also set `dateField: none` for itself. A render still names a year or a date range, as every render does, and a schedule still stores its period; neither narrows what such a template counts. The sections of such a template name no period: the subtitle of a section counted without a date window is empty, so a reader does not take its figures as limited to the dates the render was asked for.
 
 Options that need a date are refused before anything is read: `compareWithPreviousPeriod`, `compareWithPreviousYear`, `years`, `interval` and a `series` section.

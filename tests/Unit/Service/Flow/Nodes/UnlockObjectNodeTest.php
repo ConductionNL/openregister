@@ -43,7 +43,6 @@ use OCA\OpenRegister\Kernel\Contracts\Value\UnlockRequest;
 #[UsesClass(\OCA\OpenRegister\Service\Flow\FlowNodeCall::class)]
 #[UsesClass(\OCA\OpenRegister\Service\Flow\Nodes\LockStepContext::class)]
 #[UsesClass(\OCA\OpenRegister\Service\Flow\Nodes\UnlockActor::class)]
-#[UsesClass(\OCA\OpenRegister\Contract\UnlockRequest::class)]
 #[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\AppInfo\ClassAliasMap::class)]
 final class UnlockObjectNodeTest extends TestCase {
 

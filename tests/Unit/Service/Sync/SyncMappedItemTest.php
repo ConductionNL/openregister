@@ -37,6 +37,11 @@ use RuntimeException;
 #[UsesClass(\OCA\OpenRegister\Service\Sync\HarvestImportServices::class)]
 #[UsesClass(\OCA\OpenRegister\Service\Sync\ResolutionRefused::class)]
 #[CoversClass(\OCA\OpenRegister\Service\Sync\SyncMappedItem::class)]
+#[UsesClass(\OCA\OpenRegister\Db\Mapping::class)]
+#[UsesClass(\OCA\OpenRegister\Db\Source::class)]
+#[UsesClass(\OCA\OpenRegister\Db\SyncRecord::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Sync\SourceMapping::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Sync\SyncConflictResolver::class)]
 final class SyncMappedItemTest extends TestCase {
 
 	/**

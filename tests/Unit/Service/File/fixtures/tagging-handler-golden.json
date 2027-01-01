@@ -4,7 +4,7 @@
             "returned": null
         },
         "calls": [
-            "getAllTags(NULL, 'beta')",
+            "getTag(beta, true, true)",
             "assignTags(u-1, openregister, [\"2\"])",
             "end"
         ],
@@ -15,7 +15,7 @@
             "returned": null
         },
         "calls": [
-            "getAllTags(NULL, 'beta')",
+            "getTag(beta, true, true)",
             "canUserAssignTag(2)",
             "assignTags(u-1, openregister, [\"2\"])",
             "end"
@@ -27,7 +27,10 @@
             "threw": "OCA\\OpenRegister\\Exception\\NotAuthorizedException: You may not create the tag 'gamma'."
         },
         "calls": [
-            "getAllTags(NULL, 'gamma')",
+            "getTag(gamma, true, true)",
+            "getTag(gamma, false, false)",
+            "getTag(gamma, true, false)",
+            "getTag(gamma, false, true)",
             "createTag(gamma, true, true)",
             "end"
         ],
@@ -38,7 +41,10 @@
             "returned": null
         },
         "calls": [
-            "getAllTags(NULL, 'gamma')",
+            "getTag(gamma, true, true)",
+            "getTag(gamma, false, false)",
+            "getTag(gamma, true, false)",
+            "getTag(gamma, false, true)",
             "createTag(gamma, true, true)",
             "assignTags(u-1, openregister, [\"n7\"])",
             "end"
@@ -50,7 +56,7 @@
             "threw": "OCA\\OpenRegister\\Exception\\NotAuthorizedException: You may not assign or remove the tag 'beta'."
         },
         "calls": [
-            "getAllTags(NULL, 'beta')",
+            "getTag(beta, true, true)",
             "canUserAssignTag(2)",
             "end"
         ],
@@ -115,7 +121,7 @@
         "calls": [
             "getTagIdsForObjects([\"12\"], files)",
             "getTagsByIds([\"1\"])",
-            "getAllTags(NULL, 'beta')",
+            "getTag(beta, true, true)",
             "end"
         ],
         "log": []
@@ -126,8 +132,11 @@
         },
         "calls": [
             "getTagIdsForObjects([\"12\"], files)",
-            "getAllTags(NULL, 'alpha')",
-            "getAllTags(NULL, 'alph')",
+            "getTag(alpha, true, true)",
+            "getTag(alph, true, true)",
+            "getTag(alph, false, false)",
+            "getTag(alph, true, false)",
+            "getTag(alph, false, true)",
             "createTag(alph, true, true)",
             "assignTags(12, files, [\"1\",\"n7\"])",
             "end"
@@ -140,11 +149,17 @@
         },
         "calls": [
             "getTagIdsForObjects([\"12\"], files)",
-            "getAllTags(NULL, 'delta')",
+            "getTag(delta, true, true)",
+            "getTag(delta, false, false)",
+            "getTag(delta, true, false)",
+            "getTag(delta, false, true)",
             "createTag(delta, true, true)",
-            "getAllTags(NULL, 'delta')",
+            "getTag(delta, true, true)",
+            "getTag(delta, false, false)",
+            "getTag(delta, true, false)",
+            "getTag(delta, false, true)",
             "createTag(delta, true, true)",
-            "getAllTags(NULL, 'alpha')",
+            "getTag(alpha, true, true)",
             "unassignTags(12, files, [\"2\"])",
             "assignTags(12, files, [\"1\"])",
             "end"
@@ -161,7 +176,10 @@
         "calls": [
             "getTagIdsForObjects([\"12\"], files)",
             "getTagsByIds([\"99\"])",
-            "getAllTags(NULL, '99')",
+            "getTag(99, true, true)",
+            "getTag(99, false, false)",
+            "getTag(99, true, false)",
+            "getTag(99, false, true)",
             "createTag(99, true, true)",
             "assignTags(12, files, [\"n7\"])",
             "end"
@@ -175,7 +193,10 @@
         "calls": [
             "getTagIdsForObjects([\"12\"], files)",
             "getTagsByIds([\"99\"])",
-            "getAllTags(NULL, '99')",
+            "getTag(99, true, true)",
+            "getTag(99, false, false)",
+            "getTag(99, true, false)",
+            "getTag(99, false, true)",
             "createTag(99, true, true)",
             "assignTags(12, files, [\"n7\"])",
             "end"
@@ -191,9 +212,12 @@
         "calls": [
             "getTagIdsForObjects([\"12\"], files)",
             "getTagsByIds([\"99\"])",
-            "getAllTags(NULL, '99')",
+            "getTag(99, true, true)",
+            "getTag(99, false, false)",
+            "getTag(99, true, false)",
+            "getTag(99, false, true)",
             "createTag(99, true, true)",
-            "getAllTags(NULL, 'alpha')",
+            "getTag(alpha, true, true)",
             "assignTags(12, files, [\"1\"])",
             "end"
         ],
@@ -209,7 +233,10 @@
         "calls": [
             "getTagIdsForObjects([\"12\"], files)",
             "getTagsByIds([\"99\"])",
-            "getAllTags(NULL, '99')",
+            "getTag(99, true, true)",
+            "getTag(99, false, false)",
+            "getTag(99, true, false)",
+            "getTag(99, false, true)",
             "createTag(99, true, true)",
             "assignTags(12, files, [\"n7\"])",
             "end"
@@ -223,7 +250,10 @@
         "calls": [
             "getTagIdsForObjects([\"12\"], files)",
             "getTagsByIds([\"99\"])",
-            "getAllTags(NULL, '99')",
+            "getTag(99, true, true)",
+            "getTag(99, false, false)",
+            "getTag(99, true, false)",
+            "getTag(99, false, true)",
             "createTag(99, true, true)",
             "end"
         ],
@@ -235,7 +265,10 @@
         },
         "calls": [
             "getTagIdsForObjects([\"12\"], files)",
-            "getAllTags(NULL, 'object:assignable')",
+            "getTag(object:assignable, false, false)",
+            "getTag(object:assignable, true, true)",
+            "getTag(object:assignable, true, false)",
+            "getTag(object:assignable, false, true)",
             "isUserVisible(5)",
             "isUserAssignable(5)",
             "updateTag(5, object:assignable, false, false, '#00ff00')",
@@ -250,7 +283,7 @@
         },
         "calls": [
             "getTagIdsForObjects([\"12\"], files)",
-            "getAllTags(NULL, 'object:hidden')",
+            "getTag(object:hidden, false, false)",
             "isUserVisible(3)",
             "isUserAssignable(3)",
             "assignTags(12, files, [\"3\"])",
@@ -264,7 +297,9 @@
         },
         "calls": [
             "getTagIdsForObjects([\"12\"], files)",
-            "getAllTags(NULL, 'object:shown')",
+            "getTag(object:shown, false, false)",
+            "getTag(object:shown, true, true)",
+            "getTag(object:shown, true, false)",
             "isUserVisible(4)",
             "updateTag(4, object:shown, false, false, '#00ff00')",
             "assignTags(12, files, [\"4\"])",
@@ -278,7 +313,9 @@
         },
         "calls": [
             "getTagIdsForObjects([\"12\"], files)",
-            "getAllTags(NULL, 'object:shown')",
+            "getTag(object:shown, false, false)",
+            "getTag(object:shown, true, true)",
+            "getTag(object:shown, true, false)",
             "isUserVisible(4)",
             "updateTag(4, object:shown, false, false, '#00ff00')",
             "assignTags(12, files, [\"4\"])",
@@ -304,7 +341,10 @@
         },
         "calls": [
             "getTagIdsForObjects([\"12\"], files)",
-            "getAllTags(NULL, 'object:new')",
+            "getTag(object:new, false, false)",
+            "getTag(object:new, true, true)",
+            "getTag(object:new, true, false)",
+            "getTag(object:new, false, true)",
             "createTag(object:new, false, false)",
             "assignTags(12, files, [\"n7\"])",
             "end"
@@ -317,7 +357,10 @@
         },
         "calls": [
             "getTagIdsForObjects([\"12\"], files)",
-            "getAllTags(NULL, 'gamma')",
+            "getTag(gamma, true, true)",
+            "getTag(gamma, false, false)",
+            "getTag(gamma, true, false)",
+            "getTag(gamma, false, true)",
             "createTag(gamma, true, true)",
             "assignTags(12, files, [\"n7\"])",
             "end"
@@ -351,7 +394,7 @@
         },
         "calls": [
             "getTagIdsForObjects([\"12\"], files)",
-            "getAllTags(NULL, 'alpha')",
+            "getTag(alpha, true, true)",
             "assignTags(12, files, [\"1\"])",
             "end"
         ],
@@ -363,7 +406,7 @@
         },
         "calls": [
             "getTagIdsForObjects([\"12\"], files)",
-            "getAllTags(NULL, 'alpha')",
+            "getTag(alpha, true, true)",
             "assignTags(12, files, [\"1\"])",
             "end"
         ],
@@ -375,9 +418,12 @@
         },
         "calls": [
             "getTagIdsForObjects([\"12\"], files)",
-            "getAllTags(NULL, 'delta')",
+            "getTag(delta, true, true)",
+            "getTag(delta, false, false)",
+            "getTag(delta, true, false)",
+            "getTag(delta, false, true)",
             "createTag(delta, true, true)",
-            "getAllTags(NULL, 'delta')",
+            "getTag(delta, true, true)",
             "assignTags(12, files, [\"n7\"])",
             "end"
         ],
@@ -389,9 +435,14 @@
         },
         "calls": [
             "getTagIdsForObjects([\"12\"], files)",
-            "getAllTags(NULL, 'object:race')",
+            "getTag(object:race, false, false)",
+            "getTag(object:race, true, true)",
+            "getTag(object:race, true, false)",
+            "getTag(object:race, false, true)",
             "createTag(object:race, false, false)",
-            "getAllTags(NULL, 'object:race')",
+            "getTag(object:race, false, false)",
+            "getTag(object:race, true, true)",
+            "getTag(object:race, true, false)",
             "isUserVisible(n7)",
             "updateTag(n7, object:race, false, false, '#00ff00')",
             "assignTags(12, files, [\"n7\"])",
@@ -405,13 +456,25 @@
         },
         "calls": [
             "getTagIdsForObjects([\"12\"], files)",
-            "getAllTags(NULL, 'delta')",
+            "getTag(delta, true, true)",
+            "getTag(delta, false, false)",
+            "getTag(delta, true, false)",
+            "getTag(delta, false, true)",
             "createTag(delta, true, true)",
-            "getAllTags(NULL, 'delta')",
-            "getAllTags(NULL, 'delta')",
+            "getTag(delta, true, true)",
+            "getTag(delta, false, false)",
+            "getTag(delta, true, false)",
+            "getTag(delta, false, true)",
+            "getTag(delta, true, true)",
+            "getTag(delta, false, false)",
+            "getTag(delta, true, false)",
+            "getTag(delta, false, true)",
             "createTag(delta, true, true)",
-            "getAllTags(NULL, 'delta')",
-            "getAllTags(NULL, 'beta')",
+            "getTag(delta, true, true)",
+            "getTag(delta, false, false)",
+            "getTag(delta, true, false)",
+            "getTag(delta, false, true)",
+            "getTag(beta, true, true)",
             "assignTags(12, files, [\"2\"])",
             "end"
         ],
@@ -426,12 +489,24 @@
         },
         "calls": [
             "getTagIdsForObjects([\"12\"], files)",
-            "getAllTags(NULL, 'delta')",
+            "getTag(delta, true, true)",
+            "getTag(delta, false, false)",
+            "getTag(delta, true, false)",
+            "getTag(delta, false, true)",
             "createTag(delta, true, true)",
-            "getAllTags(NULL, 'delta')",
-            "getAllTags(NULL, 'delta')",
+            "getTag(delta, true, true)",
+            "getTag(delta, false, false)",
+            "getTag(delta, true, false)",
+            "getTag(delta, false, true)",
+            "getTag(delta, true, true)",
+            "getTag(delta, false, false)",
+            "getTag(delta, true, false)",
+            "getTag(delta, false, true)",
             "createTag(delta, true, true)",
-            "getAllTags(NULL, 'delta')",
+            "getTag(delta, true, true)",
+            "getTag(delta, false, false)",
+            "getTag(delta, true, false)",
+            "getTag(delta, false, true)",
             "unassignTags(12, files, [\"1\"])",
             "end"
         ],

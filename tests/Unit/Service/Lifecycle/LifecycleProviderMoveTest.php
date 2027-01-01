@@ -25,11 +25,14 @@ use OCA\OpenRegister\Service\Lifecycle\TransitionRequest;
 use OCP\IUser;
 use OCP\IUserSession;
 use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 use RuntimeException;
 
 #[CoversClass(\OCA\OpenRegister\Service\Lifecycle\LifecycleProviderMove::class)]
+#[UsesClass(\OCA\OpenRegister\Db\ObjectEntity::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Lifecycle\TransitionRequest::class)]
 final class LifecycleProviderMoveTest extends TestCase {
 	private function request(bool $asSystem = false): TransitionRequest {
 		$object = new ObjectEntity();

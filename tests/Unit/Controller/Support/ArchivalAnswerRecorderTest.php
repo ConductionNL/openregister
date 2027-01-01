@@ -79,6 +79,11 @@ use Psr\Log\LoggerInterface;
 #[UsesClass(LinkConflictsNotAcknowledgedException::class)]
 #[UsesClass(ObjectAuditEvent::class)]
 #[UsesClass(ReviewerAnswer::class)]
+#[UsesClass(\OCA\OpenRegister\Controller\Support\ArchivalDestruction::class)]
+#[UsesClass(\OCA\OpenRegister\Controller\Support\ArchivalReview::class)]
+#[UsesClass(\OCA\OpenRegister\Controller\Support\ArchivalReviewOutcomes::class)]
+#[UsesClass(\OCA\OpenRegister\Db\ObjectEntity::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Archival\AnswerOutcome::class)]
 final class ArchivalAnswerRecorderTest extends TestCase {
 
 	/**

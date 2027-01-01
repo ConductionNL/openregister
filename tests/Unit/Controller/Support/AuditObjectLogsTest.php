@@ -137,7 +137,7 @@ class AuditObjectLogsTest extends TestCase {
 	public function testAReaderGetsTheReaderScopedPageOfTheObject(): void {
 		$page = ['results' => [['id' => 7]], 'total' => 1];
 		$this->history->expects($this->once())->method('page')
-			->with($this->identicalTo($ref = $this->ref()), $this->isType('array'))
+			->with($this->identicalTo($ref = $this->ref()), $this->isArray())
 			->willReturn($page);
 
 		$response = $this->logsFor(uid: 'reader')->forObject($ref, $this->createMock(ObjectOperationsInterface::class));
