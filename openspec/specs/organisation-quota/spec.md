@@ -47,3 +47,4 @@ counts (empty counts every schema).
 - **GIVEN** Oostwold with a record quota of 20000 and 18440 records, and a storage quota of 10 GB with 9.1 GB used
 - **WHEN** an administrator opens Organisations and selects Oostwold
 - **THEN** its Quota column reads 92% and stands out, and the usage panel reads Records 18,440 of 20,000 and Storage 9.1 GB of 10 GB
+- @e2e exclude covered by src/views/organisation/OrganisationsIndex.methods.spec.js 'shows a dash until a record or storage quota is measured, then the highest share' and 'shows the usage panel for exactly one selected organisation' and src/services/organisationUsage.spec.js 'reports the highest share, leaving out the hourly request count' (jest; the column label, its stand-out flag and the panel rows are computed by these functions, and the page only renders them)
