@@ -1986,6 +1986,11 @@
 			"eager": false,
 			"service": true
 		},
+		"OCA\\OpenRegister\\Service\\Configuration\\DescriptorConfigIdsInterface": {
+			"class": "OCA\\OpenRegister\\Kernel\\Contracts\\Configuration\\DescriptorConfigIdsInterface",
+			"eager": false,
+			"service": true
+		},
 		"OCA\\OpenRegister\\Service\\PropertyRbacHandlerInterface": {
 			"class": "OCA\\OpenRegister\\Kernel\\Contracts\\Core\\PropertyRbacHandlerInterface",
 			"eager": false,
@@ -2036,8 +2041,23 @@
 			"eager": false,
 			"service": true
 		},
+		"OCA\\OpenRegister\\Service\\ObjectSource\\TablesSchemaReconcilerInterface": {
+			"class": "OCA\\OpenRegister\\Kernel\\Contracts\\Core\\TablesSchemaReconcilerInterface",
+			"eager": false,
+			"service": true
+		},
+		"OCA\\OpenRegister\\Service\\Aggregation\\AggregationRunnerInterface": {
+			"class": "OCA\\OpenRegister\\Kernel\\Contracts\\Core\\AggregationRunnerInterface",
+			"eager": false,
+			"service": true
+		},
 		"OCA\\OpenRegister\\Service\\TranslationStatusServiceInterface": {
 			"class": "OCA\\OpenRegister\\Kernel\\Contracts\\Core\\TranslationStatusServiceInterface",
+			"eager": false,
+			"service": true
+		},
+		"OCA\\OpenRegister\\Service\\SettingsServiceInterface": {
+			"class": "OCA\\OpenRegister\\Kernel\\Contracts\\Core\\SettingsServiceInterface",
 			"eager": false,
 			"service": true
 		}
