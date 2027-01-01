@@ -3442,3 +3442,6 @@ pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=prese
 2027-01-01T10:57:22Z bb-1 end ConductionNL/larpinq#1453 slice pdf-export PR #1774; review of decidiq#3725 approved; integriq#5738 post refused by auto mode classifier, unclaimed
 - 2027-01-01T10:57:22Z bb-1 run-end 35m reason:other: auto mode refused one review post (integriq#5738); ended after one coverage slice stories:ConductionNL/larpinq#1453
 - 2027-01-01T10:50:17Z bb-2 start pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL config skill:yes reviewskill:yes
+2027-01-01T10:58:49Z bb-3 start pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=present graphql=blocked write=WRITE config skill:yes reviewskill:yes
+- 2027-01-01T11:07:36Z bb-3 end ConductionNL/pipelinq#6845 approved (Quick, test-only stubs); keepiq#3271 promotion left (Hydra Gates red on head); pipelinq#6840/#6850 held by siblings
+- 2027-01-01T11:07:36Z bb-3 run-end 17m reason:other: review queue emptied after one review; no story built, next ladder items were siblings' continues or needed a repo checkout and a reference stack stories:ConductionNL/pipelinq#6845
