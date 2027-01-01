@@ -81,7 +81,6 @@ export default {
 	),
 	ObjectsIndex: page(() => import('./views/object/ObjectsIndex.vue')),
 	SearchIndex: page(() => import('./views/search/SearchIndex.vue')),
-	FilesIndex: page(() => import('./views/files/FilesIndex.vue')),
 	ConfigurationsIndex: page(
 		() => import('./views/configuration/ConfigurationsIndex.vue'),
 	),
@@ -98,7 +97,6 @@ export default {
 	TemplatesIndex: page(() => import('./views/templates/TemplatesIndex.vue')),
 	MyAccount: page(() => import('./views/account/MyAccount.vue')),
 	AvgIndex: page(() => import('./views/avg/AvgIndex.vue')),
-	ReportsIndex: page(() => import('./views/reports/ReportsIndex.vue')),
 	ReportView: page(() => import('./views/reports/ReportView.vue')),
 	FeaturesRoadmapIndex: page(
 		() => import('./views/roadmap/FeaturesRoadmapIndex.vue'),

@@ -60,6 +60,8 @@ use RuntimeException;
 #[UsesClass(\OCA\OpenRegister\Service\Rbac\OwnershipTransferLink::class)]
 #[UsesClass(\OCA\OpenRegister\Service\Rbac\PrincipalDirectory::class)]
 #[CoversClass(\OCA\OpenRegister\Service\Rbac\OwnershipCascader::class)]
+#[UsesClass(\OCA\OpenRegister\Db\Register::class)]
+#[UsesClass(\OCA\OpenRegister\Db\Schema::class)]
 class OwnershipCascaderTest extends TestCase {
 
 	/**

@@ -27,6 +27,9 @@ use PHPUnit\Framework\TestCase;
 #[CoversClass(\OCA\OpenRegister\Service\SearchTrailListing::class)]
 #[UsesClass(\OCA\OpenRegister\Service\SearchTrailNameEnricher::class)]
 #[UsesClass(\OCA\OpenRegister\Service\SearchTrailQueryConfig::class)]
+#[UsesClass(\OCA\OpenRegister\Db\Register::class)]
+#[UsesClass(\OCA\OpenRegister\Db\Schema::class)]
+#[UsesClass(\OCA\OpenRegister\Db\SearchTrail::class)]
 class SearchTrailListingTest extends TestCase {
 
 	/**
