@@ -362,3 +362,6 @@ pat-check ag as=algorithm-conduction expected=algorithm-conduction pat=present s
 - 2027-01-01T20:07:45Z ag-6 note review learniq#4651 CHANGES (data-matrix widget type missing in nextcloud-vue)
 2027-01-01T20:10:05Z ag-6 end ConductionNL/portaliq#6203 PR #6246 opened; review learniq#4651 CHANGES
 - 2027-01-01T20:26:23Z ag-6 run-end 35m reason:other: picked stories left are gated on library features, review queue only held a 5,000-line change request stories:ConductionNL/portaliq#6203,ConductionNL/shillinq#5500,ConductionNL/shillinq#5501,ConductionNL/shillinq#5502,ConductionNL/shillinq#5503,ConductionNL/shillinq#5504
+2027-01-01T21:57:31Z ag-6 start pat-check ag as=algorithm-conduction expected=algorithm-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL config skill:yes reviewskill:yes
+- 2027-01-01T22:24:02Z ag-6 end ConductionNL/opencatalogi#4224 openspec change pushed (449b10e), conversion left for the next run; also filinq#3576, #3577, #3578 opened, learniq#4664 opened, 6 reviews posted (thematiq#4703 #4706 #4705, openregister#17366)
+- 2027-01-01T22:24:02Z ag-6 run-end 33m reason:other: session budget used, conversion of opencatalogi#4224 continues next run stories:ConductionNL/filinq#3526,ConductionNL/filinq#3512,ConductionNL/opencatalogi#4224

@@ -1,0 +1,6 @@
+lib/Service/PageFilterService.php
+playwright/e2e/context-page-filter.spec.ts
+src/modules/grid/widgets/PageFilterFields.vue
+src/modules/grid/widgets/PageFilterWidget.vue
+src/modules/modals/PageFilterDialog.vue
+tests/unit/Service/PageFilterServiceTest.php
