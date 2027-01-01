@@ -25,6 +25,7 @@ use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\NullLogger;
 use RuntimeException;
+use PHPUnit\Framework\Attributes\UsesClass;
 
 /**
  * The flow store answers with a flow's graph, and its absence is an empty answer, not an error.
@@ -32,6 +33,9 @@ use RuntimeException;
  * @spec openspec/specs/flow-native-store/spec.md
  */
 #[CoversClass(FlowLocator::class)]
+#[UsesClass(\OCA\OpenRegister\Db\Flow::class)]
+#[UsesClass(\OCA\OpenRegister\Kernel\Contracts\RegisterSchemaRef::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Flow\FlowLocatorStores::class)]
 final class FlowNativeStoreScenariosTest extends TestCase {
 
 	/**

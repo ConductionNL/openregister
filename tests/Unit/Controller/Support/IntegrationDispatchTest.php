@@ -131,6 +131,12 @@ class IntegrationDispatchTest extends TestCase {
 		$this->assertSame(['message' => 'down', 'code' => 503, 'details' => ['cause' => 'timeout']], $response->getData());
 	}
 
+	public function testAProviderRefusalIs403WithItsCause(): void {
+		$response = $this->dispatch->dispatch('mail', $this->failingWith(new ProviderUnavailableException('no rights on that page', ProviderUnavailableException::CAUSE_PROVIDER_AUTH)));
+		$this->assertSame(403, $response->getStatus());
+		$this->assertSame(['message' => 'no rights on that page', 'code' => 403, 'details' => ['cause' => 'provider-auth']], $response->getData());
+	}
+
 	public function testANotFoundFailureIs404(): void {
 		$response = $this->dispatch->dispatch('mail', $this->failingWith(new \RuntimeException('gone', 404)));
 		$this->assertSame([404, ['message' => 'gone']], [$response->getStatus(), $response->getData()]);

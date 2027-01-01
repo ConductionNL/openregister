@@ -2096,6 +2096,11 @@
 			"eager": false,
 			"service": true
 		},
+		"OCA\\OpenRegister\\Service\\Schemas\\ExtendingFormDeclarationInterface": {
+			"class": "OCA\\OpenRegister\\Kernel\\Contracts\\Core\\ExtendingFormDeclarationInterface",
+			"eager": false,
+			"service": true
+		},
 		"OCA\\OpenRegister\\Service\\ObjectSource\\TablesSchemaReconcilerInterface": {
 			"class": "OCA\\OpenRegister\\Kernel\\Contracts\\Core\\TablesSchemaReconcilerInterface",
 			"eager": false,

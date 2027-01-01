@@ -25,6 +25,7 @@ use OCA\OpenRegister\Db\Schema;
 use OCA\OpenRegister\Db\SchemaMapperInterface;
 use OCA\OpenRegister\Service\Gdpr\Erasure\ErasureSchemaResolver;
 use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use RuntimeException;
 
@@ -32,6 +33,8 @@ use RuntimeException;
  * The object's schema id is looked up; no id or a failed lookup gives no schema.
  */
 #[CoversClass(\OCA\OpenRegister\Service\Gdpr\Erasure\ErasureSchemaResolver::class)]
+#[UsesClass(\OCA\OpenRegister\Db\ObjectEntity::class)]
+#[UsesClass(\OCA\OpenRegister\Db\Schema::class)]
 final class ErasureSchemaResolverTest extends TestCase {
 
 	/**

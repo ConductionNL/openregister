@@ -50,6 +50,9 @@ use stdClass;
 #[UsesClass(ExportRunContent::class)]
 #[UsesClass(ExportRunFile::class)]
 #[UsesClass(ExportRunOrigin::class)]
+#[UsesClass(\OCA\OpenRegister\Db\ExportRun::class)]
+#[UsesClass(\OCA\OpenRegister\Db\Register::class)]
+#[UsesClass(\OCA\OpenRegister\Db\Schema::class)]
 class ExportRunLogTest extends TestCase {
 
 	/**

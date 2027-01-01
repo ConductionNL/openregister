@@ -13,7 +13,7 @@
 declare(strict_types=1);
 
 return [
-	'jsonSize' => 79137,
+	'jsonSize' => 79351,
 	'entries'  => [
 		'OCA\\OpenRegister\\Kernel\\Contracts\\Core\\JobRunRecordingInterface' => ['class' => 'OCA\\OpenRegister\\Kernel\\Contracts\\JobRunRecordingInterface', 'eager' => false, 'service' => true],
 		'OCA\\OpenRegister\\BackgroundJob\\AggregationThresholdJob' => ['class' => 'OCA\\OpenRegister\\Search\\BackgroundJob\\AggregationThresholdJob', 'eager' => false, 'service' => true],
@@ -434,6 +434,7 @@ return [
 		'OCA\\OpenRegister\\Db\\TranslationSourceLanguageBackfillInterface' => ['class' => 'OCA\\OpenRegister\\Kernel\\Contracts\\Core\\TranslationSourceLanguageBackfillInterface', 'eager' => false, 'service' => true],
 		'OCA\\OpenRegister\\Service\\Retention\\ExpiredObjectStoreInterface' => ['class' => 'OCA\\OpenRegister\\Kernel\\Contracts\\Core\\ExpiredObjectStoreInterface', 'eager' => false, 'service' => true],
 		'OCA\\OpenRegister\\Service\\MdiIconSvgInterface' => ['class' => 'OCA\\OpenRegister\\Kernel\\Contracts\\Core\\MdiIconSvgInterface', 'eager' => false, 'service' => true],
+		'OCA\\OpenRegister\\Service\\Schemas\\ExtendingFormDeclarationInterface' => ['class' => 'OCA\\OpenRegister\\Kernel\\Contracts\\Core\\ExtendingFormDeclarationInterface', 'eager' => false, 'service' => true],
 		'OCA\\OpenRegister\\Service\\ObjectSource\\TablesSchemaReconcilerInterface' => ['class' => 'OCA\\OpenRegister\\Kernel\\Contracts\\Core\\TablesSchemaReconcilerInterface', 'eager' => false, 'service' => true],
 		'OCA\\OpenRegister\\Service\\Aggregation\\AggregationRunnerInterface' => ['class' => 'OCA\\OpenRegister\\Kernel\\Contracts\\Core\\AggregationRunnerInterface', 'eager' => false, 'service' => true],
 		'OCA\\OpenRegister\\Service\\TranslationStatusServiceInterface' => ['class' => 'OCA\\OpenRegister\\Kernel\\Contracts\\Core\\TranslationStatusServiceInterface', 'eager' => false, 'service' => true],

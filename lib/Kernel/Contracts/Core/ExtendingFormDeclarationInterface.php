@@ -1,13 +1,13 @@
 <?php
 
 /**
- * ExtendingFormDeclarationInterface: what callers outside the Service component ask of ExtendingFormDeclaration.
+ * Core contract: the extends-form declaration vocabulary, implemented by ExtendingFormDeclaration.
  *
  * SPDX-License-Identifier: EUPL-1.2
  * SPDX-FileCopyrightText: 2026 Conduction B.V.
  *
- * @category Service
- * @package  OCA\OpenRegister\Service\Schemas
+ * @category Kernel
+ * @package  OCA\OpenRegister\Kernel\Contracts\Core
  *
  * @author    Conduction Development Team <dev@conduction.nl>
  * @copyright 2026 Conduction B.V.
@@ -20,7 +20,7 @@
 
 declare(strict_types=1);
 
-namespace OCA\OpenRegister\Service\Schemas;
+namespace OCA\OpenRegister\Kernel\Contracts\Core;
 
 /**
  * The extends-form declaration vocabulary, as the property-vocabulary
