@@ -1600,3 +1600,5 @@ pat-check ag as=algorithm-conduction expected=algorithm-conduction pat=present s
 2027-01-01T02:04:17Z ag-7 start pat-check ag as=algorithm-conduction expected=algorithm-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL config skill:yes reviewskill:yes
 2027-01-01T02:11:49Z ag-8 start pat-check ag as=algorithm-conduction expected=algorithm-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL config skill:yes reviewskill:yes
 2027-01-01T02:22:09Z ag-1 start pat-check ag as=algorithm-conduction expected=algorithm-conduction pat=present graphql=blocked write=WRITE verdict=NO-GRAPHQL config skill:yes reviewskill:yes
+- 2027-01-01T03:03:54Z ag-1 end ConductionNL/openregister#21505 progress only, full unit run too slow; review FIXED on design-system#1652
+- 2027-01-01T03:03:54Z ag-1 run-end 42m reason:other: one review done, story 21505 needs sliced test runs stories:ConductionNL/openregister#21505
