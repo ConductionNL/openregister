@@ -2679,3 +2679,4 @@ pat-check rc as=Rubenclaude-conduction expected=Rubenclaude-conduction pat=prese
 - 2027-01-01T22:22:05Z rc-3 run-end 47m reason:other: time used; stories:ConductionNL/learniq#4622,ConductionNL/thematiq#4665,ConductionNL/pipelinq#6990
 2027-01-01T22:18:41Z rc-8 start pat-check rc as=Rubenclaude-conduction expected=Rubenclaude-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL config skill:yes reviewskill:yes
 2027-01-01T22:29:11Z rc-1 start pat-check rc as=Rubenclaude-conduction expected=Rubenclaude-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL config skill:yes reviewskill:yes
+- 2027-01-01T22:38:40Z rc-1 run-end 15m reason:other: built openregister#23814 (PR 24388); stories-pick next kept returning the same story, no second story started; reviews shillinq#5542 and opencatalogi#4236 held (required Hydra Gates red) stories:ConductionNL/openregister#23814
