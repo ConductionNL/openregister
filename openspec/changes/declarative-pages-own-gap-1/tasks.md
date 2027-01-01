@@ -6,7 +6,7 @@
 - [x] 1.4 `objects`: declare as index on `/objects/:register?/:schema?` with `@route` register and schema; `objectDetail` as its detail page.
 - [x] 1.5 `organisation`: register a quota cell widget and an active-organisation banner, and declare the page as index over the organisations source with `status` (`badge`) and `quota` columns, the switch as a row action and the banner in `below-header`.
 - [ ] 1.6 Delete `ObjectsIndex`, `OrganisationsIndex` and their CSS, or reduce them to the widget a page mounts; update registry entries and specs.
-- [ ] 1.7 Tests: manifest assertions for both pages, unit tests for the new widgets, a Playwright check per page; screenshots in the PR.
+- [x] 1.7 Tests: manifest assertions for both pages, unit tests for the new widgets, a Playwright check per page (`tests/e2e/ci/objects-and-organisation-pages.spec.ts`, every scenario tagged `@e2e`). Screenshots are not attached: this session cannot upload images to the PR.
 
 ## Notes for 1.5 (dd-7, 29 Dec 2026)
 
@@ -37,7 +37,7 @@ Still open: 1.4 (`objects`, waits for nextcloud-vue#3799 in a release), 1.6 (del
 
 - main merged in; `@conduction/nextcloud-vue` bumped to 2.313.0-dev.56, which carries nextcloud-vue#3799 (register and schema from the address, with the picker) and #3801 (`isActive` on organisation rows).
 - 1.4 done: `objects` is an index page on `/objects/:register?/:schema?` with `@route` register and schema and `rowRoute: "objectDetail"`. The objects list's Lock and Unlock became row actions (`lockObject`, `unlockObject` in `src/objectRowActions.js`, shown by `@self.locked`), with unit tests and manifest assertions. Search, paging, add, edit and delete come from the index page itself.
-- 1.6, objects half: `ObjectsIndex.vue`, its spec and its registry entry are gone. `ObjectsList.vue` and `ObjectDetails.vue` are now unrouted. Before deleting them, check each `ObjectDetails` function (lock banner, follow, relations, tasks, translation, PDF, handoffs, file drop, upload) against the `objectDetail` page and its sidebar, and name any gap as its own story.
+- 1.6, objects half: `ObjectsIndex.vue`, its spec and its registry entry were removed here, then restored for the PR split below; the follow-up branch deletes them again. `ObjectsList.vue` and `ObjectDetails.vue` are now unrouted. Before deleting them, check each `ObjectDetails` function (lock banner, follow, relations, tasks, translation, PDF, handoffs, file drop, upload) against the `objectDetail` page and its sidebar, and name any gap as its own story.
 - Found outside this story: the lock dialog (`src/modals/object/LockObject.vue`) calls `objectStore.lockObject(id, process, duration)`, but the library's lifecycle plugin takes `(type, objectId, options)`; opened as #23463.
 
 First pass of the `ObjectDetails` audit (rc-7, same run, not yet verified on the stack). Its tabs and actions are: Data, Metadata, Files, Audit trails, Relations (Uses, Used by, Referenced by), Syncs, Shares, Access links, Drafts, Tasks, Contacts, Emails, Events, Deck, Runs, Integrations, Translate, Lock, Unlock, Edit, Delete. On the `objectDetail` page, these likely come from the library: the sidebar's registry tabs (files, audit trail, tasks, notes, tags, contacts, email, calendar, deck), the related-objects widget, the metadata action, the lock banner (`subscribe`) and the flow-runs body widget. Check on the stack whether Syncs, Shares, Access links, Drafts and Translate are reachable there. Each one that is not needs its own story before `ObjectDetails.vue` is deleted.
