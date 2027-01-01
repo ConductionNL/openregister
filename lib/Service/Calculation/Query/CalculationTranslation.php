@@ -170,7 +170,7 @@ class CalculationTranslation
 			default => count($args) === self::ARITY[$operator],
 		};
 		if ($valid === false) {
-			throw new UntranslatableCalculationException($this->name, sprintf('"%s" has no query form.', $operator));
+			throw new UntranslatableCalculationException(calculation: $this->name, reason: sprintf('"%s" has no query form.', $operator));
 		}
 	}//end requireArity()
 
@@ -189,7 +189,10 @@ class CalculationTranslation
 		$predicate = $this->oriented(operator: $operator, pair: $args)
 			?? $this->oriented(operator: self::FLIPPED[$operator], pair: array_reverse($args));
 		if ($predicate === null) {
-			throw new UntranslatableCalculationException($this->name, 'a comparison must set one stored date against now, a date or a number.');
+			throw new UntranslatableCalculationException(
+				calculation: $this->name,
+				reason: 'a comparison must set one stored date against now, a date or a number.'
+			);
 		}
 
 		return $predicate;
@@ -264,7 +267,7 @@ class CalculationTranslation
 			}
 		}
 
-		throw new UntranslatableCalculationException($this->name, 'eq must set a stored property against a literal.');
+		throw new UntranslatableCalculationException(calculation: $this->name, reason: 'eq must set a stored property against a literal.');
 	}//end equality()
 
 	/**
@@ -298,8 +301,8 @@ class CalculationTranslation
 		$difference = $this->operands->difference(node: $node);
 		if ($difference === null) {
 			throw new UntranslatableCalculationException(
-				$this->name,
-				'only dateDiff in weeks or shorter units, or diffDays, between a fixed moment and a stored date can be used.'
+				calculation: $this->name,
+				reason: 'only dateDiff in weeks or shorter units, or diffDays, between a fixed moment and a stored date can be used.'
 			);
 		}
 

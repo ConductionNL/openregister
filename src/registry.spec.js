@@ -133,10 +133,6 @@ jest.mock('./dialogs/avg/ArchiveActivityDialog.vue', () => ({
 	__esModule: true,
 	default: { name: 'ArchiveActivityDialog' },
 }))
-jest.mock('./views/reports/ReportsIndex.vue', () => ({
-	__esModule: true,
-	default: { name: 'ReportsIndex' },
-}))
 jest.mock('./views/reports/ReportView.vue', () => ({
 	__esModule: true,
 	default: { name: 'ReportView' },
@@ -202,7 +198,6 @@ const EXPECTED = [
 	['AvgCasesWidget', 'AvgCasesWidget'],
 	['EditActivityDialog', 'EditActivityDialog'],
 	['ArchiveActivityDialog', 'ArchiveActivityDialog'],
-	['ReportsIndex', 'ReportsIndex'],
 	['ReportView', 'ReportView'],
 	['FeaturesRoadmapIndex', 'FeaturesRoadmapIndex'],
 	['QualityIndex', 'QualityIndex'],

@@ -18,7 +18,6 @@ use OCA\OpenRegister\Service\Flow\FlowRunStamp;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
-use PHPUnit\Framework\Attributes\UsesClass;
 
 /**
  * The stamp carries the attribution and pinned version onto the run row.

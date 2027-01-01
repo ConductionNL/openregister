@@ -19,7 +19,6 @@ use OCA\OpenRegister\Service\Flow\Nodes\ObjectNotePosting;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
-use PHPUnit\Framework\Attributes\UsesClass;
 
 #[CoversClass(\OCA\OpenRegister\Service\Flow\Nodes\ObjectNotePosting::class)]
 #[UsesClass(\OCA\OpenRegister\Kernel\Contracts\Value\NoteAuthor::class)]
