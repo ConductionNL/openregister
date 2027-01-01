@@ -2553,3 +2553,4 @@ pat-check cb as=clydebarcode-conduction expected=clydebarcode-conduction pat=pre
 - 2026-12-31T22:48:23Z cb-1 run-end 40m reason:other: review queue held by siblings, review-queue.py calls took up to 5 minutes; continued decidiq#3660 stories:ConductionNL/decidiq#3660
 2027-01-01T02:40:12Z cb-1 start pat-check cb as=clydebarcode-conduction expected=clydebarcode-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL config skill:yes reviewskill:yes
 2027-01-01T02:50:20Z cb-1 run-end 20m reason:other: auto mode refused the review post on openregister#23382 (review claim released); no story built stories:
+2027-01-01T03:37:51Z cb-1 start pat-check cb as=clydebarcode-conduction expected=clydebarcode-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL config skill:yes reviewskill:yes
