@@ -26,9 +26,13 @@ use OCA\OpenRegister\Search\Service\Reporting\ReportRelationSource;
 use OCA\OpenRegister\Search\Service\Reporting\ReportRowReader;
 use OCA\OpenRegister\Search\Service\Reporting\ReportSectionSource;
 use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 
 #[CoversClass(ReportRelationGroups::class)]
+#[UsesClass(\OCA\OpenRegister\Db\Register::class)]
+#[UsesClass(\OCA\OpenRegister\Db\Schema::class)]
+#[UsesClass(\OCA\OpenRegister\Search\Service\Reporting\ReportSectionSource::class)]
 final class ReportRelationGroupsTest extends TestCase
 {
     /** @var array<string, mixed> What the reader and the paths were asked. */

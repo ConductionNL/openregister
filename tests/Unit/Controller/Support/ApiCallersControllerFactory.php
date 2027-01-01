@@ -67,11 +67,11 @@ final class ApiCallersControllerFactory {
 				return $this->catalogue->all();
 			}
 
-			public function current(): \OCA\OpenRegister\Service\ApiVersion\ApiVersionInterface {
+			public function current(): \OCA\OpenRegister\Kernel\Contracts\Core\ApiVersionInterface {
 				return $this->catalogue->current();
 			}
 
-			public function negotiate(\OCP\IRequest $request): \OCA\OpenRegister\Service\ApiVersion\ApiVersionNegotiationInterface {
+			public function negotiate(\OCP\IRequest $request): \OCA\OpenRegister\Kernel\Contracts\Core\ApiVersionNegotiationInterface {
 				throw new \LogicException('ApiCallersController does not negotiate a version.');
 			}
 

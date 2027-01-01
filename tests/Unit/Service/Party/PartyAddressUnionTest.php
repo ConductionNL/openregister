@@ -30,6 +30,7 @@ use PHPUnit\Framework\TestCase;
 #[UsesClass(\OCA\OpenRegister\Service\Party\PartyMergeRules::class)]
 #[UsesClass(\OCA\OpenRegister\Service\Party\PartyPropertyNames::class)]
 #[CoversClass(\OCA\OpenRegister\Service\Party\PartyAddressUnion::class)]
+#[UsesClass(\OCA\OpenRegister\Db\ObjectEntity::class)]
 final class PartyAddressUnionTest extends TestCase {
 
 	/** @var PartyServiceInterface&MockObject */
