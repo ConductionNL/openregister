@@ -24,6 +24,7 @@ declare(strict_types=1);
 namespace OCA\OpenRegister\Search\Service\Reporting;
 
 use Closure;
+use InvalidArgumentException;
 use OCA\OpenRegister\Search\Service\Aggregation\AggregationLayout;
 use OCA\OpenRegister\Search\Service\Aggregation\AggregationQuery;
 
@@ -152,7 +153,7 @@ final class ReportGroupedSection {
 		foreach ($metrics as $metric) {
 			if ($metric['metric'] === ReportGroupedTable::EXPRESSION) {
 				$message = 'The calculated column `%s` needs a grouped section; a total section lists plain metrics only.';
-				throw new \InvalidArgumentException(sprintf($message, $metric['as']));
+				throw new InvalidArgumentException(sprintf($message, $metric['as']));
 			}
 		}
 	}//end assertTotalMetrics()
