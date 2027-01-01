@@ -56,6 +56,11 @@ namespace OCA\OpenRegister\Listener {
 	}
 }
 
+namespace OCA\OpenRegister\Repair {
+	interface FlowTimerRegisterPathInterface extends \OCA\OpenRegister\Kernel\Contracts\Processes\FlowTimerRegisterPathInterface {
+	}
+}
+
 namespace OCA\OpenRegister\Service\Aggregation {
 	interface AggregationRunnerInterface extends \OCA\OpenRegister\Kernel\Contracts\Core\AggregationRunnerInterface {
 	}

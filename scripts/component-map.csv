@@ -3619,6 +3619,7 @@ Service/Object/PerformanceOptimizationHandler.php,38,Service,Service,Service/Obj
 Service/Object/PermissionCheck.php,27,Service,Access,Access/Service/Object/PermissionCheck.php,0,,Kernel
 Service/Object/PermissionHandler.php,1872,Service,Access,Access/Service/Object/PermissionHandler.php,22,5,Core
 Service/Object/SchemaWriteRights.php,,Service,,,,,Core
+Service/Object/ScopedObjectFindOptions.php,,Service,,,,,Core
 Service/Object/PinnedTable.php,10,Service,Service,Service/Object/PinnedTable.php,0,,Core
 Service/Object/PreservedListing.php,11,Service,Service,Service/Object/PreservedListing.php,0,,Core
 Service/Object/PreservedListLens.php,53,Service,Service,Service/Object/PreservedListLens.php,0,,Core
@@ -5052,7 +5053,6 @@ Listener/ViewAlertMail.php,,Listener,,,,,Processes
 Listener/ViewAlertMailer.php,,Listener,,,,,Processes
 Listener/ViewAlertNotifier.php,,Listener,,,,,Processes
 Repair/FlowNodeTypeRewrite.php,,Repair,,,,,Processes
-Repair/FlowTimerRegisterPathInterface.php,,Repair,,,,,Processes
 Repair/FlowVersionBackfillTally.php,,Repair,,,,,Processes
 Repair/FlowVersionNumbering.php,,Repair,,,,,Processes
 Repair/IntakeSourceRegisterSlugsInterface.php,,Repair,,,,,Platform
@@ -7619,6 +7619,7 @@ Service/Shacl/Constraint/ConstraintInput.php,,Service,,,,,Core
 Service/Shacl/Constraint/ValueNodes.php,,Service,,,,,Core
 Service/Shacl/PathCompiler.php,,Service,,,,,Core
 Service/Shacl/PathWalker.php,,Service,,,,,Core
+Kernel/Contracts/Processes/FlowTimerRegisterPathInterface.php,,Kernel,,,,,Processes
 Kernel/Contracts/Core/TranslationSourceLanguageBackfillInterface.php,,Kernel,,,,,Core
 Service/Sparql/,,Service,,,,,Core
 Service/Sparql/Parser/QueryParser.php,1109,Service,Service,Service/Sparql/Parser/QueryParser.php,0,,Core
