@@ -79,21 +79,33 @@ final class DictionaryExpansion implements JsonSerializable {
 	 * @param string   $original The term as typed.
 	 * @param string[] $added    Synonyms added.
 	 * @param string[] $removed  Stopwords dropped.
-	 * @param string[] $capped   Words that lost synonyms to a cap.
 	 *
 	 * @return self The expansion.
 	 *
 	 * @spec openspec/specs/zoeken-filteren/spec.md
 	 */
-	public static function expanded(string $term, string $original, array $added, array $removed, array $capped=[]): self {
+	public static function expanded(string $term, string $original, array $added, array $removed): self {
+		return new self(term: $term, original: $original, added: $added, stopwords: new DictionaryStopwords(removed: $removed));
+	}//end expanded()
+
+	/**
+	 * This expansion, with the words a cap cut short.
+	 *
+	 * @param string[] $capped Words that lost synonyms to the per-group or per-query cap.
+	 *
+	 * @return self The expansion with its capped words.
+	 *
+	 * @spec openspec/specs/zoeken-filteren/spec.md
+	 */
+	public function withCapped(array $capped): self {
 		return new self(
-			term: $term,
-			original: $original,
-			added: $added,
-			stopwords: new DictionaryStopwords(removed: $removed),
+			term: $this->term,
+			original: $this->original,
+			added: $this->added,
+			stopwords: $this->stopwords,
 			capped: $capped
 		);
-	}//end expanded()
+	}//end withCapped()
 
 	/**
 	 * Every word was a stopword, so the term as typed stands.
