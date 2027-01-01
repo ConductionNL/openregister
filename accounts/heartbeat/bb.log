@@ -3609,3 +3609,5 @@ pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=prese
 2027-01-01T20:21:42Z bb-6 start pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL config skill:yes reviewskill:yes
 - 2027-01-01T20:26:23Z bb-7 start pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL config skill:yes reviewskill:yes
 2027-01-01T20:34:54Z bb-8 start pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL config skill:yes reviewskill:yes
+2027-01-01T21:11:44Z bb-8 end ConductionNL/planninq#2070 review CHANGES (duplicate of merged #2069); ConductionNL/pipelinq#6331 slices: 31 test files free of PHPUnit deprecations in #7097 #7098 #7099 #7100
+- 2027-01-01T21:11:44Z bb-8 run-end 39m reason:other: 45-minute budget nearly used, story progress posted and claim released stories:ConductionNL/pipelinq#6331,ConductionNL/planninq#2070
