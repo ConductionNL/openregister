@@ -3504,3 +3504,5 @@ pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=prese
 - 2027-01-01T14:27:30Z bb-7 start pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL config skill:yes reviewskill:yes
 - 2027-01-01T14:33:30Z bb-8 start pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL config skill:yes reviewskill:yes
 - 2027-01-01T14:50:37Z bb-2 start pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL config skill:yes reviewskill:yes
+- 2027-01-01T15:01:56Z bb-2 end ConductionNL/openregister#20301 CHANGES posted (design clash with base); 4 more conflict reviews not posted
+- 2027-01-01T15:01:56Z bb-2 run-end 17m reason:other: auto mode refused a batch of review posts (bodies asserted base changes I had not verified); nothing posted on openregister#20187, #18226, #18220, #19629 stories:none
