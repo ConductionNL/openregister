@@ -85,8 +85,10 @@ class ManualEntityService {
 			db: $recording->db,
 			logger: $context->logger,
 			catalogueEntry: new ManualEntityCatalogueEntry(gdprEntityMapper: $catalogue->gdprEntityMapper),
-			relationRows: new ManualEntityRelationRows(entityRelationMapper: $catalogue->entityRelationMapper, personCapacity: $context->personCapacity),
-			auditRows: new ManualEntityAuditRows(auditTrailMapper: $recording->auditTrailMapper),
+			rows: new ManualEntityRows(
+				relations: new ManualEntityRelationRows(entityRelationMapper: $catalogue->entityRelationMapper, personCapacity: $context->personCapacity),
+				audit: new ManualEntityAuditRows(auditTrailMapper: $recording->auditTrailMapper),
+			),
 		);
 		$this->fileAccess = new ManualEntityFileAccess(recording: $recording, logger: $context->logger);
 	}//end __construct()
