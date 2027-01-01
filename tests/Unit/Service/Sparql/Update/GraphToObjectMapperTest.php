@@ -25,6 +25,7 @@ namespace OCA\OpenRegister\Tests\Unit\Service\Sparql\Update;
 use OCA\OpenRegister\Service\Sparql\IriResolver;
 use OCA\OpenRegister\Service\Sparql\ObjectRef;
 use OCA\OpenRegister\Service\Sparql\Parser\QueryParser;
+use OCA\OpenRegister\Service\Sparql\Parser\SparqlSyntaxException;
 use OCA\OpenRegister\Service\Sparql\PropertyShape;
 use OCA\OpenRegister\Service\Sparql\SchemaRef;
 use OCA\OpenRegister\Service\Sparql\Update\GraphToObjectMapper;
@@ -327,6 +328,17 @@ final class GraphToObjectMapperTest extends TestCase {
 		$this->assertRefused(code: 'foreign_subject', iri: 'https://elsewhere.example/x', update: 'DELETE DATA { GRAPH <' . self::BASE . '/api/ld/bag> { <https://elsewhere.example/x> ggm:bouwjaar 1 } }');
 		$this->assertRefused(code: 'schema_not_in_register', iri: '_:x', update: $graph . '_:x a ggm:Adres } }');
 	}//end testUnmappableTriplesAreRefused()
+
+	/**
+	 * A blank node in DELETE DATA never reaches the mapper: the parser refuses it, as SPARQL 1.1 does.
+	 *
+	 * @return void
+	 */
+	public function testABlankNodeInDeleteDataIsASyntaxError(): void {
+		$this->expectException(SparqlSyntaxException::class);
+		$this->expectExceptionMessage('no blank node here');
+		$this->map(update: 'DELETE DATA { GRAPH <' . self::BASE . '/api/ld/bag> { _:x ggm:bouwjaar 1 } }');
+	}//end testABlankNodeInDeleteDataIsASyntaxError()
 
 	/**
 	 * Deleting from an object that does not exist is refused.

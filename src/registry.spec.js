@@ -65,10 +65,6 @@ jest.mock('./views/search/SearchIndex.vue', () => ({
 	__esModule: true,
 	default: { name: 'SearchIndex' },
 }))
-jest.mock('./views/files/FilesIndex.vue', () => ({
-	__esModule: true,
-	default: { name: 'FilesIndex' },
-}))
 jest.mock('./views/configuration/ConfigurationsIndex.vue', () => ({
 	__esModule: true,
 	default: { name: 'ConfigurationsIndex' },
@@ -125,10 +121,6 @@ jest.mock('./views/avg/AvgIndex.vue', () => ({
 	__esModule: true,
 	default: { name: 'AvgIndex' },
 }))
-jest.mock('./views/reports/ReportsIndex.vue', () => ({
-	__esModule: true,
-	default: { name: 'ReportsIndex' },
-}))
 jest.mock('./views/reports/ReportView.vue', () => ({
 	__esModule: true,
 	default: { name: 'ReportView' },
@@ -177,7 +169,6 @@ const EXPECTED = [
 	['ApplicationDetails', 'ApplicationDetails'],
 	['ObjectsIndex', 'ObjectsIndex'],
 	['SearchIndex', 'SearchIndex'],
-	['FilesIndex', 'FilesIndex'],
 	['ConfigurationsIndex', 'ConfigurationsIndex'],
 	['DeletedIndex', 'DeletedIndex'],
 	['AuditTrailIndex', 'AuditTrailIndex'],
@@ -192,7 +183,6 @@ const EXPECTED = [
 	['TemplatesIndex', 'TemplatesIndex'],
 	['MyAccount', 'MyAccount'],
 	['AvgIndex', 'AvgIndex'],
-	['ReportsIndex', 'ReportsIndex'],
 	['ReportView', 'ReportView'],
 	['FeaturesRoadmapIndex', 'FeaturesRoadmapIndex'],
 	['QualityIndex', 'QualityIndex'],

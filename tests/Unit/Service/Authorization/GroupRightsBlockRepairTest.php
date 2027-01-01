@@ -18,9 +18,12 @@ use OCA\OpenRegister\Service\Authorization\GroupRightsBlockRepair;
 use OCA\OpenRegister\Service\Authorization\GroupRightsReconciler;
 use OCA\OpenRegister\Service\Authorization\RbacGroupCollector;
 use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 
 #[CoversClass(\OCA\OpenRegister\Service\Authorization\GroupRightsBlockRepair::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Authorization\DeclaredGroupRights::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Authorization\RbacGroupCollector::class)]
 final class GroupRightsBlockRepairTest extends TestCase {
 
 	/**
