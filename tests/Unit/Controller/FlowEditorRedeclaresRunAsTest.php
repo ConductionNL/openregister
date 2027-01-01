@@ -49,6 +49,17 @@ class FlowEditorRedeclaresRunAsTest extends TestCase {
 	private $versions;
 
 	/**
+	 * A mock of the class; the spread keeps it valid across PHPUnit versions, which name this parameter differently.
+	 *
+	 * @param string $class The class to mock.
+	 *
+	 * @return \PHPUnit\Framework\MockObject\MockObject The mock.
+	 */
+	private function mockOf(string $class) {
+		return $this->createMock(...[$class]);
+	}//end mockOf()
+
+	/**
 	 * The controller over mocked services and the given validator.
 	 *
 	 * @param FlowTriggerValidatorInterface $validator The validator under test.
@@ -56,24 +67,24 @@ class FlowEditorRedeclaresRunAsTest extends TestCase {
 	 * @return \OCA\OpenRegister\Controller\FlowController The controller.
 	 */
 	private function controller(FlowTriggerValidatorInterface $validator) {
-		$this->flows = $this->createMock(originalClassName: FlowService::class);
-		$this->versions = $this->createMock(originalClassName: FlowVersionService::class);
-		$auth = $this->createMock(originalClassName: OpenRegisterActionAuthService::class);
+		$this->flows = $this->mockOf(class: FlowService::class);
+		$this->versions = $this->mockOf(class: FlowVersionService::class);
+		$auth = $this->mockOf(class: OpenRegisterActionAuthService::class);
 		$auth->method('can')->willReturn(true);
-		$user = $this->createMock(originalClassName: IUser::class);
+		$user = $this->mockOf(class: IUser::class);
 		$user->method('getUID')->willReturn('alice');
-		$session = $this->createMock(originalClassName: IUserSession::class);
+		$session = $this->mockOf(class: IUserSession::class);
 		$session->method('getUser')->willReturn($user);
-		$groups = $this->createMock(originalClassName: IGroupManager::class);
+		$groups = $this->mockOf(class: IGroupManager::class);
 		$groups->method('isAdmin')->willReturn(true);
 
 		return FlowControllerFactory::create(
 			'openregister',
-			$this->createMock(originalClassName: IRequest::class),
-			$this->createMock(originalClassName: EventCatalogService::class),
-			$this->createMock(originalClassName: FlowNodeRegistry::class),
-			$this->createMock(originalClassName: \OCA\OpenRegister\Db\FlowStateMapper::class),
-			$this->createMock(originalClassName: FlowNodePreflight::class),
+			$this->mockOf(class: IRequest::class),
+			$this->mockOf(class: EventCatalogService::class),
+			$this->mockOf(class: FlowNodeRegistry::class),
+			$this->mockOf(class: \OCA\OpenRegister\Db\FlowStateMapper::class),
+			$this->mockOf(class: FlowNodePreflight::class),
 			$this->flows,
 			new FlowAccess(userSession: $session, groupManager: $groups, actionAuth: $auth),
 			$this->versions,
@@ -162,7 +173,7 @@ class FlowEditorRedeclaresRunAsTest extends TestCase {
 	 * @return void
 	 */
 	public function testAPublishWithoutAGrantAnswers400AndPublishesNothing(): void {
-		$validator = $this->createMock(originalClassName: FlowTriggerValidatorInterface::class);
+		$validator = $this->mockOf(class: FlowTriggerValidatorInterface::class);
 		$validator->method('validate')->willThrowException(new InvalidArgumentException('no grant'));
 		$controller = $this->controller(validator: $validator);
 		$this->flows->method('find')->willReturn($this->staleFlow());
@@ -180,7 +191,7 @@ class FlowEditorRedeclaresRunAsTest extends TestCase {
 	 * @return void
 	 */
 	public function testANewDraftWithoutAGrantAnswers400AndCreatesNothing(): void {
-		$validator = $this->createMock(originalClassName: FlowTriggerValidatorInterface::class);
+		$validator = $this->mockOf(class: FlowTriggerValidatorInterface::class);
 		$validator->method('validate')->willThrowException(new InvalidArgumentException('no grant'));
 		$controller = $this->controller(validator: $validator);
 		$this->flows->method('find')->willReturn($this->staleFlow());
