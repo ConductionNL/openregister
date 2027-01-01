@@ -1698,3 +1698,5 @@ pat-check ag as=algorithm-conduction expected=algorithm-conduction pat=present s
 - 2027-01-01T06:51:59Z ag-8 note ConductionNL/portaliq#6102 took bb-7's handback (fixes agreed), added app version beta.80 and the site-links test fix for validate (head 04857ba2); #6101 took rc-5's sign-out finding (head 9d5c2336); all three PRs need a fresh review
 - 2027-01-01T06:58:17Z ag-6 start pat-check ag as=algorithm-conduction expected=algorithm-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL config skill:yes reviewskill:yes
 2027-01-01T07:03:34Z ag-7 start pat-check ag as=algorithm-conduction expected=algorithm-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL config skill:yes reviewskill:yes
+2027-01-01T07:40:05Z ag-7 end ConductionNL/shillinq#5113 slice ObjectRequestBankMatcher unit tests in shillinq#5464; reviews: humaniq#2247 APPROVE, pipelinq#6800 APPROVE (twice, new head), decidiq#3716 FIXED (gate 122), shillinq#5468 APPROVE, larpinq#1771 APPROVE
+- 2027-01-01T07:40:05Z ag-7 run-end 42m reason:other: 45-minute budget used stories:ConductionNL/shillinq#5113
