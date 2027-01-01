@@ -2590,3 +2590,4 @@ pat-check cc as=ClaudiaCodeConduction expected=ClaudiaCodeConduction pat=present
 2027-01-01T01:57:52Z cc-7 end ConductionNL/learniq#3614 reviews: APPROVE openregister#21224 #20809 #20549 #21167 dossiq#11186; FIXED openregister#20814 #23437; openregister#21050 empty against base (commented); slices: learniq#4596 #4597
 - 2027-01-01T01:57:52Z cc-7 run-end 34m reason:other: review queue empty, two coverage slices opened, next slice (public course price) lives outside learniq stories:ConductionNL/learniq#3614
 2027-01-01T01:50:00Z cc-2 start pat-check cc as=ClaudiaCodeConduction verdict=NO-GRAPHQL config skill:yes reviewskill:yes
+2027-01-01T02:03:18Z cc-4 start pat-check cc as=ClaudiaCodeConduction expected=ClaudiaCodeConduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL config skill:no reviewskill:yes
