@@ -3705,6 +3705,7 @@ OC.L10N.register(
     "Read at {time}. Tables: {tables}, rows: {rows}, link fields: {links}" : "{time} zamanında okundu. Tablolar: {tables}, satırlar: {rows}, bağlantı alanları: {links}",
     "Read base" : "Tabanı oku",
     "Read entry visibility updated" : "Okuma kaydı görünürlüğü güncellendi",
+    "Read from the repository, not yet published on the static site" : "Depodan okundu, henüz statik sitede yayımlanmadı",
     "Read from {directory}" : "{directory} konumundan okundu",
     "Read only" : "Salt okunur",
     "Read, not changed: {count}" : "Okundu, değiştirilmedi: {count}",
