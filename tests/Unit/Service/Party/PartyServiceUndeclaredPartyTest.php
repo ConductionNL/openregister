@@ -28,12 +28,12 @@ use OCA\OpenRegister\Db\SchemaMapperInterface;
 use OCA\OpenRegister\Kernel\Contracts\ObjectOperationsInterface;
 use OCA\OpenRegister\Service\Party\PartyService;
 use OCP\AppFramework\Db\DoesNotExistException;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 
-/**
- * @covers \OCA\OpenRegister\Service\Party\PartyService
- * @uses   \OCA\OpenRegister\Db\ObjectEntity
- */
+#[CoversClass(\OCA\OpenRegister\Service\Party\PartyService::class)]
+#[UsesClass(\OCA\OpenRegister\Db\ObjectEntity::class)]
 class PartyServiceUndeclaredPartyTest extends TestCase {
 
 	/**

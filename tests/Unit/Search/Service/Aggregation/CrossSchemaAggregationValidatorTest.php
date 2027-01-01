@@ -22,15 +22,16 @@ namespace OCA\OpenRegister\Tests\Unit\Search\Service\Aggregation;
 
 use OCA\OpenRegister\Search\Service\Aggregation\AggregationSpecEntry;
 use OCA\OpenRegister\Search\Service\Aggregation\CrossSchemaAggregationValidator;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 
 /**
  * A cross-schema aggregation needs a `from`, a known metric, a map as filter
  * and no join; every failure is reported, in that order, with its code.
- *
- * @covers \OCA\OpenRegister\Search\Service\Aggregation\CrossSchemaAggregationValidator
- * @uses   \OCA\OpenRegister\Search\Service\Aggregation\AggregationSpecEntry
  */
+#[CoversClass(\OCA\OpenRegister\Search\Service\Aggregation\CrossSchemaAggregationValidator::class)]
+#[UsesClass(\OCA\OpenRegister\Search\Service\Aggregation\AggregationSpecEntry::class)]
 class CrossSchemaAggregationValidatorTest extends TestCase {
 
 	/**

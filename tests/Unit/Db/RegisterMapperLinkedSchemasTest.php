@@ -35,21 +35,21 @@ use OCP\IAppConfig;
 use OCP\IDBConnection;
 use OCP\IGroupManager;
 use OCP\IUserSession;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use Psr\Container\ContainerInterface;
 use Psr\Log\LoggerInterface;
 use OCA\OpenRegister\Db\RegisterMapperServices;
 
-/**
- * @covers \OCA\OpenRegister\Db\RegisterMapper
- * @covers \OCA\OpenRegister\Db\RegisterLinkedSchemas
- * @uses \OCA\OpenRegister\Db\Register
- * @uses \OCA\OpenRegister\Db\RegisterMapperServices
- * @uses \OCA\OpenRegister\Db\Register\RegisterSchemaIds
- * @uses \OCA\OpenRegister\Db\Schema
- * @uses \OCA\OpenRegister\Db\Tenancy\TenancyServices
- */
+#[CoversClass(\OCA\OpenRegister\Db\RegisterMapper::class)]
+#[CoversClass(\OCA\OpenRegister\Db\RegisterLinkedSchemas::class)]
+#[UsesClass(\OCA\OpenRegister\Db\Register::class)]
+#[UsesClass(\OCA\OpenRegister\Db\RegisterMapperServices::class)]
+#[UsesClass(\OCA\OpenRegister\Db\Register\RegisterSchemaIds::class)]
+#[UsesClass(\OCA\OpenRegister\Db\Schema::class)]
+#[UsesClass(\OCA\OpenRegister\Db\Tenancy\TenancyServices::class)]
 final class RegisterMapperLinkedSchemasTest extends TestCase {
 	/**
 	 * Schema lookups seen, as [id, extend, rbac, multitenancy].

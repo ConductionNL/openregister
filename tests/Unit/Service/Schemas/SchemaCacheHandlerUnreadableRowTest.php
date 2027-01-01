@@ -17,15 +17,15 @@ use OCP\DB\IResult;
 use OCP\DB\QueryBuilder\IExpressionBuilder;
 use OCP\DB\QueryBuilder\IQueryBuilder;
 use OCP\IDBConnection;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 
-/**
- * @covers \OCA\OpenRegister\Service\Schemas\SchemaCacheHandler
- * @uses   \OCA\OpenRegister\Db\Schema
- * @uses   \OCA\OpenRegister\Service\Schemas\SchemaCacheCodec
- * @uses   \OCA\OpenRegister\Service\Schemas\SchemaCacheTable
- */
+#[CoversClass(\OCA\OpenRegister\Service\Schemas\SchemaCacheHandler::class)]
+#[UsesClass(\OCA\OpenRegister\Db\Schema::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Schemas\SchemaCacheCodec::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Schemas\SchemaCacheTable::class)]
 final class SchemaCacheHandlerUnreadableRowTest extends TestCase {
 
 	/**

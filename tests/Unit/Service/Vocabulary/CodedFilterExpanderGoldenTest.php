@@ -29,7 +29,9 @@ use OCA\OpenRegister\Service\Vocabulary\CodedPropertyDeclarationFactory;
 use OCA\OpenRegister\Service\Vocabulary\ConceptHierarchy;
 use OCA\OpenRegister\Service\Vocabulary\ConceptLifecycle;
 use OCA\OpenRegister\Service\Vocabulary\ConceptRepository;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\DataProvider;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 
 /**
@@ -37,22 +39,22 @@ use PHPUnit\Framework\TestCase;
  * the filters returned plus every schema lookup (and its rbac/multitenancy
  * flags) and concept-scheme read. Compared with
  * fixtures/coded-filter-expander-golden.json; set UPDATE_GOLDEN=1 to rewrite it.
- *
- * @covers \OCA\OpenRegister\Service\Vocabulary\CodedFilterExpander
- * @uses \OCA\OpenRegister\Db\MagicMapper\StatisticsScope
- * @uses \OCA\OpenRegister\Db\Schema
- * @uses \OCA\OpenRegister\Kernel\Contracts\ListQuery
- * @uses \OCA\OpenRegister\Service\Vocabulary\BranchFilter
- * @uses \OCA\OpenRegister\Service\Vocabulary\CodedNarrowing
- * @uses \OCA\OpenRegister\Service\Vocabulary\CodedPropertyDeclaration
- * @uses \OCA\OpenRegister\Service\Vocabulary\CodedPropertyDeclarationFactory
- * @uses \OCA\OpenRegister\Service\Vocabulary\CodedSchemaTables
- * @uses \OCA\OpenRegister\Service\Vocabulary\CodedValueRules
- * @uses \OCA\OpenRegister\Service\Vocabulary\ConceptBranch
- * @uses \OCA\OpenRegister\Service\Vocabulary\ConceptHierarchy
- * @uses \OCA\OpenRegister\Service\Vocabulary\ConceptRelations
- * @uses \OCA\OpenRegister\Service\Vocabulary\ConceptSchemeAccess
  */
+#[CoversClass(\OCA\OpenRegister\Service\Vocabulary\CodedFilterExpander::class)]
+#[UsesClass(\OCA\OpenRegister\Db\MagicMapper\StatisticsScope::class)]
+#[UsesClass(\OCA\OpenRegister\Db\Schema::class)]
+#[UsesClass(\OCA\OpenRegister\Kernel\Contracts\ListQuery::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Vocabulary\BranchFilter::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Vocabulary\CodedNarrowing::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Vocabulary\CodedPropertyDeclaration::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Vocabulary\CodedPropertyDeclarationFactory::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Vocabulary\CodedSchemaTables::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Vocabulary\CodedValueRules::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Vocabulary\ConceptBranch::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Vocabulary\ConceptHierarchy::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Vocabulary\ConceptRelations::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Vocabulary\ConceptSchemeAccess::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Vocabulary\ConceptLifecycle::class)]
 class CodedFilterExpanderGoldenTest extends TestCase {
 	private const FIXTURE = __DIR__ . '/fixtures/coded-filter-expander-golden.json';
 

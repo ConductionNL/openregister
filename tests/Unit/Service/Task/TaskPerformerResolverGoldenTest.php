@@ -28,6 +28,8 @@ use OCA\OpenRegister\Service\Task\TaskPerformerResolver;
 use OCP\IGroup;
 use OCP\IGroupManager;
 use OCP\IUser;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use RuntimeException;
 
@@ -37,10 +39,9 @@ use RuntimeException;
  * One fixed group backend and one fixed load/recency table; every strategy
  * over several pools, with and without a fallback. The expected values were
  * recorded from the code as it stood before the refactor.
- *
- * @covers \OCA\OpenRegister\Service\Task\TaskPerformerResolver
- * @uses   \OCA\OpenRegister\Db\Task
  */
+#[CoversClass(\OCA\OpenRegister\Service\Task\TaskPerformerResolver::class)]
+#[UsesClass(\OCA\OpenRegister\Db\Task::class)]
 class TaskPerformerResolverGoldenTest extends TestCase {
 
 	/**

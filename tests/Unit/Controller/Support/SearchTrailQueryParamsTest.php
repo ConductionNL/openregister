@@ -40,7 +40,7 @@ class SearchTrailQueryParamsTest extends TestCase {
 	 * @return array<string, mixed> What the reader made of them.
 	 */
 	private function read(array $query): array {
-		$request = $this->createMock(originalClassName: IRequest::class);
+		$request = $this->createMock(type: IRequest::class);
 		$request->method('getParams')->willReturn(value: $query);
 
 		return (new SearchTrailQueryParams(request: $request))->all();
@@ -127,7 +127,7 @@ class SearchTrailQueryParamsTest extends TestCase {
 	 * @return void
 	 */
 	public function testABlankOptionalDateIsNoDate(): void {
-		$reader = new SearchTrailQueryParams(request: $this->createMock(originalClassName: IRequest::class));
+		$reader = new SearchTrailQueryParams(request: $this->createMock(type: IRequest::class));
 
 		$this->assertNull(actual: $reader->optionalDate(value: ' '));
 		$this->assertNull(actual: $reader->optionalDate(value: null));

@@ -12,11 +12,10 @@ declare(strict_types=1);
 namespace OCA\OpenRegister\Tests\Unit\Kernel\Contracts;
 
 use OCA\OpenRegister\Kernel\Contracts\KeywordChunkSearch;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 
-/**
- * @covers \OCA\OpenRegister\Kernel\Contracts\KeywordChunkSearch
- */
+#[CoversClass(\OCA\OpenRegister\Kernel\Contracts\KeywordChunkSearch::class)]
 class KeywordChunkSearchTest extends TestCase {
 
 	public function testSourceTypeComesFromTheFiltersAsGiven(): void {

@@ -21,17 +21,17 @@ namespace OCA\OpenRegister\Tests\Unit\Service\Observability;
 use OCA\OpenRegister\AppHost\Observability\PrometheusRenderer;
 use OCA\OpenRegister\Db\WebhookLogMapperInterface;
 use OCA\OpenRegister\Service\Observability\WebhookDurationMetricsProvider;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 use RuntimeException;
 
-/**
- * @covers \OCA\OpenRegister\Service\Observability\WebhookDurationMetricsProvider
- * @uses   \OCA\OpenRegister\Service\Observability\HistogramPoints
- * @uses   \OCA\OpenRegister\AppHost\Observability\MetricSample
- * @uses   \OCA\OpenRegister\AppHost\Observability\PrometheusRenderer
- * @uses \OCA\OpenRegister\Kernel\Contracts\ListQuery
- */
+#[CoversClass(\OCA\OpenRegister\Service\Observability\WebhookDurationMetricsProvider::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Observability\HistogramPoints::class)]
+#[UsesClass(\OCA\OpenRegister\AppHost\Observability\MetricSample::class)]
+#[UsesClass(\OCA\OpenRegister\AppHost\Observability\PrometheusRenderer::class)]
+#[UsesClass(\OCA\OpenRegister\Kernel\Contracts\ListQuery::class)]
 final class WebhookDurationMetricsProviderTest extends TestCase {
 
 	/**

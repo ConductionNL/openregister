@@ -29,13 +29,13 @@ namespace OCA\OpenRegister\Tests\Unit\Db\SchemaMapper;
 // phpcs:disable CustomSniffs.Functions.NamedParameters.RequireNamedParameters -- PHPUnit positional assertions.
 
 use OCA\OpenRegister\Db\SchemaMapper\ReferenceLoops;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 
 /**
  * ReferenceLoops::pointers.
- *
- * @covers \OCA\OpenRegister\Db\SchemaMapper\ReferenceLoops
  */
+#[CoversClass(\OCA\OpenRegister\Db\SchemaMapper\ReferenceLoops::class)]
 class ReferenceLoopsPointersTest extends TestCase {
 
 	private static function loops(array $document): array {

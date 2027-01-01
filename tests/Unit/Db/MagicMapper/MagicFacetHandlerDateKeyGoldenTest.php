@@ -28,13 +28,12 @@ use Doctrine\DBAL\Platforms\PostgreSQLPlatform;
 use Doctrine\DBAL\Platforms\SqlitePlatform;
 use OCA\OpenRegister\Db\MagicMapper\MagicFacetHandler;
 use OCP\IDBConnection;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 use ReflectionMethod;
 
-/**
- * @covers \OCA\OpenRegister\Db\MagicMapper\MagicFacetHandler
- */
+#[CoversClass(\OCA\OpenRegister\Db\MagicMapper\MagicFacetHandler::class)]
 class MagicFacetHandlerDateKeyGoldenTest extends TestCase {
 	private const FIXTURE = __DIR__ . '/fixtures/facet-date-key-golden.json';
 

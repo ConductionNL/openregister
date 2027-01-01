@@ -29,13 +29,14 @@ use OCA\OpenRegister\Service\Consent\ConsentAnnotationValidator;
 use OCA\OpenRegister\Service\ExternalLink\ExternalLinkAnnotationValidator;
 use OCA\OpenRegister\Service\Registry\RegistryAnnotationValidator;
 use OCA\OpenRegister\Service\Schemas\SchemaLinkAndConsentValidators;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 
 /**
  * SchemaLinkAndConsentValidators.
  *
- * @covers \OCA\OpenRegister\Service\Schemas\SchemaLinkAndConsentValidators
  */
+#[CoversClass(\OCA\OpenRegister\Service\Schemas\SchemaLinkAndConsentValidators::class)]
 class SchemaLinkAndConsentValidatorsTest extends TestCase {
 
 	public function testEachFactoryAnswersItsOwnValidator(): void {

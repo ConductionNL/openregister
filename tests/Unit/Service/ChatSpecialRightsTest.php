@@ -67,33 +67,39 @@ use OCP\IDBConnection;
 use OCP\IGroupManager;
 use OCP\IL10N;
 use OCP\IRequest;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\NullLogger;
 
 /**
- * @covers \OCA\OpenRegister\Mcp\Service\ChatService
- * @covers \OCA\OpenRegister\Controller\ChatController
- * @uses   \OCA\OpenRegister\Service\Rbac\OrganisationSpecialRights
- * @uses   \OCA\OpenRegister\Db\Organisation
- * @uses   \OCA\OpenRegister\Mcp\Db\Conversation
- * @uses   \OCA\OpenRegister\Mcp\Db\Agent
- * @uses   \OCA\OpenRegister\Notifications\Db\Message
- *
  * @spec openspec/specs/organisation-special-rights/spec.md
- * @uses   \OCA\OpenRegister\Controller\Support\ChatControllerServices
- * @uses   \OCA\OpenRegister\Controller\Support\ChatDomain
- * @uses   \OCA\OpenRegister\Controller\Support\ChatMappers
- * @uses   \OCA\OpenRegister\Controller\Support\ChatPlatform
- * @uses   \OCA\OpenRegister\Kernel\Contracts\ListQuery
- * @uses   \OCA\OpenRegister\Kernel\Contracts\Value\ChatMessageRequest
- * @uses   \OCA\OpenRegister\Mcp\Service\Chat\ChatReply
- * @uses   \OCA\OpenRegister\Mcp\Service\Chat\ChatServiceHandlers
- * @uses   \OCA\OpenRegister\Mcp\Service\Chat\ChatServiceStores
- * @uses   \OCA\OpenRegister\Mcp\Service\Chat\ReplyGrounding
- * @uses   \OCA\OpenRegister\Service\Rbac\GrantServices
- * @uses   \OCA\OpenRegister\Service\Rbac\ObjectGrants
  */
+#[CoversClass(\OCA\OpenRegister\Mcp\Service\ChatService::class)]
+#[CoversClass(\OCA\OpenRegister\Controller\ChatController::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Rbac\OrganisationSpecialRights::class)]
+#[UsesClass(\OCA\OpenRegister\Db\Organisation::class)]
+#[UsesClass(\OCA\OpenRegister\Mcp\Db\Conversation::class)]
+#[UsesClass(\OCA\OpenRegister\Mcp\Db\Agent::class)]
+#[UsesClass(\OCA\OpenRegister\Notifications\Db\Message::class)]
+#[UsesClass(\OCA\OpenRegister\Controller\Support\ChatControllerServices::class)]
+#[UsesClass(\OCA\OpenRegister\Controller\Support\ChatDomain::class)]
+#[UsesClass(\OCA\OpenRegister\Controller\Support\ChatMappers::class)]
+#[UsesClass(\OCA\OpenRegister\Controller\Support\ChatPlatform::class)]
+#[UsesClass(\OCA\OpenRegister\Kernel\Contracts\ListQuery::class)]
+#[UsesClass(\OCA\OpenRegister\Kernel\Contracts\Value\ChatMessageRequest::class)]
+#[UsesClass(\OCA\OpenRegister\Mcp\Service\Chat\ChatReply::class)]
+#[UsesClass(\OCA\OpenRegister\Mcp\Service\Chat\ChatServiceHandlers::class)]
+#[UsesClass(\OCA\OpenRegister\Mcp\Service\Chat\ChatServiceStores::class)]
+#[UsesClass(\OCA\OpenRegister\Mcp\Service\Chat\ReplyGrounding::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Rbac\GrantServices::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Rbac\ObjectGrants::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Rbac\GrantRightsServices::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\AppInfo\ClassAliasMap::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Mcp\Db\AgentColumns::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Service\Chat\ChatFeedbackWriter::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Service\Chat\OrganisationChatStats::class)]
 class ChatSpecialRightsTest extends TestCase {
 
 	/**

@@ -25,12 +25,12 @@ namespace OCA\OpenRegister\Tests\Unit\Service\Translation;
 
 use OCA\OpenRegister\Service\Translation\IdentityTranslationProvider;
 use OCA\OpenRegister\Service\Translation\LanguagePair;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 
-/**
- * @covers \OCA\OpenRegister\Service\Translation\IdentityTranslationProvider
- * @uses \OCA\OpenRegister\Service\Translation\LanguagePair
- */
+#[CoversClass(\OCA\OpenRegister\Service\Translation\IdentityTranslationProvider::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Translation\LanguagePair::class)]
 class IdentityTranslationProviderTest extends TestCase {
 
 	public function testTheTextComesBackUntranslatedWhateverTheLanguages(): void {

@@ -14,7 +14,7 @@
  * SPDX-License-Identifier: EUPL-1.2
  * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
  *
- * @spec openspec/changes/external-register-view-leaf/specs/object-source-providers/spec.md
+ * @spec openspec/specs/object-source-providers/spec.md
  */
 
 declare(strict_types=1);
@@ -28,7 +28,6 @@ use OCA\OpenRegister\Db\Register;
 use OCA\OpenRegister\Db\RegisterMapperInterface;
 use OCA\OpenRegister\Db\Schema;
 use OCA\OpenRegister\Db\SchemaMapperInterface;
-use OCA\OpenRegister\Service\Integration\ExternalRegisterDegrade;
 use OCA\OpenRegister\Service\Integration\ExternalRecordRef;
 use OCA\OpenRegister\Service\Integration\ExternalRegisterLookup;
 use OCA\OpenRegister\Service\Integration\ExternalRegisterLookupAccess;
@@ -41,24 +40,25 @@ use OCP\AppFramework\Db\DoesNotExistException;
 use OCP\AppFramework\Utility\ITimeFactory;
 use OCP\ICache;
 use OCP\ICacheFactory;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 
-/**
- * @covers \OCA\OpenRegister\Service\Integration\ExternalRegisterLookup
- * @uses \OCA\OpenRegister\Service\Integration\ExternalRegisterDegrade
- * @uses \OCA\OpenRegister\Db\Register
- * @uses \OCA\OpenRegister\Service\Object\PermissionAsk
- * @uses \OCA\OpenRegister\Service\Object\SchemaReadCheck
- * @uses   \OCA\OpenRegister\Db\Schema
- * @uses   \OCA\OpenRegister\Db\Schema\ConfigurationEntryRules
- * @uses   \OCA\OpenRegister\Db\Schema\ConfigurationValidator
- * @uses   \OCA\OpenRegister\Db\Schema\ObjectSourceDeclaration
- * @covers \OCA\OpenRegister\Service\Integration\ExternalRecordRef
- * @covers \OCA\OpenRegister\Service\Integration\ExternalRegisterLookupAccess
- * @covers \OCA\OpenRegister\Service\Integration\ExternalRegisterLookupSource
- */
+#[CoversClass(\OCA\OpenRegister\Service\Integration\ExternalRegisterLookup::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Integration\ExternalRegisterDegrade::class)]
+#[UsesClass(\OCA\OpenRegister\Db\Register::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Object\PermissionAsk::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Object\SchemaReadCheck::class)]
+#[UsesClass(\OCA\OpenRegister\Db\Schema::class)]
+#[UsesClass(\OCA\OpenRegister\Db\Schema\ConfigurationEntryRules::class)]
+#[UsesClass(\OCA\OpenRegister\Db\Schema\ConfigurationValidator::class)]
+#[UsesClass(\OCA\OpenRegister\Db\Schema\ObjectSourceDeclaration::class)]
+#[CoversClass(\OCA\OpenRegister\Service\Integration\ExternalRecordRef::class)]
+#[CoversClass(\OCA\OpenRegister\Service\Integration\ExternalRegisterLookupAccess::class)]
+#[CoversClass(\OCA\OpenRegister\Service\Integration\ExternalRegisterLookupSource::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Db\Schema\SchemaHydrateInput::class)]
 final class ExternalRegisterLookupTest extends TestCase {
 
 	private const CONFIG = ['source' => 'bag', 'find' => '/adressen/{key}'];
@@ -106,7 +106,7 @@ final class ExternalRegisterLookupTest extends TestCase {
 				new SchemaReadCheck(permissions: $this->permissions),
 				$this->createMock(LoggerInterface::class)
 			),
-			new ExternalRegisterLookupSource($this->http, new ExternalRegisterDegrade(), $this->caches, $this->time)
+			new ExternalRegisterLookupSource($this->http, $this->caches, $this->time)
 		);
 	}
 
@@ -121,7 +121,7 @@ final class ExternalRegisterLookupTest extends TestCase {
 		$this->http->expects($this->once())->method('lookup')->with(self::CONFIG, 'k')->willReturn(self::LOOKUP_OK);
 		$this->cache->method('get')->willReturn(null);
 		$this->cache->expects($this->once())->method('set')
-			->with($this->isType('string'), $this->callback(static fn (array $a): bool => $a['state'] === 'ok'), 900);
+			->with($this->isString(), $this->callback(static fn (array $a): bool => $a['state'] === 'ok'), 900);
 
 		$answer = $this->lookup()->read(new ExternalRecordRef('4', 'bag-adres', 'k'), false);
 

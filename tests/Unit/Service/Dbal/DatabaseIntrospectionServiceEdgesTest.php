@@ -28,6 +28,8 @@ use OCA\OpenRegister\Db\Source;
 use OCA\OpenRegister\Service\Dbal\DatabaseIntrospectionService;
 use OCA\OpenRegister\Service\Dbal\ForeignKeyRelations;
 use OCA\OpenRegister\Service\Dbal\TableRef;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use ReflectionClass;
 use ReflectionMethod;
@@ -36,11 +38,10 @@ use RuntimeException;
 /**
  * The private units under test read only their arguments, so the service is
  * built without its collaborators.
- *
- * @covers \OCA\OpenRegister\Service\Dbal\DatabaseIntrospectionService
- * @uses   \OCA\OpenRegister\Db\Source
- * @uses   \OCA\OpenRegister\Service\Dbal\TableRef
  */
+#[CoversClass(\OCA\OpenRegister\Service\Dbal\DatabaseIntrospectionService::class)]
+#[UsesClass(\OCA\OpenRegister\Db\Source::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Dbal\TableRef::class)]
 class DatabaseIntrospectionServiceEdgesTest extends TestCase {
 
 	/**

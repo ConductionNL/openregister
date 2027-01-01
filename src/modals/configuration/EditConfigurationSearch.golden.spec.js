@@ -1,4 +1,4 @@
-/**
+/*!
  * Golden record of the configuration modal's option searches: what each one
  * fetches after the debounce, the options it keeps, its loading flag and
  * what it logs when the fetch fails.
@@ -7,6 +7,7 @@
  * @license EUPL-1.2
  * @copyright 2026 Conduction B.V.
  */
+
 import EditConfiguration from './EditConfiguration.vue'
 
 jest.mock('../../store/store.js', () => ({

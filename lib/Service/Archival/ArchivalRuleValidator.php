@@ -22,7 +22,7 @@
  *
  * @link https://OpenRegister.app
  *
- * @spec openspec/changes/add-archival-annotation-support/tasks.md#task-2-1
+ * @spec openspec/specs/archival-annotation-vocabulary/spec.md#requirement-archivalannotationvalidator-rejects-malformed-retention-declarations
  * @spec openspec/specs/archival-annotation-vocabulary/spec.md#scenario-non-iso-8601-retention-default-is-rejected
  */
 
@@ -95,19 +95,31 @@ final class ArchivalRuleValidator {
 		$errors = [];
 		$keys   = array_map(static fn (int|string $key): string => (string)$key, array_keys($rule));
 		foreach (array_values(array_diff($keys, self::ALLOWED_RULE_KEYS)) as $key) {
-			$errors[] = [
-				'code' => 'archival-rule-unknown-key',
-				'message' => sprintf(
-					'x-openregister-archival.retention.rules[%d] contains unknown key "%s". Allowed: %s.',
-					$index,
-					$key,
-					implode(', ', self::ALLOWED_RULE_KEYS)
-				),
-			];
+			$errors[] = $this->unknownKeyError(index: $index, key: $key);
 		}
 
 		return $errors;
 	}//end unknownRuleKeys()
+
+	/**
+	 * The error for one key a retention rule may not carry.
+	 *
+	 * @param int    $index The rule's position in the rules list.
+	 * @param string $key   The unknown key.
+	 *
+	 * @return array{code: string, message: string} The error.
+	 */
+	private function unknownKeyError(int $index, string $key): array {
+		return [
+			'code' => 'archival-rule-unknown-key',
+			'message' => sprintf(
+				'x-openregister-archival.retention.rules[%d] contains unknown key "%s". Allowed: %s.',
+				$index,
+				$key,
+				implode(', ', self::ALLOWED_RULE_KEYS)
+			),
+		];
+	}//end unknownKeyError()
 
 	/**
 	 * A rule's `condition` MUST be a non-empty string.

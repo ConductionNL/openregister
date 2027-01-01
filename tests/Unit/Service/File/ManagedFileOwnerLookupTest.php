@@ -36,6 +36,8 @@ use OCP\Files\Folder;
 use OCP\Files\IRootFolder;
 use OCP\IGroupManager;
 use OCP\IUserSession;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
@@ -43,13 +45,16 @@ use RuntimeException;
 
 /**
  * The object a managed file belongs to: "no object owns it" and "the lookup failed" are different answers.
- *
- * @covers \OCA\OpenRegister\Service\File\ManagedFileOwnerLookup
- * @covers \OCA\OpenRegister\Service\File\FolderManagementHandler::getObjectForFile
- * @uses \OCA\OpenRegister\Db\ObjectEntity
- * @uses \OCA\OpenRegister\Service\File\FolderManagementHandler
- * @uses \OCA\OpenRegister\Listener\FolderAccessDeniedAuditListener
  */
+#[CoversClass(\OCA\OpenRegister\Service\File\ManagedFileOwnerLookup::class)]
+#[CoversClass(\OCA\OpenRegister\Service\File\FolderManagementHandler::class)]
+#[UsesClass(\OCA\OpenRegister\Db\ObjectEntity::class)]
+#[UsesClass(\OCA\OpenRegister\Listener\FolderAccessDeniedAuditListener::class)]
+#[UsesClass(\OCA\OpenRegister\Service\File\FolderManagementHandlerServices::class)]
+#[UsesClass(\OCA\OpenRegister\Service\File\FolderCaller::class)]
+#[UsesClass(\OCA\OpenRegister\Service\File\FolderRecordMappers::class)]
+#[UsesClass(\OCA\OpenRegister\Service\File\FolderSignals::class)]
+#[UsesClass(\OCA\OpenRegister\Service\File\FolderTree::class)]
 class ManagedFileOwnerLookupTest extends TestCase {
 
 	/**

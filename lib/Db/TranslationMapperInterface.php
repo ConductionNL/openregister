@@ -29,7 +29,7 @@ use OCA\OpenRegister\Kernel\Contracts\Core\TranslationRowStatusInterface;
 /**
  * The translations-sidecar queries that callers outside lib/Db use.
  *
- * Bound to TranslationMapper in ConfigurationMapperRegistrar. The union of the row status port and two
+ * Bound to TranslationMapper in DbRegistrar. The union of the row status port and two
  * roles under Db/Translation; a caller may depend on the thinnest one that covers its use.
  */
 interface TranslationMapperInterface extends

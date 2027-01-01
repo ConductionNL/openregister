@@ -24,7 +24,7 @@ namespace OCA\OpenRegister\Service\Survivorship;
  * One attribute as one source record supplies it. The tier it competes at
  * depends on both, so they travel as one.
  *
- * @spec openspec/changes/mdm-survivorship-engine/tasks.md#2.1
+ * @spec openspec/specs/mdm-survivorship/spec.md
  */
 final readonly class AttributeClaim {
 
@@ -34,7 +34,7 @@ final readonly class AttributeClaim {
 	 * @param string             $attribute The attribute the source supplies a value for.
 	 * @param SurvivorshipSource $source    The record's source system and freshness anchor.
 	 *
-	 * @spec openspec/changes/mdm-survivorship-engine/tasks.md#2.1
+	 * @spec openspec/specs/mdm-survivorship/spec.md
 	 */
 	public function __construct(
 		public string $attribute,

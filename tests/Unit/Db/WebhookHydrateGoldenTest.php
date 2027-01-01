@@ -15,14 +15,14 @@ declare(strict_types=1);
 namespace OCA\OpenRegister\Tests\Unit\Db;
 
 use OCA\OpenRegister\Db\Webhook;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 
 /**
- * @covers \OCA\OpenRegister\Db\Webhook
- *
  * @spec openspec/specs/webhook-payload-mapping/spec.md
  */
+#[CoversClass(\OCA\OpenRegister\Db\Webhook::class)]
 class WebhookHydrateGoldenTest extends TestCase {
 	private const FIXTURE = __DIR__ . '/fixtures/webhook-hydrate-golden.json';
 

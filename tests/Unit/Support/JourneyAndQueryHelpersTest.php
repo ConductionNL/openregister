@@ -5,7 +5,7 @@
  * SPDX-License-Identifier: EUPL-1.2
  *
  * Direct tests for static helpers no test called by name:
- * JourneyRunService::answersFrom (an unmapped write keeps the answers and
+ * JourneyRunResume::answersFrom (an unmapped write keeps the answers and
  * drops id, uuid and _/@ keys; a mapped write takes declared fields only),
  * JourneyRepeatingCommit::anyRepeats, OpenConnectorHttpProvider::declaredQuery
  * (only declared names, filters before the query, empty values dropped),
@@ -27,27 +27,21 @@ use OCA\OpenRegister\Db\Organisation;
 use OCA\OpenRegister\Kernel\Contracts\ObjectOperationsInterface;
 use OCA\OpenRegister\Service\Form\FormSubmitServiceInterface;
 use OCA\OpenRegister\Service\Form\JourneyRepeatingCommit;
-use OCA\OpenRegister\Service\Form\JourneyRunService;
+use OCA\OpenRegister\Service\Form\JourneyRunResume;
 use OCA\OpenRegister\Service\ObjectSource\OpenConnectorHttpProvider;
 use OCP\IL10N;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 
-/**
- * @covers \OCA\OpenRegister\Service\Form\JourneyRunService
- * @covers \OCA\OpenRegister\Service\Form\JourneyRepeatingCommit
- * @covers \OCA\OpenRegister\Service\ObjectSource\OpenConnectorHttpProvider
- * @covers \OCA\OpenRegister\AppHost\Routes
- * @covers \OCA\OpenRegister\Command\AdoptLeafOrganisationsCommand
- * @uses \OCA\OpenRegister\Db\Organisation
- * @uses \OCA\OpenRegister\Contract\BulkBatchDefaults
- * @uses \OCA\OpenRegister\Contract\BulkSaveOptions
- * @uses \OCA\OpenRegister\Contract\ObjectFindTarget
- * @uses \OCA\OpenRegister\Contract\ObjectSaveOptions
- * @uses \OCA\OpenRegister\Contract\ObjectSelection
- * @uses \OCA\OpenRegister\Contract\SaveActor
- * @uses \OCA\OpenRegister\Contract\SavePolicy
- * @uses \OCA\OpenRegister\Contract\SearchOptions
- */
+#[CoversClass(\OCA\OpenRegister\Service\Form\JourneyRunService::class)]
+#[CoversClass(\OCA\OpenRegister\Service\Form\JourneyRepeatingCommit::class)]
+#[CoversClass(\OCA\OpenRegister\Service\ObjectSource\OpenConnectorHttpProvider::class)]
+#[CoversClass(\OCA\OpenRegister\AppHost\Routes::class)]
+#[CoversClass(\OCA\OpenRegister\Command\AdoptLeafOrganisationsCommand::class)]
+#[UsesClass(\OCA\OpenRegister\Db\Organisation::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Service\Form\JourneyItemStamps::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Service\Form\JourneyRunResume::class)]
 final class JourneyAndQueryHelpersTest extends TestCase {
 
 	public function testAnUnmappedWriteKeepsTheAnswersOnly(): void {
@@ -55,9 +49,9 @@ final class JourneyAndQueryHelpersTest extends TestCase {
 
 		$this->assertSame(
 			['name' => 'Sanne', 'email' => 's@example.org', 7 => 'seven', 'idea' => 'x'],
-			JourneyRunService::answersFrom([], $data)
+			JourneyRunResume::answersFrom([], $data)
 		);
-		$this->assertSame(['name' => 'Sanne'], JourneyRunService::answersFrom(['mapping' => 'not a mapping'], ['name' => 'Sanne', 'id' => 1]));
+		$this->assertSame(['name' => 'Sanne'], JourneyRunResume::answersFrom(['mapping' => 'not a mapping'], ['name' => 'Sanne', 'id' => 1]));
 	}
 
 	public function testAMappedWriteTakesTheDeclaredFields(): void {
@@ -78,9 +72,9 @@ final class JourneyAndQueryHelpersTest extends TestCase {
 
 		$this->assertSame(
 			['fullName' => 'Sanne', 'contact' => null, 'internal' => 'kept when mapped'],
-			JourneyRunService::answersFrom($write, $data)
+			JourneyRunResume::answersFrom($write, $data)
 		);
-		$this->assertSame([], JourneyRunService::answersFrom(['mapping' => []], $data));
+		$this->assertSame([], JourneyRunResume::answersFrom(['mapping' => []], $data));
 	}
 
 	public function testAnyRepeatsNeedsANonBlankForEach(): void {

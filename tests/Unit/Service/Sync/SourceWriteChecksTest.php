@@ -15,7 +15,7 @@
  *
  * @link https://OpenRegister.app
  *
- * @spec openspec/changes/app-harvest-fetchers-and-flow-node/specs/data-sync-harvesting/spec.md
+ * @spec openspec/specs/data-sync-harvesting/spec.md
  */
 
 declare(strict_types=1);
@@ -31,17 +31,29 @@ use OCA\OpenRegister\Service\Sync\SourceValidators;
 use OCA\OpenRegister\Service\Sync\SourceWriteChecks;
 use OCP\IUser;
 use OCP\IUserManager;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 
 /**
  * Tests for SourceWriteChecks.
- *
- * @covers \OCA\OpenRegister\Service\Sync\SourceWriteChecks
- * @covers \OCA\OpenRegister\Service\Sync\SourceRefused
- * @uses   \OCA\OpenRegister\Service\Sync\SourceValidators
- * @uses   \OCA\OpenRegister\Service\Oas\OasRequestValidator
  */
+#[CoversClass(\OCA\OpenRegister\Service\Sync\SourceWriteChecks::class)]
+#[CoversClass(\OCA\OpenRegister\Service\Sync\SourceRefused::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Sync\SourceValidators::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Oas\OasRequestValidator::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Dmn\DecisionTableValidator::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\AppInfo\ClassAliasMap::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Service\Oas\DynamicAnchorScan::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Service\Object\ExactDecimalDraft06::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Service\Object\ExactDecimalDraft07::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Service\Object\ExactDecimalDraft201909::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Service\Object\ExactDecimalDraft202012::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Service\Object\ExactDecimalSchemaParser::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Service\Object\ExactMultipleOfKeywordParser::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Service\Object\ExactMultipleOfParsers::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Service\Object\RefLoopGuardParser::class)]
 class SourceWriteChecksTest extends TestCase {
 
 	/**
@@ -71,8 +83,8 @@ class SourceWriteChecksTest extends TestCase {
 	 * @return void
 	 */
 	protected function setUp(): void {
-		$this->fetchers = $this->createMock(originalClassName: SourceFetcherLookupInterface::class);
-		$this->users    = $this->createMock(originalClassName: IUserManager::class);
+		$this->fetchers = $this->createMock(type: SourceFetcherLookupInterface::class);
+		$this->users    = $this->createMock(type: IUserManager::class);
 		$this->checks   = new SourceWriteChecks(
 			validators: new SourceValidators(
 				fetchers: $this->fetchers,
@@ -106,7 +118,7 @@ class SourceWriteChecksTest extends TestCase {
 	 * @return void
 	 */
 	private function urlFetcher(): void {
-		$fetcher = $this->createMock(originalClassName: SourceFetcherInterface::class);
+		$fetcher = $this->createMock(type: SourceFetcherInterface::class);
 		$fetcher->method('getConfigSchema')->willReturn(
 			value: [
 				'type' => 'object',
@@ -188,8 +200,8 @@ class SourceWriteChecksTest extends TestCase {
 	 * @return void
 	 */
 	public function testARunAsMustBeAnExistingEnabledAccount(): void {
-		$enabled  = $this->createMock(originalClassName: IUser::class);
-		$disabled = $this->createMock(originalClassName: IUser::class);
+		$enabled  = $this->createMock(type: IUser::class);
+		$disabled = $this->createMock(type: IUser::class);
 		$enabled->method('isEnabled')->willReturn(value: true);
 		$disabled->method('isEnabled')->willReturn(value: false);
 		$this->users->method('get')->willReturnMap(valueMap: [['harvester', $enabled], ['retired', $disabled], ['ghost', null]]);

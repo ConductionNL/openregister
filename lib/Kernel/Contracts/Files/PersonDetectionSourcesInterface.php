@@ -29,7 +29,7 @@ use OCA\OpenRegister\Kernel\Contracts\CapacityPolicyReaderInterface;
  * A caller that only suggests a person's capacity or matches a name depends on
  * this role, not on the wider RedactionSettingsInterface that extends it.
  *
- * @spec openspec/changes/archive/2026-12-05-detection-knows-the-person/tasks.md#task-1-1
+ * @spec openspec/specs/person-aware-detection/spec.md
  */
 interface PersonDetectionSourcesInterface extends CapacityPolicyReaderInterface {
 
@@ -38,7 +38,7 @@ interface PersonDetectionSourcesInterface extends CapacityPolicyReaderInterface 
 	 *
 	 * @return array<string, mixed>|null
 	 *
-	 * @spec openspec/changes/archive/2026-12-05-detection-knows-the-person/tasks.md#task-1-1
+	 * @spec openspec/specs/person-aware-detection/spec.md
 	 */
 	public function officialsSource(): ?array;
 
@@ -47,7 +47,7 @@ interface PersonDetectionSourcesInterface extends CapacityPolicyReaderInterface 
 	 *
 	 * @return array<string, string>|null The source and its purpose.
 	 *
-	 * @spec openspec/changes/archive/2026-12-05-detection-knows-the-person/tasks.md#task-3.1
+	 * @spec openspec/specs/person-aware-detection/spec.md
 	 */
 	public function personRegister(): ?array;
 
@@ -56,7 +56,7 @@ interface PersonDetectionSourcesInterface extends CapacityPolicyReaderInterface 
 	 *
 	 * @return float
 	 *
-	 * @spec openspec/changes/archive/2026-12-05-detection-knows-the-person/tasks.md#task-3.1
+	 * @spec openspec/specs/person-aware-detection/spec.md
 	 */
 	public function personRegisterBoost(): float;
 
@@ -65,7 +65,7 @@ interface PersonDetectionSourcesInterface extends CapacityPolicyReaderInterface 
 	 *
 	 * @return array<string, string>|null
 	 *
-	 * @spec openspec/changes/archive/2026-12-05-detection-knows-the-person/tasks.md#task-3.1
+	 * @spec openspec/specs/person-aware-detection/spec.md
 	 */
 	public function placeRegister(): ?array;
 }//end interface

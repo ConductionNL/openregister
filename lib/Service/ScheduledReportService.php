@@ -35,7 +35,6 @@ use DateTimeInterface;
 use InvalidArgumentException;
 use OCA\OpenRegister\Db\RegisterMapperInterface;
 use OCP\AppFramework\Db\Entity;
-use OCA\OpenRegister\Notifications\Db\ScheduledReport;
 use OCA\OpenRegister\Notifications\Db\ScheduledReportMapperInterface;
 use OCA\OpenRegister\Db\SchemaMapperInterface;
 use OCA\OpenRegister\Exception\ExportTooLargeException;
@@ -2030,7 +2029,8 @@ class ScheduledReportService implements ScheduledReportsInterface {
 	private function composeEmail(ScheduledReportRun $run, array $recipients): \OCP\Mail\IMessage {
 		$report = $run->report;
 		$l10n = $this->mailL10n(owner: $run->owner);
-		$subject = (string)($run->export['subject'] ?? self::rendered(l10n: $l10n, text: 'Scheduled report "%s"', parameters: [$report->getName()]));
+		$mailText = new ScheduledReportMailText(l10n: $l10n);
+		$subject = (string)($run->export['subject'] ?? $mailText->line(text: 'Scheduled report "%s"', parameters: [$report->getName()]));
 
 		$emailTemplate = $this->emailTemplate(run: $run, subject: $subject);
 		$message = $this->mailer->createMessage();
@@ -2096,7 +2096,7 @@ class ScheduledReportService implements ScheduledReportsInterface {
 		$l10n = $this->mailL10n(owner: $run->owner);
 		$bodyLines = ($run->export['lines'] ?? null);
 		if (is_array($bodyLines) === false) {
-			$bodyLines = $this->buildEmailBodyLines(report: $run->report, rowCount: $run->export['rowCount'], l10n: $l10n);
+			$bodyLines = $this->buildEmailBodyLines(run: $run, l10n: $l10n);
 		}
 
 		if ($this->isOversize(run: $run) === true) {
@@ -2115,8 +2115,7 @@ class ScheduledReportService implements ScheduledReportsInterface {
 	 * @return string
 	 */
 	private function oversizeNotice(ScheduledReportRun $run, ?IL10N $l10n): string {
-		return self::rendered(
-			l10n: $l10n,
+		return (new ScheduledReportMailText(l10n: $l10n))->line(
 			text: self::OVERSIZE_NOTICE,
 			parameters: [
 				$this->humanFileSize(bytes: strlen($run->bytes())),
@@ -2186,18 +2185,18 @@ class ScheduledReportService implements ScheduledReportsInterface {
 	/**
 	 * Build the delivery email's body text lines: register/schema, period, row count.
 	 *
-	 * @param ScheduledReportInterface&Entity $report The report.
-	 * @param int $rowCount The exported row count.
-	 * @param IL10N|null $l10n The owner's translator; null writes the English source.
+	 * @param ScheduledReportRun $run  The run: its report and the exported row count.
+	 * @param IL10N|null         $l10n The owner's translator; null writes the English source.
 	 *
 	 * @return string[]
 	 */
-	private function buildEmailBodyLines(ScheduledReportInterface&Entity $report, int $rowCount, ?IL10N $l10n = null): array {
+	private function buildEmailBodyLines(ScheduledReportRun $run, ?IL10N $l10n): array {
+		$report = $run->report;
 		$lines = [];
-		$lines[] = self::deliveredLine(l10n: $l10n, rowCount: $rowCount, reportName: (string)$report->getName());
+		$lines[] = (new ScheduledReportMailText(l10n: $l10n))->delivered(rowCount: $run->export['rowCount'], reportName: (string)$report->getName());
 
 		$lines[] = $this->sourceLine(report: $report, l10n: $l10n);
-		$lines[] = self::rendered(l10n: $l10n, text: 'Schedule: %s.', parameters: [(string)($report->getScheduleType() ?? 'daily')]);
+		$lines[] = (new ScheduledReportMailText(l10n: $l10n))->line(text: 'Schedule: %s.', parameters: [(string)($report->getScheduleType() ?? 'daily')]);
 
 		return $lines;
 	}//end buildEmailBodyLines()
@@ -2213,11 +2212,10 @@ class ScheduledReportService implements ScheduledReportsInterface {
 	private function sourceLine(ScheduledReportInterface&Entity $report, ?IL10N $l10n): string {
 		$schemaName = $this->schemaName(report: $report);
 		if ($schemaName === null) {
-			$schemaName = self::rendered(l10n: $l10n, text: 'all schemas', parameters: []);
+			$schemaName = (new ScheduledReportMailText(l10n: $l10n))->line(text: 'all schemas', parameters: []);
 		}
 
-		return self::rendered(
-			l10n: $l10n,
+		return (new ScheduledReportMailText(l10n: $l10n))->line(
 			text: 'Source: %1$s / %2$s.',
 			parameters: [(string)$this->registerName(report: $report), (string)$schemaName]
 		);
@@ -2283,55 +2281,6 @@ class ScheduledReportService implements ScheduledReportsInterface {
 			return null;
 		}
 	}//end mailL10n()
-
-	/**
-	 * A mail string in the translator's language, or the English source without one.
-	 *
-	 * @param IL10N|null         $l10n       The translator.
-	 * @param string             $text       The English source, with printf placeholders.
-	 * @param array<int, string> $parameters The values.
-	 *
-	 * @return string
-	 *
-	 * @spec openspec/changes/archive/2026-12-05-platform-provided-capabilities/tasks.md#2.5
-	 */
-	private static function rendered(?IL10N $l10n, string $text, array $parameters): string {
-		if ($l10n !== null) {
-			return (string)$l10n->t($text, $parameters);
-		}
-
-		return vsprintf($text, $parameters);
-	}//end rendered()
-
-	/**
-	 * The mail's line saying how many rows the report delivered, in the translator's language,
-	 * or the English source without one.
-	 *
-	 * @param IL10N|null $l10n       The translator.
-	 * @param int        $rowCount   The exported row count.
-	 * @param string     $reportName The report's name.
-	 *
-	 * @return string
-	 *
-	 * @spec openspec/changes/archive/2026-12-05-platform-provided-capabilities/tasks.md#2.5
-	 */
-	private static function deliveredLine(?IL10N $l10n, int $rowCount, string $reportName): string {
-		if ($l10n !== null) {
-			return (string)$l10n->n(
-				'Your scheduled report "%s" ran and delivered %n row.',
-				'Your scheduled report "%s" ran and delivered %n rows.',
-				$rowCount,
-				[$reportName]
-			);
-		}
-
-		$form = 'Your scheduled report "%s" ran and delivered %n rows.';
-		if ($rowCount === 1) {
-			$form = 'Your scheduled report "%s" ran and delivered %n row.';
-		}
-
-		return sprintf(str_replace('%n', (string)$rowCount, $form), $reportName);
-	}//end deliveredLine()
 
 	/**
 	 * Resolve the instance's default outgoing mail sender, mirroring
@@ -2436,11 +2385,7 @@ class ScheduledReportService implements ScheduledReportsInterface {
 		$report->setUpdatedAt(new DateTime());
 
 		try {
-			if ($report instanceof ScheduledReport === false) {
-				throw new \LogicException('Only a stored scheduled report can be persisted.');
-			}
-
-			$this->mapper->update(entity: $report);
+			$this->mapper->updateReport(report: $report);
 		} catch (\Throwable $e) {
 			$this->logger->error(
 				message: '[ScheduledReportService] Failed to persist run outcome',

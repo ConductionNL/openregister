@@ -24,8 +24,13 @@ namespace OCA\OpenRegister\Db;
 
 use OCA\OpenRegister\Db\AuditTrail\AuditDiffStore;
 use OCA\OpenRegister\Db\AuditTrail\AuditDiffStoreInterface;
+use OCA\OpenRegister\Db\AuditTrail\OwnAuditActivity;
+use OCA\OpenRegister\Db\SearchTrail\CountableSearchTrail;
+use OCA\OpenRegister\Db\SearchTrail\SearchTrailLogInterface;
 use OCA\OpenRegister\Db\SearchTrail\SearchTrailRowsInterface;
 use OCA\OpenRegister\Kernel\Contracts\Compliance\AuditEventsInterface;
+use OCA\OpenRegister\Kernel\Contracts\Core\Audit\OwnAuditActivityInterface;
+use OCA\OpenRegister\Kernel\Contracts\CountableSearchTrailInterface;
 use OCA\OpenRegister\Kernel\Contracts\Core\RetainingActivityResolverInterface;
 
 /**
@@ -50,17 +55,20 @@ final class ComplianceMapperBindings {
 		AuditTrailMapperInterface::class            => AuditTrailMapper::class,
 		AuditTrailPageQueryInterface::class         => AuditTrailPageQuery::class,
 		ContentReportMapperInterface::class         => ContentReportMapper::class,
+		CountableSearchTrailInterface::class        => CountableSearchTrail::class,
 		ErasurePreviewMapperInterface::class        => ErasurePreviewMapper::class,
 		GdprEntityMapperInterface::class            => GdprEntityMapper::class,
 		ProcessingLogMapperInterface::class         => ProcessingLogMapper::class,
 		ProcessingPurposeMapperInterface::class     => ProcessingPurposeMapper::class,
+		OwnAuditActivityInterface::class            => OwnAuditActivity::class,
 		QualityAuditMapperInterface::class          => QualityAuditMapper::class,
 		QualityAuditRunMapperInterface::class       => QualityAuditRunMapper::class,
-		RetainingActivityResolverInterface::class   => VerwerkingsactiviteitMapper::class,
+		RetainingActivityResolverInterface::class   => ProcessingActivityMapper::class,
 		SearchTrailCleanupInterface::class          => SearchTrailMapper::class,
+		SearchTrailLogInterface::class              => SearchTrailMapper::class,
 		SearchTrailMapperInterface::class           => SearchTrailMapper::class,
 		SearchTrailRowsInterface::class             => SearchTrailMapper::class,
 		SubjectExportMapperInterface::class         => SubjectExportMapper::class,
-		VerwerkingsactiviteitMapperInterface::class => VerwerkingsactiviteitMapper::class,
+		ProcessingActivityMapperInterface::class => ProcessingActivityMapper::class,
 	];
 }//end class

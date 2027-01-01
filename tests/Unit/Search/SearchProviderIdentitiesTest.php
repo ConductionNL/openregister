@@ -6,7 +6,7 @@
  * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
  * SPDX-License-Identifier: EUPL-1.2
  *
- * @spec openspec/changes/archive/2026-12-05-platform-search-provider/specs/unified-search-provider/spec.md#requirement-a-claiming-app-has-its-own-search-provider-identity-req-psp-001
+ * @spec openspec/specs/unified-search-provider/spec.md#requirement-a-claiming-app-has-its-own-search-provider-identity-req-psp-001
  */
 
 declare(strict_types=1);
@@ -20,17 +20,20 @@ use OCA\OpenRegister\Search\SearchProviderIdentity;
 use OCA\OpenRegister\Search\SearchScopeCatalog;
 use OCA\OpenRegister\Kernel\Contracts\Core\AppDeepLinksInterface;
 use OCP\IL10N;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 
 /**
  * The identity of a pair is read from its deep link claim, and an unclaimed pair is OpenRegister's.
- *
- * @covers \OCA\OpenRegister\Search\SearchProviderIdentities
- * @covers \OCA\OpenRegister\Search\SearchProviderIdentity
- * @uses   \OCA\OpenRegister\Dto\DeepLinkRegistration
- * @uses   \OCA\OpenRegister\Search\SearchScopeCatalog
  */
+#[CoversClass(\OCA\OpenRegister\Search\SearchProviderIdentities::class)]
+#[CoversClass(\OCA\OpenRegister\Search\SearchProviderIdentity::class)]
+#[UsesClass(\OCA\OpenRegister\Dto\DeepLinkRegistration::class)]
+#[UsesClass(\OCA\OpenRegister\Search\SearchScopeCatalog::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Search\SearchProviderClaim::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Search\SearchProviderDisplay::class)]
 class SearchProviderIdentitiesTest extends TestCase {
 
 	/**

@@ -12,12 +12,11 @@ declare(strict_types=1);
 namespace OCA\OpenRegister\Tests\Unit\Service\Hardening;
 
 use OCA\OpenRegister\Service\Hardening\FloorRule;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 
-/**
- * @covers \OCA\OpenRegister\Service\Hardening\FloorRule
- */
+#[CoversClass(\OCA\OpenRegister\Service\Hardening\FloorRule::class)]
 class FloorRuleTest extends TestCase {
 
 	/**

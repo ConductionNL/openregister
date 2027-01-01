@@ -145,7 +145,7 @@ class VocabularyControllerA24GoldenTest extends TestCase {
 	/**
 	 * The flat options are one page, searched by `q`, with the matching count and a search hint (design D-3).
 	 *
-	 * @spec openspec/changes/property-code-list-from-concept-scheme/specs/skos-concept-registers/spec.md
+	 * @spec openspec/specs/skos-concept-registers/spec.md
 	 */
 	public function testTheOptionsAreOnePageWithACountAndASearchHint(): void {
 		$declaration = new CodedPropertyDeclaration(scheme: 'urn:s');

@@ -6,12 +6,12 @@ namespace OCA\OpenRegister\Tests\Unit\Service\Consumer;
 
 use OCA\OpenRegister\Db\Consumer;
 use OCA\OpenRegister\Service\Consumer\ConsumerSecretMask;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 
-/**
- * @covers \OCA\OpenRegister\Service\Consumer\ConsumerSecretMask
- * @uses \OCA\OpenRegister\Db\Consumer
- */
+#[CoversClass(\OCA\OpenRegister\Service\Consumer\ConsumerSecretMask::class)]
+#[UsesClass(\OCA\OpenRegister\Db\Consumer::class)]
 class ConsumerSecretMaskTest extends TestCase {
 	private function consumer(array $configuration): Consumer {
 		$consumer = new Consumer();

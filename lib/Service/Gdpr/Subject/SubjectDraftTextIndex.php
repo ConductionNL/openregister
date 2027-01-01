@@ -88,24 +88,33 @@ class SubjectDraftTextIndex {
 	/**
 	 * The drafts holding the subject in a text value, grouped by object.
 	 *
-	 * @param SubjectQuery $query        The subject value and match mode.
-	 * @param bool         $rbac         Apply RBAC.
-	 * @param bool         $multitenancy Apply tenant scoping.
+	 * @param SubjectQuery          $query The subject value and match mode.
+	 * @param SubjectReadScope|null $scope The RBAC and tenant scoping; fully scoped when null.
 	 *
 	 * @return array<string, array{object_id: int, object_uuid: string, gdprEntities: list<array<string, string>>}> Per object, the matched values.
 	 *
-	 * @SuppressWarnings(PHPMD.BooleanArgumentFlag)
-	 *
 	 * @spec openspec/specs/gdpr-data-subject-rights/spec.md#requirement-a-data-subject-request-also-finds-the-subject-in-drafts
 	 */
-	public function discover(SubjectQuery $query, bool $rbac = true, bool $multitenancy = true): array {
+	public function discover(SubjectQuery $query, ?SubjectReadScope $scope = null): array {
 		$subject = mb_strtolower(trim($query->subjectId));
 		if ($subject === '') {
 			return [];
 		}
 
+		return $this->grouped(query: $query, scope: ($scope ?? new SubjectReadScope(rbac: true, multitenancy: true)));
+	}//end discover()
+
+	/**
+	 * Every draft in scope that holds the subject, as its discovery row, keyed by object.
+	 *
+	 * @param SubjectQuery     $query The subject value and match mode.
+	 * @param SubjectReadScope $scope The RBAC and tenant scoping.
+	 *
+	 * @return array<string, array{object_id: int, object_uuid: string, gdprEntities: list<array<string, string>>}> Per object, the matched values.
+	 */
+	private function grouped(SubjectQuery $query, SubjectReadScope $scope): array {
 		$grouped = [];
-		foreach ($this->allDrafts(scope: [$rbac, $multitenancy]) as $object) {
+		foreach ($this->allDrafts(scope: $scope) as $object) {
 			$key = self::groupKey(object: $object);
 			$row = self::rowOf(object: $object, query: $query);
 			if ($key !== null && $row !== null) {
@@ -114,8 +123,7 @@ class SubjectDraftTextIndex {
 		}
 
 		return $grouped;
-
-	}//end discover()
+	}//end grouped()
 
 	/**
 	 * One draft's matched values as its discovery row, or null when nothing in it matches.
@@ -165,11 +173,11 @@ class SubjectDraftTextIndex {
 	/**
 	 * The drafts of every register and schema the caller may read, table by table.
 	 *
-	 * @param array{0: bool, 1: bool} $scope RBAC and tenant scoping.
+	 * @param SubjectReadScope $scope RBAC and tenant scoping.
 	 *
 	 * @return iterable<ObjectEntity>
 	 */
-	private function allDrafts(array $scope): iterable {
+	private function allDrafts(SubjectReadScope $scope): iterable {
 		foreach ($this->tables() as $table) {
 			yield from $this->drafts(table: $table, scope: $scope);
 		}
@@ -234,11 +242,11 @@ class SubjectDraftTextIndex {
 	 * The drafts in one register and schema the caller may read; none on failure.
 	 *
 	 * @param array{register: int, schema: int} $table The register and schema.
-	 * @param array{0: bool, 1: bool}           $scope RBAC and tenant scoping.
+	 * @param SubjectReadScope                  $scope RBAC and tenant scoping.
 	 *
 	 * @return list<ObjectEntity>
 	 */
-	private function drafts(array $table, array $scope): array {
+	private function drafts(array $table, SubjectReadScope $scope): array {
 		$found = $this->searchDrafts(table: $table, scope: $scope);
 		if (is_array($found) === false) {
 			return [];
@@ -252,16 +260,16 @@ class SubjectDraftTextIndex {
 	 * The raw draft search of one register and schema; an empty list on failure.
 	 *
 	 * @param array{register: int, schema: int} $table The register and schema.
-	 * @param array{0: bool, 1: bool}           $scope RBAC and tenant scoping.
+	 * @param SubjectReadScope                  $scope RBAC and tenant scoping.
 	 *
 	 * @return mixed What the search answered.
 	 */
-	private function searchDrafts(array $table, array $scope): mixed {
+	private function searchDrafts(array $table, SubjectReadScope $scope): mixed {
 		try {
 			return $this->objects->searchObjects(
 				query: ['@self' => $table, '_limit' => self::DRAFT_LIMIT, '_drafts' => self::DRAFTS_ONLY],
-				rbac: $scope[0],
-				multitenancy: $scope[1]
+				rbac: $scope->rbac,
+				multitenancy: $scope->multitenancy
 			);
 		} catch (\Throwable $e) {
 			// No subject in the context: the app log is no place for personal data.
