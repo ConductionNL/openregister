@@ -6670,22 +6670,39 @@ class ObjectService implements ObjectOperationsInterface, ObjectServiceInterface
         }
 
         try {
-            $result['@self']['names'] = (new ResultNameCollector(cacheHandler: $this->storage->cacheHandler))->namesFor(
-                results: $resultsToProcess
-            );
+            $collector = new ResultNameCollector(cacheHandler: $this->storage->cacheHandler);
+            $result['@self']['names'] = $collector->namesFor(results: $resultsToProcess);
         } catch (\Throwable $e) {
-            $errFile = $e->getFile();
-            $errLine = $e->getLine();
-            $this->logger->error(
-                message: '[ObjectService] _names extension failed: '.$e->getMessage()." at {$errFile}:{$errLine}",
-                context: ['file' => __FILE__, 'line' => __LINE__]
-            );
-            $result['@self']['names']       = [];
-            $result['@self']['names_error'] = $e->getMessage();
+            return $this->withNamesError(result: $result, error: $e);
         }
 
         return $result;
     }//end attachResultNames()
+
+    /**
+     * Log a failed `_names` lookup and record it on the result: an empty map in
+     * `@self.names` and the message in `@self.names_error`.
+     *
+     * @param array<string, mixed> $result The search result.
+     * @param \Throwable           $error  The failure.
+     *
+     * @return array<string, mixed> The result with the empty map and the error.
+     *
+     * @spec openspec/specs/zoeken-filteren/spec.md
+     */
+    private function withNamesError(array $result, \Throwable $error): array
+    {
+        $errFile = $error->getFile();
+        $errLine = $error->getLine();
+        $this->logger->error(
+            message: '[ObjectService] _names extension failed: '.$error->getMessage()." at {$errFile}:{$errLine}",
+            context: ['file' => __FILE__, 'line' => __LINE__]
+        );
+        $result['@self']['names']       = [];
+        $result['@self']['names_error'] = $error->getMessage();
+
+        return $result;
+    }//end withNamesError()
 
     /**
      * Build a paginated result from the current schema's object-source provider,
