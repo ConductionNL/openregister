@@ -15,7 +15,7 @@
  *
  * @link https://www.OpenRegister.app
  *
- * @spec openspec/changes/cross-app-semantic-references/tasks.md#task-4.1
+ * @spec openspec/specs/semantic-schema-references/spec.md
  */
 
 declare(strict_types=1);
@@ -36,7 +36,7 @@ use RuntimeException;
 /**
  * The list is cached per user for the catalogue's TTL, a missing cache caches nothing, and app state comes from the app manager.
  *
- * @spec openspec/changes/cross-app-semantic-references/tasks.md#task-4.1
+ * @spec openspec/specs/semantic-schema-references/spec.md
  */
 #[CoversClass(SemanticProviderViewer::class)]
 final class SemanticProviderViewerTest extends TestCase {

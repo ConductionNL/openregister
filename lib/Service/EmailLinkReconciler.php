@@ -130,7 +130,12 @@ class EmailLinkReconciler {
 		$taken  = array_fill_keys(array_map(fn (EmailLink $link): string => $this->linkKey(link: $link), $links), true);
 		foreach ($gone as $link) {
 			$copy = ($copies[(string) $link->getRfcMessageId()] ?? null);
-			$tally[$this->settle(link: $link, copy: $copy, taken: $taken, expungedId: $expungedId)]++;
+			if ($copy === null && self::staysWithoutCopy(link: $link, expungedId: $expungedId) === true) {
+				$tally['kept']++;
+				continue;
+			}
+
+			$tally[$this->settle(link: $link, copy: $copy, taken: $taken)]++;
 		}
 
 		return $tally;
@@ -157,25 +162,20 @@ class EmailLinkReconciler {
 	}//end goneLinks()
 
 	/**
-	 * Repoint, keep or remove one link whose message row is gone.
+	 * Repoint or remove one link whose message row is gone and that does not stay as it is.
 	 *
-	 * @param EmailLink                        $link       The link.
-	 * @param array{id: int, uid: string}|null $copy       The stored copy of its mail, if any.
-	 * @param array<string, true>              $taken      The link keys in use; the repointed key is added.
-	 * @param int                              $expungedId The Mail message id leaving the account, or 0.
+	 * @param EmailLink                        $link  The link.
+	 * @param array{id: int, uid: string}|null $copy  The stored copy of its mail, if any.
+	 * @param array<string, true>              $taken The link keys in use; the repointed key is added.
 	 *
-	 * @return 'kept'|'repointed'|'removed' What happened.
+	 * @return 'repointed'|'removed' What happened.
 	 */
-	private function settle(EmailLink $link, array|null $copy, array &$taken, int $expungedId): string {
+	private function settle(EmailLink $link, array|null $copy, array &$taken): string {
 		if ($copy !== null && isset($taken[$this->keyOf(link: $link, copy: $copy)]) === false) {
 			$taken[$this->keyOf(link: $link, copy: $copy)] = true;
 			$this->accountLinks->repointToMessage(linkId: (int) $link->getId(), copy: $copy);
 			$this->moveObjectRelation(link: $link, toMessageId: $copy['id']);
 			return 'repointed';
-		}
-
-		if ($copy === null && self::staysWithoutCopy(link: $link, expungedId: $expungedId) === true) {
-			return 'kept';
 		}
 
 		$this->accountLinks->delete($link);

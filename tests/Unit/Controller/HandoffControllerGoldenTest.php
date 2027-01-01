@@ -28,7 +28,7 @@ use OCA\OpenRegister\Exception\HandoffException;
 use OCA\OpenRegister\Exception\NotAuthorizedException;
 use OCA\OpenRegister\Exception\ValidationException;
 use OCA\OpenRegister\Service\Handoff\HandoffService;
-use OCA\OpenRegister\Service\Handoff\HandoffSourceRef;
+use OCA\OpenRegister\Kernel\Contracts\Integrations\HandoffSourceRef;
 use OCP\AppFramework\Db\DoesNotExistException;
 use OCP\IRequest;
 use PHPUnit\Framework\Attributes\DataProvider;

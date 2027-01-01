@@ -32,6 +32,7 @@ use OCA\OpenRegister\Tests\Support\MigratedSqliteDatabase;
 use OCP\AppFramework\Db\DoesNotExistException;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\UsesClass;
+use PHPUnit\Framework\Attributes\UsesTrait;
 use PHPUnit\Framework\TestCase;
 
 #[CoversClass(\OCA\OpenRegister\Db\RunObjectLockMapper::class)]
@@ -40,7 +41,7 @@ use PHPUnit\Framework\TestCase;
 #[UsesClass(\OCA\OpenRegister\Db\ConfigurationDraft::class)]
 #[UsesClass(\OCA\OpenRegister\Service\ConfigurationDeployment\ConfigurationAddress::class)]
 #[UsesClass(\OCA\OpenRegister\Db\LinkColumn::class)]
-#[UsesClass(\OCA\OpenRegister\Db\SelectByColumnTrait::class)]
+#[UsesTrait(\OCA\OpenRegister\Db\SelectByColumnTrait::class)]
 #[UsesClass(\OCA\OpenRegister\AppInfo\ClassAliasMap::class)]
 #[UsesClass(\OCA\OpenRegister\Db\HydrationKey::class)]
 class RunLockAndDraftMappersMigratedTest extends TestCase {

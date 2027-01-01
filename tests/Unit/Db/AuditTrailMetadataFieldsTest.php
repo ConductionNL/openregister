@@ -58,7 +58,7 @@ final class AuditTrailMetadataFieldsTest extends TestCase {
 		$user->method('getDisplayName')->willReturn('Jan de Vries');
 		$session = $this->createMock(IUserSession::class);
 		$session->method('getUser')->willReturn($user);
-		$config = $this->createMock(originalClassName: IConfig::class);
+		$config = $this->createMock(type: IConfig::class);
 		$config->method('getSystemValueString')->willReturnMap(valueMap: [['secret', '', 'instance-secret']]);
 		$digest    = new AuditSessionDigest(config: $config);
 		$container = $this->createMock(ContainerInterface::class);
@@ -137,7 +137,7 @@ final class AuditTrailMetadataFieldsTest extends TestCase {
 		$this->assertSame(expected: 1, actual: (int)$row->getRegister());
 		$this->assertSame(expected: 2, actual: (int)$row->getSchema());
 		$this->assertInstanceOf(expected: DateTime::class, actual: $row->getCreated());
-		$this->assertGreaterThanOrEqual(expected: $before->getTimestamp(), actual: $row->getCreated()->getTimestamp());
-		$this->assertLessThanOrEqual(expected: $after->getTimestamp(), actual: $row->getCreated()->getTimestamp());
+		$this->assertGreaterThanOrEqual(minimum: $before->getTimestamp(), actual: $row->getCreated()->getTimestamp());
+		$this->assertLessThanOrEqual(maximum: $after->getTimestamp(), actual: $row->getCreated()->getTimestamp());
 	}//end testAnUpdateRowCarriesEveryMetadataField()
 }//end class

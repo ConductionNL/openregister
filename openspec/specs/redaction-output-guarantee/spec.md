@@ -37,6 +37,7 @@ Every redacted copy `FileService::anonymizeDocument()` writes SHALL be verified 
 - **GIVEN** an anonymised output whose verdict is `leaking`
 - **WHEN** an officer or an app publishes that file
 - **THEN** publication is refused with a message naming the verdict and the routes, and the file has no public share
+- @e2e exclude a publish refusal that needs a stored leaking verdict, which no screen can stage; asserted by phpunit:Service\File\PublishVerdictGuardTest::testALeakingOutputIsNotPublished (`FilePublishingHandler::publishFile()` throws `RedactionNotPublishableException` naming verdict `leaking` and route `incremental_update`, and no share is created)
 
 #### Scenario: a new output mode cannot pass by omission
 

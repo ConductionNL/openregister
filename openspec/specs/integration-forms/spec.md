@@ -26,6 +26,7 @@ The integration SHALL support (a) linking individual responses and (b) form-mapp
 - **WHEN** user picks an existing response and clicks "Link"
 - **THEN** `openregister_form_links` row type `response_link` MUST be created
 - **AND** the response MUST appear in the tab
+- @e2e exclude a service rule with no screen of its own; asserted by phpunit:Service\FormLinkServiceLinkWritesTest::testLinkSubmissionToInsertsASubmissionRow (a link row is created for the form and submission) and Service\FormLinkServiceTest::testGetLinkedFormsGroupsSubmissionsUnderParent (the submission is listed under its form in the tab)
 
 #### Scenario: Form-mapping auto-link
 

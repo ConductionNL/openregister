@@ -63,6 +63,8 @@ class OrganisationObjectSourceProviderTest extends TestCase {
 	 * resolves to the same record it always named.
 	 *
 	 * @return void
+	 *
+	 * @spec openspec/specs/organisation-projection/spec.md#scenario-an-organisation-is-readable-as-an-object
 	 */
 	public function testTheUuidIsTheObjectId(): void {
 		$data = OrganisationObjectSourceProvider::project(
@@ -100,6 +102,8 @@ class OrganisationObjectSourceProviderTest extends TestCase {
 	 * readable wherever an object is.
 	 *
 	 * @return void
+	 *
+	 * @spec openspec/specs/organisation-projection/spec.md#scenario-tenancy-administration-is-absent
 	 */
 	public function testTenancyAdministrationIsNotProjected(): void {
 		$organisation = $this->organisation(uuid: 'org-uuid', name: 'Gemeente Utrecht');

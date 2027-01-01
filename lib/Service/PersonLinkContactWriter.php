@@ -72,16 +72,11 @@ final class PersonLinkContactWriter {
 	 * @throws Exception 400 when the payload names no contact.
 	 */
 	private function linkCard(PersonLinkPlacement $placement, array $payload): ContactLink {
-		$addressbookId = (int)($payload['addressbookId'] ?? 0);
-		$contactUri    = trim((string)($payload['contactUri'] ?? ''));
-		if ($addressbookId <= 0 || $contactUri === '') {
-			throw new Exception('Either userId or addressbookId+contactUri is required', 400);
-		}
-
+		$card   = $this->cardRef(payload: $payload);
 		$target = $placement->target;
 
 		return $this->targets->contacts->linkCard(
-			card: new ContactCardRef(addressbookId: $addressbookId, contactUri: $contactUri),
+			card: $card,
 			placement: new ContactPlacement(
 				objectUuid: $target->objectUuid,
 				registerId: $target->registerId,
@@ -90,4 +85,23 @@ final class PersonLinkContactWriter {
 			)
 		);
 	}//end linkCard()
+
+	/**
+	 * The addressbook contact a payload names.
+	 *
+	 * @param array<string, mixed> $payload `addressbookId` and `contactUri`.
+	 *
+	 * @return ContactCardRef The contact.
+	 *
+	 * @throws Exception 400 when the payload names no contact.
+	 */
+	private function cardRef(array $payload): ContactCardRef {
+		$addressbookId = (int)($payload['addressbookId'] ?? 0);
+		$contactUri    = trim((string)($payload['contactUri'] ?? ''));
+		if ($addressbookId <= 0 || $contactUri === '') {
+			throw new Exception('Either userId or addressbookId+contactUri is required', 400);
+		}
+
+		return new ContactCardRef(addressbookId: $addressbookId, contactUri: $contactUri);
+	}//end cardRef()
 }//end class

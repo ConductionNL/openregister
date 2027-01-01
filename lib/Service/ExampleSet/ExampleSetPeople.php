@@ -42,11 +42,6 @@ use DateTimeZone;
  */
 class ExampleSetPeople {
 	/**
-	 * Nextcloud's administrators group, which no example set may add anyone to.
-	 */
-	private const ADMIN_GROUP = 'admin';
-
-	/**
 	 * Constructor.
 	 *
 	 * @param ExampleSetAccounts      $accounts Nextcloud accounts and groups.
@@ -121,20 +116,20 @@ class ExampleSetPeople {
 				continue;
 			}
 
-			$this->createGroup(run: $run, gid: $gid, displayName: $displayName);
+			$this->createGroup(run: $run, group: [$gid, $displayName]);
 		}
 	}//end installGroups()
 
 	/**
 	 * Create one declared group the instance lacks, and record it; a refusal goes under `dropped`.
 	 *
-	 * @param ExampleSetPeopleRun $run         The install; its report and record grow.
-	 * @param string              $gid         The group id.
-	 * @param string              $displayName The declared display name.
+	 * @param ExampleSetPeopleRun          $run   The install; its report and record grow.
+	 * @param array{0: string, 1: string} $group The group id and the declared display name.
 	 *
 	 * @return void
 	 */
-	private function createGroup(ExampleSetPeopleRun $run, string $gid, string $displayName): void {
+	private function createGroup(ExampleSetPeopleRun $run, array $group): void {
+		[$gid, $displayName] = $group;
 		if ($this->accounts->createGroup(gid: $gid, displayName: $displayName) === false) {
 			$run->report['dropped'][] = 'group '.$gid.': Nextcloud did not create it';
 			return;
@@ -169,16 +164,28 @@ class ExampleSetPeople {
 	private function nameUnnamedGroup(ExampleSetPeopleRun $run, string $gid): string {
 		$displayName = (new ExampleSetPeoplePlan())->declaredGroups(plan: $run->install->plan)[$gid];
 		$current     = $this->accounts->groupName(gid: $gid);
-		$unnamed     = ($current === '' || $current === $gid);
+		$unnamed     = self::isUnnamedGroup(current: $current, gid: $gid);
 		if ($displayName === '' || $unnamed === false || $this->accounts->setGroupName(gid: $gid, displayName: $displayName) === false) {
 			return 'kept';
 		}
 
-		$run->record['groupNames'][$gid] = ($run->record['groupNames'][$gid] ?? ['old' => $current, 'new' => $displayName]);
+		$run->keepFirstGroupName(gid: $gid, names: ['old' => $current, 'new' => $displayName]);
 		$this->written(run: $run);
 
 		return 'named';
 	}//end nameUnnamedGroup()
+
+	/**
+	 * Whether a group has no display name of its own: none, or its id.
+	 *
+	 * @param string $current The group's current display name.
+	 * @param string $gid     The group id.
+	 *
+	 * @return bool
+	 */
+	private static function isUnnamedGroup(string $current, string $gid): bool {
+		return $current === '' || $current === $gid;
+	}//end isUnnamedGroup()
 
 	/**
 	 * Add every declared membership the instance lacks, and record it.
@@ -300,7 +307,7 @@ class ExampleSetPeople {
 	 */
 	private function declaredSubAdmins(array $plan): array {
 		$pairs = [];
-		foreach ($this->groupsWithSubAdmins(plan: $plan) as [$gid, $keys]) {
+		foreach ((new ExampleSetPeoplePlan())->groupsWithSubAdmins(plan: $plan) as [$gid, $keys]) {
 			foreach ($keys as $key) {
 				$uid = (string) ($plan['cast']['people'][$key]['uid'] ?? '');
 				if ($uid !== '') {
@@ -311,28 +318,6 @@ class ExampleSetPeople {
 
 		return array_values(array_unique($pairs, SORT_REGULAR));
 	}//end declaredSubAdmins()
-
-	/**
-	 * The cast and fragment groups with their declared sub-admin cast keys.
-	 *
-	 * @param array<string, mixed> $plan The plan.
-	 *
-	 * @return array<int, array{0: string, 1: array<int, string>}>
-	 */
-	private function groupsWithSubAdmins(array $plan): array {
-		$groups = [];
-		foreach ($plan['cast']['groups'] as $key => $group) {
-			$groups[] = [(string) ($group['gid'] ?? $key), array_map('strval', (array) ($group['subAdmins'] ?? []))];
-		}
-
-		foreach ($plan['fragments'] as $fragment) {
-			foreach ($fragment['groups'] as $group) {
-				$groups[] = [(string) ($group['group'] ?? ''), array_map('strval', (array) ($group['subAdmins'] ?? []))];
-			}
-		}
-
-		return array_values(array_filter($groups, static fn (array $group): bool => $group[0] !== '' && $group[1] !== []));
-	}//end groupsWithSubAdmins()
 
 	/**
 	 * One cast account: kept, adopted or created.
@@ -516,13 +501,12 @@ class ExampleSetPeople {
 			return;
 		}
 
-		$profile = $this->profileOf(run: $run, person: $person);
 		// An adopted account only gains what it lacks; a created one gets the whole profile.
-		$reasons = match ($held === 'adopted') {
-			true => $this->profiles->fillMissing(uid: $uid, profile: $profile),
-			false => $this->profiles->apply(uid: $uid, profile: $profile),
+		$profile = $this->profileOf(run: $run, person: $person);
+		$reasons = match ($held) {
+			'adopted' => $this->profiles->fillMissing(uid: $uid, profile: $profile),
+			default   => $this->profiles->apply(uid: $uid, profile: $profile),
 		};
-
 		foreach ($reasons as $reason) {
 			$run->report['dropped'][] = $reason;
 		}
@@ -619,56 +603,8 @@ class ExampleSetPeople {
 	 * @spec openspec/specs/example-sets/spec.md#requirement-accounts-and-groups-come-from-the-cast-and-are-never-taken-over-req-exs-003
 	 */
 	public function refusals(array $plan, ExampleSetVouchedAccounts $vouched): array {
-		return array_merge(
-			$this->castRefusals(plan: $plan, vouched: $vouched),
-			$this->serviceAccountRefusals(plan: $plan, vouched: $vouched),
-			$this->groupRefusals(plan: $plan),
-			$this->memberRefusals(plan: $plan)
-		);
+		return (new ExampleSetPeopleRefusals(accounts: $this->accounts))->refusals(plan: $plan, vouched: $vouched);
 	}//end refusals()
-
-	/**
-	 * What the cast people refuse, person by person: their own refusals, then their account's.
-	 *
-	 * @param array<string, mixed>      $plan    The plan.
-	 * @param ExampleSetVouchedAccounts $vouched The record and the adoptable account ids.
-	 *
-	 * @return array<int, string>
-	 */
-	private function castRefusals(array $plan, ExampleSetVouchedAccounts $vouched): array {
-		$refusals = [];
-		foreach ($plan['cast']['people'] as $key => $person) {
-			$refusals = array_merge(
-				$refusals,
-				$this->personRefusals(plan: $plan, key: (string) $key),
-				$this->accountRefusals(uid: (string) ($person['uid'] ?? ''), vouched: $vouched)
-			);
-		}
-
-		return $refusals;
-	}//end castRefusals()
-
-	/**
-	 * What the service accounts refuse: an account id a cast member has, and an account that is somebody else's.
-	 *
-	 * @param array<string, mixed>      $plan    The plan.
-	 * @param ExampleSetVouchedAccounts $vouched The record and the adoptable account ids.
-	 *
-	 * @return array<int, string>
-	 */
-	private function serviceAccountRefusals(array $plan, ExampleSetVouchedAccounts $vouched): array {
-		$refusals = [];
-		$castUids = array_filter(array_map(static fn (array $person): string => (string) ($person['uid'] ?? ''), $plan['cast']['people']));
-		foreach ($this->serviceAccounts(plan: $plan) as $account) {
-			if (in_array($account['uid'], $castUids, true) === true) {
-				$refusals[] = 'service account "'.$account['key'].'": the account id '.$account['uid'].' is a cast member\'s';
-			}
-
-			$refusals = array_merge($refusals, $this->accountRefusals(uid: $account['uid'], vouched: $vouched));
-		}
-
-		return $refusals;
-	}//end serviceAccountRefusals()
 
 	/**
 	 * Whether a group exists and this set did not create it.
@@ -694,113 +630,6 @@ class ExampleSetPeople {
 
 		return in_array($gid, $own, true) === false && $this->accounts->groupExists(gid: $gid) === true;
 	}//end isForeignGroup()
-
-	/**
-	 * What the declared groups refuse: Nextcloud's administrators group, and a sub-admin that is not a cast person
-	 * with an account.
-	 *
-	 * @param array<string, mixed> $plan The plan.
-	 *
-	 * @return array<int, string>
-	 */
-	private function groupRefusals(array $plan): array {
-		$refusals = [];
-		foreach (array_keys((new ExampleSetPeoplePlan())->declaredGroups(plan: $plan)) as $gid) {
-			if (strtolower($gid) === self::ADMIN_GROUP) {
-				$refusals[] = 'group "'.$gid.'": an example set never adds anyone to Nextcloud\'s administrators.'
-					.' Give the person an app admin group in a fragment instead.';
-			}
-		}
-
-		return array_merge($refusals, $this->subAdminRefusals(plan: $plan));
-	}//end groupRefusals()
-
-	/**
-	 * Declared sub-admins that are not cast people with an account.
-	 *
-	 * @param array<string, mixed> $plan The plan.
-	 *
-	 * @return array<int, string>
-	 */
-	private function subAdminRefusals(array $plan): array {
-		$refusals = [];
-		foreach ($this->groupsWithSubAdmins(plan: $plan) as [$gid, $keys]) {
-			foreach ($keys as $key) {
-				if (($plan['cast']['people'][$key]['uid'] ?? '') === '') {
-					$refusals[] = 'group "'.$gid.'": sub-admin "'.$key.'" is not a cast person with an account';
-				}
-			}
-		}
-
-		return $refusals;
-	}//end subAdminRefusals()
-
-	/**
-	 * What one cast person refuses: a BSN that fails the eleven test, a group that is not in the cast.
-	 *
-	 * @param array<string, mixed> $plan The plan.
-	 * @param string               $key  The cast key.
-	 *
-	 * @return array<int, string>
-	 */
-	private function personRefusals(array $plan, string $key): array {
-		$castFile = 'openregister/'.ExampleSetCatalogue::FOLDER.'/'.$plan['set'].'.json';
-		$person   = $plan['cast']['people'][$key];
-		$refusals = [];
-		$bsn      = (string) ($person['bsn'] ?? '');
-		if ($bsn !== '' && self::passesElevenTest(bsn: $bsn) === false) {
-			$refusals[] = $castFile.': cast "'.$key.'": BSN '.$bsn.' fails the eleven test';
-		}
-
-		foreach ((array) ($person['groups'] ?? []) as $groupKey) {
-			if (isset($plan['cast']['groups'][$groupKey]) === false) {
-				$refusals[] = $castFile.': cast "'.$key.'": group "'.$groupKey.'" is not a cast group';
-			}
-		}
-
-		return $refusals;
-	}//end personRefusals()
-
-	/**
-	 * Why an account id cannot be used: it exists, and neither the record nor the administrator vouches for it.
-	 *
-	 * @param string                    $uid     The account id, or '' for a person without an account.
-	 * @param ExampleSetVouchedAccounts $vouched The record and the adoptable account ids.
-	 *
-	 * @return array<int, string>
-	 */
-	private function accountRefusals(string $uid, ExampleSetVouchedAccounts $vouched): array {
-		if ($uid === '' || $vouched->vouchFor(uid: $uid) === true || $this->accounts->userExists(uid: $uid) === false) {
-			return [];
-		}
-
-		return [
-			'account "'.$uid.'" exists and this set did not create it, so it is left alone.'
-			.' Pass --adopt='.$uid.' to let the set use it; remove will then leave it in place.',
-		];
-	}//end accountRefusals()
-
-	/**
-	 * Fragment group members that are not cast people with an account.
-	 *
-	 * @param array<string, mixed> $plan The plan.
-	 *
-	 * @return array<int, string>
-	 */
-	private function memberRefusals(array $plan): array {
-		$refusals = [];
-		foreach ($plan['fragments'] as $fragment) {
-			foreach ($fragment['groups'] as $group) {
-				foreach ((array) ($group['members'] ?? []) as $member) {
-					if (($plan['cast']['people'][$member]['uid'] ?? '') === '') {
-						$refusals[] = $fragment['file'].': group "'.($group['group'] ?? '').'": "'.$member.'" is not a cast person with an account';
-					}
-				}
-			}
-		}
-
-		return $refusals;
-	}//end memberRefusals()
 
 	/**
 	 * The recorded accounts, groups and memberships that are not on the instance.
@@ -869,20 +698,34 @@ class ExampleSetPeople {
 	 */
 	private function missingSubAdmins(array $record): array {
 		$missing = [];
-		foreach (($record['subAdmins'] ?? []) as [$gid, $uid]) {
-			if ($this->accounts->isSubAdmin(gid: $gid, uid: $uid) === false) {
-				$missing[] = 'sub-admin '.$gid.' / '.$uid;
-			}
+		foreach ($this->notSubAdmins(pairs: ($record['subAdmins'] ?? [])) as [$gid, $uid]) {
+			$missing[] = 'sub-admin '.$gid.' / '.$uid;
 		}
 
-		foreach (($record['skippedSubAdmins'] ?? []) as [$gid, $uid]) {
-			if ($this->accounts->isSubAdmin(gid: $gid, uid: $uid) === false) {
-				$missing[] = 'sub-admin '.$gid.' / '.$uid.': not granted, the group exists and this set did not create it';
-			}
+		foreach ($this->notSubAdmins(pairs: ($record['skippedSubAdmins'] ?? [])) as [$gid, $uid]) {
+			$missing[] = 'sub-admin '.$gid.' / '.$uid.': not granted, the group exists and this set did not create it';
 		}
 
 		return $missing;
 	}//end missingSubAdmins()
+
+	/**
+	 * The group and uid pairs where the uid is not a sub-admin of the group.
+	 *
+	 * @param array $pairs The group and uid pairs.
+	 *
+	 * @return array The pairs that are not sub-admin grants.
+	 */
+	private function notSubAdmins(array $pairs): array {
+		$missing = [];
+		foreach ($pairs as [$gid, $uid]) {
+			if ($this->accounts->isSubAdmin(gid: $gid, uid: $uid) === false) {
+				$missing[] = [$gid, $uid];
+			}
+		}
+
+		return $missing;
+	}//end notSubAdmins()
 
 	/**
 	 * Every service account the fragments declare.
@@ -906,7 +749,7 @@ class ExampleSetPeople {
 	 *
 	 * @return array<int, string>
 	 *
-	 * @spec openspec/changes/example-set-access-links-and-grants/specs/example-sets/spec.md#requirement-a-fragment-may-declare-grants-on-its-objects
+	 * @spec openspec/specs/example-sets/spec.md#requirement-a-fragment-may-declare-grants-on-its-objects
 	 */
 	public function groupsOfSet(array $plan, array $record): array {
 		$gids = array_values(array_filter((array) ($record['groups'] ?? []), 'is_string'));
@@ -943,28 +786,4 @@ class ExampleSetPeople {
 
 		return array_values(array_unique(array_filter($uids, static fn (string $uid): bool => $uid !== '')));
 	}//end declaredUids()
-
-	/**
-	 * Whether a BSN passes the eleven test.
-	 *
-	 * @param string $bsn Nine digits.
-	 *
-	 * @return bool
-	 *
-	 * @spec openspec/specs/example-sets/spec.md#requirement-check-validates-every-object-against-its-real-schema-without-writing-req-exs-004
-	 */
-	public static function passesElevenTest(string $bsn): bool {
-		if (preg_match('/^\d{9}$/', $bsn) !== 1) {
-			return false;
-		}
-
-		$sum = 0;
-		for ($i = 0; $i < 8; $i++) {
-			$sum += ((int) $bsn[$i] * (9 - $i));
-		}
-
-		$sum -= (int) $bsn[8];
-
-		return $sum % 11 === 0;
-	}//end passesElevenTest()
 }//end class

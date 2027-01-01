@@ -31,6 +31,7 @@ use OCA\OpenRegister\Service\Dbal\DbalConnectionFactory;
 use OCA\OpenRegister\Service\ObjectSource\DbalObjectSourceException;
 use OCA\OpenRegister\Service\ObjectSource\DbalObjectSourceProvider;
 use OCA\OpenRegister\Service\ObjectSource\DbalWriteException;
+use OCA\OpenRegister\Service\ObjectSource\SourcedObjectUpdate;
 use OCA\OpenRegister\Service\ObjectSource\SourcedTable;
 use OCA\OpenRegister\Tests\Support\FunctionShadow;
 use PHPUnit\Framework\Attributes\CoversClass;
@@ -61,6 +62,7 @@ use Psr\Log\NullLogger;
 #[UsesClass(\OCA\OpenRegister\Service\ObjectSource\DbalReadGuards::class)]
 #[UsesClass(\OCA\OpenRegister\AppInfo\ClassAliasMap::class)]
 #[UsesClass(\OCA\OpenRegister\Service\Dbal\DbalConnectionException::class)]
+#[UsesClass(\OCA\OpenRegister\Service\ObjectSource\SourcedObjectUpdate::class)]
 final class DbalObjectSourceProviderEdgeTest extends TestCase {
 
 	/**
@@ -314,6 +316,32 @@ final class DbalObjectSourceProviderEdgeTest extends TestCase {
 	}//end testListOnAnUnreachableDatabaseIsA503()
 
 	/**
+	 * An unreachable database during a list is a 503 and leaves a warning in the log, never a 500.
+	 *
+	 * @spec openspec/specs/dbal-virtual-registers/spec.md#scenario-external-database-down-during-a-read
+	 *
+	 * @return void
+	 */
+	public function testAnUnreachableDatabaseDuringAReadIsA503WithALoggedWarning(): void {
+		$sourceMapper = $this->createMock(ConnectedSourcesInterface::class);
+		$sourceMapper->method('forSystem')->willReturn($this->source());
+		$logger = $this->createMock(\Psr\Log\LoggerInterface::class);
+		$logger->expects($this->once())->method('warning')->with($this->stringContains('connection unavailable for list'));
+		$provider = new DbalObjectSourceProvider(
+			sources: $sourceMapper,
+			connectionFactory: $this->factoryReturning(connections: []),
+			logger: $logger
+		);
+
+		try {
+			$provider->findAll(source: $this->table(properties: $this->peopleProperties()));
+			$this->fail('Expected DbalObjectSourceException was not thrown.');
+		} catch (DbalObjectSourceException $e) {
+			$this->assertSame(503, $e->getStatusCode());
+		}
+	}//end testAnUnreachableDatabaseDuringAReadIsA503WithALoggedWarning()
+
+	/**
 	 * A schema without scalar columns (a non-array definition is skipped) selects every column.
 	 *
 	 * @return void
@@ -354,8 +382,7 @@ final class DbalObjectSourceProviderEdgeTest extends TestCase {
 
 		$updated = $provider->update(
 			source: $this->table(properties: $this->peopleProperties()),
-			id: '2',
-			data: ['status' => 'archived']
+			update: new SourcedObjectUpdate(id: '2', data: ['status' => 'archived'])
 		);
 
 		$this->assertSame('archived', $updated->getObject()['status']);
@@ -374,8 +401,7 @@ final class DbalObjectSourceProviderEdgeTest extends TestCase {
 		try {
 			$provider->update(
 				source: $this->table(properties: $this->peopleProperties()),
-				id: '1',
-				data: ['name' => null]
+				update: new SourcedObjectUpdate(id: '1', data: ['name' => null])
 			);
 		} catch (DbalWriteException $e) {
 			$this->assertStringNotContainsString('people', $e->getMessage());

@@ -15,6 +15,7 @@ declare(strict_types=1);
 namespace OCA\OpenRegister\Tests\Unit\Controller;
 
 use OCA\OpenRegister\Controller\FlowDryRunController;
+use OCA\OpenRegister\Kernel\Contracts\ObjectRef;
 use OCA\OpenRegister\Service\Flow\FlowAccess;
 use OCA\OpenRegister\Service\Flow\FlowDryRunService;
 use OCP\AppFramework\Db\DoesNotExistException;
@@ -51,14 +52,14 @@ class FlowDryRunControllerTest extends TestCase {
 
 	public function testRefusesWithoutASession(): void {
 		$this->access->method('currentUser')->willReturn(null);
-		$this->service->expects($this->never())->method('dryRun');
+		$this->service->expects($this->never())->method('dryRunObject');
 
 		self::assertSame(Http::STATUS_UNAUTHORIZED, $this->controller()->dryRun('f1')->getStatus());
 	}
 
 	public function testRefusesWithoutTheRightThatEditsFlows(): void {
 		$this->signedIn(mayUpdate: false);
-		$this->service->expects($this->never())->method('dryRun');
+		$this->service->expects($this->never())->method('dryRunObject');
 
 		self::assertSame(Http::STATUS_FORBIDDEN, $this->controller()->dryRun('f1')->getStatus());
 	}
@@ -67,14 +68,14 @@ class FlowDryRunControllerTest extends TestCase {
 		$this->signedIn(mayUpdate: true);
 		$this->request = $this->createMock(IRequest::class);
 		$this->request->method('getParam')->willReturn('');
-		$this->service->expects($this->never())->method('dryRun');
+		$this->service->expects($this->never())->method('dryRunObject');
 
 		self::assertSame(Http::STATUS_BAD_REQUEST, $this->controller()->dryRun('f1')->getStatus());
 	}
 
 	public function testAnswers404ForAFlowOrObjectOutOfReach(): void {
 		$this->signedIn(mayUpdate: true);
-		$this->service->method('dryRun')->willThrowException(new DoesNotExistException('No such object'));
+		$this->service->method('dryRunObject')->willThrowException(new DoesNotExistException('No such object'));
 
 		self::assertSame(Http::STATUS_NOT_FOUND, $this->controller()->dryRun('f1')->getStatus());
 	}
@@ -82,8 +83,8 @@ class FlowDryRunControllerTest extends TestCase {
 	public function testAnswersTheSteps(): void {
 		$this->signedIn(mayUpdate: true);
 		$steps = ['status' => 'completed', 'steps' => [['nodeId' => 'check']]];
-		$this->service->expects($this->once())->method('dryRun')
-			->with('f1', 'dossiq', 'case', 'o1')
+		$this->service->expects($this->once())->method('dryRunObject')
+			->with('f1', new ObjectRef(register: 'dossiq', schema: 'case', id: 'o1'))
 			->willReturn($steps);
 
 		$response = $this->controller()->dryRun('f1');
@@ -96,7 +97,7 @@ class FlowDryRunControllerTest extends TestCase {
 		$this->signedIn(mayUpdate: true);
 		$this->bodyIs(['payload' => ['amount' => 5000]]);
 		$steps = ['status' => 'completed', 'steps' => [['nodeId' => 'check']]];
-		$this->service->expects($this->never())->method('dryRun');
+		$this->service->expects($this->never())->method('dryRunObject');
 		$this->service->expects($this->once())->method('dryRunPayload')
 			->with('f1', ['amount' => 5000])
 			->willReturn($steps);
@@ -144,7 +145,7 @@ class FlowDryRunControllerTest extends TestCase {
 
 	public function testAnyOtherFailureIsAGeneric500WithoutTheMessage(): void {
 		$this->signedIn(mayUpdate: true);
-		$this->service->method('dryRun')->willThrowException(new \Exception('SQLSTATE[42P01]: relation oc_secret does not exist'));
+		$this->service->method('dryRunObject')->willThrowException(new \Exception('SQLSTATE[42P01]: relation oc_secret does not exist'));
 
 		$response = $this->controller()->dryRun('f1');
 

@@ -84,14 +84,12 @@ use RuntimeException;
 #[UsesClass(\OCA\OpenRegister\Db\Mapping::class)]
 #[UsesClass(\OCA\OpenRegister\Db\TypedFieldsJson::class)]
 #[UsesClass(\OCA\OpenRegister\Service\Sync\HarvestSourceRules::class)]
-#[UsesClass(\OCA\OpenRegister\Contract\ObjectFindOptions::class)]
-#[UsesClass(\OCA\OpenRegister\Contract\ObjectFindTarget::class)]
-#[UsesClass(\OCA\OpenRegister\Contract\ObjectSaveOptions::class)]
-#[UsesClass(\OCA\OpenRegister\Contract\SaveActor::class)]
-#[UsesClass(\OCA\OpenRegister\Contract\SavePolicy::class)]
 #[UsesClass(\OCA\OpenRegister\Service\Sync\ConflictResolution::class)]
 #[UsesClass(\OCA\OpenRegister\Service\Sync\SyncLocalObjects::class)]
 #[UsesClass(\OCA\OpenRegister\Service\Sync\SyncMappedItem::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\AppInfo\ClassAliasMap::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Service\Sync\HarvestedWrite::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Service\Sync\SourceMapping::class)]
 class SyncRecordResolverTest extends TestCase {
 
 	/** @var SyncRecordMapperInterface&MockObject */

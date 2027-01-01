@@ -19,7 +19,7 @@
  *
  * @link https://OpenRegister.app
  *
- * @spec openspec/changes/app-harvest-fetchers-and-flow-node/specs/data-sync-harvesting/spec.md
+ * @spec openspec/specs/data-sync-harvesting/spec.md
  */
 
 declare(strict_types=1);
@@ -38,7 +38,7 @@ use OCA\OpenRegister\Kernel\Contracts\StoredFlowWriterInterface;
  * organisation the source's; whose rights a run uses comes from the schedule
  * trigger's `runAs`, never from the owner.
  *
- * @spec openspec/changes/app-harvest-fetchers-and-flow-node/specs/data-sync-harvesting/spec.md
+ * @spec openspec/specs/data-sync-harvesting/spec.md
  */
 class SourceHarvestFlow {
 
@@ -64,7 +64,7 @@ class SourceHarvestFlow {
 	 *
 	 * @return bool
 	 *
-	 * @spec openspec/changes/app-harvest-fetchers-and-flow-node/specs/data-sync-harvesting/spec.md
+	 * @spec openspec/specs/data-sync-harvesting/spec.md
 	 */
 	public static function wanted(Source $source): bool {
 		return trim((string)$source->getSchedule()) !== '' && trim((string)$source->getRunAs()) !== '';
@@ -80,7 +80,7 @@ class SourceHarvestFlow {
 	 *
 	 * @throws \InvalidArgumentException When the schedule trigger rejects the cron or runAs.
 	 *
-	 * @spec openspec/changes/app-harvest-fetchers-and-flow-node/specs/data-sync-harvesting/spec.md
+	 * @spec openspec/specs/data-sync-harvesting/spec.md
 	 */
 	public function sync(Source $source, string $owner): ?string {
 		if (self::wanted(source: $source) === false) {
@@ -98,7 +98,7 @@ class SourceHarvestFlow {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/app-harvest-fetchers-and-flow-node/specs/data-sync-harvesting/spec.md
+	 * @spec openspec/specs/data-sync-harvesting/spec.md
 	 */
 	public function remove(Source $source): void {
 		$this->store->remove(uuid: (string)$source->getUuid());
@@ -111,7 +111,7 @@ class SourceHarvestFlow {
 	 *
 	 * @return list<array{id: string, type: string, config: array<string, mixed>}>
 	 *
-	 * @spec openspec/changes/app-harvest-fetchers-and-flow-node/specs/data-sync-harvesting/spec.md
+	 * @spec openspec/specs/data-sync-harvesting/spec.md
 	 */
 	public static function nodes(Source $source): array {
 		return [
@@ -131,7 +131,7 @@ class SourceHarvestFlow {
 	 *
 	 * @return list<array{id: string, from: string, to: string}>
 	 *
-	 * @spec openspec/changes/app-harvest-fetchers-and-flow-node/specs/data-sync-harvesting/spec.md
+	 * @spec openspec/specs/data-sync-harvesting/spec.md
 	 */
 	public static function edges(): array {
 		return [
@@ -148,7 +148,7 @@ class SourceHarvestFlow {
 	 *
 	 * @return array<string, mixed>
 	 *
-	 * @spec openspec/changes/app-harvest-fetchers-and-flow-node/specs/data-sync-harvesting/spec.md
+	 * @spec openspec/specs/data-sync-harvesting/spec.md
 	 */
 	public static function definition(Source $source): array {
 		$application = trim((string)$source->getApplication());

@@ -40,7 +40,7 @@ final class WiringBindingFilesTest extends TestCase {
 	 */
 	public static function wirings(): array {
 		return [
-			'search'        => [SearchWiring::class, SearchRegistrar::class, 34],
+			'search'        => [SearchWiring::class, SearchRegistrar::class, 35],
 			'notifications' => [NotificationsWiring::class, NotificationsRegistrar::class, 36],
 		];
 	}//end wirings()

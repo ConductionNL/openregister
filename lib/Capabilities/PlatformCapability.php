@@ -86,7 +86,7 @@ class PlatformCapability implements IPublicCapability {
 	 * @spec openspec/specs/deep-link-registry/spec.md#requirement-the-capability-block-names-no-register-and-no-secret-and-agrees-with-the-api-answer-req-pca-002
 	 * @spec openspec/specs/openapi-generation/spec.md
 	 * @spec openspec/specs/aggregation-api/spec.md#requirement-a-client-can-tell-whether-the-batch-is-served
-	 * @spec openspec/changes/object-list-reads-in-one-request/specs/objects-crud/spec.md#requirement-a-client-can-tell-whether-the-batch-is-served
+	 * @spec openspec/specs/objects-crud/spec.md#requirement-a-client-can-tell-whether-the-batch-is-served
 	 */
 	#[\Override]
 	public function getCapabilities(): array {

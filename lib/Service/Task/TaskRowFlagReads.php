@@ -66,7 +66,7 @@ final class TaskRowFlagReads {
 	 *
 	 * @return array{assigneeAbsent?: bool, absentUntil?: string|null} The fields, none without a substitution service.
 	 *
-	 * @spec openspec/changes/archive/2026-12-05-tasks-delegation-and-substitution/specs/flow-tasks/spec.md#requirement-a-task-goes-to-the-stand-in-of-an-absent-assignee
+	 * @spec openspec/specs/flow-tasks/spec.md#requirement-a-task-goes-to-the-stand-in-of-an-absent-assignee
 	 */
 	public function absenceFields(TaskInterface $task): array {
 		if ($this->flags->substitution === null) {

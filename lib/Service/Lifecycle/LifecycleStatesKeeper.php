@@ -15,7 +15,7 @@
  *
  * @link https://OpenRegister.app
  *
- * @spec openspec/changes/lifecycle-guards-see-the-stored-object/specs/object-lifecycle/spec.md
+ * @spec openspec/specs/object-lifecycle/spec.md
  */
 
 declare(strict_types=1);
@@ -29,7 +29,7 @@ use OCA\OpenRegister\Kernel\Contracts\Processes\LifecycleStatesQueryInterface;
  * Answers the register import's historic-import request with the lifecycle's own scope,
  * and tells a consuming app whether that scope is open.
  *
- * @spec openspec/changes/lifecycle-guards-see-the-stored-object/specs/object-lifecycle/spec.md#requirement-an-administrator-can-import-historic-data-in-its-own-states
+ * @spec openspec/specs/object-lifecycle/spec.md#requirement-an-administrator-can-import-historic-data-in-its-own-states
  */
 final class LifecycleStatesKeeper implements LifecycleStatesKeeperInterface, LifecycleStatesQueryInterface {
 
@@ -42,7 +42,7 @@ final class LifecycleStatesKeeper implements LifecycleStatesKeeperInterface, Lif
 	 *
 	 * @SuppressWarnings(PHPMD.StaticAccess) KeepLifecycleStatesScope is an ambient marker; a static call is the whole point of it.
 	 *
-	 * @spec openspec/changes/lifecycle-guards-see-the-stored-object/specs/object-lifecycle/spec.md#requirement-an-administrator-can-import-historic-data-in-its-own-states
+	 * @spec openspec/specs/object-lifecycle/spec.md#requirement-an-administrator-can-import-historic-data-in-its-own-states
 	 */
 	#[\Override]
 	public function keepingStates(callable $operation): mixed {

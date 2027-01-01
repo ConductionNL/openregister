@@ -35,7 +35,7 @@ interface TenantLogRedactorInterface {
 	 *
 	 * @return array<string, mixed>|null The cleaned context, or null when the line must be dropped.
 	 *
-	 * @spec openspec/changes/several-legal-entities-in-one-instance/specs/tenant-isolation-audit/spec.md#requirement-a-log-line-names-the-tenant-pseudonymously-and-never-carries-a-secret-req-sle-003
+	 * @spec openspec/specs/tenant-isolation-audit/spec.md#requirement-a-log-line-names-the-tenant-pseudonymously-and-never-carries-a-secret-req-sle-003
 	 */
 	public function line(array $context): ?array;
 
@@ -46,7 +46,7 @@ interface TenantLogRedactorInterface {
 	 *
 	 * @return string The pseudonymous reference.
 	 *
-	 * @spec openspec/changes/several-legal-entities-in-one-instance/specs/tenant-isolation-audit/spec.md#requirement-a-log-line-names-the-tenant-pseudonymously-and-never-carries-a-secret-req-sle-003
+	 * @spec openspec/specs/tenant-isolation-audit/spec.md#requirement-a-log-line-names-the-tenant-pseudonymously-and-never-carries-a-secret-req-sle-003
 	 */
 	public function pseudonym(?string $userId): string;
 }//end interface

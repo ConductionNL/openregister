@@ -31,7 +31,7 @@ use RuntimeException;
  * afterException(), a response through afterController(), and the logged 500
  * for whatever no middleware turns into a response.
  *
- * @spec openspec/changes/object-list-reads-in-one-request/specs/objects-crud/spec.md#requirement-a-batched-read-answers-what-its-get-answers
+ * @spec openspec/specs/objects-crud/spec.md#requirement-a-batched-read-answers-what-its-get-answers
  */
 final class ObjectReadRunTest extends TestCase {
 

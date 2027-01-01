@@ -22,7 +22,7 @@
  *
  * @link https://OpenRegister.app
  *
- * @spec openspec/changes/schema-delete-cascade/specs/runtime-schema-api/spec.md
+ * @spec openspec/specs/runtime-schema-api/spec.md
  */
 
 declare(strict_types=1);
@@ -63,7 +63,7 @@ final class SchemaMagicTables {
 	 *
 	 * @return int
 	 *
-	 * @spec openspec/changes/schema-delete-cascade/specs/runtime-schema-api/spec.md
+	 * @spec openspec/specs/runtime-schema-api/spec.md
 	 */
 	public function rowsCascadeWouldDelete(array $entry, Schema $schema): int {
 		if ($entry['register'] === null) {
@@ -96,7 +96,7 @@ final class SchemaMagicTables {
 	 *
 	 * @return array<int, array{registerId: int, register: Register|null, tableName: string}> The tables.
 	 *
-	 * @spec openspec/changes/schema-delete-cascade/specs/runtime-schema-api/spec.md
+	 * @spec openspec/specs/runtime-schema-api/spec.md
 	 */
 	public function forSchema(Schema $schema): array {
 		$schemaId = (int)$schema->getId();
@@ -144,7 +144,7 @@ final class SchemaMagicTables {
 	 *
 	 * @return bool True when every table was dropped.
 	 *
-	 * @spec openspec/changes/schema-delete-cascade/specs/runtime-schema-api/spec.md
+	 * @spec openspec/specs/runtime-schema-api/spec.md
 	 */
 	public function drop(array $tableNames, int $schemaId): bool {
 		$allDropped = true;

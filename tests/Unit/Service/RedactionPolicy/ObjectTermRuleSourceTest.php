@@ -11,7 +11,7 @@
  * SPDX-License-Identifier: EUPL-1.2
  * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
  *
- * @spec openspec/changes/archive/2026-12-05-redaction-policy-as-data/specs/redaction-policy/spec.md#REQ-RPD-001
+ * @spec openspec/specs/redaction-policy/spec.md#REQ-RPD-001
  */
 
 declare(strict_types=1);
@@ -44,6 +44,9 @@ use RuntimeException;
 #[UsesClass(\OCA\OpenRegister\Service\RedactionPolicy\TermRule::class)]
 #[UsesClass(\OCA\OpenRegister\Service\RedactionPolicy\TermRuleMatcher::class)]
 #[UsesClass(\OCA\OpenRegister\Service\RedactionPolicy\TextFolder::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Db\ObjectEntity\ObjectEntityJson::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Db\ObjectEntity\ObjectSelfOverrides::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Db\ObjectEntity\ObjectTransientFields::class)]
 final class ObjectTermRuleSourceTest extends TestCase {
 
 	private static function entity(string $uuid, array $data, ?string $slug=null): ObjectEntity {

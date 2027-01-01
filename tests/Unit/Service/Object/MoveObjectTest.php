@@ -51,6 +51,7 @@ use OCA\OpenRegister\Db\RegisterSchema;
 use OCA\OpenRegister\Db\Schema;
 use OCA\OpenRegister\Event\ObjectLeavingEvent;
 use OCA\OpenRegister\Service\Object\MoveObject;
+use OCA\OpenRegister\Service\Object\MovedObject;
 use OCA\OpenRegister\Service\Object\RelationAddressRewriteInterface;
 use OCA\OpenRegister\Service\Object\ValidateObject;
 use OCA\OpenRegister\Tests\Support\AuditTrailEvents;
@@ -498,7 +499,13 @@ final class MoveObjectTest extends TestCase {
 	 */
 	public function testTheRelationRowsArePointedAtTheNewAddressAfterTheMove(): void {
 		$this->relations->expects(self::once())->method('rewrite')
-			->with(self::UUID, 2, 20)
+			->with(
+				self::callback(
+					static fn (MovedObject $moved): bool => $moved->uuid === self::UUID
+						&& $moved->to->register === 2
+						&& $moved->to->schema === 20
+				)
+			)
 			->willReturnCallback(
 				function (): int {
 					$this->calls[] = 'relations';

@@ -26,7 +26,7 @@ use RuntimeException;
 /**
  * A broken, foreign or failing cache never changes the answer: the mapper reads the table instead.
  *
- * @spec openspec/changes/schema-breaking-change-notice/specs/schema-migration/spec.md#requirement-clients-see-a-breaking-change-on-the-schemas-responses
+ * @spec openspec/specs/schema-migration/spec.md#requirement-clients-see-a-breaking-change-on-the-schemas-responses
  */
 #[CoversClass(\OCA\OpenRegister\Db\SchemaChangelogMapper::class)]
 #[UsesClass(\OCA\OpenRegister\Db\SchemaChangelog::class)]

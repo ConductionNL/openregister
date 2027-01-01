@@ -67,7 +67,6 @@ use RuntimeException;
 #[UsesClass(\OCA\OpenRegister\Service\Object\GroupRuleEntries::class)]
 #[UsesClass(\OCA\OpenRegister\Service\Object\GroupRuleRequest::class)]
 #[UsesClass(\OCA\OpenRegister\Service\ConditionUserResolvers::class)]
-#[UsesClass(\OCA\OpenRegister\Contract\ObjectSelection::class)]
 #[UsesClass(\OCA\OpenRegister\Service\Object\PermissionAsk::class)]
 #[UsesClass(\OCA\OpenRegister\Service\Object\Permission\PermissionCallerServices::class)]
 #[UsesClass(\OCA\OpenRegister\Service\Object\Permission\PermissionDataServices::class)]
@@ -95,6 +94,9 @@ use RuntimeException;
 #[UsesClass(\OCA\OpenRegister\Service\Rbac\NarrowedAuthorization::class)]
 #[UsesClass(\OCA\OpenRegister\Service\Rbac\NestedMatchPath::class)]
 #[UsesClass(\OCA\OpenRegister\AppInfo\ClassAliasMap::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Db\ObjectEntity\ObjectEntityJson::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Db\ObjectEntity\ObjectSelfOverrides::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Db\ObjectEntity\ObjectTransientFields::class)]
 class PermissionHandlerRecordOrganisationTest extends TestCase {
 
 	/**

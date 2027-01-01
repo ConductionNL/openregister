@@ -45,6 +45,7 @@ use OCP\DB\QueryBuilder\IQueryBuilder;
 use OCP\IDBConnection;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\UsesClass;
+use PHPUnit\Framework\Attributes\UsesTrait;
 use PHPUnit\Framework\TestCase;
 use ReflectionClass;
 use ReflectionNamedType;
@@ -77,12 +78,16 @@ use ReflectionNamedType;
 #[UsesClass(\OCA\OpenRegister\Files\Db\FileSourceOrder::class)]
 #[UsesClass(\OCA\OpenRegister\Kernel\Contracts\ListQuery::class)]
 #[UsesClass(\OCA\OpenRegister\Search\Db\ViewMapper::class)]
-#[UsesClass(\OCA\OpenRegister\Db\Tenancy\OrganisationFilterTrait::class)]
-#[UsesClass(\OCA\OpenRegister\Db\Tenancy\TenancyIdentityTrait::class)]
+#[UsesTrait(\OCA\OpenRegister\Db\Tenancy\OrganisationFilterTrait::class)]
+#[UsesTrait(\OCA\OpenRegister\Db\Tenancy\TenancyIdentityTrait::class)]
 #[UsesClass(\OCA\OpenRegister\Db\Support\SecretAtRest::class)]
 #[UsesClass(\OCA\OpenRegister\Db\Webhook::class)]
 #[UsesClass(\OCA\OpenRegister\Db\Support\OpenedSecretMemo::class)]
 #[UsesClass(\OCA\OpenRegister\AppInfo\ClassAliasMap::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Db\TenantedTable::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Db\WebhookSecretSeal::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Files\Db\ChunkKeywordSearch::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Service\AuditSessionDigest::class)]
 class MapperPagingGoldenTest extends TestCase {
 	use RecordingQueryBuilderTrait;
 

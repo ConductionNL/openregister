@@ -41,18 +41,22 @@ empty result).
 #### Scenario: Below-threshold pairs are excluded
 - **WHEN** two objects differ on every match field so their weighted score is below the threshold
 - **THEN** the result MUST NOT contain that pair
+- @e2e exclude a scoring rule with no screen of its own; asserted by phpunit:OCA\OpenRegister\Tests\Unit\Search\Service\Quality\DuplicateDetectionServiceGoldenTest::testGolden (the candidate-check cases record which pairs reach the cut-off; seen red with the cut-off ignored)
 
 #### Scenario: Fewer than two candidates returns empty
 - **WHEN** the register/schema contains zero or one object
 - **THEN** the result MUST be empty
+- @e2e exclude behaviour with no screen of its own; asserted by phpunit:Search\Service\Quality\DuplicateDetectionServiceTest::testEmptyWhenTheSchemaHoldsNoObjects (zero objects) and ::testEmptyWhenFewerThanTwoObjects (one object)
 
 #### Scenario: Match rules fall back to the schema annotation
 - **WHEN** `findDuplicates` is called with `matchRules` omitted and the schema declares `x-openregister-dedup` match rules
 - **THEN** the declared rules MUST be used to score candidates
+- @e2e exclude behaviour with no screen of its own; asserted by phpunit:Search\Service\Quality\DuplicateDetectionServiceTest::testRulesFromAnnotationWhenNoneSupplied (no caller rules: the schema's email rule pairs two objects whose names differ in case, score 1.0)
 
 #### Scenario: Blocking keys restrict comparison
 - **WHEN** the annotation declares a blocking key and two otherwise-matching objects have different blocking-key values
 - **THEN** those two objects MUST NOT be compared and MUST NOT appear as a pair
+- @e2e exclude a scoring rule with no screen of its own; asserted by phpunit:OCA\OpenRegister\Tests\Unit\Search\Service\Quality\DuplicateDetectionServiceGoldenTest::testGolden (the sweep cases with blocking keys record the pairs; seen red with every object put in one bucket)
 
 #### Scenario: No usable rules returns empty
 - **WHEN** neither the caller nor the schema annotation provides any well-formed match rule
@@ -246,3 +250,4 @@ When `TextExtractionService` stores a file's text chunks it SHALL store a 128-va
 - **GIVEN** a schema whose dedup annotation holds `{method: text}` and two objects whose attached PDFs are near-identical
 - **WHEN** an officer opens the duplicates review for that schema
 - **THEN** the pair is listed with `matchedOn` `["text"]`
+- @e2e exclude the pair needs extracted text signatures of near-identical PDFs, which the e2e stack does not seed; asserted through the review's own endpoint by phpunit:OCA\OpenRegister\Tests\Unit\Service\Quality\DuplicateTextRuleTest::testTwoObjectsWithNearIdenticalFilesArePaired (DuplicateController::index lists the pair with matchedOn ["text"])

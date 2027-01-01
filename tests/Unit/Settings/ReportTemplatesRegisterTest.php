@@ -183,8 +183,50 @@ final class ReportTemplatesRegisterTest extends TestCase {
 	 * @spec openspec/specs/rapportage-bi-export/spec.md#requirement-the-system-must-support-configurable-report-templates
 	 */
 	public function testTheSchemaVersionIsBumped(): void {
-		$this->assertSame('1.3.0', $this->schema()['version']);
+		$this->assertSame('1.4.0', $this->schema()['version']);
 
 	}//end testTheSchemaVersionIsBumped()
+
+	/**
+	 * The seeded connection-health-report template reads integriq's rows and its attention
+	 * conditions pick the same connections and runs as the old ConnectionAttentionRules did.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/changes/connection-health-report-engine-template/specs/scheduled-report-jobs/spec.md
+	 */
+	public function testTheConnectionHealthTemplateIsSeededWithTheAttentionRules(): void {
+		$register = json_decode((string)file_get_contents(__DIR__ . '/../../../lib/Settings/report_templates_register.json'), true, 512, JSON_THROW_ON_ERROR);
+		$templates = array_column($register['x-openregister']['seedData']['objects']['report-templates'], null, 'slug');
+		$this->assertArrayHasKey('connection-health-report', $templates);
+
+		$template = $templates['connection-health-report'];
+		$this->assertSame(['register' => 'integriq', 'schema' => 'synchronization_run'], $template['dataSource']);
+		$this->assertSame('startedAt', $template['dateField']);
+		$sections = array_column($template['sections'], null, 'key');
+		$this->assertSame(
+			['attention-connections', 'attention-failed', 'attention-stopped', 'attention-stuck', 'runs-per-source', 'runs-succeeded', 'connections'],
+			array_keys($sections)
+		);
+		$this->assertTrue($sections['attention-stopped']['compareWithPreviousPeriod']);
+		$this->assertTrue($sections['attention-stopped']['missingFromPeriod']);
+
+		$now = new \DateTimeImmutable('2026-12-29T12:00:00+00:00');
+		$connection = new ReportCondition($sections['attention-connections']['condition']);
+		$this->assertTrue($connection->matches(['status' => 'error'], $now));
+		$this->assertTrue($connection->matches(['status' => 'limited'], $now));
+		$this->assertTrue($connection->matches(['status' => 'simulated'], $now));
+		$this->assertFalse($connection->matches(['status' => 'ok'], $now));
+		$this->assertFalse($connection->matches(['status' => 'simulated', 'reportedOnly' => true], $now));
+
+		$stuck = new ReportCondition($sections['attention-stuck']['condition']);
+		$this->assertTrue($stuck->matches(['status' => 'running', 'startedAt' => '2026-12-29T05:00:00+00:00'], $now));
+		$this->assertFalse($stuck->matches(['status' => 'running', 'startedAt' => '2026-12-29T07:00:00+00:00'], $now));
+		$this->assertFalse($stuck->matches(['status' => 'succeeded', 'startedAt' => '2026-12-29T05:00:00+00:00'], $now));
+
+		$failed = new ReportCondition($sections['attention-failed']['condition']);
+		$this->assertTrue($failed->matches(['status' => 'failed'], $now));
+		$this->assertFalse($failed->matches(['status' => 'succeeded'], $now));
+	}//end testTheConnectionHealthTemplateIsSeededWithTheAttentionRules()
 
 }//end class

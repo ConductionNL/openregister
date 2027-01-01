@@ -94,7 +94,7 @@ class CodedPropertyDeclarationFactoryTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/property-code-list-from-concept-scheme/specs/skos-concept-registers/spec.md
+	 * @spec openspec/specs/skos-concept-registers/spec.md
 	 */
 	public function testTheSimpleSpellingDeclaresACodedProperty(): void {
 		$declaration = $this->factory->fromProperty(
@@ -151,7 +151,7 @@ class CodedPropertyDeclarationFactoryTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/property-code-list-from-concept-scheme/specs/skos-concept-registers/spec.md
+	 * @spec openspec/specs/skos-concept-registers/spec.md
 	 */
 	public function testBothSpellingsAtOnceAreReported(): void {
 		$property = [

@@ -38,6 +38,7 @@ use OCA\OpenRegister\Service\Portal\PortalCompletion;
 use OCA\OpenRegister\Service\Portal\PortalSubject;
 use OCA\OpenRegister\Service\Portal\PortalTaskService;
 use OCA\OpenRegister\Service\Portal\PortalTaskSources;
+use OCA\OpenRegister\Service\Portal\TaskCompletionCommand;
 use OCA\OpenRegister\Service\Task\TaskAuthorizationService;
 use OCA\OpenRegister\Service\Task\TaskAnswer;
 use OCA\OpenRegister\Service\Task\TaskInboxService;
@@ -238,9 +239,11 @@ class PortalTaskServiceTest extends TestCase {
 			);
 
 		$completed = $this->service->complete(
-			subject: new PortalSubject(subjectRef: 'bsn-1'),
-			uuid: 't-1',
-			completion: new PortalCompletion(answers: ['remarks' => 'ok'], files: [['name' => 'payslip.pdf', 'type' => 'application/pdf', 'size' => 1200, 'content' => 'PDFBYTES']])
+			command: new TaskCompletionCommand(
+				subject: new PortalSubject(subjectRef: 'bsn-1'),
+				uuid: 't-1',
+				completion: new PortalCompletion(answers: ['remarks' => 'ok'], files: [['name' => 'payslip.pdf', 'type' => 'application/pdf', 'size' => 1200, 'content' => 'PDFBYTES']])
+			)
 		);
 
 		$this->assertSame(Task::STATE_COMPLETED, $completed->getState());
@@ -261,9 +264,11 @@ class PortalTaskServiceTest extends TestCase {
 
 		try {
 			$this->service->complete(
-				subject: new PortalSubject(subjectRef: 'bsn-2'),
-				uuid: 't-1',
-				completion: new PortalCompletion(files: [['name' => 'x.pdf', 'type' => 'application/pdf', 'size' => 1, 'content' => 'x']])
+				command: new TaskCompletionCommand(
+					subject: new PortalSubject(subjectRef: 'bsn-2'),
+					uuid: 't-1',
+					completion: new PortalCompletion(files: [['name' => 'x.pdf', 'type' => 'application/pdf', 'size' => 1, 'content' => 'x']])
+				)
 			);
 			$this->fail('Another subject completed the task.');
 		} catch (TaskAccessDeniedException $denied) {
@@ -291,13 +296,13 @@ class PortalTaskServiceTest extends TestCase {
 		$this->tasks->method('completeWithAnswer')->willReturn($task);
 
 		try {
-			$this->service->complete(subject: new PortalSubject(subjectRef: 'party-b'), uuid: 't-1');
+			$this->service->complete(command: new TaskCompletionCommand(subject: new PortalSubject(subjectRef: 'party-b'), uuid: 't-1'));
 			$this->fail('Party B completed a task matched to party A.');
 		} catch (TaskAccessDeniedException) {
 			$this->addToAssertionCount(1);
 		}
 
-		$this->service->complete(subject: new PortalSubject(subjectRef: 'bsn-1'), uuid: 't-1');
+		$this->service->complete(command: new TaskCompletionCommand(subject: new PortalSubject(subjectRef: 'bsn-1'), uuid: 't-1'));
 		$this->assertContains('authorize:party:bsn-1', $this->trace);
 	}//end testEditingTheCaseDoesNotMoveTheOpenAsk()
 
@@ -323,7 +328,7 @@ class PortalTaskServiceTest extends TestCase {
 		$this->files->expects($this->never())->method('addFile');
 
 		$this->expectException(TaskAccessDeniedException::class);
-		$this->service->complete(subject: new PortalSubject(subjectRef: 'admin'), uuid: 't-1');
+		$this->service->complete(command: new TaskCompletionCommand(subject: new PortalSubject(subjectRef: 'admin'), uuid: 't-1'));
 	}//end testAnAdministratorIsDeniedThroughTheSeam()
 
 	/**
@@ -358,7 +363,7 @@ class PortalTaskServiceTest extends TestCase {
 				malwareCheck: new \OCA\OpenRegister\Tests\Unit\Service\File\PassingUploadMalwareCheck()
 			);
 			try {
-				$service->complete(subject: $subject, uuid: 't-1', completion: new PortalCompletion(files: $files));
+				$service->complete(command: new TaskCompletionCommand(subject: $subject, uuid: 't-1', completion: new PortalCompletion(files: $files)));
 				$this->fail("Expected a refusal naming $constraint");
 			} catch (TaskValidationException $refused) {
 				$this->assertStringContainsString($constraint, $refused->getMessage());
@@ -493,27 +498,33 @@ class PortalTaskServiceTest extends TestCase {
 		$this->tasks->expects($this->once())->method('completeWithAnswer')->willReturn($task);
 
 		try {
-			$this->service->complete(subject: new PortalSubject(subjectRef: 'bsn-1'), uuid: 't-1', completion: new PortalCompletion(files: [['name' => 'x.pdf', 'type' => 'application/pdf', 'size' => 1, 'content' => 'x']]));
+			$this->service->complete(
+				command: new TaskCompletionCommand(
+					subject: new PortalSubject(subjectRef: 'bsn-1'),
+					uuid: 't-1',
+					completion: new PortalCompletion(files: [['name' => 'x.pdf', 'type' => 'application/pdf', 'size' => 1, 'content' => 'x']])
+				)
+			);
 			$this->fail('The seam completed a task its app completes.');
 		} catch (TaskCompleteViaAppException $elsewhere) {
 			$this->assertSame(['app' => 'dossiq', 'action' => 'completeChecklistTask'], $elsewhere->completeVia());
 		}
 
 		try {
-			$this->service->complete(subject: new PortalSubject(subjectRef: 'bsn-1'), uuid: 't-1', viaApp: 'pipelinq');
+			$this->service->complete(command: new TaskCompletionCommand(subject: new PortalSubject(subjectRef: 'bsn-1'), uuid: 't-1', viaApp: 'pipelinq'));
 			$this->fail('Another app completed the task.');
 		} catch (TaskCompleteViaAppException) {
 			$this->addToAssertionCount(1);
 		}
 
 		try {
-			$this->service->complete(subject: new PortalSubject(subjectRef: 'bsn-2'), uuid: 't-1');
+			$this->service->complete(command: new TaskCompletionCommand(subject: new PortalSubject(subjectRef: 'bsn-2'), uuid: 't-1'));
 			$this->fail('A stranger learned the task exists.');
 		} catch (TaskAccessDeniedException) {
 			$this->addToAssertionCount(1);
 		}
 
-		$this->service->complete(subject: new PortalSubject(subjectRef: 'bsn-1'), uuid: 't-1', viaApp: 'dossiq');
+		$this->service->complete(command: new TaskCompletionCommand(subject: new PortalSubject(subjectRef: 'bsn-1'), uuid: 't-1', viaApp: 'dossiq'));
 	}//end testATaskNamingItsAppIsCompletedByThatAppOnly()
 
 	/**
@@ -551,7 +562,7 @@ class PortalTaskServiceTest extends TestCase {
 		$this->tasks->expects($this->never())->method('completeWithAnswer');
 
 		$this->expectException(DoesNotExistException::class);
-		$this->service->complete(subject: new PortalSubject(subjectRef: 'bsn-1'), uuid: 't-1');
+		$this->service->complete(command: new TaskCompletionCommand(subject: new PortalSubject(subjectRef: 'bsn-1'), uuid: 't-1'));
 	}//end testATaskWaitingOnAnOpenBlockerCannotBeCompletedThroughThePortal()
 
 	/**
@@ -569,7 +580,7 @@ class PortalTaskServiceTest extends TestCase {
 		$this->mapper->method('findByUuid')->willReturn($blocker);
 		$this->tasks->expects($this->once())->method('completeWithAnswer')->willReturn($task);
 
-		$this->service->complete(subject: new PortalSubject(subjectRef: 'bsn-1'), uuid: 't-1');
+		$this->service->complete(command: new TaskCompletionCommand(subject: new PortalSubject(subjectRef: 'bsn-1'), uuid: 't-1'));
 	}//end testATaskWhoseBlockerIsClosedIsCompletedAsBefore()
 
 	/**

@@ -207,7 +207,7 @@ final class OAuth2ConnectionWriterStoreTest extends TestCase {
 		return OAuth2TokenSet::fromResponse(
 			['access_token' => 'at-1', 'refresh_token' => 'rt-1', 'expires_in' => 3600, 'scope' => 'read write'],
 			new TokenResponseOptions(now: new DateTimeImmutable('2026-12-07T10:00:00+00:00'))
-		)->withAccount('42', 'alice', 'Alice');
+		)->withAccountOf(['id' => '42', 'handle' => 'alice', 'displayName' => 'Alice']);
 	}
 
 	/**

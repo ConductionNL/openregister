@@ -42,6 +42,7 @@ use RuntimeException;
 #[UsesClass(\OCA\OpenRegister\Service\Oas\ProblemDetailsBuilder::class)]
 #[UsesClass(\OCA\OpenRegister\Kernel\Contracts\Core\ProblemStatement::class)]
 #[UsesClass(\OCA\OpenRegister\Service\Resilience\BreakerKeys::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\AppInfo\ClassAliasMap::class)]
 class LoadSheddingMiddlewareTest extends TestCase {
 
 	/**

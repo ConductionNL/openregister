@@ -45,10 +45,11 @@ final class ScanAccessResolverTest extends TestCase {
 	 *
 	 * @param array<string, bool> $boundary The boundary answers, by method name; unset ones are false.
 	 * @param bool                $rowRbac  Whether the row rule applies.
+	 * @param string|null         $branch   The cross-organisation branch SQL the list ORs in, null when none renders.
 	 *
 	 * @return ScanAccess
 	 */
-	private function access(array $boundary, bool $rowRbac = true): ScanAccess {
+	private function access(array $boundary, bool $rowRbac = true, ?string $branch = null): ScanAccess {
 		$scopes = $this->createMock(OrganisationScopeResolverInterface::class);
 		$scopes->expects($this->once())->method('resolveOrganizationScope')->with(false, 3, 7)
 			->willReturn(['mode' => OrganisationScopeResolverInterface::SCOPE_IN, 'uuids' => ['org-a']]);
@@ -59,6 +60,7 @@ final class ScanAccessResolverTest extends TestCase {
 		}
 
 		$tables->method('rbacRowPredicateSql')->willReturn("_owner = 'jan'");
+		$tables->method('organisationBoundaryCrossOrganisationBranchSql')->willReturn($branch);
 
 		$register = new Register();
 		$register->setId(3);
@@ -84,10 +86,32 @@ final class ScanAccessResolverTest extends TestCase {
 		$this->assertSame("_owner = 'jan'", $access->rowPredicate);
 	}
 
-	public function testACrossOrganisationBranchGetsAModeSqlCannotRender(): void {
+	public function testACrossOrganisationBranchThatDoesNotRenderGetsAModeSqlCannotRender(): void {
 		$access = $this->access(boundary: ['organisationBoundaryHasCrossOrganisationBranch' => true, 'organisationBoundaryWaivedByRbac' => true]);
 
 		$this->assertSame(ScanAccessResolver::SCOPE_CROSS_ORGANISATION_BRANCH, $access->organisationScope['mode']);
+	}
+
+	public function testACrossOrganisationBranchThatRendersKeepsTheListScopeAndCarriesTheBranch(): void {
+		$access = $this->access(boundary: ['organisationBoundaryHasCrossOrganisationBranch' => true], branch: "(\"tenant\" = 'B')");
+
+		$this->assertSame(['mode' => OrganisationScopeResolverInterface::SCOPE_IN, 'uuids' => ['org-a']], $access->organisationScope);
+		$this->assertSame("(\"tenant\" = 'B')", $access->organisationBranch());
+		$this->assertSame("_owner = 'jan'", $access->rowPredicate);
+	}
+
+	public function testACrossOrganisationBranchAlsoKeepsTheOrganisationlessRowsACascadeGrantAdmits(): void {
+		$access = $this->access(
+			boundary: ['organisationBoundaryHasCrossOrganisationBranch' => true, 'organisationlessRowsAdmittedByRbac' => true],
+			branch: "(\"tenant\" = 'B')"
+		);
+
+		$this->assertSame(['mode' => OrganisationScopeResolverInterface::SCOPE_IN_OR_NULL, 'uuids' => ['org-a']], $access->organisationScope);
+		$this->assertSame("(\"tenant\" = 'B')", $access->organisationBranch());
+	}
+
+	public function testWithoutACrossOrganisationBranchNoBranchIsCarried(): void {
+		$this->assertNull($this->access(boundary: [], branch: "(\"tenant\" = 'B')")->organisationBranch());
 	}
 
 	public function testARuleThatWaivesTheBoundaryOpensEveryOrganisation(): void {

@@ -37,7 +37,7 @@ use OCA\OpenRegister\BackgroundJob\JobHandles;
 use OCA\OpenRegister\Db\ObjectEntity;
 use OCA\OpenRegister\Event\ObjectDeletedEvent;
 use OCA\OpenRegister\Service\Deferral\ListenerDeferralInterface;
-use OCA\OpenRegister\Service\ObjectRelationCleanupServiceInterface;
+use OCA\OpenRegister\Kernel\Contracts\Core\ObjectRelationCleanupServiceInterface;
 use OCP\EventDispatcher\Event;
 use OCP\EventDispatcher\IEventListener;
 use Psr\Log\LoggerInterface;
@@ -104,7 +104,17 @@ class ObjectCleanupListener implements IEventListener {
 			return;
 		}
 
-		$object = $event->getObject();
+		$this->cleanupNowOrDeferred(object: $event->getObject());
+	}//end handle()
+
+	/**
+	 * Clean up after the deleted object now, or queue it when deferral is on; a failure is logged.
+	 *
+	 * @param ObjectEntity $object The permanently deleted object.
+	 *
+	 * @return void
+	 */
+	private function cleanupNowOrDeferred(ObjectEntity $object): void {
 		try {
 			if ($this->deferral->isDeferralEnabled() === false) {
 				$this->cleanup->cleanup(objectUuid: (string)$object->getUuid());
@@ -115,7 +125,7 @@ class ObjectCleanupListener implements IEventListener {
 		} catch (\Exception $failure) {
 			$this->logCleanupFailure(objectUuid: (string)$object->getUuid(), failure: $failure);
 		}
-	}//end handle()
+	}//end cleanupNowOrDeferred()
 
 	/**
 	 * Whether an event is the permanent delete of an object with a uuid. A soft-deleted object can be

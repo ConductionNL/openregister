@@ -86,7 +86,7 @@ class FlowMessagePreview {
 	 * @return array{channel: string, to: array<int, string>, subject: string, body: string} The message.
 	 */
 	private function talkMessage(MessageSend $step, array $json): array {
-		$values       = new PlaceholderValues(data: $json, context: $step->context);
+		$values       = new PlaceholderValues(data: $json, context: (new FlowItemUuidContext())->withUuid(context: $step->context, json: $json));
 		$conversation = $this->templating->render(template: (string)($step->config['conversation'] ?? ''), values: $values);
 
 		return [
@@ -112,7 +112,7 @@ class FlowMessagePreview {
 			$keys = ['subject', 'body'];
 		}
 
-		$values = new PlaceholderValues(data: $json, context: $one->context);
+		$values = new PlaceholderValues(data: $json, context: (new FlowItemUuidContext())->withUuid(context: $one->context, json: $json));
 
 		return [
 			'channel' => $channel,

@@ -34,7 +34,7 @@ use PHPUnit\Framework\TestCase;
 final class TimelineEntryGuardsTest extends TestCase {
 
 	public function testWithoutAClosureCheckNoObjectIsClosed(): void {
-		$audience = new TimelineAudience(userSession: $this->createMock(originalClassName: IUserSession::class), groups: null);
+		$audience = new TimelineAudience(userSession: $this->createMock(type: IUserSession::class), groups: null);
 		$guards = new TimelineEntryGuards(audience: $audience);
 
 		$this->assertSame(expected: $audience, actual: $guards->audience);
@@ -42,8 +42,8 @@ final class TimelineEntryGuardsTest extends TestCase {
 	}
 
 	public function testTheClosureCheckTravelsWithTheAudience(): void {
-		$audience = new TimelineAudience(userSession: $this->createMock(originalClassName: IUserSession::class), groups: null);
-		$closures = $this->createMock(originalClassName: EntryClosureCheckInterface::class);
+		$audience = new TimelineAudience(userSession: $this->createMock(type: IUserSession::class), groups: null);
+		$closures = $this->createMock(type: EntryClosureCheckInterface::class);
 		$guards = new TimelineEntryGuards(audience: $audience, closures: $closures);
 
 		$this->assertSame(expected: $closures, actual: $guards->closures);

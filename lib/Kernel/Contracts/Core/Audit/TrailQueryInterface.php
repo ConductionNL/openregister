@@ -70,7 +70,7 @@ interface TrailQueryInterface
 	 *
 	 * @return int The number of matching rows.
 	 *
-	 * @spec openspec/changes/archive/2026-12-05-audit-trail-list-counts-in-the-database/tasks.md#task-1.1
+	 * @spec openspec/specs/enhanced-audit-trail/spec.md
 	 */
 	public function countTrail(array $filters): int;
 

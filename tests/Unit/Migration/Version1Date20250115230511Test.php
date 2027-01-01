@@ -17,8 +17,6 @@ use PHPUnit\Framework\TestCase;
 /**
  * The lock, owner, authorization and folder columns on objects and the folder column on registers.
  *
- * @covers \OCA\OpenRegister\Migration\Version1Date20250115230511
- *
  * @spec openspec/changes/unit-test-coverage/tasks.md
  */
 class Version1Date20250115230511Test extends TestCase {

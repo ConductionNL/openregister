@@ -32,7 +32,7 @@ use RuntimeException;
 #[UsesClass(Register::class)]
 #[UsesClass(\OCA\OpenRegister\Db\JsonArrayColumn::class)]
 #[UsesClass(\OCA\OpenRegister\Db\Register\RegisterSchemaIds::class)]
-#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Service\File\RegisterFilesShareRefusals::class)]
+#[UsesClass(\OCA\OpenRegister\Service\File\RegisterFilesShareRefusals::class)]
 class RegisterFilesShareCoverageTest extends TestCase {
 
 	private function service(?Folder $folder, IShareManager $manager, LoggerInterface $logger): RegisterFilesShare {

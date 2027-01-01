@@ -73,6 +73,9 @@ use Psr\Log\NullLogger;
 #[UsesClass(\OCA\OpenRegister\Service\Object\PermissionAsk::class)]
 #[UsesClass(\OCA\OpenRegister\Service\Integration\IntegrationCreateRequest::class)]
 #[UsesClass(\OCA\OpenRegister\AppInfo\ClassAliasMap::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Controller\Support\IntegrationDispatch::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Controller\Support\IntegrationProviderCalls::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Controller\Support\ObjectIntegrationGuard::class)]
 final class ObjectIntegrationsControllerA24GoldenTest extends TestCase {
 
 	/**

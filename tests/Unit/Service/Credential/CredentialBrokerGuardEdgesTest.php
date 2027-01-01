@@ -57,14 +57,36 @@ use Psr\Log\LoggerInterface;
 #[UsesClass(\OCA\OpenRegister\Service\Credential\CredentialSources::class)]
 #[UsesClass(\OCA\OpenRegister\Service\Credential\InjectableSecretRequest::class)]
 #[UsesClass(\OCA\OpenRegister\Service\Credential\OutsideCustody::class)]
-#[UsesClass(\OCA\OpenRegister\Contract\ObjectFindOptions::class)]
 #[UsesClass(\OCA\OpenRegister\Kernel\Contracts\Value\CredentialMint::class)]
 #[UsesClass(\OCA\OpenRegister\Kernel\Contracts\Value\CredentialMintOptions::class)]
 #[UsesClass(\OCA\OpenRegister\Service\Sharing\ShareGrantee::class)]
 #[UsesClass(\OCA\OpenRegister\Service\Sharing\ShareListCheck::class)]
 #[UsesClass(\OCA\OpenRegister\Service\Sharing\SharePrincipalDeriver::class)]
-#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Service\Credential\CredentialTokenSources::class)]
-#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Service\Credential\OAuth2TokenExchanges::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Credential\CredentialTokenSources::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Credential\OAuth2TokenExchanges::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Db\ObjectEntity\ObjectEntityJson::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Db\ObjectEntity\ObjectSelfOverrides::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Db\ObjectEntity\ObjectTransientFields::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Kernel\Contracts\Integrations\BrokerCaller::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Kernel\Contracts\Integrations\BrokerOutboundCall::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Service\Credential\BrokerCallDispatch::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Service\Credential\BrokerCallGuard::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Service\Credential\BrokerCallPath::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Service\Credential\BrokerHttpCall::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Service\Credential\CredentialAdmission::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Service\Credential\CredentialAdmissionRequest::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Service\Credential\CredentialBrokerParts::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Service\Credential\CredentialGuardParts::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Service\Credential\CredentialKind::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Service\Credential\CredentialLookup::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Service\Credential\CredentialNames::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Service\Credential\CredentialProviderGuard::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Service\Credential\CredentialSecretReader::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Service\Credential\CredentialShareAdmission::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Service\Credential\InjectableAdmission::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Service\Credential\InjectableSecretPath::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Service\Credential\InjectableSecretRead::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Service\Credential\InjectableSecretWrites::class)]
 class CredentialBrokerGuardEdgesTest extends TestCase {
 	/** @var array<int, string> Every warning the broker logged. */
 	private array $warnings = [];
@@ -186,6 +208,14 @@ class CredentialBrokerGuardEdgesTest extends TestCase {
 		);
 	}
 
+	public function testFieldsOfAnInjectOnlyCredentialWithNoFieldsStoredAreRefused(): void {
+		$this->assertInjectOnlyFieldsDenied(read: []);
+	}
+
+	public function testFieldsOfAnInjectOnlyCredentialTheStoreCannotReadAreRefused(): void {
+		$this->assertInjectOnlyFieldsDenied(read: null);
+	}
+
 	public function testAnOrganisationCredentialWithoutAnOrganisationIsRefused(): void {
 		$broker = $this->broker(provider: $this->secretProvider(), credData: ['scope' => 'organisation']);
 
@@ -252,6 +282,24 @@ class CredentialBrokerGuardEdgesTest extends TestCase {
 		$broker->mintCredential(
 			mint: new CredentialMint(name: 'Vaulted', provider: 'api', owner: 'alice', metadata: ['custody' => 'outside', 'vaultRef' => 'kv/api#token']),
 			options: new CredentialMintOptions(secret: '')
+		);
+	}
+
+	/**
+	 * An inject-only credential whose field store reads `$read` is refused, naming that nothing is stored.
+	 *
+	 * @param array<string, mixed>|null $read What the store's getFields() answers.
+	 *
+	 * @return void
+	 */
+	private function assertInjectOnlyFieldsDenied(?array $read): void {
+		$store = $this->createMockForIntersectionOfInterfaces([CredentialStore::class, CredentialFieldReader::class]);
+		$store->method('getFields')->willReturn($read);
+		$broker = $this->broker(provider: ($this->secretProvider() + ['inject_only' => true]), store: $store);
+
+		$this->assertDenied(
+			fn () => $broker->resolveInjectableFields(new InjectableSecretRequest(credentialId: 'cred-1', appId: 'dossiq')),
+			'no secret stored for inject-only credential'
 		);
 	}
 
@@ -380,10 +428,10 @@ class CredentialBrokerGuardEdgesTest extends TestCase {
 				userSession: $session,
 				organisationService: $this->organisations,
 				groupManager: $groups,
-				userManager: null
+				userManager: null,
+				objectGrants: $grants
 			),
-			outbound: new CredentialOutbound(clientService: $clientService, logger: $logger, tokens: new CredentialTokenSources(oauth2: new OAuth2TokenExchanges(clientCredentials: $exchange))),
-			objectGrants: $grants
+			outbound: new CredentialOutbound(clientService: $clientService, logger: $logger, tokens: new CredentialTokenSources(oauth2: new OAuth2TokenExchanges(clientCredentials: $exchange)))
 		);
 	}
 }

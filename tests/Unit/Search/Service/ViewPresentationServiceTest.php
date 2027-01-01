@@ -124,7 +124,7 @@ class ViewPresentationServiceTest extends TestCase {
 			['viewType' => 'kanban', 'kanban' => ['groupByField' => 'citizenServiceNumber']],
 			['registers' => [1], 'schemas' => [2]]
 		);
-		$propertyRbac = $this->createMock(PropertyRbacHandler::class);
+		$propertyRbac = \OCA\OpenRegister\Tests\Support\PropertyRbacMocks::answeringVisibility($this->createMock(\OCA\OpenRegister\Service\PropertyRbacHandler::class));
 		$propertyRbac->method('canReadProperty')->willReturn(true);
 		$service = new ViewPresentationService(
 			catalog: $this->catalog(schemas: $this->schemaMapper),
@@ -456,7 +456,7 @@ class ViewPresentationServiceTest extends TestCase {
 	 * @return void
 	 */
 	public function testBuildingTheServiceDoesNotResolveTheObjectService(): void {
-		$container = $this->createMock(originalClassName: \Psr\Container\ContainerInterface::class);
+		$container = $this->createMock(type: \Psr\Container\ContainerInterface::class);
 		$container->expects($this->never())->method('get');
 
 		$service = new ViewPresentationService(

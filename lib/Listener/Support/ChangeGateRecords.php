@@ -28,7 +28,7 @@ use OCA\OpenRegister\Kernel\Contracts\Core\ObjectDraftsInterface;
 /**
  * The schema lookup and the pending-change store a change gate reads and writes.
  *
- * @spec openspec/changes/records-change-held-for-approval/specs/approval-workflow/spec.md#requirement-an-approval-chain-can-hold-a-change-until-it-is-approved
+ * @spec openspec/specs/approval-workflow/spec.md#requirement-an-approval-chain-can-hold-a-change-until-it-is-approved
  */
 final readonly class ChangeGateRecords {
 	/**
@@ -37,7 +37,7 @@ final readonly class ChangeGateRecords {
 	 * @param SchemaMapperInterface $schemas Resolves the written object's schema.
 	 * @param ObjectDraftsInterface $drafts  Stores, finds, merges and discards the pending changes (draft versions).
 	 *
-	 * @spec openspec/changes/records-change-held-for-approval/specs/approval-workflow/spec.md#requirement-an-approval-chain-can-hold-a-change-until-it-is-approved
+	 * @spec openspec/specs/approval-workflow/spec.md#requirement-an-approval-chain-can-hold-a-change-until-it-is-approved
 	 */
 	public function __construct(
 		public SchemaMapperInterface $schemas,

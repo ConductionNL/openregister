@@ -6,7 +6,7 @@
  * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
  * SPDX-License-Identifier: EUPL-1.2
  *
- * @spec openspec/changes/archive/2026-12-05-history-schema-and-settings-edits-audited/design.md
+ * @spec openspec/specs/audit-trail-immutable/spec.md
  */
 
 declare(strict_types=1);
@@ -59,12 +59,18 @@ use Psr\Log\LoggerInterface;
 #[UsesClass(\OCA\OpenRegister\Event\OrganisationUpdatedEvent::class)]
 #[UsesClass(\OCA\OpenRegister\Search\Db\View::class)]
 #[UsesClass(\OCA\OpenRegister\Db\Schema\PropertySourceConfigShape::class)]
-#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Event\OrganisationCreatedEvent::class)]
-#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Event\OrganisationDeletedEvent::class)]
-#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Event\RegisterCreatedEvent::class)]
-#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Event\RegisterDeletedEvent::class)]
-#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Event\SchemaCreatedEvent::class)]
-#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Event\SchemaDeletedEvent::class)]
+#[UsesClass(\OCA\OpenRegister\Event\OrganisationCreatedEvent::class)]
+#[UsesClass(\OCA\OpenRegister\Event\OrganisationDeletedEvent::class)]
+#[UsesClass(\OCA\OpenRegister\Event\RegisterCreatedEvent::class)]
+#[UsesClass(\OCA\OpenRegister\Event\RegisterDeletedEvent::class)]
+#[UsesClass(\OCA\OpenRegister\Event\SchemaCreatedEvent::class)]
+#[UsesClass(\OCA\OpenRegister\Event\SchemaDeletedEvent::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Db\Organisation\OrganisationJson::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Db\Schema\SchemaJson::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Service\Audit\AuditedEdit::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Service\Audit\AuditedValue::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Service\Audit\EditedValue::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Service\Audit\EntityAuditRows::class)]
 final class EntityEditAuditListenerTest extends TestCase {
 
 	/**
@@ -228,7 +234,7 @@ final class EntityEditAuditListenerTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/archive/2026-12-05-history-schema-and-settings-edits-audited/tasks.md
+	 * @spec openspec/specs/audit-trail-immutable/spec.md
 	 */
 	public function testAnOrganisationRenameWritesOneRow(): void {
 		$this->listener()->handle(new OrganisationUpdatedEvent(self::organisation('Gemeente Noordstad'), self::organisation('Gemeente Noord')));
@@ -247,7 +253,7 @@ final class EntityEditAuditListenerTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/archive/2026-12-05-history-schema-and-settings-edits-audited/tasks.md
+	 * @spec openspec/specs/audit-trail-immutable/spec.md
 	 */
 	public function testAnOrganisationCreatedByRepairNamesItsCause(): void {
 		$listener = $this->listener();

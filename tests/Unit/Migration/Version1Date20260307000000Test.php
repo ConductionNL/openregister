@@ -16,8 +16,6 @@ use PHPUnit\Framework\TestCase;
 /**
  * The consumers table.
  *
- * @covers \OCA\OpenRegister\Migration\Version1Date20260307000000
- *
  * @spec openspec/changes/unit-test-coverage/tasks.md
  */
 class Version1Date20260307000000Test extends TestCase {

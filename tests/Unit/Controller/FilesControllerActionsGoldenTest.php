@@ -27,6 +27,7 @@ use OCA\OpenRegister\Service\File\FileBatchHandler;
 use OCA\OpenRegister\Service\File\FileLockHandler;
 use OCA\OpenRegister\Service\File\FilePreviewHandler;
 use OCA\OpenRegister\Service\File\FileVersioningHandler;
+use OCA\OpenRegister\Service\FileActionHandlersInterface;
 use OCA\OpenRegister\Service\FileService;
 use OCA\OpenRegister\Service\Object\FileWriteGuard;
 use OCA\OpenRegister\Service\ObjectService;
@@ -105,7 +106,6 @@ use OCA\OpenRegister\Service\File\FileRename;
 #[UsesClass(\OCA\OpenRegister\Kernel\Contracts\Value\ObjectSaveOptions::class)]
 #[UsesClass(\OCA\OpenRegister\Kernel\Contracts\Value\SaveActor::class)]
 #[UsesClass(\OCA\OpenRegister\Kernel\Contracts\Value\SavePolicy::class)]
-#[UsesClass(\OCA\OpenRegister\Contract\ObjectFindOptions::class)]
 #[UsesClass(\OCA\OpenRegister\Exception\FileActionRefusedException::class)]
 #[UsesClass(\OCA\OpenRegister\AppInfo\ClassAliasMap::class)]
 #[UsesClass(\OCA\OpenRegister\Exception\NotAuthorizedException::class)]
@@ -456,6 +456,7 @@ class FilesControllerActionsGoldenTest extends TestCase {
 			attachNodeHandler: $this->attachHandler(),
 			fileWriteGuard: $this->writeGuard(),
 			fileRestrictions: $restrictions,
+			handlers: $this->actionHandlers(),
 		));
 	}//end controller()
 
@@ -833,20 +834,6 @@ class FilesControllerActionsGoldenTest extends TestCase {
 	 */
 	private function stubHandlers(FileService $service): void {
 		$service->method('getAuditHandler')->willReturnCallback(fn (): FileAuditHandler => $this->audit(name: 'audit'));
-		$service->method('getVersioningHandler')->willReturnCallback(function (): FileVersioningHandler {
-			$handler = $this->createMock(FileVersioningHandler::class);
-			$handler->method('listVersions')->willReturnCallback(function (File $file): array {
-				$this->note(call: 'listVersions', detail: $file->getId());
-				$this->work(call: 'listVersions');
-				return ['versions' => ['v1']];
-			});
-			$handler->method('restoreVersion')->willReturnCallback(function (File $file, string $versionId): bool {
-				$this->note(call: 'restoreVersion', detail: [$file->getId(), $versionId]);
-				$this->work(call: 'restoreVersion');
-				return true;
-			});
-			return $handler;
-		});
 		$service->method('getLockHandler')->willReturnCallback(function (): FileLockHandler {
 			$handler = $this->createMock(FileLockHandler::class);
 			$handler->method('lockFile')->willReturnCallback(function (int $fileId): array {
@@ -861,7 +848,30 @@ class FilesControllerActionsGoldenTest extends TestCase {
 			});
 			return $handler;
 		});
-		$service->method('getBatchHandler')->willReturnCallback(function (): FileBatchHandler {
+	}//end stubHandlers()
+
+	/**
+	 * The batch, preview and versioning handlers the controller runs its actions on.
+	 *
+	 * @return FileActionHandlersInterface&\PHPUnit\Framework\MockObject\MockObject
+	 */
+	private function actionHandlers(): FileActionHandlersInterface {
+		$handlers = $this->createMock(FileActionHandlersInterface::class);
+		$handlers->method('getVersioningHandler')->willReturnCallback(function (): FileVersioningHandler {
+			$handler = $this->createMock(FileVersioningHandler::class);
+			$handler->method('listVersions')->willReturnCallback(function (File $file): array {
+				$this->note(call: 'listVersions', detail: $file->getId());
+				$this->work(call: 'listVersions');
+				return ['versions' => ['v1']];
+			});
+			$handler->method('restoreVersion')->willReturnCallback(function (File $file, string $versionId): bool {
+				$this->note(call: 'restoreVersion', detail: [$file->getId(), $versionId]);
+				$this->work(call: 'restoreVersion');
+				return true;
+			});
+			return $handler;
+		});
+		$handlers->method('getBatchHandler')->willReturnCallback(function (): FileBatchHandler {
 			$handler = $this->createMock(FileBatchHandler::class);
 			$handler->method('runBatch')->willReturnCallback(function (FileBatchRequest $request, array|string|int $fileIds): array {
 				$this->note(call: 'executeBatch', detail: [$request->object->getUuid(), $request->action, $fileIds, $request->params]);
@@ -870,7 +880,7 @@ class FilesControllerActionsGoldenTest extends TestCase {
 			});
 			return $handler;
 		});
-		$service->method('getPreviewHandler')->willReturnCallback(function (): FilePreviewHandler {
+		$handlers->method('getPreviewHandler')->willReturnCallback(function (): FilePreviewHandler {
 			$handler = $this->createMock(FilePreviewHandler::class);
 			$handler->method('getPreview')->willReturnCallback(function (File $file, mixed $size = null): ISimpleFile {
 				$this->note(call: 'getPreview', detail: [$file->getId(), $size]);
@@ -883,5 +893,6 @@ class FilesControllerActionsGoldenTest extends TestCase {
 			});
 			return $handler;
 		});
-	}//end stubHandlers()
+		return $handlers;
+	}//end actionHandlers()
 }//end class

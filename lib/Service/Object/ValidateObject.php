@@ -191,7 +191,7 @@ class ValidateObject implements ValidateObjectInterface {
 	 *
 	 * @return array<int, array{property: string, attempted: mixed, stored: mixed, message: string}>
 	 *
-	 * @spec openspec/changes/archive/2026-12-05-object-archive-state/specs/object-lifecycle/spec.md
+	 * @spec openspec/specs/object-lifecycle/spec.md
 	 */
 	#[\Override]
 	public function validateImmutableConstraints(WriteConstraintCheck $check, Schema $schema): array {
@@ -230,7 +230,7 @@ class ValidateObject implements ValidateObjectInterface {
 	 *
 	 * @return array The property definitions.
 	 *
-	 * @spec openspec/changes/archive/2026-12-05-object-archive-state/specs/object-lifecycle/spec.md
+	 * @spec openspec/specs/object-lifecycle/spec.md
 	 */
 	private static function declaredProperties(Schema $schema): array {
 		$properties = $schema->getProperties();

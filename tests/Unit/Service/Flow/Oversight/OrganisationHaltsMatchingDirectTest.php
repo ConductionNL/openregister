@@ -60,7 +60,7 @@ final class OrganisationHaltsMatchingDirectTest extends TestCase {
 	 * @return OrganisationHaltService The service.
 	 */
 	private function service(): OrganisationHaltService {
-		$appConfig = $this->createMock(originalClassName: IAppConfig::class);
+		$appConfig = $this->createMock(type: IAppConfig::class);
 		$appConfig->method('getValueString')->willReturnCallback(
 			fn (string $app, string $key, string $default = ''): string => ($this->config[$app . '/' . $key] ?? $default)
 		);
@@ -71,15 +71,15 @@ final class OrganisationHaltsMatchingDirectTest extends TestCase {
 			}
 		);
 
-		$audit = $this->createMock(originalClassName: AuditEntryWriterInterface::class);
+		$audit = $this->createMock(type: AuditEntryWriterInterface::class);
 
-		$user = $this->createMock(originalClassName: IUser::class);
+		$user = $this->createMock(type: IUser::class);
 		$user->method('getUID')->willReturn('ops-admin');
 		$user->method('getDisplayName')->willReturn('Ops Admin');
-		$session = $this->createMock(originalClassName: IUserSession::class);
+		$session = $this->createMock(type: IUserSession::class);
 		$session->method('getUser')->willReturn($user);
 
-		$organisations = $this->createMock(originalClassName: TenancyInterface::class);
+		$organisations = $this->createMock(type: TenancyInterface::class);
 		$organisations->method('organisation')->willReturnCallback(
 			static function (string $uuid): Organisation {
 				$organisation = new Organisation();
@@ -92,7 +92,7 @@ final class OrganisationHaltsMatchingDirectTest extends TestCase {
 			records: new OrganisationHaltRecords(appConfig: $appConfig, audit: $audit),
 			session: $session,
 			organisations: $organisations,
-			logger: $this->createMock(originalClassName: LoggerInterface::class)
+			logger: $this->createMock(type: LoggerInterface::class)
 		);
 	}//end service()
 

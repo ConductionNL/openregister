@@ -57,4 +57,51 @@ final class EmptyValueStripperTest extends TestCase {
 
 		$this->assertSame(['title' => 't'], $stripped);
 	}
+
+	public function testAnEmptyArrayOfAnArrayPropertyStaysAtTheTopLevel(): void {
+		$stripped = (new EmptyValueStripper(keepEmptyArrays: ['rubrieken']))->stripped(
+			data: ['rubrieken' => [], 'notes' => [], 'nested' => ['rubrieken' => [], 'a' => 1]]
+		);
+
+		$this->assertSame(['rubrieken' => [], 'nested' => ['a' => 1]], $stripped);
+	}
+
+	public function testAnEmptyArrayStaysOnlyForAnArrayThatIsEmpty(): void {
+		$stripped = (new EmptyValueStripper(keepEmptyArrays: ['rubrieken']))->stripped(data: ['rubrieken' => null]);
+
+		$this->assertSame([], $stripped);
+	}
+
+	public function testArrayPropertyNamesListsOnlyArrayTypedProperties(): void {
+		$names = (new EmptyValueStripper())->arrayPropertyNames(
+			properties: ['rubrieken' => ['type' => 'array'], 'title' => ['type' => 'string'], 'odd' => 'x']
+		);
+
+		$this->assertSame(['rubrieken'], $names);
+	}
+
+	public function testRowsKeepTheEmptyArraysOfTheirSchemaAtTheirTopLevel(): void {
+		$rows = (new EmptyValueStripper(keepEmptyArrays: ['rubrieken']))->strippedRows(
+			results: [
+				['title' => 't', 'rubrieken' => [], 'notes' => [], 'nested' => ['rubrieken' => []]],
+				['title' => 'u', 'rubrieken' => ['a']],
+			]
+		);
+
+		$this->assertSame([['title' => 't', 'rubrieken' => []], ['title' => 'u', 'rubrieken' => ['a']]], $rows);
+	}
+
+	public function testKeepingArraysOfKeepsOnlyTheArrayTypedProperties(): void {
+		$stripped = (new EmptyValueStripper())->keepingArraysOf(
+			properties: ['rubrieken' => ['type' => 'array'], 'title' => ['type' => 'string']]
+		)->stripped(data: ['rubrieken' => [], 'title' => '', 'notes' => []]);
+
+		$this->assertSame(['rubrieken' => []], $stripped);
+	}
+
+	public function testRowsWithoutASchemaStillLoseEveryEmptyArray(): void {
+		$rows = (new EmptyValueStripper())->strippedRows(results: [['title' => 't', 'rubrieken' => []], 'plain']);
+
+		$this->assertSame([['title' => 't'], 'plain'], $rows);
+	}
 }

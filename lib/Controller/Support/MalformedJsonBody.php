@@ -73,8 +73,7 @@ class MalformedJsonBody {
 			return null;
 		}
 
-		$body = $this->raw->read(max: $this->maxBytes);
-		if (trim($body) === '' || strlen($body) >= $this->maxBytes || json_validate($body) === true) {
+		if ($this->isMalformed(body: $this->raw->read(max: $this->maxBytes)) === false) {
 			return null;
 		}
 
@@ -83,6 +82,23 @@ class MalformedJsonBody {
 			statusCode: Http::STATUS_BAD_REQUEST
 		);
 	}//end refusal()
+
+	/**
+	 * Whether a body read up to the limit is JSON that does not decode. An empty
+	 * body and a body that reaches the limit are not judged. A malformed body
+	 * leaves its decode error in json_last_error_msg().
+	 *
+	 * @param string $body The body as read.
+	 *
+	 * @return bool True when the body is malformed.
+	 */
+	private function isMalformed(string $body): bool {
+		if (trim($body) === '' || strlen($body) >= $this->maxBytes) {
+			return false;
+		}
+
+		return json_validate($body) === false;
+	}//end isMalformed()
 
 	/**
 	 * Whether the request is a POST, PUT or PATCH that declares a JSON body.

@@ -87,7 +87,7 @@ function loadLeafScripts() {
  * code arrives). Nextcloud core's own spinner class, so this entry stays free
  * of imports; `aria-busy` tells assistive technology the panel is loading.
  *
- * @spec openspec/changes/archive/2026-07-07-frontend-code-splitting-and-fetch-efficiency/tasks.md
+ * @spec openspec/specs/frontend-store-client-state/spec.md
  * @param {HTMLElement} el The tile element
  * @return {void}
  */
@@ -104,7 +104,7 @@ function showLoading(el) {
  * Take the loading state out of the tile again: the grid has mounted, or the
  * chunk failed.
  *
- * @spec openspec/changes/archive/2026-07-07-frontend-code-splitting-and-fetch-efficiency/tasks.md
+ * @spec openspec/specs/frontend-store-client-state/spec.md
  * @param {HTMLElement} el The tile element
  * @return {void}
  */
@@ -118,7 +118,7 @@ function hideLoading(el) {
 /**
  * Mount the umbrella app into a tile element, once.
  *
- * @spec openspec/changes/archive/2026-07-07-frontend-code-splitting-and-fetch-efficiency/tasks.md
+ * @spec openspec/specs/frontend-store-client-state/spec.md
  * @param {HTMLElement} el The tile element
  * @return {void}
  */
@@ -159,7 +159,7 @@ function mountInto(el) {
  * element, and only when the user's layout holds the tile; until then the
  * panel shows a spinner. Without this registration the tile never mounted.
  *
- * @spec openspec/changes/archive/2026-07-07-frontend-code-splitting-and-fetch-efficiency/tasks.md
+ * @spec openspec/specs/frontend-store-client-state/spec.md
  * @return {boolean} Whether the dashboard API was there
  */
 function registerWithDashboard() {

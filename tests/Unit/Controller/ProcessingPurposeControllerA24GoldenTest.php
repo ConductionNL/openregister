@@ -32,10 +32,9 @@ use OCA\OpenRegister\Tests\Unit\Support\AdminFollowsGroups;
 
 use OCA\OpenRegister\Controller\ProcessingPurposeController;
 use OCA\OpenRegister\Controller\Support\ControllerSession;
-use OCA\OpenRegister\Db\AuditTrailMapper;
 use OCA\OpenRegister\Db\ProcessingPurpose;
 use OCA\OpenRegister\Db\ProcessingPurposeMapper;
-use OCA\OpenRegister\Db\Verwerkingsactiviteit;
+use OCA\OpenRegister\Db\ProcessingActivity;
 use OCA\OpenRegister\Service\Audit\PurposeRegistry;
 use OCP\IGroupManager;
 use OCP\IRequest;
@@ -60,16 +59,8 @@ final class ProcessingPurposeControllerA24GoldenTest extends TestCase {
 	 */
 	private $purposes;
 
-	/**
-	 * The audit trail of the controller under test.
-	 *
-	 * @var AuditTrailMapper&MockObject
-	 */
-	private $audit;
-
 	protected function setUp(): void {
 		$this->purposes = $this->createMock(ProcessingPurposeMapper::class);
-		$this->audit = $this->createMock(AuditTrailMapper::class);
 	}//end setUp()
 
 	private function purpose(int $id = 7, string $code = 'brp'): ProcessingPurpose {
@@ -84,8 +75,8 @@ final class ProcessingPurposeControllerA24GoldenTest extends TestCase {
 		return $purpose;
 	}//end purpose()
 
-	private function activity(): Verwerkingsactiviteit {
-		$activity = new Verwerkingsactiviteit();
+	private function activity(): ProcessingActivity {
+		$activity = new ProcessingActivity();
 		$activity->setUuid('activity-uuid');
 		$activity->setName('Adresonderzoek');
 
@@ -125,7 +116,7 @@ final class ProcessingPurposeControllerA24GoldenTest extends TestCase {
 
 		$registry = $this->createMock(PurposeRegistry::class);
 		$registry->method('boundActivity')->willReturnCallback(
-			function (ProcessingPurpose $purpose): ?Verwerkingsactiviteit {
+			function (ProcessingPurpose $purpose): ?ProcessingActivity {
 				if ($purpose->getActivity() !== 'VA-01') {
 					return null;
 				}
@@ -139,7 +130,6 @@ final class ProcessingPurposeControllerA24GoldenTest extends TestCase {
 			new \OCA\OpenRegister\Controller\Support\ProcessingPurposeControllerServices(
 				$this->purposes,
 				$registry,
-				$this->audit,
 				new ControllerSession($session, $groups, $this->createMock(LoggerInterface::class)),
 			)
 		);
@@ -161,7 +151,7 @@ final class ProcessingPurposeControllerA24GoldenTest extends TestCase {
 	}//end expected()
 
 	public function testAnonymousReadsAreRefusedWith401(): void {
-		foreach (['index', 'show', 'report'] as $action) {
+		foreach (['index', 'show'] as $action) {
 			$controller = $this->controller(null);
 			$response = $controller->{$action}('7');
 			$this->assertSame(401, $response->getStatus(), $action);
@@ -327,36 +317,4 @@ final class ProcessingPurposeControllerA24GoldenTest extends TestCase {
 		$this->assertSame([204, []], [$done->getStatus(), $done->getData()]);
 		$this->assertSame(ProcessingPurpose::STATUS_RETIRED, $purpose->getStatus());
 	}//end testDestroyRetiresAndRefusesUnknownWith404()
-
-	public function testTheReportIsRefusedToANonAdminWith403(): void {
-		$this->audit->expects($this->never())->method('countByPurpose');
-
-		$response = $this->controller('jan')->report();
-
-		$this->assertSame(
-			[403, ['error' => 'The purpose report counts the whole trail and requires the admin group']],
-			[$response->getStatus(), $response->getData()]
-		);
-	}//end testTheReportIsRefusedToANonAdminWith403()
-
-	public function testAnAdminReadsTheReport(): void {
-		$this->audit->expects($this->once())->method('countByPurpose')
-			->with($this->isInstanceOf(\DateTime::class), null)
-			->willReturn(['brp' => 3, 'null' => 2]);
-
-		$response = $this->controller('root', true, ['from' => '2026-01-01', 'to' => 'not a date'])->report();
-
-		$this->assertSame(
-			[200, ['counts' => ['brp' => 3, 'null' => 2], 'total' => 5, 'unattributed' => 2]],
-			[$response->getStatus(), $response->getData()]
-		);
-	}//end testAnAdminReadsTheReport()
-
-	public function testTheReportWithoutUnattributedRowsReportsZero(): void {
-		$this->audit->method('countByPurpose')->willReturn(['brp' => 1]);
-
-		$response = $this->controller('root', true)->report();
-
-		$this->assertSame(['counts' => ['brp' => 1], 'total' => 1, 'unattributed' => 0], $response->getData());
-	}//end testTheReportWithoutUnattributedRowsReportsZero()
 }//end class

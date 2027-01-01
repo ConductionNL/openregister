@@ -30,7 +30,7 @@ use OCA\OpenRegister\Notifications\Service\Notification\TransitionNotice;
  *
  * The constant is a literal equal to TaskNotificationRulesInterface's (pinned by a unit test).
  *
- * @spec openspec/changes/openregister-system-notifications/tasks.md#task-2
+ * @spec openspec/specs/notificatie-engine/spec.md
  */
 interface NotificationRulesInterface {
 
@@ -48,7 +48,7 @@ interface NotificationRulesInterface {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/openregister-system-notifications/tasks.md#task-2
+	 * @spec openspec/specs/notificatie-engine/spec.md
 	 */
 	public function dispatch(ObjectEntity $object, string $trigger, array $context = []): void;
 
@@ -62,7 +62,7 @@ interface NotificationRulesInterface {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/openregister-system-notifications/tasks.md#task-2
+	 * @spec openspec/specs/notificatie-engine/spec.md
 	 */
 	public function dispatchWithSchema(ObjectEntity $object, string $trigger, array $context, Schema $schema): void;
 

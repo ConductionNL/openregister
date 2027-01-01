@@ -128,17 +128,17 @@ final class ReportGroupedColumnsTest extends TestCase {
 	public function testCalculatedColumnsAreListedPerGroupInTheConfiguredOrder(): void {
 		$data = self::section(rows: self::ROWS)->data(section: ['groupBy' => 'query', 'metrics' => self::columns()], filter: []);
 
-		$this->assertSame(['query', 'clicks', 'impressions', 'ctr', 'position', 'pages'], $data['table']['columns']);
-		$this->assertEquals(['a' => [4, 40, 0.1, 6.5, 2.0], 'b' => [0, 5, 0.0, 4.0, 1.0]], self::rows(data: $data));
-		$this->assertSame(2, $data['groupCount']);
+		$this->assertSame(expected: ['query', 'clicks', 'impressions', 'ctr', 'position', 'pages'], actual: $data['table']['columns']);
+		$this->assertEquals(expected: ['a' => [4, 40, 0.1, 6.5, 2.0], 'b' => [0, 5, 0.0, 4.0, 1.0]], actual: self::rows(data: $data));
+		$this->assertSame(expected: 2, actual: $data['groupCount']);
 	}
 
 	public function testGroupsAreOrderedOnColumnsCutAndTheUncutCountReported(): void {
 		$section = ['groupBy' => 'query', 'metrics' => self::columns(), 'orderBy' => [['as' => 'clicks'], ['as' => 'impressions']], 'limit' => 1];
 		$data    = self::section(rows: self::ROWS)->data(section: $section, filter: []);
 
-		$this->assertSame(['a'], array_keys(self::rows(data: $data)));
-		$this->assertSame(2, $data['groupCount']);
+		$this->assertSame(expected: ['a'], actual: array_keys(self::rows(data: $data)));
+		$this->assertSame(expected: 2, actual: $data['groupCount']);
 	}
 
 	public function testATieFallsToTheNextColumnAndThenTheGroupKey(): void {
@@ -150,47 +150,61 @@ final class ReportGroupedColumnsTest extends TestCase {
 		$section = ['groupBy' => 'query', 'metrics' => self::columns(), 'orderBy' => ['clicks', ['as' => 'impressions', 'direction' => 'desc']]];
 		$data    = self::section(rows: $rows)->data(section: $section, filter: []);
 
-		$this->assertSame(['m', 'z', 'k'], array_keys(self::rows(data: $data)));
+		$this->assertSame(expected: ['m', 'z', 'k'], actual: array_keys(self::rows(data: $data)));
+	}
+
+	public function testAnAscendingEntrySortsTheLowestValueFirst(): void {
+		$section = ['groupBy' => 'query', 'metrics' => self::columns(), 'orderBy' => [['as' => 'clicks', 'direction' => 'asc']]];
+		$data    = self::section(rows: self::ROWS)->data(section: $section, filter: []);
+
+		$this->assertSame(expected: ['b', 'a'], actual: array_keys(self::rows(data: $data)));
+	}
+
+	public function testALimitBelowOneIsRefused(): void {
+		$this->expectException(exception: InvalidArgumentException::class);
+		$this->expectExceptionMessage(message: '`limit` MUST be a whole number of 1 or more');
+
+		self::section(rows: [])->assertValid(section: ['groupBy' => 'query', 'metrics' => self::columns(), 'orderBy' => ['clicks'], 'limit' => 0]);
 	}
 
 	public function testOnlyTheObjectsTheCallerMayReadCountInEveryColumn(): void {
 		$readable = array_slice(self::ROWS, 1);
 		$data     = self::section(rows: $readable)->data(section: ['groupBy' => 'query', 'metrics' => self::columns()], filter: []);
 
-		$this->assertEquals(['a' => [1, 30, 0.0333, 8.0, 1.0], 'b' => [0, 5, 0.0, 4.0, 1.0]], self::rows(data: $data));
+		$this->assertEquals(expected: ['a' => [1, 30, 0.0333, 8.0, 1.0], 'b' => [0, 5, 0.0, 4.0, 1.0]], actual: self::rows(data: $data));
 	}
 
 	public function testARatioOverAnEmptyDenominatorReadsZero(): void {
 		$rows = [['query' => 'a', 'clicks' => 0, 'impressions' => 0, 'position' => 3, 'page' => '/x']];
 		$data = self::section(rows: $rows)->data(section: ['groupBy' => 'query', 'metrics' => self::columns()], filter: []);
 
-		$this->assertEquals(['a' => [0, 0, 0.0, 0.0, 1.0]], self::rows(data: $data));
+		$this->assertEquals(expected: ['a' => [0, 0, 0.0, 0.0, 1.0]], actual: self::rows(data: $data));
 	}
 
 	public function testOnlyCalculatedColumnsAreEnoughForATable(): void {
 		$section = ['groupBy' => 'query', 'metrics' => [['expression' => 'SUM(clicks)', 'decimals' => 0, 'as' => 'clicks']]];
 		$data    = self::section(rows: self::ROWS)->data(section: $section, filter: []);
 
-		$this->assertEquals(['a' => [4.0], 'b' => [0.0]], self::rows(data: $data));
-		$this->assertEquals([['key' => 'a', 'value' => 4.0], ['key' => 'b', 'value' => 0.0]], $data['groups']);
+		$this->assertEquals(expected: ['a' => [4.0], 'b' => [0.0]], actual: self::rows(data: $data));
+		$this->assertEquals(expected: [['key' => 'a', 'value' => 4.0], ['key' => 'b', 'value' => 0.0]], actual: $data['groups']);
 	}
 
 	public function testAnOrderingOnAColumnTheSectionDoesNotListIsRefused(): void {
-		$this->expectException(InvalidArgumentException::class);
-		$this->expectExceptionMessage('names the column `bounces`');
+		$this->expectException(exception: InvalidArgumentException::class);
+		$this->expectExceptionMessage(message: 'names the column `bounces`');
 
 		self::section(rows: [])->assertValid(section: ['groupBy' => 'query', 'metrics' => self::columns(), 'orderBy' => ['bounces']]);
 	}
 
 	public function testABadExpressionIsRefusedBeforeAnythingIsRead(): void {
-		$this->expectException(InvalidArgumentException::class);
+		$this->expectException(exception: InvalidArgumentException::class);
 
 		self::section(rows: [])->assertValid(section: ['groupBy' => 'query', 'metrics' => [['expression' => 'SUM(', 'as' => 'x']]]);
 	}
 
 	public function testACalculatedColumnWithoutAnExpressionTextIsRefused(): void {
-		$this->expectException(InvalidArgumentException::class);
-		$this->expectExceptionMessage('MUST have an `expression`');
+		$this->expectException(exception: InvalidArgumentException::class);
+		$this->expectExceptionMessage(message: 'MUST have an `expression`');
 
 		self::section(rows: [])->assertValid(section: ['groupBy' => 'query', 'metrics' => [['expression' => '  ']]]);
 	}

@@ -95,16 +95,7 @@ final class TimerCalendarSwitch {
 		$timer->setCalendarSlug($this->calendarSlug);
 
 		$metadata = ($timer->getMetadata() ?? []);
-		$scope    = ($metadata[WorkingCalendarScope::METADATA_KEY] ?? []);
-		if (is_array($scope) === false) {
-			$scope = [];
-		}
-
-		unset($scope['scope'], $scope['recordType']);
-		if ($this->calendarSlug !== null) {
-			$scope['scope']      = WorkingCalendarScope::SCOPE_RECORD_TYPE;
-			$scope['recordType'] = $this->recordType;
-		}
+		$scope    = $this->switchedScope(stored: ($metadata[WorkingCalendarScope::METADATA_KEY] ?? []));
 
 		unset($metadata[WorkingCalendarScope::METADATA_KEY]);
 		if ($scope !== []) {
@@ -113,4 +104,26 @@ final class TimerCalendarSwitch {
 
 		$timer->setMetadata($metadata);
 	}//end applyTo()
+
+	/**
+	 * The stored calendar scope with the record-type scope set or cleared, other keys kept.
+	 *
+	 * @param mixed $stored The scope as stored in the timer metadata.
+	 *
+	 * @return array<string, mixed> The scope.
+	 */
+	private function switchedScope(mixed $stored): array {
+		$scope = [];
+		if (is_array($stored) === true) {
+			$scope = $stored;
+		}
+
+		unset($scope['scope'], $scope['recordType']);
+		if ($this->calendarSlug !== null) {
+			$scope['scope']      = WorkingCalendarScope::SCOPE_RECORD_TYPE;
+			$scope['recordType'] = $this->recordType;
+		}
+
+		return $scope;
+	}//end switchedScope()
 }//end class

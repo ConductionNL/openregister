@@ -47,6 +47,11 @@ use RuntimeException;
 #[UsesClass(\OCA\OpenRegister\Service\Rbac\ExplicitRevealMasks::class)]
 #[UsesClass(\OCA\OpenRegister\Service\Sharing\AccessLinkReaderFilters::class)]
 #[UsesClass(\OCA\OpenRegister\Service\Sharing\AccessLinkSubject::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\AppInfo\ClassAliasMap::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Db\ObjectEntity\ObjectEntityJson::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Db\ObjectEntity\ObjectSelfOverrides::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Db\ObjectEntity\ObjectTransientFields::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Service\Rbac\ExplicitRevealRules::class)]
 class AccessLinkProjectorTest extends TestCase {
 
 	private SchemaMapper&MockObject $schemas;

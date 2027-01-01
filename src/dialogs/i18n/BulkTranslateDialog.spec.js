@@ -6,7 +6,7 @@
  * task 3.2): the form, the bulk-translate call, and the answer listed as
  * translated, saved as a draft for a missing glossary term, and not translated.
  *
- * @spec openspec/changes/ai-translation-with-a-glossary/tasks.md
+ * @spec openspec/specs/register-i18n/spec.md
  */
 
 // Stub Nextcloud's ESM-only component package so jest can require the .vue

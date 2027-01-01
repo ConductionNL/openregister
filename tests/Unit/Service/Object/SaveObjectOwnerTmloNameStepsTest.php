@@ -40,6 +40,11 @@ use OCA\OpenRegister\Service\Object\SaveObject\LinkedEntityPropertyHandler;
 use OCA\OpenRegister\Service\Object\SaveObject\MetadataHydrationHandler;
 use OCA\OpenRegister\Service\Object\SaveObject\SaveLookups;
 use OCA\OpenRegister\Service\Object\SaveObject\SaveObjectPropertyHandlers;
+use OCA\OpenRegister\Service\Object\SaveObject\SaveObjectHandlers;
+use OCA\OpenRegister\Service\Object\SaveObject\SaveObjectValueHandlers;
+use OCA\OpenRegister\Service\Object\TranslationHandler;
+use OCA\OpenRegister\Kernel\Contracts\Core\DerivedTranslationsInterface;
+use OCA\OpenRegister\Kernel\Contracts\Core\SourceLanguagesInterface;
 use OCA\OpenRegister\Service\TmloService;
 use OCP\IUser;
 use OCP\IUserSession;
@@ -63,6 +68,8 @@ use Stringable;
 #[UsesClass(\OCA\OpenRegister\Service\Object\SaveObject\SaveObjectRecords::class)]
 #[UsesClass(\OCA\OpenRegister\Service\Object\SaveObject\SaveObjectRuntime::class)]
 #[UsesClass(\OCA\OpenRegister\Service\Object\SaveObject\CascadeRun::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Object\SaveObject\SaveObjectHandlers::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Object\SaveObject\SaveObjectValueHandlers::class)]
 final class SaveObjectOwnerTmloNameStepsTest extends TestCase {
 
 	/**
@@ -114,8 +121,8 @@ final class SaveObjectOwnerTmloNameStepsTest extends TestCase {
 		$tmlo->method('validateStatusTransition')->willReturnCallback(fn (array $t, string $old): array => $this->track('validateStatusTransition', [$t, $old], $config['transitionErrors']));
 		$tmlo->method('populateDefaults')->willReturnCallback(fn (ObjectEntity $o): ObjectEntity => $this->track('populateDefaults', $o->getUuid(), $o));
 		$reflection->getProperty('records')->setValue($handler, new SaveObjectRecords(
-			auditTrailMapper: $this->createMock(originalClassName: \OCA\OpenRegister\Db\AuditTrailMapperInterface::class),
-			settingsService: $this->createMock(originalClassName: \OCA\OpenRegister\Service\SettingsServiceInterface::class),
+			auditTrailMapper: $this->createMock(type: \OCA\OpenRegister\Db\AuditTrailMapperInterface::class),
+			settingsService: $this->createMock(type: \OCA\OpenRegister\Kernel\Contracts\Core\SettingsServiceInterface::class),
 			tmloService: $tmlo
 		));
 
@@ -135,13 +142,20 @@ final class SaveObjectOwnerTmloNameStepsTest extends TestCase {
 			$hydration->method('hydrateObjectMetadata')->willThrowException(new Exception('no name field'));
 		}
 
-		$reflection->getProperty('properties')->setValue(
+		$reflection->getProperty('handlers')->setValue(
 			$handler,
-			new SaveObjectPropertyHandlers(
+			new SaveObjectHandlers(
+				properties: new SaveObjectPropertyHandlers(
 				metaHydrationHandler: $hydration,
-				filePropertyHandler: $this->createMock(originalClassName: FilePropertyHandler::class),
-				linkedEntityHandler: $this->createMock(originalClassName: LinkedEntityPropertyHandler::class),
-				computedFieldHandler: $this->createMock(originalClassName: ComputedFieldHandler::class)
+				filePropertyHandler: $this->createMock(type: FilePropertyHandler::class),
+				linkedEntityHandler: $this->createMock(type: LinkedEntityPropertyHandler::class),
+				computedFieldHandler: $this->createMock(type: ComputedFieldHandler::class)
+				),
+				values: new SaveObjectValueHandlers(
+					translationHandler: $this->createMock(type: TranslationHandler::class),
+					sourceLanguages: $this->createMock(type: SourceLanguagesInterface::class),
+					translationStatus: $this->createMock(type: DerivedTranslationsInterface::class)
+				)
 			)
 		);
 		$cache = $this->createMock(CacheHandler::class);

@@ -22,7 +22,7 @@
  *
  * @link https://OpenRegister.app
  *
- * @spec openspec/changes/archive/2026-10-05-flow-agent-action/tasks.md#task-1-1
+ * @spec openspec/specs/flow-actions/spec.md
  */
 
 declare(strict_types=1);
@@ -43,7 +43,7 @@ use Symfony\Component\Uid\Uuid;
  * `mode` is `"async"` only in v1 — a consumer MUST treat any other mode as
  * unsupported and skip the run rather than execute it inline.
  *
- * @spec openspec/changes/archive/2026-10-05-flow-agent-action/tasks.md#task-1-1
+ * @spec openspec/specs/flow-actions/spec.md
  */
 class AgentRunRequestedEvent extends Event {
 
@@ -113,7 +113,7 @@ class AgentRunRequestedEvent extends Event {
 	 *
 	 * @SuppressWarnings(PHPMD.StaticAccess) ReleasedArguments::read() is the named constructor of the released values.
 	 *
-	 * @spec openspec/changes/archive/2026-10-05-flow-agent-action/tasks.md#task-1-1
+	 * @spec openspec/specs/flow-actions/spec.md
 	 */
 	public function __construct(
 		ObjectRef|string|null $subject = null,
@@ -220,7 +220,7 @@ class AgentRunRequestedEvent extends Event {
 	 *
 	 * @return string
 	 *
-	 * @spec openspec/changes/archive/2026-10-05-flow-agent-action/tasks.md#task-1-1
+	 * @spec openspec/specs/flow-actions/spec.md
 	 */
 	public function getSubjectUuid(): string {
 		return $this->subject->id;
@@ -231,7 +231,7 @@ class AgentRunRequestedEvent extends Event {
 	 *
 	 * @return string
 	 *
-	 * @spec openspec/changes/archive/2026-10-05-flow-agent-action/tasks.md#task-1-1
+	 * @spec openspec/specs/flow-actions/spec.md
 	 */
 	public function getSubjectRegister(): string {
 		return (string)$this->subject->register;
@@ -242,7 +242,7 @@ class AgentRunRequestedEvent extends Event {
 	 *
 	 * @return string
 	 *
-	 * @spec openspec/changes/archive/2026-10-05-flow-agent-action/tasks.md#task-1-1
+	 * @spec openspec/specs/flow-actions/spec.md
 	 */
 	public function getSubjectSchema(): string {
 		return (string)$this->subject->schema;
@@ -253,7 +253,7 @@ class AgentRunRequestedEvent extends Event {
 	 *
 	 * @return string
 	 *
-	 * @spec openspec/changes/archive/2026-10-05-flow-agent-action/tasks.md#task-1-1
+	 * @spec openspec/specs/flow-actions/spec.md
 	 */
 	public function getAgent(): string {
 		return $this->instruction->agent;
@@ -264,7 +264,7 @@ class AgentRunRequestedEvent extends Event {
 	 *
 	 * @return string|null
 	 *
-	 * @spec openspec/changes/archive/2026-10-05-flow-agent-action/tasks.md#task-1-1
+	 * @spec openspec/specs/flow-actions/spec.md
 	 */
 	public function getSkill(): ?string {
 		return $this->instruction->skill;
@@ -275,7 +275,7 @@ class AgentRunRequestedEvent extends Event {
 	 *
 	 * @return string
 	 *
-	 * @spec openspec/changes/archive/2026-10-05-flow-agent-action/tasks.md#task-1-1
+	 * @spec openspec/specs/flow-actions/spec.md
 	 */
 	public function getPrompt(): string {
 		return $this->instruction->prompt;
@@ -286,7 +286,7 @@ class AgentRunRequestedEvent extends Event {
 	 *
 	 * @return string
 	 *
-	 * @spec openspec/changes/archive/2026-10-05-flow-agent-action/tasks.md#task-1-1
+	 * @spec openspec/specs/flow-actions/spec.md
 	 */
 	public function getResultField(): string {
 		return $this->instruction->resultField;
@@ -297,7 +297,7 @@ class AgentRunRequestedEvent extends Event {
 	 *
 	 * @return bool
 	 *
-	 * @spec openspec/changes/archive/2026-10-05-flow-agent-action/tasks.md#task-1-1
+	 * @spec openspec/specs/flow-actions/spec.md
 	 */
 	public function isRequiresApproval(): bool {
 		return $this->dispatch->requiresApproval;
@@ -308,7 +308,7 @@ class AgentRunRequestedEvent extends Event {
 	 *
 	 * @return string
 	 *
-	 * @spec openspec/changes/archive/2026-10-05-flow-agent-action/tasks.md#task-1-1
+	 * @spec openspec/specs/flow-actions/spec.md
 	 */
 	public function getMode(): string {
 		return $this->dispatch->mode;
@@ -319,7 +319,7 @@ class AgentRunRequestedEvent extends Event {
 	 *
 	 * @return string
 	 *
-	 * @spec openspec/changes/archive/2026-10-05-flow-agent-action/tasks.md#task-1-1
+	 * @spec openspec/specs/flow-actions/spec.md
 	 */
 	public function getFlowName(): string {
 		return $this->dispatch->flowName;
@@ -330,7 +330,7 @@ class AgentRunRequestedEvent extends Event {
 	 *
 	 * @return string
 	 *
-	 * @spec openspec/changes/archive/2026-10-05-flow-agent-action/tasks.md#task-1-1
+	 * @spec openspec/specs/flow-actions/spec.md
 	 */
 	public function getCorrelationId(): string {
 		return $this->correlationId;
@@ -345,7 +345,7 @@ class AgentRunRequestedEvent extends Event {
 	 *
 	 * @return array<string, mixed>
 	 *
-	 * @spec openspec/changes/archive/2026-10-05-flow-agent-action/tasks.md#task-1-1
+	 * @spec openspec/specs/flow-actions/spec.md
 	 */
 	public function getPayload(): array {
 		return [

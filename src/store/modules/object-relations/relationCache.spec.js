@@ -105,6 +105,11 @@ describe('loadRelations', () => {
 		expect(await loadRelations(s, request())).toEqual({ not: 'a list' })
 	})
 
+	/**
+	 * The Deck or Mail store flags its app as unavailable and serves an empty list.
+	 *
+	 * @spec openspec/specs/frontend-store-client-state/spec.md#scenario-optional-app-absent-yields-an-empty-state
+	 */
 	it('marks the backing app as missing on a 501 and caches an empty list without throwing', async () => {
 		axios.get.mockRejectedValue({ response: { status: 501 } })
 		const s = store()

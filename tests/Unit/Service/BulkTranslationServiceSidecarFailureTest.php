@@ -39,6 +39,7 @@ use Psr\Log\LoggerInterface;
 #[UsesClass(\OCA\OpenRegister\Service\TranslationStores::class)]
 #[UsesClass(\OCA\OpenRegister\Service\Translation\LanguagePair::class)]
 #[UsesClass(\OCA\OpenRegister\Service\Translation\TranslationOutcome::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Db\Schema\SchemaPropertyFlags::class)]
 class BulkTranslationServiceSidecarFailureTest extends TestCase {
 
 	/**

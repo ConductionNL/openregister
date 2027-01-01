@@ -180,10 +180,7 @@ class AccessLinkController extends Controller {
 	 * @param IRequest $request Current request.
 	 * @param AccessLinkControllerServices $services The access link controller services.
 	 */
-	public function __construct(
-		IRequest $request,
-		AccessLinkControllerServices $services,
-	) {
+	public function __construct(IRequest $request, AccessLinkControllerServices $services) {
 		parent::__construct(appName: AppIdentity::APP_ID, request: $request);
 		$this->links = $services->domain->links;
 		$this->reader = $services->domain->reader;
@@ -627,7 +624,7 @@ class AccessLinkController extends Controller {
 	 *
 	 * @return string|null The refusal, or null
 	 *
-	 * @spec openspec/changes/or-form-and-journey-registry/tasks.md#task-6-1
+	 * @spec openspec/specs/form-and-journey-registry/spec.md
 	 */
 	private function journeyRefusal(LinkMintRequest $mintRequest): string|null {
 		$journey = trim((string)$mintRequest->terms->journey);

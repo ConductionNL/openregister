@@ -26,7 +26,7 @@ declare(strict_types=1);
 namespace OCA\OpenRegister\Tests\Unit\Controller\Support;
 
 use OCA\OpenRegister\Controller\Support\ProcessingActivityHydrator;
-use OCA\OpenRegister\Db\Verwerkingsactiviteit;
+use OCA\OpenRegister\Db\ProcessingActivity;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
@@ -35,11 +35,11 @@ use PHPUnit\Framework\TestCase;
  * How a request payload lands on a processing activity.
  */
 #[CoversClass(\OCA\OpenRegister\Controller\Support\ProcessingActivityHydrator::class)]
-#[UsesClass(\OCA\OpenRegister\Db\Verwerkingsactiviteit::class)]
+#[UsesClass(\OCA\OpenRegister\Db\ProcessingActivity::class)]
 #[UsesClass(\OCA\OpenRegister\AppInfo\ClassAliasMap::class)]
 class ProcessingActivityHydratorTest extends TestCase {
 	public function testEveryKnownFieldIsWrittenAndTheSameEntityReturned(): void {
-		$entity = new Verwerkingsactiviteit();
+		$entity = new ProcessingActivity();
 
 		$result = (new ProcessingActivityHydrator())->hydrate($entity, [
 			'code' => 'VA-1',
@@ -64,7 +64,7 @@ class ProcessingActivityHydratorTest extends TestCase {
 	}
 
 	public function testAbsentFieldsAreLeftAlone(): void {
-		$entity = new Verwerkingsactiviteit();
+		$entity = new ProcessingActivity();
 		$entity->setName('Kept');
 		$entity->setRecipients(['kept']);
 
@@ -77,7 +77,7 @@ class ProcessingActivityHydratorTest extends TestCase {
 	}
 
 	public function testScalarsAreWrittenAsTextAndNullClears(): void {
-		$entity = new Verwerkingsactiviteit();
+		$entity = new ProcessingActivity();
 		$entity->setDescription('old');
 
 		(new ProcessingActivityHydrator())->hydrate($entity, ['code' => 42, 'retentionPeriod' => 7, 'description' => null]);
@@ -88,7 +88,7 @@ class ProcessingActivityHydratorTest extends TestCase {
 	}
 
 	public function testANonArrayForAListFieldClearsIt(): void {
-		$entity = new Verwerkingsactiviteit();
+		$entity = new ProcessingActivity();
 		$entity->setPersonalDataCategories(['bsn']);
 		$entity->setDpoContactDetails(['email' => 'dpo@x']);
 
@@ -99,7 +99,7 @@ class ProcessingActivityHydratorTest extends TestCase {
 	}
 
 	public function testTheArt9AndLegitimateInterestFieldsAreWritten(): void {
-		$entity = new Verwerkingsactiviteit();
+		$entity = new ProcessingActivity();
 		(new ProcessingActivityHydrator())->hydrate($entity, [
 			'specialCategories' => 'true',
 			'specialCategoriesBasis' => 'Art 9(2)(h)',
@@ -112,6 +112,6 @@ class ProcessingActivityHydratorTest extends TestCase {
 
 		(new ProcessingActivityHydrator())->hydrate($entity, ['specialCategories' => 'no']);
 		$this->assertFalse($entity->getSpecialCategories());
-		$this->assertFalse((new Verwerkingsactiviteit())->getSpecialCategories(), 'a new activity processes no special categories');
+		$this->assertFalse((new ProcessingActivity())->getSpecialCategories(), 'a new activity processes no special categories');
 	}
 }

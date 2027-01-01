@@ -5,7 +5,7 @@
  * The records tree helpers: the parent property, one level per request, the
  * nodes a page becomes, and putting a loaded branch in place.
  *
- * @spec openspec/changes/records-tree-view/specs/saved-search-views/spec.md#requirement-a-saved-view-can-present-hierarchical-records-as-a-tree
+ * @spec openspec/specs/saved-search-views/spec.md#requirement-a-saved-view-can-present-hierarchical-records-as-a-tree
  */
 
 import {

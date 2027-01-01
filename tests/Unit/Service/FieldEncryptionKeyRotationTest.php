@@ -49,7 +49,7 @@ final class FieldEncryptionKeyRotationTest extends TestCase {
 	 * @return ICrypto
 	 */
 	public static function crypto(TestCase $test): ICrypto {
-		$crypto = $test->getMockBuilder(ICrypto::class)->getMock();
+		$crypto = (new \PHPUnit\Framework\MockObject\MockBuilder($test, ICrypto::class))->getMock();
 		$crypto->method('encrypt')->willReturnCallback(static fn (string $plain, string $password = ''): string => base64_encode($password . '|' . $plain));
 		$crypto->method('decrypt')->willReturnCallback(
 			static function (string $cipher, string $password = ''): string {

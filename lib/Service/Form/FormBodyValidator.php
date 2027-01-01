@@ -42,7 +42,7 @@ use stdClass;
  * `if`/`anyOf`/`oneOf`; those carry no rule of their own and are not
  * repeated here (SUMMARY_MESSAGES).
  *
- * @spec openspec/changes/or-form-and-journey-registry/specs/form-and-journey-registry/spec.md#requirement-a-form-body-must-validate-through-the-canonical-manifest-validator
+ * @spec openspec/specs/form-and-journey-registry/spec.md#requirement-a-form-body-must-validate-through-the-canonical-manifest-validator
  */
 final class FormBodyValidator {
 
@@ -137,7 +137,7 @@ final class FormBodyValidator {
 	 *
 	 * @throws RuntimeException When the vendored schema is missing or unreadable.
 	 *
-	 * @spec openspec/changes/or-form-and-journey-registry/specs/form-and-journey-registry/spec.md#requirement-a-form-body-must-validate-through-the-canonical-manifest-validator
+	 * @spec openspec/specs/form-and-journey-registry/spec.md#requirement-a-form-body-must-validate-through-the-canonical-manifest-validator
 	 */
 	public function validate(array|stdClass $config): array {
 		$validator = $this->validator();
@@ -185,7 +185,7 @@ final class FormBodyValidator {
 	 *
 	 * @return stdClass The manifest, as decoded JSON.
 	 *
-	 * @spec openspec/changes/or-form-and-journey-registry/specs/form-and-journey-registry/spec.md#requirement-a-form-body-must-validate-through-the-canonical-manifest-validator
+	 * @spec openspec/specs/form-and-journey-registry/spec.md#requirement-a-form-body-must-validate-through-the-canonical-manifest-validator
 	 */
 	public static function manifestFor(array|stdClass $config, string $schemaId): stdClass {
 		$shell    = ['$schema' => $schemaId] + self::MANIFEST_SHELL + ['pages' => [self::FORM_PAGE + ['config' => $config]]];

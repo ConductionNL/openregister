@@ -28,6 +28,20 @@ use RuntimeException;
 
 #[CoversClass(IntegrationsBootstrap::class)]
 #[UsesClass(IntegrationRegistrar::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Controller\IntegrationControllersRegistrar::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Controller\IntegrationControllersWiring::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Kernel\Compat\DirectServiceAliases::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Service\CalendarEvent\CalendarLinkListenerRegistrar::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Service\Integration\BuiltinIntegrationServices::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Service\Integration\IntegrationBoot::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Service\Integration\IntegrationFlowLinkFactory::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Service\Integration\IntegrationListenerWiring::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Service\Integration\IntegrationMailSeams::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Service\Integration\IntegrationOutboundClientFactory::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Service\Integration\IntegrationRegistryFactories::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Service\Integration\IntegrationSeamFactories::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Service\Integration\IntegrationWiring::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Service\Integration\IntegrationsCapabilityFactory::class)]
 final class IntegrationsBootstrapTest extends TestCase {
 
 	/**
@@ -53,7 +67,7 @@ final class IntegrationsBootstrapTest extends TestCase {
 	 * @return void
 	 */
 	public function testBootAsksForTheIntegrationRegistry(): void {
-		$server = $this->createMock(originalClassName: ContainerInterface::class);
+		$server = $this->createMock(type: ContainerInterface::class);
 		$server->expects($this->once())->method('get')
 			->with(IntegrationRegistry::class)
 			->willThrowException(new RuntimeException(message: 'no registry'));
@@ -67,18 +81,18 @@ final class IntegrationsBootstrapTest extends TestCase {
 	 * @return void
 	 */
 	public function testBootLeafRegistryInstallsTheLeafLoader(): void {
-		$leaves = $this->createMock(originalClassName: LeafRegistry::class);
+		$leaves = $this->createMock(type: LeafRegistry::class);
 		$leaves->expects($this->once())->method('getDescriptors')->willReturn([]);
 
 		$loader   = null;
-		$registry = $this->createMock(originalClassName: IntegrationRegistry::class);
+		$registry = $this->createMock(type: IntegrationRegistry::class);
 		$registry->expects($this->once())->method('setLeafLoader')->willReturnCallback(
 			function (callable $installed) use (&$loader): void {
 				$loader = $installed;
 			}
 		);
 
-		$server = $this->createMock(originalClassName: ContainerInterface::class);
+		$server = $this->createMock(type: ContainerInterface::class);
 		$server->method('get')->willReturnMap(
 			[
 				[IntegrationRegistry::class, $registry],
@@ -97,8 +111,8 @@ final class IntegrationsBootstrapTest extends TestCase {
 	 * @return void
 	 */
 	public function testBootObjectSourcesAddsTheExternalRegisterProvider(): void {
-		$provider = $this->createMock(originalClassName: ObjectSourceProvider::class);
-		$registry = $this->createMock(originalClassName: ObjectSourceProvidersInterface::class);
+		$provider = $this->createMock(type: ObjectSourceProvider::class);
+		$registry = $this->createMock(type: ObjectSourceProvidersInterface::class);
 		$registry->expects($this->once())->method('addProvider')->with($provider)->willReturn(true);
 		$registry->expects($this->once())->method('addLoader')->willReturnCallback(
 			static function (callable $loader) use ($registry): void {
@@ -106,7 +120,7 @@ final class IntegrationsBootstrapTest extends TestCase {
 			}
 		);
 
-		$server = $this->createMock(originalClassName: ContainerInterface::class);
+		$server = $this->createMock(type: ContainerInterface::class);
 		$server->method('get')->willReturnMap(
 			[
 				[ObjectSourceProvidersInterface::class, $registry],
@@ -123,10 +137,10 @@ final class IntegrationsBootstrapTest extends TestCase {
 	 * @return void
 	 */
 	public function testBootFederationAddsTheOcmProvider(): void {
-		$manager = $this->createMock(originalClassName: ICloudFederationProviderManager::class);
+		$manager = $this->createMock(type: ICloudFederationProviderManager::class);
 		$manager->expects($this->once())->method('addCloudFederationProvider')
 			->with('openregister', 'OpenRegister', $this->isInstanceOf(className: \Closure::class));
-		$server = $this->createMock(originalClassName: ContainerInterface::class);
+		$server = $this->createMock(type: ContainerInterface::class);
 		$server->method('get')->with(ICloudFederationProviderManager::class)->willReturn($manager);
 
 		IntegrationsBootstrap::bootFederation(server: $server);

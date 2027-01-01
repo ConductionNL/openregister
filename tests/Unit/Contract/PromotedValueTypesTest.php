@@ -118,8 +118,31 @@ class PromotedValueTypesTest extends TestCase {
 		$old = self::oldName(type: $type);
 		$new = self::newName(type: $type);
 
-		$this->assertSame(get_object_vars(new $new(...$args)), get_object_vars(new $old(...$args)));
+		$this->assertSame(
+			self::varsWithoutReusedRow(object: new $new(...$args)),
+			self::varsWithoutReusedRow(object: new $old(...$args))
+		);
 	}//end testBothNamesBuildEqualValues()
+
+	/**
+	 * The properties of a value, leaving out the reused row the promoted save options carry.
+	 *
+	 * The promoted ObjectSaveOptions adds the optional `row` (the row the caller already read)
+	 * that the published contract leaves out; it is null unless a caller sets it, so every other
+	 * property still has to match.
+	 *
+	 * @param object $object The value to read.
+	 *
+	 * @return array<string, mixed>
+	 */
+	private static function varsWithoutReusedRow(object $object): array {
+		$vars = get_object_vars($object);
+		if ($object instanceof Value\ObjectSaveOptions) {
+			unset($vars['row']);
+		}
+
+		return $vars;
+	}//end varsWithoutReusedRow()
 
 	/**
 	 * The old name adds nothing: it is final, extends the published class and declares no member of its own.
@@ -165,7 +188,8 @@ class PromotedValueTypesTest extends TestCase {
 		$this->assertSame(get_object_vars(new Contract\SaveActor()), get_object_vars(new Value\SaveActor()));
 		$this->assertSame(get_object_vars(new Contract\ObjectFindTarget()), get_object_vars(new Value\ObjectFindTarget()));
 		$this->assertSame(get_object_vars(new Contract\BulkBatchDefaults()), get_object_vars(new Value\BulkBatchDefaults()));
-		$this->assertEquals(get_object_vars(new Contract\ObjectSaveOptions()), get_object_vars(new Value\ObjectSaveOptions()));
+		$this->assertEquals(self::varsWithoutReusedRow(object: new Contract\ObjectSaveOptions()), self::varsWithoutReusedRow(object: new Value\ObjectSaveOptions()));
+		$this->assertNull((new Value\ObjectSaveOptions())->row);
 		$this->assertEquals(get_object_vars(new Contract\BulkSaveOptions()), get_object_vars(new Value\BulkSaveOptions()));
 		$this->assertEquals(get_object_vars(new Contract\LockRequest(identifier: 'a')), get_object_vars(new Value\LockRequest(identifier: 'a')));
 		$this->assertSame(get_object_vars(new Contract\UnlockRequest(identifier: 'a')), get_object_vars(new Value\UnlockRequest(identifier: 'a')));

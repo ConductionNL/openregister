@@ -58,35 +58,48 @@ final class DocumentColumnRewriter {
 				continue;
 			}
 
-			foreach ($copy['moved'] as $oldId => $newId) {
-				if (($copy['kinds'][$oldId] ?? null) === $column['kind']) {
-					$this->rewriteColumn(column: $column, oldId: $oldId, newId: $newId);
-				}
-			}
+			$this->rewriteColumn(column: $column, moved: self::movedOfKind(copy: $copy, kind: $column['kind']));
 		}
 	}//end rewrite()
 
 	/**
-	 * Replace one old id with its new id in one column.
+	 * The moved ids whose node is of one kind, old id => new id, in the order they were moved.
+	 *
+	 * @param array{moved: array<int, int>, kinds: array<int, string>} $copy What copyRegister() returned.
+	 * @param string                                                   $kind The column kind.
+	 *
+	 * @return array<int, int>
+	 */
+	private static function movedOfKind(array $copy, string $kind): array {
+		return array_filter(
+			$copy['moved'],
+			static fn (int $oldId): bool => ($copy['kinds'][$oldId] ?? null) === $kind,
+			ARRAY_FILTER_USE_KEY
+		);
+	}//end movedOfKind()
+
+	/**
+	 * Replace each old id with its new id in one column.
 	 *
 	 * @param array{table: string, column: string, kind: string, where: array<string, string>} $column The column.
-	 * @param int                                                                            $oldId  The old node id.
-	 * @param int                                                                            $newId  The new node id.
+	 * @param array<int, int>                                                                $moved  Old node id => new node id.
 	 *
 	 * @return void
 	 */
-	private function rewriteColumn(array $column, int $oldId, int $newId): void {
-		$qb = $this->platform->db->getQueryBuilder();
-		[$old, $type] = self::idParameter(kind: $column['kind'], id: $oldId);
-		[$new] = self::idParameter(kind: $column['kind'], id: $newId);
-		$qb->update($column['table'])
-			->set($column['column'], $qb->createNamedParameter($new, $type))
-			->where($qb->expr()->eq($column['column'], $qb->createNamedParameter($old, $type)));
-		foreach ($column['where'] as $field => $value) {
-			$qb->andWhere($qb->expr()->eq($field, $qb->createNamedParameter($value)));
-		}
+	private function rewriteColumn(array $column, array $moved): void {
+		foreach ($moved as $oldId => $newId) {
+			$qb = $this->platform->db->getQueryBuilder();
+			[$old, $type] = self::idParameter(kind: $column['kind'], id: $oldId);
+			[$new] = self::idParameter(kind: $column['kind'], id: $newId);
+			$qb->update($column['table'])
+				->set($column['column'], $qb->createNamedParameter($new, $type))
+				->where($qb->expr()->eq($column['column'], $qb->createNamedParameter($old, $type)));
+			foreach ($column['where'] as $field => $value) {
+				$qb->andWhere($qb->expr()->eq($field, $qb->createNamedParameter($value)));
+			}
 
-		$qb->executeStatement();
+			$qb->executeStatement();
+		}
 	}//end rewriteColumn()
 
 	/**

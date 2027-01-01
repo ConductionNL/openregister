@@ -10,6 +10,7 @@ declare(strict_types=1);
 namespace OCA\OpenRegister\Tests\Unit\Service\Confidentiality;
 
 use DateTimeImmutable;
+use OCA\OpenRegister\Service\Confidentiality\ConfidentialityReader;
 use OCA\OpenRegister\Service\Confidentiality\ConfidentialityRule;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\UsesClass;
@@ -21,6 +22,7 @@ use PHPUnit\Framework\TestCase;
 #[CoversClass(\OCA\OpenRegister\Service\Confidentiality\ConfidentialityRule::class)]
 #[UsesClass(\OCA\OpenRegister\Service\Confidentiality\ConfidentialityAnnotationValidator::class)]
 #[UsesClass(\OCA\OpenRegister\AppInfo\ClassAliasMap::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Confidentiality\ConfidentialityReader::class)]
 final class ConfidentialityRuleTest extends TestCase {
 
 	private const PROPERTIES = [
@@ -36,6 +38,17 @@ final class ConfidentialityRuleTest extends TestCase {
 		'releaseAtProperty' => 'confidentialityReleaseUntil',
 		'clearance' => ['confidential' => 'raadsleden'],
 	];
+
+	/**
+	 * A reader holding these groups, reading at the fixed test moment.
+	 *
+	 * @param array<int, string> $groups The reader's groups.
+	 *
+	 * @return ConfidentialityReader
+	 */
+	private static function reader(array $groups): ConfidentialityReader {
+		return new ConfidentialityReader(groups: $groups, now: self::now());
+	}//end reader()
 
 	/**
 	 * The current moment the tests read against.
@@ -59,18 +72,20 @@ final class ConfidentialityRuleTest extends TestCase {
 
 	public function testReadIsDeniedBelowClearanceAndAllowedWithIt(): void {
 		$besluit = ['confidentialityTier' => 'confidential'];
-		$this->assertFalse(self::rule()->admits($besluit, ['staff'], self::now()), 'pieter, outside raadsleden');
-		$this->assertTrue(self::rule()->admits($besluit, ['staff', 'raadsleden'], self::now()), 'jan, in raadsleden');
-		$this->assertTrue(self::rule()->admits(['confidentialityTier' => 'public'], [], self::now()), 'the first tier needs no group');
+		$this->assertFalse(self::rule()->admits($besluit, self::reader(groups: ['staff'])), 'pieter, outside raadsleden');
+		$this->assertTrue(self::rule()->admits($besluit, self::reader(groups: ['staff', 'raadsleden'])), 'jan, in raadsleden');
+		$this->assertTrue(self::rule()->admits(['confidentialityTier' => 'public'], self::reader(groups: [])), 'the first tier needs no group');
 	}
 
 	public function testAPassedReleaseAdmitsEveryoneAndAFutureOneDoesNot(): void {
 		$released = ['confidentialityTier' => 'confidential', 'confidentialityReleaseUntil' => '2026-01-01T00:00:00+00:00'];
 		$embargoed = ['confidentialityTier' => 'confidential', 'confidentialityReleaseUntil' => '2027-01-01T00:00:00+00:00'];
-		$this->assertTrue(self::rule()->admits($released, [], self::now()));
-		$this->assertFalse(self::rule()->admits($embargoed, [], self::now()));
-		$this->assertFalse(self::rule()->admits(['confidentialityTier' => 'confidential', 'confidentialityReleaseUntil' => 'not a date'], [], self::now()));
-		$this->assertTrue(self::rule()->admits(['confidentialityTier' => 'confidential', 'confidentialityReleaseUntil' => '2026-06-01T12:00:00+00:00'], [], self::now()), 'the release moment itself');
+		$this->assertTrue(self::rule()->admits($released, self::reader(groups: [])));
+		$this->assertFalse(self::rule()->admits($embargoed, self::reader(groups: [])));
+		$undated = ['confidentialityTier' => 'confidential', 'confidentialityReleaseUntil' => 'not a date'];
+		$this->assertFalse(self::rule()->admits($undated, self::reader(groups: [])));
+		$atRelease = ['confidentialityTier' => 'confidential', 'confidentialityReleaseUntil' => '2026-06-01T12:00:00+00:00'];
+		$this->assertTrue(self::rule()->admits($atRelease, self::reader(groups: [])), 'the release moment itself');
 	}
 
 	public function testATierWithoutClearanceInheritsTheNextLessRestrictiveOne(): void {
@@ -82,14 +97,14 @@ final class ConfidentialityRuleTest extends TestCase {
 		$this->assertNull($rule->requiredGroup('internal'));
 		$this->assertSame('raadsleden', $rule->requiredGroup('confidential'));
 		$this->assertSame('raadsleden', $rule->requiredGroup('secret'));
-		$this->assertTrue($rule->admits(['confidentialityTier' => 'internal'], [], self::now()));
-		$this->assertFalse($rule->admits(['confidentialityTier' => 'secret'], ['college'], self::now()));
+		$this->assertTrue($rule->admits(['confidentialityTier' => 'internal'], self::reader(groups: [])));
+		$this->assertFalse($rule->admits(['confidentialityTier' => 'secret'], self::reader(groups: ['college'])));
 	}
 
 	public function testAnUnsetOrUnknownTierCountsAsTheLeastRestrictive(): void {
-		$this->assertTrue(self::rule()->admits([], [], self::now()));
-		$this->assertTrue(self::rule()->admits(['confidentialityTier' => ''], [], self::now()));
-		$this->assertTrue(self::rule()->admits(['confidentialityTier' => 'geheim'], [], self::now()));
+		$this->assertTrue(self::rule()->admits([], self::reader(groups: [])));
+		$this->assertTrue(self::rule()->admits(['confidentialityTier' => ''], self::reader(groups: [])));
+		$this->assertTrue(self::rule()->admits(['confidentialityTier' => 'geheim'], self::reader(groups: [])));
 		$this->assertNull(self::rule()->requiredGroup('geheim'));
 	}
 
@@ -97,9 +112,10 @@ final class ConfidentialityRuleTest extends TestCase {
 		$rule = self::rule(['clearance' => ['secret' => 'college']]);
 		$this->assertTrue($rule->failsClosed());
 		$this->assertSame(['clearance names tier "secret", which is not one of tiers'], $rule->errors());
-		$this->assertFalse($rule->admits(['confidentialityTier' => 'public'], ['college', 'raadsleden'], self::now()), 'a tier is hidden');
-		$this->assertFalse($rule->admits(['confidentialityTier' => 'confidential', 'confidentialityReleaseUntil' => '2020-01-01T00:00:00+00:00'], [], self::now()), 'a release does not open it');
-		$this->assertTrue($rule->admits([], [], self::now()), 'an object without a tier stays readable');
+		$this->assertFalse($rule->admits(['confidentialityTier' => 'public'], self::reader(groups: ['college', 'raadsleden'])), 'a tier is hidden');
+		$released = ['confidentialityTier' => 'confidential', 'confidentialityReleaseUntil' => '2020-01-01T00:00:00+00:00'];
+		$this->assertFalse($rule->admits($released, self::reader(groups: [])), 'a release does not open it');
+		$this->assertTrue($rule->admits([], self::reader(groups: [])), 'an object without a tier stays readable');
 		$this->assertSame(
 			[
 				['group' => 'public', 'match' => ['confidentialityTier' => ['$exists' => false]]],
@@ -112,7 +128,7 @@ final class ConfidentialityRuleTest extends TestCase {
 	public function testABlockWithoutAUsableTierPropertyHidesEverything(): void {
 		$rule = ConfidentialityRule::fromBlock(block: ['tiers' => ['public']], properties: self::PROPERTIES);
 		$this->assertTrue($rule->failsClosed());
-		$this->assertFalse($rule->admits([], ['admin'], self::now()));
+		$this->assertFalse($rule->admits([], self::reader(groups: ['admin'])));
 		$this->assertSame([], $rule->readRules());
 	}
 

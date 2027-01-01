@@ -24,10 +24,8 @@ declare(strict_types=1);
 
 namespace OCA\OpenRegister\Service\Deletion;
 
-use DateTimeImmutable;
 use OCA\OpenRegister\Db\ObjectEntity;
 use OCA\OpenRegister\Kernel\Contracts\AuditRecordInterface;
-use Throwable;
 
 /**
  * Judges one audit row against the object as it is now.
@@ -53,17 +51,25 @@ final class CascadeRestoreClassifier {
 	private readonly CascadeItemFactory $items;
 
 	/**
+	 * Judges when a dependant was deleted and whether its window has closed.
+	 *
+	 * @var CascadeDependantTiming
+	 */
+	private readonly CascadeDependantTiming $timing;
+
+	/**
 	 * Constructor.
 	 *
 	 * @param DeletedObjectAuthorizerInterface $authorizer The caller's rights on each object.
 	 * @param DeletionWindowService            $windows    The recovery window of each dependant.
 	 */
 	public function __construct(
-		private readonly DeletedObjectAuthorizerInterface $authorizer,
-		private readonly DeletionWindowService $windows,
+		DeletedObjectAuthorizerInterface $authorizer,
+		DeletionWindowService $windows,
 	) {
 		$this->verdicts = new CascadeSurvivorVerdicts();
 		$this->items    = new CascadeItemFactory(authorizer: $authorizer);
+		$this->timing   = new CascadeDependantTiming(authorizer: $authorizer, windows: $windows);
 	}//end __construct()
 
 	/**
@@ -124,30 +130,6 @@ final class CascadeRestoreClassifier {
 	}//end classifySurvivor()
 
 	/**
-	 * Whether a dependant's deletion belongs to the root's: within the cascade span before it.
-	 *
-	 * Without a timestamp on either side the row is the only evidence, so it counts.
-	 *
-	 * @param ObjectEntity $object The dependant.
-	 * @param ObjectEntity $root   The deleted root.
-	 *
-	 * @return bool True when it was deleted in the same act.
-	 *
-	 * @spec openspec/specs/deletion-audit-trail/spec.md
-	 */
-	public static function deletedWith(ObjectEntity $object, ObjectEntity $root): bool {
-		$dependantAt = self::deletedAt(object: $object);
-		$rootAt      = self::deletedAt(object: $root);
-		if ($dependantAt === null || $rootAt === null) {
-			return true;
-		}
-
-		$offset = ($rootAt->getTimestamp() - $dependantAt->getTimestamp());
-
-		return $offset >= -1 && $offset <= CascadeRestoreService::CASCADE_SPAN_SECONDS;
-	}//end deletedWith()
-
-	/**
 	 * Classify a dependant the delete soft-deleted.
 	 *
 	 * @param ObjectEntity          $object  The dependant as it is now.
@@ -156,56 +138,36 @@ final class CascadeRestoreClassifier {
 	 * @return CascadeRestoreItem The item.
 	 */
 	private function classifyDependant(ObjectEntity $object, CascadeRestoreContext $context): CascadeRestoreItem {
-		if ($object->isSoftDeleted() === false) {
-			return $this->items->judged(object: $object, class: CascadeRestoreService::CLASS_ALREADY, reason: 'restored or recreated since');
+		$verdict = $this->dependantVerdict(object: $object, context: $context);
+		$item    = $this->items->item(object: $object, verdict: $verdict);
+		if ($verdict->class !== CascadeRestoreService::CLASS_RESTORE) {
+			return $item;
 		}
-
-		if (self::deletedWith(object: $object, root: $context->root) === false) {
-			return $this->items->judged(object: $object, class: CascadeRestoreService::CLASS_ALREADY, reason: 'deleted again later, by another act');
-		}
-
-		if ($this->windowPassed(object: $object, now: $context->now) === true) {
-			return $this->items->judged(object: $object, class: CascadeRestoreService::CLASS_GONE, reason: 'its recovery window has passed');
-		}
-
-		$item = $this->items->judged(object: $object, class: CascadeRestoreService::CLASS_RESTORE, reason: 'deleted with this object');
 
 		return $this->items->writable(item: $item, object: $object);
 	}//end classifyDependant()
 
 	/**
-	 * Whether the dependant's recovery window has closed.
+	 * The verdict on a dependant: already restored, deleted again, past its window, or to restore.
 	 *
-	 * @param ObjectEntity      $object The dependant.
-	 * @param DateTimeImmutable $now    The moment of judgement.
+	 * @param ObjectEntity          $object  The dependant as it is now.
+	 * @param CascadeRestoreContext $context The root and the moment.
 	 *
-	 * @return bool True when it may be destroyed already.
+	 * @return CascadeVerdict The verdict.
 	 */
-	private function windowPassed(ObjectEntity $object, DateTimeImmutable $now): bool {
-		$window = $this->windows->windowOf(
-			query: new DeletionWindowQuery(object: $object, schema: $this->authorizer->resolveSchema(object: $object), now: $now)
-		);
-
-		return $window !== null && $window->destroyableFrom() <= $now;
-	}//end windowPassed()
-
-	/**
-	 * When an object was soft-deleted, from its deletion stamp.
-	 *
-	 * @param ObjectEntity $object The object.
-	 *
-	 * @return DateTimeImmutable|null The moment, or null without a readable stamp.
-	 */
-	private static function deletedAt(ObjectEntity $object): ?DateTimeImmutable {
-		$value = (($object->getDeleted() ?? [])['deletedAt'] ?? null);
-		if (is_string($value) === false || $value === '') {
-			return null;
+	private function dependantVerdict(ObjectEntity $object, CascadeRestoreContext $context): CascadeVerdict {
+		if ($object->isSoftDeleted() === false) {
+			return new CascadeVerdict(class: CascadeRestoreService::CLASS_ALREADY, reason: 'restored or recreated since');
 		}
 
-		try {
-			return new DateTimeImmutable($value);
-		} catch (Throwable $e) {
-			return null;
+		if ($this->timing->deletedWith(object: $object, root: $context->root) === false) {
+			return new CascadeVerdict(class: CascadeRestoreService::CLASS_ALREADY, reason: 'deleted again later, by another act');
 		}
-	}//end deletedAt()
+
+		if ($this->timing->windowPassed(object: $object, now: $context->now) === true) {
+			return new CascadeVerdict(class: CascadeRestoreService::CLASS_GONE, reason: 'its recovery window has passed');
+		}
+
+		return new CascadeVerdict(class: CascadeRestoreService::CLASS_RESTORE, reason: 'deleted with this object');
+	}//end dependantVerdict()
 }//end class

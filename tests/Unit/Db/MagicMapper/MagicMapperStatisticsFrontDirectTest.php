@@ -28,7 +28,7 @@ declare(strict_types=1);
 namespace OCA\OpenRegister\Tests\Unit\Db\MagicMapper;
 
 use OCA\OpenRegister\Db\MagicMapper;
-use OCA\OpenRegister\Db\MagicMapper\MagicRequestMemo;
+use OCA\OpenRegister\Tests\Unit\Db\MagicMapper\Support\MagicMapperFields;
 use OCA\OpenRegister\Db\MagicMapper\MagicStatisticsHandler;
 use OCA\OpenRegister\Db\MagicMapper\StatisticsScope;
 use PHPUnit\Framework\Attributes\CoversClass;
@@ -77,12 +77,7 @@ final class MagicMapperStatisticsFrontDirectTest extends TestCase {
 	 * @return void
 	 */
 	private function set(string $name, mixed $value): void {
-		if (property_exists(MagicRequestMemo::class, $name) === true) {
-			$this->memo()->$name = $value;
-			return;
-		}
-
-		(new ReflectionProperty(MagicMapper::class, $name))->setValue($this->mapper, $value);
+		MagicMapperFields::set($name, $this->mapper, $value);
 	}//end set()
 
 	/**
@@ -93,21 +88,9 @@ final class MagicMapperStatisticsFrontDirectTest extends TestCase {
 	 * @return mixed The value.
 	 */
 	private function get(string $name): mixed {
-		if (property_exists(MagicRequestMemo::class, $name) === true) {
-			return $this->memo()->$name;
-		}
-
-		return (new ReflectionProperty(MagicMapper::class, $name))->getValue($this->mapper);
+		return MagicMapperFields::get($name, $this->mapper);
 	}//end get()
 
-	/**
-	 * The mapper's request-scoped memos.
-	 *
-	 * @return MagicRequestMemo
-	 */
-	private function memo(): MagicRequestMemo {
-		return (new \ReflectionMethod(MagicMapper::class, 'requestMemo'))->invoke($this->mapper);
-	}//end memo()
 
 	/**
 	 * The statistics calls reach the handler with their arguments and return its answer.

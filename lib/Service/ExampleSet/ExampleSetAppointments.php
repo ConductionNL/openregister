@@ -403,7 +403,7 @@ class ExampleSetAppointments extends ExampleSetEngineRows {
 	 *
 	 * @return string
 	 *
-	 * @spec openspec/changes/calendar-link-public-words/specs/calendar-link-public-words/spec.md#requirement-an-example-set-appointment-may-be-public
+	 * @spec openspec/specs/calendar-link-public-words/spec.md#requirement-an-example-set-appointment-may-be-public
 	 */
 	private function publicRefusal(mixed $public): string {
 		if ($public === null) {

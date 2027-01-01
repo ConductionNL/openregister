@@ -17,7 +17,7 @@
  *
  * @link https://OpenRegister.app
  *
- * @spec openspec/changes/integration-polls/tasks.md
+ * @spec openspec/specs/integration-polls/spec.md
  */
 
 declare(strict_types=1);

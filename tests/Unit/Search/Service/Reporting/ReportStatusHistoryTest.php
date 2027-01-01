@@ -28,7 +28,7 @@ use OCA\OpenRegister\Search\Service\Reporting\ReportSectionSource;
 use OCA\OpenRegister\Search\Service\Reporting\ReportSectionSpan;
 use OCA\OpenRegister\Search\Service\Reporting\ReportStatusHistory;
 use OCA\OpenRegister\Service\Object\PermissionHandlerInterface;
-use OCA\OpenRegister\Service\PropertyRbacHandlerInterface;
+use OCA\OpenRegister\Kernel\Contracts\Core\PropertyRbacHandlerInterface;
 use OCA\OpenRegister\Service\Rbac\PropertyReadRules;
 use OCA\OpenRegister\Service\Rbac\SchemaPermissionCheck;
 use PHPUnit\Framework\MockObject\MockObject;

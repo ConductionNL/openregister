@@ -59,8 +59,6 @@ use Psr\Log\LoggerInterface;
 #[UsesClass(\OCA\OpenRegister\Db\AuditTrail\AuditedChange::class)]
 #[UsesClass(\OCA\OpenRegister\Db\Register::class)]
 #[UsesClass(\OCA\OpenRegister\Db\Schema::class)]
-#[UsesClass(\OCA\OpenRegister\Contract\LockRequest::class)]
-#[UsesClass(\OCA\OpenRegister\Contract\LockRunStep::class)]
 #[UsesClass(\OCA\OpenRegister\Db\AuditTrail\AuditedChangeDetails::class)]
 final class LockHandlerUpdatePermissionTest extends TestCase {
 
@@ -168,6 +166,8 @@ final class LockHandlerUpdatePermissionTest extends TestCase {
 	 * A user who may update the object takes the lock.
 	 *
 	 * @return void
+	 *
+	 * @spec openspec/specs/lock-needs-update-permission/spec.md#scenario-a-handler-locks-a-finished-ticket
 	 */
 	public function testAWriterTakesTheLock(): void {
 		$this->permissions->expects($this->once())->method('checkPermission');

@@ -32,7 +32,7 @@ use OCA\OpenRegister\Support\NumericValue;
 /**
  * A request to package a transfer's objects as SIP archive(s).
  *
- * @spec openspec/changes/archival-transfer-hardening/specs/edepot-bagit-output/spec.md
+ * @spec openspec/specs/edepot-bagit-output/spec.md
  */
 final class TransferPackageRequest {
 

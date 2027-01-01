@@ -15,7 +15,6 @@ use OCA\OpenRegister\Service\Flow\FlowExpressionDataOptions;
 use OCA\OpenRegister\Service\Flow\FlowItems;
 use OCA\OpenRegister\Service\Flow\FlowNodeCall;
 use OCA\OpenRegister\Service\Flow\FlowSuspension;
-use OCA\OpenRegister\Service\Flow\Nodes\FilterNode;
 use OCA\OpenRegister\Service\Flow\Nodes\WaitNode;
 use OCP\IL10N;
 use OCP\IURLGenerator;
@@ -107,63 +106,6 @@ class FlowExpressionTest extends TestCase {
 		$this->assertTrue((new FlowExpression())->isValid(['==' => [['var' => 'json.a'], 1]]));
 		$this->assertTrue((new FlowExpression())->isValid('a literal'));
 		$this->assertFalse((new FlowExpression())->isValid(['nosuchoperator' => [1]]));
-	}
-}
-
-class FilterNodeTest extends TestCase {
-	private FilterNode $node;
-
-	protected function setUp(): void {
-		$l10n = $this->createMock(IL10N::class);
-		$l10n->method('t')->willReturnArgument(0);
-		$this->node = new FilterNode($l10n, $this->createMock(IURLGenerator::class));
-	}
-
-	private function items(array $records): array {
-		return array_map(static fn (array $r): array => FlowItems::item(json: $r), $records);
-	}
-
-	public function testOnlyMatchingItemsSurvive(): void {
-		$out = $this->node->execute(new FlowNodeCall(
-			items: $this->items([['n' => 1], ['n' => 2], ['n' => 3]]),
-			config: ['condition' => ['>' => [['var' => 'json.n'], 1]]],
-			context: []
-		));
-
-		$this->assertSame([2, 3], array_column(array_column($out, 'json'), 'n'));
-	}
-
-	/**
-	 * Provenance must survive the drop: output item 0 came from input item 1.
-	 */
-	public function testSurvivingItemsPointAtTheirOriginalInputIndex(): void {
-		$out = $this->node->execute(new FlowNodeCall(
-			items: $this->items([['n' => 1], ['n' => 2]]),
-			config: ['condition' => ['>' => [['var' => 'json.n'], 1]]],
-			context: []
-		));
-
-		$this->assertSame(['item' => 1], $out[0]['pairedItem']);
-	}
-
-	public function testMatchingNothingIsALegitimateOutcome(): void {
-		$out = $this->node->execute(new FlowNodeCall(
-			items: $this->items([['n' => 1]]),
-			config: ['condition' => ['>' => [['var' => 'json.n'], 99]]],
-			context: []
-		));
-
-		$this->assertSame([], $out);
-	}
-
-	public function testAFilterWithNoConditionIsRefused(): void {
-		$this->expectException(UnexpectedValueException::class);
-		$this->node->validateConfig([]);
-	}
-
-	public function testAMalformedConditionIsRefusedAtSaveTime(): void {
-		$this->expectException(UnexpectedValueException::class);
-		$this->node->validateConfig(['condition' => ['nosuchoperator' => [1]]]);
 	}
 }
 

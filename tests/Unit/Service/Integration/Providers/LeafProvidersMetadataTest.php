@@ -23,11 +23,11 @@
  *
  * @link https://conduction.nl
  *
- * @spec openspec/changes/integration-calendar/tasks.md
- * @spec openspec/changes/integration-contacts/tasks.md
- * @spec openspec/changes/integration-deck/tasks.md
- * @spec openspec/changes/integration-email/tasks.md
- * @spec openspec/changes/integration-openproject/tasks.md
+ * @spec openspec/specs/integration-calendar/spec.md
+ * @spec openspec/specs/integration-contacts/spec.md
+ * @spec openspec/specs/integration-deck/spec.md
+ * @spec openspec/specs/integration-email/spec.md
+ * @spec openspec/specs/integration-openproject/spec.md
  */
 
 declare(strict_types=1);
@@ -628,14 +628,7 @@ class LeafProvidersMetadataTest extends TestCase {
 	 * @return void
 	 */
 	#[DataProvider('greenfieldStubProvider')]
-	public function testGreenfieldProviderHidesWhenRequiredAppMissing(
-		string $class,
-		string $id,
-		string $label,
-		string $icon,
-		string $group,
-		string $requiredApp,
-	): void {
+	public function testGreenfieldProviderHidesWhenRequiredAppMissing(string $class, string $id, string $label, string $icon, string $group, string $requiredApp, string $storage): void {
 		$provider = $this->buildGreenfieldProviderMissingApp($class);
 
 		$this->assertFalse($provider->isEnabled());

@@ -36,12 +36,12 @@ final class DiagnosticsServiceTest extends TestCase {
 	 * @return DiagnosticsService The service
 	 */
 	private function service(): DiagnosticsService {
-		$apps = $this->createMock(originalClassName: IAppManager::class);
+		$apps = $this->createMock(type: IAppManager::class);
 		$apps->method('getEnabledApps')->willReturn(['files', 'pipelinq', 'openregister']);
 		$names = ['files' => 'Files', 'pipelinq' => 'Pipelinq', 'openregister' => ['OpenRegister']];
 		$apps->method('getAppInfo')->willReturnCallback(static fn (string $id): array => ['name' => $names[$id]]);
 		$apps->method('getAppVersion')->willReturnCallback(static fn (string $id): string => $id === 'files' ? '2.0.0' : '1.0.0');
-		$config = $this->createMock(originalClassName: IConfig::class);
+		$config = $this->createMock(type: IConfig::class);
 		$config->method('getSystemValueString')->with('version', '')->willReturn('33.0.1.2');
 
 		return new DiagnosticsService(appManager: $apps, config: $config);

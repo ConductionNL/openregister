@@ -46,4 +46,9 @@ final class ClassificationLimitsTest extends TestCase {
 		$this->assertNull($scale->belowFloor('bogus', 'geheim'), 'an unknown request ranks most restrictive');
 		$this->assertNull(ClassificationLimits::fromBlock(ClassificationScaleTest::zgw(), [])->floor());
 	}
+
+	public function testItKeepsTheScaleItPlacesLevelsOn(): void {
+		$scale = ClassificationScaleTest::zgw();
+		$this->assertSame($scale, ClassificationLimits::fromBlock($scale, [])->scale);
+	}
 }

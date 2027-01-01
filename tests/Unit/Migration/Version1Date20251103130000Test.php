@@ -17,8 +17,6 @@ use PHPUnit\Framework\TestCase;
 /**
  * The authorization column on organisations and applications.
  *
- * @covers \OCA\OpenRegister\Migration\Version1Date20251103130000
- *
  * @spec openspec/changes/unit-test-coverage/tasks.md
  */
 class Version1Date20251103130000Test extends TestCase {
