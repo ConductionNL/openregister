@@ -51,6 +51,11 @@ namespace OCA\OpenRegister\Listener {
 	}
 }
 
+namespace OCA\OpenRegister\Service\Aggregation {
+	interface AggregationRunnerInterface extends \OCA\OpenRegister\Kernel\Contracts\Core\AggregationRunnerInterface {
+	}
+}
+
 namespace OCA\OpenRegister\Service\Configuration {
 	interface DescriptorConfigIdsInterface extends \OCA\OpenRegister\Kernel\Contracts\Configuration\DescriptorConfigIdsInterface {
 	}
@@ -108,6 +113,11 @@ namespace OCA\OpenRegister\Service\Notification {
 
 namespace OCA\OpenRegister\Service\ObjectSource {
 	interface TablesCatalogueInterface extends \OCA\OpenRegister\Kernel\Contracts\Core\TablesCatalogueInterface {
+	}
+}
+
+namespace OCA\OpenRegister\Service\ObjectSource {
+	interface TablesSchemaReconcilerInterface extends \OCA\OpenRegister\Kernel\Contracts\Core\TablesSchemaReconcilerInterface {
 	}
 }
 
