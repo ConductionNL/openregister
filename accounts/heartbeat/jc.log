@@ -2576,5 +2576,8 @@ pat-check jc as=juanclaude-conduction expected=juanclaude-conduction pat=present
 - 2027-01-01T12:07:33Z jc-2 run-end 37m reason:other: review queue worked down, time nearly used stories:ConductionNL/openregister#17246,ConductionNL/filinq#3503,ConductionNL/portaliq#6162,ConductionNL/nextcloud-vue#3816
 2027-01-01T11:51:52Z jc-8 note: #23561-#23573 merged; review note on #23570 fixed in follow-up #23578; #23574, #23576, #23577, #23578 await review
 2027-01-01T12:00:36Z jc-6 start pat-check jc as=juanclaude-conduction expected=juanclaude-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL config skill:yes reviewskill:yes
+- 2027-01-01T12:32:03Z jc-6 end ConductionNL/dossiq#11022 two slices (PRs dossiq#11234, #11235); reviewed dossiq#11230, pipelinq#6866, openregister#23580, shillinq#4951 (all approved)
+- 2027-01-01T12:32:03Z jc-6 run-end 34m reason:other: review queue empty and remaining listed scenarios of the slice story are spec drift or browser only; stories:ConductionNL/dossiq#11022
 - 2027-01-01T12:07:56Z jc-7 start pat-check jc as=juanclaude-conduction expected=juanclaude-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL config skill:yes reviewskill:yes
 2027-01-01T12:15:30Z jc-8 start pat-check jc as=juanclaude-conduction expected=juanclaude-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL config skill:yes reviewskill:yes
+- 2027-01-01T12:31:40Z jc-2 start pat-check jc as=juanclaude-conduction expected=juanclaude-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL config skill:yes reviewskill:yes
