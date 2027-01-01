@@ -41,7 +41,6 @@ use PHPUnit\Framework\TestCase;
  */
 #[CoversClass(\OCA\OpenRegister\Service\ProcessingAttribution::class)]
 #[UsesClass(\OCA\OpenRegister\Db\ObjectEntity::class)]
-#[UsesClass(\OCA\OpenRegister\Db\Verwerkingsactiviteit::class)]
 #[UsesClass(\OCA\OpenRegister\Kernel\Contracts\Compliance\ProcessingRead::class)]
 #[UsesClass(\OCA\OpenRegister\Service\ReadCaptureRun::class)]
 class ProcessingAttributionTest extends TestCase {
