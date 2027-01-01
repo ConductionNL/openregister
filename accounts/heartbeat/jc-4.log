@@ -550,3 +550,4 @@ pat-check jc as=juanclaude-conduction expected=juanclaude-conduction pat=present
 2027-01-01T00:47:38Z jc-4 start pat-check jc as=juanclaude-conduction verdict=NO-GRAPHQL config skill:yes reviewskill:yes
 2027-01-01T00:56:21Z jc-4 end ConductionNL/nextcloud-vue#3834 approved; launchpad#5339 review post refused by the safety check, unclaimed
 - 2027-01-01T00:56:21Z jc-4 run-end 25m reason:other: auto mode refused the launchpad#5339 review post (unclaimed); nextcloud-vue#3834 approved; openregister#22815 red is main-wide (jc-7 analysed) stories:nextcloud-vue#3834
+2027-01-01T05:48:08Z jc-4 start pat-check jc as=juanclaude-conduction expected=juanclaude-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL config skill:yes reviewskill:yes
