@@ -2464,3 +2464,5 @@ pat-check rc as=Rubenclaude-conduction expected=Rubenclaude-conduction pat=prese
 2027-01-01T10:03:10Z rc-6 start pat-check rc as=Rubenclaude-conduction pat=present write=WRITE graphql=blocked config skill:yes reviewskill:no
 2027-01-01T10:10:19Z rc-7 start pat-check rc as=Rubenclaude-conduction expected=Rubenclaude-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL config skill:yes reviewskill:yes
 2027-01-01T10:17:19Z rc-8 start pat-check rc as=Rubenclaude-conduction expected=Rubenclaude-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL config skill:yes reviewskill:yes
+2027-01-01T10:57:23Z rc-8 end ConductionNL/pipelinq#6331 reviewed dossiq#11210 dossiq#11209 decidiq#3729 openregister#17296 (approve), buildiq#2969 (changes: split), opened dossiq#11213; five stub slices as pipelinq#6845 #6848 #6849 #6850 #6851 (100 notices); openregister#23535 review post refused and unclaimed
+- 2027-01-01T10:57:23Z rc-8 run-end 41m reason:story-done-next-taken stories:ConductionNL/pipelinq#6331,ConductionNL/dossiq#11213
