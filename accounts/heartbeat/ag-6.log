@@ -315,3 +315,9 @@ pat-check ag as=algorithm-conduction expected=algorithm-conduction pat=present s
 - 2026-12-31T21:06:43Z ag-6 run-end 17m reason:other: no buildable item: review queue only large conflicting PRs, integriq#5873 held by ag-5, openproject repos out of session scope, coverage slices checked were already covered stories:ConductionNL/shillinq#5113
 - 2026-12-31T23:56:50Z ag-6 start pat-check ag as=algorithm-conduction expected=algorithm-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL config skill:yes reviewskill:yes
 2027-01-01T00:57:53Z ag-6 start pat-check ag as=algorithm-conduction expected=algorithm-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL config skill:yes reviewskill:no
+2027-01-01T01:32:09Z ag-6 end ConductionNL/pipelinq#6590 slices: pipelinq#6781 #6782 #6784 (PRs), story released
+2027-01-01T01:32:09Z ag-6 end ConductionNL/dossiq#11013 slices: dossiq#11182 #11183 #11184 #11185 #11186 #11187 (PRs), story released
+2027-01-01T01:32:09Z ag-6 end ConductionNL/shillinq#5113 no PR, task list stale, comment posted, story released
+2027-01-01T01:32:09Z ag-6 reviewed ConductionNL/openregister#22998 (APPROVE) ConductionNL/openregister#23419 (APPROVE)
+- 2027-01-01T01:32:09Z ag-6 run-end 37m reason:other: coverage lists were stale, so each slice needed the report; no further ready work taken in time stories:pipelinq#6590,dossiq#11013,shillinq#5113
+2027-01-01T01:58:01Z ag-6 start pat-check ag as=algorithm-conduction verdict=NO-GRAPHQL config skill:yes reviewskill:no
