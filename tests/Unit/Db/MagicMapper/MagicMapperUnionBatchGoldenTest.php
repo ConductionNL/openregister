@@ -28,6 +28,7 @@ use OCA\OpenRegister\Tests\Unit\Db\MagicMapper\Support\MagicMapperFields;
 use Doctrine\DBAL\Platforms\PostgreSQLPlatform;
 use OCA\OpenRegister\Db\MagicMapper;
 use OCA\OpenRegister\Db\MagicMapper\MagicUnionBatch;
+use OCA\OpenRegister\Db\MagicMapper\MagicUnionBatchMode;
 use OCA\OpenRegister\Db\MagicMapper\MagicMapperIdentity;
 use OCA\OpenRegister\Db\MagicMapper\MagicMapperLookups;
 use OCA\OpenRegister\Db\MagicMapper\MagicMapperRuntime;
@@ -414,7 +415,7 @@ class MagicMapperUnionBatchGoldenTest extends TestCase {
 		$pairs  = [$this->pair(name: 'a'), $this->pair(name: 'b')];
 
 		$method = new \ReflectionMethod(MagicMapper::class, 'runUnionBatch');
-		$rows   = $method->invoke($mapper, new MagicUnionBatch(query: ['_search' => 'zaak', '_limit' => 2, '_offset' => 4], registerSchemaPairs: $pairs, withTotal: true));
+		$rows   = $method->invoke($mapper, new MagicUnionBatch(query: ['_search' => 'zaak', '_limit' => 2, '_offset' => 4], registerSchemaPairs: $pairs, mode: new MagicUnionBatchMode(withTotal: true)));
 
 		$prepared = array_values(array_filter(array_column($this->events, 'prepare')));
 		$this->assertCount(1, $prepared);
@@ -464,10 +465,10 @@ class MagicMapperUnionBatchGoldenTest extends TestCase {
 		$pairs  = [$this->pair(name: 'a'), $this->pair(name: 'b')];
 		$method = new \ReflectionMethod(MagicMapper::class, 'runUnionBatch');
 
-		$this->assertSame([], $method->invoke($mapper, new MagicUnionBatch(query: ['_search' => 'zaak', '_limit' => 20], registerSchemaPairs: $pairs, withTotal: true)));
+		$this->assertSame([], $method->invoke($mapper, new MagicUnionBatch(query: ['_search' => 'zaak', '_limit' => 20], registerSchemaPairs: $pairs, mode: new MagicUnionBatchMode(withTotal: true))));
 		$this->assertSame(0, $this->unionRowTotal(mapper: $mapper));
 
-		$this->assertSame([], $method->invoke($mapper, new MagicUnionBatch(query: ['_search' => 'zaak', '_limit' => 20, '_offset' => 40], registerSchemaPairs: $pairs, withTotal: true)));
+		$this->assertSame([], $method->invoke($mapper, new MagicUnionBatch(query: ['_search' => 'zaak', '_limit' => 20, '_offset' => 40], registerSchemaPairs: $pairs, mode: new MagicUnionBatchMode(withTotal: true))));
 		$this->assertNull($this->unionRowTotal(mapper: $mapper));
 
 		$this->events = [];
