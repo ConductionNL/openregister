@@ -30,13 +30,13 @@ declare(strict_types=1);
 namespace OCA\OpenRegister\Tests\Unit\Service\File;
 
 use OCA\OpenRegister\Service\File\ExecutableContentDetector;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 
-/**
- * @covers \OCA\OpenRegister\Service\File\ExecutableContentDetector
- * @uses \OCA\OpenRegister\AppInfo\ClassAliasMap
- */
+#[CoversClass(\OCA\OpenRegister\Service\File\ExecutableContentDetector::class)]
+#[UsesClass(\OCA\OpenRegister\AppInfo\ClassAliasMap::class)]
 class ExecutableContentDetectorGoldenTest extends TestCase {
 
 	private const FIXTURE = __DIR__ . '/fixtures/executable-content-detector-golden.json';

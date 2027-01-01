@@ -139,7 +139,7 @@ class OwnedWebhookValidator {
 	 * @return array{refusal: array{field: string, message: string}|null, data: array<string, mixed>}
 	 *   The first refusal, or null, and the data with its scope normalised to stored ids.
 	 *
-	 * @spec openspec/changes/webhooks-for-owners/specs/webhook-payload-mapping/spec.md#requirement-an-owned-webhook-is-limited-to-object-events-in-one-scope
+	 * @spec openspec/specs/webhook-payload-mapping/spec.md#requirement-an-owned-webhook-is-limited-to-object-events-in-one-scope
 	 */
 	public function checkUpdate(array $data, string $owner): array {
 		$refusal = $this->fieldsRefusal(data: $data);

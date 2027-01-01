@@ -30,6 +30,8 @@ use PHPUnit\Framework\TestCase;
  */
 #[CoversClass(ImportHandler::class)]
 #[UsesClass(ConfigurationJsonImport::class)]
+#[UsesClass(Configuration::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Service\Configuration\ArrayStructure::class)]
 final class ImportHandlerTypedImportTest extends TestCase {
 
 	/**

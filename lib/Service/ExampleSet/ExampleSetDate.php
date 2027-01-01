@@ -27,7 +27,7 @@ namespace OCA\OpenRegister\Service\ExampleSet;
 /**
  * A date field's filled value and, for an end, the install day it may not lie before.
  *
- * @spec openspec/changes/example-set-access-links-and-grants/specs/example-sets/spec.md#requirement-a-fragment-may-declare-access-links-on-its-objects
+ * @spec openspec/specs/example-sets/spec.md#requirement-a-fragment-may-declare-access-links-on-its-objects
  */
 final class ExampleSetDate {
 
@@ -39,7 +39,7 @@ final class ExampleSetDate {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/example-set-access-links-and-grants/specs/example-sets/spec.md#requirement-a-fragment-may-declare-access-links-on-its-objects
+	 * @spec openspec/specs/example-sets/spec.md#requirement-a-fragment-may-declare-access-links-on-its-objects
 	 */
 	public function __construct(
 		public readonly mixed $value,

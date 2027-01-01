@@ -112,7 +112,7 @@ class ChunkedUploadService {
 	 *
 	 * @throws FileActionRefusal With 400 for a missing name, a size that is not positive or a SHA-256 that is not 64 hex digits.
 	 *
-	 * @spec openspec/changes/archive/2026-12-05-large-file-handling/tasks.md#task-2-1
+	 * @spec openspec/specs/file-actions/spec.md
 	 */
 	public function open(UploadCaller $caller, array $declared): array {
 		$session = $this->newSession(caller: $caller, declaration: $this->declarations->check(declared: $declared));
@@ -134,7 +134,7 @@ class ChunkedUploadService {
 	 *
 	 * @throws FileActionRefusal With 404 when it is not the caller's usable session.
 	 *
-	 * @spec openspec/changes/archive/2026-12-05-large-file-handling/tasks.md#task-2-2
+	 * @spec openspec/specs/file-actions/spec.md
 	 */
 	public function sessionFor(string $uploadId, UploadCaller $caller): UploadSession {
 		$session = $this->storage->sessions->findByUploadId(uploadId: $uploadId);
@@ -170,7 +170,7 @@ class ChunkedUploadService {
 	 *
 	 * @throws FileActionRefusal With 400 for a part number outside the plan or a wrong length.
 	 *
-	 * @spec openspec/changes/archive/2026-12-05-large-file-handling/tasks.md#task-2-1
+	 * @spec openspec/specs/file-actions/spec.md
 	 */
 	public function storePart(UploadSession $session, UploadPart $part): array {
 		$this->assertPartFits(session: $session, part: $part);
@@ -189,7 +189,7 @@ class ChunkedUploadService {
 	 *
 	 * @return array<string, mixed>
 	 *
-	 * @spec openspec/changes/archive/2026-12-05-large-file-handling/tasks.md#task-2-1
+	 * @spec openspec/specs/file-actions/spec.md
 	 */
 	public function status(UploadSession $session): array {
 		$missing = $session->missingParts();
@@ -219,7 +219,7 @@ class ChunkedUploadService {
 	 * @throws FileActionRefusal With 409 naming the missing parts or the mismatch.
 	 * @throws \Exception        When the file creation refuses the upload (the shared upload checks).
 	 *
-	 * @spec openspec/changes/archive/2026-12-05-large-file-handling/tasks.md#task-3-1
+	 * @spec openspec/specs/file-actions/spec.md
 	 */
 	public function complete(UploadSession $session, ObjectEntity $object): File {
 		$this->assertAllPartsReceived(session: $session);
@@ -246,7 +246,7 @@ class ChunkedUploadService {
 	 *
 	 * @return int How many were removed.
 	 *
-	 * @spec openspec/changes/archive/2026-12-05-large-file-handling/tasks.md#task-3-2
+	 * @spec openspec/specs/file-actions/spec.md
 	 */
 	public function removeExpired(): int {
 		$removed = 0;

@@ -1,10 +1,11 @@
-/**
+/*!
  * The seed directory section reads the last report and names its outcome, totals and failures.
  *
  * @spec openspec/specs/data-import-export/spec.md
  * @license EUPL-1.2
  * @copyright 2026 Conduction B.V.
  */
+
 import axios from '@nextcloud/axios'
 import SeedReportSection from './SeedReportSection.vue'
 

@@ -28,15 +28,16 @@ namespace OCA\OpenRegister\Tests\Unit\Service\Flow\Timer;
 use DateTimeImmutable;
 use OCA\OpenRegister\Exception\FlowTimerValidationException;
 use OCA\OpenRegister\Service\Flow\Timer\CalendarBlackouts;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 
 /**
  * Blackout periods of one working calendar.
- *
- * @covers \OCA\OpenRegister\Service\Flow\Timer\CalendarBlackouts
- * @uses \OCA\OpenRegister\AppInfo\ClassAliasMap
  */
+#[CoversClass(\OCA\OpenRegister\Service\Flow\Timer\CalendarBlackouts::class)]
+#[UsesClass(\OCA\OpenRegister\AppInfo\ClassAliasMap::class)]
 final class CalendarBlackoutsDirectTest extends TestCase {
 
 	private const ZOMER = ['name' => ' Zomerreces ', 'from' => '2027-07-10', 'to' => '2027-08-22', 'refuses' => [' hearing ', 'hearing', 'meeting']];

@@ -41,6 +41,8 @@ use OCP\DB\QueryBuilder\IQueryBuilder;
 use OCP\ICache;
 use OCP\ICacheFactory;
 use OCP\IDBConnection;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
@@ -48,23 +50,21 @@ use OCA\OpenRegister\Service\Archival\ArchivalRetentionGuard;
 use OCA\OpenRegister\Db\SchemaCatalog;
 use OCA\OpenRegister\Db\MagicMapperInterface;
 
-/**
- * @covers \OCA\OpenRegister\Service\Object\ReferentialIntegrityService
- * @uses \OCA\OpenRegister\Kernel\Contracts\Core\Audit\IntegrityAuditEntry
- * @uses \OCA\OpenRegister\Db\Register
- * @uses \OCA\OpenRegister\Db\Schema
- * @uses \OCA\OpenRegister\Service\Archival\ArchivalRetentionGuard
- * @uses \OCA\OpenRegister\Service\Object\ReferenceKey
- * @uses \OCA\OpenRegister\Service\Object\DeletionGraph\DeclaredRelation
- * @uses \OCA\OpenRegister\Db\SchemaCatalog
- * @uses \OCA\OpenRegister\Service\Archival\ArchivalSchemaLookup
- * @uses \OCA\OpenRegister\Service\Object\IntegrityCascadeControls
- * @uses \OCA\OpenRegister\Service\Object\IntegrityRelationIndex
- * @uses \OCA\OpenRegister\Service\Object\IntegrityStorage
- * @uses \OCA\OpenRegister\Db\MagicMapper\StatisticsScope
- * @uses \OCA\OpenRegister\Kernel\Contracts\ListQuery
- * @uses \OCA\OpenRegister\AppInfo\ClassAliasMap
- */
+#[CoversClass(\OCA\OpenRegister\Service\Object\ReferentialIntegrityService::class)]
+#[UsesClass(\OCA\OpenRegister\Kernel\Contracts\Core\Audit\IntegrityAuditEntry::class)]
+#[UsesClass(\OCA\OpenRegister\Db\Register::class)]
+#[UsesClass(\OCA\OpenRegister\Db\Schema::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Archival\ArchivalRetentionGuard::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Object\ReferenceKey::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Object\DeletionGraph\DeclaredRelation::class)]
+#[UsesClass(\OCA\OpenRegister\Db\SchemaCatalog::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Archival\ArchivalSchemaLookup::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Object\IntegrityCascadeControls::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Object\IntegrityRelationIndex::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Object\IntegrityStorage::class)]
+#[UsesClass(\OCA\OpenRegister\Db\MagicMapper\StatisticsScope::class)]
+#[UsesClass(\OCA\OpenRegister\Kernel\Contracts\ListQuery::class)]
+#[UsesClass(\OCA\OpenRegister\AppInfo\ClassAliasMap::class)]
 class ReferentialIntegrityIndexCacheTest extends TestCase {
 
 	/**

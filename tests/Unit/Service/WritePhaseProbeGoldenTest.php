@@ -13,6 +13,7 @@ declare(strict_types=1);
 namespace OCA\OpenRegister\Tests\Unit\Service;
 
 use OCA\OpenRegister\Service\WritePhaseProbe;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 use ReflectionProperty;
 
@@ -22,9 +23,8 @@ use ReflectionProperty;
  * every test, so no test depends on the trace flag file existing.
  *
  * The opcache segment depends on the PHP build, so it is matched by shape only.
- *
- * @covers \OCA\OpenRegister\Service\WritePhaseProbe
  */
+#[CoversClass(\OCA\OpenRegister\Service\WritePhaseProbe::class)]
 final class WritePhaseProbeGoldenTest extends TestCase {
 
 	private const LOG = '/tmp/or-write-phases.log';

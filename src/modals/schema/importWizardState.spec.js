@@ -1,4 +1,4 @@
-/**
+/*!
  * The import wizard's step logic: which step may move on, the include map,
  * the reference plan and the payload the import route reads.
  *
@@ -6,6 +6,7 @@
  * @license EUPL-1.2
  * @copyright 2026 Conduction B.V.
  */
+
 import {
 	canLeaveStep,
 	importedReferenceCount,

@@ -192,6 +192,27 @@ final class ExampleSetRowInstall {
 	 * @return array{error: string, entry: array<string, mixed>|null}
 	 */
 	private function made(RowInstallStep $step, string $mode): array {
+		$filled = $this->filled(step: $step);
+		if ($filled['error'] !== '') {
+			return ['error' => $filled['error'], 'entry' => null];
+		}
+
+		$row = new ExampleSetRow(app: $step->run->fragment['app'], key: $step->row['entry']['key'], data: $filled['data']);
+		if ($mode === 'update') {
+			return $this->rows->update(entry: $step->row['earlier'], row: $row);
+		}
+
+		return $this->rows->write(row: $row);
+	}//end made()
+
+	/**
+	 * Fill a row's declared data and check it; the reason when it is refused or has unresolved values.
+	 *
+	 * @param RowInstallStep $step The run and the row: its declared `entry`.
+	 *
+	 * @return array{data: array<string, mixed>, error: string} The filled data, and why not when it cannot be written.
+	 */
+	private function filled(RowInstallStep $step): array {
 		$run   = $step->run;
 		$gaps  = [];
 		$data  = (array) $this->values->fill(
@@ -203,17 +224,8 @@ final class ExampleSetRowInstall {
 			$error = 'cannot resolve '.implode(', ', array_unique($gaps));
 		}
 
-		if ($error !== '') {
-			return ['error' => $error, 'entry' => null];
-		}
-
-		$row = new ExampleSetRow(app: $run->fragment['app'], key: $step->row['entry']['key'], data: $data);
-		if ($mode === 'update') {
-			return $this->rows->update(entry: $step->row['earlier'], row: $row);
-		}
-
-		return $this->rows->write(row: $row);
-	}//end made()
+		return ['data' => $data, 'error' => $error];
+	}//end filled()
 
 	/**
 	 * Report a row's outcome and hold what was written.

@@ -1336,10 +1336,34 @@ class SchemaService implements SchemaExplorationInterface {
 	 */
 	private function comparePropertyWithAnalysis(array $currentConfig, array $analysis): array {
 		$recommendedType = $this->recommendPropertyType(analysis: $analysis);
-		$currentType = $currentConfig['type'] ?? null;
 
-		$comparisons = [$this->compareType(currentConfig: $currentConfig, recommendedType: $recommendedType)];
-		// String constraints apply when the type is or should be string, numeric ones likewise.
+		$comparisons = array_merge(
+			[$this->compareType(currentConfig: $currentConfig, recommendedType: $recommendedType)],
+			$this->typeConstraintComparisons(currentConfig: $currentConfig, analysis: $analysis, recommendedType: $recommendedType),
+			$this->valueConstraintComparisons(currentConfig: $currentConfig, analysis: $analysis)
+		);
+
+		return [
+			'issues' => array_merge(...array_column($comparisons, 'issues')),
+			'suggestions' => array_merge(...array_column($comparisons, 'suggestions')),
+			'recommended_type' => $recommendedType,
+		];
+	}//end comparePropertyWithAnalysis()
+
+	/**
+	 * The string and numeric constraint comparisons that apply to a property.
+	 *
+	 * String constraints apply when the type is or should be string, numeric ones likewise.
+	 *
+	 * @param array  $currentConfig   Current property configuration
+	 * @param array  $analysis        Analysis data from objects
+	 * @param string $recommendedType The type the analysis recommends
+	 *
+	 * @return array The comparisons, each with issues and suggestions
+	 */
+	private function typeConstraintComparisons(array $currentConfig, array $analysis, string $recommendedType): array {
+		$currentType = $currentConfig['type'] ?? null;
+		$comparisons = [];
 		if ($recommendedType === 'string' || $currentType === 'string') {
 			$comparisons[] = $this->compareStringConstraints(currentConfig: $currentConfig, analysis: $analysis);
 		}
@@ -1350,15 +1374,23 @@ class SchemaService implements SchemaExplorationInterface {
 			$comparisons[] = $this->compareNumericConstraints(currentConfig: $currentConfig, analysis: $analysis);
 		}
 
-		$comparisons[] = $this->compareNullableConstraint(currentConfig: $currentConfig, analysis: $analysis);
-		$comparisons[] = $this->compareEnumConstraint(currentConfig: $currentConfig, analysis: $analysis);
+		return $comparisons;
+	}//end typeConstraintComparisons()
 
+	/**
+	 * The nullable and enum constraint comparisons, which apply to every property.
+	 *
+	 * @param array $currentConfig Current property configuration
+	 * @param array $analysis      Analysis data from objects
+	 *
+	 * @return array The comparisons, each with issues and suggestions
+	 */
+	private function valueConstraintComparisons(array $currentConfig, array $analysis): array {
 		return [
-			'issues' => array_merge(...array_column($comparisons, 'issues')),
-			'suggestions' => array_merge(...array_column($comparisons, 'suggestions')),
-			'recommended_type' => $recommendedType,
+			$this->compareNullableConstraint(currentConfig: $currentConfig, analysis: $analysis),
+			$this->compareEnumConstraint(currentConfig: $currentConfig, analysis: $analysis),
 		];
-	}//end comparePropertyWithAnalysis()
+	}//end valueConstraintComparisons()
 
 	/**
 	 * Compare the type between current config and recommended type.

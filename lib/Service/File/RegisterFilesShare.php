@@ -121,12 +121,25 @@ final class RegisterFilesShare {
 			return $this->refuse(shares: $ours, context: ['register' => $register->getId(), 'group' => $setting['group'], 'reasons' => $reasons]);
 		}
 
+		return $this->ensureShared(folder: $folder, setting: $setting, ours: $ours);
+	}//end reconcileFolder()
+
+	/**
+	 * Keep the first of our shares that matches the setting, or create one when none does.
+	 *
+	 * @param Folder                                   $folder  The register folder.
+	 * @param array{group: string, permission: string} $setting The parsed setting.
+	 * @param list<IShare>                             $ours    Our current group shares.
+	 *
+	 * @return array{state: string, reasons: list<string>} The folder is shared, with no refusal.
+	 */
+	private function ensureShared(Folder $folder, array $setting, array $ours): array {
 		if ($this->keepFirstMatch(shares: $ours, setting: $setting) === false) {
 			$this->createShare(folder: $folder, setting: $setting);
 		}
 
 		return $this->result(state: self::SHARED, reasons: []);
-	}//end reconcileFolder()
+	}//end ensureShared()
 
 	/**
 	 * Remove our shares and log why the setting was refused.

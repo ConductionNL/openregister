@@ -14,15 +14,15 @@ namespace OCA\OpenRegister\Tests\Unit\Service\Operations;
 
 use OCA\OpenRegister\Service\Operations\IndexReconciliationProbes;
 use OCP\IAppConfig;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 use ReflectionMethod;
 
 /**
  * The probe definitions IndexReconciliationProbes reads from index-reconciliation-probes.json:
  * each one names a public static query builder of the class and a repair kind it knows.
- *
- * @covers \OCA\OpenRegister\Service\Operations\IndexReconciliationProbes
  */
+#[CoversClass(\OCA\OpenRegister\Service\Operations\IndexReconciliationProbes::class)]
 class IndexReconciliationProbesFileTest extends TestCase {
 
 	/**

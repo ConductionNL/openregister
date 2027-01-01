@@ -67,6 +67,8 @@ use RuntimeException;
 #[UsesClass(\OCA\OpenRegister\Service\Party\PartyPropertyNames::class)]
 #[UsesClass(\OCA\OpenRegister\Event\ObjectCreatingEvent::class)]
 #[UsesClass(\OCA\OpenRegister\Event\ObjectDeletingEvent::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\AppInfo\ClassAliasMap::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Kernel\Contracts\Objects\QuietWrites::class)]
 final class A29DeleteGuardsGoldenTest extends TestCase {
 
 	/**

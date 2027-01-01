@@ -26,16 +26,17 @@ use OCA\OpenRegister\Service\Exchange\ExportKeyService;
 use OCA\OpenRegister\Service\Exchange\InstanceSetEncryption;
 use OCA\OpenRegister\Service\Exchange\OneUseJobKey;
 use OCA\OpenRegister\Tests\Support\FunctionShadow;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use RuntimeException;
 
-/**
- * @covers \OCA\OpenRegister\Service\Exchange\InstanceSetEncryption
- * @uses \OCA\OpenRegister\Service\Exchange\EncryptedSetException
- * @uses \OCA\OpenRegister\Service\Exchange\EncryptedSetHeader
- * @uses \OCA\OpenRegister\Service\Exchange\EncryptedSetReader
- * @uses \OCA\OpenRegister\Service\Exchange\EncryptedSetWriter
- */
+#[CoversClass(\OCA\OpenRegister\Service\Exchange\InstanceSetEncryption::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Exchange\EncryptedSetException::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Exchange\EncryptedSetHeader::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Exchange\EncryptedSetReader::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Exchange\EncryptedSetWriter::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Service\Exchange\EncryptedChunkPuller::class)]
 final class InstanceSetEncryptionFilesTest extends TestCase {
 
 	/**

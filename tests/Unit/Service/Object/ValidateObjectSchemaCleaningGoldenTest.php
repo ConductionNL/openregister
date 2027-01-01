@@ -19,6 +19,8 @@ use OCA\OpenRegister\Service\Object\ValidationSchemaSource;
 use OCP\IAppConfig;
 use OCP\IURLGenerator;
 use OCP\IUserManager;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 use ReflectionMethod;
@@ -30,11 +32,10 @@ use Throwable;
  * list, misplaced enum and oneOf on arrays, and object items with and without relation markers.
  * The record is the JSON encoding, so an empty object and an empty list stay apart. Set
  * OR_GOLDEN_RECORD=1 to rewrite the fixture.
- *
- * @covers \OCA\OpenRegister\Service\Object\ValidateObject
- * @uses \OCA\OpenRegister\Service\Object\ValidationLookups
- * @uses \OCA\OpenRegister\Service\Object\ValidationSchemaSource
  */
+#[CoversClass(\OCA\OpenRegister\Service\Object\ValidateObject::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Object\ValidationLookups::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Object\ValidationSchemaSource::class)]
 class ValidateObjectSchemaCleaningGoldenTest extends TestCase {
 
 	private const FIXTURE = __DIR__ . '/fixtures/validate-object-schema-cleaning-golden.json';

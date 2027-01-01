@@ -10,13 +10,13 @@ declare(strict_types=1);
 namespace OCA\OpenRegister\Tests\Unit\Service\File;
 
 use OCA\OpenRegister\Service\File\PostedFileContent;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 
 /**
  * Posted content is decoded the way the create pipeline writes it.
- *
- * @covers \OCA\OpenRegister\Service\File\PostedFileContent
  */
+#[CoversClass(\OCA\OpenRegister\Service\File\PostedFileContent::class)]
 final class PostedFileContentTest extends TestCase {
 
 	public function testPlainBase64IsDecoded(): void {

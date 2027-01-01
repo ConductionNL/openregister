@@ -124,20 +124,19 @@ class BreakerRegistry {
 	/**
 	 * Report a transition of a breaker on a declared connection (design D-7).
 	 *
-	 * @param string $key      The breaker key.
-	 * @param bool   $open     True when it opened.
-	 * @param int    $coolDown The cool-down it opened for.
+	 * @param string   $key     The breaker key.
+	 * @param int|null $openFor The cool-down it opened for, in seconds; null when it closed.
 	 *
 	 * @return void
 	 */
-	private function reportTransition(string $key, bool $open, int $coolDown): void {
+	private function reportTransition(string $key, ?int $openFor): void {
 		$connection = self::connectionOf(key: $key);
 		if ($connection === null || $this->connections === null) {
 			return;
 		}
 
-		if ($open === true) {
-			$this->connections->report($connection, 'unavailable', sprintf('Not answering; Open Register tries again in %d seconds.', $coolDown));
+		if ($openFor !== null) {
+			$this->connections->report($connection, 'unavailable', sprintf('Not answering; Open Register tries again in %d seconds.', $openFor));
 			return;
 		}
 
@@ -220,7 +219,12 @@ class BreakerRegistry {
 			thresholds: $this->thresholds(),
 			clock: $this->clock,
 			reporting: new BreakerReporting(logger: $this->logger, onChange: function (string $key, bool $open, int $coolDown): void {
-				$this->reportTransition(key: $key, open: $open, coolDown: $coolDown);
+				$openFor = null;
+				if ($open === true) {
+					$openFor = $coolDown;
+				}
+
+				$this->reportTransition(key: $key, openFor: $openFor);
 			})
 		);
 	}//end buildBreaker()

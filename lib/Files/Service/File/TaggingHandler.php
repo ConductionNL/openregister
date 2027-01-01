@@ -398,7 +398,7 @@ class TaggingHandler implements TaggingHandlerInterface {
 	 *
 	 * @throws NotAuthorizedException When Nextcloud does not let the caller assign it.
 	 *
-	 * @spec openspec/changes/archive/2026-11-30-flow-tag-object-step/proposal.md
+	 * @spec openspec/specs/flow-engine/spec.md
 	 */
 	private function assertMayAssign(ISystemTag $tag): void {
 		$user = $this->caller->user();

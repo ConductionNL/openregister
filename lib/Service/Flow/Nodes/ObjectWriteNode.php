@@ -955,7 +955,7 @@ class ObjectWriteNode extends ObjectNodeBase implements IFlowNode, ObjectWriteNo
 			$plan->countSave(matched: $item->matched !== null);
 		}
 
-		$plan->counts['ownerChanged'] += (int)$item->ownerChanged;
+		$plan->counts['ownerChanged'] += (int)$item->ownership->changed;
 
 		$json = $plan->shaped(incoming: $item->json, written: $item->written);
 
@@ -1343,7 +1343,7 @@ class ObjectWriteNode extends ObjectNodeBase implements IFlowNode, ObjectWriteNo
 				target: new ObjectFindTarget(register: $plan->register, schema: $plan->schema),
 				uuid: $uuid,
 				policy: new SavePolicy(failIfExists: ($plan->onConflict === ObjectWriteOptions::ON_CONFLICT_FAIL)),
-				actor: new SaveActor(currentUser: $plan->owner, owner: $item->owner)
+				actor: new SaveActor(currentUser: $plan->owner, owner: $item->ownership->uid)
 			)
 		);
 	}//end insert()

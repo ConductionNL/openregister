@@ -1,4 +1,4 @@
-/**
+/*!
  * The deep link into the working calendar admin's "Try a date" panel
  * (term-engine-diagnostic): `?section=calendars&calendar=<slug>&sla=<value>:<unit>[:<roll>]`
  * opens that calendar with the term filled in, waiting for a start moment.

@@ -121,32 +121,11 @@ final class ObjectWriteItem
 	public array $written = [];
 
 	/**
-	 * The account the step's `owner` resolved to for this item, or null.
+	 * What the step's `owner` did for this item: the account, whether it moved, and what did not resolve.
 	 *
-	 * @var string|null
+	 * @var ObjectWriteItemOwner
 	 */
-	public ?string $owner = null;
-
-	/**
-	 * Whether the write moved (or, in a dry run, would move) an existing object to that owner.
-	 *
-	 * @var boolean
-	 */
-	public bool $ownerChanged = false;
-
-	/**
-	 * The uid the step's `owner` named that is no account ('' when it resolved to nothing), or null.
-	 *
-	 * @var string|null
-	 */
-	public ?string $ownerUnresolved = null;
-
-	/**
-	 * Whether the stored object's owner is the run identity, so its handover needs no notice to it.
-	 *
-	 * @var boolean
-	 */
-	public bool $ownerFromRunIdentity = false;
+	public readonly ObjectWriteItemOwner $ownership;
 
 	/**
 	 * Constructor.
@@ -157,6 +136,7 @@ final class ObjectWriteItem
 	public function __construct(array $item, public readonly int $index) {
 		$this->json = (array)($item[FlowItems::JSON] ?? []);
 		$this->binary = (array)($item[FlowItems::BINARY] ?? []);
+		$this->ownership = new ObjectWriteItemOwner();
 	}//end __construct()
 
 
@@ -192,7 +172,7 @@ final class ObjectWriteItem
 	 * @spec openspec/changes/flow-write-owner/specs/flow-object-write-node/spec.md
 	 */
 	public function callerNotice(): CallerNotice {
-		if ($this->ownerFromRunIdentity === true) {
+		if ($this->ownership->fromRunIdentity === true) {
 			return CallerNotice::Skip;
 		}
 

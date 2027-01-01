@@ -19,7 +19,7 @@
  * @version   GIT: <git-id>
  * @link      https://OpenRegister.app
  *
- * @spec openspec/changes/platform-comments-entity/specs/object-interactions/spec.md
+ * @spec openspec/specs/object-interactions/spec.md
  */
 
 declare(strict_types=1);
@@ -43,7 +43,7 @@ use Throwable;
  * @category Service
  * @package  OCA\OpenRegister\Service
  *
- * @spec openspec/changes/platform-comments-entity/specs/object-interactions/spec.md
+ * @spec openspec/specs/object-interactions/spec.md
  */
 class CommentsCollectionCatalog {
 

@@ -8,7 +8,7 @@
  * SPDX-License-Identifier: EUPL-1.2
  * SPDX-FileCopyrightText: 2026 Conduction B.V.
  *
- * @spec openspec/changes/archive/2026-12-05-redaction-policy-as-data/specs/redaction-policy/spec.md#REQ-RPD-006
+ * @spec openspec/specs/redaction-policy/spec.md#REQ-RPD-006
  */
 
 // phpcs:disable PEAR.Commenting.FunctionComment.Missing -- arrange/act/assert PHPUnit conventions.
@@ -38,37 +38,37 @@ use OCP\Files\IRootFolder;
 use OCP\IAppConfig;
 use OCP\IL10N;
 use OCP\IUserSession;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 
-/**
- * @covers \OCA\OpenRegister\Files\Service\File\DocumentProcessingHandler
- * @covers \OCA\OpenRegister\Files\Service\File\MaskForm
- * @covers \OCA\OpenRegister\Files\Db\AnonymisationLog
- * @uses \OCA\OpenRegister\Service\Anonymisation\PipelineSteps
- * @uses \OCA\OpenRegister\Service\Anonymisation\RedactionIrreversibilityVerifier
- * @uses \OCA\OpenRegister\Service\Anonymisation\RedactionOutputMode
- * @uses \OCA\OpenRegister\Service\Anonymisation\RedactionVerdictStore
- * @uses \OCA\OpenRegister\Service\Settings\FileSettingsHandler
- * @uses \OCA\OpenRegister\Service\Settings\ReviewDefaultSetting
- * @uses \OCA\OpenRegister\Service\Settings\OpenAnonymiserPasswordStore
- * @uses \OCA\OpenRegister\Service\Settings\AnonymisationSettingsForm
- * @uses \OCA\OpenRegister\Db\TypedFieldsJson
- * @uses \OCA\OpenRegister\Db\TypedFieldsJsonTrait
- * @uses \OCA\OpenRegister\Files\Service\File\DocumentProcessingPlatform
- * @uses \OCA\OpenRegister\Files\Service\File\DocumentRedactionServices
- * @uses \OCA\OpenRegister\Files\Service\File\DocumentRedactionFormats
- * @uses \OCA\OpenRegister\Files\Service\File\DocumentRedactionRecords
- * @uses \OCA\OpenRegister\Files\Service\File\DocumentReplacement
- * @uses \OCA\OpenRegister\Files\Service\File\PlaceholderIdTranslator
- * @uses \OCA\OpenRegister\Files\Service\File\PlaceholderLookup
- * @uses \OCA\OpenRegister\Files\Service\File\PlaceholderText
- * @uses \OCA\OpenRegister\Files\Service\File\Sanitizer\MetadataMask
- * @uses \OCA\OpenRegister\Kernel\Contracts\Value\DocumentAnonymisationOptions
- * @uses \OCA\OpenRegister\Kernel\Contracts\Value\DocumentAnonymisationRequest
- * @uses \OCA\OpenRegister\Files\Service\FileSettingRules
- * @uses \OCA\OpenRegister\AppInfo\ClassAliasMap
- */
+#[CoversClass(\OCA\OpenRegister\Files\Service\File\DocumentProcessingHandler::class)]
+#[CoversClass(\OCA\OpenRegister\Files\Service\File\MaskForm::class)]
+#[CoversClass(\OCA\OpenRegister\Files\Db\AnonymisationLog::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Anonymisation\PipelineSteps::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Anonymisation\RedactionIrreversibilityVerifier::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Anonymisation\RedactionOutputMode::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Anonymisation\RedactionVerdictStore::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Settings\FileSettingsHandler::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Settings\ReviewDefaultSetting::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Settings\OpenAnonymiserPasswordStore::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Settings\AnonymisationSettingsForm::class)]
+#[UsesClass(\OCA\OpenRegister\Db\TypedFieldsJson::class)]
+#[UsesClass(\OCA\OpenRegister\Db\TypedFieldsJsonTrait::class)]
+#[UsesClass(\OCA\OpenRegister\Files\Service\File\DocumentProcessingPlatform::class)]
+#[UsesClass(\OCA\OpenRegister\Files\Service\File\DocumentRedactionServices::class)]
+#[UsesClass(\OCA\OpenRegister\Files\Service\File\DocumentRedactionFormats::class)]
+#[UsesClass(\OCA\OpenRegister\Files\Service\File\DocumentRedactionRecords::class)]
+#[UsesClass(\OCA\OpenRegister\Files\Service\File\DocumentReplacement::class)]
+#[UsesClass(\OCA\OpenRegister\Files\Service\File\PlaceholderIdTranslator::class)]
+#[UsesClass(\OCA\OpenRegister\Files\Service\File\PlaceholderLookup::class)]
+#[UsesClass(\OCA\OpenRegister\Files\Service\File\PlaceholderText::class)]
+#[UsesClass(\OCA\OpenRegister\Files\Service\File\Sanitizer\MetadataMask::class)]
+#[UsesClass(\OCA\OpenRegister\Kernel\Contracts\Value\DocumentAnonymisationOptions::class)]
+#[UsesClass(\OCA\OpenRegister\Kernel\Contracts\Value\DocumentAnonymisationRequest::class)]
+#[UsesClass(\OCA\OpenRegister\Files\Service\FileSettingRules::class)]
+#[UsesClass(\OCA\OpenRegister\AppInfo\ClassAliasMap::class)]
 class AnonymiseWithProfileTest extends TestCase {
 
 	/**

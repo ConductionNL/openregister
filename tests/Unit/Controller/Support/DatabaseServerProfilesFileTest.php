@@ -25,14 +25,14 @@ declare(strict_types=1);
 
 namespace OCA\OpenRegister\Tests\Unit\Controller\Support;
 
+use PHPUnit\Framework\Attributes\CoversNothing;
 use PHPUnit\Framework\TestCase;
 
 /**
  * The file holds the five tables, `unknown` carries every field `describe()` reports, and each
  * platform table only overrides fields that `unknown` has.
- *
- * @coversNothing
  */
+#[CoversNothing]
 class DatabaseServerProfilesFileTest extends TestCase {
 	private const FILE = __DIR__ . '/../../../../lib/Controller/Support/database-server-profiles.json';
 

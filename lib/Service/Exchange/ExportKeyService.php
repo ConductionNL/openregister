@@ -107,6 +107,20 @@ class ExportKeyService {
 			throw new EncryptedSetException();
 		}
 
+		return $this->stretch(passphrase: $passphrase, fields: $fields);
+	}//end passphraseKey()
+
+	/**
+	 * Run the key derivation with the parameters a passphrase header names.
+	 *
+	 * @param string               $passphrase The passphrase.
+	 * @param array<string, mixed> $fields     The header's fields: salt, opslimit and memlimit.
+	 *
+	 * @return string The 32-byte key.
+	 *
+	 * @throws EncryptedSetException When the parameters cannot be used.
+	 */
+	private function stretch(#[\SensitiveParameter] string $passphrase, array $fields): string {
 		try {
 			return sodium_crypto_pwhash(
 				SODIUM_CRYPTO_SECRETSTREAM_XCHACHA20POLY1305_KEYBYTES,
@@ -119,7 +133,7 @@ class ExportKeyService {
 		} catch (Throwable $e) {
 			throw new EncryptedSetException();
 		}
-	}//end passphraseKey()
+	}//end stretch()
 
 	/**
 	 * Create an export key for an organisation, returning the recovery string once.

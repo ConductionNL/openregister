@@ -21,11 +21,10 @@ use OCA\OpenRegister\Listener\ObjectFolderReshareGuard;
 use OCA\OpenRegister\Listener\UniqueConstraintListener;
 use OCA\OpenRegister\Tests\Unit\AppHost\RecordingRegistrationContext;
 use OCP\Share\Events\BeforeShareCreatedEvent;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 
-/**
- * @covers \OCA\OpenRegister\Listener\CoreListenerSlots
- */
+#[CoversClass(\OCA\OpenRegister\Listener\CoreListenerSlots::class)]
 final class CoreListenerSlotsTest extends TestCase {
 
 	/**

@@ -1,4 +1,4 @@
-/**
+/*!
  * Generate `openregister-flow-engine.postman_collection.json` from
  * `flow-engine-definitions.mjs`.
  *

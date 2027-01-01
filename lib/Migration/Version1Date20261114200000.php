@@ -55,7 +55,7 @@ class Version1Date20261114200000 extends TargetedMigrationStep {
 	 *
 	 * @SuppressWarnings(PHPMD.UnusedFormalParameter) The signature is Nextcloud's.
 	 *
-	 * @spec openspec/changes/or-form-and-journey-registry/tasks.md#task-6-1
+	 * @spec openspec/specs/form-and-journey-registry/spec.md
 	 */
 	#[\Override]
 	protected function changeTargetedSchema(IOutput $output, Closure $schemaClosure, array $options): ?ISchemaWrapper {

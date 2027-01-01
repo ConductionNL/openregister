@@ -40,7 +40,7 @@ interface MasterRecomputeInterface {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/archive/2026-10-05-mdm-reverse-fk-source-resolution/tasks.md#4.1
+	 * @spec openspec/specs/mdm-reverse-fk-source-resolution/spec.md
 	 *
 	 * @SuppressWarnings(PHPMD.StaticAccess) `MergeService::normaliseRoundTripDates`
 	 *   is a pure stateless date-format utility shared with the merge relink;

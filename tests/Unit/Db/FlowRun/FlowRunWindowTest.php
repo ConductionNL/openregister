@@ -15,7 +15,7 @@
  *
  * @link https://OpenRegister.app
  *
- * @spec openspec/changes/archive/2026-12-05-tasks-progress-report/specs/flow-progress-report/spec.md#requirement-a-flow-reports-its-progress-per-step
+ * @spec openspec/specs/flow-progress-report/spec.md#requirement-a-flow-reports-its-progress-per-step
  */
 
 declare(strict_types=1);
@@ -27,11 +27,10 @@ namespace OCA\OpenRegister\Tests\Unit\Db\FlowRun;
 
 use DateTime;
 use OCA\OpenRegister\Db\FlowRun\FlowRunWindow;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 
-/**
- * @covers \OCA\OpenRegister\Db\FlowRun\FlowRunWindow
- */
+#[CoversClass(\OCA\OpenRegister\Db\FlowRun\FlowRunWindow::class)]
 final class FlowRunWindowTest extends TestCase {
 
 	public function testTheSpanIsReadAsTheFirstAndTheLastMoment(): void {

@@ -28,7 +28,6 @@ namespace OCA\OpenRegister\Service\Object;
 
 use OCA\OpenRegister\Db\Register;
 use OCA\OpenRegister\Db\Schema;
-use OCA\OpenRegister\Exception\TranslationTargetConflictException;
 use OCA\OpenRegister\Kernel\Contracts\Core\RequestLanguagesInterface;
 use Psr\Log\LoggerInterface;
 
@@ -53,6 +52,13 @@ class TranslationHandler implements TranslationHandlerInterface {
 	private readonly StoredLanguageMapDecoder $mapDecoder;
 
 	/**
+	 * Writes one translatable property's value into the language map to save.
+	 *
+	 * @var TranslatedFieldWriter
+	 */
+	private readonly TranslatedFieldWriter $fieldWriter;
+
+	/**
 	 * Constructor.
 	 *
 	 * @param RequestLanguagesInterface $languageService The request-scoped language negotiation
@@ -62,9 +68,10 @@ class TranslationHandler implements TranslationHandlerInterface {
 	 */
 	public function __construct(
 		private readonly RequestLanguagesInterface $languageService,
-		private readonly LoggerInterface $logger,
+		LoggerInterface $logger,
 	) {
 		$this->mapDecoder = new StoredLanguageMapDecoder();
+		$this->fieldWriter = new TranslatedFieldWriter(mapDecoder: $this->mapDecoder, logger: $logger);
 	}//end __construct()
 
 	/**
@@ -163,7 +170,6 @@ class TranslationHandler implements TranslationHandlerInterface {
 
 		return (new TranslatedNamePicker(name: $name))->pick(source: $source, schema: $schema);
 	}//end translatedName()
-
 
 	/**
 	 * The translatable properties a render resolves: none when all translations are returned.
@@ -273,7 +279,7 @@ class TranslationHandler implements TranslationHandlerInterface {
 	 *
 	 * @return array The normalized object data with translations wrapped correctly.
 	 *
-	 * @throws TranslationTargetConflictException When a full language-keyed body is
+	 * @throws \OCA\OpenRegister\Exception\TranslationTargetConflictException When a full language-keyed body is
 	 *                                            paired with `X-Translation-Target-Language`.
 	 *
 	 * @spec openspec/specs/i18n-api-language-negotiation/spec.md#requirement-the-write-side-x-translation-target-language-header-must-be-honoured-on-postputpatch
@@ -285,12 +291,11 @@ class TranslationHandler implements TranslationHandlerInterface {
 			return $objectData;
 		}
 
-		$target = $this->saveTarget(scope: $scope);
+		$target = $this->fieldWriter->targetFor(scope: $scope, targetLanguage: $this->languageService->getTargetLanguage());
 		$chain  = $this->storedReadChain(scope: $scope, needed: ($stored !== [] && $target->hasTarget() === false));
+		$writer = $this->fieldWriter->forSave(target: $target, stored: $stored)->withReadChain(readChain: $chain);
 		foreach ($this->presentProperties(objectData: $objectData, properties: $translatableProps) as $propName) {
-			$storedMap = $this->storedLanguageMap(stored: ($stored[$propName] ?? null));
-			$field     = new TranslationSaveField(target: $target->forProperty(property: (string)$propName), storedMap: $storedMap, readChain: $chain);
-			$objectData[$propName] = $this->valueForSave(value: $objectData[$propName], field: $field);
+			$objectData[$propName] = $writer->write(property: (string)$propName, value: $objectData[$propName]);
 		}
 
 		return $objectData;
@@ -341,142 +346,6 @@ class TranslationHandler implements TranslationHandlerInterface {
 	public function targetLanguage(): ?string {
 		return $this->languageService->getTargetLanguage();
 	}//end targetLanguage()
-
-	/**
-	 * The default and target language a save is normalised for.
-	 *
-	 * @param TranslationScope $scope The register and schema of the save.
-	 *
-	 * @return TranslationSaveTarget
-	 */
-	private function saveTarget(TranslationScope $scope): TranslationSaveTarget {
-		return new TranslationSaveTarget(
-			defaultLanguage: ($scope->register?->getDefaultLanguage() ?? 'nl'),
-			targetLanguage: $this->languageService->getTargetLanguage()
-		);
-	}//end saveTarget()
-
-	/**
-	 * A language-keyed value after its check, or a simple value wrapped under its language.
-	 *
-	 * @param mixed                $value The non-null value.
-	 * @param TranslationSaveField $field The languages and the property, its stored language map and the reader's chain.
-	 *
-	 * @return mixed The value to save.
-	 *
-	 * @throws TranslationTargetConflictException When a language-keyed value meets a target language.
-	 *
-	 * @spec openspec/specs/i18n-api-language-negotiation/spec.md#requirement-the-write-side-x-translation-target-language-header-must-be-honoured-on-postputpatch
-	 */
-	private function valueForSave(mixed $value, TranslationSaveField $field): mixed {
-		// A stored map can arrive as its JSON text (a partial update merges the raw
-		// column); wrapping that again nests the map one level per save (#4477).
-		$value = $this->mapDecoder->decode(value: $value);
-
-		if ($this->isLanguageKeyedValue(value: $value) === false) {
-			return $this->simpleValueForSave(value: $value, field: $field);
-		}
-
-		return $this->languageMapForSave(value: $value, field: $field);
-	}//end valueForSave()
-
-	/**
-	 * The stored value as a language map, or null when it is none.
-	 *
-	 * @param mixed $stored The property's stored value.
-	 *
-	 * @return array|null
-	 */
-	private function storedLanguageMap(mixed $stored): ?array {
-		$stored = $this->mapDecoder->decode(value: $stored);
-		if ($this->isLanguageKeyedValue(value: $stored) === true) {
-			return $stored;
-		}
-
-		return null;
-	}//end storedLanguageMap()
-
-	/**
-	 * A simple value wrapped under its language, merged into the stored languages.
-	 *
-	 * @param mixed                $value The simple value.
-	 * @param TranslationSaveField $field The languages and the property, its stored language map and the reader's chain.
-	 *
-	 * @return array The language map to save.
-	 */
-	private function simpleValueForSave(mixed $value, TranslationSaveField $field): array {
-		$storedMap = $field->storedMap;
-		// The string this reader was shown, written back unchanged with another
-		// field: the stored languages stay as they are (an English reader's
-		// 'Received' is not a new Dutch value).
-		if ($storedMap !== null && $field->target->hasTarget() === false && $value === $this->mapDecoder->read(map: $storedMap, chain: $field->readChain)) {
-			return $storedMap;
-		}
-
-		// Writing one language of an existing object keeps the other languages.
-		return array_merge(($storedMap ?? []), [$field->target->wrappingLanguage() => $value]);
-	}//end simpleValueForSave()
-
-	/**
-	 * A language map after its check against the stored map and the target language.
-	 *
-	 * @param array                $value The language map.
-	 * @param TranslationSaveField $field The languages and the property, and its stored language map.
-	 *
-	 * @return array The language map to save.
-	 *
-	 * @throws TranslationTargetConflictException When the language map meets a target language.
-	 */
-	private function languageMapForSave(array $value, TranslationSaveField $field): array {
-		$target = $field->target;
-		if ($field->storedMap !== null && self::sameLanguageMap(left: $value, right: $field->storedMap) === true) {
-			// The stored map, unchanged: a PATCH merges the untouched properties
-			// of the stored object into its body. That is no conflicting intent.
-			return $value;
-		}
-
-		if ($target->hasTarget() === true) {
-			throw new TranslationTargetConflictException(property: $target->property, targetLanguage: (string)$target->targetLanguage);
-		}
-
-		$this->warnWithoutDefaultLanguage(value: $value, target: $target);
-		return $value;
-	}//end languageMapForSave()
-
-	/**
-	 * Log a warning when a language map lacks the register's default language.
-	 *
-	 * @param array                 $value  The language map.
-	 * @param TranslationSaveTarget $target The languages and the property.
-	 *
-	 * @return void
-	 */
-	private function warnWithoutDefaultLanguage(array $value, TranslationSaveTarget $target): void {
-		if (isset($value[$target->defaultLanguage]) === false) {
-			$this->logger->warning(
-				message: '[TranslationHandler] Translatable property missing default language value',
-				context: ['file' => __FILE__, 'line' => __LINE__, 'property' => $target->property, 'defaultLanguage' => $target->defaultLanguage]
-			);
-		}
-	}//end warnWithoutDefaultLanguage()
-
-
-	/**
-	 * Whether two language maps hold the same values per language, in any key order.
-	 *
-	 * @param array $left  One map.
-	 * @param array $right The other map.
-	 *
-	 * @return bool
-	 *
-	 * @spec openspec/specs/i18n-api-language-negotiation/spec.md#requirement-the-write-side-x-translation-target-language-header-must-be-honoured-on-postputpatch
-	 */
-	private static function sameLanguageMap(array $left, array $right): bool {
-		ksort($left);
-		ksort($right);
-
-		return $left === $right;
-	}//end sameLanguageMap()
 
 	/**
 	 * Whether a value is an array keyed by language.

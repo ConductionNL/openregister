@@ -32,7 +32,7 @@ use OCP\IRequest;
 /**
  * List, create, read, update and discard the drafts of an object the caller may reach.
  *
- * @spec openspec/changes/archive/2026-11-30-records-draft-versions
+ * @spec openspec/specs/content-versioning/spec.md
  */
 final class VersionsDraftActions {
 	/**
@@ -54,7 +54,7 @@ final class VersionsDraftActions {
 	 *
 	 * @return JSONResponse
 	 *
-	 * @spec openspec/changes/archive/2026-11-30-records-draft-versions
+	 * @spec openspec/specs/content-versioning/spec.md
 	 */
 	public function visible(VersionsTarget $target): JSONResponse {
 		$drafts = $this->services->drafts->visibleDrafts(access: $target->access());
@@ -69,7 +69,7 @@ final class VersionsDraftActions {
 	 *
 	 * @return JSONResponse 201 with the draft; 403 without the right to change the object; 422 for a bad or taken key.
 	 *
-	 * @spec openspec/changes/archive/2026-11-30-records-draft-versions
+	 * @spec openspec/specs/content-versioning/spec.md
 	 */
 	public function create(VersionsTarget $target): JSONResponse {
 		if ($this->services->drafts->mayCreate(access: $target->access()) === false) {
@@ -96,7 +96,7 @@ final class VersionsDraftActions {
 	 *
 	 * @return JSONResponse
 	 *
-	 * @spec openspec/changes/archive/2026-11-30-records-draft-versions
+	 * @spec openspec/specs/content-versioning/spec.md
 	 */
 	public function show(DraftTarget $found, string $key): JSONResponse {
 		$object = $found->target->object;
@@ -112,7 +112,7 @@ final class VersionsDraftActions {
 	 *
 	 * @return JSONResponse
 	 *
-	 * @spec openspec/changes/archive/2026-11-30-records-draft-versions
+	 * @spec openspec/specs/content-versioning/spec.md
 	 */
 	public function update(DraftTarget $found): JSONResponse {
 		$saved = $this->services->drafts->update(draft: $found->draft, access: $found->target->access(), changes: $this->changes());
@@ -127,7 +127,7 @@ final class VersionsDraftActions {
 	 *
 	 * @return JSONResponse 204.
 	 *
-	 * @spec openspec/changes/archive/2026-11-30-records-draft-versions
+	 * @spec openspec/specs/content-versioning/spec.md
 	 */
 	public function discard(DraftTarget $found): JSONResponse {
 		$this->services->drafts->discard(draft: $found->draft, access: $found->target->access());

@@ -76,21 +76,33 @@ final class FlowSendRecipients {
 	 * @spec openspec/specs/flow-send-email-external-recipients/spec.md#requirement-a-send-email-step-reaches-an-address-only-as-far-as-the-step-allows
 	 */
 	private function resolveItems(FlowSend $send): void {
-		$mode = $this->addresses->externalRecipientMode(config: $send->config);
-		foreach ($send->items as $index => $item) {
-			$json = (array)($item[FlowItems::JSON] ?? []);
-			$resolved = $this->addresses->resolveAll(
-				recipients: ($send->config['recipients'] ?? []),
-				lookup: new RecipientLookup(json: $json, acceptAddresses: $send->acceptsAddresses())
-			);
-			$screened = $this->addresses->screenAddresses(
-				addresses: $resolved['addresses'],
-				policy: $this->addresses->policyFor(json: $json, mode: $mode)
-			);
-			$send->perItem[$index] = new FlowSendItem(json: $json, uids: $resolved['uids'], addresses: $screened['allowed']);
-			$send->note(resolved: $resolved, screened: $screened);
+		foreach (array_keys($send->items) as $index) {
+			$this->resolveItem(send: $send, index: $index);
 		}
 	}//end resolveItems()
+
+	/**
+	 * Resolve and screen one item's recipients into the send's per-item list.
+	 *
+	 * @param FlowSend   $send  The send.
+	 * @param int|string $index The item's index in the send.
+	 *
+	 * @return void
+	 */
+	private function resolveItem(FlowSend $send, int|string $index): void {
+		$json     = (array)($send->items[$index][FlowItems::JSON] ?? []);
+		$resolved = $this->addresses->resolveAll(
+			recipients: ($send->config['recipients'] ?? []),
+			lookup: new RecipientLookup(json: $json, acceptAddresses: $send->acceptsAddresses())
+		);
+		$mode     = $this->addresses->externalRecipientMode(config: $send->config);
+		$screened = $this->addresses->screenAddresses(
+			addresses: $resolved['addresses'],
+			policy: $this->addresses->policyFor(json: $json, mode: $mode)
+		);
+		$send->perItem[$index] = new FlowSendItem(json: $json, uids: $resolved['uids'], addresses: $screened['allowed']);
+		$send->note(resolved: $resolved, screened: $screened);
+	}//end resolveItem()
 
 	/**
 	 * Log the recipient entries that resolved to no user or group.

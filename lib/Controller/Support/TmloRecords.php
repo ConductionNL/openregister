@@ -32,7 +32,7 @@ use OCA\OpenRegister\Kernel\Contracts\Core\TmloServiceInterface;
 /**
  * Services of the tmlo API.
  *
- * @spec openspec/changes/retrofit-2026-05-24-tmlo-metadata/tasks.md#task-1
+ * @spec openspec/specs/tmlo-metadata/spec.md
  */
 final class TmloRecords {
 	/**
@@ -55,7 +55,7 @@ final class TmloRecords {
 	 * @param TmloServiceInterface    $tmloService    TMLO metadata service
 	 * @param ObjectOperationsInterface  $objectService  Object service for querying objects
 	 *
-	 * @spec openspec/changes/retrofit-2026-05-24-tmlo-metadata/tasks.md#task-1
+	 * @spec openspec/specs/tmlo-metadata/spec.md
 	 */
 	public function __construct(
 		public readonly RegisterMapperInterface $registerMapper,

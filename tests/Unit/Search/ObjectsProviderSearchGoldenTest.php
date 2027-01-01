@@ -57,6 +57,12 @@ use Psr\Log\AbstractLogger;
 #[UsesClass(\OCA\OpenRegister\Search\SearchScopeCatalog::class)]
 #[UsesClass(\OCA\OpenRegister\Service\Search\SearchHitExcerpt::class)]
 #[UsesClass(\OCA\OpenRegister\Service\Search\SearchHitLinks::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Search\ObjectsChunkSearch::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Search\ObjectsFileArm::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Search\ObjectsSchemaTarget::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Search\ObjectsSearchWindow::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Search\SearchableSchemaIds::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Service\Search\SearchHitLanguage::class)]
 class ObjectsProviderSearchGoldenTest extends TestCase {
 	private const FIXTURE = __DIR__ . '/fixtures/objects-provider-search-golden.json';
 

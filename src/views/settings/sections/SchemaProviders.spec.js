@@ -1,4 +1,4 @@
-/**
+/*!
  * The schema providers section and its add/edit form: preset rows hide Remove
  * and lock their configuration, the credential is write-only, a connection test
  * renders the probe answer, and the nightly check switch writes its setting.
@@ -7,6 +7,7 @@
  * @license EUPL-1.2
  * @copyright 2026 Conduction B.V.
  */
+
 import axios from '@nextcloud/axios'
 import { showError } from '@nextcloud/dialogs'
 import { readFileSync } from 'fs'

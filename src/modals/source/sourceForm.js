@@ -1,4 +1,4 @@
-/**
+/*!
  * The form values of the source edit modal.
  *
  * @spec exclude UI plumbing of the source edit modal.

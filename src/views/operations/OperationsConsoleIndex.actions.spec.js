@@ -1,4 +1,4 @@
-/**
+/*!
  * The operations console's actions: each marks what is busy while it runs,
  * clears the last error, shows the server's own refusal in the field the
  * endpoint words it in, and falls back to one sentence without one.
@@ -7,6 +7,7 @@
  * @license EUPL-1.2
  * @copyright 2026 Conduction B.V.
  */
+
 import axios from '@nextcloud/axios'
 import OperationsConsoleIndex from './OperationsConsoleIndex.vue'
 

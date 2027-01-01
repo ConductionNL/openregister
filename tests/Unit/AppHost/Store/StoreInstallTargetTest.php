@@ -26,6 +26,8 @@ declare(strict_types=1);
 namespace OCA\OpenRegister\Tests\Unit\AppHost\Store;
 
 use OCA\OpenRegister\AppHost\Store\GenericStoreInstaller;
+use OCA\OpenRegister\AppHost\Store\StoreInstallChoice;
+use OCA\OpenRegister\AppHost\Store\StoreInstallPlan;
 use OCA\OpenRegister\AppHost\Store\StoreInstallTarget;
 use OCA\OpenRegister\AppHost\Store\StoreManifest;
 use OCA\OpenRegister\Db\ObjectEntity;
@@ -146,14 +148,13 @@ class StoreInstallTargetTest extends TestCase {
 		);
 
 		$report = $installer->install(
-			store: $this->worldStore(),
+			plan: self::plan(store: $this->worldStore(), target: 'world-1'),
 			item: [
 				'components' => [
 					['schema' => 'larping_skill', 'object' => ['name' => 'Herbalism']],
 					['schema' => 'condition', 'object' => ['name' => 'Poisoned', 'setting' => 'another-world']],
 				],
-			],
-			target: 'world-1'
+			]
 		);
 
 		$this->assertTrue($report['success']);
@@ -184,7 +185,7 @@ class StoreInstallTargetTest extends TestCase {
 			logger: $this->createMock(LoggerInterface::class)
 		);
 
-		$installer->install(store: $this->worldStore(), item: ['components' => [['schema' => 'larping_skill', 'object' => ['name' => 'Herbalism']]]]);
+		$installer->install(plan: self::plan(store: $this->worldStore()), item: ['components' => [['schema' => 'larping_skill', 'object' => ['name' => 'Herbalism']]]]);
 
 		$this->assertArrayNotHasKey('setting', $saved[0]);
 	}//end testAnInstallWithoutATargetIsUnchanged()
@@ -229,4 +230,16 @@ class StoreInstallTargetTest extends TestCase {
 
 		$this->assertSame($bundle, $stamp->applyTo(bundle: $bundle));
 	}//end testAnEmptyStampLeavesTheBundleAlone()
+
+	/**
+	 * The install plan for a store block and an optional target.
+	 *
+	 * @param StoreManifest $store  The declared store block.
+	 * @param string        $target The chosen install target, '' for none.
+	 *
+	 * @return StoreInstallPlan The plan the installer takes.
+	 */
+	private static function plan(StoreManifest $store, string $target=''): StoreInstallPlan {
+		return new StoreInstallPlan(store: $store, choice: new StoreInstallChoice(slug: 'an-item', target: $target));
+	}//end plan()
 }//end class

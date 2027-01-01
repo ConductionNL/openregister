@@ -56,7 +56,7 @@ final class MagicWriteState {
 	 *
 	 * @var boolean
 	 */
-	public bool $deferNextAnnouncement = false;
+	public bool $holdNextInsert = false;
 
 	/**
 	 * Whether the insert being announced right now holds its event back.
@@ -70,7 +70,7 @@ final class MagicWriteState {
 	 *
 	 * @var array<int, array{entity: ObjectEntity, target: RegisterSchema, replaced: ObjectEntity|null}>
 	 */
-	public array $deferredInsertAnnouncements = [];
+	public array $heldAnnouncements = [];
 
 	/**
 	 * Writes that may only land on a live row, by uuid, with the refusal to throw when they cannot.

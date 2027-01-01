@@ -246,7 +246,7 @@ final class ScheduledFilterEvaluator {
 	 *
 	 * @return bool
 	 *
-	 * @spec openspec/changes/archive/2026-12-09-notification-created-filter-type-aware-comparison/tasks.md#task-2.1
+	 * @spec openspec/specs/notificatie-engine/spec.md
 	 */
 	private function equalityMatches(ScheduledFilterClause $clause): bool {
 		$read  = ['actual' => $clause->actual, 'type' => $this->comparedType(clause: $clause)];
@@ -266,7 +266,7 @@ final class ScheduledFilterEvaluator {
 	 *
 	 * @return bool
 	 *
-	 * @spec openspec/changes/archive/2026-12-09-notification-created-filter-type-aware-comparison/tasks.md#task-2.1
+	 * @spec openspec/specs/notificatie-engine/spec.md
 	 */
 	private function sameValue(array $read, mixed $expected): bool {
 		if (is_array($read['actual']) === true || is_array($expected) === true) {
@@ -283,7 +283,7 @@ final class ScheduledFilterEvaluator {
 	 *
 	 * @return string
 	 *
-	 * @spec openspec/changes/archive/2026-12-09-notification-created-filter-type-aware-comparison/tasks.md#task-2.1
+	 * @spec openspec/specs/notificatie-engine/spec.md
 	 */
 	private function comparedType(ScheduledFilterClause $clause): string {
 		if ($clause->declaredType !== null) {

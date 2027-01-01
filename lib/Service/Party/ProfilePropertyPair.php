@@ -16,7 +16,7 @@
  *
  * @link https://OpenRegister.app
  *
- * @spec openspec/changes/organisation-register-profile/specs/party-model/spec.md
+ * @spec openspec/specs/party-model/spec.md
  */
 
 declare(strict_types=1);
@@ -26,7 +26,7 @@ namespace OCA\OpenRegister\Service\Party;
 /**
  * What the profile expects and what the schema declares, at one property or one level of properties.
  *
- * @spec openspec/changes/organisation-register-profile/specs/party-model/spec.md#requirement-a-party-schema-may-declare-a-shipped-profile
+ * @spec openspec/specs/party-model/spec.md#requirement-a-party-schema-may-declare-a-shipped-profile
  */
 final class ProfilePropertyPair {
 
@@ -47,7 +47,7 @@ final class ProfilePropertyPair {
 	 *
 	 * @return mixed The profile's `type`.
 	 *
-	 * @spec openspec/changes/organisation-register-profile/specs/party-model/spec.md#requirement-a-party-schema-may-declare-a-shipped-profile
+	 * @spec openspec/specs/party-model/spec.md#requirement-a-party-schema-may-declare-a-shipped-profile
 	 */
 	public function expectedType(): mixed {
 		return ($this->expected['type'] ?? null);
@@ -60,7 +60,7 @@ final class ProfilePropertyPair {
 	 *
 	 * @return self The pair below; the schema side is empty when it lacks the key.
 	 *
-	 * @spec openspec/changes/organisation-register-profile/specs/party-model/spec.md#requirement-a-party-schema-may-declare-a-shipped-profile
+	 * @spec openspec/specs/party-model/spec.md#requirement-a-party-schema-may-declare-a-shipped-profile
 	 */
 	public function below(string $key): self {
 		return new self(expected: (array) ($this->expected[$key] ?? []), declared: (array) ($this->declared[$key] ?? []));

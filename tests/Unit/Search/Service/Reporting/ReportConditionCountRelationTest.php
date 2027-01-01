@@ -91,6 +91,7 @@ final class ReportConditionCountRelationTest extends TestCase {
 	protected function setUp(): void {
 		$register = new Register();
 		$register->setId(4);
+		$register->setSchemas([12, 13]);
 		$cases = new Schema();
 		$cases->setId(12);
 		$cases->setSlug('cases');
@@ -106,6 +107,7 @@ final class ReportConditionCountRelationTest extends TestCase {
 				$schema = $cases;
 				if ($schemaRef !== 'cases') {
 					$schema = new Schema();
+					$schema->setId(13);
 					$schema->setSlug($schemaRef);
 				}
 

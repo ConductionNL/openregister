@@ -120,6 +120,23 @@ class RegistersControllerImportGoldenTest extends TestCase {
 		$this->assertSame([false], $this->ranAsSystem);
 	}//end testAnOrdinaryImportIsNotElevated()
 
+	public function testSchemasAnImportCreatesJoinTheRegisterByItsNumericIdWhenTheRouteNamesItBySlug(): void {
+		$this->calls = [];
+		$controller = $this->buildController(
+			case: [
+				'file' => ['name' => 'config.json', 'content' => json_encode(['openapi' => '3.0.0', 'components' => ['schemas' => []]])],
+				'configResult' => ['registers' => [], 'schemas' => [10, 20, 30], 'objects' => []],
+			]
+		);
+
+		$response = $controller->import('products', false);
+
+		$updates = array_values(array_filter($this->calls, static fn (array $call): bool => $call['method'] === 'registerService.updateFromArray'));
+		$this->assertSame(200, $response->getStatus());
+		$this->assertCount(1, $updates);
+		$this->assertSame(1, $updates[0]['args'][0], 'the register is updated by the id it was found under, not by the slug in the route');
+	}//end testSchemasAnImportCreatesJoinTheRegisterByItsNumericIdWhenTheRouteNamesItBySlug()
+
 	public static function cases(): array {
 		$excel = ['name' => 'data.xlsx', 'content' => 'xlsx-bytes'];
 		$csv = ['name' => 'data.csv', 'content' => "a,b\n1,2\n"];

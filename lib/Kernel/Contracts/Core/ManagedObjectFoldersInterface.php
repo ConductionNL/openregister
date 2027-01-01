@@ -22,7 +22,6 @@ namespace OCA\OpenRegister\Kernel\Contracts\Core;
 
 use Exception;
 use OCA\OpenRegister\Db\ObjectEntity;
-use OCA\OpenRegister\Service\File\ObjectFolderOptions;
 use OCP\Files\Folder;
 use OCP\Files\NotPermittedException;
 use OCP\IUser;

@@ -63,18 +63,31 @@ final class AuditRowWriter {
 		try {
 			$this->mapper->insertAuditTrails(entries: $rows, chunkSize: RevealFlusherInterface::CHUNK);
 		} catch (Throwable $e) {
-			$this->logger->error(
-				message: $failure,
-				context: [
-					'file' => __FILE__,
-					'line' => __LINE__,
-					'entries' => count($rows),
-					'exception' => $e->getMessage(),
-				]
-			);
+			$this->logFailure(failure: $failure, entries: count($rows), exception: $e);
 			return 0;
 		}
 
 		return count($rows);
 	}//end write()
+
+	/**
+	 * Log a failed write at ERROR, with the number of rows it held.
+	 *
+	 * @param string    $failure   The error message logged.
+	 * @param int       $entries   How many rows the write held.
+	 * @param Throwable $exception What the mapper threw.
+	 *
+	 * @return void
+	 */
+	private function logFailure(string $failure, int $entries, Throwable $exception): void {
+		$this->logger->error(
+			message: $failure,
+			context: [
+				'file' => __FILE__,
+				'line' => __LINE__,
+				'entries' => $entries,
+				'exception' => $exception->getMessage(),
+			]
+		);
+	}//end logFailure()
 }//end class

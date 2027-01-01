@@ -13,6 +13,7 @@ declare(strict_types=1);
 namespace OCA\OpenRegister\Tests\Unit\Service;
 
 use OCA\OpenRegister\Service\TenantLogRedactor;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 use ReflectionMethod;
 
@@ -20,9 +21,8 @@ use ReflectionMethod;
  * The secret lists TenantLogRedactor reads from tenant-log-secrets.json: the
  * key fragments, and the value patterns byte for byte as they were written
  * in PHP, each one matching the secret it is there for.
- *
- * @covers \OCA\OpenRegister\Service\TenantLogRedactor
  */
+#[CoversClass(\OCA\OpenRegister\Service\TenantLogRedactor::class)]
 class TenantLogSecretsFileTest extends TestCase {
 
 	/**

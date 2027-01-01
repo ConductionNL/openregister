@@ -29,14 +29,13 @@ use OCA\OpenRegister\Service\Exchange\EncryptedSetException;
 use OCA\OpenRegister\Service\Exchange\EncryptedSetHeader;
 use OCA\OpenRegister\Service\Exchange\EncryptedSetReader;
 use OCA\OpenRegister\Service\Exchange\EncryptedSetWriter;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 
-/**
- * @covers \OCA\OpenRegister\Service\Exchange\EncryptedSetWriter
- * @covers \OCA\OpenRegister\Service\Exchange\EncryptedSetReader
- * @covers \OCA\OpenRegister\Service\Exchange\EncryptedSetHeader
- * @covers \OCA\OpenRegister\Service\Exchange\EncryptedSetException
- */
+#[CoversClass(\OCA\OpenRegister\Service\Exchange\EncryptedSetWriter::class)]
+#[CoversClass(\OCA\OpenRegister\Service\Exchange\EncryptedSetReader::class)]
+#[CoversClass(\OCA\OpenRegister\Service\Exchange\EncryptedSetHeader::class)]
+#[CoversClass(\OCA\OpenRegister\Service\Exchange\EncryptedSetException::class)]
 class EncryptedSetRoundTripTest extends TestCase {
 
 	/**

@@ -30,27 +30,28 @@ use OCA\OpenRegister\Db\RegisterSchema;
 use OCA\OpenRegister\Db\Schema;
 use OCA\OpenRegister\Exception\SharedMasterDataWriteException;
 use OCA\OpenRegister\Service\DeclaredRow;
+use OCA\OpenRegister\Service\Object\DeletableRow;
 use OCA\OpenRegister\Service\Object\DeleteCaller;
 use OCA\OpenRegister\Service\Object\DeleteRowRules;
 use OCA\OpenRegister\Service\Object\PermissionHandlerInterface;
 use OCA\OpenRegister\Service\OrganisationServiceInterface;
 use OCA\OpenRegister\Service\SharedMasterDataService;
 use OCA\OpenRegister\Service\SharedMasterDataServiceInterface;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Container\ContainerInterface;
 
-/**
- * @covers \OCA\OpenRegister\Service\Object\DeleteRowRules
- * @uses   \OCA\OpenRegister\Db\RegisterSchema
- * @uses   \OCA\OpenRegister\Db\ObjectEntity
- * @uses   \OCA\OpenRegister\Db\Register
- * @uses   \OCA\OpenRegister\Db\Schema
- * @uses   \OCA\OpenRegister\Exception\SharedMasterDataWriteException
- * @uses   \OCA\OpenRegister\Service\DeclaredRow
- * @uses   \OCA\OpenRegister\Service\Object\DeleteCaller
- * @uses   \OCA\OpenRegister\Service\Object\PermissionCheckOptions
- * @uses   \OCA\OpenRegister\Service\OrganisationContext
- */
+#[CoversClass(\OCA\OpenRegister\Service\Object\DeleteRowRules::class)]
+#[UsesClass(\OCA\OpenRegister\Db\RegisterSchema::class)]
+#[UsesClass(\OCA\OpenRegister\Db\ObjectEntity::class)]
+#[UsesClass(\OCA\OpenRegister\Db\Register::class)]
+#[UsesClass(\OCA\OpenRegister\Db\Schema::class)]
+#[UsesClass(\OCA\OpenRegister\Exception\SharedMasterDataWriteException::class)]
+#[UsesClass(\OCA\OpenRegister\Service\DeclaredRow::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Object\DeleteCaller::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Object\PermissionCheckOptions::class)]
+#[UsesClass(\OCA\OpenRegister\Service\OrganisationContext::class)]
 final class DeleteRowRulesSharedMasterDataTest extends TestCase {
 
 	private const ORGS = ['aaaaaaaa-0000-0000-0000-000000000001'];
@@ -120,7 +121,7 @@ final class DeleteRowRulesSharedMasterDataTest extends TestCase {
 
 		try {
 			$this->rules(refused: SharedMasterDataService::SCHEMAS, permission: $permission)
-				->assertDeletable(row: new ObjectEntity(), table: self::table(), caller: new DeleteCaller(userId: 'anna'));
+				->assertDeletable(target: new DeletableRow(row: new ObjectEntity(), table: self::table()), caller: new DeleteCaller(userId: 'anna'));
 			$this->fail('a row of a consumed schema was deletable');
 		} catch (SharedMasterDataWriteException $e) {
 			$this->assertSame('schema', $e->getResourceType());
@@ -139,7 +140,7 @@ final class DeleteRowRulesSharedMasterDataTest extends TestCase {
 		$permission->expects($this->once())->method('checkPermission');
 
 		$this->rules(refused: null, permission: $permission)
-			->assertDeletable(row: new ObjectEntity(), table: self::table(), caller: new DeleteCaller(userId: 'anna'));
+			->assertDeletable(target: new DeletableRow(row: new ObjectEntity(), table: self::table()), caller: new DeleteCaller(userId: 'anna'));
 
 		$this->assertSame([SharedMasterDataService::REGISTERS . '#4', SharedMasterDataService::SCHEMAS . '#9'], $this->asked);
 	}//end testAWritableRowIsAskedTheDeleteRight()

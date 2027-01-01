@@ -31,6 +31,8 @@ use OCA\OpenRegister\Service\SettingsService;
 use OCA\OpenRegister\Tests\Support\AuditTrailEvents;
 use OCP\IDBConnection;
 use OCP\IUserSession;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 use RuntimeException;
@@ -42,35 +44,34 @@ use RuntimeException;
  * The archival gate's control (an active object is still refused, so the
  * delete handler is never reached and nothing is recorded) is
  * ObjectServiceDraftDeleteTest.
- *
- * @covers \OCA\OpenRegister\Service\Object\DraftRemovalRecord
- * @covers \OCA\OpenRegister\Service\Object\DeleteObject
- * @uses \OCA\OpenRegister\Service\Object\DeletionStore
- * @uses \OCA\OpenRegister\Service\Object\DeletionRecording
- * @uses \OCA\OpenRegister\Service\Object\DeletionChecks
- * @uses \OCA\OpenRegister\Service\Object\DeletionDelegates
- * @uses \OCA\OpenRegister\Service\Object\DeletionTarget
- * @uses \OCA\OpenRegister\Db\ObjectEntity
- * @uses \OCA\OpenRegister\Db\Register
- * @uses \OCA\OpenRegister\Db\Schema
- * @uses \OCA\OpenRegister\Db\AuditTrail
- * @uses \OCA\OpenRegister\Db\AuditTrail\NamedActor
- * @uses \OCA\OpenRegister\Db\AuditTrail\ObjectAuditEvent
- * @uses \OCA\OpenRegister\Db\AuditTrail\ObjectAuditEventOptions
- * @uses \OCA\OpenRegister\Db\RegisterSchema
- * @uses \OCA\OpenRegister\Db\Schema\ConfigurationEntryRules
- * @uses \OCA\OpenRegister\Db\Schema\ConfigurationValidator
- * @uses \OCA\OpenRegister\Service\Object\AuditRecording
- * @uses \OCA\OpenRegister\Service\Object\DeletionAttribution
- * @uses \OCA\OpenRegister\Service\Object\DeletionIntegrity
- * @uses \OCA\OpenRegister\Service\Object\RemovalOptions
- * @uses \OCA\OpenRegister\Service\Object\RemovedDraft
- * @uses \OCA\OpenRegister\Db\LockTerms
- * @uses \OCA\OpenRegister\Db\MagicMapper\StatisticsScope
- * @uses \OCA\OpenRegister\Db\SoftDeletion
- * @uses \OCA\OpenRegister\Kernel\Contracts\ListQuery
- * @uses   \OCA\OpenRegister\Kernel\Contracts\Core\ObjectAuditEntry
  */
+#[CoversClass(\OCA\OpenRegister\Service\Object\DraftRemovalRecord::class)]
+#[CoversClass(\OCA\OpenRegister\Service\Object\DeleteObject::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Object\DeletionStore::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Object\DeletionRecording::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Object\DeletionChecks::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Object\DeletionDelegates::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Object\DeletionTarget::class)]
+#[UsesClass(\OCA\OpenRegister\Db\ObjectEntity::class)]
+#[UsesClass(\OCA\OpenRegister\Db\Register::class)]
+#[UsesClass(\OCA\OpenRegister\Db\Schema::class)]
+#[UsesClass(\OCA\OpenRegister\Db\AuditTrail::class)]
+#[UsesClass(\OCA\OpenRegister\Db\AuditTrail\NamedActor::class)]
+#[UsesClass(\OCA\OpenRegister\Db\AuditTrail\ObjectAuditEvent::class)]
+#[UsesClass(\OCA\OpenRegister\Db\AuditTrail\ObjectAuditEventOptions::class)]
+#[UsesClass(\OCA\OpenRegister\Db\RegisterSchema::class)]
+#[UsesClass(\OCA\OpenRegister\Db\Schema\ConfigurationEntryRules::class)]
+#[UsesClass(\OCA\OpenRegister\Db\Schema\ConfigurationValidator::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Object\AuditRecording::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Object\DeletionAttribution::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Object\DeletionIntegrity::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Object\RemovalOptions::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Object\RemovedDraft::class)]
+#[UsesClass(\OCA\OpenRegister\Db\LockTerms::class)]
+#[UsesClass(\OCA\OpenRegister\Db\MagicMapper\StatisticsScope::class)]
+#[UsesClass(\OCA\OpenRegister\Db\SoftDeletion::class)]
+#[UsesClass(\OCA\OpenRegister\Kernel\Contracts\ListQuery::class)]
+#[UsesClass(\OCA\OpenRegister\Kernel\Contracts\Core\ObjectAuditEntry::class)]
 class DraftRemovalRecordTest extends TestCase {
 
 	/**

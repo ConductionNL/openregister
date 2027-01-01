@@ -29,7 +29,7 @@
  *
  * @link https://OpenRegister.app
  *
- * @spec openspec/changes/dsar-escalation-and-dpia/specs/dsar-deadline-escalation/spec.md
+ * @spec openspec/specs/dsar-deadline-escalation/spec.md
  */
 
 declare(strict_types=1);
@@ -43,7 +43,7 @@ use OCA\OpenRegister\Notifications\Service\Notification\RecipientResolverInterfa
 /**
  * Resolve the pack-declared privacy-officer group to notification uids.
  *
- * @spec openspec/changes/dsar-escalation-and-dpia/specs/dsar-deadline-escalation/spec.md
+ * @spec openspec/specs/dsar-deadline-escalation/spec.md
  *   (Requirement: Deadline breach is stamped on the case and visible to the privacy officer)
  */
 class PrivacyOfficerRecipientResolver implements RecipientResolverInterface {
@@ -78,7 +78,7 @@ class PrivacyOfficerRecipientResolver implements RecipientResolverInterface {
 	 *
 	 * @SuppressWarnings(PHPMD.UnusedFormalParameter) $context is part of the resolver contract.
 	 *
-	 * @spec openspec/changes/dsar-escalation-and-dpia/specs/dsar-deadline-escalation/spec.md
+	 * @spec openspec/specs/dsar-deadline-escalation/spec.md
 	 *   (Scenario: Breach notifies handler and privacy officer)
 	 */
 	#[\Override]

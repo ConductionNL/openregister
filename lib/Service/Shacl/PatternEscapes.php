@@ -65,6 +65,29 @@ final class PatternEscapes {
 	private const SINGLE_ESCAPES = '\\|.-^?*+{}()[]$';
 
 	/**
+	 * The members of each multi-character escape.
+	 *
+	 * @var array<string, string>
+	 */
+	private const CLASS_MEMBERS = [
+		'd' => '\p{Nd}',
+		'D' => '\P{Nd}',
+		's' => self::SPACE,
+		'S' => self::NON_SPACE,
+		'w' => '\p{L}\p{M}\p{N}\p{S}',
+		'W' => '\p{P}\p{Z}\p{C}',
+		'i' => self::NAME_START,
+		'c' => self::NAME_START.self::NAME_EXTRA,
+	];
+
+	/**
+	 * The negated name escapes and the escape each one negates.
+	 *
+	 * @var array<string, string>
+	 */
+	private const NEGATED_ESCAPES = ['I' => 'i', 'C' => 'c'];
+
+	/**
 	 * An escape: `\` and what follows.
 	 *
 	 * @param array<int, string>   $chars The pattern's characters.
@@ -74,6 +97,8 @@ final class PatternEscapes {
 	 * @return array{0: string, 1: int} The PCRE text and the last position read.
 	 *
 	 * @throws UnsupportedPatternException When the escape has no PCRE form.
+	 *
+	 * @spec openspec/changes/shacl-validation/specs/shacl-validation/spec.md
 	 */
 	public function escape(array $chars, int $at, array $state): array {
 		$next = ($chars[$at + 1] ?? '');
@@ -81,8 +106,9 @@ final class PatternEscapes {
 			return $this->categoryEscape(chars: $chars, at: $at, state: $state);
 		}
 
-		if (preg_match('/^[1-9]$/', $next) === 1 && $state['inClass'] === false) {
-			return ['\\g{'.$next.'}', ($at + 1)];
+		$backReference = $this->backReference(letter: $next, state: $state);
+		if ($backReference !== null) {
+			return [$backReference, ($at + 1)];
 		}
 
 		$class = $this->classEscape(letter: $next, state: $state);
@@ -92,6 +118,22 @@ final class PatternEscapes {
 
 		return [$this->singleEscape(letter: $next, pattern: $state['pattern']), ($at + 1)];
 	}//end escape()
+
+	/**
+	 * A back-reference `\1` to `\9`, which has no meaning inside a character class.
+	 *
+	 * @param string               $letter The character after the backslash.
+	 * @param array<string, mixed> $state  The state.
+	 *
+	 * @return string|null The PCRE back-reference, or null when this is no back-reference.
+	 */
+	private function backReference(string $letter, array $state): ?string {
+		if (preg_match('/^[1-9]$/', $letter) !== 1 || $state['inClass'] !== false) {
+			return null;
+		}
+
+		return '\\g{'.$letter.'}';
+	}//end backReference()
 
 	/**
 	 * A single-character escape: `\n`, `\r`, `\t` and the escaped metacharacters.
@@ -126,30 +168,19 @@ final class PatternEscapes {
 	 * @throws UnsupportedPatternException On a negated name class inside a class.
 	 */
 	private function classEscape(string $letter, array $state): ?string {
-		$members = [
-			'd' => '\p{Nd}',
-			'D' => '\P{Nd}',
-			's' => self::SPACE,
-			'S' => self::NON_SPACE,
-			'w' => '\p{L}\p{M}\p{N}\p{S}',
-			'W' => '\p{P}\p{Z}\p{C}',
-			'i' => self::NAME_START,
-			'c' => self::NAME_START.self::NAME_EXTRA,
-		];
 		if ($state['inClass'] === true) {
-			return $this->classMember(letter: $letter, members: $members, pattern: $state['pattern']);
+			return $this->classMember(letter: $letter, members: self::CLASS_MEMBERS, pattern: $state['pattern']);
 		}
 
-		$negated = ['I' => 'i', 'C' => 'c'];
-		if (isset($negated[$letter]) === true) {
-			return '[^'.$members[$negated[$letter]].']';
+		if (isset(self::NEGATED_ESCAPES[$letter]) === true) {
+			return '[^'.self::CLASS_MEMBERS[self::NEGATED_ESCAPES[$letter]].']';
 		}
 
-		if (isset($members[$letter]) === false) {
+		if (isset(self::CLASS_MEMBERS[$letter]) === false) {
 			return null;
 		}
 
-		return '['.$members[$letter].']';
+		return '['.self::CLASS_MEMBERS[$letter].']';
 	}//end classEscape()
 
 	/**

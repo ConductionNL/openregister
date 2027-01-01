@@ -65,6 +65,9 @@ use Psr\Log\LoggerInterface;
 #[UsesClass(\OCA\OpenRegister\Controller\Support\InboundMessageReader::class)]
 #[UsesClass(\OCA\OpenRegister\Controller\Support\InboundMessageServices::class)]
 #[UsesClass(\OCA\OpenRegister\Controller\Support\InboundMessageViewing::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Files\Service\InboundMessage\RemoteReferenceRules::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Files\Service\TextExtraction\EmlAttachmentReader::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Files\Service\TextExtraction\EmlHeaderReader::class)]
 final class InboundMessageControllerFrameTest extends TestCase {
 
 	private const EML = "From: Fien Fictief <fien@example.org>\r\nTo: balie@example.org\r\nSubject: Foto\r\n"

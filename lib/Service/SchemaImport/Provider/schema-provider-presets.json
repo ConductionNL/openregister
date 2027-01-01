@@ -10,6 +10,10 @@
             "repository": "developer-overheid-nl/don-static",
             "ref": "main",
             "path": "assets/schemas",
+            "folderLabels": {
+                "don": "Schemas of developer.overheid.nl (Organisation, API, repository)",
+                "adr": "Schemas per version of the API Design Rules"
+            },
             "fetchBase": "https://static.developer.overheid.nl/schemas/",
             "idRewrite": {
                 "from": "https://schemas.developer.overheid.nl/",

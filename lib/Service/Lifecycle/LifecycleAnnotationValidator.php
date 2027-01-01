@@ -115,34 +115,58 @@ final class LifecycleAnnotationValidator implements LifecycleAnnotationValidator
 
 		$annotation = $this->normalisedAnnotation(annotation: $schema['x-openregister-lifecycle']);
 
-		// Edges mode is checked first: its block refuses every other mode beside
-		// it by name, and its states are definition rows, not an enum.
-		if (isset($annotation['edges']) === true) {
-			$errors = array_merge(
-				$this->declaredFieldErrors(annotation: $annotation, schema: $schema),
-				$this->forms->validateEndpoints(annotation: $annotation),
-				$this->edges->validate(annotation: $annotation)
-			);
-			return array_merge($errors, $this->unscopedStateErrors(annotation: $annotation, schema: $schema));
-		}
-
-		// Provider mode is checked BEFORE graph so an annotation that declares
-		// both is refused by the provider-mode conflict rule, with a message
-		// naming the real mistake.
-		if (isset($annotation['provider']) === true) {
-			$errors = $this->validateProviderMode(annotation: $annotation, schema: $schema);
-			return array_merge($errors, $this->unscopedStateErrors(annotation: $annotation, schema: $schema));
-		}
-
-		// Graph mode: the lifecycle field is a `$ref` with no enum, so the graph
-		// block is shape-checked instead of the static `transitions`/enum contract.
-		if ($this->declaresGraph(annotation: $annotation) === true) {
-			$errors = $this->graph->validate(annotation: $annotation, schema: $schema);
+		$errors = $this->validateEnumlessMode(annotation: $annotation, schema: $schema);
+		if ($errors !== null) {
 			return array_merge($errors, $this->unscopedStateErrors(annotation: $annotation, schema: $schema));
 		}
 
 		return $this->validateStaticMode(annotation: $annotation, schema: $schema);
 	}//end validate()
+
+	/**
+	 * The errors of the modes whose states are not bound to an enum.
+	 *
+	 * Edges mode is checked first: its block refuses every other mode beside it by
+	 * name. Provider mode comes BEFORE graph so an annotation that declares both is
+	 * refused by the provider-mode conflict rule, naming the real mistake. Graph
+	 * mode has a `$ref` field with no enum, so its block is shape-checked instead.
+	 *
+	 * @param array<string, mixed> $annotation The normalised annotation.
+	 * @param array<string, mixed> $schema     The full schema definition.
+	 *
+	 * @return array<int, array{code: string, message: string}>|null Null when the annotation is in static mode.
+	 */
+	private function validateEnumlessMode(array $annotation, array $schema): ?array {
+		if (isset($annotation['edges']) === true) {
+			return $this->validateEdgesMode(annotation: $annotation, schema: $schema);
+		}
+
+		if (isset($annotation['provider']) === true) {
+			return $this->validateProviderMode(annotation: $annotation, schema: $schema);
+		}
+
+		if ($this->declaresGraph(annotation: $annotation) === true) {
+			return $this->graph->validate(annotation: $annotation, schema: $schema);
+		}
+
+		return null;
+	}//end validateEnumlessMode()
+
+	/**
+	 * The errors of an annotation in edges mode.
+	 *
+	 * @param array<string, mixed> $annotation The normalised annotation.
+	 * @param array<string, mixed> $schema     The full schema definition.
+	 *
+	 * @return array<int, array{code: string, message: string}>
+	 */
+	private function validateEdgesMode(array $annotation, array $schema): array {
+		return array_merge(
+			$this->declaredFieldErrors(annotation: $annotation, schema: $schema),
+			$this->forms->validateEndpoints(annotation: $annotation),
+			$this->edges->validate(annotation: $annotation)
+		);
+	}//end validateEdgesMode()
 
 	/**
 	 * The state errors of an annotation whose states are not bound to an enum.
@@ -248,6 +272,7 @@ final class LifecycleAnnotationValidator implements LifecycleAnnotationValidator
 
 		return array_merge(
 			$this->staticMode->validate(transitions: $transitions, enumSet: $scope['enumSet']),
+			(new LifecycleFiresAtValidator(properties: (array)($scope['schema']['properties'] ?? [])))->validateAll(transitions: $transitions),
 			$this->states->validateStates(
 				annotation: $annotation,
 				scope: LifecycleStateValidator::scopeOf(schema: $scope['schema'], enumSet: $scope['enumSet'])

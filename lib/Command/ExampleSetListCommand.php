@@ -99,11 +99,14 @@ class ExampleSetListCommand extends Command {
 	 * @param int|string $set The set.
 	 *
 	 * @return string The state, for the listing.
+	 *
+	 * @spec openspec/changes/example-set-refused-install-not-installed/specs/example-sets/spec.md#requirement-only-a-set-that-wrote-its-own-data-reads-as-installed
 	 */
 	private function stateOf(int|string $set): string {
-		$state = 'installed';
-		if ($this->sources->record->isEmpty(record: $this->sources->record->read(set: $set)) === true) {
-			$state = 'not installed';
+		$record = $this->sources->record->read(set: (string) $set);
+		$state  = 'installed';
+		if ($this->sources->record->isInstalled(record: $record) === false) {
+			$state = 'not installed'.self::prerequisitesLeft(record: $record);
 		}
 
 		$run = $this->admin?->activeRun(set: (string) $set);
@@ -113,4 +116,33 @@ class ExampleSetListCommand extends Command {
 
 		return $state;
 	}//end stateOf()
+
+	/**
+	 * The prerequisites a set that is not installed still holds, for example after a refused install imported its
+	 * required registers: `, prerequisites kept: registers brp, kvk; organisations created: 1`, or '' when it holds none.
+	 *
+	 * @param array<string, mixed> $record The set's install record.
+	 *
+	 * @return string
+	 *
+	 * @spec openspec/changes/example-set-refused-install-not-installed/specs/example-sets/spec.md#requirement-only-a-set-that-wrote-its-own-data-reads-as-installed
+	 */
+	private static function prerequisitesLeft(array $record): string {
+		$kept      = [];
+		$registers = array_keys(array_filter((array) ($record['registers'] ?? []), static fn ($jobs): bool => $jobs !== []));
+		if ($registers !== []) {
+			$kept[] = 'registers '.implode(', ', $registers);
+		}
+
+		$organisations = count((array) ($record['organisations'] ?? []));
+		if ($organisations > 0) {
+			$kept[] = 'organisations created: '.$organisations;
+		}
+
+		if ($kept === []) {
+			return '';
+		}
+
+		return ', prerequisites kept: '.implode('; ', $kept);
+	}//end prerequisitesLeft()
 }//end class

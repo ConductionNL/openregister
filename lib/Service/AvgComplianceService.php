@@ -32,7 +32,8 @@ declare(strict_types=1);
 namespace OCA\OpenRegister\Service;
 
 use OCA\OpenRegister\Db\Schema;
-use OCA\OpenRegister\Db\SchemaCatalogInterface;
+use OCA\OpenRegister\Kernel\Contracts\Core\RegisterSchemaCatalogInterface;
+use OCP\DB\QueryBuilder\IQueryBuilder;
 use OCP\IDBConnection;
 use Psr\Log\LoggerInterface;
 
@@ -71,13 +72,13 @@ class AvgComplianceService implements AvgComplianceServiceInterface {
 	 * Constructor.
 	 *
 	 * @param IDBConnection          $db           DB for the GdprEntity join.
-	 * @param SchemaCatalogInterface $catalog      Register and schema lookup (annotation check).
+	 * @param RegisterSchemaCatalogInterface $catalog      Register and schema lookup (annotation check).
 	 * @param LoggerInterface        $logger       Logger.
 	 * @param UnclassifiedProcessing $unclassified The fallback-gap count.
 	 */
 	public function __construct(
 		private readonly IDBConnection $db,
-		private readonly SchemaCatalogInterface $catalog,
+		private readonly RegisterSchemaCatalogInterface $catalog,
 		private readonly LoggerInterface $logger,
 		private readonly UnclassifiedProcessing $unclassified,
 	) {
@@ -247,6 +248,18 @@ class AvgComplianceService implements AvgComplianceServiceInterface {
 	 * @return array<int, array<string, mixed>>
 	 */
 	private function aggregatePiiBySchema(): array {
+		$result = $this->piiBySchemaQuery()->executeQuery();
+		$rows = $result->fetchAll();
+		$result->closeCursor();
+		return $rows;
+	}//end aggregatePiiBySchema()
+
+	/**
+	 * The query that counts distinct PII entities per (register_id, schema_id).
+	 *
+	 * @return IQueryBuilder The query, not yet executed.
+	 */
+	private function piiBySchemaQuery(): IQueryBuilder {
 		$qb = $this->db->getQueryBuilder();
 		$qb->select(['r.register_id', 'r.schema_id'])
 			->selectAlias($qb->func()->count('e.id'), 'pii_count')
@@ -260,11 +273,8 @@ class AvgComplianceService implements AvgComplianceServiceInterface {
 			->where($qb->expr()->isNotNull('r.object_id'))
 			->groupBy('r.register_id', 'r.schema_id');
 
-		$result = $qb->executeQuery();
-		$rows = $result->fetchAll();
-		$result->closeCursor();
-		return $rows;
-	}//end aggregatePiiBySchema()
+		return $qb;
+	}//end piiBySchemaQuery()
 
 	/**
 	 * Whether the register's configuration contains the annotation key.

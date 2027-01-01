@@ -60,24 +60,37 @@ class BaseImportHistory {
 	 * @spec openspec/specs/data-import-export/spec.md#requirement-the-whole-base-import-screen-follows-its-board-req-wbb-001
 	 */
 	public function write(BaseHistoryWrite $write, BaseImportPass $pass): array {
-		$entry   = $write->entry;
-		$outcome = ['table' => $write->table->name, 'parent' => $entry['parent'], 'entries' => 0, 'skipped' => 0];
+		$outcome = ['table' => $write->table->name, 'parent' => $write->entry['parent'], 'entries' => 0, 'skipped' => 0];
 		foreach ($write->table->rows as $rowId => $values) {
-			$uuid = $pass->uuidOf(table: $entry['parent'], rowId: $this->parentRowId(values: $values, column: $entry['column']));
-			if ($uuid === null) {
-				// The parent row was not imported (not in the export, refused, or past a trial's rows).
-				$outcome['skipped'] = ((int) $outcome['skipped'] + 1);
-				continue;
-			}
-
-			unset($values[$entry['column']]);
-			$context = $this->contextOf(write: $write, row: ['row' => (string) $rowId, 'values' => $values]);
-			$recorded           = $this->recordedAs(uuid: $uuid, context: $context);
-			$outcome[$recorded] = ((int) $outcome[$recorded] + 1);
+			$counted           = $this->writeRow(write: $write, pass: $pass, rowId: $rowId, values: $values);
+			$outcome[$counted] = ((int) $outcome[$counted] + 1);
 		}
 
 		return $outcome;
 	}//end write()
+
+	/**
+	 * Write one history row onto its parent record.
+	 *
+	 * @param BaseHistoryWrite     $write  The history table, its parent table and link column, the product and the user.
+	 * @param BaseImportPass       $pass   The pass that imported the parent table.
+	 * @param int|string           $rowId  The history row's id.
+	 * @param array<string, mixed> $values The history row's values.
+	 *
+	 * @return string The outcome count it adds to: `entries` when written, `skipped` otherwise.
+	 */
+	private function writeRow(BaseHistoryWrite $write, BaseImportPass $pass, int|string $rowId, array $values): string {
+		$entry = $write->entry;
+		$uuid  = $pass->uuidOf(table: $entry['parent'], rowId: $this->parentRowId(values: $values, column: $entry['column']));
+		if ($uuid === null) {
+			// The parent row was not imported (not in the export, refused, or past a trial's rows).
+			return 'skipped';
+		}
+
+		unset($values[$entry['column']]);
+		$context = $this->contextOf(write: $write, row: ['row' => (string) $rowId, 'values' => $values]);
+		return $this->recordedAs(uuid: $uuid, context: $context);
+	}//end writeRow()
 
 	/**
 	 * The parent row id a history row links to: the first id in its link column, '' without one.

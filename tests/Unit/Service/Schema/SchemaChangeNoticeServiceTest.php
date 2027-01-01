@@ -41,28 +41,26 @@ use OCP\BackgroundJob\IJobList;
 use OCP\IUserManager;
 use OCP\Notification\IManager;
 use OCP\Notification\INotification;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\NullLogger;
 use RuntimeException;
 use OCA\OpenRegister\Service\Object\PermissionAsk;
 
-/**
- * @covers \OCA\OpenRegister\Service\Schema\SchemaChangeNoticeService
- * @covers \OCA\OpenRegister\Service\Schema\SchemaNoticeAudience
- * @covers \OCA\OpenRegister\Service\Schema\SchemaNoticeDelivery
- * @uses   \OCA\OpenRegister\Db\Schema
- * @uses   \OCA\OpenRegister\Service\ApiCaller\RouteCallers
- * @uses   \OCA\OpenRegister\Kernel\Contracts\Core\RouteCallWindow
- * @uses   \OCA\OpenRegister\Db\Register
- * @uses   \OCA\OpenRegister\Db\SchemaChangelog
- * @uses \OCA\OpenRegister\Service\Object\PermissionAsk
- * @uses \OCA\OpenRegister\Service\Schema\SchemaNoticeLookup
- * @uses \OCA\OpenRegister\Service\Schema\SchemaChangeNote
- * @uses \OCA\OpenRegister\Service\Schema\SchemaNoticeAudience
- * @uses \OCA\OpenRegister\Service\Schema\SchemaNoticeDelivery
- * @covers \OCA\OpenRegister\Service\Schema\SchemaChangeNoticeMessage
- */
+#[CoversClass(\OCA\OpenRegister\Service\Schema\SchemaChangeNoticeService::class)]
+#[CoversClass(\OCA\OpenRegister\Service\Schema\SchemaNoticeAudience::class)]
+#[CoversClass(\OCA\OpenRegister\Service\Schema\SchemaNoticeDelivery::class)]
+#[UsesClass(\OCA\OpenRegister\Db\Schema::class)]
+#[UsesClass(\OCA\OpenRegister\Service\ApiCaller\RouteCallers::class)]
+#[UsesClass(\OCA\OpenRegister\Kernel\Contracts\Core\RouteCallWindow::class)]
+#[UsesClass(\OCA\OpenRegister\Db\Register::class)]
+#[UsesClass(\OCA\OpenRegister\Db\SchemaChangelog::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Object\PermissionAsk::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Schema\SchemaNoticeLookup::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Schema\SchemaChangeNote::class)]
+#[CoversClass(\OCA\OpenRegister\Service\Schema\SchemaChangeNoticeMessage::class)]
 final class SchemaChangeNoticeServiceTest extends TestCase {
 
 	private ApiCallRecordMapperInterface&MockObject $callers;

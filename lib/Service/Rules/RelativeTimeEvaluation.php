@@ -173,7 +173,20 @@ class RelativeTimeEvaluation {
 			return null;
 		}
 
-		$named = $body['calendar'] ?? null;
+		return $this->resolveNamed(named: $body['calendar'] ?? null, organisation: $organisation);
+	}//end calendarFor()
+
+	/**
+	 * The working calendar a condition names, or the organisation's default when it names none.
+	 *
+	 * @param mixed       $named        The body's `calendar` value.
+	 * @param string|null $organisation The object's organisation.
+	 *
+	 * @return WorkingCalendar The calendar.
+	 *
+	 * @throws ConditionRefusedException When the value is not a slug or the calendar does not resolve.
+	 */
+	private function resolveNamed(mixed $named, string|null $organisation): WorkingCalendar {
 		if ($named !== null && is_string($named) === false) {
 			throw new ConditionRefusedException(conditionName: RelativeTimeCondition::KEY, why: 'its "calendar" must name a calendar by slug');
 		}
@@ -186,7 +199,7 @@ class RelativeTimeEvaluation {
 				why: sprintf('its working calendar does not resolve: %s', $missing->getMessage())
 			);
 		}
-	}//end calendarFor()
+	}//end resolveNamed()
 
 	/**
 	 * The `$age` body, or an empty one when the node carries none.

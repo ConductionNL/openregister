@@ -15,7 +15,7 @@
  *
  * @link https://www.OpenRegister.nl
  *
- * @spec openspec/changes/archive/2026-12-05-redaction-policy-as-data/tasks.md#task-2.3
+ * @spec openspec/specs/redaction-policy/spec.md
  */
 
 declare(strict_types=1);

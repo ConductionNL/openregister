@@ -25,6 +25,7 @@ use OCA\OpenRegister\AppHost\FeatureToggleWiring;
 use OCA\OpenRegister\BulkAction\BulkActionWiring;
 use OCA\OpenRegister\Controller\IntegrationControllersWiring;
 use OCA\OpenRegister\Db\MapperWiring;
+use OCA\OpenRegister\Db\Schema\DeclarationChecks;
 use OCA\OpenRegister\Mcp\McpWiring;
 use OCA\OpenRegister\Notifications\NotificationsWiring;
 use OCA\OpenRegister\Search\SearchWiring;
@@ -138,7 +139,7 @@ class WiringFactoriesBuildTest extends TestCase
         }
 
         $class = new ReflectionClass($id);
-        if ($class->isFinal() === true) {
+        if ($class->isFinal() === true || in_array($id, self::AUTOWIRED, true) === true) {
             $this->built[$id] = $this->autowire(class: $class);
             return $this->built[$id];
         }
@@ -191,6 +192,17 @@ class WiringFactoriesBuildTest extends TestCase
 
         return $class->newInstanceArgs($arguments);
     }
+
+    /**
+     * Bundles that are built for real, not mocked, although they are not final.
+     *
+     * A mocked bundle answers null from every getter, so the services it carries
+     * would look unsupplied. DeclarationChecks carries ConfigurationCheck's calendar
+     * date and shacl body checks into SchemaMapper.
+     *
+     * @var list<class-string>
+     */
+    private const AUTOWIRED = [DeclarationChecks::class];
 
     /**
      * Optional dependencies a factory leaves out on purpose, with why.

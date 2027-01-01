@@ -7,7 +7,7 @@
  * SPDX-License-Identifier: EUPL-1.2
  * SPDX-FileCopyrightText: 2026 Conduction B.V.
  *
- * @spec openspec/changes/archive/2026-12-05-redaction-policy-as-data/specs/redaction-policy/spec.md#REQ-RPD-006
+ * @spec openspec/specs/redaction-policy/spec.md#REQ-RPD-006
  */
 
 declare(strict_types=1);
@@ -21,12 +21,12 @@ use InvalidArgumentException;
 use OCA\OpenRegister\Service\RedactionPolicy\ProfileApplier;
 use OCA\OpenRegister\Service\RedactionPolicy\ProfileResolver;
 use OCA\OpenRegister\Service\RedactionPolicy\RedactionProfileSourceInterface;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 
-/**
- * @covers \OCA\OpenRegister\Service\RedactionPolicy\ProfileApplier
- * @uses   \OCA\OpenRegister\Service\RedactionPolicy\ProfileResolver
- */
+#[CoversClass(\OCA\OpenRegister\Service\RedactionPolicy\ProfileApplier::class)]
+#[UsesClass(\OCA\OpenRegister\Service\RedactionPolicy\ProfileResolver::class)]
 class ProfileApplierTest extends TestCase {
 
 	private const ENTITIES = [

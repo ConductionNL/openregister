@@ -25,15 +25,14 @@ use OCA\OpenRegister\Kernel\Contracts\Core\ActionCheckInterface;
 use OCA\OpenRegister\Service\OwnedWebhookView;
 use OCP\IUser;
 use OCP\IUserManager;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Container\ContainerInterface;
 use Psr\Log\NullLogger;
 use RuntimeException;
 
-/**
- * @covers \OCA\OpenRegister\Service\OwnedWebhookView::holdsTheRight
- * @uses \OCA\OpenRegister\Service\OwnedWebhookView
- */
+#[CoversClass(\OCA\OpenRegister\Service\OwnedWebhookView::class)]
 #[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Service\Webhook\OwnedObjectReader::class)]
 final class OwnedWebhookViewHoldsTheRightTest extends TestCase {
 

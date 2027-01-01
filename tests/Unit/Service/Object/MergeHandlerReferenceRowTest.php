@@ -32,16 +32,16 @@ use OCA\OpenRegister\Service\FileService;
 use OCA\OpenRegister\Service\Object\MergeHandler;
 use OCP\IUser;
 use OCP\IUserSession;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 
-/**
- * @covers \OCA\OpenRegister\Service\Object\MergeHandler
- * @uses   \OCA\OpenRegister\Db\ObjectEntity
- * @uses   \OCA\OpenRegister\Db\Register
- * @uses   \OCA\OpenRegister\Db\Schema
- * @uses   \OCA\OpenRegister\Service\Object\MergeRun
- * @uses \OCA\OpenRegister\Db\SoftDeletion
- */
+#[CoversClass(\OCA\OpenRegister\Service\Object\MergeHandler::class)]
+#[UsesClass(\OCA\OpenRegister\Db\ObjectEntity::class)]
+#[UsesClass(\OCA\OpenRegister\Db\Register::class)]
+#[UsesClass(\OCA\OpenRegister\Db\Schema::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Object\MergeRun::class)]
+#[UsesClass(\OCA\OpenRegister\Db\SoftDeletion::class)]
 class MergeHandlerReferenceRowTest extends TestCase {
 
 	/**

@@ -1,4 +1,4 @@
-/**
+/*!
  * fetchAllChartData(): the four charts in one GET /api/dashboard/panels read
  * (`panels=` the chart keys), each chart kept or logged as its own read was,
  * and the per-chart reads when a chart is already in flight.
@@ -6,6 +6,7 @@
  * @license EUPL-1.2
  * @copyright 2026 Conduction B.V.
  */
+
 import axios from '@nextcloud/axios'
 import { createPinia, setActivePinia } from 'pinia'
 import { useDashboardStore } from './dashboard.js'

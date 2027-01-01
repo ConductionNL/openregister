@@ -26,14 +26,14 @@ use OCA\OpenRegister\Db\RecordTemplate;
 use OCA\OpenRegister\Db\RecordTemplateMapper;
 use OCP\AppFramework\Db\DoesNotExistException;
 use OCP\IDBConnection;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 
-/**
- * @covers \OCA\OpenRegister\Db\RecordTemplateMapper
- * @covers \OCA\OpenRegister\Db\RecordTemplate
- * @uses   \OCA\OpenRegister\Db\ObjectReadState
- * @uses \OCA\OpenRegister\Kernel\Contracts\ListQuery
- */
+#[CoversClass(\OCA\OpenRegister\Db\RecordTemplateMapper::class)]
+#[CoversClass(\OCA\OpenRegister\Db\RecordTemplate::class)]
+#[UsesClass(\OCA\OpenRegister\Db\ObjectReadState::class)]
+#[UsesClass(\OCA\OpenRegister\Kernel\Contracts\ListQuery::class)]
 class RecordTemplateMapperBehaviourTest extends TestCase {
 	use RecordingQueryBuilderTrait;
 

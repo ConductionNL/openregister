@@ -12,12 +12,11 @@ declare(strict_types=1);
 namespace OCA\OpenRegister\Tests\Unit\Service\Operations;
 
 use OCA\OpenRegister\Service\Operations\JobScheduleService;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 use ReflectionMethod;
 
-/**
- * @covers \OCA\OpenRegister\Service\Operations\JobScheduleService
- */
+#[CoversClass(\OCA\OpenRegister\Service\Operations\JobScheduleService::class)]
 final class JobScheduleHourRangeTest extends TestCase {
 
 	/**

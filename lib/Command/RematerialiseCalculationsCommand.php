@@ -73,8 +73,6 @@ class RematerialiseCalculationsCommand extends Command {
 	 * @return void
 	 *
 	 * @spec openspec/specs/computed-fields/spec.md
-	 * @spec openspec/changes/calc-engine-reference-lookup/tasks.md#task-2
-	 * @spec openspec/changes/calc-engine-aggregate-reference/tasks.md#task-2
 	 */
 	public function __construct(
 		private readonly RematerialiseStorage $storage,

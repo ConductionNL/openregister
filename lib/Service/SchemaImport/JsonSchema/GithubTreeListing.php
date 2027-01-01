@@ -73,8 +73,30 @@ class GithubTreeListing
         }
 
         $inFolder = array_filter($files, static fn (string $file): bool => str_starts_with($file, $prefix));
-        return $this->folderListing(files: $inFolder, prefix: $prefix);
+        return $this->described(items: $this->folderListing(files: $inFolder, prefix: $prefix), provider: $provider);
     }//end candidates()
+
+    /**
+     * The items with the provider's readable description on each folder its `folderLabels` names by path.
+     *
+     * @param array<int, array<string, string>> $items    The folder listing.
+     * @param SchemaProvider                    $provider The provider, whose config may carry `folderLabels`.
+     *
+     * @return array<int, array<string, string>>
+     *
+     * @spec openspec/changes/schema-import-external-sources/specs/schema-import/spec.md#REQ-SIE-008
+     */
+    private function described(array $items, SchemaProvider $provider): array
+    {
+        $labels = array_filter((array) ($provider->config['folderLabels'] ?? []), 'is_string');
+        foreach ($items as $i => $item) {
+            if ($item['kind'] === 'folder' && isset($labels[$item['path']]) === true) {
+                $items[$i]['description'] = $labels[$item['path']];
+            }
+        }
+
+        return $items;
+    }//end described()
 
     /**
      * The direct children of a folder: its sub-folders first, then its schema files.

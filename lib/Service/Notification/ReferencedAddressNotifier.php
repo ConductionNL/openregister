@@ -138,11 +138,20 @@ class ReferencedAddressNotifier implements ReferencedAddressNotifierInterface {
 			)
 		);
 
-		return $this->sendAll(
-			entries: $entries,
-			mailing: new ClearedMailing(subject: $request->subject, body: $request->body, decisions: $decisions)
-		);
+		return $this->sendAll(entries: $entries, mailing: $this->clear(request: $request, decisions: $decisions));
 	}//end mail()
+
+	/**
+	 * The request's subject and body together with integriq's decisions.
+	 *
+	 * @param MailingRequest                      $request   The rule's recipients, subject, body and category.
+	 * @param array<string, array<string, mixed>> $decisions integriq's answers to the opt-out question.
+	 *
+	 * @return ClearedMailing The mailing every resolved entry is sent from.
+	 */
+	private function clear(MailingRequest $request, array $decisions): ClearedMailing {
+		return new ClearedMailing(subject: $request->subject, body: $request->body, decisions: $decisions);
+	}//end clear()
 
 	/**
 	 * Resolve each `email` entry of a recipients declaration; other entries are skipped.

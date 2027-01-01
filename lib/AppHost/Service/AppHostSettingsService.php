@@ -48,7 +48,7 @@ use Throwable;
  *   - `updateSettings()`→ writes configured keys, returns refreshed settings.
  *   - `loadConfiguration()` → imports register JSON via ConfigurationService.
  *
- * @spec openspec/changes/apphost-boilerplate-controllers/tasks.md#task-2.1
+ * @spec openspec/specs/apphost-boilerplate/spec.md
  */
 class AppHostSettingsService {
 	/**
@@ -149,7 +149,7 @@ class AppHostSettingsService {
 	 *
 	 * @return array<string, mixed>
 	 *
-	 * @spec openspec/changes/apphost-boilerplate-controllers/tasks.md#task-2.1
+	 * @spec openspec/specs/apphost-boilerplate/spec.md
 	 */
 	public function getSettings(): array {
 		$settings = [];
@@ -178,7 +178,7 @@ class AppHostSettingsService {
 	 *
 	 * @return array<string, mixed> Refreshed settings.
 	 *
-	 * @spec openspec/changes/apphost-boilerplate-controllers/tasks.md#task-2.1
+	 * @spec openspec/specs/apphost-boilerplate/spec.md
 	 */
 	public function updateSettings(array $data): array {
 		// Read BEFORE the write, because after it there is nothing to compare
@@ -232,7 +232,7 @@ class AppHostSettingsService {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/archive/2026-12-05-settings-change-audit/specs/audit-trail-immutable/spec.md
+	 * @spec openspec/specs/audit-trail-immutable/spec.md
 	 */
 	protected function auditImport(array $before, bool $forced): void {
 		$this->services->settingsAudit(appId: $this->appId)->import(
@@ -252,7 +252,7 @@ class AppHostSettingsService {
 	 *
 	 * @return int The count.
 	 *
-	 * @spec openspec/changes/archive/2026-12-05-settings-change-audit/specs/audit-trail-immutable/spec.md
+	 * @spec openspec/specs/audit-trail-immutable/spec.md
 	 */
 	protected function overwrittenKeyCount(array $before, array $after): int {
 		return $this->services->settingsAudit(appId: $this->appId)->overwrittenKeyCount(
@@ -277,7 +277,7 @@ class AppHostSettingsService {
 	 *
 	 * @return array<int, mixed> The declared toggles.
 	 *
-	 * @spec openspec/changes/archive/2026-12-06-feature-toggle-surface/specs/apphost-settings-plane/spec.md
+	 * @spec openspec/specs/apphost-settings-plane/spec.md
 	 */
 	protected function featureDeclarations(): array {
 		if ($this->featureDeclarations !== null) {
@@ -316,7 +316,7 @@ class AppHostSettingsService {
 	 *
 	 * @return array<string, bool> The toggles.
 	 *
-	 * @spec openspec/changes/archive/2026-12-06-feature-toggle-surface/specs/apphost-settings-plane/spec.md
+	 * @spec openspec/specs/apphost-settings-plane/spec.md
 	 */
 	public function getFeatures(): array {
 		$toggles = $this->featureToggles();
@@ -334,7 +334,7 @@ class AppHostSettingsService {
 	 *
 	 * @return array{features: array<string, bool>, featureDeclarations: array<int, mixed>}
 	 *
-	 * @spec openspec/changes/archive/2026-12-06-feature-toggle-surface/specs/apphost-settings-plane/spec.md
+	 * @spec openspec/specs/apphost-settings-plane/spec.md
 	 */
 	public function featureSettings(): array {
 		return ['features' => $this->getFeatures(), 'featureDeclarations' => $this->featureDeclarations()];
@@ -349,7 +349,7 @@ class AppHostSettingsService {
 	 *
 	 * @throws \OCA\OpenRegister\AppHost\Exception\FeatureToggleRefusedException When a key is not declared.
 	 *
-	 * @spec openspec/changes/archive/2026-12-06-feature-toggle-surface/specs/apphost-settings-plane/spec.md
+	 * @spec openspec/specs/apphost-settings-plane/spec.md
 	 */
 	public function updateFeatures(array $overrides): array {
 		$toggles = $this->featureToggles();
@@ -377,7 +377,7 @@ class AppHostSettingsService {
 	 *
 	 * @return bool True when the feature is on.
 	 *
-	 * @spec openspec/changes/archive/2026-12-06-feature-toggle-surface/specs/apphost-settings-plane/spec.md
+	 * @spec openspec/specs/apphost-settings-plane/spec.md
 	 */
 	public function isFeatureEnabled(string $key): bool {
 		$toggles = $this->featureToggles();
@@ -423,7 +423,7 @@ class AppHostSettingsService {
 	 *
 	 * @return array<int, string> The secret keys.
 	 *
-	 * @spec openspec/changes/archive/2026-12-05-settings-change-audit/specs/apphost-settings-plane/spec.md
+	 * @spec openspec/specs/apphost-settings-plane/spec.md
 	 */
 	private function secretKeysFor(object $auditor, array $changedKeys): array {
 		$keys = $this->secretConfigKeys();
@@ -444,7 +444,7 @@ class AppHostSettingsService {
 	 *
 	 * @return array<string, mixed>|null The configuration.
 	 *
-	 * @spec openspec/changes/archive/2026-12-05-settings-change-audit/specs/apphost-settings-plane/spec.md
+	 * @spec openspec/specs/apphost-settings-plane/spec.md
 	 */
 	private function readableRegisterConfiguration(): ?array {
 		try {
@@ -492,7 +492,7 @@ class AppHostSettingsService {
 	 *
 	 * @SuppressWarnings(PHPMD.StaticAccess)
 	 *
-	 * @spec openspec/changes/apphost-boilerplate-controllers/tasks.md#task-2.1
+	 * @spec openspec/specs/apphost-boilerplate/spec.md
 	 *
 	 * @SuppressWarnings(PHPMD.BooleanArgumentFlag) A published signature callers pass by name; splitting it breaks consumers.
 	 */
@@ -629,7 +629,7 @@ class AppHostSettingsService {
 	 *                                                        `$data` is `null` when
 	 *                                                        no register JSON was found.
 	 *
-	 * @spec openspec/changes/apphost-boilerplate-controllers/tasks.md#task-2.1
+	 * @spec openspec/specs/apphost-boilerplate/spec.md
 	 */
 	protected function resolveRegisterConfiguration(): array {
 		return (new RegisterDocumentLoader(appManager: $this->appManager))->load(appId: $this->appId);

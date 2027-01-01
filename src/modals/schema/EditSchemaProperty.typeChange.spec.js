@@ -1,4 +1,4 @@
-/**
+/*!
  * The schema property modal when the property's type changes: which
  * type-specific fields reset. Also the register and schema option labels and
  * the help-text annotation. Runs against the component's options with stub
@@ -8,6 +8,7 @@
  * @license EUPL-1.2
  * @copyright 2026 Conduction B.V.
  */
+
 import EditSchemaProperty from './EditSchemaProperty.vue'
 
 jest.mock('../../store/store.js', () => ({

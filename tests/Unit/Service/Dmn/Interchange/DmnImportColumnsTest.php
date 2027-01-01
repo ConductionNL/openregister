@@ -30,13 +30,14 @@ use OCA\OpenRegister\Service\Dmn\Interchange\DmnElements;
 use OCA\OpenRegister\Service\Dmn\Interchange\DmnImportColumns;
 use OCA\OpenRegister\Service\Dmn\Interchange\DmnMappingReport;
 use OCA\OpenRegister\Service\Dmn\Interchange\FeelLiterals;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 
-/**
- * @covers \OCA\OpenRegister\Service\Dmn\Interchange\DmnImportColumns
- * @uses \OCA\OpenRegister\Service\Dmn\Interchange\DmnElements
- * @uses \OCA\OpenRegister\Service\Dmn\Interchange\DmnMappingReport
- */
+#[CoversClass(\OCA\OpenRegister\Service\Dmn\Interchange\DmnImportColumns::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Dmn\Interchange\DmnElements::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Dmn\Interchange\DmnMappingReport::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Dmn\Interchange\FeelLiterals::class)]
 class DmnImportColumnsTest extends TestCase {
 
 	private DmnMappingReport $report;
@@ -126,7 +127,7 @@ class DmnImportColumnsTest extends TestCase {
 
 		$this->assertSame(
 			['id' => 'r7', 'inputEntries' => [''], 'outputEntries' => ['yes'], 'description' => 'Small amounts'],
-			$this->columns()->rule($rule, 'approve', [['name' => 'answer']])
+			$this->columns()->rule($rule, ['key' => 'approve', 'outputs' => [['name' => 'answer']]])
 		);
 		$this->assertSame(['rule r7 annotationEntry: Annotation columns and other rule content are not imported.'], $this->refusals());
 	}//end testARuleAnnotationIsRefusedWithTheRuleNamed()
@@ -137,9 +138,18 @@ class DmnImportColumnsTest extends TestCase {
 	 * @return void
 	 */
 	public function testARuleIdIsCutOnlyForItsOwnDecision(): void {
-		$this->assertSame('approve-rule-', $this->columns()->rule(self::element('<rule id="approve-rule-"/>'), 'approve', [])['id']);
-		$this->assertSame('reject-rule-r1', $this->columns()->rule(self::element('<rule id="reject-rule-r1"/>'), 'approve', [])['id']);
-		$this->assertSame('approve-rule-r1', $this->columns()->rule(self::element('<rule id="approve-rule-r1"/>'), '', [])['id']);
+		$this->assertSame(
+			'approve-rule-',
+			$this->columns()->rule(self::element('<rule id="approve-rule-"/>'), ['key' => 'approve', 'outputs' => []])['id']
+		);
+		$this->assertSame(
+			'reject-rule-r1',
+			$this->columns()->rule(self::element('<rule id="reject-rule-r1"/>'), ['key' => 'approve', 'outputs' => []])['id']
+		);
+		$this->assertSame(
+			'approve-rule-r1',
+			$this->columns()->rule(self::element('<rule id="approve-rule-r1"/>'), ['key' => '', 'outputs' => []])['id']
+		);
 	}//end testARuleIdIsCutOnlyForItsOwnDecision()
 
 	/**
@@ -159,7 +169,7 @@ class DmnImportColumnsTest extends TestCase {
 
 		$this->assertSame(
 			['id' => 'r1', 'inputEntries' => ['in ("NL", "B\"E,", 2, -1.5)', '[1,2]', 'in (1, 2)', '> 5'], 'outputEntries' => []],
-			$this->columns()->rule($rule, '', [])
+			$this->columns()->rule($rule, ['key' => '', 'outputs' => []])
 		);
 		$this->assertSame([], $this->refusals());
 	}//end testAnInputListOfValuesBecomesASet()
@@ -174,7 +184,7 @@ class DmnImportColumnsTest extends TestCase {
 			'<rule id="r2"><inputEntry><text>&lt; 2, &gt; 5</text></inputEntry><inputEntry><text>1, null</text></inputEntry></rule>'
 		);
 
-		$this->assertSame(['< 2, > 5', '1, null'], $this->columns()->rule($rule, '', [])['inputEntries']);
+		$this->assertSame(['< 2, > 5', '1, null'], $this->columns()->rule($rule, ['key' => '', 'outputs' => []])['inputEntries']);
 		$this->assertSame(
 			[
 				'rule r2, input 1: "< 2, > 5" is a list of tests; the evaluator only reads a list whose members are all values.',
@@ -203,7 +213,7 @@ class DmnImportColumnsTest extends TestCase {
 
 		$this->assertSame(
 			[42, -0.5, true, 'a "b"', null, null],
-			$this->columns()->rule($rule, '', [['name' => 'n'], ['name' => 'f'], ['name' => 'b'], ['name' => 's']])['outputEntries']
+			$this->columns()->rule($rule, ['key' => '', 'outputs' => [['name' => 'n'], ['name' => 'f'], ['name' => 'b'], ['name' => 's']]])['outputEntries']
 		);
 		$this->assertSame(
 			['rule r3, output 5: "amount * 2" is FEEL the evaluator cannot run: an output must be a string, number, true, false or null.'],

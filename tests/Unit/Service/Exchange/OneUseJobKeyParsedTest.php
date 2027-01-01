@@ -13,12 +13,11 @@ namespace OCA\OpenRegister\Tests\Unit\Service\Exchange;
 
 use DateTimeImmutable;
 use OCA\OpenRegister\Service\Exchange\OneUseJobKey;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 use ReflectionMethod;
 
-/**
- * @covers \OCA\OpenRegister\Service\Exchange\OneUseJobKey
- */
+#[CoversClass(\OCA\OpenRegister\Service\Exchange\OneUseJobKey::class)]
 final class OneUseJobKeyParsedTest extends TestCase {
 
 	/**

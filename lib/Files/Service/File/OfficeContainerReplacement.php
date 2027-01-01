@@ -161,7 +161,7 @@ class OfficeContainerReplacement {
 	 *
 	 * @return list<string> The part names.
 	 *
-	 * @spec openspec/changes/archive/2026-12-05-redaction-release-safeguards/tasks.md#task-3.2
+	 * @spec openspec/specs/redaction-output-guarantee/spec.md#requirement-spreadsheets-and-slides-are-sanitised-like-documents-req-rrs-003
 	 */
 	private function containerTextParts(ZipArchive $zip): array {
 		$parts = [];

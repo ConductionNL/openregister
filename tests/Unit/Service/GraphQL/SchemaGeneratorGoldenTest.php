@@ -33,6 +33,7 @@ use OCA\OpenRegister\Db\SchemaMapper;
 use OCA\OpenRegister\Service\GraphQL\GraphQLResolver;
 use OCA\OpenRegister\Search\Service\GraphQL\SchemaGenerator;
 use OCA\OpenRegister\Service\PropertyRbacHandler;
+use OCA\OpenRegister\Service\Rbac\RbacRuleChecks;
 use OCP\IUser;
 use OCP\IUserSession;
 use PHPUnit\Framework\TestCase;
@@ -101,6 +102,13 @@ class SchemaGeneratorGoldenTest extends TestCase {
 		$rbac->method('propertyAuthorizations')->willReturnCallback(
 			fn (Schema $schema): array => (new PropertyAuthorization())->all(properties: $schema->getProperties())
 		);
+
+		foreach (['mayReadOnSomeRow', 'maySummarise'] as $answer) {
+			// The real handler answers both through AggregateVisibility; a bare mock would withhold every property.
+			$rbac->method($answer)->willReturnCallback(
+				fn (Schema $schema, string $property): bool => RbacRuleChecks::aggregateVisibility(rbac: $rbac)->$answer(schema: $schema, property: $property)
+			);
+		}
 
 		return new SchemaGenerator($schemas, $session, $rbac);
 	}//end generator()

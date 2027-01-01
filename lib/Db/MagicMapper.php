@@ -43,6 +43,10 @@ use OCA\OpenRegister\Service\Schemas\SchemaRefInRegister;
 use OCA\OpenRegister\Db\MagicMapper\MagicColumnDriftRetry;
 use OCA\OpenRegister\Db\MagicMapper\DeletedFilter;
 use OCA\OpenRegister\Db\MagicMapper\EmptyTables;
+use OCA\OpenRegister\Db\MagicMapper\MagicSearchAccess;
+use OCA\OpenRegister\Db\MagicMapper\MagicSearchColumns;
+use OCA\OpenRegister\Db\MagicMapper\MagicSearchCore;
+use OCA\OpenRegister\Db\MagicMapper\MagicSearchSettings;
 use OCA\OpenRegister\Db\MagicMapper\SqliteCatalogue;
 use OCA\OpenRegister\Db\MagicMapper\DeletedMarkerTally;
 use OCA\OpenRegister\Db\MagicMapper\DeletedScanTable;
@@ -909,7 +913,7 @@ class MagicMapper extends AbstractObjectMapper implements
 	 * @return \OCA\OpenRegister\Db\MagicMapper\MagicSearchCore The bundle.
 	 */
 	private function searchCore(): \OCA\OpenRegister\Db\MagicMapper\MagicSearchCore {
-		return new \OCA\OpenRegister\Db\MagicMapper\MagicSearchCore(
+		return new MagicSearchCore(
 			db: $this->db,
 			logger: $this->logger,
 			schemaTypeConverter: $this->container->get(SchemaTypeConverterInterface::class),
@@ -923,7 +927,7 @@ class MagicMapper extends AbstractObjectMapper implements
 	 * @return \OCA\OpenRegister\Db\MagicMapper\MagicSearchAccess The bundle.
 	 */
 	private function searchAccess(): \OCA\OpenRegister\Db\MagicMapper\MagicSearchAccess {
-		return new \OCA\OpenRegister\Db\MagicMapper\MagicSearchAccess(
+		return new MagicSearchAccess(
 			rbacHandler: $this->slots()->rbacHandler,
 			organizationHandler: $this->slots()->organizationHandler,
 			relatedRows: $this->createRelatedRowApplier(),
@@ -937,7 +941,7 @@ class MagicMapper extends AbstractObjectMapper implements
 	 * @return \OCA\OpenRegister\Db\MagicMapper\MagicSearchColumns The bundle.
 	 */
 	private function searchColumns(): \OCA\OpenRegister\Db\MagicMapper\MagicSearchColumns {
-		return new \OCA\OpenRegister\Db\MagicMapper\MagicSearchColumns(
+		return new MagicSearchColumns(
 			languageService: $this->container->get(RequestLanguagesInterface::class),
 			metadataColumns: $this->slots()->metadataColumnHealer,
 			searchProfile: $this->container->get(PropertySearchProfileInterface::class)
@@ -950,7 +954,7 @@ class MagicMapper extends AbstractObjectMapper implements
 	 * @return \OCA\OpenRegister\Db\MagicMapper\MagicSearchSettings The bundle.
 	 */
 	private function searchSettings(): \OCA\OpenRegister\Db\MagicMapper\MagicSearchSettings {
-		return new \OCA\OpenRegister\Db\MagicMapper\MagicSearchSettings(
+		return new MagicSearchSettings(
 			appConfig: $this->appConfig,
 			textSearch: $this->textSearch,
 			probeCache: $this->createProbeCache()
@@ -1044,11 +1048,6 @@ class MagicMapper extends AbstractObjectMapper implements
 	 * @return RelatedRowQueryApplier
 	 */
 	private function createRelatedRowApplier(): RelatedRowQueryApplier {
-		$relatedRowAccess = new RelatedRowAccess(
-			rbac: $this->slots()->rbacHandler,
-			logger: $this->logger,
-			guard: new PropertyReadGuard(container: $this->container, logger: $this->logger)
-		);
 		return new RelatedRowQueryApplier(
 			lookups: new RelatedRowLookups(
 				schemaMapper: $this->schemaMapper,
@@ -1057,9 +1056,22 @@ class MagicMapper extends AbstractObjectMapper implements
 			),
 			db: $this->db,
 			logger: $this->logger,
-			access: $relatedRowAccess
+			access: $this->createRelatedRowAccess()
 		);
 	}//end createRelatedRowApplier()
+
+	/**
+	 * Assemble the related-row access check from the RBAC handler and the property read guard.
+	 *
+	 * @return RelatedRowAccess
+	 */
+	private function createRelatedRowAccess(): RelatedRowAccess {
+		return new RelatedRowAccess(
+			rbac: $this->slots()->rbacHandler,
+			logger: $this->logger,
+			guard: new PropertyReadGuard(container: $this->container, logger: $this->logger)
+		);
+	}//end createRelatedRowAccess()
 
 	/**
 	 * Build the bulk, facet and statistics handlers.
@@ -1898,7 +1910,7 @@ class MagicMapper extends AbstractObjectMapper implements
 	 *
 	 * @throws Exception When the sync fails.
 	 *
-	 * @spec openspec/changes/archive/2026-12-05-a-read-repairs-a-missing-column/specs/magic-table-reads/spec.md#requirement-a-read-on-a-table-missing-a-schema-column-repairs-the-table-once
+	 * @spec openspec/specs/magic-table-reads/spec.md#requirement-a-read-on-a-table-missing-a-schema-column-repairs-the-table-once
 	 */
 	private function repairColumnDrift(RegisterSchema $table, string $tableName): void {
 		$this->logger->warning(
@@ -3011,7 +3023,7 @@ class MagicMapper extends AbstractObjectMapper implements
 	 * @return array The rows without it.
 	 *
 	 * @spec openspec/specs/upgrade-performance/spec.md#requirement-a-global-text-search-counts-its-total-in-one-statement
-	 * @spec openspec/changes/a-search-without-hits-counts-nothing/tasks.md#task-1.2
+	 * @spec openspec/specs/upgrade-performance/spec.md
 	 */
 	private function takeUnionRowTotal(array $rows, MagicUnionPage $page): array {
 		if ($rows === []) {
@@ -7577,8 +7589,10 @@ class MagicMapper extends AbstractObjectMapper implements
 	 */
 	private function probeIndexPasses(MagicCrossTableHit $template, array $scope): ?array {
 		[$index, $candidates, $registerIdScope] = $scope;
-		foreach ($this->identifierPasses(identifier: (string)$template->identifier) as $uuidOnly) {
-			$tables = $index->locate((string)$template->identifier, $template->includeDeleted, $registerIdScope, $uuidOnly);
+		$identifier = (string)$template->identifier;
+		$probe      = new ObjectIndexProbe(identifier: $identifier, includeDeleted: $template->includeDeleted, registerIdScope: $registerIdScope);
+		foreach ($this->identifierPasses(identifier: $identifier) as $uuidOnly) {
+			$tables = $index->locate(probe: $probe, uuidOnly: $uuidOnly);
 			$found  = $this->firstHitIn(tables: $tables, lookup: [$template, $uuidOnly, $candidates]);
 			if ($found !== null) {
 				return $found;
@@ -14369,7 +14383,7 @@ class MagicMapper extends AbstractObjectMapper implements
 	 */
 	#[\Override]
 	public function deferNextInsertAnnouncement(): void {
-		$this->writeState()->deferNextAnnouncement = true;
+		$this->writeState()->holdNextInsert = true;
 	}//end deferNextInsertAnnouncement()
 
 	/**
@@ -14378,8 +14392,8 @@ class MagicMapper extends AbstractObjectMapper implements
 	 * @return bool Whether this insert holds its announcement back.
 	 */
 	private function takeDeferNextAnnouncement(): bool {
-		$defer = $this->writeState()->deferNextAnnouncement;
-		$this->writeState()->deferNextAnnouncement = false;
+		$defer = $this->writeState()->holdNextInsert;
+		$this->writeState()->holdNextInsert = false;
 		return $defer;
 	}//end takeDeferNextAnnouncement()
 
@@ -14401,7 +14415,7 @@ class MagicMapper extends AbstractObjectMapper implements
 			return;
 		}
 
-		$this->writeState()->deferredInsertAnnouncements[spl_object_id($inserted)] = [
+		$this->writeState()->heldAnnouncements[spl_object_id($inserted)] = [
 			'entity'   => $inserted,
 			'target'   => $target,
 			'replaced' => $this->writeState()->replacedByLastInsert,
@@ -14424,12 +14438,12 @@ class MagicMapper extends AbstractObjectMapper implements
 	 */
 	#[\Override]
 	public function announceDeferredInsert(ObjectEntity $inserted): void {
-		$held = ($this->writeState()->deferredInsertAnnouncements[spl_object_id($inserted)] ?? null);
+		$held = ($this->writeState()->heldAnnouncements[spl_object_id($inserted)] ?? null);
 		if ($held === null) {
 			return;
 		}
 
-		unset($this->writeState()->deferredInsertAnnouncements[spl_object_id($inserted)]);
+		unset($this->writeState()->heldAnnouncements[spl_object_id($inserted)]);
 		// A listener writing this object must not change what the insert answers about this row.
 		$writeAction = $this->writeState()->lastWriteAction;
 		$this->writeState()->replacedByLastInsert = $held['replaced'];
@@ -17387,7 +17401,7 @@ class MagicMapper extends AbstractObjectMapper implements
 				$candidates = [$schemaValue];
 			}
 
-			foreach (array_filter($candidates, [$this, 'isSchemaIdLike']) as $candidate) {
+			foreach (array_filter($candidates, fn (mixed $candidate): bool => $this->isSchemaIdLike(candidate: $candidate)) as $candidate) {
 				$ids[(int)$candidate] = true;
 			}
 		}

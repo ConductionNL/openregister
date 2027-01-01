@@ -23,15 +23,17 @@ namespace OCA\OpenRegister\Tests\Unit\Service\Hardening;
 use OCA\OpenRegister\Service\Hardening\HardeningControlCatalogue;
 use OCA\OpenRegister\Service\Hardening\HardeningPolicy;
 use OCP\IAppConfig;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\MockObject\MockObject;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use RuntimeException;
 
 /**
  * An unknown control has no baseline and no administered value; an unreadable setting falls back safely.
- *
- * @covers \OCA\OpenRegister\Service\Hardening\HardeningPolicy
  */
+#[CoversClass(\OCA\OpenRegister\Service\Hardening\HardeningPolicy::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Hardening\HardeningControlCatalogue::class)]
 final class HardeningPolicyEdgeTest extends TestCase {
 
 	private IAppConfig&MockObject $config;

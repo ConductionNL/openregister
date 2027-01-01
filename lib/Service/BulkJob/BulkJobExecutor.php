@@ -42,7 +42,6 @@ use OCA\OpenRegister\Db\ObjectEntity;
 use OCA\OpenRegister\Db\Schema;
 use OCA\OpenRegister\Db\SchemaMapperInterface;
 use OCA\OpenRegister\Exception\BulkJobRefusedException;
-use OCA\OpenRegister\Kernel\Contracts\Core\ObjectAuditEntry;
 use OCA\OpenRegister\Service\BulkActionRegistry;
 use OCA\OpenRegister\Service\Object\PermissionAsk;
 use OCA\OpenRegister\Service\Object\PermissionCheckInterface;
@@ -71,11 +70,13 @@ class BulkJobExecutor {
 	 * @param BulkJobExecutorStores   $stores   The persistence collaborators of the bulk job executor.
 	 * @param BulkJobExecutorServices $services The selection, action, access and actor collaborators of the bulk job executor.
 	 * @param LoggerInterface         $logger   Logger.
+	 * @param BulkJobSchemaVersions   $versions Reads schema versions and applies the homogeneity guard.
 	 */
 	public function __construct(
 		private readonly BulkJobExecutorStores $stores,
 		private readonly BulkJobExecutorServices $services,
 		private readonly LoggerInterface $logger,
+		private readonly BulkJobSchemaVersions $versions = new BulkJobSchemaVersions(),
 	) {
 	}//end __construct()
 
@@ -92,57 +93,8 @@ class BulkJobExecutor {
 	 * @spec openspec/specs/bulk-action-jobs/spec.md
 	 */
 	public function assertGuards(BulkActionInterface $action, array $objects): void {
-		if (in_array(BulkActionInterface::GUARD_HOMOGENEITY, $action->getGuards(), true) === false) {
-			return;
-		}
-
-		$versions = $this->versionCounts(objects: $objects);
-		if (count($versions) < 2) {
-			return;
-		}
-
-		throw new BulkJobRefusedException(
-			message: 'The action '.$action->getId().' refuses a selection spanning more than one schema version. '
-				.'This selection holds '.$this->describeVersions(versions: $versions).'.',
-			reason: 'homogeneity',
-			details: ['versions' => $versions]
-		);
+		$this->versions->assertGuards(action: $action, objects: $objects);
 	}//end assertGuards()
-
-	/**
-	 * Count the objects per schema version, sorted by version.
-	 *
-	 * @param ObjectEntity[] $objects The resolved selection
-	 *
-	 * @return array<string, int> Object count keyed by version ('unversioned' for none)
-	 */
-	private function versionCounts(array $objects): array {
-		$versions = [];
-		foreach ($objects as $object) {
-			$version = ($this->schemaVersionOf(object: $object) ?? 'unversioned');
-			$versions[$version] = (($versions[$version] ?? 0) + 1);
-		}
-
-		ksort($versions);
-
-		return $versions;
-	}//end versionCounts()
-
-	/**
-	 * Name each version with its count, e.g. "1.0.0 (3), 2.0.0 (1)".
-	 *
-	 * @param array<string, int> $versions Object count keyed by version
-	 *
-	 * @return string The readable list
-	 */
-	private function describeVersions(array $versions): string {
-		$named = [];
-		foreach ($versions as $version => $count) {
-			$named[] = $version.' ('.$count.')';
-		}
-
-		return implode(', ', $named);
-	}//end describeVersions()
 
 	/**
 	 * Write the member rows of a preview, and the counts they add up to.
@@ -192,7 +144,7 @@ class BulkJobExecutor {
 	private function previewRow(BulkJobPass $pass, string $uuid): array {
 		$object = $pass->object(uuid: $uuid);
 		$result = $this->rehearse(pass: $pass, object: $object);
-		$version = $this->schemaVersionOf(object: $object);
+		$version = $this->versions->versionOf(object: $object);
 
 		return [
 			'jobId' => $pass->job->getId(),
@@ -272,7 +224,7 @@ class BulkJobExecutor {
 	private function complete(BulkJob $job): void {
 		$this->refreshCounts(job: $job);
 		$job->setState(BulkJob::STATE_COMPLETED);
-		$this->stampReversalDeadline(job: $job);
+		BulkJobReversalWindow::stamp(job: $job);
 		$this->stores->jobMapper->save($job);
 	}//end complete()
 
@@ -575,7 +527,7 @@ class BulkJobExecutor {
 	 */
 	private function recordAudit(BulkJob $job, ObjectEntity $object): void {
 		try {
-			$this->stores->auditTrailMapper->writeObjectEvent(entry: $this->auditEntry(job: $job, object: $object));
+			$this->stores->auditTrailMapper->writeObjectEvent(entry: (new BulkJobMemberAudit())->entry(job: $job, object: $object));
 		} catch (\Throwable $exception) {
 			// The write already happened. Losing the extra entry is bad;
 			// pretending the write did not happen would be worse.
@@ -589,27 +541,6 @@ class BulkJobExecutor {
 			);
 		}
 	}//end recordAudit()
-
-	/**
-	 * The audit entry for one member the job wrote.
-	 *
-	 * @param BulkJob      $job    The job
-	 * @param ObjectEntity $object The object that was written
-	 *
-	 * @return ObjectAuditEntry The entry
-	 */
-	private function auditEntry(BulkJob $job, ObjectEntity $object): ObjectAuditEntry {
-		return new ObjectAuditEntry(
-			object: $object,
-			action: 'bulk.applied',
-			context: [
-				'bulkJob' => $job->getUuid(),
-				'bulkAction' => $job->getAction(),
-				'reason' => $job->getJustification(),
-			],
-			actorId: $job->getStartedBy()
-		);
-	}//end auditEntry()
 
 	/**
 	 * Stop the job before the member it was about to act on.
@@ -636,30 +567,9 @@ class BulkJobExecutor {
 
 		$job->setReport($report);
 		$job->setState(BulkJob::STATE_CANCELLED);
-		$this->stampReversalDeadline(job: $job);
+		BulkJobReversalWindow::stamp(job: $job);
 		$this->stores->jobMapper->save($job);
 	}//end stopAtBoundary()
-
-	/**
-	 * Fix the reversal deadline at the moment the job stopped writing.
-	 *
-	 * The window runs from when the job actually wrote, not from when somebody
-	 * opened the dialog. Creation stamps a provisional deadline so the preview
-	 * can name one; this is the one a reversal is measured against.
-	 *
-	 * @param BulkJob $job The job that has just reached a terminal state.
-	 *
-	 * @return void
-	 *
-	 * @spec openspec/specs/bulk-action-jobs/spec.md
-	 */
-	private function stampReversalDeadline(BulkJob $job): void {
-		if ($job->isReversible() === false) {
-			return;
-		}
-
-		$job->setReversibleUntil((new DateTime())->modify('+'.(int)$job->getReversalWindow().' seconds'));
-	}//end stampReversalDeadline()
 
 	/**
 	 * The actor a job runs as.
@@ -677,30 +587,4 @@ class BulkJobExecutor {
 
 		return $this->services->userManager->get($uid);
 	}//end actorOf()
-
-	/**
-	 * The schema version an object carries, if it records one.
-	 *
-	 * @param ObjectEntity|null $object The object, or null when it is unreadable.
-	 *
-	 * @return string|null The schema version, null for no object or none recorded.
-	 */
-	private function schemaVersionOf(ObjectEntity|null $object): ?string {
-		if ($object === null) {
-			return null;
-		}
-
-		// The getter resolves through Entity::__call, and the @method
-		// annotation on ObjectEntity is what makes it visible to static
-		// analysis. Reading the version off jsonSerialize() does NOT work:
-		// that method omits the field entirely, so every member came back
-		// unversioned and the homogeneity guard never fired.
-		$version = $object->getSchemaVersion();
-
-		if (is_string($version) === false || $version === '') {
-			return null;
-		}
-
-		return $version;
-	}//end schemaVersionOf()
 }//end class

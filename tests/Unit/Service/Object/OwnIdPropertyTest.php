@@ -22,13 +22,15 @@ namespace OCA\OpenRegister\Tests\Unit\Service\Object;
 
 use OCA\OpenRegister\Db\Schema;
 use OCA\OpenRegister\Service\Object\OwnIdProperty;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 
 /**
- * @covers \OCA\OpenRegister\Service\Object\OwnIdProperty
- *
  * phpcs:disable CustomSniffs.Functions.NamedParameters
  */
+#[CoversClass(\OCA\OpenRegister\Service\Object\OwnIdProperty::class)]
+#[UsesClass(\OCA\OpenRegister\Db\Schema::class)]
 class OwnIdPropertyTest extends TestCase {
 
 	/**

@@ -8,6 +8,7 @@
 		size="large"
 		:noClose="saving"
 		@closing="$emit('close')">
+		<!-- eslint-disable @nextcloud/no-deprecated-library-props -- NcRadioGroup migration is a separate change -->
 		<div class="conflictResolution">
 			<template v-if="conflicts.length === 0">
 				<NcEmptyContent

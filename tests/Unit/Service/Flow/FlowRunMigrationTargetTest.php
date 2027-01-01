@@ -22,13 +22,13 @@ namespace OCA\OpenRegister\Tests\Unit\Service\Flow;
 
 use OCA\OpenRegister\Service\Flow\FlowRunMigrationTarget;
 use OCA\OpenRegister\Service\Flow\SubjectRunsMigration;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 
-/**
- * @covers \OCA\OpenRegister\Service\Flow\FlowRunMigrationTarget
- * @covers \OCA\OpenRegister\Service\Flow\SubjectRunsMigration
- * @uses   \OCA\OpenRegister\Service\Flow\FlowRunMigration
- */
+#[CoversClass(\OCA\OpenRegister\Service\Flow\FlowRunMigrationTarget::class)]
+#[CoversClass(\OCA\OpenRegister\Service\Flow\SubjectRunsMigration::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Flow\FlowRunMigration::class)]
 final class FlowRunMigrationTargetTest extends TestCase {
 
 	/**

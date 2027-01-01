@@ -21,6 +21,8 @@ use OCA\OpenRegister\Db\ObjectEntity;
 use OCA\OpenRegister\Db\Schema;
 use OCA\OpenRegister\Service\Object\CacheHandlerInterface;
 use OCA\OpenRegister\Service\Object\SaveObject\MetadataHydrationHandler;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
@@ -28,22 +30,21 @@ use OCA\OpenRegister\Service\Object\SaveObject\TemplateSource;
 
 /**
  * Pins the observable output of every public MetadataHydrationHandler method.
- *
- * @covers \OCA\OpenRegister\Service\Object\SaveObject\MetadataHydrationHandler
- * @uses \OCA\OpenRegister\Db\ObjectEntity
- * @uses \OCA\OpenRegister\Db\Schema
- * @uses \OCA\OpenRegister\Db\Schema\ConfigurationEntryRules
- * @uses \OCA\OpenRegister\Db\Schema\ConfigurationValidator
- * @uses \OCA\OpenRegister\Db\Schema\ConfigurationValueRules
- * @uses \OCA\OpenRegister\Service\Object\LanguageKeyedMap
- * @uses \OCA\OpenRegister\Service\Object\SaveObject\FieldValue
- * @uses \OCA\OpenRegister\Service\Object\SaveObject\LanguageMapText
- * @uses \OCA\OpenRegister\Service\Object\SaveObject\MapFilterDefinition
- * @uses \OCA\OpenRegister\Service\Object\SaveObject\MetadataField
- * @uses \OCA\OpenRegister\Service\Object\SaveObject\RelationPropertyShape
- * @uses \OCA\OpenRegister\Service\Object\SaveObject\TemplateSource
- * @uses \OCA\OpenRegister\Service\Object\SaveObject\UuidReference
  */
+#[CoversClass(\OCA\OpenRegister\Service\Object\SaveObject\MetadataHydrationHandler::class)]
+#[UsesClass(\OCA\OpenRegister\Db\ObjectEntity::class)]
+#[UsesClass(\OCA\OpenRegister\Db\Schema::class)]
+#[UsesClass(\OCA\OpenRegister\Db\Schema\ConfigurationEntryRules::class)]
+#[UsesClass(\OCA\OpenRegister\Db\Schema\ConfigurationValidator::class)]
+#[UsesClass(\OCA\OpenRegister\Db\Schema\ConfigurationValueRules::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Object\LanguageKeyedMap::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Object\SaveObject\FieldValue::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Object\SaveObject\LanguageMapText::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Object\SaveObject\MapFilterDefinition::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Object\SaveObject\MetadataField::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Object\SaveObject\RelationPropertyShape::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Object\SaveObject\TemplateSource::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Object\SaveObject\UuidReference::class)]
 class MetadataHydrationHandlerGoldenTest extends TestCase {
 
 	private const UUID = '0b9d2f5e-6c1a-4f43-9b8e-3d2f1a0c9e77';
