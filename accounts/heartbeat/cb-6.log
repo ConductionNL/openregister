@@ -354,3 +354,5 @@ pat-check cb as=clydebarcode-conduction expected=clydebarcode-conduction pat=pre
 2027-01-01T02:38:15Z cb-6 end ConductionNL/openregister#20549 conflict resolved and FIXED posted; ConductionNL/openregister#22815 approved; pipelinq#6329 (812 files) unclaimed for a full-run review
 - 2027-01-01T02:38:15Z cb-6 run-end 26m reason:other: review queue emptied except an oversized PR; coverage slice for confidentiality-classification found every class already tested; auto-merge call refused by safety check stories:ConductionNL/openregister#20549,ConductionNL/openregister#22815
 2027-01-01T04:15:10Z cb-6 start pat-check cb as=clydebarcode-conduction verdict=NO-GRAPHQL config skill:yes reviewskill:yes
+2027-01-01T04:23:12Z cb-6 end ConductionNL/nextcloud-vue#3926 conflict with development resolved (797b62b5), schema moved to 2.278.0, needs fresh review
+- 2027-01-01T04:23:12Z cb-6 run-end 30m reason:other: session stopped after fixing the one red main PR; integriq#6242/#6243 are authored by this account's own login so could not be approved, openregister#22684 was claimed by another worker stories:ConductionNL/nextcloud-vue#3925
