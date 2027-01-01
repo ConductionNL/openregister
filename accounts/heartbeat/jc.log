@@ -2562,3 +2562,5 @@ pat-check jc as=juanclaude-conduction expected=juanclaude-conduction pat=present
 2027-01-01T11:00:33Z jc-6 start pat-check jc as=juanclaude-conduction verdict=NO-GRAPHQL config skill:yes reviewskill:no
 2027-01-01T11:07:51Z jc-7 start pat-check jc as=juanclaude-conduction expected=juanclaude-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL config skill:yes reviewskill:yes
 2027-01-01T11:14:35Z jc-8 start pat-check jc as=juanclaude-conduction expected=juanclaude-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL config skill:yes reviewskill:yes
+2027-01-01T11:50:20Z jc-8 end ConductionNL/openregister#16954 15 unit-size slice PRs into feature/refactoring (#23561-#23566 constructors, #23567-#23573 src mocks, #23574/#23576/#23577 migrations); two queued reviews (pipelinq#6855, portaliq#6118) already had reviews at their heads, unclaimed; nextcloud-vue#3816 review already finished by a sibling
+- 2027-01-01T11:50:20Z jc-8 run-end 37m reason:story-done-next-taken stories:ConductionNL/openregister#16954
