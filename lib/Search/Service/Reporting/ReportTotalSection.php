@@ -116,7 +116,7 @@ final class ReportTotalSection {
 		}
 
 		$value = (new ReportMetricExpression(expression: $metric['expression']))->evaluate(
-			aggregate: function (string $name, ?string $field, array $extra, array $dates) use ($filter): int|float|null {
+			aggregate: function (string $name, ?string $field, array $extra, array $dates) use ($filter): int|float {
 				if ($dates !== [] || in_array($name, [ReportMetricExpression::WITHIN, ReportMetricExpression::GROUPS], true) === true) {
 					throw new InvalidArgumentException(sprintf('The `%s` function cannot be used in a total section\'s metric list.', $name));
 				}
