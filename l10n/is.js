@@ -3705,6 +3705,7 @@ OC.L10N.register(
     "Read at {time}. Tables: {tables}, rows: {rows}, link fields: {links}" : "Lesið {time}. Töflur: {tables}, línur: {rows}, tengilreitir: {links}",
     "Read base" : "Lesa grunn",
     "Read entry visibility updated" : "Sýnileiki lestrarfærslna uppfærður",
+    "Read from the repository, not yet published on the static site" : "Lesið úr geymslunni, ekki enn birt á kyrrstæða vefnum",
     "Read from {directory}" : "Lesið úr {directory}",
     "Read only" : "Skrifvarið",
     "Read, not changed: {count}" : "Lesið, ekki breytt: {count}",
