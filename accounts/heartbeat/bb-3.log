@@ -114,3 +114,7 @@ pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=prese
 - 2027-01-01T14:03:20Z bb-3 run-end 8m reason:other: review post refused by auto mode (hand-written marker line); claim released stories:none
 2027-01-01T14:57:23Z bb-3 start pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=present graphql=blocked write=WRITE config skill:yes reviewskill:no
 2027-01-01T15:13:11Z bb-3 end ConductionNL/pipelinq#6373,shillinq#4939,portaliq#5764,shillinq#4420 reviews posted (FIXED/FIXED/CHANGES/FIXED); pipelinq#6470 fixed and unclaimed after a refused post
+2027-01-01T15:32:09Z bb-3 reviews: pipelinq#6954,6952,6935,6956,6957,6959 APPROVE; pipelinq#6936, nextcloud-vue#3797,3798 CHANGES; openregister#16217,17768 unclaimed (already reviewed at this head)
+2027-01-01T15:35:57Z bb-3 end ConductionNL/filinq#3507 branch carried over, library bumped to dev.76, backend slice opened as filinq#3509, page PR waits for it; more reviews: pipelinq#6956,6957,6959 APPROVE
+- 2027-01-01T15:35:57Z bb-3 run-end 43m reason:other: review queue emptied and one story slice pushed; next run continues filinq#3507 stories:ConductionNL/filinq#3507
+2027-01-01T15:58:11Z bb-3 start pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL config skill:yes reviewskill:yes
