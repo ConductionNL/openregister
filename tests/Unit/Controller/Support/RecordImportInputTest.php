@@ -43,12 +43,21 @@ use OCP\IRequest;
 use OCP\IUser;
 use OCP\IUserSession;
 use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 
 /**
  * What the record import endpoints read from their request: the file, the column decisions, the identifier and the progress key.
  */
 #[CoversClass(RecordImportInput::class)]
+#[UsesClass(\OCA\OpenRegister\Controller\Support\RecordImportControllerServices::class)]
+#[UsesClass(\OCA\OpenRegister\Controller\Support\RecordImportOutcome::class)]
+#[UsesClass(\OCA\OpenRegister\Controller\Support\RecordImportReading::class)]
+#[UsesClass(\OCA\OpenRegister\Controller\Support\RecordImportTargets::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Import\RecordImport\ColumnMapper::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Import\RecordImport\FailedRowExport::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Import\RecordImport\ImportProgress::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Import\RecordImport\RecordFileReader::class)]
 final class RecordImportInputTest extends TestCase {
 
 	/**
