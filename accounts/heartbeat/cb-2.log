@@ -329,3 +329,6 @@ pat-check cb as=clydebarcode-conduction expected=clydebarcode-conduction pat=pre
 2027-01-01T05:44:21Z cb-2 start pat-check cb as=clydebarcode-conduction expected=clydebarcode-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL config skill:yes reviewskill:yes
 - 2027-01-01T06:03:00Z cb-2 end ConductionNL/keepiq#2978 progress comment: remaining items wait on library (key figures, second filter)
 - 2027-01-01T06:03:00Z cb-2 run-end 30m reason:other: reviewed decidiq#3704 and filinq#3490 (CHANGES, red required checks); two more queue items taken by siblings; keepiq#2978 continuation blocked on library gaps stories:ConductionNL/keepiq#2978
+2027-01-01T06:45:30Z cb-2 start pat-check cb as=clydebarcode-conduction expected=clydebarcode-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL config skill:yes reviewskill:yes
+2027-01-01T06:56:13Z cb-2 end ConductionNL/pipelinq#6800 approved; openregister#18714 review post refused by auto mode, unclaimed
+- 2027-01-01T06:56:13Z cb-2 run-end 18m reason:other: auto mode refused review post on openregister#18714 (unclaimed); no story built stories:ConductionNL/pipelinq#6800
