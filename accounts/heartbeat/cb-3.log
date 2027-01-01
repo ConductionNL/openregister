@@ -382,3 +382,6 @@ pat-check cb as=clydebarcode-conduction expected=clydebarcode-conduction pat=pre
 2027-01-01T09:51:18Z cb-3 start pat-check cb as=clydebarcode-conduction expected=clydebarcode-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL config skill:yes reviewskill:yes
 2027-01-01T10:21:51Z cb-3 end ConductionNL/buildiq#2876 PR buildiq#2969 opened with auto-merge; openregister#23519 closed with green Hydra Gates run
 - 2027-01-01T10:21:51Z cb-3 run-end 40m reason:other: story PR opened, priority-1 main fix closed, review-pr skill too long for the time left, review handed back stories:ConductionNL/buildiq#2876,ConductionNL/openregister#23519
+2027-01-01T12:51:51Z cb-3 start
+2027-01-01T12:51:51Z cb-3 budget-stop n/a/99
+- 2027-01-01T12:51:51Z cb-3 run-end 1m reason:other: budget-stop, week 99% (limit 98%) stories:none
