@@ -19,6 +19,7 @@ declare(strict_types=1);
 namespace OCA\OpenRegister\Tests\Unit\Files\Service\File;
 
 use Exception;
+use OCA\OpenRegister\Files\Service\File\AnonymisationRunRecords;
 use OCA\OpenRegister\Files\Db\AnonymisationLog;
 use OCA\OpenRegister\Files\Db\AnonymisationLogMapper;
 use OCA\OpenRegister\Files\Db\EntityRelationMapperInterface;
@@ -58,10 +59,14 @@ class AnonymisationLogWriterTest extends TestCase {
 			fileId: 42,
 			mimeType: 'text/plain',
 			replacements: 3,
-			stepsRan: [],
-			sanitization: null,
-			profile: ['name' => 'strict', 'maskForms' => ['x']],
-			verification: ['verdict' => 'irreversible'],
+			run: new AnonymisationRunRecords(
+				records: [
+					'stepsRan'     => [],
+					'sanitization' => null,
+					'profile'      => ['name' => 'strict', 'maskForms' => ['x']],
+					'verification' => ['verdict' => 'irreversible'],
+				]
+			),
 		);
 
 		self::assertInstanceOf(AnonymisationLog::class, $inserted);
@@ -94,10 +99,14 @@ class AnonymisationLogWriterTest extends TestCase {
 			fileId: 1,
 			mimeType: 'application/pdf',
 			replacements: 0,
-			stepsRan: [],
-			sanitization: null,
-			profile: null,
-			verification: null,
+			run: new AnonymisationRunRecords(
+				records: [
+					'stepsRan'     => [],
+					'sanitization' => null,
+					'profile'      => null,
+					'verification' => null,
+				]
+			),
 		);
 
 		self::assertSame('PdfTextReplacer', $inserted->getEngine());
@@ -127,10 +136,14 @@ class AnonymisationLogWriterTest extends TestCase {
 			fileId: 7,
 			mimeType: 'application/vnd.openxmlformats-officedocument.wordprocessingml.document',
 			replacements: 2,
-			stepsRan: [],
-			sanitization: $report,
-			profile: null,
-			verification: null,
+			run: new AnonymisationRunRecords(
+				records: [
+					'stepsRan'     => [],
+					'sanitization' => $report,
+					'profile'      => null,
+					'verification' => null,
+				]
+			),
 		);
 
 		self::assertSame('OfficeDocumentSanitizer', $inserted->getEngine());
@@ -158,10 +171,14 @@ class AnonymisationLogWriterTest extends TestCase {
 			fileId: 1,
 			mimeType: 'text/plain',
 			replacements: 1,
-			stepsRan: [],
-			sanitization: null,
-			profile: null,
-			verification: null,
+			run: new AnonymisationRunRecords(
+				records: [
+					'stepsRan'     => [],
+					'sanitization' => null,
+					'profile'      => null,
+					'verification' => null,
+				]
+			),
 		);
 
 		self::assertSame('{"backend":"local"}', $inserted->getDetector());
@@ -181,7 +198,7 @@ class AnonymisationLogWriterTest extends TestCase {
 			logger: $this->createMock(LoggerInterface::class),
 		);
 
-		$writer->persist(1, 'text/plain', 1, [], null, null, null);
+		$writer->persist(fileId: 1, mimeType: 'text/plain', replacements: 1, run: new AnonymisationRunRecords());
 
 		$this->addToAssertionCount(1);
 	}//end testWithoutAMapperNothingHappens()
@@ -200,7 +217,7 @@ class AnonymisationLogWriterTest extends TestCase {
 			self::callback(static fn (array $context): bool => $context['fileId'] === 9 && $context['error'] === 'db down')
 		);
 
-		$this->writer(mapper: $mapper, logger: $logger)->persist(9, 'text/plain', 1, [], null, null, null);
+		$this->writer(mapper: $mapper, logger: $logger)->persist(fileId: 9, mimeType: 'text/plain', replacements: 1, run: new AnonymisationRunRecords());
 	}//end testFailingInsertIsLoggedAndSwallowed()
 
 	/**
