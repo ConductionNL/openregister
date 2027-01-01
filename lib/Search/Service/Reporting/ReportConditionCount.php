@@ -135,9 +135,10 @@ class ReportConditionCount {
 	 * @spec openspec/specs/rapportage-bi-export/spec.md#requirement-the-system-must-support-configurable-report-templates
 	 */
 	public function groupCounts(ReportReadScope $scope, ReportCondition $condition): array {
-		$counts = [];
+		$condition = $condition->forReader(reader: $this->readerId());
+		$counts    = [];
 		foreach ($this->rowsOf(scope: $scope, fields: $condition->fields()) as $row) {
-			if ($condition->matches(row: $row, today: $scope->today(), reader: $this->readerId()) === false) {
+			if ($condition->matches(row: $row, today: $scope->today()) === false) {
 				continue;
 			}
 

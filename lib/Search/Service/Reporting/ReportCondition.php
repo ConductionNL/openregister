@@ -84,6 +84,13 @@ final class ReportCondition {
 	private ?ReportPeriod $period = null;
 
 	/**
+	 * The Nextcloud user id `ME` stands for; null when nobody is signed in, so a comparison with it is false.
+	 *
+	 * @var string|null
+	 */
+	private ?string $reader = null;
+
+	/**
 	 * The parsed tree.
 	 *
 	 * @var array<string, mixed>
@@ -152,17 +159,16 @@ final class ReportCondition {
 	 * Whether one object meets the condition.
 	 *
 	 * @param array<string, mixed> $row   The object, as the row reader gives it.
-	 * @param DateTimeImmutable    $today  The render date; `TODAY` is its calendar day.
-	 * @param string|null          $reader The Nextcloud user id `ME` stands for; null when nobody is signed in.
+	 * @param DateTimeImmutable    $today The render date; `TODAY` is its calendar day.
 	 *
 	 * @return boolean
 	 *
 	 * @spec openspec/specs/rapportage-bi-export/spec.md#requirement-the-system-must-support-configurable-report-templates
 	 */
-	public function matches(array $row, DateTimeImmutable $today, ?string $reader=null): bool {
+	public function matches(array $row, DateTimeImmutable $today): bool {
 		return $this->evaluate(
 			node: $this->tree,
-			subject: new ReportConditionSubject(row: $row, today: $today, period: $this->period, reader: $reader)
+			subject: new ReportConditionSubject(row: $row, today: $today, period: $this->period, reader: $this->reader)
 		);
 	}//end matches()
 
@@ -181,6 +187,22 @@ final class ReportCondition {
 
 		return $copy;
 	}//end forPeriod()
+
+	/**
+	 * The same condition for a reader: `ME` becomes the user id.
+	 *
+	 * @param string|null $reader The Nextcloud user id of whoever renders the report; null when nobody is signed in.
+	 *
+	 * @return self A copy; this condition is left as it is.
+	 *
+	 * @spec openspec/changes/report-reader-conditions/specs/rapportage-bi-export/spec.md
+	 */
+	public function forReader(?string $reader): self {
+		$copy         = clone $this;
+		$copy->reader = $reader;
+
+		return $copy;
+	}//end forReader()
 
 	/**
 	 * Evaluate one node.

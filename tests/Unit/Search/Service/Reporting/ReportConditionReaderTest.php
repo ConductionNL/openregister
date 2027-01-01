@@ -150,8 +150,8 @@ class ReportConditionReaderTest extends TestCase {
 		$condition = new ReportCondition('user = ME');
 		$today     = new DateTimeImmutable('2026-12-25');
 
-		$this->assertTrue($condition->matches(['user' => 'alice'], $today, 'alice'));
-		$this->assertFalse($condition->matches(['user' => 'alice'], $today, 'bob'));
+		$this->assertTrue($condition->forReader('alice')->matches(['user' => 'alice'], $today));
+		$this->assertFalse($condition->forReader('bob')->matches(['user' => 'alice'], $today));
 		$this->assertFalse($condition->matches(['user' => 'alice'], $today));
 		$this->assertSame(['user'], $condition->fields());
 	}//end testConditionResolvesMeFromTheReader()
