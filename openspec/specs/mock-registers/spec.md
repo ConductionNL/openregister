@@ -361,6 +361,7 @@ Mock register metadata (register title, description, schema descriptions) MUST s
 - **THEN** the property description SHOULD be available in Dutch ("Burgerservicenummer, voldoet aan 11-proef") and English ("Citizen Service Number, passes 11-check validation")
 
 #### Scenario: Seed data content remains in Dutch
+@e2e exclude a pure data rule (the BRP seed keeps names, places and municipalities as plain Dutch strings) on the seed file brp_register.json, with no screen of its own; asserted by PHPUnit (MockSeedContentStaysDutchTest)
 - **GIVEN** a BRP person record for Marianne de Jong
 - **WHEN** the object is displayed to a user with locale `en`
 - **THEN** the person's name, address, and municipality name SHALL remain in Dutch (these are proper nouns / official registry values)
