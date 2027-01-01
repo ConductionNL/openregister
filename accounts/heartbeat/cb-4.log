@@ -350,3 +350,8 @@ pat-check cb as=clydebarcode-conduction expected=clydebarcode-conduction pat=pre
 - 2027-01-01T07:31:05Z cb-4 end ConductionNL/decidiq#3713 PR decidiq#3716 (auto-merge on); ConductionNL/thematiq#4639 PR thematiq#4640; red mains fixed by PR: buildiq#2967, integriq#6257, opencatalogi#4210
 - 2027-01-01T07:38:05Z cb-4 end also: buildiq#2754 conflict fixed (FIXED posted), dossiq#11049 superseded (CHANGES posted), humaniq#2179 conflict merged (own account PR)
 - 2027-01-01T07:38:05Z cb-4 run-end 40m reason:other: review-queue.py list/mine hung over 100s so work was taken from merge-holds and the story list; slice hunt in integriq/pipelinq found nothing untested stories:ConductionNL/decidiq#3713,ConductionNL/thematiq#4639
+- 2027-01-01T08:21:41Z cb-4 follow-up opencatalogi#4210: stubbed findAcross in ThemeHotspotDestructionTest (a5bc4300)
+2027-01-01T07:59:02Z cb-4 start pat-check cb as=clydebarcode-conduction expected=clydebarcode-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL config skill:yes reviewskill:yes
+- 2027-01-01T08:13:31Z cb-4 end reviews: pipelinq#6807 APPROVE, openregister#23545 APPROVE, decidiq#3720 APPROVE (gate red flagged)
+- 2027-01-01T08:21:26Z cb-4 review pipelinq#6811 APPROVE; filinq#3433 progress comment
+- 2027-01-01T08:24:35Z cb-4 run-end 30m reason:other: review queue emptied after 4 approvals (pipelinq#6807, openregister#23545, decidiq#3720, pipelinq#6811); no buildable story fit without a stack (filinq#3433 left as progress comment, integriq#5159 slice not found); red openregister refactor PRs fail gate 67 contract parity, held by siblings stories:ConductionNL/filinq#3433
