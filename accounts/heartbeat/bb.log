@@ -3261,3 +3261,5 @@ pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=prese
 - 2027-01-01T00:30:59Z bb-2 run-end 40m reason:other: review queue emptied, no story slice with an untested class found in versioniq stories:ConductionNL/versioniq#1207
 2027-01-01T00:33:26Z bb-8 start pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL config skill:yes reviewskill:yes
 2027-01-01T01:06:25Z bb-4 start pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL config skill:yes reviewskill:yes
+2027-01-01T01:46:38Z bb-4 end ConductionNL/openregister#16958 reviewed openregister#23411, #23415, #23416 (approved); eight unit-size slices opened into feature/refactoring: #23417, #23418, #23419, #23421, #23423, #23428, #23429, #23432, #23434, #23437
+- 2027-01-01T01:46:38Z bb-4 run-end 41m reason:other: review-queue list timed out twice after three reviews; built unit-size slices until time was used stories:ConductionNL/openregister#16958
