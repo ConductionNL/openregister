@@ -1,6 +1,7 @@
 {
     "OCA\\OpenRegister\\Search\\Service\\Vectorization\\VectorEmbeddingsInterface": "OCA\\OpenRegister\\Search\\Service\\Vectorization\\VectorEmbeddings",
     "OCA\\OpenRegister\\Kernel\\Contracts\\ScheduledTemplateReportInterface": "OCA\\OpenRegister\\Search\\Service\\Reporting\\ScheduledTemplateReport",
+    "OCA\\OpenRegister\\Kernel\\Contracts\\TaskSourceReaderInterface": "OCA\\OpenRegister\\Search\\Service\\Reporting\\CalendarTaskSourceReader",
     "OCA\\OpenRegister\\Kernel\\Contracts\\EmbeddingGeneratorInterface": "OCA\\OpenRegister\\Search\\Service\\Vectorization\\VectorEmbeddings",
     "OCA\\OpenRegister\\Search\\Service\\Geo\\GeoFeatureCollectionBuilderInterface": "OCA\\OpenRegister\\Search\\Service\\Geo\\GeoFeatureCollectionBuilder",
     "OCA\\OpenRegister\\Search\\Service\\Geo\\GeoFilterApplierInterface": "OCA\\OpenRegister\\Search\\Service\\Geo\\GeoFilterApplier",

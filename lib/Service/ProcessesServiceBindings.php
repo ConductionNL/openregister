@@ -506,7 +506,6 @@ final class ProcessesServiceBindings {
 		ObjectActionValidatorInterface::class            => ObjectActionValidator::class,
 		ObjectCalendarTasksInterface::class              => TaskService::class,
 		\OCA\OpenRegister\Kernel\Contracts\Core\UserTaskListInterface::class => TaskService::class,
-		\OCA\OpenRegister\Kernel\Contracts\TaskSourceReaderInterface::class => \OCA\OpenRegister\Search\Service\Reporting\CalendarTaskSourceReader::class,
 		ObjectReadNodeInterface::class                   => ObjectReadNode::class,
 		ObjectWriteNodeInterface::class                  => ObjectWriteNode::class,
 		OperatorCatalogueInterface::class                => OperatorCatalogue::class,
