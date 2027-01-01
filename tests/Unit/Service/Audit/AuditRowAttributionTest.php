@@ -28,6 +28,7 @@ use ArrayObject;
 use OCA\OpenRegister\Db\AuditTrail;
 use OCA\OpenRegister\Service\Audit\AuditRowAttribution;
 use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Container\ContainerInterface;
 use RuntimeException;
@@ -37,6 +38,7 @@ use stdClass;
  * Tests AuditRowAttribution.
  */
 #[CoversClass(AuditRowAttribution::class)]
+#[UsesClass(\OCA\OpenRegister\Db\AuditTrail::class)]
 class AuditRowAttributionTest extends TestCase
 {
 	/**

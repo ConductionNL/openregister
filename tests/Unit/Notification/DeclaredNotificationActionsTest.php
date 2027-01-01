@@ -22,10 +22,13 @@ use OCP\L10N\IFactory;
 use OCP\Notification\IAction;
 use OCP\Notification\INotification;
 use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 
 #[CoversClass(\OCA\OpenRegister\Notification\DeclaredNotificationActions::class)]
 #[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\AppInfo\ClassAliasMap::class)]
+#[UsesClass(\OCA\OpenRegister\Notification\NotificationPrepareRun::class)]
+#[UsesClass(\OCA\OpenRegister\Notifications\Service\ObjectDeepLinks::class)]
 final class DeclaredNotificationActionsTest extends TestCase {
 
 	/**

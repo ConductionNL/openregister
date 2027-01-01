@@ -84,20 +84,19 @@ class ChatFeedbackWriter {
 	 * Create the user's feedback on a message, or update the one that exists.
 	 *
 	 * @param Entity&ConversationInterface $conversation The conversation of the message.
-	 * @param string                       $userId       The user giving feedback.
-	 * @param array                        $input        messageId, type, comment and organisation.
+	 * @param array                        $input        messageId, userId (the user giving feedback), type, comment and organisation.
 	 *
 	 * @return Feedback The stored feedback.
 	 *
 	 * @spec openspec/specs/chat-ai/spec.md
 	 */
-	public function save(Entity&ConversationInterface $conversation, string $userId, array $input): Feedback {
-		$existing = $this->feedbackMapper->findByMessage(messageId: $input['messageId'], userId: $userId);
+	public function save(Entity&ConversationInterface $conversation, array $input): Feedback {
+		$existing = $this->feedbackMapper->findByMessage(messageId: $input['messageId'], userId: $input['userId']);
 		if ($existing !== null) {
 			return $this->update(feedback: $existing, input: $input);
 		}
 
-		return $this->create(conversation: $conversation, userId: $userId, input: $input);
+		return $this->create(conversation: $conversation, input: $input);
 	}//end save()
 
 	/**
@@ -122,17 +121,16 @@ class ChatFeedbackWriter {
 	 * Create a feedback.
 	 *
 	 * @param Entity&ConversationInterface $conversation The conversation of the message.
-	 * @param string                       $userId       The user giving feedback.
-	 * @param array                        $input        The feedback fields.
+	 * @param array                        $input        The feedback fields, with the user giving it.
 	 *
 	 * @return Feedback The created feedback.
 	 */
-	private function create(Entity&ConversationInterface $conversation, string $userId, array $input): Feedback {
+	private function create(Entity&ConversationInterface $conversation, array $input): Feedback {
 		$feedback = new Feedback();
 		$feedback->setMessageId($input['messageId']);
 		$feedback->setConversationId($conversation->getId());
 		$feedback->setAgentId($conversation->getAgentId() ?? 0);
-		$feedback->setUserId($userId);
+		$feedback->setUserId($input['userId']);
 		$feedback->setOrganisation($input['organisation']);
 		$feedback->setType($input['type']);
 		$feedback->setComment($input['comment']);

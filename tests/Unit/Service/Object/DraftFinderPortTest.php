@@ -35,6 +35,7 @@ use OCA\OpenRegister\Service\Object\DraftStatusPolicy;
 use OCP\EventDispatcher\IEventDispatcher;
 use PHPUnit\Framework\Attributes\CoversTrait;
 use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use RuntimeException;
 
@@ -45,6 +46,9 @@ use RuntimeException;
  */
 #[CoversClass(\OCA\OpenRegister\Service\Object\DraftFinder::class)]
 #[CoversTrait(\OCA\OpenRegister\Service\Object\DraftFinderLifecycle::class)]
+#[UsesClass(\OCA\OpenRegister\Db\ObjectEntity::class)]
+#[UsesClass(\OCA\OpenRegister\Db\Schema::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Object\DraftStatusPolicy::class)]
 class DraftFinderPortTest extends TestCase {
 
 	protected function tearDown(): void {

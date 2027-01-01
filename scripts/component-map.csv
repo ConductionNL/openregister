@@ -6921,6 +6921,8 @@ Db/AuditTrail/AuditTrailFieldTypes.php,,Db,,,,,Kernel
 Kernel/Contracts/Search/PersonalStateSectionInterface.php,,Kernel,,,,,Search
 Search/Service/ViewPersonalState.php,,Search,,,,,Search
 Service/File/FileOverwrite.php,,Service,,,,,Kernel
+Kernel/Contracts/Core/ApiVersionInterface.php,,Kernel,,,,,Core
+Kernel/Contracts/Core/ApiVersionNegotiationInterface.php,,Kernel,,,,,Core
 Kernel/Contracts/Core/DocumentStoreInterface.php,,Kernel,,,,,Core
 Kernel/Contracts/Core/ExpiredObjectStoreInterface.php,,Kernel,,,,,Core
 Kernel/Contracts/Core/TrimmedRequestParam.php,,Kernel,,,,,Core
@@ -7646,3 +7648,4 @@ Kernel/Contracts/Core/UrnServiceInterface.php,,Kernel,,,,,Core
 Kernel/Contracts/Core/TablesCatalogueInterface.php,,Kernel,,,,,Core
 Kernel/Contracts/Core/TablesSchemaReconcilerInterface.php,,Kernel,,,,,Core
 Service/Rbac/ProvenanceGrantAsk.php,,Service,,,,,Core
+Service/File/EmbeddedImageDocument.php,,Service,,,,,Files

@@ -24,6 +24,7 @@ declare(strict_types=1);
 
 namespace OCA\OpenRegister\Db;
 
+use DateTime;
 use OCA\OpenRegister\Kernel\Contracts\Core\TextSignatureRowsInterface;
 use OCA\OpenRegister\Kernel\Contracts\Core\TextSignatureWritesInterface;
 use OCP\AppFramework\Db\QBMapper;
@@ -134,10 +135,12 @@ class TextSignatureMapper extends QBMapper implements TextSignatureRowsInterface
 	 *
 	 * @return void
 	 *
+	 * @SuppressWarnings(PHPMD.StaticAccess) The row is built by its own named constructor.
+	 *
 	 * @spec openspec/specs/duplicate-detection/spec.md#requirement-every-extracted-file-carries-a-text-signature-req-ndt-001
 	 */
 	#[\Override]
 	public function storeRecord(int $fileId, array $record): void {
-		$this->replaceForFile(row: TextSignature::fromRecord(fileId: $fileId, record: $record, created: new \DateTime()));
+		$this->replaceForFile(row: TextSignature::fromRecord(fileId: $fileId, record: $record, created: new DateTime()));
 	}//end storeRecord()
 }//end class
