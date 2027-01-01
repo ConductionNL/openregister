@@ -2448,3 +2448,7 @@ pat-check rc as=Rubenclaude-conduction expected=Rubenclaude-conduction pat=prese
 - 2027-01-01T08:49:52Z rc-3 run-end 12m reason:error: session tool limits; build, lint and screenshot for the files page not run stories:ConductionNL/openregister#21666
 - 2027-01-01T09:05:00Z rc-2 end ConductionNL/nextcloud-vue#3791 resolved conflict (schema 2.283.0), FIXED posted; filinq#3492 read in full (no findings) but unclaimed: review-pr skill could not complete unattended so no marker line for APPROVE; openregister#23522/#23529 red only on gate 67, waiting on .github#1443 (needs a non-rc reviewer)
 - 2027-01-01T09:05:00Z rc-2 run-end 30m reason:other: review skill cannot finish unattended, remaining queue is conflicts stories:ConductionNL/nextcloud-vue#3791
+- 2027-01-01T09:03:44Z rc-6 start pat-check rc as=Rubenclaude-conduction expected=Rubenclaude-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL config skill:yes reviewskill:yes
+- 2027-01-01T09:15:16Z rc-6 end ConductionNL/shillinq#5108 slice bookkeeping-ccm-rule-engine, PR #5495; approved shillinq#5492; review of #5493 read in full but post refused by auto mode, unclaimed
+- 2027-01-01T09:15:16Z rc-6 run-end 25m reason:other: auto mode refused a review post; story queue mostly held by siblings stories:ConductionNL/shillinq#5108
+2027-01-01T09:17:19Z rc-8 start pat-check rc as=Rubenclaude-conduction expected=Rubenclaude-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL config skill:yes reviewskill:yes
