@@ -168,6 +168,6 @@ final readonly class InjectableSecretWrites {
 	 * @throws CredentialAccessDeniedException Always.
 	 */
 	private function deny(string $reason, string $credentialId): never {
-		throw CredentialAccessDeniedException::afterLogging(logger: $this->logger, reason: $reason, credentialId: $credentialId);
+		throw (new CredentialDenial(logger: $this->logger))->refuse(reason: $reason, credentialId: $credentialId);
 	}//end deny()
 }//end class

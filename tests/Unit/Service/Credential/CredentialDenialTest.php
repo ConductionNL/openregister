@@ -1,7 +1,7 @@
 <?php
 
 /**
- * Unit tests for CredentialAccessDeniedException::afterLogging().
+ * Unit tests for CredentialDenial.
  *
  * SPDX-FileCopyrightText: 2027 Conduction B.V. <info@conduction.nl>
  * SPDX-License-Identifier: EUPL-1.2
@@ -21,13 +21,14 @@ declare(strict_types=1);
 namespace OCA\OpenRegister\Tests\Unit\Service\Credential;
 
 use OCA\OpenRegister\Service\Credential\CredentialAccessDeniedException;
+use OCA\OpenRegister\Service\Credential\CredentialDenial;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 
 /**
  * The real reason goes to the server log only; the refusal carries the static message.
  */
-final class CredentialAccessDeniedExceptionTest extends TestCase {
+final class CredentialDenialTest extends TestCase {
 
 	public function testTheReasonIsLoggedAndKeptOutOfTheMessage(): void {
 		$logger = $this->createMock(LoggerInterface::class);
@@ -36,7 +37,7 @@ final class CredentialAccessDeniedExceptionTest extends TestCase {
 			['credential' => 'cred-1']
 		);
 
-		$refusal = CredentialAccessDeniedException::afterLogging(logger: $logger, reason: 'scope mismatch', credentialId: 'cred-1');
+		$refusal = (new CredentialDenial(logger: $logger))->refuse(reason: 'scope mismatch', credentialId: 'cred-1');
 
 		self::assertSame('Request not permitted', $refusal->getMessage());
 		self::assertStringNotContainsString('scope mismatch', $refusal->getMessage());

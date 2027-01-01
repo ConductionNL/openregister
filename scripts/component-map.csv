@@ -2646,6 +2646,7 @@ Service/Credential/BrokerCallDispatch.php,123,Service,Integrations,Integrations/
 Service/Credential/BrokerCallGuard.php,60,Service,Integrations,Integrations/Service/Credential/BrokerCallGuard.php,0,,Integrations
 Service/Credential/BrokerHttpCall.php,45,Service,Integrations,Integrations/Service/Credential/BrokerHttpCall.php,0,,Integrations
 Service/Credential/CredentialAccessDeniedException.php,6,Service,Integrations,Integrations/Service/Credential/CredentialAccessDeniedException.php,22,,Integrations
+Service/Credential/CredentialDenial.php,20,Service,Integrations,Integrations/Service/Credential/CredentialDenial.php,0,,Integrations
 Service/Credential/CredentialAppTokenService.php,113,Service,Integrations,Integrations/Service/Credential/CredentialAppTokenService.php,2,253,Integrations
 Service/Credential/CredentialAdmission.php,140,Service,Integrations,Integrations/Service/Credential/CredentialAdmission.php,0,,Integrations
 Service/Credential/CredentialAdmissionRequest.php,15,Service,Integrations,Integrations/Service/Credential/CredentialAdmissionRequest.php,0,,Integrations
