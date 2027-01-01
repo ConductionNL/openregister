@@ -7633,3 +7633,4 @@ Service/Deferral/DeferredEntryLog.php,,Service,,,,,Core
 Service/JsonLd/JsonLdPaginationTerms.php,,Service,,,,,Core
 Service/BulkJob/BulkJobSchemaVersions.php,,Service,,,,,Processes
 Service/BulkJob/BulkJobReversalWindow.php,,Service,,,,,Processes
+Files/Service/File/AnonymisationRunRecords.php,,Files,Files,Files/Service/File/AnonymisationRunRecords.php,0,,Files

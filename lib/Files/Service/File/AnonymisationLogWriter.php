@@ -55,43 +55,47 @@ final class AnonymisationLogWriter {
 	 * carries the JSON-serialised sanitisation report when an Office document was
 	 * sanitised; non-Office runs leave `sanitization = null` (spec invariant).
 	 *
-	 * @param int                $fileId       The source file id (0 when absent) that keys the row.
-	 * @param string             $mimeType     The source MIME type, '' when unknown.
-	 * @param int                $replacements The number of substitutions applied, or of regions burned.
-	 * @param array<int, string> $stepsRan     The content-altering steps that ran.
-	 * @param SanitizationReport|null $sanitization The last sanitisation report, if any.
-	 * @param array<string, mixed>|null $profile The redaction profile of the run, if any.
-	 * @param array<string, mixed>|null $verification The run's irreversibility verdict, if any.
+	 * @param int                     $fileId       The source file id (0 when absent) that keys the row.
+	 * @param string                  $mimeType     The source MIME type, '' when unknown.
+	 * @param int                     $replacements The number of substitutions applied, or of regions burned.
+	 * @param AnonymisationRunRecords $run          The steps, sanitisation report, profile and verdict of the run.
 	 *
 	 * @return void
 	 *
 	 * @spec openspec/specs/office-document-sanitization/spec.md
 	 */
-	public function persist(
-		int $fileId,
-		string $mimeType,
-		int $replacements,
-		array $stepsRan,
-		?SanitizationReport $sanitization,
-		?array $profile,
-		?array $verification,
-	): void {
+	public function persist(int $fileId, string $mimeType, int $replacements, AnonymisationRunRecords $run): void {
 		if ($this->redaction->records->anonymisationLogs === null) {
 			return;
 		}
 
+		$entity = $this->successEntity(fileId: $fileId, mimeType: $mimeType, replacements: $replacements);
+		$this->setDiagnostics(entity: $entity, mimeType: $mimeType, stepsRan: $run->stepsRan, sanitization: $run->sanitization);
+		$this->setRunRecords(entity: $entity, profile: $run->profile, verification: $run->verification);
+		$entity->setCreated(new DateTime());
+
+		$this->insertEntity(entity: $entity);
+	}//end persist()
+
+	/**
+	 * A successful run's log row keyed by the file, with its engine and replacement count.
+	 *
+	 * @param int    $fileId       The source file id (0 when absent).
+	 * @param string $mimeType     The source MIME type, '' when unknown.
+	 * @param int    $replacements The number of substitutions applied, or of regions burned.
+	 *
+	 * @return AnonymisationLog The unsaved row.
+	 */
+	private function successEntity(int $fileId, string $mimeType, int $replacements): AnonymisationLog {
 		$entity = new AnonymisationLog();
 		$entity->setFileId($fileId);
 		$entity->setMimeType($mimeType);
 		$entity->setEngine($this->resolveEngineName(mimeType: $mimeType));
 		$entity->setStatus(AnonymisationLog::STATUS_SUCCESS);
 		$entity->setReplacements($replacements);
-		$this->setDiagnostics(entity: $entity, mimeType: $mimeType, stepsRan: $stepsRan, sanitization: $sanitization);
-		$this->setRunRecords(entity: $entity, profile: $profile, verification: $verification);
-		$entity->setCreated(new DateTime());
 
-		$this->insertEntity(entity: $entity);
-	}//end persist()
+		return $entity;
+	}//end successEntity()
 
 	/**
 	 * Insert the log row; a failure is logged and never fails the run.
