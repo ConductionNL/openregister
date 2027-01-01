@@ -3587,3 +3587,5 @@ pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=prese
 - 2027-01-01T19:11:22Z bb-7 run-end 45m reason:other: 45 minutes used stories:ConductionNL/openregister#23080,ConductionNL/pipelinq#6371,ConductionNL/opencatalogi#4231,ConductionNL/openregister#23731,ConductionNL/openregister#19604
 2027-01-01T19:20:11Z bb-6 start pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL config skill:yes reviewskill:no
 2027-01-01T19:27:07Z bb-7 start pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL config skill:yes reviewskill:yes
+2027-01-01T20:05:32Z bb-7 end ConductionNL/shillinq#5506 page declared as a links page on its branch (head 0ed4e167), e2e rewrite and category filter still open; reviews: decidiq#3758 approve, decidiq#3749 approve, filinq#3556 approve, filinq#3555 approve, filinq#3548 changes
+- 2027-01-01T20:05:32Z bb-7 run-end 40m reason:other: run time used, story continues next run stories:ConductionNL/shillinq#5506
