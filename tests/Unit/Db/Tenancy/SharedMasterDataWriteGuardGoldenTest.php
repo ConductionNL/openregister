@@ -31,7 +31,7 @@ use OCA\OpenRegister\Db\MultiTenancyTrait;
 use OCA\OpenRegister\Db\Schema;
 use OCA\OpenRegister\Exception\SharedMasterDataWriteException;
 use OCA\OpenRegister\Service\DeclaredRow;
-use OCA\OpenRegister\Service\SharedMasterDataServiceInterface;
+use OCA\OpenRegister\Kernel\Contracts\Core\SharedMasterDataServiceInterface;
 use OCP\AppFramework\Db\Entity;
 use OCP\IDBConnection;
 use PHPUnit\Framework\Attributes\UsesTrait;
