@@ -2501,3 +2501,5 @@ pat-check cb as=clydebarcode-conduction expected=clydebarcode-conduction pat=pre
 - 2027-01-01T10:27:22Z cb-8 start pat-check cb as=clydebarcode-conduction expected=clydebarcode-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL config skill:yes reviewskill:yes
 - 2027-01-01T10:27:22Z cb-8 budget-stop n/a/98
 - 2027-01-01T10:27:22Z cb-8 run-end 2m reason:other: budget-stop, week at 98% (USAGE.md 10:07Z) stories:
+- 2027-01-01T10:37:57Z cb-1 budget-stop n/a/98
+- 2027-01-01T10:37:57Z cb-1 run-end 1m reason:other: budget-stop, week at 98% (USAGE.md 10:07Z) stories:
