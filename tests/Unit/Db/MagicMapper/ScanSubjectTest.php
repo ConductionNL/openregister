@@ -24,12 +24,15 @@ use OCA\OpenRegister\Db\MagicMapper\ScanSubject;
 use OCA\OpenRegister\Db\MagicMapper\ScanTable;
 use OCA\OpenRegister\Db\Schema;
 use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 
 /**
  * A scan subject pairs the scanned schema with the table that holds its objects.
  */
 #[CoversClass(ScanSubject::class)]
+#[UsesClass(\OCA\OpenRegister\Db\MagicMapper\ScanTable::class)]
+#[UsesClass(\OCA\OpenRegister\Db\Schema::class)]
 final class ScanSubjectTest extends TestCase {
 
 	/**

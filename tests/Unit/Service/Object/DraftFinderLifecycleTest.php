@@ -36,6 +36,8 @@ use RuntimeException;
 #[UsesClass(\OCA\OpenRegister\Service\Object\ObjectEventGate::class)]
 #[CoversClass(\OCA\OpenRegister\Service\Object\DraftFinder::class)]
 #[CoversTrait(\OCA\OpenRegister\Service\Object\DraftFinderLifecycle::class)]
+#[UsesClass(\OCA\OpenRegister\Db\DraftVersion::class)]
+#[UsesClass(\OCA\OpenRegister\Db\ObjectEntity::class)]
 final class DraftFinderLifecycleTest extends TestCase {
 
 	protected function tearDown(): void {
