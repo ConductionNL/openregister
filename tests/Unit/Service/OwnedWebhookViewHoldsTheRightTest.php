@@ -33,7 +33,6 @@ use Psr\Log\NullLogger;
 use RuntimeException;
 
 #[CoversClass(\OCA\OpenRegister\Service\OwnedWebhookView::class)]
-#[UsesClass(\OCA\OpenRegister\Service\OwnedWebhookView::class)]
 #[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Service\Webhook\OwnedObjectReader::class)]
 final class OwnedWebhookViewHoldsTheRightTest extends TestCase {
 
