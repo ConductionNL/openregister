@@ -120,19 +120,19 @@ class ReportSectionQuery {
 			return (new ReportSectionRows())->pivot(request: ['source' => $source, 'run' => $this->run(...), 'section' => $section, 'filter' => $filter]);
 		}
 
-		return $this->groupedData(source: $source, section: $section, filter: $filter);
+		return $this->groupedData(request: ['source' => $source, 'section' => $section, 'filter' => $filter]);
 	}//end periodData()
 
 	/**
 	 * A grouped or total section: the grouped-products reader when it applies, else the aggregated groups.
 	 *
-	 * @param ReportSectionSource  $source  Where the section counts.
-	 * @param array<string, mixed> $section The section.
-	 * @param array<string, mixed> $filter  The source filter, narrowed to the period.
+	 * @param array{source: ReportSectionSource, section: array<string, mixed>, filter: array<string, mixed>} $request Where
+	 *        the section counts, the section, and the source filter narrowed to the period.
 	 *
 	 * @return array<string, mixed>
 	 */
-	private function groupedData(ReportSectionSource $source, array $section, array $filter): array {
+	private function groupedData(array $request): array {
+		['source' => $source, 'section' => $section, 'filter' => $filter] = $request;
 		$grouped = new ReportGroupedSection(
 			run: fn (AggregationQuery $query): array => $this->run(source: $source, query: $query),
 			products: $this->groupedProducts(source: $source)
