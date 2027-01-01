@@ -44,6 +44,8 @@ use PHPUnit\Framework\TestCase;
  */
 #[CoversClass(ApplicationConfigurationEvents::class)]
 #[UsesClass(EntityNarrowing::class)]
+#[UsesClass(\OCA\OpenRegister\Db\Application::class)]
+#[UsesClass(\OCA\OpenRegister\Db\Configuration::class)]
 final class ApplicationConfigurationEventsTest extends TestCase {
 
 	/**

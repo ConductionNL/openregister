@@ -37,6 +37,8 @@ use OCA\OpenRegister\Service\AppRegisterImportRunner;
 use OCA\OpenRegister\Service\ConfigurationService;
 use OCA\OpenRegister\Service\CountedRegisterImport;
 use OCA\OpenRegister\Service\RegisterDescriptorService;
+use OCA\OpenRegister\Service\DescriptorImports;
+use OCA\OpenRegister\Service\ShippedDescriptorFiles;
 use OCA\OpenRegister\Service\RegisterImporters;
 use OCA\OpenRegister\Service\RegisterSchemaCompleteness;
 use OCA\OpenRegister\Service\ShippedBaseline\ShippedAuthorizationDecision;
@@ -77,19 +79,21 @@ class RegisterDescriptorIncompleteTest extends TestCase {
 		);
 
 		$this->service = new RegisterDescriptorService(
-			appManager: $appManager,
+			descriptors: new ShippedDescriptorFiles(appManager: $appManager, logger: $this->createMock(type: LoggerInterface::class)),
 			registerMapper: $this->registerMapper,
-			importers: new RegisterImporters(
-				configurationService: $configuration,
-				counted: new CountedRegisterImport(catalog: $catalog, decision: new ShippedAuthorizationDecision()),
-				importRunner: new AppRegisterImportRunner(
-					appManager: $appManager,
-					containers: $this->createMock(type: AppContainerLocator::class),
+			imports: new DescriptorImports(
+				importers: new RegisterImporters(
 					configurationService: $configuration,
-					documents: new RegisterDocumentLoader(appManager: $appManager)
-				)
+					counted: new CountedRegisterImport(catalog: $catalog, decision: new ShippedAuthorizationDecision()),
+					importRunner: new AppRegisterImportRunner(
+						appManager: $appManager,
+						containers: $this->createMock(type: AppContainerLocator::class),
+						configurationService: $configuration,
+						documents: new RegisterDocumentLoader(appManager: $appManager)
+					)
+				),
+				logger: $this->createMock(type: LoggerInterface::class)
 			),
-			logger: $this->createMock(type: LoggerInterface::class),
 			completeness: new RegisterSchemaCompleteness(catalog: $catalog)
 		);
 	}

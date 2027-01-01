@@ -42,8 +42,8 @@ class ManifestCredentialsOptionalTest extends TestCase {
 	public function testAManifestWithoutCredentialsValidates(): void {
 		$manifest = ['$schema' => self::SCHEMA_ID, 'version' => '1.0.0', 'menu' => [], 'pages' => []];
 
-		self::assertArrayNotHasKey('credentials', $manifest);
-		self::assertTrue($this->validates(manifest: $manifest));
+		self::assertArrayNotHasKey(key: 'credentials', array: $manifest);
+		self::assertTrue(condition: $this->validates(manifest: $manifest));
 	}//end testAManifestWithoutCredentialsValidates()
 
 	/**
@@ -56,8 +56,8 @@ class ManifestCredentialsOptionalTest extends TestCase {
 	public function testACredentialsFieldIsStillChecked(): void {
 		$base = ['$schema' => self::SCHEMA_ID, 'version' => '1.0.0', 'menu' => [], 'pages' => []];
 
-		self::assertTrue($this->validates(manifest: $base + ['credentials' => []]));
-		self::assertFalse($this->validates(manifest: $base + ['credentials' => 'github']));
+		self::assertTrue(condition: $this->validates(manifest: $base + ['credentials' => []]));
+		self::assertFalse(condition: $this->validates(manifest: $base + ['credentials' => 'github']));
 	}//end testACredentialsFieldIsStillChecked()
 
 	/**

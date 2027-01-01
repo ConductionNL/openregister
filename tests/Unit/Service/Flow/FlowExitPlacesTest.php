@@ -171,10 +171,10 @@ class FlowExitPlacesTest extends TestCase {
 	 *
 	 * @return void
 	 */
-	public function testGuardOf(): void {
+	public function testOnlyANonEmptyArrayConditionIsAGuard(): void {
 		$this->assertSame(['var' => 'x'], $this->places->guardOf(exit: ['condition' => ['var' => 'x']]));
 		$this->assertNull($this->places->guardOf(exit: ['condition' => []]));
 		$this->assertNull($this->places->guardOf(exit: ['condition' => 'x > 1']));
 		$this->assertNull($this->places->guardOf(exit: []));
-	}//end testGuardOf()
+	}//end testOnlyANonEmptyArrayConditionIsAGuard()
 }//end class
