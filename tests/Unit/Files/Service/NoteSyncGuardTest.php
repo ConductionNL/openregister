@@ -26,9 +26,12 @@ use OCA\OpenRegister\Files\Service\NoteVersionService;
 use OCA\OpenRegister\Kernel\Contracts\Value\NoteDraft;
 use OCP\Comments\IComment;
 use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 
 #[CoversClass(\OCA\OpenRegister\Files\Service\NoteSyncGuard::class)]
+#[UsesClass(\OCA\OpenRegister\Files\Service\NoteSyncOrder::class)]
+#[UsesClass(\OCA\OpenRegister\Kernel\Contracts\Value\NoteDraft::class)]
 final class NoteSyncGuardTest extends TestCase {
 
 	/** @var array<string, mixed> */
