@@ -10,6 +10,7 @@ import { getCurrentUser } from '@nextcloud/auth'
  * @spec openspec/changes/declarative-pages-own-gap-1/specs/openregister-app-manifest/spec.md
  */
 import { translate as t } from '@nextcloud/l10n'
+import { rowHandlers } from './actionRow.js'
 import pinia from './pinia.js'
 import { useNavigationStore } from './store/modules/navigation.js'
 import { useOrganisationStore } from './store/modules/organisation.js'
@@ -44,7 +45,7 @@ export async function setActiveOrganisation(organisation) {
  */
 export function addUserToOrganisation(organisation) {
 	const navigation = useNavigationStore(pinia)
-	navigation.setTransferData({ organisationUuid: organisation.uuid })
+	navigation.setTransferData({ organisationUuid: organisation?.uuid ?? null })
 	navigation.setModal('joinOrganisation')
 }
 
@@ -111,10 +112,10 @@ export function createOrganisation() {
 	useNavigationStore(pinia).setModal('editOrganisation')
 }
 
-export default {
+export default rowHandlers({
 	setActiveOrganisation,
 	editOrganisation,
 	createOrganisation,
 	addUserToOrganisation,
 	goToOrganisation,
-}
+})

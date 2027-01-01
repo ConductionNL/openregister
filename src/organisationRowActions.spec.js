@@ -1,9 +1,10 @@
-/**
+/*!
  * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
  * SPDX-License-Identifier: EUPL-1.2
  *
  * @spec openspec/changes/declarative-pages-own-gap-1/specs/openregister-app-manifest/spec.md
  */
+
 import {
 	addUserToOrganisation,
 	canEditOrganisation,
@@ -91,5 +92,20 @@ describe('organisation row actions', () => {
 		createOrganisation()
 		expect(mockOrganisation.setOrganisationItem).toHaveBeenCalledWith(null)
 		expect(mockNavigation.setModal).toHaveBeenCalledWith('editOrganisation')
+	})
+})
+
+describe('the registered organisation handlers', () => {
+	it('take the row from the scope nextcloud-vue calls them with', async () => {
+		const { default: handlers } = await import('./organisationRowActions.js')
+		handlers.addUserToOrganisation({ actionId: 'add-user', item: { uuid: 'u2' } })
+		expect(mockNavigation.setTransferData).toHaveBeenCalledWith({ organisationUuid: 'u2' })
+	})
+
+	it('open the add-user dialog without an organisation from the header', async () => {
+		const { default: handlers } = await import('./organisationRowActions.js')
+		handlers.addUserToOrganisation({ actionId: 'add-user' })
+		expect(mockNavigation.setTransferData).toHaveBeenCalledWith({ organisationUuid: null })
+		expect(mockNavigation.setModal).toHaveBeenCalledWith('joinOrganisation')
 	})
 })

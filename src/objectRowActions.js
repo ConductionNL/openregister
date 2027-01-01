@@ -10,6 +10,7 @@
  */
 
 import { translate as t } from '@nextcloud/l10n'
+import { rowHandlers } from './actionRow.js'
 import pinia from './pinia.js'
 import { useNavigationStore } from './store/modules/navigation.js'
 import { useObjectStore } from './store/modules/object.js'
@@ -68,7 +69,7 @@ export async function unlockObject(object) {
 	return true
 }
 
-export default {
+export default rowHandlers({
 	lockObject,
 	unlockObject,
-}
+})

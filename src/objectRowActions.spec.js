@@ -84,3 +84,11 @@ describe('object row actions', () => {
 		expect(mockShowError).toHaveBeenCalledWith('Error')
 	})
 })
+
+describe('the registered object handlers', () => {
+	it('take the row from the scope nextcloud-vue calls them with', async () => {
+		const { default: handlers } = await import('./objectRowActions.js')
+		handlers.lockObject({ actionId: 'lock', item: row })
+		expect(mockObjectStore.setObjectItem).toHaveBeenCalledWith(row)
+	})
+})
