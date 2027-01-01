@@ -503,9 +503,10 @@ class ExampleSetPeople {
 
 		// An adopted account only gains what it lacks; a created one gets the whole profile.
 		$profile = $this->profileOf(run: $run, person: $person);
-		$reasons = $held === 'adopted'
-			? $this->profiles->fillMissing(uid: $uid, profile: $profile)
-			: $this->profiles->apply(uid: $uid, profile: $profile);
+		$reasons = match ($held) {
+			'adopted' => $this->profiles->fillMissing(uid: $uid, profile: $profile),
+			default   => $this->profiles->apply(uid: $uid, profile: $profile),
+		};
 		foreach ($reasons as $reason) {
 			$run->report['dropped'][] = $reason;
 		}

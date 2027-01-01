@@ -39,14 +39,14 @@ class ExampleSetPeopleRunTest extends TestCase {
 	 *
 	 * @return ExampleSetPeopleRun
 	 */
-	private function run(array $record): ExampleSetPeopleRun {
+	private function peopleRun(array $record): ExampleSetPeopleRun {
 		$install = new ExampleSetAccountsInstall(
 			plan: [],
 			terms: new ExampleSetAccountTerms(set: 'demo', adopt: [], password: 'demo')
 		);
 
 		return new ExampleSetPeopleRun(install: $install, record: $record);
-	}//end run()
+	}//end peopleRun()
 
 	/**
 	 * The first name change of a group is recorded.
@@ -54,7 +54,7 @@ class ExampleSetPeopleRunTest extends TestCase {
 	 * @return void
 	 */
 	public function testTheFirstNameChangeOfAGroupIsRecorded(): void {
-		$run = $this->run(record: ['users' => []]);
+		$run = $this->peopleRun(record: ['users' => []]);
 
 		$run->keepFirstGroupName(gid: 'team', names: ['old' => 'team', 'new' => 'The team']);
 
@@ -67,7 +67,7 @@ class ExampleSetPeopleRunTest extends TestCase {
 	 * @return void
 	 */
 	public function testALaterChangeKeepsTheOriginalName(): void {
-		$run = $this->run(record: ['groupNames' => ['team' => ['old' => 'Team', 'new' => 'The team']]]);
+		$run = $this->peopleRun(record: ['groupNames' => ['team' => ['old' => 'Team', 'new' => 'The team']]]);
 
 		$run->keepFirstGroupName(gid: 'team', names: ['old' => 'The team', 'new' => 'Our team']);
 		$run->keepFirstGroupName(gid: 'board', names: ['old' => '', 'new' => 'Board']);
