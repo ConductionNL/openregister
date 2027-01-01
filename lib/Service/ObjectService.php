@@ -5732,19 +5732,30 @@ class ObjectService implements ObjectOperationsInterface, ObjectServiceInterface
      */
     private function storedRowFor(string $uuid, ?ObjectEntity $stored): ?ObjectEntity
     {
-        if ($stored === null || $stored->getUuid() !== $uuid) {
-            return null;
-        }
-
-        // Reuse it only in the register and schema the later lookups scope to.
-        if ($this->sameIdAs(current: $this->currentRegister, id: $stored->getRegister()) === false
-            || $this->sameIdAs(current: $this->currentSchema, id: $stored->getSchema()) === false
-        ) {
+        if ($stored === null || $this->isReusableRow(uuid: $uuid, stored: $stored) === false) {
             return null;
         }
 
         return $stored;
     }//end storedRowFor()
+
+    /**
+     * Whether a stored row is the one the identifier names, in the register and schema the later
+     * lookups of this save scope to.
+     *
+     * @param string       $uuid   The identifier the check is about.
+     * @param ObjectEntity $stored The row the permission check of this save found.
+     *
+     * @return bool True when the row has that identifier and lies in the register and schema in context.
+     *
+     * @spec exclude Performance: one lookup of the written object per save (openregister#21028), no behaviour change.
+     */
+    private function isReusableRow(string $uuid, ObjectEntity $stored): bool
+    {
+        return $stored->getUuid() === $uuid
+            && $this->sameIdAs(current: $this->currentRegister, id: $stored->getRegister()) === true
+            && $this->sameIdAs(current: $this->currentSchema, id: $stored->getSchema()) === true;
+    }//end isReusableRow()
 
     /**
      * Whether a stored id is the id of the register or schema in context; no context matches any id.
