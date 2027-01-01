@@ -2555,3 +2555,11 @@ pat-check cb as=clydebarcode-conduction expected=clydebarcode-conduction pat=pre
 - 2027-01-01T13:26:32Z cb-8 run-end 2m reason:other: budget-stop week 99% (resets Jan 3 8pm) stories:
 2027-01-01T13:46:46Z cb-2 budget-stop n/a/99
 2027-01-01T14:06:13Z cb-5 start pat-check cb as=clydebarcode-conduction expected=clydebarcode-conduction pat=present graphql=blocked write=WRITE verdict=NO-GRAPHQL config skill:yes reviewskill:no
+2027-01-01T14:23:40Z cb-5 end reviews: shillinq#5515, openregister#23593, openregister#23591, dossiq#11283 approved
+- 2027-01-01T14:23:40Z cb-5 run-end 18m reason:other: context and usage budget (account week at 99% in USAGE.md); four reviews posted, review queue not empty stories:none
+2027-01-01T14:14:02Z cb-6 budget-stop n/a/99
+- 2027-01-01T14:14:02Z cb-6 run-end 0m reason:other: budget-stop week 99% (USAGE 14:07Z) stories:none
+- 2027-01-01T14:20:53Z cb-7 budget-stop n/a/99
+- 2027-01-01T14:20:53Z cb-7 run-end 2m reason:other: budget stop, week at 99% (USAGE row 14:07Z) stories:
+- 2027-01-01T14:26:52Z cb-8 budget-stop n/a/99
+- 2027-01-01T14:26:52Z cb-8 run-end 2m reason:other: budget stop, week at 99% (USAGE.md 14:07Z) stories:none
