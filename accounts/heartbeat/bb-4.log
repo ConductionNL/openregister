@@ -2026,3 +2026,7 @@ pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=prese
 2027-01-01T20:28:44Z bb-4 end ConductionNL/humaniq#2279 calculation class + tests pushed, claim kept for the endpoint
 - 2027-01-01T20:28:44Z bb-4 run-end 46m reason:other: 45 minutes used; nextcloud-vue#3973 built (PR #4003), humaniq#2279 continued on its branch stories:ConductionNL/nextcloud-vue#3973,ConductionNL/humaniq#2279
 2027-01-01T21:07:52Z bb-4 start pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL config skill:yes reviewskill:no
+- 2027-01-01T21:15:34Z bb-4 end ConductionNL/larpinq#1453 slice RequirementOverrideStamp, PR larpinq#1801
+- 2027-01-01T21:42:37Z bb-4 end ConductionNL/larpinq#1453,ConductionNL/launchpad#5379,#5371,#5372,#5378 coverage slices in PRs larpinq#1801-1807, launchpad#5391,#5393,#5394,#5395; closed empty openregister#22058; no claims kept
+- 2027-01-01T21:42:37Z bb-4 run-end 35m reason:other: review queue left only a 1,500-line decidiq PR (too big for the time left) and Dependabot bumps blocked upstream; remaining coverage scenarios need a live browser stack stories:ConductionNL/larpinq#1453,ConductionNL/launchpad#5379,ConductionNL/launchpad#5371,ConductionNL/launchpad#5372,ConductionNL/launchpad#5378
+- 2027-01-01T22:05:04Z bb-4 start pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL config skill:yes reviewskill:no
