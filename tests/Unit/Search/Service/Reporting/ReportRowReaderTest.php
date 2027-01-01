@@ -223,22 +223,22 @@ class ReportRowReaderTest extends TestCase {
 		$first->setUuid('a');
 		$second = new ObjectEntity();
 		$second->setUuid('b');
-		$objects = $this->createMock(ObjectService::class);
+		$objects = $this->createMock(type: ObjectService::class);
 		$objects->method('buildSearchQuery')->willReturn([]);
 		$objects->expects($this->once())->method('searchObjectsPaginated')->willReturn(['total' => 3, 'results' => [$first, ['not' => 'an object'], $second]]);
 
-		$read = iterator_to_array($this->reader(null, null, $objects)->entities([$this->register([7]), $this->schema()], []), false);
+		$read = iterator_to_array(iterator: $this->reader(objects: $objects)->entities(pair: [$this->register(schemaIds: [7]), $this->schema()], filter: []), preserve_keys: false);
 
-		$this->assertSame([$first, $second], $read);
+		$this->assertSame(expected: [$first, $second], actual: $read);
 	}//end testEntitiesYieldTheMatchingObjectsThemselvesAndSkipTheRest()
 
 	public function testEntitiesKeepTheCap(): void {
-		$objects = $this->createMock(ObjectService::class);
+		$objects = $this->createMock(type: ObjectService::class);
 		$objects->method('buildSearchQuery')->willReturn([]);
 		$objects->method('searchObjectsPaginated')->willReturn(['total' => ReportRowReader::ROW_CAP + 1, 'results' => []]);
 
-		$this->expectException(InvalidArgumentException::class);
-		iterator_to_array($this->reader(null, null, $objects)->entities([$this->register([7]), $this->schema()], []), false);
+		$this->expectException(exception: InvalidArgumentException::class);
+		iterator_to_array(iterator: $this->reader(objects: $objects)->entities(pair: [$this->register(schemaIds: [7]), $this->schema()], filter: []), preserve_keys: false);
 	}//end testEntitiesKeepTheCap()
 
 	public function testMoreMatchesThanTheCapAreRefused(): void {
