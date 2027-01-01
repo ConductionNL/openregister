@@ -1172,3 +1172,4 @@ pat-check rc as=Rubenclaude-conduction expected=Rubenclaude-conduction pat=prese
 2027-01-01T16:25:06Z rc-4 end ConductionNL/keepiq#2733 PR #3277 Repair+Listener clean; Controller+Db and Service first pass pushed; shillinq#5509 and opencatalogi#4212 blocked on new stories nextcloud-vue#3971 and opencatalogi#4214
 - 2027-01-01T16:25:06Z rc-4 run-end 35m reason:other: review queue empty; two page-conversion stories need library/backend work (opened as stories), keepiq PHPUnit stub work pushed stories:ConductionNL/keepiq#2733,ConductionNL/shillinq#5509,ConductionNL/opencatalogi#4212
 2027-01-01T18:50:51Z rc-4 start pat-check rc as=Rubenclaude-conduction expected=Rubenclaude-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL config skill:yes reviewskill:yes
+2027-01-01T19:01:13Z rc-4 end ConductionNL/learniq#4636 PR #4655 opened; #4635 released not-buildable (needs library change)
