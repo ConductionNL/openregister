@@ -1,8 +1,8 @@
 {
     "translations": {
         "Chat": "Chat",
-        "titel": "Titel",
-        "beschrijving": "Beschrijving",
+        "title": "Titel",
+        "description": "Beschrijving",
         "Transparency": "Transparantie",
         "Widgets: {count}": "Aantal widgets: {count}",
         "Direct message": "Direct bericht",

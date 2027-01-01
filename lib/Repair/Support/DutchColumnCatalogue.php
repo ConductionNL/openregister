@@ -75,6 +75,8 @@ final class DutchColumnCatalogue {
 	 * which a raw information_schema string never resolves.
 	 *
 	 * @return array<int, string>
+	 *
+	 * @spec exclude No canonical spec covers the Dutch-to-English vocabulary
 	 */
 	public function shardTables(): array {
 		return $this->shardTablesOf(ids: $this->registerIds());
@@ -86,6 +88,8 @@ final class DutchColumnCatalogue {
 	 * @param string $slug The register slug.
 	 *
 	 * @return array<int, string>
+	 *
+	 * @spec exclude No canonical spec covers the Dutch-to-English vocabulary
 	 */
 	public function shardTablesOfRegister(string $slug): array {
 		try {

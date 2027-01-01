@@ -35,8 +35,8 @@ declare(strict_types=1);
 namespace OCA\OpenRegister\Repair;
 
 use OCA\OpenRegister\Repair\Support\ColumnMove;
+use OCA\OpenRegister\Repair\Support\ColumnMover;
 use OCA\OpenRegister\Repair\Support\DutchColumnCatalogue;
-use OCP\DB\Exception;
 use OCP\IDBConnection;
 use OCP\Migration\IOutput;
 use OCP\Migration\IRepairStep;
@@ -74,22 +74,29 @@ class RenameReportDashboardColumns implements IRepairStep {
 	private readonly DutchColumnCatalogue $catalogue;
 
 	/**
+	 * Renames or back-fills one column.
+	 *
+	 * @var ColumnMover
+	 */
+	private readonly ColumnMover $mover;
+
+	/**
 	 * Constructor.
 	 *
 	 * @param IDBConnection   $db     Database connection.
 	 * @param LoggerInterface $logger Logger.
 	 */
-	public function __construct(
-		private readonly IDBConnection $db,
-		private readonly LoggerInterface $logger,
-	) {
+	public function __construct(IDBConnection $db, LoggerInterface $logger) {
 		$this->catalogue = new DutchColumnCatalogue(db: $db, logger: $logger);
+		$this->mover = new ColumnMover(db: $db, logger: $logger, label: 'RenameReportDashboardColumns');
 	}//end __construct()
 
 	/**
 	 * Human-readable step name.
 	 *
 	 * @return string
+	 *
+	 * @spec exclude No canonical spec covers the Dutch-to-English vocabulary migration.
 	 */
 	#[\Override]
 	public function getName(): string {
@@ -102,6 +109,8 @@ class RenameReportDashboardColumns implements IRepairStep {
 	 * @param IOutput $output Repair output.
 	 *
 	 * @return void
+	 *
+	 * @spec exclude No canonical spec covers the Dutch-to-English vocabulary migration.
 	 */
 	#[\Override]
 	public function run(IOutput $output): void {
@@ -111,87 +120,47 @@ class RenameReportDashboardColumns implements IRepairStep {
 			return;
 		}
 
-		$tally = ['renamed' => 0, 'copied' => 0];
+		$outcomes = [];
 		foreach ($tables as $table) {
-			$columns = $this->catalogue->columnsOf(table: $table);
-			foreach (self::COLUMN_MAP as $old => $new) {
-				$outcome = $this->migrateColumn(move: new ColumnMove(table: $table, old: $old, new: $new), columns: $columns);
-				if ($outcome !== null) {
-					$tally[$outcome]++;
-				}
-			}
+			$outcomes = array_merge($outcomes, $this->migrateTable(table: $table));
 		}
 
+		$counts = array_count_values($outcomes);
 		$output->info(
-			'RenameReportDashboardColumns: ' . $tally['renamed'] . ' renamed, ' . $tally['copied']
+			'RenameReportDashboardColumns: ' . ($counts['renamed'] ?? 0) . ' renamed, ' . ($counts['copied'] ?? 0)
 			. ' back-filled, across ' . count($tables) . ' shard table(s).'
 		);
 	}//end run()
 
 	/**
-	 * Rename or back-fill one Dutch column.
+	 * Migrate the mapped columns one shard table carries.
 	 *
-	 * @param ColumnMove         $move    The table, the Dutch column and the English column.
-	 * @param array<int, string> $columns The table's columns.
+	 * @param string $table The shard table.
 	 *
-	 * @return string|null 'renamed', 'copied', or null when nothing changed.
+	 * @return array<int, string> One outcome per column moved: 'renamed' or 'copied'.
+	 *
+	 * @spec exclude No canonical spec covers the Dutch-to-English vocabulary migration.
 	 */
-	private function migrateColumn(ColumnMove $move, array $columns): ?string {
-		if (in_array($move->old, $columns, true) === false) {
-			return null;
-		}
-
-		$table = $this->quote(identifier: $move->table);
-		$old = $this->quote(identifier: $move->old);
-		$new = $this->quote(identifier: $move->new);
-
-		if (in_array($move->new, $columns, true) === false) {
-			$renamed = $this->exec(sql: 'ALTER TABLE ' . $table . ' RENAME COLUMN ' . $old . ' TO ' . $new);
-			if ($renamed === true) {
-				return 'renamed';
+	private function migrateTable(string $table): array {
+		$columns  = $this->catalogue->columnsOf(table: $table);
+		$outcomes = [];
+		foreach (self::COLUMN_MAP as $old => $new) {
+			if (in_array($old, $columns, true) === false) {
+				continue;
 			}
 
-			return null;
+			$move = new ColumnMove(table: $table, old: $old, new: $new);
+			if (in_array($new, $columns, true) === true) {
+				$done = $this->mover->backfill(move: $move);
+			} else {
+				$done = $this->mover->rename(move: $move);
+			}
+
+			if ($done !== null) {
+				$outcomes[] = $done;
+			}
 		}
 
-		$copied = $this->exec(
-			sql: 'UPDATE ' . $table . ' SET ' . $new . ' = ' . $old . ' WHERE ' . $new . ' IS NULL AND ' . $old . ' IS NOT NULL'
-		);
-		if ($copied === true) {
-			return 'copied';
-		}
-
-		return null;
-	}//end migrateColumn()
-
-	/**
-	 * Execute one statement, logging and swallowing failure.
-	 *
-	 * @param string $sql The statement.
-	 *
-	 * @return bool Whether it succeeded.
-	 */
-	private function exec(string $sql): bool {
-		try {
-			$this->db->executeStatement($sql);
-			return true;
-		} catch (Exception $e) {
-			$this->logger->warning(
-				'RenameReportDashboardColumns: statement failed; leaving the column as it was.',
-				['sql' => $sql, 'exception' => $e->getMessage()]
-			);
-			return false;
-		}
-	}//end exec()
-
-	/**
-	 * Quote an identifier for the active platform.
-	 *
-	 * @param string $identifier Table or column name.
-	 *
-	 * @return string
-	 */
-	private function quote(string $identifier): string {
-		return $this->db->getDatabasePlatform()->quoteSingleIdentifier($identifier);
-	}//end quote()
+		return $outcomes;
+	}//end migrateTable()
 }//end class

@@ -54,6 +54,7 @@ declare(strict_types=1);
 namespace OCA\OpenRegister\Repair;
 
 use OCA\OpenRegister\Repair\Support\ColumnMove;
+use OCA\OpenRegister\Repair\Support\ColumnMover;
 use OCA\OpenRegister\Repair\Support\DutchColumnCatalogue;
 use OCP\DB\Exception;
 use OCP\IDBConnection;
@@ -76,6 +77,13 @@ class RenameDutchColumns implements IRepairStep {
 	 * @var DutchColumnCatalogue
 	 */
 	private readonly DutchColumnCatalogue $catalogue;
+
+	/**
+	 * Renames or back-fills one column.
+	 *
+	 * @var ColumnMover
+	 */
+	private readonly ColumnMover $mover;
 
 	/**
 	 * Old snake_case column name => new snake_case column name.
@@ -114,6 +122,7 @@ class RenameDutchColumns implements IRepairStep {
 		private readonly LoggerInterface $logger,
 	) {
 		$this->catalogue = new DutchColumnCatalogue(db: $db, logger: $logger);
+		$this->mover = new ColumnMover(db: $db, logger: $logger, label: 'RenameDutchColumns');
 	}//end __construct()
 
 	/**
@@ -222,10 +231,10 @@ class RenameDutchColumns implements IRepairStep {
 		}
 
 		if (in_array($move->new, $columns, true) === false) {
-			return $this->renameColumn(move: $move);
+			return $this->mover->rename(move: $move);
 		}
 
-		return $this->backfillColumn(move: $move);
+		return $this->mover->backfill(move: $move);
 	}//end migrateColumn()
 
 	/**
@@ -245,47 +254,6 @@ class RenameDutchColumns implements IRepairStep {
 	}//end logCollision()
 
 	/**
-	 * Rename the Dutch column to the English one.
-	 *
-	 * @param ColumnMove $move The table, the Dutch column and the English column.
-	 *
-	 * @return string|null 'renamed', or null when the statement failed.
-	 *
-	 * @spec exclude No canonical spec covers the Dutch-to-English vocabulary
-	 */
-	private function renameColumn(ColumnMove $move): ?string {
-		$sql = 'ALTER TABLE ' . $this->quote(identifier: $move->table) . ' RENAME COLUMN '
-			. $this->quote(identifier: $move->old) . ' TO ' . $this->quote(identifier: $move->new);
-		if ($this->exec(sql: $sql) === true) {
-			return 'renamed';
-		}
-
-		return null;
-	}//end renameColumn()
-
-	/**
-	 * Copy the Dutch column into the English one where the English one is still empty.
-	 *
-	 * @param ColumnMove $move The table, the Dutch column and the English column.
-	 *
-	 * @return string|null 'copied', or null when the statement failed.
-	 *
-	 * @spec exclude No canonical spec covers the Dutch-to-English vocabulary
-	 */
-	private function backfillColumn(ColumnMove $move): ?string {
-		$qTable = $this->quote(identifier: $move->table);
-		$qNew = $this->quote(identifier: $move->new);
-		$qOld = $this->quote(identifier: $move->old);
-		$sql = 'UPDATE ' . $qTable . ' SET ' . $qNew . ' = ' . $qOld
-			. ' WHERE ' . $qNew . ' IS NULL AND ' . $qOld . ' IS NOT NULL';
-		if ($this->exec(sql: $sql) === true) {
-			return 'copied';
-		}
-
-		return null;
-	}//end backfillColumn()
-
-	/**
 	 * Whether another mapped source already targets the same destination here.
 	 *
 	 * @param array<int, string> $columns Column names present in the table.
@@ -303,37 +271,5 @@ class RenameDutchColumns implements IRepairStep {
 
 		return $sources > 1;
 	}//end hasCollision()
-
-	/**
-	 * Execute one statement, logging and swallowing failure.
-	 *
-	 * @param string $sql The statement.
-	 *
-	 * @return bool Whether it succeeded.
-	 */
-	private function exec(string $sql): bool {
-		try {
-			$this->db->executeStatement($sql);
-			return true;
-		} catch (Exception $e) {
-			$this->logger->warning(
-				'RenameDutchColumns: statement failed; leaving the column as it was.',
-				['sql' => $sql, 'exception' => $e->getMessage()]
-			);
-			return false;
-		}
-
-	}//end exec()
-
-	/**
-	 * Quote an identifier for the active platform.
-	 *
-	 * @param string $identifier Table or column name.
-	 *
-	 * @return string
-	 */
-	private function quote(string $identifier): string {
-		return $this->db->getDatabasePlatform()->quoteSingleIdentifier($identifier);
-	}//end quote()
 
 }//end class
