@@ -30,6 +30,7 @@ namespace OCA\OpenRegister\Service\Lifecycle;
 use Closure;
 use OCA\OpenRegister\Db\ObjectEntity;
 use OCA\OpenRegister\Kernel\Contracts\ObjectOperationsInterface;
+use OCA\OpenRegister\Service\Object\PermissionAsk;
 
 /**
  * The candidate moves of a graph-mode lifecycle.
@@ -406,7 +407,7 @@ final class LifecycleGraphCandidates
 			return false;
 		}
 
-		return $this->permission->may(schema: $schema, object: $object, action: $requires);
+		return $this->permission->may(ask: new PermissionAsk(schema: $schema, action: $requires), object: $object);
 	}//end mayReopen()
 
 	/**

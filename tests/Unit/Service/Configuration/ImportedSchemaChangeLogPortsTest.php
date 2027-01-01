@@ -69,7 +69,7 @@ final class ImportedSchemaChangeLogPortsTest extends TestCase
 	 * @return void
 	 */
 	public function testRecordGoesThroughTheChangelogPort(): void {
-		$versioning = $this->createMock(SchemaVersioningInterface::class);
+		$versioning = $this->createMock(type: SchemaVersioningInterface::class);
 		$changeSet  = new SchemaChangeSet(
 			changes: [['property' => 'beschrijving', 'kind' => 'added']],
 			classification: SchemaChangeSet::CLASS_COMPATIBLE,
