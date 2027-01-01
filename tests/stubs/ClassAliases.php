@@ -116,6 +116,11 @@ namespace OCA\OpenRegister\Service\Notification {
 	}
 }
 
+namespace OCA\OpenRegister\Service {
+	interface ObjectRelationCleanupServiceInterface extends \OCA\OpenRegister\Kernel\Contracts\Core\ObjectRelationCleanupServiceInterface {
+	}
+}
+
 namespace OCA\OpenRegister\Service\ObjectSource {
 	interface TablesCatalogueInterface extends \OCA\OpenRegister\Kernel\Contracts\Core\TablesCatalogueInterface {
 	}
