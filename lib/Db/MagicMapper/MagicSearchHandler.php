@@ -6039,24 +6039,23 @@ class MagicSearchHandler implements MagicFacetQueryInterface {
 			'exact' => (string)$qb->createNamedParameter($field),
 			'prefix' => (string)$qb->createNamedParameter($field . '.%'),
 		];
-		$qb->andWhere(self::relationMatchSql(operands: $operands, isPostgres: $this->isPostgresPlatform(), isSqlite: $this->isSqlitePlatform()));
+		$qb->andWhere(self::relationMatchSql(operands: $operands, platform: $this->relationPlatform()));
 	}//end applyRelationFieldFilter()
 
 	/**
 	 * The condition matching a relation field: Postgres, SQLite, or the MariaDB / MySQL fallback.
 	 *
 	 * @param array{column: string, value: string, exact: string, prefix: string} $operands   The column and rendered operands.
-	 * @param bool                                                                $isPostgres Whether the platform is Postgres.
-	 * @param bool                                                                $isSqlite   Whether the platform is SQLite.
+	 * @param string                                                              $platform   `postgres`, `sqlite` or `mysql`.
 	 *
 	 * @return string The condition.
 	 */
-	private static function relationMatchSql(array $operands, bool $isPostgres, bool $isSqlite=false): string {
-		if ($isPostgres === true) {
+	private static function relationMatchSql(array $operands, string $platform): string {
+		if ($platform === 'postgres') {
 			return self::relationMatchPostgres(operands: $operands);
 		}
 
-		if ($isSqlite === true) {
+		if ($platform === 'sqlite') {
 			return self::relationMatchSqlite(operands: $operands);
 		}
 
@@ -6153,8 +6152,7 @@ class MagicSearchHandler implements MagicFacetQueryInterface {
 	 * @return string[] Array of SQL conditions (without leading AND/WHERE).
 	 */
 	private function buildRelationFilterConditionsSql(array $query, object $connection): array {
-		$isPostgres = $this->isPostgresPlatform();
-		$isSqlite   = $this->isSqlitePlatform();
+		$platform   = $this->relationPlatform();
 		$conditions = [];
 		foreach ($this->extractRelationFieldFilters(query: $query) as $field => $value) {
 			$operands     = [
@@ -6163,7 +6161,7 @@ class MagicSearchHandler implements MagicFacetQueryInterface {
 				'exact' => (string)$connection->quote($field),
 				'prefix' => (string)$connection->quote($field . '.%'),
 			];
-			$conditions[] = self::relationMatchSql(operands: $operands, isPostgres: $isPostgres, isSqlite: $isSqlite);
+			$conditions[] = self::relationMatchSql(operands: $operands, platform: $platform);
 		}
 
 		return $conditions;
@@ -7986,13 +7984,21 @@ class MagicSearchHandler implements MagicFacetQueryInterface {
 	}//end isPostgresPlatform()
 
 	/**
-	 * Whether the connection runs on SQLite.
+	 * The platform a relation condition is written for.
 	 *
-	 * @return bool
+	 * @return string `postgres`, `sqlite` or `mysql`.
 	 */
-	private function isSqlitePlatform(): bool {
-		return stripos($this->core->db->getDatabasePlatform()::class, 'Sqlite') !== false;
-	}//end isSqlitePlatform()
+	private function relationPlatform(): string {
+		if ($this->isPostgresPlatform() === true) {
+			return 'postgres';
+		}
+
+		if (stripos($this->core->db->getDatabasePlatform()::class, 'Sqlite') !== false) {
+			return 'sqlite';
+		}
+
+		return 'mysql';
+	}//end relationPlatform()
 
 	/**
 	 * Whether a JSON-Schema property type maps onto a numeric SQL column.

@@ -66,12 +66,11 @@ class MagicSearchHandlerRelationMatchTest extends TestCase {
 	/**
 	 * The condition for `meeting = m1`, quoted inline as the UNION path does.
 	 *
-	 * @param bool $isPostgres Whether the platform is Postgres.
-	 * @param bool $isSqlite   Whether the platform is SQLite.
+	 * @param string $platform `postgres`, `sqlite` or `mysql`.
 	 *
 	 * @return string The condition.
 	 */
-	private function condition(bool $isPostgres, bool $isSqlite): string {
+	private function condition(string $platform): string {
 		$operands = [
 			'column' => '_relations',
 			'value' => $this->pdo->quote('m1'),
@@ -79,11 +78,11 @@ class MagicSearchHandlerRelationMatchTest extends TestCase {
 			'prefix' => $this->pdo->quote('meeting.%'),
 		];
 
-		return (string)(new ReflectionMethod(MagicSearchHandler::class, 'relationMatchSql'))->invoke(null, $operands, $isPostgres, $isSqlite);
+		return (string)(new ReflectionMethod(MagicSearchHandler::class, 'relationMatchSql'))->invoke(null, $operands, $platform);
 	}
 
 	public function testSqliteMatchesAnObjectKeyAnIndexedKeyAndALegacyArray(): void {
-		$sql = $this->condition(isPostgres: false, isSqlite: true);
+		$sql = $this->condition(platform: 'sqlite');
 
 		$ids = $this->pdo->query("SELECT id FROM t WHERE {$sql} ORDER BY id")->fetchAll(PDO::FETCH_COLUMN);
 
@@ -91,7 +90,7 @@ class MagicSearchHandlerRelationMatchTest extends TestCase {
 	}
 
 	public function testSqliteNeverUsesAFunctionSqliteLacks(): void {
-		$sql = $this->condition(isPostgres: false, isSqlite: true);
+		$sql = $this->condition(platform: 'sqlite');
 
 		$this->assertStringNotContainsString('JSON_UNQUOTE', $sql);
 		$this->assertStringNotContainsString('JSON_SEARCH', $sql);
@@ -99,7 +98,7 @@ class MagicSearchHandlerRelationMatchTest extends TestCase {
 	}
 
 	public function testPostgresAndMysqlKeepTheirCondition(): void {
-		$this->assertStringContainsString('jsonb_each_text', $this->condition(isPostgres: true, isSqlite: false));
-		$this->assertStringContainsString('JSON_UNQUOTE', $this->condition(isPostgres: false, isSqlite: false));
+		$this->assertStringContainsString('jsonb_each_text', $this->condition(platform: 'postgres'));
+		$this->assertStringContainsString('JSON_UNQUOTE', $this->condition(platform: 'mysql'));
 	}
 }
