@@ -107,6 +107,13 @@
 					<NcButton @click="search()">
 						{{ t('openregister', 'Search') }}
 					</NcButton>
+					<NcButton
+						v-if="openFolder"
+						variant="tertiary"
+						class="or-import-wizard__up"
+						@click="openParent">
+						{{ t('openregister', 'Back') }}
+					</NcButton>
 					<NcLoadingIcon v-if="importStore.browseLoading" :size="32" />
 					<p
 						v-else-if="
@@ -128,17 +135,21 @@
 							v-for="item in importStore.browseResult.items"
 							:key="itemReference(item)">
 							<button
-								v-if="item.folder"
+								v-if="isFolder(item)"
 								type="button"
-								class="or-import-wizard__row"
+								class="or-import-wizard__row or-import-wizard__row--folder"
 								:aria-expanded="
 									openFolder === itemReference(item)
 										? 'true'
 										: 'false'
 								"
 								@click="openPath(item)">
-								<strong>{{ itemTitle(item) }}</strong>
-								<span>{{ item.path || '' }}</span>
+								<strong>
+									<FolderOutline :size="16" aria-hidden="true" />
+									{{ itemTitle(item) }}
+								</strong>
+								<span>{{ t('openregister', 'Folder') }}</span>
+								<span v-if="item.description">{{ item.description }}</span>
 							</button>
 							<button
 								v-else
@@ -434,6 +445,7 @@ import {
 	NcTextArea,
 	NcTextField,
 } from '@nextcloud/vue'
+import FolderOutline from 'vue-material-design-icons/FolderOutline.vue'
 import {
 	parseErrorText,
 	planKey,
@@ -458,6 +470,7 @@ import {
 	WIZARD_STEPS,
 	wizardStart,
 } from './importWizardState.js'
+import { licenceSentence, resultLine } from './importWizardText.js'
 
 /**
  * Import a schema from a provider or an own file, in five steps: provider,
@@ -472,6 +485,7 @@ export default {
 	components: {
 		CnDialog,
 		CnStepper,
+		FolderOutline,
 		NcButton,
 		NcCheckboxRadioSwitch,
 		NcLoadingIcon,
@@ -743,22 +757,7 @@ export default {
 		 * @spec openspec/changes/schema-import-external-sources/specs/schema-import/spec.md#REQ-SIE-008
 		 */
 		licenceSentence() {
-			const license = this.preview?.license || this.provider?.license
-			if (!license || !(license.spdx || license.name)) {
-				return ''
-			}
-			return t(
-				'openregister',
-				'Licensed {licence} by {holder}. The licence and attribution are stored with the schema.',
-				{
-					licence: license.spdx || license.name,
-					holder:
-						license.attribution
-						|| license.holder
-						|| this.provider?.title
-						|| t('openregister', 'the source'),
-				},
-			)
+			return licenceSentence(this.preview, this.provider)
 		},
 
 		/**
@@ -767,17 +766,7 @@ export default {
 		 * @spec openspec/changes/schema-import-external-sources/specs/schema-import/spec.md#REQ-SIE-008
 		 */
 		resultLine() {
-			const result = this.importStore.result || {}
-			return t(
-				'openregister',
-				'{requested} requested, {created} created, {skipped} skipped, {dropped} dropped',
-				{
-					requested: result.requested ?? 0,
-					created: (result.created || []).length,
-					skipped: (result.skipped || []).length,
-					dropped: (result.dropped || []).length,
-				},
-			)
+			return resultLine(this.importStore.result)
 		},
 	},
 
@@ -998,6 +987,34 @@ export default {
 		},
 
 		/**
+		 * Whether a browse item is a folder to open rather than a schema to choose: a tree provider marks it
+		 * `kind: 'folder'`, another provider may set `folder: true`.
+		 *
+		 * @param {object} item A browse item.
+		 * @return {boolean}
+		 * @spec openspec/changes/schema-import-external-sources/specs/schema-import/spec.md#REQ-SIE-008
+		 */
+		isFolder(item) {
+			return item.kind === 'folder' || item.folder === true
+		},
+
+		/**
+		 * Go back from an open folder to its parent, or to the provider's top level.
+		 *
+		 * @spec openspec/changes/schema-import-external-sources/specs/schema-import/spec.md#REQ-SIE-008
+		 */
+		async openParent() {
+			const slash = String(this.openFolder ?? '').lastIndexOf('/')
+			if (slash < 0) {
+				this.openFolder = null
+				await this.search()
+				return
+			}
+
+			await this.openPath({ path: this.openFolder.slice(0, slash) })
+		},
+
+		/**
 		 * Open a folder of a tree provider.
 		 *
 		 * @param {object} item A browse item.
@@ -1041,16 +1058,33 @@ export default {
 		 */
 		async loadPreview() {
 			this.uploadError = ''
+			await this.fetchPreview()
+			this.startFromPreview()
+		},
+
+		/**
+		 * Ask the store for the preview of the own file or the picked reference.
+		 *
+		 * @return {Promise<void>}
+		 *
+		 * @spec openspec/changes/schema-import-external-sources/specs/schema-import/spec.md#REQ-SIE-008
+		 */
+		fetchPreview() {
 			if (this.providerId === UPLOAD_SOURCE) {
-				await this.importStore.loadUploadPreview(
-					uploadPayload(this.wizardState),
-				)
-			} else {
-				await this.importStore.loadPreview(this.providerId, {
-					reference: this.reference,
-					targetRegister: this.targetRegister || undefined,
-				})
+				return this.importStore.loadUploadPreview(uploadPayload(this.wizardState))
 			}
+			return this.importStore.loadPreview(this.providerId, {
+				reference: this.reference,
+				targetRegister: this.targetRegister || undefined,
+			})
+		},
+
+		/**
+		 * Seed the include list, the reference plan, the slug and the title from the preview.
+		 *
+		 * @spec openspec/changes/schema-import-external-sources/specs/schema-import/spec.md#REQ-SIE-008
+		 */
+		startFromPreview() {
 			this.include = initialInclude(this.preview)
 			this.plan = initialPlan(this.references)
 			this.slug = this.preview?.slug || ''
@@ -1078,39 +1112,81 @@ export default {
 		 * @spec openspec/changes/schema-import-external-sources/specs/schema-import/spec.md#REQ-SIE-008
 		 */
 		async next() {
-			if (!this.canGoOn) {
-				return
-			}
-			this.error = ''
-			if (this.relinkSchema && this.step === 'find') {
-				this.relink()
+			if (!this.canGoOn || this.relinkInstead()) {
 				return
 			}
 			this.busy = true
 			try {
-				if (
-					this.step === 'provider'
-					&& this.providerId !== UPLOAD_SOURCE
-					&& !this.searched
-				) {
-					await this.search()
-				}
-				if (this.step === 'find') {
-					await this.loadPreview()
-				}
-				if (this.step === 'target') {
-					await this.runImport()
-				}
+				await this.leaveStep()
 				this.stepIndex += 1
 			} catch (error) {
-				if (this.step === 'find' && this.providerId === UPLOAD_SOURCE) {
-					this.uploadError = parseErrorText(error)
-				} else {
-					this.error = parseErrorText(error)
-				}
+				this.showStepError(error)
 			} finally {
 				this.busy = false
 			}
+		},
+
+		/**
+		 * Clear the error and, on the find step of a relink, relink instead of moving on.
+		 *
+		 * @return {boolean} Whether the step relinked.
+		 *
+		 * @spec openspec/changes/schema-import-external-sources/specs/schema-import/spec.md#REQ-SIE-008
+		 */
+		relinkInstead() {
+			this.error = ''
+			if (this.relinkSchema && this.step === 'find') {
+				this.relink()
+				return true
+			}
+			return false
+		},
+
+		/**
+		 * The work of leaving the current step: search, preview or import.
+		 *
+		 * @return {Promise<void>}
+		 *
+		 * @spec openspec/changes/schema-import-external-sources/specs/schema-import/spec.md#REQ-SIE-008
+		 */
+		async leaveStep() {
+			const work = {
+				provider: () => this.searchOnce(),
+				find: () => this.loadPreview(),
+				target: () => this.runImport(),
+			}[this.step]
+			if (work) {
+				await work()
+			}
+		},
+
+		/**
+		 * Search a provider the first time its step is left; the own file needs no search.
+		 *
+		 * @return {Promise<void>|undefined}
+		 *
+		 * @spec openspec/changes/schema-import-external-sources/specs/schema-import/spec.md#REQ-SIE-008
+		 */
+		searchOnce() {
+			if (this.providerId !== UPLOAD_SOURCE && !this.searched) {
+				return this.search()
+			}
+			return undefined
+		},
+
+		/**
+		 * Show a failed step: under the own-file picker on its find step, else as the wizard's error.
+		 *
+		 * @param {Error} error The error.
+		 *
+		 * @spec openspec/changes/schema-import-external-sources/specs/schema-import/spec.md#REQ-SIE-008
+		 */
+		showStepError(error) {
+			if (this.step === 'find' && this.providerId === UPLOAD_SOURCE) {
+				this.uploadError = parseErrorText(error)
+				return
+			}
+			this.error = parseErrorText(error)
 		},
 
 		/**
@@ -1198,6 +1274,17 @@ export default {
 
 .or-import-wizard__cards {
 	grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+}
+
+/* The list item stretches to its grid cell; the card fills it, so every card in a row has the same height. */
+.or-import-wizard__card {
+	height: 100%;
+}
+
+.or-import-wizard__row--folder strong {
+	display: inline-flex;
+	align-items: center;
+	gap: var(--default-grid-baseline);
 }
 
 .or-import-wizard__card,

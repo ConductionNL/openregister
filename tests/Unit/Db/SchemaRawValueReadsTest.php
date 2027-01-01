@@ -17,6 +17,8 @@ namespace OCA\OpenRegister\Tests\Unit\Db;
 
 use DateTime;
 use OCA\OpenRegister\Db\Schema;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 use ReflectionProperty;
@@ -24,10 +26,9 @@ use ReflectionProperty;
 /**
  * Characterises the readers of raw column values, the date hydration and the
  * name a schema prints as.
- *
- * @covers \OCA\OpenRegister\Db\Schema
- * @uses   \OCA\OpenRegister\Db\Schema\TopLevelAnnotationFold
  */
+#[CoversClass(\OCA\OpenRegister\Db\Schema::class)]
+#[UsesClass(\OCA\OpenRegister\Db\Schema\TopLevelAnnotationFold::class)]
 final class SchemaRawValueReadsTest extends TestCase {
 
 	/**

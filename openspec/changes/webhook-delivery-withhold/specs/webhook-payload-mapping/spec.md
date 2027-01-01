@@ -29,3 +29,15 @@ webhooks of the same event MUST NOT be affected.
 - WHEN the event is dispatched for it
 - THEN the listener reads the webhook's id, URL, configuration, the event name and the payload, so it can exempt the municipality's own systems
 - @e2e exclude covered by `tests/Unit/Service/Webhook/WebhookDeliveryWithholdTest.php::testTheListenerSeesTheTargetAndThePayload` (phpunit); backend behaviour with no browser surface
+
+#### Scenario: A listener that throws withholds the delivery and is logged
+- GIVEN an app listening to `WebhookDeliveryRequestedEvent` whose listener throws
+- WHEN a delivery is about to be sent
+- THEN the delivery is withheld, the skip is logged with the listener's error, and the delivery job does not fail with an uncaught exception
+- @e2e exclude covered by `tests/Unit/Service/Webhook/WebhookDeliveryWithholdTest.php::testAListenerThatThrowsWithholdsTheDeliveryAndIsLogged` (phpunit); backend behaviour with no browser surface
+
+#### Scenario: Withholding one webhook leaves the others alone
+- GIVEN two webhooks subscribed to the same object event, and a listener that withholds only the one whose configuration lacks `ownSystem`
+- WHEN the event is delivered
+- THEN only the other webhook receives a request
+- @e2e exclude covered by `tests/Unit/Service/Webhook/WebhookDeliveryWithholdTest.php::testWithholdingOneWebhookLeavesTheOtherAlone` (phpunit); backend behaviour with no browser surface

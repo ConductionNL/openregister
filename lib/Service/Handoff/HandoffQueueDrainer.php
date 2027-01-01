@@ -29,6 +29,7 @@ use DateTime;
 use OCA\OpenRegister\Db\HandoffQueueEntry;
 use OCA\OpenRegister\Exception\NotAuthorizedException;
 use OCA\OpenRegister\Service\SystemOperationContext;
+use OCP\IUser;
 
 /**
  * The drain of parked handoff queue entries.
@@ -151,12 +152,35 @@ final class HandoffQueueDrainer {
 
 		$requester = $this->requesters->userManager->get($entry->getRequestingUser());
 		if ($requester === null) {
-			$entry->setStatus(HandoffQueueEntry::STATUS_FAILED_PERMISSION);
-			$entry->setLastError('Requesting user no longer exists.');
-			$this->ledger->queueMapper->update(entity: $entry);
+			$this->failMissingRequester(entry: $entry);
 			return false;
 		}
 
+		return $this->replayAsRequester(entry: $entry, requester: $requester);
+	}//end drainEntry()
+
+	/**
+	 * Mark an entry failed because the user who parked it no longer exists.
+	 *
+	 * @param HandoffQueueEntry $entry The parked entry.
+	 *
+	 * @return void
+	 */
+	private function failMissingRequester(HandoffQueueEntry $entry): void {
+		$entry->setStatus(HandoffQueueEntry::STATUS_FAILED_PERMISSION);
+		$entry->setLastError('Requesting user no longer exists.');
+		$this->ledger->queueMapper->update(entity: $entry);
+	}//end failMissingRequester()
+
+	/**
+	 * Replay an entry with the session set to its requester, then restore the session user.
+	 *
+	 * @param HandoffQueueEntry $entry     The parked entry.
+	 * @param IUser             $requester The user who parked it.
+	 *
+	 * @return bool True when the entry executed; false when it failed (status updated accordingly).
+	 */
+	private function replayAsRequester(HandoffQueueEntry $entry, IUser $requester): bool {
 		$previousUser = $this->requesters->userSession->getUser();
 		$this->requesters->userSession->setUser($requester);
 
@@ -171,8 +195,7 @@ final class HandoffQueueDrainer {
 			// Restore the session user the drain started with.
 			$this->requesters->userSession->setUser($previousUser);
 		}//end try
-
-	}//end drainEntry()
+	}//end replayAsRequester()
 
 	/**
 	 * Re-run the parked handoff of an entry (deferred, under its recorded correlation id).

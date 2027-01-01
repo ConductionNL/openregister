@@ -17,20 +17,21 @@ use OCA\OpenRegister\Event\MdtoInformatieobjectSupplementEvent;
 use OCA\OpenRegister\Service\Edepot\MdtoDocumentWriter;
 use OCA\OpenRegister\Service\Edepot\MdtoSupplements;
 use OCP\EventDispatcher\IEventDispatcher;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 use RuntimeException;
 
 /**
  * A failing listener, a single element the record already has, and placement past text nodes.
- *
- * @covers \OCA\OpenRegister\Service\Edepot\MdtoSupplements
- * @uses   \OCA\OpenRegister\Service\Edepot\MdtoDocumentWriter
- * @uses   \OCA\OpenRegister\Service\Edepot\MdtoSchemaCheck
- * @uses   \OCA\OpenRegister\Service\Edepot\MdtoSequencePlacement
- * @uses   \OCA\OpenRegister\Event\MdtoInformatieobjectSupplementEvent
- * @uses   \OCA\OpenRegister\Db\ObjectEntity
  */
+#[CoversClass(\OCA\OpenRegister\Service\Edepot\MdtoSupplements::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Edepot\MdtoDocumentWriter::class)]
+#[UsesClass(\OCA\OpenRegister\Event\MdtoInformatieobjectSupplementEvent::class)]
+#[UsesClass(\OCA\OpenRegister\Db\ObjectEntity::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Edepot\MdtoSchemaCheck::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Edepot\MdtoSequencePlacement::class)]
 class MdtoSupplementsTest extends TestCase {
 
 	/**

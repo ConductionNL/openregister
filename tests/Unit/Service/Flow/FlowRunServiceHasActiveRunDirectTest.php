@@ -27,6 +27,8 @@ use OCA\OpenRegister\Service\Flow\FlowNodeRegistry;
 use OCA\OpenRegister\Service\Flow\FlowRunService;
 use OCA\OpenRegister\Service\Flow\FlowRunStores;
 use OCA\OpenRegister\Service\Flow\FlowRunWalkServices;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use Psr\Container\ContainerInterface;
@@ -34,12 +36,11 @@ use Psr\Log\LoggerInterface;
 
 /**
  * Tests for {@see FlowRunService::hasActiveRun()}.
- *
- * @covers \OCA\OpenRegister\Service\Flow\FlowRunService
- * @uses   \OCA\OpenRegister\Service\Flow\FlowRunStores
- * @uses   \OCA\OpenRegister\Service\Flow\FlowRunWalkServices
- * @uses \OCA\OpenRegister\Service\Flow\FlowRunStreamStores
  */
+#[CoversClass(\OCA\OpenRegister\Service\Flow\FlowRunService::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Flow\FlowRunStores::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Flow\FlowRunWalkServices::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Flow\FlowRunStreamStores::class)]
 final class FlowRunServiceHasActiveRunDirectTest extends TestCase {
 
 	/**

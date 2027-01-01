@@ -20,6 +20,7 @@ use OCA\OpenRegister\Service\Form\JourneyItemStamps;
 use OCA\OpenRegister\Service\Form\JourneyStepCommit;
 use OCA\OpenRegister\Service\Form\JourneyStepInput;
 use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use RuntimeException;
 

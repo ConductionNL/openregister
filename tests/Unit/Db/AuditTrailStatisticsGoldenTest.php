@@ -31,19 +31,19 @@ use OCA\OpenRegister\Tests\Support\AuditStatisticsCalls;
 use OCP\IDBConnection;
 use OCP\IRequest;
 use OCP\IUserSession;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Container\ContainerInterface;
 use Psr\Log\LoggerInterface;
 use Psr\Log\NullLogger;
 
-/**
- * @covers \OCA\OpenRegister\Db\AuditTrailMapper
- * @covers \OCA\OpenRegister\Db\AuditTrail\AuditTrailStatistics
- * @covers \OCA\OpenRegister\Db\AuditTrail\AuditActionStatistics
- * @covers \OCA\OpenRegister\Db\AuditTrail\AuditStatisticsScope
- * @uses \OCA\OpenRegister\Db\AuditTrail\AuditTrailMapperServices
- * @uses \OCA\OpenRegister\AppInfo\ClassAliasMap
- */
+#[CoversClass(\OCA\OpenRegister\Db\AuditTrailMapper::class)]
+#[CoversClass(\OCA\OpenRegister\Db\AuditTrail\AuditTrailStatistics::class)]
+#[CoversClass(\OCA\OpenRegister\Db\AuditTrail\AuditActionStatistics::class)]
+#[CoversClass(\OCA\OpenRegister\Db\AuditTrail\AuditStatisticsScope::class)]
+#[UsesClass(\OCA\OpenRegister\Db\AuditTrail\AuditTrailMapperServices::class)]
+#[UsesClass(\OCA\OpenRegister\AppInfo\ClassAliasMap::class)]
 class AuditTrailStatisticsGoldenTest extends TestCase {
 	use RecordingQueryBuilderTrait;
 

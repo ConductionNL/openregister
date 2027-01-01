@@ -704,6 +704,9 @@ final class ListenerRegistrar {
 
 		// Threshold trigger evaluator: re-runs aggregations on writes and dispatches when thresholds are crossed.
 		SearchListenerRegistrar::thresholds(context: $context);
+
+		// Geo-fences: a new object fires one event per geo-fence of its schema it lands in.
+		SearchListenerRegistrar::geoFences(context: $context);
 	}//end registerPruneAndFollowListeners()
 
 	/**

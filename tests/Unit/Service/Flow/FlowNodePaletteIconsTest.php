@@ -41,6 +41,8 @@ use OCA\OpenRegister\Service\Flow\RegisterFlowNodesEvent;
 use OCP\EventDispatcher\IEventDispatcher;
 use OCP\IURLGenerator;
 use OCP\WorkflowEngine\IManager;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 use RuntimeException;
@@ -135,12 +137,11 @@ class PaletteProbeNode implements IFlowNode {
 
 /**
  * The palette's icons.
- *
- * @covers \OCA\OpenRegister\Service\Flow\FlowNodeRegistry
- * @uses \OCA\OpenRegister\Service\Flow\FlowNodeTaxonomyResolver
- * @uses \OCA\OpenRegister\Service\Flow\RegisterFlowNodesEvent
- * @uses \OCA\OpenRegister\Service\Flow\FlowTaxonomyVocabulary
  */
+#[CoversClass(\OCA\OpenRegister\Service\Flow\FlowNodeRegistry::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Flow\FlowNodeTaxonomyResolver::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Flow\RegisterFlowNodesEvent::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Flow\FlowTaxonomyVocabulary::class)]
 class FlowNodePaletteIconsTest extends TestCase {
 
 	/**

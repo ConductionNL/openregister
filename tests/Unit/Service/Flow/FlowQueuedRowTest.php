@@ -22,20 +22,22 @@ use OCA\OpenRegister\Service\Flow\FlowQueuedRow;
 use OCA\OpenRegister\Service\Flow\FlowRunQueueOptions;
 use OCA\OpenRegister\Service\Flow\FlowRunStamp;
 use OCP\AppFramework\Db\DoesNotExistException;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Container\ContainerInterface;
 
 /**
  * A queued run takes the flow's lent credential and its debug setting; without a readable flow it runs as the caller.
- *
- * @covers \OCA\OpenRegister\Service\Flow\FlowQueuedRow
- * @uses   \OCA\OpenRegister\Service\Flow\FlowCredentialIdentity
- * @uses   \OCA\OpenRegister\Service\Flow\FlowRunRow
- * @uses   \OCA\OpenRegister\Service\Flow\FlowRunDebugItems
- * @uses   \OCA\OpenRegister\Service\Flow\FlowRunQueueOptions
- * @uses   \OCA\OpenRegister\Db\Flow
- * @uses   \OCA\OpenRegister\Db\FlowRun
  */
+#[CoversClass(\OCA\OpenRegister\Service\Flow\FlowQueuedRow::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Flow\FlowCredentialIdentity::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Flow\FlowRunRow::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Flow\FlowRunDebugItems::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Flow\FlowRunQueueOptions::class)]
+#[UsesClass(\OCA\OpenRegister\Db\Flow::class)]
+#[UsesClass(\OCA\OpenRegister\Db\FlowRun::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Flow\FlowRunStamp::class)]
 class FlowQueuedRowTest extends TestCase {
 
 	private const ATTRIBUTION = ['user' => 'bob', 'organisation' => 'org-1'];

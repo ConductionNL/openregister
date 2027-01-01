@@ -38,21 +38,21 @@ use OCP\Files\File;
 use OCP\Files\Folder;
 use OCP\Files\IRootFolder;
 use OCP\ITempManager;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\NullLogger;
 use RuntimeException;
 
-/**
- * @covers \OCA\OpenRegister\Files\Service\File\OfficeDocumentSanitizer
- * @uses   \OCA\OpenRegister\Exception\SanitizationException
- * @uses   \OCA\OpenRegister\Files\Service\File\SanitizationReport
- * @uses   \OCA\OpenRegister\Files\Service\File\SanitizationResult
- * @uses   \OCA\OpenRegister\Files\Service\File\SanitizationRevisionCounts
- * @uses   \OCA\OpenRegister\Files\Service\File\SanitizationStructureCounts
- * @uses   \OCA\OpenRegister\Files\Service\File\Sanitizer\MetadataMask
- * @uses   \OCA\OpenRegister\Files\Service\File\Sanitizer\SanitizationPaths
- */
+#[CoversClass(\OCA\OpenRegister\Files\Service\File\OfficeDocumentSanitizer::class)]
+#[UsesClass(\OCA\OpenRegister\Exception\SanitizationException::class)]
+#[UsesClass(\OCA\OpenRegister\Files\Service\File\SanitizationReport::class)]
+#[UsesClass(\OCA\OpenRegister\Files\Service\File\SanitizationResult::class)]
+#[UsesClass(\OCA\OpenRegister\Files\Service\File\SanitizationRevisionCounts::class)]
+#[UsesClass(\OCA\OpenRegister\Files\Service\File\SanitizationStructureCounts::class)]
+#[UsesClass(\OCA\OpenRegister\Files\Service\File\Sanitizer\MetadataMask::class)]
+#[UsesClass(\OCA\OpenRegister\Files\Service\File\Sanitizer\SanitizationPaths::class)]
 class OfficeDocumentSanitizerFailureTest extends TestCase {
 
 	/**

@@ -22,9 +22,9 @@ declare(strict_types=1);
 
 namespace OCA\OpenRegister\Service\Configuration;
 
-use OCA\OpenRegister\Db\MagicMapperInterface;
 use OCA\OpenRegister\Db\RegisterMapperInterface;
 use OCA\OpenRegister\Db\Schema;
+use OCA\OpenRegister\Kernel\Contracts\Core\ObjectTableLifecycleInterface;
 use Psr\Log\LoggerInterface;
 
 /**
@@ -50,13 +50,13 @@ final class ImportedSchemaTables
 	/**
 	 * Constructor.
 	 *
-	 * @param RegisterMapperInterface $registerMapper Finds the registers that own a schema.
-	 * @param MagicMapperInterface    $magicMapper    Creates or syncs the magic tables.
-	 * @param LoggerInterface         $logger         The logger.
+	 * @param RegisterMapperInterface       $registerMapper Finds the registers that own a schema.
+	 * @param ObjectTableLifecycleInterface $magicMapper    Creates or syncs the magic tables.
+	 * @param LoggerInterface               $logger         The logger.
 	 */
 	public function __construct(
 		private readonly RegisterMapperInterface $registerMapper,
-		private readonly MagicMapperInterface $magicMapper,
+		private readonly ObjectTableLifecycleInterface $magicMapper,
 		private readonly LoggerInterface $logger
 	) {
 	}//end __construct()
@@ -139,17 +139,30 @@ final class ImportedSchemaTables
 			);
 			$this->magicMapper->ensureTableForRegisterSchema(register: $register, schema: $schema);
 		} catch (\Exception $e) {
-			$this->logger->warning(
-				message: '[ImportHandler] Failed to reconcile magic table for imported schema',
-				context: [
-					'file' => __FILE__,
-					'line' => __LINE__,
-					'schema_id' => (int)$schema->getId(),
-					'schema_slug' => $schema->getSlug(),
-					'register_id' => $registerId,
-					'error' => $e->getMessage(),
-				]
-			);
+			$this->logReconcileFailure(schema: $schema, registerId: $registerId, error: $e);
 		}
 	}//end reconcileTable()
+
+	/**
+	 * Log that a magic table could not be reconciled for an imported schema.
+	 *
+	 * @param Schema     $schema     The imported schema.
+	 * @param mixed      $registerId The owning register's id.
+	 * @param \Exception $error      The failure.
+	 *
+	 * @return void
+	 */
+	private function logReconcileFailure(Schema $schema, mixed $registerId, \Exception $error): void {
+		$this->logger->warning(
+			message: '[ImportHandler] Failed to reconcile magic table for imported schema',
+			context: [
+				'file' => __FILE__,
+				'line' => __LINE__,
+				'schema_id' => (int)$schema->getId(),
+				'schema_slug' => $schema->getSlug(),
+				'register_id' => $registerId,
+				'error' => $error->getMessage(),
+			]
+		);
+	}//end logReconcileFailure()
 }//end class

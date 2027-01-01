@@ -27,6 +27,8 @@ use OCA\OpenRegister\Db\BulkJob;
 use OCA\OpenRegister\Db\ObjectEntity;
 use OCA\OpenRegister\Service\BulkJob\BulkJobExecutor;
 use OCA\OpenRegister\Service\BulkJob\BulkJobPass;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use ReflectionClass;
 use ReflectionMethod;
@@ -34,13 +36,12 @@ use ReflectionMethod;
 /**
  * The executor is built without its collaborators: the units under test read
  * only the job, the action and the object.
- *
- * @covers \OCA\OpenRegister\Service\BulkJob\BulkJobExecutor
- * @uses   \OCA\OpenRegister\Service\BulkJob\BulkJobPass
- * @uses   \OCA\OpenRegister\Db\BulkJob
- * @uses   \OCA\OpenRegister\Db\ObjectEntity
- * @uses \OCA\OpenRegister\AppInfo\ClassAliasMap
  */
+#[CoversClass(\OCA\OpenRegister\Service\BulkJob\BulkJobExecutor::class)]
+#[UsesClass(\OCA\OpenRegister\Service\BulkJob\BulkJobPass::class)]
+#[UsesClass(\OCA\OpenRegister\Db\BulkJob::class)]
+#[UsesClass(\OCA\OpenRegister\Db\ObjectEntity::class)]
+#[UsesClass(\OCA\OpenRegister\AppInfo\ClassAliasMap::class)]
 class BulkJobExecutorPlanTest extends TestCase {
 
 	/**
@@ -80,17 +81,4 @@ class BulkJobExecutorPlanTest extends TestCase {
 	public function testAJobNobodyStartedHasNoActor(): void {
 		$this->assertNull(self::call('actorOf', [new BulkJob()]));
 	}//end testAJobNobodyStartedHasNoActor()
-
-	/**
-	 * An object without a schema version has none; a versioned one gives its version.
-	 *
-	 * @return void
-	 */
-	public function testAnUnversionedObjectHasNoVersion(): void {
-		$this->assertNull(self::call('schemaVersionOf', [new ObjectEntity()]));
-
-		$versioned = new ObjectEntity();
-		$versioned->setSchemaVersion('1.2.0');
-		$this->assertSame('1.2.0', self::call('schemaVersionOf', [$versioned]));
-	}//end testAnUnversionedObjectHasNoVersion()
 }//end class

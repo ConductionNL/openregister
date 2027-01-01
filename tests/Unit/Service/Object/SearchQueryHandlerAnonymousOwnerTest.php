@@ -39,26 +39,26 @@ use OCA\OpenRegister\Service\SearchTrailService;
 use OCA\OpenRegister\Service\SettingsService;
 use OCP\IUser;
 use OCP\IUserSession;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 
-/**
- * @covers \OCA\OpenRegister\Service\Object\SearchQueryHandler
- * @uses \OCA\OpenRegister\Service\Object\DottedParamTree
- * @uses \OCA\OpenRegister\Service\Object\SearchQueryParts
- * @uses \OCA\OpenRegister\Service\Object\SearchReferenceText
- * @uses \OCA\OpenRegister\Service\Object\SearchScopeFilters
- * @uses \OCA\OpenRegister\Service\SearchPeriod
- * @uses \OCA\OpenRegister\Service\Object\SearchLenses
- * @uses \OCA\OpenRegister\Service\Schemas\SchemaRefInRegister
- * @uses   \OCA\OpenRegister\Db\Schema
- * @uses   \OCA\OpenRegister\Db\Schema\ObjectSourceDeclaration
- * @uses \OCA\OpenRegister\Service\Object\SearchQueryHandlerServices
- * @uses \OCA\OpenRegister\Service\Object\SearchQueryLensServices
- * @uses \OCA\OpenRegister\Service\Object\SearchQuerySchemaLookup
- * @uses \OCA\OpenRegister\Service\Object\SearchQueryTermServices
- * @uses \OCA\OpenRegister\Service\Object\SearchTrailServices
- */
+#[CoversClass(\OCA\OpenRegister\Service\Object\SearchQueryHandler::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Object\DottedParamTree::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Object\SearchQueryParts::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Object\SearchReferenceText::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Object\SearchScopeFilters::class)]
+#[UsesClass(\OCA\OpenRegister\Service\SearchPeriod::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Object\SearchLenses::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Schemas\SchemaRefInRegister::class)]
+#[UsesClass(\OCA\OpenRegister\Db\Schema::class)]
+#[UsesClass(\OCA\OpenRegister\Db\Schema\ObjectSourceDeclaration::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Object\SearchQueryHandlerServices::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Object\SearchQueryLensServices::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Object\SearchQuerySchemaLookup::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Object\SearchQueryTermServices::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Object\SearchTrailServices::class)]
 class SearchQueryHandlerAnonymousOwnerTest extends TestCase {
 
 	/**

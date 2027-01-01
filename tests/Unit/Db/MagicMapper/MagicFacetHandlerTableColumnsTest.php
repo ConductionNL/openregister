@@ -28,15 +28,15 @@ namespace OCA\OpenRegister\Tests\Unit\Db\MagicMapper;
 
 use OCA\OpenRegister\Db\MagicMapper\MagicFacetHandler;
 use OCP\IDBConnection;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 use ReflectionMethod;
 
 /**
  * Pins columnExists() on the mapper's column set.
- *
- * @covers \OCA\OpenRegister\Db\MagicMapper\MagicFacetHandler
  */
+#[CoversClass(\OCA\OpenRegister\Db\MagicMapper\MagicFacetHandler::class)]
 class MagicFacetHandlerTableColumnsTest extends TestCase {
 	/**
 	 * Ask the handler's private columnExists().

@@ -19,16 +19,16 @@ namespace OCA\OpenRegister\Tests\Unit\Service\Integration;
 
 use OCA\OpenRegister\Service\Integration\ContactCasesPanel;
 use OCA\OpenRegister\Service\Integration\ContactCasesResolver;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 
 /**
  * A link that is no array is not a case and is not counted; real links are, and no resolve is attempted without a uuid.
- *
- * @covers \OCA\OpenRegister\Service\Integration\ContactCasesResolver
- * @uses   \OCA\OpenRegister\Service\Integration\ContactCasesPanel
- * @uses \OCA\OpenRegister\Service\Integration\ContactCasesPanel
  */
+#[CoversClass(\OCA\OpenRegister\Service\Integration\ContactCasesResolver::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Integration\ContactCasesPanel::class)]
 class ContactCasesResolverLinksTest extends TestCase {
 
 	/**

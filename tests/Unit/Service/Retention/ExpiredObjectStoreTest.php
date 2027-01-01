@@ -37,6 +37,8 @@ use OCA\OpenRegister\Kernel\Contracts\Core\ObjectFilesInterface;
 use OCA\OpenRegister\Service\Retention\ExpiredObjectSources;
 use OCA\OpenRegister\Service\Retention\ExpiredObjectStore;
 use OCP\IDBConnection;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
@@ -47,19 +49,19 @@ use Psr\Log\LoggerInterface;
  * the expiry and writes straight to the mapper; audit entries are the system's.
  *
  * Finding and counting expired rows is SQL and is left to a database test.
- *
- * @covers \OCA\OpenRegister\Service\Retention\ExpiredObjectStore
- * @uses   \OCA\OpenRegister\Service\Retention\ExpiredObjectSources
- * @uses   \OCA\OpenRegister\Service\Retention\ExpiredObjectReader
- * @uses   \OCA\OpenRegister\Service\Retention\ExpiryDeclaration
- * @uses   \OCA\OpenRegister\Db\Schema
- * @uses   \OCA\OpenRegister\Db\Register
- * @uses   \OCA\OpenRegister\Db\ObjectEntity
- * @uses   \OCA\OpenRegister\Kernel\Contracts\Value\ObjectDeletion
- * @uses \OCA\OpenRegister\Db\Register\RegisterSchemaIds
- * @uses \OCA\OpenRegister\Contract\ObjectDeletion
- * @uses \OCA\OpenRegister\Contract\ObjectFindTarget
  */
+#[CoversClass(\OCA\OpenRegister\Service\Retention\ExpiredObjectStore::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Retention\ExpiredObjectSources::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Retention\ExpiredObjectReader::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Retention\ExpiryDeclaration::class)]
+#[UsesClass(\OCA\OpenRegister\Db\Schema::class)]
+#[UsesClass(\OCA\OpenRegister\Db\Register::class)]
+#[UsesClass(\OCA\OpenRegister\Db\ObjectEntity::class)]
+#[UsesClass(\OCA\OpenRegister\Kernel\Contracts\Value\ObjectDeletion::class)]
+#[UsesClass(\OCA\OpenRegister\Db\Register\RegisterSchemaIds::class)]
+#[UsesClass(\OCA\OpenRegister\Contract\ObjectDeletion::class)]
+#[UsesClass(\OCA\OpenRegister\Contract\ObjectFindTarget::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Retention\ExpiryRequest::class)]
 final class ExpiredObjectStoreTest extends TestCase {
 
 	private RegisterMapperInterface&MockObject $registers;

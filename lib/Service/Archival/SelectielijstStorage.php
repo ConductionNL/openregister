@@ -21,7 +21,7 @@ declare(strict_types=1);
 namespace OCA\OpenRegister\Service\Archival;
 
 use OCA\OpenRegister\Kernel\Contracts\Compliance\ArchivalSettingsInterface;
-use OCA\OpenRegister\Db\SchemaCatalogInterface;
+use OCA\OpenRegister\Kernel\Contracts\Core\RegisterSchemaCatalogInterface;
 use OCA\OpenRegister\Kernel\Contracts\Core\ObjectWriterInterface;
 
 /**
@@ -39,12 +39,12 @@ final class SelectielijstStorage {
 	 * Bundle the collaborators.
 	 *
 	 * @param ArchivalSettingsInterface       $settings Names the selectielijst register, schema and version in use.
-	 * @param SchemaCatalogInterface          $catalog  The register, schema and object mappers.
+	 * @param RegisterSchemaCatalogInterface          $catalog  The register, schema and object mappers.
 	 * @param ObjectWriterInterface           $writer   Stores a row.
 	 */
 	public function __construct(
 		public readonly ArchivalSettingsInterface $settings,
-		public readonly SchemaCatalogInterface $catalog,
+		public readonly RegisterSchemaCatalogInterface $catalog,
 		public readonly ObjectWriterInterface $writer,
 	) {
 	}//end __construct()

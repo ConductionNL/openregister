@@ -29,7 +29,7 @@ namespace OCA\OpenRegister\Service\Import;
  * links to and whether a row may link to more than one row there. A file
  * column's cells hold attachments in the shape of {@see BaseAttachments}.
  *
- * @spec openspec/changes/import-preview-and-conflict-policy/specs/data-import-export/spec.md#REQ-IPC-006
+ * @spec openspec/specs/data-import-export/spec.md#requirement-a-whole-base-from-another-product-is-imported-as-one-job-req-ipc-006
  */
 final class BaseColumn {
 
@@ -59,7 +59,7 @@ final class BaseColumn {
 	 *
 	 * @SuppressWarnings(PHPMD.BooleanArgumentFlag) A value object's facts, not behaviour switches.
 	 *
-	 * @spec openspec/changes/import-preview-and-conflict-policy/specs/data-import-export/spec.md#REQ-IPC-006
+	 * @spec openspec/specs/data-import-export/spec.md#requirement-a-whole-base-from-another-product-is-imported-as-one-job-req-ipc-006
 	 */
 	public function __construct(
 		public readonly string $name,
@@ -75,7 +75,7 @@ final class BaseColumn {
 	 *
 	 * @return bool
 	 *
-	 * @spec openspec/changes/import-preview-and-conflict-policy/specs/data-import-export/spec.md#REQ-IPC-006
+	 * @spec openspec/specs/data-import-export/spec.md#requirement-a-whole-base-from-another-product-is-imported-as-one-job-req-ipc-006
 	 */
 	public function isLink(): bool {
 		return $this->type === self::TYPE_LINK && $this->linkTable !== null;

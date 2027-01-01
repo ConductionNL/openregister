@@ -110,7 +110,7 @@ final class LifecycleActionListing {
 			return [];
 		}
 
-		return $this->actionsFromAnnotation(annotation: $annotation, object: $object);
+		return $this->actionsFromAnnotation(annotation: $annotation, object: $object, schema: $schema);
 	}//end actions()
 
 	/**
@@ -118,12 +118,13 @@ final class LifecycleActionListing {
 	 *
 	 * @param array<string, mixed> $annotation The schema's lifecycle annotation.
 	 * @param ObjectEntity         $object     The object the actions are asked for.
+	 * @param Schema               $schema     The object's schema, which a move's `authorization` list is checked under.
 	 *
 	 * @return list<array<string, mixed>> The actions, in the shape availableActions() returns.
 	 *
 	 * @spec openspec/specs/object-lifecycle/spec.md
 	 */
-	private function actionsFromAnnotation(array $annotation, ObjectEntity $object): array {
+	private function actionsFromAnnotation(array $annotation, ObjectEntity $object, Schema $schema): array {
 		$field = (string)($annotation['field'] ?? ($annotation['property'] ?? ''));
 		$transitions = (array)($annotation['transitions'] ?? []);
 
@@ -141,10 +142,30 @@ final class LifecycleActionListing {
 		}
 
 		$data = $object->getObject();
-		$available = $this->staticMode->actions(transitions: $transitions, current: (string)($data[$field] ?? ''));
+		$available = $this->staticMode->actions(
+			transitions: $this->movesTheCallerMayMake(transitions: $transitions, schema: $schema),
+			current: (string)($data[$field] ?? '')
+		);
 
 		return $this->edges->withVerdicts(annotation: $annotation, available: $available, object: $data);
 	}//end actionsFromAnnotation()
+
+	/**
+	 * The static transitions without the moves whose `authorization` list the caller does not satisfy.
+	 *
+	 * @param array<array-key, mixed> $transitions The annotation's static `transitions` map.
+	 * @param Schema                  $schema      The schema the transitions belong to.
+	 *
+	 * @return array<array-key, mixed> The map, keeping only the moves the caller may make.
+	 *
+	 * @spec openspec/specs/object-lifecycle/spec.md#requirement-declarative-per-transition-authorization-gate
+	 */
+	private function movesTheCallerMayMake(array $transitions, Schema $schema): array {
+		return array_filter(
+			$transitions,
+			fn (mixed $spec): bool => is_array($spec) === false || $this->parts->permission->mayMove(spec: $spec, schema: $schema)
+		);
+	}//end movesTheCallerMayMake()
 
 	/**
 	 * Refuse a caller without `read` permission on the object.

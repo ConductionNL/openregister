@@ -301,21 +301,20 @@ class MagicSearchHandler implements MagicFacetQueryInterface {
 		$this->access   = $access;
 		$this->columns  = ($columns ?? new MagicSearchColumns());
 		$this->settings = ($settings ?? new MagicSearchSettings());
-		$this->buildHelpers();
+		$this->initialiseGrammar();
 	}//end __construct()
 
 	/**
-	 * Build the stateless helpers every search uses: the term parser and compiler,
-	 * the metadata column roles and the nested path filter.
+	 * Set up the collaborators that need no configuration: the search grammar, the metadata column roles and the nested path filter.
 	 *
 	 * @return void
 	 */
-	private function buildHelpers(): void {
+	private function initialiseGrammar(): void {
 		$this->termParser   = SearchGrammar::termParser();
 		$this->termCompiler = SearchGrammar::termCompiler();
 		$this->columnRoles  = new MagicMetadataColumn();
 		$this->nestedPaths  = new NestedPathFilter();
-	}//end buildHelpers()
+	}//end initialiseGrammar()
 
 	/**
 	 * Check if PostgreSQL pg_trgm extension is available for fuzzy search.
@@ -4323,7 +4322,7 @@ class MagicSearchHandler implements MagicFacetQueryInterface {
 	 *
 	 * @return string One of the ARCHIVED_* constants.
 	 *
-	 * @spec openspec/changes/archive/2026-12-05-object-archive-state/specs/object-lifecycle/spec.md
+	 * @spec openspec/specs/object-lifecycle/spec.md
 	 */
 	private function resolveArchivedMode(array $query): string {
 		return (new ArchivedLens())->modeOf(query: $query);

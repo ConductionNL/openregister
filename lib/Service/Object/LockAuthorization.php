@@ -113,16 +113,30 @@ class LockAuthorization {
 			return false;
 		}
 
-		// Admins always pass: for a run lock this is the break-lock route and the
-		// only one. The holder: for a run lock this admits only the holding run,
-		// and NOT the run's own runAs user.
 		$userId = $user->getUID();
-		if ($this->groupManager->isAdmin($userId) === true || $object->isLockedBySomeoneElse(userId: $userId, runUuid: $runUuid) === false) {
+		if ($this->isAdminOrHolder(object: $object, userId: $userId, runUuid: $runUuid) === true) {
 			return true;
 		}
 
 		return $this->mayReleaseUserLock(object: $object, userId: $userId);
 	}//end mayUnlock()
+
+	/**
+	 * Whether the caller is an administrator or holds the lock.
+	 *
+	 * Admins always pass: for a run lock this is the break-lock route and the
+	 * only one. The holder: for a run lock this admits only the holding run,
+	 * and NOT the run's own runAs user.
+	 *
+	 * @param ObjectEntity $object  The locked object.
+	 * @param string       $userId  The caller.
+	 * @param string|null  $runUuid The flow run asking, when a run is asking.
+	 *
+	 * @return bool True when the caller is an administrator or the lock holder.
+	 */
+	private function isAdminOrHolder(ObjectEntity $object, string $userId, ?string $runUuid): bool {
+		return $this->groupManager->isAdmin($userId) === true || $object->isLockedBySomeoneElse(userId: $userId, runUuid: $runUuid) === false;
+	}//end isAdminOrHolder()
 
 	/**
 	 * Whether the caller may break a lock: an administrator only.

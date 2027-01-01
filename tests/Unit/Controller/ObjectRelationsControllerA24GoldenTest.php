@@ -48,56 +48,68 @@ use OCA\OpenRegister\Service\Relation\ProseMention;
 use OCA\OpenRegister\Service\Relation\RelationEndpoint;
 use OCA\OpenRegister\Service\Relation\ObjectTreeService;
 use OCA\OpenRegister\Service\Relation\RelationGraphService;
+use OCA\OpenRegister\Controller\ObjectRelationGraphController;
 use OCA\OpenRegister\Tests\Unit\Controller\Support\ObjectRelationsControllerFactory;
 use OCP\AppFramework\Http\DataDownloadResponse;
 use OCP\AppFramework\Http\JSONResponse;
 use OCP\IRequest;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectSaveOptions;
 
-/**
- * @covers \OCA\OpenRegister\Controller\ObjectRelationsController
- * @uses \OCA\OpenRegister\Controller\Support\DerivedLineage
- * @uses \OCA\OpenRegister\Controller\Support\ObjectDerivation
- * @uses \OCA\OpenRegister\Controller\Support\ObjectLinkRoute
- * @uses \OCA\OpenRegister\Controller\Support\ObjectRelationsControllerServices
- * @uses \OCA\OpenRegister\Controller\Support\ObjectRelationsGraph
- * @uses \OCA\OpenRegister\Controller\Support\ObjectRelationsGuards
- * @uses \OCA\OpenRegister\Controller\Support\ObjectRelationsMappers
- * @uses \OCA\OpenRegister\Controller\Support\ObjectRelationsPurposeScope
- * @uses \OCA\OpenRegister\Controller\Support\ObjectRelationsRequest
- * @uses \OCA\OpenRegister\Controller\Support\ProseReference
- * @uses \OCA\OpenRegister\Db\ObjectEntity
- * @uses \OCA\OpenRegister\Db\ObjectRelation
- * @uses \OCA\OpenRegister\Db\Register
- * @uses \OCA\OpenRegister\Db\Schema
- * @uses \OCA\OpenRegister\Kernel\Contracts\ObjectRef
- * @uses \OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindTarget
- * @uses \OCA\OpenRegister\Kernel\Contracts\Value\ObjectSaveOptions
- * @uses \OCA\OpenRegister\Kernel\Contracts\Value\SaveActor
- * @uses \OCA\OpenRegister\Kernel\Contracts\Value\SavePolicy
- * @uses \OCA\OpenRegister\Service\Audit\PurposeRefusedException
- * @uses \OCA\OpenRegister\Service\Relation\Derivation
- * @uses \OCA\OpenRegister\Service\Relation\ExternalLink
- * @uses \OCA\OpenRegister\Service\Relation\GraphExportOptions
- * @uses \OCA\OpenRegister\Service\Relation\ObjectTreeQuery
- * @uses \OCA\OpenRegister\Service\Relation\ParentInheritance
- * @uses \OCA\OpenRegister\Service\Relation\ProseMention
- * @uses \OCA\OpenRegister\Service\Relation\ProvenanceLink
- * @uses \OCA\OpenRegister\Service\Relation\RelationEndpoint
- * @uses \OCA\OpenRegister\Service\Export\SpreadsheetCell
- * @uses \OCA\OpenRegister\Kernel\Contracts\Value\BulkBatchDefaults
- * @uses \OCA\OpenRegister\Kernel\Contracts\Value\BulkSaveOptions
- * @uses \OCA\OpenRegister\Contract\ObjectFindTarget
- * @uses \OCA\OpenRegister\Contract\ObjectSaveOptions
- * @uses \OCA\OpenRegister\Contract\SaveActor
- * @uses \OCA\OpenRegister\Contract\SavePolicy
- * @uses \OCA\OpenRegister\Kernel\Contracts\CsvCell
- * @uses \OCA\OpenRegister\Service\Object\PermissionAsk
- * @uses \OCA\OpenRegister\AppInfo\ClassAliasMap
- */
+#[CoversClass(\OCA\OpenRegister\Controller\ObjectRelationsController::class)]
+#[CoversClass(\OCA\OpenRegister\Controller\ObjectRelationGraphController::class)]
+#[UsesClass(\OCA\OpenRegister\Controller\Support\DerivedLineage::class)]
+#[UsesClass(\OCA\OpenRegister\Controller\Support\ObjectDerivation::class)]
+#[UsesClass(\OCA\OpenRegister\Controller\Support\ObjectLinkRoute::class)]
+#[UsesClass(\OCA\OpenRegister\Controller\Support\ObjectRelationsControllerServices::class)]
+#[UsesClass(\OCA\OpenRegister\Controller\Support\ObjectRelationGraphServices::class)]
+#[UsesClass(\OCA\OpenRegister\Controller\Support\ObjectRelationsGraph::class)]
+#[UsesClass(\OCA\OpenRegister\Controller\Support\ObjectRelationsGuards::class)]
+#[UsesClass(\OCA\OpenRegister\Controller\Support\ObjectRelationsPurposeScope::class)]
+#[UsesClass(\OCA\OpenRegister\Controller\Support\ObjectRelationsRequest::class)]
+#[UsesClass(\OCA\OpenRegister\Controller\Support\ProseReference::class)]
+#[UsesClass(\OCA\OpenRegister\Db\ObjectEntity::class)]
+#[UsesClass(\OCA\OpenRegister\Db\ObjectRelation::class)]
+#[UsesClass(\OCA\OpenRegister\Db\Register::class)]
+#[UsesClass(\OCA\OpenRegister\Db\Schema::class)]
+#[UsesClass(\OCA\OpenRegister\Kernel\Contracts\ObjectRef::class)]
+#[UsesClass(\OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindTarget::class)]
+#[UsesClass(\OCA\OpenRegister\Kernel\Contracts\Value\ObjectSaveOptions::class)]
+#[UsesClass(\OCA\OpenRegister\Kernel\Contracts\Value\SaveActor::class)]
+#[UsesClass(\OCA\OpenRegister\Kernel\Contracts\Value\SavePolicy::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Audit\PurposeRefusedException::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Relation\Derivation::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Relation\ExternalLink::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Relation\GraphExportOptions::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Relation\ObjectTreeQuery::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Relation\ParentInheritance::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Relation\ProseMention::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Relation\ProvenanceLink::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Relation\RelationEndpoint::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Export\SpreadsheetCell::class)]
+#[UsesClass(\OCA\OpenRegister\Kernel\Contracts\Value\BulkBatchDefaults::class)]
+#[UsesClass(\OCA\OpenRegister\Kernel\Contracts\Value\BulkSaveOptions::class)]
+#[UsesClass(\OCA\OpenRegister\Contract\ObjectFindTarget::class)]
+#[UsesClass(\OCA\OpenRegister\Contract\ObjectSaveOptions::class)]
+#[UsesClass(\OCA\OpenRegister\Contract\SaveActor::class)]
+#[UsesClass(\OCA\OpenRegister\Contract\SavePolicy::class)]
+#[UsesClass(\OCA\OpenRegister\Kernel\Contracts\CsvCell::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Object\PermissionAsk::class)]
+#[UsesClass(\OCA\OpenRegister\AppInfo\ClassAliasMap::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Controller\Support\ObjectRelationsDeriver::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Db\ObjectEntity\ObjectEntityJson::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Db\ObjectEntity\ObjectSelfOverrides::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Db\ObjectEntity\ObjectTransientFields::class)]
 class ObjectRelationsControllerA24GoldenTest extends TestCase {
+	/**
+	 * The graph, affected, tree and export routes, built from the same arguments as the last controller().
+	 *
+	 * @var ObjectRelationGraphController
+	 */
+	private ObjectRelationGraphController $graphRoutes;
 
 	/**
 	 * The row store double.
@@ -187,18 +199,21 @@ class ObjectRelationsControllerA24GoldenTest extends TestCase {
 		$this->trees = $this->createMock(ObjectTreeService::class);
 		$this->purposeGuard = $this->createMock(PurposeGuard::class);
 
-		return ObjectRelationsControllerFactory::create(
-			appName: 'openregister',
-			request: $request,
-			relations: $this->relations,
-			graphs: $this->graphs,
-			objectService: $this->objects,
-			exportGate: $this->exportGate,
-			access: $access,
-			trees: $this->trees,
-			purposeGuard: $this->purposeGuard,
-			registerMapper: $registerMapper
-		);
+		$args = [
+			'appName' => 'openregister',
+			'request' => $request,
+			'relations' => $this->relations,
+			'graphs' => $this->graphs,
+			'objectService' => $this->objects,
+			'exportGate' => $this->exportGate,
+			'access' => $access,
+			'trees' => $this->trees,
+			'purposeGuard' => $this->purposeGuard,
+			'registerMapper' => $registerMapper,
+		];
+		$this->graphRoutes = ObjectRelationsControllerFactory::createGraph(...$args);
+
+		return ObjectRelationsControllerFactory::create(...$args);
 	}//end controller()
 
 	/**
@@ -262,10 +277,10 @@ class ObjectRelationsControllerA24GoldenTest extends TestCase {
 		$this->assertSame($notFound, $this->outcome($controller->removeReferences('r', 's', 'x', 'a')));
 		$this->assertSame($notFound, $this->outcome($controller->removeLink('r', 's', 'x', 'row')));
 		$this->assertSame($notFound, $this->outcome($controller->derive('r', 's', 'x')));
-		$this->assertSame($notFound, $this->outcome($controller->graph('r', 's', 'x')));
-		$this->assertSame($notFound, $this->outcome($controller->affected('r', 's', 'x')));
-		$this->assertSame($notFound, $this->outcome($controller->tree('r', 's', 'x')));
-		$this->assertSame($notFound, $this->outcome($controller->exportGraph('r', 's', 'x')));
+		$this->assertSame($notFound, $this->outcome($this->graphRoutes->graph('r', 's', 'x')));
+		$this->assertSame($notFound, $this->outcome($this->graphRoutes->affected('r', 's', 'x')));
+		$this->assertSame($notFound, $this->outcome($this->graphRoutes->tree('r', 's', 'x')));
+		$this->assertSame($notFound, $this->outcome($this->graphRoutes->exportGraph('r', 's', 'x')));
 	}//end testEveryRouteRefusesAnUnreadableObject()
 
 	/**
@@ -455,18 +470,18 @@ class ObjectRelationsControllerA24GoldenTest extends TestCase {
 	 * @return void
 	 */
 	public function testTheGraphIsAnsweredOrRefusedForItsPurpose(): void {
-		$controller = $this->controller(params: ['depth' => '0'], readable: ['a']);
+		$this->controller(params: ['depth' => '0'], readable: ['a']);
 		$graph = ['root' => 'a', 'nodes' => [], 'edges' => []];
 		$this->graphs->expects($this->once())->method('graph')->with('a', new GraphExportOptions(1, 'nl'))->willReturn($graph);
-		$this->assertSame([200, $graph], $this->outcome($controller->graph('r', 's', 'a')));
+		$this->assertSame([200, $graph], $this->outcome($this->graphRoutes->graph('r', 's', 'a')));
 
-		$refused = $this->controller(params: [], readable: ['a']);
+		$this->controller(params: [], readable: ['a']);
 		$refusal = new PurposeRefusedException(rule: 'r', reason: 'no-purpose');
 		$this->purposeGuard->method('enforce')->willThrowException($refusal);
 		$this->graphs->expects($this->never())->method('graph');
-		$this->assertSame([403, $refusal->toResponseBody()], $this->outcome($refused->graph('r', 's', 'a')));
-		$this->assertSame([403, $refusal->toResponseBody()], $this->outcome($refused->exportGraph('r', 's', 'a')));
-		$this->assertSame([403, $refusal->toResponseBody()], $this->outcome($refused->tree('r', 's', 'a')));
+		$this->assertSame([403, $refusal->toResponseBody()], $this->outcome($this->graphRoutes->graph('r', 's', 'a')));
+		$this->assertSame([403, $refusal->toResponseBody()], $this->outcome($this->graphRoutes->exportGraph('r', 's', 'a')));
+		$this->assertSame([403, $refusal->toResponseBody()], $this->outcome($this->graphRoutes->tree('r', 's', 'a')));
 	}//end testTheGraphIsAnsweredOrRefusedForItsPurpose()
 
 	/**
@@ -475,16 +490,16 @@ class ObjectRelationsControllerA24GoldenTest extends TestCase {
 	 * @return void
 	 */
 	public function testTheExportIsGatedThenWritten(): void {
-		$refused = $this->controller(params: [], readable: ['a']);
+		$this->controller(params: [], readable: ['a']);
 		$this->exportGate->method('refusalFor')->willReturn(new JSONResponse(data: ['error' => 'no export'], statusCode: 403));
 		$this->graphs->expects($this->never())->method('graph');
-		$this->assertSame([403, ['error' => 'no export']], $this->outcome($refused->exportGraph('r', 's', 'a')));
+		$this->assertSame([403, ['error' => 'no export']], $this->outcome($this->graphRoutes->exportGraph('r', 's', 'a')));
 
-		$allowed = $this->controller(params: ['depth' => '2'], readable: ['a']);
+		$this->controller(params: ['depth' => '2'], readable: ['a']);
 		$this->exportGate->expects($this->once())->method('refusalFor')->with($this->isInstanceOf(Schema::class), 'relation-graph', 1)->willReturn(null);
 		$this->graphs->method('graph')->with('a', new GraphExportOptions(2, 'nl'))->willReturn(['root' => 'a', 'nodes' => [], 'edges' => []]);
 		$this->graphs->method('rowsOf')->willReturn([['from', 'to'], ['a', 'b "c"']]);
-		$response = $allowed->exportGraph('r', 's', 'a');
+		$response = $this->graphRoutes->exportGraph('r', 's', 'a');
 
 		$this->assertInstanceOf(DataDownloadResponse::class, $response);
 		$this->assertSame("from,to\na,\"b \"\"c\"\"\"\n", $response->render());
@@ -498,16 +513,16 @@ class ObjectRelationsControllerA24GoldenTest extends TestCase {
 	 * @return void
 	 */
 	public function testTheTreeValidatesItsQuery(): void {
-		$bad = $this->controller(params: ['direction' => 'sideways'], readable: ['a']);
+		$this->controller(params: ['direction' => 'sideways'], readable: ['a']);
 		$this->assertSame(
 			[400, ['error' => 'direction must be one of: descendants, ancestors, both']],
-			$this->outcome($bad->tree('r', 's', 'a'))
+			$this->outcome($this->graphRoutes->tree('r', 's', 'a'))
 		);
 
-		$good = $this->controller(params: ['direction' => 'both', 'depth' => '3', 'fields' => ' a, ,b '], readable: ['a']);
+		$this->controller(params: ['direction' => 'both', 'depth' => '3', 'fields' => ' a, ,b '], readable: ['a']);
 		$this->trees->expects($this->once())->method('tree')
 			->with($this->callback(static fn (ObjectTreeQuery $query): bool => [$query->direction, $query->depth, $query->fields] === ['both', 3, ['a', 'b']]))
 			->willReturn(['root' => 'a']);
-		$this->assertSame([200, ['root' => 'a']], $this->outcome($good->tree('r', 's', 'a')));
+		$this->assertSame([200, ['root' => 'a']], $this->outcome($this->graphRoutes->tree('r', 's', 'a')));
 	}//end testTheTreeValidatesItsQuery()
 }//end class

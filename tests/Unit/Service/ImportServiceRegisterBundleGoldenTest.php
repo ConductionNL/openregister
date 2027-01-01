@@ -30,6 +30,8 @@ use OCA\OpenRegister\Service\ImportService;
 use OCA\OpenRegister\Service\MigrationPack\MappingEngine;
 use OCA\OpenRegister\Service\Translation\TranslationCsvCodec;
 use OCP\IGroupManager;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Container\ContainerInterface;
 use Psr\Log\LoggerInterface;
@@ -37,15 +39,13 @@ use ReflectionClass;
 use ReflectionMethod;
 use RuntimeException;
 
-/**
- * @covers \OCA\OpenRegister\Service\ImportService
- * @uses   \OCA\OpenRegister\Exception\RegisterNotFoundException
- * @uses \OCA\OpenRegister\Service\Import\ImportServiceCodecs
- * @uses \OCA\OpenRegister\Service\Import\ImportServiceRuntime
- * @uses \OCA\OpenRegister\Service\Import\ImportServiceStores
- * @uses \OCA\OpenRegister\Listener\CollectionHint
- * @uses \OCA\OpenRegister\Listener\NotifyPushBatch
- */
+#[CoversClass(\OCA\OpenRegister\Service\ImportService::class)]
+#[UsesClass(\OCA\OpenRegister\Exception\RegisterNotFoundException::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Import\ImportServiceCodecs::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Import\ImportServiceRuntime::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Import\ImportServiceStores::class)]
+#[UsesClass(\OCA\OpenRegister\Listener\CollectionHint::class)]
+#[UsesClass(\OCA\OpenRegister\Listener\NotifyPushBatch::class)]
 class ImportServiceRegisterBundleGoldenTest extends TestCase {
 	private const FIXTURE = __DIR__ . '/fixtures/import-register-bundle-golden.json';
 

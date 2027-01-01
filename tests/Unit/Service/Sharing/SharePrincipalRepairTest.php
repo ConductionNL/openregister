@@ -12,16 +12,17 @@ namespace OCA\OpenRegister\Tests\Unit\Service\Sharing;
 use OCA\OpenRegister\Db\ObjectEntity;
 use OCA\OpenRegister\Service\Sharing\SharePrincipalDeriver;
 use OCA\OpenRegister\Service\Sharing\SharePrincipalRepair;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use RuntimeException;
 
 /**
  * Stale derived share lists are recomputed; current ones are left alone.
- *
- * @covers \OCA\OpenRegister\Service\Sharing\SharePrincipalRepair
- * @uses   \OCA\OpenRegister\Service\Sharing\SharePrincipalDeriver
- * @uses   \OCA\OpenRegister\Db\ObjectEntity
  */
+#[CoversClass(\OCA\OpenRegister\Service\Sharing\SharePrincipalRepair::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Sharing\SharePrincipalDeriver::class)]
+#[UsesClass(\OCA\OpenRegister\Db\ObjectEntity::class)]
 final class SharePrincipalRepairTest extends TestCase {
 
 	/**

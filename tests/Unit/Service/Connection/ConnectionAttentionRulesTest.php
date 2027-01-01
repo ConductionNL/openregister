@@ -28,15 +28,16 @@ namespace OCA\OpenRegister\Tests\Unit\Service\Connection;
 use OCA\OpenRegister\Service\Connection\ConnectionAttentionRules;
 use OCA\OpenRegister\Service\Connection\ConnectionRunWindow;
 use OCP\IL10N;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 
 /**
  * Which rows of the connection health report need attention.
- *
- * @covers \OCA\OpenRegister\Service\Connection\ConnectionAttentionRules
- * @uses   \OCA\OpenRegister\Service\Connection\ConnectionRowValues
- * @uses   \OCA\OpenRegister\Service\Connection\ConnectionRunWindow
  */
+#[CoversClass(\OCA\OpenRegister\Service\Connection\ConnectionAttentionRules::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Connection\ConnectionRowValues::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Connection\ConnectionRunWindow::class)]
 final class ConnectionAttentionRulesTest extends TestCase {
 
 	/**

@@ -199,16 +199,29 @@ class ChatController extends Controller implements ChatFamilyControllerInterface
 		$this->agentMapper = $services->mappers->agentMapper;
 		$this->organisationService = $services->domain->organisationService;
 		// Store remaining dependencies.
-		$this->feedbackWriter = new ChatFeedbackWriter(
-			feedbackMapper: $this->feedbackMapper,
-			messageMapper: $this->messageMapper,
-			logger: $services->platform->logger
-		);
+		$this->feedbackWriter = $this->newFeedbackWriter(logger: $services->platform->logger);
 		$this->stats = new OrganisationChatStats(db: $services->platform->db);
 		$this->logger = $services->platform->logger;
 		$this->l10n = $services->platform->l10n;
 		$this->userId = (string)$userId;
 	}//end __construct()
+
+	/**
+	 * The feedback writer, over the feedback mapper and the message mapper the constructor set.
+	 *
+	 * @param LoggerInterface $logger The logger.
+	 *
+	 * @return ChatFeedbackWriter
+	 *
+	 * @spec openspec/specs/chat-ai/spec.md
+	 */
+	private function newFeedbackWriter(LoggerInterface $logger): ChatFeedbackWriter {
+		return new ChatFeedbackWriter(
+			feedbackMapper: $this->feedbackMapper,
+			messageConversation: fn (int $messageId): ?int => $this->messageMapper->find($messageId)->getConversationId(),
+			logger: $logger
+		);
+	}//end newFeedbackWriter()
 
 	/**
 	 * Extract and normalize request parameters for sending a message.

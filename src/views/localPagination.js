@@ -1,4 +1,4 @@
-/**
+/*!
  * Paging over a list held in full on the client.
  *
  * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>

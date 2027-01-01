@@ -37,7 +37,7 @@ use PHPUnit\Framework\TestCase;
  * (ReferentialIntegrityService indexes nothing else), so destroying the
  * source object can never take its proof with it.
  *
- * @spec openspec/changes/archival-transfer-hardening/specs/edepot-proof-of-transfer/spec.md
+ * @spec openspec/specs/edepot-proof-of-transfer/spec.md
  */
 #[CoversNothing]
 class EdepotTransferRegisterJsonTest extends TestCase {

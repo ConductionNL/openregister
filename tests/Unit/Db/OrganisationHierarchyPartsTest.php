@@ -20,18 +20,18 @@ use OCA\OpenRegister\Db\OrganisationMapperInterface;
 use OCA\OpenRegister\Db\OrganisationReadCache;
 use OCP\IConfig;
 use OCP\IDBConnection;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 
 /**
  * Every service is reachable on the bundle under its own name through the pair bundles.
- *
- * @covers \OCA\OpenRegister\Db\OrganisationHierarchy
- * @covers \OCA\OpenRegister\Db\OrganisationHierarchyDatabase
- * @covers \OCA\OpenRegister\Db\OrganisationHierarchyLookups
- * @covers \OCA\OpenRegister\Db\OrganisationHierarchyReading
- * @covers \OCA\OpenRegister\Db\OrganisationHierarchyStorage
  */
+#[CoversClass(\OCA\OpenRegister\Db\OrganisationHierarchy::class)]
+#[CoversClass(\OCA\OpenRegister\Db\OrganisationHierarchyDatabase::class)]
+#[CoversClass(\OCA\OpenRegister\Db\OrganisationHierarchyLookups::class)]
+#[CoversClass(\OCA\OpenRegister\Db\OrganisationHierarchyReading::class)]
+#[CoversClass(\OCA\OpenRegister\Db\OrganisationHierarchyStorage::class)]
 class OrganisationHierarchyPartsTest extends TestCase {
 
 	/**

@@ -23,15 +23,15 @@ declare(strict_types=1);
 namespace OCA\OpenRegister\Tests\Unit\Service;
 
 use OCA\OpenRegister\Service\ExportService;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 use ReflectionClass;
 
 /**
  * Which `field_lang` export headers read a language slot, and which do not.
- *
- * @covers \OCA\OpenRegister\Service\ExportService
  */
+#[CoversClass(\OCA\OpenRegister\Service\ExportService::class)]
 class ExportServiceLanguageSlotTest extends TestCase {
 
 	/**

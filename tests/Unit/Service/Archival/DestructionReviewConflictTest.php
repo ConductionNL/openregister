@@ -59,34 +59,38 @@ use OCP\IGroupManager;
 use OCP\IRequest;
 use OCP\IUser;
 use OCP\IUserSession;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 
-/**
- * @covers \OCA\OpenRegister\Service\Archival\DestructionReviewService
- * @covers \OCA\OpenRegister\Service\Archival\LinkConflictsNotAcknowledgedException
- * @covers \OCA\OpenRegister\Controller\ArchivalController
- * @uses   \OCA\OpenRegister\Service\Archival\DestructionListConflictRefresh
- * @uses   \OCA\OpenRegister\Service\Archival\DestructionListLinkConflicts
- * @uses   \OCA\OpenRegister\Service\Archival\ReviewerAnswer
- * @uses   \OCA\OpenRegister\Service\Archival\ReviewAnswer
- * @uses   \OCA\OpenRegister\Service\Archival\DecidedEntry
- * @uses   \OCA\OpenRegister\Controller\Support\ArchivalControllerServices
- * @uses   \OCA\OpenRegister\Controller\Support\ArchivalDecisions
- * @uses   \OCA\OpenRegister\Controller\Support\ArchivalMappers
- * @uses   \OCA\OpenRegister\Controller\Support\ArchivalNomination
- * @uses   \OCA\OpenRegister\Controller\Support\ArchivalReviewAnswer
- * @uses   \OCA\OpenRegister\Controller\Support\ArchivalReviewEntry
- * @uses   \OCA\OpenRegister\Controller\Support\ControllerSession
- * @uses   \OCA\OpenRegister\Db\AuditTrail\ObjectAuditEvent
- * @uses   \OCA\OpenRegister\Db\AuditTrail\ObjectAuditEventOptions
- * @uses   \OCA\OpenRegister\Db\ObjectEntity
- * @uses   \OCA\OpenRegister\Db\AuditTrail\NamedActor
- * @uses   \OCA\OpenRegister\Db\MagicMapper\StatisticsScope
- * @uses   \OCA\OpenRegister\Kernel\Contracts\ListQuery
- * @uses \OCA\OpenRegister\AppInfo\ClassAliasMap
- */
+#[CoversClass(\OCA\OpenRegister\Service\Archival\DestructionReviewService::class)]
+#[CoversClass(\OCA\OpenRegister\Service\Archival\LinkConflictsNotAcknowledgedException::class)]
+#[CoversClass(\OCA\OpenRegister\Controller\ArchivalController::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Archival\DestructionListConflictRefresh::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Archival\DestructionListLinkConflicts::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Archival\ReviewerAnswer::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Archival\ReviewAnswer::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Archival\DecidedEntry::class)]
+#[UsesClass(\OCA\OpenRegister\Controller\Support\ArchivalControllerServices::class)]
+#[UsesClass(\OCA\OpenRegister\Controller\Support\ArchivalDecisions::class)]
+#[UsesClass(\OCA\OpenRegister\Controller\Support\ArchivalMappers::class)]
+#[UsesClass(\OCA\OpenRegister\Controller\Support\ArchivalNomination::class)]
+#[UsesClass(\OCA\OpenRegister\Controller\Support\ArchivalReviewAnswer::class)]
+#[UsesClass(\OCA\OpenRegister\Controller\Support\ArchivalReviewEntry::class)]
+#[UsesClass(\OCA\OpenRegister\Controller\Support\ControllerSession::class)]
+#[UsesClass(\OCA\OpenRegister\Db\AuditTrail\ObjectAuditEvent::class)]
+#[UsesClass(\OCA\OpenRegister\Db\AuditTrail\ObjectAuditEventOptions::class)]
+#[UsesClass(\OCA\OpenRegister\Db\ObjectEntity::class)]
+#[UsesClass(\OCA\OpenRegister\Db\AuditTrail\NamedActor::class)]
+#[UsesClass(\OCA\OpenRegister\Db\MagicMapper\StatisticsScope::class)]
+#[UsesClass(\OCA\OpenRegister\Kernel\Contracts\ListQuery::class)]
+#[UsesClass(\OCA\OpenRegister\AppInfo\ClassAliasMap::class)]
+#[UsesClass(\OCA\OpenRegister\Controller\Support\ArchivalDestruction::class)]
+#[UsesClass(\OCA\OpenRegister\Controller\Support\ArchivalReview::class)]
+#[UsesClass(\OCA\OpenRegister\Controller\Support\ArchivalReviewOutcomes::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Archival\AnswerOutcome::class)]
 class DestructionReviewConflictTest extends TestCase {
 
 	private const CASE_UUID = 'zaak-2019-0042';

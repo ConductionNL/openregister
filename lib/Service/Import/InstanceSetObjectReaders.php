@@ -30,7 +30,7 @@ use OCA\OpenRegister\Kernel\Contracts\FieldEnvelopeOpenerInterface;
  * encrypted set. Either may be absent: without the first the set carries no files, without
  * the second an encrypted set leaves field-encrypted values out as a plain set does.
  *
- * @spec openspec/changes/import-preview-and-conflict-policy/specs/data-import-export/spec.md#REQ-IPC-005
+ * @spec openspec/specs/data-import-export/spec.md#requirement-the-instance-serialises-and-loads-without-secrets-req-ipc-005
  */
 final class InstanceSetObjectReaders {
 	/**

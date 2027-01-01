@@ -154,17 +154,10 @@ class HardeningSettingsService implements HardeningSettingsServiceInterface {
 	 */
 	#[\Override]
 	public function setAddressAllowlist(string $surface, array $entries, string $requesterAddress): array {
-		$key = (HardeningPolicy::ADDRESS_KEYS[$surface] ?? null);
-		if ($key === null) {
-			throw new InvalidArgumentException('An address allowlist is kept for the admin and the api surface only.');
-		}
-
+		$key     = self::addressKey(surface: $surface);
 		$cleaned = self::cleanedAddresses(entries: $entries);
-		$change  = new HardeningChange(
-			control: ('addresses.'.$surface),
-			before: $this->posture->policy->addressAllowlist(surface: $surface),
-			after: $cleaned
-		);
+		$before  = $this->posture->policy->addressAllowlist(surface: $surface);
+		$change  = new HardeningChange(control: ('addresses.'.$surface), before: $before, after: $cleaned);
 
 		if ($cleaned !== [] && AddressAllowlist::contains(entries: $cleaned, address: $requesterAddress) === false) {
 			$refusal = 'This allowlist would refuse the address this change comes from; add it, or a range holding it, first.';
@@ -177,6 +170,24 @@ class HardeningSettingsService implements HardeningSettingsServiceInterface {
 
 		return $cleaned;
 	}//end setAddressAllowlist()
+
+	/**
+	 * The app config key of a surface's address allowlist.
+	 *
+	 * @param string $surface The surface: admin or api.
+	 *
+	 * @return string The key.
+	 *
+	 * @throws InvalidArgumentException When the surface keeps no address allowlist.
+	 */
+	private static function addressKey(string $surface): string {
+		$key = (HardeningPolicy::ADDRESS_KEYS[$surface] ?? null);
+		if ($key === null) {
+			throw new InvalidArgumentException('An address allowlist is kept for the admin and the api surface only.');
+		}
+
+		return $key;
+	}//end addressKey()
 
 	/**
 	 * The submitted addresses trimmed and lowercased, blanks dropped, each once in order.
@@ -408,16 +419,9 @@ class HardeningSettingsService implements HardeningSettingsServiceInterface {
 	 * @return void
 	 */
 	private function record(HardeningChange $change, ?string $refusal = null): void {
+		$audit = new HardeningAuditChange(control: $change->control, before: $change->before, after: $change->after, refusal: ($refusal ?? ''));
 		try {
-			$this->posture->store->auditRecorder->recordHardeningChange(
-				change: new HardeningAuditChange(
-					control: $change->control,
-					before: $change->before,
-					after: $change->after,
-					refusal: ($refusal ?? '')
-				),
-				accepted: $refusal === null
-			);
+			$this->posture->store->auditRecorder->recordHardeningChange(change: $audit, accepted: $refusal === null);
 		} catch (Throwable $failure) {
 			$this->posture->store->logger->error(
 				'HardeningSettingsService: the audit entry for ' . $change->control . ' could not be written: ' . $failure->getMessage()

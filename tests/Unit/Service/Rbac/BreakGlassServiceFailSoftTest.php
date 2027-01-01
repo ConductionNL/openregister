@@ -37,6 +37,8 @@ use OCP\IUser;
 use OCP\IUserSession;
 use OCP\Notification\IManager as INotificationManager;
 use OCP\Notification\INotification;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\AbstractLogger;
 use RuntimeException;
@@ -44,23 +46,22 @@ use Stringable;
 
 /**
  * A missing recipient group, a notifier that fails, an unreadable limit, a record without uuid and a forged trail row.
- *
- * @covers \OCA\OpenRegister\Service\Rbac\BreakGlassService
- * @uses   \OCA\OpenRegister\Service\Rbac\BreakGlassDeclaration
- * @uses   \OCA\OpenRegister\Service\Rbac\BreakGlassPolicy
- * @uses   \OCA\OpenRegister\Service\Rbac\BreakGlassHistory
- * @uses   \OCA\OpenRegister\Service\Rbac\BreakGlassTake
- * @uses   \OCA\OpenRegister\Db\AuditTrail\ActionLookupOptions
- * @uses   \OCA\OpenRegister\Db\AuditTrail
- * @uses   \OCA\OpenRegister\Db\ObjectEntity
- * @uses   \OCA\OpenRegister\Db\Schema
- * @uses   \OCA\OpenRegister\Db\Schema\ConfigurationEntryRules
- * @uses   \OCA\OpenRegister\Db\Schema\ConfigurationValidator
- * @uses \OCA\OpenRegister\Service\Rbac\BreakGlassPeople
- * @uses \OCA\OpenRegister\Service\Rbac\BreakGlassRuntime
- * @uses \OCA\OpenRegister\AppInfo\ClassAliasMap
- * @uses \OCA\OpenRegister\Service\Rbac\BreakGlassAsk
  */
+#[CoversClass(\OCA\OpenRegister\Service\Rbac\BreakGlassService::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Rbac\BreakGlassDeclaration::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Rbac\BreakGlassPolicy::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Rbac\BreakGlassHistory::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Rbac\BreakGlassTake::class)]
+#[UsesClass(\OCA\OpenRegister\Db\AuditTrail\ActionLookupOptions::class)]
+#[UsesClass(\OCA\OpenRegister\Db\AuditTrail::class)]
+#[UsesClass(\OCA\OpenRegister\Db\ObjectEntity::class)]
+#[UsesClass(\OCA\OpenRegister\Db\Schema::class)]
+#[UsesClass(\OCA\OpenRegister\Db\Schema\ConfigurationEntryRules::class)]
+#[UsesClass(\OCA\OpenRegister\Db\Schema\ConfigurationValidator::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Rbac\BreakGlassPeople::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Rbac\BreakGlassRuntime::class)]
+#[UsesClass(\OCA\OpenRegister\AppInfo\ClassAliasMap::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Rbac\BreakGlassAsk::class)]
 final class BreakGlassServiceFailSoftTest extends TestCase {
 
 	/**

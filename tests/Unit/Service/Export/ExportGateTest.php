@@ -224,7 +224,7 @@ final class ExportGateTest extends TestCase {
 	 * The object an export names reaches the right service, so a row grant is
 	 * evaluated against it; an export that names none passes null.
 	 *
-	 * @spec openspec/changes/archive/2026-12-07-export-row-grants-for-a-named-object/specs/authorization-rbac/spec.md
+	 * @spec openspec/specs/authorization-rbac/spec.md
 	 *
 	 * @return void
 	 */
@@ -251,7 +251,7 @@ final class ExportGateTest extends TestCase {
 	/**
 	 * A refusal for a named object records that object, so the trail says what was refused.
 	 *
-	 * @spec openspec/changes/archive/2026-12-07-export-row-grants-for-a-named-object/specs/authorization-rbac/spec.md
+	 * @spec openspec/specs/authorization-rbac/spec.md
 	 *
 	 * @return void
 	 */

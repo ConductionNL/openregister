@@ -41,44 +41,53 @@ use OCA\OpenRegister\Service\ObjectService;
 use OCA\OpenRegister\Service\Relation\ObjectRelationService;
 use OCA\OpenRegister\Service\Relation\ObjectTreeService;
 use OCA\OpenRegister\Service\Relation\RelationGraphService;
+use OCA\OpenRegister\Controller\ObjectRelationGraphController;
 use OCA\OpenRegister\Tests\Unit\Controller\Support\ObjectRelationsControllerFactory;
 use OCP\AppFramework\Http\JSONResponse;
 use OCP\IRequest;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectSaveOptions;
 
-/**
- * @covers \OCA\OpenRegister\Controller\ObjectRelationsController
- * @uses \OCA\OpenRegister\Controller\Support\ObjectLinkRoute
- * @uses \OCA\OpenRegister\Controller\Support\ObjectRelationsControllerServices
- * @uses \OCA\OpenRegister\Controller\Support\ObjectRelationsGraph
- * @uses \OCA\OpenRegister\Controller\Support\ObjectRelationsGuards
- * @uses \OCA\OpenRegister\Controller\Support\ObjectRelationsMappers
- * @uses \OCA\OpenRegister\Controller\Support\ObjectRelationsPurposeScope
- * @uses \OCA\OpenRegister\Controller\Support\ObjectRelationsRequest
- * @uses \OCA\OpenRegister\Controller\Support\ProseReference
- * @uses \OCA\OpenRegister\Db\ObjectEntity
- * @uses \OCA\OpenRegister\Db\ObjectRelation
- * @uses \OCA\OpenRegister\Db\Register
- * @uses \OCA\OpenRegister\Db\Schema
- * @uses \OCA\OpenRegister\Kernel\Contracts\ObjectRef
- * @uses \OCA\OpenRegister\Service\Relation\ProseMention
- * @uses \OCA\OpenRegister\Service\Relation\RelationEndpoint
- * @uses \OCA\OpenRegister\Controller\Support\ObjectDerivation
- * @uses \OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindTarget
- * @uses \OCA\OpenRegister\Kernel\Contracts\Value\ObjectSaveOptions
- * @uses \OCA\OpenRegister\Kernel\Contracts\Value\SaveActor
- * @uses \OCA\OpenRegister\Kernel\Contracts\Value\SavePolicy
- * @uses \OCA\OpenRegister\Service\Relation\GraphExportOptions
- * @uses \OCA\OpenRegister\Service\Relation\ParentInheritance
- * @uses \OCA\OpenRegister\Contract\ObjectFindTarget
- * @uses \OCA\OpenRegister\Contract\ObjectSaveOptions
- * @uses \OCA\OpenRegister\Contract\SaveActor
- * @uses \OCA\OpenRegister\Contract\SavePolicy
- * @uses \OCA\OpenRegister\Service\Object\PermissionAsk
- */
+#[CoversClass(\OCA\OpenRegister\Controller\ObjectRelationsController::class)]
+#[CoversClass(\OCA\OpenRegister\Controller\ObjectRelationGraphController::class)]
+#[UsesClass(\OCA\OpenRegister\Controller\Support\ObjectLinkRoute::class)]
+#[UsesClass(\OCA\OpenRegister\Controller\Support\ObjectRelationsControllerServices::class)]
+#[UsesClass(\OCA\OpenRegister\Controller\Support\ObjectRelationGraphServices::class)]
+#[UsesClass(\OCA\OpenRegister\Controller\Support\ObjectRelationsGraph::class)]
+#[UsesClass(\OCA\OpenRegister\Controller\Support\ObjectRelationsGuards::class)]
+#[UsesClass(\OCA\OpenRegister\Controller\Support\ObjectRelationsPurposeScope::class)]
+#[UsesClass(\OCA\OpenRegister\Controller\Support\ObjectRelationsRequest::class)]
+#[UsesClass(\OCA\OpenRegister\Controller\Support\ProseReference::class)]
+#[UsesClass(\OCA\OpenRegister\Db\ObjectEntity::class)]
+#[UsesClass(\OCA\OpenRegister\Db\ObjectRelation::class)]
+#[UsesClass(\OCA\OpenRegister\Db\Register::class)]
+#[UsesClass(\OCA\OpenRegister\Db\Schema::class)]
+#[UsesClass(\OCA\OpenRegister\Kernel\Contracts\ObjectRef::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Relation\ProseMention::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Relation\RelationEndpoint::class)]
+#[UsesClass(\OCA\OpenRegister\Controller\Support\ObjectDerivation::class)]
+#[UsesClass(\OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindTarget::class)]
+#[UsesClass(\OCA\OpenRegister\Kernel\Contracts\Value\ObjectSaveOptions::class)]
+#[UsesClass(\OCA\OpenRegister\Kernel\Contracts\Value\SaveActor::class)]
+#[UsesClass(\OCA\OpenRegister\Kernel\Contracts\Value\SavePolicy::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Relation\GraphExportOptions::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Relation\ParentInheritance::class)]
+#[UsesClass(\OCA\OpenRegister\Contract\ObjectFindTarget::class)]
+#[UsesClass(\OCA\OpenRegister\Contract\ObjectSaveOptions::class)]
+#[UsesClass(\OCA\OpenRegister\Contract\SaveActor::class)]
+#[UsesClass(\OCA\OpenRegister\Contract\SavePolicy::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Object\PermissionAsk::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Controller\Support\ObjectRelationsDeriver::class)]
 class ObjectRelationsControllerRouteAddressTest extends TestCase {
+	/**
+	 * The graph, affected, tree and export routes, built from the same arguments as the last controller().
+	 *
+	 * @var ObjectRelationGraphController
+	 */
+	private ObjectRelationGraphController $graphRoutes;
 
 	/**
 	 * The row store double.
@@ -154,18 +163,21 @@ class ObjectRelationsControllerRouteAddressTest extends TestCase {
 		$this->graphs = $this->createMock(RelationGraphService::class);
 		$this->objects = $this->createMock(ObjectService::class);
 
-		return ObjectRelationsControllerFactory::create(
-			appName: 'openregister',
-			request: $request,
-			relations: $this->relations,
-			graphs: $this->graphs,
-			objectService: $this->objects,
-			exportGate: $this->createMock(ExportGate::class),
-			access: $access,
-			trees: $this->createMock(ObjectTreeService::class),
-			purposeGuard: $this->createMock(PurposeGuard::class),
-			registerMapper: $registerMapper
-		);
+		$args = [
+			'appName' => 'openregister',
+			'request' => $request,
+			'relations' => $this->relations,
+			'graphs' => $this->graphs,
+			'objectService' => $this->objects,
+			'exportGate' => $this->createMock(ExportGate::class),
+			'access' => $access,
+			'trees' => $this->createMock(ObjectTreeService::class),
+			'purposeGuard' => $this->createMock(PurposeGuard::class),
+			'registerMapper' => $registerMapper,
+		];
+		$this->graphRoutes = ObjectRelationsControllerFactory::createGraph(...$args);
+
+		return ObjectRelationsControllerFactory::create(...$args);
 	}//end controller()
 
 	/**
@@ -221,15 +233,15 @@ class ObjectRelationsControllerRouteAddressTest extends TestCase {
 	 * @return void
 	 */
 	public function testTheGraphReadsItsRootAtTheRouteAddress(): void {
-		$refused = $this->controller(params: [], readable: ['r/s/a']);
+		$this->controller(params: [], readable: ['r/s/a']);
 		$this->graphs->expects($this->never())->method('graph');
-		$this->assertSame([404, ['error' => 'Object not found']], [$refused->graph('s', 'r', 'a')->getStatus(), $refused->graph('s', 'r', 'a')->getData()]);
+		$this->assertSame([404, ['error' => 'Object not found']], [$this->graphRoutes->graph('s', 'r', 'a')->getStatus(), $this->graphRoutes->graph('s', 'r', 'a')->getData()]);
 		$this->assertSame(['s/r/a', 's/r/a'], $this->reads);
 
 		$this->reads = [];
-		$allowed = $this->controller(params: [], readable: ['r/s/a']);
+		$this->controller(params: [], readable: ['r/s/a']);
 		$this->graphs->expects($this->once())->method('graph')->willReturn(['root' => 'a', 'nodes' => [], 'edges' => []]);
-		$this->assertSame(200, $allowed->graph('r', 's', 'a')->getStatus());
+		$this->assertSame(200, $this->graphRoutes->graph('r', 's', 'a')->getStatus());
 		$this->assertSame(['r/s/a'], $this->reads);
 	}//end testTheGraphReadsItsRootAtTheRouteAddress()
 
@@ -239,11 +251,11 @@ class ObjectRelationsControllerRouteAddressTest extends TestCase {
 	 * @return void
 	 */
 	public function testTheTreeAffectedAndExportReadTheirRootAtTheRouteAddress(): void {
-		$controller = $this->controller(params: [], readable: []);
+		$this->controller(params: [], readable: []);
 
-		$this->assertSame(404, $controller->tree('r', 's', 'a')->getStatus());
-		$this->assertSame(404, $controller->affected('r', 's', 'a')->getStatus());
-		$this->assertSame(404, $controller->exportGraph('r', 's', 'a')->getStatus());
+		$this->assertSame(404, $this->graphRoutes->tree('r', 's', 'a')->getStatus());
+		$this->assertSame(404, $this->graphRoutes->affected('r', 's', 'a')->getStatus());
+		$this->assertSame(404, $this->graphRoutes->exportGraph('r', 's', 'a')->getStatus());
 		$this->assertSame(['r/s/a', 'r/s/a', 'r/s/a'], $this->reads);
 	}//end testTheTreeAffectedAndExportReadTheirRootAtTheRouteAddress()
 

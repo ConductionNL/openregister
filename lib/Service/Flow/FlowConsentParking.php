@@ -60,8 +60,8 @@ use DateTimeImmutable;
 use OCA\OpenRegister\Db\FlowRun;
 use OCA\OpenRegister\Db\FlowRunMapperInterface;
 use OCA\OpenRegister\Service\Delegation\DelegationRequest;
+use OCA\OpenRegister\Kernel\Contracts\Core\DelegationVerdictInterface;
 use OCA\OpenRegister\Kernel\Contracts\Core\DelegationVerdictsInterface;
-use OCA\OpenRegister\Service\Delegation\DelegationVerdict;
 use Psr\Container\ContainerInterface;
 use Psr\Log\LoggerInterface;
 use Throwable;
@@ -220,11 +220,11 @@ class FlowConsentParking implements FlowConsentSweepInterface {
 			return 'waiting';
 		}
 
-		if ($verdict->permitted === true) {
+		if ($verdict->permitted() === true) {
 			return $this->release(run: $run);
 		}
 
-		if ($verdict->reason === DelegationVerdict::REASON_PENDING) {
+		if ($verdict->reason() === DelegationVerdictInterface::REASON_PENDING) {
 			return $this->expireIfOverdue(run: $run, wait: $wait);
 		}
 
@@ -286,9 +286,9 @@ class FlowConsentParking implements FlowConsentSweepInterface {
 	 * @param FlowRun           $run     The parked run.
 	 * @param DelegationRequest $request The question.
 	 *
-	 * @return DelegationVerdict|null The answer, or null to leave the run parked.
+	 * @return DelegationVerdictInterface|null The answer, or null to leave the run parked.
 	 */
-	private function readVerdict(FlowRun $run, DelegationRequest $request): ?DelegationVerdict {
+	private function readVerdict(FlowRun $run, DelegationRequest $request): ?DelegationVerdictInterface {
 		try {
 			return $this->delegation->verdictFor(request: $request);
 		} catch (Throwable $e) {
@@ -310,18 +310,18 @@ class FlowConsentParking implements FlowConsentSweepInterface {
 	/**
 	 * The failure message for a delegation that answered no.
 	 *
-	 * @param DelegationRequest $request The question asked.
-	 * @param DelegationVerdict $verdict The refusal.
+	 * @param DelegationRequest          $request The question asked.
+	 * @param DelegationVerdictInterface $verdict The refusal.
 	 *
 	 * @return string The message.
 	 */
-	private function refusal(DelegationRequest $request, DelegationVerdict $verdict): string {
+	private function refusal(DelegationRequest $request, DelegationVerdictInterface $verdict): string {
 		return sprintf(
 			'Refused: "%s" may not act as "%s" (%s). %s',
 			$request->principal,
 			$request->actingAs,
-			$verdict->reason,
-			$verdict->detail
+			$verdict->reason(),
+			$verdict->detail()
 		);
 	}//end refusal()
 

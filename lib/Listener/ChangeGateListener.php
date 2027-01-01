@@ -522,7 +522,7 @@ class ChangeGateListener implements IEventListener {
 	 *
 	 * @return array<string, mixed>|false|null The template, false when uncompilable, null without a sequence store.
 	 *
-	 * @spec openspec/changes/records-change-held-for-approval/tasks.md#3.1
+	 * @spec openspec/specs/approval-workflow/spec.md
 	 */
 	private function chainTemplate(ObjectEntity $object, string $chainKey): array|false|null {
 		if ($this->sequences === null) {
@@ -550,26 +550,37 @@ class ChangeGateListener implements IEventListener {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/records-change-held-for-approval/tasks.md#3.1
+	 * @spec openspec/specs/approval-workflow/spec.md
 	 */
 	private function startDecision(array $pending, string $submitter): void {
 		if ($this->sequences === null) {
 			return;
 		}
 
-		$requester = null;
-		if ($submitter !== '') {
-			$requester = $submitter;
-		}
-
-		$base    = $pending['base'];
-		$service = $this->sequences->sequenceService;
+		$requester = $this->requesterOf(submitter: $submitter);
+		$base      = $pending['base'];
+		$service   = $this->sequences->sequenceService;
 		$service->provision(
 			chain: $service->chain(template: $pending['template']),
 			anchor: $service->anchorOf(objectUuid: (string)$base->getUuid(), requesterId: $requester)
 				->inRegister(registerId: self::registerIdOf(object: $base))
 		);
 	}//end startDecision()
+
+	/**
+	 * The requester of a decision: the submitter, or null when nobody submitted it.
+	 *
+	 * @param string $submitter The submitting user id, or an empty string.
+	 *
+	 * @return string|null The requester.
+	 */
+	private function requesterOf(string $submitter): ?string {
+		if ($submitter === '') {
+			return null;
+		}
+
+		return $submitter;
+	}//end requesterOf()
 
 	/**
 	 * The numeric register id of a record, or null when its register is not a number.

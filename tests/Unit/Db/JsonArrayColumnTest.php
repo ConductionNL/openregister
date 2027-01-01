@@ -23,11 +23,10 @@ declare(strict_types=1);
 namespace OCA\OpenRegister\Tests\Unit\Db;
 
 use OCA\OpenRegister\Db\JsonArrayColumn;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 
-/**
- * @covers \OCA\OpenRegister\Db\JsonArrayColumn
- */
+#[CoversClass(\OCA\OpenRegister\Db\JsonArrayColumn::class)]
 class JsonArrayColumnTest extends TestCase {
 
 	public function testDecodedReturnsAJsonArrayOrObject(): void {

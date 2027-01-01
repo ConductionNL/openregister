@@ -284,7 +284,8 @@ final class FederatedShareReach {
 			return false;
 		}
 
-		return (FederatedShareScope::uuidFromUri(uri: $granted) === $id);
+		$segments = explode('/', rtrim($granted, '/'));
+		return ((string)end($segments) === $id);
 	}//end scopeCoversObject()
 
 	/**

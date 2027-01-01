@@ -720,6 +720,59 @@ A template MAY declare `parameters` (`name`, `type` of string, integer, number, 
 - WHEN the schedule stores parameter values
 - THEN each run uses them
 
+### Requirement: Calculated metrics MUST combine aggregations per group and annualise
+A `metric` section MAY name `groupBy`; its expression is then evaluated per value of that field, with every aggregation in it grouped on that field and run once. A group an aggregation has no row for counts as 0, and a division by zero is empty for that group. `ANNUALISE(expr [, period])` multiplies its expression by 12 for `'month'` (the default), 4 for `'quarter'` and 52 for `'week'`. The result rounds to the section's `decimals`. No part of an expression is evaluated as code. A grouped metric returns its figures as the section's ordinary `groups` rows (`key`, `value`), so every writer (csv, xlsx, ods, html, pdf) renders it the way it renders any grouped section, with no writer change.
+
+#### Scenario: Ratio between groups
+- GIVEN counts of won and of all leads
+- WHEN a computed metric `COUNT(status='won') / COUNT(*) * 100` is configured with `groupBy: owner`
+- THEN the ratio appears per group with the configured precision, and a division by zero shows as empty
+- @e2e exclude a report computation, no screen of its own; asserted by phpunit:OCA\OpenRegister\Tests\Unit\Search\Service\Reporting\ReportComputedMetricsTest::testARatioBetweenGroupsAppearsPerGroupAndADivisionByZeroIsEmpty
+
+#### Scenario: Amount times rate
+- GIVEN a sum of hours and a rate field
+- WHEN a computed metric `SUM(hours) * AVG(rate)` with `decimals: 2` multiplies them
+- THEN the result is correct to the cent
+- @e2e exclude a report computation, no screen of its own; asserted by phpunit:OCA\OpenRegister\Tests\Unit\Search\Service\Reporting\ReportComputedMetricsTest::testAnAmountTimesARateIsCorrectToTheCent
+
+#### Scenario: Annualise
+- GIVEN a monthly recurring amount
+- WHEN the annualise function is applied
+- THEN the value is twelve times the monthly figure
+- @e2e exclude a report computation, no screen of its own; asserted by phpunit:OCA\OpenRegister\Tests\Unit\Search\Service\Reporting\ReportComputedMetricsTest::testAnnualiseIsTwelveTimesTheMonthlyFigure
+
+### Requirement: An objects section can count across the whole instance
+
+A report section of source `objects` MAY declare `scope: instance`, on the section or on the template's `dataSource`, instead of a register and a schema. The engine SHALL then run the section's count on every register and schema of the instance with the reader's rights, leave out every pair the reader may not read, and add up the counts, per group key for a grouped section. Filters and the period SHALL apply to every pair exactly as they do on a register-and-schema section. An instance-wide section SHALL only count; any other metric, a series, a status history, `currentValue` and the per-object metrics SHALL be refused. A section of source `objects` with neither a register and a schema nor `scope: instance` SHALL be refused with the existing message when it is read for a report.
+
+#### Scenario: An instance-wide section counts every object the reader may read
+
+- **GIVEN** objects in two registers and three schemas, some of which the reader may not read
+- **WHEN** a template section of source `objects` declares `scope: instance` instead of a register and a schema
+- **THEN** its count is the number of objects across all of them that the reader may read
+- @e2e exclude behaviour with no screen of its own, asserted by the unit test; asserted by phpunit:OCA\OpenRegister\Tests\Unit\Search\Service\Reporting\ReportInstanceObjectsTest::testAnInstanceWideTotalCountsEveryObjectTheReaderMayRead
+
+#### Scenario: Filters and periods work as on a scoped section
+
+- **GIVEN** an instance-wide section with a filter on a metadata field (`owner` empty, `organisation` empty, `expires` before the period end, deleted)
+- **WHEN** the template renders
+- **THEN** the count honours the filter and the period exactly as a register-and-schema section does
+- @e2e exclude behaviour with no screen of its own, asserted by the unit test; asserted by phpunit:OCA\OpenRegister\Tests\Unit\Search\Service\Reporting\ReportInstanceObjectsTest::testFiltersAndThePeriodReachEveryPairAsOnAScopedSection
+
+#### Scenario: A grouped instance-wide section adds up each group
+
+- **GIVEN** an instance-wide section grouped by a field
+- **WHEN** two schemas each answer a count for the same group key
+- **THEN** the section carries that key once, with the two counts added up
+- @e2e exclude behaviour with no screen of its own, asserted by the unit test; asserted by phpunit:OCA\OpenRegister\Tests\Unit\Search\Service\Reporting\ReportInstanceObjectsTest::testAGroupedSectionAddsUpEachKeyAcrossThePairs
+
+#### Scenario: A section without a scope is still refused
+
+- **GIVEN** a section of source `objects` with neither a register and schema nor `scope: instance`
+- **WHEN** the section is read for a report
+- **THEN** it is refused with the existing message
+- @e2e exclude behaviour with no screen of its own, asserted by the unit test; asserted by phpunit:OCA\OpenRegister\Tests\Unit\Search\Service\Reporting\ReportSectionSourceTest::testASectionWithoutAScopeIsStillRefused
+
 ## Implementation
 - **Aggregation API**: `AggregationRunner::run` ([`lib/Service/Aggregation/AggregationRunner.php`](../../../lib/Service/Aggregation/AggregationRunner.php)) supports `count / sum / avg / min / max / count_distinct + groupBy`, declared via the `x-openregister-aggregations` schema annotation. HTTP entry point: `GET /api/objects/aggregations/{register}/{schema}/{name}`. Per-aggregation TTL caching via [`AggregationCache`](../../../lib/Service/Aggregation/AggregationCache.php); eviction on object writes via `AggregationCacheInvalidationListener`.
 - **Cross-register reporting**: GraphQL API ([`lib/Service/GraphQL/`](../../../lib/Service/GraphQL/)) auto-generates a schema spanning every register, supports cross-register queries with filter operators (`gte`, `lte`, `eq`, `in`), pagination, RBAC, and multi-tenancy.

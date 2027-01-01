@@ -28,14 +28,14 @@ use OCP\DB\QueryBuilder\IExpressionBuilder;
 use OCP\DB\QueryBuilder\IQueryBuilder;
 use OCP\DB\QueryBuilder\IQueryFunction;
 use OCP\IDBConnection;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 
 /**
  * Golden statistics query and totals of WebhookLogMapper.
- *
- * @covers \OCA\OpenRegister\Db\WebhookLogMapper
  */
+#[CoversClass(\OCA\OpenRegister\Db\WebhookLogMapper::class)]
 final class WebhookLogMapperStatisticsGoldenTest extends TestCase {
 
 	/**

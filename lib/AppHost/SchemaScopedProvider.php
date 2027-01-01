@@ -31,7 +31,7 @@ use OCA\OpenRegister\Service\Schemas\SchemaRefInRegister;
  * The using class declares `getRegisterSlug()`, `getSchemaSlug()`, its `registerMapper`,
  * `schemaMapper` and `logger`, and `LOG_NAME`, the name its debug lines carry.
  *
- * @spec openspec/changes/schema-scoped-smart-picker/design.md#d3
+ * @spec openspec/specs/schema-scoped-reference-providers/spec.md
  */
 trait SchemaScopedProvider {
 
@@ -66,7 +66,7 @@ trait SchemaScopedProvider {
 	 *
 	 * @return bool True when the schema's `smartPickerEnabled` flag is set
 	 *
-	 * @spec openspec/changes/schema-scoped-smart-picker/design.md#d2a
+	 * @spec openspec/specs/schema-scoped-reference-providers/spec.md
 	 */
 	protected function isSmartPickerEnabled(): bool {
 		$schemaId = $this->resolveSchemaId();
@@ -113,7 +113,7 @@ trait SchemaScopedProvider {
 	 * @return int|false The resolved register ID, or `false` when the slug
 	 *                    could not be resolved
 	 *
-	 * @spec openspec/changes/schema-scoped-smart-picker/design.md#d3
+	 * @spec openspec/specs/schema-scoped-reference-providers/spec.md
 	 */
 	private function resolveRegisterId(): int|false {
 		if ($this->registerId === null) {
@@ -157,7 +157,7 @@ trait SchemaScopedProvider {
 	 * @return int|false The resolved schema ID, or `false` when the slug
 	 *                    could not be resolved
 	 *
-	 * @spec openspec/changes/schema-scoped-smart-picker/design.md#d3
+	 * @spec openspec/specs/schema-scoped-reference-providers/spec.md
 	 */
 	private function resolveSchemaId(): int|false {
 		if ($this->schemaId === null) {

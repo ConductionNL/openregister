@@ -31,15 +31,19 @@ use OCA\OpenRegister\Exception\ProviderUnavailableException;
 use OCA\OpenRegister\Service\Integration\IdempotencyConflictException;
 use OCA\OpenRegister\Service\Integration\IntegrationCatalogueInterface;
 use OCA\OpenRegister\Service\Integration\IntegrationProvider;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 
 /**
  * A provider call for the object integrations controller, and the answer to each outcome.
- *
- * @covers \OCA\OpenRegister\Controller\Support\IntegrationDispatch
  */
+#[CoversClass(\OCA\OpenRegister\Controller\Support\IntegrationDispatch::class)]
+#[UsesClass(\OCA\OpenRegister\Exception\NotImplementedException::class)]
+#[UsesClass(\OCA\OpenRegister\Exception\ProviderUnavailableException::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Integration\IdempotencyConflictException::class)]
 class IntegrationDispatchTest extends TestCase {
 
 	/**

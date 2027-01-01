@@ -67,7 +67,7 @@ used by `leaf-screenshots.spec.ts`), opens the Integrations tab, walks
 every advertised provider's inner sub-tab, and asserts each one mounts a
 non-empty component.
 
-### Requirements (why this isn't a CI job)
+### Requirements, and the CI job
 
 - A running NC + OpenRegister with the integration registry wired
   (`Application.php` `registerBuiltinIntegrationProviders` +
@@ -81,3 +81,13 @@ non-empty component.
 The spec **self-skips** when the registry isn't wired or no object is
 reachable, so a casual `npx playwright test` on a half-set-up box never
 hard-fails.
+
+In CI the `Integration mount check` workflow
+(`.github/workflows/integration-mount.yml`) installs a live Nextcloud with
+OpenRegister and the backing apps, then runs the same command with
+`INTEGRATION_MOUNT_STRICT=1`. In that mode the spec seeds the object it opens
+(and removes it afterwards) and **fails instead of skipping** when the registry
+advertises no providers; a tab that mounts nothing fails the job and the
+message names that leaf. The job runs on pull requests that touch the
+integration registry or the object page, nightly, and on demand. It is not yet
+blocking (`continue-on-error`) until it has been green on `main`.

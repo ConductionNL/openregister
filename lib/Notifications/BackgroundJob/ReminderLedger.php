@@ -21,8 +21,10 @@ declare(strict_types=1);
 namespace OCA\OpenRegister\Notifications\BackgroundJob;
 
 use OCA\OpenRegister\Db\ObjectEntity;
+use OCA\OpenRegister\Notifications\Db\DedupeSighting;
 use OCA\OpenRegister\Notifications\Db\NotificationDedupeKey;
 use OCA\OpenRegister\Notifications\Db\ReminderProgress;
+use OCA\OpenRegister\Notifications\Db\ReminderSighting;
 
 /**
  * Reads and writes a reminder's progress on its dedupe row, and sends the reminder.
@@ -100,12 +102,8 @@ final readonly class ReminderLedger {
 	private function record(ReminderHit $hit, ReminderWrite $write): void {
 		$key = $this->keyFor(fire: $hit->fire, object: $hit->object);
 		try {
-			$this->delivery->dedupeMapper->recordReminder(
-				key: $key,
-				progress: $write->progress,
-				now: $hit->fire->seenAt,
-				dispatched: $write->dispatched
-			);
+			$seen = new DedupeSighting(fingerprint: $write->progress->fingerprint, now: $hit->fire->seenAt, dispatched: $write->dispatched);
+			$this->delivery->dedupeMapper->recordReminder(key: $key, sighting: new ReminderSighting(progress: $write->progress, seen: $seen));
 		} catch (\Throwable $e) {
 			$this->warn(rule: $hit->fire->name, message: sprintf('state not stored for object %s: %s', $key->objectUuid, $e->getMessage()));
 		}

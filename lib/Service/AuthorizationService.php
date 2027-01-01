@@ -56,7 +56,7 @@ use OCP\IUserSession;
  * @SuppressWarnings(PHPMD.CyclomaticComplexity)
  * @SuppressWarnings(PHPMD.NPathComplexity)
  *
- * @spec openspec/changes/authorization-service-public-hardened/specs/auth-system/spec.md
+ * @spec openspec/specs/auth-system/spec.md
  */
 class AuthorizationService implements ConsumerCredentialCheckInterface {
 
@@ -147,7 +147,7 @@ class AuthorizationService implements ConsumerCredentialCheckInterface {
 	 *
 	 * @return ResolvedConsumer|null The consumer, with its store's own row in `record`.
 	 *
-	 * @spec openspec/changes/authorization-service-public-hardened/specs/auth-system/spec.md
+	 * @spec openspec/specs/auth-system/spec.md
 	 */
 	public function getResolvedConsumer(): ?ResolvedConsumer {
 		return $this->resolvedConsumer;
@@ -301,7 +301,7 @@ class AuthorizationService implements ConsumerCredentialCheckInterface {
 	 *
 	 * @throws AuthenticationException If the token is missing iat, expired, not yet valid, issued in the future or replayed.
 	 *
-	 * @spec openspec/changes/authorization-service-public-hardened/specs/auth-system/spec.md
+	 * @spec openspec/specs/auth-system/spec.md
 	 */
 	public function validatePayload(array $payload): void {
 		(new JwtValidator(cacheFactory: $this->cacheFactory))->validateClaims(payload: $payload);
@@ -338,24 +338,12 @@ class AuthorizationService implements ConsumerCredentialCheckInterface {
 	 *
 	 * @throws AuthenticationException If the token is invalid.
 	 *
-	 * @spec openspec/changes/authorization-service-public-hardened/specs/auth-system/spec.md
+	 * @spec openspec/specs/auth-system/spec.md
 	 */
 	#[\Override]
 	public function authorizeJwt(string $authorization, ConsumerSource|null $consumers=null): void {
 		$this->resolvedConsumer = null;
-		$token = substr(string: $authorization, offset: strlen(string: 'Bearer '));
-
-		$validator = new JwtValidator(cacheFactory: $this->cacheFactory);
-		[$header, $payload] = $validator->decode(token: $token);
-
-		$issuer = $this->findIssuer(issuer: (string)$payload['iss'], consumers: $this->sourceFor(consumers: $consumers));
-		$authConf = $issuer->configuration;
-
-		// The algorithm comes from the issuer's stored configuration, never
-		// from the token header (algorithm confusion); RS/PS are verified
-		// against the RSA public key and never fall through to HMAC.
-		$validator->verifyPinned(jwt: new Consumer\DecodedJwt(token: $token, header: $header), configuration: $authConf);
-		$validator->validateClaims(payload: $payload);
+		[$issuer, $payload] = $this->verifiedJwtIssuer(authorization: $authorization, consumers: $consumers);
 
 		// 🔴 THIS LINE IS THE ROW. Making the Consumer act AS its Nextcloud
 		// user is what gives a supplier the handler's whole desk: the token
@@ -378,18 +366,58 @@ class AuthorizationService implements ConsumerCredentialCheckInterface {
 		$this->resolvedConsumer = $issuer;
 		$this->actAs(user: $issuerUser);
 
-		// The JWT's own id when it carries one, so a single credential can be
-		// revoked by name. The token itself is never passed on: the audit trail
-		// is shipped off the instance and retained for years, and a credential
-		// in it is a breach waiting for somebody to grep for it.
-		$jti = null;
-		if (isset($payload['jti']) === true && is_string($payload['jti']) === true && $payload['jti'] !== '') {
-			$jti = $payload['jti'];
-		}
-
-		$this->claimConsumerToken(consumer: $issuer, credential: ['mechanism' => 'jwt', 'reference' => ($jti ?? $issuer->uuid)]);
+		$reference = $this->jwtReference(payload: $payload, issuer: $issuer);
+		$this->claimConsumerToken(consumer: $issuer, credential: ['mechanism' => 'jwt', 'reference' => $reference]);
 
 	}//end authorizeJwt()
+
+	/**
+	 * Decode a bearer JWT, find its issuer and verify the token against that issuer.
+	 *
+	 * @param string              $authorization The Authorization header value, `Bearer <token>`.
+	 * @param ConsumerSource|null $consumers     Where the issuers are read from, or null for the default source.
+	 *
+	 * @return array{0: ResolvedConsumer, 1: array<string, mixed>} The issuer and the verified payload.
+	 *
+	 * @throws AuthenticationException When the token, its signature or its claims are not valid.
+	 */
+	private function verifiedJwtIssuer(string $authorization, ConsumerSource|null $consumers): array {
+		$token = substr(string: $authorization, offset: strlen(string: 'Bearer '));
+
+		$validator = new JwtValidator(cacheFactory: $this->cacheFactory);
+		[$header, $payload] = $validator->decode(token: $token);
+
+		$issuer = $this->findIssuer(issuer: (string)$payload['iss'], consumers: $this->sourceFor(consumers: $consumers));
+
+		// The algorithm comes from the issuer's stored configuration, never
+		// from the token header (algorithm confusion); RS/PS are verified
+		// against the RSA public key and never fall through to HMAC.
+		$validator->verifyPinned(jwt: new Consumer\DecodedJwt(token: $token, header: $header), configuration: $issuer->configuration);
+		$validator->validateClaims(payload: $payload);
+
+		return [$issuer, $payload];
+	}//end verifiedJwtIssuer()
+
+	/**
+	 * The reference a JWT use is recorded under: its own `jti`, else the issuer's uuid.
+	 *
+	 * The JWT's own id lets a single credential be revoked by name. The token
+	 * itself is never passed on: the audit trail is shipped off the instance and
+	 * retained for years, and a credential in it is a breach waiting for somebody
+	 * to grep for it.
+	 *
+	 * @param array<string, mixed> $payload The verified JWT payload.
+	 * @param ResolvedConsumer     $issuer  The consumer that issued the token.
+	 *
+	 * @return string|null The reference.
+	 */
+	private function jwtReference(array $payload, ResolvedConsumer $issuer): string|null {
+		if (isset($payload['jti']) === true && is_string($payload['jti']) === true && $payload['jti'] !== '') {
+			return $payload['jti'];
+		}
+
+		return $issuer->uuid;
+	}//end jwtReference()
 
 	/**
 	 * Authorize user based on HTTP Basic Auth.
@@ -402,7 +430,7 @@ class AuthorizationService implements ConsumerCredentialCheckInterface {
 	 *
 	 * @throws AuthenticationException If credentials are invalid or the user is outside the allow-list.
 	 *
-	 * @spec openspec/changes/authorization-service-public-hardened/specs/auth-system/spec.md
+	 * @spec openspec/specs/auth-system/spec.md
 	 *
 	 * @orphan-auth exclude cross-app entry point; caller is integriq's endpoint runtime (gate 23 gap 2)
 	 */
@@ -464,7 +492,7 @@ class AuthorizationService implements ConsumerCredentialCheckInterface {
 	 *
 	 * @throws AuthenticationException If the token is invalid, the request carried no Bearer header, or the user is outside the allow-list.
 	 *
-	 * @spec openspec/changes/authorization-service-public-hardened/specs/auth-system/spec.md
+	 * @spec openspec/specs/auth-system/spec.md
 	 *
 	 * @orphan-auth exclude cross-app entry point; caller is integriq's endpoint runtime (gate 23 gap 2)
 	 */
@@ -532,12 +560,27 @@ class AuthorizationService implements ConsumerCredentialCheckInterface {
 	 *
 	 * @throws AuthenticationException Without a signed-in user, without a passing CSRF check, or outside the allow-list.
 	 *
-	 * @spec openspec/changes/authorization-service-public-hardened/specs/auth-system/spec.md
+	 * @spec openspec/specs/auth-system/spec.md
 	 *
 	 * @orphan-auth exclude cross-app entry point; caller is integriq's endpoint runtime (gate 23 gap 2)
 	 */
 	public function authorizeNcSession(array $users = [], array $groups = []): void {
 		$this->resolvedConsumer = null;
+		$user = $this->sessionUser();
+		$this->assertSameOriginRequest();
+
+		$audience = new Consumer\EndpointAudience(users: $users, groups: $groups);
+		(new EndpointAllowList(groupManager: $this->groupManager))->assertAdmits(user: $user, audience: $audience);
+	}//end authorizeNcSession()
+
+	/**
+	 * The signed-in Nextcloud user of this session.
+	 *
+	 * @return IUser The user.
+	 *
+	 * @throws AuthenticationException Without a signed-in user.
+	 */
+	private function sessionUser(): IUser {
 		$user = $this->userSession->getUser();
 		if ($this->userSession->isLoggedIn() === false || $user === null) {
 			throw new AuthenticationException(
@@ -546,17 +589,24 @@ class AuthorizationService implements ConsumerCredentialCheckInterface {
 			);
 		}
 
+		return $user;
+	}//end sessionUser()
+
+	/**
+	 * Refuse a request that does not pass the CSRF check.
+	 *
+	 * @return void
+	 *
+	 * @throws AuthenticationException Without a passing CSRF check.
+	 */
+	private function assertSameOriginRequest(): void {
 		if ($this->request?->passesCSRFCheck() !== true) {
 			throw new AuthenticationException(
 				message: 'Not authorized',
 				details: ['reason' => 'A same-origin request with a valid CSRF request token is required for session authentication.']
 			);
 		}
-
-		$audience = new Consumer\EndpointAudience(users: $users, groups: $groups);
-		(new EndpointAllowList(groupManager: $this->groupManager))->assertAdmits(user: $user, audience: $audience);
-
-	}//end authorizeNcSession()
+	}//end assertSameOriginRequest()
 
 	/**
 	 * Add CORS headers to controller result.
@@ -590,7 +640,7 @@ class AuthorizationService implements ConsumerCredentialCheckInterface {
 	 *
 	 * @throws AuthenticationException If the API key is invalid.
 	 *
-	 * @spec openspec/changes/authorization-service-public-hardened/specs/auth-system/spec.md
+	 * @spec openspec/specs/auth-system/spec.md
 	 *
 	 * @orphan-auth exclude cross-app entry point; caller is integriq's endpoint runtime (gate 23 gap 2)
 	 */

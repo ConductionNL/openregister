@@ -1,4 +1,4 @@
-/**
+/*!
  * Golden record of the application detail view: its header, details and the
  * configuration, register and schema cards, with and without linked items.
  *
@@ -6,6 +6,7 @@
  * @license EUPL-1.2
  * @copyright 2026 Conduction B.V.
  */
+
 import { mount } from '@vue/test-utils'
 const { normalise, stubModule } = require('../__mocks__/goldenDom.js')
 

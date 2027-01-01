@@ -130,13 +130,71 @@ class TransferExecutionJobTest extends TestCase {
 			['uuid' => 't1', 'status' => TransferListService::STATUS_COMPLETED]
 		);
 
-		$this->recordService->expects($this->once())->method('saveTransferList');
+		$this->recordService->expects($this->exactly(2))->method('saveTransferList');
 		$this->jobList->expects($this->never())->method('scheduleAfter');
 		$this->listService->expects($this->never())->method('notifyArchivists');
 
 		$this->runJob(['transferListId' => 't1', 'attempt' => 1]);
 
 	}//end testCompletedAttemptDoesNotReenqueue()
+
+	/**
+	 * A first attempt that succeeds saves in_progress before the transport and completed afterwards.
+	 *
+	 * @return void
+	 */
+	public function testFirstAttemptSavesInProgressBeforeTheTransportAndCompletedAfter(): void {
+		$events = [];
+		$this->recordService->method('loadTransferList')->willReturn(
+			['uuid' => 't1', 'status' => TransferListService::STATUS_APPROVED, 'objectReferences' => []]
+		);
+		$this->recordService->method('saveTransferList')->willReturnCallback(
+			function (array $list) use (&$events): array {
+				$events[] = 'save:' . $list['status'];
+				return $list;
+			}
+		);
+		$this->transferService->method('executeAttempt')->willReturnCallback(
+			function () use (&$events): array {
+				$events[] = 'transport';
+				return ['uuid' => 't1', 'status' => TransferListService::STATUS_COMPLETED];
+			}
+		);
+
+		$this->runJob(['transferListId' => 't1', 'attempt' => 1]);
+
+		$this->assertSame(['save:in_progress', 'transport', 'save:completed'], $events);
+
+	}//end testFirstAttemptSavesInProgressBeforeTheTransportAndCompletedAfter()
+
+	/**
+	 * A retry of a list that is already in progress is not written a second time before the transport.
+	 *
+	 * @return void
+	 */
+	public function testARetryOfAnInProgressListIsNotSavedAgainBeforeTheTransport(): void {
+		$events = [];
+		$this->recordService->method('loadTransferList')->willReturn(
+			['uuid' => 't1', 'status' => TransferListService::STATUS_IN_PROGRESS, 'objectReferences' => []]
+		);
+		$this->recordService->method('saveTransferList')->willReturnCallback(
+			function (array $list) use (&$events): array {
+				$events[] = 'save:' . $list['status'];
+				return $list;
+			}
+		);
+		$this->transferService->method('executeAttempt')->willReturnCallback(
+			function () use (&$events): array {
+				$events[] = 'transport';
+				return ['uuid' => 't1', 'status' => TransferListService::STATUS_COMPLETED];
+			}
+		);
+
+		$this->runJob(['transferListId' => 't1', 'attempt' => 2]);
+
+		$this->assertSame(['transport', 'save:completed'], $events);
+
+	}//end testARetryOfAnInProgressListIsNotSavedAgainBeforeTheTransport()
 
 	/**
 	 * A non-terminal failure below the cap re-enqueues the next attempt.

@@ -20,6 +20,7 @@ namespace OCA\OpenRegister\Tests\Unit\Service\Configuration;
 use OCA\OpenRegister\Db\Configuration;
 use OCA\OpenRegister\Service\Configuration\ConfigurationJsonImport;
 use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 
 /**
@@ -28,6 +29,7 @@ use PHPUnit\Framework\TestCase;
  * @spec openspec/specs/data-import-export/spec.md
  */
 #[CoversClass(ConfigurationJsonImport::class)]
+#[UsesClass(Configuration::class)]
 final class ConfigurationJsonImportTest extends TestCase {
 
 	/**

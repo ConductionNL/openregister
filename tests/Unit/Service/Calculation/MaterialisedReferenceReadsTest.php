@@ -24,13 +24,13 @@ namespace OCA\OpenRegister\Tests\Unit\Service\Calculation;
 
 use OCA\OpenRegister\Db\Schema;
 use OCA\OpenRegister\Service\Calculation\MaterialisedReferenceReads;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 
-/**
- * @covers \OCA\OpenRegister\Service\Calculation\MaterialisedReferenceReads
- * @uses   \OCA\OpenRegister\Db\Schema
- * @uses   \OCA\OpenRegister\Service\Calculation\PropertyCalculations
- */
+#[CoversClass(\OCA\OpenRegister\Service\Calculation\MaterialisedReferenceReads::class)]
+#[UsesClass(\OCA\OpenRegister\Db\Schema::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Calculation\PropertyCalculations::class)]
 class MaterialisedReferenceReadsTest extends TestCase {
 
 	/**

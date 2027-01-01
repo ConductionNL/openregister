@@ -22,6 +22,8 @@ declare(strict_types=1);
 
 namespace OCA\OpenRegister\Search\Service\Reporting;
 
+use OCA\OpenRegister\Search\Service\Aggregation\AggregationQuery;
+
 /**
  * Puts every row a section lists in its groups, 0 included, so a report
  * cannot suggest a listed key does not apply because nothing matched it;
@@ -96,6 +98,21 @@ final class ReportSectionRows {
 	public function shaped(array $groups, array $section): array {
 		return $this->ranked(groups: $this->withListedRows(groups: $groups, rows: ($section['rows'] ?? [])), section: $section);
 	}//end shaped()
+
+	/**
+	 * Counted groups as a report shows them: shaped as shaped() does, with the rest row summing
+	 * the counts whatever metric the section names.
+	 *
+	 * @param array<int, mixed>    $groups  The counted groups (`key`, `value`).
+	 * @param array<string, mixed> $section The section (`rows`, `orderBy`, `direction`, `limit`, `other`).
+	 *
+	 * @return array<int, array<string, mixed>>
+	 *
+	 * @spec openspec/specs/rapportage-bi-export/spec.md#requirement-the-system-must-support-configurable-report-templates
+	 */
+	public function countsShaped(array $groups, array $section): array {
+		return $this->shaped(groups: $groups, section: ['metric' => AggregationQuery::METRIC_COUNT] + $section);
+	}//end countsShaped()
 
 	/**
 	 * The groups ordered and cut after `limit` as the section asks, the rest in one row.

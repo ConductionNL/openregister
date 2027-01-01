@@ -835,6 +835,14 @@ A transition WITHOUT an `authorization` key SHALL behave exactly as before
 - **THEN** the update is rejected with code `lifecycle-transition-unauthorized`
 - **AND** the lifecycle field is not changed
 
+#### Scenario: The available actions leave out a move the caller may not make
+@e2e exclude a server-side rule (the available-actions list omits a move the caller's groups do not authorize) with no screen of its own; asserted by PHPUnit tests/Unit/Service/Lifecycle/TransitionEngineAuthorizationListingTest.php
+- **GIVEN** a transition declaring a non-empty `authorization` list
+- **AND** the caller satisfies none of its entries and is not `admin`
+- **WHEN** the caller asks for the object's available actions
+- **THEN** that transition is not in the list
+- **AND** a transition without an `authorization` key is still listed
+
 #### Scenario: Anonymous caller is denied
 @e2e exclude a server-side rule (an anonymous caller's transition is refused with lifecycle-transition-unauthorized) with no screen of its own; asserted by PHPUnit
 - **GIVEN** a transition declaring a non-empty `authorization` list

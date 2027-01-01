@@ -467,7 +467,7 @@ class FlowScheduleService implements FlowScheduleServiceInterface {
 				'flow' => $uuid,
 				'principal' => $refusal->getPrincipal(),
 				'actingAs' => $refusal->getActingAs(),
-				'reason' => $refusal->getVerdict()->reason,
+				'reason' => $refusal->getVerdict()->reason(),
 			]
 		);
 
