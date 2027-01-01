@@ -82,6 +82,15 @@ class StoredEntityObjectTest extends TestCase
         $this->assertTrue($this->noteService(versions: $versions)->auditEdit(object: $object, note: ['id' => 7, 'versionCount' => 2]));
     }//end testANoteEditIsAuditedOnTheStoredRow()
 
+    public function testANoteCreationIsAuditedOnTheStoredRow(): void
+    {
+        $object   = new ObjectEntity();
+        $versions = $this->createMock(NoteVersionService::class);
+        $versions->expects($this->once())->method('auditCreate')->with($object, ['id' => 7, 'message' => 'Hello'])->willReturn(true);
+
+        $this->assertTrue($this->noteService(versions: $versions)->auditCreate(object: $object, note: ['id' => 7, 'message' => 'Hello']));
+    }//end testANoteCreationIsAuditedOnTheStoredRow()
+
     public function testANoteEditOnAForeignObjectWritesNoAuditEntry(): void
     {
         $versions = $this->createMock(NoteVersionService::class);
