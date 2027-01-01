@@ -167,13 +167,7 @@ class OutboundUrlGuard {
 			throw new RuntimeException($this->label . ' is not parseable');
 		}
 
-		$scheme = strtolower($parsed['scheme'] ?? '');
-		if (in_array($scheme, ['http', 'https'], true) === false) {
-			throw new RuntimeException(
-				$this->label . ' must use http or https scheme; got "' . $scheme . '"'
-			);
-		}
-
+		$this->assertHttpScheme(scheme: strtolower($parsed['scheme'] ?? ''));
 		$host = strtolower($parsed['host'] ?? '');
 		if ($host === '') {
 			throw new RuntimeException($this->label . ' is missing a host');
@@ -181,6 +175,23 @@ class OutboundUrlGuard {
 
 		return $host;
 	}//end checkedHost()
+
+	/**
+	 * Refuse a scheme other than http or https.
+	 *
+	 * @param string $scheme The lower-cased URI scheme.
+	 *
+	 * @return void
+	 *
+	 * @throws RuntimeException When the scheme is neither http nor https.
+	 */
+	private function assertHttpScheme(string $scheme): void {
+		if (in_array($scheme, ['http', 'https'], true) === false) {
+			throw new RuntimeException(
+				$this->label . ' must use http or https scheme; got "' . $scheme . '"'
+			);
+		}
+	}//end assertHttpScheme()
 
 	/**
 	 * Every address of a host, once none of them is blocked.
