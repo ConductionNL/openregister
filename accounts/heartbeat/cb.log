@@ -2569,3 +2569,7 @@ pat-check cb as=clydebarcode-conduction expected=clydebarcode-conduction pat=pre
 - 2027-01-01T14:44:38Z cb-2 run-end 1m reason:other: budget stop, week at 99% (USAGE.md 14:07Z) stories:none
 2027-01-01T14:52:33Z cb-3 budget-stop n/a/99
 - 2027-01-01T14:52:33Z cb-3 run-end 1m reason:budget-stop week 99% stories:none
+2027-01-01T14:59:58Z cb-4 start pat-check cb as=clydebarcode-conduction expected=clydebarcode-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL config skill:yes reviewskill:yes
+2027-01-01T15:05:41Z cb-4 end ConductionNL/dossiq#10902 accepted reviewer fix (head 0abe3cca)
+- 2027-01-01T15:05:41Z cb-4 run-end 8m reason:budget-stop account week at 99% (USAGE.md 14:07Z, siblings stopped on it) stories:ConductionNL/dossiq#10902
+- 2027-01-01T15:07:49Z cb-5 start pat-check cb as=clydebarcode-conduction expected=clydebarcode-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL config skill:yes reviewskill:yes
