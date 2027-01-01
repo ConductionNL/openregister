@@ -94,6 +94,9 @@ use ZipArchive;
 #[UsesClass(\OCA\OpenRegister\AppInfo\ClassAliasMap::class)]
 #[UsesClass(\OCA\OpenRegister\Files\Service\File\Pdf\PdfResidualCheck::class)]
 #[UsesClass(\OCA\OpenRegister\Files\Service\File\Pdf\PdfStructureMeasure::class)]
+#[UsesClass(\OCA\OpenRegister\Files\Service\File\PdfInputProbe::class)]
+#[UsesClass(\OCA\OpenRegister\Files\Service\File\Pdf\PdfInfoField::class)]
+#[UsesClass(\OCA\OpenRegister\Files\Service\File\Pdf\PdfMetadataObjects::class)]
 class AnonymiseVerificationTest extends TestCase {
 
 	/**
