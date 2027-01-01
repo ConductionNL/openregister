@@ -2433,3 +2433,4 @@ pat-check rc as=Rubenclaude-conduction expected=Rubenclaude-conduction pat=prese
 2027-01-01T07:27:15Z rc-8 end ConductionNL/integriq#5873 NotificatiesAbonnementen converted to an endpoint index on feature/5873/declarative-pages-g3 (5bafc896), no PR yet: bump and component removal next
 - 2027-01-01T07:27:15Z rc-8 run-end 46m reason:other: 45 minutes used, story continued on its branch stories:ConductionNL/integriq#5873
 2027-01-01T07:42:16Z rc-3 start pat-check rc as=Rubenclaude-conduction expected=Rubenclaude-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL config skill:yes reviewskill:yes
+2027-01-01T07:47:43Z rc-3 run-end 12m reason:other: auto mode refused review post on openregister#23538 (unclaimed); shillinq#5474 approved stories:none
