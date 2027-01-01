@@ -1,6 +1,8 @@
 {
     "translations": {
         "Chat": "Chat",
+        "Transparency": "Transparantie",
+        "Widgets: {count}": "Aantal widgets: {count}",
         "Direct message": "Direct bericht",
         "Group": "Groep",
         "System": "Systeem",
