@@ -1017,6 +1017,409 @@ exports[`list page action menus golden deleted 2`] = `
 ]
 `;
 
+exports[`list page action menus golden organisations 1`] = `
+"<x-ncappcontent>
+<slot-default>
+<x-index>
+<x-bar>
+<x-ncactionbutton closeafterclick="">
+<slot-default> t:Add user to organisation</slot-default>
+<slot-icon>
+<x-accountplus size="20">
+</x-accountplus>
+</slot-icon>
+</x-ncactionbutton>
+</x-bar>
+<x-card>
+<div class="card">
+<div class="cardHeader">
+<h2>
+<x-officebuilding size="20">
+</x-officebuilding>
+</h2>
+<x-ncactions>
+<slot-default>
+<x-ncactionbutton closeafterclick="">
+<slot-default> t:Set as active</slot-default>
+<slot-icon>
+<x-check size="20">
+</x-check>
+</slot-icon>
+</x-ncactionbutton>
+<x-ncactionbutton closeafterclick="">
+<slot-default> t:Add user</slot-default>
+<slot-icon>
+<x-accountmultipleplus size="20">
+</x-accountmultipleplus>
+</slot-icon>
+</x-ncactionbutton>
+</slot-default>
+</x-ncactions>
+</div>
+<div class="organisationInfo">
+<div class="organisationStats">
+<div class="stat">
+<span class="statLabel">t:Members:</span>
+<span class="statValue">0</span>
+</div>
+<div class="stat">
+<span class="statLabel">t:Owner:</span>
+<span class="statValue">System</span>
+</div>
+</div>
+</div>
+</div>
+</x-card>
+<x-row>
+<x-ncactions>
+<slot-default>
+<x-ncactionbutton closeafterclick="">
+<slot-default> t:Set as active</slot-default>
+<slot-icon>
+<x-check size="20">
+</x-check>
+</slot-icon>
+</x-ncactionbutton>
+<x-ncactionbutton closeafterclick="">
+<slot-default> t:Add user</slot-default>
+<slot-icon>
+<x-accountmultipleplus size="20">
+</x-accountmultipleplus>
+</slot-icon>
+</x-ncactionbutton>
+</slot-default>
+</x-ncactions>
+</x-row>
+<x-card>
+<div class="card active-org-card">
+<div class="cardHeader">
+<h2>
+<x-officebuilding size="20">
+</x-officebuilding>
+<span class="activeBadge">t:Active</span>
+</h2>
+<x-ncactions>
+<slot-default>
+<x-ncactionbutton closeafterclick="">
+<slot-default> t:Add user</slot-default>
+<slot-icon>
+<x-accountmultipleplus size="20">
+</x-accountmultipleplus>
+</slot-icon>
+</x-ncactionbutton>
+</slot-default>
+</x-ncactions>
+</div>
+<div class="organisationInfo">
+<div class="organisationStats">
+<div class="stat">
+<span class="statLabel">t:Members:</span>
+<span class="statValue">0</span>
+</div>
+<div class="stat">
+<span class="statLabel">t:Owner:</span>
+<span class="statValue">system</span>
+</div>
+</div>
+</div>
+</div>
+</x-card>
+<x-row>
+<x-ncactions>
+<slot-default>
+<x-ncactionbutton closeafterclick="">
+<slot-default> t:Add user</slot-default>
+<slot-icon>
+<x-accountmultipleplus size="20">
+</x-accountmultipleplus>
+</slot-icon>
+</x-ncactionbutton>
+</slot-default>
+</x-ncactions>
+</x-row>
+<x-card>
+<div class="card">
+<div class="cardHeader">
+<h2>
+<x-officebuilding size="20">
+</x-officebuilding>
+</h2>
+<x-ncactions>
+<slot-default>
+<x-ncactionbutton closeafterclick="">
+<slot-default> t:Set as active</slot-default>
+<slot-icon>
+<x-check size="20">
+</x-check>
+</slot-icon>
+</x-ncactionbutton>
+<x-ncactionbutton closeafterclick="">
+<slot-default> Edit</slot-default>
+<slot-icon>
+<x-pencil size="20">
+</x-pencil>
+</slot-icon>
+</x-ncactionbutton>
+<x-ncactionbutton closeafterclick="">
+<slot-default> t:Go to organisation</slot-default>
+<slot-icon>
+<x-openinnew size="20">
+</x-openinnew>
+</slot-icon>
+</x-ncactionbutton>
+<x-ncactionbutton closeafterclick="">
+<slot-default> t:Add user</slot-default>
+<slot-icon>
+<x-accountmultipleplus size="20">
+</x-accountmultipleplus>
+</slot-icon>
+</x-ncactionbutton>
+<x-ncactionbutton closeafterclick="">
+<slot-default> Delete</slot-default>
+<slot-icon>
+<x-trashcanoutline size="20">
+</x-trashcanoutline>
+</slot-icon>
+</x-ncactionbutton>
+</slot-default>
+</x-ncactions>
+</div>
+<div class="organisationInfo">
+<div class="organisationStats">
+<div class="stat">
+<span class="statLabel">t:Members:</span>
+<span class="statValue">0</span>
+</div>
+<div class="stat">
+<span class="statLabel">t:Owner:</span>
+<span class="statValue">me</span>
+</div>
+</div>
+</div>
+</div>
+</x-card>
+<x-row>
+<x-ncactions>
+<slot-default>
+<x-ncactionbutton closeafterclick="">
+<slot-default> t:Set as active</slot-default>
+<slot-icon>
+<x-check size="20">
+</x-check>
+</slot-icon>
+</x-ncactionbutton>
+<x-ncactionbutton closeafterclick="">
+<slot-default> Edit</slot-default>
+<slot-icon>
+<x-pencil size="20">
+</x-pencil>
+</slot-icon>
+</x-ncactionbutton>
+<x-ncactionbutton closeafterclick="">
+<slot-default> t:Go to organisation</slot-default>
+<slot-icon>
+<x-openinnew size="20">
+</x-openinnew>
+</slot-icon>
+</x-ncactionbutton>
+<x-ncactionbutton closeafterclick="">
+<slot-default> t:Add user</slot-default>
+<slot-icon>
+<x-accountmultipleplus size="20">
+</x-accountmultipleplus>
+</slot-icon>
+</x-ncactionbutton>
+<x-ncactionbutton closeafterclick="">
+<slot-default> Delete</slot-default>
+<slot-icon>
+<x-trashcanoutline size="20">
+</x-trashcanoutline>
+</slot-icon>
+</x-ncactionbutton>
+</slot-default>
+</x-ncactions>
+</x-row>
+</x-index>
+</slot-default>
+</x-ncappcontent>"
+`;
+
+exports[`list page action menus golden organisations 2`] = `
+[
+  [
+    "t:Add user to organisation",
+    [
+      "navigationStore.setModal",
+      "joinOrganisation",
+    ],
+  ],
+  [
+    "t:Set as active",
+    [
+      "organisationStore.setActiveOrganisationById",
+      "o1",
+    ],
+  ],
+  [
+    "t:Add user",
+    [
+      "navigationStore.setTransferData",
+      {
+        "organisationUuid": "o1",
+      },
+    ],
+    [
+      "navigationStore.setModal",
+      "joinOrganisation",
+    ],
+  ],
+  [
+    "t:Set as active",
+    [
+      "organisationStore.setActiveOrganisationById",
+      "o1",
+    ],
+  ],
+  [
+    "t:Add user",
+    [
+      "navigationStore.setTransferData",
+      {
+        "organisationUuid": "o1",
+      },
+    ],
+    [
+      "navigationStore.setModal",
+      "joinOrganisation",
+    ],
+  ],
+  [
+    "t:Add user",
+    [
+      "navigationStore.setTransferData",
+      {
+        "organisationUuid": "o2",
+      },
+    ],
+    [
+      "navigationStore.setModal",
+      "joinOrganisation",
+    ],
+  ],
+  [
+    "t:Add user",
+    [
+      "navigationStore.setTransferData",
+      {
+        "organisationUuid": "o2",
+      },
+    ],
+    [
+      "navigationStore.setModal",
+      "joinOrganisation",
+    ],
+  ],
+  [
+    "t:Set as active",
+    [
+      "organisationStore.setActiveOrganisationById",
+      "o3",
+    ],
+  ],
+  [
+    "Edit",
+    [
+      "organisationStore.setOrganisationItem",
+      3,
+    ],
+    [
+      "navigationStore.setModal",
+      "editOrganisation",
+    ],
+  ],
+  [
+    "t:Go to organisation",
+    [
+      "open",
+      "https://example.org",
+    ],
+  ],
+  [
+    "t:Add user",
+    [
+      "navigationStore.setTransferData",
+      {
+        "organisationUuid": "o3",
+      },
+    ],
+    [
+      "navigationStore.setModal",
+      "joinOrganisation",
+    ],
+  ],
+  [
+    "Delete",
+    [
+      "organisationStore.setOrganisationItem",
+      3,
+    ],
+    [
+      "navigationStore.setModal",
+      "deleteOrganisation",
+    ],
+  ],
+  [
+    "t:Set as active",
+    [
+      "organisationStore.setActiveOrganisationById",
+      "o3",
+    ],
+  ],
+  [
+    "Edit",
+    [
+      "organisationStore.setOrganisationItem",
+      3,
+    ],
+    [
+      "navigationStore.setModal",
+      "editOrganisation",
+    ],
+  ],
+  [
+    "t:Go to organisation",
+    [
+      "open",
+      "https://example.org",
+    ],
+  ],
+  [
+    "t:Add user",
+    [
+      "navigationStore.setTransferData",
+      {
+        "organisationUuid": "o3",
+      },
+    ],
+    [
+      "navigationStore.setModal",
+      "joinOrganisation",
+    ],
+  ],
+  [
+    "Delete",
+    [
+      "organisationStore.setOrganisationItem",
+      3,
+    ],
+    [
+      "navigationStore.setModal",
+      "deleteOrganisation",
+    ],
+  ],
+]
+`;
+
 exports[`list page action menus golden registers 1`] = `
 "<x-ncappcontent>
 <slot-default>
@@ -1916,6 +2319,77 @@ exports[`list page index-page settings golden applications 2`] = `
   "showTitle": true,
   "showViewToggle": "",
   "title": "t:Applications",
+}
+`;
+
+exports[`list page index-page settings golden organisations 1`] = `
+[
+  "documentationUrl",
+  "title",
+  "description",
+  "showTitle",
+  "objects",
+  "columns",
+  "pagination",
+  "selectable",
+  "selectedIds",
+  "showEditAction",
+  "showCopyAction",
+  "showDeleteAction",
+  "showMassImport",
+  "showMassExport",
+  "showMassCopy",
+  "showMassDelete",
+  "showViewToggle",
+  "addLabel",
+  "rowKey",
+  "emptyText",
+  "refreshing",
+]
+`;
+
+exports[`list page index-page settings golden organisations 2`] = `
+{
+  "addLabel": "t:Create organisation",
+  "columns": [
+    {
+      "key": "name",
+      "label": "t:Name",
+      "sortable": true,
+    },
+    {
+      "key": "status",
+      "label": "t:Status",
+    },
+    {
+      "key": "quota",
+      "label": "t:Quota",
+    },
+  ],
+  "description": "t:Manage your organisations and switch between them",
+  "documentationUrl": "",
+  "emptyText": "t:Loading organisations...",
+  "objects": [],
+  "pagination": {
+    "limit": 20,
+    "page": 1,
+    "pages": 1,
+    "total": 2,
+  },
+  "refreshing": false,
+  "rowKey": "uuid",
+  "selectable": true,
+  "selectedIds": [],
+  "showCopyAction": false,
+  "showDeleteAction": false,
+  "showEditAction": false,
+  "showMassCopy": false,
+  "showMassDelete": false,
+  "showMassExport": false,
+  "showMassImport": false,
+  "showTitle": true,
+  "showViewToggle": "",
+  "title": "t:Organisations",
 }
 `;
 

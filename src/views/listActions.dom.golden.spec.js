@@ -13,6 +13,7 @@ import ConfigurationsIndex from './configuration/ConfigurationsIndex.vue'
 import DeletedIndex from './deleted/DeletedIndex.vue'
 import AuditTrailIndex from './logs/AuditTrailIndex.vue'
 import SearchTrailIndex from './logs/SearchTrailIndex.vue'
+import OrganisationsIndex from './organisation/OrganisationsIndex.vue'
 import RegistersIndex from './register/RegistersIndex.vue'
 import SchemasIndex from './schema/SchemasIndex.vue'
 import SourcesIndex from './source/SourcesIndex.vue'
@@ -267,6 +268,21 @@ const PAGES = {
 		component: ApplicationsIndex,
 		rows: [{ id: 1, uuid: 'a1', title: 'App' }],
 	},
+	organisations: {
+		component: OrganisationsIndex,
+		rows: [
+			{ id: 1, uuid: 'o1', title: 'Plain', users: [] },
+			{ id: 2, uuid: 'o2', title: 'Active', owner: 'system', users: [] },
+			{
+				id: 3,
+				uuid: 'o3',
+				title: 'Site',
+				website: 'https://example.org',
+				owner: 'me',
+				users: [],
+			},
+		],
+	},
 	registers: {
 		component: RegistersIndex,
 		rows: [
@@ -448,7 +464,7 @@ describe('list page action menus golden', () => {
 })
 
 describe('list page index-page settings golden', () => {
-	it.each(['applications', 'registers', 'sources', 'schemas'])(
+	it.each(['applications', 'organisations', 'registers', 'sources', 'schemas'])(
 		'%s',
 		async (page) => {
 			globalThis.listRows = PAGES[page].rows ?? []

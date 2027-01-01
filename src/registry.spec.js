@@ -53,6 +53,10 @@ jest.mock('./views/migrationPack/MigrationPackDetail.vue', () => ({
 	__esModule: true,
 	default: { name: 'MigrationPackDetail' },
 }))
+jest.mock('./views/organisation/OrganisationsIndex.vue', () => ({
+	__esModule: true,
+	default: { name: 'OrganisationsIndex' },
+}))
 jest.mock('./views/application/ApplicationsIndex.vue', () => ({
 	__esModule: true,
 	default: { name: 'ApplicationsIndex' },
@@ -172,6 +176,7 @@ const EXPECTED = [
 	['SourcesIndex', 'SourcesIndex'],
 	['MigrationPacksIndex', 'MigrationPacksIndex'],
 	['MigrationPackDetail', 'MigrationPackDetail'],
+	['OrganisationsIndex', 'OrganisationsIndex'],
 	['ApplicationsIndex', 'ApplicationsIndex'],
 	['ApplicationDetails', 'ApplicationDetails'],
 	['SearchIndex', 'SearchIndex'],

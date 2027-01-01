@@ -64,3 +64,7 @@ Reverted the `objectDetail` Lock and Unlock header actions in the same run. `CnA
 - Files, audit trail and relations tabs (`getFiles`, `getAuditTrails`, relations paging): expected to be covered by `CnObjectSidebar`; verify.
 
 Next: confirm each against the sidebar and the detail page in a browser on the reference stack, open one story per real gap under the declarative-pages epic, then delete `ObjectsList.vue` and `ObjectDetails.vue` with their specs.
+
+## Split for review (rc-7, 1 Jan 2027, third run)
+
+The branch was above the 2,000-line PR limit, so it ships in two PRs. This PR (feature/21665/declarative-pages-own-gap-1) carries the organisation and objects pages, their widgets and row actions, and the removal of `ObjectsIndex`. `OrganisationsIndex.vue` is back on this branch, still registered but routed nowhere, so this PR stays reviewable. The follow-up PR (feature/21665/remove-organisations-index, from this branch) deletes it again with its specs, snapshots and registry entry; it is a pure deletion. `ObjectsList.vue` and `ObjectDetails.vue` go in a third PR after the gap stories listed above.
