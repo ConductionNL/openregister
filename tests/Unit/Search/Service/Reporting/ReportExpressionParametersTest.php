@@ -55,9 +55,9 @@ final class ReportExpressionParametersTest extends TestCase {
 	public function testANumberParameterIsWrittenIntoTheMetricExpressions(): void {
 		$bound = (new ReportParameters())->bind(template: $this->template(), values: ['pointValue' => '0.05']);
 
-		$this->assertSame('SUM(points) * 0.05', $bound['sections'][0]['metrics'][1]['expression']);
-		$this->assertSame('0.05 * 100 + COUNT(*)', $bound['sections'][1]['expression']);
-		$this->assertSame(['metric' => 'sum', 'field' => 'points'], $bound['sections'][0]['metrics'][0]);
+		$this->assertSame(expected: 'SUM(points) * 0.05', actual: $bound['sections'][0]['metrics'][1]['expression']);
+		$this->assertSame(expected: '0.05 * 100 + COUNT(*)', actual: $bound['sections'][1]['expression']);
+		$this->assertSame(expected: ['metric' => 'sum', 'field' => 'points'], actual: $bound['sections'][0]['metrics'][0]);
 	}//end testANumberParameterIsWrittenIntoTheMetricExpressions()
 
 	/**
@@ -71,7 +71,7 @@ final class ReportExpressionParametersTest extends TestCase {
 			bound: ['n' => 12, 'f' => 2.0]
 		);
 
-		$this->assertSame('SUM(x) / 12 - 2', $expressions->expression(expression: 'SUM(x) / $param.n - $param.f'));
+		$this->assertSame(expected: 'SUM(x) / 12 - 2', actual: $expressions->expression(expression: 'SUM(x) / $param.n - $param.f'));
 	}//end testAWholeNumberIsWrittenWithoutDecimals()
 
 	/**
@@ -80,8 +80,8 @@ final class ReportExpressionParametersTest extends TestCase {
 	 * @return void
 	 */
 	public function testAMissingRequiredNumberFailsBinding(): void {
-		$this->expectException(InvalidArgumentException::class);
-		$this->expectExceptionMessage('Parameter `pointValue` is required.');
+		$this->expectException(exception: InvalidArgumentException::class);
+		$this->expectExceptionMessage(message: 'Parameter `pointValue` is required.');
 
 		(new ReportParameters())->bind(template: $this->template(), values: []);
 	}//end testAMissingRequiredNumberFailsBinding()
@@ -92,8 +92,8 @@ final class ReportExpressionParametersTest extends TestCase {
 	 * @return void
 	 */
 	public function testAStringParameterInAnExpressionIsRefused(): void {
-		$this->expectException(InvalidArgumentException::class);
-		$this->expectExceptionMessage('Parameter `pointValue` is used in an expression but is not a number.');
+		$this->expectException(exception: InvalidArgumentException::class);
+		$this->expectExceptionMessage(message: 'Parameter `pointValue` is used in an expression but is not a number.');
 
 		(new ReportParameters())->bind(
 			template: $this->template(pointValue: ['name' => 'pointValue', 'type' => 'string', 'default' => 'a']),
@@ -107,8 +107,8 @@ final class ReportExpressionParametersTest extends TestCase {
 	 * @return void
 	 */
 	public function testAnUndeclaredParameterInAnExpressionIsRefused(): void {
-		$this->expectException(InvalidArgumentException::class);
-		$this->expectExceptionMessage('Parameter `rate` is used in an expression but not declared.');
+		$this->expectException(exception: InvalidArgumentException::class);
+		$this->expectExceptionMessage(message: 'Parameter `rate` is used in an expression but not declared.');
 
 		(new ReportExpressionParameters(declared: [], bound: []))->expression(expression: 'SUM(x) * $param.rate');
 	}//end testAnUndeclaredParameterInAnExpressionIsRefused()

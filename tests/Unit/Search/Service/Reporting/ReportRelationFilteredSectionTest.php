@@ -42,7 +42,7 @@ class ReportRelationFilteredSectionTest extends TestCase {
 
 	protected function setUp(): void {
 		parent::setUp();
-		$this->groups  = $this->createMock(ReportRelationGroups::class);
+		$this->groups  = $this->createMock(type: ReportRelationGroups::class);
 		$this->section = new ReportRelationFilteredSection(groups: $this->groups);
 	}//end setUp()
 
@@ -69,39 +69,39 @@ class ReportRelationFilteredSectionTest extends TestCase {
 	public function testATotalIsOneGroupNamedByTheSectionTitle(): void {
 		$this->groups->method('total')->willReturn(5);
 
-		$result = $this->section->data(source: $this->source(), call: $this->call(['type' => 'total', 'title' => 'All leads']));
+		$result = $this->section->data(source: $this->source(), call: $this->call(section: ['type' => 'total', 'title' => 'All leads']));
 
-		self::assertSame(['groups' => [['key' => 'All leads', 'value' => 5]]], $result);
+		self::assertSame(expected: ['groups' => [['key' => 'All leads', 'value' => 5]]], actual: $result);
 	}//end testATotalIsOneGroupNamedByTheSectionTitle()
 
 	public function testATotalWithoutATitleIsCalledTotal(): void {
 		$this->groups->method('total')->willReturn(0);
 
-		$result = $this->section->data(source: $this->source(), call: $this->call(['type' => 'total']));
+		$result = $this->section->data(source: $this->source(), call: $this->call(section: ['type' => 'total']));
 
-		self::assertSame('Total', $result['groups'][0]['key']);
-		self::assertSame(0, $result['groups'][0]['value']);
+		self::assertSame(expected: 'Total', actual: $result['groups'][0]['key']);
+		self::assertSame(expected: 0, actual: $result['groups'][0]['value']);
 	}//end testATotalWithoutATitleIsCalledTotal()
 
 	public function testASingleMetricIsRoundedToItsDecimals(): void {
 		$this->groups->method('metricValue')->willReturn(2.34567);
 
-		$result = $this->section->data(source: $this->source(), call: $this->call(['type' => 'metric', 'title' => 'Average', 'decimals' => 2, 'unit' => 'days']));
+		$result = $this->section->data(source: $this->source(), call: $this->call(section: ['type' => 'metric', 'title' => 'Average', 'decimals' => 2, 'unit' => 'days']));
 
-		self::assertSame(2.35, $result['groups'][0]['value']);
-		self::assertSame('Average', $result['groups'][0]['key']);
-		self::assertSame(2.35, $result['metric']['value']);
-		self::assertSame('days', $result['metric']['unit']);
+		self::assertSame(expected: 2.35, actual: $result['groups'][0]['value']);
+		self::assertSame(expected: 'Average', actual: $result['groups'][0]['key']);
+		self::assertSame(expected: 2.35, actual: $result['metric']['value']);
+		self::assertSame(expected: 'days', actual: $result['metric']['unit']);
 	}//end testASingleMetricIsRoundedToItsDecimals()
 
 	public function testAMetricWithoutAValueStaysEmptyAndIsCalledMetric(): void {
 		$this->groups->method('metricValue')->willReturn(null);
 
-		$result = $this->section->data(source: $this->source(), call: $this->call(['type' => 'metric']));
+		$result = $this->section->data(source: $this->source(), call: $this->call(section: ['type' => 'metric']));
 
-		self::assertNull($result['groups'][0]['value']);
-		self::assertSame('Metric', $result['groups'][0]['key']);
-		self::assertNull($result['metric']['value']);
+		self::assertNull(actual: $result['groups'][0]['value']);
+		self::assertSame(expected: 'Metric', actual: $result['groups'][0]['key']);
+		self::assertNull(actual: $result['metric']['value']);
 	}//end testAMetricWithoutAValueStaysEmptyAndIsCalledMetric()
 
 	public function testAMetricGroupedByAFieldReturnsItsGroups(): void {
@@ -109,10 +109,10 @@ class ReportRelationFilteredSectionTest extends TestCase {
 		$this->groups->expects($this->once())->method('metricGroups')->willReturn($groups);
 		$this->groups->expects($this->never())->method('metricValue');
 
-		$result = $this->section->data(source: $this->source(), call: $this->call(['type' => 'metric', 'groupBy' => 'org.name']));
+		$result = $this->section->data(source: $this->source(), call: $this->call(section: ['type' => 'metric', 'groupBy' => 'org.name']));
 
-		self::assertSame($groups, $result['groups']);
-		self::assertNull($result['metric']['value']);
+		self::assertSame(expected: $groups, actual: $result['groups']);
+		self::assertNull(actual: $result['metric']['value']);
 	}//end testAMetricGroupedByAFieldReturnsItsGroups()
 
 	public function testASeriesFillsEveryBucketOfThePeriodAndCountsTheMissingOnesAsZero(): void {
@@ -120,10 +120,10 @@ class ReportRelationFilteredSectionTest extends TestCase {
 			static fn (ReportSectionSource $source, array $call): array => ['2026-02' => 4, '2026-02-01' => 4]
 		);
 
-		$result = $this->section->data(source: $this->source(), call: $this->call(['type' => 'series', 'interval' => 'month']));
+		$result = $this->section->data(source: $this->source(), call: $this->call(section: ['type' => 'series', 'interval' => 'month']));
 
-		self::assertCount(3, $result['groups']);
-		self::assertSame([0, 4, 0], array_column($result['groups'], 'value'));
+		self::assertCount(expectedCount: 3, haystack: $result['groups']);
+		self::assertSame(expected: [0, 4, 0], actual: array_column($result['groups'], 'value'));
 	}//end testASeriesFillsEveryBucketOfThePeriodAndCountsTheMissingOnesAsZero()
 
 	public function testAGroupedSectionShapesTheGroupsTheSourceCounted(): void {
@@ -131,10 +131,10 @@ class ReportRelationFilteredSectionTest extends TestCase {
 
 		$result = $this->section->data(
 			source: $this->source(),
-			call: $this->call(['type' => 'grouped', 'groupBy' => 'org.name', 'orderBy' => 'value', 'direction' => 'desc'])
+			call: $this->call(section: ['type' => 'grouped', 'groupBy' => 'org.name', 'orderBy' => 'value', 'direction' => 'desc'])
 		);
 
-		self::assertSame(['b', 'a'], array_column($result['groups'], 'key'));
+		self::assertSame(expected: ['b', 'a'], actual: array_column($result['groups'], 'key'));
 	}//end testAGroupedSectionShapesTheGroupsTheSourceCounted()
 
 	public function testAPivotCarriesItsRowTotalsAsTheGroups(): void {
@@ -143,24 +143,24 @@ class ReportRelationFilteredSectionTest extends TestCase {
 
 		$result = $this->section->data(
 			source: $this->source(),
-			call: $this->call(['type' => 'grouped', 'groupBy' => 'org.name', 'columnBy' => 'status'])
+			call: $this->call(section: ['type' => 'grouped', 'groupBy' => 'org.name', 'columnBy' => 'status'])
 		);
 
-		self::assertSame($pivot['rowTotals'], $result['groups']);
-		self::assertSame($pivot, $result['pivot']);
-		self::assertArrayHasKey('table', $result);
+		self::assertSame(expected: $pivot['rowTotals'], actual: $result['groups']);
+		self::assertSame(expected: $pivot, actual: $result['pivot']);
+		self::assertArrayHasKey(key: 'table', array: $result);
 	}//end testAPivotCarriesItsRowTotalsAsTheGroups()
 
 	public function testAGroupedSectionWithoutAGroupByIsRefused(): void {
-		$this->expectException(InvalidArgumentException::class);
-		$this->expectExceptionMessage('supported in a series, a total, a grouped and a metric section');
+		$this->expectException(exception: InvalidArgumentException::class);
+		$this->expectExceptionMessage(message: 'supported in a series, a total, a grouped and a metric section');
 
-		$this->section->data(source: $this->source(), call: $this->call(['type' => 'grouped']));
+		$this->section->data(source: $this->source(), call: $this->call(section: ['type' => 'grouped']));
 	}//end testAGroupedSectionWithoutAGroupByIsRefused()
 
 	public function testAnUnsupportedTypeIsRefused(): void {
-		$this->expectException(InvalidArgumentException::class);
+		$this->expectException(exception: InvalidArgumentException::class);
 
-		$this->section->data(source: $this->source(), call: $this->call(['type' => 'table', 'groupBy' => 'org.name']));
+		$this->section->data(source: $this->source(), call: $this->call(section: ['type' => 'table', 'groupBy' => 'org.name']));
 	}//end testAnUnsupportedTypeIsRefused()
 }//end class
