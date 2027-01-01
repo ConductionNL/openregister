@@ -2550,3 +2550,11 @@ pat-check jc as=juanclaude-conduction expected=juanclaude-conduction pat=present
 2027-01-01T10:37:40Z jc-1 end 8 reviews approved (decidiq#3628, openregister#23451 #23516 #23517 #23489 #23506, dossiq#11212, opencatalogi#4210); two review posts refused by auto mode
 - 2027-01-01T10:37:40Z jc-1 run-end 13m reason:other: auto mode refused two review posts (decidiq#3630, dossiq#11211), released claims stories:none
 2027-01-01T10:39:17Z jc-3 start pat-check jc as=juanclaude-conduction verdict=NO-GRAPHQL config skill:yes reviewskill:yes
+2027-01-01T10:49:52Z jc-8 end ConductionNL/openregister#23557 PR #23558 into feature/test-coverage: stream-only tests pass PHPUnit 13 (promotion's PHPUnit error); also FIXED openregister#23523 (merge conflict + 68 double imports), APPROVE nextcloud-vue#3912, slice PR #23559 (#16954), thematiq#3742 to in-review on #4627, progress on promotions #23549 and decidiq#3725 (CI still queued)
+- 2027-01-01T10:49:52Z jc-8 run-end 36m reason:story-done-next-taken stories:ConductionNL/openregister#23557,ConductionNL/openregister#16954,ConductionNL/thematiq#3742,ConductionNL/.github#1185,ConductionNL/pipelinq#5616
+2027-01-01T10:49:11Z jc-3 end ConductionNL/portaliq#5083 slice PlainDates test, portaliq#6146; review pipelinq#6841 approved (auto-merge call refused by auto mode, not retried)
+- 2027-01-01T10:49:11Z jc-3 run-end 22m reason:other: auto mode refused one auto-merge call; review queue empty, stories:ConductionNL/portaliq#5083
+2027-01-01T10:50:40Z jc-8 note: review of ConductionNL/nextcloud-vue#3816 continues next run (progress comment posted, claim kept)
+- 2027-01-01T10:51:01Z jc-8 run-end 38m reason:story-done-next-taken stories:ConductionNL/openregister#23557,ConductionNL/openregister#16954 (final; review of nextcloud-vue#3816 in progress, claim kept)
+2027-01-01T10:56:41Z jc-5 start pat-check jc as=juanclaude-conduction verdict=NO-GRAPHQL config skill:yes reviewskill:no
+2027-01-01T11:00:33Z jc-6 start pat-check jc as=juanclaude-conduction verdict=NO-GRAPHQL config skill:yes reviewskill:no
