@@ -66,6 +66,11 @@ namespace OCA\OpenRegister\Service\Configuration {
 	}
 }
 
+namespace OCA\OpenRegister\Service {
+	interface DemoDataServiceInterface extends \OCA\OpenRegister\Kernel\Contracts\Core\DemoDataServiceInterface {
+	}
+}
+
 namespace OCA\OpenRegister\Service\File\Pdf\Fallback {
 	interface NcOfficeConverterInterface extends \OCA\OpenRegister\Files\Service\File\Pdf\Fallback\NcOfficeConverterInterface {
 	}
@@ -133,6 +138,26 @@ namespace OCA\OpenRegister\Service {
 
 namespace OCA\OpenRegister\Service\Rbac {
 	interface RevealFlusherInterface extends \OCA\OpenRegister\Kernel\Contracts\Core\RevealFlusherInterface {
+	}
+}
+
+namespace OCA\OpenRegister\Service {
+	interface RegisterServiceInterface extends \OCA\OpenRegister\Kernel\Contracts\Core\RegisterServiceInterface {
+	}
+}
+
+namespace OCA\OpenRegister\Service {
+	interface RegisterServiceListInterface extends \OCA\OpenRegister\Kernel\Contracts\Core\RegisterServiceListInterface {
+	}
+}
+
+namespace OCA\OpenRegister\Service {
+	interface RegisterServiceReaderInterface extends \OCA\OpenRegister\Kernel\Contracts\Core\RegisterServiceReaderInterface {
+	}
+}
+
+namespace OCA\OpenRegister\Service {
+	interface RegisterServiceWriterInterface extends \OCA\OpenRegister\Kernel\Contracts\Core\RegisterServiceWriterInterface {
 	}
 }
 

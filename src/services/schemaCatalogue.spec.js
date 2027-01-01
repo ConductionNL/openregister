@@ -81,4 +81,29 @@ describe('catalogueRows', () => {
 		])
 		expect(catalogueRows({}).every((row) => row.value === '')).toBe(true)
 	})
+
+	it('fills an empty source system from where the schema was imported', () => {
+		const source = (schema) =>
+			catalogueRows(schema).find((row) => row.key === 'sourceSystem').value
+		const imported = (importSource, catalogue = {}) => ({
+			catalogue,
+			configuration: { importSource },
+		})
+
+		expect(
+			source(
+				imported({
+					provider: 'don',
+					upstream: {
+						url: 'https://static.developer.overheid.nl/schemas/don/api',
+					},
+				}),
+			),
+		).toBe('static.developer.overheid.nl')
+		expect(source(imported({ provider: 'don' }))).toBe('don')
+		expect(
+			source(imported({ provider: 'don' }, { sourceSystem: 'Meldingen-app' })),
+		).toBe('Meldingen-app')
+		expect(source({ catalogue: {} })).toBe('')
+	})
 })
