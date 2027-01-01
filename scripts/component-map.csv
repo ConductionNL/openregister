@@ -5125,7 +5125,7 @@ Service/DeckLinkServiceInterface.php,,Service,,,,,Integrations
 Service/DeckPlatform.php,,Service,,,,,Integrations
 Service/DeclaredPair.php,,Service,,,,,Core
 Service/DeclaredRow.php,,Service,,,,,Core
-Service/DeepLinkRegistryServiceInterface.php,,Service,,,,,Kernel
+Kernel/Contracts/Core/DeepLinkRegistryServiceInterface.php,,Kernel,,,,,Kernel
 Service/CommentsCollectionCatalog.php,,Service,,,,,Processes
 Kernel/Contracts/DeepLinkResolverInterface.php,,Kernel,,,,,Kernel
 Kernel/Contracts/Core/DemoDataServiceInterface.php,,Kernel,,,,,Kernel
@@ -5301,7 +5301,6 @@ Service/ServiceBootstrap.php,,Service,,,,,Core
 Service/ShareLinkServiceInterface.php,,Service,,,,,Integrations
 Service/ShareListingRun.php,,Service,,,,,Integrations
 Service/ShareRequest.php,,Service,,,,,Integrations
-Service/SharedMasterDataServiceInterface.php,,Service,,,,,Core
 Service/SharedDeclarationRow.php,,Service,,,,,Core
 Service/SharedSchemaDedupeServiceInterface.php,,Service,,,,,Configuration
 Service/SharedSchemaPlanRun.php,,Service,,,,,Configuration
@@ -7599,6 +7598,7 @@ Kernel/Contracts/Notifications/OutboundMessage.php,,Kernel,,,,,Notifications
 Kernel/Contracts/Notifications/MessageDispatcherInterface.php,,Kernel,,,,,Notifications
 Kernel/Contracts/Configuration/DescriptorConfigIdsInterface.php,,Kernel,,,,,Configuration
 Kernel/Contracts/Core/SettingsServiceInterface.php,,Kernel,,,,,Core
+Kernel/Contracts/Core/SharedMasterDataServiceInterface.php,,Kernel,,,,,Core
 Service/Archival/ArchivistRole.php,,Service,,,,,Compliance
 Service/Aggregation/AggregationPeriod.php,,Service,,,,,Core
 Service/BugReport/,,Service,,,,,Platform
@@ -7640,3 +7640,4 @@ Kernel/Contracts/Core/UrnServiceInterface.php,,Kernel,,,,,Core
 Kernel/Contracts/Core/TablesCatalogueInterface.php,,Kernel,,,,,Core
 Kernel/Contracts/Core/ExtendingFormDeclarationInterface.php,,Kernel,,,,,Core
 Kernel/Contracts/Core/TablesSchemaReconcilerInterface.php,,Kernel,,,,,Core
+Service/Rbac/ProvenanceGrantAsk.php,,Service,,,,,Core
