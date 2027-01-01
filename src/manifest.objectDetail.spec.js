@@ -70,4 +70,12 @@ describe('objects page (#21665)', () => {
 			visibleWhen: { field: '@self.locked', op: 'notEmpty' },
 		}))
 	})
+
+	it('keeps the list\'s Add button, so adding an object stays reachable from /objects', () => {
+		// ObjectsIndex offered "Add object"; the index page's built-in Add
+		// (CnIndexPage showAdd, on unless the page hides it) replaces it.
+		expect(page.config.showAdd).not.toBe(false)
+		expect(page.config.readOnly).not.toBe(true)
+		expect(page.config.showFormDialog).not.toBe(false)
+	})
 })
