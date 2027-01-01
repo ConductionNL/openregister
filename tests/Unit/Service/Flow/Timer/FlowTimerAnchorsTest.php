@@ -28,7 +28,6 @@ use OCA\OpenRegister\Service\Flow\Timer\WorkingCalendarService;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
-use PHPUnit\Framework\Attributes\UsesClass;
 
 #[CoversClass(\OCA\OpenRegister\Service\Flow\Timer\FlowTimerAnchors::class)]
 #[UsesClass(\OCA\OpenRegister\Db\FlowTimer::class)]
