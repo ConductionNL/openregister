@@ -2436,3 +2436,4 @@ pat-check rc as=Rubenclaude-conduction expected=Rubenclaude-conduction pat=prese
 - 2027-01-01T07:27:15Z rc-8 run-end 46m reason:other: 45 minutes used, story continued on its branch stories:ConductionNL/integriq#5873
 2027-01-01T07:42:16Z rc-3 start pat-check rc as=Rubenclaude-conduction expected=Rubenclaude-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL config skill:yes reviewskill:yes
 2027-01-01T07:47:43Z rc-3 run-end 12m reason:other: auto mode refused review post on openregister#23538 (unclaimed); shillinq#5474 approved stories:none
+- 2027-01-01T07:51:42Z rc-7 end ConductionNL/nextcloud-vue#3938 follow-up PR #3943: safeHref refuses /\host (ag-1's review note on #3939); humaniq#2250, nextcloud-vue#3939, shillinq#5473 and #5474 merged
