@@ -9,7 +9,7 @@
 
 import { flushPromises, mount } from '@vue/test-utils'
 import { createPinia, setActivePinia } from 'pinia'
-import SchemaSourceCard from './SchemaSourceCard.vue'
+import SchemaSourceCard, { localisedWhen } from './SchemaSourceCard.vue'
 import {
 	SchemaImportError,
 	useSchemaImportStore,
@@ -121,6 +121,16 @@ describe('SchemaSourceCard', () => {
 		)
 		expect(wrapper.text()).not.toContain('2026-12-30T11:52:09')
 		expect(wrapper.text()).toContain('2026')
+	})
+
+	it('keeps text that is no date and shows a dash for no value', () => {
+		expect(localisedWhen('not a date')).toBe('not a date')
+		expect(localisedWhen('')).toBe('-')
+		expect(localisedWhen(undefined)).toBe('-')
+	})
+
+	it('shows a date without a time on the same day for every reader', () => {
+		expect(localisedWhen('2026-12-22')).toContain('22')
 	})
 
 	it('loads the provider list once when it is not known yet', () => {

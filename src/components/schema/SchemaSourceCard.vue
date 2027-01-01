@@ -78,6 +78,7 @@ import { navigationStore } from '../../store/store.js'
 /**
  * A stored ISO timestamp or date in the reader's locale; text that is no date stays as it is.
  *
+ * @spec openspec/changes/schema-import-external-sources/specs/schema-import/spec.md#REQ-SIE-008
  * @param {string} value The stored value
  * @return {string} The localised text, or '-' when there is no value
  */
@@ -92,7 +93,7 @@ export function localisedWhen(value) {
 	const hasTime = String(value).includes('T')
 	return date.toLocaleString(document.documentElement.lang || undefined, {
 		dateStyle: 'medium',
-		...(hasTime ? { timeStyle: 'short' } : {}),
+		...(hasTime ? { timeStyle: 'short' } : { timeZone: 'UTC' }),
 	})
 }
 
@@ -234,6 +235,11 @@ export default {
 		},
 	},
 
+	/**
+	 * Load the provider list once, so the panel can name the provider by its title.
+	 *
+	 * @spec openspec/changes/schema-import-external-sources/specs/schema-import/spec.md#REQ-SIE-008
+	 */
 	created() {
 		if (!this.importSource.provider) {
 			return
