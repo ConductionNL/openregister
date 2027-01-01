@@ -346,13 +346,9 @@ class GraphQLResolver implements GraphQLObjectResolverInterface {
 	 * @spec openspec/specs/graphql-api/spec.md
 	 */
 	private function refuseUnwritableFields(ReadScope $scope, array $args): void {
+		$checks = new ObjectReadChecks(rbac: true, multitenancy: true, audit: false);
 		$stored = $this->objects->getObject->find(
-			request: new ObjectFindRequest(
-				id: (string) $args['id'],
-				extend: [],
-				files: false,
-				checks: new ObjectReadChecks(rbac: true, multitenancy: true, audit: false)
-			),
+			request: new ObjectFindRequest(id: (string) $args['id'], extend: [], files: false, checks: $checks),
 			scope: $scope
 		);
 		$this->refuseForbiddenFields(
