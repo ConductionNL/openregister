@@ -166,16 +166,32 @@ class ReportRowSections {
 			throw new InvalidArgumentException('Conditions, classify and rows sections are not available here');
 		}
 
+		return match ((string)($section['type'] ?? 'grouped')) {
+			'rows' => $this->rowsData(section: $section, scope: $scope),
+			'classify' => $this->classifyData(section: $section, scope: $scope),
+			default => $this->conditionOrMetricsData(section: $section, scope: $scope),
+		};
+	}//end data()
+
+	/**
+	 * A metric or grouped section with a condition: its metrics table when it lists metrics, else its counts.
+	 *
+	 * @param array<string, mixed> $section The section.
+	 * @param ReportReadScope      $scope   Where and when the section reads.
+	 *
+	 * @return array<string, mixed>
+	 *
+	 * @throws InvalidArgumentException When the condition or the metrics are malformed.
+	 *
+	 * @spec openspec/specs/rapportage-bi-export/spec.md#requirement-the-system-must-support-configurable-report-templates
+	 */
+	private function conditionOrMetricsData(array $section, ReportReadScope $scope): array {
 		if (self::isGroupedWithMetrics(section: $section) === true) {
 			return $this->metricsData(section: $section, scope: $scope);
 		}
 
-		return match ((string)($section['type'] ?? 'grouped')) {
-			'rows' => $this->rowsData(section: $section, scope: $scope),
-			'classify' => $this->classifyData(section: $section, scope: $scope),
-			default => $this->conditionData(section: $section, scope: $scope),
-		};
-	}//end data()
+		return $this->conditionData(section: $section, scope: $scope);
+	}//end conditionOrMetricsData()
 
 	/**
 	 * Whether a section is grouped, has a condition and lists its `metrics`.
