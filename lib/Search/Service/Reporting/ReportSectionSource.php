@@ -62,7 +62,7 @@ final class ReportSectionSource {
 	 *
 	 * @var array<string, mixed>
 	 */
-	public readonly array $filter;
+	public array $filter;
 
 	/**
 	 * The date property the period narrows.
@@ -167,6 +167,27 @@ final class ReportSectionSource {
 
 		return $copy;
 	}//end inPeriod()
+
+	/**
+	 * A copy of the source that also reads only the objects with these identifiers.
+	 *
+	 * @param array<int, string> $uuids The identifiers of the objects to keep; none keeps no object.
+	 *
+	 * @return self
+	 *
+	 * @spec openspec/specs/rapportage-bi-export/spec.md#requirement-the-system-must-support-configurable-report-templates
+	 */
+	public function onlyObjects(array $uuids): self {
+		$kept = array_values($uuids);
+		if ($kept === []) {
+			$kept = [''];
+		}
+
+		$copy         = clone $this;
+		$copy->filter = array_merge($this->filter, ['uuid' => ['in' => $kept]]);
+
+		return $copy;
+	}//end onlyObjects()
 
 	/**
 	 * The field a `statusHistory` names, as a field name or `{field: <name>}`; null when none.

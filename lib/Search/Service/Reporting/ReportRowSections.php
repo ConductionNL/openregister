@@ -166,12 +166,49 @@ class ReportRowSections {
 			throw new InvalidArgumentException('Conditions, classify and rows sections are not available here');
 		}
 
+		if (self::isGroupedWithMetrics(section: $section) === true) {
+			return $this->metricsData(section: $section, scope: $scope);
+		}
+
 		return match ((string)($section['type'] ?? 'grouped')) {
 			'rows' => $this->rowsData(section: $section, scope: $scope),
 			'classify' => $this->classifyData(section: $section, scope: $scope),
 			default => $this->conditionData(section: $section, scope: $scope),
 		};
 	}//end data()
+
+	/**
+	 * Whether a section is grouped, has a condition and lists its `metrics`.
+	 *
+	 * @param array<string, mixed> $section The section.
+	 *
+	 * @return boolean
+	 */
+	private static function isGroupedWithMetrics(array $section): bool {
+		return (string)($section['type'] ?? 'grouped') === 'grouped' && isset($section['metrics']) === true && is_string($section['condition'] ?? null) === true;
+	}//end isGroupedWithMetrics()
+
+	/**
+	 * A grouped section with a condition and a metrics list: the metrics over the objects that meet the condition.
+	 *
+	 * @param array<string, mixed> $section The section.
+	 * @param ReportReadScope      $scope   Where and when the section reads.
+	 *
+	 * @return array<string, mixed>
+	 *
+	 * @throws InvalidArgumentException When the condition or the metrics are malformed.
+	 *
+	 * @spec openspec/specs/rapportage-bi-export/spec.md#requirement-the-system-must-support-configurable-report-templates
+	 */
+	private function metricsData(array $section, ReportReadScope $scope): array {
+		$condition = new ReportCondition(condition: (string)$section['condition']);
+		$ids       = $this->counts->matchingIds(scope: $scope, condition: $condition);
+		unset($section['condition']);
+
+		$source = $scope->source->onlyObjects(uuids: $ids);
+
+		return $this->sections->data(source: $source, section: $section, period: $scope->period(), sets: $scope->sets());
+	}//end metricsData()
 
 	/**
 	 * A metric or grouped section that counts only the objects meeting its `condition`.
