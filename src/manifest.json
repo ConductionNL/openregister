@@ -511,7 +511,7 @@
         "cardSource": {
           "url": "/apps/openregister/api/objects/reports/dashboard",
           "responsePath": "results",
-          "fields": { "label": "title", "description": "description", "category": "category", "meta": "widgets" },
+          "fields": { "label": "titel", "description": "beschrijving", "category": "category", "meta": "widgets" },
           "route": "reportView",
           "countLabel": "Widgets: {count}"
         }
