@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Pick, claim, release and finish pool stories (accounts/WORKER.md).
 
-  bin/stories-pick.py list  [--model sonnet|opus] [--login <your login>] [--limit 20]
+  bin/stories-pick.py list  [--model sonnet|opus] [--login <your login>] [--limit 200]
   bin/stories-pick.py claim <owner/repo#n> --worker <name> --assignee <your login>
   bin/stories-pick.py release <owner/repo#n> --worker <name> [--assignee <login> --stale|--unassign]
   bin/stories-pick.py stale [--hours 2]           # claimed stories with no comment for 2 h
@@ -175,6 +175,11 @@ def cmd_claim(a):
     print(f"claimed {a.story} as {a.worker} ({a.assignee})")
 
 
+# How far down the ready list `next` goes before it gives up; the search already fetched up to 1,000 stories, so a lost
+# claim costs one claim call, not a new search (Ruben, 1 Jan 2027: 20 was too few to pick from).
+NEXT_TRIES = 200
+
+
 def cmd_next(a):
     """Claim the next story in `list` order (continue, assigned, open) and print its body, so a worker takes work instead
     of browsing the list and stopping on "nothing buildable" (1 Jan 2027: 42 of 83 runs in three hours ended before 35
@@ -186,7 +191,7 @@ def cmd_next(a):
         if not h or h[0] == a.worker:
             cont.append(i)
     candidates = cont + ready(f"assignee:{a.assignee}", a.model, 1) + ready("no:assignee", a.model)
-    for i in candidates[:30]:
+    for i in candidates[:NEXT_TRIES]:
         a.story = ref(i)
         try:
             cmd_claim(a)
@@ -247,7 +252,7 @@ def main():
     ap.add_argument("--assignee", default="")
     ap.add_argument("--login", default="", help="your account's GitHub login (accounts/worker-logins.tsv)")
     ap.add_argument("--model", default="opus")
-    ap.add_argument("--limit", type=int, default=20)
+    ap.add_argument("--limit", type=int, default=200)
     ap.add_argument("--hours", type=float, default=2)
     ap.add_argument("--stale", action="store_true")
     ap.add_argument("--unassign", action="store_true", help="release: also remove your account's assignment")
