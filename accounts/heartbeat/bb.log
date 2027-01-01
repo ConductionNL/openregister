@@ -3623,3 +3623,6 @@ pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=prese
 2027-01-01T20:58:42Z bb-1 end ConductionNL/.github#1456 slice 1 built, draft PR ConductionNL/tables#167, claim kept
 2027-01-01T20:58:42Z bb-1 run-end 20m reason:context-full stories:ConductionNL/.github#1456
 - 2027-01-01T21:06:58Z bb-7 run-end 40m reason:other: final line of this run, superseding the two run-end lines above (written at 31m and 34m); worked on after them (opencatalogi#4126 head c331d0b); the review queue listing timed out twice at the end stories:ConductionNL/integriq#6296,ConductionNL/decidiq#3263,ConductionNL/opencatalogi#4126
+2027-01-01T21:13:15Z bb-5 start pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL config skill:yes reviewskill:yes
+2027-01-01T21:31:19Z bb-5 end ConductionNL/hermiq#2604 slice of five parameter-object tests, PR ConductionNL/hermiq#3294; reviews: learniq#4661 approve, thematiq#4702 approve
+- 2027-01-01T21:31:19Z bb-5 run-end 28m reason:other: review queue held only superseded or conflicting PRs (openregister#18226, #20187, #19614 unclaimed), hermiq coverage is near complete, thematiq#3758 has no flagged unit left and next kept returning it stories:ConductionNL/hermiq#2604,ConductionNL/thematiq#3758
