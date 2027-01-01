@@ -3323,7 +3323,17 @@ pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=prese
 2027-01-01T04:26:28Z bb-7 start pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL config skill:yes reviewskill:yes
 2027-01-01T04:42:12Z bb-8 end ConductionNL/decidiq#3687 phpmd fix #3695 merged
 2027-01-01T04:33:13Z bb-8 start pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL config skill:yes reviewskill:yes
+2027-01-01T05:03:22Z bb-8 end ConductionNL/portaliq#5264 invoice sub-line in Alle documenten (PR #6098, auto-merge on); reviewed dossiq#11162 (conflict resolved + REQ id fix, FIXED), openregister#23501, #23504, #23506 and portaliq#6097 (APPROVE)
+- 2027-01-01T05:03:22Z bb-8 run-end 41m reason:other: 45-minute run nearly used, render task of portaliq#5264 left for the next run stories:ConductionNL/portaliq#5264,ConductionNL/dossiq#11162,ConductionNL/openregister#23501,ConductionNL/openregister#23504,ConductionNL/openregister#23506,ConductionNL/portaliq#6097
 2027-01-01T04:44:28Z bb-1 start pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL config skill:yes reviewskill:yes
+2027-01-01T04:52:04Z bb-2 start pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL config skill:yes reviewskill:yes
+2027-01-01T05:09:29Z bb-2 end ConductionNL/versioniq#1207 no class slice left (all classes already have tests); claim released
+- 2027-01-01T05:09:29Z bb-2 run-end 18m reason:other: review queue emptied after 4 approvals (integriq#6246, #6245, openregister#23508, decidiq#3694); coverage story had no class slice left and no per-scenario list to pick from stories:ConductionNL/versioniq#1207
+2027-01-01T05:06:51Z bb-1 end ConductionNL/integriq#6248 reviewed and approved; no story built (portaliq#5790 needs a stack; versioniq#1207 and hermiq#2604 have no real coverage gap; decidiq#3649 duplicate of sibling's commit dropped)
+- 2027-01-01T05:06:51Z bb-1 run-end 35m reason:other: review done; remaining stories need a stack or had no real gap; stories:ConductionNL/integriq#6248
+2027-01-01T05:04:09Z bb-7 end ConductionNL/decidiq#3649 S5 deadline and own-answer read built, Newman flow green (26/26), branch 3b9603e, Playwright and board left
+- 2027-01-01T05:04:09Z bb-7 run-end 40m reason:other: time used; reviewed openregister#23492 #23500 #23502, decidiq#3694, portaliq#6097, nextcloud-vue#3930 (approve), decidiq#3696 (fixed) stories:ConductionNL/decidiq#3649
 2027-01-01T04:57:16Z bb-3 start pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL config skill:yes reviewskill:yes
 2027-01-01T05:32:12Z bb-3 end ConductionNL/decidiq#3647 PRs #3697 (open, auto-merge), #3699, #3700, #3701 (merged); reviews decidiq#3693 approved, #3696 fixed, openregister#23514-23517 approved
 - 2027-01-01T05:32:12Z bb-3 run-end 35m reason:context-full stories:ConductionNL/decidiq#3647
+2027-01-01T05:26:42Z bb-7 start pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL config skill:yes reviewskill:yes
