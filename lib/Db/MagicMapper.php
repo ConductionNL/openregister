@@ -672,14 +672,8 @@ class MagicMapper extends AbstractObjectMapper implements
 		$this->schemaMapper    = $lookups->schemaMapper;
 		$this->registerMapper  = $lookups->registerMapper;
 		$this->container       = $lookups->container;
-		$this->userSession     = $identity->userSession;
-		$this->groupManager    = $identity->groupManager;
-		$this->userManager     = $identity->userManager;
-		$this->config          = $runtime->config;
-		$this->appConfig       = $runtime->appConfig;
-		$this->textSearch      = new TextSearchConfiguration(db: $db, appConfig: $runtime->appConfig);
-		$this->eventDispatcher = $runtime->eventDispatcher;
-		$this->logger          = $runtime->logger;
+		$this->assignIdentity(identity: $identity);
+		$this->assignRuntime(db: $db, runtime: $runtime);
 
 		// Initialize specialized handlers for modular functionality.
 		//
@@ -703,6 +697,37 @@ class MagicMapper extends AbstractObjectMapper implements
 		// issue #1564 for the original trigger conditions.
 		$this->initializeHandlers();
 	}//end __construct()
+
+	/**
+	 * Keep the caller's session and the user and group managers from the identity bundle.
+	 *
+	 * @param MagicMapperIdentity $identity The session, group and user managers.
+	 *
+	 * @return void
+	 */
+	private function assignIdentity(MagicMapperIdentity $identity): void {
+		$this->userSession  = $identity->userSession;
+		$this->groupManager = $identity->groupManager;
+		$this->userManager  = $identity->userManager;
+
+	}//end assignIdentity()
+
+	/**
+	 * Keep the configuration, event dispatcher and logger from the runtime bundle, and set up text search.
+	 *
+	 * @param IDBConnection      $db      The database connection text search runs on.
+	 * @param MagicMapperRuntime $runtime The configuration, event dispatcher and logger.
+	 *
+	 * @return void
+	 */
+	private function assignRuntime(IDBConnection $db, MagicMapperRuntime $runtime): void {
+		$this->config          = $runtime->config;
+		$this->appConfig       = $runtime->appConfig;
+		$this->textSearch      = new TextSearchConfiguration(db: $db, appConfig: $runtime->appConfig);
+		$this->eventDispatcher = $runtime->eventDispatcher;
+		$this->logger          = $runtime->logger;
+
+	}//end assignRuntime()
 
 	/**
 	 * Get the configured database table prefix.
