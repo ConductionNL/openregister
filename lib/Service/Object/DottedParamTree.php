@@ -63,25 +63,32 @@ final class DottedParamTree {
 	 * @spec openspec/specs/zoeken-filteren/spec.md
 	 */
 	public function nest(string $key, mixed $value): void {
-		$parts = explode('_', $key);
-		$params = $this->params;
-		$current = &$params;
-		$lastIndex = count($parts) - 1;
+		$this->params = self::withPath(node: $this->params, parts: explode('_', $key), value: $value);
+	}//end nest()
 
-		foreach ($parts as $index => $part) {
-			if ($index === $lastIndex) {
-				$current[$part] = $value;
-				continue;
-			}
-
-			if (isset($current[$part]) === false || is_array($current[$part]) === false) {
-				$current[$part] = [];
-			}
-
-			$current = &$current[$part];
+	/**
+	 * The node with the value set at the path; a scalar met on the way is replaced by an array.
+	 *
+	 * @param array<string, mixed> $node  The node to set the value in.
+	 * @param array<int, string>   $parts The remaining path segments, at least one.
+	 * @param mixed                $value The value.
+	 *
+	 * @return array<string, mixed> The node with the value set.
+	 */
+	private static function withPath(array $node, array $parts, mixed $value): array {
+		$head = array_shift($parts);
+		if ($parts === []) {
+			$node[$head] = $value;
+			return $node;
 		}
 
-		unset($current);
-		$this->params = $params;
-	}//end nest()
+		$child = [];
+		if (isset($node[$head]) === true && is_array($node[$head]) === true) {
+			$child = $node[$head];
+		}
+
+		$node[$head] = self::withPath(node: $child, parts: $parts, value: $value);
+
+		return $node;
+	}//end withPath()
 }//end class
