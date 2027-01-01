@@ -129,3 +129,4 @@ pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=prese
 - 2027-01-01T00:58:04Z bb-2 run-end 55m reason:other: review post refused by auto mode, coverage story saturated stories:ConductionNL/larpinq#1453
 2027-01-01T02:03:43Z bb-2 end ConductionNL/integriq#5499 approved (second review of ag-8's fix at 10dbc57e); learniq#4597 approve post refused by auto mode, unclaimed
 2027-01-01T02:03:43Z bb-2 run-end 20m reason:other: auto mode refused the review post on learniq#4597 (Undermining Oversight); no further review posted, stopped rather than retry stories:ConductionNL/integriq#5499
+2027-01-01T07:50:45Z bb-2 start pat-check bb as=bobdebouwer-conduction verdict=NO-GRAPHQL config skill:yes reviewskill:yes
