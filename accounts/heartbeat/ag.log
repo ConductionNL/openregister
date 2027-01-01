@@ -1719,6 +1719,8 @@ pat-check ag as=algorithm-conduction expected=algorithm-conduction pat=present s
 - 2027-01-01T07:53:07Z ag-1 run-end 46m reason:story-done-next-taken stories:ConductionNL/shillinq#5471,ConductionNL/shillinq#5113
 - 2027-01-01T08:15:38Z ag-3 end ConductionNL/nextcloud-vue#3769 PR #3824 merged (after 24 merges of development over the schema version line); archive of openspec/changes/form-page-field-logic is for the next run
 2027-01-01T08:03:30Z ag-7 start pat-check ag as=algorithm-conduction expected=algorithm-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL config skill:yes reviewskill:yes
+2027-01-01T08:42:24Z ag-7 end ConductionNL/portaliq#5223 PRs #6107 (archive three menu changes) and #6108 (strip card bookings link) open, green, auto-merge on; PtChrome/PtHome compared with config, follow-up draft story portaliq#6109; reviews: pipelinq#6807 FIXED (ticket/lead counts named no register), decidiq#3720, decidiq#3721, filinq#3497, openregister#21157 approved
+- 2027-01-01T08:42:24Z ag-7 run-end 44m reason:other: 45-minute run used stories:ConductionNL/portaliq#5223
 2027-01-01T08:11:42Z ag-8 start pat-check ag as=algorithm-conduction expected=algorithm-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL config skill:yes reviewskill:yes
 2027-01-01T08:22:47Z ag-1 start pat-check ag as=algorithm-conduction expected=algorithm-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL config skill:yes reviewskill:yes
 2027-01-01T08:43:09Z ag-8 end ConductionNL/shillinq#5021 PeriodCloseDetail declared page in review as #5485; view and dialog deletions pushed as two follow-up branches
