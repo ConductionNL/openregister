@@ -44,10 +44,9 @@ use RuntimeException;
 #[UsesClass(\OCA\OpenRegister\Exception\PdfAnonymisationException::class)]
 #[UsesClass(\OCA\OpenRegister\Files\Service\TextExtraction\PdfExtractor::class)]
 #[UsesClass(\OCA\OpenRegister\Files\Service\File\Pdf\PdfStructureInspector::class)]
-#[UsesClass(\OCA\OpenRegister\Support\Pdf\PdfPageTreeGuard::class)]
+#[UsesClass(\OCA\OpenRegister\Files\Service\File\Pdf\PdfPageTreeGuard::class)]
 #[UsesClass(\OCA\OpenRegister\Files\Service\File\Pdf\PdfResidualCheck::class)]
 #[UsesClass(\OCA\OpenRegister\Files\Service\File\Pdf\PdfStructureMeasure::class)]
-#[UsesClass(\OCA\OpenRegister\Files\Service\File\Pdf\PdfPageTreeGuard::class)]
 class PdfTextReplacerSappFailureTest extends TestCase {
 
 	/** @var LoggerInterface&MockObject */

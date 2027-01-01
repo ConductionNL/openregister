@@ -50,6 +50,7 @@ use OCP\IUser;
 use OCP\IUserSession;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\UsesClass;
+use PHPUnit\Framework\Attributes\UsesTrait;
 use PHPUnit\Framework\TestCase;
 use Psr\Container\ContainerInterface;
 use Psr\Log\LoggerInterface;
@@ -59,7 +60,6 @@ use Psr\Log\LoggerInterface;
 #[UsesClass(\OCA\OpenRegister\Db\EntityChangeDetector::class)]
 #[UsesClass(\OCA\OpenRegister\Db\JsonArrayColumn::class)]
 #[UsesClass(\OCA\OpenRegister\Db\Register::class)]
-#[UsesClass(\OCA\OpenRegister\Db\RegisterMapper::class)]
 #[UsesClass(\OCA\OpenRegister\Db\RegisterMapperServices::class)]
 #[UsesClass(\OCA\OpenRegister\Db\Register\ExactKeyHydration::class)]
 #[UsesClass(\OCA\OpenRegister\Db\Register\RegisterJson::class)]
@@ -71,8 +71,8 @@ use Psr\Log\LoggerInterface;
 #[UsesClass(\OCA\OpenRegister\Service\Flow\FlowNodeRightRefused::class)]
 #[UsesClass(\OCA\OpenRegister\Service\ObjectAction\ObjectActionDeclarationReader::class)]
 #[UsesClass(\OCA\OpenRegister\Service\ObjectAction\ObjectActionDefinition::class)]
-#[UsesClass(\OCA\OpenRegister\Db\Tenancy\OrganisationWriteGuardTrait::class)]
-#[UsesClass(\OCA\OpenRegister\Db\Tenancy\TenancyIdentityTrait::class)]
+#[UsesTrait(\OCA\OpenRegister\Db\Tenancy\OrganisationWriteGuardTrait::class)]
+#[UsesTrait(\OCA\OpenRegister\Db\Tenancy\TenancyIdentityTrait::class)]
 #[UsesClass(\OCA\OpenRegister\Db\MagicMapper\MagicCatalogueCache::class)]
 #[UsesClass(\OCA\OpenRegister\AppInfo\ClassAliasMap::class)]
 final class RegisterMapperActionStepsAuthorTest extends TestCase {

@@ -26,6 +26,9 @@ namespace OCA\OpenRegister\Service\Shacl;
 use EasyRdf\Graph;
 use EasyRdf\Literal;
 use EasyRdf\Resource;
+use OCA\OpenRegister\Service\Shacl\Constraint\ConstraintInput;
+use OCA\OpenRegister\Service\Shacl\Constraint\ValueNodes;
+
 
 /**
  * Validation of a data graph against compiled shapes (section 3 of the
@@ -97,16 +100,21 @@ final class ShapeEvaluator {
 	private Graph $data;
 
 	/**
+	 * The path walker over the data graph of the current `validate()`.
+	 *
+	 * @var PathWalker
+	 */
+	private PathWalker $walker;
+
+	/**
 	 * Constructor.
 	 *
 	 * @param ConstraintRegistry $registry The constraint components.
 	 * @param TargetResolver     $targets  The focus node finder.
-	 * @param PropertyPath       $paths    The path evaluator.
 	 */
 	public function __construct(
 		private readonly ConstraintRegistry $registry=new ConstraintRegistry(),
 		private readonly TargetResolver $targets=new TargetResolver(),
-		private readonly PropertyPath $paths=new PropertyPath(),
 	) {
 	}//end __construct()
 
@@ -127,6 +135,7 @@ final class ShapeEvaluator {
 		$this->depth       = 0;
 		$this->compiled    = $compiled;
 		$this->data        = $data;
+		$this->walker      = (new PropertyPath())->over(data: $data);
 		$results           = [];
 		foreach ($compiled['shapes'] as $shape) {
 			foreach ($this->targets->focusNodes(data: $data, targets: $shape['targets']) as $focus) {
@@ -136,6 +145,20 @@ final class ShapeEvaluator {
 
 		return new ShaclReport(results: $results);
 	}//end validate()
+
+	/**
+	 * What a constraint component checks for one focus node.
+	 *
+	 * @param Resource|Literal             $focus  The focus node.
+	 * @param array<int, Resource|Literal> $values The value nodes its path reaches.
+	 *
+	 * @return ConstraintInput
+	 *
+	 * @spec openspec/changes/shacl-validation/tasks.md#task-2.4
+	 */
+	private function input(Resource|Literal $focus, array $values): ConstraintInput {
+		return new ConstraintInput(data: $this->data, nodes: new ValueNodes(focus: $focus, values: $values));
+	}//end input()
 
 	/**
 	 * The results of one shape on one focus node, in the current `validate()`.
@@ -158,29 +181,59 @@ final class ShapeEvaluator {
 
 		$values = [$focus];
 		if ($shape['path'] !== null) {
-			$values = $this->paths->values(data: $this->data, focus: $focus, path: $shape['path']);
+			$values = $this->walker->values(focus: $focus, path: $shape['path']);
 		}
 
-		$results = [];
-		foreach ($shape['constraints'] as [$iri, $parameters]) {
-			foreach ($this->registry->component(iri: $iri)->validate($this->data, $focus, $values, $parameters) as $value) {
-				$results[] = new ShaclResult(
-					focusNode: $focus->toRdfPhp(),
-					component: $iri,
-					shape: $shape['id'],
-					severity: $shape['targets']['severity'],
-					path: $shape['path'],
-					value: $value?->toRdfPhp(),
-				);
-			}
-		}
-
+		$results = $this->violations(shape: $shape, input: $this->input(focus: $focus, values: $values));
 		foreach ($shape['properties'] as $property) {
 			$results = array_merge($results, $this->nested(property: $property, values: $values));
 		}
 
 		return $results;
 	}//end evaluate()
+
+	/**
+	 * One result per value that a constraint of the shape rejects.
+	 *
+	 * @param array<string, mixed> $shape The shape.
+	 * @param ConstraintInput      $input The focus node and its value nodes.
+	 *
+	 * @return array<int, ShaclResult>
+	 *
+	 * @spec openspec/changes/shacl-validation/tasks.md#task-2.4
+	 */
+	private function violations(array $shape, ConstraintInput $input): array {
+		$results = [];
+		foreach ($shape['constraints'] as [$iri, $parameters]) {
+			$context = ['focus' => $input->focus()->toRdfPhp(), 'component' => $iri, 'shape' => $shape];
+			foreach ($this->registry->component(iri: $iri)->validate($input, $parameters) as $value) {
+				$results[] = $this->result(context: $context, value: $value);
+			}
+		}
+
+		return $results;
+	}//end violations()
+
+	/**
+	 * One validation result.
+	 *
+	 * @param array{focus: array<string, mixed>, component: string, shape: array<string, mixed>} $context The focus node, component IRI and shape.
+	 * @param Resource|Literal|null                                                              $value   The offending value, or null.
+	 *
+	 * @return ShaclResult
+	 *
+	 * @spec openspec/changes/shacl-validation/tasks.md#task-2.4
+	 */
+	private function result(array $context, Resource|Literal|null $value): ShaclResult {
+		return new ShaclResult(
+			focusNode: $context['focus'],
+			component: $context['component'],
+			shape: $context['shape']['id'],
+			severity: $context['shape']['targets']['severity'],
+			path: $context['shape']['path'],
+			value: $value?->toRdfPhp(),
+		);
+	}//end result()
 
 	/**
 	 * The results of one `sh:property` shape on each value node, one level deeper.

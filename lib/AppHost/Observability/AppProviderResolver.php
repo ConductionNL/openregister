@@ -35,7 +35,7 @@ use Psr\Container\ContainerInterface;
  * registrations (#390). OpenRegister's container is the fallback for an app
  * without a registered container of its own.
  *
- * @spec openspec/changes/apphost-observability-engine/tasks.md#task-3.5
+ * @spec openspec/specs/apphost-observability/spec.md
  */
 class AppProviderResolver {
 	/**
@@ -58,7 +58,7 @@ class AppProviderResolver {
 	 *
 	 * @return object|null The provider, or null when the app registered none of that type.
 	 *
-	 * @spec openspec/changes/apphost-observability-engine/tasks.md#task-3.5
+	 * @spec openspec/specs/apphost-observability/spec.md
 	 */
 	public function resolve(string $appId, string $interface): ?object {
 		$alias     = $interface . '::' . $appId;
@@ -80,7 +80,7 @@ class AppProviderResolver {
 	 *
 	 * @return ContainerInterface The container.
 	 *
-	 * @spec openspec/changes/apphost-observability-engine/tasks.md#task-2.1
+	 * @spec openspec/specs/apphost-observability/spec.md
 	 */
 	public function own(): ContainerInterface {
 		return $this->container;

@@ -5,6 +5,7 @@ exports[`RegisterDescriptors.load shows a full inventory 1`] = `
   "absent": 1,
   "behind": 2,
   "error": "",
+  "incomplete": 0,
   "loading": false,
   "rows": [
     {
@@ -22,6 +23,7 @@ exports[`RegisterDescriptors.load shows an empty answer 1`] = `
   "absent": 0,
   "behind": 0,
   "error": "",
+  "incomplete": 0,
   "loading": false,
   "rows": [],
   "seenError": "",

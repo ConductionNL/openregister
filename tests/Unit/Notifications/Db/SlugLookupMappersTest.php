@@ -25,12 +25,13 @@ use OCA\OpenRegister\Notifications\Db\TimelineKindMapper;
 use OCA\OpenRegister\Tests\Unit\Db\RecordingQueryBuilderTrait;
 use OCP\IDBConnection;
 use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\CoversTrait;
 use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 
 #[CoversClass(\OCA\OpenRegister\Notifications\Db\ReferencePatternMapper::class)]
 #[CoversClass(\OCA\OpenRegister\Notifications\Db\TimelineKindMapper::class)]
-#[CoversClass(\OCA\OpenRegister\Notifications\Db\NotificationQueryTrait::class)]
+#[CoversTrait(\OCA\OpenRegister\Notifications\Db\NotificationQueryTrait::class)]
 #[UsesClass(\OCA\OpenRegister\Notifications\Db\ReferencePattern::class)]
 #[UsesClass(\OCA\OpenRegister\Notifications\Db\TimelineKind::class)]
 #[UsesClass(\OCA\OpenRegister\Notifications\Db\AdministeredDeclaration::class)]

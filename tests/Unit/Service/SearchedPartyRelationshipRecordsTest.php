@@ -34,8 +34,6 @@ use Psr\Container\ContainerInterface;
 #[CoversClass(\OCA\OpenRegister\Service\SearchedPartyRelationshipRecords::class)]
 #[UsesClass(\OCA\OpenRegister\Db\ObjectEntity::class)]
 #[UsesClass(\OCA\OpenRegister\Db\ContactLink::class)]
-#[UsesClass(\OCA\OpenRegister\Contract\ObjectSelection::class)]
-#[UsesClass(\OCA\OpenRegister\Contract\SearchOptions::class)]
 final class SearchedPartyRelationshipRecordsTest extends TestCase {
 
 	private function object(string $uuid, array $data): ObjectEntity {

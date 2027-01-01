@@ -52,10 +52,10 @@ final class HierarchyTableReaderPrimeTest extends TestCase {
 	 * @return IDBConnection
 	 */
 	private function db(array $rows, int $failures = 0): IDBConnection {
-		$db = $this->createMock(originalClassName: IDBConnection::class);
+		$db = $this->createMock(type: IDBConnection::class);
 		$db->method('prepare')->willReturnCallback(
 			function (string $sql) use ($rows, &$failures): IPreparedStatement {
-				$statement = $this->createMock(originalClassName: IPreparedStatement::class);
+				$statement = $this->createMock(type: IPreparedStatement::class);
 				$statement->method('execute')->willReturnCallback(
 					function (array $params) use ($sql, $rows, &$failures): IResult {
 						$this->queries[] = [$sql, $params];
@@ -64,7 +64,7 @@ final class HierarchyTableReaderPrimeTest extends TestCase {
 							throw new RuntimeException('catalogue unreachable');
 						}
 
-						$result = $this->createMock(originalClassName: IResult::class);
+						$result = $this->createMock(type: IResult::class);
 						$result->method('fetchAll')->willReturn($rows);
 						return $result;
 					}
@@ -90,7 +90,7 @@ final class HierarchyTableReaderPrimeTest extends TestCase {
 					['table_name' => 'oc_openregister_table_2_10', 'column_name' => 'unasked'],
 				]
 			),
-			logger: $this->createMock(originalClassName: LoggerInterface::class)
+			logger: $this->createMock(type: LoggerInterface::class)
 		);
 
 		$reader->primeColumns(columns: ['Parent', 'parent', '']);
@@ -117,7 +117,7 @@ final class HierarchyTableReaderPrimeTest extends TestCase {
 	public function testAnUnprimedColumnReadsItsOwnTable(): void {
 		$reader = new HierarchyTableReader(
 			db: $this->db(rows: [['table_name' => 'oc_openregister_table_1_10', 'column_name' => 'up']]),
-			logger: $this->createMock(originalClassName: LoggerInterface::class)
+			logger: $this->createMock(type: LoggerInterface::class)
 		);
 
 		$reader->primeColumns(columns: ['parent']);
@@ -135,7 +135,7 @@ final class HierarchyTableReaderPrimeTest extends TestCase {
 	public function testAFailedPrimeFallsBackToTheTableRead(): void {
 		$reader = new HierarchyTableReader(
 			db: $this->db(rows: [['table_name' => 'oc_openregister_table_1_10', 'column_name' => 'parent']], failures: 1),
-			logger: $this->createMock(originalClassName: LoggerInterface::class)
+			logger: $this->createMock(type: LoggerInterface::class)
 		);
 
 		$reader->primeColumns(columns: ['parent']);
@@ -153,7 +153,7 @@ final class HierarchyTableReaderPrimeTest extends TestCase {
 	public function testForgetDropsThePrimedAnswers(): void {
 		$reader = new HierarchyTableReader(
 			db: $this->db(rows: [['table_name' => 'oc_openregister_table_1_10', 'column_name' => 'parent']]),
-			logger: $this->createMock(originalClassName: LoggerInterface::class)
+			logger: $this->createMock(type: LoggerInterface::class)
 		);
 
 		$reader->primeColumns(columns: ['parent']);

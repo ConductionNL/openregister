@@ -27,7 +27,7 @@ namespace OCA\OpenRegister\Service\Survivorship;
 /**
  * One (entityType, attribute, sourceSystem) tuple.
  *
- * @spec openspec/changes/mdm-survivorship-engine/tasks.md#1.1
+ * @spec openspec/specs/mdm-survivorship/spec.md
  */
 final class TrustTuple {
 	/**
@@ -37,7 +37,7 @@ final class TrustTuple {
 	 * @param string $attribute    Attribute name to match.
 	 * @param string $sourceSystem Source system to match.
 	 *
-	 * @spec openspec/changes/mdm-survivorship-engine/tasks.md#1.1
+	 * @spec openspec/specs/mdm-survivorship/spec.md
 	 */
 	public function __construct(
 		public readonly string $entityType,

@@ -22,6 +22,7 @@ namespace OCA\OpenRegister\Tests\Unit\Db\MagicMapper;
 // phpcs:disable CustomSniffs.Functions.NamedParameters.RequireNamedParameters -- PHPUnit positional assertions.
 
 use OCA\OpenRegister\Db\MagicMapper;
+use OCA\OpenRegister\Tests\Unit\Db\MagicMapper\Support\MagicMapperFields;
 use OCA\OpenRegister\Db\MagicMapper\MagicOrganizationHandler;
 use OCA\OpenRegister\Db\MagicMapper\OrganisationScopeMembership;
 use OCA\OpenRegister\Db\ObjectEntity;
@@ -75,9 +76,7 @@ class CallerOrganisationsHoldTest extends TestCase {
 				return $scope;
 			}
 		);
-		$property = $class->getProperty('organizationHandler');
-		$property->setAccessible(true);
-		$property->setValue($mapper, $handler);
+		MagicMapperFields::set('organizationHandler', $mapper, $handler);
 
 		return $mapper;
 	}//end mapper()

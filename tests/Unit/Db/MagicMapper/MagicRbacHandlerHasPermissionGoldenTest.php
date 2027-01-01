@@ -72,6 +72,9 @@ use OCA\OpenRegister\Db\MagicMapper\MagicRbacSupport;
 #[UsesClass(\OCA\OpenRegister\Kernel\Contracts\AdministratorCheck::class)]
 #[UsesClass(\OCA\OpenRegister\Service\Authorization\AuthorizationBlock::class)]
 #[UsesClass(\OCA\OpenRegister\Service\Rbac\UndecidablePosture::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Db\ObjectEntity\ObjectEntityJson::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Db\ObjectEntity\ObjectSelfOverrides::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Db\ObjectEntity\ObjectTransientFields::class)]
 class MagicRbacHandlerHasPermissionGoldenTest extends TestCase {
 
 	private const FIXTURE = __DIR__ . '/fixtures/rbac-has-permission-golden.json';
@@ -131,6 +134,12 @@ class MagicRbacHandlerHasPermissionGoldenTest extends TestCase {
 		];
 	}//end objects()
 
+	/**
+	 * @return void
+	 *
+	 * @spec openspec/specs/rbac-default-deny/spec.md#requirement-an-empty-authorization-block-shall-preserve-open-default-allow
+	 * @spec openspec/specs/rbac-default-deny/spec.md#requirement-admin-group-and-object-owner-bypasses-shall-be-retained
+	 */
 	public function testHasPermissionMatchesGolden(): void {
 		$actual = [];
 		foreach (['wired', 'inherit off', 'bare', 'unresolvable'] as $wiring) {
