@@ -1031,7 +1031,7 @@ OC.L10N.register(
     "Could not start the connection. Check the provider and try again." : "No s’ha pogut iniciar la connexió. Comproveu el proveïdor i torneu-ho a provar.",
     "Council Role" : "Rol al consell",
     "Count" : "Recompte",
-    "count, count_distinct, sum, avg, min, max or sumexpr; count when empty. count_distinct counts the distinct values of the field; sumexpr adds up the section's expression over its objects." : "count, count_distinct, sum, avg, min o max; count si és buit. count_distinct compta els valors diferents del camp.",
+    "count, count_distinct, sum, avg, min, max or sumexpr; count when empty. count_distinct counts the distinct values of the field; sumexpr adds up the section's expression over its objects." : "count, count_distinct, sum, avg, min, max o sumexpr; count si és buit. count_distinct compta els valors diferents del camp; sumexpr suma l'expressió de la secció sobre els seus objectes.",
     "count, sum, avg, min or max; count when empty." : "count, sum, avg, min o max; count quan és buit.",
     "Counted from Easter" : "Comptat a partir de Pasqua",
     "Counting objects..." : "Comptant objectes...",
