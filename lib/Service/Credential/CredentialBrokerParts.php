@@ -72,8 +72,10 @@ final class CredentialBrokerParts {
 			admission: $this->guards->admission(),
 			providers: $this->guards->providers(),
 			secrets: $this->guards->secrets(),
-			injectables: new InjectableSecretRead(sources: $this->sources, outbound: $this->outbound),
-			writes: new InjectableSecretWrites(writer: $this->outbound->tokens->secretWriter, logger: $this->outbound->logger)
+			store: new InjectableSecretStore(
+				reads: new InjectableSecretRead(sources: $this->sources, outbound: $this->outbound),
+				writes: new InjectableSecretWrites(writer: $this->outbound->tokens->secretWriter, logger: $this->outbound->logger)
+			)
 		);
 	}//end injectablePath()
 

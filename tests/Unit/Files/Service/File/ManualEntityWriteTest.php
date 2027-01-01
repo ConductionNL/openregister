@@ -28,6 +28,7 @@ use OCA\OpenRegister\Files\Service\File\FileChunkMatches;
 use OCA\OpenRegister\Files\Service\File\ManualEntityAuditRows;
 use OCA\OpenRegister\Files\Service\File\ManualEntityCatalogueEntry;
 use OCA\OpenRegister\Files\Service\File\ManualEntityRelationRows;
+use OCA\OpenRegister\Files\Service\File\ManualEntityRows;
 use OCA\OpenRegister\Files\Service\File\ManualEntityRequest;
 use OCA\OpenRegister\Files\Service\File\ManualEntityWrite;
 use OCA\OpenRegister\Kernel\Contracts\Core\AuditRowInsertInterface;
@@ -82,11 +83,13 @@ class ManualEntityWriteTest extends TestCase
             db: $this->db,
             logger: $this->logger,
             catalogueEntry: new ManualEntityCatalogueEntry(gdprEntityMapper: $entities),
-            relationRows: new ManualEntityRelationRows(
-                entityRelationMapper: $this->createMock(EntityRelationMapperInterface::class),
-                personCapacity: null
+            rows: new ManualEntityRows(
+                relations: new ManualEntityRelationRows(
+                    entityRelationMapper: $this->createMock(EntityRelationMapperInterface::class),
+                    personCapacity: null
+                ),
+                audit: new ManualEntityAuditRows(auditTrailMapper: $this->audit),
             ),
-            auditRows: new ManualEntityAuditRows(auditTrailMapper: $this->audit),
         );
     }
 

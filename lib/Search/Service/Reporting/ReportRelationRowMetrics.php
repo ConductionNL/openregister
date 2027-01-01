@@ -288,6 +288,129 @@ final class ReportRelationRowMetrics {
 	}//end seriesCounts()
 
 	/**
+	 * A series' metric per bucket label, and per column value when the section splits by `columnBy`.
+	 *
+	 * @param ReportSectionSource  $source Where the section counts.
+	 * @param array<string, mixed> $call   `{filter, rows, period, dateField, gap, metric, field, columnBy}`: as seriesCounts()
+	 *                                     takes it, plus the metric, its plain field (null for a count) and the column field or path (or null).
+	 *
+	 * @return array{
+	 *     totals: array<string, int|float|null>,
+	 *     cells: list<array{row: string, column: string, value: int|float|null}>,
+	 *     columns: array<string, int|float|null>
+	 * }
+	 *         The metric over every row of a bucket, and its metric per bucket and column value.
+	 *
+	 * @SuppressWarnings(PHPMD.StaticAccess) AggregateReportPeriods::label() and ReportRelationPaths::split() are pure.
+	 *
+	 * @spec openspec/changes/report-series-relation-sums/specs/rapportage-bi-export/spec.md
+	 */
+	public function seriesMetric(ReportSectionSource $source, array $call): array {
+		$rows = $this->groups->filledRows(source: $source, read: self::metricRead(call: $call));
+
+		return self::answered(call: $call, values: self::bucketValues(rows: $rows, call: $call));
+	}//end seriesMetric()
+
+	/**
+	 * What a series metric reads: the column and metric fields, the plain date field and the filter.
+	 *
+	 * @param array<string, mixed> $call As seriesMetric() takes it.
+	 *
+	 * @return array<string, mixed>
+	 *
+	 * @SuppressWarnings(PHPMD.StaticAccess) ReportRelationPaths::split() is pure.
+	 *
+	 * @spec openspec/changes/report-series-relation-sums/specs/rapportage-bi-export/spec.md
+	 */
+	private static function metricRead(array $call): array {
+		$plainDate = null;
+		if (ReportRelationPaths::split(field: (string)$call['dateField']) === null) {
+			$plainDate = (string)$call['dateField'];
+		}
+
+		$paths = array_values(array_filter([($call['columnBy'] ?? null), ($call['field'] ?? null)], 'is_string'));
+
+		return ['paths' => $paths, 'field' => $plainDate, 'filter' => $call['filter']] + ReportRelationAggregates::relationFilter(call: $call);
+	}//end metricRead()
+
+	/**
+	 * The metric over each bucket's values, and over each bucket and column's values.
+	 *
+	 * @param array<string, mixed> $call   As seriesMetric() takes it.
+	 * @param array<string, mixed> $values `{totals, cells, columns}` as bucketValues() gives them.
+	 *
+	 * @return array{totals: array<string, int|float|null>, cells: list<array<string, mixed>>, columns: array<string, int|float|null>}
+	 *
+	 * @spec openspec/changes/report-series-relation-sums/specs/rapportage-bi-export/spec.md
+	 */
+	private static function answered(array $call, array $values): array {
+		$metric = (string)$call['metric'];
+		$flat = [];
+		foreach ($values['cells'] as $label => $byColumn) {
+			foreach (ReportRelationAggregates::aggregated(metric: $metric, values: $byColumn) as $column => $value) {
+				$flat[] = ['row' => (string)$label, 'column' => (string)$column, 'value' => $value];
+			}
+		}
+
+		return [
+			'totals' => ReportRelationAggregates::aggregated(metric: $metric, values: $values['totals']),
+			'cells' => $flat,
+			'columns' => ReportRelationAggregates::aggregated(metric: $metric, values: $values['columns']),
+		];
+	}//end answered()
+
+	/**
+	 * The metric's values per bucket label, and per bucket and column value, rows without a date left out.
+	 *
+	 * @param array<int, array<string, mixed>> $rows The filled, kept rows.
+	 * @param array<string, mixed>             $call As seriesMetric() takes it.
+	 *
+	 * @return array{totals: array<string, list<int|float>>, cells: array<string, array<string, list<int|float>>>, columns: array<string, array>}
+	 *
+	 * @SuppressWarnings(PHPMD.StaticAccess) AggregateReportPeriods::label() is pure.
+	 *
+	 * @spec openspec/changes/report-series-relation-sums/specs/rapportage-bi-export/spec.md
+	 */
+	private static function bucketValues(array $rows, array $call): array {
+		$values = ['totals' => [], 'cells' => [], 'columns' => []];
+		foreach ($rows as $row) {
+			$date = ($row[(string)$call['dateField']] ?? null);
+			if (is_string($date) === true && $date !== '') {
+				$label = AggregateReportPeriods::label(key: $date, gap: (string)$call['gap']);
+				$values = self::added(values: $values, entry: ['label' => $label, 'row' => $row, 'call' => $call]);
+			}
+		}
+
+		return $values;
+	}//end bucketValues()
+
+	/**
+	 * One row's values added to its bucket, and to its column of the bucket.
+	 *
+	 * @param array<string, mixed> $values `{totals, cells, columns}` so far.
+	 * @param array<string, mixed> $entry  `{label, row, call}`: the bucket label, the row and the series call.
+	 *
+	 * @return array<string, mixed> The values with the row added.
+	 *
+	 * @SuppressWarnings(PHPMD.StaticAccess) The shared row helpers of ReportRelationAggregates are pure.
+	 *
+	 * @spec openspec/changes/report-series-relation-sums/specs/rapportage-bi-export/spec.md
+	 */
+	private static function added(array $values, array $entry): array {
+		$label = (string)$entry['label'];
+		$own = ReportRelationAggregates::valueOf(row: $entry['row'], field: ($entry['call']['field'] ?? null));
+		$values['totals'][$label] = array_merge(($values['totals'][$label] ?? []), $own);
+		$columnBy = ($entry['call']['columnBy'] ?? null);
+		if ($columnBy !== null) {
+			$column = ReportRelationAggregates::groupKey(value: ($entry['row'][$columnBy] ?? null));
+			$values['cells'][$label][$column] = array_merge(($values['cells'][$label][$column] ?? []), $own);
+			$values['columns'][$column] = array_merge(($values['columns'][$column] ?? []), $own);
+		}
+
+		return $values;
+	}//end added()
+
+	/**
 	 * The rows counted per bucket label of their date, rows without a date left out.
 	 *
 	 * @param array<int, array<string, mixed>> $rows      The filled, kept rows.
