@@ -29,6 +29,7 @@ use OCA\OpenRegister\Db\MagicMapper\MagicRbacHandler;
 use OCA\OpenRegister\Db\MagicMapper\MagicSearchAccess;
 use OCA\OpenRegister\Db\MagicMapper\MagicSearchCore;
 use OCA\OpenRegister\Db\MagicMapper\MagicSearchHandler;
+use OCA\OpenRegister\Db\MagicMapper\ObjectFieldColumn;
 use OCA\OpenRegister\Db\MagicMapper\ObjectFieldFilter;
 use OCA\OpenRegister\Service\DateTimeNormalizer;
 use OCA\OpenRegister\Service\Object\SchemaTypeConverter;
@@ -99,7 +100,7 @@ class MagicSearchHandlerCastColumnQuotingTest extends TestCase {
 	}//end columnRef()
 
 	public function testCastColumnOnPostgresIsQuotedBeforeTheCast(): void {
-		$field = new ObjectFieldFilter(qb: $this->queryBuilder(), columnName: 'status_code', propertyType: 'integer', isPostgres: true);
+		$field = new ObjectFieldFilter(qb: $this->queryBuilder(), column: new ObjectFieldColumn(name: 'status_code', propertyType: 'integer'), isPostgres: true);
 
 		$ref = $this->columnRef(field: $field, value: 'not-a-number');
 
@@ -108,7 +109,7 @@ class MagicSearchHandlerCastColumnQuotingTest extends TestCase {
 	}//end testCastColumnOnPostgresIsQuotedBeforeTheCast()
 
 	public function testCastColumnOnMysqlIsQuotedInsideTheCast(): void {
-		$field = new ObjectFieldFilter(qb: $this->queryBuilder(), columnName: 'status_code', propertyType: 'integer', isPostgres: false);
+		$field = new ObjectFieldFilter(qb: $this->queryBuilder(), column: new ObjectFieldColumn(name: 'status_code', propertyType: 'integer'), isPostgres: false);
 
 		$ref = $this->columnRef(field: $field, value: ['200', 'open']);
 
@@ -117,7 +118,7 @@ class MagicSearchHandlerCastColumnQuotingTest extends TestCase {
 	}//end testCastColumnOnMysqlIsQuotedInsideTheCast()
 
 	public function testUncastColumnStaysAPlainColumnName(): void {
-		$field = new ObjectFieldFilter(qb: $this->queryBuilder(), columnName: 'status_code', propertyType: 'integer', isPostgres: true);
+		$field = new ObjectFieldFilter(qb: $this->queryBuilder(), column: new ObjectFieldColumn(name: 'status_code', propertyType: 'integer'), isPostgres: true);
 
 		$this->assertSame('t.status_code', $this->columnRef(field: $field, value: 404));
 	}//end testUncastColumnStaysAPlainColumnName()

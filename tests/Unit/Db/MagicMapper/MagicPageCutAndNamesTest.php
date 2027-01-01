@@ -29,6 +29,7 @@ namespace OCA\OpenRegister\Tests\Unit\Db\MagicMapper;
 
 use OCA\OpenRegister\Db\MagicMapper\MagicTableIndexRun;
 use OCA\OpenRegister\Db\MagicMapper\MagicUnionPage;
+use OCA\OpenRegister\Db\MagicMapper\ObjectFieldColumn;
 use OCA\OpenRegister\Db\MagicMapper\ObjectFieldFilter;
 use OCP\DB\QueryBuilder\IQueryBuilder;
 use PHPUnit\Framework\Attributes\CoversClass;
@@ -99,7 +100,7 @@ class MagicPageCutAndNamesTest extends TestCase {
 	}//end testTheColumnIndexNameUsesTheShortTableNameNotThePrefixedOne()
 
 	public function testTheFieldFilterReferencesItsColumnOnTheMainTableAlias(): void {
-		$filter = new ObjectFieldFilter($this->createMock(IQueryBuilder::class), 'amount', 'number', true);
+		$filter = new ObjectFieldFilter(qb: $this->createMock(IQueryBuilder::class), column: new ObjectFieldColumn(name: 'amount', propertyType: 'number'), isPostgres: true);
 
 		$this->assertSame('t.amount', $filter->columnRef());
 		$this->assertFalse($filter->translatable);
