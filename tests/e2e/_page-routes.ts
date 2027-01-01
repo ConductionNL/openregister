@@ -82,7 +82,7 @@ export const SearchTrailIndex = '/search-trails'
 /** `src/views/logs/AuditTrailIndex.vue` — audit-trail log. */
 export const AuditTrailIndex = '/audit-trails'
 
-/** `src/views/files/FilesIndex.vue` — files surface. */
+/** The `files` manifest page (type `files`) — files surface. */
 export const FilesIndex = '/files'
 
 /** The declared AVG / GDPR page (`src/manifest.d/avg-page.json`). */

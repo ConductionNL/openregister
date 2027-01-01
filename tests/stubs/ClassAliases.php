@@ -182,6 +182,11 @@ namespace OCA\OpenRegister\Service\Retention {
 }
 
 namespace OCA\OpenRegister\Service\Schemas {
+	interface ExtendingFormDeclarationInterface extends \OCA\OpenRegister\Kernel\Contracts\Core\ExtendingFormDeclarationInterface {
+	}
+}
+
+namespace OCA\OpenRegister\Service\Schemas {
 	interface SemanticRoleHandlerInterface extends \OCA\OpenRegister\Kernel\Contracts\Core\SemanticRoleHandlerInterface {
 	}
 }
