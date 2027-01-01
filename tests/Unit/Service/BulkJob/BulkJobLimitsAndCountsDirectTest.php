@@ -55,6 +55,7 @@ use Psr\Log\NullLogger;
 #[UsesClass(\OCA\OpenRegister\Service\BulkJob\BulkJobExecutorStores::class)]
 #[UsesClass(\OCA\OpenRegister\Service\BulkJob\BulkJobExecutorServices::class)]
 #[UsesClass(\OCA\OpenRegister\Db\BulkJob::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\AppInfo\ClassAliasMap::class)]
 class BulkJobLimitsAndCountsDirectTest extends TestCase {
 
 	/**

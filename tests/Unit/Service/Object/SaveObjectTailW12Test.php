@@ -178,6 +178,13 @@ use OCA\OpenRegister\Service\Object\SaveObject\ObjectSaveGuards;
 #[UsesClass(\OCA\OpenRegister\Db\AuditTrail\AuditedChangeDetails::class)]
 #[UsesClass(\OCA\OpenRegister\Service\Object\SaveObject\ObjectSaveGuards::class)]
 #[UsesClass(\OCA\OpenRegister\Service\Object\SaveObject\SaveVerdict::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Db\ObjectEntity\ObjectEntityJson::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Db\ObjectEntity\ObjectSelfOverrides::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Db\ObjectEntity\ObjectTransientFields::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Db\Schema\EnabledAnnotation::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Db\Schema\SchemaDocumentMemo::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Service\Object\OwnIdProperty::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Service\Object\SaveObject\SaveObjectWriting::class)]
 final class SaveObjectTailW12Test extends TestCase {
 
 	private const UUID = 'dec9ac6e-a4fd-40fc-be5f-e7ef6e5defb4';

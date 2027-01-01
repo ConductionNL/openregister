@@ -402,18 +402,34 @@ final class UserTaskConfig {
 	 * @spec openspec/specs/flow-typed-principals/spec.md
 	 */
 	public function performers(array $config): array {
-		return array_merge(
-			PrincipalReference::listFrom(value: ($config['assignee'] ?? null)),
-			PrincipalReference::listFrom(value: ($config['candidates'] ?? null)),
-			PrincipalReference::listFrom(value: ($config['routingFallback'] ?? null)),
-			PrincipalReference::listOfType(value: ($config['candidateUsers'] ?? null), type: 'user'),
-			PrincipalReference::listOfType(value: ($config['candidateGroups'] ?? null), type: 'group'),
+		return array_merge(...array_values($this->performersByField(config: $config)));
+	}//end performers()
+
+	/**
+	 * The same performers as {@see self::performers()}, keyed by the config field each came from.
+	 *
+	 * @param array<string, mixed> $config The step configuration.
+	 *
+	 * @return array<string, array<int, PrincipalReference>> The references per field name.
+	 *
+	 * @SuppressWarnings(PHPMD.StaticAccess) `PrincipalReference::listFrom()` and
+	 * `listOfType()` are named constructors on a value object.
+	 *
+	 * @spec openspec/specs/flow-typed-principals/spec.md
+	 */
+	public function performersByField(array $config): array {
+		return [
+			'assignee' => PrincipalReference::listFrom(value: ($config['assignee'] ?? null)),
+			'candidates' => PrincipalReference::listFrom(value: ($config['candidates'] ?? null)),
+			'routingFallback' => PrincipalReference::listFrom(value: ($config['routingFallback'] ?? null)),
+			'candidateUsers' => PrincipalReference::listOfType(value: ($config['candidateUsers'] ?? null), type: 'user'),
+			'candidateGroups' => PrincipalReference::listOfType(value: ($config['candidateGroups'] ?? null), type: 'group'),
 			// `candidateRole` names a GROUP: the pre-typed guard resolved it
 			// through `isInGroup()`, so reading it as anything else would move
 			// who may answer on every stored flow that uses it.
-			PrincipalReference::listOfType(value: ($config['candidateRole'] ?? null), type: 'group')
-		);
-	}//end performers()
+			'candidateRole' => PrincipalReference::listOfType(value: ($config['candidateRole'] ?? null), type: 'group'),
+		];
+	}//end performersByField()
 
 	/**
 	 * Refuse a set value outside a published vocabulary, naming both.

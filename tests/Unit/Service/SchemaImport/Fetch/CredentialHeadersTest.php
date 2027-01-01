@@ -24,6 +24,7 @@ use PHPUnit\Framework\TestCase;
  * under the header it declares (or the default for its kind).
  */
 #[CoversClass(CredentialHeaders::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\AppInfo\ClassAliasMap::class)]
 class CredentialHeadersTest extends TestCase {
 
 	/**

@@ -164,6 +164,9 @@ use OCA\OpenRegister\Service\Rules\SaveWarnings;
 #[UsesClass(\OCA\OpenRegister\Service\Flow\RegistryStepDispatcher::class)]
 #[UsesClass(\OCA\OpenRegister\AppInfo\ClassAliasMap::class)]
 #[UsesClass(\OCA\OpenRegister\Kernel\Compat\DirectServiceAliases::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Service\BindingMap::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Service\ContractBindings::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Service\Flow\FlowRegistrar::class)]
 final class FlowWiringTest extends TestCase {
 
 	/**

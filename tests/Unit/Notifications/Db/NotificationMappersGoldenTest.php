@@ -39,6 +39,7 @@ use RuntimeException;
 #[CoversClass(\OCA\OpenRegister\Notifications\Db\QueuedNotificationMapper::class)]
 #[UsesClass(\OCA\OpenRegister\Notifications\Db\NotificationReadStateEntity::class)]
 #[UsesClass(\OCA\OpenRegister\Notifications\Db\QueuedNotification::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\AppInfo\ClassAliasMap::class)]
 class NotificationMappersGoldenTest extends TestCase {
 	use RecordingQueryBuilderTrait;
 

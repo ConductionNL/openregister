@@ -156,7 +156,7 @@ class AuditRetentionResolver implements AuditRetentionResolverInterface {
 	public function __construct(ContainerInterface $container, LoggerInterface $logger, ?IAppConfig $appConfig=null) {
 		$this->container = $container;
 		$this->logger = $logger;
-		$this->domainFloor = new DomainRetentionFloor(appConfig: $appConfig);
+		$this->domainFloor = new DomainRetentionFloor(appConfig: $appConfig, logger: $logger);
 
 	}//end __construct()
 

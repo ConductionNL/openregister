@@ -115,6 +115,7 @@ use OCA\OpenRegister\Kernel\Contracts\Value\ObjectDeletion;
 #[UsesClass(\OCA\OpenRegister\Service\Form\FormUploadTokenFiles::class)]
 #[UsesClass(\OCA\OpenRegister\Service\Object\ServerFilledProperty::class)]
 #[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\AppInfo\ClassAliasMap::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Kernel\Contracts\Objects\QuietWrites::class)]
 class FormSubmitServiceTest extends TestCase {
 
 	private ObjectService&MockObject $objects;

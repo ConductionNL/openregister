@@ -31,6 +31,7 @@ use RuntimeException;
 #[CoversClass(\OCA\OpenRegister\Service\Edepot\MdtoContainment::class)]
 #[UsesClass(\OCA\OpenRegister\Db\ObjectEntity::class)]
 #[UsesClass(\OCA\OpenRegister\Kernel\Contracts\ListQuery::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\AppInfo\ClassAliasMap::class)]
 class MdtoContainmentTest extends TestCase {
 
 	private ObjectReaderInterface&MockObject $objects;

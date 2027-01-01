@@ -21,14 +21,14 @@ declare(strict_types=1);
 namespace OCA\OpenRegister\Tests\Unit\Calendar;
 
 use OCA\OpenRegister\Calendar\CalDavWrapperSearch;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 
 /**
  * An empty pattern keeps every event, a UID search the event with that UID,
  * a filename search the event named `<UID>.ics`.
- *
- * @covers \OCA\OpenRegister\Calendar\CalDavWrapperSearch
  */
+#[CoversClass(\OCA\OpenRegister\Calendar\CalDavWrapperSearch::class)]
 class CalDavWrapperSearchTest extends TestCase {
 
 	private const EVENT = ['UID' => ['u-1', []], 'SUMMARY' => ['Bezwaar', []]];

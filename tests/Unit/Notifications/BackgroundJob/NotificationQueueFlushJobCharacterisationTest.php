@@ -45,6 +45,7 @@ use RuntimeException;
 #[UsesClass(\OCA\OpenRegister\Notifications\Service\Notification\DigestScheduleEvaluator::class)]
 #[UsesClass(\OCA\OpenRegister\Notifications\Service\Notification\NotificationDeliveryWindowService::class)]
 #[UsesClass(\OCA\OpenRegister\Notifications\Service\Notification\QueueWait::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Db\Schema\SchemaHydrateInput::class)]
 class NotificationQueueFlushJobCharacterisationTest extends TestCase
 {
 

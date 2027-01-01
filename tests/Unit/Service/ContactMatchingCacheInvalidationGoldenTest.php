@@ -33,6 +33,8 @@ use Psr\Log\LoggerInterface;
  */
 #[CoversClass(\OCA\OpenRegister\Service\ContactMatchingService::class)]
 #[UsesClass(\OCA\OpenRegister\Service\ContactMatchingMappers::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\AppInfo\ClassAliasMap::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Service\ContactMatchFormatter::class)]
 class ContactMatchingCacheInvalidationGoldenTest extends TestCase {
 
 	public static function objects(): array {

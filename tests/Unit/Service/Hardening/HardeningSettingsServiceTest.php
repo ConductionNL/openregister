@@ -55,6 +55,7 @@ use Psr\Log\LoggerInterface;
 #[UsesClass(\OCA\OpenRegister\Service\Hardening\HardeningSettingsStore::class)]
 #[UsesClass(\OCA\OpenRegister\Service\Hardening\AddressAllowlist::class)]
 #[UsesClass(\OCA\OpenRegister\Db\AuditRecording\AuditTrailRecorder::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Service\Hardening\HardeningControlCatalogue::class)]
 class HardeningSettingsServiceTest extends TestCase {
 
 	/**

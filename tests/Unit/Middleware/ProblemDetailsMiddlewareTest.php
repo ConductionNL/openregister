@@ -33,6 +33,7 @@ use PHPUnit\Framework\TestCase;
 #[UsesClass(\OCA\OpenRegister\Service\Oas\ProblemDetailsBuilder::class)]
 #[UsesClass(\OCA\OpenRegister\Kernel\Contracts\Core\ProblemDescription::class)]
 #[UsesClass(\OCA\OpenRegister\Kernel\Contracts\Core\ProblemStatement::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\AppInfo\ClassAliasMap::class)]
 class ProblemDetailsMiddlewareTest extends TestCase {
 
 	/**
