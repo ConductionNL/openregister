@@ -41,10 +41,10 @@ final class TraversalTest extends TestCase {
 		$walk     = new Traversal(insert: false, subjects: []);
 		$followed = $walk->follow(key: 'bnode a');
 
-		$this->assertTrue($followed->hasSeen(key: 'bnode a'));
-		$this->assertFalse($followed->hasSeen(key: 'bnode b'));
-		$this->assertFalse($walk->hasSeen(key: 'bnode a'));
-		$this->assertFalse($followed->insert);
+		$this->assertTrue(condition: $followed->hasSeen(key: 'bnode a'));
+		$this->assertFalse(condition: $followed->hasSeen(key: 'bnode b'));
+		$this->assertFalse(condition: $walk->hasSeen(key: 'bnode a'));
+		$this->assertFalse(condition: $followed->insert);
 	}//end testFollowingANodeLeavesTheOriginalWalkUnchanged()
 
 	/**
@@ -56,8 +56,8 @@ final class TraversalTest extends TestCase {
 		$triple = [['type' => 'bnode', 'value' => 'a'], ['type' => 'iri', 'value' => 'p:x'], ['type' => 'literal', 'value' => '1']];
 		$walk   = new Traversal(insert: true, subjects: ['bnode a' => [$triple]]);
 
-		$this->assertSame([$triple], $walk->triplesOf(key: 'bnode a'));
-		$this->assertSame([], $walk->triplesOf(key: 'bnode z'));
+		$this->assertSame(expected: [$triple], actual: $walk->triplesOf(key: 'bnode a'));
+		$this->assertSame(expected: [], actual: $walk->triplesOf(key: 'bnode z'));
 	}//end testTriplesOfASubject()
 
 	/**
@@ -69,8 +69,8 @@ final class TraversalTest extends TestCase {
 		$triple = [['type' => 'bnode', 'value' => 'a'], ['type' => 'iri', 'value' => 'p:x'], ['type' => 'literal', 'value' => '1']];
 		$walk   = (new Traversal(insert: false, subjects: ['bnode a' => [$triple]]))->follow(key: 'bnode a')->asInsert();
 
-		$this->assertTrue($walk->insert);
-		$this->assertTrue($walk->hasSeen(key: 'bnode a'));
-		$this->assertSame([$triple], $walk->triplesOf(key: 'bnode a'));
+		$this->assertTrue(condition: $walk->insert);
+		$this->assertTrue(condition: $walk->hasSeen(key: 'bnode a'));
+		$this->assertSame(expected: [$triple], actual: $walk->triplesOf(key: 'bnode a'));
 	}//end testAsInsertKeepsSubjectsAndSeenNodes()
 }//end class
