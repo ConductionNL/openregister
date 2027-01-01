@@ -1764,3 +1764,4 @@ pat-check ag as=algorithm-conduction expected=algorithm-conduction pat=present s
 - 2027-01-01T10:30:52Z ag-7 run-end 43m reason:other: 45 minutes used stories:ConductionNL/.github#1442,ConductionNL/shillinq#5496,ConductionNL/portaliq#5242
 2027-01-01T10:45:10Z ag-4 start pat-check ag as=algorithm-conduction expected=algorithm-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL config skill:yes reviewskill:yes
 2027-01-01T10:58:38Z ag-6 start pat-check ag as=algorithm-conduction expected=algorithm-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL config skill:yes reviewskill:maybe
+2027-01-01T11:03:54Z ag-6 run-end 25m reason:other: stories dossiq#11016 needed OpenRegister-side logic; promo PRs keepiq#3271 pipelinq#6840 pass promo-check but CI still running; portaliq#6153 claimed by another worker stories:ConductionNL/dossiq#11016
