@@ -117,28 +117,40 @@ class ReportRowSections {
 	 * @spec openspec/changes/report-conditional-share/specs/rapportage-bi-export/spec.md
 	 */
 	private function assertConditionalShare(array $section): void {
-		if (isset($section['conditionalShare']) === false) {
+		if (($section['conditionalShare'] ?? false) === false && isset($section['conditionalShare']) === false) {
 			return;
 		}
 
 		$name = (string)($section['key'] ?? '');
-		if ($section['conditionalShare'] !== true && $section['conditionalShare'] !== false) {
+		if (is_bool($section['conditionalShare']) === false) {
 			throw new InvalidArgumentException(sprintf('Section "%s": conditionalShare is true or false', $name));
 		}
 
-		if ($section['conditionalShare'] === false) {
-			return;
+		if ($section['conditionalShare'] === true) {
+			self::assertShareable(section: $section, name: $name);
 		}
+	}//end assertConditionalShare()
 
-		$grouped = ((string)($section['type'] ?? 'grouped') === 'grouped');
-		if ($grouped === false || is_string($section['condition'] ?? null) === false) {
+	/**
+	 * Refuse a section a conditional share cannot be given on.
+	 *
+	 * @param array<string, mixed> $section The section.
+	 * @param string               $name    The section's key, for the message.
+	 *
+	 * @return void
+	 *
+	 * @throws InvalidArgumentException When the section is not grouped with a condition, or merges groups.
+	 */
+	private static function assertShareable(array $section, string $name): void {
+		$grouped = ((string)($section['type'] ?? 'grouped') === 'grouped' && is_string($section['condition'] ?? null) === true);
+		if ($grouped === false) {
 			throw new InvalidArgumentException(sprintf('Section "%s": conditionalShare needs a grouped section with a condition', $name));
 		}
 
 		if (isset($section['emptyLabel']) === true || isset($section['limit']) === true) {
 			throw new InvalidArgumentException(sprintf('Section "%s": conditionalShare cannot be combined with emptyLabel or limit', $name));
 		}
-	}//end assertConditionalShare()
+	}//end assertShareable()
 
 	/**
 	 * Refuse a grouped section whose grouping, metric list or ordering options are malformed, before anything is read.
@@ -231,23 +243,32 @@ class ReportRowSections {
 			return self::metricData(section: $section, value: $this->counts->count(scope: $scope, condition: $condition));
 		}
 
-		$groupBy = (string)($section['groupBy'] ?? '');
-		$counts = $this->counts->groupCounts(scope: $scope->groupedBy(groupBy: $groupBy), condition: $condition);
-		$groups = [];
-		foreach ($counts as $key => $count) {
+		return ['groups' => $this->groupedConditionData(section: $section, scope: $scope)];
+	}//end conditionData()
+
+	/**
+	 * The groups of a grouped section with a condition, with the conditional share when asked.
+	 *
+	 * @param array<string, mixed> $section   The section.
+	 * @param ReportReadScope      $scope     Where and when the section counts.
+	 *
+	 * @return array<int, array<string, mixed>>
+	 */
+	private function groupedConditionData(array $section, ReportReadScope $scope): array {
+		$condition = new ReportCondition(condition: (string)$section['condition']);
+		$grouped = $scope->groupedBy(groupBy: (string)($section['groupBy'] ?? ''));
+		$groups  = [];
+		foreach ($this->counts->groupCounts(scope: $grouped, condition: $condition) as $key => $count) {
 			$groups[] = ['key' => (string)$key, 'value' => $count];
 		}
 
 		$shaped = (new ReportSectionRows())->countsShaped(groups: $groups, section: $section);
-		if (($section['conditionalShare'] ?? false) === true) {
-			$shaped = self::withConditionalShares(
-				groups: $shaped,
-				totals: $this->counts->groupTotals(scope: $scope->groupedBy(groupBy: $groupBy), condition: $condition)
-			);
+		if (($section['conditionalShare'] ?? false) !== true) {
+			return $shaped;
 		}
 
-		return ['groups' => $shaped];
-	}//end conditionData()
+		return self::withConditionalShares(groups: $shaped, totals: $this->counts->groupTotals(scope: $grouped, condition: $condition));
+	}//end groupedConditionData()
 
 	/**
 	 * Each group with the readable objects it holds, those meeting the condition and their share.
@@ -260,19 +281,16 @@ class ReportRowSections {
 	 * @spec openspec/changes/report-conditional-share/specs/rapportage-bi-export/spec.md
 	 */
 	private static function withConditionalShares(array $groups, array $totals): array {
-		foreach ($groups as $index => $group) {
-			$count    = (int)($totals[(string)($group['key'] ?? '')]['count'] ?? 0);
-			$matching = (int)($totals[(string)($group['key'] ?? '')]['matching'] ?? 0);
+		return array_map(
+			static function (array $group) use ($totals): array {
+				$count    = (int)($totals[(string)($group['key'] ?? '')]['count'] ?? 0);
+				$matching = (int)($totals[(string)($group['key'] ?? '')]['matching'] ?? 0);
+				$share    = ($count > 0) ? round(($matching / $count), 4) : 0.0;
 
-			$groups[$index]['count']            = $count;
-			$groups[$index]['conditionalCount'] = $matching;
-			$groups[$index]['conditionalShare'] = 0.0;
-			if ($count > 0) {
-				$groups[$index]['conditionalShare'] = round(($matching / $count), 4);
-			}
-		}
-
-		return $groups;
+				return $group + ['count' => $count, 'conditionalCount' => $matching, 'conditionalShare' => $share];
+			},
+			$groups
+		);
 	}//end withConditionalShares()
 
 	/**
