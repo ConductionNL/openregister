@@ -2689,3 +2689,4 @@ pat-check jc as=juanclaude-conduction expected=juanclaude-conduction pat=present
 2027-01-01T17:33:05Z jc-2 start pat-check jc as=juanclaude-conduction expected=juanclaude-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL config skill:yes reviewskill:yes
 2027-01-01T17:39:19Z jc-3 start pat-check jc as=juanclaude-conduction expected=juanclaude-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL config skill:yes reviewskill:no
 2027-01-01T17:47:12Z jc-4 start pat-check jc as=juanclaude-conduction expected=juanclaude-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL config skill:yes reviewskill:yes
+- 2027-01-01T17:47:31Z jc-7 note: left the changes rows openregister#21211 and #16603 alone; both are superseded by work already on main and two reviewers recommend closing them, which is the author's or Ruben's call
