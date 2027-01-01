@@ -3612,3 +3612,4 @@ pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=prese
 - 2027-01-01T20:40:55Z bb-6 run-end 19m reason:other: review queue rows already reviewed on their head (dossiq#10465, shillinq#4939, portaliq#5776 unclaimed), review-queue list hung; built five slices of the gate 122 story stories:ConductionNL/openregister#23080
 - 2027-01-01T20:26:23Z bb-7 start pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL config skill:yes reviewskill:yes
 2027-01-01T20:34:54Z bb-8 start pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL config skill:yes reviewskill:yes
+2027-01-01T20:44:52Z bb-1 start pat-check bb as=bobdebouwer-conduction verdict=NO-GRAPHQL config skill:yes reviewskill:no
