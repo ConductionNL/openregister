@@ -299,6 +299,7 @@ the acting context that deferred listeners already forward to their jobs.
 - **GIVEN** a save that defers a projection to a background job
 - **WHEN** the job writes and the audit entry is read
 - **THEN** it names the original actor and the cause of the save that deferred it
+- @e2e exclude audit behaviour asserted in unit tests, no screen of its own; asserted by phpunit:BackgroundJob\DeferredProjectionAuditOriginTest::testAProjectionWrittenLaterNamesTheActorAndTheCauseOfTheSaveThatDeferredIt
 
 #### Scenario: a scheduled job with no earlier act reads as scheduled
 
