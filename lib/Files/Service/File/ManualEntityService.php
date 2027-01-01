@@ -76,11 +76,7 @@ class ManualEntityService {
 		ManualEntityRecording $recording,
 		ManualEntityContext $context,
 	) {
-		$this->chunkMatches = new ManualEntityChunkMatches(
-			chunkMapper: $catalogue->chunkMapper,
-			matcher: $catalogue->matcher,
-			entityOrganisation: $context->entityOrganisation
-		);
+		$this->chunkMatches = self::chunkMatchesFrom(catalogue: $catalogue, context: $context);
 		$this->write = new ManualEntityWrite(
 			db: $recording->db,
 			logger: $context->logger,
@@ -90,6 +86,23 @@ class ManualEntityService {
 		);
 		$this->fileAccess = new ManualEntityFileAccess(recording: $recording, logger: $context->logger);
 	}//end __construct()
+
+	/**
+	 * The matcher that finds a manual entity's text in a file's chunks.
+	 *
+	 * @param ManualEntityCatalogue $catalogue The chunk mapper and the chunk text matcher
+	 * @param ManualEntityContext   $context   The organisation a new entity is stamped with
+	 *
+	 * @return ManualEntityChunkMatches The chunk matcher
+	 */
+	private static function chunkMatchesFrom(ManualEntityCatalogue $catalogue, ManualEntityContext $context): ManualEntityChunkMatches
+	{
+		return new ManualEntityChunkMatches(
+			chunkMapper: $catalogue->chunkMapper,
+			matcher: $catalogue->matcher,
+			entityOrganisation: $context->entityOrganisation
+		);
+	}//end chunkMatchesFrom()
 
 	/**
 	 * Add an operator-supplied manual entity to a file.
