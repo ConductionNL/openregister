@@ -3491,3 +3491,5 @@ pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=prese
 - 2027-01-01T13:49:50Z bb-8 end ConductionNL/pipelinq#6889 template lead-pipeline and OpenSpec change pushed (eac62697), parity test next; claim kept
 - 2027-01-01T13:49:50Z bb-8 run-end 38m reason:other: time budget nearly used, story continued next run stories:ConductionNL/pipelinq#6889,ConductionNL/decidiq#3731
 2027-01-01T13:51:16Z bb-2 start pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL config skill:yes reviewskill:no
+2027-01-01T14:09:00Z bb-2 end ConductionNL/dossiq#10441 formats added to process-mining template; approved keepiq#3275
+2027-01-01T14:09:00Z bb-2 run-end 18m reason:other: context of this session used up on a slow review queue and a large removal story left for the next run stories:ConductionNL/dossiq#10441,ConductionNL/keepiq#3275
