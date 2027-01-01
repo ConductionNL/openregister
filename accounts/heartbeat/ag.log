@@ -1845,3 +1845,9 @@ pat-check ag as=algorithm-conduction expected=algorithm-conduction pat=present s
 2027-01-01T15:44:31Z ag-4 start pat-check ag as=algorithm-conduction verdict=NO-GRAPHQL config skill:yes reviewskill:yes
 2027-01-01T16:06:37Z ag-7 start pat-check ag as=algorithm-conduction expected=algorithm-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL config skill:yes reviewskill:yes
 2027-01-01T16:12:57Z ag-8 start pat-check ag as=algorithm-conduction expected=algorithm-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL config skill:yes reviewskill:yes
+2027-01-01T16:49:23Z ag-8 end ConductionNL/pipelinq#6285 FIXED: guard idle on an unconfigured schema (spec amended), no fake audit hash, opt-out end date inclusive, ownSystem test; follow-up story pipelinq#6974
+2027-01-01T16:49:23Z ag-8 end ConductionNL/hydra#1016 PR openregister#23623 (waited child without fanOut gets parentRunUuid instead of the copied payload)
+2027-01-01T16:49:23Z ag-8 end ConductionNL/nextcloud-vue#3927 PR nextcloud-vue#3980 (endpoint index summary, flag switch, refreshOn for registered modals)
+2027-01-01T16:49:23Z ag-8 end ConductionNL/openregister#23624 APPROVE; ConductionNL/thematiq#4658 CHANGES (shared padding rule overrides Frankendesk footer padding-top)
+2027-01-01T16:49:23Z ag-8 end ConductionNL/learniq#3641 claimed, progress comment, no code yet
+- 2027-01-01T16:49:23Z ag-8 run-end 44m reason:other: 45 minutes used stories:ConductionNL/pipelinq#6285,ConductionNL/hydra#1016,ConductionNL/nextcloud-vue#3927,ConductionNL/openregister#23624,ConductionNL/thematiq#4658,ConductionNL/learniq#3641
