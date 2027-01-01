@@ -18,6 +18,12 @@ export const WIZARD_STEPS = ['provider', 'find', 'preview', 'target', 'result']
 export const UPLOAD_SOURCE = 'upload'
 
 /**
+ * Whether the backend reads an own file (`POST /api/schema-import/upload/preview`). It does not exist yet
+ * (ConductionNL/openregister#17260), so the wizard does not offer the card; set it to true when it lands.
+ */
+export const UPLOAD_AVAILABLE = false
+
+/**
  * Whether the "Find" step has something to preview: pasted or uploaded
  * content for an own file, else a picked reference.
  *

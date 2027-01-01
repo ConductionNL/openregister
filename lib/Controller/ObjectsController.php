@@ -58,6 +58,7 @@ use OCA\OpenRegister\Controller\Support\ObjectRequestParams;
 use OCA\OpenRegister\Controller\Support\ObjectShow;
 use OCA\OpenRegister\Controller\Support\LinkedDataServices;
 use OCA\OpenRegister\Controller\Support\RelationUrlStamper;
+use OCA\OpenRegister\Controller\Support\GeoListingParams;
 use OCA\OpenRegister\Controller\Support\GeoServices;
 use OCA\OpenRegister\Controller\Support\ValidationWindow;
 use OCA\OpenRegister\Controller\Support\ObjectsControllerServices;
@@ -2107,7 +2108,8 @@ class ObjectsController extends Controller implements
 	/**
 	 * Build the search query of a listing and warn about filter keys the schema does not know.
 	 *
-	 * Parameters withheld for this call (a geo-search body's own keys) are not filters.
+	 * Parameters withheld for this call (a geo-search body's own keys) are not filters, and
+	 * neither is a spatial filter this listing applies to its rows afterwards.
 	 *
 	 * @param array $listing The listing scope.
 	 * @param ObjectOperationsInterface $objectService The object service.
@@ -2118,10 +2120,17 @@ class ObjectsController extends Controller implements
 	 *
 	 * @spec openspec/archive/retrofit-annotate-openregister-2026-04-23/tasks.md
 	 * @spec openspec/specs/geo-metadata-kaart/spec.md#requirement-req-geomap-002-records-with-a-geometry-can-be-seen-and-searched-on-a-map
+	 * @spec openspec/specs/geo-metadata-kaart/spec.md#requirement-req-geo-004-spatial-queries-in-the-api
 	 */
 	private function buildListingQuery(array $listing, ObjectOperationsInterface $objectService): array {
+		$params = array_diff_key(($listing['params'] ?? $this->request->getParams()), array_flip($this->withheldListParams));
+		$withoutGeo = (new GeoListingParams())->withoutFilter(params: $params);
+		if ($withoutGeo !== $params && $this->asksForGeoFilter(flatParams: $this->flattenGeoParams(params: $params)) === true) {
+			$params = $withoutGeo;
+		}
+
 		$query = $objectService->buildSearchQuery(
-			requestParams: array_diff_key(($listing['params'] ?? $this->request->getParams()), array_flip($this->withheldListParams)),
+			requestParams: $params,
 			register: $listing['resolved']['register'],
 			schema: $listing['resolved']['schema']
 		);
@@ -3418,11 +3427,10 @@ class ObjectsController extends Controller implements
 	}//end asksForGeoFilter()
 
 	/**
-	 * Flatten NC's nested `geo: {bbox: ...}` query-param shape back into
-	 * the dotted `geo.bbox: ...` form the spatial filter expects.
+	 * Hoist the spatial filter's keys into the dotted `geo.bbox: ...` form it expects.
 	 *
-	 * Accepts both already-flat keys and nested `geo` arrays — the
-	 * dotted form takes priority when both are present.
+	 * Accepts already-dotted keys, a nested `geo` array and PHP's underscored
+	 * `geo_bbox`; the dotted form takes priority when several are present.
 	 *
 	 * @param array $params The raw query params from IRequest::getParams.
 	 *
@@ -3431,17 +3439,7 @@ class ObjectsController extends Controller implements
 	 * @spec openspec/archive/retrofit-annotate-openregister-2026-04-23/tasks.md
 	 */
 	private function flattenGeoParams(array $params): array {
-		$nested = ($params['geo'] ?? null);
-		if (is_array($nested) === true) {
-			foreach ($nested as $subkey => $value) {
-				$flatKey = 'geo.' . $subkey;
-				if (isset($params[$flatKey]) === false) {
-					$params[$flatKey] = $value;
-				}
-			}
-		}
-
-		return $params;
+		return (new GeoListingParams())->withDottedKeys(params: $params);
 	}//end flattenGeoParams()
 
 	/**

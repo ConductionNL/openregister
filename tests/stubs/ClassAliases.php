@@ -61,6 +61,11 @@ namespace OCA\OpenRegister\Service\Configuration {
 	}
 }
 
+namespace OCA\OpenRegister\Service {
+	interface DemoDataServiceInterface extends \OCA\OpenRegister\Kernel\Contracts\Core\DemoDataServiceInterface {
+	}
+}
+
 namespace OCA\OpenRegister\Service\File\Pdf\Fallback {
 	interface NcOfficeConverterInterface extends \OCA\OpenRegister\Files\Service\File\Pdf\Fallback\NcOfficeConverterInterface {
 	}
@@ -131,6 +136,26 @@ namespace OCA\OpenRegister\Service\Rbac {
 	}
 }
 
+namespace OCA\OpenRegister\Service {
+	interface RegisterServiceInterface extends \OCA\OpenRegister\Kernel\Contracts\Core\RegisterServiceInterface {
+	}
+}
+
+namespace OCA\OpenRegister\Service {
+	interface RegisterServiceListInterface extends \OCA\OpenRegister\Kernel\Contracts\Core\RegisterServiceListInterface {
+	}
+}
+
+namespace OCA\OpenRegister\Service {
+	interface RegisterServiceReaderInterface extends \OCA\OpenRegister\Kernel\Contracts\Core\RegisterServiceReaderInterface {
+	}
+}
+
+namespace OCA\OpenRegister\Service {
+	interface RegisterServiceWriterInterface extends \OCA\OpenRegister\Kernel\Contracts\Core\RegisterServiceWriterInterface {
+	}
+}
+
 namespace OCA\OpenRegister\Service\Retention {
 	interface ExpiredObjectStoreInterface extends \OCA\OpenRegister\Kernel\Contracts\Core\ExpiredObjectStoreInterface {
 	}
@@ -138,6 +163,16 @@ namespace OCA\OpenRegister\Service\Retention {
 
 namespace OCA\OpenRegister\Service\Schemas {
 	interface SemanticRoleHandlerInterface extends \OCA\OpenRegister\Kernel\Contracts\Core\SemanticRoleHandlerInterface {
+	}
+}
+
+namespace OCA\OpenRegister\Service {
+	interface SettingsServiceInterface extends \OCA\OpenRegister\Kernel\Contracts\Core\SettingsServiceInterface {
+	}
+}
+
+namespace OCA\OpenRegister\Service {
+	interface SharedMasterDataServiceInterface extends \OCA\OpenRegister\Kernel\Contracts\Core\SharedMasterDataServiceInterface {
 	}
 }
 

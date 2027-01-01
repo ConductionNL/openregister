@@ -60,8 +60,8 @@ class RedirectLocationTest extends TestCase {
 	 * @return void
 	 */
 	#[DataProvider('cases')]
-	public function testResolve(string $base, string $location, string $expected): void {
+	public function testTheLocationBecomesAnAbsoluteUrl(string $base, string $location, string $expected): void {
 		$this->assertSame(expected: $expected, actual: (new RedirectLocation(base: $base))->resolve(location: $location));
-	}//end testResolve()
+	}//end testTheLocationBecomesAnAbsoluteUrl()
 
 }//end class
