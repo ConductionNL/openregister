@@ -146,6 +146,13 @@ final class PropertyShapeTermsTest extends TestCase {
 		self::assertArrayNotHasKey(key: self::SH.'maxInclusive', array: $constraints);
 	}//end testEnumAndNumericBoundsMapToTheirShaclTerms()
 
+	public function testAnEnumWithANonScalarMemberHasNoShInAndIsNotExpressed(): void {
+		$terms = self::terms(property: ['type' => 'string', 'enum' => ['a', ['nested' => true], null]]);
+
+		self::assertArrayNotHasKey(key: self::SH.'in', array: $terms['constraints']);
+		self::assertSame(expected: ['enum: a member that is not a string, number or boolean'], actual: $terms['notExpressed']);
+	}//end testAnEnumWithANonScalarMemberHasNoShInAndIsNotExpressed()
+
 	public function testARelationIsAnIriOfTheTargetClass(): void {
 		$terms = self::terms(
 			property: ['type' => 'string', 'format' => 'uuid', '$ref' => 'adres'],

@@ -55,7 +55,7 @@ final class AttachedSlices {
 
 		// A stored slice that does not parse has no other form to offer.
 		try {
-			$graph = SliceGraph::of(body: $slice['body'], format: $slice['format']);
+			$graph = (new SliceGraph())->of(body: $slice['body'], format: $slice['format']);
 		} catch (Throwable) {
 			return null;
 		}

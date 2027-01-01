@@ -48,7 +48,7 @@ final class SliceGraph {
 	 *
 	 * @spec openspec/changes/shacl-validation/specs/shacl-shapes-export/spec.md
 	 */
-	public static function of(string $body, string $format): Graph {
+	public function of(string $body, string $format): Graph {
 		if ($format === 'jsonld') {
 			return (new RdfDocumentParser())->parse(body: $body, options: ['format' => 'jsonld']);
 		}

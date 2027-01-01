@@ -90,7 +90,7 @@ final class ShapeUnion {
 	 */
 	private static function parsed(array $slice): ?Graph {
 		try {
-			return SliceGraph::of(body: $slice['body'], format: $slice['format']);
+			return (new SliceGraph())->of(body: $slice['body'], format: $slice['format']);
 		} catch (Throwable) {
 			return null;
 		}

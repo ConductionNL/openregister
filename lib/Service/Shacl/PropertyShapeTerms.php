@@ -295,8 +295,17 @@ final class PropertyShapeTerms {
 	 * @return void
 	 */
 	private static function valueRange(array $value, array &$constraints, array &$notExpressed): void {
-		if (is_array($value['enum'] ?? null) === true && $value['enum'] !== []) {
-			$constraints[self::SH.'in'] = [array_values($value['enum'])];
+		$enum = ($value['enum'] ?? null);
+		if (is_array($enum) === true && $enum !== []) {
+			// An RDF list holds literals; a partial sh:in would refuse the values it leaves out.
+			$allScalar = (count(array_filter($enum, 'is_scalar')) === count($enum));
+			if ($allScalar === true) {
+				$constraints[self::SH.'in'] = [array_values($enum)];
+			}
+
+			if ($allScalar === false) {
+				$notExpressed[] = 'enum: a member that is not a string, number or boolean';
+			}
 		}
 
 		$bounds = (['minLength' => 'minLength', 'maxLength' => 'maxLength'] + self::BOUNDS);

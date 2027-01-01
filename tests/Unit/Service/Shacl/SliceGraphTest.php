@@ -56,8 +56,8 @@ final class SliceGraphTest extends TestCase {
 	}//end sliceWithRemoteContext()
 
 	public function testTurtleAndInlineJsonLdParse(): void {
-		$turtle = SliceGraph::of(body: '<https://data.example/shapes#Adres> a <'.self::NODE_SHAPE.'> .', format: 'turtle');
-		$jsonLd = SliceGraph::of(
+		$turtle = (new SliceGraph())->of(body: '<https://data.example/shapes#Adres> a <'.self::NODE_SHAPE.'> .', format: 'turtle');
+		$jsonLd = (new SliceGraph())->of(
 			body: (string) json_encode(['@context' => ['sh' => 'http://www.w3.org/ns/shacl#'], '@id' => 'https://data.example/shapes#Adres', '@type' => 'sh:NodeShape']),
 			format: 'jsonld'
 		);
@@ -68,7 +68,7 @@ final class SliceGraphTest extends TestCase {
 
 	public function testAJsonLdSliceNamingARemoteContextIsRefused(): void {
 		try {
-			SliceGraph::of(body: $this->sliceWithRemoteContext(), format: 'jsonld');
+			(new SliceGraph())->of(body: $this->sliceWithRemoteContext(), format: 'jsonld');
 			self::fail(message: 'a context named by a URL or path must not be loaded');
 		} catch (Throwable $refused) {
 			$messages = [];
