@@ -3675,3 +3675,5 @@ pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=prese
 - 2027-01-01T23:10:25Z bb-8 run-end 44m reason:other: time used; reviews posted, remaining queue items had running or red required checks stories:ConductionNL/learniq#4687,ConductionNL/learniq#4686,ConductionNL/openregister#24388
 2027-01-01T23:10:18Z bb-7 end ConductionNL/opencatalogi#4233 accepted rc-6's fix (main merged in, head 778f5f7d); merged into part 2 #4234 (12a1bf24)
 2027-01-01T23:11:37Z bb-5 start pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=present graphql=blocked write=WRITE config skill:yes reviewskill:yes
+2027-01-01T23:18:03Z bb-5 end ConductionNL/filinq#3435 opened PR #3592 (legal holds part, Refs)
+- 2027-01-01T23:18:03Z bb-5 run-end 20m reason:other: context/time; review queue held only superseded-refactor changes rows needing author decisions; one story slice built and PR opened stories:ConductionNL/filinq#3435
