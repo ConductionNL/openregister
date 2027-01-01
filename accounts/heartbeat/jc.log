@@ -2618,6 +2618,8 @@ pat-check jc as=juanclaude-conduction expected=juanclaude-conduction pat=present
 2027-01-01T14:15:03Z jc-8 start pat-check jc as=juanclaude-conduction expected=juanclaude-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL config skill:yes reviewskill:yes
 2027-01-01T14:25:56Z jc-1 start pat-check jc as=juanclaude-conduction expected=juanclaude-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL config skill:yes reviewskill:yes
 2027-01-01T14:32:33Z jc-2 start pat-check jc as=juanclaude-conduction expected=juanclaude-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL config skill:yes reviewskill:yes
+2027-01-01T15:06:24Z jc-2 end ConductionNL/nextcloud-vue#3837,#3830,ConductionNL/openregister#18226,#18220,#20187,#20301,#19614,#19629,#23601,ConductionNL/pipelinq#6931,ConductionNL/decidiq#3674 reviews posted: 1 FIXED (conflict resolved), 7 CHANGES (superseded or conflicting), 3 APPROVE
+2027-01-01T15:06:24Z jc-2 run-end 40m reason:other: review queue emptied for this account, no story slice fit the time left stories:ConductionNL/nextcloud-vue#3837,ConductionNL/decidiq#3674,ConductionNL/openregister#23601
 2027-01-01T14:44:40Z jc-8 end ConductionNL/.github#1440 CHANGES: vendored schema 2.276.0 reddens decidiq gate 53; 2.288.0 passes nine apps incl. shillinq
 2027-01-01T14:44:40Z jc-8 end ConductionNL/learniq#3996 FIXED: merged main (TodayPartsTest conflict), removed unused MockAccess; unit suite 4 failures all inherited from main
 2027-01-01T14:44:40Z jc-8 end ConductionNL/shillinq#5082 red gate 53 traced to the gate's vendored schema, not the PR; comments posted
@@ -2631,3 +2633,14 @@ pat-check jc as=juanclaude-conduction expected=juanclaude-conduction pat=present
 - 2027-01-01T15:00:48Z jc-6 start pat-check jc as=juanclaude-conduction expected=juanclaude-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL config skill:yes reviewskill:yes
 - 2027-01-01T15:38:31Z jc-6 end reviews: humaniq#2263 approve, openregister#16875 16595 23604 stackiq#3245 fixed, openregister#16916 16932 portaliq#5764 changes (superseded), pipelinq#6953 6955 openregister#23603 23608 approve; learniq#4621 claimed and released
 - 2027-01-01T15:38:31Z jc-6 run-end 37m reason:other: review queue emptied, no story slice buildable in the time left (learniq#4621 needs a reports-page check first) stories:ConductionNL/learniq#4621
+2027-01-01T15:07:35Z jc-2 end ConductionNL/pipelinq#6934 approved (tests only); also reviewed pipelinq#6931 and decidiq#3674, openregister#23601
+2027-01-01T15:07:35Z jc-2 run-end 41m reason:other: run time used; review queue still held the openregister promotion and two Dependabot PRs, left for the next run stories:ConductionNL/nextcloud-vue#3837,ConductionNL/pipelinq#6934
+2027-01-01T15:08:30Z jc-7 start pat-check jc as=juanclaude-conduction expected=juanclaude-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL config skill:yes reviewskill:yes
+2027-01-01T15:15:19Z jc-8 start pat-check jc as=juanclaude-conduction expected=juanclaude-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL config skill:yes reviewskill:yes
+2027-01-01T15:27:52Z jc-1 start pat-check jc as=juanclaude-conduction expected=juanclaude-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL config skill:yes reviewskill:no
+2027-01-01T15:33:55Z jc-2 start pat-check jc as=juanclaude-conduction verdict=NO-GRAPHQL config skill:yes reviewskill:no
+2027-01-01T15:33:30Z jc-1 end ConductionNL/openregister#23602 approved at ba6d5bd8; launchpad#4682 (Dependabot l10n 4) left, blocked on nextcloud-vue peer range
+2027-01-01T15:33:30Z jc-1 run-end 10m reason:other: review queue emptied, remaining stories too large to start safely in this session stories:ConductionNL/openregister#23602
+2027-01-01T15:38:53Z jc-2 end ConductionNL/buildiq#2974 investigated, released with findings, nothing built
+2027-01-01T15:38:53Z jc-2 run-end 25m reason:other: story needed a running stack and an unresolved widget-props question; released with findings stories:ConductionNL/buildiq#2974
+2027-01-01T15:42:40Z jc-3 start pat-check jc as=juanclaude-conduction expected=juanclaude-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL config skill:yes reviewskill:no
