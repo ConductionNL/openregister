@@ -29,6 +29,8 @@ use ReflectionParameter;
 #[UsesClass(\OCA\OpenRegister\Service\Object\QueryHandlers::class)]
 #[UsesClass(\OCA\OpenRegister\Service\Object\QueryPlatform::class)]
 #[UsesClass(\OCA\OpenRegister\Service\Object\QueryRefinements::class)]
+#[UsesClass(\OCA\OpenRegister\Contract\ObjectSelection::class)]
+#[UsesClass(\OCA\OpenRegister\Contract\SearchOptions::class)]
 class QueryHandlerSearchObjectsPaginatedTest extends TestCase {
 
 	/**

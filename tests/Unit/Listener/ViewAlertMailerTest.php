@@ -35,6 +35,7 @@ use OCP\L10N\IFactory;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
+use PHPUnit\Framework\Attributes\UsesClass;
 
 /**
  * Each recipient gets the subject and body in their own language; an undelivered email is logged.
@@ -42,6 +43,8 @@ use Psr\Log\LoggerInterface;
  * @spec openspec/specs/saved-search-views/spec.md#requirement-a-view-alert-fires-once-per-crossing-and-re-arms
  */
 #[CoversClass(ViewAlertMailer::class)]
+#[UsesClass(\OCA\OpenRegister\Listener\ViewAlertDeliveryRun::class)]
+#[UsesClass(\OCA\OpenRegister\Listener\ViewAlertMail::class)]
 final class ViewAlertMailerTest extends TestCase {
 
 	/**

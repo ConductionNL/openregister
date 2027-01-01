@@ -27,8 +27,10 @@ use OCA\OpenRegister\Db\MagicMapper\Plan\ColumnRef;
 use OCA\OpenRegister\Db\MagicMapper\Plan\Project;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
+use PHPUnit\Framework\Attributes\UsesClass;
 
 #[CoversClass(Project::class)]
+#[UsesClass(\OCA\OpenRegister\Db\MagicMapper\Plan\ColumnRef::class)]
 final class ProjectTest extends TestCase {
 
 	public function testItKeepsTheNamedColumnsInOrder(): void {

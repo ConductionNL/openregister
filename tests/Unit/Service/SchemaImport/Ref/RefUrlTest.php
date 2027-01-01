@@ -25,8 +25,10 @@ use OCA\OpenRegister\Service\SchemaImport\Ref\RefUrl;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
+use PHPUnit\Framework\Attributes\UsesClass;
 
 #[CoversClass(\OCA\OpenRegister\Service\SchemaImport\Ref\RefUrl::class)]
+#[UsesClass(\OCA\OpenRegister\Service\SchemaImport\Provider\SchemaProvider::class)]
 final class RefUrlTest extends TestCase {
 
 	/**

@@ -42,8 +42,12 @@ use OCP\IRequest;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 use RuntimeException;
+use PHPUnit\Framework\Attributes\UsesClass;
 
 #[CoversClass(\OCA\OpenRegister\Controller\Support\PersonalTokenPasswordResolver::class)]
+#[UsesClass(\OCA\OpenRegister\Controller\Support\PersonalTokenGrantCallers::class)]
+#[UsesClass(\OCA\OpenRegister\Controller\Support\PersonalTokenGrantIssuing::class)]
+#[UsesClass(\OCA\OpenRegister\Controller\Support\PersonalTokenGrantsServices::class)]
 class PersonalTokenPasswordResolverTest extends TestCase
 {
     private function resolver(

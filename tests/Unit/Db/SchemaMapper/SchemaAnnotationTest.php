@@ -28,8 +28,10 @@ use OCA\OpenRegister\Db\SchemaMapper\AnnotationFaults;
 use OCA\OpenRegister\Db\SchemaMapper\SchemaAnnotation;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
+use PHPUnit\Framework\Attributes\UsesClass;
 
 #[CoversClass(SchemaAnnotation::class)]
+#[UsesClass(\OCA\OpenRegister\Db\Schema::class)]
 final class SchemaAnnotationTest extends TestCase {
 
 	private const KEY = 'x-openregister-demo';

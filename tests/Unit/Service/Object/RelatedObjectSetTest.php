@@ -25,11 +25,13 @@ use OCA\OpenRegister\Db\ObjectEntity;
 use OCA\OpenRegister\Service\Object\RelatedObjectSet;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
+use PHPUnit\Framework\Attributes\UsesClass;
 
 /**
  * Tests for the related object set.
  */
 #[CoversClass(RelatedObjectSet::class)]
+#[UsesClass(\OCA\OpenRegister\Db\ObjectEntity::class)]
 class RelatedObjectSetTest extends TestCase {
 
 	/**

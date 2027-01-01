@@ -24,8 +24,10 @@ use OCA\OpenRegister\Service\Rules\RelativeTimeCheck;
 use OCA\OpenRegister\Service\Rules\RelativeTimeMoment;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
+use PHPUnit\Framework\Attributes\UsesClass;
 
 #[CoversClass(\OCA\OpenRegister\Service\Rules\RelativeTimeCheck::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Rules\RelativeTimeMoment::class)]
 final class RelativeTimeCheckTest extends TestCase {
 
 	/**

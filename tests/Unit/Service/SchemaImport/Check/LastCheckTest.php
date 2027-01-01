@@ -24,6 +24,7 @@ use OCA\OpenRegister\Service\SchemaImport\Check\LastCheck;
 use OCA\OpenRegister\Service\SchemaImport\UpstreamVersion;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
+use PHPUnit\Framework\Attributes\UsesClass;
 
 /**
  * LastCheck builds each lastCheck block with the run's time, and keeps what an earlier check knew.
@@ -31,6 +32,7 @@ use PHPUnit\Framework\TestCase;
  * @spec openspec/changes/schema-import-external-sources/specs/schema-import/spec.md#REQ-SIE-011
  */
 #[CoversClass(LastCheck::class)]
+#[UsesClass(\OCA\OpenRegister\Service\SchemaImport\UpstreamVersion::class)]
 final class LastCheckTest extends TestCase
 {
 

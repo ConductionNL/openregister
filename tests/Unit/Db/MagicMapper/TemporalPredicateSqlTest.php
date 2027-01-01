@@ -27,11 +27,14 @@ use OCA\OpenRegister\Service\Calculation\Query\TemporalPredicate;
 use OCP\DB\QueryBuilder\IQueryBuilder;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
+use PHPUnit\Framework\Attributes\UsesClass;
 
 /**
  * @spec openspec/specs/computed-fields/spec.md#requirement-read-time-evaluation
  */
 #[CoversClass(TemporalPredicateSql::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Calculation\Query\TemporalOrder::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Calculation\Query\TemporalPredicate::class)]
 final class TemporalPredicateSqlTest extends TestCase {
 
 	/** @var array<string, mixed> */

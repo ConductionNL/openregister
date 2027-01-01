@@ -32,11 +32,13 @@ use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 use RuntimeException;
+use PHPUnit\Framework\Attributes\UsesClass;
 
 /**
  * The archival guard is asked first, then immutability; an error protects the object.
  */
 #[CoversClass(\OCA\OpenRegister\Service\Gdpr\Erasure\ErasureProtectionResolver::class)]
+#[UsesClass(\OCA\OpenRegister\Db\ObjectEntity::class)]
 final class ErasureProtectionResolverTest extends TestCase {
 
 	/**

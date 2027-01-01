@@ -42,10 +42,20 @@ use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\CoversMethod;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\NullLogger;
+use PHPUnit\Framework\Attributes\UsesClass;
 
 #[CoversClass(\OCA\OpenRegister\Service\Query\RelatedRowNarrowing::class)]
 #[CoversMethod(\OCA\OpenRegister\Service\Query\RelatedRowSqlParts::class, 'narrowing')]
 #[CoversMethod(\OCA\OpenRegister\Service\Query\RelatedRowSqlParts::class, 'narrowBy')]
+#[UsesClass(\OCA\OpenRegister\Db\Register::class)]
+#[UsesClass(\OCA\OpenRegister\Db\Schema::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Query\RelatedRowAccess::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Query\RelatedRowFilter::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Query\RelatedRowFilterTarget::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Query\RelatedRowLookups::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Query\RelatedRowSource::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Query\RelatedRowSqlParts::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Query\RelatedRowSubqueries::class)]
 class RelatedRowNarrowingTest extends TestCase {
 
 	/**

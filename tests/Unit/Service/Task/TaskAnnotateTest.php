@@ -50,6 +50,7 @@ use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\NullLogger;
+use PHPUnit\Framework\Attributes\UsesClass;
 
 /**
  * The annotate verb of the task service, over the real authorization rules.
@@ -57,6 +58,13 @@ use Psr\Log\NullLogger;
 #[CoversClass(TaskService::class)]
 #[CoversClass(TaskEdit::class)]
 #[CoversClass(TaskAuthorizationService::class)]
+#[UsesClass(\OCA\OpenRegister\Db\Task::class)]
+#[UsesClass(\OCA\OpenRegister\Kernel\Contracts\Value\TaskActorRef::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Task\TaskBuilder::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Task\TaskCommit::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Task\TaskIntake::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Task\TaskLifecycleServices::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Task\TaskTables::class)]
 class TaskAnnotateTest extends TestCase {
 
 	/**

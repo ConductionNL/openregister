@@ -45,11 +45,18 @@ use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
+use PHPUnit\Framework\Attributes\UsesClass;
 
 /**
  * Webhooks a holder of the owner right keeps for themselves: listing, creating and updating them.
  */
 #[CoversClass(WebhookOwned::class)]
+#[UsesClass(\OCA\OpenRegister\Controller\Support\TasksPlatform::class)]
+#[UsesClass(\OCA\OpenRegister\Controller\Support\WebhookAccess::class)]
+#[UsesClass(\OCA\OpenRegister\Controller\Support\WebhookOwnership::class)]
+#[UsesClass(\OCA\OpenRegister\Controller\Support\WebhooksControllerServices::class)]
+#[UsesClass(\OCA\OpenRegister\Controller\Support\WebhooksMappers::class)]
+#[UsesClass(\OCA\OpenRegister\Db\Webhook::class)]
 final class WebhookOwnedTest extends TestCase {
 
 	/**

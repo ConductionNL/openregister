@@ -27,8 +27,12 @@ use OCA\OpenRegister\Search\Service\Reporting\ReportSectionSource;
 use PHPUnit\Framework\Attributes\CoversClass;
 use Psr\Log\LoggerInterface;
 use PHPUnit\Framework\TestCase;
+use PHPUnit\Framework\Attributes\UsesClass;
 
 #[CoversClass(\OCA\OpenRegister\Search\Service\Reporting\ReportInstanceRoute::class)]
+#[UsesClass(\OCA\OpenRegister\Search\Service\Reporting\InstancePairAnswer::class)]
+#[UsesClass(\OCA\OpenRegister\Search\Service\Reporting\ReportInstanceObjects::class)]
+#[UsesClass(\OCA\OpenRegister\Search\Service\Reporting\ReportSectionSource::class)]
 final class ReportInstanceRouteTest extends TestCase {
 
 	private function runner(): ReportInstanceObjects {

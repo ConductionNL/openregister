@@ -31,6 +31,7 @@ use OCP\IURLGenerator;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
+use PHPUnit\Framework\Attributes\UsesClass;
 
 /**
  * Pins the literal typing of REQ-SEA-001: TermRenderer types a value from the JSON Schema type and format of its property.
@@ -40,6 +41,8 @@ use PHPUnit\Framework\TestCase;
 #[CoversClass(\OCA\OpenRegister\Service\Sparql\PropertyShape::class)]
 #[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\AppInfo\ClassAliasMap::class)]
 #[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Service\Sparql\ObjectRef::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Sparql\IriResolver::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Sparql\SchemaRef::class)]
 final class TermRendererTest extends TestCase {
 
 	/**

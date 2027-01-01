@@ -16,8 +16,10 @@ use OCA\OpenRegister\Db\Schema;
 use OCP\AppFramework\Http\JSONResponse;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
+use PHPUnit\Framework\Attributes\UsesClass;
 
 #[CoversClass(FormerSlugSignal::class)]
+#[UsesClass(\OCA\OpenRegister\Db\Schema::class)]
 final class FormerSlugSignalTest extends TestCase {
 
 	/**

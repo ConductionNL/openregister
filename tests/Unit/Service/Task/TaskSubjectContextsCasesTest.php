@@ -32,11 +32,15 @@ use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 use RuntimeException;
+use PHPUnit\Framework\Attributes\UsesClass;
 
 /**
  * Which subjects are read, how a context row is built, and what a failing source gives back.
  */
 #[CoversClass(\OCA\OpenRegister\Service\Task\TaskSubjectContexts::class)]
+#[UsesClass(\OCA\OpenRegister\Db\PortalTaskDelivery::class)]
+#[UsesClass(\OCA\OpenRegister\Db\Task::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Task\TaskInboxSubjectSources::class)]
 final class TaskSubjectContextsCasesTest extends TestCase {
 
 	/**

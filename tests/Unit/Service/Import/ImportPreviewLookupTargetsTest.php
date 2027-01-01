@@ -34,8 +34,13 @@ use OCP\AppFramework\Db\DoesNotExistException;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
+use PHPUnit\Framework\Attributes\UsesClass;
 
 #[CoversClass(\OCA\OpenRegister\Service\Import\ImportPreviewLookup::class)]
+#[UsesClass(\OCA\OpenRegister\Db\Register::class)]
+#[UsesClass(\OCA\OpenRegister\Db\Schema::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Import\ImportPreviewMatching::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Import\ImportPreviewTargets::class)]
 final class ImportPreviewLookupTargetsTest extends TestCase {
 
 	private RegisterMapperInterface&MockObject $registers;

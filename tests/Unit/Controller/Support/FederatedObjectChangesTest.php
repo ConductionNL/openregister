@@ -42,8 +42,18 @@ use OCP\Security\Bruteforce\IThrottler;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
+use PHPUnit\Framework\Attributes\UsesClass;
 
 #[CoversClass(FederatedObjectChanges::class)]
+#[UsesClass(\OCA\OpenRegister\Controller\Support\FederationControllerServices::class)]
+#[UsesClass(\OCA\OpenRegister\Controller\Support\FederationShareLimits::class)]
+#[UsesClass(\OCA\OpenRegister\Controller\Support\FederationSharePrincipals::class)]
+#[UsesClass(\OCA\OpenRegister\Controller\Support\FederationShareStore::class)]
+#[UsesClass(\OCA\OpenRegister\Controller\Support\FederationShares::class)]
+#[UsesClass(\OCA\OpenRegister\Db\FederatedShare::class)]
+#[UsesClass(\OCA\OpenRegister\Db\ObjectEntity::class)]
+#[UsesClass(\OCA\OpenRegister\Dto\DeletionAnalysis::class)]
+#[UsesClass(\OCA\OpenRegister\Exception\ReferentialIntegrityException::class)]
 final class FederatedObjectChangesTest extends TestCase {
 
 	/**

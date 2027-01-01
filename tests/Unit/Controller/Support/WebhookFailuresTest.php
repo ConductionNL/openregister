@@ -39,11 +39,17 @@ use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\AbstractLogger;
+use PHPUnit\Framework\Attributes\UsesClass;
 
 /**
  * The webhooks controller's failure answers and log lines, worded per action.
  */
 #[CoversClass(WebhookFailures::class)]
+#[UsesClass(\OCA\OpenRegister\Controller\Support\TasksPlatform::class)]
+#[UsesClass(\OCA\OpenRegister\Controller\Support\WebhookActionRef::class)]
+#[UsesClass(\OCA\OpenRegister\Controller\Support\WebhooksControllerServices::class)]
+#[UsesClass(\OCA\OpenRegister\Controller\Support\WebhooksMappers::class)]
+#[UsesClass(\OCA\OpenRegister\Db\Webhook::class)]
 final class WebhookFailuresTest extends TestCase {
 
 	/**

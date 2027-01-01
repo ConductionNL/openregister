@@ -30,8 +30,10 @@ use OCA\OpenRegister\Service\Integration\IntegrationProvider;
 use OCA\OpenRegister\Service\ObjectSource\ConfiguredSourceUpstream;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
+use PHPUnit\Framework\Attributes\UsesClass;
 
 #[CoversClass(\OCA\OpenRegister\Service\ObjectSource\ConfiguredSourceUpstream::class)]
+#[UsesClass(\OCA\OpenRegister\Kernel\Contracts\ObjectRef::class)]
 class ConfiguredSourceUpstreamTest extends TestCase
 {
     public function testTheIdAndLabelNameTheSource(): void

@@ -27,11 +27,14 @@ use OCA\OpenRegister\Service\Deletion\DestructionRefusedException;
 use OCA\OpenRegister\Service\Gdpr\Erasure\ErasureDestroyGuard;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
+use PHPUnit\Framework\Attributes\UsesClass;
 
 /**
  * The guard passes the object and schema to destruction and returns its answer.
  */
 #[CoversClass(\OCA\OpenRegister\Service\Gdpr\Erasure\ErasureDestroyGuard::class)]
+#[UsesClass(\OCA\OpenRegister\Db\ObjectEntity::class)]
+#[UsesClass(\OCA\OpenRegister\Db\Schema::class)]
 final class ErasureDestroyGuardTest extends TestCase {
 
 	/**

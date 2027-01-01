@@ -34,8 +34,13 @@ use OCA\OpenRegister\Service\WebhookEvent;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 use RuntimeException;
+use PHPUnit\Framework\Attributes\UsesClass;
 
 #[CoversClass(\OCA\OpenRegister\Service\Webhook\WebhookRequestSender::class)]
+#[UsesClass(\OCA\OpenRegister\Db\Webhook::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Http\OutboundUrlGuard::class)]
+#[UsesClass(\OCA\OpenRegister\Service\WebhookDelivery::class)]
+#[UsesClass(\OCA\OpenRegister\Service\WebhookEvent::class)]
 final class WebhookRequestSenderTest extends TestCase {
 
 	/**

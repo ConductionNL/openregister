@@ -32,11 +32,13 @@ use PHPUnit\Framework\TestCase;
 use Psr\Container\ContainerInterface;
 use RuntimeException;
 use stdClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 
 /**
  * Tests AuditRowAttribution.
  */
 #[CoversClass(AuditRowAttribution::class)]
+#[UsesClass(\OCA\OpenRegister\Db\AuditTrail::class)]
 class AuditRowAttributionTest extends TestCase
 {
 	/**

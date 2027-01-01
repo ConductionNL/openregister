@@ -30,8 +30,11 @@ use OCA\OpenRegister\Db\Schema;
 use OCA\OpenRegister\Service\Object\PermissionAsk;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
+use PHPUnit\Framework\Attributes\UsesClass;
 
 #[CoversClass(\OCA\OpenRegister\Service\Object\PermissionAsk::class)]
+#[UsesClass(\OCA\OpenRegister\Db\ObjectEntity::class)]
+#[UsesClass(\OCA\OpenRegister\Db\Schema::class)]
 class PermissionAskTest extends TestCase {
 
 	/**

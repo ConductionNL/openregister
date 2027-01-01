@@ -37,11 +37,15 @@ use OCA\OpenRegister\Service\WebhookService;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
+use PHPUnit\Framework\Attributes\UsesClass;
 
 /**
  * Previewing the payload a webhook would send, from an unsaved draft.
  */
 #[CoversClass(WebhookPreviews::class)]
+#[UsesClass(\OCA\OpenRegister\Controller\Support\TasksPlatform::class)]
+#[UsesClass(\OCA\OpenRegister\Controller\Support\WebhooksControllerServices::class)]
+#[UsesClass(\OCA\OpenRegister\Controller\Support\WebhooksMappers::class)]
 final class WebhookPreviewsTest extends TestCase {
 
 	/**

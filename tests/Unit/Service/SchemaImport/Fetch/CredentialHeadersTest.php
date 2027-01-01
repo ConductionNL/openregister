@@ -18,6 +18,7 @@ use OCA\OpenRegister\Service\SchemaImport\Provider\SchemaProviderStore;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
+use PHPUnit\Framework\Attributes\UsesClass;
 
 /**
  * A provider's secret is sent only to a host the provider itself names, and
@@ -25,6 +26,7 @@ use PHPUnit\Framework\TestCase;
  */
 #[CoversClass(CredentialHeaders::class)]
 #[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\AppInfo\ClassAliasMap::class)]
+#[UsesClass(\OCA\OpenRegister\Service\SchemaImport\Provider\SchemaProvider::class)]
 class CredentialHeadersTest extends TestCase {
 
 	/**

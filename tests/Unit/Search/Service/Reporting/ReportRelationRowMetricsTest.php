@@ -29,8 +29,10 @@ use OCA\OpenRegister\Search\Service\Reporting\ReportRelationRowMetrics;
 use OCA\OpenRegister\Search\Service\Reporting\ReportSectionSource;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
+use PHPUnit\Framework\Attributes\UsesClass;
 
 #[CoversClass(ReportRelationRowMetrics::class)]
+#[UsesClass(\OCA\OpenRegister\Search\Service\Reporting\ReportSectionSource::class)]
 final class ReportRelationRowMetricsTest extends TestCase
 {
     /**

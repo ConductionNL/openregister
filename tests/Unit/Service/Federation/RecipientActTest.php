@@ -20,8 +20,10 @@ use OCA\OpenRegister\Db\ObjectEntity;
 use OCA\OpenRegister\Service\Federation\RecipientAct;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
+use PHPUnit\Framework\Attributes\UsesClass;
 
 #[CoversClass(\OCA\OpenRegister\Service\Federation\RecipientAct::class)]
+#[UsesClass(\OCA\OpenRegister\Db\ObjectEntity::class)]
 class RecipientActTest extends TestCase
 {
     public function testAnActCarriesItsObjectAndVerb(): void

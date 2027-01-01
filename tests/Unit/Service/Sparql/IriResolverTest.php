@@ -29,6 +29,7 @@ use OCP\IURLGenerator;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
+use PHPUnit\Framework\Attributes\UsesClass;
 
 /**
  * Pins REQ-SEA-002: IriResolver turns thing, skolem and register IRIs into rows and back.
@@ -36,6 +37,8 @@ use PHPUnit\Framework\TestCase;
 #[CoversClass(\OCA\OpenRegister\Service\Sparql\IriResolver::class)]
 #[CoversClass(\OCA\OpenRegister\Service\Sparql\IriTarget::class)]
 #[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\AppInfo\ClassAliasMap::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Sparql\ObjectRef::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Sparql\SchemaRef::class)]
 final class IriResolverTest extends TestCase {
 
 	private const BASE = 'https://or.example/index.php/apps/openregister';

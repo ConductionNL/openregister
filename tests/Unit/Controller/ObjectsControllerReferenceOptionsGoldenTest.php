@@ -77,6 +77,7 @@ use RuntimeException;
 #[UsesClass(\OCA\OpenRegister\Controller\Support\LazyObjectTransfer::class)]
 #[UsesClass(\OCA\OpenRegister\AppInfo\ClassAliasMap::class)]
 #[UsesClass(\OCA\OpenRegister\Controller\Support\ReferenceOptionsSources::class)]
+#[UsesClass(\OCA\OpenRegister\Contract\SearchOptions::class)]
 class ObjectsControllerReferenceOptionsGoldenTest extends TestCase {
 	private const FIXTURE = __DIR__ . '/fixtures/objects-reference-options-golden.json';
 

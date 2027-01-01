@@ -27,8 +27,10 @@ use OCA\OpenRegister\Search\Service\Reporting\ReportMetricGroups;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
+use PHPUnit\Framework\Attributes\UsesClass;
 
 #[CoversClass(ReportMetricGroups::class)]
+#[UsesClass(\OCA\OpenRegister\Search\Service\Reporting\ReportMetricExpression::class)]
 class ReportMetricGroupsTest extends TestCase {
 
 	/**

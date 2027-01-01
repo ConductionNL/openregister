@@ -40,6 +40,7 @@ use OCP\IDBConnection;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
+use PHPUnit\Framework\Attributes\UsesClass;
 
 /**
  * A split creates the register's own schema (imported from its configuration, else cloned from the
@@ -48,6 +49,12 @@ use PHPUnit\Framework\TestCase;
  * @spec openspec/changes/archive/2026-10-30-dedupe-shared-schemas/proposal.md
  */
 #[CoversClass(SharedSchemaSplitWriter::class)]
+#[UsesClass(\OCA\OpenRegister\Db\Register::class)]
+#[UsesClass(\OCA\OpenRegister\Db\Schema::class)]
+#[UsesClass(\OCA\OpenRegister\Service\SchemaSplitRun::class)]
+#[UsesClass(\OCA\OpenRegister\Service\SharedSchema\SchemaAttribution::class)]
+#[UsesClass(\OCA\OpenRegister\Service\SharedSchema\SharedSchemaOwnership::class)]
+#[UsesClass(\OCA\OpenRegister\Service\SharedSchema\SharedSchemaStore::class)]
 final class SharedSchemaSplitWriterTest extends TestCase {
 
 	/**

@@ -42,8 +42,15 @@ use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 use RuntimeException;
+use PHPUnit\Framework\Attributes\UsesClass;
 
 #[CoversClass(FederatedShareLookup::class)]
+#[UsesClass(\OCA\OpenRegister\Controller\Support\FederationControllerServices::class)]
+#[UsesClass(\OCA\OpenRegister\Controller\Support\FederationShareLimits::class)]
+#[UsesClass(\OCA\OpenRegister\Controller\Support\FederationSharePrincipals::class)]
+#[UsesClass(\OCA\OpenRegister\Controller\Support\FederationShareStore::class)]
+#[UsesClass(\OCA\OpenRegister\Controller\Support\FederationShares::class)]
+#[UsesClass(\OCA\OpenRegister\Db\FederatedShare::class)]
 final class FederatedShareLookupTest extends TestCase {
 
 	/**

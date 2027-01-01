@@ -47,6 +47,7 @@ use PHPUnit\Framework\TestCase;
 #[UsesClass(RegisterSchema::class)]
 #[UsesClass(Register::class)]
 #[UsesClass(Schema::class)]
+#[UsesClass(\OCA\OpenRegister\Contract\ObjectSelection::class)]
 final class GetObjectTableListingTest extends TestCase
 {
 

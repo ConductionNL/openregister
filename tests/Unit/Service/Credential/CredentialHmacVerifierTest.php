@@ -21,8 +21,12 @@ use OCA\OpenRegister\Service\Credential\CredentialHmacVerifier;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
+use PHPUnit\Framework\Attributes\UsesClass;
 
 #[CoversClass(\OCA\OpenRegister\Service\Credential\CredentialHmacVerifier::class)]
+#[UsesClass(\OCA\OpenRegister\Kernel\Contracts\Integrations\HmacCheck::class)]
+#[UsesClass(\OCA\OpenRegister\Kernel\Contracts\Integrations\HmacScheme::class)]
+#[UsesClass(\OCA\OpenRegister\Kernel\Contracts\Integrations\HmacSignature::class)]
 class CredentialHmacVerifierTest extends TestCase {
 	private const SECRET  = 'unit-secret';
 	private const MESSAGE = 'payload';

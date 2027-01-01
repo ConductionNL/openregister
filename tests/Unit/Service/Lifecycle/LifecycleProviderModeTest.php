@@ -29,8 +29,14 @@ use OCP\IUserSession;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
+use PHPUnit\Framework\Attributes\UsesClass;
 
 #[CoversClass(\OCA\OpenRegister\Service\Lifecycle\LifecycleProviderMode::class)]
+#[UsesClass(\OCA\OpenRegister\Db\ObjectEntity::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Lifecycle\LifecycleProviderMove::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Lifecycle\TransitionInputs::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Lifecycle\TransitionRequest::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Lifecycle\TransitionRun::class)]
 final class LifecycleProviderModeTest extends TestCase {
 	/** @var list<TransitionMove> */
 	private array $announced = [];

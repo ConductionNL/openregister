@@ -34,6 +34,7 @@ use OCP\BackgroundJob\IJobList;
 use OCP\IAppConfig;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
+use PHPUnit\Framework\Attributes\UsesClass;
 
 /**
  * A shapes document of up to 1 MiB is attached in the request, a larger one
@@ -48,6 +49,7 @@ use PHPUnit\Framework\TestCase;
 #[CoversClass(\OCA\OpenRegister\Service\Shacl\ShaclAttachPending::class)]
 #[CoversClass(\OCA\OpenRegister\Service\Shacl\ShapesDocument::class)]
 #[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\AppInfo\ClassAliasMap::class)]
+#[UsesClass(\OCA\OpenRegister\Db\Schema::class)]
 class ShapesAttachRequestTest extends TestCase
 {
 

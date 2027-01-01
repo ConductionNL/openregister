@@ -26,8 +26,14 @@ use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 use RuntimeException;
+use PHPUnit\Framework\Attributes\UsesClass;
 
 #[CoversClass(\OCA\OpenRegister\Service\Lifecycle\TransitionSystemRun::class)]
+#[UsesClass(\OCA\OpenRegister\Db\ObjectEntity::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Lifecycle\LifecycleActionContext::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Lifecycle\LifecycleWriteBoundary::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Lifecycle\TransitionRequest::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Lifecycle\TransitionRun::class)]
 final class TransitionSystemRunTest extends TestCase {
 	private function transitionRun(): TransitionRun {
 		$object = new ObjectEntity();

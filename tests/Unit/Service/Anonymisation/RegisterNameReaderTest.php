@@ -30,12 +30,14 @@ use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Container\ContainerInterface;
 use RuntimeException;
+use PHPUnit\Framework\Attributes\UsesClass;
 
 /**
  * The reader on its own: the names of a schema's objects or of an address book's contacts,
  * trimmed and without the empty ones, and a refusal for an address book that is not there.
  */
 #[CoversClass(\OCA\OpenRegister\Service\Anonymisation\RegisterNameReader::class)]
+#[UsesClass(\OCA\OpenRegister\Db\ObjectEntity::class)]
 final class RegisterNameReaderTest extends TestCase {
 
 	private const SOURCE = ['type' => 'schema', 'register' => 'brp', 'schema' => 'personen', 'nameProperty' => 'naam'];

@@ -28,8 +28,11 @@ use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 use RuntimeException;
+use PHPUnit\Framework\Attributes\UsesClass;
 
 #[CoversClass(\OCA\OpenRegister\Service\Lifecycle\LifecycleProviderMove::class)]
+#[UsesClass(\OCA\OpenRegister\Db\ObjectEntity::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Lifecycle\TransitionRequest::class)]
 final class LifecycleProviderMoveTest extends TestCase {
 	private function request(bool $asSystem = false): TransitionRequest {
 		$object = new ObjectEntity();

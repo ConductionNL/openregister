@@ -27,8 +27,12 @@ use OCA\OpenRegister\Search\Service\Reporting\ReportSectionReaders;
 use PHPUnit\Framework\Attributes\CoversClass;
 use Psr\Log\LoggerInterface;
 use PHPUnit\Framework\TestCase;
+use PHPUnit\Framework\Attributes\UsesClass;
 
 #[CoversClass(\OCA\OpenRegister\Search\Service\Reporting\ReportSectionReaders::class)]
+#[UsesClass(\OCA\OpenRegister\Search\Service\Reporting\InstancePairAnswer::class)]
+#[UsesClass(\OCA\OpenRegister\Search\Service\Reporting\ReportInstanceObjects::class)]
+#[UsesClass(\OCA\OpenRegister\Search\Service\Reporting\ReportRelatedReaders::class)]
 final class ReportSectionReadersTest extends TestCase {
 
 	public function testTheWiredReadersAreHandedOut(): void {

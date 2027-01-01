@@ -31,11 +31,14 @@ use OCA\OpenRegister\Kernel\Contracts\ObjectOperationsInterface;
 use OCA\OpenRegister\Service\Sync\HarvestClaimLookup;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
+use PHPUnit\Framework\Attributes\UsesClass;
 
 /**
  * The lookup finds the local object that already claims a harvested external id.
  */
 #[CoversClass(\OCA\OpenRegister\Service\Sync\HarvestClaimLookup::class)]
+#[UsesClass(\OCA\OpenRegister\Db\ObjectEntity::class)]
+#[UsesClass(\OCA\OpenRegister\Db\Source::class)]
 class HarvestClaimLookupTest extends TestCase {
 
 	/**

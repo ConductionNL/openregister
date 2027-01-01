@@ -17,8 +17,10 @@ use OCA\OpenRegister\Service\Lifecycle\BoundedSubmission;
 use OCA\OpenRegister\Service\Lifecycle\TransitionSubmission;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
+use PHPUnit\Framework\Attributes\UsesClass;
 
 #[CoversClass(\OCA\OpenRegister\Service\Lifecycle\BoundedSubmission::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Lifecycle\TransitionSubmission::class)]
 final class BoundedSubmissionTest extends TestCase {
 	public function testTheSubmissionTravelsWithTheInputsThatBoundIt(): void {
 		$submission = new TransitionSubmission(action: 'close', data: ['reason' => 'done']);

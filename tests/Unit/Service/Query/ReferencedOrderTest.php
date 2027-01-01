@@ -31,8 +31,11 @@ use OCA\OpenRegister\Service\Query\ReferencedField;
 use OCA\OpenRegister\Service\Query\ReferencedOrder;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
+use PHPUnit\Framework\Attributes\UsesClass;
 
 #[CoversClass(\OCA\OpenRegister\Service\Query\ReferencedOrder::class)]
+#[UsesClass(\OCA\OpenRegister\Db\Schema::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Query\ReferencedField::class)]
 class ReferencedOrderTest extends TestCase {
 
 	public function testTheOrderKeepsTheReferenceAndTheAliasItWasGiven(): void {

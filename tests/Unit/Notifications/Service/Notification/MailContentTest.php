@@ -23,8 +23,10 @@ use OCA\OpenRegister\Kernel\Contracts\MailObjectBinding;
 use OCA\OpenRegister\Notifications\Service\Notification\MailContent;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
+use PHPUnit\Framework\Attributes\UsesClass;
 
 #[CoversClass(\OCA\OpenRegister\Notifications\Service\Notification\MailContent::class)]
+#[UsesClass(\OCA\OpenRegister\Kernel\Contracts\MailObjectBinding::class)]
 final class MailContentTest extends TestCase {
 
 	public function testSubjectAndBodyAreKeptAndTheOptionalPartsDefaultToNull(): void {

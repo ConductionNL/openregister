@@ -29,8 +29,11 @@ use OCP\IUserSession;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
+use PHPUnit\Framework\Attributes\UsesClass;
 
 #[CoversClass(\OCA\OpenRegister\Service\Object\DeletionRecording::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Object\AuditRecording::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Object\DeletionAttribution::class)]
 final class DeletionRecordingTest extends TestCase {
 
 	/**

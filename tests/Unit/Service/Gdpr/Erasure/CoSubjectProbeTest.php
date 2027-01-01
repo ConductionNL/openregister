@@ -35,11 +35,15 @@ use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 use RuntimeException;
+use PHPUnit\Framework\Attributes\UsesClass;
 
 /**
  * Index values that are not the subject's own name another subject; an unreadable index counts as shared.
  */
 #[CoversClass(\OCA\OpenRegister\Service\Gdpr\Erasure\CoSubjectProbe::class)]
+#[UsesClass(\OCA\OpenRegister\Db\ObjectEntity::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Gdpr\Erasure\SubjectPartyCounter::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Gdpr\SubjectMatch::class)]
 final class CoSubjectProbeTest extends TestCase {
 
 	/**

@@ -32,6 +32,7 @@ use OCA\OpenRegister\Service\Audit\ReadableTrailBatchReader;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 use RuntimeException;
+use PHPUnit\Framework\Attributes\UsesClass;
 
 /**
  * A caller reads only the rows of objects that are located and fully redacted; anything else is hidden.
@@ -39,6 +40,8 @@ use RuntimeException;
  * @spec openspec/specs/audit-trail-immutable/spec.md#requirement-the-audit-trail-is-readable-within-a-callers-own-scope
  */
 #[CoversClass(ReadableTrailBatchReader::class)]
+#[UsesClass(\OCA\OpenRegister\Db\AuditTrail::class)]
+#[UsesClass(\OCA\OpenRegister\Db\ObjectEntity::class)]
 final class ReadableTrailBatchReaderTest extends TestCase {
 
 	/**

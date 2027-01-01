@@ -33,8 +33,18 @@ use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use RuntimeException;
+use PHPUnit\Framework\Attributes\UsesClass;
 
 #[CoversClass(\OCA\OpenRegister\Service\Lifecycle\LifecycleStaticMode::class)]
+#[UsesClass(\OCA\OpenRegister\Db\ObjectEntity::class)]
+#[UsesClass(\OCA\OpenRegister\Db\Schema::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Lifecycle\LifecycleActionContext::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Lifecycle\LifecycleActionWords::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Lifecycle\LifecycleWriteBoundary::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Lifecycle\TransitionInputs::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Lifecycle\TransitionRequest::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Lifecycle\TransitionRun::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Lifecycle\TransitionSave::class)]
 final class LifecycleStaticModeTest extends TestCase {
 	private const ANNOTATION = [
 		'field'       => 'status',

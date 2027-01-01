@@ -27,8 +27,11 @@ use OCA\OpenRegister\Db\Schema;
 use OCA\OpenRegister\Service\Object\DraftAddress;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
+use PHPUnit\Framework\Attributes\UsesClass;
 
 #[CoversClass(DraftAddress::class)]
+#[UsesClass(\OCA\OpenRegister\Db\Register::class)]
+#[UsesClass(\OCA\OpenRegister\Db\Schema::class)]
 final class DraftAddressTest extends TestCase {
 
 	public function testItHoldsTheRegisterTheSchemaAndTheDraftId(): void {

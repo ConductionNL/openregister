@@ -37,11 +37,16 @@ use OCA\OpenRegister\Service\WebhookService;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
+use PHPUnit\Framework\Attributes\UsesClass;
 
 /**
  * The 500 answer of a failed delivery, with the newest log entry's error when there is one.
  */
 #[CoversClass(WebhookFailedDelivery::class)]
+#[UsesClass(\OCA\OpenRegister\Controller\Support\TasksPlatform::class)]
+#[UsesClass(\OCA\OpenRegister\Controller\Support\WebhooksControllerServices::class)]
+#[UsesClass(\OCA\OpenRegister\Controller\Support\WebhooksMappers::class)]
+#[UsesClass(\OCA\OpenRegister\Db\WebhookLog::class)]
 final class WebhookFailedDeliveryTest extends TestCase {
 
 	/**

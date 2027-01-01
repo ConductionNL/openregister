@@ -27,6 +27,7 @@ use OCA\OpenRegister\Notifications\Service\Notification\ScheduledFilterPosition;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
+use PHPUnit\Framework\Attributes\UsesClass;
 
 /**
  * Each operator family accepts the operand it needs and refuses the rest with its own error code.
@@ -36,6 +37,7 @@ use PHPUnit\Framework\TestCase;
 #[CoversClass(ScheduledFilterOperands::class)]
 #[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\AppInfo\ClassAliasMap::class)]
 #[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Notifications\Service\Notification\ScheduledFilterGrammar::class)]
+#[UsesClass(\OCA\OpenRegister\Notifications\Service\Notification\ScheduledFilterPosition::class)]
 final class ScheduledFilterOperandsTest extends TestCase {
 
 	/**

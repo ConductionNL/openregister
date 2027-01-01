@@ -20,8 +20,10 @@ use OCA\OpenRegister\Service\ExampleSet\ExampleSetDeclaredPreference;
 use OCA\OpenRegister\Service\ExampleSet\UserPreferenceKey;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
+use PHPUnit\Framework\Attributes\UsesClass;
 
 #[CoversClass(\OCA\OpenRegister\Service\ExampleSet\ExampleSetDeclaredPreference::class)]
+#[UsesClass(\OCA\OpenRegister\Service\ExampleSet\UserPreferenceKey::class)]
 class ExampleSetDeclaredPreferenceTest extends TestCase {
 
 	/**

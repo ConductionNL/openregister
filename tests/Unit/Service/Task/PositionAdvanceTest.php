@@ -26,8 +26,10 @@ use OCA\OpenRegister\Db\Task;
 use OCA\OpenRegister\Service\Task\PositionAdvance;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
+use PHPUnit\Framework\Attributes\UsesClass;
 
 #[CoversClass(PositionAdvance::class)]
+#[UsesClass(\OCA\OpenRegister\Db\Task::class)]
 class PositionAdvanceTest extends TestCase {
 
 	private function task(?int $position): Task {

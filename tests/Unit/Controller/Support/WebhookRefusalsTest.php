@@ -47,11 +47,18 @@ use OCP\IUserSession;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
+use PHPUnit\Framework\Attributes\UsesClass;
 
 /**
  * The refusals of the webhooks controller: a destination off the allowlist, a webhook the caller may not manage, one that is missing.
  */
 #[CoversClass(WebhookRefusals::class)]
+#[UsesClass(\OCA\OpenRegister\Controller\Support\TasksPlatform::class)]
+#[UsesClass(\OCA\OpenRegister\Controller\Support\WebhookAccess::class)]
+#[UsesClass(\OCA\OpenRegister\Controller\Support\WebhookOwnership::class)]
+#[UsesClass(\OCA\OpenRegister\Controller\Support\WebhooksControllerServices::class)]
+#[UsesClass(\OCA\OpenRegister\Controller\Support\WebhooksMappers::class)]
+#[UsesClass(\OCA\OpenRegister\Db\Webhook::class)]
 final class WebhookRefusalsTest extends TestCase {
 
 	/**

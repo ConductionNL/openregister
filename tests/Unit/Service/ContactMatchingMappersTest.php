@@ -31,11 +31,13 @@ use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use RuntimeException;
+use PHPUnit\Framework\Attributes\UsesClass;
 
 /**
  * The register and schema pairs whose objects can be linked to contacts.
  */
 #[CoversClass(ContactMatchingMappers::class)]
+#[UsesClass(\OCA\OpenRegister\Db\Schema::class)]
 class ContactMatchingMappersTest extends TestCase {
 
 	/**

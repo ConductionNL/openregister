@@ -38,11 +38,17 @@ use OCA\OpenRegister\Service\Object\PermissionHandlerInterface;
 use OCP\AppFramework\Db\DoesNotExistException;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
+use PHPUnit\Framework\Attributes\UsesClass;
 
 /**
  * The scope entries the discovery endpoint answers with.
  */
 #[CoversClass(\OCA\OpenRegister\Controller\Support\ScopeReport::class)]
+#[UsesClass(\OCA\OpenRegister\Controller\Support\ScopeActions::class)]
+#[UsesClass(\OCA\OpenRegister\Controller\Support\ScopeCaller::class)]
+#[UsesClass(\OCA\OpenRegister\Controller\Support\ScopeCatalogue::class)]
+#[UsesClass(\OCA\OpenRegister\Db\Register::class)]
+#[UsesClass(\OCA\OpenRegister\Db\Schema::class)]
 class ScopeReportTest extends TestCase {
 	private function register(string $slug, array $schemaIds): Register {
 		$register = new Register();

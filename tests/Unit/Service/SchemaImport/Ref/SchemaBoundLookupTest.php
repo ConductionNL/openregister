@@ -19,8 +19,10 @@ use OCA\OpenRegister\Db\SchemaMapperInterface;
 use OCA\OpenRegister\Service\SchemaImport\Ref\SchemaBoundLookup;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
+use PHPUnit\Framework\Attributes\UsesClass;
 
 #[CoversClass(SchemaBoundLookup::class)]
+#[UsesClass(\OCA\OpenRegister\Db\Schema::class)]
 final class SchemaBoundLookupTest extends TestCase {
 
 	private const URL = 'https://example.org/schemas/person.json';

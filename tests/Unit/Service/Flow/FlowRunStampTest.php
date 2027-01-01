@@ -17,11 +17,13 @@ use OCA\OpenRegister\Service\Flow\FlowRunQueueOptions;
 use OCA\OpenRegister\Service\Flow\FlowRunStamp;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
+use PHPUnit\Framework\Attributes\UsesClass;
 
 /**
  * The stamp carries the attribution and pinned version onto the run row.
  */
 #[CoversClass(\OCA\OpenRegister\Service\Flow\FlowRunStamp::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Flow\FlowRunQueueOptions::class)]
 class FlowRunStampTest extends TestCase {
 
 	/**

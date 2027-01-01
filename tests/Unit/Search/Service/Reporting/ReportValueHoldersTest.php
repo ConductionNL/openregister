@@ -35,11 +35,15 @@ use OCA\OpenRegister\Search\Service\Reporting\SheetHeading;
 use OCA\OpenRegister\Search\Service\Reporting\SpreadsheetReportWriter;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
+use PHPUnit\Framework\Attributes\UsesClass;
 
 #[CoversClass(ReportWriters::class)]
 #[CoversClass(ReportContent::class)]
 #[CoversClass(ReportWidgetEntry::class)]
 #[CoversClass(SheetHeading::class)]
+#[UsesClass(\OCA\OpenRegister\Search\Service\Reporting\HtmlReportWriter::class)]
+#[UsesClass(\OCA\OpenRegister\Search\Service\Reporting\JsonReportWriter::class)]
+#[UsesClass(\OCA\OpenRegister\Search\Service\Reporting\SpreadsheetReportWriter::class)]
 class ReportValueHoldersTest extends TestCase {
 
 	public function testTheWritersBundleKeepsEachWriterAndDefaultsTheJsonOne(): void {

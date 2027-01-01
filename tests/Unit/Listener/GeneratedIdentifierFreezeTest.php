@@ -38,8 +38,14 @@ use OCA\OpenRegister\Service\Schemas\IdentityRewriteScope;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\NullLogger;
+use PHPUnit\Framework\Attributes\UsesClass;
 
 #[CoversClass(\OCA\OpenRegister\Listener\GeneratedIdentifierFreeze::class)]
+#[UsesClass(\OCA\OpenRegister\Db\ObjectEntity::class)]
+#[UsesClass(\OCA\OpenRegister\Db\Schema::class)]
+#[UsesClass(\OCA\OpenRegister\Event\ObjectUpdatingEvent::class)]
+#[UsesClass(\OCA\OpenRegister\Listener\GeneratedIdentifierDeclarations::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Schemas\IdentityRewriteScope::class)]
 class GeneratedIdentifierFreezeTest extends TestCase
 {
     private function freezeFor(array $properties): GeneratedIdentifierFreeze

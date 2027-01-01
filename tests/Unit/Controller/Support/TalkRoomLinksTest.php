@@ -34,11 +34,14 @@ use OCA\OpenRegister\Service\TalkLinkServiceInterface;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
+use PHPUnit\Framework\Attributes\UsesClass;
 
 /**
  * Linking Talk rooms to an object, through the Talk link service.
  */
 #[CoversClass(TalkRoomLinks::class)]
+#[UsesClass(\OCA\OpenRegister\Db\ObjectEntity::class)]
+#[UsesClass(\OCA\OpenRegister\Db\TalkLink::class)]
 final class TalkRoomLinksTest extends TestCase {
 
 	/**

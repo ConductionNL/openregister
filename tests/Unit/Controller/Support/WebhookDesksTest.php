@@ -36,11 +36,15 @@ use OCA\OpenRegister\Service\WebhookService;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
+use PHPUnit\Framework\Attributes\UsesClass;
 
 /**
  * The webhooks controller's helpers, built once from its services.
  */
 #[CoversClass(WebhookDesks::class)]
+#[UsesClass(\OCA\OpenRegister\Controller\Support\TasksPlatform::class)]
+#[UsesClass(\OCA\OpenRegister\Controller\Support\WebhooksControllerServices::class)]
+#[UsesClass(\OCA\OpenRegister\Controller\Support\WebhooksMappers::class)]
 final class WebhookDesksTest extends TestCase {
 
 	public function testEveryHelperIsBuiltAndTheAccessCheckIsShared(): void {

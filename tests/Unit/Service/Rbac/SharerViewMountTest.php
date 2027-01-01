@@ -37,11 +37,13 @@ use OCP\IUserManager;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
+use PHPUnit\Framework\Attributes\UsesClass;
 
 /**
  * A sharer view just opened is mounted for its holder within the request.
  */
 #[CoversClass(\OCA\OpenRegister\Service\Rbac\SharerViewMount::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Rbac\MountRefresh::class)]
 class SharerViewMountTest extends TestCase {
 
 	/**

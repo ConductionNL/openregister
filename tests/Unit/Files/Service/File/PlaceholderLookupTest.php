@@ -30,8 +30,10 @@ use OCA\OpenRegister\Files\Service\File\PlaceholderLookup;
 use OCA\OpenRegister\Files\Service\File\PlaceholderStoredRows;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
+use PHPUnit\Framework\Attributes\UsesClass;
 
 #[CoversClass(\OCA\OpenRegister\Files\Service\File\PlaceholderLookup::class)]
+#[UsesClass(\OCA\OpenRegister\Files\Service\File\PlaceholderStoredRows::class)]
 class PlaceholderLookupTest extends TestCase
 {
     private function lookup(array $skipped=[], array $rows=[], array $grounds=[], array $forms=[]): PlaceholderLookup

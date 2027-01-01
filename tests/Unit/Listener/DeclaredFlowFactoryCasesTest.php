@@ -31,11 +31,14 @@ use PHPUnit\Framework\TestCase;
 use Psr\Container\ContainerInterface;
 use Psr\Log\LoggerInterface;
 use RuntimeException;
+use PHPUnit\Framework\Attributes\UsesClass;
 
 /**
  * The name check, the inert new flow and its organisation, and the declaration copied onto a flow.
  */
 #[CoversClass(\OCA\OpenRegister\Listener\DeclaredFlowFactory::class)]
+#[UsesClass(\OCA\OpenRegister\Db\Flow::class)]
+#[UsesClass(\OCA\OpenRegister\Listener\DeclaredFlowRun::class)]
 final class DeclaredFlowFactoryCasesTest extends TestCase {
 
 	/**
