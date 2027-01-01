@@ -228,7 +228,7 @@ class MagicSearchHandlerRowValuesGoldenTest extends TestCase {
 		$schema->setProperties(['firstName' => ['type' => 'string', 'format' => 'email'], 'count' => ['type' => 'integer'], 'note' => []]);
 
 		$expected = [
-			'types'   => ['firstName' => 'string', 'count' => 'integer', 'note' => SchemaTypeConverterInterface::DECODED_STRING],
+			'types'   => ['firstName' => 'string', 'count' => 'integer', 'note' => SchemaTypeConverterInterface::UNTYPED],
 			'formats' => ['firstName' => 'email'],
 			'columns' => ['first_name' => 'firstName', 'count' => 'count', 'note' => 'note'],
 		];

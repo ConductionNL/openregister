@@ -1,8 +1,12 @@
 /*!
- * AvgIndex — activities, DSAR, compliance and case-detail methods.
+ * AvgCasesWidget, the Cases tab of the declared AVG page (story
+ * openregister#21926): the case-list filters, the case detail's panels,
+ * labels and deadline texts, evidence, escalation and the export bundle.
  *
- * Like AvgIndex.spec.js this exercises the options object (computed getters,
- * watchers and methods) against a synthetic `this`, with the AVG store mocked.
+ * Moved with the case logic from AvgIndex.methods.spec.js and the bundle cases
+ * of AvgIndex.subjectRights.golden.spec.js, which left with AvgIndex. Like the
+ * other AVG specs it exercises the options object against a synthetic `this`,
+ * with the AVG store mocked.
  *
  * @license EUPL-1.2
  * @copyright 2026 Conduction B.V.
@@ -11,10 +15,15 @@
 // Mock the store singleton the component imports so we can assert dispatches.
 // The object is created inside the (hoisted) factory to avoid a TDZ, then
 // referenced in the tests via the mocked module export.
-import AvgIndex from './AvgIndex.vue'
-import { avgStore as mockStore } from '../../store/store.js'
+import AvgCasesWidget from './AvgCasesWidget.vue'
+import { saveBlob } from '../../../services/saveFile.js'
+import { avgStore as mockStore } from '../../../store/store.js'
 
-jest.mock('../../store/store.js', () => ({
+jest.mock('../../../services/saveFile.js', () => ({
+	__esModule: true,
+	saveBlob: jest.fn(),
+}))
+jest.mock('../../../store/store.js', () => ({
 	__esModule: true,
 	avgStore: {},
 }))
@@ -149,24 +158,15 @@ jest.mock('vue-material-design-icons/TrashCanOutline.vue', () => ({
 	default: { name: 'icon', render: () => null },
 }))
 
-const computedCall = (key, ctx) => AvgIndex.computed[key].call(ctx)
-const methodCall = (key, ctx, ...args) => AvgIndex.methods[key].call(ctx, ...args)
+const computedCall = (key, ctx) => AvgCasesWidget.computed[key].call(ctx)
+const methodCall = (key, ctx, ...args) => AvgCasesWidget.methods[key].call(ctx, ...args)
 
-describe('AvgIndex — store-backed computed values', () => {
+describe('AvgCasesWidget — store-backed computed values', () => {
 	beforeEach(() => {
-		Object.assign(mockStore, {
-			getDsarResults: [{ uuid: 'o1' }],
-			getComplianceReport: { totals: { unannotatedSchemasWithPii: 2 } },
-			isLoading: true,
-			getError: 'Boom',
-		})
+		Object.assign(mockStore, { isLoading: true, getError: 'Boom' })
 	})
 
-	it('reads DSAR results, the compliance report, loading and error from the store', () => {
-		expect(computedCall('dsarResults', {})).toEqual([{ uuid: 'o1' }])
-		expect(computedCall('complianceReport', {})).toEqual({
-			totals: { unannotatedSchemasWithPii: 2 },
-		})
+	it('reads loading and error from the store', () => {
 		expect(computedCall('loading', {})).toBe(true)
 		expect(computedCall('error', {})).toBe('Boom')
 	})
@@ -234,115 +234,7 @@ describe('AvgIndex — store-backed computed values', () => {
 	})
 })
 
-describe('AvgIndex — activities and DSAR actions', () => {
-	beforeEach(() => {
-		Object.assign(mockStore, {
-			fetchActivities: jest.fn().mockResolvedValue([]),
-			fetchAccountability: jest.fn().mockResolvedValue(null),
-			fetchCompliance: jest.fn().mockResolvedValue(null),
-			runAccess: jest.fn().mockResolvedValue(null),
-			runErasure: jest.fn().mockResolvedValue(null),
-		})
-	})
-
-	it('formats a time, and leaves an empty one empty', () => {
-		const value = '2026-11-14T10:00:00Z'
-		expect(methodCall('formatTime', {}, value)).toBe(
-			new Date(value).toLocaleString(),
-		)
-		expect(methodCall('formatTime', {}, '')).toBe('')
-		expect(methodCall('formatTime', {}, null)).toBe('')
-	})
-
-	it('opens the dialog empty for a new activity and with a copy for an edit', () => {
-		const ctx = { dialogOpen: false, dialogActivity: { uuid: 'old' } }
-		methodCall('openCreateDialog', ctx)
-		expect(ctx).toEqual({ dialogOpen: true, dialogActivity: null })
-
-		const activity = { uuid: 'a1', name: 'Payroll' }
-		methodCall('openEditDialog', ctx, activity)
-		expect(ctx.dialogOpen).toBe(true)
-		expect(ctx.dialogActivity).toEqual(activity)
-		expect(ctx.dialogActivity).not.toBe(activity)
-	})
-
-	it('closes the dialog, and after a save also refreshes the activities', () => {
-		const ctx = {
-			dialogOpen: true,
-			dialogActivity: { uuid: 'a1' },
-			refreshActivities: jest.fn(),
-		}
-		ctx.closeDialog = () => methodCall('closeDialog', ctx)
-
-		methodCall('onActivitySaved', ctx)
-
-		expect(ctx.dialogOpen).toBe(false)
-		expect(ctx.dialogActivity).toBeNull()
-		expect(ctx.refreshActivities).toHaveBeenCalledTimes(1)
-	})
-
-	it('loads the accountability report and the compliance report from the store', async () => {
-		await methodCall('loadAccountability', {})
-		await methodCall('loadCompliance', {})
-
-		expect(mockStore.fetchAccountability).toHaveBeenCalledTimes(1)
-		expect(mockStore.fetchCompliance).toHaveBeenCalledTimes(1)
-	})
-
-	it('swallows a failed report load, which the store surfaces', async () => {
-		mockStore.fetchAccountability.mockRejectedValue(new Error('down'))
-		mockStore.fetchCompliance.mockRejectedValue(new Error('down'))
-
-		await expect(methodCall('loadAccountability', {})).resolves.toBeUndefined()
-		await expect(methodCall('loadCompliance', {})).resolves.toBeUndefined()
-	})
-
-	it('runs an access request for the subject, leaving out an empty type', async () => {
-		await methodCall('runAccess', {
-			dsar: { subject: 'jan@example.org', type: '' },
-		})
-		await methodCall('runAccess', {
-			dsar: { subject: 'jan@example.org', type: 'email' },
-		})
-
-		expect(mockStore.runAccess.mock.calls).toEqual([
-			[{ subject: 'jan@example.org', type: undefined }],
-			[{ subject: 'jan@example.org', type: 'email' }],
-		])
-	})
-
-	it('runs an erasure as a dry run only', async () => {
-		await methodCall('runErasureDryRun', {
-			dsar: { subject: 'jan', type: 'bsn' },
-		})
-
-		expect(mockStore.runErasure).toHaveBeenCalledWith({
-			subject: 'jan',
-			type: 'bsn',
-			dryRun: true,
-		})
-	})
-
-	it('swallows a failed access request or dry run', async () => {
-		mockStore.runAccess.mockRejectedValue(new Error('refused'))
-		mockStore.runErasure.mockRejectedValue(new Error('refused'))
-		const ctx = { dsar: { subject: 'jan', type: '' } }
-
-		await expect(methodCall('runAccess', ctx)).resolves.toBeUndefined()
-		await expect(methodCall('runErasureDryRun', ctx)).resolves.toBeUndefined()
-	})
-
-	it('builds the subject query without an empty type', () => {
-		expect(
-			methodCall('subjectQuery', { dsar: { subject: 'jan', type: '' } }),
-		).toEqual({ subject: 'jan', type: undefined })
-		expect(
-			methodCall('subjectQuery', { dsar: { subject: 'jan', type: 'bsn' } }),
-		).toEqual({ subject: 'jan', type: 'bsn' })
-	})
-})
-
-describe('AvgIndex — case list and case detail', () => {
+describe('AvgCasesWidget — case list and case detail', () => {
 	beforeEach(() => {
 		Object.assign(mockStore, {
 			getActiveCase: null,
@@ -355,17 +247,6 @@ describe('AvgIndex — case list and case detail', () => {
 				.fn()
 				.mockResolvedValue({ status: 'sent', reference: 'AP-1' }),
 		})
-	})
-
-	it('loads the cases on the first visit to the cases tab only', () => {
-		const empty = { cases: [], refreshCases: jest.fn() }
-		AvgIndex.watch.activeTab.call(empty, 'cases')
-		AvgIndex.watch.activeTab.call(empty, 'dsar')
-		expect(empty.refreshCases).toHaveBeenCalledTimes(1)
-
-		const loaded = { cases: [{ uuid: 'c1' }], refreshCases: jest.fn() }
-		AvgIndex.watch.activeTab.call(loaded, 'cases')
-		expect(loaded.refreshCases).not.toHaveBeenCalled()
 	})
 
 	it('refreshes the cases with the filters set, and fetches the policy pack once', async () => {
@@ -555,6 +436,44 @@ describe('AvgIndex — case list and case detail', () => {
 		await methodCall('runEscalate', ctx)
 
 		expect(ctx.escalateResult).toBeNull()
+		expect(ctx.reloadSelectedCase).not.toHaveBeenCalled()
+	})
+})
+
+describe('AvgCasesWidget — the export bundle', () => {
+	beforeEach(() => {
+		saveBlob.mockClear()
+		Object.assign(mockStore, {
+			generateBundle: jest.fn().mockResolvedValue({ downloadToken: 'tok' }),
+			downloadBundle: jest.fn().mockResolvedValue(new Blob(['%PDF'])),
+		})
+	})
+
+	it('generates the bundle, saves it under the case id and reloads the case', async () => {
+		const ctx = { selectedCaseId: 'c-9', reloadSelectedCase: jest.fn().mockResolvedValue() }
+
+		await methodCall('generateAndDownloadBundle', ctx)
+
+		expect(mockStore.generateBundle).toHaveBeenCalledWith('c-9')
+		expect(mockStore.downloadBundle).toHaveBeenCalledWith('c-9', 'tok')
+		expect(saveBlob).toHaveBeenCalledWith(expect.any(Blob), 'dsar-case-c-9.pdf')
+		expect(ctx.reloadSelectedCase).toHaveBeenCalledTimes(1)
+	})
+
+	it('saves nothing without a token or a file, and swallows a refusal', async () => {
+		const ctx = { selectedCaseId: 'c-9', reloadSelectedCase: jest.fn() }
+
+		mockStore.generateBundle.mockResolvedValueOnce({})
+		await methodCall('generateAndDownloadBundle', ctx)
+		expect(mockStore.downloadBundle).not.toHaveBeenCalled()
+
+		mockStore.downloadBundle.mockResolvedValueOnce(null)
+		await methodCall('generateAndDownloadBundle', ctx)
+
+		mockStore.generateBundle.mockRejectedValueOnce(new Error('refused'))
+		await expect(methodCall('generateAndDownloadBundle', ctx)).resolves.toBeUndefined()
+
+		expect(saveBlob).not.toHaveBeenCalled()
 		expect(ctx.reloadSelectedCase).not.toHaveBeenCalled()
 	})
 })
