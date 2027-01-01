@@ -26,7 +26,6 @@
 namespace OCA\OpenRegister\Service\Object\SaveObject;
 
 use OCA\OpenRegister\Db\ObjectEntity;
-use OCA\OpenRegister\Db\Register;
 use OCA\OpenRegister\Db\RegisterSchema;
 use OCA\OpenRegister\Db\Schema;
 
@@ -87,6 +86,7 @@ class ObjectSlugHandler implements ObjectSlugTargetInterface, ObjectSlugSeedInte
 	 *
 	 * @spec openspec/specs/object-lifecycle/spec.md#requirement-schema-configuration-must-accept-and-persist-the-object-slug-keys
 	 */
+	#[\Override]
 	public function isManaged(Schema $schema): bool {
 		$field = ($schema->getConfiguration() ?? [])['objectSlugField'] ?? null;
 		return is_string($field) === true && trim($field) !== '';
@@ -105,6 +105,7 @@ class ObjectSlugHandler implements ObjectSlugTargetInterface, ObjectSlugSeedInte
 	 *
 	 * @spec openspec/specs/object-lifecycle/spec.md#requirement-a-client-supplied-slug-must-follow-the-same-uniqueness-and-freeze-rules
 	 */
+	#[\Override]
 	public function clientCandidate(string|null $clientSlug): string|null {
 		return $this->source->normaliseClient(clientSlug: $clientSlug);
 	}//end clientCandidate()
@@ -122,6 +123,7 @@ class ObjectSlugHandler implements ObjectSlugTargetInterface, ObjectSlugSeedInte
 	 *
 	 * @spec openspec/specs/object-lifecycle/spec.md#requirement-an-object-slug-must-come-only-from-the-configured-slug-field-and-must-not-be-written-into-the-object-data
 	 */
+	#[\Override]
 	public function candidate(array $objectData, Schema $schema): string|null {
 		if ($this->isManaged(schema: $schema) === false) {
 			return null;
@@ -189,6 +191,7 @@ class ObjectSlugHandler implements ObjectSlugTargetInterface, ObjectSlugSeedInte
 	 *
 	 * @spec openspec/specs/object-lifecycle/spec.md#requirement-object-slugs-must-be-unique-within-a-register-and-schema-and-a-colliding-slug-must-not-be-written
 	 */
+	#[\Override]
 	public function applyOnSeed(SlugRequest $request): void {
 		if ($this->isManaged(schema: $request->schema) === false) {
 			$this->applyLegacy(request: $request);
@@ -380,19 +383,18 @@ class ObjectSlugHandler implements ObjectSlugTargetInterface, ObjectSlugSeedInte
 	 * to a top-level `slug` property. Two queries per group (ADR-009).
 	 *
 	 * @param array<int|string, array{uuid: ?string, clientSlug: ?string, data: array}> $rows The group's rows.
-	 * @param Register $register The register of the group.
-	 * @param Schema   $schema   The schema of the group.
+	 * @param RegisterSchema                                                            $table The group's register and schema.
 	 *
 	 * @return array<int|string, string|null> Row index => slug; empty when the schema did not opt in.
 	 *
 	 * @spec openspec/specs/object-lifecycle/spec.md#requirement-bulk-save-must-apply-the-same-slug-rules-as-a-single-save
 	 */
-	public function decideBatch(array $rows, Register $register, Schema $schema): array {
-		if ($this->isManaged(schema: $schema) === false) {
+	public function decideBatch(array $rows, RegisterSchema $table): array {
+		if ($this->isManaged(schema: $table->schema) === false) {
 			return [];
 		}
 
-		return $this->batch->decide(rows: $rows, scope: $this->store->scope(register: $register, schema: $schema));
+		return $this->batch->decide(rows: $rows, scope: $this->store->scope(register: $table->register, schema: $table->schema));
 	}//end decideBatch()
 
 	/**
@@ -418,12 +420,23 @@ class ObjectSlugHandler implements ObjectSlugTargetInterface, ObjectSlugSeedInte
 			return $clash->suffixed;
 		}
 
-		if ($decision->log === true) {
-			$this->log->collision(clash: $clash);
-		}
-
+		$this->logCollision(clash: $clash, log: $decision->log);
 		return null;
 	}//end decide()
+
+	/**
+	 * Log a clash that leaves the object without a slug, when the decision asks for it.
+	 *
+	 * @param ObjectSlugClash $clash The wanted slug, its holder and the suffixed slug tried.
+	 * @param bool            $log   Whether this decision logs a clash.
+	 *
+	 * @return void
+	 */
+	private function logCollision(ObjectSlugClash $clash, bool $log): void {
+		if ($log === true) {
+			$this->log->collision(clash: $clash);
+		}
+	}//end logCollision()
 
 	/**
 	 * The suffixed slug to try when the wanted one is held, or null when the schema has no suffix.
@@ -451,6 +464,7 @@ class ObjectSlugHandler implements ObjectSlugTargetInterface, ObjectSlugSeedInte
 	 *
 	 * @spec openspec/specs/object-lifecycle/spec.md#requirement-objectslugsuffix-must-append-a-utc-date-time-suffix-to-a-colliding-slug
 	 */
+	#[\Override]
 	public function withSuffix(string $slug, string|null $stamp=null): string {
 		return $this->source->withSuffix(slug: $slug, stamp: $stamp);
 	}//end withSuffix()
@@ -465,6 +479,7 @@ class ObjectSlugHandler implements ObjectSlugTargetInterface, ObjectSlugSeedInte
 	 *
 	 * @spec openspec/specs/object-lifecycle/spec.md#requirement-objectslugsuffix-must-append-a-utc-date-time-suffix-to-a-colliding-slug
 	 */
+	#[\Override]
 	public function isSuffixOf(string $slug, string $candidate): bool {
 		return $this->source->isSuffixOf(slug: $slug, candidate: $candidate);
 	}//end isSuffixOf()

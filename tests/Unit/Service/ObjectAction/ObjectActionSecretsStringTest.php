@@ -12,12 +12,11 @@ declare(strict_types=1);
 namespace OCA\OpenRegister\Tests\Unit\Service\ObjectAction;
 
 use OCA\OpenRegister\Service\ObjectAction\ObjectActionSecrets;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 use ReflectionMethod;
 
-/**
- * @covers \OCA\OpenRegister\Service\ObjectAction\ObjectActionSecrets
- */
+#[CoversClass(\OCA\OpenRegister\Service\ObjectAction\ObjectActionSecrets::class)]
 final class ObjectActionSecretsStringTest extends TestCase {
 
 	/**

@@ -18,10 +18,12 @@ namespace OCA\OpenRegister\Tests\Unit\Service\File;
 // phpcs:disable PEAR.Commenting.FunctionComment.Missing -- PHPUnit arrange/act/assert conventions.
 // phpcs:disable CustomSniffs.Functions.NamedParameters.RequireNamedParameters -- PHPUnit positional assertions.
 
+use OCA\OpenRegister\Service\File\FileRegions;
 use OCA\OpenRegister\Service\File\ImageBurner;
 use OCA\OpenRegister\Service\File\ImageRegion;
 use OCA\OpenRegister\Service\File\ImageRegionNotBurnableException;
 use OCA\OpenRegister\Service\File\OfficeMediaBurner;
+use OCA\OpenRegister\Service\File\TypedImage;
 use PHPUnit\Framework\TestCase;
 use ZipArchive;
 
@@ -57,10 +59,11 @@ class OfficeMediaBurnerDirectTest extends TestCase
     {
         $burner = $this->createMock(ImageBurner::class);
         $burner->expects($this->once())->method('burn')
-            ->willReturnCallback(function (string $bytes, string $mimeType, array $regions, string $fileName): string {
-                $this->assertSame('second', $bytes);
-                $this->assertSame('image/jpeg', $mimeType);
-                $this->assertSame('besluit.docx', $fileName);
+            ->willReturnCallback(function (TypedImage $image, FileRegions $burn): string {
+                $this->assertSame('second', $image->bytes);
+                $this->assertSame('image/jpeg', $image->mimeType);
+                $this->assertSame('besluit.docx', $burn->fileName);
+                $regions = $burn->regions;
                 $this->assertCount(2, $regions);
                 $this->assertNull($regions[0]->page);
                 $this->assertSame('PERSON', $regions[0]->entityType);

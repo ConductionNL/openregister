@@ -32,24 +32,25 @@ use OCA\OpenRegister\Service\Decision\ReviewPolicy;
 use OCA\OpenRegister\Service\Decision\ReviewPolicyResolver;
 use OCP\EventDispatcher\IEventDispatcher;
 use OCP\IGroupManager;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 use RuntimeException;
 
 /**
  * A blind second review: another reviewer's decision is listed but not shown.
- *
- * @covers \OCA\OpenRegister\Service\Decision\DecisionVisibility
- * @uses \OCA\OpenRegister\Db\Decision
- * @uses \OCA\OpenRegister\Db\EntityRelation
- * @uses \OCA\OpenRegister\Event\AbstractDecisionRequestEvent
- * @uses \OCA\OpenRegister\Event\DecisionVisibilityRequestedEvent
- * @uses \OCA\OpenRegister\Service\Decision\ReviewPolicy
- * @uses \OCA\OpenRegister\Db\TypedFieldsJson
- * @uses \OCA\OpenRegister\Service\Decision\DecisionQuestion
- * @uses \OCA\OpenRegister\Service\Decision\DecisionVisibilityPlatform
- * @uses \OCA\OpenRegister\AppInfo\ClassAliasMap
  */
+#[CoversClass(\OCA\OpenRegister\Service\Decision\DecisionVisibility::class)]
+#[UsesClass(\OCA\OpenRegister\Db\Decision::class)]
+#[UsesClass(\OCA\OpenRegister\Db\EntityRelation::class)]
+#[UsesClass(\OCA\OpenRegister\Event\AbstractDecisionRequestEvent::class)]
+#[UsesClass(\OCA\OpenRegister\Event\DecisionVisibilityRequestedEvent::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Decision\ReviewPolicy::class)]
+#[UsesClass(\OCA\OpenRegister\Db\TypedFieldsJson::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Decision\DecisionQuestion::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Decision\DecisionVisibilityPlatform::class)]
+#[UsesClass(\OCA\OpenRegister\AppInfo\ClassAliasMap::class)]
 class HiddenDecisionTest extends TestCase {
 
 	private const DECISION = 'dec00000-0000-4000-8000-000000000001';
@@ -294,7 +295,8 @@ class HiddenDecisionTest extends TestCase {
 	/**
 	 * Every controller that serialises an entity relation goes through the filter.
 	 *
-	 * A controller that injects the relation store (the mapper or its Files port) and serialises what it
+	 * A controller (or a controller support class) that injects the relation store (the mapper or its
+	 * Files port) or the relation decision service, and serialises what it
 	 * reads (`$r->jsonSerialize()`, `$relation->jsonSerialize()`,
 	 * `$decided['relation']->jsonSerialize()`) must also name DecisionVisibility.
 	 * The two known endpoints must be found, so a scan that matches nothing fails.
@@ -304,9 +306,13 @@ class HiddenDecisionTest extends TestCase {
 	public function testEveryRelationEndpointMasks(): void {
 		$serialisers = [];
 		$unfiltered = [];
-		foreach (glob(__DIR__ . '/../../../../lib/{,*/}Controller/{,*/}*Controller.php', GLOB_BRACE) as $path) {
+		$paths = array_merge(
+			glob(__DIR__ . '/../../../../lib/{,*/}Controller/{,*/}*Controller.php', GLOB_BRACE),
+			glob(__DIR__ . '/../../../../lib/Controller/Support/*.php')
+		);
+		foreach ($paths as $path) {
 			$source = (string)file_get_contents($path);
-			if (preg_match('/EntityRelationMapper|EntityMentionDecisionsInterface/', $source) !== 1
+			if (preg_match('/EntityRelationMapper|EntityMentionDecisionsInterface|RelationDecisionServiceInterface/', $source) !== 1
 				|| preg_match('/(\$r|\$relation\w*|\[\'relation\'\])->jsonSerialize\(\)|decisionVisibility->present/', $source) !== 1
 			) {
 				continue;
@@ -319,7 +325,7 @@ class HiddenDecisionTest extends TestCase {
 		}
 
 		self::assertContains('GdprEntitiesController.php', $serialisers, 'the scan must find the known relation endpoint, or it proves nothing');
-		self::assertContains('EntityRelationsController.php', $serialisers, 'the scan must find the known relation endpoint, or it proves nothing');
+		self::assertContains('EntityRelationDecisionAnswer.php', $serialisers, 'the scan must find the known relation endpoint, or it proves nothing');
 		self::assertSame([], $unfiltered, 'these controllers serialise entity relations without DecisionVisibility');
 	}//end testEveryRelationEndpointMasks()
 }//end class

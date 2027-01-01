@@ -21,7 +21,7 @@ import type { APIRequestContext } from '@playwright/test'
  * untested on the paths most likely to be forgotten. The two that carry object
  * data off the instance by another route are exercised here: the archival
  * metadata export (`tmlo#exportSingle` / `#exportBatch`) and the relation
- * graph CSV (`objectRelations#exportGraph`). Each is asserted the same way as
+ * graph CSV (`objectRelationGraph#exportGraph`). Each is asserted the same way as
  * the main path: the reader CAN read, and is still refused the export, naming
  * the verb.
  *

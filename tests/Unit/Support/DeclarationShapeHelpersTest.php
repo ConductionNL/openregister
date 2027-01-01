@@ -27,21 +27,21 @@ use OCA\OpenRegister\Service\Oas\OasExtendedTypes;
 use OCA\OpenRegister\Service\Rbac\PartyRoleSlots;
 use OCA\OpenRegister\Service\Schemas\ReferenceFilterDeclaration;
 use OCA\OpenRegister\Service\Settings\FileSettingsHandler;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 
-/**
- * @covers \OCA\OpenRegister\Files\Service\File\Pdf\PdfPayloadStripper
- * @covers \OCA\OpenRegister\Service\Oas\OasExtendedTypes
- * @covers \OCA\OpenRegister\Service\Schemas\ReferenceFilterDeclaration
- * @covers \OCA\OpenRegister\Service\Settings\FileSettingsHandler
- * @uses   \OCA\OpenRegister\Service\Settings\AnonymisationSettingValues
- * @uses   \OCA\OpenRegister\Service\Settings\FileSettingsUpdateRefusal
- * @uses   \OCA\OpenRegister\Service\Settings\FileReviewDefault
- * @covers \OCA\OpenRegister\Service\Gdpr\Erasure\ErasureBucket
- * @covers \OCA\OpenRegister\Service\Rbac\PartyRoleSlotResolver
- * @uses \OCA\OpenRegister\Files\Service\TextExtraction\ExtractionCeiling
- * @uses \OCA\OpenRegister\Service\Rbac\PartyRoleSlots
- */
+#[CoversClass(\OCA\OpenRegister\Files\Service\File\Pdf\PdfPayloadStripper::class)]
+#[CoversClass(\OCA\OpenRegister\Service\Oas\OasExtendedTypes::class)]
+#[CoversClass(\OCA\OpenRegister\Service\Schemas\ReferenceFilterDeclaration::class)]
+#[CoversClass(\OCA\OpenRegister\Service\Settings\FileSettingsHandler::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Settings\ReviewDefaultSetting::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Settings\OpenAnonymiserPasswordStore::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Settings\AnonymisationSettingsForm::class)]
+#[CoversClass(\OCA\OpenRegister\Service\Gdpr\Erasure\ErasureBucket::class)]
+#[CoversClass(\OCA\OpenRegister\Service\Rbac\PartyRoleSlotResolver::class)]
+#[UsesClass(\OCA\OpenRegister\Files\Service\TextExtraction\ExtractionCeiling::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Rbac\PartyRoleSlots::class)]
 final class DeclarationShapeHelpersTest extends TestCase {
 
 	public function testPdfA3IsReadFromEitherXmpForm(): void {

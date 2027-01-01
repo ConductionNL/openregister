@@ -34,14 +34,13 @@ declare(strict_types=1);
 namespace OCA\OpenRegister\Repair;
 
 use DateTime;
-use OCA\OpenRegister\Db\Support\SecretAtRest;
+use OCA\OpenRegister\Kernel\Contracts\Integrations\StoredSecretSealerInterface;
 use OCA\OpenRegister\Kernel\Contracts\Processes\ProcessSettingKeysInterface;
 use OCP\DB\QueryBuilder\IQueryBuilder;
 use OCP\IAppConfig;
 use OCP\IDBConnection;
 use OCP\Migration\IOutput;
 use OCP\Migration\IRepairStep;
-use OCP\Security\ICrypto;
 
 /**
  * Seals stored webhook and consumer secrets and hashes stored feed tokens.
@@ -50,25 +49,17 @@ use OCP\Security\ICrypto;
  */
 class ProtectStoredSecrets implements IRepairStep {
 	/**
-	 * Seals and opens stored secrets.
-	 *
-	 * @var SecretAtRest
-	 */
-	private readonly SecretAtRest $secrets;
-
-	/**
 	 * Constructor.
 	 *
-	 * @param IDBConnection $db     The database.
-	 * @param ICrypto       $crypto Nextcloud's crypto service.
-	 * @param IAppConfig    $config The default feed token lifetime.
+	 * @param IDBConnection               $db      The database.
+	 * @param StoredSecretSealerInterface $secrets Seals a stored secret.
+	 * @param IAppConfig                  $config  The default feed token lifetime.
 	 */
 	public function __construct(
 		private readonly IDBConnection $db,
-		ICrypto $crypto,
+		private readonly StoredSecretSealerInterface $secrets,
 		private readonly IAppConfig $config,
 	) {
-		$this->secrets = new SecretAtRest(crypto: $crypto);
 	}//end __construct()
 
 	/**
@@ -112,18 +103,37 @@ class ProtectStoredSecrets implements IRepairStep {
 	private function sealWebhookSecrets(): int {
 		$sealed = 0;
 		foreach ($this->rows(table: 'openregister_webhooks', columns: ['id', 'secret']) as $row) {
-			$secret = $row['secret'];
-			if (is_string($secret) === false || $secret === '' || str_starts_with($secret, SecretAtRest::PREFIX) === true) {
+			$sealedSecret = $this->sealedSecret(secret: $row['secret']);
+			if ($sealedSecret === null) {
 				continue;
 			}
 
-			$sealedSecret = $this->secrets->seal(value: $secret);
 			$this->updateRow(table: 'openregister_webhooks', change: ['id' => (int)$row['id'], 'values' => ['secret' => $sealedSecret]]);
 			$sealed++;
 		}
 
 		return $sealed;
 	}//end sealWebhookSecrets()
+
+	/**
+	 * A stored webhook secret sealed, or null when it is empty, not a string or sealed already.
+	 *
+	 * @param mixed $secret The stored secret.
+	 *
+	 * @return string|null The sealed secret, or null when the row needs no change.
+	 */
+	private function sealedSecret(mixed $secret): ?string {
+		if (is_string($secret) === false || $secret === '') {
+			return null;
+		}
+
+		$sealedSecret = $this->secrets->seal(value: $secret);
+		if ($sealedSecret === $secret) {
+			return null;
+		}
+
+		return $sealedSecret;
+	}//end sealedSecret()
 
 	/**
 	 * Seal the secret values of every consumer configuration that still holds one in clear.
@@ -163,7 +173,12 @@ class ProtectStoredSecrets implements IRepairStep {
 			return null;
 		}
 
-		return json_encode($protected);
+		$sealed = json_encode($protected);
+		if ($sealed === false) {
+			return null;
+		}
+
+		return $sealed;
 	}//end sealedConfiguration()
 
 	/**

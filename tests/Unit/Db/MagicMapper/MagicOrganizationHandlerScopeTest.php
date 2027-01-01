@@ -43,17 +43,17 @@ use OCP\IAppConfig;
 use OCP\IGroupManager;
 use OCP\IUser;
 use OCP\IUserSession;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Container\ContainerInterface;
 use Psr\Log\LoggerInterface;
 
-/**
- * @covers \OCA\OpenRegister\Db\MagicMapper\MagicOrganizationHandler
- * @uses \OCA\OpenRegister\Service\OrganisationContext
- * @uses \OCA\OpenRegister\Db\MagicMapper\MagicMapperIdentity
- * @uses \OCA\OpenRegister\Db\MagicMapper\OrganisationScopeTable
- * @uses \OCA\OpenRegister\Kernel\Contracts\AdministratorCheck
- */
+#[CoversClass(\OCA\OpenRegister\Db\MagicMapper\MagicOrganizationHandler::class)]
+#[UsesClass(\OCA\OpenRegister\Service\OrganisationContext::class)]
+#[UsesClass(\OCA\OpenRegister\Db\MagicMapper\MagicMapperIdentity::class)]
+#[UsesClass(\OCA\OpenRegister\Db\MagicMapper\OrganisationScopeTable::class)]
+#[UsesClass(\OCA\OpenRegister\Kernel\Contracts\AdministratorCheck::class)]
 class MagicOrganizationHandlerScopeTest extends TestCase {
 	use AdminFollowsGroups;
 

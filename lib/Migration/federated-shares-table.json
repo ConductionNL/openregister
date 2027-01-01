@@ -1,0 +1,154 @@
+{
+    "columns": {
+        "id": [
+            "bigint",
+            {
+                "autoincrement": true,
+                "notnull": true,
+                "length": 20
+            }
+        ],
+        "uuid": [
+            "string",
+            {
+                "notnull": true,
+                "length": 36
+            }
+        ],
+        "direction": [
+            "string",
+            {
+                "notnull": true,
+                "length": 16
+            }
+        ],
+        "remote_instance_url": [
+            "string",
+            {
+                "notnull": false,
+                "length": 1024,
+                "default": null
+            }
+        ],
+        "remote_provider_id": [
+            "string",
+            {
+                "notnull": false,
+                "length": 255,
+                "default": null
+            }
+        ],
+        "share_token": [
+            "string",
+            {
+                "notnull": true,
+                "length": 128
+            }
+        ],
+        "scope": [
+            "string",
+            {
+                "notnull": true,
+                "length": 16,
+                "default": "schema"
+            }
+        ],
+        "register": [
+            "string",
+            {
+                "notnull": false,
+                "length": 255,
+                "default": null
+            }
+        ],
+        "schema": [
+            "string",
+            {
+                "notnull": false,
+                "length": 255,
+                "default": null
+            }
+        ],
+        "object_uri": [
+            "string",
+            {
+                "notnull": false,
+                "length": 1024,
+                "default": null
+            }
+        ],
+        "query_filter": [
+            "text",
+            {
+                "notnull": false,
+                "default": null
+            }
+        ],
+        "permissions": [
+            "string",
+            {
+                "notnull": true,
+                "length": 16,
+                "default": "read"
+            }
+        ],
+        "organisation": [
+            "string",
+            {
+                "notnull": false,
+                "length": 64,
+                "default": null
+            }
+        ],
+        "shared_with": [
+            "string",
+            {
+                "notnull": false,
+                "length": 512,
+                "default": null
+            }
+        ],
+        "status": [
+            "string",
+            {
+                "notnull": true,
+                "length": 16,
+                "default": "pending"
+            }
+        ],
+        "created": [
+            "datetime",
+            {
+                "notnull": true
+            }
+        ],
+        "updated": [
+            "datetime",
+            {
+                "notnull": true
+            }
+        ]
+    },
+    "indexes": {
+        "or_fedshare_token": [
+            [
+                "share_token"
+            ],
+            true
+        ],
+        "or_fedshare_org_dir": [
+            [
+                "organisation",
+                "direction"
+            ],
+            false
+        ],
+        "or_fedshare_reg_sch": [
+            [
+                "register",
+                "schema"
+            ],
+            false
+        ]
+    }
+}

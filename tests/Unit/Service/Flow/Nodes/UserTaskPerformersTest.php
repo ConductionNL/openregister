@@ -26,7 +26,7 @@
  *
  * @link https://OpenRegister.app
  *
- * @spec openspec/changes/flow-typed-principals/specs/flow-typed-principals/spec.md
+ * @spec openspec/specs/flow-typed-principals/spec.md
  */
 
 declare(strict_types=1);
@@ -49,36 +49,37 @@ use OCP\App\IAppManager;
 use OCP\EventDispatcher\Event;
 use OCP\EventDispatcher\IEventDispatcher;
 use OCP\IL10N;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 use RuntimeException;
 
 /**
  * Tests for {@see UserTaskPerformers}.
- *
- * @covers \OCA\OpenRegister\Service\Flow\Nodes\UserTaskPerformers
- * @uses \OCA\OpenRegister\Service\Flow\Nodes\UserTaskConfig
- * @uses \OCA\OpenRegister\Service\Flow\Principal\PrincipalResolverRegistry
- * @uses \OCA\OpenRegister\Service\Flow\Principal\PrincipalReference
- * @uses \OCA\OpenRegister\Service\Task\TaskForm
- * @uses \OCA\OpenRegister\Service\Flow\Principal\RegisterPrincipalResolversEvent
- * @uses \OCA\OpenRegister\Event\AgentRunRequestedEvent
- * @uses \OCA\OpenRegister\Service\Task\TaskFormReader
- * @uses \OCA\OpenRegister\Db\Task
- * @uses \OCA\OpenRegister\Service\Form\FormDestinationValidator
- * @uses \OCA\OpenRegister\Event\AgentRunDispatch
- * @uses \OCA\OpenRegister\Event\AgentRunInstruction
- * @uses \OCA\OpenRegister\Kernel\Contracts\ObjectRef
- * @uses \OCA\OpenRegister\Service\Flow\Nodes\TaskConfigCommon
- * @uses \OCA\OpenRegister\Service\Flow\Nodes\UserTaskHooks
- * @uses \OCA\OpenRegister\Service\Flow\Nodes\UserTaskStep
- * @uses \OCA\OpenRegister\Service\Task\TaskFormSources
- * @uses \OCA\OpenRegister\Service\Flow\Nodes\UserTaskAgentRequest
- * @uses \OCA\OpenRegister\Service\Form\FormDestinationAccessFindings
- * @uses \OCA\OpenRegister\Service\Form\FormFieldValueFindings
- * @uses \OCA\OpenRegister\Service\Form\FormRequiredFindings
- * @uses \OCA\OpenRegister\Kernel\Contracts\ReleasedArguments
  */
+#[CoversClass(\OCA\OpenRegister\Service\Flow\Nodes\UserTaskPerformers::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Flow\Nodes\UserTaskConfig::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Flow\Principal\PrincipalResolverRegistry::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Flow\Principal\PrincipalReference::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Task\TaskForm::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Flow\Principal\RegisterPrincipalResolversEvent::class)]
+#[UsesClass(\OCA\OpenRegister\Event\AgentRunRequestedEvent::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Task\TaskFormReader::class)]
+#[UsesClass(\OCA\OpenRegister\Db\Task::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Form\FormDestinationValidator::class)]
+#[UsesClass(\OCA\OpenRegister\Event\AgentRunDispatch::class)]
+#[UsesClass(\OCA\OpenRegister\Event\AgentRunInstruction::class)]
+#[UsesClass(\OCA\OpenRegister\Kernel\Contracts\ObjectRef::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Flow\Nodes\TaskConfigCommon::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Flow\Nodes\UserTaskHooks::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Flow\Nodes\UserTaskStep::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Task\TaskFormSources::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Flow\Nodes\UserTaskAgentRequest::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Form\FormDestinationAccessFindings::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Form\FormFieldValueFindings::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Form\FormRequiredFindings::class)]
+#[UsesClass(\OCA\OpenRegister\Kernel\Contracts\ReleasedArguments::class)]
 final class UserTaskPerformersTest extends TestCase {
 
 	/**

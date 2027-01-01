@@ -17,17 +17,17 @@ use OCA\OpenRegister\Service\Object\SaveObject\FilePropertyConfigs;
 use OCA\OpenRegister\Service\Object\SaveObject\FilePropertyFiles;
 use OCA\OpenRegister\Service\Object\SaveObject\FilePropertyParts;
 use OCA\OpenRegister\Service\Object\SaveObject\FileUploadGuard;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 
-/**
- * @covers \OCA\OpenRegister\Service\Object\SaveObject\FilePropertyParts
- * @uses   \OCA\OpenRegister\Service\Object\SaveObject\FilePropertyLog
- * @uses   \OCA\OpenRegister\Service\Object\SaveObject\FileInputReader
- * @uses   \OCA\OpenRegister\Service\Object\SaveObject\FileUploadGuard
- * @uses   \OCA\OpenRegister\Service\Object\SaveObject\FilePropertyFiles
- * @uses   \OCA\OpenRegister\Service\Object\SaveObject\FilePropertyConfigs
- */
+#[CoversClass(\OCA\OpenRegister\Service\Object\SaveObject\FilePropertyParts::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Object\SaveObject\FilePropertyLog::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Object\SaveObject\FileInputReader::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Object\SaveObject\FileUploadGuard::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Object\SaveObject\FilePropertyFiles::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Object\SaveObject\FilePropertyConfigs::class)]
 final class FilePropertyPartsTest extends TestCase {
 
 	/**

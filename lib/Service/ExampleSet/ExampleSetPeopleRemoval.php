@@ -39,6 +39,17 @@ use Closure;
 final class ExampleSetPeopleRemoval {
 
 	/**
+	 * The delete outcomes that keep an organisation: the report section it is named in, and why.
+	 *
+	 * @var array<string, array{0: string, 1: string}>
+	 */
+	private const KEPT_ORGANISATION = [
+		ExampleOrganisationsInterface::FAILED => ['failed', ''],
+		ExampleOrganisationsInterface::LEFT   => ['left', ', which has members the set did not add'],
+		ExampleOrganisationsInterface::IN_USE => ['left', ', which objects the set did not remove still belong to'],
+	];
+
+	/**
 	 * Constructor.
 	 *
 	 * @param ExampleSetAccounts $accounts Accounts and groups.
@@ -101,24 +112,16 @@ final class ExampleSetPeopleRemoval {
 	 */
 	private function keepsOrganisation(ExampleSetRemovalRun $run, string $uuid): bool {
 		$outcome = $this->instance->delete(uuid: $uuid, ignorable: $this->ignorable(accounts: $run->accounts));
-		if ($outcome === ExampleOrganisationsInterface::FAILED) {
-			$run->report['failed'][] = 'OpenRegister organisation '.$uuid;
-			return true;
+		$kept    = (self::KEPT_ORGANISATION[$outcome] ?? null);
+		if ($kept === null) {
+			$run->report['removed']['organisations']++;
+			return false;
 		}
 
-		if ($outcome === ExampleOrganisationsInterface::LEFT) {
-			$run->report['left'][] = 'OpenRegister organisation '.$uuid.', which has members the set did not add';
-			return true;
-		}
+		[$section, $reason] = $kept;
+		$run->report[$section][] = 'OpenRegister organisation '.$uuid.$reason;
 
-		if ($outcome === ExampleOrganisationsInterface::IN_USE) {
-			$run->report['left'][] = 'OpenRegister organisation '.$uuid.', which objects the set did not remove still belong to';
-			return true;
-		}
-
-		$run->report['removed']['organisations']++;
-
-		return false;
+		return true;
 	}//end keepsOrganisation()
 
 	/**

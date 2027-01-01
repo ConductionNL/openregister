@@ -15,7 +15,7 @@
  *
  * @link https://conduction.nl
  *
- * @spec openspec/changes/grants-that-follow-a-slot-a-relation-or-a-reason/specs/rbac-scopes/spec.md
+ * @spec openspec/specs/rbac-scopes/spec.md
  */
 
 declare(strict_types=1);
@@ -25,19 +25,22 @@ namespace OCA\OpenRegister\Tests\Unit\Service\Rbac;
 use OCA\OpenRegister\Exception\NotAuthorizedException;
 use OCA\OpenRegister\Service\Rbac\BreakGlassDeclaration;
 use OCA\OpenRegister\Service\Rbac\BreakGlassHistory;
+use OCA\OpenRegister\Service\Rbac\BreakGlassMoments;
 use OCA\OpenRegister\Service\Rbac\BreakGlassPolicy;
 use OCA\OpenRegister\Service\Rbac\BreakGlassTake;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 
 /**
  * The policy, the clock handed in as a fixed timestamp.
- *
- * @covers \OCA\OpenRegister\Service\Rbac\BreakGlassPolicy
- * @covers \OCA\OpenRegister\Service\Rbac\BreakGlassTake
- * @covers \OCA\OpenRegister\Service\Rbac\BreakGlassHistory
- * @uses   \OCA\OpenRegister\Service\Rbac\BreakGlassDeclaration
- * @uses \OCA\OpenRegister\AppInfo\ClassAliasMap
  */
+#[CoversClass(\OCA\OpenRegister\Service\Rbac\BreakGlassPolicy::class)]
+#[CoversClass(\OCA\OpenRegister\Service\Rbac\BreakGlassTake::class)]
+#[CoversClass(\OCA\OpenRegister\Service\Rbac\BreakGlassHistory::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Rbac\BreakGlassDeclaration::class)]
+#[UsesClass(\OCA\OpenRegister\AppInfo\ClassAliasMap::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Rbac\BreakGlassMoments::class)]
 class BreakGlassPolicyTest extends TestCase {
 
 	/**
@@ -211,7 +214,7 @@ class BreakGlassPolicyTest extends TestCase {
 	 * @return void
 	 */
 	public function testATakeRoundTripsThroughTheTrailContext(): void {
-		$take = new BreakGlassTake(grantee: 'ana', verbs: ['read'], takenAt: self::NOW, until: self::NOW + self::HOUR, chainStart: self::NOW - 60);
+		$take = new BreakGlassTake(grantee: 'ana', verbs: ['read'], moments: new BreakGlassMoments(takenAt: self::NOW, until: self::NOW + self::HOUR, chainStart: self::NOW - 60));
 		$context = $take->toContext(reason: 'aan de balie');
 
 		$this->assertSame('aan de balie', $context['reason']);

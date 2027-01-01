@@ -23,6 +23,7 @@ namespace OCA\OpenRegister\Tests\Unit\Service\ExampleSet;
 
 use OCA\OpenRegister\Service\ExampleSet\ExampleSetAccounts;
 use OCA\OpenRegister\Service\ExampleSet\ExampleSetPeople;
+use OCA\OpenRegister\Service\ExampleSet\ExampleSetPeopleRefusals;
 use OCA\OpenRegister\Service\ExampleSet\ExampleSetRecord;
 use OCA\OpenRegister\Service\ExampleSet\ExampleSetVouchedAccounts;
 use PHPUnit\Framework\MockObject\MockObject;
@@ -47,11 +48,11 @@ final class ExampleSetPeoplePlanTest extends TestCase {
 	}
 
 	public function testTheElevenTest(): void {
-		$this->assertTrue(ExampleSetPeople::passesElevenTest('111222333'));
-		$this->assertTrue(ExampleSetPeople::passesElevenTest('123456782'));
-		$this->assertFalse(ExampleSetPeople::passesElevenTest('123456789'));
-		$this->assertFalse(ExampleSetPeople::passesElevenTest('12345678'));
-		$this->assertFalse(ExampleSetPeople::passesElevenTest('12345678a'));
+		$this->assertTrue(ExampleSetPeopleRefusals::passesElevenTest('111222333'));
+		$this->assertTrue(ExampleSetPeopleRefusals::passesElevenTest('123456782'));
+		$this->assertFalse(ExampleSetPeopleRefusals::passesElevenTest('123456789'));
+		$this->assertFalse(ExampleSetPeopleRefusals::passesElevenTest('12345678'));
+		$this->assertFalse(ExampleSetPeopleRefusals::passesElevenTest('12345678a'));
 	}
 
 	public function testACleanPlanHasNoRefusals(): void {

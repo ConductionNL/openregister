@@ -15,7 +15,7 @@
  *
  * @link https://OpenRegister.app
  *
- * @spec openspec/changes/archive/2026-12-05-object-archive-state/specs/object-lifecycle/spec.md#requirement-a-record-closes-to-new-entries-and-an-entry-can-be-withdrawn-or-locked-req-oas-006
+ * @spec openspec/specs/object-lifecycle/spec.md#requirement-a-record-closes-to-new-entries-and-an-entry-can-be-withdrawn-or-locked-req-oas-006
  */
 
 declare(strict_types=1);
@@ -39,7 +39,7 @@ use OCP\IUserSession;
  * entry or note is refused, naming who closed it, when and why. Closing and reopening
  * need the right to manage the object's timeline and are written on its audit trail.
  *
- * @spec openspec/changes/archive/2026-12-05-object-archive-state/specs/object-lifecycle/spec.md#requirement-a-record-closes-to-new-entries-and-an-entry-can-be-withdrawn-or-locked-req-oas-006
+ * @spec openspec/specs/object-lifecycle/spec.md#requirement-a-record-closes-to-new-entries-and-an-entry-can-be-withdrawn-or-locked-req-oas-006
  */
 class EntryClosureService implements EntryClosureCheckInterface {
 
@@ -74,7 +74,7 @@ class EntryClosureService implements EntryClosureCheckInterface {
 	 *
 	 * @return array{by: string, at: string|null, reason: string}|null The closure.
 	 *
-	 * @spec openspec/changes/archive/2026-12-05-object-archive-state/specs/object-lifecycle/spec.md#requirement-a-record-closes-to-new-entries-and-an-entry-can-be-withdrawn-or-locked-req-oas-006
+	 * @spec openspec/specs/object-lifecycle/spec.md#requirement-a-record-closes-to-new-entries-and-an-entry-can-be-withdrawn-or-locked-req-oas-006
 	 */
 	public function closureOf(string $objectUuid): ?array {
 		return $this->closures->findForObject(objectUuid: $objectUuid)?->closure();
@@ -89,7 +89,7 @@ class EntryClosureService implements EntryClosureCheckInterface {
 	 *
 	 * @throws EntriesClosedException When the object is closed.
 	 *
-	 * @spec openspec/changes/archive/2026-12-05-object-archive-state/specs/object-lifecycle/spec.md#requirement-a-record-closes-to-new-entries-and-an-entry-can-be-withdrawn-or-locked-req-oas-006
+	 * @spec openspec/specs/object-lifecycle/spec.md#requirement-a-record-closes-to-new-entries-and-an-entry-can-be-withdrawn-or-locked-req-oas-006
 	 */
 	#[\Override]
 	public function assertOpen(string $objectUuid): void {
@@ -110,7 +110,7 @@ class EntryClosureService implements EntryClosureCheckInterface {
 	 * @throws TimelinePermissionException When the caller may not manage the object's timeline.
 	 * @throws TimelineValidationException When no reason is given.
 	 *
-	 * @spec openspec/changes/archive/2026-12-05-object-archive-state/specs/object-lifecycle/spec.md#requirement-a-record-closes-to-new-entries-and-an-entry-can-be-withdrawn-or-locked-req-oas-006
+	 * @spec openspec/specs/object-lifecycle/spec.md#requirement-a-record-closes-to-new-entries-and-an-entry-can-be-withdrawn-or-locked-req-oas-006
 	 */
 	public function close(ObjectEntity $object, string $reason): array {
 		$this->assertMayManage(object: $object);
@@ -174,7 +174,7 @@ class EntryClosureService implements EntryClosureCheckInterface {
 	 *
 	 * @throws TimelinePermissionException When the caller may not manage the object's timeline.
 	 *
-	 * @spec openspec/changes/archive/2026-12-05-object-archive-state/specs/object-lifecycle/spec.md#requirement-a-record-closes-to-new-entries-and-an-entry-can-be-withdrawn-or-locked-req-oas-006
+	 * @spec openspec/specs/object-lifecycle/spec.md#requirement-a-record-closes-to-new-entries-and-an-entry-can-be-withdrawn-or-locked-req-oas-006
 	 */
 	public function reopen(ObjectEntity $object): bool {
 		$this->assertMayManage(object: $object);
@@ -186,16 +186,30 @@ class EntryClosureService implements EntryClosureCheckInterface {
 		}
 
 		$this->closures->deleteForObject(objectUuid: $uuid);
+		$this->auditReopen(object: $object, removed: $existing);
+
+		return true;
+	}//end reopen()
+
+	/**
+	 * Record on the object's audit trail that its closure was removed.
+	 *
+	 * @param ObjectEntity $object  The object that reopened.
+	 * @param EntryClosure $removed The closure that was removed.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/object-lifecycle/spec.md#requirement-a-record-closes-to-new-entries-and-an-entry-can-be-withdrawn-or-locked-req-oas-006
+	 */
+	private function auditReopen(ObjectEntity $object, EntryClosure $removed): void {
 		$this->visibility->auditTimelineEvent(
 			event: new ObjectAuditEntry(
 				object: $object,
 				action: self::REOPEN_AUDIT_ACTION,
-				context: ['closed' => $existing->closure(), 'by' => $this->callerUid()]
+				context: ['closed' => $removed->closure(), 'by' => $this->callerUid()]
 			)
 		);
-
-		return true;
-	}//end reopen()
+	}//end auditReopen()
 
 	/**
 	 * Refuse a caller who may not manage the object's timeline.

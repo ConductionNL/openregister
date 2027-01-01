@@ -21,21 +21,25 @@ namespace OCA\OpenRegister\Tests\Unit\Db;
 use OCA\OpenRegister\Db\OrganisationMapper;
 use OCA\OpenRegister\Db\Tenancy\MapperTenancy;
 use OCA\OpenRegister\Tests\Unit\Db\Tenancy\RecordingMapperTenancy;
+use OCA\OpenRegister\Db\TenantedTable;
 use OCA\OpenRegister\Db\WebhookMapper;
 use OCA\OpenRegister\Notifications\Service\Webhook\WebhookInterceptionCacheInterface;
 use OCP\IAppConfig;
 use OCP\IDBConnection;
 use OCP\IGroupManager;
 use OCP\IUserSession;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 
 /**
  * findEnabled() and findForEvent() skip the table when the shared flag says no webhook is enabled.
- *
- * @covers \OCA\OpenRegister\Db\WebhookMapper
- * @uses   \OCA\OpenRegister\Db\Tenancy\MapperTenancy
- * @uses   \OCA\OpenRegister\Db\Webhook
  */
+#[CoversClass(\OCA\OpenRegister\Db\WebhookMapper::class)]
+#[UsesClass(\OCA\OpenRegister\Db\Tenancy\MapperTenancy::class)]
+#[UsesClass(\OCA\OpenRegister\Db\Webhook::class)]
+#[UsesClass(\OCA\OpenRegister\Db\Tenancy\TenancyServices::class)]
+#[UsesClass(\OCA\OpenRegister\Db\TenantedTable::class)]
 final class WebhookMapperNoneEnabledTest extends TestCase {
 	use RecordsQueries;
 
@@ -73,7 +77,7 @@ final class WebhookMapperNoneEnabledTest extends TestCase {
 			}
 		);
 
-		return new WebhookMapper($this->recordingDb(), new RecordingMapperTenancy(), $this->createMock(IAppConfig::class), $cache);
+		return new WebhookMapper(new TenantedTable($this->recordingDb(), new RecordingMapperTenancy()), $this->createMock(IAppConfig::class), $cache);
 	}//end mapper()
 
 	/**
@@ -146,8 +150,7 @@ final class WebhookMapperNoneEnabledTest extends TestCase {
 			}
 		);
 		$mapper = new WebhookMapper(
-			$db,
-			new MapperTenancy($this->createMock(IDBConnection::class), $this->createMock(OrganisationMapper::class), $this->createMock(IUserSession::class), $this->createMock(IGroupManager::class)),
+			new TenantedTable($db, new MapperTenancy($this->createMock(IDBConnection::class), $this->createMock(OrganisationMapper::class), $this->createMock(IUserSession::class), $this->createMock(IGroupManager::class))),
 			$this->createMock(IAppConfig::class),
 			$cache,
 		);

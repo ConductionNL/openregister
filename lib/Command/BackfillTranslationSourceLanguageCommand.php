@@ -23,7 +23,7 @@
  * SPDX-License-Identifier: EUPL-1.2
  * SPDX-FileCopyrightText: 2026 Conduction B.V.
  *
- * @spec openspec/changes/i18n-source-of-truth/tasks.md#phase-1
+ * @spec openspec/specs/i18n-source-of-truth/spec.md#requirement-the-openregister_translations-table-must-include-a-source_language-column
  */
 
 declare(strict_types=1);
@@ -44,7 +44,7 @@ use Symfony\Component\Console\Output\OutputInterface;
  *
  * @SuppressWarnings(PHPMD.CouplingBetweenObjects)
  *
- * @spec openspec/changes/i18n-source-of-truth/tasks.md#phase-1
+ * @spec openspec/specs/i18n-source-of-truth/spec.md#requirement-the-openregister_translations-table-must-include-a-source_language-column
  */
 class BackfillTranslationSourceLanguageCommand extends Command {
 	/**
@@ -65,7 +65,7 @@ class BackfillTranslationSourceLanguageCommand extends Command {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/i18n-source-of-truth/tasks.md#phase-1
+	 * @spec openspec/specs/i18n-source-of-truth/spec.md#requirement-the-openregister_translations-table-must-include-a-source_language-column
 	 */
 	#[\Override]
 	protected function configure(): void {
@@ -81,7 +81,7 @@ class BackfillTranslationSourceLanguageCommand extends Command {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/i18n-source-of-truth/tasks.md#phase-1
+	 * @spec openspec/specs/i18n-source-of-truth/spec.md#requirement-the-openregister_translations-table-must-include-a-source_language-column
 	 */
 	private function addRunOptions(): void {
 		$this->addOption(
@@ -106,7 +106,7 @@ class BackfillTranslationSourceLanguageCommand extends Command {
 	 *
 	 * @return int Symfony command exit code.
 	 *
-	 * @spec openspec/changes/i18n-source-of-truth/tasks.md#phase-1
+	 * @spec openspec/specs/i18n-source-of-truth/spec.md#requirement-the-openregister_translations-table-must-include-a-source_language-column
 	 */
 	#[\Override]
 	protected function execute(InputInterface $input, OutputInterface $output): int {
@@ -135,7 +135,7 @@ class BackfillTranslationSourceLanguageCommand extends Command {
 	 *
 	 * @return int The batch size.
 	 *
-	 * @spec openspec/changes/i18n-source-of-truth/tasks.md#phase-1
+	 * @spec openspec/specs/i18n-source-of-truth/spec.md#requirement-the-openregister_translations-table-must-include-a-source_language-column
 	 */
 	private static function batchSize(InputInterface $input): int {
 		$batchSize = (int)$input->getOption('batch-size');
@@ -154,7 +154,7 @@ class BackfillTranslationSourceLanguageCommand extends Command {
 	 *
 	 * @return string The line to print.
 	 *
-	 * @spec openspec/changes/i18n-source-of-truth/tasks.md#phase-1
+	 * @spec openspec/specs/i18n-source-of-truth/spec.md#requirement-the-openregister_translations-table-must-include-a-source_language-column
 	 */
 	private static function dryRunLine(int $pending, int $batchSize): string {
 		return sprintf(
@@ -172,7 +172,7 @@ class BackfillTranslationSourceLanguageCommand extends Command {
 	 *
 	 * @return int Always SUCCESS.
 	 *
-	 * @spec openspec/changes/i18n-source-of-truth/tasks.md#phase-1
+	 * @spec openspec/specs/i18n-source-of-truth/spec.md#requirement-the-openregister_translations-table-must-include-a-source_language-column
 	 */
 	private function backfill(OutputInterface $output, int $batchSize): int {
 		$updated = $this->translationMapper->backfillSourceLanguage($this->defaultLanguages(), $batchSize);

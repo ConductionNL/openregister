@@ -135,31 +135,29 @@ class ObjectMembership {
 	/**
 	 * Add the object to a collection.
 	 *
-	 * @param ObjectEntity $object       The object, already read by the actor.
-	 * @param int          $collectionId The collection.
-	 * @param IUser        $actor        The person adding it.
+	 * @param ObjectEntity                              $object  The object, already read by the actor.
+	 * @param array{collectionId: int, actor: IUser} $request The collection, and the person adding it.
 	 *
 	 * @return string One of the outcome constants.
 	 *
 	 * @spec openspec/specs/platform-collaboration-resources/spec.md#requirement-membership-is-changed-by-anyone-who-may-update-the-object-and-is-readable-from-it-req-pcr-002
 	 */
-	public function add(ObjectEntity $object, int $collectionId, IUser $actor): string {
-		return $this->change(object: $object, request: ['collectionId' => $collectionId, 'actor' => $actor, 'adding' => true]);
+	public function add(ObjectEntity $object, array $request): string {
+		return $this->change(object: $object, request: $request + ['adding' => true]);
 	}//end add()
 
 	/**
 	 * Take the object out of a collection.
 	 *
-	 * @param ObjectEntity $object       The object, already read by the actor.
-	 * @param int          $collectionId The collection.
-	 * @param IUser        $actor        The person removing it.
+	 * @param ObjectEntity                              $object  The object, already read by the actor.
+	 * @param array{collectionId: int, actor: IUser} $request The collection, and the person removing it.
 	 *
 	 * @return string One of the outcome constants.
 	 *
 	 * @spec openspec/specs/platform-collaboration-resources/spec.md#requirement-membership-is-changed-by-anyone-who-may-update-the-object-and-is-readable-from-it-req-pcr-002
 	 */
-	public function remove(ObjectEntity $object, int $collectionId, IUser $actor): string {
-		return $this->change(object: $object, request: ['collectionId' => $collectionId, 'actor' => $actor, 'adding' => false]);
+	public function remove(ObjectEntity $object, array $request): string {
+		return $this->change(object: $object, request: $request + ['adding' => false]);
 	}//end remove()
 
 	/**

@@ -29,7 +29,8 @@ use OCP\EventDispatcher\Event;
 /**
  * Event dispatched when an object is updated
  */
-class ObjectUpdatedEvent extends Event {
+class ObjectUpdatedEvent extends Event implements QuietAwareEvent {
+	use QuietEventTrait;
 
 	/**
 	 * The updated object entity state
@@ -57,6 +58,7 @@ class ObjectUpdatedEvent extends Event {
 		parent::__construct();
 		$this->newObject = $newObject;
 		$this->oldObject = $oldObject;
+		$this->stampQuiet();
 	}//end __construct()
 
 	/**

@@ -30,14 +30,14 @@ use OCA\OpenRegister\Service\Task\TaskSubstitution;
 use OCP\IGroupManager;
 use OCP\IGroup;
 use OCP\IUser;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 
 /**
  * Strategy behaviour over expanded pools.
- *
- * @covers \OCA\OpenRegister\Service\Task\TaskPerformerResolver
- * @covers \OCA\OpenRegister\Db\Task
  */
+#[CoversClass(\OCA\OpenRegister\Service\Task\TaskPerformerResolver::class)]
+#[CoversClass(\OCA\OpenRegister\Db\Task::class)]
 class TaskPerformerResolverTest extends TestCase {
 
 	/**
@@ -264,7 +264,7 @@ class TaskPerformerResolverTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/archive/2026-12-05-tasks-delegation-and-substitution/specs/flow-tasks/spec.md#requirement-a-task-goes-to-the-stand-in-of-an-absent-assignee
+	 * @spec openspec/specs/flow-tasks/spec.md#requirement-a-task-goes-to-the-stand-in-of-an-absent-assignee
 	 */
 	public function testAbsentMembersAreSkippedWhileSomebodyIsPresent(): void {
 		$mapper = $this->createMock(TaskMapper::class);
@@ -289,7 +289,7 @@ class TaskPerformerResolverTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/archive/2026-12-05-tasks-delegation-and-substitution/specs/flow-tasks/spec.md#requirement-a-task-goes-to-the-stand-in-of-an-absent-assignee
+	 * @spec openspec/specs/flow-tasks/spec.md#requirement-a-task-goes-to-the-stand-in-of-an-absent-assignee
 	 */
 	public function testAPoolOfAbsentMembersStands(): void {
 		$mapper = $this->createMock(TaskMapper::class);

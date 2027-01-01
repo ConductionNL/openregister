@@ -63,20 +63,6 @@ class DeclarationValidator {
 	private const ENTRY_FIELDS = ['identifier', 'title', 'baseUrl', 'authScheme', 'allowRules', 'extends', '$why'];
 
 	/**
-	 * The fields one allow-rule may carry.
-	 *
-	 * @var array<int, string>
-	 */
-	private const RULE_FIELDS = ['method', 'pathPattern', '$why'];
-
-	/**
-	 * The fields an auth scheme may carry: one header carrying one secret.
-	 *
-	 * @var array<int, string>
-	 */
-	private const AUTH_FIELDS = ['header', 'template'];
-
-	/**
 	 * A local provider id: lower-case, starting with a letter or digit.
 	 *
 	 * @var string
@@ -91,6 +77,13 @@ class DeclarationValidator {
 	private readonly DeclarationNarrowing $narrowing;
 
 	/**
+	 * The checks on the auth scheme and the allow-rules.
+	 *
+	 * @var DeclarationAccessShape
+	 */
+	private readonly DeclarationAccessShape $access;
+
+	/**
 	 * The per-entry digest an approval is pinned to.
 	 *
 	 * @var DeclarationDigest
@@ -103,6 +96,7 @@ class DeclarationValidator {
 	public function __construct() {
 		$this->narrowing = new DeclarationNarrowing();
 		$this->digests = new DeclarationDigest();
+		$this->access = new DeclarationAccessShape();
 	}//end __construct()
 
 	/**
@@ -122,7 +116,7 @@ class DeclarationValidator {
 			return $this->invalid(reason: 'the entry is not an object');
 		}
 
-		$shapeError = $this->shapeError(appId: $appId, key: $key, entry: $entry);
+		$shapeError = $this->shapeError(entry: $entry, origin: ['appId' => $appId, 'key' => $key]);
 		if ($shapeError !== null) {
 			return $this->invalid(reason: $shapeError);
 		}
@@ -131,13 +125,25 @@ class DeclarationValidator {
 			return ['valid' => true, 'reason' => '', 'lane' => self::LANE_APPROVAL];
 		}
 
+		return $this->narrowedOutcome(entry: $entry, catalogue: $catalogue);
+	}//end validate()
+
+	/**
+	 * The outcome of an entry that extends a catalogue entry: valid when it only narrows it.
+	 *
+	 * @param array<mixed>         $entry     The declared entry, which carries `extends`.
+	 * @param array<string, mixed> $catalogue The reviewed catalogue (`identifier => entry`).
+	 *
+	 * @return array{valid: bool, reason: string, lane: string} The outcome.
+	 */
+	private function narrowedOutcome(array $entry, array $catalogue): array {
 		$narrowingError = $this->narrowing->narrowingError(entry: $entry, catalogue: $catalogue);
 		if ($narrowingError !== null) {
 			return $this->invalid(reason: $narrowingError);
 		}
 
 		return ['valid' => true, 'reason' => '', 'lane' => self::LANE_NARROWING];
-	}//end validate()
+	}//end narrowedOutcome()
 
 	/**
 	 * A digest of one entry over a canonical serialisation (sorted keys, no whitespace).
@@ -177,21 +183,21 @@ class DeclarationValidator {
 	/**
 	 * The first shape problem of an entry, or null when the shape is sound.
 	 *
-	 * @param string               $appId The declaring app.
-	 * @param string               $key   The entry's key in the file.
-	 * @param array<string, mixed> $entry The entry.
+	 * @param array<string, mixed>              $entry  The entry.
+	 * @param array{appId: string, key: string} $origin The declaring app and the entry's key in the file.
 	 *
 	 * @return string|null The problem.
 	 */
-	private function shapeError(string $appId, string $key, array $entry): ?string {
+	private function shapeError(array $entry, array $origin): ?string {
 		return self::firstError(
 			errors: [
 				$this->fieldsError(entry: $entry),
-				$this->identifierError(appId: $appId, key: $key, entry: $entry),
+				self::keyError(identifier: ($entry['identifier'] ?? null), key: $origin['key']),
+				$this->namespaceError(identifier: $origin['key'], prefix: $origin['appId'] . ':'),
 				$this->titleError(title: ($entry['title'] ?? null)),
 				$this->baseUrlError(value: ($entry['baseUrl'] ?? null)),
-				$this->authSchemeError(scheme: ($entry['authScheme'] ?? null)),
-				$this->rulesError(rules: ($entry['allowRules'] ?? null)),
+				$this->access->authSchemeError(scheme: ($entry['authScheme'] ?? null)),
+				$this->access->rulesError(rules: ($entry['allowRules'] ?? null)),
 			]
 		);
 	}//end shapeError()
@@ -264,22 +270,20 @@ class DeclarationValidator {
 	}//end baseUrlError()
 
 	/**
-	 * Whether the identifier is `<appId>:<localId>` for the declaring app, matching its key.
+	 * Whether the entry's identifier equals its key; the key's `<appId>:` namespace is checked by namespaceError.
 	 *
-	 * @param string               $appId The declaring app.
-	 * @param string               $key   The entry's key in the file.
-	 * @param array<string, mixed> $entry The entry.
+	 * @param mixed  $identifier The entry's identifier.
+	 * @param string $key        The entry's key in the file.
 	 *
 	 * @return string|null The problem.
 	 */
-	private function identifierError(string $appId, string $key, array $entry): ?string {
-		$identifier = ($entry['identifier'] ?? null);
+	private static function keyError(mixed $identifier, string $key): ?string {
 		if (is_string($identifier) === false || $identifier !== $key) {
 			return 'the identifier must equal its key';
 		}
 
-		return $this->namespaceError(identifier: $identifier, prefix: $appId . ':');
-	}//end identifierError()
+		return null;
+	}//end keyError()
 
 	/**
 	 * The problem with an identifier's namespace and local id, or null when it is `<prefix><localId>`.
@@ -320,139 +324,6 @@ class DeclarationValidator {
 
 		return array_intersect(['user', 'pass', 'query', 'fragment'], array_keys($parts)) === [];
 	}//end isHttpsBaseUrl()
-
-	/**
-	 * The problem with an auth scheme, or null: one header, a template carrying `{secret}`.
-	 *
-	 * @param mixed $scheme The auth scheme.
-	 *
-	 * @return string|null The problem.
-	 */
-	private function authSchemeError(mixed $scheme): ?string {
-		if (self::carriesOnly(value: $scheme, fields: self::AUTH_FIELDS) === false) {
-			return 'the authScheme must carry only a header and a template';
-		}
-
-		if (self::isHeaderName(value: ($scheme['header'] ?? null)) === false
-			|| self::isSecretTemplate(value: ($scheme['template'] ?? null)) === false
-		) {
-			return 'the authScheme must name a header and a template carrying {secret}';
-		}
-
-		return null;
-	}//end authSchemeError()
-
-	/**
-	 * Whether a value is an object carrying no field outside the given ones.
-	 *
-	 * @param mixed              $value  The value.
-	 * @param array<int, string> $fields The fields it may carry.
-	 *
-	 * @return bool True when it is an array of only those fields.
-	 */
-	private static function carriesOnly(mixed $value, array $fields): bool {
-		return is_array($value) === true && array_diff(array_keys($value), $fields) === [];
-	}//end carriesOnly()
-
-	/**
-	 * Whether a value is an HTTP header name: letters, digits and dashes.
-	 *
-	 * @param mixed $value The header.
-	 *
-	 * @return bool True when usable as a header name.
-	 */
-	private static function isHeaderName(mixed $value): bool {
-		return is_string($value) === true && preg_match('/^[A-Za-z0-9-]+$/D', $value) === 1;
-	}//end isHeaderName()
-
-	/**
-	 * Whether a value is a template carrying the `{secret}` placeholder.
-	 *
-	 * @param mixed $value The template.
-	 *
-	 * @return bool True when it carries the placeholder.
-	 */
-	private static function isSecretTemplate(mixed $value): bool {
-		return is_string($value) === true && str_contains($value, '{secret}') === true;
-	}//end isSecretTemplate()
-
-	/**
-	 * The problem with an allow-rule list, or null when every rule is sound.
-	 *
-	 * @param mixed $rules The allow-rules.
-	 *
-	 * @return string|null The problem.
-	 */
-	private function rulesError(mixed $rules): ?string {
-		if (self::isNonEmptyList(value: $rules) === false) {
-			return 'the entry has no allowRules';
-		}
-
-		foreach ($rules as $rule) {
-			$ruleError = $this->ruleError(rule: $rule);
-			if ($ruleError !== null) {
-				return $ruleError;
-			}
-		}
-
-		return null;
-	}//end rulesError()
-
-	/**
-	 * Whether a value is a non-empty list.
-	 *
-	 * @param mixed $value The value.
-	 *
-	 * @return bool True for a non-empty list.
-	 */
-	private static function isNonEmptyList(mixed $value): bool {
-		return is_array($value) === true && $value !== [] && array_is_list($value) === true;
-	}//end isNonEmptyList()
-
-	/**
-	 * The problem with one allow-rule, or null when it is sound.
-	 *
-	 * @param mixed $rule The allow-rule.
-	 *
-	 * @return string|null The problem.
-	 */
-	private function ruleError(mixed $rule): ?string {
-		if (self::carriesOnly(value: $rule, fields: self::RULE_FIELDS) === false) {
-			return 'an allow-rule may carry only a method and a pathPattern';
-		}
-
-		if (self::isUpperCaseMethod(value: ($rule['method'] ?? null)) === false) {
-			return 'an allow-rule must name an upper-case method';
-		}
-
-		if (self::isRootedPattern(value: ($rule['pathPattern'] ?? null)) === false) {
-			return 'an allow-rule must carry a /-rooted pathPattern';
-		}
-
-		return null;
-	}//end ruleError()
-
-	/**
-	 * Whether a value is an upper-case HTTP method.
-	 *
-	 * @param mixed $value The method.
-	 *
-	 * @return bool True for an upper-case word.
-	 */
-	private static function isUpperCaseMethod(mixed $value): bool {
-		return is_string($value) === true && preg_match('/^[A-Z]+$/D', $value) === 1;
-	}//end isUpperCaseMethod()
-
-	/**
-	 * Whether a value is a path pattern rooted at `/`.
-	 *
-	 * @param mixed $value The pattern.
-	 *
-	 * @return bool True for a non-empty string starting with `/`.
-	 */
-	private static function isRootedPattern(mixed $value): bool {
-		return is_string($value) === true && $value !== '' && $value[0] === '/';
-	}//end isRootedPattern()
 
 	/**
 	 * An invalid outcome.

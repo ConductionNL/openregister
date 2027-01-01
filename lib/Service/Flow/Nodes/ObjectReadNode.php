@@ -180,9 +180,9 @@ class ObjectReadNode extends ObjectNodeBase implements IFlowNode, ObjectReadNode
 	 *
 	 * @return array<int, array<string, mixed>> The field descriptions.
 	 *
-	 * @spec openspec/changes/archive/2026-12-05-flow-node-config-forms/tasks.md
+	 * @spec openspec/specs/flow-engine/spec.md
 	 * @spec openspec/specs/flow-engine/spec.md#requirement-a-node-type-declares-its-own-form-and-its-own-run-log-actions
-	 * @spec openspec/changes/archive/2026-11-30-server-hands-out-versioned-paths/tasks.md
+	 * @spec openspec/specs/openapi-generation/spec.md
 	 */
 	#[\Override]
 	public function configForm(): array {
@@ -221,7 +221,7 @@ class ObjectReadNode extends ObjectNodeBase implements IFlowNode, ObjectReadNode
 	 *
 	 * @throws UnexpectedValueException When an option has the wrong shape.
 	 *
-	 * @spec openspec/changes/flow-object-read-pages/specs/flow-engine/spec.md
+	 * @spec openspec/specs/flow-engine/spec.md#requirement-an-object-read-step-can-read-one-page-per-repeat-pass
 	 */
 	private function assertOptionShapes(array $config): void {
 		if (array_key_exists('filters', $config) === true && is_array($config['filters']) === false) {
@@ -328,10 +328,33 @@ class ObjectReadNode extends ObjectNodeBase implements IFlowNode, ObjectReadNode
 			);
 		}
 
+		if ($this->endsPagedLoop(run: $run, json: $json, records: $records) === true) {
+			return [];
+		}
+
 		$json[$this->outputKey(config: $run->step->config)] = $records;
 
 		return [FlowItems::item(json: $json, options: $options)];
 	}//end itemsFor()
+
+	/**
+	 * Whether a paged read in a repeat step found no objects, so the loop must end.
+	 *
+	 * The repeat step stops when its source returns no items, and the list form returns one
+	 * item whatever the list holds, so a page past the end must return none, or the loop runs
+	 * to its iteration limit on a source that has run dry.
+	 *
+	 * @param ObjectReadRun $run     The step's run.
+	 * @param array         $json    The item's record.
+	 * @param array         $records The objects the page read.
+	 *
+	 * @return bool
+	 *
+	 * @spec openspec/specs/flow-iteration/spec.md
+	 */
+	private function endsPagedLoop(ObjectReadRun $run, array $json, array $records): bool {
+		return $records === [] && ($run->step->config['paged'] ?? false) === true && is_int($json['iteration']['index'] ?? null) === true;
+	}//end endsPagedLoop()
 
 	/**
 	 * The item key a non-fan-out read lands under: `output`, or the default.

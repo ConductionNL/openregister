@@ -33,7 +33,7 @@ use OCA\OpenRegister\Service\Import\SourceRowReaderInterface;
 /**
  * The domain services of the import preview API.
  *
- * @spec openspec/changes/import-preview-and-conflict-policy/specs/data-import-export/spec.md
+ * @spec openspec/specs/data-import-export/spec.md
  */
 final class ImportPreviewDomain {
 
@@ -85,7 +85,7 @@ final class ImportPreviewDomain {
 	 * @param ImportPreviewFiles $preview The preview lifecycle and the file reader.
 	 * @param ImportPreviewBases $bases   The whole-base import services.
 	 *
-	 * @spec openspec/changes/import-preview-and-conflict-policy/specs/data-import-export/spec.md
+	 * @spec openspec/specs/data-import-export/spec.md
 	 */
 	public function __construct(ImportPreviewFiles $preview, ImportPreviewBases $bases) {
 		$this->service        = $preview->service;

@@ -23,13 +23,10 @@ declare(strict_types=1);
 namespace OCA\OpenRegister\Service\Configuration;
 
 use OCA\OpenRegister\Kernel\Contracts\Value\AppImport;
-use DateTimeInterface;
 use OCA\OpenRegister\Kernel\Contracts\Configuration\SeedDirectoryInterface;
 use OCA\OpenRegister\Service\AppConfigurationImporterInterface;
 use OCA\OpenRegister\Service\CauseFrame;
 use OCA\OpenRegister\Service\WriteCause;
-use OCP\AppFramework\Utility\ITimeFactory;
-use OCP\IAppConfig;
 use OCP\IConfig;
 use Psr\Log\LoggerInterface;
 use Throwable;
@@ -63,12 +60,12 @@ class SeedDirectoryImporter implements SeedDirectoryInterface {
 	/**
 	 * The app config key holding the digest of the last run.
 	 */
-	public const DIGEST_KEY = 'seed_directory_digest';
+	public const DIGEST_KEY = SeedReportStore::DIGEST_KEY;
 
 	/**
 	 * The app config key holding the last report as JSON.
 	 */
-	public const REPORT_KEY = 'seed_directory_report';
+	public const REPORT_KEY = SeedReportStore::REPORT_KEY;
 
 	/**
 	 * The prefix of the app id each file imports under.
@@ -79,16 +76,14 @@ class SeedDirectoryImporter implements SeedDirectoryInterface {
 	 * Build the importer.
 	 *
 	 * @param IConfig                           $config    Reads `openregister.seed_directory` from config.php.
-	 * @param IAppConfig                        $appConfig Keeps the digest and the last report.
+	 * @param SeedReportStore                   $reports   Keeps the digest and the last report, and stamps a run.
 	 * @param AppConfigurationImporterInterface $importer  The configuration import the import API uses.
-	 * @param ITimeFactory                      $time      The moment of a run.
 	 * @param LoggerInterface                   $logger    Receives every run's summary.
 	 */
 	public function __construct(
 		private readonly IConfig $config,
-		private readonly IAppConfig $appConfig,
+		private readonly SeedReportStore $reports,
 		private readonly AppConfigurationImporterInterface $importer,
-		private readonly ITimeFactory $time,
 		private readonly LoggerInterface $logger,
 	) {
 	}//end __construct()
@@ -124,17 +119,7 @@ class SeedDirectoryImporter implements SeedDirectoryInterface {
 	 * @spec openspec/specs/data-import-export/spec.md#requirement-every-seed-run-reports-what-it-did-and-a-partial-run-says-it-is-partial-req-smd-002
 	 */
 	public function lastReport(): ?array {
-		$stored = $this->appConfig->getValueString('openregister', self::REPORT_KEY, '', lazy: true);
-		if ($stored === '') {
-			return null;
-		}
-
-		$report = json_decode($stored, true);
-		if (is_array($report) === false) {
-			return null;
-		}
-
-		return $report;
+		return $this->reports->lastReport();
 	}//end lastReport()
 
 	/**
@@ -152,7 +137,7 @@ class SeedDirectoryImporter implements SeedDirectoryInterface {
 
 		$problem = $this->directoryProblem(directory: $directory);
 		if ($problem !== null) {
-			$report = new SeedReport(directory: $directory, digest: '', moment: $this->moment(), files: [], problems: [$problem]);
+			$report = new SeedReport(directory: $directory, digest: '', moment: $this->reports->moment(), files: [], problems: [$problem]);
 
 			return $this->finish(report: $report, digest: null);
 		}
@@ -172,7 +157,7 @@ class SeedDirectoryImporter implements SeedDirectoryInterface {
 	private function seed(string $directory, bool $onlyWhenChanged): ?SeedReport {
 		$entries = $this->entries(directory: $directory);
 		$digest  = $this->digest(entries: $entries);
-		if ($onlyWhenChanged === true && $digest === $this->appConfig->getValueString('openregister', self::DIGEST_KEY, '')) {
+		if ($onlyWhenChanged === true && $this->reports->isLastDigest(digest: $digest) === true) {
 			return null;
 		}
 
@@ -181,7 +166,9 @@ class SeedDirectoryImporter implements SeedDirectoryInterface {
 			$files[] = $this->importEntry(entry: $entry, digest: $digest);
 		}
 
-		return $this->finish(report: new SeedReport(directory: $directory, digest: $digest, moment: $this->moment(), files: $files), digest: $digest);
+		$report = new SeedReport(directory: $directory, digest: $digest, moment: $this->reports->moment(), files: $files);
+
+		return $this->finish(report: $report, digest: $digest);
 	}//end seed()
 
 	/**
@@ -215,7 +202,7 @@ class SeedDirectoryImporter implements SeedDirectoryInterface {
 		$root    = (string)realpath($directory);
 		$entries = [];
 		foreach ($this->jsonNames(directory: $directory) as $name) {
-			$entries[] = $this->entry(root: $root, path: $directory . '/' . $name, name: $name);
+			$entries[] = $this->entry(root: $root, name: $name);
 		}
 
 		return $entries;
@@ -250,13 +237,12 @@ class SeedDirectoryImporter implements SeedDirectoryInterface {
 	 * One file, read, or refused with the reason.
 	 *
 	 * @param string $root The directory's real path.
-	 * @param string $path The file's path.
-	 * @param string $name The file's name.
+	 * @param string $name The file's name, directly in that directory.
 	 *
 	 * @return array{name: string, refused: string|null, content: string|null}
 	 */
-	private function entry(string $root, string $path, string $name): array {
-		$real    = (string)realpath($path);
+	private function entry(string $root, string $name): array {
+		$real    = (string)realpath($root . '/' . $name);
 		$refused = $this->refusal(root: $root, real: $real);
 		if ($refused !== null) {
 			return ['name' => $name, 'refused' => $refused, 'content' => null];
@@ -322,30 +308,42 @@ class SeedDirectoryImporter implements SeedDirectoryInterface {
 	 */
 	private function importEntry(array $entry, string $digest): array {
 		if ($entry['refused'] !== null) {
-			return SeedReport::refusedFile(file: $entry['name'], reason: $entry['name'] . ' ' . $entry['refused']);
+			return SeedFileEntry::refused(file: $entry['name'], reason: $entry['name'] . ' ' . $entry['refused']);
 		}
 
 		$data = json_decode((string)$entry['content'], true);
 		if (is_array($data) === false) {
-			return SeedReport::failedFile(file: $entry['name'], reason: $entry['name'] . ' is not valid JSON: ' . json_last_error_msg());
+			return SeedFileEntry::failed(file: $entry['name'], reason: $entry['name'] . ' is not valid JSON: ' . json_last_error_msg());
 		}
 
 		try {
-			$result = (new WriteCause())->runAs(
-				frame: new CauseFrame(cause: WriteCause::SEED, run: 'seed-' . substr($digest, 0, 12)),
-				operation: fn (): array => $this->importer->importApp(import: new AppImport(
-					appId: self::APP_ID_PREFIX . $this->baseName(name: $entry['name']),
-					data: $data,
-					version: $this->version(data: $data),
-					force: false
-				))
-			);
+			$result = $this->runImport(seed: ['name' => $entry['name'], 'data' => $data], digest: $digest);
 		} catch (Throwable $e) {
-			return SeedReport::failedFile(file: $entry['name'], reason: $entry['name'] . ' could not be imported: ' . $e->getMessage());
+			return SeedFileEntry::failed(file: $entry['name'], reason: $entry['name'] . ' could not be imported: ' . $e->getMessage());
 		}
 
-		return SeedReport::fileFromResult(file: $entry['name'], result: $result);
+		return SeedFileEntry::fromResult(file: $entry['name'], result: $result);
 	}//end importEntry()
+
+	/**
+	 * Import one decoded seed file as the seed cause of this directory's digest.
+	 *
+	 * @param array{name: string, data: array<string, mixed>} $seed   The file name and its decoded content.
+	 * @param string                                          $digest The directory's digest.
+	 *
+	 * @return array The import result.
+	 */
+	private function runImport(array $seed, string $digest): array {
+		return (new WriteCause())->runAs(
+			frame: new CauseFrame(cause: WriteCause::SEED, run: 'seed-' . substr($digest, 0, 12)),
+			operation: fn (): array => $this->importer->importApp(import: new AppImport(
+				appId: self::APP_ID_PREFIX . $this->baseName(name: $seed['name']),
+				data: $seed['data'],
+				version: $this->version(data: $seed['data']),
+				force: false
+			))
+		);
+	}//end runImport()
 
 	/**
 	 * The file name without `.json`, lower-cased and limited to safe characters.
@@ -383,11 +381,7 @@ class SeedDirectoryImporter implements SeedDirectoryInterface {
 	 * @return SeedReport
 	 */
 	private function finish(SeedReport $report, ?string $digest): SeedReport {
-		if ($digest !== null) {
-			$this->appConfig->setValueString('openregister', self::DIGEST_KEY, $digest);
-		}
-
-		$this->appConfig->setValueString('openregister', self::REPORT_KEY, (string)json_encode($report->toArray()), lazy: true);
+		$this->reports->remember(report: $report, digest: $digest);
 
 		$context = ['status' => $report->status(), 'failures' => $report->failures()];
 		if ($report->status() === SeedReport::STATUS_SUCCESS) {
@@ -399,13 +393,4 @@ class SeedDirectoryImporter implements SeedDirectoryInterface {
 
 		return $report;
 	}//end finish()
-
-	/**
-	 * Now, ISO 8601.
-	 *
-	 * @return string
-	 */
-	private function moment(): string {
-		return $this->time->getDateTime()->format(DateTimeInterface::ATOM);
-	}//end moment()
 }//end class

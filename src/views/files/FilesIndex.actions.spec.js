@@ -1,10 +1,11 @@
-/**
+/*!
  * The row menu of the files list and its initial paging, filter and sort state.
  *
  * @spec exclude Client-side menu composition and list state.
  * @license EUPL-1.2
  * @copyright 2026 Conduction B.V.
  */
+
 import axios from '@nextcloud/axios'
 import { flushPromises, mount } from '@vue/test-utils'
 import FilesIndex from './FilesIndex.vue'

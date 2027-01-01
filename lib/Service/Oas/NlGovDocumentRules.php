@@ -70,7 +70,8 @@ final class NlGovDocumentRules {
 		foreach ($paths as $pathName => $pathItem) {
 			$this->checkPathName(pathName: (string)$pathName);
 			if (is_array($pathItem) === true) {
-				$this->checkQueryKeys(oas: $oas, pathName: (string)$pathName, pathItem: $pathItem);
+				$lists = $this->parameterLists(pathName: (string)$pathName, pathItem: $pathItem);
+				$this->checkQueryKeys(oas: $oas, lists: $lists);
 			}
 		}
 	}//end check()
@@ -115,6 +116,17 @@ final class NlGovDocumentRules {
 			);
 		}
 
+		$this->checkPathSegments(pathName: $pathName);
+	}//end checkPathName()
+
+	/**
+	 * /core/path-segments-kebab-case for every segment of one path.
+	 *
+	 * @param string $pathName The path, for example `/objects/{register}`.
+	 *
+	 * @return void
+	 */
+	private function checkPathSegments(string $pathName): void {
 		foreach (explode('/', $pathName) as $segment) {
 			if ($this->isKebabOrTemplated(segment: $segment) === false) {
 				$this->findings->add(
@@ -124,7 +136,7 @@ final class NlGovDocumentRules {
 				);
 			}
 		}
-	}//end checkPathName()
+	}//end checkPathSegments()
 
 	/**
 	 * Whether a path segment passes the kebab-case rule: empty, a `{template}`, or kebab-case.
@@ -144,16 +156,15 @@ final class NlGovDocumentRules {
 	/**
 	 * /core/query-keys-camel-case for every query parameter of a path and its operations.
 	 *
-	 * @param array<string, mixed> $oas The OpenAPI document, to resolve parameter references.
-	 * @param string $pathName The path.
-	 * @param array<string, mixed> $pathItem The path item.
+	 * @param array<string, mixed> $oas   The OpenAPI document, to resolve parameter references.
+	 * @param array<string, mixed> $lists The parameter lists of the path and its operations, by location.
 	 *
 	 * @return void
 	 *
 	 * @spec openspec/specs/oas-validation/spec.md
 	 */
-	private function checkQueryKeys(array $oas, string $pathName, array $pathItem): void {
-		foreach ($this->parameterLists(pathName: $pathName, pathItem: $pathItem) as $location => $list) {
+	private function checkQueryKeys(array $oas, array $lists): void {
+		foreach ($lists as $location => $list) {
 			if (is_array($list) === false) {
 				continue;
 			}
@@ -251,6 +262,18 @@ final class NlGovDocumentRules {
 			return $parameter;
 		}
 
+		return $this->componentParameter(oas: $oas, ref: $ref);
+	}//end resolveParameter()
+
+	/**
+	 * The parameter a `#/components/parameters/...` reference points at.
+	 *
+	 * @param array<string, mixed> $oas The OpenAPI document.
+	 * @param string               $ref The reference.
+	 *
+	 * @return array<string, mixed> The parameter, or an empty array when the reference points elsewhere or does not resolve.
+	 */
+	private function componentParameter(array $oas, string $ref): array {
 		$prefix = '#/components/parameters/';
 		if (str_starts_with($ref, $prefix) === false) {
 			return [];
@@ -262,5 +285,5 @@ final class NlGovDocumentRules {
 		}
 
 		return $resolved;
-	}//end resolveParameter()
+	}//end componentParameter()
 }//end class

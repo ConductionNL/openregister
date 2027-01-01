@@ -20,13 +20,12 @@ use OCA\OpenRegister\Db\AuditTrail;
 use OCA\OpenRegister\Db\Verwerkingsactiviteit;
 use OCA\OpenRegister\Kernel\Contracts\AuditRecordInterface;
 use OCA\OpenRegister\Kernel\Contracts\Core\RetainingActivityInterface;
+use PHPUnit\Framework\Attributes\CoversNothing;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 use ReflectionClass;
 
-/**
- * @coversNothing
- */
+#[CoversNothing]
 final class CoreReadContractsTest extends TestCase {
 
 	/**

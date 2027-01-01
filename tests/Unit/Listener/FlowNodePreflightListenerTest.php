@@ -30,18 +30,18 @@ use OCA\OpenRegister\Event\ObjectCreatingEvent;
 use OCA\OpenRegister\Event\ObjectUpdatingEvent;
 use OCA\OpenRegister\Listener\FlowNodePreflightListener;
 use OCA\OpenRegister\Service\Flow\FlowNodePreflight;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 use UnexpectedValueException;
 
-/**
- * @covers \OCA\OpenRegister\Listener\FlowNodePreflightListener
- * @uses \OCA\OpenRegister\Db\ObjectEntity
- * @uses \OCA\OpenRegister\Event\AbstractPreWriteObjectEvent
- * @uses \OCA\OpenRegister\Event\ObjectCreatingEvent
- * @uses \OCA\OpenRegister\Event\ObjectUpdatingEvent
- * @uses \OCA\OpenRegister\Event\AbstractObjectEntityEvent
- */
+#[CoversClass(\OCA\OpenRegister\Listener\FlowNodePreflightListener::class)]
+#[UsesClass(\OCA\OpenRegister\Db\ObjectEntity::class)]
+#[UsesClass(\OCA\OpenRegister\Event\AbstractPreWriteObjectEvent::class)]
+#[UsesClass(\OCA\OpenRegister\Event\ObjectCreatingEvent::class)]
+#[UsesClass(\OCA\OpenRegister\Event\ObjectUpdatingEvent::class)]
+#[UsesClass(\OCA\OpenRegister\Event\AbstractObjectEntityEvent::class)]
 class FlowNodePreflightListenerTest extends TestCase {
 
 	/**

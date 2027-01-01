@@ -129,7 +129,7 @@ final class AuditTrailAnonymisationTarget implements AnonymisationTarget {
 			}
 		}
 
-		$this->assertClean(plan: $plan, diffs: $afterwards, removed: $removed);
+		$this->assertClean(plan: $plan, trail: ['diffs' => $afterwards, 'removed' => $removed]);
 		$this->verdict = $this->verdictFrom(firstId: $this->firstRedactedId());
 	}//end prepare()
 
@@ -167,19 +167,19 @@ final class AuditTrailAnonymisationTarget implements AnonymisationTarget {
 	 * not. The message counts the values and never quotes them, because the
 	 * refusal is logged and the values are what is being removed.
 	 *
-	 * @param AnonymisationPlan                $plan    The plan.
-	 * @param array<int, array<string, mixed>> $diffs   Every diff of the record as it will be stored, by row id.
-	 * @param list<mixed>                      $removed Every value the anonymised properties held.
+	 * @param AnonymisationPlan $plan  The plan.
+	 * @param array{diffs: array<int, array<string, mixed>>, removed: list<mixed>} $trail Every diff of the record
+	 *        as it will be stored, by row id, and every value the anonymised properties held.
 	 *
 	 * @return void
 	 *
 	 * @throws RuntimeException When a diff would still hold a removed value.
 	 */
-	private function assertClean(AnonymisationPlan $plan, array $diffs, array $removed): void {
-		$removed = array_values(array_unique(array_filter($removed, fn (mixed $value): bool => $this->isTraceable(value: $value))));
+	private function assertClean(AnonymisationPlan $plan, array $trail): void {
+		$removed = array_values(array_unique(array_filter($trail['removed'], fn (mixed $value): bool => $this->isTraceable(value: $value))));
 		$allowed = $this->redaction->leftovers(redacted: $plan->after, removed: $removed);
 
-		foreach ($diffs as $id => $diff) {
+		foreach ($trail['diffs'] as $id => $diff) {
 			$left = array_diff($this->redaction->leftovers(redacted: $diff, removed: $removed), $allowed);
 			if ($left !== []) {
 				throw new RuntimeException(

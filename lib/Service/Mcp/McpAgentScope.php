@@ -197,7 +197,7 @@ class McpAgentScope {
 	 */
 	private function refuseNotGranted(Agent $agent, ToolCall $call): never {
 		$refusal = $this->notGranted(agent: $agent, toolId: $call->name);
-		$summary = $this->refusalSummary(agent: $agent, refusal: $refusal, detail: ['refused' => 'not-granted']);
+		$summary = $this->refusalSummary(refusal: $refusal, detail: ['agent' => (string) $agent->getUuid(), 'refused' => 'not-granted']);
 		$this->recordRefusal(call: $call, summary: $summary);
 
 		throw $refusal;
@@ -238,16 +238,45 @@ class McpAgentScope {
 			return;
 		}
 
-		$constraint = $this->constraintText(violation: $violation);
-		$refusal    = new InvalidArgumentException(
-			message: 'Tool ' . $call->name . ' is granted to agent ' . (string) $agent->getName()
-				. ' only with argument ' . $constraint
-		);
-		$detail     = ['refused' => 'argument-scope', 'argument' => $violation['argument'], 'constraint' => $constraint];
-		$this->recordRefusal(call: $call, summary: $this->refusalSummary(agent: $agent, refusal: $refusal, detail: $detail));
+		$refusal = $this->argumentRefusal(agent: $agent, call: $call, violation: $violation);
+		$detail = $this->argumentDetail(agent: $agent, violation: $violation);
+		$this->recordRefusal(call: $call, summary: $this->refusalSummary(refusal: $refusal, detail: $detail));
 
 		throw $refusal;
 	}//end assertArguments()
+
+	/**
+	 * The refusal for a granted tool called with an excluded argument.
+	 *
+	 * @param Agent                $agent     The session agent
+	 * @param ToolCall             $call      The call, named by its catalogue id
+	 * @param array{argument: string, mode: string, values: array<int, string>} $violation The excluded argument and its constraint
+	 *
+	 * @return InvalidArgumentException Naming the tool and the constrained argument
+	 */
+	private function argumentRefusal(Agent $agent, ToolCall $call, array $violation): InvalidArgumentException {
+		return new InvalidArgumentException(
+			message: 'Tool ' . $call->name . ' is granted to agent ' . (string) $agent->getName()
+				. ' only with argument ' . $this->constraintText(violation: $violation)
+		);
+	}//end argumentRefusal()
+
+	/**
+	 * The audit detail of an argument-scope refusal.
+	 *
+	 * @param Agent                $agent     The session agent
+	 * @param array{argument: string, mode: string, values: array<int, string>} $violation The excluded argument and its constraint
+	 *
+	 * @return array<string, mixed> The detail recorded with the refusal
+	 */
+	private function argumentDetail(Agent $agent, array $violation): array {
+		return [
+			'agent'      => (string) $agent->getUuid(),
+			'refused'    => 'argument-scope',
+			'argument'   => $violation['argument'],
+			'constraint' => $this->constraintText(violation: $violation),
+		];
+	}//end argumentDetail()
 
 	/**
 	 * The first argument of a call that the agent's argument-scoped grant of the tool excludes.
@@ -271,20 +300,15 @@ class McpAgentScope {
 	/**
 	 * What the audit trail keeps about a refused call: the refusal, the agent and why it was refused.
 	 *
-	 * @param Agent                    $agent   The session agent
 	 * @param InvalidArgumentException $refusal The refusal about to be thrown
-	 * @param array<string, string>    $detail  Why it was refused (and the argument and constraint)
+	 * @param array<string, string>    $detail  The agent's uuid under `agent`, then why it was refused (and the argument and constraint)
 	 *
 	 * @return array<string, mixed> The result summary of the refused call
 	 *
 	 * @spec openspec/specs/agent-tool-governance/spec.md#requirement-an-agent-is-held-to-its-tool-grant-on-every-path
 	 */
-	private function refusalSummary(Agent $agent, InvalidArgumentException $refusal, array $detail): array {
-		return array_merge(
-			ToolInvocationDigest::errorSummary(error: $refusal),
-			['agent' => (string) $agent->getUuid()],
-			$detail
-		);
+	private function refusalSummary(InvalidArgumentException $refusal, array $detail): array {
+		return array_merge(ToolInvocationDigest::errorSummary(error: $refusal), $detail);
 	}//end refusalSummary()
 
 	/**

@@ -28,7 +28,7 @@ use Opis\JsonSchema\Parsers\Keywords\AllOfKeywordParser;
 /**
  * Draft 2020-12 as Opis ships it, its `allOf` parser replaced by AllErrorsAllOfKeywordParser.
  *
- * @spec openspec/changes/or-form-and-journey-registry/specs/form-and-journey-registry/spec.md#requirement-a-form-body-must-validate-through-the-canonical-manifest-validator
+ * @spec openspec/specs/form-and-journey-registry/spec.md#requirement-a-form-body-must-validate-through-the-canonical-manifest-validator
  */
 final class AllErrorsDraft202012 extends Draft202012 {
 

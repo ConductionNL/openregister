@@ -54,6 +54,36 @@ use Throwable;
 class Version1Date20260521120000 extends SimpleMigrationStep {
 
 	/**
+	 * One table's indexes whose name starts with `_uuid`, on PostgreSQL.
+	 */
+	private const PG_TABLE_UUID_INDEXES_SQL = "SELECT indexname
+                        FROM pg_indexes
+                        WHERE tablename = ?
+                          AND indexname LIKE '\\_uuid%' ESCAPE '\\'";
+
+	/**
+	 * The dynamic tables carrying an index whose name starts with `_uuid`, on PostgreSQL.
+	 *
+	 * Mirrors the LIKE pattern of PG_TABLE_UUID_INDEXES_SQL so a table whose bare index ended up as `_uuid1`
+	 * (Postgres' on-collision auto-suffix) is still surfaced for repair. The drop step re-filters with a strict
+	 * `^_uuid(\d+)?$` regex.
+	 */
+	private const PG_AFFECTED_TABLES_SQL = "SELECT tablename
+                    FROM pg_indexes
+                    WHERE indexname LIKE '\\_uuid%' ESCAPE '\\'
+                      AND tablename LIKE 'oc_openregister_table_%'";
+
+	/**
+	 * The dynamic tables carrying an index named exactly `_uuid`, on MySQL/MariaDB.
+	 */
+	private const MYSQL_AFFECTED_TABLES_SQL = 'SELECT TABLE_NAME
+                FROM INFORMATION_SCHEMA.STATISTICS
+                WHERE TABLE_SCHEMA = DATABASE()
+                  AND INDEX_NAME = ?
+                  AND TABLE_NAME LIKE ?
+                GROUP BY TABLE_NAME';
+
+	/**
 	 * Database connection.
 	 *
 	 * @var IDBConnection
@@ -100,29 +130,15 @@ class Version1Date20260521120000 extends SimpleMigrationStep {
 	 */
 	#[\Override]
 	public function postSchemaChange(IOutput $output, Closure $schemaClosure, array $options): void {
-		$isPostgres = ($this->connection->getDatabaseProvider() === IDBConnection::PLATFORM_POSTGRES);
-
-		$affectedTables = $this->findAffectedTables(isPostgres: $isPostgres);
+		$affectedTables = $this->findAffectedTables(isPostgres: $this->isPostgres());
 
 		if (\count($affectedTables) === 0) {
 			$output->info(message: 'No dynamic openregister tables have the bare `_uuid` index — nothing to repair.');
 			return;
 		}
 
-		$dropped = $this->dropBareUuidIndexes(
-			output: $output,
-			affectedTables: $affectedTables,
-			isPostgres: $isPostgres
-		);
-
-		$output->info(
-			message: sprintf(
-				'Dropped bare `_uuid` index on %d of %d dynamic openregister table(s).',
-				$dropped,
-				\count($affectedTables)
-			)
-		);
-
+		$dropped = $this->dropBareUuidIndexes(output: $output, affectedTables: $affectedTables);
+		$output->info(message: sprintf('Dropped bare `_uuid` index on %d of %d dynamic openregister table(s).', $dropped, \count($affectedTables)));
 	}//end postSchemaChange()
 
 	/**
@@ -130,17 +146,25 @@ class Version1Date20260521120000 extends SimpleMigrationStep {
 	 *
 	 * @param IOutput $output Output for the migration process
 	 * @param string[] $affectedTables Tables carrying a bare `_uuid` index
-	 * @param bool $isPostgres Whether the platform is PostgreSQL
 	 *
 	 * @return int Number of indexes actually dropped
 	 */
-	private function dropBareUuidIndexes(IOutput $output, array $affectedTables, bool $isPostgres): int {
-		if ($isPostgres === true) {
+	private function dropBareUuidIndexes(IOutput $output, array $affectedTables): int {
+		if ($this->isPostgres() === true) {
 			return $this->dropBareUuidIndexesPostgres(output: $output, affectedTables: $affectedTables);
 		}
 
 		return $this->dropBareUuidIndexesMysql(output: $output, affectedTables: $affectedTables);
 	}//end dropBareUuidIndexes()
+
+	/**
+	 * Whether the database is PostgreSQL.
+	 *
+	 * @return bool
+	 */
+	private function isPostgres(): bool {
+		return $this->connection->getDatabaseProvider() === IDBConnection::PLATFORM_POSTGRES;
+	}//end isPostgres()
 
 	/**
 	 * Drop the bare `_uuid` index on PostgreSQL.
@@ -160,36 +184,37 @@ class Version1Date20260521120000 extends SimpleMigrationStep {
 		$dropped = 0;
 		foreach ($affectedTables as $tableName) {
 			try {
-				// Look up indexes on this table named `_uuid` and drop each by full name.
-				$sql = "SELECT indexname
-                        FROM pg_indexes
-                        WHERE tablename = ?
-                          AND indexname LIKE '\\_uuid%' ESCAPE '\\'";
-				$rows = $this->connection->executeQuery($sql, [$tableName])->fetchAll();
-				foreach ($rows as $row) {
-					$indexName = (string)$row['indexname'];
-					// Be conservative: only drop indexes whose name is exactly `_uuid`
-					// or the bare-name suffixed variants Postgres emits on collision.
-					if (preg_match('/^_uuid(\d+)?$/', $indexName) === 1) {
-						$this->connection->executeStatement(
-							sprintf('DROP INDEX IF EXISTS "%s"', $indexName)
-						);
-						$dropped++;
-					}
-				}
+				$dropped += $this->dropPostgresUuidIndexesOn(tableName: $tableName);
 			} catch (Throwable $e) {
-				$output->warning(
-					message: sprintf(
-						'Failed to drop bare `_uuid` index on `%s`: %s',
-						$tableName,
-						$e->getMessage()
-					)
-				);
+				$output->warning(message: sprintf('Failed to drop bare `_uuid` index on `%s`: %s', $tableName, $e->getMessage()));
 			}//end try
 		}//end foreach
 
 		return $dropped;
 	}//end dropBareUuidIndexesPostgres()
+
+	/**
+	 * Drop one table's bare `_uuid` indexes on PostgreSQL, looked up by name in pg_indexes.
+	 *
+	 * @param string $tableName The table to repair.
+	 *
+	 * @return int Number of indexes dropped.
+	 */
+	private function dropPostgresUuidIndexesOn(string $tableName): int {
+		$dropped = 0;
+		$rows    = $this->connection->executeQuery(self::PG_TABLE_UUID_INDEXES_SQL, [$tableName])->fetchAll();
+		foreach ($rows as $row) {
+			$indexName = (string) $row['indexname'];
+			// Be conservative: only drop indexes whose name is exactly `_uuid`
+			// or the bare-name suffixed variants Postgres emits on collision.
+			if (preg_match('/^_uuid(\d+)?$/', $indexName) === 1) {
+				$this->connection->executeStatement(sprintf('DROP INDEX IF EXISTS "%s"', $indexName));
+				$dropped++;
+			}
+		}
+
+		return $dropped;
+	}//end dropPostgresUuidIndexesOn()
 
 	/**
 	 * Drop the bare `_uuid` index on MySQL/MariaDB.
@@ -208,13 +233,7 @@ class Version1Date20260521120000 extends SimpleMigrationStep {
 				);
 				$dropped++;
 			} catch (Throwable $e) {
-				$output->warning(
-					message: sprintf(
-						'Failed to drop bare `_uuid` index on `%s`: %s',
-						$tableName,
-						$e->getMessage()
-					)
-				);
+				$output->warning(message: sprintf('Failed to drop bare `_uuid` index on `%s`: %s', $tableName, $e->getMessage()));
 			}//end try
 		}//end foreach
 
@@ -259,26 +278,10 @@ class Version1Date20260521120000 extends SimpleMigrationStep {
 	 */
 	private function queryTablesWithBareUuidIndex(bool $isPostgres): array {
 		if ($isPostgres === true) {
-			// Mirror the LIKE pattern used in dropBareUuidIndexesPostgres so a
-			// table whose bare index ended up as `_uuid1` (Postgres'
-			// on-collision auto-suffix) is still surfaced for repair. The
-			// downstream drop step re-filters with a strict `^_uuid(\d+)?$`
-			// regex.
-			$sql = "SELECT tablename
-                    FROM pg_indexes
-                    WHERE indexname LIKE '\\_uuid%' ESCAPE '\\'
-                      AND tablename LIKE 'oc_openregister_table_%'";
-
-			return $this->connection->executeQuery($sql)->fetchAll();
+			return $this->connection->executeQuery(self::PG_AFFECTED_TABLES_SQL)->fetchAll();
 		}
 
-		$sql = 'SELECT TABLE_NAME
-                FROM INFORMATION_SCHEMA.STATISTICS
-                WHERE TABLE_SCHEMA = DATABASE()
-                  AND INDEX_NAME = ?
-                  AND TABLE_NAME LIKE ?
-                GROUP BY TABLE_NAME';
-
+		$sql = self::MYSQL_AFFECTED_TABLES_SQL;
 		return $this->connection->executeQuery($sql, ['_uuid', 'oc_openregister_table_%'])->fetchAll();
 	}//end queryTablesWithBareUuidIndex()
 }//end class

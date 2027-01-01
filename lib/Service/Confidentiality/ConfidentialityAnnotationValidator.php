@@ -59,9 +59,10 @@ final class ConfidentialityAnnotationValidator {
 			return ['must be an object with tiers, tierProperty and clearance'];
 		}
 
+		$fields = new ConfidentialityFields(block: $block, properties: $properties);
 		$errors = array_merge(
 			$this->tierErrors(tiers: ($block['tiers'] ?? null)),
-			$this->propertyErrors(property: ($block['tierProperty'] ?? null), properties: $properties, key: 'tierProperty')
+			$this->propertyErrors(fields: $fields, key: 'tierProperty')
 		);
 		if ($errors !== []) {
 			return $errors;
@@ -69,8 +70,8 @@ final class ConfidentialityAnnotationValidator {
 
 		return array_merge(
 			$this->clearanceErrors(block: $block),
-			$this->propertyErrors(property: ($block['groundProperty'] ?? null), properties: $properties, key: 'groundProperty'),
-			$this->releaseErrors(property: ($block['releaseAtProperty'] ?? null), properties: $properties)
+			$this->propertyErrors(fields: $fields, key: 'groundProperty'),
+			$this->releaseErrors(fields: $fields)
 		);
 	}//end validate()
 
@@ -86,6 +87,17 @@ final class ConfidentialityAnnotationValidator {
 			return ['tiers must list at least one tier, least restrictive first'];
 		}
 
+		return array_values(array_unique($this->tierEntryErrors(tiers: $tiers)));
+	}//end tierErrors()
+
+	/**
+	 * The error of every tier in the list, in order.
+	 *
+	 * @param array<int, mixed> $tiers The tiers as written.
+	 *
+	 * @return array<int, string> One message per invalid tier.
+	 */
+	private function tierEntryErrors(array $tiers): array {
 		$errors = [];
 		$seen   = [];
 		foreach ($tiers as $tier) {
@@ -99,8 +111,8 @@ final class ConfidentialityAnnotationValidator {
 			}
 		}
 
-		return array_values(array_unique($errors));
-	}//end tierErrors()
+		return $errors;
+	}//end tierEntryErrors()
 
 	/**
 	 * Whether the `tiers` entry is a non-empty list.
@@ -136,13 +148,13 @@ final class ConfidentialityAnnotationValidator {
 	/**
 	 * A property name the schema declares. An entry outside REQUIRED_PROPERTY_KEYS may be left out.
 	 *
-	 * @param mixed                $property   The property name as written.
-	 * @param array<string, mixed> $properties The schema's properties.
-	 * @param string               $key        Where the name was written, for the message.
+	 * @param ConfidentialityFields $fields The block and the schema's properties.
+	 * @param string                $key    The entry that names the property, also used in the message.
 	 *
 	 * @return array<int, string>
 	 */
-	private function propertyErrors(mixed $property, array $properties, string $key): array {
+	private function propertyErrors(ConfidentialityFields $fields, string $key): array {
+		$property = $fields->entry(key: $key);
 		if ($property === null && in_array($key, self::REQUIRED_PROPERTY_KEYS, true) === false) {
 			return [];
 		}
@@ -151,7 +163,7 @@ final class ConfidentialityAnnotationValidator {
 			return [$key . ' must name a property'];
 		}
 
-		if (array_key_exists($property, $properties) === false) {
+		if (array_key_exists($property, $fields->properties) === false) {
 			return [$key . ' "' . $property . '" is not a property of this schema'];
 		}
 
@@ -201,7 +213,7 @@ final class ConfidentialityAnnotationValidator {
 	private function clearanceEntryErrors(array $clearance, array $tiers): array {
 		$errors = [];
 		foreach ($clearance as $tier => $group) {
-			$error = $this->clearanceEntryError(tier: (string)$tier, group: $group, tiers: $tiers);
+			$error = ($this->unknownTierError(tier: (string)$tier, tiers: $tiers) ?? $this->groupError(tier: (string)$tier, group: $group));
 			if ($error !== null) {
 				$errors[] = $error;
 			}
@@ -226,43 +238,56 @@ final class ConfidentialityAnnotationValidator {
 	}//end absentClearanceErrors()
 
 	/**
-	 * The error of one clearance entry: a known tier mapped to a group name.
+	 * The error of a clearance entry that names a tier the block does not declare.
 	 *
 	 * @param string        $tier  The tier the entry names.
-	 * @param mixed         $group The group as written.
 	 * @param array<string> $tiers The schema's declared tiers.
 	 *
-	 * @return string|null Null when the entry is valid.
+	 * @return string|null Null when the tier is declared.
 	 *
 	 * @spec openspec/specs/confidentiality-classification/spec.md#requirement-schemas-must-be-able-to-declare-a-confidentiality-classification-via-x-openregister-confidentiality
 	 */
-	private function clearanceEntryError(string $tier, mixed $group, array $tiers): ?string {
+	private function unknownTierError(string $tier, array $tiers): ?string {
 		if (in_array($tier, $tiers, true) === false) {
 			return 'clearance names tier "' . $tier . '", which is not one of tiers';
 		}
 
+		return null;
+	}//end unknownTierError()
+
+	/**
+	 * The error of a clearance entry whose group is not a group name.
+	 *
+	 * @param string $tier  The tier the entry names.
+	 * @param mixed  $group The group as written.
+	 *
+	 * @return string|null Null when the group is a non-empty string.
+	 *
+	 * @spec openspec/specs/confidentiality-classification/spec.md#requirement-schemas-must-be-able-to-declare-a-confidentiality-classification-via-x-openregister-confidentiality
+	 */
+	private function groupError(string $tier, mixed $group): ?string {
 		if (is_string($group) === false || trim($group) === '') {
 			return 'clearance for tier "' . $tier . '" must be a group name';
 		}
 
 		return null;
-	}//end clearanceEntryError()
+	}//end groupError()
 
 	/**
 	 * A release property the schema declares with format date-time.
 	 *
-	 * @param mixed                $property   The property name as written.
-	 * @param array<string, mixed> $properties The schema's properties.
+	 * @param ConfidentialityFields $fields The block and the schema's properties.
 	 *
 	 * @return array<int, string>
 	 */
-	private function releaseErrors(mixed $property, array $properties): array {
-		$errors = $this->propertyErrors(property: $property, properties: $properties, key: 'releaseAtProperty');
+	private function releaseErrors(ConfidentialityFields $fields): array {
+		$property = $fields->entry(key: 'releaseAtProperty');
+		$errors   = $this->propertyErrors(fields: $fields, key: 'releaseAtProperty');
 		if ($errors !== [] || $property === null) {
 			return $errors;
 		}
 
-		$definition = $properties[$property];
+		$definition = $fields->properties[$property];
 		if (is_array($definition) === false || ($definition['format'] ?? null) !== 'date-time') {
 			return ['releaseAtProperty "' . $property . '" must be a property of format date-time'];
 		}

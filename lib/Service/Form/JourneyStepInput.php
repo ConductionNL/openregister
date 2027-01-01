@@ -28,7 +28,7 @@ namespace OCA\OpenRegister\Service\Form;
  * The reference is the Idempotency-Key when a step is answered, and the
  * anonymous run's resume token when a run is saved part-way.
  *
- * @spec openspec/changes/or-form-and-journey-registry/specs/form-and-journey-registry/spec.md#requirement-a-saved-journey-must-be-its-draft-objects-and-must-commit-a-step-all-or-none
+ * @spec openspec/specs/form-and-journey-registry/spec.md#requirement-a-saved-journey-must-be-its-draft-objects-and-must-commit-a-step-all-or-none
  */
 final readonly class JourneyStepInput {
 	/**

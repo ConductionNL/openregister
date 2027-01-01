@@ -17,7 +17,7 @@
  *
  * @link https://www.OpenRegister.app
  *
- * @spec openspec/changes/example-set-admin-http/specs/example-sets/spec.md#requirement-openregisters-own-wizard-loads-example-sets
+ * @spec openspec/specs/example-sets/spec.md#requirement-openregisters-own-wizard-loads-example-sets
  */
 
 declare(strict_types=1);
@@ -30,7 +30,7 @@ use OCP\AppFramework\Http;
 /**
  * Lists the example sets for the step and queues one run per posted set.
  *
- * @spec openspec/changes/example-set-admin-http/specs/example-sets/spec.md#requirement-openregisters-own-wizard-loads-example-sets
+ * @spec openspec/specs/example-sets/spec.md#requirement-openregisters-own-wizard-loads-example-sets
  */
 final class ExampleSetStepRuns {
 	/**
@@ -57,7 +57,7 @@ final class ExampleSetStepRuns {
 	 *
 	 * @return array<int, array<string, mixed>>
 	 *
-	 * @spec openspec/changes/example-set-admin-http/specs/example-sets/spec.md#requirement-openregisters-own-wizard-loads-example-sets
+	 * @spec openspec/specs/example-sets/spec.md#requirement-openregisters-own-wizard-loads-example-sets
 	 */
 	public function rows(): array
 	{
@@ -78,7 +78,7 @@ final class ExampleSetStepRuns {
 	 *
 	 * @return array{status: int, data: array<string, mixed>} 202 when every set is queued, else the first refusal.
 	 *
-	 * @spec openspec/changes/example-set-admin-http/specs/example-sets/spec.md#requirement-openregisters-own-wizard-loads-example-sets
+	 * @spec openspec/specs/example-sets/spec.md#requirement-openregisters-own-wizard-loads-example-sets
 	 */
 	public function run(string $action, array $sets, array $adopt=[]): array
 	{
@@ -105,7 +105,7 @@ final class ExampleSetStepRuns {
 	 *
 	 * @return int The status to carry on with.
 	 *
-	 * @spec openspec/changes/example-set-admin-http/specs/example-sets/spec.md#requirement-openregisters-own-wizard-loads-example-sets
+	 * @spec openspec/specs/example-sets/spec.md#requirement-openregisters-own-wizard-loads-example-sets
 	 */
 	private function nextStatus(int $status, string $outcome): int
 	{
@@ -124,7 +124,7 @@ final class ExampleSetStepRuns {
 	 *
 	 * @return array{status: int, data: array<string, mixed>} The answer.
 	 *
-	 * @spec openspec/changes/example-set-admin-http/specs/example-sets/spec.md#requirement-openregisters-own-wizard-loads-example-sets
+	 * @spec openspec/specs/example-sets/spec.md#requirement-openregisters-own-wizard-loads-example-sets
 	 */
 	private function answer(int $status, array $collected): array
 	{

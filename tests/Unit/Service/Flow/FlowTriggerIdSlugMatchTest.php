@@ -60,36 +60,39 @@ use OCA\OpenRegister\Service\Flow\FlowTriggerSlugs;
 use OCA\OpenRegister\Service\ObjectService;
 use OCP\AppFramework\Db\DoesNotExistException;
 use OCP\IUserSession;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\NullLogger;
 
-/**
- * @covers \OCA\OpenRegister\Listener\FlowTriggerListener
- * @covers \OCA\OpenRegister\Service\Flow\FlowTriggerService
- * @covers \OCA\OpenRegister\Service\Flow\FlowLocator
- * @covers \OCA\OpenRegister\Service\Flow\FlowTriggerSlugs
- *
- * @uses \OCA\OpenRegister\Db\Flow
- * @uses \OCA\OpenRegister\Db\FlowRun
- * @uses \OCA\OpenRegister\Db\FlowVersion
- * @uses \OCA\OpenRegister\Db\ObjectEntity
- * @uses \OCA\OpenRegister\Db\Register
- * @uses \OCA\OpenRegister\Db\Schema
- * @uses \OCA\OpenRegister\Event\ObjectCreatedEvent
- * @uses \OCA\OpenRegister\Db\Flow\TriggerLookup
- * @uses \OCA\OpenRegister\Service\RegisterScopedSchemaResolver
- * @uses \OCA\OpenRegister\Event\AbstractObjectEntityEvent
- * @uses \OCA\OpenRegister\Kernel\Contracts\RegisterSchemaRef
- * @uses \OCA\OpenRegister\Service\Flow\FlowExecution
- * @uses \OCA\OpenRegister\Service\Flow\FlowLocatorStores
- * @uses \OCA\OpenRegister\Service\Flow\FlowRunQueueOptions
- * @uses \OCA\OpenRegister\Service\Flow\FlowTrigger
- * @uses \OCA\OpenRegister\Db\MagicMapper\StatisticsScope
- * @uses \OCA\OpenRegister\Kernel\Contracts\ListQuery
- * @uses   \OCA\OpenRegister\Db\AfterCommitQueue
- * @uses \OCA\OpenRegister\Exception\RegisterNotFoundException
- * @uses \OCA\OpenRegister\AppInfo\ClassAliasMap
- */
+#[CoversClass(\OCA\OpenRegister\Listener\FlowTriggerListener::class)]
+#[CoversClass(\OCA\OpenRegister\Service\Flow\FlowTriggerService::class)]
+#[CoversClass(\OCA\OpenRegister\Service\Flow\FlowInlineRun::class)]
+#[CoversClass(\OCA\OpenRegister\Service\Flow\FlowTrigger::class)]
+#[CoversClass(\OCA\OpenRegister\Service\Flow\FlowLocator::class)]
+#[CoversClass(\OCA\OpenRegister\Service\Flow\FlowTriggerSlugs::class)]
+#[UsesClass(\OCA\OpenRegister\Db\Flow::class)]
+#[UsesClass(\OCA\OpenRegister\Db\FlowRun::class)]
+#[UsesClass(\OCA\OpenRegister\Db\FlowVersion::class)]
+#[UsesClass(\OCA\OpenRegister\Db\ObjectEntity::class)]
+#[UsesClass(\OCA\OpenRegister\Db\Register::class)]
+#[UsesClass(\OCA\OpenRegister\Db\Schema::class)]
+#[UsesClass(\OCA\OpenRegister\Event\ObjectCreatedEvent::class)]
+#[UsesClass(\OCA\OpenRegister\Db\Flow\TriggerLookup::class)]
+#[UsesClass(\OCA\OpenRegister\Service\RegisterScopedSchemaResolver::class)]
+#[UsesClass(\OCA\OpenRegister\Event\AbstractObjectEntityEvent::class)]
+#[UsesClass(\OCA\OpenRegister\Kernel\Contracts\RegisterSchemaRef::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Flow\FlowExecution::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Flow\FlowLocatorStores::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Flow\FlowRunQueueOptions::class)]
+#[UsesClass(\OCA\OpenRegister\Db\MagicMapper\StatisticsScope::class)]
+#[UsesClass(\OCA\OpenRegister\Kernel\Contracts\ListQuery::class)]
+#[UsesClass(\OCA\OpenRegister\Db\AfterCommitQueue::class)]
+#[UsesClass(\OCA\OpenRegister\Exception\RegisterNotFoundException::class)]
+#[UsesClass(\OCA\OpenRegister\AppInfo\ClassAliasMap::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Kernel\Contracts\Objects\QuietWrites::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Service\Flow\FlowSubjectLookup::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Service\Flow\FlowTriggerFilter::class)]
 class FlowTriggerIdSlugMatchTest extends TestCase {
 
 	/**

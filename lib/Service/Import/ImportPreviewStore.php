@@ -29,7 +29,7 @@ use Psr\Log\LoggerInterface;
 /**
  * Where a preview lives: the preview record, its per-row decisions, the source file it reads and the log.
  *
- * @spec openspec/changes/import-preview-and-conflict-policy/specs/data-import-export/spec.md
+ * @spec openspec/specs/data-import-export/spec.md
  */
 final readonly class ImportPreviewStore {
 

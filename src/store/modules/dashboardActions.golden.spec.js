@@ -1,4 +1,4 @@
-/**
+/*!
  * Golden record of the dashboard store: its initial state, reset, and every
  * request action for each kind of answer: the requests sent, the flags set
  * while it runs, what it logs, returns or throws and the state it leaves.
@@ -7,6 +7,7 @@
  * @license EUPL-1.2
  * @copyright 2026 Conduction B.V.
  */
+
 import axios from '@nextcloud/axios'
 import { createPinia, setActivePinia } from 'pinia'
 import { useDashboardStore } from './dashboard.js'

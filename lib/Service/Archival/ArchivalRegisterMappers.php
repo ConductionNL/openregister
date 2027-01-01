@@ -23,7 +23,7 @@ declare(strict_types=1);
 namespace OCA\OpenRegister\Service\Archival;
 
 use OCA\OpenRegister\Db\RegisterMapperInterface;
-use OCA\OpenRegister\Db\SchemaCatalogInterface;
+use OCA\OpenRegister\Kernel\Contracts\Core\RegisterSchemaCatalogInterface;
 use OCA\OpenRegister\Db\SchemaMapperInterface;
 use OCA\OpenRegister\Kernel\Contracts\Core\ObjectReaderInterface;
 use OCA\OpenRegister\Kernel\Contracts\Core\ObjectWriterInterface;
@@ -51,12 +51,12 @@ final class ArchivalRegisterMappers {
 	/**
 	 * Read the register and schema mappers off the schema catalog; keep the object reader and writer.
 	 *
-	 * @param SchemaCatalogInterface $catalog      The register and schema mappers.
+	 * @param RegisterSchemaCatalogInterface $catalog      The register and schema mappers.
 	 * @param ObjectReaderInterface  $objectReader Object reads.
 	 * @param ObjectWriterInterface  $objectWriter Object writes.
 	 */
 	public function __construct(
-		SchemaCatalogInterface $catalog,
+		RegisterSchemaCatalogInterface $catalog,
 		public readonly ObjectReaderInterface $objectReader,
 		public readonly ObjectWriterInterface $objectWriter,
 	) {

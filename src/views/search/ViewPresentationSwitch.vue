@@ -117,7 +117,7 @@ export default {
 		/**
 		 * Open the picker on the presentation shown now.
 		 *
-		 * @spec openspec/changes/archive/2026-12-05-saved-view-presentation-picker/tasks.md#2.3
+		 * @spec openspec/specs/saved-search-views/spec.md
 		 * @return {void}
 		 */
 		openDialog() {
@@ -130,7 +130,7 @@ export default {
 		 * Keep the picker's choice and clear an earlier refusal.
 		 *
 		 * @param {object} presentation The chosen presentation
-		 * @spec openspec/changes/archive/2026-12-05-saved-view-presentation-picker/tasks.md#2.3
+		 * @spec openspec/specs/saved-search-views/spec.md
 		 * @return {void}
 		 */
 		onDraft(presentation) {
@@ -142,7 +142,7 @@ export default {
 		 * Save the switch for an editor, or show it for this page only for a
 		 * reader. A refusal stays in the dialog under the field it names.
 		 *
-		 * @spec openspec/changes/archive/2026-12-05-saved-view-presentation-picker/tasks.md#2.3
+		 * @spec openspec/specs/saved-search-views/spec.md
 		 * @return {Promise<void>}
 		 */
 		async apply() {
@@ -162,7 +162,7 @@ export default {
 		 * What {@link switchPresentation} needs: the view, the drafted presentation,
 		 * the current user and how to save the view.
 		 *
-		 * @spec openspec/changes/archive/2026-12-05-saved-view-presentation-picker/tasks.md#2.3
+		 * @spec openspec/specs/saved-search-views/spec.md
 		 * @return {object} The request.
 		 */
 		switchRequest() {
@@ -177,7 +177,7 @@ export default {
 		/**
 		 * Ask for a name for the new view.
 		 *
-		 * @spec openspec/changes/archive/2026-12-05-saved-view-presentation-picker/tasks.md#2.3
+		 * @spec openspec/specs/saved-search-views/spec.md
 		 * @return {void}
 		 */
 		openSaveAsNew() {
@@ -189,7 +189,7 @@ export default {
 		 * Save the open search with the session presentation as a new private
 		 * view, and open it.
 		 *
-		 * @spec openspec/changes/archive/2026-12-05-saved-view-presentation-picker/tasks.md#2.3
+		 * @spec openspec/specs/saved-search-views/spec.md
 		 * @return {Promise<void>}
 		 */
 		/**

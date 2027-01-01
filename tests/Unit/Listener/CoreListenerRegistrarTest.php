@@ -49,12 +49,14 @@ use OCP\AppFramework\Bootstrap\IRegistrationContext;
 use OCP\Share\Events\BeforeShareCreatedEvent;
 use OCP\User\Events\PostLoginEvent;
 use OCP\User\Events\UserLoggedInEvent;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 
-/**
- * @covers \OCA\OpenRegister\Listener\CoreListenerRegistrar
- */
+#[CoversClass(\OCA\OpenRegister\Listener\CoreListenerRegistrar::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\AppInfo\ClassAliasMap::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Kernel\Compat\DirectServiceAliases::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Listener\CoreListenerSlots::class)]
 final class CoreListenerRegistrarTest extends TestCase {
 
 	/**
@@ -84,7 +86,6 @@ final class CoreListenerRegistrarTest extends TestCase {
 			'personalTokenGrantRevoked' => ['personalTokenGrantRevoked', [[\OCP\Authentication\Events\TokenInvalidatedEvent::class, \OCA\OpenRegister\Listener\PersonalTokenGrantRevokedListener::class]]],
 			'slotOccupants' => ['slotOccupants', [[\OCA\OpenRegister\Event\PersonLinkedEvent::class, \OCA\OpenRegister\Listener\SlotOccupantAuditListener::class], [\OCA\OpenRegister\Event\PersonLinkUpdatedEvent::class, \OCA\OpenRegister\Listener\SlotOccupantAuditListener::class], [\OCA\OpenRegister\Event\PersonUnlinkedEvent::class, \OCA\OpenRegister\Listener\SlotOccupantAuditListener::class]]],
 			'searchIndex' => ['searchIndex', [[ObjectCreatedEvent::class, \OCA\OpenRegister\Listener\SearchIndexListener::class], [ObjectUpdatedEvent::class, \OCA\OpenRegister\Listener\SearchIndexListener::class], [ObjectDeletedEvent::class, \OCA\OpenRegister\Listener\SearchIndexListener::class]]],
-			'teamResources' => ['teamResources', [[SchemaDeclarationChecksInterface::class, TeamResourcesDeclarationCheckListener::class]]],
 		];
 	}//end slots()
 
@@ -99,7 +100,7 @@ final class CoreListenerRegistrarTest extends TestCase {
 	#[DataProvider('slots')]
 	public function testTheSlotRegistersItsLines(string $slot, array $expected): void {
 		$context = new RecordingRegistrationContext();
-		CoreListenerRegistrar::$slot($context);
+		CoreListenerRegistrar::slot(context: $context, slot: $slot);
 
 		$this->assertSame($expected, $this->pairs(context: $context));
 	}//end testTheSlotRegistersItsLines()
@@ -134,6 +135,16 @@ final class CoreListenerRegistrarTest extends TestCase {
 			$this->pairs(context: $context)
 		);
 	}//end testTheDraftSlotsRegisterOnTheNamedEvent()
+
+	/**
+	 * A slot that is not declared is refused, so a misspelt slot name cannot silently drop listeners.
+	 *
+	 * @return void
+	 */
+	public function testAnUndeclaredSlotIsRefused(): void {
+		$this->expectException(\InvalidArgumentException::class);
+		CoreListenerRegistrar::slot(context: new RecordingRegistrationContext(), slot: 'noSuchSlot');
+	}//end testAnUndeclaredSlotIsRefused()
 
 	/**
 	 * The team-resources slot also registers the provider that lists a team's objects.

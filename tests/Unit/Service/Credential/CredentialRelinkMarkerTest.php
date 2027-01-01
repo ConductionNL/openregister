@@ -28,12 +28,15 @@ use OCA\OpenRegister\Service\Credential\CredentialRelinkMarker;
 use OCA\OpenRegister\Service\Credential\CredentialRelinkNotifier;
 use OCA\OpenRegister\Service\Credential\OAuth2RefreshTarget;
 use OCA\OpenRegister\Service\Credential\TokenSetAddress;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 
-/**
- * @covers \OCA\OpenRegister\Service\Credential\CredentialRelinkMarker
- */
+#[CoversClass(\OCA\OpenRegister\Service\Credential\CredentialRelinkMarker::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Db\ObjectEntity::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Service\Credential\CredentialMetadataMirror::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Service\Credential\OAuth2RefreshTarget::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Service\Credential\TokenSetAddress::class)]
 final class CredentialRelinkMarkerTest extends TestCase {
 
 	public function testTheStatusAndReasonAreWrittenAndTheOwnerIsToldOnce(): void {

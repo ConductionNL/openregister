@@ -24,7 +24,6 @@ use OCA\OpenRegister\Kernel\Contracts\Core\CallerNotice;
 use OCA\OpenRegister\Service\Flow\Nodes\ObjectWriteItem;
 use OCA\OpenRegister\Service\Flow\Nodes\ObjectWriteOwnerPort;
 use PHPUnit\Framework\TestCase;
-use ReflectionClass;
 
 /**
  * Tests for ObjectWriteOwnerPort::handoff(): which kind of handoff an owner option becomes.
@@ -40,9 +39,9 @@ final class ObjectWriteOwnerPortTest extends TestCase {
 	 * @return ObjectWriteItem
 	 */
 	private function item(string $owner, bool $fromRunIdentity): ObjectWriteItem {
-		$item = (new ReflectionClass(objectOrClass: ObjectWriteItem::class))->newInstanceWithoutConstructor();
-		$item->owner = $owner;
-		$item->ownerFromRunIdentity = $fromRunIdentity;
+		$item = new ObjectWriteItem(item: [], index: 0);
+		$item->ownership->uid = $owner;
+		$item->ownership->fromRunIdentity = $fromRunIdentity;
 		return $item;
 	}//end item()
 

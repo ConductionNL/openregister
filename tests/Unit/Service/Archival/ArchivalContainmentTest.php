@@ -12,16 +12,17 @@ declare(strict_types=1);
 namespace OCA\OpenRegister\Tests\Unit\Service\Archival;
 
 use OCA\OpenRegister\Service\Archival\ArchivalContainment;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 
 /**
  * The parts a schema's declared containment relation holds, read off one row.
  *
- * @covers \OCA\OpenRegister\Service\Archival\ArchivalContainment
- *
- * @spec openspec/changes/archive/2026-11-30-archival-conformance/tasks.md#task-1.3
- * @uses \OCA\OpenRegister\AppInfo\ClassAliasMap
+ * @spec openspec/specs/edepot-transfer/spec.md
  */
+#[CoversClass(\OCA\OpenRegister\Service\Archival\ArchivalContainment::class)]
+#[UsesClass(\OCA\OpenRegister\AppInfo\ClassAliasMap::class)]
 class ArchivalContainmentTest extends TestCase {
 
 	/**

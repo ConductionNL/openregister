@@ -1,4 +1,4 @@
-/**
+/*!
  * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
  * SPDX-License-Identifier: EUPL-1.2
  *
@@ -8,6 +8,7 @@
  *
  * @spec openspec/specs/mail-sidebar/spec.md
  */
+
 import { translatePlural as n, translate as t } from '@nextcloud/l10n'
 import { onBeforeUnmount, onMounted, watch } from 'vue'
 import { objectIdentifier } from '../objectRow.js'

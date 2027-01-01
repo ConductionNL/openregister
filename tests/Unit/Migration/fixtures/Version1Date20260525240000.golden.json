@@ -1,0 +1,346 @@
+{
+    "create": [
+        [
+            "openregister_openproject_links",
+            "createTable"
+        ],
+        [
+            "openregister_openproject_links",
+            "addColumn",
+            "id",
+            "bigint",
+            {
+                "autoincrement": true,
+                "notnull": true,
+                "unsigned": true
+            }
+        ],
+        [
+            "openregister_openproject_links",
+            "addColumn",
+            "object_uuid",
+            "string",
+            {
+                "notnull": true,
+                "length": 36
+            }
+        ],
+        [
+            "openregister_openproject_links",
+            "addColumn",
+            "register_id",
+            "bigint",
+            {
+                "notnull": true,
+                "unsigned": true
+            }
+        ],
+        [
+            "openregister_openproject_links",
+            "addColumn",
+            "schema_id",
+            "bigint",
+            {
+                "notnull": false,
+                "unsigned": true,
+                "default": null
+            }
+        ],
+        [
+            "openregister_openproject_links",
+            "addColumn",
+            "work_package_id",
+            "integer",
+            {
+                "notnull": true
+            }
+        ],
+        [
+            "openregister_openproject_links",
+            "addColumn",
+            "subject",
+            "string",
+            {
+                "notnull": true,
+                "length": 512
+            }
+        ],
+        [
+            "openregister_openproject_links",
+            "addColumn",
+            "type",
+            "string",
+            {
+                "notnull": false,
+                "length": 64,
+                "default": null
+            }
+        ],
+        [
+            "openregister_openproject_links",
+            "addColumn",
+            "status",
+            "string",
+            {
+                "notnull": false,
+                "length": 64,
+                "default": null
+            }
+        ],
+        [
+            "openregister_openproject_links",
+            "addColumn",
+            "priority",
+            "string",
+            {
+                "notnull": false,
+                "length": 64,
+                "default": null
+            }
+        ],
+        [
+            "openregister_openproject_links",
+            "addColumn",
+            "assignee",
+            "string",
+            {
+                "notnull": false,
+                "length": 255,
+                "default": null
+            }
+        ],
+        [
+            "openregister_openproject_links",
+            "addColumn",
+            "project",
+            "string",
+            {
+                "notnull": false,
+                "length": 255,
+                "default": null
+            }
+        ],
+        [
+            "openregister_openproject_links",
+            "addColumn",
+            "url",
+            "string",
+            {
+                "notnull": false,
+                "length": 512,
+                "default": null
+            }
+        ],
+        [
+            "openregister_openproject_links",
+            "addColumn",
+            "cached_at",
+            "datetime",
+            {
+                "notnull": false,
+                "default": null
+            }
+        ],
+        [
+            "openregister_openproject_links",
+            "addColumn",
+            "linked_by",
+            "string",
+            {
+                "notnull": true,
+                "length": 64
+            }
+        ],
+        [
+            "openregister_openproject_links",
+            "addColumn",
+            "linked_at",
+            "datetime",
+            {
+                "notnull": true
+            }
+        ],
+        [
+            "openregister_openproject_links",
+            "setPrimaryKey",
+            [
+                "id"
+            ]
+        ],
+        [
+            "openregister_openproject_links",
+            "addUniqueIndex",
+            [
+                "object_uuid",
+                "work_package_id"
+            ],
+            "idx_op_object_wp"
+        ],
+        [
+            "openregister_openproject_links",
+            "addIndex",
+            [
+                "object_uuid"
+            ],
+            "idx_op_object"
+        ],
+        [
+            "openregister_openproject_links",
+            "addIndex",
+            [
+                "register_id"
+            ],
+            "idx_op_register"
+        ],
+        [
+            "openregister_openproject_links",
+            "addIndex",
+            [
+                "schema_id"
+            ],
+            "idx_op_schema"
+        ],
+        [
+            "output",
+            "info",
+            "Created openregister_openproject_links table (Tier-2 schema)"
+        ]
+    ],
+    "extend": [
+        [
+            "openregister_openproject_links",
+            "addColumn",
+            "schema_id",
+            "bigint",
+            {
+                "notnull": false,
+                "unsigned": true,
+                "default": null
+            }
+        ],
+        [
+            "openregister_openproject_links",
+            "addIndex",
+            [
+                "schema_id"
+            ],
+            "idx_op_schema"
+        ],
+        [
+            "output",
+            "info",
+            "Added schema_id column to openregister_openproject_links"
+        ],
+        [
+            "openregister_openproject_links",
+            "addColumn",
+            "type",
+            "string",
+            {
+                "notnull": false,
+                "length": 64,
+                "default": null
+            }
+        ],
+        [
+            "output",
+            "info",
+            "Added type column to openregister_openproject_links"
+        ],
+        [
+            "openregister_openproject_links",
+            "addColumn",
+            "status",
+            "string",
+            {
+                "notnull": false,
+                "length": 64,
+                "default": null
+            }
+        ],
+        [
+            "output",
+            "info",
+            "Added status column to openregister_openproject_links"
+        ],
+        [
+            "openregister_openproject_links",
+            "addColumn",
+            "priority",
+            "string",
+            {
+                "notnull": false,
+                "length": 64,
+                "default": null
+            }
+        ],
+        [
+            "output",
+            "info",
+            "Added priority column to openregister_openproject_links"
+        ],
+        [
+            "openregister_openproject_links",
+            "addColumn",
+            "assignee",
+            "string",
+            {
+                "notnull": false,
+                "length": 255,
+                "default": null
+            }
+        ],
+        [
+            "output",
+            "info",
+            "Added assignee column to openregister_openproject_links"
+        ],
+        [
+            "openregister_openproject_links",
+            "addColumn",
+            "project",
+            "string",
+            {
+                "notnull": false,
+                "length": 255,
+                "default": null
+            }
+        ],
+        [
+            "output",
+            "info",
+            "Added project column to openregister_openproject_links"
+        ],
+        [
+            "openregister_openproject_links",
+            "addColumn",
+            "url",
+            "string",
+            {
+                "notnull": false,
+                "length": 512,
+                "default": null
+            }
+        ],
+        [
+            "output",
+            "info",
+            "Added url column to openregister_openproject_links"
+        ],
+        [
+            "openregister_openproject_links",
+            "addColumn",
+            "cached_at",
+            "datetime",
+            {
+                "notnull": false,
+                "default": null
+            }
+        ],
+        [
+            "output",
+            "info",
+            "Added cached_at column to openregister_openproject_links"
+        ]
+    ]
+}

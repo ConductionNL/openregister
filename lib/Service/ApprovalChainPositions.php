@@ -43,9 +43,9 @@ class ApprovalChainPositions {
 	{
 		$positions = [];
 		foreach ($approvers as $tier) {
-			$position = $this->position(tier: $tier, order: (count($positions) + 1), schemaId: $schemaId);
+			$position = $this->position(tier: $tier, schemaId: $schemaId);
 			if ($position !== null) {
-				$positions[] = $position;
+				$positions[] = ['order' => (count($positions) + 1)] + $position;
 			}
 		}
 
@@ -53,15 +53,16 @@ class ApprovalChainPositions {
 	}//end compile()
 
 	/**
-	 * One position from a declared approver tier.
+	 * One position from a declared approver tier, without its place in the chain.
+	 *
+	 * The caller numbers the positions it keeps, so the order is set there.
 	 *
 	 * @param mixed $tier     The declared tier.
-	 * @param int   $order    The position's place in the chain.
 	 * @param int   $schemaId The owning schema id, the subject of a position's form.
 	 *
 	 * @return array<string, mixed>|null The position, or null when the tier is not an array or names no role.
 	 */
-	private function position(mixed $tier, int $order, int $schemaId): ?array
+	private function position(mixed $tier, int $schemaId): ?array
 	{
 		if (is_array($tier) === false) {
 			return null;
@@ -72,19 +73,29 @@ class ApprovalChainPositions {
 			return null;
 		}
 
-		$position = [
-			'order' => $order,
-			'role' => $role,
-		];
+		$position = $this->withCarriedFields(position: ['role' => $role], tier: $tier);
 
-		$position = $this->withCarriedFields(position: $position, tier: $tier);
-		$form     = ApprovalPositionForm::record(declared: ($tier['form'] ?? null), schemaId: $schemaId);
+		return $this->withForm(position: $position, tier: $tier, schemaId: $schemaId);
+	}//end position()
+
+	/**
+	 * Add the tier's declared form to its position, when it records one.
+	 *
+	 * @param array<string, mixed> $position The position.
+	 * @param array<string, mixed> $tier     The declared tier.
+	 * @param int                  $schemaId The owning schema id, the subject of the form.
+	 *
+	 * @return array<string, mixed> The position.
+	 */
+	private function withForm(array $position, array $tier, int $schemaId): array
+	{
+		$form = ApprovalPositionForm::record(declared: ($tier['form'] ?? null), schemaId: $schemaId);
 		if ($form !== null) {
 			$position['form'] = $form;
 		}
 
 		return $position;
-	}//end position()
+	}//end withForm()
 
 	/**
 	 * Carry the tier's threshold and status fields onto its position, when declared.

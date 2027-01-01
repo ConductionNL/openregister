@@ -116,7 +116,7 @@ class SurveyInvitations {
 		$within = SurveyPlace::inRegister(register: $request->register);
 		$table = $this->invitationTable(within: $within, surveyUuid: $request->survey);
 
-		$reason = $this->fatigueRefusal(within: $within, respondent: $data['respondent'], now: $now);
+		$reason = $this->fatigueRefusal(respondent: new SurveyRespondent(within: $within, address: $data['respondent']), now: $now);
 		if ($reason !== null) {
 			return $this->writeBlocked(draft: new InvitationDraft(table: $table, data: $data), reason: $reason);
 		}
@@ -244,29 +244,27 @@ class SurveyInvitations {
 	}//end fatigueLimit()
 
 	/**
-	 * How many invitations the respondent was sent in the period before a moment, whichever survey sent them.
+	 * How many invitations the respondent was sent since a moment, whichever survey sent them.
 	 *
 	 * A blocked invitation was never sent, so it does not count: counting it would
 	 * keep a respondent blocked by the record of having been blocked.
 	 *
-	 * @param ObjectEntity      $within     An object in the survey register.
-	 * @param string            $respondent The respondent's address.
-	 * @param int               $periodDays The period, in days.
-	 * @param DateTimeImmutable $now        The moment the period ends.
+	 * @param SurveyRespondent  $respondent The respondent's address and the survey register.
+	 * @param DateTimeImmutable $since      The start of the period; an invitation created at this moment counts.
 	 *
 	 * @return int The count.
 	 *
 	 * @spec openspec/specs/survey-object/spec.md#requirement-req-surv-004-an-invitation-is-fired-by-a-rule-with-a-delay-and-a-fatigue-limit
 	 */
-	public function recentInvitations(ObjectEntity $within, string $respondent, int $periodDays, DateTimeImmutable $now): int {
-		$since = $now->sub(new DateInterval('P'.max(1, $periodDays).'D'))->getTimestamp();
+	public function recentInvitations(SurveyRespondent $respondent, DateTimeImmutable $since): int {
+		$start = $since->getTimestamp();
 		$count = 0;
-		foreach ($this->records->invitationsTo(within: $within, respondent: $respondent) as $invitation) {
+		foreach ($this->records->invitationsTo(within: $respondent->within, respondent: $respondent->address) as $invitation) {
 			$state = (string)(((array)$invitation->getObject())['state'] ?? SurveyRules::SENT);
 			$created = $invitation->getCreated();
 			// An invitation with no creation time cannot be shown to be outside
 			// the period, so it counts: a limit that leaks is no limit.
-			if ($state !== SurveyRules::BLOCKED && ($created === null || $created->getTimestamp() >= $since)) {
+			if ($state !== SurveyRules::BLOCKED && ($created === null || $created->getTimestamp() >= $start)) {
 				$count++;
 			}
 		}
@@ -277,13 +275,12 @@ class SurveyInvitations {
 	/**
 	 * The fatigue refusal for this respondent now, or null when the limit allows another invitation.
 	 *
-	 * @param ObjectEntity      $within     An object in the survey register.
-	 * @param string            $respondent The respondent's address.
+	 * @param SurveyRespondent  $respondent The respondent's address and the survey register.
 	 * @param DateTimeImmutable $now        The moment of sending.
 	 *
 	 * @return string|null The reason, or null.
 	 */
-	private function fatigueRefusal(ObjectEntity $within, string $respondent, DateTimeImmutable $now): ?string {
+	private function fatigueRefusal(SurveyRespondent $respondent, DateTimeImmutable $now): ?string {
 		$limit = $this->fatigueLimit();
 		if ($limit->maximum === 0) {
 			return null;
@@ -291,10 +288,8 @@ class SurveyInvitations {
 
 		return $this->fatigue->rules->refuseForFatigue(
 			recentInvitations: $this->recentInvitations(
-				within: $within,
 				respondent: $respondent,
-				periodDays: $limit->periodDays,
-				now: $now
+				since: $now->sub(new DateInterval('P'.max(1, $limit->periodDays).'D'))
 			),
 			limit: $limit
 		);
@@ -349,22 +344,35 @@ class SurveyInvitations {
 	 * @return array<string, mixed> The written invitation, with its id.
 	 */
 	private function write(InvitationDraft $draft, ?string $uuid): array {
-		$table = $draft->table;
 		$saved = $this->outlets->objects->saveObject(
 			object: $draft->data,
-			options: new ObjectSaveOptions(
-				target: new ObjectFindTarget(
-					register: (string)$table->register->getId(),
-					schema: (string)$table->schema->getId()
-				),
-				uuid: $uuid
-			),
+			options: self::saveOptions(draft: $draft, uuid: $uuid),
 			_rbac: false,
 			_multitenancy: false
 		);
 
 		return array_merge((array)$saved->getObject(), ['id' => (string)$saved->getUuid()]);
 	}//end write()
+
+	/**
+	 * The save options for an invitation: its table's register and schema, and the uuid.
+	 *
+	 * @param InvitationDraft $draft The invitation table and the invitation.
+	 * @param string|null     $uuid  The uuid to write it under, or null for a new one.
+	 *
+	 * @return ObjectSaveOptions The options.
+	 */
+	private static function saveOptions(InvitationDraft $draft, ?string $uuid): ObjectSaveOptions {
+		$table = $draft->table;
+
+		return new ObjectSaveOptions(
+			target: new ObjectFindTarget(
+				register: (string)$table->register->getId(),
+				schema: (string)$table->schema->getId()
+			),
+			uuid: $uuid
+		);
+	}//end saveOptions()
 
 	/**
 	 * The expiry as a moment after now.

@@ -22,10 +22,7 @@ declare(strict_types=1);
 
 namespace OCA\OpenRegister\Service\Query;
 
-use OCA\OpenRegister\Exception\ExplicitRevealQueryException;
-use OCA\OpenRegister\Service\Rbac\ExplicitReveal;
-use OCA\OpenRegister\Service\Rbac\ExplicitRevealRules;
-use InvalidArgumentException;
+use OCA\OpenRegister\Service\SchemaProperty;
 use OCA\OpenRegister\Db\MagicMapper\AliasedRows;
 use OCA\OpenRegister\Db\MagicMapper\OrganisationScopeResolverInterface;
 use OCA\OpenRegister\Db\MagicMapper\RelatedRowRbacInterface;
@@ -51,6 +48,13 @@ class RelatedRowAccess {
 	private readonly PropertyReadGuard $guard;
 
 	/**
+	 * Refuses a related-row filter field the caller may not match on.
+	 *
+	 * @var RelatedRowFieldCheck
+	 */
+	private readonly RelatedRowFieldCheck $fields;
+
+	/**
 	 * Constructor.
 	 *
 	 * @param RelatedRowRbacInterface $rbac   Builds the related schema's row predicate.
@@ -59,6 +63,7 @@ class RelatedRowAccess {
 	 */
 	public function __construct(private readonly RelatedRowRbacInterface $rbac, LoggerInterface $logger, ?PropertyReadGuard $guard = null) {
 		$this->guard = ($guard ?? new PropertyReadGuard(container: null, logger: $logger));
+		$this->fields = new RelatedRowFieldCheck(guard: $this->guard);
 	}//end __construct()
 
 	/**
@@ -87,7 +92,7 @@ class RelatedRowAccess {
 	 * @spec openspec/specs/row-field-level-security/spec.md#requirement-a-property-read-rule-holds-on-every-route-that-returns-its-value
 	 */
 	public function mayFilterOnValue(Schema $schema, string $property, array $query): bool {
-		return $this->guard->mayFilterOnValue(schema: $schema, property: $property, value: ($query[$property] ?? null));
+		return $this->guard->mayFilterOnValue(property: new SchemaProperty(schema: $schema, name: $property), value: ($query[$property] ?? null));
 	}//end mayFilterOnValue()
 
 	/**
@@ -243,61 +248,12 @@ class RelatedRowAccess {
 	 *
 	 * @return void
 	 *
-	 * @throws InvalidArgumentException When a named field is not a property of the schema, or is withheld from the caller.
+	 * @throws \InvalidArgumentException When a named field is not a property of the schema, or is withheld from the caller.
 	 *
 	 * @spec openspec/specs/row-field-level-security/spec.md#requirement-a-property-read-rule-holds-on-every-route-that-returns-its-value
 	 *
-	 * @SuppressWarnings(PHPMD.StaticAccess) ExplicitReveal's rules are pure functions.
 	 */
 	public function assertReadable(RelatedRowFilter $filter, Schema $schema): void {
-		$properties = $schema->getProperties();
-		$explicit = ExplicitRevealRules::explicitProperties(schema: $schema);
-		foreach (self::fieldsRead(filter: $filter) as $field) {
-			self::assertNotRevealOnly(field: $field, explicit: $explicit);
-			if (array_key_exists($field, $properties) === false
-				|| $this->guard->mayRead(schema: $schema, property: $field) === false
-			) {
-				throw new InvalidArgumentException(
-					sprintf('\'%s\' is not a property of schema \'%s\' that a related-row filter can match on.', $field, $filter->schema)
-				);
-			}
-		}
+		$this->fields->assertReadable(filter: $filter, schema: $schema);
 	}//end assertReadable()
-
-	/**
-	 * The related schema's properties the filter's SQL reads: each condition field, then the `_related` foreign key.
-	 *
-	 * @param RelatedRowFilter $filter The parsed block.
-	 *
-	 * @return array<int, string> The property names, in that order.
-	 */
-	private static function fieldsRead(RelatedRowFilter $filter): array {
-		$fields = array_column($filter->conditions, 'field');
-		if ($filter->direction !== RelatedRowFilter::DIRECTION_FORWARD) {
-			$fields[] = $filter->foreignKey;
-		}
-
-		return array_map('strval', $fields);
-	}//end fieldsRead()
-
-	/**
-	 * Refuse a field whose value is shown only through the logged reveal.
-	 *
-	 * A value shown only through the logged reveal cannot be matched on
-	 * through a related row either: that would read it without the reveal.
-	 *
-	 * @param string             $field    The property the filter reads.
-	 * @param array<int, string> $explicit The schema's reveal-only properties.
-	 *
-	 * @return void
-	 *
-	 * @throws ExplicitRevealQueryException When the field is reveal-only.
-	 */
-	private static function assertNotRevealOnly(string $field, array $explicit): void {
-		if (in_array($field, $explicit, true) === true) {
-			throw new ExplicitRevealQueryException(
-				message: sprintf('\'%s\' is shown only on request, so a related-row filter cannot match on it.', $field)
-			);
-		}
-	}//end assertNotRevealOnly()
 }//end class

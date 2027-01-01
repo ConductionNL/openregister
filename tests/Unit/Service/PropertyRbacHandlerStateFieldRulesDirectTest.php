@@ -32,22 +32,23 @@ use OCA\OpenRegister\Service\PropertyRbacHandler;
 use OCA\OpenRegister\Service\PropertyRbacRules;
 use OCP\IGroupManager;
 use OCP\IUserSession;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\NullLogger;
 
 /**
  * The rules a form is shown are the resolver's reading of this schema and this object, unchanged.
- *
- * @covers \OCA\OpenRegister\Service\PropertyRbacHandler
- * @uses   \OCA\OpenRegister\Service\PropertyRbacCaller
- * @uses   \OCA\OpenRegister\Service\PropertyRbacRules
- * @uses   \OCA\OpenRegister\Service\PropertyWriteOnlyRules
- * @uses   \OCA\OpenRegister\Service\PropertyRevealRecorder
- * @uses   \OCA\OpenRegister\Service\Lifecycle\StateFieldLists
- * @uses   \OCA\OpenRegister\Service\Lifecycle\StateFieldRules
- * @uses \OCA\OpenRegister\Db\Schema
- * @uses \OCA\OpenRegister\Service\Rbac\WriteOnlyPathWalker
  */
+#[CoversClass(\OCA\OpenRegister\Service\PropertyRbacHandler::class)]
+#[UsesClass(\OCA\OpenRegister\Service\PropertyRbacCaller::class)]
+#[UsesClass(\OCA\OpenRegister\Service\PropertyRbacRules::class)]
+#[UsesClass(\OCA\OpenRegister\Service\PropertyWriteOnlyRules::class)]
+#[UsesClass(\OCA\OpenRegister\Service\PropertyRevealRecorder::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Lifecycle\StateFieldLists::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Lifecycle\StateFieldRules::class)]
+#[UsesClass(\OCA\OpenRegister\Db\Schema::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Rbac\WriteOnlyPathWalker::class)]
 final class PropertyRbacHandlerStateFieldRulesDirectTest extends TestCase {
 
 	/**

@@ -175,7 +175,7 @@ class EmailSender implements EmailSenderInterface {
 			return self::OUTCOME_FAILED;
 		}
 
-		$this->linkSent(content: $content, messageId: $messageId, recipient: (string) reset($to));
+		$this->linkSent(content: $content, sent: ['messageId' => $messageId, 'recipient' => (string) reset($to)]);
 
 		return self::OUTCOME_DISPATCHED;
 	}//end sendToUser()
@@ -223,7 +223,7 @@ class EmailSender implements EmailSenderInterface {
 			return self::OUTCOME_FAILED;
 		}
 
-		$this->linkSent(content: $content, messageId: $messageId, recipient: (string) reset($to));
+		$this->linkSent(content: $content, sent: ['messageId' => $messageId, 'recipient' => (string) reset($to)]);
 
 		return self::OUTCOME_DISPATCHED;
 	}//end sendToParty()
@@ -234,21 +234,20 @@ class EmailSender implements EmailSenderInterface {
 	 * The mail went out either way: a failed write is logged and the outcome
 	 * stays dispatched, and a reply to it reads as `unthreaded`.
 	 *
-	 * @param MailContent $content   What was sent.
-	 * @param string|null $messageId The minted `Message-ID`, or null when none was set.
-	 * @param string      $recipient The recipient's name or address.
+	 * @param MailContent                                         $content What was sent.
+	 * @param array{messageId: string|null, recipient: string} $sent    The minted `Message-ID` (null when none was set) and the recipient's name or address.
 	 *
 	 * @return void
 	 *
 	 * @spec openspec/specs/integration-email/spec.md
 	 */
-	private function linkSent(MailContent $content, string|null $messageId, string $recipient): void {
-		if ($content->object === null || $messageId === null || $this->outboundLinks === null) {
+	private function linkSent(MailContent $content, array $sent): void {
+		if ($content->object === null || $sent['messageId'] === null || $this->outboundLinks === null) {
 			return;
 		}
 
 		try {
-			$this->outboundLinks->record(object: $content->object, rfcMessageId: $messageId, subject: $content->subject, recipient: $recipient);
+			$this->outboundLinks->record(object: $content->object, rfcMessageId: $sent['messageId'], subject: $content->subject, recipient: $sent['recipient']);
 		} catch (Throwable $e) {
 			$this->logger->warning(
 				sprintf('[EmailSender] the sent mail was not linked to its object (%s)', $e->getMessage())
@@ -291,13 +290,12 @@ class EmailSender implements EmailSenderInterface {
 	 * @return bool False, logged, when the mail object refused the header.
 	 */
 	private function setMessageId(IMessage $message, string $id): bool {
-		try {
-			$headers = $message->getSymfonyEmail()->getHeaders();
-			if ($headers->has('Message-ID') === true) {
-				$headers->remove('Message-ID');
-			}
+		if (method_exists($message, 'getSymfonyEmail') === false) {
+			return false;
+		}
 
-			$headers->addIdHeader('Message-ID', $id);
+		try {
+			self::replaceIdHeader(headers: $message->getSymfonyEmail()->getHeaders(), id: $id);
 		} catch (Throwable $e) {
 			$this->logger->debug(sprintf('[EmailSender] could not set the Message-ID (%s)', $e->getMessage()));
 			return false;
@@ -305,6 +303,25 @@ class EmailSender implements EmailSenderInterface {
 
 		return true;
 	}//end setMessageId()
+
+	/**
+	 * Put the id in the `Message-ID` header, removing the one it had.
+	 *
+	 * Takes the headers rather than the message: `getSymfonyEmail()` is not on
+	 * OCP's IMessage, so it is only called where `method_exists` narrowed it.
+	 *
+	 * @param object $headers The Symfony mail object's header bag.
+	 * @param string $id      The id, without angle brackets.
+	 *
+	 * @return void
+	 */
+	private static function replaceIdHeader(object $headers, string $id): void {
+		if ($headers->has('Message-ID') === true) {
+			$headers->remove('Message-ID');
+		}
+
+		$headers->addIdHeader('Message-ID', $id);
+	}//end replaceIdHeader()
 
 	/**
 	 * Whether a mail is bound to an object, links can be recorded and the mailer exposes its mail object.

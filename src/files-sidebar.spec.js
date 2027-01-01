@@ -1,4 +1,4 @@
-/**
+/*!
  * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
  * SPDX-License-Identifier: EUPL-1.2
  *
@@ -6,6 +6,7 @@
  *
  * @spec exclude Unit test of the client-side Files sidebar entry point.
  */
+
 import { isReactive } from 'vue'
 
 jest.mock('@nextcloud/l10n', () => ({

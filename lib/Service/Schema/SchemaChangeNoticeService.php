@@ -15,7 +15,7 @@
  *
  * @link https://www.OpenRegister.app
  *
- * @spec openspec/changes/schema-breaking-change-notice/specs/schema-migration/spec.md
+ * @spec openspec/specs/schema-migration/spec.md
  */
 
 declare(strict_types=1);
@@ -27,6 +27,7 @@ use OCA\OpenRegister\BackgroundJob\SchemaChangeNoticeJob;
 use OCA\OpenRegister\Db\Schema;
 use OCA\OpenRegister\Db\SchemaChangelog;
 use OCA\OpenRegister\Kernel\Contracts\Core\RouteCallWindow;
+use OCP\Notification\INotification;
 use Psr\Log\LoggerInterface;
 use Throwable;
 use OCA\OpenRegister\Service\Object\PermissionAsk;
@@ -41,7 +42,7 @@ use OCA\OpenRegister\Service\Object\PermissionAsk;
  * the schema by its slug can be attributed to it; the register may be named
  * by slug or by id.
  *
- * @spec openspec/changes/schema-breaking-change-notice/specs/schema-migration/spec.md
+ * @spec openspec/specs/schema-migration/spec.md
  */
 class SchemaChangeNoticeService {
 
@@ -88,7 +89,7 @@ class SchemaChangeNoticeService {
 	 * @param SchemaNoticeDelivery $delivery The changelog, the job queue and the notification channel.
 	 * @param LoggerInterface      $logger   The log.
 	 *
-	 * @spec openspec/changes/schema-breaking-change-notice/specs/schema-migration/spec.md
+	 * @spec openspec/specs/schema-migration/spec.md
 	 */
 	public function __construct(
 		private readonly SchemaNoticeAudience $audience,
@@ -105,7 +106,7 @@ class SchemaChangeNoticeService {
 	 *
 	 * @return array{affectedCallers: array<string, mixed>, followers: int} The reach.
 	 *
-	 * @spec openspec/changes/schema-breaking-change-notice/specs/schema-migration/spec.md#requirement-the-breaking-change-gate-shows-who-will-be-affected
+	 * @spec openspec/specs/schema-migration/spec.md#requirement-the-breaking-change-gate-shows-who-will-be-affected
 	 */
 	public function reach(Schema $schema): array {
 		return [
@@ -121,7 +122,7 @@ class SchemaChangeNoticeService {
 	 *
 	 * @return array<string, mixed> The affected callers: whether they are recorded, and their count and top callers.
 	 *
-	 * @spec openspec/changes/schema-breaking-change-notice/specs/schema-migration/spec.md#requirement-the-breaking-change-gate-shows-who-will-be-affected
+	 * @spec openspec/specs/schema-migration/spec.md#requirement-the-breaking-change-gate-shows-who-will-be-affected
 	 */
 	private function affectedCallers(Schema $schema): array {
 		if ($this->audience->callers->isRecording() === false) {
@@ -147,7 +148,7 @@ class SchemaChangeNoticeService {
 	 *
 	 * @return array<int, array{principal: mixed, calls: mixed, lastSeen: mixed}> The top callers.
 	 *
-	 * @spec openspec/changes/schema-breaking-change-notice/specs/schema-migration/spec.md#requirement-the-breaking-change-gate-shows-who-will-be-affected
+	 * @spec openspec/specs/schema-migration/spec.md#requirement-the-breaking-change-gate-shows-who-will-be-affected
 	 */
 	private function topCallers(RouteCallWindow $window): array {
 		return array_map(
@@ -168,7 +169,7 @@ class SchemaChangeNoticeService {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/schema-breaking-change-notice/specs/schema-migration/spec.md#requirement-an-acknowledged-breaking-change-tells-the-people-who-build-on-the-schema
+	 * @spec openspec/specs/schema-migration/spec.md#requirement-an-acknowledged-breaking-change-tells-the-people-who-build-on-the-schema
 	 */
 	public function queue(SchemaChangelog $entry, ?string $note): void {
 		$this->delivery->jobs->add(SchemaChangeNoticeJob::class, ['changelogId' => (int)$entry->getId(), 'note' => $note]);
@@ -182,7 +183,7 @@ class SchemaChangeNoticeService {
 	 *
 	 * @return int How many were told.
 	 *
-	 * @spec openspec/changes/schema-breaking-change-notice/specs/schema-migration/spec.md#requirement-an-acknowledged-breaking-change-tells-the-people-who-build-on-the-schema
+	 * @spec openspec/specs/schema-migration/spec.md#requirement-an-acknowledged-breaking-change-tells-the-people-who-build-on-the-schema
 	 */
 	public function send(int $changelogId, ?string $note): int {
 		$entry = $this->delivery->changelog->find($changelogId);
@@ -209,7 +210,7 @@ class SchemaChangeNoticeService {
 	 *
 	 * @return array<int, string> The user ids.
 	 *
-	 * @spec openspec/changes/schema-breaking-change-notice/specs/schema-migration/spec.md#requirement-an-acknowledged-breaking-change-tells-the-people-who-build-on-the-schema
+	 * @spec openspec/specs/schema-migration/spec.md#requirement-an-acknowledged-breaking-change-tells-the-people-who-build-on-the-schema
 	 */
 	public function recipients(Schema $schema): array {
 		$candidates = $this->callerUids(schema: $schema);
@@ -271,7 +272,7 @@ class SchemaChangeNoticeService {
 	 *
 	 * @return array<int, string> The prefixes.
 	 *
-	 * @spec openspec/changes/schema-breaking-change-notice/specs/schema-migration/spec.md#requirement-the-breaking-change-gate-shows-who-will-be-affected
+	 * @spec openspec/specs/schema-migration/spec.md#requirement-the-breaking-change-gate-shows-who-will-be-affected
 	 * @spec openspec/changes/archive/2026-11-30-server-hands-out-versioned-paths/tasks.md
 	 */
 	public function routePrefixes(Schema $schema): array {
@@ -362,13 +363,7 @@ class SchemaChangeNoticeService {
 	 */
 	private function notify(string $uid, SchemaChangeNoticeMessage $message): bool {
 		try {
-			$notification = $this->delivery->notifications->createNotification();
-			$notification->setApp('openregister')
-				->setUser($uid)
-				->setDateTime(new DateTime())
-				->setObject('schema_changelog', $message->objectId())
-				->setSubject(self::SUBJECT, $message->parameters());
-			$this->delivery->notifications->notify($notification);
+			$this->delivery->notifications->notify($this->notificationFor(uid: $uid, message: $message));
 		} catch (Throwable $e) {
 			$this->logger->warning(
 				message: '[SchemaChangeNoticeService] A breaking-change notice could not be sent',
@@ -379,6 +374,25 @@ class SchemaChangeNoticeService {
 
 		return true;
 	}//end notify()
+
+	/**
+	 * The breaking-change notification for one recipient.
+	 *
+	 * @param string                    $uid     The recipient.
+	 * @param SchemaChangeNoticeMessage $message The schema, changelog entry and note.
+	 *
+	 * @return INotification The notification, ready to send.
+	 */
+	private function notificationFor(string $uid, SchemaChangeNoticeMessage $message): INotification {
+		$notification = $this->delivery->notifications->createNotification();
+		$notification->setApp('openregister')
+			->setUser($uid)
+			->setDateTime(new DateTime())
+			->setObject('schema_changelog', $message->objectId())
+			->setSubject(self::SUBJECT, $message->parameters());
+
+		return $notification;
+	}//end notificationFor()
 
 	/**
 	 * The start of the caller window.

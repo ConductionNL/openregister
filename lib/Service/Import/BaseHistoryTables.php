@@ -89,17 +89,30 @@ final class BaseHistoryTables {
 				continue;
 			}
 
-			$columns = array_values(
-				array_filter(
-					$table->columns,
-					static fn (BaseColumn $column): bool => $column->isLink() === false || isset($history[(string) $column->linkTable]) === false
-				)
-			);
-			$tables[] = new BaseTable(name: $table->name, columns: $columns, rows: $table->rows, views: $table->views);
+			$tables[] = self::withoutHistoryLinks(table: $table, history: $history);
 		}
 
 		return new BaseSet(name: $set->name, source: $set->source, tables: $tables);
 	}//end without()
+
+	/**
+	 * A table without the link columns that point at a history table.
+	 *
+	 * @param BaseTable                                            $table   The table.
+	 * @param array<string, array{parent: string, column: string}> $history What detect() found.
+	 *
+	 * @return BaseTable
+	 */
+	private static function withoutHistoryLinks(BaseTable $table, array $history): BaseTable {
+		$columns = array_values(
+			array_filter(
+				$table->columns,
+				static fn (BaseColumn $column): bool => $column->isLink() === false || isset($history[(string) $column->linkTable]) === false
+			)
+		);
+
+		return new BaseTable(name: $table->name, columns: $columns, rows: $table->rows, views: $table->views);
+	}//end withoutHistoryLinks()
 
 	/**
 	 * What step 2 shows for each history table: its parent and its row count.

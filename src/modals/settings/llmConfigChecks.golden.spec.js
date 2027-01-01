@@ -1,4 +1,4 @@
-/**
+/*!
  * Golden record of when the LLM connection tests can run, which Ollama answers
  * replace the fixed model list, and what a refused clear shows.
  *
@@ -6,6 +6,7 @@
  * @license EUPL-1.2
  * @copyright 2026 Conduction B.V.
  */
+
 import axios from '@nextcloud/axios'
 import { showError } from '@nextcloud/dialogs'
 import LLMConfigModal from './LLMConfigModal.vue'

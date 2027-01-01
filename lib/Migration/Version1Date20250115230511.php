@@ -32,13 +32,6 @@ use OCP\Migration\SimpleMigrationStep;
 class Version1Date20250115230511 extends SimpleMigrationStep {
 
 	/**
-	 * The options of a Nextcloud folder path column.
-	 *
-	 * @var array<string, mixed>
-	 */
-	private const FOLDER_OPTIONS = ['notnull' => false, 'length' => 4000, 'default' => ''];
-
-	/**
 	 * The JSON file beside this migration that holds the object and register columns it adds.
 	 */
 	private const DATA_FILE = __DIR__ . '/object-register-columns.json';

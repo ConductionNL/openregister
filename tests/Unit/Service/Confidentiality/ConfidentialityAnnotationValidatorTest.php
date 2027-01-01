@@ -10,14 +10,15 @@ declare(strict_types=1);
 namespace OCA\OpenRegister\Tests\Unit\Service\Confidentiality;
 
 use OCA\OpenRegister\Service\Confidentiality\ConfidentialityAnnotationValidator;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 
 /**
  * A confidentiality block is checked against the schema's own properties.
- *
- * @covers \OCA\OpenRegister\Service\Confidentiality\ConfidentialityAnnotationValidator
- * @uses \OCA\OpenRegister\AppInfo\ClassAliasMap
  */
+#[CoversClass(\OCA\OpenRegister\Service\Confidentiality\ConfidentialityAnnotationValidator::class)]
+#[UsesClass(\OCA\OpenRegister\AppInfo\ClassAliasMap::class)]
 final class ConfidentialityAnnotationValidatorTest extends TestCase {
 
 	private const PROPERTIES = [

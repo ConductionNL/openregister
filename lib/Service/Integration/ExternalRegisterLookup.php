@@ -17,7 +17,7 @@
  *
  * @link https://conduction.nl
  *
- * @spec openspec/changes/external-register-view-leaf/specs/object-source-providers/spec.md
+ * @spec openspec/specs/object-source-providers/spec.md
  */
 
 declare(strict_types=1);
@@ -40,7 +40,7 @@ use Throwable;
  * cached answer reused, for as long as
  * {@see ExternalRegisterDegrade::cacheSecondsFor()} allows.
  *
- * @spec openspec/changes/external-register-view-leaf/specs/object-source-providers/spec.md
+ * @spec openspec/specs/object-source-providers/spec.md
  */
 class ExternalRegisterLookup implements ExternalRegisterLookupInterface {
 
@@ -57,7 +57,7 @@ class ExternalRegisterLookup implements ExternalRegisterLookupInterface {
 	 * @param ExternalRegisterLookupAccess $access The register, the schema, the caller's read right and the log.
 	 * @param ExternalRegisterLookupSource $source The source, the state of the read, the cache and the clock.
 	 *
-	 * @spec openspec/changes/external-register-view-leaf/specs/object-source-providers/spec.md
+	 * @spec openspec/specs/object-source-providers/spec.md
 	 */
 	public function __construct(
 		private readonly ExternalRegisterLookupAccess $access,
@@ -74,7 +74,7 @@ class ExternalRegisterLookup implements ExternalRegisterLookupInterface {
 	 *
 	 * @return array{state:string,adminActionable:bool,record:array<string,mixed>|null,fetchedAt:string,source:string|null,cacheSeconds:int}|null
 	 *
-	 * @spec openspec/changes/external-register-view-leaf/specs/object-source-providers/spec.md#requirement-an-external-register-record-renders-on-another-object
+	 * @spec openspec/specs/object-source-providers/spec.md#requirement-an-external-register-record-renders-on-another-object
 	 */
 	#[\Override]
 	public function read(ExternalRecordRef $ref, bool $refresh): array|null {
@@ -85,20 +85,32 @@ class ExternalRegisterLookup implements ExternalRegisterLookupInterface {
 
 		$cacheKey = hash('sha256', $ref->register . "\n" . $ref->schema . "\n" . trim($ref->key));
 		$cache    = $this->source->caches->createDistributed('openregister-external-register');
-		if ($refresh === false) {
-			$cached = $this->cached(cache: $cache, cacheKey: $cacheKey);
-			if ($cached !== null) {
-				return $cached;
-			}
+		$cached   = $this->cached(cache: $cache, cacheKey: $cacheKey, refresh: $refresh);
+		if ($cached !== null) {
+			return $cached;
 		}
 
-		$answer = $this->answer(schema: $schemaEntity, key: $ref->key);
+		return $this->freshAnswer(cache: $cache, cacheKey: $cacheKey, schema: $schemaEntity, key: $ref->key);
+	}//end read()
+
+	/**
+	 * Read the source now and cache the answer for as long as its state allows.
+	 *
+	 * @param ICache $cache    The cache.
+	 * @param string $cacheKey The answer's key.
+	 * @param Schema $schema   The sourced schema.
+	 * @param string $key      The key.
+	 *
+	 * @return array{state:string,adminActionable:bool,record:array<string,mixed>|null,fetchedAt:string,source:string|null,cacheSeconds:int}
+	 */
+	private function freshAnswer(ICache $cache, string $cacheKey, Schema $schema, string $key): array {
+		$answer = $this->answer(schema: $schema, key: $key);
 		if ($answer['cacheSeconds'] > 0) {
 			$cache->set($cacheKey, $answer, $answer['cacheSeconds']);
 		}
 
 		return $answer;
-	}//end read()
+	}//end freshAnswer()
 
 	/**
 	 * The schema, when it exists in the register and the caller may read it.
@@ -117,8 +129,7 @@ class ExternalRegisterLookup implements ExternalRegisterLookupInterface {
 			return null;
 		}
 
-		$allowed = $this->access->permissions->canReadSchema(schema: $schemaEntity, register: (string)$registerEntity->getId());
-		if ($allowed !== true) {
+		if ($this->access->permissions->canReadSchema(schema: $schemaEntity, register: (string)$registerEntity->getId()) !== true) {
 			return null;
 		}
 
@@ -126,14 +137,19 @@ class ExternalRegisterLookup implements ExternalRegisterLookupInterface {
 	}//end readableSchema()
 
 	/**
-	 * A cached answer, when there is one in the expected shape.
+	 * A cached answer, when there is one in the expected shape and no refresh was asked for.
 	 *
 	 * @param ICache $cache    The cache.
 	 * @param string $cacheKey The answer's key.
+	 * @param bool   $refresh  Read the source again, ignoring a cached answer.
 	 *
-	 * @return array<string,mixed>|null The answer, or null when none is held.
+	 * @return array<string,mixed>|null The answer, or null when none is held or a refresh was asked for.
 	 */
-	private function cached(ICache $cache, string $cacheKey): ?array {
+	private function cached(ICache $cache, string $cacheKey, bool $refresh): ?array {
+		if ($refresh === true) {
+			return null;
+		}
+
 		$cached = $cache->get($cacheKey);
 		if (is_array($cached) === false || isset($cached['state']) === false) {
 			return null;
@@ -163,8 +179,19 @@ class ExternalRegisterLookup implements ExternalRegisterLookupInterface {
 			$lookup = $this->source->http->lookup(config: $config, key: $key);
 		}
 
-		$evaluated = $this->source->degrade->evaluate(lookup: $lookup);
-		$source    = trim((string)($config['source'] ?? ''));
+		return $this->answerOf(evaluated: $this->source->degrade->evaluate(lookup: $lookup), config: $config);
+	}//end answer()
+
+	/**
+	 * The answer for an evaluated lookup: its state, record, fetch time, source name and cache lifetime.
+	 *
+	 * @param array<string, mixed> $evaluated The degrade evaluation: `state`, `adminActionable` and `record`.
+	 * @param array<string, mixed> $config    The HTTP provider config, empty when the schema has none.
+	 *
+	 * @return array{state:string,adminActionable:bool,record:array<string,mixed>|null,fetchedAt:string,source:string|null,cacheSeconds:int}
+	 */
+	private function answerOf(array $evaluated, array $config): array {
+		$source = trim((string)($config['source'] ?? ''));
 		if ($source === '') {
 			$source = null;
 		}
@@ -177,5 +204,5 @@ class ExternalRegisterLookup implements ExternalRegisterLookupInterface {
 			'source' => $source,
 			'cacheSeconds' => $this->source->degrade->cacheSecondsFor(state: $evaluated['state']),
 		];
-	}//end answer()
+	}//end answerOf()
 }//end class

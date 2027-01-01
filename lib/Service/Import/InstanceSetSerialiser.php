@@ -25,7 +25,6 @@ namespace OCA\OpenRegister\Service\Import;
 use OCA\OpenRegister\Db\Register;
 use OCA\OpenRegister\Db\RegisterMapperInterface;
 use OCA\OpenRegister\Service\Configuration\ExportHandler;
-use OCA\OpenRegister\Kernel\Contracts\FieldEnvelopeOpenerInterface;
 use Throwable;
 
 /**
@@ -45,7 +44,7 @@ use Throwable;
  * attached to the exported objects travel under `files`, by register and
  * object uuid, each with its own outcome in `fileOutcome`.
  *
- * @spec openspec/changes/import-preview-and-conflict-policy/specs/data-import-export/spec.md#REQ-IPC-005
+ * @spec openspec/specs/data-import-export/spec.md#requirement-the-instance-serialises-and-loads-without-secrets-req-ipc-005
  */
 class InstanceSetSerialiser {
 
@@ -98,8 +97,7 @@ class InstanceSetSerialiser {
 	 * @param RegisterMapperInterface $registerMapper Lists the registers to serialise.
 	 * @param ExportHandler           $exportHandler  Exports one register with its schemas and objects.
 	 * @param InstanceAppConfigReader $configReader   Reads the app configuration without secrets.
-	 * @param InstanceFileCollector|null $files       Reads the objects' files into the set.
-	 * @param FieldEnvelopeOpenerInterface|null $fields     Opens field-encrypted values for an encrypted set.
+	 * @param InstanceSetObjectReaders $readers       Reads the objects' files and opens their field-encrypted values.
 	 *
 	 * @return void
 	 */
@@ -107,8 +105,7 @@ class InstanceSetSerialiser {
 		private readonly RegisterMapperInterface $registerMapper,
 		private readonly ExportHandler $exportHandler,
 		private readonly InstanceAppConfigReader $configReader,
-		private readonly ?InstanceFileCollector $files=null,
-		private readonly ?FieldEnvelopeOpenerInterface $fields=null,
+		private readonly InstanceSetObjectReaders $readers=new InstanceSetObjectReaders(),
 	) {
 		$this->filter = new InstanceSecretFilter();
 	}//end __construct()
@@ -134,7 +131,7 @@ class InstanceSetSerialiser {
 	 *     omittedFields: list<array{register: string, schema: string, property: string}>
 	 * }
 	 *
-	 * @spec openspec/changes/import-preview-and-conflict-policy/specs/data-import-export/spec.md#REQ-IPC-005
+	 * @spec openspec/specs/data-import-export/spec.md#requirement-the-instance-serialises-and-loads-without-secrets-req-ipc-005
 	 */
 	public function serialise(): array {
 		return $this->build(fieldValues: self::FIELDS_OMITTED);
@@ -145,7 +142,7 @@ class InstanceSetSerialiser {
 	 *
 	 * @return array<string, mixed> The set, shaped as serialise() answers it.
 	 *
-	 * @spec openspec/changes/archive/2026-12-05-exchange-encrypted-instance-export/design.md
+	 * @spec openspec/specs/data-import-export/spec.md#requirement-field-encrypted-values-leave-the-instance-only-inside-encryption
 	 */
 	public function serialiseEncrypted(): array {
 		return $this->build(fieldValues: self::FIELDS_OPENED);
@@ -255,10 +252,22 @@ class InstanceSetSerialiser {
 			return ['name' => $name, 'outcome' => ['register' => $name, 'status' => 'failed', 'error' => $error->getMessage()]];
 		}
 
-		[$export, $omitted] = $this->withFieldValues(export: $export, register: $name, fieldValues: $fieldValues);
+		[$export, $omitted] = $this->withFieldValues(export: $export, fieldValues: $fieldValues);
 
-		return ['omitted' => $omitted] + $this->exportedPiece(name: $name, export: $export);
+		return ['omitted' => self::inRegister(register: $name, rows: $omitted)] + $this->exportedPiece(name: $name, export: $export);
 	}//end exportRegister()
+
+	/**
+	 * The left-out field rows of one register, each named by that register.
+	 *
+	 * @param string                                          $register The register's name in the set.
+	 * @param list<array{schema: string, property: string}> $rows     The left-out fields.
+	 *
+	 * @return list<array{register: string, schema: string, property: string}> The rows with their register.
+	 */
+	private static function inRegister(string $register, array $rows): array {
+		return array_map(static fn (array $row): array => ['register' => $register] + $row, $rows);
+	}//end inRegister()
 
 	/**
 	 * The piece of an exported register: its export without secrets, the excluded paths, its outcome and its files.
@@ -291,27 +300,26 @@ class InstanceSetSerialiser {
 	 * @return array{0: mixed, 1: list<mixed>} The files (null without a collector) and the rows.
 	 */
 	private function filesOf(array $export, string $name): array {
-		if ($this->files === null) {
+		if ($this->readers->files === null) {
 			return [null, []];
 		}
 
-		return $this->files->collect(objects: $this->objectsOf(export: $export), register: $name);
+		return $this->readers->files->collect(objects: $this->objectsOf(export: $export), register: $name);
 	}//end filesOf()
 
 	/**
 	 * Open or leave out the field-encrypted values of one register's objects.
 	 *
 	 * @param array<string, mixed> $export      The register's export.
-	 * @param string               $register    The register's name in the set.
 	 * @param string               $fieldValues FIELDS_OPENED (an encrypted set) or FIELDS_OMITTED.
 	 *
-	 * @return array{0: array<string, mixed>, 1: list<array{register: string, schema: string, property: string}>}
+	 * @return array{0: array<string, mixed>, 1: list<array{schema: string, property: string}>}
 	 *
-	 * @spec openspec/changes/archive/2026-12-05-exchange-encrypted-instance-export/design.md
+	 * @spec openspec/specs/data-import-export/spec.md#requirement-field-encrypted-values-leave-the-instance-only-inside-encryption
 	 */
-	private function withFieldValues(array $export, string $register, string $fieldValues): array {
+	private function withFieldValues(array $export, string $fieldValues): array {
 		$objects = ($export['components']['objects'] ?? null);
-		if ($this->fields === null || is_array($objects) === false) {
+		if ($this->readers->fields === null || is_array($objects) === false) {
 			return [$export, []];
 		}
 
@@ -323,7 +331,7 @@ class InstanceSetSerialiser {
 
 		$export['components']['objects'] = $objects;
 
-		return [$export, array_map(static fn (array $row): array => ['register' => $register] + $row, $omitted)];
+		return [$export, $omitted];
 	}//end withFieldValues()
 
 	/**
@@ -363,7 +371,7 @@ class InstanceSetSerialiser {
 	private function envelopeProperties(array $object): array {
 		$properties = [];
 		foreach ($object as $property => $value) {
-			if ($property !== '@self' && $this->fields?->isEnvelope(value: $value) === true) {
+			if ($property !== '@self' && $this->readers->fields?->isEnvelope(value: $value) === true) {
 				$properties[] = $property;
 			}
 		}
@@ -381,7 +389,7 @@ class InstanceSetSerialiser {
 	 */
 	private function openedFields(array $object, array $properties): array {
 		foreach ($properties as $property) {
-			$object[$property] = $this->fields?->decryptValue(envelope: $object[$property]);
+			$object[$property] = $this->readers->fields?->decryptValue(envelope: $object[$property]);
 		}
 
 		return $object;

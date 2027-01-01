@@ -89,7 +89,7 @@ interface RequestLanguagesInterface {
 	 *
 	 * @return string|null BCP 47 tag, or null when the request named none.
 	 *
-	 * @spec openspec/changes/i18n-api-language-negotiation/tasks.md#phase-2
+	 * @spec openspec/specs/i18n-api-language-negotiation/spec.md
 	 */
 	public function getTargetLanguage(): ?string;
 }//end interface

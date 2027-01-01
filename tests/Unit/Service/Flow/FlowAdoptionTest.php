@@ -55,6 +55,8 @@ use OCA\OpenRegister\Service\Flow\FlowTriggerIndex;
 use OCA\OpenRegister\Service\ObjectService;
 use OCP\IUser;
 use OCP\IUserSession;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Container\ContainerInterface;
 use Psr\Log\LoggerInterface;
@@ -64,42 +66,40 @@ use OCA\OpenRegister\Service\Flow\FlowDeletionSweep;
 use OCA\OpenRegister\Service\Flow\FlowRunDispatch;
 use OCA\OpenRegister\Service\Flow\FlowServicePlatform;
 
-/**
- * @covers \OCA\OpenRegister\Service\Flow\FlowService
- * @uses \OCA\OpenRegister\Service\Flow\FlowAdoption
- * @uses \OCA\OpenRegister\Service\Flow\FlowSave
- * @uses \OCA\OpenRegister\Service\Flow\FlowSaveTarget
- * @covers \OCA\OpenRegister\Service\Flow\FlowAdoptionRefused
- *
- * @uses \OCA\OpenRegister\Db\Flow
- * @uses \OCA\OpenRegister\Db\FlowVersion
- * @uses \OCA\OpenRegister\Service\Flow\FlowLocator
- * @uses \OCA\OpenRegister\Service\Flow\FlowCaller
- * @uses \OCA\OpenRegister\Service\Flow\FlowDefinitionStore
- * @uses \OCA\OpenRegister\Service\Flow\FlowDeletionSweep
- * @uses \OCA\OpenRegister\Service\Flow\FlowRunDispatch
- * @uses \OCA\OpenRegister\Service\Flow\FlowServicePlatform
- * @uses \OCA\OpenRegister\Db\Flow\TriggerLookup
- * @uses \OCA\OpenRegister\Kernel\Contracts\RegisterSchemaRef
- * @uses \OCA\OpenRegister\Service\Flow\FlowLocatorStores
- * @uses \OCA\OpenRegister\Db\Flow\FlowSelection
- * @uses \OCA\OpenRegister\Kernel\Contracts\ListQuery
- * @uses \OCA\OpenRegister\Kernel\Contracts\Value\BulkBatchDefaults
- * @uses \OCA\OpenRegister\Kernel\Contracts\Value\BulkSaveOptions
- * @uses \OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindTarget
- * @uses \OCA\OpenRegister\Kernel\Contracts\Value\ObjectSaveOptions
- * @uses \OCA\OpenRegister\Kernel\Contracts\Value\SaveActor
- * @uses \OCA\OpenRegister\Kernel\Contracts\Value\SavePolicy
- * @uses \OCA\OpenRegister\AppInfo\ClassAliasMap
- * @uses \OCA\OpenRegister\Contract\BulkBatchDefaults
- * @uses \OCA\OpenRegister\Contract\BulkSaveOptions
- * @uses \OCA\OpenRegister\Contract\ObjectFindTarget
- * @uses \OCA\OpenRegister\Contract\ObjectSaveOptions
- * @uses \OCA\OpenRegister\Contract\ObjectSelection
- * @uses \OCA\OpenRegister\Contract\SaveActor
- * @uses \OCA\OpenRegister\Contract\SavePolicy
- * @uses \OCA\OpenRegister\Contract\SearchOptions
- */
+#[CoversClass(\OCA\OpenRegister\Service\Flow\FlowService::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Flow\FlowAdoption::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Flow\FlowSave::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Flow\FlowSaveTarget::class)]
+#[CoversClass(\OCA\OpenRegister\Service\Flow\FlowAdoptionRefused::class)]
+#[UsesClass(\OCA\OpenRegister\Db\Flow::class)]
+#[UsesClass(\OCA\OpenRegister\Db\FlowVersion::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Flow\FlowLocator::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Flow\FlowCaller::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Flow\FlowDefinitionStore::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Flow\FlowDeletionSweep::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Flow\FlowRunDispatch::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Flow\FlowServicePlatform::class)]
+#[UsesClass(\OCA\OpenRegister\Db\Flow\TriggerLookup::class)]
+#[UsesClass(\OCA\OpenRegister\Kernel\Contracts\RegisterSchemaRef::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Flow\FlowLocatorStores::class)]
+#[UsesClass(\OCA\OpenRegister\Db\Flow\FlowSelection::class)]
+#[UsesClass(\OCA\OpenRegister\Kernel\Contracts\ListQuery::class)]
+#[UsesClass(\OCA\OpenRegister\Kernel\Contracts\Value\BulkBatchDefaults::class)]
+#[UsesClass(\OCA\OpenRegister\Kernel\Contracts\Value\BulkSaveOptions::class)]
+#[UsesClass(\OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindTarget::class)]
+#[UsesClass(\OCA\OpenRegister\Kernel\Contracts\Value\ObjectSaveOptions::class)]
+#[UsesClass(\OCA\OpenRegister\Kernel\Contracts\Value\SaveActor::class)]
+#[UsesClass(\OCA\OpenRegister\Kernel\Contracts\Value\SavePolicy::class)]
+#[UsesClass(\OCA\OpenRegister\AppInfo\ClassAliasMap::class)]
+#[UsesClass(\OCA\OpenRegister\Contract\BulkBatchDefaults::class)]
+#[UsesClass(\OCA\OpenRegister\Contract\BulkSaveOptions::class)]
+#[UsesClass(\OCA\OpenRegister\Contract\ObjectFindTarget::class)]
+#[UsesClass(\OCA\OpenRegister\Contract\ObjectSaveOptions::class)]
+#[UsesClass(\OCA\OpenRegister\Contract\ObjectSelection::class)]
+#[UsesClass(\OCA\OpenRegister\Contract\SaveActor::class)]
+#[UsesClass(\OCA\OpenRegister\Contract\SavePolicy::class)]
+#[UsesClass(\OCA\OpenRegister\Contract\SearchOptions::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Service\Flow\FlowSubjectLookup::class)]
 class FlowAdoptionTest extends TestCase {
 
 	/**

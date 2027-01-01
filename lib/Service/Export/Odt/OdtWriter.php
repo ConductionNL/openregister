@@ -26,7 +26,6 @@ namespace OCA\OpenRegister\Service\Export\Odt;
 
 use DOMDocument;
 use RuntimeException;
-use ZipArchive;
 
 /**
  * Writes an A4 ODT, landscape or portrait, with 1.2 cm margins, a "Page n / N"
@@ -48,9 +47,8 @@ class OdtWriter implements OdtWriterInterface {
 	/**
 	 * Write the ODT for an HTML document.
 	 *
-	 * @param string             $html       Export section or report HTML.
-	 * @param bool               $landscape  Landscape A4 when true, portrait A4 otherwise.
-	 * @param OdtHouseStyle|null $houseStyle The organisation's house style, or null for the plain layout.
+	 * @param string    $html   Export section or report HTML.
+	 * @param OdtLayout $layout Landscape or portrait A4, and the organisation's house style or none.
 	 *
 	 * @return string The ODT bytes.
 	 *
@@ -60,23 +58,37 @@ class OdtWriter implements OdtWriterInterface {
 	 * @spec openspec/specs/export-pdf-format/spec.md#requirement-a-pdf-export-carries-the-organisations-house-style
 	 */
 	#[\Override]
-	public function fromHtml(string $html, bool $landscape, ?OdtHouseStyle $houseStyle = null): string {
-		$converter = new HtmlToOdt();
+	public function fromHtml(string $html, OdtLayout $layout): string {
+		$houseStyle = $layout->houseStyle;
+		$converter  = new HtmlToOdt();
 		$text = $converter->convert(html: $html);
-		$title = $converter->title();
-		if ($title === '') {
-			$title = 'Document';
-		}
+		$title = self::documentTitle(converter: $converter);
 
 		$parts = [
 			'content.xml' => $this->contentPart(text: $text, houseStyle: $houseStyle),
-			'styles.xml' => $this->styles(landscape: $landscape, houseStyle: $houseStyle),
+			'styles.xml' => $this->styles(landscape: $layout->landscape, houseStyle: $houseStyle),
 			'meta.xml' => $this->metaPart(title: $title),
 			'META-INF/manifest.xml' => $this->manifestPart(houseStyle: $houseStyle),
 		];
 
-		return $this->package(parts: $parts + ($houseStyle?->packageParts() ?? []));
+		return (new OdtPackage())->bytes(parts: $parts + ($houseStyle?->packageParts() ?? []));
 	}//end fromHtml()
+
+	/**
+	 * The title the converter read from the HTML, or "Document" when it found none.
+	 *
+	 * @param HtmlToOdt $converter The converter, after it converted the HTML.
+	 *
+	 * @return string The document title.
+	 */
+	private static function documentTitle(HtmlToOdt $converter): string {
+		$title = $converter->title();
+		if ($title === '') {
+			return 'Document';
+		}
+
+		return $title;
+	}//end documentTitle()
 
 	/**
 	 * The content part: the converted text under the document's styles.
@@ -466,48 +478,6 @@ class OdtWriter implements OdtWriterInterface {
 		return '<style:style style:name="OR_FooterLine" style:family="paragraph"><style:paragraph-properties fo:text-align="start"/>'
 			. '<style:text-properties fo:font-size="8pt" fo:color="#4d4d4d"/></style:style>';
 	}//end footerLineStyle()
-
-	/**
-	 * Zip the parts, with the uncompressed `mimetype` entry first.
-	 *
-	 * @param array<string, string> $parts Part name => XML.
-	 *
-	 * @return string The package bytes.
-	 *
-	 * @throws RuntimeException When the package cannot be written.
-	 */
-	private function package(array $parts): string {
-		$path = tempnam(sys_get_temp_dir(), 'openregister_odt_');
-		$zip = new ZipArchive();
-		if ($path === false || $zip->open($path, ZipArchive::OVERWRITE) !== true) {
-			throw new RuntimeException('Could not create the ODT package');
-		}
-
-		$this->writeParts(zip: $zip, parts: $parts);
-		$bytes = (string) file_get_contents($path);
-		// NOSEMGREP: php.lang.security.unlink-use.unlink-use -- The path is the tempnam() file this method created.
-		unlink($path);
-
-		return $bytes;
-	}//end package()
-
-	/**
-	 * Write the uncompressed `mimetype` entry first, then every part, and close the archive.
-	 *
-	 * @param ZipArchive            $zip   The open archive.
-	 * @param array<string, string> $parts Part name => XML.
-	 *
-	 * @return void
-	 */
-	private function writeParts(ZipArchive $zip, array $parts): void {
-		$zip->addFromString('mimetype', 'application/vnd.oasis.opendocument.text');
-		$zip->setCompressionName('mimetype', ZipArchive::CM_STORE);
-		foreach ($parts as $name => $xml) {
-			$zip->addFromString($name, $xml);
-		}
-
-		$zip->close();
-	}//end writeParts()
 
 	/**
 	 * One entry of odt-styles.json, read once per process.

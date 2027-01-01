@@ -51,7 +51,7 @@ final class GeneratedIdentifierFreeze {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/generated-identifier/specs/computed-fields/spec.md#requirement-a-generated-identifier-is-frozen-after-creation
+	 * @spec openspec/specs/computed-fields/spec.md#requirement-a-generated-identifier-is-frozen-after-creation
 	 */
 	public function apply(ObjectUpdatingEvent $event): void {
 		$old = $event->getOldObject();
@@ -97,7 +97,7 @@ final class GeneratedIdentifierFreeze {
 	 *
 	 * @return string|null The property, or null when none changed.
 	 *
-	 * @spec openspec/changes/generated-identifier/specs/computed-fields/spec.md#requirement-a-generated-identifier-is-frozen-after-creation
+	 * @spec openspec/specs/computed-fields/spec.md#requirement-a-generated-identifier-is-frozen-after-creation
 	 */
 	private function changedIdentifier(GeneratedIdentifierFreezeRun $run, array $fields): ?string {
 		foreach ($fields as $field) {
@@ -120,7 +120,7 @@ final class GeneratedIdentifierFreeze {
 	 *
 	 * @return bool True when the identifier changes.
 	 *
-	 * @spec openspec/changes/generated-identifier/specs/computed-fields/spec.md#requirement-a-generated-identifier-is-frozen-after-creation
+	 * @spec openspec/specs/computed-fields/spec.md#requirement-a-generated-identifier-is-frozen-after-creation
 	 */
 	private function isRenumbered(GeneratedIdentifierFreezeRun $run, string $field): bool {
 		$was = (string)($run->before[$field] ?? '');
@@ -136,7 +136,7 @@ final class GeneratedIdentifierFreeze {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/generated-identifier/specs/computed-fields/spec.md#requirement-a-generated-identifier-is-frozen-after-creation
+	 * @spec openspec/specs/computed-fields/spec.md#requirement-a-generated-identifier-is-frozen-after-creation
 	 */
 	private function refuseChange(GeneratedIdentifierFreezeRun $run, string $field): void {
 		$was = (string)$run->before[$field];

@@ -1,7 +1,7 @@
 <?php
 
 /**
- * Direct tests for CredentialBrokerService::connectionMetadata: the metadata a caller may set on a connection.
+ * Direct tests for CredentialMinting::connectionMetadata: the metadata a caller may set on a connection.
  *
  * Only the named connection fields are kept (anything else a caller sends,
  * such as a secret or a provider override, is dropped), a kept field keeps its
@@ -22,14 +22,14 @@ declare(strict_types=1);
 namespace OCA\OpenRegister\Tests\Unit\Service\Credential;
 
 use InvalidArgumentException;
-use OCA\OpenRegister\Service\Credential\CredentialBrokerService;
+use OCA\OpenRegister\Service\Credential\CredentialMinting;
+use PHPUnit\Framework\Attributes\CoversMethod;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 
-/**
- * @covers \OCA\OpenRegister\Service\Credential\CredentialBrokerService::connectionMetadata
- * @uses \OCA\OpenRegister\Service\Credential\OAuth2InstanceHost
- * @uses \OCA\OpenRegister\Service\Credential\OAuth2InstanceOrigin
- */
+#[CoversMethod(\OCA\OpenRegister\Service\Credential\CredentialMinting::class, 'connectionMetadata')]
+#[UsesClass(\OCA\OpenRegister\Service\Credential\OAuth2InstanceHost::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Credential\OAuth2InstanceOrigin::class)]
 final class CredentialBrokerConnectionMetadataTest extends TestCase {
 
 	/**
@@ -55,7 +55,7 @@ final class CredentialBrokerConnectionMetadataTest extends TestCase {
 			'vaultRoleId'         => 'role-1',
 		];
 
-		$accepted = CredentialBrokerService::connectionMetadata($metadata);
+		$accepted = CredentialMinting::connectionMetadata($metadata);
 
 		$this->assertSame(
 			['kind', 'status', 'scopes', 'account', 'expiresAt', 'lastRefreshedAt', 'lastError', 'clientId', 'clientCredentialRef', 'custody', 'vaultRef', 'vaultAuthMethod', 'vaultRoleId', 'vaultMount'],
@@ -72,7 +72,7 @@ final class CredentialBrokerConnectionMetadataTest extends TestCase {
 	 * @return void
 	 */
 	public function testOtherFieldsAreDropped(): void {
-		$accepted = CredentialBrokerService::connectionMetadata([
+		$accepted = CredentialMinting::connectionMetadata([
 			'kind'          => 'oauth2',
 			'lastRefreshedAt' => null,
 			'clientSecret'  => 's3cret',
@@ -90,7 +90,7 @@ final class CredentialBrokerConnectionMetadataTest extends TestCase {
 	 * @return void
 	 */
 	public function testTheInstanceBaseUrlIsNormalised(): void {
-		$accepted = CredentialBrokerService::connectionMetadata(['instanceBaseUrl' => '  https://Zaken.Gemeente.example  ']);
+		$accepted = CredentialMinting::connectionMetadata(['instanceBaseUrl' => '  https://Zaken.Gemeente.example  ']);
 
 		$this->assertSame(['instanceBaseUrl' => 'https://zaken.gemeente.example'], $accepted);
 	}//end testTheInstanceBaseUrlIsNormalised()
@@ -101,8 +101,8 @@ final class CredentialBrokerConnectionMetadataTest extends TestCase {
 	 * @return void
 	 */
 	public function testABlankInstanceBaseUrlIsLeftOut(): void {
-		$this->assertSame(['kind' => 'oauth2'], CredentialBrokerService::connectionMetadata(['kind' => 'oauth2', 'instanceBaseUrl' => '   ']));
-		$this->assertSame([], CredentialBrokerService::connectionMetadata(['instanceBaseUrl' => null]));
+		$this->assertSame(['kind' => 'oauth2'], CredentialMinting::connectionMetadata(['kind' => 'oauth2', 'instanceBaseUrl' => '   ']));
+		$this->assertSame([], CredentialMinting::connectionMetadata(['instanceBaseUrl' => null]));
 	}//end testABlankInstanceBaseUrlIsLeftOut()
 
 	/**
@@ -112,6 +112,6 @@ final class CredentialBrokerConnectionMetadataTest extends TestCase {
 	 */
 	public function testAnUnsafeInstanceBaseUrlIsRefused(): void {
 		$this->expectException(InvalidArgumentException::class);
-		CredentialBrokerService::connectionMetadata(['kind' => 'oauth2', 'instanceBaseUrl' => 'http://localhost']);
+		CredentialMinting::connectionMetadata(['kind' => 'oauth2', 'instanceBaseUrl' => 'http://localhost']);
 	}//end testAnUnsafeInstanceBaseUrlIsRefused()
 }//end class

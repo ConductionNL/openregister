@@ -45,7 +45,7 @@ final class SubjectRecords {
 	 * @param SubjectDraftTextIndex|null     $draftText      Discovery of the subject in the text of drafts, which the
 	 *                                                       entity index never sees; null skips drafts.
 	 *
-	 * @spec openspec/changes/dsar-finds-records-by-declared-subject-id/specs/gdpr-data-subject-rights/spec.md#requirement-discovery-also-finds-records-through-schema-declared-subject-id-fields
+	 * @spec openspec/specs/gdpr-data-subject-rights/spec.md#requirement-discovery-also-finds-records-through-schema-declared-subject-id-fields
 	 */
 	public function __construct(
 		public readonly SubjectEntityIndex $index,

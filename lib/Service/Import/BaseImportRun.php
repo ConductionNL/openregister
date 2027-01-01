@@ -15,14 +15,14 @@
  *
  * @link https://OpenRegister.app
  *
- * @spec openspec/changes/import-preview-and-conflict-policy/specs/data-import-export/spec.md#REQ-IPC-006
+ * @spec openspec/specs/data-import-export/spec.md#requirement-a-whole-base-from-another-product-is-imported-as-one-job-req-ipc-006
  */
 
 declare(strict_types=1);
 
 namespace OCA\OpenRegister\Service\Import;
 
-use DateTimeImmutable;
+use InvalidArgumentException;
 use OCA\OpenRegister\Kernel\Contracts\RunRecordsInterface;
 use OCP\IUser;
 use Throwable;
@@ -41,7 +41,7 @@ use Throwable;
  * is in. A link to a row
  * that is not in the export is dropped and named in the outcome.
  *
- * @spec openspec/changes/import-preview-and-conflict-policy/specs/data-import-export/spec.md#REQ-IPC-006
+ * @spec openspec/specs/data-import-export/spec.md#requirement-a-whole-base-from-another-product-is-imported-as-one-job-req-ipc-006
  */
 class BaseImportRun {
 
@@ -60,6 +60,13 @@ class BaseImportRun {
 	public const SOURCE_ID = 'sourceRowId';
 
 	/**
+	 * The prefix of a staged base export.
+	 *
+	 * @var string
+	 */
+	public const FILE_PREFIX = 'openregister-base-import-';
+
+	/**
 	 * How many rows per table a trial import writes.
 	 *
 	 * @var int
@@ -74,18 +81,18 @@ class BaseImportRun {
 	private readonly RunRecordsInterface $records;
 
 	/**
-	 * Checks, stages and queues a confirmed import.
+	 * Stages the upload and queues the job.
 	 *
 	 * @var BaseImportQueue
 	 */
-	private readonly BaseImportQueue $queueing;
+	private readonly BaseImportQueue $queuer;
 
 	/**
-	 * Writes the register, the schemas, every table, the history and the views.
+	 * Writes the register, the schemas and every table.
 	 *
-	 * @var BaseImportWork
+	 * @var BaseImportExecution
 	 */
-	private readonly BaseImportWork $work;
+	private readonly BaseImportExecution $execution;
 
 	/**
 	 * Constructor.
@@ -94,9 +101,9 @@ class BaseImportRun {
 	 * @param BaseImportExtras|null $extras   Views, attachments and history writers; null where a test built the run without them.
 	 */
 	public function __construct(BaseImportRunServices $services, ?BaseImportExtras $extras=null) {
-		$this->records  = $services->records;
-		$this->queueing = new BaseImportQueue(records: $services->records, jobList: $services->jobList, planner: $services->planner);
-		$this->work     = new BaseImportWork(services: $services, extras: $extras);
+		$this->records   = $services->records;
+		$this->queuer    = new BaseImportQueue(services: $services);
+		$this->execution = new BaseImportExecution(services: $services, parts: new BaseImportParts(services: $services, extras: $extras));
 	}//end __construct()
 
 	/**
@@ -110,11 +117,11 @@ class BaseImportRun {
 	 *
 	 * @throws InvalidArgumentException When the export cannot be read or staged.
 	 *
-	 * @spec openspec/changes/import-preview-and-conflict-policy/specs/data-import-export/spec.md#REQ-IPC-006
+	 * @spec openspec/specs/data-import-export/spec.md#requirement-a-whole-base-from-another-product-is-imported-as-one-job-req-ipc-006
 	 * @spec openspec/specs/data-import-export/spec.md#requirement-the-whole-base-import-screen-follows-its-board-req-wbb-001
 	 */
 	public function queue(BaseImportUpload $upload, BaseImportOptions $options): array {
-		return $this->queueing->queue(upload: $upload, options: $options);
+		return $this->queuer->queue(upload: $upload, options: $options);
 	}//end queue()
 
 	/**
@@ -124,7 +131,7 @@ class BaseImportRun {
 	 *
 	 * @return array<string, mixed>|null
 	 *
-	 * @spec openspec/changes/import-preview-and-conflict-policy/specs/data-import-export/spec.md#REQ-IPC-006
+	 * @spec openspec/specs/data-import-export/spec.md#requirement-a-whole-base-from-another-product-is-imported-as-one-job-req-ipc-006
 	 */
 	public function runnable(int $id): ?array {
 		$job = $this->records->find($id);
@@ -143,15 +150,15 @@ class BaseImportRun {
 	 *
 	 * @return array<string, mixed> The completed or failed job.
 	 *
-	 * @spec openspec/changes/import-preview-and-conflict-policy/specs/data-import-export/spec.md#REQ-IPC-006
+	 * @spec openspec/specs/data-import-export/spec.md#requirement-a-whole-base-from-another-product-is-imported-as-one-job-req-ipc-006
 	 * @SuppressWarnings(PHPMD.ErrorControlOperator) Best-effort temp-file cleanup; a missing file must not fail it.
 	 */
 	public function run(array $job, ?IUser $user): array {
 		$path = (string) ($job['selection']['path'] ?? '');
 		try {
-			$this->queueing->assertStaged(path: $path);
-			$report = $this->work->import(staged: new BaseStagedImport(job: $job, path: $path, user: $user));
-			$report['finishedAt'] = (new DateTimeImmutable())->format(DATE_ATOM);
+			self::assertStaged(path: $path);
+			$report = $this->execution->import(staged: new BaseStagedImport(job: $job, path: $path, user: $user));
+			$report['finishedAt'] = date(DATE_ATOM);
 			$state = RunRecordsInterface::STATE_COMPLETED;
 		} catch (Throwable $error) {
 			$report = ['error' => $error->getMessage()];
@@ -162,4 +169,31 @@ class BaseImportRun {
 
 		return $this->records->save((int) $job['id'], ['state' => $state, 'report' => $report]);
 	}//end run()
+
+	/**
+	 * Refuse a path that is not a staged base export that still exists.
+	 *
+	 * @param string $path The path the job names.
+	 *
+	 * @return void
+	 *
+	 * @throws InvalidArgumentException When the staged export is gone.
+	 */
+	private static function assertStaged(string $path): void {
+		if (str_starts_with(basename($path), self::FILE_PREFIX) === false || is_file($path) === false) {
+			throw new InvalidArgumentException('The staged base export is gone.');
+		}
+	}//end assertStaged()
+
+
+
+
+
+
+
+
+
+
+
+
 }//end class

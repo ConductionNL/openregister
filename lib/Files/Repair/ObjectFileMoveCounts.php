@@ -32,7 +32,7 @@ final class ObjectFileMoveCounts {
 	/**
 	 * The counts of a move tally.
 	 *
-	 * @param array{foldersMoved: int, filesMoved: int, sharesReowned: int, foldersLeft: int, idsChanged?: int} $tally The tally.
+	 * @param array{foldersMoved: int, filesMoved: int, sharesReowned: int, foldersLeft: int, idsChanged?: int, alreadyMoved?: int} $tally The tally.
 	 *
 	 * @return string The sentence.
 	 *
@@ -47,13 +47,32 @@ final class ObjectFileMoveCounts {
 			$tally['foldersLeft']
 		);
 
-		$idsChanged = ($tally['idsChanged'] ?? 0);
-		if ($idsChanged > 0) {
-			$sentence .= sprintf(', %d moved under a new file id (see the log)', $idsChanged);
+		return $sentence.self::followUps(tally: $tally);
+	}//end sentence()
+
+	/**
+	 * The clauses for moves an earlier run already did and for moves under a new file id,
+	 * each only when its count is above zero.
+	 *
+	 * @param array<string, int> $tally The counts of the run.
+	 *
+	 * @return string The clauses, each starting with a comma, or an empty string.
+	 */
+	private static function followUps(array $tally): string {
+		$clauses = '';
+
+		$alreadyMoved = ($tally['alreadyMoved'] ?? 0);
+		if ($alreadyMoved > 0) {
+			$clauses .= sprintf(', %d already moved by an earlier run (the copy left behind was removed)', $alreadyMoved);
 		}
 
-		return $sentence;
-	}//end sentence()
+		$idsChanged = ($tally['idsChanged'] ?? 0);
+		if ($idsChanged > 0) {
+			$clauses .= sprintf(', %d moved under a new file id (see the log)', $idsChanged);
+		}
+
+		return $clauses;
+	}//end followUps()
 
 	/**
 	 * The sentence for a dry run.

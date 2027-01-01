@@ -1,9 +1,10 @@
-/**
+/*!
  * Settings: loads every settings section's data on creation and wires the app-store cache button.
  *
  * @license EUPL-1.2
  * @copyright 2026 Conduction B.V.
  */
+
 import { flushPromises, mount } from '@vue/test-utils'
 import { createPinia, setActivePinia } from 'pinia'
 import Settings from './Settings.vue'
@@ -354,6 +355,9 @@ describe('Settings', () => {
 		expect(wrapper.find('.stub-NcLoadingIcon').exists()).toBe(true)
 	})
 
+	/**
+	 * @spec openspec/specs/admin-settings/spec.md#requirement-the-admin-page-is-one-tabbed-shell
+	 */
 	describe('tabs (admin-settings-tabs)', () => {
 		/**
 		 * The names of the sections drawn in one slot of the shell.

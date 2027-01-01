@@ -24,7 +24,6 @@ namespace OCA\OpenRegister\Service\Object;
 
 use Exception;
 use OCA\OpenRegister\Db\ObjectEntity;
-use OCA\OpenRegister\Db\RegisterSchema;
 use OCA\OpenRegister\Exception\ReferentialIntegrityException;
 use OCP\AppFramework\Db\DoesNotExistException;
 
@@ -83,7 +82,7 @@ final class CascadeChildren {
 		foreach ($table->schema->getProperties() as $propertyName => $property) {
 			if ($this->shapes->isCascadeProperty(property: $property) === true) {
 				$cascade   = new CascadeProperty(name: (string)$propertyName, definition: $property);
-				$children += $this->permittedChildrenOf(run: $run, owner: $table, property: $cascade);
+				$children += $this->permittedChildrenOf(run: $run, link: new CascadeLink(owner: $table, property: $cascade));
 			}
 		}
 
@@ -93,27 +92,26 @@ final class CascadeChildren {
 	/**
 	 * The checked live children one `cascade: true` property of the root references.
 	 *
-	 * @param DeletionRun     $run      The root and the caller.
-	 * @param RegisterSchema  $owner    The root's table.
-	 * @param CascadeProperty $property The property's name and definition.
+	 * @param DeletionRun $run  The root and the caller.
+	 * @param CascadeLink $link The root's table and the property's name and definition.
 	 *
 	 * @return array<string, CascadeChild> The children to delete, keyed by uuid.
 	 *
 	 * @throws ReferentialIntegrityException When a referenced id is outside its property's table.
 	 * @throws Exception When a child may not be deleted.
 	 */
-	private function permittedChildrenOf(DeletionRun $run, RegisterSchema $owner, CascadeProperty $property): array {
-		$ids = $this->shapes->usableCascadeIds(candidates: $this->shapes->cascadeCandidatesOf(value: $run->object()->getObject()[$property->name] ?? null));
+	private function permittedChildrenOf(DeletionRun $run, CascadeLink $link): array {
+		$ids = $this->idsOf(run: $run, link: $link);
 		if ($ids === []) {
 			return [];
 		}
 
 		$children   = [];
-		$childTable = $this->checks->integrity->cascadePropertyTable(property: $property->definition, owner: $owner);
+		$childTable = $this->checks->integrity->cascadePropertyTable(property: $link->property->definition, owner: $link->owner);
 		foreach ($ids as $id) {
-			$child = $this->permittedCascadeChild(run: $run, childTable: $childTable, id: $id, propertyName: $property->name);
+			$child = $this->permittedCascadeChild(run: $run, link: $link->at(childTable: $childTable, id: $id));
 			if ($child !== null) {
-				$children[(string)$child->getUuid()] = new CascadeChild(entity: $child, property: $property->name);
+				$children[(string)$child->getUuid()] = new CascadeChild(entity: $child, property: $link->property->name);
 			}
 		}
 
@@ -121,51 +119,62 @@ final class CascadeChildren {
 	}//end permittedChildrenOf()
 
 	/**
+	 * The usable ids the root names in a cascade property.
+	 *
+	 * @param DeletionRun $run  The root.
+	 * @param CascadeLink $link The cascade property.
+	 *
+	 * @return array<int, string> The ids.
+	 */
+	private function idsOf(DeletionRun $run, CascadeLink $link): array {
+		$value = ($run->object()->getObject()[$link->property->name] ?? null);
+
+		return $this->shapes->usableCascadeIds(candidates: $this->shapes->cascadeCandidatesOf(value: $value));
+	}//end idsOf()
+
+	/**
 	 * One `cascade: true` child, found in its property's table and checked; null when already deleted.
 	 *
-	 * @param DeletionRun         $run          The root and the caller.
-	 * @param RegisterSchema|null $childTable   The table the property names; null when it does not resolve.
-	 * @param string              $id           The referenced id.
-	 * @param string              $propertyName The cascade property.
+	 * @param DeletionRun $run  The root and the caller.
+	 * @param CascadeLink $link The cascade property, the table it names (null when it does not resolve) and the id.
 	 *
 	 * @return ObjectEntity|null The child, or null when it is deleted already.
 	 *
 	 * @throws ReferentialIntegrityException When the child is not in the table.
 	 * @throws Exception When the child may not be deleted.
 	 */
-	private function permittedCascadeChild(DeletionRun $run, RegisterSchema|null $childTable, string $id, string $propertyName): ObjectEntity|null {
+	private function permittedCascadeChild(DeletionRun $run, CascadeLink $link): ObjectEntity|null {
 		$child = null;
-		if ($childTable !== null && $this->checks->rowRules !== null) {
-			$child = $this->findCascadeChild(run: $run, childTable: $childTable, id: $id);
+		if ($link->childTable !== null && $this->checks->rowRules !== null) {
+			$child = $this->findCascadeChild(run: $run, link: $link);
 		}
 
 		if ($child === null) {
-			$this->scope->logAndThrowRestrict(run: $run, analysis: $this->shapes->blockedDependent(run: $run, propertyName: $propertyName));
+			$this->scope->logAndThrowRestrict(run: $run, analysis: $this->shapes->blockedDependent(run: $run, propertyName: $link->property->name));
 		}
 
 		if ($child->isSoftDeleted() === true) {
 			return null;
 		}
 
-		$this->checks->rowRules->assertDeletable(row: $child, table: $childTable, caller: $run->caller);
+		$this->checks->rowRules->assertDeletable(target: new DeletableRow(row: $child, table: $link->childTable), caller: $run->caller);
 		return $child;
 	}//end permittedCascadeChild()
 
 	/**
 	 * The child with this id in the table, as the caller may see it, or null.
 	 *
-	 * @param DeletionRun    $run        The caller.
-	 * @param RegisterSchema $childTable The table the property names.
-	 * @param string         $id         The referenced id.
+	 * @param DeletionRun $run  The caller.
+	 * @param CascadeLink $link The table the property names, resolved, and the id.
 	 *
 	 * @return ObjectEntity|null
 	 */
-	private function findCascadeChild(DeletionRun $run, RegisterSchema $childTable, string $id): ?ObjectEntity {
+	private function findCascadeChild(DeletionRun $run, CascadeLink $link): ?ObjectEntity {
 		try {
 			return $this->store->objectEntityMapper->find(
-				identifier: $id,
-				register: $childTable->register,
-				schema: $childTable->schema,
+				identifier: $link->id,
+				register: $link->childTable->register,
+				schema: $link->childTable->schema,
 				includeDeleted: true,
 				_rbac: $run->caller->rbac,
 				_multitenancy: $run->caller->multitenancy

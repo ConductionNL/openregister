@@ -32,16 +32,17 @@ use OCA\OpenRegister\AppHost\Scheduling\ScheduleAuditTrail;
 use OCA\OpenRegister\AppHost\Scheduling\ScheduleRelease;
 use OCA\OpenRegister\Db\ObjectEntity;
 use OCA\OpenRegister\Kernel\Contracts\Compliance\ObjectAuditLineInterface;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 
 /**
  * ScheduleAuditTrail::recordRunAs.
- *
- * @covers \OCA\OpenRegister\AppHost\Scheduling\ScheduleAuditTrail
- * @uses   \OCA\OpenRegister\AppHost\Scheduling\CompiledScheduleFlow
- * @uses   \OCA\OpenRegister\AppHost\Scheduling\ScheduleRelease
- * @uses   \OCA\OpenRegister\Db\ObjectEntity
  */
+#[CoversClass(\OCA\OpenRegister\AppHost\Scheduling\ScheduleAuditTrail::class)]
+#[UsesClass(\OCA\OpenRegister\AppHost\Scheduling\CompiledScheduleFlow::class)]
+#[UsesClass(\OCA\OpenRegister\AppHost\Scheduling\ScheduleRelease::class)]
+#[UsesClass(\OCA\OpenRegister\Db\ObjectEntity::class)]
 class ScheduleAuditTrailTest extends TestCase {
 
 	public function testTheRunAsChangeIsAuditedOnTheApplicationByThePublisher(): void {

@@ -23,14 +23,15 @@ declare(strict_types=1);
 namespace OCA\OpenRegister\Tests\Unit\Service\JsonLd;
 
 use OCA\OpenRegister\Service\JsonLd\JsonLdMappingValidator;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 
 /**
  * A valid block has no errors; each bad part gives its own error, in a fixed order.
- *
- * @covers \OCA\OpenRegister\Service\JsonLd\JsonLdMappingValidator
- * @uses   \OCA\OpenRegister\Service\JsonLd\AbsoluteIri
  */
+#[CoversClass(\OCA\OpenRegister\Service\JsonLd\JsonLdMappingValidator::class)]
+#[UsesClass(\OCA\OpenRegister\Service\JsonLd\AbsoluteIri::class)]
 final class JsonLdMappingValidatorTest extends TestCase {
 
 	/**

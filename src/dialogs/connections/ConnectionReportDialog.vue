@@ -109,7 +109,7 @@ import { CnDialog } from '@conduction/nextcloud-vue'
  * hour, the recipients (the `@admins` token and extra addresses) and whether
  * a quiet day sends nothing.
  *
- * @spec openspec/changes/archive/2026-12-05-connections-daily-report-mail/tasks.md#task-4.1
+ * @spec openspec/specs/scheduled-report-jobs/spec.md
  */
 import axios from '@nextcloud/axios'
 import { translate as t } from '@nextcloud/l10n'
@@ -143,7 +143,7 @@ const API = '/apps/openregister/api/v1/scheduled-reports'
  * The hour choices, 00:00 to 23:00.
  *
  * @return {Array<{id: number, label: string}>} One option per hour.
- * @spec openspec/changes/archive/2026-12-05-connections-daily-report-mail/tasks.md#task-4.1
+ * @spec openspec/specs/scheduled-report-jobs/spec.md
  */
 export function hourOptions() {
 	return Array.from({ length: 24 }, (_, hour) => ({
@@ -157,7 +157,7 @@ export function hourOptions() {
  *
  * @param {string} text Addresses separated by commas, semicolons or whitespace.
  * @return {string[]} The addresses, trimmed, without empties or repeats.
- * @spec openspec/changes/archive/2026-12-05-connections-daily-report-mail/tasks.md#task-4.1
+ * @spec openspec/specs/scheduled-report-jobs/spec.md
  */
 export function parseAddresses(text) {
 	const addresses = String(text ?? '')
@@ -198,7 +198,7 @@ function recipientFields(report) {
  * @param {boolean} allAdministrators Whether every administrator receives it.
  * @param {string} otherAddresses The extra addresses as typed.
  * @return {string[]} The `@admins` token first when chosen, then the addresses.
- * @spec openspec/changes/archive/2026-12-05-connections-daily-report-mail/tasks.md#task-4.1
+ * @spec openspec/specs/scheduled-report-jobs/spec.md
  */
 export function buildRecipients(allAdministrators, otherAddresses) {
 	const addresses = parseAddresses(otherAddresses)
@@ -258,7 +258,7 @@ export default {
 		 * Read the current administrator's connection report, if any.
 		 *
 		 * @return {Promise<void>}
-		 * @spec openspec/changes/archive/2026-12-05-connections-daily-report-mail/tasks.md#task-4.1
+		 * @spec openspec/specs/scheduled-report-jobs/spec.md
 		 */
 		async load() {
 			this.loading = true
@@ -281,7 +281,7 @@ export default {
 		 *
 		 * @param {object|null} report The stored report.
 		 * @return {void}
-		 * @spec openspec/changes/archive/2026-12-05-connections-daily-report-mail/tasks.md#task-4.1
+		 * @spec openspec/specs/scheduled-report-jobs/spec.md
 		 */
 		applyReport(report) {
 			this.report = report
@@ -301,7 +301,7 @@ export default {
 		 * The request body for create and change.
 		 *
 		 * @return {object} The scheduled report payload.
-		 * @spec openspec/changes/archive/2026-12-05-connections-daily-report-mail/tasks.md#task-4.1
+		 * @spec openspec/specs/scheduled-report-jobs/spec.md
 		 */
 		payload() {
 			return {
@@ -323,7 +323,7 @@ export default {
 		 * Create the report, or change the existing one, then close.
 		 *
 		 * @return {Promise<void>}
-		 * @spec openspec/changes/archive/2026-12-05-connections-daily-report-mail/tasks.md#task-4.1
+		 * @spec openspec/specs/scheduled-report-jobs/spec.md
 		 */
 		async save() {
 			await this.run(
@@ -346,7 +346,7 @@ export default {
 		 * Switch the report off by removing its schedule.
 		 *
 		 * @return {Promise<void>}
-		 * @spec openspec/changes/archive/2026-12-05-connections-daily-report-mail/tasks.md#task-4.1
+		 * @spec openspec/specs/scheduled-report-jobs/spec.md
 		 */
 		async switchOff() {
 			await this.run(
@@ -362,7 +362,7 @@ export default {
 		 * Queue a run of the saved report now.
 		 *
 		 * @return {Promise<void>}
-		 * @spec openspec/changes/archive/2026-12-05-connections-daily-report-mail/tasks.md#task-4.1
+		 * @spec openspec/specs/scheduled-report-jobs/spec.md
 		 */
 		async sendTest() {
 			await this.run(
@@ -382,7 +382,7 @@ export default {
 		 * @param {() => Promise<void>} action The request.
 		 * @param {string} fallback The message when the server gives none.
 		 * @return {Promise<void>}
-		 * @spec openspec/changes/archive/2026-12-05-connections-daily-report-mail/tasks.md#task-4.1
+		 * @spec openspec/specs/scheduled-report-jobs/spec.md
 		 */
 		async run(action, fallback) {
 			this.busy = true
@@ -403,7 +403,7 @@ export default {
 		 * @param {Error} e The failure.
 		 * @param {string} fallback The message when the server gives none.
 		 * @return {string} The message to show.
-		 * @spec openspec/changes/archive/2026-12-05-connections-daily-report-mail/tasks.md#task-4.1
+		 * @spec openspec/specs/scheduled-report-jobs/spec.md
 		 */
 		messageOf(e, fallback) {
 			const message = e?.response?.data?.error

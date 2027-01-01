@@ -45,6 +45,8 @@ use OCA\OpenRegister\Service\TranslationProjectionService;
 use OCA\OpenRegister\Service\TranslationStatusService;
 use OCP\IURLGenerator;
 use OCP\IUserSession;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 use Psr\Container\ContainerInterface;
@@ -55,33 +57,33 @@ use stdClass;
 
 /**
  * Pins the four lazy resolvers: no container, a found service, a container that throws, and a wrong type.
- *
- * @covers \OCA\OpenRegister\Service\Object\SaveObject
- * @uses \OCA\OpenRegister\Db\SchemaCatalog
- * @uses \OCA\OpenRegister\Service\Object\SaveObject\NestedSaveTransaction
- * @uses \OCA\OpenRegister\Service\Object\SaveObject\ObjectSlugBatch
- * @uses \OCA\OpenRegister\Service\Object\SaveObject\ObjectSlugClientValue
- * @uses \OCA\OpenRegister\Service\Object\SaveObject\ObjectSlugHandler
- * @uses \OCA\OpenRegister\Service\Object\SaveObject\ObjectSlugLog
- * @uses \OCA\OpenRegister\Service\Object\SaveObject\ObjectSlugSource
- * @uses \OCA\OpenRegister\Service\Object\SaveObject\ObjectSlugStore
- * @uses \OCA\OpenRegister\Service\Object\SaveObject\SaveObjectHandlers
- * @uses \OCA\OpenRegister\Service\Object\SaveObject\SaveObjectMappers
- * @uses \OCA\OpenRegister\Service\Object\SaveObject\SaveObjectPersistence
- * @uses \OCA\OpenRegister\Service\Object\SaveObject\SaveObjectPlatform
- * @uses \OCA\OpenRegister\Service\Object\SaveObject\SaveObjectPropertyHandlers
- * @uses \OCA\OpenRegister\Service\Object\SaveObject\SaveObjectRecords
- * @uses \OCA\OpenRegister\Service\Object\SaveObject\SaveObjectRuntime
- * @uses \OCA\OpenRegister\Service\Object\SaveObject\SaveObjectServices
- * @uses \OCA\OpenRegister\Service\Object\SaveObject\SaveObjectTenancy
- * @uses \OCA\OpenRegister\Service\Object\SaveObject\SaveObjectValueHandlers
- * @uses \OCA\OpenRegister\Db\MagicMapper\StatisticsScope
- * @uses \OCA\OpenRegister\Kernel\Contracts\ListQuery
- * @uses \OCA\OpenRegister\Service\Object\PermissionCheckOptions
- * @uses \OCA\OpenRegister\Service\Rules\ExpressionDefaultException
- * @uses   \OCA\OpenRegister\Db\Schema
- * @uses \OCA\OpenRegister\AppInfo\ClassAliasMap
  */
+#[CoversClass(\OCA\OpenRegister\Service\Object\SaveObject::class)]
+#[UsesClass(\OCA\OpenRegister\Db\SchemaCatalog::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Object\SaveObject\NestedSaveTransaction::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Object\SaveObject\ObjectSlugBatch::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Object\SaveObject\ObjectSlugClientValue::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Object\SaveObject\ObjectSlugHandler::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Object\SaveObject\ObjectSlugLog::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Object\SaveObject\ObjectSlugSource::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Object\SaveObject\ObjectSlugStore::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Object\SaveObject\SaveObjectHandlers::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Object\SaveObject\SaveObjectMappers::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Object\SaveObject\SaveObjectPersistence::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Object\SaveObject\SaveObjectPlatform::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Object\SaveObject\SaveObjectPropertyHandlers::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Object\SaveObject\SaveObjectRecords::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Object\SaveObject\SaveObjectRuntime::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Object\SaveObject\SaveObjectServices::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Object\SaveObject\SaveObjectTenancy::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Object\SaveObject\SaveObjectValueHandlers::class)]
+#[UsesClass(\OCA\OpenRegister\Db\MagicMapper\StatisticsScope::class)]
+#[UsesClass(\OCA\OpenRegister\Kernel\Contracts\ListQuery::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Object\PermissionCheckOptions::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Rules\ExpressionDefaultException::class)]
+#[UsesClass(\OCA\OpenRegister\Db\Schema::class)]
+#[UsesClass(\OCA\OpenRegister\AppInfo\ClassAliasMap::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Service\Object\SaveObject\SaveObjectWriting::class)]
 class SaveObjectContainerServicesGoldenTest extends TestCase {
 
 	/** @var list<string> */

@@ -23,10 +23,8 @@ declare(strict_types=1);
 namespace OCA\OpenRegister\Calendar;
 
 use OCA\OpenRegister\Db\Schema;
-use OCA\OpenRegister\Kernel\Contracts\NamedUserScopeInterface;
 use OCA\OpenRegister\Kernel\Contracts\Integrations\ObjectDateEventsSourceInterface;
 use OCA\OpenRegister\Kernel\Contracts\Search\SavedView;
-use OCA\OpenRegister\Kernel\Contracts\Search\SavedViewsInterface;
 use OCA\OpenRegister\Service\Calendar\ObjectDateEvents;
 use OCP\IUser;
 use OCP\IUserManager;
@@ -88,8 +86,7 @@ class DeclaredDateCalendars {
 	 * object service on its first event search.
 	 *
 	 * @param ObjectDateEventsSourceInterface $feed        The one event generator, shared with the feed.
-	 * @param NamedUserScopeInterface         $userScope   Lists views as the principal (the object access path's runAs scope).
-	 * @param SavedViewsInterface             $views       The saved views, through the Search port.
+	 * @param PrincipalSavedViews             $views       Lists a principal's saved views as the principal.
 	 * @param IUserManager                    $userManager The user a principal names.
 	 * @param LoggerInterface                 $logger      Logs what could not be read.
 	 *
@@ -97,8 +94,7 @@ class DeclaredDateCalendars {
 	 */
 	public function __construct(
 		private readonly ObjectDateEventsSourceInterface $feed,
-		private readonly NamedUserScopeInterface $userScope,
-		private readonly SavedViewsInterface $views,
+		private readonly PrincipalSavedViews $views,
 		private readonly IUserManager $userManager,
 		private readonly LoggerInterface $logger,
 	) {
@@ -134,29 +130,41 @@ class DeclaredDateCalendars {
 	/**
 	 * The platform calendar of a schema that declares date kinds.
 	 *
-	 * @param Schema               $schema       The schema.
-	 * @param array<string, mixed> $config       Its calendar provider configuration.
-	 * @param string               $principalUri The principal.
+	 * @param CalendarDefinition $definition   The schema and its calendar provider configuration.
+	 * @param string             $principalUri The principal.
 	 *
 	 * @return ObjectDateCalendar The calendar.
 	 *
 	 * @spec openspec/specs/calendar-provider/spec.md#requirement-declared-object-dates-appear-as-platform-calendars-req-pcb-001
 	 */
-	public function schemaCalendar(Schema $schema, array $config, string $principalUri): ObjectDateCalendar {
+	public function schemaCalendar(CalendarDefinition $definition, string $principalUri): ObjectDateCalendar {
 		return new ObjectDateCalendar(
 			scope: new ObjectDateCalendarScope(
-				label: new ObjectDateCalendarLabel(
-					displayName: $this->nameOr(candidate: ($config['displayName'] ?? $schema->getTitle())),
-					color: $this->colorOr(candidate: ($config['color'] ?? null))
-				),
+				label: $this->schemaLabel(definition: $definition),
 				listing: new ObjectDateCalendarListing(
-					target: new ObjectDateCalendarTarget(scopeType: ObjectDateEventsSourceInterface::SCOPE_SCHEMA, scopeId: (string)$schema->getId()),
+					target: new ObjectDateCalendarTarget(scopeType: ObjectDateEventsSourceInterface::SCOPE_SCHEMA, scopeId: (string)$definition->schema->getId()),
 					principalUri: $principalUri
 				)
 			),
 			source: $this
 		);
 	}//end schemaCalendar()
+
+	/**
+	 * The name and colour of a schema's calendar: the configured ones, else the schema title and the default colour.
+	 *
+	 * @param CalendarDefinition $definition The schema and its calendar provider configuration.
+	 *
+	 * @return ObjectDateCalendarLabel The label.
+	 */
+	private function schemaLabel(CalendarDefinition $definition): ObjectDateCalendarLabel {
+		$config = $definition->config;
+
+		return new ObjectDateCalendarLabel(
+			displayName: $this->nameOr(candidate: ($config['displayName'] ?? $definition->schema->getTitle())),
+			color: $this->colorOr(candidate: ($config['color'] ?? null))
+		);
+	}//end schemaLabel()
 
 	/**
 	 * The calendars of the saved views the principal may see that are presented as a calendar.
@@ -251,7 +259,7 @@ class DeclaredDateCalendars {
 	 */
 	private function visibleViews(IUser $user): array {
 		try {
-			$views = $this->userScope->run($user, fn () => $this->views->ownedBy(userId: $user->getUID()));
+			$views = $this->views->ownedBy(user: $user);
 		} catch (Throwable $failure) {
 			return $this->noViews(failure: $failure);
 		}

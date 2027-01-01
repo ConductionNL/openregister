@@ -30,20 +30,22 @@ use OCA\OpenRegister\Service\OrganisationService;
 use OCA\OpenRegister\Service\Rbac\SchemaManageGate;
 use OCP\IUser;
 use OCP\IUserSession;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 
 /**
  * Which shares a caller may grant.
- *
- * @covers \OCA\OpenRegister\Service\Federation\ShareGrantor
- * @uses   \OCA\OpenRegister\Db\FederatedShare
- * @uses   \OCA\OpenRegister\Db\Organisation
- * @uses   \OCA\OpenRegister\Db\Register
- * @uses   \OCA\OpenRegister\Db\Schema
- * @uses   \OCA\OpenRegister\Db\HydrationKey
  */
+#[CoversClass(\OCA\OpenRegister\Service\Federation\ShareGrantor::class)]
+#[UsesClass(\OCA\OpenRegister\Db\FederatedShare::class)]
+#[UsesClass(\OCA\OpenRegister\Db\Organisation::class)]
+#[UsesClass(\OCA\OpenRegister\Db\Register::class)]
+#[UsesClass(\OCA\OpenRegister\Db\Schema::class)]
+#[UsesClass(\OCA\OpenRegister\Db\HydrationKey::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Db\Schema\SchemaHydrateInput::class)]
 class ShareGrantorTest extends TestCase {
 
 	/** @var IUserSession&MockObject */
@@ -255,6 +257,36 @@ class ShareGrantorTest extends TestCase {
 		$schema->setConfiguration(['federatable' => true]);
 
 		$this->assertNull($this->grantorFor($schema)->federationRefusal(share: $this->share('object', 'read-write')));
+	}
+
+	public function testAFieldListOfDefinedPropertiesIsServed(): void {
+		$schema = new Schema();
+		$schema->setConfiguration(['federatable' => true]);
+		$schema->setProperties(['title' => ['type' => 'string'], 'status' => ['type' => 'string']]);
+		$share = $this->share('object', 'read');
+		$share->setFields(['title', 'status']);
+
+		$this->assertNull($this->grantorFor($schema)->federationRefusal(share: $share));
+	}
+
+	public function testAFieldTheSchemaDoesNotDefineIsRefusedByName(): void {
+		$schema = new Schema();
+		$schema->setConfiguration(['federatable' => true]);
+		$schema->setProperties(['title' => ['type' => 'string']]);
+		$share = $this->share('schema', 'read');
+		$share->setFields(['title', 'phone']);
+
+		$this->assertSame('This schema has no field named phone', $this->grantorFor($schema)->federationRefusal(share: $share));
+	}
+
+	public function testARegisterShareCannotNameFields(): void {
+		$share = $this->share('register', 'read');
+		$share->setFields(['title']);
+
+		$this->assertSame(
+			'A share that names its fields must be a share on one schema',
+			$this->grantorForRegister([$this->federatable(true)])->federationRefusal(share: $share)
+		);
 	}
 
 	/**

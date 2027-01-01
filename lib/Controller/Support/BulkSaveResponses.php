@@ -25,18 +25,13 @@ declare(strict_types=1);
 namespace OCA\OpenRegister\Controller\Support;
 
 use Doctrine\DBAL\Exception\UniqueConstraintViolationException;
-use OCA\OpenRegister\Dto\BulkRowCount;
-use OCA\OpenRegister\Dto\BulkSaveOutcomeInterface;
-use OCA\OpenRegister\Dto\BulkSaveOutcomes;
-use OCA\OpenRegister\Dto\StreamedRowCount;
-use OCA\OpenRegister\Service\Object\BatchOperationStatusInterface;
 use OCP\AppFramework\Http;
 use OCP\AppFramework\Http\JSONResponse;
 
 /**
  * The answers of the bulk save endpoint that need no state: the atomic-
- * batch limit and rollback bodies, the save summaries and outcome, and the
- * batch read from the request. Extracted from BulkController so the
+ * batch limit and rollback bodies and the batch read from the request; the
+ * save summaries and outcome are BulkSaveSummaries. Extracted from BulkController so the
  * controller keeps the request flow only (phpmd ExcessiveClassLength).
  *
  * @spec openspec/specs/object-lifecycle/spec.md
@@ -141,75 +136,6 @@ final class BulkSaveResponses {
 
 		return sprintf('Atomic batch rolled back: %s was refused (%s). No row was written.', $where, $reason);
 	}//end rollbackMessage()
-
-	/**
-	 * The summary of a streamed batch: rows created or updated are saved, unchanged ones accounted for.
-	 *
-	 * @param BatchOperationStatusInterface $status         The streaming status.
-	 * @param int                           $requestedCount The rows the caller sent.
-	 *
-	 * @return BulkSaveSummary
-	 */
-	public static function streamedSummary(BatchOperationStatusInterface $status, int $requestedCount): BulkSaveSummary {
-		$savedCount = ($status->getCreatedCount() + $status->getUpdatedCount());
-		$accounted = ($savedCount + $status->getUnchangedCount());
-
-		return new BulkSaveSummary(
-			successMessage: 'Bulk save operation completed (streaming)',
-			counts: new BulkSaveCounts(requested: $requestedCount, saved: $savedCount, accounted: $accounted),
-			extra: ['saved_objects' => $status->toArray()]
-		);
-	}//end streamedSummary()
-
-	/**
-	 * The summary of a checked batch, from the statistics the bulk save reports.
-	 *
-	 * @param array $savedObjects   The bulk save result.
-	 * @param int   $requestedCount The rows the caller sent.
-	 *
-	 * @return BulkSaveSummary
-	 */
-	public static function checkedSummary(array $savedObjects, int $requestedCount): BulkSaveSummary {
-		$statistics = ($savedObjects['statistics'] ?? []);
-		$savedCount = ((int)($statistics['saved'] ?? 0) + (int)($statistics['updated'] ?? 0));
-		$accounted = ($savedCount + (int)($statistics['unchanged'] ?? 0));
-
-		return new BulkSaveSummary(
-			successMessage: 'Bulk save operation completed successfully',
-			counts: new BulkSaveCounts(requested: $requestedCount, saved: $savedCount, accounted: $accounted),
-			extra: ['saved_objects' => $savedObjects]
-		);
-	}//end checkedSummary()
-
-	/**
-	 * What a save path lost, and why.
-	 *
-	 * @param BatchOperationStatusInterface|array $result  The streaming status, or the bulk result.
-	 * @param BulkSaveSummary                     $summary The rows submitted and accounted for.
-	 *
-	 * @return BulkSaveOutcomeInterface
-	 *
-	 * @SuppressWarnings(PHPMD.StaticAccess) BulkSaveOutcomes::from*() are named
-	 *   constructors on a value object, not calls into a collaborator — there is
-	 *   nothing here a test would want to substitute.
-	 *
-	 * @spec openspec/specs/object-lifecycle/spec.md
-	 */
-	public static function saveOutcome(BatchOperationStatusInterface|array $result, BulkSaveSummary $summary): BulkSaveOutcomeInterface {
-		$requestedCount = $summary->requestedCount;
-		$accountedCount = $summary->accountedCount;
-		if ($result instanceof BatchOperationStatusInterface) {
-			return BulkSaveOutcomes::fromBatchStatus(
-				status: $result,
-				rows: new StreamedRowCount(requested: $requestedCount, accounted: $accountedCount)
-			);
-		}
-
-		return BulkSaveOutcomes::fromBulkResult(
-			bulkResult: $result,
-			rows: new BulkRowCount(requested: $requestedCount, accounted: $accountedCount)
-		);
-	}//end saveOutcome()
 
 	/**
 	 * Answer one bulk save; see BulkSaveReport for why a shortfall never reads as a success.

@@ -29,7 +29,7 @@ use OCA\OpenRegister\Service\History\StateHistoryRebuildInterface;
 /**
  * The rebuild, the audit trail it replays and the schemas that name each lifecycle property.
  *
- * @spec openspec/changes/search-over-history-and-an-administered-dictionary/specs/zoeken-filteren/spec.md
+ * @spec openspec/specs/zoeken-filteren/spec.md
  */
 final readonly class StateHistoryRebuildSources {
 	/**
@@ -39,7 +39,7 @@ final readonly class StateHistoryRebuildSources {
 	 * @param AuditTrailMapperInterface    $audit   The audit trail walked.
 	 * @param SchemaMapperInterface        $schemas Resolves each object's schema.
 	 *
-	 * @spec openspec/changes/search-over-history-and-an-administered-dictionary/specs/zoeken-filteren/spec.md
+	 * @spec openspec/specs/zoeken-filteren/spec.md
 	 */
 	public function __construct(
 		public StateHistoryRebuildInterface $rebuild,

@@ -15,7 +15,7 @@
  *
  * @link https://OpenRegister.app
  *
- * @spec openspec/changes/instance-hardening-controls/specs/instance-hardening/spec.md#requirement-a-scope-may-require-a-second-factor-and-a-surface-may-be-bound-to-addresses-req-ihc-003
+ * @spec openspec/specs/instance-hardening/spec.md#requirement-a-scope-may-require-a-second-factor-and-a-surface-may-be-bound-to-addresses-req-ihc-003
  */
 
 declare(strict_types=1);
@@ -28,6 +28,7 @@ namespace OCA\OpenRegister\Tests\Unit\Service\Rbac;
 use OCA\OpenRegister\Db\Register;
 use OCA\OpenRegister\Db\RegisterMapperInterface;
 use OCA\OpenRegister\Db\Schema;
+use OCA\OpenRegister\Service\Rbac\SecondFactorProviders;
 use OCA\OpenRegister\Service\Rbac\SecondFactorReadGate;
 use OCP\Authentication\TwoFactorAuth\IRegistry;
 use OCP\ISession;
@@ -50,6 +51,7 @@ use RuntimeException;
 #[UsesClass(\OCA\OpenRegister\Db\Schema::class)]
 #[UsesClass(\OCA\OpenRegister\Db\Schema\ConfigurationEntryRules::class)]
 #[UsesClass(\OCA\OpenRegister\Db\Schema\ConfigurationValidator::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Rbac\SecondFactorProviders::class)]
 final class SecondFactorReadGateTest extends TestCase {
 
 	/**
@@ -222,7 +224,7 @@ final class SecondFactorReadGateTest extends TestCase {
 			}
 		);
 
-		return new SecondFactorReadGate($registry, $users, $session, $registers, $this->createMock(LoggerInterface::class));
+		return new SecondFactorReadGate(new SecondFactorProviders(registry: $registry, users: $users), $session, $registers, $this->createMock(LoggerInterface::class));
 	}//end gate()
 
 	private function schema(bool $declares): Schema {

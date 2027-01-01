@@ -1,4 +1,4 @@
-/**
+/*!
  * The initial state of the audit and search trail sidebars, pinned so the
  * way it is built can change without the state changing.
  *
@@ -6,6 +6,7 @@
  * @license EUPL-1.2
  * @copyright 2026 Conduction B.V.
  */
+
 import AuditTrailSideBar from './AuditTrailSideBar.vue'
 import SearchTrailSideBar from './SearchTrailSideBar.vue'
 

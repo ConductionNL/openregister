@@ -34,33 +34,33 @@ use OCA\OpenRegister\Service\Object\SaveObject\SaveCallStack;
 use OCA\OpenRegister\Service\Object\SaveObject\SaveLookups;
 use OCP\EventDispatcher\Event;
 use OCP\EventDispatcher\IEventDispatcher;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\NullLogger;
 
-/**
- * @covers \OCA\OpenRegister\Service\Object\SaveObject\ReferenceValidator
- * @covers \OCA\OpenRegister\Service\Object\SaveObject\ReferenceExistence
- * @uses \OCA\OpenRegister\Service\Object\SaveObject\ReferenceRefusals
- * @uses \OCA\OpenRegister\Service\Object\SaveObject\ReferenceCheck
- * @covers \OCA\OpenRegister\Service\Object\SaveObject\ReferenceFilterGuard
- * @covers \OCA\OpenRegister\Service\Object\SaveObject\ReferenceEvents
- * @covers \OCA\OpenRegister\Service\Object\SaveObject\ReferencePropertyRun
- * @uses   \OCA\OpenRegister\Db\ObjectEntity
- * @uses   \OCA\OpenRegister\Db\Schema
- * @uses   \OCA\OpenRegister\Event\AbstractReferenceValidationEvent
- * @uses   \OCA\OpenRegister\Event\ReferenceValidationFailedEvent
- * @uses   \OCA\OpenRegister\Exception\ValidationException
- * @uses   \OCA\OpenRegister\Exception\ReferenceValidationException
- * @uses   \OCA\OpenRegister\Service\Object\SaveObject\ReferenceStrictness
- * @uses   \OCA\OpenRegister\Service\Object\SaveObject\ReferenceText
- * @uses   \OCA\OpenRegister\Service\Object\SaveObject\RegisterReferenceLookup
- * @uses   \OCA\OpenRegister\Service\Object\SaveObject\SaveCallStack
- * @uses   \OCA\OpenRegister\Service\Object\SaveObject\SaveLookups
- * @uses   \OCA\OpenRegister\Service\Schemas\ReferenceFilterDeclaration
- * @uses   \OCA\OpenRegister\Formats\UuidFormat
- * @uses \OCA\OpenRegister\Exception\BrokenReference
- */
+#[CoversClass(\OCA\OpenRegister\Service\Object\SaveObject\ReferenceValidator::class)]
+#[CoversClass(\OCA\OpenRegister\Service\Object\SaveObject\ReferenceExistence::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Object\SaveObject\ReferenceRefusals::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Object\SaveObject\ReferenceCheck::class)]
+#[CoversClass(\OCA\OpenRegister\Service\Object\SaveObject\ReferenceFilterGuard::class)]
+#[CoversClass(\OCA\OpenRegister\Service\Object\SaveObject\ReferenceEvents::class)]
+#[CoversClass(\OCA\OpenRegister\Service\Object\SaveObject\ReferencePropertyRun::class)]
+#[UsesClass(\OCA\OpenRegister\Db\ObjectEntity::class)]
+#[UsesClass(\OCA\OpenRegister\Db\Schema::class)]
+#[UsesClass(\OCA\OpenRegister\Event\AbstractReferenceValidationEvent::class)]
+#[UsesClass(\OCA\OpenRegister\Event\ReferenceValidationFailedEvent::class)]
+#[UsesClass(\OCA\OpenRegister\Exception\ValidationException::class)]
+#[UsesClass(\OCA\OpenRegister\Exception\ReferenceValidationException::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Object\SaveObject\ReferenceStrictness::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Object\SaveObject\ReferenceText::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Object\SaveObject\RegisterReferenceLookup::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Object\SaveObject\SaveCallStack::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Object\SaveObject\SaveLookups::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Schemas\ReferenceFilterDeclaration::class)]
+#[UsesClass(\OCA\OpenRegister\Formats\UuidFormat::class)]
+#[UsesClass(\OCA\OpenRegister\Exception\BrokenReference::class)]
 class ReferenceValidatorTest extends TestCase {
 
 	private const UUID = '11111111-1111-4111-8111-111111111111';

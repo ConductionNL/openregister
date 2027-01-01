@@ -27,7 +27,7 @@ use Psr\Log\LoggerInterface;
 /**
  * The service bundles of the import preview API.
  *
- * @spec openspec/changes/import-preview-and-conflict-policy/specs/data-import-export/spec.md
+ * @spec openspec/specs/data-import-export/spec.md
  */
 final class ImportPreviewControllerServices {
 	/**
@@ -38,7 +38,7 @@ final class ImportPreviewControllerServices {
 	 * @param ImportPreviewPlatform $platform The platform bundle.
 	 * @param LoggerInterface|null  $logger   Logs the detail of a failed request (optional for older wiring).
 	 *
-	 * @spec openspec/changes/import-preview-and-conflict-policy/specs/data-import-export/spec.md
+	 * @spec openspec/specs/data-import-export/spec.md
 	 */
 	public function __construct(
 		public readonly ImportPreviewMappers $mappers,

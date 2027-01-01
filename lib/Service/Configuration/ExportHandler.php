@@ -164,13 +164,28 @@ class ExportHandler {
 		$this->addMappings(run: $run);
 		$this->addFlows(run: $run);
 
-		// Declare the RBAC groups this configuration depends on, in the OAS-native
-		// slot. Without this the export is LOSSY: OasService emits the same scope
-		// map for API consumers, but the configuration document never carried it,
-		// so exporting a register and re-importing it silently dropped every group
-		// declaration and left the importer nothing to provision.
-		return $this->attachDeclaredScopes(openApiSpec: $run->openApiSpec);
+		return $this->withDeclaredScopes(openApiSpec: $run->openApiSpec);
 	}//end exportConfig()
+
+	/**
+	 * The export document with the RBAC groups this configuration depends on, in the OAS-native slot.
+	 *
+	 * Without this the export is LOSSY: OasService emits the same scope map for
+	 * API consumers, but the configuration document never carried it, so
+	 * exporting a register and re-importing it silently dropped every group
+	 * declaration and left the importer nothing to provision.
+	 *
+	 * @param array<string, mixed> $openApiSpec The export document.
+	 *
+	 * @return array<string, mixed> The document, with the declared scopes when a group collector is wired.
+	 */
+	private function withDeclaredScopes(array $openApiSpec): array {
+		if ($this->groupCollector === null) {
+			return $openApiSpec;
+		}
+
+		return (new ExportDeclaredScopes(collector: $this->groupCollector))->attach(openApiSpec: $openApiSpec);
+	}//end withDeclaredScopes()
 
 	/**
 	 * The export document before any register is added: the OAS version, empty components and the header.
@@ -185,7 +200,7 @@ class ExportHandler {
 		return [
 			'openapi' => '3.0.0',
 			'components' => self::EMPTY_COMPONENTS,
-		] + $this->exportHeader(input: $input);
+		] + (new ExportDocumentHeader())->forInput(input: $input);
 	}//end emptyDocument()
 
 	/**
@@ -333,133 +348,6 @@ class ExportHandler {
 	}//end configurationToExport()
 
 	/**
-	 * The `info` and `x-openregister` blocks of an export.
-	 *
-	 * Standard OAS properties (title, description, version) go in `info`.
-	 * OpenRegister metadata goes in the `x-openregister` extension
-	 * (https://swagger.io/docs/specification/v3_0/openapi-extensions/);
-	 * instance-specific or automatically managed properties (autoUpdate,
-	 * notificationGroups, owner, organisation, registers, schemas, objects,
-	 * views, agents, sources, applications) are left out.
-	 *
-	 * @param array|Configuration|Register $input The export input.
-	 *
-	 * @return array{info: array<string, mixed>, x-openregister: mixed}
-	 *
-	 * @spec openspec/specs/data-import-export/spec.md
-	 */
-	private function exportHeader(array|Configuration|Register $input): array {
-		if ($input instanceof Configuration) {
-			return $this->configurationHeader(configuration: $input);
-		}
-
-		if ($input instanceof Register) {
-			return [
-				'info' => $this->entityInfo(entity: $input),
-				'x-openregister' => ['type' => 'register'],
-			];
-		}
-
-		return $this->arrayHeader(input: $input);
-	}//end exportHeader()
-
-	/**
-	 * The header of a configuration export: its OAS info and its OpenRegister metadata.
-	 *
-	 * @param Configuration $configuration The configuration.
-	 *
-	 * @return array{info: array<string, mixed>, x-openregister: array<string, mixed>}
-	 *
-	 * @spec openspec/specs/data-import-export/spec.md
-	 */
-	private function configurationHeader(Configuration $configuration): array {
-		return [
-			'info' => $this->entityInfo(entity: $configuration),
-			'x-openregister' => [
-				'type' => $configuration->getType(),
-				'app' => $configuration->getApp(),
-				'sourceType' => $configuration->getSourceType(),
-				'sourceUrl' => $configuration->getSourceUrl(),
-				'openregister' => $configuration->getOpenregister(),
-				'github' => $this->githubSource(configuration: $configuration),
-			],
-		];
-	}//end configurationHeader()
-
-	/**
-	 * The GitHub location a configuration is kept at.
-	 *
-	 * @param Configuration $configuration The configuration.
-	 *
-	 * @return array{repo: mixed, branch: mixed, path: mixed}
-	 *
-	 * @spec openspec/specs/data-import-export/spec.md
-	 */
-	private function githubSource(Configuration $configuration): array {
-		return [
-			'repo' => $configuration->getGithubRepo(),
-			'branch' => $configuration->getGithubBranch(),
-			'path' => $configuration->getGithubPath(),
-		];
-	}//end githubSource()
-
-	/**
-	 * The OAS `info` block of a configuration or register: title, description and version.
-	 *
-	 * @param Configuration|Register $entity The exported entity.
-	 *
-	 * @return array{title: mixed, description: mixed, version: mixed}
-	 *
-	 * @spec openspec/specs/data-import-export/spec.md
-	 */
-	private function entityInfo(Configuration|Register $entity): array {
-		return [
-			'title' => $entity->getTitle(),
-			'description' => $entity->getDescription(),
-			'version' => $entity->getVersion(),
-		];
-	}//end entityInfo()
-
-	/**
-	 * The header of an array export, with defaults for what the array leaves out.
-	 *
-	 * @param array<string, mixed> $input The export input.
-	 *
-	 * @return array{info: array<string, mixed>, x-openregister: mixed}
-	 *
-	 * @spec openspec/specs/data-import-export/spec.md
-	 */
-	private function arrayHeader(array $input): array {
-		return [
-			'info' => [
-				'title' => $input['title'] ?? 'Default Title',
-				'description' => $input['description'] ?? 'Default Description',
-				'version' => $input['version'] ?? '1.0.0',
-			],
-			'x-openregister' => $input['x-openregister'] ?? $this->arrayExtension(input: $input),
-		];
-	}//end arrayHeader()
-
-	/**
-	 * The `x-openregister` block of an array export that declares none.
-	 *
-	 * @param array<string, mixed> $input The export input.
-	 *
-	 * @return array<string, mixed>
-	 *
-	 * @spec openspec/specs/data-import-export/spec.md
-	 */
-	private function arrayExtension(array $input): array {
-		return [
-			'title' => $input['title'] ?? null,
-			'description' => $input['description'] ?? null,
-			'type' => $input['type'] ?? null,
-			'app' => $input['app'] ?? null,
-			'version' => $input['version'] ?? '1.0.0',
-		];
-	}//end arrayExtension()
-
-	/**
 	 * Add a register and its schemas to the export, with schema references as slugs.
 	 *
 	 * @param array<string, mixed> $openApiSpec The export document so far.
@@ -476,23 +364,29 @@ class ExportHandler {
 		$openApiSpec['components']['registers'][$registerSlug]['schemas'] = [];
 
 		$schemas = $this->mappers->registers->getSchemasByRegisterId($register->getId());
-		$slugs = new ExportSlugMaps(
-			schemaSlugs: $this->mappers->schemas->getIdToSlugMap(),
-			registerSlugs: $this->mappers->registers->getIdToSlugMap()
-		);
+		$slugs   = $this->exportSlugMaps();
 
 		foreach ($schemas as $schema) {
 			$this->schemasMap[$schema->getId()] = $schema;
 
-			$openApiSpec['components']['schemas'][$schema->getSlug()] = $this->exportSchema(
-				schema: $schema,
-				slugs: $slugs
-			);
+			$openApiSpec['components']['schemas'][$schema->getSlug()] = $this->exportSchema(schema: $schema, slugs: $slugs);
 			$openApiSpec['components']['registers'][$registerSlug]['schemas'][] = $schema->getSlug();
 		}
 
 		return $openApiSpec;
 	}//end withRegisterAndSchemas()
+
+	/**
+	 * The id-to-slug maps of every schema and register.
+	 *
+	 * @return ExportSlugMaps The maps.
+	 */
+	private function exportSlugMaps(): ExportSlugMaps {
+		return new ExportSlugMaps(
+			schemaSlugs: $this->mappers->schemas->getIdToSlugMap(),
+			registerSlugs: $this->mappers->registers->getIdToSlugMap()
+		);
+	}//end exportSlugMaps()
 
 	/**
 	 * A register's objects, with their register and schema named by slug where known.
@@ -506,29 +400,49 @@ class ExportHandler {
 	private function exportRegisterObjects(Register $register): array {
 		$objects = [];
 		foreach ($this->registerObjects(register: $register) as $entity) {
-			$object = $entity->jsonSerialize();
-			$registerId = (int)$object['@self']['register'];
-			$schemaId = (int)$object['@self']['schema'];
-			if ($this->readableObjects !== null) {
-				$object = $this->readableObjects->project(
-					object: $entity,
-					schema: ($this->schemasMap[$schemaId] ?? null),
-					serialised: $object
-				);
-			}
-			if (isset($this->registersMap[$registerId]) === true) {
-				$object['@self']['register'] = $this->registersMap[$registerId]->getSlug();
-			}
-
-			if (isset($this->schemasMap[$schemaId]) === true) {
-				$object['@self']['schema'] = $this->schemasMap[$schemaId]->getSlug();
-			}
-
-			$objects[] = self::withImportableSlug(object: $object);
+			$objects[] = $this->exportedObject(entity: $entity);
 		}
 
 		return $objects;
 	}//end exportRegisterObjects()
+
+	/**
+	 * One object as the export carries it: read-projected, slugs for register and schema, importable slug.
+	 *
+	 * @param ObjectEntity $entity The stored object entity.
+	 *
+	 * @return array<string, mixed> The exported object.
+	 */
+	private function exportedObject(ObjectEntity $entity): array {
+		$object = $entity->jsonSerialize();
+		if ($this->readableObjects !== null) {
+			$schema = ($this->schemasMap[(int)$object['@self']['schema']] ?? null);
+			$object = $this->readableObjects->project(object: $entity, schema: $schema, serialised: $object);
+		}
+
+		return self::withImportableSlug(object: $this->withSlugs(object: $object));
+	}//end exportedObject()
+
+	/**
+	 * The object with its register and schema ids replaced by their slugs, where they are known.
+	 *
+	 * @param array<string, mixed> $object The serialised object.
+	 *
+	 * @return array<string, mixed> The object with slugs.
+	 */
+	private function withSlugs(array $object): array {
+		$registerId = (int)$object['@self']['register'];
+		$schemaId   = (int)$object['@self']['schema'];
+		if (isset($this->registersMap[$registerId]) === true) {
+			$object['@self']['register'] = $this->registersMap[$registerId]->getSlug();
+		}
+
+		if (isset($this->schemasMap[$schemaId]) === true) {
+			$object['@self']['schema'] = $this->schemasMap[$schemaId]->getSlug();
+		}
+
+		return $object;
+	}//end withSlugs()
 
 	/**
 	 * An exported object with a slug the import can find it by.
@@ -638,76 +552,6 @@ class ExportHandler {
 			]
 		);
 	}//end logMappingFailure()
-
-	/**
-	 * Attach the declared-group scope map to an exported configuration document.
-	 *
-	 * Group ids come from the exported registers and schemas themselves, so the
-	 * map can never drift from the authorization blocks it accompanies. Reserved
-	 * principals are re-added for parity with {@see \OCA\OpenRegister\Service\OasService}:
-	 * `admin` is always a valid scope, and `public` is emitted only when the
-	 * configuration actually grants anonymous access.
-	 *
-	 * @param array<string, mixed> $openApiSpec The assembled export document.
-	 *
-	 * @return array<string, mixed> The document with `components.securitySchemes` populated.
-	 *
-	 * @spec openspec/specs/rbac-scopes/spec.md
-	 */
-	private function attachDeclaredScopes(array $openApiSpec): array {
-		$collector = $this->groupCollector;
-		if ($collector === null) {
-			return $openApiSpec;
-		}
-
-		$raw = array_merge(
-			$collector->fromAuthorizationOwners(owners: ($openApiSpec['components']['registers'] ?? [])),
-			$collector->fromSchemaDefinitions(schemas: ($openApiSpec['components']['schemas'] ?? []))
-		);
-
-		$groups = $collector->provisionable(groups: $raw);
-
-		// `admin` always has access to every operation; `public` only appears when
-		// the configuration itself named it as a principal.
-		$scopeNames = array_merge(['admin'], $groups);
-		if (in_array('public', $raw, true) === true) {
-			$scopeNames[] = 'public';
-		}
-
-		$scopes = [];
-		foreach ($scopeNames as $group) {
-			$scopes[$group] = $this->describeScope(group: $group);
-		}
-
-		$openApiSpec['components']['securitySchemes']['oauth2']['flows']['authorizationCode']['scopes'] = $scopes;
-
-		return $openApiSpec;
-	}//end attachDeclaredScopes()
-
-	/**
-	 * Human-readable description for one OAuth2 scope.
-	 *
-	 * Mirrors {@see \OCA\OpenRegister\Service\OasService::getScopeDescription()} so
-	 * an exported configuration and a generated API spec describe the same group
-	 * identically.
-	 *
-	 * @param string $group The Nextcloud group id.
-	 *
-	 * @return string The scope description.
-	 *
-	 * @spec openspec/specs/rbac-scopes/spec.md
-	 */
-	private function describeScope(string $group): string {
-		if ($group === 'admin') {
-			return 'Full administrative access';
-		}
-
-		if ($group === 'public') {
-			return 'Public (unauthenticated) access';
-		}
-
-		return 'Access for ' . $group . ' group';
-	}//end describeScope()
 
 	/**
 	 * Export a register to OpenAPI format.

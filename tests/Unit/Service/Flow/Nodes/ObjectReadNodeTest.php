@@ -34,28 +34,34 @@ use OCP\IL10N;
 use OCP\IURLGenerator;
 use OCP\IUser;
 use OCP\IUserManager;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use RuntimeException;
 use UnexpectedValueException;
 use OCA\OpenRegister\Service\Flow\Nodes\FlowNodePresentation;
 
-/**
- * @covers \OCA\OpenRegister\Service\Flow\Nodes\ObjectReadNode
- * @uses \OCA\OpenRegister\Db\ObjectEntity
- * @uses \OCA\OpenRegister\Db\Register
- * @uses \OCA\OpenRegister\Db\Schema
- * @uses \OCA\OpenRegister\Service\Flow\FlowItems
- * @uses \OCA\OpenRegister\Service\Flow\FlowValueTemplate
- * @uses \OCA\OpenRegister\Service\Flow\FlowItemOptions
- * @uses \OCA\OpenRegister\Service\Flow\FlowItemShape
- * @uses \OCA\OpenRegister\Service\Flow\FlowNodeCall
- * @uses \OCA\OpenRegister\Service\Flow\FlowValueRenderer
- * @uses \OCA\OpenRegister\Service\Flow\Nodes\FlowNodePresentation
- * @uses \OCA\OpenRegister\Service\Flow\Nodes\NodeInvocation
- * @uses \OCA\OpenRegister\Service\Flow\Nodes\ObjectNodeSources
- * @uses \OCA\OpenRegister\Service\Flow\Nodes\ObjectReadQuery
- * @uses \OCA\OpenRegister\Service\Flow\Nodes\ObjectReadRun
- */
+#[CoversClass(\OCA\OpenRegister\Service\Flow\Nodes\ObjectReadNode::class)]
+#[UsesClass(\OCA\OpenRegister\Db\ObjectEntity::class)]
+#[UsesClass(\OCA\OpenRegister\Db\Register::class)]
+#[UsesClass(\OCA\OpenRegister\Db\Schema::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Flow\FlowItems::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Flow\FlowValueTemplate::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Flow\FlowItemOptions::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Flow\FlowItemShape::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Flow\FlowNodeCall::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Flow\FlowValueRenderer::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Flow\Nodes\FlowNodePresentation::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Flow\Nodes\NodeInvocation::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Flow\Nodes\ObjectNodeSources::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Flow\Nodes\ObjectReadQuery::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Flow\Nodes\ObjectReadRun::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Flow\Nodes\ObjectReadOwner::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Kernel\Contracts\ListQuery::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Service\Flow\FlowFieldPath::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Service\Flow\Nodes\ObjectReadQueries::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Service\Flow\Nodes\ObjectReadReader::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Service\Flow\Nodes\ObjectReadTargets::class)]
 final class ObjectReadNodeTest extends TestCase {
 
 	/**
@@ -587,6 +593,50 @@ final class ObjectReadNodeTest extends TestCase {
 		$this->assertSame([[0, 100], [100, 100], [700, 100]], $seen);
 
 	}//end testAPagedReadStartsAtItsPass()
+
+	/**
+	 * A paged read past the last page returns no item, so the repeat step ends.
+	 *
+	 * @return void
+	 */
+	public function testAPagedReadPastTheEndReturnsNoItem(): void {
+		$this->objects->method('findAll')->willReturnCallback(
+			fn (array $config = [], bool $_rbac = true, bool $_multitenancy = true): array => ($config['offset'] === 0 ? [$this->entity('uuid-1', ['holder' => 'issue-7'])] : [])
+		);
+		$read = fn (int $pass): array => $this->node->execute(new FlowNodeCall(
+			items: [FlowItems::item(json: ['iteration' => ['index' => $pass]])],
+			config: $this->config(['paged' => true, 'limit' => 100]),
+			context: $this->ownedContext
+		));
+
+		$this->assertCount(1, $read(0));
+		$this->assertSame([], $read(1));
+
+	}//end testAPagedReadPastTheEndReturnsNoItem()
+
+	/**
+	 * An unpaged read, or a paged read outside a repeat step, keeps its item when nothing matches.
+	 *
+	 * @return void
+	 */
+	public function testAnEmptyReadOutsideARepeatKeepsItsItem(): void {
+		$this->objects->method('findAll')->willReturn([]);
+
+		$unpaged = $this->node->execute(new FlowNodeCall(
+			items: [FlowItems::item(json: ['iteration' => ['index' => 3]])],
+			config: $this->config(),
+			context: $this->ownedContext
+		));
+		$outside = $this->node->execute(new FlowNodeCall(
+			items: [FlowItems::item(json: [])],
+			config: $this->config(['paged' => true]),
+			context: $this->ownedContext
+		));
+
+		$this->assertCount(1, $unpaged);
+		$this->assertCount(1, $outside);
+
+	}//end testAnEmptyReadOutsideARepeatKeepsItsItem()
 
 	/**
 	 * Without `paged`, or outside a repeat step, the read starts at the first object.

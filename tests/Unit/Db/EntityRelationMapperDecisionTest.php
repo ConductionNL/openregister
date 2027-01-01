@@ -26,17 +26,20 @@ use InvalidArgumentException;
 use OCA\OpenRegister\Db\AuditTrailMapperInterface;
 use OCA\OpenRegister\Db\EntityRelation;
 use OCA\OpenRegister\Db\EntityRelationDecisionRules;
+use OCA\OpenRegister\Db\EntityRelationDecisionNotices;
 use OCA\OpenRegister\Db\EntityRelationMapper;
 use OCA\OpenRegister\Kernel\Contracts\EntityEventsInterface;
 use OCP\IDBConnection;
 use OCP\IUserSession;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 use ReflectionMethod;
 
-/**
- * @covers \OCA\OpenRegister\Db\EntityRelationMapper
- */
+#[CoversClass(\OCA\OpenRegister\Db\EntityRelationMapper::class)]
+#[UsesClass(\OCA\OpenRegister\Db\EntityRelationDecisionNotices::class)]
+#[UsesClass(\OCA\OpenRegister\Db\EntityRelationDecisionRules::class)]
 class EntityRelationMapperDecisionTest extends TestCase {
 
 	/**
@@ -66,9 +69,8 @@ class EntityRelationMapperDecisionTest extends TestCase {
 		$db->expects($this->never())->method('getQueryBuilder');
 		$mapper = new EntityRelationMapper(
 			$db,
-			$this->createMock(AuditTrailMapperInterface::class),
+			new EntityRelationDecisionNotices($this->createMock(AuditTrailMapperInterface::class), $this->createMock(EntityEventsInterface::class)),
 			$this->createMock(IUserSession::class),
-			$this->createMock(EntityEventsInterface::class),
 			$this->createMock(LoggerInterface::class)
 		);
 

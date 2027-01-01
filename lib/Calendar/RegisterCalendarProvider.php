@@ -86,7 +86,7 @@ class RegisterCalendarProvider implements ICalendarProvider {
 	 * @param string $principalUri The principal URI (e.g., principals/users/admin)
 	 * @param array $calendarUris Optional URI filter to return only specific calendars
 	 *
-	 * @return array Array of ICalendar instances
+	 * @return array<array-key, ICalendar> The ICalendar instances
 	 *
 	 * @spec openspec/specs/calendar-integration/spec.md
 	 * @spec openspec/specs/calendar-integration/spec.md
@@ -193,8 +193,7 @@ class RegisterCalendarProvider implements ICalendarProvider {
 	private function calendarFor(array $schemaData, string $principalUri): ICalendar {
 		if ($this->declaredDates->declaresDates(schema: $schemaData['schema'], config: $schemaData['config']) === true) {
 			return $this->declaredDates->schemaCalendar(
-				schema: $schemaData['schema'],
-				config: $schemaData['config'],
+				definition: new CalendarDefinition(schema: $schemaData['schema'], config: $schemaData['config']),
 				principalUri: $principalUri
 			);
 		}

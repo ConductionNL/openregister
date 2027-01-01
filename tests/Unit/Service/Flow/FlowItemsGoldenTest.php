@@ -30,17 +30,17 @@ use OCA\OpenRegister\Service\Flow\LiveSubject;
 use OCA\OpenRegister\Service\Flow\FlowSubjectItems;
 use OCA\OpenRegister\Service\Flow\FlowItemOptions;
 use OCA\OpenRegister\Service\Flow\FlowItems;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use stdClass;
 use Throwable;
 
-/**
- * @covers \OCA\OpenRegister\Service\Flow\FlowItems
- * @uses \OCA\OpenRegister\Service\Flow\FlowItemOptions
- * @uses \OCA\OpenRegister\Service\Flow\FlowItemShape
- * @uses \OCA\OpenRegister\Service\Flow\FlowSubjectItems
- * @uses \OCA\OpenRegister\Service\Flow\LiveSubject
- */
+#[CoversClass(\OCA\OpenRegister\Service\Flow\FlowItems::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Flow\FlowItemOptions::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Flow\FlowItemShape::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Flow\FlowSubjectItems::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Flow\LiveSubject::class)]
 class FlowItemsGoldenTest extends TestCase {
 
 	/**

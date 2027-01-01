@@ -51,6 +51,7 @@ use OCA\OpenRegister\Service\ConfigurationDeployment\ConfigurationScope;
 use OCA\OpenRegister\Service\ConfigurationDeployment\ConfigurationValueStore;
 use OCA\OpenRegister\Service\ConfigurationDeployment\DeploymentRefusedException;
 use OCP\IAppConfig;
+use OCP\IUser;
 use OCP\IUserSession;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
@@ -287,6 +288,23 @@ final class ConfigurationBundleServiceTest extends TestCase {
 		$this->assertSame('zaaktype-standaard', $service->bind('zaaktype-standaard', 'bezwaar')->getBundle());
 	}//end testRebindingASubjectToTheBundleItAlreadyFollowsChangesNothing()
 
+	public function testANewBindingIsStoredTrimmedAndNamesWhoMadeIt(): void {
+		$user = $this->createMock(IUser::class);
+		$user->method('getUID')->willReturn('anna');
+		$session = $this->createMock(IUserSession::class);
+		$session->method('getUser')->willReturn($user);
+
+		$created = new ConfigurationBinding();
+		$mapper  = $this->bindingMapper([]);
+		$mapper->expects($this->once())->method('createFromArray')->with(
+			['bundle' => 'zaaktype-standaard', 'subject' => 'bezwaar', 'subjectType' => ConfigurationBinding::TYPE_SCHEMA, 'createdBy' => 'anna']
+		)->willReturn($created);
+
+		$service = new ConfigurationBundleService($mapper, $this->valueMapper([]), $this->createMock(ConfigurationDraftService::class), $session);
+
+		$this->assertSame($created, $service->bind(' zaaktype-standaard ', ' bezwaar '));
+	}//end testANewBindingIsStoredTrimmedAndNamesWhoMadeIt()
+
 	public function testACopiedMatrixLandsAsDraftsAndNeverAsLiveValues(): void {
 		$rows = [
 			$this->row(ConfigurationLayer::SUBJECT, 'behandelaar', 'permission.read', true),
@@ -311,6 +329,7 @@ final class ConfigurationBundleServiceTest extends TestCase {
 		// a copy that takes more than it was asked for cannot be reviewed
 		// against what was asked.
 		$this->assertCount(2, $copied);
+		$this->assertSame(['key' => 'permission.read', 'layer' => ConfigurationLayer::SUBJECT, 'layerRef' => 'meelezer'], $copied[0]);
 		$this->assertSame(['permission.read', 'permission.write'], array_column($staged, 'key'));
 		$this->assertSame(['meelezer', 'meelezer'], array_column($staged, 'ref'));
 		$this->assertSame(['set-1', 'set-1'], array_column($staged, 'set'));

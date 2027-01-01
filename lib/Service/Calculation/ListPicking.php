@@ -47,7 +47,7 @@ trait ListPicking {
 	 *
 	 * @throws EvaluationException When the operand is malformed or `from` is not a list.
 	 *
-	 * @spec openspec/changes/calculation-pick-operator/specs/computed-fields/spec.md#requirement-an-item-is-picked-out-of-a-list-by-one-of-its-keys-req-pick-01
+	 * @spec openspec/specs/computed-fields/spec.md#requirement-an-item-is-picked-out-of-a-list-by-one-of-its-keys-req-pick-01
 	 */
 	private function pick(array $object, mixed $args): mixed {
 		$this->requirePickShape(args: $args);
@@ -59,7 +59,7 @@ trait ListPicking {
 
 		$wanted = $this->normaliseForCompare(v: $this->evaluateNode(object: $object, expression: $args['equals']));
 		foreach ($list as $item) {
-			if ($this->pickMatches(item: $item, where: $args['where'], wanted: $wanted) === true) {
+			if ($this->pickMatches(item: $item, wanted: ['where' => $args['where'], 'value' => $wanted]) === true) {
 				return $this->pickedValue(item: $item, take: ($args['take'] ?? null));
 			}
 		}
@@ -93,19 +93,18 @@ trait ListPicking {
 	/**
 	 * Whether an item of the list carries `where` with the wanted value.
 	 *
-	 * @param mixed  $item   The item.
-	 * @param string $where  The key to compare.
-	 * @param mixed  $wanted The normalised value of `equals`.
+	 * @param mixed                              $item   The item.
+	 * @param array{where: string, value: mixed} $wanted The key to compare and the normalised value of `equals`.
 	 *
 	 * @return bool True when the item matches.
 	 */
-	private function pickMatches(mixed $item, string $where, mixed $wanted): bool {
-		if (is_array($item) === false || array_key_exists($where, $item) === false) {
+	private function pickMatches(mixed $item, array $wanted): bool {
+		if (is_array($item) === false || array_key_exists($wanted['where'], $item) === false) {
 			return false;
 		}
 
 		// Loose on purpose, like the evaluator's own `eq`: 1 and "1" are the same answer.
-		return ($this->normaliseForCompare(v: $item[$where]) == $wanted);
+		return ($this->normaliseForCompare(v: $item[$wanted['where']]) == $wanted['value']);
 	}//end pickMatches()
 
 	/**

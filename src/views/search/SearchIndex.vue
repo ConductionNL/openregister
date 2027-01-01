@@ -72,18 +72,16 @@ function searchArea(vm, area) {
 }
 
 /**
- * Run a step only while the area is still the one drawn. `vm.mapArea` reads
- * back as Vue's reactive proxy of `area`, never `area` itself, so the
- * comparison is on the raw object. On the proxy it was always false and no
- * answer was ever shown.
+ * Whether the area is still the one drawn. `vm.mapArea` reads back as Vue's
+ * reactive proxy of `area`, never `area` itself, so the comparison is on the
+ * raw object. On the proxy it was always false and no answer was ever shown.
  *
  * @param {object} vm The page.
  * @param {object} area The area that was drawn.
- * @param {() => void} apply The step.
- * @return {void}
+ * @return {boolean} True while `area` is the drawn one.
  */
-function ifStillDrawn(vm, area, apply) {
-	if (toRaw(vm.mapArea) === area) apply()
+function isStillDrawn(vm, area) {
+	return toRaw(vm.mapArea) === area
 }
 
 /**
@@ -203,11 +201,10 @@ async function runExport(vm) {
  * Fetch a bigger board: the backend paginates every column with the same `_limit`.
  *
  * @param {object} vm The page.
- * @param {string|number} value The column's value.
- * @param {number} offset The column's current card count.
+ * @param {{value: string|number, offset: number}} column The column's value and its current card count.
  * @return {Promise<object>} The board.
  */
-function fetchBiggerBoard(vm, value, offset) {
+function fetchBiggerBoard(vm, { value, offset }) {
 	const currentLimit =
 		vm.kanbanBoard?.columns?.find((c) => c.value === value)?.limit || 20
 	return viewsStore.fetchKanbanBoard(vm.activeViewId, {
@@ -217,21 +214,30 @@ function fetchBiggerBoard(vm, value, offset) {
 }
 
 /**
- * Take only the requesting column's cards from a board, leaving the other
- * (already-loaded) columns' local state untouched.
+ * The column with the given value on a board.
+ *
+ * @param {object} board The board.
+ * @param {string|number} value The column's value.
+ * @return {object|undefined} The column.
+ */
+function columnOf(board, value) {
+	return board?.columns?.find((c) => c.value === value)
+}
+
+/**
+ * Take only the requesting column's cards from a refetched board, leaving the
+ * other (already-loaded) columns' local state untouched.
  *
  * @param {object} vm The page.
- * @param {object} board The refetched board.
- * @param {string|number} value The column's value.
+ * @param {object|undefined} updatedColumn The column from the refetched board.
  * @return {void}
  */
-function takeColumn(vm, board, value) {
-	const updatedColumn = board?.columns?.find((c) => c.value === value)
+function takeColumn(vm, updatedColumn) {
 	if (updatedColumn && vm.kanbanBoard) {
 		vm.kanbanBoard = {
 			...vm.kanbanBoard,
 			columns: vm.kanbanBoard.columns.map((c) =>
-				c.value === value ? updatedColumn : c,
+				c.value === updatedColumn.value ? updatedColumn : c,
 			),
 		}
 	}
@@ -241,11 +247,10 @@ function takeColumn(vm, board, value) {
  * The calendar objects of a visible range.
  *
  * @param {object} vm The page.
- * @param {string} rangeStart Inclusive range start (ISO date).
- * @param {string} rangeEnd Inclusive range end (ISO date).
+ * @param {{rangeStart: string, rangeEnd: string}} range The inclusive range start and end (ISO dates).
  * @return {Promise<Array<object>>} The objects.
  */
-async function calendarObjectsFor(vm, rangeStart, rangeEnd) {
+async function calendarObjectsFor(vm, { rangeStart, rangeEnd }) {
 	const result = await viewsStore.fetchCalendarObjects(vm.activeViewId, {
 		rangeStart,
 		rangeEnd,
@@ -315,16 +320,25 @@ function extendSearch(key) {
 }
 
 /**
- * The display title of the entity with the given id in a store list: its
- * label, else its title; the fallback when the list does not hold it.
+ * The entity with the given id in a store list.
  *
  * @param {Array<object>} list The registers or schemas
  * @param {number|string} id The id to look up
- * @param {string} fallback The title when no entity matches
+ * @return {object|undefined} The entity
+ */
+function entityById(list, id) {
+	return list.find((item) => item.id === id)
+}
+
+/**
+ * The display title of an entity: its label, else its title; the fallback
+ * when there is no entity.
+ *
+ * @param {object|undefined} entity The register or schema
+ * @param {string} fallback The title when there is no entity
  * @return {string} The title
  */
-function entityTitle(list, id, fallback) {
-	const entity = list.find((item) => item.id === id)
+function entityTitle(entity, fallback) {
 	return entity ? entity.label || entity.title : fallback
 }
 
@@ -487,12 +501,12 @@ export default {
 			if (!this.hasSelectedRegisters) return 'No register selected'
 			const { register, schema } = objectStore.searchParams
 			const regTitle = entityTitle(
-				registerStore.registerList,
-				register,
+				entityById(registerStore.registerList, register),
 				'Register',
 			)
 			if (!this.hasSelectedSchemas) return `${regTitle} / No schema selected`
-			return `${regTitle} / ${entityTitle(schemaStore.schemaList, schema, 'Schema')}`
+			const schemaEntity = entityById(schemaStore.schemaList, schema)
+			return `${regTitle} / ${entityTitle(schemaEntity, 'Schema')}`
 		},
 
 		/**
@@ -558,7 +572,7 @@ export default {
 		 * "Change a field" on the selection strip: the listed schema's settable
 		 * properties, once a register and a schema are chosen (tables-bulk-jobs 2.1).
 		 *
-		 * @spec openspec/changes/archive/2026-12-05-tables-bulk-jobs-and-file-search/specs/bulk-action-jobs/spec.md
+		 * @spec openspec/specs/bulk-action-jobs/spec.md
 		 * @return {{fields: Array<string>}|null}
 		 */
 		bulkEdit() {
@@ -571,7 +585,7 @@ export default {
 		/**
 		 * The page's own search, for a bulk job over every matching row.
 		 *
-		 * @spec openspec/changes/archive/2026-12-05-tables-bulk-jobs-and-file-search/specs/bulk-action-jobs/spec.md
+		 * @spec openspec/specs/bulk-action-jobs/spec.md
 		 * @return {object|null}
 		 */
 		bulkQuery() {
@@ -681,7 +695,7 @@ export default {
 		/**
 		 * The active view's tree config (`labelField`/`fields`).
 		 *
-		 * @spec openspec/changes/records-tree-view/specs/saved-search-views/spec.md#requirement-a-saved-view-can-present-hierarchical-records-as-a-tree
+		 * @spec openspec/specs/saved-search-views/spec.md#requirement-a-saved-view-can-present-hierarchical-records-as-a-tree
 		 * @return {object}
 		 */
 		treeConfig() {
@@ -691,7 +705,7 @@ export default {
 		/**
 		 * The register the tree lists from.
 		 *
-		 * @spec openspec/changes/records-tree-view/specs/saved-search-views/spec.md#requirement-a-saved-view-can-present-hierarchical-records-as-a-tree
+		 * @spec openspec/specs/saved-search-views/spec.md#requirement-a-saved-view-can-present-hierarchical-records-as-a-tree
 		 * @return {string|number}
 		 */
 		treeRegister() {
@@ -872,11 +886,9 @@ export default {
 			this.mapError = ''
 			try {
 				const results = await searchArea(this, area)
-				ifStillDrawn(this, area, () => {
-					this.mapAreaObjects = results
-				})
+				if (isStillDrawn(this, area)) this.mapAreaObjects = results
 			} catch {
-				ifStillDrawn(this, area, () => showAreaFailure(this))
+				if (isStillDrawn(this, area)) showAreaFailure(this)
 			} finally {
 				this.mapLoading = false
 			}
@@ -1033,7 +1045,7 @@ export default {
 		 * the new presentation is fetched again.
 		 *
 		 * @param {object|null} presentation The session presentation, or null
-		 * @spec openspec/changes/archive/2026-12-05-saved-view-presentation-picker/tasks.md#2.3
+		 * @spec openspec/specs/saved-search-views/spec.md
 		 * @return {void}
 		 */
 		handleSessionPresentation(presentation) {
@@ -1217,7 +1229,7 @@ export default {
 		 * Export the selection, or every row the filter matches, as a bulk
 		 * job that fills one CSV under Exports in the user's Files.
 		 *
-		 * @spec openspec/changes/archive/2026-12-05-tables-bulk-jobs-and-file-search/specs/bulk-action-jobs/spec.md#requirement-the-tables-page-runs-bulk-actions-as-jobs
+		 * @spec openspec/specs/bulk-action-jobs/spec.md#requirement-the-tables-page-runs-bulk-actions-as-jobs
 		 * @return {Promise<void>}
 		 */
 		async handleMassExport() {
@@ -1242,7 +1254,7 @@ export default {
 		 * register and schema address it.
 		 *
 		 * @param {Array} ids The selected row ids.
-		 * @spec openspec/changes/archive/2026-12-05-records-bulk-transition/specs/object-lifecycle/spec.md#requirement-a-bulk-job-can-move-selected-records-through-one-lifecycle-action
+		 * @spec openspec/specs/object-lifecycle/spec.md#requirement-a-bulk-job-can-move-selected-records-through-one-lifecycle-action
 		 * @return {void}
 		 */
 		handleMassTransition(ids) {
@@ -1343,7 +1355,8 @@ export default {
 			if (!this.activeViewId) return
 			this.loadingColumns = [...this.loadingColumns, value]
 			try {
-				takeColumn(this, await fetchBiggerBoard(this, value, offset), value)
+				const board = await fetchBiggerBoard(this, { value, offset })
+				takeColumn(this, columnOf(board, value))
 			} catch (e) {
 				console.error('[SearchIndex] Error loading more kanban cards:', e)
 			} finally {
@@ -1413,11 +1426,10 @@ export default {
 			if (!this.activeViewId) return
 			this.calendarLoading = true
 			try {
-				this.calendarObjects = await calendarObjectsFor(
-					this,
+				this.calendarObjects = await calendarObjectsFor(this, {
 					rangeStart,
 					rangeEnd,
-				)
+				})
 			} catch (e) {
 				console.error('[SearchIndex] Error fetching calendar range:', e)
 			} finally {

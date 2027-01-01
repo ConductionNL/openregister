@@ -28,6 +28,8 @@ use OCP\IGroupManager;
 use OCP\IRequest;
 use OCP\IUser;
 use OCP\IUserSession;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
@@ -35,21 +37,28 @@ use Psr\Log\LoggerInterface;
 /**
  * `PUT /api/files/{id}/text` stores text a caller already extracted, with its OCR word boxes.
  *
- * @covers \OCA\OpenRegister\Files\Controller\FileTextController
- * @covers \OCA\OpenRegister\Files\Controller\Support\ProvidedTextBody
- * @covers \OCA\OpenRegister\Files\Service\File\CallerFileAccess
- * @uses \OCA\OpenRegister\Controller\Support\ControllerSession
- * @uses \OCA\OpenRegister\Files\Controller\Support\FileTextControllerServices
- * @uses \OCA\OpenRegister\Files\Controller\Support\FileTextDomain
- * @uses \OCA\OpenRegister\Files\Controller\Support\FileTextMappers
- * @uses \OCA\OpenRegister\Files\Controller\Support\FileTextPlatform
- * @uses \OCA\OpenRegister\Files\Controller\Support\PolicyContextParam
- * @uses \OCA\OpenRegister\Files\Service\ProvidedTextRequest
- * @uses \OCA\OpenRegister\Service\File\OcrWords
- *
  * @spec openspec/specs/image-anonymisation/spec.md#requirement-images-and-image-content-are-detected-through-one-seam-req-ais-001
- * @uses \OCA\OpenRegister\AppInfo\ClassAliasMap
  */
+#[CoversClass(\OCA\OpenRegister\Files\Controller\FileTextController::class)]
+#[CoversClass(\OCA\OpenRegister\Files\Controller\Support\ProvidedTextBody::class)]
+#[CoversClass(\OCA\OpenRegister\Files\Service\File\CallerFileAccess::class)]
+#[UsesClass(\OCA\OpenRegister\Controller\Support\ControllerSession::class)]
+#[UsesClass(\OCA\OpenRegister\Files\Controller\Support\FileTextControllerServices::class)]
+#[UsesClass(\OCA\OpenRegister\Files\Controller\Support\FileTextDomain::class)]
+#[UsesClass(\OCA\OpenRegister\Files\Controller\Support\FileTextMappers::class)]
+#[UsesClass(\OCA\OpenRegister\Files\Controller\Support\FileTextPlatform::class)]
+#[UsesClass(\OCA\OpenRegister\Files\Controller\Support\PolicyContextParam::class)]
+#[UsesClass(\OCA\OpenRegister\Files\Service\ProvidedTextRequest::class)]
+#[UsesClass(\OCA\OpenRegister\Service\File\OcrWords::class)]
+#[UsesClass(\OCA\OpenRegister\AppInfo\ClassAliasMap::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Files\Controller\Support\AnonymizationPlanner::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Files\Controller\Support\AnonymizationReport::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Files\Controller\Support\AnonymizeRequestOptions::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Files\Controller\Support\FileAccessScopes::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Files\Controller\Support\FileTextEndpoints::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Files\Controller\Support\ManualEntityEndpoint::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Files\Controller\Support\PdfAnonymisationFailure::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Files\Controller\Support\ProvidedTextReader::class)]
 final class FileTextControllerProvidedTextTest extends TestCase {
 
 	private const WORDS = [
@@ -158,6 +167,7 @@ final class FileTextControllerProvidedTextTest extends TestCase {
 		$response = $this->controller(['text' => 'Iets anders'], [$this->file(false)])->provideFileText(42);
 
 		$this->assertSame(Http::STATUS_FORBIDDEN, $response->getStatus());
+		$this->assertSame(expected: ['success' => false, 'message' => 'You may not change this file.', 'fileId' => 42], actual: $response->getData());
 	}//end testAReadOnlyShareMayNotRewriteTheText()
 
 	public function testAFileTheCallerCannotOpenIsNotFound(): void {
@@ -166,6 +176,7 @@ final class FileTextControllerProvidedTextTest extends TestCase {
 		$response = $this->controller(['text' => 'Iets'], [])->provideFileText(42);
 
 		$this->assertSame(Http::STATUS_NOT_FOUND, $response->getStatus());
+		$this->assertSame(expected: ['success' => false, 'message' => 'File not found.', 'fileId' => 42], actual: $response->getData());
 	}//end testAFileTheCallerCannotOpenIsNotFound()
 
 	public function testABoxOutsideTheImageIsRefusedBeforeAnythingIsStored(): void {

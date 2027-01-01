@@ -91,13 +91,13 @@ class CollectiveLinkService implements CollectiveLinkServiceInterface {
 	 *
 	 * @param CollectiveLinkMapperInterface $collectiveLinkMapper Persistence for link rows.
 	 * @param ContainerInterface $container Container for late-bound Collectives classes.
-	 * @param LinkServiceRuntime $runtime Whether the app is enabled, the current user, and the logger.
+	 * @param LinkServiceRuntimeInterface $runtime Whether the app is enabled, the current user, and the logger.
 	 * @param IURLGenerator $urlGenerator URL generator for deep links.
 	 */
 	public function __construct(
 		private readonly CollectiveLinkMapperInterface $collectiveLinkMapper,
 		private readonly ContainerInterface $container,
-		private readonly LinkServiceRuntime $runtime,
+		private readonly LinkServiceRuntimeInterface $runtime,
 		private readonly IURLGenerator $urlGenerator,
 	) {
 	}//end __construct()
@@ -266,14 +266,7 @@ class CollectiveLinkService implements CollectiveLinkServiceInterface {
 	 * @throws Exception Missing collective (400), Collectives unavailable (503) or create failure (500).
 	 */
 	private function createPage(int $collectiveId, string $title): int {
-		if ($collectiveId === 0) {
-			throw new Exception('Collective id is required', 400);
-		}
-
-		$pageService = $this->getPageService();
-		if ($pageService === null) {
-			throw new Exception('NC Collectives is not available', 503);
-		}
+		$pageService = $this->pageServiceFor(collectiveId: $collectiveId);
 
 		try {
 			$uid = $this->runtime->requireUid();
@@ -285,6 +278,28 @@ class CollectiveLinkService implements CollectiveLinkServiceInterface {
 			throw new Exception('Failed to create Collectives page', 500);
 		}
 	}//end createPage()
+
+	/**
+	 * The Collectives page service for a target collective.
+	 *
+	 * @param int $collectiveId Target collective id.
+	 *
+	 * @return object The page service.
+	 *
+	 * @throws Exception Missing collective (400) or Collectives unavailable (503).
+	 */
+	private function pageServiceFor(int $collectiveId): object {
+		if ($collectiveId === 0) {
+			throw new Exception('Collective id is required', 400);
+		}
+
+		$pageService = $this->getPageService();
+		if ($pageService === null) {
+			throw new Exception('NC Collectives is not available', 503);
+		}
+
+		return $pageService;
+	}//end pageServiceFor()
 
 	/**
 	 * The page a new top-level page is created under: the collective's landing page.
@@ -532,12 +547,8 @@ class CollectiveLinkService implements CollectiveLinkServiceInterface {
 	 * @return array<int,array<string,mixed>> The rows; empty when the pages cannot be read.
 	 */
 	private function collectPages(PageSearch $search, object $collective): array {
-		try {
-			$owner = ['collectiveId' => (int)$collective->getId(), 'collectiveName' => (string)$collective->getName()];
-			$pages = $search->pageService->findAll($owner['collectiveId'], $search->uid);
-		} catch (Throwable $e) {
-			return [];
-		}
+		$owner = ['collectiveId' => (int)$collective->getId(), 'collectiveName' => (string)$collective->getName()];
+		$pages = $this->findCollectivePages(search: $search, collectiveId: $owner['collectiveId']);
 
 		$rows = [];
 		foreach ($pages as $page) {
@@ -549,6 +560,22 @@ class CollectiveLinkService implements CollectiveLinkServiceInterface {
 
 		return $rows;
 	}//end collectPages()
+
+	/**
+	 * The pages of one collective, or none when Collectives cannot list them.
+	 *
+	 * @param PageSearch $search       The search and its page service.
+	 * @param int        $collectiveId The collective to list.
+	 *
+	 * @return iterable The pages.
+	 */
+	private function findCollectivePages(PageSearch $search, int $collectiveId): iterable {
+		try {
+			return $search->pageService->findAll($collectiveId, $search->uid);
+		} catch (Throwable $e) {
+			return [];
+		}
+	}//end findCollectivePages()
 
 	/**
 	 * Map a single NC Collectives page into a picker row without its

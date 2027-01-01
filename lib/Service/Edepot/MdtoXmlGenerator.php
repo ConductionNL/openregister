@@ -355,7 +355,10 @@ class MdtoXmlGenerator {
 	private function addTemporalCoverage(InformatieobjectRun $run): void {
 		foreach ($this->sources->sourceReader->temporalCoverage(object: $run->object) as $entry) {
 			$coverage = $this->writer->element(parent: $run->root, name: 'dekkingInTijd');
-			$this->writer->fillBegrip(element: $this->writer->element(parent: $coverage, name: 'dekkingInTijdType'), begrip: new MdtoBegrip(label: $entry['type'], list: 'DekkingInTijdType'));
+			$this->writer->fillBegrip(
+				element: $this->writer->element(parent: $coverage, name: 'dekkingInTijdType'),
+				begrip: new MdtoBegrip(label: $entry['type'], list: 'DekkingInTijdType')
+			);
 			$this->writer->text(parent: $coverage, name: 'dekkingInTijdBegindatum', content: $entry['start']);
 
 			$this->writer->textsIfPresent(parent: $coverage, texts: ['dekkingInTijdEinddatum' => $entry['end']]);
@@ -421,7 +424,10 @@ class MdtoXmlGenerator {
 	 */
 	private function addEvent(DOMElement $parent, array $event): void {
 		$element = $this->writer->element(parent: $parent, name: 'event');
-		$this->writer->fillBegrip(element: $this->writer->element(parent: $element, name: 'eventType'), begrip: new MdtoBegrip(label: $event['type'], list: MdtoEventMapper::EVENT_TYPE_LIST));
+		$this->writer->fillBegrip(
+			element: $this->writer->element(parent: $element, name: 'eventType'),
+			begrip: new MdtoBegrip(label: $event['type'], list: MdtoEventMapper::EVENT_TYPE_LIST)
+		);
 		$this->writer->textsIfPresent(parent: $element, texts: ['eventTijd' => $event['time']]);
 		if ($event['actorName'] !== null) {
 			$this->addEventActor(element: $element, event: $event);
@@ -459,7 +465,10 @@ class MdtoXmlGenerator {
 	private function addRating(InformatieobjectRun $run): void {
 		[$code, $label] = self::APPRAISAL_MAP[(string)$run->facts['appraisal']];
 
-		$this->writer->fillBegrip(element: $this->writer->element(parent: $run->root, name: 'waardering'), begrip: new MdtoBegrip(label: $label, list: self::APPRAISAL_LIST, code: $code));
+		$this->writer->fillBegrip(
+			element: $this->writer->element(parent: $run->root, name: 'waardering'),
+			begrip: new MdtoBegrip(label: $label, list: self::APPRAISAL_LIST, code: $code)
+		);
 	}//end addRating()
 
 	/**
@@ -611,7 +620,7 @@ class MdtoXmlGenerator {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/archive/2026-11-30-archival-conformance/tasks.md#task-1.3
+	 * @spec openspec/specs/edepot-transfer/spec.md
 	 */
 	private function addContainment(InformatieobjectRun $run): void {
 		if ($this->containment === null) {
@@ -666,7 +675,7 @@ class MdtoXmlGenerator {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/archive/2026-11-30-archival-conformance/tasks.md#task-1.2
+	 * @spec openspec/specs/edepot-transfer/spec.md
 	 */
 	private function addParties(InformatieobjectRun $run): void {
 		foreach ($this->sources->sourceReader->parties(object: $run->object) as $party) {

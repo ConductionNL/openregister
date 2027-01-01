@@ -25,7 +25,7 @@ use DateTimeImmutable;
 /**
  * The entity type, trust rows, trust engine and reference instant of one run.
  *
- * @spec openspec/changes/mdm-survivorship-engine/tasks.md#2.1
+ * @spec openspec/specs/mdm-survivorship/spec.md
  */
 final readonly class SurvivorshipTrustLookup {
 
@@ -37,7 +37,7 @@ final readonly class SurvivorshipTrustLookup {
 	 * @param TrustTierResolverInterface       $trustResolver Trust lookup + decay engine.
 	 * @param DateTimeImmutable                $asOf          Reference instant.
 	 *
-	 * @spec openspec/changes/mdm-survivorship-engine/tasks.md#2.1
+	 * @spec openspec/specs/mdm-survivorship/spec.md
 	 */
 	public function __construct(
 		public string $entityType,
@@ -46,4 +46,17 @@ final readonly class SurvivorshipTrustLookup {
 		public DateTimeImmutable $asOf,
 	) {
 	}//end __construct()
+
+	/**
+	 * The effective tier the trust configuration gives a tuple at this lookup's instant.
+	 *
+	 * @param TrustTuple $tuple The (entityType, attribute, sourceSystem) tuple to match.
+	 *
+	 * @return string|null The effective tier, or null when no row applies.
+	 *
+	 * @spec openspec/specs/mdm-survivorship/spec.md
+	 */
+	public function tierOf(TrustTuple $tuple): ?string {
+		return $this->trustResolver->resolveTier(run: new TierResolutionRun(tuple: $tuple, asOf: $this->asOf), trustRows: $this->trustRows);
+	}//end tierOf()
 }//end class

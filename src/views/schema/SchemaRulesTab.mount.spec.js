@@ -1,4 +1,4 @@
-/**
+/*!
  * The schema rules tab mounted: the loading state, the inventory it hands the
  * table, the detail of a selected rule with its panels, the draft the
  * condition editor reports, and closing the detail again.
@@ -7,6 +7,7 @@
  * @license EUPL-1.2
  * @copyright 2026 Conduction B.V.
  */
+
 import { flushPromises, mount } from '@vue/test-utils'
 import SchemaRulesTab from './SchemaRulesTab.vue'
 import {

@@ -429,14 +429,7 @@ class PermissionCatalogue implements PermissionCatalogueInterface {
 		}
 
 		$event = new PermissionsDeclaringEvent();
-
-		try {
-			$this->eventDispatcher->dispatchTyped($event);
-		} catch (\Throwable $e) {
-			$this->rejected['*'] = sprintf(
-				'The declaration round failed, so only the canonical verbs are offered: %s',
-				$e->getMessage()
-			);
+		if ($this->dispatchRound(dispatcher: $this->eventDispatcher, event: $event) === false) {
 			return [];
 		}
 
@@ -444,6 +437,28 @@ class PermissionCatalogue implements PermissionCatalogueInterface {
 
 		return $event->getDeclared();
 	}//end collectDeclarations()
+
+	/**
+	 * Dispatch the declaration event, recording why when the round fails.
+	 *
+	 * @param IEventDispatcher          $dispatcher The dispatcher.
+	 * @param PermissionsDeclaringEvent $event      The event the apps declare onto.
+	 *
+	 * @return bool False when the dispatcher threw, true otherwise.
+	 */
+	private function dispatchRound(IEventDispatcher $dispatcher, PermissionsDeclaringEvent $event): bool {
+		try {
+			$dispatcher->dispatchTyped($event);
+		} catch (\Throwable $e) {
+			$this->rejected['*'] = sprintf(
+				'The declaration round failed, so only the canonical verbs are offered: %s',
+				$e->getMessage()
+			);
+			return false;
+		}
+
+		return true;
+	}//end dispatchRound()
 
 	/**
 	 * Render a list of names for a message.

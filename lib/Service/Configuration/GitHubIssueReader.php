@@ -24,7 +24,6 @@ namespace OCA\OpenRegister\Service\Configuration;
 use GuzzleHttp\Exception\GuzzleException;
 use OCA\OpenRegister\Kernel\Contracts\Value\GitHubIssueSelection;
 use OCP\Http\Client\IClient;
-use OCP\IAppConfig;
 
 /**
  * Lists a repository's GitHub Issues: one request, or one per label merged.
@@ -34,7 +33,7 @@ use OCP\IAppConfig;
  *
  * @package OCA\OpenRegister\Service\Configuration
  *
- * @spec openspec/changes/add-features-roadmap-menu/tasks.md#task-1
+ * @spec openspec/specs/features-roadmap-menu/spec.md
  */
 class GitHubIssueReader {
 	/**
@@ -45,12 +44,12 @@ class GitHubIssueReader {
 	/**
 	 * Constructor.
 	 *
-	 * @param IClient    $client    HTTP client.
-	 * @param IAppConfig $appConfig App-level configuration (the server PAT).
+	 * @param IClient      $client HTTP client.
+	 * @param GitHubTokens $tokens Token store (the server PAT).
 	 */
 	public function __construct(
 		private readonly IClient $client,
-		private readonly IAppConfig $appConfig,
+		private readonly GitHubTokens $tokens,
 	) {
 	}//end __construct()
 
@@ -62,7 +61,7 @@ class GitHubIssueReader {
 	 * `$labels` has exactly one entry, a single request with `labels=<name>` is issued. When `null`,
 	 * no label filter is applied.
 	 *
-	 * Reads the app-level PAT from `IAppConfig::openregister::github_api_token`. Returns an empty
+	 * Reads the app-level PAT (`openregister::github_api_token`) through GitHubTokens. Returns an empty
 	 * `items` array with a `hint: github_pat_not_configured` marker when the PAT is missing (the
 	 * controller turns this into a clean HTTP 200 graceful-degradation response, task 1.7).
 	 *
@@ -73,8 +72,8 @@ class GitHubIssueReader {
 	 * @throws GuzzleException When the underlying HTTP client errors in a way not covered by the
 	 *                         rate-limit / 4xx / 5xx mapping (e.g. DNS failure).
 	 *
-	 * @spec openspec/changes/add-features-roadmap-menu/tasks.md#task-1
-	 * @spec openspec/changes/add-features-roadmap-menu/tasks.md#task-10
+	 * @spec openspec/specs/features-roadmap-menu/spec.md
+	 * @spec openspec/specs/features-roadmap-menu/spec.md
 	 */
 	public function listIssues(GitHubIssueSelection $selection): array {
 		$query = (new GitHubIssueQuery(owner: $selection->owner, repo: $selection->repo))
@@ -86,7 +85,7 @@ class GitHubIssueReader {
 		// requests at a lower rate limit (60/hr unauth vs 5000/hr authenticated).
 		// Supersedes the original D23 (add-features-roadmap-menu) decision to gate
 		// reads on a configured PAT.
-		$token = $this->appConfig->getValueString('openregister', 'github_api_token', '');
+		$token = $this->tokens->appToken();
 		return $this->issuesFor(query: $query->withToken(token: $token));
 	}//end listIssues()
 
@@ -128,8 +127,8 @@ class GitHubIssueReader {
 	 *
 	 * @throws GuzzleException
 	 *
-	 * @spec openspec/changes/add-features-roadmap-menu/tasks.md#task-1
-	 * @spec openspec/changes/add-features-roadmap-menu/tasks.md#task-10
+	 * @spec openspec/specs/features-roadmap-menu/spec.md
+	 * @spec openspec/specs/features-roadmap-menu/spec.md
 	 */
 	private function fetchIssuesPage(GitHubIssueQuery $query, ?string $label): array {
 		$response = $this->client->request('GET', $query->url(apiBase: self::API_BASE), $query->requestOptions(label: $label));
@@ -151,7 +150,7 @@ class GitHubIssueReader {
 	 *
 	 * @return array Sanitized issue
 	 *
-	 * @spec openspec/changes/add-features-roadmap-menu/tasks.md#task-10
+	 * @spec openspec/specs/features-roadmap-menu/spec.md
 	 */
 	private function stripIssueFields(array $issue): array {
 		$text = self::textFields(source: $issue, names: ['title', 'body', 'html_url', 'created_at', 'updated_at']);

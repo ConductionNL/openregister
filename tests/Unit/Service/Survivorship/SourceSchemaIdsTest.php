@@ -19,6 +19,8 @@ namespace OCA\OpenRegister\Tests\Unit\Service\Survivorship;
 use OCA\OpenRegister\Db\Schema;
 use OCA\OpenRegister\Db\SchemaMapperInterface;
 use OCA\OpenRegister\Service\Survivorship\SourceSchemaIds;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use ReflectionProperty;
@@ -26,10 +28,9 @@ use RuntimeException;
 
 /**
  * SourceSchemaIds resolves a source-schema reference to its numeric id and memoises only successes.
- *
- * @covers \OCA\OpenRegister\Service\Survivorship\SourceSchemaIds
- * @uses   \OCA\OpenRegister\Db\Schema
  */
+#[CoversClass(\OCA\OpenRegister\Service\Survivorship\SourceSchemaIds::class)]
+#[UsesClass(\OCA\OpenRegister\Db\Schema::class)]
 final class SourceSchemaIdsTest extends TestCase
 {
     /**

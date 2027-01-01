@@ -27,7 +27,7 @@
  *
  * @link https://conduction.nl
  *
- * @spec openspec/changes/app-leaf-provider-registration/specs/leaf-provider-registration/spec.md
+ * @spec openspec/specs/leaf-provider-registration/spec.md
  */
 
 declare(strict_types=1);
@@ -252,27 +252,56 @@ final class LeafDescriptor {
 		mixed ...$released,
 	) {
 		$flat = ReleasedArguments::read(given: $released, defaults: self::FLAT_FORM)->all();
-		if ($identity === null && in_array(null, [$flat['id'], $flat['label'], $flat['icon']], true) === true) {
+
+		$this->identity     = $identity ?? self::identityFromFlat(flat: $flat);
+		$this->availability = $availability ?? new LeafAvailability(
+			requiredApp: $flat['requiredApp'],
+			requiresPermission: $flat['requiresPermission']
+		);
+		$this->rendering    = $rendering ?? self::renderingFromFlat(flat: $flat);
+	}//end __construct()
+
+	/**
+	 * The identity of a leaf given in the flat form.
+	 *
+	 * @param array<string,mixed> $flat The flat form's values, defaults filled in.
+	 *
+	 * @return LeafIdentity The id, label, icon and group.
+	 *
+	 * @throws \InvalidArgumentException When the id, the label or the icon is missing.
+	 *
+	 * @spec openspec/specs/leaf-provider-registration/spec.md#requirement-a-leaf-descriptor-takes-the-flat-named-arguments-the-apps-are-written-against-req-lpr-022
+	 */
+	private static function identityFromFlat(array $flat): LeafIdentity {
+		if (in_array(null, [$flat['id'], $flat['label'], $flat['icon']], true) === true) {
 			throw new InvalidArgumentException('A leaf descriptor needs an identity, or an id, a label and an icon.');
 		}
 
-		$this->identity     = $identity ?? new LeafIdentity(
+		return new LeafIdentity(
 			id: (string)$flat['id'],
 			label: (string)$flat['label'],
 			icon: (string)$flat['icon'],
 			group: $flat['group']
 		);
-		$this->availability = $availability ?? new LeafAvailability(
-			requiredApp: $flat['requiredApp'],
-			requiresPermission: $flat['requiresPermission']
-		);
-		$this->rendering    = $rendering ?? new LeafRendering(
+	}//end identityFromFlat()
+
+	/**
+	 * The rendering of a leaf given in the flat form.
+	 *
+	 * @param array<string,mixed> $flat The flat form's values, defaults filled in.
+	 *
+	 * @return LeafRendering The surfaces, reference type, render mode and load strategy.
+	 *
+	 * @spec openspec/specs/leaf-provider-registration/spec.md#requirement-a-leaf-descriptor-takes-the-flat-named-arguments-the-apps-are-written-against-req-lpr-022
+	 */
+	private static function renderingFromFlat(array $flat): LeafRendering {
+		return new LeafRendering(
 			surfaces: $flat['surfaces'],
 			referenceType: $flat['referenceType'],
 			renderMode: $flat['renderMode'],
 			loadStrategy: $flat['loadStrategy']
 		);
-	}//end __construct()
+	}//end renderingFromFlat()
 
 	/**
 	 * How this leaf's render bundle reaches the page, if it has said.
@@ -288,7 +317,7 @@ final class LeafDescriptor {
 	 *
 	 * @return bool Whether it declares the shared entry.
 	 *
-	 * @spec openspec/changes/app-leaf-provider-registration/specs/leaf-provider-registration/spec.md
+	 * @spec openspec/specs/leaf-provider-registration/spec.md
 	 */
 	public function claimsSharedEntry(): bool {
 		return ($this->rendering->loadStrategy === self::LOADS_VIA_SHARED_ENTRY);

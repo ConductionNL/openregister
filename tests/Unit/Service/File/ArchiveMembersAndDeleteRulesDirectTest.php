@@ -29,6 +29,7 @@ use OCA\OpenRegister\Db\Schema;
 use OCA\OpenRegister\Exception\AppendOnlyException;
 use OCA\OpenRegister\Service\File\ArchiveMemberReader;
 use OCA\OpenRegister\Service\File\ObjectFileCarrier;
+use OCA\OpenRegister\Service\Object\DeletableRow;
 use OCA\OpenRegister\Service\Object\DeleteCaller;
 use OCA\OpenRegister\Service\Object\DeleteRowRules;
 use OCA\OpenRegister\Service\Object\PermissionCheckOptions;
@@ -143,7 +144,7 @@ class ArchiveMembersAndDeleteRulesDirectTest extends TestCase
 
         $this->expectException(DoesNotExistException::class);
         $this->expectExceptionMessage('OBJECT_TRANSFERRED');
-        $rules->assertDeletable($this->row('overgebracht'), $this->table(false), new DeleteCaller('anna', false, false));
+        $rules->assertDeletable(new DeletableRow($this->row('overgebracht'), $this->table(false)), new DeleteCaller('anna', false, false));
     }
 
     /**
@@ -156,7 +157,7 @@ class ArchiveMembersAndDeleteRulesDirectTest extends TestCase
         $rules = new DeleteRowRules($permissions, $this->createMock(ContainerInterface::class));
 
         $this->expectException(AppendOnlyException::class);
-        $rules->assertDeletable($this->row('nog_te_archiveren'), $this->table(true), new DeleteCaller('anna', false, false));
+        $rules->assertDeletable(new DeletableRow($this->row('nog_te_archiveren'), $this->table(true)), new DeleteCaller('anna', false, false));
     }
 
     public function testOtherwiseTheDeletePermissionIsAsked(): void
@@ -174,7 +175,7 @@ class ArchiveMembersAndDeleteRulesDirectTest extends TestCase
         );
 
         (new DeleteRowRules($permissions, $this->createMock(ContainerInterface::class)))
-            ->assertDeletable($row, $table, new DeleteCaller('piet', false, false));
+            ->assertDeletable(new DeletableRow($row, $table), new DeleteCaller('piet', false, false));
     }
 
     public function testFilesOfLeavesFoldersOut(): void

@@ -28,21 +28,19 @@ declare(strict_types=1);
 namespace OCA\OpenRegister\Tests\Unit\Service\Rbac;
 
 use OCA\OpenRegister\Service\Rbac\ObjectPermissionsResolver;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 
 /**
  * Task 7.2: the access set of one object.
- *
- * @covers \OCA\OpenRegister\Service\Rbac\ObjectPermissionsResolver
- * @uses \OCA\OpenRegister\Service\Rbac\DenyResolver
- * @uses \OCA\OpenRegister\Service\Rbac\PermissionCatalogue
- * @uses \OCA\OpenRegister\Service\Rbac\HoldersRun
- * @uses \OCA\OpenRegister\Service\Rbac\RoleActionMap
- * @uses \OCA\OpenRegister\Service\Rbac\RuleOrigin
- * @uses   \OCA\OpenRegister\Service\Rbac\HoldersRun
- * @uses   \OCA\OpenRegister\Service\Rbac\RoleActionMap
- * @uses   \OCA\OpenRegister\Service\Rbac\RuleOrigin
  */
+#[CoversClass(\OCA\OpenRegister\Service\Rbac\ObjectPermissionsResolver::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Rbac\DenyResolver::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Rbac\PermissionCatalogue::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Rbac\HoldersRun::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Rbac\RoleActionMap::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Rbac\RuleOrigin::class)]
 class ObjectPermissionsResolverTest extends TestCase {
 
 	/**

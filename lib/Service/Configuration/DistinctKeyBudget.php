@@ -25,7 +25,7 @@ namespace OCA\OpenRegister\Service\Configuration;
 /**
  * A rolling budget of distinct keys for one bucket: at most `maxKeys` distinct values per `windowSeconds`.
  *
- * @spec openspec/changes/add-features-roadmap-menu/tasks.md#task-19
+ * @spec openspec/specs/features-roadmap-menu/spec.md
  */
 final class DistinctKeyBudget {
 	/**

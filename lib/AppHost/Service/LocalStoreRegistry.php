@@ -105,7 +105,11 @@ class LocalStoreRegistry {
 	 */
 	private function objects(): ?ObjectServiceInterface {
 		$objects = $this->container->get(ObjectOperationsInterface::class);
-		return $objects instanceof ObjectServiceInterface ? $objects : null;
+		if ($objects instanceof ObjectServiceInterface) {
+			return $objects;
+		}
+
+		return null;
 	}//end objects()
 
 	/**
@@ -119,19 +123,29 @@ class LocalStoreRegistry {
 	private function found(RegisterSchemaRef $store, array $params): ?array {
 		try {
 			$objects = $this->objects();
-			$found   = $objects?->searchObjectsBySlug(
-				target: new RegisterSchemaSlugs(register: (string)$store->register, schema: (string)$store->schema),
-				filters: $params,
-				_rbac: true,
-				_multitenancy: false
-			);
+			$found   = $objects?->searchObjectsBySlug(target: self::slugsOf(store: $store), filters: $params, _rbac: true, _multitenancy: false);
 		} catch (Throwable $e) {
 			$this->logger->warning('AppHost store: local registry read failed: '.$e->getMessage());
 			return null;
 		}
 
-		return $objects === null ? null : $this->asArrays(found: $found);
+		if ($objects === null) {
+			return null;
+		}
+
+		return $this->asArrays(found: $found);
 	}//end found()
+
+	/**
+	 * The register and schema slugs of a store, as the object search takes them.
+	 *
+	 * @param RegisterSchemaRef $store The register and schema slugs.
+	 *
+	 * @return RegisterSchemaSlugs
+	 */
+	private static function slugsOf(RegisterSchemaRef $store): RegisterSchemaSlugs {
+		return new RegisterSchemaSlugs(register: (string)$store->register, schema: (string)$store->schema);
+	}//end slugsOf()
 
 	/**
 	 * The rows whose slug is the requested `slug`, or every row when no slug was asked for.

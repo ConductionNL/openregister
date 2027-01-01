@@ -34,7 +34,7 @@ use OCA\OpenRegister\Db\WebhookLogMapperInterface;
 use OCA\OpenRegister\Db\WebhookMapperInterface;
 use OCA\OpenRegister\Service\WebhookDelivery;
 use OCA\OpenRegister\Service\WebhookEvent;
-use OCA\OpenRegister\Service\WebhookService;
+use OCA\OpenRegister\Service\WebhookServiceInterface;
 use OCP\AppFramework\Utility\ITimeFactory;
 use OCP\BackgroundJob\TimedJob;
 use Psr\Log\LoggerInterface;
@@ -76,9 +76,9 @@ class WebhookRetryJob extends TimedJob {
 	/**
 	 * Webhook service
 	 *
-	 * @var WebhookService
+	 * @var WebhookServiceInterface
 	 */
-	private WebhookService $webhookService;
+	private WebhookServiceInterface $webhookService;
 
 	/**
 	 * Logger
@@ -92,7 +92,7 @@ class WebhookRetryJob extends TimedJob {
 	 *
 	 * @param ITimeFactory $time Time factory
 	 * @param WebhookDeliveryStores $stores The webhook and webhook log mappers
-	 * @param WebhookService $webhookService Webhook service
+	 * @param WebhookServiceInterface $webhookService Webhook service
 	 * @param LoggerInterface $logger Logger
 	 *
 	 * @spec openspec/specs/webhook-payload-mapping/spec.md
@@ -100,7 +100,7 @@ class WebhookRetryJob extends TimedJob {
 	public function __construct(
 		ITimeFactory $time,
 		WebhookDeliveryStores $stores,
-		WebhookService $webhookService,
+		WebhookServiceInterface $webhookService,
 		LoggerInterface $logger,
 	) {
 		parent::__construct(time: $time);

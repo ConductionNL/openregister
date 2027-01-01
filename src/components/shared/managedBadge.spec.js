@@ -1,4 +1,4 @@
-/**
+/*!
  * ManagedBadge and the managedConfiguration predicates replace the badge
  * markup and isManagedBy* bodies RegistersIndex and SchemasIndex each carried.
  *
@@ -7,6 +7,7 @@
  *
  * @spec exclude Unit test of a presentational badge and display predicates.
  */
+
 import { mount } from '@vue/test-utils'
 import ManagedBadge from './ManagedBadge.vue'
 import {

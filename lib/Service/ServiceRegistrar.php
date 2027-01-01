@@ -114,6 +114,17 @@ final class ServiceRegistrar {
 		// re-read the register table once per call site.
 		$context->registerService(RegisterSlugResolver::class, self::buildRegisterSlugResolver(...));
 
+		self::registerPublishedReaders(context: $context);
+	}//end registerRequestScoped()
+
+	/**
+	 * Register the published read contracts consuming apps type-hint, each bound to its shared instance.
+	 *
+	 * @param IRegistrationContext $context The registration context.
+	 *
+	 * @return void
+	 */
+	private static function registerPublishedReaders(IRegistrationContext $context): void {
 		// The published contract (ADR-084) consuming apps type-hint. Bound to
 		// the same shared instance, so an app that injects the interface and one
 		// that injects the class share a memo rather than probing twice.
@@ -135,7 +146,7 @@ final class ServiceRegistrar {
 		// Core's object-files role, answered by the file service. Resolved through the Kernel port the
 		// Files area binds, so Core names no Files class and every caller gets the same shared instance.
 		$context->registerService(ObjectFilesInterface::class, self::buildObjectFiles(...));
-	}//end registerRequestScoped()
+	}//end registerPublishedReaders()
 
 	/**
 	 * The object-files role: the shared service behind the Kernel stored-file port.
@@ -305,29 +316,62 @@ final class ServiceRegistrar {
 	 * @return CacheHandlerInterface
 	 */
 	private static function buildCacheHandler(ContainerInterface $container): CacheHandlerInterface {
-			return new CacheHandler(
-				stores: new CacheHandlerStores(
-					organisationMapper: $container->get(OrganisationMapperInterface::class),
-					registerMapper: $container->get(RegisterMapperInterface::class),
-					schemaMapper: $container->get(SchemaMapperInterface::class),
-					db: $container->get('OCP\IDBConnection')
-				),
-				runtime: new CacheHandlerRuntime(
-					logger: $container->get('Psr\Log\LoggerInterface'),
-					cacheFactory: $container->get('OCP\ICacheFactory'),
-					container: $container,
-					metrics: $container->get(\OCA\OpenRegister\Kernel\Contracts\RequestMetricsInterface::class)
-				),
-				nameScope: new CacheNameScopeSources(
-					userSession: $container->get('OCP\IUserSession'),
-					// The name scope reads the multitenancy switches and the
-					// admin override through these two; without them it
-					// treats multitenancy as on and the override as off.
-					groupManager: $container->get('OCP\IGroupManager'),
-					appConfig: $container->get('OCP\IAppConfig')
-				)
-			);
+		return new CacheHandler(
+			stores: self::buildCacheHandlerStores(container: $container),
+			runtime: self::buildCacheHandlerRuntime(container: $container),
+			nameScope: self::buildCacheNameScopeSources(container: $container)
+		);
 	}//end buildCacheHandler()
+
+	/**
+	 * Build the stores the CacheHandler reads registers, schemas and organisations from.
+	 *
+	 * @param ContainerInterface $container The container.
+	 *
+	 * @return CacheHandlerStores
+	 */
+	private static function buildCacheHandlerStores(ContainerInterface $container): CacheHandlerStores {
+		return new CacheHandlerStores(
+			organisationMapper: $container->get(OrganisationMapperInterface::class),
+			registerMapper: $container->get(RegisterMapperInterface::class),
+			schemaMapper: $container->get(SchemaMapperInterface::class),
+			db: $container->get('OCP\IDBConnection')
+		);
+	}//end buildCacheHandlerStores()
+
+	/**
+	 * Build the runtime collaborators of the CacheHandler: logging, cache factory and metrics.
+	 *
+	 * @param ContainerInterface $container The container.
+	 *
+	 * @return CacheHandlerRuntime
+	 */
+	private static function buildCacheHandlerRuntime(ContainerInterface $container): CacheHandlerRuntime {
+		return new CacheHandlerRuntime(
+			logger: $container->get('Psr\Log\LoggerInterface'),
+			cacheFactory: $container->get('OCP\ICacheFactory'),
+			container: $container,
+			metrics: $container->get(\OCA\OpenRegister\Kernel\Contracts\RequestMetricsInterface::class)
+		);
+	}//end buildCacheHandlerRuntime()
+
+	/**
+	 * Build the sources the CacheHandler scopes cache names with.
+	 *
+	 * @param ContainerInterface $container The container.
+	 *
+	 * @return CacheNameScopeSources
+	 */
+	private static function buildCacheNameScopeSources(ContainerInterface $container): CacheNameScopeSources {
+		return new CacheNameScopeSources(
+			userSession: $container->get('OCP\IUserSession'),
+			// The name scope reads the multitenancy switches and the
+			// admin override through these two; without them it
+			// treats multitenancy as on and the override as off.
+			groupManager: $container->get('OCP\IGroupManager'),
+			appConfig: $container->get('OCP\IAppConfig')
+		);
+	}//end buildCacheNameScopeSources()
 
 	/**
 	 * Build the FolderManagementHandler service.
@@ -337,33 +381,66 @@ final class ServiceRegistrar {
 	 * @return FolderManagementHandler
 	 */
 	private static function buildFolderManagementHandler(ContainerInterface $container): FolderManagementHandler {
-			return new FolderManagementHandler(
-				services: new FolderManagementHandlerServices(
-					tree: new FolderTree(
-						rootFolder: $container->get('OCP\Files\IRootFolder'),
-						mountCache: $container->get('OCP\Files\Config\IUserMountCache')
-					),
-					records: new FolderRecordMappers(
-						objectEntityMapper: $container->get(MagicMapperInterface::class),
-						registerMapper: $container->get(RegisterMapperInterface::class),
-						folderRecorder: $container->get(\OCA\OpenRegister\Kernel\Contracts\Core\RegisterFolderRecordsInterface::class)
-					),
-					caller: new FolderCaller(
-						userSession: $container->get('OCP\IUserSession'),
-						groupManager: $container->get('OCP\IGroupManager')
-					),
-					signals: new FolderSignals(
-						logger: $container->get('Psr\Log\LoggerInterface'),
-						eventDispatcher: $container->get('OCP\EventDispatcher\IEventDispatcher')
-					)
-				),
-				fileService: null,
-				// Not FileService itself (that would be the cycle this
-				// factory breaks), only the means to resolve it on first use.
-				container: $container,
-				documentStore: $container->get(\OCA\OpenRegister\Service\File\DocumentStore::class)
-			);
+		return new FolderManagementHandler(
+			services: self::folderServices(container: $container),
+			fileService: null,
+			// Not FileService itself (that would be the cycle this
+			// factory breaks), only the means to resolve it on first use.
+			container: $container,
+			documentStore: $container->get(\OCA\OpenRegister\Service\File\DocumentStore::class)
+		);
 	}//end buildFolderManagementHandler()
+
+	/**
+	 * Build the folder tree, record mappers, caller and signals the FolderManagementHandler works with.
+	 *
+	 * @param ContainerInterface $container The container.
+	 *
+	 * @return FolderManagementHandlerServices
+	 */
+	private static function folderServices(ContainerInterface $container): FolderManagementHandlerServices {
+		return new FolderManagementHandlerServices(
+			tree: self::folderTree(container: $container),
+			records: self::folderRecords(container: $container),
+			caller: new FolderCaller(
+				userSession: $container->get('OCP\IUserSession'),
+				groupManager: $container->get('OCP\IGroupManager')
+			),
+			signals: new FolderSignals(
+				logger: $container->get('Psr\Log\LoggerInterface'),
+				eventDispatcher: $container->get('OCP\EventDispatcher\IEventDispatcher')
+			)
+		);
+	}//end folderServices()
+
+	/**
+	 * Build the object, register and folder-record mappers the folder handler reads and writes.
+	 *
+	 * @param ContainerInterface $container The container.
+	 *
+	 * @return FolderRecordMappers
+	 */
+	private static function folderRecords(ContainerInterface $container): FolderRecordMappers {
+		return new FolderRecordMappers(
+			objectEntityMapper: $container->get(MagicMapperInterface::class),
+			registerMapper: $container->get(RegisterMapperInterface::class),
+			folderRecorder: $container->get(\OCA\OpenRegister\Kernel\Contracts\Core\RegisterFolderRecordsInterface::class)
+		);
+	}//end folderRecords()
+
+	/**
+	 * Build the folder tree over the root folder and the user mount cache.
+	 *
+	 * @param ContainerInterface $container The container.
+	 *
+	 * @return FolderTree
+	 */
+	private static function folderTree(ContainerInterface $container): FolderTree {
+		return new FolderTree(
+			rootFolder: $container->get('OCP\Files\IRootFolder'),
+			mountCache: $container->get('OCP\Files\Config\IUserMountCache')
+		);
+	}//end folderTree()
 
 	/**
 	 * Build the SchemaImportService service.
@@ -375,7 +452,9 @@ final class ServiceRegistrar {
 	private static function buildSchemaImportService(ContainerInterface $container): SchemaImportService {
 		$service = new SchemaImportService(
 			detector: new DialectDetector(),
-			merge: new ThreeWayMerge()
+			merge: new ThreeWayMerge(),
+			jsonSchemaImporter: $container->get(\OCA\OpenRegister\Service\SchemaImport\JsonSchema\JsonSchemaImporter::class),
+			openApiImporter: $container->get(\OCA\OpenRegister\Service\SchemaImport\OpenApi\OpenApiImporter::class)
 		);
 		$service->register(importer: $container->get(ObjecttypenImporter::class));
 

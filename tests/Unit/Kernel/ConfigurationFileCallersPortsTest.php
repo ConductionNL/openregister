@@ -33,18 +33,19 @@ use OCA\OpenRegister\Service\Configuration\SeedRelatedItems;
 use OCA\OpenRegister\Service\Export\ExportServiceOutput;
 use OCA\OpenRegister\Service\Export\Odt\OfficeHtmlPdfConverter;
 use OCA\OpenRegister\Service\FileService;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 use ReflectionMethod;
 use ReflectionNamedType;
 
 /**
  * Each setter and constructor parameter is typed against the port; what the container gave before still fits.
- *
- * @covers \OCA\OpenRegister\Service\Configuration\ImportHandler
- * @covers \OCA\OpenRegister\Service\Configuration\SeedRelatedItems
- * @covers \OCA\OpenRegister\Service\ExportService
- * @covers \OCA\OpenRegister\Service\Export\Odt\OfficeHtmlPdfConverter
  */
+#[CoversClass(\OCA\OpenRegister\Service\Configuration\ImportHandler::class)]
+#[CoversClass(\OCA\OpenRegister\Service\Configuration\SeedRelatedItems::class)]
+#[CoversClass(\OCA\OpenRegister\Service\ExportService::class)]
+#[CoversClass(\OCA\OpenRegister\Service\Export\Odt\OfficeHtmlPdfConverter::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\AppInfo\ClassAliasMap::class)]
 final class ConfigurationFileCallersPortsTest extends TestCase {
 
 	/**

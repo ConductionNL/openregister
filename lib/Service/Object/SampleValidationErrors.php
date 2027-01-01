@@ -112,20 +112,7 @@ final class SampleValidationErrors {
 	 * @return array{0: array<int, array{property: string|null, message: string, rule: string}>, 1: list<string>}
 	 */
 	private static function missingRequired(ValidationError $error, ErrorFormatter $formatter): array {
-		$rows    = [];
-		$handled = [];
-		if ($error->keyword() === 'required') {
-			$path = array_map('strval', $error->data()->fullPath());
-			foreach ((array) ($error->args()['missing'] ?? []) as $missing) {
-				$property = implode('/', [...$path, (string) $missing]);
-				$rows[]   = ['property' => $property, 'message' => 'The required property ' . $property . ' is missing.', 'rule' => 'schema'];
-			}
-
-			if ($rows !== []) {
-				$handled[] = '/' . implode('/', $path) . "\n" . $formatter->formatErrorMessage($error);
-			}
-		}
-
+		[$rows, $handled] = self::ownMissingRequired(error: $error, formatter: $formatter);
 		foreach ($error->subErrors() as $sub) {
 			[$subRows, $subHandled] = self::missingRequired(error: $sub, formatter: $formatter);
 			$rows    = [...$rows, ...$subRows];
@@ -134,6 +121,33 @@ final class SampleValidationErrors {
 
 		return [$rows, $handled];
 	}//end missingRequired()
+
+	/**
+	 * The missing-property rows of one `required` error, and the message it handled.
+	 *
+	 * @param ValidationError $error     The error node.
+	 * @param ErrorFormatter  $formatter The formatter whose message the node's own text is matched by.
+	 *
+	 * @return array{0: array<int, array{property: string|null, message: string, rule: string}>, 1: list<string>} The rows and the handled messages.
+	 */
+	private static function ownMissingRequired(ValidationError $error, ErrorFormatter $formatter): array {
+		$rows = [];
+		if ($error->keyword() !== 'required') {
+			return [$rows, []];
+		}
+
+		$path = array_map('strval', $error->data()->fullPath());
+		foreach ((array) ($error->args()['missing'] ?? []) as $missing) {
+			$property = implode('/', [...$path, (string) $missing]);
+			$rows[]   = ['property' => $property, 'message' => 'The required property ' . $property . ' is missing.', 'rule' => 'schema'];
+		}
+
+		if ($rows === []) {
+			return [$rows, []];
+		}
+
+		return [$rows, ['/' . implode('/', $path) . "\n" . $formatter->formatErrorMessage($error)]];
+	}//end ownMissingRequired()
 
 	/**
 	 * The refusals a unique-field or extended-field-type check threw, keyed by property.
@@ -150,6 +164,23 @@ final class SampleValidationErrors {
 			$rule = 'unique';
 		}
 
+		$errors = self::perProperty(exception: $exception, rule: $rule);
+		if ($errors === []) {
+			return [['property' => null, 'message' => $exception->getMessage(), 'rule' => $rule]];
+		}
+
+		return $errors;
+	}//end fromCustom()
+
+	/**
+	 * One error per message the refusal holds for a property, all under the same rule.
+	 *
+	 * @param CustomValidationException $exception The refusal.
+	 * @param string                    $rule      The rule the refusal broke.
+	 *
+	 * @return array<int, array{property: string, message: string, rule: string}>
+	 */
+	private static function perProperty(CustomValidationException $exception, string $rule): array {
 		$errors = [];
 		foreach ($exception->getErrors() as $property => $messages) {
 			foreach ((array) $messages as $message) {
@@ -157,12 +188,8 @@ final class SampleValidationErrors {
 			}
 		}
 
-		if ($errors === []) {
-			return [['property' => null, 'message' => $exception->getMessage(), 'rule' => $rule]];
-		}
-
 		return $errors;
-	}//end fromCustom()
+	}//end perProperty()
 
 	/**
 	 * The property a JSON pointer names: the pointer without its leading slash, null for the root.

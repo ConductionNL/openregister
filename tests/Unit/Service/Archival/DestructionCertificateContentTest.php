@@ -54,26 +54,25 @@ use OCP\BackgroundJob\IJobList;
 use OCP\IAppConfig;
 use OCP\IUser;
 use OCP\IUserSession;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 
 /**
  * End-to-end content test for the destruction certificate.
- *
- * @covers \OCA\OpenRegister\Service\Archival\DestructionService::approveList
- * @covers \OCA\OpenRegister\Service\RetentionService::certify
- * @uses \OCA\OpenRegister\Service\Archival\DestructionService
- * @uses \OCA\OpenRegister\Service\RetentionService
- * @uses \OCA\OpenRegister\Db\SchemaCatalog
- * @uses \OCA\OpenRegister\Service\Archival\ApprovalChoice
- * @uses \OCA\OpenRegister\Service\Archival\ApprovalRequest
- * @uses \OCA\OpenRegister\Service\Archival\DestructionApproval
- * @uses \OCA\OpenRegister\Service\Archival\DestructionInfrastructure
- * @uses \OCA\OpenRegister\Service\ExecutedDestruction
- * @uses \OCA\OpenRegister\Service\RetentionRules
- * @uses \OCA\OpenRegister\Service\RetentionStores
- * @uses \OCA\OpenRegister\AppInfo\ClassAliasMap
  */
+#[CoversClass(\OCA\OpenRegister\Service\Archival\DestructionService::class)]
+#[CoversClass(\OCA\OpenRegister\Service\RetentionService::class)]
+#[UsesClass(\OCA\OpenRegister\Db\SchemaCatalog::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Archival\ApprovalChoice::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Archival\ApprovalRequest::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Archival\DestructionApproval::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Archival\DestructionInfrastructure::class)]
+#[UsesClass(\OCA\OpenRegister\Service\ExecutedDestruction::class)]
+#[UsesClass(\OCA\OpenRegister\Service\RetentionRules::class)]
+#[UsesClass(\OCA\OpenRegister\Service\RetentionStores::class)]
+#[UsesClass(\OCA\OpenRegister\AppInfo\ClassAliasMap::class)]
 class DestructionCertificateContentTest extends TestCase {
 	private DestructionService $destructionService;
 	private RetentionService $retentionService;

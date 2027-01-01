@@ -26,11 +26,10 @@ namespace OCA\OpenRegister\Tests\Unit\Service\RedactionPolicy;
 // phpcs:disable CustomSniffs.Functions.NamedParameters.RequireNamedParameters -- PHPUnit positional assertions.
 
 use OCA\OpenRegister\Service\RedactionPolicy\TextFolder;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 
-/**
- * @covers \OCA\OpenRegister\Service\RedactionPolicy\TextFolder
- */
+#[CoversClass(\OCA\OpenRegister\Service\RedactionPolicy\TextFolder::class)]
 class TextFolderTest extends TestCase {
 
 	public function testFoldingLowersCaseStripsAccentsAndTrims(): void {

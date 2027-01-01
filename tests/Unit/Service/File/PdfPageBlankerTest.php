@@ -13,6 +13,7 @@ namespace OCA\OpenRegister\Tests\Unit\Service\File;
 // phpcs:disable CustomSniffs.Functions.NamedParameters.RequireNamedParameters -- PHPUnit positional assertions.
 
 use ddn\sapp\PDFDoc;
+use OCA\OpenRegister\Service\File\FileRegions;
 use OCA\OpenRegister\Service\File\ImageBurner;
 use OCA\OpenRegister\Service\File\ImageRegion;
 use OCA\OpenRegister\Service\File\ImageRegionNotBurnableException;
@@ -38,6 +39,7 @@ use PHPUnit\Framework\TestCase;
 #[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Files\Service\File\Pdf\PdfPageTreeGuard::class)]
 #[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Service\File\PdfImageDecoder::class)]
 #[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Service\File\PdfImageUnreadableException::class)]
+#[UsesClass(FileRegions::class)]
 final class PdfPageBlankerTest extends TestCase {
 
 	private const FILL = 'q 0 g -100000 -100000 200000 200000 re f Q';
@@ -51,7 +53,7 @@ final class PdfPageBlankerTest extends TestCase {
 	}//end partial()
 
 	private static function burn(string $pdf, array $regions): string {
-		return (new PdfImageBurner(new ImageBurner()))->burn($pdf, $regions, 'letter.pdf');
+		return (new PdfImageBurner(new ImageBurner()))->burn($pdf, new FileRegions($regions, 'letter.pdf'));
 	}//end burn()
 
 	/**

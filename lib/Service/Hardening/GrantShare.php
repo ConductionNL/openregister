@@ -17,7 +17,7 @@
  *
  * @link https://OpenRegister.app
  *
- * @spec openspec/changes/instance-hardening-controls/specs/instance-hardening/spec.md#requirement-privilege-changes-are-guarded-and-an-expression-reads-only-what-is-allowlisted-req-ihc-005
+ * @spec openspec/specs/instance-hardening/spec.md#requirement-privilege-changes-are-guarded-and-an-expression-reads-only-what-is-allowlisted-req-ihc-005
  */
 
 declare(strict_types=1);
@@ -38,7 +38,7 @@ use Throwable;
  * bound); for a schema in several registers the largest share counts. An
  * empty register is reached by nothing.
  *
- * @spec openspec/changes/instance-hardening-controls/specs/instance-hardening/spec.md#requirement-privilege-changes-are-guarded-and-an-expression-reads-only-what-is-allowlisted-req-ihc-005
+ * @spec openspec/specs/instance-hardening/spec.md#requirement-privilege-changes-are-guarded-and-an-expression-reads-only-what-is-allowlisted-req-ihc-005
  */
 class GrantShare {
 
@@ -63,7 +63,7 @@ class GrantShare {
 	 *
 	 * @return float 100 when it holds objects, 0 when it is empty.
 	 *
-	 * @spec openspec/changes/instance-hardening-controls/specs/instance-hardening/spec.md#requirement-privilege-changes-are-guarded-and-an-expression-reads-only-what-is-allowlisted-req-ihc-005
+	 * @spec openspec/specs/instance-hardening/spec.md#requirement-privilege-changes-are-guarded-and-an-expression-reads-only-what-is-allowlisted-req-ihc-005
 	 */
 	public function ofRegister(Register $register): float {
 		$total = array_sum($this->countsOf(register: $register));
@@ -81,28 +81,40 @@ class GrantShare {
 	 *
 	 * @return float The share, 0 when no register holding it has objects.
 	 *
-	 * @spec openspec/changes/instance-hardening-controls/specs/instance-hardening/spec.md#requirement-privilege-changes-are-guarded-and-an-expression-reads-only-what-is-allowlisted-req-ihc-005
+	 * @spec openspec/specs/instance-hardening/spec.md#requirement-privilege-changes-are-guarded-and-an-expression-reads-only-what-is-allowlisted-req-ihc-005
 	 */
 	public function ofSchema(Schema $schema): float {
 		$largest = 0.0;
 		foreach ($this->registers->getAllRegisterIdsWithSchema(schemaId: (int) $schema->getId()) as $registerId) {
-			try {
-				$register = $this->registers->find(id: $registerId, _rbac: false, _multitenancy: false);
-			} catch (Throwable $missing) {
-				continue;
-			}
-
-			$counts = $this->countsOf(register: $register);
-			$total  = array_sum($counts);
-			if ($total === 0) {
-				continue;
-			}
-
-			$largest = max($largest, (100.0 * (float) ($counts[(int) $schema->getId()] ?? 0)) / (float) $total);
+			$largest = max($largest, $this->shareInRegister(registerId: (int) $registerId, schemaId: (int) $schema->getId()));
 		}
 
 		return $largest;
 	}//end ofSchema()
+
+	/**
+	 * The share, in per cent, of one register's objects that sit in the schema.
+	 *
+	 * @param int $registerId The register id.
+	 * @param int $schemaId   The schema id.
+	 *
+	 * @return float The share, 0 when the register is gone or holds no objects.
+	 */
+	private function shareInRegister(int $registerId, int $schemaId): float {
+		try {
+			$register = $this->registers->find(id: $registerId, _rbac: false, _multitenancy: false);
+		} catch (Throwable $missing) {
+			return 0.0;
+		}
+
+		$counts = $this->countsOf(register: $register);
+		$total  = array_sum($counts);
+		if ($total === 0) {
+			return 0.0;
+		}
+
+		return (100.0 * (float) ($counts[$schemaId] ?? 0)) / (float) $total;
+	}//end shareInRegister()
 
 	/**
 	 * The object count of each schema of a register, by schema id.

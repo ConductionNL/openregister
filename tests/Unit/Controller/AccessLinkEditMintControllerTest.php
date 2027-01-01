@@ -6,7 +6,7 @@
  * SPDX-License-Identifier: EUPL-1.2
  * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
  *
- * @spec openspec/changes/or-form-and-journey-registry/specs/form-and-journey-registry/spec.md#requirement-a-form-link-may-open-an-existing-record-for-change-req-fjr-008
+ * @spec openspec/specs/form-and-journey-registry/spec.md#requirement-a-form-link-may-open-an-existing-record-for-change-req-fjr-008
  */
 
 declare(strict_types=1);
@@ -22,7 +22,7 @@ use OCA\OpenRegister\Controller\Support\AccessLinkDomain;
 use OCA\OpenRegister\Controller\Support\AccessLinkPlatform;
 use OCA\OpenRegister\Kernel\Contracts\AccessLinkReaderInterface;
 use OCA\OpenRegister\Service\Sharing\AccessLinkActsInterface;
-use OCA\OpenRegister\Service\Sharing\AccessLinkMintGuardInterface;
+use OCA\OpenRegister\Kernel\Contracts\Core\AccessLinkMintGuardInterface;
 use OCA\OpenRegister\Service\Sharing\AccessLinkServiceInterface;
 use OCA\OpenRegister\Service\Sharing\AccessLinkSubjectLinks;
 use OCA\OpenRegister\Service\Sharing\LinkJourneyGuard;
@@ -32,21 +32,21 @@ use OCP\IRequest;
 use OCP\IUser;
 use OCP\IUserSession;
 use OCP\Security\Bruteforce\IThrottler;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\NullLogger;
 
-/**
- * @covers \OCA\OpenRegister\Controller\AccessLinkController
- * @uses   \OCA\OpenRegister\Controller\Support\AccessLinkControllerServices
- * @uses   \OCA\OpenRegister\Controller\Support\AccessLinkDomain
- * @uses   \OCA\OpenRegister\Controller\Support\AccessLinkPlatform
- * @uses   \OCA\OpenRegister\Controller\Support\ObjectShareLinkThrottle
- * @uses   \OCA\OpenRegister\Controller\Support\TrimmedRequestParam
- * @uses   \OCA\OpenRegister\Service\Sharing\AccessLinkTerms
- * @uses   \OCA\OpenRegister\Service\Sharing\LinkMintRequest
- * @uses \OCA\OpenRegister\AppInfo\ClassAliasMap
- */
+#[CoversClass(\OCA\OpenRegister\Controller\AccessLinkController::class)]
+#[UsesClass(\OCA\OpenRegister\Controller\Support\AccessLinkControllerServices::class)]
+#[UsesClass(\OCA\OpenRegister\Controller\Support\AccessLinkDomain::class)]
+#[UsesClass(\OCA\OpenRegister\Controller\Support\AccessLinkPlatform::class)]
+#[UsesClass(\OCA\OpenRegister\Controller\Support\ObjectShareLinkThrottle::class)]
+#[UsesClass(\OCA\OpenRegister\Controller\Support\TrimmedRequestParam::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Sharing\AccessLinkTerms::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Sharing\LinkMintRequest::class)]
+#[UsesClass(\OCA\OpenRegister\AppInfo\ClassAliasMap::class)]
 class AccessLinkEditMintControllerTest extends TestCase {
 
 	private const OBJECT = '5f0c0a1e-0000-4000-8000-000000000001';

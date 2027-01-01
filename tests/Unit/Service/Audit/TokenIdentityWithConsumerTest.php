@@ -15,12 +15,12 @@ namespace OCA\OpenRegister\Tests\Unit\Service\Audit;
 
 use OCA\OpenRegister\Kernel\Contracts\Value\NamedIdentifier;
 use OCA\OpenRegister\Kernel\Contracts\Value\TokenIdentity;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 
-/**
- * @covers \OCA\OpenRegister\Kernel\Contracts\Value\TokenIdentity
- * @uses \OCA\OpenRegister\Kernel\Contracts\Value\NamedIdentifier
- */
+#[CoversClass(\OCA\OpenRegister\Kernel\Contracts\Value\TokenIdentity::class)]
+#[UsesClass(\OCA\OpenRegister\Kernel\Contracts\Value\NamedIdentifier::class)]
 final class TokenIdentityWithConsumerTest extends TestCase {
 
 	/**

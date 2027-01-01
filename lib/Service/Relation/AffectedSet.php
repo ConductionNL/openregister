@@ -35,7 +35,7 @@
  *
  * @link https://www.OpenRegister.app
  *
- * @spec openspec/changes/archive/2026-12-05-relations-that-travel-and-what-they-expose/specs/referential-integrity/spec.md
+ * @spec openspec/specs/referential-integrity/spec.md
  */
 
 declare(strict_types=1);
@@ -45,7 +45,7 @@ namespace OCA\OpenRegister\Service\Relation;
 /**
  * Turns a bounded relation graph into the set of affected objects and parties.
  *
- * @spec openspec/changes/archive/2026-12-05-relations-that-travel-and-what-they-expose/specs/referential-integrity/spec.md
+ * @spec openspec/specs/referential-integrity/spec.md
  */
 class AffectedSet implements AffectedSetInterface {
 
@@ -77,7 +77,7 @@ class AffectedSet implements AffectedSetInterface {
 	 *
 	 * @return array<string, mixed> The affected set.
 	 *
-	 * @spec openspec/changes/archive/2026-12-05-relations-that-travel-and-what-they-expose/specs/referential-integrity/spec.md
+	 * @spec openspec/specs/referential-integrity/spec.md
 	 */
 	#[\Override]
 	public function derive(array $graph, AffectedSetQuery $query): array {
@@ -151,12 +151,7 @@ class AffectedSet implements AffectedSetInterface {
 		foreach ($edges as $edge) {
 			$type = (string)($edge['type'] ?? '');
 			if ($query->prunes(type: $type) === true) {
-				[$near, $far] = [(string)($edge['from'] ?? ''), (string)($edge['to'] ?? '')];
-				if (($edge['direction'] ?? null) === RelationTypeResolverInterface::DIRECTION_INCOMING) {
-					[$near, $far] = [$far, $near];
-				}
-
-				$split['pruned'][] = ['type' => $type, 'at' => $near, 'to' => $far];
+				$split['pruned'][] = self::cut(edge: $edge, type: $type);
 				continue;
 			}
 
@@ -167,6 +162,23 @@ class AffectedSet implements AffectedSetInterface {
 
 		return $split;
 	}//end partitionEdges()
+
+	/**
+	 * Where a pruned edge was cut: from the node the walk stood on to the one it did not reach.
+	 *
+	 * @param array<string, mixed> $edge The pruned edge.
+	 * @param string               $type Its relation type.
+	 *
+	 * @return array{type: string, at: string, to: string} The cut, oriented along the walk.
+	 */
+	private static function cut(array $edge, string $type): array {
+		[$near, $far] = [(string)($edge['from'] ?? ''), (string)($edge['to'] ?? '')];
+		if (($edge['direction'] ?? null) === RelationTypeResolverInterface::DIRECTION_INCOMING) {
+			[$near, $far] = [$far, $near];
+		}
+
+		return ['type' => $type, 'at' => $near, 'to' => $far];
+	}//end cut()
 
 	/**
 	 * The reached nodes, each carrying the path that reached it, in walk order.
@@ -225,38 +237,16 @@ class AffectedSet implements AffectedSetInterface {
 		$paths = [$root => []];
 		$queue = [$root];
 		while ($queue !== []) {
-			$from  = (string)array_shift($queue);
-			$found = self::newlyReached(from: $from, steps: ($adjacent[$from] ?? []), paths: $paths);
-			$paths = $paths + $found;
-			foreach (array_keys($found) as $to) {
-				$queue[] = (string)$to;
+			$from = (string)array_shift($queue);
+			foreach (array_diff_key(($adjacent[$from] ?? []), $paths) as $to => $step) {
+				$paths[$to] = array_merge($paths[$from], [$step]);
+				$queue[]    = (string)$to;
 			}
 		}
 
 		unset($paths[$root]);
 		return $paths;
 	}//end reachableFrom()
-
-
-	/**
-	 * The paths to the neighbours of one node that no earlier path reached.
-	 *
-	 * @param string                                           $from  The node the steps leave.
-	 * @param array<string, array<string, string>>             $steps The edges leaving the node, keyed by the uuid they reach.
-	 * @param array<string, array<int, array<string, string>>> $paths The paths found so far.
-	 *
-	 * @return array<string, array<int, array<string, string>>> The path to each newly reached uuid, in edge order.
-	 */
-	private static function newlyReached(string $from, array $steps, array $paths): array {
-		$found = [];
-		foreach ($steps as $to => $step) {
-			if (array_key_exists($to, $paths) === false) {
-				$found[$to] = array_merge($paths[$from], [$step]);
-			}
-		}
-
-		return $found;
-	}//end newlyReached()
 
 	/**
 	 * The kept edges grouped by the end the walk came from: near => [far => edge], first edge wins.

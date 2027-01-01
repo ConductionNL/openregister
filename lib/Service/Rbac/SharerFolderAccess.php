@@ -15,7 +15,7 @@
  *
  * @link https://conduction.nl
  *
- * @spec openspec/changes/object-level-sharing-and-private-scope/specs/object-level-sharing/spec.md
+ * @spec openspec/specs/object-level-sharing/spec.md
  */
 
 declare(strict_types=1);
@@ -24,6 +24,7 @@ namespace OCA\OpenRegister\Service\Rbac;
 
 use OCA\OpenRegister\Db\ObjectEntity;
 use OCA\OpenRegister\Exception\NotAuthorizedException;
+use OCA\OpenRegister\Kernel\Contracts\Core\SharerViewsEndingInterface;
 use OCP\Constants;
 use OCP\Files\Folder;
 use OCP\Files\Node;
@@ -47,14 +48,14 @@ use Throwable;
  * made on the folder end with it: a share is made in its sharer's name and is
  * revoked with them.
  *
- * @spec openspec/changes/object-level-sharing-and-private-scope/specs/object-level-sharing/spec.md
+ * @spec openspec/specs/object-level-sharing/spec.md
  *
  * @SuppressWarnings(PHPMD.CouplingBetweenObjects) It spans core's share surface (manager, share, attributes,
  * the already-shared refusal), the mounts that make a new view count in the request, and the two answers it
  * acts on: what the user may do with the files and whether they may still share. Splitting it would put the
  * open and the end of one view in different places.
  */
-class SharerFolderAccess {
+class SharerFolderAccess implements SharerViewsEndingInterface {
 
 	/**
 	 * The share types a sharer can create on an object's folder.
@@ -99,7 +100,7 @@ class SharerFolderAccess {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/object-level-sharing-and-private-scope/specs/object-level-sharing/spec.md
+	 * @spec openspec/specs/object-level-sharing/spec.md
 	 */
 	public function ensureFor(ObjectEntity $object, Folder $folder, string $uid, int $permissions): void {
 		$owner = $folder->getOwner()?->getUID();
@@ -174,7 +175,7 @@ class SharerFolderAccess {
 	 *
 	 * @return int The view's permission mask.
 	 *
-	 * @spec openspec/changes/object-level-sharing-and-private-scope/specs/object-level-sharing/spec.md
+	 * @spec openspec/specs/object-level-sharing/spec.md
 	 */
 	private static function viewRights(int $held): int {
 		return ($held | Constants::PERMISSION_SHARE);
@@ -188,7 +189,7 @@ class SharerFolderAccess {
 	 *
 	 * @return int How many views were ended.
 	 *
-	 * @spec openspec/changes/object-level-sharing-and-private-scope/specs/object-level-sharing/spec.md
+	 * @spec openspec/specs/object-level-sharing/spec.md
 	 */
 	public function endViewOf(ObjectEntity $object, string $uid): int {
 		try {
@@ -213,8 +214,9 @@ class SharerFolderAccess {
 	 *
 	 * @return IShare[] The views.
 	 *
-	 * @spec openspec/changes/object-level-sharing-and-private-scope/specs/object-level-sharing/spec.md
+	 * @spec openspec/specs/object-level-sharing/spec.md
 	 */
+	#[\Override]
 	public function allViews(string $owner): array {
 		return array_values(
 			array_filter(
@@ -232,8 +234,9 @@ class SharerFolderAccess {
 	 *
 	 * @return int How many views were ended.
 	 *
-	 * @spec openspec/changes/object-level-sharing-and-private-scope/specs/object-level-sharing/spec.md
+	 * @spec openspec/specs/object-level-sharing/spec.md
 	 */
+	#[\Override]
 	public function endStaleViews(?ObjectEntity $object, array $views): int {
 		$ended = 0;
 		foreach ($views as $view) {
@@ -279,8 +282,9 @@ class SharerFolderAccess {
 	 *
 	 * @return int How many views were ended.
 	 *
-	 * @spec openspec/changes/object-level-sharing-and-private-scope/specs/object-level-sharing/spec.md
+	 * @spec openspec/specs/object-level-sharing/spec.md
 	 */
+	#[\Override]
 	public function endAllViewsOf(string $uid): int {
 		$views = array_values(
 			array_filter(
@@ -406,20 +410,35 @@ class SharerFolderAccess {
 		$view->setSharedWith($uid);
 		$view->setPermissions($held);
 		self::markAsSharerView(view: $view);
+		if ($this->createAccepted(view: $view, uid: $uid) === false) {
+			return;
+		}
 
+		$this->viewMount->mountFor(uid: $uid, folder: $folder);
+	}//end openView()
+
+	/**
+	 * Create a sharer view and accept it for the user.
+	 *
+	 * @param IShare $view The new share.
+	 * @param string $uid  The user it is shared with.
+	 *
+	 * @return bool False when the user already reaches the folder, so no view was created.
+	 */
+	private function createAccepted(IShare $view, string $uid): bool {
 		try {
 			$created = $this->shareManager->createShare($view);
 		} catch (AlreadySharedException $e) {
 			// The user already reaches the folder through a grant of their own,
 			// which core weighs when the share is created.
-			return;
+			return false;
 		}
 
 		// A view is not an offer for the user to accept: without it they cannot share.
 		$this->shareManager->acceptShare($created, $uid);
 
-		$this->viewMount->mountFor(uid: $uid, folder: $folder);
-	}//end openView()
+		return true;
+	}//end createAccepted()
 
 	/**
 	 * Make a new share a sharer view: a user share carrying the sharer-access attribute.

@@ -15,7 +15,7 @@
  *
  * @link https://OpenRegister.app
  *
- * @spec openspec/changes/import-preview-and-conflict-policy/specs/data-import-export/spec.md#REQ-IPC-006
+ * @spec openspec/specs/data-import-export/spec.md#requirement-a-whole-base-from-another-product-is-imported-as-one-job-req-ipc-006
  */
 
 declare(strict_types=1);
@@ -29,7 +29,7 @@ use OCP\IUser;
  * each source row became so far. Turns a table's rows into import rows keyed
  * by property, with every link written as the uuid of its target's object.
  *
- * @spec openspec/changes/import-preview-and-conflict-policy/specs/data-import-export/spec.md#REQ-IPC-006
+ * @spec openspec/specs/data-import-export/spec.md#requirement-a-whole-base-from-another-product-is-imported-as-one-job-req-ipc-006
  */
 final class BaseImportPass {
 
@@ -75,7 +75,7 @@ final class BaseImportPass {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/import-preview-and-conflict-policy/specs/data-import-export/spec.md#REQ-IPC-006
+	 * @spec openspec/specs/data-import-export/spec.md#requirement-a-whole-base-from-another-product-is-imported-as-one-job-req-ipc-006
 	 */
 	public function remember(string $table, array $rows): void {
 		$this->uuids[$table] = array_replace(($this->uuids[$table] ?? []), $rows);
@@ -100,7 +100,7 @@ final class BaseImportPass {
 	 *
 	 * @return list<string>
 	 *
-	 * @spec openspec/changes/import-preview-and-conflict-policy/specs/data-import-export/spec.md#REQ-IPC-006
+	 * @spec openspec/specs/data-import-export/spec.md#requirement-a-whole-base-from-another-product-is-imported-as-one-job-req-ipc-006
 	 */
 	public function pendingLinks(): array {
 		return array_map('strval', array_keys($this->pendingLinks));
@@ -117,7 +117,7 @@ final class BaseImportPass {
 	 *
 	 * @return list<array<string, mixed>>
 	 *
-	 * @spec openspec/changes/import-preview-and-conflict-policy/specs/data-import-export/spec.md#REQ-IPC-006
+	 * @spec openspec/specs/data-import-export/spec.md#requirement-a-whole-base-from-another-product-is-imported-as-one-job-req-ipc-006
 	 */
 	public function rowsOf(string $table, bool $withDeferred): array {
 		$cells = $this->columnPlan(table: $table, withDeferred: $withDeferred);
@@ -198,28 +198,28 @@ final class BaseImportPass {
 			return $value;
 		}
 
-		return $this->linked(target: (string) $column->linkTable, ids: (array) $value, multiple: $column->multiple);
+		return $this->linked(column: $column, value: $value);
 	}//end cellValue()
 
 	/**
 	 * The uuids a link cell's source ids became; one, or null, for a single link.
 	 *
-	 * @param string            $target   The linked table.
-	 * @param array<int, mixed> $ids      The source row ids.
-	 * @param bool              $multiple Whether the link holds several rows.
+	 * @param BaseColumn $column The link column: its linked table and whether it holds several rows.
+	 * @param mixed      $value  The source cell: one source row id or a list of them.
 	 *
 	 * @return list<string>|string|null
 	 */
-	private function linked(string $target, array $ids, bool $multiple): array|string|null {
-		$uuids = [];
-		foreach ($ids as $id) {
+	private function linked(BaseColumn $column, mixed $value): array|string|null {
+		$target = (string) $column->linkTable;
+		$uuids  = [];
+		foreach ((array) $value as $id) {
 			$uuid = ($this->uuids[$target][(string) $id] ?? null);
 			if ($uuid !== null) {
 				$uuids[] = $uuid;
 			}
 		}
 
-		if ($multiple === true) {
+		if ($column->multiple === true) {
 			return $uuids;
 		}
 

@@ -270,20 +270,32 @@ class ConflictReport implements ConflictReportInterface {
 				continue;
 			}
 
-			foreach ($changed as $property => $delta) {
-				if (is_array($delta) === false) {
-					// A shape this writer never produced. Recording the
-					// property without a value is honest; inventing one is not.
-					$was[(string)$property] = null;
-					continue;
-				}
-
-				$was[(string)$property] = ($delta['old'] ?? null);
-			}
+			$was = array_replace($was, $this->valuesBefore(changed: $changed));
 		}
 
 		return $was;
 	}//end changedByOthers()
+
+	/**
+	 * What each property of one change was before it.
+	 *
+	 * @param array<array-key, mixed> $changed The change's properties, each with a delta.
+	 *
+	 * @return array<string, mixed> Property to its `old` value; null for a delta of a shape this writer never produced.
+	 */
+	private function valuesBefore(array $changed): array {
+		$before = [];
+		foreach ($changed as $property => $delta) {
+			// A delta of a shape this writer never produced: recording the
+			// property without a value is honest; inventing one is not.
+			$before[(string)$property] = null;
+			if (is_array($delta) === true) {
+				$before[(string)$property] = ($delta['old'] ?? null);
+			}
+		}
+
+		return $before;
+	}//end valuesBefore()
 
 	/**
 	 * Who made a change, by display name where there is one.

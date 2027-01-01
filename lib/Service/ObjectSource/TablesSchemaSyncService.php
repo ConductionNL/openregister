@@ -97,13 +97,25 @@ class TablesSchemaSyncService implements TablesSchemaReconcilerInterface, Tables
 	 */
 	#[\Override]
 	public function reconcile(array $tables): array {
-		$register = $this->ensureRegister();
-		$stats = ['seeded' => 0, 'retired' => 0, 'skipped' => 0];
+		$register     = $this->ensureRegister();
+		$seenTableIds = array_map(static fn (array $table): int => (int)($table['id'] ?? 0), $tables);
+		$seeding      = $this->seedAll(register: $register, tables: $tables);
+		$retired      = $this->retireMissing(run: new TablesRetireRun(register: $register, keepTableIds: $seenTableIds));
 
-		$seenTableIds = [];
+		return ['seeded' => $seeding['seeded'], 'retired' => $retired, 'skipped' => $seeding['skipped']];
+	}//end reconcile()
+
+	/**
+	 * Seed or refresh the managed schema of every table, in order.
+	 *
+	 * @param Register                         $register The `tables` register.
+	 * @param array<int, array<string, mixed>> $tables   The table descriptors ({id, title, columns}).
+	 *
+	 * @return array{seeded: int, skipped: int} How many were seeded and how many skipped.
+	 */
+	private function seedAll(Register $register, array $tables): array {
+		$stats = ['seeded' => 0, 'skipped' => 0];
 		foreach ($tables as $table) {
-			$tableId = (int)($table['id'] ?? 0);
-			$seenTableIds[] = $tableId;
 			if ($this->seedTable(register: $register, table: $table) === true) {
 				$stats['seeded']++;
 				continue;
@@ -112,10 +124,8 @@ class TablesSchemaSyncService implements TablesSchemaReconcilerInterface, Tables
 			$stats['skipped']++;
 		}
 
-		$stats['retired'] = $this->retireMissing(run: new TablesRetireRun(register: $register, keepTableIds: $seenTableIds));
-
 		return $stats;
-	}//end reconcile()
+	}//end seedAll()
 
 	/**
 	 * Retire the managed schema bound to a single deleted table.
@@ -221,18 +231,27 @@ class TablesSchemaSyncService implements TablesSchemaReconcilerInterface, Tables
 			return false;
 		}
 
-		if ($schema !== null) {
-			$this->schemaMapper->updateFromArray(id: (int)$schema->getId(), object: $payload);
-		}
-
-		if ($schema === null) {
-			$schema = $this->schemaMapper->createFromArray(object: $payload);
-		}
-
-		$this->linkSchema(register: $register, schema: $schema);
+		$this->linkSchema(register: $register, schema: $this->saveSchema(schema: $schema, payload: $payload));
 
 		return true;
 	}//end seedTable()
+
+	/**
+	 * Refresh the table's managed schema, or create it when there is none yet.
+	 *
+	 * @param Schema|null          $schema  The managed schema, or null when the table has none.
+	 * @param array<string, mixed> $payload The schema payload of the table.
+	 *
+	 * @return Schema The schema to link to the register.
+	 */
+	private function saveSchema(?Schema $schema, array $payload): Schema {
+		if ($schema === null) {
+			return $this->schemaMapper->createFromArray(object: $payload);
+		}
+
+		$this->schemaMapper->updateFromArray(id: (int)$schema->getId(), object: $payload);
+		return $schema;
+	}//end saveSchema()
 
 
 	/**

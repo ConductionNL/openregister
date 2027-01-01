@@ -88,17 +88,8 @@ final class ConnectorSourceLookup {
 			return null;
 		}
 
-		$objectService = $this->objectService();
 		foreach (FleetAppId::candidates(canonical: 'integriq') as $register) {
-			$source = $this->absentAsNull(
-				read: static fn () => $objectService->find(
-					id: $sourceId,
-					options: new ObjectFindOptions(register: $register, schema: self::SOURCE_SCHEMA, audit: false),
-					_rbac: false,
-					_multitenancy: false
-				)
-			);
-
+			$source = $this->findIn(sourceId: $sourceId, register: $register);
 			if ($source !== null) {
 				return $source;
 			}
@@ -106,6 +97,26 @@ final class ConnectorSourceLookup {
 
 		return null;
 	}//end find()
+
+	/**
+	 * The source in one candidate register, or null when that register does not hold it.
+	 *
+	 * @param string $sourceId The source's id.
+	 * @param string $register The candidate register.
+	 *
+	 * @return ObjectEntity|null The source, or null.
+	 */
+	private function findIn(string $sourceId, string $register): ?ObjectEntity {
+		$objectService = $this->objectService();
+		return $this->absentAsNull(
+			read: static fn () => $objectService->find(
+				id: $sourceId,
+				options: new ObjectFindOptions(register: $register, schema: self::SOURCE_SCHEMA, audit: false),
+				_rbac: false,
+				_multitenancy: false
+			)
+		);
+	}//end findIn()
 
 	/**
 	 * One register's answer to the source lookup, null when it holds none.

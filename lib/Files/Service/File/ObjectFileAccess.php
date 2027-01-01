@@ -27,7 +27,6 @@ use OCA\OpenRegister\Db\Schema;
 use OCA\OpenRegister\Db\SchemaMapperInterface;
 use OCA\OpenRegister\Exception\ObjectFileAccessDeniedException;
 use OCA\OpenRegister\Kernel\Contracts\Core\ObjectAccessInterface;
-use OCA\OpenRegister\Kernel\Contracts\Core\ObjectFileRightsInterface;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindOptions;
 use OCA\OpenRegister\Kernel\Contracts\ObjectOperationsInterface;
 use OCA\OpenRegister\Kernel\Contracts\ObjectRef;
@@ -50,23 +49,7 @@ use Throwable;
  *
  * @spec openspec/specs/file-actions/spec.md
  */
-class ObjectFileAccess implements ObjectFileRightsInterface {
-
-	/**
-	 * The file verbs; a block naming any of them opts its schema in.
-	 *
-	 * @var array<int, string>
-	 */
-	public const FILE_VERBS = [self::READ_FILES, self::ADD_FILES, self::DELETE_FILES];
-
-	/**
-	 * The matrix key that declares whether a schema is in the file-verb regime
-	 * through its matrix. A `rowsFrom` matrix is in it unless this is false,
-	 * so a provider that fails cannot take the regime away with its rows.
-	 *
-	 * @var string
-	 */
-	public const MATRIX_FILE_VERBS = 'fileVerbs';
+class ObjectFileAccess implements ObjectFileAccessInterface {
 
 	/**
 	 * Constructor.
@@ -95,6 +78,7 @@ class ObjectFileAccess implements ObjectFileRightsInterface {
 	 *
 	 * @SuppressWarnings(PHPMD.StaticAccess) (new WriteCause())->asLookup() is the ambient audit-cause frame; there is no instance to inject.
 	 */
+	#[\Override]
 	public function readable(ObjectRef $ref): ObjectEntity {
 		$object = $this->findForRead(ref: $ref);
 		if ($object instanceof ObjectEntity === false
@@ -140,6 +124,7 @@ class ObjectFileAccess implements ObjectFileRightsInterface {
 	 *
 	 * @spec openspec/specs/file-actions/spec.md
 	 */
+	#[\Override]
 	public function changeable(ObjectRef $ref, string $verb = self::ADD_FILES): ObjectEntity {
 		$object = $this->readable(ref: $ref);
 
@@ -238,6 +223,7 @@ class ObjectFileAccess implements ObjectFileRightsInterface {
 	 *
 	 * @spec openspec/specs/file-actions/spec.md
 	 */
+	#[\Override]
 	public function mayUpdate(ObjectEntity $object): bool {
 		$schemaId = $object->getSchema();
 		if ($schemaId === null || $schemaId === '') {

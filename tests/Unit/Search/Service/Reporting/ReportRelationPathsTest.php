@@ -1,0 +1,354 @@
+<?php
+
+/**
+ * ReportRelationPaths and ReportRelationGroups: a report reads a field of a related object.
+ *
+ * SPDX-License-Identifier: EUPL-1.2
+ * SPDX-FileCopyrightText: 2026 Conduction B.V.
+ *
+ * @spec openspec/specs/rapportage-bi-export/spec.md#requirement-the-system-must-support-configurable-report-templates
+ */
+
+declare(strict_types=1);
+
+namespace OCA\OpenRegister\Tests\Unit\Search\Service\Reporting;
+
+// phpcs:disable PEAR.Commenting.FunctionComment.Missing -- arrange/act/assert PHPUnit conventions.
+// phpcs:disable CustomSniffs.Functions.NamedParameters.RequireNamedParameters -- PHPUnit positional assertions.
+// phpcs:disable PEAR.Commenting.FunctionComment.MissingReturn -- PHPUnit fixtures and tests; the signature IS the contract.
+// phpcs:disable Squiz.Commenting.VariableComment.Missing -- typed mock fixtures; the declaration IS the description.
+
+use Generator;
+use InvalidArgumentException;
+use OCA\OpenRegister\Db\Register;
+use OCA\OpenRegister\Db\Schema;
+use OCA\OpenRegister\Exception\NotAuthorizedException;
+use OCA\OpenRegister\Search\Service\Reporting\ReportCondition;
+use OCA\OpenRegister\Search\Service\Reporting\ReportDateDifference;
+use OCA\OpenRegister\Search\Service\Reporting\ReportRelationGroups;
+use OCA\OpenRegister\Search\Service\Reporting\ReportRelationPaths;
+use OCA\OpenRegister\Search\Service\Reporting\ReportRelationSource;
+use OCA\OpenRegister\Search\Service\Reporting\ReportRowReader;
+use OCA\OpenRegister\Search\Service\Reporting\ReportSectionSource;
+use OCP\AppFramework\Db\DoesNotExistException;
+use PHPUnit\Framework\MockObject\MockObject;
+use PHPUnit\Framework\TestCase;
+
+final class ReportRelationPathsTest extends TestCase {
+	private Register $register;
+	private Schema $source;
+	private Schema $related;
+	private ReportRowReader&MockObject $reader;
+
+	/** @var array<string, list<array<string, mixed>>> */
+	private array $objects = [];
+
+	/** @var list<array{schema: string, filter: array<string, mixed>, fields: list<string>}> */
+	private array $reads = [];
+
+	/** @var list<string> */
+	private array $unreadable = [];
+
+	/**
+	 * Schema ids by slug; a slug outside it is a schema the caller may not see.
+	 *
+	 * @var array<string, int>
+	 */
+	private array $schemaIds = ['case-types' => 13, 'people' => 14, 'addresses' => 15, 'elsewhere' => 99];
+
+	protected function setUp(): void {
+		$this->register = new Register();
+		$this->register->setId(4);
+		$this->register->setSchemas([12, 13, 14, 15]);
+		$this->source = new Schema();
+		$this->source->setId(12);
+		$this->source->setSlug('cases');
+		$this->source->setProperties(
+			[
+				'caseType' => ['type' => 'string', 'format' => 'uuid', '$ref' => '#/components/schemas/case-types'],
+				'person' => ['type' => 'string', '$ref' => 'people'],
+				'title' => ['type' => 'string'],
+				'tags' => ['type' => 'array', 'items' => ['type' => 'string', '$ref' => 'tags']],
+				'owner' => ['type' => 'string', '$ref' => 'elsewhere'],
+				'hidden' => ['type' => 'string', '$ref' => 'secret-types'],
+			]
+		);
+		$this->related = new Schema();
+		$this->related->setId(13);
+		$this->related->setSlug('case-types');
+
+		$this->reader = $this->createMock(ReportRowReader::class);
+		$this->reader->method('pair')->willReturnCallback(
+			function (string $registerRef, string $schemaRef): array {
+				if ($schemaRef === 'cases') {
+					return [$this->register, $this->source];
+				}
+
+				if (isset($this->schemaIds[$schemaRef]) === false) {
+					throw new DoesNotExistException('no schema '.$schemaRef);
+				}
+
+				$schema = new Schema();
+				$schema->setId($this->schemaIds[$schemaRef]);
+				$schema->setSlug($schemaRef);
+				return [$this->register, $schema];
+			}
+		);
+		$this->reader->method('rows')->willReturnCallback(
+			function (Register $register, Schema $schema, array $filter, array $fields): Generator {
+				$this->reads[] = ['schema' => (string)$schema->getSlug(), 'filter' => $filter, 'fields' => $fields];
+				if (in_array((string)$schema->getSlug(), $this->unreadable, true) === true) {
+					throw new NotAuthorizedException(message: 'no');
+				}
+
+				$wanted = ($filter['_ids'] ?? null);
+				foreach (($this->objects[(string)$schema->getSlug()] ?? []) as $object) {
+					if ($wanted === null || in_array($object['@self']['uuid'], $wanted, true) === true) {
+						yield $object;
+					}
+				}
+			}
+		);
+	}
+
+	private function fill(array $rows, array $fields): array {
+		return (new ReportRelationPaths(reader: $this->reader))->fill(source: (new ReportRelationSource(register: $this->register, schema: $this->source))->reading(fields: $fields), rows: $rows);
+	}
+
+	private function relationGroups(): ReportRelationGroups {
+		return new ReportRelationGroups(reader: $this->reader, paths: new ReportRelationPaths(reader: $this->reader));
+	}
+
+	private static function object(string $uuid, array $data): array {
+		return $data + ['@self' => ['uuid' => $uuid]];
+	}
+
+	public function testSplitTellsAPathFromAPlainFieldOrMetadata(): void {
+		self::assertSame(['relation' => 'caseType', 'field' => 'normDays'], ReportRelationPaths::split(field: 'caseType.normDays'));
+		self::assertSame(['relation' => 'person', 'field' => 'address.city'], ReportRelationPaths::split(field: 'person.address.city'));
+		self::assertNull(ReportRelationPaths::split(field: 'title'));
+		self::assertNull(ReportRelationPaths::split(field: '@self.created'));
+		self::assertNull(ReportRelationPaths::split(field: '_created'));
+		self::assertNull(ReportRelationPaths::split(field: '.x'));
+		self::assertNull(ReportRelationPaths::split(field: 'x.'));
+		self::assertSame(['caseType', 'title'], (new ReportRelationPaths(reader: $this->reader))->sourceFields(fields: ['caseType.normDays', 'title', 'caseType.name']));
+	}
+
+	public function testEachCaseIsJudgedAgainstItsOwnCaseTypesNorm(): void {
+		$this->objects['case-types'] = [
+			self::object(uuid: 'ct-short', data: ['normDays' => 5]),
+			self::object(uuid: 'ct-long', data: ['normDays' => 30]),
+		];
+		$rows = [
+			['caseType' => 'ct-short', 'days' => 10],
+			['caseType' => 'ct-long', 'days' => 10],
+			['caseType' => ['id' => 'ct-short'], 'days' => 3],
+		];
+
+		$filled = $this->fill(rows: $rows, fields: ['caseType.normDays', 'days']);
+
+		self::assertSame([5, 30, 5], array_column($filled, 'caseType.normDays'));
+		$late = new ReportCondition('days > caseType.normDays');
+		$today = new \DateTimeImmutable('2026-12-26');
+		self::assertSame([true, false, false], array_map(static fn (array $row): bool => $late->matches($row, $today), $filled));
+	}
+
+	public function testRelatedObjectsAreReadOnceForTheWholeSection(): void {
+		$this->objects['case-types'] = [self::object(uuid: 'ct-1', data: ['normDays' => 5, 'name' => 'A'])];
+		$rows = array_fill(0, 40, ['caseType' => 'ct-1']);
+		$rows[] = ['caseType' => 'ct-2'];
+
+		$this->fill(rows: $rows, fields: ['caseType.normDays', 'caseType.name']);
+
+		self::assertCount(1, $this->reads);
+		self::assertSame('case-types', $this->reads[0]['schema']);
+		self::assertSame(['ct-1', 'ct-2'], $this->reads[0]['filter']['_ids']);
+		self::assertSame(['normDays', 'name'], $this->reads[0]['fields']);
+	}
+
+	public function testAnEmptyMissingOrUnreadableRelationGivesNoValueAndAFalseComparison(): void {
+		$this->objects['case-types'] = [self::object(uuid: 'ct-1', data: ['normDays' => 5])];
+		$rows = [['caseType' => null, 'days' => 9], ['caseType' => 'gone', 'days' => 9], ['days' => 9]];
+
+		$filled = $this->fill(rows: $rows, fields: ['caseType.normDays']);
+
+		self::assertSame([null, null, null], array_column($filled, 'caseType.normDays'));
+		$late = new ReportCondition('days > caseType.normDays');
+		foreach ($filled as $row) {
+			self::assertFalse($late->matches($row, new \DateTimeImmutable('2026-12-26')));
+		}
+	}
+
+	public function testARelatedSchemaTheCallerMayNotReadLeaksNothing(): void {
+		$this->objects['case-types'] = [self::object(uuid: 'ct-1', data: ['normDays' => 5])];
+		$this->unreadable = ['case-types'];
+
+		$filled = $this->fill(rows: [['caseType' => 'ct-1']], fields: ['caseType.normDays']);
+
+		self::assertSame([['caseType' => 'ct-1', 'caseType.normDays' => null]], $filled);
+	}
+
+	public function testAPathOverAPropertyThatIsNotARelationIsRefused(): void {
+		$this->expectException(InvalidArgumentException::class);
+		$this->expectExceptionMessage('"title" is not a relation of this schema');
+
+		$this->fill(rows: [['title' => 'x']], fields: ['title.length']);
+	}
+
+	public function testNoRelatedReadWhenNoObjectHoldsARelation(): void {
+		$filled = $this->fill(rows: [['caseType' => '']], fields: ['caseType.normDays']);
+
+		self::assertSame([], $this->reads);
+		self::assertNull($filled[0]['caseType.normDays']);
+	}
+
+	public function testAGroupedSectionCountsPerDepartmentWithUnknownLast(): void {
+		$this->objects['cases'] = [
+			self::object(uuid: 'r1', data: ['person' => 'p-ann']),
+			self::object(uuid: 'r2', data: ['person' => 'p-bob']),
+			self::object(uuid: 'r3', data: ['person' => 'p-ann']),
+			self::object(uuid: 'r4', data: ['person' => null]),
+			self::object(uuid: 'r5', data: ['person' => 'p-secret']),
+			self::object(uuid: 'r6', data: ['person' => 'p-cas']),
+		];
+		$this->objects['people'] = [
+			self::object(uuid: 'p-ann', data: ['department' => 'Sales']),
+			self::object(uuid: 'p-bob', data: ['department' => 'Finance']),
+			self::object(uuid: 'p-cas', data: ['department' => '']),
+		];
+		$groups = $this->relationGroups();
+		$source = new ReportSectionSource(template: ['dataSource' => ['register' => 'zaken', 'schema' => 'cases']], section: []);
+
+		$result = $groups->groups(source: $source, call: ['section' => ['type' => 'grouped', 'groupBy' => 'person.department'], 'filter' => ['status' => 'open']]);
+
+		self::assertSame(
+			[['key' => 'Finance', 'value' => 1], ['key' => 'Sales', 'value' => 2], ['key' => 'unknown', 'value' => 3]],
+			$result
+		);
+		self::assertSame(['status' => 'open'], $this->reads[0]['filter']);
+		self::assertSame(['person'], $this->reads[0]['fields']);
+		self::assertCount(2, $this->reads);
+	}
+
+	public function testABooleanRelatedValueGroupsUnderTrueOrFalse(): void {
+		$this->objects['cases'] = [
+			self::object(uuid: 'r1', data: ['person' => 'p-ann']),
+			self::object(uuid: 'r2', data: ['person' => 'p-bob']),
+			self::object(uuid: 'r3', data: ['person' => 'p-ann']),
+		];
+		$this->objects['people'] = [
+			self::object(uuid: 'p-ann', data: ['active' => true]),
+			self::object(uuid: 'p-bob', data: ['active' => false]),
+		];
+		$source = new ReportSectionSource(template: ['dataSource' => ['register' => 'zaken', 'schema' => 'cases']], section: []);
+
+		$section = ['type' => 'grouped', 'groupBy' => 'person.active'];
+		$result = $this->relationGroups()->groups(source: $source, call: ['section' => $section, 'filter' => []]);
+
+		self::assertSame(expected: [['key' => 'false', 'value' => 1], ['key' => 'true', 'value' => 2]], actual: $result);
+	}
+
+	public function testAGroupedRelationSectionOnlyCounts(): void {
+		$groups = $this->relationGroups();
+		$source = new ReportSectionSource(template: ['dataSource' => ['register' => 'zaken', 'schema' => 'cases']], section: []);
+
+		$this->expectException(InvalidArgumentException::class);
+		$groups->groups(source: $source, call: ['section' => ['groupBy' => 'person.department', 'metric' => 'sum', 'field' => 'amount'], 'filter' => []]);
+	}
+
+	public function testADateDifferenceMayReadADateThroughARelation(): void {
+		$this->objects['cases'] = [
+			self::object(uuid: 'c1', data: ['caseType' => 'ct-1', 'closedAt' => '2026-01-11T00:00:00+00:00']),
+			self::object(uuid: 'c2', data: ['caseType' => 'ct-2', 'closedAt' => '2026-01-04T00:00:00+00:00']),
+			self::object(uuid: 'c3', data: ['caseType' => null, 'closedAt' => '2026-01-04T00:00:00+00:00']),
+		];
+		$this->objects['case-types'] = [
+			self::object(uuid: 'ct-1', data: ['deadline' => '2026-01-01T00:00:00+00:00']),
+			self::object(uuid: 'ct-2', data: ['deadline' => '2026-01-02T00:00:00+00:00']),
+		];
+		$dates = new ReportDateDifference(reader: $this->reader, paths: new ReportRelationPaths(reader: $this->reader));
+		$source = new ReportSectionSource(template: ['dataSource' => ['register' => 'zaken', 'schema' => 'cases']], section: []);
+
+		$average = $dates->average(
+			source: $source,
+			call: ['filter' => [], 'args' => ['later' => 'closedAt', 'earlier' => 'caseType.deadline', 'unit' => 'days']]
+		);
+
+		self::assertEqualsWithDelta(6.0, $average, 0.0001);
+		self::assertSame(['closedAt', 'caseType'], $this->reads[0]['fields']);
+		self::assertSame(['deadline'], $this->reads[1]['fields']);
+	}
+
+	public function testADateDifferenceOverARelationWithoutTheRelationReaderIsRefused(): void {
+		$dates = new ReportDateDifference(reader: $this->reader);
+		$source = new ReportSectionSource(template: ['dataSource' => ['register' => 'zaken', 'schema' => 'cases']], section: []);
+
+		$this->expectException(InvalidArgumentException::class);
+		$this->expectExceptionMessage('DATEDIFF over a relation is not available here');
+		$dates->average(
+			source: $source,
+			call: ['filter' => [], 'args' => ['later' => 'closedAt', 'earlier' => 'caseType.deadline', 'unit' => 'days']]
+		);
+	}
+
+	public function testARelatedSchemaTheCallerMayNotSeeCountsUnderUnknownAndTheRenderGoesOn(): void {
+		$this->objects['cases'] = [
+			self::object(uuid: 'r1', data: ['hidden' => 'h-1']),
+			self::object(uuid: 'r2', data: ['hidden' => null]),
+		];
+		$source = new ReportSectionSource(template: ['dataSource' => ['register' => 'zaken', 'schema' => 'cases']], section: []);
+
+		$result = $this->relationGroups()->groups(source: $source, call: ['section' => ['groupBy' => 'hidden.name'], 'filter' => []]);
+
+		self::assertSame([['key' => 'unknown', 'value' => 2]], $result);
+		self::assertCount(1, $this->reads, 'only the source is read; the hidden schema is never queried');
+	}
+
+	public function testARelatedSchemaInAnotherRegisterIsRefusedNamingTheRelation(): void {
+		$this->expectException(InvalidArgumentException::class);
+		$this->expectExceptionMessage('"owner" references a schema in another register');
+
+		$this->fill(rows: [['owner' => 'o-1']], fields: ['owner.name']);
+	}
+
+	public function testARelatedSchemaTheRegisterListsIsRead(): void {
+		$this->objects['people'] = [self::object(uuid: 'p-1', data: ['name' => 'Ann'])];
+
+		$filled = $this->fill(rows: [['person' => 'p-1']], fields: ['person.name']);
+
+		self::assertSame('Ann', $filled[0]['person.name']);
+	}
+
+	public function testANestedRelatedFieldIsRefusedBeforeAnythingIsRead(): void {
+		try {
+			$this->fill(rows: [['person' => 'p-1']], fields: ['person.address.city']);
+			self::fail('a nested path is refused');
+		} catch (InvalidArgumentException $e) {
+			self::assertStringContainsString('"person.address.city" reads a nested field', $e->getMessage());
+		}
+
+		self::assertSame([], $this->reads);
+	}
+
+	public function testMetadataOfTheRelatedObjectIsNotANestedPath(): void {
+		$this->objects['people'] = [['@self' => ['uuid' => 'p-1', 'created' => '2026-01-01']]];
+
+		$filled = $this->fill(rows: [['person' => 'p-1']], fields: ['person.@self.created']);
+
+		self::assertSame('2026-01-01', $filled[0]['person.@self.created']);
+	}
+
+	public function testAOneToManyRelationIsRefusedNamingTheLimit(): void {
+		$source = new ReportSectionSource(template: ['dataSource' => ['register' => 'zaken', 'schema' => 'cases']], section: []);
+		$this->objects['cases'] = [self::object(uuid: 'r1', data: ['tags' => ['t-1', 't-2']])];
+
+		try {
+			$this->relationGroups()->groups(source: $source, call: ['section' => ['groupBy' => 'tags.name'], 'filter' => []]);
+			self::fail('a one-to-many relation is refused');
+		} catch (InvalidArgumentException $e) {
+			self::assertStringContainsString('"tags" is a one-to-many relation', $e->getMessage());
+		}
+
+		self::assertCount(1, $this->reads, 'the related schema is never read');
+	}
+}

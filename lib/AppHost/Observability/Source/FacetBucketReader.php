@@ -25,7 +25,7 @@ namespace OCA\OpenRegister\AppHost\Observability\Source;
 /**
  * Reads the bucket values of one field out of a facet answer.
  *
- * @spec openspec/changes/apphost-observability-engine/tasks.md#task-3.2
+ * @spec openspec/specs/apphost-observability/spec.md
  */
 final class FacetBucketReader {
 

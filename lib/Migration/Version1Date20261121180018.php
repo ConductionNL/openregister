@@ -15,7 +15,7 @@
  *
  * @link https://www.OpenRegister.app
  *
- * @spec openspec/changes/archive/2026-12-05-object-archive-state/specs/object-lifecycle/spec.md#requirement-a-record-closes-to-new-entries-and-an-entry-can-be-withdrawn-or-locked-req-oas-006
+ * @spec openspec/specs/object-lifecycle/spec.md#requirement-a-record-closes-to-new-entries-and-an-entry-can-be-withdrawn-or-locked-req-oas-006
  */
 
 declare(strict_types=1);
@@ -34,9 +34,20 @@ use OCP\Migration\IOutput;
  * (D-C29-4). Idempotent: each column is added only when absent, and the
  * schema is always handed back.
  *
- * @spec openspec/changes/archive/2026-12-05-object-archive-state/specs/object-lifecycle/spec.md#requirement-a-record-closes-to-new-entries-and-an-entry-can-be-withdrawn-or-locked-req-oas-006
+ * @spec openspec/specs/object-lifecycle/spec.md#requirement-a-record-closes-to-new-entries-and-an-entry-can-be-withdrawn-or-locked-req-oas-006
  */
 class Version1Date20261121180018 extends TargetedMigrationStep {
+
+	/**
+	 * The withdrawal columns, in the order they are added: name => [type, options].
+	 *
+	 * @var array<string, array{0: string, 1: array<string, mixed>}>
+	 */
+	private const WITHDRAWAL_COLUMNS = [
+		'withdrawn_by' => [Types::STRING, ['notnull' => false, 'length' => 64]],
+		'withdrawn_at' => [Types::DATETIME, ['notnull' => false]],
+		'withdrawn_reason' => [Types::TEXT, ['notnull' => false]],
+	];
 
 	/**
 	 * Add the withdrawal columns.
@@ -49,7 +60,7 @@ class Version1Date20261121180018 extends TargetedMigrationStep {
 	 *
 	 * @SuppressWarnings(PHPMD.UnusedFormalParameter) The signature is Nextcloud's.
 	 *
-	 * @spec openspec/changes/archive/2026-12-05-object-archive-state/specs/object-lifecycle/spec.md#requirement-a-record-closes-to-new-entries-and-an-entry-can-be-withdrawn-or-locked-req-oas-006
+	 * @spec openspec/specs/object-lifecycle/spec.md#requirement-a-record-closes-to-new-entries-and-an-entry-can-be-withdrawn-or-locked-req-oas-006
 	 */
 	#[\Override]
 	protected function changeTargetedSchema(IOutput $output, Closure $schemaClosure, array $options): ?ISchemaWrapper {
@@ -62,12 +73,7 @@ class Version1Date20261121180018 extends TargetedMigrationStep {
 		}
 
 		$table = $schema->getTable('openregister_timeline_entries');
-		$columns = [
-			'withdrawn_by' => [Types::STRING, ['notnull' => false, 'length' => 64]],
-			'withdrawn_at' => [Types::DATETIME, ['notnull' => false]],
-			'withdrawn_reason' => [Types::TEXT, ['notnull' => false]],
-		];
-		foreach ($columns as $name => [$type, $columnOptions]) {
+		foreach (self::WITHDRAWAL_COLUMNS as $name => [$type, $columnOptions]) {
 			if ($table->hasColumn($name) === true) {
 				continue;
 			}

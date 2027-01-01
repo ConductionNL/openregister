@@ -1,4 +1,4 @@
-/**
+/*!
  * Golden record of the whole markup of the transfer report's message
  * sections: warnings only, errors only, both, and neither.
  *
@@ -6,6 +6,7 @@
  * @license EUPL-1.2
  * @copyright 2026 Conduction B.V.
  */
+
 import { mount } from '@vue/test-utils'
 import TransferMessages from './TransferMessages.vue'
 

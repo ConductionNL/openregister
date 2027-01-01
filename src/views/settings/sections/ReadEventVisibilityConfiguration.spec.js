@@ -1,4 +1,4 @@
-/**
+/*!
  * ReadEventVisibilityConfiguration: shows the groups that see who read a
  * record and stores the chosen group ids.
  *
@@ -6,6 +6,7 @@
  * @copyright 2026 Conduction B.V.
  * @spec openspec/specs/audit-trail-immutable/spec.md#requirement-read-entries-are-shown-only-to-the-groups-named-for-them
  */
+
 import { flushPromises, mount } from '@vue/test-utils'
 import SettingsSection from '../../../components/shared/SettingsSection.vue'
 import ReadEventVisibilityConfiguration from './ReadEventVisibilityConfiguration.vue'
@@ -125,7 +126,7 @@ describe('ReadEventVisibilityConfiguration', () => {
 		expect(wrapper.vm.selected).toEqual([])
 	})
 
-	// @spec openspec/changes/archive/2026-12-05-admin-settings-tabs/tasks.md#1-build (1.5)
+	// @spec openspec/specs/admin-settings/spec.md (1.5)
 	it('is a settings section card titled Who sees who read a record, like every other section of its tab', async () => {
 		const wrapper = await mountIt()
 		const card = wrapper.findComponent(SettingsSection)

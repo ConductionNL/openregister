@@ -38,6 +38,9 @@ class ObjectSourceServicesTableTest extends TestCase {
 	/**
 	 * The table equals the constant it replaced, service for service and in order.
 	 *
+	 * One deliberate change since: OrganisationObjectSourceProvider takes the
+	 * organisationService argument as OrganisationServiceInterface.
+	 *
 	 * @return void
 	 */
 	public function testTheTableEqualsTheConstantItReplaced(): void {
@@ -45,7 +48,7 @@ class ObjectSourceServicesTableTest extends TestCase {
 		$hash     = hash(algo: 'sha256', data: json_encode(value: $services, flags: JSON_THROW_ON_ERROR));
 
 		$this->assertCount(expectedCount: 26, haystack: $services);
-		$this->assertSame(expected: 'c771084ede057eaa8b47880161d069a3387f4f74ede41a3aa9e3ea296a3d10c8', actual: $hash);
+		$this->assertSame(expected: '18188aaf26a6a7e48af635a395f613e869ba237a90f1f328b254a926a9113c23', actual: $hash);
 	}//end testTheTableEqualsTheConstantItReplaced()
 
 	/**

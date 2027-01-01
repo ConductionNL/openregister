@@ -27,15 +27,15 @@ use OCA\OpenRegister\Event\DecisionChangeRequestedEvent;
 use OCA\OpenRegister\Event\DecisionVisibilityRequestedEvent;
 use OCA\OpenRegister\Service\Decision\ReviewPolicy;
 use OCP\EventDispatcher\Event;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 
-/**
- * @covers \OCA\OpenRegister\Event\AbstractDecisionRequestEvent
- * @covers \OCA\OpenRegister\Event\DecisionChangeRequestedEvent
- * @covers \OCA\OpenRegister\Event\DecisionVisibilityRequestedEvent
- * @uses   \OCA\OpenRegister\Db\Decision
- * @uses   \OCA\OpenRegister\Service\Decision\ReviewPolicy
- */
+#[CoversClass(\OCA\OpenRegister\Event\AbstractDecisionRequestEvent::class)]
+#[CoversClass(\OCA\OpenRegister\Event\DecisionChangeRequestedEvent::class)]
+#[CoversClass(\OCA\OpenRegister\Event\DecisionVisibilityRequestedEvent::class)]
+#[UsesClass(\OCA\OpenRegister\Db\Decision::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Decision\ReviewPolicy::class)]
 class DecisionRequestEventsGoldenTest extends TestCase {
 	private function change(bool $allowed): DecisionChangeRequestedEvent {
 		return new DecisionChangeRequestedEvent(

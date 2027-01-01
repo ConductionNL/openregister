@@ -19,13 +19,13 @@ namespace OCA\OpenRegister\Tests\Unit\Service\ExternalLink;
 
 use OCA\OpenRegister\Service\ExternalLink\ExternalLinkAnnotationValidator;
 use OCA\OpenRegister\Service\ExternalLink\ExternalLinkResolver;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 
-/**
- * @covers \OCA\OpenRegister\Service\ExternalLink\ExternalLinkAnnotationValidator
- * @uses \OCA\OpenRegister\Service\ExternalLink\ExternalLinkResolver
- */
+#[CoversClass(\OCA\OpenRegister\Service\ExternalLink\ExternalLinkAnnotationValidator::class)]
+#[UsesClass(\OCA\OpenRegister\Service\ExternalLink\ExternalLinkResolver::class)]
 class ExternalLinkAnnotationValidatorTest extends TestCase {
 
 	/**

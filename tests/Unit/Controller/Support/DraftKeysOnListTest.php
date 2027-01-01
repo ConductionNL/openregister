@@ -30,19 +30,19 @@ use OCA\OpenRegister\Db\Schema;
 use OCA\OpenRegister\Service\Object\DraftService;
 use OCA\OpenRegister\Service\Object\PermissionAsk;
 use OCA\OpenRegister\Service\Object\PermissionCheckInterface;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use RuntimeException;
 
-/**
- * @covers \OCA\OpenRegister\Controller\Support\DraftKeysOnList
- * @uses   \OCA\OpenRegister\Service\Object\DraftService
- * @uses   \OCA\OpenRegister\Db\DraftVersion
- * @uses   \OCA\OpenRegister\Db\ObjectEntity
- * @uses   \OCA\OpenRegister\Db\Schema
- * @uses \OCA\OpenRegister\Service\Object\PermissionAsk
- * @uses   \OCA\OpenRegister\Service\Object\DraftAccess
- */
+#[CoversClass(\OCA\OpenRegister\Controller\Support\DraftKeysOnList::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Object\DraftService::class)]
+#[UsesClass(\OCA\OpenRegister\Db\DraftVersion::class)]
+#[UsesClass(\OCA\OpenRegister\Db\ObjectEntity::class)]
+#[UsesClass(\OCA\OpenRegister\Db\Schema::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Object\PermissionAsk::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Object\DraftAccess::class)]
 final class DraftKeysOnListTest extends TestCase {
 
 	private MockObject&DraftVersionMapper $mapper;
@@ -74,13 +74,6 @@ final class DraftKeysOnListTest extends TestCase {
 			['title' => 'B', '@self' => ['id' => 'uuid-b']],
 			['title' => 'C', '@self' => ['id' => 'uuid-c']],
 		];
-	}
-
-	public function testTheParameterIsReadAsABoolean(): void {
-		self::assertTrue(DraftKeysOnList::asked(params: ['_drafts' => 'true']));
-		self::assertTrue(DraftKeysOnList::asked(params: ['_drafts' => '1']));
-		self::assertFalse(DraftKeysOnList::asked(params: ['_drafts' => 'false']));
-		self::assertFalse(DraftKeysOnList::asked(params: []));
 	}
 
 	public function testRowsCarryTheirVisibleKeysAndTheListIsUnchanged(): void {

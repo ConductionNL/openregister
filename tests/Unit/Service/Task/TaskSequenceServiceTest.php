@@ -35,31 +35,34 @@ use OCA\OpenRegister\Service\Task\TaskSequenceServices;
 use OCA\OpenRegister\Service\Task\TaskService;
 use OCA\OpenRegister\Service\Task\TaskTrigger;
 use OCP\EventDispatcher\IEventDispatcher;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\DataProvider;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\NullLogger;
 
-/**
- * @covers \OCA\OpenRegister\Service\Task\TaskSequenceService
- * @covers \OCA\OpenRegister\Db\TaskSequence
- * @covers \OCA\OpenRegister\Event\TaskSequenceCompletedEvent
- * @covers \OCA\OpenRegister\Event\TaskSequenceUndecidedEvent
- * @uses \OCA\OpenRegister\Db\Task
- * @covers \OCA\OpenRegister\Service\Task\TaskState
- * @uses \OCA\OpenRegister\Service\Task\ApprovingOutcomeSet
- * @uses \OCA\OpenRegister\Service\Task\ChainPosition
- * @uses \OCA\OpenRegister\Service\Task\PositionTaskData
- * @uses \OCA\OpenRegister\Service\Task\TaskSequenceRows
- * @uses \OCA\OpenRegister\Service\Task\PositionAdvance
- * @uses \OCA\OpenRegister\Service\Task\ResolvedChain
- * @uses \OCA\OpenRegister\Service\Task\SequenceAnchor
- * @uses \OCA\OpenRegister\Service\Task\SequenceClosure
- * @uses \OCA\OpenRegister\Service\Task\TaskSequenceServices
- * @uses \OCA\OpenRegister\Service\Task\TaskTrigger
- * @uses \OCA\OpenRegister\Event\AbstractTaskSequenceEvent
- * @uses \OCA\OpenRegister\Event\TaskSequenceRejectedEvent
- */
+#[CoversClass(\OCA\OpenRegister\Service\Task\TaskSequenceService::class)]
+#[CoversClass(\OCA\OpenRegister\Db\TaskSequence::class)]
+#[CoversClass(\OCA\OpenRegister\Event\TaskSequenceCompletedEvent::class)]
+#[CoversClass(\OCA\OpenRegister\Event\TaskSequenceUndecidedEvent::class)]
+#[UsesClass(\OCA\OpenRegister\Db\Task::class)]
+#[CoversClass(\OCA\OpenRegister\Service\Task\TaskState::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Task\ApprovingOutcomeSet::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Task\ChainPosition::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Task\PositionTaskData::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Task\TaskSequenceRows::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Task\PositionAdvance::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Task\ResolvedChain::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Task\SequenceAnchor::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Task\SequenceClosure::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Task\TaskSequenceServices::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Task\TaskTrigger::class)]
+#[UsesClass(\OCA\OpenRegister\Event\AbstractTaskSequenceEvent::class)]
+#[UsesClass(\OCA\OpenRegister\Event\TaskSequenceRejectedEvent::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Db\TypedFieldsJson::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Service\Task\TaskSequenceCloser::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Service\Task\TaskSequenceProgress::class)]
 class TaskSequenceServiceTest extends TestCase {
 
 	private TaskSequenceMapper&MockObject $sequences;

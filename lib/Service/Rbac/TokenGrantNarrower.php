@@ -151,7 +151,7 @@ class TokenGrantNarrower {
 	 *
 	 * @return array{verbs: array<int, string>, tokenId: string, expired: bool, inScope: bool, match?: array<string, mixed>} The marker.
 	 *
-	 * @spec openspec/changes/archive/2026-12-05-scoped-api-tokens/tasks.md#1-1d
+	 * @spec openspec/specs/auth-system/spec.md#requirement-the-rbac-model-must-enforce-schema-level-property-level-and-row-level-access-control-using-nextcloud-groups
 	 */
 	private static function markerOf(TokenNarrowing $run, array $permitted): array {
 		$marker = [
@@ -171,7 +171,7 @@ class TokenGrantNarrower {
 	 *
 	 * @return array{match?: array<string, mixed>} The entry, or an empty array when the grant has no condition.
 	 *
-	 * @spec openspec/changes/archive/2026-12-05-scoped-api-tokens/tasks.md#1-1d
+	 * @spec openspec/specs/auth-system/spec.md#requirement-the-rbac-model-must-enforce-schema-level-property-level-and-row-level-access-control-using-nextcloud-groups
 	 */
 	private static function rowConditionOf(TokenGrant $grant): array {
 		$condition = $grant->match;
@@ -190,7 +190,7 @@ class TokenGrantNarrower {
 	 *
 	 * @return mixed The clause with the subject resolved.
 	 *
-	 * @spec openspec/changes/archive/2026-12-05-scoped-api-tokens/tasks.md#1-1d
+	 * @spec openspec/specs/auth-system/spec.md#requirement-the-rbac-model-must-enforce-schema-level-property-level-and-row-level-access-control-using-nextcloud-groups
 	 */
 	private static function withSubject(mixed $value, string $subject): mixed {
 		if (is_array($value) === true) {
@@ -220,7 +220,7 @@ class TokenGrantNarrower {
 	 *
 	 * @return array<string, mixed>|null The condition, or null for none.
 	 *
-	 * @spec openspec/changes/archive/2026-12-05-scoped-api-tokens/tasks.md#1-1d
+	 * @spec openspec/specs/auth-system/spec.md#requirement-the-rbac-model-must-enforce-schema-level-property-level-and-row-level-access-control-using-nextcloud-groups
 	 */
 	public function markerMatch(array|null $authorization): array|null {
 		$marker = ($authorization[self::MARKER] ?? null);
@@ -242,7 +242,7 @@ class TokenGrantNarrower {
 	 *
 	 * @return bool True when the condition is a non-empty keyed array.
 	 *
-	 * @spec openspec/changes/archive/2026-12-05-scoped-api-tokens/tasks.md#1-1d
+	 * @spec openspec/specs/auth-system/spec.md#requirement-the-rbac-model-must-enforce-schema-level-property-level-and-row-level-access-control-using-nextcloud-groups
 	 */
 	private static function isApplicableCondition(mixed $match): bool {
 		return is_array($match) === true && $match !== [] && array_is_list($match) === false;

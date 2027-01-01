@@ -32,10 +32,8 @@ use OCA\OpenRegister\Db\Decision;
 use OCA\OpenRegister\Kernel\Contracts\EntityRelationInterface;
 use OCA\OpenRegister\Exception\CustomValidationException;
 use OCA\OpenRegister\Exception\DecisionConflictException;
-use OCA\OpenRegister\Kernel\Contracts\CapacityPolicyReaderInterface;
 use OCA\OpenRegister\Kernel\Contracts\Value\AlwaysMatchRelease;
 use OCA\OpenRegister\Kernel\Contracts\CapacityPolicy;
-use OCA\OpenRegister\Kernel\Contracts\AlwaysMatchOverrideInterface;
 use OCP\IUser;
 use Throwable;
 
@@ -70,15 +68,13 @@ class RelationDecisionService implements RelationDecisionServiceInterface {
 	 * @param RelationDecisionStores $stores    The relation store, the decision store and the transaction.
 	 * @param DecisionOwnership      $ownership The ownership rule.
 	 * @param ReviewPolicyResolver   $policies  The relation's policy.
-	 * @param CapacityPolicyReaderInterface|null $fileSettings The organisation's capacity policy (REQ-DKP-002); the shipped default without it.
-	 * @param AlwaysMatchOverrideInterface|null $alwaysMatches Who may release an always-rule match (REQ-RPD-001); unguarded without it.
+	 * @param RelationDecisionGuards $guards    The capacity policy and the always-match release rule, each optional.
 	 */
 	public function __construct(
 		private readonly RelationDecisionStores $stores,
 		private readonly DecisionOwnership $ownership,
 		private readonly ReviewPolicyResolver $policies,
-		private readonly ?CapacityPolicyReaderInterface $fileSettings=null,
-		private readonly ?AlwaysMatchOverrideInterface $alwaysMatches=null,
+		private readonly RelationDecisionGuards $guards=new RelationDecisionGuards(),
 	) {
 	}//end __construct()
 
@@ -141,7 +137,7 @@ class RelationDecisionService implements RelationDecisionServiceInterface {
 	 *
 	 * @return array<string, mixed> The fields, with the policy's decision and ground filled in.
 	 *
-	 * @spec openspec/changes/archive/2026-12-05-detection-knows-the-person/tasks.md#task-2.1
+	 * @spec openspec/specs/person-aware-detection/spec.md
 	 */
 	private function withCapacityRule(array $body): array {
 		$capacity = ($body['capacity'] ?? null);
@@ -158,11 +154,11 @@ class RelationDecisionService implements RelationDecisionServiceInterface {
 	 * @return CapacityPolicy
 	 */
 	private function capacityPolicy(): CapacityPolicy {
-		if ($this->fileSettings === null) {
+		if ($this->guards->fileSettings === null) {
 			return CapacityPolicy::fromStored(stored: null);
 		}
 
-		return $this->fileSettings->capacityPolicy();
+		return $this->guards->fileSettings->capacityPolicy();
 	}//end capacityPolicy()
 
 	/**
@@ -338,14 +334,15 @@ class RelationDecisionService implements RelationDecisionServiceInterface {
 	 *
 	 * @throws DecisionOwnedException When the change releases an always match without the right or a reason.
 	 *
-	 * @spec openspec/changes/archive/2026-12-05-redaction-policy-as-data/tasks.md#task-2.3
+	 * @spec openspec/specs/redaction-policy/spec.md
 	 */
 	private function assertMayOverridePolicy(DecisionRun $run, GivenDecision $given): void {
-		if ($this->alwaysMatches === null || (string) $run->relation->getPolicyMatch() === '') {
+		$alwaysMatches = $this->guards->alwaysMatches;
+		if ($alwaysMatches === null || (string) $run->relation->getPolicyMatch() === '') {
 			return;
 		}
 
-		$refusal = $this->alwaysMatches->refusal(
+		$refusal = $alwaysMatches->refusal(
 			release: new AlwaysMatchRelease(policyMatch: $run->relation->getPolicyMatch(), fields: $given->fields, note: $given->note),
 			actorId: $run->actor->getUID(),
 			policy: $this->policies->forRelation(relation: $run->relation)['policy']

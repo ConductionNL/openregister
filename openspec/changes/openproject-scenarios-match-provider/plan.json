@@ -1,0 +1,10 @@
+{
+  "change": "openproject-scenarios-match-provider",
+  "project": "openregister",
+  "repo": "ConductionNL/openregister",
+  "base_branch": "main",
+  "tracking_issue": 17854,
+  "feature_branch": "feature/17854/openproject-scenarios-match-provider",
+  "created": "2026-12-28",
+  "tasks": [{"id": 1, "title": "Correct the OpenProject scenarios to the provider and link them to tests", "status": "done"}]
+}

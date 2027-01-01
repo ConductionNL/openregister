@@ -19,7 +19,7 @@
  *
  * @link https://OpenRegister.app
  *
- * @spec openspec/changes/app-harvest-fetchers-and-flow-node/specs/data-sync-harvesting/spec.md
+ * @spec openspec/specs/data-sync-harvesting/spec.md
  */
 
 declare(strict_types=1);
@@ -41,7 +41,7 @@ use OCP\AppFramework\Db\DoesNotExistException;
  * flow gets a draft first, then is validated, updated and published again. A stored flow keeps
  * its owner.
  *
- * @spec openspec/changes/app-harvest-fetchers-and-flow-node/specs/data-sync-harvesting/spec.md
+ * @spec openspec/specs/data-sync-harvesting/spec.md
  */
 class StoredFlowWriter implements StoredFlowWriterInterface {
 
@@ -70,7 +70,7 @@ class StoredFlowWriter implements StoredFlowWriterInterface {
 	 *
 	 * @return string
 	 *
-	 * @spec openspec/changes/app-harvest-fetchers-and-flow-node/specs/data-sync-harvesting/spec.md
+	 * @spec openspec/specs/data-sync-harvesting/spec.md
 	 */
 	#[\Override]
 	public function put(string $uuid, array $definition, string $owner): string {
@@ -81,9 +81,7 @@ class StoredFlowWriter implements StoredFlowWriterInterface {
 
 		$stored->setOwner((string)($stored->getOwner() ?? $owner));
 		if ($this->graphMatches(definition: $definition, flow: $stored) === true) {
-			$this->apply(definition: $definition, flow: $stored);
-			$this->mapper->update($stored);
-			return (string)$stored->getUuid();
+			return $this->updateInPlace(definition: $definition, flow: $stored);
 		}
 
 		$this->republish(definition: $definition, flow: $stored);
@@ -92,13 +90,28 @@ class StoredFlowWriter implements StoredFlowWriterInterface {
 	}//end put()
 
 	/**
+	 * Apply the definition to a stored flow whose graph did not change, and save it.
+	 *
+	 * @param array<string, mixed> $definition The flow definition.
+	 * @param Flow                 $flow       The stored flow.
+	 *
+	 * @return string The flow uuid.
+	 */
+	private function updateInPlace(array $definition, Flow $flow): string {
+		$this->apply(definition: $definition, flow: $flow);
+		$this->mapper->update($flow);
+
+		return (string)$flow->getUuid();
+	}//end updateInPlace()
+
+	/**
 	 * Delete the flow when one is stored.
 	 *
 	 * @param string $uuid The flow uuid.
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/app-harvest-fetchers-and-flow-node/specs/data-sync-harvesting/spec.md
+	 * @spec openspec/specs/data-sync-harvesting/spec.md
 	 */
 	#[\Override]
 	public function remove(string $uuid): void {
@@ -117,7 +130,7 @@ class StoredFlowWriter implements StoredFlowWriterInterface {
 	 *
 	 * @throws DoesNotExistException When no such flow is stored.
 	 *
-	 * @spec openspec/changes/app-harvest-fetchers-and-flow-node/specs/data-sync-harvesting/spec.md
+	 * @spec openspec/specs/data-sync-harvesting/spec.md
 	 */
 	#[\Override]
 	public function startManual(string $uuid): string {

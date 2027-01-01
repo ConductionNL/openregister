@@ -106,13 +106,24 @@ final class StateConditionValidator {
 			return $declared;
 		}
 
-		$nested = ($declared['condition'] ?? ($declared['when'] ?? null));
+		$nested = self::wrappedCondition(declared: $declared);
 		if (is_array($nested) === true && $nested !== []) {
 			return $nested;
 		}
 
 		return $declared;
 	}//end unwrapCondition()
+
+	/**
+	 * What a `{condition}` or `{when}` wrapper holds, `condition` first; null without a wrapper.
+	 *
+	 * @param array<array-key, mixed> $declared The declared value.
+	 *
+	 * @return mixed The wrapped node, or null.
+	 */
+	private static function wrappedCondition(array $declared): mixed {
+		return ($declared['condition'] ?? ($declared['when'] ?? null));
+	}//end wrappedCondition()
 
 	/**
 	 * The refusal for a condition that is not a non-empty object.

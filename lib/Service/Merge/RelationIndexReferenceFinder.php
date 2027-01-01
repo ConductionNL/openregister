@@ -65,16 +65,27 @@ final class RelationIndexReferenceFinder implements ReferenceFinderInterface {
 				continue;
 			}
 
-			$found[] = new ReferencingObject(
-				uuid: (string)$object->getUuid(),
-				register: self::idOrNull(value: $object->getRegister()),
-				schema: self::idOrNull(value: $object->getSchema()),
-				data: $object->getObject()
-			);
+			$found[] = self::referencing(object: $object);
 		}
 
 		return $found;
 	}//end referencingObjects()
+
+	/**
+	 * A referencing object with its uuid, register, schema and stored data.
+	 *
+	 * @param ObjectEntity $object The object found in the relation index.
+	 *
+	 * @return ReferencingObject
+	 */
+	private static function referencing(ObjectEntity $object): ReferencingObject {
+		return new ReferencingObject(
+			uuid: (string)$object->getUuid(),
+			register: self::idOrNull(value: $object->getRegister()),
+			schema: self::idOrNull(value: $object->getSchema()),
+			data: $object->getObject()
+		);
+	}//end referencing()
 
 	/**
 	 * A register or schema reference as a string, or null when there is none.

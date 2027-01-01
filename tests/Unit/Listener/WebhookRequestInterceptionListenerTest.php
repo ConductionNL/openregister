@@ -25,13 +25,14 @@ use OCA\OpenRegister\Listener\WebhookRequestInterceptionListener;
 use OCA\OpenRegister\Service\WebhookService;
 use OCP\EventDispatcher\Event;
 use OCP\IRequest;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use RuntimeException;
 
-/**
- * @covers \OCA\OpenRegister\Listener\WebhookRequestInterceptionListener
- * @uses \OCA\OpenRegister\Event\ObjectWriteRequestEvent
- */
+#[CoversClass(\OCA\OpenRegister\Listener\WebhookRequestInterceptionListener::class)]
+#[UsesClass(\OCA\OpenRegister\Event\ObjectWriteRequestEvent::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\AppInfo\ClassAliasMap::class)]
 class WebhookRequestInterceptionListenerTest extends TestCase {
 
 	/**

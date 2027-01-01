@@ -32,7 +32,7 @@ namespace OCA\OpenRegister\Service\Import;
  * instance carries them so the absence of a value is not read as there
  * having been none. A path never carries the value itself.
  *
- * @spec openspec/changes/import-preview-and-conflict-policy/specs/data-import-export/spec.md#REQ-IPC-005
+ * @spec openspec/specs/data-import-export/spec.md#requirement-the-instance-serialises-and-loads-without-secrets-req-ipc-005
  */
 class InstanceSecretFilter {
 
@@ -63,7 +63,7 @@ class InstanceSecretFilter {
 	 *
 	 * @return bool
 	 *
-	 * @spec openspec/changes/import-preview-and-conflict-policy/specs/data-import-export/spec.md#REQ-IPC-005
+	 * @spec openspec/specs/data-import-export/spec.md#requirement-the-instance-serialises-and-loads-without-secrets-req-ipc-005
 	 */
 	public function isSecretKey(string|int $key): bool {
 		if (is_int($key) === true) {
@@ -88,7 +88,7 @@ class InstanceSecretFilter {
 	 *
 	 * @return array{0: array<array-key, mixed>, 1: list<string>} The cleaned array and the excluded paths.
 	 *
-	 * @spec openspec/changes/import-preview-and-conflict-policy/specs/data-import-export/spec.md#REQ-IPC-005
+	 * @spec openspec/specs/data-import-export/spec.md#requirement-the-instance-serialises-and-loads-without-secrets-req-ipc-005
 	 */
 	public function strip(array $node, string $path=''): array {
 		$clean    = [];
@@ -100,16 +100,28 @@ class InstanceSecretFilter {
 				continue;
 			}
 
-			if (is_array($value) === true) {
-				[$value, $inner] = $this->strip(node: $value, path: $at);
-				$excluded        = array_merge($excluded, $inner);
-			}
-
-			$clean[$key] = $value;
+			[$clean[$key], $inner] = $this->stripValue(value: $value, path: $at);
+			$excluded = array_merge($excluded, $inner);
 		}
 
 		return [$clean, $excluded];
 	}//end strip()
+
+	/**
+	 * A value with its secrets left out: a nested array is stripped, anything else kept as it is.
+	 *
+	 * @param mixed  $value The value.
+	 * @param string $path  The value's dotted path, where its excluded keys are reported.
+	 *
+	 * @return array{0: mixed, 1: list<string>} The cleaned value and the paths left out of it.
+	 */
+	private function stripValue(mixed $value, string $path): array {
+		if (is_array($value) === false) {
+			return [$value, []];
+		}
+
+		return $this->strip(node: $value, path: $path);
+	}//end stripValue()
 
 	/**
 	 * Whether a value under a secret-named key holds anything worth leaving out.
