@@ -2078,3 +2078,10 @@
 2027-01-01T20:14:44Z filinq feature/test-coverage #3564 held: needs-review: needs a reviewer (author coordinator, head 177bcffa)
 2027-01-01T20:15:06Z hermiq feature/test-coverage #3290 held: new red: Hydra Gates PHPUnit (PHP 8.4, NC stable35, sqlite);
 2027-01-01T20:15:10Z hermiq feature/test-coverage #3290 red told on hermiq#2594 (story #3291)
+2027-01-01T21:10:58Z openregister feature/test-coverage #23592 held: new red: PHPUnit (PHP 8.4, NC stable35, sqlite);
+2027-01-01T21:11:11Z dossiq feature/performance #11360 held: new red: PHPUnit (PHP 8.4, NC stable35, sqlite);
+2027-01-01T21:11:14Z dossiq story dossiq#11363 not linked under epic #10348
+2027-01-01T21:11:15Z dossiq feature/performance #11360 red told on dossiq#10348 (story #11363)
+2027-01-01T21:11:29Z pipelinq feature/refactoring #7089 held: new red: PHPUnit (PHP 8.4, NC stable35, sqlite);
+2027-01-01T21:11:46Z shillinq feature/test-coverage #5535 held: new red: Hydra Gates;
+2027-01-01T21:12:08Z learniq feature/test-coverage #4659 held: new red: PHPUnit (PHP 8.4, NC stable35, sqlite);
