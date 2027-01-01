@@ -21,4 +21,6 @@ The history comes from each object's audit trail. Every change of the field from
 - The value an object is created with starts the clock and is not a transition. The status an object is in now has not ended, so it adds no time.
 - The period and the filters narrow the objects as for any section, on the section's date field. The field must be readable by the person rendering the report, and only objects they can read are counted.
 
+`rework: true` keeps only rework: moves into a status the object was in before. Grouped by `to`, it counts per status how often a case came back into it.
+
 A status history section of type `series` or `metric`, with another `groupBy`, with a `columnBy`, or with an unknown metric or unit is refused before anything is read.

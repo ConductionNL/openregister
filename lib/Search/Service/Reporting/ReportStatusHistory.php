@@ -82,7 +82,12 @@ class ReportStatusHistory {
 	 */
 	public function groups(ReportSectionSpan $span, array $section): array {
 		$plan    = self::plan(section: $section);
-		$buckets = self::bucketsOf(transitions: $this->transitionsIn(span: $span), groupBy: $plan['groupBy']);
+		$transitions = $this->transitionsIn(span: $span);
+		if ($plan['rework'] === true) {
+			$transitions = array_values(array_filter($transitions, static fn (array $transition): bool => $transition['rework']));
+		}
+
+		$buckets = self::bucketsOf(transitions: $transitions, groupBy: $plan['groupBy']);
 		if ($plan['groupBy'] === null) {
 			return [['key' => (string)($section['title'] ?? 'Total'), 'value' => self::measure(durations: ($buckets[''] ?? []), plan: $plan)]];
 		}
@@ -95,7 +100,7 @@ class ReportStatusHistory {
 	 *
 	 * @param ReportSectionSpan $span Where the section counts, over which period.
 	 *
-	 * @return list<array{from: string, to: string, duration: int}>
+	 * @return list<array{from: string, to: string, duration: int, rework: bool}>
 	 */
 	private function transitionsIn(ReportSectionSpan $span): array {
 		$field = (string)$span->source->statusField;
@@ -112,7 +117,7 @@ class ReportStatusHistory {
 	/**
 	 * The durations of the transitions by group key ('' for a total).
 	 *
-	 * @param list<array{from: string, to: string, duration: int}> $transitions The transitions.
+	 * @param list<array{from: string, to: string, duration: int, rework: bool}> $transitions The transitions.
 	 * @param string|null                                          $groupBy     One of GROUP_FIELDS, null for a total.
 	 *
 	 * @return array<string, list<int>>
@@ -130,7 +135,7 @@ class ReportStatusHistory {
 	 * One group per bucket, its durations measured as the plan says.
 	 *
 	 * @param array<string, list<int>>                               $buckets The durations by key.
-	 * @param array{groupBy: string|null, metric: string, unit: int} $plan    The plan.
+	 * @param array{groupBy: string|null, metric: string, unit: int, rework: bool} $plan    The plan.
 	 *
 	 * @return array<int, array{key: string, value: int|float|null}>
 	 */
@@ -149,7 +154,7 @@ class ReportStatusHistory {
 	 * @param array<string, mixed> $row   The rendered object.
 	 * @param string               $field The status field.
 	 *
-	 * @return list<array{from: string, to: string, duration: int}>
+	 * @return list<array{from: string, to: string, duration: int, rework: bool}>
 	 */
 	private function transitionsOf(array $row, string $field): array {
 		$uuid = self::uuidOf(row: $row);
@@ -212,22 +217,30 @@ class ReportStatusHistory {
 	 *
 	 * @param list<array{value: string, at: int}> $changes The changes, oldest first.
 	 *
-	 * @return list<array{from: string, to: string, duration: int}>
+	 * @return list<array{from: string, to: string, duration: int, rework: bool}>
 	 *
 	 * @spec openspec/specs/rapportage-bi-export/spec.md#requirement-the-system-must-support-configurable-report-templates
 	 */
 	public static function transitions(array $changes): array {
 		$transitions = [];
 		$current = null;
+		$visited = [];
 		foreach ($changes as $change) {
 			if ($current !== null && $change['value'] === $current['value']) {
 				continue;
 			}
 
 			if ($current !== null) {
-				$transitions[] = ['from' => $current['value'], 'to' => $change['value'], 'duration' => max(0, $change['at'] - $current['at'])];
+				$transitions[] = [
+					'from' => $current['value'],
+					'to' => $change['value'],
+					'duration' => max(0, $change['at'] - $current['at']),
+					// Rework: the object moves into a status it was in before.
+					'rework' => isset($visited[$change['value']]),
+				];
 			}
 
+			$visited[$change['value']] = true;
 			$current = $change;
 		}
 
@@ -239,7 +252,7 @@ class ReportStatusHistory {
 	 *
 	 * @param array<string, mixed> $section The section.
 	 *
-	 * @return array{groupBy: string|null, metric: string, unit: int}
+	 * @return array{groupBy: string|null, metric: string, unit: int, rework: bool}
 	 *
 	 * @throws InvalidArgumentException When the type, grouping, metric or unit is not one a status history gives.
 	 *
@@ -250,8 +263,29 @@ class ReportStatusHistory {
 			'groupBy' => self::groupByOf(section: $section),
 			'metric' => self::oneOf(value: (string)($section['metric'] ?? 'count'), allowed: self::METRICS),
 			'unit' => self::unitOf(section: $section),
+			'rework' => self::reworkOf(section: $section),
 		];
 	}//end plan()
+
+	/**
+	 * Whether the section counts only rework: moves into a status the object was in before.
+	 *
+	 * @param array<string, mixed> $section The section.
+	 *
+	 * @return bool
+	 *
+	 * @throws InvalidArgumentException When `rework` is set to something other than true or false.
+	 *
+	 * @spec openspec/changes/report-status-history-rework/specs/rapportage-bi-export/spec.md#requirement-a-status-history-section-may-count-only-rework
+	 */
+	private static function reworkOf(array $section): bool {
+		$rework = ($section['rework'] ?? false);
+		if (is_bool($rework) === false) {
+			throw new InvalidArgumentException('A status history section\'s `rework` MUST be true or false');
+		}
+
+		return $rework;
+	}//end reworkOf()
 
 	/**
 	 * The grouping of a grouped section, null for a total.
@@ -312,7 +346,7 @@ class ReportStatusHistory {
 	 * A bucket's value: its count, or its durations measured in the unit.
 	 *
 	 * @param list<int>                                            $durations The durations in seconds.
-	 * @param array{groupBy: string|null, metric: string, unit: int} $plan      The plan.
+	 * @param array{groupBy: string|null, metric: string, unit: int, rework: bool} $plan      The plan.
 	 *
 	 * @return int|float|null Null when a duration metric has no durations.
 	 */
@@ -338,7 +372,7 @@ class ReportStatusHistory {
 	/**
 	 * A transition's group key; '' for a total.
 	 *
-	 * @param array{from: string, to: string, duration: int} $transition The transition.
+	 * @param array{from: string, to: string, duration: int, rework: bool} $transition The transition.
 	 * @param string|null                                    $groupBy    One of GROUP_FIELDS, null for a total.
 	 *
 	 * @return string

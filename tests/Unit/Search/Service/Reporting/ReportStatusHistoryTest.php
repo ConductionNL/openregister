@@ -187,6 +187,38 @@ final class ReportStatusHistoryTest extends TestCase {
 		self::assertSame([['key' => 'Total', 'value' => 72.0]], $longest);
 	}
 
+	/**
+	 * Scenario: a move back into a status the case was in before is rework.
+	 */
+	public function testAMoveBackIntoAVisitedStatusIsRework(): void {
+		$changes = [['value' => 'A', 'at' => 0], ['value' => 'B', 'at' => 60], ['value' => 'A', 'at' => 120]];
+
+		self::assertSame([false, true], array_column(ReportStatusHistory::transitions(changes: $changes), 'rework'));
+	}
+
+	/**
+	 * Scenario: a rework section counts per status how often a case came back into it.
+	 */
+	public function testARevisitSectionCountsReturnsPerStatus(): void {
+		$groups = $this->service()->groups(span: self::span(), section: ['groupBy' => 'to', 'rework' => true]);
+
+		// Only b comes back: in_behandeling -> nieuw on day 4, then nieuw -> in_behandeling on day 6.
+		self::assertSame(['nieuw' => 1, 'in_behandeling' => 1], self::byKey($groups));
+	}
+
+	/**
+	 * Scenario: a case that never returns to a status has no rework.
+	 */
+	public function testACaseThatNeverReturnsHasNoRework(): void {
+		$changes = [['value' => 'nieuw', 'at' => 0], ['value' => 'in_behandeling', 'at' => 60], ['value' => 'afgehandeld', 'at' => 120]];
+
+		self::assertSame([false, false], array_column(ReportStatusHistory::transitions(changes: $changes), 'rework'));
+		self::assertSame(
+			[['key' => 'Total', 'value' => 2]],
+			$this->service()->groups(span: self::span(), section: ['type' => 'total', 'rework' => true])
+		);
+	}
+
 	public function testAFieldTheCallerMayNotReadIsRefused(): void {
 		$this->expectException(NotAuthorizedException::class);
 		$this->service()->groups(span: self::span(field: 'geheim'), section: ['groupBy' => 'status']);
@@ -242,6 +274,7 @@ final class ReportStatusHistoryTest extends TestCase {
 			'second field' => [['groupBy' => 'from', 'columnBy' => 'to']],
 			'unknown metric' => [['groupBy' => 'status', 'metric' => 'median']],
 			'unknown unit' => [['groupBy' => 'status', 'metric' => 'avg', 'durationUnit' => 'fortnights']],
+			'rework not a flag' => [['groupBy' => 'to', 'rework' => 'yes']],
 		];
 	}
 
@@ -265,7 +298,7 @@ final class ReportStatusHistoryTest extends TestCase {
 		);
 
 		self::assertSame(['a', 'b', 'b'], array_column($changes, 'value'));
-		self::assertSame([['from' => 'a', 'to' => 'b', 'duration' => 86400]], ReportStatusHistory::transitions(changes: $changes));
+		self::assertSame([['from' => 'a', 'to' => 'b', 'duration' => 86400, 'rework' => false]], ReportStatusHistory::transitions(changes: $changes));
 	}
 
 	public function testTheSourceReadsStatusHistoryFromTheSectionOrTheTemplate(): void {
