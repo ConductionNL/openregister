@@ -24,7 +24,9 @@ namespace OCA\OpenRegister\Tests\Unit\Service\Shacl\Constraint;
 
 use EasyRdf\Graph;
 use EasyRdf\Literal;
+use OCA\OpenRegister\Service\Shacl\Constraint\ConstraintInput;
 use OCA\OpenRegister\Service\Shacl\Constraint\NodeKindConstraint;
+use OCA\OpenRegister\Service\Shacl\Constraint\ValueNodes;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
@@ -85,7 +87,7 @@ final class NodeKindConstraintTest extends TestCase {
 		];
 		$parameters = [self::SH.'nodeKind' => [['type' => 'uri', 'value' => self::SH.$kind]]];
 
-		$result = (new NodeKindConstraint())->validate($graph, $nodes['iri'], array_values($nodes), $parameters);
+		$result = $this->validateNodes($graph, $nodes['iri'], array_values($nodes), $parameters);
 
 		$expected = array_map(static fn (string $name) => $nodes[$name], $refused);
 		$this->assertSame($expected, $result);
@@ -100,7 +102,7 @@ final class NodeKindConstraintTest extends TestCase {
 		$graph  = new Graph();
 		$values = [new Literal('text'), $graph->resource('http://example.org/a')];
 
-		$result = (new NodeKindConstraint())->validate(
+		$result = $this->validateNodes(
 			$graph,
 			$values[1],
 			$values,
@@ -118,7 +120,7 @@ final class NodeKindConstraintTest extends TestCase {
 	public function testNoValuesIsNoResults(): void {
 		$graph = new Graph();
 
-		$result = (new NodeKindConstraint())->validate(
+		$result = $this->validateNodes(
 			$graph,
 			$graph->resource('http://example.org/a'),
 			[],
@@ -127,4 +129,25 @@ final class NodeKindConstraintTest extends TestCase {
 
 		$this->assertSame([], $result);
 	}//end testNoValuesIsNoResults()
+
+	/**
+	 * Run the constraint through whichever validate() signature the checked-out code has.
+	 *
+	 * Main passes one ConstraintInput; the test-coverage branch, until main is merged into it, passes the graph, focus and values.
+	 *
+	 * @param Graph                                            $graph      The data graph.
+	 * @param object                                           $focus      The focus node.
+	 * @param array<int, object>                               $values     The value nodes.
+	 * @param array<string, array<int, array<string, string>>> $parameters The parameter values.
+	 *
+	 * @return array<int, object|null>
+	 */
+	private function validateNodes(Graph $graph, object $focus, array $values, array $parameters): array {
+		$constraint = new NodeKindConstraint();
+		if (class_exists(ConstraintInput::class) === true) {
+			return $constraint->validate(new ConstraintInput(data: $graph, nodes: new ValueNodes(focus: $focus, values: $values)), $parameters);
+		}
+
+		return $constraint->validate($graph, $focus, $values, $parameters);
+	}//end validateNodes()
 }
