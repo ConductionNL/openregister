@@ -1031,7 +1031,7 @@ OC.L10N.register(
     "Could not start the connection. Check the provider and try again." : "Yhteyttä ei voitu aloittaa. Tarkista palveluntarjoaja ja yritä uudelleen.",
     "Council Role" : "Rooli valtuustossa",
     "Count" : "Määrä",
-    "count, count_distinct, sum, avg, min, max or sumexpr; count when empty. count_distinct counts the distinct values of the field; sumexpr adds up the section's expression over its objects." : "count, count_distinct, sum, avg, min tai max; count, kun kenttä on tyhjä. count_distinct laskee kentän erilaiset arvot.",
+    "count, count_distinct, sum, avg, min, max or sumexpr; count when empty. count_distinct counts the distinct values of the field; sumexpr adds up the section's expression over its objects." : "count, count_distinct, sum, avg, min, max tai sumexpr; count, kun kenttä on tyhjä. count_distinct laskee kentän erilaiset arvot; sumexpr laskee osion lausekkeen yhteen sen objekteista.",
     "count, sum, avg, min or max; count when empty." : "count, sum, avg, min tai max; count, kun tyhjä.",
     "Counted from Easter" : "Laskettu pääsiäisestä",
     "Counting objects..." : "Lasketaan objekteja...",
