@@ -358,3 +358,6 @@ pat-check cb as=clydebarcode-conduction expected=clydebarcode-conduction pat=pre
 2027-01-01T08:58:25Z cb-4 start pat-check cb as=clydebarcode-conduction verdict=NO-GRAPHQL config skill:yes reviewskill:yes
 2027-01-01T09:11:01Z cb-4 end ConductionNL/filinq#3433 opened PR #3499 for intake channels slice; review shillinq#5492 held by another worker
 - 2027-01-01T09:11:33Z cb-4 run-end 25m reason:other: context of run limited, one slice PR opened stories:ConductionNL/filinq#3433
+2027-01-01T13:00:30Z cb-4 start pat-check cb as=clydebarcode-conduction verdict=NO-GRAPHQL config skill:yes reviewskill:yes
+2027-01-01T13:18:49Z cb-4 end reviews: approved pipelinq#6888, dossiq#11264, dossiq#11265, pipelinq#6838, pipelinq#6860, openregister#21827; posts for openregister#21825 and opencatalogi#4034 refused by auto mode, both unclaimed
+- 2027-01-01T13:18:49Z cb-4 run-end 19m reason:other: two review posts refused by the session safety check (unclaimed, not retried); six reviews posted stories:none
