@@ -19,7 +19,7 @@ declare(strict_types=1);
 namespace OCA\OpenRegister\Db\MagicMapper;
 
 /**
- * The property column a field filter reads: its sanitized name, its JSON
+ * The property column a field filter reads: its name (sanitized, or quoted for a raw filter), its JSON
  * schema type, and whether it holds a language map.
  *
  * @spec openspec/specs/zoeken-filteren/spec.md
@@ -29,7 +29,7 @@ final readonly class ObjectFieldColumn {
 	/**
 	 * Constructor.
 	 *
-	 * @param string $name         The sanitized column name
+	 * @param string $name         The column name, sanitized (or quoted for a raw filter)
 	 * @param string $propertyType The property's JSON schema type
 	 * @param bool   $translatable Whether the property is translatable (holds a language map)
 	 *

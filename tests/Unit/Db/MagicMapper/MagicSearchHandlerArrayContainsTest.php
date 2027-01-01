@@ -12,6 +12,7 @@ declare(strict_types=1);
 namespace OCA\OpenRegister\Tests\Unit\Db\MagicMapper;
 
 use OCA\OpenRegister\Db\MagicMapper\MagicSearchHandler;
+use OCA\OpenRegister\Db\MagicMapper\ObjectFieldColumn;
 use OCA\OpenRegister\Db\MagicMapper\RawObjectFieldFilter;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
@@ -75,6 +76,6 @@ final class MagicSearchHandlerArrayContainsTest extends TestCase {
 		$handler = (new ReflectionClass(MagicSearchHandler::class))->newInstanceWithoutConstructor();
 		$method  = new \ReflectionMethod(MagicSearchHandler::class, 'buildArrayPropertyConditionSql');
 
-		return $method->invoke($handler, new RawObjectFieldFilter(quotedCol: 'tags', propertyType: 'array', connection: $connection, isPostgres: $isPostgres), $value);
+		return $method->invoke($handler, new RawObjectFieldFilter(column: new ObjectFieldColumn(name: 'tags', propertyType: 'array'), connection: $connection, isPostgres: $isPostgres), $value);
 	}//end condition()
 }//end class
