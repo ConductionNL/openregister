@@ -2561,3 +2561,5 @@ pat-check jc as=juanclaude-conduction expected=juanclaude-conduction pat=present
 - 2027-01-01T11:03:58Z jc-5 run-end 20m reason:other: cleared ratchet red on #17230; other own PR #17246 touched by jc-2 minutes ago, left alone stories:ConductionNL/openregister#17230
 2027-01-01T11:00:33Z jc-6 start pat-check jc as=juanclaude-conduction verdict=NO-GRAPHQL config skill:yes reviewskill:no
 2027-01-01T11:07:51Z jc-7 start pat-check jc as=juanclaude-conduction expected=juanclaude-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL config skill:yes reviewskill:yes
+2027-01-01T11:24:27Z jc-7 end ConductionNL/integriq#6262 reviewed: Dutch names renamed to English and orphaned snapshot removed, FIXED and handed back; promotions approved by parts: keepiq#3271 versioniq#1614 larpinq#1775 hermiq#3277 portaliq#6159
+- 2027-01-01T11:24:27Z jc-7 run-end 43m reason:other: 45 minutes used stories:ConductionNL/integriq#6262,ConductionNL/keepiq#3271,ConductionNL/versioniq#1614,ConductionNL/larpinq#1775,ConductionNL/hermiq#3277,ConductionNL/portaliq#6159
