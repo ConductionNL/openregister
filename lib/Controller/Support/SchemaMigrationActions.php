@@ -91,7 +91,25 @@ final class SchemaMigrationActions {
 	 * @spec openspec/specs/schema-migration/spec.md
 	 */
 	public function previewMigration(int $id): JSONResponse {
-		$plan = $this->input->validPlan(id: $id);
+		$request = $this->requestOf(id: $id, plan: $this->input->validPlan(id: $id));
+		if ($request instanceof JSONResponse) {
+			return $request;
+		}
+
+		return $this->preview(request: $request);
+	}//end previewMigration()
+
+	/**
+	 * The migration request for a schema and its plan, without options, or the refusal of the plan or the register.
+	 *
+	 * @param int                $id   The schema id.
+	 * @param array|JSONResponse $plan The plan, or its refusal.
+	 *
+	 * @return MigrationRequest|JSONResponse The request, or the refusal.
+	 *
+	 * @spec openspec/specs/schema-migration/spec.md
+	 */
+	private function requestOf(int $id, array|JSONResponse $plan): MigrationRequest|JSONResponse {
 		if ($plan instanceof JSONResponse) {
 			return $plan;
 		}
@@ -101,8 +119,8 @@ final class SchemaMigrationActions {
 			return $registerId;
 		}
 
-		return $this->preview(request: new MigrationRequest(schemaId: $id, registerId: $registerId, plan: $plan));
-	}//end previewMigration()
+		return new MigrationRequest(schemaId: $id, registerId: $registerId, plan: $plan);
+	}//end requestOf()
 
 	/**
 	 * The dry-run result of a migration on a sample of objects, with the plan's rename warnings.
@@ -132,18 +150,13 @@ final class SchemaMigrationActions {
 	 * @spec openspec/specs/schema-migration/spec.md
 	 */
 	public function migrate(int $id): JSONResponse {
-		$plan = $this->input->requestedPlan(id: $id);
-		if ($plan instanceof JSONResponse) {
-			return $plan;
-		}
-
-		$registerId = $this->input->registerIdOf(id: $id);
-		if ($registerId instanceof JSONResponse) {
-			return $registerId;
+		$request = $this->requestOf(id: $id, plan: $this->input->requestedPlan(id: $id));
+		if ($request instanceof JSONResponse) {
+			return $request;
 		}
 
 		$run = $this->start(
-			request: new MigrationRequest(schemaId: $id, registerId: $registerId, plan: $plan, options: $this->input->options())
+			request: new MigrationRequest(schemaId: $id, registerId: $request->registerId, plan: $request->plan, options: $this->input->options())
 		);
 		if ($run instanceof JSONResponse) {
 			return $run;
