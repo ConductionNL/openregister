@@ -11,14 +11,15 @@ namespace OCA\OpenRegister\Tests\Unit\Service\Rbac;
 
 use OCA\OpenRegister\Db\ObjectEntity;
 use OCA\OpenRegister\Service\Rbac\ClassifiedObject;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 
 /**
  * An object read against its scale: its uuid and the label in the scale's property.
- *
- * @covers \OCA\OpenRegister\Service\Rbac\ClassifiedObject
- * @uses   \OCA\OpenRegister\Service\Rbac\ClassificationScale
  */
+#[CoversClass(\OCA\OpenRegister\Service\Rbac\ClassifiedObject::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Rbac\ClassificationScale::class)]
 final class ClassifiedObjectTest extends TestCase {
 
 	/**

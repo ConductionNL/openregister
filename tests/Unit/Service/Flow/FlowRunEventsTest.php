@@ -54,7 +54,7 @@ class FlowRunEventsTest extends TestCase {
 	 */
 	private function writeThroughDispatcher(array $context): ObjectCreatedEvent {
 		$made = null;
-		$node = $this->createMock(ICallFlowNode::class);
+		$node = $this->createMock(type: ICallFlowNode::class);
 		$node->method('execute')->willReturnCallback(
 			static function (FlowNodeCall $call) use (&$made): array {
 				$made = new ObjectCreatedEvent(object: new ObjectEntity());
@@ -63,51 +63,51 @@ class FlowRunEventsTest extends TestCase {
 			}
 		);
 
-		$registry = $this->createMock(FlowNodeRegistry::class);
+		$registry = $this->createMock(type: FlowNodeRegistry::class);
 		$registry->method('get')->willReturn($node);
 
 		(new RegistryStepDispatcher(registry: $registry))->dispatch(['id' => 'write', 'type' => 'test.node'], [], $context);
 
-		$this->assertInstanceOf(ObjectCreatedEvent::class, $made);
+		$this->assertInstanceOf(expected: ObjectCreatedEvent::class, actual: $made);
 
 		return $made;
 	}//end writeThroughDispatcher()
 
 	public function testAFlowWhoseTriggerDeclaresItWritesQuietly(): void {
 		$context = [FlowToken::CONTEXT_KEY => new FlowToken()];
-		(new FlowRunEvents())->seed(context: $context, flow: $this->flow(['cron' => '0 3 * * 0', 'suppressEvents' => true]));
+		(new FlowRunEvents())->seed(context: $context, flow: $this->flow(config: ['cron' => '0 3 * * 0', 'suppressEvents' => true]));
 
-		$this->assertTrue((new FlowRunEvents())->suppressed(context: $context));
-		$this->assertTrue($this->writeThroughDispatcher(context: $context)->isQuiet());
-		$this->assertFalse((new QuietWrites())->active(), 'the scope closes with the step');
+		$this->assertTrue(condition: (new FlowRunEvents())->suppressed(context: $context));
+		$this->assertTrue(condition: $this->writeThroughDispatcher(context: $context)->isQuiet());
+		$this->assertFalse(condition: (new QuietWrites())->active(), message: 'the scope closes with the step');
 	}
 
 	public function testARunStartedWithTheFlagWritesQuietly(): void {
 		$context = [FlowToken::CONTEXT_KEY => new FlowToken(), 'suppressEvents' => true];
-		(new FlowRunEvents())->seed(context: $context, flow: $this->flow(['cron' => '*/15 * * * *']));
+		(new FlowRunEvents())->seed(context: $context, flow: $this->flow(config: ['cron' => '*/15 * * * *']));
 
-		$this->assertTrue($context[FlowToken::CONTEXT_KEY]->get(key: FlowRunEvents::KEY));
-		$this->assertTrue($this->writeThroughDispatcher(context: $context)->isQuiet());
+		$this->assertTrue(condition: $context[FlowToken::CONTEXT_KEY]->get(key: FlowRunEvents::KEY));
+		$this->assertTrue(condition: $this->writeThroughDispatcher(context: $context)->isQuiet());
 	}
 
 	public function testAFlowWithoutTheDeclarationNotifies(): void {
 		$context = [FlowToken::CONTEXT_KEY => new FlowToken()];
-		(new FlowRunEvents())->seed(context: $context, flow: $this->flow(['cron' => '*/15 * * * *']));
+		(new FlowRunEvents())->seed(context: $context, flow: $this->flow(config: ['cron' => '*/15 * * * *']));
 
-		$this->assertFalse((new FlowRunEvents())->suppressed(context: $context));
-		$this->assertFalse($this->writeThroughDispatcher(context: $context)->isQuiet());
+		$this->assertFalse(condition: (new FlowRunEvents())->suppressed(context: $context));
+		$this->assertFalse(condition: $this->writeThroughDispatcher(context: $context)->isQuiet());
 	}
 
 	public function testOnlyATriggerStepDeclaresIt(): void {
 		$flow = ['nodes' => [['id' => 'write', 'type' => 'openregister.object-write', 'config' => ['suppressEvents' => true]]]];
 
-		$this->assertFalse((new FlowRunEvents())->declaredBy(flow: $flow));
+		$this->assertFalse(condition: (new FlowRunEvents())->declaredBy(flow: $flow));
 	}
 
 	public function testASubFlowRunInheritsTheFlagFromItsParent(): void {
 		$parentToken = new FlowToken();
 		$parentContext = [FlowToken::CONTEXT_KEY => $parentToken];
-		(new FlowRunEvents())->seed(context: $parentContext, flow: $this->flow(['suppressEvents' => true]));
+		(new FlowRunEvents())->seed(context: $parentContext, flow: $this->flow(config: ['suppressEvents' => true]));
 
 		// The child's stored context, as the sub-flow step seeds it from the parent run.
 		$child = (new SubFlowRun(target: new SubFlowTarget(flow: [], flowId: 'jira-issue-upsert', stack: []), config: [], context: $parentContext))->withChildToken(context: []);
@@ -116,6 +116,6 @@ class FlowRunEventsTest extends TestCase {
 		$childContext = [FlowToken::CONTEXT_KEY => FlowToken::fromArray($child[FlowToken::CONTEXT_KEY])];
 		(new FlowRunEvents())->seed(context: $childContext, flow: ['nodes' => [['type' => 'openregister.trigger-manual', 'config' => []]]]);
 
-		$this->assertTrue((new FlowRunEvents())->suppressed(context: $childContext));
+		$this->assertTrue(condition: (new FlowRunEvents())->suppressed(context: $childContext));
 	}
 }

@@ -163,7 +163,7 @@ class MagicMapperInsertObjectInDirectTest extends TestCase {
 		$mapper = $this->mapper();
 		$this->writesInsert($mapper, null);
 		$mapper->expects($this->once())->method('findObjectInRegisterSchemaTable')
-			->with($this->isType('string'), self::TABLE)
+			->with($this->isString(), self::TABLE)
 			->willReturn(['_id' => '77']);
 
 		$stored = $mapper->insertObjectIn($this->table(), new MagicObjectInsert(entity: new ObjectEntity(), dispatchEvents: false));

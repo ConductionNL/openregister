@@ -24,11 +24,10 @@ use OCA\OpenRegister\Service\Object\RouteTemplateSource;
 use OCP\App\IAppManager;
 use OCP\ICache;
 use OCP\ICacheFactory;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 
-/**
- * @covers \OCA\OpenRegister\Service\Object\RouteTemplateSource
- */
+#[CoversClass(\OCA\OpenRegister\Service\Object\RouteTemplateSource::class)]
 class RouteTemplateSourceTest extends TestCase {
 	/**
 	 * The cache is the distributed cache of the template cache name.
@@ -36,8 +35,8 @@ class RouteTemplateSourceTest extends TestCase {
 	 * @return void
 	 */
 	public function testCacheIsTheNamedDistributedCache(): void {
-		$cache   = $this->createMock(originalClassName: ICache::class);
-		$factory = $this->createMock(originalClassName: ICacheFactory::class);
+		$cache   = $this->createMock(type: ICache::class);
+		$factory = $this->createMock(type: ICacheFactory::class);
 		$factory->expects($this->once())
 			->method('createDistributed')
 			->with('openregister-route-templates')
@@ -54,7 +53,7 @@ class RouteTemplateSourceTest extends TestCase {
 	 * @return void
 	 */
 	public function testScopeIsOpenRegistersVersion(): void {
-		$apps = $this->createMock(originalClassName: IAppManager::class);
+		$apps = $this->createMock(type: IAppManager::class);
 		$apps->expects($this->once())
 			->method('getAppVersion')
 			->with('openregister')

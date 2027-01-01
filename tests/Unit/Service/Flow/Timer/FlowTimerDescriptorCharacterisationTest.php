@@ -20,14 +20,12 @@ use OCA\OpenRegister\Service\Flow\Timer\FlowTimerDefinitionStore;
 use OCA\OpenRegister\Service\ObjectService;
 use OCP\App\IAppManager;
 use PHPUnit\Framework\Attributes\CoversClass;
-use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\AbstractLogger;
 use RuntimeException;
 use Stringable;
 
 #[CoversClass(\OCA\OpenRegister\Service\Flow\Timer\FlowTimerDefinitionStore::class)]
-#[UsesClass(\OCA\OpenRegister\Contract\RegisterSchemaSlugs::class)]
 final class FlowTimerDescriptorCharacterisationTest extends TestCase {
 
 	/**

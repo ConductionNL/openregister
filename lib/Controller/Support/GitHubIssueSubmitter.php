@@ -15,7 +15,7 @@
  *
  * @link https://www.OpenRegister.app
  *
- * @spec openspec/changes/add-features-roadmap-menu/tasks.md#task-6
+ * @spec openspec/specs/features-roadmap-menu/spec.md
  */
 
 declare(strict_types=1);
@@ -32,7 +32,7 @@ use OCP\IRequest;
 /**
  * Answers `POST /api/github/issues` once the caller is known.
  *
- * @spec openspec/changes/add-features-roadmap-menu/tasks.md#task-6
+ * @spec openspec/specs/features-roadmap-menu/spec.md
  */
 final class GitHubIssueSubmitter {
 	/**
@@ -53,7 +53,7 @@ final class GitHubIssueSubmitter {
 	 * @param GitHubIssuesDomain   $domain   The domain bundle (handler, guards, validator, rate limiter).
 	 * @param GitHubIssuesPlatform $platform The platform bundle (supplies the logger).
 	 *
-	 * @spec openspec/changes/add-features-roadmap-menu/tasks.md#task-6
+	 * @spec openspec/specs/features-roadmap-menu/spec.md
 	 */
 	public function __construct(
 		private readonly GitHubIssuesDomain $domain,
@@ -70,7 +70,7 @@ final class GitHubIssueSubmitter {
 	 *
 	 * @return JSONResponse The refused guard, 201 with the issue, or the mapped GitHub failure.
 	 *
-	 * @spec openspec/changes/add-features-roadmap-menu/tasks.md#task-6
+	 * @spec openspec/specs/features-roadmap-menu/spec.md
 	 */
 	public function submit(IRequest $request, string $uid): JSONResponse {
 		$draft      = $this->draftOf(request: $request);
@@ -165,7 +165,7 @@ final class GitHubIssueSubmitter {
 	 *
 	 * @return array<callable(): ?JSONResponse> Ordered guard closures.
 	 *
-	 * @spec openspec/changes/add-features-roadmap-menu/tasks.md#task-6
+	 * @spec openspec/specs/features-roadmap-menu/spec.md
 	 */
 	private function guardPipeline(GitHubIssueDraft $draft, string $uid): array {
 		$guards    = $this->domain->guards;
@@ -188,7 +188,7 @@ final class GitHubIssueSubmitter {
 	 *
 	 * @return JSONResponse|null Null when a cache backend is available, 503 otherwise.
 	 *
-	 * @spec openspec/changes/add-features-roadmap-menu/tasks.md#task-18
+	 * @spec openspec/specs/features-roadmap-menu/spec.md
 	 */
 	private function enforceRateLimiterOperational(): ?JSONResponse {
 		if ($this->domain->rateLimiter->isOperational() === true) {
@@ -205,7 +205,7 @@ final class GitHubIssueSubmitter {
 	 *
 	 * @return JSONResponse|null Null within budget, 429 with `Retry-After` when rate-limited.
 	 *
-	 * @spec openspec/changes/add-features-roadmap-menu/tasks.md#task-6
+	 * @spec openspec/specs/features-roadmap-menu/spec.md
 	 */
 	private function enforceSubmitRateLimit(string $uid): ?JSONResponse {
 		$retryAfter = $this->domain->rateLimiter->checkFixedWindow(

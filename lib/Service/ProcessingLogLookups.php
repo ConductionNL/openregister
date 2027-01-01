@@ -24,7 +24,7 @@ declare(strict_types=1);
 
 namespace OCA\OpenRegister\Service;
 
-use OCA\OpenRegister\Db\VerwerkingsactiviteitMapperInterface;
+use OCA\OpenRegister\Db\ProcessingActivityMapperInterface;
 use OCA\OpenRegister\Kernel\Contracts\Core\RegisterSchemaCatalogInterface;
 
 /**
@@ -41,13 +41,13 @@ final class ProcessingLogLookups {
 	 * Constructor.
 	 *
 	 * @param RegisterSchemaCatalogInterface       $catalog    Schema and register annotation readers (register inheritance).
-	 * @param VerwerkingsactiviteitMapperInterface $activities Activity resolver and fallback seed.
+	 * @param ProcessingActivityMapperInterface $activities Activity resolver and fallback seed.
 	 *
 	 * @return void
 	 */
 	public function __construct(
 		public readonly RegisterSchemaCatalogInterface $catalog,
-		public readonly VerwerkingsactiviteitMapperInterface $activities,
+		public readonly ProcessingActivityMapperInterface $activities,
 	) {
 	}//end __construct()
 }//end class

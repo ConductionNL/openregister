@@ -31,6 +31,8 @@ use OCA\OpenRegister\Service\Interaction\SubstantiveChangeEvaluator;
 use OCA\OpenRegister\Service\Interaction\UnreadCountCalculator;
 use OCP\IUser;
 use OCP\IUserSession;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 
@@ -41,6 +43,11 @@ use Psr\Log\LoggerInterface;
  * that quietly does nothing looks identical to one that worked when only the
  * mechanism is asserted.
  */
+#[CoversClass(\OCA\OpenRegister\Service\Interaction\ReadStateService::class)]
+#[UsesClass(\OCA\OpenRegister\Db\ObjectEntity::class)]
+#[UsesClass(\OCA\OpenRegister\Db\ObjectReadState::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Interaction\AddressedObject::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Interaction\UnreadCountCalculator::class)]
 class ReadStateServiceTest extends TestCase {
 
 	/**

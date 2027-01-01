@@ -49,7 +49,7 @@
 							}}</span>
 						</button>
 					</li>
-					<li>
+					<li v-if="uploadAvailable">
 						<button
 							type="button"
 							class="or-import-wizard__card"
@@ -463,6 +463,7 @@ import {
 	propertyWarnings,
 	resultRows,
 	targetFields,
+	UPLOAD_AVAILABLE,
 	UPLOAD_SOURCE,
 	uploadPayload,
 	warningText,
@@ -498,6 +499,7 @@ export default {
 		const transfer = navigationStore.transferData || {}
 		return {
 			UPLOAD_SOURCE,
+			uploadAvailable: UPLOAD_AVAILABLE,
 			navigationStore,
 			importStore: useSchemaImportStore(),
 			...wizardStart(transfer),
@@ -1254,6 +1256,7 @@ export default {
 
 .or-import-wizard__card,
 .or-import-wizard__row {
+	position: relative;
 	display: flex;
 	flex-direction: column;
 	align-items: flex-start;
@@ -1309,7 +1312,17 @@ export default {
 .or-import-wizard__card--selected,
 .or-import-wizard__row--selected {
 	border-color: var(--color-primary-element);
-	box-shadow: inset 3px 0 0 0 var(--color-primary-element);
+}
+
+/* The edge stops where the corner curve starts: a straight bar, never one that bends into the radius. */
+.or-import-wizard__card--selected::before,
+.or-import-wizard__row--selected::before {
+	content: '';
+	position: absolute;
+	inset-inline-start: 0;
+	inset-block: var(--border-radius-large);
+	border-inline-start: 3px solid var(--color-primary-element);
+	pointer-events: none;
 }
 
 .or-import-wizard__card:disabled {
@@ -1334,12 +1347,22 @@ export default {
 }
 
 .or-import-wizard__licence {
+	position: relative;
 	margin: 0;
 	padding: calc(var(--default-grid-baseline) * 2)
 		calc(var(--default-grid-baseline) * 3);
 	border-radius: var(--border-radius-large);
 	background: var(--color-primary-element-light);
-	box-shadow: inset 3px 0 0 0 var(--color-primary-element);
 	color: var(--color-main-text);
+}
+
+/* The edge stops where the corner curve starts: a straight bar, never one that bends into the radius. */
+.or-import-wizard__licence::before {
+	content: '';
+	position: absolute;
+	inset-inline-start: 0;
+	inset-block: var(--border-radius-large);
+	border-inline-start: 3px solid var(--color-primary-element);
+	pointer-events: none;
 }
 </style>

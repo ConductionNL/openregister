@@ -29,7 +29,7 @@ use OCA\OpenRegister\Db\Schema;
  * The losing and surviving object of one merge, with the schema and the
  * `x-openregister-merge` annotation the merge is driven by.
  *
- * @spec openspec/changes/mdm-merge-engine/tasks.md#4.2
+ * @spec openspec/specs/mdm-merge/spec.md
  */
 final readonly class MergePair {
 
@@ -41,7 +41,7 @@ final readonly class MergePair {
 	 * @param Schema|null          $schema     The survivor's schema (survivorship config + trust rows).
 	 * @param array<string, mixed> $config     The `x-openregister-merge` annotation.
 	 *
-	 * @spec openspec/changes/mdm-merge-engine/tasks.md#4.2
+	 * @spec openspec/specs/mdm-merge/spec.md
 	 */
 	public function __construct(
 		public ObjectEntity $fromObject,

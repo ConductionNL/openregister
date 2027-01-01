@@ -83,6 +83,38 @@ final class BulkSaveSummaries {
 	}//end checkedSummary()
 
 	/**
+	 * The report of a streamed batch: its summary, what it lost and whether the caller accepts a partial save.
+	 *
+	 * @param BatchOperationStatusInterface $status The streaming status.
+	 * @param BulkSaveBatch                 $batch  The accepted batch.
+	 *
+	 * @return BulkSaveReport
+	 *
+	 * @spec openspec/specs/object-lifecycle/spec.md
+	 */
+	public static function streamedReport(BatchOperationStatusInterface $status, BulkSaveBatch $batch): BulkSaveReport {
+		$summary = self::streamedSummary(status: $status, requestedCount: count($batch->objects));
+
+		return new BulkSaveReport(summary: $summary, outcome: self::saveOutcome(result: $status, summary: $summary), partial: $batch->partial);
+	}//end streamedReport()
+
+	/**
+	 * The report of a checked batch: its summary, what it lost and whether the caller accepts a partial save.
+	 *
+	 * @param array         $savedObjects The bulk save result.
+	 * @param BulkSaveBatch $batch        The accepted batch.
+	 *
+	 * @return BulkSaveReport
+	 *
+	 * @spec openspec/specs/object-lifecycle/spec.md
+	 */
+	public static function checkedReport(array $savedObjects, BulkSaveBatch $batch): BulkSaveReport {
+		$summary = self::checkedSummary(savedObjects: $savedObjects, requestedCount: count($batch->objects));
+
+		return new BulkSaveReport(summary: $summary, outcome: self::saveOutcome(result: $savedObjects, summary: $summary), partial: $batch->partial);
+	}//end checkedReport()
+
+	/**
 	 * What a save path lost, and why.
 	 *
 	 * @param BatchOperationStatusInterface|array $result  The streaming status, or the bulk result.

@@ -13,7 +13,7 @@
  * @copyright 2026 Conduction B.V.
  * @license   EUPL-1.2 https://joinup.ec.europa.eu/collection/eupl/eupl-text-eupl-12
  *
- * @spec openspec/changes/mdm-survivorship-engine/tasks.md#1.1
+ * @spec openspec/specs/mdm-survivorship/spec.md
  */
 
 declare(strict_types=1);
@@ -35,6 +35,8 @@ use PHPUnit\Framework\TestCase;
  * SurvivorshipTrustLookup::tierOf asks the resolver for a tuple at the lookup's own instant and rows.
  */
 #[CoversClass(\OCA\OpenRegister\Service\Survivorship\SurvivorshipTrustLookup::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\AppInfo\ClassAliasMap::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Service\Survivorship\TierResolutionRun::class)]
 final class SurvivorshipTrustLookupTest extends TestCase {
 
 	public function testTierOfAsksTheResolverWithTheLookupsInstantAndRows(): void {

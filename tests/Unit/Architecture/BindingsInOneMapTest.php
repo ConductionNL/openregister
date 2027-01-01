@@ -47,11 +47,10 @@ use OCA\OpenRegister\Service\NotificationsServiceBindings;
 use OCA\OpenRegister\Service\ObjectSource\ObjectSourceWiring;
 use OCA\OpenRegister\Service\PlatformServiceBindings;
 use OCA\OpenRegister\Service\ProcessesServiceBindings;
+use PHPUnit\Framework\Attributes\CoversNothing;
 use PHPUnit\Framework\TestCase;
 
-/**
- * @coversNothing
- */
+#[CoversNothing]
 final class BindingsInOneMapTest extends TestCase {
 
 	/**
@@ -199,7 +198,7 @@ final class BindingsInOneMapTest extends TestCase {
 	 */
 	public function testTheDeepLinkAndCleanupBindingsAreBoundByIntegrations(): void {
 		$moved = [
-			\OCA\OpenRegister\Service\DeepLinkRegistryServiceInterface::class      => \OCA\OpenRegister\Service\DeepLinkRegistryService::class,
+			\OCA\OpenRegister\Kernel\Contracts\Core\DeepLinkRegistryServiceInterface::class      => \OCA\OpenRegister\Service\DeepLinkRegistryService::class,
 			\OCA\OpenRegister\Service\ObjectRelationCleanupServiceInterface::class => \OCA\OpenRegister\Service\ObjectRelationCleanupService::class,
 		];
 		foreach ($moved as $contract => $service) {

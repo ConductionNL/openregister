@@ -34,7 +34,7 @@ namespace OCA\OpenRegister\AppHost\Observability;
  *
  * @psalm-immutable
  *
- * @spec openspec/changes/apphost-observability-engine/tasks.md#task-1.1
+ * @spec openspec/specs/apphost-observability/spec.md
  */
 final class MetricDescriptor {
 	/**
@@ -99,7 +99,7 @@ final class MetricDescriptor {
 	 *
 	 * @throws ObservabilityValidationException When the entry is malformed.
 	 *
-	 * @spec openspec/changes/apphost-observability-engine/tasks.md#task-1.1
+	 * @spec openspec/specs/apphost-observability/spec.md
 	 */
 	public static function fromArray(array $raw): self {
 		$name = self::validName(raw: $raw);

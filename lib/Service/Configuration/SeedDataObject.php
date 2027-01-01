@@ -22,6 +22,7 @@ declare(strict_types=1);
 
 namespace OCA\OpenRegister\Service\Configuration;
 
+use OCA\OpenRegister\Db\ObjectEntity;
 use OCA\OpenRegister\Db\Register;
 use OCA\OpenRegister\Db\Schema;
 
@@ -90,6 +91,13 @@ final class SeedDataObject
 	 * @var boolean
 	 */
 	public bool $ambiguous = false;
+
+	/**
+	 * The stored object it matches, once the lookup found one.
+	 *
+	 * @var ObjectEntity|null
+	 */
+	public ?ObjectEntity $stored = null;
 
 	/**
 	 * Constructor.
