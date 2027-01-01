@@ -1,4 +1,4 @@
-/*
+/*!
  * SPDX-FileCopyrightText: 2026 Open Register Contributors
  * SPDX-License-Identifier: EUPL-1.2
  *
@@ -9,6 +9,7 @@
  * github.com. The locale test changes the admin's own `language` setting and
  * puts the value it found back in `finally`.
  */
+
 import type { APIRequestContext, Page } from '@playwright/test'
 
 import { expect, test } from '@playwright/test'

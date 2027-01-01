@@ -24,15 +24,16 @@ namespace OCA\OpenRegister\Tests\Unit\Service\Survey;
 
 use OCA\OpenRegister\Service\Survey\SurveyAnswerCsv;
 use OCA\OpenRegister\Service\Survey\SurveyAnswerTable;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 
 /**
  * Pins the header row, the cell rendering and the formula guard of SurveyAnswerCsv->of().
- *
- * @covers \OCA\OpenRegister\Service\Survey\SurveyAnswerCsv
- * @uses   \OCA\OpenRegister\Kernel\Contracts\CsvCell
- * @uses   \OCA\OpenRegister\Service\Survey\SurveyAnswerTable
  */
+#[CoversClass(\OCA\OpenRegister\Service\Survey\SurveyAnswerCsv::class)]
+#[UsesClass(\OCA\OpenRegister\Kernel\Contracts\CsvCell::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Survey\SurveyAnswerTable::class)]
 final class SurveyAnswerCsvTest extends TestCase {
 
 	/**

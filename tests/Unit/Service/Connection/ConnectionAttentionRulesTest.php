@@ -28,15 +28,16 @@ namespace OCA\OpenRegister\Tests\Unit\Service\Connection;
 use OCA\OpenRegister\Service\Connection\ConnectionAttentionRules;
 use OCA\OpenRegister\Service\Connection\ConnectionRunWindow;
 use OCP\IL10N;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 
 /**
  * Which rows of the connection health report need attention.
- *
- * @covers \OCA\OpenRegister\Service\Connection\ConnectionAttentionRules
- * @uses   \OCA\OpenRegister\Service\Connection\ConnectionRowValues
- * @uses   \OCA\OpenRegister\Service\Connection\ConnectionRunWindow
  */
+#[CoversClass(\OCA\OpenRegister\Service\Connection\ConnectionAttentionRules::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Connection\ConnectionRowValues::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Connection\ConnectionRunWindow::class)]
 final class ConnectionAttentionRulesTest extends TestCase {
 
 	/**
@@ -87,7 +88,7 @@ final class ConnectionAttentionRulesTest extends TestCase {
 			['app' => 'c', 'key' => 'lim', 'status' => 'limited'],
 		];
 
-		$rows = $this->rules()->rows(connections: $connections, sources: [], window: $this->window());
+		$rows = $this->rules()->connectionRows(connections: $connections);
 
 		$this->assertSame(['Err', 'sim', 'lim'], array_column($rows, 'name'));
 		$this->assertSame(
@@ -108,7 +109,7 @@ final class ConnectionAttentionRulesTest extends TestCase {
 			's2' => ['source' => 'KVK', 'name' => 'Pull firms', 'runs' => 1, 'failed' => 0, 'message' => '', 'last' => 't8'],
 		];
 
-		$rows = $this->rules()->rows(connections: [], sources: $sources, window: $this->window());
+		$rows = $this->rules()->runRows(sources: $sources, window: $this->window());
 
 		$this->assertCount(1, $rows);
 		$this->assertSame('2 of 3 runs failed', $rows[0]['status']);
@@ -129,7 +130,7 @@ final class ConnectionAttentionRulesTest extends TestCase {
 		];
 		$current = [['synchronizationId' => 's2', 'status' => 'success', 'startedAt' => '2026-11-13T02:00:00+00:00']];
 
-		$rows = $this->rules()->rows(connections: [], sources: [], window: $this->window(current: $current, previous: $previous));
+		$rows = $this->rules()->runRows(sources: [], window: $this->window(current: $current, previous: $previous));
 
 		$this->assertCount(1, $rows);
 		$this->assertSame('BRP', $rows[0]['app']);
@@ -150,7 +151,7 @@ final class ConnectionAttentionRulesTest extends TestCase {
 			['synchronizationId' => 'sX', 'status' => 'success', 'startedAt' => '2026-11-12T08:00:00+00:00'],
 		];
 
-		$rows = $this->rules()->rows(connections: [], sources: [], window: $this->window(current: $current));
+		$rows = $this->rules()->runRows(sources: [], window: $this->window(current: $current));
 
 		$this->assertCount(1, $rows);
 		$this->assertSame('stuck', $rows[0]['status']);

@@ -1,4 +1,4 @@
-/**
+/*!
  * What the LLM configuration modal reads and writes: the form values of stored
  * settings, the settings to save, the connection tests and the vector backends.
  *

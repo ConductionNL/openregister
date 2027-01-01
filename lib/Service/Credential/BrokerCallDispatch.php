@@ -100,7 +100,7 @@ final class BrokerCallDispatch {
 			$result = $this->sendWith(run: $run, secret: $secret);
 		}
 
-		$this->recordUse(run: $run, status: (int)$result['status'], durationMs: (int)((hrtime(true) - $started) / 1000000));
+		$this->recordUse(run: $run, outcome: ['status' => (int)$result['status'], 'durationMs' => (int)((hrtime(true) - $started) / 1000000)]);
 
 		return $result;
 	}//end dispatchCall()
@@ -129,15 +129,14 @@ final class BrokerCallDispatch {
 	 * upstream status and the duration. Refusals and transport failures keep
 	 * their own warning and error lines.
 	 *
-	 * @param BrokerCallRun $run        The call.
-	 * @param int           $status     The upstream status.
-	 * @param int           $durationMs How long the outbound call took.
+	 * @param BrokerCallRun                       $run     The call.
+	 * @param array{status: int, durationMs: int} $outcome The upstream status and how long the outbound call took.
 	 *
 	 * @return void
 	 *
 	 * @spec openspec/specs/credential-broker/spec.md#requirement-every-brokered-call-is-recorded
 	 */
-	private function recordUse(BrokerCallRun $run, int $status, int $durationMs): void {
+	private function recordUse(BrokerCallRun $run, array $outcome): void {
 		$actingUser = ($this->principals->userSession->getUser()?->getUID() ?? $run->actingUserId ?? 'system');
 
 		$this->outbound->logger->info(
@@ -149,8 +148,8 @@ final class BrokerCallDispatch {
 				'provider' => (string)($run->provider['identifier'] ?? ''),
 				'method' => $run->method,
 				'path' => $run->matchPath,
-				'status' => $status,
-				'durationMs' => $durationMs,
+				'status' => $outcome['status'],
+				'durationMs' => $outcome['durationMs'],
 			]
 		);
 	}//end recordUse()

@@ -33,4 +33,11 @@ use RuntimeException;
  * Signals a fail-closed broker guard rejection (maps to a static 403).
  */
 class CredentialAccessDeniedException extends RuntimeException {
+
+	/**
+	 * The prefix of the secret-free server-side log line written before this exception is thrown.
+	 *
+	 * @var string
+	 */
+	public const LOG_PREFIX = '[CredentialBrokerService] request denied: ';
 }//end class

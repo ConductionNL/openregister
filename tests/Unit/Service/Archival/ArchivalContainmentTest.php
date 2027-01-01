@@ -19,7 +19,7 @@ use PHPUnit\Framework\TestCase;
 /**
  * The parts a schema's declared containment relation holds, read off one row.
  *
- * @spec openspec/changes/archive/2026-11-30-archival-conformance/tasks.md#task-1.3
+ * @spec openspec/specs/edepot-transfer/spec.md
  */
 #[CoversClass(\OCA\OpenRegister\Service\Archival\ArchivalContainment::class)]
 #[UsesClass(\OCA\OpenRegister\AppInfo\ClassAliasMap::class)]

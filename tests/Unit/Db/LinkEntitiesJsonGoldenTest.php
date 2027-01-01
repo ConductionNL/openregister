@@ -31,13 +31,12 @@ use OCA\OpenRegister\Db\CalendarLink;
 use OCA\OpenRegister\Db\OpenProjectLink;
 use OCA\OpenRegister\Db\TalkLink;
 use OCP\AppFramework\Db\Entity;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 
-/**
- * @covers \OCA\OpenRegister\Db\CalendarLink
- * @covers \OCA\OpenRegister\Db\TalkLink
- * @covers \OCA\OpenRegister\Db\OpenProjectLink
- */
+#[CoversClass(\OCA\OpenRegister\Db\CalendarLink::class)]
+#[CoversClass(\OCA\OpenRegister\Db\TalkLink::class)]
+#[CoversClass(\OCA\OpenRegister\Db\OpenProjectLink::class)]
 class LinkEntitiesJsonGoldenTest extends TestCase {
 
 	private const FIXTURE = __DIR__ . '/fixtures/link-entities-json-golden.json';

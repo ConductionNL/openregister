@@ -126,14 +126,26 @@ class DeclaredProviderDecisions {
 	 * @spec openspec/specs/app-declared-credential-providers/spec.md#requirement-approval-decisions-are-recorded-in-the-audit-trail-with-the-deciding-user
 	 */
 	public function decide(string $identifier, string $decision, string $decidedBy, string $note=''): array {
-		if (array_key_exists($decision, self::FROM) === false) {
-			throw new DeclaredProviderDecisionRefused(message: 'Unknown decision.', status: 400);
-		}
+		$declared = $this->decisionTarget(identifier: $identifier, decision: $decision, decidedBy: $decidedBy);
+		$this->write(record: $this->record(declaration: $declared, decided: ['status' => $decision, 'decidedBy' => $decidedBy, 'decisionNote' => $note]));
+		$this->approvals->forget(identifier: $identifier);
 
-		if (trim($decidedBy) === '') {
-			throw new DeclaredProviderDecisionRefused(message: 'A decision needs the deciding administrator.', status: 401);
-		}
+		return $this->resolver->resolve(identifier: $identifier);
+	}//end decide()
 
+	/**
+	 * The declaration a decision applies to, once the decision and its state transition are allowed.
+	 *
+	 * @param string $identifier The `<appId>:<localId>` identifier.
+	 * @param string $decision   One of APPROVE, REJECT, REVOKE.
+	 * @param string $decidedBy  The deciding administrator's user id.
+	 *
+	 * @return array{app: string, entry: array<string, mixed>, valid: bool, reason: string, lane: string}
+	 *
+	 * @throws DeclaredProviderDecisionRefused When the decision cannot be recorded.
+	 */
+	private function decisionTarget(string $identifier, string $decision, string $decidedBy): array {
+		$this->assertKnownDecider(decision: $decision, decidedBy: $decidedBy);
 		$declared = $this->decidable(identifier: $identifier);
 		$current  = $this->resolver->resolve(identifier: $identifier)['status'];
 		if (in_array($current, self::FROM[$decision], true) === false) {
@@ -143,11 +155,28 @@ class DeclaredProviderDecisions {
 			);
 		}
 
-		$this->write(record: $this->record(declaration: $declared, decided: ['status' => $decision, 'decidedBy' => $decidedBy, 'decisionNote' => $note]));
-		$this->approvals->forget(identifier: $identifier);
+		return $declared;
+	}//end decisionTarget()
 
-		return $this->resolver->resolve(identifier: $identifier);
-	}//end decide()
+	/**
+	 * Refuse an unknown decision or one without a deciding administrator.
+	 *
+	 * @param string $decision  One of APPROVE, REJECT, REVOKE.
+	 * @param string $decidedBy The deciding administrator's user id.
+	 *
+	 * @return void
+	 *
+	 * @throws DeclaredProviderDecisionRefused When the decision or the decider is missing.
+	 */
+	private function assertKnownDecider(string $decision, string $decidedBy): void {
+		if (array_key_exists($decision, self::FROM) === false) {
+			throw new DeclaredProviderDecisionRefused(message: 'Unknown decision.', status: 400);
+		}
+
+		if (trim($decidedBy) === '') {
+			throw new DeclaredProviderDecisionRefused(message: 'A decision needs the deciding administrator.', status: 401);
+		}
+	}//end assertKnownDecider()
 
 	/**
 	 * The declaration behind an identifier, when it is one that needs a decision.
@@ -164,6 +193,21 @@ class DeclaredProviderDecisions {
 			throw new DeclaredProviderDecisionRefused(message: 'No enabled app declares this provider.', status: 404);
 		}
 
+		$this->refuseUndecidable(declaration: $declaration);
+
+		return $declaration;
+	}//end decidable()
+
+	/**
+	 * Refuse a declaration that is invalid or admitted without a decision.
+	 *
+	 * @param array{valid: bool, lane: string} $declaration The declaration.
+	 *
+	 * @return void
+	 *
+	 * @throws DeclaredProviderDecisionRefused When there is nothing to decide on.
+	 */
+	private function refuseUndecidable(array $declaration): void {
 		if ($declaration['valid'] === false) {
 			throw new DeclaredProviderDecisionRefused(message: 'The declaration is invalid; there is nothing to decide on.', status: 409);
 		}
@@ -174,9 +218,7 @@ class DeclaredProviderDecisions {
 				status: 409
 			);
 		}
-
-		return $declaration;
-	}//end decidable()
+	}//end refuseUndecidable()
 
 	/**
 	 * The approval record of a decision: who decided, when, on which digest, and what they saw.
@@ -198,12 +240,23 @@ class DeclaredProviderDecisions {
 			'decidedAt'          => gmdate(DATE_ATOM),
 			'decisionNote'       => trim($decided['decisionNote']),
 			'baseUrl'            => (string)$entry['baseUrl'],
-			'allowRulesSnapshot' => array_map(
-				static fn (array $rule): array => ['method' => $rule['method'], 'pathPattern' => $rule['pathPattern']],
-				(array)$entry['allowRules']
-			),
+			'allowRulesSnapshot' => self::allowRulesSnapshot(entry: $entry),
 		];
 	}//end record()
+
+	/**
+	 * The allow rules of an entry as the approver saw them: method and path pattern only.
+	 *
+	 * @param array<string, mixed> $entry The declared entry.
+	 *
+	 * @return array<int, array{method: mixed, pathPattern: mixed}>
+	 */
+	private static function allowRulesSnapshot(array $entry): array {
+		return array_map(
+			static fn (array $rule): array => ['method' => $rule['method'], 'pathPattern' => $rule['pathPattern']],
+			(array)$entry['allowRules']
+		);
+	}//end allowRulesSnapshot()
 
 	/**
 	 * Write an approval record as a new object.

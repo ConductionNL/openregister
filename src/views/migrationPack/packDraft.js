@@ -1,4 +1,4 @@
-/**
+/*!
  * The editable draft of a migration pack, and the way back to a stored definition.
  *
  * A pack's field mappings are an ORDERED list, not a map keyed by source column:

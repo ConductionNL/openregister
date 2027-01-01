@@ -145,28 +145,49 @@ class DbalObjectSourceProvider implements WritableObjectSourceProvider {
 		private readonly LoggerInterface $logger,
 		?DbalReadGuards $guards = null,
 	) {
-		$guards           = ($guards ?? new DbalReadGuards());
+		$guards             = ($guards ?? new DbalReadGuards());
 		$this->sourceConfig = new DbalSourceConfig();
+		$this->connector    = new DbalSourceConnector(connectionFactory: $connectionFactory, breakers: $guards->breakers);
+		$this->resolver     = new DbalSourceResolver(sources: $sources, config: $this->sourceConfig, logger: $logger);
+		$this->aggregator   = new DbalAggregator(logger: $logger);
+		$this->initWrites();
+		$this->initReads(guards: $guards, logger: $logger);
+	}//end __construct()
+
+	/**
+	 * Build the write side: the payload, the inserter, the row writer and the write opener.
+	 *
+	 * @return void
+	 */
+	private function initWrites(): void {
 		$this->writePayload = new DbalWritePayload();
 		$this->inserter     = new DbalInserter(config: $this->sourceConfig);
 		$this->rowWriter    = new DbalRowWriter(config: $this->sourceConfig, payload: $this->writePayload);
-		$this->connector    = new DbalSourceConnector(connectionFactory: $connectionFactory, breakers: $guards->breakers);
-		$this->aggregator  = new DbalAggregator(logger: $logger);
-		$this->resolver    = new DbalSourceResolver(sources: $sources, config: $this->sourceConfig, logger: $logger);
-		$this->writeOpener = new DbalWriteOpener(
+		$this->writeOpener  = new DbalWriteOpener(
 			providerId: $this->getId(),
 			config: $this->sourceConfig,
 			resolver: $this->resolver,
 			connector: $this->connector
 		);
-		$this->selects     = new DbalSelectStatements(config: $this->sourceConfig, queryGuard: $guards->queryGuard);
-		$this->reader      = new DbalRowReader(
+	}//end initWrites()
+
+	/**
+	 * Build the read side: the guarded select statements and the row reader.
+	 *
+	 * @param DbalReadGuards  $guards The read-only scope and the SQL guard.
+	 * @param LoggerInterface $logger Secret-free diagnostics.
+	 *
+	 * @return void
+	 */
+	private function initReads(DbalReadGuards $guards, LoggerInterface $logger): void {
+		$this->selects = new DbalSelectStatements(config: $this->sourceConfig, queryGuard: $guards->queryGuard);
+		$this->reader  = new DbalRowReader(
 			selects: $this->selects,
 			connector: $this->connector,
 			readScope: $guards->readScope,
 			logger: $logger
 		);
-	}//end __construct()
+	}//end initReads()
 
 	/**
 	 * {@inheritDoc}

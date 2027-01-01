@@ -89,22 +89,8 @@ final class ReportGroupedSection {
 	 * @spec openspec/specs/rapportage-bi-export/spec.md#requirement-the-system-must-support-configurable-report-templates
 	 */
 	public function data(array $section, array $filter): array {
-		$metrics    = ReportGroupedTable::metrics(section: $section);
-		$queried    = self::plain(metrics: $metrics);
-		$query      = AggregationQuery::create(
-			metric: $queried[0]['metric'],
-			field: $queried[0]['field'],
-			filter: $filter,
-			layout: self::layout(section: $section, metrics: $queried)
-		);
-		$groups     = (($this->run)($query)['groups'] ?? []);
-		$calculated = array_values(array_filter($metrics, static fn (array $entry): bool => $entry['metric'] === ReportGroupedTable::EXPRESSION));
-		if ($calculated !== []) {
-			$request = ['section' => $section, 'filter' => $filter];
-			$groups  = $this->withCalculated(request: $request, groups: $groups, columns: ['plain' => $queried, 'calculated' => $calculated]);
-		}
-
-		$ranked = ReportGroupedColumns::ranked(groups: $groups, section: $section);
+		$metrics = ReportGroupedTable::metrics(section: $section);
+		$ranked  = ReportGroupedColumns::ranked(groups: $this->groups(section: $section, filter: $filter, metrics: $metrics), section: $section);
 
 		return [
 			'groups'     => $this->firstValueGroups(groups: $ranked['groups'], metric: $metrics[0]),
@@ -112,6 +98,49 @@ final class ReportGroupedSection {
 			'groupCount' => $ranked['total'],
 		];
 	}//end data()
+
+	/**
+	 * Every group's row: the runner's answer for the plain metrics, with the calculated columns added when there are any.
+	 *
+	 * @param array<string, mixed>             $section The section.
+	 * @param array<string, mixed>             $filter  The source filter, narrowed to the period.
+	 * @param array<int, array<string, mixed>> $metrics The checked metrics.
+	 *
+	 * @return array<int, array<string, mixed>>
+	 *
+	 * @throws \InvalidArgumentException When an expression cannot be grouped.
+	 */
+	private function groups(array $section, array $filter, array $metrics): array {
+		$queried    = self::plain(metrics: $metrics);
+		$groups     = $this->plainGroups(section: $section, filter: $filter, queried: $queried);
+		$calculated = array_values(array_filter($metrics, static fn (array $entry): bool => $entry['metric'] === ReportGroupedTable::EXPRESSION));
+		if ($calculated === []) {
+			return $groups;
+		}
+
+		$columns = ['plain' => $queried, 'calculated' => $calculated];
+		return $this->withCalculated(request: ['section' => $section, 'filter' => $filter], groups: $groups, columns: $columns);
+	}//end groups()
+
+	/**
+	 * The runner's groups for the metrics it answers itself.
+	 *
+	 * @param array<string, mixed>             $section The section.
+	 * @param array<string, mixed>             $filter  The source filter, narrowed to the period.
+	 * @param array<int, array<string, mixed>> $queried The plain metrics, the first one leading the query.
+	 *
+	 * @return array<int, array<string, mixed>>
+	 */
+	private function plainGroups(array $section, array $filter, array $queried): array {
+		$query = AggregationQuery::create(
+			metric: $queried[0]['metric'],
+			field: $queried[0]['field'],
+			filter: $filter,
+			layout: self::layout(section: $section, metrics: $queried)
+		);
+
+		return (($this->run)($query)['groups'] ?? []);
+	}//end plainGroups()
 
 	/**
 	 * The metrics the aggregation runner answers itself: every one but the calculated columns, or a count when there is none.
@@ -141,21 +170,8 @@ final class ReportGroupedSection {
 	 * @throws \InvalidArgumentException When an expression cannot be grouped.
 	 */
 	private function withCalculated(array $request, array $groups, array $columns): array {
-		$groupBy = (string)($request['section']['groupBy'] ?? '');
-		$byKey   = [];
-		foreach ($columns['calculated'] as $column) {
-			$evaluator = new ReportMetricGroups(
-				run: $this->groupedRun(filter: $request['filter']),
-				groupBy: $groupBy,
-				products: $this->groupedProducts(filter: $request['filter'])
-			);
-			$values    = $evaluator->values(expression: new ReportMetricExpression(expression: $column['expression']), decimals: $column['decimals']);
-			foreach ($values as $entry) {
-				$byKey[$column['as']][$entry['key']] = ($entry['value'] ?? 0.0);
-			}
-		}
-
-		$out = [];
+		$byKey = $this->calculatedByKey(request: $request, calculated: $columns['calculated']);
+		$out   = [];
 		foreach ($groups as $group) {
 			$key    = (string)($group['key'] ?? '');
 			$values = self::valuesOf(group: $group, firstKey: $columns['plain'][0]['as']);
@@ -170,6 +186,49 @@ final class ReportGroupedSection {
 
 		return $out;
 	}//end withCalculated()
+
+	/**
+	 * Every calculated column's value per group key.
+	 *
+	 * @param array<string, mixed>             $request    `{section, filter}`: the section and the period-narrowed source filter.
+	 * @param array<int, array<string, mixed>> $calculated The calculated columns.
+	 *
+	 * @return array<string, array<string, mixed>> Column key to group key to value.
+	 *
+	 * @throws \InvalidArgumentException When an expression cannot be grouped.
+	 */
+	private function calculatedByKey(array $request, array $calculated): array {
+		$byKey = [];
+		foreach ($calculated as $column) {
+			$byKey[$column['as']] = array_replace(($byKey[$column['as']] ?? []), $this->columnByKey(request: $request, column: $column));
+		}
+
+		return $byKey;
+	}//end calculatedByKey()
+
+	/**
+	 * One calculated column's value per group key.
+	 *
+	 * @param array<string, mixed> $request `{section, filter}`: the section and the period-narrowed source filter.
+	 * @param array<string, mixed> $column  The calculated column: its expression and decimals.
+	 *
+	 * @return array<string, mixed> Group key to value.
+	 *
+	 * @throws \InvalidArgumentException When the expression cannot be grouped.
+	 */
+	private function columnByKey(array $request, array $column): array {
+		$evaluator = new ReportMetricGroups(
+			run: $this->groupedRun(filter: $request['filter']),
+			groupBy: (string)($request['section']['groupBy'] ?? ''),
+			products: $this->groupedProducts(filter: $request['filter'])
+		);
+		$values    = [];
+		foreach ($evaluator->values(expression: new ReportMetricExpression(expression: $column['expression']), decimals: $column['decimals']) as $entry) {
+			$values[$entry['key']] = ($entry['value'] ?? 0.0);
+		}
+
+		return $values;
+	}//end columnByKey()
 
 	/**
 	 * A group's values by column key: those of a multi-metric answer, or its one value under the first column's key.

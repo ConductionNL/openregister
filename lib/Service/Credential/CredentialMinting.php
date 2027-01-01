@@ -348,13 +348,7 @@ final class CredentialMinting
 	 */
 	private function discardOrphanedCredential(string $uuid): void {
 		try {
-			$this->sources->objectService->deleteObject(
-				deletion: new ObjectDeletion(
-					uuid: $uuid,
-					target: $this->target()
-				),
-				_rbac: false
-			);
+			$this->deleteCredentialObject(uuid: $uuid);
 		} catch (Throwable $e) {
 			$this->outbound->logger->error(
 				'Credential broker: failed to roll back credential {uuid} after its secret could not be stored',
@@ -362,6 +356,25 @@ final class CredentialMinting
 			);
 		}
 	}//end discardOrphanedCredential()
+
+	/**
+	 * Delete a credential metadata object in the broker's own register and schema, without an RBAC check.
+	 *
+	 * @param string $uuid The credential object's UUID.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/credential-broker/spec.md
+	 */
+	private function deleteCredentialObject(string $uuid): void {
+		$this->sources->objectService->deleteObject(
+			deletion: new ObjectDeletion(
+				uuid: $uuid,
+				target: $this->target()
+			),
+			_rbac: false
+		);
+	}//end deleteCredentialObject()
 
 	/**
 	 * A secret with surrounding whitespace removed; null stays null.

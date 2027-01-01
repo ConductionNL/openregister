@@ -230,28 +230,51 @@ class HarvestSourceNode implements ICallFlowNode, IFlowNodeConfigKeys, IFlowNode
 
 		$this->validateConfig(config: $call->config);
 
-		$context     = $call->context;
-		$executionId = trim((string)($context[FlowRunContextInterface::CONTEXT_RUN] ?? ($context['runUuid'] ?? '')));
-		if ($executionId === '') {
-			$executionId = (string) new UuidV4();
-		}
-
-		$sourceId = trim((string)$call->config['sourceId']);
-		$harvest  = fn (): array => $this->harvester->harvest(sourceId: $sourceId, executionId: $executionId);
+		$executionId = $this->executionIdOf(context: $call->context);
 
 		try {
-			// The dispatcher runs engine-owned nodes bare, so this node narrows to
-			// the run's acting identity itself: a scheduled run in cron has no
-			// session user, and every import would be refused as anonymous.
-			if ($this->runAsScope !== null) {
-				return [$this->runAsScope->call(context: $context, operation: $harvest)];
-			}
-
-			return [$harvest()];
+			return [$this->harvestUnderRunAs(call: $call, executionId: $executionId)];
 		} catch (SourceHarvestRefused $refused) {
 			throw new FlowStop(reason: $refused->getMessage(), isError: $refused->isError());
 		}
 	}//end execute()
+
+	/**
+	 * The id of the run the harvest belongs to: the engine's run id, else the run uuid, else a new one.
+	 *
+	 * @param array<string, mixed> $context The run context.
+	 *
+	 * @return string
+	 */
+	private function executionIdOf(array $context): string {
+		$executionId = trim((string)($context[FlowRunContextInterface::CONTEXT_RUN] ?? ($context['runUuid'] ?? '')));
+
+		return ($executionId === '') ? (string) new UuidV4() : $executionId;
+	}//end executionIdOf()
+
+	/**
+	 * Harvest the configured source, narrowed to the run's acting identity when the run has one.
+	 *
+	 * The dispatcher runs engine-owned nodes bare, so this node narrows to the run's
+	 * acting identity itself: a scheduled run in cron has no session user, and every
+	 * import would be refused as anonymous.
+	 *
+	 * @param FlowNodeCall $call        The items, config and run context.
+	 * @param string       $executionId The run the harvest belongs to.
+	 *
+	 * @return array<string, mixed> The run summary.
+	 *
+	 * @throws SourceHarvestRefused When the source cannot be harvested.
+	 */
+	private function harvestUnderRunAs(FlowNodeCall $call, string $executionId): array {
+		$sourceId = trim((string)$call->config['sourceId']);
+		$harvest  = fn (): array => $this->harvester->harvest(sourceId: $sourceId, executionId: $executionId);
+		if ($this->runAsScope !== null) {
+			return $this->runAsScope->call(context: $call->context, operation: $harvest);
+		}
+
+		return $harvest();
+	}//end harvestUnderRunAs()
 
 	/**
 	 * The BPMN kind: a service task.

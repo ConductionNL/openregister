@@ -129,8 +129,6 @@ class DecisionTableValidator implements DecisionTableValidatorInterface {
 	 *
 	 * @spec openspec/specs/flow-decision-tables/spec.md#requirement-a-table-the-evaluator-cannot-execute-is-refused-at-save
 	 *
-	 * @SuppressWarnings(PHPMD.StaticAccess) `DecisionTableEvaluator::effectiveType()`
-	 * is static precisely so validator and evaluator share one normalisation.
 	 */
 	private function validateColumns(TableValidationRun $run, string $side): array {
 		$raw = ($run->table[$side] ?? null);
@@ -140,22 +138,52 @@ class DecisionTableValidator implements DecisionTableValidatorInterface {
 			return [];
 		}
 
+		return $this->collectColumns(run: $run, side: $side);
+	}//end validateColumns()
+
+	/**
+	 * The usable columns of one side of a table that declares some, each problem appended to the run.
+	 *
+	 * @param TableValidationRun $run  The run: the table, and the problems, appended to.
+	 * @param string             $side `inputs` or `outputs`.
+	 *
+	 * @return array<int, array{name: string, type: string}> The usable columns, with effective types.
+	 *
+	 * @spec openspec/specs/flow-decision-tables/spec.md#requirement-a-table-the-evaluator-cannot-execute-is-refused-at-save
+	 */
+	private function collectColumns(TableValidationRun $run, string $side): array {
 		$columns = [];
-		foreach (array_values($raw) as $position => $column) {
+		foreach (array_values($run->table[$side]) as $position => $column) {
 			$problem = $this->entryProblem(column: $column, where: [$side, $position, array_column($columns, 'name')]);
 			if ($problem !== null) {
 				$run->problems[] = $problem;
 				continue;
 			}
 
-			$columns[] = [
-				'name' => self::nameOf(column: $column),
-				'type' => DecisionTableEvaluator::effectiveType(type: (string)($column['type'] ?? 'string')),
-			];
-		}//end foreach
+			$columns[] = $this->columnEntry(column: $column);
+		}
 
 		return $columns;
-	}//end validateColumns()
+	}//end collectColumns()
+
+	/**
+	 * A valid column as the evaluator reads it: its name and its effective type.
+	 *
+	 * @param mixed $column A column that passed entryProblem().
+	 *
+	 * @return array{name: string, type: string} The column.
+	 *
+	 * @spec openspec/specs/flow-decision-tables/spec.md#requirement-a-table-the-evaluator-cannot-execute-is-refused-at-save
+	 *
+	 * @SuppressWarnings(PHPMD.StaticAccess) `DecisionTableEvaluator::effectiveType()`
+	 * is static precisely so validator and evaluator share one normalisation.
+	 */
+	private function columnEntry(mixed $column): array {
+		return [
+			'name' => self::nameOf(column: $column),
+			'type' => DecisionTableEvaluator::effectiveType(type: (string)($column['type'] ?? 'string')),
+		];
+	}//end columnEntry()
 
 	/**
 	 * Why one column entry is dropped: malformed, or a name the side already declares; null when it is kept.

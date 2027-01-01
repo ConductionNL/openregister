@@ -24,11 +24,10 @@ declare(strict_types=1);
 namespace OCA\OpenRegister\Tests\Unit\Service\Configuration;
 
 use OCA\OpenRegister\Service\Configuration\GitHubIssueQuery;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 
-/**
- * @covers \OCA\OpenRegister\Service\Configuration\GitHubIssueQuery
- */
+#[CoversClass(\OCA\OpenRegister\Service\Configuration\GitHubIssueQuery::class)]
 class GitHubIssueQueryGoldenTest extends TestCase {
 	/**
 	 * The defaults: open, by thumbs-up, 30 a page, anonymous, no label.

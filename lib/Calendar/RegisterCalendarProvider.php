@@ -86,7 +86,7 @@ class RegisterCalendarProvider implements ICalendarProvider {
 	 * @param string $principalUri The principal URI (e.g., principals/users/admin)
 	 * @param array $calendarUris Optional URI filter to return only specific calendars
 	 *
-	 * @return array Array of ICalendar instances
+	 * @return array<array-key, ICalendar> The ICalendar instances
 	 *
 	 * @spec openspec/specs/calendar-integration/spec.md
 	 * @spec openspec/specs/calendar-integration/spec.md

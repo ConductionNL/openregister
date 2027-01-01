@@ -1,11 +1,12 @@
-/**
+/*!
  * The schema migrations tab: a field or record-type rename is previewed before it
  * runs, the run list shows what ran, and a finished run rolls back.
  *
- * @spec openspec/changes/archive/2026-12-05-modelling-rename-without-loss/tasks.md#3.1
+ * @spec openspec/specs/schema-migration/spec.md
  * @license EUPL-1.2
  * @copyright 2026 Conduction B.V.
  */
+
 import { flushPromises, mount } from '@vue/test-utils'
 import SchemaMigrationsTab from './SchemaMigrationsTab.vue'
 import {

@@ -42,7 +42,7 @@ use Throwable;
  * administrator knows what to supply again. A register that fails does not
  * stop the others.
  *
- * @spec openspec/changes/import-preview-and-conflict-policy/specs/data-import-export/spec.md#REQ-IPC-005
+ * @spec openspec/specs/data-import-export/spec.md#requirement-the-instance-serialises-and-loads-without-secrets-req-ipc-005
  */
 class InstanceSetLoader {
 
@@ -79,7 +79,7 @@ class InstanceSetLoader {
 	 *
 	 * @throws InvalidArgumentException When the data is not an instance set this version can read.
 	 *
-	 * @spec openspec/changes/import-preview-and-conflict-policy/specs/data-import-export/spec.md#REQ-IPC-005
+	 * @spec openspec/specs/data-import-export/spec.md#requirement-the-instance-serialises-and-loads-without-secrets-req-ipc-005
 	 */
 	public function load(array $set, ?callable $progress=null): array {
 		self::assertReadable(set: $set);

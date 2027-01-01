@@ -102,11 +102,7 @@ class PartySearchService implements PartySearchInterface {
 	 */
 	#[\Override]
 	public function search(string $query, int|string|null $schemaId = null): array {
-		$term = trim($query);
-		if ($term === '') {
-			throw new Exception('A party query needs a search term', 400);
-		}
-
+		$term      = self::termOf(query: $query);
 		$schemaIds = $this->schemaIds(schemaId: $schemaId);
 		if ($schemaIds === []) {
 			return ['results' => [], 'total' => 0, 'cap' => $this->cap()];
@@ -120,6 +116,24 @@ class PartySearchService implements PartySearchInterface {
 
 		return ['results' => $this->findAll(run: $run), 'total' => $total, 'cap' => $run->cap];
 	}//end search()
+
+	/**
+	 * The search term of a query, trimmed.
+	 *
+	 * @param string $query The query as given.
+	 *
+	 * @return string The term.
+	 *
+	 * @throws Exception 400 when the query holds no term.
+	 */
+	private static function termOf(string $query): string {
+		$term = trim($query);
+		if ($term === '') {
+			throw new Exception('A party query needs a search term', 400);
+		}
+
+		return $term;
+	}//end termOf()
 
 	/**
 	 * How many parties the term matches over the schemas.

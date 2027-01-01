@@ -31,7 +31,7 @@ declare(strict_types=1);
 namespace OCA\OpenRegister\Tests\Unit\Controller;
 
 use OCA\OpenRegister\Controller\MessageDispatchController;
-use OCA\OpenRegister\Service\Integration\Providers\OutboundMessage;
+use OCA\OpenRegister\Kernel\Contracts\Notifications\OutboundMessage;
 use OCA\OpenRegister\Service\Integration\Providers\MessageDispatchProvider;
 use OCP\AppFramework\Http\JSONResponse;
 use OCP\IRequest;

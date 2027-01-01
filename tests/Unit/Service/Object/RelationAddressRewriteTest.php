@@ -19,14 +19,16 @@ use OCA\OpenRegister\Db\ObjectRelationMapperInterface;
 use OCA\OpenRegister\Service\Object\MovedObject;
 use OCA\OpenRegister\Service\Object\ObjectAddress;
 use OCA\OpenRegister\Service\Object\RelationAddressRewrite;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 
-/**
- * @covers \OCA\OpenRegister\Service\Object\RelationAddressRewrite
- * @uses \OCA\OpenRegister\Db\ObjectRelation
- * @uses \OCA\OpenRegister\AppInfo\ClassAliasMap
- */
+#[CoversClass(\OCA\OpenRegister\Service\Object\RelationAddressRewrite::class)]
+#[UsesClass(\OCA\OpenRegister\Db\ObjectRelation::class)]
+#[UsesClass(\OCA\OpenRegister\AppInfo\ClassAliasMap::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Object\MovedObject::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Object\ObjectAddress::class)]
 final class RelationAddressRewriteTest extends TestCase {
 
 	private const UUID = '0b7c6a0e-3d0b-4c39-8a0b-6d4f1c2e9b01';

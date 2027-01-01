@@ -25,7 +25,7 @@
  *
  * @link https://conduction.nl
  *
- * @spec openspec/changes/openregister-system-notifications/tasks.md#task-3
+ * @spec openspec/specs/notificatie-engine/spec.md
  */
 
 declare(strict_types=1);
@@ -41,7 +41,7 @@ use OCP\AppFramework\Db\Entity;
  * @SuppressWarnings(PHPMD.CouplingBetweenObjects) Adapter bridges two type hierarchies;
  * coupling is structural and intentional.
  *
- * @spec openspec/changes/openregister-system-notifications/tasks.md#task-3
+ * @spec openspec/specs/notificatie-engine/spec.md
  */
 class SystemEntityObjectAdapter extends ObjectEntity {
 	/**
@@ -59,7 +59,7 @@ class SystemEntityObjectAdapter extends ObjectEntity {
 	 *
 	 * @return self This adapter, filled.
 	 *
-	 * @spec openspec/changes/openregister-system-notifications/tasks.md#task-3
+	 * @spec openspec/specs/notificatie-engine/spec.md
 	 */
 	public function wrap(Entity $entity, string $systemSlug): self {
 		// Virtual schema reference — the bridge listener resolves this slug to

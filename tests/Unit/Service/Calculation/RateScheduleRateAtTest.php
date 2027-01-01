@@ -14,13 +14,13 @@ namespace OCA\OpenRegister\Tests\Unit\Service\Calculation;
 // phpcs:disable CustomSniffs.Functions.NamedParameters.RequireNamedParameters -- PHPUnit positional assertions.
 
 use OCA\OpenRegister\Service\Calculation\RateSchedule;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 
-/**
- * @covers \OCA\OpenRegister\Service\Calculation\RateSchedule
- * @uses \OCA\OpenRegister\Service\Calculation\BandPosition
- */
+#[CoversClass(\OCA\OpenRegister\Service\Calculation\RateSchedule::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Calculation\BandPosition::class)]
 final class RateScheduleRateAtTest extends TestCase {
 
 	/**

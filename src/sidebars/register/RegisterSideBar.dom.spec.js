@@ -1,4 +1,4 @@
-/**
+/*!
  * The register sidebar as rendered: the edit dialog it opens from the menu and
  * from an empty schema list, what the dialog's save and close do, the open
  * state it hands to the navigation store, the tab it keeps in the register
@@ -8,6 +8,7 @@
  * @license EUPL-1.2
  * @copyright 2026 Conduction B.V.
  */
+
 import { flushPromises, mount } from '@vue/test-utils'
 import RegisterSideBar from './RegisterSideBar.vue'
 

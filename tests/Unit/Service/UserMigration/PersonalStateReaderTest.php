@@ -23,13 +23,13 @@ use OCP\DB\QueryBuilder\IExpressionBuilder;
 use OCP\DB\QueryBuilder\IQueryBuilder;
 use OCP\IConfig;
 use OCP\IDBConnection;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 
-/**
- * @covers \OCA\OpenRegister\Service\UserMigration\PersonalStateReader
- * @uses \OCA\OpenRegister\Notifications\Db\Watcher
- * @uses \OCA\OpenRegister\Service\UserMigration\PreferenceKey
- */
+#[CoversClass(\OCA\OpenRegister\Service\UserMigration\PersonalStateReader::class)]
+#[UsesClass(\OCA\OpenRegister\Notifications\Db\Watcher::class)]
+#[UsesClass(\OCA\OpenRegister\Service\UserMigration\PreferenceKey::class)]
 final class PersonalStateReaderTest extends TestCase {
 
 	/**

@@ -30,6 +30,8 @@ use OCA\OpenRegister\Service\Configuration\ExportHandler;
 use OCA\OpenRegister\Service\Configuration\ExportHandlerLinked;
 use OCA\OpenRegister\Service\Configuration\ExportHandlerScoping;
 use OCA\OpenRegister\Service\Configuration\ExportHandlerMappers;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 
@@ -37,20 +39,20 @@ use Psr\Log\LoggerInterface;
  * A decoded schema can hold `items` and `objectConfiguration` as objects
  * rather than arrays. The export writes their schema and register ids as
  * slugs, the same as for arrays, instead of failing the whole export.
- *
- * @covers \OCA\OpenRegister\Service\Configuration\ExportHandler
- * @covers \OCA\OpenRegister\Service\Configuration\ExportSlugMaps
- * @uses \OCA\OpenRegister\Db\MagicMapper\StatisticsScope
- * @uses \OCA\OpenRegister\Kernel\Contracts\ListQuery
- * @uses \OCA\OpenRegister\Db\Register
- * @uses \OCA\OpenRegister\Db\Schema
- * @uses \OCA\OpenRegister\Service\Authorization\RbacGroupCollector
- * @uses \OCA\OpenRegister\Db\Register\RegisterJson
- * @uses \OCA\OpenRegister\Db\Register\RegisterSchemaIds
- * @uses \OCA\OpenRegister\Service\Configuration\ConfigurationExportRun
- * @uses \OCA\OpenRegister\Db\Schema\PropertySourceConfigShape
- * @uses \OCA\OpenRegister\Service\Configuration\ExportHandlerMappers
  */
+#[CoversClass(\OCA\OpenRegister\Service\Configuration\ExportHandler::class)]
+#[CoversClass(\OCA\OpenRegister\Service\Configuration\ExportSlugMaps::class)]
+#[UsesClass(\OCA\OpenRegister\Db\MagicMapper\StatisticsScope::class)]
+#[UsesClass(\OCA\OpenRegister\Kernel\Contracts\ListQuery::class)]
+#[UsesClass(\OCA\OpenRegister\Db\Register::class)]
+#[UsesClass(\OCA\OpenRegister\Db\Schema::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Authorization\RbacGroupCollector::class)]
+#[UsesClass(\OCA\OpenRegister\Db\Register\RegisterJson::class)]
+#[UsesClass(\OCA\OpenRegister\Db\Register\RegisterSchemaIds::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Configuration\ConfigurationExportRun::class)]
+#[UsesClass(\OCA\OpenRegister\Db\Schema\PropertySourceConfigShape::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Configuration\ExportHandlerMappers::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Configuration\ExportHandlerLinked::class)]
 class ExportHandlerObjectNodesTest extends TestCase {
 
 	/**

@@ -1,4 +1,4 @@
-/**
+/*!
  * The register card's menu entries that open a register modal: they select
  * the card's register (and the row's schema) before opening the modal.
  *
@@ -6,6 +6,7 @@
  * @license EUPL-1.2
  * @copyright 2026 Conduction B.V.
  */
+
 const ICONS = [
 	'Api',
 	'CheckCircle',

@@ -53,7 +53,7 @@ interface QualityStatisticsServiceInterface {
 	 * } Statistics envelope. Zeroed (null average, zero counts) when the
 	 *   scoped set is empty.
 	 *
-	 * @spec openspec/changes/mdm-surface-api/tasks.md#task-1
+	 * @spec openspec/specs/mdm-quality-api/spec.md
 	 */
 	public function statisticsFor($register, $schema): array;
 
@@ -70,7 +70,7 @@ interface QualityStatisticsServiceInterface {
 	 *   offset: int
 	 * } Paginated listing, worst-first by default.
 	 *
-	 * @spec openspec/changes/mdm-surface-api/tasks.md#task-1
+	 * @spec openspec/specs/mdm-quality-api/spec.md
 	 */
 	public function lowestQuality(QualityListingRequest $request): array;
 }//end interface

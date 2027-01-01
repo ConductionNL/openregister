@@ -23,11 +23,10 @@ namespace OCA\OpenRegister\Tests\Unit\Service;
 use JsonException;
 use OCA\OpenRegister\Service\BindingMap;
 use OCA\OpenRegister\Service\ContractBindings;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 
-/**
- * @covers \OCA\OpenRegister\Service\BindingMap
- */
+#[CoversClass(\OCA\OpenRegister\Service\BindingMap::class)]
 class BindingMapTest extends TestCase {
 
 	/**

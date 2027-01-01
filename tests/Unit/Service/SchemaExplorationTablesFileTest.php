@@ -22,13 +22,13 @@ declare(strict_types=1);
 
 namespace OCA\OpenRegister\Tests\Unit\Service;
 
+use PHPUnit\Framework\Attributes\CoversNothing;
 use PHPUnit\Framework\TestCase;
 
 /**
  * The tables file holds exactly what SchemaService's constants held before they moved to JSON.
- *
- * @coversNothing
  */
+#[CoversNothing]
 class SchemaExplorationTablesFileTest extends TestCase {
 
 	/**

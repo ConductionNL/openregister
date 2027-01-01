@@ -1785,14 +1785,23 @@ class AuditHashService implements
 			return $walk;
 		}
 
-		if ($ledger !== null && $ledger[$id]['reason'] === AuditTombstoneLedgerInterface::REASON_PRE_LEDGER) {
-			$walk['unprovenTombstones']++;
-		}
-
+		$walk['unprovenTombstones'] += (int)self::isPreLedgerTombstone(ledger: $ledger, id: $id);
 		$walk['purgedTombstones']++;
 		$walk['previousHash'] = (string)$row['hash'];
 		return $walk;
 	}//end verifyTombstone()
+
+	/**
+	 * Whether the ledger lists a tombstoned row as purged before the ledger existed.
+	 *
+	 * @param array<int, array<string, mixed>>|null $ledger The tombstone ledger, null when the walk has none.
+	 * @param int                                   $id     The tombstoned row id.
+	 *
+	 * @return bool True for a pre-ledger tombstone, whose purge the chain cannot prove.
+	 */
+	private static function isPreLedgerTombstone(?array $ledger, int $id): bool {
+		return $ledger !== null && $ledger[$id]['reason'] === AuditTombstoneLedgerInterface::REASON_PRE_LEDGER;
+	}//end isPreLedgerTombstone()
 
 	/**
 	 * Whether a ledger entry exists for a tombstoned row and names its hash.

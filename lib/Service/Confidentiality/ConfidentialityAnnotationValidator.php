@@ -87,6 +87,17 @@ final class ConfidentialityAnnotationValidator {
 			return ['tiers must list at least one tier, least restrictive first'];
 		}
 
+		return array_values(array_unique($this->tierEntryErrors(tiers: $tiers)));
+	}//end tierErrors()
+
+	/**
+	 * The error of every tier in the list, in order.
+	 *
+	 * @param array<int, mixed> $tiers The tiers as written.
+	 *
+	 * @return array<int, string> One message per invalid tier.
+	 */
+	private function tierEntryErrors(array $tiers): array {
 		$errors = [];
 		$seen   = [];
 		foreach ($tiers as $tier) {
@@ -100,8 +111,8 @@ final class ConfidentialityAnnotationValidator {
 			}
 		}
 
-		return array_values(array_unique($errors));
-	}//end tierErrors()
+		return $errors;
+	}//end tierEntryErrors()
 
 	/**
 	 * Whether the `tiers` entry is a non-empty list.

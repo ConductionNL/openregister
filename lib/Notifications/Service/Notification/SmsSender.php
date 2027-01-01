@@ -22,7 +22,8 @@ declare(strict_types=1);
 
 namespace OCA\OpenRegister\Notifications\Service\Notification;
 
-use OCA\OpenRegister\Service\Integration\Providers\MessageDispatcherInterface;
+use OCA\OpenRegister\Kernel\Contracts\Notifications\MessageDispatcherInterface;
+use OCA\OpenRegister\Kernel\Contracts\Notifications\OutboundMessage;
 use Psr\Log\LoggerInterface;
 
 /**
@@ -58,6 +59,13 @@ class SmsSender {
 	public const OUTCOME_FAILED = NcNotificationSender::OUTCOME_FAILED;
 
 	/**
+	 * Builds the request each SMS source expects.
+	 *
+	 * @var SmsMessage
+	 */
+	private readonly SmsMessage $builder;
+
+	/**
 	 * Constructor.
 	 *
 	 * @param MessageDispatcherInterface $dispatcher The messaging dispatch leaf.
@@ -69,6 +77,7 @@ class SmsSender {
 		private readonly MessageDispatcherInterface $dispatcher,
 		private readonly LoggerInterface $logger,
 	) {
+		$this->builder = new SmsMessage();
 	}//end __construct()
 
 	/**
@@ -88,7 +97,7 @@ class SmsSender {
 			return self::OUTCOME_SKIPPED;
 		}
 
-		$message = SmsMessage::build(source: $source, configuration: $this->dispatcher->configurationOf(source: $source), phone: $phone, text: $text);
+		$message = $this->builder->build(source: $source, configuration: $this->dispatcher->configurationOf(source: $source), phone: $phone, text: $text);
 		if ($message === null) {
 			$this->logger->warning(
 				'SmsSender skipped a notification SMS: the source is not an SMS source, or has no smsPath or smsSender, or the text is empty.',
@@ -97,6 +106,18 @@ class SmsSender {
 			return self::OUTCOME_SKIPPED;
 		}
 
+		return $this->dispatched(source: $source, message: $message);
+	}//end send()
+
+	/**
+	 * Hand a built SMS to the source's dispatcher and say how it went.
+	 *
+	 * @param string          $source  The SMS source slug.
+	 * @param OutboundMessage $message The built message.
+	 *
+	 * @return string OUTCOME_DISPATCHED when the source sent it, else OUTCOME_FAILED (logged).
+	 */
+	private function dispatched(string $source, OutboundMessage $message): string {
 		$result = $this->dispatcher->dispatch(source: $source, message: $message);
 		if (($result['status'] ?? null) !== 'sent') {
 			$this->logger->warning('SmsSender could not send a notification SMS.', ['source' => $source, 'cause' => ($result['cause'] ?? null)]);
@@ -104,5 +125,5 @@ class SmsSender {
 		}
 
 		return self::OUTCOME_DISPATCHED;
-	}//end send()
+	}//end dispatched()
 }//end class

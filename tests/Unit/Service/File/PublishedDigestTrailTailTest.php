@@ -20,6 +20,8 @@
 
 declare(strict_types=1);
 
+// phpcs:disable CustomSniffs.Functions.NamedParameters.RequireNamedParameters -- PHPUnit mock and assertion helpers use positional args.
+
 namespace OCA\OpenRegister\Tests\Unit\Service\File;
 
 use Exception;
@@ -63,4 +65,29 @@ class PublishedDigestTrailTailTest extends TestCase {
 			$this->assertSame($cause, $e->getPrevious());
 		}
 	}//end testASealFailureRefusesThePublication()
+
+	/**
+	 * A publication seals the file id, object uuid, digest and size under the record's seal uuid.
+	 *
+	 * @return void
+	 */
+	public function testAPublicationSealsItsFileFieldsUnderTheSealUuid(): void {
+		$object = new ObjectEntity();
+		$record = new FileDigest();
+		$record->setFileId(42);
+		$record->setObjectUuid('obj-1');
+		$record->setSha256(str_repeat('b', 64));
+		$record->setSize(2048);
+		$record->setAuditTrailUuid('seal-1');
+
+		$seal = $this->createMock(ObjectAuditSealInterface::class);
+		$seal->expects($this->once())->method('sealObjectLine')->with(
+			$object,
+			\OCA\OpenRegister\Service\File\PublishedDigestService::ACTION,
+			['fileId' => 42, 'objectUuid' => 'obj-1', 'sha256' => str_repeat('b', 64), 'size' => 2048],
+			'seal-1'
+		);
+
+		(new PublishedDigestTrail($seal, $this->createMock(IFilesMetadataManager::class)))->sealPublication(object: $object, record: $record);
+	}//end testAPublicationSealsItsFileFieldsUnderTheSealUuid()
 }//end class

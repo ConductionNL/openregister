@@ -98,7 +98,7 @@ class CommentsEntityListener implements IEventListener {
 	 *
 	 * @spec openspec/specs/event-driven-architecture/spec.md
 	 * @spec openspec/specs/object-interactions/spec.md
-	 * @spec openspec/changes/platform-comments-entity/tasks.md#task-1.1
+	 * @spec openspec/specs/object-interactions/spec.md
 	 */
 	#[\Override]
 	public function handle(Event $event): void {
@@ -144,7 +144,7 @@ class CommentsEntityListener implements IEventListener {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/platform-comments-entity/tasks.md#task-1.1
+	 * @spec openspec/specs/object-interactions/spec.md
 	 */
 	private function addAppCollection(CommentsEntityEvent $event, string $name): void {
 		try {
@@ -169,8 +169,8 @@ class CommentsEntityListener implements IEventListener {
 	 *
 	 * @return bool True when the collection accepts the object.
 	 *
-	 * @spec openspec/changes/platform-comments-entity/tasks.md#task-1.2
-	 * @spec openspec/changes/platform-comments-entity/tasks.md#task-1.5
+	 * @spec openspec/specs/object-interactions/spec.md
+	 * @spec openspec/specs/object-interactions/spec.md
 	 */
 	private function claimedObjectExists(string $collection, string $objectUuid): bool {
 		$object = $this->foundObject(collection: $collection, objectUuid: $objectUuid);

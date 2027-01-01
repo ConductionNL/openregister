@@ -36,6 +36,7 @@ use OCA\OpenRegister\Kernel\Contracts\Core\RegisterSchemaCatalogInterface;
 use OCA\OpenRegister\Kernel\Contracts\ListQuery;
 use DateTime;
 use OCA\OpenRegister\Kernel\Contracts\ObjectOperationsInterface;
+use OCA\OpenRegister\Db\ObjectEntity;
 use OCA\OpenRegister\Db\Register;
 use OCA\OpenRegister\Db\Schema;
 use OCP\AppFramework\Db\DoesNotExistException;
@@ -352,9 +353,32 @@ class AuditQueryService implements AuditQueryServiceInterface {
 	 */
 	private function entriesOfPair(array $pair, array $objectFilters): array {
 		[$register, $schema] = $pair;
+		$registerSlug        = (string)$register->getSlug();
+		$schemaSlug          = (string)$schema->getSlug();
+
+		return array_map(
+			static fn (ObjectEntity $entity): array => [
+				'entity' => $entity,
+				'registerSlug' => $registerSlug,
+				'schemaSlug' => $schemaSlug,
+			],
+			$this->searchPair(registerSlug: $registerSlug, schemaSlug: $schemaSlug, objectFilters: $objectFilters)
+		);
+	}//end entriesOfPair()
+
+	/**
+	 * The audit objects of one (register, schema) pair; none when it is gone or answers a count.
+	 *
+	 * @param string               $registerSlug  The register's slug.
+	 * @param string               $schemaSlug    The schema's slug.
+	 * @param array<string, mixed> $objectFilters The object field filters.
+	 *
+	 * @return array<int, ObjectEntity> The objects found, in search order.
+	 */
+	private function searchPair(string $registerSlug, string $schemaSlug, array $objectFilters): array {
 		try {
 			$result = $this->objectService->searchObjectsBySlug(
-				target: new RegisterSchemaSlugs(register: (string)$register->getSlug(), schema: (string)$schema->getSlug()),
+				target: new RegisterSchemaSlugs(register: $registerSlug, schema: $schemaSlug),
 				filters: $objectFilters
 			);
 		} catch (DoesNotExistException $e) {
@@ -365,17 +389,8 @@ class AuditQueryService implements AuditQueryServiceInterface {
 			return [];
 		}
 
-		$rows = [];
-		foreach ($result as $entity) {
-			$rows[] = [
-				'entity' => $entity,
-				'registerSlug' => (string)$register->getSlug(),
-				'schemaSlug' => (string)$schema->getSlug(),
-			];
-		}
-
-		return $rows;
-	}//end entriesOfPair()
+		return array_values($result);
+	}//end searchPair()
 
 	/**
 	 * Map a collected row to the public response shape.
@@ -392,20 +407,14 @@ class AuditQueryService implements AuditQueryServiceInterface {
 		$data = $entity->getObject() ?? [];
 		$created = $entity->getCreated();
 
-		$createdIso = null;
-		if ($created !== null) {
-			$createdIso = $created->format(DateTime::ATOM);
-		}
-
 		return [
 			'id' => $entity->getUuid(),
 			'registerId' => $row['registerSlug'],
 			'schemaId' => $row['schemaSlug'],
 			'objectId' => ($data['objectId'] ?? null),
 			'data' => $data,
-			'created' => $createdIso,
+			'created' => $created?->format(DateTime::ATOM),
 			'userId' => $entity->getOwner(),
 		];
-
 	}//end mapEntry()
 }//end class

@@ -33,7 +33,7 @@ defineOptions({ name: 'Dialogs' })
  * What the object page handed the Translate dialog: the object's uuid, the
  * register's languages and the callback that saves the answer.
  *
- * @spec openspec/changes/ai-translation-with-a-glossary/tasks.md
+ * @spec openspec/specs/register-i18n/spec.md
  */
 const bulkTranslate = computed(() => {
 	const data = navigationStore.transferData
@@ -47,7 +47,7 @@ const bulkTranslate = computed(() => {
  *
  * @param {object} result The bulk-translate answer.
  * @return {Promise<void>}
- * @spec openspec/changes/ai-translation-with-a-glossary/tasks.md
+ * @spec openspec/specs/register-i18n/spec.md
  */
 async function onTranslated(result) {
 	await bulkTranslate.value?.onTranslated?.(result)

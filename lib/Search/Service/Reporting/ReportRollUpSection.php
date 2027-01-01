@@ -63,8 +63,7 @@ class ReportRollUpSection {
 			throw new InvalidArgumentException('A `rollUp` MUST be an object naming the node property `key`');
 		}
 
-		if (isset($section['columnBy']) === true || isset($section['minGroupSize']) === true) {
-			// Subtotals would add up a hidden small group, so suppression and a roll-up do not mix.
+		if (self::shapesGroups(section: $section) === true) {
 			throw new InvalidArgumentException('A `rollUp` section cannot also have `columnBy` or `minGroupSize`');
 		}
 
@@ -81,6 +80,18 @@ class ReportRollUpSection {
 	private static function namesKey(mixed $rollUp): bool {
 		return is_array($rollUp) === true && is_string($rollUp['key'] ?? null) === true && $rollUp['key'] !== '';
 	}//end namesKey()
+
+	/**
+	 * Whether a section pivots or suppresses its groups, which a roll-up cannot be combined with:
+	 * subtotals would add up a hidden small group.
+	 *
+	 * @param array<string, mixed> $section The section.
+	 *
+	 * @return bool True when it has `columnBy` or `minGroupSize`.
+	 */
+	private static function shapesGroups(array $section): bool {
+		return isset($section['columnBy']) === true || isset($section['minGroupSize']) === true;
+	}//end shapesGroups()
 
 	/**
 	 * The section's groups rolled up along its tree.

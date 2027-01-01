@@ -1,4 +1,4 @@
-/**
+/*!
  * The Register descriptors panel: a re-import asks first, and when it took
  * authorization from the file over a local change it says so, naming each block.
  *

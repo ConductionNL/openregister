@@ -1,4 +1,4 @@
-/**
+/*!
  * The schema explorer's own state: its initial data, what closing the dialog
  * resets (and the page size it keeps), the filter select options and how an
  * example value is shown. Runs on the options object against a synthetic `this`.
@@ -7,6 +7,7 @@
  * @license EUPL-1.2
  * @copyright 2026 Conduction B.V.
  */
+
 import ExploreSchema from './ExploreSchema.vue'
 
 jest.mock('../../store/store.js', () => ({

@@ -72,7 +72,7 @@ final readonly class FormSubmitter {
 	 *
 	 * @return self The submitter with the asserted owner.
 	 *
-	 * @spec openspec/changes/or-form-and-journey-registry/specs/form-and-journey-registry/spec.md#requirement-a-run-must-be-resumable-without-becoming-an-oracle
+	 * @spec openspec/specs/form-and-journey-registry/spec.md#requirement-a-run-must-be-resumable-without-becoming-an-oracle
 	 */
 	public function ownedBy(string $scope, ?string $reference): self {
 		if ($reference === null) {

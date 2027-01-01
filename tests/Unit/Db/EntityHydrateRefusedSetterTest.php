@@ -20,20 +20,20 @@ use OCA\OpenRegister\Db\Consumer;
 use OCA\OpenRegister\Db\EndpointLog;
 use OCA\OpenRegister\Db\ObjectEntity;
 use OCA\OpenRegister\Db\SchemaChangelog;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 
-/**
- * @covers \OCA\OpenRegister\Db\Consumer
- * @covers \OCA\OpenRegister\Db\EndpointLog
- * @covers \OCA\OpenRegister\Db\EmptyJsonHydration
- * @covers \OCA\OpenRegister\Db\HydrateBySettersTrait
- * @covers \OCA\OpenRegister\Db\HydrateEmptyJsonAsNullTrait
- * @uses   \OCA\OpenRegister\Db\ConfigurationDraft
- * @uses   \OCA\OpenRegister\Db\SchemaChangelog
- * @uses   \OCA\OpenRegister\Db\ObjectEntity
- * @uses   \OCA\OpenRegister\Db\HydrationKey
- * @uses   \OCA\OpenRegister\Db\TypedFieldsJson
- */
+#[CoversClass(\OCA\OpenRegister\Db\Consumer::class)]
+#[CoversClass(\OCA\OpenRegister\Db\EndpointLog::class)]
+#[CoversClass(\OCA\OpenRegister\Db\EmptyJsonHydration::class)]
+#[CoversClass(\OCA\OpenRegister\Db\HydrateBySettersTrait::class)]
+#[CoversClass(\OCA\OpenRegister\Db\HydrateEmptyJsonAsNullTrait::class)]
+#[UsesClass(\OCA\OpenRegister\Db\ConfigurationDraft::class)]
+#[UsesClass(\OCA\OpenRegister\Db\SchemaChangelog::class)]
+#[UsesClass(\OCA\OpenRegister\Db\ObjectEntity::class)]
+#[UsesClass(\OCA\OpenRegister\Db\HydrationKey::class)]
+#[UsesClass(\OCA\OpenRegister\Db\TypedFieldsJson::class)]
 class EntityHydrateRefusedSetterTest extends TestCase {
 
 	private const BAD_DATE = 'definitely not a date';

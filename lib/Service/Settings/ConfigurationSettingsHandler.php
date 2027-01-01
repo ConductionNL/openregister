@@ -431,6 +431,10 @@ class ConfigurationSettingsHandler {
 	/**
 	 * Store the photo settings: only a submitted `stripGps` changes the GPS switch.
 	 *
+	 * The value is read as a boolean the way a form sends one (true, "false", "0",
+	 * "on"...). Anything else is refused rather than stored: a plain `(bool)` cast
+	 * would read the text "false" as on.
+	 *
 	 * @param mixed $photos The submitted photos section; null stores nothing.
 	 *
 	 * @return void
@@ -442,7 +446,12 @@ class ConfigurationSettingsHandler {
 			return;
 		}
 
-		$this->appConfig->setValueBool(AppIdentity::APP_ID, self::PHOTOS_STRIP_GPS_KEY, (bool) $photos['stripGps']);
+		$stripGps = filter_var($photos['stripGps'], FILTER_VALIDATE_BOOLEAN, FILTER_NULL_ON_FAILURE);
+		if (is_bool($stripGps) === false) {
+			return;
+		}
+
+		$this->appConfig->setValueBool(AppIdentity::APP_ID, self::PHOTOS_STRIP_GPS_KEY, $stripGps);
 	}//end storePhotoSettings()
 
 	/**

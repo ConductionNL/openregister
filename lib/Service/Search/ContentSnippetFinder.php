@@ -191,8 +191,19 @@ final class ContentSnippetFinder {
 
 		usort($ids, static fn (int $left, int $right): int => (int) ($right === $matched) <=> (int) ($left === $matched));
 
-		$records = $this->files->getFilesByIds(fileIds: $ids);
-		$copies  = [];
+		return self::publishedCopies(ids: $ids, records: $this->files->getFilesByIds(fileIds: $ids));
+	}//end copiesOf()
+
+	/**
+	 * The ids, in their order, whose file record is a published anonymised copy.
+	 *
+	 * @param list<int>          $ids     The file ids, in the order to keep.
+	 * @param array<mixed,mixed> $records The file records, keyed by id as int or string.
+	 *
+	 * @return list<int> The ids of the published copies.
+	 */
+	private static function publishedCopies(array $ids, array $records): array {
+		$copies = [];
 		foreach ($ids as $id) {
 			$record = ($records[$id] ?? ($records[(string) $id] ?? null));
 			if (is_array($record) === true && self::isPublishedCopy(record: $record) === true) {
@@ -201,7 +212,7 @@ final class ContentSnippetFinder {
 		}
 
 		return $copies;
-	}//end copiesOf()
+	}//end publishedCopies()
 
 	/**
 	 * Whether a file record is a published anonymised copy.

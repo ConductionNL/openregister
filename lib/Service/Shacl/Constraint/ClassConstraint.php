@@ -49,6 +49,8 @@ final class ClassConstraint implements ConstraintComponent {
 	 * {@inheritDoc}
 	 *
 	 * @return string
+	 *
+	 * @spec openspec/changes/shacl-validation/specs/shacl-validation/spec.md
 	 */
 	#[\Override]
 	public function iri(): string {
@@ -59,6 +61,8 @@ final class ClassConstraint implements ConstraintComponent {
 	 * {@inheritDoc}
 	 *
 	 * @return array<int, string>
+	 *
+	 * @spec openspec/changes/shacl-validation/specs/shacl-validation/spec.md
 	 */
 	#[\Override]
 	public function parameters(): array {
@@ -74,6 +78,8 @@ final class ClassConstraint implements ConstraintComponent {
 	 * @param array<string, array<int, array<string, string>>> $parameters The parameter values.
 	 *
 	 * @return array<int, Resource|Literal|null>
+	 *
+	 * @spec openspec/changes/shacl-validation/specs/shacl-validation/spec.md
 	 */
 	#[\Override]
 	public function validate(Graph $data, Resource|Literal $focus, array $values, array $parameters): array {
@@ -127,10 +133,10 @@ final class ClassConstraint implements ConstraintComponent {
 		while ($frontier !== []) {
 			$next = [];
 			foreach ($frontier as $parent) {
-				foreach ($data->all($parent, '^<'.self::SUBCLASS_OF.'>') as $child) {
-					if ($child instanceof Resource && isset($found[$child->getUri()]) === false) {
-						$found[$child->getUri()] = true;
-						$next[] = $child->getUri();
+				foreach ($this->directSubclasses(data: $data, parent: $parent) as $child) {
+					if (isset($found[$child]) === false) {
+						$found[$child] = true;
+						$next[] = $child;
 					}
 				}
 			}
@@ -140,4 +146,23 @@ final class ClassConstraint implements ConstraintComponent {
 
 		return $found;
 	}//end withSubclasses()
+
+	/**
+	 * The IRIs the data graph declares a direct subclass of a class.
+	 *
+	 * @param Graph  $data   The data graph.
+	 * @param string $parent The class IRI.
+	 *
+	 * @return list<string>
+	 */
+	private function directSubclasses(Graph $data, string $parent): array {
+		$children = [];
+		foreach ($data->all($parent, '^<'.self::SUBCLASS_OF.'>') as $child) {
+			if ($child instanceof Resource) {
+				$children[] = $child->getUri();
+			}
+		}
+
+		return $children;
+	}//end directSubclasses()
 }//end class

@@ -23,7 +23,7 @@
  *
  * @link https://conduction.nl
  *
- * @spec openspec/changes/archive/2026-12-05-notes-leaf-rich-text-lock-export/specs/object-interactions/spec.md#requirement-a-note-can-be-locked-and-a-locked-note-is-immutable
+ * @spec openspec/specs/object-interactions/spec.md#requirement-a-note-can-be-locked-and-a-locked-note-is-immutable
  */
 
 declare(strict_types=1);
@@ -39,7 +39,7 @@ use OCP\Comments\NotFoundException as CommentsNotFoundException;
 /**
  * The lock rules of a note.
  *
- * @spec openspec/changes/archive/2026-12-05-notes-leaf-rich-text-lock-export/specs/object-interactions/spec.md#requirement-a-note-can-be-locked-and-a-locked-note-is-immutable
+ * @spec openspec/specs/object-interactions/spec.md#requirement-a-note-can-be-locked-and-a-locked-note-is-immutable
  */
 class NoteLockService {
 
@@ -56,7 +56,7 @@ class NoteLockService {
 	 * @param ICommentsManager|null $commentsManager The comments store a lock is read from and written to.
 	 * @param NoteAccounts|null     $accounts        The user session the caller is read from.
 	 *
-	 * @spec openspec/changes/archive/2026-12-05-notes-leaf-rich-text-lock-export/specs/object-interactions/spec.md#requirement-a-note-can-be-locked-and-a-locked-note-is-immutable
+	 * @spec openspec/specs/object-interactions/spec.md#requirement-a-note-can-be-locked-and-a-locked-note-is-immutable
 	 */
 	public function __construct(
 		private readonly ?ICommentsManager $commentsManager = null,
@@ -86,7 +86,7 @@ class NoteLockService {
 	 * @throws Exception When no user is logged in, or with code 404 when the note does not exist.
 	 * @throws NoteEditForbiddenException When the caller may not lock this note.
 	 *
-	 * @spec openspec/changes/archive/2026-12-05-notes-leaf-rich-text-lock-export/specs/object-interactions/spec.md#requirement-a-note-can-be-locked-and-a-locked-note-is-immutable
+	 * @spec openspec/specs/object-interactions/spec.md#requirement-a-note-can-be-locked-and-a-locked-note-is-immutable
 	 */
 	public function apply(int $noteId, bool $mayManage): IComment {
 		$user = $this->accounts?->userSession->getUser();
@@ -133,7 +133,7 @@ class NoteLockService {
 	 *
 	 * @return boolean True when it is locked.
 	 *
-	 * @spec openspec/changes/archive/2026-12-05-notes-leaf-rich-text-lock-export/specs/object-interactions/spec.md#requirement-a-note-can-be-locked-and-a-locked-note-is-immutable
+	 * @spec openspec/specs/object-interactions/spec.md#requirement-a-note-can-be-locked-and-a-locked-note-is-immutable
 	 */
 	public function isLocked(IComment $comment): bool {
 		return $comment->getVerb() === self::LOCKED_VERB;
@@ -152,7 +152,7 @@ class NoteLockService {
 	 *
 	 * @throws NoteEditForbiddenException When the caller may not lock this note.
 	 *
-	 * @spec openspec/changes/archive/2026-12-05-notes-leaf-rich-text-lock-export/specs/object-interactions/spec.md#requirement-a-note-can-be-locked-and-a-locked-note-is-immutable
+	 * @spec openspec/specs/object-interactions/spec.md#requirement-a-note-can-be-locked-and-a-locked-note-is-immutable
 	 */
 	public function lock(IComment $comment, array $caller): void {
 		['userId' => $userId, 'mayManage' => $mayManage] = $caller;
@@ -177,7 +177,7 @@ class NoteLockService {
 	 *
 	 * @return array{by: string|null, at: string|null} The actor and time.
 	 *
-	 * @spec openspec/changes/archive/2026-12-05-notes-leaf-rich-text-lock-export/specs/object-interactions/spec.md#requirement-a-note-can-be-locked-and-a-locked-note-is-immutable
+	 * @spec openspec/specs/object-interactions/spec.md#requirement-a-note-can-be-locked-and-a-locked-note-is-immutable
 	 */
 	public function lockedBy(IComment $comment): array {
 		$metaData = $comment->getMetaData();

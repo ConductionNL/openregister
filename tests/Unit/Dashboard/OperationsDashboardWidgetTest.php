@@ -52,8 +52,6 @@ use RuntimeException;
 #[CoversClass(\OCA\OpenRegister\Dashboard\OperationsFigures::class)]
 #[CoversClass(\OCA\OpenRegister\Dashboard\OperationsViewer::class)]
 #[UsesClass(\OCA\OpenRegister\AppHost\Observability\MetricSample::class)]
-#[UsesClass(\OCA\OpenRegister\Dashboard\OperationsFigures::class)]
-#[UsesClass(\OCA\OpenRegister\Dashboard\OperationsViewer::class)]
 #[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\AppInfo\ClassAliasMap::class)]
 final class OperationsDashboardWidgetTest extends TestCase {
 

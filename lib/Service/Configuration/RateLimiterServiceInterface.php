@@ -37,7 +37,7 @@ interface RateLimiterServiceInterface {
 	 *
 	 * @return bool True when APCu and/or a distributed cache is configured.
 	 *
-	 * @spec openspec/changes/add-features-roadmap-menu/tasks.md#task-18
+	 * @spec openspec/specs/features-roadmap-menu/spec.md
 	 */
 	public function isOperational(): bool;
 
@@ -53,8 +53,8 @@ interface RateLimiterServiceInterface {
 	 *
 	 * @return int|null Null when permitted, retry-after seconds (≥ 1) when rate-limited.
 	 *
-	 * @spec openspec/changes/add-features-roadmap-menu/tasks.md#task-6
-	 * @spec openspec/changes/add-features-roadmap-menu/tasks.md#task-18
+	 * @spec openspec/specs/features-roadmap-menu/spec.md
+	 * @spec openspec/specs/features-roadmap-menu/spec.md
 	 */
 	public function checkFixedWindow(string $bucketKey, int $windowSeconds): ?int;
 
@@ -67,7 +67,7 @@ interface RateLimiterServiceInterface {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/add-features-roadmap-menu/tasks.md#task-6
+	 * @spec openspec/specs/features-roadmap-menu/spec.md
 	 */
 	public function markFixedWindow(string $bucketKey, int $windowSeconds): void;
 }//end interface

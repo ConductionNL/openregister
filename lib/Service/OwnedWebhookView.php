@@ -252,11 +252,7 @@ class OwnedWebhookView {
 			return $this->refuse(webhook: $webhook, reason: 'the event names no object');
 		}
 
-		$read = (new OwnedObjectReader(container: $this->container))->read(
-			owner: $owner,
-			target: ['id' => $uuid, 'register' => ($payload['register'] ?? null), 'schema' => ($payload['schema'] ?? null)]
-		);
-
+		$read = $this->readAsOwner(owner: $owner, uuid: $uuid, payload: $payload);
 		if ($read === null) {
 			return $this->refuse(webhook: $webhook, reason: 'its owner may not read the object');
 		}
@@ -266,6 +262,22 @@ class OwnedWebhookView {
 
 		return new WebhookEvent(name: $event->name, payload: $payload);
 	}//end asOwnerSeesIt()
+
+	/**
+	 * The object an event is about, as its webhook's owner may read it.
+	 *
+	 * @param IUser                $owner   The owner.
+	 * @param string               $uuid    The object's uuid.
+	 * @param array<string, mixed> $payload The event payload, for the register and schema it names.
+	 *
+	 * @return mixed The object, or null when the owner cannot read it or the read failed.
+	 */
+	private function readAsOwner(IUser $owner, string $uuid, array $payload): mixed {
+		return (new OwnedObjectReader(container: $this->container))->read(
+			owner: $owner,
+			target: ['id' => $uuid, 'register' => ($payload['register'] ?? null), 'schema' => ($payload['schema'] ?? null)]
+		);
+	}//end readAsOwner()
 
 	/**
 	 * The uuid of the object an event is about.

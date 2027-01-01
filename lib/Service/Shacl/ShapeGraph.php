@@ -71,22 +71,36 @@ final class ShapeGraph {
 	public static function fromSlices(array $slices): self {
 		$graph = new Graph();
 		foreach (array_values($slices) as $index => $slice) {
-			$body   = (string)($slice['body'] ?? '');
-			$format = (self::FORMATS[strtolower((string)($slice['format'] ?? 'turtle'))] ?? null);
-			if ($format === null) {
-				throw new InvalidArgumentException(message: 'Shapes slice '.$index.' has an unknown format.');
-			}
-
-			try {
-				$graph->parse(...self::parsable(body: $body, format: $format));
-			} catch (Throwable $failure) {
-				throw new InvalidArgumentException(message: 'Shapes slice '.$index.' does not parse: '.$failure->getMessage(), previous: $failure);
-			}
-
+			self::parseSlice(graph: $graph, index: $index, slice: $slice);
 		}
 
 		return new self(graph: $graph, fingerprint: self::fingerprintOf(slices: $slices));
 	}//end fromSlices()
+
+	/**
+	 * Parse one attached slice into the union graph.
+	 *
+	 * @param Graph                $graph The union graph.
+	 * @param int                  $index The slice's position, for the error message.
+	 * @param array<string, mixed> $slice The `shapes` entry: `format` and `body` are read.
+	 *
+	 * @return void
+	 *
+	 * @throws InvalidArgumentException When the slice has an unknown format or does not parse.
+	 */
+	private static function parseSlice(Graph $graph, int $index, array $slice): void {
+		$body   = (string)($slice['body'] ?? '');
+		$format = (self::FORMATS[strtolower((string)($slice['format'] ?? 'turtle'))] ?? null);
+		if ($format === null) {
+			throw new InvalidArgumentException(message: 'Shapes slice '.$index.' has an unknown format.');
+		}
+
+		try {
+			$graph->parse(...self::parsable(body: $body, format: $format));
+		} catch (Throwable $failure) {
+			throw new InvalidArgumentException(message: 'Shapes slice '.$index.' does not parse: '.$failure->getMessage(), previous: $failure);
+		}
+	}//end parseSlice()
 
 	/**
 	 * What to parse into the union graph for one slice, and in which format.
@@ -121,6 +135,8 @@ final class ShapeGraph {
 	 * @param array<int, array<string, mixed>> $slices The `shapes` entries.
 	 *
 	 * @return string
+	 *
+	 * @spec openspec/changes/shacl-validation/specs/shacl-validation/spec.md
 	 */
 	public static function fingerprintOf(array $slices): string {
 		$hashes = array_map(static fn (array $slice): string => hash('sha256', (string)($slice['body'] ?? '')), array_values($slices));

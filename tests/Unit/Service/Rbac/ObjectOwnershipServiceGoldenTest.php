@@ -28,7 +28,7 @@ declare(strict_types=1);
 namespace OCA\OpenRegister\Tests\Unit\Service\Rbac;
 
 use OCA\OpenRegister\Db\MagicMapper\MagicIdentifierFind;
-use OCA\OpenRegister\Service\Rbac\OwnershipReassignment;
+use OCA\OpenRegister\Kernel\Contracts\Core\OwnershipReassignment;
 use OCA\OpenRegister\Service\Rbac\OwnedRecord;
 use InvalidArgumentException;
 use OCA\OpenRegister\Db\AuditTrail;
@@ -62,63 +62,52 @@ use OCP\IUserManager;
 use OCP\IUserSession;
 use OCP\Notification\IManager as INotificationManager;
 use OCP\Notification\INotification;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\NullLogger;
 use RuntimeException;
 use Throwable;
 
-/**
- * @covers \OCA\OpenRegister\Service\Rbac\ObjectOwnershipService
- * @uses \OCA\OpenRegister\Db\ObjectEntity
- * @uses \OCA\OpenRegister\Db\Register
- * @uses \OCA\OpenRegister\Db\RegisterSchema
- * @uses \OCA\OpenRegister\Db\Schema
- * @uses \OCA\OpenRegister\Service\AnonymousEvaluationContext
- * @uses \OCA\OpenRegister\Service\Rbac\AuthorizationAssignment
- * @uses \OCA\OpenRegister\Service\Rbac\GrantCaller
- * @uses \OCA\OpenRegister\Service\Rbac\GrantManageGuard
- * @uses \OCA\OpenRegister\Service\Rbac\GrantedPrincipal
- * @uses \OCA\OpenRegister\Service\Rbac\ObjectLookup
- * @uses \OCA\OpenRegister\Service\Rbac\ObjectScopeResolver
- * @uses \OCA\OpenRegister\Service\Rbac\OwnedRecord
- * @uses \OCA\OpenRegister\Service\Rbac\OwnerAssignment
- * @uses \OCA\OpenRegister\Service\Rbac\OwnershipCascade
- * @uses \OCA\OpenRegister\Service\Rbac\OwnershipGuards
- * @uses \OCA\OpenRegister\Service\Rbac\OwnershipHandover
- * @uses \OCA\OpenRegister\Service\Rbac\OwnershipLog
- * @uses \OCA\OpenRegister\Service\Rbac\OwnershipReassignment
- * @uses \OCA\OpenRegister\Service\Rbac\OwnershipSources
- * @uses \OCA\OpenRegister\Service\Rbac\OwnershipWriters
- * @uses \OCA\OpenRegister\Service\Rbac\PrincipalDirectory
- * @uses \OCA\OpenRegister\Service\SystemOperationContext
- * @uses   \OCA\OpenRegister\Db\ObjectEntity
- * @uses   \OCA\OpenRegister\Db\Register
- * @uses   \OCA\OpenRegister\Db\RegisterSchema
- * @uses   \OCA\OpenRegister\Db\Schema
- * @uses   \OCA\OpenRegister\Service\AnonymousEvaluationContext
- * @uses   \OCA\OpenRegister\Service\Rbac\AuthorizationAssignment
- * @uses   \OCA\OpenRegister\Service\Rbac\GrantCaller
- * @uses   \OCA\OpenRegister\Service\Rbac\GrantManageGuard
- * @uses   \OCA\OpenRegister\Service\Rbac\GrantedPrincipal
- * @uses   \OCA\OpenRegister\Service\Rbac\ObjectLookup
- * @uses   \OCA\OpenRegister\Service\Rbac\ObjectScopeResolver
- * @uses   \OCA\OpenRegister\Service\Rbac\OwnedRecord
- * @uses   \OCA\OpenRegister\Service\Rbac\OwnerAssignment
- * @uses   \OCA\OpenRegister\Service\Rbac\OwnershipCascade
- * @uses   \OCA\OpenRegister\Service\Rbac\OwnershipGuards
- * @uses   \OCA\OpenRegister\Service\Rbac\OwnershipHandover
- * @uses   \OCA\OpenRegister\Service\Rbac\OwnershipLog
- * @uses   \OCA\OpenRegister\Service\Rbac\OwnershipReassignment
- * @uses   \OCA\OpenRegister\Service\Rbac\OwnershipSources
- * @uses   \OCA\OpenRegister\Service\Rbac\OwnershipWriters
- * @uses   \OCA\OpenRegister\Service\Rbac\PrincipalDirectory
- * @uses   \OCA\OpenRegister\Service\SystemOperationContext
- * @uses   \OCA\OpenRegister\Db\AuditTrail
- * @uses   \OCA\OpenRegister\Db\AuditTrail\AuditedChange
- * @uses   \OCA\OpenRegister\Kernel\Contracts\AdministratorCheck
- * @uses   \OCA\OpenRegister\Db\AuditTrail\AuditedChangeDetails
- */
+#[CoversClass(\OCA\OpenRegister\Service\Rbac\ObjectOwnershipService::class)]
+#[UsesClass(\OCA\OpenRegister\Db\ObjectEntity::class)]
+#[UsesClass(\OCA\OpenRegister\Db\Register::class)]
+#[UsesClass(\OCA\OpenRegister\Db\RegisterSchema::class)]
+#[UsesClass(\OCA\OpenRegister\Db\Schema::class)]
+#[UsesClass(\OCA\OpenRegister\Service\AnonymousEvaluationContext::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Rbac\AuthorizationAssignment::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Rbac\GrantCaller::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Rbac\GrantManageGuard::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Rbac\GrantedPrincipal::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Rbac\ObjectLookup::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Rbac\ObjectScopeResolver::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Rbac\OwnedRecord::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Rbac\OwnerAssignment::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Rbac\OwnershipCascade::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Rbac\OwnershipGuards::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Rbac\OwnershipHandover::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Rbac\OwnershipLog::class)]
+#[UsesClass(\OCA\OpenRegister\Kernel\Contracts\Core\OwnershipReassignment::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Rbac\OwnershipSources::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Rbac\OwnershipWriters::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Rbac\PrincipalDirectory::class)]
+#[UsesClass(\OCA\OpenRegister\Service\SystemOperationContext::class)]
+#[UsesClass(\OCA\OpenRegister\Db\AuditTrail::class)]
+#[UsesClass(\OCA\OpenRegister\Db\AuditTrail\AuditedChange::class)]
+#[UsesClass(\OCA\OpenRegister\Kernel\Contracts\AdministratorCheck::class)]
+#[UsesClass(\OCA\OpenRegister\Db\AuditTrail\AuditedChangeDetails::class)]
 #[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\AppInfo\ClassAliasMap::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Db\MagicMapper\MagicIdentifierFind::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Service\Rbac\OwnerGroupWriter::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Service\Rbac\OwnershipBulkReassigner::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Service\Rbac\OwnershipCaller::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Service\Rbac\OwnershipCascader::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Service\Rbac\OwnershipChildReader::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Service\Rbac\OwnershipFamilyRights::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Service\Rbac\OwnershipHandoverNotifier::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Service\Rbac\OwnershipPreviousOwnerNotice::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Service\Rbac\OwnershipTransferLink::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Service\Rbac\OwnershipVerdicts::class)]
 final class ObjectOwnershipServiceGoldenTest extends TestCase {
 
 	private IUserSession $userSession;

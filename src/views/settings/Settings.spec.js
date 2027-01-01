@@ -1,9 +1,10 @@
-/**
+/*!
  * Settings: loads every settings section's data on creation and wires the app-store cache button.
  *
  * @license EUPL-1.2
  * @copyright 2026 Conduction B.V.
  */
+
 import { flushPromises, mount } from '@vue/test-utils'
 import { createPinia, setActivePinia } from 'pinia'
 import Settings from './Settings.vue'

@@ -80,7 +80,7 @@ class RelatedRowFilterParserTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/query-related-schema-rows/specs/zoeken-filteren/spec.md
+	 * @spec openspec/specs/zoeken-filteren/spec.md
 	 */
 	public function testOneBlockWithOneCondition(): void {
 		$filters = $this->parser->parse(
@@ -101,7 +101,7 @@ class RelatedRowFilterParserTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/query-related-schema-rows/specs/zoeken-filteren/spec.md
+	 * @spec openspec/specs/zoeken-filteren/spec.md
 	 */
 	public function testTwoConditionsInOneBlockAreOneRow(): void {
 		$filters = $this->parser->parse(
@@ -136,7 +136,7 @@ class RelatedRowFilterParserTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/query-related-schema-rows/specs/zoeken-filteren/spec.md
+	 * @spec openspec/specs/zoeken-filteren/spec.md
 	 */
 	public function testNumberedBlocksAreTwoRows(): void {
 		$filters = $this->parser->parse(
@@ -201,7 +201,7 @@ class RelatedRowFilterParserTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/query-related-schema-rows/specs/zoeken-filteren/spec.md
+	 * @spec openspec/specs/zoeken-filteren/spec.md
 	 */
 	public function testEveryMalformedBlockIsRefused(): void {
 		$cases = [

@@ -20,18 +20,21 @@ declare(strict_types=1);
 
 namespace OCA\OpenRegister\Tests\Unit\Service\Export;
 
+use OCA\OpenRegister\Service\Export\RecordPdfHeading;
 use OCA\OpenRegister\Service\Export\RecordPdfRows;
 use OCA\OpenRegister\Service\Export\RowsTable;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 
 /**
  * One record's readable fields become label and value rows.
  *
- * @covers \OCA\OpenRegister\Service\Export\RecordPdfRows
- * @uses   \OCA\OpenRegister\Service\Export\RowsTable
- *
  * @spec openspec/specs/export-pdf-format/spec.md#requirement-a-single-record-exports-as-a-pdf
  */
+#[CoversClass(\OCA\OpenRegister\Service\Export\RecordPdfRows::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Export\RowsTable::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Export\RecordPdfHeading::class)]
 final class RecordPdfRowsTest extends TestCase {
 
 	/**
@@ -49,8 +52,7 @@ final class RecordPdfRowsTest extends TestCase {
 			value: static fn (string $name): ?string => ['omschrijving' => 'Bouwvergunning', 'status' => 'open'][$name] ?? null
 		);
 		$table = $rows->table(
-			title: 'Z-2026-0042',
-			uuid: 'uuid-42',
+			heading: new RecordPdfHeading(name: 'Z-2026-0042', uuid: 'uuid-42'),
 			properties: [
 				'uuid' => ['type' => 'string'],
 				'omschrijving' => ['type' => 'string', 'title' => 'Omschrijving'],
@@ -86,7 +88,7 @@ final class RecordPdfRowsTest extends TestCase {
 			readable: static fn (string $name): bool => false,
 			value: static fn (string $name): ?string => 'x'
 		);
-		$table = $rows->table(title: 'Record', uuid: null, properties: ['a' => ['type' => 'string']]);
+		$table = $rows->table(heading: new RecordPdfHeading(name: null, uuid: null), properties: ['a' => ['type' => 'string']]);
 
 		$this->assertSame([], $table->rows);
 	}//end testNothingReadableGivesNoRows()

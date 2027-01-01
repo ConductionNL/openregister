@@ -25,15 +25,18 @@ use OCA\OpenRegister\Db\SchemaMapperInterface;
 use OCA\OpenRegister\Kernel\Contracts\FlowNamingDocumentsInterface;
 use OCA\OpenRegister\Kernel\Contracts\ViewNamingDocumentsInterface;
 use OCA\OpenRegister\Service\Schema\RenameReferenceWarnings;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 
 /**
- * @covers \OCA\OpenRegister\Service\Schema\RenameReferenceWarnings
- * @uses \OCA\OpenRegister\Db\Schema
- *
- * @spec openspec/changes/archive/2026-12-05-modelling-rename-without-loss/tasks.md#1.2
+ * @spec openspec/specs/schema-migration/spec.md
  */
+#[CoversClass(\OCA\OpenRegister\Service\Schema\RenameReferenceWarnings::class)]
+#[UsesClass(\OCA\OpenRegister\Db\Schema::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Db\Schema\SchemaHydrateInput::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Service\Schema\NameAtPath::class)]
 class RenameReferenceWarningsTest extends TestCase {
 
 	/**
@@ -163,6 +166,12 @@ class RenameReferenceWarningsTest extends TestCase {
 		);
 		$this->assertSame([], RenameReferenceWarnings::pathsNaming(value: $document, name: ''));
 	}//end testATextNamesTheWordOnlyAsAWholeToken()
+
+	public function testADocumentThatIsTheWordIsNamedAtItsRoot(): void {
+		$this->assertSame(['$'], RenameReferenceWarnings::pathsNaming(value: 'zie omschrijving', name: 'omschrijving'));
+		$this->assertSame([], RenameReferenceWarnings::pathsNaming(value: 42, name: 'omschrijving'));
+		$this->assertSame(['$.a.b.c'], RenameReferenceWarnings::pathsNaming(value: ['a' => ['b' => ['c' => 1]]], name: 'c'));
+	}//end testADocumentThatIsTheWordIsNamedAtItsRoot()
 
 	public function testABlankFromOrAMissingOpRenamesNothing(): void {
 		$this->assertSame(

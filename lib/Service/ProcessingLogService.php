@@ -49,10 +49,8 @@ namespace OCA\OpenRegister\Service;
 use OCA\OpenRegister\Db\ObjectEntity;
 use OCA\OpenRegister\Db\ProcessingLogEntry;
 use OCA\OpenRegister\Db\ProcessingLogMapperInterface;
-use OCA\OpenRegister\Db\VerwerkingsactiviteitMapperInterface;
 use OCA\OpenRegister\Kernel\Contracts\Compliance\ProcessingRead;
 use OCA\OpenRegister\Kernel\Contracts\Compliance\ProcessingReadLogInterface;
-use OCA\OpenRegister\Kernel\Contracts\Core\RegisterSchemaCatalogInterface;
 use OCA\OpenRegister\Service\Gdpr\ProcessingAnnotationReader;
 use OCP\IUserSession;
 use Psr\Log\LoggerInterface;
@@ -105,15 +103,13 @@ class ProcessingLogService implements ProcessingReadLogInterface {
 	 * Constructor.
 	 *
 	 * @param ProcessingLogMapperInterface $logMapper Append-only log mapper.
-	 * @param VerwerkingsactiviteitMapperInterface $vrwMapper Activity resolver + fallback seed.
-	 * @param RegisterSchemaCatalogInterface $catalog Schema and register annotation readers (register inheritance).
+	 * @param ProcessingLogLookups $lookups The schema annotations and the processing activities an entry is built from.
 	 * @param IUserSession $userSession Actor identity.
 	 * @param LoggerInterface $logger Fail-soft diagnostics.
 	 */
 	public function __construct(
 		private readonly ProcessingLogMapperInterface $logMapper,
-		private readonly VerwerkingsactiviteitMapperInterface $vrwMapper,
-		private readonly RegisterSchemaCatalogInterface $catalog,
+		private readonly ProcessingLogLookups $lookups,
 		private readonly IUserSession $userSession,
 		private readonly LoggerInterface $logger,
 	) {
@@ -157,17 +153,30 @@ class ProcessingLogService implements ProcessingReadLogInterface {
 			return;
 		}
 
-		$entry   = $this->newEntry(run: $run);
-		$subject = $this->extractSubject(object: $object, config: $run->config);
+		$entry = $this->newEntry(run: $run);
+		$this->describeSingleObject(entry: $entry, object: $object, config: $run->config);
+
+		$this->buffer[] = $entry;
+	}//end captureRead()
+
+	/**
+	 * Put the one object a read touched, and its data subject, on its entry.
+	 *
+	 * @param ProcessingLogEntry $entry  The entry to fill.
+	 * @param ObjectEntity  $object The object read.
+	 * @param array         $config The processing-log config of the schema or register.
+	 *
+	 * @return void
+	 */
+	private function describeSingleObject(ProcessingLogEntry $entry, ObjectEntity $object, array $config): void {
+		$subject = $this->extractSubject(object: $object, config: $config);
 		$entry->setObjectUuid((string)$object->getUuid());
 		$entry->setSubjectIdType($subject['type']);
 		$entry->setSubjectIdValue($subject['value']);
 		$entry->setObjectCount(1);
 		$entry->setConfidential(false);
 		$entry->setOrganisationId((string)$object->getOrganisation());
-
-		$this->buffer[] = $entry;
-	}//end captureRead()
+	}//end describeSingleObject()
 
 	/**
 	 * The capture of a read when its first object's schema or register logs reads; null otherwise.
@@ -199,7 +208,8 @@ class ProcessingLogService implements ProcessingReadLogInterface {
 	 * @return array<string, mixed>|null
 	 */
 	private function readLoggingConfig(ObjectEntity $anchor): ?array {
-		$config = (new ProcessingConfigResolver(catalog: $this->catalog))->resolve(schemaId: $anchor->getSchema(), registerId: $anchor->getRegister());
+		$resolver = new ProcessingConfigResolver(catalog: $this->lookups->catalog);
+		$config   = $resolver->resolve(schemaId: $anchor->getSchema(), registerId: $anchor->getRegister());
 		if ($config === null || ($config['logReads'] ?? false) !== true) {
 			return null;
 		}
@@ -215,7 +225,7 @@ class ProcessingLogService implements ProcessingReadLogInterface {
 	 * @return ProcessingLogEntry
 	 */
 	private function newEntry(ReadCaptureRun $run): ProcessingLogEntry {
-		$activityUuid = (new ProcessingAttribution(vrwMapper: $this->vrwMapper))->activityUuid(run: $run);
+		$activityUuid = (new ProcessingAttribution(vrwMapper: $this->lookups->activities))->activityUuid(run: $run);
 
 		$entry = new ProcessingLogEntry();
 		$entry->setActivityId($activityUuid);
@@ -382,11 +392,7 @@ class ProcessingLogService implements ProcessingReadLogInterface {
 	 */
 	private function extractSubject(ObjectEntity $object, array $config): array {
 		$fields = $this->asArray(value: ($config['subjectIdFields'] ?? null));
-		if ($fields === []) {
-			return ['type' => null, 'value' => null];
-		}
-
-		$data = $object->getObject();
+		$data   = $object->getObject();
 		foreach ($fields as $idType => $fieldName) {
 			$value = ($data[$fieldName] ?? null);
 			if (is_scalar($value) === true && (string)$value !== '') {

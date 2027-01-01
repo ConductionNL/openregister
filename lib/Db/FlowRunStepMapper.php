@@ -188,7 +188,7 @@ class FlowRunStepMapper extends QBMapper implements FlowRunStepMapperInterface {
 	 *
 	 * @return array<string, array{executions: int, failed: int, averageMs: float|null}> Keyed by node id.
 	 *
-	 * @spec openspec/changes/archive/2026-12-05-tasks-progress-report/specs/flow-progress-report/spec.md#requirement-a-flow-reports-its-progress-per-step
+	 * @spec openspec/specs/flow-progress-report/spec.md#requirement-a-flow-reports-its-progress-per-step
 	 */
 	#[\Override]
 	public function aggregatesByNode(string $flowId, FlowRunWindow $window): array {
@@ -218,7 +218,7 @@ class FlowRunStepMapper extends QBMapper implements FlowRunStepMapperInterface {
 	 *
 	 * @return array<string, DateTime> Last finish keyed by run uuid.
 	 *
-	 * @spec openspec/changes/archive/2026-12-05-tasks-progress-report/specs/flow-progress-report/spec.md#requirement-a-flow-reports-its-progress-per-step
+	 * @spec openspec/specs/flow-progress-report/spec.md#requirement-a-flow-reports-its-progress-per-step
 	 */
 	#[\Override]
 	public function lastFinishedByRun(string $flowId, FlowRunWindow $window): array {

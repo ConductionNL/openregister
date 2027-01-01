@@ -30,7 +30,7 @@ use Closure;
  * An import operation to run under the administrator's shipped-authorization decision,
  * and who asked for it.
  *
- * @spec openspec/changes/reimport-real-register-configuration/specs/register-descriptor-admin/spec.md
+ * @spec openspec/specs/register-descriptor-admin/spec.md
  */
 final class RegisterImportCall {
 

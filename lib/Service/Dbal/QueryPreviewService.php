@@ -29,6 +29,7 @@ declare(strict_types=1);
 
 namespace OCA\OpenRegister\Service\Dbal;
 
+use Doctrine\DBAL\Connection;
 use Doctrine\DBAL\Exception as DbalException;
 use InvalidArgumentException;
 use OCA\OpenRegister\Kernel\Contracts\Core\QueryPreviewInterface;
@@ -103,11 +104,27 @@ class QueryPreviewService implements QueryPreviewInterface {
 		$connection = $this->connectionFactory->getConnection(source: $source);
 		($this->guard ?? new ReadOnlyQueryGuard())->assert(sql: $sql, platform: ReadOnlyReadScope::platformName(connection: $connection));
 
+		$rows = $this->firstRows(connection: $connection, sql: $sql);
+
+		return ['columns' => self::columnsOf(rows: $rows), 'rows' => $rows];
+	}//end preview()
+
+	/**
+	 * The first rows the guarded query returns, read inside the read-only scope.
+	 *
+	 * @param Connection $connection The source's connection.
+	 * @param string     $sql        The query, already accepted by the guard.
+	 *
+	 * @return array<int, array<string, mixed>> The rows, at most MAX_ROWS.
+	 *
+	 * @throws QueryPreviewException When the database refuses the query.
+	 */
+	private function firstRows(Connection $connection, string $sql): array {
 		$qb = $connection->createQueryBuilder();
 		$qb->select('*')->from('(' . rtrim($sql, "; \t\n\r") . ') ' . self::DERIVED_ALIAS)->setMaxResults(self::MAX_ROWS);
 
 		try {
-			$rows = ($this->scope ?? new ReadOnlyReadScope())->run(
+			return ($this->scope ?? new ReadOnlyReadScope())->run(
 				connection: $connection,
 				read: static fn (): array => $qb->executeQuery()->fetchAllAssociative(),
 				timeoutMs: self::TIMEOUT_MS
@@ -115,9 +132,7 @@ class QueryPreviewService implements QueryPreviewInterface {
 		} catch (DbalException $exception) {
 			throw new QueryPreviewException(errorClass: (new ReflectionClass($exception))->getShortName(), previous: $exception);
 		}
-
-		return ['columns' => self::columnsOf(rows: $rows), 'rows' => $rows];
-	}//end preview()
+	}//end firstRows()
 
 	/**
 	 * The columns of the rows, with the type their values have.

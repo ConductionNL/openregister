@@ -177,6 +177,18 @@ class ShareTargets {
 			return false;
 		}
 
+		return $this->readsAs(share: $share, id: $id);
+	}//end callerReadsObject()
+
+	/**
+	 * Whether the caller's own read finds the object, a refused or failed read counting as no.
+	 *
+	 * @param FederatedShareInterface $share The share naming the register and schema.
+	 * @param string                  $id    The object id.
+	 *
+	 * @return bool True when the object is found.
+	 */
+	private function readsAs(FederatedShareInterface $share, string $id): bool {
 		try {
 			$object = $this->objectService->find(
 				id: $id,
@@ -189,5 +201,5 @@ class ShareTargets {
 		}
 
 		return $object !== null;
-	}//end callerReadsObject()
+	}//end readsAs()
 }//end class

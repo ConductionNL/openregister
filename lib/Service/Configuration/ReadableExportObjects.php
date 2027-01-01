@@ -75,6 +75,19 @@ class ReadableExportObjects {
 			return $serialised;
 		}
 
+		return $this->readableProjection(object: $object, schema: $schema, serialised: $serialised);
+	}//end project()
+
+	/**
+	 * An object's readable and masked properties, with its `@self` block kept as it is.
+	 *
+	 * @param ObjectEntity         $object     The stored object.
+	 * @param Schema|null          $schema     Its schema; without one no property is exported.
+	 * @param array<string, mixed> $serialised The object as `jsonSerialize()` gives it.
+	 *
+	 * @return array<string, mixed>
+	 */
+	private function readableProjection(ObjectEntity $object, ?Schema $schema, array $serialised): array {
 		$self = ($serialised['@self'] ?? []);
 		if ($schema === null) {
 			return ['@self' => $self];
@@ -90,5 +103,5 @@ class ReadableExportObjects {
 		$projected['@self'] = $self;
 
 		return $projected;
-	}//end project()
+	}//end readableProjection()
 }//end class

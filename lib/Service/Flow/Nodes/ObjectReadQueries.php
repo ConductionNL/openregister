@@ -95,7 +95,7 @@ final class ObjectReadQueries {
 	 *
 	 * @return int The offset of the first object to read.
 	 *
-	 * @spec openspec/changes/flow-object-read-pages/specs/flow-engine/spec.md
+	 * @spec openspec/specs/flow-engine/spec.md
 	 */
 	private function pageOffset(array $config, array $json): int {
 		$pass = ($json['iteration']['index'] ?? 0);

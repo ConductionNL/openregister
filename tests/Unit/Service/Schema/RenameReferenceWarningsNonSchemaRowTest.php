@@ -35,6 +35,8 @@ use Psr\Log\LoggerInterface;
  */
 #[CoversClass(RenameReferenceWarnings::class)]
 #[UsesClass(Schema::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Db\Schema\SchemaHydrateInput::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Service\Schema\NameAtPath::class)]
 final class RenameReferenceWarningsNonSchemaRowTest extends TestCase {
 
 	public function testARowThatIsNoSchemaIsSkippedAndTheRestStillWarn(): void {

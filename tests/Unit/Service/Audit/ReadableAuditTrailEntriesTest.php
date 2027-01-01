@@ -22,11 +22,12 @@ use OCA\OpenRegister\Service\Audit\ReadableAuditTrailEntries;
 use OCA\OpenRegister\Service\Audit\ReadableAuditTrailLister;
 use OCA\OpenRegister\Service\Audit\ReadableAuditTrailListerInterface;
 use OCA\OpenRegister\Service\Audit\TrailPageOptions;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 
-/**
- * @covers \OCA\OpenRegister\Service\Audit\ReadableAuditTrailEntries
- */
+#[CoversClass(\OCA\OpenRegister\Service\Audit\ReadableAuditTrailEntries::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Audit\AuditTrailQuery::class)]
 class ReadableAuditTrailEntriesTest extends TestCase
 {
     public function testEveryPageIsWalkedUnderTheSameUserAndFiltersUntilTheCursorEnds(): void

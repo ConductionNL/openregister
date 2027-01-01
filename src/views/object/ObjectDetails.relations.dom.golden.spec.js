@@ -1,4 +1,4 @@
-/**
+/*!
  * Golden record of the Uses and Used by tabs of the object detail view:
  * their list items with icon and subname, and the empty state.
  *
@@ -6,6 +6,7 @@
  * @license EUPL-1.2
  * @copyright 2026 Conduction B.V.
  */
+
 import { mount } from '@vue/test-utils'
 import ObjectDetails from './ObjectDetails.vue'
 import { objectStore } from '../../store/store.js'

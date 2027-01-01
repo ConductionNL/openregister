@@ -87,6 +87,17 @@ class ConnectionRegistryReader {
 			config: ['limit' => $limit, 'sort' => $sort]
 		);
 
+		return $this->asRows(found: $found);
+	}//end rows()
+
+	/**
+	 * The found objects as plain rows, dropping anything that is not an array once serialised.
+	 *
+	 * @param iterable<mixed> $found What the object lookup returned.
+	 *
+	 * @return array<int, array<string, mixed>> The rows.
+	 */
+	private function asRows(iterable $found): array {
 		$rows = [];
 		foreach ($found as $row) {
 			if ($row instanceof JsonSerializable) {
@@ -99,7 +110,7 @@ class ConnectionRegistryReader {
 		}
 
 		return $rows;
-	}//end rows()
+	}//end asRows()
 
 	/**
 	 * The connection registry's register.

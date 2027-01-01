@@ -75,9 +75,7 @@ class ODataReadablePairs {
 			throw ODataRefusal::notFound();
 		}
 
-		if (in_array($schema->getId(), array_map('intval', $register->getSchemas()), true) === false
-			|| $this->reads->mayRead(schema: $schema) === false
-		) {
+		if ($this->readable(register: $register, schema: $schema) === false) {
 			throw ODataRefusal::notFound();
 		}
 
@@ -85,6 +83,19 @@ class ODataReadablePairs {
 
 		return [$register, $schema];
 	}//end readablePair()
+
+	/**
+	 * Whether the schema belongs to the register and the caller may read it.
+	 *
+	 * @param Register $register The register.
+	 * @param Schema   $schema   The schema.
+	 *
+	 * @return bool
+	 */
+	private function readable(Register $register, Schema $schema): bool {
+		return in_array($schema->getId(), array_map('intval', $register->getSchemas()), true) === true
+			&& $this->reads->mayRead(schema: $schema) === true;
+	}//end readable()
 
 	/**
 	 * Every register/schema pair the caller may read and needs no refused purpose for.
@@ -102,24 +113,41 @@ class ODataReadablePairs {
 		$this->schemas->preloadFiltered(ids: self::schemaIdsOf(registers: $registers));
 		foreach ($registers as $register) {
 			foreach (($register->getSchemas() ?? []) as $schemaId) {
-				try {
-					$schema = $this->schemas->find((int)$schemaId);
-				} catch (Throwable $e) {
-					continue;
+				$schema = $this->readableSchema(register: $register, schemaId: $schemaId);
+				if ($schema !== null) {
+					$pairs[] = [$register, $schema];
 				}
-
-				if ($this->reads->mayRead(schema: $schema) === false
-					|| $this->reads->allowsPurpose(register: $register, schema: $schema) === false
-				) {
-					continue;
-				}
-
-				$pairs[] = [$register, $schema];
 			}
 		}
 
 		return $pairs;
 	}//end readablePairs()
+
+	/**
+	 * A schema of the register that the caller may read and needs no refused purpose for.
+	 *
+	 * @param Register $register The register that names the schema.
+	 * @param mixed    $schemaId The schema id as the register stores it.
+	 *
+	 * @return Schema|null The schema, or null when it is unknown, not readable or its purpose is refused.
+	 *
+	 * @spec openspec/specs/rapportage-bi-export/spec.md#requirement-the-system-must-provide-an-odata-v4-endpoint-for-external-bi-tool-integration
+	 */
+	private function readableSchema(Register $register, mixed $schemaId): ?Schema {
+		try {
+			$schema = $this->schemas->find((int)$schemaId);
+		} catch (Throwable $e) {
+			return null;
+		}
+
+		if ($this->reads->mayRead(schema: $schema) === false
+			|| $this->reads->allowsPurpose(register: $register, schema: $schema) === false
+		) {
+			return null;
+		}
+
+		return $schema;
+	}//end readableSchema()
 
 	/**
 	 * The schema ids the registers name, each once.

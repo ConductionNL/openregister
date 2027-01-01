@@ -88,7 +88,7 @@ use OCA\OpenRegister\Service\Notification\ReferencedAddressNotifierInterface;
  * (recipient resolve, locale, history record, idempotency) requires its own method per the
  * single-responsibility principle.
  *
- * @spec openspec/changes/openregister-system-notifications/tasks.md#task-2
+ * @spec openspec/specs/notificatie-engine/spec.md
  */
 class AnnotationNotificationDispatcher implements NotificationRuleDispatcherInterface {
 
@@ -362,7 +362,7 @@ class AnnotationNotificationDispatcher implements NotificationRuleDispatcherInte
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/openregister-system-notifications/tasks.md#task-2
+	 * @spec openspec/specs/notificatie-engine/spec.md
 	 */
 	#[\Override]
 	public function dispatchWithSchema(ObjectEntity $object, string $trigger, array $context, Schema $schema): void {
@@ -381,7 +381,7 @@ class AnnotationNotificationDispatcher implements NotificationRuleDispatcherInte
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/openregister-system-notifications/tasks.md#task-2
+	 * @spec openspec/specs/notificatie-engine/spec.md
 	 */
 	private function fireRules(NotificationEvent $event, Schema $schema): void {
 		$notifications = $this->getAnnotation(schema: $schema);
@@ -547,7 +547,7 @@ class AnnotationNotificationDispatcher implements NotificationRuleDispatcherInte
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/openregister-system-notifications/tasks.md#task-2
+	 * @spec openspec/specs/notificatie-engine/spec.md
 	 * @spec openspec/specs/notificatie-engine/spec.md#requirement-the-record-reaches-a-person-not-only-a-log-req-rrn-03
 	 * @spec openspec/specs/notificatie-engine/spec.md#requirement-one-rule-reaches-a-person-and-an-integration-recorded-once-req-nrg-004
 	 */
@@ -694,7 +694,7 @@ class AnnotationNotificationDispatcher implements NotificationRuleDispatcherInte
 	 *
 	 * @return array<string, string> Property name to its `type`, when it declares one as a string.
 	 *
-	 * @spec openspec/changes/archive/2026-12-09-notification-created-filter-type-aware-comparison/tasks.md#task-2.1
+	 * @spec openspec/specs/notificatie-engine/spec.md
 	 */
 	private static function propertyTypes(Schema $schema): array {
 		return (new FilterValueComparison())->declaredTypes(properties: (array)$schema->getProperties());
@@ -1029,9 +1029,6 @@ class AnnotationNotificationDispatcher implements NotificationRuleDispatcherInte
 	 * @param RecipientDelivery $delivery The recipient; receives the channels kept.
 	 *
 	 * @return bool False when the recipient switched the rule off.
-	 *
-	 * @SuppressWarnings(PHPMD.StaticAccess) NotificationPreferenceService is a stateless helper over its arguments; there is nothing to
-	 * inject.
 	 */
 	private function applyPreference(RuleFiring $firing, RecipientDelivery $delivery): bool {
 		// SMS costs money and reaches a phone, so it is opt-in: a recipient with no stored choice does not get it.
@@ -1042,18 +1039,35 @@ class AnnotationNotificationDispatcher implements NotificationRuleDispatcherInte
 		}
 
 		if ($pref['channels'] !== null) {
-			$delivery->channels = array_values(
-				array_intersect(NotificationPreferenceService::availableChannelsOf(spec: $firing->spec), $pref['channels'])
-			);
-			// The resolved channels start from the rule's own, which name `sms`; only a stored choice keeps it.
-			if (($pref['source'] ?? 'schema-default') === 'schema-default') {
-				$delivery->channels = array_values(array_diff($delivery->channels, ['sms']));
-			}
+			$delivery->channels = self::preferredChannels(firing: $firing, pref: $pref);
 		}
 
 		return true;
 
 	}//end applyPreference()
+
+	/**
+	 * The rule's channels the recipient's resolved preference keeps.
+	 *
+	 * @param RuleFiring                                                                $firing The rule and the event.
+	 * @param array{enabled: bool, channels: array<int, string>|null, source?: string} $pref   The resolved preference, with channels.
+	 *
+	 * @return array<int, string> The channels kept, in the rule's order.
+	 *
+	 * @SuppressWarnings(PHPMD.StaticAccess) NotificationPreferenceService is a stateless helper over its arguments; there is nothing to
+	 * inject.
+	 */
+	private static function preferredChannels(RuleFiring $firing, array $pref): array {
+		$channels = array_values(
+			array_intersect(NotificationPreferenceService::availableChannelsOf(spec: $firing->spec), (array)$pref['channels'])
+		);
+		// The resolved channels start from the rule's own, which name `sms`; only a stored choice keeps it.
+		if (($pref['source'] ?? 'schema-default') === 'schema-default') {
+			return array_values(array_diff($channels, ['sms']));
+		}
+
+		return $channels;
+	}//end preferredChannels()
 
 	/**
 	 * The recipient's stored preference for the rule, over the schema's default.
@@ -1091,19 +1105,10 @@ class AnnotationNotificationDispatcher implements NotificationRuleDispatcherInte
 	 * @SuppressWarnings(PHPMD.StaticAccess) DeliveryOrigin is a stateless helper over its arguments; there is nothing to inject.
 	 */
 	private function emitToRecipient(RuleFiring $firing, RecipientDelivery $delivery): void {
-		$subject = (string)$delivery->subject;
-		$origin  = DeliveryOrigin::ofFiring(firing: $firing);
+		$origin = DeliveryOrigin::ofFiring(firing: $firing);
 		foreach (self::keptPersonalChannels(delivery: $delivery) as $channel) {
-			$record = self::personalRecord(delivery: $delivery, channel: $channel);
-			// The shared channel units, the same classes the flow messaging
-			// service invokes; the declarative path stays best-effort, so
-			// their outcomes are not escalated here.
-			$outcome = match ($channel) {
-				'nc-notification' => $this->ncSender()->notify(notice: $this->inAppNotice(firing: $firing, delivery: $delivery)),
-				'email' => $this->emailSender()->send(uid: $delivery->uid, subject: $subject, body: $subject),
-				'activity' => $this->emitActivity(origin: $origin, record: $record),
-				'sms' => $this->emitSms(firing: $firing, text: $subject),
-			};
+			$record  = self::personalRecord(delivery: $delivery, channel: $channel);
+			$outcome = $this->sendOn(firing: $firing, delivery: $delivery, origin: $origin, record: $record);
 
 			$firing->tally->delivery(channel: $channel, delivered: $outcome === NcNotificationSender::OUTCOME_DISPATCHED);
 			if ($channel === 'sms' && $outcome !== NcNotificationSender::OUTCOME_DISPATCHED) {
@@ -1114,6 +1119,29 @@ class AnnotationNotificationDispatcher implements NotificationRuleDispatcherInte
 		}//end foreach
 
 	}//end emitToRecipient()
+
+	/**
+	 * Send one personal channel's message to the recipient and return the channel unit's outcome.
+	 *
+	 * These are the shared channel units, the same classes the flow messaging service invokes;
+	 * the declarative path stays best-effort, so their outcomes are not escalated here.
+	 *
+	 * @param RuleFiring        $firing   The rule and the event.
+	 * @param RecipientDelivery $delivery The recipient.
+	 * @param DeliveryOrigin    $origin   The rule, object and event the delivery is recorded under.
+	 * @param DeliveryRecord    $record   The recipient and the channel to send on.
+	 *
+	 * @return string The outcome the channel unit reports.
+	 */
+	private function sendOn(RuleFiring $firing, RecipientDelivery $delivery, DeliveryOrigin $origin, DeliveryRecord $record): string {
+		$subject = (string)$delivery->subject;
+		return match ($record->channel) {
+			'nc-notification' => $this->ncSender()->notify(notice: $this->inAppNotice(firing: $firing, delivery: $delivery)),
+			'email' => $this->emailSender()->send(uid: $delivery->uid, subject: $subject, body: $subject),
+			'activity' => $this->emitActivity(origin: $origin, record: $record),
+			'sms' => $this->emitSms(firing: $firing, text: $subject),
+		};
+	}//end sendOn()
 
 	/**
 	 * Send the rule's SMS to the number the object holds in the rule's `phoneField`.

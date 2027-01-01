@@ -42,6 +42,8 @@ use OCP\ISession;
 use OCP\IUser;
 use OCP\IUserManager;
 use OCP\IUserSession;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
@@ -52,16 +54,16 @@ use RuntimeException;
 
 /**
  * Branches of the organisation service methods being split into named steps.
- *
- * @covers \OCA\OpenRegister\Service\OrganisationService
- * @uses \OCA\OpenRegister\Db\Application
- * @uses \OCA\OpenRegister\Db\Configuration
- * @uses \OCA\OpenRegister\Db\Organisation
- * @uses \OCA\OpenRegister\Service\OrganisationContext
- * @uses \OCA\OpenRegister\Service\Organisation\NewOrganisation
- * @uses \OCA\OpenRegister\Service\Organisation\OrganisationPlatformServices
- * @uses \OCA\OpenRegister\Service\Organisation\OrganisationUserServices
  */
+#[CoversClass(\OCA\OpenRegister\Service\OrganisationService::class)]
+#[UsesClass(\OCA\OpenRegister\Db\Application::class)]
+#[UsesClass(\OCA\OpenRegister\Db\Configuration::class)]
+#[UsesClass(\OCA\OpenRegister\Db\Organisation::class)]
+#[UsesClass(\OCA\OpenRegister\Service\OrganisationContext::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Organisation\NewOrganisation::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Organisation\OrganisationPlatformServices::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Organisation\OrganisationUserServices::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Db\Organisation\OrganisationJson::class)]
 class OrganisationServiceCharacterisationTest extends TestCase {
 
 	private OrganisationMapper&MockObject $mapper;

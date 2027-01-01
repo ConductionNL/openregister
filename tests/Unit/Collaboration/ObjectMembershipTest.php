@@ -193,7 +193,7 @@ class ObjectMembershipTest extends TestCase {
 			['collection' => ['id' => 12, 'name' => 'Dossier Kerkstraat']]
 		);
 
-		$this->assertSame(ObjectMembership::CHANGED, $this->membership()->add(object: $this->object(), collectionId: 12, actor: $this->actor));
+		$this->assertSame(ObjectMembership::CHANGED, $this->membership()->add(object: $this->object(), request: ['collectionId' => 12, 'actor' => $this->actor]));
 	}
 
 	/**
@@ -215,7 +215,7 @@ class ObjectMembershipTest extends TestCase {
 			['collection' => ['id' => 12, 'name' => 'Dossier Kerkstraat']]
 		);
 
-		$this->assertSame(ObjectMembership::CHANGED, $this->membership()->remove(object: $this->object(), collectionId: 12, actor: $this->actor));
+		$this->assertSame(ObjectMembership::CHANGED, $this->membership()->remove(object: $this->object(), request: ['collectionId' => 12, 'actor' => $this->actor]));
 	}
 
 	/**
@@ -231,8 +231,8 @@ class ObjectMembershipTest extends TestCase {
 		$this->manager->expects($this->never())->method('createResource');
 		$this->audit->expects($this->never())->method('record');
 
-		$this->assertSame(ObjectMembership::FORBIDDEN, $this->membership()->remove(object: $this->object(), collectionId: 12, actor: $this->actor));
-		$this->assertSame(ObjectMembership::FORBIDDEN, $this->membership()->add(object: $this->object(), collectionId: 12, actor: $this->actor));
+		$this->assertSame(ObjectMembership::FORBIDDEN, $this->membership()->remove(object: $this->object(), request: ['collectionId' => 12, 'actor' => $this->actor]));
+		$this->assertSame(ObjectMembership::FORBIDDEN, $this->membership()->add(object: $this->object(), request: ['collectionId' => 12, 'actor' => $this->actor]));
 	}
 
 	/**
@@ -246,7 +246,7 @@ class ObjectMembershipTest extends TestCase {
 		$this->manager->expects($this->never())->method('getCollectionForUser');
 		$this->audit->expects($this->never())->method('record');
 
-		$this->assertSame(ObjectMembership::FORBIDDEN, $this->membership()->add(object: $this->object(), collectionId: 12, actor: $this->actor));
+		$this->assertSame(ObjectMembership::FORBIDDEN, $this->membership()->add(object: $this->object(), request: ['collectionId' => 12, 'actor' => $this->actor]));
 	}
 
 	/**
@@ -260,7 +260,7 @@ class ObjectMembershipTest extends TestCase {
 		$this->manager->expects($this->never())->method('getCollectionForUser');
 		$this->audit->expects($this->never())->method('record');
 
-		$this->assertSame(ObjectMembership::NOT_JOINABLE, $this->membership()->add(object: $this->object(), collectionId: 12, actor: $this->actor));
+		$this->assertSame(ObjectMembership::NOT_JOINABLE, $this->membership()->add(object: $this->object(), request: ['collectionId' => 12, 'actor' => $this->actor]));
 	}
 
 	/**
@@ -274,7 +274,7 @@ class ObjectMembershipTest extends TestCase {
 		$this->manager->expects($this->never())->method('createResource');
 		$this->audit->expects($this->never())->method('record');
 
-		$this->assertSame(ObjectMembership::NO_COLLECTION, $this->membership()->add(object: $this->object(), collectionId: 99, actor: $this->actor));
+		$this->assertSame(ObjectMembership::NO_COLLECTION, $this->membership()->add(object: $this->object(), request: ['collectionId' => 99, 'actor' => $this->actor]));
 	}
 
 	/**
@@ -290,8 +290,8 @@ class ObjectMembershipTest extends TestCase {
 		$this->manager->expects($this->never())->method('createResource');
 		$this->audit->expects($this->never())->method('record');
 
-		$this->assertSame(ObjectMembership::UNCHANGED, $this->membership()->add(object: $this->object(), collectionId: 12, actor: $this->actor));
-		$this->assertSame(ObjectMembership::UNCHANGED, $this->membership()->remove(object: $this->object(), collectionId: 12, actor: $this->actor));
+		$this->assertSame(ObjectMembership::UNCHANGED, $this->membership()->add(object: $this->object(), request: ['collectionId' => 12, 'actor' => $this->actor]));
+		$this->assertSame(ObjectMembership::UNCHANGED, $this->membership()->remove(object: $this->object(), request: ['collectionId' => 12, 'actor' => $this->actor]));
 	}
 
 	/**
@@ -307,6 +307,6 @@ class ObjectMembershipTest extends TestCase {
 		$this->manager->method('createResource')->willReturn($this->createMock(IResource::class));
 		$this->audit->expects($this->never())->method('record');
 
-		$this->assertSame(ObjectMembership::UNCHANGED, $this->membership()->add(object: $this->object(), collectionId: 12, actor: $this->actor));
+		$this->assertSame(ObjectMembership::UNCHANGED, $this->membership()->add(object: $this->object(), request: ['collectionId' => 12, 'actor' => $this->actor]));
 	}
 }

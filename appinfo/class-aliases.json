@@ -1906,6 +1906,26 @@
 			"eager": false,
 			"service": true
 		},
+		"OCA\\OpenRegister\\Service\\Credential\\BrokerCaller": {
+			"class": "OCA\\OpenRegister\\Kernel\\Contracts\\Integrations\\BrokerCaller",
+			"eager": false,
+			"service": true
+		},
+		"OCA\\OpenRegister\\Service\\Credential\\BrokerOutboundCall": {
+			"class": "OCA\\OpenRegister\\Kernel\\Contracts\\Integrations\\BrokerOutboundCall",
+			"eager": false,
+			"service": true
+		},
+		"OCA\\OpenRegister\\Service\\Handoff\\HandoffRequest": {
+			"class": "OCA\\OpenRegister\\Kernel\\Contracts\\Integrations\\HandoffRequest",
+			"eager": false,
+			"service": true
+		},
+		"OCA\\OpenRegister\\Service\\Handoff\\HandoffSourceRef": {
+			"class": "OCA\\OpenRegister\\Kernel\\Contracts\\Integrations\\HandoffSourceRef",
+			"eager": false,
+			"service": true
+		},
 		"OCA\\OpenRegister\\Service\\Credential\\CredentialMint": {
 			"class": "OCA\\OpenRegister\\Kernel\\Contracts\\Value\\CredentialMint",
 			"eager": true,
@@ -1918,6 +1938,16 @@
 		},
 		"OCA\\OpenRegister\\Service\\Schemas\\SemanticRoleHandlerInterface": {
 			"class": "OCA\\OpenRegister\\Kernel\\Contracts\\Core\\SemanticRoleHandlerInterface",
+			"eager": false,
+			"service": true
+		},
+		"OCA\\OpenRegister\\Service\\Integration\\Providers\\MessageDispatcherInterface": {
+			"class": "OCA\\OpenRegister\\Kernel\\Contracts\\Notifications\\MessageDispatcherInterface",
+			"eager": false,
+			"service": true
+		},
+		"OCA\\OpenRegister\\Service\\Integration\\Providers\\OutboundMessage": {
+			"class": "OCA\\OpenRegister\\Kernel\\Contracts\\Notifications\\OutboundMessage",
 			"eager": false,
 			"service": true
 		}

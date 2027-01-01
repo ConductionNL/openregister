@@ -94,4 +94,36 @@ class GrantShareTest extends TestCase {
 		$this->assertSame(100.0, $this->share()->ofRegister(register: $full));
 		$this->assertSame(0.0, $this->share()->ofRegister(register: $empty));
 	}//end testARegisterGrantReachesTheWholeRegister()
+
+	/**
+	 * A register that can no longer be read adds nothing, and the registers that can be read still count.
+	 *
+	 * @return void
+	 */
+	public function testAnUnreadableRegisterAddsNothing(): void {
+		$readable = new Register();
+		$readable->setId(1);
+
+		$registers = $this->createMock(RegisterMapperInterface::class);
+		$registers->method('getAllRegisterIdsWithSchema')->willReturn([9, 1]);
+		$registers->method('find')->willReturnCallback(
+			static function (int|string $id) use ($readable): Register {
+				if ((int) $id === 9) {
+					throw new \RuntimeException('gone');
+				}
+
+				return $readable;
+			}
+		);
+		$registers->method('getSchemasOfRegister')->willReturn([$this->schema(7), $this->schema(8)]);
+
+		$objects = $this->createMock(MagicTableRowReaderInterface::class);
+		$objects->method('countObjectsInRegisterSchemaTable')->willReturnCallback(
+			static fn (array $query, Register $register, Schema $schema): int => ($schema->getId() === 7) ? 25 : 75
+		);
+
+		$share = new GrantShare(registers: $registers, objects: $objects);
+
+		$this->assertEqualsWithDelta(25.0, $share->ofSchema(schema: $this->schema(7)), 0.001);
+	}//end testAnUnreadableRegisterAddsNothing()
 }//end class

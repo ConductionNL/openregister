@@ -480,7 +480,7 @@ class ChangeGateListener implements IEventListener {
 	 *
 	 * @return array<string, mixed>|false|null The template, false when uncompilable, null without a sequence store.
 	 *
-	 * @spec openspec/changes/records-change-held-for-approval/tasks.md#3.1
+	 * @spec openspec/specs/approval-workflow/spec.md
 	 */
 	private function chainTemplate(ObjectEntity $object, string $chainKey): array|false|null {
 		if ($this->sequences === null) {

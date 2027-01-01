@@ -118,7 +118,7 @@ class ActivityFilterService implements ActivityFilterServiceInterface {
 	 *
 	 * @return array{results: array<int,array<string,mixed>>, total: int, nextCursor: ?int}
 	 *
-	 * @spec openspec/changes/timeline-entry-visibility/specs/integration-activity/spec.md
+	 * @spec openspec/specs/integration-activity/spec.md
 	 */
 	#[\Override]
 	public function getActivityEntries(ActivityFilter $filter, ActivityEntriesOptions $options): array {
@@ -353,16 +353,27 @@ class ActivityFilterService implements ActivityFilterServiceInterface {
 			$qb->select($qb->func()->count('*', 'cnt'))->from('activity');
 			$this->applyFilters(qb: $qb, filter: $filter);
 
-			$result = $qb->executeQuery();
-			$row = $result->fetch();
-			$result->closeCursor();
-
-			return (int)($row['cnt'] ?? 0);
+			return self::countOf(qb: $qb);
 		} catch (Throwable $e) {
 			$this->logFailure(context: 'countRows', e: $e);
 			return 0;
 		}//end try
 	}//end countRows()
+
+	/**
+	 * Run a count query built with the `cnt` alias and read the count.
+	 *
+	 * @param IQueryBuilder $qb The count query.
+	 *
+	 * @return int
+	 */
+	private static function countOf(IQueryBuilder $qb): int {
+		$result = $qb->executeQuery();
+		$row = $result->fetch();
+		$result->closeCursor();
+
+		return (int)($row['cnt'] ?? 0);
+	}//end countOf()
 
 	/**
 	 * Fetch distinct non-empty values of a column across the marker set.
@@ -380,7 +391,6 @@ class ActivityFilterService implements ActivityFilterServiceInterface {
 		try {
 			$result = $this->distinctQuery(objectUuid: $objectUuid, column: $column)->executeQuery();
 			$values = self::nonEmptyValues(result: $result, column: $column);
-
 			$result->closeCursor();
 			return array_values(array_unique($values));
 		} catch (Throwable $e) {
@@ -436,6 +446,9 @@ class ActivityFilterService implements ActivityFilterServiceInterface {
 	 * bespoke CnActivityTab reads type / timestamp / actor at the row
 	 * root without hand-walking `data.*`.
 	 *
+	 * An NC Activity row records what a handler did, so its visibility is always
+	 * internal; only a note ever carries the public flag.
+	 *
 	 * @param array<string,mixed> $row Raw upstream row.
 	 *
 	 * @return array<string,mixed>
@@ -451,8 +464,6 @@ class ActivityFilterService implements ActivityFilterServiceInterface {
 			'timestamp' => (int)($row['timestamp'] ?? 0),
 			...self::actorFields(row: $row),
 			'url' => '/index.php/apps/activity/' . $activityId,
-			// An NC Activity row records what a handler did, so it is always
-			// internal; only a note ever carries the public flag.
 			'visibility' => ObjectTimelineInterface::INTERNAL,
 			'data' => $row,
 		];

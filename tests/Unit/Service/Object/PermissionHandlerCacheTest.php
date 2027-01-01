@@ -41,9 +41,6 @@ use PHPUnit\Framework\TestCase;
 use Psr\Container\ContainerInterface;
 use Psr\Log\LoggerInterface;
 
-/**
- * @coversDefaultClass \OCA\OpenRegister\Service\Object\PermissionHandler
- */
 class PermissionHandlerCacheTest extends TestCase {
 
 	private PermissionHandler $handler;

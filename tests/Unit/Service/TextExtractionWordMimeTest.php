@@ -18,13 +18,13 @@ declare(strict_types=1);
 namespace OCA\OpenRegister\Tests\Unit\Service;
 
 use OCA\OpenRegister\Files\Service\TextExtractionService;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 
 /**
  * DOCX, DOC and ODT are Word documents; other office and text types are not.
- *
- * @covers \OCA\OpenRegister\Files\Service\TextExtractionService
  */
+#[CoversClass(\OCA\OpenRegister\Files\Service\TextExtractionService::class)]
 class TextExtractionWordMimeTest extends TestCase {
 
 	/**

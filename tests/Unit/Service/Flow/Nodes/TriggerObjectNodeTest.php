@@ -27,14 +27,14 @@ use OCA\OpenRegister\Listener\FlowTriggerListener;
 use OCA\OpenRegister\Service\Flow\Nodes\TriggerObjectNode;
 use OCP\IL10N;
 use OCP\IURLGenerator;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use ReflectionClass;
 
-/**
- * @covers \OCA\OpenRegister\Service\Flow\Nodes\TriggerObjectNode
- * @uses \OCA\OpenRegister\Service\Flow\Nodes\TriggerNodeBase
- * @uses \OCA\OpenRegister\Service\Rules\RuleScope
- */
+#[CoversClass(\OCA\OpenRegister\Service\Flow\Nodes\TriggerObjectNode::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Flow\Nodes\TriggerNodeBase::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Rules\RuleScope::class)]
 final class TriggerObjectNodeTest extends TestCase {
 
 	private TriggerObjectNode $node;

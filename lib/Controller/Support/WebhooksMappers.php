@@ -24,7 +24,7 @@ namespace OCA\OpenRegister\Controller\Support;
 
 use OCA\OpenRegister\Db\WebhookLogMapperInterface;
 use OCA\OpenRegister\Db\WebhookMapperInterface;
-use OCA\OpenRegister\Service\WebhookService;
+use OCA\OpenRegister\Service\WebhookServiceInterface;
 use Psr\Log\LoggerInterface;
 
 /**
@@ -38,7 +38,7 @@ final class WebhooksMappers {
 	 *
 	 * @param WebhookMapperInterface $webhookMapper    Webhook mapper
 	 * @param WebhookLogMapperInterface       $webhookLogMapper Webhook log mapper
-	 * @param WebhookService         $webhookService   Webhook service
+	 * @param WebhookServiceInterface         $webhookService   Webhook service
 	 * @param LoggerInterface        $logger           Logger
 	 *
 	 * @spec openspec/specs/webhook-payload-mapping/spec.md
@@ -46,7 +46,7 @@ final class WebhooksMappers {
 	public function __construct(
 		public readonly WebhookMapperInterface $webhookMapper,
 		public readonly WebhookLogMapperInterface $webhookLogMapper,
-		public readonly WebhookService $webhookService,
+		public readonly WebhookServiceInterface $webhookService,
 		public readonly LoggerInterface $logger,
 	) {
 	}//end __construct()

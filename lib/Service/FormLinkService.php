@@ -575,6 +575,20 @@ class FormLinkService implements FormLinkServiceInterface {
 			return;
 		}
 
+		if ($this->ownedFormRow(formId: $formId, uid: $uid) === false) {
+			throw new Exception('Form not found', 404);
+		}
+	}//end requireOwnedForm()
+
+	/**
+	 * The id row of an NC Forms form with that id owned by the user, or false when there is none.
+	 *
+	 * @param integer $formId The NC Forms form id.
+	 * @param string  $uid    The owner to match.
+	 *
+	 * @return array|false The row, or false.
+	 */
+	private function ownedFormRow(int $formId, string $uid): array|false {
 		$qb = $this->db->getQueryBuilder();
 		$qb->select('id')
 			->from('forms_v2_forms')
@@ -584,10 +598,8 @@ class FormLinkService implements FormLinkServiceInterface {
 		$result = $qb->executeQuery();
 		$row    = $result->fetch();
 		$result->closeCursor();
-		if ($row === false) {
-			throw new Exception('Form not found', 404);
-		}
-	}//end requireOwnedForm()
+		return $row;
+	}//end ownedFormRow()
 
 	/**
 	 * The NC Forms row of a form, or false when there is none.

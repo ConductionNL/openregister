@@ -1,4 +1,4 @@
-/**
+/*!
  * The Translation section shows the stored choice and the providers Nextcloud
  * reports, and never sends the confirmation unless Task Processing is chosen.
  *
@@ -6,6 +6,7 @@
  * @license EUPL-1.2
  * @copyright 2026 Conduction B.V.
  */
+
 import axios from '@nextcloud/axios'
 import { showError, showSuccess } from '@nextcloud/dialogs'
 import TranslationConfiguration from './TranslationConfiguration.vue'

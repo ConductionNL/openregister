@@ -27,10 +27,10 @@ declare(strict_types=1);
 
 namespace OCA\OpenRegister\Service\Chat;
 
+use Closure;
 use OCA\OpenRegister\Db\Feedback;
 use OCA\OpenRegister\Db\FeedbackMapperInterface;
 use OCA\OpenRegister\Kernel\Contracts\ConversationInterface;
-use OCA\OpenRegister\Notifications\Db\MessageMapperInterface;
 use OCP\AppFramework\Db\DoesNotExistException;
 use OCP\AppFramework\Db\Entity;
 use Psr\Log\LoggerInterface;
@@ -45,15 +45,19 @@ class ChatFeedbackWriter {
 	/**
 	 * Constructor.
 	 *
-	 * @param FeedbackMapperInterface $feedbackMapper Feedback persistence.
-	 * @param MessageMapperInterface  $messageMapper  Message persistence.
-	 * @param LoggerInterface         $logger         Logger.
+	 * The conversation lookup is a closure rather than the message mapper, so this Platform class does not
+	 * depend on the Integrations message storage (ComponentDependencyRulesTest, story 21505).
+	 *
+	 * @param FeedbackMapperInterface $feedbackMapper      Feedback persistence.
+	 * @param Closure(int): ?int      $messageConversation The conversation id of a message, null when it has none;
+	 *                                                     throws DoesNotExistException for an unknown one.
+	 * @param LoggerInterface         $logger              Logger.
 	 *
 	 * @spec openspec/specs/chat-ai/spec.md
 	 */
 	public function __construct(
 		private readonly FeedbackMapperInterface $feedbackMapper,
-		private readonly MessageMapperInterface $messageMapper,
+		private readonly Closure $messageConversation,
 		private readonly LoggerInterface $logger,
 	) {
 	}//end __construct()
@@ -70,7 +74,7 @@ class ChatFeedbackWriter {
 	 */
 	public function messageInConversation(Entity&ConversationInterface $conversation, int $messageId): bool {
 		try {
-			return $this->messageMapper->find($messageId)->getConversationId() === $conversation->getId();
+			return ($this->messageConversation)($messageId) === $conversation->getId();
 		} catch (DoesNotExistException) {
 			return false;
 		}

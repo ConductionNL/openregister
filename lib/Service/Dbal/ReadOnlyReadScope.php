@@ -99,30 +99,76 @@ class ReadOnlyReadScope {
 		$platform = $connection->getDatabasePlatform();
 		$session = $this->sessionTimeout(platform: $platform, timeoutMs: $timeoutMs);
 
-		if ($session !== null) {
-			$connection->executeStatement($session['set']);
-		}
+		$this->executeWhenGiven(connection: $connection, statement: $session['set'] ?? null);
 
+		try {
+			return $this->inReadOnlyTransaction(connection: $connection, platform: $platform, read: $read, timeoutMs: $timeoutMs);
+		} finally {
+			$this->executeWhenGiven(connection: $connection, statement: $session['reset'] ?? null);
+		}
+	}//end run()
+
+	/**
+	 * Run a session statement, when there is one.
+	 *
+	 * @param Connection  $connection The connection.
+	 * @param string|null $statement  The statement, or null when the platform needs none.
+	 *
+	 * @return void
+	 */
+	private function executeWhenGiven(Connection $connection, ?string $statement): void {
+		if ($statement !== null) {
+			$connection->executeStatement($statement);
+		}
+	}//end executeWhenGiven()
+
+	/**
+	 * Open a read-only transaction with a timeout, run the read in it, and roll it back.
+	 *
+	 * The transaction counts as opened once its first statement ran, so a failure part way through still rolls back.
+	 *
+	 * @param Connection $connection The connection the read uses.
+	 * @param object     $platform   The DBAL platform.
+	 * @param callable   $read       The read; called with no arguments, its result is returned.
+	 * @param integer    $timeoutMs  The statement timeout in milliseconds.
+	 *
+	 * @return mixed What the read returned.
+	 *
+	 * @throws Throwable What the read, or opening the transaction, threw; the transaction is rolled back first.
+	 */
+	private function inReadOnlyTransaction(Connection $connection, object $platform, callable $read, int $timeoutMs): mixed {
 		$opened = false;
 		try {
-			foreach ($this->openStatements(platform: $platform, timeoutMs: $timeoutMs) as $statement) {
-				$connection->executeStatement($statement);
-				$opened = true;
-			}
-
-			if ($opened === false) {
-				$connection->beginTransaction();
-				$opened = true;
-			}
-
+			$this->open(connection: $connection, platform: $platform, timeoutMs: $timeoutMs, opened: $opened);
 			return $read();
 		} finally {
 			$this->close(connection: $connection, opened: $opened);
-			if ($session !== null) {
-				$connection->executeStatement($session['reset']);
-			}
-		}//end try
-	}//end run()
+		}
+	}//end inReadOnlyTransaction()
+
+	/**
+	 * Open the read-only transaction with a timeout.
+	 *
+	 * Sets $opened as soon as the first statement ran, so a failure part way through still rolls back.
+	 *
+	 * @param Connection $connection The connection the read uses.
+	 * @param object     $platform   The DBAL platform.
+	 * @param integer    $timeoutMs  The statement timeout in milliseconds.
+	 * @param boolean    $opened     Set to true once the transaction counts as opened.
+	 *
+	 * @return void
+	 */
+	private function open(Connection $connection, object $platform, int $timeoutMs, bool &$opened): void {
+		foreach ($this->openStatements(platform: $platform, timeoutMs: $timeoutMs) as $statement) {
+			$connection->executeStatement($statement);
+			$opened = true;
+		}
+
+		if ($opened === false) {
+			$connection->beginTransaction();
+			$opened = true;
+		}
+	}//end open()
 
 	/**
 	 * The statements that open a read-only transaction with a timeout.
@@ -155,22 +201,33 @@ class ReadOnlyReadScope {
 	 * @return array{set: string, reset: string}|null The statements, or null on other platforms.
 	 */
 	private function sessionTimeout(object $platform, int $timeoutMs): ?array {
-		if ($platform instanceof MariaDBPlatform) {
-			return [
-				'set' => 'SET SESSION max_statement_time = ' . sprintf('%.3F', $timeoutMs / 1000),
-				'reset' => 'SET SESSION max_statement_time = 0',
-			];
-		}
-
-		if ($platform instanceof AbstractMySQLPlatform) {
-			return [
-				'set' => 'SET SESSION max_execution_time = ' . $timeoutMs,
-				'reset' => 'SET SESSION max_execution_time = 0',
-			];
-		}
-
-		return null;
+		return match (true) {
+			$platform instanceof MariaDBPlatform => $this->sessionStatements(
+				variable: 'max_statement_time',
+				value: sprintf('%.3F', $timeoutMs / 1000)
+			),
+			$platform instanceof AbstractMySQLPlatform => $this->sessionStatements(
+				variable: 'max_execution_time',
+				value: (string) $timeoutMs
+			),
+			default => null,
+		};
 	}//end sessionTimeout()
+
+	/**
+	 * The statements that set a session variable to a value and back to 0.
+	 *
+	 * @param string $variable The session variable.
+	 * @param string $value    The value to set.
+	 *
+	 * @return array{set: string, reset: string} The statements.
+	 */
+	private function sessionStatements(string $variable, string $value): array {
+		return [
+			'set' => 'SET SESSION ' . $variable . ' = ' . $value,
+			'reset' => 'SET SESSION ' . $variable . ' = 0',
+		];
+	}//end sessionStatements()
 
 	/**
 	 * Roll the read's transaction back.

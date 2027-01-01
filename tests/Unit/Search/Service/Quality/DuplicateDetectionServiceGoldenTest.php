@@ -68,6 +68,9 @@ use OCA\OpenRegister\Search\Service\Quality\DedupRun;
 #[UsesClass(\OCA\OpenRegister\Search\Service\Quality\ObjectTextSimilarity::class)]
 #[UsesClass(\OCA\OpenRegister\Search\Service\Quality\DedupRunSources::class)]
 #[UsesClass(\OCA\OpenRegister\Search\Service\Quality\DedupTextSources::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\AppInfo\ClassAliasMap::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Db\Schema\SchemaHydrateInput::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Search\Service\Quality\DismissedPairFilter::class)]
 class DuplicateDetectionServiceGoldenTest extends TestCase {
 	private const FIXTURE = __DIR__ . '/fixtures/duplicate-detection-golden.json';
 

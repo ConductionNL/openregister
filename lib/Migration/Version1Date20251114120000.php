@@ -71,9 +71,7 @@ class Version1Date20251114120000 extends SimpleMigrationStep {
 			return $schema;
 		}
 
-		foreach (array_keys(self::COLUMNS) as $column) {
-			$this->addColumn(schema: $schema, output: $output, column: (string)$column);
-		}
+		$this->addColumns(table: $schema->getTable('openregister_schemas'), output: $output);
 
 		$this->printFeatures(output: $output);
 		return $schema;
@@ -98,26 +96,26 @@ class Version1Date20251114120000 extends SimpleMigrationStep {
 	}//end printFeatures()
 
 	/**
-	 * Add one composition column to the schemas table when it is missing, and say what happened.
+	 * Add each composition column the schemas table is missing, and say what happened.
 	 *
 	 * The two checks stay separate, as they always were: a column added here is then
 	 * also reported as present.
 	 *
-	 * @param ISchemaWrapper $schema The schema.
-	 * @param IOutput        $output Migration output.
-	 * @param string         $column The column, a key of COLUMNS that holds its comment.
+	 * @param mixed   $table  The schemas table.
+	 * @param IOutput $output Migration output.
 	 *
 	 * @return void
 	 */
-	private function addColumn(ISchemaWrapper $schema, IOutput $output, string $column): void {
-		$table = $schema->getTable('openregister_schemas');
-		if ($table->hasColumn($column) === false) {
-			$table->addColumn($column, Types::TEXT, ['notnull' => false, 'default' => null, 'comment' => self::COLUMNS[$column]]);
-			$output->info(message: '   ✓ Added ' . $column . ' column to schemas table');
-		}
+	private function addColumns(mixed $table, IOutput $output): void {
+		foreach (self::COLUMNS as $column => $comment) {
+			if ($table->hasColumn($column) === false) {
+				$table->addColumn($column, Types::TEXT, ['notnull' => false, 'default' => null, 'comment' => $comment]);
+				$output->info(message: '   ✓ Added ' . $column . ' column to schemas table');
+			}
 
-		if ($table->hasColumn($column) === true) {
-			$output->info(message: '   ⚠️  ' . $column . ' column already exists');
+			if ($table->hasColumn($column) === true) {
+				$output->info(message: '   ⚠️  ' . $column . ' column already exists');
+			}
 		}
-	}//end addColumn()
+	}//end addColumns()
 }//end class

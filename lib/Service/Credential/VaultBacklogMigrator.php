@@ -112,22 +112,31 @@ class VaultBacklogMigrator {
 	private function migrateRow(string $owner, string $identifier): string {
 		$uuid  = substr($identifier, strlen(self::KEY_PREFIX));
 		$scope = $this->scopeIfOwnerMatches(uuid: $uuid, owner: $owner);
-		if ($scope === null) {
-			return 'kept';
-		}
-
-		$held = $this->stores->doriath->holds(uuid: $uuid);
+		$held  = ($scope === null) ? null : $this->stores->doriath->holds(uuid: $uuid);
 		if ($held === null) {
 			return 'kept';
 		}
 
-		if ($held === true) {
-			$this->stores->vault->delete($owner, $identifier);
-			return 'cleared';
+		if ($held === false) {
+			return $this->moveSecret(row: ['owner' => $owner, 'identifier' => $identifier], scope: (string)$scope);
 		}
 
-		return $this->moveSecret(row: ['owner' => $owner, 'identifier' => $identifier], scope: $scope);
+		return $this->clearResidue(owner: $owner, identifier: $identifier);
 	}//end migrateRow()
+
+	/**
+	 * Clear a vault row whose secret Doriath already holds.
+	 *
+	 * @param string $owner      The vault row's user ('' is the system identity).
+	 * @param string $identifier The vault key, `openregister/credential/<uuid>`.
+	 *
+	 * @return string Always `cleared`.
+	 */
+	private function clearResidue(string $owner, string $identifier): string {
+		$this->stores->vault->delete($owner, $identifier);
+
+		return 'cleared';
+	}//end clearResidue()
 
 	/**
 	 * Copy a vault secret Doriath does not hold yet into Doriath, then clear the vault row.
@@ -144,13 +153,7 @@ class VaultBacklogMigrator {
 			return 'kept';
 		}
 
-		try {
-			$this->stores->doriath->put(uuid: $uuid, secret: $secret, scope: $scope);
-		} catch (Throwable $e) {
-			$this->logger->warning(
-				'[VaultBacklogMigrator] moving a vault secret failed; vault row kept',
-				['credential' => $uuid, 'error' => $e->getMessage()]
-			);
+		if ($this->putSecret(uuid: $uuid, secret: $secret, scope: $scope) === false) {
 			return 'kept';
 		}
 
@@ -158,6 +161,29 @@ class VaultBacklogMigrator {
 
 		return 'migrated';
 	}//end moveSecret()
+
+	/**
+	 * Write a secret into Doriath, logging the failure without the secret.
+	 *
+	 * @param string $uuid   The credential UUID.
+	 * @param string $secret The vault value.
+	 * @param string $scope  The credential's scope.
+	 *
+	 * @return boolean True when Doriath took the secret.
+	 */
+	private function putSecret(string $uuid, string $secret, string $scope): bool {
+		try {
+			$this->stores->doriath->put(uuid: $uuid, secret: $secret, scope: $scope);
+		} catch (Throwable $e) {
+			$this->logger->warning(
+				'[VaultBacklogMigrator] moving a vault secret failed; vault row kept',
+				['credential' => $uuid, 'error' => $e->getMessage()]
+			);
+			return false;
+		}
+
+		return true;
+	}//end putSecret()
 
 	/**
 	 * The credential's scope when the vault row sits under the right owner, else null.
@@ -168,8 +194,24 @@ class VaultBacklogMigrator {
 	 * @return string|null The scope, or null when the credential is gone or the owners differ.
 	 */
 	private function scopeIfOwnerMatches(string $uuid, string $owner): ?string {
+		$credential = $this->findCredential(uuid: $uuid);
+		if ($credential === null) {
+			return null;
+		}
+
+		return $this->scopeFor(credential: $credential, owner: $owner);
+	}//end scopeIfOwnerMatches()
+
+	/**
+	 * Load the credential object, or null when it is gone or the lookup threw.
+	 *
+	 * @param string $uuid The credential UUID.
+	 *
+	 * @return ObjectEntity|null The credential object, or null.
+	 */
+	private function findCredential(string $uuid): ?ObjectEntity {
 		try {
-			$credential = $this->credentials->find(credentialId: $uuid);
+			return $this->credentials->find(credentialId: $uuid);
 		} catch (Throwable $e) {
 			$this->logger->warning(
 				'[VaultBacklogMigrator] the credential lookup threw; vault row kept',
@@ -177,13 +219,7 @@ class VaultBacklogMigrator {
 			);
 			return null;
 		}
-
-		if ($credential === null) {
-			return null;
-		}
-
-		return $this->scopeFor(credential: $credential, owner: $owner);
-	}//end scopeIfOwnerMatches()
+	}//end findCredential()
 
 	/**
 	 * The credential's scope when the vault row's owner is the one that scope requires, else null.
@@ -244,20 +280,8 @@ class VaultBacklogMigrator {
 	 * @return list<array{owner: string, identifier: string}> The rows, without their secrets.
 	 */
 	protected function vaultRows(int $limit): array {
-		$qb = $this->stores->db->getQueryBuilder();
-		$qb->select('user', 'identifier')
-			->from('credentials')
-			->where(
-				$qb->expr()->like(
-					'identifier',
-					$qb->createNamedParameter($this->stores->db->escapeLikeParameter(self::KEY_PREFIX).'%', IQueryBuilder::PARAM_STR)
-				)
-			)
-			->orderBy('id', 'ASC')
-			->setMaxResults($limit);
-
 		$rows   = [];
-		$result = $qb->executeQuery();
+		$result = $this->vaultRowsQuery(limit: $limit)->executeQuery();
 		while (($row = $result->fetch()) !== false) {
 			$rows[] = [
 				'owner'      => (string)($row['user'] ?? ''),
@@ -269,4 +293,23 @@ class VaultBacklogMigrator {
 
 		return $rows;
 	}//end vaultRows()
+
+	/**
+	 * The query for the vault rows that hold a credential secret.
+	 *
+	 * @param integer $limit The most rows to return.
+	 *
+	 * @return IQueryBuilder The query, oldest row first.
+	 */
+	private function vaultRowsQuery(int $limit): IQueryBuilder {
+		$qb      = $this->stores->db->getQueryBuilder();
+		$pattern = $this->stores->db->escapeLikeParameter(self::KEY_PREFIX).'%';
+		$qb->select('user', 'identifier')
+			->from('credentials')
+			->where($qb->expr()->like('identifier', $qb->createNamedParameter($pattern, IQueryBuilder::PARAM_STR)))
+			->orderBy('id', 'ASC')
+			->setMaxResults($limit);
+
+		return $qb;
+	}//end vaultRowsQuery()
 }//end class

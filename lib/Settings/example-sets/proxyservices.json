@@ -1,0 +1,90 @@
+{
+ "set": "proxyservices",
+ "title": "Proxy servicedesk (demo)",
+ "$comment": "The cast of the Proxy demo (workspace-demo demos/proxy, design-system boards proxyservices): the engineers of a Nextcloud partner's servicedesk, Sander Vos with Mirthe de Boer as reserve and Daan Vermeer on the night shift. Every person and customer is made up. The objects come from the apps' own fragments: Dossiq holds change CHG-2026-0412 and the other changes as cases (dossiq lib/Settings/example-sets/proxyservices.json). Install with `occ openregister:example-set:install proxyservices --adopt sander.vos --adopt mirthe.deboer --adopt daan.vermeer`.",
+ "timezone": "Europe/Amsterdam",
+ "requires": [],
+ "apps": [
+  "openregister",
+  "dossiq"
+ ],
+ "cast": {
+  "groups": [
+   {
+    "key": "servicedesk",
+    "gid": "servicedesk",
+    "displayName": "Servicedesk"
+   },
+   {
+    "key": "linuxengineers",
+    "gid": "linux-engineers",
+    "displayName": "Linux-engineers"
+   }
+  ],
+  "people": [
+   {
+    "key": "sander",
+    "uid": "sander.vos",
+    "displayName": "Sander Vos",
+    "givenName": "Sander",
+    "prefix": "",
+    "familyName": "Vos",
+    "email": "sander.vos@proxy.demo.example",
+    "role": "employee",
+    "department": "Servicedesk",
+    "function": "Engineer on today's servicedesk shift",
+    "groups": [
+     "servicedesk",
+     "linuxengineers"
+    ],
+    "roles": [
+     "Engineer"
+    ],
+    "$comment": "The workspace-demo proxy seed makes this account first; the demo installs the set with --adopt sander.vos."
+   },
+   {
+    "key": "mirthe",
+    "uid": "mirthe.deboer",
+    "displayName": "Mirthe de Boer",
+    "givenName": "Mirthe",
+    "prefix": "",
+    "familyName": "de Boer",
+    "email": "mirthe.deboer@proxy.demo.example",
+    "role": "employee",
+    "department": "Servicedesk",
+    "function": "Reserve engineer for tonight's change",
+    "groups": [
+     "servicedesk",
+     "linuxengineers"
+    ],
+    "roles": [
+     "Engineer"
+    ],
+    "$comment": "The workspace-demo proxy seed makes this account first; the demo installs the set with --adopt mirthe.deboer."
+   },
+   {
+    "key": "daan",
+    "uid": "daan.vermeer",
+    "displayName": "Daan Vermeer",
+    "givenName": "Daan",
+    "prefix": "",
+    "familyName": "Vermeer",
+    "email": "daan.vermeer@proxy.demo.example",
+    "role": "employee",
+    "department": "Servicedesk",
+    "function": "Night shift engineer",
+    "groups": [
+     "servicedesk",
+     "linuxengineers"
+    ],
+    "roles": [
+     "Engineer"
+    ],
+    "$comment": "The workspace-demo proxy seed makes this account first; the demo installs the set with --adopt daan.vermeer."
+   }
+  ],
+  "organisations": [],
+  "openregisterOrganisations": []
+ },
+ "objects": []
+}

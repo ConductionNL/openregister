@@ -1,10 +1,10 @@
-/**
+/*!
  * SPDX-FileCopyrightText: 2026 Conduction B.V.
  * SPDX-License-Identifier: EUPL-1.2
  *
  * A schema's migration runs: list them, preview a plan, run it and roll a run back.
  *
- * @spec openspec/changes/archive/2026-12-05-modelling-rename-without-loss/tasks.md#3.1
+ * @spec openspec/specs/schema-migration/spec.md
  */
 
 import axios from '@nextcloud/axios'

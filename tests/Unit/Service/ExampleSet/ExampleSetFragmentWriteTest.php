@@ -15,11 +15,10 @@ namespace OCA\OpenRegister\Tests\Unit\Service\ExampleSet;
 
 use OCA\OpenRegister\Service\ExampleSet\ExampleSetFragmentWrite;
 use OCA\OpenRegister\Service\ExampleSet\ExampleSetValues;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 
-/**
- * @covers \OCA\OpenRegister\Service\ExampleSet\ExampleSetFragmentWrite
- */
+#[CoversClass(\OCA\OpenRegister\Service\ExampleSet\ExampleSetFragmentWrite::class)]
 final class ExampleSetFragmentWriteTest extends TestCase {
 
 	/**
