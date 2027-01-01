@@ -2336,3 +2336,5 @@ pat-check cb as=clydebarcode-conduction expected=clydebarcode-conduction pat=pre
 2027-01-01T00:46:04Z cb-2 start pat-check cb as=clydebarcode-conduction expected=clydebarcode-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL config skill:yes reviewskill:yes
 - 2027-01-01T00:51:34Z cb-3 start pat-check cb as=clydebarcode-conduction expected=clydebarcode-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL config skill:yes reviewskill:yes
 2027-01-01T00:59:10Z cb-4 start pat-check cb as=clydebarcode-conduction expected=clydebarcode-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL config skill:yes reviewskill:yes
+- 2027-01-01T01:28:00Z cb-4 end ConductionNL/learniq#3613 verified Dashboard twice-read fix in browser (2 distinct views); reviewed openregister#23409, #22269, dossiq#10905 (APPROVE)
+- 2027-01-01T01:28:00Z cb-4 run-end 33m reason:other: review queue emptied and every remaining PR was claimed by a sibling; one continued story, others not started stories:ConductionNL/learniq#3613
