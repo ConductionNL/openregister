@@ -1569,5 +1569,7 @@ pat-check ag as=algorithm-conduction expected=algorithm-conduction pat=present s
 - 2026-12-31T23:48:52Z ag-3 run-end 22m reason:context-full stories:ConductionNL/shillinq#5113
 - 2026-12-31T23:48:58Z ag-3 run-end-correction reason:other: stopped at about 22m by my own choice, not a full context; remaining listed coverage scenarios were browser-only or unbuilt
 2027-01-01T00:05:02Z ag-7 start pat-check ag as=algorithm-conduction expected=algorithm-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL config skill:yes reviewskill:yes
+2027-01-01T00:36:13Z ag-7 end ConductionNL/portaliq#5104 client-closes-ticket e2e slice opened as portaliq#6082 (auto-merge refused by auto mode); reviewed learniq#4588, openregister#23373, openregister#23376 (approve); openregister#23367 already closed as superseded
+- 2027-01-01T00:36:13Z ag-7 run-end 42m reason:other: 45-minute window used stories:ConductionNL/portaliq#5104
 2027-01-01T00:11:45Z ag-8 start pat-check ag as=algorithm-conduction expected=algorithm-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL config skill:yes reviewskill:yes
 2027-01-01T00:22:51Z ag-1 start pat-check ag as=algorithm-conduction expected=algorithm-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL config skill:yes reviewskill:yes
