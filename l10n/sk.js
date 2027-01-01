@@ -3705,6 +3705,7 @@ OC.L10N.register(
     "Read at {time}. Tables: {tables}, rows: {rows}, link fields: {links}" : "Načítané o {time}. Tabuľky: {tables}, riadky: {rows}, polia odkazov: {links}",
     "Read base" : "Načítať bázu",
     "Read entry visibility updated" : "Viditeľnosť záznamov o čítaní bola aktualizovaná",
+    "Read from the repository, not yet published on the static site" : "Načítané z repozitára, zatiaľ nezverejnené na statickom webe",
     "Read from {directory}" : "Načítané z {directory}",
     "Read only" : "Len na čítanie",
     "Read, not changed: {count}" : "Prečítané, nezmenené: {count}",
