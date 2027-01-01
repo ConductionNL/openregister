@@ -1467,24 +1467,43 @@ class FilesController extends Controller {
 	 * @spec openspec/specs/file-actions/spec.md
 	 */
 	private function addFetchedFile(ObjectEntity $object, FileUpload $posted): JSONResponse {
+		$stored = $this->storeFetchedFile(object: $object, posted: $posted);
+		$file   = $stored['file'];
+		$this->urlSource()->remember(fileId: (int)$file->getId(), fetched: $stored['fetched']);
+		$this->dispatchFileAdded(object: $object, file: $file);
+		$this->guards->access->fileAuditHandler?->logFileAction(
+			object: $object,
+			fileId: (int)$file->getId(),
+			action: 'file.fetched',
+			data: $stored['fetched']->metadata()
+		);
+
+		$formatted = $this->withProvenance(formatted: $this->store->fileService->formatFile($file), fetched: $stored['fetched']);
+		$check     = $this->recordedCheck(file: $file, verdict: $stored['verdict']);
+		return new JSONResponse(data: $check->withVerdict(formatted: $formatted, verdict: $stored['verdict']));
+	}//end addFetchedFile()
+
+	/**
+	 * Fetch the bytes at the posted `source`, scan them and store them as a file of the object.
+	 *
+	 * @param ObjectEntity $object The object.
+	 * @param FileUpload   $posted The posted name, share flag and tags; its content is not used.
+	 *
+	 * @return array{fetched: FetchedFile, verdict: array, file: File} The fetched file, the scan verdict and the stored file.
+	 *
+	 * @throws FileActionRefusal With 400 when `source` holds no URL or fetching is not available.
+	 * @throws UrlFetchRefused   When the URL produced no bytes.
+	 */
+	private function storeFetchedFile(ObjectEntity $object, FileUpload $posted): array {
 		$fetched = $this->urlSource()->fetch(url: $this->postedSourceUrl(data: $this->request->getParams()), fileName: $posted->fileName);
 		$verdict = $this->malwareCheck()->scanBytes(fileName: $posted->fileName, bytes: $fetched->bytes);
 		$file    = $this->store->fileService->addFile(
 			target: new FileTarget(object: $object),
 			upload: $this->fetchedUpload(posted: $posted, fetched: $fetched)
 		);
-		$this->urlSource()->remember(fileId: (int)$file->getId(), fetched: $fetched);
-		$this->dispatchFileAdded(object: $object, file: $file);
-		$this->guards->access->fileAuditHandler?->logFileAction(
-			object: $object,
-			fileId: (int)$file->getId(),
-			action: 'file.fetched',
-			data: $fetched->metadata()
-		);
 
-		$formatted = $this->withProvenance(formatted: $this->store->fileService->formatFile($file), fetched: $fetched);
-		return new JSONResponse(data: $this->recordedCheck(file: $file, verdict: $verdict)->withVerdict(formatted: $formatted, verdict: $verdict));
-	}//end addFetchedFile()
+		return ['fetched' => $fetched, 'verdict' => $verdict, 'file' => $file];
+	}//end storeFetchedFile()
 
 	/**
 	 * The upload of a fetched file: the posted name, share and tags with the fetched bytes.
