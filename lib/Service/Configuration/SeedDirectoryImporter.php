@@ -336,7 +336,7 @@ class SeedDirectoryImporter implements SeedDirectoryInterface {
 		}
 
 		try {
-			$result = $this->runImport(name: $entry['name'], data: $data, digest: $digest);
+			$result = $this->runImport(import: $this->appImport(name: $entry['name'], data: $data), digest: $digest);
 		} catch (Throwable $e) {
 			return SeedFileEntry::failed(file: $entry['name'], reason: $entry['name'] . ' could not be imported: ' . $e->getMessage());
 		}
@@ -345,25 +345,36 @@ class SeedDirectoryImporter implements SeedDirectoryInterface {
 	}//end importEntry()
 
 	/**
-	 * Import one decoded seed file as the seed cause of this directory's digest.
+	 * Import one seed file as the seed cause of this directory's digest.
 	 *
-	 * @param string $name   The file name.
-	 * @param array  $data   The decoded file.
-	 * @param string $digest The directory's digest.
+	 * @param AppImport $import The seed file's import.
+	 * @param string    $digest The directory's digest.
 	 *
 	 * @return array The import result.
 	 */
-	private function runImport(string $name, array $data, string $digest): array {
+	private function runImport(AppImport $import, string $digest): array {
 		return (new WriteCause())->runAs(
 			frame: new CauseFrame(cause: WriteCause::SEED, run: 'seed-' . substr($digest, 0, 12)),
-			operation: fn (): array => $this->importer->importApp(import: new AppImport(
-				appId: self::APP_ID_PREFIX . $this->baseName(name: $name),
-				data: $data,
-				version: $this->version(data: $data),
-				force: false
-			))
+			operation: fn (): array => $this->importer->importApp(import: $import)
 		);
 	}//end runImport()
+
+	/**
+	 * The app import of one decoded seed file.
+	 *
+	 * @param string $name The file name.
+	 * @param array  $data The decoded file.
+	 *
+	 * @return AppImport
+	 */
+	private function appImport(string $name, array $data): AppImport {
+		return new AppImport(
+			appId: self::APP_ID_PREFIX . $this->baseName(name: $name),
+			data: $data,
+			version: $this->version(data: $data),
+			force: false
+		);
+	}//end appImport()
 
 	/**
 	 * The file name without `.json`, lower-cased and limited to safe characters.
