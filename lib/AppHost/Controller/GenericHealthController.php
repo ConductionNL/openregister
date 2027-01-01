@@ -44,7 +44,7 @@ use OCP\IRequest;
  *
  * @psalm-suppress UnusedClass
  *
- * @spec openspec/changes/apphost-observability-engine/tasks.md#task-2.3
+ * @spec openspec/specs/apphost-observability/spec.md
  */
 class GenericHealthController extends Controller {
 	/**

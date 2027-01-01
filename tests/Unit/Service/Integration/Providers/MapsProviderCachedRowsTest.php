@@ -27,14 +27,13 @@ namespace OCA\OpenRegister\Tests\Unit\Service\Integration\Providers;
 use OCA\OpenRegister\Db\MapLink;
 use OCA\OpenRegister\Service\Integration\Providers\MapsProvider;
 use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use ReflectionClass;
 use ReflectionMethod;
 use ReflectionNamedType;
 
-/**
- * @uses   \OCA\OpenRegister\Db\MapLink
- */
+#[UsesClass(\OCA\OpenRegister\Db\MapLink::class)]
 #[CoversClass(\OCA\OpenRegister\Service\Integration\Providers\MapsProvider::class)]
 final class MapsProviderCachedRowsTest extends TestCase {
 

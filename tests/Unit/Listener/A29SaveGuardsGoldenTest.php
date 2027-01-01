@@ -47,6 +47,7 @@ use OCP\BackgroundJob\IJobList;
 use OCP\EventDispatcher\IEventDispatcher;
 use OCP\IUser;
 use OCP\User\Events\UserLoggedInEvent;
+use PHPUnit\Framework\Attributes\UsesTrait;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
@@ -71,7 +72,7 @@ use OCA\OpenRegister\Db\RegisterMapperInterface;
 #[UsesClass(\OCA\OpenRegister\Event\IdentityClaimsCollectingEvent::class)]
 #[UsesClass(\OCA\OpenRegister\Event\ObjectUpdatedEvent::class)]
 #[UsesClass(\OCA\OpenRegister\Event\ObjectUpdatingEvent::class)]
-#[UsesClass(\OCA\OpenRegister\Event\WriteVetoState::class)]
+#[UsesTrait(\OCA\OpenRegister\Event\WriteVetoState::class)]
 #[UsesClass(\OCA\OpenRegister\Listener\StateFieldSaveRun::class)]
 #[UsesClass(\OCA\OpenRegister\Listener\Support\StateFieldRulePlatform::class)]
 #[UsesClass(\OCA\OpenRegister\Listener\Support\StateFieldVersion::class)]

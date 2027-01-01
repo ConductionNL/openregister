@@ -27,17 +27,17 @@ use OCA\OpenRegister\Kernel\Contracts\PropertyAuthorization;
 use OCA\OpenRegister\Service\ConditionMatcher;
 use OCA\OpenRegister\Service\PropertyRbacRules;
 use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 
 /**
  * The bundled collaborators, and the write-only rules built and cached per logger.
- *
- * @uses   \OCA\OpenRegister\Service\PropertyWriteOnlyRules
- * @uses   \OCA\OpenRegister\Service\Rbac\WriteOnlyPathWalker
- * @uses   \OCA\OpenRegister\Kernel\Contracts\PropertyAuthorization
- * @uses   \OCA\OpenRegister\Db\Schema
  */
+#[UsesClass(\OCA\OpenRegister\Service\PropertyWriteOnlyRules::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Rbac\WriteOnlyPathWalker::class)]
+#[UsesClass(\OCA\OpenRegister\Kernel\Contracts\PropertyAuthorization::class)]
+#[UsesClass(\OCA\OpenRegister\Db\Schema::class)]
 #[CoversClass(\OCA\OpenRegister\Service\PropertyRbacRules::class)]
 final class PropertyRbacRulesTest extends TestCase {
 

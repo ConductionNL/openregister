@@ -22,7 +22,6 @@ use PHPUnit\Framework\TestCase;
 /**
  * Gives import previews their run lineage (indexed) and prune mark, and preview rows their submitted source and outcome, each column only when missing, and reports only when something was added.
  *
- * @covers \OCA\OpenRegister\Migration\Version1Date20261114120000
  */
 final class Version1Date20261114120000CoverageTest extends TestCase {
 	use SchemaTableMockTrait;

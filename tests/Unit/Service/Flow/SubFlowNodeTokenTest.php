@@ -39,6 +39,7 @@ use OCA\OpenRegister\Service\Flow\FlowRunQueueOptions;
 #[UsesClass(\OCA\OpenRegister\Service\Flow\Nodes\LogicNodeBase::class)]
 #[UsesClass(\OCA\OpenRegister\Service\Flow\Nodes\SubFlowRun::class)]
 #[UsesClass(\OCA\OpenRegister\Service\Flow\Nodes\SubFlowTarget::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Service\Flow\FlowRunConstants::class)]
 class SubFlowNodeTokenTest extends TestCase {
 
 	/**

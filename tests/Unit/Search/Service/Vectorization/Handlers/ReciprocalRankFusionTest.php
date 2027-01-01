@@ -27,12 +27,12 @@ namespace OCA\OpenRegister\Tests\Unit\Search\Service\Vectorization\Handlers;
 
 use OCA\OpenRegister\Search\Service\Vectorization\Handlers\RankedResults;
 use OCA\OpenRegister\Search\Service\Vectorization\Handlers\ReciprocalRankFusion;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 
-/**
- * @covers \OCA\OpenRegister\Search\Service\Vectorization\Handlers\ReciprocalRankFusion
- * @uses \OCA\OpenRegister\Search\Service\Vectorization\Handlers\RankedResults
- */
+#[CoversClass(\OCA\OpenRegister\Search\Service\Vectorization\Handlers\ReciprocalRankFusion::class)]
+#[UsesClass(\OCA\OpenRegister\Search\Service\Vectorization\Handlers\RankedResults::class)]
 class ReciprocalRankFusionTest extends TestCase {
 
 	/**

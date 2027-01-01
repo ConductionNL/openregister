@@ -1,0 +1,29 @@
+openapi: 3.0.3
+info:
+  title: Fixture case API
+  version: 1.2.0
+paths: {}
+components:
+  schemas:
+    Case:
+      type: object
+      required:
+        - identification
+      properties:
+        identification:
+          type: string
+          maxLength: 40
+        status:
+          $ref: '#/components/schemas/Status'
+    Status:
+      type: object
+      properties:
+        name:
+          type: string
+        final:
+          type: boolean
+    StatusCode:
+      type: string
+      enum:
+        - open
+        - closed
