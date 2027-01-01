@@ -22,6 +22,7 @@ declare(strict_types=1);
 
 namespace OCA\OpenRegister\Service\Configuration;
 
+use OCA\OpenRegister\Db\Register;
 use OCA\OpenRegister\Db\RegisterMapperInterface;
 use OCA\OpenRegister\Db\Schema;
 use OCA\OpenRegister\Kernel\Contracts\Core\ObjectTableLifecycleInterface;
@@ -137,7 +138,7 @@ final class ImportedSchemaTables
 				_rbac: false,
 				_multitenancy: false
 			);
-			$this->magicMapper->ensureTableForRegisterSchema(register: $register, schema: $schema);
+			$this->syncTable(register: $register, schema: $schema);
 		} catch (\Exception $e) {
 			$this->logger->warning(
 				message: '[ImportHandler] Failed to reconcile magic table for imported schema',
@@ -152,4 +153,17 @@ final class ImportedSchemaTables
 			);
 		}
 	}//end reconcileTable()
+
+	/**
+	 * Verify the columns of a table again, whatever check was remembered before the import.
+	 *
+	 * @param Register $register The owning register.
+	 * @param Schema   $schema   The imported schema.
+	 *
+	 * @return void
+	 */
+	private function syncTable(Register $register, Schema $schema): void {
+		$this->magicMapper->forgetVerifiedColumns(register: $register, schema: $schema);
+		$this->magicMapper->ensureTableForRegisterSchema(register: $register, schema: $schema);
+	}//end syncTable()
 }//end class

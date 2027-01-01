@@ -107,6 +107,7 @@ use OCA\OpenRegister\Db\MagicMapper\MagicCrossTableHit;
 use OCA\OpenRegister\Db\MagicMapper\MagicCrossTableScan;
 use OCA\OpenRegister\Db\MagicMapper\MagicIdentifierProbe;
 use OCA\OpenRegister\Db\MagicMapper\MagicRowWrite;
+use OCA\OpenRegister\Db\MagicMapper\MissingColumnHealing;
 use OCA\OpenRegister\Db\MagicMapper\MagicFacetHandler;
 use OCA\OpenRegister\Db\MagicMapper\MagicMetadataColumn;
 use OCA\OpenRegister\Db\MagicMapper\MagicObjectLookup;
@@ -1585,6 +1586,35 @@ class MagicMapper extends AbstractObjectMapper implements
 
 		return $this->slots()->pgTrgmProbe;
 	}//end trgmProbe()
+
+	/**
+	 * Forget the remembered column check of a register+schema pair.
+	 *
+	 * @param Register $register The register.
+	 * @param Schema   $schema   The schema.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/magic-table-columns/spec.md
+	 */
+	#[\Override]
+	public function forgetVerifiedColumns(Register $register, Schema $schema): void {
+		$this->invalidateTableCache(cacheKey: $this->getCacheKey(registerId: (int) $register->getId(), schemaId: (int) $schema->getId()));
+	}//end forgetVerifiedColumns()
+
+	/**
+	 * The healing of a table that lacks a column its schema declares.
+	 *
+	 * @return MissingColumnHealing
+	 */
+	private function columnHealing(): MissingColumnHealing {
+		return new MissingColumnHealing(
+			mend: function (Register $register, Schema $schema): void {
+				$this->forgetVerifiedColumns(register: $register, schema: $schema);
+				$this->ensureTableForRegisterSchema(register: $register, schema: $schema);
+			}
+		);
+	}//end columnHealing()
 
 	/**
 	 * Create or update table for a specific register+schema combination
@@ -4829,16 +4859,19 @@ class MagicMapper extends AbstractObjectMapper implements
 	private function insertClaimedRow(MagicRowWrite $write): string {
 		// Inside the save's transaction the insert runs in a savepoint: on PostgreSQL a
 		// failed statement aborts the whole transaction, and the lost race must still update.
-		$savepoint = $this->openSavepoint();
+		$write->savepoint = $this->openSavepoint();
 
 		try {
 			$write->insertedId = $this->insertObjectInRegisterSchemaTable(data: $write->row, tableName: $write->tableName);
 		} catch (\Throwable $e) {
-			$this->closeSavepoint(open: $savepoint, keep: false);
+			if ($this->settleFailedWrite(write: $write, error: $e) === true) {
+				return $this->insertClaimedRow(write: $write);
+			}
+
 			return $this->raceOrRethrow(write: $write, error: $e);
 		}
 
-		$this->closeSavepoint(open: $savepoint, keep: true);
+		$this->closeSavepoint(open: $write->savepoint, keep: true);
 		$this->logInserted(write: $write);
 		$this->writeState()->lastWriteAction = 'create';
 		return $write->uuid;
@@ -5600,6 +5633,30 @@ class MagicMapper extends AbstractObjectMapper implements
 	 * @return int The number of rows changed.
 	 */
 	private function updateObjectInRegisterSchemaTable(MagicRowWrite $write, ?string $onlyFromStatus = null): int {
+		$write->savepoint = $this->openSavepoint();
+		try {
+			$changed = $this->runRowUpdate(write: $write, onlyFromStatus: $onlyFromStatus);
+		} catch (\Throwable $e) {
+			if ($this->settleFailedWrite(write: $write, error: $e) === true) {
+				return $this->updateObjectInRegisterSchemaTable(write: $write, onlyFromStatus: $onlyFromStatus);
+			}
+
+			throw $e;
+		}
+
+		$this->closeSavepoint(open: $write->savepoint, keep: true);
+		return $changed;
+	}//end updateObjectInRegisterSchemaTable()
+
+	/**
+	 * Run the row update and record the row in the object index when it changed.
+	 *
+	 * @param MagicRowWrite $write          The write.
+	 * @param string|null   $onlyFromStatus When set, the row is only changed while its stored `_status` is this.
+	 *
+	 * @return int The number of rows changed.
+	 */
+	private function runRowUpdate(MagicRowWrite $write, ?string $onlyFromStatus): int {
 		$qb      = $this->rowUpdateQuery(write: $write, onlyFromStatus: $onlyFromStatus);
 		$changed = $this->executeLiveGuardedUpdate(qb: $qb, uuid: $write->uuid);
 		if ($changed > 0) {
@@ -5607,7 +5664,20 @@ class MagicMapper extends AbstractObjectMapper implements
 		}
 
 		return $changed;
-	}//end updateObjectInRegisterSchemaTable()
+	}//end runRowUpdate()
+
+	/**
+	 * Roll back the savepoint of a failed write and mend the table when a missing column caused the failure.
+	 *
+	 * @param MagicRowWrite $write The failed write, holding whether it opened a savepoint.
+	 * @param \Throwable    $error The failure.
+	 *
+	 * @return bool True when the table was mended and the write should run again.
+	 */
+	private function settleFailedWrite(MagicRowWrite $write, \Throwable $error): bool {
+		$this->closeSavepoint(open: $write->savepoint, keep: false);
+		return $this->columnHealing()->mends(error: $error, write: $write);
+	}//end settleFailedWrite()
 
 	/**
 	 * Execute a row update, limited to live rows when the write asked for that.

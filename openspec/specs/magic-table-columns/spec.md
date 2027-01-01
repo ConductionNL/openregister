@@ -152,3 +152,17 @@ and PostgreSQL SHALL keep their `information_schema` read.
 - **WHEN** its columns are read
 - **THEN** the decimal column answers precision 20 and scale 6, and the string column a maximum length of 255
 - @e2e exclude {catalogue read has no screen of its own; covered by SqliteCatalogueTest}
+
+#### Scenario: a write heals a missing declared column
+
+- **GIVEN** a magic table whose passed column check is remembered, and a declared property whose column was renamed or dropped outside OpenRegister
+- **WHEN** an object of that schema is saved
+- **THEN** OpenRegister forgets the remembered check, verifies the columns again, adds the missing column and saves the object, instead of answering 500 with an undefined-column error
+- @e2e exclude {a column dropped under a live table has no screen; covered by MissingColumnHealingTest (the undefined-column failures of PostgreSQL, MySQL and SQLite are recognised and the table is mended once per write)}
+
+#### Scenario: a register re-import verifies the tables it touches
+
+- **GIVEN** an app register re-imported by a repair step or an upgrade
+- **WHEN** the import finishes
+- **THEN** every magic table of the imported schemas has its columns verified again, whatever check was remembered before
+- @e2e exclude {import runs in a repair step with no screen; covered by ImportedSchemaTablesTest::testARememberedColumnCheckIsForgottenBeforeTheTableIsEnsured}
