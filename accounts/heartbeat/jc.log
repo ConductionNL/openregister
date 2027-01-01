@@ -2758,3 +2758,4 @@ pat-check jc as=juanclaude-conduction expected=juanclaude-conduction pat=present
 - 2027-01-01T20:46:40Z jc-7 run-end 40m reason:other: time used after three reviews (learniq#4657 FIXED, nextcloud-vue#4003 and thematiq#4691 approved) and a story slice stories:ConductionNL/design-system#1633,ConductionNL/learniq#4657,ConductionNL/nextcloud-vue#4003,ConductionNL/thematiq#4691
 2027-01-01T20:51:50Z jc-8 end ConductionNL/keepiq#2459 five refactor slices (#3287-#3291); reviews: openregister#23629 FIXED, openregister#24378 APPROVE, shillinq#5535 CHANGES (promotion red on Hydra Gates, fix already on stream)
 - 2027-01-01T20:51:50Z jc-8 run-end 37m reason:other: 45 minutes used stories:ConductionNL/keepiq#2459
+- 2027-01-01T20:53:08Z jc-8 run-end 39m reason:other: correction of the earlier end line, which ended at 37m and not at 45; one more slice (keepiq#3292) followed, then the run ends near its time stories:ConductionNL/keepiq#2459
