@@ -139,17 +139,30 @@ final class ImportedSchemaTables
 			);
 			$this->magicMapper->ensureTableForRegisterSchema(register: $register, schema: $schema);
 		} catch (\Exception $e) {
-			$this->logger->warning(
-				message: '[ImportHandler] Failed to reconcile magic table for imported schema',
-				context: [
-					'file' => __FILE__,
-					'line' => __LINE__,
-					'schema_id' => (int)$schema->getId(),
-					'schema_slug' => $schema->getSlug(),
-					'register_id' => $registerId,
-					'error' => $e->getMessage(),
-				]
-			);
+			$this->logReconcileFailure(schema: $schema, registerId: $registerId, error: $e);
 		}
 	}//end reconcileTable()
+
+	/**
+	 * Log that a magic table could not be reconciled for an imported schema.
+	 *
+	 * @param Schema     $schema     The imported schema.
+	 * @param mixed      $registerId The owning register's id.
+	 * @param \Exception $error      The failure.
+	 *
+	 * @return void
+	 */
+	private function logReconcileFailure(Schema $schema, mixed $registerId, \Exception $error): void {
+		$this->logger->warning(
+			message: '[ImportHandler] Failed to reconcile magic table for imported schema',
+			context: [
+				'file' => __FILE__,
+				'line' => __LINE__,
+				'schema_id' => (int)$schema->getId(),
+				'schema_slug' => $schema->getSlug(),
+				'register_id' => $registerId,
+				'error' => $error->getMessage(),
+			]
+		);
+	}//end logReconcileFailure()
 }//end class

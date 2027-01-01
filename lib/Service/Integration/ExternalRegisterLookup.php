@@ -129,8 +129,7 @@ class ExternalRegisterLookup implements ExternalRegisterLookupInterface {
 			return null;
 		}
 
-		$allowed = $this->access->permissions->canReadSchema(schema: $schemaEntity, register: (string)$registerEntity->getId());
-		if ($allowed !== true) {
+		if ($this->access->permissions->canReadSchema(schema: $schemaEntity, register: (string)$registerEntity->getId()) !== true) {
 			return null;
 		}
 

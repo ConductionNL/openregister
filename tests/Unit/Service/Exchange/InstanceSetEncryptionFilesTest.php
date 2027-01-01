@@ -36,6 +36,7 @@ use RuntimeException;
 #[UsesClass(\OCA\OpenRegister\Service\Exchange\EncryptedSetHeader::class)]
 #[UsesClass(\OCA\OpenRegister\Service\Exchange\EncryptedSetReader::class)]
 #[UsesClass(\OCA\OpenRegister\Service\Exchange\EncryptedSetWriter::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Service\Exchange\EncryptedChunkPuller::class)]
 final class InstanceSetEncryptionFilesTest extends TestCase {
 
 	/**

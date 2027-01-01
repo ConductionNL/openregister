@@ -163,13 +163,23 @@ final class ReportGroupRanking {
 	 * @return string|null
 	 */
 	private static function limitProblem(array $section): ?string {
-		$limit = ($section['limit'] ?? null);
-		if ($limit !== null && (is_int($limit) === false || $limit < 1)) {
+		if (self::isValidLimit(limit: ($section['limit'] ?? null)) === false) {
 			return '`limit` MUST be a whole number of 1 or more';
 		}
 
 		return null;
 	}//end limitProblem()
+
+	/**
+	 * Whether `limit` is absent or a whole number of 1 or more.
+	 *
+	 * @param mixed $limit The section's `limit`.
+	 *
+	 * @return bool
+	 */
+	private static function isValidLimit(mixed $limit): bool {
+		return $limit === null || (is_int($limit) === true && $limit >= 1);
+	}//end isValidLimit()
 
 	/**
 	 * What is wrong with `other`, or null: it is a label or false, and an average has no rest row.
@@ -234,12 +244,23 @@ final class ReportGroupRanking {
 			return $other;
 		}
 
+		return self::defaultOtherLabel(section: $section);
+	}//end otherLabel()
+
+	/**
+	 * The default rest-row label, or null for an average, which has no rest row.
+	 *
+	 * @param array<string, mixed> $section The section.
+	 *
+	 * @return string|null
+	 */
+	private static function defaultOtherLabel(array $section): ?string {
 		if (self::averages(section: $section) === true) {
 			return null;
 		}
 
 		return self::OTHER_LABEL;
-	}//end otherLabel()
+	}//end defaultOtherLabel()
 
 	/**
 	 * The groups sorted on the section's field and direction, ties by key, groups without a number last.

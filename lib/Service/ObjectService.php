@@ -4413,13 +4413,28 @@ class ObjectService implements ObjectOperationsInterface, ObjectServiceInterface
     {
         $properties = array_map(static fn (array $v): string => $v['property'], $violations);
 
+        return $this->describeRefusedProperties(properties: $properties, verb: $verb);
+    }//end describeViolations()
+
+    /**
+     * Build "Cannot <verb> property: a" or "Cannot <verb> properties: a, b".
+     *
+     * @param array<int,string> $properties The property names refused.
+     * @param string            $verb       What the caller tried to do, for the message.
+     *
+     * @return string The sentence.
+     *
+     * @spec openspec/specs/object-lifecycle/spec.md
+     */
+    private function describeRefusedProperties(array $properties, string $verb): string
+    {
         $suffix = 'ies';
-        if (count($violations) === 1) {
+        if (count($properties) === 1) {
             $suffix = 'y';
         }
 
         return 'Cannot '.$verb.' propert'.$suffix.': '.implode(', ', $properties);
-    }//end describeViolations()
+    }//end describeRefusedProperties()
 
     /**
      * Refuse a write that names a lens property.
@@ -4451,26 +4466,35 @@ class ObjectService implements ObjectOperationsInterface, ObjectServiceInterface
             return;
         }
 
-        $suffix = 'ies';
-        if (count($named) === 1) {
-            $suffix = 'y';
-        }
+        $this->logRefusedLensWrite(named: $named);
 
-        $message = 'Cannot write lens propert'.$suffix.': '.implode(', ', $named)
-            .'. A lens reads a referenced record and is never stored.';
+        throw new ValidationException(
+            message: $this->describeRefusedProperties(properties: $named, verb: 'write lens')
+                .'. A lens reads a referenced record and is never stored.'
+        );
+    }//end enforceLensesAreReadOnly()
 
+    /**
+     * Log a refused lens write with the schema and the properties it named.
+     *
+     * @param array<int,string> $named The lens properties the payload named.
+     *
+     * @return void
+     *
+     * @spec openspec/specs/linked-entity-types/spec.md
+     */
+    private function logRefusedLensWrite(array $named): void
+    {
         $this->logger->info(
             message: '[ObjectService] lens write refused',
             context: [
                 'file'       => __FILE__,
                 'line'       => __LINE__,
-                'schemaId'   => $this->currentSchema->getId(),
+                'schemaId'   => $this->currentSchema?->getId(),
                 'properties' => $named,
             ]
         );
-
-        throw new ValidationException(message: $message);
-    }//end enforceLensesAreReadOnly()
+    }//end logRefusedLensWrite()
 
     /**
      * Normalize date values in object data before validation.
@@ -6302,12 +6326,11 @@ class ObjectService implements ObjectOperationsInterface, ObjectServiceInterface
             _multitenancy: $this->searchMultitenancy(multitenancy: $_multitenancy),
             selection: $options->selection
         );
-        // Preserve source from result (e.g., magic_mapper for multi-schema), only default to database if not set.
-        $result['@self']['source']  = $result['@self']['source'] ?? 'database';
-        $result['@self']['query']   = $query;
-        $result['@self']['rbac']    = $_rbac;
-        $result['@self']['multi']   = $_multitenancy;
-        $result['@self']['deleted'] = $options->deleted;
+        $result = $this->describeSearchResult(
+            result: $result,
+            query: $query,
+            flags: ['rbac' => $_rbac, 'multi' => $_multitenancy, 'deleted' => $options->deleted]
+        );
 
         $result = $this->attachSearchSnippets(
             result: $this->extendSearchResult(result: $result, query: $query),
@@ -6318,6 +6341,29 @@ class ObjectService implements ObjectOperationsInterface, ObjectServiceInterface
 
         return $result;
     }//end searchObjectsPaginated()
+
+    /**
+     * Stamp a paginated search result's `@self` block with how the search ran.
+     *
+     * Keeps the source the backend reported (e.g. magic_mapper for a
+     * multi-schema search) and defaults it to database only when absent.
+     *
+     * @param array<string, mixed> $result The backend's paginated result.
+     * @param array<string, mixed> $query  The scoped query that ran.
+     * @param array{rbac: bool, multi: bool, deleted: bool} $flags The RBAC, multitenancy and deleted switches.
+     *
+     * @return array<string, mixed> The result with its `@self` block filled in.
+     */
+    private function describeSearchResult(array $result, array $query, array $flags): array
+    {
+        $result['@self']['source']  = $result['@self']['source'] ?? 'database';
+        $result['@self']['query']   = $query;
+        $result['@self']['rbac']    = $flags['rbac'];
+        $result['@self']['multi']   = $flags['multi'];
+        $result['@self']['deleted'] = $flags['deleted'];
+
+        return $result;
+    }//end describeSearchResult()
 
     /**
      * Add `@self.snippet` to each row when the query asks `_snippet=true`

@@ -152,16 +152,9 @@ final class SeedFileEntry {
 			return [];
 		}
 
-		return [
-			self::failure(
-				file: $file,
-				what: [
-					'entity' => 'register',
-					'slug'   => '',
-					'reason' => $failedRegisters . ' register(s) could not be imported; the log names them',
-				]
-			),
-		];
+		$reason = $failedRegisters . ' register(s) could not be imported; the log names them';
+
+		return [self::failure(file: $file, what: ['entity' => 'register', 'slug' => '', 'reason' => $reason])];
 	}//end skippedRegisters()
 
 	/**

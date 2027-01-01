@@ -65,6 +65,29 @@ final class PatternEscapes {
 	private const SINGLE_ESCAPES = '\\|.-^?*+{}()[]$';
 
 	/**
+	 * The members of each multi-character escape.
+	 *
+	 * @var array<string, string>
+	 */
+	private const CLASS_MEMBERS = [
+		'd' => '\p{Nd}',
+		'D' => '\P{Nd}',
+		's' => self::SPACE,
+		'S' => self::NON_SPACE,
+		'w' => '\p{L}\p{M}\p{N}\p{S}',
+		'W' => '\p{P}\p{Z}\p{C}',
+		'i' => self::NAME_START,
+		'c' => self::NAME_START.self::NAME_EXTRA,
+	];
+
+	/**
+	 * The negated name escapes and the escape each one negates.
+	 *
+	 * @var array<string, string>
+	 */
+	private const NEGATED_ESCAPES = ['I' => 'i', 'C' => 'c'];
+
+	/**
 	 * An escape: `\` and what follows.
 	 *
 	 * @param array<int, string>   $chars The pattern's characters.
@@ -145,30 +168,19 @@ final class PatternEscapes {
 	 * @throws UnsupportedPatternException On a negated name class inside a class.
 	 */
 	private function classEscape(string $letter, array $state): ?string {
-		$members = [
-			'd' => '\p{Nd}',
-			'D' => '\P{Nd}',
-			's' => self::SPACE,
-			'S' => self::NON_SPACE,
-			'w' => '\p{L}\p{M}\p{N}\p{S}',
-			'W' => '\p{P}\p{Z}\p{C}',
-			'i' => self::NAME_START,
-			'c' => self::NAME_START.self::NAME_EXTRA,
-		];
 		if ($state['inClass'] === true) {
-			return $this->classMember(letter: $letter, members: $members, pattern: $state['pattern']);
+			return $this->classMember(letter: $letter, members: self::CLASS_MEMBERS, pattern: $state['pattern']);
 		}
 
-		$negated = ['I' => 'i', 'C' => 'c'];
-		if (isset($negated[$letter]) === true) {
-			return '[^'.$members[$negated[$letter]].']';
+		if (isset(self::NEGATED_ESCAPES[$letter]) === true) {
+			return '[^'.self::CLASS_MEMBERS[self::NEGATED_ESCAPES[$letter]].']';
 		}
 
-		if (isset($members[$letter]) === false) {
+		if (isset(self::CLASS_MEMBERS[$letter]) === false) {
 			return null;
 		}
 
-		return '['.$members[$letter].']';
+		return '['.self::CLASS_MEMBERS[$letter].']';
 	}//end classEscape()
 
 	/**

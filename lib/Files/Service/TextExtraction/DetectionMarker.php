@@ -87,7 +87,7 @@ class DetectionMarker {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/archive/2026-12-05-redaction-policy-as-data/tasks.md#task-2.2
+	 * @spec openspec/specs/redaction-policy/spec.md
 	 */
 	private function presetFromPolicy(EntityRelation $relation, array $detected): void {
 		$match = self::ruleMatch(detected: $detected);

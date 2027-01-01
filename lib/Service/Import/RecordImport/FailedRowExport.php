@@ -103,7 +103,7 @@ class FailedRowExport {
 	 * @return array{reasons: array<int, string>, unplaced: int}
 	 */
 	private static function reasonsByLine(array $failures): array {
-		$reasons = [];
+		$byLine = [];
 		$unplaced = 0;
 		foreach ($failures as $failure) {
 			if (($failure['line'] ?? null) === null) {
@@ -111,14 +111,10 @@ class FailedRowExport {
 				continue;
 			}
 
-			$line = (int)$failure['line'];
-			if (isset($reasons[$line]) === true) {
-				$reasons[$line] .= '; ' . $failure['reason'];
-				continue;
-			}
-
-			$reasons[$line] = $failure['reason'];
+			$byLine[(int)$failure['line']][] = $failure['reason'];
 		}
+
+		$reasons = array_map(static fn (array $lineReasons): string => implode('; ', $lineReasons), $byLine);
 
 		return ['reasons' => $reasons, 'unplaced' => $unplaced];
 	}//end reasonsByLine()

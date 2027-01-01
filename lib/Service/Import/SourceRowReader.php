@@ -341,19 +341,32 @@ class SourceRowReader implements SourceRowReaderInterface {
 				continue;
 			}
 
-			// An integriq MigrationRecord (#4167) yields its data, carrying its provenance.
-			if (Provenance::isRecord(entry: $entry) === true) {
-				$entry = Provenance::rowData(entry: $entry);
-			}
-
 			$rows[] = [
 				'row' => ($index + 1),
-				'data' => $entry,
+				'data' => self::entryData(entry: $entry),
 			];
 		}
 
 		return $rows;
 	}//end readJson()
+
+	/**
+	 * The row data of one JSON entry.
+	 *
+	 * An integriq MigrationRecord (#4167) yields its data, carrying its provenance;
+	 * any other entry is the row data as it is.
+	 *
+	 * @param array<string, mixed> $entry The decoded entry.
+	 *
+	 * @return array<string, mixed> The row data.
+	 */
+	private static function entryData(array $entry): array {
+		if (Provenance::isRecord(entry: $entry) === true) {
+			return Provenance::rowData(entry: $entry);
+		}
+
+		return $entry;
+	}//end entryData()
 
 	/**
 	 * Decode a JSON file into an array.

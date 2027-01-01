@@ -151,8 +151,8 @@ final class PropertyDefaults {
 		// The keys the data sends as null or as an empty string; a key left out is not among them.
 		$sentEmpty = array_merge(array_keys($data, null, true), array_keys($data, '', true));
 		$cleared   = [];
-		foreach ($declared as $key => $property) {
-			if (in_array($key, $sentEmpty, true) === true && self::isRequiredWithDefault(property: $property, listed: in_array($key, $required, true)) === true) {
+		foreach (array_intersect_key($declared, array_flip($sentEmpty)) as $key => $property) {
+			if (self::isRequiredWithDefault(property: $property, listed: in_array($key, $required, true)) === true) {
 				$cleared[] = (string)$key;
 			}
 		}

@@ -54,6 +54,8 @@ use OCA\OpenRegister\Service\Flow\FlowRunQueueOptions;
 #[UsesClass(\OCA\OpenRegister\WorkflowEngine\LifecycleEventObject::class)]
 #[UsesClass(\OCA\OpenRegister\WorkflowEngine\RunFlowOperationFlows::class)]
 #[UsesClass(\OCA\OpenRegister\Event\ObjectCreatedEvent::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\AppInfo\ClassAliasMap::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Kernel\Contracts\Objects\QuietWrites::class)]
 final class RunFlowOperationTest extends TestCase {
 
 	/**

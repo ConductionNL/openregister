@@ -186,8 +186,7 @@ class ContentSearchHandler {
 	 */
 	public function widen(ContentSearchWidening $widening, ContentSearchGuards $guards=new ContentSearchGuards()): array {
 		$page = $widening->page;
-		$term = $widening->searchTerm();
-		if ($term === null || $page->limit === 0) {
+		if ($widening->searchTerm() === null || $page->limit === 0) {
 			return $page->unchanged();
 		}
 
@@ -197,17 +196,7 @@ class ContentSearchHandler {
 			return $page->unchanged();
 		}
 
-		$resolved = $this->ownersInScope(query: $widening->query, candidates: $candidates);
-		// The id restriction the metadata arm ran under (a selection, or the set a
-		// history predicate narrowed to) holds for the chunk arm too (#4038).
-		$resolved = array_filter($resolved, static fn (ObjectEntity $owner): bool => $widening->allowsId(object: $owner));
-		$resolved = $this->ownersPassingFilters(widening: $widening, owners: $resolved, guards: $guards);
-
-		// Owners the metadata arm matches too are already in its total; the
-		// rest is the chunk arm. See the docblock for why this is asked of the
-		// metadata arm itself rather than read off this page.
-		$overlap   = $this->metadataArmOverlap(widening: $widening, owners: $resolved, guards: $guards);
-		$chunkOnly = array_diff_key($resolved, $overlap);
+		$chunkOnly = $this->chunkOnlyOwners(widening: $widening, candidates: $candidates, guards: $guards);
 
 		return [
 			'results' => array_merge($page->results, $this->withMatchedFiles(rows: $this->pageChunkArm(page: $page, chunkOnly: $chunkOnly))),
@@ -215,6 +204,31 @@ class ContentSearchHandler {
 			'chunkOnlyGroups' => array_values($this->probes->groupOwnersByTable(owners: $chunkOnly)),
 		];
 	}//end widen()
+
+	/**
+	 * The chunk-hit owners in scope that only the chunk arm matched.
+	 *
+	 * Owners the metadata arm matches too are already in its total; the rest
+	 * is the chunk arm. This is asked of the metadata arm itself rather than
+	 * read off the page (see widen()).
+	 *
+	 * @param ContentSearchWidening $widening   The query, the metadata page and the caller's organisation.
+	 * @param ObjectEntity[]        $candidates The resolved chunk owners in hit order.
+	 * @param ContentSearchGuards   $guards     Whether RBAC and multitenancy apply, for the caller's organisation.
+	 *
+	 * @return array<string, ObjectEntity> The chunk-only owners, keyed by uuid.
+	 *
+	 * @spec openspec/specs/zoeken-filteren/spec.md
+	 */
+	private function chunkOnlyOwners(ContentSearchWidening $widening, array $candidates, ContentSearchGuards $guards): array {
+		$resolved = $this->ownersInScope(query: $widening->query, candidates: $candidates);
+		// The id restriction the metadata arm ran under (a selection, or the set a
+		// history predicate narrowed to) holds for the chunk arm too (#4038).
+		$resolved = array_filter($resolved, static fn (ObjectEntity $owner): bool => $widening->allowsId(object: $owner));
+		$resolved = $this->ownersPassingFilters(widening: $widening, owners: $resolved, guards: $guards);
+
+		return array_diff_key($resolved, $this->metadataArmOverlap(widening: $widening, owners: $resolved, guards: $guards));
+	}//end chunkOnlyOwners()
 
 	/**
 	 * The facet query over one table's chunk-only owners (#4039).

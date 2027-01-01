@@ -69,6 +69,24 @@ final class BrokerCallPath {
 	 * @spec openspec/specs/credential-broker/spec.md
 	 */
 	public function send(BrokerCaller $caller, BrokerOutboundCall $call): array {
+		$run = $this->runOf(caller: $caller, call: $call);
+		$this->admitCall(run: $run);
+		$run->url = $this->lockedCallUrl(run: $run);
+
+		return $this->dispatch->dispatchCall(run: $run);
+	}//end send()
+
+	/**
+	 * The run of one brokered call: the admitted credential, the caller and the call as asked.
+	 *
+	 * @param BrokerCaller       $caller The calling app, acting user and credential.
+	 * @param BrokerOutboundCall $call   The method, path, headers and body asked for.
+	 *
+	 * @return BrokerCallRun The run, before the guards fill in its credential and provider.
+	 *
+	 * @throws CredentialAccessDeniedException When the credential name stands for more than one admitted credential.
+	 */
+	private function runOf(BrokerCaller $caller, BrokerOutboundCall $call): BrokerCallRun {
 		$run = new BrokerCallRun();
 		$run->credentialId = $this->admission->credentialUuid(
 			ask: new CredentialAdmissionRequest(credentialId: $caller->credentialId, actingUserId: $caller->actingUserId)
@@ -81,11 +99,8 @@ final class BrokerCallPath {
 		$run->body         = $call->body;
 		$run->actingUserId = $caller->actingUserId;
 
-		$this->admitCall(run: $run);
-		$run->url = $this->lockedCallUrl(run: $run);
-
-		return $this->dispatch->dispatchCall(run: $run);
-	}//end send()
+		return $run;
+	}//end runOf()
 
 	/**
 	 * Guards 1 to 3 of a brokered call: admit the caller to the credential, check the

@@ -66,7 +66,7 @@ class TextSearchedMarker {
 	 *
 	 * @return array<int, mixed>
 	 *
-	 * @spec openspec/changes/archive/2026-12-05-large-file-handling/tasks.md#task-1-3
+	 * @spec openspec/specs/file-actions/spec.md
 	 */
 	public function mark(array $results): array {
 		foreach ($results as $index => $hit) {
@@ -98,7 +98,7 @@ class TextSearchedMarker {
 	 *
 	 * @return int|null The ceiling in bytes, or null.
 	 *
-	 * @spec openspec/changes/archive/2026-12-05-large-file-handling/tasks.md#task-1-3
+	 * @spec openspec/specs/file-actions/spec.md
 	 */
 	public static function skippedCeiling(array $chunks): ?int {
 		foreach ($chunks as $chunk) {

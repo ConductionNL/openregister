@@ -418,21 +418,12 @@ final class LifecycleStateValidator {
 	 * @return array<int, string> The hidden field names.
 	 */
 	private static function hiddenFieldsOf(mixed $block): array {
-		$entries = null;
-		if (is_array($block) === true) {
-			$entries = ($block['fields']['hidden'] ?? null);
+		$entries = [];
+		if (is_array($block) === true && is_array(($block['fields']['hidden'] ?? null)) === true) {
+			$entries = array_values($block['fields']['hidden']);
 		}
 
-		if (is_array($entries) === false) {
-			return [];
-		}
-
-		$hidden = [];
-		foreach ($entries as $entry) {
-			$hidden = array_merge($hidden, self::namedFieldsOf(entry: $entry));
-		}
-
-		return $hidden;
+		return array_merge([], ...array_map(static fn (mixed $entry): array => self::namedFieldsOf(entry: $entry), $entries));
 	}//end hiddenFieldsOf()
 
 	/**

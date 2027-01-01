@@ -61,6 +61,8 @@ final class BulkObjectQuota {
 	/**
 	 * Split prepared rows into those within the cap and those refused.
 	 *
+	 * A row that is not counted has no tally, and a row without a tally is always admitted.
+	 *
 	 * @param array<int, array<string, mixed>> $rows        The prepared rows, `@self` stamped.
 	 * @param array<string, bool>              $storedUuids Uuids of rows that update a stored object.
 	 * @param Closure                          $schemaOf    Resolves a schema reference to a Schema.
@@ -75,13 +77,11 @@ final class BulkObjectQuota {
 		$passed  = [];
 		$refused = [];
 		foreach ($rows as $row) {
-			// A row that is not counted has no tally, and a row without a tally is always admitted.
 			$tally = $tallies->for(scope: self::scopeOf(row: $row, storedUuids: $storedUuids));
 			if (self::admitted(tally: $tally) === true) {
 				$passed[] = $row;
 				continue;
 			}
-
 			$refused[] = self::refusal(row: $row, tally: $tally);
 		}
 
@@ -132,6 +132,17 @@ final class BulkObjectQuota {
 			return null;
 		}
 
+		return self::scopeFrom(self: $self);
+	}//end scopeOf()
+
+	/**
+	 * The register, schema and organisation a row's `@self` names; null when one is missing.
+	 *
+	 * @param array<string, mixed> $self The row's `@self`.
+	 *
+	 * @return array{register: string, schema: string, organisation: string}|null The scope.
+	 */
+	private static function scopeFrom(array $self): ?array {
 		$scope = [
 			'register'     => self::reference(value: ($self['register'] ?? null)),
 			'schema'       => self::reference(value: ($self['schema'] ?? null)),
@@ -142,7 +153,7 @@ final class BulkObjectQuota {
 		}
 
 		return $scope;
-	}//end scopeOf()
+	}//end scopeFrom()
 
 	/**
 	 * Whether a row's `@self` names a stored object, so the row is an update that is not counted.

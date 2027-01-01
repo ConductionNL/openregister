@@ -72,13 +72,31 @@ class WebhookAttemptRunner {
 			$response = $send();
 			$this->breaker->count(key: $key, statusCode: (int) $response['status_code']);
 			return $this->recorder->recordResponse(delivery: $attempt, response: $response);
-		} catch (RequestException | ConnectException $e) {
-			// A ConnectException is not a RequestException in Guzzle 7, but a failed delivery all the
-			// same: counted as the receiver's failure and retried while the webhook has retries left.
-			$this->breaker->count(key: $key, statusCode: ($this->failureStatus)($e));
-			return $this->recorder->recordRequestFailure(delivery: $attempt, exception: $e);
 		} catch (\Exception $e) {
-			return $this->recorder->recordUnexpectedFailure(delivery: $attempt, exception: $e);
+			return $this->failed(attempt: $attempt, exception: $e);
 		}
 	}//end run()
+
+	/**
+	 * Record a failed attempt: a request failure counts against the receiver, anything else does not.
+	 *
+	 * A ConnectException is not a RequestException in Guzzle 7, but a failed delivery all the same,
+	 * so it is counted as the receiver's failure and retried while the webhook has retries left.
+	 *
+	 * @param WebhookDeliveryAttempt $attempt   The attempt that failed.
+	 * @param \Exception             $exception What went wrong.
+	 *
+	 * @return bool Success status
+	 */
+	private function failed(WebhookDeliveryAttempt $attempt, \Exception $exception): bool {
+		if ($exception instanceof RequestException === false && $exception instanceof ConnectException === false) {
+			return $this->recorder->recordUnexpectedFailure(delivery: $attempt, exception: $exception);
+		}
+
+		$this->breaker->count(
+			key: $this->breaker->key(webhook: $attempt->webhook),
+			statusCode: ($this->failureStatus)($exception)
+		);
+		return $this->recorder->recordRequestFailure(delivery: $attempt, exception: $exception);
+	}//end failed()
 }//end class

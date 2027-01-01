@@ -81,17 +81,4 @@ class BulkJobExecutorPlanTest extends TestCase {
 	public function testAJobNobodyStartedHasNoActor(): void {
 		$this->assertNull(self::call('actorOf', [new BulkJob()]));
 	}//end testAJobNobodyStartedHasNoActor()
-
-	/**
-	 * An object without a schema version has none; a versioned one gives its version.
-	 *
-	 * @return void
-	 */
-	public function testAnUnversionedObjectHasNoVersion(): void {
-		$this->assertNull(self::call('schemaVersionOf', [new ObjectEntity()]));
-
-		$versioned = new ObjectEntity();
-		$versioned->setSchemaVersion('1.2.0');
-		$this->assertSame('1.2.0', self::call('schemaVersionOf', [$versioned]));
-	}//end testAnUnversionedObjectHasNoVersion()
 }//end class

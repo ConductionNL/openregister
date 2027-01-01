@@ -60,10 +60,19 @@ final class ClassificationDeclarationValidator {
 			$errors,
 			self::located(where: 'property', problem: self::propertyProblem(property: ($block['property'] ?? null), properties: $properties))
 		);
-		if ($errors !== []) {
-			return $errors;
-		}
 
+		return ($errors !== []) ? $errors : $this->declaredErrors(block: $block, properties: $properties);
+	}//end validate()
+
+	/**
+	 * The faults in the default, the clearances, the ceilings, the floor and the administrator clearance of a block whose levels and property hold.
+	 *
+	 * @param array<string,mixed> $block      The block, its levels already checked.
+	 * @param array<string,mixed> $properties The schema's properties.
+	 *
+	 * @return array<int, string>
+	 */
+	private function declaredErrors(array $block, array $properties): array {
 		$levels = array_values($block['levels']);
 
 		return array_merge(
@@ -73,7 +82,7 @@ final class ClassificationDeclarationValidator {
 			$this->floorErrors(floor: ($block['floor'] ?? null), properties: $properties),
 			$this->administratorErrors(block: $block)
 		);
-	}//end validate()
+	}//end declaredErrors()
 
 	/**
 	 * A declared `administratorClearance`, when one is written: `top` or `groups`.

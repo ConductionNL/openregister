@@ -121,16 +121,35 @@ class EmailLinkReconciler {
 	private function reconcile(int $mailAccountId, int $expungedId): array {
 		$links = $this->accountLinks->findByMailAccount(mailAccountId: $mailAccountId);
 		$gone  = $this->goneLinks(links: $links, expungedId: $expungedId);
-		$tally = ['kept' => (count($links) - count($gone)), 'repointed' => 0, 'removed' => 0];
-		if ($gone === []) {
-			return $tally;
-		}
+		$round = [
+			'copies'     => $this->storedCopies(mailAccountId: $mailAccountId, links: $gone, exceptId: $expungedId),
+			'taken'      => array_fill_keys(array_map(fn (EmailLink $link): string => $this->linkKey(link: $link), $links), true),
+			'expungedId' => $expungedId,
+		];
+		$settled = $this->settleGone(gone: $gone, round: $round);
+		$settled['kept'] += (count($links) - count($gone));
 
-		$copies = $this->storedCopies(mailAccountId: $mailAccountId, links: $gone, exceptId: $expungedId);
-		$taken  = array_fill_keys(array_map(fn (EmailLink $link): string => $this->linkKey(link: $link), $links), true);
+		return $settled;
+	}//end reconcile()
+
+	/**
+	 * Keep, repoint or remove each link whose message row is gone.
+	 *
+	 * The round holds the stored copies by `Message-ID`, the link keys in use and the expunged message id.
+	 *
+	 * @param list<EmailLink> $gone  The links without a stored message row.
+	 * @param array           $round The copies, taken keys and expunged id of this reconcile.
+	 *
+	 * @psalm-param array{copies: array<string, array{id: int, uid: string}>, taken: array<string, true>, expungedId: int} $round
+	 *
+	 * @return array{kept: int, repointed: int, removed: int} What happened to those links.
+	 */
+	private function settleGone(array $gone, array $round): array {
+		$tally = ['kept' => 0, 'repointed' => 0, 'removed' => 0];
+		$taken = $round['taken'];
 		foreach ($gone as $link) {
-			$copy = ($copies[(string) $link->getRfcMessageId()] ?? null);
-			if ($copy === null && self::staysWithoutCopy(link: $link, expungedId: $expungedId) === true) {
+			$copy = ($round['copies'][(string) $link->getRfcMessageId()] ?? null);
+			if ($copy === null && self::staysWithoutCopy(link: $link, expungedId: $round['expungedId']) === true) {
 				$tally['kept']++;
 				continue;
 			}
@@ -139,7 +158,7 @@ class EmailLinkReconciler {
 		}
 
 		return $tally;
-	}//end reconcile()
+	}//end settleGone()
 
 	/**
 	 * The links whose Mail message row is gone, counting the expunged message as gone.
