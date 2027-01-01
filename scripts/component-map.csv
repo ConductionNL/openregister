@@ -2241,6 +2241,7 @@ Search/Service/Reporting/ReportSectionQuery.php,90,Search,Search,Search/Service/
 Search/Service/Reporting/ReportSectionSource.php,25,Search,Search,Search/Service/Reporting/ReportSectionSource.php,0,,Search
 Search/Service/Reporting/ReportSeriesForecast.php,,Search,,,,,Search
 Search/Service/Reporting/ReportGroupLabel.php,,Search,,,,,Search
+Search/Service/Reporting/InstancePairAnswer.php,,Search,,,,,Search
 Search/Service/Reporting/ReportInstanceObjects.php,,Search,,,,,Search
 Search/Service/Reporting/ReportInstanceRoute.php,,Search,,,,,Search
 Search/Service/Reporting/ReportSectionReaders.php,,Search,,,,,Search
@@ -5127,7 +5128,7 @@ Service/DeclaredRow.php,,Service,,,,,Core
 Service/DeepLinkRegistryServiceInterface.php,,Service,,,,,Kernel
 Service/CommentsCollectionCatalog.php,,Service,,,,,Processes
 Kernel/Contracts/DeepLinkResolverInterface.php,,Kernel,,,,,Kernel
-Service/DemoDataServiceInterface.php,,Service,,,,,Kernel
+Kernel/Contracts/Core/DemoDataServiceInterface.php,,Kernel,,,,,Kernel
 Service/DescriptorImportTarget.php,,Service,,,,,Configuration
 Service/DescriptorImports.php,,Service,,,,,Configuration
 Service/ShippedDescriptorFiles.php,,Service,,,,,Configuration
@@ -5260,10 +5261,6 @@ Service/RegisterSchemaMappers.php,,Service,,,,,Core
 Service/RegisterScopedSchemaResolverInterface.php,,Service,,,,,Core
 Service/RegisterScopedSchemaResolvers.php,,Service,,,,,Core
 Service/RegisterServiceHelpers.php,,Service,,,,,Core
-Service/RegisterServiceInterface.php,,Service,,,,,Kernel
-Service/RegisterServiceListInterface.php,,Service,,,,,Kernel
-Service/RegisterServiceReaderInterface.php,,Service,,,,,Kernel
-Service/RegisterServiceWriterInterface.php,,Service,,,,,Kernel
 Service/RegisterServiceStorage.php,,Service,,,,,Core
 Service/RegisterSlugProbe.php,,Service,,,,,Core
 Service/RetentionClock.php,,Service,,,,,Compliance
@@ -7562,6 +7559,10 @@ Db/MagicMapper/PlanExpand.php,,Db,,,,,Core
 Db/MagicMapper/Plan/Expand.php,,Db,,,,,Core
 Event/QuietAwareEvent.php,,Event,,,,,Kernel
 Event/QuietEventTrait.php,,Event,,,,,Kernel
+Kernel/Contracts/Core/RegisterServiceInterface.php,,Kernel,,,,,Core
+Kernel/Contracts/Core/RegisterServiceListInterface.php,,Kernel,,,,,Core
+Kernel/Contracts/Core/RegisterServiceReaderInterface.php,,Kernel,,,,,Core
+Kernel/Contracts/Core/RegisterServiceWriterInterface.php,,Kernel,,,,,Core
 Kernel/Contracts/Core/RevealFlusherInterface.php,,Kernel,,,,,Core
 BackgroundJob/PhotoGpsSweepJob.php,,BackgroundJob,,,,,Integrations
 Command/Support/CommandOptions.php,,Command,,,,,Kernel
