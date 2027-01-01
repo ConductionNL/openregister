@@ -310,15 +310,14 @@ final class SnippetBuilder {
 	 * @return string
 	 */
 	private function mark(string $text, array $terms): string {
-		$pattern = '/(' . implode('|', array_map(static fn (string $term): string => preg_quote($term, '/'), $terms)) . ')/iu';
-		$pieces = preg_split($pattern, $text, -1, PREG_SPLIT_DELIM_CAPTURE);
+		$pieces = preg_split($this->termPattern(terms: $terms), $text, -1, PREG_SPLIT_DELIM_CAPTURE);
 		if ($pieces === false) {
-			return htmlspecialchars($text, (ENT_QUOTES | ENT_HTML5), 'UTF-8');
+			return $this->escape(text: $text);
 		}
 
 		$marked = '';
 		foreach ($pieces as $index => $piece) {
-			$escaped = htmlspecialchars($piece, (ENT_QUOTES | ENT_HTML5), 'UTF-8');
+			$escaped = $this->escape(text: $piece);
 			if ($index % 2 === 1) {
 				$escaped = '<mark>' . $escaped . '</mark>';
 			}
@@ -328,4 +327,26 @@ final class SnippetBuilder {
 
 		return $marked;
 	}//end mark()
+
+	/**
+	 * The pattern that matches any of the terms, case-insensitively, as one captured group.
+	 *
+	 * @param list<string> $terms The terms, longest first.
+	 *
+	 * @return string
+	 */
+	private function termPattern(array $terms): string {
+		return '/(' . implode('|', array_map(static fn (string $term): string => preg_quote($term, '/'), $terms)) . ')/iu';
+	}//end termPattern()
+
+	/**
+	 * Escape a text for HTML.
+	 *
+	 * @param string $text The text.
+	 *
+	 * @return string
+	 */
+	private function escape(string $text): string {
+		return htmlspecialchars($text, (ENT_QUOTES | ENT_HTML5), 'UTF-8');
+	}//end escape()
 }//end class
