@@ -8928,6 +8928,8 @@ deptrac:
         - type: directory
           value: 'lib/Service/File/FilePublishingParts[.]php$'
         - type: directory
+          value: 'lib/Service/File/FileRegions[.]php$'
+        - type: directory
           value: 'lib/Service/File/FileRename[.]php$'
         - type: directory
           value: 'lib/Service/File/FileServicePlatform[.]php$'
@@ -9041,6 +9043,8 @@ deptrac:
           value: 'lib/Service/File/TiffPageRows[.]php$'
         - type: directory
           value: 'lib/Service/File/TiffPageShape[.]php$'
+        - type: directory
+          value: 'lib/Service/File/TypedImage[.]php$'
         - type: directory
           value: 'lib/Service/File/UpdateFileGuards[.]php$'
         - type: directory
