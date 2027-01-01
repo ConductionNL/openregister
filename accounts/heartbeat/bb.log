@@ -3451,3 +3451,4 @@ pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=prese
 2027-01-01T11:05:07Z bb-7 end ConductionNL/integriq#6264 red main (gates 55 and 60) fixed in PR #6265 on auto-merge; portaliq#5143 seven refactor slices (#6140 #6141 #6143 #6145 #6148 #6154 #6156); reviews: dossiq#11215 APPROVE, dossiq#11214 APPROVE, openregister#23559 CHANGES (new unit with 3 params fails gate 122)
 - 2027-01-01T11:05:07Z bb-7 run-end 39m reason:story-done-next-taken stories:ConductionNL/integriq#6264,ConductionNL/portaliq#5143
 2027-01-01T11:18:58Z bb-6 start pat-check bb as=bobdebouwer-conduction source=PAT graphql=blocked write=WRITE verdict=NO-GRAPHQL config skill:yes reviewskill:no
+2027-01-01T11:26:22Z bb-7 start pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL config skill:yes reviewskill:yes
