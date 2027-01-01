@@ -3338,3 +3338,5 @@ pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=prese
 - 2027-01-01T05:32:12Z bb-3 run-end 35m reason:context-full stories:ConductionNL/decidiq#3647
 2027-01-01T05:26:42Z bb-7 start pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL config skill:yes reviewskill:yes
 2027-01-01T05:33:06Z bb-8 start pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL config skill:yes reviewskill:yes
+2027-01-01T06:11:16Z bb-8 end ConductionNL/shillinq#5111 six coverage slices as PRs into feature/test-coverage (shillinq#5112 #5449; #5111 #5450 #5451 #5452 #5453 #5455); reviewed learniq#4609 x2, learniq#4608 (changes), openregister#23520, openregister#23524, pipelinq#6798, pipelinq#6800, decidiq#3707, filinq#3492, shillinq#5454
+- 2027-01-01T06:11:16Z bb-8 run-end 38m reason:other: 45-minute run used stories:ConductionNL/shillinq#5112,ConductionNL/shillinq#5111
