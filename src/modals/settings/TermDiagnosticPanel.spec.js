@@ -1,4 +1,4 @@
-/**
+/*!
  * TermDiagnosticPanel: asks the term diagnostic when a term ends under the
  * calendar in the form and lists the days it walked.
  *
@@ -6,6 +6,7 @@
  * @copyright 2026 Conduction B.V.
  * @spec openspec/specs/flow-business-timers/spec.md#requirement-the-diagnostic-is-reachable-from-the-calendar-admin-page-and-by-deep-link
  */
+
 import axios from '@nextcloud/axios'
 import { flushPromises, mount } from '@vue/test-utils'
 import TermDiagnosticPanel, {

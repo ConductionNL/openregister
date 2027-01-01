@@ -528,15 +528,7 @@ class PartyRoleService implements PartyRoleServiceInterface {
 	 * @return PartyLinkRecordInterface&Entity The stored link, unchanged when the payload carried none of the keys.
 	 */
 	private function applyPeriodAndNote(PartyLinkRecordInterface&Entity $link, array $payload): PartyLinkRecordInterface&Entity {
-		$touched = false;
-		foreach (['validFrom' => 'setValidFrom', 'validUntil' => 'setValidUntil'] as $key => $setter) {
-			if (array_key_exists($key, $payload) === false) {
-				continue;
-			}
-
-			$link->{$setter}(self::dateOrNull(value: $payload[$key]));
-			$touched = true;
-		}
+		$touched = $this->applyPeriod(link: $link, payload: $payload);
 
 		if (array_key_exists('note', $payload) === true) {
 			$link->setNote(self::text(value: $payload['note']));
@@ -549,6 +541,28 @@ class PartyRoleService implements PartyRoleServiceInterface {
 
 		return $this->records->links->update($link);
 	}//end applyPeriodAndNote()
+
+	/**
+	 * Set the validity dates a payload carries; a key absent is left alone, empty clears.
+	 *
+	 * @param PartyLinkRecordInterface&Entity $link The link.
+	 * @param array<string, mixed> $payload The payload.
+	 *
+	 * @return bool Whether the payload carried a validity date.
+	 */
+	private function applyPeriod(PartyLinkRecordInterface&Entity $link, array $payload): bool {
+		$touched = false;
+		foreach (['validFrom' => 'setValidFrom', 'validUntil' => 'setValidUntil'] as $key => $setter) {
+			if (array_key_exists($key, $payload) === false) {
+				continue;
+			}
+
+			$link->{$setter}(self::dateOrNull(value: $payload[$key]));
+			$touched = true;
+		}
+
+		return $touched;
+	}//end applyPeriod()
 
 	/**
 	 * The schema behind an id, null when there is none.

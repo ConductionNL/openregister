@@ -112,7 +112,7 @@ class PersonalTokenGrantStore {
 	}//end read()
 
 	/**
-	 * The grant a token carries, as `TokenGrant::fromStored()` reads it.
+	 * The grant a token carries, as `StoredTokenGrant::read()` reads it.
 	 *
 	 * @param string $uid     The token's owner.
 	 * @param string $tokenId The token id.
@@ -127,7 +127,7 @@ class PersonalTokenGrantStore {
 			return null;
 		}
 
-		return TokenGrant::fromStored(stored: $record['grant'], tokenId: self::actorId(tokenId: $tokenId));
+		return StoredTokenGrant::read(stored: $record['grant'], tokenId: self::actorId(tokenId: $tokenId));
 	}//end grantFor()
 
 	/**

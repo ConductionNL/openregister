@@ -25,7 +25,7 @@ namespace OCA\OpenRegister\Listener\Support;
 /**
  * A gated write judged against one change gate: the write, the chain whose gate judges it and the fields it changes.
  *
- * @spec openspec/changes/records-change-held-for-approval/specs/approval-workflow/spec.md#requirement-an-approval-chain-can-hold-a-change-until-it-is-approved
+ * @spec openspec/specs/approval-workflow/spec.md#requirement-an-approval-chain-can-hold-a-change-until-it-is-approved
  */
 final readonly class HeldChange {
 	/**
@@ -35,7 +35,7 @@ final readonly class HeldChange {
 	 * @param string               $chainKey The chain whose change gate judges the write.
 	 * @param array<string, mixed> $changes  The changed fields and their new values.
 	 *
-	 * @spec openspec/changes/records-change-held-for-approval/specs/approval-workflow/spec.md#requirement-an-approval-chain-can-hold-a-change-until-it-is-approved
+	 * @spec openspec/specs/approval-workflow/spec.md#requirement-an-approval-chain-can-hold-a-change-until-it-is-approved
 	 */
 	public function __construct(
 		public GatedWrite $write,

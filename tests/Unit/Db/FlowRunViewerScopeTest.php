@@ -35,6 +35,11 @@ use PHPUnit\Framework\TestCase;
 #[UsesClass(\OCA\OpenRegister\Db\FlowRunMapper::class)]
 #[UsesClass(\OCA\OpenRegister\Db\FlowRunFilter::class)]
 #[UsesClass(\OCA\OpenRegister\Db\FlowRunListing::class)]
+#[UsesClass(\OCA\OpenRegister\Db\FlowRun\FlowRunConditions::class)]
+#[UsesClass(\OCA\OpenRegister\Db\FlowRun\FlowRunFlowCounts::class)]
+#[UsesClass(\OCA\OpenRegister\Db\FlowRun\FlowRunRetentionSweep::class)]
+#[UsesClass(\OCA\OpenRegister\Db\FlowRun\FlowRunStoredColumns::class)]
+#[UsesClass(\OCA\OpenRegister\Db\FlowRun\FlowRunTableParts::class)]
 class FlowRunViewerScopeTest extends TestCase {
 	use RecordsQueries;
 

@@ -15,7 +15,7 @@
  *
  * @link https://OpenRegister.app
  *
- * @spec openspec/changes/archive/2026-12-05-archive-members-are-searchable/specs/text-extraction/spec.md
+ * @spec openspec/specs/text-extraction/spec.md
  */
 
 declare(strict_types=1);
@@ -29,7 +29,7 @@ namespace OCA\OpenRegister\Files\Service\TextExtraction;
  * Split from {@see ArchiveTextExtractor}, which walks the archive; this class
  * only turns one member's bytes into text.
  *
- * @spec openspec/changes/archive/2026-12-05-archive-members-are-searchable/specs/text-extraction/spec.md
+ * @spec openspec/specs/text-extraction/spec.md
  */
 class ArchiveMemberReader {
 
@@ -77,7 +77,7 @@ class ArchiveMemberReader {
 	 *
 	 * @return string|null The text, or null for a type without an extractor.
 	 *
-	 * @spec openspec/changes/archive/2026-12-05-archive-members-are-searchable/specs/text-extraction/spec.md#requirement-each-member-is-extracted-and-searchable-on-its-own-req-ams-002
+	 * @spec openspec/specs/text-extraction/spec.md#requirement-each-member-is-extracted-and-searchable-on-its-own-req-ams-002
 	 */
 	public function memberText(string $bytes, string $mimeType): ?string {
 		if (in_array($mimeType, self::SPREADSHEET_TYPES, true) === true) {

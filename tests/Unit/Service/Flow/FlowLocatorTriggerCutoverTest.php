@@ -55,6 +55,7 @@ use RuntimeException;
 #[UsesClass(\OCA\OpenRegister\Kernel\Contracts\RegisterSchemaRef::class)]
 #[UsesClass(\OCA\OpenRegister\Service\Flow\FlowLocatorStores::class)]
 #[UsesClass(\OCA\OpenRegister\AppInfo\ClassAliasMap::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Service\Flow\FlowSubjectLookup::class)]
 class FlowLocatorTriggerCutoverTest extends TestCase {
 
 	private FlowMapper|MockObject $mapper;

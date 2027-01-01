@@ -50,6 +50,7 @@ the canvas, not as an unlaid-out graph.
   to the original (same types, configs, joins and wiring; canvas positions
   preserved via DI)
   with XSD validation in the same test
+- @e2e exclude the interchange is a file format with no screen of its own; asserted by phpunit:Service\Flow\Bpmn\FlowBpmnScenarioRoundTripTest::testTheScenarioFlowValidatesAndComesBackTheSame
 
 #### Scenario: A failing end is an error end event
 
@@ -76,6 +77,7 @@ the canvas, not as an unlaid-out graph.
 - **THEN** it MUST succeed
 - **AND** a user without read access MUST receive the same refusal the flow
   read endpoint gives
+- @e2e exclude a download endpoint whose rule is the right it asks for, with no screen of its own; asserted by phpunit:Controller\FlowControllerLifecycleAccessGoldenTest::testAReaderExportsAndANonReaderGetsTheSameRefusalAsTheRead
 
 ### Requirement: BPMN import accepts a documented subset and reports every loss
 
@@ -153,6 +155,7 @@ constructs.
 - **THEN** the first flow's nodes MUST sit at the DI positions
 - **AND** the second MUST receive an automatic layout with no two nodes
   overlapping, rather than a pile at the origin
+- @e2e exclude the interchange is a file format with no screen of its own; asserted by phpunit:Service\Flow\Bpmn\FlowBpmnScenarioRoundTripTest::testTheScenarioFlowValidatesAndComesBackTheSame (DI positions) and phpunit:Service\Flow\Bpmn\FlowBpmnRoundTripTest::testAFileWithNoDiagramIsLaidOutRatherThanPiled
 
 #### Scenario: An invalid file is refused before mapping
 

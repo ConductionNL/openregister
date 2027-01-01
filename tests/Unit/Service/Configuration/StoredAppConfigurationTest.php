@@ -38,7 +38,7 @@ use Psr\Log\NullLogger;
  */
 #[CoversClass(StoredAppConfiguration::class)]
 #[UsesClass(AppImport::class)]
-#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Db\Configuration::class)]
+#[UsesClass(\OCA\OpenRegister\Db\Configuration::class)]
 final class StoredAppConfigurationTest extends TestCase
 {
 

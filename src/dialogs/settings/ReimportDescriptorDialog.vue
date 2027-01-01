@@ -31,7 +31,7 @@ import { CnDialog, CnDialogActions } from '@conduction/nextcloud-vue'
 /**
  * The question asked before a register descriptor is re-imported.
  *
- * @spec openspec/changes/reimport-real-register-configuration/specs/register-descriptor-admin/spec.md
+ * @spec openspec/specs/register-descriptor-admin/spec.md
  */
 export default {
 	name: 'ReimportDescriptorDialog',

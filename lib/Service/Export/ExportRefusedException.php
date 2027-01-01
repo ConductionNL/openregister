@@ -48,6 +48,6 @@ class ExportRefusedException extends RuleRefusedException {
 	 */
 	#[\Override]
 	protected function responseLabels(): array {
-		return ['error' => 'EXPORT_REFUSED', 'verb' => ExportRightService::ACTION];
+		return ['error' => 'EXPORT_REFUSED', 'verb' => ExportRightServiceInterface::ACTION];
 	}//end responseLabels()
 }//end class

@@ -25,27 +25,29 @@ use OCA\OpenRegister\Db\Schema\ShaclConfigurationException;
 use OCA\OpenRegister\Service\SchemaImport\Rdf\RdfDocumentParser;
 use OCA\OpenRegister\Service\Shacl\ShapesBodyCheck;
 use OCA\OpenRegister\Tests\Unit\Db\Schema\ConfigurationEntryRulesTest;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 
 /**
  * A shacl slice whose body does not parse is refused on save with
  * shapes_parse_failed, naming the line (shacl-validation REQ-SHV-002).
  *
- * @covers \OCA\OpenRegister\Service\Shacl\ShapesBodyCheck
- * @uses \OCA\OpenRegister\Service\SchemaImport\Rdf\RdfDocumentParser
- * @uses \OCA\OpenRegister\Service\SchemaImport\Fetch\SchemaFetchException
- * @uses \OCA\OpenRegister\Db\Schema\ShaclConfigurationException
- * @uses \OCA\OpenRegister\Db\Schema\ShaclConfigurationRule
- * @uses \OCA\OpenRegister\Db\Schema\ConfigurationCheck
- * @uses \OCA\OpenRegister\Db\Schema\ConfigurationEntryRules
- * @uses \OCA\OpenRegister\Db\Schema\ConfigurationValidator
- * @uses \OCA\OpenRegister\Db\Schema\ConfigurationValueRules
- * @uses \OCA\OpenRegister\Db\Schema\AnnotationVocabulary
- * @uses \OCA\OpenRegister\Db\Schema\TopLevelAnnotationFold
- * @uses \OCA\OpenRegister\Db\Schema\VocabularyEntries
  *
  * @spec openspec/changes/shacl-validation/specs/shacl-validation/spec.md
  */
+#[CoversClass(\OCA\OpenRegister\Service\Shacl\ShapesBodyCheck::class)]
+#[UsesClass(\OCA\OpenRegister\Service\SchemaImport\Rdf\RdfDocumentParser::class)]
+#[UsesClass(\OCA\OpenRegister\Service\SchemaImport\Fetch\SchemaFetchException::class)]
+#[UsesClass(\OCA\OpenRegister\Db\Schema\ShaclConfigurationException::class)]
+#[UsesClass(\OCA\OpenRegister\Db\Schema\ShaclConfigurationRule::class)]
+#[UsesClass(\OCA\OpenRegister\Db\Schema\ConfigurationCheck::class)]
+#[UsesClass(\OCA\OpenRegister\Db\Schema\ConfigurationEntryRules::class)]
+#[UsesClass(\OCA\OpenRegister\Db\Schema\ConfigurationValidator::class)]
+#[UsesClass(\OCA\OpenRegister\Db\Schema\ConfigurationValueRules::class)]
+#[UsesClass(\OCA\OpenRegister\Db\Schema\AnnotationVocabulary::class)]
+#[UsesClass(\OCA\OpenRegister\Db\Schema\TopLevelAnnotationFold::class)]
+#[UsesClass(\OCA\OpenRegister\Db\Schema\VocabularyEntries::class)]
 class ShapesBodyCheckTest extends TestCase
 {
 

@@ -227,11 +227,12 @@ class TaskProcessingTranslationProviderTest extends TestCase {
 			]
 		);
 
+		$provider = $this->provider([]);
 		$this->assertSame(
 			['core:text2text:translate' => 'Local translator', 'core:text2text' => 'Remote assistant'],
-			$this->provider([])->providerNames()
+			$provider->providerNames()
 		);
-		$this->assertSame('taskprocessing', $this->provider([])->getIdentifier());
+		$this->assertSame('taskprocessing', $provider->getIdentifier());
 	}
 
 	public function testATaskTypeWithoutAProviderIsLeftOutOfTheNames(): void {

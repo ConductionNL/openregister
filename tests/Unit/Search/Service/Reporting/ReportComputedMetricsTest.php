@@ -22,7 +22,7 @@ use OCA\OpenRegister\Search\Service\Reporting\ReportMetricExpression;
 use OCA\OpenRegister\Search\Service\Reporting\ReportPeriod;
 use OCA\OpenRegister\Search\Service\Reporting\ReportSectionQuery;
 use OCA\OpenRegister\Search\Service\Reporting\ReportSectionSource;
-use OCA\OpenRegister\Service\Aggregation\AggregationRunnerInterface;
+use OCA\OpenRegister\Kernel\Contracts\Core\AggregationRunnerInterface;
 use PHPUnit\Framework\TestCase;
 
 final class ReportComputedMetricsTest extends TestCase {
@@ -39,21 +39,21 @@ final class ReportComputedMetricsTest extends TestCase {
 	 */
 	private function sectionQuery(callable $answer): ReportSectionQuery {
 		$this->sent = [];
-		$runner = $this->createMock(AggregationRunnerInterface::class);
+		$runner = $this->createMock(type: AggregationRunnerInterface::class);
 		$runner->method('runAdhocByRef')->willReturnCallback(function (string $register, string $schema, AggregationQuery $query) use ($answer): array {
 			$this->sent[] = $query;
 			return $answer($query);
 		});
 
-		return new ReportSectionQuery(new AggregationControllerServices($runner, $this->createMock(TimeseriesRequestValidator::class)));
+		return new ReportSectionQuery(services: new AggregationControllerServices(runner: $runner, validator: $this->createMock(type: TimeseriesRequestValidator::class)));
 	}//end sectionQuery()
 
 	private static function source(): ReportSectionSource {
-		return new ReportSectionSource(['dataSource' => ['register' => 'crm', 'schema' => 'lead'], 'dateField' => 'created'], []);
+		return new ReportSectionSource(template: ['dataSource' => ['register' => 'crm', 'schema' => 'lead'], 'dateField' => 'created'], section: []);
 	}//end source()
 
 	private static function period(): ReportPeriod {
-		return new ReportPeriod('2026-01-01', '2026-12-31');
+		return new ReportPeriod(from: '2026-01-01', to: '2026-12-31');
 	}//end period()
 
 	/**
@@ -74,28 +74,28 @@ final class ReportComputedMetricsTest extends TestCase {
 
 	public function testARatioBetweenGroupsAppearsPerGroupAndADivisionByZeroIsEmpty(): void {
 		$section = ['type' => 'metric', 'title' => 'Conversion', 'groupBy' => 'owner', 'expression' => "COUNT(status='won') / COUNT(*) * 100", 'decimals' => 1, 'unit' => '%'];
-		$data = $this->sectionQuery(self::leadsPerOwner(...))->data(self::source(), $section, self::period());
+		$data = $this->sectionQuery(answer: self::leadsPerOwner(...))->data(self::source(), $section, self::period());
 
 		$this->assertSame(
-			[['key' => 'anna', 'value' => 40.0], ['key' => 'bram', 'value' => 0.0], ['key' => 'cleo', 'value' => null]],
-			$data['groups']
+			expected: [['key' => 'anna', 'value' => 40.0], ['key' => 'bram', 'value' => 0.0], ['key' => 'cleo', 'value' => null]],
+			actual: $data['groups']
 		);
-		$this->assertSame(1, $data['metric']['decimals']);
-		$this->assertSame('%', $data['metric']['unit']);
-		$this->assertCount(2, $this->sent, 'each aggregation runs once, grouped');
+		$this->assertSame(expected: 1, actual: $data['metric']['decimals']);
+		$this->assertSame(expected: '%', actual: $data['metric']['unit']);
+		$this->assertCount(expectedCount: 2, haystack: $this->sent, message: 'each aggregation runs once, grouped');
 		foreach ($this->sent as $query) {
-			$this->assertSame(['field' => 'owner'], $query->groupBy);
+			$this->assertSame(expected: ['field' => 'owner'], actual: $query->groupBy);
 		}
 	}//end testARatioBetweenGroupsAppearsPerGroupAndADivisionByZeroIsEmpty()
 
 	public function testAnAmountTimesARateIsCorrectToTheCent(): void {
 		$section = ['type' => 'metric', 'title' => 'Billable', 'expression' => 'SUM(hours) * AVG(rate)', 'decimals' => 2];
-		$data = $this->sectionQuery(static fn (AggregationQuery $query): array => ['value' => ($query->field === 'hours' ? 37.5 : 85.15)])
+		$data = $this->sectionQuery(answer: static fn (AggregationQuery $query): array => ['value' => ($query->field === 'hours' ? 37.5 : 85.15)])
 			->data(self::source(), $section, self::period());
 
 		// 37.5 * 85.15 = 3193.125, rounded half up to the cent.
-		$this->assertSame(3193.13, $data['groups'][0]['value']);
-		$this->assertSame(['sum', 'avg'], array_map(static fn (AggregationQuery $query): string => $query->metric, $this->sent));
+		$this->assertSame(expected: 3193.13, actual: $data['groups'][0]['value']);
+		$this->assertSame(expected: ['sum', 'avg'], actual: array_map(static fn (AggregationQuery $query): string => $query->metric, $this->sent));
 	}//end testAnAmountTimesARateIsCorrectToTheCent()
 
 	public function testAnAmountTimesARatePerGroup(): void {
@@ -104,82 +104,82 @@ final class ReportComputedMetricsTest extends TestCase {
 			'hours' => ['groups' => [['key' => 'alpha', 'value' => 10.1], ['key' => 'beta', 'value' => 2]]],
 			default => ['groups' => [['key' => 'alpha', 'value' => '99.99'], ['key' => 'beta', 'value' => 50]]],
 		};
-		$data = $this->sectionQuery($answer)->data(self::source(), $section, self::period());
+		$data = $this->sectionQuery(answer: $answer)->data(self::source(), $section, self::period());
 
-		$this->assertSame([['key' => 'alpha', 'value' => 1009.9], ['key' => 'beta', 'value' => 100.0]], $data['groups']);
+		$this->assertSame(expected: [['key' => 'alpha', 'value' => 1009.9], ['key' => 'beta', 'value' => 100.0]], actual: $data['groups']);
 	}//end testAnAmountTimesARatePerGroup()
 
 	public function testAnnualiseIsTwelveTimesTheMonthlyFigure(): void {
 		$section = ['type' => 'metric', 'title' => 'ARR', 'expression' => 'ANNUALISE(SUM(monthlyAmount))', 'decimals' => 2];
-		$data = $this->sectionQuery(static fn (): array => ['value' => 1250.5])->data(self::source(), $section, self::period());
+		$data = $this->sectionQuery(answer: static fn (): array => ['value' => 1250.5])->data(self::source(), $section, self::period());
 
-		$this->assertSame(15006.0, $data['groups'][0]['value']);
+		$this->assertSame(expected: 15006.0, actual: $data['groups'][0]['value']);
 	}//end testAnnualiseIsTwelveTimesTheMonthlyFigure()
 
 	public function testAnnualiseScalesFromAQuarterOrAWeekAndWrapsAnExpression(): void {
-		$value = static fn (string $expression): ?float => (new ReportMetricExpression($expression))->evaluate(static fn (): int => 10);
+		$value = static fn (string $expression): ?float => (new ReportMetricExpression(expression: $expression))->evaluate(static fn (): int => 10);
 
-		$this->assertSame(40.0, $value("ANNUALISE(SUM(amount), 'quarter')"));
-		$this->assertSame(520.0, $value("annualise(SUM(amount), 'WEEK')"));
-		$this->assertSame(240.0, $value('ANNUALISE(SUM(amount) + SUM(extra))'));
-		$this->assertNull($value('ANNUALISE(SUM(amount) / (SUM(amount) - SUM(amount)))'));
+		$this->assertSame(expected: 40.0, actual: $value("ANNUALISE(SUM(amount), 'quarter')"));
+		$this->assertSame(expected: 520.0, actual: $value("annualise(SUM(amount), 'WEEK')"));
+		$this->assertSame(expected: 240.0, actual: $value('ANNUALISE(SUM(amount) + SUM(extra))'));
+		$this->assertNull(actual: $value('ANNUALISE(SUM(amount) / (SUM(amount) - SUM(amount)))'));
 	}//end testAnnualiseScalesFromAQuarterOrAWeekAndWrapsAnExpression()
 
 	public function testAnnualiseRefusesAnUnknownOrBarePeriod(): void {
 		foreach (["ANNUALISE(SUM(a), 'day')", 'ANNUALISE(SUM(a), month)', 'ANNUALISE()'] as $expression) {
 			try {
-				new ReportMetricExpression($expression);
-				$this->fail(sprintf('"%s" parsed', $expression));
+				new ReportMetricExpression(expression: $expression);
+				$this->fail(message: sprintf('"%s" parsed', $expression));
 			} catch (InvalidArgumentException $refused) {
-				$this->assertNotSame('', $refused->getMessage());
+				$this->assertNotSame(expected: '', actual: $refused->getMessage());
 			}
 		}
 	}//end testAnnualiseRefusesAnUnknownOrBarePeriod()
 
 	public function testAGroupedMetricRefusesDateDiff(): void {
-		$this->expectException(InvalidArgumentException::class);
-		$this->expectExceptionMessage('DATEDIFF cannot be grouped');
+		$this->expectException(exception: InvalidArgumentException::class);
+		$this->expectExceptionMessage(message: 'DATEDIFF cannot be grouped');
 		$section = ['type' => 'metric', 'groupBy' => 'owner', 'expression' => 'DATEDIFF(@self.updated, @self.created)'];
-		$this->sectionQuery(static fn (): array => [])->data(self::source(), $section, self::period());
+		$this->sectionQuery(answer: static fn (): array => [])->data(self::source(), $section, self::period());
 	}//end testAGroupedMetricRefusesDateDiff()
 
 	public function testAGroupedMetricRefusesAReferenceToAnotherSection(): void {
-		$this->expectException(InvalidArgumentException::class);
-		$this->expectExceptionMessage('WITHIN cannot be grouped');
+		$this->expectException(exception: InvalidArgumentException::class);
+		$this->expectExceptionMessage(message: 'WITHIN cannot be grouped');
 		$section = ['type' => 'metric', 'groupBy' => 'owner', 'expression' => 'WITHIN(won) / COUNT(*)'];
-		$this->sectionQuery(static fn (): array => [])->data(self::source(), $section, self::period());
+		$this->sectionQuery(answer: static fn (): array => [])->data(self::source(), $section, self::period());
 	}//end testAGroupedMetricRefusesAReferenceToAnotherSection()
 
 	public function testAGroupedMetricRefusesSumProduct(): void {
-		$this->expectException(InvalidArgumentException::class);
-		$this->expectExceptionMessage('SUMPRODUCT cannot be grouped');
+		$this->expectException(exception: InvalidArgumentException::class);
+		$this->expectExceptionMessage(message: 'SUMPRODUCT cannot be grouped');
 		$section = ['type' => 'metric', 'groupBy' => 'owner', 'expression' => 'SUMPRODUCT(position, impressions) / SUM(impressions)'];
-		$this->sectionQuery(static fn (): array => [])->data(self::source(), $section, self::period());
+		$this->sectionQuery(answer: static fn (): array => [])->data(self::source(), $section, self::period());
 	}//end testAGroupedMetricRefusesSumProduct()
 
 	public function testAGroupedMetricRefusesSumExprBeforeAnythingIsSent(): void {
-		$query = $this->sectionQuery(static fn (): array => []);
+		$query = $this->sectionQuery(answer: static fn (): array => []);
 		$section = ['type' => 'metric', 'groupBy' => 'owner', 'expression' => 'SUMEXPR(distance * days) / COUNT(*)'];
 		try {
 			$query->data(self::source(), $section, self::period());
-			$this->fail('a grouped SUMEXPR is refused');
+			$this->fail(message: 'a grouped SUMEXPR is refused');
 		} catch (InvalidArgumentException $refused) {
-			$this->assertSame('SUMEXPR cannot be grouped; leave out groupBy', $refused->getMessage());
+			$this->assertSame(expected: 'SUMEXPR cannot be grouped; leave out groupBy', actual: $refused->getMessage());
 		}
 
-		$this->assertSame([], $this->sent, 'nothing reaches the aggregation runner');
+		$this->assertSame(expected: [], actual: $this->sent, message: 'nothing reaches the aggregation runner');
 	}//end testAGroupedMetricRefusesSumExprBeforeAnythingIsSent()
 
 	public function testAGroupedMetricRefusesAPercentileBeforeAnythingIsSent(): void {
-		$query = $this->sectionQuery(static fn (): array => []);
+		$query = $this->sectionQuery(answer: static fn (): array => []);
 		$section = ['type' => 'metric', 'groupBy' => 'owner', 'expression' => 'MEDIAN(distance)'];
 		try {
 			$query->data(self::source(), $section, self::period());
-			$this->fail('a grouped MEDIAN is refused');
+			$this->fail(message: 'a grouped MEDIAN is refused');
 		} catch (InvalidArgumentException $refused) {
-			$this->assertSame('PERCENTILE cannot be grouped; leave out groupBy', $refused->getMessage());
+			$this->assertSame(expected: 'PERCENTILE cannot be grouped; leave out groupBy', actual: $refused->getMessage());
 		}
 
-		$this->assertSame([], $this->sent, 'nothing reaches the aggregation runner');
+		$this->assertSame(expected: [], actual: $this->sent, message: 'nothing reaches the aggregation runner');
 	}//end testAGroupedMetricRefusesAPercentileBeforeAnythingIsSent()
 }//end class
