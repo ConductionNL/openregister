@@ -58,7 +58,9 @@ final class ExampleSetPlannedTargets {
 		$rows    = array_map(static fn (array $object): array => (array) ($object['row'] ?? []), $inTable);
 		$matched = array_filter($rows, static fn (array $row): bool => $values->rowMatches(row: $row, where: $where) === true);
 
-		return array_values(array_map(static fn (array $row): array => array_diff_key($row, [ExampleSetValues::PLANNED => true, 'uuid' => true]), $matched));
+		$markers = [ExampleSetValues::PLANNED => true, 'uuid' => true];
+
+		return array_values(array_map(static fn (array $row): array => array_diff_key($row, $markers), $matched));
 	}//end matching()
 
 	/**
