@@ -3394,7 +3394,6 @@ Service/Interaction/FavouriteService.php,25,Service,Work,Work/Service/Interactio
 Service/Interaction/ReadHistoryService.php,125,Service,Compliance,Compliance/Service/Interaction/ReadHistoryService.php,0,335,Compliance
 Service/Interaction/ProcessingListRead.php,,Service,,,,,Compliance
 Service/Interaction/ReadStateService.php,141,Service,Work,Work/Service/Interaction/ReadStateService.php,1,208,Core
-Service/Interaction/ReadStateServiceInterface.php,,Service,,,,,Core
 Service/Interaction/SeenMoments.php,,Service,,,,,Processes
 Service/Interaction/SubstantiveChangeEvaluator.php,136,Service,Work,Work/Service/Interaction/SubstantiveChangeEvaluator.php,0,,Processes
 Service/Interaction/UnreadCountCalculator.php,106,Service,Work,Work/Service/Interaction/UnreadCountCalculator.php,0,,Processes
@@ -7606,6 +7605,7 @@ Kernel/Contracts/Notifications/OutboundMessage.php,,Kernel,,,,,Notifications
 Kernel/Contracts/Notifications/MessageDispatcherInterface.php,,Kernel,,,,,Notifications
 Kernel/Contracts/Configuration/DescriptorConfigIdsInterface.php,,Kernel,,,,,Configuration
 Kernel/Contracts/Core/SettingsServiceInterface.php,,Kernel,,,,,Core
+Kernel/Contracts/Core/ReadStateServiceInterface.php,,Kernel,,,,,Core
 Kernel/Contracts/Core/SharedMasterDataServiceInterface.php,,Kernel,,,,,Core
 Service/Archival/ArchivistRole.php,,Service,,,,,Compliance
 Service/Aggregation/AggregationPeriod.php,,Service,,,,,Core
