@@ -58,7 +58,7 @@ final class ReportGroupedSection {
 	 * @spec openspec/specs/rapportage-bi-export/spec.md#requirement-the-system-must-support-configurable-report-templates
 	 */
 	public function applies(array $section): bool {
-		return ($section['type'] ?? 'grouped') === 'grouped' && ReportGroupedTable::applies(section: $section);
+		return in_array(($section['type'] ?? 'grouped'), ['grouped', 'total'], true) === true && ReportGroupedTable::applies(section: $section);
 	}//end applies()
 
 	/**
@@ -73,6 +73,11 @@ final class ReportGroupedSection {
 	 * @spec openspec/specs/rapportage-bi-export/spec.md#requirement-the-system-must-support-configurable-report-templates
 	 */
 	public function assertValid(array $section): void {
+		if (($section['type'] ?? 'grouped') === 'total') {
+			$this->assertTotalMetrics(metrics: ReportGroupedTable::metrics(section: $section));
+			return;
+		}
+
 		ReportGroupedColumns::assertValid(section: $section, metrics: ReportGroupedTable::metrics(section: $section));
 	}//end assertValid()
 
@@ -90,6 +95,10 @@ final class ReportGroupedSection {
 	 */
 	public function data(array $section, array $filter): array {
 		$metrics = ReportGroupedTable::metrics(section: $section);
+		if (($section['type'] ?? 'grouped') === 'total') {
+			return $this->totalData(section: $section, filter: $filter, metrics: $metrics);
+		}
+
 		$ranked  = ReportGroupedColumns::ranked(
 			groups: $this->groupsOf(request: ['section' => $section, 'filter' => $filter], metrics: $metrics),
 			section: $section
@@ -101,6 +110,52 @@ final class ReportGroupedSection {
 			'groupCount' => $ranked['total'],
 		];
 	}//end data()
+
+	/**
+	 * A total section's one row: each listed metric answered by its own ungrouped query, the row headed by the section title.
+	 *
+	 * @param array<string, mixed>             $section The total section.
+	 * @param array<string, mixed>             $filter  The source filter, narrowed to the period.
+	 * @param array<int, array<string, mixed>> $metrics The section's checked metrics.
+	 *
+	 * @return array{groups: array<int, array<string, mixed>>, table: array<string, mixed>, groupCount: int}
+	 *
+	 * @throws \InvalidArgumentException When a metric is calculated, which a total section cannot evaluate.
+	 */
+	private function totalData(array $section, array $filter, array $metrics): array {
+		$this->assertTotalMetrics(metrics: $metrics);
+		$values = [];
+		foreach ($metrics as $metric) {
+			$answer = ($this->run)(AggregationQuery::create(metric: $metric['metric'], field: $metric['field'], filter: $filter));
+			$values[$metric['as']] = ($answer['value'] ?? $answer['count'] ?? 0);
+		}
+
+		$group = ['key' => (string)($section['title'] ?? 'Total'), 'values' => $values];
+
+		return [
+			'groups'     => [['key' => $group['key'], 'value' => $values[$metrics[0]['as']]]],
+			'table'      => ReportGroupedTable::metricsTable(section: $section, groups: [$group]),
+			'groupCount' => 1,
+		];
+	}//end totalData()
+
+	/**
+	 * Refuse a calculated column on a total section: its expression is evaluated over grouped aggregations.
+	 *
+	 * @param array<int, array<string, mixed>> $metrics The section's checked metrics.
+	 *
+	 * @return void
+	 *
+	 * @throws \InvalidArgumentException When a metric is calculated.
+	 */
+	private function assertTotalMetrics(array $metrics): void {
+		foreach ($metrics as $metric) {
+			if ($metric['metric'] === ReportGroupedTable::EXPRESSION) {
+				$message = 'The calculated column `%s` needs a grouped section; a total section lists plain metrics only.';
+				throw new \InvalidArgumentException(sprintf($message, $metric['as']));
+			}
+		}
+	}//end assertTotalMetrics()
 
 	/**
 	 * The runner's groups for the section, with the calculated columns added when it has any.

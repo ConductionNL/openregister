@@ -189,4 +189,36 @@ final class ReportGroupedSectionTest extends TestCase {
 			$this->assertSame([], $this->sent);
 		}
 	}
+
+	public function testItAppliesToATotalSectionThatListsMetrics(): void {
+		$section = $this->section([]);
+
+		$this->assertTrue($section->applies(['type' => 'total', 'metrics' => [['metric' => 'count']]]));
+		$this->assertFalse($section->applies(['type' => 'total']));
+	}
+
+	public function testATotalSectionIsOneRowWithAFigurePerMetricAndNoGrouping(): void {
+		$section = $this->section(['value' => 12]);
+
+		$data = $section->data(
+			['type' => 'total', 'title' => 'Loyalty', 'metrics' => [['metric' => 'count'], ['metric' => 'sum', 'field' => 'points', 'as' => 'points']]],
+			['type' => 'member']
+		);
+
+		$this->assertCount(2, $this->sent, 'one ungrouped query per metric');
+		$this->assertNull($this->sent[0]->getGroupByField());
+		$this->assertSame(['type' => 'member'], $this->sent[1]->filter);
+		$this->assertSame([['key' => 'Loyalty', 'value' => 12]], $data['groups']);
+		$this->assertSame([['Loyalty', 12, 12]], $data['table']['rows']);
+		$this->assertSame(1, $data['groupCount']);
+	}
+
+	public function testACalculatedColumnOnATotalSectionIsRefused(): void {
+		$section = $this->section([]);
+
+		$this->expectException(InvalidArgumentException::class);
+		$this->expectExceptionMessage('needs a grouped section');
+
+		$section->assertValid(['type' => 'total', 'metrics' => [['metric' => 'count'], ['expression' => 'SUM(points) / SUM(weight)', 'as' => 'half']]]);
+	}
 }
