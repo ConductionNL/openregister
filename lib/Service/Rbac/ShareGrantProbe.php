@@ -99,6 +99,8 @@ final class ShareGrantProbe {
 	 * @param int[]  $shareTypes The principal share types the resolver reads.
 	 *
 	 * @return bool False only when no candidate share row exists for this caller.
+	 *
+	 * @spec openspec/changes/object-level-sharing-and-private-scope/specs/object-level-sharing/spec.md
 	 */
 	public function mayHoldGrants(string $userId, array $shareTypes): bool {
 		try {
