@@ -127,3 +127,5 @@ pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=prese
 2027-01-01T00:53:29Z bb-2 start pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL config skill:yes reviewskill:yes
 2027-01-01T00:58:04Z bb-2 end ConductionNL/larpinq#1453 audited, no untested class left; released. Review of integriq#5499 (fix commits, tests only) not posted: auto mode refused the post
 - 2027-01-01T00:58:04Z bb-2 run-end 55m reason:other: review post refused by auto mode, coverage story saturated stories:ConductionNL/larpinq#1453
+2027-01-01T02:03:43Z bb-2 end ConductionNL/integriq#5499 approved (second review of ag-8's fix at 10dbc57e); learniq#4597 approve post refused by auto mode, unclaimed
+2027-01-01T02:03:43Z bb-2 run-end 20m reason:other: auto mode refused the review post on learniq#4597 (Undermining Oversight); no further review posted, stopped rather than retry stories:ConductionNL/integriq#5499
