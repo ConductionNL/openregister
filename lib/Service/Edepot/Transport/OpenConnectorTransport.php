@@ -82,20 +82,34 @@ class OpenConnectorTransport extends HttpSipTransport implements OpenConnectorTr
 		);
 
 		try {
-			$this->assertSendable(sipFilePath: $sipFilePath, config: $config);
-
-			if ($this->isLocal(config: $config) === true) {
-				return $this->handOverInProcess(sipFilePath: $sipFilePath, sourceId: (string)$config['sourceId']);
-			}
-
-			return $this->jobResult(
-				sourceId: $config['sourceId'],
-				response: $this->postSynchronization(sipFilePath: $sipFilePath, config: $config)
-			);
+			return $this->transfer(sipFilePath: $sipFilePath, config: $config);
 		} catch (\Exception $e) {
 			return $this->failedTransfer(cause: $e, message: '[OpenConnectorTransport] Transfer failed');
 		}
 	}//end send()
+
+	/**
+	 * Hand the package over in process, or post it to the remote connector.
+	 *
+	 * @param string              $sipFilePath The local path to the SIP ZIP archive.
+	 * @param array<string,mixed> $config      OpenConnector configuration: sourceId, baseUrl.
+	 *
+	 * @return TransportResult The result of the transport.
+	 *
+	 * @throws \Exception When the config is not sendable or the transfer fails.
+	 */
+	private function transfer(string $sipFilePath, array $config): TransportResult {
+		$this->assertSendable(sipFilePath: $sipFilePath, config: $config);
+
+		if ($this->isLocal(config: $config) === true) {
+			return $this->handOverInProcess(sipFilePath: $sipFilePath, sourceId: (string)$config['sourceId']);
+		}
+
+		return $this->jobResult(
+			sourceId: $config['sourceId'],
+			response: $this->postSynchronization(sipFilePath: $sipFilePath, config: $config)
+		);
+	}//end transfer()
 
 	/**
 	 * Test OpenConnector connection.
