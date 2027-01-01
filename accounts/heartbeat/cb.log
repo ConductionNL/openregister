@@ -2578,3 +2578,5 @@ pat-check cb as=clydebarcode-conduction expected=clydebarcode-conduction pat=pre
 - 2027-01-01T15:20Z cb-7 run-end 8m reason:other: budget-stop, week at 99% (USAGE 15:07Z) stories:none
 - 2027-01-01T15:30:31Z cb-5 end ConductionNL/dossiq#11267 template mail-parties and parity test in dossiq#11305; also stackiq#3737, openregister#23607 and #23608, nextcloud-vue#3964
 - 2027-01-01T15:39:35Z cb-5 run-end 32m reason:other: context and time used on 6 PRs; review queue empty, remaining work needs a stack or a library release stories:ConductionNL/dossiq#11267,ConductionNL/dossiq#10919,ConductionNL/nextcloud-vue#3963,ConductionNL/stackiq#3027,ConductionNL/openregister#22273
+2027-01-01T15:44:00Z cb-2 budget-stop n/a/99
+2027-01-01T15:52:16Z cb-3 budget-stop n/a/99
