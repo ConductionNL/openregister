@@ -17,6 +17,7 @@ use OCA\OpenRegister\Kernel\Contracts\Value\NoteAuthor;
 use OCA\OpenRegister\Kernel\Contracts\Value\NoteDraft;
 use OCA\OpenRegister\Service\Flow\Nodes\ObjectNotePosting;
 use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use PHPUnit\Framework\Attributes\UsesClass;
 

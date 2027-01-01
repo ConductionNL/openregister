@@ -30,6 +30,7 @@ use OCA\OpenRegister\Service\Flow\FlowWriteOutcomes;
 use OCA\OpenRegister\Service\Flow\Nodes\SubFlowRun;
 use OCA\OpenRegister\Service\Flow\Nodes\SubFlowTarget;
 use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use PHPUnit\Framework\Attributes\UsesClass;
 
