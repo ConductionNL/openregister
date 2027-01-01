@@ -40,6 +40,7 @@ use OCA\OpenRegister\Db\FlowRun\FlowRunActivitySummary;
 use OCA\OpenRegister\Db\FlowRun;
 use OCA\OpenRegister\Db\FlowRun\FlowRunSampledJson;
 use OCA\OpenRegister\Db\FlowRunFilter;
+use OCA\OpenRegister\Db\FlowRunFlows;
 use OCA\OpenRegister\Db\FlowRunListing;
 use OCA\OpenRegister\Db\FlowRunMapperInterface;
 use OCA\OpenRegister\Db\FlowRunSubjectScope;
@@ -276,15 +277,14 @@ class FlowRunController extends Controller {
 	 */
 	private function historyListing(?DateTime $since, FlowRunListing $window): FlowRunListing {
 		$filter = new FlowRunFilter(
-			flowId: $this->stringOrNull(value: $this->request->getParam('flowId')),
+			flows: new FlowRunFlows(flowId: $this->stringOrNull(value: $this->request->getParam('flowId')), flowIds: $this->flowIdsParam()),
 			status: $this->stringOrNull(value: $this->request->getParam('status')),
 			since: $since,
-			flowIds: $this->flowIdsParam(),
 			parentRunUuid: $this->stringOrNull(value: $this->request->getParam('parentRunUuid'))
 		);
 
 		$columns = FlowRunMapperInterface::LIGHT_COLUMNS;
-		if ($filter->flowId !== null && $filter->flowIds === []) {
+		if ($filter->flows->flowId !== null && $filter->flows->flowIds === []) {
 			$columns = ['*'];
 		}
 
