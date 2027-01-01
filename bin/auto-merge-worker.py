@@ -68,12 +68,13 @@ def in_shard(repo, base=""):
 
 
 def approved_prs():
-    """(repo, number) of open, non-draft PRs with an approving review, per base; a few search calls in all."""
+    """(repo, number, changes) of open, non-draft PRs with an approving review, per base, and of those whose change
+    request GitHub still holds (changes True: a worker's later approval may supersede it); a few search calls in all."""
     seen, handoff = [], handed_off()
-    for base in BASES:
+    for base, review in ((b, v) for v in ("approved", "changes_requested") for b in BASES):
         for page in range(1, 11):
             try:
-                res = rq.gh(f"search/issues?q=org:{rq.ORG}+is:pr+is:open+draft:false+review:approved+base:{base}"
+                res = rq.gh(f"search/issues?q=org:{rq.ORG}+is:pr+is:open+draft:false+review:{review}+base:{base}"
                             f"&sort=created&order=asc&per_page=100&page={page}")
             except RuntimeError:
                 break
@@ -84,11 +85,37 @@ def approved_prs():
                     # mergingmary's token was refused on some openregister and dossiq PRs with no pattern found).
                     gone = f"{rq.ORG}/{r}#{i['number']}" in handoff
                     if (os.environ.get("MERGE_SHARD", "0/").startswith("0/") and gone) or (not gone and in_shard(r, base)):
-                        seen.append((r, i["number"]))
+                        seen.append((r, i["number"], review == "changes_requested"))
             if len(res.get("items", [])) < 100:
                 break
             time.sleep(2)
     return seen
+
+
+def supersede(r, n, valid, ref):
+    """Dismiss the change requests of worker accounts that a later approval by another worker answered (Ruben, 1 Jan
+    2027: "worker reviewers may bypass each other but not humans"); GitHub keeps a change request until its own
+    reviewer reviews again, and many requesters were accounts out of tokens. True when nothing blocks any more; False
+    when a human's change request stands, or a worker's is newer than the approval: the PR waits."""
+    workers = {p[1].lower() for p in (l.split() for l in rq.lines("worker-logins.tsv")) if len(p) >= 2}
+    latest = {}
+    for rv in rq.gh(f"repos/{rq.ORG}/{r}/pulls/{n}/reviews?per_page=100", paginate=True):
+        if rv.get("state") in ("APPROVED", "CHANGES_REQUESTED", "DISMISSED"):
+            latest[(rv.get("user") or {}).get("login", "").lower()] = rv
+    stale = {login: rv for login, rv in latest.items() if rv["state"] == "CHANGES_REQUESTED"}
+    approved_at = valid[-1]["at"] if valid else None
+    if any(login not in workers for login in stale) or approved_at is None \
+            or any(rq.ts(rv["submitted_at"]) >= approved_at for rv in stale.values()):
+        return False
+    for login, rv in stale.items():
+        if DRY:
+            print(f"{ref}: would dismiss the change request of {login} (review {rv['id']})")
+            continue
+        rq.gh(f"repos/{rq.ORG}/{r}/pulls/{n}/reviews/{rv['id']}/dismissals", "-X", "PUT",
+              data={"event": "DISMISS", "message": f"Superseded: {valid[-1]['worker']} approved the fixed head later. "
+                    "Worker reviews may supersede each other, a human's never (Ruben, 1 Jan 2027)."})
+        print(f"{ref}: dismissed the change request of {login}")
+    return not DRY
 
 
 def main():
@@ -124,7 +151,7 @@ def main():
                     pass
             return budget["left"] < a.floor
 
-    def handle(r, n):
+    def handle(r, n, changes=False):
         if time.time() > deadline or low_budget():
             return "late"
         ref = f"{rq.ORG}/{r}#{n}"
@@ -142,8 +169,10 @@ def main():
         mg = pr.get("mergeable_state")
         if mg == "dirty":
             return "skipped"
-        state, why, _ = rq.verdict(rq.ORG, r, pr)
+        state, why, valid = rq.verdict(rq.ORG, r, pr)
         if state not in ("approved", "exempt"):
+            return "skipped"
+        if changes and (state != "approved" or not supersede(r, n, valid, ref)):
             return "skipped"
         if DRY:
             direct = mg in ('clean', 'unstable', 'has_hooks') or rq.STREAMS.match(b)
