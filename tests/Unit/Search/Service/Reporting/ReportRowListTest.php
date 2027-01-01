@@ -41,7 +41,7 @@ use OCA\OpenRegister\Search\Service\Reporting\ReportSectionSource;
 use OCA\OpenRegister\Search\Service\Reporting\SpreadsheetReportWriter;
 use OCA\OpenRegister\Search\Service\Reporting\ReportReadScope;
 use OCA\OpenRegister\Search\Service\Reporting\ReportReadWindow;
-use OCA\OpenRegister\Service\Aggregation\AggregationRunnerInterface;
+use OCA\OpenRegister\Kernel\Contracts\Core\AggregationRunnerInterface;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 

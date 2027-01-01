@@ -897,8 +897,8 @@
 			"service": true
 		},
 		"OCA\\OpenRegister\\Service\\Notification\\TalkSendException": {
-			"class": "OCA\\OpenRegister\\Notifications\\Service\\Notification\\TalkSendException",
-			"eager": false,
+			"class": "OCA\\OpenRegister\\Kernel\\Contracts\\Notifications\\TalkSendException",
+			"eager": true,
 			"service": true
 		},
 		"OCA\\OpenRegister\\Service\\Notification\\TalkSender": {
@@ -1866,6 +1866,11 @@
 			"eager": false,
 			"service": true
 		},
+		"OCA\\OpenRegister\\Notifications\\Service\\Notification\\TalkSendException": {
+			"class": "OCA\\OpenRegister\\Kernel\\Contracts\\Notifications\\TalkSendException",
+			"eager": true,
+			"service": true
+		},
 		"OCA\\OpenRegister\\Service\\ObjectSource\\TablesCatalogueInterface": {
 			"class": "OCA\\OpenRegister\\Kernel\\Contracts\\Core\\TablesCatalogueInterface",
 			"eager": false,
@@ -2001,6 +2006,11 @@
 			"eager": false,
 			"service": true
 		},
+		"OCA\\OpenRegister\\Service\\Configuration\\DescriptorConfigIdsInterface": {
+			"class": "OCA\\OpenRegister\\Kernel\\Contracts\\Configuration\\DescriptorConfigIdsInterface",
+			"eager": false,
+			"service": true
+		},
 		"OCA\\OpenRegister\\Service\\PropertyRbacHandlerInterface": {
 			"class": "OCA\\OpenRegister\\Kernel\\Contracts\\Core\\PropertyRbacHandlerInterface",
 			"eager": false,
@@ -2048,6 +2058,26 @@
 		},
 		"OCA\\OpenRegister\\Service\\MdiIconSvgInterface": {
 			"class": "OCA\\OpenRegister\\Kernel\\Contracts\\Core\\MdiIconSvgInterface",
+			"eager": false,
+			"service": true
+		},
+		"OCA\\OpenRegister\\Service\\ObjectSource\\TablesSchemaReconcilerInterface": {
+			"class": "OCA\\OpenRegister\\Kernel\\Contracts\\Core\\TablesSchemaReconcilerInterface",
+			"eager": false,
+			"service": true
+		},
+		"OCA\\OpenRegister\\Service\\Aggregation\\AggregationRunnerInterface": {
+			"class": "OCA\\OpenRegister\\Kernel\\Contracts\\Core\\AggregationRunnerInterface",
+			"eager": false,
+			"service": true
+		},
+		"OCA\\OpenRegister\\Service\\TranslationStatusServiceInterface": {
+			"class": "OCA\\OpenRegister\\Kernel\\Contracts\\Core\\TranslationStatusServiceInterface",
+			"eager": false,
+			"service": true
+		},
+		"OCA\\OpenRegister\\Service\\SettingsServiceInterface": {
+			"class": "OCA\\OpenRegister\\Kernel\\Contracts\\Core\\SettingsServiceInterface",
 			"eager": false,
 			"service": true
 		}

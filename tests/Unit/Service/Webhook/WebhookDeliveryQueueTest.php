@@ -94,11 +94,12 @@ final class WebhookDeliveryQueueTest extends TestCase {
 			}
 		);
 
-		$count = (new WebhookDeliveryQueue(jobList: $this->jobList, logger: $this->logger))->queueDeliveries(
-			webhooks: [self::webhook(1), self::webhook(2), self::webhook(3)],
-			event: $event,
+		$queue = new WebhookDeliveryQueue(
+			jobList: $this->jobList,
+			logger: $this->logger,
 			skips: static fn (Webhook $webhook): bool => $webhook->getId() === 2
 		);
+		$count = $queue->queueDeliveries(webhooks: [self::webhook(1), self::webhook(2), self::webhook(3)], event: $event);
 
 		$this->assertSame(2, $count);
 		$this->assertSame(
@@ -134,8 +135,7 @@ final class WebhookDeliveryQueueTest extends TestCase {
 
 		$count = (new WebhookDeliveryQueue(jobList: $this->jobList, logger: $this->logger))->queueDeliveries(
 			webhooks: [self::webhook(1), self::webhook(2)],
-			event: new WebhookEvent(name: 'ObjectCreatedEvent', payload: ['id' => 'o1']),
-			skips: static fn (): bool => false
+			event: new WebhookEvent(name: 'ObjectCreatedEvent', payload: ['id' => 'o1'])
 		);
 
 		$this->assertSame(1, $count);
