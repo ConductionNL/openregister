@@ -25,6 +25,7 @@ use OCA\OpenRegister\Service\Merge\MergeRun;
 use OCA\OpenRegister\Service\Merge\ReferenceMove;
 use OCA\OpenRegister\Service\Merge\ReferenceRelinkPlan;
 use OCA\OpenRegister\Service\Merge\ReferenceRelinker;
+use OCA\OpenRegister\Service\Merge\ReferencingObject;
 use PHPUnit\Framework\TestCase;
 use RuntimeException;
 
@@ -36,6 +37,7 @@ use RuntimeException;
  * @uses   \OCA\OpenRegister\Service\Merge\MergeRun
  * @uses   \OCA\OpenRegister\Service\Merge\ReferenceMove
  * @uses   \OCA\OpenRegister\Service\Merge\ReferenceRelinkPlan
+ * @uses   \OCA\OpenRegister\Service\Merge\ReferencingObject
  */
 final class MergeReferencesTest extends TestCase {
 
@@ -46,7 +48,7 @@ final class MergeReferencesTest extends TestCase {
 	}//end run_()
 
 	private function move(string $object, string $path, string $schema = 's1'): ReferenceMove {
-		return new ReferenceMove($object, 'r', $schema, $path, 'from-1', 'into-1');
+		return new ReferenceMove(new ReferencingObject($object, 'r', $schema, []), $path, 'from-1', 'into-1');
 	}//end move()
 
 	public function testWithoutARelinkerEverythingIsANoOp(): void {
