@@ -664,11 +664,22 @@ class BrpPersonProvider extends AbstractIntegrationProvider implements BrpPerson
 			return ['unavailable' => true, 'cause' => $this->failureCause(e: $e, method: 'countResidentsAtAddressObject')];
 		}//end try
 
+		return $this->residentCountAnswer(envelope: $envelope);
+	}//end countResidentsAtAddressObject()
+
+	/**
+	 * The count answer of a resident-count call: the number of results and the call's meta, never the persons.
+	 *
+	 * @param array<string,mixed> $envelope The connector's answer.
+	 *
+	 * @return array<string,mixed> `{ total, meta }`.
+	 */
+	private function residentCountAnswer(array $envelope): array {
 		return [
 			'total' => count($this->envelope->persons(response: ($envelope['body'] ?? []))),
 			'meta'  => $this->envelope->meta(meta: ($envelope['meta'] ?? [])),
 		];
-	}//end countResidentsAtAddressObject()
+	}//end residentCountAnswer()
 
 	/**
 	 * Whether the source carries `configuration.residentCount: true`.
