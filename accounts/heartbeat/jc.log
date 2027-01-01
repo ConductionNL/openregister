@@ -2488,4 +2488,13 @@ pat-check jc as=juanclaude-conduction expected=juanclaude-conduction pat=present
 2027-01-01T06:15:28Z jc-8 start pat-check jc as=juanclaude-conduction expected=juanclaude-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL config skill:yes reviewskill:yes
 2027-01-01T06:28:21Z jc-8 end ConductionNL/pipelinq#5616 screen-pop record lever built (PR #6801 into feature/performance); reviewed openregister#23528 APPROVE
 - 2027-01-01T06:28:21Z jc-8 run-end 49m reason:other: time used; review queue empty after one review, continue story advanced with a PR stories:ConductionNL/pipelinq#5616
+2027-01-01T06:33:18Z jc-2 start pat-check jc as=juanclaude-conduction expected=juanclaude-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL config skill:yes reviewskill:no
+- 2027-01-01T06:41:33Z jc-2 run-end 25m reason:other: shillinq slices done, review queue left PRs too large to read in the time; accepted openregister#17230, approved learniq#4606 stories:ConductionNL/shillinq#5115
 2027-01-01T06:39:16Z jc-3 start pat-check jc as=juanclaude-conduction expected=juanclaude-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL config skill:yes reviewskill:yes
+2027-01-01T07:08:47Z jc-3 end ConductionNL/dossiq#11192,openregister#22637,openregister#23535,pipelinq#6371,dossiq#11201,dossiq#11200,decidiq#3696 accepted openregister#22198; 7 reviews APPROVE
+- 2027-01-01T07:08:47Z jc-3 run-end 31m reason:other: review queue emptied after 7 reviews and 1 accept; no story started stories:none
+2027-01-01T06:56:32Z jc-5 start pat-check jc as=juanclaude-conduction expected=juanclaude-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL config skill:yes reviewskill:yes
+2027-01-01T07:08:03Z jc-7 start pat-check jc as=juanclaude-conduction expected=juanclaude-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL config skill:yes reviewskill:yes
+2027-01-01T07:14:14Z jc-8 start pat-check jc as=juanclaude-conduction expected=juanclaude-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL config skill:yes reviewskill:yes
+2027-01-01T07:36:02Z jc-5 end ConductionNL/shillinq#5111 rule-audit report slice built (PR #5466 into feature/test-coverage); 12 reviews posted (decidiq#3696 x2, #3715 CHANGES, dossiq#11200/#11201, portaliq#6104/#6105, versioniq#1606, hermiq#3273/#3274, buildiq#2966, integriq#6255/#6257, shillinq#5467/#5469, humaniq#2249)
+- 2027-01-01T07:36:02Z jc-5 run-end 45m reason:other: time used; review queue emptied, one coverage slice built stories:ConductionNL/shillinq#5111
