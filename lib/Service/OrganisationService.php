@@ -580,6 +580,17 @@ class OrganisationService implements OrganisationServiceInterface, DefaultOrgani
 			return self::$userOrgsCache[$userId];
 		}
 
+		return $this->loadUserOrganisations(userId: $userId);
+	}//end getUserOrganisations()
+
+	/**
+	 * Read a user's organisations, put a user without any in the default one, and cache the answer for the request.
+	 *
+	 * @param string $userId The user.
+	 *
+	 * @return array<Organisation> The user's organisations.
+	 */
+	private function loadUserOrganisations(string $userId): array {
 		$organisations = $this->organisationMapper->findByUserId($userId);
 
 		// If user has no organisations, add them to default.
@@ -590,7 +601,7 @@ class OrganisationService implements OrganisationServiceInterface, DefaultOrgani
 		self::$userOrgsCache[$userId] = $organisations;
 
 		return $organisations;
-	}//end getUserOrganisations()
+	}//end loadUserOrganisations()
 
 	/**
 	 * Add a user without organisations to the default organisation.
