@@ -6,6 +6,7 @@ namespace OCA\OpenRegister\Tests\Unit\Service\Notification;
 
 use OCA\OpenRegister\Db\SchemaMapper;
 use OCA\OpenRegister\Kernel\Contracts\PreferenceWrite;
+use OCA\OpenRegister\Notifications\Service\Notification\NotificationPreferenceKeys;
 use OCA\OpenRegister\Notifications\Service\Notification\NotificationPreferenceService;
 use OCA\OpenRegister\Notifications\Service\Notification\PreferenceResolution;
 use OCA\OpenRegister\Notifications\Service\Notification\PreferenceTopic;
@@ -379,10 +380,10 @@ class NotificationPreferenceLayersTest extends TestCase {
 	 */
 	public function testAScopedKeyIsDistinctFromTheGlobalKey(): void {
 		$this->assertNotSame(
-			$this->service->configKey('zaak', 'termijn'),
-			$this->service->scopedKeyFor(new PreferenceAddress('zaak', 'termijn', 'schema:zaak'))
+			(new NotificationPreferenceKeys())->configKey('zaak', 'termijn'),
+			(new NotificationPreferenceKeys())->scopedKeyFor(new PreferenceAddress('zaak', 'termijn', 'schema:zaak'))
 		);
-		$this->assertLessThanOrEqual(64, strlen($this->service->scopedKeyFor(new PreferenceAddress('zaak', 'termijn', 'schema:zaak'))));
+		$this->assertLessThanOrEqual(64, strlen((new NotificationPreferenceKeys())->scopedKeyFor(new PreferenceAddress('zaak', 'termijn', 'schema:zaak'))));
 	}
 
 	/**
@@ -390,10 +391,10 @@ class NotificationPreferenceLayersTest extends TestCase {
 	 * and two different long triples do not collide on one row.
 	 */
 	public function testALongScopedKeyCompressesWithoutColliding(): void {
-		$one = $this->service->scopedKeyFor(
+		$one = (new NotificationPreferenceKeys())->scopedKeyFor(
 			new PreferenceAddress('openregister_configuration', 'configuration-changed', 'domain:vergunningen-en-handhaving-afdeling-west')
 		);
-		$two = $this->service->scopedKeyFor(
+		$two = (new NotificationPreferenceKeys())->scopedKeyFor(
 			new PreferenceAddress('openregister_configuration', 'configuration-changed', 'domain:vergunningen-en-handhaving-afdeling-oost')
 		);
 

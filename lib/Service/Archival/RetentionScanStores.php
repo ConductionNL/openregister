@@ -20,7 +20,7 @@ declare(strict_types=1);
 
 namespace OCA\OpenRegister\Service\Archival;
 
-use OCA\OpenRegister\Db\SchemaCatalogInterface;
+use OCA\OpenRegister\Kernel\Contracts\Core\RegisterSchemaCatalogInterface;
 use OCA\OpenRegister\Kernel\Contracts\Core\ObjectReaderInterface;
 use OCP\IDBConnection;
 
@@ -34,7 +34,7 @@ final class RetentionScanStores {
 	 * Bundle the services.
 	 *
 	 * @param IDBConnection          $db      Database connection for the row scans.
-	 * @param SchemaCatalogInterface $catalog The register and schema repositories, used to enumerate pairs, and
+	 * @param RegisterSchemaCatalogInterface $catalog The register and schema repositories, used to enumerate pairs, and
 	 *                                        the magic-table resolver.
 	 * @param ObjectReaderInterface  $objects The row hydrator: loads a scanned magic-table row as its object.
 	 *
@@ -42,7 +42,7 @@ final class RetentionScanStores {
 	 */
 	public function __construct(
 		public readonly IDBConnection $db,
-		public readonly SchemaCatalogInterface $catalog,
+		public readonly RegisterSchemaCatalogInterface $catalog,
 		public readonly ObjectReaderInterface $objects,
 	) {
 	}//end __construct()

@@ -344,22 +344,35 @@ class SurveyInvitations {
 	 * @return array<string, mixed> The written invitation, with its id.
 	 */
 	private function write(InvitationDraft $draft, ?string $uuid): array {
-		$table = $draft->table;
 		$saved = $this->outlets->objects->saveObject(
 			object: $draft->data,
-			options: new ObjectSaveOptions(
-				target: new ObjectFindTarget(
-					register: (string)$table->register->getId(),
-					schema: (string)$table->schema->getId()
-				),
-				uuid: $uuid
-			),
+			options: self::saveOptions(draft: $draft, uuid: $uuid),
 			_rbac: false,
 			_multitenancy: false
 		);
 
 		return array_merge((array)$saved->getObject(), ['id' => (string)$saved->getUuid()]);
 	}//end write()
+
+	/**
+	 * The save options for an invitation: its table's register and schema, and the uuid.
+	 *
+	 * @param InvitationDraft $draft The invitation table and the invitation.
+	 * @param string|null     $uuid  The uuid to write it under, or null for a new one.
+	 *
+	 * @return ObjectSaveOptions The options.
+	 */
+	private static function saveOptions(InvitationDraft $draft, ?string $uuid): ObjectSaveOptions {
+		$table = $draft->table;
+
+		return new ObjectSaveOptions(
+			target: new ObjectFindTarget(
+				register: (string)$table->register->getId(),
+				schema: (string)$table->schema->getId()
+			),
+			uuid: $uuid
+		);
+	}//end saveOptions()
 
 	/**
 	 * The expiry as a moment after now.

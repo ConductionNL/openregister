@@ -64,6 +64,7 @@ use PHPUnit\Framework\TestCase;
 #[UsesClass(\OCA\OpenRegister\Service\Rules\NamedConditionEvaluator::class)]
 #[UsesClass(\OCA\OpenRegister\Service\Rules\NamedConditionLibrary::class)]
 #[UsesClass(\OCA\OpenRegister\Service\Rules\NamedConditionScope::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Lifecycle\StateFieldAudience::class)]
 class StateConditionEvaluatorGoldenTest extends TestCase {
 	private const FIXTURE = __DIR__ . '/fixtures/state-condition-golden.json';
 

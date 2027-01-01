@@ -33,6 +33,7 @@ use PHPUnit\Framework\TestCase;
 
 #[CoversClass(\OCA\OpenRegister\Service\Lifecycle\GraphMoveCatalogue::class)]
 #[UsesClass(\OCA\OpenRegister\Db\ObjectEntity::class)]
+#[UsesClass(\OCA\OpenRegister\Exception\InvalidTransitionInputException::class)]
 #[UsesClass(\OCA\OpenRegister\Service\Lifecycle\GraphMoveForms::class)]
 class GraphMoveCatalogueTest extends TestCase {
 

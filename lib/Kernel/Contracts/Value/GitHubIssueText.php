@@ -25,7 +25,7 @@ namespace OCA\OpenRegister\Kernel\Contracts\Value;
 /**
  * The text GitHubClientInterface::createIssue() sends, validated by the caller.
  *
- * @spec openspec/changes/add-features-roadmap-menu/tasks.md#task-2
+ * @spec openspec/specs/features-roadmap-menu/spec.md
  */
 final class GitHubIssueText {
 	/**

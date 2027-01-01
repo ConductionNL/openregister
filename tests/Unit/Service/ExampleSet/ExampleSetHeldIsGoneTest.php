@@ -18,10 +18,11 @@ use OCA\OpenRegister\Kernel\Contracts\ObjectRef;
 use OCA\OpenRegister\Service\ExampleSet\ExampleSetChangeFields;
 use OCA\OpenRegister\Service\ExampleSet\ExampleSetChangeFollower;
 use OCA\OpenRegister\Service\ExampleSet\ExampleSetStore;
+use OCA\OpenRegister\Service\ExampleSet\ExampleSetWrittenValue;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 
-/**
- */
 #[CoversClass(\OCA\OpenRegister\Service\ExampleSet\ExampleSetChangeFollower::class)]
 #[UsesClass(\OCA\OpenRegister\Kernel\Contracts\ObjectRef::class)]
 #[UsesClass(\OCA\OpenRegister\Service\ExampleSet\ExampleSetPaths::class)]

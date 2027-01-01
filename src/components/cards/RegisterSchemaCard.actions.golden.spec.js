@@ -1,4 +1,4 @@
-/**
+/*!
  * Golden record of the schema actions on a register card: the requests they
  * send, the confirmations they ask, the toasts they show and the events they
  * emit, for every branch of the server's answer.
@@ -7,6 +7,7 @@
  * @license EUPL-1.2
  * @copyright 2026 Conduction B.V.
  */
+
 const ICONS = [
 	'Api',
 	'CheckCircle',

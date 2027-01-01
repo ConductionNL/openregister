@@ -261,13 +261,13 @@ final class ObjectWriteSync {
 	 * @spec openspec/changes/flow-write-owner/specs/flow-object-write-node/spec.md
 	 */
 	private function withOwner(array $record, ObjectWriteItem $item): array {
-		if ($item->owner !== null) {
-			$record['owner'] = $item->owner;
-			$record['ownerChanged'] = $item->ownerChanged;
+		if ($item->ownership->uid !== null) {
+			$record['owner'] = $item->ownership->uid;
+			$record['ownerChanged'] = $item->ownership->changed;
 		}
 
-		if ($item->ownerUnresolved !== null) {
-			$record['ownerUnresolved'] = $item->ownerUnresolved;
+		if ($item->ownership->unresolved !== null) {
+			$record['ownerUnresolved'] = $item->ownership->unresolved;
 		}
 
 		return $record;

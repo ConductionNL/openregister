@@ -36,7 +36,7 @@ use Twig\Token;
  * variable path (`a`, `a.b`, `a['b']`) or a function call whose closing
  * parenthesis ends the expression. Anything else renders as text.
  *
- * @spec openspec/changes/archive/2026-12-24-mapping-structured-results/specs/flow-mapping/spec.md#requirement-a-single-expression-rule-keeps-its-native-type
+ * @spec openspec/specs/flow-mapping/spec.md#requirement-a-single-expression-rule-keeps-its-native-type
  */
 final class MappingRuleShape {
 
@@ -55,7 +55,7 @@ final class MappingRuleShape {
 	 *
 	 * @return string|null The expression source, or null when the rule renders as text.
 	 *
-	 * @spec openspec/changes/archive/2026-12-24-mapping-structured-results/specs/flow-mapping/spec.md#requirement-a-single-expression-rule-keeps-its-native-type
+	 * @spec openspec/specs/flow-mapping/spec.md#requirement-a-single-expression-rule-keeps-its-native-type
 	 */
 	public function expressionOf(Environment $twig, string $template): ?string {
 		$key = hash('sha256', $template);
@@ -76,9 +76,17 @@ final class MappingRuleShape {
 	 *                     holding a variable path or a function call.
 	 */
 	private function classify(Environment $twig, string $template): string|null {
-		if (preg_match('/^\{\{[-~]?(.*?)[-~]?\}\}$/s', $template, $matches) !== 1
-			|| $this->holdsOneExpression(twig: $twig, template: $template) === false
-		) {
+		if (preg_match('/^\{\{[-~]?(.*?)[-~]?\}\}$/s', $template, $matches) !== 1) {
+			return null;
+		}
+
+		try {
+			$tokens = $this->tokens(twig: $twig, template: $template);
+		} catch (SyntaxError $e) {
+			return null;
+		}
+
+		if ($this->isSingleOutputExpression(tokens: $tokens) === false) {
 			return null;
 		}
 
@@ -86,23 +94,16 @@ final class MappingRuleShape {
 	}//end classify()
 
 	/**
-	 * Whether the template lexes to one `{{ }}` tag holding a variable path or a function call.
+	 * Whether the tokens are one output tag that holds one variable path or function call.
 	 *
-	 * @param Environment $twig     The mapping environment.
-	 * @param string      $template The trimmed template.
+	 * @param array<int, Token> $tokens The template's tokens.
 	 *
-	 * @return bool True for one output tag holding one expression; false when it does not lex.
+	 * @return bool True for one output tag around a single expression.
 	 */
-	private function holdsOneExpression(Environment $twig, string $template): bool {
-		try {
-			$tokens = $this->tokens(twig: $twig, template: $template);
-		} catch (SyntaxError $e) {
-			return false;
-		}
-
+	private function isSingleOutputExpression(array $tokens): bool {
 		return self::isOneOutputTag(tokens: $tokens) === true
 			&& $this->isSingleExpression(tokens: array_slice($tokens, 1, count($tokens) - 2)) === true;
-	}//end holdsOneExpression()
+	}//end isSingleOutputExpression()
 
 	/**
 	 * Whether the tokens are exactly one `{{ ... }}` output tag with something inside.
@@ -210,10 +211,11 @@ final class MappingRuleShape {
 	 */
 	private function closesAtEnd(array $tokens): bool {
 		$depth = 0;
+		$last  = count($tokens) - 1;
 		foreach ($tokens as $index => $token) {
-			$depth += $this->depthChange(token: $token);
+			$depth += $this->parenthesisChange(token: $token);
 			if ($depth === 0 && $this->isSymbol(token: $token, symbol: ')') === true) {
-				return $index === count($tokens) - 1;
+				return $index === $last;
 			}
 		}
 
@@ -225,9 +227,9 @@ final class MappingRuleShape {
 	 *
 	 * @param Token $token The token.
 	 *
-	 * @return int 1 for `(`, -1 for `)`, 0 for anything else.
+	 * @return int 1 for an opening parenthesis, -1 for a closing one, 0 otherwise.
 	 */
-	private function depthChange(Token $token): int {
+	private function parenthesisChange(Token $token): int {
 		if ($this->isSymbol(token: $token, symbol: '(') === true) {
 			return 1;
 		}
@@ -237,7 +239,7 @@ final class MappingRuleShape {
 		}
 
 		return 0;
-	}//end depthChange()
+	}//end parenthesisChange()
 
 	/**
 	 * Whether the tokens are a name followed by `.key` and `[key]` steps.

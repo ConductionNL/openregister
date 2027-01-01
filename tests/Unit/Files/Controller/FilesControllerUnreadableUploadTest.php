@@ -41,7 +41,6 @@ use PHPUnit\Framework\TestCase;
  * A temporary upload file that exists and is readable but whose read fails is
  * refused with its own name, and the rest of the batch is still stored.
  */
-#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Contract\ObjectFindOptions::class)]
 #[CoversClass(\OCA\OpenRegister\Files\Controller\FilesController::class)]
 #[UsesClass(\OCA\OpenRegister\Db\ObjectEntity::class)]
 #[UsesClass(\OCA\OpenRegister\Event\AbstractObjectFileEvent::class)]
@@ -58,6 +57,7 @@ use PHPUnit\Framework\TestCase;
 #[UsesClass(\OCA\OpenRegister\Service\File\FileTarget::class)]
 #[UsesClass(\OCA\OpenRegister\Service\File\FileUpload::class)]
 #[UsesClass(\OCA\OpenRegister\Service\WriteCause::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Contract\ObjectFindOptions::class)]
 final class FilesControllerUnreadableUploadTest extends TestCase {
 
 	/**

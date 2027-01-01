@@ -108,6 +108,7 @@ final class IntegrationWiring {
 		(new IntegrationRegistryFactories())->registerRegistry(context: $context);
 		(new IntegrationSeamFactories())->registerSeams(context: $context);
 		IntegrationControllersRegistrar::register(context: $context);
+		(new IntegrationsCapabilityFactory())->register(context: $context);
 		(new IntegrationListenerWiring())->registerListeners(context: $context);
 
 		(new DirectServiceAliases())->aliasAll(context: $context, bindings: self::bindings());

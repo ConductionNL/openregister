@@ -21,6 +21,8 @@ use OCP\IGroupManager;
 use OCP\IUser;
 use OCP\Notification\IManager;
 use OCP\Notification\INotification;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\AbstractLogger;
 use TypeError;
@@ -28,11 +30,10 @@ use TypeError;
 /**
  * Golden test for NotificationService: pins recipients (groups + admin, deduplicated),
  * the notification each recipient gets, failure handling and every log line.
- *
- * @covers \OCA\OpenRegister\Service\NotificationService
- * @uses \OCA\OpenRegister\Db\Configuration
- * @uses \OCA\OpenRegister\Service\ConfigurationUpdateNotice
  */
+#[CoversClass(\OCA\OpenRegister\Service\NotificationService::class)]
+#[UsesClass(\OCA\OpenRegister\Db\Configuration::class)]
+#[UsesClass(\OCA\OpenRegister\Service\ConfigurationUpdateNotice::class)]
 final class NotificationServiceGoldenTest extends TestCase {
 
 	/** @var array<int,array> Recorded calls on notifications and the manager, in order */

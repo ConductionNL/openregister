@@ -135,7 +135,7 @@ class OrganisationService implements OrganisationServiceInterface, DefaultOrgani
 	 *
 	 * @see self::getSystemUserId()
 	 */
-	public const CONFIG_SYSTEM_USER_ID = 'systemUserId';
+	public const CONFIG_SYSTEM_USER_ID = SystemUserId::CONFIG_KEY;
 
 	/**
 	 * Configuration key for the comma-separated list of Nextcloud groups that
@@ -746,18 +746,25 @@ class OrganisationService implements OrganisationServiceInterface, DefaultOrgani
 			return $this->contextOrganisations[$uuid];
 		}
 
-		try {
-			$organisation = $this->followMerge(organisation: $this->organisationMapper->findByUuid($uuid));
-		} catch (DoesNotExistException $e) {
-			$organisation = null;
-		}
+		$this->contextOrganisations[$uuid] = self::activeOrNull(organisation: $this->findMergedByUuid(uuid: $uuid));
 
-		$organisation = self::activeOrNull(organisation: $organisation);
-
-		$this->contextOrganisations[$uuid] = $organisation;
-
-		return $organisation;
+		return $this->contextOrganisations[$uuid];
 	}//end findContextOrganisation()
+
+	/**
+	 * Find an organisation by uuid, following a merge to its survivor; null when it does not exist.
+	 *
+	 * @param string $uuid The organisation uuid.
+	 *
+	 * @return Organisation|null The organisation, or null.
+	 */
+	private function findMergedByUuid(string $uuid): ?Organisation {
+		try {
+			return $this->followMerge(organisation: $this->organisationMapper->findByUuid($uuid));
+		} catch (DoesNotExistException $e) {
+			return null;
+		}
+	}//end findMergedByUuid()
 
 	/**
 	 * The organisation when it is active, else null.

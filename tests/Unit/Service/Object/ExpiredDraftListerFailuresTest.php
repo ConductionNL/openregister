@@ -34,25 +34,26 @@ use OCA\OpenRegister\Kernel\Contracts\ObjectOperationsInterface;
 use OCA\OpenRegister\Service\Object\DraftExpiry;
 use OCA\OpenRegister\Service\Object\DraftExpiryPair;
 use OCA\OpenRegister\Service\Object\ExpiredDraftLister;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 use RuntimeException;
 
 /**
  * Failure paths of the expired-draft listing.
- *
- * @covers \OCA\OpenRegister\Service\Object\ExpiredDraftLister
- * @uses   \OCA\OpenRegister\Service\Object\DraftExpiryPair
- * @uses   \OCA\OpenRegister\Service\Object\ExpiredDraftListRun
- * @uses   \OCA\OpenRegister\Service\Object\ExpiredDraftTally
- * @uses   \OCA\OpenRegister\Db\ObjectEntity
- * @uses   \OCA\OpenRegister\Db\Register
- * @uses   \OCA\OpenRegister\Db\Schema
- * @uses   \OCA\OpenRegister\Db\StoredEntity
- * @uses \OCA\OpenRegister\Contract\ObjectSelection
- * @uses \OCA\OpenRegister\Contract\SearchOptions
- * @uses \OCA\OpenRegister\AppInfo\ClassAliasMap
  */
+#[CoversClass(\OCA\OpenRegister\Service\Object\ExpiredDraftLister::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Object\DraftExpiryPair::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Object\ExpiredDraftListRun::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Object\ExpiredDraftTally::class)]
+#[UsesClass(\OCA\OpenRegister\Db\ObjectEntity::class)]
+#[UsesClass(\OCA\OpenRegister\Db\Register::class)]
+#[UsesClass(\OCA\OpenRegister\Db\Schema::class)]
+#[UsesClass(\OCA\OpenRegister\Db\StoredEntity::class)]
+#[UsesClass(\OCA\OpenRegister\Contract\ObjectSelection::class)]
+#[UsesClass(\OCA\OpenRegister\Contract\SearchOptions::class)]
+#[UsesClass(\OCA\OpenRegister\AppInfo\ClassAliasMap::class)]
 class ExpiredDraftListerFailuresTest extends TestCase {
 
 	/**

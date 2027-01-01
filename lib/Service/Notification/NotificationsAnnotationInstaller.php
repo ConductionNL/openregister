@@ -68,7 +68,7 @@ class NotificationsAnnotationInstaller implements IEventListener, NotificationsA
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/retrofit-2026-05-25-bw-svc-mid1/tasks.md#task-5
+	 * @spec openspec/specs/notificatie-engine/spec.md
 	 */
 	#[\Override]
 	public function handle(Event $event): void {
@@ -93,7 +93,7 @@ class NotificationsAnnotationInstaller implements IEventListener, NotificationsA
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/retrofit-2026-05-25-bw-svc-mid1/tasks.md#task-5
+	 * @spec openspec/specs/notificatie-engine/spec.md
 	 */
 	public function installSchema(Schema $schema): void {
 		$config = ($schema->getConfiguration() ?? []);

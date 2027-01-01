@@ -19,7 +19,7 @@ use PHPUnit\Framework\TestCase;
 /**
  * Adding the `verification` column to the anonymisation log.
  *
- * @spec openspec/changes/archive/2026-12-05-redaction-release-safeguards/tasks.md#task-1.2
+ * @spec openspec/specs/redaction-output-guarantee/spec.md#requirement-the-written-copy-cannot-be-read-back-req-rrs-001-carried-from-filinq-req-rwb-01
  */
 #[CoversClass(\OCA\OpenRegister\Migration\Version1Date20261114100011::class)]
 #[UsesClass(\OCA\OpenRegister\Migration\TargetedMigrationStep::class)]

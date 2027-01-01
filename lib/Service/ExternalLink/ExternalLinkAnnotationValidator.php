@@ -233,28 +233,37 @@ final class ExternalLinkAnnotationValidator implements ExternalLinkAnnotationVal
 	 */
 	private function validatePlaceholders(string $template, array $known): array {
 		$placeholders = ExternalLinkResolver::placeholdersIn(template: $template);
-		if ($placeholders === []) {
-			return [];
-		}
 
 		// A schema with no declared properties cannot contradict anything, and
 		// refusing every placeholder against it would break a register that
 		// stores loosely-typed objects on purpose.
-		if ($known === []) {
+		if ($placeholders === [] || $known === []) {
 			return [];
 		}
 
 		$errors = [];
 		foreach ($placeholders as $path) {
 			if ($this->isKnown(path: $path, known: $known) === false) {
-				$errors[] = 'url names {' . $path . '}, which this schema does not define. '
-					. 'A misspelt placeholder hides the link on every object and looks exactly like an object with no value.';
+				$errors[] = $this->unknownPlaceholderError(path: $path);
 			}
 		}
 
 		return $errors;
 
 	}//end validatePlaceholders()
+
+	/**
+	 * The error for a placeholder naming a property the schema does not define.
+	 *
+	 * @param string $path The placeholder's property path.
+	 *
+	 * @return string The error.
+	 */
+	private function unknownPlaceholderError(string $path): string {
+		return 'url names {' . $path . '}, which this schema does not define. '
+			. 'A misspelt placeholder hides the link on every object and looks exactly like an object with no value.';
+
+	}//end unknownPlaceholderError()
 
 	/**
 	 * Refuse a condition that is not a map, or names an unknown property.

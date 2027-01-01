@@ -17,11 +17,11 @@ declare(strict_types=1);
 namespace OCA\OpenRegister\Tests\Unit\Service\Schemas;
 
 use DateTimeImmutable;
+use OCA\OpenRegister\Service\Schemas\SequenceDraw;
 use OCA\OpenRegister\Service\Schemas\GeneratedIdentifierDeclaration;
 use OCA\OpenRegister\Service\Schemas\GeneratedIdentifierDeclarationInterface;
 use OCA\OpenRegister\Service\Schemas\GeneratedIdentifierDeclarationReader;
 use OCA\OpenRegister\Service\Schemas\GeneratedIdentifierException;
-use OCA\OpenRegister\Service\Schemas\SequenceDraw;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
@@ -30,6 +30,7 @@ use PHPUnit\Framework\TestCase;
 #[UsesClass(\OCA\OpenRegister\Service\Schemas\GeneratedIdentifierDeclaration::class)]
 #[UsesClass(\OCA\OpenRegister\Service\Schemas\GeneratedIdentifierException::class)]
 #[UsesClass(\OCA\OpenRegister\Service\Schemas\PropertyVocabularyException::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Schemas\SequenceDraw::class)]
 final class GeneratedIdentifierDeclarationReaderTest extends TestCase {
 
 	/**

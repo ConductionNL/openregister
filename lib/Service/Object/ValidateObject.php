@@ -191,7 +191,7 @@ class ValidateObject implements ValidateObjectInterface {
 	 *
 	 * @return array<int, array{property: string, attempted: mixed, stored: mixed, message: string}>
 	 *
-	 * @spec openspec/changes/archive/2026-12-05-object-archive-state/specs/object-lifecycle/spec.md
+	 * @spec openspec/specs/object-lifecycle/spec.md
 	 */
 	#[\Override]
 	public function validateImmutableConstraints(WriteConstraintCheck $check, Schema $schema): array {
@@ -230,7 +230,7 @@ class ValidateObject implements ValidateObjectInterface {
 	 *
 	 * @return array The property definitions.
 	 *
-	 * @spec openspec/changes/archive/2026-12-05-object-archive-state/specs/object-lifecycle/spec.md
+	 * @spec openspec/specs/object-lifecycle/spec.md
 	 */
 	private static function declaredProperties(Schema $schema): array {
 		$properties = $schema->getProperties();
@@ -2247,11 +2247,28 @@ class ValidateObject implements ValidateObjectInterface {
 			return;
 		}
 
+		$existing = $this->countSharingUniqueValues(object: $object, schema: $schema);
+		if ($existing !== 0) {
+			throw self::notUniqueException(object: $object, uniqueFields: $uniqueFields);
+		}
+	}//end validateUniqueFields()
+
+	/**
+	 * How many objects share the object's unique field values, counted as a system operation.
+	 *
+	 * A system operation, so a property read or reveal rule cannot refuse the filter and count 0.
+	 *
+	 * @param array  $object The object to check.
+	 * @param Schema $schema The schema of the object, which declares the unique fields.
+	 *
+	 * @return int
+	 */
+	private function countSharingUniqueValues(array $object, Schema $schema): int {
 		$scope   = new UniqueFieldScope(organisations: $this->lookups->organisations());
-		$unique  = self::uniqueFilters(object: $object, uniqueFields: $uniqueFields);
+		$unique  = self::uniqueFilters(object: $object, uniqueFields: $schema->getConfiguration()['unique']);
 		$filters = $scope->countFilters(object: $object, uniqueFilters: $unique);
-		// Counted as a system operation, so a property read or reveal rule cannot refuse the filter and count 0.
-		$existing = (new SystemOperationContext())->run(
+
+		return (new SystemOperationContext())->run(
 			function () use ($scope, $unique, $filters, $schema): int {
 				$count = $this->lookups->objectMapper->countAll(_filters: $filters, schema: $schema);
 				if ($count === 0 && $scope->countsOrganisationlessSeparately() === true) {
@@ -2261,10 +2278,7 @@ class ValidateObject implements ValidateObjectInterface {
 				return $count;
 			}
 		);
-		if ($existing !== 0) {
-			throw self::notUniqueException(object: $object, uniqueFields: $uniqueFields);
-		}
-	}//end validateUniqueFields()
+	}//end countSharingUniqueValues()
 
 	/**
 	 * The filters that find objects sharing the object's unique field values.

@@ -240,14 +240,9 @@ final class LifecycleStaticMode {
 	 * @return array<string, mixed> The entry without its action key.
 	 */
 	private function item(array $spec, string $language): array {
-		$requires = null;
-		if (isset($spec['requires']) === true) {
-			$requires = (string)$spec['requires'];
-		}
-
 		$item = [
 			'to'          => (string)($spec['to'] ?? ''),
-			'requires'    => $requires,
+			'requires'    => isset($spec['requires']) === true ? (string)$spec['requires'] : null,
 			'description' => $this->words->description(spec: $spec, language: $language),
 			'inputs'      => $this->inputs->publish(inputs: (array)($spec['inputs'] ?? [])),
 		];

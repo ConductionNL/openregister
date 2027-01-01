@@ -22,11 +22,10 @@ declare(strict_types=1);
 namespace OCA\OpenRegister\Tests\Unit\Service\Search;
 
 use OCA\OpenRegister\Service\Search\SearchResultRows;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 
-/**
- * @covers \OCA\OpenRegister\Service\Search\SearchResultRows
- */
+#[CoversClass(\OCA\OpenRegister\Service\Search\SearchResultRows::class)]
 class SearchResultRowsTest extends TestCase {
 
 	/**

@@ -500,22 +500,35 @@ class RetentionService implements RetentionServiceInterface {
 
 		$retention = ($object->getRetention() ?? []);
 
-		// A record without a nomination gets its nomination and date together
-		// once its schema declares a default nomination to give it.
 		if (empty($retention['archiefnominatie']) === true) {
-			if (empty($archiveConfig['defaultNominatie']) === true) {
-				return false;
-			}
-
-			$this->applyArchivalMetadata(object: $object, schema: $schema);
-
-			return (($object->getRetention() ?? [])['archiefactiedatum'] ?? null) !== ($retention['archiefactiedatum'] ?? null);
+			return $this->nominateAndDate(object: $object, schema: $schema, before: $retention);
 		}
 
 		$follower = new ActionDateFollower(calculator: $this->rules->actionDateCalculator, auditMapper: $this->stores->auditMapper, logger: $this->logger);
 
 		return $follower->follow(object: $object, schema: $schema);
 	}//end followSourceDate()
+
+	/**
+	 * Give a record without a nomination its nomination and date together.
+	 *
+	 * Only happens once its schema declares a default nomination to give it.
+	 *
+	 * @param ObjectEntity         $object The record
+	 * @param Schema               $schema Its schema
+	 * @param array<string, mixed> $before Its retention before this call
+	 *
+	 * @return bool True when the archiefactiedatum changed
+	 */
+	private function nominateAndDate(ObjectEntity $object, Schema $schema, array $before): bool {
+		if (empty($schema->getArchive()['defaultNominatie']) === true) {
+			return false;
+		}
+
+		$this->applyArchivalMetadata(object: $object, schema: $schema);
+
+		return (($object->getRetention() ?? [])['archiefactiedatum'] ?? null) !== ($before['archiefactiedatum'] ?? null);
+	}//end nominateAndDate()
 
 	/**
 	 * Look up a selectielijst entry by categorie code.

@@ -25,6 +25,7 @@ declare(strict_types=1);
 
 namespace OCA\OpenRegister\Tests\Unit\Controller\Support;
 
+use PHPUnit\Framework\Attributes\UsesClass;
 use OCA\OpenRegister\Controller\Support\SourcePayload;
 use OCA\OpenRegister\Kernel\Contracts\ListQuery;
 use OCP\Security\ICrypto;

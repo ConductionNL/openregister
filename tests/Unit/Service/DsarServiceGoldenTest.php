@@ -32,6 +32,8 @@ use OCP\IDBConnection;
 use OCP\IGroupManager;
 use OCP\IUser;
 use OCP\IUserSession;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
@@ -44,15 +46,15 @@ use Throwable;
  * Every query-builder call, object load and update (with the stamped deletion and
  * processing activity), refusal and log line, and the returned summary, per case,
  * in fixtures/dsar-service-golden.json. Set UPDATE_GOLDEN=1 to rewrite it.
- *
- * @covers \OCA\OpenRegister\Service\DsarService
- * @covers \OCA\OpenRegister\Service\DsarErasureRun
- * @uses   \OCA\OpenRegister\Db\ObjectEntity
- * @uses   \OCA\OpenRegister\Db\Verwerkingsactiviteit
- * @uses \OCA\OpenRegister\Service\DsarGuards
- * @uses \OCA\OpenRegister\Service\DsarStores
- * @uses \OCA\OpenRegister\Service\DsarSubjectQuery
  */
+#[CoversClass(\OCA\OpenRegister\Service\DsarService::class)]
+#[CoversClass(\OCA\OpenRegister\Service\DsarErasureRun::class)]
+#[UsesClass(\OCA\OpenRegister\Db\ObjectEntity::class)]
+#[UsesClass(\OCA\OpenRegister\Db\Verwerkingsactiviteit::class)]
+#[UsesClass(\OCA\OpenRegister\Service\DsarGuards::class)]
+#[UsesClass(\OCA\OpenRegister\Service\DsarStores::class)]
+#[UsesClass(\OCA\OpenRegister\Service\DsarSubjectQuery::class)]
+#[UsesClass(\OCA\OpenRegister\Service\DsarObjectAccess::class)]
 class DsarServiceGoldenTest extends TestCase {
 
 	/**

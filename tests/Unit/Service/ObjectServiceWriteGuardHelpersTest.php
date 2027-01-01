@@ -346,6 +346,14 @@ class ObjectServiceWriteGuardHelpersTest extends TestCase {
 		$this->assertSame(['a' => 1], $this->call('restoreMaskedReveals', [['a' => 1], 'u-1']));
 	}//end testMaskedRevealsAreLeftAloneWithoutUuidSchemaOrExplicitRules()
 
+	public function testTheRevealBaselineIsNothingOnACreateAndTheGivenRowOnAnUpdate(): void {
+		$stored = new ObjectEntity();
+		$stored->setUuid('u-1');
+
+		$this->assertNull($this->call('revealBaseline', [null, $stored]));
+		$this->assertSame($stored, $this->call('revealBaseline', ['u-1', $stored]));
+	}//end testTheRevealBaselineIsNothingOnACreateAndTheGivenRowOnAnUpdate()
+
 	public function testAnUnscopedDeleteOfARowOfTheSameSchemaLoadsNoSchema(): void {
 		$schema = self::schema(3);
 		$this->context(null, $schema);

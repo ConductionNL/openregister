@@ -105,7 +105,7 @@ class ExampleSetCommandsAdminBusyTest extends TestCase {
 	public function testListShowsAWebRunNextToItsSet(): void {
 		$record = $this->createMock(ExampleSetRecordInterface::class);
 		$record->method('read')->willReturn([]);
-		$record->method('isEmpty')->willReturn(true);
+		$record->method('isInstalled')->willReturn(false);
 		$this->admin->method('activeRun')->willReturnCallback(
 			static fn (string $set): ?array => $set === 'kvk' ? ['action' => 'remove', 'state' => 'running'] : null
 		);

@@ -476,7 +476,7 @@ The `Configuration/ExportHandler` and `Configuration/ImportHandler` SHALL suppor
 #### Scenario: Import configuration into new instance
 - **GIVEN** an OpenAPI 3.0.0 JSON file exported from another instance
 - **WHEN** `ImportHandler` processes the file
-- **THEN** schemas SHALL be created first, then workflows deployed (per `workflow-in-import` spec), then objects imported
+- **THEN** schemas SHALL be created first, then objects imported (a `workflows` component is not deployed, per `workflow-in-import`)
 - **AND** slug-based references SHALL be resolved to new numeric IDs on the target instance
 - **AND** the import MUST be idempotent -- re-importing the same file SHALL update existing entities rather than creating duplicates
 
@@ -2399,7 +2399,7 @@ Each seed run SHALL produce a report: the digest, the moment, and per file the c
 ## Cross-References
 - **mock-registers** -- Mock register JSON files use the same `ConfigurationService -> ImportHandler` pipeline for seed data import. The `components.objects[]` array follows the `@self` envelope format processed by this import pipeline.
 - **data-sync-harvesting** -- The three-stage sync pipeline (gather, fetch, import) uses the import infrastructure for its final stage. Field mapping and transformation requirements overlap significantly with import mapping.
-- **workflow-in-import** -- Workflow definitions in import files are processed between schemas and objects. The `ImportHandler` handles workflow deployment during configuration import.
+- **workflow-in-import** -- A `workflows` component in an import file is not deployed; the result and the export keep an empty `workflows` section for readers of the format.
 - **workflow-engine-abstraction** -- Exported configurations include workflow definitions via `ExportHandler::exportWorkflowsForSchema()`.
 
 ## Specificity Assessment

@@ -24,15 +24,16 @@ use OCA\OpenRegister\Db\SchemaMapperInterface;
 use OCA\OpenRegister\Kernel\Contracts\ObjectOperationsInterface;
 use OCP\AppFramework\Db\DoesNotExistException;
 use OCP\IUser;
+use PHPUnit\Framework\Attributes\CoversMethod;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\NullLogger;
 
 /**
  * The schema of a member is read without RBAC, and a call runs as the actor when there is one.
- *
- * @coversDefaultClass \OCA\OpenRegister\BulkAction\BulkObjectAccess
  */
+#[CoversMethod(BulkObjectAccess::class, 'schemaOf')]
+#[CoversMethod(BulkObjectAccess::class, 'asActor')]
 class BulkObjectAccessTest extends TestCase {
 
 	/**
@@ -86,8 +87,6 @@ class BulkObjectAccessTest extends TestCase {
 	 * The schema is read by the member's schema id, without multitenancy or RBAC.
 	 *
 	 * @return void
-	 *
-	 * @covers ::schemaOf
 	 */
 	public function testSchemaOfReadsWithoutRbac(): void {
 		$schema = new Schema();
@@ -103,8 +102,6 @@ class BulkObjectAccessTest extends TestCase {
 	 * A schema that cannot be read answers null instead of throwing.
 	 *
 	 * @return void
-	 *
-	 * @covers ::schemaOf
 	 */
 	public function testSchemaOfAnswersNullWhenTheSchemaCannotBeRead(): void {
 		$this->schemas->method('find')->willThrowException(new DoesNotExistException('gone'));
@@ -117,8 +114,6 @@ class BulkObjectAccessTest extends TestCase {
 	 * Without an actor the call runs directly, never through runAs.
 	 *
 	 * @return void
-	 *
-	 * @covers ::asActor
 	 */
 	public function testAsActorWithoutAnActorRunsTheCallDirectly(): void {
 		$this->objects->expects($this->never())->method('runAs');
@@ -131,8 +126,6 @@ class BulkObjectAccessTest extends TestCase {
 	 * With an actor the call runs as that user, and its answer is passed back.
 	 *
 	 * @return void
-	 *
-	 * @covers ::asActor
 	 */
 	public function testAsActorRunsTheCallAsTheActor(): void {
 		$actor = $this->createMock(IUser::class);

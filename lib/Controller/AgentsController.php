@@ -34,15 +34,11 @@ use OCA\OpenRegister\Controller\Support\AgentsControllerServices;
 use OCA\OpenRegister\Controller\Support\ChatFamilyControllerInterface;
 use OCA\OpenRegister\Kernel\Contracts\AppIdentity;
 use OCA\OpenRegister\Kernel\Contracts\AgentInterface;
-use OCA\OpenRegister\Kernel\Contracts\AgentMapperInterface;
-use OCA\OpenRegister\Kernel\Contracts\Core\TenancyInterface;
-use OCA\OpenRegister\Mcp\Service\ToolRegistryInterface;
 use OCP\AppFramework\Controller;
 use OCP\AppFramework\Db\Entity;
 use OCP\AppFramework\Http;
 use OCP\AppFramework\Http\JSONResponse;
 use OCP\IRequest;
-use Psr\Log\LoggerInterface;
 
 /**
  * AgentsController handles REST API endpoints for AI agent management
@@ -83,42 +79,6 @@ class AgentsController extends Controller implements ChatFamilyControllerInterfa
 	];
 
 	/**
-	 * Agent mapper for database operations
-	 *
-	 * Handles all database CRUD operations for agent entities with RBAC support.
-	 *
-	 * @var AgentMapperInterface Agent mapper instance
-	 */
-	private readonly AgentMapperInterface $agentMapper;
-
-	/**
-	 * Organisation service
-	 *
-	 * Used to get active organisation for multi-tenancy filtering.
-	 *
-	 * @var TenancyInterface Organisation service instance
-	 */
-	private readonly TenancyInterface $organisationService;
-
-	/**
-	 * Tool registry
-	 *
-	 * Provides access to all registered tools from all apps for agent configuration.
-	 *
-	 * @var ToolRegistryInterface Tool registry instance
-	 */
-	private readonly ToolRegistryInterface $toolRegistry;
-
-	/**
-	 * Logger for debugging and error tracking
-	 *
-	 * Used for logging errors, debug information, and operation tracking.
-	 *
-	 * @var LoggerInterface Logger instance
-	 */
-	private readonly LoggerInterface $logger;
-
-	/**
 	 * User ID
 	 *
 	 * Current user ID for RBAC checks and ownership validation.
@@ -156,10 +116,6 @@ class AgentsController extends Controller implements ChatFamilyControllerInterfa
 
 		// Store dependencies for use in controller methods.
 		$this->services = $services;
-		$this->agentMapper = $services->agentMapper;
-		$this->organisationService = $services->organisationService;
-		$this->toolRegistry = $services->toolRegistry;
-		$this->logger = $services->logger;
 		$this->userId = $userId;
 	}//end __construct()
 
@@ -216,8 +172,8 @@ class AgentsController extends Controller implements ChatFamilyControllerInterfa
 	 */
 	public function show(int $id): JSONResponse {
 		try {
-			$agent = $this->agentMapper->find($id);
-			if ($this->agentMapper->canUserAccessAgent(agent: $agent, userId: $this->userId ?? '') === false) {
+			$agent = $this->services->agentMapper->find($id);
+			if ($this->services->agentMapper->canUserAccessAgent(agent: $agent, userId: $this->userId ?? '') === false) {
 				return $this->error(error: 'Access denied to this agent', statusCode: Http::STATUS_FORBIDDEN);
 			}
 
@@ -262,8 +218,8 @@ class AgentsController extends Controller implements ChatFamilyControllerInterfa
 	 * @return JSONResponse
 	 */
 	private function created(array $data): JSONResponse {
-		$agent = $this->agentMapper->createFromArray($data);
-		$this->logger->info(
+		$agent = $this->services->agentMapper->createFromArray($data);
+		$this->services->logger->info(
 			message: '[AgentsController] Agent created successfully',
 			context: ['file' => __FILE__, 'line' => __LINE__, 'id' => $agent->getId(),
 				'organisation' => $agent->getOrganisation(), 'isPrivate' => $agent->getIsPrivate()]
@@ -282,7 +238,7 @@ class AgentsController extends Controller implements ChatFamilyControllerInterfa
 	private function newAgentData(): array {
 		$data = $this->request->getParams();
 		unset($data['_route']);
-		$data['organisation'] = $this->organisationService->getActiveOrganisation()?->getUuid();
+		$data['organisation'] = $this->services->organisationService->getActiveOrganisation()?->getUuid();
 		$data['owner']        = $this->userId;
 		foreach (self::DEFAULT_TRUE_FLAGS as $flag => $snakeCase) {
 			if (isset($data[$flag]) === false && isset($data[$snakeCase]) === false) {
@@ -306,12 +262,12 @@ class AgentsController extends Controller implements ChatFamilyControllerInterfa
 	 */
 	public function update(int $id): JSONResponse {
 		try {
-			$agent = $this->agentMapper->find($id);
-			if ($this->agentMapper->canUserModifyAgent(agent: $agent, userId: $this->userId ?? '') === false) {
+			$agent = $this->services->agentMapper->find($id);
+			if ($this->services->agentMapper->canUserModifyAgent(agent: $agent, userId: $this->userId ?? '') === false) {
 				return $this->error(error: 'You do not have permission to modify this agent', statusCode: Http::STATUS_FORBIDDEN);
 			}
 
-			$updatedAgent = $this->agentMapper->update($this->applyChanges(agent: $agent, data: $this->request->getParams()));
+			$updatedAgent = $this->services->agentMapper->update($this->applyChanges(agent: $agent, data: $this->request->getParams()));
 			$this->logged(message: 'Agent updated successfully', id: $id);
 
 			return new JSONResponse(data: $updatedAgent, statusCode: Http::STATUS_OK);
@@ -383,7 +339,7 @@ class AgentsController extends Controller implements ChatFamilyControllerInterfa
 	 */
 	public function destroy(int $id): JSONResponse {
 		try {
-			$agent = $this->agentMapper->find($id);
+			$agent = $this->services->agentMapper->find($id);
 			$denied = $this->deleteDenied(agent: $agent);
 			if ($denied !== null) {
 				return $denied;
@@ -409,7 +365,7 @@ class AgentsController extends Controller implements ChatFamilyControllerInterfa
 			return $this->error(error: 'User not authenticated', statusCode: Http::STATUS_FORBIDDEN);
 		}
 
-		if ($this->agentMapper->canUserModifyAgent(agent: $agent, userId: $this->userId) === false) {
+		if ($this->services->agentMapper->canUserModifyAgent(agent: $agent, userId: $this->userId) === false) {
 			return $this->error(error: 'You do not have permission to delete this agent', statusCode: Http::STATUS_FORBIDDEN);
 		}
 
@@ -425,7 +381,7 @@ class AgentsController extends Controller implements ChatFamilyControllerInterfa
 	 * @return JSONResponse The success response
 	 */
 	private function deleteAgent(Entity&AgentInterface $agent, int $id): JSONResponse {
-		$this->agentMapper->delete($agent);
+		$this->services->agentMapper->delete($agent);
 		$this->logged(message: 'Agent deleted successfully', id: $id);
 
 		return new JSONResponse(data: ['message' => 'Agent deleted successfully'], statusCode: Http::STATUS_OK);
@@ -449,9 +405,9 @@ class AgentsController extends Controller implements ChatFamilyControllerInterfa
 	public function stats(): JSONResponse {
 		try {
 			$stats = [
-				'total' => $this->agentMapper->count([]),
-				'active' => $this->agentMapper->count(['active' => true]),
-				'inactive' => $this->agentMapper->count(['active' => false]),
+				'total' => $this->services->agentMapper->count([]),
+				'active' => $this->services->agentMapper->count(['active' => true]),
+				'inactive' => $this->services->agentMapper->count(['active' => false]),
 			];
 
 			return new JSONResponse(data: $stats, statusCode: Http::STATUS_OK);
@@ -482,8 +438,8 @@ class AgentsController extends Controller implements ChatFamilyControllerInterfa
 	 */
 	public function tools(): JSONResponse {
 		try {
-			$tools = $this->toolRegistry->getAllTools();
-			$this->logger->debug(
+			$tools = $this->services->toolRegistry->getAllTools();
+			$this->services->logger->debug(
 				message: '[AgentsController] Returning available tools',
 				context: ['file' => __FILE__, 'line' => __LINE__, 'count' => count($tools)]
 			);
@@ -505,7 +461,7 @@ class AgentsController extends Controller implements ChatFamilyControllerInterfa
 	 * @return void
 	 */
 	private function logFailure(string $message, array $context): void {
-		$this->logger->error(message: '[AgentsController] '.$message, context: ['file' => __FILE__] + $context);
+		$this->services->logger->error(message: '[AgentsController] '.$message, context: ['file' => __FILE__] + $context);
 	}//end logFailure()
 
 	/**
@@ -517,7 +473,7 @@ class AgentsController extends Controller implements ChatFamilyControllerInterfa
 	 * @return void
 	 */
 	private function logged(string $message, int $id): void {
-		$this->logger->info(message: '[AgentsController] '.$message, context: ['file' => __FILE__, 'line' => __LINE__, 'id' => $id]);
+		$this->services->logger->info(message: '[AgentsController] '.$message, context: ['file' => __FILE__, 'line' => __LINE__, 'id' => $id]);
 	}//end logged()
 
 	/**

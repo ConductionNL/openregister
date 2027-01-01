@@ -64,12 +64,9 @@ final class ServiceHoursWalk {
 		$cursor = self::minuteOfDay(moment: $moment);
 		$remaining = $minutes;
 		for ($crossed = 0; $crossed <= ServiceHoursClock::MAX_WALK_DAYS; $crossed++) {
-			foreach ($this->openSpans(day: $day, fromMinute: $cursor) as [$start, $end]) {
-				if ($remaining <= ($end - $start)) {
-					return self::atMinute(day: $day, minute: ($start + $remaining));
-				}
-
-				$remaining -= ($end - $start);
+			$due = $this->consumeDay(day: $day, cursor: $cursor, remaining: $remaining);
+			if ($due !== null) {
+				return $due;
 			}
 
 			$day = $day->modify('+1 day')->setTime(0, 0);
@@ -78,6 +75,27 @@ final class ServiceHoursWalk {
 
 		return null;
 	}//end dueAfter()
+
+	/**
+	 * Spend the remaining minutes on one day's open spans from a minute on.
+	 *
+	 * @param DateTimeImmutable $day       The day.
+	 * @param int               $cursor    The minute the day is counted from.
+	 * @param int               $remaining The open minutes still to consume; reduced by what the day held.
+	 *
+	 * @return DateTimeImmutable|null The moment the minutes ran out on this day, or null when they did not.
+	 */
+	private function consumeDay(DateTimeImmutable $day, int $cursor, int &$remaining): ?DateTimeImmutable {
+		foreach ($this->openSpans(day: $day, fromMinute: $cursor) as [$start, $end]) {
+			if ($remaining <= ($end - $start)) {
+				return self::atMinute(day: $day, minute: ($start + $remaining));
+			}
+
+			$remaining -= ($end - $start);
+		}
+
+		return null;
+	}//end consumeDay()
 
 	/**
 	 * The open minutes between two moments.
