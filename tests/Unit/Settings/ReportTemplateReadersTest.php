@@ -2,7 +2,8 @@
 
 /**
  * Who reads a report template: its owner, its listed readers and reader
- * groups, administrators, and everyone for a template without an owner.
+ * groups and administrators; a template without an owner follows the
+ * organisation and audience rules of the schema.
  *
  * The test loads the authorization block and properties of the real
  * `report-templates` schema from lib/Settings/report_templates_register.json
@@ -82,6 +83,7 @@ class ReportTemplateReadersTest extends TestCase {
 		'olga-private' => ['owner' => 'olga', 'shared' => 'private', 'readers' => ['mia'], 'readerGroups' => ['board']],
 		'olga-shared' => ['owner' => 'olga', 'shared' => 'readers', 'readers' => ['mia'], 'readerGroups' => ['board']],
 		'woo-bundled' => [],
+		'board-only' => ['audience' => ['groups' => ['board']]],
 	];
 
 	/**
@@ -160,8 +162,17 @@ class ReportTemplateReadersTest extends TestCase {
 
 		$permissions = PermissionHandlerFactory::create($session, $users, $groups, $schemas, $objects, $matcher, $appConfig, new NullLogger(), $container);
 
+		$active = new \OCA\OpenRegister\Db\Organisation();
+		$active->setUuid('org-home');
+		$organisations = $this->createMock(\OCA\OpenRegister\Service\OrganisationServiceInterface::class);
+		$organisations->method('getActiveOrganisation')->willReturn($active);
+
 		$container->method('get')->willReturnCallback(
-			static function (string $id) use ($permissions, $registers, $objects) {
+			static function (string $id) use ($permissions, $registers, $objects, $organisations) {
+				if ($id === \OCA\OpenRegister\Service\OrganisationServiceInterface::class) {
+					return $organisations;
+				}
+
 				if ($id === PermissionHandlerInterface::class) {
 					return $permissions;
 				}
@@ -204,6 +215,7 @@ class ReportTemplateReadersTest extends TestCase {
 			$object = new ObjectEntity();
 			$object->setUuid($uuid);
 			$object->setOwner('migration');
+			$object->setOrganisation('org-home');
 			$object->setObject($data);
 			$ask = (new PermissionAsk(schema: $schema, action: $action))->askedBy(userId: $uid, objectOwner: 'migration')->about(object: $object, register: null);
 			if ($permissions->hasPermission(ask: $ask) === true) {
@@ -240,13 +252,17 @@ class ReportTemplateReadersTest extends TestCase {
 		$organisation->method('isAdminOverrideEnabled')->willReturn(false);
 
 		$search = new MagicSearchHandler(
-			$db,
-			new NullLogger(),
-			$rbac,
-			$organisation,
-			$this->createMock(SchemaTypeConverter::class),
-			$this->createMock(DateTimeNormalizer::class),
-			relatedRows: $this->createMock(RelatedRowQueryApplier::class)
+			core: new \OCA\OpenRegister\Db\MagicMapper\MagicSearchCore(
+				db: $db,
+				logger: new NullLogger(),
+				schemaTypeConverter: $this->createMock(SchemaTypeConverter::class),
+				dateTimeNormalizer: $this->createMock(DateTimeNormalizer::class)
+			),
+			access: new \OCA\OpenRegister\Db\MagicMapper\MagicSearchAccess(
+				rbacHandler: $rbac,
+				organizationHandler: $organisation,
+				relatedRows: $this->createMock(RelatedRowQueryApplier::class)
+			)
 		);
 		$conditions = $search->buildWhereClause(request: new WhereClauseRequest(query: [], table: new MagicReadTable(schema: self::schema())));
 
@@ -254,6 +270,17 @@ class ReportTemplateReadersTest extends TestCase {
 		$pdo->setAttribute(PDO::ATTR_ERRMODE, PDO::ERRMODE_EXCEPTION);
 		$pdo->sqliteCreateFunction('JSON_UNQUOTE', static fn ($value) => $value, 1);
 		$pdo->sqliteCreateFunction('JSON_QUOTE', static fn ($value): string => json_encode($value), 1);
+		// MySQL's JSON_TYPE answers in upper case ('ARRAY'), SQLite's in lower case.
+		$pdo->sqliteCreateFunction(
+			'JSON_TYPE',
+			static fn ($value): ?string => $value === null ? null : match (get_debug_type(json_decode((string)$value))) {
+				'array' => 'ARRAY',
+				'stdClass' => 'OBJECT',
+				'null' => 'NULL',
+				default => 'SCALAR',
+			},
+			1
+		);
 		$pdo->sqliteCreateFunction(
 			'JSON_CONTAINS',
 			static fn ($list, $value): int => (int)in_array(json_decode((string)$value, true), (array)json_decode((string)$list, true), true),
@@ -262,13 +289,14 @@ class ReportTemplateReadersTest extends TestCase {
 		$pdo->exec(
 			'CREATE TABLE t (_uuid TEXT, _owner TEXT, _organisation TEXT, _authorization TEXT,'
 			. ' _deleted TEXT, _archived TEXT, _status TEXT, _expires TEXT, _published TEXT, _depublished TEXT,'
-			. ' owner TEXT, shared TEXT, readers TEXT, reader_groups TEXT)'
+			. ' owner TEXT, shared TEXT, readers TEXT, reader_groups TEXT, audience TEXT)'
 		);
-		$insert = $pdo->prepare("INSERT INTO t (_uuid, _owner, _organisation, owner, shared, readers, reader_groups) VALUES (?, 'migration', 'org-home', ?, ?, ?, ?)");
+		$insert = $pdo->prepare("INSERT INTO t (_uuid, _owner, _organisation, owner, shared, readers, reader_groups, audience) VALUES (?, 'migration', 'org-home', ?, ?, ?, ?, ?)");
 		foreach (self::TEMPLATES as $uuid => $data) {
 			$readers = isset($data['readers']) === true ? json_encode($data['readers']) : null;
 			$groups = isset($data['readerGroups']) === true ? json_encode($data['readerGroups']) : null;
-			$insert->execute([$uuid, ($data['owner'] ?? null), ($data['shared'] ?? null), $readers, $groups]);
+			$audience = isset($data['audience']) === true ? json_encode($data['audience']) : null;
+			$insert->execute([$uuid, ($data['owner'] ?? null), ($data['shared'] ?? null), $readers, $groups, $audience]);
 		}
 
 		$where = '';
@@ -303,8 +331,8 @@ class ReportTemplateReadersTest extends TestCase {
 	 * @spec openspec/changes/report-template-owner-readers/specs/rapportage-bi-export/spec.md#scenario-a-private-template-is-read-only-by-its-owner
 	 */
 	public function testAnAdministratorReadsEveryTemplate(): void {
-		$this->assertSame(['olga-private', 'olga-shared', 'woo-bundled'], $this->admitted(uid: 'root'));
-		$this->assertSame(['olga-private', 'olga-shared', 'woo-bundled'], $this->listed(uid: 'root'));
+		$this->assertSame(['board-only', 'olga-private', 'olga-shared', 'woo-bundled'], $this->admitted(uid: 'root'));
+		$this->assertSame(['board-only', 'olga-private', 'olga-shared', 'woo-bundled'], $this->listed(uid: 'root'));
 	}//end testAnAdministratorReadsEveryTemplate()
 
 	/**
@@ -316,29 +344,32 @@ class ReportTemplateReadersTest extends TestCase {
 	 * @spec openspec/changes/report-template-owner-readers/specs/rapportage-bi-export/spec.md#scenario-a-shared-template-is-read-by-its-readers
 	 */
 	public function testASharedTemplateIsReadByItsReaders(): void {
-		foreach (['mia', 'bert'] as $uid) {
-			$this->assertSame(['olga-shared', 'woo-bundled'], $this->admitted(uid: $uid), $uid . ' reads');
-			$this->assertSame(['olga-shared', 'woo-bundled'], $this->listed(uid: $uid), $uid . ' lists');
-		}
+		$this->assertSame(['olga-shared', 'woo-bundled'], $this->admitted(uid: 'mia'), 'mia reads');
+		$this->assertSame(['olga-shared', 'woo-bundled'], $this->listed(uid: 'mia'), 'mia lists');
+		$this->assertSame(['board-only', 'olga-shared', 'woo-bundled'], $this->admitted(uid: 'bert'), 'bert reads');
+		$this->assertSame(['board-only', 'olga-shared', 'woo-bundled'], $this->listed(uid: 'bert'), 'bert lists');
 
 		$this->assertSame(['woo-bundled'], $this->admitted(uid: 'kees'), 'kees is neither reader nor in a reader group');
 		$this->assertSame(['woo-bundled'], $this->listed(uid: 'kees'), 'kees is neither reader nor in a reader group');
 	}//end testASharedTemplateIsReadByItsReaders()
 
 	/**
-	 * A template without an owner stays readable to every signed-in user, and
-	 * stays editable as before; an owned template is edited by its owner only.
+	 * A template without an owner follows the organisation and audience rules:
+	 * one without an audience is read by everyone in its organisation, one with
+	 * an audience only by members of its groups, and only an administrator
+	 * writes either. An owned template is edited by its owner only.
 	 *
 	 * @return void
 	 *
 	 * @spec openspec/changes/report-template-owner-readers/specs/rapportage-bi-export/spec.md#scenario-templates-without-an-owner-keep-working
 	 */
 	public function testTemplatesWithoutAnOwnerKeepWorking(): void {
-		$this->assertContains('woo-bundled', $this->admitted(uid: 'kees'));
-		$this->assertContains('woo-bundled', $this->listed(uid: 'kees'));
+		$this->assertSame(['woo-bundled'], $this->admitted(uid: 'kees'), 'kees reads the template without an audience only');
+		$this->assertSame(['woo-bundled'], $this->listed(uid: 'kees'), 'kees lists the template without an audience only');
 
-		$this->assertSame(['woo-bundled'], $this->admitted(uid: 'mia', action: 'update'), 'a reader may not edit');
-		$this->assertSame(['olga-private', 'olga-shared', 'woo-bundled'], $this->admitted(uid: 'olga', action: 'update'));
+		$this->assertSame([], $this->admitted(uid: 'mia', action: 'update'), 'a reader edits nothing, not even an ownerless template');
+		$this->assertSame(['olga-private', 'olga-shared'], $this->admitted(uid: 'olga', action: 'update'), 'an owner edits her own templates only');
+		$this->assertSame(['board-only', 'olga-private', 'olga-shared', 'woo-bundled'], $this->admitted(uid: 'root', action: 'delete'));
 	}//end testTemplatesWithoutAnOwnerKeepWorking()
 
 	/**
