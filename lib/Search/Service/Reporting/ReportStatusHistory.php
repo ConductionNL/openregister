@@ -33,7 +33,9 @@ use OCA\OpenRegister\Kernel\Contracts\Core\Audit\AuditReaderInterface;
  * to another: `from`, `to`, and `duration`, the time between the change that
  * set `from` and the change that left it. The value an object is created with
  * starts the clock and is not a transition; the status an object is in now has
- * no end yet, so it counts in no duration.
+ * no end yet, so it counts in no duration unless the source sets `includeCurrent`:
+ * then it counts as one more transition whose `to` is empty and whose duration runs
+ * up to the object's end date (`endField`) or, without one, up to now.
  *
  * @spec openspec/specs/rapportage-bi-export/spec.md#requirement-the-system-must-support-configurable-report-templates
  */
@@ -101,9 +103,17 @@ class ReportStatusHistory {
 		$field = (string)$span->source->statusField;
 		[$register, $schema] = $this->reader->pair(registerRef: $span->source->register, schemaRef: $span->source->schema);
 
+		$spec = [
+			'field' => $field,
+			'endField' => $span->source->statusEndField,
+			'current' => $span->source->statusIncludeCurrent,
+		];
+
+		$fields = array_values(array_filter([$field, $spec['endField']]));
+
 		$transitions = [];
-		foreach ($this->reader->rows(register: $register, schema: $schema, filter: $span->narrowedFilter(), fields: [$field]) as $row) {
-			array_push($transitions, ...$this->transitionsOf(row: $row, field: $field));
+		foreach ($this->reader->rows(register: $register, schema: $schema, filter: $span->narrowedFilter(), fields: $fields) as $row) {
+			array_push($transitions, ...$this->transitionsOf(row: $row, spec: $spec));
 		}
 
 		return $transitions;
@@ -146,19 +156,92 @@ class ReportStatusHistory {
 	/**
 	 * The transitions of one object's field, oldest first.
 	 *
-	 * @param array<string, mixed> $row   The rendered object.
-	 * @param string               $field The status field.
+	 * @param array<string, mixed>                                       $row  The rendered object.
+	 * @param array{field: string, endField: string|null, current: bool} $spec The field, its end date field, and whether the current status counts.
 	 *
 	 * @return list<array{from: string, to: string, duration: int}>
 	 */
-	private function transitionsOf(array $row, string $field): array {
+	private function transitionsOf(array $row, array $spec): array {
 		$uuid = self::uuidOf(row: $row);
 		if ($uuid === '') {
 			return [];
 		}
 
-		return self::transitions(changes: self::changesOf(entries: $this->trail->findChangesForObject(objectUuid: $uuid), field: $field));
+		$until = null;
+		if ($spec['current'] === true) {
+			$until = (self::endOf(row: $row, field: $spec['endField']) ?? time());
+		}
+
+		$changes     = self::changesOf(entries: $this->trail->findChangesForObject(objectUuid: $uuid), field: $spec['field']);
+		$transitions = self::transitions(changes: $changes);
+		$open        = null;
+		if ($until !== null) {
+			$open = self::openVisit(changes: $changes, until: $until);
+		}
+
+		if ($open !== null) {
+			$transitions[] = $open;
+		}
+
+		return $transitions;
 	}//end transitionsOf()
+
+	/**
+	 * Where the current status of an object ends: its end date, null when it has none.
+	 *
+	 * @param array<string, mixed> $row   The rendered object.
+	 * @param string|null          $field The end date field the source names, null for none.
+	 *
+	 * @return int|null
+	 *
+	 * @spec openspec/changes/report-status-history-current-visit/specs/rapportage-bi-export/spec.md#requirement-a-status-history-can-count-the-current-status
+	 */
+	public static function endOf(array $row, ?string $field): ?int {
+		$value = null;
+		if ($field !== null) {
+			$value = ($row[$field] ?? null);
+		}
+
+		$time = false;
+		if (is_string($value) === true && $value !== '') {
+			$time = strtotime($value);
+		}
+
+		if ($time === false) {
+			return null;
+		}
+
+		return $time;
+	}//end endOf()
+
+	/**
+	 * The status the object is in now as one more transition, with an empty `to`, up to `$until`.
+	 *
+	 * @param list<array{value: string, at: int}> $changes The changes, oldest first.
+	 * @param int                                 $until   Where the current status ends.
+	 *
+	 * @return array{from: string, to: string, duration: int}|null Null when the field never changed.
+	 *
+	 * @spec openspec/changes/report-status-history-current-visit/specs/rapportage-bi-export/spec.md#requirement-a-status-history-can-count-the-current-status
+	 */
+	public static function openVisit(array $changes, int $until): ?array {
+		$last = end($changes);
+		if ($last === false) {
+			return null;
+		}
+
+		// The visit began at the first of the trailing changes that repeat the current value.
+		$began = $last['at'];
+		foreach (array_reverse($changes) as $change) {
+			if ($change['value'] !== $last['value']) {
+				break;
+			}
+
+			$began = $change['at'];
+		}
+
+		return ['from' => $last['value'], 'to' => '', 'duration' => max(0, $until - $began)];
+	}//end openVisit()
 
 	/**
 	 * The value the field took at each change, oldest first.

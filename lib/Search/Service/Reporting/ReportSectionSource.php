@@ -79,6 +79,20 @@ final class ReportSectionSource {
 	public readonly ?string $statusField;
 
 	/**
+	 * Whether a status history also counts the status an object is in now (`statusHistory.includeCurrent`).
+	 *
+	 * @var bool
+	 */
+	public readonly bool $statusIncludeCurrent;
+
+	/**
+	 * The date field that ends the current status of a finished object (`statusHistory.endField`), null for now.
+	 *
+	 * @var string|null
+	 */
+	public readonly ?string $statusEndField;
+
+	/**
 	 * Whether an `objects` section counts across every register and schema the reader may read (`scope: instance`).
 	 *
 	 * @var bool
@@ -112,7 +126,9 @@ final class ReportSectionSource {
 
 		$this->filter    = array_merge(self::inheritedFilters(section: $section, dataSource: $dataSource), self::map(value: ($section['filters'] ?? [])));
 		$this->dateField = self::firstText(key: 'dateField', sources: [$section, $template, ['dateField' => ReportTemplateGenerator::DEFAULT_DATE_FIELD]]);
-		$this->statusField = self::statusFieldOf(value: ($section['statusHistory'] ?? $dataSource['statusHistory'] ?? null));
+		$history = ($section['statusHistory'] ?? $dataSource['statusHistory'] ?? null);
+
+		[$this->statusField, $this->statusIncludeCurrent, $this->statusEndField] = self::statusHistoryOf(value: $history);
 	}//end __construct()
 
 	/**
@@ -191,6 +207,48 @@ final class ReportSectionSource {
 
 		return $field;
 	}//end statusFieldOf()
+
+	/**
+	 * A `statusHistory` read as its field, whether it counts the current status, and the date field that ends it.
+	 *
+	 * @param mixed $value The raw `statusHistory`.
+	 *
+	 * @return array{0: string|null, 1: bool, 2: string|null}
+	 *
+	 * @throws InvalidArgumentException When it names no field, or an `endField` that is not a field name.
+	 *
+	 * @spec openspec/changes/report-status-history-current-visit/specs/rapportage-bi-export/spec.md#requirement-a-status-history-can-count-the-current-status
+	 */
+	private static function statusHistoryOf(mixed $value): array {
+		return [
+			self::statusFieldOf(value: $value),
+			(is_array($value) === true && ($value['includeCurrent'] ?? false) === true),
+			self::statusEndFieldOf(value: $value),
+		];
+	}//end statusHistoryOf()
+
+	/**
+	 * The date field a `statusHistory` ends the current status at, null when it names none.
+	 *
+	 * @param mixed $value The raw `statusHistory`.
+	 *
+	 * @return string|null
+	 *
+	 * @throws InvalidArgumentException When `endField` is given but is not a field name.
+	 *
+	 * @spec openspec/changes/report-status-history-current-visit/specs/rapportage-bi-export/spec.md#requirement-a-status-history-can-count-the-current-status
+	 */
+	private static function statusEndFieldOf(mixed $value): ?string {
+		if (is_array($value) === false || isset($value['endField']) === false) {
+			return null;
+		}
+
+		if (is_string($value['endField']) === false || $value['endField'] === '') {
+			throw new InvalidArgumentException('`statusHistory.endField` MUST be a field name.');
+		}
+
+		return $value['endField'];
+	}//end statusEndFieldOf()
 
 	/**
 	 * The field name in a `statusHistory`: the value itself, or its `field` when it is a map.

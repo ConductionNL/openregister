@@ -1,0 +1,15 @@
+{
+  "change": "report-status-history-current-visit",
+  "project": "openregister",
+  "repo": "ConductionNL/openregister",
+  "base_branch": "main",
+  "tracking_issue": 23595,
+  "feature_branch": "feature/23595/report-status-history-current-visit",
+  "created": "2027-01-01",
+  "tasks": [
+    { "id": 1, "title": "1. Spec delta with the three scenarios.", "status": "done" },
+    { "id": 2, "title": "2. includeCurrent and endField on the status history source.", "status": "done" },
+    { "id": 3, "title": "3. Unit tests.", "status": "done" },
+    { "id": 4, "title": "4. Template documentation.", "status": "done" }
+  ]
+}

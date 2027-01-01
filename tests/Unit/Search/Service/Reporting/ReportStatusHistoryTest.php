@@ -102,17 +102,20 @@ final class ReportStatusHistoryTest extends TestCase {
 		return array_reverse($entries);
 	}
 
-	private function service(): ReportStatusHistory {
+	/**
+	 * @param list<array<string, mixed>>|null $results The objects the search returns, the three of the fixture by default.
+	 */
+	private function service(?array $results=null): ReportStatusHistory {
 		$trail = $this->createMock(AuditReaderInterface::class);
 		$trail->method('findChangesForObject')->willReturnCallback(fn (string $uuid): array => ($this->trails[$uuid] ?? []));
 
 		$this->objects->method('searchObjectsPaginated')->willReturn([
 			'total' => 3,
-			'results' => [
+			'results' => ($results ?? [
 				['status' => 'afgehandeld', '@self' => ['id' => 'a']],
 				['status' => 'in_behandeling', '@self' => ['id' => 'b']],
 				['status' => 'nieuw', '@self' => ['id' => 'c']],
-			],
+			]),
 		]);
 
 		return new ReportStatusHistory(
@@ -220,11 +223,12 @@ final class ReportStatusHistoryTest extends TestCase {
 	 *
 	 * @param string               $field   The status field.
 	 * @param array<string, mixed> $filters The template's own filters.
+	 * @param array<string, mixed> $history The other `statusHistory` options (`includeCurrent`, `endField`).
 	 */
-	private static function span(string $field='status', array $filters=[]): ReportSectionSpan {
+	private static function span(string $field='status', array $filters=[], array $history=[]): ReportSectionSpan {
 		return new ReportSectionSpan(
 			source: new ReportSectionSource(
-				template: ['dataSource' => ['register' => 'zaken', 'schema' => 'meldingen', 'statusHistory' => ['field' => $field], 'filters' => $filters]],
+				template: ['dataSource' => ['register' => 'zaken', 'schema' => 'meldingen', 'statusHistory' => (['field' => $field] + $history), 'filters' => $filters]],
 				section: []
 			),
 			period: new ReportPeriod('2026-01-01', '2026-12-31')
@@ -277,5 +281,77 @@ final class ReportStatusHistoryTest extends TestCase {
 
 		$this->expectException(InvalidArgumentException::class);
 		new ReportSectionSource(template: $template, section: ['statusHistory' => ['field' => '']]);
+	}
+
+	/**
+	 * Scenario: the status an object is in now counts up to the moment the report renders.
+	 */
+	public function testTheCurrentStatusCountsUpToTheGivenMoment(): void {
+		$changes = [['value' => 'nieuw', 'at' => 0], ['value' => 'in_behandeling', 'at' => 86400], ['value' => 'in_behandeling', 'at' => 172800]];
+
+		// A repeat of the current value does not restart the visit.
+		self::assertSame(['from' => 'in_behandeling', 'to' => '', 'duration' => (3 * 86400)], ReportStatusHistory::openVisit(changes: $changes, until: (4 * 86400)));
+		self::assertSame(['from' => 'nieuw', 'to' => '', 'duration' => 100], ReportStatusHistory::openVisit(changes: [['value' => 'nieuw', 'at' => 0]], until: 100));
+		self::assertSame(0, ReportStatusHistory::openVisit(changes: [['value' => 'in_behandeling', 'at' => 100]], until: 50)['duration']);
+		self::assertNull(ReportStatusHistory::openVisit(changes: [], until: 50));
+		self::assertCount(1, ReportStatusHistory::transitions(changes: $changes));
+	}
+
+	/**
+	 * Scenario: a finished object's last status ends at its end date, an open one's at now.
+	 */
+	public function testAnObjectEndsAtItsEndDateWhenItHasOne(): void {
+		self::assertSame(strtotime('2026-03-08T09:00:00+00:00'), ReportStatusHistory::endOf(row: ['einddatum' => '2026-03-08T09:00:00+00:00'], field: 'einddatum'));
+		self::assertNull(ReportStatusHistory::endOf(row: ['einddatum' => null], field: 'einddatum'));
+		self::assertNull(ReportStatusHistory::endOf(row: ['einddatum' => 'not a date'], field: 'einddatum'));
+		self::assertNull(ReportStatusHistory::endOf(row: ['einddatum' => '2026-03-08'], field: null));
+	}
+
+	/**
+	 * Scenario: a closed object's last status is measured to its end date, not to now.
+	 */
+	public function testAClosedObjectsLastStatusEndsAtItsEndDate(): void {
+		$rows = [
+			['status' => 'afgehandeld', 'einddatum' => '2026-03-09T09:00:00+00:00', '@self' => ['id' => 'a']],
+			['status' => 'in_behandeling', 'einddatum' => null, '@self' => ['id' => 'b']],
+			['status' => 'nieuw', 'einddatum' => null, '@self' => ['id' => 'c']],
+		];
+		$section = ['groupBy' => 'status', 'metric' => 'max', 'durationUnit' => 'days'];
+		$span    = self::span(history: ['includeCurrent' => true, 'endField' => 'einddatum']);
+
+		$byStatus = self::byKey($this->service(results: $rows)->groups(span: $span, section: $section));
+
+		// a: afgehandeld on day 5, ended on day 8.
+		self::assertSame(3.0, $byStatus['afgehandeld']);
+		// b and c are open, so their last status runs to now: well past the three days of the closed one.
+		self::assertGreaterThan(300.0, $byStatus['nieuw']);
+	}
+
+	/**
+	 * Scenario: without the option only finished visits count, as before.
+	 */
+	public function testWithoutTheOptionOnlyFinishedVisitsCount(): void {
+		$section = ['groupBy' => 'status', 'metric' => 'count'];
+
+		$plain   = self::byKey($this->service()->groups(span: self::span(), section: $section));
+		$current = self::byKey($this->service()->groups(span: self::span(history: ['includeCurrent' => true]), section: $section));
+
+		self::assertSame(['nieuw' => 3, 'in_behandeling' => 2], $plain);
+		self::assertSame(['nieuw' => 4, 'in_behandeling' => 3, 'afgehandeld' => 1], $current);
+	}
+
+	public function testTheSourceReadsTheCurrentStatusOptions(): void {
+		$template = ['dataSource' => ['register' => 'zaken', 'schema' => 'meldingen', 'statusHistory' => 'status']];
+		$source   = new ReportSectionSource(template: $template, section: ['statusHistory' => ['field' => 'status', 'includeCurrent' => true, 'endField' => 'einddatum']]);
+
+		self::assertTrue($source->statusIncludeCurrent);
+		self::assertSame('einddatum', $source->statusEndField);
+
+		$plain = new ReportSectionSource(template: $template, section: []);
+		self::assertFalse($plain->statusIncludeCurrent);
+		self::assertNull($plain->statusEndField);
+
+		$this->expectException(InvalidArgumentException::class);
+		new ReportSectionSource(template: $template, section: ['statusHistory' => ['field' => 'status', 'endField' => '']]);
 	}
 }
