@@ -16,7 +16,7 @@
  *
  * @link https://OpenRegister.app
  *
- * @spec openspec/changes/archive/2026-12-05-tasks-delegation-and-substitution/specs/flow-tasks/spec.md#requirement-a-delegate-must-hold-the-tasks-mandate
+ * @spec openspec/specs/flow-tasks/spec.md#requirement-a-delegate-must-hold-the-tasks-mandate
  */
 
 declare(strict_types=1);
@@ -40,6 +40,7 @@ use PHPUnit\Framework\TestCase;
  */
 #[CoversClass(\OCA\OpenRegister\Service\Rbac\MandateEvidence::class)]
 #[UsesClass(\OCA\OpenRegister\AppInfo\ClassAliasMap::class)]
+#[UsesClass(\OCA\OpenRegister\Db\Task::class)]
 class MandateEvidenceTest extends TestCase {
 
 	/**

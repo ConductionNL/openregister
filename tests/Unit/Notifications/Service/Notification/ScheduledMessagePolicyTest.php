@@ -100,6 +100,13 @@ class ScheduledMessagePolicyTest extends TestCase {
 		$this->assertTrue($this->policy->isClaimable($late, $this->now));
 	}//end testAMissedWindowStillSends()
 
+	/**
+	 * The sweep never claims a cancelled message, even once it is due.
+	 *
+	 * @spec openspec/specs/integration-message-dispatch/spec.md#scenario-a-cancelled-message-never-leaves
+	 *
+	 * @return void
+	 */
 	public function testACancelledMessageIsNeverSentEvenWhenDue(): void {
 		$cancelled = $this->message(['state' => ScheduledMessagePolicy::CANCELLED]);
 

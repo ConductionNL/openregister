@@ -34,7 +34,7 @@ use PHPUnit\Framework\TestCase;
  * Nextcloud search finds the flow tasks a user may see.
  *
  *
- * @spec openspec/changes/archive/2026-11-30-flow-task-search-provider/tasks.md#task-2.1
+ * @spec openspec/specs/unified-search-provider/spec.md
  */
 #[CoversClass(\OCA\OpenRegister\Search\FlowTasksProvider::class)]
 #[UsesClass(\OCA\OpenRegister\Db\TaskInboxAudience::class)]
@@ -47,7 +47,7 @@ use PHPUnit\Framework\TestCase;
 #[UsesClass(\OCA\OpenRegister\Service\Task\TaskInboxPage::class)]
 #[UsesClass(\OCA\OpenRegister\Search\FlowTaskEntries::class)]
 #[UsesClass(\OCA\OpenRegister\Search\FlowTaskLinks::class)]
-#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Search\FlowTaskInboxQuery::class)]
+#[UsesClass(\OCA\OpenRegister\Search\FlowTaskInboxQuery::class)]
 class FlowTasksProviderTest extends TestCase {
 
 	/**

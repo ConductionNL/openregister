@@ -24,7 +24,7 @@
  *
  * @link https://OpenRegister.app
  *
- * @spec openspec/changes/flow-typed-principals/specs/flow-typed-principals/spec.md
+ * @spec openspec/specs/flow-typed-principals/spec.md
  */
 
 declare(strict_types=1);
@@ -50,7 +50,7 @@ class GroupPrincipalResolver implements IPrincipalResolver, GroupPrincipalResolv
 	 *
 	 * @param IGroupManager $groups Nextcloud's group manager.
 	 *
-	 * @spec openspec/changes/flow-typed-principals/specs/flow-typed-principals/spec.md
+	 * @spec openspec/specs/flow-typed-principals/spec.md
 	 */
 	public function __construct(private readonly IGroupManager $groups) {
 
@@ -61,7 +61,7 @@ class GroupPrincipalResolver implements IPrincipalResolver, GroupPrincipalResolv
 	 *
 	 * @return string `group`.
 	 *
-	 * @spec openspec/changes/flow-typed-principals/specs/flow-typed-principals/spec.md
+	 * @spec openspec/specs/flow-typed-principals/spec.md
 	 */
 	#[\Override]
 	public function type(): string {
@@ -80,7 +80,7 @@ class GroupPrincipalResolver implements IPrincipalResolver, GroupPrincipalResolv
 	 *
 	 * @return array<int, string> The members' uids.
 	 *
-	 * @spec openspec/changes/flow-typed-principals/specs/flow-typed-principals/spec.md
+	 * @spec openspec/specs/flow-typed-principals/spec.md
 	 */
 	#[\Override]
 	public function resolve(string $id): array {

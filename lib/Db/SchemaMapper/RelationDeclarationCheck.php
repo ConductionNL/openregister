@@ -100,7 +100,7 @@ final class RelationDeclarationCheck {
 	 *
 	 * @return array<int, array{code: string, message: string}> The refusals.
 	 *
-	 * @spec openspec/changes/archive/2026-12-05-relations-that-travel-and-what-they-expose/specs/referential-integrity/spec.md
+	 * @spec openspec/specs/referential-integrity/spec.md
 	 */
 	public function exposureRefusals(Schema $schema): array {
 		$reasons = [];
@@ -171,7 +171,7 @@ final class RelationDeclarationCheck {
 	 *
 	 * @return Schema|null
 	 *
-	 * @spec openspec/changes/archive/2026-12-05-relations-that-travel-and-what-they-expose/specs/referential-integrity/spec.md
+	 * @spec openspec/specs/referential-integrity/spec.md
 	 */
 	private function exposedSchema(array $descriptor, mixed $property): ?Schema {
 		if (SchemaDeclarationValidators::linkExposure()->declaresExposure(relationType: $descriptor) === false) {

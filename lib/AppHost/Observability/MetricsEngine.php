@@ -34,7 +34,7 @@ use Throwable;
 /**
  * Renders an app's declarative + implicit metrics to Prometheus text.
  *
- * @spec openspec/changes/apphost-observability-engine/tasks.md#task-3.1
+ * @spec openspec/specs/apphost-observability/spec.md
  */
 class MetricsEngine {
 
@@ -78,26 +78,50 @@ class MetricsEngine {
 	 *
 	 * @return string Prometheus text 0.0.4.
 	 *
-	 * @spec openspec/changes/apphost-observability-engine/tasks.md#task-3.1
+	 * @spec openspec/specs/apphost-observability/spec.md
 	 */
 	public function render(ObservabilityManifest $manifest): string {
 		$samples = $this->implicitMetrics(appId: $manifest->appId, upValue: $this->upValue(manifest: $manifest));
 
-		$rendered = array_fill_keys(keys: array_column(array: $samples, column_key: 'name'), value: true);
+		$collected = [];
 		foreach ($manifest->metrics as $descriptor) {
 			foreach ($this->collectDescriptor(appId: $manifest->appId, descriptor: $descriptor) as $sample) {
-				// A second HELP/TYPE for one family makes the exposition invalid (#2308): the first one stands.
-				if (isset($rendered[$sample->name]) === true) {
-					continue;
-				}
-
-				$rendered[$sample->name] = true;
-				$samples[] = $sample;
+				$collected[] = $sample;
 			}
 		}
 
+		$samples = array_merge($samples, self::newFamilies(known: $samples, candidates: $collected));
 		return $this->renderer->render(appId: $manifest->appId, samples: $samples);
 	}//end render()
+
+	/**
+	 * The candidates whose family is not rendered yet, the first of each family only.
+	 *
+	 * A second HELP/TYPE for one family makes the exposition invalid (#2308): the first one stands.
+	 *
+	 * @param MetricSample[] $known      The samples already rendered.
+	 * @param MetricSample[] $candidates The samples to add.
+	 *
+	 * @return MetricSample[]
+	 *
+	 * @spec openspec/specs/production-observability/spec.md#requirement-prometheus-metrics-endpoint
+	 */
+	private static function newFamilies(array $known, array $candidates): array {
+		$rendered = [];
+		foreach ($known as $sample) {
+			$rendered[$sample->name] = true;
+		}
+
+		$added = [];
+		foreach ($candidates as $sample) {
+			if (isset($rendered[$sample->name]) === false) {
+				$rendered[$sample->name] = true;
+				$added[] = $sample;
+			}
+		}
+
+		return $added;
+	}//end newFamilies()
 
 	/**
 	 * Collect one descriptor, honouring cacheTtl.

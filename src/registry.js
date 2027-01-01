@@ -136,7 +136,6 @@ export default {
 	FeaturesRoadmapIndex: page(
 		() => import('./views/roadmap/FeaturesRoadmapIndex.vue'),
 	),
-	IntegrationsView: page(() => import('./views/integration/IntegrationsView.vue')),
 	QualityIndex: page(() => import('./views/quality/QualityIndex.vue')),
 	DuplicatesIndex: page(() => import('./views/quality/DuplicatesIndex.vue')),
 	MasterEntitiesIndex: page(

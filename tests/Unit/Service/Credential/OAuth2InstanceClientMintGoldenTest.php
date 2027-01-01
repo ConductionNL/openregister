@@ -50,6 +50,7 @@ use PHPUnit\Framework\TestCase;
 #[UsesClass(\OCA\OpenRegister\Kernel\Contracts\Value\CredentialMintOptions::class)]
 #[UsesClass(\OCA\OpenRegister\Service\Credential\OAuth2ClientRegistration::class)]
 #[UsesClass(\OCA\OpenRegister\Service\Credential\OAuth2InstanceOrigin::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\AppInfo\ClassAliasMap::class)]
 class OAuth2InstanceClientMintGoldenTest extends TestCase {
 	/** @var array<int, array<string, mixed>> Every mint call, with all its named arguments. */
 	private array $mints = [];

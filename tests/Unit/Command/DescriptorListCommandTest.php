@@ -113,7 +113,7 @@ class DescriptorListCommandTest extends TestCase {
 	 * The real re-import is reported in registers, schemas and replaced
 	 * authorization, and names the path it took. Never in demo objects.
 	 *
-	 * @spec openspec/changes/reimport-real-register-configuration/specs/register-descriptor-admin/spec.md
+	 * @spec openspec/specs/register-descriptor-admin/spec.md
 	 */
 	public function testImportRunsTheRealReimportAndReportsWhatChanged(): void {
 		$this->descriptors->expects($this->never())->method('reimportMock');
@@ -151,7 +151,7 @@ class DescriptorListCommandTest extends TestCase {
 	/**
 	 * When OpenRegister imported the files itself, the operator is told the app's post-import steps did not run.
 	 *
-	 * @spec openspec/changes/reimport-real-register-configuration/specs/register-descriptor-admin/spec.md
+	 * @spec openspec/specs/register-descriptor-admin/spec.md
 	 */
 	public function testTheFallbackPathSaysTheAppsOwnStepsDidNotRun(): void {
 		$this->descriptors->method('reimportShipped')->willReturn(
@@ -180,7 +180,7 @@ class DescriptorListCommandTest extends TestCase {
 	/**
 	 * The help text says which option imports what.
 	 *
-	 * @spec openspec/changes/reimport-real-register-configuration/specs/register-descriptor-admin/spec.md
+	 * @spec openspec/specs/register-descriptor-admin/spec.md
 	 */
 	public function testTheHelpSaysWhichIsTheRealConfigurationAndWhichTheSample(): void {
 		$definition = (new DescriptorListCommand($this->descriptors))->getDefinition();
@@ -280,5 +280,20 @@ class DescriptorListCommandTest extends TestCase {
 
 		$this->assertSame(1, $this->tester->execute(['--import' => 'flows']));
 		$this->assertStringContainsString('--app', $this->tester->getDisplay());
+	}
+
+	public function testAnIncompleteRegisterNamesItsMissingSchemasAndIsCounted(): void {
+		$incomplete                   = $this->row('pipelinq', 'pipelinq', RegisterDescriptorService::STATE_INCOMPLETE, '1.3.0');
+		$incomplete['missingSchemas'] = ['lead', 'ticket'];
+		$this->descriptors->method('inventory')->willReturn(
+			[$this->row('openregister', 'flows', RegisterDescriptorService::STATE_CURRENT, '1.3.0'), $incomplete]
+		);
+
+		$this->assertSame(0, $this->tester->execute(['--problems-only' => true]));
+		$output = $this->tester->getDisplay();
+
+		$this->assertStringContainsString('missing schemas: lead, ticket', $output);
+		$this->assertStringNotContainsString('flows', $output);
+		$this->assertStringContainsString('2 declared · 1 current · 0 behind · 0 ABSENT · 1 INCOMPLETE', $output);
 	}
 }

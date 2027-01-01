@@ -27,7 +27,7 @@ namespace OCA\OpenRegister\Db;
 /**
  * Value object for TranslationMapper::backfillSourceLanguage().
  *
- * @spec openspec/changes/i18n-source-of-truth/tasks.md#phase-1
+ * @spec openspec/specs/i18n-source-of-truth/spec.md
  */
 final class TranslationBackfillScope {
 	/**

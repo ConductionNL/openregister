@@ -218,7 +218,7 @@ final class FlowTimerFactory {
 			return null;
 		}
 
-		if ($act->isLifecycle() === true && $timer->getPurpose() === FlowTimer::PURPOSE_EXPIRY && str_starts_with($onExpiry, 'transition:') === true) {
+		if ($this->armsLifecycleTransition(timer: $timer, act: $act) === true) {
 			return $onExpiry;
 		}
 
@@ -227,6 +227,20 @@ final class FlowTimerFactory {
 
 		return $onExpiry;
 	}//end validOnExpiry()
+
+	/**
+	 * Whether OpenRegister arms this expiry timer from a lifecycle declaration with a `transition:` outcome.
+	 *
+	 * @param FlowTimer    $timer The timer being built, with its purpose and configured outcome.
+	 * @param FlowTimerAct $act   The arming identity.
+	 *
+	 * @return bool
+	 */
+	private function armsLifecycleTransition(FlowTimer $timer, FlowTimerAct $act): bool {
+		return $act->isLifecycle() === true
+			&& $timer->getPurpose() === FlowTimer::PURPOSE_EXPIRY
+			&& str_starts_with((string) $timer->getOnExpiry(), 'transition:') === true;
+	}//end armsLifecycleTransition()
 
 	/**
 	 * Refuse an outcome outside the vocabulary.

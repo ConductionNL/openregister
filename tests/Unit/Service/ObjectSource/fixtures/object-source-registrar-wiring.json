@@ -89,7 +89,7 @@
             "OCA\\OpenRegister\\Db\\OrganisationMapperInterface",
             "OCA\\OpenRegister\\Service\\ObjectSource\\OrganisationActingUser",
             "Psr\\Log\\LoggerInterface",
-            "OCA\\OpenRegister\\Service\\OrganisationService",
+            "OCA\\OpenRegister\\Service\\OrganisationServiceInterface",
             "OCA\\OpenRegister\\Service\\ObjectSource\\OrganisationPublication"
         ],
         "params": {

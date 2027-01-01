@@ -15,7 +15,7 @@
  *
  * @link https://OpenRegister.app
  *
- * @spec openspec/changes/authorization-service-public-hardened/specs/auth-system/spec.md
+ * @spec openspec/specs/auth-system/spec.md
  */
 
 declare(strict_types=1);
@@ -25,7 +25,7 @@ namespace OCA\OpenRegister\Service\Consumer;
 /**
  * How a resolved consumer authenticates and whom it acts as.
  *
- * @spec openspec/changes/authorization-service-public-hardened/specs/auth-system/spec.md
+ * @spec openspec/specs/auth-system/spec.md
  */
 final class ConsumerAuthorization {
 
@@ -36,7 +36,7 @@ final class ConsumerAuthorization {
 	 * @param string|null          $authorizationType How the consumer authenticates (`jwt`, `apiKey`, ...).
 	 * @param array<string, mixed> $configuration     The authorization configuration: algorithm, key or secret, grants.
 	 *
-	 * @spec openspec/changes/authorization-service-public-hardened/specs/auth-system/spec.md
+	 * @spec openspec/specs/auth-system/spec.md
 	 */
 	public function __construct(
 		public readonly ?string $userId,

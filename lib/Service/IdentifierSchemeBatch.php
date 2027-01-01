@@ -19,7 +19,7 @@
  *
  * @link https://www.OpenRegister.app
  *
- * @spec openspec/changes/generated-identifier/specs/computed-fields/spec.md
+ * @spec openspec/specs/computed-fields/spec.md
  */
 
 declare(strict_types=1);
@@ -34,7 +34,7 @@ use Throwable;
 /**
  * One batch of a scheme migration run.
  *
- * @spec openspec/changes/generated-identifier/specs/computed-fields/spec.md#requirement-a-second-human-identifier-reserved-values-and-a-scheme-change-as-a-migration-req-gid-006
+ * @spec openspec/specs/computed-fields/spec.md#requirement-a-second-human-identifier-reserved-values-and-a-scheme-change-as-a-migration-req-gid-006
  */
 final class IdentifierSchemeBatch {
 
@@ -67,7 +67,7 @@ final class IdentifierSchemeBatch {
 	 *
 	 * @throws InvalidArgumentException When the property, the formats or the kind do not allow a rewrite.
 	 *
-	 * @spec openspec/changes/generated-identifier/specs/computed-fields/spec.md#requirement-a-second-human-identifier-reserved-values-and-a-scheme-change-as-a-migration-req-gid-006
+	 * @spec openspec/specs/computed-fields/spec.md#requirement-a-second-human-identifier-reserved-values-and-a-scheme-change-as-a-migration-req-gid-006
 	 */
 	public function sequenceOf(IdentifierSchemeMigrationRequest $request): string {
 		$declarations = new IdentifierSchemeDeclarations(schema: $this->stores->schemas->find($request->schemaId), property: $request->property);
@@ -85,7 +85,7 @@ final class IdentifierSchemeBatch {
 	 *
 	 * @return bool True when a batch was rewritten.
 	 *
-	 * @spec openspec/changes/generated-identifier/specs/computed-fields/spec.md#requirement-a-second-human-identifier-reserved-values-and-a-scheme-change-as-a-migration-req-gid-006
+	 * @spec openspec/specs/computed-fields/spec.md#requirement-a-second-human-identifier-reserved-values-and-a-scheme-change-as-a-migration-req-gid-006
 	 */
 	public function next(IdentifierSchemeRun $run, int $batchSize): bool {
 		$pass    = $this->passFor(run: $run);
@@ -106,7 +106,7 @@ final class IdentifierSchemeBatch {
 	 *
 	 * @return int
 	 *
-	 * @spec openspec/changes/generated-identifier/specs/computed-fields/spec.md#requirement-a-second-human-identifier-reserved-values-and-a-scheme-change-as-a-migration-req-gid-006
+	 * @spec openspec/specs/computed-fields/spec.md#requirement-a-second-human-identifier-reserved-values-and-a-scheme-change-as-a-migration-req-gid-006
 	 */
 	public function population(IdentifierSchemeRun $run): int {
 		try {

@@ -58,6 +58,7 @@ final class GeneratedIdentifierFormatRulesTest extends TestCase {
 	 * @param string $format  The format.
 	 * @param string $resetOn The reset period.
 	 *
+	 *
 	 * @return void
 	 */
 	#[DataProvider('renderableFormats')]
@@ -87,6 +88,7 @@ final class GeneratedIdentifierFormatRulesTest extends TestCase {
 	 * @param string $format   The format.
 	 * @param string $resetOn  The reset period.
 	 * @param string $fragment A fragment of the refusal.
+	 *
 	 *
 	 * @return void
 	 */

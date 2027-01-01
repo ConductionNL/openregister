@@ -77,7 +77,8 @@ class RecentLensLookupCallSitesTest extends TestCase {
 		'lib/Service/Edepot/MdtoContainment.php' => ['nameOf'],
 		'lib/Service/Object/SaveObject/InverseWriteBack.php' => ['writeToTarget'],
 		'lib/Service/Object/ObjectActivityAudit.php' => ['record'],
-		'lib/Service/Object/ClassificationFloorCheck.php' => ['check'],
+		// The read in referencedData is check's read of the referenced object (split out for unit size); $objects is the MagicMapperInterface.
+		'lib/Service/Object/ClassificationFloorCheck.php' => ['referencedData'],
 		'lib/Service/Integration/ContactCasesReader.php' => ['read'],
 	];
 

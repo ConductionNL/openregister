@@ -29,7 +29,7 @@ declare(strict_types=1);
 
 namespace OCA\OpenRegister\Service\ExampleSet;
 
-use OCA\OpenRegister\Db\ExportRunMapper;
+use OCA\OpenRegister\Db\ExportRunMapperInterface;
 use OCP\Files\File;
 use OCP\Files\IRootFolder;
 use Psr\Container\ContainerInterface;
@@ -251,7 +251,7 @@ class ExampleSetExportRuns extends ExampleSetEngineRows {
 	#[\Override]
 	public function lost(array $entry): bool {
 		try {
-			$this->container->get(ExportRunMapper::class)->findByUuid((string) $entry['uuid']);
+			$this->container->get(ExportRunMapperInterface::class)->findByUuid((string) $entry['uuid']);
 			$this->container->get(IRootFolder::class)->getUserFolder((string) $entry['user'])->get((string) $entry['path']);
 		} catch (Throwable) {
 			return true;
@@ -277,7 +277,7 @@ class ExampleSetExportRuns extends ExampleSetEngineRows {
 				$folder->get((string) $entry['path'])->delete();
 			}
 
-			$mapper = $this->container->get(ExportRunMapper::class);
+			$mapper = $this->container->get(ExportRunMapperInterface::class);
 			$mapper->delete($mapper->findByUuid((string) $entry['uuid']));
 		} catch (\OCP\AppFramework\Db\DoesNotExistException) {
 			return 'removed';

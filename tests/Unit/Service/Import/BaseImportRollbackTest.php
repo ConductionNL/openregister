@@ -28,6 +28,7 @@ use InvalidArgumentException;
 use OCA\OpenRegister\Kernel\Contracts\ObjectOperationsInterface;
 use OCA\OpenRegister\Kernel\Contracts\RunRecordsInterface;
 use OCA\OpenRegister\Service\Import\BaseImportRollback;
+use OCA\OpenRegister\Service\Import\BaseImportRollbackStamp;
 use OCA\OpenRegister\Service\Import\BaseImportRun;
 use PHPUnit\Framework\TestCase;
 use Psr\Container\ContainerInterface;
@@ -84,7 +85,7 @@ final class BaseImportRollbackTest extends TestCase {
 	public function testTheCreatedObjectsAreDeletedAndTheRollbackIsRecorded(): void {
 		$id = $this->job();
 
-		$done = $this->rollback()->rollBack($id, 'beheer', new DateTimeImmutable('2026-12-05T10:00:00+00:00'));
+		$done = $this->rollback()->rollBackAs($id, new BaseImportRollbackStamp('beheer', new DateTimeImmutable('2026-12-05T10:00:00+00:00')));
 
 		$this->assertSame([['w-1', 'w-2', 'm-1']], $this->deleted);
 		$this->assertSame(['at' => '2026-12-05T10:00:00+00:00', 'by' => 'beheer', 'deleted' => 2, 'skipped' => 1], $done['report']['rolledBack']);
@@ -94,17 +95,17 @@ final class BaseImportRollbackTest extends TestCase {
 	public function testItCanBeRolledBackOnlyOnce(): void {
 		$id = $this->job();
 		$rollback = $this->rollback();
-		$rollback->rollBack($id, 'beheer', new DateTimeImmutable('2026-12-05T10:00:00+00:00'));
+		$rollback->rollBackAs($id, new BaseImportRollbackStamp('beheer', new DateTimeImmutable('2026-12-05T10:00:00+00:00')));
 
 		$this->expectException(InvalidArgumentException::class);
-		$rollback->rollBack($id, 'beheer', new DateTimeImmutable('2026-12-05T11:00:00+00:00'));
+		$rollback->rollBackAs($id, new BaseImportRollbackStamp('beheer', new DateTimeImmutable('2026-12-05T11:00:00+00:00')));
 	}
 
 	public function testAfterSevenDaysItIsRefusedAndNothingIsDeleted(): void {
 		$id = $this->job();
 
 		try {
-			$this->rollback()->rollBack($id, 'beheer', new DateTimeImmutable('2026-12-08T10:00:01+00:00'));
+			$this->rollback()->rollBackAs($id, new BaseImportRollbackStamp('beheer', new DateTimeImmutable('2026-12-08T10:00:01+00:00')));
 			$this->fail('A rollback after seven days was accepted.');
 		} catch (InvalidArgumentException $exception) {
 			$this->assertStringContainsString('more than 7 days ago', $exception->getMessage());
@@ -132,7 +133,7 @@ final class BaseImportRollbackTest extends TestCase {
 	public function testAnImportThatCreatedNothingDeletesNothingAndRecordsZero(): void {
 		$id = $this->job(['report' => ['finishedAt' => '2026-12-01T10:00:00+00:00', 'tables' => [['table' => 'Wijken', 'pass' => 'rows']]]]);
 
-		$done = $this->rollback()->rollBack($id, 'beheer', new DateTimeImmutable('2026-12-02T10:00:00+00:00'));
+		$done = $this->rollback()->rollBackAs($id, new BaseImportRollbackStamp('beheer', new DateTimeImmutable('2026-12-02T10:00:00+00:00')));
 
 		$this->assertSame([], $this->deleted);
 		$this->assertSame(['at' => '2026-12-02T10:00:00+00:00', 'by' => 'beheer', 'deleted' => 0, 'skipped' => 0], $done['report']['rolledBack']);
@@ -142,9 +143,21 @@ final class BaseImportRollbackTest extends TestCase {
 		$tables = [['table' => 'A', 'createdUuids' => ['x-1', 'x-2']], ['table' => 'B', 'createdUuids' => ['x-2', 'x-3']]];
 		$id     = $this->job(['report' => ['finishedAt' => '2026-12-01T10:00:00+00:00', 'tables' => $tables]]);
 
-		$this->rollback()->rollBack($id, 'beheer', new DateTimeImmutable('2026-12-08T10:00:00+00:00'));
+		$this->rollback()->rollBackAs($id, new BaseImportRollbackStamp('beheer', new DateTimeImmutable('2026-12-08T10:00:00+00:00')));
 
 		$this->assertSame([['x-1', 'x-2', 'x-3']], $this->deleted, 'the last moment of the window still rolls back');
+	}
+
+	public function testRollingBackNowUsesTheCurrentMoment(): void {
+		$finished = (new DateTimeImmutable())->modify('-1 hour')->format(DATE_ATOM);
+		$id       = $this->job(['report' => ['finishedAt' => $finished, 'tables' => [['table' => 'Wijken', 'createdUuids' => ['w-1', 'w-2']]]]]);
+		$before   = new DateTimeImmutable('-1 second');
+
+		$done = $this->rollback()->rollBack($id, 'beheer');
+
+		$this->assertSame([['w-1', 'w-2']], $this->deleted);
+		$this->assertSame('beheer', $done['report']['rolledBack']['by']);
+		$this->assertGreaterThanOrEqual($before, new DateTimeImmutable($done['report']['rolledBack']['at']));
 	}
 
 	public function testARolledBackJobHasNoWindow(): void {

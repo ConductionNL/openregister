@@ -136,10 +136,10 @@ class ArchivalClassificationControllerTest extends TestCase {
 		$this->schema = new Schema();
 		$this->schema->setArchive(['enabled' => true, 'classification' => '1.1', 'classificationProperty' => 'cat']);
 
-		$this->retention = $this->createMock(originalClassName: RecordRetentionStampsInterface::class);
-		$this->audit     = $this->createMock(originalClassName: AuditTrailMapperInterface::class);
-		$this->objects   = $this->createMock(originalClassName: MagicMapperInterface::class);
-		$this->reader    = $this->createMock(originalClassName: ObjectReaderInterface::class);
+		$this->retention = $this->createMock(type: RecordRetentionStampsInterface::class);
+		$this->audit     = $this->createMock(type: AuditTrailMapperInterface::class);
+		$this->objects   = $this->createMock(type: MagicMapperInterface::class);
+		$this->reader    = $this->createMock(type: ObjectReaderInterface::class);
 		$this->reader->method('find')->willReturn($this->object);
 	}//end setUp()
 
@@ -152,19 +152,19 @@ class ArchivalClassificationControllerTest extends TestCase {
 	 * @return ArchivalClassificationController The controller.
 	 */
 	private function controller(bool $archivist = true, bool $admin = false): ArchivalClassificationController {
-		$request = $this->createMock(originalClassName: IRequest::class);
+		$request = $this->createMock(type: IRequest::class);
 		$request->method('getParam')->willReturnCallback(fn (string $key, $default = null) => ($this->params[$key] ?? $default));
 
-		$user = $this->createMock(originalClassName: IUser::class);
+		$user = $this->createMock(type: IUser::class);
 		$user->method('getUID')->willReturn('rm');
-		$session = $this->createMock(originalClassName: IUserSession::class);
+		$session = $this->createMock(type: IUserSession::class);
 		$session->method('getUser')->willReturn($user);
 
-		$groups = $this->createMock(originalClassName: IGroupManager::class);
+		$groups = $this->createMock(type: IGroupManager::class);
 		$groups->method('isInGroup')->willReturn($archivist);
 		$groups->method('isAdmin')->willReturn($admin);
 
-		$schemas = $this->createMock(originalClassName: SchemaMapperInterface::class);
+		$schemas = $this->createMock(type: SchemaMapperInterface::class);
 		$schemas->method('find')->willReturn($this->schema);
 
 		return new ArchivalClassificationController(
@@ -177,7 +177,7 @@ class ArchivalClassificationControllerTest extends TestCase {
 			session: new ControllerSession(
 				userSession: $session,
 				groupManager: $groups,
-				logger: $this->createMock(originalClassName: LoggerInterface::class),
+				logger: $this->createMock(type: LoggerInterface::class),
 			),
 		);
 	}//end controller()
@@ -251,7 +251,7 @@ class ArchivalClassificationControllerTest extends TestCase {
 	 * @return void
 	 */
 	public function testAnUnknownRecordIs404(): void {
-		$this->reader = $this->createMock(originalClassName: ObjectReaderInterface::class);
+		$this->reader = $this->createMock(type: ObjectReaderInterface::class);
 		$this->reader->method('find')->willThrowException(new RuntimeException('none'));
 
 		$this->assertSame(expected: 404, actual: $this->controller()->update(id: 'nope')->getStatus());

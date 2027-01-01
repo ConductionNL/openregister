@@ -24,6 +24,8 @@ use OCA\OpenRegister\Kernel\Contracts\Core\TablesSchemaRetirementInterface;
 use OCP\AppFramework\Bootstrap\IRegistrationContext;
 use Psr\Container\ContainerInterface;
 use OCA\OpenRegister\Kernel\Compat\DirectServiceAliases;
+use OCA\OpenRegister\Kernel\Contracts\Core\TablesCatalogueInterface;
+use OCA\OpenRegister\Kernel\Contracts\Core\TablesSchemaReconcilerInterface;
 
 /**
  * The wiring behind ObjectSourceRegistrar.
@@ -92,7 +94,7 @@ final class ObjectSourceWiring {
 	 *
 	 * @return array<class-string, array<string, string>>
 	 *
-	 * @spec openspec/changes/object-source-providers/tasks.md#1-provider-interface-registry
+	 * @spec openspec/specs/object-source-providers/spec.md#requirement-object-source-provider-registry
 	 */
 	public static function services(): array {
 		static $services = null;
@@ -115,7 +117,7 @@ final class ObjectSourceWiring {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/object-source-providers/tasks.md#1-provider-interface-registry
+	 * @spec openspec/specs/object-source-providers/spec.md#requirement-object-source-provider-registry
 	 */
 	public static function register(IRegistrationContext $context): void {
 		foreach (array_keys(self::services()) as $class) {
@@ -166,7 +168,7 @@ final class ObjectSourceWiring {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/object-source-providers/tasks.md#5-caldav-vtodo-provider
+	 * @spec openspec/specs/object-source-providers/spec.md#requirement-caldav-vtodo-reference-object-source-provider
 	 */
 	public static function boot($server): void {
 		try {
@@ -190,7 +192,7 @@ final class ObjectSourceWiring {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/object-source-providers/tasks.md#5-caldav-vtodo-provider
+	 * @spec openspec/specs/object-source-providers/spec.md#requirement-caldav-vtodo-reference-object-source-provider
 	 */
 	private static function addBuiltinProviders($server, ObjectSourceRegistry $registry): void {
 		foreach (self::BUILTIN_PROVIDERS as $providerClass) {

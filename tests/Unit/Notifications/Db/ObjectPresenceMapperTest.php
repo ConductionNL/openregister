@@ -26,10 +26,11 @@ use OCA\OpenRegister\Notifications\Db\ObjectPresenceMapper;
 use OCA\OpenRegister\Tests\Unit\Db\RecordingQueryBuilderTrait;
 use OCP\IDBConnection;
 use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\CoversTrait;
 use PHPUnit\Framework\TestCase;
 
 #[CoversClass(\OCA\OpenRegister\Notifications\Db\ObjectPresenceMapper::class)]
-#[CoversClass(\OCA\OpenRegister\Notifications\Db\NotificationQueryTrait::class)]
+#[CoversTrait(\OCA\OpenRegister\Notifications\Db\NotificationQueryTrait::class)]
 #[CoversClass(\OCA\OpenRegister\Notifications\Db\ObjectPresence::class)]
 final class ObjectPresenceMapperTest extends TestCase {
 	use RecordingQueryBuilderTrait;

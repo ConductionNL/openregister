@@ -62,7 +62,7 @@ interface StatisticsInterface
 	 *
 	 * @return array<int|string, array<int|string, array{total: int, size: int}>>|null Null when the read fails.
 	 *
-	 * @spec openspec/changes/archive/2026-11-30-dashboard-audit-totals-one-read/tasks.md#task-1
+	 * @spec openspec/specs/built-in-dashboards/spec.md
 	 */
 	public function statisticsTotalsOfEveryPair(): ?array;
 

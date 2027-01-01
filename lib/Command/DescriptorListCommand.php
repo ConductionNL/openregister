@@ -60,6 +60,7 @@ class DescriptorListCommand extends Command {
 	private const STATE_TAGS = [
 		RegisterDescriptorServiceInterface::STATE_ABSENT => 'error',
 		RegisterDescriptorServiceInterface::STATE_BEHIND => 'comment',
+		RegisterDescriptorServiceInterface::STATE_INCOMPLETE => 'error',
 	];
 
 	/**
@@ -165,17 +166,41 @@ class DescriptorListCommand extends Command {
 	 * @return string The summary line.
 	 */
 	private static function summary(array $rows): string {
+		$counts = self::stateCounts(rows: $rows);
+		$line   = sprintf(
+			'%d declared · %d current · %d behind · %d ABSENT',
+			count($rows),
+			$counts[RegisterDescriptorServiceInterface::STATE_CURRENT],
+			$counts[RegisterDescriptorServiceInterface::STATE_BEHIND],
+			$counts[RegisterDescriptorServiceInterface::STATE_ABSENT]
+		);
+		if ($counts[RegisterDescriptorServiceInterface::STATE_INCOMPLETE] > 0) {
+			$line .= sprintf(' · %d INCOMPLETE', $counts[RegisterDescriptorServiceInterface::STATE_INCOMPLETE]);
+		}
+
+		return $line;
+	}//end summary()
+
+	/**
+	 * How many rows each state holds.
+	 *
+	 * @param array<int, array<string, string|null>> $rows The inventory.
+	 *
+	 * @return array<string, int> State to count.
+	 */
+	private static function stateCounts(array $rows): array {
 		$counts = [
-			RegisterDescriptorServiceInterface::STATE_CURRENT => 0,
-			RegisterDescriptorServiceInterface::STATE_BEHIND  => 0,
-			RegisterDescriptorServiceInterface::STATE_ABSENT  => 0,
+			RegisterDescriptorServiceInterface::STATE_CURRENT    => 0,
+			RegisterDescriptorServiceInterface::STATE_BEHIND     => 0,
+			RegisterDescriptorServiceInterface::STATE_ABSENT     => 0,
+			RegisterDescriptorServiceInterface::STATE_INCOMPLETE => 0,
 		];
 		foreach ($rows as $row) {
 			$counts[$row['state']]++;
 		}
 
-		return sprintf('%d declared · %d current · %d behind · %d ABSENT', count($rows), ...array_values($counts));
-	}//end summary()
+		return $counts;
+	}//end stateCounts()
 
 	/**
 	 * Force a re-import and report what happened.
@@ -185,7 +210,7 @@ class DescriptorListCommand extends Command {
 	 *
 	 * @return int 0 when imported, 1 when it failed.
 	 *
-	 * @spec openspec/changes/reimport-real-register-configuration/specs/register-descriptor-admin/spec.md
+	 * @spec openspec/specs/register-descriptor-admin/spec.md
 	 */
 	private function runImport(InputInterface $input, OutputInterface $output): int {
 		$appId = $input->getOption('app');
@@ -210,7 +235,7 @@ class DescriptorListCommand extends Command {
 	 *
 	 * @return int 0 when imported, 1 when it failed.
 	 *
-	 * @spec openspec/changes/reimport-real-register-configuration/specs/register-descriptor-admin/spec.md
+	 * @spec openspec/specs/register-descriptor-admin/spec.md
 	 */
 	private function runRealImport(OutputInterface $output, DescriptorImportTarget $target): int {
 		$result = $this->descriptors->reimportShipped(register: new ShippedRegister(appId: $target->appId, slug: $target->slug));
@@ -380,17 +405,32 @@ class DescriptorListCommand extends Command {
 	 * @return string The formatted line.
 	 */
 	private function formatRow(array $row): string {
-		$versions = sprintf('shipped v%s', $row['shippedVersion']);
-		if ($row['installedVersion'] !== null) {
-			$versions = sprintf('installed v%s · shipped v%s', $row['installedVersion'], $row['shippedVersion']);
+		$line = sprintf('  %-22s %-24s %-9s %s', $row['appId'], $row['slug'], $row['state'], self::versionText(row: $row));
+		$missing = (array)($row['missingSchemas'] ?? []);
+		if ($missing !== []) {
+			$line .= sprintf(' · missing schemas: %s', implode(', ', array_map('strval', $missing)));
 		}
 
-		$line = sprintf('  %-22s %-24s %-9s %s', $row['appId'], $row['slug'], $row['state'], $versions);
-		$tag  = (self::STATE_TAGS[$row['state']] ?? null);
+		$tag = (self::STATE_TAGS[$row['state']] ?? null);
 		if ($tag === null) {
 			return $line;
 		}
 
 		return sprintf('<%1$s>%2$s</%1$s>', $tag, $line);
 	}//end formatRow()
+
+	/**
+	 * The installed-and-shipped version text of one row.
+	 *
+	 * @param array<string, string|null> $row One inventory row.
+	 *
+	 * @return string The text.
+	 */
+	private static function versionText(array $row): string {
+		if ($row['installedVersion'] === null) {
+			return sprintf('shipped v%s', $row['shippedVersion']);
+		}
+
+		return sprintf('installed v%s · shipped v%s', $row['installedVersion'], $row['shippedVersion']);
+	}//end versionText()
 }//end class

@@ -30,7 +30,7 @@ use OCP\ITempManager;
 /**
  * Runs the `database` and `filesystem` health checks.
  *
- * @spec openspec/changes/apphost-observability-engine/tasks.md#task-2.1
+ * @spec openspec/specs/apphost-observability/spec.md
  */
 class StorageHealthChecks {
 	/**
@@ -50,7 +50,7 @@ class StorageHealthChecks {
 	 *
 	 * @return array{0: bool, 1: string}
 	 *
-	 * @spec openspec/changes/apphost-observability-engine/tasks.md#task-2.1
+	 * @spec openspec/specs/apphost-observability/spec.md
 	 */
 	public function database(): array {
 		$result = $this->db->executeQuery('SELECT 1');
@@ -64,7 +64,7 @@ class StorageHealthChecks {
 	 *
 	 * @return array{0: bool, 1: string}
 	 *
-	 * @spec openspec/changes/apphost-observability-engine/tasks.md#task-2.1
+	 * @spec openspec/specs/apphost-observability/spec.md
 	 * @SuppressWarnings(PHPMD.ErrorControlOperator) Best-effort temp-file cleanup; a missing file must not fail it.
 	 */
 	public function filesystem(): array {

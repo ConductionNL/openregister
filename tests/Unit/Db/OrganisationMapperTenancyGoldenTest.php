@@ -431,20 +431,20 @@ final class OrganisationMapperTenancyGoldenTest extends TestCase {
 	public function testActiveOrganisationIsReadFromPreferences(): void {
 		$reads  = [];
 		$stored = ['alice' => self::A, 'bob' => ''];
-		$config = $this->createMock(originalClassName: IConfig::class);
+		$config = $this->createMock(type: IConfig::class);
 		$config->method('getUserValue')->willReturnCallback(
 			function (string $userId, string $appName, string $key, mixed $default) use (&$reads, $stored): mixed {
 				$reads[] = "$userId $appName $key";
 				return $stored[$userId] ?? $default;
 			}
 		);
-		$db = $this->createMock(originalClassName: IDBConnection::class);
+		$db = $this->createMock(type: IDBConnection::class);
 		$db->expects($this->never())->method('getQueryBuilder');
 		$mapper = new OrganisationMapper(
 			db: $db,
 			logger: $this->recordingLogger(),
-			entityEvents: new EntityEventPublisher(dispatcher: $this->createMock(originalClassName: IEventDispatcher::class)),
-			configs: new ConfigServices(appConfig: $this->createMock(originalClassName: IAppConfig::class), config: $config)
+			entityEvents: new EntityEventPublisher(dispatcher: $this->createMock(type: IEventDispatcher::class)),
+			configs: new ConfigServices(appConfig: $this->createMock(type: IAppConfig::class), config: $config)
 		);
 		$this->assertSame(self::A, $mapper->getActiveOrganisationUuidForUser('alice'));
 		$this->assertSame(self::A, $mapper->getActiveOrganisationUuidForUser('alice'));
@@ -468,7 +468,7 @@ final class OrganisationMapperTenancyGoldenTest extends TestCase {
 	 */
 	public function testAFailedPreferenceReadIsNotMemoised(): void {
 		$attempts = 0;
-		$config   = $this->createMock(originalClassName: IConfig::class);
+		$config   = $this->createMock(type: IConfig::class);
 		$config->method('getUserValue')->willReturnCallback(
 			function () use (&$attempts): string {
 				$attempts++;
@@ -480,10 +480,10 @@ final class OrganisationMapperTenancyGoldenTest extends TestCase {
 			}
 		);
 		$mapper = new OrganisationMapper(
-			db: $this->createMock(originalClassName: IDBConnection::class),
+			db: $this->createMock(type: IDBConnection::class),
 			logger: $this->recordingLogger(),
-			entityEvents: new EntityEventPublisher(dispatcher: $this->createMock(originalClassName: IEventDispatcher::class)),
-			configs: new ConfigServices(appConfig: $this->createMock(originalClassName: IAppConfig::class), config: $config)
+			entityEvents: new EntityEventPublisher(dispatcher: $this->createMock(type: IEventDispatcher::class)),
+			configs: new ConfigServices(appConfig: $this->createMock(type: IAppConfig::class), config: $config)
 		);
 		$this->assertNull($mapper->getActiveOrganisationUuidForUser('alice'));
 		$this->assertSame(['warning [OrganisationMapper] Failed to get active organisation for user: db gone'], $this->logLines);

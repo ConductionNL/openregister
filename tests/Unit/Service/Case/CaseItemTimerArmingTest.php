@@ -61,8 +61,8 @@ final class CaseItemTimerArmingTest extends TestCase {
 	 * @return void
 	 */
 	protected function setUp(): void {
-		$this->timers = $this->createMock(FlowTimerService::class);
-		$this->logger = $this->createMock(LoggerInterface::class);
+		$this->timers = $this->createMock(type: FlowTimerService::class);
+		$this->logger = $this->createMock(type: LoggerInterface::class);
 	}//end setUp()
 
 	/**
@@ -100,9 +100,9 @@ final class CaseItemTimerArmingTest extends TestCase {
 		$plain     = self::item(statutory: false);
 		$arming    = $this->arming();
 
-		$this->assertSame(FlowTimer::LEGAL_NONE, $arming->legalEffect(item: $statutory, purpose: FlowTimer::PURPOSE_DUE));
-		$this->assertSame(FlowTimer::LEGAL_WETTELIJK, $arming->legalEffect(item: $statutory, purpose: FlowTimer::PURPOSE_EXPIRY));
-		$this->assertSame(FlowTimer::LEGAL_SERVICENORM, $arming->legalEffect(item: $plain, purpose: FlowTimer::PURPOSE_EXPIRY));
+		$this->assertSame(expected: FlowTimer::LEGAL_NONE, actual: $arming->legalEffect(item: $statutory, purpose: FlowTimer::PURPOSE_DUE));
+		$this->assertSame(expected: FlowTimer::LEGAL_WETTELIJK, actual: $arming->legalEffect(item: $statutory, purpose: FlowTimer::PURPOSE_EXPIRY));
+		$this->assertSame(expected: FlowTimer::LEGAL_SERVICENORM, actual: $arming->legalEffect(item: $plain, purpose: FlowTimer::PURPOSE_EXPIRY));
 	}//end testLegalEffectFollowsThePurposeAndTheStatutoryList()
 
 	/**
@@ -126,12 +126,12 @@ final class CaseItemTimerArmingTest extends TestCase {
 			act: new FlowTimerAct(actor: null, now: $now)
 		);
 
-		$this->assertTrue($result);
-		$this->assertSame('case-item', $armed[0]['subjectType']);
-		$this->assertSame('item-7', $armed[0]['subjectUuid']);
-		$this->assertSame(FlowTimer::PURPOSE_EXPIRY, $armed[0]['purpose']);
-		$this->assertSame(CaseItemTimerArming::ON_EXPIRY, $armed[0]['onExpiry']);
-		$this->assertSame(['value' => 72, 'unit' => 'hours'], $armed[0]['sla']);
+		$this->assertTrue(condition: $result);
+		$this->assertSame(expected: 'case-item', actual: $armed[0]['subjectType']);
+		$this->assertSame(expected: 'item-7', actual: $armed[0]['subjectUuid']);
+		$this->assertSame(expected: FlowTimer::PURPOSE_EXPIRY, actual: $armed[0]['purpose']);
+		$this->assertSame(expected: CaseItemTimerArming::ON_EXPIRY, actual: $armed[0]['onExpiry']);
+		$this->assertSame(expected: ['value' => 72, 'unit' => 'hours'], actual: $armed[0]['sla']);
 	}//end testADeadlineAheadArmsOneTimerForTheItem()
 
 	/**
@@ -141,14 +141,14 @@ final class CaseItemTimerArmingTest extends TestCase {
 	 */
 	public function testADeadlineThatPassedArmsNothing(): void {
 		$this->timers->expects($this->never())->method('arm');
-		$this->logger->expects($this->once())->method('info')->with($this->stringContains('became active after its deadline'));
+		$this->logger->expects($this->once())->method('info')->with($this->stringContains(string: 'became active after its deadline'));
 
 		$result = $this->arming()->arm(
 			due: new CaseItemDeadline(item: self::item(statutory: false), purpose: FlowTimer::PURPOSE_DUE, deadline: new DateTimeImmutable('2026-09-01T10:00:00+00:00')),
 			act: new FlowTimerAct(actor: null, now: new DateTimeImmutable('2026-10-01T10:00:00+00:00'))
 		);
 
-		$this->assertFalse($result);
+		$this->assertFalse(condition: $result);
 	}//end testADeadlineThatPassedArmsNothing()
 
 	/**
@@ -165,7 +165,7 @@ final class CaseItemTimerArmingTest extends TestCase {
 			act: new FlowTimerAct(actor: null, now: new DateTimeImmutable('2026-10-01T10:00:00+00:00'))
 		);
 
-		$this->assertFalse($result);
+		$this->assertFalse(condition: $result);
 	}//end testARefusedArmIsReportedNotThrown()
 
 	/**
@@ -175,14 +175,14 @@ final class CaseItemTimerArmingTest extends TestCase {
 	 */
 	public function testCancelAnswersTheCountAndSwallowsAFailure(): void {
 		$item = CaseFixtures::row(id: 5, key: 'beoordeling', type: CaseItem::TYPE_HUMAN_TASK, state: CaseItem::STATE_COMPLETED);
-		$this->timers->expects($this->exactly(2))->method('cancelForSubject')->willReturnOnConsecutiveCalls(
+		$this->timers->expects($this->exactly(count: 2))->method('cancelForSubject')->willReturnOnConsecutiveCalls(
 			2,
-			$this->throwException(new RuntimeException('db down'))
+			$this->throwException(exception: new RuntimeException('db down'))
 		);
-		$this->logger->expects($this->once())->method('warning')->with($this->stringContains('Could not cancel'));
+		$this->logger->expects($this->once())->method('warning')->with($this->stringContains(string: 'Could not cancel'));
 
-		$this->assertSame(2, $this->arming()->cancel(item: $item));
-		$this->assertSame(0, $this->arming()->cancel(item: $item));
+		$this->assertSame(expected: 2, actual: $this->arming()->cancel(item: $item));
+		$this->assertSame(expected: 0, actual: $this->arming()->cancel(item: $item));
 	}//end testCancelAnswersTheCountAndSwallowsAFailure()
 
 	/**

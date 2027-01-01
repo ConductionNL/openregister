@@ -645,7 +645,7 @@ class RegisterDescriptorServiceTest extends TestCase {
 	 * put the mock first, so the "re-import" seeded 164 demo objects and set
 	 * the register to 0.27.0. The real configuration is the one imported now.
 	 *
-	 * @spec openspec/changes/reimport-real-register-configuration/specs/register-descriptor-admin/spec.md
+	 * @spec openspec/specs/register-descriptor-admin/spec.md
 	 */
 	public function testTheRealConfigurationIsImportedNotTheMock(): void {
 		$this->writeDescriptor(file: 'fixtureapp_mock_register.json', slug: 'flows', version: '0.27.0', type: 'mock', objects: 3);
@@ -672,7 +672,7 @@ class RegisterDescriptorServiceTest extends TestCase {
 	/**
 	 * The register.d fragments are part of the real configuration, as on upgrade.
 	 *
-	 * @spec openspec/changes/reimport-real-register-configuration/specs/register-descriptor-admin/spec.md
+	 * @spec openspec/specs/register-descriptor-admin/spec.md
 	 */
 	public function testRegisterDFragmentsAreImportedWithTheBase(): void {
 		$this->writeDescriptor(file: 'fixtureapp_register.json', slug: 'flows', version: '1.3.0');
@@ -707,7 +707,7 @@ class RegisterDescriptorServiceTest extends TestCase {
 	 * page-editor groups, so the app's SettingsService is the real path. The
 	 * decision to take the file's authorization must be in effect while it runs.
 	 *
-	 * @spec openspec/changes/reimport-real-register-configuration/specs/register-descriptor-admin/spec.md
+	 * @spec openspec/specs/register-descriptor-admin/spec.md
 	 */
 	public function testTheAppsOwnForcedEntryPointRunsUnderTheDecision(): void {
 		$this->writeDescriptor(file: 'fixtureapp_register.json', slug: 'flows', version: '1.3.0');
@@ -758,7 +758,7 @@ class RegisterDescriptorServiceTest extends TestCase {
 	/**
 	 * The counts are read from the database before and after, not from the import's own report.
 	 *
-	 * @spec openspec/changes/reimport-real-register-configuration/specs/register-descriptor-admin/spec.md
+	 * @spec openspec/specs/register-descriptor-admin/spec.md
 	 */
 	public function testTheCountsComeFromTheDatabase(): void {
 		$this->writeDescriptor(file: 'fixtureapp_register.json', slug: 'flows', version: '0.97.0');
@@ -789,7 +789,7 @@ class RegisterDescriptorServiceTest extends TestCase {
 	/**
 	 * `--mock` imports only a descriptor marked as a mock, even where the real one sorts first.
 	 *
-	 * @spec openspec/changes/reimport-real-register-configuration/specs/register-descriptor-admin/spec.md
+	 * @spec openspec/specs/register-descriptor-admin/spec.md
 	 */
 	public function testTheMockImportNeverPicksTheRealDescriptor(): void {
 		$this->writeDescriptor(file: 'a_register.json', slug: 'flows', version: '0.97.0');
@@ -812,7 +812,7 @@ class RegisterDescriptorServiceTest extends TestCase {
 	 * An app with no base document, as OpenRegister itself, re-imports the
 	 * non-mock descriptor that declares the slug, never its mock.
 	 *
-	 * @spec openspec/changes/reimport-real-register-configuration/specs/register-descriptor-admin/spec.md
+	 * @spec openspec/specs/register-descriptor-admin/spec.md
 	 */
 	public function testAnAppWithoutABaseDocumentImportsTheDescriptorDeclaringTheSlug(): void {
 		$this->writeDescriptor(file: 'a_mock_register.json', slug: 'flows', version: '0.1.0', type: 'mock', objects: 2);
@@ -838,7 +838,7 @@ class RegisterDescriptorServiceTest extends TestCase {
 	 * the version the force:false repair steps of other descriptors compare
 	 * against.
 	 *
-	 * @spec openspec/changes/reimport-real-register-configuration/specs/register-descriptor-admin/spec.md
+	 * @spec openspec/specs/register-descriptor-admin/spec.md
 	 */
 	public function testACoreDescriptorIsReimportedUnderItsInstallTimeConfigurationId(): void {
 		$this->writeDescriptor(file: 'merge_operation_register.json', slug: 'merge-operation', version: '1.4.0');
@@ -861,7 +861,7 @@ class RegisterDescriptorServiceTest extends TestCase {
 	 * A descriptor whose repair step imports under the shared id keeps it, and
 	 * another app's file never takes a core descriptor's id.
 	 *
-	 * @spec openspec/changes/reimport-real-register-configuration/specs/register-descriptor-admin/spec.md
+	 * @spec openspec/specs/register-descriptor-admin/spec.md
 	 */
 	public function testADescriptorWithoutADedicatedIdAndAnotherAppsFileKeepTheirOwnId(): void {
 		$this->assertSame('openregister', DescriptorConfigIds::forFile(appId: 'openregister', file: 'flow_register.json'));

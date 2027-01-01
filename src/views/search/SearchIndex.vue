@@ -572,7 +572,7 @@ export default {
 		 * "Change a field" on the selection strip: the listed schema's settable
 		 * properties, once a register and a schema are chosen (tables-bulk-jobs 2.1).
 		 *
-		 * @spec openspec/changes/archive/2026-12-05-tables-bulk-jobs-and-file-search/specs/bulk-action-jobs/spec.md
+		 * @spec openspec/specs/bulk-action-jobs/spec.md
 		 * @return {{fields: Array<string>}|null}
 		 */
 		bulkEdit() {
@@ -585,7 +585,7 @@ export default {
 		/**
 		 * The page's own search, for a bulk job over every matching row.
 		 *
-		 * @spec openspec/changes/archive/2026-12-05-tables-bulk-jobs-and-file-search/specs/bulk-action-jobs/spec.md
+		 * @spec openspec/specs/bulk-action-jobs/spec.md
 		 * @return {object|null}
 		 */
 		bulkQuery() {
@@ -695,7 +695,7 @@ export default {
 		/**
 		 * The active view's tree config (`labelField`/`fields`).
 		 *
-		 * @spec openspec/changes/records-tree-view/specs/saved-search-views/spec.md#requirement-a-saved-view-can-present-hierarchical-records-as-a-tree
+		 * @spec openspec/specs/saved-search-views/spec.md#requirement-a-saved-view-can-present-hierarchical-records-as-a-tree
 		 * @return {object}
 		 */
 		treeConfig() {
@@ -705,7 +705,7 @@ export default {
 		/**
 		 * The register the tree lists from.
 		 *
-		 * @spec openspec/changes/records-tree-view/specs/saved-search-views/spec.md#requirement-a-saved-view-can-present-hierarchical-records-as-a-tree
+		 * @spec openspec/specs/saved-search-views/spec.md#requirement-a-saved-view-can-present-hierarchical-records-as-a-tree
 		 * @return {string|number}
 		 */
 		treeRegister() {
@@ -1045,7 +1045,7 @@ export default {
 		 * the new presentation is fetched again.
 		 *
 		 * @param {object|null} presentation The session presentation, or null
-		 * @spec openspec/changes/archive/2026-12-05-saved-view-presentation-picker/tasks.md#2.3
+		 * @spec openspec/specs/saved-search-views/spec.md
 		 * @return {void}
 		 */
 		handleSessionPresentation(presentation) {
@@ -1229,7 +1229,7 @@ export default {
 		 * Export the selection, or every row the filter matches, as a bulk
 		 * job that fills one CSV under Exports in the user's Files.
 		 *
-		 * @spec openspec/changes/archive/2026-12-05-tables-bulk-jobs-and-file-search/specs/bulk-action-jobs/spec.md#requirement-the-tables-page-runs-bulk-actions-as-jobs
+		 * @spec openspec/specs/bulk-action-jobs/spec.md#requirement-the-tables-page-runs-bulk-actions-as-jobs
 		 * @return {Promise<void>}
 		 */
 		async handleMassExport() {
@@ -1254,7 +1254,7 @@ export default {
 		 * register and schema address it.
 		 *
 		 * @param {Array} ids The selected row ids.
-		 * @spec openspec/changes/archive/2026-12-05-records-bulk-transition/specs/object-lifecycle/spec.md#requirement-a-bulk-job-can-move-selected-records-through-one-lifecycle-action
+		 * @spec openspec/specs/object-lifecycle/spec.md#requirement-a-bulk-job-can-move-selected-records-through-one-lifecycle-action
 		 * @return {void}
 		 */
 		handleMassTransition(ids) {

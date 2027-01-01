@@ -18,8 +18,6 @@ use PHPUnit\Framework\TestCase;
  * moved into a JSON data file, so each column's type and options, the primary keys, every index (unique
  * or not, its name and columns), the output messages and the order of all of them stay exactly as they were.
  *
- * @covers \OCA\OpenRegister\Migration\Version1Date20260809000000
- *
  * @spec openspec/changes/unit-test-coverage/tasks.md
  */
 class Version1Date20260809000000GoldenTest extends TestCase {

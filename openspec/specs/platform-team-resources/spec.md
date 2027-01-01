@@ -18,18 +18,21 @@ objects appear on team pages, defaulting to not appearing.
 - **GIVEN** a schema declaring that its objects appear, and objects owned by a team
 - **WHEN** a member of that team opens the team page
 - **THEN** those objects are listed with name, icon and link
+- @e2e exclude the team page is Nextcloud's own Teams UI, OpenRegister only answers its resource provider; asserted by phpunit:Reference\ObjectTeamResourceProviderTest::testAResourceCarriesNameIconAndLink (label, URL and icon of each listed object) and ::testEachSchemaIsSearchedOnItsPropertyWithAccessApplied (each opted-in schema is searched on its declared team property for that team)
 
 #### Scenario: a large register answers a page
 
 - **GIVEN** a team owning more objects than one page holds
 - **WHEN** the team page is opened
 - **THEN** one page is returned with a cursor for the next
+- @e2e exclude the team page is Nextcloud's own Teams UI, OpenRegister only answers its resource provider; asserted by phpunit:Reference\ObjectTeamResourceProviderTest::testAFullPageCarriesACursorIntoTheSameSchema (a full page holds the limit and a cursor) and ::testThePageLimitCapsARequest
 
 #### Scenario: an opted-out schema stays off the page
 
 - **GIVEN** a schema declaring nothing
 - **WHEN** the team page is opened
 - **THEN** none of its objects is listed
+- @e2e exclude the team page is Nextcloud's own Teams UI, OpenRegister only answers its resource provider; asserted by phpunit:Reference\TeamResourceDeclarationTest::testASchemaDeclaringNothingStaysOff (no declaration, or an unusable one, opts nothing in) and Reference\ObjectTeamResourceProviderTest::testEachSchemaIsSearchedOnItsPropertyWithAccessApplied (the opted-out schema 5 is never searched)
 
 ### Requirement: The provider answers whether one object belongs to a team (REQ-PTR-002)
 
@@ -49,3 +52,4 @@ property. It SHALL NOT introduce a membership model of its own.
 - **GIVEN** a user who may not read that object
 - **WHEN** they open the team page
 - **THEN** the object is not listed to them
+- @e2e exclude the team page is Nextcloud's own Teams UI, OpenRegister only answers its resource provider; asserted by phpunit:Reference\ObjectTeamResourceProviderTest::testOnlyReadableObjectsAreListed (only what the access-applied search returns is listed) and ::testEachSchemaIsSearchedOnItsPropertyWithAccessApplied (every search runs with RBAC and multitenancy on)

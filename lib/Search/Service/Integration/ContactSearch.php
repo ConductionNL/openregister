@@ -17,7 +17,7 @@
  *
  * @link https://OpenRegister.app
  *
- * @spec openspec/changes/archive/2026-12-06-contacts-leaf-cases-panel/specs/integration-contacts/spec.md#requirement-the-contacts-leaf-offers-a-name-search
+ * @spec openspec/specs/integration-contacts/spec.md#requirement-the-contacts-leaf-offers-a-name-search
  */
 
 declare(strict_types=1);
@@ -30,7 +30,7 @@ use Psr\Log\LoggerInterface;
 /**
  * Name search over the current user's readable address books.
  *
- * @spec openspec/changes/archive/2026-12-06-contacts-leaf-cases-panel/specs/integration-contacts/spec.md#requirement-the-contacts-leaf-offers-a-name-search
+ * @spec openspec/specs/integration-contacts/spec.md#requirement-the-contacts-leaf-offers-a-name-search
  */
 class ContactSearch {
 
@@ -75,7 +75,7 @@ class ContactSearch {
 	 *
 	 * @return array<int, array<string, string|int|null>> The rows (see row()).
 	 *
-	 * @spec openspec/changes/archive/2026-12-06-contacts-leaf-cases-panel/specs/integration-contacts/spec.md#requirement-the-contacts-leaf-offers-a-name-search
+	 * @spec openspec/specs/integration-contacts/spec.md#requirement-the-contacts-leaf-offers-a-name-search
 	 */
 	public function search(string $query): array {
 		$query = trim($query);

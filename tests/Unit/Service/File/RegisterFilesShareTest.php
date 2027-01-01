@@ -34,7 +34,7 @@ use Psr\Log\LoggerInterface;
 #[UsesClass(Schema::class)]
 #[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Db\JsonArrayColumn::class)]
 #[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Db\Register\RegisterSchemaIds::class)]
-#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Service\File\RegisterFilesShareRefusals::class)]
+#[UsesClass(\OCA\OpenRegister\Service\File\RegisterFilesShareRefusals::class)]
 class RegisterFilesShareTest extends TestCase {
 
 	/**

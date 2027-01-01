@@ -77,7 +77,7 @@ class PublicLinkedEventsTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/calendar-link-public-words/specs/calendar-link-public-words/spec.md#requirement-an-objects-public-events-can-be-read-without-a-user
+	 * @spec openspec/specs/calendar-link-public-words/spec.md#requirement-an-objects-public-events-can-be-read-without-a-user
 	 */
 	public function testOnlyPublicDatedLinksComeBackEarliestFirst(): void {
 		$reader = $this->reader(links: [
@@ -108,4 +108,25 @@ class PublicLinkedEventsTest extends TestCase {
 
 		$this->assertSame([], (new PublicLinkedEvents(links: $mapper))->forObject(objectUuid: ' '));
 	}//end testABlankObjectHasNoEvents()
+
+	/**
+	 * A link written before public words existed has none, and is not a public event.
+	 *
+	 * The link is built as the old write path built it: internal summary and
+	 * location and a start, with no public summary or public location set.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/calendar-link-public-words/spec.md#scenario-an-existing-link-stays-internal
+	 */
+	public function testAnExistingLinkStaysInternal(): void {
+		$existing = new CalendarLink();
+		$existing->setSummary('Intake met de aanvrager');
+		$existing->setLocation('Spreekkamer 3');
+		$existing->setDtstart(new DateTime('2026-12-01 09:00:00', new DateTimeZone('UTC')));
+
+		$this->assertNull(actual: $existing->getPublicSummary());
+		$this->assertNull(actual: $existing->getPublicLocation());
+		$this->assertSame(expected: [], actual: $this->reader(links: [$existing])->forObject(objectUuid: 'case-1'));
+	}//end testAnExistingLinkStaysInternal()
 }//end class

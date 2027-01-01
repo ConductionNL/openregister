@@ -22,6 +22,7 @@ declare(strict_types=1);
 
 namespace OCA\OpenRegister\Tests\Unit\Service\Flow;
 
+use OCA\OpenRegister\Service\Flow\FlowDocumentEdit;
 use OCA\OpenRegister\Service\Flow\FlowAccessInterface;
 use OCA\OpenRegister\Service\Flow\FlowNodeRegistryInterface;
 use OCA\OpenRegister\Service\Flow\FlowNodeRightRefused;
@@ -41,6 +42,7 @@ use UnexpectedValueException;
  */
 #[CoversClass(\OCA\OpenRegister\Service\Flow\FlowNodeRightsGuard::class)]
 #[UsesClass(\OCA\OpenRegister\Service\Flow\FlowNodeRightRefused::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Flow\FlowDocumentEdit::class)]
 final class FlowNodeRightsGuardTest extends TestCase {
 
 	/**
@@ -219,7 +221,7 @@ final class FlowNodeRightsGuardTest extends TestCase {
 		$this->guard()->assertMayAuthor(
 			user: $this->user,
 			// Two steps of the same type ask once: the answer is cached per right.
-			document: ['nodes' => [['type' => 'openregister.send-email'], ['type' => 'openregister.send-email']]]
+			edit: new FlowDocumentEdit(document: ['nodes' => [['type' => 'openregister.send-email'], ['type' => 'openregister.send-email']]])
 		);
 	}//end testAnAuthorHoldingTheRightMaySave()
 
@@ -238,7 +240,7 @@ final class FlowNodeRightsGuardTest extends TestCase {
 		try {
 			$this->guard()->assertMayAuthor(
 				user: $this->user,
-				document: ['nodes' => [['type' => 'openregister.send-email', 'label' => 'Tell the applicant']]]
+				edit: new FlowDocumentEdit(document: ['nodes' => [['type' => 'openregister.send-email', 'label' => 'Tell the applicant']]])
 			);
 			$this->fail('a step whose right the author lacks must be refused');
 		} catch (FlowNodeRightRefused $refused) {
@@ -276,8 +278,10 @@ final class FlowNodeRightsGuardTest extends TestCase {
 		$this->expectException(FlowNodeRightRefused::class);
 		$this->guard()->assertMayAuthor(
 			user: $this->user,
-			document: ['nodes' => [['type' => 'openregister.set-fields']], 'name' => 'A new name'],
-			stored: ['nodes' => [['type' => 'openregister.send-email', 'id' => 'n2']]]
+			edit: new FlowDocumentEdit(
+				document: ['nodes' => [['type' => 'openregister.set-fields']], 'name' => 'A new name'],
+				stored: ['nodes' => [['type' => 'openregister.send-email', 'id' => 'n2']]]
+			)
 		);
 	}//end testTheStoredDocumentIsCheckedAsWell()
 
@@ -294,7 +298,7 @@ final class FlowNodeRightsGuardTest extends TestCase {
 		$this->access->method('may')->willReturn(false);
 
 		$this->expectException(FlowNodeRightRefused::class);
-		$this->guard()->assertMayAuthor(user: $this->user, document: ['edges' => [['type' => 'openregister.send-email']]]);
+		$this->guard()->assertMayAuthor(user: $this->user, edit: new FlowDocumentEdit(document: ['edges' => [['type' => 'openregister.send-email']]]));
 	}//end testAStepOnAnEdgeIsCheckedToo()
 
 	/**

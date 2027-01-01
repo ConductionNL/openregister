@@ -48,6 +48,7 @@ use OCP\IL10N;
 use OCP\IURLGenerator;
 use OCP\WorkflowEngine\IManager;
 use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesTrait;
 use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
@@ -79,13 +80,17 @@ use OCA\OpenRegister\Kernel\Contracts\Value\TaskAuditEntry;
 #[UsesClass(\OCA\OpenRegister\Service\Flow\FlowValueRenderer::class)]
 #[UsesClass(\OCA\OpenRegister\Service\Flow\Nodes\EveryItemField::class)]
 #[UsesClass(\OCA\OpenRegister\Service\Flow\Nodes\FlowNodePresentation::class)]
-#[UsesClass(\OCA\OpenRegister\Service\Flow\Nodes\FormFieldsTrait::class)]
+#[UsesTrait(\OCA\OpenRegister\Service\Flow\Nodes\FormFieldsTrait::class)]
 #[UsesClass(\OCA\OpenRegister\Service\Flow\Nodes\NodeFormField::class)]
 #[UsesClass(\OCA\OpenRegister\Service\Flow\Nodes\PortalTaskServices::class)]
 #[UsesClass(\OCA\OpenRegister\Service\Flow\Nodes\TaskConfigCommon::class)]
-#[UsesClass(\OCA\OpenRegister\Service\Flow\Nodes\PortalTaskNode::class)]
 #[UsesClass(\OCA\OpenRegister\AppInfo\ClassAliasMap::class)]
 #[UsesClass(\OCA\OpenRegister\Exception\PortalPartyNotFoundException::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Service\Flow\FlowFieldPath::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Service\Flow\FlowTaskOutcomeBag::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Service\Flow\Nodes\PortalTaskForm::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Service\Flow\Nodes\PortalTaskMatchAudit::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Service\Flow\TaskOutcomeFields::class)]
 class PortalTaskNodeTest extends TestCase {
 
 	/**
@@ -304,7 +309,7 @@ class PortalTaskNodeTest extends TestCase {
 
 		$this->delivery->expects($this->once())
 			->method('request')
-			->with($created, PortalTaskDelivery::KIND_ASK, $this->isType('array'));
+			->with($created, PortalTaskDelivery::KIND_ASK, $this->isArray());
 
 		try {
 			$this->node->execute(new FlowNodeCall(items: $this->items(), config: $this->config(), context: $this->context($state)));
@@ -592,7 +597,7 @@ class PortalTaskNodeTest extends TestCase {
 				'caseworker'
 			)
 			->willReturn($second);
-		$this->delivery->expects($this->once())->method('request')->with($second, PortalTaskDelivery::KIND_RE_ASK, $this->isType('array'));
+		$this->delivery->expects($this->once())->method('request')->with($second, PortalTaskDelivery::KIND_RE_ASK, $this->isArray());
 
 		$items = $this->items(['review' => ['outcome' => 'rejected', 'comment' => 'The scan is unreadable']]);
 		try {

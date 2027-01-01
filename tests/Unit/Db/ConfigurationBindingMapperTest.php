@@ -29,6 +29,7 @@ use OCP\DB\QueryBuilder\IQueryBuilder;
 use OCP\IDBConnection;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\UsesClass;
+use PHPUnit\Framework\Attributes\UsesTrait;
 use PHPUnit\Framework\TestCase;
 
 /**
@@ -36,7 +37,7 @@ use PHPUnit\Framework\TestCase;
  */
 #[CoversClass(ConfigurationBindingMapper::class)]
 #[UsesClass(ConfigurationBinding::class)]
-#[UsesClass(HydrateBySettersTrait::class)]
+#[UsesTrait(HydrateBySettersTrait::class)]
 #[UsesClass(\OCA\OpenRegister\Db\HydrationKey::class)]
 class ConfigurationBindingMapperTest extends TestCase {
 	use RecordingQueryBuilderTrait;

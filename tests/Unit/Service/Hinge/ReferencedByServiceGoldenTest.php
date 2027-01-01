@@ -37,6 +37,7 @@ use OCA\OpenRegister\Db\RegisterSchema;
 use OCA\OpenRegister\Db\Schema;
 use OCA\OpenRegister\Db\SchemaCatalog;
 use OCA\OpenRegister\Db\SchemaMapper;
+use OCA\OpenRegister\Service\Hinge\ReferencedByRequest;
 use OCA\OpenRegister\Service\Hinge\ReferencedByService;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
@@ -270,7 +271,7 @@ final class ReferencedByServiceGoldenTest extends TestCase {
 
 		$this->counts = [];
 		$allowed = $this->service($tables, [10 => $this->schema(10)], $countFn, $rowsFn)
-			->getReferencingGroups($this->object('uuid-target'), [], false);
+			->getReferencingGroups($this->object('uuid-target'), new ReferencedByRequest(query: [], rbac: false));
 		$this->assertSame(1, $allowed['total']);
 		$this->assertSame('Secret', $allowed['groups'][0]['results'][0]['title']);
 		$this->assertSame(
@@ -355,7 +356,7 @@ final class ReferencedByServiceGoldenTest extends TestCase {
 		$tables = [['registerId' => 1, 'schemaId' => 10]];
 		$service = $this->service($tables, [10 => $this->schema(10)], static fn (): int => 1, static fn (): array => []);
 
-		$result = $service->getReferencingGroups($this->object('uuid-target'), $query);
+		$result = $service->getReferencingGroups($this->object('uuid-target'), new ReferencedByRequest(query: $query, rbac: true));
 
 		$this->assertSame($limit, $this->finds[0]['limit']);
 		$this->assertSame($offset, $this->finds[0]['offset']);
@@ -373,17 +374,17 @@ final class ReferencedByServiceGoldenTest extends TestCase {
 		$schemas = [10 => $this->schema(10), 11 => $this->schema(11), 12 => $this->schema(12)];
 
 		$this->service($tables, $schemas, static fn (): int => 1, static fn (): array => [])
-			->getReferencingGroups($this->object('uuid-target'), ['_schema' => '11']);
+			->getReferencingGroups($this->object('uuid-target'), new ReferencedByRequest(query: ['_schema' => '11'], rbac: true));
 		$this->assertSame([11], array_column($this->counts, 'schema'));
 
 		$this->counts = [];
 		$this->service($tables, $schemas, static fn (): int => 1, static fn (): array => [])
-			->getReferencingGroups($this->object('uuid-target'), ['_schema' => 'schema-uuid-12']);
+			->getReferencingGroups($this->object('uuid-target'), new ReferencedByRequest(query: ['_schema' => 'schema-uuid-12'], rbac: true));
 		$this->assertSame([12], array_column($this->counts, 'schema'));
 
 		$this->counts = [];
 		$none = $this->service($tables, $schemas, static fn (): int => 1, static fn (): array => [])
-			->getReferencingGroups($this->object('uuid-target'), ['_schema' => 'nope']);
+			->getReferencingGroups($this->object('uuid-target'), new ReferencedByRequest(query: ['_schema' => 'nope'], rbac: true));
 		$this->assertSame([], $this->counts);
 		$this->assertSame([], $none['groups']);
 	}

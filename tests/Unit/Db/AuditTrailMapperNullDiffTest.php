@@ -89,21 +89,21 @@ class AuditTrailMapperNullDiffTest extends TestCase {
 	 * @return array<string, mixed>
 	 */
 	private function changed(array $old, array $new): array {
-		$container = $this->createMock(originalClassName: ContainerInterface::class);
+		$container = $this->createMock(type: ContainerInterface::class);
 		$container->method('get')->willThrowException(new \RuntimeException(message: 'not registered'));
-		$request = $this->createMock(originalClassName: IRequest::class);
+		$request = $this->createMock(type: IRequest::class);
 		$request->method('getId')->willReturn('req-1');
 		$request->method('getRemoteAddress')->willReturn('127.0.0.1');
-		$session = $this->createMock(originalClassName: IUserSession::class);
+		$session = $this->createMock(type: IUserSession::class);
 		$session->method('getUser')->willReturn(null);
 
 		$services = new AuditTrailMapperServices(
 			container: $container,
-			logger: $this->createMock(originalClassName: LoggerInterface::class),
+			logger: $this->createMock(type: LoggerInterface::class),
 			userSession: $session,
 			request: $request
 		);
-		$mapper = new AuditTrailMapper(db: $this->createMock(originalClassName: IDBConnection::class), services: $services);
+		$mapper = new AuditTrailMapper(db: $this->createMock(type: IDBConnection::class), services: $services);
 		$trail = $mapper->buildEntry(change: new AuditedChange(old: self::object(data: $old), new: self::object(data: $new), action: 'update'));
 
 		return $trail->getChanged();

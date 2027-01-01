@@ -89,36 +89,36 @@ final class HarvestBatchRecords {
 	 */
 	public function recordErrors(HarvestRun $harvest, HarvestBatch $batch): void {
 		foreach ($batch->errorsById() as $externalId => $message) {
-			$this->recordItemError(harvest: $harvest, externalId: $externalId, message: $message);
+			$this->storeFetchError(record: $this->errorRecord(harvest: $harvest, externalId: $externalId), message: $message);
+			$this->logger->warning(
+				message: sprintf('[HarvestPipeline] Fetcher reported an error for %s: %s', $externalId, $message),
+				context: ['source' => $harvest->source->getUuid(), 'execution' => $harvest->executionId]
+			);
 		}
 	}//end recordErrors()
 
 	/**
-	 * Record a per-item error: the id keeps its last good data, under status fetch_error.
+	 * Store a per-item error: the id keeps its last good data, under status fetch_error.
 	 *
 	 * The run's own record of the id copies rawData, contentHash, objectUuid and
-	 * lastAppliedAt from the id's previous record, so the next run compares
-	 * against the last good import and the linked object is left as it is. An id
-	 * with no previous record gets a record with the error and no object.
+	 * lastAppliedAt from the id's previous record (errorRecord), so the next run
+	 * compares against the last good import and the linked object is left as it
+	 * is. An id with no previous record gets a record with the error and no object.
 	 *
-	 * @param HarvestRun $harvest    The run.
-	 * @param string     $externalId The errored id.
-	 * @param string     $message    The fetcher's message.
+	 * @param SyncRecord $record  The run's record for the errored id.
+	 * @param string     $message The fetcher's message.
 	 *
 	 * @return void
+	 *
+	 * @SuppressWarnings(PHPMD.StaticAccess) SyncRecordInputs is a stateless factory over its arguments; there is nothing to inject.
 	 */
-	private function recordItemError(HarvestRun $harvest, string $externalId, string $message): void {
-		$record = $this->errorRecord(harvest: $harvest, externalId: $externalId);
+	private function storeFetchError(SyncRecord $record, string $message): void {
 		$record->setAttempts(1);
 		$this->syncRecordMapper->recordFailure(
 			record: $record,
 			failure: SyncRecordInputs::failure(status: SyncRecordStatus::FETCH_ERROR, message: $message)
 		);
-		$this->logger->warning(
-			message: sprintf('[HarvestPipeline] Fetcher reported an error for %s: %s', $externalId, $message),
-			context: ['source' => $harvest->source->getUuid(), 'execution' => $harvest->executionId]
-		);
-	}//end recordItemError()
+	}//end storeFetchError()
 
 	/**
 	 * The run's record for an errored id, carrying the id's last good data when it has a previous record.

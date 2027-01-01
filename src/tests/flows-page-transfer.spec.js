@@ -2,7 +2,7 @@
  * The Flows page's Import flows and Export actions: declared in the manifest,
  * admin only, and backed by a handler CnAppRoot receives.
  *
- * @spec openspec/changes/portable-flows/specs/flow-portability/spec.md
+ * @spec openspec/specs/flow-portability/spec.md
  * @license EUPL-1.2
  * @copyright 2026 Conduction B.V.
  */

@@ -74,6 +74,8 @@ use Stringable;
 #[UsesClass(\OCA\OpenRegister\Service\Flow\VersionRunsMigration::class)]
 #[UsesClass(\OCA\OpenRegister\Service\Flow\FlowRunValues::class)]
 #[UsesClass(\OCA\OpenRegister\Service\Flow\FlowRunMigrationFollowers::class)]
+#[UsesClass(\OCA\OpenRegister\AppInfo\ClassAliasMap::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Flow\FlowPublishOptions::class)]
 final class FlowRunMigrationGoldenTest extends TestCase {
 
 	/**

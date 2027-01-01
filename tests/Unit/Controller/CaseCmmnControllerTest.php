@@ -43,7 +43,7 @@ class CaseCmmnControllerTest extends TestCase {
 		$session = $this->createMock(IUserSession::class);
 		$session->method('getUser')->willReturn($user);
 
-		return new CaseCmmnController(request: $this->createMock(IRequest::class), plans: $this->plans, userSession: $session, export: new CmmnExport());
+		return new CaseCmmnController(request: $this->createMock(IRequest::class), plans: $this->plans, userSession: $session);
 	}
 
 	public function testThePlanIsReadAsTheCallerAndDownloadsAsCmmn(): void {

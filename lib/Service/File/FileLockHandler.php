@@ -140,6 +140,20 @@ class FileLockHandler {
 			return $distributed;
 		}
 
+		return $this->localCache(cacheFactory: $cacheFactory);
+	}//end openCache()
+
+	/**
+	 * The per-server local cache when there is no distributed one, or null when there is none at all.
+	 *
+	 * Either way the administrator is told: a warning that locks hold per server
+	 * only, or an error that they last one request only.
+	 *
+	 * @param ICacheFactory $cacheFactory The cache factory.
+	 *
+	 * @return ICache|null The local cache.
+	 */
+	private function localCache(ICacheFactory $cacheFactory): ?ICache {
 		$local = self::usableCache(open: static fn (): ICache => $cacheFactory->createLocal('openregister_file_locks'));
 		if ($local !== null) {
 			$this->logger->warning(
@@ -154,7 +168,7 @@ class FileLockHandler {
 			context: ['file' => __FILE__, 'line' => __LINE__]
 		);
 		return null;
-	}//end openCache()
+	}//end localCache()
 
 	/**
 	 * A cache that really stores, or null for none, a NullCache, or a failing factory.

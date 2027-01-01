@@ -25,7 +25,7 @@ namespace OCA\OpenRegister\Files\Service\TextExtraction;
 /**
  * One request to extract the entities of a source's chunks.
  *
- * @spec openspec/changes/retrofit-2026-05-25-bw-svc-mid2/tasks.md#task-14
+ * @spec openspec/specs/text-extraction/spec.md
  */
 final class EntityExtractionRequest {
 	/**

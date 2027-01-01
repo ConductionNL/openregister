@@ -85,6 +85,13 @@ require_once __DIR__ . '/Resilience/FakeMemcache.php';
 #[UsesClass(\OCA\OpenRegister\Kernel\Contracts\ListQuery::class)]
 #[UsesClass(\OCA\OpenRegister\Service\Resilience\BreakerReporting::class)]
 #[UsesClass(\OCA\OpenRegister\Service\Resilience\BreakerStore::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\AppInfo\ClassAliasMap::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Service\Webhook\WebhookMappingRunner::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Service\Webhook\WebhookPayloadBuilder::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Service\Webhook\WebhookPayloadFilter::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Service\Webhook\WebhookReceiverBreaker::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Service\Webhook\WebhookRequestSender::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Service\Webhook\WebhookResponseBodyPreview::class)]
 class WebhookServiceBreakerTest extends TestCase {
 
 	private const KEY = 'webhook:93.184.216.34';
@@ -215,6 +222,13 @@ class WebhookServiceBreakerTest extends TestCase {
 		$this->assertSame('open', $this->breaker->state(self::KEY)['state']);
 	}
 
+	/**
+	 * While the receiver's breaker is open nothing is sent, and the delivery is queued for after the cool-down with its attempt count unchanged.
+	 *
+	 * @spec openspec/specs/load-shedding/spec.md#scenario-a-failing-receiver-is-not-hammered
+	 *
+	 * @return void
+	 */
 	public function testAnOpenBreakerDefersTheDeliveryWithoutSendingOrCountingAnAttempt(): void {
 		$service = $this->service();
 		$this->openTheBreaker(service: $service);

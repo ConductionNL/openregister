@@ -51,6 +51,7 @@ use PHPUnit\Framework\TestCase;
 #[UsesClass(\OCA\OpenRegister\Db\Task::class)]
 #[UsesClass(\OCA\OpenRegister\Db\TaskSequence::class)]
 #[UsesClass(\OCA\OpenRegister\Event\AbstractTaskSequenceEvent::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\AppInfo\ClassAliasMap::class)]
 class McpFactoriesAndRejectedSequenceEventDirectTest extends TestCase {
 
 	/**

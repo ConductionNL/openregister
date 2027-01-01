@@ -59,6 +59,7 @@ use Psr\Log\NullLogger;
 #[UsesClass(\OCA\OpenRegister\Service\Resolver\Exception\ResolverConfigException::class)]
 #[UsesClass(\OCA\OpenRegister\Service\Resolver\Exception\UnresolvedValueException::class)]
 #[UsesClass(\OCA\OpenRegister\Db\Register\RegisterSchemaIds::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\AppInfo\ClassAliasMap::class)]
 final class RegisterResolverPairSchemaScopeTest extends TestCase {
 
 	private IAppConfig&MockObject $appConfig;

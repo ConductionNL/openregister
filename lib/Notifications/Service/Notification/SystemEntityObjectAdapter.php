@@ -25,7 +25,7 @@
  *
  * @link https://conduction.nl
  *
- * @spec openspec/changes/openregister-system-notifications/tasks.md#task-3
+ * @spec openspec/specs/notificatie-engine/spec.md
  */
 
 declare(strict_types=1);
@@ -41,23 +41,27 @@ use OCP\AppFramework\Db\Entity;
  * @SuppressWarnings(PHPMD.CouplingBetweenObjects) Adapter bridges two type hierarchies;
  * coupling is structural and intentional.
  *
- * @spec openspec/changes/openregister-system-notifications/tasks.md#task-3
+ * @spec openspec/specs/notificatie-engine/spec.md
  */
 class SystemEntityObjectAdapter extends ObjectEntity {
 	/**
-	 * Build a virtual ObjectEntity from a system entity.
+	 * Fill this virtual ObjectEntity from a system entity.
+	 *
+	 * The adapter keeps the parent's argument-free constructor, because the
+	 * entity framework builds instances with `new static()`. Build one as
+	 * `(new SystemEntityObjectAdapter())->wrap(...)`.
 	 *
 	 * The entity is expected to implement `jsonSerialize()` and expose `getUuid()`.
 	 * Optionally `getTitle()` or `getName()` are used to populate the display name.
 	 *
-	 * @param Entity $entity The system entity (Source, Agent, Configuration, etc.).
+	 * @param Entity $entity     The system entity (Source, Agent, Configuration, etc.).
 	 * @param string $systemSlug The canonical system schema slug (SystemSchemaRules::SLUG_*).
 	 *
-	 * @spec openspec/changes/openregister-system-notifications/tasks.md#task-3
+	 * @return self This adapter, filled.
+	 *
+	 * @spec openspec/specs/notificatie-engine/spec.md
 	 */
-	public function __construct(Entity $entity, string $systemSlug) {
-		parent::__construct();
-
+	public function wrap(Entity $entity, string $systemSlug): self {
 		// Virtual schema reference — the bridge listener resolves this slug to
 		// a synthetic Schema via SystemSchemaRules::buildSchema().
 		$this->schema = $systemSlug;
@@ -67,7 +71,9 @@ class SystemEntityObjectAdapter extends ObjectEntity {
 		$this->uuid = $this->uuidOf(entity: $entity);
 		$this->name = $this->displayNameOf(entity: $entity);
 		$this->object = $this->payloadOf(entity: $entity);
-	}//end __construct()
+
+		return $this;
+	}//end wrap()
 
 	/**
 	 * The entity's uuid as a string, or null.

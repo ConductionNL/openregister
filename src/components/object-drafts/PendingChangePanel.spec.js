@@ -4,7 +4,7 @@
  *
  * The pending change panel: a held change with its delta, submitter and approval task.
  *
- * @spec openspec/changes/records-change-held-for-approval/tasks.md#4.1
+ * @spec openspec/specs/approval-workflow/spec.md
  */
 
 import axios from '@nextcloud/axios'

@@ -17,7 +17,7 @@
  *
  * @link https://conduction.nl
  *
- * @spec openspec/changes/openregister-system-notifications/tasks.md#task-2
+ * @spec openspec/specs/notificatie-engine/spec.md
  */
 
 declare(strict_types=1);
@@ -33,7 +33,7 @@ use OCA\OpenRegister\Db\Schema;
  * produces a synthetic Schema entity carrying those rules so the existing
  * AnnotationNotificationDispatcher path works without modification.
  *
- * @spec openspec/changes/openregister-system-notifications/tasks.md#task-2
+ * @spec openspec/specs/notificatie-engine/spec.md
  */
 class SystemSchemaRules {
 
@@ -69,7 +69,7 @@ class SystemSchemaRules {
 	 *
 	 * @return array<string, array<string, mixed>> Slug => rules.
 	 *
-	 * @spec openspec/changes/openregister-system-notifications/tasks.md#task-2
+	 * @spec openspec/specs/notificatie-engine/spec.md
 	 */
 	private static function rules(): array {
 		if (self::$rules === null) {
@@ -87,7 +87,7 @@ class SystemSchemaRules {
 	 *
 	 * @return array<string, mixed>|null
 	 *
-	 * @spec openspec/changes/openregister-system-notifications/tasks.md#task-2
+	 * @spec openspec/specs/notificatie-engine/spec.md
 	 */
 	public function getRules(string $slug): ?array {
 		return self::rules()[$slug] ?? null;
@@ -98,7 +98,7 @@ class SystemSchemaRules {
 	 *
 	 * @return array<int, string>
 	 *
-	 * @spec openspec/changes/openregister-system-notifications/tasks.md#task-1
+	 * @spec openspec/specs/notificatie-engine/spec.md
 	 */
 	public function getSlugs(): array {
 		return array_keys(self::rules());
@@ -116,7 +116,7 @@ class SystemSchemaRules {
 	 *
 	 * @return Schema|null
 	 *
-	 * @spec openspec/changes/openregister-system-notifications/tasks.md#task-2
+	 * @spec openspec/specs/notificatie-engine/spec.md
 	 */
 	public function buildSchema(string $slug): ?Schema {
 		$rules = $this->getRules(slug: $slug);

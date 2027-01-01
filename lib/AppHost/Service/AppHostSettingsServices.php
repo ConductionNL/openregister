@@ -32,7 +32,7 @@ use Psr\Log\LoggerInterface;
  * configuration through: its config store, the app manager, the leaf's
  * container and the logger.
  *
- * @spec openspec/changes/apphost-boilerplate-controllers/tasks.md#task-2.1
+ * @spec openspec/specs/apphost-boilerplate/spec.md
  */
 final class AppHostSettingsServices {
 	/**
@@ -50,4 +50,17 @@ final class AppHostSettingsServices {
 		public readonly LoggerInterface $logger,
 	) {
 	}//end __construct()
+
+	/**
+	 * The hand-off of an app's settings changes and imports to the audit trail.
+	 *
+	 * @param string $appId The calling (leaf) app id.
+	 *
+	 * @return AppHostSettingsAudit The hand-off.
+	 *
+	 * @spec openspec/specs/audit-trail-immutable/spec.md
+	 */
+	public function settingsAudit(string $appId): AppHostSettingsAudit {
+		return new AppHostSettingsAudit(appId: $appId, services: $this);
+	}//end settingsAudit()
 }//end class

@@ -28,6 +28,7 @@ use OCA\OpenRegister\Db\ObjectEntity;
 use OCA\OpenRegister\Service\Edepot\EdepotTransferService;
 use OCA\OpenRegister\Service\Edepot\PackagedFileChecksum;
 use OCA\OpenRegister\Service\Edepot\SipPackageBuilder;
+use OCA\OpenRegister\Service\Edepot\TransferAttempt;
 use OCA\OpenRegister\Service\Edepot\TransferListService;
 use OCA\OpenRegister\Service\Edepot\TransferRecordService;
 use OCA\OpenRegister\Service\Edepot\Transport\TransportInterface;
@@ -343,7 +344,7 @@ class EdepotTransferServiceGoldenTest extends TestCase {
 
 		$service = $this->build(EdepotTransferService::class);
 
-		return $this->normalise(value: $service->executeAttempt($list, $transport, $attempt));
+		return $this->normalise(value: $service->executeAttempt($list, new TransferAttempt(number: $attempt, transport: $transport)));
 	}//end attemptCall()
 
 	public function testAcceptedAndRefusedObjectsGetTheirOwnOutcome(): void {

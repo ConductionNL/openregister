@@ -37,7 +37,7 @@ use Psr\Container\ContainerInterface;
 #[UsesClass(\OCA\OpenRegister\AppInfo\ClassAliasMap::class)]
 #[CoversClass(ExampleSetAccessLinks::class)]
 #[UsesClass(\OCA\OpenRegister\Db\AccessLink::class)]
-#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Service\Sharing\HeldAccessLinks::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Sharing\HeldAccessLinks::class)]
 class ExampleSetAccessLinksTailTest extends TestCase {
 
 	/**
@@ -53,7 +53,7 @@ class ExampleSetAccessLinksTailTest extends TestCase {
 		$mapper = $this->createMock(AccessLinkMapperInterface::class);
 		$mapper->method('findById')->with(12)->willReturn($link);
 		$container = $this->createMock(ContainerInterface::class);
-		$held      = new HeldAccessLinks(mapper: $mapper, links: $this->createMock(originalClassName: AccessLinkServiceInterface::class));
+		$held      = new HeldAccessLinks(mapper: $mapper, links: $this->createMock(type: AccessLinkServiceInterface::class));
 		$container->method('get')->with(HeldAccessLinksInterface::class)->willReturn($held);
 
 		return new ExampleSetAccessLinks(container: $container);

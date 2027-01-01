@@ -27,6 +27,7 @@ declare(strict_types=1);
 namespace OCA\OpenRegister\Service\ExampleSet;
 
 use OCA\OpenRegister\Db\ObjectEntity;
+use OCA\OpenRegister\Kernel\Contracts\RegisterSchemaRef;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindTarget;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectSaveOptions;
 use OCA\OpenRegister\Kernel\Contracts\Value\SaveActor;
@@ -56,23 +57,22 @@ final class ExampleSetCreate {
 	 * is written in status draft for that scoped owner, as a saved portal form is. It
 	 * may not also name an account owner: the two owners would contradict each other.
 	 *
-	 * @param string               $register The register slug.
-	 * @param string               $schema   The schema slug.
-	 * @param array<string, mixed> $data     The row.
-	 * @param string|null          $owner    The account that owns the row; null for the system.
+	 * @param RegisterSchemaRef    $table The register slug and the schema slug the row is written to.
+	 * @param array<string, mixed> $data  The row.
+	 * @param string|null          $owner The account that owns the row; null for the system.
 	 *
 	 * @return array{id: string, error: string} The new id, or '' with why the write failed.
 	 *
 	 * @spec openspec/specs/example-sets/spec.md#requirement-a-second-install-writes-nothing-req-exs-005
 	 */
-	public function create(string $register, string $schema, array $data, ?string $owner=null): array {
+	public function create(RegisterSchemaRef $table, array $data, ?string $owner=null): array {
 		$write = $this->draftedWrite(data: $data, owner: $owner);
 		if ($write['error'] !== '') {
 			return ['id' => '', 'error' => $write['error']];
 		}
 
 		$options = new ObjectSaveOptions(
-			target: new ObjectFindTarget(register: $register, schema: $schema),
+			target: new ObjectFindTarget(register: $table->register, schema: $table->schema),
 			actor: new SaveActor(owner: $write['owner'])
 		);
 		return $this->writes->create(write: new ExampleSetWrite(data: $write['data'], options: $options));

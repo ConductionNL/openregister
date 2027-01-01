@@ -346,4 +346,44 @@ class ProvenanceResolverTest extends TestCase {
 		$this->assertTrue($record['granted']);
 		$this->assertSame('senior', $record['role']);
 	}//end testAFlatRoleMapIsReadToo()
+
+	/**
+	 * A slot the caller holds, written on the object's own block, is named as the grant.
+	 *
+	 * @return void
+	 */
+	public function testAHeldSlotOnTheObjectIsNamed(): void {
+		$provenance = $this->resolver->forActions(
+			actions: ['update'],
+			options: new ProvenanceOptions(
+				blocks: ['object' => ['update' => [['partyRole' => 'behandelaar']]], 'schema' => null, 'register' => null],
+				heldSlots: ['behandelaar']
+			)
+		);
+
+		$this->assertTrue(condition: $provenance['update']['granted']);
+		$this->assertSame(expected: ProvenanceResolver::SOURCE_SLOT, actual: $provenance['update']['source']);
+		$this->assertSame(expected: 'behandelaar', actual: $provenance['update']['slot']);
+		$this->assertSame(expected: 'partyRole:behandelaar', actual: $provenance['update']['principal']);
+		$this->assertSame(expected: ProvenanceResolver::SOURCE_OBJECT, actual: $provenance['update']['declaredAt']);
+	}//end testAHeldSlotOnTheObjectIsNamed()
+
+	/**
+	 * A slot written on the schema is not honoured, even for a caller who holds it on the object.
+	 *
+	 * @return void
+	 */
+	public function testAHeldSlotOnTheSchemaIsNotNamed(): void {
+		$provenance = $this->resolver->forActions(
+			actions: ['update'],
+			options: new ProvenanceOptions(
+				blocks: ['object' => null, 'schema' => ['update' => [['partyRole' => 'behandelaar']]], 'register' => null],
+				heldSlots: ['behandelaar']
+			)
+		);
+
+		$this->assertFalse(condition: $provenance['update']['granted']);
+		$this->assertSame(expected: ProvenanceResolver::SOURCE_NONE, actual: $provenance['update']['source']);
+		$this->assertArrayNotHasKey(key: 'slot', array: $provenance['update']);
+	}//end testAHeldSlotOnTheSchemaIsNotNamed()
 }//end class

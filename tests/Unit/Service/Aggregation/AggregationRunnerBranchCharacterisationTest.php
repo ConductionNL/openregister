@@ -27,13 +27,14 @@ namespace OCA\OpenRegister\Tests\Unit\Service\Aggregation;
 
 use DateTimeImmutable;
 use OCA\OpenRegister\Service\Aggregation\AggregationRunner;
+use OCA\OpenRegister\Service\Aggregation\RowAggregation;
 use OCP\IDBConnection;
 use PHPUnit\Framework\TestCase;
 use ReflectionClass;
 use ReflectionMethod;
 
 /**
- * Pins the branches of scalarLooseEquals(), groupValuesOf(), dateExtremum() and the native query's savepoint.
+ * Pins the branches of scalarLooseEquals(), groupValuesOf(), the date min/max of computeMetric() and the native query's savepoint.
  */
 class AggregationRunnerBranchCharacterisationTest extends TestCase {
 
@@ -84,16 +85,16 @@ class AggregationRunnerBranchCharacterisationTest extends TestCase {
 	public function testOnEqualMomentsTheFirstDateWins(): void {
 		$rows = [['at' => '2026-01-01T01:00:00+01:00'], ['at' => '2026-01-01T00:00:00Z'], ['other' => 'x']];
 
-		self::assertSame('2026-01-01T01:00:00+01:00', $this->call('dateExtremum', $rows, 'at', true));
-		self::assertSame('2026-01-01T01:00:00+01:00', $this->call('dateExtremum', $rows, 'at', false));
+		self::assertSame('2026-01-01T01:00:00+01:00', $this->call('computeMetric', $rows, new RowAggregation(metric: 'max', field: 'at')));
+		self::assertSame('2026-01-01T01:00:00+01:00', $this->call('computeMetric', $rows, new RowAggregation(metric: 'min', field: 'at')));
 	}
 
 	public function testRowsWithoutTheColumnAreSkipped(): void {
 		$rows = [[], ['at' => '2025-05-05'], ['at' => new DateTimeImmutable('2024-04-04T00:00:00+00:00')], ['at' => 'later']];
 
-		self::assertSame('2025-05-05', $this->call('dateExtremum', $rows, 'at', true));
-		self::assertSame('2024-04-04T00:00:00+00:00', $this->call('dateExtremum', $rows, 'at', false));
-		self::assertNull($this->call('dateExtremum', [[], ['at' => null]], 'at', true));
+		self::assertSame('2025-05-05', $this->call('computeMetric', $rows, new RowAggregation(metric: 'max', field: 'at')));
+		self::assertSame('2024-04-04T00:00:00+00:00', $this->call('computeMetric', $rows, new RowAggregation(metric: 'min', field: 'at')));
+		self::assertNull($this->call('computeMetric', [[], ['at' => null]], new RowAggregation(metric: 'max', field: 'at')));
 	}
 
 	public function testTheSavepointIsOnlyEndedWhenOneWasOpened(): void {

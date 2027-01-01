@@ -101,7 +101,9 @@
             },
             "audit": {
                 "readEventsVisibleTo": [],
-                "administrativeRetention": "P10Y"
+                "administrativeRetention": "P10Y",
+                "domainRetentionFloor": "P10Y",
+                "domainRetentionFloorReason": ""
             },
             "photos": {
                 "stripGps": false
@@ -207,7 +209,9 @@
             },
             "audit": {
                 "readEventsVisibleTo": [],
-                "administrativeRetention": "P10Y"
+                "administrativeRetention": "P10Y",
+                "domainRetentionFloor": "P10Y",
+                "domainRetentionFloorReason": ""
             },
             "photos": {
                 "stripGps": false
@@ -317,7 +321,9 @@
             },
             "audit": {
                 "readEventsVisibleTo": [],
-                "administrativeRetention": "P10Y"
+                "administrativeRetention": "P10Y",
+                "domainRetentionFloor": "P10Y",
+                "domainRetentionFloorReason": ""
             },
             "photos": {
                 "stripGps": false
@@ -513,7 +519,9 @@
             },
             "audit": {
                 "readEventsVisibleTo": [],
-                "administrativeRetention": "P10Y"
+                "administrativeRetention": "P10Y",
+                "domainRetentionFloor": "P10Y",
+                "domainRetentionFloorReason": ""
             },
             "photos": {
                 "stripGps": false
@@ -622,7 +630,9 @@
             },
             "audit": {
                 "readEventsVisibleTo": [],
-                "administrativeRetention": "P10Y"
+                "administrativeRetention": "P10Y",
+                "domainRetentionFloor": "P10Y",
+                "domainRetentionFloorReason": ""
             },
             "photos": {
                 "stripGps": false
@@ -701,7 +711,9 @@
             },
             "audit": {
                 "readEventsVisibleTo": [],
-                "administrativeRetention": "P10Y"
+                "administrativeRetention": "P10Y",
+                "domainRetentionFloor": "P10Y",
+                "domainRetentionFloorReason": ""
             },
             "photos": {
                 "stripGps": false
@@ -767,7 +779,9 @@
             },
             "audit": {
                 "readEventsVisibleTo": [],
-                "administrativeRetention": "P10Y"
+                "administrativeRetention": "P10Y",
+                "domainRetentionFloor": "P10Y",
+                "domainRetentionFloorReason": ""
             },
             "photos": {
                 "stripGps": false
@@ -852,7 +866,9 @@
             },
             "audit": {
                 "readEventsVisibleTo": [],
-                "administrativeRetention": "P10Y"
+                "administrativeRetention": "P10Y",
+                "domainRetentionFloor": "P10Y",
+                "domainRetentionFloorReason": ""
             },
             "photos": {
                 "stripGps": false
@@ -918,7 +934,9 @@
             },
             "audit": {
                 "readEventsVisibleTo": [],
-                "administrativeRetention": "P10Y"
+                "administrativeRetention": "P10Y",
+                "domainRetentionFloor": "P10Y",
+                "domainRetentionFloorReason": ""
             },
             "photos": {
                 "stripGps": false
@@ -991,7 +1009,9 @@
             },
             "audit": {
                 "readEventsVisibleTo": [],
-                "administrativeRetention": "P10Y"
+                "administrativeRetention": "P10Y",
+                "domainRetentionFloor": "P10Y",
+                "domainRetentionFloorReason": ""
             },
             "photos": {
                 "stripGps": false
@@ -1108,7 +1128,9 @@
             },
             "audit": {
                 "readEventsVisibleTo": [],
-                "administrativeRetention": "P10Y"
+                "administrativeRetention": "P10Y",
+                "domainRetentionFloor": "P10Y",
+                "domainRetentionFloorReason": ""
             },
             "photos": {
                 "stripGps": false

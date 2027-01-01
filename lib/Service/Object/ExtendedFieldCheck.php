@@ -105,18 +105,31 @@ final class ExtendedFieldCheck {
 			return null;
 		}
 
+		$types = FormatFactory::extendedFieldTypes();
+
 		return match ($declared['type'] ?? null) {
-			'color' => FormatFactory::extendedFieldTypes()->validateColorProperty(
-				value: $value,
-				property: new FormattedProperty(name: $name, format: ($declared['format'] ?? null))
-			),
-			'recurrence' => FormatFactory::extendedFieldTypes()->validateRecurrence(value: $value, propertyName: $name),
-			'calendar-range' => FormatFactory::extendedFieldTypes()->validateCalendarRange(
-				value: $value,
-				property: new FormattedProperty(name: $name, format: ($declared['format'] ?? null))
-			),
-			'image-url' => FormatFactory::extendedFieldTypes()->validateImageUrl(value: $value, propertyName: $name),
+			'color' => $types->validateColorProperty(value: $value, property: self::formatted(name: $name, declared: $declared)),
+			'recurrence' => $types->validateRecurrence(value: $value, propertyName: $name),
+			'calendar-range' => $types->validateCalendarRange(value: $value, property: self::formatted(name: $name, declared: $declared)),
+			'image-url' => $types->validateImageUrl(value: $value, propertyName: $name),
 			default => null,
 		};
 	}//end errorFor()
+
+	/**
+	 * The property with its declared text format; a format that is not text counts as none.
+	 *
+	 * @param string $name     The property name
+	 * @param array  $declared The property's declaration
+	 *
+	 * @return FormattedProperty The property
+	 */
+	private static function formatted(string $name, array $declared): FormattedProperty {
+		$format = ($declared['format'] ?? null);
+		if (is_string($format) === false) {
+			$format = null;
+		}
+
+		return new FormattedProperty(name: $name, format: $format);
+	}//end formatted()
 }//end class

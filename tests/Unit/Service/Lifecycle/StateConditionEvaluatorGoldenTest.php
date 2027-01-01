@@ -26,6 +26,7 @@ use OCA\OpenRegister\Search\Service\Search\PlaceholderResolver;
 use OCA\OpenRegister\Service\Calculation\CalculationEvaluator;
 use OCA\OpenRegister\Service\Lifecycle\StateConditionEvaluator;
 use OCA\OpenRegister\Service\Lifecycle\StateCrossing;
+use OCA\OpenRegister\Service\Lifecycle\StateFieldAudience;
 use OCA\OpenRegister\Service\Lifecycle\StateFieldRuleResolver;
 use OCA\OpenRegister\Service\Lifecycle\StateSave;
 use OCA\OpenRegister\Service\Rules\ConditionDialect;
@@ -63,6 +64,7 @@ use PHPUnit\Framework\TestCase;
 #[UsesClass(\OCA\OpenRegister\Service\Rules\NamedConditionEvaluator::class)]
 #[UsesClass(\OCA\OpenRegister\Service\Rules\NamedConditionLibrary::class)]
 #[UsesClass(\OCA\OpenRegister\Service\Rules\NamedConditionScope::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Lifecycle\StateFieldAudience::class)]
 class StateConditionEvaluatorGoldenTest extends TestCase {
 	private const FIXTURE = __DIR__ . '/fixtures/state-condition-golden.json';
 
@@ -126,7 +128,7 @@ class StateConditionEvaluatorGoldenTest extends TestCase {
 		$userSession = $this->createMock(IUserSession::class);
 		$userSession->method('getUser')->willReturn(null);
 		$dialect   = new ConditionDialect(new CalculationEvaluator(new PlaceholderResolver($userSession)));
-		$resolver  = new StateFieldRuleResolver($userSession, $this->createMock(IGroupManager::class), $dialect);
+		$resolver  = new StateFieldRuleResolver(new StateFieldAudience($userSession, $this->createMock(IGroupManager::class)), $dialect);
 		$evaluator = new StateConditionEvaluator($resolver, $dialect);
 
 		$objects = [

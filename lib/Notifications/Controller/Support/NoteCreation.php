@@ -163,6 +163,8 @@ final class NoteCreation {
 			return new JSONResponse(data: $e->toResponseBody(), statusCode: $e->getHttpStatus());
 		}
 
+		$this->services->noteService->auditCreate(object: $target->object, note: $note);
+
 		return $this->projected(target: $target, note: $note);
 	}//end createDraft()
 

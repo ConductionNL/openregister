@@ -149,10 +149,6 @@ jest.mock('./views/roadmap/FeaturesRoadmapIndex.vue', () => ({
 	__esModule: true,
 	default: { name: 'FeaturesRoadmapIndex' },
 }))
-jest.mock('./views/integration/IntegrationsView.vue', () => ({
-	__esModule: true,
-	default: { name: 'IntegrationsView' },
-}))
 jest.mock('./views/quality/QualityIndex.vue', () => ({
 	__esModule: true,
 	default: { name: 'QualityIndex' },
@@ -214,7 +210,6 @@ const EXPECTED = [
 	['ReportsIndex', 'ReportsIndex'],
 	['ReportView', 'ReportView'],
 	['FeaturesRoadmapIndex', 'FeaturesRoadmapIndex'],
-	['IntegrationsView', 'IntegrationsView'],
 	['QualityIndex', 'QualityIndex'],
 	['DuplicatesIndex', 'DuplicatesIndex'],
 	['MasterEntitiesIndex', 'MasterEntitiesIndex'],

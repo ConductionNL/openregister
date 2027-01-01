@@ -97,6 +97,11 @@ final class FlowRunMapperVisibleReadGoldenTest extends TestCase {
 		];
 	}//end cases()
 
+	/**
+	 * @return void
+	 *
+	 * @spec openspec/specs/flow-active-runs/spec.md#requirement-still-going-means-every-non-terminal-status
+	 */
 	public function testOutcomesMatchGolden(): void {
 		$actual = [];
 		foreach (self::cases() as $name => [$method, $args, $rows]) {

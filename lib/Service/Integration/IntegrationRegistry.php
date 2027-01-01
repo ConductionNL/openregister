@@ -42,6 +42,7 @@ declare(strict_types=1);
 namespace OCA\OpenRegister\Service\Integration;
 
 use Psr\Log\LoggerInterface;
+use OCA\OpenRegister\Kernel\Contracts\Integrations\IntegrationCatalogueInterface;
 
 /**
  * Registry of all IntegrationProvider implementations on this NC instance.
@@ -156,7 +157,7 @@ class IntegrationRegistry implements IntegrationCatalogueInterface, PageWidgetRe
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/app-leaf-provider-registration/specs/leaf-provider-registration/spec.md
+	 * @spec openspec/specs/leaf-provider-registration/spec.md
 	 */
 	public function setLeafLoader(callable $loader): void {
 		$this->leafLoader = $loader;

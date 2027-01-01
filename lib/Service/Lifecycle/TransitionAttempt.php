@@ -43,7 +43,7 @@ final readonly class TransitionAttempt {
 	 * @param array<string, mixed> $conditions The schema's named conditions a rule may reference
 	 *                                         (`x-openregister-conditions`); empty refuses every reference.
 	 *
-	 * @spec openspec/changes/rules-compose-read-transitions-and-time/specs/flow-engine/spec.md
+	 * @spec openspec/specs/flow-engine/spec.md
 	 *
 	 * @spec openspec/specs/object-lifecycle/spec.md
 	 */

@@ -35,7 +35,7 @@ use OCA\OpenRegister\Service\Survivorship\MdmAnnotationChecks;
 /**
  * Shape validator for the `x-openregister-merge` annotation.
  *
- * @spec openspec/changes/mdm-merge-engine/tasks.md#1.2
+ * @spec openspec/specs/mdm-merge/spec.md
  */
 class MergeAnnotationValidator implements MergeAnnotationValidatorInterface {
 
@@ -59,7 +59,7 @@ class MergeAnnotationValidator implements MergeAnnotationValidatorInterface {
 	 *
 	 * @return array<int, array{code: string, message: string}> Errors; empty when valid or absent.
 	 *
-	 * @spec openspec/changes/mdm-merge-engine/tasks.md#1.2
+	 * @spec openspec/specs/mdm-merge/spec.md
 	 */
 	#[\Override]
 	public function validate(array $schema): array {
@@ -96,7 +96,7 @@ class MergeAnnotationValidator implements MergeAnnotationValidatorInterface {
 	 *
 	 * @return array<int, array{code: string, message: string}>
 	 *
-	 * @spec openspec/changes/archive/2026-10-05-mdm-reverse-fk-source-resolution/tasks.md#1.1
+	 * @spec openspec/specs/mdm-reverse-fk-source-resolution/spec.md
 	 */
 	private function validateSourceLink(array $annotation): array {
 		return (new MdmAnnotationChecks(annotation: 'merge'))->errors(sourceLink: ($annotation['sourceLink'] ?? null));
@@ -134,7 +134,7 @@ class MergeAnnotationValidator implements MergeAnnotationValidatorInterface {
 	 *
 	 * @return array<int, array{code: string, message: string}>
 	 *
-	 * @spec openspec/changes/mdm-merge-engine/tasks.md#1.2
+	 * @spec openspec/specs/mdm-merge/spec.md
 	 */
 	private function validateStringFields(array $annotation): array {
 		$errors = [];

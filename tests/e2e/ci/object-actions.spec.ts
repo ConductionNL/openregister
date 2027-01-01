@@ -34,7 +34,7 @@
  * removes them; the petstore part skips without petstore's `reserve` action
  * and removes the pet and category it made.
  *
- * @spec openspec/changes/archive/2026-12-06-object-actions-declared-and-run/specs/object-actions/spec.md
+ * @spec openspec/specs/object-actions/spec.md
  */
 
 import type { APIRequestContext, Browser, Page } from '@playwright/test'

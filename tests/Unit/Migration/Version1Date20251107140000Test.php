@@ -17,8 +17,6 @@ use PHPUnit\Framework\TestCase;
 /**
  * The views, agents, sources and applications columns on configurations.
  *
- * @covers \OCA\OpenRegister\Migration\Version1Date20251107140000
- *
  * @spec openspec/changes/unit-test-coverage/tasks.md
  */
 class Version1Date20251107140000Test extends TestCase {

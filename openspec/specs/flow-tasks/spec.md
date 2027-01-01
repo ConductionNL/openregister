@@ -201,7 +201,7 @@ lifecycle rights whatsoever.
 - **WHEN** it is created
 - **THEN** its assignee MUST be empty
 - **AND** it MUST appear in the unclaimed inbox of every group member
-- @e2e exclude create and inbox query logic with no screen of its own; asserted by phpunit:Service\Task\TaskServiceTest::testAGroupTaskIsCreatedWithoutAnAssignee and phpunit:Db\TaskMapperQueriesTest::testAGroupMembersUnclaimedInboxAsksForNoAssigneeAndTheirGroup
+- @e2e exclude behaviour with no screen of its own, asserted by the unit test; asserted by phpunit:Db\TaskMapperQueriesTest::testAGroupMembersUnclaimedInboxAsksForNoAssigneeAndTheirGroup and Service\Task\TaskServiceTest::testAGroupTaskIsCreatedWithoutAnAssignee
 
 #### Scenario: An agent completes a task exactly as a person does
 
@@ -298,7 +298,7 @@ in their own app code.
 - **WHEN** complete is called
 - **THEN** it MUST be refused
 - **AND** the task MUST remain in its pre-call state
-- @e2e exclude validation and mapping logic with no screen of its own; asserted by phpunit:Service\Task\TaskServiceTest::testARejectionWithoutACommentMovesNothing
+- @e2e exclude behaviour with no screen of its own, asserted by the unit test; asserted by phpunit:Service\Task\TaskServiceTest::testARejectionWithoutACommentMovesNothing
 
 ### Requirement: A task that has become moot is terminated, not orphaned
 
@@ -366,7 +366,6 @@ enforced in the query, not by filtering a wider result afterwards.
 - **GIVEN** tasks titled "Check bouwtekeningen", "Check constructie" and "Check situatie" in the caller's inbox
 - **WHEN** they request their inbox with `_search=bouwtekeningen`
 - **THEN** only the task whose title or description holds "bouwtekeningen" SHALL be listed, filtered in the datastore, with the total counting only that task
-- @e2e exclude {an inbox query contract with no screen of its own; asserted along the chain by phpunit:Controller\TaskControllerTest::testIndexPassesTheSearchTermIntoTheCriteria (_search reaches the criteria trimmed), Service\Task\TaskInboxServiceTest::testPaginationReportsTheDatastoreTotalOverTheSameCriteria (page and total read the same criteria) and Db\TaskMapperFilterPredicatesTest::testATermMatchesEveryWordInTitleOrDescription (title-or-description ILIKE per word in SQL; countInbox runs the same applyInboxPredicates)}
 
 #### Scenario: One request lists my work with case context
 
@@ -375,7 +374,7 @@ enforced in the query, not by filtering a wider result afterwards.
 - **THEN** the response MUST contain four rows
 - **AND** each row MUST carry its subject object's register, schema, uuid
   and display title
-- @e2e exclude inbox read logic with no screen of its own; asserted by phpunit:Service\Task\TaskInboxServiceTest::testOneRequestListsFourTasksEachWithItsOwnSubject
+- @e2e exclude behaviour with no screen of its own, asserted by the unit test; asserted by phpunit:Service\Task\TaskInboxServiceTest::testOneRequestListsFourTasksEachWithItsOwnSubject
 
 #### Scenario: A pooled task is visible to the pool and to nobody else
 
@@ -448,7 +447,6 @@ unqueryable and its item state unaddressable.
 - **WHEN** one item is checked by its id
 - **THEN** only that item's `checked` MUST change
 - **AND** the change MUST appear in the task audit
-- @e2e exclude a task service rule with no screen of its own; asserted by phpunit:Service\Task\TaskServiceTest::testAChecklistItemIsAddressableById (one item flips, the other stands, one audit row)
 
 ### Requirement: The task audit is append-only and names the performer type
 
@@ -600,7 +598,7 @@ which this capability already declares carried and never interpreted.
   the caller
 - **WHEN** the caller asks the inbox for `kind=reminder`
 - **THEN** only the reminder SHALL be in the results
-- @e2e exclude inbox query contract with no screen of its own; asserted by tests/Unit/Controller/TaskControllerTest.php::testIndexPassesTheKindFilterIntoTheCriteria (the request's kind reaches the criteria) and tests/Unit/Db/TaskMapperFilterPredicatesTest.php::testEachFilterAloneAddsItsPredicate (the kind filter is a SQL equality predicate) (phpunit)
+- @e2e exclude behaviour with no screen of its own, asserted by the unit test; asserted by phpunit:Controller\TaskControllerTest::testIndexPassesTheKindFilterIntoTheCriteria
 
 #### Scenario: A kind changes nothing about the lifecycle
 
@@ -608,7 +606,7 @@ which this capability already declares carried and never interpreted.
 - **WHEN** it is claimed and completed
 - **THEN** it SHALL reach the same states, write the same audit entries and
   refuse the same callers as the identical task without one
-- @e2e exclude lifecycle and authorization logic with no screen of its own; asserted by phpunit:Service\Task\TaskServiceTest::testAKindChangesNothingAboutTheLifecycle and phpunit:Service\Task\TaskAuthorizationServiceTest::testAKindRefusesTheSameCallers
+- @e2e exclude behaviour with no screen of its own, asserted by the unit test; asserted by phpunit:Service\Task\TaskAuthorizationServiceTest::testAKindRefusesTheSameCallers and Service\Task\TaskServiceTest::testAKindChangesNothingAboutTheLifecycle
 
 ### Requirement: A task's own fields can be edited by the people working it
 
@@ -706,7 +704,7 @@ return to the inbox.
 - **WHEN** Anna opens her inbox
 - **THEN** the blocked task SHALL NOT be listed
 - **AND** the total SHALL NOT count it
-- @e2e exclude task read and write guards asserted in unit tests, no screen of its own; asserted by phpunit:Db\TaskBlockedByTest::testTheInboxLeavesBlockedTasksOut and Db\TaskBlockedByTest::testTheTotalLeavesBlockedTasksOut
+- @e2e exclude behaviour with no screen of its own, asserted by the unit test; asserted by phpunit:Db\TaskBlockedByTest::testTheInboxLeavesBlockedTasksOut and Db\TaskBlockedByTest::testTheTotalLeavesBlockedTasksOut
 
 #### Scenario: The case shows what waits and on what
 
@@ -827,7 +825,7 @@ order `sort` asks. Without `openFirst` the order SHALL be as before.
 - **GIVEN** a finished task due 6 October and an open task due 7 October
 - **WHEN** the inbox is read with `sort=dueAt&openFirst=true`
 - **THEN** the open task comes first
-- @e2e exclude datastore ordering with no screen of its own; asserted by phpunit:Db\TaskMapperQueriesTest::testAMonthsTasksByDeadlineListTheOpenTaskFirst
+- @e2e exclude behaviour with no screen of its own, asserted by the unit test; asserted by phpunit:Db\TaskMapperQueriesTest::testAMonthsTasksByDeadlineListTheOpenTaskFirst
 
 ### Requirement: The external performer type is portal-scoped and never pooled
 
@@ -1011,14 +1009,14 @@ Every row that `GET /api/flow-tasks` returns SHALL carry `can`, a list of the li
 - **GIVEN** an open task assigned to `jan`, requested by `annemarie`
 - **WHEN** `jan` lists `/api/flow-tasks?objectUuid=<record>`
 - **THEN** the row's `can` contains `complete`, `unclaim` and `delegate` and does not contain `cancel` or `reassign`
-- @e2e exclude verb list and guard logic asserted in unit tests, no screen of its own; asserted by phpunit:Service\Task\TaskInboxServiceCanTest::testTheAssigneeMayWorkTheTaskButNotRouteIt
+- @e2e exclude behaviour with no screen of its own, asserted by the unit test; asserted by phpunit:Service\Task\TaskInboxServiceCanTest::testTheAssigneeMayWorkTheTaskButNotRouteIt
 
 #### Scenario: the requester may cancel and reassign
 
 - **GIVEN** the same task
 - **WHEN** `annemarie` lists it
 - **THEN** the row's `can` contains `cancel`, `reassign` and `assign` and does not contain `complete`
-- @e2e exclude verb list and guard logic asserted in unit tests, no screen of its own; asserted by phpunit:Service\Task\TaskInboxServiceCanTest::testTheRequesterMayRouteAndCancelButNotWorkIt
+- @e2e exclude behaviour with no screen of its own, asserted by the unit test; asserted by phpunit:Service\Task\TaskInboxServiceCanTest::testTheRequesterMayRouteAndCancelButNotWorkIt
 
 ### Requirement: A verb is listed only when the caller and the task's state admit it
 
@@ -1029,7 +1027,7 @@ A verb SHALL be listed in a row's `can` only when `TaskAuthorizationService::ass
 - **GIVEN** an open task with `candidateGroups: ["backoffice"]` and no assignee
 - **WHEN** a member of `backoffice` lists it
 - **THEN** the row's `can` is `["claim"]`
-- @e2e exclude verb list and guard logic asserted in unit tests, no screen of its own; asserted by phpunit:Service\Task\TaskInboxServiceCanTest::testAPoolMemberMayClaimAnOpenTask
+- @e2e exclude behaviour with no screen of its own, asserted by the unit test; asserted by phpunit:Service\Task\TaskInboxServiceCanTest::testAPoolMemberMayClaimAnOpenTask
 
 #### Scenario: a finished task offers nothing
 

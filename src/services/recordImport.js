@@ -213,7 +213,7 @@ export function failedRowsFile(result, fileName) {
  * A fresh token that names one running import, for its progress to be read under.
  *
  * @return {string} 32 hexadecimal characters.
- * @spec openspec/changes/archive/2026-11-30-widget-record-import/tasks.md#5.2
+ * @spec openspec/specs/widget-record-import/spec.md
  */
 export function newProgressToken() {
 	const bytes = new Uint8Array(16)
@@ -226,7 +226,7 @@ export function newProgressToken() {
  *
  * @param {string} token The import's progress token.
  * @return {Promise<{rows: number, done: boolean}|null>} The progress.
- * @spec openspec/changes/archive/2026-11-30-widget-record-import/tasks.md#5.2
+ * @spec openspec/specs/widget-record-import/spec.md
  */
 export async function fetchImportProgress(token) {
 	try {
@@ -255,7 +255,7 @@ export async function fetchImportProgress(token) {
  * @param {(progress: {rows: number, done: boolean}) => void} options.onRows Receives each reported progress.
  * @param {number} [options.interval] Milliseconds between polls.
  * @return {() => void} Stops the polling.
- * @spec openspec/changes/archive/2026-11-30-widget-record-import/tasks.md#5.2
+ * @spec openspec/specs/widget-record-import/spec.md
  */
 export function watchImportProgress({ token, onRows, interval = 1000 }) {
 	let stopped = false
