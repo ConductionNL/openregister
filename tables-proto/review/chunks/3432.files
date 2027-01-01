@@ -1,0 +1,2 @@
+playwright/e2e/context-chart-widgets.spec.ts
+src/modules/grid/widgets/ChartWidget.vue
