@@ -6039,20 +6039,25 @@ class MagicSearchHandler implements MagicFacetQueryInterface {
 			'exact' => (string)$qb->createNamedParameter($field),
 			'prefix' => (string)$qb->createNamedParameter($field . '.%'),
 		];
-		$qb->andWhere(self::relationMatchSql(operands: $operands, isPostgres: $this->isPostgresPlatform()));
+		$qb->andWhere(self::relationMatchSql(operands: $operands, isPostgres: $this->isPostgresPlatform(), isSqlite: $this->isSqlitePlatform()));
 	}//end applyRelationFieldFilter()
 
 	/**
-	 * The condition matching a relation field: Postgres, or the MariaDB / MySQL fallback.
+	 * The condition matching a relation field: Postgres, SQLite, or the MariaDB / MySQL fallback.
 	 *
 	 * @param array{column: string, value: string, exact: string, prefix: string} $operands   The column and rendered operands.
 	 * @param bool                                                                $isPostgres Whether the platform is Postgres.
+	 * @param bool                                                                $isSqlite   Whether the platform is SQLite.
 	 *
 	 * @return string The condition.
 	 */
-	private static function relationMatchSql(array $operands, bool $isPostgres): string {
+	private static function relationMatchSql(array $operands, bool $isPostgres, bool $isSqlite=false): string {
 		if ($isPostgres === true) {
 			return self::relationMatchPostgres(operands: $operands);
+		}
+
+		if ($isSqlite === true) {
+			return self::relationMatchSqlite(operands: $operands);
 		}
 
 		return self::relationMatchMysql(operands: $operands);
@@ -6076,6 +6081,32 @@ class MagicSearchHandler implements MagicFacetQueryInterface {
                 (jsonb_typeof({$operands['column']}) = 'array' AND {$operands['column']} @> to_jsonb({$operands['value']}::text))
             )";
 	}//end relationMatchPostgres()
+
+	/**
+	 * The SQLite relation-field condition: the Postgres logic over SQLite's JSON functions.
+	 *
+	 * SQLite has none of MySQL's `JSON_UNQUOTE`, `JSON_SEARCH` or `JSON_CONTAINS`, so the object and the
+	 * legacy array shape are both read with `json_each`. The shape is read through `json_valid`, so a
+	 * column that holds no JSON matches nothing instead of failing the query.
+	 *
+	 * @param array{column: string, value: string, exact: string, prefix: string} $operands The operands.
+	 *
+	 * @return string The condition.
+	 */
+	private static function relationMatchSqlite(array $operands): string {
+		return "(
+                (CASE WHEN json_valid({$operands['column']}) THEN json_type({$operands['column']}) END) = 'object' AND EXISTS (
+                    SELECT 1 FROM json_each({$operands['column']}) AS kv
+                    WHERE kv.value = {$operands['value']}
+                      AND (kv.key = {$operands['exact']} OR kv.key LIKE {$operands['prefix']})
+                )
+                OR
+                (CASE WHEN json_valid({$operands['column']}) THEN json_type({$operands['column']}) END) = 'array' AND EXISTS (
+                    SELECT 1 FROM json_each({$operands['column']}) AS member
+                    WHERE member.value = {$operands['value']}
+                )
+            )";
+	}//end relationMatchSqlite()
 
 	/**
 	 * The MariaDB / MySQL relation-field condition (WOO-548).
@@ -6123,6 +6154,7 @@ class MagicSearchHandler implements MagicFacetQueryInterface {
 	 */
 	private function buildRelationFilterConditionsSql(array $query, object $connection): array {
 		$isPostgres = $this->isPostgresPlatform();
+		$isSqlite   = $this->isSqlitePlatform();
 		$conditions = [];
 		foreach ($this->extractRelationFieldFilters(query: $query) as $field => $value) {
 			$operands     = [
@@ -6131,7 +6163,7 @@ class MagicSearchHandler implements MagicFacetQueryInterface {
 				'exact' => (string)$connection->quote($field),
 				'prefix' => (string)$connection->quote($field . '.%'),
 			];
-			$conditions[] = self::relationMatchSql(operands: $operands, isPostgres: $isPostgres);
+			$conditions[] = self::relationMatchSql(operands: $operands, isPostgres: $isPostgres, isSqlite: $isSqlite);
 		}
 
 		return $conditions;
@@ -7952,6 +7984,15 @@ class MagicSearchHandler implements MagicFacetQueryInterface {
 	private function isPostgresPlatform(): bool {
 		return stripos($this->core->db->getDatabasePlatform()::class, 'PostgreSQL') !== false;
 	}//end isPostgresPlatform()
+
+	/**
+	 * Whether the connection runs on SQLite.
+	 *
+	 * @return bool
+	 */
+	private function isSqlitePlatform(): bool {
+		return stripos($this->core->db->getDatabasePlatform()::class, 'Sqlite') !== false;
+	}//end isSqlitePlatform()
 
 	/**
 	 * Whether a JSON-Schema property type maps onto a numeric SQL column.
