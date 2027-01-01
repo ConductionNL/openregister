@@ -3667,3 +3667,5 @@ pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=prese
 2027-01-01T22:44:39Z bb-1 start pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL config skill:yes reviewskill:yes
 2027-01-01T22:51:36Z bb-2 start pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL config skill:yes reviewskill:yes
 2027-01-01T22:58:20Z bb-3 start pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL config skill:yes reviewskill:yes
+- 2027-01-01T23:04:37Z bb-1 end ConductionNL/shillinq#5506 split #5541 into #5546/#5547/#5548; ConductionNL/.github#1456 live check, two fixes on tables#167
+- 2027-01-01T23:04:37Z bb-1 run-end 22m reason:other: GitHub secondary rate limit on story search, no further story could be taken stories:ConductionNL/shillinq#5506,ConductionNL/.github#1456
