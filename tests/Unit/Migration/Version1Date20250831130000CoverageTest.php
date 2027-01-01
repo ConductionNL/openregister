@@ -22,7 +22,6 @@ use PHPUnit\Framework\TestCase;
 /**
  * Adds the nullable expiry timestamp to the objects table, once, and says so.
  *
- * @covers \OCA\OpenRegister\Migration\Version1Date20250831130000
  */
 final class Version1Date20250831130000CoverageTest extends TestCase {
 	use SchemaTableMockTrait;

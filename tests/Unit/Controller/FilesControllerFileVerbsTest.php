@@ -321,4 +321,19 @@ class FilesControllerFileVerbsTest extends TestCase {
 		$this->assertNotSame(403, $response->getStatus());
 		$this->assertNotSame(404, $response->getStatus());
 	}//end testDeleteFilesDeletes()
+
+	/**
+	 * An administrator deletes a file on an object whatever the schema grants and whoever uploaded it.
+	 *
+	 * @return void
+	 */
+	public function testAnAdministratorDeletesAFileTheyDidNotUpload(): void {
+		$this->fileService->expects($this->once())->method('deleteFile')->willReturn(true);
+
+		$response = $this->controllerAs('beheerder', ['admin'])
+			->delete(register: '7', schema: '42', id: self::OBJECT_UUID, fileId: 1);
+
+		$this->assertSame(200, $response->getStatus());
+		$this->assertSame(['success' => true], $response->getData());
+	}//end testAnAdministratorDeletesAFileTheyDidNotUpload()
 }//end class

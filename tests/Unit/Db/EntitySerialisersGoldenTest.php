@@ -36,6 +36,7 @@ use PHPUnit\Framework\TestCase;
 #[CoversClass(\OCA\OpenRegister\Db\RecordTemplate::class)]
 #[CoversClass(\OCA\OpenRegister\Files\Db\NoteVersion::class)]
 #[UsesClass(\OCA\OpenRegister\Db\TypedFieldsJson::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\AppInfo\ClassAliasMap::class)]
 final class EntitySerialisersGoldenTest extends TestCase {
 
 	/**

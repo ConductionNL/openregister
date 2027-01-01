@@ -15,7 +15,7 @@
  *
  * @link https://OpenRegister.app
  *
- * @spec openspec/changes/import-preview-and-conflict-policy/specs/data-import-export/spec.md
+ * @spec openspec/specs/data-import-export/spec.md
  */
 
 declare(strict_types=1);
@@ -36,7 +36,7 @@ use Throwable;
  * its progress and outcome like any other bulk job, and a cancel asked there
  * stops the import at its next flush.
  *
- * @spec openspec/changes/import-preview-and-conflict-policy/specs/data-import-export/spec.md
+ * @spec openspec/specs/data-import-export/spec.md
  */
 class ImportJobTracker {
 
@@ -86,7 +86,7 @@ class ImportJobTracker {
 	 *
 	 * @return array<string, mixed> The running job.
 	 *
-	 * @spec openspec/changes/import-preview-and-conflict-policy/specs/data-import-export/spec.md
+	 * @spec openspec/specs/data-import-export/spec.md
 	 */
 	public function open(ImportPreview $preview, bool $commit): array {
 		$action = self::ACTION_PREVIEW;
@@ -152,7 +152,7 @@ class ImportJobTracker {
 	 *
 	 * @throws ImportCancelledException When the job was asked to stop.
 	 *
-	 * @spec openspec/changes/import-preview-and-conflict-policy/specs/data-import-export/spec.md
+	 * @spec openspec/specs/data-import-export/spec.md
 	 */
 	public function progress(ImportPreview $preview): void {
 		if ($this->jobId === null) {
@@ -174,7 +174,7 @@ class ImportJobTracker {
 	 *
 	 * @return array<string, mixed>|null The closed job, or null when no phase was tracked.
 	 *
-	 * @spec openspec/changes/import-preview-and-conflict-policy/specs/data-import-export/spec.md
+	 * @spec openspec/specs/data-import-export/spec.md
 	 */
 	public function close(ImportPreview $preview, ?Throwable $failure=null): ?array {
 		if ($this->jobId === null) {

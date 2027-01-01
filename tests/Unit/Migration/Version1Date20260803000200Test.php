@@ -17,7 +17,6 @@ use OCP\DB\QueryBuilder\IQueryBuilder;
 use OCP\IConfig;
 use OCP\IDBConnection;
 use OCP\Migration\IOutput;
-use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 
@@ -29,7 +28,6 @@ use PHPUnit\Framework\TestCase;
  *
  * @spec openspec/changes/unit-test-coverage/tasks.md
  */
-#[CoversClass(\OCA\OpenRegister\Migration\Version1Date20260803000200::class)]
 class Version1Date20260803000200Test extends TestCase {
 	use SchemaTableMockTrait;
 

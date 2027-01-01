@@ -26,7 +26,7 @@ namespace OCA\OpenRegister\Tests\Unit\Controller;
 
 use OCA\OpenRegister\Controller\SetupController;
 use OCA\OpenRegister\Controller\Support\SetupControllerServices;
-use OCA\OpenRegister\Service\DemoDataServiceInterface;
+use OCA\OpenRegister\Kernel\Contracts\Core\DemoDataServiceInterface;
 use OCA\OpenRegister\Service\ExampleSet\ExampleSetAdminServiceInterface;
 use OCP\IAppConfig;
 use OCP\IRequest;

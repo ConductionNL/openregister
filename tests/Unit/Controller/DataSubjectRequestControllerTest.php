@@ -22,7 +22,7 @@
  *
  * @link https://OpenRegister.app
  *
- * @spec openspec/changes/gdpr-data-subject-rights/tasks.md
+ * @spec openspec/specs/gdpr-data-subject-rights/spec.md
  */
 
 declare(strict_types=1);
@@ -77,7 +77,8 @@ class DataSubjectRequestControllerTest extends TestCase {
 
 		$this->controller = new DataSubjectRequestController(
 			$this->request,
-			$this->service
+			$this->service,
+			$this->createMock(\OCP\EventDispatcher\IEventDispatcher::class)
 		);
 	}//end setUp()
 

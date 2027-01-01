@@ -433,14 +433,14 @@ class SaveObject implements SaveObjectInterface {
 	/**
 	 * Take the UUID and the `@self` metadata out of the incoming data, honouring the schema's own identifier property.
 	 *
-	 * @param array       $data   The incoming object data.
-	 * @param mixed       $schema The schema the object is saved under.
-	 * @param string|null $uuid   The UUID the caller named, if any.
+	 * @param array             $data    The incoming object data.
+	 * @param ObjectSaveOptions $options The save's options: the schema it is saved under and the UUID the caller named, if any.
 	 *
 	 * @return array{0: mixed, 1: array, 2: array} The UUID, the `@self` metadata and the remaining data.
 	 */
-	private function splitOwnIdentity(array $data, mixed $schema, ?string $uuid): array {
-		$split = $this->writing->ownId->splitFor(schema: $schema);
+	private function splitOwnIdentity(array $data, ObjectSaveOptions $options): array {
+		$split = $this->writing->ownId->splitFor(schema: self::schemaToSaveAgainst(options: $options));
+		$uuid  = $options->uuid;
 
 		return $split($data, fn (array $fields): array => self::splitSelfData(data: $fields, uuid: $uuid));
 	}//end splitOwnIdentity()
@@ -2131,32 +2131,76 @@ class SaveObject implements SaveObjectInterface {
 	 */
 	#[\Override]
 	public function saveObject(array $data, ObjectSaveOptions $options, ObjectSaveGuards $guards = new ObjectSaveGuards()): ObjectEntity {
+		// Extract UUID and @self metadata from data (refusing a save without a schema), then put the uploaded files in.
+		[$uuid, $selfData, $data] = $this->splitOwnIdentity(data: $data, options: $options);
+
+		$call = $this->newSaveCall(options: $options, guards: $guards);
+		$call->data = $this->injectUploadedFiles(data: $data, uploadedFiles: $options->uploadedFiles);
+		$call->selfData = $selfData;
+		$call->uuid = $uuid;
+		$this->settleSaveCall(call: $call, options: $options);
+
+		return $this->saveInNestedTransaction(call: $call);
+	}//end saveObject()
+
+	/**
+	 * The schema a save validates against; a save without one is refused.
+	 *
+	 * @param ObjectSaveOptions $options The save options.
+	 *
+	 * @return Schema|int|string The schema, or its id or slug.
+	 *
+	 * @throws InvalidArgumentException When the save names no schema.
+	 *
+	 * @spec openspec/archive/retrofit-object-lifecycle-2026-04-28/tasks.md
+	 */
+	private static function schemaToSaveAgainst(ObjectSaveOptions $options): Schema|int|string {
 		$schema = $options->target->schema;
 		if ($schema === null) {
 			throw new InvalidArgumentException('An object save names the schema it validates against');
 		}
 
-		// Extract UUID and @self metadata from data, then put the uploaded files in.
-		[$uuid, $selfData, $data] = $this->splitOwnIdentity(data: $data, schema: $schema, uuid: $options->uuid);
-		$data = $this->injectUploadedFiles(data: $data, uploadedFiles: $options->uploadedFiles);
+		return $schema;
+	}//end schemaToSaveAgainst()
 
+	/**
+	 * A save call carrying the save's flags and the row the caller already found.
+	 *
+	 * @param ObjectSaveOptions $options The save options: actor and policy.
+	 * @param ObjectSaveGuards  $guards  The guards: RBAC, multitenancy, persist and the stored row.
+	 *
+	 * @return ObjectSaveCall The call, without its data yet.
+	 *
+	 * @spec openspec/archive/retrofit-object-lifecycle-2026-04-28/tasks.md
+	 */
+	private function newSaveCall(ObjectSaveOptions $options, ObjectSaveGuards $guards): ObjectSaveCall {
 		$call = new ObjectSaveCall();
 		$call->flags = $this->saveFlags(options: $options, guards: $guards);
-		$call->data = $data;
-		$call->selfData = $selfData;
-		$call->uuid = $uuid;
 		$call->stored = $guards->stored;
+
+		return $call;
+	}//end newSaveCall()
+
+	/**
+	 * Read what the body asks of the save, then resolve its schema and register to entities.
+	 *
+	 * @param ObjectSaveCall    $call    The save call, with its data.
+	 * @param ObjectSaveOptions $options The save options: the target schema and register.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/archive/retrofit-object-lifecycle-2026-04-28/tasks.md
+	 */
+	private function settleSaveCall(ObjectSaveCall $call, ObjectSaveOptions $options): void {
 		$this->takeDedupOverrideFromBody(call: $call);
 		$this->readClientCauseAttempt(call: $call);
 
 		// Resolve schema and register to entity objects.
 		[$call->schema, $call->schemaId, $call->register, $call->registerId] = $this->resolveSchemaAndRegister(
-			schema: $schema,
+			schema: self::schemaToSaveAgainst(options: $options),
 			register: $options->target->register
 		);
-
-		return $this->saveInNestedTransaction(call: $call);
-	}//end saveObject()
+	}//end settleSaveCall()
 
 	/**
 	 * The flags of one save, read from its options and guards.
@@ -3397,16 +3441,28 @@ class SaveObject implements SaveObjectInterface {
 			throw $call->storedMiss;
 		}
 
-		$known = self::knownStoredObject(call: $call);
-		if ($known !== null) {
-			$call->storedRow = $known;
-			return $known;
-		}
+		$call->storedRow = (self::knownStoredObject(call: $call) ?? $this->lookUpStoredObject(call: $call));
 
-		// Always disable RBAC and multitenancy for internal object lookup
-		// to avoid permission errors when validating existing objects.
+		return $call->storedRow;
+	}//end findStoredObject()
+
+	/**
+	 * Look up the stored object the save call's uuid names, remembering a miss on the call.
+	 *
+	 * RBAC and multitenancy are always off for this internal lookup, to avoid
+	 * permission errors when validating existing objects.
+	 *
+	 * @param ObjectSaveCall $call The save call: the object UUID, register and schema.
+	 *
+	 * @return ObjectEntity The stored object.
+	 *
+	 * @throws DoesNotExistException When no object matches.
+	 *
+	 * @spec openspec/archive/retrofit-object-lifecycle-2026-04-28/tasks.md
+	 */
+	private function lookUpStoredObject(ObjectSaveCall $call): ObjectEntity {
 		try {
-			$call->storedRow = $this->objectEntityMapper->find(
+			return $this->objectEntityMapper->find(
 				identifier: (string)$call->uuid,
 				register: $call->register,
 				schema: $call->schema,
@@ -3418,9 +3474,7 @@ class SaveObject implements SaveObjectInterface {
 			$call->storedMiss = $e;
 			throw $e;
 		}
-
-		return $call->storedRow;
-	}//end findStoredObject()
+	}//end lookUpStoredObject()
 
 	/**
 	 * A copy of the row the caller already found, when it is the row this save's lookup would find.
@@ -3438,28 +3492,48 @@ class SaveObject implements SaveObjectInterface {
 	 */
 	private static function knownStoredObject(ObjectSaveCall $call): ?ObjectEntity {
 		$stored = $call->stored;
-		if ($stored === null || $call->uuid === null) {
-			return null;
-		}
-
-		if (strcasecmp((string) $stored->getUuid(), $call->uuid) !== 0) {
-			return null;
-		}
-
-		if ($call->register !== null && (string) $stored->getRegister() !== (string) $call->register->getId()) {
-			return null;
-		}
-
-		if ($call->schema !== null && (string) $stored->getSchema() !== (string) $call->schema->getId()) {
-			return null;
-		}
-
-		if (empty($stored->getDeleted()) === false) {
+		if ($stored === null || $call->uuid === null || self::isLiveRowOfCall(call: $call, stored: $stored) === false) {
 			return null;
 		}
 
 		return clone $stored;
 	}//end knownStoredObject()
+
+	/**
+	 * Whether a row is the live row of the save call's uuid.
+	 *
+	 * @param ObjectSaveCall $call   The save call: the uuid, register and schema.
+	 * @param ObjectEntity   $stored The row the caller found.
+	 *
+	 * @return bool True when the uuid matches, the row is not deleted and it lies in the call's register and schema.
+	 *
+	 * @spec exclude Performance only: the same row the lookup would return, without a second query.
+	 */
+	private static function isLiveRowOfCall(ObjectSaveCall $call, ObjectEntity $stored): bool {
+		if (strcasecmp((string) $stored->getUuid(), (string) $call->uuid) !== 0 || empty($stored->getDeleted()) === false) {
+			return false;
+		}
+
+		return self::rowInCallScope(call: $call, stored: $stored);
+	}//end isLiveRowOfCall()
+
+	/**
+	 * Whether a row lies in the register and schema of the save call, where those are set.
+	 *
+	 * @param ObjectSaveCall $call   The save call: the register and schema.
+	 * @param ObjectEntity   $stored The row the caller found.
+	 *
+	 * @return bool True when neither the call's register nor its schema rules the row out.
+	 *
+	 * @spec exclude Performance only: the same row the lookup would return, without a second query.
+	 */
+	private static function rowInCallScope(ObjectSaveCall $call, ObjectEntity $stored): bool {
+		if ($call->register !== null && (string) $stored->getRegister() !== (string) $call->register->getId()) {
+			return false;
+		}
+
+		return ($call->schema === null || (string) $stored->getSchema() === (string) $call->schema->getId());
+	}//end rowInCallScope()
 
 	/**
 	 * Refuse a write to an object another user or run holds the lock on.
@@ -3858,7 +3932,7 @@ class SaveObject implements SaveObjectInterface {
 	 *
 	 * @return string `unchanged` or `updated`.
 	 *
-	 * @spec openspec/changes/archive/2026-11-30-widget-record-import/tasks.md
+	 * @spec openspec/specs/widget-record-import/spec.md
 	 */
 	private static function previewUpdateOutcome(?array $prepared, ?array $stored): string {
 		if ($prepared === $stored) {
@@ -4273,8 +4347,6 @@ class SaveObject implements SaveObjectInterface {
 	 *
 	 * @return void
 	 *
-	 * @SuppressWarnings(PHPMD.StaticAccess) RouteUrlTemplate is a stateless helper over its arguments; there is nothing to inject.
-	 *
 	 * @spec openspec/specs/upgrade-performance/spec.md#requirement-a-save-builds-the-objects-uri-without-loading-the-route-table
 	 */
 	private function stampNewIdentity(ObjectEntity $objectEntity): void {
@@ -4283,24 +4355,35 @@ class SaveObject implements SaveObjectInterface {
 			$objectEntity->setUuid(Uuid::v4()->toRfc4122());
 		}
 
-		// A new uuid misses the router's URL cache, which would load the whole
-		// route table for it on every create: build it from a cached template.
-		$objectEntity->setUri(
-			$this->urlGenerator->getAbsoluteURL(
-				RouteUrlTemplate::link(
-					urls: $this->urlGenerator,
-					route: self::URL_PATH_IDENTIFIER,
-					params: [
-						'register' => $objectEntity->getRegister(),
-						'schema' => $objectEntity->getSchema(),
-						'id' => $objectEntity->getUuid(),
-					],
-					templates: $this->routeTemplates,
-					scope: ($this->routeTemplateSource?->scope() ?? '')
-				)
-			)
-		);
+		$objectEntity->setUri($this->newObjectUri(objectEntity: $objectEntity));
 	}//end stampNewIdentity()
+
+	/**
+	 * The absolute URI of a new object, built from a cached route template.
+	 *
+	 * A new uuid misses the router's URL cache, which would load the whole route table for it on
+	 * every create, so the link is built from a cached template instead.
+	 *
+	 * @param ObjectEntity $objectEntity The new object, with its uuid set.
+	 *
+	 * @return string The object's absolute URI.
+	 *
+	 * @spec openspec/specs/upgrade-performance/spec.md#requirement-a-save-builds-the-objects-uri-without-loading-the-route-table
+	 */
+	private function newObjectUri(ObjectEntity $objectEntity): string {
+		$routes = new RouteUrlTemplate(
+			urls: $this->urlGenerator,
+			templates: $this->routeTemplates,
+			scope: ($this->routeTemplateSource?->scope() ?? '')
+		);
+		$params = [
+			'register' => $objectEntity->getRegister(),
+			'schema'   => $objectEntity->getSchema(),
+			'id'       => $objectEntity->getUuid(),
+		];
+
+		return $this->urlGenerator->getAbsoluteURL($routes->link(route: self::URL_PATH_IDENTIFIER, params: $params));
+	}//end newObjectUri()
 
 	/**
 	 * Hydrate a new object's name and description from the schema, a failure raised as a mismatch.
@@ -5342,7 +5425,7 @@ class SaveObject implements SaveObjectInterface {
 	 *
 	 * @return ObjectEntity The saved object, or in a dry run the prepared one.
 	 *
-	 * @spec openspec/changes/archive/2026-11-30-widget-record-import/tasks.md
+	 * @spec openspec/specs/widget-record-import/spec.md
 	 */
 	private function saveStreamedObject(StreamRun $run, array $data, ObjectFindTarget $target): ObjectEntity {
 		$this->verdict()->previewing = $run->dryRun;

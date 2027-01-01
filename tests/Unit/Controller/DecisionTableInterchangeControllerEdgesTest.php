@@ -61,6 +61,8 @@ use UnexpectedValueException;
 #[UsesClass(\OCA\OpenRegister\Service\Dmn\UnaryTestValue::class)]
 #[UsesClass(\OCA\OpenRegister\Service\Dmn\Interchange\DmnTableWriter::class)]
 #[UsesClass(\OCA\OpenRegister\AppInfo\ClassAliasMap::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Service\Dmn\Interchange\DmnRuleDraft::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Service\Dmn\Interchange\FeelLiterals::class)]
 class DecisionTableInterchangeControllerEdgesTest extends TestCase {
 
 	/**

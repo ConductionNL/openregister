@@ -31,6 +31,7 @@ use ReflectionMethod;
 #[UsesClass(\OCA\OpenRegister\Db\ObjectEntity::class)]
 #[UsesClass(\OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindOptions::class)]
 #[UsesClass(\OCA\OpenRegister\Service\WriteCause::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Service\CauseFrame::class)]
 class ObjectsControllerLookupLoaderTest extends TestCase {
 
 	public function testTheLoaderFindsTheUuidWithTheListingsOptions(): void {

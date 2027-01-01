@@ -23,7 +23,6 @@ use PHPUnit\Framework\TestCase;
 /**
  * The dispatch log is created once, with one row per notification and idempotency key.
  *
- * @covers \OCA\OpenRegister\Migration\Version1Date20260511120000
  */
 class Version1Date20260511120000Test extends TestCase {
 	use SchemaTableMockTrait;

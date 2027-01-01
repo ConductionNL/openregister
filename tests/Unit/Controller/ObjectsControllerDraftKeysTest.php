@@ -53,8 +53,6 @@ use Psr\Log\LoggerInterface;
 #[CoversClass(\OCA\OpenRegister\Controller\ObjectsController::class)]
 #[UsesClass(\OCA\OpenRegister\Controller\Support\DraftKeysOnList::class)]
 #[UsesClass(\OCA\OpenRegister\Service\Object\DraftService::class)]
-#[UsesClass(\OCA\OpenRegister\Contract\ObjectSelection::class)]
-#[UsesClass(\OCA\OpenRegister\Contract\SearchOptions::class)]
 #[UsesClass(\OCA\OpenRegister\Controller\Support\ControllerSession::class)]
 #[UsesClass(\OCA\OpenRegister\Controller\Support\EmptyValueStripper::class)]
 #[UsesClass(\OCA\OpenRegister\Controller\Support\FormerSlugSignal::class)]
@@ -82,6 +80,7 @@ use Psr\Log\LoggerInterface;
 #[UsesClass(\OCA\OpenRegister\Db\MagicMapper\StatisticsScope::class)]
 #[UsesClass(\OCA\OpenRegister\Kernel\Contracts\ListQuery::class)]
 #[UsesClass(\OCA\OpenRegister\AppInfo\ClassAliasMap::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Controller\Support\DraftKeysRequest::class)]
 final class ObjectsControllerDraftKeysTest extends TestCase {
 
 	private MockObject&DraftVersionMapper $mapper;

@@ -2732,6 +2732,7 @@
         "Tools respect the agent's views, permissions, and organization boundaries.": "Инструментите спазват изгледите, разрешенията и границите на организацията на агента.",
         "Top Deleters": "Най-активни изтриващи",
         "Total": "Общо",
+        "(no value)": "(няма стойност)",
         "Total Audit Trails": "Общо одитни следи",
         "Total Chunks Available:": "Общо налични фрагменти:",
         "Total Deleted Items": "Общо изтрити елементи",

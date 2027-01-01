@@ -210,7 +210,7 @@ final class SaveObjectObjectSourceAuditGoldenTest extends TestCase {
 		$reflection->getProperty('logger')->setValue($service, new NullLogger());
 		$reflection->getProperty('records')->setValue($service, new SaveObjectRecords(
 			auditTrailMapper: $audit,
-			settingsService: $this->createMock(type: \OCA\OpenRegister\Service\SettingsServiceInterface::class),
+			settingsService: $this->createMock(type: \OCA\OpenRegister\Kernel\Contracts\Core\SettingsServiceInterface::class),
 			tmloService: $this->createMock(type: \OCA\OpenRegister\Kernel\Contracts\Core\ObjectArchivalMetadataInterface::class)
 		));
 

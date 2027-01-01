@@ -91,6 +91,7 @@ use Psr\Log\NullLogger;
 #[UsesClass(\OCA\OpenRegister\AppInfo\ClassAliasMap::class)]
 #[UsesClass(\OCA\OpenRegister\Service\Rbac\DenyEntryMatcher::class)]
 #[UsesClass(\OCA\OpenRegister\Service\Rbac\SecondFactorProviders::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Db\Schema\SchemaHydrateInput::class)]
 class MagicRbacSecondFactorTest extends TestCase {
 	use RecordingQueryBuilderTrait;
 

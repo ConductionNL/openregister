@@ -22,6 +22,7 @@ namespace OCA\OpenRegister\Tests\Unit\Service\Configuration;
 use OCA\OpenRegister\Db\Schema;
 use OCA\OpenRegister\Kernel\Contracts\Core\SchemaChangeClassifierInterface;
 use OCA\OpenRegister\Kernel\Contracts\Core\SchemaChangelogInterface;
+use OCA\OpenRegister\Kernel\Contracts\Core\SchemaVersioningInterface;
 use OCA\OpenRegister\Service\Configuration\ImportedSchemaChangeLog;
 use OCA\OpenRegister\Service\Schema\SchemaChangeRecord;
 use OCA\OpenRegister\Service\Schema\SchemaChangeSet;
@@ -48,7 +49,7 @@ final class ImportedSchemaChangeLogPortsTest extends TestCase
 	}//end testTheVersioningServiceImplementsBothPorts()
 
 	/**
-	 * The constructor is typed against the ports, not against SchemaVersioningService.
+	 * The constructor is typed against the one versioning interface that extends both ports, not against SchemaVersioningService.
 	 *
 	 * @return void
 	 */
@@ -56,8 +57,9 @@ final class ImportedSchemaChangeLogPortsTest extends TestCase
 		$param = (new \ReflectionMethod(objectOrMethod: ImportedSchemaChangeLog::class, method: '__construct'))->getParameters()[0];
 		$type  = (string)$param->getType();
 
-		self::assertStringContainsString(needle: SchemaChangeClassifierInterface::class, haystack: $type);
-		self::assertStringContainsString(needle: SchemaChangelogInterface::class, haystack: $type);
+		self::assertStringContainsString(needle: SchemaVersioningInterface::class, haystack: $type);
+		self::assertContains(needle: SchemaChangeClassifierInterface::class, haystack: class_implements(object_or_class: SchemaVersioningInterface::class));
+		self::assertContains(needle: SchemaChangelogInterface::class, haystack: class_implements(object_or_class: SchemaVersioningInterface::class));
 		self::assertStringNotContainsString(needle: SchemaVersioningService::class, haystack: $type);
 	}//end testTheChangeLogIsTypedAgainstThePorts()
 
@@ -67,7 +69,7 @@ final class ImportedSchemaChangeLogPortsTest extends TestCase
 	 * @return void
 	 */
 	public function testRecordGoesThroughTheChangelogPort(): void {
-		$versioning = $this->createMockForIntersectionOfInterfaces(interfaces: [SchemaChangeClassifierInterface::class, SchemaChangelogInterface::class]);
+		$versioning = $this->createMock(type: SchemaVersioningInterface::class);
 		$changeSet  = new SchemaChangeSet(
 			changes: [['property' => 'beschrijving', 'kind' => 'added']],
 			classification: SchemaChangeSet::CLASS_COMPATIBLE,

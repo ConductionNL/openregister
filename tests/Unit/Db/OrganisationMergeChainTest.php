@@ -16,13 +16,12 @@ use OCA\OpenRegister\Db\OrganisationMergeChain;
 use OCP\AppFramework\Db\DoesNotExistException;
 use OCP\AppFramework\Db\MultipleObjectsReturnedException;
 use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 
-/**
- * @uses   \OCA\OpenRegister\Db\Organisation
- */
+#[UsesClass(\OCA\OpenRegister\Db\Organisation::class)]
 #[CoversClass(\OCA\OpenRegister\Db\OrganisationMergeChain::class)]
 final class OrganisationMergeChainTest extends TestCase {
 

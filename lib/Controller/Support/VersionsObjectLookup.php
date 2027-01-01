@@ -34,7 +34,7 @@ use Throwable;
 /**
  * How VersionsController finds the caller and the object a route names, wired by DI autowiring.
  *
- * @spec openspec/changes/archive/2026-11-30-records-draft-versions
+ * @spec openspec/specs/content-versioning/spec.md
  */
 final class VersionsObjectLookup {
 	/**
@@ -58,7 +58,7 @@ final class VersionsObjectLookup {
 	 *
 	 * @return string|null
 	 *
-	 * @spec openspec/changes/archive/2026-11-30-records-draft-versions
+	 * @spec openspec/specs/content-versioning/spec.md
 	 */
 	public function callerUid(): ?string {
 		return $this->userSession->getUser()?->getUID();
@@ -72,7 +72,7 @@ final class VersionsObjectLookup {
 	 *
 	 * @return VersionsTarget|null
 	 *
-	 * @spec openspec/changes/archive/2026-11-30-records-draft-versions
+	 * @spec openspec/specs/content-versioning/spec.md
 	 */
 	public function target(array $route, string $caller): ?VersionsTarget {
 		$found = $this->readable(route: $route);

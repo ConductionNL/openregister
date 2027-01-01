@@ -51,6 +51,7 @@ use ReflectionMethod;
 #[UsesClass(\OCA\OpenRegister\Service\Relation\RelationValueReader::class)]
 #[UsesClass(\OCA\OpenRegister\Db\HydrationKey::class)]
 #[UsesClass(\OCA\OpenRegister\Service\Relation\RelationPropertyShape::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\AppInfo\ClassAliasMap::class)]
 class RelationGraphEdgesGoldenTest extends TestCase {
 
 	private const FIXTURE = __DIR__ . '/fixtures/relation-graph-edges-golden.json';

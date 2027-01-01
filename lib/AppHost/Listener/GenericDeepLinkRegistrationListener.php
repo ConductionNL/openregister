@@ -54,7 +54,7 @@ use Throwable;
  *
  * @implements IEventListener<Event>
  *
- * @spec openspec/changes/apphost-boilerplate-controllers/tasks.md#task-2.5
+ * @spec openspec/specs/apphost-boilerplate/spec.md
  */
 class GenericDeepLinkRegistrationListener implements IEventListener {
 	/**
@@ -72,7 +72,7 @@ class GenericDeepLinkRegistrationListener implements IEventListener {
 	 * @param LoggerInterface   $logger       PSR logger.
 	 * @param ICacheFactory|null $cacheFactory Local cache for the manifest's deep-link list; null uses the server's.
 	 *
-	 * @spec openspec/changes/apphost-boilerplate-controllers/tasks.md#task-2.5
+	 * @spec openspec/specs/apphost-boilerplate/spec.md
 	 */
 	public function __construct(
 		protected readonly string $appId,
@@ -89,7 +89,7 @@ class GenericDeepLinkRegistrationListener implements IEventListener {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/apphost-boilerplate-controllers/tasks.md#task-2.5
+	 * @spec openspec/specs/apphost-boilerplate/spec.md
 	 * @spec openspec/specs/deep-link-registry/spec.md#requirement-a-file-hit-opens-in-the-app-that-registered-a-file-route
 	 */
 	#[\Override]

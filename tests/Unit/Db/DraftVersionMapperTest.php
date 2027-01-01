@@ -16,7 +16,7 @@
  *
  * @link https://conduction.nl
  *
- * @spec openspec/changes/archive/2026-11-30-records-draft-versions/design.md
+ * @spec openspec/specs/content-versioning/spec.md
  */
 
 declare(strict_types=1);
@@ -35,7 +35,6 @@ use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 
 #[CoversClass(\OCA\OpenRegister\Db\DraftVersionMapper::class)]
-#[CoversClass(\OCA\OpenRegister\Migration\Version1Date20261113140200::class)]
 #[UsesClass(\OCA\OpenRegister\Db\DraftVersion::class)]
 #[UsesClass(\OCA\OpenRegister\AppInfo\ClassAliasMap::class)]
 final class DraftVersionMapperTest extends TestCase {

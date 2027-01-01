@@ -47,7 +47,6 @@ use Psr\Log\LoggerInterface;
 #[UsesClass(\OCA\OpenRegister\Formats\UuidFormat::class)]
 #[UsesClass(\OCA\OpenRegister\Service\Rbac\ShareGrantAttributes::class)]
 #[UsesClass(\OCA\OpenRegister\Service\Rbac\StoredFolderShares::class)]
-#[UsesClass(\OCA\OpenRegister\Contract\ObjectFindOptions::class)]
 #[UsesClass(\OCA\OpenRegister\AppInfo\ClassAliasMap::class)]
 class RemoteGrantObjectReaderTest extends TestCase {
 

@@ -2732,6 +2732,7 @@
         "Tools respect the agent's views, permissions, and organization boundaries.": "Las herramientas respetan las vistas, los permisos y los límites de la organización del agente.",
         "Top Deleters": "Principales eliminadores",
         "Total": "Total",
+        "(no value)": "(sin valor)",
         "Total Audit Trails": "Total de registros de auditoría",
         "Total Chunks Available:": "Total de fragmentos disponibles:",
         "Total Deleted Items": "Total de elementos eliminados",

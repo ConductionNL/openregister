@@ -23,7 +23,6 @@ use PHPUnit\Framework\TestCase;
  * Adds the public summary and public location to the calendar links, each only when missing,
  * and reports only when it added one.
  *
- * @covers \OCA\OpenRegister\Migration\Version1Date20261207080000
  */
 final class Version1Date20261207080000Test extends TestCase {
 	use SchemaTableMockTrait;

@@ -22,7 +22,7 @@
  *
  * @link https://OpenRegister.app
  *
- * @spec openspec/specs/rapportage-bi-export/spec.md#requirement-the-system-must-support-custom-calculated-metrics
+ * @spec openspec/specs/rapportage-bi-export/spec.md#requirement-reports-must-offer-percentiles-and-histograms-over-per-object-values
  */
 
 declare(strict_types=1);
@@ -34,7 +34,7 @@ use InvalidArgumentException;
 /**
  * Functions over a list of values, without state.
  *
- * @spec openspec/specs/rapportage-bi-export/spec.md#requirement-the-system-must-support-custom-calculated-metrics
+ * @spec openspec/specs/rapportage-bi-export/spec.md#requirement-reports-must-offer-percentiles-and-histograms-over-per-object-values
  */
 final class ReportDistribution {
 	/**
@@ -45,7 +45,7 @@ final class ReportDistribution {
 	 *
 	 * @return float|null
 	 *
-	 * @spec openspec/specs/rapportage-bi-export/spec.md#requirement-the-system-must-support-custom-calculated-metrics
+	 * @spec openspec/specs/rapportage-bi-export/spec.md#requirement-reports-must-offer-percentiles-and-histograms-over-per-object-values
 	 */
 	public function percentile(array $values, float $rank): ?float {
 		if ($values === []) {
@@ -67,7 +67,7 @@ final class ReportDistribution {
 	 *
 	 * @return int|null
 	 *
-	 * @spec openspec/specs/rapportage-bi-export/spec.md#requirement-the-system-must-support-custom-calculated-metrics
+	 * @spec openspec/specs/rapportage-bi-export/spec.md#requirement-reports-must-offer-percentiles-and-histograms-over-per-object-values
 	 */
 	public function rankOf(string $name): ?int {
 		$upper = strtoupper($name);
@@ -153,7 +153,7 @@ final class ReportDistribution {
 	 *
 	 * @throws InvalidArgumentException When they are not ascending numbers.
 	 *
-	 * @spec openspec/specs/rapportage-bi-export/spec.md#requirement-the-system-must-support-custom-calculated-metrics
+	 * @spec openspec/specs/rapportage-bi-export/spec.md#requirement-reports-must-offer-percentiles-and-histograms-over-per-object-values
 	 */
 	public function bounds(mixed $bounds): array {
 		if (is_array($bounds) === false || $bounds === []) {

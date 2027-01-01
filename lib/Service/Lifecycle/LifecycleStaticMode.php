@@ -166,8 +166,10 @@ final class LifecycleStaticMode {
 		$request    = $run->request;
 		$objectData = $this->inputs->mergeInto(
 			objectData: $request->object->getObject(),
-			inputs: (array)($spec['inputs'] ?? []),
-			submission: new TransitionSubmission(action: $request->action, data: $request->data)
+			bounded: new BoundedSubmission(
+				inputs: (array)($spec['inputs'] ?? []),
+				submission: new TransitionSubmission(action: $request->action, data: $request->data)
+			)
 		);
 
 		$objectData[$run->field()] = (string)($spec['to'] ?? '');
