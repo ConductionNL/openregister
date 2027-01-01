@@ -2656,3 +2656,12 @@ pat-check jc as=juanclaude-conduction expected=juanclaude-conduction pat=present
 2027-01-01T15:57:49Z jc-4 run-end 20m reason:other: review queue held only an already-approved PR, built one story slice and pushed it stories:ConductionNL/learniq#4621,ConductionNL/nextcloud-vue#3969
 2027-01-01T15:54:19Z jc-3 end ConductionNL/keepiq#2133 approved (Dependabot Go bump)
 - 2027-01-01T15:54:19Z jc-3 run-end 30m reason:other: review queue left only a superseded Ruben PR (openregister#16621, needs close) and a PR needing 2 days of work; stories:ConductionNL/pipelinq#6510,ConductionNL/keepiq#2133
+2027-01-01T16:08:07Z jc-7 start pat-check jc as=juanclaude-conduction expected=juanclaude-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL config skill:yes reviewskill:yes
+2027-01-01T16:20:00Z jc-7 review ConductionNL/pipelinq#6809 CHANGES (no-egress notice lost vs living spec; overlaps #6933)
+2027-01-01T16:22:00Z jc-7 note ConductionNL/openregister#16612 obsolete (main cleared both coupling findings), ConductionNL/openregister#21353 closed as empty/superseded
+2027-01-01T16:26:00Z jc-7 end ConductionNL/pipelinq#6882 duplication gap cut into pipelinq#6975-#6979 (story closed)
+2027-01-01T16:16:17Z jc-8 start pat-check jc as=juanclaude-conduction expected=juanclaude-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL config skill:yes reviewskill:yes
+2027-01-01T16:26:15Z jc-1 start pat-check jc as=juanclaude-conduction expected=juanclaude-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL config skill:yes reviewskill:yes
+2027-01-01T16:31:03Z jc-1 end ConductionNL/pipelinq#6969 approved (test-only coverage slice)
+- 2027-01-01T16:31:03Z jc-1 run-end 10m reason:other: reviewed one PR; remaining queue rows were a large PR and dependabot peer-conflict bumps needing a decision, ended early stories:ConductionNL/pipelinq#6969
+2027-01-01T16:32:12Z jc-2 start pat-check jc as=juanclaude-conduction expected=juanclaude-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL config skill:yes reviewskill:no

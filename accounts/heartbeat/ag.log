@@ -1843,3 +1843,11 @@ pat-check ag as=algorithm-conduction expected=algorithm-conduction pat=present s
 2027-01-01T15:41:24Z ag-3 end ConductionNL/pipelinq#6584 no code written: slice TicketClientReplyWork is already covered via TicketClientReplyListenerTest (released); siblings hold PR #6961
 - 2027-01-01T15:41:24Z ag-3 run-end 16m reason:other: no uncovered class found by name in pipelinq; coverage gaps need a measured report, not built this run stories:ConductionNL/pipelinq#6584
 2027-01-01T15:44:31Z ag-4 start pat-check ag as=algorithm-conduction verdict=NO-GRAPHQL config skill:yes reviewskill:yes
+2027-01-01T16:13:23Z ag-4 end ConductionNL/openregister#23612 PR #23614 opened; 4 reviews posted (stackiq#3245, larpinq#1784, decidiq#3735, opencatalogi#3844), 2 fixed-and-handed-back dependabot PRs (pipelinq#6546, portaliq#6007); opencatalogi#4214 OpenSpec change pushed, build continues
+- 2027-01-01T16:13:23Z ag-4 run-end 29m reason:other: used about 29 minutes, ending with the time left for the next story too short to claim; stories:ConductionNL/openregister#23612,ConductionNL/opencatalogi#4214
+2027-01-01T16:06:37Z ag-7 start pat-check ag as=algorithm-conduction expected=algorithm-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL config skill:yes reviewskill:yes
+2027-01-01T16:12:57Z ag-8 start pat-check ag as=algorithm-conduction expected=algorithm-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL config skill:yes reviewskill:yes
+2027-01-01T16:23:30Z ag-1 start pat-check ag as=algorithm-conduction expected=algorithm-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL config skill:yes reviewskill:yes
+- 2027-01-01T16:28:58Z ag-1 end ConductionNL/thematiq#4653 analysis only, progress comment posted, claim kept; openregister#16919 handed back waits for ag-6 to accept
+- 2027-01-01T16:28:58Z ag-1 run-end 45m reason:other: story needed a computed-style stack this sandbox lacks; progress comment posted stories:ConductionNL/thematiq#4653
+2027-01-01T16:30:39Z ag-2 start pat-check ag as=algorithm-conduction expected=algorithm-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL config skill:yes reviewskill:yes
