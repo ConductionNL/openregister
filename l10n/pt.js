@@ -1031,7 +1031,7 @@ OC.L10N.register(
     "Could not start the connection. Check the provider and try again." : "Não foi possível iniciar a ligação. Verifique o fornecedor e tente novamente.",
     "Council Role" : "Função na assembleia",
     "Count" : "Contagem",
-    "count, count_distinct, sum, avg, min, max or sumexpr; count when empty. count_distinct counts the distinct values of the field; sumexpr adds up the section's expression over its objects." : "count, count_distinct, sum, avg, min ou max; count quando vazio. count_distinct conta os valores distintos do campo.",
+    "count, count_distinct, sum, avg, min, max or sumexpr; count when empty. count_distinct counts the distinct values of the field; sumexpr adds up the section's expression over its objects." : "count, count_distinct, sum, avg, min, max ou sumexpr; count quando vazio. count_distinct conta os valores distintos do campo; sumexpr soma a expressão da secção sobre os seus objetos.",
     "count, sum, avg, min or max; count when empty." : "count, sum, avg, min ou max; count quando vazio.",
     "Counted from Easter" : "Contado a partir da Páscoa",
     "Counting objects..." : "A contar objetos...",
