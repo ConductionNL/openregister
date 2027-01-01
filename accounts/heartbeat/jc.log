@@ -2560,3 +2560,4 @@ pat-check jc as=juanclaude-conduction expected=juanclaude-conduction pat=present
 2027-01-01T11:03:58Z jc-5 end ConductionNL/openregister#17230 merged main to clear ratchet red
 - 2027-01-01T11:03:58Z jc-5 run-end 20m reason:other: cleared ratchet red on #17230; other own PR #17246 touched by jc-2 minutes ago, left alone stories:ConductionNL/openregister#17230
 2027-01-01T11:00:33Z jc-6 start pat-check jc as=juanclaude-conduction verdict=NO-GRAPHQL config skill:yes reviewskill:no
+2027-01-01T11:07:51Z jc-7 start pat-check jc as=juanclaude-conduction expected=juanclaude-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL config skill:yes reviewskill:yes
