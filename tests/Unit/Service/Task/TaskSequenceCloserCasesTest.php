@@ -35,6 +35,7 @@ use OCA\OpenRegister\Service\Task\TaskTrigger;
 use OCP\EventDispatcher\Event;
 use OCP\EventDispatcher\IEventDispatcher;
 use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 use RuntimeException;
@@ -43,6 +44,9 @@ use RuntimeException;
  * The status and outcome each close writes, the siblings it ends as moot, and the event it dispatches.
  */
 #[CoversClass(\OCA\OpenRegister\Service\Task\TaskSequenceCloser::class)]
+#[UsesClass(\OCA\OpenRegister\Db\Task::class)]
+#[UsesClass(\OCA\OpenRegister\Db\TaskSequence::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Task\TaskSequenceServices::class)]
 final class TaskSequenceCloserCasesTest extends TestCase {
 
 	/**

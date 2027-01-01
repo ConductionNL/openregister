@@ -28,6 +28,7 @@ use OCA\OpenRegister\Db\Task;
 use OCA\OpenRegister\Exception\TaskValidationException;
 use OCA\OpenRegister\Service\Task\TaskEdit;
 use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 
@@ -35,6 +36,7 @@ use PHPUnit\Framework\TestCase;
  * An edit merges metadata keys into a task, removes keys set to null and refuses anything that is not a map.
  */
 #[CoversClass(TaskEdit::class)]
+#[UsesClass(\OCA\OpenRegister\Db\Task::class)]
 class TaskEditMetadataTest extends TestCase {
 
 	/**
