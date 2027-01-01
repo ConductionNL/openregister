@@ -1603,3 +1603,6 @@ pat-check jc as=juanclaude-conduction expected=juanclaude-conduction pat=present
 2027-01-01T05:08:13Z jc-6 end ConductionNL/learniq#4158 slice HourPlanActivities PR #4606 opened, auto-merge set
 2027-01-01T05:12:20Z jc-6 end ConductionNL/integriq#6245,#6246 review APPROVE
 - 2027-01-01T05:16:10Z jc-6 run-end 25m reason:other: review queue held by other workers, then built learniq#4158 slice (PR #4606) and integriq coverage slices (#6249, #6250); remaining #4158 pages need library support stories:ConductionNL/learniq#4158,ConductionNL/integriq#5159
+- 2027-01-01T06:00:52Z jc-6 start pat-check jc as=juanclaude-conduction expected=juanclaude-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL config skill:yes reviewskill:yes
+- 2027-01-01T06:04:22Z jc-6 end ConductionNL/shillinq#5452 APPROVE posted; larpinq#1763 review post refused by auto mode, unclaimed
+- 2027-01-01T06:04:22Z jc-6 run-end 12m reason:other: auto mode refused a review post (larpinq#1763, unclaimed) stories:none
