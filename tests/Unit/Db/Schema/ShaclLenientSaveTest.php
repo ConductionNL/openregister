@@ -37,6 +37,7 @@ use PHPUnit\Framework\TestCase;
  * @spec openspec/changes/shacl-validation/specs/shacl-validation/spec.md
  */
 #[CoversClass(\OCA\OpenRegister\Db\Schema\ConfigurationCheck::class)]
+#[UsesClass(\OCA\OpenRegister\Db\Schema::class)]
 #[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\AppInfo\ClassAliasMap::class)]
 #[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Db\Schema\AuthorizationCheckState::class)]
 #[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Db\Schema\ConfigurationEntryRules::class)]

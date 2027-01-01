@@ -128,6 +128,24 @@ class RecordCategoryWrite {
 	}//end storeAccepted()
 
 	/**
+	 * Whether the record's schema declares a property through which the record sets its own category.
+	 *
+	 * @param string $id The record uuid.
+	 *
+	 * @return boolean True when the record exists and its schema names an override property.
+	 *
+	 * @spec openspec/changes/archival-classification-one-action/specs/archival-destruction-workflow/spec.md
+	 */
+	public function allowsOverride(string $id): bool {
+		$record = $this->objects->records->find(id: $id);
+		if ($record === null) {
+			return false;
+		}
+
+		return $this->categoryProperty(schema: $record[1], override: new ClassificationOverride()) !== null;
+	}//end allowsOverride()
+
+	/**
 	 * The data property that holds a record's own category, or null when the schema allows none.
 	 *
 	 * @param Schema                 $schema   The record's schema.

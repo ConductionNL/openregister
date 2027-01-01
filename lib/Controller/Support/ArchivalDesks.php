@@ -90,6 +90,10 @@ final class ArchivalDesks {
 		$this->reviewDesk = new ArchivalReviewDesk(access: $this->access, services: $services);
 		$this->assignments = new ArchivalReviewAssignments(access: $this->access, services: $services);
 		$this->queue = new ArchivalReviewQueue(access: $this->access, services: $services);
-		$this->nominationDesk = new ArchivalNominationDesk(access: $this->access, services: $services);
+		$this->nominationDesk = new ArchivalNominationDesk(
+			access: $this->access,
+			nominations: $services->nomination->nominations,
+			mappers: $services->mappers
+		);
 	}//end __construct()
 }//end class

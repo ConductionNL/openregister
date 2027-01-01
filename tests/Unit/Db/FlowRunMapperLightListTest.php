@@ -29,6 +29,7 @@ namespace OCA\OpenRegister\Tests\Unit\Db;
 
 use OCA\OpenRegister\Db\FlowRun;
 use OCA\OpenRegister\Db\FlowRunFilter;
+use OCA\OpenRegister\Db\FlowRunFlows;
 use OCA\OpenRegister\Db\FlowRunListing;
 use OCA\OpenRegister\Db\FlowRunMapper;
 use OCA\OpenRegister\Db\FlowRunMapperInterface;
@@ -72,7 +73,7 @@ final class FlowRunMapperLightListTest extends TestCase {
 		$mapper = $this->mapper([[['id' => 1, 'uuid' => 'r1', 'flow_id' => 'f1', 'status' => 'completed']]]);
 
 		$runs = $mapper->findAllRuns(
-			new FlowRunListing(filter: new FlowRunFilter(flowIds: ['f1', 'f2']), columns: FlowRunMapperInterface::LIGHT_COLUMNS),
+			new FlowRunListing(filter: new FlowRunFilter(flows: new FlowRunFlows(flowIds: ['f1', 'f2'])), columns: FlowRunMapperInterface::LIGHT_COLUMNS),
 			new FlowRunViewer(requesterUid: null, ownedFlowIds: [])
 		);
 
