@@ -51,7 +51,6 @@ use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\NullLogger;
-use PHPUnit\Framework\Attributes\UsesClass;
 
 /**
  * The annotate verb of the task service, over the real authorization rules.
