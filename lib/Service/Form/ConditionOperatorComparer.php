@@ -26,6 +26,8 @@ declare(strict_types=1);
 
 namespace OCA\OpenRegister\Service\Form;
 
+use OCA\OpenRegister\Service\Schemas\OrderingOperator;
+
 /**
  * Applies the operators of `$defs.visibleWhen.op` to two values.
  *
@@ -115,15 +117,7 @@ class ConditionOperatorComparer {
 			return false;
 		}
 
-		$left  = (float)$actual;
-		$right = (float)$expected;
-
-		return match ((string)$condition['op']) {
-			'gt' => $left > $right,
-			'gte' => $left >= $right,
-			'lt' => $left < $right,
-			default => $left <= $right,
-		};
+		return OrderingOperator::holds(operator: (string)$condition['op'], pair: [(float)$actual, (float)$expected]);
 	}//end ordered()
 
 	/**
