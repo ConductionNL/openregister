@@ -8,10 +8,15 @@ A report template MAY set `dataSource.type` to `apiConformance`. Its rows MUST b
 - WHEN the template `nl-gov-conformance-report` renders through the engine for the same period and filters
 - THEN every figure equals the old output, and the spec names each deliberate difference
 
-#### Scenario: The screen and the route read the engine
+#### Scenario: The screen, exports and schedules read the engine
 - GIVEN the NL GOV conformance report in OpenRegister
-- WHEN a user opens it or a caller asks for its figures or an export
-- THEN the figures come from the engine's json render or its csv, xlsx, ods, html and pdf writers, and exports and schedules use the engine's
+- WHEN a user opens it in the dialog, or asks for an export or a schedule
+- THEN the figures come from the engine's json render or its csv, xlsx, ods, html and pdf writers, and the user's read rights limit what is counted
+
+#### Scenario: The public conformance routes keep their shape and access
+- GIVEN `GET /api/registers/oas/conformance` and `GET /api/registers/{id}/oas/conformance`, the documented public, anonymous API
+- WHEN an anonymous caller asks either route
+- THEN it answers with the same shape as before (`ruleset`, `generatedAt`, `probedAt`, `rules` and `counts`) and the same public access, built from `ApiConformanceRows`
 
 #### Scenario: A filter the rules cannot answer is refused
 - GIVEN a template with data source `apiConformance` and a filter on `ipAddress`
@@ -26,9 +31,9 @@ A report template MAY set `dataSource.type` to `apiConformance`. Its rows MUST b
 #### Scenario: The app's own report code is gone
 - GIVEN OpenRegister main after this change
 - WHEN the tree is searched for `NlGovConformanceReport`
-- THEN the class does not exist and the conformance routes answer from the engine render
+- THEN the class does not exist and the two public GET routes answer from `ApiConformanceRows`
 
 ## MODIFIED Requirements
 
-### Requirement: The conformance routes answer from the engine
-`GET /api/registers/oas/conformance` and `GET /api/registers/{id}/oas/conformance` MUST answer with the engine's json render of `nl-gov-conformance-report` for the given register or for all of them. `POST /api/registers/{id}/oas/conformance/probe` MUST keep running the probe and then answer with the same render.
+### Requirement: The public conformance routes keep their shape and access
+`GET /api/registers/oas/conformance` and `GET /api/registers/{id}/oas/conformance` MUST keep answering with the report shape they had (`rules` and `counts`, with `ruleset`, `generatedAt` and `probedAt`) and MUST stay public and anonymous, because integrators, the Newman collection and the `oas-validation` spec rely on them (decided by Ruben on 1 Jan 2027, option A). Their rows MUST come from `ApiConformanceRows`, the same judgement the engine's `apiConformance` source reads. `POST /api/registers/{id}/oas/conformance/probe` MUST keep running the probe and answering with that same shape.

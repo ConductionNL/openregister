@@ -47,6 +47,8 @@ class NlGovConformanceRows implements ApiConformanceRowsInterface {
 	 *
 	 * @return list<array<string, mixed>>
 	 *
+	 * @SuppressWarnings(PHPMD.StaticAccess) ApiConformanceRows::fromReport is a pure mapping of a report to rows.
+	 *
 	 * @spec openspec/changes/nl-gov-conformance-report-template/specs/rapportage-bi-export/spec.md
 	 */
 	public function rows(?string $register): array {

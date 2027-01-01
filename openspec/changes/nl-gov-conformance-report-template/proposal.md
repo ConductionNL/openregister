@@ -6,7 +6,7 @@ The NL GOV conformance report (how well a register's API document follows the Du
 ## What changes
 - A report template can name `dataSource.type: "apiConformance"`. Its rows are the rules of the NL GOV rule catalogue, one row per rule, with `id`, `title`, `level`, `result` (`pass`, `fail`, `deviation`, `manual`, `not-probed`), `findingCount` and `registerId`. `register` narrows it to one register; without it the combined document of every register is judged, as the all-registers route does today.
 - The template `nl-gov-conformance-report` ships in OpenRegister's own register configuration (`lib/Settings/report_templates_register.json`), owned by OpenRegister. It has a `grouped` section per `result` (the counts the dialog shows), an `entries` section listing the rules with their result and findings, and a `metric` for the share of rules that pass.
-- The conformance dialog and `GET /api/registers/oas/conformance` and `GET /api/registers/{id}/oas/conformance` read the engine's json render of that template. Exports (csv, xlsx, ods, html, pdf) and schedules use the engine's writers.
+- The conformance dialog reads the engine's json render of that template. `GET /api/registers/oas/conformance` and `GET /api/registers/{id}/oas/conformance` are a documented public, anonymous API: they keep their shape and access and are built from `ApiConformanceRows` (decision of 1 Jan 2027, option A). Exports (csv, xlsx, ods, html, pdf) and schedules use the engine's writers.
 - `NlGovConformanceReport` is deleted. Its result rules (which findings make a rule `fail`, `deviation`, `pass` or `manual`, and how a probe lifts `not-probed`) move, unchanged, into `ApiConformanceRows`, the row source.
 
 ## What does not change
