@@ -154,9 +154,9 @@ TTL;
 
 		try {
 			(new ShapeSlicer())->slice(shapes: self::graph(turtle: $turtle), classIri: 'https://example.org/Person');
-			$this->fail('A shape that only an owl:Class type makes a target was kept as a root.');
+			$this->fail(message: 'A shape that only an owl:Class type makes a target was kept as a root.');
 		} catch (ShaclConfigurationException $refusal) {
-			$this->assertSame('shapes_no_target', $refusal->getErrorCode());
+			$this->assertSame(expected: 'shapes_no_target', actual: $refusal->getErrorCode());
 		}
 	}//end testAnOwlClassAloneIsNotAnImplicitTarget()
 

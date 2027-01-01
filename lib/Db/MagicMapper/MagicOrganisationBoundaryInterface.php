@@ -59,6 +59,20 @@ interface MagicOrganisationBoundaryInterface {
 	public function organisationBoundaryHasCrossOrganisationBranch(Schema $schema): bool;
 
 	/**
+	 * The rows the caller's conditional `crossOrganisation` rules admit, as the SQL the list ORs into its
+	 * organisation boundary.
+	 *
+	 * @param Schema $schema The schema being read.
+	 *
+	 * @return string|null The branch predicate, or null when no rule renders.
+	 *
+	 * @see MagicSearchHandler::organisationBoundaryCrossOrganisationBranchSql()
+	 *
+	 * @spec openspec/specs/rbac-scopes/spec.md#requirement-multi-tenancy-integration-with-scopes
+	 */
+	public function organisationBoundaryCrossOrganisationBranchSql(Schema $schema): ?string;
+
+	/**
 	 * Whether a default list read waives the organisation boundary for this
 	 * caller because RBAC governs the rows instead.
 	 *

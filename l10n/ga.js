@@ -3705,6 +3705,7 @@ OC.L10N.register(
     "Read at {time}. Tables: {tables}, rows: {rows}, link fields: {links}" : "Léite ag {time}. Táblaí: {tables}, rónna: {rows}, réimsí naisc: {links}",
     "Read base" : "Léigh an bunachar",
     "Read entry visibility updated" : "Infheictheacht na n-iontrálacha léitheoireachta nuashonraithe",
+    "Read from the repository, not yet published on the static site" : "Léite ón stór, gan foilsiú go fóill ar an suíomh statach",
     "Read from {directory}" : "Léite ó {directory}",
     "Read only" : "Inléite amháin",
     "Read, not changed: {count}" : "Léite, gan athrú: {count}",

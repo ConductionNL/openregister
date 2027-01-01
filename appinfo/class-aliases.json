@@ -1881,6 +1881,16 @@
 			"eager": false,
 			"service": true
 		},
+		"OCA\\OpenRegister\\Service\\DemoDataServiceInterface": {
+			"class": "OCA\\OpenRegister\\Kernel\\Contracts\\Core\\DemoDataServiceInterface",
+			"eager": false,
+			"service": true
+		},
+		"OCA\\OpenRegister\\Service\\ObjectRelationCleanupServiceInterface": {
+			"class": "OCA\\OpenRegister\\Kernel\\Contracts\\Core\\ObjectRelationCleanupServiceInterface",
+			"eager": false,
+			"service": true
+		},
 		"OCA\\OpenRegister\\Service\\LanguageServiceInterface": {
 			"class": "OCA\\OpenRegister\\Kernel\\Contracts\\Core\\LanguageServiceInterface",
 			"eager": false,
@@ -1976,6 +1986,31 @@
 			"eager": false,
 			"service": true
 		},
+		"OCA\\OpenRegister\\Service\\RegisterServiceInterface": {
+			"class": "OCA\\OpenRegister\\Kernel\\Contracts\\Core\\RegisterServiceInterface",
+			"eager": false,
+			"service": true
+		},
+		"OCA\\OpenRegister\\Service\\RegisterServiceListInterface": {
+			"class": "OCA\\OpenRegister\\Kernel\\Contracts\\Core\\RegisterServiceListInterface",
+			"eager": false,
+			"service": true
+		},
+		"OCA\\OpenRegister\\Service\\RegisterServiceReaderInterface": {
+			"class": "OCA\\OpenRegister\\Kernel\\Contracts\\Core\\RegisterServiceReaderInterface",
+			"eager": false,
+			"service": true
+		},
+		"OCA\\OpenRegister\\Service\\RegisterServiceWriterInterface": {
+			"class": "OCA\\OpenRegister\\Kernel\\Contracts\\Core\\RegisterServiceWriterInterface",
+			"eager": false,
+			"service": true
+		},
+		"OCA\\OpenRegister\\Service\\SharedMasterDataServiceInterface": {
+			"class": "OCA\\OpenRegister\\Kernel\\Contracts\\Core\\SharedMasterDataServiceInterface",
+			"eager": false,
+			"service": true
+		},
 		"OCA\\OpenRegister\\Service\\Integration\\Providers\\MessageDispatcherInterface": {
 			"class": "OCA\\OpenRegister\\Kernel\\Contracts\\Notifications\\MessageDispatcherInterface",
 			"eager": false,
@@ -2003,6 +2038,21 @@
 		},
 		"OCA\\OpenRegister\\Service\\Integration\\IntegrationCatalogueInterface": {
 			"class": "OCA\\OpenRegister\\Kernel\\Contracts\\Integrations\\IntegrationCatalogueInterface",
+			"eager": false,
+			"service": true
+		},
+		"OCA\\OpenRegister\\Service\\ApiVersion\\ApiVersionInterface": {
+			"class": "OCA\\OpenRegister\\Kernel\\Contracts\\Core\\ApiVersionInterface",
+			"eager": false,
+			"service": true
+		},
+		"OCA\\OpenRegister\\Service\\ApiVersion\\ApiVersionNegotiationInterface": {
+			"class": "OCA\\OpenRegister\\Kernel\\Contracts\\Core\\ApiVersionNegotiationInterface",
+			"eager": false,
+			"service": true
+		},
+		"OCA\\OpenRegister\\Repair\\FlowTimerRegisterPathInterface": {
+			"class": "OCA\\OpenRegister\\Kernel\\Contracts\\Processes\\FlowTimerRegisterPathInterface",
 			"eager": false,
 			"service": true
 		},

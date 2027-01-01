@@ -39,6 +39,8 @@ use PHPUnit\Framework\TestCase;
 #[CoversClass(ExportFilters::class)]
 #[UsesClass(ExportRequest::class)]
 #[UsesClass(ExportPage::class)]
+#[UsesClass(\OCA\OpenRegister\Db\Register::class)]
+#[UsesClass(\OCA\OpenRegister\Db\Schema::class)]
 final class ExportFiltersTest extends TestCase {
 
 	/**

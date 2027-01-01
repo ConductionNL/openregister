@@ -38,6 +38,9 @@ use Psr\Log\LoggerInterface;
 
 #[CoversClass(\OCA\OpenRegister\Service\Credential\InjectableSecretRead::class)]
 #[UsesClass(\OCA\OpenRegister\Service\Credential\AdmittedCredential::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Credential\CredentialKind::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Credential\CredentialOutbound::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Credential\CredentialSources::class)]
 class InjectableSecretReadTest extends TestCase {
 
 	/**
