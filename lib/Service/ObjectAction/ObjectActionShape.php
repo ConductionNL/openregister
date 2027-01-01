@@ -106,27 +106,6 @@ final class ObjectActionShape {
 	}//end refusals()
 
 	/**
-	 * The refusals one declared entry earns, from the raw declaration and the schema's rules.
-	 *
-	 * The entry is the action key with its declared definition. The rules are the lifecycle a
-	 * `transition` must name ([] skips that check) and the schema's authorization block for
-	 * `elevate` (null when unknown).
-	 *
-	 * @param array{key: string, definition: array<string, mixed>}                         $entry The action key and its declared entry.
-	 * @param array{lifecycle: array<string, mixed>, authorization: array<string, mixed>|null} $rules The schema's lifecycle and authorization block.
-	 *
-	 * @return list<string> The refusals.
-	 *
-	 * @spec openspec/specs/declared-actions/spec.md#requirement-a-declared-action-may-carry-inputs-a-precondition-surfaces-and-one-body
-	 */
-	public static function declarationRefusals(array $entry, array $rules): array {
-		return self::refusals(
-			action: new ObjectActionEntry(key: $entry['key'], definition: $entry['definition']),
-			rules: new SchemaRules(lifecycle: $rules['lifecycle'], authorization: $rules['authorization'])
-		);
-	}//end declarationRefusals()
-
-	/**
 	 * Refusals about the body itself.
 	 *
 	 * @param ObjectActionEntry    $action    The declared action.
