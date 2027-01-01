@@ -67,16 +67,55 @@ final class AppRoutePageCards {
 	 * @spec openspec/changes/app-route-references/specs/app-route-references/spec.md
 	 */
 	public function card(string $path, ?IUser $user): ?array {
+		$match = $this->pageMatch(path: $path);
+		if ($match === null) {
+			return null;
+		}
+
+		if ($this->deniedTo(appId: $match->route->appId, user: $user) === true) {
+			return ['denied' => true];
+		}
+
+		return $this->grantedCard(match: $match);
+	}//end card()
+
+	/**
+	 * The match of a link when it names a page, not an object.
+	 *
+	 * @param string $path The link below the web root.
+	 *
+	 * @return AppRouteMatch|null
+	 */
+	private function pageMatch(string $path): ?AppRouteMatch {
 		$match = $this->indexes->forPath(path: $path)?->match(path: $path);
 		if ($match === null || $match->isObject() === true) {
 			return null;
 		}
 
-		$appId = $match->route->appId;
-		if ($user === null || $this->appManager->isEnabledForUser($appId, $user) === false) {
-			return ['denied' => true];
-		}
+		return $match;
+	}//end pageMatch()
 
+	/**
+	 * Whether the viewer may not open the app: an anonymous visitor, or a user the app is not enabled for.
+	 *
+	 * @param string     $appId The app.
+	 * @param IUser|null $user  The viewer, or null for an anonymous visitor.
+	 *
+	 * @return bool
+	 */
+	private function deniedTo(string $appId, ?IUser $user): bool {
+		return $user === null || $this->appManager->isEnabledForUser($appId, $user) === false;
+	}//end deniedTo()
+
+	/**
+	 * The page card for a viewer who may open the app.
+	 *
+	 * @param AppRouteMatch $match A page match.
+	 *
+	 * @return array{denied: bool, appId: string, title: string, description: string, icon: string}
+	 */
+	private function grantedCard(AppRouteMatch $match): array {
+		$appId   = $match->route->appId;
 		$appName = $this->appName(appId: $appId);
 		$title   = $appName;
 		if ($match->route->title !== null) {
@@ -90,7 +129,7 @@ final class AppRoutePageCards {
 			'description' => $appName,
 			'icon'        => $this->urlGenerator->getAbsoluteURL($this->urlGenerator->imagePath($appId, 'app.svg')),
 		];
-	}//end card()
+	}//end grantedCard()
 
 	/**
 	 * The app's name from its info.xml, or its id.
