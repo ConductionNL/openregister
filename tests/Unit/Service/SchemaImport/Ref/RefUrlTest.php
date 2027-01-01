@@ -23,6 +23,7 @@ namespace OCA\OpenRegister\Tests\Unit\Service\SchemaImport\Ref;
 use OCA\OpenRegister\Service\SchemaImport\Provider\SchemaProvider;
 use OCA\OpenRegister\Service\SchemaImport\Ref\RefUrl;
 use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 use PHPUnit\Framework\Attributes\UsesClass;

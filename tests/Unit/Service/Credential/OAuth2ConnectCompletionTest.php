@@ -36,6 +36,7 @@ use OCA\OpenRegister\Service\Credential\OAuth2ConnectSteps;
 use OCA\OpenRegister\Service\Credential\OAuth2UpstreamRevoker;
 use OCA\OpenRegister\Service\Credential\RedeemedConnection;
 use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use PHPUnit\Framework\Attributes\UsesClass;
 

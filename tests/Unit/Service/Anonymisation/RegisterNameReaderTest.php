@@ -27,6 +27,7 @@ use OCA\OpenRegister\Service\Anonymisation\RegisterNameReader;
 use OCP\Contacts\IManager as ContactsManager;
 use OCP\IAddressBook;
 use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Container\ContainerInterface;
 use RuntimeException;

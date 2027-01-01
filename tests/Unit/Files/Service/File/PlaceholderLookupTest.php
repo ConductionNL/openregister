@@ -29,6 +29,7 @@ use OCA\OpenRegister\Files\Service\File\PlaceholderIdTranslator;
 use OCA\OpenRegister\Files\Service\File\PlaceholderLookup;
 use OCA\OpenRegister\Files\Service\File\PlaceholderStoredRows;
 use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use PHPUnit\Framework\Attributes\UsesClass;
 

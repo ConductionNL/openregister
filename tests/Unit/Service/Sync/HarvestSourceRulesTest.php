@@ -26,6 +26,7 @@ namespace OCA\OpenRegister\Tests\Unit\Service\Sync;
 use OCA\OpenRegister\Db\Source;
 use OCA\OpenRegister\Service\Sync\HarvestSourceRules;
 use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use PHPUnit\Framework\Attributes\UsesClass;
 

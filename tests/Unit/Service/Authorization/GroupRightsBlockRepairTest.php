@@ -18,6 +18,7 @@ use OCA\OpenRegister\Service\Authorization\GroupRightsBlockRepair;
 use OCA\OpenRegister\Service\Authorization\GroupRightsReconciler;
 use OCA\OpenRegister\Service\Authorization\RbacGroupCollector;
 use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use PHPUnit\Framework\Attributes\UsesClass;
 

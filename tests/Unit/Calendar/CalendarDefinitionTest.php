@@ -25,6 +25,7 @@ namespace OCA\OpenRegister\Tests\Unit\Calendar;
 use OCA\OpenRegister\Calendar\CalendarDefinition;
 use OCA\OpenRegister\Db\Schema;
 use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use PHPUnit\Framework\Attributes\UsesClass;
 

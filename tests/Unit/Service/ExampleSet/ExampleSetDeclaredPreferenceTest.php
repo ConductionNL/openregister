@@ -19,6 +19,7 @@ namespace OCA\OpenRegister\Tests\Unit\Service\ExampleSet;
 use OCA\OpenRegister\Service\ExampleSet\ExampleSetDeclaredPreference;
 use OCA\OpenRegister\Service\ExampleSet\UserPreferenceKey;
 use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use PHPUnit\Framework\Attributes\UsesClass;
 

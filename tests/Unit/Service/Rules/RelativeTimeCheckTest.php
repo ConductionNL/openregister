@@ -23,6 +23,7 @@ use Error;
 use OCA\OpenRegister\Service\Rules\RelativeTimeCheck;
 use OCA\OpenRegister\Service\Rules\RelativeTimeMoment;
 use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use PHPUnit\Framework\Attributes\UsesClass;
 

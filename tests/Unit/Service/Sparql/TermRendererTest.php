@@ -29,6 +29,7 @@ use OCA\OpenRegister\Service\Sparql\SchemaRef;
 use OCA\OpenRegister\Service\Sparql\TermRenderer;
 use OCP\IURLGenerator;
 use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 use PHPUnit\Framework\Attributes\UsesClass;

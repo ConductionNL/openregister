@@ -38,6 +38,7 @@ use OCA\OpenRegister\Service\SharedSchema\SharedSchemaSplitWriter;
 use OCA\OpenRegister\Service\SharedSchema\SharedSchemaStore;
 use OCP\IDBConnection;
 use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use PHPUnit\Framework\Attributes\UsesClass;

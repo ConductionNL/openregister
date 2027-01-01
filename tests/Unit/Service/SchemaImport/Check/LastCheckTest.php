@@ -23,6 +23,7 @@ namespace OCA\OpenRegister\Tests\Unit\Service\SchemaImport\Check;
 use OCA\OpenRegister\Service\SchemaImport\Check\LastCheck;
 use OCA\OpenRegister\Service\SchemaImport\UpstreamVersion;
 use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use PHPUnit\Framework\Attributes\UsesClass;
 

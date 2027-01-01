@@ -23,6 +23,7 @@ namespace OCA\OpenRegister\Tests\Unit\Service\Delegation;
 use OCA\OpenRegister\Db\DelegationGrant;
 use OCA\OpenRegister\Service\Delegation\DelegationVerdict;
 use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 use PHPUnit\Framework\Attributes\UsesClass;

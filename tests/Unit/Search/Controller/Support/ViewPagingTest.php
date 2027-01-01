@@ -27,6 +27,7 @@ use OCA\OpenRegister\Search\Controller\Support\ViewPaging;
 use OCA\OpenRegister\Search\Db\View;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use PHPUnit\Framework\Attributes\UsesClass;
 

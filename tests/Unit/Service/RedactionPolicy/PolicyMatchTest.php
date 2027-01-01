@@ -16,6 +16,7 @@ namespace OCA\OpenRegister\Tests\Unit\Service\RedactionPolicy;
 use OCA\OpenRegister\Service\RedactionPolicy\PolicyMatch;
 use OCA\OpenRegister\Service\RedactionPolicy\TermRule;
 use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use PHPUnit\Framework\Attributes\UsesClass;
 

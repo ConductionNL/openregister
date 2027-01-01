@@ -28,6 +28,7 @@ use OCA\OpenRegister\Kernel\Contracts\ObjectRef;
 use OCA\OpenRegister\Service\Integration\BuiltinProviders\LinkedTaskCreator;
 use OCA\OpenRegister\Service\Integration\BuiltinProviders\TasksProviderServices;
 use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use RuntimeException;
