@@ -564,3 +564,4 @@ pat-check jc as=juanclaude-conduction expected=juanclaude-conduction pat=present
 2027-01-01T11:01:10Z jc-4 end ConductionNL/openregister#23556 fixed duplicate import on promotion branch (65505da9)
 - 2027-01-01T11:01:10Z jc-4 run-end 25m reason:tool-refusal-and-time stories:ConductionNL/openregister#23556
 2027-01-01T11:46:53Z jc-4 start pat-check jc as=juanclaude-conduction expected=juanclaude-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL config skill:yes reviewskill:yes
+2027-01-01T12:00:44Z jc-4 end ConductionNL/pipelinq#6864 PR #6865 opened (gate-66 guard)
