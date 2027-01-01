@@ -1,0 +1,13 @@
+{
+  "change": "report-threshold-flag",
+  "project": "openregister",
+  "repo": "ConductionNL/openregister",
+  "base_branch": "main",
+  "tracking_issue": 23814,
+  "feature_branch": "feature/23814/report-threshold-flag",
+  "created": "2027-01-01",
+  "tasks": [
+    { "id": 1, "title": "Threshold option and allow list", "status": "done" },
+    { "id": 2, "title": "Tests", "status": "done" }
+  ]
+}

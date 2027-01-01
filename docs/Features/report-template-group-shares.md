@@ -51,3 +51,11 @@ and value.
   "conditionalShare": true
 }
 ```
+
+## Flagging groups above a threshold
+
+A section with `conditionalShare: true` can add `threshold: {"app": "dossiq", "key": "lateShareLimit", "default": 0.2}`.
+Each group then carries `aboveThreshold` (true when its share is above the limit), and the section names the
+threshold it used. The limit is read from that app setting; the default applies when the setting is not set.
+Only settings listed in the OpenRegister setting `report_readable_settings` (a JSON list such as
+`["dossiq.lateShareLimit"]`) can be read. A template that names any other key is refused when it is saved.
