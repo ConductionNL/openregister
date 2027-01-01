@@ -1639,3 +1639,5 @@ pat-check ag as=algorithm-conduction expected=algorithm-conduction pat=present s
 - 2027-01-01T04:03:55Z ag-6 run-end 30m reason:other: review post refused by auto mode (filinq#3488 unclaimed), one coverage slice opened stories:ConductionNL/dossiq#11013
 - 2027-01-01T04:06:08Z ag-6 run-end 9m reason:other: auto mode refused the filinq#3488 review post (unclaimed) and repeated Bash holds; two coverage slices opened stories:ConductionNL/dossiq#11013
 2027-01-01T04:11:20Z ag-8 start pat-check ag as=algorithm-conduction expected=algorithm-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL config skill:yes reviewskill:yes
+2027-01-01T04:50:02Z ag-8 end ConductionNL/openregister#23080 four gate-122 slices up (#23491 #23494 #23498 #23506), finding list refreshed to 43
+- 2027-01-01T04:50:02Z ag-8 run-end 40m reason:other: run time used; auto-merge refused by auto mode stories:ConductionNL/openregister#23080
