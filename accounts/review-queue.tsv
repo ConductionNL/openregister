@@ -1,4 +1,4 @@
-# Unreviewed PRs whose checks are green, and (kind conflict) PRs that conflict with their base, at 2027-01-01T05:53:48Z: ref, head, author worker, created, base<-head, title, kind. Rewritten by review-queue.py refresh.
+# Unreviewed PRs whose checks are green, and (kind conflict) PRs that conflict with their base, at 2027-01-01T06:54:09Z: ref, head, author worker, created, base<-head, title, kind. Rewritten by review-queue.py refresh.
 ConductionNL/openregister#22684	1c2a901620431cad83201c71395b713fcb723e6a	-	2026-12-30	feature/test-coverage<-feature/17037/cov-object-read-options	test(object-read): ObjectReadOptions reads the render options and the caller's s	review
-ConductionNL/decidiq#3707	348f61d9fd0198be5f787d25da81da218e292c6e	-	2027-01-01	main<-feature/3703/agenda-builder-emits	fix(agenda): the live meeting refreshes after every change in the builder	review
-ConductionNL/openregister#23524	3f72619a82df41bcc8a0e45cecfa46ad092da5c4	-	2027-01-01	main<-feature/21505/untranslatable-exception-home	refactor(calculation): UntranslatableCalculationException lives in the kernel co	review
+ConductionNL/integriq#6254	dd534514b88d5c285fd7065cccc8e982e5c63fce	-	2027-01-01	feature/test-coverage<-feature/5159/cov-pem-key-file	test(auth): PemKeyFile has unit tests (slice of #5159)	review
+ConductionNL/portaliq#6102	04857ba2fcea5a306764161ed5ebddfe53d26252	-	2027-01-01	main<-feature/5223/mijn-conduction-my-tickets-label	feat(site-resident-menu): Mijn tickets in mijn-conduction's Tickets menu (PtChro	review
