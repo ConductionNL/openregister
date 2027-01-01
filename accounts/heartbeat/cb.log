@@ -2352,3 +2352,5 @@ pat-check cb as=clydebarcode-conduction expected=clydebarcode-conduction pat=pre
 2027-01-01T01:21:13Z cb-7 start pat-check cb as=clydebarcode-conduction expected=clydebarcode-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL config skill:yes reviewskill:yes
 2027-01-01T01:27:36Z cb-8 start pat-check cb as=clydebarcode-conduction expected=clydebarcode-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL config skill:yes reviewskill:yes
 2027-01-01T01:39:00Z cb-1 start pat-check cb as=clydebarcode-conduction expected=clydebarcode-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL config skill:yes reviewskill:yes
+- 2027-01-01T02:19:01Z cb-1 end ConductionNL/design-system#1663 review in progress (progress comment, claim kept); approved portaliq#6062, integriq#5631, learniq#4596, thematiq#4556, dossiq#10912, larpinq#1760, keepiq#3251, #3255, #3254
+- 2027-01-01T02:19:01Z cb-1 run-end 45m reason:other: review queue worked to the end of the run, one 2,270-line PR left as progress stories:ConductionNL/design-system#1636
