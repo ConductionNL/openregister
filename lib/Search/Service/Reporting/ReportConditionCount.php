@@ -135,19 +135,68 @@ class ReportConditionCount {
 	 * @spec openspec/specs/rapportage-bi-export/spec.md#requirement-the-system-must-support-configurable-report-templates
 	 */
 	public function groupCounts(ReportReadScope $scope, ReportCondition $condition): array {
-		$condition = $condition->forReader(reader: $this->readerId());
-		$counts    = [];
-		foreach ($this->rowsOf(scope: $scope, fields: $condition->fields()) as $row) {
-			if ($condition->matches(row: $row, today: $scope->today()) === false) {
-				continue;
+		$counts = [];
+		foreach ($this->groupTotals(scope: $scope, condition: $condition) as $key => $totals) {
+			if ($totals['matching'] > 0) {
+				$counts[$key] = $totals['matching'];
 			}
-
-			$key = self::groupKey(row: $row, groupBy: $scope->groupBy());
-			$counts[$key] = (($counts[$key] ?? 0) + 1);
 		}
 
 		return $counts;
 	}//end groupCounts()
+
+	/**
+	 * Per value of the scope's group field, the readable objects and how many of them meet the condition.
+	 *
+	 * Both numbers are over the objects the reading user may read, so a share of the one over
+	 * the other never counts what the user cannot see.
+	 *
+	 * @param ReportReadScope $scope     Where and when to read, and the field to group by.
+	 * @param ReportCondition $condition The condition.
+	 *
+	 * @return array<string, array{count: int, matching: int}> Totals by group key, in the order the groups were met.
+	 *
+	 * @spec openspec/changes/report-conditional-share/specs/rapportage-bi-export/spec.md
+	 */
+	public function groupTotals(ReportReadScope $scope, ReportCondition $condition): array {
+		$condition = $condition->forReader(reader: $this->readerId());
+		$condition = $condition->withLinked(linked: $this->linkedIds(scope: $scope, condition: $condition));
+		$totals    = [];
+		foreach ($this->rowsOf(scope: $scope, fields: $condition->fields()) as $row) {
+			$key = self::groupKey(row: $row, groupBy: $scope->groupBy());
+			$totals[$key] ??= ['count' => 0, 'matching' => 0];
+			$totals[$key]['count']++;
+			if ($condition->matches(row: $row, today: $scope->today()) === true) {
+				$totals[$key]['matching']++;
+			}
+		}
+
+		return $totals;
+	}//end groupTotals()
+
+	/**
+	 * For each `NOT EXISTS` test of the condition, the ids a readable related object points at.
+	 *
+	 * @param ReportReadScope $scope     Where and when to read.
+	 * @param ReportCondition $condition The condition, for the reader.
+	 *
+	 * @return array<int, array<string, true>>
+	 */
+	private function linkedIds(ReportReadScope $scope, ReportCondition $condition): array {
+		$relations = $condition->absentRelations();
+		if ($relations === []) {
+			return [];
+		}
+
+		[$register] = $this->reader->pair(registerRef: $scope->source->register, schemaRef: $scope->source->schema);
+		$context    = new ReportAbsentContext(rows: $this->reader, register: $register, today: $scope->today(), reader: $this->readerId());
+		$linked     = [];
+		foreach ($relations as $index => $relation) {
+			$linked[$index] = $relation->linkedIds(context: $context);
+		}
+
+		return $linked;
+	}//end linkedIds()
 
 	/**
 	 * The number of objects per group and per label of a classifier.
