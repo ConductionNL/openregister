@@ -7439,7 +7439,7 @@ BackgroundJob/Support/DeferredObjectEventServices.php,,BackgroundJob,,,,,Core
 BackgroundJob/Support/WebhookRetryServices.php,,BackgroundJob,,,,,Integrations
 BackgroundJob/Support/WebhookDeliveryServices.php,,BackgroundJob,,,,,Integrations
 BackgroundJob/Support/ConfigurationSyncSources.php,,BackgroundJob,,,,,Configuration
-BackgroundJob/Support/ExternalGrantLapseSources.php,,BackgroundJob,,,,,Compliance
+BackgroundJob/Support/ExternalGrantLapseSources.php,,BackgroundJob,,,,,Core
 BackgroundJob/Support/DraftExpiryServices.php,,BackgroundJob,,,,,Core
 BackgroundJob/Support/ExampleSetRunServices.php,,BackgroundJob,,,,,Configuration
 BackgroundJob/Support/DbalIntrospectionServices.php,,BackgroundJob,,,,,Core
