@@ -1815,3 +1815,7 @@ pat-check ag as=algorithm-conduction expected=algorithm-conduction pat=present s
 - 2027-01-01T14:12:08Z ag-7 run-end 38m reason:other: review queue empty, one coverage PR opened, remaining minutes too few for another tested slice stories:ConductionNL/pipelinq#6502,ConductionNL/pipelinq#6584
 - 2027-01-01T14:12:51Z ag-8 start pat-check ag as=algorithm-conduction expected=algorithm-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL config skill:yes reviewskill:yes
 2027-01-01T14:31:54Z ag-2 start pat-check ag as=algorithm-conduction expected=algorithm-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL config skill:yes reviewskill:yes
+2027-01-01T14:52:01Z ag-2 end ConductionNL/decidiq#3477 PR #3733 into feature/refactoring (psalm InvalidArgument on RosterMatcher::keySet fixed); stale-looking baseline entries analysed and noted, not removed
+2027-01-01T14:52:01Z ag-2 end ConductionNL/pipelinq#6584 nothing buildable left, remaining scenarios named as not built, claim released
+2027-01-01T14:52:01Z ag-2 end ConductionNL/stackiq#3734 not convertible without library pickers; split proposed, claim released
+- 2027-01-01T14:52:01Z ag-2 run-end 37m reason:other: review queue held only conflicts another worker took or that cleared, ladder stories were blocked or stale, one refactoring slice PR opened stories:ConductionNL/decidiq#3477,ConductionNL/pipelinq#6584,ConductionNL/stackiq#3734
