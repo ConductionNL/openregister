@@ -59,7 +59,7 @@ final class SearchTrailFilterConditions {
 	}//end apply()
 
 	/**
-	 * An array filter: a moment bound when it carries `before`, otherwise any of its values.
+	 * An array filter: a moment bound when it carries `beforeNow` or `before`, otherwise any of its values.
 	 *
 	 * @param SearchTrailFilterRun $run   The query and the column.
 	 * @param array<mixed>         $value The filter value.
@@ -67,6 +67,13 @@ final class SearchTrailFilterConditions {
 	 * @return void
 	 */
 	private function applyArrayFilter(SearchTrailFilterRun $run, array $value): void {
+		if (($value['beforeNow'] ?? false) === true) {
+			// Before the database clock, the same clock clearLogs() compares `expires` with,
+			// so the render moment and the stored expiry are read in one time zone.
+			$run->qb->andWhere($run->qb->expr()->lt($run->field, $run->qb->createFunction('NOW()')));
+			return;
+		}
+
 		if (isset($value['before']) === true) {
 			// A moment bound, such as an expiry before now: `['before' => 'Y-m-d H:i:s']`.
 			$run->qb->andWhere($run->qb->expr()->lt($run->field, $run->qb->createNamedParameter((string)$value['before'])));

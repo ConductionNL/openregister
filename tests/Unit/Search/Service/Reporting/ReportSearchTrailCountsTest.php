@@ -112,14 +112,18 @@ final class ReportSearchTrailCountsTest extends TestCase {
 		$this->assertSame(expected: ['expires' => 'IS NULL'], actual: $this->asked[0]->filters);
 	}
 
-	public function testExpiredReadsAsAnExpiryBeforeTheRenderMoment(): void {
-		$before = date('Y-m-d H:i:s');
+	public function testExpiredReadsAsAnExpiryBeforeTheDatabaseClock(): void {
 		$this->counter(count: 2)->data($this->sectionRun(section: ['type' => 'total'], filter: ['expired' => true]));
 
 		$filters = $this->asked[0]->filters;
 		$this->assertArrayNotHasKey(key: 'expired', array: $filters);
-		$this->assertGreaterThanOrEqual(minimum: $before, actual: $filters['expires']['before']);
-		$this->assertLessThanOrEqual(maximum: date('Y-m-d H:i:s'), actual: $filters['expires']['before']);
+		$this->assertSame(expected: ['expires' => ['beforeNow' => true]], actual: $filters);
+	}
+
+	public function testASectionCannotSetBeforeNowItself(): void {
+		$this->expectException(InvalidArgumentException::class);
+		$this->expectExceptionMessage(message: '`beforeNow` is not a search trail filter');
+		$this->counter()->data($this->sectionRun(section: ['type' => 'total'], filter: ['expires' => ['beforeNow' => true]]));
 	}
 
 	public function testExpiredFalseAddsNoExpiryFilter(): void {

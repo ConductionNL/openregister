@@ -149,6 +149,10 @@ final class ReportSearchTrailCounts {
 		}
 
 		foreach ($filters as $column => $value) {
+			if (is_array($value) === true && array_key_exists(key: 'beforeNow', array: $value) === true) {
+				throw new InvalidArgumentException(sprintf('`beforeNow` is not a search trail filter; use `expired: true` instead of it on `%s`.', $column));
+			}
+
 			if ($column !== 'expires' && is_array($value) === true && array_key_exists(key: 'before', array: $value) === true) {
 				throw new InvalidArgumentException(sprintf('The `before` filter is accepted on `expires` only, not on `%s`.', $column));
 			}
@@ -156,7 +160,8 @@ final class ReportSearchTrailCounts {
 	}//end assertFiltersSpecified()
 
 	/**
-	 * The filters with `expired: true` read as an expiry before the render moment.
+	 * The filters with `expired: true` read as an expiry before the render moment, taken from the
+	 * database clock because `expires` is compared with that clock where it is cleared.
 	 *
 	 * @param array<string, mixed> $filters The section's filters.
 	 *
@@ -166,7 +171,7 @@ final class ReportSearchTrailCounts {
 		$expired = ($filters['expired'] ?? false);
 		unset($filters['expired']);
 		if ($expired === true) {
-			$filters['expires'] = ['before' => (new DateTime())->format('Y-m-d H:i:s')];
+			$filters['expires'] = ['beforeNow' => true];
 		}
 
 		return $filters;
