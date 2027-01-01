@@ -1031,7 +1031,7 @@ OC.L10N.register(
     "Could not start the connection. Check the provider and try again." : "Neizdevās sākt savienojumu. Pārbaudi pakalpojuma sniedzēju un mēģini vēlreiz.",
     "Council Role" : "Loma domē",
     "Count" : "Skaits",
-    "count, count_distinct, sum, avg, min, max or sumexpr; count when empty. count_distinct counts the distinct values of the field; sumexpr adds up the section's expression over its objects." : "count, count_distinct, sum, avg, min vai max; ja tukšs, count. count_distinct saskaita lauka atšķirīgās vērtības.",
+    "count, count_distinct, sum, avg, min, max or sumexpr; count when empty. count_distinct counts the distinct values of the field; sumexpr adds up the section's expression over its objects." : "count, count_distinct, sum, avg, min, max vai sumexpr; ja tukšs, count. count_distinct saskaita lauka atšķirīgās vērtības; sumexpr saskaita sadaļas izteiksmi pa tās objektiem.",
     "count, sum, avg, min or max; count when empty." : "count, sum, avg, min vai max; count, ja tukšs.",
     "Counted from Easter" : "Skaitīts no Lieldienām",
     "Counting objects..." : "Notiek objektu skaitīšana...",
