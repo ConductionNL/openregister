@@ -2547,4 +2547,6 @@ pat-check rc as=Rubenclaude-conduction expected=Rubenclaude-conduction pat=prese
 - 2027-01-01T15:19:09Z rc-5 run-end 25m reason:other: review queue and conflict rows worked through, remaining rows already reviewed at their head or claimed by others; no story started stories:none
 2027-01-01T15:04:34Z rc-6 start pat-check rc as=Rubenclaude-conduction verdict=NO-GRAPHQL write=WRITE config skill:yes reviewskill:yes
 2027-01-01T15:11:51Z rc-7 start pat-check rc as=Rubenclaude-conduction verdict=NO-GRAPHQL write=WRITE config skill:yes reviewskill:yes
+2027-01-01T15:21:25Z rc-7 end ConductionNL/openregister#23602 reviewed: changes requested on 9e956d65 (gate 122 maintainability finding on transitions remains); humaniq#2187 left to a sibling rc worker who had just fixed it
+- 2027-01-01T15:21:25Z rc-7 run-end 40m reason:other: about 6 minutes left; the remaining queue rows are unanswered change requests on cx-1 refactoring PRs (openregister#18626, #18941) that need longer than that, left for a fresh run stories:ConductionNL/openregister#23602
 2027-01-01T15:17:57Z rc-8 start pat-check rc as=Rubenclaude-conduction expected=Rubenclaude-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL config skill:yes reviewskill:yes
