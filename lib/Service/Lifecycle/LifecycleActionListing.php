@@ -30,6 +30,7 @@ use OCA\OpenRegister\Db\ObjectEntity;
 use OCA\OpenRegister\Db\Schema;
 use OCA\OpenRegister\Db\SchemaMapperInterface;
 use OCA\OpenRegister\Exception\NotAuthorizedException;
+use OCA\OpenRegister\Service\Object\PermissionAsk;
 
 /**
  * Lists the actions an object's lifecycle offers, and reads the schema and lifecycle annotation both sides share.
@@ -204,7 +205,7 @@ final class LifecycleActionListing {
 	 * @return bool
 	 */
 	private function mayReadActions(Schema $schema, ObjectEntity $object): bool {
-		return $this->parts->permission->may(schema: $schema, object: $object, action: 'read');
+		return $this->parts->permission->may(ask: new PermissionAsk(schema: $schema, action: 'read'), object: $object);
 	}//end mayReadActions()
 
 	/**
