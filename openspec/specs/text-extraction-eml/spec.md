@@ -89,10 +89,11 @@ The method MUST be public and accept an `\OCP\Files\File`. It MUST return an imm
 
 - **GIVEN** an EML with full standard headers
 - **WHEN** `parseEmlStructured($file)` is called
-- **THEN** `result.headers['from']` is the parsed From line (RFC 2047-decoded if encoded)
+- **THEN** `result.headers['from']` is the sender's address, without a display name
+- **AND** `result.headers['fromName']` is the sender's display name, RFC 2047-decoded if encoded
 - **AND** `result.headers['to']` is an array of recipients
 - **AND** `result.headers['date']` is a `DateTimeImmutable` matching the Date header
-- @e2e exclude no screen of its own; asserted by phpunit:tests/Unit/Service/TextExtraction/EmlStructuredHeadersTest.php::testTheStructuredParseReturnsPopulatedHeaders (the sender is the address in `from` and the RFC 2047-decoded name in `fromName`)
+- @e2e exclude no screen of its own; asserted by phpunit:tests/Unit/Service/TextExtraction/EmlStructuredHeadersTest.php::testTheStructuredParseReturnsPopulatedHeaders
 
 #### Scenario: Both plainText and html bodies are exposed when present
 
