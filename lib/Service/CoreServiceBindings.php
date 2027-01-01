@@ -23,6 +23,7 @@ declare(strict_types=1);
 namespace OCA\OpenRegister\Service;
 
 use OCA\OpenRegister\Kernel\Contracts\Core\MdiIconSvgInterface;
+use OCA\OpenRegister\Kernel\Contracts\Core\SharedMasterDataServiceInterface;
 use OCA\OpenRegister\Kernel\Contracts\Core\DerivedTranslationsInterface;
 use OCA\OpenRegister\Kernel\Contracts\Core\DocumentStoreInterface;
 use OCA\OpenRegister\Kernel\Contracts\Core\RequestLanguagesInterface;
@@ -400,6 +401,7 @@ use OCA\OpenRegister\Kernel\Contracts\PropertySearchProfileInterface;
 use OCA\OpenRegister\Search\Service\Search\PlaceholderResolver;
 use OCA\OpenRegister\Search\Service\Search\PlaceholderResolverInterface;
 use OCA\OpenRegister\Search\Service\Search\PropertySearchProfile;
+use OCA\OpenRegister\Kernel\Contracts\Core\RegisterServiceInterface;
 use OCA\OpenRegister\Kernel\Contracts\Core\LanguageServiceInterface;
 use OCA\OpenRegister\Kernel\Contracts\Core\PropertyRbacHandlerInterface;
 use OCA\OpenRegister\Kernel\Contracts\Core\UrnServiceInterface;

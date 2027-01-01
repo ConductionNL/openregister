@@ -20,9 +20,16 @@
 
 declare(strict_types=1);
 
-namespace OCA\OpenRegister\Service;
+namespace OCA\OpenRegister\Kernel\Contracts\Core;
 
-use OCA\OpenRegister\Kernel\Contracts\Core\FileSettingsReaderInterface;
+use OCA\OpenRegister\Service\SettingsCacheInterface;
+use OCA\OpenRegister\Service\SettingsDeckDefaultsInterface;
+use OCA\OpenRegister\Service\SettingsLlmAndFilesInterface;
+use OCA\OpenRegister\Service\SettingsMultitenancyInterface;
+use OCA\OpenRegister\Service\SettingsObjectLifecycleInterface;
+use OCA\OpenRegister\Service\SettingsRbacOrganisationInterface;
+use OCA\OpenRegister\Service\SettingsSystemInfoInterface;
+use OCA\OpenRegister\Service\SettingsValidationInterface;
 
 /**
  * Every public method of SettingsService. Callers depend on this interface, not on the class.
