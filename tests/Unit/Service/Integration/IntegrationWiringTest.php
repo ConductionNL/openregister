@@ -56,6 +56,8 @@ use OCP\Federation\ICloudFederationProviderManager;
 use OCP\Http\Client\IClientService;
 use OCP\Calendar\Events\CalendarObjectUpdatedEvent;
 use OCP\IURLGenerator;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Container\ContainerInterface;
 use Psr\Log\LoggerInterface;
@@ -63,17 +65,28 @@ use RuntimeException;
 
 /**
  * IntegrationWiring.
- *
- * @covers \OCA\OpenRegister\Service\Integration\IntegrationWiring
- * @covers \OCA\OpenRegister\Service\Integration\IntegrationRegistrar
- * @uses \OCA\OpenRegister\Controller\IntegrationControllersRegistrar
- * @uses \OCA\OpenRegister\Controller\IntegrationControllersWiring
- * @uses \OCA\OpenRegister\Service\Integration\IntegrationRegistry
- * @uses \OCA\OpenRegister\Service\Integration\PropertySemanticReferenceValidator
- * @uses \OCA\OpenRegister\Service\JsonLd\JsonLdContextService
- * @uses \OCA\OpenRegister\Service\CalendarEvent\CalendarLinkListenerRegistrar
- * @uses \OCA\OpenRegister\Kernel\Compat\DirectServiceAliases
  */
+#[CoversClass(\OCA\OpenRegister\Service\Integration\IntegrationWiring::class)]
+#[CoversClass(\OCA\OpenRegister\Service\Integration\IntegrationListenerWiring::class)]
+#[CoversClass(\OCA\OpenRegister\Service\Integration\IntegrationRegistrar::class)]
+#[UsesClass(\OCA\OpenRegister\Controller\IntegrationControllersRegistrar::class)]
+#[UsesClass(\OCA\OpenRegister\Controller\IntegrationControllersWiring::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Integration\IntegrationRegistry::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Integration\PropertySemanticReferenceValidator::class)]
+#[UsesClass(\OCA\OpenRegister\Service\JsonLd\JsonLdContextService::class)]
+#[UsesClass(\OCA\OpenRegister\Service\CalendarEvent\CalendarLinkListenerRegistrar::class)]
+#[UsesClass(\OCA\OpenRegister\Kernel\Compat\DirectServiceAliases::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\AppInfo\ClassAliasMap::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Notifications\NotificationsWiring::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Service\BindingMap::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Service\ContractBindings::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Service\Integration\BuiltinIntegrationServices::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Service\Integration\IntegrationBoot::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Service\Integration\IntegrationFlowLinkFactory::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Service\Integration\IntegrationMailSeams::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Service\Integration\IntegrationRegistryFactories::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Service\Integration\IntegrationSeamFactories::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Service\Integration\IntegrationsCapabilityFactory::class)]
 class IntegrationWiringTest extends TestCase {
 
 	/**
@@ -123,7 +136,7 @@ class IntegrationWiringTest extends TestCase {
 			$this->assertArrayHasKey($service, $this->factories);
 		}
 
-		foreach (array_keys(BuiltinIntegrationServices::FACTORIES) as $provider) {
+		foreach (array_keys(BuiltinIntegrationServices::factories()) as $provider) {
 			$this->assertArrayHasKey($provider, $this->factories);
 		}
 	}//end testTheRegistryRouterValidatorsLeavesControllersAndProvidersAreRegistered()
@@ -131,7 +144,7 @@ class IntegrationWiringTest extends TestCase {
 	public function testEveryContractIsAliasedToItsService(): void {
 		$this->registerAll();
 
-		$this->assertSame(IntegrationWiring::BINDINGS, $this->aliases);
+		$this->assertSame(IntegrationWiring::bindings(), $this->aliases);
 		$this->assertNotSame([], $this->aliases);
 	}//end testEveryContractIsAliasedToItsService()
 
@@ -141,8 +154,8 @@ class IntegrationWiringTest extends TestCase {
 	 * @return void
 	 */
 	public function testTheMailLinkServiceIsBoundByIntegrationsOnly(): void {
-		$this->assertSame(\OCA\OpenRegister\Notifications\Service\EmailService::class, IntegrationWiring::BINDINGS[\OCA\OpenRegister\Notifications\Service\EmailServiceInterface::class]);
-		$this->assertArrayNotHasKey(\OCA\OpenRegister\Notifications\Service\EmailServiceInterface::class, \OCA\OpenRegister\Notifications\NotificationsWiring::BINDINGS);
+		$this->assertSame(\OCA\OpenRegister\Notifications\Service\EmailService::class, IntegrationWiring::bindings()[\OCA\OpenRegister\Notifications\Service\EmailServiceInterface::class]);
+		$this->assertArrayNotHasKey(\OCA\OpenRegister\Notifications\Service\EmailServiceInterface::class, \OCA\OpenRegister\Notifications\NotificationsWiring::bindings());
 	}//end testTheMailLinkServiceIsBoundByIntegrationsOnly()
 
 	/**
@@ -157,8 +170,8 @@ class IntegrationWiringTest extends TestCase {
 			\OCA\OpenRegister\Notifications\Service\Webhook\WebhookInterceptionCacheInterface::class => \OCA\OpenRegister\Notifications\Service\Webhook\WebhookInterceptionCache::class,
 		];
 		foreach ($helpers as $contract => $service) {
-			$this->assertSame($service, IntegrationWiring::BINDINGS[$contract]);
-			$this->assertArrayNotHasKey($contract, \OCA\OpenRegister\Notifications\NotificationsWiring::BINDINGS);
+			$this->assertSame($service, IntegrationWiring::bindings()[$contract]);
+			$this->assertArrayNotHasKey($contract, \OCA\OpenRegister\Notifications\NotificationsWiring::bindings());
 		}
 	}//end testTheWebhookHelpersAreBoundByIntegrationsOnly()
 
@@ -168,7 +181,7 @@ class IntegrationWiringTest extends TestCase {
 	 * @return void
 	 */
 	public function testTheRequestMetricsPortIsAnsweredByTheRecorder(): void {
-		$this->assertSame(\OCA\OpenRegister\Service\Observability\RequestMetricsRecorder::class, IntegrationWiring::BINDINGS[\OCA\OpenRegister\Kernel\Contracts\RequestMetricsInterface::class]);
+		$this->assertSame(\OCA\OpenRegister\Service\Observability\RequestMetricsRecorder::class, IntegrationWiring::bindings()[\OCA\OpenRegister\Kernel\Contracts\RequestMetricsInterface::class]);
 		$this->assertTrue(is_a(\OCA\OpenRegister\Service\Observability\RequestMetricsRecorder::class, \OCA\OpenRegister\Kernel\Contracts\RequestMetricsInterface::class, true));
 	}//end testTheRequestMetricsPortIsAnsweredByTheRecorder()
 
@@ -507,8 +520,51 @@ class IntegrationWiringTest extends TestCase {
 				\OCA\OpenRegister\Service\Integration\Providers\CompanySearchFactoryInterface::class => \OCA\OpenRegister\Service\Integration\Providers\CompanySearchFactory::class,
 			] as $contract => $service
 		) {
-			$this->assertSame($service, IntegrationWiring::BINDINGS[$contract] ?? null, $contract);
-			$this->assertArrayNotHasKey($contract, \OCA\OpenRegister\Service\ContractBindings::BINDINGS, $contract);
+			$this->assertSame($service, IntegrationWiring::bindings()[$contract] ?? null, $contract);
+			$this->assertArrayNotHasKey($contract, \OCA\OpenRegister\Service\ContractBindings::bindings(), $contract);
 		}
 	}//end testTheFormerServiceBindingsEntriesAreIntegrationsOwn()
+
+	/**
+	 * The map file names each interface once: json_decode would quietly keep only the last of two.
+	 *
+	 * @return void
+	 */
+	public function testTheMapFileBindsEachInterfaceOnce(): void {
+		$keys = [];
+		preg_match_all(
+			pattern: '/^\s*"((?:[^"\\\\]|\\\\.)+)"\s*:/m',
+			subject: (string) file_get_contents(filename: IntegrationWiring::MAP_FILE),
+			matches: $keys
+		);
+
+		$this->assertCount(expectedCount: count(value: IntegrationWiring::bindings()), haystack: $keys[1]);
+		$this->assertSame(expected: array_unique(array: $keys[1]), actual: $keys[1]);
+	}//end testTheMapFileBindsEachInterfaceOnce()
+
+	/**
+	 * Every pair in the map binds an existing interface to a class that implements it.
+	 *
+	 * @return void
+	 */
+	public function testEveryBoundClassImplementsItsInterface(): void {
+		foreach (IntegrationWiring::bindings() as $interface => $class) {
+			$this->assertTrue(condition: interface_exists(interface: $interface), message: $interface . ' exists');
+			$this->assertContains(needle: $interface, haystack: class_implements(object_or_class: $class), message: $class . ' implements ' . $interface);
+		}
+	}//end testEveryBoundClassImplementsItsInterface()
+
+	/**
+	 * IntegrationRegistrar hands out the same map IntegrationWiring reads.
+	 *
+	 * @return void
+	 */
+	public function testTheRegistrarHandsOutTheWiringMap(): void {
+		$this->assertSame(expected: IntegrationWiring::bindings(), actual: \OCA\OpenRegister\Service\Integration\IntegrationRegistrar::bindings());
+		$this->assertCount(expectedCount: 109, haystack: IntegrationWiring::bindings());
+		$this->assertSame(
+			expected: \OCA\OpenRegister\Service\LinkServiceRuntime::class,
+			actual: IntegrationWiring::bindings()[\OCA\OpenRegister\Service\LinkServiceRuntimeInterface::class]
+		);
+	}//end testTheRegistrarHandsOutTheWiringMap()
 }//end class

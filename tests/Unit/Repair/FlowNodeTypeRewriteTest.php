@@ -12,19 +12,20 @@ use OCA\OpenRegister\Db\FlowMapperInterface;
 use OCA\OpenRegister\Repair\FlowNodeTypeRewrite;
 use OCA\OpenRegister\Service\Flow\FlowNodeRegistryInterface;
 use OCP\Migration\IOutput;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use RuntimeException;
 
 /**
  * Stored flow nodes with a renamed type id get their current id, one flow at a time.
  *
- * @covers \OCA\OpenRegister\Repair\FlowNodeTypeRewrite
- * @uses   \OCA\OpenRegister\Db\Flow
- *
  * @spec openspec/changes/unit-test-coverage/tasks.md
- * @uses \OCA\OpenRegister\Db\Flow\FlowSelection
- * @uses \OCA\OpenRegister\Kernel\Contracts\ListQuery
  */
+#[CoversClass(\OCA\OpenRegister\Repair\FlowNodeTypeRewrite::class)]
+#[UsesClass(\OCA\OpenRegister\Db\Flow::class)]
+#[UsesClass(\OCA\OpenRegister\Db\Flow\FlowSelection::class)]
+#[UsesClass(\OCA\OpenRegister\Kernel\Contracts\ListQuery::class)]
 class FlowNodeTypeRewriteTest extends TestCase {
 
 	public function testRenamedNodesAreRewrittenAndTheFlowSaved(): void {

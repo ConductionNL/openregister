@@ -95,24 +95,30 @@ class AuditSealBacklogCursor implements AuditSealBacklogCursorInterface {
 			return [];
 		}
 
+		$result = $this->unsealedIdsQuery(afterId: $afterId, limit: $limit)->executeQuery();
+		$ids = array_map(static fn (array $row): int => (int)$row['id'], $result->fetchAll());
+		$result->closeCursor();
+
+		return $ids;
+	}//end unsealedIdsAfter()
+
+	/**
+	 * The query for the ids of rows without a hash after the given id, ascending.
+	 *
+	 * @param int $afterId Exclusive lower bound on `id`.
+	 * @param int $limit   Most ids to return.
+	 *
+	 * @return IQueryBuilder The query, not yet executed.
+	 */
+	private function unsealedIdsQuery(int $afterId, int $limit): IQueryBuilder {
 		$qb = $this->db->getQueryBuilder();
-		$qb->select('id')
+		return $qb->select('id')
 			->from(self::TABLE)
 			->where($qb->expr()->isNull('hash'))
 			->andWhere($qb->expr()->gt('id', $qb->createNamedParameter($afterId, IQueryBuilder::PARAM_INT)))
 			->orderBy('id', 'ASC')
 			->setMaxResults($limit);
-
-		$result = $qb->executeQuery();
-		$ids = [];
-		foreach ($result->fetchAll() as $row) {
-			$ids[] = (int)$row['id'];
-		}
-
-		$result->closeCursor();
-
-		return $ids;
-	}//end unsealedIdsAfter()
+	}//end unsealedIdsQuery()
 
 	/**
 	 * How many rows without a hash sit before the given id.

@@ -35,26 +35,29 @@ use OCA\OpenRegister\Service\Anonymisation\PersonCapacity;
 use OCA\OpenRegister\Kernel\Contracts\CapacityPolicy;
 use OCA\OpenRegister\Service\ContractBindings;
 use OCA\OpenRegister\Service\Settings\FileSettingsHandler;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use ReflectionClass;
 use ReflectionNamedType;
 
 /**
  * The port is bound by Configuration to the handler that already answered, and the Files classes type against it.
- *
- * @covers \OCA\OpenRegister\Files\Service\File\DocumentRedactionServices
- * @covers \OCA\OpenRegister\Files\Service\File\DocumentRedactionFormats
- * @uses \OCA\OpenRegister\Files\Service\File\DocumentRedactionRecords
  */
+#[CoversClass(\OCA\OpenRegister\Files\Service\File\DocumentRedactionServices::class)]
+#[CoversClass(\OCA\OpenRegister\Files\Service\File\DocumentRedactionFormats::class)]
+#[UsesClass(\OCA\OpenRegister\Files\Service\File\DocumentRedactionRecords::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Service\BindingMap::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Service\ContractBindings::class)]
 final class RedactionSettingsPortTest extends TestCase {
 
 	public function testConfigurationBindsThePortToTheFileSettingsHandler(): void {
-		$this->assertSame(FileSettingsHandler::class, ContractBindings::BINDINGS[RedactionSettingsInterface::class]);
+		$this->assertSame(FileSettingsHandler::class, ContractBindings::bindings()[RedactionSettingsInterface::class]);
 		$this->assertTrue(is_subclass_of(FileSettingsHandler::class, RedactionSettingsInterface::class));
 	}
 
 	public function testThePersonDetectionSourcesAreTheirOwnBoundRole(): void {
-		$this->assertSame(FileSettingsHandler::class, ContractBindings::BINDINGS[PersonDetectionSourcesInterface::class]);
+		$this->assertSame(FileSettingsHandler::class, ContractBindings::bindings()[PersonDetectionSourcesInterface::class]);
 		$this->assertTrue(is_subclass_of(RedactionSettingsInterface::class, PersonDetectionSourcesInterface::class));
 		$this->assertTrue(is_subclass_of(PersonDetectionSourcesInterface::class, CapacityPolicyReaderInterface::class));
 		$this->assertSame(PersonDetectionSourcesInterface::class, $this->parameterType(class: PersonCapacity::class, name: 'fileSettings'));

@@ -31,11 +31,22 @@ namespace OCA\OpenRegister\Service\Rbac;
  */
 interface RevealFlusherInterface {
 	/**
+	 * How many rows go into one insert.
+	 *
+	 * The mapper chunks and seals per chunk, so this is the size of one sealed
+	 * window rather than an arbitrary batch: a list read of forty is one.
+	 * The audit row writer reads it here, so it does not name RevealFlusher.
+	 *
+	 * @var integer
+	 */
+	public const CHUNK = 100;
+
+	/**
 	 * Write everything collected, and leave the collector empty.
 	 *
 	 * @return int How many rows were written.
 	 *
-	 * @spec openspec/changes/archive/2026-12-05-sensitive-field-reveal-audit/specs/row-field-level-security/spec.md
+	 * @spec openspec/specs/row-field-level-security/spec.md
 	 */
 	public function flush(): int;
 }//end interface

@@ -24,6 +24,7 @@ use OCA\OpenRegister\Db\ObjectEntity;
 use OCA\OpenRegister\Event\ObjectCreatedEvent;
 use OCA\OpenRegister\Event\ObjectUpdatingEvent;
 use OCA\OpenRegister\Event\ObjectEventSubscription;
+use OCA\OpenRegister\Event\ObjectSubscription;
 use OCA\OpenRegister\Listener\ObjectEventProxyListener;
 use OCP\EventDispatcher\Event;
 use OCP\EventDispatcher\IEventDispatcher;
@@ -418,6 +419,73 @@ class ObjectEventSubscriptionTest extends TestCase {
 		$this->assertSame(3, ObjectEventSubscription::subscriptionCount());
 
 	}//end testSubscribeWithPriorityRegistersOneSlotPerEventAndPriority()
+
+	/**
+	 * The typed form joins the default slot without a priority and a slot of its own with one.
+	 *
+	 * @return void
+	 */
+	public function testSubscribeToJoinsTheSlotItsPriorityNames(): void {
+		$registered = [];
+		$dispatcher = $this->createMock(IEventDispatcher::class);
+		$dispatcher->method('addServiceListener')->willReturnCallback(
+			function (string $event, string $listener, int $priority=0) use (&$registered): void {
+				$registered[] = [$event, $listener, $priority];
+			}
+		);
+
+		ObjectEventSubscription::subscribeTo(
+			dispatcher: $dispatcher,
+			subscription: (new ObjectSubscription(event: ObjectCreatedEvent::class, listener: SpyObjectListener::class))->forSchemas(schemas: ['62'])
+		);
+		ObjectEventSubscription::subscribeTo(
+			dispatcher: $dispatcher,
+			subscription: (new ObjectSubscription(event: ObjectCreatedEvent::class, listener: SpyObjectListener::class))->atPriority(priority: 10)
+		);
+
+		$this->assertSame(
+			[
+				[ObjectCreatedEvent::class, ObjectEventProxyListener::class, 0],
+				[ObjectCreatedEvent::class, ObjectEventSubscription::SLOT_LISTENER, 10],
+			],
+			$registered
+		);
+		$this->assertSame(
+			[['listener' => SpyObjectListener::class, 'registers' => null, 'schemas' => ['62']]],
+			ObjectEventSubscription::subscriptionsFor(ObjectCreatedEvent::class)
+		);
+		$this->assertCount(1, ObjectEventSubscription::subscriptionsFor(ObjectCreatedEvent::class, 10));
+	}//end testSubscribeToJoinsTheSlotItsPriorityNames()
+
+	/**
+	 * The deprecated subscribe() records the same subscriptions as the typed form.
+	 *
+	 * @return void
+	 */
+	public function testTheDeprecatedSubscribeRecordsWhatTheTypedFormRecords(): void {
+		$dispatcher = $this->createMock(IEventDispatcher::class);
+		ObjectEventSubscription::subscribe(
+			dispatcher: $dispatcher,
+			event: ObjectCreatedEvent::class,
+			listener: SpyObjectListener::class,
+			registers: ['r'],
+			schemas: ['s'],
+			priority: 5
+		);
+		$wrapped = ObjectEventSubscription::subscriptionsFor(ObjectCreatedEvent::class, 5);
+
+		ObjectEventSubscription::reset();
+		ObjectEventSubscription::subscribeTo(
+			dispatcher: $dispatcher,
+			subscription: (new ObjectSubscription(event: ObjectCreatedEvent::class, listener: SpyObjectListener::class))
+				->forRegisters(registers: ['r'])
+				->forSchemas(schemas: ['s'])
+				->atPriority(priority: 5)
+		);
+
+		$this->assertNotSame([], $wrapped);
+		$this->assertSame($wrapped, ObjectEventSubscription::subscriptionsFor(ObjectCreatedEvent::class, 5));
+	}//end testTheDeprecatedSubscribeRecordsWhatTheTypedFormRecords()
 
 	/**
 	 * The proxy runs a priority slot's subscriptions from handleAt() only:

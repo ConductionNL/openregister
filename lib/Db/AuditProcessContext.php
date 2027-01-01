@@ -91,20 +91,25 @@ final class AuditProcessContext implements AuditProcessContextInterface {
 	 */
 	#[\Override]
 	public function transitionKindFor(string $uuid): ?string {
-		if ($uuid === '') {
+		if ($uuid === '' || $this->declaredMove(uuid: $uuid) !== GraphMoveCatalogue::REOPEN) {
 			return null;
 		}
 
+		return GraphMoveCatalogue::REOPEN;
+	}//end transitionKindFor()
+
+	/**
+	 * The move declared for the object in the current lifecycle action, or null when no context is available.
+	 *
+	 * @param string $uuid The object's uuid.
+	 *
+	 * @return string|null The declared move, or null.
+	 */
+	private function declaredMove(string $uuid): ?string {
 		try {
-			$declared = $this->container->get(LifecycleActionContextInterface::class)->declaredFor($uuid);
+			return $this->container->get(LifecycleActionContextInterface::class)->declaredFor($uuid);
 		} catch (Throwable $contextUnavailable) {
 			return null;
 		}
-
-		if ($declared === GraphMoveCatalogue::REOPEN) {
-			return GraphMoveCatalogue::REOPEN;
-		}
-
-		return null;
-	}//end transitionKindFor()
+	}//end declaredMove()
 }//end class

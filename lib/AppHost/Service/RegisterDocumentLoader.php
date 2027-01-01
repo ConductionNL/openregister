@@ -15,7 +15,7 @@
  *
  * @link https://www.OpenRegister.app
  *
- * @spec openspec/changes/apphost-boilerplate-controllers/tasks.md#task-2.1
+ * @spec openspec/specs/apphost-boilerplate/spec.md
  */
 
 declare(strict_types=1);
@@ -40,7 +40,7 @@ use Throwable;
  * — and this answers a question about FILES ON DISK. Nothing here reads or
  * writes app config.
  *
- * @spec openspec/changes/apphost-boilerplate-controllers/tasks.md#task-2.1
+ * @spec openspec/specs/apphost-boilerplate/spec.md
  */
 class RegisterDocumentLoader implements RegisterDocumentLoaderInterface {
 
@@ -81,7 +81,7 @@ class RegisterDocumentLoader implements RegisterDocumentLoaderInterface {
 	 *                                                                  `$complete` is false when a
 	 *                                                                  fragment was skipped.
 	 *
-	 * @spec openspec/changes/apphost-boilerplate-controllers/tasks.md#task-2.1
+	 * @spec openspec/specs/apphost-boilerplate/spec.md
 	 */
 	#[\Override]
 	public function load(string $appId): array {
@@ -106,18 +106,20 @@ class RegisterDocumentLoader implements RegisterDocumentLoaderInterface {
 	/**
 	 * The import of one app's register document, as the configuration service takes it.
 	 *
-	 * @param string $appId   The app.
-	 * @param array  $data    The merged register document.
-	 * @param string $version The document's version, with the fragment signature.
-	 * @param bool   $force   Import even when this version was imported before.
+	 * @param string                                    $appId    The app.
+	 * @param array{0: array<string, mixed>, 1: string} $document The merged register document and its version
+	 *                                                            (with the fragment signature), as load() returns them.
+	 * @param bool                                      $force    Import even when this version was imported before.
 	 *
 	 * @return AppImport The import.
 	 *
 	 * @SuppressWarnings(PHPMD.BooleanArgumentFlag) Mirrors the AppImport field it fills.
 	 *
-	 * @spec openspec/changes/apphost-boilerplate-controllers/tasks.md#task-2.1
+	 * @spec openspec/specs/apphost-boilerplate/spec.md
 	 */
-	public static function importOf(string $appId, array $data, string $version, bool $force): AppImport {
+	public static function importOf(string $appId, array $document, bool $force): AppImport {
+		[$data, $version] = $document;
+
 		return new AppImport(appId: $appId, data: $data, version: $version, force: $force);
 	}//end importOf()
 
@@ -209,7 +211,7 @@ class RegisterDocumentLoader implements RegisterDocumentLoaderInterface {
 	 *                                                           signature, and whether every
 	 *                                                           fragment was merged.
 	 *
-	 * @spec openspec/changes/apphost-boilerplate-controllers/tasks.md#task-2.1
+	 * @spec openspec/specs/apphost-boilerplate/spec.md
 	 */
 	private function withFragments(array $base, string $fragmentDir): array {
 		if (is_dir($fragmentDir) === false) {
@@ -268,7 +270,7 @@ class RegisterDocumentLoader implements RegisterDocumentLoaderInterface {
 	 *
 	 * @return array<string, mixed> The merged configuration.
 	 *
-	 * @spec openspec/changes/apphost-boilerplate-controllers/tasks.md#task-2.1
+	 * @spec openspec/specs/apphost-boilerplate/spec.md
 	 */
 	public static function deepMergeConfig(array $base, array $overlay): array {
 		foreach ($overlay as $key => $value) {

@@ -21,6 +21,7 @@ use OCA\OpenRegister\Service\WebhookEvent;
 use OCA\OpenRegister\Service\WebhookService;
 use OCP\EventDispatcher\Event;
 use OCP\IDBConnection;
+use PHPUnit\Framework\Attributes\Group;
 use PHPUnit\Framework\TestCase;
 use Symfony\Component\Uid\Uuid;
 
@@ -29,9 +30,8 @@ use Symfony\Component\Uid\Uuid;
  *
  * Tests webhook dispatch, delivery, payload building, filter matching,
  * retry policies, cloud event formatting, and request interception.
- *
- * @group DB
  */
+#[Group('DB')]
 class WebhookServiceIntegrationTest extends TestCase {
 	/**
 	 * The webhook service instance

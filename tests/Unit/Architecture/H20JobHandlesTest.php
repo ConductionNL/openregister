@@ -21,9 +21,10 @@ declare(strict_types=1);
 
 namespace OCA\OpenRegister\Tests\Unit\Architecture;
 
-use OCA\OpenRegister\BackgroundJob\ActorForwardedJob;
 use OCA\OpenRegister\BackgroundJob\AnnotationNotificationDispatchJob;
 use OCA\OpenRegister\BackgroundJob\AutoTransitionJob;
+use OCA\OpenRegister\Kernel\Contracts\Core\ActorForwardedRunInterface;
+use OCP\BackgroundJob\QueuedJob;
 use OCA\OpenRegister\BackgroundJob\ProcessesJobHandlesInterface;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
@@ -54,8 +55,31 @@ final class H20JobHandlesTest extends TestCase {
 	#[DataProvider('jobs')]
 	public function testTheHandleIsTheJobClass(string $handle, string $class): void {
 		$this->assertSame($class, $handle);
-		$this->assertContains(ActorForwardedJob::class, class_parents($class), $class . ' is an actor-forwarded job');
+		$this->assertContains(QueuedJob::class, class_parents($class), $class . ' is a queued job');
+		$this->assertContains(ActorForwardedRunInterface::class, self::constructorTypes(class: $class), $class . ' runs as the forwarded actor through the Kernel port');
 	}//end testTheHandleIsTheJobClass()
+
+	/**
+	 * The job's constructor parameter types, and those of the BackgroundJob\Support
+	 * bundles it takes, at any depth (such as DeferredEntryObjects inside a job's
+	 * bundle, which takes the port itself).
+	 *
+	 * @param string $class The job class.
+	 *
+	 * @return list<string>
+	 */
+	private static function constructorTypes(string $class): array {
+		$types = [];
+		foreach ((new \ReflectionMethod($class, '__construct'))->getParameters() as $parameter) {
+			$type    = (string) $parameter->getType();
+			$types[] = $type;
+			if (str_starts_with($type, 'OCA\\OpenRegister\\BackgroundJob\\Support\\') === true && method_exists($type, '__construct') === true) {
+				$types = array_merge($types, self::constructorTypes(class: $type));
+			}
+		}
+
+		return $types;
+	}//end constructorTypes()
 
 	#[DataProvider('jobs')]
 	public function testNoFileOutsideBackgroundJobNamesTheJob(string $handle, string $class): void {

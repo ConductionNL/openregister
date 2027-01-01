@@ -48,14 +48,7 @@ final class MagicSchemaColumns {
 	 * `title`, `description` and `type` are absent: they are legitimate
 	 * property names (catalog.title, module.type).
 	 */
-	public const CONFIGURATION_FIELDS = [
-		'objectNameField',
-		'objectDescriptionField',
-		'objectSummaryField',
-		'required',
-		'$schema',
-		'$id',
-	];
+	public const CONFIGURATION_FIELDS = SchemaConfigurationEntry::FIELDS;
 
 	/**
 	 * The column shape of each string format with a column of its own.
@@ -88,16 +81,7 @@ final class MagicSchemaColumns {
 	 * @spec openspec/specs/magic-table-columns/spec.md
 	 */
 	public static function isConfigurationEntry(mixed $name, mixed $config): bool {
-		if (in_array($name, self::CONFIGURATION_FIELDS, true) === false) {
-			return false;
-		}
-
-		// `$schema` and `$id` are never a property name, whatever they hold.
-		if (str_starts_with((string) $name, '$') === true) {
-			return true;
-		}
-
-		return is_array($config) === false || array_is_list($config) === true;
+		return SchemaConfigurationEntry::matches(name: $name, config: $config);
 	}//end isConfigurationEntry()
 
 	/**
@@ -121,7 +105,7 @@ final class MagicSchemaColumns {
 	 * @spec openspec/specs/magic-table-columns/spec.md
 	 */
 	public function forSchema(Schema $schema): array {
-		$columns = array_merge(MagicMetadataColumns::ALL, $this->linkedTypeColumns(schema: $schema));
+		$columns = array_merge(MagicMetadataColumns::all(), $this->linkedTypeColumns(schema: $schema));
 		$claims = new MagicColumnNameClaims(columns: $columns, logger: $this->logger);
 
 		foreach ($schema->getProperties() as $key => $propertyConfig) {

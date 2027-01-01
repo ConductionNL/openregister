@@ -29,7 +29,6 @@ use OCA\OpenRegister\Db\EntityRelation;
 use OCA\OpenRegister\Db\EntityRelationMapper;
 use OCA\OpenRegister\Db\GdprEntity;
 use OCA\OpenRegister\Db\GdprEntityMapper;
-use OCA\OpenRegister\Db\MagicMapperInterface;
 use OCA\OpenRegister\Db\ObjectEntity;
 use OCA\OpenRegister\Files\Db\Chunk;
 use OCA\OpenRegister\Exception\AnalyzeRequestRejectedException;
@@ -39,6 +38,7 @@ use OCA\OpenRegister\Service\TextExtraction\EntityRecognitionBackends;
 use OCA\OpenRegister\Files\Service\TextExtraction\EntityRecognitionHandler;
 use OCA\OpenRegister\Files\Service\TextExtraction\EntityRecognitionStores;
 use OCA\OpenRegister\Kernel\Contracts\Compliance\AnonymisationInterface;
+use OCA\OpenRegister\Kernel\Contracts\Core\ObjectReaderFindInterface;
 use OCA\OpenRegister\Service\SettingsServiceInterface;
 use OCP\DB\QueryBuilder\IExpressionBuilder;
 use OCP\DB\QueryBuilder\IQueryBuilder;
@@ -414,10 +414,10 @@ class EntityRecognitionHandlerBehaviourTest extends TestCase {
 		$object->setRegister('3');
 		$object->setSchema('8');
 		$object->setUuid('0b6f3c1e-1111-4222-8333-444455556666');
-		$mapper = $this->createMock(MagicMapperInterface::class);
+		$mapper = $this->createMock(ObjectReaderFindInterface::class);
 		$mapper->expects($this->once())->method('find')->with(42, null, null, false, false, false)->willReturn($object);
 		$container = $this->createMock(ContainerInterface::class);
-		$container->method('get')->with(MagicMapperInterface::class)->willReturn($mapper);
+		$container->method('get')->with(ObjectReaderFindInterface::class)->willReturn($mapper);
 
 		$relation = $this->storeFromObjectChunk($container);
 

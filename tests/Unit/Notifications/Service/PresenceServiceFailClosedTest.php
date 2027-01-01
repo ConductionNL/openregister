@@ -32,16 +32,16 @@ use OCA\OpenRegister\Notifications\Db\ObjectPresence;
 use OCA\OpenRegister\Notifications\Db\ObjectPresenceMapper;
 use OCA\OpenRegister\Notifications\Service\PresenceBeat;
 use OCA\OpenRegister\Notifications\Service\PresenceService;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 use RuntimeException;
 
-/**
- * @covers \OCA\OpenRegister\Notifications\Service\PresenceService
- * @uses   \OCA\OpenRegister\Notifications\Db\ObjectPresence
- * @uses   \OCA\OpenRegister\Notifications\Service\PresenceBeat
- */
+#[CoversClass(\OCA\OpenRegister\Notifications\Service\PresenceService::class)]
+#[UsesClass(\OCA\OpenRegister\Notifications\Db\ObjectPresence::class)]
+#[UsesClass(\OCA\OpenRegister\Notifications\Service\PresenceBeat::class)]
 final class PresenceServiceFailClosedTest extends TestCase {
 
 	private const OBJ = 'aaaaaaaa-bbbb-cccc-dddd-eeeeeeeeeeee';

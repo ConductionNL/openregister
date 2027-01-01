@@ -357,12 +357,12 @@ class FilesControllerTest extends TestCase {
 
 		$this->assertSame(
 			1,
-			substr_count($source, '$this->objectService->setSchema('),
+			substr_count($source, '$this->store->objectService->setSchema('),
 			'setSchema() must only be called from setObjectContext()'
 		);
 		$this->assertSame(
 			1,
-			substr_count($source, '$this->objectService->setRegister('),
+			substr_count($source, '$this->store->objectService->setRegister('),
 			'setRegister() must only be called from setObjectContext()'
 		);
 	}//end testNoMethodSetsSchemaOrRegisterDirectlyOutsideTheHelper()

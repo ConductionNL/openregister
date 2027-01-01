@@ -71,6 +71,17 @@ class OfficeSessionService {
 	private const OWNER = 'openregister';
 
 	/**
+	 * The richdocuments services this class uses, each with a method it calls on it.
+	 *
+	 * @var array<string, array{0: string, 1: string}>
+	 */
+	private const RICHDOCUMENTS_SERVICES = [
+		'tokenManager' => ['OCA\\Richdocuments\\TokenManager', 'getUrlSrcForMimeType'],
+		'permissionManager' => ['OCA\\Richdocuments\\PermissionManager', 'userCanEdit'],
+		'wopiMapper' => ['OCA\\Richdocuments\\Db\\WopiMapper', 'generateFileToken'],
+	];
+
+	/**
 	 * Whether Office opens a MIME type, asked once per type and request.
 	 *
 	 * @var array<string, bool>
@@ -120,13 +131,25 @@ class OfficeSessionService {
 		return new OfficeSession(
 			urlSrc: $urlSrc,
 			wopiSrc: $this->wopiSrc(fileId: $grant->fileId()),
-			access: new OfficeSessionToken(
-				token: (string)$wopi->getToken(),
-				tokenTtl: ((int)$wopi->getExpiry() * 1000),
-				readOnly: ($writable === false)
-			)
+			access: $this->sessionToken(wopi: $wopi, writable: $writable)
 		);
 	}//end openSession()
+
+	/**
+	 * The access token the Office frame posts, from the issued WOPI token row.
+	 *
+	 * @param object $wopi     The richdocuments Wopi token row.
+	 * @param bool   $writable Whether the session may write.
+	 *
+	 * @return OfficeSessionToken The token, its lifetime in milliseconds and whether it is read-only.
+	 */
+	private function sessionToken(object $wopi, bool $writable): OfficeSessionToken {
+		return new OfficeSessionToken(
+			token: (string)$wopi->getToken(),
+			tokenTtl: ((int)$wopi->getExpiry() * 1000),
+			readOnly: ($writable === false)
+		);
+	}//end sessionToken()
 
 	/**
 	 * The Office frame URL for the file's MIME type.
@@ -234,38 +257,53 @@ class OfficeSessionService {
 	 * @throws OfficeOpenRefusedException 409 when Office or one of its services is missing.
 	 */
 	private function richdocuments(): array {
-		$unavailable = new OfficeOpenRefusedException(
-			httpStatus: OfficeOpenRefusedException::UNAVAILABLE,
-			message: 'Nextcloud Office is not available on this instance.'
-		);
-
 		if ($this->isAvailable() === false) {
-			throw $unavailable;
+			throw self::officeUnavailable();
 		}
 
-		$wanted = [
-			'tokenManager' => ['OCA\\Richdocuments\\TokenManager', 'getUrlSrcForMimeType'],
-			'permissionManager' => ['OCA\\Richdocuments\\PermissionManager', 'userCanEdit'],
-			'wopiMapper' => ['OCA\\Richdocuments\\Db\\WopiMapper', 'generateFileToken'],
-		];
-
 		$services = [];
-		foreach ($wanted as $key => [$class, $method]) {
-			try {
-				$service = $this->container->get($class);
-			} catch (Throwable $e) {
-				throw $unavailable;
-			}
-
-			if (is_object($service) === false || method_exists($service, $method) === false) {
-				throw $unavailable;
-			}
-
-			$services[$key] = $service;
+		foreach (self::RICHDOCUMENTS_SERVICES as $key => [$class, $method]) {
+			$services[$key] = $this->richdocumentsService(class: $class, method: $method);
 		}
 
 		return $services;
 	}//end richdocuments()
+
+	/**
+	 * One richdocuments service from the container, or a 409 refusal.
+	 *
+	 * @param string $class  The service's class name.
+	 * @param string $method A method this class calls on it.
+	 *
+	 * @return object The service.
+	 *
+	 * @throws OfficeOpenRefusedException 409 when the service is missing or lacks the method.
+	 */
+	private function richdocumentsService(string $class, string $method): object {
+		try {
+			$service = $this->container->get($class);
+		} catch (Throwable $e) {
+			throw self::officeUnavailable();
+		}
+
+		if (is_object($service) === false || method_exists($service, $method) === false) {
+			throw self::officeUnavailable();
+		}
+
+		return $service;
+	}//end richdocumentsService()
+
+	/**
+	 * The 409 refusal for an instance without (a usable) Nextcloud Office.
+	 *
+	 * @return OfficeOpenRefusedException
+	 */
+	private static function officeUnavailable(): OfficeOpenRefusedException {
+		return new OfficeOpenRefusedException(
+			httpStatus: OfficeOpenRefusedException::UNAVAILABLE,
+			message: 'Nextcloud Office is not available on this instance.'
+		);
+	}//end officeUnavailable()
 
 	/**
 	 * The page that opens a file of an object in Nextcloud Office, or null when
@@ -273,24 +311,21 @@ class OfficeSessionService {
 	 * Office endpoint behind it run the object's read and update checks
 	 * themselves; this is only the address a list offers.
 	 *
-	 * @param string $register The register, as the route names it.
-	 * @param string $schema   The schema, as the route names it.
-	 * @param string $objectId The object's id.
-	 * @param int    $fileId   The file's id.
-	 * @param string $mimeType The file's MIME type.
+	 * @param OfficeFileAddress $file     The register, schema, object and file, as the route names them.
+	 * @param string            $mimeType The file's MIME type.
 	 *
 	 * @return string|null
 	 *
-	 * @spec openspec/changes/archive/2026-12-05-object-files-follow-object-access/tasks.md
+	 * @spec openspec/specs/file-actions/spec.md
 	 */
-	public function officePageUrl(string $register, string $schema, string $objectId, int $fileId, string $mimeType): ?string {
+	public function officePageUrl(OfficeFileAddress $file, string $mimeType): ?string {
 		if ($this->opensInOffice(mimeType: $mimeType) === false) {
 			return null;
 		}
 
 		return $this->urlGenerator->linkToRoute(
 			'openregister.files.officePage',
-			['register' => $register, 'schema' => $schema, 'id' => $objectId, 'fileId' => $fileId]
+			$file->routeParameters()
 		);
 	}//end officePageUrl()
 
@@ -301,7 +336,7 @@ class OfficeSessionService {
 	 *
 	 * @return bool
 	 *
-	 * @spec openspec/changes/archive/2026-12-05-object-files-follow-object-access/tasks.md
+	 * @spec openspec/specs/file-actions/spec.md
 	 */
 	public function opensInOffice(string $mimeType): bool {
 		if ($mimeType === '') {

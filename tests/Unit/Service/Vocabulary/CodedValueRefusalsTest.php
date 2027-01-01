@@ -30,20 +30,21 @@ use OCA\OpenRegister\Service\Vocabulary\CodedValueRules;
 use OCA\OpenRegister\Service\Vocabulary\CodedValueSubject;
 use OCA\OpenRegister\Service\Vocabulary\ConceptHierarchy;
 use OCA\OpenRegister\Service\Vocabulary\ConceptLifecycle;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 
 /**
  * The refusal order: validity window first, then leaf-only, then exclusive group.
- *
- * @covers \OCA\OpenRegister\Service\Vocabulary\CodedValueRefusals
- * @uses   \OCA\OpenRegister\Service\Vocabulary\CodedNarrowing
- * @uses   \OCA\OpenRegister\Service\Vocabulary\CodedPropertyDeclaration
- * @uses   \OCA\OpenRegister\Service\Vocabulary\CodedValueCheck
- * @uses   \OCA\OpenRegister\Service\Vocabulary\CodedValueMatch
- * @uses   \OCA\OpenRegister\Service\Vocabulary\CodedValueRules
- * @uses   \OCA\OpenRegister\Service\Vocabulary\CodedValueSubject
  */
+#[CoversClass(\OCA\OpenRegister\Service\Vocabulary\CodedValueRefusals::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Vocabulary\CodedNarrowing::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Vocabulary\CodedPropertyDeclaration::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Vocabulary\CodedValueCheck::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Vocabulary\CodedValueMatch::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Vocabulary\CodedValueRules::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Vocabulary\CodedValueSubject::class)]
 class CodedValueRefusalsTest extends TestCase {
 
 	/**

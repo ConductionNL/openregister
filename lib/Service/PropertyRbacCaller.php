@@ -26,6 +26,8 @@ namespace OCA\OpenRegister\Service;
 use OCA\OpenRegister\Kernel\Contracts\AdministratorCheck;
 use OCP\IGroupManager;
 use OCP\IUser;
+use OCA\OpenRegister\Service\Rbac\AggregateVisibilityInterface;
+use OCA\OpenRegister\Service\Rbac\RbacRuleChecks;
 use OCA\OpenRegister\Service\Rbac\RevealCollector;
 use OCP\IUserSession;
 use Psr\Log\LoggerInterface;
@@ -88,6 +90,20 @@ final class PropertyRbacCaller {
 
 		return $this->recorder;
 	}//end revealRecorder()
+
+	/**
+	 * The check whether an aggregate may summarise a property, over a property-level read check.
+	 *
+	 * @param PropertyRbacHandlerInterface $rbac   The property-level read check the summary must respect.
+	 * @param LoggerInterface              $logger The logger.
+	 *
+	 * @return AggregateVisibilityInterface A fresh check.
+	 *
+	 * @spec openspec/specs/rbac-scopes/spec.md
+	 */
+	public function aggregateVisibility(PropertyRbacHandlerInterface $rbac, LoggerInterface $logger): AggregateVisibilityInterface {
+		return RbacRuleChecks::aggregateVisibility(rbac: $rbac, logger: $logger);
+	}//end aggregateVisibility()
 
 	/**
 	 * Nextcloud's administrator verdict for a user; false for none.

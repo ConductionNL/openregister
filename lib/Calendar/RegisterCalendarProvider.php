@@ -86,7 +86,7 @@ class RegisterCalendarProvider implements ICalendarProvider {
 	 * @param string $principalUri The principal URI (e.g., principals/users/admin)
 	 * @param array $calendarUris Optional URI filter to return only specific calendars
 	 *
-	 * @return array Array of ICalendar instances
+	 * @return array<array-key, ICalendar> The ICalendar instances
 	 *
 	 * @spec openspec/specs/calendar-integration/spec.md
 	 * @spec openspec/specs/calendar-integration/spec.md
@@ -117,8 +117,22 @@ class RegisterCalendarProvider implements ICalendarProvider {
 	 * @spec openspec/specs/calendar-provider/spec.md#requirement-declared-object-dates-appear-as-platform-calendars-req-pcb-001
 	 */
 	private function calendarsFor(string $principalUri, array $calendarUris): array {
-		$calendars = [];
+		return [
+			...$this->schemaCalendars(principalUri: $principalUri, calendarUris: $calendarUris),
+			...$this->requestedViewCalendars(principalUri: $principalUri, calendarUris: $calendarUris),
+		];
+	}//end calendarsFor()
 
+	/**
+	 * The calendars of the calendar-enabled schemas, narrowed to the requested URIs.
+	 *
+	 * @param string             $principalUri The user principal
+	 * @param array<int, string> $calendarUris The requested calendar URIs; empty for all
+	 *
+	 * @return array<int, ICalendar>
+	 */
+	private function schemaCalendars(string $principalUri, array $calendarUris): array {
+		$calendars = [];
 		foreach ($this->getCalendarEnabledSchemas() as $schemaData) {
 			$calendarUri = 'openregister-schema-' . $schemaData['schema']->getId();
 			if ($this->isRequested(calendarUri: $calendarUri, calendarUris: $calendarUris) === false) {
@@ -128,6 +142,19 @@ class RegisterCalendarProvider implements ICalendarProvider {
 			$calendars[] = $this->calendarFor(schemaData: $schemaData, principalUri: $principalUri);
 		}
 
+		return $calendars;
+	}//end schemaCalendars()
+
+	/**
+	 * The principal's saved calendar views, read once per request, narrowed to the requested URIs.
+	 *
+	 * @param string             $principalUri The user principal
+	 * @param array<int, string> $calendarUris The requested calendar URIs; empty for all
+	 *
+	 * @return array<int, ICalendar>
+	 */
+	private function requestedViewCalendars(string $principalUri, array $calendarUris): array {
+		$calendars = [];
 		$this->viewCalendarsCache[$principalUri] ??= $this->declaredDates->viewCalendars(principalUri: $principalUri);
 		foreach ($this->viewCalendarsCache[$principalUri] as $viewCalendar) {
 			if ($this->isRequested(calendarUri: $viewCalendar->getUri(), calendarUris: $calendarUris) === true) {
@@ -136,7 +163,7 @@ class RegisterCalendarProvider implements ICalendarProvider {
 		}
 
 		return $calendars;
-	}//end calendarsFor()
+	}//end requestedViewCalendars()
 
 	/**
 	 * Whether a calendar is among the requested URIs (every calendar is, when none are requested).
@@ -166,8 +193,7 @@ class RegisterCalendarProvider implements ICalendarProvider {
 	private function calendarFor(array $schemaData, string $principalUri): ICalendar {
 		if ($this->declaredDates->declaresDates(schema: $schemaData['schema'], config: $schemaData['config']) === true) {
 			return $this->declaredDates->schemaCalendar(
-				schema: $schemaData['schema'],
-				config: $schemaData['config'],
+				definition: new CalendarDefinition(schema: $schemaData['schema'], config: $schemaData['config']),
 				principalUri: $principalUri
 			);
 		}
@@ -201,10 +227,7 @@ class RegisterCalendarProvider implements ICalendarProvider {
 			// Per-object ACLs gate the actual event content.
 			// Only schemas whose configuration has a calendarProvider section are
 			// read and built (the instance's other schemas are not hydrated).
-			$candidates = $this->sources->catalog->schemas()->findAllWithConfigurationKey(
-				key: 'calendarProvider',
-				_multitenancy: false
-			);
+			$candidates = $this->sources->catalog->schemas()->findAllWithConfigurationKey(key: 'calendarProvider', _multitenancy: false);
 			$this->enabledSchemasCache = $this->calendarEnabled(schemas: $candidates);
 		} catch (\Exception $e) {
 			$this->logLoadFailure(what: 'schemas', exception: $e);

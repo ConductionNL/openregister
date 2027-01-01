@@ -86,6 +86,7 @@ use OCA\OpenRegister\Db\FlowRunMapperInterface;
 use OCA\OpenRegister\Db\ObjectEntity;
 use OCA\OpenRegister\Db\Flow\FlowSelection;
 use OCA\OpenRegister\Kernel\Contracts\ListQuery;
+use OCA\OpenRegister\Repair\Support\PhantomFlowSources;
 use OCP\Migration\IOutput;
 use OCP\Migration\IRepairStep;
 use Psr\Log\LoggerInterface;
@@ -124,21 +125,39 @@ class PurgePhantomMigratedFlows implements IRepairStep {
 	private const PAGE = 200;
 
 	/**
+	 * Reads and removes rows in the flow table.
+	 *
+	 * @var FlowMapperInterface
+	 */
+	private readonly FlowMapperInterface $flowMapper;
+
+	/**
+	 * Proves a row has never been dispatched.
+	 *
+	 * @var FlowRunMapperInterface
+	 */
+	private readonly FlowRunMapperInterface $flowRunMapper;
+
+	/**
+	 * Traces a row back to the object (and its schema) it was copied from.
+	 *
+	 * @var MigratedFlowOrigins
+	 */
+	private readonly MigratedFlowOrigins $origins;
+
+	/**
 	 * Constructor.
 	 *
-	 * @param FlowMapperInterface      $flowMapper    Reads and removes rows in the flow table.
-	 * @param FlowRunMapperInterface   $flowRunMapper Proves a row has never been dispatched.
-	 * @param MigratedFlowOrigins      $origins       Traces a row back to the object (and its schema) it was copied from.
-	 * @param LoggerInterface $logger        Records every removal and every spared ambiguity.
-	 *
-	 * @return void
+	 * @param PhantomFlowSources $sources The flow tables and the origin tracer.
+	 * @param LoggerInterface    $logger  Records every removal and every spared ambiguity.
 	 */
 	public function __construct(
-		private readonly FlowMapperInterface $flowMapper,
-		private readonly FlowRunMapperInterface $flowRunMapper,
-		private readonly MigratedFlowOrigins $origins,
+		PhantomFlowSources $sources,
 		private readonly LoggerInterface $logger,
 	) {
+		$this->flowMapper = $sources->stores->flowMapper;
+		$this->flowRunMapper = $sources->stores->flowRunMapper;
+		$this->origins = $sources->origins;
 	}//end __construct()
 
 	/**
@@ -259,10 +278,7 @@ class PurgePhantomMigratedFlows implements IRepairStep {
 		$offset = 0;
 
 		while (true) {
-			$page = $this->flowMapper->findAllFlows(
-				selection: new FlowSelection(app: self::MIGRATED_APP),
-				query: new ListQuery(limit: self::PAGE, offset: $offset)
-			);
+			$page = $this->migratedPage(offset: $offset);
 
 			if (empty($page) === true) {
 				return;
@@ -277,6 +293,20 @@ class PurgePhantomMigratedFlows implements IRepairStep {
 			$offset += self::PAGE;
 		}
 	}//end migratedFlows()
+
+	/**
+	 * One page of the flows the migration wrote.
+	 *
+	 * @param int $offset Where the page starts.
+	 *
+	 * @return array The flows of that page; fewer than a page at the end.
+	 */
+	private function migratedPage(int $offset): array {
+		return $this->flowMapper->findAllFlows(
+			selection: new FlowSelection(app: self::MIGRATED_APP),
+			query: new ListQuery(limit: self::PAGE, offset: $offset)
+		);
+	}//end migratedPage()
 
 	/**
 	 * Whether this row has nothing to walk and nothing that could start it.

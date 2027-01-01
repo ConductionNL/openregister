@@ -43,6 +43,8 @@ use OCP\IGroupManager;
 use OCP\IRequest;
 use OCP\IUser;
 use OCP\IUserSession;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 
@@ -54,51 +56,54 @@ use Psr\Log\LoggerInterface;
  * Real controller, real RelationDecisionService, DecisionOwnership,
  * DecisionService and ReviewPolicyResolver; the stores are in-memory.
  *
- * @covers \OCA\OpenRegister\Controller\EntityRelationsController
- * @uses \OCA\OpenRegister\Controller\Support\EntityRelationsMappers
- * @uses \OCA\OpenRegister\Controller\Support\EntityRelationsLinks
- * @uses \OCA\OpenRegister\Controller\Support\EntityRelationsDomain
- * @uses \OCA\OpenRegister\Controller\Support\EntityRelationsPlatform
- * @uses \OCA\OpenRegister\Controller\Support\EntityRelationsControllerServices
- * @covers \OCA\OpenRegister\Service\Decision\RelationDecisionService
- * @covers \OCA\OpenRegister\Service\Decision\DecisionOwnedException
- * @uses   \OCA\OpenRegister\Service\Decision\DecisionOwnership
- * @uses   \OCA\OpenRegister\Service\Decision\DecisionService
- * @uses   \OCA\OpenRegister\Service\Decision\ReviewPolicy
- * @uses   \OCA\OpenRegister\Service\Decision\ReviewPolicyResolver
- * @uses \OCA\OpenRegister\Event\AbstractDecisionRequestEvent
- * @uses   \OCA\OpenRegister\Event\DecisionChangeRequestedEvent
- * @uses   \OCA\OpenRegister\Service\Settings\FileSettingsHandler
- * @uses   \OCA\OpenRegister\Db\Decision
- * @uses   \OCA\OpenRegister\Db\EntityRelation
- *
  * @spec openspec/specs/entity-relation-grondslagen/spec.md#requirement-a-reviewers-decision-is-changed-only-by-that-reviewer-or-a-supervisor-req-rod-001
- * @uses \OCA\OpenRegister\Db\ObjectEntity
- * @uses \OCA\OpenRegister\Db\Schema
- * @uses \OCA\OpenRegister\Exception\CustomValidationException
- * @uses \OCA\OpenRegister\Service\Decision\DecisionVisibility
- * @uses \OCA\OpenRegister\Controller\Support\AuthDenialWarning
- * @uses \OCA\OpenRegister\Controller\Support\ControllerSession
- * @uses \OCA\OpenRegister\Controller\Support\EntityRelationPatch
- * @uses \OCA\OpenRegister\Db\SchemaCatalog
- * @uses \OCA\OpenRegister\Db\Schema\ConfigurationEntryRules
- * @uses \OCA\OpenRegister\Db\Schema\ConfigurationValidator
- * @uses \OCA\OpenRegister\Db\TypedFieldsJson
- * @uses \OCA\OpenRegister\Service\Decision\DecisionQuestion
- * @uses \OCA\OpenRegister\Service\Decision\DecisionRun
- * @uses \OCA\OpenRegister\Service\Decision\DecisionVisibilityPlatform
- * @uses \OCA\OpenRegister\Service\Decision\GivenDecision
- * @uses \OCA\OpenRegister\Service\Decision\RelationDecisionStores
- * @uses \OCA\OpenRegister\Service\Decision\ReviewPolicyFileOwners
- * @uses   \OCA\OpenRegister\Db\MagicMapper\StatisticsScope
- * @uses   \OCA\OpenRegister\Kernel\Contracts\ListQuery
- * @uses   \OCA\OpenRegister\Kernel\Contracts\Value\MagicMappingOptions
- * @uses   \OCA\OpenRegister\Service\Object\PermissionCheckOptions
- * @uses   \OCA\OpenRegister\Service\Settings\EntityPatternSetSetting
- * @uses \OCA\OpenRegister\Service\Object\PermissionAsk
- * @uses \OCA\OpenRegister\Files\Service\FileSettingRules
- * @uses \OCA\OpenRegister\AppInfo\ClassAliasMap
  */
+#[CoversClass(\OCA\OpenRegister\Controller\EntityRelationsController::class)]
+#[UsesClass(\OCA\OpenRegister\Controller\Support\EntityRelationsMappers::class)]
+#[UsesClass(\OCA\OpenRegister\Controller\Support\EntityRelationsLinks::class)]
+#[UsesClass(\OCA\OpenRegister\Controller\Support\EntityRelationsDomain::class)]
+#[UsesClass(\OCA\OpenRegister\Controller\Support\EntityRelationsPlatform::class)]
+#[UsesClass(\OCA\OpenRegister\Controller\Support\EntityRelationsControllerServices::class)]
+#[CoversClass(\OCA\OpenRegister\Service\Decision\RelationDecisionService::class)]
+#[CoversClass(\OCA\OpenRegister\Service\Decision\DecisionOwnedException::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Decision\DecisionOwnership::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Decision\DecisionService::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Decision\ReviewPolicy::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Decision\ReviewPolicyResolver::class)]
+#[UsesClass(\OCA\OpenRegister\Event\AbstractDecisionRequestEvent::class)]
+#[UsesClass(\OCA\OpenRegister\Event\DecisionChangeRequestedEvent::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Settings\FileSettingsHandler::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Settings\ReviewDefaultSetting::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Settings\OpenAnonymiserPasswordStore::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Settings\AnonymisationSettingsForm::class)]
+#[UsesClass(\OCA\OpenRegister\Db\Decision::class)]
+#[UsesClass(\OCA\OpenRegister\Db\EntityRelation::class)]
+#[UsesClass(\OCA\OpenRegister\Db\ObjectEntity::class)]
+#[UsesClass(\OCA\OpenRegister\Db\Schema::class)]
+#[UsesClass(\OCA\OpenRegister\Exception\CustomValidationException::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Decision\DecisionVisibility::class)]
+#[UsesClass(\OCA\OpenRegister\Controller\Support\AuthDenialWarning::class)]
+#[UsesClass(\OCA\OpenRegister\Controller\Support\ControllerSession::class)]
+#[UsesClass(\OCA\OpenRegister\Controller\Support\EntityRelationPatch::class)]
+#[UsesClass(\OCA\OpenRegister\Db\SchemaCatalog::class)]
+#[UsesClass(\OCA\OpenRegister\Db\Schema\ConfigurationEntryRules::class)]
+#[UsesClass(\OCA\OpenRegister\Db\Schema\ConfigurationValidator::class)]
+#[UsesClass(\OCA\OpenRegister\Db\TypedFieldsJson::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Decision\DecisionQuestion::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Decision\DecisionRun::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Decision\DecisionVisibilityPlatform::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Decision\GivenDecision::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Decision\RelationDecisionStores::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Decision\ReviewPolicyFileOwners::class)]
+#[UsesClass(\OCA\OpenRegister\Db\MagicMapper\StatisticsScope::class)]
+#[UsesClass(\OCA\OpenRegister\Kernel\Contracts\ListQuery::class)]
+#[UsesClass(\OCA\OpenRegister\Kernel\Contracts\Value\MagicMappingOptions::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Object\PermissionCheckOptions::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Settings\EntityPatternSetSetting::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Object\PermissionAsk::class)]
+#[UsesClass(\OCA\OpenRegister\Files\Service\FileSettingRules::class)]
+#[UsesClass(\OCA\OpenRegister\AppInfo\ClassAliasMap::class)]
+#[UsesClass(\OCA\OpenRegister\Exception\DecisionConflictException::class)]
 class EntityRelationsDecisionOwnershipTest extends TestCase {
 
 	/**

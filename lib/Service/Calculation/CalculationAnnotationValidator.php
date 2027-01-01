@@ -45,7 +45,7 @@ namespace OCA\OpenRegister\Service\Calculation;
  *   would require a rule registry that is out of scope for this single-responsibility class.
  *
  * @spec openspec/changes/retrofit-2026-05-24-b-svc-compute-profile-org/tasks.md#task-2
- * @spec openspec/changes/calc-engine-reference-lookup/tasks.md#task-3
+ * @spec openspec/specs/computed-fields/spec.md
  */
 final class CalculationAnnotationValidator implements CalculationAnnotationValidatorInterface {
 	use PropNameReading;
@@ -54,15 +54,6 @@ final class CalculationAnnotationValidator implements CalculationAnnotationValid
 	 * Supported unit values for the dateDiff operator.
 	 */
 	private const VALID_DATE_DIFF_UNITS = ['years', 'months', 'weeks', 'days', 'hours', 'minutes', 'seconds'];
-
-	/**
-	 * Operator vocabulary recognised by the calculation evaluator.
-	 *
-	 * Read from the published catalogue rather than restated here, so a schema
-	 * can never be refused for an operator the catalogue offers an author. The
-	 * catalogue in turn sits beside the evaluator's dispatch.
-	 */
-	private const VALID_OPS = CalculationEvaluator::OPERATORS;
 
 	/**
 	 * Allowed `metric` values for an aggregate-reference declaration.
@@ -212,20 +203,44 @@ final class CalculationAnnotationValidator implements CalculationAnnotationValid
 			return;
 		}
 
+		$this->walkExpression(spec: $spec, walk: $walk);
+	}//end validateCalculation()
+
+	/**
+	 * Check a calculation's declared dependencies and collect the ones its expression reads.
+	 *
+	 * @param array<string, mixed> $spec The calculation, with its expression.
+	 * @param CalculationWalk      $walk The walk; its dependencies for this calculation are set.
+	 *
+	 * @return void
+	 */
+	private function walkExpression(array $spec, CalculationWalk $walk): void {
 		$this->checkDependsOn(spec: $spec, walk: $walk);
 		$walk->deps[$walk->name] = [];
 		$this->walk(expr: $spec['expression'], walk: $walk);
+		$this->allowStoredSelfRead(spec: $spec, walk: $walk);
+	}//end walkExpression()
 
-		// A materialised calculation reading its own name reads the value stored
-		// before this evaluation, never its own result: a default
-		// (coalesce(startDate, now)) or a write-once stamp (the DSAR breachedAt,
-		// ADR-031). The evaluator always read it so; only this check called it a
-		// cycle. A virtual self-reference, and any cycle through another
-		// calculation, is still refused.
+	/**
+	 * Drop a materialised calculation's read of its own name from its dependencies.
+	 *
+	 * A materialised calculation reading its own name reads the value stored
+	 * before this evaluation, never its own result: a default
+	 * (coalesce(startDate, now)) or a write-once stamp (the DSAR breachedAt,
+	 * ADR-031). The evaluator always read it so; only this check called it a
+	 * cycle. A virtual self-reference, and any cycle through another
+	 * calculation, is still refused.
+	 *
+	 * @param array<string, mixed> $spec The calculation.
+	 * @param CalculationWalk      $walk The walk; its dependencies for this calculation are updated.
+	 *
+	 * @return void
+	 */
+	private function allowStoredSelfRead(array $spec, CalculationWalk $walk): void {
 		if (($spec['materialise'] ?? false) === true) {
 			$walk->deps[$walk->name] = array_values(array_diff($walk->deps[$walk->name], [$walk->name]));
 		}
-	}//end validateCalculation()
+	}//end allowStoredSelfRead()
 
 	/**
 	 * Refuse a materialised calculation whose name is not a property.
@@ -348,7 +363,7 @@ final class CalculationAnnotationValidator implements CalculationAnnotationValid
 		}
 
 		$op = (string)array_key_first($expr);
-		if (array_key_exists($op, self::VALID_OPS) === false) {
+		if (CalculationOperatorTable::has($op) === false) {
 			$walk->fail(code: 'calculation-unknown-op', message: sprintf('Calculation "%s": unknown operator "%s".', $walk->name, $op));
 			return null;
 		}

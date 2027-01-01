@@ -64,7 +64,8 @@ class CalendarLinkInboundSync {
 	}//end __construct()
 
 	/**
-	 * Refresh the cached fields of every link row of an updated or moved event.
+	 * Refresh the cached fields of every link row of an updated or moved event. The event is
+	 * parsed only when there is a row to refresh.
 	 *
 	 * @param InboundCalendarObject $object The object as it now is (its calendar is the target).
 	 * @param InboundCalendarObject $source The object where it was (same as $object unless it moved).
@@ -75,24 +76,37 @@ class CalendarLinkInboundSync {
 	 */
 	public function refresh(InboundCalendarObject $object, InboundCalendarObject $source): int {
 		$rows = $this->rowsFor(object: $source);
-		// Parse only when there is a row to refresh.
-		$vevent = null;
-		if ($rows !== []) {
-			$vevent = $this->veventOf(object: $object);
+		if ($rows === []) {
+			return 0;
 		}
 
+		return $this->refreshRows(rows: $rows, object: $object);
+	}//end refresh()
+
+	/**
+	 * Apply the event as it now is to each link row and write the row.
+	 *
+	 * @param array<int, CalendarLink> $rows   The link rows of the event, at least one.
+	 * @param InboundCalendarObject    $object The object as it now is.
+	 *
+	 * @return int The number of rows refreshed; 0 when the event cannot be parsed.
+	 *
+	 * @spec openspec/specs/integration-calendar/spec.md#requirement-inbound-calendar-changes-refresh-the-link-table-req-cal-inb-001
+	 */
+	private function refreshRows(array $rows, InboundCalendarObject $object): int {
+		$vevent = $this->veventOf(object: $object);
 		if ($vevent === null) {
 			return 0;
 		}
 
 		$refreshed = 0;
 		foreach ($rows as $row) {
-			$this->applyEvent(link: $row, vevent: $vevent, object: $object);
+			$this->applyEvent(link: $row, event: ['vevent' => $vevent, 'object' => $object]);
 			$refreshed += (int) $this->write(link: $row, operation: 'refresh');
 		}
 
 		return $refreshed;
-	}//end refresh()
+	}//end refreshRows()
 
 	/**
 	 * Ensure a tagged event has its link row (create and restore).
@@ -137,7 +151,7 @@ class CalendarLinkInboundSync {
 				$this->linkMapper->delete(entity: $row);
 				$removed++;
 			} catch (Throwable $e) {
-				$this->logFailure(link: $row, operation: 'delete', error: $e);
+				$this->logFailure(what: 'delete failed for event ' . (string) $row->getEventUid(), error: $e);
 			}
 		}
 
@@ -233,7 +247,7 @@ class CalendarLinkInboundSync {
 		$link->setLinkedBy(self::LINKED_BY);
 		$link->setLinkedAt(new DateTime());
 		$link->setTaggedWithXor(true);
-		$this->applyEvent(link: $link, vevent: $vevent, object: $object);
+		$this->applyEvent(link: $link, event: ['vevent' => $vevent, 'object' => $object]);
 
 		return $link;
 	}//end newLink()
@@ -290,13 +304,13 @@ class CalendarLinkInboundSync {
 	/**
 	 * Copy the event's cached fields and location onto a link row.
 	 *
-	 * @param CalendarLink          $link   The row.
-	 * @param mixed                 $vevent The VEVENT.
-	 * @param InboundCalendarObject $object Where the event now is.
+	 * @param CalendarLink                                        $link  The row.
+	 * @param array{vevent: mixed, object: InboundCalendarObject} $event The VEVENT, and where the event now is.
 	 *
 	 * @return void
 	 */
-	private function applyEvent(CalendarLink $link, mixed $vevent, InboundCalendarObject $object): void {
+	private function applyEvent(CalendarLink $link, array $event): void {
+		[$vevent, $object] = [$event['vevent'], $event['object']];
 		$link->setSummary(self::text(vevent: $vevent, property: 'SUMMARY'));
 		$link->setLocation(self::text(vevent: $vevent, property: 'LOCATION'));
 		$link->setDtstart(self::date(vevent: $vevent, property: 'DTSTART'));
@@ -319,7 +333,7 @@ class CalendarLinkInboundSync {
 			$this->linkMapper->update(entity: $link);
 			return true;
 		} catch (Throwable $e) {
-			$this->logFailure(link: $link, operation: $operation, error: $e);
+			$this->logFailure(what: $operation . ' failed for event ' . (string) $link->getEventUid(), error: $e);
 			return false;
 		}
 	}//end write()
@@ -327,15 +341,14 @@ class CalendarLinkInboundSync {
 	/**
 	 * Log a row that could not be written.
 	 *
-	 * @param CalendarLink $link      The row.
-	 * @param string       $operation What was attempted.
-	 * @param Throwable    $error     Why it failed.
+	 * @param string    $what  What was attempted and for which event, for example `refresh failed for event <uid>`.
+	 * @param Throwable $error Why it failed.
 	 *
 	 * @return void
 	 */
-	private function logFailure(CalendarLink $link, string $operation, Throwable $error): void {
+	private function logFailure(string $what, Throwable $error): void {
 		$this->logger->warning(
-			'Calendar link ' . $operation . ' failed for event ' . (string) $link->getEventUid() . ': ' . $error->getMessage(),
+			'Calendar link ' . $what . ': ' . $error->getMessage(),
 			['exception' => $error]
 		);
 	}//end logFailure()

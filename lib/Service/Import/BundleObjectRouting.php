@@ -57,11 +57,7 @@ final class BundleObjectRouting {
 		$unassigned = [];
 
 		foreach (array_values($objects) as $index => $object) {
-			$named = null;
-			if (is_array($object) === true) {
-				$named = ($object['@self']['schema'] ?? null);
-			}
-
+			$named = self::namedSchema(object: $object);
 			if (is_string($named) === true && isset($known[$named]) === true) {
 				$bySchema[$named][] = $object;
 				continue;
@@ -72,6 +68,21 @@ final class BundleObjectRouting {
 
 		return ['bySchema' => array_filter($bySchema, static fn (array $group): bool => $group !== []), 'unassigned' => $unassigned];
 	}//end group()
+
+	/**
+	 * The schema an object names in its `@self` block, or null when it names none.
+	 *
+	 * @param mixed $object One object of the bundle.
+	 *
+	 * @return mixed The named schema as written, or null.
+	 */
+	private static function namedSchema(mixed $object): mixed {
+		if (is_array($object) === false) {
+			return null;
+		}
+
+		return ($object['@self']['schema'] ?? null);
+	}//end namedSchema()
 
 	/**
 	 * The schema ids a bundle's register is created with.
@@ -98,13 +109,27 @@ final class BundleObjectRouting {
 
 		$ids = [];
 		foreach ($listed as $entry) {
-			if (is_string($entry) === true && isset($idsBySlug[$entry]) === true && in_array($idsBySlug[$entry], $ids, true) === false) {
+			if (self::isCreatedSlug(entry: $entry, idsBySlug: $idsBySlug) === true) {
 				$ids[] = $idsBySlug[$entry];
 			}
 		}
 
-		return $ids;
+		return array_values(array_unique($ids));
 	}//end registerSchemaIds()
+
+	/**
+	 * Whether a listed entry is the slug of a schema the import created; the caller keeps each id once.
+	 *
+	 * @param mixed              $entry     One entry of the register definition's `schemas`.
+	 * @param array<string, int> $idsBySlug The ids of the schemas the import created, by slug.
+	 *
+	 * @return bool True when the entry names a created schema.
+	 *
+	 * @psalm-assert-if-true string $entry
+	 */
+	private static function isCreatedSlug(mixed $entry, array $idsBySlug): bool {
+		return is_string($entry) === true && isset($idsBySlug[$entry]) === true;
+	}//end isCreatedSlug()
 
 	/**
 	 * The import summary for the objects that could not be placed in a schema.
@@ -118,19 +143,10 @@ final class BundleObjectRouting {
 	 */
 	public static function unassignedSummary(array $unassigned, array $slugs): array {
 		$expected = implode(', ', array_map('strval', $slugs));
-		$errors   = [];
-		foreach ($unassigned as $entry) {
-			$named = 'none';
-			if (is_scalar($entry['schema']) === true) {
-				$named = (string)$entry['schema'];
-			}
-
-			$errors[] = [
-				'object' => ($entry['index'] + 1),
-				'error' => sprintf('The object names schema "%s", which is not in this register bundle (%s).', $named, $expected),
-				'type' => 'UnassignedSchema',
-			];
-		}
+		$errors   = array_map(
+			static fn (array $entry): array => self::unassignedError(entry: $entry, expected: $expected),
+			$unassigned
+		);
 
 		return [
 			'found' => count($unassigned),
@@ -141,4 +157,25 @@ final class BundleObjectRouting {
 			'warnings' => [],
 		];
 	}//end unassignedSummary()
+
+	/**
+	 * The import error for one object that could not be placed in a schema.
+	 *
+	 * @param array{index: int, schema: mixed} $entry    The unplaced object's position and named schema.
+	 * @param string                           $expected The bundle's schema slugs, comma separated.
+	 *
+	 * @return array{object: int, error: string, type: string} The error, numbering objects from 1.
+	 */
+	private static function unassignedError(array $entry, string $expected): array {
+		$named = 'none';
+		if (is_scalar($entry['schema']) === true) {
+			$named = (string)$entry['schema'];
+		}
+
+		return [
+			'object' => ($entry['index'] + 1),
+			'error' => sprintf('The object names schema "%s", which is not in this register bundle (%s).', $named, $expected),
+			'type' => 'UnassignedSchema',
+		];
+	}//end unassignedError()
 }//end class

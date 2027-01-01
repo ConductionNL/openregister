@@ -13,7 +13,7 @@
  *
  * @link      https://www.OpenRegister.app
  *
- * @spec openspec/changes/archive/2026-11-30-modelling-property-index-switch/tasks.md#1-backend
+ * @spec openspec/specs/zoeken-filteren/spec.md
  *
  * SPDX-License-Identifier: EUPL-1.2
  * SPDX-FileCopyrightText: 2026 Conduction B.V.
@@ -27,33 +27,36 @@ use Doctrine\DBAL\Platforms\AbstractPlatform;
 use Doctrine\DBAL\Platforms\MySQLPlatform;
 use Doctrine\DBAL\Platforms\PostgreSQLPlatform;
 use OCA\OpenRegister\Db\MagicMapper\MagicPgTrgmProbe;
+use OCA\OpenRegister\Db\MagicMapper\MagicPostgresIndexes;
 use OCA\OpenRegister\Db\MagicMapper\MagicTableIndexer;
 use OCA\OpenRegister\Db\MagicMapper\MagicTableIndexRun;
 use OCA\OpenRegister\Db\Schema;
 use OCA\OpenRegister\Service\Schemas\PropertyValidatorHandler;
+use OCA\OpenRegister\Service\Schemas\PropertyVocabularyTables;
 use OCP\DB\IPreparedStatement;
 use OCP\DB\IResult;
 use OCP\IDBConnection;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 use RuntimeException;
 
-/**
- * @covers \OCA\OpenRegister\Db\MagicMapper\MagicTableIndexer
- * @covers \OCA\OpenRegister\Service\Schemas\PropertyValidatorHandler
- * @uses   \OCA\OpenRegister\Db\MagicMapper\MagicColumnNameTrait
- * @uses   \OCA\OpenRegister\Db\MagicMapper\MagicColumnSql
- * @uses   \OCA\OpenRegister\Db\MagicMapper\MagicPgTrgmProbe
- * @uses   \OCA\OpenRegister\Db\MagicMapper\MagicUnaccentProbe
- * @uses   \OCA\OpenRegister\Db\MagicMapper\SearchFolding
- * @uses   \OCA\OpenRegister\Db\MagicMapper\MagicTableIndexRun
- * @uses   \OCA\OpenRegister\Db\ObjectHandling
- * @uses   \OCA\OpenRegister\Db\MagicMapper\MagicTableIdentityIndex
- * @uses   \OCA\OpenRegister\Service\Schemas\SchemaDeclarationValidators
- * @uses   \OCA\OpenRegister\Service\Schemas\UniqueConstraintEvaluator
- * @uses \OCA\OpenRegister\Db\Schema
- */
+#[CoversClass(\OCA\OpenRegister\Db\MagicMapper\MagicTableIndexer::class)]
+#[CoversClass(\OCA\OpenRegister\Service\Schemas\PropertyValidatorHandler::class)]
+#[UsesClass(\OCA\OpenRegister\Db\MagicMapper\MagicColumnNameTrait::class)]
+#[UsesClass(\OCA\OpenRegister\Db\MagicMapper\MagicColumnSql::class)]
+#[UsesClass(\OCA\OpenRegister\Db\MagicMapper\MagicPgTrgmProbe::class)]
+#[UsesClass(\OCA\OpenRegister\Db\MagicMapper\MagicUnaccentProbe::class)]
+#[UsesClass(\OCA\OpenRegister\Db\MagicMapper\SearchFolding::class)]
+#[UsesClass(\OCA\OpenRegister\Db\MagicMapper\MagicTableIndexRun::class)]
+#[UsesClass(\OCA\OpenRegister\Db\ObjectHandling::class)]
+#[UsesClass(\OCA\OpenRegister\Db\MagicMapper\MagicTableIdentityIndex::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Schemas\SchemaDeclarationValidators::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Schemas\UniqueConstraintEvaluator::class)]
+#[UsesClass(\OCA\OpenRegister\Db\Schema::class)]
+#[UsesClass(\OCA\OpenRegister\Db\MagicMapper\MagicPostgresIndexes::class)]
 class MagicMapperIndexedPropertyTest extends TestCase {
 
 	/**
@@ -100,7 +103,7 @@ class MagicMapperIndexedPropertyTest extends TestCase {
 		$db->method('prepare')->willReturn($prepared);
 
 		$this->logger = $this->createMock(LoggerInterface::class);
-		return new MagicTableIndexer($db, $this->logger, new MagicPgTrgmProbe($db, $this->logger));
+		return new MagicTableIndexer(new MagicPostgresIndexes($db, $this->logger, new MagicPgTrgmProbe($db, $this->logger)));
 	}//end indexer()
 
 	/**
@@ -254,6 +257,6 @@ class MagicMapperIndexedPropertyTest extends TestCase {
 	 */
 	public function testIndexedIsAPropertyModifier(): void {
 		$this->assertContains('indexed', PropertyValidatorHandler::vocabularyKeys());
-		$this->assertSame('boolean', PropertyValidatorHandler::MODIFIERS['indexed']['value']);
+		$this->assertSame('boolean', PropertyVocabularyTables::modifiers()['indexed']['value']);
 	}//end testIndexedIsAPropertyModifier()
 }//end class

@@ -18,26 +18,14 @@ declare(strict_types=1);
 namespace OCA\OpenRegister\Tests\Unit\Service\Integration\Providers;
 
 use OCA\OpenRegister\Service\Integration\Providers\BrpPersonFacts;
-use OCA\OpenRegister\Service\Integration\Providers\BrpPersonProvider;
+use OCA\OpenRegister\Service\Integration\Providers\BrpFamilySelection;
 use PHPUnit\Framework\TestCase;
-use ReflectionMethod;
 
 /**
- * The birth year, address and relative filters of BrpPersonProvider, read through reflection.
+ * The birth year, address and relative filters BrpPersonProvider's family answer uses.
  */
 class BrpPersonProviderStaticHelpersTest extends TestCase {
 
-	/**
-	 * Call a private static helper.
-	 *
-	 * @param string              $method The helper.
-	 * @param array<string,mixed> $args   Its named arguments.
-	 *
-	 * @return mixed
-	 */
-	private static function call(string $method, array $args): mixed {
-		return (new ReflectionMethod(BrpPersonProvider::class, $method))->invoke(null, ...$args);
-	}//end call()
 
 	/**
 	 * The birth year comes from `jaar`, a nested `datum` string or a plain date string.
@@ -74,7 +62,7 @@ class BrpPersonProviderStaticHelpersTest extends TestCase {
 			['burgerservicenummer' => ' 4 '],
 			[],
 		];
-		$kept = self::call('livingRelatives', ['relatives' => $relatives, 'relationOf' => ['2' => 'child', '4' => 'partner', '1' => 'child']]);
+		$kept = (new BrpFamilySelection())->livingRelatives(relatives: $relatives, relationOf: ['2' => 'child', '4' => 'partner', '1' => 'child']);
 
 		self::assertSame([['burgerservicenummer' => '1'], ['burgerservicenummer' => ' 4 ']], $kept);
 	}//end testLivingRelativesKeepsAskedLivingOnes()

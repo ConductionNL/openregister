@@ -31,7 +31,9 @@ declare(strict_types=1);
 
 namespace OCA\OpenRegister\Service\Export;
 
+use OCA\OpenRegister\Kernel\Contracts\Core\AuditedObject;
 use OCA\OpenRegister\Kernel\Contracts\Core\AuditRecorderInterface;
+use OCA\OpenRegister\Kernel\Contracts\Core\ExportOutcome;
 use Psr\Log\LoggerInterface;
 use Throwable;
 
@@ -108,7 +110,7 @@ class ExportAuditRecorder implements ExportAuditRecorderInterface {
 		$summary = [
 			'profile' => $refusal->profile,
 			'rowCount' => 0,
-			'verb' => ExportRightService::ACTION,
+			'verb' => ExportRightServiceInterface::ACTION,
 			'rule' => $refusal->rule,
 			'reason' => $refusal->reason,
 		];
@@ -130,11 +132,12 @@ class ExportAuditRecorder implements ExportAuditRecorderInterface {
 	private function write(ExportAuditEntry $entry): void {
 		try {
 			$this->auditTrailMapper->recordExport(
-				outcome: $entry->outcome,
-				summary: $entry->summary,
-				register: $entry->scope->register,
-				schema: $entry->scope->schema,
-				actorId: $entry->scope->actorId
+				export: new ExportOutcome(
+					outcome: $entry->outcome,
+					summary: $entry->summary,
+					target: new AuditedObject(register: $entry->scope->register, schema: $entry->scope->schema),
+					actorId: $entry->scope->actorId
+				)
 			);
 		} catch (Throwable $e) {
 			$this->logFailure(entry: $entry, error: $e);

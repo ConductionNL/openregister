@@ -27,6 +27,9 @@ namespace OCA\OpenRegister\Tests\Unit\Controller\Support;
 
 use OCA\OpenRegister\Controller\Support\SchemaConversionPreview;
 use OCA\OpenRegister\Controller\Support\SchemaMigrationDomain;
+use OCA\OpenRegister\Controller\Support\SchemaMigrationConversion;
+use OCA\OpenRegister\Controller\Support\SchemaMigrationRun;
+use OCA\OpenRegister\Controller\Support\SchemaMigrationServices;
 use OCA\OpenRegister\Db\Schema;
 use OCA\OpenRegister\Db\SchemaMapperInterface;
 use OCA\OpenRegister\Service\Schema\PropertyConversionServiceInterface;
@@ -35,14 +38,17 @@ use OCA\OpenRegister\Service\Schema\SchemaObjectReaderInterface;
 use OCA\OpenRegister\Service\Schema\SchemaRevalidatorInterface;
 use OCP\AppFramework\Db\DoesNotExistException;
 use OCP\IRequest;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 
 /**
  * The property conversion answers of the schema migration API.
- *
- * @covers \OCA\OpenRegister\Controller\Support\SchemaConversionPreview
  */
+#[CoversClass(\OCA\OpenRegister\Controller\Support\SchemaConversionPreview::class)]
+#[UsesClass(\OCA\OpenRegister\Controller\Support\SchemaMigrationDomain::class)]
+#[UsesClass(\OCA\OpenRegister\Db\Schema::class)]
 class SchemaConversionPreviewTest extends TestCase {
 	/**
 	 * @var PropertyConversionServiceInterface&MockObject The conversion service double.
@@ -71,10 +77,16 @@ class SchemaConversionPreviewTest extends TestCase {
 			$conversions = $this->conversions;
 		}
 		$domain = new SchemaMigrationDomain(
-			$this->createMock(SchemaRevalidatorInterface::class),
-			$this->createMock(SchemaMigrationServiceInterface::class),
-			$this->reader,
-			$conversions
+			migration: new SchemaMigrationRun(
+				services: new SchemaMigrationServices(
+					revalidationService: $this->createMock(SchemaRevalidatorInterface::class),
+					migrationService: $this->createMock(SchemaMigrationServiceInterface::class)
+				),
+				objectReader: $this->reader
+			),
+			conversion: new SchemaMigrationConversion(
+				conversions: $conversions
+			)
 		);
 		return new SchemaConversionPreview($domain, $this->schemas, $request);
 	}

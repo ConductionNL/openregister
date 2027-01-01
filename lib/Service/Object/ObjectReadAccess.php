@@ -189,24 +189,36 @@ class ObjectReadAccess implements ObjectReadAccessInterface, ObjectReadCheckInte
 		}
 
 		try {
-			// REGISTER FIRST: setSchema() resolves its slug inside whatever
-			// register is currently set, and ObjectService is reused across
-			// calls in one process.
-			$this->objectService->setRegister(register: $ref->register);
-			$this->objectService->setSchema(schema: $ref->schema);
-
-			return (new WriteCause())->asLookup(fn () => $this->objectService->find(
-				id: $ref->id,
-				options: new ObjectFindOptions(register: $ref->register, schema: $ref->schema, audit: $audit),
-				_rbac: true,
-				_multitenancy: true
-			));
+			return $this->lookupReadable(ref: $ref, audit: $audit);
 		} catch (MultipleObjectsReturnedException $e) {
 			throw $e;
 		} catch (\Exception $e) {
 			return null;
 		}
 	}//end findReadable()
+
+	/**
+	 * Look an object up as the signed-in user, with RBAC and multitenancy on.
+	 *
+	 * @param ObjectRef $ref   The object to find.
+	 * @param bool      $audit Whether the lookup is audited.
+	 *
+	 * @return ObjectEntity|null The object, or null when it is not found.
+	 */
+	private function lookupReadable(ObjectRef $ref, bool $audit): ?ObjectEntity {
+		// REGISTER FIRST: setSchema() resolves its slug inside whatever
+		// register is currently set, and ObjectService is reused across
+		// calls in one process.
+		$this->objectService->setRegister(register: $ref->register);
+		$this->objectService->setSchema(schema: $ref->schema);
+
+		return (new WriteCause())->asLookup(fn () => $this->objectService->find(
+			id: $ref->id,
+			options: new ObjectFindOptions(register: $ref->register, schema: $ref->schema, audit: $audit),
+			_rbac: true,
+			_multitenancy: true
+		));
+	}//end lookupReadable()
 
 	/**
 	 * The schema an object belongs to, when it resolves.

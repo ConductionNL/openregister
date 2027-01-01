@@ -82,15 +82,15 @@ final class ObjectTextSimilarity {
 	 *
 	 * @spec openspec/specs/duplicate-detection/spec.md#requirement-a-schema-can-declare-text-similarity-as-a-match-rule-req-ndt-003
 	 */
-	public function textRulesOf(array $rules): array {
+	public function textRules(array $rules): array {
 		return array_values(array_filter($rules, static fn (array $rule): bool => self::isTextRule(rule: $rule)));
-	}//end textRulesOf()
+	}//end textRules()
 
 	/**
-	 * Each text rule with a positive weight, scored at one similarity.
+	 * The text rules of a pair scored at one similarity, each with its weight; a rule weighted 0 or less is left out.
 	 *
 	 * @param array<int, array<string, mixed>> $rules      Match rules.
-	 * @param float                            $similarity The similarity between the two objects' files.
+	 * @param float                            $similarity The highest similarity between the pair's files.
 	 *
 	 * @return list<array{field: string, method: string, weight: float, similarity: float}>
 	 *
@@ -98,12 +98,8 @@ final class ObjectTextSimilarity {
 	 */
 	public function scoredRules(array $rules, float $similarity): array {
 		$scored = [];
-		foreach ($this->textRulesOf(rules: $rules) as $rule) {
-			$weight = 1.0;
-			if (is_numeric($rule['weight'] ?? null) === true) {
-				$weight = (float) $rule['weight'];
-			}
-
+		foreach ($this->textRules(rules: $rules) as $rule) {
+			$weight = self::weightOf(rule: $rule);
 			if ($weight > 0.0) {
 				$scored[] = [
 					'field' => self::MATCHED_ON, 'method' => self::METHOD,
@@ -114,6 +110,21 @@ final class ObjectTextSimilarity {
 
 		return $scored;
 	}//end scoredRules()
+
+	/**
+	 * A rule's declared weight, 1 when it declares none.
+	 *
+	 * @param array<string, mixed> $rule The match rule.
+	 *
+	 * @return float The weight.
+	 */
+	private static function weightOf(array $rule): float {
+		if (is_numeric($rule['weight'] ?? null) === true) {
+			return (float) $rule['weight'];
+		}
+
+		return 1.0;
+	}//end weightOf()
 
 	/**
 	 * The signatures of the attached files of each object, in two queries plus one per thousand files.
@@ -133,29 +144,67 @@ final class ObjectTextSimilarity {
 		}
 
 		$fileIdsByObject = $this->files->fileIdsOfObjects(uuids: $uuids);
-		$allFileIds      = [];
-		foreach ($fileIdsByObject as $fileIds) {
-			array_push($allFileIds, ...array_map('intval', $fileIds));
-		}
+		$allFileIds      = self::allFileIds(fileIdsByObject: $fileIdsByObject);
 
-		$rows = [];
-		if ($allFileIds !== []) {
-			$rows = $this->signatures->findByFileIds(fileIds: $allFileIds);
-		}
-
+		$rows       = $this->signatureRows(fileIds: $allFileIds);
 		$signatures = [];
 		foreach ($uuids as $uuid) {
-			$signatures[$uuid] = [];
-			foreach (($fileIdsByObject[$uuid] ?? []) as $fileId) {
-				$values = ($rows[(int) $fileId] ?? null)?->getSignatureValues();
-				if ($values !== null) {
-					$signatures[$uuid][] = $values;
-				}
-			}
+			$signatures[$uuid] = self::signatureValues(fileIds: ($fileIdsByObject[$uuid] ?? []), rows: $rows);
 		}
 
 		return $signatures;
 	}//end signaturesOf()
+
+	/**
+	 * The stored signatures of these files, without a query when there are none.
+	 *
+	 * @param list<int> $fileIds The file ids.
+	 *
+	 * @return array<int, \OCA\OpenRegister\Db\TextSignature> The rows, by file id.
+	 */
+	private function signatureRows(array $fileIds): array {
+		if ($fileIds === []) {
+			return [];
+		}
+
+		return $this->signatures->findByFileIds(fileIds: $fileIds);
+	}//end signatureRows()
+
+	/**
+	 * Every file id of every object, as integers, in order.
+	 *
+	 * @param array<string, array<int, int|string>> $fileIdsByObject The file ids per object uuid.
+	 *
+	 * @return list<int>
+	 */
+	private static function allFileIds(array $fileIdsByObject): array {
+		$allFileIds = [];
+		foreach ($fileIdsByObject as $fileIds) {
+			array_push($allFileIds, ...array_map('intval', $fileIds));
+		}
+
+		return $allFileIds;
+	}//end allFileIds()
+
+	/**
+	 * The signature values of one object's files, in order, leaving out a file without a signature row.
+	 *
+	 * @param array<int, int|string>                          $fileIds The object's file ids.
+	 * @param array<int, \OCA\OpenRegister\Db\TextSignature> $rows    The signature rows, by file id.
+	 *
+	 * @return list<array<mixed>>
+	 */
+	private static function signatureValues(array $fileIds, array $rows): array {
+		$values = [];
+		foreach ($fileIds as $fileId) {
+			$signature = ($rows[(int) $fileId] ?? null)?->getSignatureValues();
+			if ($signature !== null) {
+				$values[] = $signature;
+			}
+		}
+
+		return $values;
+	}//end signatureValues()
 
 	/**
 	 * The highest estimated similarity between any file of one object and any file of the other.

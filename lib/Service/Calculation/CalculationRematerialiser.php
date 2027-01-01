@@ -361,7 +361,7 @@ class CalculationRematerialiser implements CalculationRecomputeInterface {
 	private function payloadWithReferences(RematerialiseRun $run, ObjectEntity $entity): array {
 		$payload = (new CalculationPayload())->withSelf(data: $entity->getObject(), entity: $entity);
 		if ($run->referenceSpecs !== null) {
-			$payload['@ref'] = $this->evaluation->references->resolveAll(
+			$payload['@ref'] = $this->evaluation->preResolvers->references->resolveAll(
 				payload: $payload,
 				references: $run->referenceSpecs,
 				register: $entity->getRegister(),
@@ -383,13 +383,14 @@ class CalculationRematerialiser implements CalculationRecomputeInterface {
 	 * @spec openspec/specs/computed-fields/spec.md
 	 */
 	private function payloadWithAggregates(RematerialiseRun $run, array $row): ?array {
-		$outcome = $this->evaluation->aggregates->resolveOutcome(
+		$outcome = $this->evaluation->preResolvers->aggregates->resolveOutcome(
 			referrer: new ReferringObject(payload: $row['payload'], register: $row['entity']->getRegister()),
 			aggregates: $run->aggregateSpecs
 		);
 		if ($outcome['failed'] !== []) {
-			$messages = $this->aggregateFailureMessages(failed: $outcome['failed'], uuid: (string)$row['entity']->getUuid());
-			$this->reportFailedAggregates(run: $run, uuid: (string)$row['entity']->getUuid(), messages: $messages);
+			$uuid = (string)$row['entity']->getUuid();
+			$run->fail(id: $uuid, reason: RecomputeResult::REASON_AGGREGATE);
+			self::writeLines(run: $run, lines: $this->aggregateFailureMessages(failed: $outcome['failed'], uuid: $uuid));
 			return null;
 		}
 
@@ -418,22 +419,20 @@ class CalculationRematerialiser implements CalculationRecomputeInterface {
 	}//end aggregateFailureMessages()
 
 	/**
-	 * Count the row as FAILED and write its aggregate error lines.
+	 * Write the lines to the run's output.
 	 *
-	 * @param RematerialiseRun $run      The run.
-	 * @param string           $uuid     The row's uuid.
-	 * @param string[]         $messages The error lines.
+	 * @param RematerialiseRun $run   The run.
+	 * @param string[]         $lines The lines.
 	 *
 	 * @return void
 	 *
 	 * @spec openspec/specs/computed-fields/spec.md
 	 */
-	private function reportFailedAggregates(RematerialiseRun $run, string $uuid, array $messages): void {
-		$run->fail(id: $uuid, reason: RecomputeResult::REASON_AGGREGATE);
-		foreach ($messages as $message) {
-			$run->output->writeln($message);
+	private static function writeLines(RematerialiseRun $run, array $lines): void {
+		foreach ($lines as $line) {
+			$run->output->writeln($line);
 		}
-	}//end reportFailedAggregates()
+	}//end writeLines()
 
 	/**
 	 * Evaluate the materialised calculations and keep the values that differ from the stored ones.
@@ -477,11 +476,8 @@ class CalculationRematerialiser implements CalculationRecomputeInterface {
 			try {
 				$values[(string)$name] = $this->evaluatedValue(payload: $row['payload'], spec: $spec);
 			} catch (\Throwable $e) {
-				$run->fail(
-					id: (string)$row['entity']->getUuid(),
-					reason: RecomputeResult::REASON_CALCULATION,
-					message: sprintf('  <error>! %s on %s: %s</error>', (string)$name, (string)$row['entity']->getUuid(), $e->getMessage())
-				);
+				$run->fail(id: (string)$row['entity']->getUuid(), reason: RecomputeResult::REASON_CALCULATION);
+				$run->output->writeln(sprintf('  <error>! %s on %s: %s</error>', (string)$name, (string)$row['entity']->getUuid(), $e->getMessage()));
 			}
 		}
 

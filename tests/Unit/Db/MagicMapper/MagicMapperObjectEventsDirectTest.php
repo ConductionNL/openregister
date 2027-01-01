@@ -29,6 +29,7 @@ declare(strict_types=1);
 namespace OCA\OpenRegister\Tests\Unit\Db\MagicMapper;
 
 use OCA\OpenRegister\BackgroundJob\JobHandles;
+use OCA\OpenRegister\Tests\Unit\Db\MagicMapper\Support\MagicMapperFields;
 use OCA\OpenRegister\Db\AfterCommitQueue;
 use OCA\OpenRegister\Db\MagicMapper;
 use OCA\OpenRegister\Db\MagicMapper\MagicObjectChange;
@@ -40,6 +41,7 @@ use OCA\OpenRegister\Db\Schema;
 use OCA\OpenRegister\Event\DraftCreatedEvent;
 use OCA\OpenRegister\Event\ObjectCreatedEvent;
 use OCA\OpenRegister\Event\ObjectUpdatedEvent;
+use OCA\OpenRegister\Kernel\Contracts\Objects\QuietWrites;
 use OCA\OpenRegister\Service\Object\FacetCacheVersionInterface;
 use OCA\OpenRegister\Service\SystemOperationContext;
 use OCP\BackgroundJob\IJobList;
@@ -49,6 +51,8 @@ use OCP\IDBConnection;
 use OCP\IRequest;
 use OCP\IUser;
 use OCP\IUserSession;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use Psr\Container\ContainerInterface;
@@ -57,26 +61,25 @@ use ReflectionMethod;
 use ReflectionProperty;
 use RuntimeException;
 
-/**
- * @covers \OCA\OpenRegister\Db\MagicMapper
- * @uses \OCA\OpenRegister\Db\AfterCommitQueue
- * @uses \OCA\OpenRegister\Db\MagicMapper\DeferredChangeEvents
- * @uses \OCA\OpenRegister\Db\MagicMapper\DeferredEventSnapshots
- * @uses \OCA\OpenRegister\Db\MagicMapper\MagicObjectChange
- * @uses \OCA\OpenRegister\Db\MagicMapper\ObjectEventDeferral
- * @uses \OCA\OpenRegister\Db\ObjectEntity
- * @uses \OCA\OpenRegister\Db\Register
- * @uses \OCA\OpenRegister\Db\RegisterSchema
- * @uses \OCA\OpenRegister\Db\Schema
- * @uses \OCA\OpenRegister\Event\AbstractObjectEntityEvent
- * @uses \OCA\OpenRegister\Event\ObjectUpdatedEvent
- * @uses \OCA\OpenRegister\Service\AnonymousEvaluationContext
- * @uses \OCA\OpenRegister\Service\Object\ObjectEventGate
- * @uses \OCA\OpenRegister\Service\SystemOperationContext
- * @uses \OCA\OpenRegister\Db\MagicMapper\DeferredChange
- * @uses \OCA\OpenRegister\Db\MagicMapper\DeferredEventQueue
- * @uses \OCA\OpenRegister\AppInfo\ClassAliasMap
- */
+#[CoversClass(\OCA\OpenRegister\Db\MagicMapper::class)]
+#[UsesClass(\OCA\OpenRegister\Db\AfterCommitQueue::class)]
+#[UsesClass(\OCA\OpenRegister\Kernel\Contracts\Objects\QuietWrites::class)]
+#[UsesClass(\OCA\OpenRegister\Db\MagicMapper\DeferredChangeEvents::class)]
+#[UsesClass(\OCA\OpenRegister\Db\MagicMapper\DeferredEventSnapshots::class)]
+#[UsesClass(\OCA\OpenRegister\Db\MagicMapper\MagicObjectChange::class)]
+#[UsesClass(\OCA\OpenRegister\Db\MagicMapper\ObjectEventDeferral::class)]
+#[UsesClass(\OCA\OpenRegister\Db\ObjectEntity::class)]
+#[UsesClass(\OCA\OpenRegister\Db\Register::class)]
+#[UsesClass(\OCA\OpenRegister\Db\RegisterSchema::class)]
+#[UsesClass(\OCA\OpenRegister\Db\Schema::class)]
+#[UsesClass(\OCA\OpenRegister\Event\AbstractObjectEntityEvent::class)]
+#[UsesClass(\OCA\OpenRegister\Event\ObjectUpdatedEvent::class)]
+#[UsesClass(\OCA\OpenRegister\Service\AnonymousEvaluationContext::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Object\ObjectEventGate::class)]
+#[UsesClass(\OCA\OpenRegister\Service\SystemOperationContext::class)]
+#[UsesClass(\OCA\OpenRegister\Db\MagicMapper\DeferredChange::class)]
+#[UsesClass(\OCA\OpenRegister\Db\MagicMapper\DeferredEventQueue::class)]
+#[UsesClass(\OCA\OpenRegister\AppInfo\ClassAliasMap::class)]
 final class MagicMapperObjectEventsDirectTest extends TestCase {
 
 	/**
@@ -106,6 +109,13 @@ final class MagicMapperObjectEventsDirectTest extends TestCase {
 	 * @var array<int, array{0: string|null, 1: string|null}>
 	 */
 	private array $facetBumps = [];
+
+	/**
+	 * Per dispatched event, whether a quiet write frame was active when it went out.
+	 *
+	 * @var array<int, bool>
+	 */
+	private array $quietAtDispatch = [];
 
 	/**
 	 * Clear the after-commit queue around each test.
@@ -191,7 +201,8 @@ final class MagicMapperObjectEventsDirectTest extends TestCase {
 		$events = $this->createMock(IEventDispatcher::class);
 		$events->method('dispatchTyped')->willReturnCallback(
 			function (object $event): void {
-				$this->dispatched[] = $event;
+				$this->dispatched[]      = $event;
+				$this->quietAtDispatch[] = (new QuietWrites())->active();
 			}
 		);
 
@@ -214,7 +225,7 @@ final class MagicMapperObjectEventsDirectTest extends TestCase {
 			'db' => $db,
 		];
 		foreach ($values as $name => $value) {
-			(new ReflectionProperty(MagicMapper::class, $name))->setValue($mapper, $value);
+			MagicMapperFields::set($name, $mapper, $value);
 		}
 
 		return $mapper;
@@ -400,6 +411,29 @@ final class MagicMapperObjectEventsDirectTest extends TestCase {
 		$this->assertStringContainsString('queue full', $this->warnings[0]);
 	}//end testARefusedJobIsDispatchedInline()
 
+	/**
+	 * A refused job of a quiet write is dispatched inline inside a quiet frame, even when the
+	 * commit runs after the write's own quiet frame has ended; a write that was not quiet is not.
+	 *
+	 * @return void
+	 */
+	public function testARefusedJobKeepsTheQuietnessOfItsWrite(): void {
+		$mapper = $this->mapper(jobList: $this->jobList(refusal: new RuntimeException('queue full')));
+
+		(new AfterCommitQueue())->open();
+		(new QuietWrites())->during(
+			operation: function () use ($mapper): void {
+				$this->call($mapper, 'dispatchCreatedDeferred', entity: $this->object(), table: $this->table());
+			}
+		);
+		$this->call($mapper, 'dispatchCreatedDeferred', entity: $this->object(uuid: 'u-2'), table: $this->table());
+		$this->assertSame([], $this->dispatched);
+		(new AfterCommitQueue())->commit();
+
+		$this->assertSame([ObjectCreatedEvent::class, ObjectCreatedEvent::class], $this->dispatchedClasses());
+		$this->assertSame([true, false], $this->quietAtDispatch);
+	}//end testARefusedJobKeepsTheQuietnessOfItsWrite()
+
 	// ------------------------------------------------------- insert announcement
 
 	/**
@@ -503,14 +537,14 @@ final class MagicMapperObjectEventsDirectTest extends TestCase {
 		$mapper = $this->mapper();
 		$old = $this->object();
 		$new = $this->object();
-		(new ReflectionProperty(MagicMapper::class, 'replacedByLastInsert'))->setValue($mapper, $old);
+		(new ReflectionProperty(\OCA\OpenRegister\Db\MagicMapper\MagicWriteState::class, 'replacedByLastInsert'))->setValue((new \ReflectionMethod(MagicMapper::class, 'writeState'))->invoke($mapper), $old);
 
 		$this->call($mapper, 'announceInsert', inserted: $new, target: $this->table());
 
 		$this->assertSame([ObjectUpdatedEvent::class], $this->dispatchedClasses());
 		$this->assertSame($new, $this->dispatched[0]->getNewObject());
 		$this->assertSame($old, $this->dispatched[0]->getOldObject());
-		$this->assertNull((new ReflectionProperty(MagicMapper::class, 'replacedByLastInsert'))->getValue($mapper));
+		$this->assertNull((new ReflectionProperty(\OCA\OpenRegister\Db\MagicMapper\MagicWriteState::class, 'replacedByLastInsert'))->getValue((new \ReflectionMethod(MagicMapper::class, 'writeState'))->invoke($mapper)));
 		$this->assertSame([], $this->queued);
 	}//end testAnnounceInsertOfAReplacedRowIsAnUpdate()
 
@@ -521,13 +555,13 @@ final class MagicMapperObjectEventsDirectTest extends TestCase {
 	 */
 	public function testAnnounceInsertIsWithheldDuringASystemOperation(): void {
 		$mapper = $this->mapper();
-		(new ReflectionProperty(MagicMapper::class, 'replacedByLastInsert'))->setValue($mapper, $this->object());
+		(new ReflectionProperty(\OCA\OpenRegister\Db\MagicMapper\MagicWriteState::class, 'replacedByLastInsert'))->setValue((new \ReflectionMethod(MagicMapper::class, 'writeState'))->invoke($mapper), $this->object());
 
 		(new SystemOperationContext())->run(fn () => $this->call($mapper, 'announceInsert', inserted: $this->object(), target: $this->table()));
 
 		$this->assertSame([], $this->dispatched);
 		$this->assertSame([], $this->queued);
-		$this->assertNull((new ReflectionProperty(MagicMapper::class, 'replacedByLastInsert'))->getValue($mapper));
+		$this->assertNull((new ReflectionProperty(\OCA\OpenRegister\Db\MagicMapper\MagicWriteState::class, 'replacedByLastInsert'))->getValue((new \ReflectionMethod(MagicMapper::class, 'writeState'))->invoke($mapper)));
 	}//end testAnnounceInsertIsWithheldDuringASystemOperation()
 
 	/**

@@ -242,20 +242,19 @@ class DocumentStyleReader {
 			return null;
 		}
 
-		return $this->font(role: $role, family: ($entry['family'] ?? null), url: $entry['url']);
+		return $this->font(role: $role, entry: $entry);
 	}//end roleFont()
 
 	/**
 	 * One role's uploaded font, or null when it cannot be read or embedded.
 	 *
-	 * @param string $role   `heading` or `body`.
-	 * @param mixed  $family The profile's family name.
-	 * @param string $url    The profile's font URL.
+	 * @param string                               $role  `heading` or `body`.
+	 * @param array{url: string, family?: mixed} $entry The profile's entry: its font URL and family name.
 	 *
 	 * @return OdtFont|null
 	 */
-	private function font(string $role, mixed $family, string $url): ?OdtFont {
-		$fontId = $this->fontId(url: $url);
+	private function font(string $role, array $entry): ?OdtFont {
+		$fontId = $this->fontId(url: $entry['url']);
 		if ($fontId === null) {
 			return null;
 		}
@@ -265,6 +264,19 @@ class DocumentStyleReader {
 			return null;
 		}
 
+		return $this->embeddedFont(role: $role, family: ($entry['family'] ?? null), bytes: $bytes);
+	}//end font()
+
+	/**
+	 * The font to embed from its bytes, or null (logged) when they are not an embeddable font.
+	 *
+	 * @param string $role   `heading` or `body`.
+	 * @param mixed  $family The profile's family name, as stored.
+	 * @param string $bytes  The font file's bytes.
+	 *
+	 * @return OdtFont|null
+	 */
+	private function embeddedFont(string $role, mixed $family, string $bytes): ?OdtFont {
 		$font = OdtFont::fromBytes(role: $role, family: $family, bytes: $bytes);
 		if ($font === null) {
 			$this->logger->debug(
@@ -273,7 +285,7 @@ class DocumentStyleReader {
 		}
 
 		return $font;
-	}//end font()
+	}//end embeddedFont()
 
 	/**
 	 * The id of an uploaded font from its thematiq route, or null for any other URL

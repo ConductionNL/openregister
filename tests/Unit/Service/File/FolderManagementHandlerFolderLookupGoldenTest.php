@@ -32,7 +32,11 @@ use OCA\OpenRegister\Db\RegisterMapper;
 use OCA\OpenRegister\Kernel\Contracts\Core\RegisterFolderRecordsInterface;
 use OCA\OpenRegister\Service\File\FolderManagementHandler;
 use OCA\OpenRegister\Service\File\FolderManagementHandlerServices;
-use OCA\OpenRegister\Service\File\ObjectFolderOptions;
+use OCA\OpenRegister\Service\File\FolderSignals;
+use OCA\OpenRegister\Service\File\FolderCaller;
+use OCA\OpenRegister\Service\File\FolderRecordMappers;
+use OCA\OpenRegister\Service\File\FolderTree;
+use OCA\OpenRegister\Kernel\Contracts\Core\ObjectFolderOptions;
 use OCA\OpenRegister\Tests\Unit\Support\FolderDenialAuditDispatcher;
 use OCP\Files\Config\IUserMountCache;
 use OCP\Files\File;
@@ -41,6 +45,8 @@ use OCP\Files\IRootFolder;
 use OCP\Files\Node;
 use OCP\IGroupManager;
 use OCP\IUserSession;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\AbstractLogger;
@@ -50,16 +56,17 @@ use Stringable;
 
 /**
  * Stored-folder lookups, golden.
- *
- * @covers \OCA\OpenRegister\Service\File\FolderManagementHandler
- * @uses \OCA\OpenRegister\Db\Register
- * @uses \OCA\OpenRegister\Db\ObjectEntity
- * @uses \OCA\OpenRegister\Service\File\ObjectFolderOptions
- * @uses   \OCA\OpenRegister\Db\Register
- * @uses   \OCA\OpenRegister\Db\ObjectEntity
- * @uses   \OCA\OpenRegister\Service\File\ObjectFolderOptions
- * @uses \OCA\OpenRegister\Listener\FolderAccessDeniedAuditListener
  */
+#[CoversClass(\OCA\OpenRegister\Service\File\FolderManagementHandler::class)]
+#[UsesClass(\OCA\OpenRegister\Db\Register::class)]
+#[UsesClass(\OCA\OpenRegister\Db\ObjectEntity::class)]
+#[UsesClass(\OCA\OpenRegister\Kernel\Contracts\Core\ObjectFolderOptions::class)]
+#[UsesClass(\OCA\OpenRegister\Listener\FolderAccessDeniedAuditListener::class)]
+#[UsesClass(\OCA\OpenRegister\Service\File\FolderManagementHandlerServices::class)]
+#[UsesClass(\OCA\OpenRegister\Service\File\FolderCaller::class)]
+#[UsesClass(\OCA\OpenRegister\Service\File\FolderRecordMappers::class)]
+#[UsesClass(\OCA\OpenRegister\Service\File\FolderSignals::class)]
+#[UsesClass(\OCA\OpenRegister\Service\File\FolderTree::class)]
 final class FolderManagementHandlerFolderLookupGoldenTest extends TestCase {
 
 	/**
@@ -123,15 +130,20 @@ final class FolderManagementHandlerFolderLookupGoldenTest extends TestCase {
 			->setConstructorArgs(
 				[
 					new FolderManagementHandlerServices(
-						$root,
-						$this->createMock(MagicMapper::class),
-						$this->createMock(RegisterMapper::class),
-						$this->createMock(IUserSession::class),
-						$this->createMock(IGroupManager::class),
-						$logger,
-						new FolderDenialAuditDispatcher($this->createMock(AuditTrailMapper::class), $logger),
-						$this->createMock(IUserMountCache::class),
-						$this->createMock(RegisterFolderRecordsInterface::class)
+						new FolderTree($root, $this->createMock(IUserMountCache::class)),
+						new FolderRecordMappers(
+							$this->createMock(MagicMapper::class),
+							$this->createMock(RegisterMapper::class),
+							$this->createMock(RegisterFolderRecordsInterface::class)
+						),
+						new FolderCaller(
+							$this->createMock(IUserSession::class),
+							$this->createMock(IGroupManager::class)
+						),
+						new FolderSignals(
+							$logger,
+							new FolderDenialAuditDispatcher($this->createMock(AuditTrailMapper::class), $logger)
+						)
 					),
 				]
 			)

@@ -140,23 +140,36 @@ class DocumentVersions {
 	 * @spec openspec/specs/file-actions/spec.md
 	 */
 	public function read(object $version) {
-		$manager = $this->manager();
-		$stream = false;
-		$cause = null;
-		if ($manager !== null) {
-			try {
-				$stream = $manager->read($version);
-			} catch (\Throwable $e) {
-				$cause = $e;
-			}
-		}
-
+		[$stream, $cause] = $this->attemptRead(version: $version);
 		if (is_resource($stream) === false) {
 			throw new RuntimeException(self::unreadable(version: $version, cause: $cause), 0, $cause);
 		}
 
 		return $stream;
 	}//end read()
+
+	/**
+	 * Ask the versions manager for a version's bytes.
+	 *
+	 * @param object $version A version from versionsOf().
+	 *
+	 * @return array{0: mixed, 1: \Throwable|null} What the manager returned (false without a manager
+	 *                                             or on failure), and the failure.
+	 *
+	 * @spec openspec/specs/file-actions/spec.md
+	 */
+	private function attemptRead(object $version): array {
+		$manager = $this->manager();
+		if ($manager === null) {
+			return [false, null];
+		}
+
+		try {
+			return [$manager->read($version), null];
+		} catch (\Throwable $e) {
+			return [false, $e];
+		}
+	}//end attemptRead()
 
 	/**
 	 * Name the version that cannot be read, so the move report says which one and why.

@@ -21,16 +21,16 @@ namespace OCA\OpenRegister\Tests\Unit\Db\SchemaMapper;
 use Exception;
 use OCA\OpenRegister\Db\Schema;
 use OCA\OpenRegister\Db\SchemaMapper\SchemaComposition;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 
-/**
- * @covers \OCA\OpenRegister\Db\SchemaMapper\SchemaComposition
- * @uses   \OCA\OpenRegister\Db\SchemaMapper\ParentReference
- * @uses   \OCA\OpenRegister\Db\SchemaMapper\PropertyDelta
- * @uses   \OCA\OpenRegister\Db\SchemaMapper\PropertyMerge
- * @uses   \OCA\OpenRegister\Db\SchemaPropertyInheritance
- * @uses   \OCA\OpenRegister\Db\Schema
- */
+#[CoversClass(\OCA\OpenRegister\Db\SchemaMapper\SchemaComposition::class)]
+#[UsesClass(\OCA\OpenRegister\Db\SchemaMapper\ParentReference::class)]
+#[UsesClass(\OCA\OpenRegister\Db\SchemaMapper\PropertyDelta::class)]
+#[UsesClass(\OCA\OpenRegister\Db\SchemaMapper\PropertyMerge::class)]
+#[UsesClass(\OCA\OpenRegister\Db\SchemaPropertyInheritance::class)]
+#[UsesClass(\OCA\OpenRegister\Db\Schema::class)]
 class SchemaCompositionBranchesTest extends TestCase {
 
 	/**

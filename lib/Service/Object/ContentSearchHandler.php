@@ -52,6 +52,8 @@ use Psr\Log\LoggerInterface;
  * @link     https://conduction.nl
  *
  * @spec openspec/specs/zoeken-filteren/spec.md
+ *
+ * @SuppressWarnings(PHPMD.ExcessiveClassComplexity) Interim: on main before #17398 touched this class; #17019 works it off.
  */
 class ContentSearchHandler {
 	/**
@@ -81,40 +83,18 @@ class ContentSearchHandler {
 	private const CHUNK_CANDIDATE_LIMIT = 50;
 
 	/**
-	 * The paging, facet, field and scope keys the metadata-arm probe drops.
+	 * Builds and reads the metadata-arm probes.
 	 *
-	 * @var list<string>
+	 * @var ContentSearchProbes
 	 */
-	private const PROBE_DROPPED_KEYS = [
-		'_limit',
-		'_offset',
-		'_page',
-		'_facetable',
-		'_facets',
-		'_aggregations',
-		'_extend',
-		'_fields',
-		'_content_search',
-		'_register',
-		'_registers',
-		'_schema',
-		'_schemas',
-		'register',
-		'schema',
-		'_ids',
-	];
+	private readonly ContentSearchProbes $probes;
 
 	/**
-	 * The scope keys the metadata-arm probe drops from `@self`.
+	 * Resolves chunk hits to their owning objects.
 	 *
-	 * @var list<string>
+	 * @var ChunkOwnerResolver
 	 */
-	private const PROBE_DROPPED_SELF_KEYS = [
-		'register',
-		'registers',
-		'schema',
-		'schemas',
-	];
+	private readonly ChunkOwnerResolver $owners;
 
 	/**
 	 * Request-scoped memo of the resolved chunk candidates, keyed by search
@@ -164,6 +144,8 @@ class ContentSearchHandler {
 		private readonly MagicMapperInterface $objectMapper,
 		private readonly LoggerInterface $logger,
 	) {
+		$this->owners = new ChunkOwnerResolver(fileMapper: $fileMapper, objectMapper: $objectMapper, logger: $logger);
+		$this->probes = new ContentSearchProbes();
 	}//end __construct()
 
 	/**
@@ -204,35 +186,61 @@ class ContentSearchHandler {
 	 */
 	public function widen(ContentSearchWidening $widening, ContentSearchGuards $guards=new ContentSearchGuards()): array {
 		$page = $widening->page;
-		$term = $widening->searchTerm();
-		if ($term === null || $page->limit === 0) {
+		if ($widening->searchTerm() === null || $page->limit === 0) {
 			return $page->unchanged();
 		}
 
-		$guards     = $guards->forOrganisation(activeOrgUuid: $widening->activeOrgUuid);
+		$guards     = $guards->forOrganisation(activeOrgUuid: $widening->reach->activeOrgUuid);
 		$candidates = $this->resolveCandidates(widening: $widening, guards: $guards);
 		if (empty($candidates) === true) {
 			return $page->unchanged();
 		}
 
+		$chunkOnly = $this->chunkOnlyOwners(widening: $widening, candidates: $candidates, guards: $guards);
+
+		return $this->widenedPage(page: $page, chunkOnly: $chunkOnly);
+	}//end widen()
+
+	/**
+	 * The metadata page with the chunk-only owners added: their rows, the total and the groups for the facets.
+	 *
+	 * @param MetadataArmPage             $page      The metadata page, its total and its window.
+	 * @param array<string, ObjectEntity> $chunkOnly The chunk-only owners, keyed by uuid, in hit order.
+	 *
+	 * @return array{results: ObjectEntity[], total: int, chunkOnlyGroups: array<int, array{register: int, schema: int, uuids: array<int, string>}>}
+	 */
+	private function widenedPage(MetadataArmPage $page, array $chunkOnly): array {
+		return [
+			'results' => array_merge($page->results, $this->withMatchedFiles(rows: $this->pageChunkArm(page: $page, chunkOnly: $chunkOnly))),
+			'total' => $page->total + count($chunkOnly),
+			'chunkOnlyGroups' => array_values($this->probes->groupOwnersByTable(owners: $chunkOnly)),
+		];
+	}//end widenedPage()
+
+	/**
+	 * The chunk-hit owners in scope that only the chunk arm matched.
+	 *
+	 * Owners the metadata arm matches too are already in its total; the rest
+	 * is the chunk arm. This is asked of the metadata arm itself rather than
+	 * read off the page (see widen()).
+	 *
+	 * @param ContentSearchWidening $widening   The query, the metadata page and the caller's organisation.
+	 * @param ObjectEntity[]        $candidates The resolved chunk owners in hit order.
+	 * @param ContentSearchGuards   $guards     Whether RBAC and multitenancy apply, for the caller's organisation.
+	 *
+	 * @return array<string, ObjectEntity> The chunk-only owners, keyed by uuid.
+	 *
+	 * @spec openspec/specs/zoeken-filteren/spec.md
+	 */
+	private function chunkOnlyOwners(ContentSearchWidening $widening, array $candidates, ContentSearchGuards $guards): array {
 		$resolved = $this->ownersInScope(query: $widening->query, candidates: $candidates);
 		// The id restriction the metadata arm ran under (a selection, or the set a
 		// history predicate narrowed to) holds for the chunk arm too (#4038).
 		$resolved = array_filter($resolved, static fn (ObjectEntity $owner): bool => $widening->allowsId(object: $owner));
 		$resolved = $this->ownersPassingFilters(widening: $widening, owners: $resolved, guards: $guards);
 
-		// Owners the metadata arm matches too are already in its total; the
-		// rest is the chunk arm. See the docblock for why this is asked of the
-		// metadata arm itself rather than read off this page.
-		$overlap   = $this->metadataArmOverlap(widening: $widening, owners: $resolved, guards: $guards);
-		$chunkOnly = array_diff_key($resolved, $overlap);
-
-		return [
-			'results' => array_merge($page->results, $this->withMatchedFiles(rows: $this->pageChunkArm(page: $page, chunkOnly: $chunkOnly))),
-			'total' => $page->total + count($chunkOnly),
-			'chunkOnlyGroups' => array_values($this->groupOwnersByTable(owners: $chunkOnly)),
-		];
-	}//end widen()
+		return array_diff_key($resolved, $this->metadataArmOverlap(widening: $widening, owners: $resolved, guards: $guards));
+	}//end chunkOnlyOwners()
 
 	/**
 	 * The facet query over one table's chunk-only owners (#4039).
@@ -256,7 +264,7 @@ class ContentSearchHandler {
 		}
 
 		if (is_array($countQuery['@self'] ?? null) === true) {
-			foreach (self::PROBE_DROPPED_SELF_KEYS as $key) {
+			foreach ($this->probes->droppedSelfKeys() as $key) {
 				unset($countQuery['@self'][$key]);
 			}
 		}
@@ -304,11 +312,11 @@ class ContentSearchHandler {
 	 * @spec openspec/specs/zoeken-filteren/spec.md
 	 */
 	private function ownersInScope(array $query, array $candidates): array {
-		$scope = $this->resolveScope(query: $query);
+		$scope = $this->probes->resolveScope(query: $query);
 
 		$resolved = [];
 		foreach ($candidates as $object) {
-			if ($this->matchesScope(object: $object, scope: $scope) === false) {
+			if ($this->probes->matchesScope(object: $object, scope: $scope) === false) {
 				continue;
 			}
 
@@ -354,7 +362,7 @@ class ContentSearchHandler {
 
 		$remaining = array_slice($chunkOnly, max(0, $page->offset - $page->total), null, true);
 
-		return array_values(array_slice(array_diff_key($remaining, self::uuidSet(rows: $page->results)), 0, $room));
+		return array_values(array_slice(array_diff_key($remaining, $this->probes->uuidSet(rows: $page->results)), 0, $room));
 	}//end pageChunkArm()
 
 
@@ -380,7 +388,7 @@ class ContentSearchHandler {
 	 * @spec openspec/specs/search-index/spec.md
 	 */
 	private function metadataArmOverlap(ContentSearchWidening $widening, array $owners, ContentSearchGuards $guards): array {
-		$probe = $this->probeQuery(query: $widening->query);
+		$probe = $this->probes->probeQuery(query: $widening->query);
 
 		return $this->ownersTheProbeMatches(probe: $probe, owners: $owners, guards: $guards);
 	}//end metadataArmOverlap()
@@ -411,9 +419,9 @@ class ContentSearchHandler {
 	 * @spec openspec/specs/search-index/spec.md
 	 */
 	private function ownersPassingFilters(ContentSearchWidening $widening, array $owners, ContentSearchGuards $guards): array {
-		$probe = $this->probeQuery(query: $widening->query);
+		$probe = $this->probes->probeQuery(query: $widening->query);
 		unset($probe['_search']);
-		if ($owners === [] || self::hasPropertyFilters(probe: $probe) === false) {
+		if ($owners === [] || $this->probes->hasPropertyFilters(probe: $probe) === false) {
 			return $owners;
 		}
 
@@ -439,8 +447,8 @@ class ContentSearchHandler {
 	 */
 	private function ownersTheProbeMatches(array $probe, array $owners, ContentSearchGuards $guards): array {
 		$matchedUuids = [];
-		foreach ($this->groupOwnersByTable(owners: $owners) as $group) {
-			$tableProbe = self::tableProbe(probe: $probe, group: $group);
+		foreach ($this->probes->groupOwnersByTable(owners: $owners) as $group) {
+			$tableProbe = $this->probes->tableProbe(probe: $probe, group: $group);
 			$matched    = $this->objectMapper->searchObjectsPaginated(
 				searchQuery: $tableProbe,
 				countQuery: $tableProbe,
@@ -449,182 +457,11 @@ class ContentSearchHandler {
 				_multitenancy: $guards->multitenancy
 			);
 
-			$matchedUuids += self::uuidSet(rows: ($matched['results'] ?? []));
+			$matchedUuids += $this->probes->uuidSet(rows: ($matched['results'] ?? []));
 		}
 
 		return $matchedUuids;
 	}//end ownersTheProbeMatches()
-
-	/**
-	 * Whether a probe carries a filter on a property or on `@self`: any key
-	 * that is not an underscore option.
-	 *
-	 * @param array $probe The probe template.
-	 *
-	 * @psalm-param   array<string, mixed> $probe
-	 * @phpstan-param array<string, mixed> $probe
-	 *
-	 * @return bool True when the probe filters.
-	 *
-	 * @spec openspec/specs/search-index/spec.md
-	 */
-	private static function hasPropertyFilters(array $probe): bool {
-		foreach ($probe as $key => $value) {
-			if (self::isPropertyFilter(key: $key, value: $value) === true) {
-				return true;
-			}
-		}
-
-		return false;
-	}//end hasPropertyFilters()
-
-	/**
-	 * Whether one probe entry filters on a property.
-	 *
-	 * An underscore option, an empty or numeric key, and a `@self` with
-	 * nothing left after the scope keys are no filter.
-	 *
-	 * @param int|string $key   The probe key.
-	 * @param mixed      $value The probe value.
-	 *
-	 * @return bool True when the entry filters.
-	 *
-	 * @spec openspec/specs/search-index/spec.md
-	 */
-	private static function isPropertyFilter(int|string $key, mixed $value): bool {
-		if (self::isOptionKey(key: $key) === true) {
-			return false;
-		}
-
-		if ($key === '@self') {
-			return is_array($value) === true && $value !== [];
-		}
-
-		return true;
-	}//end isPropertyFilter()
-
-	/**
-	 * Whether a probe key is no property name: not a string, empty, or an underscore option.
-	 *
-	 * @param int|string $key The probe key.
-	 *
-	 * @return bool True for an option or unusable key.
-	 *
-	 * @spec openspec/specs/search-index/spec.md
-	 */
-	private static function isOptionKey(int|string $key): bool {
-		return is_string($key) === false || $key === '' || $key[0] === '_';
-	}//end isOptionKey()
-
-	/**
-	 * The probe template aimed at one table's owners.
-	 *
-	 * @param array                                           $probe The probe template from probeQuery().
-	 * @param array{register: int, schema: int, uuids: string[]} $group One table's owners.
-	 *
-	 * @return array The probe for that table.
-	 *
-	 * @psalm-param   array<string, mixed> $probe
-	 * @phpstan-param array<string, mixed> $probe
-	 * @psalm-return  array<string, mixed>
-	 * @phpstan-return array<string, mixed>
-	 *
-	 * @spec openspec/specs/search-index/spec.md
-	 */
-	private static function tableProbe(array $probe, array $group): array {
-		$probe['_register'] = $group['register'];
-		$probe['_schema']   = $group['schema'];
-		$probe['_ids']      = $group['uuids'];
-		$probe['_limit']    = count($group['uuids']);
-
-		return $probe;
-	}//end tableProbe()
-
-	/**
-	 * The uuids of the ObjectEntity rows in a list, as a set.
-	 *
-	 * Keyed on UUID, not getId(): searchObjectsInRegisterSchemaTable hydrates
-	 * ObjectEntity without populating Entity::$id (the column is `_id`), so
-	 * getId() is null on metadata-arm rows. UUID is stable across both arms.
-	 *
-	 * @param array $rows The rows a search returned.
-	 *
-	 * @return array<string, true> The uuids, as a set.
-	 *
-	 * @spec openspec/specs/search-index/spec.md
-	 */
-	private static function uuidSet(array $rows): array {
-		$uuids = [];
-		foreach ($rows as $row) {
-			if ($row instanceof ObjectEntity && $row->getUuid() !== null) {
-				$uuids[$row->getUuid()] = true;
-			}
-		}
-
-		return $uuids;
-	}//end uuidSet()
-
-
-	/**
-	 * Group resolved owners by the (register, schema) table they live in.
-	 *
-	 * @param array<string, ObjectEntity> $owners The resolved chunk owners, keyed by uuid.
-	 *
-	 * @return array<string, array{register: int, schema: int, uuids: string[]}>
-	 *
-	 * @spec openspec/specs/search-index/spec.md
-	 */
-	private function groupOwnersByTable(array $owners): array {
-		$groups = [];
-		foreach ($owners as $uuid => $object) {
-			$register = $object->getRegister();
-			$schema = $object->getSchema();
-			if ($register === null || $schema === null) {
-				continue;
-			}
-
-			$key = $register.'/'.$schema;
-			$groups[$key]['register'] = (int) $register;
-			$groups[$key]['schema'] = (int) $schema;
-			$groups[$key]['uuids'][] = $uuid;
-		}
-
-		return $groups;
-	}//end groupOwnersByTable()
-
-
-	/**
-	 * The caller's query with paging and scope stripped, ready to be aimed at
-	 * one table with `_ids`. The restriction travels as `_ids` on the
-	 * single-table path, so the scope keys are always set by the caller before
-	 * use.
-	 *
-	 * @param array $query The original search query.
-	 *
-	 * @return array The probe template.
-	 *
-	 * @psalm-param   array<string, mixed> $query
-	 * @phpstan-param array<string, mixed> $query
-	 * @psalm-return  array<string, mixed>
-	 * @phpstan-return array<string, mixed>
-	 *
-	 * @spec openspec/specs/search-index/spec.md
-	 */
-	private function probeQuery(array $query): array {
-		foreach (self::PROBE_DROPPED_KEYS as $key) {
-			unset($query[$key]);
-		}
-
-		if (is_array($query['@self'] ?? null) === true) {
-			foreach (self::PROBE_DROPPED_SELF_KEYS as $key) {
-				unset($query['@self'][$key]);
-			}
-		}
-
-		$query['_offset'] = 0;
-
-		return $query;
-	}//end probeQuery()
 
 	/**
 	 * Fetch the chunk candidates for a term and resolve each to its owning
@@ -644,32 +481,41 @@ class ContentSearchHandler {
 	 * @return ObjectEntity[] The resolved, UUID-deduplicated owners in hit order.
 	 */
 	private function resolveCandidates(ContentSearchWidening $widening, ContentSearchGuards $guards): array {
-		$term   = (string)$widening->searchTerm();
-		$groups = $widening->termGroups;
-		$key    = json_encode([$term, $groups, $guards->rbac, $guards->multitenancy]);
+		$key = json_encode([(string)$widening->searchTerm(), $widening->termGroups, $guards->rbac, $guards->multitenancy]);
 		if (is_string($key) === true && array_key_exists($key, $this->candidateCache) === true) {
 			return $this->candidateCache[$key];
 		}
 
-		$chunkHits = $this->chunkMapper->searchByKeyword(
-			search: new KeywordChunkSearch(query: $term, limit: self::CHUNK_CANDIDATE_LIMIT, unrankedFallback: true, termGroups: $groups)
-		);
-
-		$owners = [];
-		foreach ($chunkHits as $hit) {
-			$owner = $this->resolveOwningObject(hit: $hit, guards: $guards);
-			$owners[] = $owner;
-			$this->rememberMatchedFile(hit: $hit, owner: $owner);
-		}
-
-		$candidates = self::distinctOwners(owners: $owners);
-
+		$candidates = $this->freshCandidates(widening: $widening, guards: $guards);
 		if (is_string($key) === true) {
 			$this->candidateCache[$key] = $candidates;
 		}
 
 		return $candidates;
 	}//end resolveCandidates()
+
+	/**
+	 * The distinct owners of the chunks matching the search term, read through the guards; not cached.
+	 *
+	 * @param ContentSearchWidening $widening The search being widened.
+	 * @param ContentSearchGuards   $guards   The RBAC and multitenancy guards.
+	 *
+	 * @return array<int, ObjectEntity> The candidate owners.
+	 */
+	private function freshCandidates(ContentSearchWidening $widening, ContentSearchGuards $guards): array {
+		$term      = (string)$widening->searchTerm();
+		$search    = new KeywordChunkSearch(query: $term, limit: self::CHUNK_CANDIDATE_LIMIT, unrankedFallback: true, termGroups: $widening->termGroups);
+		$chunkHits = $this->chunkMapper->searchByKeyword(search: $search);
+
+		$owners = [];
+		foreach ($chunkHits as $hit) {
+			$owner = $this->owners->resolve(hit: $hit, guards: $guards);
+			$owners[] = $owner;
+			$this->rememberMatchedFile(hit: $hit, owner: $owner);
+		}
+
+		return $this->owners->distinct(owners: $owners);
+	}//end freshCandidates()
 
 	/**
 	 * Remember which file, and which archive member, a chunk-found owner was found through.
@@ -679,7 +525,7 @@ class ContentSearchHandler {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/archive/2026-12-05-archive-members-are-searchable/specs/text-extraction/spec.md#requirement-each-member-is-extracted-and-searchable-on-its-own-req-ams-002
+	 * @spec openspec/specs/text-extraction/spec.md#requirement-each-member-is-extracted-and-searchable-on-its-own-req-ams-002
 	 */
 	private function rememberMatchedFile(array $hit, ?ObjectEntity $owner): void {
 		$uuid = $owner?->getUuid();
@@ -704,7 +550,7 @@ class ContentSearchHandler {
 	 *
 	 * @psalm-assert-if-true string $uuid
 	 *
-	 * @spec openspec/changes/archive/2026-12-05-archive-members-are-searchable/specs/text-extraction/spec.md#requirement-each-member-is-extracted-and-searchable-on-its-own-req-ams-002
+	 * @spec openspec/specs/text-extraction/spec.md#requirement-each-member-is-extracted-and-searchable-on-its-own-req-ams-002
 	 */
 	private function isNewFileMatch(array $hit, ?string $uuid): bool {
 		if ($uuid === null || ($hit['entity_type'] ?? 'file') === 'object') {
@@ -721,7 +567,7 @@ class ContentSearchHandler {
 	 *
 	 * @return string|null The member's path inside the archive.
 	 *
-	 * @spec openspec/changes/archive/2026-12-05-archive-members-are-searchable/specs/text-extraction/spec.md#requirement-each-member-is-extracted-and-searchable-on-its-own-req-ams-002
+	 * @spec openspec/specs/text-extraction/spec.md#requirement-each-member-is-extracted-and-searchable-on-its-own-req-ams-002
 	 */
 	private static function archiveMember(array $hit): ?string {
 		$member = ($hit['metadata']['member'] ?? null);
@@ -745,8 +591,8 @@ class ContentSearchHandler {
 	 *
 	 * @return ObjectEntity[] The same rows.
 	 *
-	 * @spec openspec/changes/archive/2026-12-05-tables-bulk-jobs-and-file-search/design.md
-	 * @spec openspec/changes/archive/2026-12-05-archive-members-are-searchable/specs/text-extraction/spec.md#requirement-each-member-is-extracted-and-searchable-on-its-own-req-ams-002
+	 * @spec openspec/specs/zoeken-filteren/spec.md
+	 * @spec openspec/specs/text-extraction/spec.md#requirement-each-member-is-extracted-and-searchable-on-its-own-req-ams-002
 	 */
 	private function withMatchedFiles(array $rows): array {
 		foreach ($rows as $row) {
@@ -773,7 +619,7 @@ class ContentSearchHandler {
 	 *
 	 * @return string|null The file name.
 	 *
-	 * @spec openspec/changes/archive/2026-12-05-tables-bulk-jobs-and-file-search/design.md
+	 * @spec openspec/specs/zoeken-filteren/spec.md
 	 */
 	private function matchedFileName(int $fileId): ?string {
 		try {
@@ -792,181 +638,4 @@ class ContentSearchHandler {
 
 		return $name;
 	}//end matchedFileName()
-
-	/**
-	 * Resolve a single chunk hit to its owning {@see ObjectEntity}, per ZKN-CONTENT-002.
-	 *
-	 * `source_type='object'` chunks map to the object directly by id; `source_type='file'`
-	 * chunks are resolved via {@see FileMapper::findOwningObjectUuid()}. Any failure
-	 * (not found, RBAC denial, cross-tenant, unresolvable file->object join) is caught
-	 * and logged at DEBUG level — never surfaced as an error to the caller.
-	 *
-	 * @param array               $hit    One row from {@see ChunkMapper::searchByKeyword()}.
-	 * @param ContentSearchGuards $guards Whether RBAC and multitenancy apply.
-	 *
-	 * @return ObjectEntity|null The owning object, or null when it cannot be resolved.
-	 */
-	private function resolveOwningObject(array $hit, ContentSearchGuards $guards): ?ObjectEntity {
-		try {
-			$identifier = $this->ownerIdentifier(hit: $hit);
-			if ($identifier === null) {
-				return null;
-			}
-
-			return $this->objectMapper->find(identifier: $identifier, _rbac: $guards->rbac, _multitenancy: $guards->multitenancy);
-		} catch (\Throwable $e) {
-			$this->logUnresolvableHit(hit: $hit, error: $e);
-			return null;
-		}
-	}//end resolveOwningObject()
-
-	/**
-	 * The identifier a chunk hit's owner is found by: the object id, or the uuid of the file's owner.
-	 *
-	 * @param array $hit One row from {@see ChunkMapper::searchByKeyword()}.
-	 *
-	 * @return int|string|null The identifier, or null when the hit names no owner.
-	 *
-	 * @spec openspec/specs/zoeken-filteren/spec.md
-	 */
-	private function ownerIdentifier(array $hit): int|string|null {
-		$entityId = ($hit['entity_id'] ?? null);
-		if ($entityId === null || $entityId === '') {
-			return null;
-		}
-
-		if (($hit['entity_type'] ?? 'file') === 'object') {
-			return (int)$entityId;
-		}
-
-		return $this->fileMapper->findOwningObjectUuid(fileId: (int)$entityId);
-	}//end ownerIdentifier()
-
-	/**
-	 * Log, at DEBUG, a chunk hit whose owner could not be resolved.
-	 *
-	 * @param array      $hit   One row from {@see ChunkMapper::searchByKeyword()}.
-	 * @param \Throwable $error Why it could not be resolved.
-	 *
-	 * @return void
-	 *
-	 * @spec openspec/specs/zoeken-filteren/spec.md
-	 */
-	private function logUnresolvableHit(array $hit, \Throwable $error): void {
-		$this->logger->debug(
-			message: '[ContentSearchHandler] Unable to resolve owning object for chunk hit; skipping',
-			context: [
-				'file' => __FILE__,
-				'line' => __LINE__,
-				'entityType' => ($hit['entity_type'] ?? 'file'),
-				'entityId' => ($hit['entity_id'] ?? null),
-				'error' => $error->getMessage(),
-			]
-		);
-	}//end logUnresolvableHit()
-
-	/**
-	 * The resolved owners, without the unresolved ones and with each uuid once, in hit order.
-	 *
-	 * @param array<int, ObjectEntity|null> $owners The owner of each chunk hit, null when unresolved.
-	 *
-	 * @return ObjectEntity[] The distinct owners.
-	 *
-	 * @spec openspec/specs/zoeken-filteren/spec.md
-	 */
-	private static function distinctOwners(array $owners): array {
-		$distinct = [];
-		foreach ($owners as $object) {
-			$uuid = $object?->getUuid();
-			if ($uuid !== null && isset($distinct[$uuid]) === false) {
-				$distinct[$uuid] = $object;
-			}
-		}
-
-		return array_values($distinct);
-	}//end distinctOwners()
-
-	/**
-	 * Extract the caller's register/schema scope from the search query, mirroring the
-	 * key-precedence chain {@see MagicMapper::getSimpleFacets()} already uses.
-	 *
-	 * @param array $query The search query.
-	 *
-	 * @return array{registers: int[], schemas: int[]}
-	 *
-	 * @psalm-param   array<string, mixed> $query
-	 * @phpstan-param array<string, mixed> $query
-	 */
-	private function resolveScope(array $query): array {
-		$registerId = $query['@self']['register'] ?? $query['_register'] ?? $query['register'] ?? null;
-		$registerIds = $query['@self']['registers'] ?? $query['_registers'] ?? null;
-		$schemaId = $query['@self']['schema'] ?? $query['_schema'] ?? $query['schema'] ?? null;
-		$schemaIds = $query['@self']['schemas'] ?? $query['_schemas'] ?? null;
-
-		// Every key may carry one id OR a list: the unified-search provider
-		// passes its searchable allow-list as `@self.schema`. That list used
-		// to be `(int)`-cast, which PHP answers with 1 for any non-empty
-		// array, so every content-search hit was silently scoped to schema
-		// id 1 and dropped (or, if schema 1 had opted out, let through).
-		$registers = array_merge($this->idsOf(value: $registerId), $this->idsOf(value: $registerIds));
-		$schemas = array_merge($this->idsOf(value: $schemaId), $this->idsOf(value: $schemaIds));
-
-		return [
-			'registers' => array_values(array_unique($registers)),
-			'schemas' => array_values(array_unique($schemas)),
-		];
-	}//end resolveScope()
-
-	/**
-	 * Normalise one scope value (a single id, a list of ids, or null) to ints.
-	 *
-	 * @param mixed $value The raw query value.
-	 *
-	 * @return int[] The ids; empty when the value is null or carries none.
-	 */
-	private function idsOf(mixed $value): array {
-		if ($value === null) {
-			return [];
-		}
-
-		if (is_array($value) === false) {
-			return [(int)$value];
-		}
-
-		$ids = [];
-		foreach ($value as $id) {
-			if (is_scalar($id) === true) {
-				$ids[] = (int)$id;
-			}
-		}
-
-		return $ids;
-	}//end idsOf()
-
-	/**
-	 * Check whether a resolved object falls within the caller's register/schema scope.
-	 *
-	 * An empty scope list (no `_register`/`_schemas` on the query) matches everything,
-	 * consistent with an unscoped cross-schema search.
-	 *
-	 * @param ObjectEntity $object The resolved object.
-	 * @param array{registers: int[], schemas: int[]} $scope The caller's scope.
-	 *
-	 * @return bool True when the object is in scope.
-	 */
-	private function matchesScope(ObjectEntity $object, array $scope): bool {
-		if (empty($scope['registers']) === false
-			&& in_array((int)$object->getRegister(), $scope['registers'], true) === false
-		) {
-			return false;
-		}
-
-		if (empty($scope['schemas']) === false
-			&& in_array((int)$object->getSchema(), $scope['schemas'], true) === false
-		) {
-			return false;
-		}
-
-		return true;
-	}//end matchesScope()
 }//end class

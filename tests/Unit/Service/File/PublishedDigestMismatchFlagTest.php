@@ -33,6 +33,7 @@ use OCA\OpenRegister\Db\FileDigest;
 use OCA\OpenRegister\Db\FileDigestMapper;
 use OCA\OpenRegister\Db\MagicMapper\MagicObjectFinderInterface;
 use OCA\OpenRegister\Db\ObjectEntity;
+use OCA\OpenRegister\Service\File\PublishedDigestRecords;
 use OCA\OpenRegister\Service\File\PublishedDigestService;
 use OCA\OpenRegister\Service\File\PublishedDigestTrail;
 use OCA\OpenRegister\Db\AuditTrail\ObjectAuditSeal;
@@ -56,6 +57,7 @@ use RuntimeException;
 #[CoversClass(PublishedDigestService::class)]
 #[CoversClass(PublishedDownloadGuard::class)]
 #[CoversClass(PublishedDigestVerifyJob::class)]
+#[CoversClass(PublishedDigestRecords::class)]
 #[UsesClass(FileDigest::class)]
 #[UsesClass(PublishedFileChangedException::class)]
 #[UsesClass(\OCA\OpenRegister\Service\File\PublishedDigestTrail::class)]
@@ -64,6 +66,8 @@ use RuntimeException;
 #[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Db\AuditTrail::class)]
 #[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Db\AuditTrail\AuditedChange::class)]
 #[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Db\AuditTrail\AuditedChangeDetails::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\BackgroundJob\JobRuntime::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\BackgroundJob\Support\PublishedDigestWork::class)]
 class PublishedDigestMismatchFlagTest extends TestCase {
 
 	private const BYTES = 'the published decision';
@@ -189,11 +193,17 @@ class PublishedDigestMismatchFlagTest extends TestCase {
 		$root->method('getFirstNodeById')->willReturnCallback(static fn (int $id) => ($files[$id] ?? null));
 
 		$objects = $this->createMock(MagicObjectFinderInterface::class);
-		$objects->method('findAcrossAllSources')->willReturnCallback(
+		$objects->method('findAcross')->willReturnCallback(
 			static fn (): array => ['object' => ($objectFound === true ? new ObjectEntity() : null), 'register' => null, 'schema' => null]
 		);
 
-		$job = new PublishedDigestVerifyJob($this->createMock(ITimeFactory::class), $digests, $this->service(digests: $digests), $root, $objects, $this->logger());
+		$job = new PublishedDigestVerifyJob(
+			runtime: new \OCA\OpenRegister\BackgroundJob\JobRuntime(time: $this->createMock(ITimeFactory::class), logger: $this->logger()),
+			work: new \OCA\OpenRegister\BackgroundJob\Support\PublishedDigestWork(
+				records: new PublishedDigestRecords($digests, $root, $objects),
+				service: $this->service(digests: $digests)
+			)
+		);
 		(new \ReflectionMethod($job, 'run'))->invoke($job, null);
 	}
 
@@ -208,12 +218,12 @@ class PublishedDigestMismatchFlagTest extends TestCase {
 		$digests = $this->createMock(FileDigestMapper::class);
 		$digests->method('findOpenForFile')->willReturn($this->record());
 		$digests->method('flagMismatch')->willReturnCallback(
-			function (int $id, DateTime $at, string $current) use ($flagFails): int {
+			function (FileDigest $found) use ($flagFails): int {
 				if ($flagFails === true) {
 					throw new RuntimeException('table locked');
 				}
 
-				$this->flags[] = [$id, $at, $current];
+				$this->flags[] = [$found->getId(), $found->getMismatchAt(), $found->getMismatchSha256()];
 				return 1;
 			}
 		);

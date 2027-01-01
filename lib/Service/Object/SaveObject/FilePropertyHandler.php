@@ -26,13 +26,11 @@ use OCA\OpenRegister\Service\File\FileTarget;
 use OCA\OpenRegister\Kernel\Contracts\UrlFileFetchInterface;
 use OCA\OpenRegister\Service\File\UrlFetchRefused;
 use OCA\OpenRegister\Db\Schema;
-use OCA\OpenRegister\Kernel\Contracts\Core\ObjectFilesInterface;
 use OCA\OpenRegister\Service\SecurityService;
 use OCA\OpenRegister\Service\File\DocumentStoreMoveGuard;
 use OCA\OpenRegister\Kernel\Contracts\UploadMalwareCheckInterface;
 use OCA\OpenRegister\Kernel\Contracts\UploadRefusalInterface;
 use OCA\OpenRegister\Kernel\Contracts\UploadScanUnavailable;
-use Psr\Log\LoggerInterface;
 
 /**
  * Handles file property processing including upload, validation, and security checks.
@@ -58,72 +56,6 @@ use Psr\Log\LoggerInterface;
  * @SuppressWarnings(PHPMD.CouplingBetweenObjects)   Every file input format and the shared URL fetcher meet here
  */
 class FilePropertyHandler {
-
-	/**
-	 * Common file extensions that indicate downloadable files.
-	 *
-	 * @var list<string>
-	 */
-	private const COMMON_FILE_EXTENSIONS = [
-		// Documents.
-		'pdf',
-		'doc',
-		'docx',
-		'xls',
-		'xlsx',
-		'ppt',
-		'pptx',
-		'odt',
-		'ods',
-		'odp',
-		'rtf',
-		'txt',
-		'csv',
-		// Images.
-		'jpg',
-		'jpeg',
-		'png',
-		'gif',
-		'bmp',
-		'svg',
-		'webp',
-		'tiff',
-		'ico',
-		// Videos.
-		'mp4',
-		'avi',
-		'mov',
-		'wmv',
-		'flv',
-		'webm',
-		'mkv',
-		'3gp',
-		// Audio.
-		'mp3',
-		'wav',
-		'ogg',
-		'flac',
-		'aac',
-		'm4a',
-		'wma',
-		// Archives.
-		'zip',
-		'rar',
-		'7z',
-		'tar',
-		'gz',
-		'bz2',
-		'xz',
-		// Other common file types.
-		'xml',
-		'json',
-		'sql',
-		'exe',
-		'dmg',
-		'iso',
-		'deb',
-		'rpm',
-	];
 
 	/**
 	 * The keys a file object, as the file renderer returns it, may carry.
@@ -179,8 +111,8 @@ class FilePropertyHandler {
 	/**
 	 * Constructor for FilePropertyHandler.
 	 *
-	 * @param LoggerInterface             $logger      Logger for logging operations
-	 * @param ObjectFilesInterface        $fileService File service for file operations
+	 * @param FilePropertyParts           $parts       The input reader, upload guard, file writer and configs,
+	 *                                                 with the file service they write through
 	 * @param DocumentStoreMoveGuard|null $moveGuard   Holds file writes off a register being moved
 	 * @param UrlFileFetchInterface|null  $urlFetcher  The shared URL fetch (Files' UrlFileFetcher); null uses the guarded fallback.
 	 * @param UploadMalwareCheckInterface|null $malwareCheck Scans each file before it is written; without it a file is refused
@@ -188,13 +120,12 @@ class FilePropertyHandler {
 	 * @spec openspec/specs/content-versioning/spec.md
 	 */
 	public function __construct(
-		LoggerInterface $logger,
-		private readonly ObjectFilesInterface $fileService,
+		FilePropertyParts $parts,
 		private readonly ?DocumentStoreMoveGuard $moveGuard = null,
 		?UrlFileFetchInterface $urlFetcher = null,
 		private readonly ?UploadMalwareCheckInterface $malwareCheck = null,
 	) {
-		$this->parts = new FilePropertyParts(logger: $logger, fileService: $fileService);
+		$this->parts = $parts;
 		$this->urlFetcher = $urlFetcher;
 	}//end __construct()
 
@@ -348,7 +279,7 @@ class FilePropertyHandler {
 		}
 
 		$extension = strtolower(pathinfo($urlPath, PATHINFO_EXTENSION));
-		return in_array($extension, self::COMMON_FILE_EXTENSIONS) === true;
+		return in_array($extension, FileTypeTables::commonFileExtensions(), true) === true;
 	}//end hasFileExtension()
 
 	/**
@@ -679,15 +610,11 @@ class FilePropertyHandler {
 	 * @spec openspec/specs/file-actions/spec.md#requirement-every-upload-is-scanned-by-files_antivirus-and-without-it-nothing-is-accepted-req-ums-001
 	 */
 	private function addFile(FileStoreRequest $request, array $fileData): int {
-		// REQ-RDS-004: nothing is written into a register whose documents are moving.
-		$this->moveGuard?->assertNotMoving(registerId: $request->objectEntity->getRegister());
-
 		// REQ-UMS-001: the bytes the pipeline will write are scanned before anything is written.
-		$fileName = $this->generateFileName(request: $request, extension: $fileData['extension']);
-		$check = ($this->malwareCheck ?? throw new UploadScanUnavailable());
+		[$fileName, $check] = $this->prepareWrite(request: $request, fileData: $fileData);
 		$verdict = $check->scanPosted(fileName: $fileName, content: $fileData['content']);
 
-		$file = $this->fileService->addFile(
+		$file = $this->parts->fileService->addFile(
 			target: new FileTarget(object: $request->objectEntity),
 			upload: new FileUpload(
 				fileName: $fileName,
@@ -700,6 +627,29 @@ class FilePropertyHandler {
 
 		return $file->getId();
 	}//end addFile()
+
+	/**
+	 * What a file needs before it is written: its register's documents are not
+	 * moving, the name it will get, and the malware check that scans it.
+	 *
+	 * @param FileStoreRequest                                        $request  The object, property and file config.
+	 * @param array{content: string, mimeType: string, extension: string, size: int} $fileData The file data.
+	 *
+	 * @throws UploadScanUnavailable When no malware check is available.
+	 *
+	 * @return array{0: string, 1: UploadMalwareCheckInterface} The file name and the check.
+	 *
+	 * @spec openspec/specs/file-actions/spec.md#requirement-every-upload-is-scanned-by-files_antivirus-and-without-it-nothing-is-accepted-req-ums-001
+	 */
+	private function prepareWrite(FileStoreRequest $request, array $fileData): array {
+		// REQ-RDS-004: nothing is written into a register whose documents are moving.
+		$this->moveGuard?->assertNotMoving(registerId: $request->objectEntity->getRegister());
+
+		// REQ-UMS-001: without a malware check nothing is written.
+		$fileName = $this->generateFileName(request: $request, extension: $fileData['extension']);
+
+		return [$fileName, ($this->malwareCheck ?? throw new UploadScanUnavailable())];
+	}//end prepareWrite()
 
 	/**
 	 * The file data of a string input: fetched for an http(s) URL, else parsed as base64 or a data URI.
@@ -770,7 +720,7 @@ class FilePropertyHandler {
 		}
 
 		try {
-			return $this->urlFetcher->fetch(url: $url, maxBytes: PHP_INT_MAX, strict: false);
+			return $this->urlFetcher->fetchLenient(url: $url, maxBytes: PHP_INT_MAX);
 		} catch (UrlFetchRefused $refused) {
 			if ($refused->reason === UrlFetchRefused::REFUSED_ADDRESS) {
 				throw new InvalidArgumentException($refused->getMessage());

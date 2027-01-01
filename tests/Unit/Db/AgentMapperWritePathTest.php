@@ -32,6 +32,7 @@ use OCA\OpenRegister\Event\AgentCreatedEvent;
 use OCA\OpenRegister\Event\AgentDeletedEvent;
 use OCA\OpenRegister\Event\AgentUpdatedEvent;
 use OCA\OpenRegister\Mcp\Db\Agent;
+use OCA\OpenRegister\Kernel\Contracts\ListQuery;
 use OCA\OpenRegister\Mcp\Db\AgentMapper;
 use OCA\OpenRegister\Mcp\Db\AgentMapperPlatform;
 use OCP\AppFramework\Db\DoesNotExistException;
@@ -41,28 +42,30 @@ use OCP\IDBConnection;
 use OCP\IGroupManager;
 use OCP\IUser;
 use OCP\IUserSession;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 
 /**
  * The agent lookups and writes, as an admin with no active organisation.
- *
- * @covers \OCA\OpenRegister\Mcp\Db\AgentMapper
- * @uses   \OCA\OpenRegister\Mcp\Db\Agent
- * @uses   \OCA\OpenRegister\Mcp\Db\AgentColumns
- * @uses   \OCA\OpenRegister\Mcp\Db\AgentMapperPlatform
- * @uses   \OCA\OpenRegister\Event\AbstractAgentEvent
- * @uses   \OCA\OpenRegister\Event\AgentUpdatedEvent
- * @uses   \OCA\OpenRegister\Db\Tenancy\EntityRbacTrait
- * @uses   \OCA\OpenRegister\Db\Tenancy\OrganisationFilterOptions
- * @uses   \OCA\OpenRegister\Db\Tenancy\OrganisationFilterTrait
- * @uses   \OCA\OpenRegister\Db\Tenancy\OrganisationWriteGuardTrait
- * @uses   \OCA\OpenRegister\Db\Tenancy\TenancyIdentityTrait
- * @uses \OCA\OpenRegister\Kernel\Contracts\AdministratorCheck
- * @uses \OCA\OpenRegister\AppInfo\ClassAliasMap
- * @uses \OCA\OpenRegister\Db\QueryPage
- * @uses \OCA\OpenRegister\Kernel\Contracts\ListQuery
  */
+#[CoversClass(\OCA\OpenRegister\Mcp\Db\AgentMapper::class)]
+#[UsesClass(\OCA\OpenRegister\Mcp\Db\Agent::class)]
+#[UsesClass(\OCA\OpenRegister\Mcp\Db\AgentColumns::class)]
+#[UsesClass(\OCA\OpenRegister\Mcp\Db\AgentMapperPlatform::class)]
+#[UsesClass(\OCA\OpenRegister\Event\AbstractAgentEvent::class)]
+#[UsesClass(\OCA\OpenRegister\Event\AgentUpdatedEvent::class)]
+#[UsesClass(\OCA\OpenRegister\Db\Tenancy\EntityRbacTrait::class)]
+#[UsesClass(\OCA\OpenRegister\Db\Tenancy\OrganisationFilterOptions::class)]
+#[UsesClass(\OCA\OpenRegister\Db\Tenancy\OrganisationFilterTrait::class)]
+#[UsesClass(\OCA\OpenRegister\Db\Tenancy\OrganisationWriteGuardTrait::class)]
+#[UsesClass(\OCA\OpenRegister\Db\Tenancy\TenancyIdentityTrait::class)]
+#[UsesClass(\OCA\OpenRegister\Kernel\Contracts\AdministratorCheck::class)]
+#[UsesClass(\OCA\OpenRegister\AppInfo\ClassAliasMap::class)]
+#[UsesClass(\OCA\OpenRegister\Db\QueryPage::class)]
+#[UsesClass(\OCA\OpenRegister\Kernel\Contracts\ListQuery::class)]
+#[UsesClass(\OCA\OpenRegister\Db\Tenancy\MapperTenancy::class)]
 class AgentMapperWritePathTest extends TestCase {
 	use RecordingQueryBuilderTrait;
 
@@ -129,6 +132,28 @@ class AgentMapperWritePathTest extends TestCase {
 			$this->queryLog
 		);
 	}//end testFindLooksUpByIdAndKeepsGlobalAgentsVisible()
+
+	public function testAPositionalLimitInTheFirstSlotPagesTheList(): void {
+		$this->mapper(rows: [[]])->findAll(5, 2, limit: 9);
+
+		$this->assertContains('#1 setMaxResults(5)', $this->queryLog, 'the int in the first slot is the limit and wins over a named one');
+		$this->assertContains('#1 setFirstResult(2)', $this->queryLog);
+	}//end testAPositionalLimitInTheFirstSlotPagesTheList()
+
+	public function testANamedLimitPagesTheListAndNoLimitReadsEveryAgent(): void {
+		$this->mapper(rows: [[]])->findAll(limit: 3);
+		$this->assertContains('#1 setMaxResults(3)', $this->queryLog);
+
+		$this->mapper(rows: [[]])->findAll();
+		$this->assertSame([], preg_grep('/setMaxResults|setFirstResult/', $this->queryLog), 'no limit reads every agent');
+	}//end testANamedLimitPagesTheListAndNoLimitReadsEveryAgent()
+
+	public function testAGivenListQueryIsReadAsIs(): void {
+		$this->mapper(rows: [[]])->findAll(new ListQuery(limit: 4, offset: 1), limit: 9);
+
+		$this->assertContains('#1 setMaxResults(4)', $this->queryLog);
+		$this->assertContains('#1 setFirstResult(1)', $this->queryLog);
+	}//end testAGivenListQueryIsReadAsIs()
 
 	public function testListFiltersBindActiveAsBooleanListsAsInAndSkipNullAndRoute(): void {
 		$mapper = $this->mapper(rows: [[]]);

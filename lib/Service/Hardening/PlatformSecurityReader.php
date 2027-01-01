@@ -30,7 +30,7 @@
  *
  * @link https://OpenRegister.app
  *
- * @spec openspec/changes/instance-hardening-controls/specs/instance-hardening/spec.md
+ * @spec openspec/specs/instance-hardening/spec.md
  */
 
 declare(strict_types=1);
@@ -82,7 +82,7 @@ class PlatformSecurityReader {
 	 *
 	 * @return bool True when the policy applies.
 	 *
-	 * @spec openspec/changes/instance-hardening-controls/specs/instance-hardening/spec.md#requirement-the-instance-reports-every-control-against-a-declared-floor-and-refuses-a-change-that-weakens-one-req-ihc-006
+	 * @spec openspec/specs/instance-hardening/spec.md#requirement-the-instance-reports-every-control-against-a-declared-floor-and-refuses-a-change-that-weakens-one-req-ihc-006
 	 */
 	public function passwordPolicyRuns(): bool {
 		try {
@@ -101,7 +101,7 @@ class PlatformSecurityReader {
 	 *
 	 * @return array{minimumLength: int|null, blocksCommonPasswords: int|null, checksBreachDatabase: int|null} The policy.
 	 *
-	 * @spec openspec/changes/instance-hardening-controls/specs/instance-hardening/spec.md#requirement-the-instance-reports-every-control-against-a-declared-floor-and-refuses-a-change-that-weakens-one-req-ihc-006
+	 * @spec openspec/specs/instance-hardening/spec.md#requirement-the-instance-reports-every-control-against-a-declared-floor-and-refuses-a-change-that-weakens-one-req-ihc-006
 	 */
 	public function passwordPolicy(): array {
 		if ($this->passwordPolicyRuns() === false) {
@@ -125,7 +125,7 @@ class PlatformSecurityReader {
 	 *
 	 * @return array{lifetimeSeconds: int|null, rememberLoginSeconds: int|null, secondFactorEnforced: int|null} The policy.
 	 *
-	 * @spec openspec/changes/instance-hardening-controls/specs/instance-hardening/spec.md#requirement-the-instance-reports-every-control-against-a-declared-floor-and-refuses-a-change-that-weakens-one-req-ihc-006
+	 * @spec openspec/specs/instance-hardening/spec.md#requirement-the-instance-reports-every-control-against-a-declared-floor-and-refuses-a-change-that-weakens-one-req-ihc-006
 	 */
 	public function sessionPolicy(): array {
 		return [
@@ -146,7 +146,7 @@ class PlatformSecurityReader {
 	 *
 	 * @return array{throttlerEnabled: int|null, delayMilliseconds: int, attempts: int, bypassListed: bool} The state.
 	 *
-	 * @spec openspec/changes/instance-hardening-controls/specs/instance-hardening/spec.md#requirement-the-instance-reports-every-control-against-a-declared-floor-and-refuses-a-change-that-weakens-one-req-ihc-006
+	 * @spec openspec/specs/instance-hardening/spec.md#requirement-the-instance-reports-every-control-against-a-declared-floor-and-refuses-a-change-that-weakens-one-req-ihc-006
 	 */
 	public function bruteForceState(): array {
 		$enabled  = $this->throttlerEnabled();
@@ -286,11 +286,7 @@ class PlatformSecurityReader {
 	private function systemFlag(string $key): ?int {
 		try {
 			$raw = $this->platform->config->getSystemValue($key, 'false');
-			if ($raw === true || $raw === 'true' || $raw === 1 || $raw === '1') {
-				return 1;
-			}
-
-			return 0;
+			return (int) in_array($raw, [true, 'true', 1, '1'], true);
 		} catch (Throwable) {
 			return null;
 		}

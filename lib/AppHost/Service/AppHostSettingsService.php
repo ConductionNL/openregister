@@ -48,7 +48,7 @@ use Throwable;
  *   - `updateSettings()`→ writes configured keys, returns refreshed settings.
  *   - `loadConfiguration()` → imports register JSON via ConfigurationService.
  *
- * @spec openspec/changes/apphost-boilerplate-controllers/tasks.md#task-2.1
+ * @spec openspec/specs/apphost-boilerplate/spec.md
  */
 class AppHostSettingsService {
 	/**
@@ -109,7 +109,7 @@ class AppHostSettingsService {
 	 */
 	public function __construct(
 		protected readonly string $appId,
-		AppHostSettingsServices $services,
+		private readonly AppHostSettingsServices $services,
 		protected readonly IGroupManager $groupManager,
 		protected readonly IUserSession $userSession,
 	) {
@@ -149,7 +149,7 @@ class AppHostSettingsService {
 	 *
 	 * @return array<string, mixed>
 	 *
-	 * @spec openspec/changes/apphost-boilerplate-controllers/tasks.md#task-2.1
+	 * @spec openspec/specs/apphost-boilerplate/spec.md
 	 */
 	public function getSettings(): array {
 		$settings = [];
@@ -178,7 +178,7 @@ class AppHostSettingsService {
 	 *
 	 * @return array<string, mixed> Refreshed settings.
 	 *
-	 * @spec openspec/changes/apphost-boilerplate-controllers/tasks.md#task-2.1
+	 * @spec openspec/specs/apphost-boilerplate/spec.md
 	 */
 	public function updateSettings(array $data): array {
 		// Read BEFORE the write, because after it there is nothing to compare
@@ -202,62 +202,23 @@ class AppHostSettingsService {
 	/**
 	 * Record who changed what, on the hash-chained audit trail.
 	 *
-	 * 🔑 THE AUDITOR IS RESOLVED FROM THE CONTAINER AND MAY BE ABSENT. This
-	 * service is the AppHost base every fleet app extends, and it is
-	 * constructed in apps that do not have OpenRegister's own container: a
-	 * hard dependency here would be a fatal on settings pages across the
-	 * fleet. An unresolvable auditor means the change is not recorded, which
-	 * is the state every one of those apps was in before this existed.
-	 *
-	 * 🔴 IT NEVER THROWS. The setting has already been stored by the time this
-	 * runs, so a failure here would report a failed save for a change that in
-	 * fact happened: the value moved and the response denies it.
+	 * 🔑 THE AUDITOR IS RESOLVED FROM THE CONTAINER AND MAY BE ABSENT, and 🔴 IT
+	 * NEVER THROWS: the setting has already been stored by the time this runs.
+	 * Both are {@see AppHostSettingsAudit::update()}'s job.
 	 *
 	 * @param array<string, mixed> $before The settings before the write.
-	 * @param array<string, mixed> $after The settings after it.
+	 * @param array<string, mixed> $after  The settings after it.
 	 *
 	 * @return void
 	 *
 	 * @spec openspec/specs/audit-trail-immutable/spec.md
 	 */
 	private function auditSettingsChange(array $before, array $after): void {
-		try {
-			$this->recordSettingsChange(before: $before, after: $after);
-		} catch (\Throwable $e) {
-			$this->logger->warning(
-				sprintf(
-					'[AppHost:%s] Settings change was stored but not audited: %s',
-					$this->appId,
-					$e->getMessage()
-				)
-			);
-		}
+		$this->services->settingsAudit(appId: $this->appId)->update(
+			change: ['before' => $before, 'after' => $after],
+			secretKeys: fn (object $auditor, array $changedKeys): array => $this->secretKeysFor(auditor: $auditor, changedKeys: $changedKeys)
+		);
 	}//end auditSettingsChange()
-
-	/**
-	 * Hand a settings change to OpenRegister's settings-change auditor, when it can record one.
-	 *
-	 * @param array<string, mixed> $before The values before the change.
-	 * @param array<string, mixed> $after  The values after the change.
-	 *
-	 * @return void
-	 */
-	private function recordSettingsChange(array $before, array $after): void {
-		$auditor = $this->container->get(
-			'OCA\\OpenRegister\\Service\\Rbac\\SettingsChangeAuditor'
-		);
-
-		if (method_exists($auditor, 'recordUpdate') === false) {
-			return;
-		}
-
-		$auditor->recordUpdate(
-			$this->appId,
-			$before,
-			$after,
-			$this->secretKeysFor(auditor: $auditor, changedKeys: array_keys(array_merge($before, $after)))
-		);
-	}//end recordSettingsChange()
 
 	/**
 	 * Record a register configuration import as one row on the audit trail.
@@ -271,41 +232,14 @@ class AppHostSettingsService {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/archive/2026-12-05-settings-change-audit/specs/audit-trail-immutable/spec.md
+	 * @spec openspec/specs/audit-trail-immutable/spec.md
 	 */
 	protected function auditImport(array $before, bool $forced): void {
-		try {
-			$this->recordImport(keysOverwritten: $this->overwrittenKeyCount(before: $before, after: $this->getSettings()), forced: $forced);
-		} catch (\Throwable $e) {
-			$this->logger->warning(
-				sprintf(
-					'[AppHost:%s] Configuration import was stored but not audited: %s',
-					$this->appId,
-					$e->getMessage()
-				)
-			);
-		}
-	}//end auditImport()
-
-	/**
-	 * Hand an import to OpenRegister's settings-change auditor, when it can record one.
-	 *
-	 * @param int  $keysOverwritten How many stored keys the import replaced.
-	 * @param bool $forced          Whether the import was forced.
-	 *
-	 * @return void
-	 */
-	private function recordImport(int $keysOverwritten, bool $forced): void {
-		$auditor = $this->container->get(
-			'OCA\\OpenRegister\\Service\\Rbac\\SettingsChangeAuditor'
+		$this->services->settingsAudit(appId: $this->appId)->import(
+			keysOverwritten: fn (): int => $this->overwrittenKeyCount(before: $before, after: $this->getSettings()),
+			forced: $forced
 		);
-		$import  = 'OCA\\OpenRegister\\Service\\Rbac\\SettingsImport';
-		if (method_exists($auditor, 'recordImport') === false || class_exists($import) === false) {
-			return;
-		}
-
-		$auditor->recordImport($this->appId, new $import($forced, $keysOverwritten));
-	}//end recordImport()
+	}//end auditImport()
 
 	/**
 	 * How many managed keys held a value before and hold a different one after.
@@ -318,45 +252,14 @@ class AppHostSettingsService {
 	 *
 	 * @return int The count.
 	 *
-	 * @spec openspec/changes/archive/2026-12-05-settings-change-audit/specs/audit-trail-immutable/spec.md
+	 * @spec openspec/specs/audit-trail-immutable/spec.md
 	 */
 	protected function overwrittenKeyCount(array $before, array $after): int {
-		$count = 0;
-		foreach ($this->configKeys() as $key) {
-			$old = ($before[$key] ?? null);
-			if ($old === null || $old === '') {
-				continue;
-			}
-
-			if (self::settingText(value: $old) !== self::settingText(value: ($after[$key] ?? null))) {
-				$count++;
-			}
-		}
-
-		return $count;
+		return $this->services->settingsAudit(appId: $this->appId)->overwrittenKeyCount(
+			keys: $this->configKeys(),
+			change: ['before' => $before, 'after' => $after]
+		);
 	}//end overwrittenKeyCount()
-
-	/**
-	 * A setting value as the text it is stored as; non-scalars as JSON.
-	 *
-	 * Settings arrive as decoded JSON or `IAppConfig` text, so a value is a
-	 * scalar, a list or map, or absent.
-	 *
-	 * @param string|int|float|bool|array<array-key, mixed>|null $value The value.
-	 *
-	 * @return string|null The text, or null when absent.
-	 */
-	private static function settingText(string|int|float|bool|array|null $value): ?string {
-		if ($value === null) {
-			return null;
-		}
-
-		if (is_scalar($value) === true) {
-			return (string)$value;
-		}
-
-		return (string)json_encode($value);
-	}//end settingText()
 
 	/**
 	 * The feature toggles this app declares.
@@ -374,7 +277,7 @@ class AppHostSettingsService {
 	 *
 	 * @return array<int, mixed> The declared toggles.
 	 *
-	 * @spec openspec/changes/archive/2026-12-06-feature-toggle-surface/specs/apphost-settings-plane/spec.md
+	 * @spec openspec/specs/apphost-settings-plane/spec.md
 	 */
 	protected function featureDeclarations(): array {
 		if ($this->featureDeclarations !== null) {
@@ -413,7 +316,7 @@ class AppHostSettingsService {
 	 *
 	 * @return array<string, bool> The toggles.
 	 *
-	 * @spec openspec/changes/archive/2026-12-06-feature-toggle-surface/specs/apphost-settings-plane/spec.md
+	 * @spec openspec/specs/apphost-settings-plane/spec.md
 	 */
 	public function getFeatures(): array {
 		$toggles = $this->featureToggles();
@@ -431,7 +334,7 @@ class AppHostSettingsService {
 	 *
 	 * @return array{features: array<string, bool>, featureDeclarations: array<int, mixed>}
 	 *
-	 * @spec openspec/changes/archive/2026-12-06-feature-toggle-surface/specs/apphost-settings-plane/spec.md
+	 * @spec openspec/specs/apphost-settings-plane/spec.md
 	 */
 	public function featureSettings(): array {
 		return ['features' => $this->getFeatures(), 'featureDeclarations' => $this->featureDeclarations()];
@@ -446,7 +349,7 @@ class AppHostSettingsService {
 	 *
 	 * @throws \OCA\OpenRegister\AppHost\Exception\FeatureToggleRefusedException When a key is not declared.
 	 *
-	 * @spec openspec/changes/archive/2026-12-06-feature-toggle-surface/specs/apphost-settings-plane/spec.md
+	 * @spec openspec/specs/apphost-settings-plane/spec.md
 	 */
 	public function updateFeatures(array $overrides): array {
 		$toggles = $this->featureToggles();
@@ -474,7 +377,7 @@ class AppHostSettingsService {
 	 *
 	 * @return bool True when the feature is on.
 	 *
-	 * @spec openspec/changes/archive/2026-12-06-feature-toggle-surface/specs/apphost-settings-plane/spec.md
+	 * @spec openspec/specs/apphost-settings-plane/spec.md
 	 */
 	public function isFeatureEnabled(string $key): bool {
 		$toggles = $this->featureToggles();
@@ -520,7 +423,7 @@ class AppHostSettingsService {
 	 *
 	 * @return array<int, string> The secret keys.
 	 *
-	 * @spec openspec/changes/archive/2026-12-05-settings-change-audit/specs/apphost-settings-plane/spec.md
+	 * @spec openspec/specs/apphost-settings-plane/spec.md
 	 */
 	private function secretKeysFor(object $auditor, array $changedKeys): array {
 		$keys = $this->secretConfigKeys();
@@ -541,7 +444,7 @@ class AppHostSettingsService {
 	 *
 	 * @return array<string, mixed>|null The configuration.
 	 *
-	 * @spec openspec/changes/archive/2026-12-05-settings-change-audit/specs/apphost-settings-plane/spec.md
+	 * @spec openspec/specs/apphost-settings-plane/spec.md
 	 */
 	private function readableRegisterConfiguration(): ?array {
 		try {
@@ -589,7 +492,7 @@ class AppHostSettingsService {
 	 *
 	 * @SuppressWarnings(PHPMD.StaticAccess)
 	 *
-	 * @spec openspec/changes/apphost-boilerplate-controllers/tasks.md#task-2.1
+	 * @spec openspec/specs/apphost-boilerplate/spec.md
 	 *
 	 * @SuppressWarnings(PHPMD.BooleanArgumentFlag) A published signature callers pass by name; splitting it breaks consumers.
 	 */
@@ -631,14 +534,14 @@ class AppHostSettingsService {
 	 * @SuppressWarnings(PHPMD.StaticAccess) RegisterDocumentLoader::importOf() is the named constructor of the import.
 	 */
 	private function importRegisterConfiguration(bool $force): array {
-		[$data, $version] = $this->resolveRegisterConfiguration();
-		if ($data === null) {
+		$document = $this->resolveRegisterConfiguration();
+		if ($document[0] === null) {
 			return $this->registerJsonNotFound();
 		}
 
 		$configurationService = $this->container->get('OCA\OpenRegister\Kernel\Contracts\Core\AppConfigurationImportInterface');
 		$before = $this->getSettings();
-		$import = RegisterDocumentLoader::importOf(appId: $this->appId, data: $data, version: $version, force: $force);
+		$import = RegisterDocumentLoader::importOf(appId: $this->appId, document: $document, force: $force);
 		$result = $configurationService->importApp(import: $import);
 
 		if (empty($result) === false) {
@@ -726,7 +629,7 @@ class AppHostSettingsService {
 	 *                                                        `$data` is `null` when
 	 *                                                        no register JSON was found.
 	 *
-	 * @spec openspec/changes/apphost-boilerplate-controllers/tasks.md#task-2.1
+	 * @spec openspec/specs/apphost-boilerplate/spec.md
 	 */
 	protected function resolveRegisterConfiguration(): array {
 		return (new RegisterDocumentLoader(appManager: $this->appManager))->load(appId: $this->appId);

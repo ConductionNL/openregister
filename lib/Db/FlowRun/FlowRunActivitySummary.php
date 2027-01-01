@@ -71,7 +71,7 @@ final class FlowRunActivitySummary {
 
 		$ids = array_map(static fn ($id): string => (string)$id, array_keys($summary));
 
-		$counts = $this->runs->countSinceByFlow(flowIds: $ids, since: $window->since, viewer: $viewer);
+		$counts = $this->runs->countSinceByFlow(window: new FlowActivityWindow(flowIds: $ids, since: $window->since), viewer: $viewer);
 		$summary = $this->withRunCounts(summary: $summary, counts: $counts);
 
 		$runs = $this->runs->latestRunsByFlow(flowIds: $ids, viewer: $viewer);

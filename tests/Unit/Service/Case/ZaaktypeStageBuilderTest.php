@@ -20,12 +20,12 @@ namespace OCA\OpenRegister\Tests\Unit\Service\Case;
 
 use OCA\OpenRegister\Service\Case\ZaaktypeSkeletonDraft;
 use OCA\OpenRegister\Service\Case\ZaaktypeStageBuilder;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 
-/**
- * @covers \OCA\OpenRegister\Service\Case\ZaaktypeStageBuilder
- * @uses \OCA\OpenRegister\Service\Case\ZaaktypeSkeletonDraft
- */
+#[CoversClass(\OCA\OpenRegister\Service\Case\ZaaktypeStageBuilder::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Case\ZaaktypeSkeletonDraft::class)]
 final class ZaaktypeStageBuilderTest extends TestCase {
 
 	public function testFirstStageHasNoEntryAndCarriesTheTerms(): void {

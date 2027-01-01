@@ -129,8 +129,6 @@ class DecisionTableValidator implements DecisionTableValidatorInterface {
 	 *
 	 * @spec openspec/specs/flow-decision-tables/spec.md#requirement-a-table-the-evaluator-cannot-execute-is-refused-at-save
 	 *
-	 * @SuppressWarnings(PHPMD.StaticAccess) `DecisionTableEvaluator::effectiveType()`
-	 * is static precisely so validator and evaluator share one normalisation.
 	 */
 	private function validateColumns(TableValidationRun $run, string $side): array {
 		$raw = ($run->table[$side] ?? null);
@@ -140,27 +138,82 @@ class DecisionTableValidator implements DecisionTableValidatorInterface {
 			return [];
 		}
 
-		$columns = [];
-		foreach (array_values($raw) as $position => $column) {
-			$problem = $this->columnProblem(column: $column, where: sprintf('%s entry %d', $side, $position));
-			$name = trim((string)($column['name'] ?? ''));
-			if ($problem === null && in_array($name, array_column($columns, 'name'), true) === true) {
-				$problem = sprintf('%s name "%s" is declared twice; results are keyed by name, so the columns would collapse', $side, $name);
-			}
+		return $this->collectColumns(run: $run, side: $side);
+	}//end validateColumns()
 
+	/**
+	 * The usable columns of one side of a table that declares some, each problem appended to the run.
+	 *
+	 * @param TableValidationRun $run  The run: the table, and the problems, appended to.
+	 * @param string             $side `inputs` or `outputs`.
+	 *
+	 * @return array<int, array{name: string, type: string}> The usable columns, with effective types.
+	 *
+	 * @spec openspec/specs/flow-decision-tables/spec.md#requirement-a-table-the-evaluator-cannot-execute-is-refused-at-save
+	 */
+	private function collectColumns(TableValidationRun $run, string $side): array {
+		$columns = [];
+		foreach (array_values($run->table[$side]) as $position => $column) {
+			$problem = $this->entryProblem(column: $column, where: [$side, $position, array_column($columns, 'name')]);
 			if ($problem !== null) {
 				$run->problems[] = $problem;
 				continue;
 			}
 
-			$columns[] = [
-				'name' => $name,
-				'type' => DecisionTableEvaluator::effectiveType(type: (string)($column['type'] ?? 'string')),
-			];
-		}//end foreach
+			$columns[] = $this->columnEntry(column: $column);
+		}
 
 		return $columns;
-	}//end validateColumns()
+	}//end collectColumns()
+
+	/**
+	 * A valid column as the evaluator reads it: its name and its effective type.
+	 *
+	 * @param mixed $column A column that passed entryProblem().
+	 *
+	 * @return array{name: string, type: string} The column.
+	 *
+	 * @spec openspec/specs/flow-decision-tables/spec.md#requirement-a-table-the-evaluator-cannot-execute-is-refused-at-save
+	 *
+	 * @SuppressWarnings(PHPMD.StaticAccess) `DecisionTableEvaluator::effectiveType()`
+	 * is static precisely so validator and evaluator share one normalisation.
+	 */
+	private function columnEntry(mixed $column): array {
+		return [
+			'name' => self::nameOf(column: $column),
+			'type' => DecisionTableEvaluator::effectiveType(type: (string)($column['type'] ?? 'string')),
+		];
+	}//end columnEntry()
+
+	/**
+	 * Why one column entry is dropped: malformed, or a name the side already declares; null when it is kept.
+	 *
+	 * @param mixed                                      $column The column entry.
+	 * @param array{0: string, 1: int, 2: array<int, string>} $where  The side, the entry's position and the names kept so far on this side.
+	 *
+	 * @return string|null
+	 */
+	private function entryProblem(mixed $column, array $where): string|null {
+		[$side, $position, $kept] = $where;
+		$name    = self::nameOf(column: $column);
+		$problem = $this->columnProblem(column: $column, where: sprintf('%s entry %d', $side, $position));
+		if ($problem === null && in_array($name, $kept, true) === true) {
+			$problem = sprintf('%s name "%s" is declared twice; results are keyed by name, so the columns would collapse', $side, $name);
+		}
+
+		return $problem;
+	}//end entryProblem()
+
+	/**
+	 * A column entry's trimmed name; empty when it has none.
+	 *
+	 * @param mixed $column The column entry.
+	 *
+	 * @return string
+	 */
+	private static function nameOf(mixed $column): string {
+		return trim((string)($column['name'] ?? ''));
+	}//end nameOf()
 
 	/**
 	 * Why one column entry is dropped (not an object, or unnamed), or null
@@ -177,7 +230,7 @@ class DecisionTableValidator implements DecisionTableValidatorInterface {
 			return sprintf('%s is not an object', $where);
 		}
 
-		if (trim((string)($column['name'] ?? '')) === '') {
+		if (self::nameOf(column: $column) === '') {
 			return sprintf('%s has no name', $where);
 		}
 
@@ -353,12 +406,7 @@ class DecisionTableValidator implements DecisionTableValidatorInterface {
 				subject: new UnaryTestValue(value: self::PROBES[$column['type']], type: $column['type'])
 			);
 		} catch (DecisionEvaluationException $e) {
-			return sprintf(
-				'column "%s": the cell "%s" cannot be executed (%s)',
-				$column['name'],
-				$expression,
-				$e->getErrorCode()
-			);
+			return sprintf('column "%s": the cell "%s" cannot be executed (%s)', $column['name'], $expression, $e->getErrorCode());
 		}
 
 		return null;

@@ -27,7 +27,7 @@
  *
  * @link https://OpenRegister.app
  *
- * @spec openspec/changes/archive/2026-12-05-records-bulk-transition/specs/object-lifecycle/spec.md#requirement-a-bulk-job-can-move-selected-records-through-one-lifecycle-action
+ * @spec openspec/specs/object-lifecycle/spec.md#requirement-a-bulk-job-can-move-selected-records-through-one-lifecycle-action
  */
 
 declare(strict_types=1);
@@ -40,7 +40,6 @@ use OCA\OpenRegister\Exception\HookStoppedException;
 use OCA\OpenRegister\Exception\InvalidTransitionInputException;
 use OCA\OpenRegister\Exception\NotAuthorizedException;
 use OCA\OpenRegister\Service\Lifecycle\TransitionEngineInterface;
-use OCP\IUser;
 use RuntimeException;
 
 /**
@@ -49,7 +48,7 @@ use RuntimeException;
  * @SuppressWarnings(PHPMD.StaticAccess) BulkActionResult's named constructors are the outcome
  *   vocabulary every bulk action answers in.
  *
- * @spec openspec/changes/archive/2026-12-05-records-bulk-transition/specs/object-lifecycle/spec.md#requirement-a-bulk-job-can-move-selected-records-through-one-lifecycle-action
+ * @spec openspec/specs/object-lifecycle/spec.md#requirement-a-bulk-job-can-move-selected-records-through-one-lifecycle-action
  */
 class TransitionAction implements TransitionActionInterface {
 
@@ -70,7 +69,7 @@ class TransitionAction implements TransitionActionInterface {
 	 *
 	 * @return string The id.
 	 *
-	 * @spec openspec/changes/archive/2026-12-05-records-bulk-transition/tasks.md#task-1.2
+	 * @spec openspec/specs/object-lifecycle/spec.md#requirement-a-bulk-job-can-move-selected-records-through-one-lifecycle-action
 	 */
 	#[\Override]
 	public function getId(): string {
@@ -82,7 +81,7 @@ class TransitionAction implements TransitionActionInterface {
 	 *
 	 * @return string The label.
 	 *
-	 * @spec openspec/changes/archive/2026-12-05-records-bulk-transition/tasks.md#task-1.2
+	 * @spec openspec/specs/object-lifecycle/spec.md#requirement-a-bulk-job-can-move-selected-records-through-one-lifecycle-action
 	 */
 	#[\Override]
 	public function getLabel(): string {
@@ -94,7 +93,7 @@ class TransitionAction implements TransitionActionInterface {
 	 *
 	 * @return string The description.
 	 *
-	 * @spec openspec/changes/archive/2026-12-05-records-bulk-transition/tasks.md#task-1.2
+	 * @spec openspec/specs/object-lifecycle/spec.md#requirement-a-bulk-job-can-move-selected-records-through-one-lifecycle-action
 	 */
 	#[\Override]
 	public function getDescription(): string {
@@ -106,7 +105,7 @@ class TransitionAction implements TransitionActionInterface {
 	 *
 	 * @return bool False.
 	 *
-	 * @spec openspec/changes/archive/2026-12-05-records-bulk-transition/tasks.md#task-1.2
+	 * @spec openspec/specs/object-lifecycle/spec.md#requirement-a-bulk-job-can-move-selected-records-through-one-lifecycle-action
 	 */
 	#[\Override]
 	public function requiresJustification(): bool {
@@ -118,7 +117,7 @@ class TransitionAction implements TransitionActionInterface {
 	 *
 	 * @return array<int, string> The homogeneity guard.
 	 *
-	 * @spec openspec/changes/archive/2026-12-05-records-bulk-transition/tasks.md#task-1.2
+	 * @spec openspec/specs/object-lifecycle/spec.md#requirement-a-bulk-job-can-move-selected-records-through-one-lifecycle-action
 	 */
 	#[\Override]
 	public function getGuards(): array {
@@ -134,7 +133,7 @@ class TransitionAction implements TransitionActionInterface {
 	 *
 	 * @throws InvalidArgumentException When they are unusable.
 	 *
-	 * @spec openspec/changes/archive/2026-12-05-records-bulk-transition/tasks.md#task-1.2
+	 * @spec openspec/specs/object-lifecycle/spec.md#requirement-a-bulk-job-can-move-selected-records-through-one-lifecycle-action
 	 */
 	#[\Override]
 	public function validateParameters(array $parameters): void {
@@ -167,19 +166,42 @@ class TransitionAction implements TransitionActionInterface {
 	 *
 	 * @return BulkActionResult The outcome.
 	 *
-	 * @spec openspec/changes/archive/2026-12-05-records-bulk-transition/tasks.md#task-1.2
+	 * @spec openspec/specs/object-lifecycle/spec.md#requirement-a-bulk-job-can-move-selected-records-through-one-lifecycle-action
 	 */
 	public function apply(BulkStep $step): BulkActionResult {
-		$action = trim((string)($step->parameters['action'] ?? ''));
+		$action = self::actionOf(step: $step);
 		$state  = $this->lifecycleState(object: $step->object, action: $action);
 		if ($state['target'] !== '' && $state['current'] === $state['target']) {
 			return BulkActionResult::skipped(reason: sprintf('the object is already in state "%s"', $state['target']));
 		}
 
 		if ($step->commit === false) {
-			return $this->preview(step: $step, action: $action, current: $state['current']);
+			return $this->preview(step: $step, current: $state['current']);
 		}
 
+		return $this->commit(step: $step, action: $action);
+	}//end apply()
+
+	/**
+	 * The lifecycle action a step asks for, trimmed; '' when it names none.
+	 *
+	 * @param BulkStep $step The member, the action and its data.
+	 *
+	 * @return string
+	 */
+	private static function actionOf(BulkStep $step): string {
+		return trim((string)($step->parameters['action'] ?? ''));
+	}//end actionOf()
+
+	/**
+	 * Make the move on one member.
+	 *
+	 * @param BulkStep $step   The member, the action's data and the actor.
+	 * @param string   $action The lifecycle action.
+	 *
+	 * @return BulkActionResult Applied, or failed with the engine's refusal.
+	 */
+	private function commit(BulkStep $step, string $action): BulkActionResult {
 		try {
 			$this->engine->transition(
 				objectId: $this->idOf(object: $step->object),
@@ -193,20 +215,20 @@ class TransitionAction implements TransitionActionInterface {
 		}
 
 		return BulkActionResult::applied();
-	}//end apply()
+	}//end commit()
 
 	/**
 	 * Whether the action is available to the actor on the member; nothing changes.
 	 *
-	 * @param BulkStep $step    The member and the actor.
-	 * @param string   $action  The lifecycle action.
+	 * @param BulkStep $step    The member, the lifecycle action and the actor.
 	 * @param string   $current The member's current state, for the message.
 	 *
 	 * @return BulkActionResult Applied when available, else failed saying why.
 	 */
-	private function preview(BulkStep $step, string $action, string $current): BulkActionResult {
+	private function preview(BulkStep $step, string $current): BulkActionResult {
+		$action = self::actionOf(step: $step);
 		try {
-			$available = $this->asActor(
+			$available = $this->access->asActor(
 				actor: $step->actor,
 				call: fn (): array => $this->engine->availableActions(objectId: $this->idOf(object: $step->object))
 			);
@@ -214,30 +236,30 @@ class TransitionAction implements TransitionActionInterface {
 			return BulkActionResult::failed(message: $exception->getMessage());
 		}
 
-		foreach ($available as $entry) {
-			if (($entry['action'] ?? null) === $action && ($entry['blocked'] ?? false) !== true) {
-				return BulkActionResult::applied();
-			}
+		if (self::isAvailable(available: $available, action: $action) === true) {
+			return BulkActionResult::applied();
 		}
 
 		return BulkActionResult::failed(message: sprintf('"%s" is not available in state "%s"', $action, $current));
 	}//end preview()
 
 	/**
-	 * Run a call as the job's actor, or as the session user when the job has none.
+	 * Whether the action is among the available ones and not blocked.
 	 *
-	 * @param IUser|null $actor The actor.
-	 * @param callable   $call  The call.
+	 * @param array<int, array<string, mixed>> $available The available actions.
+	 * @param string                           $action    The lifecycle action.
 	 *
-	 * @return array<int, array<string, mixed>> What the call answered.
+	 * @return bool
 	 */
-	private function asActor(?IUser $actor, callable $call): array {
-		if ($actor === null) {
-			return $call();
+	private static function isAvailable(array $available, string $action): bool {
+		foreach ($available as $entry) {
+			if (($entry['action'] ?? null) === $action && ($entry['blocked'] ?? false) !== true) {
+				return true;
+			}
 		}
 
-		return $this->access->objects->runAs($actor, $call);
-	}//end asActor()
+		return false;
+	}//end isAvailable()
 
 	/**
 	 * The member's current lifecycle state and the state the action leads to.
@@ -251,11 +273,10 @@ class TransitionAction implements TransitionActionInterface {
 	 * @return array{current: string, target: string}
 	 */
 	private function lifecycleState(ObjectEntity $object, string $action): array {
-		try {
-			// Read without RBAC or multitenancy: only the lifecycle declaration
-			// is read; the engine checks the actor's rights on the member.
-			$schema = $this->access->schemas->find((string)$object->getSchema(), _multitenancy: false, _rbac: false);
-		} catch (\Throwable) {
+		// Read without RBAC or multitenancy: only the lifecycle declaration
+		// is read; the engine checks the actor's rights on the member.
+		$schema = $this->access->schemaOf(object: $object);
+		if ($schema === null) {
 			return ['current' => '', 'target' => ''];
 		}
 

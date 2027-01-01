@@ -29,11 +29,10 @@ namespace OCA\OpenRegister\Tests\Unit\Db;
 
 use DateTime;
 use OCA\OpenRegister\Db\FlowRunStep;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 
-/**
- * @covers \OCA\OpenRegister\Db\FlowRunStep
- */
+#[CoversClass(\OCA\OpenRegister\Db\FlowRunStep::class)]
 class FlowRunStepJsonGoldenTest extends TestCase {
 
 	private const FIXTURE = __DIR__ . '/fixtures/flow-run-step-json-golden.json';

@@ -36,54 +36,23 @@ use ZipArchive;
  * Computed fields (formula, lookup, rollup, count, created/modified stamps)
  * carry no stored value and are left out.
  *
- * @spec openspec/changes/import-preview-and-conflict-policy/specs/data-import-export/spec.md#REQ-IPC-006
+ * @spec openspec/specs/data-import-export/spec.md#requirement-a-whole-base-from-another-product-is-imported-as-one-job-req-ipc-006
  */
 final class BaserowBaseReader implements BaseSetReaderInterface {
 
 	/**
-	 * Baserow field types without a stored value.
-	 *
-	 * @var array<int, string>
-	 */
-	private const COMPUTED = [
-		'formula',
-		'lookup',
-		'rollup',
-		'count',
-		'created_on',
-		'last_modified',
-		'created_by',
-		'last_modified_by',
-		'autonumber',
-		'uuid',
-	];
-
-	/**
-	 * Baserow field types by the neutral type they read as; any other type reads as a string.
-	 *
-	 * @var array<string, string>
-	 */
-	private const TYPES = [
-		'long_text' => BaseColumn::TYPE_TEXT,
-		'rating' => BaseColumn::TYPE_INTEGER,
-		'boolean' => BaseColumn::TYPE_BOOLEAN,
-		'email' => BaseColumn::TYPE_EMAIL,
-		'url' => BaseColumn::TYPE_URL,
-		'multiple_select' => BaseColumn::TYPE_LIST,
-		'file' => BaseColumn::TYPE_FILE,
-	];
-
-	/**
 	 * Constructor.
 	 *
-	 * @param BaserowCells $cells The cell conversion.
+	 * @param BaserowCells        $cells      The cell conversion.
+	 * @param BaseFieldTypeTables $fieldTypes The field-type tables read from baserow-field-types.json.
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/import-preview-and-conflict-policy/specs/data-import-export/spec.md#REQ-IPC-006
+	 * @spec openspec/specs/data-import-export/spec.md#requirement-a-whole-base-from-another-product-is-imported-as-one-job-req-ipc-006
 	 */
 	public function __construct(
 		private readonly BaserowCells $cells=new BaserowCells(),
+		private readonly BaseFieldTypeTables $fieldTypes=new BaseFieldTypeTables(),
 	) {
 	}//end __construct()
 
@@ -92,7 +61,7 @@ final class BaserowBaseReader implements BaseSetReaderInterface {
 	 *
 	 * @return string
 	 *
-	 * @spec openspec/changes/import-preview-and-conflict-policy/specs/data-import-export/spec.md#REQ-IPC-006
+	 * @spec openspec/specs/data-import-export/spec.md#requirement-a-whole-base-from-another-product-is-imported-as-one-job-req-ipc-006
 	 */
 	#[\Override]
 	public function format(): string {
@@ -108,7 +77,7 @@ final class BaserowBaseReader implements BaseSetReaderInterface {
 	 *
 	 * @throws InvalidArgumentException When the file is not a Baserow export of exactly one database.
 	 *
-	 * @spec openspec/changes/import-preview-and-conflict-policy/specs/data-import-export/spec.md#REQ-IPC-006
+	 * @spec openspec/specs/data-import-export/spec.md#requirement-a-whole-base-from-another-product-is-imported-as-one-job-req-ipc-006
 	 */
 	#[\Override]
 	public function read(string $filePath): BaseSet {
@@ -295,7 +264,7 @@ final class BaserowBaseReader implements BaseSetReaderInterface {
 	 * @return BaseTable
 	 */
 	private function table(array $table, array $namesById): BaseTable {
-		$fields  = self::storedFields(fields: ($table['fields'] ?? []));
+		$fields  = $this->storedFields(fields: ($table['fields'] ?? []));
 		$columns = array_map(fn (array $field): BaseColumn => $this->column(field: $field, namesById: $namesById), $fields);
 
 		return new BaseTable(
@@ -313,10 +282,10 @@ final class BaserowBaseReader implements BaseSetReaderInterface {
 	 *
 	 * @return array<int, array<string, mixed>>
 	 */
-	private static function storedFields(iterable $fields): array {
+	private function storedFields(iterable $fields): array {
 		$stored = [];
 		foreach ($fields as $field) {
-			if (is_array($field) === true && in_array(($field['type'] ?? ''), self::COMPUTED, true) === false) {
+			if (is_array($field) === true && in_array(($field['type'] ?? ''), $this->fieldTypes->of(source: 'baserow')['computed'], true) === false) {
 				$stored[] = $field;
 			}
 		}
@@ -386,7 +355,7 @@ final class BaserowBaseReader implements BaseSetReaderInterface {
 			return self::dateType(field: $field);
 		}
 
-		return (self::TYPES[$type] ?? BaseColumn::TYPE_STRING);
+		return ($this->fieldTypes->of(source: 'baserow')['types'][$type] ?? BaseColumn::TYPE_STRING);
 	}//end neutralType()
 
 	/**
@@ -447,4 +416,5 @@ final class BaserowBaseReader implements BaseSetReaderInterface {
 	private function name(array $item): string {
 		return trim((string) ($item['name'] ?? ''));
 	}//end name()
+
 }//end class

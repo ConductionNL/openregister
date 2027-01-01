@@ -42,6 +42,7 @@ use OCA\OpenRegister\Service\Task\TaskAnswer;
 use OCA\OpenRegister\Service\Task\TaskImport;
 use OCA\OpenRegister\Service\Task\TaskAuthorizationService;
 use OCA\OpenRegister\Service\Task\TaskBuilder;
+use OCA\OpenRegister\Service\Task\TaskCarryOver;
 use OCA\OpenRegister\Service\Task\TaskCommit;
 use OCA\OpenRegister\Service\Task\TaskForm;
 use OCA\OpenRegister\Service\Task\TaskFormFields;
@@ -53,7 +54,9 @@ use OCA\OpenRegister\Service\Task\TaskService;
 use OCA\OpenRegister\Service\Task\TaskTables;
 use OCA\OpenRegister\Service\Task\TaskTrigger;
 use OCP\IDBConnection;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\DataProvider;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\NullLogger;
@@ -66,39 +69,39 @@ use OCA\OpenRegister\Kernel\Contracts\Value\ChecklistTick;
 
 /**
  * Authorization ordering, concurrency, transactionality and normalisation.
- *
- * @covers \OCA\OpenRegister\Service\Task\TaskService
- * @covers \OCA\OpenRegister\Service\Task\TaskBuilder
- * @covers \OCA\OpenRegister\Service\Task\TaskState
- * @covers \OCA\OpenRegister\Service\Task\TaskPriority
- * @covers \OCA\OpenRegister\Db\Task
- * @covers \OCA\OpenRegister\Db\TaskAudit
- * @covers \OCA\OpenRegister\Db\TaskRelation
- * @covers \OCA\OpenRegister\Exception\TaskValidationException
- * @covers \OCA\OpenRegister\Exception\TaskAccessDeniedException
- * @covers \OCA\OpenRegister\Exception\TaskConflictException
- * @uses \OCA\OpenRegister\Service\Task\TaskForm
- * @uses \OCA\OpenRegister\Service\Task\TaskSubjectAccessGuard
- * @uses \OCA\OpenRegister\Service\Task\TaskMandateGuard
- * @uses \OCA\OpenRegister\Service\Task\TaskBlockerGuard
- * @uses \OCA\OpenRegister\Service\Task\TaskAct
- * @uses \OCA\OpenRegister\Service\Task\TaskAnswer
- * @uses \OCA\OpenRegister\Service\Task\TaskAnswerPayload
- * @uses \OCA\OpenRegister\Service\Task\TaskAssignment
- * @uses \OCA\OpenRegister\Service\Task\TaskCommit
- * @uses \OCA\OpenRegister\Service\Task\TaskCompletion
- * @uses \OCA\OpenRegister\Service\Task\TaskFormFields
- * @uses \OCA\OpenRegister\Service\Task\TaskImport
- * @uses \OCA\OpenRegister\Service\Task\TaskIntake
- * @uses \OCA\OpenRegister\Service\Task\TaskLifecycleServices
- * @uses \OCA\OpenRegister\Service\Task\TaskTables
- * @uses \OCA\OpenRegister\Service\Task\TaskTrigger
- * @uses \OCA\OpenRegister\Kernel\Contracts\Value\ChecklistTick
- * @uses \OCA\OpenRegister\Kernel\Contracts\Value\TaskActorRef
- * @uses \OCA\OpenRegister\Kernel\Contracts\Value\TaskDelegation
- * @uses \OCA\OpenRegister\Kernel\Contracts\Value\TaskResolution
- * @uses \OCA\OpenRegister\Service\Task\TaskGuards
  */
+#[CoversClass(\OCA\OpenRegister\Service\Task\TaskService::class)]
+#[CoversClass(\OCA\OpenRegister\Service\Task\TaskBuilder::class)]
+#[CoversClass(\OCA\OpenRegister\Service\Task\TaskState::class)]
+#[CoversClass(\OCA\OpenRegister\Service\Task\TaskPriority::class)]
+#[CoversClass(\OCA\OpenRegister\Db\Task::class)]
+#[CoversClass(\OCA\OpenRegister\Db\TaskAudit::class)]
+#[CoversClass(\OCA\OpenRegister\Db\TaskRelation::class)]
+#[CoversClass(\OCA\OpenRegister\Exception\TaskValidationException::class)]
+#[CoversClass(\OCA\OpenRegister\Exception\TaskAccessDeniedException::class)]
+#[CoversClass(\OCA\OpenRegister\Exception\TaskConflictException::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Task\TaskForm::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Task\TaskSubjectAccessGuard::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Task\TaskMandateGuard::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Task\TaskBlockerGuard::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Task\TaskAct::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Task\TaskAnswer::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Task\TaskAnswerPayload::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Task\TaskAssignment::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Task\TaskCommit::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Task\TaskCompletion::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Task\TaskFormFields::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Task\TaskImport::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Task\TaskIntake::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Task\TaskLifecycleServices::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Task\TaskTables::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Task\TaskTrigger::class)]
+#[UsesClass(\OCA\OpenRegister\Kernel\Contracts\Value\ChecklistTick::class)]
+#[UsesClass(\OCA\OpenRegister\Kernel\Contracts\Value\TaskActorRef::class)]
+#[UsesClass(\OCA\OpenRegister\Kernel\Contracts\Value\TaskDelegation::class)]
+#[UsesClass(\OCA\OpenRegister\Kernel\Contracts\Value\TaskResolution::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Task\TaskGuards::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Task\TaskCarryOver::class)]
 class TaskServiceTest extends TestCase {
 
 	/**
@@ -397,7 +400,7 @@ class TaskServiceTest extends TestCase {
 		$this->setUpAuditRecorder(audited: $audited);
 		$at = new DateTime('2026-10-05T14:20:00+00:00');
 
-		$created = $this->service()->importTask(import: new TaskImport(data: ['title' => 'Hoorzitting inplannen'], actor: 'rita', createdAt: $at));
+		$created = $this->service()->importTask(import: new TaskImport(data: ['title' => 'Hoorzitting inplannen'], actor: 'rita', carryOver: new TaskCarryOver(createdAt: $at)));
 
 		$this->assertSame($at, $created->getCreated());
 		$this->assertCount(1, $audited);
@@ -1565,6 +1568,33 @@ class TaskServiceTest extends TestCase {
 		$this->assertSame([$task], $service->findByKey('  dossiq:once:rule:t:r:case-1 '));
 		$this->assertSame([], $service->findByKey('   '), 'a blank key finds nothing and never reaches the mapper');
 	}//end testATaskAddedOncePerCaseIsFoundByItsKey()
+
+	/**
+	 * The open tasks of one kind: the kind is trimmed, the limit clamped to 1..500, a blank kind asks nothing.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/flow-tasks/spec.md#requirement-the-open-tasks-of-one-kind-can-be-listed-outside-an-inbox
+	 */
+	public function testFindOpenByKindTrimsClampsAndSkipsABlankKind(): void {
+		$task  = $this->openTask();
+		$asked = [];
+		$this->tasks->expects($this->exactly(3))->method('findOpenByKind')
+			->willReturnCallback(
+				function (string $kind, int $limit) use ($task, &$asked): array {
+					$asked[] = $kind.':'.$limit;
+					return [$task];
+				}
+			);
+
+		$service = $this->service();
+
+		$this->assertSame([$task], $service->findOpenByKind(kind: ' mandate-decision '));
+		$this->assertSame([$task], $service->findOpenByKind(kind: 'mandate-decision', limit: 9000));
+		$this->assertSame([$task], $service->findOpenByKind(kind: 'mandate-decision', limit: -3));
+		$this->assertSame([], $service->findOpenByKind(kind: '   '), 'a blank kind finds nothing and never reaches the mapper');
+		$this->assertSame(['mandate-decision:100', 'mandate-decision:500', 'mandate-decision:1'], $asked);
+	}//end testFindOpenByKindTrimsClampsAndSkipsABlankKind()
 
 	/**
 	 * The template freeze: id, version and snapshot land at creation.

@@ -32,35 +32,36 @@ use OCA\OpenRegister\Tests\Unit\Service\Support\TextExtractionServiceFactory;
 use OCP\Files\File;
 use OCP\Files\IRootFolder;
 use OCP\IDBConnection;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 use RuntimeException;
 
-/**
- * @covers \OCA\OpenRegister\Files\Service\TextExtractionService
- * @covers \OCA\OpenRegister\Files\Service\TextExtraction\ExtractionCeiling
- * @uses   \OCA\OpenRegister\Files\Db\Chunk
- * @uses   \OCA\OpenRegister\Db\SchemaCatalog
- * @uses   \OCA\OpenRegister\Files\Service\ChunkSizing
- * @uses   \OCA\OpenRegister\Files\Service\ChunkingPlan
- * @uses   \OCA\OpenRegister\Files\Service\SplitLevel
- * @uses   \OCA\OpenRegister\Files\Service\TextSplitPass
- * @uses   \OCA\OpenRegister\Files\Service\TextExtraction\ChunkSource
- * @uses   \OCA\OpenRegister\Files\Service\ExtractionSource
- * @uses   \OCA\OpenRegister\Files\Service\FileExtractionOptions
- * @uses   \OCA\OpenRegister\Files\Service\SourceStamp
- * @uses   \OCA\OpenRegister\Files\Service\TextExtraction\SourceText
- * @uses   \OCA\OpenRegister\Files\Service\TextExtraction\PdfExtractor
- * @uses   \OCA\OpenRegister\Files\Service\TextExtraction\SpreadsheetExtractor
- * @uses   \OCA\OpenRegister\Files\Service\TextExtraction\WordExtractor
- * @uses   \OCA\OpenRegister\Files\Service\TextExtraction\TextExtractionAnalysis
- * @uses   \OCA\OpenRegister\Files\Service\TextExtraction\TextExtractionObjects
- * @uses   \OCA\OpenRegister\Files\Service\TextExtraction\TextExtractionReaders
- * @uses   \OCA\OpenRegister\Files\Service\TextExtraction\TextExtractionSources
- * @uses   \OCA\OpenRegister\Files\Service\TextExtraction\TextExtractionStorage
- * @uses   \OCA\OpenRegister\Files\Service\TextExtraction\ChunkOwnership
- * @uses \OCA\OpenRegister\Files\Db\ChunkRelationCarryOver
- */
+#[CoversClass(\OCA\OpenRegister\Files\Service\TextExtractionService::class)]
+#[CoversClass(\OCA\OpenRegister\Files\Service\TextExtraction\ExtractionCeiling::class)]
+#[UsesClass(\OCA\OpenRegister\Files\Db\Chunk::class)]
+#[UsesClass(\OCA\OpenRegister\Db\SchemaCatalog::class)]
+#[UsesClass(\OCA\OpenRegister\Files\Service\ChunkSizing::class)]
+#[UsesClass(\OCA\OpenRegister\Files\Service\ChunkingPlan::class)]
+#[UsesClass(\OCA\OpenRegister\Files\Service\SplitLevel::class)]
+#[UsesClass(\OCA\OpenRegister\Files\Service\TextSplitPass::class)]
+#[UsesClass(\OCA\OpenRegister\Files\Service\TextExtraction\ChunkSource::class)]
+#[UsesClass(\OCA\OpenRegister\Files\Service\ExtractionSource::class)]
+#[UsesClass(\OCA\OpenRegister\Files\Service\FileExtractionOptions::class)]
+#[UsesClass(\OCA\OpenRegister\Files\Service\SourceStamp::class)]
+#[UsesClass(\OCA\OpenRegister\Files\Service\TextExtraction\SourceText::class)]
+#[UsesClass(\OCA\OpenRegister\Files\Service\TextExtraction\PdfExtractor::class)]
+#[UsesClass(\OCA\OpenRegister\Files\Service\TextExtraction\SpreadsheetExtractor::class)]
+#[UsesClass(\OCA\OpenRegister\Files\Service\TextExtraction\WordExtractor::class)]
+#[UsesClass(\OCA\OpenRegister\Files\Service\TextExtraction\TextExtractionAnalysis::class)]
+#[UsesClass(\OCA\OpenRegister\Files\Service\TextExtraction\TextExtractionObjects::class)]
+#[UsesClass(\OCA\OpenRegister\Files\Service\TextExtraction\TextExtractionReaders::class)]
+#[UsesClass(\OCA\OpenRegister\Files\Service\TextExtraction\TextExtractionSources::class)]
+#[UsesClass(\OCA\OpenRegister\Files\Service\TextExtraction\TextExtractionStorage::class)]
+#[UsesClass(\OCA\OpenRegister\Files\Service\TextExtraction\ChunkOwnership::class)]
+#[UsesClass(\OCA\OpenRegister\Files\Db\ChunkRelationCarryOver::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Files\Service\DocumentChunker::class)]
 final class ExtractionCeilingTest extends TestCase {
 
 	/**

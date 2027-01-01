@@ -26,14 +26,7 @@
 namespace OCA\OpenRegister\Service;
 
 use Exception;
-use OCA\OpenRegister\Db\CatalogueScope;
 use OCA\OpenRegister\Db\Register;
-use OCA\OpenRegister\Db\RegisterListing;
-use OCA\OpenRegister\Kernel\Contracts\ListQuery;
-use OCA\OpenRegister\Service\Serializer\RegisterExpansion;
-use OCA\OpenRegister\Service\Serializer\RegisterListExtension;
-use OCA\OpenRegister\Service\Serializer\RegisterSerializer;
-use OCP\Files\Node;
 use Psr\Log\LoggerInterface;
 
 /**
@@ -62,28 +55,18 @@ use Psr\Log\LoggerInterface;
 class RegisterService implements RegisterServiceInterface {
 
 	/**
-	 * The count columns every per-schema stats entry carries, in order.
+	 * Serializes registers with `_extend` applied and the per-schema stats.
 	 *
-	 * @var array<int, string>
+	 * @var RegisterPayload
 	 */
-	private const COUNT_FIELDS = ['total', 'deleted', 'invalid', 'locked', 'size'];
+	private readonly RegisterPayload $payload;
 
 	/**
-	 * Every magic table that exists, as a name => true lookup. Null until first read.
+	 * Creates and removes register folders.
 	 *
-	 * Populated once per request by {@see magicTableExists()}. See that method for why
-	 * this cache has to exist at all.
-	 *
-	 * @var array<string, true>|null
+	 * @var RegisterFolderKeeper
 	 */
-	private ?array $magicTableNames = null;
-
-	/**
-	 * Applies `_extend` post-processing (`schemas`, `@self.stats`).
-	 *
-	 * @var RegisterSerializer
-	 */
-	private readonly RegisterSerializer $registerSerializer;
+	private readonly RegisterFolderKeeper $folders;
 
 	/**
 	 * Constructor
@@ -105,7 +88,17 @@ class RegisterService implements RegisterServiceInterface {
 		private readonly OrganisationServiceInterface $organisationService,
 		private readonly LoggerInterface $logger,
 	) {
-		$this->registerSerializer = $helpers->registerSerializer;
+		$this->payload = new RegisterPayload(
+			serializer: $helpers->registerSerializer,
+			schemaMapper: $storage->schemaMapper,
+			db: $storage->db,
+			logger: $logger
+		);
+		$this->folders = new RegisterFolderKeeper(
+			fileService: $helpers->fileService,
+			registerMapper: $storage->registerMapper,
+			logger: $logger
+		);
 	}//end __construct()
 
 	/**
@@ -159,6 +152,8 @@ class RegisterService implements RegisterServiceInterface {
 	 * @SuppressWarnings(PHPMD.ExcessiveParameterList) Multiple optional filter parameters for flexibility
 	 *
 	 * @spec exclude Pure pass-through to RegisterMapper::findAll; no business logic.
+	 *
+	 * @deprecated Since this release; removed in the next major. Call RegisterService::searchRegisters() with a RegisterSearch instead.
 	 */
 	#[\Override]
 	public function findAll(
@@ -170,13 +165,11 @@ class RegisterService implements RegisterServiceInterface {
 		array|null $_extend = [],
 		bool $_multitenancy = true,
 	): array {
-		$query = new ListQuery(limit: ($limit ?? ListQuery::UNBOUNDED), offset: $offset, filters: ($filters ?? []));
-		$search = new RegisterSearch(
-			query: $query,
+		$search = (new RegisterSearch(
 			searchConditions: ($searchConditions ?? []),
 			searchParams: ($searchParams ?? []),
 			extend: ($_extend ?? [])
-		);
+		))->paged(limit: $limit, offset: $offset, filters: $filters);
 		return $this->searchRegisters(search: $search, _multitenancy: $_multitenancy);
 	}//end findAll()
 
@@ -192,19 +185,9 @@ class RegisterService implements RegisterServiceInterface {
 	 *
 	 * @spec openspec/specs/register-service-extensions/spec.md
 	 */
+	#[\Override]
 	public function searchRegisters(RegisterSearch $search, bool $_multitenancy = true): array {
-		return $this->storage->registerMapper->findListed(
-			listing: new RegisterListing(
-				query: new ListQuery(
-					limit: ($search->query->limitOrNull() ?? ListQuery::UNBOUNDED),
-					offset: ($search->query->offset ?? 0),
-					filters: $search->query->filters
-				),
-				searchConditions: $search->searchConditions,
-				searchParams: $search->searchParams,
-				multitenancy: $_multitenancy
-			)
-		);
+		return $this->storage->registerMapper->findListed(listing: $search->listing(multitenancy: $_multitenancy));
 	}//end searchRegisters()
 
 	/**
@@ -228,56 +211,8 @@ class RegisterService implements RegisterServiceInterface {
 	 *   (Requirement: RegisterService SHALL expose serialized query methods that honor `_extend`)
 	 */
 	public function findSerialized(int|string $id, array $_extend = [], bool $_multitenancy = true): array {
-		return $this->serializeOne(register: $this->find(id: $id, _extend: $_extend, _multitenancy: $_multitenancy), _extend: $_extend);
+		return $this->payload->one(register: $this->find(id: $id, _extend: $_extend, _multitenancy: $_multitenancy), _extend: $_extend);
 	}//end findSerialized()
-
-	/**
-	 * Serialize one register with `_extend` applied, with its per-schema counts when both `schemas` and `@self.stats` are asked.
-	 *
-	 * @param Register      $register The register.
-	 * @param array<string> $_extend  Extension keys to apply.
-	 *
-	 * @return array Serialized register payload.
-	 *
-	 * @SuppressWarnings(PHPMD.StaticAccess) RegisterExpansion is a stateless helper over its arguments; there is nothing to inject.
-	 */
-	private function serializeOne(Register $register, array $_extend): array {
-		$stats = null;
-		if ($this->wantsSchemaStats(_extend: $_extend) === true) {
-			$stats = $this->statsFor(register: $register);
-		}
-
-		return $this->registerSerializer->serializeExpanded(
-			$register,
-			RegisterExpansion::fromExtend(extend: $_extend, schemaStats: $stats)
-		);
-	}//end serializeOne()
-
-	/**
-	 * Whether `_extend` asks for both `schemas` and `@self.stats`, the case that needs per-schema counts.
-	 *
-	 * @param array<string> $_extend Extension keys.
-	 *
-	 * @return bool True when both are requested.
-	 */
-	private function wantsSchemaStats(array $_extend): bool {
-		return in_array('schemas', $_extend, true) === true
-			&& in_array('@self.stats', $_extend, true) === true;
-	}//end wantsSchemaStats()
-
-	/**
-	 * The per-schema object counts of one register.
-	 *
-	 * @param Register $register The register.
-	 *
-	 * @return array<int, array{total: int}> Schema id to counts.
-	 */
-	private function statsFor(Register $register): array {
-		return $this->getSchemaObjectCounts(
-			registerId: (int)$register->getId(),
-			schemas: $this->resolveSchemasForStats(schemaIds: $register->getSchemas())
-		);
-	}//end statsFor()
 
 	/**
 	 * Find the registers one search selects and serialize each with its extensions applied.
@@ -293,66 +228,11 @@ class RegisterService implements RegisterServiceInterface {
 	 * @spec openspec/specs/register-service-extensions/spec.md
 	 */
 	public function searchRegistersSerialized(RegisterSearch $search, bool $_multitenancy = true): array {
-		$registers = $this->searchRegisters(search: $search, _multitenancy: $_multitenancy);
-
-		$stats = $this->statsByRegisterId(registers: $registers, _extend: $search->extend);
-
-		return $this->registerSerializer->serializePage(
-			registers: $registers,
-			extension: new RegisterListExtension(extend: $search->extend, statsByRegister: $stats)
+		return $this->payload->page(
+			registers: $this->searchRegisters(search: $search, _multitenancy: $_multitenancy),
+			_extend: $search->extend
 		);
 	}//end searchRegistersSerialized()
-
-	/**
-	 * Per-register schema counts when `_extend` asks for them, else null.
-	 *
-	 * @param Register[]    $registers The registers to count for.
-	 * @param array<string> $_extend   Extension keys.
-	 *
-	 * @return array<int, array<int, array{total: int}>>|null Register id to schema counts.
-	 */
-	private function statsByRegisterId(array $registers, array $_extend): ?array {
-		if ($this->wantsSchemaStats(_extend: $_extend) === false) {
-			return null;
-		}
-
-		$statsByRegisterId = [];
-		foreach ($registers as $register) {
-			$statsByRegisterId[(int)$register->getId()] = $this->statsFor(register: $register);
-		}
-
-		return $statsByRegisterId;
-	}//end statsByRegisterId()
-
-	/**
-	 * Resolve schema IDs to hydrated objects for stats computation.
-	 *
-	 * `getSchemaObjectCounts()` reads `tablePrefix` and `slug` off each
-	 * schema (used to build the magic-table name). The serializer hands
-	 * us bare IDs, so we resolve them here. Orphan IDs are silently
-	 * dropped — they cannot produce a stats lookup anyway.
-	 *
-	 * @param array $schemaIds Schema ID array (int|string).
-	 *
-	 * @return array<int,\OCA\OpenRegister\Db\Schema> Resolved schema entities for the stats query.
-	 */
-	private function resolveSchemasForStats(array $schemaIds): array {
-		$schemas = [];
-		foreach ($schemaIds as $schemaId) {
-			try {
-				// Stays global: the id IS the register's own entry for the schema, so there is no id set to narrow a
-				// legacy slug entry against.
-				$schemas[] = $this->storage->schemaMapper->find(id: $schemaId, _multitenancy: false);
-			} catch (\OCP\AppFramework\Db\DoesNotExistException $e) {
-				// Orphan IDs cannot contribute to stats; skip silently.
-				// The RegisterSerializer logs the orphan when it hits the
-				// same ID during expansion.
-				continue;
-			}
-		}
-
-		return $schemas;
-	}//end resolveSchemasForStats()
 
 	/**
 	 * Create a new register from array data.
@@ -380,7 +260,7 @@ class RegisterService implements RegisterServiceInterface {
 		}
 
 		// Ensure folder exists for the new register.
-		$this->ensureRegisterFolderExists(entity: $register);
+		$this->folders->ensure(entity: $register);
 		$this->logCreated(register: $register);
 
 		return $register;
@@ -432,7 +312,7 @@ class RegisterService implements RegisterServiceInterface {
 		$register = $this->storage->registerMapper->updateFromArray(id: $id, object: $data);
 
 		// Ensure folder exists for the updated register (handles legacy folder properties).
-		$this->ensureRegisterFolderExists(entity: $register);
+		$this->folders->ensure(entity: $register);
 
 		return $register;
 	}//end updateFromArray()
@@ -458,103 +338,10 @@ class RegisterService implements RegisterServiceInterface {
 	#[\Override]
 	public function delete(Register $register): Register {
 		$deleted = $this->storage->registerMapper->delete($register);
-
-		try {
-			$this->helpers->fileService->deleteRegisterFolder(register: $register);
-		} catch (\Throwable $e) {
-			$this->logger->warning(
-				message: "[RegisterService] Register {$register->getId()} was deleted but its folder was not removed: " . $e->getMessage(),
-				context: ['file' => __FILE__, 'line' => __LINE__]
-			);
-		}
+		$this->folders->remove(register: $register);
 
 		return $deleted;
 	}//end delete()
-
-	/**
-	 * Ensure folder exists for a Register.
-	 *
-	 * This method checks if the register has a valid folder ID and creates one if needed.
-	 * It handles legacy cases where the folder property might be null, empty, or a string path.
-	 *
-	 * @param Register $entity The register entity to ensure folder for
-	 *
-	 * @return void
-	 *
-	 * @psalm-return   void
-	 * @phpstan-return void
-	 *
-	 * @SuppressWarnings(PHPMD.CyclomaticComplexity) Multiple folder state checks and error handling
-	 */
-	private function ensureRegisterFolderExists(Register $entity): void {
-		$folderProperty = $entity->getFolder();
-
-		// Check if folder needs to be created (null, empty string, or legacy string path).
-		if ($folderProperty === null || $folderProperty === '' || is_string($folderProperty) === true) {
-			$this->createRegisterFolder(entity: $entity);
-		}
-	}//end ensureRegisterFolderExists()
-
-	/**
-	 * Create the register's folder and record its id; a failure is logged, never raised.
-	 *
-	 * @param Register $entity The register.
-	 *
-	 * @return void
-	 */
-	private function createRegisterFolder(Register $entity): void {
-		try {
-			// Create folder and get the folder node.
-			$this->recordFolder(entity: $entity, folderNode: $this->helpers->fileService->createEntityFolder($entity));
-		} catch (Exception $e) {
-			// Log the error but don't fail the register creation/update.
-			// The register can still function without a folder.
-			$this->logger->error(
-				message: "[RegisterService] Failed to create folder for register {$entity->getId()}: " . $e->getMessage(),
-				context: ['file' => __FILE__, 'line' => __LINE__]
-			);
-		}
-	}//end createRegisterFolder()
-
-	/**
-	 * Store a freshly created folder's id on the register.
-	 *
-	 * @param Register  $entity     The register.
-	 * @param Node|null $folderNode The created folder, or null when creation failed.
-	 *
-	 * @return void
-	 */
-	private function recordFolder(Register $entity, ?Node $folderNode): void {
-		if ($folderNode === null) {
-			$this->logger->warning(
-				message: "[RegisterService] Failed to create folder for register {$entity->getId()}",
-				context: ['file' => __FILE__, 'line' => __LINE__]
-			);
-			return;
-		}
-
-		// Update the entity with the folder ID, then save it.
-		$entity->setFolder((string)$folderNode->getId());
-		$this->storage->registerMapper->update($entity);
-		$this->logFolderCreated(entity: $entity, folderNode: $folderNode);
-	}//end recordFolder()
-
-	/**
-	 * Log the folder a register was given.
-	 *
-	 * @param Register $entity     The register.
-	 * @param Node     $folderNode Its new folder.
-	 *
-	 * @return void
-	 */
-	private function logFolderCreated(Register $entity, Node $folderNode): void {
-		$folderId   = $folderNode->getId();
-		$registerId = $entity->getId();
-		$this->logger->info(
-			message: "[RegisterService] Created folder with ID {$folderId} for register {$registerId}",
-			context: ['file' => __FILE__, 'line' => __LINE__]
-		);
-	}//end logFolderCreated()
 
 	/**
 	 * Get object counts per schema for a register using optimized SQL
@@ -573,341 +360,7 @@ class RegisterService implements RegisterServiceInterface {
 	 */
 	#[\Override]
 	public function getSchemaObjectCounts(int $registerId, array $schemas): array {
-		if (empty($schemas) === true) {
-			return [];
-		}
-
-		$tally = new SchemaObjectTally(registerId: $registerId);
-		try {
-			$this->countSchemaObjects(tally: $tally, schemas: $schemas);
-		} catch (\Exception $e) {
-			// Log the error but don't fail: the counts gathered so far are returned.
-			$this->logCountFailure(e: $e);
-		}
-
-		return $tally->result;
+		return $this->payload->counts(registerId: $registerId, schemas: $schemas);
 	}//end getSchemaObjectCounts()
 
-	/**
-	 * Fill `$result` with the counts of every schema, as far as it gets before a failure.
-	 *
-	 * @param SchemaObjectTally $tally   The register counted, and the counts filled in place.
-	 * @param array             $schemas The schemas, in any accepted shape.
-	 *
-	 * @return void
-	 */
-	private function countSchemaObjects(SchemaObjectTally $tally, array $schemas): void {
-		$registerId  = $tally->registerId;
-		$schemaCount = count($schemas);
-		$this->logger->debug(
-			message: "[RegisterService] GetSchemaObjectCounts: Processing $schemaCount schemas for register $registerId",
-			context: ['file' => __FILE__, 'line' => __LINE__]
-		);
-
-		$unionQueries = $this->schemaCountQueries(tally: $tally, schemas: $schemas);
-		if (empty($unionQueries) === true) {
-			return;
-		}
-
-		$this->runCountQueries(unionQueries: $unionQueries, result: $tally->result);
-	}//end countSchemaObjects()
-
-	/**
-	 * The count query of every schema whose magic table exists; missing tables count zero.
-	 *
-	 * @param SchemaObjectTally $tally   The register counted; missing tables count zero in it.
-	 * @param array             $schemas The schemas, in any accepted shape.
-	 *
-	 * @return array<int, string> The SELECTs to union.
-	 */
-	private function schemaCountQueries(SchemaObjectTally $tally, array $schemas): array {
-		$schemaIdFormat = $this->schemaIdSqlFormat();
-		$unionQueries   = [];
-		foreach ($schemas as $schema) {
-			$schemaId = $this->countableSchemaId(tally: $tally, schema: $schema);
-			if ($schemaId !== null) {
-				$unionQueries[] = $this->schemaCountSql(
-					schemaIdExpr: sprintf($schemaIdFormat, $schemaId),
-					tableName: $tally->tableName(schemaId: $schemaId)
-				);
-			}
-		}
-
-		return $unionQueries;
-	}//end schemaCountQueries()
-
-	/**
-	 * The id of one schema whose magic table exists, or null when it has no id or no magic table.
-	 *
-	 * @param SchemaObjectTally $tally  The register counted; a missing table counts zero in it.
-	 * @param mixed             $schema The schema in any accepted shape.
-	 *
-	 * @return mixed The schema id to count, or null.
-	 */
-	private function countableSchemaId(SchemaObjectTally $tally, mixed $schema): mixed {
-		$schemaId = $this->schemaIdOf(schema: $schema);
-		if ($schemaId === null) {
-			$this->warnSchemaWithoutId();
-			return null;
-		}
-
-		if ($this->magicTableExists(tableName: $tally->tableName(schemaId: $schemaId)) !== true) {
-			$tally->result[$schemaId] = $this->getZeroCountStats();
-			return null;
-		}
-
-		return $schemaId;
-	}//end countableSchemaId()
-
-	/**
-	 * Log a schema that carries no id.
-	 *
-	 * @return void
-	 */
-	private function warnSchemaWithoutId(): void {
-		$this->logger->warning(
-			message: '[RegisterService] Schema without ID found, skipping',
-			context: ['file' => __FILE__, 'line' => __LINE__]
-		);
-	}//end warnSchemaWithoutId()
-
-	/**
-	 * Run the unioned count queries and store each schema's counts.
-	 *
-	 * Raw SQL: QueryBuilder cannot compose a UNION ALL across an arbitrary
-	 * number of dynamically-named magic tables (one per schema/register pair).
-	 *
-	 * @param array<int, string>                   $unionQueries The SELECTs to union.
-	 * @param array<array-key, array<string, int>> $result       Schema id to counts, filled in place.
-	 *
-	 * @return void
-	 */
-	private function runCountQueries(array $unionQueries, array &$result): void {
-		$sql = implode(' UNION ALL ', $unionQueries);
-		$this->logger->debug(
-			message: '[RegisterService] Schema object counts SQL: ' . $sql,
-			context: ['file' => __FILE__, 'line' => __LINE__]
-		);
-
-		$stmt = $this->storage->db->prepare($sql);
-		$stmt->execute();
-		while (($row = $stmt->fetch(\PDO::FETCH_ASSOC)) !== false) {
-			$result[(int)$row['schema_id']] = $this->getZeroCountStats(row: $row);
-		}
-
-		$stmt->closeCursor();
-	}//end runCountQueries()
-
-	/**
-	 * Log a failed count run, with its stack trace.
-	 *
-	 * @param \Exception $e The failure.
-	 *
-	 * @return void
-	 */
-	private function logCountFailure(\Exception $e): void {
-		$this->logger->error(
-			message: '[RegisterService] Error getting schema object counts: ' . $e->getMessage(),
-			context: ['file' => __FILE__, 'line' => __LINE__]
-		);
-		$this->logger->error(
-			message: '[RegisterService] Stack trace: ' . $e->getTraceAsString(),
-			context: ['file' => __FILE__, 'line' => __LINE__]
-		);
-	}//end logCountFailure()
-
-	/**
-	 * The sprintf format that renders a schema id as text in SQL.
-	 *
-	 * PostgreSQL uses `::text`, MariaDB/MySQL need CAST AS CHAR (as lib/Db/MagicMapper.php does).
-	 * get_debug_type() is null-safe: a mocked IDBConnection returns null for the platform.
-	 *
-	 * @return string The format, with one %s for the id.
-	 */
-	private function schemaIdSqlFormat(): string {
-		$platform = $this->storage->db->getDatabasePlatform();
-		if (stripos(get_debug_type($platform), 'PostgreSQL') !== false) {
-			return '%s::text';
-		}
-
-		return 'CAST(%s AS CHAR)';
-	}//end schemaIdSqlFormat()
-
-	/**
-	 * The id of a schema given as a Schema entity, an array with an `id`, or a numeric id.
-	 *
-	 * Schemas arrive hydrated (the `_extend[]=schemas` + `@self.stats` path), as plain
-	 * arrays, or as scalar ids.
-	 *
-	 * @param mixed $schema The schema in any of those shapes.
-	 *
-	 * @return mixed The id, or null when it has none.
-	 */
-	private function schemaIdOf(mixed $schema): mixed {
-		if ($schema instanceof \OCA\OpenRegister\Db\Schema) {
-			return $schema->getId();
-		}
-
-		if (is_array($schema) === true) {
-			return $schema['id'] ?? null;
-		}
-
-		if (is_numeric($schema) === true) {
-			return (int)$schema;
-		}
-
-		return null;
-	}//end schemaIdOf()
-
-	/**
-	 * The count query for one schema's magic table.
-	 *
-	 * @param string $schemaIdExpr SQL expression for the schema id as text.
-	 * @param string $tableName    The unprefixed magic table name.
-	 *
-	 * @return string The SELECT returning schema_id, total, deleted, invalid, locked and size.
-	 */
-	private function schemaCountSql(string $schemaIdExpr, string $tableName): string {
-		$quotedTableName = $this->storage->db->getQueryBuilder()->getTableName($tableName);
-		return "
-                    SELECT
-                        {$schemaIdExpr} as schema_id,
-                        COUNT(*) as total,
-                        COUNT(CASE WHEN _deleted IS NOT NULL THEN 1 END) as deleted,
-                        0 as invalid,
-                        0 as locked,
-                        0 as size
-                    FROM {$quotedTableName}
-                ";
-	}//end schemaCountSql()
-
-	/**
-	 * Whether a magic table exists, answered from a single cached catalog read.
-	 *
-	 * IDBConnection::tableExists() looks cheap and is not: it goes to Doctrine's schema
-	 * manager, which re-reads `information_schema.tables` on EVERY call. Called once per
-	 * schema inside getSchemaObjectCounts()'s loop, that is one full catalog scan per
-	 * schema — on a dev instance with 76 registers / 1,231 schemas / 1,960 magic tables
-	 * it made `GET /api/registers?_extend[]=schemas&_extend[]=@self.stats` take **76
-	 * seconds**, ~90% of it inside that one introspection query. The same call without
-	 * the extend took 0.9s.
-	 *
-	 * So read the catalog ONCE and answer from memory. The cache is per-request (the
-	 * service is request-scoped), which is the right lifetime: a magic table created by
-	 * a concurrent request is irrelevant to a stats snapshot already in flight, and a
-	 * table created by THIS request goes through MagicMapper, not here.
-	 *
-	 * @param string $tableName The unprefixed magic table name (`openregister_table_1_2`).
-	 *
-	 * @return bool True when the table exists.
-	 *
-	 * @spec exclude performance cache over information_schema; behaviour identical to tableExists()
-	 */
-	private function magicTableExists(string $tableName): bool {
-		if ($this->magicTableNames === null) {
-			try {
-				$this->loadMagicTableNames();
-			} catch (\Throwable $e) {
-				return $this->tableExistsAfterCatalogFailure(tableName: $tableName, e: $e);
-			}
-		}
-
-		return isset($this->magicTableNames[$tableName]);
-	}//end magicTableExists()
-
-	/**
-	 * Read every magic table name from the catalog into the per-request lookup.
-	 *
-	 * Match on the `openregister_table_` marker itself, NOT on a computed
-	 * prefix. The obvious `getQueryBuilder()->getTableName('')` returns the
-	 * literal `*PREFIX*` placeholder — it is only resolved to the real prefix
-	 * (`oc_`) when a query is EXECUTED through the NC DB layer, which a raw
-	 * information_schema string never is. Building the LIKE from that
-	 * placeholder matched zero tables, so every schema was reported as having
-	 * zero objects. Anchoring on the marker sidesteps the prefix completely:
-	 * the caller passes `openregister_table_R_S`, which is exactly the suffix
-	 * we key on.
-	 *
-	 * @return void
-	 */
-	private function loadMagicTableNames(): void {
-		$this->magicTableNames = [];
-
-		$sql  = 'SELECT table_name FROM information_schema.tables';
-		$sql .= ' WHERE table_name LIKE :pattern AND ' . (new CatalogueScope(db: $this->storage->db))->condition();
-
-		$stmt = $this->storage->db->prepare($sql);
-		$stmt->bindValue('pattern', '%openregister\_table\_%');
-		$stmt->execute();
-		while (($row = $stmt->fetch(\PDO::FETCH_ASSOC)) !== false) {
-			$this->rememberMagicTable(name: (string)($row['table_name'] ?? ''));
-		}
-
-		$stmt->closeCursor();
-	}//end loadMagicTableNames()
-
-	/**
-	 * Add one catalog table name to the lookup, keyed from the marker onwards.
-	 *
-	 * Key on the unprefixed marker onwards, so callers need not know the
-	 * prefix: `oc_openregister_table_1_2` => `openregister_table_1_2`.
-	 *
-	 * @param string $name The catalog table name.
-	 *
-	 * @return void
-	 */
-	private function rememberMagicTable(string $name): void {
-		if ($name === '') {
-			return;
-		}
-
-		$pos = strpos($name, 'openregister_table_');
-		if ($pos !== false) {
-			$this->magicTableNames[substr($name, $pos)] = true;
-		}
-	}//end rememberMagicTable()
-
-	/**
-	 * Answer one table check directly after the catalog read failed.
-	 *
-	 * A failed catalog read must not become "no tables exist" — that would
-	 * silently report every schema as having zero objects. Fall back to the
-	 * slow-but-correct per-table check for the rest of this request. Catch
-	 * \Throwable, not just \Exception: a stats read is not worth a fatal if
-	 * the platform's query builder is unavailable.
-	 *
-	 * @param string     $tableName The unprefixed magic table name.
-	 * @param \Throwable $e         Why the catalog read failed.
-	 *
-	 * @return bool True when the table exists.
-	 */
-	private function tableExistsAfterCatalogFailure(string $tableName, \Throwable $e): bool {
-		$this->logger->warning(
-			message: '[RegisterService] Could not list magic tables, falling back to per-table checks: ' . $e->getMessage(),
-			context: ['file' => __FILE__, 'line' => __LINE__]
-		);
-		$this->magicTableNames = null;
-
-		return $this->storage->db->tableExists($tableName);
-	}//end tableExistsAfterCatalogFailure()
-
-	/**
-	 * Get a zero-initialized count stats array, optionally populated from a database row.
-	 *
-	 * @param array|null $row Optional database result row to extract counts from.
-	 *
-	 * @return array{total: int, deleted: int, invalid: int, locked: int, size: int}
-	 */
-	private function getZeroCountStats(?array $row = null): array {
-		if ($row === null) {
-			$row = array_fill_keys(self::COUNT_FIELDS, 0);
-		}
-
-		$stats = [];
-		foreach (self::COUNT_FIELDS as $field) {
-			$stats[$field] = (int)$row[$field];
-		}
-
-		return $stats;
-	}//end getZeroCountStats()
 }//end class

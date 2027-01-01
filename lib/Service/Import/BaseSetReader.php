@@ -30,7 +30,7 @@ use InvalidArgumentException;
  * An unknown format is refused naming the formats that can be read, rather
  * than guessed from the file.
  *
- * @spec openspec/changes/import-preview-and-conflict-policy/specs/data-import-export/spec.md#REQ-IPC-006
+ * @spec openspec/specs/data-import-export/spec.md#requirement-a-whole-base-from-another-product-is-imported-as-one-job-req-ipc-006
  */
 class BaseSetReader {
 
@@ -50,7 +50,7 @@ class BaseSetReader {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/import-preview-and-conflict-policy/specs/data-import-export/spec.md#REQ-IPC-006
+	 * @spec openspec/specs/data-import-export/spec.md#requirement-a-whole-base-from-another-product-is-imported-as-one-job-req-ipc-006
 	 */
 	public function __construct(
 		BaserowBaseReader $baserow,
@@ -67,7 +67,7 @@ class BaseSetReader {
 	 *
 	 * @return array<int, string>
 	 *
-	 * @spec openspec/changes/import-preview-and-conflict-policy/specs/data-import-export/spec.md#REQ-IPC-006
+	 * @spec openspec/specs/data-import-export/spec.md#requirement-a-whole-base-from-another-product-is-imported-as-one-job-req-ipc-006
 	 */
 	public function formats(): array {
 		return array_keys($this->readers);
@@ -83,7 +83,7 @@ class BaseSetReader {
 	 *
 	 * @throws InvalidArgumentException When the format is unknown or the file is not an export of it.
 	 *
-	 * @spec openspec/changes/import-preview-and-conflict-policy/specs/data-import-export/spec.md#REQ-IPC-006
+	 * @spec openspec/specs/data-import-export/spec.md#requirement-a-whole-base-from-another-product-is-imported-as-one-job-req-ipc-006
 	 */
 	public function read(string $format, string $filePath): BaseSet {
 		$reader = ($this->readers[strtolower(trim($format))] ?? null);

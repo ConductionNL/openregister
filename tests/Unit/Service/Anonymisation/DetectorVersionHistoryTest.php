@@ -17,7 +17,7 @@
  *
  * @link https://OpenRegister.app
  *
- * @spec openspec/changes/anonymisation-discloses-itself/specs/anonymisation-disclosure/spec.md#requirement-the-detector-says-when-it-last-changed-req-adi-004
+ * @spec openspec/specs/anonymisation-disclosure/spec.md#requirement-the-detector-says-when-it-last-changed-req-adi-004
  */
 
 declare(strict_types=1);
@@ -26,12 +26,12 @@ namespace OCA\OpenRegister\Tests\Unit\Service\Anonymisation;
 
 use OCA\OpenRegister\Service\Anonymisation\DetectorVersion;
 use OCA\OpenRegister\Service\Anonymisation\DetectorVersionHistory;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 
-/**
- * @covers \OCA\OpenRegister\Service\Anonymisation\DetectorVersionHistory
- * @uses   \OCA\OpenRegister\Service\Anonymisation\DetectorVersion
- */
+#[CoversClass(\OCA\OpenRegister\Service\Anonymisation\DetectorVersionHistory::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Anonymisation\DetectorVersion::class)]
 final class DetectorVersionHistoryTest extends TestCase {
 	use InMemoryAppConfigTrait;
 

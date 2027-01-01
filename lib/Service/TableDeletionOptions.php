@@ -25,7 +25,7 @@ namespace OCA\OpenRegister\Service;
 /**
  * How a whole-table delete runs: hard or soft, and the audit trigger it is recorded under.
  *
- * @spec openspec/changes/schema-delete-cascade/specs/runtime-schema-api/spec.md
+ * @spec openspec/specs/runtime-schema-api/spec.md
  */
 final class TableDeletionOptions {
 	/**

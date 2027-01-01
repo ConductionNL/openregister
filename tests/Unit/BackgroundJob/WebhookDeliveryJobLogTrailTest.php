@@ -70,7 +70,16 @@ class WebhookDeliveryJobLogTrailTest extends TestCase {
 				return $result;
 			}
 		);
-		$job = new WebhookDeliveryJob($this->createMock(ITimeFactory::class), $mapper, $service, $logger);
+		$job = new WebhookDeliveryJob(
+			runtime: new \OCA\OpenRegister\BackgroundJob\JobRuntime(
+				time: $this->createMock(ITimeFactory::class),
+				logger: $logger
+			),
+			services: new \OCA\OpenRegister\BackgroundJob\Support\WebhookDeliveryServices(
+				webhookMapper: $mapper,
+				webhookService: $service
+			)
+		);
 		$method = new \ReflectionMethod($job, 'run');
 		$method->setAccessible(true);
 		$method->invoke($job, $argument);

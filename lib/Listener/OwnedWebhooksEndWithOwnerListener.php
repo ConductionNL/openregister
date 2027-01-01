@@ -15,7 +15,7 @@
  *
  * @link https://conduction.nl
  *
- * @spec openspec/changes/webhooks-for-owners/specs/webhook-payload-mapping/spec.md#requirement-an-owned-webhook-delivers-only-what-its-owner-may-read
+ * @spec openspec/specs/webhook-payload-mapping/spec.md#requirement-an-owned-webhook-delivers-only-what-its-owner-may-read
  */
 
 declare(strict_types=1);
@@ -39,7 +39,7 @@ use Throwable;
  *
  * @template-implements IEventListener<Event>
  *
- * @spec openspec/changes/webhooks-for-owners/specs/webhook-payload-mapping/spec.md#requirement-an-owned-webhook-delivers-only-what-its-owner-may-read
+ * @spec openspec/specs/webhook-payload-mapping/spec.md#requirement-an-owned-webhook-delivers-only-what-its-owner-may-read
  */
 class OwnedWebhooksEndWithOwnerListener implements IEventListener {
 
@@ -62,7 +62,7 @@ class OwnedWebhooksEndWithOwnerListener implements IEventListener {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/webhooks-for-owners/specs/webhook-payload-mapping/spec.md#requirement-an-owned-webhook-delivers-only-what-its-owner-may-read
+	 * @spec openspec/specs/webhook-payload-mapping/spec.md#requirement-an-owned-webhook-delivers-only-what-its-owner-may-read
 	 */
 	#[\Override]
 	public function handle(Event $event): void {
@@ -71,23 +71,37 @@ class OwnedWebhooksEndWithOwnerListener implements IEventListener {
 			return;
 		}
 
-		try {
-			$disabled = $this->webhooks->disableOwnedBy(uid: $user->getUID());
-		} catch (Throwable $e) {
-			$this->logger->warning(
-				message: '[OwnedWebhooksEndWithOwnerListener] Could not disable the webhooks of a departing owner',
-				context: ['file' => __FILE__, 'line' => __LINE__, 'error' => $e->getMessage()]
-			);
-			return;
-		}
-
-		if ($disabled > 0) {
+		$disabled = $this->disableWebhooksOf(user: $user);
+		if ($disabled !== null && $disabled > 0) {
 			$this->logger->info(
 				message: '[OwnedWebhooksEndWithOwnerListener] Disabled the webhooks of a departing owner',
 				context: ['count' => $disabled]
 			);
 		}
 	}//end handle()
+
+	/**
+	 * Disable the webhooks the departing user owns.
+	 *
+	 * A failure is logged and never stops the user's removal or change.
+	 *
+	 * @param IUser $user The departing user.
+	 *
+	 * @return int|null How many webhooks were disabled, null when that failed.
+	 *
+	 * @spec openspec/specs/webhook-payload-mapping/spec.md#requirement-an-owned-webhook-delivers-only-what-its-owner-may-read
+	 */
+	private function disableWebhooksOf(IUser $user): ?int {
+		try {
+			return $this->webhooks->disableOwnedBy(uid: $user->getUID());
+		} catch (Throwable $e) {
+			$this->logger->warning(
+				message: '[OwnedWebhooksEndWithOwnerListener] Could not disable the webhooks of a departing owner',
+				context: ['file' => __FILE__, 'line' => __LINE__, 'error' => $e->getMessage()]
+			);
+			return null;
+		}
+	}//end disableWebhooksOf()
 
 	/**
 	 * The user who is being removed or disabled, or null for any other event.

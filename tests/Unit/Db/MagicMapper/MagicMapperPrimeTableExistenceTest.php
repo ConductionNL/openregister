@@ -19,7 +19,7 @@
  *
  * @link https://OpenRegister.app
  *
- * @spec openspec/changes/archive/2026-12-10-a-search-reads-only-its-page-in-full/tasks.md#task-1.5
+ * @spec openspec/specs/upgrade-performance/spec.md
  */
 
 declare(strict_types=1);
@@ -27,6 +27,7 @@ declare(strict_types=1);
 namespace OCA\OpenRegister\Tests\Unit\Db\MagicMapper;
 
 use Doctrine\DBAL\Platforms\MySQLPlatform;
+use OCA\OpenRegister\Tests\Unit\Db\MagicMapper\Support\MagicMapperFields;
 use Doctrine\DBAL\Platforms\SqlitePlatform;
 use OCA\OpenRegister\Db\MagicMapper;
 use OCA\OpenRegister\Db\MagicMapper\MagicTableHandler;
@@ -105,13 +106,12 @@ class MagicMapperPrimeTableExistenceTest extends TestCase {
 			'logger'          => $this->createMock(LoggerInterface::class),
 			'config'          => $config,
 			'tableHandler'    => $tableHandler,
-			'tableExistsMemo' => $known,
 		];
 		foreach ($values as $name => $value) {
-			$prop = $reflection->getProperty($name);
-			$prop->setAccessible(true);
-			$prop->setValue($mapper, $value);
+			MagicMapperFields::set($name, $mapper, $value);
 		}
+
+		(new ReflectionMethod(MagicMapper::class, 'requestMemo'))->invoke($mapper)->tableExists = $known;
 
 		return $mapper;
 	}//end makeMapper()
@@ -146,10 +146,7 @@ class MagicMapperPrimeTableExistenceTest extends TestCase {
 		$method->setAccessible(true);
 		$method->invoke($mapper, $pairs);
 
-		$memo = new \ReflectionProperty(MagicMapper::class, 'tableExistsMemo');
-		$memo->setAccessible(true);
-
-		return $memo->getValue($mapper);
+		return (new ReflectionMethod(MagicMapper::class, 'requestMemo'))->invoke($mapper)->tableExists;
 	}//end prime()
 
 	/**

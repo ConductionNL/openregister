@@ -37,7 +37,6 @@ declare(strict_types=1);
 
 namespace OCA\OpenRegister\Service\Flow;
 
-use DateTime;
 use OCA\OpenRegister\Db\FlowRun;
 use OCA\OpenRegister\Db\FlowRunStep;
 use OCA\OpenRegister\Db\FlowStream;
@@ -52,21 +51,16 @@ use Throwable;
  * @SuppressWarnings(PHPMD.CouplingBetweenObjects) The commit joins the run, its
  * steps, its streams and its claims in ONE transaction; each mapper is one of
  * the rows that transaction must write together.
- * @SuppressWarnings(PHPMD.ExcessiveClassComplexity) Continue, split, join, park, end and
- * finalize are each one branch of a token's life, and each must be in the same lock.
  * @SuppressWarnings(PHPMD.StaticAccess) FlowStream's path helpers are pure functions on a value object.
  */
 class FlowRunCommit {
 
 	/**
-	 * Severity order for the terminal projection: the most severe wins.
+	 * Projects the run status from its streams, before claims.
+	 *
+	 * @var FlowStreamStatusProjection
 	 */
-	private const SEVERITY = [
-		FlowRun::STATUS_FAILED => 4,
-		FlowRun::STATUS_DEAD_LETTER => 3,
-		FlowRun::STATUS_STOPPED => 2,
-		FlowRun::STATUS_COMPLETED => 1,
-	];
+	private readonly FlowStreamStatusProjection $projection;
 
 	/**
 	 * Constructor.
@@ -82,7 +76,7 @@ class FlowRunCommit {
 		private readonly LoggerInterface $logger,
 		private readonly ?FlowHopAudit $hopAudit = null,
 	) {
-
+		$this->projection = new FlowStreamStatusProjection();
 	}//end __construct()
 
 	/**
@@ -259,7 +253,7 @@ class FlowRunCommit {
 	 * @return array<string, int> The marking after.
 	 *
 	 * @spec openspec/specs/flow-parallel-streams/spec.md#requirement-a-marking-must-be-written-as-a-delta-never-as-a-whole-overwrite
-	 * @spec openspec/changes/archive/2026-12-24-flow-token-semantics/specs/flow-token-semantics/spec.md
+	 * @spec openspec/specs/flow-token-semantics/spec.md
 	 */
 	private static function markingAfter(array $marking, FlowFiring $firing): array {
 		foreach ($firing->froms as $from) {
@@ -476,14 +470,14 @@ class FlowRunCommit {
 	 */
 	private function applyDerivedStatus(FlowRun $run, FlowStreamRelease $release): array {
 		$streams = $this->rows->streams->findByRun(runUuid: (string)$run->getUuid());
-		$status = self::projectedStatus(streams: $streams, enabled: $release->enabled);
+		$status = $this->projection->status(streams: $streams, enabled: $release->enabled);
 		if ($this->holdsForeignClaim(run: $run, owner: $release->owner) === true || self::heldQueued(run: $run, status: $status) === true) {
 			$status = FlowRun::STATUS_RUNNING;
 		}
 
 		$wake = null;
 		if ($status === FlowRun::STATUS_SUSPENDED) {
-			$wake = self::earliestWake(streams: $streams);
+			$wake = $this->projection->earliestWake(streams: $streams);
 		}
 
 		$run->setStatus($status);
@@ -526,82 +520,6 @@ class FlowRunCommit {
 
 		return false;
 	}//end holdsForeignClaim()
-
-	/**
-	 * The projection without claims: queued, suspended, or the severest terminal.
-	 *
-	 * @param array<int, FlowStream> $streams The run's streams.
-	 * @param bool                   $enabled Whether any transition is enabled.
-	 *
-	 * @return string
-	 */
-	private static function projectedStatus(array $streams, bool $enabled): string {
-		if ($enabled === true) {
-			return FlowRun::STATUS_QUEUED;
-		}
-
-		foreach ($streams as $stream) {
-			if ($stream->getStatus() === FlowRun::STATUS_SUSPENDED) {
-				return FlowRun::STATUS_SUSPENDED;
-			}
-		}
-
-		return self::severestTerminal(streams: $streams);
-	}//end projectedStatus()
-
-	/**
-	 * The MIN over the NON-NULL wake times of the parked streams; null when
-	 * every parked stream waits on a signal.
-	 *
-	 * @param array<int, FlowStream> $streams The run's streams.
-	 *
-	 * @return DateTime|null
-	 */
-	private static function earliestWake(array $streams): DateTime|null {
-		$earliest = null;
-		foreach ($streams as $stream) {
-			$wake = self::parkedWake(stream: $stream);
-			if ($wake !== null && ($earliest === null || $wake < $earliest)) {
-				$earliest = $wake;
-			}
-		}
-
-		return $earliest;
-	}//end earliestWake()
-
-	/**
-	 * The wake time of a parked stream; null for a stream that is not parked or waits on a signal.
-	 *
-	 * @param FlowStream $stream The stream.
-	 *
-	 * @return DateTime|null
-	 */
-	private static function parkedWake(FlowStream $stream): DateTime|null {
-		if ($stream->getStatus() !== FlowRun::STATUS_SUSPENDED) {
-			return null;
-		}
-
-		return $stream->getResumeAt();
-	}//end parkedWake()
-
-	/**
-	 * The most severe terminal status among the streams; completed when none is terminal.
-	 *
-	 * @param array<int, FlowStream> $streams The run's streams.
-	 *
-	 * @return string
-	 */
-	private static function severestTerminal(array $streams): string {
-		$severest = null;
-		foreach ($streams as $stream) {
-			$rank = (self::SEVERITY[(string)$stream->getStatus()] ?? 0);
-			if ($stream->isTerminal() === true && ($severest === null || $rank > (self::SEVERITY[$severest] ?? 0))) {
-				$severest = (string)$stream->getStatus();
-			}
-		}
-
-		return $severest ?? FlowRun::STATUS_COMPLETED;
-	}//end applyDerivedStatus()
 
 	/**
 	 * The per-place items as stored: a writeOnly action input held under the

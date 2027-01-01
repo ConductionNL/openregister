@@ -29,15 +29,15 @@ use OCA\OpenRegister\Tests\Unit\Db\RecordingQueryBuilderTrait;
 use OCP\AppFramework\Db\Entity;
 use OCP\DB\Exception as DbException;
 use OCP\IDBConnection;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 
-/**
- * @covers \OCA\OpenRegister\Notifications\Db\NotificationDispatchLogMapper
- * @covers \OCA\OpenRegister\Notifications\Db\NotificationQueryTrait
- * @uses   \OCA\OpenRegister\Notifications\Db\NotificationDispatchLog
- * @uses   \OCA\OpenRegister\Notifications\Db\DuplicateDispatchException
- * @uses \OCA\OpenRegister\Notifications\Db\DispatchIdempotencyKey
- */
+#[CoversClass(\OCA\OpenRegister\Notifications\Db\NotificationDispatchLogMapper::class)]
+#[CoversClass(\OCA\OpenRegister\Notifications\Db\NotificationQueryTrait::class)]
+#[UsesClass(\OCA\OpenRegister\Notifications\Db\NotificationDispatchLog::class)]
+#[UsesClass(\OCA\OpenRegister\Notifications\Db\DuplicateDispatchException::class)]
+#[UsesClass(\OCA\OpenRegister\Notifications\Db\DispatchIdempotencyKey::class)]
 final class NotificationDispatchLogMapperTest extends TestCase {
 	use RecordingQueryBuilderTrait;
 

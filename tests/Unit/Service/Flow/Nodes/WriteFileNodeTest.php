@@ -20,10 +20,18 @@ use OCA\OpenRegister\Kernel\Contracts\UploadMalwareCheckInterface;
 use OCA\OpenRegister\Service\File\FileUpload;
 use OCA\OpenRegister\Service\Flow\FlowNodeCall;
 use OCA\OpenRegister\Service\Flow\Nodes\FlowNodePresentation;
-use OCA\OpenRegister\Service\Flow\Nodes\FlowFilePlan;
-use OCA\OpenRegister\Service\Flow\Nodes\FlowFileStore;
-use OCA\OpenRegister\Service\Flow\Nodes\FlowFileWrite;
+use OCA\OpenRegister\Service\Flow\Nodes\WriteFileActors;
+use OCA\OpenRegister\Service\Flow\Nodes\WriteFileDisk;
+use OCA\OpenRegister\Service\Flow\Nodes\WriteFileExecution;
+use OCA\OpenRegister\Service\Flow\Nodes\WriteFileGuard;
 use OCA\OpenRegister\Service\Flow\Nodes\WriteFileNode;
+use OCA\OpenRegister\Service\Flow\Nodes\WriteFileOnObject;
+use OCA\OpenRegister\Service\Flow\Nodes\WriteFilePlanner;
+use OCA\OpenRegister\Service\Flow\Nodes\WriteFilePreparation;
+use OCA\OpenRegister\Service\Flow\Nodes\WriteFileRights;
+use OCA\OpenRegister\Service\Flow\Nodes\WriteFileRunner;
+use OCA\OpenRegister\Service\Flow\Nodes\WriteFileScannedWrite;
+use OCA\OpenRegister\Service\Flow\Nodes\WriteFileStore;
 use OCP\Files\File;
 use OCP\IL10N;
 use OCP\IURLGenerator;
@@ -88,15 +96,17 @@ class WriteFileNodeTest extends TestCase {
 		$this->rights = $this->createMock(ObjectUpdateRightsInterface::class);
 		$this->rights->method('mayUpdateObject')->willReturn(true);
 		$this->files = $this->createMock(ObjectFileWriterInterface::class);
-		$this->files->method('writeObjectFile')->willReturnCallback(
-			function (ObjectEntity $object, string $fileName, string $content, bool $share=false): File {
+		$record = function (bool $share): callable {
+			return function (ObjectEntity $object, string $fileName, string $content) use ($share): File {
 				$this->written[] = [(string)$object->getUuid(), new FileUpload(fileName: $fileName, content: $content, share: $share)];
 				$file = $this->createMock(File::class);
 				$file->method('getId')->willReturn(40 + count($this->written));
 				$file->method('getName')->willReturn($fileName);
 				return $file;
-			}
-		);
+			};
+		};
+		$this->files->method('writeObjectFile')->willReturnCallback($record(false));
+		$this->files->method('writeSharedObjectFile')->willReturnCallback($record(true));
 	}//end setUp()
 
 	private function node(): WriteFileNode {
@@ -111,13 +121,20 @@ class WriteFileNodeTest extends TestCase {
 		$disabled->method('isEnabled')->willReturn(false);
 		$users->method('get')->willReturnCallback(static fn (string $uid): ?IUser => ['betalingen' => $user, 'vertrokken' => $disabled][$uid] ?? null);
 
-		$presentation = new FlowNodePresentation(l10n: $l10n, urls: $this->createMock(IURLGenerator::class));
+		$store = new WriteFileStore(
+			new WriteFileRights($this->rights, $l10n),
+			new WriteFileScannedWrite(
+				new WriteFileGuard($l10n, $this->scanner),
+				new WriteFileDisk(new WriteFileOnObject($this->objects, $this->files), $l10n)
+			)
+		);
 
 		return new WriteFileNode(
-			$this->objects,
-			new FlowFileWrite($this->rights, new FlowFileStore($this->objects, $this->files, $presentation, $this->scanner), $users, $presentation),
-			new FlowFilePlan($presentation),
-			$presentation
+			new WriteFileExecution(
+				new WriteFilePreparation(new WriteFilePlanner($l10n), new WriteFileActors($users, $l10n)),
+				new WriteFileRunner($this->objects, $store)
+			),
+			new FlowNodePresentation(l10n: $l10n, urls: $this->createMock(IURLGenerator::class))
 		);
 	}//end node()
 

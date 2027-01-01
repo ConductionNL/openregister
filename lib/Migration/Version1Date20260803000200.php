@@ -47,6 +47,7 @@ namespace OCA\OpenRegister\Migration;
 use Closure;
 use DateTime;
 use OCP\DB\ISchemaWrapper;
+use OCP\DB\QueryBuilder\IQueryBuilder;
 use OCP\IConfig;
 use OCP\IDBConnection;
 use OCP\Migration\IOutput;
@@ -71,6 +72,20 @@ class Version1Date20260803000200 extends SimpleMigrationStep {
 	 * @var array<int, string>
 	 */
 	private const FLOW_COLUMNS = ['name', 'trigger', 'enabled', 'nodes', 'edges', 'owner'];
+
+	/**
+	 * The legacy columns copied as they are, as a string or null.
+	 *
+	 * @var array<int, string>
+	 */
+	private const COPIED_TEXT_COLUMNS = ['name', 'description', 'trigger', 'trigger_register', 'trigger_schema', 'cron', 'notes'];
+
+	/**
+	 * The legacy columns copied as JSON text, or null.
+	 *
+	 * @var array<int, string>
+	 */
+	private const COPIED_JSON_COLUMNS = ['nodes', 'edges', 'limits'];
 
 	/**
 	 * Crons at or below this many minutes are not carried across enabled.
@@ -129,48 +144,99 @@ class Version1Date20260803000200 extends SimpleMigrationStep {
 			return;
 		}
 
-		$copied = 0;
-		$skipped = 0;
-		$held = 0;
-
+		$tally = ['copied' => 0, 'skipped' => 0, 'held' => 0];
 		foreach ($sources as $table => $app) {
 			foreach ($this->readLiveFlows(table: $table) as $row) {
-				$uuid = ($row['_uuid'] ?? null);
-				if ($uuid === null || $uuid === '' || $this->alreadyPresent(uuid: $uuid) === true) {
-					$skipped++;
-					continue;
+				$outcome = $this->copyRow(row: $row, app: $app);
+				$tally[$outcome]++;
+				if ($outcome === 'held') {
+					$output->warning(self::heldWarning(row: $row));
 				}
+			}
+		}
 
-				$cron = ($row['cron'] ?? null);
-				$enabled = $this->isTruthy(value: ($row['enabled'] ?? null));
-				if ($enabled === true && $this->cronIsTooFrequent(cron: $cron) === true) {
-					$enabled = false;
-					$held++;
-					$output->warning(
-						sprintf(
-							'Flow "%s" carried across DISABLED: cron "%s" fires more often than every %d minutes.',
-							(string)($row['name'] ?? $uuid),
-							(string)$cron,
-							self::MIN_SAFE_CRON_MINUTES
-						)
-					);
-				}
-
-				$this->insertFlow(row: $row, app: $app, enabled: $enabled);
-				$copied++;
-			}//end foreach
-		}//end foreach
-
+		// A held flow is copied too, only disabled.
 		$output->info(
 			sprintf(
 				'Flow backfill: %d copied, %d skipped (already present or unusable), %d held disabled.',
-				$copied,
-				$skipped,
-				$held
+				$tally['copied'] + $tally['held'],
+				$tally['skipped'],
+				$tally['held']
 			)
 		);
-
 	}//end postSchemaChange()
+
+	/**
+	 * Copy one legacy flow row, disabled when its cron fires too often to auto-enable.
+	 *
+	 * @param array<string, mixed> $row The legacy row.
+	 * @param string               $app The owning app id.
+	 *
+	 * @return string 'skipped' (no uuid or already present), 'held' (copied disabled) or 'copied'.
+	 *
+	 * @spec openspec/changes/flow-engine-unification/specs/flow-storage/spec.md
+	 */
+	private function copyRow(array $row, string $app): string {
+		if ($this->isCopyable(row: $row) === false) {
+			return 'skipped';
+		}
+
+		$held = $this->isHeld(row: $row);
+		$this->insertFlow(row: $row, flow: ['app' => $app, 'enabled' => $held === false && $this->isTruthy(value: ($row['enabled'] ?? null))]);
+
+		if ($held === true) {
+			return 'held';
+		}
+
+		return 'copied';
+	}//end copyRow()
+
+	/**
+	 * Whether a legacy row has a uuid that is not in the flow store yet.
+	 *
+	 * @param array<string, mixed> $row The legacy row.
+	 *
+	 * @return bool True when the row may be copied.
+	 *
+	 * @spec openspec/changes/flow-engine-unification/specs/flow-storage/spec.md
+	 */
+	private function isCopyable(array $row): bool {
+		$uuid = ($row['_uuid'] ?? null);
+
+		return $uuid !== null && $uuid !== '' && $this->alreadyPresent(uuid: $uuid) === false;
+	}//end isCopyable()
+
+	/**
+	 * Whether an enabled legacy flow is held disabled because its cron fires too often.
+	 *
+	 * @param array<string, mixed> $row The legacy row.
+	 *
+	 * @return bool True when the flow is held.
+	 *
+	 * @spec openspec/changes/flow-engine-unification/specs/flow-storage/spec.md
+	 */
+	private function isHeld(array $row): bool {
+		return $this->isTruthy(value: ($row['enabled'] ?? null)) === true
+			&& $this->cronIsTooFrequent(cron: ($row['cron'] ?? null)) === true;
+	}//end isHeld()
+
+	/**
+	 * The warning for a flow carried across disabled.
+	 *
+	 * @param array<string, mixed> $row The legacy row.
+	 *
+	 * @return string The warning.
+	 *
+	 * @spec openspec/changes/flow-engine-unification/specs/flow-storage/spec.md
+	 */
+	private static function heldWarning(array $row): string {
+		return sprintf(
+			'Flow "%s" carried across DISABLED: cron "%s" fires more often than every %d minutes.',
+			(string)($row['name'] ?? $row['_uuid']),
+			(string)$row['cron'],
+			self::MIN_SAFE_CRON_MINUTES
+		);
+	}//end heldWarning()
 
 	/**
 	 * Every per-schema object table that carries the flow column signature.
@@ -186,25 +252,14 @@ class Version1Date20260803000200 extends SimpleMigrationStep {
 		$found = [];
 
 		foreach ($schema->getTables() as $table) {
-			$name = $table->getName();
-			if (str_starts_with($name, $prefix . 'openregister_table_') === false) {
-				continue;
-			}
-
-			$missing = false;
-			foreach (self::FLOW_COLUMNS as $column) {
-				if ($table->hasColumn($column) === false) {
-					$missing = true;
-					break;
-				}
-			}
-
-			if ($missing === true) {
+			$name    = $table->getName();
+			$missing = array_filter(self::FLOW_COLUMNS, fn (string $column): bool => $table->hasColumn($column) === false);
+			if (str_starts_with($name, $prefix . 'openregister_table_') === false || $missing !== []) {
 				continue;
 			}
 
 			$found[$name] = $this->appForTable(table: $name, prefix: $prefix);
-		}//end foreach
+		}
 
 		return $found;
 	}//end findFlowTables()
@@ -229,21 +284,36 @@ class Version1Date20260803000200 extends SimpleMigrationStep {
 			return 'openregister';
 		}
 
-		$qb = $this->db->getQueryBuilder();
-		$qb->select('slug')
-			->from('openregister_registers')
-			->where($qb->expr()->eq('id', $qb->createNamedParameter((int)$parts[0])));
-
-		$result = $qb->executeQuery();
-		$slug = $result->fetchOne();
-		$result->closeCursor();
-
-		if ($slug === false || $slug === null || $slug === '') {
+		$slug = $this->registerSlug(registerId: (int)$parts[0]);
+		if ($slug === '') {
 			return 'openregister';
 		}
 
-		return (string)$slug;
+		return $slug;
 	}//end appForTable()
+
+	/**
+	 * The slug of a register, or an empty string when it has none or does not exist.
+	 *
+	 * @param int $registerId The register id.
+	 *
+	 * @return string The slug, or ''.
+	 *
+	 * @spec openspec/changes/flow-engine-unification/specs/flow-storage/spec.md
+	 */
+	private function registerSlug(int $registerId): string {
+		$qb = $this->db->getQueryBuilder();
+		$qb->select('slug')
+			->from('openregister_registers')
+			->where($qb->expr()->eq('id', $qb->createNamedParameter($registerId)));
+
+		$result = $qb->executeQuery();
+		$slug   = $result->fetchOne();
+		$result->closeCursor();
+
+		// A missing row reads as false and a null slug as null: both become ''.
+		return (string)$slug;
+	}//end registerSlug()
 
 	/**
 	 * The undeleted rows of one legacy flow table.
@@ -305,26 +375,31 @@ class Version1Date20260803000200 extends SimpleMigrationStep {
 	 * @spec openspec/changes/flow-engine-unification/specs/flow-storage/spec.md
 	 */
 	private function cronIsTooFrequent(?string $cron): bool {
-		if ($cron === null || trim($cron) === '') {
-			return false;
-		}
-
-		$fields = preg_split('/\s+/', trim($cron));
+		// A null or blank cron splits into one empty field, so it reads as unparsable and safe.
+		$fields = preg_split('/\s+/', trim((string)$cron));
 		if ($fields === false || count($fields) < 5) {
 			return false;
 		}
 
-		$minute = $fields[0];
+		return self::minuteIsTooFrequent(minute: $fields[0]);
+	}//end cronIsTooFrequent()
+
+	/**
+	 * Whether a cron minute field fires more often than the safe floor: a bare wildcard, or a wildcard step below it.
+	 *
+	 * @param string $minute The minute field.
+	 *
+	 * @return bool True when it fires too often.
+	 *
+	 * @spec openspec/changes/flow-engine-unification/specs/flow-storage/spec.md
+	 */
+	private static function minuteIsTooFrequent(string $minute): bool {
 		if ($minute === '*') {
 			return true;
 		}
 
-		if (preg_match('#^\*/(\d+)$#', $minute, $matches) === 1) {
-			return ((int)$matches[1]) < self::MIN_SAFE_CRON_MINUTES;
-		}
-
-		return false;
-	}//end cronIsTooFrequent()
+		return preg_match('#^\*/(\d+)$#', $minute, $matches) === 1 && (int)$matches[1] < self::MIN_SAFE_CRON_MINUTES;
+	}//end minuteIsTooFrequent()
 
 	/**
 	 * Read a stored boolean that may be a bool, an int or a string.
@@ -363,43 +438,52 @@ class Version1Date20260803000200 extends SimpleMigrationStep {
 	 * follows admin settings instead of freezing today's values into every row.
 	 *
 	 * @param array $row The legacy row.
-	 * @param string $app The owning app id.
-	 * @param boolean $enabled The enabled state to write.
+	 * @param array $flow The owning app id (`app`) and the enabled state to write (`enabled`).
+	 *
+	 * @psalm-param array{app: string, enabled: bool} $flow
 	 *
 	 * @return void
 	 *
 	 * @spec openspec/changes/flow-engine-unification/specs/flow-storage/spec.md
 	 */
-	private function insertFlow(array $row, string $app, bool $enabled): void {
-		$now = new DateTime();
-		$qb = $this->db->getQueryBuilder();
+	private function insertFlow(array $row, array $flow): void {
+		$now    = new DateTime();
+		$qb     = $this->db->getQueryBuilder();
+		$values = [
+			'uuid'         => $qb->createNamedParameter((string)$row['_uuid']),
+			'app'          => $qb->createNamedParameter($flow['app']),
+			'enabled'      => $qb->createNamedParameter($flow['enabled'], 'boolean'),
+			'owner'        => $qb->createNamedParameter($this->str(value: ($row['owner'] ?? ($row['_owner'] ?? null)))),
+			'organisation' => $qb->createNamedParameter($this->str(value: ($row['_organisation'] ?? null))),
+			'created'      => $qb->createNamedParameter($now, 'datetime'),
+			'updated'      => $qb->createNamedParameter($now, 'datetime'),
+		];
 
-		$qb->insert('openregister_flows')
-			->values(
-				[
-					'uuid' => $qb->createNamedParameter((string)$row['_uuid']),
-					'name' => $qb->createNamedParameter($this->str(value: ($row['name'] ?? null))),
-					'description' => $qb->createNamedParameter($this->str(value: ($row['description'] ?? null))),
-					'app' => $qb->createNamedParameter($app),
-					'enabled' => $qb->createNamedParameter($enabled, 'boolean'),
-					'trigger' => $qb->createNamedParameter($this->str(value: ($row['trigger'] ?? null))),
-					'trigger_register' => $qb->createNamedParameter($this->str(value: ($row['trigger_register'] ?? null))),
-					'trigger_schema' => $qb->createNamedParameter($this->str(value: ($row['trigger_schema'] ?? null))),
-					'cron' => $qb->createNamedParameter($this->str(value: ($row['cron'] ?? null))),
-					'nodes' => $qb->createNamedParameter($this->json(value: ($row['nodes'] ?? null))),
-					'edges' => $qb->createNamedParameter($this->json(value: ($row['edges'] ?? null))),
-					'limits' => $qb->createNamedParameter($this->json(value: ($row['limits'] ?? null))),
-					'notes' => $qb->createNamedParameter($this->str(value: ($row['notes'] ?? null))),
-					'owner' => $qb->createNamedParameter($this->str(value: ($row['owner'] ?? ($row['_owner'] ?? null)))),
-					'organisation' => $qb->createNamedParameter($this->str(value: ($row['_organisation'] ?? null))),
-					'created' => $qb->createNamedParameter($now, 'datetime'),
-					'updated' => $qb->createNamedParameter($now, 'datetime'),
-				]
-			);
-
+		$qb->insert('openregister_flows')->values($values + $this->copiedValues(qb: $qb, row: $row));
 		$qb->executeStatement();
 
 	}//end insertFlow()
+
+	/**
+	 * The named parameters of the columns copied from the legacy row: text as a string or null, JSON as text or null.
+	 *
+	 * @param IQueryBuilder        $qb  The insert being built.
+	 * @param array<string, mixed> $row The legacy row.
+	 *
+	 * @return array<string, string> Column name to named parameter.
+	 */
+	private function copiedValues(IQueryBuilder $qb, array $row): array {
+		$text = array_map(
+			fn (string $column): string => $qb->createNamedParameter($this->str(value: ($row[$column] ?? null))),
+			self::COPIED_TEXT_COLUMNS
+		);
+		$json = array_map(
+			fn (string $column): string => $qb->createNamedParameter($this->json(value: ($row[$column] ?? null))),
+			self::COPIED_JSON_COLUMNS
+		);
+
+		return array_combine(self::COPIED_TEXT_COLUMNS, $text) + array_combine(self::COPIED_JSON_COLUMNS, $json);
+	}//end copiedValues()
 
 	/**
 	 * Normalise a stored scalar to a string or null.
@@ -439,11 +523,25 @@ class Version1Date20260803000200 extends SimpleMigrationStep {
 			return $value;
 		}
 
+		return self::encoded(value: $value);
+	}//end json()
+
+	/**
+	 * A decoded value encoded as JSON text, or null when it cannot be encoded.
+	 *
+	 * @param mixed $value The decoded value.
+	 *
+	 * @return string|null The JSON text, or null.
+	 *
+	 * @spec openspec/changes/flow-engine-unification/specs/flow-storage/spec.md
+	 */
+	private static function encoded($value): ?string {
 		$encoded = json_encode($value);
+
 		if ($encoded === false) {
 			return null;
 		}
 
 		return $encoded;
-	}//end json()
+	}//end encoded()
 }//end class

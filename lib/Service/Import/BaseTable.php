@@ -28,7 +28,7 @@ namespace OCA\OpenRegister\Service\Import;
  * Each row is keyed by the source product's row id (as a string) and holds
  * its values by column name. A link cell holds the list of linked row ids.
  *
- * @spec openspec/changes/import-preview-and-conflict-policy/specs/data-import-export/spec.md#REQ-IPC-006
+ * @spec openspec/specs/data-import-export/spec.md#requirement-a-whole-base-from-another-product-is-imported-as-one-job-req-ipc-006
  */
 final class BaseTable {
 
@@ -42,7 +42,7 @@ final class BaseTable {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/import-preview-and-conflict-policy/specs/data-import-export/spec.md#REQ-IPC-006
+	 * @spec openspec/specs/data-import-export/spec.md#requirement-a-whole-base-from-another-product-is-imported-as-one-job-req-ipc-006
 	 */
 	public function __construct(
 		public readonly string $name,
@@ -59,7 +59,7 @@ final class BaseTable {
 	 *
 	 * @return bool
 	 *
-	 * @spec openspec/changes/import-preview-and-conflict-policy/specs/data-import-export/spec.md#REQ-IPC-006
+	 * @spec openspec/specs/data-import-export/spec.md#requirement-a-whole-base-from-another-product-is-imported-as-one-job-req-ipc-006
 	 */
 	public function hasRow(string $rowId): bool {
 		return array_key_exists($rowId, $this->rows);

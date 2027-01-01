@@ -55,7 +55,7 @@ use OCA\OpenRegister\Kernel\Contracts\Core\ProcessingReadsInterface;
 use OCA\OpenRegister\Kernel\Contracts\Core\ReadHistoryInterface;
 use OCA\OpenRegister\Kernel\Contracts\ReadRuleResolverInterface;
 use OCA\OpenRegister\Kernel\Contracts\AppSettingsInterface;
-use OCA\OpenRegister\Service\ProcessingRead;
+use OCA\OpenRegister\Kernel\Contracts\Compliance\ProcessingRead;
 use Psr\Container\ContainerInterface;
 use Psr\Log\LoggerInterface;
 
@@ -232,12 +232,7 @@ class ReadHistoryService implements ReadHistoryInterface, ProcessingReadsInterfa
 		}
 
 		try {
-			$service = $this->container->get(ProcessingReadLogInterface::class);
-			foreach ($groups as $group) {
-				$service->recordReadList(objects: $group, read: new ProcessingRead(action: $read->action, query: $read->query));
-			}
-
-			$service->flush();
+			$this->recordGroups(groups: $groups, read: $read);
 		} catch (\Throwable $e) {
 			$this->logger->debug(
 				message: '[AVG] processing-log list read hook skipped',
@@ -246,6 +241,23 @@ class ReadHistoryService implements ReadHistoryInterface, ProcessingReadsInterfa
 		}
 
 	}//end registerListRead()
+
+	/**
+	 * Record each group's read in the processing log, then flush the log once.
+	 *
+	 * @param array<string, list<ObjectEntity>> $groups The listed objects grouped per register and schema.
+	 * @param ProcessingListRead                $read   The query parameters and the action of the read.
+	 *
+	 * @return void
+	 */
+	private function recordGroups(array $groups, ProcessingListRead $read): void {
+		$service = $this->container->get(ProcessingReadLogInterface::class);
+		foreach ($groups as $group) {
+			$service->recordReadList(objects: $group, read: new ProcessingRead(action: $read->action, query: $read->query));
+		}
+
+		$service->flush();
+	}//end recordGroups()
 
 	/**
 	 * Register a list or search read with its query parameters, as a read.
@@ -286,16 +298,30 @@ class ReadHistoryService implements ReadHistoryInterface, ProcessingReadsInterfa
 			$groups[$object->getRegister() . '|' . $object->getSchema()][] = $object;
 		}
 
-		if ($unattributed > 0) {
-			$this->logger->warning(
-				message: '[AVG] list read rows without uuid, register and schema were not processing-logged',
-				context: ['rows' => $unattributed, 'of' => count($objects)]
-			);
-		}
+		$this->reportUnattributed(unattributed: $unattributed, total: count($objects));
 
 		return $groups;
 
 	}//end groupedByTable()
+
+	/**
+	 * Warn about listed rows that could not be attributed to a register and schema, when there are any.
+	 *
+	 * @param int $unattributed The rows without uuid, register and schema.
+	 * @param int $total        All listed rows.
+	 *
+	 * @return void
+	 */
+	private function reportUnattributed(int $unattributed, int $total): void {
+		if ($unattributed === 0) {
+			return;
+		}
+
+		$this->logger->warning(
+			message: '[AVG] list read rows without uuid, register and schema were not processing-logged',
+			context: ['rows' => $unattributed, 'of' => $total]
+		);
+	}//end reportUnattributed()
 
 	/**
 	 * A listed row as an ObjectEntity, or null when it cannot be attributed.

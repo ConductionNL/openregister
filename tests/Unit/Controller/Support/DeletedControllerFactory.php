@@ -45,10 +45,16 @@ final class DeletedControllerFactory {
 			$request,
 			new \OCA\OpenRegister\Controller\Support\DeletedControllerServices(
 				store: new \OCA\OpenRegister\Controller\Support\DeletedStore(
-					objectEntityMapper: $objectEntityMapper,
-					registerMapper: $registerMapper,
-					auditTrailMapper: $auditTrailMapper,
-					deletion: $deletion,
+					mappers: new \OCA\OpenRegister\Controller\Support\DeletedStoreMappers(
+						objects: new \OCA\OpenRegister\Controller\Support\DeletedStoreObjects(
+							objectEntityMapper: $objectEntityMapper,
+							registerMapper: $registerMapper
+						),
+						trail: new \OCA\OpenRegister\Controller\Support\DeletedStoreTrail(
+							auditTrailMapper: $auditTrailMapper
+						)
+					),
+					deletion: $deletion
 				),
 				access: new \OCA\OpenRegister\Controller\Support\DeletedAccess(
 					authorizer: $authorizer,
@@ -69,5 +75,36 @@ final class DeletedControllerFactory {
 	 */
 	public static function create(mixed ...$args): DeletedController {
 		return new DeletedController(...self::args(...$args));
+	}
+
+	/**
+	 * Build DeletedDestructionController; takes the same arguments as args().
+	 *
+	 * @param mixed ...$args Arguments for args(), positional or named.
+	 *
+	 * @return \OCA\OpenRegister\Controller\DeletedDestructionController
+	 */
+	public static function createDestruction(mixed ...$args): \OCA\OpenRegister\Controller\DeletedDestructionController {
+		return new \OCA\OpenRegister\Controller\DeletedDestructionController(...self::args(...$args));
+	}
+
+	/**
+	 * The DeletedDestructionController wired to the same request and services as a DeletedController.
+	 *
+	 * The destruction routes moved out of DeletedController; tests that build one
+	 * controller and call both halves reach the destruction half through this.
+	 *
+	 * @param DeletedController $controller The controller whose wiring to share.
+	 *
+	 * @return \OCA\OpenRegister\Controller\DeletedDestructionController
+	 */
+	public static function destructionOf(DeletedController $controller): \OCA\OpenRegister\Controller\DeletedDestructionController {
+		$read = static function (string $property) use ($controller): mixed {
+			$reflection = new \ReflectionProperty($controller, $property);
+
+			return $reflection->getValue($controller);
+		};
+
+		return new \OCA\OpenRegister\Controller\DeletedDestructionController($read('request'), $read('services'));
 	}
 }

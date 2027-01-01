@@ -18,6 +18,9 @@ use OCA\OpenRegister\Controller\DeletedController;
 use OCA\OpenRegister\Controller\Support\DeletedAccess;
 use OCA\OpenRegister\Controller\Support\DeletedControllerServices;
 use OCA\OpenRegister\Controller\Support\DeletedStore;
+use OCA\OpenRegister\Controller\Support\DeletedStoreMappers;
+use OCA\OpenRegister\Controller\Support\DeletedStoreObjects;
+use OCA\OpenRegister\Controller\Support\DeletedStoreTrail;
 use OCA\OpenRegister\Db\AuditTrail;
 use OCA\OpenRegister\Kernel\Contracts\ListQuery;
 use OCA\OpenRegister\Kernel\Contracts\Value\DestructionQuery;
@@ -78,11 +81,11 @@ class DeletedControllerSyncFilterTest extends TestCase {
 		// list and count stubs answer, so their expectations still describe the one walk.
 		$this->objects->method('findDeletedPageAcrossAllMagicTables')->willReturnCallback(
 			fn (ListQuery $page, array $access = [], $filter = null): array => [
-				'objects' => $this->objects->findDeletedAcrossAllMagicTables($page->limit, $page->offset, ($access['rbac'] ?? true), ($access['multitenancy'] ?? true), $filter),
+				'objects' => $this->objects->findDeletedAcross($page, ($access['rbac'] ?? true), ($access['multitenancy'] ?? true), $filter),
 				'total'   => $this->objects->countDeletedAcrossAllMagicTables(($access['rbac'] ?? true), ($access['multitenancy'] ?? true), $filter),
 			]
 		);
-		$this->objects->method('findDeletedAcrossAllMagicTables')->willReturnCallback(
+		$this->objects->method('findDeletedAcross')->willReturnCallback(
 			function (...$args): array {
 				$this->calls['list'][] = $args;
 				return [];
@@ -154,11 +157,17 @@ class DeletedControllerSyncFilterTest extends TestCase {
 			$request,
 			new DeletedControllerServices(
 				store: new DeletedStore(
-					objectEntityMapper: $this->objects,
-					registerMapper: $this->registers,
-					auditTrailMapper: $this->audit,
-					deletion: $deletion,
-					schemaMapper: ($this->withSchemaMapper === true ? $this->schemas : null),
+					mappers: new DeletedStoreMappers(
+						objects: new DeletedStoreObjects(
+							objectEntityMapper: $this->objects,
+							registerMapper: $this->registers
+						),
+						trail: new DeletedStoreTrail(
+							auditTrailMapper: $this->audit,
+							schemaMapper: ($this->withSchemaMapper === true ? $this->schemas : null)
+						)
+					),
+					deletion: $deletion
 				),
 				access: new DeletedAccess(
 					authorizer: new DeletedObjectAuthorizer(
@@ -307,11 +316,11 @@ class DeletedControllerSyncFilterTest extends TestCase {
 		// list and count stubs answer, so their expectations still describe the one walk.
 		$this->objects->method('findDeletedPageAcrossAllMagicTables')->willReturnCallback(
 			fn (ListQuery $page, array $access = [], $filter = null): array => [
-				'objects' => $this->objects->findDeletedAcrossAllMagicTables($page->limit, $page->offset, ($access['rbac'] ?? true), ($access['multitenancy'] ?? true), $filter),
+				'objects' => $this->objects->findDeletedAcross($page, ($access['rbac'] ?? true), ($access['multitenancy'] ?? true), $filter),
 				'total'   => $this->objects->countDeletedAcrossAllMagicTables(($access['rbac'] ?? true), ($access['multitenancy'] ?? true), $filter),
 			]
 		);
-		$this->objects->method('findDeletedAcrossAllMagicTables')->willReturnCallback(
+		$this->objects->method('findDeletedAcross')->willReturnCallback(
 			static function () use (&$written): array {
 				$written = new DateTimeImmutable('now');
 				usleep(1100000);

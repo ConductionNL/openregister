@@ -20,17 +20,17 @@ namespace OCA\OpenRegister\Tests\Unit\Service;
 use OCA\OpenRegister\Kernel\Contracts\Core\ObjectTableScanInterface;
 use OCA\OpenRegister\Kernel\Contracts\AppSettingsInterface;
 use OCA\OpenRegister\Service\MassValidationRun;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Container\ContainerInterface;
 use Psr\Log\LoggerInterface;
 
 /**
  * Every batch logs its progress; every tenth batch also cleans up memory.
- *
- * @covers \OCA\OpenRegister\Service\MassValidationRun
- * @covers \OCA\OpenRegister\Service\MassValidationOutcome
- * @covers \OCA\OpenRegister\Service\MassValidationLog
  */
+#[CoversClass(\OCA\OpenRegister\Service\MassValidationRun::class)]
+#[CoversClass(\OCA\OpenRegister\Service\MassValidationOutcome::class)]
+#[CoversClass(\OCA\OpenRegister\Service\MassValidationLog::class)]
 class MassValidationRunSerialTest extends TestCase {
 
 	/**

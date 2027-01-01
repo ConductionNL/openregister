@@ -24,6 +24,8 @@ declare(strict_types=1);
 
 namespace OCA\OpenRegister\Service\Operations;
 
+use OCA\OpenRegister\Kernel\Contracts\JobRunStart;
+use OCA\OpenRegister\Kernel\Contracts\JobRunContext;
 use OCA\OpenRegister\Db\JobRun;
 use OCA\OpenRegister\Exception\JobRunRefusedException;
 use OCP\BackgroundJob\IJob;
@@ -105,15 +107,7 @@ final readonly class OperationsRunNowServices {
 	 * @throws JobRunRefusedException When it cannot be built.
 	 */
 	private function resolve(string $class): IJob {
-		try {
-			$job = $this->container->get($class);
-		} catch (Throwable $exception) {
-			throw new JobRunRefusedException(
-				message: 'This job could not be built: '.$exception->getMessage(),
-				reason: 'unresolvable'
-			);
-		}
-
+		$job = $this->build(class: $class);
 		if (($job instanceof IJob) === false) {
 			throw new JobRunRefusedException(
 				message: 'The class "'.$class.'" is not a background job.',
@@ -123,4 +117,24 @@ final readonly class OperationsRunNowServices {
 
 		return $job;
 	}//end resolve()
+
+	/**
+	 * Ask the container for the class.
+	 *
+	 * @param string $class The job class.
+	 *
+	 * @return mixed What the container built; not yet known to be a job.
+	 *
+	 * @throws JobRunRefusedException When the container cannot build it.
+	 */
+	private function build(string $class): mixed {
+		try {
+			return $this->container->get($class);
+		} catch (Throwable $exception) {
+			throw new JobRunRefusedException(
+				message: 'This job could not be built: '.$exception->getMessage(),
+				reason: 'unresolvable'
+			);
+		}
+	}//end build()
 }//end class

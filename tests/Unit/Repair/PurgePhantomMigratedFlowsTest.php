@@ -32,6 +32,8 @@ use OCA\OpenRegister\Db\Schema;
 use OCA\OpenRegister\Db\SchemaMapper;
 use OCA\OpenRegister\Repair\MigratedFlowOrigins;
 use OCA\OpenRegister\Repair\PurgePhantomMigratedFlows;
+use OCA\OpenRegister\Repair\Support\PhantomFlowSources;
+use OCA\OpenRegister\Repair\Support\PhantomFlowStores;
 use OCP\Migration\IOutput;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\MockObject\MockObject;
@@ -85,12 +87,7 @@ class PurgePhantomMigratedFlowsTest extends TestCase {
 		// Default posture: nothing has ever run.
 		$this->flowRunMapper->method('countRunsForFlow')->willReturn(0);
 
-		$this->step = new PurgePhantomMigratedFlows(
-			$this->flowMapper,
-			$this->flowRunMapper,
-			new MigratedFlowOrigins($this->objectMapper, $this->schemaMapper),
-			$this->createMock(LoggerInterface::class)
-		);
+		$this->step = new PurgePhantomMigratedFlows(new PhantomFlowSources(new PhantomFlowStores($this->flowMapper, $this->flowRunMapper), new MigratedFlowOrigins($this->objectMapper, $this->schemaMapper)), $this->createMock(LoggerInterface::class));
 	}
 
 	/**
@@ -283,12 +280,7 @@ class PurgePhantomMigratedFlowsTest extends TestCase {
 	public function testARowWithRunHistoryIsReportedNotRemoved(): void {
 		$run = $this->createMock(FlowRunMapper::class);
 		$run->method('countRunsForFlow')->willReturn(3);
-		$step = new PurgePhantomMigratedFlows(
-			$this->flowMapper,
-			$run,
-			new MigratedFlowOrigins($this->objectMapper, $this->schemaMapper),
-			$this->createMock(LoggerInterface::class)
-		);
+		$step = new PurgePhantomMigratedFlows(new PhantomFlowSources(new PhantomFlowStores($this->flowMapper, $run), new MigratedFlowOrigins($this->objectMapper, $this->schemaMapper)), $this->createMock(LoggerInterface::class));
 
 		$this->tableHolds([$this->phantom('brokered-1')]);
 		$this->sourcesAre(['brokered-1' => 'brokeredcredential']);

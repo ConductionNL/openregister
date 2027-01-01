@@ -145,6 +145,7 @@ class ApiSurfaceController extends Controller {
 	 */
 	#[PublicPage]
 	#[NoCSRFRequired]
+	#[UserRateLimit(limit: 600, period: 60)]
 	#[AnonRateLimit(limit: 120, period: 60)]
 	public function capabilities(): JSONResponse {
 		if ($this->userSession->isLoggedIn() === true) {
@@ -172,6 +173,7 @@ class ApiSurfaceController extends Controller {
 	 */
 	#[PublicPage]
 	#[NoCSRFRequired]
+	#[UserRateLimit(limit: 600, period: 60)]
 	#[AnonRateLimit(limit: 120, period: 60)]
 	public function versions(): JSONResponse {
 		return new JSONResponse(
@@ -229,18 +231,30 @@ class ApiSurfaceController extends Controller {
 			return $this->withdrawn(versionId: $declared->id, successor: $declared->successor);
 		}
 
+		return $this->documentOrFailure(
+			versionId: $declared->id,
+			build: fn (): array => $this->contracts->documentFor(version: $declared, registerId: $this->registerFilter())
+		);
+
+	}//end contract()
+
+	/**
+	 * The contract document a builder returns, or 500 when it cannot be generated.
+	 *
+	 * @param string                           $versionId The served version.
+	 * @param callable(): array<string, mixed> $build     Generates the document.
+	 *
+	 * @return JSONResponse
+	 */
+	private function documentOrFailure(string $versionId, callable $build): JSONResponse {
 		try {
-			$document = $this->contracts->documentFor(
-				version: $declared,
-				registerId: $this->registerFilter(),
-			);
+			$document = $build();
 		} catch (Throwable $e) {
-			return $this->generationFailed(versionId: $declared->id, exception: $e);
+			return $this->generationFailed(versionId: $versionId, exception: $e);
 		}
 
 		return new JSONResponse(data: $document);
-
-	}//end contract()
+	}//end documentOrFailure()
 
 	/**
 	 * The answer for a version this instance does not declare.

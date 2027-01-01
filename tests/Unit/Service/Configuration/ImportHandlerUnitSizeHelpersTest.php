@@ -13,6 +13,9 @@ use OCA\OpenRegister\Service\Configuration\AppImportJobRecorder;
 use OCA\OpenRegister\Service\Configuration\FinishedImportJob;
 use OCA\OpenRegister\Service\Configuration\ImportHandler;
 use OCA\OpenRegister\Service\Configuration\ImportRun;
+use OCA\OpenRegister\Service\Configuration\RegisterSchemaLinks;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 use ReflectionClass;
@@ -20,14 +23,16 @@ use ReflectionMethod;
 
 /**
  * The helpers ImportHandler's oversized units were split into keep the behaviour of the code they came from.
- *
- * @covers \OCA\OpenRegister\Service\Configuration\ImportHandler
- * @uses \OCA\OpenRegister\Db\Configuration
- * @uses \OCA\OpenRegister\Kernel\Contracts\Value\AppImport
- * @uses \OCA\OpenRegister\Service\Configuration\ImportRun
- * @uses \OCA\OpenRegister\Service\Configuration\FinishedImportJob
- * @uses \OCA\OpenRegister\AppInfo\ClassAliasMap
  */
+#[CoversClass(\OCA\OpenRegister\Service\Configuration\ImportHandler::class)]
+#[UsesClass(\OCA\OpenRegister\Db\Configuration::class)]
+#[UsesClass(\OCA\OpenRegister\Kernel\Contracts\Value\AppImport::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Configuration\ImportRun::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Configuration\FinishedImportJob::class)]
+#[UsesClass(\OCA\OpenRegister\AppInfo\ClassAliasMap::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Configuration\AppImportJobRun::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Configuration\RegisterSchemaLinks::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Service\Configuration\ArrayStructure::class)]
 final class ImportHandlerUnitSizeHelpersTest extends TestCase {
 
 	private function call(?ImportHandler $handler, string $method, mixed ...$args): mixed {
@@ -51,11 +56,11 @@ final class ImportHandlerUnitSizeHelpersTest extends TestCase {
 	public function testAMissingSchemaRejectedByTheSchemaPhaseSaysWhy(): void {
 		$run = $this->importRun([['slug' => 'other', 'key' => 'other', 'error' => 'no'], ['slug' => 'x', 'key' => 'person', 'error' => 'bad type']]);
 
-		$this->assertSame('It was REJECTED by the schema import phase (bad type). ', $this->call(null, 'missingSchemaReason', $run, 'person'));
+		$this->assertSame('It was REJECTED by the schema import phase (bad type). ', RegisterSchemaLinks::missingSchemaReason(run: $run, schemaSlug: 'person'));
 	}
 
 	public function testAMissingSchemaNeverRejectedShouldHaveBeenCreated(): void {
-		$reason = $this->call(null, 'missingSchemaReason', $this->importRun([['slug' => 'other', 'key' => 'other', 'error' => 'no']]), 'person');
+		$reason = RegisterSchemaLinks::missingSchemaReason(run: $this->importRun([['slug' => 'other', 'key' => 'other', 'error' => 'no']]), schemaSlug: 'person');
 
 		$this->assertSame('This schema should have been created in the TWO-PASS schema import phase. ', $reason);
 	}
@@ -83,20 +88,13 @@ final class ImportHandlerUnitSizeHelpersTest extends TestCase {
 		$this->assertSame('', $this->call($handler, 'hashToStore', $run));
 	}
 
-	private function handlerWithRecorder(AppImportJobRecorder $recorder): ImportHandler {
-		$handler = (new ReflectionClass(ImportHandler::class))->newInstanceWithoutConstructor();
-		(new \ReflectionProperty(ImportHandler::class, 'importJobRecorder'))->setValue($handler, $recorder);
-
-		return $handler;
-	}
-
 	public function testAFinishedJobIdIsReturnedOnlyWhenTheRecorderKeptIt(): void {
 		$recorder = $this->createMock(AppImportJobRecorder::class);
 		$recorder->method('recordFinished')->willReturnOnConsecutiveCalls(true, false);
-		$handler = $this->handlerWithRecorder($recorder);
+		$run = new \OCA\OpenRegister\Service\Configuration\AppImportJobRun(recorder: $recorder);
 		$job = new FinishedImportJob(appId: 'demo', importJobId: 'job-1', version: '1.0.0', objectsWritten: 3);
 
-		$this->assertSame('job-1', $this->call($handler, 'recordedJobId', $job));
-		$this->assertNull($this->call($handler, 'recordedJobId', $job));
+		$this->assertSame('job-1', $run->recordedJobId(job: $job));
+		$this->assertNull($run->recordedJobId(job: $job));
 	}
 }

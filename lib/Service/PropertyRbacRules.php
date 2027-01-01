@@ -35,6 +35,13 @@ use Psr\Log\LoggerInterface;
  */
 final class PropertyRbacRules {
 	/**
+	 * The prefix of every log line the property RBAC classes write.
+	 *
+	 * @var string
+	 */
+	public const LOG_TAG = '[PropertyRbacHandler]';
+
+	/**
 	 * Reads the property authorization declarations of a schema.
 	 *
 	 * @var PropertyAuthorization

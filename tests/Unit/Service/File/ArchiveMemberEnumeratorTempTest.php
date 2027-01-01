@@ -30,19 +30,19 @@ use OCA\OpenRegister\Tests\Support\FunctionShadow;
 use OCP\Files\File;
 use OCP\Files\IMimeTypeDetector;
 use OCP\ITempManager;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 use ZipArchive;
 
-/**
- * @covers \OCA\OpenRegister\Service\File\ArchiveMemberEnumerator
- * @uses   \OCA\OpenRegister\Service\File\ArchiveBounds
- * @uses   \OCA\OpenRegister\Service\File\ArchiveListing
- * @uses   \OCA\OpenRegister\Service\File\ArchiveWalk
- * @uses \OCA\OpenRegister\Service\File\ArchiveLevel
- * @uses \OCA\OpenRegister\AppInfo\ClassAliasMap
- */
+#[CoversClass(\OCA\OpenRegister\Service\File\ArchiveMemberEnumerator::class)]
+#[UsesClass(\OCA\OpenRegister\Service\File\ArchiveBounds::class)]
+#[UsesClass(\OCA\OpenRegister\Service\File\ArchiveListing::class)]
+#[UsesClass(\OCA\OpenRegister\Service\File\ArchiveWalk::class)]
+#[UsesClass(\OCA\OpenRegister\Service\File\ArchiveLevel::class)]
+#[UsesClass(\OCA\OpenRegister\AppInfo\ClassAliasMap::class)]
 class ArchiveMemberEnumeratorTempTest extends TestCase {
 
 	/**

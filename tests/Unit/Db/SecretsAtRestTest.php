@@ -31,6 +31,7 @@ use OCA\OpenRegister\Db\Support\SealedSecret;
 use OCA\OpenRegister\Db\Support\SecretAtRest;
 use OCA\OpenRegister\Db\Tenancy\MapperTenancy;
 use OCA\OpenRegister\Db\Webhook;
+use OCA\OpenRegister\Db\TenantedTable;
 use OCA\OpenRegister\Db\WebhookMapper;
 use OCA\OpenRegister\Db\OrganisationMapperInterface;
 use OCA\OpenRegister\Repair\ProtectStoredSecrets;
@@ -47,6 +48,7 @@ use OCP\Security\ICrypto;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 use ReflectionMethod;
+use ReflectionProperty;
 use RuntimeException;
 
 class SecretsAtRestTest extends TestCase {
@@ -128,7 +130,7 @@ class SecretsAtRestTest extends TestCase {
 			groupManager: $this->createMock(IGroupManager::class)
 		);
 
-		return new WebhookMapper($this->createMock(IDBConnection::class), $tenancy, $this->createMock(IAppConfig::class), null, $this->secrets());
+		return new WebhookMapper(new TenantedTable($this->createMock(IDBConnection::class), $tenancy), $this->createMock(IAppConfig::class), null, $this->secrets());
 	}//end webhookMapper()
 
 	public function testAWebhookIsWrittenWithItsSecretSealedAndReadBackOpen(): void {
@@ -136,9 +138,10 @@ class SecretsAtRestTest extends TestCase {
 		$webhook = new Webhook();
 		$webhook->setSecret('hook-secret');
 
-		(new ReflectionMethod(WebhookMapper::class, 'sealSecret'))->invoke($mapper, $webhook);
+		$seal = (new ReflectionProperty(WebhookMapper::class, 'secretSeal'))->getValue($mapper);
+		$seal->seal(entity: $webhook);
 		$written = $webhook->getSecret();
-		(new ReflectionMethod(WebhookMapper::class, 'openSecret'))->invoke($mapper, $webhook);
+		$seal->open(entity: $webhook);
 
 		$this->assertTrue(SealedSecret::isSealed($written), 'The store receives the sealed secret');
 		$this->assertSame('hook-secret', $webhook->getSecret(), 'The caller keeps the secret open');
@@ -194,9 +197,9 @@ class SecretsAtRestTest extends TestCase {
 		$config = $this->createMock(IAppConfig::class);
 		$config->method('getValueInt')->willReturnArgument(2);
 
-		$step = new ProtectStoredSecrets($db, $this->crypto(), $config);
+		$step = new ProtectStoredSecrets($db, new SecretAtRest(crypto: $this->crypto()), $config);
 		$step->run($this->createMock(IOutput::class));
-		$step2 = new ProtectStoredSecrets($this->recordingDb(tables: $this->applied($tables, $updates), updates: $second), $this->crypto(), $config);
+		$step2 = new ProtectStoredSecrets($this->recordingDb(tables: $this->applied($tables, $updates), updates: $second), new SecretAtRest(crypto: $this->crypto()), $config);
 		$step2->run($this->createMock(IOutput::class));
 
 		$this->assertSame([1, 4, 6], array_column($updates, 'id'));

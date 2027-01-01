@@ -18,14 +18,14 @@ declare(strict_types=1);
 namespace OCA\OpenRegister\Tests\Unit\Service\Object;
 
 use OCA\OpenRegister\Service\Object\LanguageKeyedMap;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 
 /**
  * Only a non-empty map whose every key is a language tag counts.
- *
- * @covers \OCA\OpenRegister\Service\Object\LanguageKeyedMap
  */
+#[CoversClass(\OCA\OpenRegister\Service\Object\LanguageKeyedMap::class)]
 class LanguageKeyedMapTest extends TestCase {
 
 	/**

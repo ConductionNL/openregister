@@ -28,7 +28,7 @@
  *
  * @link https://www.OpenRegister.app
  *
- * @spec openspec/changes/rules-compose-read-transitions-and-time/specs/flow-engine/spec.md
+ * @spec openspec/specs/flow-engine/spec.md
  */
 
 declare(strict_types=1);
@@ -38,7 +38,7 @@ namespace OCA\OpenRegister\Service\Rules;
 /**
  * Evaluates a condition, resolving `$condition` references as it goes.
  *
- * @spec openspec/changes/rules-compose-read-transitions-and-time/specs/flow-engine/spec.md
+ * @spec openspec/specs/flow-engine/spec.md
  */
 class NamedConditionEvaluator {
 
@@ -46,12 +46,12 @@ class NamedConditionEvaluator {
 	 * Constructor.
 	 *
 	 * @param ConditionDialect      $dialect The evaluator both dialects go through.
-	 * @param NamedConditionLibrary $library The vocabulary and its walk.
+	 * @param NamedConditionLibraryInterface $library The vocabulary and its walk.
 	 * @param RelativeTimeEvaluation|null $time The `$age` evaluation; without it a `$age` node refuses.
 	 */
 	public function __construct(
 		private readonly ConditionDialect $dialect,
-		private readonly NamedConditionLibrary $library,
+		private readonly NamedConditionLibraryInterface $library,
 		private readonly ?RelativeTimeEvaluation $time = null,
 	) {
 	}//end __construct()
@@ -66,7 +66,7 @@ class NamedConditionEvaluator {
 	 *
 	 * @throws ConditionRefusedException When a reference cannot be resolved.
 	 *
-	 * @spec openspec/changes/rules-compose-read-transitions-and-time/specs/flow-engine/spec.md
+	 * @spec openspec/specs/flow-engine/spec.md
 	 */
 	public function holds(mixed $node, ConditionEvaluation $evaluation): bool {
 		return $this->evaluate(node: $node, evaluation: $evaluation);
@@ -83,7 +83,7 @@ class NamedConditionEvaluator {
 	 *
 	 * @return bool True when it holds, or when a named condition in it cannot be resolved.
 	 *
-	 * @spec openspec/changes/rules-compose-read-transitions-and-time/specs/flow-engine/spec.md
+	 * @spec openspec/specs/flow-engine/spec.md
 	 */
 	public function holdsOrUnresolved(mixed $node, ConditionEvaluation $evaluation): bool {
 		try {
@@ -104,12 +104,12 @@ class NamedConditionEvaluator {
 	 * @throws ConditionRefusedException When a reference cannot be resolved.
 	 */
 	private function evaluate(mixed $node, ConditionEvaluation $evaluation): bool {
-		if (is_array($node) === false || $node === []) {
+		if ($this->isLeaf(node: $node) === true) {
 			return $this->dialect->holds(node: $node, document: $evaluation->document);
 		}
 
-		if (array_key_exists(NamedConditionLibrary::REF, $node) === true) {
-			return $this->holdsReference(name: (string)$node[NamedConditionLibrary::REF], evaluation: $evaluation);
+		if (array_key_exists(NamedConditionLibraryInterface::REF, $node) === true) {
+			return $this->holdsReference(name: (string)$node[NamedConditionLibraryInterface::REF], evaluation: $evaluation);
 		}
 
 		if (array_key_exists(RelativeTimeCondition::KEY, $node) === true) {
@@ -118,12 +118,34 @@ class NamedConditionEvaluator {
 
 		// A node with no reference inside goes to the dialect whole: composition costs nothing
 		// on the common case, and the two evaluators cannot disagree about ordinary nodes.
-		if ($this->library->referencesIn(node: $node) === [] && self::containsRelativeTime(node: $node) === false) {
+		if ($this->composesNothing(node: $node) === true) {
 			return $this->dialect->holds(node: $node, document: $evaluation->document);
 		}
 
 		return $this->holdsBranch(node: $node, evaluation: $evaluation);
 	}//end evaluate()
+
+	/**
+	 * Whether a node is not a non-empty array, so the dialect reads it whole.
+	 *
+	 * @param mixed $node The condition node.
+	 *
+	 * @return bool
+	 */
+	private function isLeaf(mixed $node): bool {
+		return is_array($node) === false || $node === [];
+	}//end isLeaf()
+
+	/**
+	 * Whether an array node has no reference and no relative time inside, so the dialect can take it whole.
+	 *
+	 * @param array<mixed> $node The condition node.
+	 *
+	 * @return bool
+	 */
+	private function composesNothing(array $node): bool {
+		return $this->library->referencesIn(node: $node) === [] && self::containsRelativeTime(node: $node) === false;
+	}//end composesNothing()
 
 	/**
 	 * Whether a `$age` node holds now (task 1.2b, design question 2).
@@ -140,7 +162,7 @@ class NamedConditionEvaluator {
 	 *
 	 * @throws ConditionRefusedException When it cannot be evaluated.
 	 *
-	 * @spec openspec/changes/rules-compose-read-transitions-and-time/specs/flow-engine/spec.md
+	 * @spec openspec/specs/flow-engine/spec.md
 	 */
 	private function holdsRelativeTime(array $node, ConditionEvaluation $evaluation): bool {
 		if ($this->time === null) {
@@ -150,7 +172,7 @@ class NamedConditionEvaluator {
 			);
 		}
 
-		return $this->time->holds(node: $node, document: $evaluation->document, organisation: $evaluation->organisation);
+		return $this->time->holds(node: $node, evaluation: $evaluation);
 	}//end holdsRelativeTime()
 
 	/**
@@ -202,8 +224,8 @@ class NamedConditionEvaluator {
 	 * @return string|null The reason.
 	 */
 	private function whyUnresolvable(string $name, ConditionEvaluation $evaluation): ?string {
-		if ($evaluation->depth >= NamedConditionLibrary::MAX_DEPTH) {
-			return sprintf('composition is deeper than the administered depth of %d', NamedConditionLibrary::MAX_DEPTH);
+		if ($evaluation->depth >= NamedConditionLibraryInterface::MAX_DEPTH) {
+			return sprintf('composition is deeper than the administered depth of %d', NamedConditionLibraryInterface::MAX_DEPTH);
 		}
 
 		if (array_key_exists($name, $evaluation->library) === false) {
@@ -253,6 +275,18 @@ class NamedConditionEvaluator {
 			return $this->holdsJunction(node: $node, evaluation: $evaluation);
 		}
 
+		throw $this->refusalForBranch(node: $node, op: $op);
+	}//end holdsBranch()
+
+	/**
+	 * The refusal for a node holding a reference inside an operator this cannot compose.
+	 *
+	 * @param array<string, mixed> $node The node.
+	 * @param string               $op   The operator the reference sits inside.
+	 *
+	 * @return ConditionRefusedException The refusal, naming the conditions it found.
+	 */
+	private function refusalForBranch(array $node, string $op): ConditionRefusedException {
 		$names = $this->library->referencesIn(node: $node);
 		$what  = 'a named condition';
 		if ($names === []) {
@@ -260,11 +294,11 @@ class NamedConditionEvaluator {
 			$what  = 'a relative-time condition';
 		}
 
-		throw new ConditionRefusedException(
+		return new ConditionRefusedException(
 			conditionName: implode(', ', $names),
 			why: sprintf('%s sits inside "%s", which this evaluator cannot compose', $what, $op)
 		);
-	}//end holdsBranch()
+	}//end refusalForBranch()
 
 	/**
 	 * Whether a `not` branch holds.

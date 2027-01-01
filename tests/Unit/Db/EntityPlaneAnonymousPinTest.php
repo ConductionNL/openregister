@@ -44,24 +44,24 @@ use OCA\OpenRegister\Mcp\Db\AgentMapper;
 use OCA\OpenRegister\Search\Db\ViewMapper;
 use OCA\OpenRegister\Service\AnonymousEvaluationContext;
 use OCA\OpenRegister\Service\SystemOperationContext;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 use ReflectionClass;
 use ReflectionMethod;
 use ReflectionNamedType;
 
-/**
- * @covers \OCA\OpenRegister\Db\Tenancy\EntityRbacTrait
- * @uses   \OCA\OpenRegister\Service\AnonymousEvaluationContext
- * @uses   \OCA\OpenRegister\Service\SystemOperationContext
- * @uses \OCA\OpenRegister\Db\ApplicationMapper
- * @uses \OCA\OpenRegister\Db\EndpointMapper
- * @uses \OCA\OpenRegister\Service\Rbac\AuthorizationRuleEvaluator
- * @uses \OCA\OpenRegister\Db\SchemaMapper
- * @uses \OCA\OpenRegister\Db\Tenancy\MapperTenancy
- * @uses \OCA\OpenRegister\Db\Tenancy\TenancyIdentityTrait
- * @uses \OCA\OpenRegister\AppInfo\ClassAliasMap
- */
+#[CoversClass(\OCA\OpenRegister\Db\Tenancy\EntityRbacTrait::class)]
+#[UsesClass(\OCA\OpenRegister\Service\AnonymousEvaluationContext::class)]
+#[UsesClass(\OCA\OpenRegister\Service\SystemOperationContext::class)]
+#[UsesClass(\OCA\OpenRegister\Db\ApplicationMapper::class)]
+#[UsesClass(\OCA\OpenRegister\Db\EndpointMapper::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Rbac\AuthorizationRuleEvaluator::class)]
+#[UsesClass(\OCA\OpenRegister\Db\SchemaMapper::class)]
+#[UsesClass(\OCA\OpenRegister\Db\Tenancy\MapperTenancy::class)]
+#[UsesClass(\OCA\OpenRegister\Db\Tenancy\TenancyIdentityTrait::class)]
+#[UsesClass(\OCA\OpenRegister\AppInfo\ClassAliasMap::class)]
 class EntityPlaneAnonymousPinTest extends TestCase {
 
 	private const VERBS = ['create', 'read', 'update', 'delete'];
@@ -106,6 +106,18 @@ class EntityPlaneAnonymousPinTest extends TestCase {
 			$type = $param->getType();
 			if ($type instanceof ReflectionNamedType && $type->getName() === MapperTenancyInterface::class) {
 				return MapperTenancy::class;
+			}
+
+			// A bundle of the mapper's services (ViewMapperAccess) may carry the port one level down.
+			if ($type instanceof ReflectionNamedType && $type->isBuiltin() === false && class_exists($type->getName()) === true
+				&& (new ReflectionClass($type->getName()))->getConstructor() !== null
+			) {
+				foreach ((new ReflectionClass($type->getName()))->getConstructor()->getParameters() as $inner) {
+					$innerType = $inner->getType();
+					if ($innerType instanceof ReflectionNamedType && $innerType->getName() === MapperTenancyInterface::class) {
+						return MapperTenancy::class;
+					}
+				}
 			}
 		}
 

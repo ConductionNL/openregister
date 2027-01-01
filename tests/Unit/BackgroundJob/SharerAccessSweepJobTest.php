@@ -12,6 +12,7 @@ declare(strict_types=1);
 namespace OCA\OpenRegister\Tests\Unit\BackgroundJob;
 
 use OCA\OpenRegister\BackgroundJob\SharerAccessSweepJob;
+use OCA\OpenRegister\BackgroundJob\Support\SharerViewSource;
 use OCA\OpenRegister\Db\MagicMapper\StatisticsScope;
 use OCA\OpenRegister\Kernel\Contracts\Core\ObjectReaderInterface;
 use OCA\OpenRegister\Db\ObjectEntity;
@@ -35,8 +36,11 @@ use RuntimeException;
 
 #[CoversClass(SharerAccessSweepJob::class)]
 #[UsesClass(ObjectEntity::class)]
+#[UsesClass(SharerViewSource::class)]
 #[UsesClass(StatisticsScope::class)]
 #[UsesClass(ListQuery::class)]
+#[UsesClass(\OCA\OpenRegister\BackgroundJob\JobRuntime::class)]
+#[UsesClass(\OCA\OpenRegister\BackgroundJob\Support\SharerAccessSweepSources::class)]
 final class SharerAccessSweepJobTest extends TestCase {
 	private SharerFolderAccess&MockObject $sharerAccess;
 	private FolderManagementHandler&MockObject $folders;
@@ -173,7 +177,13 @@ final class SharerAccessSweepJobTest extends TestCase {
 	}
 
 	private function job(): SharerAccessSweepJob {
-		return new SharerAccessSweepJob($this->createMock(ITimeFactory::class), $this->sharerAccess, $this->folders, $this->objects, $this->logger);
+		return new SharerAccessSweepJob(
+			sharerAccess: $this->sharerAccess,
+			sources: new \OCA\OpenRegister\BackgroundJob\Support\SharerAccessSweepSources(
+				runtime: new \OCA\OpenRegister\BackgroundJob\JobRuntime(time: $this->createMock(ITimeFactory::class), logger: $this->logger),
+				source: new SharerViewSource(folders: $this->folders, objects: $this->objects)
+			)
+		);
 	}
 
 	private function runJob(SharerAccessSweepJob $job): void {

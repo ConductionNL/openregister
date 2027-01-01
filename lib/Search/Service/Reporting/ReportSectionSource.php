@@ -30,6 +30,20 @@ use InvalidArgumentException;
  */
 final class ReportSectionSource {
 	/**
+	 * The kinds of data a template counts: stored objects, or the audit trail.
+	 *
+	 * @var array<int, string>
+	 */
+	public const TYPES = ['objects', 'auditTrail'];
+
+	/**
+	 * What the section counts: `objects` or `auditTrail`.
+	 *
+	 * @var string
+	 */
+	public readonly string $type;
+
+	/**
 	 * Register slug, uuid or id.
 	 *
 	 * @var string
@@ -65,22 +79,36 @@ final class ReportSectionSource {
 	public readonly ?string $statusField;
 
 	/**
+	 * Whether an `objects` section counts across every register and schema the reader may read (`scope: instance`).
+	 *
+	 * @var bool
+	 */
+	public readonly bool $instance;
+
+	/**
+	 * The period the section is rendered for, once the section query has set it; read by MONTHS_IN_PERIOD.
+	 *
+	 * @var ReportPeriod|null
+	 */
+	public ?ReportPeriod $period = null;
+
+	/**
 	 * Resolve a section's source.
 	 *
 	 * @param array<string, mixed> $template The template.
 	 * @param array<string, mixed> $section  The section.
 	 *
-	 * @throws InvalidArgumentException When no register or schema is named.
+	 * @throws InvalidArgumentException When the type is unknown, or an object source names no register or schema.
 	 *
 	 * @spec openspec/specs/rapportage-bi-export/spec.md#requirement-the-system-must-support-configurable-report-templates
 	 */
 	public function __construct(array $template, array $section) {
 		$dataSource     = self::map(value: ($template['dataSource'] ?? []));
+		$this->type     = self::typeOf(dataSource: $dataSource);
 		$this->register = self::firstText(key: 'register', sources: [$section, $dataSource]);
 		$this->schema   = self::firstText(key: 'schema', sources: [$section, $dataSource]);
-		if ($this->register === '' || $this->schema === '') {
-			throw new InvalidArgumentException('A report section MUST have a register and a schema, its own or the template\'s `dataSource`.');
-		}
+		$this->instance = self::isInstanceScope(scope: ($section['scope'] ?? $dataSource['scope'] ?? null));
+		$this->assertScope();
 
 		$this->filter    = array_merge(self::inheritedFilters(section: $section, dataSource: $dataSource), self::map(value: ($section['filters'] ?? [])));
 		$this->dateField = self::firstText(key: 'dateField', sources: [$section, $template, ['dateField' => ReportTemplateGenerator::DEFAULT_DATE_FIELD]]);
@@ -125,6 +153,22 @@ final class ReportSectionSource {
 	}//end inheritedFilters()
 
 	/**
+	 * The same source, rendered for a period.
+	 *
+	 * @param ReportPeriod $period The period.
+	 *
+	 * @return self A copy; this source is left as it is.
+	 *
+	 * @spec openspec/specs/rapportage-bi-export/spec.md#requirement-the-system-must-support-custom-calculated-metrics
+	 */
+	public function inPeriod(ReportPeriod $period): self {
+		$copy = clone $this;
+		$copy->period = $period;
+
+		return $copy;
+	}//end inPeriod()
+
+	/**
 	 * The field a `statusHistory` names, as a field name or `{field: <name>}`; null when none.
 	 *
 	 * @param mixed $value The raw `statusHistory`.
@@ -162,6 +206,81 @@ final class ReportSectionSource {
 
 		return $value;
 	}//end fieldNameOf()
+
+	/**
+	 * The data source's type, `objects` when it names none.
+	 *
+	 * @param array<string, mixed> $dataSource The template's data source.
+	 *
+	 * @return string
+	 *
+	 * @throws InvalidArgumentException When the type is not one of TYPES.
+	 */
+	private static function typeOf(array $dataSource): string {
+		$type = (string)($dataSource['type'] ?? 'objects');
+		if (in_array(needle: $type, haystack: self::TYPES, strict: true) === false) {
+			throw new InvalidArgumentException(sprintf('A report `dataSource.type` MUST be one of: %s', implode(', ', self::TYPES)));
+		}
+
+		return $type;
+	}//end typeOf()
+
+	/**
+	 * Whether a declared `scope` asks for the whole instance; anything else but null is refused.
+	 *
+	 * @param mixed $scope The section's or the data source's `scope`.
+	 *
+	 * @return bool True for `instance`.
+	 *
+	 * @throws InvalidArgumentException When `scope` is given and is not `instance`.
+	 */
+	private static function isInstanceScope(mixed $scope): bool {
+		if ($scope === null) {
+			return false;
+		}
+
+		if ($scope !== 'instance') {
+			throw new InvalidArgumentException('A report section `scope` MUST be `instance` when given.');
+		}
+
+		return true;
+	}//end isInstanceScope()
+
+	/**
+	 * Refuse an object source without a register or a schema, unless it declares
+	 * `scope: instance`; the audit trail may be counted over every register and
+	 * schema the caller can read. An instance-wide section names neither.
+	 *
+	 * @return void
+	 *
+	 * @throws InvalidArgumentException When an object source names no register or schema and is not instance-wide,
+	 *                                  or is instance-wide and still names one.
+	 *
+	 * @spec openspec/specs/rapportage-bi-export/spec.md#requirement-the-system-must-support-configurable-report-templates
+	 */
+	private function assertScope(): void {
+		if ($this->instance === true) {
+			$this->assertInstanceScope();
+			return;
+		}
+
+		if ($this->type === 'objects' && ($this->register === '' || $this->schema === '')) {
+			throw new InvalidArgumentException('A report section MUST have a register and a schema, its own or the template\'s `dataSource`.');
+		}
+	}//end assertScope()
+
+	/**
+	 * Refuse an instance-wide section that does not count objects or still names a register or schema.
+	 *
+	 * @return void
+	 *
+	 * @throws InvalidArgumentException When it does.
+	 */
+	private function assertInstanceScope(): void {
+		if ($this->type !== 'objects' || $this->register !== '' || $this->schema !== '') {
+			throw new InvalidArgumentException('A report section with `scope: instance` MUST count `objects` and name no register or schema.');
+		}
+	}//end assertInstanceScope()
 
 	/**
 	 * A filter value as a map; anything else is no filter.

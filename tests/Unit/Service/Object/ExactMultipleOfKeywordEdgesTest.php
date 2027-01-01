@@ -26,14 +26,15 @@ declare(strict_types=1);
 namespace OCA\OpenRegister\Tests\Unit\Service\Object;
 
 use OCA\OpenRegister\Service\Object\ExactMultipleOfKeyword;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 
 /**
  * The edges of isMultipleOf().
- *
- * @covers \OCA\OpenRegister\Service\Object\ExactMultipleOfKeyword
- * @uses \OCA\OpenRegister\AppInfo\ClassAliasMap
  */
+#[CoversClass(\OCA\OpenRegister\Service\Object\ExactMultipleOfKeyword::class)]
+#[UsesClass(\OCA\OpenRegister\AppInfo\ClassAliasMap::class)]
 class ExactMultipleOfKeywordEdgesTest extends TestCase {
 
 	/**

@@ -129,7 +129,7 @@ class TmloController extends Controller {
 	 * @param IRequest $request The request object
 	 * @param TmloControllerServices $services The tmlo controller services.
 	 *
-	 * @spec openspec/changes/retrofit-2026-05-24-tmlo-metadata/tasks.md#task-1
+	 * @spec openspec/specs/tmlo-metadata/spec.md
 	 */
 	public function __construct(
 		IRequest $request,
@@ -157,7 +157,7 @@ class TmloController extends Controller {
 	 * @NoAdminRequired
 	 * @NoCSRFRequired
 	 *
-	 * @spec openspec/changes/retrofit-2026-05-24-tmlo-metadata/tasks.md#task-5
+	 * @spec openspec/specs/tmlo-metadata/spec.md
 	 */
 	#[NoAdminRequired]
 	#[NoCSRFRequired]
@@ -195,7 +195,7 @@ class TmloController extends Controller {
 	 * @NoAdminRequired
 	 * @NoCSRFRequired
 	 *
-	 * @spec openspec/changes/retrofit-2026-05-24-tmlo-metadata/tasks.md#task-5
+	 * @spec openspec/specs/tmlo-metadata/spec.md
 	 */
 	#[NoAdminRequired]
 	#[NoCSRFRequired]
@@ -277,6 +277,8 @@ class TmloController extends Controller {
 	 * @param string            $profile The export profile the gate is asked about.
 	 *
 	 * @return array{0: Register, 1: Schema}|Response The register and schema, or the refusal.
+	 *
+	 * @throws \OCP\AppFramework\Db\DoesNotExistException when the register does not exist; export() and exportBatch() answer the failure
 	 */
 	private function exportScope(RegisterSchemaRef $table, string $profile): array|Response {
 		$registerEntity = $this->registerMapper->find($table->register);
@@ -316,7 +318,7 @@ class TmloController extends Controller {
 	 * @NoAdminRequired
 	 * @NoCSRFRequired
 	 *
-	 * @spec openspec/changes/retrofit-2026-05-24-tmlo-metadata/tasks.md#task-5
+	 * @spec openspec/specs/tmlo-metadata/spec.md
 	 */
 	#[NoAdminRequired]
 	#[NoCSRFRequired]
@@ -335,6 +337,8 @@ class TmloController extends Controller {
 	 * @param string $schema The schema ID or slug
 	 *
 	 * @return JSONResponse The counts, or a 400 when TMLO is off for the register.
+	 *
+	 * @throws \OCP\AppFramework\Db\DoesNotExistException when the register does not exist; summary() answers the failure
 	 */
 	private function statusSummary(string $register, string $schema): JSONResponse {
 		$registerEntity = $this->registerMapper->find($register);
@@ -400,15 +404,12 @@ class TmloController extends Controller {
 	 *
 	 * @throws Throwable When the failure is not an Exception (it is rethrown unchanged).
 	 *
-	 * @spec openspec/changes/apphost-settings-plane/specs/apphost-settings-plane/spec.md#requirement-exception-to-http-translation-consumable
+	 * @spec openspec/specs/apphost-settings-plane/spec.md#requirement-exception-to-http-translation-consumable
 	 */
 	private function failure(Throwable $e, string $prefix): JSONResponse {
-		if ($e instanceof SchemaNotInRegisterException) {
-			return new JSONResponse(['error' => $e->getMessage()], Http::STATUS_NOT_FOUND);
-		}
-
-		if ($e instanceof DoesNotExistException) {
-			return new JSONResponse(['error' => 'Register or schema not found'], Http::STATUS_NOT_FOUND);
+		$notFound = self::notFound(e: $e);
+		if ($notFound !== null) {
+			return $notFound;
 		}
 
 		if ($e instanceof Exception === false) {
@@ -422,4 +423,23 @@ class TmloController extends Controller {
 		$this->logger->error($prefix . ': ' . $e->getMessage(), ['exception' => $e]);
 		return new JSONResponse(['error' => $prefix], Http::STATUS_INTERNAL_SERVER_ERROR);
 	}//end failure()
+
+	/**
+	 * The 404 for an unknown register or schema, or null for any other failure.
+	 *
+	 * @param Throwable $e The failure.
+	 *
+	 * @return JSONResponse|null
+	 */
+	private static function notFound(Throwable $e): ?JSONResponse {
+		if ($e instanceof SchemaNotInRegisterException) {
+			return new JSONResponse(['error' => $e->getMessage()], Http::STATUS_NOT_FOUND);
+		}
+
+		if ($e instanceof DoesNotExistException) {
+			return new JSONResponse(['error' => 'Register or schema not found'], Http::STATUS_NOT_FOUND);
+		}
+
+		return null;
+	}//end notFound()
 }//end class

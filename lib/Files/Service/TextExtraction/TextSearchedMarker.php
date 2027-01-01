@@ -66,11 +66,11 @@ class TextSearchedMarker {
 	 *
 	 * @return array<int, mixed>
 	 *
-	 * @spec openspec/changes/archive/2026-12-05-large-file-handling/tasks.md#task-1-3
+	 * @spec openspec/specs/file-actions/spec.md
 	 */
 	public function mark(array $results): array {
 		foreach ($results as $index => $hit) {
-			if (is_array($hit) === false || ($hit['entity_type'] ?? null) !== 'file' || isset($hit['entity_id']) === false) {
+			if ($this->isFileHit(hit: $hit) === false) {
 				continue;
 			}
 
@@ -81,13 +81,24 @@ class TextSearchedMarker {
 	}//end mark()
 
 	/**
+	 * Whether a hit is a file hit that names its file.
+	 *
+	 * @param mixed $hit One search hit.
+	 *
+	 * @return bool
+	 */
+	private function isFileHit(mixed $hit): bool {
+		return is_array($hit) === true && ($hit['entity_type'] ?? null) === 'file' && isset($hit['entity_id']) === true;
+	}//end isFileHit()
+
+	/**
 	 * The ceiling that kept a file closed, from its chunks; null when its content was read.
 	 *
 	 * @param array<int, mixed> $chunks The file's chunks.
 	 *
 	 * @return int|null The ceiling in bytes, or null.
 	 *
-	 * @spec openspec/changes/archive/2026-12-05-large-file-handling/tasks.md#task-1-3
+	 * @spec openspec/specs/file-actions/spec.md
 	 */
 	public static function skippedCeiling(array $chunks): ?int {
 		foreach ($chunks as $chunk) {
@@ -107,6 +118,22 @@ class TextSearchedMarker {
 	 * @return int|null
 	 */
 	private static function ceilingInMetadata(mixed $text): ?int {
+		$summary = self::skippedSummary(text: $text);
+		if ($summary === null) {
+			return null;
+		}
+
+		return (int) ($summary['ceiling_bytes'] ?? 0);
+	}//end ceilingInMetadata()
+
+	/**
+	 * The decoded metadata summary when it records a file skipped as too large, else null.
+	 *
+	 * @param mixed $text The metadata chunk's text.
+	 *
+	 * @return array<string, mixed>|null
+	 */
+	private static function skippedSummary(mixed $text): ?array {
 		if (is_string($text) === false) {
 			return null;
 		}
@@ -116,8 +143,8 @@ class TextSearchedMarker {
 			return null;
 		}
 
-		return (int) ($summary['ceiling_bytes'] ?? 0);
-	}//end ceilingInMetadata()
+		return $summary;
+	}//end skippedSummary()
 
 	/**
 	 * The ceiling that kept the hit's file closed, or null when its content was read.

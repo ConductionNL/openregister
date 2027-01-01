@@ -33,19 +33,21 @@ use OCA\OpenRegister\Tests\Unit\Db\Tenancy\RecordingMapperTenancy;
 use OCP\IAppConfig;
 use OCP\IGroupManager;
 use OCP\IUserSession;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 
-/**
- * @covers \OCA\OpenRegister\Db\FederatedShareMapper
- * @uses   \OCA\OpenRegister\Db\FederatedShare
- * @uses \OCA\OpenRegister\AppInfo\ClassAliasMap
- * @uses \OCA\OpenRegister\Db\HydrationKey
- * @uses \OCA\OpenRegister\Db\SchemaMapper
- * @uses \OCA\OpenRegister\Db\Tenancy\MapperTenancy
- * @uses \OCA\OpenRegister\Tests\Unit\Db\Tenancy\RecordingMapperTenancy
- * @uses \OCA\OpenRegister\Db\Tenancy\OrganisationWriteGuardTrait
- * @uses \OCA\OpenRegister\Db\Tenancy\TenancyIdentityTrait
- */
+#[CoversClass(\OCA\OpenRegister\Db\FederatedShareMapper::class)]
+#[UsesClass(\OCA\OpenRegister\Db\FederatedShare::class)]
+#[UsesClass(\OCA\OpenRegister\AppInfo\ClassAliasMap::class)]
+#[UsesClass(\OCA\OpenRegister\Db\HydrationKey::class)]
+#[UsesClass(\OCA\OpenRegister\Db\SchemaMapper::class)]
+#[UsesClass(\OCA\OpenRegister\Db\Tenancy\MapperTenancy::class)]
+#[UsesClass(\OCA\OpenRegister\Tests\Unit\Db\Tenancy\RecordingMapperTenancy::class)]
+#[UsesClass(\OCA\OpenRegister\Db\Tenancy\OrganisationWriteGuardTrait::class)]
+#[UsesClass(\OCA\OpenRegister\Db\Tenancy\TenancyIdentityTrait::class)]
+#[UsesClass(\OCA\OpenRegister\Db\Tenancy\TenancyServices::class)]
+#[UsesClass(\OCA\OpenRegister\Db\TenantedTable::class)]
 class FederatedShareMapperTableTest extends TestCase {
 
 	private MigratedSqliteDatabase $database;
@@ -65,7 +67,7 @@ class FederatedShareMapperTableTest extends TestCase {
 		$tenancy = new RecordingMapperTenancy(
 			inner: new MapperTenancy($this->database->idbConnection(), $this->createStub(OrganisationMapper::class), $this->createStub(IUserSession::class), $this->createStub(IGroupManager::class))
 		);
-		$this->mapper = new FederatedShareMapper($this->database->idbConnection(), $tenancy, $appConfig);
+		$this->mapper = new FederatedShareMapper(new \OCA\OpenRegister\Db\TenantedTable($this->database->idbConnection(), $tenancy), $appConfig);
 	}//end setUp()
 
 	/**

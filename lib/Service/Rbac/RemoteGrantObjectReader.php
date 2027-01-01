@@ -15,7 +15,7 @@
  *
  * @link https://conduction.nl
  *
- * @spec openspec/changes/object-level-sharing-and-private-scope/specs/object-level-sharing/spec.md#requirement-a-remote-principal-reads-the-object-it-was-granted
+ * @spec openspec/specs/object-level-sharing/spec.md#requirement-a-remote-principal-reads-the-object-it-was-granted
  */
 
 declare(strict_types=1);
@@ -46,7 +46,7 @@ use Throwable;
  * because a remote principal is in none of this instance's groups: a property
  * that needs a group stays out and an explicit-reveal value stays masked.
  *
- * @spec openspec/changes/object-level-sharing-and-private-scope/specs/object-level-sharing/spec.md#requirement-a-remote-principal-reads-the-object-it-was-granted
+ * @spec openspec/specs/object-level-sharing/spec.md#requirement-a-remote-principal-reads-the-object-it-was-granted
  */
 class RemoteGrantObjectReader {
 
@@ -83,7 +83,7 @@ class RemoteGrantObjectReader {
 	 *
 	 * @return array<string, mixed>|null `{ object, permissions, grantee }`, or null.
 	 *
-	 * @spec openspec/changes/object-level-sharing-and-private-scope/specs/object-level-sharing/spec.md#requirement-a-remote-principal-reads-the-object-it-was-granted
+	 * @spec openspec/specs/object-level-sharing/spec.md#requirement-a-remote-principal-reads-the-object-it-was-granted
 	 */
 	public function read(string $token): ?array {
 		$share = $this->remoteShare(token: $token);
@@ -101,12 +101,24 @@ class RemoteGrantObjectReader {
 			return null;
 		}
 
+		return $this->grant(share: $share, object: $object);
+	}//end read()
+
+	/**
+	 * The answer for a granted object: its published form, the share's permissions and its grantee.
+	 *
+	 * @param IShare       $share  The live remote share.
+	 * @param ObjectEntity $object The live object it grants.
+	 *
+	 * @return array<string, mixed> `{ object, permissions, grantee }`.
+	 */
+	private function grant(IShare $share, ObjectEntity $object): array {
 		return [
 			'object'      => $this->projection->publish(object: $object),
 			'permissions' => $share->getPermissions(),
 			'grantee'     => $share->getSharedWith(),
 		];
-	}//end read()
+	}//end grant()
 
 	/**
 	 * The uuid of the object a share grants, when its folder admits it; else null.

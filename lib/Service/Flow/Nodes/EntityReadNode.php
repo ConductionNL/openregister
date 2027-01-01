@@ -23,7 +23,7 @@
  *
  * @link https://OpenRegister.app
  *
- * @spec openspec/changes/flow-engine-sync-nodes-2/specs/flow-sync-nodes-2/spec.md
+ * @spec openspec/specs/flow-sync-nodes-2/spec.md
  */
 
 declare(strict_types=1);
@@ -52,7 +52,7 @@ use UnexpectedValueException;
  *
  * @SuppressWarnings(PHPMD.StaticAccess) FlowItems, FlowFieldPath and FlowEntityReadRequest::forItem() are stateless helpers over their arguments.
  *
- * @spec openspec/changes/flow-engine-sync-nodes-2/specs/flow-sync-nodes-2/spec.md
+ * @spec openspec/specs/flow-sync-nodes-2/spec.md
  */
 class EntityReadNode extends LogicNodeBase implements IFlowNode, EntityReadNodeInterface, IFlowNodeConfigKeys,
 	IFlowNodeConfigForm, IFlowNodeTaxonomy, IFlowSideEffectFree
@@ -85,7 +85,7 @@ class EntityReadNode extends LogicNodeBase implements IFlowNode, EntityReadNodeI
 	 *
 	 * @return string The id.
 	 *
-	 * @spec openspec/changes/flow-engine-sync-nodes-2/specs/flow-sync-nodes-2/spec.md
+	 * @spec openspec/specs/flow-sync-nodes-2/spec.md
 	 */
 	#[\Override]
 	public function getId(): string {
@@ -97,7 +97,7 @@ class EntityReadNode extends LogicNodeBase implements IFlowNode, EntityReadNodeI
 	 *
 	 * @return string The display name.
 	 *
-	 * @spec openspec/changes/flow-engine-sync-nodes-2/specs/flow-sync-nodes-2/spec.md
+	 * @spec openspec/specs/flow-sync-nodes-2/spec.md
 	 */
 	#[\Override]
 	public function getDisplayName(): string {
@@ -109,7 +109,7 @@ class EntityReadNode extends LogicNodeBase implements IFlowNode, EntityReadNodeI
 	 *
 	 * @return string The description.
 	 *
-	 * @spec openspec/changes/flow-engine-sync-nodes-2/specs/flow-sync-nodes-2/spec.md
+	 * @spec openspec/specs/flow-sync-nodes-2/spec.md
 	 */
 	#[\Override]
 	public function getDescription(): string {
@@ -121,7 +121,7 @@ class EntityReadNode extends LogicNodeBase implements IFlowNode, EntityReadNodeI
 	 *
 	 * @return string The icon URL.
 	 *
-	 * @spec openspec/changes/flow-engine-sync-nodes-2/specs/flow-sync-nodes-2/spec.md
+	 * @spec openspec/specs/flow-sync-nodes-2/spec.md
 	 */
 	#[\Override]
 	public function getIcon(): string {
@@ -133,7 +133,7 @@ class EntityReadNode extends LogicNodeBase implements IFlowNode, EntityReadNodeI
 	 *
 	 * @return array<int, string> The accepted config keys.
 	 *
-	 * @spec openspec/changes/flow-engine-sync-nodes-2/specs/flow-sync-nodes-2/spec.md
+	 * @spec openspec/specs/flow-sync-nodes-2/spec.md
 	 */
 	#[\Override]
 	public function configKeys(): array {
@@ -145,7 +145,7 @@ class EntityReadNode extends LogicNodeBase implements IFlowNode, EntityReadNodeI
 	 *
 	 * @return array<int, array<string, mixed>> The field descriptions.
 	 *
-	 * @spec openspec/changes/flow-engine-sync-nodes-2/specs/flow-sync-nodes-2/spec.md
+	 * @spec openspec/specs/flow-sync-nodes-2/spec.md
 	 */
 	#[\Override]
 	public function configForm(): array {
@@ -224,7 +224,7 @@ class EntityReadNode extends LogicNodeBase implements IFlowNode, EntityReadNodeI
 	 *
 	 * @throws UnexpectedValueException When the configuration cannot be run.
 	 *
-	 * @spec openspec/changes/flow-engine-sync-nodes-2/specs/flow-sync-nodes-2/spec.md
+	 * @spec openspec/specs/flow-sync-nodes-2/spec.md
 	 */
 	#[\Override]
 	public function validateConfig(array $config): void {
@@ -253,26 +253,16 @@ class EntityReadNode extends LogicNodeBase implements IFlowNode, EntityReadNodeI
 	 * @throws UnexpectedValueException When the configuration cannot be run or no app reads the type.
 	 * @throws RuntimeException         When a reference renders empty, the reader fails, or the entity is missing under `fail`.
 	 *
-	 * @spec openspec/changes/flow-engine-sync-nodes-2/specs/flow-sync-nodes-2/spec.md
+	 * @spec openspec/specs/flow-sync-nodes-2/spec.md
 	 */
 	public function execute(FlowNodeCall $call): array {
-		$config = $call->config;
-		$this->validateConfig(config: $config);
-
-		$output = trim((string)($config['output'] ?? ''));
-		if ($output === '') {
-			$output = 'entity';
-		}
-
-		$read = [];
-		$out  = [];
+		$output       = $this->validatedOutputPath(config: $call->config);
+		[$read, $out] = [[], []];
 		foreach (array_values($call->items) as $index => $item) {
 			$json    = (array)($item[FlowItems::JSON] ?? []);
 			$request = $this->requestFor(call: $call, item: ['index' => $index, 'json' => $json]);
-
-			$read[$request->reference] ??= ['state' => $this->readers->read(request: $request)];
-			$state = $read[$request->reference]['state'];
-			if ($state === null && $this->missing(config: $config, reference: $request->reference) === false) {
+			$state   = $this->stateOnce(request: $request, read: $read);
+			if ($state === null && $this->missing(config: $call->config, reference: $request->reference) === false) {
 				continue;
 			}
 
@@ -282,6 +272,41 @@ class EntityReadNode extends LogicNodeBase implements IFlowNode, EntityReadNodeI
 
 		return $out;
 	}//end execute()
+
+	/**
+	 * The field path the read state is written to, after the config is validated.
+	 *
+	 * @param array<string, mixed> $config The node config.
+	 *
+	 * @return string The `output` path, `entity` when none is set.
+	 *
+	 * @throws UnexpectedValueException When the config is invalid.
+	 */
+	private function validatedOutputPath(array $config): string {
+		$this->validateConfig(config: $config);
+
+		$output = trim((string)($config['output'] ?? ''));
+		if ($output === '') {
+			return 'entity';
+		}
+
+		return $output;
+	}//end validatedOutputPath()
+
+	/**
+	 * The state of the reference a request names, read once per run however many items name it.
+	 *
+	 * @param FlowEntityReadRequest                                  $request The read request of one item.
+	 * @param array<string, array{state: array<string, mixed>|null}> $read    The states read so far, by reference.
+	 *
+	 * @return array<string, mixed>|null The state, or null when the entity does not exist.
+	 *
+	 * @throws RuntimeException When the reader fails.
+	 */
+	private function stateOnce(FlowEntityReadRequest $request, array &$read): ?array {
+		$read[$request->reference] ??= ['state' => $this->readers->read(request: $request)];
+		return $read[$request->reference]['state'];
+	}//end stateOnce()
 
 	/**
 	 * The read request one item names, refused when its reference renders empty.
@@ -335,7 +360,7 @@ class EntityReadNode extends LogicNodeBase implements IFlowNode, EntityReadNodeI
 	 *
 	 * @return string The BPMN kind.
 	 *
-	 * @spec openspec/changes/flow-engine-sync-nodes-2/specs/flow-sync-nodes-2/spec.md
+	 * @spec openspec/specs/flow-sync-nodes-2/spec.md
 	 */
 	#[\Override]
 	public function getKind(): string {
@@ -347,7 +372,7 @@ class EntityReadNode extends LogicNodeBase implements IFlowNode, EntityReadNodeI
 	 *
 	 * @return string The category.
 	 *
-	 * @spec openspec/changes/flow-engine-sync-nodes-2/specs/flow-sync-nodes-2/spec.md
+	 * @spec openspec/specs/flow-sync-nodes-2/spec.md
 	 */
 	#[\Override]
 	public function getCategory(): string {

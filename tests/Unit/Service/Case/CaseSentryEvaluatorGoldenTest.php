@@ -31,6 +31,8 @@ use OCA\OpenRegister\Service\Case\CasePlanTree;
 use OCA\OpenRegister\Service\Case\CaseSentryEvaluator;
 use OCA\OpenRegister\Service\Case\CaseSentryOccasion;
 use OCA\OpenRegister\Service\Flow\EventCatalogService;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 
@@ -42,18 +44,17 @@ use PHPUnit\Framework\TestCase;
  * full result grid, and the refusal message of every validation case, is
  * compared with fixtures/case-sentry-golden.json. Set UPDATE_GOLDEN=1 to
  * rewrite the fixture.
- *
- * @covers \OCA\OpenRegister\Service\Case\CaseSentryEvaluator
- * @covers \OCA\OpenRegister\Service\Case\CaseSentryOnPart
- * @covers \OCA\OpenRegister\Service\Case\CaseSentryMoment
- * @uses   \OCA\OpenRegister\Service\Flow\EventCatalogService
- * @uses   \OCA\OpenRegister\Exception\CaseValidationException
- * @uses   \OCA\OpenRegister\Db\CaseItem
- * @uses   \OCA\OpenRegister\Service\Case\CasePlanTree
- * @uses   \OCA\OpenRegister\Service\Flow\FlowExpression
- * @uses \OCA\OpenRegister\Service\Case\CaseSentryOccasion
- * @uses \OCA\OpenRegister\Service\Flow\FlowExpressionDataOptions
  */
+#[CoversClass(\OCA\OpenRegister\Service\Case\CaseSentryEvaluator::class)]
+#[CoversClass(\OCA\OpenRegister\Service\Case\CaseSentryOnPart::class)]
+#[CoversClass(\OCA\OpenRegister\Service\Case\CaseSentryMoment::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Flow\EventCatalogService::class)]
+#[UsesClass(\OCA\OpenRegister\Exception\CaseValidationException::class)]
+#[UsesClass(\OCA\OpenRegister\Db\CaseItem::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Case\CasePlanTree::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Flow\FlowExpression::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Case\CaseSentryOccasion::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Flow\FlowExpressionDataOptions::class)]
 class CaseSentryEvaluatorGoldenTest extends TestCase {
 	private const FIXTURE = __DIR__ . '/fixtures/case-sentry-golden.json';
 

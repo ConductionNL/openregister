@@ -134,7 +134,7 @@ class PublishedDigestVerifyTest extends TestCase {
 		$object = new ObjectEntity();
 		$object->setUuid('object-1');
 
-		$this->service()->recordMismatch(object: $object, record: $this->record(), current: 'abc');
+		$this->service()->recordMismatch(object: $object, mismatch: ['record' => $this->record(), 'current' => 'abc']);
 
 		$this->assertCount(1, $this->written);
 		$this->assertSame('file.digest-mismatch', $this->written[0]->getAction());

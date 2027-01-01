@@ -38,6 +38,7 @@ use PHPUnit\Framework\TestCase;
 #[UsesClass(LinkMintRequest::class)]
 #[UsesClass(AccessLinkTerms::class)]
 #[UsesClass(AccessLinkUse::class)]
+#[UsesClass(ObjectLinkUse::class)]
 #[UsesClass(AccessLink::class)]
 #[UsesClass(ObjectEntity::class)]
 #[UsesClass(ObjectLinkUse::class)]

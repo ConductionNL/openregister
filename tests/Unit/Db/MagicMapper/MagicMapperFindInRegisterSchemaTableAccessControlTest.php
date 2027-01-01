@@ -1,7 +1,7 @@
 <?php
 
 /**
- * Regression tests for MagicMapper::findInRegisterSchemaTable() RBAC wire-up.
+ * Regression tests for MagicMapper::findInTable() RBAC wire-up.
  *
  * WOO-545 flagged a comment-only placeholder in this method where RBAC
  * filtering used to be skipped:
@@ -31,6 +31,9 @@ declare(strict_types=1);
 
 namespace OCA\OpenRegister\Tests\Unit\Db\MagicMapper;
 
+use OCA\OpenRegister\Db\RegisterSchema;
+use OCA\OpenRegister\Tests\Unit\Db\MagicMapper\Support\MagicMapperFields;
+use OCA\OpenRegister\Db\MagicMapper\MagicIdentifierFind;
 use OCA\OpenRegister\Db\MagicMapper;
 use OCA\OpenRegister\Db\MagicMapper\ReadPosture;
 use OCA\OpenRegister\Db\MagicMapper\MagicReadTable;
@@ -47,6 +50,7 @@ use OCP\AppFramework\Db\DoesNotExistException;
 use OCP\DB\IResult;
 use OCP\DB\QueryBuilder\ICompositeExpression;
 use OCP\DB\QueryBuilder\IExpressionBuilder;
+use OCP\DB\QueryBuilder\IParameter;
 use OCP\DB\QueryBuilder\IQueryBuilder;
 use OCP\EventDispatcher\IEventDispatcher;
 use OCP\IAppConfig;
@@ -161,19 +165,13 @@ class MagicMapperFindInRegisterSchemaTableAccessControlTest extends TestCase {
 			)
 		);
 
-		// Route the two tableHandler probes findInRegisterSchemaTable calls
+		// Route the two tableHandler probes findInTable calls
 		// (existsTableForRegisterSchema + getTableNameForRegisterSchema) at a
 		// stubbed handler so we don't need a real table setup.
 		$this->tableHandler->method('existsTableForRegisterSchema')->willReturn(true);
 		$this->tableHandler->method('getTableNameForRegisterSchema')->willReturn('oc_openregister_table_1_2');
-
-		$tableHandlerProperty = new \ReflectionProperty(MagicMapper::class, 'tableHandler');
-		$tableHandlerProperty->setAccessible(true);
-		$tableHandlerProperty->setValue($mapper, $this->tableHandler);
-
-		$searchProperty = new \ReflectionProperty(MagicMapper::class, 'searchHandler');
-		$searchProperty->setAccessible(true);
-		$searchProperty->setValue($mapper, $this->searchHandler);
+		MagicMapperFields::set('tableHandler', $mapper, $this->tableHandler);
+		MagicMapperFields::set('searchHandler', $mapper, $this->searchHandler);
 
 		// Empty result → row === false → DoesNotExistException. This lets us
 		// exercise the RBAC-wire branch without also stubbing the row
@@ -195,7 +193,7 @@ class MagicMapperFindInRegisterSchemaTableAccessControlTest extends TestCase {
 		$qb->method('from')->willReturnSelf();
 		$qb->method('where')->willReturnSelf();
 		$qb->method('andWhere')->willReturnSelf();
-		$qb->method('createNamedParameter')->willReturn(':param');
+		$qb->method('createNamedParameter')->willReturnCallback(fn (): IParameter => $this->boundParameter(placeholder: ':param'));
 		$qb->method('addOrderBy')->willReturnSelf();
 		$qb->method('createFunction')->willReturn($this->createMock(\OCP\DB\QueryBuilder\IQueryFunction::class));
 
@@ -233,10 +231,9 @@ class MagicMapperFindInRegisterSchemaTableAccessControlTest extends TestCase {
 		$mapper = $this->makeMapper();
 
 		try {
-			$mapper->findInRegisterSchemaTable(
-				identifier: 'uuid-authorized',
-				register: $this->makeRegister(id: 1),
-				schema: $this->makeSchema(id: 2),
+			$mapper->findInTable(
+				new RegisterSchema(register: $this->makeRegister(id: 1), schema: $this->makeSchema(id: 2)),
+				new MagicIdentifierFind(identifier: 'uuid-authorized'),
 				_rbac: true,
 				_multitenancy: true
 			);
@@ -260,10 +257,9 @@ class MagicMapperFindInRegisterSchemaTableAccessControlTest extends TestCase {
 		$mapper = $this->makeMapper();
 
 		try {
-			$mapper->findInRegisterSchemaTable(
-				identifier: 'uuid-something',
-				register: $this->makeRegister(id: 1),
-				schema: $this->makeSchema(id: 3),
+			$mapper->findInTable(
+				new RegisterSchema(register: $this->makeRegister(id: 1), schema: $this->makeSchema(id: 3)),
+				new MagicIdentifierFind(identifier: 'uuid-something'),
 				_rbac: false,
 				_multitenancy: true
 			);
@@ -287,10 +283,9 @@ class MagicMapperFindInRegisterSchemaTableAccessControlTest extends TestCase {
 		$mapper = $this->makeMapper();
 
 		try {
-			$mapper->findInRegisterSchemaTable(
-				identifier: 'uuid-admin-context',
-				register: $this->makeRegister(id: 1),
-				schema: $this->makeSchema(id: 4),
+			$mapper->findInTable(
+				new RegisterSchema(register: $this->makeRegister(id: 1), schema: $this->makeSchema(id: 4)),
+				new MagicIdentifierFind(identifier: 'uuid-admin-context'),
 				_rbac: false,
 				_multitenancy: false
 			);
@@ -312,10 +307,9 @@ class MagicMapperFindInRegisterSchemaTableAccessControlTest extends TestCase {
 		try {
 			(new \OCA\OpenRegister\Service\OrganisationContext())->run(
 				'org-a',
-				fn () => $mapper->findInRegisterSchemaTable(
-					identifier: 'uuid-portal-context',
-					register: $this->makeRegister(id: 1),
-					schema: $this->makeSchema(id: 4),
+				fn () => $mapper->findInTable(
+					new RegisterSchema(register: $this->makeRegister(id: 1), schema: $this->makeSchema(id: 4)),
+					new MagicIdentifierFind(identifier: 'uuid-portal-context'),
 					_rbac: false,
 					_multitenancy: false
 				)
@@ -337,10 +331,9 @@ class MagicMapperFindInRegisterSchemaTableAccessControlTest extends TestCase {
 		$mapper = $this->makeMapper();
 
 		try {
-			$mapper->findInRegisterSchemaTable(
-				identifier: 'uuid-defaults',
-				register: $this->makeRegister(id: 1),
-				schema: $this->makeSchema(id: 5)
+			$mapper->findInTable(
+				new RegisterSchema(register: $this->makeRegister(id: 1), schema: $this->makeSchema(id: 5)),
+				new MagicIdentifierFind(identifier: 'uuid-defaults')
 			);
 			$this->fail('empty DB result should have raised DoesNotExistException');
 		} catch (DoesNotExistException) {
@@ -369,16 +362,13 @@ class MagicMapperFindInRegisterSchemaTableAccessControlTest extends TestCase {
 				$asked[] = $call->schema->getId();
 			}
 		);
-		$property = new \ReflectionProperty(MagicMapper::class, 'rbacHandler');
-		$property->setAccessible(true);
-		$property->setValue($mapper, $rbac);
+		MagicMapperFields::set('rbacHandler', $mapper, $rbac);
 
 		foreach ([[false, false, 4], [true, true, 5]] as [$rbacFlag, $multitenancy, $schemaId]) {
 			try {
-				$mapper->findInRegisterSchemaTable(
-					identifier: 'uuid-'.$schemaId,
-					register: $this->makeRegister(id: 1),
-					schema: $this->makeSchema(id: $schemaId),
+				$mapper->findInTable(
+					new RegisterSchema(register: $this->makeRegister(id: 1), schema: $this->makeSchema(id: $schemaId)),
+					new MagicIdentifierFind(identifier: 'uuid-'.$schemaId),
 					_rbac: $rbacFlag,
 					_multitenancy: $multitenancy
 				);
@@ -390,4 +380,18 @@ class MagicMapperFindInRegisterSchemaTableAccessControlTest extends TestCase {
 
 		$this->assertSame([4], $asked, 'only the unscoped read asks for the administrator classification');
 	}//end testFullBypassAsksForTheAdministratorClassification()
+
+	/**
+	 * A bound parameter that prints as the given placeholder, as the real builder's do.
+	 *
+	 * @param string $placeholder The placeholder text.
+	 *
+	 * @return IParameter The parameter double.
+	 */
+	private function boundParameter(string $placeholder): IParameter {
+		$parameter = $this->createMock(IParameter::class);
+		$parameter->method('__toString')->willReturn($placeholder);
+
+		return $parameter;
+	}//end boundParameter()
 }//end class

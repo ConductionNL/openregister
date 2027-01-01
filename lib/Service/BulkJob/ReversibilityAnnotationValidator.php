@@ -128,7 +128,7 @@ final class ReversibilityAnnotationValidator implements ReversibilityAnnotationV
 		$errors = [];
 
 		foreach ($declared as $key => $definition) {
-			if (is_string($key) === false || $key === '' || is_array($definition) === false) {
+			if (self::isEntry(key: $key, definition: $definition) === false) {
 				continue;
 			}
 
@@ -137,6 +137,18 @@ final class ReversibilityAnnotationValidator implements ReversibilityAnnotationV
 
 		return $errors;
 	}//end validate()
+
+	/**
+	 * Whether a declared pair is an entry to validate: a non-empty string key with an object definition.
+	 *
+	 * @param mixed $key        The declared key.
+	 * @param mixed $definition The declared definition.
+	 *
+	 * @return bool
+	 */
+	private static function isEntry(mixed $key, mixed $definition): bool {
+		return is_string($key) === true && $key !== '' && is_array($definition) === true;
+	}//end isEntry()
 
 	/**
 	 * Validate one declared action: its shape first, then — when it claims to be
@@ -250,20 +262,17 @@ final class ReversibilityAnnotationValidator implements ReversibilityAnnotationV
 	private function validateKind(string $key, array $definition): array {
 		$kind  = ($definition['kind'] ?? null);
 		$known = array_merge([self::KIND_WRITE], self::IRREVERSIBLE_KINDS);
-		if ($kind !== null && (is_string($kind) === false || in_array($kind, $known, true) === false)) {
-			return [
-				[
-					'code' => 'reversibility-unknown-kind',
-					'message' => sprintf(
-						'The action "%s" names a kind the vocabulary does not hold. Use one of %s.',
-						$key,
-						implode(', ', $known)
-					),
-				],
-			];
+		if ($kind === null || (is_string($kind) === true && in_array($kind, $known, true) === true)) {
+			return [];
 		}
 
-		return [];
+		$message = sprintf(
+			'The action "%s" names a kind the vocabulary does not hold. Use one of %s.',
+			$key,
+			implode(', ', $known)
+		);
+
+		return [['code' => 'reversibility-unknown-kind', 'message' => $message]];
 	}//end validateKind()
 
 	/**

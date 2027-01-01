@@ -28,7 +28,6 @@ use OCA\OpenRegister\Db\MagicMapper\MagicOrganisationBoundaryInterface;
 use OCA\OpenRegister\Db\MagicMapper\MagicColumnDriftInterface;
 use OCA\OpenRegister\Db\MagicMapper\MagicDecimalWideningInterface;
 use OCA\OpenRegister\Db\MagicMapper\MagicFolderLookupInterface;
-use OCA\OpenRegister\Db\MagicMapper\MagicIdentifierLookupInterface;
 use OCA\OpenRegister\Db\MagicMapper\MagicMultiTableSearchInterface;
 use OCA\OpenRegister\Db\MagicMapper\MagicTrashListingInterface;
 use OCA\OpenRegister\Db\MagicMapper\MagicTrashPageInterface;
@@ -90,7 +89,6 @@ final class A03InterfaceBindingsTest extends TestCase {
 		MagicColumnDriftInterface::class,
 		MagicDecimalWideningInterface::class,
 		MagicFolderLookupInterface::class,
-		MagicIdentifierLookupInterface::class,
 		MagicMultiTableSearchInterface::class,
 		MagicTrashListingInterface::class,
 		MagicTrashPageInterface::class,
@@ -128,13 +126,13 @@ final class A03InterfaceBindingsTest extends TestCase {
 	 */
 	private const CALLERS = [
 		'Command/MagicTableSelection.php' => MagicTableLocatorInterface::class,
-		'Controller/CalculationsController.php' => MagicTableRowReaderInterface::class,
+		'Controller/Support/CalculationsControllerServices.php' => MagicTableRowReaderInterface::class,
 		'Controller/ContentReportController.php' => MagicObjectFinderInterface::class,
-		'Controller/EntityRelationsController.php' => MagicObjectFinderInterface::class,
+		'Controller/Support/RelationObjectResolver.php' => MagicObjectFinderInterface::class,
 		'Controller/TranslationController.php' => MagicObjectFinderInterface::class,
 		'Files/Service/TextExtraction/ObjectHandler.php' => MagicObjectFinderInterface::class,
 		'Listener/UniqueConstraintListener.php' => MagicObjectSearchInterface::class,
-		'Notifications/BackgroundJob/ScheduledNotificationJob.php' => MagicObjectFinderInterface::class,
+		'Notifications/BackgroundJob/ScheduledRuleRun.php' => MagicObjectFinderInterface::class,
 		'Notifications/Service/EmailService.php' => ObjectReaderInterface::class,
 		'Search/BackgroundJob/ReportRenderJob.php' => MagicTableRowReaderInterface::class,
 		'Search/Controller/ReportsController.php' => MagicObjectFinderInterface::class,
@@ -214,12 +212,13 @@ final class A03InterfaceBindingsTest extends TestCase {
 	 */
 	#[DataProvider('roles')]
 	public function testTheRoleIsBound(string $role): void {
-		$this->assertArrayHasKey($role, DbRegistrar::BINDINGS);
-		$this->assertSame(MagicMapper::class, DbRegistrar::BINDINGS[$role]);
+		$this->assertArrayHasKey($role, DbRegistrar::bindings());
+		$this->assertSame(MagicMapper::class, DbRegistrar::bindings()[$role]);
 	}//end testTheRoleIsBound()
 
 	/**
-	 * Every method of MagicMapperInterface is declared by exactly one role, and by none of its own.
+	 * Every method of MagicMapperInterface is declared by exactly one role, and by none of its own;
+	 * methods only a Core contract under Kernel\Contracts declares are left out.
 	 *
 	 * @return void
 	 */
@@ -236,6 +235,23 @@ final class A03InterfaceBindingsTest extends TestCase {
 			static fn (ReflectionMethod $method): string => $method->getName(),
 			(new ReflectionClass(MagicMapperInterface::class))->getMethods()
 		);
+
+		// The Core contracts under Kernel\Contracts (ObjectReaderFindInterface and its kin)
+		// are not mapper roles: a method only they declare is not part of the partition.
+		$contractOnly = [];
+		foreach ((new ReflectionClass(MagicMapperInterface::class))->getInterfaceNames() as $interface) {
+			if (str_starts_with($interface, 'OCA\\OpenRegister\\Kernel\\Contracts\\') === false) {
+				continue;
+			}
+
+			foreach ((new ReflectionClass($interface))->getMethods() as $method) {
+				if (in_array($method->getName(), $declared, true) === false) {
+					$contractOnly[] = $method->getName();
+				}
+			}
+		}
+
+		$all = array_values(array_diff($all, $contractOnly));
 		sort($declared);
 		sort($all);
 		$this->assertSame($all, $declared);

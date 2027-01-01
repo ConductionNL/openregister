@@ -15,17 +15,18 @@ namespace OCA\OpenRegister\Tests\Unit\Service\Case;
 
 use OCA\OpenRegister\Service\Case\CaseCascadeRun;
 use OCA\OpenRegister\Service\Case\CasePassState;
+use OCA\OpenRegister\Service\Case\CasePlanRead;
 use OCA\OpenRegister\Service\Case\CasePlanTree;
 use OCA\OpenRegister\Service\Case\CaseSentryOccasion;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 
-/**
- * @covers \OCA\OpenRegister\Service\Case\CaseCascadeRun
- * @covers \OCA\OpenRegister\Service\Case\CaseSentryOccasion
- * @uses \OCA\OpenRegister\Service\Case\CasePassState
- * @uses \OCA\OpenRegister\Service\Case\CasePlanTree
- * @uses \OCA\OpenRegister\AppInfo\ClassAliasMap
- */
+#[CoversClass(\OCA\OpenRegister\Service\Case\CaseCascadeRun::class)]
+#[CoversClass(\OCA\OpenRegister\Service\Case\CaseSentryOccasion::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Case\CasePassState::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Case\CasePlanTree::class)]
+#[UsesClass(\OCA\OpenRegister\AppInfo\ClassAliasMap::class)]
 final class CaseCascadeRunTest extends TestCase {
 
 	/**
@@ -57,9 +58,9 @@ final class CaseCascadeRunTest extends TestCase {
 		$tree = new CasePlanTree([]);
 		$run  = new CaseCascadeRun('obj-1', 'besluit.genomen', ['besluit' => 'toegekend'], null);
 
-		$before = CaseSentryOccasion::fromPass(new CasePassState($tree, ['status' => 'open'], $run));
+		$before = CaseSentryOccasion::fromPass(new CasePassState(new CasePlanRead($tree, ['status' => 'open']), $run));
 		$run->consumeEvent();
-		$after = CaseSentryOccasion::fromPass(new CasePassState($tree, ['status' => 'dicht'], $run));
+		$after = CaseSentryOccasion::fromPass(new CasePassState(new CasePlanRead($tree, ['status' => 'dicht']), $run));
 
 		$this->assertSame($tree, $before->tree);
 		$this->assertSame(['status' => 'open'], $before->object);

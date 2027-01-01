@@ -29,23 +29,25 @@ use OCA\OpenRegister\Db\SchemaMapper;
 use OCA\OpenRegister\Mcp\Listener\ContextChatSubmissionListener;
 use OCA\OpenRegister\Kernel\Contracts\Core\AppDeepLinksInterface;
 use OCP\IURLGenerator;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 use OCA\OpenRegister\Db\SchemaCatalog;
 use OCA\OpenRegister\ContextChat\Support\ContentProviderLinks;
 
-/**
- * @covers \OCA\OpenRegister\ContextChat\ContentProvider
- * @uses \OCA\OpenRegister\Db\ObjectEntity
- * @uses \OCA\OpenRegister\Db\Register
- * @uses \OCA\OpenRegister\Db\Schema
- * @uses \OCA\OpenRegister\ContextChat\Support\ContentProviderLinks
- * @uses \OCA\OpenRegister\Db\RegisterSchema
- * @uses \OCA\OpenRegister\Db\SchemaCatalog
- * @uses \OCA\OpenRegister\Db\Schema\ConfigurationEntryRules
- * @uses \OCA\OpenRegister\Db\Schema\ConfigurationValidator
- * @uses \OCA\OpenRegister\Kernel\Contracts\ListQuery
- */
+#[CoversClass(\OCA\OpenRegister\ContextChat\ContentProvider::class)]
+#[UsesClass(\OCA\OpenRegister\Db\ObjectEntity::class)]
+#[UsesClass(\OCA\OpenRegister\Db\Register::class)]
+#[UsesClass(\OCA\OpenRegister\Db\Schema::class)]
+#[UsesClass(\OCA\OpenRegister\ContextChat\Support\ContentProviderLinks::class)]
+#[UsesClass(\OCA\OpenRegister\Db\RegisterSchema::class)]
+#[UsesClass(\OCA\OpenRegister\Db\SchemaCatalog::class)]
+#[UsesClass(\OCA\OpenRegister\Db\Schema\ConfigurationEntryRules::class)]
+#[UsesClass(\OCA\OpenRegister\Db\Schema\ConfigurationValidator::class)]
+#[UsesClass(\OCA\OpenRegister\Kernel\Contracts\ListQuery::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Db\Schema\EnabledAnnotation::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Db\Schema\SchemaHydrateInput::class)]
 class ContentProviderTest extends TestCase {
 	private ContextChatSubmissionListener $submissionListener;
 
@@ -102,7 +104,10 @@ class ContentProviderTest extends TestCase {
 	 */
 	public function testGetItemUrlUsesDeepLinkWhenRegistered(): void {
 		$this->magicMapper->method('find')->willReturn($this->makeObject());
-		$this->deepLinkRegistry->method('resolveUrl')->willReturn('/apps/procest/#/cases/obj-uuid-1');
+		$this->deepLinkRegistry->expects($this->once())
+			->method('resolveUrl')
+			->with(1, 2, ['name' => 'Test', 'id' => 'obj-uuid-1', 'uuid' => 'obj-uuid-1', 'register' => 1, 'schema' => 2])
+			->willReturn('/apps/procest/#/cases/obj-uuid-1');
 
 		$this->urlGenerator->expects($this->never())->method('linkToRoute');
 
@@ -116,7 +121,10 @@ class ContentProviderTest extends TestCase {
 	public function testGetItemUrlFallsBackToGenericRoute(): void {
 		$this->magicMapper->method('find')->willReturn($this->makeObject());
 		$this->deepLinkRegistry->method('resolveUrl')->willReturn(null);
-		$this->urlGenerator->method('linkToRoute')->willReturn('/apps/openregister/objects/1/2/obj-uuid-1');
+		$this->urlGenerator->expects($this->once())
+			->method('linkToRoute')
+			->with('openregister.objects.show', ['register' => 1, 'schema' => 2, 'id' => 'obj-uuid-1'])
+			->willReturn('/apps/openregister/objects/1/2/obj-uuid-1');
 
 		$url = $this->provider->getItemUrl('obj-uuid-1');
 		$this->assertSame('/apps/openregister/objects/1/2/obj-uuid-1', $url);
@@ -128,7 +136,10 @@ class ContentProviderTest extends TestCase {
 	 */
 	public function testGetItemUrlFallsBackWhenObjectNotFound(): void {
 		$this->magicMapper->method('find')->willThrowException(new \RuntimeException('not found'));
-		$this->urlGenerator->method('linkToRoute')->willReturn('/apps/openregister/objects/0/0/missing');
+		$this->urlGenerator->expects($this->once())
+			->method('linkToRoute')
+			->with('openregister.objects.show', ['register' => 0, 'schema' => 0, 'id' => 'missing'])
+			->willReturn('/apps/openregister/objects/0/0/missing');
 
 		$url = $this->provider->getItemUrl('missing');
 		$this->assertSame('/apps/openregister/objects/0/0/missing', $url);

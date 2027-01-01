@@ -1,4 +1,4 @@
-/**
+/*!
  * The register detail page mounted through its own setup: what it hands the
  * detail page while loading, when the register is missing and once it is
  * known, the statistics rows, the schema cards with their actions and charts,
@@ -8,6 +8,7 @@
  * @license EUPL-1.2
  * @copyright 2026 Conduction B.V.
  */
+
 import { flushPromises, mount } from '@vue/test-utils'
 import RegisterDetail from './RegisterDetail.vue'
 
@@ -590,7 +591,12 @@ describe('RegisterDetail identifiers', () => {
 	it('copies an identifier and confirms it', async () => {
 		const writeText = jest.fn(() => Promise.resolve())
 		Object.assign(navigator, { clipboard: { writeText } })
-		const wrapper = await mounted({ id: 4, uuid: 'u-4', title: 'Zaken', schemas: [] })
+		const wrapper = await mounted({
+			id: 4,
+			uuid: 'u-4',
+			title: 'Zaken',
+			schemas: [],
+		})
 
 		await wrapper.find('[data-testid="register-copy-uuid"]').trigger('click')
 		await flushPromises()
@@ -601,9 +607,17 @@ describe('RegisterDetail identifiers', () => {
 	})
 
 	it('leaves out the slug row of a register without a slug', async () => {
-		const wrapper = await mounted({ id: 4, uuid: 'u-4', slug: null, title: 'Zaken', schemas: [] })
+		const wrapper = await mounted({
+			id: 4,
+			uuid: 'u-4',
+			slug: null,
+			title: 'Zaken',
+			schemas: [],
+		})
 
-		expect(wrapper.find('[data-testid="register-copy-slug"]').exists()).toBe(false)
+		expect(wrapper.find('[data-testid="register-copy-slug"]').exists()).toBe(
+			false,
+		)
 		expect(wrapper.findAll('.identifier-row')).toHaveLength(2)
 	})
 })

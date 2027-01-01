@@ -377,20 +377,33 @@ class GitLabHandler implements GitLabHandlerInterface {
 	 * @return array<string, mixed>
 	 */
 	private static function fileEntry(array $item, array $configData): array {
-		$info = $configData['info'] ?? [];
-		$xOpenReg = $configData['x-openregister'] ?? [];
 		return [
 			'path' => $item['path'],
 			'id' => $item['id'] ?? null,
-			'config' => [
-				'title' => $info['title'] ?? $xOpenReg['title'] ?? basename($item['path']),
-				'description' => $info['description'] ?? $xOpenReg['description'] ?? '',
-				'version' => $info['version'] ?? $xOpenReg['version'] ?? '1.0.0',
-				'app' => $xOpenReg['app'] ?? null,
-				'type' => $xOpenReg['type'] ?? 'manual',
-			],
+			'config' => self::configurationSummary(configData: $configData, path: $item['path']),
 		];
 	}//end fileEntry()
+
+	/**
+	 * The title, description, version, app and type a configuration file declares, with their defaults.
+	 *
+	 * @param array<string, mixed> $configData The decoded configuration file.
+	 * @param string               $path       The file's path, which names it when it has no title.
+	 *
+	 * @return array<string, mixed> The summary.
+	 */
+	private static function configurationSummary(array $configData, string $path): array {
+		$info     = $configData['info'] ?? [];
+		$xOpenReg = $configData['x-openregister'] ?? [];
+
+		return [
+			'title' => $info['title'] ?? $xOpenReg['title'] ?? basename($path),
+			'description' => $info['description'] ?? $xOpenReg['description'] ?? '',
+			'version' => $info['version'] ?? $xOpenReg['version'] ?? '1.0.0',
+			'app' => $xOpenReg['app'] ?? null,
+			'type' => $xOpenReg['type'] ?? 'manual',
+		];
+	}//end configurationSummary()
 
 	/**
 	 * Get project information by namespace/project path
@@ -493,13 +506,25 @@ class GitLabHandler implements GitLabHandlerInterface {
 			throw $this->requestFailure(exception: $e, call: new RepositoryApiCall(action: 'publish', context: $where));
 		}
 
+		return self::published(result: $result, request: $where + ['is_update' => $isUpdate]);
+	}//end publishFile()
+
+	/**
+	 * The outcome of a publish: what GitLab answered, falling back to what was asked.
+	 *
+	 * @param mixed                                                           $result  GitLab's decoded answer, null when it had no body.
+	 * @param array{project_id: int, path: string, ref: string, is_update: bool} $request The file published and whether it existed.
+	 *
+	 * @return array{success: true, is_update: bool, file_path: mixed, branch: mixed}
+	 */
+	private static function published(mixed $result, array $request): array {
 		return [
 			'success' => true,
-			'is_update' => $isUpdate,
-			'file_path' => $result['file_path'] ?? $path,
-			'branch' => $result['branch'] ?? $project->ref,
+			'is_update' => $request['is_update'],
+			'file_path' => $result['file_path'] ?? $request['path'],
+			'branch' => $result['branch'] ?? $request['ref'],
 		];
-	}//end publishFile()
+	}//end published()
 
 	/**
 	 * Whether a file exists on a ref: a 404 means it does not, any other failure is thrown.

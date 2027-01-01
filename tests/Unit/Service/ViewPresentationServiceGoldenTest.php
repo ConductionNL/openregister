@@ -23,13 +23,19 @@ namespace OCA\OpenRegister\Tests\Unit\Service;
 
 use InvalidArgumentException;
 use OCA\OpenRegister\Db\ObjectEntity;
+use OCA\OpenRegister\Db\MagicMapperInterface;
+use OCA\OpenRegister\Db\RegisterMapperInterface;
+use OCA\OpenRegister\Db\SchemaCatalog;
 use OCA\OpenRegister\Db\Schema;
 use OCA\OpenRegister\Db\SchemaMapper;
 use OCA\OpenRegister\Search\Db\View;
 use OCA\OpenRegister\Search\Service\CalendarRange;
 use OCA\OpenRegister\Search\Service\ViewPresentationService;
 use OCA\OpenRegister\Service\ObjectService;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\Attributes\DataProvider;
+use OCP\AppFramework\Db\DoesNotExistException;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 use RuntimeException;
@@ -40,23 +46,25 @@ use stdClass;
  * object service. The recording holds the result (objects described, not
  * dumped), every object-service call and every logged error.
  * Compared with fixtures/view-presentation-golden.json; set UPDATE_GOLDEN=1 to rewrite it.
- *
- * @covers \OCA\OpenRegister\Search\Service\ViewPresentationService
- * @uses   \OCA\OpenRegister\Db\ObjectEntity
- * @uses   \OCA\OpenRegister\Db\Schema
- * @uses   \OCA\OpenRegister\Search\Db\View
- * @uses   \OCA\OpenRegister\Service\Rbac\AggregateVisibility
- * @uses   \OCA\OpenRegister\Service\Rbac\ExplicitReveal
- * @uses \OCA\OpenRegister\Kernel\Contracts\PropertyAuthorization
- * @uses \OCA\OpenRegister\Search\Service\CalendarRange
- * @uses \OCA\OpenRegister\Search\Service\KanbanBoardRun
- * @uses \OCA\OpenRegister\Service\Rbac\RbacRuleChecks
- * @uses \OCA\OpenRegister\Support\FilterParams
- * @uses \OCA\OpenRegister\Service\Schemas\SchemaRefInRegister
- * @uses \OCA\OpenRegister\Service\Rbac\ExplicitRevealRules
- * @uses \OCA\OpenRegister\Contract\ObjectSelection
- * @uses \OCA\OpenRegister\Contract\SearchOptions
  */
+#[CoversClass(\OCA\OpenRegister\Search\Service\ViewPresentationService::class)]
+#[UsesClass(\OCA\OpenRegister\Db\ObjectEntity::class)]
+#[UsesClass(\OCA\OpenRegister\Db\Schema::class)]
+#[UsesClass(\OCA\OpenRegister\Search\Db\View::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Rbac\AggregateVisibility::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Rbac\ExplicitReveal::class)]
+#[UsesClass(\OCA\OpenRegister\Kernel\Contracts\PropertyAuthorization::class)]
+#[UsesClass(\OCA\OpenRegister\Search\Service\CalendarRange::class)]
+#[UsesClass(\OCA\OpenRegister\Search\Service\KanbanBoardRun::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Rbac\RbacRuleChecks::class)]
+#[UsesClass(\OCA\OpenRegister\Support\FilterParams::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Schemas\SchemaRefInRegister::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Rbac\ExplicitRevealRules::class)]
+#[UsesClass(\OCA\OpenRegister\Contract\ObjectSelection::class)]
+#[UsesClass(\OCA\OpenRegister\Contract\SearchOptions::class)]
+#[UsesClass(\OCA\OpenRegister\Db\SchemaCatalog::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Search\Service\ViewKanbanBoard::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Search\Service\ViewObjectQueries::class)]
 class ViewPresentationServiceGoldenTest extends TestCase {
 	private const FIXTURE = __DIR__ . '/fixtures/view-presentation-golden.json';
 
@@ -183,7 +191,7 @@ class ViewPresentationServiceGoldenTest extends TestCase {
 			$this->log[] = ['error' => [(string) $message, $context]];
 		});
 
-		return new ViewPresentationService($schemaMapper, new \OCA\OpenRegister\Tests\Unit\Support\OneServiceContainer(\OCA\OpenRegister\Kernel\Contracts\ObjectOperationsInterface::class, $objectService), $logger, new \OCA\OpenRegister\Tests\Unit\Service\Support\SummaryOnlyPropertyAccess(logger: $logger));
+		return new ViewPresentationService($this->catalog(schemas: $schemaMapper), new \OCA\OpenRegister\Tests\Unit\Support\OneServiceContainer(\OCA\OpenRegister\Kernel\Contracts\ObjectOperationsInterface::class, $objectService), $logger, new \OCA\OpenRegister\Tests\Unit\Service\Support\SummaryOnlyPropertyAccess(logger: $logger));
 	}
 
 	/**
@@ -261,4 +269,18 @@ class ViewPresentationServiceGoldenTest extends TestCase {
 		$this->assertArrayHasKey($case, $golden, 'No golden entry; record with UPDATE_GOLDEN=1.');
 		$this->assertSame($golden[$case], $actual);
 	}
+
+	/**
+	 * The catalog the service reads schemas from; no register can be read, so a schema slug resolves globally.
+	 *
+	 * @param SchemaMapper $schemas The schema mapper under test.
+	 *
+	 * @return SchemaCatalog The catalog.
+	 */
+	private function catalog(SchemaMapper $schemas): SchemaCatalog {
+		$registers = $this->createStub(RegisterMapperInterface::class);
+		$registers->method('find')->willThrowException(new DoesNotExistException('No register in this test.'));
+
+		return new SchemaCatalog(registers: $registers, schemas: $schemas, tables: $this->createStub(MagicMapperInterface::class));
+	}//end catalog()
 }

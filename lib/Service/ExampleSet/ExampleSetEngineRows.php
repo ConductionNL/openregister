@@ -82,20 +82,41 @@ abstract class ExampleSetEngineRows {
 	/**
 	 * Why a date field cannot be used, or '': not a date, or (for an end) before the install day.
 	 *
-	 * @param string               $field   The field name.
-	 * @param mixed                $value   The filled value.
-	 * @param array<string, mixed> $context The context; `today` is the install day.
-	 * @param bool                 $isEnd   Whether the date is an end, which may not lie before the install day.
+	 * @param string         $field The field name.
+	 * @param ExampleSetDate $date  The filled value and, for an end, the install day it may not lie before.
 	 *
 	 * @return string
 	 *
-	 * @SuppressWarnings(PHPMD.BooleanArgumentFlag) An end and a start differ in one rule only; both callers name it.
-	 *
-	 * @spec openspec/changes/example-set-access-links-and-grants/specs/example-sets/spec.md#requirement-a-fragment-may-declare-access-links-on-its-objects
+	 * @spec openspec/specs/example-sets/spec.md#requirement-a-fragment-may-declare-access-links-on-its-objects
 	 */
-	protected function dateRefusal(string $field, mixed $value, array $context, bool $isEnd): string {
-		return (new ExampleSetEngineReads())->dateRefusal(field: $field, value: $value, context: $context, isEnd: $isEnd);
+	protected function dateRefusal(string $field, ExampleSetDate $date): string {
+		return (new ExampleSetEngineReads())->dateRefusal(field: $field, date: $date);
 	}//end dateRefusal()
+
+	/**
+	 * The first refusal among a row's filled date fields, in the order given, or ''.
+	 *
+	 * @param array<string, mixed> $data   The filled fields.
+	 * @param array<string, mixed> $bounds Per date field, the install day it may not lie before, or null for a start.
+	 *
+	 * @return string
+	 *
+	 * @spec openspec/specs/example-sets/spec.md#requirement-a-fragment-may-declare-access-links-on-its-objects
+	 */
+	protected function firstDateRefusal(array $data, array $bounds): string {
+		foreach ($bounds as $field => $notBefore) {
+			if (isset($data[$field]) === false) {
+				continue;
+			}
+
+			$why = $this->dateRefusal(field: (string) $field, date: new ExampleSetDate(value: $data[$field], notBefore: $notBefore));
+			if ($why !== '') {
+				return $why;
+			}
+		}
+
+		return '';
+	}//end firstDateRefusal()
 
 	/**
 	 * The fragment part and record part this kind lives in (`tasks`, `views`).
@@ -138,7 +159,7 @@ abstract class ExampleSetEngineRows {
 	 *
 	 * @SuppressWarnings(PHPMD.UnusedFormalParameter) $context is the contract for the kinds that override this.
 	 *
-	 * @spec openspec/changes/example-set-access-links-and-grants/specs/example-sets/spec.md#requirement-a-fragment-may-declare-access-links-on-its-objects
+	 * @spec openspec/specs/example-sets/spec.md#requirement-a-fragment-may-declare-access-links-on-its-objects
 	 */
 	protected function refusalIn(FilledRow $row, array $context): string {
 		return $this->refusal(data: $row->data, users: $row->users);
@@ -152,7 +173,7 @@ abstract class ExampleSetEngineRows {
 	 *
 	 * @return bool
 	 *
-	 * @spec openspec/changes/example-set-access-links-and-grants/specs/example-sets/spec.md#requirement-a-fragment-may-declare-access-links-on-its-objects
+	 * @spec openspec/specs/example-sets/spec.md#requirement-a-fragment-may-declare-access-links-on-its-objects
 	 */
 	protected function isObjectOfSet(mixed $uuid, array $context): bool {
 		if (is_string($uuid) === false || $uuid === '') {

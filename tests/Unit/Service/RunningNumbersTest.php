@@ -26,12 +26,12 @@ use OCA\OpenRegister\Service\RunningNumbers;
 use OCA\OpenRegister\Service\SequenceScope;
 use OCA\OpenRegister\Service\SequenceServiceInterface;
 use OCP\DB\Exception as DbException;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 
-/**
- * @covers \OCA\OpenRegister\Service\RunningNumbers
- * @uses   \OCA\OpenRegister\Service\SequenceScope
- */
+#[CoversClass(\OCA\OpenRegister\Service\RunningNumbers::class)]
+#[UsesClass(\OCA\OpenRegister\Service\SequenceScope::class)]
 class RunningNumbersTest extends TestCase {
 
 	public function testItAnswersTheCorePort(): void {
@@ -47,7 +47,7 @@ class RunningNumbersTest extends TestCase {
 	 */
 	public function testProcessesBindsThePortInItsOwnMapAndNoOtherMapDoes(): void {
 		$this->assertSame(expected: RunningNumbers::class, actual: ProcessesServiceBindings::BINDINGS[RunningNumbersInterface::class] ?? null);
-		$this->assertArrayNotHasKey(key: RunningNumbersInterface::class, array: ContractBindings::BINDINGS);
+		$this->assertArrayNotHasKey(key: RunningNumbersInterface::class, array: ContractBindings::bindings());
 	}//end testProcessesBindsThePortInItsOwnMapAndNoOtherMapDoes()
 
 	public function testItReservesFromTheInstanceWideScopeOfTheKey(): void {

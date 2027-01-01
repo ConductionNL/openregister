@@ -20,6 +20,8 @@ declare(strict_types=1);
 
 namespace OCA\OpenRegister\Service\Rbac;
 
+use OCA\OpenRegister\Kernel\Contracts\Core\ObjectGrantsInterface;
+
 /**
  * Renewing a grant is a recorded act (REQ-SAT-003).
  *
@@ -27,7 +29,8 @@ namespace OCA\OpenRegister\Service\Rbac;
  * the renewals a grant already carries; an unchanged end date or a first
  * grant appends nothing. Only the last {@see self::MAX} entries are kept.
  * Used for a Consumer's grant, which keeps its renewals next to the grant
- * in its authorization configuration under {@see self::KEY}.
+ * in its authorization configuration under {@see self::KEY}. One instance
+ * records one write: who made it and when.
  *
  * @spec openspec/specs/auth-system/spec.md#requirement-a-token-carries-a-required-end-date-and-is-warned-before-it-lapses-req-sat-003
  */
@@ -48,23 +51,34 @@ final class TokenGrantRenewals {
 	public const MAX = 20;
 
 	/**
+	 * The renewals of one write.
+	 *
+	 * @param string $actor Who wrote the grant.
+	 * @param string $at    When, as an ATOM date.
+	 *
+	 * @spec openspec/specs/auth-system/spec.md#requirement-a-token-carries-a-required-end-date-and-is-warned-before-it-lapses-req-sat-003
+	 */
+	public function __construct(
+		private readonly string $actor,
+		private readonly string $at
+	) {
+	}//end __construct()
+
+	/**
 	 * The renewals after a grant was written.
 	 *
-	 * @param mixed  $previousGrant The grant stored before, or null when there was none.
-	 * @param array  $grant         The grant being written.
-	 * @param mixed  $renewals      The renewals stored before.
-	 * @param string $actor         Who wrote it.
-	 * @param string $at            When, as an ATOM date.
+	 * @param array<string, mixed> $stored The stored configuration: the grant before, under
+	 *                                     ObjectGrantsInterface::TOKEN_GRANT_KEY, and the
+	 *                                     renewals before, under self::KEY.
+	 * @param array<string, mixed> $grant  The grant being written.
 	 *
 	 * @return array<int, array<string, mixed>> The renewals to store.
 	 *
 	 * @spec openspec/specs/auth-system/spec.md#requirement-a-token-carries-a-required-end-date-and-is-warned-before-it-lapses-req-sat-003
 	 */
-	public static function after(mixed $previousGrant, array $grant, mixed $renewals, string $actor, string $at): array {
-		$kept = [];
-		if (is_array($renewals) === true) {
-			$kept = array_values(array_filter($renewals, 'is_array'));
-		}
+	public function after(array $stored, array $grant): array {
+		$previousGrant = ($stored[ObjectGrantsInterface::TOKEN_GRANT_KEY] ?? null);
+		$kept          = $this->keptRenewals(stored: $stored);
 
 		if (is_array($previousGrant) === false) {
 			return $kept;
@@ -76,8 +90,24 @@ final class TokenGrantRenewals {
 			return $kept;
 		}
 
-		$kept[] = ['by' => $actor, 'at' => $at, 'from' => $oldEnd, 'expiresAt' => $newEnd];
+		$kept[] = ['by' => $this->actor, 'at' => $this->at, 'from' => $oldEnd, 'expiresAt' => $newEnd];
 
 		return array_values(array_slice($kept, -self::MAX));
 	}//end after()
+
+	/**
+	 * The renewals already stored, without any entry that is not a list of fields.
+	 *
+	 * @param array<string, mixed> $stored The stored configuration.
+	 *
+	 * @return array<int, array<string, mixed>> The renewals before this write.
+	 */
+	private function keptRenewals(array $stored): array {
+		$renewals = ($stored[self::KEY] ?? null);
+		if (is_array($renewals) === false) {
+			return [];
+		}
+
+		return array_values(array_filter($renewals, 'is_array'));
+	}//end keptRenewals()
 }//end class

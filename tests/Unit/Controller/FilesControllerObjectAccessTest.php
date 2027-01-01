@@ -40,6 +40,7 @@ use OCA\OpenRegister\Files\Service\File\ObjectFileAccess;
 use OCA\OpenRegister\Files\Service\File\OfficeSession;
 use OCA\OpenRegister\Files\Service\File\OfficeSessionToken;
 use OCA\OpenRegister\Files\Service\File\OfficeOpenRequest;
+use OCA\OpenRegister\Files\Service\File\OfficeFileAddress;
 use OCA\OpenRegister\Files\Service\File\OfficeSessionService;
 use OCA\OpenRegister\Service\FileService;
 use OCA\OpenRegister\Service\Object\PermissionHandler;
@@ -124,13 +125,13 @@ class FilesControllerObjectAccessTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/archive/2026-12-05-object-files-follow-object-access/tasks.md
+	 * @spec openspec/specs/file-actions/spec.md
 	 */
 	public function testAListedOfficeDocumentCarriesItsOfficeUrl(): void {
 		$office = $this->createMock(OfficeSessionService::class);
 		$office->expects($this->exactly(2))->method('officePageUrl')->willReturnCallback(
-			static fn (string $register, string $schema, string $objectId, int $fileId, string $mimeType): ?string => (
-				$mimeType === 'application/vnd.oasis.opendocument.text' ? '/office/' . $register . '/' . $schema . '/' . $objectId . '/' . $fileId : null
+			static fn (OfficeFileAddress $file, string $mimeType): ?string => (
+				$mimeType === 'application/vnd.oasis.opendocument.text' ? '/office/' . $file->register . '/' . $file->schema . '/' . $file->objectId . '/' . $file->fileId : null
 			)
 		);
 		$this->officeService = $office;

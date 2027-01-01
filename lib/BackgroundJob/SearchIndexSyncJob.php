@@ -19,14 +19,13 @@ declare(strict_types=1);
 
 namespace OCA\OpenRegister\BackgroundJob;
 
+use OCA\OpenRegister\BackgroundJob\Support\SearchIndexSyncSources;
+use OCA\OpenRegister\Service\Search\SearchIndex\SearchIndexObjectTables;
 use OCA\OpenRegister\Service\Search\SearchIndex\SearchIndexState;
 use OCA\OpenRegister\Service\Search\SearchIndex\SearchIndexStore;
 use OCA\OpenRegister\Service\Search\SearchIndex\SearchIndexText;
 use OCP\AppFramework\Utility\ITimeFactory;
 use OCP\BackgroundJob\TimedJob;
-use OCP\IConfig;
-use OCP\IDBConnection;
-use Psr\Log\LoggerInterface;
 
 /**
  * Every 15 minutes, while the index is on: sync each object table whose rows
@@ -79,23 +78,39 @@ class SearchIndexSyncJob extends TimedJob {
 	private ?array $cursor = null;
 
 	/**
+	 * The object tables: their list, row counts, stale rows and row chunks.
+	 *
+	 * @var SearchIndexObjectTables
+	 */
+	private readonly SearchIndexObjectTables $objectTables;
+
+	/**
+	 * The index.
+	 *
+	 * @var SearchIndexStore
+	 */
+	private readonly SearchIndexStore $store;
+
+	/**
+	 * The flag, sync times and cursor.
+	 *
+	 * @var SearchIndexState
+	 */
+	private readonly SearchIndexState $state;
+
+	/**
 	 * Constructor.
 	 *
-	 * @param ITimeFactory     $time   The clock.
-	 * @param IDBConnection    $db     The database, for the object tables.
-	 * @param IConfig          $config The system config, for the table prefix.
-	 * @param SearchIndexStore $store  The index.
-	 * @param SearchIndexState $state  The flag, sync times and cursor.
-	 * @param LoggerInterface  $logger Receives a table that failed to sync.
+	 * @param ITimeFactory           $time    The clock.
+	 * @param SearchIndexSyncSources $sources The object tables, the index and its sync state.
 	 */
 	public function __construct(
 		ITimeFactory $time,
-		private readonly IDBConnection $db,
-		private readonly IConfig $config,
-		private readonly SearchIndexStore $store,
-		private readonly SearchIndexState $state,
-		private readonly LoggerInterface $logger,
+		SearchIndexSyncSources $sources,
 	) {
+		$this->objectTables = $sources->objectTables;
+		$this->store        = $sources->index->store;
+		$this->state        = $sources->index->state;
 		parent::__construct(time: $time);
 		$this->setInterval(seconds: 900);
 		$this->setTimeSensitivity(sensitivity: self::TIME_INSENSITIVE);
@@ -127,7 +142,7 @@ class SearchIndexSyncJob extends TimedJob {
 	 * @return bool Whether every table is in sync.
 	 */
 	public function sync(int $deadline): bool {
-		$this->tables = $this->objectTables();
+		$this->tables = $this->objectTables->all();
 		$this->synced = array_intersect_key($this->state->syncedTables(), $this->tables);
 		$this->cursor = $this->liveCursor();
 
@@ -246,7 +261,7 @@ class SearchIndexSyncJob extends TimedJob {
 
 		try {
 			return $this->countMatches(key: $key) === true
-				&& $this->staleRow(table: $this->tables[$key][2], since: $this->synced[$key]) === false;
+				&& $this->objectTables->staleRow(table: $this->tables[$key][2], since: $this->synced[$key]) === false;
 		} catch (\Throwable $e) {
 			return false;
 		}
@@ -261,29 +276,10 @@ class SearchIndexSyncJob extends TimedJob {
 	 */
 	private function countMatches(string $key): bool {
 		[$registerId, $schemaId, $table] = $this->tables[$key];
-		$count = (int) $this->db->executeQuery('SELECT COUNT(*) FROM "' . $table . '"')->fetchOne();
+		$count = $this->objectTables->rowCount(table: $table);
 
 		return $count === $this->store->countTable(registerId: $registerId, schemaId: $schemaId);
 	}//end countMatches()
-
-	/**
-	 * A row written after the sync started whose index row is older: a write that dispatched no event.
-	 *
-	 * The index time is stored to the second, so two seconds of slack keep an event-written row in sync.
-	 *
-	 * @param string $table The full table name.
-	 * @param int    $since The sync start time of the table.
-	 *
-	 * @return mixed The first column of such a row, or false when there is none.
-	 */
-	private function staleRow(string $table, int $since): mixed {
-		return $this->db->executeQuery(
-			'SELECT 1 FROM "' . $table . '" t LEFT JOIN *PREFIX*' . SearchIndexStore::TABLE . ' i ON i.object_uuid = t._uuid'
-			. ' WHERE t._updated >= to_timestamp(?) AT TIME ZONE \'UTC\''
-			. ' AND (i.indexed_at IS NULL OR i.indexed_at < t._updated - INTERVAL \'2 seconds\') LIMIT 1',
-			[(string) $since]
-		)->fetchOne();
-	}//end staleRow()
 
 	/**
 	 * Index a table's rows from the cursor on, until done or the deadline.
@@ -298,7 +294,7 @@ class SearchIndexSyncJob extends TimedJob {
 	private function syncTable(string $key, int $deadline): bool {
 		[$registerId, $schemaId, $table] = $this->tables[$key];
 		do {
-			$rows = $this->readChunk(table: $table);
+			$rows = $this->objectTables->chunkAfter(table: $table, afterId: $this->cursor['lastId'], limit: self::CHUNK);
 			if ($rows === null) {
 				return false;
 			}
@@ -327,25 +323,6 @@ class SearchIndexSyncJob extends TimedJob {
 		$this->cursor['lastId'] = (int) end($rows)['_id'];
 		$this->state->setCursor(cursor: $this->cursor);
 	}//end indexChunk()
-
-	/**
-	 * The next chunk of a table's rows after the cursor, or null when the table cannot be read.
-	 *
-	 * @param string $table The full table name.
-	 *
-	 * @return array<int, array<string, mixed>>|null
-	 */
-	private function readChunk(string $table): ?array {
-		try {
-			return $this->db->executeQuery(
-				'SELECT * FROM "' . $table . '" WHERE _id > ? ORDER BY _id LIMIT ' . self::CHUNK,
-				[(string) $this->cursor['lastId']]
-			)->fetchAll();
-		} catch (\Throwable $e) {
-			$this->logger->warning('[SearchIndex] Could not read {table}: {error}', ['table' => $table, 'error' => $e->getMessage()]);
-			return null;
-		}
-	}//end readChunk()
 
 	/**
 	 * The index rows of a chunk of object rows.
@@ -408,43 +385,6 @@ class SearchIndexSyncJob extends TimedJob {
 
 		return $text;
 	}//end indexText()
-
-	/**
-	 * The object tables, by `<register>_<schema>`.
-	 *
-	 * @return array<string, array{0: int, 1: int, 2: string}> Register id, schema id, full table name.
-	 */
-	private function objectTables(): array {
-		$prefix = $this->config->getSystemValueString('dbtableprefix', 'oc_');
-		$result = $this->db->executeQuery(
-			'SELECT table_name FROM information_schema.tables WHERE table_schema = current_schema() AND table_name LIKE ?',
-			[$prefix . 'openregister_table_%']
-		);
-		$tables = $this->tablesByKey(names: $result->fetchAll(\PDO::FETCH_COLUMN));
-		$result->closeCursor();
-
-		return $tables;
-	}//end objectTables()
-
-	/**
-	 * The object table names by `<register>_<schema>`, in natural key order; other names are left out.
-	 *
-	 * @param array<int, mixed> $names The table names.
-	 *
-	 * @return array<string, array{0: int, 1: int, 2: string}> Register id, schema id, full table name.
-	 */
-	private function tablesByKey(array $names): array {
-		$tables = [];
-		foreach ($names as $name) {
-			if (preg_match('/openregister_table_(\d+)_(\d+)$/', (string) $name, $matches) === 1) {
-				$tables[$matches[1] . '_' . $matches[2]] = [(int) $matches[1], (int) $matches[2], (string) $name];
-			}
-		}
-
-		ksort($tables, SORT_NATURAL);
-
-		return $tables;
-	}//end tablesByKey()
 
 	/**
 	 * The schemas whose every object table is synced.

@@ -16,6 +16,7 @@ declare(strict_types=1);
 
 namespace OCA\OpenRegister\Tests\Unit\Service\File\Pdf;
 
+use PHPUnit\Framework\Attributes\CoversClass;
 use ddn\sapp\PDFDoc;
 use OCA\OpenRegister\Files\Service\File\Pdf\PdfMetadataSanitizer;
 use PHPUnit\Framework\Attributes\DataProvider;
@@ -25,9 +26,8 @@ use Psr\Log\LoggerInterface;
 /**
  * Each missing or dangling reference on the Info and XMP paths, the
  * strip list versus preserved fields, and the logged diagnostic.
- *
- * @covers \OCA\OpenRegister\Files\Service\File\Pdf\PdfMetadataSanitizer
  */
+#[CoversClass(\OCA\OpenRegister\Files\Service\File\Pdf\PdfMetadataSanitizer::class)]
 final class PdfMetadataSanitizerGoldenTest extends TestCase {
 
 	private const XMP_PII = '<x:xmpmeta xmlns:x="adobe:ns:meta/"><rdf:RDF><rdf:Description>'

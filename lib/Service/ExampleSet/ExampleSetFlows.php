@@ -342,21 +342,13 @@ class ExampleSetFlows extends ExampleSetEngineRows {
 	 */
 	#[\Override]
 	public function write(ExampleSetRow $row): array {
-		$data      = $row->data;
 		$uuid      = $this->newUuid();
 		$installed = false;
 		try {
 			// Stored disabled, owned by nobody personally, in the organisation a new entity gets.
-			$this->definitions()->install(definition: (['uuid' => $uuid] + $this->definition(data: $data, uuid: $uuid)), owner: $row->app);
+			$this->definitions()->install(definition: (['uuid' => $uuid] + $this->definition(data: $row->data, uuid: $uuid)), owner: $row->app);
 			$installed = true;
-			$version   = $this->publishAndSwitchOn(uuid: $uuid, data: $data);
-			$entry = ['uuid' => $uuid] + $this->runs()->write(
-				write: new ExampleSetRunsWrite(
-					flowUuid: $uuid,
-					version: $version,
-					runs: array_map(static fn (mixed $run): array => (array) $run, (array) ($data['runs'] ?? []))
-				)
-			);
+			$entry     = $this->publishedEntry(row: $row, uuid: $uuid);
 		} catch (Throwable $e) {
 			if ($installed === true) {
 				// The write already reports its own refusal; a failed clean-up adds nothing the caller can act on.
@@ -368,6 +360,27 @@ class ExampleSetFlows extends ExampleSetEngineRows {
 
 		return ['error' => '', 'entry' => $entry];
 	}//end write()
+
+	/**
+	 * Publish the stored flow, switch it on when the fragment says so and write its keyed runs.
+	 *
+	 * @param ExampleSetRow $row  The row.
+	 * @param string        $uuid The stored flow's uuid.
+	 *
+	 * @return array{uuid: string, runs?: array<string, string>, waitsOn?: array<string, string>} The record entry.
+	 */
+	private function publishedEntry(ExampleSetRow $row, string $uuid): array {
+		$data    = $row->data;
+		$version = $this->publishAndSwitchOn(uuid: $uuid, data: $data);
+
+		return ['uuid' => $uuid] + $this->runs()->write(
+			write: new ExampleSetRunsWrite(
+				flowUuid: $uuid,
+				version: $version,
+				runs: array_map(static fn (mixed $run): array => (array) $run, (array) ($data['runs'] ?? []))
+			)
+		);
+	}//end publishedEntry()
 
 	/**
 	 * Publish the stored flow unless the fragment says not to, then switch it on when it says so.

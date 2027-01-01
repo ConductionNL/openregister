@@ -27,13 +27,14 @@ use OCA\OpenRegister\Db\ObjectRelationMapper;
 use OCA\OpenRegister\Db\ObjectRelationMapperInterface;
 use OCA\OpenRegister\Db\ObjectRelationReaderInterface;
 use OCA\OpenRegister\Service\Relation\RelationGraphSources;
+use PHPUnit\Framework\Attributes\CoversNothing;
 use PHPUnit\Framework\TestCase;
 use ReflectionClass;
 
 /**
- * @covers \OCA\OpenRegister\Db\ObjectRelationReaderInterface
- * @covers \OCA\OpenRegister\Db\ObjectRelationMapperInterface
+ * An interface is no coverage target; these tests check its shape.
  */
+#[CoversNothing]
 final class ObjectRelationReaderInterfaceTest extends TestCase {
 
 	/**
@@ -87,7 +88,7 @@ final class ObjectRelationReaderInterfaceTest extends TestCase {
 	 * @return void
 	 */
 	public function testTheRegistrarBindsTheReader(): void {
-		$this->assertSame(ObjectRelationMapper::class, DbRegistrar::BINDINGS[ObjectRelationReaderInterface::class] ?? null);
+		$this->assertSame(ObjectRelationMapper::class, DbRegistrar::bindings()[ObjectRelationReaderInterface::class] ?? null);
 	}//end testTheRegistrarBindsTheReader()
 
 	/**

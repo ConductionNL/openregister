@@ -27,7 +27,8 @@ namespace OCA\OpenRegister\Tests\Unit\BackgroundJob;
 
 use DateTime;
 use OCA\OpenRegister\BackgroundJob\AutoTransitionJob;
-use OCA\OpenRegister\BackgroundJob\Support\ActorForwardingServices;
+use OCA\OpenRegister\Kernel\Contracts\Core\ActorForwardedRunInterface;
+use OCA\OpenRegister\BackgroundJob\Support\AutoTransitionActorCheck;
 use OCA\OpenRegister\BackgroundJob\Support\AutoTransitionServices;
 use OCA\OpenRegister\Db\ObjectEntity;
 use OCA\OpenRegister\Service\Deferral\DeferredEntryObjectResolver;
@@ -35,11 +36,9 @@ use OCA\OpenRegister\Service\Deferral\DeferredListenerContext;
 use OCA\OpenRegister\Service\Lifecycle\AutoTransitionPass;
 use OCA\OpenRegister\Service\Lifecycle\CarriedLineage;
 use OCA\OpenRegister\Service\Lifecycle\TransitionEngine;
-use OCA\OpenRegister\Service\OrganisationService;
 use OCP\AppFramework\Utility\ITimeFactory;
 use OCP\IUser;
 use OCP\IUserManager;
-use OCP\IUserSession;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
@@ -75,22 +74,33 @@ class AutoTransitionJobTest extends TestCase {
 		$this->logger = $this->createMock(LoggerInterface::class);
 
 		$this->job = new AutoTransitionJob(
-			$this->createMock(ITimeFactory::class),
-			new ActorForwardingServices(
-				$this->createMock(IUserSession::class),
-				$this->userManager,
-				$this->createMock(OrganisationService::class),
-				$this->logger
-			),
-			new AutoTransitionServices($this->resolver, $this->engine, $this->pass)
+			new \OCA\OpenRegister\BackgroundJob\JobRuntime(time: $this->createMock(ITimeFactory::class), logger: $this->logger),
+			new \OCA\OpenRegister\BackgroundJob\Support\AutoTransitionRun(forwarded: $this->forwardedPort(), moves: new AutoTransitionServices($this->resolver, $this->engine, $this->pass, new AutoTransitionActorCheck($this->userManager, $this->logger)))
 		);
 	}//end setUp()
 
 	/**
-	 * Run the protected deferred work directly.
+	 * A port stand-in that hands the job's entries straight to its work.
 	 *
-	 * The identity plumbing around it is `ActorForwardedJob`'s and is tested
-	 * there; what is exercised here is what this subclass adds.
+	 * The identity plumbing behind the port is `ActorForwardedJob`'s and is
+	 * tested there; what is exercised here is what this job adds.
+	 *
+	 * @return ActorForwardedRunInterface
+	 */
+	private function forwardedPort(): ActorForwardedRunInterface {
+		$forwarded = $this->createMock(ActorForwardedRunInterface::class);
+		$forwarded->method('runForwarded')->willReturnCallback(
+			function (mixed $argument, string $job, callable $work): void {
+				$this->assertSame(AutoTransitionJob::class, $job);
+				$work(array_values(DeferredListenerContext::fromJobArguments($argument)->getEntries()));
+			}
+		);
+
+		return $forwarded;
+	}//end forwardedPort()
+
+	/**
+	 * Run the job the way the job list does, through the forwarding port.
 	 *
 	 * @param array<int, array<string, mixed>> $entries The queued entries.
 	 * @param string|null $userId The captured acting user.
@@ -98,9 +108,9 @@ class AutoTransitionJobTest extends TestCase {
 	 * @return void
 	 */
 	private function runDeferred(array $entries, ?string $userId = 'behandelaar-1'): void {
-		$context = new DeferredListenerContext(userId: $userId, orgUuid: null, entries: $entries);
-		$method = new ReflectionMethod(AutoTransitionJob::class, 'runDeferred');
-		$method->invoke($this->job, $context);
+		$argument = (new DeferredListenerContext(userId: $userId, orgUuid: null, entries: $entries))->toJobArguments();
+		$method = new ReflectionMethod(AutoTransitionJob::class, 'run');
+		$method->invoke($this->job, $argument);
 	}//end runDeferred()
 
 	/**

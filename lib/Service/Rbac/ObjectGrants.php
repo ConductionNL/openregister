@@ -20,6 +20,7 @@ declare(strict_types=1);
 
 namespace OCA\OpenRegister\Service\Rbac;
 
+use OCA\OpenRegister\Kernel\Contracts\Core\OwnershipReassignment;
 use OCA\OpenRegister\Db\ObjectEntity;
 use OCA\OpenRegister\Kernel\Contracts\Core\ObjectGrantsInterface;
 
@@ -145,7 +146,7 @@ final class ObjectGrants implements ObjectGrantsInterface {
 	 */
 	#[\Override]
 	public function mayManageDefinition(?array $authorization): bool {
-		return $this->services->definitionRights->mayManage(authorization: $authorization);
+		return $this->services->rights->definitionRights->mayManage(authorization: $authorization);
 	}//end mayManageDefinition()
 
 	/**
@@ -157,7 +158,7 @@ final class ObjectGrants implements ObjectGrantsInterface {
 	 */
 	#[\Override]
 	public function verbs(): array {
-		return $this->services->catalogue->verbs();
+		return $this->services->rights->catalogue->verbs();
 	}//end verbs()
 
 	/**

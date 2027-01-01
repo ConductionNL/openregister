@@ -12,11 +12,13 @@ namespace OCA\OpenRegister\Tests\Unit\Service\File;
 // phpcs:disable PEAR.Commenting.FunctionComment.Missing -- arrange/act/assert PHPUnit conventions.
 // phpcs:disable CustomSniffs.Functions.NamedParameters.RequireNamedParameters -- PHPUnit positional assertions.
 
+use OCA\OpenRegister\Service\File\FileRegions;
 use OCA\OpenRegister\Service\File\ImageBurner;
 use OCA\OpenRegister\Service\File\ImageRegion;
 use OCA\OpenRegister\Service\File\ImageRegionNotBurnableException;
 use OCA\OpenRegister\Service\File\PdfImageBurner;
 use OCA\OpenRegister\Service\File\PdfPageBlanker;
+use OCA\OpenRegister\Service\File\TypedImage;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
@@ -32,8 +34,10 @@ use PHPUnit\Framework\TestCase;
 #[UsesClass(ImageRegion::class)]
 #[UsesClass(ImageRegionNotBurnableException::class)]
 #[UsesClass(PdfPageBlanker::class)]
-#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Support\Pdf\PdfPageTreeGuard::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Files\Service\File\Pdf\PdfPageTreeGuard::class)]
 #[\PHPUnit\Framework\Attributes\CoversClass(\OCA\OpenRegister\Service\File\PdfImageDecoder::class)]
+#[UsesClass(FileRegions::class)]
+#[UsesClass(TypedImage::class)]
 final class PdfImageBurnerTailW12Test extends TestCase {
 
 	private static function burner(): PdfImageBurner {
@@ -47,14 +51,14 @@ final class PdfImageBurnerTailW12Test extends TestCase {
 		$this->expectException(ImageRegionNotBurnableException::class);
 		$this->expectExceptionMessage('scan.pdf could not be redacted: the PDF is corrupt or encrypted.');
 
-		self::burner()->burn($pdf, [], 'scan.pdf');
+		self::burner()->burn($pdf, new FileRegions([], 'scan.pdf'));
 	}//end testAPdfWhoseParserThrowsIsRefusedAsCorrupt()
 
 	public function testAMetadataArrayIsNotTakenForAReferenceAndTheDocumentStaysIntact(): void {
 		$metadata = PdfImageFixture::stream('/Type /Metadata /Subtype /XML', '<x:xmpmeta/>');
 		$source = PdfImageFixture::onePage(PdfImageFixture::rawImage('/DeviceGray', 1, true, ' /Metadata [6 0 R]'), null, [$metadata]);
 
-		$out = self::burner()->burn($source, [new ImageRegion(1, ['x' => 0.0, 'y' => 0.0, 'w' => 0.25, 'h' => 0.25], 'PERSON', 0.9, 'ocr-text')], 'scan.pdf');
+		$out = self::burner()->burn($source, new FileRegions([new ImageRegion(1, ['x' => 0.0, 'y' => 0.0, 'w' => 0.25, 'h' => 0.25], 'PERSON', 0.9, 'ocr-text')], 'scan.pdf'));
 
 		$image = PdfImageFixture::pageImages($out)['Im1'];
 		$this->assertSame('/DeviceGray', trim((string)$image['ColorSpace']));
@@ -68,11 +72,13 @@ final class PdfImageBurnerTailW12Test extends TestCase {
 		$images = $this->createMock(ImageBurner::class);
 		$images->expects($this->once())->method('burn')
 			->with(
-				$this->stringStartsWith("\x89PNG"),
-				'image/png',
+				$this->callback(static fn (TypedImage $image): bool => str_starts_with($image->bytes, "\x89PNG") && $image->mimeType === 'image/png'),
 				// The region, re-addressed to the image (it carries no page there).
-				$this->callback(static fn (array $regions): bool => count($regions) === 1 && $regions[0]->box === $region->box),
-				'scan.pdf'
+				$this->callback(
+					static fn (FileRegions $regions): bool => count($regions->regions) === 1
+						&& $regions->regions[0]->box === $region->box
+						&& $regions->fileName === 'scan.pdf'
+				)
 			)
 			->willReturn('these bytes are no image');
 
@@ -86,7 +92,7 @@ final class PdfImageBurnerTailW12Test extends TestCase {
 			E_WARNING
 		);
 		try {
-			(new PdfImageBurner($images))->burn($source, [$region], 'scan.pdf');
+			(new PdfImageBurner($images))->burn($source, new FileRegions([$region], 'scan.pdf'));
 			$this->fail('Unreadable burned bytes must refuse the burn.');
 		} catch (ImageRegionNotBurnableException $e) {
 			$this->assertStringContainsString('the burned image could not be read back.', $e->getMessage());

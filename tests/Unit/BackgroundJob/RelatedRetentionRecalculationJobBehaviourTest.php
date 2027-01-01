@@ -42,6 +42,8 @@ use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 use ReflectionMethod;
 use RuntimeException;
+use OCA\OpenRegister\Db\MagicMapper\RelationBatchLookup;
+use OCA\OpenRegister\Kernel\Contracts\RegisterSchemaRef;
 
 /**
  * Behaviour of run() and recalculateDependantsOf().
@@ -124,11 +126,8 @@ class RelatedRetentionRecalculationJobBehaviourTest extends TestCase {
 		$this->logger         = $this->createMock(LoggerInterface::class);
 
 		$this->job = new RelatedRetentionRecalculationJob(
-			$this->createMock(ITimeFactory::class),
-			new RelatedRetentionLookup(new SchemaCatalog($this->registerMapper, $this->schemaMapper, $this->objectMapper)),
-			new RelatedRetentionRules($this->index, $this->calculator, $this->retention),
-			$this->logger,
-			$this->systemScope()
+			new \OCA\OpenRegister\BackgroundJob\JobRuntime(time: $this->createMock(ITimeFactory::class), logger: $this->logger),
+			new \OCA\OpenRegister\BackgroundJob\Support\RelatedRetentionInputs(lookup: new RelatedRetentionLookup(new SchemaCatalog($this->registerMapper, $this->schemaMapper, $this->objectMapper)), rules: new RelatedRetentionRules($this->index, $this->calculator, $this->retention, $this->systemScope()))
 		);
 
 		$this->objectMapper->method('update')->willReturnCallback(
@@ -200,10 +199,10 @@ class RelatedRetentionRecalculationJobBehaviourTest extends TestCase {
 		$this->index->method('dependantsOf')->willReturn([['schema' => $this->schema(9), 'relation' => 'owner']]);
 		$this->registerMapper->method('getAllRegisterIdsWithSchema')->with(9)->willReturn(array_keys($rowsByRegister));
 		$this->registerMapper->method('find')->willReturnCallback(fn (int|string $id): Register => $this->register((int)$id));
-		$this->objectMapper->method('findByRelationBatchInSchema')->willReturnCallback(
-			function (array $uuids, int $schemaId, int $registerId, string $field, array $extra) use ($rowsByRegister): array {
-				TestCase::assertSame([[self::SOURCE], 9, 'owner', ['owner']], [$uuids, $schemaId, $field, $extra]);
-				return $rowsByRegister[$registerId];
+		$this->objectMapper->method('findByRelationBatchIn')->willReturnCallback(
+			function (RegisterSchemaRef $ref, RelationBatchLookup $lookup) use ($rowsByRegister): array {
+				TestCase::assertSame([[self::SOURCE], 9, 'owner', ['owner']], [$lookup->uuids, $ref->schema, $lookup->fieldName, $lookup->additionalFieldNames]);
+				return $rowsByRegister[$ref->register];
 			}
 		);
 	}

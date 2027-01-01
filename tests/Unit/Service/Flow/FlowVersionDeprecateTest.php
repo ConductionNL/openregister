@@ -28,32 +28,32 @@ use OCA\OpenRegister\Db\FlowVersionMapper;
 use OCA\OpenRegister\Service\Flow\FlowDefinitionPin;
 use OCA\OpenRegister\Service\Flow\FlowLifecycleGuard;
 use OCA\OpenRegister\Service\Flow\FlowLifecycleRefused;
-use OCA\OpenRegister\Service\Flow\FlowSemanticVersion;
 use OCA\OpenRegister\Service\Flow\FlowTriggerIndex;
 use OCA\OpenRegister\Service\Flow\FlowVersionGraphs;
 use OCA\OpenRegister\Service\Flow\FlowVersionRows;
 use OCA\OpenRegister\Service\Flow\FlowVersionService;
 use OCP\IDBConnection;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 use RuntimeException;
 
 /**
- * Tests for {@see FlowVersionService::deprecate()} and the failure path of {@see FlowVersionService::createDraft()}.
- *
- * @covers \OCA\OpenRegister\Service\Flow\FlowVersionService
- * @uses   \OCA\OpenRegister\Service\Flow\FlowVersionGraphs
- * @uses   \OCA\OpenRegister\Service\Flow\FlowVersionRows
- * @uses   \OCA\OpenRegister\Service\Flow\FlowLifecycleRefused
- * @uses   \OCA\OpenRegister\Db\Flow
- * @uses   \OCA\OpenRegister\Db\FlowVersion
- * @uses   \OCA\OpenRegister\Db\Flow\FlowSelection
- * @uses   \OCA\OpenRegister\Kernel\Contracts\ListQuery
- * @uses   \OCA\OpenRegister\Service\Flow\FlowGraphDiff
- * @uses   \OCA\OpenRegister\Service\Flow\FlowSemanticVersion
- * @uses \OCA\OpenRegister\AppInfo\ClassAliasMap
+ * Tests for {@see FlowVersionService::deprecate()} and {@see FlowVersionService::createDraft()}.
  */
+#[CoversClass(\OCA\OpenRegister\Service\Flow\FlowVersionService::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Flow\FlowVersionGraphs::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Flow\FlowVersionRows::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Flow\FlowLifecycleRefused::class)]
+#[UsesClass(\OCA\OpenRegister\Db\Flow::class)]
+#[UsesClass(\OCA\OpenRegister\Db\FlowVersion::class)]
+#[UsesClass(\OCA\OpenRegister\Db\Flow\FlowSelection::class)]
+#[UsesClass(\OCA\OpenRegister\Kernel\Contracts\ListQuery::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Flow\FlowGraphDiff::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Flow\FlowSemanticVersion::class)]
+#[UsesClass(\OCA\OpenRegister\AppInfo\ClassAliasMap::class)]
 final class FlowVersionDeprecateTest extends TestCase {
 
 	/**
@@ -120,7 +120,7 @@ final class FlowVersionDeprecateTest extends TestCase {
 	private function service(): FlowVersionService {
 		return new FlowVersionService(
 			new FlowVersionRows($this->versions, $this->flows, $this->db, $this->logger),
-			new FlowVersionGraphs($this->createMock(FlowDefinitionPin::class), $this->guard, $this->triggers, new FlowSemanticVersion())
+			new FlowVersionGraphs($this->createMock(FlowDefinitionPin::class), $this->guard, $this->triggers)
 		);
 	}//end service()
 
@@ -243,4 +243,27 @@ final class FlowVersionDeprecateTest extends TestCase {
 		$this->expectExceptionObject($failure);
 		$this->service()->createDraft(flow: $this->flow());
 	}//end testAFailedDraftRollsBackAndRethrows()
+
+	/**
+	 * A draft is inserted at the next version number as a draft row of the flow, and becomes the flow's head.
+	 *
+	 * @return void
+	 */
+	public function testADraftIsStoredAtTheNextVersionAndBecomesTheHead(): void {
+		$flow = $this->flow();
+		$flow->setOwner('alice');
+		$flow->setOrganisation('org-1');
+		$this->versions->method('highestVersion')->willReturn(3);
+		$this->versions->expects(self::once())->method('insert')->willReturnCallback(static fn (FlowVersion $row): FlowVersion => $row);
+		$this->flows->expects(self::once())->method('update')->with(self::identicalTo(value: $flow));
+
+		$draft = $this->service()->createDraft(flow: $flow);
+
+		self::assertSame(
+			expected: ['flow-1', 4, FlowVersion::STATUS_DRAFT, 'alice', 'org-1'],
+			actual: [$draft->getFlowUuid(), $draft->getVersion(), $draft->getStatus(), $draft->getOwner(), $draft->getOrganisation()]
+		);
+		self::assertNotNull(actual: $draft->getCreated());
+		self::assertSame(expected: [4, FlowVersion::STATUS_DRAFT], actual: [$flow->getVersion(), $flow->getLifecycleStatus()]);
+	}//end testADraftIsStoredAtTheNextVersionAndBecomesTheHead()
 }//end class

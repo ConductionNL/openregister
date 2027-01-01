@@ -85,14 +85,7 @@ final class FlowTaskListenerRegistrar {
 		$context->registerEventListener(ObjectCreatedEvent::class, ObjectChangeListener::class);
 		$context->registerEventListener(ObjectUpdatedEvent::class, ObjectChangeListener::class);
 
-		// Automatic lifecycle transitions: note the written object so the
-		// request-scoped pass can decide its `autoWhen` rules once the write is
-		// finished. The listener records and nothing else; applying here would
-		// be lost to the second write a file-bearing save makes. NOT wired to
-		// ObjectTransitionedEvent: a named transition's save already dispatched
-		// ObjectUpdatedEvent, so both would record it twice.
-		$context->registerEventListener(ObjectCreatedEvent::class, AutoTransitionRecordListener::class);
-		$context->registerEventListener(ObjectUpdatedEvent::class, AutoTransitionRecordListener::class);
+		$this->registerLifecycleListeners(context: $context);
 
 		// Object-lifecycle flow triggers: queue a run for every flow wired to a
 		// lifecycle event. Create / update / delete plus lock / unlock / revert /
@@ -112,6 +105,32 @@ final class FlowTaskListenerRegistrar {
 		$context->registerEventListener(ObjectCreatedEvent::class, FlowCalendarIndexListener::class);
 		$context->registerEventListener(ObjectUpdatedEvent::class, FlowCalendarIndexListener::class);
 	}//end registerExtractionAndTriggerListeners()
+
+	/**
+	 * The listeners behind automatic and date-driven lifecycle transitions, on object create and update.
+	 *
+	 * @param IRegistrationContext $context The registration context
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/changes/scheduled-lifecycle-transition/specs/object-lifecycle/spec.md#requirement-a-lifecycle-transition-may-fire-when-a-named-date-property-passes
+	 */
+	private function registerLifecycleListeners(IRegistrationContext $context): void {
+		// Automatic lifecycle transitions: note the written object so the
+		// request-scoped pass can decide its `autoWhen` rules once the write is
+		// finished. The listener records and nothing else; applying here would
+		// be lost to the second write a file-bearing save makes. NOT wired to
+		// ObjectTransitionedEvent: a named transition's save already dispatched
+		// ObjectUpdatedEvent, so both would record it twice.
+		$context->registerEventListener(ObjectCreatedEvent::class, AutoTransitionRecordListener::class);
+		$context->registerEventListener(ObjectUpdatedEvent::class, AutoTransitionRecordListener::class);
+
+		// Date-driven lifecycle transitions: arm, re-arm or cancel the timer of
+		// every transition that declares `firesAt`. A named transition's save
+		// dispatches ObjectUpdatedEvent, so leaving the source state cancels too.
+		$context->registerEventListener(ObjectCreatedEvent::class, LifecycleScheduleListener::class);
+		$context->registerEventListener(ObjectUpdatedEvent::class, LifecycleScheduleListener::class);
+	}//end registerLifecycleListeners()
 
 	/**
 	 * Register-flow write-through, the flow calendar index on delete, flow preflight and the run-terminal task and lock release.
@@ -181,9 +200,13 @@ final class FlowTaskListenerRegistrar {
 
 		// Business-timer cancellation propagation (flow-business-timers, design
 		// D-9): a terminal task (TaskMapper, both write paths) or a terminal run
-		// (FlowRunMapper) cancels its open timers INSIDE the write that made the
-		// subject terminal, so no escalation goes out about finished work. The
-		// listener is idempotent and never deletes.
+		// (FlowRunMapper) cancels its open timers, so no escalation goes out about
+		// finished work. TaskTerminalEvent fires inside the terminal write
+		// (TaskMapper) and again right after it commits (TaskService::transactional),
+		// FlowRunTerminalEvent inside the run's own write. Registered once per
+		// event: Nextcloud calls a listener once per registration. The listener
+		// is idempotent and never deletes, and the invariant repair step counts
+		// anything a crash window leaves behind.
 		$context->registerEventListener(TaskTerminalEvent::class, FlowTimerSubjectTerminalListener::class);
 		$context->registerEventListener(FlowRunTerminalEvent::class, FlowTimerSubjectTerminalListener::class);
 
@@ -244,7 +267,7 @@ final class FlowTaskListenerRegistrar {
 	}//end registerTaskProjectionAndCaseListeners()
 
 	/**
-	 * Case item triggers and timers, and the second subscription of business-timer cancellation.
+	 * Case item triggers and timers, and the due-soon reminder.
 	 *
 	 * @param IRegistrationContext $context The registration context
 	 *
@@ -270,16 +293,6 @@ final class FlowTaskListenerRegistrar {
 		// `due-soon` action, once per deadline value, which the `taskDueSoon`
 		// notification rule delivers.
 		$context->registerEventListener(FlowTimerFiredEvent::class, TaskDueSoonListener::class);
-
-		// Business-timer cancellation propagation (flow-business-timers, design
-		// D-9): the SAME terminal event, and the run-terminal one, also cancel
-		// the subject's open business timers. TaskTerminalEvent fires right
-		// after the terminal write commits (see TaskService::transactional),
-		// FlowRunTerminalEvent inside the run's own write; the listener is
-		// idempotent and never deletes, and the invariant repair step counts
-		// anything a crash window leaves behind.
-		$context->registerEventListener(TaskTerminalEvent::class, FlowTimerSubjectTerminalListener::class);
-		$context->registerEventListener(FlowRunTerminalEvent::class, FlowTimerSubjectTerminalListener::class);
 	}//end registerCaseItemAndTimerListeners()
 
 	/**

@@ -66,10 +66,9 @@ final class Y16ReconcileCorePortTest extends TestCase {
 		$mapper = new ReflectionClass(objectOrClass: MagicMapper::class);
 		$this->assertTrue(condition: $mapper->implementsInterface(interface: ObjectTableReconcileInterface::class));
 
-		$bindings = (string) file_get_contents(filename: self::LIB . 'Db/DbRegistrar.php');
-		$this->assertStringContainsString(
-			needle: '\\OCA\\OpenRegister\\Kernel\\Contracts\\Core\\ObjectTableReconcileInterface::class => MagicMapper::class',
-			haystack: $bindings
+		$this->assertSame(
+			expected: MagicMapper::class,
+			actual: (\OCA\OpenRegister\Db\DbRegistrar::bindings()[ObjectTableReconcileInterface::class] ?? null)
 		);
 	}//end testCoreBindsThePortToTheMagicMapper()
 }//end class

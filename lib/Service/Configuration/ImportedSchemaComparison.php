@@ -23,6 +23,7 @@ declare(strict_types=1);
 namespace OCA\OpenRegister\Service\Configuration;
 
 use OCA\OpenRegister\Db\Schema;
+use OCA\OpenRegister\Db\Schema\AnnotationVocabulary;
 use OCA\OpenRegister\Kernel\Contracts\SchemaConfigurationCheckInterface;
 
 /**
@@ -133,7 +134,7 @@ final class ImportedSchemaComparison
 	 *
 	 * TWO DELIBERATE NARROWINGS, both to avoid re-importing on every load:
 	 *
-	 *  1. Only keys in `Schema::ANNOTATION_VOCABULARY` are compared. An
+	 *  1. Only keys in `AnnotationVocabulary::keys()` are compared. An
 	 *     unknown key (openbuild really does declare
 	 *     `x-openregister-lifecycle-exception`) is dropped on every save, so
 	 *     comparing it would differ forever.
@@ -190,13 +191,8 @@ final class ImportedSchemaComparison
 			return $declared;
 		}
 
-		foreach (array_keys($declared) as $key) {
-			if (array_key_exists($key, $normalised) === true) {
-				$declared[$key] = $normalised[$key];
-			}
-		}
-
-		return $declared;
+		// The declared keys take their normalised value where the check returned one.
+		return array_replace($declared, array_intersect_key($normalised, $declared));
 	}//end asStored()
 
 	/**
@@ -246,7 +242,7 @@ final class ImportedSchemaComparison
 		}
 
 		return str_starts_with($key, 'x-openregister-') === true
-			&& in_array($key, Schema::ANNOTATION_VOCABULARY, true) === true;
+			&& in_array($key, AnnotationVocabulary::keys(), true) === true;
 	}//end isComparedKey()
 
 	/**

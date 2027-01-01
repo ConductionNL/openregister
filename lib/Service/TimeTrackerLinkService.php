@@ -136,7 +136,7 @@ class TimeTrackerLinkService implements TimeTrackerLinkServiceInterface {
 	 * @param TimeTrackerLinkMapperInterface $timeTrackerLinkMapper Persistence for link rows.
 	 * @param IDBConnection $db DB connection for upstream client/task lookups.
 	 * @param ContainerInterface $container Container for late-bound TimeManager classes.
-	 * @param LinkServiceRuntime $runtime Whether the app is enabled, the current user, and the logger.
+	 * @param LinkServiceRuntimeInterface $runtime Whether the app is enabled, the current user, and the logger.
 	 *
 	 * @SuppressWarnings(PHPMD.LongVariable) $timeTrackerLinkMapper follows the repo naming convention for OR
 	 * link-table mappers; $timeTrackerLinkMapper is the exact constructor-injected variable name used across
@@ -146,7 +146,7 @@ class TimeTrackerLinkService implements TimeTrackerLinkServiceInterface {
 		private readonly TimeTrackerLinkMapperInterface $timeTrackerLinkMapper,
 		private readonly IDBConnection $db,
 		private readonly ContainerInterface $container,
-		private readonly LinkServiceRuntime $runtime,
+		private readonly LinkServiceRuntimeInterface $runtime,
 	) {
 		$this->entryInfo = new TimeTrackerEntryInfo();
 	}//end __construct()

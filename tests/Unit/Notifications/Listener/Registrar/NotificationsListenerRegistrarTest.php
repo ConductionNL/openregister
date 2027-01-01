@@ -20,7 +20,7 @@ declare(strict_types=1);
 
 namespace OCA\OpenRegister\Tests\Unit\Notifications\Listener\Registrar;
 
-use OCA\OpenRegister\Db\SchemaMapper\SchemaDeclarationChecksEvent;
+use OCA\OpenRegister\Kernel\Contracts\Core\SchemaDeclarationChecksInterface;
 use OCA\OpenRegister\Event\DraftDeletedEvent;
 use OCA\OpenRegister\Event\ObjectCreatedEvent;
 use OCA\OpenRegister\Event\ObjectDeletedEvent;
@@ -40,13 +40,13 @@ use OCA\OpenRegister\Notifications\Listener\NotificationDeclarationCheckListener
 use OCA\OpenRegister\Notifications\Listener\Registrar\NotificationsListenerRegistrar;
 use OCA\OpenRegister\Notifications\Listener\SystemEntityNotificationListener;
 use OCA\OpenRegister\Tests\Unit\AppHost\RecordingRegistrationContext;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 
 /**
  * Each slot registers exactly the listeners it names, in the order ListenerRegistrar had them.
- *
- * @covers \OCA\OpenRegister\Notifications\Listener\Registrar\NotificationsListenerRegistrar
  */
+#[CoversClass(\OCA\OpenRegister\Notifications\Listener\Registrar\NotificationsListenerRegistrar::class)]
 final class NotificationsListenerRegistrarTest extends TestCase {
 
 	/**
@@ -70,9 +70,9 @@ final class NotificationsListenerRegistrarTest extends TestCase {
 	 */
 	public function testTheDeclarationCheckListensOnTheNamedEvent(): void {
 		$this->assertSame(
-			[[SchemaDeclarationChecksEvent::class, NotificationDeclarationCheckListener::class]],
+			[[SchemaDeclarationChecksInterface::class, NotificationDeclarationCheckListener::class]],
 			$this->recorded(
-				static fn ($c) => NotificationsListenerRegistrar::declarationCheck(context: $c, checksEvent: SchemaDeclarationChecksEvent::class)
+				static fn ($c) => NotificationsListenerRegistrar::declarationCheck(context: $c, checksEvent: SchemaDeclarationChecksInterface::class)
 			)
 		);
 	}//end testTheDeclarationCheckListensOnTheNamedEvent()

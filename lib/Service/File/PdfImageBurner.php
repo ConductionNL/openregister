@@ -23,7 +23,7 @@ declare(strict_types=1);
 namespace OCA\OpenRegister\Service\File;
 
 use ddn\sapp\PDFDoc;
-use OCA\OpenRegister\Support\Pdf\PdfPageTreeGuard;
+use OCA\OpenRegister\Files\Service\File\Pdf\PdfPageTreeGuard;
 use OCA\OpenRegister\Kernel\Contracts\PdfPageImagesInterface;
 use ddn\sapp\PDFObject;
 use GdImage;
@@ -72,9 +72,8 @@ class PdfImageBurner implements PdfPageImagesInterface {
 	/**
 	 * Burn the regions into the images of the pages they address.
 	 *
-	 * @param string            $bytes    The PDF.
-	 * @param list<ImageRegion> $regions  The decided regions; `page` is the 1-based PDF page.
-	 * @param string            $fileName The file, for the refusal.
+	 * @param string      $bytes   The PDF.
+	 * @param FileRegions $regions The decided regions (`page` is the 1-based PDF page), and the file name for the refusal.
 	 *
 	 * @throws ImageRegionNotBurnableException When the PDF does not load, or a region addresses no single burnable image.
 	 *
@@ -82,10 +81,10 @@ class PdfImageBurner implements PdfPageImagesInterface {
 	 *
 	 * @spec openspec/specs/image-anonymisation/spec.md#requirement-decided-regions-are-burned-into-the-pixels-req-ais-003
 	 */
-	public function burn(string $bytes, array $regions, string $fileName): string {
-		$pdf = $this->load(bytes: $bytes, fileName: $fileName);
+	public function burn(string $bytes, FileRegions $regions): string {
+		$pdf = $this->load(bytes: $bytes, fileName: $regions->fileName);
 		$blanker = new PdfPageBlanker();
-		[$blanked, $burned] = $blanker->split(regionsByPage: $this->regionsByPage(regions: $regions, pdf: $pdf));
+		[$blanked, $burned] = $blanker->split(regionsByPage: $this->regionsByPage(regions: $regions->regions, pdf: $pdf));
 		foreach ($burned as $page => $pageRegions) {
 			$image = $pdf->forRegion(region: $pageRegions[0], read: static fn (PdfImageDecoder $pdf): PDFObject => $pdf->pageImage(page: $page));
 			$pdf->blankMetadata(image: $image);
@@ -272,7 +271,12 @@ class PdfImageBurner implements PdfPageImagesInterface {
 		[$raster, $components] = $pdf->forRegion(region: $regions[0], read: static fn (PdfImageDecoder $pdf): array => $pdf->raster(image: $image));
 
 		$png    = $this->png(image: $raster);
-		$burned = imagecreatefromstring($this->burner->burn(bytes: $png, mimeType: 'image/png', regions: $regions, fileName: $pdf->fileName));
+		$burned = imagecreatefromstring(
+			$this->burner->burn(
+				image: new TypedImage(bytes: $png, mimeType: 'image/png'),
+				regions: new FileRegions(regions: $regions, fileName: $pdf->fileName)
+			)
+		);
 		if (($burned instanceof GdImage) === false) {
 			throw new ImageRegionNotBurnableException(fileName: $pdf->fileName, reason: 'the burned image could not be read back.', region: $regions[0]);
 		}

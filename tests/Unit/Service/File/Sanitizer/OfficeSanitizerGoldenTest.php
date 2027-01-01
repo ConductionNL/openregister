@@ -20,6 +20,8 @@ namespace OCA\OpenRegister\Tests\Unit\Service\File\Sanitizer;
 use OCA\OpenRegister\Exception\SanitizationException;
 use OCA\OpenRegister\Files\Service\File\Sanitizer\DocxSanitizer;
 use OCA\OpenRegister\Files\Service\File\Sanitizer\OdtSanitizer;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use ZipArchive;
 
@@ -27,26 +29,18 @@ use ZipArchive;
  * Pins copy/open/encryption refusals, the copy-to-destination path, the
  * header-part rels reconciliation and the complex-field state machine
  * (nested, unbalanced, non-matching and multi-run instructions).
- *
- * @covers \OCA\OpenRegister\Files\Service\File\Sanitizer\DocxSanitizer
- * @covers \OCA\OpenRegister\Files\Service\File\Sanitizer\OdtSanitizer
- * @uses \OCA\OpenRegister\Files\Service\File\SanitizationReport
- * @uses \OCA\OpenRegister\Files\Service\File\SanitizationRevisionCounts
- * @uses \OCA\OpenRegister\Files\Service\File\SanitizationStructureCounts
- * @uses \OCA\OpenRegister\Files\Service\File\Sanitizer\DocxSanitizationRun
- * @uses \OCA\OpenRegister\Files\Service\File\Sanitizer\OfficePartSurgery
- * @uses \OCA\OpenRegister\Files\Service\File\Sanitizer\RelsPrune
- * @uses \OCA\OpenRegister\Exception\SanitizationException
- * @uses   \OCA\OpenRegister\Files\Service\File\SanitizationReport
- * @uses   \OCA\OpenRegister\Files\Service\File\SanitizationRevisionCounts
- * @uses   \OCA\OpenRegister\Files\Service\File\SanitizationStructureCounts
- * @uses   \OCA\OpenRegister\Files\Service\File\Sanitizer\DocxSanitizationRun
- * @uses   \OCA\OpenRegister\Files\Service\File\Sanitizer\OfficePartSurgery
- * @uses   \OCA\OpenRegister\Files\Service\File\Sanitizer\RelsPrune
- * @uses   \OCA\OpenRegister\Exception\SanitizationException
- * @uses \OCA\OpenRegister\Files\Service\File\Sanitizer\MetadataMask
- * @uses \OCA\OpenRegister\AppInfo\ClassAliasMap
  */
+#[CoversClass(\OCA\OpenRegister\Files\Service\File\Sanitizer\DocxSanitizer::class)]
+#[CoversClass(\OCA\OpenRegister\Files\Service\File\Sanitizer\OdtSanitizer::class)]
+#[UsesClass(\OCA\OpenRegister\Files\Service\File\SanitizationReport::class)]
+#[UsesClass(\OCA\OpenRegister\Files\Service\File\SanitizationRevisionCounts::class)]
+#[UsesClass(\OCA\OpenRegister\Files\Service\File\SanitizationStructureCounts::class)]
+#[UsesClass(\OCA\OpenRegister\Files\Service\File\Sanitizer\DocxSanitizationRun::class)]
+#[UsesClass(\OCA\OpenRegister\Files\Service\File\Sanitizer\OfficePartSurgery::class)]
+#[UsesClass(\OCA\OpenRegister\Files\Service\File\Sanitizer\RelsPrune::class)]
+#[UsesClass(\OCA\OpenRegister\Exception\SanitizationException::class)]
+#[UsesClass(\OCA\OpenRegister\Files\Service\File\Sanitizer\MetadataMask::class)]
+#[UsesClass(\OCA\OpenRegister\AppInfo\ClassAliasMap::class)]
 final class OfficeSanitizerGoldenTest extends TestCase {
 
 	private const W = 'http://schemas.openxmlformats.org/wordprocessingml/2006/main';

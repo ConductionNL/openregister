@@ -14,6 +14,7 @@ declare(strict_types=1);
 namespace OCA\OpenRegister\Tests\Unit\Db;
 
 use OCA\OpenRegister\Db\ObjectIndexMapper;
+use OCA\OpenRegister\Db\ObjectIndexProbe;
 use OCP\DB\IResult;
 use OCP\DB\QueryBuilder\IExpressionBuilder;
 use OCP\DB\QueryBuilder\IQueryBuilder;
@@ -149,7 +150,7 @@ class ObjectIndexMapperTest extends TestCase {
 	 * @return ObjectIndexMapper
 	 */
 	private function mapper(?LoggerInterface $logger = null): ObjectIndexMapper {
-		return new ObjectIndexMapper(db: $this->db, appConfig: $this->appConfig, logger: $logger ?? $this->createMock(LoggerInterface::class));
+		return new ObjectIndexMapper(db: $this->db, services: new \OCA\OpenRegister\Db\ObjectIndexMapperServices($this->appConfig, $logger ?? $this->createMock(LoggerInterface::class)));
 	}//end mapper()
 
 	/**
@@ -247,7 +248,7 @@ class ObjectIndexMapperTest extends TestCase {
 			['register_id' => 3, 'schema_id' => 4],
 		]];
 
-		$tables = $this->mapper()->locate(identifier: 'u', includeDeleted: false, registerIdScope: null, uuidOnly: true);
+		$tables = $this->mapper()->locate(probe: new ObjectIndexProbe(identifier: 'u', includeDeleted: false, registerIdScope: null), uuidOnly: true);
 
 		$this->assertSame(['openregister_table_1_2', 'openregister_table_3_4'], $tables);
 		$compared = array_map(
@@ -261,7 +262,7 @@ class ObjectIndexMapperTest extends TestCase {
 	public function testTheUriIsProbedOnlyWhenUuidAndSlugFoundNothing(): void {
 		$this->queryRows = [[], [['register_id' => 5, 'schema_id' => 6]]];
 
-		$tables = $this->mapper()->locate(identifier: 'https://x/1', includeDeleted: true, registerIdScope: 5);
+		$tables = $this->mapper()->locate(probe: new ObjectIndexProbe(identifier: 'https://x/1', includeDeleted: true, registerIdScope: 5));
 
 		$this->assertSame(['openregister_table_5_6'], $tables);
 		$this->assertCount(2, $this->queries);
