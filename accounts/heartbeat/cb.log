@@ -2494,3 +2494,5 @@ pat-check cb as=clydebarcode-conduction expected=clydebarcode-conduction pat=pre
 - 2027-01-01T10:01:49Z cb-8 note after run-end: approved portaliq#6131; fixed gate 16 on my filinq#3501 (d071db1, kept juanclaude's cf87be5); run used 36m
 - 2027-01-01T10:12:34Z cb-6 budget-stop n/a/98
 - 2027-01-01T10:12:34Z cb-6 run-end 1m reason:other: budget-stop week 98% stories:none
+- 2027-01-01T10:21:00Z cb-7 budget-stop n/a/98
+- 2027-01-01T10:21:00Z cb-7 run-end 1m reason:other: budget-stop week 98% (USAGE.md 10:07Z) stories:
