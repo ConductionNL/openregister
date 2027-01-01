@@ -610,12 +610,8 @@ class FilePropertyHandler {
 	 * @spec openspec/specs/file-actions/spec.md#requirement-every-upload-is-scanned-by-files_antivirus-and-without-it-nothing-is-accepted-req-ums-001
 	 */
 	private function addFile(FileStoreRequest $request, array $fileData): int {
-		// REQ-RDS-004: nothing is written into a register whose documents are moving.
-		$this->moveGuard?->assertNotMoving(registerId: $request->objectEntity->getRegister());
-
 		// REQ-UMS-001: the bytes the pipeline will write are scanned before anything is written.
-		$fileName = $this->generateFileName(request: $request, extension: $fileData['extension']);
-		$check = ($this->malwareCheck ?? throw new UploadScanUnavailable());
+		[$fileName, $check] = $this->prepareWrite(request: $request, fileData: $fileData);
 		$verdict = $check->scanPosted(fileName: $fileName, content: $fileData['content']);
 
 		$file = $this->parts->fileService->addFile(
@@ -631,6 +627,29 @@ class FilePropertyHandler {
 
 		return $file->getId();
 	}//end addFile()
+
+	/**
+	 * What a file needs before it is written: its register's documents are not
+	 * moving, the name it will get, and the malware check that scans it.
+	 *
+	 * @param FileStoreRequest                                        $request  The object, property and file config.
+	 * @param array{content: string, mimeType: string, extension: string, size: int} $fileData The file data.
+	 *
+	 * @throws UploadScanUnavailable When no malware check is available.
+	 *
+	 * @return array{0: string, 1: UploadMalwareCheckInterface} The file name and the check.
+	 *
+	 * @spec openspec/specs/file-actions/spec.md#requirement-every-upload-is-scanned-by-files_antivirus-and-without-it-nothing-is-accepted-req-ums-001
+	 */
+	private function prepareWrite(FileStoreRequest $request, array $fileData): array {
+		// REQ-RDS-004: nothing is written into a register whose documents are moving.
+		$this->moveGuard?->assertNotMoving(registerId: $request->objectEntity->getRegister());
+
+		// REQ-UMS-001: without a malware check nothing is written.
+		$fileName = $this->generateFileName(request: $request, extension: $fileData['extension']);
+
+		return [$fileName, ($this->malwareCheck ?? throw new UploadScanUnavailable())];
+	}//end prepareWrite()
 
 	/**
 	 * The file data of a string input: fetched for an http(s) URL, else parsed as base64 or a data URI.
