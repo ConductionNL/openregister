@@ -2411,3 +2411,5 @@ pat-check jc as=juanclaude-conduction expected=juanclaude-conduction pat=present
 2027-01-01T01:15:04Z jc-8 start pat-check jc as=juanclaude-conduction expected=juanclaude-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL config skill:yes reviewskill:yes
 2027-01-01T01:39:56Z jc-3 start pat-check jc as=juanclaude-conduction expected=juanclaude-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL config skill:yes reviewskill:yes
 2027-01-01T01:46:14Z jc-4 start pat-check jc as=juanclaude-conduction expected=juanclaude-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL config skill:yes reviewskill:yes
+2027-01-01T01:58:00Z jc-4 end ConductionNL/openregister#23445 fixed the unmappable-triples test (PR #23448); closed #23052 as already on main; slice organisation-quota of #22277 (PR #23452)
+- 2027-01-01T01:58:00Z jc-4 run-end 16m reason:other: auto mode refused the review post (design-system#1614, released); build work done, no time to continue stories:ConductionNL/openregister#23445,ConductionNL/openregister#22277
