@@ -80,11 +80,18 @@ class Run(unittest.TestCase):
             11: [{"repository_url": "https://api.github.com/repos/ConductionNL/openregister", "number": 6, "state": "open", "state_reason": None}],
             12: [],
         }
+        self.comments = {10: [], 11: [], 12: []}
 
     def fake_gh(self, *args, data=None):
         self.calls.append((args, data))
         if args[:3] == ("-X", "GET", "search/issues"):
             return {"items": [story(n, l) for n, l in self.labels.items() if "status:blocked" in l]}
+        if "/comments?" in args[0]:
+            n = int(args[0].split("/issues/")[1].split("/")[0])
+            return [{"body": b} for b in self.comments[n]]
+        if args[:2] == ("-X", "POST") and args[2].endswith("/comments"):
+            n = int(args[2].split("/issues/")[1].split("/")[0])
+            self.comments[n].append(data["body"])
         if "dependencies/blocked_by" in args[0]:
             n = int(args[0].split("/issues/")[1].split("/")[0])
             return self.blockers[n]
@@ -93,7 +100,7 @@ class Run(unittest.TestCase):
             self.labels[n] = [l for l in self.labels[n] if l != "status:blocked"]
         if args[:2] == ("-X", "POST") and args[2].endswith("/labels"):
             n = int(args[2].split("/issues/")[1].split("/")[0])
-            self.labels[n] += data["labels"]
+            self.labels[n] += [l for l in data["labels"] if l not in self.labels[n]]  # labels are a set
         return {}
 
     def writes(self):
@@ -116,8 +123,68 @@ class Run(unittest.TestCase):
     def test_ready_is_added_before_blocked_is_removed(self):
         with mock.patch.object(su, "gh", side_effect=self.fake_gh), mock.patch("builtins.print"):
             su.main([])
-        verbs = [c[0][1] for c in self.writes()]
-        self.assertEqual(["POST", "DELETE", "POST"], verbs, "add ready, drop blocked, then comment")
+        writes = [(c[0][1], c[0][2].rsplit("/", 1)[-1]) for c in self.writes()]
+        self.assertEqual([("POST", "labels"), ("POST", "comments"), ("DELETE", "status:blocked")], writes, "add ready, comment, then drop blocked")
+
+    def test_a_failed_search_page_still_ends_with_a_counts_line(self):
+        def search(*args, data=None):
+            if args[:3] == ("-X", "GET", "search/issues"):
+                page = int([a for a in args if str(a).startswith("page=")][0].split("=")[1])
+                if page == 2:
+                    raise RuntimeError("HTTP 502")
+                return {"items": [story(1000 + i, ["story", "status:blocked"]) for i in range(100)]}
+            return []
+
+        with mock.patch.object(su, "gh", side_effect=search), mock.patch.object(su.time, "sleep"), mock.patch("builtins.print") as out:
+            code = su.main(["--dry-run"])
+        lines = [c[0][0] for c in out.call_args_list]
+        self.assertEqual(1, code, "a failed search page is a failed step")
+        self.assertIn("without a link 100", lines[-1], "the stories of the first page are still handled")
+        self.assertTrue(lines[-1].endswith(", search failed"))
+        self.assertTrue(any(l.startswith("search\tfailed\tpage 2") for l in lines))
+
+    def test_a_round_that_reads_every_page_exits_zero(self):
+        with mock.patch.object(su, "gh", side_effect=self.fake_gh), mock.patch("builtins.print") as out:
+            self.assertEqual(0, su.main([]))
+        self.assertNotIn("search failed", out.call_args_list[-1][0][0])
+
+    def test_a_comment_that_failed_after_the_label_write_is_retried_once(self):
+        failing = {"n": 0}
+
+        def comment_fails_once(*args, data=None):
+            if args[:2] == ("-X", "POST") and args[2].endswith("/comments") and failing["n"] == 0:
+                failing["n"] += 1
+                raise RuntimeError("HTTP 502")
+            return self.fake_gh(*args, data=data)
+
+        with mock.patch.object(su, "gh", side_effect=comment_fails_once), mock.patch("builtins.print"):
+            su.main([])
+            self.assertEqual(["story", "status:blocked", "status:ready"], self.labels[10], "ready written, blocked kept for the next run")
+            self.assertEqual([], self.comments[10])
+            su.main([])
+            su.main([])
+        self.assertEqual(["story", "status:ready"], self.labels[10])
+        self.assertEqual(1, len(self.comments[10]), "the next run writes the one comment")
+        self.assertTrue(self.comments[10][0].startswith("Every story this one waited on is closed"))
+
+    def test_a_story_that_has_its_comment_gets_no_second_one(self):
+        # the comment went through but dropping the blocked label did not
+        self.labels[10].append("status:ready")
+        self.comments[10].append(su.comment("release", ["ConductionNL/hydra#5"]))
+        with mock.patch.object(su, "gh", side_effect=self.fake_gh), mock.patch("builtins.print"):
+            su.main([])
+        self.assertEqual(1, len(self.comments[10]))
+        self.assertNotIn("status:blocked", self.labels[10])
+
+    def test_a_not_planned_blocker_comments_before_the_label(self):
+        self.blockers[10][0]["state_reason"] = "not_planned"
+        with mock.patch.object(su, "gh", side_effect=self.fake_gh), mock.patch("builtins.print"):
+            su.main([])
+            su.main([])
+        writes = [c[0][2].rsplit("/", 1)[-1] for c in self.writes()]
+        self.assertEqual(["comments", "labels"], writes, "the comment first, and the held story is not touched again")
+        self.assertIn("status:needs-ruben", self.labels[10])
+        self.assertEqual(1, len(self.comments[10]))
 
     def test_a_failed_write_is_counted_and_the_run_goes_on(self):
         self.blockers[11] = self.blockers[10]
