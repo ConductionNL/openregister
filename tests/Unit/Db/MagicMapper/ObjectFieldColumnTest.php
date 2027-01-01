@@ -24,6 +24,7 @@ namespace OCA\OpenRegister\Tests\Unit\Db\MagicMapper;
 
 use OCA\OpenRegister\Db\MagicMapper\ObjectFieldColumn;
 use OCA\OpenRegister\Db\MagicMapper\ObjectFieldFilter;
+use OCA\OpenRegister\Db\MagicMapper\RawObjectFieldFilter;
 use OCP\DB\QueryBuilder\IQueryBuilder;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
@@ -61,4 +62,24 @@ final class ObjectFieldColumnTest extends TestCase {
 		$this->assertTrue($filter->translatable);
 		$this->assertFalse($filter->isPostgres);
 	}//end testTheFilterReadsItsColumn()
+
+	/**
+	 * The raw field filter reads its quoted column, type and translatable flag from the column too.
+	 *
+	 * @return void
+	 */
+	public function testTheRawFilterReadsItsColumn(): void {
+		$connection = new \stdClass();
+		$filter     = new RawObjectFieldFilter(
+			column: new ObjectFieldColumn(name: '"tags"', propertyType: 'array'),
+			connection: $connection,
+			isPostgres: true
+		);
+
+		$this->assertSame('"tags"', $filter->quotedCol);
+		$this->assertSame('array', $filter->propertyType);
+		$this->assertFalse($filter->translatable);
+		$this->assertSame($connection, $filter->connection);
+		$this->assertTrue($filter->isPostgres);
+	}//end testTheRawFilterReadsItsColumn()
 }//end class
