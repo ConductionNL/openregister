@@ -216,10 +216,6 @@ final class InjectableSecretRead {
 	 * @throws CredentialAccessDeniedException Always.
 	 */
 	private function deny(string $reason, string $credentialId): never {
-		$this->outbound->logger->warning(
-			CredentialAccessDeniedException::LOG_PREFIX . $reason,
-			['credential' => $credentialId]
-		);
-		throw new CredentialAccessDeniedException(message: 'Request not permitted');
+		throw CredentialAccessDeniedException::afterLogging(logger: $this->outbound->logger, reason: $reason, credentialId: $credentialId);
 	}//end deny()
 }//end class

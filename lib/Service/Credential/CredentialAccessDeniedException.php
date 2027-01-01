@@ -27,10 +27,13 @@ declare(strict_types=1);
 
 namespace OCA\OpenRegister\Service\Credential;
 
+use Psr\Log\LoggerInterface;
 use RuntimeException;
 
 /**
  * Signals a fail-closed broker guard rejection (maps to a static 403).
+ *
+ * @spec openspec/specs/credential-broker/spec.md
  */
 class CredentialAccessDeniedException extends RuntimeException {
 
@@ -40,4 +43,20 @@ class CredentialAccessDeniedException extends RuntimeException {
 	 * @var string
 	 */
 	public const LOG_PREFIX = '[CredentialBrokerService] request denied: ';
+
+	/**
+	 * Log the real, secret-free reason server-side and return the refusal with the broker's static message.
+	 *
+	 * @param LoggerInterface $logger       Where the reason is logged.
+	 * @param string          $reason       The real, secret-free reason (server-side only).
+	 * @param string          $credentialId The credential UUID (for correlation), or empty.
+	 *
+	 * @return self The refusal to throw; its message never carries the reason.
+	 *
+	 * @spec openspec/specs/credential-broker/spec.md
+	 */
+	public static function afterLogging(LoggerInterface $logger, string $reason, string $credentialId): self {
+		$logger->warning(self::LOG_PREFIX . $reason, ['credential' => $credentialId]);
+		return new self(message: 'Request not permitted');
+	}//end afterLogging()
 }//end class
