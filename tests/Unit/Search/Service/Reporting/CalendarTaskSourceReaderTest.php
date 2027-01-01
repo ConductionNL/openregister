@@ -21,12 +21,12 @@ declare(strict_types=1);
 namespace OCA\OpenRegister\Tests\Unit\Search\Service\Reporting;
 
 use OCA\OpenRegister\Db\Register;
-use OCA\OpenRegister\Db\RegisterMapper;
 use OCA\OpenRegister\Db\Schema;
-use OCA\OpenRegister\Db\SchemaMapper;
+use OCA\OpenRegister\Exception\RegisterNotFoundException;
+use OCA\OpenRegister\Kernel\Contracts\Core\SchemaLookupInterface;
 use OCA\OpenRegister\Kernel\Contracts\Core\UserTaskListInterface;
+use OCA\OpenRegister\Kernel\Contracts\TaskSourceScope;
 use OCA\OpenRegister\Search\Service\Reporting\CalendarTaskSourceReader;
-use OCP\AppFramework\Db\DoesNotExistException;
 use PHPUnit\Framework\TestCase;
 
 /**
@@ -55,7 +55,7 @@ final class CalendarTaskSourceReaderTest extends TestCase {
 	}
 
 	/**
-	 * A reader whose mappers know the slugs `dossiq` (3) and `consultation` (7) only.
+	 * A reader whose schema lookup knows `dossiq`/`3` (register 3) with `consultation`/`7` (schema 7) only.
 	 *
 	 * @param UserTaskListInterface|null $list The task list, or none.
 	 *
@@ -66,12 +66,14 @@ final class CalendarTaskSourceReaderTest extends TestCase {
 		$register->setId(3);
 		$schema = new Schema();
 		$schema->setId(7);
-		$registers = $this->createStub(RegisterMapper::class);
-		$registers->method('find')->willReturnCallback(static fn ($id) => $id === 'dossiq' ? $register : throw new DoesNotExistException('no register'));
-		$schemas = $this->createStub(SchemaMapper::class);
-		$schemas->method('find')->willReturnCallback(static fn ($id) => $id === 'consultation' ? $schema : throw new DoesNotExistException('no schema'));
+		$lookup = $this->createStub(SchemaLookupInterface::class);
+		$lookup->method('resolvePair')->willReturnCallback(
+			static fn ($registerRef, $schemaRef) => in_array($registerRef, ['dossiq', '3'], true) && in_array($schemaRef, ['consultation', '7'], true)
+				? ['register' => $register, 'schema' => $schema]
+				: throw new RegisterNotFoundException('no register')
+		);
 
-		return new CalendarTaskSourceReader(registers: $registers, schemas: $schemas, taskList: $list);
+		return new CalendarTaskSourceReader(schemas: $lookup, taskList: $list);
 	}
 
 	/**
@@ -80,7 +82,7 @@ final class CalendarTaskSourceReaderTest extends TestCase {
 	 * @return void
 	 */
 	public function testTasksLinkedToTheSchemaAreRows(): void {
-		$rows = $this->reader(list: $this->taskList())->rows(register: 'dossiq', schema: 'consultation', limit: 10);
+		$rows = $this->reader(list: $this->taskList())->rows(scope: new TaskSourceScope(register: 'dossiq', schema: 'consultation'), limit: 10);
 
 		$this->assertSame(
 			[
@@ -92,12 +94,12 @@ final class CalendarTaskSourceReaderTest extends TestCase {
 	}
 
 	/**
-	 * Numeric ids match without a lookup, and the limit caps the rows.
+	 * Ids resolve like slugs, and the limit caps the rows.
 	 *
 	 * @return void
 	 */
 	public function testIdsMatchAndTheLimitCaps(): void {
-		$rows = $this->reader(list: $this->taskList())->rows(register: '3', schema: '7', limit: 1);
+		$rows = $this->reader(list: $this->taskList())->rows(scope: new TaskSourceScope(register: '3', schema: '7'), limit: 1);
 
 		$this->assertSame(['c1'], array_column($rows, 'object'));
 	}
@@ -108,7 +110,7 @@ final class CalendarTaskSourceReaderTest extends TestCase {
 	 * @return void
 	 */
 	public function testAnUnknownRegisterGivesNoRows(): void {
-		$this->assertSame([], $this->reader(list: $this->taskList())->rows(register: 'nope', schema: 'consultation', limit: 10));
+		$this->assertSame([], $this->reader(list: $this->taskList())->rows(scope: new TaskSourceScope(register: 'nope', schema: 'consultation'), limit: 10));
 	}
 
 	/**
@@ -120,7 +122,7 @@ final class CalendarTaskSourceReaderTest extends TestCase {
 		$reader = $this->reader(list: null);
 
 		$this->assertFalse($reader->isAvailable());
-		$this->assertSame([], $reader->rows(register: '3', schema: '7', limit: 10));
+		$this->assertSame([], $reader->rows(scope: new TaskSourceScope(register: '3', schema: '7'), limit: 10));
 		$this->assertTrue($this->reader(list: $this->taskList())->isAvailable());
 	}
 }

@@ -43,15 +43,14 @@ interface TaskSourceReaderInterface {
 	public function isAvailable(): bool;
 
 	/**
-	 * The caller's readable tasks linked to objects of the register and schema.
+	 * The caller's readable tasks linked to objects of the scope's register and schema.
 	 *
-	 * @param string $register The register id or slug.
-	 * @param string $schema   The schema id or slug.
-	 * @param int    $limit    The most rows to return.
+	 * @param TaskSourceScope $scope The register and schema.
+	 * @param int             $limit The most rows to return.
 	 *
 	 * @return list<array{object: string, status: string, summary: string, due: string, completed: string, created: string}>
 	 *
 	 * @spec openspec/changes/report-task-source/specs/rapportage-bi-export/spec.md#requirement-a-report-template-can-read-the-nextcloud-task-store-as-a-data-source
 	 */
-	public function rows(string $register, string $schema, int $limit): array;
+	public function rows(TaskSourceScope $scope, int $limit): array;
 }//end interface

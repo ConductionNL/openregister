@@ -26,6 +26,7 @@ namespace OCA\OpenRegister\Search\Service\Reporting;
 
 use InvalidArgumentException;
 use OCA\OpenRegister\Kernel\Contracts\TaskSourceReaderInterface;
+use OCA\OpenRegister\Kernel\Contracts\TaskSourceScope;
 
 /**
  * Counts the caller's readable tasks of a `tasks` data source: a total, or grouped by a task field.
@@ -135,7 +136,8 @@ final class ReportTaskCounts {
 	 * @throws InvalidArgumentException When there are more rows than the cap.
 	 */
 	private function rows(ReportSectionRun $run): array {
-		$rows = $this->tasks->rows(register: $run->source->register, schema: $run->source->schema, limit: (self::MAX_ENTRIES + 1));
+		$scope = new TaskSourceScope(register: $run->source->register, schema: $run->source->schema);
+		$rows  = $this->tasks->rows(scope: $scope, limit: (self::MAX_ENTRIES + 1));
 		if (count($rows) > self::MAX_ENTRIES) {
 			throw new InvalidArgumentException(sprintf('A tasks section reads at most %d tasks; narrow the source.', self::MAX_ENTRIES));
 		}
@@ -163,16 +165,22 @@ final class ReportTaskCounts {
 			throw new InvalidArgumentException(sprintf('A tasks source windows on one of: %s', implode(', ', self::DATE_FIELDS)));
 		}
 
-		$from = $run->period->from;
-		$to   = $run->period->to;
-
-		return array_values(
-			array_filter(
-				$rows,
-				static fn (array $row): bool => ($row[$field] ?? '') !== '' && substr($row[$field], 0, 10) >= $from && substr($row[$field], 0, 10) <= $to
-			)
-		);
+		return array_values(array_filter($rows, static fn (array $row): bool => self::within(date: ($row[$field] ?? ''), period: $run->period)));
 	}//end inPeriod()
+
+	/**
+	 * Whether a task date falls in the period, compared as calendar dates.
+	 *
+	 * @param string       $date   The task date, empty when the task has none.
+	 * @param ReportPeriod $period The period.
+	 *
+	 * @return bool
+	 */
+	private static function within(string $date, ReportPeriod $period): bool {
+		$day = substr($date, 0, 10);
+
+		return $date !== '' && $day >= $period->from && $day <= $period->to;
+	}//end within()
 
 	/**
 	 * The field a grouped section groups by.
