@@ -36,6 +36,7 @@ use PHPUnit\Framework\TestCase;
  * SurvivorshipTrustLookup::tierOf asks the resolver for a tuple at the lookup's own instant and rows.
  */
 #[CoversClass(\OCA\OpenRegister\Service\Survivorship\SurvivorshipTrustLookup::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Survivorship\TrustTuple::class)]
 #[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\AppInfo\ClassAliasMap::class)]
 #[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Service\Survivorship\TierResolutionRun::class)]
 #[UsesClass(\OCA\OpenRegister\Service\Survivorship\TrustTuple::class)]
