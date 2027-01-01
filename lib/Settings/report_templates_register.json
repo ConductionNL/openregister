@@ -237,12 +237,13 @@
                 "type": {
                   "type": "string",
                   "title": "Type",
-                  "description": "total, grouped, series, metric, classify (labels each object by the first rule it meets), rows (lists the objects as a table), audit-chain (verifies the audit-trail hash chain of the section's objects) or entries (an audit trail section that lists its entries).",
+                  "description": "total, grouped, series, metric, histogram (counts the objects into buckets of a number or of the days between two dates), classify (labels each object by the first rule it meets), rows (lists the objects as a table), audit-chain (verifies the audit-trail hash chain of the section's objects) or entries (an audit trail section that lists its entries).",
                   "enum": [
                     "total",
                     "grouped",
                     "series",
                     "metric",
+                    "histogram",
                     "classify",
                     "rows",
                     "audit-chain",

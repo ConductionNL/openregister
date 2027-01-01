@@ -64,16 +64,25 @@ final class UntypedProperty {
 	/**
 	 * The column value of an untyped property: its JSON text, or null.
 	 *
-	 * @param mixed $value The property value.
+	 * An empty string is NULL, except in a NOT NULL column (a required property), which keeps it as `""`
+	 * instead of failing the save with a database error.
+	 *
+	 * @param mixed $value   The property value.
+	 * @param bool  $notNull Whether the column refuses NULL.
 	 *
 	 * @return string|null
 	 *
+	 * @SuppressWarnings(PHPMD.BooleanArgumentFlag) The column's nullability is the one fact the empty string depends on.
+	 *
 	 * @spec openspec/specs/magic-table-columns/spec.md#requirement-an-untyped-property-keeps-the-json-type-of-its-values-req-mtc-006
 	 */
-	public static function stored(mixed $value): ?string {
-		// An empty string is NULL, as for every other column and on both the single and the bulk save path.
-		if ($value === null || $value === '') {
+	public static function stored(mixed $value, bool $notNull=false): ?string {
+		if ($value === null) {
 			return null;
+		}
+
+		if ($value === '') {
+			return self::emptyStored(notNull: $notNull);
 		}
 
 		$json = json_encode($value, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES);
@@ -185,4 +194,23 @@ final class UntypedProperty {
 
 		return 'CAST('.$ref.' AS CHAR)';
 	}//end textCast()
+
+	/**
+	 * The column value of an empty string: NULL, or the JSON string `""` where the column refuses NULL.
+	 *
+	 * @param bool $notNull Whether the column refuses NULL.
+	 *
+	 * @return string|null
+	 *
+	 * @SuppressWarnings(PHPMD.BooleanArgumentFlag) The column's nullability is the one fact the empty string depends on.
+	 *
+	 * @spec openspec/specs/magic-table-columns/spec.md#requirement-an-untyped-property-keeps-the-json-type-of-its-values-req-mtc-006
+	 */
+	private static function emptyStored(bool $notNull): ?string {
+		if ($notNull === true) {
+			return '""';
+		}
+
+		return null;
+	}//end emptyStored()
 }//end class
