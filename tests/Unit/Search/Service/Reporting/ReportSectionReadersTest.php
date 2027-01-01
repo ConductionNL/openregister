@@ -30,6 +30,7 @@ use Psr\Log\LoggerInterface;
 use PHPUnit\Framework\TestCase;
 
 #[CoversClass(\OCA\OpenRegister\Search\Service\Reporting\ReportSectionReaders::class)]
+#[UsesClass(\OCA\OpenRegister\Search\Service\Reporting\InstancePairAnswer::class)]
 #[UsesClass(\OCA\OpenRegister\Search\Service\Reporting\ReportInstanceObjects::class)]
 #[UsesClass(\OCA\OpenRegister\Search\Service\Reporting\ReportRelatedReaders::class)]
 final class ReportSectionReadersTest extends TestCase {

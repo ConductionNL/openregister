@@ -54,6 +54,7 @@ use RuntimeException;
 #[UsesClass(\OCA\OpenRegister\Exception\MigrationPackRequestException::class)]
 #[UsesClass(\OCA\OpenRegister\Exception\MigrationPackRefusedException::class)]
 #[CoversClass(\OCA\OpenRegister\Service\MigrationPack\MigrationPackOperations::class)]
+#[UsesClass(\OCA\OpenRegister\Db\MigrationPack::class)]
 final class MigrationPackOperationsTest extends TestCase {
 
 	/**
