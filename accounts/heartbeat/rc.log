@@ -2546,6 +2546,8 @@ pat-check rc as=Rubenclaude-conduction expected=Rubenclaude-conduction pat=prese
 - 2027-01-01T15:19:09Z rc-5 end ConductionNL/openregister#18226,#19602,#19629,#19614,#20187,#21377,#18743 ConductionNL/portaliq#5764 ConductionNL/learniq#3533 reviewed: CHANGES (superseded by stream or bump incompatible)
 - 2027-01-01T15:19:09Z rc-5 run-end 25m reason:other: review queue and conflict rows worked through, remaining rows already reviewed at their head or claimed by others; no story started stories:none
 2027-01-01T15:04:34Z rc-6 start pat-check rc as=Rubenclaude-conduction verdict=NO-GRAPHQL write=WRITE config skill:yes reviewskill:yes
+2027-01-01T15:31:37Z rc-6 end ConductionNL/pipelinq#6331 slices tests/Unit/Flow (#6963) and tests/Unit/Command (#6964, partly)
+- 2027-01-01T15:31:37Z rc-6 run-end 28m reason:ladder worked: 10 reviews (8 approve, 2 fixed and handed back), 2 slice PRs; stopped at a time budget stories:ConductionNL/pipelinq#6331
 2027-01-01T15:11:51Z rc-7 start pat-check rc as=Rubenclaude-conduction verdict=NO-GRAPHQL write=WRITE config skill:yes reviewskill:yes
 2027-01-01T15:21:25Z rc-7 end ConductionNL/openregister#23602 reviewed: changes requested on 9e956d65 (gate 122 maintainability finding on transitions remains); humaniq#2187 left to a sibling rc worker who had just fixed it
 - 2027-01-01T15:21:25Z rc-7 run-end 40m reason:other: about 6 minutes left; the remaining queue rows are unanswered change requests on cx-1 refactoring PRs (openregister#18626, #18941) that need longer than that, left for a fresh run stories:ConductionNL/openregister#23602
