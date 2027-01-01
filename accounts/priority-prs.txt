@@ -3,15 +3,11 @@
 ConductionNL/openregister#23549  # snapshot promotion (Ruben 30 Dec): review by its parts with promo-check
 ConductionNL/openregister#23185  # snapshot promotion (Ruben 30 Dec): review by its parts with promo-check
 ConductionNL/filinq#3480  # snapshot promotion (Ruben 30 Dec): review by its parts with promo-check
-ConductionNL/thematiq#4644  # snapshot promotion (Ruben 30 Dec): review by its parts with promo-check
-ConductionNL/pipelinq#6837  # snapshot promotion (Ruben 30 Dec): review by its parts with promo-check
+ConductionNL/pipelinq#6840  # snapshot promotion (Ruben 30 Dec): review by its parts with promo-check
 ConductionNL/pipelinq#6819  # snapshot promotion (Ruben 30 Dec): review by its parts with promo-check
-ConductionNL/learniq#4616  # snapshot promotion (Ruben 30 Dec): review by its parts with promo-check
-ConductionNL/learniq#4615  # snapshot promotion (Ruben 30 Dec): review by its parts with promo-check
 ConductionNL/portaliq#6132  # snapshot promotion (Ruben 30 Dec): review by its parts with promo-check
 ConductionNL/decidiq#3725  # snapshot promotion (Ruben 30 Dec): review by its parts with promo-check
-ConductionNL/keepiq#3262  # snapshot promotion (Ruben 30 Dec): review by its parts with promo-check
-ConductionNL/humaniq#2255  # snapshot promotion (Ruben 30 Dec): review by its parts with promo-check
+ConductionNL/keepiq#3271  # snapshot promotion (Ruben 30 Dec): review by its parts with promo-check
 ConductionNL/pipelinq#6540  # dependabot (Ruben 30 Dec: Dependabot PRs ride along)
 ConductionNL/planninq#1948  # dependabot (Ruben 30 Dec: Dependabot PRs ride along)
 ConductionNL/versioniq#1325  # dependabot (Ruben 30 Dec: Dependabot PRs ride along)

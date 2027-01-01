@@ -1032,3 +1032,6 @@ pat-check ag as=algorithm-conduction expected=algorithm-conduction pat=present s
 - 2027-01-01T04:41:11Z ag-1 run-end 27m reason:other: context and tool budget; next slices and reviews left for the next run stories:ConductionNL/dossiq#11013,ConductionNL/keepiq#2452,ConductionNL/openregister#21505
 2027-01-01T04:49:04Z ag-1 end ConductionNL/nextcloud-vue#3816 conflict resolved (head 4382e574), review continues next run; shillinq#5443 slice PR; pipelinq#6590 findings
 - 2027-01-01T04:49:04Z ag-1 run-end 36m reason:context-full stories:ConductionNL/dossiq#11013,ConductionNL/shillinq#5113,ConductionNL/keepiq#2452,ConductionNL/openregister#21505,ConductionNL/pipelinq#6590
+2027-01-01T10:23:15Z ag-1 start pat-check ag as=algorithm-conduction expected=algorithm-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL config skill:yes reviewskill:no
+2027-01-01T10:36:28Z ag-1 end ConductionNL/openregister#23185 promotion approved (4 non-PR commits read); humaniq#2192 approved; hermiq#2633 read in full but post refused by auto mode (unclaimed); dossiq coverage survey: no service-level scenario fit
+- 2027-01-01T10:36:28Z ag-1 run-end 27m reason:other: auto mode refused a review post and no buildable coverage slice was found in the time left stories:ConductionNL/openregister#23185,ConductionNL/humaniq#2192
