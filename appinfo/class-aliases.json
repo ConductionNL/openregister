@@ -1886,6 +1886,11 @@
 			"eager": false,
 			"service": true
 		},
+		"OCA\\OpenRegister\\Service\\ObjectRelationCleanupServiceInterface": {
+			"class": "OCA\\OpenRegister\\Kernel\\Contracts\\Core\\ObjectRelationCleanupServiceInterface",
+			"eager": false,
+			"service": true
+		},
 		"OCA\\OpenRegister\\Service\\LanguageServiceInterface": {
 			"class": "OCA\\OpenRegister\\Kernel\\Contracts\\Core\\LanguageServiceInterface",
 			"eager": false,
