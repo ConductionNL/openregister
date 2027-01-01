@@ -64,10 +64,11 @@ final class ScanCompilerTest extends TestCase {
 	 *
 	 * @param array{mode: string, uuids: array<int, string>} $scope The organisation scope.
 	 * @param string|null                                    $rule  The row rule.
+	 * @param string|null                                    $branch The cross-organisation branch the list ORs into the boundary.
 	 *
 	 * @return \OCA\OpenRegister\Db\MagicMapper\CompiledScan|null
 	 */
-	private function compile(array $scope, ?string $rule = null): ?\OCA\OpenRegister\Db\MagicMapper\CompiledScan {
+	private function compile(array $scope, ?string $rule = null, ?string $branch = null): ?\OCA\OpenRegister\Db\MagicMapper\CompiledScan {
 		$healer = $this->createMock(MagicMetadataColumnHealer::class);
 		$healer->method('missingFor')->willReturn([]);
 		$compiler = new ScanCompiler(
@@ -77,6 +78,10 @@ final class ScanCompilerTest extends TestCase {
 		$subject  = new ScanSubject(schema: ReadableScanColumns::schema('id'), table: new ScanTable(name: 'zaak_table', platform: 'sqlite'));
 
 		$access   = new ScanAccess(organisationScope: $scope, rowPredicate: $rule);
+		if ($branch !== null) {
+			$access = $access->withBranch(branch: $branch);
+		}
+
 
 		return $compiler->compile(scan: self::scan(), resolved: new ResolvedScan(subject: $subject, access: $access));
 	}
@@ -111,6 +116,24 @@ final class ScanCompilerTest extends TestCase {
 		$ids = self::rowsOf($this->compile(scope: ['mode' => OrganisationScopeResolverInterface::SCOPE_IN, 'uuids' => ['A']]));
 
 		$this->assertSame(['a-draft-jan', 'a1', 'a2'], $ids);
+	}
+
+	public function testACrossOrganisationBranchAdmitsTenantBsObjectsTheListShowsJan(): void {
+		$ids = self::rowsOf(
+			$this->compile(scope: ['mode' => OrganisationScopeResolverInterface::SCOPE_IN, 'uuids' => ['A']], branch: "(_organisation = 'B')")
+		);
+
+		$this->assertSame(['a-draft-jan', 'a1', 'a2', 'b1'], $ids);
+	}
+
+	public function testACrossOrganisationBranchStillHidesDeletedAndArchivedRows(): void {
+		$ids = self::rowsOf(
+			$this->compile(scope: ['mode' => OrganisationScopeResolverInterface::SCOPE_IN, 'uuids' => ['A']], branch: "(_organisation IS NOT NULL)")
+		);
+
+		$this->assertNotContains('a-deleted', $ids);
+		$this->assertNotContains('a-archived', $ids);
+		$this->assertNotContains('none', $ids);
 	}
 
 	public function testTheRowRuleNarrowsInsideTheScan(): void {
