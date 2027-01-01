@@ -7640,3 +7640,4 @@ Service/TimeManagerOwnedRow.php,,Service,,,,,Integrations
 Kernel/Contracts/Core/UrnServiceInterface.php,,Kernel,,,,,Core
 Kernel/Contracts/Core/TablesCatalogueInterface.php,,Kernel,,,,,Core
 Kernel/Contracts/Core/TablesSchemaReconcilerInterface.php,,Kernel,,,,,Core
+Service/Rbac/ProvenanceGrantAsk.php,,Service,,,,,Core
