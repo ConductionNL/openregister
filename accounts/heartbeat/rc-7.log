@@ -145,3 +145,5 @@
 2027-01-01T03:47:23Z rc-7 end ConductionNL/openregister#21665 objects page is a manifest index (picker, row Lock/Unlock), handler dispatch fix, banner contrast fix; head e45bf795a9, no PR yet; opened openregister#23463, hydra#1008
 - 2027-01-01T03:47:23Z rc-7 run-end 41m reason:other: 45-minute run used on one story, continues next run stories:ConductionNL/openregister#21665,ConductionNL/openregister#23463
 2027-01-01T04:10:23Z rc-7 start pat-check rc as=Rubenclaude-conduction expected=Rubenclaude-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL config skill:yes reviewskill:yes
+2027-01-01T04:42:29Z rc-7 end reviews: openregister#23488,#23464,#23489,#23491,#23497, decidiq#3692, dossiq#11194 approved; openregister#21157 and nextcloud-vue#3816 conflicts resolved (FIXED, handed back); openregister#21665 ObjectDetails gap list in tasks.md, head 032cdcfd1a
+- 2027-01-01T04:42:29Z rc-7 run-end 39m reason:other: review queue worked until every remaining item was held by another worker; story continues next run stories:ConductionNL/openregister#21665
