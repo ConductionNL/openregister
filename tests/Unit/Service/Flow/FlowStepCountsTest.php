@@ -25,8 +25,8 @@ namespace OCA\OpenRegister\Tests\Unit\Service\Flow;
 use OCA\OpenRegister\Service\Flow\FlowStepCounts;
 use OCA\OpenRegister\Service\Flow\FlowStepReport;
 use PHPUnit\Framework\Attributes\CoversClass;
-use PHPUnit\Framework\TestCase;
 use PHPUnit\Framework\Attributes\UsesClass;
+use PHPUnit\Framework\TestCase;
 
 /**
  * Counts are summed by name, added to a step's report, and declared per item as JSONLogic.
