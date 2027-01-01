@@ -85,7 +85,7 @@ final class NodeKindConstraintTest extends TestCase {
 		];
 		$parameters = [self::SH.'nodeKind' => [['type' => 'uri', 'value' => self::SH.$kind]]];
 
-		$result = (new NodeKindConstraint())->validate($graph, $nodes['iri'], array_values($nodes), $parameters);
+		$result = $this->validateNodes($graph, $nodes['iri'], array_values($nodes), $parameters);
 
 		$expected = array_map(static fn (string $name) => $nodes[$name], $refused);
 		$this->assertSame($expected, $result);
@@ -100,7 +100,7 @@ final class NodeKindConstraintTest extends TestCase {
 		$graph  = new Graph();
 		$values = [new Literal('text'), $graph->resource('http://example.org/a')];
 
-		$result = (new NodeKindConstraint())->validate(
+		$result = $this->validateNodes(
 			$graph,
 			$values[1],
 			$values,
@@ -118,7 +118,7 @@ final class NodeKindConstraintTest extends TestCase {
 	public function testNoValuesIsNoResults(): void {
 		$graph = new Graph();
 
-		$result = (new NodeKindConstraint())->validate(
+		$result = $this->validateNodes(
 			$graph,
 			$graph->resource('http://example.org/a'),
 			[],
@@ -127,4 +127,29 @@ final class NodeKindConstraintTest extends TestCase {
 
 		$this->assertSame([], $result);
 	}//end testNoValuesIsNoResults()
+
+	/**
+	 * Run the constraint through whichever signature this branch carries.
+	 *
+	 * Main passes a ConstraintInput; this branch may still pass the graph, focus and values.
+	 *
+	 * @param Graph                $data       The data graph.
+	 * @param mixed                $focus      The focus node.
+	 * @param array<int, mixed>    $values     The value nodes.
+	 * @param array<string, mixed> $parameters The constraint parameters.
+	 *
+	 * @return array<int, mixed>
+	 */
+	private function validateNodes(Graph $data, mixed $focus, array $values, array $parameters): array {
+		$constraint = new NodeKindConstraint();
+		if (class_exists(\OCA\OpenRegister\Service\Shacl\Constraint\ConstraintInput::class) === true) {
+			$input = new \OCA\OpenRegister\Service\Shacl\Constraint\ConstraintInput(
+				$data,
+				new \OCA\OpenRegister\Service\Shacl\Constraint\ValueNodes($focus, $values)
+			);
+			return $constraint->validate($input, $parameters);
+		}
+
+		return $constraint->validate($data, $focus, $values, $parameters);
+	}//end validateNodes()
 }
