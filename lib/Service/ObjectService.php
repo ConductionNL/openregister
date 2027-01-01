@@ -5736,15 +5736,27 @@ class ObjectService implements ObjectOperationsInterface, ObjectServiceInterface
             return null;
         }
 
-        // Reuse it only in the register and schema the later lookups scope to.
-        if ($this->sameIdAs(current: $this->currentRegister, id: $stored->getRegister()) === false
-            || $this->sameIdAs(current: $this->currentSchema, id: $stored->getSchema()) === false
-        ) {
+        if ($this->inContextScope(stored: $stored) === false) {
             return null;
         }
 
         return $stored;
     }//end storedRowFor()
+
+    /**
+     * Whether a stored row lies in the register and schema the later lookups of this save scope to.
+     *
+     * @param ObjectEntity $stored The row the permission check of this save found.
+     *
+     * @return bool True when the row's register and schema are those in context.
+     *
+     * @spec exclude Performance: one lookup of the written object per save (openregister#21028), no behaviour change.
+     */
+    private function inContextScope(ObjectEntity $stored): bool
+    {
+        return $this->sameIdAs(current: $this->currentRegister, id: $stored->getRegister()) === true
+            && $this->sameIdAs(current: $this->currentSchema, id: $stored->getSchema()) === true;
+    }//end inContextScope()
 
     /**
      * Whether a stored id is the id of the register or schema in context; no context matches any id.
