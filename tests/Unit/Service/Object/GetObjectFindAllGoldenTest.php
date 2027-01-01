@@ -61,7 +61,6 @@ use Psr\Log\NullLogger;
 #[UsesClass(\OCA\OpenRegister\Service\Object\ObjectSourceBinding::class)]
 #[UsesClass(\OCA\OpenRegister\Service\Object\ReadScope::class)]
 #[UsesClass(\OCA\OpenRegister\AppInfo\ClassAliasMap::class)]
-#[UsesClass(\OCA\OpenRegister\Contract\ObjectSelection::class)]
 class GetObjectFindAllGoldenTest extends TestCase {
 
 	private const FIXTURE = __DIR__ . '/fixtures/get-object-find-all-golden.json';

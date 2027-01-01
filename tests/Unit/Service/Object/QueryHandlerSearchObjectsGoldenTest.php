@@ -67,8 +67,6 @@ use OCA\OpenRegister\Service\Object\QueryRefinements;
 #[UsesClass(\OCA\OpenRegister\Service\Object\ContentSearchGuards::class)]
 #[UsesClass(\OCA\OpenRegister\AppInfo\ClassAliasMap::class)]
 #[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Kernel\Contracts\RenderSelection::class)]
-#[UsesClass(\OCA\OpenRegister\Contract\ObjectSelection::class)]
-#[UsesClass(\OCA\OpenRegister\Contract\SearchOptions::class)]
 class QueryHandlerSearchObjectsGoldenTest extends TestCase {
 
 	private const FIXTURE = __DIR__ . '/fixtures/query-handler-search-objects-golden.json';
