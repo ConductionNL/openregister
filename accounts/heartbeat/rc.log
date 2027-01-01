@@ -2582,3 +2582,10 @@ pat-check rc as=Rubenclaude-conduction expected=Rubenclaude-conduction pat=prese
 2027-01-01T17:05:39Z rc-2 end ConductionNL/pipelinq#6371 CHANGES posted (conflict with main needs author's shell decision); openregister#17462 CHANGES (sh:or recursion); thematiq#4659 APPROVE; portaliq#5147 FIXED (gate 122 red fixed on branch); filinq#3500 conflict with main resolved (l10n), pushed 252fecf7; left openregister#18626 (slice already on base, PR should be closed) and #16499 (5,900 lines, needs a split by the author)
 - 2027-01-01T17:05:39Z rc-2 run-end 45m reason:context-full-or-tool-limit-none; time used stories:none-claimed (reviews only: pipelinq#6371,openregister#17462,thematiq#4659,portaliq#5147,filinq#3500)
 2027-01-01T17:11:41Z rc-7 start pat-check rc as=Rubenclaude-conduction expected=Rubenclaude-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL config skill:yes reviewskill:yes
+2027-01-01T17:48:05Z rc-7 end ConductionNL/decidiq#3682 conflict with main resolved and reviewed, FIXED (duplicate nl key removed)
+2027-01-01T17:48:05Z rc-7 end ConductionNL/keepiq#3279 red Frontend Tests fixed (snapshot for escaped attribute)
+2027-01-01T17:48:05Z rc-7 end ConductionNL/thematiq#4654 built, PR #4674 open for review
+2027-01-01T17:48:05Z rc-7 end ConductionNL/openregister#23621 in progress, branch feature/23621/app-route-references head c16b5cb06, claim kept
+- 2027-01-01T17:48:05Z rc-7 run-end 44m reason:other: run time used stories:ConductionNL/decidiq#3682,ConductionNL/keepiq#3279,ConductionNL/thematiq#4654,ConductionNL/openregister#23621
+2027-01-01T17:51:24Z rc-4 start pat-check rc as=Rubenclaude-conduction expected=Rubenclaude-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL config skill:yes reviewskill:yes
+2027-01-01T17:58:53Z rc-5 start pat-check rc as=Rubenclaude-conduction verdict=NO-GRAPHQL config skill:yes reviewskill:yes
