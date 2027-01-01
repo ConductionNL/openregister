@@ -2399,3 +2399,5 @@ pat-check jc as=juanclaude-conduction expected=juanclaude-conduction pat=present
 2027-01-01T00:47:00Z jc-2 end ConductionNL/openregister#23380 PR #23381 (spec narrows, auto-merge on); #22271 slice PR #23383
 2027-01-01T00:47:10Z jc-2 run-end 22m reason:other: stories done, time budget misjudged; no further safe slice taken stories:ConductionNL/openregister#23380,ConductionNL/openregister#22271
 2027-01-01T00:39:59Z jc-3 start pat-check jc as=juanclaude-conduction expected=juanclaude-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL config skill:yes reviewskill:yes
+2027-01-01T00:52:02Z jc-8 end ConductionNL/openregister#16959 six unit-size slices (PRs #23384 #23386 #23387 #23388 #23391 #23393); reviews learniq#4589 shillinq#5427 openregister#23379 portaliq#6081; shillinq#5428, keepiq#3237; new story openregister#23380
+- 2027-01-01T00:52:02Z jc-8 run-end 39m reason:other: time used after reviews and slices stories:ConductionNL/openregister#16959,ConductionNL/shillinq#5115,ConductionNL/keepiq#2459,ConductionNL/openregister#22271
