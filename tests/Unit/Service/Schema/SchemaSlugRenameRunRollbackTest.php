@@ -79,7 +79,7 @@ class SchemaSlugRenameRunRollbackTest extends TestCase {
 			]
 		);
 
-		$schemas = $this->createMock(originalClassName: SchemaMapperInterface::class);
+		$schemas = $this->createMock(type: SchemaMapperInterface::class);
 		$schemas->method('find')->willReturnCallback(
 			function (string|int $id): Schema {
 				if ((int)$id === 1) {
@@ -93,7 +93,7 @@ class SchemaSlugRenameRunRollbackTest extends TestCase {
 		$schemas->method('countBySlug')->willReturn(0);
 		$schemas->method('update')->willReturnArgument(0);
 
-		$runs = $this->createMock(originalClassName: SchemaRunMapperInterface::class);
+		$runs = $this->createMock(type: SchemaRunMapperInterface::class);
 		$runs->method('findActiveForSchema')->willReturn(null);
 		$runs->method('createFromArray')->willReturnCallback(
 			static function (array $data): SchemaRun {
@@ -106,9 +106,9 @@ class SchemaSlugRenameRunRollbackTest extends TestCase {
 
 		$population = new SchemaPopulationRuns(
 			runMapper: $runs,
-			runEntryMapper: $this->createMock(originalClassName: SchemaRunEntryMapperInterface::class),
+			runEntryMapper: $this->createMock(type: SchemaRunEntryMapperInterface::class),
 			schemaMapper: $schemas,
-			objectSource: $this->createMock(originalClassName: ObjectOperationsInterface::class)
+			objectSource: $this->createMock(type: ObjectOperationsInterface::class)
 		);
 
 		return new SchemaSlugRename(runs: $population);

@@ -32,6 +32,7 @@ use OCA\OpenRegister\Service\ProcessingLogService;
 use OCA\OpenRegister\Kernel\Contracts\Compliance\ProcessingRead;
 use OCA\OpenRegister\Service\ReadCaptureRun;
 use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 
 /**
@@ -39,6 +40,10 @@ use PHPUnit\Framework\TestCase;
  * @spec openspec/specs/avg-verwerkingsregister/spec.md
  */
 #[CoversClass(\OCA\OpenRegister\Service\ProcessingAttribution::class)]
+#[UsesClass(\OCA\OpenRegister\Db\ObjectEntity::class)]
+#[UsesClass(\OCA\OpenRegister\Db\ProcessingActivity::class)]
+#[UsesClass(\OCA\OpenRegister\Kernel\Contracts\Compliance\ProcessingRead::class)]
+#[UsesClass(\OCA\OpenRegister\Service\ReadCaptureRun::class)]
 class ProcessingAttributionTest extends TestCase {
 
 	/**
