@@ -138,11 +138,12 @@ GATE = "[gate-122] sig-maintainability"
 LIZARD_VERSION = "1.24.3"
 # Raised whenever UnitReader reads the same source into different units, so
 # a unit cache written by an older reader is not reused.
-UNIT_READER_VERSION = 2
+UNIT_READER_VERSION = 3
 # The languages whose unit checks (size, complexity, interfacing) each reader
 # version measures differently from the version before it.
 UNIT_READER_RE_MEASURED = {
     2: ("vue", "javascript", "typescript"),  # Vue <script> extraction, get/set shorthand
+    3: ("php",),  # attributes and `?>` in strings no longer hide the methods after them
 }
 JSCPD_VERSION = "4.0.5"
 
@@ -447,6 +448,28 @@ def vue_script(code):
     return "".join(out), ".ts"
 
 
+# lizard's PHP reader takes `#` for a line comment, so an attribute in a parameter list
+# (`#[\SensitiveParameter] string $secret): array {`) hides the method's opening brace;
+# and it takes `?>` for the end of PHP even inside a string ('<?xml version="1.0"?>').
+# Either hides every method after it. Both are blanked, character for character, so
+# lines and columns stay where they are.
+PHP_ATTRIBUTE = re.compile(r"#\[\\?[A-Za-z_][\w\\]*(?:\([^()'\"\n]*\))?\]")
+PHP_STRING = re.compile(r"'(?:[^'\\\n]|\\.)*'|\"(?:[^\"\\\n]|\\.)*\"")
+
+
+def php_for_lizard(code):
+    """PHP source with single-line attributes blanked and `?>` inside a one-line
+    string literal turned into `? `, line and column numbers unchanged."""
+    code = PHP_ATTRIBUTE.sub(lambda m: " " * len(m.group(0)), code)
+    if "?>" not in code:
+        return code
+    lines = code.split("\n")
+    for n, line in enumerate(lines):
+        if "?>" in line and ("'" in line or '"' in line):
+            lines[n] = PHP_STRING.sub(lambda m: m.group(0).replace("?>", "? "), line)
+    return "\n".join(lines)
+
+
 class UnitReader:
     """lizard units of one file. Two lizard traps are worked around before
     lizard reads the code:
@@ -471,6 +494,8 @@ class UnitReader:
             name = rel + ext
         if lang in ("vue", "javascript", "typescript"):
             code = ACCESSOR_SHORTHAND.sub(ACCESSOR_ALIAS + r"\1", code)
+        if lang == "php":
+            code = php_for_lizard(code)
         use_alarm = hasattr(signal, "SIGALRM")
         if use_alarm:
             old = signal.signal(signal.SIGALRM, _alarm)

@@ -20,7 +20,7 @@
  *
  * @link https://OpenRegister.app
  *
- * @spec openspec/changes/mdm-surface-api/tasks.md#task-4
+ * @spec openspec/specs/mdm-quality-api/spec.md
  */
 
 declare(strict_types=1);
@@ -36,7 +36,6 @@ use OCA\OpenRegister\Db\SchemaMapper;
 use OCA\OpenRegister\Service\ObjectService;
 use OCA\OpenRegister\Service\Quality\QualityListingWindow;
 use OCA\OpenRegister\Service\Quality\QualityScopeMappers;
-use OCA\OpenRegister\Service\Quality\QualityScorer;
 use OCA\OpenRegister\Service\Quality\QualityStatisticsService;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
@@ -65,7 +64,6 @@ class QualityStatisticsServiceTest extends TestCase {
 		$this->service = new QualityStatisticsService(
 			$this->objectService,
 			new QualityScopeMappers($this->schemaMapper, $this->registerMapper),
-			new QualityScorer(),
 			$this->createMock(LoggerInterface::class)
 		);
 	}//end setUp()
@@ -334,6 +332,32 @@ class QualityStatisticsServiceTest extends TestCase {
 		$this->assertSame(1, $stats['total']);
 		$this->assertSame(1, $stats['buckets']['poor']);
 	}//end testAnAnnotationThatIsNoObjectIsIgnored()
+
+	/**
+	 * The statistics and the lowest-quality listing load the caller's own objects:
+	 * one read of the register and schema, with RBAC and multitenancy left on.
+	 *
+	 * @spec openspec/specs/mdm-quality-api/spec.md#scenario-rbac-and-tenant-scoping-are-respected
+	 * @spec openspec/specs/mdm-quality-api/spec.md#scenario-listing-respects-rbac
+	 *
+	 * @return void
+	 */
+	public function testObjectsAreLoadedWithTheCallersRbacAndTenantScope(): void {
+		$this->stubQualityAnnotation([]);
+		$calls = [];
+		$this->objectService->method('findAll')->willReturnCallback(
+			function (array $config, bool $rbac = true, bool $multitenancy = true) use (&$calls): array {
+				$calls[] = [$config['filters'], $rbac, $multitenancy];
+				return [$this->makeObject('00000000-0000-0000-0000-000000000001', ['qualityScore' => 0.4])];
+			}
+		);
+
+		$this->service->statisticsFor('reg', 'sch');
+		$this->service->lowestQuality(new QualityListingRequest('reg', 'sch', null, new QualityListingWindow()));
+
+		$scope = [['register' => 'reg', 'schema' => 'sch'], true, true];
+		$this->assertSame([$scope, $scope], $calls);
+	}//end testObjectsAreLoadedWithTheCallersRbacAndTenantScope()
 
 	/**
 	 * @spec openspec/specs/mdm-quality-api/spec.md#scenario-worst-objects-first

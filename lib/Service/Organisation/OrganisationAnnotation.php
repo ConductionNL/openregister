@@ -15,7 +15,7 @@
  *
  * @link https://OpenRegister.app
  *
- * @spec openspec/changes/archive/2026-12-05-object-organisation-from-a-property/specs/saas-multi-tenant/spec.md#requirement-a-schema-can-derive-an-objects-organisation-from-a-property-req-oop-001
+ * @spec openspec/specs/saas-multi-tenant/spec.md#requirement-a-schema-can-derive-an-objects-organisation-from-a-property-req-oop-001
  */
 
 declare(strict_types=1);
@@ -38,14 +38,14 @@ use OCA\OpenRegister\Service\Relation\RelationPropertyShape;
  * object would fall back to the stamping the annotation exists to replace
  * while its author reads a 200 and believes the two are tied together.
  *
- * @spec openspec/changes/archive/2026-12-05-object-organisation-from-a-property/specs/saas-multi-tenant/spec.md#requirement-a-schema-can-derive-an-objects-organisation-from-a-property-req-oop-001
+ * @spec openspec/specs/saas-multi-tenant/spec.md#requirement-a-schema-can-derive-an-objects-organisation-from-a-property-req-oop-001
  *
  * @SuppressWarnings(PHPMD.StaticAccess) RelationAnnotationValidator is a stateless shape check.
  */
 final class OrganisationAnnotation {
 
 	/**
-	 * The annotation key, as `Schema::ANNOTATION_VOCABULARY` holds it.
+	 * The annotation key, as `AnnotationVocabulary::keys()` holds it.
 	 *
 	 * @var string
 	 */
@@ -65,7 +65,7 @@ final class OrganisationAnnotation {
 	 *
 	 * @return string|null The property name, or null when the schema declares none.
 	 *
-	 * @spec openspec/changes/archive/2026-12-05-object-organisation-from-a-property/specs/saas-multi-tenant/spec.md#requirement-a-schema-can-derive-an-objects-organisation-from-a-property-req-oop-001
+	 * @spec openspec/specs/saas-multi-tenant/spec.md#requirement-a-schema-can-derive-an-objects-organisation-from-a-property-req-oop-001
 	 */
 	public static function propertyOf(?Schema $schema): ?string {
 		if ($schema === null) {
@@ -88,7 +88,7 @@ final class OrganisationAnnotation {
 	 *
 	 * @return array<int, string> The refusals.
 	 *
-	 * @spec openspec/changes/archive/2026-12-05-object-organisation-from-a-property/specs/saas-multi-tenant/spec.md#requirement-a-schema-can-derive-an-objects-organisation-from-a-property-req-oop-001
+	 * @spec openspec/specs/saas-multi-tenant/spec.md#requirement-a-schema-can-derive-an-objects-organisation-from-a-property-req-oop-001
 	 */
 	public static function refusals(mixed $declaration, array $properties): array {
 		$declaration = self::asArray(value: $declaration);

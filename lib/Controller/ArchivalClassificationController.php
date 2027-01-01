@@ -14,7 +14,7 @@
  * @version GIT: <git_id>
  * @link https://www.OpenRegister.nl
  *
- * @spec openspec/changes/per-record-category-write/specs/archival-destruction-workflow/spec.md
+ * @spec openspec/specs/archival-destruction-workflow/spec.md
  */
 
 declare(strict_types=1);
@@ -23,6 +23,7 @@ namespace OCA\OpenRegister\Controller;
 
 use OCA\OpenRegister\Controller\Support\ControllerSession;
 use OCA\OpenRegister\Kernel\Contracts\AppIdentity;
+use OCA\OpenRegister\Service\Archival\ArchivistRole;
 use OCA\OpenRegister\Service\Archival\RecordCategoryWrite;
 use OCP\AppFramework\Controller;
 use OCP\AppFramework\Http;
@@ -38,15 +39,9 @@ use Throwable;
  * rights on the register, and with the act recorded. The write itself is
  * `RecordCategoryWrite`, which goes through the same method every save uses.
  *
- * @spec openspec/changes/per-record-category-write/specs/archival-destruction-workflow/spec.md
+ * @spec openspec/specs/archival-destruction-workflow/spec.md
  */
 class ArchivalClassificationController extends Controller {
-	/**
-	 * The group whose members may set a category, besides administrators.
-	 *
-	 * @var string
-	 */
-	private const ARCHIVIST_GROUP = 'archivaris';
 
 	/**
 	 * Wire the write and the caller's session.
@@ -76,7 +71,7 @@ class ArchivalClassificationController extends Controller {
 	 *
 	 * @return JSONResponse The record's category and retention block after the write.
 	 *
-	 * @spec openspec/changes/per-record-category-write/specs/archival-destruction-workflow/spec.md
+	 * @spec openspec/specs/archival-destruction-workflow/spec.md
 	 */
 	#[NoAdminRequired]
 	public function update(string $id): JSONResponse {
@@ -91,15 +86,27 @@ class ArchivalClassificationController extends Controller {
 			return $this->answer(error: 'Setting a category is recorded, so a classification and a reason are required', status: Http::STATUS_BAD_REQUEST);
 		}
 
+		return $this->setCategory(id: $id, asked: ['category' => $category, 'reason' => $reason]);
+	}//end update()
+
+	/**
+	 * Set an object's category with its reason, and answer what the service answered.
+	 *
+	 * @param string $id The object id.
+	 * @param array{category: string, reason: string} $asked The category and the reason for it.
+	 *
+	 * @return JSONResponse
+	 */
+	private function setCategory(string $id, array $asked): JSONResponse {
 		try {
-			$answer = $this->categories->set(id: $id, category: $category, reason: $reason);
+			$answer = $this->categories->set(id: $id, category: $asked['category'], reason: $asked['reason']);
 		} catch (Throwable $e) {
 			$this->session->logger->error('[ArchivalClassificationController] Could not set the category of ' . $id . ': ' . $e->getMessage());
 			return $this->answer(error: 'The category could not be set', status: Http::STATUS_INTERNAL_SERVER_ERROR);
 		}
 
 		return new JSONResponse(data: $answer->data, statusCode: $answer->status);
-	}//end update()
+	}//end setCategory()
 
 	/**
 	 * Refuse a caller who is neither an archivist nor an administrator.
@@ -113,7 +120,7 @@ class ArchivalClassificationController extends Controller {
 		}
 
 		$uid = $user->getUID();
-		if ($this->session->groupManager->isInGroup($uid, self::ARCHIVIST_GROUP) === false && $this->session->groupManager->isAdmin($uid) === false) {
+		if ((new ArchivistRole(groupManager: $this->session->groupManager))->isArchivistOrAdmin(uid: $uid) === false) {
 			return $this->answer(error: 'Onvoldoende rechten: archivaris rol is vereist', status: Http::STATUS_FORBIDDEN);
 		}
 

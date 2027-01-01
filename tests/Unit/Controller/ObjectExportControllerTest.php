@@ -19,6 +19,9 @@ namespace OCA\OpenRegister\Tests\Unit\Controller;
 // phpcs:disable CustomSniffs.Functions.NamedParameters.RequireNamedParameters -- PHPUnit positional assertions.
 
 use OCA\OpenRegister\Controller\ObjectExportController;
+use OCA\OpenRegister\Controller\Support\ObjectExportCaller;
+use OCA\OpenRegister\Controller\Support\ObjectExportLookups;
+use OCA\OpenRegister\Controller\Support\ObjectExportServices;
 use OCA\OpenRegister\Db\RegisterMapper;
 use OCA\OpenRegister\Db\SchemaMapper;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectExportRequest;
@@ -63,12 +66,17 @@ class ObjectExportControllerTest extends TestCase {
 		$this->logger = $this->createMock(LoggerInterface::class);
 
 		$this->controller = new ObjectExportController(
-			'openregister',
-			$this->request,
-			$this->userSession,
-			$this->exportService,
-			$this->container,
-			$this->logger
+			request: $this->request,
+			services: new ObjectExportServices(
+				export: new ObjectExportCaller(
+					userSession: $this->userSession,
+					exportService: $this->exportService
+				),
+				lookup: new ObjectExportLookups(
+					container: $this->container,
+					logger: $this->logger
+				)
+			)
 		);
 	}
 
@@ -80,7 +88,7 @@ class ObjectExportControllerTest extends TestCase {
 	/**
 	 * Let the export verb through for a test that is about something else.
 	 *
-	 * `export()` resolves `ExportRightService` from the container and REFUSES
+	 * `export()` resolves `ExportRightServiceInterface` from the container and REFUSES
 	 * when it gets anything else, so a test that does not program the container
 	 * is asserting a 503 rather than an export. That refusal is asserted on
 	 * purpose in `testExportRefusedWhenTheRightServiceIsUnavailable()` below;
@@ -94,7 +102,7 @@ class ObjectExportControllerTest extends TestCase {
 	 *     verdicts keeps the container wiring in one place.
 	 */
 	private function grantExport(bool $allowed = true, ?\OCA\OpenRegister\Service\Export\ExportRunRecorder $runs = null): void {
-		$rightService = $this->createMock(\OCA\OpenRegister\Service\Export\ExportRightService::class);
+		$rightService = $this->createMock(\OCA\OpenRegister\Service\Export\ExportRightServiceInterface::class);
 		$refusal = null;
 		if ($allowed === false) {
 			$refusal = new \OCA\OpenRegister\Service\Export\ExportRefusedException(
@@ -110,7 +118,7 @@ class ObjectExportControllerTest extends TestCase {
 
 		$this->container->method('get')->willReturnCallback(
 			static function (string $id) use ($rightService, $recorder, $runs) {
-				if ($id === \OCA\OpenRegister\Service\Export\ExportRightService::class) {
+				if ($id === \OCA\OpenRegister\Service\Export\ExportRightServiceInterface::class) {
 					return $rightService;
 				}
 

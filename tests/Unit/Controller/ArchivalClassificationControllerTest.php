@@ -13,7 +13,7 @@
  * @license   EUPL-1.2 https://joinup.ec.europa.eu/collection/eupl/eupl-text-eupl-12
  * @link https://www.OpenRegister.nl
  *
- * @spec openspec/changes/per-record-category-write/specs/archival-destruction-workflow/spec.md
+ * @spec openspec/specs/archival-destruction-workflow/spec.md
  */
 
 declare(strict_types=1);
@@ -41,6 +41,8 @@ use OCP\IGroupManager;
 use OCP\IRequest;
 use OCP\IUser;
 use OCP\IUserSession;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
@@ -48,27 +50,26 @@ use RuntimeException;
 
 /**
  * The write goes through the same override property and the same validation a save uses.
- *
- * @covers \OCA\OpenRegister\Controller\ArchivalClassificationController
- * @covers \OCA\OpenRegister\Service\Archival\RecordCategoryWrite
- * @covers \OCA\OpenRegister\Service\Archival\RecordCategoryAnswer
- * @covers \OCA\OpenRegister\Service\Archival\RecordCategoryStores
- * @covers \OCA\OpenRegister\Service\Archival\RecordWithSchemaReader
- * @uses \OCA\OpenRegister\AppInfo\ClassAliasMap
- * @uses \OCA\OpenRegister\Controller\Support\ControllerSession
- * @uses \OCA\OpenRegister\Db\AuditTrail
- * @uses \OCA\OpenRegister\Db\AuditTrail\NamedActor
- * @uses \OCA\OpenRegister\Db\AuditTrail\ObjectAuditEvent
- * @uses \OCA\OpenRegister\Db\AuditTrail\ObjectAuditEventOptions
- * @uses \OCA\OpenRegister\Db\MagicMapper\StatisticsScope
- * @uses \OCA\OpenRegister\Db\ObjectEntity
- * @uses \OCA\OpenRegister\Db\Schema
- * @uses \OCA\OpenRegister\Exception\ValidationException
- * @uses \OCA\OpenRegister\Kernel\Contracts\ListQuery
- * @uses \OCA\OpenRegister\Service\Archival\ClassificationOverride
- * @uses \OCA\OpenRegister\Service\RecordUpdate
- * @uses \OCA\OpenRegister\Exception\ObjectStateWriteException
  */
+#[CoversClass(\OCA\OpenRegister\Controller\ArchivalClassificationController::class)]
+#[CoversClass(\OCA\OpenRegister\Service\Archival\RecordCategoryWrite::class)]
+#[CoversClass(\OCA\OpenRegister\Service\Archival\RecordCategoryAnswer::class)]
+#[CoversClass(\OCA\OpenRegister\Service\Archival\RecordCategoryStores::class)]
+#[CoversClass(\OCA\OpenRegister\Service\Archival\RecordWithSchemaReader::class)]
+#[UsesClass(\OCA\OpenRegister\AppInfo\ClassAliasMap::class)]
+#[UsesClass(\OCA\OpenRegister\Controller\Support\ControllerSession::class)]
+#[UsesClass(\OCA\OpenRegister\Db\AuditTrail::class)]
+#[UsesClass(\OCA\OpenRegister\Db\AuditTrail\NamedActor::class)]
+#[UsesClass(\OCA\OpenRegister\Db\AuditTrail\ObjectAuditEvent::class)]
+#[UsesClass(\OCA\OpenRegister\Db\AuditTrail\ObjectAuditEventOptions::class)]
+#[UsesClass(\OCA\OpenRegister\Db\MagicMapper\StatisticsScope::class)]
+#[UsesClass(\OCA\OpenRegister\Db\ObjectEntity::class)]
+#[UsesClass(\OCA\OpenRegister\Db\Schema::class)]
+#[UsesClass(\OCA\OpenRegister\Exception\ValidationException::class)]
+#[UsesClass(\OCA\OpenRegister\Kernel\Contracts\ListQuery::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Archival\ClassificationOverride::class)]
+#[UsesClass(\OCA\OpenRegister\Service\RecordUpdate::class)]
+#[UsesClass(\OCA\OpenRegister\Exception\ObjectStateWriteException::class)]
 class ArchivalClassificationControllerTest extends TestCase {
 
 	/**
@@ -135,10 +136,10 @@ class ArchivalClassificationControllerTest extends TestCase {
 		$this->schema = new Schema();
 		$this->schema->setArchive(['enabled' => true, 'classification' => '1.1', 'classificationProperty' => 'cat']);
 
-		$this->retention = $this->createMock(originalClassName: RecordRetentionStampsInterface::class);
-		$this->audit     = $this->createMock(originalClassName: AuditTrailMapperInterface::class);
-		$this->objects   = $this->createMock(originalClassName: MagicMapperInterface::class);
-		$this->reader    = $this->createMock(originalClassName: ObjectReaderInterface::class);
+		$this->retention = $this->createMock(type: RecordRetentionStampsInterface::class);
+		$this->audit     = $this->createMock(type: AuditTrailMapperInterface::class);
+		$this->objects   = $this->createMock(type: MagicMapperInterface::class);
+		$this->reader    = $this->createMock(type: ObjectReaderInterface::class);
 		$this->reader->method('find')->willReturn($this->object);
 	}//end setUp()
 
@@ -151,19 +152,19 @@ class ArchivalClassificationControllerTest extends TestCase {
 	 * @return ArchivalClassificationController The controller.
 	 */
 	private function controller(bool $archivist = true, bool $admin = false): ArchivalClassificationController {
-		$request = $this->createMock(originalClassName: IRequest::class);
+		$request = $this->createMock(type: IRequest::class);
 		$request->method('getParam')->willReturnCallback(fn (string $key, $default = null) => ($this->params[$key] ?? $default));
 
-		$user = $this->createMock(originalClassName: IUser::class);
+		$user = $this->createMock(type: IUser::class);
 		$user->method('getUID')->willReturn('rm');
-		$session = $this->createMock(originalClassName: IUserSession::class);
+		$session = $this->createMock(type: IUserSession::class);
 		$session->method('getUser')->willReturn($user);
 
-		$groups = $this->createMock(originalClassName: IGroupManager::class);
+		$groups = $this->createMock(type: IGroupManager::class);
 		$groups->method('isInGroup')->willReturn($archivist);
 		$groups->method('isAdmin')->willReturn($admin);
 
-		$schemas = $this->createMock(originalClassName: SchemaMapperInterface::class);
+		$schemas = $this->createMock(type: SchemaMapperInterface::class);
 		$schemas->method('find')->willReturn($this->schema);
 
 		return new ArchivalClassificationController(
@@ -176,7 +177,7 @@ class ArchivalClassificationControllerTest extends TestCase {
 			session: new ControllerSession(
 				userSession: $session,
 				groupManager: $groups,
-				logger: $this->createMock(originalClassName: LoggerInterface::class),
+				logger: $this->createMock(type: LoggerInterface::class),
 			),
 		);
 	}//end controller()
@@ -250,7 +251,7 @@ class ArchivalClassificationControllerTest extends TestCase {
 	 * @return void
 	 */
 	public function testAnUnknownRecordIs404(): void {
-		$this->reader = $this->createMock(originalClassName: ObjectReaderInterface::class);
+		$this->reader = $this->createMock(type: ObjectReaderInterface::class);
 		$this->reader->method('find')->willThrowException(new RuntimeException('none'));
 
 		$this->assertSame(expected: 404, actual: $this->controller()->update(id: 'nope')->getStatus());

@@ -64,7 +64,7 @@ use OCA\OpenRegister\Kernel\Contracts\UploadRefusalInterface;
 use OCA\OpenRegister\Service\Sharing\AccessLinkActsInterface;
 use OCA\OpenRegister\Service\Sharing\LinkAct;
 use OCA\OpenRegister\Service\Sharing\LinkFile;
-use OCA\OpenRegister\Service\Sharing\AccessLinkMintGuardInterface;
+use OCA\OpenRegister\Kernel\Contracts\Core\AccessLinkMintGuardInterface;
 use OCA\OpenRegister\Service\Sharing\AccessLinkServiceInterface;
 use OCA\OpenRegister\Service\Sharing\AccessLinkSubjectLinks;
 use OCA\OpenRegister\Service\Sharing\AccessLinkTerms;
@@ -180,10 +180,7 @@ class AccessLinkController extends Controller {
 	 * @param IRequest $request Current request.
 	 * @param AccessLinkControllerServices $services The access link controller services.
 	 */
-	public function __construct(
-		IRequest $request,
-		AccessLinkControllerServices $services,
-	) {
+	public function __construct(IRequest $request, AccessLinkControllerServices $services) {
 		parent::__construct(appName: AppIdentity::APP_ID, request: $request);
 		$this->links = $services->domain->links;
 		$this->reader = $services->domain->reader;
@@ -627,9 +624,9 @@ class AccessLinkController extends Controller {
 	 *
 	 * @return string|null The refusal, or null
 	 *
-	 * @spec openspec/changes/or-form-and-journey-registry/tasks.md#task-6-1
+	 * @spec openspec/specs/form-and-journey-registry/spec.md
 	 */
-	private function journeyRefusal(LinkMintRequest $mintRequest): ?string {
+	private function journeyRefusal(LinkMintRequest $mintRequest): string|null {
 		$journey = trim((string)$mintRequest->terms->journey);
 		$names = array_map(static fn (string $name): string => strtolower(trim($name)), $mintRequest->terms->capabilities);
 		$edits = in_array(AccessLink::CAP_EDIT, $names, true);

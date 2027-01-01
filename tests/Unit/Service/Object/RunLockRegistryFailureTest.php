@@ -27,9 +27,11 @@ use OCA\OpenRegister\Db\AuditTrailMapperInterface;
 use OCA\OpenRegister\Db\MagicMapperInterface;
 use OCA\OpenRegister\Db\ObjectEntity;
 use OCA\OpenRegister\Db\RunObjectLock;
-use OCA\OpenRegister\Db\RunObjectLockMapperInterface;
+use OCA\OpenRegister\Kernel\Contracts\Core\RunObjectLockMapperInterface;
 use OCA\OpenRegister\Kernel\Contracts\Value\LockRunStep;
 use OCA\OpenRegister\Service\Object\RunLockRegistry;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
@@ -37,16 +39,14 @@ use RuntimeException;
 
 /**
  * Bookkeeping failures never surface, and blank identifiers never reach the registry.
- *
- * @covers \OCA\OpenRegister\Service\Object\RunLockRegistry
- * @uses \OCA\OpenRegister\Db\ObjectEntity
- * @uses \OCA\OpenRegister\Db\RunObjectLock
- * @uses \OCA\OpenRegister\Kernel\Contracts\Value\LockRunStep
- * @uses \OCA\OpenRegister\Service\Object\ObjectChangeRecording
- * @uses \OCA\OpenRegister\Db\MagicMapper\StatisticsScope
- * @uses \OCA\OpenRegister\Kernel\Contracts\ListQuery
- * @uses \OCA\OpenRegister\Contract\LockRunStep
  */
+#[CoversClass(\OCA\OpenRegister\Service\Object\RunLockRegistry::class)]
+#[UsesClass(\OCA\OpenRegister\Db\ObjectEntity::class)]
+#[UsesClass(\OCA\OpenRegister\Db\RunObjectLock::class)]
+#[UsesClass(\OCA\OpenRegister\Kernel\Contracts\Value\LockRunStep::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Object\ObjectChangeRecording::class)]
+#[UsesClass(\OCA\OpenRegister\Db\MagicMapper\StatisticsScope::class)]
+#[UsesClass(\OCA\OpenRegister\Kernel\Contracts\ListQuery::class)]
 class RunLockRegistryFailureTest extends TestCase {
 
 	/**
@@ -194,7 +194,7 @@ class RunLockRegistryFailureTest extends TestCase {
 	public function testSweepSkipsBlankRowsButForgetsThem(): void {
 		$now = new DateTime('2026-01-01T00:00:00+00:00');
 		$this->registry->method('findOrphaned')->with($now, 5)->willReturn([$this->row(run: '', object: 'o-1'), $this->row(run: 'r-1', object: null)]);
-		$this->magic->expects($this->never())->method('findAcrossAllSources');
+		$this->magic->expects($this->never())->method('findAcross');
 		$forgotten = [];
 		$this->registry->method('forget')->willReturnCallback(
 			static function (string $runUuid, string $objectUuid) use (&$forgotten): void {
@@ -214,8 +214,8 @@ class RunLockRegistryFailureTest extends TestCase {
 	public function testUnreadableObjectIsNotReleased(): void {
 		$this->registry->method('findByRun')->with('r-1')->willReturn([$this->row(run: 'r-1', object: 'o-1')]);
 		$this->registry->expects($this->once())->method('forgetRun')->with('r-1');
-		$this->magic->method('findAcrossAllSources')->willThrowException(new RuntimeException('no table'));
-		$this->magic->expects($this->never())->method('unlockObjectEntity');
+		$this->magic->method('findAcross')->willThrowException(new RuntimeException('no table'));
+		$this->magic->expects($this->never())->method('unlockIn');
 		$this->logger->expects($this->once())->method('warning')->with('[RunLockRegistry] Could not release a run lock');
 
 		$this->assertSame(0, $this->locks()->releaseRunLocks(runUuid: 'r-1'));

@@ -1,4 +1,4 @@
-/**
+/*!
  * The registers sidebar: the totals and orphaned-items blocks it renders from
  * the dashboard store, their counts, labels and breakdowns, the open state
  * through the navigation store, the date range hand-off, and the breakdown
@@ -8,6 +8,7 @@
  * @license EUPL-1.2
  * @copyright 2026 Conduction B.V.
  */
+
 import { flushPromises, mount } from '@vue/test-utils'
 import RegistersSideBar from './RegistersSideBar.vue'
 

@@ -32,6 +32,9 @@ use OCP\EventDispatcher\IEventListener;
 use OCP\IAppConfig;
 use OCP\ICache;
 use OCP\ICacheFactory;
+use PHPUnit\Framework\Attributes\UsesTrait;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use Psr\Container\ContainerInterface;
@@ -42,6 +45,15 @@ use RuntimeException;
 /**
  * Counts how often it was handed an event.
  */
+#[CoversClass(\OCA\OpenRegister\Listener\ObjectEventProxyListener::class)]
+#[UsesClass(\OCA\OpenRegister\Event\ObjectEventSubscription::class)]
+#[UsesClass(\OCA\OpenRegister\Db\ObjectEntity::class)]
+#[UsesClass(\OCA\OpenRegister\Event\ObjectCreatedEvent::class)]
+#[UsesClass(\OCA\OpenRegister\Event\ObjectUpdatedEvent::class)]
+#[UsesClass(\OCA\OpenRegister\Event\AbstractObjectEntityEvent::class)]
+#[UsesTrait(\OCA\OpenRegister\Event\WriteVetoState::class)]
+#[UsesClass(\OCA\OpenRegister\Event\ObjectUpdatingEvent::class)]
+#[UsesClass(\OCA\OpenRegister\Event\AbstractPreWriteObjectEvent::class)]
 final class ProxyBehaviourSpyListener implements IEventListener {
 
 	/**
@@ -76,17 +88,6 @@ final class ProxyBehaviourStoppingListener implements IEventListener {
 final class ProxyBehaviourObjectlessEvent extends Event {
 }
 
-/**
- * @covers \OCA\OpenRegister\Listener\ObjectEventProxyListener
- * @uses   \OCA\OpenRegister\Event\ObjectEventSubscription
- * @uses   \OCA\OpenRegister\Db\ObjectEntity
- * @uses   \OCA\OpenRegister\Event\ObjectCreatedEvent
- * @uses   \OCA\OpenRegister\Event\ObjectUpdatedEvent
- * @uses   \OCA\OpenRegister\Event\AbstractObjectEntityEvent
- * @uses   \OCA\OpenRegister\Event\WriteVetoState
- * @uses   \OCA\OpenRegister\Event\ObjectUpdatingEvent
- * @uses   \OCA\OpenRegister\Event\AbstractPreWriteObjectEvent
- */
 class ObjectEventProxyListenerBehaviourTest extends TestCase {
 
 	private ProxyBehaviourSpyListener $spy;

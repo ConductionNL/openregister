@@ -24,6 +24,8 @@ namespace OCA\OpenRegister\Tests\Unit\Service\Task;
 
 use OCA\OpenRegister\Exception\TaskValidationException;
 use OCA\OpenRegister\Service\Task\TaskPriority;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 
 /**
@@ -32,10 +34,9 @@ use PHPUnit\Framework\TestCase;
  * Every input in the table is normalised and its result, or the refusal
  * message, is compared with the value recorded from the code as it stood
  * before the refactor.
- *
- * @covers \OCA\OpenRegister\Service\Task\TaskPriority
- * @uses   \OCA\OpenRegister\Exception\TaskValidationException
  */
+#[CoversClass(\OCA\OpenRegister\Service\Task\TaskPriority::class)]
+#[UsesClass(\OCA\OpenRegister\Exception\TaskValidationException::class)]
 class TaskPriorityGoldenTest extends TestCase {
 
 	/**

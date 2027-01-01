@@ -19,7 +19,7 @@
  *
  * @link https://www.OpenRegister.app
  *
- * @spec openspec/changes/archival-transfer-hardening/specs/edepot-bagit-output/spec.md
+ * @spec openspec/specs/edepot-bagit-output/spec.md
  */
 
 declare(strict_types=1);
@@ -33,7 +33,7 @@ use ZipArchive;
  * Adds payload entries under `data/` and keeps the payload manifest and the
  * Payload-Oxum (bytes.count) as it goes (RFC 8493).
  *
- * @spec openspec/changes/archival-transfer-hardening/specs/edepot-bagit-output/spec.md
+ * @spec openspec/specs/edepot-bagit-output/spec.md
  */
 final class BagitPayload {
 

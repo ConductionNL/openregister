@@ -22,8 +22,6 @@ use PHPUnit\Framework\TestCase;
 
 /**
  * Version1Date20261121170017: the audit trail's trigger_object column and its index.
- *
- * @covers \OCA\OpenRegister\Migration\Version1Date20261121170017
  */
 class Version1Date20261121170017Test extends TestCase {
 	use SchemaTableMockTrait;
@@ -56,6 +54,18 @@ class Version1Date20261121170017Test extends TestCase {
 		$table = $this->createTableMock();
 		$table->expects($this->never())->method('addColumn');
 		$schema = $this->schema(hasTable: false, table: $table);
+
+		$this->assertSame($schema, $this->change(schema: $schema));
+	}
+
+	public function testWithoutTheActionColumnOnlyTheColumnIsAdded(): void {
+		$table = $this->createTableMock();
+		$table->method('hasColumn')->willReturnMap([['trigger_object', false], ['action', false]]);
+		$table->method('hasIndex')->willReturn(false);
+		$table->expects($this->once())->method('addColumn')->willReturn($this->createMock(IColumn::class));
+		$table->expects($this->never())->method('addIndex');
+
+		$schema = $this->schema(hasTable: true, table: $table);
 
 		$this->assertSame($schema, $this->change(schema: $schema));
 	}

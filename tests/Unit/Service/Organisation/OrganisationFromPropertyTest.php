@@ -31,22 +31,23 @@ use OCA\OpenRegister\Service\SystemOperationContext;
 use OCP\IGroupManager;
 use OCP\IUser;
 use OCP\IUserSession;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 
 /**
  * Locks the rule: the unit the property names is the unit the rights follow, with no fallback.
- *
- * @covers \OCA\OpenRegister\Service\Organisation\OrganisationFromProperty
- * @covers \OCA\OpenRegister\Exception\OrganisationFromPropertyException
- *
- * @uses \OCA\OpenRegister\Db\ObjectEntity
- * @uses \OCA\OpenRegister\Db\Organisation
- * @uses \OCA\OpenRegister\Db\Schema
- * @uses \OCA\OpenRegister\Db\Schema\AnnotationVocabulary
- * @uses \OCA\OpenRegister\Service\Organisation\OrganisationAnnotation
- * @uses \OCA\OpenRegister\Service\AnonymousEvaluationContext
- * @uses \OCA\OpenRegister\Service\SystemOperationContext
  */
+#[CoversClass(\OCA\OpenRegister\Service\Organisation\OrganisationFromProperty::class)]
+#[CoversClass(\OCA\OpenRegister\Exception\OrganisationFromPropertyException::class)]
+#[UsesClass(\OCA\OpenRegister\Db\ObjectEntity::class)]
+#[UsesClass(\OCA\OpenRegister\Db\Organisation::class)]
+#[UsesClass(\OCA\OpenRegister\Db\Schema::class)]
+#[UsesClass(\OCA\OpenRegister\Db\Schema\AnnotationVocabulary::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Organisation\OrganisationAnnotation::class)]
+#[UsesClass(\OCA\OpenRegister\Service\AnonymousEvaluationContext::class)]
+#[UsesClass(\OCA\OpenRegister\Service\SystemOperationContext::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Db\Schema\SchemaHydrateInput::class)]
 class OrganisationFromPropertyTest extends TestCase {
 
 	/**

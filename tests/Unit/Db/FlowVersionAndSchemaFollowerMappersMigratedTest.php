@@ -26,17 +26,18 @@ use OCA\OpenRegister\Db\FlowVersion;
 use OCA\OpenRegister\Db\FlowVersionMapper;
 use OCA\OpenRegister\Db\SchemaFollowerMapper;
 use OCA\OpenRegister\Tests\Support\MigratedSqliteDatabase;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
+use PHPUnit\Framework\Attributes\UsesTrait;
 use PHPUnit\Framework\TestCase;
 
-/**
- * @covers \OCA\OpenRegister\Db\FlowVersionMapper
- * @covers \OCA\OpenRegister\Db\SchemaFollowerMapper
- * @uses \OCA\OpenRegister\Db\FlowVersion
- * @uses \OCA\OpenRegister\Db\SchemaFollower
- * @uses \OCA\OpenRegister\Db\LinkColumn
- * @uses \OCA\OpenRegister\Db\SelectByColumnTrait
- * @uses \OCA\OpenRegister\AppInfo\ClassAliasMap
- */
+#[CoversClass(\OCA\OpenRegister\Db\FlowVersionMapper::class)]
+#[CoversClass(\OCA\OpenRegister\Db\SchemaFollowerMapper::class)]
+#[UsesClass(\OCA\OpenRegister\Db\FlowVersion::class)]
+#[UsesClass(\OCA\OpenRegister\Db\SchemaFollower::class)]
+#[UsesClass(\OCA\OpenRegister\Db\LinkColumn::class)]
+#[UsesTrait(\OCA\OpenRegister\Db\SelectByColumnTrait::class)]
+#[UsesClass(\OCA\OpenRegister\AppInfo\ClassAliasMap::class)]
 class FlowVersionAndSchemaFollowerMappersMigratedTest extends TestCase {
 
 	private MigratedSqliteDatabase $database;

@@ -91,7 +91,7 @@ final class ArchivalAnswerRecorder {
 	 * @return JSONResponse The recorded decision.
 	 *
 	 * @spec openspec/specs/retention-management/spec.md
-	 * @spec openspec/changes/retention-linked-destruction-conflict/specs/archival-destruction-workflow/spec.md#requirement-destroying-over-a-conflict-needs-an-explicit-acknowledgement
+	 * @spec openspec/specs/archival-destruction-workflow/spec.md#requirement-destroying-over-a-conflict-needs-an-explicit-acknowledgement
 	 */
 	public function record(ArchivalReviewEntry $target, ArchivalAnswerRequest|JSONResponse $asked): JSONResponse {
 		if ($asked instanceof JSONResponse) {

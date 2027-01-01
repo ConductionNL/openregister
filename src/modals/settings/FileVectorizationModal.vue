@@ -452,9 +452,19 @@ export default {
 	}
 }
 
+/* The edge stops where the corner curve starts: a straight bar, never one that bends into the radius. */
+:deep(.prediction-box)::before {
+	content: '';
+	position: absolute;
+	inset-inline-start: 0;
+	inset-block: 8px;
+	border-inline-start: 4px solid var(--color-primary-element);
+	pointer-events: none;
+}
+
 :deep(.prediction-box) {
+	position: relative;
 	background: var(--color-primary-element-light);
-	border-left: 4px solid var(--color-primary-element);
 	padding: 16px;
 	border-radius: 8px;
 	margin-bottom: 24px;

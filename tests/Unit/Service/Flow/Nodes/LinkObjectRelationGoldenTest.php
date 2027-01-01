@@ -62,7 +62,7 @@ class LinkObjectRelationGoldenTest extends TestCase {
 	private function link(): LinkObjectNode {
 		$l10n = $this->createMock(IL10N::class);
 		$l10n->method('t')->willReturnArgument(0);
-		return new LinkObjectNode($this->objects, $this->createMock(ObjectHandoffInterface::class), $l10n, $this->createMock(IURLGenerator::class), new \OCA\OpenRegister\Service\WriteCauseLookup());
+		return new LinkObjectNode(new \OCA\OpenRegister\Service\Flow\Nodes\ObjectLinking(subjects: new \OCA\OpenRegister\Service\Flow\Nodes\LinkSubjects(l10n: $l10n, lookups: new \OCA\OpenRegister\Service\WriteCauseLookup()), ports: new \OCA\OpenRegister\Service\Flow\Nodes\LinkPorts(objects: $this->objects, handoffs: $this->createMock(ObjectHandoffInterface::class))), $l10n, $this->createMock(IURLGenerator::class));
 	}//end link()
 
 	private function object(string $uuid, array $data): ObjectEntity {

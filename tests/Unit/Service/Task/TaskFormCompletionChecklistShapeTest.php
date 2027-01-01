@@ -37,20 +37,14 @@ use PHPUnit\Framework\TestCase;
 #[UsesClass(TaskFormSubmission::class)]
 #[UsesClass(TaskFormSubjectWriter::class)]
 #[UsesClass(TaskFormInlineSave::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Task\TaskFormObjectSave::class)]
 #[UsesClass(TaskAnswerPayload::class)]
 #[UsesClass(TaskAnswer::class)]
 #[UsesClass(TaskAct::class)]
 #[UsesClass(FormCompletionRequest::class)]
 #[UsesClass(Task::class)]
 #[UsesClass(FlowRunContext::class)]
-#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Contract\BulkBatchDefaults::class)]
-#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Contract\BulkSaveOptions::class)]
-#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Contract\ObjectFindTarget::class)]
-#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Contract\ObjectSaveOptions::class)]
-#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Contract\ObjectSelection::class)]
-#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Contract\SaveActor::class)]
-#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Contract\SavePolicy::class)]
-#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Contract\SearchOptions::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\AppInfo\ClassAliasMap::class)]
 final class TaskFormCompletionChecklistShapeTest extends TestCase {
 
 	public function testAChecklistEntryThatIsNoItemIsIgnored(): void {

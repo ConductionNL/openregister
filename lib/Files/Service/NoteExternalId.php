@@ -67,6 +67,27 @@ final class NoteExternalId {
 	}//end apply()
 
 	/**
+	 * Remove the source id from a comment's metadata; the rest of the metadata stays.
+	 *
+	 * @param IComment $comment The comment.
+	 *
+	 * @return boolean Whether a source id was there and is removed.
+	 *
+	 * @spec openspec/changes/synced-notes/specs/flow-object-notes-and-follows/spec.md
+	 */
+	public function clear(IComment $comment): bool {
+		$metaData = $comment->getMetaData();
+		if (is_array($metaData) === false || array_key_exists(self::KEY, $metaData) === false) {
+			return false;
+		}
+
+		unset($metaData[self::KEY]);
+		$comment->setMetaData($metaData);
+
+		return true;
+	}//end clear()
+
+	/**
 	 * The source id as a note field; no field for a note written here.
 	 *
 	 * @param IComment $comment The comment being read.

@@ -22,17 +22,17 @@ use OCP\DB\QueryBuilder\IFunctionBuilder;
 use OCP\DB\QueryBuilder\IQueryBuilder;
 use OCP\DB\QueryBuilder\IQueryFunction;
 use OCP\IDBConnection;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 
-/**
- * @covers \OCA\OpenRegister\Db\RegisterMissDiagnostics
- * @uses   \OCA\OpenRegister\Db\IdentifierArms
- * @uses   \OCA\OpenRegister\Db\RegisterLookup
- * @uses   \OCA\OpenRegister\Db\Register
- * @uses   \OCA\OpenRegister\AppInfo\ClassAliasMap
- */
+#[CoversClass(\OCA\OpenRegister\Db\RegisterMissDiagnostics::class)]
+#[UsesClass(\OCA\OpenRegister\Db\IdentifierArms::class)]
+#[UsesClass(\OCA\OpenRegister\Db\RegisterLookup::class)]
+#[UsesClass(\OCA\OpenRegister\Db\Register::class)]
+#[UsesClass(\OCA\OpenRegister\AppInfo\ClassAliasMap::class)]
 final class RegisterMissDiagnosticsTest extends TestCase {
 
 	private LoggerInterface&MockObject $logger;

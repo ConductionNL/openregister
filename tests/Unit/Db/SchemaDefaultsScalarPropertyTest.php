@@ -19,12 +19,12 @@ namespace OCA\OpenRegister\Tests\Unit\Db;
 
 use OCA\OpenRegister\Db\Schema;
 use OCA\OpenRegister\Db\SchemaMapper\SchemaDefaults;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 
-/**
- * @covers \OCA\OpenRegister\Db\SchemaMapper\SchemaDefaults
- * @uses   \OCA\OpenRegister\Db\Schema
- */
+#[CoversClass(\OCA\OpenRegister\Db\SchemaMapper\SchemaDefaults::class)]
+#[UsesClass(\OCA\OpenRegister\Db\Schema::class)]
 class SchemaDefaultsScalarPropertyTest extends TestCase {
 	/**
 	 * Every other save step skips such a property; this one raised a TypeError, a 500.

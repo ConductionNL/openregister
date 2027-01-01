@@ -16,14 +16,13 @@ namespace OCA\OpenRegister\Tests\Unit\Service;
 use OCA\OpenRegister\Contract\RegisterSlugResolution;
 use OCA\OpenRegister\Db\RegisterMapperInterface;
 use OCA\OpenRegister\Service\RegisterSlugResolver;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 
-/**
- * @covers \OCA\OpenRegister\Service\RegisterSlugResolver
- * @uses   \OCA\OpenRegister\Contract\RegisterSlugResolution
- * @uses   \OCA\OpenRegister\Service\RegisterSlugProbe
- */
+#[CoversClass(\OCA\OpenRegister\Service\RegisterSlugResolver::class)]
+#[UsesClass(\OCA\OpenRegister\Service\RegisterSlugProbe::class)]
 final class RegisterSlugResolverSharedSlugTest extends TestCase {
 
 	/**

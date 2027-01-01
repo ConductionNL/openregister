@@ -368,4 +368,31 @@ class ToolGrantSetTest extends TestCase {
 		$this->assertSame([], $set->toolIds());
 		$this->assertFalse($set->has(new ToolGrantCoordinates(app: 'hermiq', subject: 'listFiles', action: 'listFiles')));
 	}//end testAnEmptyListGrantsNothing()
+
+	/**
+	 * Grants submitted in either shape are written as one list of grant strings.
+	 *
+	 * A legacy list and the structured map of the same grants, constraints
+	 * included, both come out as the same `string[]` that `Agent.tools`
+	 * declares: a list (not a map), every entry a string.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/structured-tool-grants/spec.md#scenario-the-written-shape-is-the-one-the-schema-declares
+	 */
+	public function testEitherShapeIsWrittenAsAListOfGrantStrings(): void {
+		$legacy = ToolGrantSet::fromStored(['pipelinq.lead.search?status=open', 'hermiq.listFiles']);
+		$structured = ToolGrantSet::fromStored([
+			'pipelinq' => ['lead' => ['search' => [['id' => 'pipelinq.lead.search', 'args' => ['status' => 'open']]]]],
+			'hermiq' => ['file' => ['list' => 'hermiq.listFiles']],
+		]);
+
+		foreach (['legacy' => $legacy, 'structured' => $structured] as $shape => $set) {
+			$written = $set->toGrantStrings();
+			$this->assertTrue(array_is_list($written), "$shape grants must be written as a list");
+			$this->assertContainsOnlyString($written, "$shape grants must be written as strings");
+			sort($written);
+			$this->assertSame(['hermiq.listFiles', 'pipelinq.lead.search?status=open'], $written, "$shape grants");
+		}
+	}//end testEitherShapeIsWrittenAsAListOfGrantStrings()
 }//end class

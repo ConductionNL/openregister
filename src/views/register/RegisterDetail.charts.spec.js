@@ -1,4 +1,4 @@
-/**
+/*!
  * The register page's schema charts are drawn once: they keep one options
  * object and one series array while the values stay the same, and the schema
  * cards are not rebuilt when the register already carries its schemas.
@@ -6,9 +6,13 @@
  * @license EUPL-1.2
  * @copyright 2026 Conduction B.V.
  */
+
 import RegisterDetail from './RegisterDetail.vue'
 
-jest.mock('@nextcloud/dialogs', () => ({ showError: jest.fn(), showSuccess: jest.fn() }))
+jest.mock('@nextcloud/dialogs', () => ({
+	showError: jest.fn(),
+	showSuccess: jest.fn(),
+}))
 jest.mock('@nextcloud/l10n', () => ({
 	translate: (app, s) => s,
 	translatePlural: (app, s) => s,

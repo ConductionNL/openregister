@@ -30,7 +30,9 @@ use OCA\OpenRegister\Db\StateHistoryMapper;
 use OCA\OpenRegister\Kernel\Contracts\MetricsRetentionInterface;
 use OCA\OpenRegister\Service\Settings\ObjectRetentionHandler;
 use OCP\AppFramework\Utility\ITimeFactory;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\DataProvider;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
@@ -38,10 +40,8 @@ use ReflectionMethod;
 use RuntimeException;
 use OCA\OpenRegister\BackgroundJob\Support\LogCleanUpTrails;
 
-/**
- * @covers \OCA\OpenRegister\BackgroundJob\LogCleanUpTask
- * @uses \OCA\OpenRegister\BackgroundJob\Support\LogCleanUpTrails
- */
+#[CoversClass(\OCA\OpenRegister\BackgroundJob\LogCleanUpTask::class)]
+#[UsesClass(\OCA\OpenRegister\BackgroundJob\Support\LogCleanUpTrails::class)]
 class LogCleanUpTaskGoldenTest extends TestCase {
 	private AuditTrailMapper&MockObject $audit;
 	private SearchTrailMapper&MockObject $search;

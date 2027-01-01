@@ -83,20 +83,19 @@ class GenericStoreInstaller {
 	 * configuration and half records is the registry's mistake, not a reason to
 	 * deny an administrator the half they may have.
 	 *
-	 * @param StoreManifest        $store  The calling app's declared store config.
-	 * @param array<string, mixed> $item   The resolved remote item.
-	 * @param string               $target The chosen install target, '' for none.
+	 * @param StoreInstallPlan     $plan The calling app's declared store config and the chosen install target.
+	 * @param array<string, mixed> $item The resolved remote item.
 	 *
 	 * @return array{success: bool, components: array<int, array<string, string>>}
 	 *
 	 * @spec openspec/specs/apphost-store-plane/spec.md#requirement-an-install-must-refuse-every-schema-the-manifest-does-not-allow
-	 * @spec openspec/changes/store-install-target/specs/apphost-store-plane/spec.md#requirement-an-install-can-go-into-a-target-the-app-declares
+	 * @spec openspec/specs/apphost-store-plane/spec.md#requirement-an-install-can-go-into-a-target-the-app-declares
 	 */
-	public function install(StoreManifest $store, array $item, string $target=''): array {
-		$stamp  = $store->installTarget->stampFor(target: $target);
+	public function install(StoreInstallPlan $plan, array $item): array {
+		$stamp  = $plan->store->installTarget->stampFor(target: $plan->choice->target);
 		$report = [];
 		foreach ($this->components(item: $item) as $component) {
-			$report[] = $this->installComponent(store: $store, component: self::stamped(stamp: $stamp, component: $component));
+			$report[] = $this->installComponent(store: $plan->store, component: self::stamped(stamp: $stamp, component: $component));
 		}
 
 		$failed = array_filter($report, static fn (array $row): bool => $row['status'] !== 'installed');

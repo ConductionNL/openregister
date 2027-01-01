@@ -29,7 +29,7 @@ use OCA\OpenRegister\Service\Flow\EventCatalogService;
 use OCA\OpenRegister\Service\Flow\FlowAccess;
 use OCA\OpenRegister\Service\Flow\FlowNodePreflight;
 use OCA\OpenRegister\Service\Flow\FlowNodeRegistry;
-use OCA\OpenRegister\Service\Flow\FlowNodeRightsGuardInterface;
+use OCA\OpenRegister\Kernel\Contracts\Processes\FlowNodeRightsGuardInterface;
 use OCA\OpenRegister\Service\Flow\FlowService;
 use OCA\OpenRegister\Service\Flow\FlowVersionService;
 use OCA\OpenRegister\Service\Flow\IFlowNode;
@@ -37,23 +37,24 @@ use OCA\OpenRegister\Tests\Unit\Controller\Support\FlowControllerFactory;
 use OCP\App\IAppManager;
 use OCP\IRequest;
 use OCP\IUser;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 
 /**
  * The save path of a flow with a dead end, through the real preflight.
- *
- * @covers \OCA\OpenRegister\Controller\FlowController
- * @uses   \OCA\OpenRegister\Controller\Support\FlowCatalogue
- * @uses   \OCA\OpenRegister\Controller\Support\FlowControllerServices
- * @uses   \OCA\OpenRegister\Controller\Support\FlowDefinitions
- * @uses   \OCA\OpenRegister\Controller\Support\FlowNodeTypes
- * @uses   \OCA\OpenRegister\Service\Flow\FlowNodePreflight
- * @uses   \OCA\OpenRegister\Db\Flow
- * @uses   \OCA\OpenRegister\Service\Flow\FlowPublishOptions
- * @uses   \OCA\OpenRegister\Db\Flow\FlowJson
- * @uses   \OCA\OpenRegister\Db\TypedFieldsJson
  */
+#[CoversClass(\OCA\OpenRegister\Controller\FlowController::class)]
+#[UsesClass(\OCA\OpenRegister\Controller\Support\FlowCatalogue::class)]
+#[UsesClass(\OCA\OpenRegister\Controller\Support\FlowControllerServices::class)]
+#[UsesClass(\OCA\OpenRegister\Controller\Support\FlowDefinitions::class)]
+#[UsesClass(\OCA\OpenRegister\Controller\Support\FlowNodeTypes::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Flow\FlowNodePreflight::class)]
+#[UsesClass(\OCA\OpenRegister\Db\Flow::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Flow\FlowPublishOptions::class)]
+#[UsesClass(\OCA\OpenRegister\Db\Flow\FlowJson::class)]
+#[UsesClass(\OCA\OpenRegister\Db\TypedFieldsJson::class)]
 class FlowControllerDeadEndSaveTest extends TestCase {
 
 	/**

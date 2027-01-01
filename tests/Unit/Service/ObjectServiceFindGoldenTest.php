@@ -33,6 +33,7 @@ use OCA\OpenRegister\Service\Object\FacetHandler;
 use OCA\OpenRegister\Service\Object\GetObject;
 use OCA\OpenRegister\Service\Object\ObjectFindRequest;
 use OCA\OpenRegister\Service\Object\ReadScope;
+use OCA\OpenRegister\Service\Object\ScopedObjectFindOptions;
 use OCA\OpenRegister\Service\Object\LockHandler;
 use OCA\OpenRegister\Service\Object\MergeHandler;
 use OCA\OpenRegister\Service\Object\MetadataHandler;
@@ -59,6 +60,8 @@ use OCP\AppFramework\IAppContainer;
 use OCP\IGroupManager;
 use OCP\IUserManager;
 use OCP\IUserSession;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 use ReflectionProperty;
@@ -70,41 +73,42 @@ use OCA\OpenRegister\Tests\Unit\Service\Object\Support\ObjectServiceFactory;
  * owner and object it runs for), the processing-read hook, the render call, the returned value or
  * exception, and the service context afterwards. Set OR_GOLDEN_RECORD=1 to rewrite the fixture.
  *
- * @covers \OCA\OpenRegister\Service\ObjectService
- * @uses \OCA\OpenRegister\Formats\UuidFormat
- * @uses \OCA\OpenRegister\Service\Object\ObjectSaveRun
- * @uses   \OCA\OpenRegister\Db\ObjectEntity
- * @uses   \OCA\OpenRegister\Db\Register
- * @uses   \OCA\OpenRegister\Db\Schema
- * @uses   \OCA\OpenRegister\Service\RegisterScopedSchemaResolver
- * @uses   \OCA\OpenRegister\Service\Object\ObjectFindRequest
- * @uses   \OCA\OpenRegister\Service\Object\ObjectFindScope
- * @uses   \OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindTarget
- * @uses \OCA\OpenRegister\Db\Register\RegisterSchemaIds
- * @uses \OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindOptions
- * @uses \OCA\OpenRegister\Service\Object\Collaborators\ObjectAccessServices
- * @uses \OCA\OpenRegister\Service\Object\Collaborators\ObjectAuthorisationServices
- * @uses \OCA\OpenRegister\Service\Object\Collaborators\ObjectCallerServices
- * @uses \OCA\OpenRegister\Service\Object\Collaborators\ObjectHistoryServices
- * @uses \OCA\OpenRegister\Service\Object\Collaborators\ObjectMapperServices
- * @uses \OCA\OpenRegister\Service\Object\Collaborators\ObjectPlatformServices
- * @uses \OCA\OpenRegister\Service\Object\Collaborators\ObjectQueryServices
- * @uses \OCA\OpenRegister\Service\Object\Collaborators\ObjectReadServices
- * @uses \OCA\OpenRegister\Service\Object\Collaborators\ObjectRemovalServices
- * @uses \OCA\OpenRegister\Service\Object\Collaborators\ObjectRuntimeServices
- * @uses \OCA\OpenRegister\Service\Object\Collaborators\ObjectSaveServices
- * @uses \OCA\OpenRegister\Service\Object\Collaborators\ObjectSearchServices
- * @uses \OCA\OpenRegister\Service\Object\Collaborators\ObjectShapingServices
- * @uses \OCA\OpenRegister\Service\Object\Collaborators\ObjectStorageServices
- * @uses \OCA\OpenRegister\Service\Object\Collaborators\ObjectWriteServices
- * @uses \OCA\OpenRegister\Service\Object\PermissionCheckOptions
- * @uses \OCA\OpenRegister\Service\Object\ReadScope
- *
  * @SuppressWarnings(PHPMD.CouplingBetweenObjects)
  * @SuppressWarnings(PHPMD.ExcessiveMethodLength)
- * @uses \OCA\OpenRegister\Contract\ObjectFindOptions
- * @uses \OCA\OpenRegister\Contract\ObjectFindTarget
  */
+#[CoversClass(\OCA\OpenRegister\Service\ObjectService::class)]
+#[UsesClass(\OCA\OpenRegister\Formats\UuidFormat::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Object\ObjectSaveRun::class)]
+#[UsesClass(\OCA\OpenRegister\Db\ObjectEntity::class)]
+#[UsesClass(\OCA\OpenRegister\Db\Register::class)]
+#[UsesClass(\OCA\OpenRegister\Db\Schema::class)]
+#[UsesClass(\OCA\OpenRegister\Service\RegisterScopedSchemaResolver::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Object\ObjectFindRequest::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Object\ObjectFindScope::class)]
+#[UsesClass(\OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindTarget::class)]
+#[UsesClass(\OCA\OpenRegister\Db\Register\RegisterSchemaIds::class)]
+#[UsesClass(\OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindOptions::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Object\Collaborators\ObjectAccessServices::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Object\Collaborators\ObjectAuthorisationServices::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Object\Collaborators\ObjectCallerServices::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Object\Collaborators\ObjectHistoryServices::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Object\Collaborators\ObjectMapperServices::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Object\Collaborators\ObjectPlatformServices::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Object\Collaborators\ObjectQueryServices::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Object\Collaborators\ObjectReadServices::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Object\Collaborators\ObjectRemovalServices::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Object\Collaborators\ObjectRuntimeServices::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Object\Collaborators\ObjectSaveServices::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Object\Collaborators\ObjectSearchServices::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Object\Collaborators\ObjectShapingServices::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Object\Collaborators\ObjectStorageServices::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Object\Collaborators\ObjectWriteServices::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Object\PermissionCheckOptions::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Object\ReadScope::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Kernel\Contracts\RenderSelection::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Service\Object\RenderPath::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Service\Object\RenderPreloads::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Service\Object\RenderRequest::class)]
 class ObjectServiceFindGoldenTest extends TestCase {
 
 	private const FIXTURE = __DIR__ . '/fixtures/object-service-find-golden.json';
@@ -157,6 +161,7 @@ class ObjectServiceFindGoldenTest extends TestCase {
 			'scoped miss, schema only'         => $this->runScenario(steps: [['id' => self::UUID, 'schema' => 'S11']], answers: [self::UUID . '|11' => 'miss', self::UUID . '|-' => 'obj']),
 			'scoped miss, slug rethrows'       => $this->runScenario(steps: [['id' => 'my-slug', 'register' => 'R1', 'schema' => 'S11']], answers: ['my-slug|11' => 'miss']),
 			'unscoped miss rethrows'           => $this->runScenario(steps: [['id' => self::UUID]], answers: [self::UUID . '|-' => 'miss']),
+			'scoped miss, scoped options rethrow'  => $this->runScenario(steps: [['id' => self::UUID, 'register' => 'R1', 'schema' => 'S11', 'scoped' => true]], answers: [self::UUID . '|11' => 'miss', self::UUID . '|-' => 'obj']),
 			'fallback miss rethrows'           => $this->runScenario(steps: [['id' => self::UUID, 'schema' => 'S11']], answers: [self::UUID . '|11' => 'miss', self::UUID . '|-' => 'miss']),
 			'repeat uses the uuid cache'       => $this->runScenario(steps: [['id' => self::UUID, 'register' => 'R1', 'schema' => 'S11'], ['id' => self::UUID, 'register' => 'R2', 'schema' => 'S20']], answers: [self::UUID . '|11' => 'miss', self::UUID . '|-' => 'obj', self::UUID . '|10' => 'obj']),
 			'cached scope that misses'         => $this->runScenario(steps: [['id' => self::UUID], ['id' => self::UUID]], answers: [self::UUID . '|-' => 'obj', self::UUID . '|10' => 'miss'], flipAfterFirst: [self::UUID . '|-' => 'other']),
@@ -278,10 +283,11 @@ class ObjectServiceFindGoldenTest extends TestCase {
 			return $ref;
 		};
 
+		$optionsClass = ($step['scoped'] ?? false) === true ? ScopedObjectFindOptions::class : ObjectFindOptions::class;
 		try {
 			$found = $service->find(
 				id: $step['id'],
-				options: new ObjectFindOptions(register: $resolve($step['register'] ?? null, $this->registers), schema: $resolve($step['schema'] ?? null, $this->schemas), extend: ($step['extend'] ?? []), files: ($step['files'] ?? false), render: ($step['render'] ?? true), audit: ($step['audit'] ?? true)),
+				options: new $optionsClass(register: $resolve($step['register'] ?? null, $this->registers), schema: $resolve($step['schema'] ?? null, $this->schemas), extend: ($step['extend'] ?? []), files: ($step['files'] ?? false), render: ($step['render'] ?? true), audit: ($step['audit'] ?? true)),
 				_rbac: ($step['rbac'] ?? true),
 				_multitenancy: ($step['multitenancy'] ?? true)
 			);
@@ -394,8 +400,11 @@ class ObjectServiceFindGoldenTest extends TestCase {
 		);
 
 		$renderHandler = $this->createMock(RenderObject::class);
-		$renderHandler->method('renderEntity')->willReturnCallback(
-			function (ObjectEntity $entity, array|string|null $_extend = [], int $depth = 0, ?array $filter = [], ?array $fields = [], ?array $unset = [], ?array $registers = [], ?array $schemas = [], ?array $objects = [], ?array $visitedIds = [], bool $_rbac = true, bool $_multitenancy = true): ObjectEntity {
+		$renderHandler->method('render')->willReturnCallback(
+			function (ObjectEntity $entity, \OCA\OpenRegister\Service\Object\RenderRequest $request, bool $_rbac = true, bool $_multitenancy = true): ObjectEntity {
+				$_extend   = $request->selection->extend;
+				$registers = $request->preloads->registers;
+				$schemas   = $request->preloads->schemas;
 				$this->calls[] = ['render' => $entity->getUuid(), 'extend' => $_extend, 'registers' => $registers === null ? null : array_keys($registers), 'schemas' => $schemas === null ? null : array_keys($schemas), 'rbac' => $_rbac, 'multitenancy' => $_multitenancy];
 				$entity->setObject(['title' => 'x', 'rendered' => true]);
 				return $entity;

@@ -13,7 +13,7 @@
   register holds nothing; the others say why we could not look, so a blank
   card is never read as "there is no such record".
 
-  @spec openspec/changes/external-register-view-leaf/tasks.md#2-leaf
+  @spec openspec/specs/object-source-providers/spec.md
 -->
 <template>
 	<div class="external-register-card" data-testid="external-register-card">

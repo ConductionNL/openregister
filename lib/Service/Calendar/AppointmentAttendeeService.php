@@ -155,23 +155,50 @@ class AppointmentAttendeeService implements AppointmentAttendeeServiceInterface 
 	 */
 	#[\Override]
 	public function recordAttendeeResponse(AttendeeResponse $response): array {
+		$answer = $this->answerOf(response: $response);
+		$object = $this->answeredObject(objectUuid: $response->objectUuid);
+		$data   = $object->getObject();
+		$data[self::RESPONSES_PROPERTY] = $this->replaceResponse(
+			responses: $this->normalise(value: ($data[self::RESPONSES_PROPERTY] ?? null)),
+			response: $answer
+		);
+		$this->saveAnswers(object: $object, data: $data);
+
+		return $data[self::RESPONSES_PROPERTY];
+	}//end recordAttendeeResponse()
+
+	/**
+	 * The response entry an answer records, stamped now.
+	 *
+	 * @param AttendeeResponse $response The answer as submitted.
+	 *
+	 * @return array{attendee: string, status: string, respondedBy: string|null, respondedAt: string}
+	 *
+	 * @throws InvalidArgumentException When no attendee is named, or the status is not an answer.
+	 */
+	private function answerOf(AttendeeResponse $response): array {
 		$attendee = trim($response->attendee);
 		if ($attendee === '') {
 			throw new InvalidArgumentException('An attendee response must name the attendee.');
 		}
 
-		$status = $this->answerStatus(status: $response->status);
-		$object = $this->answeredObject(objectUuid: $response->objectUuid);
-		$data = $object->getObject();
-		$data[self::RESPONSES_PROPERTY] = $this->replaceResponse(
-			responses: $this->normalise(value: ($data[self::RESPONSES_PROPERTY] ?? null)),
-			response: [
-				'attendee' => $attendee,
-				'status' => $status,
-				'respondedBy' => $response->respondedBy,
-				'respondedAt' => (new DateTime())->format('c'),
-			]
-		);
+		return [
+			'attendee'    => $attendee,
+			'status'      => $this->answerStatus(status: $response->status),
+			'respondedBy' => $response->respondedBy,
+			'respondedAt' => (new DateTime())->format('c'),
+		];
+	}//end answerOf()
+
+	/**
+	 * Save the object with its new response list, through the ordinary save path with RBAC on.
+	 *
+	 * @param ObjectEntity         $object The answered object.
+	 * @param array<string, mixed> $data   Its data with the new response list.
+	 *
+	 * @return void
+	 */
+	private function saveAnswers(ObjectEntity $object, array $data): void {
 		$this->objects->saveObject(
 			object: $data,
 			options: new ObjectSaveOptions(
@@ -179,9 +206,7 @@ class AppointmentAttendeeService implements AppointmentAttendeeServiceInterface 
 				uuid: (string)$object->getUuid()
 			)
 		);
-
-		return $data[self::RESPONSES_PROPERTY];
-	}//end recordAttendeeResponse()
+	}//end saveAnswers()
 
 	/**
 	 * The object an answer is recorded on.

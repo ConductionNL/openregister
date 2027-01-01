@@ -85,11 +85,7 @@ class ViewServiceTest extends TestCase {
 		$this->logger = $this->createMock(LoggerInterface::class);
 		$this->schemaMapper = $this->createMock(SchemaMapper::class);
 
-		$this->service = new ViewService(
-			viewMapper: $this->viewMapper,
-			logger: $this->logger,
-			schemaMapper: $this->schemaMapper, objectAccess: new \OCA\OpenRegister\Tests\Unit\Service\Support\HierarchyOnlyAccess(), viewAlerts: new \OCA\OpenRegister\Service\View\ViewAlertDeclarations()
-		);
+		$this->service = new ViewService(viewMapper: $this->viewMapper, logger: $this->logger, edits: new \OCA\OpenRegister\Search\Service\ViewEditApplier(viewMapper: $this->viewMapper, viewAlerts: new \OCA\OpenRegister\Service\View\ViewAlertDeclarations(), presentationRules: new \OCA\OpenRegister\Search\Service\ViewPresentationRules(schemaMapper: $this->schemaMapper, objectAccess: new \OCA\OpenRegister\Tests\Unit\Service\Support\HierarchyOnlyAccess())));
 	}//end setUp()
 
 	/**
@@ -236,7 +232,7 @@ class ViewServiceTest extends TestCase {
 	/**
 	 * Regression test for #1947: ViewMapper::insert() MUST stamp the active
 	 * organisation UUID onto created views so that subsequent findAll() /
-	 * find() calls (which apply applyOrganisationFilter) can locate them.
+	 * find() calls (which apply applyOrganisationScope) can locate them.
 	 *
 	 * At the service layer the mapper is mocked, so we simulate what
 	 * ViewMapper::insert → setOrganisationOnCreate() does: it sets the
@@ -247,7 +243,7 @@ class ViewServiceTest extends TestCase {
 	 * Root cause: ViewMapper was missing OrganisationMapper + IAppConfig
 	 * injections, so MultiTenancyTrait::setOrganisationOnCreate() silently
 	 * skipped the org-stamp on every insert. Views were stored with NULL
-	 * organisation and then invisible to applyOrganisationFilter queries.
+	 * organisation and then invisible to applyOrganisationScope queries.
 	 *
 	 * @return void
 	 */
@@ -497,7 +493,7 @@ class ViewServiceTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/archive/2026-10-30-saved-view-delete-owner-only/tasks.md#task-1
+	 * @spec openspec/specs/saved-search-views/spec.md
 	 * @spec openspec/specs/zoeken-filteren/spec.md#scenario-delete-is-access-controlled
 	 */
 	public function testDeleteThrowsForPublicViewOfOtherUser(): void {
@@ -533,7 +529,7 @@ class ViewServiceTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/archive/2026-10-30-saved-view-delete-owner-only/tasks.md#task-1
+	 * @spec openspec/specs/saved-search-views/spec.md
 	 * @spec openspec/specs/zoeken-filteren/spec.md#scenario-delete-is-access-controlled
 	 */
 	public function testDeleteByAdministratorRemovesViewOfOtherUser(): void {

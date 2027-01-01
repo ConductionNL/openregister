@@ -156,7 +156,7 @@ final class FlowStreamHop extends FlowHop {
 		// which a parallel worker picks up immediately.
 		$enabled = $pass->streams->workRemains(
 			transitions: $pass->workflow->getEnabledTransitions(subject: $pass->subject),
-			settling: $this->streamId
+			commit: new FlowPendingCommit(settling: $this->streamId)
 		);
 		$halt = new FlowStreamHalt(streamId: $this->streamId, claimed: $this->claimed, enabled: $enabled);
 		$pass->streams->park(halt: $halt->because(reason: $suspension->getMessage()), resumeAt: $suspension->getResumeAt());
@@ -171,13 +171,13 @@ final class FlowStreamHop extends FlowHop {
 	 * and it has to be made in BOTH places or which walk happened to run
 	 * decides whether a wreck is queryable. The stream row already carries the
 	 * message; the RUN row is what a query reads, so the envelope carries it
-	 * too and `persistResult()` puts it on `error`.
+	 * too and `FlowRunResultWriter::persist()` puts it on `error`.
 	 *
 	 * @param array<string, mixed> $entry The failure's log entry, holding `error`.
 	 *
 	 * @return array The terminal run result.
 	 *
-	 * @spec openspec/changes/or-flow-engine/specs/flow-engine/spec.md
+	 * @spec openspec/specs/flow-engine/spec.md
 	 */
 	public function ended(array $entry): array {
 		$pass = $this->pass;

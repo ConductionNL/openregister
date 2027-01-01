@@ -19,7 +19,7 @@
  *
  * @link https://www.OpenRegister.app
  *
- * @spec openspec/changes/generated-identifier/specs/computed-fields/spec.md
+ * @spec openspec/specs/computed-fields/spec.md
  */
 
 declare(strict_types=1);
@@ -36,7 +36,7 @@ use Throwable;
 /**
  * The current and a previous counter declaration of one schema property.
  *
- * @spec openspec/changes/generated-identifier/specs/computed-fields/spec.md#requirement-a-second-human-identifier-reserved-values-and-a-scheme-change-as-a-migration-req-gid-006
+ * @spec openspec/specs/computed-fields/spec.md#requirement-a-second-human-identifier-reserved-values-and-a-scheme-change-as-a-migration-req-gid-006
  */
 final class IdentifierSchemeDeclarations {
 
@@ -59,7 +59,7 @@ final class IdentifierSchemeDeclarations {
 	 *
 	 * @throws InvalidArgumentException When the property is not a counter-generated identifier.
 	 *
-	 * @spec openspec/changes/generated-identifier/specs/computed-fields/spec.md#requirement-a-second-human-identifier-reserved-values-and-a-scheme-change-as-a-migration-req-gid-006
+	 * @spec openspec/specs/computed-fields/spec.md#requirement-a-second-human-identifier-reserved-values-and-a-scheme-change-as-a-migration-req-gid-006
 	 */
 	public function current(): GeneratedIdentifierDeclarationInterface {
 		$definition = $this->propertyOf();
@@ -80,7 +80,7 @@ final class IdentifierSchemeDeclarations {
 	 *
 	 * @throws InvalidArgumentException When the previous format is empty, unchanged or unusable.
 	 *
-	 * @spec openspec/changes/generated-identifier/specs/computed-fields/spec.md#requirement-a-second-human-identifier-reserved-values-and-a-scheme-change-as-a-migration-req-gid-006
+	 * @spec openspec/specs/computed-fields/spec.md#requirement-a-second-human-identifier-reserved-values-and-a-scheme-change-as-a-migration-req-gid-006
 	 */
 	public function previous(string $previousFormat): GeneratedIdentifierDeclarationInterface {
 		$definition = $this->propertyOf();

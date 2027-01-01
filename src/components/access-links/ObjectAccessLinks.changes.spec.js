@@ -1,4 +1,4 @@
-/**
+/*!
  * Switching an access link off and revoking it: both keep the panel busy,
  * reload the links afterwards, and say so when the server refuses.
  *
@@ -6,6 +6,7 @@
  * @license EUPL-1.2
  * @copyright 2026 Conduction B.V.
  */
+
 import { showError } from '@nextcloud/dialogs'
 import SubjectAccessLinks from './SubjectAccessLinks.vue'
 import {

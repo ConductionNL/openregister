@@ -15,21 +15,24 @@
  *
  * @link https://conduction.nl
  *
- * @spec openspec/changes/grants-that-follow-a-slot-a-relation-or-a-reason/specs/rbac-scopes/spec.md
+ * @spec openspec/specs/rbac-scopes/spec.md
  */
 declare(strict_types=1);
 
 namespace OCA\OpenRegister\Tests\Unit\Service\Rbac;
 
+use OCA\OpenRegister\Service\Rbac\BreakGlassMoments;
 use OCA\OpenRegister\Service\Rbac\BreakGlassTake;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\DataProvider;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 
 /**
  * Which trail contexts read back as a take, and which do not.
  */
 #[CoversClass(BreakGlassTake::class)]
+#[UsesClass(BreakGlassMoments::class)]
 final class BreakGlassTakeFromContextTest extends TestCase {
 
 	/**

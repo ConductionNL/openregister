@@ -222,19 +222,12 @@ class ViewObjectSourceProvider implements ObjectSourceProvider {
 	 * @return array{register: Register, schema: Schema, query: array<string, mixed>}|null
 	 */
 	private function resolve(ViewRowsRequest $request): ?array {
-		try {
-			// The schema's author chose the view; readers of the type need not
-			// hold a share on it. Their access to the source ROWS is checked by
-			// the search below (_rbac on).
-			[$viewQuery, $sourceRegister, $sourceSchema] = $this->readView(config: $request->config);
-		} catch (Throwable $e) {
-			$this->logger->warning(
-				'[ViewObjectSource] a view-backed schema cannot read its view: ' . $e->getMessage(),
-				['file' => __FILE__, 'line' => __LINE__, 'schema' => $request->schema->getSlug(), 'view' => ($request->config['view'] ?? null)]
-			);
+		$view = $this->viewOf(request: $request);
+		if ($view === null) {
 			return null;
 		}
 
+		[$viewQuery, $sourceRegister, $sourceSchema] = $view;
 		$filter = $this->combine(viewQuery: $viewQuery, query: $request->query);
 		if ($filter === null) {
 			return null;
@@ -242,6 +235,28 @@ class ViewObjectSourceProvider implements ObjectSourceProvider {
 
 		return ['register' => $sourceRegister, 'schema' => $sourceSchema, 'query' => $filter];
 	}//end resolve()
+
+	/**
+	 * The view's query and source table, or null (logged) when the view cannot be read.
+	 *
+	 * The schema's author chose the view; readers of the type need not hold a
+	 * share on it. Their access to the source ROWS is checked by the search (_rbac on).
+	 *
+	 * @param ViewRowsRequest $request The schema, caller query and view binding.
+	 *
+	 * @return array{0: array<string, mixed>, 1: Register, 2: Schema}|null
+	 */
+	private function viewOf(ViewRowsRequest $request): ?array {
+		try {
+			return $this->readView(config: $request->config);
+		} catch (Throwable $e) {
+			$this->logger->warning(
+				'[ViewObjectSource] a view-backed schema cannot read its view: ' . $e->getMessage(),
+				['file' => __FILE__, 'line' => __LINE__, 'schema' => $request->schema->getSlug(), 'view' => ($request->config['view'] ?? null)]
+			);
+			return null;
+		}
+	}//end viewOf()
 
 	/**
 	 * Read the view and the one register and schema it names.
@@ -358,23 +373,41 @@ class ViewObjectSourceProvider implements ObjectSourceProvider {
 	 * @return array<string, mixed>|null Null when no value is allowed by both.
 	 */
 	private static function withFacet(array $filter, ViewFacet $facet): ?array {
-		$field  = $facet->field;
-		$values = $facet->values;
+		$field = $facet->field;
 		if (str_starts_with($field, '@self.') === true) {
-			$filter['@self'][substr($field, 6)] = $values;
+			$filter['@self'][substr($field, 6)] = $facet->values;
 			return $filter;
 		}
 
-		if (array_key_exists($field, $filter) === true) {
-			$values = array_values(array_intersect(array_map('strval', (array) $filter[$field]), array_map('strval', $values)));
-			if ($values === []) {
-				return null;
-			}
+		$values = self::allowedValues(filter: $filter, facet: $facet);
+		if ($values === null) {
+			return null;
 		}
 
 		$filter[$field] = $values;
 		return $filter;
 	}//end withFacet()
+
+	/**
+	 * The facet's values the filter still allows: all of them when the filter does not name the field.
+	 *
+	 * @param array<string, mixed> $filter The filter so far.
+	 * @param ViewFacet            $facet  The facet field and its values.
+	 *
+	 * @return array<int, mixed>|null Null when no value is allowed by both.
+	 */
+	private static function allowedValues(array $filter, ViewFacet $facet): ?array {
+		if (array_key_exists($facet->field, $filter) === false) {
+			return $facet->values;
+		}
+
+		$values = array_values(array_intersect(array_map('strval', (array) $filter[$facet->field]), array_map('strval', $facet->values)));
+		if ($values === []) {
+			return null;
+		}
+
+		return $values;
+	}//end allowedValues()
 
 	/**
 	 * The caller's `_search` and the view's search terms as one search text.

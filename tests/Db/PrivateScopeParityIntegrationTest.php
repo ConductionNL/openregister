@@ -43,13 +43,14 @@
  *
  * @link https://conduction.nl
  *
- * @spec openspec/changes/object-level-sharing-and-private-scope/specs/private-object-scope/spec.md#requirement-the-private-principal-is-honoured-identically-on-every-enforcement-path
+ * @spec openspec/specs/private-object-scope/spec.md#requirement-the-private-principal-is-honoured-identically-on-every-enforcement-path
  */
 
 declare(strict_types=1);
 
 namespace OCA\OpenRegister\Tests\Db;
 
+use OCA\OpenRegister\Db\MagicMapper\MagicObjectInsert;
 use OCA\OpenRegister\Db\MagicMapper\RbacPermissionAsk;
 use OCA\OpenRegister\Db\MagicMapper\RbacAccessCall;
 use OCA\OpenRegister\Service\Rbac\GrantLookup;
@@ -80,12 +81,11 @@ use OCP\IUserManager;
 use OCP\IUserSession;
 use OCP\Share\IManager;
 use OCP\Share\IShare;
+use PHPUnit\Framework\Attributes\Group;
 use PHPUnit\Framework\TestCase;
 use Symfony\Component\Uid\Uuid;
 
-/**
- * @group DB
- */
+#[Group('DB')]
 class PrivateScopeParityIntegrationTest extends TestCase {
 
 	/**
@@ -524,7 +524,7 @@ class PrivateScopeParityIntegrationTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/object-level-sharing-and-private-scope/specs/private-object-scope/spec.md#requirement-the-private-principal-is-honoured-identically-on-every-enforcement-path
+	 * @spec openspec/specs/private-object-scope/spec.md#requirement-the-private-principal-is-honoured-identically-on-every-enforcement-path
 	 */
 	public function testRbacFalseBypassesThePrivateScopeSoTheFlowEngineStillResolves(): void {
 		[$register, $schema] = $this->createFixtureTable();
@@ -992,7 +992,7 @@ class PrivateScopeParityIntegrationTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/object-level-sharing-and-private-scope/specs/object-level-sharing/spec.md#scenario-a-recipient-cannot-re-share
+	 * @spec openspec/specs/object-level-sharing/spec.md#scenario-a-recipient-cannot-re-share
 	 */
 	public function testARecipientCannotAddAnotherPrincipal(): void {
 		[$register, $schema] = $this->createFixtureTable();
@@ -1034,7 +1034,7 @@ class PrivateScopeParityIntegrationTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/object-level-sharing-and-private-scope/specs/object-level-sharing/spec.md#scenario-a-recipient-cannot-re-share
+	 * @spec openspec/specs/object-level-sharing/spec.md#scenario-a-recipient-cannot-re-share
 	 */
 	public function testAGrantNeverCarriesCoresReshareBit(): void {
 		[$register, $schema] = $this->createFixtureTable();
@@ -1363,7 +1363,7 @@ class PrivateScopeParityIntegrationTest extends TestCase {
 			$entity->setAuthorization($authorization);
 		}
 
-		$stored = $this->mapper->insertObjectEntity($entity, $register, $schema, false, false);
+		$stored = $this->mapper->insertObjectIn(new RegisterSchema(register: $register, schema: $schema), new MagicObjectInsert(entity: $entity, dispatchEvents: false, failIfExists: false));
 
 		if ($authorization === null) {
 			return;
@@ -1488,7 +1488,7 @@ class PrivateScopeParityIntegrationTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/object-level-sharing-and-private-scope/specs/private-object-scope/spec.md#requirement-the-private-principal-is-honoured-identically-on-every-enforcement-path
+	 * @spec openspec/specs/private-object-scope/spec.md#requirement-the-private-principal-is-honoured-identically-on-every-enforcement-path
 	 */
 	public function testUnionPathDoesNotCrossTheTenantEdge(): void {
 		[$register, $schema] = $this->createFixtureTable(readRule: $this->tenantGroup);

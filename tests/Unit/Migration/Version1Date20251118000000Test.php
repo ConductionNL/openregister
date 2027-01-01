@@ -19,8 +19,6 @@ use PHPUnit\Framework\TestCase;
  * Each table is dropped only when it exists; a missing one is reported and skipped, and one
  * missing table does not stop the other from being dropped.
  *
- * @covers \OCA\OpenRegister\Migration\Version1Date20251118000000
- *
  * @spec openspec/changes/unit-test-coverage/tasks.md
  */
 class Version1Date20251118000000Test extends TestCase {

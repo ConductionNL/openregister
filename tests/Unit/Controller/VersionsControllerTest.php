@@ -15,7 +15,7 @@
  *
  * @link https://OpenRegister.app
  *
- * @spec openspec/changes/archive/2026-11-30-records-draft-versions
+ * @spec openspec/specs/content-versioning/spec.md
  */
 
 declare(strict_types=1);
@@ -42,50 +42,51 @@ use OCA\OpenRegister\Exception\ValidationException;
 use OCA\OpenRegister\Service\Object\DraftPromoter;
 use OCA\OpenRegister\Service\Object\DraftAccess;
 use OCA\OpenRegister\Service\Object\DraftService;
-use OCA\OpenRegister\Service\Object\NewDraft;
+use OCA\OpenRegister\Kernel\Contracts\Value\NewDraft;
 use OCA\OpenRegister\Service\Sharing\AccessLinkServiceInterface;
 use OCA\OpenRegister\Service\Sharing\LinkMintRequest;
 use OCP\AppFramework\Http\JSONResponse;
 use OCP\IRequest;
 use OCP\IUser;
 use OCP\IUserSession;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 
 /**
  * The routes sign in, read the object under RBAC and hand every draft
  * decision to DraftService; a hidden object or draft answers 404.
- *
- * @covers \OCA\OpenRegister\Controller\VersionsController
- * @uses   \OCA\OpenRegister\Db\ObjectEntity
- * @uses   \OCA\OpenRegister\Db\Register
- * @uses   \OCA\OpenRegister\Db\Schema
- * @uses   \OCA\OpenRegister\Kernel\Contracts\Value\BulkBatchDefaults
- * @uses   \OCA\OpenRegister\Kernel\Contracts\Value\BulkSaveOptions
- * @uses   \OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindOptions
- * @uses   \OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindTarget
- * @uses   \OCA\OpenRegister\Kernel\Contracts\Value\ObjectSaveOptions
- * @uses   \OCA\OpenRegister\Kernel\Contracts\Value\SaveActor
- * @uses   \OCA\OpenRegister\Kernel\Contracts\Value\SavePolicy
- * @uses   \OCA\OpenRegister\Db\DraftVersion
- * @uses \OCA\OpenRegister\Contract\ObjectFindOptions
- * @uses \OCA\OpenRegister\Db\Schema\ConfigurationEntryRules
- * @uses \OCA\OpenRegister\Db\Schema\ConfigurationValidator
- * @uses \OCA\OpenRegister\Db\Schema\PreviewUrlTemplate
- * @uses \OCA\OpenRegister\Service\Sharing\AccessLinkTerms
- * @uses \OCA\OpenRegister\Service\Sharing\LinkMintRequest
- * @uses \OCA\OpenRegister\Exception\DraftConflictException
- * @uses \OCA\OpenRegister\Exception\HookStoppedException
- * @uses \OCA\OpenRegister\Controller\Support\DraftTarget
- * @uses \OCA\OpenRegister\Controller\Support\VersionsControllerServices
- * @uses \OCA\OpenRegister\Controller\Support\VersionsObjectLookup
- * @uses \OCA\OpenRegister\Controller\Support\VersionsTarget
- * @uses \OCA\OpenRegister\Exception\ValidationException
- * @uses \OCA\OpenRegister\Exception\CustomValidationException
- * @uses   \OCA\OpenRegister\Service\Object\DraftAccess
- * @uses   \OCA\OpenRegister\Service\Object\NewDraft
- * @uses \OCA\OpenRegister\AppInfo\ClassAliasMap
  */
+#[CoversClass(\OCA\OpenRegister\Controller\VersionsController::class)]
+#[UsesClass(\OCA\OpenRegister\Db\ObjectEntity::class)]
+#[UsesClass(\OCA\OpenRegister\Db\Register::class)]
+#[UsesClass(\OCA\OpenRegister\Db\Schema::class)]
+#[UsesClass(\OCA\OpenRegister\Kernel\Contracts\Value\BulkBatchDefaults::class)]
+#[UsesClass(\OCA\OpenRegister\Kernel\Contracts\Value\BulkSaveOptions::class)]
+#[UsesClass(\OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindOptions::class)]
+#[UsesClass(\OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindTarget::class)]
+#[UsesClass(\OCA\OpenRegister\Kernel\Contracts\Value\ObjectSaveOptions::class)]
+#[UsesClass(\OCA\OpenRegister\Kernel\Contracts\Value\SaveActor::class)]
+#[UsesClass(\OCA\OpenRegister\Kernel\Contracts\Value\SavePolicy::class)]
+#[UsesClass(\OCA\OpenRegister\Db\DraftVersion::class)]
+#[UsesClass(\OCA\OpenRegister\Db\Schema\ConfigurationEntryRules::class)]
+#[UsesClass(\OCA\OpenRegister\Db\Schema\ConfigurationValidator::class)]
+#[UsesClass(\OCA\OpenRegister\Db\Schema\PreviewUrlTemplate::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Sharing\AccessLinkTerms::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Sharing\LinkMintRequest::class)]
+#[UsesClass(\OCA\OpenRegister\Exception\DraftConflictException::class)]
+#[UsesClass(\OCA\OpenRegister\Exception\HookStoppedException::class)]
+#[UsesClass(\OCA\OpenRegister\Controller\Support\DraftTarget::class)]
+#[UsesClass(\OCA\OpenRegister\Controller\Support\VersionsControllerServices::class)]
+#[UsesClass(\OCA\OpenRegister\Controller\Support\VersionsObjectLookup::class)]
+#[UsesClass(\OCA\OpenRegister\Controller\Support\VersionsTarget::class)]
+#[UsesClass(\OCA\OpenRegister\Exception\ValidationException::class)]
+#[UsesClass(\OCA\OpenRegister\Exception\CustomValidationException::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Object\DraftAccess::class)]
+#[UsesClass(\OCA\OpenRegister\Kernel\Contracts\Value\NewDraft::class)]
+#[UsesClass(\OCA\OpenRegister\AppInfo\ClassAliasMap::class)]
+#[UsesClass(\OCA\OpenRegister\Exception\NotAuthorizedException::class)]
 class VersionsControllerTest extends TestCase {
 
 	private DraftService&MockObject $drafts;

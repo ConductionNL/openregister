@@ -29,19 +29,20 @@ use OCA\OpenRegister\Db\Task;
 use OCA\OpenRegister\Exception\TaskAccessDeniedException;
 use OCA\OpenRegister\Service\Task\TaskAuthorizationService;
 use OCP\IGroupManager;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 
 /**
  * The per-verb decisions, and their fail-closed indeterminate cases.
- *
- * @covers \OCA\OpenRegister\Service\Task\TaskAuthorizationService
- * @covers \OCA\OpenRegister\Exception\TaskAccessDeniedException
- * @covers \OCA\OpenRegister\Db\Task
- * @uses \OCA\OpenRegister\Service\Task\Authorization\FailClosedGroups
- * @uses \OCA\OpenRegister\Service\Task\Authorization\TaskVerbAttempt
- * @uses \OCA\OpenRegister\Service\Task\TaskAct
- * @uses \OCA\OpenRegister\Service\Task\Authorization\TaskAssigneeMatch
  */
+#[CoversClass(\OCA\OpenRegister\Service\Task\TaskAuthorizationService::class)]
+#[CoversClass(\OCA\OpenRegister\Exception\TaskAccessDeniedException::class)]
+#[CoversClass(\OCA\OpenRegister\Db\Task::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Task\Authorization\FailClosedGroups::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Task\Authorization\TaskVerbAttempt::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Task\TaskAct::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Task\Authorization\TaskAssigneeMatch::class)]
 class TaskAuthorizationServiceTest extends TestCase {
 
 	/**

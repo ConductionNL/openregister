@@ -15,7 +15,7 @@
  *
  * @link https://OpenRegister.app
  *
- * @spec openspec/changes/archive/2026-12-05-tasks-progress-report/specs/flow-progress-report/spec.md#requirement-a-flow-reports-its-progress-per-step
+ * @spec openspec/specs/flow-progress-report/spec.md#requirement-a-flow-reports-its-progress-per-step
  */
 
 declare(strict_types=1);
@@ -28,12 +28,12 @@ namespace OCA\OpenRegister\Tests\Unit\Service\Flow;
 use DateTime;
 use InvalidArgumentException;
 use OCA\OpenRegister\Service\Flow\FlowProgressPeriod;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 
-/**
- * @covers \OCA\OpenRegister\Service\Flow\FlowProgressPeriod
- * @uses \OCA\OpenRegister\AppInfo\ClassAliasMap
- */
+#[CoversClass(\OCA\OpenRegister\Service\Flow\FlowProgressPeriod::class)]
+#[UsesClass(\OCA\OpenRegister\AppInfo\ClassAliasMap::class)]
 class FlowProgressPeriodTest extends TestCase {
 
 	private static function now(): DateTime {

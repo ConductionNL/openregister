@@ -31,22 +31,22 @@ use OCA\OpenRegister\Service\Decision\ReviewPolicy;
 use OCA\OpenRegister\Service\Decision\ReviewPolicyResolver;
 use OCP\EventDispatcher\IEventDispatcher;
 use OCP\IGroupManager;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 use RuntimeException;
 
-/**
- * @covers \OCA\OpenRegister\Service\Decision\DecisionVisibility
- * @uses   \OCA\OpenRegister\Service\Decision\DecisionVisibilityPlatform
- * @uses   \OCA\OpenRegister\Service\Decision\ReviewPolicy
- * @uses   \OCA\OpenRegister\Event\DecisionVisibilityRequestedEvent
- * @uses   \OCA\OpenRegister\Event\AbstractDecisionRequestEvent
- * @uses   \OCA\OpenRegister\Db\Decision
- * @uses   \OCA\OpenRegister\Db\EntityRelation
- * @uses   \OCA\OpenRegister\Db\TypedFieldsJson
- * @uses \OCA\OpenRegister\Service\Decision\DecisionQuestion
- */
+#[CoversClass(\OCA\OpenRegister\Service\Decision\DecisionVisibility::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Decision\DecisionVisibilityPlatform::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Decision\ReviewPolicy::class)]
+#[UsesClass(\OCA\OpenRegister\Event\DecisionVisibilityRequestedEvent::class)]
+#[UsesClass(\OCA\OpenRegister\Event\AbstractDecisionRequestEvent::class)]
+#[UsesClass(\OCA\OpenRegister\Db\Decision::class)]
+#[UsesClass(\OCA\OpenRegister\Db\EntityRelation::class)]
+#[UsesClass(\OCA\OpenRegister\Db\TypedFieldsJson::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Decision\DecisionQuestion::class)]
 class DecisionVisibilityTest extends TestCase
 {
     /** @var ReviewPolicyResolver&MockObject */

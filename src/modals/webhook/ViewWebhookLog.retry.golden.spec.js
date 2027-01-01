@@ -1,4 +1,4 @@
-/**
+/*!
  * Golden record of ViewWebhookLog::retryWebhook: the retry request, the
  * toasts, the close and the refresh event, for every answer.
  *
@@ -6,6 +6,7 @@
  * @license EUPL-1.2
  * @copyright 2026 Conduction B.V.
  */
+
 import axios from '@nextcloud/axios'
 import { showError, showSuccess } from '@nextcloud/dialogs'
 import ViewWebhookLog from './ViewWebhookLog.vue'

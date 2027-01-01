@@ -31,7 +31,7 @@
  *
  * @link https://OpenRegister.app
  *
- * @spec openspec/changes/dsar-escalation-and-dpia/specs/dsar-deadline-escalation/spec.md
+ * @spec openspec/specs/dsar-deadline-escalation/spec.md
  */
 
 declare(strict_types=1);
@@ -39,7 +39,7 @@ declare(strict_types=1);
 namespace OCA\OpenRegister\Repair;
 
 use OCA\OpenRegister\Kernel\Contracts\Value\AppImport;
-use OCA\OpenRegister\Service\Configuration\DescriptorConfigIdsInterface;
+use OCA\OpenRegister\Kernel\Contracts\Configuration\DescriptorConfigIdsInterface;
 use OCP\Migration\IOutput;
 use OCP\Migration\IRepairStep;
 use Throwable;
@@ -49,7 +49,7 @@ use Throwable;
  *
  * @psalm-suppress UnusedClass Instantiated by the NC repair framework (appinfo/info.xml).
  *
- * @spec openspec/changes/dsar-escalation-and-dpia/specs/dsar-deadline-escalation/spec.md
+ * @spec openspec/specs/dsar-deadline-escalation/spec.md
  *   (Requirement: Time-dependent calculated fields re-evaluate without object writes)
  */
 class ImportDsarRegisters implements IRepairStep {
@@ -96,7 +96,7 @@ class ImportDsarRegisters implements IRepairStep {
 	 *
 	 * @return string The step name.
 	 *
-	 * @spec openspec/changes/dsar-escalation-and-dpia/specs/dsar-deadline-escalation/spec.md
+	 * @spec openspec/specs/dsar-deadline-escalation/spec.md
 	 *   (Requirement: Time-dependent calculated fields re-evaluate without object writes)
 	 */
 	#[\Override]
@@ -111,7 +111,7 @@ class ImportDsarRegisters implements IRepairStep {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/dsar-escalation-and-dpia/specs/dsar-deadline-escalation/spec.md
+	 * @spec openspec/specs/dsar-deadline-escalation/spec.md
 	 *   (Requirement: Time-dependent calculated fields re-evaluate without object writes)
 	 */
 	#[\Override]
@@ -129,7 +129,7 @@ class ImportDsarRegisters implements IRepairStep {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/dsar-escalation-and-dpia/specs/dsar-deadline-escalation/spec.md
+	 * @spec openspec/specs/dsar-deadline-escalation/spec.md
 	 */
 	private function importOne(string $relativePath, IOutput $output): void {
 		$descriptor = self::REGISTERS[$relativePath];
@@ -162,7 +162,7 @@ class ImportDsarRegisters implements IRepairStep {
 	 *
 	 * @return array|null The decoded descriptor, or null after the warning.
 	 *
-	 * @spec openspec/changes/dsar-escalation-and-dpia/specs/dsar-deadline-escalation/spec.md
+	 * @spec openspec/specs/dsar-deadline-escalation/spec.md
 	 */
 	private function readDescriptor(string $relativePath, IOutput $output): ?array {
 		$path = $this->import->appManager->getAppPath('openregister') . $relativePath;
@@ -188,7 +188,7 @@ class ImportDsarRegisters implements IRepairStep {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/dsar-escalation-and-dpia/specs/dsar-deadline-escalation/spec.md
+	 * @spec openspec/specs/dsar-deadline-escalation/spec.md
 	 */
 	private function importData(array $data, array $descriptor): void {
 		$this->import->configurationService->importApp(import: new AppImport(

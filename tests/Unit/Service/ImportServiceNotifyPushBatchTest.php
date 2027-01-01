@@ -45,6 +45,7 @@ use OCA\OpenRegister\Service\ObjectService;
 use OCA\OpenRegister\Service\Translation\TranslationCsvCodec;
 use OCP\IAppConfig;
 use OCP\IGroupManager;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Container\ContainerInterface;
 use Psr\Log\LoggerInterface;
@@ -58,11 +59,9 @@ use OCA\OpenRegister\Kernel\Contracts\Value\ImportOptions;
  * Tests that bulk imports flush deduplicated notify_push collection events
  * on the default import path (lifecycle events disabled).
  *
- * @coversDefaultClass \OCA\OpenRegister\Service\ImportService
- * @uses \OCA\OpenRegister\Db\StoredEntity
- *
  * @SuppressWarnings(PHPMD.CouplingBetweenObjects) End-to-end wiring test requires the real listener plus import mocks
  */
+#[UsesClass(\OCA\OpenRegister\Db\StoredEntity::class)]
 class ImportServiceNotifyPushBatchTest extends TestCase {
 
 	/**

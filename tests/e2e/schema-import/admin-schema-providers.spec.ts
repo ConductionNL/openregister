@@ -1,4 +1,4 @@
-/*
+/*!
  * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
  * SPDX-License-Identifier: EUPL-1.2
  *
@@ -18,6 +18,7 @@
  *
  * @e2e openspec/changes/schema-import-external-sources/specs/schema-import/spec.md#an-administrator-adds-and-tests-a-provider
  */
+
 import type { Locator, Page } from '@playwright/test'
 
 import { expect, test } from '@playwright/test'

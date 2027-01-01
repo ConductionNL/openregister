@@ -36,7 +36,7 @@ use OCP\AppFramework\Http\JSONResponse;
  * The journal sheet of an object's notes as a download: Markdown, or PDF
  * through the PDF export format, holding only the notes the caller may see.
  *
- * @spec openspec/changes/archive/2026-12-05-notes-leaf-rich-text-lock-export/specs/object-interactions/spec.md#requirement-an-objects-notes-export-as-a-journal-sheet
+ * @spec openspec/specs/object-interactions/spec.md#requirement-an-objects-notes-export-as-a-journal-sheet
  */
 final class NoteJournalDownload {
 	/**
@@ -71,7 +71,7 @@ final class NoteJournalDownload {
 	 *
 	 * @return DataDownloadResponse|JSONResponse The Markdown or PDF file, or the PDF refusal.
 	 *
-	 * @spec openspec/changes/archive/2026-12-05-notes-leaf-rich-text-lock-export/specs/object-interactions/spec.md#requirement-an-objects-notes-export-as-a-journal-sheet
+	 * @spec openspec/specs/object-interactions/spec.md#requirement-an-objects-notes-export-as-a-journal-sheet
 	 */
 	public function of(ObjectEntity $object, mixed $format): DataDownloadResponse|JSONResponse {
 		if ($format === 'pdf') {
@@ -100,7 +100,7 @@ final class NoteJournalDownload {
 	 *
 	 * @return DataDownloadResponse|JSONResponse The PDF file, or the refusal.
 	 *
-	 * @spec openspec/changes/archive/2026-12-05-notes-leaf-rich-text-lock-export/specs/object-interactions/spec.md#requirement-an-objects-notes-export-as-a-journal-sheet
+	 * @spec openspec/specs/object-interactions/spec.md#requirement-an-objects-notes-export-as-a-journal-sheet
 	 */
 	private function pdfJournal(ObjectEntity $object): DataDownloadResponse|JSONResponse {
 		$export = $this->services->export;
@@ -193,20 +193,35 @@ final class NoteJournalDownload {
 		// The visibility filter runs after the page is read, so a short page
 		// is not the last one: the stored count bounds the walk instead.
 		$total = min($this->services->noteService->countNotesForObject(objectUuid: $uuid), self::JOURNAL_MAX_NOTES);
+		return $this->pagedNotes(
+			first: new ObjectNotesQuery(objectUuid: $uuid, page: new ListQuery(limit: self::JOURNAL_PAGE, offset: 0), visibility: $filter),
+			total: $total
+		);
+	}//end everyVisibleNote()
+
+	/**
+	 * Read the notes page by page, from the first page until the total is reached.
+	 *
+	 * @param ObjectNotesQuery $first The first page: the object, the page size and the visibility filter.
+	 * @param int              $total How many notes to walk over.
+	 *
+	 * @return array<int, array<string, mixed>> The notes.
+	 */
+	private function pagedNotes(ObjectNotesQuery $first, int $total): array {
 		$notes = [];
-		for ($offset = 0; $offset < $total; $offset += self::JOURNAL_PAGE) {
+		for ($offset = 0; $offset < $total; $offset += $first->page->limit) {
 			$page = $this->services->noteService->listNotes(
 				query: new ObjectNotesQuery(
-					objectUuid: $uuid,
-					page: new ListQuery(limit: self::JOURNAL_PAGE, offset: $offset),
-					visibility: $filter
+					objectUuid: $first->objectUuid,
+					page: new ListQuery(limit: $first->page->limit, offset: $offset),
+					visibility: $first->visibility
 				)
 			);
 			array_push($notes, ...$page);
 		}
 
 		return $notes;
-	}//end everyVisibleNote()
+	}//end pagedNotes()
 
 	/**
 	 * The heading of an object's journal: its name, else its uuid.

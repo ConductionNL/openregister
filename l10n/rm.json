@@ -3419,6 +3419,7 @@
         "Id, uuid, slug or uri": "Id, uuid, slug u uri",
         "Job {id} is waiting for you to commit it, on the bulk jobs page.": "L'incumbensa {id} spetga che Vus la confermias, sin la pagina da las incumbensas en massa.",
         "Last run": "Ultima execuziun",
+        "Runs this week": "Execuziuns questa emna",
         "Leave empty to search every register": "Laschar vid per tschertgar en mintga register",
         "Never": "Mai",
         "No engine holds the operator \"{op}\". The schema save would refuse this.": "Nagin motor na cuntegna l'operatur \"{op}\". Il memorisar dal schema al refusass.",

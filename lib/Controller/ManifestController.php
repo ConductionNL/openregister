@@ -35,6 +35,7 @@ use OCA\OpenRegister\Controller\Support\ManifestControllerServices;
 use OCA\OpenRegister\Kernel\Contracts\AppIdentity;
 use OCA\OpenRegister\Service\ManifestServiceInterface;
 use OCP\AppFramework\Http\Attribute\AnonRateLimit;
+use OCP\AppFramework\Http\Attribute\UserRateLimit;
 use OCP\App\IAppManager;
 use OCP\AppFramework\Controller;
 use OCP\AppFramework\Http;
@@ -123,6 +124,7 @@ class ManifestController extends Controller {
 	#[NoAdminRequired]
 	#[NoCSRFRequired]
 	#[PublicPage]
+	#[UserRateLimit(limit: 600, period: 60)]
 	#[AnonRateLimit(limit: 120, period: 60)]
 	public function index(string $appId): JSONResponse {
 		// Sanitise: appId must be a valid NC app slug (alphanumeric + underscore/hyphen).
@@ -197,7 +199,7 @@ class ManifestController extends Controller {
 	 *
 	 * @return array<string, mixed>
 	 *
-	 * @spec openspec/changes/archive/2026-12-06-feature-toggle-surface/specs/apphost-settings-plane/spec.md
+	 * @spec openspec/specs/apphost-settings-plane/spec.md
 	 */
 	private function withFeatures(string $appId, array $manifest): array {
 		$declarations = ($manifest['features'] ?? null);

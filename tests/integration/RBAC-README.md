@@ -106,7 +106,7 @@ reads unaffected.
 ### FIXED (openregister#2137, security) — cross-org IDOR via the unfiltered cross-table fallback
 
 Test `3b`. Commit `71c6b7e47` closed the **direct** scoped single-object read:
-`MagicMapper::findInRegisterSchemaTable` now delegates to `MagicSearchHandler::
+`MagicMapper::findInTable` now delegates to `MagicSearchHandler::
 applyAccessControlToQuery`, so a request whose scoped lookup would return a
 cross-org row correctly gets **no row** instead. The test was updated to assert
 `403`/`404` — but this was apparently never live-verified against a genuinely

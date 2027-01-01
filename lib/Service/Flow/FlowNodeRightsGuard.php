@@ -22,6 +22,7 @@ declare(strict_types=1);
 
 namespace OCA\OpenRegister\Service\Flow;
 
+use OCA\OpenRegister\Kernel\Contracts\Processes\FlowNodeRightsGuardInterface;
 use OCA\OpenRegister\Service\ObjectAction\ObjectActionDefinition;
 use OCP\IAppConfig;
 use OCP\IUser;
@@ -41,18 +42,25 @@ use Throwable;
 class FlowNodeRightsGuard implements FlowNodeRightsGuardInterface {
 
 	/**
-	 * The app id the map is stored under.
-	 *
-	 * @var string
-	 */
-	private const APP_ID = 'openregister';
-
-	/**
 	 * The app config key holding the administrator's map.
 	 *
 	 * @var string
 	 */
-	public const CONFIG_KEY = 'flow_node_rights';
+	public const CONFIG_KEY = FlowNodeRightsMap::CONFIG_KEY;
+
+	/**
+	 * Reads and stores the administrator's map.
+	 *
+	 * @var FlowNodeRightsMap
+	 */
+	private readonly FlowNodeRightsMap $map;
+
+	/**
+	 * Reads the typed steps off a flow document.
+	 *
+	 * @var FlowDocumentSteps
+	 */
+	private readonly FlowDocumentSteps $steps;
 
 	/**
 	 * Constructor.
@@ -66,6 +74,8 @@ class FlowNodeRightsGuard implements FlowNodeRightsGuardInterface {
 		private readonly FlowAccessInterface $access,
 		private readonly IAppConfig $appConfig,
 	) {
+		$this->map   = new FlowNodeRightsMap(appConfig: $this->appConfig);
+		$this->steps = new FlowDocumentSteps();
 	}//end __construct()
 
 	/**
@@ -99,9 +109,8 @@ class FlowNodeRightsGuard implements FlowNodeRightsGuardInterface {
 	 * The stored document counts because editing a powerful flow one could not
 	 * have built is how the restriction would otherwise be walked round.
 	 *
-	 * @param IUser                     $user     The author.
-	 * @param array<string, mixed>      $document The document being saved.
-	 * @param array<string, mixed>|null $stored   The stored document, or null.
+	 * @param IUser            $user The author.
+	 * @param FlowDocumentEdit $edit The document being saved and the stored one, if any.
 	 *
 	 * @return void
 	 *
@@ -110,8 +119,8 @@ class FlowNodeRightsGuard implements FlowNodeRightsGuardInterface {
 	 * @spec openspec/specs/flow-engine/spec.md#requirement-a-flow-with-a-restricted-step-is-saved-only-by-someone-who-holds-its-right
 	 */
 	#[\Override]
-	public function assertMayAuthor(IUser $user, array $document, ?array $stored=null): void {
-		$this->assertHolds(user: $user, document: $document, stored: $stored);
+	public function assertMayAuthor(IUser $user, FlowDocumentEdit $edit): void {
+		$this->assertHolds(user: $user, steps: $this->guardedSteps(document: $edit->document, stored: $edit->stored));
 	}//end assertMayAuthor()
 
 	/**
@@ -136,7 +145,7 @@ class FlowNodeRightsGuard implements FlowNodeRightsGuardInterface {
 			return;
 		}
 
-		$this->assertHolds(user: $user, document: $document, stored: $stored);
+		$this->assertHolds(user: $user, steps: $this->guardedSteps(document: $document, stored: $stored));
 	}//end assertCallerMayAuthor()
 
 	/**
@@ -177,19 +186,18 @@ class FlowNodeRightsGuard implements FlowNodeRightsGuardInterface {
 	}//end assertCallerMayDeclareActionSteps()
 
 	/**
-	 * Refuse unless the user holds the right of every step; no user holds none.
+	 * Refuse unless the user holds the right of every guarded step; no user holds none.
 	 *
-	 * @param IUser|null                $user     The author, or null.
-	 * @param array<string, mixed>      $document The document being saved.
-	 * @param array<string, mixed>|null $stored   The stored document, or null.
+	 * @param IUser|null                                              $user  The author, or null.
+	 * @param array<int, array{type: string, label: string, right: string}> $steps The guarded steps, in order.
 	 *
 	 * @return void
 	 *
 	 * @throws FlowNodeRightRefused For the first step whose right the user lacks.
 	 */
-	private function assertHolds(?IUser $user, array $document, ?array $stored): void {
+	private function assertHolds(?IUser $user, array $steps): void {
 		$held = [];
-		foreach ($this->guardedSteps(document: $document, stored: $stored) as $step) {
+		foreach ($steps as $step) {
 			$right          = $step['right'];
 			$held[$right] ??= $this->userMay(user: $user, right: $right);
 			if ($held[$right] === false) {
@@ -208,7 +216,7 @@ class FlowNodeRightsGuard implements FlowNodeRightsGuardInterface {
 	 */
 	private function guardedSteps(array $document, ?array $stored): array {
 		$guarded = [];
-		foreach ([...$this->steps(document: $document), ...$this->steps(document: ($stored ?? []))] as $step) {
+		foreach ([...$this->steps->of(document: $document), ...$this->steps->of(document: ($stored ?? []))] as $step) {
 			$right = $this->rightFor(type: $step['type'], config: $step['config']);
 			if ($right !== null) {
 				$guarded[] = $step + ['right' => $right];
@@ -282,6 +290,32 @@ class FlowNodeRightsGuard implements FlowNodeRightsGuardInterface {
 	}//end nodeRights()
 
 	/**
+	 * The administrator's map of node type to right (null lifts a node's own right).
+	 *
+	 * @return array<string, string|null>
+	 *
+	 * @spec openspec/specs/flow-engine/spec.md#requirement-a-flow-step-type-can-require-a-named-right
+	 */
+	#[\Override]
+	public function adminMap(): array {
+		return $this->map->read();
+	}//end adminMap()
+
+	/**
+	 * Store the administrator's map of node type to right.
+	 *
+	 * @param array<string, string|null> $map The map.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/flow-engine/spec.md#requirement-a-flow-step-type-can-require-a-named-right
+	 */
+	#[\Override]
+	public function setAdminMap(array $map): void {
+		$this->map->write(map: $map);
+	}//end setAdminMap()
+
+	/**
 	 * The rights the registered nodes declare, skipping the node types the administrator's map overrides.
 	 *
 	 * @param array<string, string|null> $map The administrator's map.
@@ -298,7 +332,7 @@ class FlowNodeRightsGuard implements FlowNodeRightsGuardInterface {
 			}
 
 			foreach ($node->declaredRights() as $right => $description) {
-				$rights = self::withRight(rights: $rights, right: (string) $right, description: (string) $description, type: $type);
+				$rights = self::withRight(rights: $rights, requirement: ['right' => (string) $right, 'description' => (string) $description, 'type' => $type]);
 			}
 		}
 
@@ -338,137 +372,12 @@ class FlowNodeRightsGuard implements FlowNodeRightsGuardInterface {
 		foreach ($map as $type => $right) {
 			if ($right !== null) {
 				$description = sprintf('Use the step "%s" in a flow (set by an administrator).', $type);
-				$rights      = self::withRight(rights: $rights, right: $right, description: $description, type: (string) $type);
+				$rights      = self::withRight(rights: $rights, requirement: ['right' => $right, 'description' => $description, 'type' => (string) $type]);
 			}
 		}
 
 		return $rights;
 	}//end withMappedRights()
-
-	/**
-	 * The administrator's map of node type to right (null lifts a node's own right).
-	 *
-	 * A malformed stored map is read as empty, so the nodes' own declarations
-	 * apply: the built-in rights cannot be lifted by a broken value.
-	 *
-	 * @return array<string, string|null>
-	 *
-	 * @spec openspec/specs/flow-engine/spec.md#requirement-a-flow-step-type-can-require-a-named-right
-	 */
-	#[\Override]
-	public function adminMap(): array {
-		$decoded = json_decode($this->appConfig->getValueString(self::APP_ID, self::CONFIG_KEY, '{}'), true);
-		if (is_array($decoded) === false) {
-			return [];
-		}
-
-		$map = [];
-		foreach ($decoded as $type => $right) {
-			if (self::isMapEntry(type: $type, right: $right) === true) {
-				$map[$type] = $right;
-			}
-		}
-
-		return $map;
-	}//end adminMap()
-
-	/**
-	 * Whether a stored map entry is a non-empty node type with a non-empty right or null.
-	 *
-	 * @param mixed $type  The stored key.
-	 * @param mixed $right The stored value.
-	 *
-	 * @return bool True when the entry is well-formed.
-	 */
-	private static function isMapEntry(mixed $type, mixed $right): bool {
-		return is_string($type) === true && $type !== '' && self::isRightValue(right: $right) === true;
-	}//end isMapEntry()
-
-	/**
-	 * Whether a stored right is a non-empty string or null (null lifts a node's own right).
-	 *
-	 * @param mixed $right The stored value.
-	 *
-	 * @return bool True when well-formed.
-	 */
-	private static function isRightValue(mixed $right): bool {
-		return $right === null || (is_string($right) === true && $right !== '');
-	}//end isRightValue()
-
-	/**
-	 * Store the administrator's map of node type to right.
-	 *
-	 * @param array<string, string|null> $map The map.
-	 *
-	 * @return void
-	 *
-	 * @spec openspec/specs/flow-engine/spec.md#requirement-a-flow-step-type-can-require-a-named-right
-	 */
-	#[\Override]
-	public function setAdminMap(array $map): void {
-		$this->appConfig->setValueString(self::APP_ID, self::CONFIG_KEY, (string) json_encode((object) $map, JSON_UNESCAPED_SLASHES));
-	}//end setAdminMap()
-
-	/**
-	 * The typed steps of a document, on its nodes and (older shape) its edges.
-	 *
-	 * @param array<string, mixed> $document The document.
-	 *
-	 * @return array<int, array{type: string, config: array<string, mixed>, label: string}>
-	 */
-	private function steps(array $document): array {
-		$steps = [];
-		foreach (['nodes', 'edges'] as $list) {
-			foreach (self::arrayOrEmpty(value: ($document[$list] ?? null)) as $index => $entry) {
-				$step = self::stepOf(entry: $entry, index: $index);
-				if ($step !== null) {
-					$steps[] = $step;
-				}
-			}
-		}
-
-		return $steps;
-	}//end steps()
-
-	/**
-	 * One typed step of a node or edge entry, or null when the entry carries no type.
-	 *
-	 * @param mixed      $entry The node or edge entry.
-	 * @param int|string $index Its position in the list.
-	 *
-	 * @return array{type: string, config: array<string, mixed>, label: string}|null
-	 */
-	private static function stepOf(mixed $entry, int|string $index): ?array {
-		if (is_array($entry) === false) {
-			return null;
-		}
-
-		$type = trim((string) ($entry['type'] ?? ''));
-		if ($type === '') {
-			return null;
-		}
-
-		return [
-			'type' => $type,
-			'config' => self::arrayOrEmpty(value: ($entry['config'] ?? [])),
-			'label' => (string) ($entry['label'] ?? $entry['name'] ?? $entry['id'] ?? $index),
-		];
-	}//end stepOf()
-
-	/**
-	 * The value when it is an array, otherwise an empty array.
-	 *
-	 * @param mixed $value The value.
-	 *
-	 * @return array<mixed>
-	 */
-	private static function arrayOrEmpty(mixed $value): array {
-		if (is_array($value) === false) {
-			return [];
-		}
-
-		return $value;
-	}//end arrayOrEmpty()
 
 	/**
 	 * The registered node of a type, or null when none is.
@@ -489,13 +398,12 @@ class FlowNodeRightsGuard implements FlowNodeRightsGuardInterface {
 	 * The rights list with one more node type requiring a right.
 	 *
 	 * @param array<string, array{description: string, nodeTypes: array<int, string>}> $rights      The list so far.
-	 * @param string                                                                   $right       The right.
-	 * @param string                                                                   $description Its description.
-	 * @param string                                                                   $type        The node type.
+	 * @param array{right: string, description: string, type: string}                  $requirement The right, its description, the node type.
 	 *
 	 * @return array<string, array{description: string, nodeTypes: array<int, string>}>
 	 */
-	private static function withRight(array $rights, string $right, string $description, string $type): array {
+	private static function withRight(array $rights, array $requirement): array {
+		['right' => $right, 'description' => $description, 'type' => $type] = $requirement;
 		$rights[$right] ??= ['description' => $description, 'nodeTypes' => []];
 		if (in_array($type, $rights[$right]['nodeTypes'], true) === false) {
 			$rights[$right]['nodeTypes'][] = $type;

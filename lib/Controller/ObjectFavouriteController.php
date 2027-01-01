@@ -39,10 +39,11 @@ namespace OCA\OpenRegister\Controller;
 
 use OCA\OpenRegister\Controller\Support\ObjectFavouriteControllerServices;
 use OCA\OpenRegister\Controller\Support\ObjectLinkRoute;
-use OCA\OpenRegister\Controller\Support\ObjectSharingEndpoint;
 use OCA\OpenRegister\Kernel\Contracts\AppIdentity;
+use OCA\OpenRegister\Kernel\Contracts\Core\ObjectSharingEndpointInterface;
 use OCA\OpenRegister\Kernel\Contracts\ObjectRef;
 use OCA\OpenRegister\Notifications\Db\Watcher;
+use OCA\OpenRegister\Db\ObjectEntity;
 use OCA\OpenRegister\Service\Interaction\AddressedObject;
 use OCP\AppFramework\Controller;
 use OCP\AppFramework\Http\Attribute\NoAdminRequired;
@@ -61,9 +62,9 @@ class ObjectFavouriteController extends Controller {
 	 * An object the caller cannot READ is refused with 404 rather than 403, so
 	 * these endpoints cannot be used to probe which object ids exist.
 	 *
-	 * @var ObjectSharingEndpoint
+	 * @var ObjectSharingEndpointInterface
 	 */
-	private readonly ObjectSharingEndpoint $endpoint;
+	private readonly ObjectSharingEndpointInterface $endpoint;
 
 	/**
 	 * The controller's collaborators.
@@ -85,7 +86,7 @@ class ObjectFavouriteController extends Controller {
 		parent::__construct(appName: AppIdentity::APP_ID, request: $request);
 		$this->services = $services;
 		$failure = 'Could not complete the favourite request';
-		$this->endpoint = new ObjectSharingEndpoint(objectService: $services->objectService, logger: $services->logger, file: __FILE__, failure: $failure);
+		$this->endpoint = $services->endpoints->endpoint(file: __FILE__, failure: $failure);
 	}//end __construct()
 
 	/**
@@ -123,22 +124,47 @@ class ObjectFavouriteController extends Controller {
 			return $object;
 		}
 
-		$star = fn (): Watcher => $this->services->favourites->star(target: new AddressedObject(
-			object: $object,
-			register: (string)$ref->register,
-			schema: (string)$ref->schema
-		));
-		$favourite = $this->endpoint->run(operation: $star, context: 'star');
+		$favourite = $this->starResolved(ref: $ref, object: $object);
 		if ($favourite instanceof JSONResponse) {
 			return $favourite;
 		}
 
+		return $this->starredResponse(favourite: $favourite, ref: $ref);
+	}//end starForObject()
+
+	/**
+	 * The answer to a star: the favourite, flagged as favourite and watching, with the deprecation headers.
+	 *
+	 * @param Watcher   $favourite The favourite.
+	 * @param ObjectRef $ref       The object as addressed.
+	 *
+	 * @return JSONResponse
+	 */
+	private function starredResponse(Watcher $favourite, ObjectRef $ref): JSONResponse {
 		$body = array_merge($favourite->jsonSerialize(), ['favourite' => true, 'watching' => true]);
 		return $this->deprecated(
 			response: new JSONResponse($body),
 			route: new ObjectLinkRoute(register: (string)$ref->register, schema: (string)$ref->schema, id: $ref->id)
 		);
-	}//end starForObject()
+	}//end starredResponse()
+
+	/**
+	 * Star the resolved object for the caller, through the endpoint's error handling.
+	 *
+	 * @param ObjectRef    $ref    The register, schema and id the caller addressed.
+	 * @param ObjectEntity $object The resolved object.
+	 *
+	 * @return Watcher|JSONResponse The favourite, or the refusal.
+	 */
+	private function starResolved(ObjectRef $ref, ObjectEntity $object): Watcher|JSONResponse {
+		$star = fn (): Watcher => $this->services->favourites->star(target: new AddressedObject(
+			object: $object,
+			register: (string)$ref->register,
+			schema: (string)$ref->schema
+		));
+
+		return $this->endpoint->run(operation: $star, context: 'star');
+	}//end starResolved()
 
 	/**
 	 * Remove the calling user's star from an object.

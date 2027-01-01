@@ -12,7 +12,7 @@ SPARQL is an adapter over the magic engine. The engine owns the data and the acc
 
 ### Requirement: Every schema MUST expose a predicate map derived from its JSON-LD context (REQ-SEA-001)
 
-`PredicateMap::forSchema(Schema)` MUST map each predicate IRI to the property it stands for (a column or a JSON pointer) and back, derived from `JsonLdContextService` so that the SPARQL predicate of a property equals its JSON-LD term IRI. `rdf:type` MUST map to the schema's `@type`. Metadata MUST be limited to `or:register`, `or:schema`, `or:urn`, `or:version`, `or:created`, `or:updated`, `or:name` and `or:description`. Encrypted properties, write-only properties and properties marked `x-openregister-sparql: false` MUST have no predicate. Literals MUST be typed from the column type and JSON Schema format (`integer` to `xsd:integer`, `number` to `xsd:decimal`, `boolean` to `xsd:boolean`, `format: date` to `xsd:date`, `format: date-time` to `xsd:dateTime`, `format: uri` to an IRI, relations to the thing IRI, `i18n` to one `rdf:langString` per language, else `xsd:string`).
+`PredicateMapBuilder::forSchema(Register, Schema)` (the register names the context the IRIs come from) MUST return a `PredicateMap` that maps each predicate IRI to the property it stands for (a column or a JSON pointer) and back, derived from `JsonLdContextService` so that the SPARQL predicate of a property equals its JSON-LD term IRI. `rdf:type` MUST map to the schema's `@type`. Metadata MUST be limited to `or:register`, `or:schema`, `or:urn`, `or:version`, `or:created`, `or:updated`, `or:name` and `or:description`. Encrypted properties, write-only properties and properties marked `x-openregister-sparql: false` MUST have no predicate. Literals MUST be typed from the column type and JSON Schema format (`integer` to `xsd:integer`, `number` to `xsd:decimal`, `boolean` to `xsd:boolean`, `format: date` to `xsd:date`, `format: date-time` to `xsd:dateTime`, `format: uri` to an IRI, relations to the thing IRI, `i18n` to one `rdf:langString` per language, else `xsd:string`).
 
 #### Scenario: Schema.org mapped property
 - GIVEN schema `persoon` with `jsonld.properties.name = https://schema.org/name`
@@ -60,7 +60,7 @@ SPARQL is an adapter over the magic engine. The engine owns the data and the acc
 
 ### Requirement: A scan MUST be able to unpivot its visible properties into triples (REQ-SEA-004)
 
-A `Scan` in unpivot mode MUST produce `(subject, predicate, object, datatype, lang)` rows over every column the caller may read, so an unbound predicate pattern can be answered. The number of unpivoted columns per plan MUST be capped (default 2,000) and exceeding it MUST fail with `query_too_complex`.
+A `Scan` in unpivot mode MUST produce `(subject, predicate, object, datatype, lang)` rows over every column the caller may read, so an unbound predicate pattern can be answered. The number of unpivoted columns per plan MUST be capped (default 2,000) and exceeding it MUST fail with `query_too_complex`. A boolean property's object MUST be the text `true` or `false` on every database (the adapter normalises it, as PostgreSQL stores a boolean and SQLite and MySQL an integer), a scan with no readable property MUST return no triples without a syntax error on every dialect, and properties that sanitise to one column MUST yield each triple once.
 
 #### Scenario: Unbound predicate
 - GIVEN schema `pand` with visible columns `bouwjaar` and `straat` and a hidden `taxatie`

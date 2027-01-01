@@ -26,7 +26,7 @@ namespace OCA\OpenRegister\Controller\Support;
 
 use OCA\OpenRegister\Kernel\Contracts\AppIdentity;
 use OCA\OpenRegister\Kernel\Contracts\ExampleSetListingInterface;
-use OCA\OpenRegister\Service\DemoDataServiceInterface;
+use OCA\OpenRegister\Kernel\Contracts\Core\DemoDataServiceInterface;
 use OCP\IAppConfig;
 
 /**
@@ -76,9 +76,6 @@ final class SetupStatusReader {
 	 * @spec openspec/specs/first-time-setup/spec.md
 	 */
 	public function read(): array {
-		$demoDecided = $this->appConfig->getValueString(AppIdentity::APP_ID, self::DEMO_DECIDED_KEY, '') !== '';
-		$picked      = $this->appConfig->getValueString(AppIdentity::APP_ID, self::DATASET_KEY, '');
-
 		return [
 			'version'   => self::SETUP_VERSION,
 			'completed' => true,
@@ -90,15 +87,27 @@ final class SetupStatusReader {
 			// with their last run, for the wizard's example-set step. Same
 			// source as SetupController::status(), so page and endpoint agree.
 			'exampleSets' => $this->exampleSetRows(),
-			'steps'     => [
-				'welcome'      => ['done' => true],
-				'demo-data'    => ['done' => ($demoDecided === true || $picked !== '')],
-				// Optional: answered by loading or skipping a set, like the dataset step.
-				'example-sets' => ['done' => ($demoDecided === true || $picked !== '')],
-				'done'         => ['done' => true],
-			],
+			'steps'     => $this->steps(),
 		];
 	}//end read()
+
+	/**
+	 * The wizard's steps and whether each is done.
+	 *
+	 * @return array<string, array{done: bool}> The steps.
+	 */
+	private function steps(): array {
+		$demoDecided = $this->appConfig->getValueString(AppIdentity::APP_ID, self::DEMO_DECIDED_KEY, '') !== '';
+		$picked      = $this->appConfig->getValueString(AppIdentity::APP_ID, self::DATASET_KEY, '');
+
+		return [
+			'welcome'      => ['done' => true],
+			'demo-data'    => ['done' => ($demoDecided === true || $picked !== '')],
+			// Optional: answered by loading or skipping a set, like the dataset step.
+			'example-sets' => ['done' => ($demoDecided === true || $picked !== '')],
+			'done'         => ['done' => true],
+		];
+	}//end steps()
 
 	/**
 	 * The example sets, each with the `name` the wizard step shows, as SetupController::exampleSetRows() names them.

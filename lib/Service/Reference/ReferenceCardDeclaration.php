@@ -134,7 +134,7 @@ final class ReferenceCardDeclaration {
 		foreach (['titleProperty', 'imageProperty'] as $key) {
 			$named = ($block[$key] ?? null);
 			if ($named !== null && self::names(property: $named, properties: $properties) === false) {
-				$faults[] = self::ANNOTATION . '.' . $key . ' "' . (string)json_encode($named) . '" is not a property of this schema.';
+				$faults[] = self::ANNOTATION . '.' . $key . ' ' . (string)json_encode($named) . ' is not a property of this schema.';
 			}
 		}
 
@@ -178,7 +178,7 @@ final class ReferenceCardDeclaration {
 		$faults = [];
 		foreach ($summary as $named) {
 			if (self::names(property: $named, properties: $properties) === false) {
-				$faults[] = self::ANNOTATION . '.summary "' . (string)json_encode($named) . '" is not a property of this schema.';
+				$faults[] = self::ANNOTATION . '.summary ' . (string)json_encode($named) . ' is not a property of this schema.';
 			}
 		}
 

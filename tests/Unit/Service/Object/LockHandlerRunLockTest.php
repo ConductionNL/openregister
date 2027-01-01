@@ -45,27 +45,27 @@ use OCA\OpenRegister\Tests\Support\AuditTrailEvents;
 use OCP\IGroupManager;
 use OCP\IUser;
 use OCP\IUserSession;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 
-/**
- * @covers \OCA\OpenRegister\Service\Object\LockHandler
- * @uses \OCA\OpenRegister\Db\ObjectEntity
- * @uses \OCA\OpenRegister\Db\AuditTrail\NamedActor
- * @uses \OCA\OpenRegister\Db\AuditTrail\ObjectAuditEvent
- * @uses \OCA\OpenRegister\Db\AuditTrail\ObjectAuditEventOptions
- * @uses \OCA\OpenRegister\Db\LockTerms
- * @uses \OCA\OpenRegister\Kernel\Contracts\Value\UnlockRequest
- * @uses \OCA\OpenRegister\Service\Object\LockAuthorization
- * @uses \OCA\OpenRegister\Service\Object\LockStores
- * @uses   \OCA\OpenRegister\Db\AuditTrail
- * @uses   \OCA\OpenRegister\Db\AuditTrail\AuditedChange
- * @uses   \OCA\OpenRegister\Db\Register
- * @uses   \OCA\OpenRegister\Db\Schema
- * @uses   \OCA\OpenRegister\Kernel\Contracts\Core\ObjectAuditEntry
- * @uses \OCA\OpenRegister\Contract\UnlockRequest
- * @uses   \OCA\OpenRegister\Db\AuditTrail\AuditedChangeDetails
- */
+#[CoversClass(\OCA\OpenRegister\Service\Object\LockHandler::class)]
+#[UsesClass(\OCA\OpenRegister\Db\ObjectEntity::class)]
+#[UsesClass(\OCA\OpenRegister\Db\AuditTrail\NamedActor::class)]
+#[UsesClass(\OCA\OpenRegister\Db\AuditTrail\ObjectAuditEvent::class)]
+#[UsesClass(\OCA\OpenRegister\Db\AuditTrail\ObjectAuditEventOptions::class)]
+#[UsesClass(\OCA\OpenRegister\Db\LockTerms::class)]
+#[UsesClass(\OCA\OpenRegister\Kernel\Contracts\Value\UnlockRequest::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Object\LockAuthorization::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Object\LockStores::class)]
+#[UsesClass(\OCA\OpenRegister\Db\AuditTrail::class)]
+#[UsesClass(\OCA\OpenRegister\Db\AuditTrail\AuditedChange::class)]
+#[UsesClass(\OCA\OpenRegister\Db\Register::class)]
+#[UsesClass(\OCA\OpenRegister\Db\Schema::class)]
+#[UsesClass(\OCA\OpenRegister\Kernel\Contracts\Core\ObjectAuditEntry::class)]
+#[UsesClass(\OCA\OpenRegister\Db\AuditTrail\AuditedChangeDetails::class)]
+#[UsesClass(\OCA\OpenRegister\Db\RunObjectLock::class)]
 final class LockHandlerRunLockTest extends TestCase {
 
 	private const RUN_A = 'run-aaaaaaaa-0000-0000-0000-000000000001';
@@ -148,7 +148,7 @@ final class LockHandlerRunLockTest extends TestCase {
 	 * @return void
 	 */
 	private function resolvesTo(ObjectEntity $object): void {
-		$this->magic->method('findAcrossAllSources')->willReturn(
+		$this->magic->method('findAcross')->willReturn(
 			[
 				'object' => $object,
 				'register' => new Register(),
@@ -211,7 +211,7 @@ final class LockHandlerRunLockTest extends TestCase {
 		$admin->method('getUID')->willReturn('admin');
 		$this->session->method('getUser')->willReturn($admin);
 		$this->groups->method('isAdmin')->willReturn(true);
-		$this->magic->method('unlockObjectEntity')->willReturn(new ObjectEntity());
+		$this->magic->method('unlockIn')->willReturn(new ObjectEntity());
 
 		$recorded = [];
 		$this->audit->method('writeObjectEvent')->willReturnCallback(AuditTrailEvents::positional(
@@ -263,7 +263,7 @@ final class LockHandlerRunLockTest extends TestCase {
 		$owner->method('getUID')->willReturn('owner-uid');
 		$this->session->method('getUser')->willReturn($owner);
 		$this->groups->method('isAdmin')->willReturn(false);
-		$this->magic->method('unlockObjectEntity')->willReturn(new ObjectEntity());
+		$this->magic->method('unlockIn')->willReturn(new ObjectEntity());
 
 		$this->assertTrue($this->handler()->unlock(request: new UnlockRequest(identifier: self::OBJ, advisory: false, runUuid: null, break: false)));
 	}//end testTheObjectOwnerCanStillUnlockAUserLock()

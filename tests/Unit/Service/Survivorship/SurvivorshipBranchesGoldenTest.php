@@ -23,28 +23,29 @@ use OCA\OpenRegister\Service\Survivorship\SurvivorshipResolver;
 use OCA\OpenRegister\Service\Survivorship\SurvivorshipTrustLookup;
 use OCA\OpenRegister\Service\Survivorship\SourceFreshness;
 use OCA\OpenRegister\Service\Survivorship\TierPosition;
+use OCA\OpenRegister\Service\Survivorship\TierResolutionRun;
 use OCA\OpenRegister\Service\Survivorship\TrustTierResolver;
 use OCA\OpenRegister\Service\Survivorship\TrustTuple;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 
-/**
- * @covers \OCA\OpenRegister\Service\Survivorship\SurvivorshipResolver
- * @covers \OCA\OpenRegister\Service\Survivorship\TrustTierResolver
- * @covers \OCA\OpenRegister\Service\Survivorship\SurvivorshipAnnotationValidator
- * @uses \OCA\OpenRegister\Service\Survivorship\AttributeClaim
- * @uses \OCA\OpenRegister\Service\Survivorship\CandidateStanding
- * @uses \OCA\OpenRegister\Service\Survivorship\GoldenRecordRequest
- * @uses \OCA\OpenRegister\Service\Survivorship\SourceFreshness
- * @uses \OCA\OpenRegister\Service\Survivorship\SurvivorshipDate
- * @uses \OCA\OpenRegister\Service\Survivorship\SurvivorshipRun
- * @uses \OCA\OpenRegister\Service\Survivorship\SurvivorshipSource
- * @uses \OCA\OpenRegister\Service\Survivorship\SurvivorshipTierPolicy
- * @uses \OCA\OpenRegister\Service\Survivorship\SurvivorshipTrustLookup
- * @uses \OCA\OpenRegister\Service\Survivorship\TierPosition
- * @uses \OCA\OpenRegister\Service\Survivorship\TierResolutionRun
- * @uses \OCA\OpenRegister\Service\Survivorship\TrustTuple
- * @uses \OCA\OpenRegister\Service\Survivorship\MdmAnnotationChecks
- */
+#[CoversClass(\OCA\OpenRegister\Service\Survivorship\SurvivorshipResolver::class)]
+#[CoversClass(\OCA\OpenRegister\Service\Survivorship\TrustTierResolver::class)]
+#[CoversClass(\OCA\OpenRegister\Service\Survivorship\SurvivorshipAnnotationValidator::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Survivorship\AttributeClaim::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Survivorship\CandidateStanding::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Survivorship\GoldenRecordRequest::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Survivorship\SourceFreshness::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Survivorship\SurvivorshipDate::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Survivorship\SurvivorshipRun::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Survivorship\SurvivorshipSource::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Survivorship\SurvivorshipTierPolicy::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Survivorship\SurvivorshipTrustLookup::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Survivorship\TierPosition::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Survivorship\TierResolutionRun::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Survivorship\TrustTuple::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Survivorship\MdmAnnotationChecks::class)]
 final class SurvivorshipBranchesGoldenTest extends TestCase {
 
 	/**
@@ -264,17 +265,17 @@ final class SurvivorshipBranchesGoldenTest extends TestCase {
 			$base + ['trustTier' => 'tin', 'effectiveFrom' => 'garbage'],
 			['entityType' => 'org', 'attribute' => 'name', 'sourceSystem' => 'erp', 'trustTier' => 'gold'],
 		];
-		$this->assertSame('silver', $resolver->resolveTier(new TrustTuple('org', 'name', 'crm'), $rows, $this->asOf()));
-		$this->assertNull($resolver->resolveTier(new TrustTuple('org', 'name', 'none'), $rows, $this->asOf()));
+		$this->assertSame('silver', $resolver->resolveTier(new TierResolutionRun(new TrustTuple('org', 'name', 'crm'), $this->asOf()), $rows));
+		$this->assertNull($resolver->resolveTier(new TierResolutionRun(new TrustTuple('org', 'name', 'none'), $this->asOf()), $rows));
 
 		// Equal ranks: the later row wins.
 		$ties = [$base + ['trustTier' => 'one'], $base + ['trustTier' => 'two']];
-		$this->assertSame('two', $resolver->resolveTier(new TrustTuple('org', 'name', 'crm'), $ties, $this->asOf()));
+		$this->assertSame('two', $resolver->resolveTier(new TierResolutionRun(new TrustTuple('org', 'name', 'crm'), $this->asOf()), $ties));
 		$dated = [$base + ['trustTier' => 'one', 'effectiveFrom' => '2026-01-01'], $base + ['trustTier' => 'two', 'effectiveFrom' => '2026-01-01']];
-		$this->assertSame('two', $resolver->resolveTier(new TrustTuple('org', 'name', 'crm'), $dated, $this->asOf()));
+		$this->assertSame('two', $resolver->resolveTier(new TierResolutionRun(new TrustTuple('org', 'name', 'crm'), $this->asOf()), $dated));
 		// Exactly asOf is effective.
 		$exact = [$base + ['trustTier' => 'now', 'effectiveFrom' => '2026-06-01T00:00:00+00:00']];
-		$this->assertSame('now', $resolver->resolveTier(new TrustTuple('org', 'name', 'crm'), $exact, $this->asOf()));
+		$this->assertSame('now', $resolver->resolveTier(new TierResolutionRun(new TrustTuple('org', 'name', 'crm'), $this->asOf()), $exact));
 	}//end testResolveTierBranches()
 
 	/**

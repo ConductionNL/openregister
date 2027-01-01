@@ -23,6 +23,7 @@ declare(strict_types=1);
 namespace OCA\OpenRegister\Notifications\Service;
 
 use OCA\OpenRegister\Db\ObjectEntity;
+use OCA\OpenRegister\Kernel\Contracts\Core\ObjectAuditEntry;
 use OCA\OpenRegister\Kernel\Contracts\Value\NoteDraft;
 
 /**
@@ -56,7 +57,7 @@ interface TimelineVisibilityServiceInterface {
 	 *
 	 * @return string Either `internal` or `public`.
 	 *
-	 * @spec openspec/changes/timeline-entry-visibility/specs/object-interactions/spec.md
+	 * @spec openspec/specs/object-interactions/spec.md
 	 */
 	public function normalise(?string $value): string;
 
@@ -72,7 +73,7 @@ interface TimelineVisibilityServiceInterface {
 	 *
 	 * @return boolean True when the caller holds `update` on the object.
 	 *
-	 * @spec openspec/changes/timeline-entry-visibility/specs/object-interactions/spec.md
+	 * @spec openspec/specs/object-interactions/spec.md
 	 */
 	public function mayManage(?ObjectEntity $object): bool;
 
@@ -89,7 +90,7 @@ interface TimelineVisibilityServiceInterface {
 	 *
 	 * @return string|null `public`, `internal`, or null for the unfiltered view.
 	 *
-	 * @spec openspec/changes/timeline-entry-visibility/specs/integration-activity/spec.md
+	 * @spec openspec/specs/integration-activity/spec.md
 	 */
 	public function effectiveFilter(?ObjectEntity $object, ?string $requested): ?string;
 
@@ -104,7 +105,7 @@ interface TimelineVisibilityServiceInterface {
 	 *
 	 * @return array<int,mixed> The admitted rows, re-indexed.
 	 *
-	 * @spec openspec/changes/timeline-entry-visibility/specs/integration-activity/spec.md
+	 * @spec openspec/specs/integration-activity/spec.md
 	 */
 	public function filterRows(array $rows, ?string $filter): array;
 
@@ -120,7 +121,52 @@ interface TimelineVisibilityServiceInterface {
 	 *
 	 * @return boolean True when the leaf's rows carry a timeline visibility.
 	 *
-	 * @spec openspec/changes/timeline-entry-visibility/specs/integration-activity/spec.md
+	 * @spec openspec/specs/integration-activity/spec.md
 	 */
 	public function isTimelineIntegration(string $integrationId): bool;
+
+	/**
+	 * Whether a raw value names a valid flag at all.
+	 *
+	 * @param string|null $value The raw value from a payload.
+	 *
+	 * @return boolean True when the value is `internal` or `public`.
+	 *
+	 * @spec openspec/specs/object-interactions/spec.md
+	 */
+	public function isKnownValue(?string $value): bool;
+
+	/**
+	 * Whether the caller manages this object, the right to rewrite what a note says.
+	 *
+	 * @param ObjectEntity|null $object The object the note hangs on.
+	 *
+	 * @return boolean True when the caller holds `manage` on the object.
+	 *
+	 * @spec openspec/specs/object-interactions/spec.md
+	 */
+	public function mayManageObject(?ObjectEntity $object): bool;
+
+	/**
+	 * Record a note's move across the counter on the object's audit trail.
+	 *
+	 * @param ObjectEntity       $object The object the note hangs on.
+	 * @param NoteVisibilityMove $move   The note and its values before and after.
+	 *
+	 * @return boolean True when an audit entry was written.
+	 *
+	 * @spec openspec/specs/object-interactions/spec.md
+	 */
+	public function auditNoteMove(ObjectEntity $object, NoteVisibilityMove $move): bool;
+
+	/**
+	 * Record another timeline event (e.g. an entry's withdrawal) on the object's audit trail.
+	 *
+	 * @param ObjectAuditEntry $event The object the entry hangs on, the audit action and its context.
+	 *
+	 * @return boolean True when an audit entry was written.
+	 *
+	 * @spec openspec/specs/object-lifecycle/spec.md#requirement-a-record-closes-to-new-entries-and-an-entry-can-be-withdrawn-or-locked-req-oas-006
+	 */
+	public function auditTimelineEvent(ObjectAuditEntry $event): bool;
 }//end interface

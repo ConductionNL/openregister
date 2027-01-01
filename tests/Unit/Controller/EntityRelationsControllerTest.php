@@ -70,8 +70,7 @@ use Psr\Log\LoggerInterface;
  * relocated here from the retired FileTextControllerAnonymizeTest (the dev
  * anonymise endpoint no longer accepts `bases`).
  *
- * @spec openspec/changes/entity-relation-grondslagen/specs/entity-relation-grondslagen/spec.md
- * @spec openspec/changes/entity-relation-grondslagen/tasks.md#task-4.2
+ * @spec openspec/specs/entity-relation-grondslagen/spec.md
  */
 class EntityRelationsControllerTest extends TestCase {
 

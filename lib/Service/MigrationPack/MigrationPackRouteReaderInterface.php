@@ -15,7 +15,7 @@
  *
  * @link https://OpenRegister.app
  *
- * @spec openspec/changes/archive/2026-12-05-migration-pack-editor-ui/specs/migration-mapping-packs/spec.md#requirement-create-and-update-must-accept-a-definition-envelope-and-keep-the-route-id
+ * @spec openspec/specs/migration-mapping-packs/spec.md#requirement-create-and-update-must-accept-a-definition-envelope-and-keep-the-route-id
  */
 
 declare(strict_types=1);
@@ -43,7 +43,7 @@ interface MigrationPackRouteReaderInterface {
 	 *
 	 * @return int
 	 *
-	 * @spec openspec/changes/archive/2026-12-05-migration-pack-editor-ui/specs/migration-mapping-packs/spec.md#requirement-create-and-update-must-accept-a-definition-envelope-and-keep-the-route-id
+	 * @spec openspec/specs/migration-mapping-packs/spec.md#requirement-create-and-update-must-accept-a-definition-envelope-and-keep-the-route-id
 	 */
 	public function routeId(IRequest $request, int $dispatchedId): int;
 
@@ -60,7 +60,7 @@ interface MigrationPackRouteReaderInterface {
 	 *
 	 * @throws \OCA\OpenRegister\Exception\MigrationPackRequestException When it is not a date-time as the API answers `updatedAt`.
 	 *
-	 * @spec openspec/changes/archive/2026-12-05-migration-pack-editor-ui/specs/migration-mapping-packs/spec.md#requirement-create-and-update-must-accept-a-definition-envelope-and-keep-the-route-id
+	 * @spec openspec/specs/migration-mapping-packs/spec.md#requirement-create-and-update-must-accept-a-definition-envelope-and-keep-the-route-id
 	 */
 	public function expectedUpdatedAt(IRequest $request): ?DateTimeImmutable;
 }//end interface

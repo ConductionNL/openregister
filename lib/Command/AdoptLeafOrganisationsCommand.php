@@ -50,15 +50,13 @@ declare(strict_types=1);
 
 namespace OCA\OpenRegister\Command;
 
+use OCA\OpenRegister\Command\Support\CommandOptions;
 use OCA\OpenRegister\Contract\RegisterSchemaSlugs;
 use DateTime;
 use OCA\OpenRegister\Db\Organisation;
-use OCA\OpenRegister\Db\OrganisationMapperInterface;
-use OCA\OpenRegister\Kernel\Contracts\ObjectOperationsInterface;
 use Psr\Log\LoggerInterface;
 use Symfony\Component\Console\Command\Command;
 use Symfony\Component\Console\Input\InputInterface;
-use Symfony\Component\Console\Input\InputOption;
 use Symfony\Component\Console\Output\OutputInterface;
 use Throwable;
 
@@ -94,23 +92,6 @@ class AdoptLeafOrganisationsCommand extends Command {
 	 *
 	 * @var array<string, string>
 	 */
-	/**
-	 * The command's options: name, mode, help text and default.
-	 *
-	 * @var array<int, array{0: string, 1: int, 2: string, 3: string|null}>
-	 */
-	private const OPTIONS = [
-		['register', InputOption::VALUE_REQUIRED, 'The register slug holding the leaf organisation objects (for example `publication`).', null],
-		['schema', InputOption::VALUE_REQUIRED, 'The leaf schema slug to adopt from. Defaults to `organization`.', 'organization'],
-		['apply', InputOption::VALUE_NONE, 'Actually write. Without this flag the command reports what it WOULD do.', null],
-		[
-			'rollback',
-			InputOption::VALUE_NONE,
-			'Undo an earlier adoption of this register and schema: remove the Organisations it created that nobody joined or merged into since.',
-			null,
-		],
-	];
-
 	private const FIELD_MAP = [
 		'name' => 'Name',
 		'summary' => 'Summary',
@@ -129,17 +110,15 @@ class AdoptLeafOrganisationsCommand extends Command {
 	/**
 	 * Wire the mappers and the object reader.
 	 *
-	 * @param OrganisationMapperInterface $organisationMapper The Organisation mapper.
-	 * @param ObjectOperationsInterface      $objectService      Reader for the leaf objects.
-	 * @param LoggerInterface    $logger             Logger.
+	 * @param LeafOrganisationStores $stores The Organisation mapper and the reader for the leaf objects.
+	 * @param LoggerInterface        $logger Logger.
 	 *
 	 * @return void
 	 *
 	 * @spec openspec/changes/consolidate-organisation-on-or/specs/consolidated-organisation/spec.md#requirement-a-leaf-apps-organisations-are-adopted-not-re-created-req-org-106
 	 */
 	public function __construct(
-		private readonly OrganisationMapperInterface $organisationMapper,
-		private readonly ObjectOperationsInterface $objectService,
+		private readonly LeafOrganisationStores $stores,
 		private readonly LoggerInterface $logger,
 	) {
 		parent::__construct();
@@ -160,9 +139,7 @@ class AdoptLeafOrganisationsCommand extends Command {
 				. 'preserving each uuid and recording a merge where the same legal entity already exists.'
 			);
 
-		foreach (self::OPTIONS as [$name, $mode, $description, $default]) {
-			$this->addOption(name: $name, shortcut: null, mode: $mode, description: $description, default: $default);
-		}
+		CommandOptions::addTo(command: $this, file: __DIR__ . '/adopt-leaf-organisations-options.json');
 	}//end configure()
 
 	/**
@@ -184,11 +161,12 @@ class AdoptLeafOrganisationsCommand extends Command {
 			return Command::FAILURE;
 		}
 
+		$run = new AdoptionRun(output: $output, dryRun: $dryRun);
 		if ((bool)$input->getOption('rollback') === true) {
-			return $this->rollBack(rows: $rows, output: $output, dryRun: $dryRun);
+			return $this->rollBack(rows: $rows, run: $run);
 		}
 
-		$tally = $this->adoptAll(run: new AdoptionRun(output: $output, dryRun: $dryRun), rows: $rows);
+		$tally = $this->adoptAll(run: $run, rows: $rows);
 
 		$output->writeln(self::summaryLine(tally: $tally, dryRun: $dryRun));
 		$this->logAdoption(input: $input, tally: $tally);
@@ -216,31 +194,49 @@ class AdoptLeafOrganisationsCommand extends Command {
 	/**
 	 * Remove what an adoption of these rows created, keeping anything used since.
 	 *
-	 * @param array<int|string, mixed> $rows   The leaf rows.
-	 * @param OutputInterface          $output Console output stream.
-	 * @param bool                     $dryRun True to report only.
+	 * @param array<int|string, mixed> $rows The leaf rows.
+	 * @param AdoptionRun              $run  The console output stream and whether the run only reports.
 	 *
 	 * @return int The exit code.
 	 *
 	 * @spec openspec/changes/virtual-schema-semantic-providers/tasks.md#5-follow-ons-out-of-this-change-one-pr-each
 	 */
-	private function rollBack(array $rows, OutputInterface $output, bool $dryRun): int {
-		$uuids = self::rowUuids(rows: $rows);
-		$tally = ['removed' => 0, 'kept' => 0, 'failed' => 0];
-		if ($uuids !== []) {
-			$tally = (new AdoptionRollback(organisationMapper: $this->organisationMapper))->run(uuids: $uuids, output: $output, dryRun: $dryRun);
-		}
+	private function rollBack(array $rows, AdoptionRun $run): int {
+		$tally = $this->rollbackTally(uuids: self::rowUuids(rows: $rows), run: $run);
 
-		$output->writeln(
+		$run->output->writeln(
 			sprintf(
 				'<info>Rollback done. Removed=%d, kept=%d, failed=%d%s</info>',
-				$tally['removed'], $tally['kept'], $tally['failed'], self::dryRunSuffix(dryRun: $dryRun)
+				$tally['removed'], $tally['kept'], $tally['failed'], self::dryRunSuffix(dryRun: $run->dryRun)
 			)
 		);
-		$this->logger->info('OpenRegister: rolled back adopted leaf organisations', $tally + ['dryRun' => $dryRun]);
+		$this->logger->info('OpenRegister: rolled back adopted leaf organisations', $tally + ['dryRun' => $run->dryRun]);
 
 		return self::exitCode(tally: $tally);
 	}//end rollBack()
+
+	/**
+	 * Remove (or, in a dry run, count) the adopted organisations, and tally what happened.
+	 *
+	 * @param array<int, string> $uuids The adopted organisations' uuids.
+	 * @param AdoptionRun        $run   The console output stream and whether the run only reports.
+	 *
+	 * @return array{removed: int, kept: int, failed: int} The tally; all zero when there is nothing to roll back.
+	 *
+	 * @spec openspec/changes/virtual-schema-semantic-providers/tasks.md#5-follow-ons-out-of-this-change-one-pr-each
+	 */
+	private function rollbackTally(array $uuids, AdoptionRun $run): array {
+		if ($uuids === []) {
+			return ['removed' => 0, 'kept' => 0, 'failed' => 0];
+		}
+
+		$rollback = new AdoptionRollback(organisationMapper: $this->stores->organisationMapper);
+
+		return match ($run->dryRun) {
+			true => $rollback->preview(uuids: $uuids, output: $run->output),
+			false => $rollback->run(uuids: $uuids, output: $run->output),
+		};
+	}//end rollbackTally()
 
 	/**
 	 * The non-empty uuids of the given leaf rows, in order.
@@ -369,7 +365,7 @@ class AdoptLeafOrganisationsCommand extends Command {
 	 * @return mixed The rows, or a count when the reader returns one.
 	 */
 	private function searchLeafRows(RegisterSchemaSlugs $slugs): mixed {
-		return $this->objectService->searchObjectsBySlug(
+		return $this->stores->objectService->searchObjectsBySlug(
 			target: $slugs,
 			filters: ['_limit' => false],
 			_rbac: false,
@@ -545,7 +541,7 @@ class AdoptLeafOrganisationsCommand extends Command {
 	 */
 	private function tryInsert(AdoptionRun $run, LeafMatch $leaf): ?Organisation {
 		try {
-			return $this->organisationMapper->insert(
+			return $this->stores->organisationMapper->insert(
 				self::buildOrganisation(fields: $leaf->fields, mergeTarget: $leaf->target)
 			);
 		} catch (Throwable $e) {
@@ -886,7 +882,7 @@ class AdoptLeafOrganisationsCommand extends Command {
 	 */
 	private function existingOrganisations(): array {
 		$candidates = [];
-		foreach ($this->organisationMapper->findAll(limit: 10000, offset: 0, filters: []) as $organisation) {
+		foreach ($this->stores->organisationMapper->findAll(limit: 10000, offset: 0, filters: []) as $organisation) {
 			$candidates[(string)$organisation->getUuid()] = self::toCandidate(organisation: $organisation);
 		}
 

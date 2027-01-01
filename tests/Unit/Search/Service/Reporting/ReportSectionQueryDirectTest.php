@@ -16,7 +16,7 @@ use OCA\OpenRegister\Search\Service\Reporting\ReportPeriod;
 use OCA\OpenRegister\Search\Service\Reporting\ReportSectionQuery;
 use OCA\OpenRegister\Search\Service\Reporting\ReportSectionSource;
 use OCA\OpenRegister\Search\Service\Aggregation\TimeseriesRequestValidator;
-use OCA\OpenRegister\Service\Aggregation\AggregationRunnerInterface;
+use OCA\OpenRegister\Kernel\Contracts\Core\AggregationRunnerInterface;
 use PHPUnit\Framework\TestCase;
 
 /**
@@ -89,6 +89,18 @@ final class ReportSectionQueryDirectTest extends TestCase {
 		$this->assertSame([2, 0], array_column($data['groups'], 'value'));
 	}//end testAGroupedSectionGroupsOnItsFieldAndKeepsListedRows()
 
+	public function testAGroupedSectionWithALimitKeepsTheTopGroupsAndSumsTheRest(): void {
+		$groups = [['key' => 'a', 'value' => 1], ['key' => 'b', 'value' => 7], ['key' => 'c', 'value' => 4], ['key' => 'd', 'value' => 2]];
+		$data = $this->query(['groups' => $groups])->data(
+			self::source(),
+			['groupBy' => 'onderwerp', 'orderBy' => 'value', 'direction' => 'desc', 'limit' => 2, 'other' => 'Overig'],
+			self::period()
+		);
+
+		$this->assertSame(['b', 'c', 'Overig'], array_column($data['groups'], 'key'));
+		$this->assertSame([7, 4, 3], array_column($data['groups'], 'value'));
+	}//end testAGroupedSectionWithALimitKeepsTheTopGroupsAndSumsTheRest()
+
 	/**
 	 * @spec openspec/specs/rapportage-bi-export/spec.md#requirement-a-report-section-may-count-distinct-values
 	 */
@@ -155,8 +167,8 @@ final class ReportSectionQueryDirectTest extends TestCase {
 		$asked = [];
 		$dates = $this->createMock(\OCA\OpenRegister\Search\Service\Reporting\ReportDateDifference::class);
 		$dates->method('average')->willReturnCallback(
-			static function (ReportSectionSource $source, array $filter, array $dates) use (&$asked): float {
-				$asked[] = [$filter, $dates];
+			static function (ReportSectionSource $source, array $call) use (&$asked): float {
+				$asked[] = [$call['filter'], $call['args']];
 				return 3.25;
 			}
 		);
@@ -207,6 +219,93 @@ final class ReportSectionQueryDirectTest extends TestCase {
 		$this->assertSame('nextcloud', $asked[0][0]['query']);
 		$this->assertSame(['position', 'impressions'], $asked[0][1]);
 	}//end testTheWeightedMeanPositionIsTheSectionsSingleMetric()
+
+	/**
+	 * SUMEXPR hands the parsed expression, the period filter and the period itself to its reader.
+	 *
+	 * @spec openspec/specs/rapportage-bi-export/spec.md#requirement-the-system-must-support-custom-calculated-metrics
+	 */
+	public function testASumExpressionIsSummedOverThePeriodWithThePeriodItself(): void {
+		$asked = [];
+		$sums = $this->createMock(\OCA\OpenRegister\Search\Service\Reporting\ReportExpressionSum::class);
+		$sums->method('sum')->willReturnCallback(
+			static function (ReportSectionSource $source, array $call) use (&$asked): float {
+				$asked[] = [$call['args']['expression']->fields(), $call['period']];
+				return 4750.8;
+			}
+		);
+		$runner = $this->createMock(AggregationRunnerInterface::class);
+		$runner->expects($this->never())->method('runAdhocByRef');
+		$objects = new \OCA\OpenRegister\Search\Service\Reporting\ReportObjectMetrics(
+			$this->createMock(\OCA\OpenRegister\Search\Service\Reporting\ReportDateDifference::class),
+			$this->createMock(\OCA\OpenRegister\Search\Service\Reporting\ReportFieldProduct::class),
+			expressions: $sums
+		);
+		$query = new ReportSectionQuery(new AggregationControllerServices($runner, $this->createMock(TimeseriesRequestValidator::class)), $objects);
+
+		$section = ['type' => 'metric', 'key' => 'woonwerk', 'expression' => 'SUMEXPR(distanceKmOneWay * daysPerWeek * MONTHS_IN_PERIOD(startDate, endDate) * 214 / 60)'];
+		$data = $query->data(self::source($section), $section, self::period());
+
+		$this->assertSame(4750.8, $data['metric']['value']);
+		$this->assertSame(['distanceKmOneWay', 'daysPerWeek', 'startDate', 'endDate'], $asked[0][0]);
+		$this->assertSame(self::period()->from, $asked[0][1]->from);
+	}//end testASumExpressionIsSummedOverThePeriodWithThePeriodItself()
+
+	/**
+	 * A grouped section with the metric sumexpr is answered by the per-object reader, not the runner.
+	 *
+	 * @spec openspec/specs/rapportage-bi-export/spec.md#requirement-the-system-must-support-custom-calculated-metrics
+	 */
+	public function testAGroupedSumExpressionSectionIsAnsweredPerObject(): void {
+		$sums = $this->createMock(\OCA\OpenRegister\Search\Service\Reporting\ReportExpressionSum::class);
+		$sums->expects($this->once())->method('grouped')->willReturnCallback(
+			static fn (ReportSectionSource $source, array $call): array => ['groups' => [['key' => implode(',', $call['groupBy']), 'value' => 12.5]]]
+		);
+		$runner = $this->createMock(AggregationRunnerInterface::class);
+		$runner->expects($this->never())->method('runAdhocByRef');
+		$objects = new \OCA\OpenRegister\Search\Service\Reporting\ReportObjectMetrics(
+			$this->createMock(\OCA\OpenRegister\Search\Service\Reporting\ReportDateDifference::class),
+			$this->createMock(\OCA\OpenRegister\Search\Service\Reporting\ReportFieldProduct::class),
+			expressions: $sums
+		);
+		$query = new ReportSectionQuery(new AggregationControllerServices($runner, $this->createMock(TimeseriesRequestValidator::class)), $objects);
+
+		$section = ['type' => 'grouped', 'key' => 'km', 'metric' => 'sumexpr', 'expression' => 'a * 2', 'groupBy' => 'transportMode'];
+		$data = $query->data(self::source($section), $section, self::period());
+
+		$this->assertSame([['key' => 'transportMode', 'value' => 12.5]], $data['groups']);
+	}//end testAGroupedSumExpressionSectionIsAnsweredPerObject()
+
+	/**
+	 * Without a per-object reader, a sumexpr section is refused.
+	 *
+	 * @spec openspec/specs/rapportage-bi-export/spec.md#requirement-the-system-must-support-custom-calculated-metrics
+	 */
+	public function testASumExpressionSectionWithoutAReaderIsRefused(): void {
+		$query = new ReportSectionQuery(new AggregationControllerServices($this->createMock(AggregationRunnerInterface::class), $this->createMock(TimeseriesRequestValidator::class)));
+		$section = ['type' => 'total', 'key' => 'km', 'metric' => 'sumexpr', 'expression' => 'a'];
+
+		$this->expectException(InvalidArgumentException::class);
+		$query->data(self::source($section), $section, self::period());
+	}//end testASumExpressionSectionWithoutAReaderIsRefused()
+
+	/**
+	 * Without its reader, SUMEXPR is refused rather than answered wrongly.
+	 *
+	 * @spec openspec/specs/rapportage-bi-export/spec.md#requirement-the-system-must-support-custom-calculated-metrics
+	 */
+	public function testASumExpressionWithoutItsReaderIsRefused(): void {
+		$objects = new \OCA\OpenRegister\Search\Service\Reporting\ReportObjectMetrics(
+			$this->createMock(\OCA\OpenRegister\Search\Service\Reporting\ReportDateDifference::class),
+			$this->createMock(\OCA\OpenRegister\Search\Service\Reporting\ReportFieldProduct::class)
+		);
+		$query = new ReportSectionQuery(new AggregationControllerServices($this->createMock(AggregationRunnerInterface::class), $this->createMock(TimeseriesRequestValidator::class)), $objects);
+		$section = ['type' => 'metric', 'key' => 'woonwerk', 'expression' => 'SUMEXPR(a * 2)'];
+
+		$this->expectException(InvalidArgumentException::class);
+		$this->expectExceptionMessage('SUMEXPR is not available here');
+		$query->data(self::source($section), $section, self::period());
+	}//end testASumExpressionWithoutItsReaderIsRefused()
 
 	/**
 	 * An SLA compliance of 85% against green >= 90 and yellow >= 75 shows 85.0 in
@@ -276,4 +375,170 @@ final class ReportSectionQueryDirectTest extends TestCase {
 		$this->assertArrayNotHasKey('pivot', $data);
 		$this->assertCount(1, $this->sent);
 	}//end testAGroupedSectionWithoutColumnByHasNoPivot()
+	public function testAStatusHistorySectionWithoutAHistoryReaderIsRefused(): void {
+		$this->expectException(\InvalidArgumentException::class);
+		$this->expectExceptionMessage('A status history section is not available here');
+
+		$this->query([])->data(self::source(['statusHistory' => 'status']), ['type' => 'grouped'], self::period());
+	}//end testAStatusHistorySectionWithoutAHistoryReaderIsRefused()
+
+	public function testAGroupedSectionOnARelationPathCountsThroughTheRelationReaderAndKeepsListedRows(): void {
+		$runner = $this->createMock(AggregationRunnerInterface::class);
+		$runner->expects($this->never())->method('runAdhocByRef');
+		$relations = $this->createMock(\OCA\OpenRegister\Search\Service\Reporting\ReportRelationGroups::class);
+		$relations->method('readsPath')->willReturn(true);
+		$relations->expects($this->once())->method('groups')
+			->with($this->anything(), $this->callback(static fn (array $call): bool => $call['section']['groupBy'] === 'person.department' && $call['filter'] === ['ingediend' => ['gte' => '2026-01-01', 'lt' => '2026-04-01']]))
+			->willReturn([['key' => 'Sales', 'value' => 2], ['key' => 'unknown', 'value' => 1]]);
+		$query = new ReportSectionQuery(new AggregationControllerServices($runner, $this->createMock(TimeseriesRequestValidator::class)), readers: new \OCA\OpenRegister\Search\Service\Reporting\ReportSectionReaders(related: new \OCA\OpenRegister\Search\Service\Reporting\ReportRelatedReaders(groups: $relations)));
+
+		$data = $query->data(self::source(), ['type' => 'grouped', 'groupBy' => 'person.department', 'rows' => ['Finance', 'Sales']], self::period());
+
+		$this->assertSame(
+			['groups' => [['key' => 'Finance', 'value' => 0], ['key' => 'Sales', 'value' => 2], ['key' => 'unknown', 'value' => 1]]],
+			$data
+		);
+	}//end testAGroupedSectionOnARelationPathCountsThroughTheRelationReaderAndKeepsListedRows()
+
+	public function testANestedObjectPropertyGroupingStaysWithTheAggregationRunner(): void {
+		$relations = $this->createMock(\OCA\OpenRegister\Search\Service\Reporting\ReportRelationGroups::class);
+		$relations->method('readsPath')->willReturn(false);
+		$relations->expects($this->never())->method('groups');
+		$runner = $this->createMock(AggregationRunnerInterface::class);
+		$runner->expects($this->once())->method('runAdhocByRef')->willReturn(['groups' => [['key' => 'Utrecht', 'value' => 3]]]);
+		$query = new ReportSectionQuery(new AggregationControllerServices($runner, $this->createMock(TimeseriesRequestValidator::class)), readers: new \OCA\OpenRegister\Search\Service\Reporting\ReportSectionReaders(related: new \OCA\OpenRegister\Search\Service\Reporting\ReportRelatedReaders(groups: $relations)));
+
+		$data = $query->data(self::source(), ['type' => 'grouped', 'groupBy' => 'address.city'], self::period());
+
+		$this->assertSame(['groups' => [['key' => 'Utrecht', 'value' => 3]]], $data);
+	}//end testANestedObjectPropertyGroupingStaysWithTheAggregationRunner()
+
+	public function testARelationPathSectionWithColumnByPivotsThroughTheRelationReader(): void {
+		$runner = $this->createMock(AggregationRunnerInterface::class);
+		$runner->expects($this->never())->method('runAdhocByRef');
+		$pivot = [
+			'rows' => ['10'],
+			'columns' => ['credit', 'debit'],
+			'cells' => [['row' => '10', 'column' => 'debit', 'value' => 5], ['row' => '10', 'column' => 'credit', 'value' => 3]],
+			'rowTotals' => [['key' => '10', 'value' => 8]],
+			'columnTotals' => [['key' => 'credit', 'value' => 3], ['key' => 'debit', 'value' => 5]],
+		];
+		$relations = $this->createMock(\OCA\OpenRegister\Search\Service\Reporting\ReportRelationGroups::class);
+		$relations->method('readsPath')->willReturn(true);
+		$relations->expects($this->never())->method('groups');
+		$relations->expects($this->once())->method('pivot')
+			->with($this->anything(), $this->callback(static fn (array $call): bool => $call['section']['columnBy'] === 'side' && $call['filter'] === ['ingediend' => ['gte' => '2026-01-01', 'lt' => '2026-04-01']]))
+			->willReturn($pivot);
+		$query = new ReportSectionQuery(new AggregationControllerServices($runner, $this->createMock(TimeseriesRequestValidator::class)), readers: new \OCA\OpenRegister\Search\Service\Reporting\ReportSectionReaders(related: new \OCA\OpenRegister\Search\Service\Reporting\ReportRelatedReaders(groups: $relations)));
+
+		$section = ['type' => 'grouped', 'groupBy' => 'accountRef.taskField', 'columnBy' => 'side', 'metric' => 'sum', 'field' => 'amount'];
+		$data = $query->data(self::source(), $section, self::period());
+
+		$this->assertSame($pivot['rowTotals'], $data['groups']);
+		$this->assertSame($pivot, $data['pivot']);
+		$this->assertSame([['10', 3, 5, 8], ['Total', 3, 5, null]], $data['table']['rows'] ?? null);
+	}//end testARelationPathSectionWithColumnByPivotsThroughTheRelationReader()
+
+	public function testADottedFieldWithoutTheRelationReaderStaysWithTheAggregationRunner(): void {
+		$data = $this->query(['groups' => [['key' => 'Utrecht', 'value' => 3]]])->data(self::source(), ['type' => 'grouped', 'groupBy' => 'address.city'], self::period());
+
+		$this->assertSame(['groups' => [['key' => 'Utrecht', 'value' => 3]]], $data);
+	}//end testADottedFieldWithoutTheRelationReaderStaysWithTheAggregationRunner()
+
+	public function testAMetadataGroupingIsNotARelationPath(): void {
+		$this->query(['groups' => []])->data(self::source(), ['type' => 'grouped', 'groupBy' => '@self.owner'], self::period());
+		$this->assertCount(1, $this->sent);
+	}//end testAMetadataGroupingIsNotARelationPath()
+	public function testASectionFilteredThroughARelationRoutesToTheRelationReaderWithoutTheRelationKeys(): void {
+		$runner = $this->createMock(AggregationRunnerInterface::class);
+		$runner->expects($this->never())->method($this->anything());
+		$relations = $this->createMock(\OCA\OpenRegister\Search\Service\Reporting\ReportRelationGroups::class);
+		$relations->expects($this->once())->method('groups')
+			->with($this->anything(), $this->callback(static fn (array $call): bool => $call['filter'] === ['side' => 'credit'] && $call['rows']->datePath === 'transaction.settledAt'))
+			->willReturn([['key' => 'Sales', 'value' => 100]]);
+		$readers = new \OCA\OpenRegister\Search\Service\Reporting\ReportSectionReaders(related: new \OCA\OpenRegister\Search\Service\Reporting\ReportRelatedReaders(groups: $relations));
+		$query = new ReportSectionQuery(new AggregationControllerServices($runner, $this->createMock(TimeseriesRequestValidator::class)), readers: $readers);
+		$source = new ReportSectionSource(['dataSource' => ['register' => 'zaken', 'schema' => 'line', 'filters' => ['side' => 'credit', 'transaction.status' => 'settled']], 'dateField' => 'transaction.settledAt'], []);
+
+		$section = ['type' => 'grouped', 'groupBy' => 'person.department', 'metric' => 'sum', 'field' => 'amount'];
+
+		$this->assertSame([['key' => 'Sales', 'value' => 100]], $query->data($source, $section, self::period())['groups']);
+	}
+
+	public function testAHistogramFilteredThroughARelationIsRefused(): void {
+		$readers = new \OCA\OpenRegister\Search\Service\Reporting\ReportSectionReaders(related: new \OCA\OpenRegister\Search\Service\Reporting\ReportRelatedReaders(groups: $this->createMock(\OCA\OpenRegister\Search\Service\Reporting\ReportRelationGroups::class)));
+		$query = new ReportSectionQuery(new AggregationControllerServices($this->createMock(AggregationRunnerInterface::class), $this->createMock(TimeseriesRequestValidator::class)), readers: $readers);
+		$source = new ReportSectionSource(['dataSource' => ['register' => 'zaken', 'schema' => 'line', 'filters' => ['transaction.status' => 'settled']]], []);
+
+		$this->expectException(InvalidArgumentException::class);
+		$this->expectExceptionMessage('supported in a series, a total, a grouped and a metric section');
+
+		$query->data($source, ['type' => 'histogram', 'field' => 'amount', 'buckets' => [0, 10]], self::period());
+	}
+	public function testASeriesFilteredThroughARelationFillsEveryMonthFromTheRelationReader(): void {
+		$runner = $this->createMock(AggregationRunnerInterface::class);
+		$runner->expects($this->never())->method($this->anything());
+		$relations = $this->createMock(\OCA\OpenRegister\Search\Service\Reporting\ReportRelationGroups::class);
+		$relations->expects($this->once())->method('seriesCounts')
+			->with($this->anything(), $this->callback(static fn (array $call): bool => $call['gap'] === 'month' && $call['filter'] === [] && $call['dateField'] === 'transaction.settledAt'))
+			->willReturn(['2026-02' => 3]);
+		$readers = new \OCA\OpenRegister\Search\Service\Reporting\ReportSectionReaders(related: new \OCA\OpenRegister\Search\Service\Reporting\ReportRelatedReaders(groups: $relations));
+		$query = new ReportSectionQuery(new AggregationControllerServices($runner, $this->createMock(TimeseriesRequestValidator::class)), readers: $readers);
+		$source = new ReportSectionSource(['dataSource' => ['register' => 'zaken', 'schema' => 'line'], 'dateField' => 'transaction.settledAt'], []);
+
+		$groups = $query->data($source, ['type' => 'series', 'interval' => 'month'], self::period())['groups'];
+
+		$this->assertSame([['2026-01', 0], ['2026-02', 3], ['2026-03', 0]], array_map(static fn (array $group): array => [$group['key'], $group['value']], $groups));
+	}
+	public function testAPivotFilteredThroughARelationRoutesToTheRelationPivot(): void {
+		$pivot = ['rows' => ['Sales'], 'columns' => ['credit'], 'cells' => [['row' => 'Sales', 'column' => 'credit', 'value' => 4]], 'rowTotals' => [['key' => 'Sales', 'value' => 4]], 'columnTotals' => [['key' => 'credit', 'value' => 4]]];
+		$relations = $this->createMock(\OCA\OpenRegister\Search\Service\Reporting\ReportRelationGroups::class);
+		$relations->expects($this->never())->method('groups');
+		$relations->expects($this->once())->method('pivot')
+			->with($this->anything(), $this->callback(static fn (array $call): bool => $call['filter'] === [] && isset($call['rows'], $call['period'])))
+			->willReturn($pivot);
+		$readers = new \OCA\OpenRegister\Search\Service\Reporting\ReportSectionReaders(related: new \OCA\OpenRegister\Search\Service\Reporting\ReportRelatedReaders(groups: $relations));
+		$query = new ReportSectionQuery(new AggregationControllerServices($this->createMock(AggregationRunnerInterface::class), $this->createMock(TimeseriesRequestValidator::class)), readers: $readers);
+		$source = new ReportSectionSource(['dataSource' => ['register' => 'zaken', 'schema' => 'line', 'filters' => ['transaction.status' => 'settled']], 'dateField' => 'transaction.settledAt'], []);
+
+		$data = $query->data($source, ['type' => 'grouped', 'groupBy' => 'person.department', 'columnBy' => 'side', 'metric' => 'sum', 'field' => 'amount'], self::period());
+
+		$this->assertSame($pivot['rowTotals'], $data['groups']);
+		$this->assertSame($pivot, $data['pivot']);
+	}
+	public function testATotalFilteredThroughARelationIsTheRelationReadersTotalUnderItsTitle(): void {
+		$relations = $this->createMock(\OCA\OpenRegister\Search\Service\Reporting\ReportRelationGroups::class);
+		$relations->expects($this->once())->method('total')->willReturn(140.5);
+		$readers = new \OCA\OpenRegister\Search\Service\Reporting\ReportSectionReaders(related: new \OCA\OpenRegister\Search\Service\Reporting\ReportRelatedReaders(groups: $relations));
+		$query = new ReportSectionQuery(new AggregationControllerServices($this->createMock(AggregationRunnerInterface::class), $this->createMock(TimeseriesRequestValidator::class)), readers: $readers);
+		$source = new ReportSectionSource(['dataSource' => ['register' => 'zaken', 'schema' => 'line', 'filters' => ['transaction.status' => 'settled']]], []);
+
+		$data = $query->data($source, ['type' => 'total', 'title' => 'Settled', 'metric' => 'sum', 'field' => 'amount'], self::period());
+
+		$this->assertSame([['key' => 'Settled', 'value' => 140.5]], $data['groups']);
+	}
+	public function testAnUngroupedMetricFilteredThroughARelationIsRoundedToItsDecimals(): void {
+		$relations = $this->createMock(\OCA\OpenRegister\Search\Service\Reporting\ReportRelationGroups::class);
+		$relations->expects($this->once())->method('metricValue')->willReturn(33.3333);
+		$readers = new \OCA\OpenRegister\Search\Service\Reporting\ReportSectionReaders(related: new \OCA\OpenRegister\Search\Service\Reporting\ReportRelatedReaders(groups: $relations));
+		$query = new ReportSectionQuery(new AggregationControllerServices($this->createMock(AggregationRunnerInterface::class), $this->createMock(TimeseriesRequestValidator::class)), readers: $readers);
+		$source = new ReportSectionSource(['dataSource' => ['register' => 'zaken', 'schema' => 'line', 'filters' => ['transaction.status' => 'settled']]], []);
+
+		$data = $query->data($source, ['type' => 'metric', 'key' => 'margin', 'title' => 'Margin', 'expression' => 'SUM(amount) / COUNT(*)', 'decimals' => 2], self::period());
+
+		$this->assertSame([['key' => 'Margin', 'value' => 33.33]], $data['groups']);
+	}
+	public function testAGroupedMetricFilteredThroughARelationTakesItsGroupsFromTheRelationReader(): void {
+		$relations = $this->createMock(\OCA\OpenRegister\Search\Service\Reporting\ReportRelationGroups::class);
+		$relations->expects($this->never())->method('metricValue');
+		$relations->expects($this->once())->method('metricGroups')->willReturn([['key' => 'Sales', 'value' => 60.0]]);
+		$readers = new \OCA\OpenRegister\Search\Service\Reporting\ReportSectionReaders(related: new \OCA\OpenRegister\Search\Service\Reporting\ReportRelatedReaders(groups: $relations));
+		$query = new ReportSectionQuery(new AggregationControllerServices($this->createMock(AggregationRunnerInterface::class), $this->createMock(TimeseriesRequestValidator::class)), readers: $readers);
+		$source = new ReportSectionSource(['dataSource' => ['register' => 'zaken', 'schema' => 'line', 'filters' => ['transaction.status' => 'settled']]], []);
+
+		$data = $query->data($source, ['type' => 'metric', 'key' => 'avg', 'groupBy' => 'person.department', 'expression' => 'SUM(amount) / COUNT(*)'], self::period());
+
+		$this->assertSame([['key' => 'Sales', 'value' => 60.0]], $data['groups']);
+		$this->assertArrayHasKey('metric', $data);
+	}
 }//end class

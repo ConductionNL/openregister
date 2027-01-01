@@ -16,7 +16,7 @@
  *
  * @link https://OpenRegister.app
  *
- * @spec openspec/changes/archive/2026-12-05-tasks-delegation-and-substitution/specs/flow-tasks/spec.md#requirement-a-task-goes-to-the-stand-in-of-an-absent-assignee
+ * @spec openspec/specs/flow-tasks/spec.md#requirement-a-task-goes-to-the-stand-in-of-an-absent-assignee
  */
 
 declare(strict_types=1);
@@ -38,7 +38,7 @@ use Throwable;
  *
  * @template-implements IEventListener<OutOfOfficeStartedEvent|OutOfOfficeEndedEvent>
  *
- * @spec openspec/changes/archive/2026-12-05-tasks-delegation-and-substitution/specs/flow-tasks/spec.md#requirement-a-task-goes-to-the-stand-in-of-an-absent-assignee
+ * @spec openspec/specs/flow-tasks/spec.md#requirement-a-task-goes-to-the-stand-in-of-an-absent-assignee
  */
 class TaskAbsenceListener implements IEventListener {
 
@@ -48,7 +48,7 @@ class TaskAbsenceListener implements IEventListener {
 	 * @param IJobList        $jobs   Where the job is queued.
 	 * @param LoggerInterface $logger Where a failed queueing is recorded.
 	 *
-	 * @spec openspec/changes/archive/2026-12-05-tasks-delegation-and-substitution/specs/flow-tasks/spec.md#requirement-a-task-goes-to-the-stand-in-of-an-absent-assignee
+	 * @spec openspec/specs/flow-tasks/spec.md#requirement-a-task-goes-to-the-stand-in-of-an-absent-assignee
 	 */
 	public function __construct(
 		private readonly IJobList $jobs,
@@ -63,26 +63,17 @@ class TaskAbsenceListener implements IEventListener {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/archive/2026-12-05-tasks-delegation-and-substitution/specs/flow-tasks/spec.md#requirement-untouched-tasks-return-when-the-absence-ends
+	 * @spec openspec/specs/flow-tasks/spec.md#requirement-untouched-tasks-return-when-the-absence-ends
 	 */
 	#[\Override]
 	public function handle(Event $event): void {
-		$mode = null;
-		$data = null;
-		if ($event instanceof OutOfOfficeStartedEvent) {
-			$mode = TaskSubstitutionJob::MODE_START;
-			$data = $event->getData();
-		} else if ($event instanceof OutOfOfficeEndedEvent) {
-			$mode = TaskSubstitutionJob::MODE_END;
-			$data = $event->getData();
-		}
-
-		if ($mode === null || $data === null) {
+		$absence = self::absenceOf(event: $event);
+		if ($absence === null) {
 			return;
 		}
 
 		try {
-			$this->jobs->add(TaskSubstitutionJob::class, $this->arguments(mode: $mode, data: $data));
+			$this->jobs->add(TaskSubstitutionJob::class, $this->arguments(mode: $absence['mode'], data: $absence['data']));
 		} catch (Throwable $failure) {
 			// The absence itself is saved either way; only the rerouting is lost.
 			$this->logger->warning(
@@ -91,6 +82,27 @@ class TaskAbsenceListener implements IEventListener {
 			);
 		}
 	}//end handle()
+
+	/**
+	 * Whether the event starts or ends an absence, with the absence's data; null for any other event.
+	 *
+	 * @param Event $event The dispatched event.
+	 *
+	 * @return array{mode: string, data: IOutOfOfficeData}|null
+	 *
+	 * @spec openspec/specs/flow-tasks/spec.md#requirement-a-task-goes-to-the-stand-in-of-an-absent-assignee
+	 */
+	private static function absenceOf(Event $event): ?array {
+		if ($event instanceof OutOfOfficeStartedEvent) {
+			return ['mode' => TaskSubstitutionJob::MODE_START, 'data' => $event->getData()];
+		}
+
+		if ($event instanceof OutOfOfficeEndedEvent) {
+			return ['mode' => TaskSubstitutionJob::MODE_END, 'data' => $event->getData()];
+		}
+
+		return null;
+	}//end absenceOf()
 
 	/**
 	 * The job arguments for one absence; never its message.

@@ -41,11 +41,13 @@ use OCA\OpenRegister\Search\Service\GraphQL\QueryComplexityAnalyzer;
 use OCA\OpenRegister\Search\Service\GraphQL\SchemaGenerator;
 use OCA\OpenRegister\Kernel\Contracts\Core\GraphQLObjectResolverInterface;
 use OCA\OpenRegister\Service\Object\PermissionHandlerInterface;
-use OCA\OpenRegister\Service\PropertyRbacHandlerInterface;
+use OCA\OpenRegister\Kernel\Contracts\Core\PropertyRbacHandlerInterface;
 use OCP\IAppConfig;
 use OCP\IRequest;
 use OCP\IUser;
 use OCP\IUserSession;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 use ReflectionClass;
@@ -55,18 +57,17 @@ use ReflectionNamedType;
  * Pins what execute() returns and hands its resolvers, whatever shape the
  * service's constructor takes: the service is built by reflection from a map
  * of the collaborators below, so the pin survives regrouping them.
- *
- * @covers \OCA\OpenRegister\Search\Service\GraphQL\GraphQLService
- * @uses \OCA\OpenRegister\Db\SchemaCatalog
- * @uses \OCA\OpenRegister\Search\Service\GraphQL\GraphQLAccessServices
- * @uses \OCA\OpenRegister\Search\Service\GraphQL\GraphQLContextFactory
- * @uses \OCA\OpenRegister\Search\Service\GraphQL\GraphQLDataServices
- * @uses \OCA\OpenRegister\Search\Service\GraphQL\GraphQLRequest
- * @uses \OCA\OpenRegister\Search\Service\GraphQL\GraphQLRequestGuard
- * @uses \OCA\OpenRegister\Search\Service\GraphQL\GraphQLSchemaServices
- * @uses \OCA\OpenRegister\Service\Object\PermissionCheckOptions
- * @uses \OCA\OpenRegister\Search\Service\GraphQL\BoundedRun
  */
+#[CoversClass(\OCA\OpenRegister\Search\Service\GraphQL\GraphQLService::class)]
+#[UsesClass(\OCA\OpenRegister\Db\SchemaCatalog::class)]
+#[UsesClass(\OCA\OpenRegister\Search\Service\GraphQL\GraphQLAccessServices::class)]
+#[UsesClass(\OCA\OpenRegister\Search\Service\GraphQL\GraphQLContextFactory::class)]
+#[UsesClass(\OCA\OpenRegister\Search\Service\GraphQL\GraphQLDataServices::class)]
+#[UsesClass(\OCA\OpenRegister\Search\Service\GraphQL\GraphQLRequest::class)]
+#[UsesClass(\OCA\OpenRegister\Search\Service\GraphQL\GraphQLRequestGuard::class)]
+#[UsesClass(\OCA\OpenRegister\Search\Service\GraphQL\GraphQLSchemaServices::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Object\PermissionCheckOptions::class)]
+#[UsesClass(\OCA\OpenRegister\Search\Service\GraphQL\BoundedRun::class)]
 class GraphQLServiceGoldenTest extends TestCase {
 
 	/**
@@ -346,7 +347,7 @@ class GraphQLServiceGoldenTest extends TestCase {
 	}//end testExecuteRequestAnswersTheSameAsExecute()
 
 	public function testABoundedRunReportsRowsTruncationAndDurationNextToTheComplexity(): void {
-		$result = $this->service()->executeBounded('{ ctx }', null, null, 25, microtime(true) + 60);
+		$result = $this->service()->executeBounded(new \OCA\OpenRegister\Search\Service\GraphQL\GraphQLRequest(query: '{ ctx }'), new \OCA\OpenRegister\Search\Service\GraphQL\BoundedRun(rowCap: 25, deadline: microtime(true) + 60));
 
 		$this->assertSame(['ctx' => 'ok'], $result['data']);
 		$this->assertSame(['estimated' => 3, 'max' => 500, 'depth' => 1, 'maxDepth' => 10], $result['extensions']['complexity']);
@@ -363,7 +364,7 @@ class GraphQLServiceGoldenTest extends TestCase {
 	}//end testAnUnboundedRunCarriesNoBound()
 
 	public function testABoundedSyntaxErrorIsFormattedAndStillReportsTheRun(): void {
-		$result = $this->service()->executeBounded('{ ctx', null, null, 25, microtime(true) + 60);
+		$result = $this->service()->executeBounded(new \OCA\OpenRegister\Search\Service\GraphQL\GraphQLRequest(query: '{ ctx'), new \OCA\OpenRegister\Search\Service\GraphQL\BoundedRun(rowCap: 25, deadline: microtime(true) + 60));
 		$this->assertStringStartsWith('Syntax Error', $result['errors'][0]['message']);
 		$this->assertSame(0, $result['extensions']['rows']);
 		$this->assertFalse($result['extensions']['truncated']);
@@ -373,7 +374,7 @@ class GraphQLServiceGoldenTest extends TestCase {
 
 	public function testABoundedUnexpectedFailureIsLoggedHiddenAndStillReportsTheRun(): void {
 		$this->generateThrows = true;
-		$result = $this->service()->executeBounded('{ ctx }', null, null, 25, microtime(true) + 60);
+		$result = $this->service()->executeBounded(new \OCA\OpenRegister\Search\Service\GraphQL\GraphQLRequest(query: '{ ctx }'), new \OCA\OpenRegister\Search\Service\GraphQL\BoundedRun(rowCap: 25, deadline: microtime(true) + 60));
 
 		$this->assertSame([['message' => 'Internal server error', 'extensions' => ['code' => 'INTERNAL_ERROR']]], $result['errors']);
 		$this->assertSame(['rows', 'truncated', 'durationMs'], array_keys($result['extensions']));

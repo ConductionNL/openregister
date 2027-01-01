@@ -53,37 +53,41 @@ use OCP\AppFramework\Utility\ITimeFactory;
 use OCP\BackgroundJob\IJobList;
 use OCP\IAppConfig;
 use OCP\IUserSession;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 use OCA\OpenRegister\Service\Archival\SelectielijstStorage;
 use OCA\OpenRegister\Kernel\Contracts\Core\ObjectWriterInterface;
+use OCA\OpenRegister\Db\MagicMapper\RelationBatchLookup;
+use OCA\OpenRegister\Kernel\Contracts\RegisterSchemaRef;
 
-/**
- * @covers \OCA\OpenRegister\BackgroundJob\RelatedRetentionRecalculationJob
- * @covers \OCA\OpenRegister\Listener\RelatedRetentionRecalculationListener
- * @covers \OCA\OpenRegister\Service\Archival\DependantRetentionIndex
- * @uses \OCA\OpenRegister\Db\ObjectEntity
- * @uses \OCA\OpenRegister\Db\Register
- * @uses \OCA\OpenRegister\Db\Schema
- * @uses \OCA\OpenRegister\Event\ObjectUpdatedEvent
- * @uses \OCA\OpenRegister\Service\Archival\ActionDateFollower
- * @uses \OCA\OpenRegister\Service\Archival\ArchiveActionDateCalculator
- * @uses \OCA\OpenRegister\Service\Archival\SelectielijstResolver
- * @uses \OCA\OpenRegister\Service\RetentionService
- * @uses \OCA\OpenRegister\BackgroundJob\Support\RelatedRetentionLookup
- * @uses \OCA\OpenRegister\BackgroundJob\Support\RelatedRetentionRules
- * @uses \OCA\OpenRegister\BackgroundJob\Support\RetentionDependantPlace
- * @uses \OCA\OpenRegister\Db\SchemaCatalog
- * @uses \OCA\OpenRegister\Service\Archival\ArchivalText
- * @uses \OCA\OpenRegister\Service\Archival\DateSource
- * @uses \OCA\OpenRegister\Service\Archival\RecordDating
- * @uses \OCA\OpenRegister\Service\Archival\SelectielijstStorage
- * @uses \OCA\OpenRegister\Service\RetentionRules
- * @uses \OCA\OpenRegister\Service\RetentionStores
- * @uses \OCA\OpenRegister\Service\SystemOperationContext
- * @uses \OCA\OpenRegister\Service\AnonymousEvaluationContext
- */
+#[CoversClass(\OCA\OpenRegister\BackgroundJob\RelatedRetentionRecalculationJob::class)]
+#[CoversClass(\OCA\OpenRegister\Listener\RelatedRetentionRecalculationListener::class)]
+#[CoversClass(\OCA\OpenRegister\Service\Archival\DependantRetentionIndex::class)]
+#[UsesClass(\OCA\OpenRegister\Db\ObjectEntity::class)]
+#[UsesClass(\OCA\OpenRegister\Db\Register::class)]
+#[UsesClass(\OCA\OpenRegister\Db\Schema::class)]
+#[UsesClass(\OCA\OpenRegister\Event\ObjectUpdatedEvent::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Archival\ActionDateFollower::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Archival\ArchiveActionDateCalculator::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Archival\SelectielijstResolver::class)]
+#[UsesClass(\OCA\OpenRegister\Service\RetentionService::class)]
+#[UsesClass(\OCA\OpenRegister\BackgroundJob\Support\RelatedRetentionLookup::class)]
+#[UsesClass(\OCA\OpenRegister\BackgroundJob\Support\RelatedRetentionRules::class)]
+#[UsesClass(\OCA\OpenRegister\BackgroundJob\Support\RetentionDependantPlace::class)]
+#[UsesClass(\OCA\OpenRegister\Db\SchemaCatalog::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Archival\ArchivalText::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Archival\DateSource::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Archival\RecordDating::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Archival\SelectielijstStorage::class)]
+#[UsesClass(\OCA\OpenRegister\Service\RetentionRules::class)]
+#[UsesClass(\OCA\OpenRegister\Service\RetentionStores::class)]
+#[UsesClass(\OCA\OpenRegister\Service\SystemOperationContext::class)]
+#[UsesClass(\OCA\OpenRegister\Service\AnonymousEvaluationContext::class)]
+#[UsesClass(\OCA\OpenRegister\Db\MagicMapper\RelationBatchLookup::class)]
+#[UsesClass(\OCA\OpenRegister\Kernel\Contracts\RegisterSchemaRef::class)]
 class RelatedRetentionRecalculationJobTest extends TestCase {
 
 	private const CLIENT = 'c1c1c1c1-0000-0000-0000-000000000001';
@@ -149,9 +153,8 @@ class RelatedRetentionRecalculationJobTest extends TestCase {
 		$this->job = new RelatedRetentionRecalculationJob(
 			$this->createMock(ITimeFactory::class),
 			new RelatedRetentionLookup(new SchemaCatalog($this->registerMapper, $this->schemaMapper, $this->objectMapper)),
-			new RelatedRetentionRules($this->index, $calculator, $retention),
+			new RelatedRetentionRules($this->index, $calculator, $retention, $this->systemScope()),
 			$logger,
-			$this->systemScope(),
 		);
 	}//end setUp()
 
@@ -230,8 +233,8 @@ class RelatedRetentionRecalculationJobTest extends TestCase {
 		$this->objectMapper->method('findOne')->willReturnCallback(
 			static fn (string $identifier): ObjectEntity => $rows[$identifier]
 		);
-		$this->objectMapper->method('findByRelationBatchInSchema')
-			->with([self::CLIENT], 8, 3, 'client', ['client'])
+		$this->objectMapper->method('findByRelationBatchIn')
+			->with(new RegisterSchemaRef(register: 3, schema: 8), new RelationBatchLookup(uuids: [self::CLIENT], fieldName: 'client', additionalFieldNames: ['client']))
 			->willReturn([$this->slim(row: $first), $this->slim(row: $second), $this->slim(row: $other)]);
 
 		$stored = [];
@@ -284,7 +287,7 @@ class RelatedRetentionRecalculationJobTest extends TestCase {
 		);
 
 		$scopes = [];
-		$this->objectMapper->method('findByRelationBatchInSchema')->willReturnCallback(
+		$this->objectMapper->method('findByRelationBatchIn')->willReturnCallback(
 			function () use (&$scopes, $contact): array {
 				$scopes['lookup'] = (new SystemOperationContext())->isActive();
 				return [$this->slim(row: $contact)];
@@ -331,7 +334,7 @@ class RelatedRetentionRecalculationJobTest extends TestCase {
 		$this->objectMapper->method('findOne')->willReturnCallback(
 			static fn (string $identifier): ObjectEntity => $rows[$identifier]
 		);
-		$this->objectMapper->method('findByRelationBatchInSchema')
+		$this->objectMapper->method('findByRelationBatchIn')
 			->willReturn([$this->slim(row: $first), $this->slim(row: $second)]);
 
 		$stored = [];

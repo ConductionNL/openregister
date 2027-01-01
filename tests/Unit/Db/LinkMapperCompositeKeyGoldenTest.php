@@ -28,21 +28,22 @@ use OCA\OpenRegister\Db\FormLinkMapper;
 use OCA\OpenRegister\Db\FormSubmissionRef;
 use OCP\DB\QueryBuilder\IQueryBuilder;
 use OCP\IDBConnection;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
+use PHPUnit\Framework\Attributes\UsesTrait;
 use PHPUnit\Framework\TestCase;
 
-/**
- * @covers \OCA\OpenRegister\Db\CospendLinkMapper
- * @covers \OCA\OpenRegister\Db\DeckLinkMapper
- * @covers \OCA\OpenRegister\Db\FormLinkMapper
- * @uses   \OCA\OpenRegister\Db\CospendEntryKey
- * @uses   \OCA\OpenRegister\Db\CospendLink
- * @uses   \OCA\OpenRegister\Db\DeckLink
- * @uses   \OCA\OpenRegister\Db\FormLink
- * @uses   \OCA\OpenRegister\Db\FormSubmissionRef
- * @uses   \OCA\OpenRegister\Db\LinkColumn
- * @uses   \OCA\OpenRegister\Db\SelectByColumnTrait
- * @uses \OCA\OpenRegister\AppInfo\ClassAliasMap
- */
+#[CoversClass(\OCA\OpenRegister\Db\CospendLinkMapper::class)]
+#[CoversClass(\OCA\OpenRegister\Db\DeckLinkMapper::class)]
+#[CoversClass(\OCA\OpenRegister\Db\FormLinkMapper::class)]
+#[UsesClass(\OCA\OpenRegister\Db\CospendEntryKey::class)]
+#[UsesClass(\OCA\OpenRegister\Db\CospendLink::class)]
+#[UsesClass(\OCA\OpenRegister\Db\DeckLink::class)]
+#[UsesClass(\OCA\OpenRegister\Db\FormLink::class)]
+#[UsesClass(\OCA\OpenRegister\Db\FormSubmissionRef::class)]
+#[UsesClass(\OCA\OpenRegister\Db\LinkColumn::class)]
+#[UsesTrait(\OCA\OpenRegister\Db\SelectByColumnTrait::class)]
+#[UsesClass(\OCA\OpenRegister\AppInfo\ClassAliasMap::class)]
 class LinkMapperCompositeKeyGoldenTest extends TestCase {
 	use RecordingQueryBuilderTrait;
 

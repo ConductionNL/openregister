@@ -20,7 +20,7 @@
  *
  * @link https://www.OpenRegister.app
  *
- * @spec openspec/changes/rules-compose-read-transitions-and-time/specs/flow-engine/spec.md
+ * @spec openspec/specs/flow-engine/spec.md
  */
 
 declare(strict_types=1);
@@ -29,7 +29,7 @@ namespace OCA\OpenRegister\Service\Rules;
 
 use OCA\OpenRegister\Exception\FlowTimerValidationException;
 use OCA\OpenRegister\Service\Flow\Timer\WorkingCalendar;
-use OCA\OpenRegister\Service\Flow\Timer\WorkingCalendarService;
+use OCA\OpenRegister\Service\Flow\Timer\WorkingCalendarServiceInterface;
 use OCP\AppFramework\Utility\ITimeFactory;
 
 /**
@@ -46,7 +46,7 @@ use OCP\AppFramework\Utility\ITimeFactory;
  * business-unit offset silently counted on the wall clock is a different
  * deadline. Hours and calendar days need no calendar and never resolve one.
  *
- * @spec openspec/changes/rules-compose-read-transitions-and-time/specs/flow-engine/spec.md
+ * @spec openspec/specs/flow-engine/spec.md
  */
 class RelativeTimeEvaluation {
 
@@ -54,12 +54,12 @@ class RelativeTimeEvaluation {
 	 * Constructor.
 	 *
 	 * @param RelativeTimeCondition  $condition The `$age` vocabulary and its compiled comparison.
-	 * @param WorkingCalendarService $calendars The calendar resolution the timers use.
+	 * @param WorkingCalendarServiceInterface $calendars The calendar resolution the timers use.
 	 * @param ITimeFactory           $clock     The present moment.
 	 */
 	public function __construct(
 		private readonly RelativeTimeCondition $condition,
-		private readonly WorkingCalendarService $calendars,
+		private readonly WorkingCalendarServiceInterface $calendars,
 		private readonly ITimeFactory $clock,
 	) {
 	}//end __construct()
@@ -71,7 +71,7 @@ class RelativeTimeEvaluation {
 	 *
 	 * @return bool True when it is.
 	 *
-	 * @spec openspec/changes/rules-compose-read-transitions-and-time/specs/flow-engine/spec.md
+	 * @spec openspec/specs/flow-engine/spec.md
 	 */
 	public function isRelativeTime(mixed $node): bool {
 		return $this->condition->isRelativeTime(node: $node);
@@ -80,18 +80,20 @@ class RelativeTimeEvaluation {
 	/**
 	 * Whether a relative-time condition holds for one document, now.
 	 *
-	 * @param mixed                $node         The `$age` node.
-	 * @param array<string, mixed> $document     The object the condition reads.
-	 * @param string|null          $organisation The object's organisation, for its calendar.
+	 * The evaluation names the object the condition reads and its organisation,
+	 * whose calendar applies.
+	 *
+	 * @param mixed               $node       The `$age` node.
+	 * @param ConditionEvaluation $evaluation The object and its organisation.
 	 *
 	 * @return bool True when it holds.
 	 *
 	 * @throws ConditionRefusedException When the condition, its calendar or the date cannot be read.
 	 *
-	 * @spec openspec/changes/rules-compose-read-transitions-and-time/specs/flow-engine/spec.md
+	 * @spec openspec/specs/flow-engine/spec.md
 	 */
-	public function holds(mixed $node, array $document, ?string $organisation = null): bool {
-		$calendar = $this->calendarFor(node: $node, organisation: $organisation);
+	public function holds(mixed $node, ConditionEvaluation $evaluation): bool {
+		$calendar = $this->calendarFor(node: $node, organisation: $evaluation->organisation);
 		$refusal  = $this->condition->refusalFor(node: $node, calendar: $calendar);
 		if ($refusal !== null) {
 			throw new ConditionRefusedException(conditionName: RelativeTimeCondition::KEY, why: $refusal);
@@ -99,7 +101,7 @@ class RelativeTimeEvaluation {
 
 		$moment = new RelativeTimeMoment(now: $this->clock->getDateTime(), calendar: $calendar);
 
-		return $this->condition->holds(node: $node, check: new RelativeTimeCheck(document: $document, moment: $moment));
+		return $this->condition->holds(node: $node, check: new RelativeTimeCheck(document: $evaluation->document, moment: $moment));
 	}//end holds()
 
 	/**
@@ -117,7 +119,7 @@ class RelativeTimeEvaluation {
 	 *
 	 * @throws ConditionRefusedException When the condition or its calendar cannot be read.
 	 *
-	 * @spec openspec/changes/rules-compose-read-transitions-and-time/specs/flow-engine/spec.md
+	 * @spec openspec/specs/flow-engine/spec.md
 	 */
 	public function comparisonFor(mixed $node, ?string $organisation = null): ?array {
 		if ($this->condition->isRelativeTime(node: $node) === false) {
@@ -143,7 +145,7 @@ class RelativeTimeEvaluation {
 	 *
 	 * @return string|null The reason, naming the calendar when it is the calendar that is missing.
 	 *
-	 * @spec openspec/changes/rules-compose-read-transitions-and-time/specs/flow-engine/spec.md
+	 * @spec openspec/specs/flow-engine/spec.md
 	 */
 	public function refusalAtSave(mixed $node): ?string {
 		try {
@@ -165,7 +167,7 @@ class RelativeTimeEvaluation {
 	 *
 	 * @throws ConditionRefusedException When the calendar does not resolve, naming it.
 	 */
-	private function calendarFor(mixed $node, ?string $organisation): ?WorkingCalendar {
+	private function calendarFor(mixed $node, string|null $organisation): WorkingCalendar|null {
 		$body = self::bodyOf(node: $node);
 		if (in_array(self::unitOf(body: $body), RelativeTimeCondition::BUSINESS_UNITS, true) === false) {
 			return null;

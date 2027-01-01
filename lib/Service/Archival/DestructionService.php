@@ -160,7 +160,7 @@ class DestructionService implements DestructionServiceInterface {
 	 * handlePartialApproval(), which REPLACES `objects`.
 	 *
 	 * @param array<string, mixed> $destructionList The destruction list data.
-	 * @param ApprovalRequest      $request         The choice (from {@see approvalChoice()}), whether two-step
+	 * @param ApprovalRequest      $request         The choice (an {@see ApprovalChoice}), whether two-step
 	 *                                              approval is required, and the persisted list's uuid the
 	 *                                              execution job reloads.
 	 *
@@ -169,36 +169,60 @@ class DestructionService implements DestructionServiceInterface {
 	 * @spec openspec/specs/archival-destruction-workflow/spec.md
 	 * @spec openspec/specs/archival-destruction-workflow/spec.md
 	 * @spec openspec/specs/archival-destruction-workflow/spec.md
-	 * @spec openspec/changes/retention-linked-destruction-conflict/specs/archival-destruction-workflow/spec.md#requirement-destroying-over-a-conflict-needs-an-explicit-acknowledgement
+	 * @spec openspec/specs/archival-destruction-workflow/spec.md#requirement-destroying-over-a-conflict-needs-an-explicit-acknowledgement
 	 */
 	#[\Override]
 	public function approveList(array $destructionList, ApprovalRequest $request): array {
-		$choice = $request->choice;
-		$userId = $this->getCurrentUserId();
-		$destructionList['approvals'][] = [
-			'userId' => $userId,
-			'approvedAt' => (new DateTime())->format('c'),
-			'action' => $choice->action,
-			'destroyedOverConflict' => self::destroyedOverConflict(destructionList: $destructionList),
-		];
+		$choice   = $request->choice;
+		$approval = new DestructionApproval(userId: $this->getCurrentUserId(), action: $choice->action, listUuid: $request->listUuid);
+		$destructionList['approvals'][] = self::approvalEntry(destructionList: $destructionList, approval: $approval);
 
-		if ($choice->excludesRecords() === true) {
-			$exclusion = new PartialExclusion(
-				excludedIds: $choice->excludedIds, reasons: $choice->exclusionReasons, extensionPeriod: $this->extensionPeriod()
-			);
-			$destructionList = $this->handlePartialApproval(destructionList: $destructionList, exclusion: $exclusion);
-		}
-
+		$destructionList = $this->withExclusions(destructionList: $destructionList, choice: $choice);
 		$destructionList = $this->withholdDecidedEntries(destructionList: $destructionList);
 
 		$unfinished = null;
 		if ($request->requiresDual === true) {
-			$unfinished = $this->unfinishedDualApproval(destructionList: $destructionList, userId: $userId);
+			$unfinished = $this->unfinishedDualApproval(destructionList: $destructionList, userId: $approval->userId);
 		}
 
-		$approval = new DestructionApproval(userId: $userId, action: $choice->action, listUuid: $request->listUuid);
 		return ($unfinished ?? $this->markApproved(destructionList: $destructionList, approval: $approval));
 	}//end approveList()
+
+	/**
+	 * The approval recorded on the list: who, when, which action, and how many entries it signs off over a conflict.
+	 *
+	 * @param array<string, mixed> $destructionList The destruction list, before this approval.
+	 * @param DestructionApproval  $approval        The approver and the action.
+	 *
+	 * @return array{userId: string, approvedAt: string, action: string, destroyedOverConflict: int}
+	 */
+	private static function approvalEntry(array $destructionList, DestructionApproval $approval): array {
+		return [
+			'userId' => $approval->userId,
+			'approvedAt' => (new DateTime())->format('c'),
+			'action' => $approval->action,
+			'destroyedOverConflict' => self::destroyedOverConflict(destructionList: $destructionList),
+		];
+	}//end approvalEntry()
+
+	/**
+	 * The list with the records the choice excludes taken out, or unchanged when it excludes none.
+	 *
+	 * @param array<string, mixed> $destructionList The destruction list.
+	 * @param ApprovalChoice       $choice          The archivist's choice.
+	 *
+	 * @return array<string, mixed>
+	 */
+	private function withExclusions(array $destructionList, ApprovalChoice $choice): array {
+		if ($choice->excludesRecords() === false) {
+			return $destructionList;
+		}
+
+		$exclusion = new PartialExclusion(
+			excludedIds: $choice->excludedIds, reasons: $choice->exclusionReasons, extensionPeriod: $this->extensionPeriod()
+		);
+		return $this->handlePartialApproval(destructionList: $destructionList, exclusion: $exclusion);
+	}//end withExclusions()
 
 	/**
 	 * How many entries a reviewer answered `destroy` over an acknowledged link conflict.
@@ -211,7 +235,7 @@ class DestructionService implements DestructionServiceInterface {
 	 *
 	 * @return int The number of entries.
 	 *
-	 * @spec openspec/changes/retention-linked-destruction-conflict/specs/archival-destruction-workflow/spec.md#requirement-destroying-over-a-conflict-needs-an-explicit-acknowledgement
+	 * @spec openspec/specs/archival-destruction-workflow/spec.md#requirement-destroying-over-a-conflict-needs-an-explicit-acknowledgement
 	 */
 	private static function destroyedOverConflict(array $destructionList): int {
 		$history = ($destructionList['decisions'] ?? []);
@@ -221,12 +245,7 @@ class DestructionService implements DestructionServiceInterface {
 
 		$entries = [];
 		foreach ($history as $decision) {
-			if (is_array($decision) === false || ($decision['answer'] ?? null) !== 'destroy') {
-				continue;
-			}
-
-			$overridden = ($decision['overriddenConflicts'] ?? []);
-			if (is_array($overridden) === true && $overridden !== []) {
+			if (self::overridesConflict(decision: $decision) === true) {
 				$entries[(string) ($decision['entry'] ?? '')] = true;
 			}
 		}
@@ -235,20 +254,20 @@ class DestructionService implements DestructionServiceInterface {
 	}//end destroyedOverConflict()
 
 	/**
-	 * The choice an archivist makes when approving a list.
+	 * Whether a decision destroys an entry over at least one overridden conflict.
 	 *
-	 * @param string                $action           The approval action: 'approve_all' or 'approve_partial'.
-	 * @param array<int, string>    $excludedIds      UUIDs of objects to exclude (for partial approval).
-	 * @param array<string, string> $exclusionReasons Reasons per excluded object UUID.
+	 * @param mixed $decision One entry of the decision history.
 	 *
-	 * @return ApprovalChoice The choice, to hand to {@see approveList()}.
-	 *
-	 * @spec openspec/specs/archival-destruction-workflow/spec.md
+	 * @return bool
 	 */
-	#[\Override]
-	public function approvalChoice(string $action, array $excludedIds, array $exclusionReasons): ApprovalChoice {
-		return new ApprovalChoice(action: $action, excludedIds: $excludedIds, exclusionReasons: $exclusionReasons);
-	}//end approvalChoice()
+	private static function overridesConflict(mixed $decision): bool {
+		if (is_array($decision) === false || ($decision['answer'] ?? null) !== 'destroy') {
+			return false;
+		}
+
+		$overridden = ($decision['overriddenConflicts'] ?? []);
+		return is_array($overridden) === true && $overridden !== [];
+	}//end overridesConflict()
 
 	/**
 	 * A dual sign-off that is not complete yet, or null when it is.
@@ -587,10 +606,22 @@ class DestructionService implements DestructionServiceInterface {
 			return 'Nominated for anonymising, not destruction: the record stays and is anonymised under its schema\'s profile.';
 		}
 
-		$reviewer = (string)($objectEntry['decidedBy'] ?? '');
 		$reason = $this->recordedReason(history: ($destructionList['decisions'] ?? []), objectEntry: $objectEntry);
 
-		$sentence = sprintf('Review decision "%s"', $decision);
+		return self::decisionSentence(objectEntry: $objectEntry, reason: $reason);
+	}//end withholdingReason()
+
+	/**
+	 * Say which review decision withholds a record, who took it and why.
+	 *
+	 * @param array<string, mixed> $objectEntry The entry, with its decision and reviewer.
+	 * @param string               $reason      The recorded reason, or empty.
+	 *
+	 * @return string The sentence.
+	 */
+	private static function decisionSentence(array $objectEntry, string $reason): string {
+		$sentence = sprintf('Review decision "%s"', (string)($objectEntry['decision'] ?? ''));
+		$reviewer = (string)($objectEntry['decidedBy'] ?? '');
 		if ($reviewer !== '') {
 			$sentence .= sprintf(' by %s', $reviewer);
 		}
@@ -600,7 +631,7 @@ class DestructionService implements DestructionServiceInterface {
 		}
 
 		return $sentence;
-	}//end withholdingReason()
+	}//end decisionSentence()
 
 	/**
 	 * The reason recorded with the LAST matching decision, so a corrected answer

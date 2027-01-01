@@ -87,7 +87,7 @@ class ObjectRetentionHandlerTest extends TestCase {
 	public function testUpdateObjectSettingsOnlyStoresConfig(): void {
 		$this->appConfig->expects($this->once())
 			->method('setValueString')
-			->with('openregister', 'objectManagement', $this->isType('string'));
+			->with('openregister', 'objectManagement', $this->isString());
 
 		$result = $this->handler->updateObjectSettingsOnly([
 			'vectorizationEnabled' => true,
@@ -239,7 +239,7 @@ class ObjectRetentionHandlerTest extends TestCase {
 	public function testUpdateRetentionSettingsOnlyStoresConfig(): void {
 		$this->appConfig->expects($this->once())
 			->method('setValueString')
-			->with('openregister', 'retention', $this->isType('string'));
+			->with('openregister', 'retention', $this->isString());
 
 		$result = $this->handler->updateRetentionSettingsOnly([
 			'objectArchiveRetention' => 500,

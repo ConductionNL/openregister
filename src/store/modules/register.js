@@ -423,6 +423,7 @@ export const useRegisterStore = defineStore('register', {
 		},
 		...listStateActions(14),
 		/**
+		 * @param search
 		 * @spec exclude Thin API passthrough — GET /api/registers list; observable contract owned by the register lifecycle backend capability.
 		 */
 		/* istanbul ignore next */ // ignore this for Jest until moved into a service

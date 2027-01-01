@@ -177,17 +177,28 @@ final class PropertyRenameDeclarations {
 			return null;
 		}
 
-		$from = (string)($step['from'] ?? '');
-		$to   = (string)($step['to'] ?? '');
-		if ($from === '' || $to === '' || $from === $to
-			|| array_key_exists($from, $properties) === false
-			|| array_key_exists($to, $properties) === true
-		) {
+		$pair = [(string)($step['from'] ?? ''), (string)($step['to'] ?? '')];
+		if ($this->isUndeclaredPair(pair: $pair, properties: $properties) === false) {
 			return null;
 		}
 
-		return [$from, $to];
+		return $pair;
 	}//end undeclaredRename()
+
+	/**
+	 * Whether a from/to pair renames a property that exists to a name that is free.
+	 *
+	 * @param array{0: string, 1: string} $pair       The from and to names.
+	 * @param array<int|string, mixed>    $properties The properties as they stand.
+	 *
+	 * @return bool True when the rename is declarable.
+	 */
+	private function isUndeclaredPair(array $pair, array $properties): bool {
+		[$from, $to] = $pair;
+		return $from !== '' && $to !== '' && $from !== $to
+			&& array_key_exists($from, $properties) === true
+			&& array_key_exists($to, $properties) === false;
+	}//end isUndeclaredPair()
 
 	/**
 	 * Whether a record changed anything.

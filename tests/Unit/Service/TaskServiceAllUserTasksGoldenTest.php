@@ -13,6 +13,8 @@ use OCA\OpenRegister\Service\TaskService;
 use OCP\IURLGenerator;
 use OCP\IUser;
 use OCP\IUserSession;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
@@ -21,16 +23,15 @@ use Throwable;
 /**
  * Records the CalDAV reads, log lines and result of listUserTasks(), per scenario, against
  * fixtures/task-all-user-tasks-golden.json. Set UPDATE_GOLDEN=1 to rewrite it.
- *
- * @covers \OCA\OpenRegister\Service\TaskService
- * @uses   \OCA\OpenRegister\Service\Task\VtodoCalendarLocator
- * @uses \OCA\OpenRegister\Kernel\Contracts\ListQuery
- * @uses \OCA\OpenRegister\Kernel\Contracts\TaskLocation
- * @uses \OCA\OpenRegister\Service\TaskVtodoDocument
- * @uses \OCA\OpenRegister\Service\Task\VtodoReader
- * @uses \OCA\OpenRegister\Service\Task\TaskListDirectory
- * @uses \OCA\OpenRegister\Service\Task\TaskTargetResolver
  */
+#[CoversClass(\OCA\OpenRegister\Service\TaskService::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Task\VtodoCalendarLocator::class)]
+#[UsesClass(\OCA\OpenRegister\Kernel\Contracts\ListQuery::class)]
+#[UsesClass(\OCA\OpenRegister\Kernel\Contracts\TaskLocation::class)]
+#[UsesClass(\OCA\OpenRegister\Service\TaskVtodoDocument::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Task\VtodoReader::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Task\TaskListDirectory::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Task\TaskTargetResolver::class)]
 class TaskServiceAllUserTasksGoldenTest extends TestCase {
 
 	/**

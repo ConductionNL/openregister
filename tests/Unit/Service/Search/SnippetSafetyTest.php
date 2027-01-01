@@ -32,6 +32,7 @@ declare(strict_types=1);
 namespace OCA\OpenRegister\Tests\Unit\Service\Search;
 
 use OCA\OpenRegister\Service\Search\ContentSnippetSource;
+use OCA\OpenRegister\Service\Search\SnippetCopyState;
 use OCA\OpenRegister\Service\Search\SnippetBuilder;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\UsesClass;
@@ -39,12 +40,13 @@ use PHPUnit\Framework\TestCase;
 
 #[CoversClass(SnippetBuilder::class)]
 #[UsesClass(ContentSnippetSource::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Search\SnippetCopyState::class)]
 class SnippetSafetyTest extends TestCase {
 
 	private const TEXT = 'de aanvraag voor de omgevingsvergunning is afgewezen';
 
 	private function copy(bool $anonymised = true, ?string $verdict = 'clean', bool $published = true, bool $readable = true): ContentSnippetSource {
-		return new ContentSnippetSource(fileId: 7, text: self::TEXT, anonymisedCopy: $anonymised, verdict: $verdict, published: $published, readableByCaller: $readable);
+		return new ContentSnippetSource(fileId: 7, text: self::TEXT, copy: new SnippetCopyState(anonymisedCopy: $anonymised, verdict: $verdict, published: $published), readableByCaller: $readable);
 	}
 
 	/**
@@ -152,7 +154,7 @@ class SnippetSafetyTest extends TestCase {
 	public function testALongTextIsQuotedWithinTheBoundAroundTheMatch(): void {
 		$text = str_repeat('aaaa ', 100) . 'besluit ' . str_repeat('bbbb ', 100);
 
-		$snippet = (new SnippetBuilder())->forContent(search: 'besluit', source: new ContentSnippetSource(fileId: 1, text: $text, anonymisedCopy: true, verdict: 'clean', published: true, readableByCaller: true));
+		$snippet = (new SnippetBuilder())->forContent(search: 'besluit', source: new ContentSnippetSource(fileId: 1, text: $text, copy: new SnippetCopyState(anonymisedCopy: true, verdict: 'clean', published: true), readableByCaller: true));
 
 		$this->assertNotNull($snippet);
 		$plain = strip_tags($snippet['text']);

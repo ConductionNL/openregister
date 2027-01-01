@@ -55,7 +55,9 @@ class RecentLensLookupCallSitesTest extends TestCase {
 		'lib/Controller/ObjectShareLinkController.php' => ['show'],
 		// pdfDownload is show's download step (split out in #15218).
 		'lib/Controller/RecordPdfController.php' => ['pdfDownload'],
-		'lib/Service/CaseTokenService.php' => ['resolve'],
+		// forTarget is RecordPdfController::show's download step once it moved to its own class in #16549.
+		// readPublic is resolve's read of the token's object (split out for unit size).
+		'lib/Service/CaseTokenService.php' => ['readPublic'],
 		'lib/Service/ObjectServiceMapperAdapter.php' => ['find'],
 	];
 
@@ -66,7 +68,7 @@ class RecentLensLookupCallSitesTest extends TestCase {
 	 */
 	private const NOT_OBJECT_SERVICE = [
 		'lib/BackgroundJob/OriginalRetentionJob.php' => ['objectOf'],
-		'lib/BackgroundJob/SharerAccessSweepJob.php' => ['objectOf'],
+		'lib/BackgroundJob/Support/SharerViewSource.php' => ['objectOf'],
 		'lib/Controller/Support/BreakGlassTargets.php' => ['find'],
 		// filingFor is create's object read (split out in #15066); $objects is the MagicObjectFinderInterface.
 		'lib/Controller/ContentReportController.php' => ['filingFor'],
@@ -75,7 +77,8 @@ class RecentLensLookupCallSitesTest extends TestCase {
 		'lib/Service/Edepot/MdtoContainment.php' => ['nameOf'],
 		'lib/Service/Object/SaveObject/InverseWriteBack.php' => ['writeToTarget'],
 		'lib/Service/Object/ObjectActivityAudit.php' => ['record'],
-		'lib/Service/Object/ClassificationFloorCheck.php' => ['check'],
+		// The read in referencedData is check's read of the referenced object (split out for unit size); $objects is the MagicMapperInterface.
+		'lib/Service/Object/ClassificationFloorCheck.php' => ['referencedData'],
 		'lib/Service/Integration/ContactCasesReader.php' => ['read'],
 	];
 
@@ -88,7 +91,9 @@ class RecentLensLookupCallSitesTest extends TestCase {
 	 * @var array<string, array<int, string>>
 	 */
 	private const WRAPPED_LOOKUPS = [
+		'lib/Controller/ObjectsController.php' => ['readableObject'],
 		'lib/Files/Controller/FilesController.php' => ['lookUpRouted'],
+		'lib/Service/Credential/CredentialLookup.php' => ['find'],
 	];
 
 	/**

@@ -19,13 +19,13 @@ declare(strict_types=1);
 namespace OCA\OpenRegister\Tests\Unit\Service\Object;
 
 use OCA\OpenRegister\Service\Object\ObjectSourceQuery;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 
 /**
  * ObjectSourceQuery turns an object list query into the shape a source provider reads.
- *
- * @covers \OCA\OpenRegister\Service\Object\ObjectSourceQuery
  */
+#[CoversClass(\OCA\OpenRegister\Service\Object\ObjectSourceQuery::class)]
 class ObjectSourceQueryTest extends TestCase {
 
 	/**

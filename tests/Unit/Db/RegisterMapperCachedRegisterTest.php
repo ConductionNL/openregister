@@ -22,16 +22,17 @@ namespace OCA\OpenRegister\Tests\Unit\Db;
 
 use OCA\OpenRegister\Db\Register;
 use OCA\OpenRegister\Db\RegisterIdentifierLookup;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use ReflectionMethod;
 
 /**
  * A stale or corrupt cache entry must fall through to the database (null), never
  * reach the caller as something that is not a Register.
- *
- * @covers \OCA\OpenRegister\Db\RegisterIdentifierLookup
- * @uses   \OCA\OpenRegister\Db\Register
  */
+#[CoversClass(\OCA\OpenRegister\Db\RegisterIdentifierLookup::class)]
+#[UsesClass(\OCA\OpenRegister\Db\Register::class)]
 class RegisterMapperCachedRegisterTest extends TestCase {
 
 	private function readBack(string $stored): ?Register {

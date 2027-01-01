@@ -82,6 +82,8 @@ class RedactionWriteServiceTest extends TestCase {
 	 * statically enforces "distinct from erase".
 	 *
 	 * @return void
+	 *
+	 * @spec openspec/specs/dsar-redaction-write/spec.md#scenario-redaction-does-not-trigger-erase-pseudonymise
 	 */
 	public function testServiceDoesNotDependOnEraseService(): void {
 		$ctor = (new \ReflectionClass(RedactionWriteService::class))->getConstructor();

@@ -17,7 +17,7 @@
  *
  * @link https://OpenRegister.app
  *
- * @spec openspec/changes/archive/2026-12-13-flow-code-step-in-a-sidecar/specs/flow-engine/spec.md#requirement-a-code-step-runs-authored-javascript-outside-nextcloud
+ * @spec openspec/specs/flow-engine/spec.md#requirement-a-code-step-runs-authored-javascript-outside-nextcloud
  */
 
 declare(strict_types=1);
@@ -45,7 +45,7 @@ use UnexpectedValueException;
  * save, publish and run, naming the runner (validateConfig() is what the
  * preflight calls). A failing call throws, so the step's `onError` decides.
  *
- * @spec openspec/changes/archive/2026-12-13-flow-code-step-in-a-sidecar/specs/flow-engine/spec.md#requirement-a-code-step-runs-authored-javascript-outside-nextcloud
+ * @spec openspec/specs/flow-engine/spec.md#requirement-a-code-step-runs-authored-javascript-outside-nextcloud
  */
 class CodeNode extends LogicNodeBase implements
 	IFlowNode,
@@ -136,7 +136,7 @@ class CodeNode extends LogicNodeBase implements
 	 *
 	 * @return string The id.
 	 *
-	 * @spec openspec/changes/archive/2026-12-13-flow-code-step-in-a-sidecar/specs/flow-engine/spec.md#requirement-a-code-step-runs-authored-javascript-outside-nextcloud
+	 * @spec openspec/specs/flow-engine/spec.md#requirement-a-code-step-runs-authored-javascript-outside-nextcloud
 	 */
 	#[\Override]
 	public function getId(): string {
@@ -148,7 +148,7 @@ class CodeNode extends LogicNodeBase implements
 	 *
 	 * @return string The display name.
 	 *
-	 * @spec openspec/changes/archive/2026-12-13-flow-code-step-in-a-sidecar/specs/flow-engine/spec.md#requirement-a-code-step-runs-authored-javascript-outside-nextcloud
+	 * @spec openspec/specs/flow-engine/spec.md#requirement-a-code-step-runs-authored-javascript-outside-nextcloud
 	 */
 	#[\Override]
 	public function getDisplayName(): string {
@@ -160,7 +160,7 @@ class CodeNode extends LogicNodeBase implements
 	 *
 	 * @return string The description.
 	 *
-	 * @spec openspec/changes/archive/2026-12-13-flow-code-step-in-a-sidecar/specs/flow-engine/spec.md#requirement-a-code-step-runs-authored-javascript-outside-nextcloud
+	 * @spec openspec/specs/flow-engine/spec.md#requirement-a-code-step-runs-authored-javascript-outside-nextcloud
 	 */
 	#[\Override]
 	public function getDescription(): string {
@@ -172,7 +172,7 @@ class CodeNode extends LogicNodeBase implements
 	 *
 	 * @return string The icon URL.
 	 *
-	 * @spec openspec/changes/archive/2026-12-13-flow-code-step-in-a-sidecar/specs/flow-engine/spec.md#requirement-a-code-step-runs-authored-javascript-outside-nextcloud
+	 * @spec openspec/specs/flow-engine/spec.md#requirement-a-code-step-runs-authored-javascript-outside-nextcloud
 	 */
 	#[\Override]
 	public function getIcon(): string {
@@ -186,7 +186,7 @@ class CodeNode extends LogicNodeBase implements
 	 *
 	 * @return bool Whether the node is available.
 	 *
-	 * @spec openspec/changes/archive/2026-12-13-flow-code-step-in-a-sidecar/specs/flow-engine/spec.md#requirement-without-the-runner-the-code-step-is-hidden-and-refused
+	 * @spec openspec/specs/flow-engine/spec.md#requirement-without-the-runner-the-code-step-is-hidden-and-refused
 	 */
 	#[\Override]
 	public function isAvailableForScope(int $scope): bool {
@@ -198,7 +198,7 @@ class CodeNode extends LogicNodeBase implements
 	 *
 	 * @return array<int, string> The accepted config keys.
 	 *
-	 * @spec openspec/changes/archive/2026-12-13-flow-code-step-in-a-sidecar/specs/flow-engine/spec.md#requirement-a-code-step-runs-authored-javascript-outside-nextcloud
+	 * @spec openspec/specs/flow-engine/spec.md#requirement-a-code-step-runs-authored-javascript-outside-nextcloud
 	 */
 	#[\Override]
 	public function configKeys(): array {
@@ -214,7 +214,7 @@ class CodeNode extends LogicNodeBase implements
 	 *
 	 * @throws UnexpectedValueException When the config is unusable or the runner is absent.
 	 *
-	 * @spec openspec/changes/archive/2026-12-13-flow-code-step-in-a-sidecar/specs/flow-engine/spec.md#requirement-a-code-step-runs-authored-javascript-outside-nextcloud
+	 * @spec openspec/specs/flow-engine/spec.md#requirement-a-code-step-runs-authored-javascript-outside-nextcloud
 	 */
 	#[\Override]
 	public function validateConfig(array $config): void {
@@ -224,8 +224,8 @@ class CodeNode extends LogicNodeBase implements
 			throw new UnexpectedValueException($this->l10n->t('A code step runs per item or on all items; mode must be perItem or allItems.'));
 		}
 
-		$this->limit(config: $config, key: 'timeoutMs', default: self::DEFAULT_TIMEOUT_MS, ceiling: $this->timeoutCeiling());
-		$this->limit(config: $config, key: 'memoryMb', default: self::DEFAULT_MEMORY_MB, ceiling: $this->memoryCeiling());
+		$this->limit(key: 'timeoutMs', bound: ['value' => ($config['timeoutMs'] ?? self::DEFAULT_TIMEOUT_MS), 'ceiling' => $this->timeoutCeiling()]);
+		$this->limit(key: 'memoryMb', bound: ['value' => ($config['memoryMb'] ?? self::DEFAULT_MEMORY_MB), 'ceiling' => $this->memoryCeiling()]);
 		$this->egress(config: $config);
 
 		if ($this->runner->isAvailable() === false) {
@@ -267,7 +267,7 @@ class CodeNode extends LogicNodeBase implements
 	 *
 	 * @return array The output items.
 	 *
-	 * @spec openspec/changes/archive/2026-12-13-flow-code-step-in-a-sidecar/specs/flow-engine/spec.md#requirement-a-code-step-runs-authored-javascript-outside-nextcloud
+	 * @spec openspec/specs/flow-engine/spec.md#requirement-a-code-step-runs-authored-javascript-outside-nextcloud
 	 */
 	public function execute(FlowNodeCall $call): array {
 		return (new CodeStepRun(runner: $this->runner, egress: $this->hosts(config: $call->config)))->execute(call: $call);
@@ -278,7 +278,7 @@ class CodeNode extends LogicNodeBase implements
 	 *
 	 * @return string|null The reason naming the runner, or null when it answers.
 	 *
-	 * @spec openspec/changes/archive/2026-12-13-flow-code-step-in-a-sidecar/specs/flow-engine/spec.md#requirement-without-the-runner-the-code-step-is-hidden-and-refused
+	 * @spec openspec/specs/flow-engine/spec.md#requirement-without-the-runner-the-code-step-is-hidden-and-refused
 	 */
 	#[\Override]
 	public function unavailableReason(): ?string {
@@ -298,7 +298,7 @@ class CodeNode extends LogicNodeBase implements
 	 *
 	 * @SuppressWarnings(PHPMD.UnusedFormalParameter) Every code step needs the right, whatever its config.
 	 *
-	 * @spec openspec/changes/archive/2026-12-13-flow-code-step-in-a-sidecar/specs/flow-engine/spec.md#requirement-without-the-runner-the-code-step-is-hidden-and-refused
+	 * @spec openspec/specs/flow-engine/spec.md#requirement-without-the-runner-the-code-step-is-hidden-and-refused
 	 */
 	#[\Override]
 	public function requiredRight(array $config): ?string {
@@ -310,7 +310,7 @@ class CodeNode extends LogicNodeBase implements
 	 *
 	 * @return array<string, string>
 	 *
-	 * @spec openspec/changes/archive/2026-12-13-flow-code-step-in-a-sidecar/specs/flow-engine/spec.md#requirement-without-the-runner-the-code-step-is-hidden-and-refused
+	 * @spec openspec/specs/flow-engine/spec.md#requirement-without-the-runner-the-code-step-is-hidden-and-refused
 	 */
 	#[\Override]
 	public function declaredRights(): array {
@@ -332,17 +332,15 @@ class CodeNode extends LogicNodeBase implements
 	/**
 	 * Refuse a limit that is not a positive whole number or exceeds the instance ceiling.
 	 *
-	 * @param array  $config  The step configuration.
-	 * @param string $key     `timeoutMs` or `memoryMb`.
-	 * @param int    $default The limit when the step names none.
-	 * @param int    $ceiling The instance ceiling.
+	 * @param string                             $key   `timeoutMs` or `memoryMb`.
+	 * @param array{value: mixed, ceiling: int} $bound The step's limit (or the default when it names none) and the instance ceiling.
 	 *
 	 * @return void
 	 *
 	 * @throws UnexpectedValueException When the limit is unusable.
 	 */
-	private function limit(array $config, string $key, int $default, int $ceiling): void {
-		$value = ($config[$key] ?? $default);
+	private function limit(string $key, array $bound): void {
+		['value' => $value, 'ceiling' => $ceiling] = $bound;
 		if (is_int($value) === false || $value < 1) {
 			throw new UnexpectedValueException($this->l10n->t('{key} must be a whole number above zero.', ['key' => $key]));
 		}

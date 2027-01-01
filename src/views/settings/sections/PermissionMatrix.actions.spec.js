@@ -292,6 +292,30 @@ describe('PermissionMatrix register public access', () => {
 	})
 })
 
+describe('PermissionMatrix public access leaves the store objects alone', () => {
+	it('saves a new read list instead of changing the register it was given', async () => {
+		const { vm } = await section()
+		const register = { id: 4, authorization: { read: ['staff'] } }
+		await vm.togglePublicAccess(register, true)
+		expect(register.authorization.read).toEqual(['staff'])
+		expect(globalThis.pmRegisterStore.saveRegister).toHaveBeenCalledWith({
+			id: 4,
+			authorization: { read: ['staff', 'public'] },
+		})
+	})
+
+	it('saves a new read list instead of changing the schema it was given', async () => {
+		const { vm } = await section()
+		const schema = { id: 20, authorization: { read: ['staff', 'public'] } }
+		await vm.toggleSchemaPublicAccess(schema, { id: 4 }, false)
+		expect(schema.authorization.read).toEqual(['staff', 'public'])
+		expect(globalThis.pmSchemaStore.saveSchema).toHaveBeenCalledWith({
+			id: 20,
+			authorization: { read: ['staff'] },
+		})
+	})
+})
+
 describe('PermissionMatrix schema public access', () => {
 	/**
 	 * The expanded section's schema switches.

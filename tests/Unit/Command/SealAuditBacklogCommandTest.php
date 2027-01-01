@@ -94,7 +94,7 @@ class SealAuditBacklogCommandTest extends TestCase {
 	 */
 	public function testItDrainsEverythingAndPrintsEachWindow(): void {
 		$this->backlog->expects($this->once())->method('drain')
-			->with(PHP_INT_MAX, 0, $this->isType('callable'))
+			->with(PHP_INT_MAX, 0, $this->isCallable())
 			->willReturnCallback(
 				static function (int $maxRows, int $maxSeconds, callable $onWindow): array {
 					$onWindow(['rowsSealed' => 2000, 'windowsProcessed' => 1, 'windowsAbandoned' => 0, 'stoppedBy' => 'drained']);
@@ -120,7 +120,7 @@ class SealAuditBacklogCommandTest extends TestCase {
 	 */
 	public function testTheLimitCapsTheRun(): void {
 		$this->backlog->expects($this->once())->method('drain')
-			->with(2500, 0, $this->isType('callable'))
+			->with(2500, 0, $this->isCallable())
 			->willReturn(self::drained('row-cap', 0));
 
 		$this->assertSame(Command::SUCCESS, $this->tester->execute(['--limit' => '2500']));

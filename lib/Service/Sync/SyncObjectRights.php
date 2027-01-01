@@ -19,7 +19,7 @@
  *
  * @link https://OpenRegister.app
  *
- * @spec openspec/changes/app-harvest-fetchers-and-flow-node/specs/data-sync-harvesting/spec.md
+ * @spec openspec/specs/data-sync-harvesting/spec.md
  */
 
 declare(strict_types=1);
@@ -36,7 +36,7 @@ use Throwable;
 /**
  * Asks the caller's update right on a linked object, or the create right in the target schema.
  *
- * @spec openspec/changes/app-harvest-fetchers-and-flow-node/specs/data-sync-harvesting/spec.md
+ * @spec openspec/specs/data-sync-harvesting/spec.md
  */
 class SyncObjectRights {
 
@@ -62,7 +62,7 @@ class SyncObjectRights {
 	 *
 	 * @return bool
 	 *
-	 * @spec openspec/changes/app-harvest-fetchers-and-flow-node/specs/data-sync-harvesting/spec.md
+	 * @spec openspec/specs/data-sync-harvesting/spec.md
 	 */
 	public function mayChange(Source $source, ?ObjectEntity $local): bool {
 		try {
@@ -72,13 +72,22 @@ class SyncObjectRights {
 				);
 			}
 
-			return $this->permissions->hasPermission(
-				ask: (new PermissionAsk(schema: $this->schemas->find(id: (int)$local->getSchema()), action: 'update'))
-					->askedBy(userId: null, objectOwner: $local->getOwner())
-					->about(object: $local, register: null)
-			);
+			return $this->permissions->hasPermission(ask: $this->updateAsk(local: $local));
 		} catch (Throwable) {
 			return false;
 		}
 	}//end mayChange()
+
+	/**
+	 * The permission question for updating an existing local object, asked on behalf of its owner.
+	 *
+	 * @param ObjectEntity $local The local object.
+	 *
+	 * @return PermissionAsk The question.
+	 */
+	private function updateAsk(ObjectEntity $local): PermissionAsk {
+		return (new PermissionAsk(schema: $this->schemas->find(id: (int)$local->getSchema()), action: 'update'))
+			->askedBy(userId: null, objectOwner: $local->getOwner())
+			->about(object: $local, register: null);
+	}//end updateAsk()
 }//end class

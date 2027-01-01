@@ -164,7 +164,7 @@ final class ErasurePreviewServiceTest extends TestCase {
 
 		$parties = new SubjectPartyCounter();
 
-		return new ErasurePreviewService($subjects, new ErasureProtectionResolver($guard, $retention, new NullLogger()), new ErasureCounters(new CoSubjectProbe($this->db($coRows), $parties, new NullLogger()), new ErasureScopeCounter(new DestructionServices($scopeService, $this->createMock(DestructionRecorder::class), $this->createMock(DestroyRightService::class), $this->createMock(RetentionClockService::class)), new ErasureSchemaResolver($this->createMock(SchemaMapper::class)), new NullLogger()), $parties));
+		return new ErasurePreviewService($subjects, new ErasureProtectionResolver($guard, $retention, new NullLogger()), new ErasureCounters(new CoSubjectProbe($this->db($coRows), $parties, new NullLogger()), new ErasureScopeCounter(new DestructionServices($scopeService, $this->createMock(DestructionRecorder::class), $this->createMock(DestroyRightService::class), $this->createMock(RetentionClockService::class)), new ErasureSchemaResolver($this->createMock(SchemaMapper::class)), new NullLogger())));
 	}//end service()
 
 	/**
@@ -378,7 +378,7 @@ final class ErasurePreviewServiceTest extends TestCase {
 				$this->createMock(ArchivalRetentionGuard::class),
 				$this->createMock(RetentionService::class),
 				new NullLogger()
-			), new ErasureCounters(new CoSubjectProbe($db, $parties, new NullLogger()), new ErasureScopeCounter(new DestructionServices($scopeService, $this->createMock(DestructionRecorder::class), $this->createMock(DestroyRightService::class), $this->createMock(RetentionClockService::class)), new ErasureSchemaResolver($this->createMock(SchemaMapper::class)), new NullLogger()), $parties));
+			), new ErasureCounters(new CoSubjectProbe($db, $parties, new NullLogger()), new ErasureScopeCounter(new DestructionServices($scopeService, $this->createMock(DestructionRecorder::class), $this->createMock(DestroyRightService::class), $this->createMock(RetentionClockService::class)), new ErasureSchemaResolver($this->createMock(SchemaMapper::class)), new NullLogger())));
 
 		$preview = $service->preview(new \OCA\OpenRegister\Service\Gdpr\SubjectQuery(self::SUBJECT), DataSubjectRequestService::ERASE_MODE_WHOLE_OBJECT);
 

@@ -70,6 +70,7 @@ refuse an anonymous caller after this change.
 - **WHEN** its bypasses are enumerated
 - **THEN** they are exactly `PHP_SAPI === 'cli'` and
   `SystemOperationContext::isActive()`
+- @e2e exclude no browser surface; asserted by phpunit:OCA\OpenRegister\Tests\Unit\Db\EntityPlaneAnonymousPinTest::testTheTrustedCallerHasExactlyTheTwoBypasses (seen red with a third trusted path added to isTrustedSystemCaller)
 
 A third blanket bypass MUST break a test. The failure this guards against is a
 public-facing write path being handed system trust to make a symptom go away —

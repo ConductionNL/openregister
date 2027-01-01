@@ -1,0 +1,178 @@
+{
+    "table": "openregister_collective_links",
+    "columns": {
+        "id": [
+            "bigint",
+            {
+                "autoincrement": true,
+                "notnull": true,
+                "unsigned": true
+            }
+        ],
+        "object_uuid": [
+            "string",
+            {
+                "notnull": true,
+                "length": 36
+            }
+        ],
+        "register_id": [
+            "bigint",
+            {
+                "notnull": true,
+                "unsigned": true
+            }
+        ],
+        "schema_id": [
+            "bigint",
+            {
+                "notnull": false,
+                "unsigned": true,
+                "default": null
+            }
+        ],
+        "page_id": [
+            "integer",
+            {
+                "notnull": true
+            }
+        ],
+        "collective_id": [
+            "integer",
+            {
+                "notnull": true
+            }
+        ],
+        "collective_name": [
+            "string",
+            {
+                "notnull": true,
+                "length": 255
+            }
+        ],
+        "page_title": [
+            "string",
+            {
+                "notnull": true,
+                "length": 255
+            }
+        ],
+        "slug": [
+            "string",
+            {
+                "notnull": false,
+                "length": 255,
+                "default": null
+            }
+        ],
+        "emoji": [
+            "string",
+            {
+                "notnull": false,
+                "length": 16,
+                "default": null
+            }
+        ],
+        "last_modified": [
+            "datetime",
+            {
+                "notnull": false,
+                "default": null
+            }
+        ],
+        "url": [
+            "string",
+            {
+                "notnull": false,
+                "length": 512,
+                "default": null
+            }
+        ],
+        "linked_by": [
+            "string",
+            {
+                "notnull": true,
+                "length": 64
+            }
+        ],
+        "linked_at": [
+            "datetime",
+            {
+                "notnull": true
+            }
+        ]
+    },
+    "indexes": {
+        "idx_coll_object_page": [
+            [
+                "object_uuid",
+                "page_id"
+            ],
+            true
+        ],
+        "idx_coll_object": [
+            [
+                "object_uuid"
+            ],
+            false
+        ],
+        "idx_coll_register": [
+            [
+                "register_id"
+            ],
+            false
+        ],
+        "idx_coll_schema": [
+            [
+                "schema_id"
+            ],
+            false
+        ]
+    },
+    "added": {
+        "schema_id": [
+            "bigint",
+            {
+                "notnull": false,
+                "unsigned": true,
+                "default": null
+            },
+            "idx_coll_schema"
+        ],
+        "slug": [
+            "string",
+            {
+                "notnull": false,
+                "length": 255,
+                "default": null
+            },
+            null
+        ],
+        "emoji": [
+            "string",
+            {
+                "notnull": false,
+                "length": 16,
+                "default": null
+            },
+            null
+        ],
+        "last_modified": [
+            "datetime",
+            {
+                "notnull": false,
+                "default": null
+            },
+            null
+        ],
+        "url": [
+            "string",
+            {
+                "notnull": false,
+                "length": 512,
+                "default": null
+            },
+            null
+        ]
+    }
+}

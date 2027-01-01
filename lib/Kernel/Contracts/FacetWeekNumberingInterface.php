@@ -23,9 +23,9 @@ namespace OCA\OpenRegister\Kernel\Contracts;
  * Picks the week relabelling for the facets of a set of schemas.
  *
  * Implemented by \OCA\OpenRegister\Service\Object\FacetWeekNumbering and bound
- * in the Processes area's FlowWiring::BINDINGS.
+ * in the Processes area's FlowWiring::bindings().
  *
- * @spec openspec/changes/archive/2026-12-05-working-calendar-admin
+ * @spec openspec/specs/flow-business-timers/spec.md
  */
 interface FacetWeekNumberingInterface {
 

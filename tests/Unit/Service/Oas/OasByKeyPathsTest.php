@@ -15,7 +15,7 @@
  *
  * @link https://OpenRegister.app
  *
- * @spec openspec/changes/archive/2026-12-05-modelling-composite-identity/specs/objects-crud/spec.md
+ * @spec openspec/specs/objects-crud/spec.md
  */
 
 declare(strict_types=1);
@@ -54,6 +54,26 @@ class OasByKeyPathsTest extends TestCase {
 	public function testAnObjectWithoutAccessorsHasNoByKeyPath(): void {
 		$this->assertNull(OasByKeyPaths::pathItem(schema: new \stdClass(), itemPath: $this->itemPath()));
 	}//end testAnObjectWithoutAccessorsHasNoByKeyPath()
+
+	/**
+	 * A configuration getter that gives no array is read as no configuration, so no identity.
+	 *
+	 * @return void
+	 */
+	public function testAConfigurationThatIsNoArrayHasNoByKeyPath(): void {
+		$schema = new class {
+			/**
+			 * A configuration that is not an array.
+			 *
+			 * @return string
+			 */
+			public function getConfiguration(): string {
+				return 'not a configuration';
+			}//end getConfiguration()
+		};
+
+		$this->assertNull(OasByKeyPaths::pathItem(schema: $schema, itemPath: $this->itemPath()));
+	}//end testAConfigurationThatIsNoArrayHasNoByKeyPath()
 
 	/**
 	 * Only the four item methods the by-key routes serve are carried over.

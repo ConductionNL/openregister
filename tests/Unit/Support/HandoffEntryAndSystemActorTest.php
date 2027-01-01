@@ -23,13 +23,12 @@ namespace OCA\OpenRegister\Tests\Unit\Support;
 use OCA\OpenRegister\Exception\CaseValidationException;
 use OCA\OpenRegister\Service\Case\CasePlanService;
 use OCA\OpenRegister\Service\Handoff\HandoffAnnotationEntry;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 use ReflectionClass;
 
-/**
- * @covers \OCA\OpenRegister\Service\Handoff\HandoffAnnotationEntry
- * @covers \OCA\OpenRegister\Service\Case\CasePlanService
- */
+#[CoversClass(\OCA\OpenRegister\Service\Handoff\HandoffAnnotationEntry::class)]
+#[CoversClass(\OCA\OpenRegister\Service\Case\CasePlanService::class)]
 final class HandoffEntryAndSystemActorTest extends TestCase {
 
 	private function entry(mixed $value, int $index=0): HandoffAnnotationEntry {

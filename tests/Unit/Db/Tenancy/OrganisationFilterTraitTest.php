@@ -39,6 +39,9 @@ use OCP\IAppConfig;
 use OCP\IGroupManager;
 use OCP\IUser;
 use OCP\IUserSession;
+use PHPUnit\Framework\Attributes\CoversTrait;
+use PHPUnit\Framework\Attributes\UsesClass;
+use PHPUnit\Framework\Attributes\UsesTrait;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 
@@ -119,13 +122,11 @@ final class OrganisationFilterHost {
 	}//end call()
 }//end class
 
-/**
- * @covers \OCA\OpenRegister\Db\Tenancy\OrganisationFilterTrait
- * @uses   \OCA\OpenRegister\Db\Tenancy\TenancyIdentityTrait
- * @uses   \OCA\OpenRegister\Service\TenancyCollaborators
- * @uses   \OCA\OpenRegister\Service\TenantLogRedactor
- * @uses \OCA\OpenRegister\Kernel\Contracts\AdministratorCheck
- */
+#[CoversTrait(\OCA\OpenRegister\Db\Tenancy\OrganisationFilterTrait::class)]
+#[UsesTrait(\OCA\OpenRegister\Db\Tenancy\TenancyIdentityTrait::class)]
+#[UsesClass(\OCA\OpenRegister\Service\TenancyCollaborators::class)]
+#[UsesClass(\OCA\OpenRegister\Service\TenantLogRedactor::class)]
+#[UsesClass(\OCA\OpenRegister\Kernel\Contracts\AdministratorCheck::class)]
 final class OrganisationFilterTraitTest extends TestCase {
 	use AdminFollowsGroups;
 

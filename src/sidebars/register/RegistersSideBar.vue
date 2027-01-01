@@ -251,7 +251,7 @@ export default {
 		 * (the sidebar loads only the dashboard totals, not every register's
 		 * entry). The System Totals / Orphaned Items rows are left out either way.
 		 *
-		 * @spec openspec/changes/archive/2026-11-30-dashboard-totals-only-read/tasks.md#task-2.2
+		 * @spec openspec/specs/built-in-dashboards/spec.md
 		 * @return {Array}
 		 */
 		filteredRegisters() {

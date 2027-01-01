@@ -23,6 +23,7 @@ declare(strict_types=1);
 namespace OCA\OpenRegister\Notifications\Service\Notification;
 
 use OCA\OpenRegister\Kernel\Contracts\Notifications\MessageChannelsInterface;
+use OCA\OpenRegister\Kernel\Contracts\Notifications\TalkSendException;
 
 /**
  * Every public method of TalkSender. Callers depend on this interface, not on the class.

@@ -19,16 +19,18 @@ namespace OCA\OpenRegister\Tests\Unit\Service;
 // phpcs:disable PEAR.Commenting.FunctionComment.Missing -- PHPUnit arrange/act/assert conventions.
 // phpcs:disable CustomSniffs.Functions.NamedParameters.RequireNamedParameters -- PHPUnit positional assertions.
 
+use OCA\OpenRegister\Service\Rbac\BreakGlassMoments;
 use OCA\OpenRegister\Service\Rbac\BreakGlassTake;
 use OCA\OpenRegister\Service\SearchTrailStatistics;
 use OCA\OpenRegister\Service\Survey\SurveyRules;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 
-/**
- * @covers \OCA\OpenRegister\Service\Survey\SurveyRules
- * @covers \OCA\OpenRegister\Service\SearchTrailStatistics
- * @covers \OCA\OpenRegister\Service\Rbac\BreakGlassTake
- */
+#[CoversClass(\OCA\OpenRegister\Service\Survey\SurveyRules::class)]
+#[CoversClass(\OCA\OpenRegister\Service\SearchTrailStatistics::class)]
+#[CoversClass(\OCA\OpenRegister\Service\Rbac\BreakGlassTake::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Rbac\BreakGlassMoments::class)]
 final class SurveyTrailAndBreakGlassMomentsTest extends TestCase {
 
 	public function testASurveyVersionRisesOnlyOnceAnswersExist(): void {
@@ -52,7 +54,7 @@ final class SurveyTrailAndBreakGlassMomentsTest extends TestCase {
 	}//end testOutcomeRatesFromTheSearchCounts()
 
 	public function testABreakGlassTakeHoldsFromItsTakeUpToItsEnd(): void {
-		$take = new BreakGlassTake('anna', ['read', 'update'], 100, 200, 100);
+		$take = new BreakGlassTake('anna', ['read', 'update'], new BreakGlassMoments(takenAt: 100, until: 200, chainStart: 100));
 		$this->assertFalse($take->holdsAt(99));
 		$this->assertTrue($take->holdsAt(100));
 		$this->assertTrue($take->holdsAt(199));

@@ -22,7 +22,7 @@
  *
  * @link https://OpenRegister.app
  *
- * @spec openspec/changes/registry-subscriptions/specs/registry-subscriptions/spec.md#requirement-an-object-carries-a-subscription-state-a-user-can-request-or-end
+ * @spec openspec/specs/registry-subscriptions/spec.md#requirement-an-object-carries-a-subscription-state-a-user-can-request-or-end
  */
 
 declare(strict_types=1);
@@ -59,7 +59,7 @@ use OCP\AppFramework\Db\Entity;
  * @method DateTime|null getUpdatedAt()
  * @method void setUpdatedAt(?DateTime $updatedAt)
  *
- * @spec openspec/changes/registry-subscriptions/specs/registry-subscriptions/spec.md#requirement-an-object-carries-a-subscription-state-a-user-can-request-or-end
+ * @spec openspec/specs/registry-subscriptions/spec.md#requirement-an-object-carries-a-subscription-state-a-user-can-request-or-end
  */
 class RegistrySubscription extends Entity implements JsonSerializable {
 	use TypedFieldsJsonTrait;
@@ -191,7 +191,7 @@ class RegistrySubscription extends Entity implements JsonSerializable {
 	 *
 	 * @return array<string, mixed> The shape `registry-subscriptions` REQ 2 names.
 	 *
-	 * @spec openspec/changes/registry-subscriptions/specs/registry-subscriptions/spec.md#requirement-an-object-carries-a-subscription-state-a-user-can-request-or-end
+	 * @spec openspec/specs/registry-subscriptions/spec.md#requirement-an-object-carries-a-subscription-state-a-user-can-request-or-end
 	 */
 	public function toSelfMirror(): array {
 		return [
@@ -202,4 +202,37 @@ class RegistrySubscription extends Entity implements JsonSerializable {
 			'refusalReason' => $this->refusalReason,
 		];
 	}//end toSelfMirror()
+
+	/**
+	 * Move the row to a state now; a row stamped for the first time also gets its creation time.
+	 *
+	 * @param string $state The new state.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/registry-subscriptions/spec.md#requirement-an-object-carries-a-subscription-state-a-user-can-request-or-end
+	 */
+	public function moveTo(string $state): void {
+		$now = new DateTime();
+		$this->setState($state);
+		$this->setUpdatedAt($now);
+		if ($this->createdAt === null) {
+			$this->setCreatedAt($now);
+		}
+	}//end moveTo()
+
+	/**
+	 * Record that an inbound update from the registry was applied now: the row becomes active.
+	 *
+	 * @param string $source The registry's own event reference for the change.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/registry-subscriptions/spec.md#requirement-an-inbound-registry-update-writes-owned-properties-only
+	 */
+	public function recordInboundUpdate(string $source): void {
+		$this->moveTo(state: self::STATE_ACTIVE);
+		$this->setLastUpdateAt($this->updatedAt);
+		$this->setLastUpdateSource($source);
+	}//end recordInboundUpdate()
 }//end class

@@ -33,6 +33,7 @@ use OCA\OpenRegister\Db\Schema;
 use OCA\OpenRegister\Search\Service\Aggregation\TimeseriesRequestValidator;
 use OCA\OpenRegister\Search\Service\GraphQL\BoundedRun;
 use OCA\OpenRegister\Service\Aggregation\AggregationRunner;
+use OCA\OpenRegister\Service\GraphQL\AdminQueryRunner;
 use OCA\OpenRegister\Service\GraphQL\GraphQLResolver;
 use OCA\OpenRegister\Service\GraphQL\GraphQLResolverObjects;
 use OCA\OpenRegister\Service\GraphQL\GraphQLResolverRights;
@@ -44,33 +45,33 @@ use OCA\OpenRegister\Service\Object\RelationHandler;
 use OCA\OpenRegister\Service\Object\TranslationHandler;
 use OCA\OpenRegister\Service\ObjectService;
 use OCA\OpenRegister\Service\PropertyRbacHandler;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 
 /**
- * @covers \OCA\OpenRegister\Service\GraphQL\GraphQLResolver
- * @covers \OCA\OpenRegister\Search\Service\GraphQL\BoundedRun
- * @uses \OCA\OpenRegister\Service\GraphQL\GraphQLResolverObjects
- * @uses \OCA\OpenRegister\Service\GraphQL\GraphQLResolverRights
- * @uses \OCA\OpenRegister\Service\GraphQL\GraphQLResolverShaping
- * @uses \OCA\OpenRegister\Service\GraphQL\ListRequest
- * @uses \OCA\OpenRegister\Service\GraphQL\ListConnection
- * @uses \OCA\OpenRegister\Service\GraphQL\ListAggregations
- * @uses \OCA\OpenRegister\Db\Register
- * @uses \OCA\OpenRegister\Db\Schema
- * @uses \OCA\OpenRegister\Search\Service\Aggregation\TimeseriesRequestValidator
- * @uses \OCA\OpenRegister\Service\Object\PermissionCheckOptions
- * @uses \OCA\OpenRegister\Service\Object\TranslationScope
- * @uses \OCA\OpenRegister\Service\Rbac\ExplicitReveal
- * @uses \OCA\OpenRegister\Db\Register\RegisterSchemaIds
- * @uses \OCA\OpenRegister\Service\Rbac\ExplicitRevealRules
- *
  * @spec openspec/specs/admin-query-console/spec.md
- * @uses \OCA\OpenRegister\Contract\ObjectSelection
- * @uses \OCA\OpenRegister\Contract\SearchOptions
- * @uses \OCA\OpenRegister\Service\Object\ReadScope
- * @uses \OCA\OpenRegister\Service\Rbac\ExplicitRevealMasks
  */
+#[CoversClass(\OCA\OpenRegister\Service\GraphQL\GraphQLResolver::class)]
+#[CoversClass(\OCA\OpenRegister\Search\Service\GraphQL\BoundedRun::class)]
+#[UsesClass(\OCA\OpenRegister\Service\GraphQL\GraphQLResolverObjects::class)]
+#[UsesClass(\OCA\OpenRegister\Service\GraphQL\GraphQLResolverRights::class)]
+#[UsesClass(\OCA\OpenRegister\Service\GraphQL\GraphQLResolverShaping::class)]
+#[UsesClass(\OCA\OpenRegister\Service\GraphQL\ListRequest::class)]
+#[UsesClass(\OCA\OpenRegister\Service\GraphQL\ListConnection::class)]
+#[UsesClass(\OCA\OpenRegister\Service\GraphQL\ListAggregations::class)]
+#[UsesClass(\OCA\OpenRegister\Db\Register::class)]
+#[UsesClass(\OCA\OpenRegister\Db\Schema::class)]
+#[UsesClass(\OCA\OpenRegister\Search\Service\Aggregation\TimeseriesRequestValidator::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Object\PermissionCheckOptions::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Object\TranslationScope::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Rbac\ExplicitReveal::class)]
+#[UsesClass(\OCA\OpenRegister\Db\Register\RegisterSchemaIds::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Rbac\ExplicitRevealRules::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Object\ReadScope::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Rbac\ExplicitRevealMasks::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\AppInfo\ClassAliasMap::class)]
 class GraphQLResolverBoundedTest extends TestCase {
 
 	/** @var array<int, mixed> */
@@ -177,6 +178,28 @@ class GraphQLResolverBoundedTest extends TestCase {
 		$this->assertTrue($bounded->truncated());
 		$this->assertSame(2, $bounded->rowsReturned());
 	}//end testTheRunCapsTheListsPageSizeToWhatIsLeftAndMarksItTruncated()
+
+	/**
+	 * A console question for 40,000 cases asks the store for no more than the console's cap of 1,000 rows,
+	 * returns those 1,000 and marks the run truncated.
+	 *
+	 * @spec openspec/specs/admin-query-console/spec.md#scenario-a-large-result-stops-at-the-cap
+	 *
+	 * @return void
+	 */
+	public function testAQueryForFortyThousandCasesStopsAtTheConsolesCap(): void {
+		$this->assertSame(1000, AdminQueryRunner::ROW_CAP);
+
+		$bounded  = new BoundedRun(rowCap: AdminQueryRunner::ROW_CAP, deadline: (microtime(true) + 30));
+		$resolver = $this->resolver(array_fill(0, AdminQueryRunner::ROW_CAP, ['amount' => 1]));
+
+		$result = $resolver->resolveList($this->schema(), ['first' => 40000], [BoundedRun::CONTEXT_KEY => $bounded]);
+
+		$this->assertSame(1000, $this->recordedLimit());
+		$this->assertTrue($bounded->truncated());
+		$this->assertSame(1000, $bounded->rowsReturned());
+		$this->assertCount(1000, $result['edges'] ?? $result);
+	}//end testAQueryForFortyThousandCasesStopsAtTheConsolesCap()
 
 	public function testAPageWithinTheCapIsNotTruncatedAndSpendsOnlyItsRows(): void {
 		$bounded = new BoundedRun(rowCap: 1000, deadline: (microtime(true) + 30));

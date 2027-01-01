@@ -15,6 +15,7 @@ use OCA\OpenRegister\Db\Schema;
 use OCA\OpenRegister\Kernel\Contracts\Core\ObjectReaderInterface;
 use OCA\OpenRegister\Kernel\Contracts\Core\ObjectTablesInterface;
 use OCA\OpenRegister\Db\SchemaMapperInterface;
+use OCA\OpenRegister\Kernel\Contracts\Core\RegisterSchemaCatalogInterface;
 use OCA\OpenRegister\Kernel\Contracts\ObjectOperationsInterface;
 use OCA\OpenRegister\Service\RetentionServiceInterface;
 use OCP\AppFramework\Utility\ITimeFactory;
@@ -26,7 +27,9 @@ use OCP\IGroupManager;
 use OCP\IUser;
 use OCP\Notification\IManager as INotificationManager;
 use OCP\Notification\INotification;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\DataProvider;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Container\ContainerInterface;
 use Psr\Log\LoggerInterface;
@@ -44,32 +47,29 @@ use OCA\OpenRegister\Kernel\Contracts\Value\ObjectDeletion;
  * mapper, the hold check, the cursor and the notification manager. Compared
  * with fixtures/archival-retention-task-golden.json; set UPDATE_GOLDEN=1 to
  * rewrite it.
- *
- * @covers \OCA\OpenRegister\BackgroundJob\ArchivalRetentionTask
- * @uses   \OCA\OpenRegister\Service\Archival\RetentionEvaluator
- * @uses   \OCA\OpenRegister\Service\Archival\RetentionClock
- * @uses   \OCA\OpenRegister\Service\Archival\RetentionConditionEvaluator
- * @uses   \OCA\OpenRegister\BackgroundJob\ArchivalSweep
- * @uses   \OCA\OpenRegister\BackgroundJob\ArchivalRowExpiry
- * @uses   \OCA\OpenRegister\Db\ObjectEntity
- * @uses   \OCA\OpenRegister\Db\Register
- * @uses   \OCA\OpenRegister\Db\Schema
- * @uses \OCA\OpenRegister\BackgroundJob\Support\ArchivalRetentionPlatform
- * @uses \OCA\OpenRegister\BackgroundJob\Support\ArchivalRetentionSources
- * @uses \OCA\OpenRegister\Db\Register\RegisterSchemaIds
- * @uses \OCA\OpenRegister\Db\Schema\ConfigurationEntryRules
- * @uses \OCA\OpenRegister\Db\Schema\ConfigurationValidator
- * @uses \OCA\OpenRegister\Kernel\Contracts\Value\ObjectDeletion
- * @uses \OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindTarget
- * @uses \OCA\OpenRegister\Service\Archival\AnnotatedRow
- * @uses \OCA\OpenRegister\Service\Archival\IndexedRule
- * @uses \OCA\OpenRegister\Service\Archival\RetentionEvaluatorFactory
- * @uses \OCA\OpenRegister\Contract\ObjectDeletion
- * @uses \OCA\OpenRegister\Contract\ObjectFindTarget
- * @uses \OCA\OpenRegister\Service\Archival\ArchivalContainment
- * @uses \OCA\OpenRegister\Service\Archival\ArchivalParties
- * @uses \OCA\OpenRegister\Kernel\Contracts\ListQuery
  */
+#[CoversClass(\OCA\OpenRegister\BackgroundJob\ArchivalRetentionTask::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Archival\RetentionEvaluator::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Archival\RetentionClock::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Archival\RetentionConditionEvaluator::class)]
+#[UsesClass(\OCA\OpenRegister\BackgroundJob\ArchivalSweep::class)]
+#[UsesClass(\OCA\OpenRegister\BackgroundJob\ArchivalRowExpiry::class)]
+#[UsesClass(\OCA\OpenRegister\Db\ObjectEntity::class)]
+#[UsesClass(\OCA\OpenRegister\Db\Register::class)]
+#[UsesClass(\OCA\OpenRegister\Db\Schema::class)]
+#[UsesClass(\OCA\OpenRegister\BackgroundJob\Support\ArchivalRetentionPlatform::class)]
+#[UsesClass(\OCA\OpenRegister\BackgroundJob\Support\ArchivalRetentionSources::class)]
+#[UsesClass(\OCA\OpenRegister\Db\Register\RegisterSchemaIds::class)]
+#[UsesClass(\OCA\OpenRegister\Db\Schema\ConfigurationEntryRules::class)]
+#[UsesClass(\OCA\OpenRegister\Db\Schema\ConfigurationValidator::class)]
+#[UsesClass(\OCA\OpenRegister\Kernel\Contracts\Value\ObjectDeletion::class)]
+#[UsesClass(\OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindTarget::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Archival\AnnotatedRow::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Archival\IndexedRule::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Archival\RetentionEvaluatorFactory::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Archival\ArchivalContainment::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Archival\ArchivalParties::class)]
+#[UsesClass(\OCA\OpenRegister\Kernel\Contracts\ListQuery::class)]
 class ArchivalRetentionTaskGoldenTest extends TestCase
 {
 
@@ -125,7 +125,7 @@ class ArchivalRetentionTaskGoldenTest extends TestCase
         $magic = $this->magic($case);
         $task  = new ArchivalRetentionTask(
             $this->createMock(ITimeFactory::class),
-            new ArchivalRetentionSources($this->db($case), $this->registers($case), $this->schemas($case), $magic, $magic),
+            new ArchivalRetentionSources($this->db($case), $this->catalog(registers: $this->registers($case), schemas: $this->schemas($case)), $magic, $magic),
             new ArchivalRetentionPlatform($this->objects(), $this->holds(), $this->container($case), $this->logger())
         );
         $run = new ReflectionMethod($task, 'run');
@@ -386,4 +386,19 @@ class ArchivalRetentionTaskGoldenTest extends TestCase
 
         return $logger;
     }//end logger()
+
+    /**
+     * A catalog handing out the given register and schema mappers.
+     *
+     * @param RegisterMapperInterface $registers The register mapper.
+     * @param SchemaMapperInterface   $schemas   The schema mapper.
+     *
+     * @return RegisterSchemaCatalogInterface
+     */
+    private function catalog(RegisterMapperInterface $registers, SchemaMapperInterface $schemas): RegisterSchemaCatalogInterface {
+        $catalog = $this->createStub(RegisterSchemaCatalogInterface::class);
+        $catalog->method('registers')->willReturn($registers);
+        $catalog->method('schemas')->willReturn($schemas);
+        return $catalog;
+    }
 }//end class

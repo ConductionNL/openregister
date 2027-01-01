@@ -102,6 +102,7 @@ The `oc_openregister_registers` and `oc_openregister_schemas` tables MUST NOT co
 - **AND** a register has an authorization rule granting the `public` group `read`
 - **WHEN** an anonymous caller lists or shows that register
 - **THEN** visibility MUST be decided by RBAC rule evaluation (see `auth-system`), not by a `published` column
+- @e2e exclude covered by tests/Unit/Controller/RegistersControllerTest.php::testIndexAnonymousFiltersUnpublishedRegisters, ::testShowAnonymousUnpublishedRegisterReturns401, ::testShowAnonymousPublishedRegisterReturns200 and the same three in tests/Unit/Controller/SchemasControllerTest.php (phpunit; an anonymous list or show is decided by the `public` read rule in the authorization block)
 
 ### Requirement: Register/Schema Published-Column to RBAC Migration Path
 Removal of the Register/Schema `published`/`depublished` columns is a BREAKING change for instances that relied on those columns to expose definitions to anonymous callers. The change MUST ship a documented migration path that lets operators preserve existing anonymous visibility by re-expressing it as an RBAC authorization rule granting the `public` group `read` (optionally time-windowed via `publicatiedatum`/`$now`). Anonymous read access MUST NOT silently break: the documentation MUST state that any register/schema previously published (had `published` set, `depublished` null) requires a `public`-group `read` rule to remain anonymously visible after the migration.

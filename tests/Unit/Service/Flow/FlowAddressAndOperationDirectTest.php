@@ -70,7 +70,7 @@ class FlowAddressAndOperationDirectTest extends TestCase {
 	 */
 	#[DataProvider('operations')]
 	public function testTheOperationIsReadNormalised(array $config, string $expected): void {
-		$validator = new ObjectWriteConfigValidator(l10n: $this->createMock(originalClassName: IL10N::class));
+		$validator = new ObjectWriteConfigValidator(l10n: $this->createMock(type: IL10N::class));
 
 		$this->assertSame(expected: $expected, actual: $validator->operation(config: $config));
 	}//end testTheOperationIsReadNormalised()

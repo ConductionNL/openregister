@@ -121,27 +121,13 @@ final class ClassAliasMap {
 	/**
 	 * The entries of the compiled map, when it was generated from this JSON file (same size).
 	 *
-	 * A JSON file edited after the last generation nearly always changes size; the map is then read from the
-	 * JSON, and tests/Unit/Architecture/ClassAliasStubTest fails until the generator runs again.
-	 *
 	 * @param string $jsonPath     The JSON file.
 	 * @param string $compiledPath The generated PHP file.
 	 *
 	 * @return array<string, array{class: string, eager: bool, service: bool}>|null Null when absent or stale.
 	 */
 	public static function compiledEntries(string $jsonPath, string $compiledPath): ?array {
-		if (is_file($compiledPath) === false) {
-			return null;
-		}
-
-		$compiled = include $compiledPath;
-		if (is_array($compiled) === false || is_array($compiled['entries'] ?? null) === false
-			|| is_file($jsonPath) === false || ($compiled['jsonSize'] ?? null) !== filesize($jsonPath)
-		) {
-			return null;
-		}
-
-		return $compiled['entries'];
+		return (new CompiledClassAliasFile(jsonPath: $jsonPath, compiledPath: $compiledPath))->entries();
 	}//end compiledEntries()
 
 	/**
@@ -154,57 +140,8 @@ final class ClassAliasMap {
 	 * @throws UnexpectedValueException When the file is not a valid map.
 	 */
 	public static function fromJson(string $path): self {
-		if (is_file($path) === false) {
-			return new self(entries: []);
-		}
-
-		$entries = [];
-		foreach (self::readAliases(path: $path) as $old => $entry) {
-			$entries[(string) $old] = self::entryFrom(old: (string) $old, entry: $entry);
-		}
-
-		return new self(entries: $entries);
+		return new self(entries: (new ClassAliasMapJson(path: $path))->entries());
 	}//end fromJson()
-
-	/**
-	 * The `aliases` object of a map file.
-	 *
-	 * @param string $path The JSON file.
-	 *
-	 * @return array<array-key, mixed>
-	 *
-	 * @throws UnexpectedValueException When the file has no aliases object.
-	 */
-	private static function readAliases(string $path): array {
-		$data = json_decode((string) file_get_contents($path), true);
-		if (is_array($data) === false || is_array($data['aliases'] ?? null) === false) {
-			throw new UnexpectedValueException('The class alias map has no "aliases" object: '.$path);
-		}
-
-		return $data['aliases'];
-	}//end readAliases()
-
-	/**
-	 * One entry of a map file, with its flags defaulted: lazy, and a container alias.
-	 *
-	 * @param string $old   The old name.
-	 * @param mixed  $entry The entry as read from the file.
-	 *
-	 * @return array{class: string, eager: bool, service: bool}
-	 *
-	 * @throws UnexpectedValueException When the entry names no class.
-	 */
-	private static function entryFrom(string $old, mixed $entry): array {
-		if (is_array($entry) === false || is_string($entry['class'] ?? null) === false) {
-			throw new UnexpectedValueException('The class alias map entry for '.$old.' names no class.');
-		}
-
-		return [
-			'class'   => $entry['class'],
-			'eager'   => ($entry['eager'] ?? false) === true,
-			'service' => ($entry['service'] ?? true) === true,
-		];
-	}//end entryFrom()
 
 	/**
 	 * The entries of this map.
@@ -301,7 +238,7 @@ final class ClassAliasMap {
 		$aliases = new DirectServiceAliases();
 		foreach ($this->entries as $old => $entry) {
 			if (($entry['service'] ?? true) === true) {
-				$aliases->alias(context: $context, alias: $old, target: $entry['class']);
+				$aliases->aliasAll(context: $context, bindings: [$old => $entry['class']]);
 			}
 		}
 

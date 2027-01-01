@@ -35,7 +35,10 @@ declare(strict_types=1);
 namespace OCA\OpenRegister\Tests\Unit\Migration;
 
 use OCA\OpenRegister\Migration\Version1Date20260824120000;
+use OCA\OpenRegister\Tests\Support\SchemaTableMockTrait;
 use OCP\DB\IResult;
+use OCP\DB\ISchemaWrapper;
+use OCP\DB\Types;
 use OCP\IDBConnection;
 use OCP\Migration\IOutput;
 use PHPUnit\Framework\TestCase;
@@ -44,6 +47,7 @@ use PHPUnit\Framework\TestCase;
  * Locks the backfill and the node cutover.
  */
 class Version1Date20260824120000Test extends TestCase {
+	use SchemaTableMockTrait;
 
 	/**
 	 * Every statement the migration executed, in order.
@@ -325,5 +329,101 @@ class Version1Date20260824120000Test extends TestCase {
 				static fn (string $l): bool => str_contains($l, 'every flow run carries an authorization subject')
 			)
 		);
+	}
+
+	/**
+	 * The schema step adds a nullable 64-character run_as column to the flow-runs table.
+	 *
+	 * @return void
+	 */
+	public function testTheSchemaStepAddsANullableRunAsColumn(): void {
+		$table = $this->createTableMock();
+		$table->method('hasColumn')->with('run_as')->willReturn(false);
+		$table->expects($this->once())->method('addColumn')
+			->with('run_as', Types::STRING, ['notnull' => false, 'length' => 64, 'default' => null])
+			->willReturn($this->createColumnMock());
+
+		$schema = $this->schemaWith(table: $table);
+
+		$this->assertSame(expected: $schema, actual: $this->changeSchema(schema: $schema));
+	}
+
+	/**
+	 * A table that already has run_as is left as it is.
+	 *
+	 * @return void
+	 */
+	public function testAnExistingRunAsColumnIsLeftAlone(): void {
+		$table = $this->createTableMock();
+		$table->method('hasColumn')->with('run_as')->willReturn(true);
+		$table->expects($this->never())->method('addColumn');
+
+		$this->changeSchema(schema: $this->schemaWith(table: $table));
+	}
+
+	/**
+	 * Without the flow-runs table the schema step says so and alters nothing.
+	 *
+	 * @return void
+	 */
+	public function testAMissingFlowRunsTableIsReportedAndNotAltered(): void {
+		$schema = $this->createMock(type: ISchemaWrapper::class);
+		$schema->method('hasTable')->with('openregister_flow_runs')->willReturn(false);
+		$schema->expects($this->never())->method('getTable');
+		$output = $this->createMock(type: IOutput::class);
+		$output->expects($this->once())->method('info')
+			->with('[or-delegated-identity] openregister_flow_runs does not exist; nothing to alter.');
+
+		$migration = new Version1Date20260824120000(connection: $this->connection());
+		$this->assertSame(expected: $schema, actual: $migration->changeSchema(output: $output, schemaClosure: static fn () => $schema, options: []));
+	}
+
+	/**
+	 * The post-schema step reports the backfill, then the cutover, then the unattributed runs.
+	 *
+	 * @return void
+	 */
+	public function testThePostSchemaLinesComeInTheirOrder(): void {
+		$this->unresolved = 2;
+		$this->flowRows   = [
+			['id' => 7, 'uuid' => 'flow-a', 'owner' => '', 'nodes' => json_encode([['type' => 'openregister.trigger-schedule', 'config' => []]])],
+		];
+
+		$lines = $this->runMigration();
+
+		$this->assertCount(expectedCount: 4, haystack: $lines);
+		$this->assertStringContainsString(needle: 'backfilled run_as on 1 flow run(s)', haystack: $lines[0]);
+		$this->assertStringContainsString(needle: 'declared runAs on the schedule trigger of 0 flow(s)', haystack: $lines[1]);
+		$this->assertStringContainsString(needle: '1 flow(s) carry a schedule trigger but no owner to promote', haystack: $lines[2]);
+		$this->assertStringContainsString(needle: 'flow-a', haystack: $lines[2]);
+		$this->assertStringContainsString(needle: '2 flow run(s) in openregister_flow_runs carry neither', haystack: $lines[3]);
+	}
+
+	/**
+	 * A schema double that has the flow-runs table and hands out the given table.
+	 *
+	 * @param object $table The table double.
+	 *
+	 * @return ISchemaWrapper The schema double.
+	 */
+	private function schemaWith(object $table): ISchemaWrapper {
+		$schema = $this->createMock(type: ISchemaWrapper::class);
+		$schema->method('hasTable')->with('openregister_flow_runs')->willReturn(true);
+		$schema->method('getTable')->with('openregister_flow_runs')->willReturn($table);
+
+		return $schema;
+	}
+
+	/**
+	 * Run changeSchema over the given schema.
+	 *
+	 * @param ISchemaWrapper $schema The schema double.
+	 *
+	 * @return ISchemaWrapper|null What the step returned.
+	 */
+	private function changeSchema(ISchemaWrapper $schema): ?ISchemaWrapper {
+		$migration = new Version1Date20260824120000(connection: $this->connection());
+
+		return $migration->changeSchema(output: $this->createMock(type: IOutput::class), schemaClosure: static fn () => $schema, options: []);
 	}
 }

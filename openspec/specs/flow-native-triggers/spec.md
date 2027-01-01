@@ -18,6 +18,7 @@ unreadable field does not lose the trigger. The catalog SHALL list these trigger
 - **GIVEN** a flow wired to `file.created`
 - **WHEN** a file is created
 - **THEN** a run is queued with the file's id, path, name and mimetype as its payload
+- @e2e exclude a backend event listener with no screen of its own; asserted by phpunit:Listener\NativeFlowTriggerListenerTest::testAFileCreationFiresWithItsPayload (the queued run's payload is the file's id, path, name and mimetype)
 
 #### Scenario: The flow reads the payload as its first item
 

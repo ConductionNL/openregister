@@ -24,7 +24,7 @@ namespace OCA\OpenRegister\Service\Rbac;
 use OCA\OpenRegister\Db\Schema;
 use OCA\OpenRegister\Kernel\Contracts\PropertyReadRulesInterface;
 use OCA\OpenRegister\Kernel\Contracts\SchemaInterface;
-use OCA\OpenRegister\Service\PropertyRbacHandlerInterface;
+use OCA\OpenRegister\Kernel\Contracts\Core\PropertyRbacHandlerInterface;
 
 /**
  * Hands a Kernel schema to the property RBAC handler; any other schema reads nothing.

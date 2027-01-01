@@ -102,6 +102,8 @@ class SelectielijstReferenceResolverTest extends TestCase {
 	 * A URL that is not resolvable is never fetched.
 	 *
 	 * @return void
+	 *
+	 * @spec openspec/specs/retention-management/spec.md#scenario-another-host
 	 */
 	public function testAnUnresolvableUrlIsNotFetched(): void {
 		$resolver = $this->resolver();
@@ -114,6 +116,8 @@ class SelectielijstReferenceResolverTest extends TestCase {
 	 * A cached row is returned without a fetch.
 	 *
 	 * @return void
+	 *
+	 * @spec openspec/specs/retention-management/spec.md#scenario-a-woo-result-types-class
 	 */
 	public function testACachedRowIsReturnedWithoutAFetch(): void {
 		$resolver = $this->resolver();
@@ -128,6 +132,8 @@ class SelectielijstReferenceResolverTest extends TestCase {
 	 * A fetched row is reduced to its code and name and cached for a day.
 	 *
 	 * @return void
+	 *
+	 * @spec openspec/specs/retention-management/spec.md#scenario-a-woo-result-types-class
 	 */
 	public function testAFetchedRowIsReducedAndCached(): void {
 		$resolver = $this->resolver();

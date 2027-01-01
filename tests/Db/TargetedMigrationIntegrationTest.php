@@ -39,10 +39,6 @@ use OCP\Migration\IOutput;
 use PHPUnit\Framework\TestCase;
 
 /**
- * @covers \OCA\OpenRegister\Migration\TargetedMigrationStep
- * @covers \OCA\OpenRegister\Migration\TargetedSchema
- * @covers \OCA\OpenRegister\Migration\TargetedSchemaChange
- *
  * @spec openspec/specs/upgrade-performance/spec.md#requirement-a-migration-step-reads-only-the-tables-it-changes
  */
 class TargetedMigrationIntegrationTest extends TestCase {

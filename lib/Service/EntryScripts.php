@@ -22,7 +22,7 @@ declare(strict_types=1);
 
 namespace OCA\OpenRegister\Service;
 
-use OCA\OpenRegister\Kernel\Contracts\Core\EntryScriptChunksInterface;
+use OCA\OpenRegister\Kernel\Contracts\EntryScriptChunksInterface;
 
 /**
  * Enqueues every initial chunk of a webpack entry point, for the listeners and widgets that load a bundle.
@@ -62,6 +62,7 @@ final class EntryScripts implements EntryScriptChunksInterface {
 	 *
 	 * @spec openspec/specs/integration-registry/spec.md#requirement-a-leafs-client-half-must-be-loaded-on-consuming-pages
 	 */
+	#[\Override]
 	public function chunks(string $appId, string $entry): ?array {
 		return (new ScriptManifestLoader())->resolveEntryScripts(appId: $appId, entry: $entry);
 	}//end chunks()

@@ -35,7 +35,7 @@
  *
  * @link https://OpenRegister.app
  *
- * @spec openspec/changes/search-over-history-and-an-administered-dictionary/specs/zoeken-filteren/spec.md
+ * @spec openspec/specs/zoeken-filteren/spec.md
  */
 
 declare(strict_types=1);
@@ -45,7 +45,7 @@ namespace OCA\OpenRegister\Service\Search;
 /**
  * An administered synonym and stopword dictionary for one language.
  *
- * @spec openspec/changes/search-over-history-and-an-administered-dictionary/specs/zoeken-filteren/spec.md
+ * @spec openspec/specs/zoeken-filteren/spec.md
  */
 final class SearchDictionary {
 
@@ -69,7 +69,7 @@ final class SearchDictionary {
 	 *
 	 * @return self The empty dictionary.
 	 *
-	 * @spec openspec/changes/search-over-history-and-an-administered-dictionary/specs/zoeken-filteren/spec.md
+	 * @spec openspec/specs/zoeken-filteren/spec.md
 	 */
 	public static function empty(): self {
 		return new self(groups: [], stopwords: []);
@@ -89,7 +89,7 @@ final class SearchDictionary {
 	 *
 	 * @return self The dictionary.
 	 *
-	 * @spec openspec/changes/search-over-history-and-an-administered-dictionary/specs/zoeken-filteren/spec.md
+	 * @spec openspec/specs/zoeken-filteren/spec.md
 	 */
 	public static function fromDeclarations(array $concepts, array $stopwords): self {
 		$groups = [];
@@ -149,7 +149,7 @@ final class SearchDictionary {
 	 *
 	 * @return DictionaryExpansion What the term became, and why.
 	 *
-	 * @spec openspec/changes/search-over-history-and-an-administered-dictionary/specs/zoeken-filteren/spec.md
+	 * @spec openspec/specs/zoeken-filteren/spec.md
 	 */
 	public function expand(string $term, SynonymCaps $caps): DictionaryExpansion {
 		$words = preg_split('/\s+/u', trim($term), -1, PREG_SPLIT_NO_EMPTY);
@@ -171,7 +171,7 @@ final class SearchDictionary {
 			original: $term,
 			added: $added,
 			removed: $removed
-		);
+		)->withCapped(capped: $this->cappedWords(words: $kept, caps: $caps));
 	}//end expand()
 
 	/**
@@ -219,6 +219,34 @@ final class SearchDictionary {
 
 		return [$pieces, $added];
 	}//end expandWords()
+
+	/**
+	 * The words whose synonyms a cap left out, in the order expandWords() spends the budget.
+	 *
+	 * A cap of zero turns expansion off rather than capping it, so it caps nothing.
+	 *
+	 * @param string[]    $words The kept words.
+	 * @param SynonymCaps $caps  Most synonyms added per word and across the whole term.
+	 *
+	 * @return list<string> The capped words.
+	 *
+	 * @spec openspec/specs/zoeken-filteren/spec.md
+	 */
+	private function cappedWords(array $words, SynonymCaps $caps): array {
+		if ($caps->perGroup <= 0 || $caps->perQuery <= 0) {
+			return [];
+		}
+
+		$budget = $caps->perQuery;
+		$isCapped = function (string $word) use ($caps, &$budget): bool {
+			$all = count($this->synonymsFor(word: $word));
+			$kept = min($all, $caps->perGroup, $budget);
+			$budget -= $kept;
+			return $kept < $all;
+		};
+
+		return array_values(array_filter($words, $isCapped));
+	}//end cappedWords()
 
 	/**
 	 * One word, alone or as `(word OR synonym ...)`.

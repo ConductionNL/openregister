@@ -162,15 +162,14 @@ class OdtSanitizer implements MetadataMaskingSanitizerInterface {
 	 */
 	#[\Override]
 	public function sanitize(string $sourcePath, string $destPath): SanitizationReport {
-		return $this->sanitizeMasked(sourcePath: $sourcePath, destPath: $destPath, mask: MetadataMask::none());
+		return $this->sanitizeMasked(paths: new SanitizationPaths(sourcePath: $sourcePath, destPath: $destPath), mask: MetadataMask::none());
 	}//end sanitize()
 
 	/**
 	 * {@inheritDoc}
 	 *
-	 * @param string       $sourcePath Path to the source .odt.
-	 * @param string       $destPath   Path to write the sanitised .odt.
-	 * @param MetadataMask $mask       The run's substitution map.
+	 * @param SanitizationPaths $paths Where the run reads the document and writes the sanitised copy.
+	 * @param MetadataMask      $mask  The run's substitution map.
 	 *
 	 * @throws SanitizationException On encryption / corrupt-zip / internal failure.
 	 *
@@ -179,12 +178,12 @@ class OdtSanitizer implements MetadataMaskingSanitizerInterface {
 	 * @spec openspec/specs/redaction-output-guarantee/spec.md#requirement-a-value-inside-a-metadata-field-is-masked-and-unmaskable-fields-are-named-req-rrs-004
 	 */
 	#[\Override]
-	public function sanitizeMasked(string $sourcePath, string $destPath, MetadataMask $mask): SanitizationReport {
-		$zip = $this->openPackage(sourcePath: $sourcePath, destPath: $destPath);
+	public function sanitizeMasked(SanitizationPaths $paths, MetadataMask $mask): SanitizationReport {
+		$zip = $this->openPackage(sourcePath: $paths->sourcePath, destPath: $paths->destPath);
 
 		$counts = self::ZERO_COUNTS;
 		$this->sanitizeContent(zip: $zip, counts: $counts);
-		$this->scrubMetadata(zip: $zip, counts: $counts, mask: $mask);
+		$counts['metadataFieldsScrubbed'] += $this->scrubMetadata(zip: $zip, mask: $mask);
 
 		$zip->close();
 
@@ -402,26 +401,26 @@ class OdtSanitizer implements MetadataMaskingSanitizerInterface {
 	/**
 	 * Scrub meta.xml fields to the sentinel.
 	 *
-	 * @param ZipArchive         $zip    The open archive.
-	 * @param array<string, int> $counts Mutable counter map.
-	 * @param MetadataMask       $mask   The run's substitution map.
+	 * @param ZipArchive   $zip  The open archive.
+	 * @param MetadataMask $mask The run's substitution map.
 	 *
-	 * @return void
+	 * @return int The number of metadata fields scrubbed, masked or removed; 0 without a meta.xml.
 	 *
 	 * @spec openspec/specs/office-document-sanitization/spec.md
 	 */
-	private function scrubMetadata(ZipArchive $zip, array &$counts, MetadataMask $mask): void {
+	private function scrubMetadata(ZipArchive $zip, MetadataMask $mask): int {
 		$metaXml = $zip->getFromName('meta.xml');
 		if ($metaXml === false) {
-			return;
+			return 0;
 		}
 
-		$dom = $this->loadXml(xml: $metaXml);
-		$counts['metadataFieldsScrubbed'] += $this->surgery->scrubElements(dom: $dom, fields: self::IDENTITY_FIELDS);
-		$counts['metadataFieldsScrubbed'] += $this->surgery->maskElements(dom: $dom, fields: self::DESCRIPTIVE_FIELDS, mask: $mask);
-		$counts['metadataFieldsScrubbed'] += $this->scrubUserDefinedFields(dom: $dom, mask: $mask);
+		$dom       = $this->loadXml(xml: $metaXml);
+		$scrubbed  = $this->surgery->scrubElements(dom: $dom, fields: self::IDENTITY_FIELDS);
+		$scrubbed += $this->surgery->maskElements(part: new FieldsInPart(dom: $dom, fields: self::DESCRIPTIVE_FIELDS), mask: $mask);
+		$scrubbed += $this->scrubUserDefinedFields(dom: $dom, mask: $mask);
 
 		$zip->addFromString('meta.xml', $dom->saveXML());
+		return $scrubbed;
 	}//end scrubMetadata()
 
 

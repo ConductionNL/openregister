@@ -27,12 +27,11 @@ use OCA\OpenRegister\Tests\Unit\Db\RecordingQueryBuilderTrait;
 use OCP\AppFramework\Db\Entity;
 use OCP\DB\Exception as DbException;
 use OCP\IDBConnection;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 
-/**
- * @covers \OCA\OpenRegister\Notifications\Db\NotificationReadStateMapper
- * @covers \OCA\OpenRegister\Notifications\Db\NotificationReadStateEntity
- */
+#[CoversClass(\OCA\OpenRegister\Notifications\Db\NotificationReadStateMapper::class)]
+#[CoversClass(\OCA\OpenRegister\Notifications\Db\NotificationReadStateEntity::class)]
 final class NotificationReadStateMapperTest extends TestCase {
 	use RecordingQueryBuilderTrait;
 

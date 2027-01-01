@@ -12,7 +12,7 @@
  *
  * @link https://conduction.nl
  *
- * @spec openspec/changes/openregister-system-notifications/tasks.md#task-5
+ * @spec openspec/specs/notificatie-engine/spec.md
  */
 
 declare(strict_types=1);
@@ -144,5 +144,28 @@ class SystemSchemaRulesTest extends TestCase {
 			}
 		}
 	}//end testRulesDeclareBilingualSubjects()
+
+	/**
+	 * The rule file names exactly the six public slugs, in their declared order,
+	 * and every rule there notifies the admin group in-app.
+	 */
+	public function testTheRuleFileNamesExactlyThePublicSlugs(): void {
+		$expected = [
+			SystemSchemaRules::SLUG_REGISTER,
+			SystemSchemaRules::SLUG_SCHEMA,
+			SystemSchemaRules::SLUG_CONFIGURATION,
+			SystemSchemaRules::SLUG_SOURCE,
+			SystemSchemaRules::SLUG_AGENT,
+			SystemSchemaRules::SLUG_WEBHOOK,
+		];
+		$this->assertSame(expected: $expected, actual: $this->registry->getSlugs());
+
+		foreach ($expected as $slug) {
+			foreach ($this->registry->getRules(slug: $slug) as $rule) {
+				$this->assertSame(expected: [['kind' => 'groups', 'groups' => ['admin']]], actual: $rule['recipients']);
+				$this->assertSame(expected: ['nc-notification'], actual: $rule['channels']);
+			}
+		}
+	}//end testTheRuleFileNamesExactlyThePublicSlugs()
 
 }//end class

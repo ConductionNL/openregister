@@ -131,6 +131,7 @@ An agent is a named AI entity with a prompt persona, model configuration, tool a
 - **WHEN** user A submits positive feedback on the same message
 - **THEN** the existing feedback record MUST be updated to `type: positive`
 - **AND** no new feedback record MUST be created
+- @e2e exclude an HTTP contract with no screen in OpenRegister (its chat page was removed); asserted by phpunit:Controller\ChatControllerTest::testSendFeedbackUpdateExisting (the existing feedback is updated to positive, and nothing is inserted)
 
 #### Scenario: Invalid feedback type is rejected
 @e2e exclude an HTTP contract (400 on feedback type other than positive/negative); no screen exists yet for message feedback

@@ -46,22 +46,30 @@ use OCP\IGroupManager;
 use OCP\IRequest;
 use OCP\IUser;
 use OCP\IUserSession;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 
 /**
  * Tests for the declared-subject read.
- *
- * @covers \OCA\OpenRegister\Controller\FlowRunController
- * @uses \OCA\OpenRegister\Controller\Support\FlowRunRuns
- * @uses \OCA\OpenRegister\Controller\Support\FlowRunAccess
- * @uses \OCA\OpenRegister\Controller\Support\FlowRunPlatform
- * @uses \OCA\OpenRegister\Controller\Support\FlowRunControllerServices
- * @uses \OCA\OpenRegister\Db\FlowRun
- * @uses \OCA\OpenRegister\Db\AuditTrail
- * @uses \OCA\OpenRegister\Service\Flow\FlowRunnableGuard
- * @uses \OCA\OpenRegister\Db\FlowRunViewer
- * @uses \OCA\OpenRegister\Db\TypedFieldsJson
  */
+#[CoversClass(\OCA\OpenRegister\Controller\FlowRunController::class)]
+#[UsesClass(\OCA\OpenRegister\Controller\Support\FlowRunRuns::class)]
+#[UsesClass(\OCA\OpenRegister\Controller\Support\FlowRunAccess::class)]
+#[UsesClass(\OCA\OpenRegister\Controller\Support\FlowRunPlatform::class)]
+#[UsesClass(\OCA\OpenRegister\Controller\Support\FlowRunControllerServices::class)]
+#[UsesClass(\OCA\OpenRegister\Db\FlowRun::class)]
+#[UsesClass(\OCA\OpenRegister\Db\AuditTrail::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Flow\FlowRunnableGuard::class)]
+#[UsesClass(\OCA\OpenRegister\Db\FlowRunViewer::class)]
+#[UsesClass(\OCA\OpenRegister\Db\TypedFieldsJson::class)]
+#[UsesClass(\OCA\OpenRegister\Db\FlowRun\FlowRunSampledJson::class)]
+#[UsesClass(\OCA\OpenRegister\Db\FlowRun\FlowRunTerminalItems::class)]
+#[UsesClass(\OCA\OpenRegister\Db\FlowRun\FlowRunTerminalPlaceItems::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Flow\FlowRunMode::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Flow\FlowRunOutcomeSummary::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Flow\FlowWriteOutcomes::class)]
+#[UsesClass(\OCA\OpenRegister\AppInfo\ClassAliasMap::class)]
 final class FlowRunSubjectsReadTest extends TestCase {
 
 	/**

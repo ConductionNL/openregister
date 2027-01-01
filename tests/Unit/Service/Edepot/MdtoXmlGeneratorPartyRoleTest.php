@@ -61,6 +61,7 @@ use Psr\Log\NullLogger;
 #[UsesClass(\OCA\OpenRegister\Service\Edepot\MdtoValueReader::class)]
 #[UsesClass(\OCA\OpenRegister\Service\Edepot\MdtoValueSources::class)]
 #[UsesClass(\OCA\OpenRegister\Service\Edepot\MdtoVerwijzing::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\AppInfo\ClassAliasMap::class)]
 class MdtoXmlGeneratorPartyRoleTest extends TestCase {
 
 	/**
@@ -91,7 +92,7 @@ class MdtoXmlGeneratorPartyRoleTest extends TestCase {
 			new MdtoInputReaders($sourceReader, new MdtoBestandGenerator($writer), $this->createMock(MdtoMappingResolver::class)),
 			new AppSettingsAccess($appConfig, $this->createMock(IAppManager::class), $this->createMock(LoggerInterface::class))
 		);
-		$generator = new MdtoXmlGenerator(new MdtoValueSources($appConfig, $events, $sourceReader), $writer, new MdtoBestandGenerator($writer), $preconditions);
+		$generator = new MdtoXmlGenerator(new MdtoValueSources($appConfig, $events, $sourceReader), new MdtoBestandGenerator($writer), $preconditions);
 
 		$object = new ObjectEntity();
 		$object->setUuid('rec-1');

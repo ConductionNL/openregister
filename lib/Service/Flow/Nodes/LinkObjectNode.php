@@ -32,7 +32,7 @@
  *
  * @link https://OpenRegister.app
  *
- * @spec openspec/changes/archive/2026-12-06-object-actions-declared-and-run/specs/object-actions/spec.md#requirement-two-built-in-nodes-cover-transitions-and-linked-objects
+ * @spec openspec/specs/object-actions/spec.md#requirement-two-built-in-nodes-cover-transitions-and-linked-objects
  */
 
 declare(strict_types=1);
@@ -44,9 +44,6 @@ use OCA\OpenRegister\Service\Flow\IFlowNode;
 use OCA\OpenRegister\Service\Flow\IFlowNodeConfigForm;
 use OCA\OpenRegister\Service\Flow\IFlowNodeConfigKeys;
 use OCA\OpenRegister\Service\Flow\IFlowNodeTaxonomy;
-use OCA\OpenRegister\Kernel\Contracts\Integrations\ObjectHandoffInterface;
-use OCA\OpenRegister\Kernel\Contracts\ObjectOperationsInterface;
-use OCA\OpenRegister\Kernel\Contracts\LookupReadInterface;
 use OCP\IL10N;
 use OCP\IURLGenerator;
 use RuntimeException;
@@ -55,7 +52,7 @@ use UnexpectedValueException;
 /**
  * Creates a related object, or runs a declared handoff, per item.
  *
- * @spec openspec/changes/archive/2026-12-06-object-actions-declared-and-run/specs/object-actions/spec.md#requirement-two-built-in-nodes-cover-transitions-and-linked-objects
+ * @spec openspec/specs/object-actions/spec.md#requirement-two-built-in-nodes-cover-transitions-and-linked-objects
  */
 class LinkObjectNode extends ObjectNodeBase implements IFlowNode, LinkObjectNodeInterface, IFlowNodeConfigKeys, IFlowNodeTaxonomy,
 	IFlowNodeConfigForm
@@ -77,32 +74,17 @@ class LinkObjectNode extends ObjectNodeBase implements IFlowNode, LinkObjectNode
 	public const NOT_AVAILABLE = 'not-available';
 
 	/**
-	 * Creates and links, or hands over, per item.
-	 *
-	 * @var ObjectLinking
-	 */
-	private readonly ObjectLinking $linking;
-
-	/**
 	 * Constructor.
 	 *
-	 * @param ObjectOperationsInterface $objects  The object write path.
-	 * @param ObjectHandoffInterface    $handoffs The handoff engine.
-	 * @param IL10N                     $l10n     Translations.
-	 * @param IURLGenerator             $urls     For the palette icon.
-	 * @param LookupReadInterface       $lookups  Labels the source read as a lookup.
+	 * @param ObjectLinking $linking Links each item, through the object write path and the handoff engine.
+	 * @param IL10N         $l10n    Translations.
+	 * @param IURLGenerator $urls    For the palette icon.
 	 */
 	public function __construct(
-		ObjectOperationsInterface $objects,
-		ObjectHandoffInterface $handoffs,
+		private readonly ObjectLinking $linking,
 		private readonly IL10N $l10n,
 		private readonly IURLGenerator $urls,
-		LookupReadInterface $lookups,
 	) {
-		$this->linking = new ObjectLinking(
-			subjects: new LinkSubjects(l10n: $l10n, lookups: $lookups),
-			ports: new LinkPorts(objects: $objects, handoffs: $handoffs)
-		);
 	}//end __construct()
 
 	/**
@@ -110,7 +92,7 @@ class LinkObjectNode extends ObjectNodeBase implements IFlowNode, LinkObjectNode
 	 *
 	 * @return string The id.
 	 *
-	 * @spec openspec/changes/archive/2026-12-06-object-actions-declared-and-run/specs/object-actions/spec.md#requirement-two-built-in-nodes-cover-transitions-and-linked-objects
+	 * @spec openspec/specs/object-actions/spec.md#requirement-two-built-in-nodes-cover-transitions-and-linked-objects
 	 */
 	#[\Override]
 	public function getId(): string {
@@ -122,7 +104,7 @@ class LinkObjectNode extends ObjectNodeBase implements IFlowNode, LinkObjectNode
 	 *
 	 * @return string The display name.
 	 *
-	 * @spec openspec/changes/archive/2026-12-06-object-actions-declared-and-run/specs/object-actions/spec.md#requirement-two-built-in-nodes-cover-transitions-and-linked-objects
+	 * @spec openspec/specs/object-actions/spec.md#requirement-two-built-in-nodes-cover-transitions-and-linked-objects
 	 */
 	#[\Override]
 	public function getDisplayName(): string {
@@ -134,7 +116,7 @@ class LinkObjectNode extends ObjectNodeBase implements IFlowNode, LinkObjectNode
 	 *
 	 * @return string The description.
 	 *
-	 * @spec openspec/changes/archive/2026-12-06-object-actions-declared-and-run/specs/object-actions/spec.md#requirement-two-built-in-nodes-cover-transitions-and-linked-objects
+	 * @spec openspec/specs/object-actions/spec.md#requirement-two-built-in-nodes-cover-transitions-and-linked-objects
 	 */
 	#[\Override]
 	public function getDescription(): string {
@@ -146,7 +128,7 @@ class LinkObjectNode extends ObjectNodeBase implements IFlowNode, LinkObjectNode
 	 *
 	 * @return string The icon URL.
 	 *
-	 * @spec openspec/changes/archive/2026-12-06-object-actions-declared-and-run/specs/object-actions/spec.md#requirement-two-built-in-nodes-cover-transitions-and-linked-objects
+	 * @spec openspec/specs/object-actions/spec.md#requirement-two-built-in-nodes-cover-transitions-and-linked-objects
 	 */
 	#[\Override]
 	public function getIcon(): string {
@@ -158,7 +140,7 @@ class LinkObjectNode extends ObjectNodeBase implements IFlowNode, LinkObjectNode
 	 *
 	 * @return array<int, string> The accepted config keys.
 	 *
-	 * @spec openspec/changes/archive/2026-12-06-object-actions-declared-and-run/specs/object-actions/spec.md#requirement-two-built-in-nodes-cover-transitions-and-linked-objects
+	 * @spec openspec/specs/object-actions/spec.md#requirement-two-built-in-nodes-cover-transitions-and-linked-objects
 	 */
 	#[\Override]
 	public function configKeys(): array {
@@ -173,9 +155,9 @@ class LinkObjectNode extends ObjectNodeBase implements IFlowNode, LinkObjectNode
 	 *
 	 * @return array<int, array<string, mixed>> The field descriptions.
 	 *
-	 * @spec openspec/changes/archive/2026-12-05-flow-node-config-forms/tasks.md
+	 * @spec openspec/specs/flow-engine/spec.md
 	 * @spec openspec/specs/flow-engine/spec.md#requirement-a-node-type-declares-its-own-form-and-its-own-run-log-actions
-	 * @spec openspec/changes/archive/2026-11-30-server-hands-out-versioned-paths/tasks.md
+	 * @spec openspec/specs/openapi-generation/spec.md
 	 */
 	#[\Override]
 	public function configForm(): array {
@@ -254,12 +236,29 @@ class LinkObjectNode extends ObjectNodeBase implements IFlowNode, LinkObjectNode
 	 *
 	 * @throws UnexpectedValueException When the configuration is unusable.
 	 *
-	 * @spec openspec/changes/archive/2026-12-06-object-actions-declared-and-run/specs/object-actions/spec.md#requirement-two-built-in-nodes-cover-transitions-and-linked-objects
+	 * @spec openspec/specs/object-actions/spec.md#requirement-two-built-in-nodes-cover-transitions-and-linked-objects
 	 */
 	#[\Override]
 	public function validateConfig(array $config): void {
+		$this->assertHandoffOrTarget(config: $config);
+
+		if (array_key_exists('data', $config) === true && is_array($config['data']) === false) {
+			throw new UnexpectedValueException($this->l10n->t('"data" must be an object.'));
+		}
+	}//end validateConfig()
+
+	/**
+	 * A link step names exactly one of a handoff, or a register and schema to create the object in.
+	 *
+	 * @param array<string, mixed> $config The step config.
+	 *
+	 * @return void
+	 *
+	 * @throws UnexpectedValueException When it names both or neither.
+	 */
+	private function assertHandoffOrTarget(array $config): void {
 		$handoff = trim((string)($config['handoff'] ?? ''));
-		$target = (trim((string)($config['register'] ?? '')) !== '' && trim((string)($config['schema'] ?? '')) !== '');
+		$target  = self::namesTarget(config: $config);
 
 		if ($handoff !== '' && $target === true) {
 			throw new UnexpectedValueException($this->l10n->t('Name either a "handoff" or a "register" and "schema", not both.'));
@@ -268,11 +267,18 @@ class LinkObjectNode extends ObjectNodeBase implements IFlowNode, LinkObjectNode
 		if ($handoff === '' && $target === false) {
 			throw new UnexpectedValueException($this->l10n->t('Name a "handoff", or the "register" and "schema" to create the object in.'));
 		}
+	}//end assertHandoffOrTarget()
 
-		if (array_key_exists('data', $config) === true && is_array($config['data']) === false) {
-			throw new UnexpectedValueException($this->l10n->t('"data" must be an object.'));
-		}
-	}//end validateConfig()
+	/**
+	 * Whether the config names both a register and a schema.
+	 *
+	 * @param array<string, mixed> $config The step config.
+	 *
+	 * @return bool True when both are non-blank.
+	 */
+	private static function namesTarget(array $config): bool {
+		return trim((string)($config['register'] ?? '')) !== '' && trim((string)($config['schema'] ?? '')) !== '';
+	}//end namesTarget()
 
 	/**
 	 * Create and link, or hand over, once per item.
@@ -283,7 +289,7 @@ class LinkObjectNode extends ObjectNodeBase implements IFlowNode, LinkObjectNode
 	 *
 	 * @throws RuntimeException `not-available` when a handoff's implementer is absent, or the write's refusal.
 	 *
-	 * @spec openspec/changes/archive/2026-12-06-object-actions-declared-and-run/specs/object-actions/spec.md#requirement-two-built-in-nodes-cover-transitions-and-linked-objects
+	 * @spec openspec/specs/object-actions/spec.md#requirement-two-built-in-nodes-cover-transitions-and-linked-objects
 	 */
 	public function execute(FlowNodeCall $call): array {
 		$items = $call->items;

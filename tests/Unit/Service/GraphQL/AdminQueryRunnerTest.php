@@ -26,18 +26,22 @@ declare(strict_types=1);
 
 namespace OCA\OpenRegister\Tests\Unit\Service\GraphQL;
 
+use GraphQL\Error\Error;
 use OCA\OpenRegister\Exception\ReadOnlyQueryException;
+use OCA\OpenRegister\Search\Service\GraphQL\BoundedRun;
+use OCA\OpenRegister\Search\Service\GraphQL\GraphQLRequest;
 use OCA\OpenRegister\Search\Service\GraphQL\GraphQLService;
 use OCA\OpenRegister\Service\GraphQL\AdminQueryRunner;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 
 /**
- * @covers \OCA\OpenRegister\Service\GraphQL\AdminQueryRunner
- * @uses \OCA\OpenRegister\Exception\ReadOnlyQueryException
- *
  * @spec openspec/specs/admin-query-console/spec.md
  */
+#[CoversClass(\OCA\OpenRegister\Service\GraphQL\AdminQueryRunner::class)]
+#[UsesClass(\OCA\OpenRegister\Exception\ReadOnlyQueryException::class)]
 class AdminQueryRunnerTest extends TestCase {
 
 	/** @var GraphQLService&MockObject */
@@ -52,12 +56,12 @@ class AdminQueryRunnerTest extends TestCase {
 	}//end setUp()
 
 	public function testAReadOnlyQueryRunsBoundedAtAThousandRowsAndThirtySeconds(): void {
-		$deadline = null;
+		$bound = null;
 		$this->graphql->expects($this->once())->method('executeBounded')
 			->willReturnCallback(
-				function (string $query, $variables, $operationName, int $rowCap, float $given) use (&$deadline): array {
-					$deadline = $given;
-					$this->assertSame(1000, $rowCap);
+				function (GraphQLRequest $request, BoundedRun $bounded) use (&$bound): array {
+					$bound = $bounded;
+					$this->assertSame('{ things { id } }', $request->query);
 					return ['data' => ['x' => []], 'extensions' => ['rows' => 0, 'truncated' => false, 'durationMs' => 2]];
 				}
 			);
@@ -67,10 +71,18 @@ class AdminQueryRunnerTest extends TestCase {
 		$after = microtime(true);
 
 		$this->assertSame(['rows' => 0, 'truncated' => false, 'durationMs' => 2], $result['extensions']);
-		$this->assertGreaterThanOrEqual($before + 30, $deadline);
-		$this->assertLessThanOrEqual($after + 30, $deadline);
+		$this->assertSame(1000, $bound->clampFirst(PHP_INT_MAX), 'the run is capped at a thousand rows');
+		// The deadline lies between thirty seconds after the call started and thirty seconds after it returned.
+		$bound->assertWithinDeadline(static fn (): float => $before + 29.999);
+		$this->expectException(Error::class);
+		$bound->assertWithinDeadline(static fn (): float => $after + 30.001);
 	}//end testAReadOnlyQueryRunsBoundedAtAThousandRowsAndThirtySeconds()
 
+	/**
+	 * A mutation is refused before the schema runs any resolver.
+	 *
+	 * @spec openspec/specs/admin-query-console/spec.md#scenario-a-mutation-is-refused-before-it-runs
+	 */
 	public function testAMutationIsRefusedAndNeverReachesTheSchema(): void {
 		$this->graphql->expects($this->never())->method('executeBounded');
 
@@ -108,7 +120,10 @@ class AdminQueryRunnerTest extends TestCase {
 
 	public function testTheRunnerPassesTheVariablesAndOperationThroughAndReturnsTheResultVerbatim(): void {
 		$this->graphql->method('executeBounded')
-			->with('query Q($s: String) { things(status: $s) { id } }', ['s' => 'open'], 'Q', 1000, $this->anything())
+			->with(
+				$this->callback(static fn (GraphQLRequest $request): bool => $request->query === 'query Q($s: String) { things(status: $s) { id } }' && $request->variables === ['s' => 'open'] && $request->operationName === 'Q'),
+				$this->callback(static fn (BoundedRun $bounded): bool => $bounded->clampFirst(PHP_INT_MAX) === 1000)
+			)
 			->willReturn(['data' => ['things' => []], 'extensions' => ['rows' => 0, 'truncated' => true, 'durationMs' => 9]]);
 
 		$result = $this->runner->run('query Q($s: String) { things(status: $s) { id } }', ['s' => 'open'], 'Q');

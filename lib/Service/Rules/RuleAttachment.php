@@ -25,7 +25,7 @@ namespace OCA\OpenRegister\Service\Rules;
 /**
  * A rule declaration attached to a trigger, as TransitionDocument judges it.
  *
- * @spec openspec/changes/rules-compose-read-transitions-and-time/specs/flow-engine/spec.md
+ * @spec openspec/specs/flow-engine/spec.md
  */
 final class RuleAttachment {
 	/**
@@ -47,7 +47,7 @@ final class RuleAttachment {
 	 *
 	 * @return bool True only for a literal `true`.
 	 *
-	 * @spec openspec/changes/rules-compose-read-transitions-and-time/specs/flow-engine/spec.md
+	 * @spec openspec/specs/flow-engine/spec.md
 	 */
 	public function requiresPrior(): bool {
 		return ($this->declaration[TransitionDocument::REQUIRES_PRIOR] ?? false) === true;

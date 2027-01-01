@@ -97,6 +97,40 @@ final class DestructionListDraft {
 	}//end entry()
 
 	/**
+	 * An entry with the linked records its destruction would clash with.
+	 *
+	 * @param array<string, mixed>                                    $entry The entry.
+	 * @param array{conflicts: array<int, mixed>, truncated: bool} $found The conflicts found for it.
+	 *
+	 * @return array<string, mixed> The entry with linkConflicts and linkConflictsTruncated.
+	 *
+	 * @spec openspec/specs/archival-destruction-workflow/spec.md#requirement-a-destruction-list-names-the-linked-records-its-entries-clash-with
+	 */
+	public function withConflicts(array $entry, array $found): array {
+		$entry['linkConflicts']          = $found['conflicts'];
+		$entry['linkConflictsTruncated'] = $found['truncated'];
+		return $entry;
+	}//end withConflicts()
+
+	/**
+	 * How many linked-record conflicts a list's entries name together.
+	 *
+	 * @param array<int, array<string, mixed>> $entries The entries, each with linkConflicts.
+	 *
+	 * @return int The number of conflicts.
+	 *
+	 * @spec openspec/specs/archival-destruction-workflow/spec.md#requirement-a-destruction-list-names-the-linked-records-its-entries-clash-with
+	 */
+	public function conflictCount(array $entries): int {
+		$count = 0;
+		foreach ($entries as $entry) {
+			$count += count($entry['linkConflicts']);
+		}
+
+		return $count;
+	}//end conflictCount()
+
+	/**
 	 * Whether a record is published under the WOO, from its data or its retention metadata.
 	 *
 	 * @param ObjectEntity         $object    The record.

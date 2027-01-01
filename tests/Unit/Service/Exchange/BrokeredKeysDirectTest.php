@@ -208,6 +208,20 @@ final class BrokeredKeysDirectTest extends TestCase {
 	}//end testDecodeRefusesWhatIsNoKey()
 
 	/**
+	 * Decode gives back the exact 32-byte key an encoded secret holds, and refuses a key one byte too long.
+	 *
+	 * @return void
+	 */
+	public function testDecodeReturnsTheEncodedKey(): void {
+		$key = str_repeat("\x01\xfe", SODIUM_CRYPTO_SECRETSTREAM_XCHACHA20POLY1305_KEYBYTES / 2);
+
+		$this->assertSame($key, BrokeredKeys::decode(secret: BrokeredKeys::encode(key: $key)));
+
+		$this->expectException(ExportKeyException::class);
+		BrokeredKeys::decode(secret: BrokeredKeys::encode(key: $key . 'x'));
+	}//end testDecodeReturnsTheEncodedKey()
+
+	/**
 	 * A stored credential of a provider.
 	 *
 	 * @param string $provider The provider.

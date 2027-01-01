@@ -75,15 +75,7 @@ class ClassificationFloorCheck implements ObjectSaveCheck {
 	 */
 	#[\Override]
 	public function check(array $object, Schema $schema, ?ObjectEntity $existing): array {
-		$guard = new ClassificationFloorGuard(
-			referencedData: function (string $reference): ?array {
-				try {
-					return $this->objects->find(identifier: $reference, _rbac: false, _multitenancy: false)->getObject();
-				} catch (Throwable) {
-					return null;
-				}
-			}
-		);
+		$guard = new ClassificationFloorGuard(referencedData: $this->referencedData(...));
 
 		try {
 			$guard->refuseBelowFloor(schema: $schema, data: $object);
@@ -93,6 +85,21 @@ class ClassificationFloorCheck implements ObjectSaveCheck {
 
 		return [];
 	}//end check()
+
+	/**
+	 * The data of a referenced object, read without access rules, or null when it cannot be read.
+	 *
+	 * @param string $reference The reference to the object.
+	 *
+	 * @return array<string, mixed>|null The object's data.
+	 */
+	private function referencedData(string $reference): ?array {
+		try {
+			return $this->objects->find(identifier: $reference, _rbac: false, _multitenancy: false)->getObject();
+		} catch (Throwable) {
+			return null;
+		}
+	}//end referencedData()
 
 	/**
 	 * The property the schema's classification block reads its label from.

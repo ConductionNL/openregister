@@ -39,13 +39,14 @@
  *
  * @link https://OpenRegister.app
  *
- * @spec openspec/changes/archive/2026-10-05-mdm-reverse-fk-source-resolution/tasks.md#4.1
+ * @spec openspec/specs/mdm-reverse-fk-source-resolution/spec.md
  */
 
 declare(strict_types=1);
 
 namespace OCA\OpenRegister\Service\Merge;
 
+use OCA\OpenRegister\Db\ObjectEntity;
 use OCA\OpenRegister\Kernel\Contracts\ObjectOperationsInterface;
 use OCA\OpenRegister\Service\WriteCause;
 use Psr\Log\LoggerInterface;
@@ -56,7 +57,7 @@ use OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindTarget;
 /**
  * Recompute a reverse-FK master's golden record by re-persisting it.
  *
- * @spec openspec/changes/archive/2026-10-05-mdm-reverse-fk-source-resolution/tasks.md#4.1
+ * @spec openspec/specs/mdm-reverse-fk-source-resolution/spec.md
  */
 class MasterRecomputeService implements MasterRecomputeInterface {
 	/**
@@ -67,7 +68,7 @@ class MasterRecomputeService implements MasterRecomputeInterface {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/archive/2026-10-05-mdm-reverse-fk-source-resolution/tasks.md#4.1
+	 * @spec openspec/specs/mdm-reverse-fk-source-resolution/spec.md
 	 */
 	public function __construct(
 		private readonly ObjectOperationsInterface $objectService,
@@ -88,12 +89,7 @@ class MasterRecomputeService implements MasterRecomputeInterface {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/archive/2026-10-05-mdm-reverse-fk-source-resolution/tasks.md#4.1
-	 *
-	 * @SuppressWarnings(PHPMD.StaticAccess) `MergeService::normaliseRoundTripDates`
-	 *   is a pure stateless date-format utility shared with the merge relink;
-	 *   a static call is the lightest way to reuse it without injecting the
-	 *   whole MergeService (which would raise coupling for one helper).
+	 * @spec openspec/specs/mdm-reverse-fk-source-resolution/spec.md
 	 */
 	#[\Override]
 	public function recompute(string $masterUuid): void {
@@ -103,27 +99,41 @@ class MasterRecomputeService implements MasterRecomputeInterface {
 
 		try {
 			$master = (new WriteCause())->asLookup(fn () => $this->objectService->find(id: $masterUuid, _rbac: true, _multitenancy: true));
-			if ($master === null) {
-				return;
+			if ($master !== null) {
+				$this->resave(master: $master);
 			}
-
-			// Re-persist: the survivorship recompute listener fires on the
-			// resulting update event and rematerialises the golden record. Date
-			// fields are normalised back to ISO first — OR stores them in a
-			// space-separated form its own validation rejects on a round-trip
-			// save (see MergeService::normaliseRoundTripDates).
-			$master->setObject(MergeService::normaliseRoundTripDates(data: ($master->getObject() ?? [])));
-			$this->objectService->saveObject(
-				object: $master,
-				options: new ObjectSaveOptions(
-					target: new ObjectFindTarget(register: $master->getRegister(), schema: $master->getSchema()),
-					uuid: $master->getUuid()
-				)
-			);
 		} catch (Throwable $e) {
 			$this->logger->warning(
 				sprintf('Source-record change: could not recompute master "%s": %s', $masterUuid, $e->getMessage())
 			);
 		}//end try
 	}//end recompute()
+
+	/**
+	 * Re-persists the master so the survivorship recompute listener fires on the
+	 * resulting update event and rematerialises the golden record.
+	 *
+	 * Date fields are normalised back to ISO first: OR stores them in a
+	 * space-separated form its own validation rejects on a round-trip save
+	 * (see MergeService::normaliseRoundTripDates).
+	 *
+	 * @param ObjectEntity $master The master record.
+	 *
+	 * @return void
+	 *
+	 * @SuppressWarnings(PHPMD.StaticAccess) `MergeService::normaliseRoundTripDates`
+	 *   is a pure stateless date-format utility shared with the merge relink;
+	 *   a static call is the lightest way to reuse it without injecting the
+	 *   whole MergeService (which would raise coupling for one helper).
+	 */
+	private function resave(ObjectEntity $master): void {
+		$master->setObject(MergeService::normaliseRoundTripDates(data: $master->getObject()));
+		$this->objectService->saveObject(
+			object: $master,
+			options: new ObjectSaveOptions(
+				target: new ObjectFindTarget(register: $master->getRegister(), schema: $master->getSchema()),
+				uuid: $master->getUuid()
+			)
+		);
+	}//end resave()
 }//end class

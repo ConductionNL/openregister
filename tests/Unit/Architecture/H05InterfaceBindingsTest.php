@@ -14,15 +14,15 @@ namespace OCA\OpenRegister\Tests\Unit\Architecture;
 use OCA\OpenRegister\Db\DbRegistrar;
 use OCA\OpenRegister\Db\TenantUsageMapper;
 use OCA\OpenRegister\Db\TenantUsageMapperInterface;
+use PHPUnit\Framework\Attributes\CoversNothing;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 
 /**
  * A missing binding is a 500 at the first request that resolves the
  * interface, which no other unit test catches.
- *
- * @coversNothing
  */
+#[CoversNothing]
 final class H05InterfaceBindingsTest extends TestCase {
 
 	/**
@@ -46,7 +46,7 @@ final class H05InterfaceBindingsTest extends TestCase {
 	 */
 	#[DataProvider('bindings')]
 	public function testTheInterfaceIsBoundToAClassThatImplementsIt(string $interface, string $class): void {
-		$this->assertSame($class, DbRegistrar::BINDINGS[$interface] ?? null, $interface . ' is bound in DbRegistrar');
+		$this->assertSame($class, DbRegistrar::bindings()[$interface] ?? null, $interface . ' is bound in DbRegistrar');
 		$this->assertTrue(is_subclass_of($class, $interface), $class . ' implements ' . $interface);
 	}//end testTheInterfaceIsBoundToAClassThatImplementsIt()
 }//end class

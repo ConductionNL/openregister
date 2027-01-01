@@ -90,7 +90,9 @@ The `url` field stamped on relation records SHALL be the contract consumed by th
 #### Scenario: Widget deep-links from the stamped URL with no frontend change
 - **WHEN** OpenRegister returns a related record carrying a `url` field
 - **THEN** `CnRelatedObjectsWidget.resolveItemHref` uses that `url` to deep-link the item, without any change to the widget
+- @e2e exclude {the deep-link is drawn by nextcloud-vue's CnRelatedObjectsWidget, which is not OpenRegister code; OpenRegister's half, the `url` stamped on each related record, is the subject of the scenarios above, and a test of `resolveItemHref` belongs in nextcloud-vue}
 
 #### Scenario: Widget falls back when `url` is absent
 - **WHEN** OpenRegister returns a related record with no `url` field (e.g. a note)
 - **THEN** the widget renders the item non-navigating or uses its existing per-app fallback, and no error occurs
+- @e2e exclude {the fallback is nextcloud-vue's CnRelatedObjectsWidget behaviour, not OpenRegister code; a test of `resolveItemHref` without a `url` belongs in nextcloud-vue}

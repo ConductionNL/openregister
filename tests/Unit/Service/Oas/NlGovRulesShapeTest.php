@@ -26,17 +26,18 @@ use OCA\OpenRegister\Service\Oas\NlGovDocumentRules;
 use OCA\OpenRegister\Service\Oas\NlGovErrorRules;
 use OCA\OpenRegister\Service\Oas\NlGovFindings;
 use OCA\OpenRegister\Service\Oas\OasValidationReport;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 
-/**
- * @covers \OCA\OpenRegister\Service\Oas\NlGovErrorRules
- * @covers \OCA\OpenRegister\Service\Oas\NlGovDocumentRules
- * @uses   \OCA\OpenRegister\Service\Oas\NlGovFindings
- * @uses   \OCA\OpenRegister\Service\Oas\NlGovRuleCatalogue
- * @uses   \OCA\OpenRegister\Service\Oas\OasValidationReport
- * @uses   \OCA\OpenRegister\Service\Oas\OasIssue
- * @uses   \OCA\OpenRegister\Service\Oas\OasIssueLog
- */
+#[CoversClass(\OCA\OpenRegister\Service\Oas\NlGovErrorRules::class)]
+#[CoversClass(\OCA\OpenRegister\Service\Oas\NlGovDocumentRules::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Oas\NlGovFindings::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Oas\NlGovRuleCatalogue::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Oas\OasValidationReport::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Oas\OasIssue::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Oas\OasIssueLog::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\AppInfo\ClassAliasMap::class)]
 class NlGovRulesShapeTest extends TestCase {
 
 	/**

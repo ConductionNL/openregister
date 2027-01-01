@@ -33,7 +33,7 @@ use RecursiveIteratorIterator;
  * configuration key the vocabulary keeps, or named below as something else.
  *
  * The same defect shipped four times (#2168): an engine read a schema-level
- * key that was missing from AnnotationVocabulary::KEYS, setConfiguration()
+ * key that was missing from AnnotationVocabulary::keys(), setConfiguration()
  * dropped it on save, the save answered 200 and the capability never ran.
  * This test derives the expected keys from the code that reads them, so a new
  * reader without a vocabulary entry fails here instead of in production. The
@@ -72,6 +72,7 @@ final class AnnotationVocabularyUsageTest extends TestCase {
 		'x-openregister-system-owned'       => 'property: written only by the backend (SystemOwnedProperties)',
 		'x-openregister-administrator-owned' => 'property: a newer seed keeps the stored value (AdministratorOwnedFields, #14658)',
 		'x-openregister-inverse'            => 'property: introspected back-reference, not a field (#14107)',
+		'x-openregister-sparql'             => 'property: false keeps it out of the SPARQL predicate map (#17531)',
 		// Keys inside an authorization block, kept by PermissionCatalogue::CONTROL_KEYS.
 		'x-openregister-token-grant'        => 'authorization block control key',
 		// HTTP headers a flow webhook never binds.
@@ -103,7 +104,7 @@ final class AnnotationVocabularyUsageTest extends TestCase {
 	public function testEveryKeyTheCodeNamesIsInTheVocabularyOrNamedAsNotConfiguration(): void {
 		$unlisted = [];
 		foreach ($this->literalsByKey() as $key => $files) {
-			if (in_array($key, AnnotationVocabulary::KEYS, true) === true
+			if (in_array($key, AnnotationVocabulary::keys(), true) === true
 				|| array_key_exists($key, self::NOT_SCHEMA_CONFIGURATION) === true
 			) {
 				continue;
@@ -115,7 +116,7 @@ final class AnnotationVocabularyUsageTest extends TestCase {
 		self::assertSame(
 			[],
 			$unlisted,
-			'These x-openregister-* keys are named in lib/ but are neither in AnnotationVocabulary::KEYS '
+			'These x-openregister-* keys are named in lib/ but are neither in AnnotationVocabulary::keys() '
 			.'(where setConfiguration() keeps them) nor named in NOT_SCHEMA_CONFIGURATION. A schema-level '
 			.'key missing from KEYS is dropped on save with a 200 (#2168).'
 		);
@@ -124,7 +125,7 @@ final class AnnotationVocabularyUsageTest extends TestCase {
 	public function testEveryVocabularyKeyIsReadSomewhere(): void {
 		$literals = $this->literalsByKey(exclude: 'lib/Db/Schema/AnnotationVocabulary.php');
 		$phantoms = [];
-		foreach (AnnotationVocabulary::KEYS as $key) {
+		foreach (AnnotationVocabulary::keys() as $key) {
 			if (isset($literals[$key]) === false
 				&& array_key_exists($key, self::READ_BY_ANOTHER_APP) === false
 				&& array_key_exists($key, self::PROSE_FOR_THE_READER) === false
@@ -140,11 +141,11 @@ final class AnnotationVocabularyUsageTest extends TestCase {
 		$literals = $this->literalsByKey();
 		foreach (array_keys(self::NOT_SCHEMA_CONFIGURATION) as $key) {
 			self::assertArrayHasKey($key, $literals, $key.' is no longer named in lib/: drop it from NOT_SCHEMA_CONFIGURATION.');
-			self::assertNotContains($key, AnnotationVocabulary::KEYS, $key.' is in the vocabulary: drop it from NOT_SCHEMA_CONFIGURATION.');
+			self::assertNotContains($key, AnnotationVocabulary::keys(), $key.' is in the vocabulary: drop it from NOT_SCHEMA_CONFIGURATION.');
 		}
 
 		foreach (array_keys(self::READ_BY_ANOTHER_APP + self::PROSE_FOR_THE_READER) as $key) {
-			self::assertContains($key, AnnotationVocabulary::KEYS);
+			self::assertContains($key, AnnotationVocabulary::keys());
 		}
 	}
 

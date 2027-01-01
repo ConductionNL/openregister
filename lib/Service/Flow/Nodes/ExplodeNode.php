@@ -58,6 +58,8 @@ use UnexpectedValueException;
 class ExplodeNode extends LogicNodeBase implements IFlowNode, ExplodeNodeInterface, IFlowNodeConfigKeys,
 	IFlowNodeConfigForm, IFlowNodeConfigAdvice, IFlowNodeTaxonomy, IFlowSideEffectFree
 {
+	use FormFieldsTrait;
+
 	/**
 	 * The step type.
 	 *
@@ -128,25 +130,15 @@ class ExplodeNode extends LogicNodeBase implements IFlowNode, ExplodeNodeInterfa
 	#[\Override]
 	public function configForm(): array {
 		return [
-			[
-				'key' => 'path',
-				'label' => $this->l10n->t('List field'),
-				'type' => 'text',
-				'help' => $this->l10n->t('The field on each item that holds a list, like "findings". Every element becomes an item of its own.'),
-				'required' => true,
-			],
-			[
-				'key' => 'as',
-				'label' => $this->l10n->t('Name each element'),
-				'type' => 'text',
-				'help' => $this->l10n->t('The field each new item carries its element under. Defaults to "item".'),
-			],
-			[
-				'key' => 'keepRecord',
-				'label' => $this->l10n->t('Keep the rest of the item'),
-				'type' => 'boolean',
-				'help' => $this->l10n->t('On by default: each new item also carries the fields of the item it came from, without the list itself.'),
-			],
+			$this->requiredField(field: new NodeFormField(key: 'path', label: $this->l10n->t('List field'), type: 'text', help: $this->l10n->t(
+				'The field on each item that holds a list, like "findings". Every element becomes an item of its own.'
+			))),
+			$this->field(field: new NodeFormField(key: 'as', label: $this->l10n->t('Name each element'), type: 'text', help: $this->l10n->t(
+				'The field each new item carries its element under. Defaults to "item".'
+			))),
+			$this->field(field: new NodeFormField(key: 'keepRecord', label: $this->l10n->t('Keep the rest of the item'), type: 'boolean', help: $this->l10n->t(
+				'On by default: each new item also carries the fields of the item it came from, without the list itself.'
+			))),
 		];
 	}//end configForm()
 
@@ -276,7 +268,7 @@ class ExplodeNode extends LogicNodeBase implements IFlowNode, ExplodeNodeInterfa
 	private function recordsFrom(array $json, array $config): array {
 		$under = (string)($config['as'] ?? 'item');
 		$path = trim((string)$config['path']);
-		$base = $this->baseRecord(json: $json, path: $path, config: $config);
+		$base = $this->baseRecord(json: $json, config: $config);
 
 		$records = [];
 		foreach ($this->listAt(json: $json, path: $path) as $entry) {
@@ -295,24 +287,36 @@ class ExplodeNode extends LogicNodeBase implements IFlowNode, ExplodeNodeInterfa
 	 * entry, and a copy of the whole list on every element grows the run with
 	 * the square of the list's length.
 	 *
-	 * @param array  $json   The item's record.
-	 * @param string $path   The dotted path of the list.
-	 * @param array  $config The validated step configuration.
+	 * @param array $json   The item's record.
+	 * @param array $config The validated step configuration; its `path` names the list.
 	 *
 	 * @return array The base record.
 	 *
-	 * @spec openspec/changes/explode-keeps-the-record-without-its-list/specs/flow-nodes/spec.md#requirement-explode-keeps-the-record-without-the-exploded-list
+	 * @spec openspec/specs/flow-nodes/spec.md#requirement-explode-keeps-the-record-without-the-exploded-list
 	 */
-	private function baseRecord(array $json, string $path, array $config): array {
+	private function baseRecord(array $json, array $config): array {
 		if (($config['keepRecord'] ?? true) === false) {
 			return [];
 		}
 
+		$path = trim((string)$config['path']);
 		$keep = array_values(array_filter(array_map('trim', (array)($config['keep'] ?? [])), static fn (string $field): bool => $field !== ''));
 		if ($keep === []) {
 			return $this->without(json: $json, segments: explode('.', $path));
 		}
 
+		return $this->without(json: $this->keptFields(json: $json, keep: $keep), segments: explode('.', $path));
+	}//end baseRecord()
+
+	/**
+	 * Copy only the named fields of an item, skipping the ones it does not have.
+	 *
+	 * @param array<string, mixed> $json The item.
+	 * @param array<int, string>   $keep The dotted paths of the fields to keep.
+	 *
+	 * @return array<string, mixed> The kept fields, at their own paths.
+	 */
+	private function keptFields(array $json, array $keep): array {
 		$base = [];
 		foreach ($keep as $field) {
 			$value = $this->valueAt(json: $json, path: $field);
@@ -321,8 +325,8 @@ class ExplodeNode extends LogicNodeBase implements IFlowNode, ExplodeNodeInterfa
 			}
 		}
 
-		return $this->without(json: $base, segments: explode('.', $path));
-	}//end baseRecord()
+		return $base;
+	}//end keptFields()
 
 	/**
 	 * The record without the value at a dotted path.
@@ -332,7 +336,7 @@ class ExplodeNode extends LogicNodeBase implements IFlowNode, ExplodeNodeInterfa
 	 *
 	 * @return array The record.
 	 *
-	 * @spec openspec/changes/explode-keeps-the-record-without-its-list/specs/flow-nodes/spec.md#requirement-explode-keeps-the-record-without-the-exploded-list
+	 * @spec openspec/specs/flow-nodes/spec.md#requirement-explode-keeps-the-record-without-the-exploded-list
 	 */
 	private function without(array $json, array $segments): array {
 		$segment = (string)array_shift($segments);
@@ -361,7 +365,7 @@ class ExplodeNode extends LogicNodeBase implements IFlowNode, ExplodeNodeInterfa
 	 *
 	 * @return array The record.
 	 *
-	 * @spec openspec/changes/explode-keeps-the-record-without-its-list/specs/flow-nodes/spec.md#requirement-explode-keeps-the-record-without-the-exploded-list
+	 * @spec openspec/specs/flow-nodes/spec.md#requirement-explode-keeps-the-record-without-the-exploded-list
 	 */
 	private function withValue(array $json, array $segments, mixed $value): array {
 		$segment = (string)array_shift($segments);

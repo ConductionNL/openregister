@@ -17,16 +17,15 @@ declare(strict_types=1);
 namespace OCA\OpenRegister\Tests\Unit\Kernel\Contracts;
 
 use OCA\OpenRegister\Db\AuditTrail;
-use OCA\OpenRegister\Db\Verwerkingsactiviteit;
+use OCA\OpenRegister\Db\ProcessingActivity;
 use OCA\OpenRegister\Kernel\Contracts\AuditRecordInterface;
 use OCA\OpenRegister\Kernel\Contracts\Core\RetainingActivityInterface;
+use PHPUnit\Framework\Attributes\CoversNothing;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 use ReflectionClass;
 
-/**
- * @coversNothing
- */
+#[CoversNothing]
 final class CoreReadContractsTest extends TestCase {
 
 	/**
@@ -37,7 +36,7 @@ final class CoreReadContractsTest extends TestCase {
 	public static function contracts(): array {
 		return [
 			'audit record'       => [AuditRecordInterface::class, AuditTrail::class],
-			'retaining activity' => [RetainingActivityInterface::class, Verwerkingsactiviteit::class],
+			'retaining activity' => [RetainingActivityInterface::class, ProcessingActivity::class],
 		];
 	}//end contracts()
 
@@ -87,7 +86,7 @@ final class CoreReadContractsTest extends TestCase {
 	 * @return void
 	 */
 	public function testTheRetainingActivityReportsItsPeriod(): void {
-		$activity = new Verwerkingsactiviteit();
+		$activity = new ProcessingActivity();
 		$activity->setUuid('va-1');
 		$activity->setRetentionPeriod('P7Y');
 

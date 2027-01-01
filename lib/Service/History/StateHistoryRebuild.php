@@ -29,7 +29,7 @@
  *
  * @link https://OpenRegister.app
  *
- * @spec openspec/changes/search-over-history-and-an-administered-dictionary/specs/zoeken-filteren/spec.md
+ * @spec openspec/specs/zoeken-filteren/spec.md
  */
 
 declare(strict_types=1);
@@ -46,7 +46,7 @@ use Psr\Log\LoggerInterface;
 /**
  * Derives state intervals from recorded changes.
  *
- * @spec openspec/changes/search-over-history-and-an-administered-dictionary/specs/zoeken-filteren/spec.md
+ * @spec openspec/specs/zoeken-filteren/spec.md
  */
 class StateHistoryRebuild implements StateHistoryRebuildInterface {
 
@@ -81,7 +81,7 @@ class StateHistoryRebuild implements StateHistoryRebuildInterface {
 	 *
 	 * @return array<int, array{value: string, enteredAt: ?DateTime, leftAt: ?DateTime}> The intervals.
 	 *
-	 * @spec openspec/changes/search-over-history-and-an-administered-dictionary/specs/zoeken-filteren/spec.md
+	 * @spec openspec/specs/zoeken-filteren/spec.md
 	 */
 	public function intervalsFor(array $changes, string $property): array {
 		$moves = $this->movesIn(changes: $changes, property: $property);
@@ -150,7 +150,7 @@ class StateHistoryRebuild implements StateHistoryRebuildInterface {
 	 *
 	 * @return array<int, array{old: mixed, new: mixed, at: DateTime}> The moves.
 	 *
-	 * @spec openspec/changes/search-over-history-and-an-administered-dictionary/specs/zoeken-filteren/spec.md
+	 * @spec openspec/specs/zoeken-filteren/spec.md
 	 */
 	private function movesIn(array $changes, string $property): array {
 		$moves = [];
@@ -198,7 +198,7 @@ class StateHistoryRebuild implements StateHistoryRebuildInterface {
 	 *
 	 * @return int Intervals written.
 	 *
-	 * @spec openspec/changes/search-over-history-and-an-administered-dictionary/specs/zoeken-filteren/spec.md
+	 * @spec openspec/specs/zoeken-filteren/spec.md
 	 */
 	#[\Override]
 	public function rebuild(ObjectRef $ref, string $property): int {
@@ -279,7 +279,7 @@ class StateHistoryRebuild implements StateHistoryRebuildInterface {
 	 *
 	 * @return DateTime|null The moment.
 	 */
-	private function moment(mixed $raw): ?DateTime {
+	private function moment(mixed $raw): DateTime|null {
 		if ($raw instanceof DateTime === true) {
 			return $raw;
 		}

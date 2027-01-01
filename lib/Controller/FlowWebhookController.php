@@ -30,7 +30,9 @@ declare(strict_types=1);
 
 namespace OCA\OpenRegister\Controller;
 
+use OCA\OpenRegister\Controller\Support\FlowWebhookCall;
 use OCA\OpenRegister\Controller\Support\FlowWebhookControllerServices;
+use OCA\OpenRegister\Controller\Support\FlowWebhookDelivery;
 use OCP\AppFramework\Controller;
 use OCP\AppFramework\Http;
 use OCP\AppFramework\Http\Attribute\AnonRateLimit;
@@ -78,35 +80,48 @@ class FlowWebhookController extends Controller {
 	 * @return JSONResponse 202 with `runId`; 401 for a missing or wrong shared secret or profile signature; 404 for
 	 *                      anything else refused; 413 for an oversize body; 400 for a body that is not JSON.
 	 *
-	 * @spec openspec/changes/archive/2026-12-05-flow-calendar-and-webhook-triggers/specs/flow-engine/spec.md#requirement-an-incoming-webhook-trigger-starts-a-flow-from-a-signed-call-by-another-system
+	 * @spec openspec/specs/flow-engine/spec.md#requirement-an-incoming-webhook-trigger-starts-a-flow-from-a-signed-call-by-another-system
 	 */
 	#[PublicPage]
 	#[NoCSRFRequired]
 	#[AnonRateLimit(limit: 60, period: 60)]
 	public function receive(string $token, string $path=''): JSONResponse {
-		$raw = $this->services->call->body->read(max: (self::MAX_BODY + 1));
-		if (strlen($raw) > self::MAX_BODY) {
-			return new JSONResponse(['error' => 'The body is larger than 1 MB.'], Http::STATUS_REQUEST_ENTITY_TOO_LARGE);
-		}
-
-		$admitted = $this->services->admission->admitted(token: $token, raw: $raw, request: $this->request);
+		$raw      = $this->services->call->body->read(max: (self::MAX_BODY + 1));
+		$admitted = $this->admittedTarget(token: $token, raw: $raw);
 		if ($admitted instanceof JSONResponse) {
 			return $admitted;
 		}
 
-		$input = json_decode($raw, true);
+		return $this->services->queueing->accept(
+			target: $admitted,
+			received: new FlowWebhookCall(token: $token, path: $path, input: json_decode($raw, true), headers: $this->services->admission->headers())
+		);
+	}//end receive()
+
+	/**
+	 * The flow target the call is admitted to, or the refusal: a body over 1 MB, a refused call, or a body that is not JSON, in that order.
+	 *
+	 * @param string $token The webhook token.
+	 * @param string $raw   The body as read, at most one byte over the limit.
+	 *
+	 * @return JSONResponse|array The refusal, or the admitted target.
+	 */
+	private function admittedTarget(string $token, string $raw): JSONResponse|array {
+		if (strlen($raw) > self::MAX_BODY) {
+			return new JSONResponse(['error' => 'The body is larger than 1 MB.'], Http::STATUS_REQUEST_ENTITY_TOO_LARGE);
+		}
+
+		$admitted = $this->services->admission->admitted(token: $token, delivery: new FlowWebhookDelivery(raw: $raw, request: $this->request));
+		if ($admitted instanceof JSONResponse) {
+			return $admitted;
+		}
+
 		if (self::isMalformed(raw: $raw) === true) {
 			return new JSONResponse(['error' => 'The body must be JSON.'], Http::STATUS_BAD_REQUEST);
 		}
 
-		return $this->services->queueing->accept(
-			target: $admitted,
-			token: $token,
-			path: $path,
-			input: $input,
-			headers: $this->services->admission->headers()
-		);
-	}//end receive()
+		return $admitted;
+	}//end admittedTarget()
 
 	/**
 	 * Answer a GET that checks the address, when the trigger declares a challenge.
@@ -135,13 +150,13 @@ class FlowWebhookController extends Controller {
 	}//end challenge()
 
 	/**
-	 * Whether a non-empty body failed the json_decode() just made of it.
+	 * Whether a non-empty body is not valid JSON.
 	 *
-	 * @param string $raw The raw body, decoded right before this call.
+	 * @param string $raw The raw body.
 	 *
 	 * @return bool True when the body is not JSON.
 	 */
 	private static function isMalformed(string $raw): bool {
-		return $raw !== '' && json_last_error() !== JSON_ERROR_NONE;
+		return $raw !== '' && json_validate($raw) === false;
 	}//end isMalformed()
 }//end class

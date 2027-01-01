@@ -57,8 +57,8 @@ final class ObjectPortsBindingTest extends TestCase {
 	 */
 	public static function ports(): array {
 		return [
-			'reader'      => [ObjectReaderInterface::class, MagicMapper::class, DbRegistrar::BINDINGS],
-			'tables'      => [ObjectTablesInterface::class, MagicMapper::class, DbRegistrar::BINDINGS],
+			'reader'      => [ObjectReaderInterface::class, MagicMapper::class, DbRegistrar::bindings()],
+			'tables'      => [ObjectTablesInterface::class, MagicMapper::class, DbRegistrar::bindings()],
 			'writer'      => [ObjectWriterInterface::class, ObjectWrites::class, CoreServiceBindings::BINDINGS],
 			'drafts'      => [ObjectDraftsInterface::class, DraftFinder::class, CoreServiceBindings::BINDINGS],
 			'destruction' => [ObjectDestructionInterface::class, DestructionServices::class, CoreServiceBindings::BINDINGS],

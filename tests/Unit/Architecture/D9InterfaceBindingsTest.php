@@ -64,12 +64,11 @@ use OCA\OpenRegister\Search\Service\VectorizationServiceInterface;
 use OCA\OpenRegister\Service\CoreServiceBindings;
 use OCA\OpenRegister\Service\Flow\FlowRegistrar;
 use OCA\OpenRegister\Service\Integration\IntegrationRegistrar;
+use PHPUnit\Framework\Attributes\CoversNothing;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 
-/**
- * @coversNothing
- */
+#[CoversNothing]
 final class D9InterfaceBindingsTest extends TestCase {
 
 	/**
@@ -210,7 +209,7 @@ final class D9InterfaceBindingsTest extends TestCase {
 	 */
 	#[DataProvider('hiddenClasses')]
 	public function testRegistrarBindsTheInterface(string $class, array $spec): void {
-		$bindings = constant($spec[1] . '::BINDINGS');
+		$bindings = \OCA\OpenRegister\Tests\Unit\BindingMapOf::of($spec[1]);
 		$this->assertSame($class, ($bindings[$spec[0]] ?? null), $spec[1] . '::BINDINGS binds ' . $spec[0]);
 	}//end testRegistrarBindsTheInterface()
 

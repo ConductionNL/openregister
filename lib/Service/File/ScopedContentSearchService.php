@@ -136,6 +136,19 @@ class ScopedContentSearchService {
 			return [];
 		}
 
+		$ids = self::positiveFileIds(fileIds: $fileIds);
+
+		return array_values(array_filter($ids, fn (int $fileId): bool => $this->isReadable(userFolder: $userFolder, fileId: $fileId)));
+	}//end readableFileIds()
+
+	/**
+	 * The distinct positive integer ids among the first MAX_FILES given, an integer or a string of digits each.
+	 *
+	 * @param array<mixed> $fileIds The ids as given.
+	 *
+	 * @return array<int, int> The ids, keyed by themselves, in the given order.
+	 */
+	private static function positiveFileIds(array $fileIds): array {
 		$ids = [];
 		foreach (array_slice($fileIds, 0, self::MAX_FILES) as $fileId) {
 			if (is_int($fileId) === true || (is_string($fileId) === true && ctype_digit($fileId) === true)) {
@@ -143,10 +156,8 @@ class ScopedContentSearchService {
 			}
 		}
 
-		$ids = array_filter($ids, static fn (int $fileId): bool => $fileId > 0);
-
-		return array_values(array_filter($ids, fn (int $fileId): bool => $this->isReadable(userFolder: $userFolder, fileId: $fileId)));
-	}//end readableFileIds()
+		return array_filter($ids, static fn (int $fileId): bool => $fileId > 0);
+	}//end positiveFileIds()
 
 	/**
 	 * The user's own folder, or null for no or an unknown user.

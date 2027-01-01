@@ -49,40 +49,35 @@ use OCP\IGroupManager;
 use OCP\IRequest;
 use OCP\IUserManager;
 use OCP\IUserSession;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 
 /**
  * The key names and value types a consumer may rely on; renaming one breaks an app this repo cannot see.
- *
- * @covers \OCA\OpenRegister\Service\File\PublishedDigestReader
- * @covers \OCA\OpenRegister\Files\Controller\FilesController
- * @covers \OCA\OpenRegister\Service\File\FileFormattingHandler
- * @covers \OCA\OpenRegister\Service\File\PublishedDownloadGuard
- * @uses   \OCA\OpenRegister\Service\File\FileSession
- * @uses \OCA\OpenRegister\Db\AuditTrail
- * @uses \OCA\OpenRegister\Db\AuditTrail\ObjectAuditSeal
- * @uses \OCA\OpenRegister\Db\FileDigest
- * @uses \OCA\OpenRegister\Files\Controller\Support\FileEditing
- * @uses \OCA\OpenRegister\Files\Controller\Support\FileGuards
- * @uses \OCA\OpenRegister\Files\Controller\Support\FileAccessGuards
- * @uses \OCA\OpenRegister\Files\Controller\Support\FileTransferGuards
- * @uses \OCA\OpenRegister\Files\Controller\Support\FilePlatform
- * @uses \OCA\OpenRegister\Files\Controller\Support\FileStore
- * @uses \OCA\OpenRegister\Files\Controller\Support\FilesControllerServices
- * @uses \OCA\OpenRegister\Kernel\Contracts\ListQuery
- * @uses \OCA\OpenRegister\Service\File\FileLockEnvelope
- * @uses \OCA\OpenRegister\Service\File\PublishedDigestService
- * @uses \OCA\OpenRegister\Service\File\PublishedDigestTrail
  */
-#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Contract\BulkBatchDefaults::class)]
-#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Contract\BulkSaveOptions::class)]
-#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Contract\ObjectFindTarget::class)]
-#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Contract\ObjectSaveOptions::class)]
-#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Contract\ObjectSelection::class)]
-#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Contract\SaveActor::class)]
-#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Contract\SavePolicy::class)]
-#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Contract\SearchOptions::class)]
+#[CoversClass(\OCA\OpenRegister\Service\File\PublishedDigestReader::class)]
+#[CoversClass(\OCA\OpenRegister\Files\Controller\FilesController::class)]
+#[CoversClass(\OCA\OpenRegister\Service\File\FileFormattingHandler::class)]
+#[CoversClass(\OCA\OpenRegister\Service\File\PublishedDownloadGuard::class)]
+#[UsesClass(\OCA\OpenRegister\Service\File\FileSession::class)]
+#[UsesClass(\OCA\OpenRegister\Db\AuditTrail::class)]
+#[UsesClass(\OCA\OpenRegister\Db\AuditTrail\ObjectAuditSeal::class)]
+#[UsesClass(\OCA\OpenRegister\Db\FileDigest::class)]
+#[UsesClass(\OCA\OpenRegister\Files\Controller\Support\FileEditing::class)]
+#[UsesClass(\OCA\OpenRegister\Files\Controller\Support\FileGuards::class)]
+#[UsesClass(\OCA\OpenRegister\Files\Controller\Support\FileAccessGuards::class)]
+#[UsesClass(\OCA\OpenRegister\Files\Controller\Support\FileTransferGuards::class)]
+#[UsesClass(\OCA\OpenRegister\Files\Controller\Support\FilePlatform::class)]
+#[UsesClass(\OCA\OpenRegister\Files\Controller\Support\FileStore::class)]
+#[UsesClass(\OCA\OpenRegister\Files\Controller\Support\FilesControllerServices::class)]
+#[UsesClass(\OCA\OpenRegister\Kernel\Contracts\ListQuery::class)]
+#[UsesClass(\OCA\OpenRegister\Service\File\FileLockEnvelope::class)]
+#[UsesClass(\OCA\OpenRegister\Service\File\PublishedDigestService::class)]
+#[UsesClass(\OCA\OpenRegister\Service\File\PublishedDigestTrail::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\AppInfo\ClassAliasMap::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Service\File\FileLockFields::class)]
 class PublishedDigestContractTest extends TestCase {
 
 	private const BYTES = 'besluit op Woo-verzoek';

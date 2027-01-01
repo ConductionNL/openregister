@@ -20,6 +20,7 @@ declare(strict_types=1);
 namespace OCA\OpenRegister\Tests\Unit\Controller;
 
 use OCA\OpenRegister\Db\EntityRelationMapper;
+use OCA\OpenRegister\Db\MagicMapper\MagicIdentifierFind;
 use OCA\OpenRegister\Db\MagicMapper\MagicObjectFinderInterface;
 use OCA\OpenRegister\Db\ObjectEntity;
 use OCA\OpenRegister\Files\Controller\FileExtractionController;
@@ -39,24 +40,29 @@ use OCP\IGroupManager;
 use OCP\IRequest;
 use OCP\IUser;
 use OCP\IUserSession;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 
 /**
  * Rows of /api/files carry `objectUuid` exactly when an object carries the file.
- *
- * @covers \OCA\OpenRegister\Files\Controller\FileExtractionController
- * @uses \OCA\OpenRegister\Files\Controller\Support\FileExtractionControllerServices
- * @uses \OCA\OpenRegister\Files\Controller\Support\FileExtractionDomain
- * @uses \OCA\OpenRegister\Files\Controller\Support\FileExtractionMappers
- * @uses \OCA\OpenRegister\Files\Controller\Support\FileExtractionPlatform
- * @uses \OCA\OpenRegister\Files\Controller\Support\FileExtractionListing
- * @uses \OCA\OpenRegister\Files\Service\File\CallerFileAccess
- * @uses \OCA\OpenRegister\Service\File\ManagedFileOwnerLookup
- * @uses \OCA\OpenRegister\Db\ObjectEntity
- * @uses \OCA\OpenRegister\Files\Db\FileSourceOrder
- * @uses \OCA\OpenRegister\Files\Service\FileExtractionOptions
  */
+#[CoversClass(\OCA\OpenRegister\Files\Controller\FileExtractionController::class)]
+#[UsesClass(\OCA\OpenRegister\Files\Controller\Support\FileExtractionControllerServices::class)]
+#[UsesClass(\OCA\OpenRegister\Files\Controller\Support\FileExtractionDomain::class)]
+#[UsesClass(\OCA\OpenRegister\Files\Controller\Support\FileExtractionMappers::class)]
+#[UsesClass(\OCA\OpenRegister\Files\Controller\Support\FileExtractionPlatform::class)]
+#[UsesClass(\OCA\OpenRegister\Files\Controller\Support\FileExtractionListing::class)]
+#[UsesClass(\OCA\OpenRegister\Files\Service\File\CallerFileAccess::class)]
+#[UsesClass(\OCA\OpenRegister\Service\File\ManagedFileOwnerLookup::class)]
+#[UsesClass(\OCA\OpenRegister\Db\ObjectEntity::class)]
+#[UsesClass(\OCA\OpenRegister\Files\Db\FileSourceOrder::class)]
+#[UsesClass(\OCA\OpenRegister\Files\Service\FileExtractionOptions::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\AppInfo\ClassAliasMap::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Db\MagicMapper\MagicIdentifierFind::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Files\Controller\Support\FileExtractionRows::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Files\Controller\Support\FileObjectOwner::class)]
 class FileExtractionRowObjectTest extends TestCase {
 
 	private ChunkMapper&MockObject $chunkMapper;
@@ -88,8 +94,9 @@ class FileExtractionRowObjectTest extends TestCase {
 		$object->setUuid('obj-1');
 		$object->setFolder('7');
 		$this->objectFinder = $this->createMock(MagicObjectFinderInterface::class);
-		$this->objectFinder->method('findAcrossAllSources')->willReturnCallback(
-			static function (string|int $identifier) use ($object): array {
+		$this->objectFinder->method('findAcross')->willReturnCallback(
+			static function (MagicIdentifierFind $find) use ($object): array {
+				$identifier = $find->identifier;
 				if ($identifier === 'obj-1') {
 					return ['object' => $object];
 				}
@@ -196,7 +203,7 @@ class FileExtractionRowObjectTest extends TestCase {
 				throw new \RuntimeException('storage unavailable');
 			}
 		);
-		$this->objectFinder->expects(self::never())->method('findAcrossAllSources');
+		$this->objectFinder->expects(self::never())->method('findAcross');
 
 		$rows = $this->controller(finder: $this->objectFinder)->index()->getData()['data'];
 

@@ -20,7 +20,7 @@
  *
  * @link https://OpenRegister.app
  *
- * @spec openspec/changes/automation-run-records/specs/object-lifecycle/spec.md
+ * @spec openspec/specs/object-lifecycle/spec.md
  */
 
 declare(strict_types=1);
@@ -41,7 +41,7 @@ use OCA\OpenRegister\Service\AutomationRecordWriter;
  * the thrower's own `failed` record. A save that never completes leaves no
  * `succeeded` record behind.
  *
- * @spec openspec/changes/automation-run-records/specs/object-lifecycle/spec.md
+ * @spec openspec/specs/object-lifecycle/spec.md
  */
 class LifecycleActionRecorder {
 
@@ -65,7 +65,7 @@ class LifecycleActionRecorder {
 	 *
 	 * @param AutomationRecordWriter $writer Stores the records.
 	 *
-	 * @spec openspec/changes/automation-run-records/specs/object-lifecycle/spec.md
+	 * @spec openspec/specs/object-lifecycle/spec.md
 	 */
 	public function __construct(
 		private readonly AutomationRecordWriter $writer,
@@ -84,11 +84,14 @@ class LifecycleActionRecorder {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/automation-run-records/specs/object-lifecycle/spec.md
+	 * @spec openspec/specs/object-lifecycle/spec.md
 	 */
 	public function reached(TransitionPayload $payload, array $envelope, string $outcome, string $message = ''): void {
-		$record = $this->record(payload: $payload, envelope: $envelope, outcome: $outcome, message: $message);
-		$uuid   = (string)$record->getObjectUuid();
+		$record = self::record(payload: $payload, envelope: $envelope);
+		$record->setOutcome($outcome);
+		$record->setMessage($message);
+
+		$uuid = (string)$record->getObjectUuid();
 		if ($uuid === '') {
 			$this->writer->write($record);
 			return;
@@ -107,14 +110,17 @@ class LifecycleActionRecorder {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/automation-run-records/specs/object-lifecycle/spec.md
+	 * @spec openspec/specs/object-lifecycle/spec.md
 	 */
 	public function failed(TransitionPayload $payload, mixed $envelope, string $message): void {
 		if (is_array($envelope) === false) {
 			$envelope = [];
 		}
 
-		$failed = $this->record(payload: $payload, envelope: $envelope, outcome: self::OUTCOME_FAILED, message: $message);
+		$failed = self::record(payload: $payload, envelope: $envelope);
+		$failed->setOutcome(self::OUTCOME_FAILED);
+		$failed->setMessage($message);
+
 		foreach ($this->take(uuid: (string)$failed->getObjectUuid()) as $held) {
 			$held->setOutcome(self::OUTCOME_FAILED);
 			$held->setMessage(self::ROLLED_BACK);
@@ -131,7 +137,7 @@ class LifecycleActionRecorder {
 	 *
 	 * @return int The number of records written.
 	 *
-	 * @spec openspec/changes/automation-run-records/specs/object-lifecycle/spec.md
+	 * @spec openspec/specs/object-lifecycle/spec.md
 	 */
 	public function flush(string $uuid): int {
 		$held = $this->take(uuid: $uuid);
@@ -149,7 +155,7 @@ class LifecycleActionRecorder {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/automation-run-records/specs/object-lifecycle/spec.md
+	 * @spec openspec/specs/object-lifecycle/spec.md
 	 */
 	public function discard(string $uuid): void {
 		unset($this->pending[$uuid]);
@@ -170,18 +176,16 @@ class LifecycleActionRecorder {
 	}//end take()
 
 	/**
-	 * A lifecycle-action record for one action.
+	 * A lifecycle-action record for one action, on its transition; the caller sets its outcome and message.
 	 *
 	 * @param TransitionPayload    $payload  The transition and its object.
 	 * @param array<string, mixed> $envelope The declared action.
-	 * @param string               $outcome  The outcome.
-	 * @param string               $message  The message.
 	 *
 	 * @return AutomationRecord The record.
 	 *
 	 * @spec openspec/changes/openregister-legacy-quality-cleanup/tasks.md
 	 */
-	private function record(TransitionPayload $payload, array $envelope, string $outcome, string $message): AutomationRecord {
+	private static function record(TransitionPayload $payload, array $envelope): AutomationRecord {
 		$name = ($envelope['action'] ?? '');
 		if (is_string($name) === false) {
 			$name = '';
@@ -194,8 +198,6 @@ class LifecycleActionRecorder {
 			object: $payload->object
 		);
 		$record->setTransition($payload->transition);
-		$record->setOutcome($outcome);
-		$record->setMessage($message);
 
 		return $record;
 	}//end record()

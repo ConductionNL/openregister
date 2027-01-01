@@ -35,19 +35,20 @@ use OCP\IAppConfig;
 use OCP\IGroupManager;
 use OCP\IUser;
 use OCP\IUserSession;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 
 /**
  * Who may read the processing log, and over which organisation.
- *
- * @covers \OCA\OpenRegister\Controller\Support\ProcessingLogAccess
- * @uses   \OCA\OpenRegister\Controller\Support\ControllerSession
- * @uses   \OCA\OpenRegister\Controller\Support\GdprRegisterAccess
- * @uses   \OCA\OpenRegister\Controller\Support\GdprRegisterReplies
- * @uses   \OCA\OpenRegister\Controller\Support\ProcessingLogPolicy
- * @uses \OCA\OpenRegister\Kernel\Contracts\AdministratorCheck
  */
+#[CoversClass(\OCA\OpenRegister\Controller\Support\ProcessingLogAccess::class)]
+#[UsesClass(\OCA\OpenRegister\Controller\Support\ControllerSession::class)]
+#[UsesClass(\OCA\OpenRegister\Controller\Support\GdprRegisterAccess::class)]
+#[UsesClass(\OCA\OpenRegister\Controller\Support\GdprRegisterReplies::class)]
+#[UsesClass(\OCA\OpenRegister\Controller\Support\ProcessingLogPolicy::class)]
+#[UsesClass(\OCA\OpenRegister\Kernel\Contracts\AdministratorCheck::class)]
 class ProcessingLogAccessTest extends TestCase {
 	use AdminFollowsGroups;
 
@@ -109,8 +110,12 @@ class ProcessingLogAccessTest extends TestCase {
 		$this->assertSame(['error' => 'Privacy-officer or admin privileges required'], $result->getData());
 	}
 
-	public function testAnAdminReadsEveryOrganisation(): void {
-		$this->assertSame([true, null], $this->access(true, ['admin'])->resolve());
+	public function testAnAdminReadsEveryOrganisationButNotConfidentialEntries(): void {
+		$this->assertSame([false, null], $this->access(true, ['admin'])->resolve());
+	}
+
+	public function testAnAdminInTheOfficerGroupAlsoReadsConfidentialEntries(): void {
+		$this->assertSame([true, null], $this->access(true, ['admin', 'privacy-officer'])->resolve());
 	}
 
 	public function testAnOfficerIsScopedToTheirFirstOrganisationWithAUuid(): void {

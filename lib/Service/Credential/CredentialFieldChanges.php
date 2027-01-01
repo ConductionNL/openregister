@@ -56,16 +56,29 @@ final class CredentialFieldChanges {
 			throw new CredentialAccessDeniedException(message: 'A field update names no field.');
 		}
 
-		foreach ([...array_keys($set), ...$unset] as $name) {
-			if (is_string($name) === false || trim($name) === '') {
-				throw new CredentialAccessDeniedException(message: 'A field name must be a non-empty string.');
-			}
-		}
+		self::refuseBadNames(names: [...array_keys($set), ...$unset]);
 
 		if (array_intersect(array_keys($set), $unset) !== []) {
 			throw new CredentialAccessDeniedException(message: 'A field cannot be both set and unset.');
 		}
 	}//end __construct()
+
+	/**
+	 * Refuse a field name that is not a non-empty string.
+	 *
+	 * @param array<int, mixed> $names The names set and unset.
+	 *
+	 * @return void
+	 *
+	 * @throws CredentialAccessDeniedException When a name is empty or not a string.
+	 */
+	private static function refuseBadNames(array $names): void {
+		foreach ($names as $name) {
+			if (is_string($name) === false || trim($name) === '') {
+				throw new CredentialAccessDeniedException(message: 'A field name must be a non-empty string.');
+			}
+		}
+	}//end refuseBadNames()
 
 	/**
 	 * The names of the fields set, for an audit line; never their values.
@@ -132,16 +145,32 @@ final class CredentialFieldChanges {
 			return new stdClass();
 		}
 
-		try {
-			$decoded = json_decode($document, false, 512, JSON_THROW_ON_ERROR);
-		} catch (JsonException) {
-			$decoded = null;
-		}
-
-		if ($decoded instanceof stdClass === false) {
+		$decoded = $this->parseObject(document: $document);
+		if ($decoded === null) {
 			throw new CredentialAccessDeniedException(message: 'The credential does not hold a JSON object, so its fields cannot be updated.');
 		}
 
 		return $decoded;
 	}//end decode()
+
+	/**
+	 * The JSON object a document holds, or null when it holds anything else.
+	 *
+	 * @param string $document The stored document.
+	 *
+	 * @return stdClass|null The object, or null.
+	 */
+	private function parseObject(#[\SensitiveParameter] string $document): ?stdClass {
+		try {
+			$decoded = json_decode($document, false, 512, JSON_THROW_ON_ERROR);
+		} catch (JsonException) {
+			return null;
+		}
+
+		if ($decoded instanceof stdClass) {
+			return $decoded;
+		}
+
+		return null;
+	}//end parseObject()
 }//end class

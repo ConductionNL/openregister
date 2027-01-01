@@ -190,6 +190,5 @@ class ConfigurationValue extends Entity implements JsonSerializable {
 			'created' => $this->created?->format(DateTime::ATOM),
 			'updated' => $this->updated?->format(DateTime::ATOM),
 		];
-
 	}//end jsonSerialize()
 }//end class
