@@ -2351,3 +2351,4 @@ pat-check cb as=clydebarcode-conduction expected=clydebarcode-conduction pat=pre
 - 2027-01-01T01:23:17Z cb-6 run-end 30m reason:other: blind 25-unit refactor not attempted, PR review read across runs stories:ConductionNL/pipelinq#6329,ConductionNL/pipelinq#6582
 2027-01-01T01:21:13Z cb-7 start pat-check cb as=clydebarcode-conduction expected=clydebarcode-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL config skill:yes reviewskill:yes
 2027-01-01T01:27:36Z cb-8 start pat-check cb as=clydebarcode-conduction expected=clydebarcode-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL config skill:yes reviewskill:yes
+2027-01-01T01:39:00Z cb-1 start pat-check cb as=clydebarcode-conduction expected=clydebarcode-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL config skill:yes reviewskill:yes
