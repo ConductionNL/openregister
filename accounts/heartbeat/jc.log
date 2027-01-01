@@ -2741,3 +2741,5 @@ pat-check jc as=juanclaude-conduction expected=juanclaude-conduction pat=present
 2027-01-01T19:15:43Z jc-8 start pat-check jc as=juanclaude-conduction expected=juanclaude-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL config skill:yes reviewskill:yes
 2027-01-01T19:31:35Z jc-7 end ConductionNL/dossiq#11268 PR #11359 opened: mail parties report reads the engine
 2027-01-01T19:34:42Z jc-2 start pat-check jc as=juanclaude-conduction expected=juanclaude-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL config skill:yes reviewskill:yes
+2027-01-01T19:50:15Z jc-2 end ConductionNL/planninq#2063 added CapacityPart/Person tests to #2069; reviewed shillinq#5520, pipelinq#7086, dossiq#11356 (APPROVE), filinq#3558 (CHANGES); merged main into decidiq#3751 (FIXED review post refused by auto mode)
+2027-01-01T19:50:15Z jc-2 run-end 27m reason:other: auto mode refused the FIXED review post on decidiq#3751 stories:ConductionNL/planninq#2063
