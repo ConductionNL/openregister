@@ -1807,3 +1807,7 @@ pat-check ag as=algorithm-conduction expected=algorithm-conduction pat=present s
 2027-01-01T13:58:26Z ag-5 end ConductionNL/openregister#23587 PR openregister#23591 (ME operand for report conditions)
 - 2027-01-01T13:58:26Z ag-5 run-end 27m reason:other: story built and PR opened; no review in queue, shillinq#5055 red is inherited gate 53 (waits on .github#1446) stories:ConductionNL/openregister#23587
 2027-01-01T14:04:13Z ag-7 start pat-check ag as=algorithm-conduction expected=algorithm-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL config skill:yes reviewskill:yes
+2027-01-01T14:12:08Z ag-7 end ConductionNL/pipelinq#6502 only the CI Newman reading is left; it waits on .github#1386 (approved, green, not merged); linked .github#1384 as blocker, status:blocked, unassigned
+2027-01-01T14:12:08Z ag-7 end ConductionNL/pipelinq#6584 PR #6908 into feature/test-coverage (review points from #6902 and #6905); named not built: BRP deceased marking, berichtenbox rate limit/quota
+2027-01-01T14:12:08Z ag-7 note shillinq#5055 red is gate 53 (vendored manifest schema behind), fixed by .github#1446 once merged; comment posted
+- 2027-01-01T14:12:08Z ag-7 run-end 38m reason:other: review queue empty, one coverage PR opened, remaining minutes too few for another tested slice stories:ConductionNL/pipelinq#6502,ConductionNL/pipelinq#6584
