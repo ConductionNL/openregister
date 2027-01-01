@@ -3317,3 +3317,4 @@ pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=prese
 - 2027-01-01T04:29:15Z bb-5 run-end 33m reason:other: render needs portal sign-in form in Playwright, ran out of time stories:ConductionNL/portaliq#5242,ConductionNL/integriq#6243,ConductionNL/integriq#6242
 2027-01-01T04:19:59Z bb-6 start pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL config skill:yes reviewskill:yes
 2027-01-01T04:26:28Z bb-7 start pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL config skill:yes reviewskill:yes
+2027-01-01T04:42:12Z bb-8 end ConductionNL/decidiq#3687 phpmd fix #3695 merged
