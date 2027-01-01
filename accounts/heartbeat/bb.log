@@ -3554,3 +3554,8 @@ pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=prese
 - 2027-01-01T17:15:33Z bb-3 note run-end above says 27m; actual 17m (started 16:58Z), ended early by choice, not by a budget stop
 2027-01-01T17:29:15Z bb-7 start pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL config skill:yes reviewskill:yes
 - 2027-01-01T17:34:00Z bb-8 start pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL config skill:yes reviewskill:yes
+- 2027-01-01T18:13:24Z bb-8 end ConductionNL/openregister#18666 FIXED: base merged in, only the two missing required-when test cases kept; #20807 and #20922 closed as superseded by feature/refactoring
+- 2027-01-01T18:13:24Z bb-8 end ConductionNL/stackiq#3740 APPROVE (Standard, 2 inline 🟡)
+- 2027-01-01T18:13:24Z bb-8 end ConductionNL/dossiq#11014 two slices: PRs #11341, #11342; two scenarios named as not built
+- 2027-01-01T18:13:24Z bb-8 end ConductionNL/pipelinq#6331 six slices: PRs #7035, #7037, #7038, #7040, #7042, #7043
+- 2027-01-01T18:13:24Z bb-8 run-end 41m reason:other: 45-minute budget used stories:ConductionNL/openregister#18666,ConductionNL/stackiq#3740,ConductionNL/dossiq#11014,ConductionNL/pipelinq#6331
