@@ -2506,3 +2506,15 @@ pat-check cb as=clydebarcode-conduction expected=clydebarcode-conduction pat=pre
 2027-01-01T10:44:45Z cb-2 start pat-check cb as=clydebarcode-conduction verdict=NO-GRAPHQL config skill:yes reviewskill:yes
 2027-01-01T10:44:45Z cb-2 budget-stop n/a/98
 - 2027-01-01T10:44:45Z cb-2 run-end 6m reason:other: budget-stop, week 98% (USAGE 10:07Z) stories:none
+2027-01-01T10:51:16Z cb-3 start budget-stop n/a/98
+- 2027-01-01T10:51:16Z cb-3 run-end 6m reason:other: budget-stop, week 98% (USAGE 10:07Z) stories:none
+2027-01-01T11:00:00Z cb-4 start pat-check cb as=clydebarcode-conduction verdict=NO-GRAPHQL config skill:yes reviewskill:yes
+2027-01-01T11:20:57Z cb-4 end ConductionNL/portaliq#6106 PR #6160 opened
+- 2027-01-01T11:20:57Z cb-4 run-end 24m reason:other: week budget at 98% (USAGE); one story built, reviews posted stories:ConductionNL/portaliq#6106
+2027-01-01T11:05:33Z cb-5 start pat-check cb as=clydebarcode-conduction expected=clydebarcode-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL config skill:no reviewskill:yes
+2027-01-01T11:12:35Z cb-6 start pat-check cb as=clydebarcode-conduction verdict=NO-GRAPHQL config skill:yes reviewskill:no
+2027-01-01T11:12:35Z cb-6 budget-stop n/a/98
+- 2027-01-01T11:12:35Z cb-6 run-end 6m reason:other: budget-stop week 98% stories:none
+2027-01-01T11:21:33Z cb-7 start pat-check cb as=clydebarcode-conduction expected=clydebarcode-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL config skill:yes reviewskill:yes
+2027-01-01T11:21:33Z cb-7 budget-stop n/a/98
+- 2027-01-01T11:21:33Z cb-7 run-end 1m reason:other: budget-stop week 98% stories:
