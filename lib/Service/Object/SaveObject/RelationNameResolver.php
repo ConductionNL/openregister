@@ -138,21 +138,31 @@ class RelationNameResolver {
 			$own = $this->cacheHandler->preloadObjects(identifiers: [$uuid], registerId: null, schemaIds: [$schemaId]);
 			return $this->nameAmong(objects: $own, uuid: $uuid);
 		} catch (\Exception $e) {
-			$this->logger->warning(
-				message: '[MetadataHydrationHandler] Failed to read a related object in its own schema',
-				context: [
-					'file'   => __FILE__,
-					'line'   => __LINE__,
-					'field'  => $target->fieldName,
-					'uuid'   => $uuid,
-					'schema' => $schemaId,
-					'error'  => $e->getMessage(),
-				]
-			);
+			$this->logOwnSchemaFailure(target: $target, detail: ['schema' => $schemaId, 'error' => $e->getMessage()]);
 		}
 
 		return null;
 	}//end nameInOwnSchema()
+
+	/**
+	 * Log that the related object could not be read in the schema the relation names.
+	 *
+	 * @param RelationTarget                    $target The related object's UUID and the relation field.
+	 * @param array{schema: int, error: string} $detail The schema read and the error.
+	 *
+	 * @return void
+	 */
+	private function logOwnSchemaFailure(RelationTarget $target, array $detail): void {
+		$this->logger->warning(
+			message: '[MetadataHydrationHandler] Failed to read a related object in its own schema',
+			context: [
+				'file'  => __FILE__,
+				'line'  => __LINE__,
+				'field' => $target->fieldName,
+				'uuid'  => $target->uuid,
+			] + $detail
+		);
+	}//end logOwnSchemaFailure()
 
 	/**
 	 * The non-empty name of the object with this UUID among the given objects.
