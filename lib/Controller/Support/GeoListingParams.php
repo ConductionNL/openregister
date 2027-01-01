@@ -22,6 +22,8 @@ declare(strict_types=1);
 
 namespace OCA\OpenRegister\Controller\Support;
 
+use OCA\OpenRegister\Service\Object\QueryHandler;
+
 /**
  * The listing parameters without the spatial filter, which is applied to the rows afterwards.
  *
@@ -95,4 +97,102 @@ final class GeoListingParams {
 
 		return $params;
 	}//end withDottedKeys()
+
+	/**
+	 * The search query without its paging, so every row is read and the spatial filter can narrow them.
+	 *
+	 * The filter runs on the rows the search returned. With a page of 20 taken first, the filter
+	 * leaves fewer than 20 and `total` counts only that page; the page is cut afterwards, by
+	 * `pageOf()`.
+	 *
+	 * @param array<array-key, mixed> $query The search query.
+	 *
+	 * @return array<array-key, mixed> The query asking for every row (`_limit` 0 is unlimited).
+	 *
+	 * @spec openspec/specs/geo-metadata-kaart/spec.md#requirement-req-geo-004-spatial-queries-in-the-api
+	 */
+	public function unpaged(array $query): array {
+		unset($query['_offset'], $query['_page']);
+		$query['_limit'] = 0;
+
+		return $query;
+	}//end unpaged()
+
+	/**
+	 * The page window the request asked for: its limit, offset and page.
+	 *
+	 * Reads `_limit`/`limit`, `_offset`/`offset` and `_page`/`page` as the search does: the limit
+	 * is clamped to the largest page size, a page gives the offset and an offset gives the page.
+	 *
+	 * @param array<array-key, mixed> $params The request parameters.
+	 *
+	 * @return array{limit: int, offset: int, page: int} The window.
+	 *
+	 * @spec openspec/specs/geo-metadata-kaart/spec.md#requirement-req-geo-004-spatial-queries-in-the-api
+	 */
+	public function windowOf(array $params): array {
+		$asked = ($this->numberOf(value: ($params['_limit'] ?? $params['limit'] ?? null)) ?? QueryHandler::DEFAULT_PAGE_SIZE);
+		$limit = min(max(0, $asked), QueryHandler::MAX_PAGE_SIZE);
+		$offset = $this->numberOf(value: ($params['_offset'] ?? $params['offset'] ?? null));
+		$page = max(1, ($this->numberOf(value: ($params['_page'] ?? $params['page'] ?? null)) ?? 1));
+		if ($offset === null) {
+			$offset = (($page - 1) * $limit);
+		}
+
+		$offset = max(0, $offset);
+		if ($limit <= 0) {
+			return ['limit' => 0, 'offset' => $offset, 'page' => 1];
+		}
+
+		return ['limit' => $limit, 'offset' => $offset, 'page' => ((int) floor($offset / $limit) + 1)];
+	}//end windowOf()
+
+	/**
+	 * One page of an already narrowed listing, with its total, page count and window set.
+	 *
+	 * @param array<string, mixed> $result The listing envelope, its `results` every row that passed.
+	 * @param array{limit: int, offset: int, page: int} $window The window the request asked for.
+	 *
+	 * @return array<string, mixed> The envelope with only the asked page of `results`.
+	 *
+	 * @spec openspec/specs/geo-metadata-kaart/spec.md#requirement-req-geo-004-spatial-queries-in-the-api
+	 */
+	public function pageOf(array $result, array $window): array {
+		$rows = array_values((array) ($result['results'] ?? []));
+		$total = count($rows);
+		$limit = $window['limit'];
+
+		$result['results'] = $rows;
+		$result['pages'] = 0;
+		if ($limit > 0) {
+			$result['results'] = array_slice($rows, $window['offset'], $limit);
+			$result['pages'] = max(1, (int) ceil($total / $limit));
+		}
+
+		$result['total'] = $total;
+		$result['page'] = $window['page'];
+		$result['limit'] = $limit;
+		$result['offset'] = $window['offset'];
+
+		return $result;
+	}//end pageOf()
+
+	/**
+	 * A request value as an integer, or null when it is not a number.
+	 *
+	 * @param mixed $value The request value.
+	 *
+	 * @return int|null The number.
+	 */
+	private function numberOf(mixed $value): ?int {
+		if (is_int($value) === true) {
+			return $value;
+		}
+
+		if (is_string($value) === true && is_numeric($value) === true) {
+			return (int) $value;
+		}
+
+		return null;
+	}//end numberOf()
 }//end class
