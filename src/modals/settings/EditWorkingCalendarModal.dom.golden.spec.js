@@ -100,6 +100,8 @@ describe('EditWorkingCalendarModal form', () => {
 	])('renders %s', (label, calendar) => {
 		const wrapper = mount(EditWorkingCalendarModal, {
 			props: { show: true, calendar },
+			// The preview year defaults to the current year; pinned so the record does not change each January.
+			data: () => ({ previewYear: '2026' }),
 			global: {
 				mocks: {
 					t: (app, text, vars) =>
