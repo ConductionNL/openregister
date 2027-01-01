@@ -89,3 +89,5 @@ pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=prese
 - 2027-01-01T01:04:37Z bb-1 run-end 20m reason:other: review queue emptied (three PRs held by siblings), no class without a test in hermiq, larpinq, humaniq or dossiq, remaining stories need boards or the reference stack stories:ConductionNL/openregister#19377
 2027-01-01T02:44:11Z bb-1 start pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL config skill:yes reviewskill:yes
 - 2027-01-01T02:51:06Z bb-1 run-end 20m reason:other: auto mode refused the APPROVE review post on decidiq#3681 (hand-typed marker line); reviews unclaimed, no story built stories:none
+2027-01-01T03:44:51Z bb-1 start pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL config skill:yes reviewskill:yes
+- 2027-01-01T03:53:38Z bb-1 run-end 20m reason:tool-limit: auto mode refused APPROVE post on openregister#23478 (unclaimed); #23477 approved stories:none

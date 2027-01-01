@@ -403,3 +403,6 @@ pat-check jc as=juanclaude-conduction expected=juanclaude-conduction pat=present
 2027-01-01T02:56:59Z jc-5 start pat-check jc as=juanclaude-conduction verdict=NO-GRAPHQL config skill:yes reviewskill:yes
 2027-01-01T03:03:51Z jc-5 end ConductionNL/pipelinq#6786 APPROVE posted (mechanical Override import slice)
 - 2027-01-01T03:03:51Z jc-5 run-end 16m reason:other: review queue listing timed out (120s) after one review; no story started stories:ConductionNL/pipelinq#6786
+2027-01-01T03:57:11Z jc-5 start pat-check jc as=juanclaude-conduction expected=juanclaude-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL config skill:yes reviewskill:yes
+2027-01-01T04:03:54Z jc-5 end ConductionNL/filinq#3488 approved; decidiq#3689 approved; filinq#3487 review post refused by auto mode, unclaimed
+- 2027-01-01T04:03:54Z jc-5 run-end 14m reason:other: auto mode refused the review post on filinq#3487 (unclaimed); no story build started stories:decidiq#3689,filinq#3488
