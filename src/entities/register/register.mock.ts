@@ -62,7 +62,7 @@ export function mockRegisterData(): TRegister[] {
 		schemas: item.schemas?.slice(),
 		created: new Date().toISOString(),
 		updated: new Date().toISOString(),
-		stats: JSON.parse(JSON.stringify(item.stats)),
+		stats: item.stats && JSON.parse(JSON.stringify(item.stats)),
 	}))
 }
 
