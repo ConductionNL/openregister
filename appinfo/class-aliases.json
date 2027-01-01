@@ -1881,6 +1881,11 @@
 			"eager": false,
 			"service": true
 		},
+		"OCA\\OpenRegister\\Service\\DemoDataServiceInterface": {
+			"class": "OCA\\OpenRegister\\Kernel\\Contracts\\Core\\DemoDataServiceInterface",
+			"eager": false,
+			"service": true
+		},
 		"OCA\\OpenRegister\\Service\\LanguageServiceInterface": {
 			"class": "OCA\\OpenRegister\\Kernel\\Contracts\\Core\\LanguageServiceInterface",
 			"eager": false,

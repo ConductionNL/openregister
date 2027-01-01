@@ -391,6 +391,7 @@ return [
 		'OCA\\OpenRegister\\Notifications\\Service\\Notification\\TalkSendException' => ['class' => 'OCA\\OpenRegister\\Kernel\\Contracts\\Notifications\\TalkSendException', 'eager' => true, 'service' => true],
 		'OCA\\OpenRegister\\Service\\ObjectSource\\TablesCatalogueInterface' => ['class' => 'OCA\\OpenRegister\\Kernel\\Contracts\\Core\\TablesCatalogueInterface', 'eager' => false, 'service' => true],
 		'OCA\\OpenRegister\\Db\\RunObjectLockMapperInterface' => ['class' => 'OCA\\OpenRegister\\Kernel\\Contracts\\Core\\RunObjectLockMapperInterface', 'eager' => false, 'service' => true],
+		'OCA\\OpenRegister\\Service\\DemoDataServiceInterface' => ['class' => 'OCA\\OpenRegister\\Kernel\\Contracts\\Core\\DemoDataServiceInterface', 'eager' => false, 'service' => true],
 		'OCA\\OpenRegister\\Service\\LanguageServiceInterface' => ['class' => 'OCA\\OpenRegister\\Kernel\\Contracts\\Core\\LanguageServiceInterface', 'eager' => false, 'service' => true],
 		'OCA\\OpenRegister\\Db\\Verwerkingsactiviteit' => ['class' => 'OCA\\OpenRegister\\Db\\ProcessingActivity', 'eager' => true, 'service' => true],
 		'OCA\\OpenRegister\\Db\\VerwerkingsactiviteitMapper' => ['class' => 'OCA\\OpenRegister\\Db\\ProcessingActivityMapper', 'eager' => true, 'service' => true],

@@ -61,6 +61,11 @@ namespace OCA\OpenRegister\Service\Configuration {
 	}
 }
 
+namespace OCA\OpenRegister\Service {
+	interface DemoDataServiceInterface extends \OCA\OpenRegister\Kernel\Contracts\Core\DemoDataServiceInterface {
+	}
+}
+
 namespace OCA\OpenRegister\Service\File\Pdf\Fallback {
 	interface NcOfficeConverterInterface extends \OCA\OpenRegister\Files\Service\File\Pdf\Fallback\NcOfficeConverterInterface {
 	}

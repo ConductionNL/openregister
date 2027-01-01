@@ -39,7 +39,7 @@
     "OCA\\OpenRegister\\Kernel\\Contracts\\Core\\BulkTranslationServiceInterface": "OCA\\OpenRegister\\Service\\BulkTranslationService",
     "OCA\\OpenRegister\\Service\\Operations\\ConsistencyCheckServiceInterface": "OCA\\OpenRegister\\Service\\Operations\\ConsistencyCheckService",
     "OCA\\OpenRegister\\Service\\Operations\\ConsistencyRepairServiceInterface": "OCA\\OpenRegister\\Service\\Operations\\ConsistencyRepairService",
-    "OCA\\OpenRegister\\Service\\DemoDataServiceInterface": "OCA\\OpenRegister\\Service\\DemoDataService",
+    "OCA\\OpenRegister\\Kernel\\Contracts\\Core\\DemoDataServiceInterface": "OCA\\OpenRegister\\Service\\DemoDataService",
     "OCA\\OpenRegister\\Kernel\\Contracts\\ExampleSetInstallerInterface": "OCA\\OpenRegister\\Service\\ExampleSet\\ExampleSetInstaller",
     "OCA\\OpenRegister\\Service\\ExampleSet\\ExampleSetRecordInterface": "OCA\\OpenRegister\\Service\\ExampleSet\\ExampleSetRecord",
     "OCA\\OpenRegister\\Service\\ExampleSet\\ExampleSetRemoverInterface": "OCA\\OpenRegister\\Service\\ExampleSet\\ExampleSetRemover",
