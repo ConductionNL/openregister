@@ -149,6 +149,7 @@ flow answers to SHALL be refused. Running the macro SHALL run the stored flow th
 - **AND** the action `suspend-for-supplement` binds it by that name
 - **WHEN** the register is imported and a handler runs the macro
 - **THEN** OpenRegister runs the stored flow the declaration became
+- @e2e exclude covered by tests/Unit/Service/Flow/MacroFlowByNameTest.php::testARunResolvesTheNameToTheStoredFlow (phpunit)
 
 ### Requirement: A macro run's audit entry lists the changes it made
 
