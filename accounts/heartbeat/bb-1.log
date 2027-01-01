@@ -98,3 +98,9 @@ pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=prese
 2027-01-01T13:19:47Z bb-1 end ConductionNL/portaliq#5790 progress comment only (side-card padding is pinned at 20px by a test; needs a page-scoped token and a measurement)
 - 2027-01-01T13:19:47Z bb-1 run-end 38m reason:other: review queue emptied after 9 reviews (keepiq#3271, dossiq#11247, #11248, #11246, #11265, #11278, portaliq#6164, openregister#23582, pipelinq#6872); remaining time too short for a story slice, portaliq#5790 left with a progress comment stories:ConductionNL/portaliq#5790
 2027-01-01T13:44:41Z bb-1 start pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL config skill:yes reviewskill:yes
+- 2027-01-01T14:00:01Z bb-1 review filinq#3497 APPROVE, decidiq#3731 APPROVE (new head 94381860), stackiq#3735 APPROVE; dossiq#11286 (1.9k lines) unclaimed, too large for time left; openregister#21186 taken by another worker
+- 2027-01-01T14:02:21Z bb-1 stackiq#3729 released and marked blocked by new stackiq#3736 (needs an aggregate endpoint); learniq#4642 analysed, progress comment, claim kept
+- 2027-01-01T14:08:16Z bb-1 review buildiq#2976 APPROVE, dossiq#11286 APPROVE (head 18a748ed)
+- 2027-01-01T14:17:07Z bb-1 review thematiq#4649 APPROVE; openregister#23593 fixed stale eslint/baseline entries (3b734bdb), review taken by another worker, plain comment posted
+- 2027-01-01T14:20:51Z bb-1 keepiq#3276 promotion conflict: local shallow merge came out clean but GitHub says dirty, so not pushed; unclaimed
+- 2027-01-01T14:20:51Z bb-1 run-end 40m reason:other: review queue emptied (no review left that fit; promotion PRs without checks or in conflict); stories:ConductionNL/stackiq#3729,ConductionNL/learniq#4642
