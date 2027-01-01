@@ -17,9 +17,12 @@ use OCA\OpenRegister\Kernel\Contracts\Value\NoteAuthor;
 use OCA\OpenRegister\Kernel\Contracts\Value\NoteDraft;
 use OCA\OpenRegister\Service\Flow\Nodes\ObjectNotePosting;
 use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
+use PHPUnit\Framework\Attributes\UsesClass;
 
 #[CoversClass(\OCA\OpenRegister\Service\Flow\Nodes\ObjectNotePosting::class)]
+#[UsesClass(\OCA\OpenRegister\Kernel\Contracts\Value\NoteAuthor::class)]
 class ObjectNotePostingTest extends TestCase {
 
 	private const UUID = 'a1b2c3d4-0000-4000-8000-000000000001';

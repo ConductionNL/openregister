@@ -49,6 +49,10 @@ use Throwable;
 #[UsesClass(WriteBackRefusalNotice::class)]
 #[UsesClass(TaskAnswer::class)]
 #[UsesClass(TaskActorRef::class)]
+#[UsesClass(\OCA\OpenRegister\Db\Task::class)]
+#[UsesClass(\OCA\OpenRegister\Exception\TaskAccessDeniedException::class)]
+#[UsesClass(\OCA\OpenRegister\Exception\TaskConflictException::class)]
+#[UsesClass(\OCA\OpenRegister\Exception\TaskValidationException::class)]
 final class WriteBackPerformerTest extends TestCase
 {
     /** @var TaskServiceInterface&MockObject The lifecycle the performer calls. */
