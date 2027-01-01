@@ -2487,3 +2487,5 @@ pat-check rc as=Rubenclaude-conduction expected=Rubenclaude-conduction pat=prese
 2027-01-01T11:50:19Z rc-8 end ConductionNL/filinq#3435 slice 4 (SigningRequestDetail as a detail page) in PR filinq#3504; approved dossiq#11218, openregister#23567, #23571, #23570; changes on nextcloud-vue#3842 (duplicates #3790/#3897)
 - 2027-01-01T11:50:19Z rc-8 run-end 37m reason:other: run time used stories:ConductionNL/filinq#3435
 2027-01-01T12:02:18Z rc-3 progress reviews approved: openregister#17230,#17656,#23516,#23517,#23525,#23506,#23567; nextcloud-vue#3953; opencatalogi#4209; dossiq#11217,#11218; pipelinq#6369,#6819; versioniq#1614
+2027-01-01T12:15:14Z rc-3 end 22 reviews posted (approvals) plus nextcloud-vue#3804 conflict fixed and handed back; openregister#21984 conflict not taken (no clone of the large repo)
+- 2027-01-01T12:15:14Z rc-3 run-end 34m reason:other: review queue worked; remaining PRs large or held by siblings stories:none
