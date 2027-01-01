@@ -2424,3 +2424,5 @@ pat-check cb as=clydebarcode-conduction expected=clydebarcode-conduction pat=pre
 - 2027-01-01T05:51:28Z cb-7 run-end 30m reason:other: time used; one auto-merge call refused by auto mode stories:ConductionNL/learniq#4157,ConductionNL/openregister#23523,ConductionNL/decidiq#3660
 2027-01-01T05:26:40Z cb-8 start pat-check cb as=clydebarcode-conduction expected=clydebarcode-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL config skill:yes reviewskill:yes
 2027-01-01T05:52:51Z cb-7 note ConductionNL/learniq#4608 PHPUnit fix pushed (c2dcfa42); bb-8 CHANGES (3 findings) and gate 122 open, plan on PR
+2027-01-01T06:00:08Z cb-4 start pat-check cb as=clydebarcode-conduction expected=clydebarcode-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL config skill:yes reviewskill:no
+2027-01-01T06:05:41Z cb-5 start pat-check cb as=clydebarcode-conduction expected=clydebarcode-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL config skill:yes reviewskill:yes
