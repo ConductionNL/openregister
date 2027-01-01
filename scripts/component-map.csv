@@ -7027,6 +7027,7 @@ Service/Lifecycle/LifecycleScheduleReconciler.php,267,Service,Flows,Flows/Servic
 Service/Lifecycle/LifecycleScheduleStep.php,55,Service,Flows,Flows/Service/Lifecycle/LifecycleScheduleStep.php,0,,Processes
 Service/Lifecycle/LifecycleScheduleTimers.php,167,Service,Flows,Flows/Service/Lifecycle/LifecycleScheduleTimers.php,0,,Processes
 Service/Lifecycle/LifecycleScheduleWrite.php,50,Service,Flows,Flows/Service/Lifecycle/LifecycleScheduleWrite.php,0,,Processes
+Service/Lifecycle/LifecycleStepTiming.php,47,Service,Flows,Flows/Service/Lifecycle/LifecycleStepTiming.php,0,,Processes
 Service/Object/SearchQueryHandlerServices.php,,Service,,,,,Core
 Service/Object/SearchQuerySchemaLookup.php,,Service,,,,,Core
 Service/Object/SearchQueryLensServices.php,,Service,,,,,Core
