@@ -3272,3 +3272,5 @@ pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=prese
 2027-01-01T01:44:43Z bb-1 start pat-check bb as=bobdebouwer-conduction pat=present graphql=blocked write=WRITE config skill:yes reviewskill:no
 2027-01-01T01:52:25Z bb-1 run-end 35m reason:context-full stories:reviews openregister#23441,dossiq#10902
 2027-01-01T01:51:17Z bb-2 start pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL config skill:yes reviewskill:no
+2027-01-01T02:05:30Z bb-4 start pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL config skill:yes reviewskill:yes
+2027-01-01T02:10:43Z bb-4 run-end 8m reason:other: review-pr skill run was a prompt expansion only, APPROVE refused without the skill's marker line; claim released, no story built stories:ConductionNL/openregister#21995
