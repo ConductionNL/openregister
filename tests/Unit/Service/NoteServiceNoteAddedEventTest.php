@@ -57,6 +57,12 @@ use Psr\Log\LoggerInterface;
 #[UsesClass(\OCA\OpenRegister\Notifications\Service\TimelineVisibilityPlatform::class)]
 #[UsesClass(\OCA\OpenRegister\Notifications\Service\TimelineVisibilityService::class)]
 #[UsesClass(\OCA\OpenRegister\Notifications\Service\ObjectTimeline::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Event\AddedNote::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Files\Service\NoteCommentView::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Files\Service\NoteExternalId::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Files\Service\NoteMetadata::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Files\Service\NotePoster::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Files\Service\NoteSyncFields::class)]
 final class NoteServiceNoteAddedEventTest extends TestCase {
 
 	private ICommentsManager&MockObject $comments;

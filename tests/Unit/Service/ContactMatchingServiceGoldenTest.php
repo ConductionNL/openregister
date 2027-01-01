@@ -45,6 +45,8 @@ use RuntimeException;
 #[UsesClass(\OCA\OpenRegister\Db\Register::class)]
 #[UsesClass(\OCA\OpenRegister\Kernel\Contracts\ContactDetails::class)]
 #[UsesClass(\OCA\OpenRegister\Service\ContactMatchingMappers::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Db\Schema\SchemaHydrateInput::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Service\ContactMatchFormatter::class)]
 class ContactMatchingServiceGoldenTest extends TestCase {
 
 	/**

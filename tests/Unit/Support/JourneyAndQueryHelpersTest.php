@@ -40,6 +40,8 @@ use PHPUnit\Framework\TestCase;
 #[CoversClass(\OCA\OpenRegister\AppHost\Routes::class)]
 #[CoversClass(\OCA\OpenRegister\Command\AdoptLeafOrganisationsCommand::class)]
 #[UsesClass(\OCA\OpenRegister\Db\Organisation::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Service\Form\JourneyItemStamps::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Service\Form\JourneyRunResume::class)]
 final class JourneyAndQueryHelpersTest extends TestCase {
 
 	public function testAnUnmappedWriteKeepsTheAnswersOnly(): void {

@@ -55,6 +55,7 @@ use RuntimeException;
 #[UsesClass(\OCA\OpenRegister\Service\SystemOperationContext::class)]
 #[UsesClass(\OCA\OpenRegister\Service\AnonymousEvaluationContext::class)]
 #[UsesClass(\OCA\OpenRegister\Repair\DescriptorVersion::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Kernel\Contracts\Value\AppImport::class)]
 final class SearchDictionarySchemeSeedTest extends TestCase {
 
 	/**

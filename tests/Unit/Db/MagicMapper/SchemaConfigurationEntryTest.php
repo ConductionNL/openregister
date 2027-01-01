@@ -29,11 +29,10 @@ namespace OCA\OpenRegister\Tests\Unit\Db\MagicMapper;
 
 use OCA\OpenRegister\Db\MagicMapper\MagicSchemaColumns;
 use OCA\OpenRegister\Db\MagicMapper\SchemaConfigurationEntry;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 
-/**
- * @covers \OCA\OpenRegister\Db\MagicMapper\SchemaConfigurationEntry
- */
+#[CoversClass(\OCA\OpenRegister\Db\MagicMapper\SchemaConfigurationEntry::class)]
 final class SchemaConfigurationEntryTest extends TestCase {
 
 	public function testAKeywordHoldingAListOrAStringConfiguresTheSchema(): void {
