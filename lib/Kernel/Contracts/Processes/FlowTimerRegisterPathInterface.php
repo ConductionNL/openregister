@@ -1,13 +1,13 @@
 <?php
 
 /**
- * FlowTimerRegisterPathInterface: the flow-timer register descriptor path callers outside Repair read.
+ * FlowTimerRegisterPathInterface: the flow-timer register descriptor path, a contract the Processes area offers.
  *
  * SPDX-License-Identifier: EUPL-1.2
  * SPDX-FileCopyrightText: 2026 Conduction B.V.
  *
- * @category Repair
- * @package  OCA\OpenRegister\Repair
+ * @category Kernel
+ * @package  OCA\OpenRegister\Kernel\Contracts\Processes
  *
  * @author    Conduction Development Team <dev@conduction.nl>
  * @copyright 2026 Conduction B.V.
@@ -20,7 +20,7 @@
 
 declare(strict_types=1);
 
-namespace OCA\OpenRegister\Repair;
+namespace OCA\OpenRegister\Kernel\Contracts\Processes;
 
 /**
  * Where the flow-timer register descriptor lives, for callers outside Repair.
