@@ -1,0 +1,13 @@
+# Files phpmd does not parse, one path per line; `composer phpmd` joins them into --exclude.
+#
+# These six classes use PHP 8.4 asymmetric visibility (`public private(set)`), which the
+# pdepend that phpmd 2.15 ships (2.16.2) stops on with "Unexpected token: private(set)",
+# so one of them fails the whole run. phpmd 3 parses them but reports about 6,800 findings
+# the baseline does not cover, so upgrading is its own change. Remove a line when its file
+# no longer uses `private(set)` or when phpmd is upgraded, and delete this file then.
+lib/AppHost/Store/StoreManifest.php
+lib/Db/TaskInboxCriteria.php
+lib/Files/Service/File/SanitizationReport.php
+lib/Search/Service/Reporting/ReportPeriod.php
+lib/Search/Service/Vectorization/Handlers/StoredVector.php
+lib/Service/Export/Odt/OdtHouseStyle.php
