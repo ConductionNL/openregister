@@ -3354,3 +3354,4 @@ pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=prese
 - 2027-01-01T06:06:46Z bb-7 end ConductionNL/decidiq#3649 follow-up after run-end: PR #3704 phpmd and risky-test failures fixed at 76095cb (WrittenRoundOpenerGuard, renames, save order, deliberating card), cb-2's findings answered
 - 2027-01-01T06:11:51Z bb-7 note ConductionNL/decidiq#3704 Hydra Gates red on gate 122 (11 units this PR adds or worsens, listed on the PR); next bb run splits them before other work
 2027-01-01T06:24:28Z bb-6 start pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL config skill:yes reviewskill:yes
+2027-01-01T06:28:29Z bb-7 start pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL config skill:yes reviewskill:yes
