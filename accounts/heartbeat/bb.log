@@ -3579,3 +3579,5 @@ pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=prese
 2027-01-01T18:51:09Z bb-2 start pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL config skill:yes reviewskill:yes
 2027-01-01T19:05:10Z bb-2 end ConductionNL/dossiq#11323 PRs integriq#6292 + dossiq#11358 opened
 - 2027-01-01T19:05:10Z bb-2 run-end 30m reason:other: review-queue.py list takes ~100s per call and the queue held only a stale changes row; one story built, time used stories:ConductionNL/dossiq#11323
+2027-01-01T19:25:56Z bb-2 end ConductionNL/thematiq#3758 7 slice PRs (#4680-#4685 + header-create) into feature/refactoring; dossiq#11323 PRs integriq#6292 + dossiq#11358; stackiq#3729 released not-buildable (needs aggregate endpoint story)
+- 2027-01-01T19:25:56Z bb-2 run-end 37m reason:other: used the time I had; review-queue list takes ~100s per call, queue held only a stale changes row (openregister#18584, superseded by base, left) stories:ConductionNL/dossiq#11323,ConductionNL/thematiq#3758,ConductionNL/stackiq#3729
