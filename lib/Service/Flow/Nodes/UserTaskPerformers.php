@@ -110,16 +110,24 @@ class UserTaskPerformers {
 			return;
 		}
 
-		throw new RuntimeException(
-			sprintf(
-				'openregister.user-task cannot raise a task: it asks %s, and nobody currently holds any of them. '
-					. '%sThe step fails rather than creating a task addressed to nobody.',
-				implode(', ', array_map(static fn ($r): string => (string)$r, $named)),
-				$this->whyNobody(named: $named)
-			)
-		);
-
+		throw new RuntimeException($this->nobodyHoldsThemMessage(named: $named));
 	}//end refuseIfNobodyHoldsThem()
+
+	/**
+	 * The refusal for a step whose named performers nobody currently holds.
+	 *
+	 * @param array $named The step's performer references.
+	 *
+	 * @return string The message.
+	 */
+	private function nobodyHoldsThemMessage(array $named): string {
+		return sprintf(
+			'openregister.user-task cannot raise a task: it asks %s, and nobody currently holds any of them. '
+				. '%sThe step fails rather than creating a task addressed to nobody.',
+			implode(', ', array_map(static fn ($r): string => (string)$r, $named)),
+			$this->whyNobody(named: $named)
+		);
+	}//end nobodyHoldsThemMessage()
 
 	/**
 	 * The performers the step names when nobody currently holds any of them, otherwise an empty list.
@@ -221,12 +229,24 @@ class UserTaskPerformers {
 			return null;
 		}
 
+		return $this->evidenceFor(named: $named, principals: $this->principals);
+	}//end resolutionEvidence()
+
+	/**
+	 * The evidence record for the performers a step names, resolved now.
+	 *
+	 * @param list<PrincipalReference>           $named      The step's performer references; not empty.
+	 * @param PrincipalResolverRegistryInterface $principals The registry that resolves them.
+	 *
+	 * @return array{resolvedAt: string, principals: list<string>, users: list<string>}
+	 */
+	private function evidenceFor(array $named, PrincipalResolverRegistryInterface $principals): array {
 		return [
 			'resolvedAt' => (new DateTimeImmutable())->format(DateTimeInterface::ATOM),
 			'principals' => array_values(array_map(static fn ($reference): string => (string)$reference, $named)),
-			'users' => array_values(array_unique($this->principals->resolveAll(references: $named))),
+			'users' => array_values(array_unique($principals->resolveAll(references: $named))),
 		];
-	}//end resolutionEvidence()
+	}//end evidenceFor()
 
 	/**
 	 * Ask an agent performer to take its turn.
@@ -318,13 +338,24 @@ class UserTaskPerformers {
 				continue;
 			}
 
-			throw new UnexpectedValueException(
-				$l10n->t(
-					'This step asks a "%1$s" called "%2$s", and nothing on this server knows what a "%1$s" is. Is the app that provides it installed?',
-					[$reference->type, $reference->id]
-				)
-			);
+			throw $this->unknownType(reference: $reference, l10n: $l10n);
 		}
-
 	}//end refuseUnknownTypes()
+
+	/**
+	 * The refusal for a performer whose type no resolver on this server knows.
+	 *
+	 * @param PrincipalReference $reference The performer.
+	 * @param IL10N              $l10n      For the refusal's wording.
+	 *
+	 * @return UnexpectedValueException The refusal.
+	 */
+	private function unknownType(PrincipalReference $reference, IL10N $l10n): UnexpectedValueException {
+		return new UnexpectedValueException(
+			$l10n->t(
+				'This step asks a "%1$s" called "%2$s", and nothing on this server knows what a "%1$s" is. Is the app that provides it installed?',
+				[$reference->type, $reference->id]
+			)
+		);
+	}//end unknownType()
 }//end class
