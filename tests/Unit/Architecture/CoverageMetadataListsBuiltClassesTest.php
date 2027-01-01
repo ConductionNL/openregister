@@ -130,14 +130,7 @@ class CoverageMetadataListsBuiltClassesTest extends TestCase {
 				continue;
 			}
 
-			$relative = substr($class, strlen('OCA\\OpenRegister\\'));
-			if (str_starts_with($relative, 'Contract\\') === true || str_starts_with($relative, 'Migration\\') === true
-				|| $relative === 'AppInfo\\Application' || $relative === 'Db\\FieldTypesFile' || str_ends_with($relative, 'FieldTypes') === true
-			) {
-				continue;
-			}
-
-			$path = $root.'/lib/'.str_replace('\\', '/', $relative).'.php';
+			$path = $root.'/lib/'.str_replace('\\', '/', substr($class, strlen('OCA\\OpenRegister\\'))).'.php';
 			if (is_file($path) === false
 				|| $this->outsideCoverage(path: substr($path, strlen($root) + 1), root: $root) === true
 				|| preg_match('/^(?:final |readonly |abstract )*(?:class|enum) /m', (string) file_get_contents($path)) !== 1
