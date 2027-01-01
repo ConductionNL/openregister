@@ -201,6 +201,7 @@ export default {
 		 * OpenRegister's cell widgets, named by manifest columns.
 		 *
 		 * @return {object} The widgets by name
+		 * @spec openspec/changes/declarative-pages-own-gap-1/specs/openregister-app-manifest/spec.md#requirement-the-objects-and-organisations-pages-are-declared-index-pages
 		 */
 		cellWidgets() {
 			return cellWidgets

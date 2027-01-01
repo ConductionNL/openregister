@@ -41,6 +41,7 @@ export function objectAddress(object) {
  *
  * @param {...*} values The candidates, in order
  * @return {*} The first set value, or undefined
+ * @spec openspec/changes/declarative-pages-own-gap-1/specs/openregister-app-manifest/spec.md#requirement-the-objects-and-organisations-pages-are-declared-index-pages
  */
 function firstSet(...values) {
 	return values.find((value) => value !== undefined && value !== null)
@@ -52,6 +53,7 @@ function firstSet(...values) {
  * @param {object} store The object store
  * @param {{register: string, schema: string}} address The object's address
  * @return {string} The type
+ * @spec openspec/changes/declarative-pages-own-gap-1/specs/openregister-app-manifest/spec.md#requirement-the-objects-and-organisations-pages-are-declared-index-pages
  */
 function storeType(store, address) {
 	const type = `${address.register}-${address.schema}`
@@ -92,6 +94,7 @@ export async function unlockObject(object) {
  *
  * @param {object} object The row
  * @return {Promise<string|null>} Why it failed, or null when it is unlocked
+ * @spec openspec/changes/declarative-pages-own-gap-1/specs/openregister-app-manifest/spec.md#requirement-the-objects-and-organisations-pages-are-declared-index-pages
  */
 async function unlockError(object) {
 	const address = objectAddress(object)
