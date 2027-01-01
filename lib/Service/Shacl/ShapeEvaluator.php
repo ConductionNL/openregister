@@ -228,9 +228,7 @@ final class ShapeEvaluator {
 		return new ShaclResult(
 			focusNode: $context['focus'],
 			component: $context['component'],
-			shape: $context['shape']['id'],
-			severity: $context['shape']['targets']['severity'],
-			path: $context['shape']['path'],
+			shape: $context['shape'],
 			value: $value?->toRdfPhp(),
 		);
 	}//end result()

@@ -187,6 +187,115 @@ final class ReportStatusHistoryTest extends TestCase {
 		self::assertSame([['key' => 'Total', 'value' => 72.0]], $longest);
 	}
 
+	/**
+	 * Scenario: a move back into a status the case was in before is rework.
+	 */
+	public function testAMoveBackIntoAVisitedStatusIsRework(): void {
+		$changes = [['value' => 'A', 'at' => 0], ['value' => 'B', 'at' => 60], ['value' => 'A', 'at' => 120]];
+
+		self::assertSame([false, true], array_column(ReportStatusHistory::transitions(changes: $changes), 'rework'));
+	}
+
+	/**
+	 * Scenario: a rework section counts per status how often a case came back into it.
+	 */
+	public function testARevisitSectionCountsReturnsPerStatus(): void {
+		$groups = $this->service()->groups(span: self::span(), section: ['groupBy' => 'to', 'rework' => true]);
+
+		// Only b comes back: in_behandeling -> nieuw on day 4, then nieuw -> in_behandeling on day 6.
+		self::assertSame(['nieuw' => 1, 'in_behandeling' => 1], self::byKey($groups));
+	}
+
+	/**
+	 * Scenario: a case that never returns to a status has no rework.
+	 */
+	public function testACaseThatNeverReturnsHasNoRework(): void {
+		$changes = [['value' => 'nieuw', 'at' => 0], ['value' => 'in_behandeling', 'at' => 60], ['value' => 'afgehandeld', 'at' => 120]];
+
+		self::assertSame([false, false], array_column(ReportStatusHistory::transitions(changes: $changes), 'rework'));
+		self::assertSame(
+			[['key' => 'Total', 'value' => 2]],
+			$this->service()->groups(span: self::span(), section: ['type' => 'total', 'rework' => true])
+		);
+	}
+
+	/**
+	 * Scenario: the median per status is the middle visit duration, not the average.
+	 */
+	public function testTheMedianPerStatusIsTheMiddleVisitDuration(): void {
+		$service = $this->service();
+		$median = $service->groups(span: self::span(), section: ['groupBy' => 'status', 'metric' => 'median', 'durationUnit' => 'days']);
+		$total = $service->groups(span: self::span(), section: ['type' => 'total', 'metric' => 'median', 'durationUnit' => 'days']);
+
+		// nieuw was left after 1, 2 and 2 days (average 1.6667), in_behandeling after 3 and 3.
+		self::assertSame(['nieuw' => 2.0, 'in_behandeling' => 3.0], self::byKey($median));
+		// All five visits: 1, 2, 2, 3 and 3 days, average 2.2, median 2.
+		self::assertSame([['key' => 'Total', 'value' => 2.0]], $total);
+	}
+
+	/**
+	 * Scenario: P90 per status follows the PERCENTILE.INC rule of ReportDistribution.
+	 */
+	public function testP90PerStatusFollowsThePercentileIncRule(): void {
+		$service = $this->service();
+		$p90 = $service->groups(span: self::span(), section: ['type' => 'total', 'metric' => 'p90', 'durationUnit' => 'hours']);
+		$perStatus = $service->groups(span: self::span(), section: ['groupBy' => 'status', 'metric' => 'p90', 'durationUnit' => 'hours']);
+
+		// Sorted 24, 48, 48, 72 and 72 hours: rank 0.9 * 4 = 3.6 falls between 72 and 72.
+		self::assertSame([['key' => 'Total', 'value' => 72.0]], $p90);
+		// nieuw: 24, 48 and 48 hours, rank 0.9 * 2 = 1.8 falls between 48 and 48.
+		self::assertSame(['nieuw' => 48.0, 'in_behandeling' => 72.0], self::byKey($perStatus));
+	}
+
+	/**
+	 * Scenario: a status with one visit gets that visit's duration as median and as P90.
+	 */
+	public function testASingleVisitIsItsOwnMedianAndP90(): void {
+		$service = $this->service();
+		// Only case a reached afgehandeld, after 3 days in_behandeling.
+		$section = ['groupBy' => 'to', 'durationUnit' => 'days'];
+
+		self::assertSame(3.0, self::byKey($service->groups(span: self::span(), section: $section + ['metric' => 'median']))['afgehandeld']);
+		self::assertSame(3.0, self::byKey($service->groups(span: self::span(), section: $section + ['metric' => 'p90']))['afgehandeld']);
+	}
+
+	/**
+	 * Scenario: Bottleneck score per status. Median hours times visits, highest first.
+	 */
+	public function testTheBottleneckScoreIsMedianHoursTimesVisitsHighestFirst(): void {
+		$groups = $this->service()->groups(span: self::span(), section: ['groupBy' => 'transition', 'metric' => 'bottleneck']);
+
+		// nieuw -> in_behandeling: visits of 2, 1 and 2 days, median 48 hours, three visits.
+		// The two other transitions have one visit of 3 days each: 72 hours, one visit, tied by key.
+		self::assertSame(
+			[
+				['key' => 'nieuw → in_behandeling', 'value' => 144.0],
+				['key' => 'in_behandeling → afgehandeld', 'value' => 72.0],
+				['key' => 'in_behandeling → nieuw', 'value' => 72.0],
+			],
+			$groups
+		);
+		// The unit the section reads durations in does not change the score.
+		self::assertSame($groups, $this->service()->groups(span: self::span(), section: ['groupBy' => 'transition', 'metric' => 'bottleneck', 'durationUnit' => 'days']));
+	}
+
+	public function testTheBottleneckScoreKeepsAnOrderTheSectionAsksFor(): void {
+		$groups = $this->service()->groups(span: self::span(), section: ['groupBy' => 'transition', 'metric' => 'bottleneck', 'direction' => 'asc']);
+
+		self::assertSame('nieuw → in_behandeling', end($groups)['key']);
+	}
+
+	/**
+	 * Scenario: On a working clock. The median hours in the score are working hours.
+	 */
+	public function testTheBottleneckScoreOnAWorkingClockCountsWorkingHours(): void {
+		$clock = ['days' => [1, 2, 3, 4, 5], 'from' => '09:00', 'to' => '17:00'];
+		$groups = $this->service()->groups(span: self::span(workingClock: $clock), section: ['groupBy' => 'status', 'metric' => 'bottleneck']);
+
+		// nieuw was left after 8, 0 and 16 working hours (median 8, three visits); in_behandeling after 24 and 24 (two visits).
+		self::assertSame([['key' => 'in_behandeling', 'value' => 48.0], ['key' => 'nieuw', 'value' => 24.0]], $groups);
+	}
+
 	public function testAFieldTheCallerMayNotReadIsRefused(): void {
 		$this->expectException(NotAuthorizedException::class);
 		$this->service()->groups(span: self::span(field: 'geheim'), section: ['groupBy' => 'status']);
@@ -221,10 +330,10 @@ final class ReportStatusHistoryTest extends TestCase {
 	 * @param string               $field   The status field.
 	 * @param array<string, mixed> $filters The template's own filters.
 	 */
-	private static function span(string $field='status', array $filters=[]): ReportSectionSpan {
+	private static function span(string $field='status', array $filters=[], ?array $workingClock=null): ReportSectionSpan {
 		return new ReportSectionSpan(
 			source: new ReportSectionSource(
-				template: ['dataSource' => ['register' => 'zaken', 'schema' => 'meldingen', 'statusHistory' => ['field' => $field], 'filters' => $filters]],
+				template: ['dataSource' => ['register' => 'zaken', 'schema' => 'meldingen', 'statusHistory' => ['field' => $field], 'filters' => $filters] + ($workingClock === null ? [] : ['workingClock' => $workingClock])],
 				section: []
 			),
 			period: new ReportPeriod('2026-01-01', '2026-12-31')
@@ -240,8 +349,9 @@ final class ReportStatusHistoryTest extends TestCase {
 			'metric' => [['type' => 'metric', 'expression' => 'COUNT()']],
 			'unknown grouping' => [['groupBy' => 'titel']],
 			'second field' => [['groupBy' => 'from', 'columnBy' => 'to']],
-			'unknown metric' => [['groupBy' => 'status', 'metric' => 'median']],
+			'unknown metric' => [['groupBy' => 'status', 'metric' => 'p75']],
 			'unknown unit' => [['groupBy' => 'status', 'metric' => 'avg', 'durationUnit' => 'fortnights']],
+			'rework not a flag' => [['groupBy' => 'to', 'rework' => 'yes']],
 		];
 	}
 
@@ -265,7 +375,7 @@ final class ReportStatusHistoryTest extends TestCase {
 		);
 
 		self::assertSame(['a', 'b', 'b'], array_column($changes, 'value'));
-		self::assertSame([['from' => 'a', 'to' => 'b', 'duration' => 86400]], ReportStatusHistory::transitions(changes: $changes));
+		self::assertSame([['from' => 'a', 'to' => 'b', 'duration' => 86400, 'rework' => false]], ReportStatusHistory::transitions(changes: $changes));
 	}
 
 	public function testTheSourceReadsStatusHistoryFromTheSectionOrTheTemplate(): void {

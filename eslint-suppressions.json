@@ -861,11 +861,6 @@
       "count": 1
     }
   },
-  "src/views/avg/AvgIndex.vue": {
-    "@typescript-eslint/no-unused-vars": {
-      "count": 17
-    }
-  },
   "src/views/configuration/ConfigurationsIndex.vue": {
     "@nextcloud/l10n-enforce-ellipsis": {
       "count": 1
@@ -904,11 +899,6 @@
   "src/views/entities/EntityDetail.vue": {
     "no-console": {
       "count": 1
-    }
-  },
-  "src/views/files/FilesIndex.vue": {
-    "no-console": {
-      "count": 2
     }
   },
   "src/views/logs/AuditTrailIndex.vue": {
