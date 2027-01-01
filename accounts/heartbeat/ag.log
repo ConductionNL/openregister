@@ -1943,6 +1943,9 @@ pat-check ag as=algorithm-conduction expected=algorithm-conduction pat=present s
 2027-01-01T21:30:58Z ag-8 end ConductionNL/launchpad#5117 PR launchpad#5392 (menu actions: main merged, nc-vue dev.94, Calendar/Mail routes, icons registered, screenshots); launchpad#5386 stacked PR launchpad#5390; reviewed launchpad#5389 APPROVE; shillinq#5055 and #5537 wait on .github#1454
 - 2027-01-01T21:19:46Z ag-5 review openregister#20499 APPROVE (refactor move, 0 findings); openregister#18743 left: superseded by the stream's own split, rc-5's suggestion is to close it
 - 2027-01-01T21:19:46Z ag-5 run-end 34m reason:other: review queue emptied except superseded or design-clash PRs; no story left that fits the time stories:ConductionNL/humaniq#2272,ConductionNL/stackiq#3730
+2027-01-01T21:29:29Z ag-2 start pat-check ag as=algorithm-conduction verdict=NO-GRAPHQL config skill:yes reviewskill:no
+2027-01-01T22:03:17Z ag-2 end ConductionNL/shillinq#5507 BookingsForm converted to a manifest form page, PR shillinq#5540 open; reviews posted: launchpad#5388, larpinq#1802/1806/1807/1804/1805, pipelinq#7098/7101/7102 (approve), integriq#6302 (fixed), openregister#24383 (changes)
+- 2027-01-01T22:03:17Z ag-2 run-end 34m reason:other: GitHub secondary rate limit on search and next kept re-picking the story already claimed; the remaining ladder needed search calls stories:ConductionNL/shillinq#5507
 2027-01-01T21:47:17Z ag-8 end ConductionNL/filinq#3508 PR filinq#3569 (nc-vue dev.96, nl.js rebuilt, screenshot); hermiq#3281 single-run endpoint + tests on branch (4d2e74d1), claim kept; reviewed larpinq#1803 APPROVE
 - 2027-01-01T21:47:17Z ag-8 run-end 39m reason:other: 45-minute window nearly used, hermiq#3281 continues next run from its progress comment stories:ConductionNL/launchpad#5386,ConductionNL/launchpad#5117,ConductionNL/openregister#23619,ConductionNL/filinq#3508,ConductionNL/hermiq#3281
 - 2027-01-01T21:38:39Z ag-3 start pat-check ag as=algorithm-conduction expected=algorithm-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL config skill:yes reviewskill:no
@@ -1950,3 +1953,4 @@ pat-check ag as=algorithm-conduction expected=algorithm-conduction pat=present s
 - 2027-01-01T21:43:07Z ag-3 run-end 20m reason:other: one review done, session stopped before a second item stories:ConductionNL/opencatalogi#4232
 2027-01-01T21:47:40Z ag-8 note correction: hermiq#3281 branch head is 84eb9fe7 (the end line above named a wrong head)
 2027-01-01T21:57:02Z ag-8 note launchpad#5392 gate 122 fixed (e71dd589); filinq#3569 eslint red comes from main, fix in PR filinq#3570 (ConsentDetailBody)
+- 2027-01-01T22:05:54Z ag-7 start pat-check ag as=algorithm-conduction expected=algorithm-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL config skill:yes reviewskill:yes
