@@ -2056,3 +2056,25 @@
 2027-01-01T15:13:13Z humaniq feature/test-coverage #2263 held: needs a bypass (ruleset blocks a normal merge)
 2027-01-01T16:14:06Z openregister feature/test-coverage #23592 held: new red: PHPUnit (PHP 8.4, NC stable35, sqlite);
 2027-01-01T16:14:25Z humaniq feature/test-coverage #2263 held: needs a bypass (ruleset blocks a normal merge)
+2027-01-01T17:11:32Z openregister feature/test-coverage #23592 held: new red: PHPUnit (PHP 8.4, NC stable35, sqlite);
+2027-01-01T18:14:55Z openregister feature/test-coverage #23592 held: new red: PHPUnit (PHP 8.4, NC stable35, sqlite);
+2027-01-01T18:15:36Z humaniq feature/test-coverage #2263 held: needs a bypass (ruleset blocks a normal merge)
+2027-01-01T19:11:14Z openregister feature/test-coverage #23592 held: new red: PHPUnit (PHP 8.4, NC stable35, sqlite);
+2027-01-01T19:11:35Z humaniq feature/test-coverage #2263 held: needs a bypass (ruleset blocks a normal merge)
+2027-01-01T20:12:37Z openregister feature/refactoring #23633 held: new red: PHP Quality (phpcs) PHPUnit (PHP 8.4, NC stable35, sqlite);
+2027-01-01T20:12:40Z openregister story openregister#24375 not linked under epic #16949
+2027-01-01T20:12:41Z openregister feature/refactoring #23633 red told on openregister#16949 (story #24375)
+2027-01-01T20:12:45Z openregister feature/test-coverage #23592 held: new red: PHPUnit (PHP 8.4, NC stable35, sqlite);
+2027-01-01T20:13:08Z pipelinq feature/refactoring #7089 held: new red: PHPUnit (PHP 8.4, NC stable35, sqlite);
+2027-01-01T20:13:11Z pipelinq story pipelinq#7090 not linked under epic #5601
+2027-01-01T20:13:11Z pipelinq feature/refactoring #7089 red told on pipelinq#5601 (story #7090)
+2027-01-01T20:13:26Z shillinq feature/test-coverage #5535 held: new red: Hydra Gates;
+2027-01-01T20:13:30Z shillinq story shillinq#5536 not linked under epic #4219
+2027-01-01T20:13:31Z shillinq feature/test-coverage #5535 red told on shillinq#4219 (story #5536)
+2027-01-01T20:14:00Z learniq feature/test-coverage #4659 held: new red: PHPUnit (PHP 8.4, NC stable35, sqlite);
+2027-01-01T20:14:04Z learniq feature/test-coverage #4659 red told on learniq#3607 (story #4660)
+2027-01-01T20:14:15Z humaniq feature/test-coverage #2263 held: needs a bypass (ruleset blocks a normal merge)
+2027-01-01T20:14:34Z thematiq feature/refactoring #4690 held: needs-review: needs a reviewer (author coordinator, head 6fa7c153)
+2027-01-01T20:14:44Z filinq feature/test-coverage #3564 held: needs-review: needs a reviewer (author coordinator, head 177bcffa)
+2027-01-01T20:15:06Z hermiq feature/test-coverage #3290 held: new red: Hydra Gates PHPUnit (PHP 8.4, NC stable35, sqlite);
+2027-01-01T20:15:10Z hermiq feature/test-coverage #3290 red told on hermiq#2594 (story #3291)

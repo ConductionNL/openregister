@@ -1,4 +1,4 @@
-STATE: in progress (ag-8, 1 Jan 2027)
+STATE: done on proto/integration (ag-4, 1 Jan 2027)
 # ConductionNL/.github#1392 Share rights per recipient on an application
 
 Branch (to create): `proto/share-rights-per-recipient` from `proto/base`, draft PR into `proto/integration`.
@@ -47,3 +47,14 @@ Psalm (full run, with an empty `lib/Vendor` because the scoped vendor build is n
 - Application dialog (`ResourceSharees.vue`, `EditContext.vue`, store `shareContext`): each recipient has a rights select (read only, read and edit rows, read, edit and delete rows, manage); levels map to flags in `src/shared/utils/shareRights.js`, tested in `tests/frontend/shareRights.test.mjs` (7 cases). Saving sends only the flags that changed through `PUT /share/{id}/permission`.
 - Proof on a live NC 35.0.4 instance (SQLite, scoped vendor built): admin builds an application with one table; `viewer` gets read only, `editor` read, create, update. Viewer: GET rows 200; create row, update row, delete row, create column all 403. Editor: GET 200, create row 200, update row 200; delete row and create column 403; raising its own share's delete right 403. The application lists both recipients with their flags; the scheme export carries no recipient or flag.
 - Not done: Playwright as two recipients, a migration test against a database, PostgreSQL run, screenshots of the dialog at 1280 and 360 px.
+
+## Merged into proto/integration and proven on PostgreSQL (ag-4, 1 Jan 2027)
+- Branch `proto/share-rights-per-recipient` is at 76e49e30, already up to date with `proto/base` (05d679b0). Merged into `proto/integration` (pushed as 8b103195, from 40d4cde5), app version 3.0.0-dev.24. Two textual conflicts (info.xml version, ShareServiceTest: kept both sides' cases).
+- The merge was clean as text but not as code: integration renamed Context to Application (`Db\Application`, `ApplicationMapper`) and imports the app constants class as `AppInfo`. `getRecipientPermissionsForContext` read `Application::PERMISSION_*` through the entity class (undefined constant, HTTP 500 on every row route), and the two share-rights test files built `Db\Context` and `ContextMapper`. Fixed in 8b103195 on integration only; the branch for PR #166 (into proto/base) keeps the old names because base still has them.
+- Proof, PostgreSQL 16 with Nextcloud 35.0.4 (second instance with its own config dir, real HTTP, users anna and bob, group leads with bob):
+  - Migration: instance on `proto/base` (dev.9) with context shares at all-false, a table share and a view share; after the upgrade to the branch the context shares are read, create, update, delete true and manage false, the table and view shares are unchanged. Same upgrade to dev.24 on integration.
+  - Anna (read only on the application): GET rows 200, create row 403, update 403, delete 403, create column 403.
+  - Bob via group leads (read, create, update): create 200, update 200, delete 403.
+  - Union: bob also gets a user share with read and delete only; his delete is then 200 while anna is still refused.
+  - Re-run on the integration build after the fix: same outcomes.
+- Not run: the unit suites on integration (the server's tests/ directory comes from nextcloud/server, which this session may not read), a vite build of the merged frontend (EditContext.vue merged without conflict), Playwright on integration.
