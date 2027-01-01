@@ -189,6 +189,35 @@ final class ScanUnpivotTest extends TestCase {
 		$this->assertSame([], self::query($compiled, 'pand_table', ['taxatie'], [['p1', 'A', null, null, null, 'piet', '1']], 't.*'));
 	}
 
+	public function testABooleanObjectIsTrueOrFalseNotAnInteger(): void {
+		$schema   = self::schema(['actief' => ['type' => 'boolean']]);
+		$compiled = $this->compiler(columns: self::columns(['actief'], hidden: 'none'))
+			->compile(scan: self::unpivot(), resolved: self::resolved($schema, 'pand_table'));
+
+		$rows = self::query($compiled, 'pand_table', ['actief'], [['p1', 'A', null, null, null, 'piet', '1'], ['p2', 'A', null, null, null, 'piet', '0']], 't.* ORDER BY t.subject');
+
+		$this->assertSame(['true', 'false'], array_column($rows, 'object'));
+		$this->assertSame('http://www.w3.org/2001/XMLSchema#boolean', $rows[0]['datatype']);
+	}
+
+	public function testTwoPropertiesSharingAColumnGiveEachTripleOnce(): void {
+		$schema   = self::schema(['straat' => ['type' => 'string'], 'Straat' => ['type' => 'string']]);
+		$compiled = $this->compiler(columns: self::columns(['straat'], hidden: 'none'))
+			->compile(scan: self::unpivot(), resolved: self::resolved($schema, 'pand_table'));
+
+		$rows = self::query($compiled, 'pand_table', ['straat'], [['p1', 'A', null, null, null, 'piet', 'Dorpsstraat']], 't.*');
+
+		$this->assertCount(1, $rows);
+	}
+
+	public function testTheEmptyTripleSetHasAFromClauseEveryDialectAccepts(): void {
+		$schema   = self::schema(['taxatie' => ['type' => 'number']]);
+		$compiled = $this->compiler(columns: self::columns(['taxatie'], hidden: 'taxatie'))
+			->compile(scan: self::unpivot(), resolved: self::resolved($schema, 'pand_table'));
+
+		$this->assertStringContainsString(' FROM (SELECT 1 AS ', $compiled->sql);
+	}
+
 	public function testThePropertyNameIsBoundNotWrittenIntoTheSql(): void {
 		$compiled = $this->compiler(columns: self::columns(['bouwjaar', 'straat', 'taxatie'], hidden: 'taxatie'))
 			->compile(scan: self::unpivot(), resolved: self::resolved(self::pand(), 'pand_table'));
