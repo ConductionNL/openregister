@@ -329,3 +329,6 @@ pat-check ag as=algorithm-conduction expected=algorithm-conduction pat=present s
 2027-01-01T01:05:56Z ag-2 end ConductionNL/openregister#23378 fixed via #23382; nextcloud-vue#3910 built as #3913; reviewed openregister#23389 and #23404 (approved); 4 coverage slices of openregister#22271 (#23398, #23403, #23405, #23408)
 - 2027-01-01T01:05:56Z ag-2 run-end 39m reason:other: review queue and stories worked; remaining conflict PRs (#21334, #22120) need the authors' intent stories:ConductionNL/openregister#23378,ConductionNL/nextcloud-vue#3910,ConductionNL/openregister#22271
 - 2027-01-01T03:29:22Z ag-2 start pat-check ag as=algorithm-conduction expected=algorithm-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL config skill:yes reviewskill:yes
+2027-01-01T04:28:59Z ag-2 start pat-check ag as=algorithm-conduction expected=algorithm-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL config skill:yes reviewskill:yes
+2027-01-01T04:36:59Z ag-2 end reviews approved openregister#23492, openregister#23493, larpinq#1761
+- 2027-01-01T04:36:59Z ag-2 run-end 25m reason:other: context/tooling slow; three reviews posted, no story built stories:openregister#23492,openregister#23493,larpinq#1761
