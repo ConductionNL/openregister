@@ -35,7 +35,7 @@ use OCA\OpenRegister\Exception\ReferenceValidationException;
 use OCA\OpenRegister\Exception\TranslationTargetConflictException;
 use OCA\OpenRegister\Exception\ValidationException;
 use OCA\OpenRegister\Middleware\Exception\ApiVersionRefusedException;
-use OCA\OpenRegister\Service\ApiVersion\ApiVersionInterface;
+use OCA\OpenRegister\Kernel\Contracts\Core\ApiVersionInterface;
 use OCA\OpenRegister\Service\Rules\RuleCeilingException;
 use OCA\OpenRegister\Service\Rules\RuleCeilingService;
 use PHPUnit\Framework\Attributes\DataProvider;
