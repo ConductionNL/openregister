@@ -1,4 +1,4 @@
-# Unreviewed PRs whose checks are green, and (kind conflict) PRs that conflict with their base, at 2027-01-01T09:23:26Z: ref, head, author worker, created, base<-head, title, kind. Rewritten by review-queue.py refresh.
+# Unreviewed PRs whose checks are green, and (kind conflict) PRs that conflict with their base, at 2027-01-01T09:53:18Z: ref, head, author worker, created, base<-head, title, kind. Rewritten by review-queue.py refresh.
 ConductionNL/openregister#22684	1c2a901620431cad83201c71395b713fcb723e6a	-	2026-12-30	feature/test-coverage<-feature/17037/cov-object-read-options	test(object-read): ObjectReadOptions reads the render options and the caller's s	review
-ConductionNL/larpinq#1772	13121111b2c9b942cad91f52cb244e116023159d	-	2027-01-01	main<-feature/promote/refactoring-20270101-0917	feat: promote feature/refactoring (snapshot 20270101-0917)	review
-ConductionNL/larpinq#1773	973f1cfeff3e03f94820c0c6b057f085d440a12d	-	2027-01-01	main<-feature/promote/test-coverage-20270101-0917	feat: promote feature/test-coverage (snapshot 20270101-0917)	review
+ConductionNL/decidiq#3727	2d49bb7cc87072815e124927bb7efdf37262c716	-	2027-01-01	main<-feature/3647/live-remove-dialog-board	feat(agenda): the chair's remove dialog follows board DcLiveMeeting	review
+ConductionNL/pipelinq#6829	40acd83d7738210e28fb1b21ce7300496a352150	-	2027-01-01	main<-feature/6331/phpunit-deprecations-mcp	test(mcp): stubs instead of mocks without expectations (slice of #6331)	review
