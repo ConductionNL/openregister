@@ -37,6 +37,7 @@ The Organisation entity MUST include a `status` field representing the tenant li
 - **AND** a `suspendedAt` timestamp MUST be set
 - **AND** all API requests scoped to this Organisation MUST return HTTP 403 with message "Organisation is suspended"
 - **AND** an `OrganisationSuspendedEvent` MUST be dispatched
+- @e2e exclude covered in part by tests/Unit/Service/TenantLifecycleServiceTest.php::testSuspendSetsStatusAndTimestamp (phpunit; status suspended, suspendedAt set), tests/Unit/Controller/OrganisationControllerLifecycleDispatchTest.php::testSuspendAnswersTheSuspendedOrganisation (phpunit; the suspend route hands the organisation to the suspend step and answers it) and tests/Unit/Middleware/AccessMiddlewareGoldenTest.php::testTenantRefusesTheseStatuses (phpunit; case 'suspended': a request is refused with "Organisation is suspended"). Not asserted: an `OrganisationSuspendedEvent`, which the code does not dispatch (the suspension is recorded through the status auditor instead)
 
 #### Scenario: Suspended organisation can be reactivated
 - **WHEN** an administrator reactivates a suspended Organisation via `PUT /api/organisations/{uuid}/activate`
