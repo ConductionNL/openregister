@@ -3487,3 +3487,12 @@ pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=prese
 - 2027-01-01T13:30:42Z bb-6 run-end 17m reason:other: review post refused by auto mode classifier (portaliq#6161), unclaimed per rule; stories:none
 2027-01-01T13:26:08Z bb-7 start pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL config skill:yes reviewskill:yes
 2027-01-01T13:32:09Z bb-8 start pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL config skill:yes reviewskill:yes
+2027-01-01T13:58:50Z bb-7 end ConductionNL/decidiq#3660 PR #3732 opened (agenda item links UI on nextcloud-vue dev.78, live meeting left to #3731); openregister#22147 main merged in; reviews: pipelinq#6905 APPROVE, dossiq#11283 APPROVE, portaliq#6172 APPROVE; larpinq#1453 slice PR #1779
+- 2027-01-01T13:58:50Z bb-7 run-end 46m reason:other: 45 minutes used stories:ConductionNL/decidiq#3660,ConductionNL/openregister#22147,ConductionNL/pipelinq#6905,ConductionNL/dossiq#11283,ConductionNL/portaliq#6172,ConductionNL/larpinq#1453
+- 2027-01-01T13:49:50Z bb-8 review openregister#21186 APPROVE; decidiq#3731 put on hold until nextcloud-vue#3957 is released
+- 2027-01-01T13:49:50Z bb-8 end ConductionNL/pipelinq#6889 template lead-pipeline and OpenSpec change pushed (eac62697), parity test next; claim kept
+- 2027-01-01T13:49:50Z bb-8 run-end 38m reason:other: time budget nearly used, story continued next run stories:ConductionNL/pipelinq#6889,ConductionNL/decidiq#3731
+2027-01-01T13:51:16Z bb-2 start pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL config skill:yes reviewskill:no
+2027-01-01T14:09:00Z bb-2 end ConductionNL/dossiq#10441 formats added to process-mining template; approved keepiq#3275
+2027-01-01T14:09:00Z bb-2 run-end 18m reason:other: context of this session used up on a slow review queue and a large removal story left for the next run stories:ConductionNL/dossiq#10441,ConductionNL/keepiq#3275
+2027-01-01T14:19:00Z bb-6 start pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL config skill:yes reviewskill:no

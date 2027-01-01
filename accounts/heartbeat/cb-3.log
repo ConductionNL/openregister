@@ -385,3 +385,6 @@ pat-check cb as=clydebarcode-conduction expected=clydebarcode-conduction pat=pre
 2027-01-01T12:51:51Z cb-3 start
 2027-01-01T12:51:51Z cb-3 budget-stop n/a/99
 - 2027-01-01T12:51:51Z cb-3 run-end 1m reason:other: budget-stop, week 99% (limit 98%) stories:none
+2027-01-01T13:51:11Z cb-3 start
+2027-01-01T13:51:11Z cb-3 budget-stop n/a/99
+- 2027-01-01T13:51:11Z cb-3 run-end 1m reason:other: budget-stop, week 99% (limit 98%) stories:none
