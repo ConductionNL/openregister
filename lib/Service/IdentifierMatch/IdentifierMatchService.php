@@ -156,16 +156,7 @@ final class IdentifierMatchService implements IdentifierMatchInterface {
 	 */
 	private function matchesIn(array $provider, IdentifierQuery $query): array {
 		try {
-			$schema = $this->reads->catalog->schemas()->find($provider['schema'], _rbac: false, _multitenancy: false);
-			$found  = [];
-			foreach (self::annotatedProperties(schema: $schema, identifier: $query->identifier) as $property => $revealOnly) {
-				$lookup = new IdentifierLookup(provider: $provider, property: (string) $property, revealOnly: $revealOnly);
-				foreach ($this->rowsOf(lookup: $lookup, query: $query) as $entity) {
-					$found[] = $this->matchOf(provider: $provider, entity: $entity);
-				}
-			}
-
-			return $found;
+			return $this->readMatches(provider: $provider, query: $query);
 		} catch (Throwable $e) {
 			$this->logger->warning(
 				message: '[IdentifierMatchService] provider read failed, answering no match for it',
@@ -174,6 +165,29 @@ final class IdentifierMatchService implements IdentifierMatchInterface {
 			return [];
 		}//end try
 	}//end matchesIn()
+
+	/**
+	 * The matches in one provider schema, read from every property annotated with the identifier.
+	 *
+	 * @param array<string, mixed> $provider The provider row.
+	 * @param IdentifierQuery      $query    The identifier and value.
+	 *
+	 * @return list<array{app: string, register: string, schema: string, id: string, displayName: string}>
+	 *
+	 * @throws Throwable When the schema or its rows cannot be read.
+	 */
+	private function readMatches(array $provider, IdentifierQuery $query): array {
+		$schema = $this->reads->catalog->schemas()->find($provider['schema'], _rbac: false, _multitenancy: false);
+		$found  = [];
+		foreach (self::annotatedProperties(schema: $schema, identifier: $query->identifier) as $property => $revealOnly) {
+			$lookup = new IdentifierLookup(provider: $provider, property: (string) $property, revealOnly: $revealOnly);
+			foreach ($this->rowsOf(lookup: $lookup, query: $query) as $entity) {
+				$found[] = $this->matchOf(provider: $provider, entity: $entity);
+			}
+		}
+
+		return $found;
+	}//end readMatches()
 
 	/**
 	 * The properties of a schema annotated with the identifier kind.
