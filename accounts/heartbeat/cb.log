@@ -2451,3 +2451,5 @@ pat-check cb as=clydebarcode-conduction expected=clydebarcode-conduction pat=pre
 - 2027-01-01T07:25:23Z cb-6 run-end 25m reason:other: review queue empty after portaliq#6102 approve, one coverage slice PR opened, remaining integriq candidates were interfaces or already covered stories:ConductionNL/integriq#5159,ConductionNL/portaliq#5223
 2027-01-01T07:26:06Z cb-8 start pat-check cb as=clydebarcode-conduction expected=clydebarcode-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL config skill:yes reviewskill:yes
 2027-01-01T07:46:00Z cb-2 start pat-check cb as=clydebarcode-conduction verdict=NO-GRAPHQL config skill:yes reviewskill:yes
+2027-01-01T08:20:00Z cb-2 end none reviewed shillinq#5476 in part, could not post: APPROVE needs the review-pr marker from a full skill run, unclaimed
+- 2027-01-01T08:20:00Z cb-2 run-end 35m reason:other: review-pr skill run not completed so APPROVE refused without marker; openregister#23451 red is inherited gate-67 contract parity on main stories:none
