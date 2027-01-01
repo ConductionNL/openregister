@@ -24,12 +24,15 @@ use OCA\OpenRegister\Service\ExampleSet\ExampleSetAccountsInstall;
 use OCA\OpenRegister\Service\ExampleSet\ExampleSetAccountTerms;
 use OCA\OpenRegister\Service\ExampleSet\ExampleSetPeopleRun;
 use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 
 /**
  * The record a people run keeps of the group names it changed.
  */
 #[CoversClass(ExampleSetPeopleRun::class)]
+#[UsesClass(\OCA\OpenRegister\Service\ExampleSet\ExampleSetAccountTerms::class)]
+#[UsesClass(\OCA\OpenRegister\Service\ExampleSet\ExampleSetAccountsInstall::class)]
 class ExampleSetPeopleRunTest extends TestCase {
 
 	/**

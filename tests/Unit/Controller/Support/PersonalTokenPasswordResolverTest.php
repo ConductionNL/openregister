@@ -40,10 +40,14 @@ use OCP\Authentication\Token\IProvider as ITokenProvider;
 use OCP\Authentication\Token\IToken;
 use OCP\IRequest;
 use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use RuntimeException;
 
 #[CoversClass(\OCA\OpenRegister\Controller\Support\PersonalTokenPasswordResolver::class)]
+#[UsesClass(\OCA\OpenRegister\Controller\Support\PersonalTokenGrantCallers::class)]
+#[UsesClass(\OCA\OpenRegister\Controller\Support\PersonalTokenGrantIssuing::class)]
+#[UsesClass(\OCA\OpenRegister\Controller\Support\PersonalTokenGrantsServices::class)]
 class PersonalTokenPasswordResolverTest extends TestCase
 {
     private function resolver(

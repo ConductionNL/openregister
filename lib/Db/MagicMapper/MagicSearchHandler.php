@@ -4969,7 +4969,7 @@ class MagicSearchHandler implements MagicFacetQueryInterface {
 	 *
 	 * @return void
 	 *
-	 * @throws \OCA\OpenRegister\Service\Calculation\Query\UntranslatableCalculationException When a filter on a
+	 * @throws \OCA\OpenRegister\Kernel\Contracts\Core\UntranslatableCalculationException When a filter on a
 	 *                                                                                       virtual calculation has no query form.
 	 * @spec openspec/specs/zoeken-filteren/spec.md
 	 */
@@ -6787,7 +6787,7 @@ class MagicSearchHandler implements MagicFacetQueryInterface {
 	 * @return void
 	 *
 	 * @throws EncryptedFieldSortException When the order names an encrypted property.
-	 * @throws \OCA\OpenRegister\Service\Calculation\Query\UntranslatableCalculationException When the order names a
+	 * @throws \OCA\OpenRegister\Kernel\Contracts\Core\UntranslatableCalculationException When the order names a
 	 *                                                                                       virtual calculation without a query form.
 	 *
 	 * @spec openspec/specs/register-i18n/spec.md#requirement-ordering-by-a-translatable-property-must-follow-the-value-a-person-sees
@@ -6851,7 +6851,7 @@ class MagicSearchHandler implements MagicFacetQueryInterface {
 	 *
 	 * @return bool Whether an order term was added
 	 *
-	 * @throws \OCA\OpenRegister\Service\Calculation\Query\UntranslatableCalculationException When the field is a
+	 * @throws \OCA\OpenRegister\Kernel\Contracts\Core\UntranslatableCalculationException When the field is a
 	 *                                                                                       calculation without a query form.
 	 *
 	 * @spec openspec/specs/computed-fields/spec.md#requirement-read-time-evaluation
