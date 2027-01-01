@@ -24,6 +24,8 @@ declare(strict_types=1);
 
 namespace OCA\OpenRegister\Service\Calculation\Query;
 
+use OCA\OpenRegister\Kernel\Contracts\Core\UntranslatableCalculationException;
+
 /**
  * The translation of filters and sorts for one calculation; see
  * TemporalQueryTranslator for the supported shapes.
