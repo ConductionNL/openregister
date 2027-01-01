@@ -3401,3 +3401,4 @@ pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=prese
 2027-01-01T08:31:26Z bb-6 end ConductionNL/decidiq#3647 task 5 ticked via #3721; board match left; reviewed opencatalogi#4210 (APPROVE)
 - 2027-01-01T08:31:26Z bb-6 run-end 19m reason:other: review queue empty after one review, remaining story work (board match) needs a design check, session ended early stories:ConductionNL/opencatalogi#4210,ConductionNL/decidiq#3647
 2027-01-01T08:25:50Z bb-7 start pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL config skill:yes reviewskill:yes
+2027-01-01T08:32:40Z bb-8 start pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL config skill:yes reviewskill:yes
