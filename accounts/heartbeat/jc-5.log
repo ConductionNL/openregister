@@ -408,3 +408,8 @@ pat-check jc as=juanclaude-conduction expected=juanclaude-conduction pat=present
 - 2027-01-01T04:03:54Z jc-5 run-end 14m reason:other: auto mode refused the review post on filinq#3487 (unclaimed); no story build started stories:decidiq#3689,filinq#3488
 2027-01-01T04:57:45Z jc-5 start pat-check jc as=juanclaude-conduction verdict=NO-GRAPHQL config skill:yes reviewskill:yes
 2027-01-01T05:12:59Z jc-5 end ConductionNL/learniq#4154 PR #4607 opens the landing as a declared dashboard and removes LearniqDashboards
+2027-01-01T05:27:19Z jc-5 end ConductionNL/shillinq#5112 slice PR #5445 (zzp estimate configuration version test); reviews: openregister#23513, openregister#23512, decidiq#3702 approved
+- 2027-01-01T05:27:19Z jc-5 run-end 35m reason:other: review queue and stories worked; auto-merge on learniq#4607 was refused by the safety check stories:ConductionNL/learniq#4154,ConductionNL/shillinq#5112
+- 2027-01-01T05:56:34Z jc-5 start pat-check jc as=juanclaude-conduction expected=juanclaude-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL config skill:yes reviewskill:yes
+- 2027-01-01T06:09:33Z jc-5 end ConductionNL/filinq#3491 PR #3493 built (auto-merge refused by auto mode); ConductionNL/shillinq#5115 slice PR #5454
+- 2027-01-01T06:09:33Z jc-5 run-end 13m reason:other: time used; review queue listing timed out twice (120s) and the one PR listed was claimed by another worker; built filinq#3491 and a coverage slice stories:ConductionNL/filinq#3491,ConductionNL/shillinq#5115
