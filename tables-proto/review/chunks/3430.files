@@ -1,0 +1,16 @@
+cypress/component/utils/rowsListing.cy.js
+cypress/component/utils/rowsPaging.cy.js
+lib/Config/ConfigLexicon.php
+lib/Controller/PageController.php
+lib/Service/ConfigService.php
+package.json
+playwright/e2e/tables-admin-settings.spec.ts
+playwright/e2e/tables-server-paging.spec.ts
+src/admin.js
+src/modules/admin/AdminSettings.vue
+src/modules/main/sections/MainWrapper.vue
+src/shared/components/ncTable/partials/TableHeaderColumnOptions.vue
+src/shared/utils/rowsPaging.js
+src/store/data.js
+templates/admin.php
+tests/unit/Service/ConfigServiceRowsPagingThresholdTest.php

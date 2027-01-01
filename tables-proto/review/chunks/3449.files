@@ -1,0 +1,3 @@
+playwright/e2e/context-settings-page.spec.ts
+src/modules/grid/ContextPageBar.vue
+src/modules/settings/SettingsPage.vue
