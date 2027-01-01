@@ -2640,6 +2640,9 @@ pat-check jc as=juanclaude-conduction expected=juanclaude-conduction pat=present
 - 2027-01-01T15:48:17Z jc-7 run-end 40m reason:story-done-next-taken stories:ConductionNL/openregister#23585,ConductionNL/nextcloud-vue#3967 (left: hydra#791 and openregister#16499 change rows need a close or a split, not a fix; shillinq#5082 red waits on schema vendoring)
 2027-01-01T15:15:19Z jc-8 start pat-check jc as=juanclaude-conduction expected=juanclaude-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL config skill:yes reviewskill:yes
 2027-01-01T15:27:52Z jc-1 start pat-check jc as=juanclaude-conduction expected=juanclaude-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL config skill:yes reviewskill:no
+2027-01-01T15:54:07Z jc-8 end ConductionNL/openregister#22205 dossiq#11306 removes the dated organisatieRol budget exception (closes the story)
+2027-01-01T15:54:07Z jc-8 end ConductionNL/integriq#6271 built in stacked PRs integriq#6281, #6282, #6283; story in review
+- 2027-01-01T15:54:07Z jc-8 run-end 40m reason:other: run time used; also fixed stories-deps.py to read every Depends on section, corrected dossiq#10443 and learniq#4634 labels, resolved pipelinq#6952 conflict stories:ConductionNL/openregister#22205,ConductionNL/integriq#6271,ConductionNL/dossiq#10443,ConductionNL/learniq#4634
 2027-01-01T15:33:55Z jc-2 start pat-check jc as=juanclaude-conduction verdict=NO-GRAPHQL config skill:yes reviewskill:no
 2027-01-01T15:33:30Z jc-1 end ConductionNL/openregister#23602 approved at ba6d5bd8; launchpad#4682 (Dependabot l10n 4) left, blocked on nextcloud-vue peer range
 2027-01-01T15:33:30Z jc-1 run-end 10m reason:other: review queue emptied, remaining stories too large to start safely in this session stories:ConductionNL/openregister#23602
