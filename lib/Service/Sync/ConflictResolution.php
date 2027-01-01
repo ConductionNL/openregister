@@ -292,7 +292,7 @@ class ConflictResolution {
 		// The provenance properties only: guarded() over an empty payload yields
 		// just those, so the local values of protected fields stay as they are.
 		$externalId = (string)$conflict->record->getExternalId();
-		return array_replace($payload, HarvestSourceRules::guarded(source: $conflict->source, payload: [], externalId: $externalId));
+		return array_replace($payload, HarvestSourceRules::guarded(source: $conflict->source, item: ['payload' => [], 'externalId' => $externalId]));
 	}//end merged()
 
 	/**

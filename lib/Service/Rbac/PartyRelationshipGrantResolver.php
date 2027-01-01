@@ -255,7 +255,7 @@ class PartyRelationshipGrantResolver {
 		$now         = $this->clock->getDateTime();
 		$current     = [];
 		foreach ($this->recordsNamingParty(party: $party, entry: $entry) as $uuid => $data) {
-			$relationship = PartyRelationship::fromData(uuid: (string)$uuid, data: $data, declaration: $declaration);
+			$relationship = PartyRelationship::fromData(record: ['uuid' => (string)$uuid, 'data' => $data], declaration: $declaration);
 			if ($this->isCurrentGrant(relationship: $relationship, grant: $grant, now: $now) === true) {
 				$current[] = $relationship;
 			}
