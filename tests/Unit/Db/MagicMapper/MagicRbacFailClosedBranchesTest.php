@@ -124,6 +124,10 @@ use Psr\Log\NullLogger;
 #[UsesClass(\OCA\OpenRegister\Db\MagicMapper\RbacRowPredicate::class)]
 #[UsesClass(\OCA\OpenRegister\Exception\AuthorizationUnresolvableException::class)]
 #[UsesClass(\OCA\OpenRegister\Service\Rbac\DenyEntryMatcher::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Db\Schema\SchemaHydrateInput::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Service\Confidentiality\ConfidentialityFields::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Service\Confidentiality\ConfidentialityProperties::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Service\Rbac\ClassificationClearanceRules::class)]
 final class MagicRbacFailClosedBranchesTest extends TestCase {
 	use RecordingQueryBuilderTrait;
 
@@ -319,7 +323,7 @@ final class MagicRbacFailClosedBranchesTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/archive/2026-12-05-scoped-api-tokens/tasks.md#1-1d
+	 * @spec openspec/specs/auth-system/spec.md
 	 */
 	public function testATokenCeilingBindsTheAdministratorsQueryBuilderList(): void {
 		$this->assertSame(["andWhere(t.`leverancier` = 'lev-42')"], $this->filtered($this->handler('root', ['admin'], self::grant()), self::zaak()));
@@ -331,7 +335,7 @@ final class MagicRbacFailClosedBranchesTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/archive/2026-12-05-scoped-api-tokens/tasks.md#1-1d
+	 * @spec openspec/specs/auth-system/spec.md
 	 */
 	public function testATokenCeilingBindsAnUnscopedAdministratorRead(): void {
 		$this->assertSame(["andWhere(t.`leverancier` = 'lev-42')"], $this->filtered($this->handler('root', ['admin'], self::grant()), self::zaak(), true));
@@ -343,7 +347,7 @@ final class MagicRbacFailClosedBranchesTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/archive/2026-12-05-scoped-api-tokens/tasks.md#1-1d
+	 * @spec openspec/specs/auth-system/spec.md
 	 */
 	public function testUnderATokenAnUnresolvableAuthorizationReachesNoRow(): void {
 		$handler = $this->handler('root', ['admin'], self::grant(), unresolvable: true);

@@ -13,7 +13,7 @@
  * @license   EUPL-1.2 https://joinup.ec.europa.eu/collection/eupl/eupl-text-eupl-12
  * @link      https://github.com/ConductionNL/openregister
  *
- * @spec openspec/changes/archive/2026-12-05-object-quota-per-organisation/tasks.md#4-follow-ups
+ * @spec openspec/specs/tenant-quotas/spec.md
  */
 
 declare(strict_types=1);

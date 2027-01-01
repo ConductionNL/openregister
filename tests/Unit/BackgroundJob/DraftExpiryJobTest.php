@@ -72,11 +72,6 @@ use OCA\OpenRegister\Kernel\Contracts\Value\ObjectDeletion;
 #[UsesClass(\OCA\OpenRegister\Service\Object\ExpiredDraftListRun::class)]
 #[UsesClass(\OCA\OpenRegister\Service\Object\ExpiredDraftTally::class)]
 #[UsesClass(\OCA\OpenRegister\Service\Object\RemovedDraft::class)]
-#[UsesClass(\OCA\OpenRegister\Contract\ObjectDeletion::class)]
-#[UsesClass(\OCA\OpenRegister\Contract\ObjectFindOptions::class)]
-#[UsesClass(\OCA\OpenRegister\Contract\ObjectFindTarget::class)]
-#[UsesClass(\OCA\OpenRegister\Contract\ObjectSelection::class)]
-#[UsesClass(\OCA\OpenRegister\Contract\SearchOptions::class)]
 #[UsesClass(\OCA\OpenRegister\Kernel\Contracts\Core\ObjectAuditEntry::class)]
 #[UsesClass(\OCA\OpenRegister\Service\Object\ExpiredDraftLister::class)]
 class DraftExpiryJobTest extends TestCase {

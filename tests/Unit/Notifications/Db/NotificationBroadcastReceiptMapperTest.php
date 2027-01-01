@@ -27,11 +27,12 @@ use OCA\OpenRegister\Tests\Unit\Db\RecordingQueryBuilderTrait;
 use OCP\AppFramework\Db\Entity;
 use OCP\IDBConnection;
 use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\CoversTrait;
 use PHPUnit\Framework\TestCase;
 use RuntimeException;
 
 #[CoversClass(\OCA\OpenRegister\Notifications\Db\NotificationBroadcastReceiptMapper::class)]
-#[CoversClass(\OCA\OpenRegister\Notifications\Db\NotificationQueryTrait::class)]
+#[CoversTrait(\OCA\OpenRegister\Notifications\Db\NotificationQueryTrait::class)]
 #[CoversClass(\OCA\OpenRegister\Notifications\Db\NotificationBroadcastReceipt::class)]
 final class NotificationBroadcastReceiptMapperTest extends TestCase {
 	use RecordingQueryBuilderTrait;

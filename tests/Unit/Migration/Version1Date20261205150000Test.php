@@ -22,7 +22,6 @@ use PHPUnit\Framework\TestCase;
 /**
  * Creates the object index table (uuid, slug, uri and the register and schema it lives in) with its lookups, only when it is missing.
  *
- * @covers \OCA\OpenRegister\Migration\Version1Date20261205150000
  */
 final class Version1Date20261205150000Test extends TestCase {
 	use SchemaTableMockTrait;

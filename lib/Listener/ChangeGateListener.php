@@ -557,19 +557,29 @@ class ChangeGateListener implements IEventListener {
 			return;
 		}
 
-		$requester = null;
-		if ($submitter !== '') {
-			$requester = $submitter;
-		}
-
 		$base    = $pending['base'];
 		$service = $this->sequences->sequenceService;
 		$service->provision(
 			chain: $service->chain(template: $pending['template']),
-			anchor: $service->anchorOf(objectUuid: (string)$base->getUuid(), requesterId: $requester)
+			anchor: $service->anchorOf(objectUuid: (string)$base->getUuid(), requesterId: self::requesterOf(submitter: $submitter))
 				->inRegister(registerId: self::registerIdOf(object: $base))
 		);
 	}//end startDecision()
+
+	/**
+	 * The sequence's requester: the submitter, or null when the change has no named submitter.
+	 *
+	 * @param string $submitter The user whose change is held, or empty.
+	 *
+	 * @return string|null The requester.
+	 */
+	private static function requesterOf(string $submitter): ?string {
+		if ($submitter === '') {
+			return null;
+		}
+
+		return $submitter;
+	}//end requesterOf()
 
 	/**
 	 * The numeric register id of a record, or null when its register is not a number.

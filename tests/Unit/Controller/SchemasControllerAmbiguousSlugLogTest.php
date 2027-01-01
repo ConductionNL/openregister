@@ -69,6 +69,7 @@ use Psr\Log\LoggerInterface;
 #[UsesClass(\OCA\OpenRegister\Service\Schemas\ReferenceFilterOperandGuard::class)]
 #[UsesClass(\OCA\OpenRegister\Db\Schema\PropertySourceConfigShape::class)]
 #[UsesClass(\OCA\OpenRegister\AppInfo\ClassAliasMap::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Db\Schema\SchemaJson::class)]
 class SchemasControllerAmbiguousSlugLogTest extends TestCase {
 
 	/**

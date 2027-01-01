@@ -32,6 +32,7 @@ use OCP\App\IAppManager;
 use Psr\Container\ContainerInterface;
 use Psr\Log\LoggerInterface;
 use RuntimeException;
+use OCA\OpenRegister\Kernel\Contracts\Core\DemoDataServiceInterface;
 
 /**
  * Imports the shipped demo dataset on request.

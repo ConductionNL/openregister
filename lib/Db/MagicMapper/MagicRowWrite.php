@@ -60,6 +60,14 @@ final class MagicRowWrite {
 	public string $uuid = '';
 
 	/**
+	 * The uuid of a live row the caller already read from this table, so the save
+	 * updates it without reading it again; empty when the caller holds no row.
+	 *
+	 * @var string
+	 */
+	public string $storedLiveUuid = '';
+
+	/**
 	 * Constructor.
 	 *
 	 * @param array    $objectData The object data to save.

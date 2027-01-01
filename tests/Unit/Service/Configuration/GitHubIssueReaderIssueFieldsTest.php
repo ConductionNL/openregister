@@ -26,7 +26,7 @@ use ReflectionClass;
 /**
  * An issue from the GitHub API is reduced to the fields the roadmap menu shows.
  *
- * @spec openspec/changes/add-features-roadmap-menu/tasks.md#task-10
+ * @spec openspec/specs/features-roadmap-menu/spec.md
  */
 class GitHubIssueReaderIssueFieldsTest extends TestCase
 {

@@ -55,6 +55,12 @@ use ReflectionProperty;
 #[UsesClass(\OCA\OpenRegister\Db\MagicMapper\MagicSearchAccess::class)]
 #[UsesClass(\OCA\OpenRegister\Db\MagicMapper\MagicSearchCore::class)]
 #[UsesClass(\OCA\OpenRegister\Db\MagicMapper\MagicUnionBatch::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Db\MagicMapper\MagicMetadataColumns::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Db\MagicMapper\MagicSearchColumns::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Db\MagicMapper\MagicSearchSettings::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Db\MagicMapper\MagicSearchTables::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Db\MagicMapper\OrganisationBoundaryRules::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Db\Schema\SchemaPropertyFlags::class)]
 class CaseInsensitiveOrderingTest extends TestCase {
 
 	/**

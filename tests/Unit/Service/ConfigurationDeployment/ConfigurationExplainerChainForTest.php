@@ -38,7 +38,6 @@ use PHPUnit\Framework\TestCase;
 #[UsesClass(\OCA\OpenRegister\Service\ConfigurationDeployment\ConfigurationLayer::class)]
 #[UsesClass(\OCA\OpenRegister\Service\ConfigurationDeployment\ConfigurationSnapshot::class)]
 #[UsesClass(\OCA\OpenRegister\Service\ConfigurationDeployment\ConfigurationAddress::class)]
-#[UsesClass(\OCA\OpenRegister\Service\ConfigurationDeployment\ConfigurationExplainer::class)]
 #[UsesClass(\OCA\OpenRegister\Db\ConfigurationBinding::class)]
 #[UsesClass(\OCA\OpenRegister\AppInfo\ClassAliasMap::class)]
 final class ConfigurationExplainerChainForTest extends TestCase {

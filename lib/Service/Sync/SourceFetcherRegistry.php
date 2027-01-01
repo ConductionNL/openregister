@@ -100,15 +100,7 @@ class SourceFetcherRegistry implements SourceFetcherLookupInterface {
 	public function register(SourceFetcherInterface $fetcher, ?string $appId = null): bool {
 		$type = $fetcher->getType();
 		if ($type !== '' && isset($this->byType[$type]) === true) {
-			$this->logger?->error(
-				message: sprintf(
-					'[SourceFetcherRegistry] Refused %s for source type "%s": %s already serves it',
-					get_class($fetcher),
-					$type,
-					get_class($this->byType[$type])
-				),
-				context: ['type' => $type, 'existing' => get_class($this->byType[$type]), 'rejected' => get_class($fetcher)]
-			);
+			$this->logRefusal(fetcher: $fetcher);
 			return false;
 		}
 
@@ -120,6 +112,27 @@ class SourceFetcherRegistry implements SourceFetcherLookupInterface {
 
 		return true;
 	}//end register()
+
+	/**
+	 * Log that a fetcher was refused because another one already serves its source type.
+	 *
+	 * @param SourceFetcherInterface $fetcher The refused fetcher.
+	 *
+	 * @return void
+	 */
+	private function logRefusal(SourceFetcherInterface $fetcher): void {
+		$type     = $fetcher->getType();
+		$existing = $this->byType[$type];
+		$this->logger?->error(
+			message: sprintf(
+				'[SourceFetcherRegistry] Refused %s for source type "%s": %s already serves it',
+				get_class($fetcher),
+				$type,
+				get_class($existing)
+			),
+			context: ['type' => $type, 'existing' => get_class($existing), 'rejected' => get_class($fetcher)]
+		);
+	}//end logRefusal()
 
 	/**
 	 * Get a fetcher for the given source type.

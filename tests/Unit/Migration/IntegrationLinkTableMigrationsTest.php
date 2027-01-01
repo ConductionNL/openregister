@@ -48,20 +48,6 @@ use PHPUnit\Framework\TestCase;
  * step's own later checks, as on a real schema, and adding one twice is recorded so a
  * test can fail on it (Nextcloud would refuse the duplicate).
  *
- * @covers \OCA\OpenRegister\Migration\Version1Date20260525000000
- * @covers \OCA\OpenRegister\Migration\Version1Date20260525100000
- * @covers \OCA\OpenRegister\Migration\Version1Date20260525110000
- * @covers \OCA\OpenRegister\Migration\Version1Date20260525120000
- * @covers \OCA\OpenRegister\Migration\Version1Date20260525130000
- * @covers \OCA\OpenRegister\Migration\Version1Date20260525140000
- * @covers \OCA\OpenRegister\Migration\Version1Date20260525170000
- * @covers \OCA\OpenRegister\Migration\Version1Date20260525180000
- * @covers \OCA\OpenRegister\Migration\Version1Date20260525190000
- * @covers \OCA\OpenRegister\Migration\Version1Date20260525200000
- * @covers \OCA\OpenRegister\Migration\Version1Date20260525210000
- * @covers \OCA\OpenRegister\Migration\Version1Date20260525220000
- * @covers \OCA\OpenRegister\Migration\Version1Date20260525230000
- * @covers \OCA\OpenRegister\Migration\Version1Date20260525240000
  *
  * @spec openspec/specs/nextcloud-entity-relations/spec.md
  */

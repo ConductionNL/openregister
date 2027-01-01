@@ -624,7 +624,7 @@ class AccessLinkController extends Controller {
 	 *
 	 * @return string|null The refusal, or null
 	 *
-	 * @spec openspec/changes/or-form-and-journey-registry/tasks.md#task-6-1
+	 * @spec openspec/specs/form-and-journey-registry/spec.md
 	 */
 	private function journeyRefusal(LinkMintRequest $mintRequest): string|null {
 		$journey = trim((string)$mintRequest->terms->journey);

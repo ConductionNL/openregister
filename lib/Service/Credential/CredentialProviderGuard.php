@@ -126,24 +126,37 @@ final class CredentialProviderGuard {
 	 * @spec openspec/specs/app-declared-credential-providers/spec.md#requirement-a-declared-provider-is-usable-only-by-the-app-that-declared-it
 	 */
 	private function admittedDeclaredProvider(DeclaredProviderResolver $declared, array $data, string $credentialId): array {
-		$providerId = (string) ($data['provider'] ?? '');
-		$state      = $declared->resolve(identifier: $providerId);
-		if ($state['entry'] === null) {
-			$this->deny(
-				reason: 'declared provider "' . $providerId . '" is not admitted (' . $state['status'] . ')',
-				credentialId: $credentialId
-			);
-		}
-
-		if (($data['allowedApps'] ?? null) !== [$state['origin']]) {
-			$this->deny(
-				reason: 'declared provider "' . $providerId . '" is usable only by its declaring app',
-				credentialId: $credentialId
-			);
+		$state  = $declared->resolve(identifier: (string) ($data['provider'] ?? ''));
+		$reason = self::declaredProviderRefusal(state: $state, data: $data);
+		if ($reason !== null || $state['entry'] === null) {
+			$this->deny(reason: (string) $reason, credentialId: $credentialId);
 		}
 
 		return $state['entry'];
 	}//end admittedDeclaredProvider()
+
+	/**
+	 * Why a credential may not use its declared provider, or null when it may.
+	 *
+	 * @param array{status: string, origin: string, lane: string, entry: array<string, mixed>|null} $state The declaration admission.
+	 * @param array<string, mixed>                                                                $data  The admitted credential's data.
+	 *
+	 * @return string|null The secret-free reason; null when the declaration is admitted and the credential reaches only its declaring app.
+	 *
+	 * @spec openspec/specs/app-declared-credential-providers/spec.md#requirement-a-declared-provider-is-usable-only-by-the-app-that-declared-it
+	 */
+	private static function declaredProviderRefusal(array $state, array $data): ?string {
+		$providerId = (string) ($data['provider'] ?? '');
+		if ($state['entry'] === null) {
+			return 'declared provider "' . $providerId . '" is not admitted (' . $state['status'] . ')';
+		}
+
+		if (($data['allowedApps'] ?? null) !== [$state['origin']]) {
+			return 'declared provider "' . $providerId . '" is usable only by its declaring app';
+		}
+
+		return null;
+	}//end declaredProviderRefusal()
 
 	/**
 	 * Log a secret-free reason and throw the static access-denied exception, for this

@@ -25,6 +25,7 @@ namespace OCA\OpenRegister\Service\Shacl;
 
 use EasyRdf\Graph;
 use EasyRdf\Resource;
+use OCA\OpenRegister\Service\Shacl\Constraint\PatternConstraint;
 
 /**
  * A shapes graph as a plain array, so it can be cached and evaluated without
@@ -50,11 +51,13 @@ final class ShapeCompiler {
 	 * @param ConstraintRegistry $registry The constraint components.
 	 * @param TargetResolver     $targets  The target compiler.
 	 * @param PropertyPath       $paths    The path compiler.
+	 * @param PatternTranslator  $patterns The sh:pattern translator.
 	 */
 	public function __construct(
 		private readonly ConstraintRegistry $registry=new ConstraintRegistry(),
 		private readonly TargetResolver $targets=new TargetResolver(),
 		private readonly PropertyPath $paths=new PropertyPath(),
+		private readonly PatternTranslator $patterns=new PatternTranslator(),
 	) {
 	}//end __construct()
 
@@ -64,6 +67,8 @@ final class ShapeCompiler {
 	 * @param Graph $shapes The shapes graph.
 	 *
 	 * @return array{shapes: array<string, array<string, mixed>>}
+	 *
+	 * @throws UnsupportedPatternException When an sh:pattern has no PCRE form.
 	 *
 	 * @spec openspec/changes/shacl-validation/specs/shacl-validation/spec.md
 	 */
@@ -76,9 +81,8 @@ final class ShapeCompiler {
 				continue;
 			}
 
-			$properties = $shapes->all($shape->getUri(), '<'.self::SH.'property>');
-			$compiled[$shape->getUri()] = $this->shape(shapes: $shapes, shape: $shape, properties: $properties);
-			$pending = array_merge($pending, array_filter($properties, static fn ($node): bool => $node instanceof Resource));
+			$compiled[$shape->getUri()] = $this->shape(shapes: $shapes, shape: $shape);
+			$pending = array_merge($pending, $this->propertyShapes(shapes: $shapes, shape: $shape));
 		}
 
 		return ['shapes' => $compiled];
@@ -87,29 +91,86 @@ final class ShapeCompiler {
 	/**
 	 * One shape as an array.
 	 *
-	 * @param Graph                $shapes     The shapes graph.
-	 * @param Resource             $shape      The shape.
-	 * @param array<int, mixed>    $properties Its sh:property objects.
+	 * @param Graph    $shapes The shapes graph.
+	 * @param Resource $shape  The shape.
 	 *
 	 * @return array<string, mixed>
 	 */
-	private function shape(Graph $shapes, Resource $shape, array $properties): array {
+	private function shape(Graph $shapes, Resource $shape): array {
 		$path     = $shapes->get($shape->getUri(), '<'.self::SH.'path>');
 		$compiled = null;
 		if ($path instanceof Resource) {
 			$compiled = $this->paths->compile(shapes: $shapes, node: $path);
 		}
 
-		$nested = array_filter($properties, static fn ($node): bool => $node instanceof Resource);
+		$nested = $this->propertyShapes(shapes: $shapes, shape: $shape);
 
 		return [
 			'id'          => $shape->getUri(),
 			'targets'     => $this->targets->targets(shapes: $shapes, shape: $shape),
 			'path'        => $compiled,
-			'constraints' => $this->registry->declaredBy(shapes: $shapes, shape: $shape),
+			'constraints' => $this->withCompiledPatterns(constraints: $this->registry->declaredBy(shapes: $shapes, shape: $shape)),
 			'properties'  => array_values(array_map(static fn (Resource $node): string => $node->getUri(), $nested)),
 		];
 	}//end shape()
+
+	/**
+	 * Translate each sh:pattern once and keep the PCRE with its parameters.
+	 *
+	 * @param array<int, array{0: string, 1: array<string, mixed>}> $constraints Component IRI and parameters pairs.
+	 *
+	 * @return array<int, array{0: string, 1: array<string, mixed>}>
+	 *
+	 * @throws UnsupportedPatternException When a pattern has no PCRE form.
+	 */
+	private function withCompiledPatterns(array $constraints): array {
+		$component = new PatternConstraint();
+		foreach ($constraints as $index => [$iri, $parameters]) {
+			if ($iri !== $component->iri()) {
+				continue;
+			}
+
+			$pcre = $this->compiledPattern(component: $component, parameters: $parameters);
+			$parameters[PatternConstraint::COMPILED] = [['type' => 'literal', 'value' => $pcre]];
+			$constraints[$index] = [$iri, $parameters];
+		}
+
+		return $constraints;
+	}//end withCompiledPatterns()
+
+	/**
+	 * The PCRE of one sh:pattern constraint, from its pattern and flags parameters.
+	 *
+	 * @param PatternConstraint    $component  The pattern component, which names its parameters.
+	 * @param array<string, mixed> $parameters The constraint's parameters.
+	 *
+	 * @return string
+	 *
+	 * @throws UnsupportedPatternException When the pattern has no PCRE form.
+	 */
+	private function compiledPattern(PatternConstraint $component, array $parameters): string {
+		[$patternIri, $flagsIri] = $component->parameters();
+
+		return $this->patterns->translate(
+			pattern: (string)($parameters[$patternIri][0]['value'] ?? ''),
+			flags: (string)($parameters[$flagsIri][0]['value'] ?? '')
+		);
+	}//end compiledPattern()
+
+	/**
+	 * The `sh:property` objects of a shape that are nodes.
+	 *
+	 * @param Graph    $shapes The shapes graph.
+	 * @param Resource $shape  The shape.
+	 *
+	 * @return array<int, Resource>
+	 */
+	private function propertyShapes(Graph $shapes, Resource $shape): array {
+		return array_filter(
+			$shapes->all($shape->getUri(), '<'.self::SH.'property>'),
+			static fn ($node): bool => $node instanceof Resource
+		);
+	}//end propertyShapes()
 
 	/**
 	 * The shapes the graph declares by type, target or path.

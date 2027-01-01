@@ -51,8 +51,8 @@ class EntityRelationLinkGuardTest extends TestCase {
 	public function testTheUpdateIsGuardedByTheExpectedLink(): void {
 		$this->swap(expected: 'd-1');
 
-		$this->assertSame('update(openregister_entity_relations) set(decision_uuid, :p0) where(eq(id, :p1)) andWhere(eq(decision_uuid, :p2)) executeStatement()', $this->sql());
-		$this->assertSame(['d-2', 9, 'd-1'], [$this->bound(':p0'), $this->bound(':p1'), $this->bound(':p2')]);
+		$this->assertSame(expected: 'update(openregister_entity_relations) set(decision_uuid, :p0) where(eq(id, :p1)) andWhere(eq(decision_uuid, :p2)) executeStatement()', actual: $this->sql());
+		$this->assertSame(expected: ['d-2', 9, 'd-1'], actual: [$this->bound(placeholder: ':p0'), $this->bound(placeholder: ':p1'), $this->bound(placeholder: ':p2')]);
 	}//end testTheUpdateIsGuardedByTheExpectedLink()
 
 	/**
@@ -63,8 +63,8 @@ class EntityRelationLinkGuardTest extends TestCase {
 	public function testNoExpectedLinkMeansNoStoredLink(): void {
 		$this->swap(expected: '');
 
-		$this->assertSame('update(openregister_entity_relations) set(decision_uuid, :p0) where(eq(id, :p1)) andWhere(orX(isNull(decision_uuid), eq(decision_uuid, :p2))) executeStatement()', $this->sql());
-		$this->assertSame('', $this->bound(':p2'));
+		$this->assertSame(expected: 'update(openregister_entity_relations) set(decision_uuid, :p0) where(eq(id, :p1)) andWhere(orX(isNull(decision_uuid), eq(decision_uuid, :p2))) executeStatement()', actual: $this->sql());
+		$this->assertSame(expected: '', actual: $this->bound(placeholder: ':p2'));
 	}//end testNoExpectedLinkMeansNoStoredLink()
 
 	/**
@@ -75,7 +75,7 @@ class EntityRelationLinkGuardTest extends TestCase {
 	public function testNoMatchedRowIsAConflict(): void {
 		$this->affected = 0;
 
-		$this->expectException(DecisionConflictException::class);
+		$this->expectException(exception: DecisionConflictException::class);
 		$this->swap(expected: 'd-1');
 	}//end testNoMatchedRowIsAConflict()
 }//end class

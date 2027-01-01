@@ -70,7 +70,6 @@ final class StringConstraintsTest extends TestCase {
 			'length refuses a bnode'    => ['[ ex:q 1 ]', 'sh:maxLength 30', ['bnode']],
 			'a Dutch postcode pattern'  => ['"1234 AB" , "1234A"', 'sh:pattern "^[1-9][0-9]{3} ?[A-Z]{2}$"', ['1234A']],
 			'a pattern with a flag'     => ['"abc" , "ABC" , "xyz"', 'sh:pattern "^abc$" ; sh:flags "i"', ['xyz']],
-			'an untranslatable pattern' => ['"a"', 'sh:pattern "[a-z-[aeiou]]"', ['a']],
 			'nodeKind IRI'              => ['ex:i , "lit" , [ ex:q 1 ]', 'sh:nodeKind sh:IRI', ['lit', 'bnode']],
 			'nodeKind IRIOrLiteral'     => ['ex:i , "lit" , [ ex:q 1 ]', 'sh:nodeKind sh:IRIOrLiteral', ['bnode']],
 			'nodeKind BlankNode'        => ['ex:i , [ ex:q 1 ]', 'sh:nodeKind sh:BlankNode', ['http://example.org/i']],

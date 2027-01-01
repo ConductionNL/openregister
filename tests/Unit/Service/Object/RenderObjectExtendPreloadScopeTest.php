@@ -27,6 +27,8 @@ use OCA\OpenRegister\Service\Object\SaveObject\ComputedFieldHandler;
 use OCA\OpenRegister\Service\Object\LinkedEntityEnricher;
 use OCA\OpenRegister\Service\Object\PermissionHandlerInterface;
 use OCA\OpenRegister\Service\Object\RenderObject;
+use OCA\OpenRegister\Service\Object\RenderRequest;
+use OCA\OpenRegister\Service\Object\RenderPath;
 use OCA\OpenRegister\Service\Object\TranslationHandler;
 use OCA\OpenRegister\Service\PropertyRbacHandler;
 use OCA\OpenRegister\Service\Relation\LinkExposure;
@@ -105,6 +107,9 @@ use RuntimeException;
 #[UsesClass(\OCA\OpenRegister\Service\Relation\RelationPropertyShape::class)]
 #[UsesClass(\OCA\OpenRegister\Service\Object\LanguageMetaSubject::class)]
 #[UsesClass(\OCA\OpenRegister\AppInfo\ClassAliasMap::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Db\Schema\SchemaJson::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Db\Schema\SchemaPropertyFlags::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Service\Object\ConfidentialityReading::class)]
 class RenderObjectExtendPreloadScopeTest extends TestCase {
 	private const PARENT = '11111111-1111-4111-8111-111111111111';
 	private const TARGET = '22222222-2222-4222-8222-222222222222';
@@ -300,7 +305,7 @@ class RenderObjectExtendPreloadScopeTest extends TestCase {
 	}
 
 	public function testASingleRenderScopesItsOwnPreload(): void {
-		$this->renderer()->renderEntity(entity: $this->parent(), _extend: ['status']);
+		$this->renderer()->render(entity: $this->parent(), request: RenderRequest::nested(extend: ['status'], path: new RenderPath(depth: 0, visitedIds: [])));
 
 		$this->assertSame([[7]], $this->scopes);
 	}

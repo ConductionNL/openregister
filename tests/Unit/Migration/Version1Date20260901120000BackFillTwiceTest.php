@@ -35,7 +35,6 @@ use OCP\DB\QueryBuilder\IQueryBuilder;
 use OCP\DB\QueryBuilder\IQueryFunction;
 use OCP\IDBConnection;
 use OCP\Migration\IOutput;
-use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use stdClass;
@@ -48,7 +47,6 @@ use stdClass;
  * application reads the first one's streams and stamps exactly as a real
  * database would hand them back.
  */
-#[CoversClass(\OCA\OpenRegister\Migration\Version1Date20260901120000::class)]
 #[UsesClass(\OCA\OpenRegister\Db\FlowStream::class)]
 final class Version1Date20260901120000BackFillTwiceTest extends TestCase {
 

@@ -24,7 +24,7 @@ use OCA\OpenRegister\Event\ObjectCreatedEvent;
 use OCA\OpenRegister\Event\ObjectDeletedEvent;
 use OCA\OpenRegister\Listener\Support\HandlesObjectDeletion;
 use OCP\EventDispatcher\Event;
-use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\CoversTrait;
 use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use RuntimeException;
@@ -33,7 +33,7 @@ use Throwable;
 /**
  * The trait, exercised through a listener that records what it is handed.
  */
-#[CoversClass(\OCA\OpenRegister\Listener\Support\HandlesObjectDeletion::class)]
+#[CoversTrait(\OCA\OpenRegister\Listener\Support\HandlesObjectDeletion::class)]
 #[UsesClass(\OCA\OpenRegister\Db\ObjectEntity::class)]
 #[UsesClass(\OCA\OpenRegister\Event\AbstractObjectEntityEvent::class)]
 #[UsesClass(\OCA\OpenRegister\Event\ObjectDeletedEvent::class)]

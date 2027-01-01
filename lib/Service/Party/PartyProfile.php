@@ -95,26 +95,29 @@ final class PartyProfile {
 	private function compare(ProfilePropertyPair $pair, string $prefix): array {
 		$departures = [];
 		foreach ($pair->expected as $name => $definition) {
-			$path = $prefix.$name;
-			if (is_array(($pair->declared[$name] ?? null)) === false) {
-				$departures[] = $this->departure(
-					code: 'party.profile-missing-property',
-					message: sprintf('does not declare "%s".', $path)
-				);
+			$path     = $prefix.$name;
+			$declared = ($pair->declared[$name] ?? null);
+			if (is_array($declared) === false) {
+				$departures[] = [$this->missingProperty(path: $path)];
 				continue;
 			}
 
-			$departures = array_merge(
-				$departures,
-				$this->compareProperty(
-					pair: new ProfilePropertyPair(expected: (array) $definition, declared: $pair->declared[$name]),
-					path: $path
-				)
-			);
+			$departures[] = $this->compareProperty(pair: new ProfilePropertyPair(expected: (array) $definition, declared: $declared), path: $path);
 		}
 
-		return $departures;
+		return array_merge([], ...$departures);
 	}//end compare()
+
+	/**
+	 * The departure for a property the profile expects and the schema does not declare.
+	 *
+	 * @param string $path The dotted path of the property.
+	 *
+	 * @return array{code: string, message: string} The departure.
+	 */
+	private function missingProperty(string $path): array {
+		return $this->departure(code: 'party.profile-missing-property', message: sprintf('does not declare "%s".', $path));
+	}//end missingProperty()
 
 	/**
 	 * Compare one property: its type, then what it contains.

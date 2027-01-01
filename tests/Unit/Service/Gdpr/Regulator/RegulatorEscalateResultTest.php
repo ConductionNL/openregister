@@ -15,11 +15,10 @@ namespace OCA\OpenRegister\Tests\Unit\Service\Gdpr\Regulator;
 use InvalidArgumentException;
 use OCA\OpenRegister\Service\Gdpr\Regulator\RegulatorEscalateResult;
 use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 
-/**
- * @uses \OCA\OpenRegister\Service\Gdpr\Seam\SeamStatusSet
- */
+#[UsesClass(\OCA\OpenRegister\Service\Gdpr\Seam\SeamStatusSet::class)]
 #[CoversClass(\OCA\OpenRegister\Service\Gdpr\Regulator\RegulatorEscalateResult::class)]
 class RegulatorEscalateResultTest extends TestCase {
 

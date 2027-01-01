@@ -24,7 +24,7 @@ namespace OCA\OpenRegister\Tests\Unit\BackgroundJob;
 
 use DateTimeImmutable;
 use OCA\OpenRegister\BackgroundJob\ExpiredObjectSweepJob;
-use OCA\OpenRegister\Service\Retention\ExpiredObjectStoreInterface;
+use OCA\OpenRegister\Kernel\Contracts\Core\ExpiredObjectStoreInterface;
 use OCA\OpenRegister\Service\Archival\ObjectTrailRedaction;
 use OCA\OpenRegister\Service\Retention\ExpiredObjectSweeper;
 use OCA\OpenRegister\Service\Retention\ExpiredSweepOutcomes;

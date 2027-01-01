@@ -22,7 +22,6 @@ use PHPUnit\Framework\TestCase;
 /**
  * Creates the event snapshots table, with its index on the creation time, only when it is missing.
  *
- * @covers \OCA\OpenRegister\Migration\Version1Date20261205170000
  */
 final class Version1Date20261205170000Test extends TestCase {
 	use SchemaTableMockTrait;

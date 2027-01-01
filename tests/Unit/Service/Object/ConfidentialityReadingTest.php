@@ -48,8 +48,8 @@ final class ConfidentialityReadingTest extends TestCase
 
 		self::assertNull(actual: $reading->schema);
 		self::assertSame(expected: ['confidentialityTier' => 'public'], actual: $reading->stored);
-		self::assertGreaterThanOrEqual(expected: $before, actual: $reading->now);
-		self::assertLessThanOrEqual(expected: $after, actual: $reading->now);
+		self::assertGreaterThanOrEqual(minimum: $before, actual: $reading->now);
+		self::assertLessThanOrEqual(maximum: $after, actual: $reading->now);
 
 	}//end testAFreshReadingIsMeasuredNow()
 

@@ -31,3 +31,17 @@ A report section of source `objects` MAY declare `scope: instance`, on the secti
 - **WHEN** the template is saved
 - **THEN** it is refused with the existing message
 - @e2e exclude behaviour with no screen of its own, asserted by the unit test; asserted by phpunit:Search\Service\Reporting\ReportSectionSourceTest::testASectionWithoutAScopeIsStillRefused
+
+#### Scenario: A pair that fails for another reason fails the render
+
+- **GIVEN** an instance-wide `objects` section and a pair whose aggregation fails for a reason other than not-authorized or not-found, such as a database error
+- **WHEN** the template renders
+- **THEN** the failure is logged with the register and schema and the render fails, so a low total never passes for a correct one
+- @e2e exclude behaviour with no screen of its own, asserted by the unit test; asserted by phpunit:Search\Service\Reporting\ReportInstanceObjectsTest::testAFailureOtherThanNotFoundIsLoggedAndRethrownNotCountedAsZero
+
+#### Scenario: A schema the runner reports as not found adds nothing
+
+- **GIVEN** an instance-wide `objects` section and a schema the runner reports as not found
+- **WHEN** the template renders
+- **THEN** that pair adds nothing and the render does not fail
+- @e2e exclude behaviour with no screen of its own, asserted by the unit test; asserted by phpunit:Search\Service\Reporting\ReportInstanceObjectsTest::testASchemaNotFoundThroughTheResolverAddsNothingAndLogsNothing

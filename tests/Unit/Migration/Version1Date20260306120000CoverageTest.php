@@ -22,7 +22,6 @@ use PHPUnit\Framework\TestCase;
 /**
  * Adds the nullable hooks column to the schemas table, once, and says so.
  *
- * @covers \OCA\OpenRegister\Migration\Version1Date20260306120000
  */
 final class Version1Date20260306120000CoverageTest extends TestCase {
 	use SchemaTableMockTrait;

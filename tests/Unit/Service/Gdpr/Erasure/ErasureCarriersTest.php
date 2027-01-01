@@ -56,7 +56,7 @@ final class ErasureCarriersTest extends TestCase {
 	}//end testTheDestructionStepsCarryTheirCollaborators()
 
 	/**
-	 * The counters carry the co-subject probe, the scope counter and the party counter.
+	 * The counters carry the co-subject probe and the scope counter, and build their own party counter.
 	 *
 	 * @return void
 	 */

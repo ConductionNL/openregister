@@ -143,7 +143,7 @@ class Translation extends Entity implements JsonSerializable {
 	 *
 	 * @var string|null
 	 *
-	 * @spec openspec/changes/i18n-source-of-truth/tasks.md#phase-1
+	 * @spec openspec/specs/i18n-source-of-truth/spec.md
 	 */
 	protected ?string $sourceLanguage = null;
 

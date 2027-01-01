@@ -105,6 +105,14 @@ final class ObjectActionRightsTest extends TestCase {
 		$this->assertSame([], $this->asked);
 	}
 
+	public function testASelfAssignKeySetEmptyOrFalseIsNotNamed(): void {
+		$rights = new ObjectActionRights($this->gate(true));
+
+		$this->assertFalse($rights->selfAssignHolds(new RightCheck($this->schema(['claim' => []]), 'claim', $this->object()), 'claim', 'alice'));
+		$this->assertFalse($rights->selfAssignHolds(new RightCheck($this->schema(['claim' => false]), 'claim', $this->object()), 'claim', 'alice'));
+		$this->assertSame([], $this->asked);
+	}
+
 	public function testASelfAssignNamedInARuleIsAskedAboutAnObjectWithoutItsOwner(): void {
 		$object = $this->object();
 		$rights = new ObjectActionRights($this->gate(true));
