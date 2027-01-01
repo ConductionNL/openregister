@@ -158,6 +158,8 @@ final class AppRouteIndex {
 	 * @param array<string, mixed> $data The array toArray() wrote.
 	 *
 	 * @return self
+	 *
+	 * @SuppressWarnings(PHPMD.StaticAccess) AppRoute::fromArray() is the named constructor of the cached value object; there is no instance to inject.
 	 */
 	public static function fromArray(array $data): self {
 		return new self(
@@ -252,14 +254,27 @@ final class AppRouteIndex {
 			return new AppRoute(appId: $appId, kind: AppRoute::KIND_PAGE, source: AppRoute::SOURCE_PAGE, pattern: $pattern, params: [], pageId: $pageId);
 		}
 
-		$identifier = self::identifierOf(params: $params);
-		if (($page['type'] ?? null) !== 'detail' || $identifier === null) {
+		if (($page['type'] ?? null) !== 'detail' || self::identifierOf(params: $params) === null) {
 			return null;
 		}
 
-		$config = [];
-		if (is_array($page['config'] ?? null) === true) {
-			$config = $page['config'];
+		return self::detailRoute(appId: $appId, config: $page['config'] ?? null, compiled: [$pattern, $params], pageId: $pageId);
+	}//end pageRoute()
+
+	/**
+	 * The object route of a detail page, or null when its register or schema is bound by neither config nor path.
+	 *
+	 * @param string                                   $appId    The app id.
+	 * @param mixed                                    $config   The page's config.
+	 * @param array{0: string, 1: array<int, string>} $compiled The compiled pattern and its placeholder names.
+	 * @param string|null                              $pageId   The manifest page id.
+	 *
+	 * @return AppRoute|null
+	 */
+	private static function detailRoute(string $appId, mixed $config, array $compiled, ?string $pageId): ?AppRoute {
+		[$pattern, $params] = $compiled;
+		if (is_array($config) === false) {
+			$config = [];
 		}
 
 		$register = self::literalSlug(value: $config['register'] ?? null, param: 'register', params: $params);
@@ -274,12 +289,12 @@ final class AppRouteIndex {
 			source: AppRoute::SOURCE_DETAIL,
 			pattern: $pattern,
 			params: $params,
-			identifier: $identifier,
+			identifier: self::identifierOf(params: $params),
 			registerSlug: $register,
 			schemaSlug: $schema,
 			pageId: $pageId,
 		);
-	}//end pageRoute()
+	}//end detailRoute()
 
 	/**
 	 * A literal slug from a page's config, null when the path binds it, false when neither does.
@@ -309,9 +324,11 @@ final class AppRouteIndex {
 	 *
 	 * @return array{0: string, 1: array<int, string>} The pattern and the placeholder names;
 	 *                                                 a pattern that never matches when the template is invalid.
+	 *
+	 * @SuppressWarnings(PHPMD.StaticAccess) AppRoutePattern is a stateless compiler shared with the object shapes; there is no instance to inject.
 	 */
 	private static function compile(string $path): array {
-		$compiled = AppRoutePattern::compile(template: $path, requireIdentifier: false);
+		$compiled = AppRoutePattern::compileAny(template: $path);
 		if ($compiled === null) {
 			return ['~(?!)~', []];
 		}

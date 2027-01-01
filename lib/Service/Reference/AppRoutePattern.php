@@ -49,20 +49,51 @@ final class AppRoutePattern
      *
      * @spec openspec/changes/app-route-references/specs/app-route-references/spec.md#requirement-a-declared-app-route-resolves-to-the-objects-card
      */
-    public static function compile(string $template, bool $requireIdentifier=true): ?array
+    public static function compile(string $template): ?array
+    {
+        $compiled = self::compileAny(template: $template);
+        if ($compiled === null || $compiled['identifier'] === null) {
+            return null;
+        }
+
+        return $compiled;
+    }//end compile()
+
+    /**
+     * Build a pattern from a template with or without an identifier, such as a list page's route.
+     *
+     * @param string $template The template, relative to the web root.
+     *
+     * @return array{regex: string, identifier: string|null, params: list<string>}|null Null when the template is not below
+     *                                                                           /apps/ or repeats a placeholder.
+     *
+     * @spec openspec/changes/app-route-references/specs/app-route-references/spec.md#requirement-a-declared-app-route-resolves-to-the-objects-card
+     */
+    public static function compileAny(string $template): ?array
     {
         $template = rtrim(trim($template), '/');
         if (preg_match('#^/(?:index\.php/)?apps/#', $template) !== 1) {
             return null;
         }
 
-        $template = preg_replace('#^/index\.php#', '', $template);
-        $parts    = preg_split('/(\{[A-Za-z_][A-Za-z0-9_]*\}|:[A-Za-z_][A-Za-z0-9_]*)/', (string) $template, -1, PREG_SPLIT_DELIM_CAPTURE);
+        $template = (string) preg_replace('#^/index\.php#', '', $template);
+        $parts    = preg_split('/(\{[A-Za-z_][A-Za-z0-9_]*\}|:[A-Za-z_][A-Za-z0-9_]*)/', $template, -1, PREG_SPLIT_DELIM_CAPTURE);
 
-        $regex      = '';
-        $params     = [];
-        $identifier = null;
-        foreach ((array) $parts as $index => $part) {
+        return self::fromParts(parts: (array) $parts);
+    }//end compileAny()
+
+    /**
+     * The pattern of a template split into literal text and placeholders, or null when a placeholder repeats.
+     *
+     * @param array<int, string> $parts Literal text at even indexes, placeholders at odd ones.
+     *
+     * @return array{regex: string, identifier: string|null, params: list<string>}|null
+     */
+    private static function fromParts(array $parts): ?array
+    {
+        $regex  = '';
+        $params = [];
+        foreach ($parts as $index => $part) {
             if ($index % 2 === 0) {
                 $regex .= preg_quote($part, '~');
                 continue;
@@ -74,23 +105,33 @@ final class AppRoutePattern
             }
 
             $params[] = $name;
-            if ($identifier === null && in_array($name, self::IDENTIFIERS, true) === true) {
-                $identifier = $name;
-            }
-
-            $regex .= '(?P<'.$name.'>[^/?&#]+)';
-        }
-
-        if ($identifier === null && $requireIdentifier === true) {
-            return null;
+            $regex   .= '(?P<'.$name.'>[^/?&#]+)';
         }
 
         return [
             'regex'      => '~^(?:/index\.php)?'.$regex.'/?$~',
-            'identifier' => $identifier,
+            'identifier' => self::identifierOf(params: $params),
             'params'     => $params,
         ];
-    }//end compile()
+    }//end fromParts()
+
+    /**
+     * The first placeholder that names the object, or null.
+     *
+     * @param list<string> $params The placeholder names, in template order.
+     *
+     * @return string|null
+     */
+    private static function identifierOf(array $params): ?string
+    {
+        foreach ($params as $name) {
+            if (in_array($name, self::IDENTIFIERS, true) === true) {
+                return $name;
+            }
+        }
+
+        return null;
+    }//end identifierOf()
 
     /**
      * Match a URL path (with its query and fragment) against a compiled pattern.
