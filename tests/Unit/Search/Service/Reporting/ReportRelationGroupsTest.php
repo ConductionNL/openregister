@@ -28,7 +28,6 @@ use OCA\OpenRegister\Search\Service\Reporting\ReportSectionSource;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
-use PHPUnit\Framework\Attributes\UsesClass;
 
 #[CoversClass(ReportRelationGroups::class)]
 #[UsesClass(\OCA\OpenRegister\Db\Register::class)]

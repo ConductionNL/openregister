@@ -42,7 +42,6 @@ use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use RuntimeException;
-use PHPUnit\Framework\Attributes\UsesClass;
 
 /**
  * The caller's task inbox page: session, page window, scope and states.

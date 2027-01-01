@@ -29,7 +29,6 @@ use OCA\OpenRegister\Kernel\Contracts\Core\AggregationRunnerInterface;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
-use PHPUnit\Framework\Attributes\UsesClass;
 
 #[CoversClass(\OCA\OpenRegister\Search\Service\Reporting\ReportSectionQuery::class)]
 #[UsesClass(\OCA\OpenRegister\Search\Controller\Support\AggregationControllerServices::class)]

@@ -38,7 +38,6 @@ use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use RuntimeException;
-use PHPUnit\Framework\Attributes\UsesClass;
 
 /**
  * Same arguments in, same result or failure out; a hand-built finder refuses instead of guessing.

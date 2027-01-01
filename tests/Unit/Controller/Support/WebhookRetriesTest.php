@@ -50,7 +50,6 @@ use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 use RuntimeException;
-use PHPUnit\Framework\Attributes\UsesClass;
 
 /**
  * Retrying a failed webhook delivery: who may, which logs can be retried, and what is sent again.

@@ -14,7 +14,6 @@ use OCA\OpenRegister\Service\Object\RenderPreloads;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
-use PHPUnit\Framework\Attributes\UsesClass;
 
 /**
  * withExtend gives a new context that differs only in what it extends.

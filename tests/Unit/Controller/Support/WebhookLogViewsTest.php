@@ -45,7 +45,6 @@ use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
-use PHPUnit\Framework\Attributes\UsesClass;
 
 /**
  * Reading webhook delivery logs: per webhook, all of them, or only the caller's own.

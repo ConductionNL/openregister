@@ -33,7 +33,6 @@ use OCA\OpenRegister\Search\Service\Reporting\ReportSectionSource;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
-use PHPUnit\Framework\Attributes\UsesClass;
 
 #[CoversClass(\OCA\OpenRegister\Search\Service\Reporting\ReportAuditChainObjects::class)]
 #[UsesClass(\OCA\OpenRegister\Exception\NotAuthorizedException::class)]

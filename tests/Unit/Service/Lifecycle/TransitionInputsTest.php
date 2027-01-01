@@ -21,7 +21,6 @@ use OCA\OpenRegister\Service\Lifecycle\TransitionSubmission;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
-use PHPUnit\Framework\Attributes\UsesClass;
 
 #[CoversClass(\OCA\OpenRegister\Service\Lifecycle\TransitionInputs::class)]
 #[CoversClass(\OCA\OpenRegister\Service\Lifecycle\BoundedSubmission::class)]

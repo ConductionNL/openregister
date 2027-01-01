@@ -44,7 +44,6 @@ use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 use RuntimeException;
-use PHPUnit\Framework\Attributes\UsesClass;
 
 /**
  * A failed object-history lookup: a database fault rethrows, a miss is a quiet 404, anything else a logged 404.

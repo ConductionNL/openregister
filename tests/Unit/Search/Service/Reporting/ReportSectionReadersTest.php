@@ -28,7 +28,6 @@ use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\UsesClass;
 use Psr\Log\LoggerInterface;
 use PHPUnit\Framework\TestCase;
-use PHPUnit\Framework\Attributes\UsesClass;
 
 #[CoversClass(\OCA\OpenRegister\Search\Service\Reporting\ReportSectionReaders::class)]
 #[UsesClass(\OCA\OpenRegister\Search\Service\Reporting\InstancePairAnswer::class)]

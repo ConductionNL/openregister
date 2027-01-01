@@ -42,7 +42,6 @@ use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
-use PHPUnit\Framework\Attributes\UsesClass;
 
 /**
  * Fires a failed delivery again from its logged payload, and answers a delivery that failed.

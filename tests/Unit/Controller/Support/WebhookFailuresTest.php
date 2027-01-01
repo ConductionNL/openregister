@@ -40,7 +40,6 @@ use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\AbstractLogger;
-use PHPUnit\Framework\Attributes\UsesClass;
 
 /**
  * The webhooks controller's failure answers and log lines, worded per action.

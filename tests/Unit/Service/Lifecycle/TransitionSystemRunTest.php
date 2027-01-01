@@ -27,7 +27,6 @@ use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 use RuntimeException;
-use PHPUnit\Framework\Attributes\UsesClass;
 
 #[CoversClass(\OCA\OpenRegister\Service\Lifecycle\TransitionSystemRun::class)]
 #[UsesClass(\OCA\OpenRegister\Db\ObjectEntity::class)]

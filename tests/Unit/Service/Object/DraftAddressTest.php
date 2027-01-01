@@ -28,7 +28,6 @@ use OCA\OpenRegister\Service\Object\DraftAddress;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
-use PHPUnit\Framework\Attributes\UsesClass;
 
 #[CoversClass(DraftAddress::class)]
 #[UsesClass(\OCA\OpenRegister\Db\Register::class)]

@@ -28,7 +28,6 @@ use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
-use PHPUnit\Framework\Attributes\UsesClass;
 
 #[CoversClass(ReportMetricGroups::class)]
 #[UsesClass(\OCA\OpenRegister\Search\Service\Reporting\ReportMetricExpression::class)]

@@ -27,7 +27,6 @@ use OCA\OpenRegister\Db\MagicMapper\MagicUpsertChunkRun;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
-use PHPUnit\Framework\Attributes\UsesClass;
 
 #[CoversClass(\OCA\OpenRegister\Db\MagicMapper\MagicSqliteUpsertStatement::class)]
 #[UsesClass(\OCA\OpenRegister\Db\MagicMapper\MagicUpsertChunkRun::class)]

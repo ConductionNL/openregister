@@ -26,7 +26,6 @@ use OCA\OpenRegister\Service\Object\RelatedObjectSet;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
-use PHPUnit\Framework\Attributes\UsesClass;
 
 /**
  * Tests for the related object set.

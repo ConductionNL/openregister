@@ -38,7 +38,6 @@ use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 use RuntimeException;
-use PHPUnit\Framework\Attributes\UsesClass;
 
 #[CoversClass(\OCA\OpenRegister\Search\Service\Reporting\InstancePairAnswer::class)]
 #[CoversClass(\OCA\OpenRegister\Search\Service\Reporting\ReportInstanceObjects::class)]

@@ -43,7 +43,6 @@ use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\Attributes\CoversMethod;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\NullLogger;
-use PHPUnit\Framework\Attributes\UsesClass;
 
 #[CoversClass(\OCA\OpenRegister\Service\Query\RelatedRowNarrowing::class)]
 #[CoversMethod(\OCA\OpenRegister\Service\Query\RelatedRowSqlParts::class, 'narrowing')]

@@ -41,7 +41,6 @@ use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Container\ContainerInterface;
 use Psr\Log\NullLogger;
-use PHPUnit\Framework\Attributes\UsesClass;
 
 /**
  * Per-zaaktype group rules: read-only, full CRUD, split read and write, several

@@ -17,7 +17,6 @@ use OCP\AppFramework\Http\JSONResponse;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
-use PHPUnit\Framework\Attributes\UsesClass;
 
 #[CoversClass(FormerSlugSignal::class)]
 #[UsesClass(\OCA\OpenRegister\Db\Schema::class)]

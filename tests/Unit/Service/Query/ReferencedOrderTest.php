@@ -32,7 +32,6 @@ use OCA\OpenRegister\Service\Query\ReferencedOrder;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
-use PHPUnit\Framework\Attributes\UsesClass;
 
 #[CoversClass(\OCA\OpenRegister\Service\Query\ReferencedOrder::class)]
 #[UsesClass(\OCA\OpenRegister\Db\Schema::class)]

@@ -25,7 +25,6 @@ use OCA\OpenRegister\Service\File\PdfTextLayerWords;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
-use PHPUnit\Framework\Attributes\UsesClass;
 
 /**
  * The bundle keeps the tools it is given, and locates values and reads text layers with tools of its own.

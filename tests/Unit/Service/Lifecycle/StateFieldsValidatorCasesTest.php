@@ -27,7 +27,6 @@ use OCA\OpenRegister\Service\Lifecycle\StateFieldsValidator;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
-use PHPUnit\Framework\Attributes\UsesClass;
 
 /**
  * Every refusal of a state's `fields` block, by code and message, and the shapes it accepts.
