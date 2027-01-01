@@ -64,13 +64,23 @@ final class UntypedProperty {
 	/**
 	 * The column value of an untyped property: its JSON text, or null.
 	 *
-	 * @param mixed $value The property value.
+	 * An empty string is NULL, except in a NOT NULL column (a required property), which keeps it as `""`
+	 * instead of failing the save with a database error.
+	 *
+	 * @param mixed $value   The property value.
+	 * @param bool  $notNull Whether the column refuses NULL.
 	 *
 	 * @return string|null
 	 *
+	 * @SuppressWarnings(PHPMD.BooleanArgumentFlag) The column's nullability is the one fact the empty string depends on.
+	 *
 	 * @spec openspec/specs/magic-table-columns/spec.md#requirement-an-untyped-property-keeps-the-json-type-of-its-values-req-mtc-006
 	 */
-	public static function stored(mixed $value): ?string {
+	public static function stored(mixed $value, bool $notNull=false): ?string {
+		if ($value === '' && $notNull === true) {
+			return '""';
+		}
+
 		// An empty string is NULL, as for every other column and on both the single and the bulk save path.
 		if ($value === null || $value === '') {
 			return null;
