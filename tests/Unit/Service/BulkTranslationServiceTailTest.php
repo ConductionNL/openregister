@@ -36,6 +36,7 @@ use Psr\Log\LoggerInterface;
 #[UsesClass(ObjectTranslationRequest::class)]
 #[UsesClass(TranslationStores::class)]
 #[UsesClass(\OCA\OpenRegister\Kernel\Contracts\ListQuery::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Service\PropertyTranslator::class)]
 final class BulkTranslationServiceTailTest extends TestCase {
 
 	/**

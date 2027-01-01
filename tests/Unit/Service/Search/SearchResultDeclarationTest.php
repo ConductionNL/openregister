@@ -59,6 +59,8 @@ use RuntimeException;
 #[UsesClass(\OCA\OpenRegister\Dto\DeepLinkRegistration::class)]
 #[UsesClass(\OCA\OpenRegister\Service\Search\SearchHitExcerpt::class)]
 #[UsesClass(\OCA\OpenRegister\Service\Search\SearchHitLinks::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Db\Schema\SchemaHydrateInput::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Service\Search\SearchHitLanguage::class)]
 class SearchResultDeclarationTest extends TestCase {
 
 	/**

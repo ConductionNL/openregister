@@ -76,7 +76,7 @@ class CalendarPushedExceptionsTest extends TestCase {
 	 * @return WorkingCalendarService
 	 */
 	private static function unusedCalendars(): WorkingCalendarService {
-		return (new self('unused'))->createStub(originalClassName: WorkingCalendarService::class);
+		return (new self('unused'))->createStub(type: WorkingCalendarService::class);
 	}//end unusedCalendars()
 
 	/**

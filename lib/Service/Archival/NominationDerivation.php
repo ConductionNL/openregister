@@ -71,17 +71,8 @@ class NominationDerivation {
 	 * @spec openspec/specs/retention-management/spec.md
 	 */
 	public function derive(NominationRun $run): array {
-		// The schema's category, unless this record names its own (DECISIONS
-		// row 48). The same resolver decides it at creation, so a record is
-		// created and nominated under one category.
-		$archive = $run->archive;
-		$declaration = new CategoryDeclaration(archive: $archive);
-		$classification = (new ClassificationOverride())->effectiveForRecord(
-			declaration: $declaration,
-			data: $run->object->getObject(),
-			retention: $run->object->getRetention()
-		);
-		$run->classification = $classification;
+		$archive        = $run->archive;
+		$classification = $this->noteClassification(run: $run);
 
 		$found = $this->fromSelectionList(classification: $classification);
 		if ($found['appraisal'] === null) {
@@ -96,6 +87,27 @@ class NominationDerivation {
 
 		return $this->dated(run: $run, found: $found);
 	}//end derive()
+
+	/**
+	 * Decide the record's effective category and note it on the run.
+	 *
+	 * The schema's category, unless this record names its own (DECISIONS
+	 * row 48). The same resolver decides it at creation, so a record is
+	 * created and nominated under one category.
+	 *
+	 * @param NominationRun $run The record and its archiving declaration.
+	 *
+	 * @return string|null The effective category.
+	 */
+	private function noteClassification(NominationRun $run): ?string {
+		$run->classification = (new ClassificationOverride())->effectiveForRecord(
+			declaration: new CategoryDeclaration(archive: $run->archive),
+			data: $run->object->getObject(),
+			retention: $run->object->getRetention()
+		);
+
+		return $run->classification;
+	}//end noteClassification()
 
 	/**
 	 * What the selectielijst row for this category decides, if there is one.
