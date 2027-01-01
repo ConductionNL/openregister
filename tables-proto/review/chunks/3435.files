@@ -1,0 +1,13 @@
+cypress/component/ContextPageBar.cy.js
+cypress/component/utils/rowFields.cy.js
+lib/AppInfo/Application.php
+lib/Db/Page.php
+lib/Migration/Version3000Date20261218100000.php
+lib/Reference/RowReferenceProvider.php
+playwright/e2e/context-detail-page.spec.ts
+src/modules/detail/DetailPageHeader.vue
+src/modules/grid/widgets/RowWidget.vue
+src/modules/modals/ContextPageForm.vue
+src/shared/components/ncTable/partials/TableRow.vue
+src/views/LinkReferenceWidget.vue
+tests/unit/Reference/RowReferenceProviderTest.php
