@@ -1,0 +1,66 @@
+{
+    "duplicate": {
+        "rules": [
+            [
+                [
+                    "schemas_organisation_slug_unique",
+                    "schemas_org_app_slug_unique"
+                ],
+                "A schema with this slug already exists for this application in your organization. Please choose a different slug or title."
+            ],
+            [
+                [
+                    "registers_organisation_slug_unique",
+                    "registers_org_app_slug_unique"
+                ],
+                "A register with this slug already exists for this application in your organization. Please choose a different slug or title."
+            ],
+            [
+                [
+                    "unique"
+                ],
+                "This {type} already exists. Please check your input and try again."
+            ]
+        ],
+        "fallback": "A {type} with these details already exists. Please modify your input and try again."
+    },
+    "general": {
+        "rules": [
+            [
+                [
+                    "foreign key constraint",
+                    "FOREIGN KEY"
+                ],
+                "This {type} cannot be saved because it references data that doesn't exist. Please check your configuration and try again."
+            ],
+            [
+                [
+                    "cannot be null",
+                    "NOT NULL"
+                ],
+                "Required information is missing. Please fill in all required fields and try again."
+            ],
+            [
+                [
+                    "check constraint",
+                    "CHECK"
+                ],
+                "The provided data doesn't meet the required format or constraints. Please check your input and try again."
+            ],
+            [
+                [
+                    "Data too long",
+                    "too long"
+                ],
+                "Some of the provided information is too long. Please shorten your input and try again."
+            ],
+            [
+                [
+                    "SQLSTATE"
+                ],
+                "There was a problem saving your {type}. Please check your input and try again."
+            ]
+        ],
+        "fallback": "There was a database error while saving your {type}. Please try again or contact support if the problem persists."
+    }
+}

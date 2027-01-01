@@ -24,6 +24,10 @@ namespace OCA\OpenRegister\Service;
 use DateTime;
 use DateTimeInterface;
 use JsonSerializable;
+use OCA\OpenRegister\BackgroundJob\FlowCalendarWorker;
+use OCA\OpenRegister\BackgroundJob\FlowRunWorker;
+use OCA\OpenRegister\BackgroundJob\FlowScheduleWorker;
+use OCA\OpenRegister\BackgroundJob\FlowTimerWorker;
 use OCA\OpenRegister\BackgroundJob\ProcessesJobHandlesInterface;
 use OCA\OpenRegister\Kernel\Contracts\ListQuery;
 use OCA\OpenRegister\Kernel\Contracts\Processes\OperationsRunsInterface;
@@ -124,12 +128,21 @@ class OperationsRuns implements OperationsRunsInterface {
 	/**
 	 * The background jobs whose runs these records keep without the job writing a run row itself.
 	 *
-	 * @return array<int, string> The bulk job runner, whose runs are the bulk job rows.
+	 * The bulk job runner's runs are the bulk job rows; the four flow workers' runs are the flow
+	 * run history (every claimed run, schedule fire, timer and calendar fire is a flow run row).
+	 *
+	 * @return array<int, string> The bulk job runner and the flow workers.
 	 *
 	 * @spec openspec/specs/operations-console/spec.md#requirement-every-background-run-is-listed-with-its-outcome-req-aoc-001
 	 */
 	#[\Override]
 	public function observedJobs(): array {
-		return [ProcessesJobHandlesInterface::BULK_JOB_RUNNER];
+		return [
+			ProcessesJobHandlesInterface::BULK_JOB_RUNNER,
+			FlowRunWorker::class,
+			FlowScheduleWorker::class,
+			FlowTimerWorker::class,
+			FlowCalendarWorker::class,
+		];
 	}//end observedJobs()
 }//end class

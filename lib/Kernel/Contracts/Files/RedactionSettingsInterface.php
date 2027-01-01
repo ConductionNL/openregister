@@ -19,20 +19,19 @@ declare(strict_types=1);
 
 namespace OCA\OpenRegister\Kernel\Contracts\Files;
 
-use OCA\OpenRegister\Kernel\Contracts\CapacityPolicy;
 
 /**
  * Reads the settings that entity detection and redaction apply per document: the
- * threshold, the mask forms, and the person-detection sources (capacity policy,
- * officials, persons and place registers).
+ * threshold, the mask forms, the review and retention rules, and (through
+ * PersonDetectionSourcesInterface) the person-detection sources.
  *
  * File handling asks; the file settings handler (Configuration) answers and is
  * bound to this contract in its own registrar. Both are read at request time,
  * so a changed setting applies to the next document without a restart.
  *
- * @spec openspec/changes/anonymisation-discloses-itself/specs/anonymisation-disclosure/spec.md#requirement-the-confidence-threshold-is-an-organisation-setting-req-adi-007
+ * @spec openspec/specs/anonymisation-disclosure/spec.md#requirement-the-confidence-threshold-is-an-organisation-setting-req-adi-007
  */
-interface RedactionSettingsInterface {
+interface RedactionSettingsInterface extends PersonDetectionSourcesInterface {
 
 	/**
 	 * The minimum confidence a detection needs when no organisation setting says otherwise.
@@ -69,7 +68,7 @@ interface RedactionSettingsInterface {
 	 *
 	 * @return float A number between 0 and 1; the default when none is stored.
 	 *
-	 * @spec openspec/changes/anonymisation-discloses-itself/specs/anonymisation-disclosure/spec.md#requirement-the-confidence-threshold-is-an-organisation-setting-req-adi-007
+	 * @spec openspec/specs/anonymisation-disclosure/spec.md#requirement-the-confidence-threshold-is-an-organisation-setting-req-adi-007
 	 */
 	public function confidenceThreshold(): float;
 
@@ -87,7 +86,7 @@ interface RedactionSettingsInterface {
 	 *
 	 * @return bool True when review is required.
 	 *
-	 * @spec openspec/changes/archive/2026-12-05-redaction-release-safeguards/tasks.md#task-2.3
+	 * @spec openspec/specs/redaction-output-guarantee/spec.md
 	 */
 	public function requireReview(): bool;
 
@@ -96,7 +95,7 @@ interface RedactionSettingsInterface {
 	 *
 	 * @return bool True when a colleague must anonymise what someone checked.
 	 *
-	 * @spec openspec/changes/archive/2026-12-05-redaction-release-safeguards/tasks.md#task-2.3
+	 * @spec openspec/specs/redaction-output-guarantee/spec.md
 	 */
 	public function fourEyes(): bool;
 
@@ -109,49 +108,4 @@ interface RedactionSettingsInterface {
 	 * @spec openspec/specs/redaction-output-guarantee/spec.md#requirement-the-unredacted-originals-custody-is-stated-and-its-deletion-scheduled-req-rrs-005
 	 */
 	public function originalRetention(): string;
-
-	/**
-	 * The organisation's capacity policy (REQ-DKP-001): the stored one, else the shipped default.
-	 *
-	 * @return CapacityPolicy
-	 *
-	 * @spec openspec/changes/archive/2026-12-05-detection-knows-the-person/tasks.md#task-1-1
-	 */
-	public function capacityPolicy(): CapacityPolicy;
-
-	/**
-	 * Where the register of officials is read from, or null when none is configured (REQ-DKP-001).
-	 *
-	 * @return array<string, mixed>|null
-	 *
-	 * @spec openspec/changes/archive/2026-12-05-detection-knows-the-person/tasks.md#task-1-1
-	 */
-	public function officialsSource(): ?array;
-
-	/**
-	 * The persons register a person detection is matched against, or null when none is configured (REQ-DKP-003).
-	 *
-	 * @return array<string, string>|null The source and its purpose.
-	 *
-	 * @spec openspec/changes/archive/2026-12-05-detection-knows-the-person/tasks.md#task-3.1
-	 */
-	public function personRegister(): ?array;
-
-	/**
-	 * The confidence a persons register match adds (REQ-DKP-003).
-	 *
-	 * @return float
-	 *
-	 * @spec openspec/changes/archive/2026-12-05-detection-knows-the-person/tasks.md#task-3.1
-	 */
-	public function personRegisterBoost(): float;
-
-	/**
-	 * The street or place register a person detection is checked against, or null when none is configured (REQ-DKP-003).
-	 *
-	 * @return array<string, string>|null
-	 *
-	 * @spec openspec/changes/archive/2026-12-05-detection-knows-the-person/tasks.md#task-3.1
-	 */
-	public function placeRegister(): ?array;
 }//end interface

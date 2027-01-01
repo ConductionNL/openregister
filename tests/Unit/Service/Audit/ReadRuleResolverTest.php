@@ -31,6 +31,7 @@ use OCA\OpenRegister\Db\SchemaMapperInterface;
 use OCA\OpenRegister\Service\Audit\ReadRuleCaller;
 use OCA\OpenRegister\Service\Audit\ReadRuleCallers;
 use OCA\OpenRegister\Service\Audit\ReadRuleResolver;
+use OCA\OpenRegister\Service\Audit\ReadRuleSchemaBlocks;
 use OCA\OpenRegister\Service\Audit\RuleDigest;
 use OCA\OpenRegister\Service\ConditionMatcher;
 use OCA\OpenRegister\Service\ConditionUserResolvers;
@@ -39,6 +40,8 @@ use OCP\AppFramework\Db\DoesNotExistException;
 use OCP\IGroupManager;
 use OCP\IUser;
 use OCP\IUserSession;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
@@ -46,26 +49,26 @@ use Psr\Container\ContainerInterface;
 use Psr\Log\LoggerInterface;
 use Psr\Log\NullLogger;
 
-/**
- * @covers \OCA\OpenRegister\Service\Audit\ReadRuleResolver
- * @covers \OCA\OpenRegister\Service\Audit\ReadRuleRequests
- * @covers \OCA\OpenRegister\Service\Audit\ReadRuleCaller
- * @covers \OCA\OpenRegister\Service\Audit\RuleDigest
- * @uses \OCA\OpenRegister\Service\ConditionMatcher
- * @uses \OCA\OpenRegister\Service\ConditionUserResolvers
- * @uses \OCA\OpenRegister\Service\Object\GroupRuleEntries
- * @uses \OCA\OpenRegister\Service\Object\GroupRuleRequest
- * @uses \OCA\OpenRegister\Service\OperatorEvaluator
- * @uses \OCA\OpenRegister\Service\Rbac\McpScope
- * @uses \OCA\OpenRegister\Service\Rbac\RecordMetadataConditions
- * @uses \OCA\OpenRegister\Service\Rbac\UndeclaredPropertyConditions
- * @uses \OCA\OpenRegister\Db\ObjectEntity
- * @uses \OCA\OpenRegister\Db\Schema
- * @uses \OCA\OpenRegister\Kernel\Contracts\AdministratorCheck
- * @uses \OCA\OpenRegister\Kernel\Contracts\ReadRuleMatch
- * @uses \OCA\OpenRegister\Service\Rbac\NestedMatchPath
- * @uses \OCA\OpenRegister\Service\Audit\ReadRuleCallers
- */
+#[CoversClass(\OCA\OpenRegister\Service\Audit\ReadRuleResolver::class)]
+#[CoversClass(\OCA\OpenRegister\Service\Audit\ReadRuleRequests::class)]
+#[CoversClass(\OCA\OpenRegister\Service\Audit\ReadRuleCaller::class)]
+#[CoversClass(\OCA\OpenRegister\Service\Audit\RuleDigest::class)]
+#[UsesClass(\OCA\OpenRegister\Service\ConditionMatcher::class)]
+#[UsesClass(\OCA\OpenRegister\Service\ConditionUserResolvers::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Object\GroupRuleEntries::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Object\GroupRuleRequest::class)]
+#[UsesClass(\OCA\OpenRegister\Service\OperatorEvaluator::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Rbac\McpScope::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Rbac\RecordMetadataConditions::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Rbac\UndeclaredPropertyConditions::class)]
+#[UsesClass(\OCA\OpenRegister\Db\ObjectEntity::class)]
+#[UsesClass(\OCA\OpenRegister\Db\Schema::class)]
+#[UsesClass(\OCA\OpenRegister\Kernel\Contracts\AdministratorCheck::class)]
+#[UsesClass(\OCA\OpenRegister\Kernel\Contracts\ReadRuleMatch::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Rbac\NestedMatchPath::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Audit\ReadRuleCallers::class)]
+#[CoversClass(\OCA\OpenRegister\Service\Audit\ReadRuleBlock::class)]
+#[CoversClass(\OCA\OpenRegister\Service\Audit\ReadRuleSchemaBlocks::class)]
 class ReadRuleResolverTest extends TestCase {
 
 	/**
@@ -115,10 +118,9 @@ class ReadRuleResolverTest extends TestCase {
 		);
 
 		return new ReadRuleResolver(
-			schemas: $this->schemas,
+			blocks: new ReadRuleSchemaBlocks(schemas: $this->schemas, logger: $this->logger),
 			callers: new ReadRuleCallers(userSession: $session, groupManager: $groupManager),
-			conditionMatcher: $conditions,
-			logger: $this->logger
+			conditionMatcher: $conditions
 		);
 	}
 

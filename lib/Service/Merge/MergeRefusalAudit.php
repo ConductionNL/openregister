@@ -19,7 +19,7 @@
  *
  * @link https://OpenRegister.app
  *
- * @spec openspec/changes/mdm-merge-engine/tasks.md#4.1
+ * @spec openspec/specs/mdm-merge/spec.md
  */
 
 declare(strict_types=1);
@@ -33,7 +33,7 @@ use Throwable;
 /**
  * Records a refused merge attempt on both objects' audit trails.
  *
- * @spec openspec/changes/mdm-merge-engine/tasks.md#4.1
+ * @spec openspec/specs/mdm-merge/spec.md
  */
 class MergeRefusalAudit {
 
@@ -49,7 +49,7 @@ class MergeRefusalAudit {
 	 *
 	 * @param MergeReportingServices $reporting Audit writer and logger.
 	 *
-	 * @spec openspec/changes/mdm-merge-engine/tasks.md#4.1
+	 * @spec openspec/specs/mdm-merge/spec.md
 	 */
 	public function __construct(
 		private readonly MergeReportingServices $reporting,

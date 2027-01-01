@@ -24,21 +24,22 @@ use InvalidArgumentException;
 use OCA\OpenRegister\Db\Schema;
 use OCA\OpenRegister\Db\SchemaMapper\ReferenceLoopCheck;
 use OCA\OpenRegister\Service\ObjectAction\ObjectActionDefinition;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 
 /**
  * A save refuses a reference that comes back to itself and nothing else.
- *
- * @covers \OCA\OpenRegister\Db\SchemaMapper\ReferenceLoopCheck
- * @covers \OCA\OpenRegister\Db\SchemaMapper\ReferenceLoops
- * @uses   \OCA\OpenRegister\Db\Schema
- * @uses   \OCA\OpenRegister\Service\ObjectAction\ObjectActionDefinition
- * @uses \OCA\OpenRegister\Db\Schema\ConfigurationEntryRules
- * @uses \OCA\OpenRegister\Db\Schema\ConfigurationValidator
- * @uses \OCA\OpenRegister\Service\ObjectAction\ObjectActionDeclarationReader
- * @uses \OCA\OpenRegister\Service\ObjectAction\ObjectActionDeclarations
  */
+#[CoversClass(\OCA\OpenRegister\Db\SchemaMapper\ReferenceLoopCheck::class)]
+#[CoversClass(\OCA\OpenRegister\Db\SchemaMapper\ReferenceLoops::class)]
+#[UsesClass(\OCA\OpenRegister\Db\Schema::class)]
+#[UsesClass(\OCA\OpenRegister\Service\ObjectAction\ObjectActionDefinition::class)]
+#[UsesClass(\OCA\OpenRegister\Db\Schema\ConfigurationEntryRules::class)]
+#[UsesClass(\OCA\OpenRegister\Db\Schema\ConfigurationValidator::class)]
+#[UsesClass(\OCA\OpenRegister\Service\ObjectAction\ObjectActionDeclarationReader::class)]
+#[UsesClass(\OCA\OpenRegister\Service\ObjectAction\ObjectActionDeclarations::class)]
 final class ReferenceLoopCheckTest extends TestCase {
 	/**
 	 * Properties that loop, with the pointers named in the refusal.

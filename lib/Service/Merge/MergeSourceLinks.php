@@ -19,7 +19,7 @@
  *
  * @link https://OpenRegister.app
  *
- * @spec openspec/changes/mdm-merge-engine/tasks.md#4.1
+ * @spec openspec/specs/mdm-merge/spec.md
  */
 
 declare(strict_types=1);
@@ -31,7 +31,7 @@ use OCA\OpenRegister\Db\ObjectEntity;
 /**
  * Snapshots and relinks the source-record links of the merged-away object.
  *
- * @spec openspec/changes/mdm-merge-engine/tasks.md#4.1
+ * @spec openspec/specs/mdm-merge/spec.md
  */
 class MergeSourceLinks {
 
@@ -40,7 +40,7 @@ class MergeSourceLinks {
 	 *
 	 * @param MergeSchemaConfig $schemaConfig Collaborator.
 	 *
-	 * @spec openspec/changes/mdm-merge-engine/tasks.md#4.1
+	 * @spec openspec/specs/mdm-merge/spec.md
 	 */
 	public function __construct(
 		private readonly MergeSchemaConfig $schemaConfig,
@@ -57,7 +57,7 @@ class MergeSourceLinks {
 	 *
 	 * @return array<string, mixed> The snapshot.
 	 *
-	 * @spec openspec/changes/mdm-merge-engine/tasks.md#4.1
+	 * @spec openspec/specs/mdm-merge/spec.md
 	 */
 	public function buildSnapshot(ObjectEntity $from, ObjectEntity $into): array {
 		$fromUuid = (string)$from->getUuid();
@@ -126,7 +126,7 @@ class MergeSourceLinks {
 	 *
 	 * @return array{intoData: array<string, mixed>, count: int}
 	 *
-	 * @spec openspec/changes/mdm-merge-engine/tasks.md#4.3
+	 * @spec openspec/specs/mdm-merge/spec.md
 	 */
 	public function relinkSourceRecords(MergePair $pair): array {
 		$intoData        = $pair->intoObject->getObject();

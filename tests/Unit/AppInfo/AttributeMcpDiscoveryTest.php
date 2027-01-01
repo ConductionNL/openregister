@@ -34,13 +34,13 @@ declare(strict_types=1);
  * @license  EUPL-1.2
  * @link     https://github.com/OpenRegister/OpenRegister
  *
- * @spec openspec/changes/or-mcp-tool-attribute/specs/ai-mcp/spec.md
+ * @spec openspec/specs/ai-mcp/spec.md
  */
 
 namespace OCA\OpenRegister\Tests\Unit\AppInfo;
 
 use OCA\OpenRegister\Mcp\McpDiscoveryRun;
-use OCA\OpenRegister\Db\AuditTrailMapperInterface;
+use OCA\OpenRegister\Kernel\Contracts\Core\ToolCallAuditInterface;
 use OCA\OpenRegister\Tests\Unit\Mcp\Fixtures\AnnotationFixtureService;
 use OCP\IL10N;
 use OCA\OpenRegister\AppHost\AppContainerLocator;
@@ -250,7 +250,7 @@ class AttributeMcpDiscoveryTest extends TestCase {
 		$bindings = array_merge(
 			[
 				'OCP\App\IAppManager' => $appManager,
-				AuditTrailMapperInterface::class => $this->createMock(AuditTrailMapper::class),
+				ToolCallAuditInterface::class => $this->createMock(AuditTrailMapper::class),
 			],
 			$extra
 		);

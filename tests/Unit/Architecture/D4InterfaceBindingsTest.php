@@ -46,7 +46,7 @@ use OCA\OpenRegister\Service\NotificationServiceInterface;
 use OCA\OpenRegister\Service\OasService;
 use OCA\OpenRegister\Service\OasServiceInterface;
 use OCA\OpenRegister\Service\ObjectRelationCleanupService;
-use OCA\OpenRegister\Service\ObjectRelationCleanupServiceInterface;
+use OCA\OpenRegister\Kernel\Contracts\Core\ObjectRelationCleanupServiceInterface;
 use OCA\OpenRegister\Service\OpenProjectLinkService;
 use OCA\OpenRegister\Service\OpenProjectLinkServiceInterface;
 use OCA\OpenRegister\Service\OperationsConsoleService;
@@ -81,7 +81,7 @@ final class D4InterfaceBindingsTest extends TestCase {
 		MigrationService::class => [MigrationServiceInterface::class, ContractBindings::class],
 		NotificationService::class => [NotificationServiceInterface::class, ContractBindings::class],
 		OasService::class => [OasServiceInterface::class, CoreServiceBindings::class],
-		ObjectRelationCleanupService::class => [ObjectRelationCleanupServiceInterface::class, ContractBindings::class],
+		ObjectRelationCleanupService::class => [ObjectRelationCleanupServiceInterface::class, IntegrationWiring::class],
 		OpenProjectLinkService::class => [OpenProjectLinkServiceInterface::class, IntegrationWiring::class],
 		OperationsConsoleService::class => [OperationsConsoleServiceInterface::class, ContractBindings::class],
 	];
@@ -104,7 +104,7 @@ final class D4InterfaceBindingsTest extends TestCase {
 	 */
 	public function testEveryInterfaceIsBound(): void {
 		foreach (self::CLASSES as $class => [$interface, $registrar]) {
-			$bindings = constant($registrar . '::BINDINGS');
+			$bindings = \OCA\OpenRegister\Tests\Unit\BindingMapOf::of($registrar);
 			$this->assertSame($class, $bindings[$interface] ?? null, $interface . ' is bound in ' . $registrar);
 		}
 	}//end testEveryInterfaceIsBound()

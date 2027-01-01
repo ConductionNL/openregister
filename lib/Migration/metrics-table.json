@@ -1,0 +1,118 @@
+{
+    "columns": {
+        "id": [
+            "bigint",
+            {
+                "autoincrement": true,
+                "notnull": true,
+                "length": 20
+            }
+        ],
+        "metric_type": [
+            "string",
+            {
+                "notnull": true,
+                "length": 64
+            }
+        ],
+        "entity_type": [
+            "string",
+            {
+                "notnull": false,
+                "length": 32,
+                "default": null
+            }
+        ],
+        "entity_id": [
+            "string",
+            {
+                "notnull": false,
+                "length": 64,
+                "default": null
+            }
+        ],
+        "user_id": [
+            "string",
+            {
+                "notnull": false,
+                "length": 64,
+                "default": null
+            }
+        ],
+        "status": [
+            "string",
+            {
+                "notnull": true,
+                "length": 20,
+                "default": "success"
+            }
+        ],
+        "duration_ms": [
+            "integer",
+            {
+                "notnull": false,
+                "default": null
+            }
+        ],
+        "metadata": [
+            "text",
+            {
+                "notnull": false,
+                "default": null
+            }
+        ],
+        "error_message": [
+            "text",
+            {
+                "notnull": false,
+                "default": null
+            }
+        ],
+        "created_at": [
+            "bigint",
+            {
+                "notnull": true
+            }
+        ]
+    },
+    "indexes": {
+        "idx_metrics_type": [
+            [
+                "metric_type"
+            ],
+            false
+        ],
+        "idx_metrics_entity_type": [
+            [
+                "entity_type"
+            ],
+            false
+        ],
+        "idx_metrics_status": [
+            [
+                "status"
+            ],
+            false
+        ],
+        "idx_metrics_created": [
+            [
+                "created_at"
+            ],
+            false
+        ],
+        "idx_metrics_type_created": [
+            [
+                "metric_type",
+                "created_at"
+            ],
+            false
+        ],
+        "idx_metrics_entity_created": [
+            [
+                "entity_type",
+                "created_at"
+            ],
+            false
+        ]
+    }
+}

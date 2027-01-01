@@ -27,6 +27,8 @@ use OCA\OpenRegister\Lifecycle\ContextLifecycleActionInterface;
 use OCA\OpenRegister\Lifecycle\LifecycleActionInterface;
 use OCA\OpenRegister\Service\Lifecycle\LifecycleActionExecutor;
 use OCA\OpenRegister\Service\Lifecycle\LifecycleActionRegistry;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 use RuntimeException;
@@ -39,12 +41,11 @@ use OCA\OpenRegister\Service\Lifecycle\TransitionPayload;
  * arguments it was called with; the registry and logger write to the same
  * trace. Each scenario's resulting payload, or its refusal, and the trace
  * were recorded from the code as it stood before the refactor.
- *
- * @covers \OCA\OpenRegister\Service\Lifecycle\LifecycleActionExecutor
- * @uses \OCA\OpenRegister\Lifecycle\LifecycleActionContext
- * @uses \OCA\OpenRegister\Service\Lifecycle\TransitionPayload
- * @uses \OCA\OpenRegister\Lifecycle\LifecycleActionInvoker
  */
+#[CoversClass(\OCA\OpenRegister\Service\Lifecycle\LifecycleActionExecutor::class)]
+#[UsesClass(\OCA\OpenRegister\Lifecycle\LifecycleActionContext::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Lifecycle\TransitionPayload::class)]
+#[UsesClass(\OCA\OpenRegister\Lifecycle\LifecycleActionInvoker::class)]
 class LifecycleActionExecutorGoldenTest extends TestCase {
 
 	/**

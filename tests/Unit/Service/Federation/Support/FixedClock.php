@@ -52,7 +52,7 @@ final class FixedClock {
 	 * @return ShareLifetime
 	 */
 	public function lifetime(string $now = self::NOW): ShareLifetime {
-		$time = $this->test->getMockBuilder(ITimeFactory::class)->getMock();
+		$time = (new \PHPUnit\Framework\MockObject\MockBuilder($this->test, ITimeFactory::class))->getMock();
 		$time->method('getDateTime')->willReturnCallback(static fn (): DateTime => new DateTime($now));
 
 		return new ShareLifetime(time: $time);

@@ -19,7 +19,7 @@
  *
  * @link https://OpenRegister.app
  *
- * @spec openspec/changes/mdm-merge-engine/tasks.md#4.1
+ * @spec openspec/specs/mdm-merge/spec.md
  */
 
 declare(strict_types=1);
@@ -35,7 +35,7 @@ use OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindTarget;
 /**
  * Reads and saves a merge participant in place under the caller's RBAC.
  *
- * @spec openspec/changes/mdm-merge-engine/tasks.md#4.1
+ * @spec openspec/specs/mdm-merge/spec.md
  */
 class MergeObjectWrites {
 
@@ -45,7 +45,7 @@ class MergeObjectWrites {
 	 * @param ObjectOperationsInterface $objectService Object read/write path (RBAC + tenant scoped).
 	 * @param MergeReportingServices $reporting Event dispatcher, audit writer and logger.
 	 *
-	 * @spec openspec/changes/mdm-merge-engine/tasks.md#4.1
+	 * @spec openspec/specs/mdm-merge/spec.md
 	 */
 	public function __construct(
 		public readonly ObjectOperationsInterface $objectService,
@@ -60,7 +60,7 @@ class MergeObjectWrites {
 	 *
 	 * @return ObjectEntity|null The object.
 	 *
-	 * @spec openspec/changes/mdm-merge-engine/tasks.md#4.1
+	 * @spec openspec/specs/mdm-merge/spec.md
 	 */
 	public function findForWrite(string $uuid): ?ObjectEntity {
 		return (new WriteCause())->asLookup(fn () => $this->objectService->find(id: $uuid, _rbac: true, _multitenancy: true));
@@ -74,7 +74,7 @@ class MergeObjectWrites {
 	 *
 	 * @return ObjectEntity The saved object.
 	 *
-	 * @spec openspec/changes/mdm-merge-engine/tasks.md#4.1
+	 * @spec openspec/specs/mdm-merge/spec.md
 	 */
 	public function saveInPlace(ObjectEntity $object): ObjectEntity {
 		$target  = new ObjectFindTarget(register: $object->getRegister(), schema: $object->getSchema());

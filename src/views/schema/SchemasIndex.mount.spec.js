@@ -1,4 +1,4 @@
-/**
+/*!
  * The schemas list page mounted through its own setup: the rows it hands the
  * index page, the cells it renders for them, and what the page's add,
  * view-mode, paging and refresh events do.
@@ -7,6 +7,7 @@
  * @license EUPL-1.2
  * @copyright 2026 Conduction B.V.
  */
+
 import { flushPromises, mount } from '@vue/test-utils'
 import SchemasIndex from './SchemasIndex.vue'
 

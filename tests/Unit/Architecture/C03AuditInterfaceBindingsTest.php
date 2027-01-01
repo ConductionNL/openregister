@@ -29,8 +29,8 @@ use OCA\OpenRegister\Db\ProcessingPurposeMapper;
 use OCA\OpenRegister\Db\ProcessingPurposeMapperInterface;
 use OCA\OpenRegister\Db\SearchTrailMapper;
 use OCA\OpenRegister\Db\SearchTrailMapperInterface;
-use OCA\OpenRegister\Db\VerwerkingsactiviteitMapper;
-use OCA\OpenRegister\Db\VerwerkingsactiviteitMapperInterface;
+use OCA\OpenRegister\Db\ProcessingActivityMapper;
+use OCA\OpenRegister\Db\ProcessingActivityMapperInterface;
 use OCA\OpenRegister\Service\Audit\PurposeGuard;
 use OCA\OpenRegister\Service\Audit\PurposeGuardInterface;
 use OCA\OpenRegister\Service\Audit\PurposeRegistry;
@@ -48,14 +48,13 @@ use OCA\OpenRegister\Service\Quality\UniqueHintWarnings;
 use OCA\OpenRegister\Service\Quality\UniqueHintWarningsInterface;
 use OCA\OpenRegister\Service\Rbac\ViewerReachResolver;
 use OCA\OpenRegister\Service\Rbac\ViewerReachResolverInterface;
+use PHPUnit\Framework\Attributes\CoversNothing;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 use RecursiveDirectoryIterator;
 use RecursiveIteratorIterator;
 
-/**
- * @coversNothing
- */
+#[CoversNothing]
 final class C03AuditInterfaceBindingsTest extends TestCase {
 
 	/**
@@ -80,7 +79,7 @@ final class C03AuditInterfaceBindingsTest extends TestCase {
 		StateHistoryProjector::class => [StateHistoryProjectorInterface::class, CoreServiceBindings::class],
 		SubjectExportService::class => [SubjectExportServiceInterface::class, ComplianceServiceBindings::class],
 		UniqueHintWarnings::class => [UniqueHintWarningsInterface::class, CoreServiceBindings::class],
-		VerwerkingsactiviteitMapper::class => [VerwerkingsactiviteitMapperInterface::class, ComplianceMapperRegistrar::class],
+		ProcessingActivityMapper::class => [ProcessingActivityMapperInterface::class, ComplianceMapperRegistrar::class],
 		ViewerReachResolver::class => [ViewerReachResolverInterface::class, CoreServiceBindings::class],
 	];
 
@@ -98,7 +97,7 @@ final class C03AuditInterfaceBindingsTest extends TestCase {
 		ProcessingPurposeMapper::class => [],
 		PurposeGuard::class => [],
 		SearchTrailMapper::class => [],
-		VerwerkingsactiviteitMapper::class => [],
+		ProcessingActivityMapper::class => [],
 	];
 
 	/**
@@ -140,7 +139,7 @@ final class C03AuditInterfaceBindingsTest extends TestCase {
 	#[DataProvider('classes')]
 	public function testTheInterfaceIsBound(string $class): void {
 		[$contract, $registrar] = self::CLASSES[$class];
-		$bindings = constant($registrar . '::BINDINGS');
+		$bindings = \OCA\OpenRegister\Tests\Unit\BindingMapOf::of($registrar);
 		$this->assertArrayHasKey($contract, $bindings);
 		$this->assertSame($class, $bindings[$contract]);
 	}//end testTheInterfaceIsBound()

@@ -36,20 +36,45 @@ use OCP\Contacts\ContactsMenu\IEntry;
 final class ContactMenuRun {
 
 	/**
+	 * The contact entry the actions are added to.
+	 *
+	 * @var IEntry
+	 */
+	public readonly IEntry $entry;
+
+	/**
+	 * The OpenRegister entities the contact matched.
+	 *
+	 * @var array
+	 */
+	public readonly array $matches;
+
+	/**
+	 * The contact's first email address ('' when none).
+	 *
+	 * @var string
+	 */
+	public readonly string $primaryEmail;
+
+	/**
+	 * The contact's full name.
+	 *
+	 * @var string
+	 */
+	public readonly string $fullName;
+
+	/**
 	 * Constructor for ContactMenuRun.
 	 *
-	 * @param IEntry $entry        The contact entry the actions are added to.
-	 * @param array  $matches      The OpenRegister entities the contact matched.
-	 * @param string $primaryEmail The contact's first email address ('' when none).
-	 * @param string $fullName     The contact's full name.
+	 * @param IEntry         $entry The contact entry the actions are added to.
+	 * @param ContactMatches $found Who the contact is and what it matched.
 	 *
 	 * @return void
 	 */
-	public function __construct(
-		public readonly IEntry $entry,
-		public readonly array $matches,
-		public readonly string $primaryEmail,
-		public readonly string $fullName,
-	) {
+	public function __construct(IEntry $entry, ContactMatches $found) {
+		$this->entry        = $entry;
+		$this->matches      = $found->matches;
+		$this->primaryEmail = $found->contact->email;
+		$this->fullName     = (string) $found->contact->name;
 	}//end __construct()
 }//end class

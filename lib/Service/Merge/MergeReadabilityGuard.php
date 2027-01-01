@@ -19,7 +19,7 @@
  *
  * @link https://OpenRegister.app
  *
- * @spec openspec/changes/mdm-merge-engine/tasks.md#4.1
+ * @spec openspec/specs/mdm-merge/spec.md
  */
 
 declare(strict_types=1);
@@ -41,7 +41,7 @@ use OCA\OpenRegister\Service\WriteCause;
 /**
  * Refuses a merge whose objects carry properties the caller may not read.
  *
- * @spec openspec/changes/mdm-merge-engine/tasks.md#4.1
+ * @spec openspec/specs/mdm-merge/spec.md
  */
 class MergeReadabilityGuard {
 
@@ -51,7 +51,7 @@ class MergeReadabilityGuard {
 	 * @param MergeUnreadableProperties $unreadable Collaborator.
 	 * @param MergeRefusalAudit $audit Collaborator.
 	 *
-	 * @spec openspec/changes/mdm-merge-engine/tasks.md#4.1
+	 * @spec openspec/specs/mdm-merge/spec.md
 	 */
 	public function __construct(
 		private readonly MergeUnreadableProperties $unreadable,

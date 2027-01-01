@@ -19,7 +19,7 @@
  *
  * @link https://OpenRegister.app
  *
- * @spec openspec/changes/mdm-merge-engine/tasks.md#4.1
+ * @spec openspec/specs/mdm-merge/spec.md
  */
 
 declare(strict_types=1);
@@ -40,7 +40,7 @@ use Psr\Log\LoggerInterface;
 /**
  * Finds the properties of a stored object the caller may not read.
  *
- * @spec openspec/changes/mdm-merge-engine/tasks.md#4.1
+ * @spec openspec/specs/mdm-merge/spec.md
  */
 class MergeUnreadableProperties {
 
@@ -50,7 +50,7 @@ class MergeUnreadableProperties {
 	 * @param MergeObjectWrites $store Object access and logger.
 	 * @param PropertyRbacHandler $propertyRbac Field-level security.
 	 *
-	 * @spec openspec/changes/mdm-merge-engine/tasks.md#4.1
+	 * @spec openspec/specs/mdm-merge/spec.md
 	 */
 	public function __construct(
 		private readonly MergeObjectWrites $store,

@@ -30,7 +30,7 @@ namespace OCA\OpenRegister\AppHost\Observability;
 /**
  * Raised on a malformed observability descriptor (manifest-validation time).
  *
- * @spec openspec/changes/apphost-observability-engine/tasks.md#task-1.1
+ * @spec openspec/specs/apphost-observability/spec.md
  */
 class ObservabilityValidationException extends \InvalidArgumentException {
 }//end class

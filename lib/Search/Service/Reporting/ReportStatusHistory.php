@@ -46,8 +46,14 @@ class ReportStatusHistory {
 
 	/**
 	 * The metrics a status history section may take; all but count read `duration`.
+	 * `median` and `p90` interpolate as the spreadsheet PERCENTILE.INC rule does (ReportDistribution).
 	 */
-	public const METRICS = ['count', 'avg', 'sum', 'min', 'max'];
+	public const METRICS = ['count', 'avg', 'sum', 'min', 'max', 'median', 'p90'];
+
+	/**
+	 * The percentile rank of each percentile metric.
+	 */
+	private const PERCENTILE_RANKS = ['median' => 50.0, 'p90' => 90.0];
 
 	/**
 	 * The separator in a `transition` key.
@@ -67,11 +73,11 @@ class ReportStatusHistory {
 	}//end __construct()
 
 	/**
-	 * The section's groups: one total row, or one row per status, `from`, `to` or transition.
+	 * The section's groups: one total row, or one row per status, `from`, `to` or transition,
+	 * ordered and cut as the section asks.
 	 *
-	 * @param ReportSectionSource  $source  Where the section counts; its `statusField` is the field.
-	 * @param array<string, mixed> $section The section: `type`, `groupBy`, `metric`, `durationUnit`, `rows`.
-	 * @param array<string, mixed> $filter  The source filter, narrowed to the period.
+	 * @param ReportSectionSpan    $span    Where the section counts (its source's `statusField` is the field) and over which period.
+	 * @param array<string, mixed> $section The section: `type`, `groupBy`, `metric`, `durationUnit`, `rows`, and the ordering options.
 	 *
 	 * @return array<int, array<string, mixed>>
 	 *
@@ -80,56 +86,68 @@ class ReportStatusHistory {
 	 *
 	 * @spec openspec/specs/rapportage-bi-export/spec.md#requirement-the-system-must-support-configurable-report-templates
 	 */
-	public function groups(ReportSectionSource $source, array $section, array $filter): array {
-		$plan = self::plan(section: $section);
-
-		return self::groupsOf(buckets: $this->buckets(source: $source, plan: $plan, filter: $filter), plan: $plan, section: $section);
-	}//end groups()
-
-	/**
-	 * The durations of every transition the section reads, by group key ('' for a total).
-	 *
-	 * @param ReportSectionSource                                    $source Where the section counts.
-	 * @param array{groupBy: string|null, metric: string, unit: int} $plan   The plan.
-	 * @param array<string, mixed>                                   $filter The source filter, narrowed to the period.
-	 *
-	 * @return array<string, list<int>>
-	 */
-	private function buckets(ReportSectionSource $source, array $plan, array $filter): array {
-		$field = (string)$source->statusField;
-		[$register, $schema] = $this->reader->pair(registerRef: $source->register, schemaRef: $source->schema);
-
-		$buckets = [];
-		foreach ($this->reader->rows(register: $register, schema: $schema, filter: $filter, fields: [$field]) as $row) {
-			foreach ($this->transitionsOf(row: $row, field: $field) as $transition) {
-				$buckets[self::keyOf(transition: $transition, groupBy: $plan['groupBy'])][] = $transition['duration'];
-			}
-		}
-
-		return $buckets;
-	}//end buckets()
-
-	/**
-	 * The buckets as groups: one total row, or one row per key with the listed rows kept.
-	 *
-	 * @param array<string, list<int>>                               $buckets The durations by key.
-	 * @param array{groupBy: string|null, metric: string, unit: int} $plan    The plan.
-	 * @param array<string, mixed>                                   $section The section, for its title and rows.
-	 *
-	 * @return array<int, array<string, mixed>>
-	 */
-	private static function groupsOf(array $buckets, array $plan, array $section): array {
+	public function groups(ReportSectionSpan $span, array $section): array {
+		$plan    = self::plan(section: $section);
+		$buckets = self::bucketsOf(transitions: $this->transitionsIn(span: $span), groupBy: $plan['groupBy']);
 		if ($plan['groupBy'] === null) {
 			return [['key' => (string)($section['title'] ?? 'Total'), 'value' => self::measure(durations: ($buckets[''] ?? []), plan: $plan)]];
 		}
 
+		return (new ReportSectionRows())->shaped(groups: self::measured(buckets: $buckets, plan: $plan), section: $section);
+	}//end groups()
+
+	/**
+	 * Every transition of the status field in the objects the span reads, object by object.
+	 *
+	 * @param ReportSectionSpan $span Where the section counts, over which period.
+	 *
+	 * @return list<array{from: string, to: string, duration: int}>
+	 */
+	private function transitionsIn(ReportSectionSpan $span): array {
+		$field = (string)$span->source->statusField;
+		[$register, $schema] = $this->reader->pair(registerRef: $span->source->register, schemaRef: $span->source->schema);
+
+		$transitions = [];
+		foreach ($this->reader->rows(register: $register, schema: $schema, filter: $span->narrowedFilter(), fields: [$field]) as $row) {
+			array_push($transitions, ...$this->transitionsOf(row: $row, field: $field));
+		}
+
+		return $transitions;
+	}//end transitionsIn()
+
+	/**
+	 * The durations of the transitions by group key ('' for a total).
+	 *
+	 * @param list<array{from: string, to: string, duration: int}> $transitions The transitions.
+	 * @param string|null                                          $groupBy     One of GROUP_FIELDS, null for a total.
+	 *
+	 * @return array<string, list<int>>
+	 */
+	private static function bucketsOf(array $transitions, ?string $groupBy): array {
+		$buckets = [];
+		foreach ($transitions as $transition) {
+			$buckets[self::keyOf(transition: $transition, groupBy: $groupBy)][] = $transition['duration'];
+		}
+
+		return $buckets;
+	}//end bucketsOf()
+
+	/**
+	 * One group per bucket, its durations measured as the plan says.
+	 *
+	 * @param array<string, list<int>>                               $buckets The durations by key.
+	 * @param array{groupBy: string|null, metric: string, unit: int} $plan    The plan.
+	 *
+	 * @return array<int, array{key: string, value: int|float|null}>
+	 */
+	private static function measured(array $buckets, array $plan): array {
 		$groups = [];
 		foreach ($buckets as $key => $durations) {
 			$groups[] = ['key' => (string)$key, 'value' => self::measure(durations: $durations, plan: $plan)];
 		}
 
-		return (new ReportSectionRows())->withListedRows(groups: $groups, rows: ($section['rows'] ?? []));
-	}//end groupsOf()
+		return $groups;
+	}//end measured()
 
 	/**
 	 * The transitions of one object's field, oldest first.
@@ -297,12 +315,14 @@ class ReportStatusHistory {
 	}//end unitOf()
 
 	/**
-	 * A bucket's value: its count, or its durations measured in the unit.
+	 * A bucket's value: its count, or its durations measured in the unit (sum, min, max, average, median or P90).
 	 *
 	 * @param list<int>                                            $durations The durations in seconds.
 	 * @param array{groupBy: string|null, metric: string, unit: int} $plan      The plan.
 	 *
 	 * @return int|float|null Null when a duration metric has no durations.
+	 *
+	 * @spec openspec/changes/report-status-history-percentiles/specs/rapportage-bi-export/spec.md#requirement-a-status-history-section-may-take-the-median-and-p90-of-the-time-per-status
 	 */
 	private static function measure(array $durations, array $plan): int|float|null {
 		if ($plan['metric'] === 'count') {
@@ -313,15 +333,28 @@ class ReportStatusHistory {
 			return null;
 		}
 
-		$seconds = match ($plan['metric']) {
+		return round(self::secondsOf(durations: $durations, metric: $plan['metric']) / (float)$plan['unit'], 4);
+	}//end measure()
+
+	/**
+	 * The durations folded into one figure in seconds: sum, min, max, median, P90 or, by default, the average.
+	 *
+	 * @param non-empty-list<int> $durations The durations in seconds.
+	 * @param string              $metric    One of METRICS other than count.
+	 *
+	 * @return float
+	 *
+	 * @spec openspec/changes/report-status-history-percentiles/specs/rapportage-bi-export/spec.md#requirement-a-status-history-section-may-take-the-median-and-p90-of-the-time-per-status
+	 */
+	private static function secondsOf(array $durations, string $metric): float {
+		return (float)match ($metric) {
 			'sum' => array_sum($durations),
 			'min' => min($durations),
 			'max' => max($durations),
+			'median', 'p90' => (new ReportDistribution())->percentile(values: array_map(floatval(...), $durations), rank: self::PERCENTILE_RANKS[$metric]),
 			default => array_sum($durations) / count($durations),
 		};
-
-		return round((float)$seconds / (float)$plan['unit'], 4);
-	}//end measure()
+	}//end secondsOf()
 
 	/**
 	 * A transition's group key; '' for a total.

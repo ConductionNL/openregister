@@ -26,6 +26,10 @@ namespace OCA\OpenRegister\Tests\Unit\Controller\Support;
 
 use OCA\OpenRegister\Controller\Support\FederatedShareReach;
 use OCA\OpenRegister\Controller\Support\FederationControllerServices;
+use OCA\OpenRegister\Controller\Support\FederationShareLimits;
+use OCA\OpenRegister\Controller\Support\FederationSharePrincipals;
+use OCA\OpenRegister\Controller\Support\FederationShareStore;
+use OCA\OpenRegister\Controller\Support\FederationShares;
 use OCA\OpenRegister\Db\FederatedShare;
 use OCA\OpenRegister\Db\FederatedShareMapperInterface;
 use OCA\OpenRegister\Db\ObjectEntity;
@@ -67,12 +71,20 @@ class FederatedShareReachTest extends TestCase {
 		$this->objects = $this->createMock(ObjectOperationsInterface::class);
 		$this->reach   = new FederatedShareReach(
 			new FederationControllerServices(
-				shareMapper: $this->createMock(FederatedShareMapperInterface::class),
-				objectService: $this->objects,
-				shareService: $this->createMock(FederationShareServiceInterface::class),
-				throttler: $this->createMock(IThrottler::class),
-				creatorProperties: $this->createMock(SharedObjectPropertiesInterface::class),
-				remoteRecipients: $this->createMock(RemoteRecipientGate::class)
+				shares: new FederationShares(
+					store: new FederationShareStore(
+						shareMapper: $this->createMock(FederatedShareMapperInterface::class),
+						shareService: $this->createMock(FederationShareServiceInterface::class)
+					),
+					objectService: $this->objects
+				),
+				limits: new FederationShareLimits(
+					throttler: $this->createMock(IThrottler::class),
+					principals: new FederationSharePrincipals(
+						creatorProperties: $this->createMock(SharedObjectPropertiesInterface::class),
+						remoteRecipients: $this->createMock(RemoteRecipientGate::class)
+					)
+				)
 			)
 		);
 	}
@@ -207,16 +219,5 @@ class FederatedShareReachTest extends TestCase {
 		$this->assertNull($this->reach->reachableEntity($this->share('query', null, ['_ids' => 'u-1']), 'u-1'));
 		$this->assertNull($this->reach->reachableEntity($this->share('query', null, ['status' => 'open']), 'u-1'));
 		$this->assertNull($this->reach->reachableEntity($this->share('query', null, []), 'u-1'));
-	}
-
-	/**
-	 * The scope config narrows an object share to its uuid and has no filters otherwise.
-	 *
-	 * @return void
-	 */
-	public function testScopeConfig(): void {
-		$this->assertSame(['filters' => ['uuid' => 'u-1']], $this->reach->scopeConfig($this->share('object', 'https://remote/objects/u-1')));
-		$this->assertSame(['filters' => []], $this->reach->scopeConfig($this->share('schema')));
-		$this->assertSame(['filters' => []], $this->reach->scopeConfig($this->share('query')));
 	}
 }

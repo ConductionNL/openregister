@@ -19,7 +19,7 @@
  *
  * @link https://OpenRegister.app
  *
- * @spec openspec/changes/mdm-merge-engine/tasks.md#4.1
+ * @spec openspec/specs/mdm-merge/spec.md
  */
 
 declare(strict_types=1);
@@ -33,7 +33,7 @@ use OCA\OpenRegister\Service\Survivorship\SurvivorshipResolver;
 /**
  * Builds the per-property choice a reviewer is offered and applies the choice they made.
  *
- * @spec openspec/changes/mdm-merge-engine/tasks.md#4.1
+ * @spec openspec/specs/mdm-merge/spec.md
  */
 class MergeFieldDecisions {
 
@@ -42,7 +42,7 @@ class MergeFieldDecisions {
 	 *
 	 * @param MergeSchemaConfig $schemaConfig Collaborator.
 	 *
-	 * @spec openspec/changes/mdm-merge-engine/tasks.md#4.1
+	 * @spec openspec/specs/mdm-merge/spec.md
 	 */
 	public function __construct(
 		private readonly MergeSchemaConfig $schemaConfig,

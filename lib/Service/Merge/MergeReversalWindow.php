@@ -19,7 +19,7 @@
  *
  * @link https://OpenRegister.app
  *
- * @spec openspec/changes/mdm-merge-engine/tasks.md#4.1
+ * @spec openspec/specs/mdm-merge/spec.md
  */
 
 declare(strict_types=1);
@@ -34,7 +34,7 @@ use RuntimeException;
 /**
  * Decides whether a merge operation can still be reversed and until when.
  *
- * @spec openspec/changes/mdm-merge-engine/tasks.md#4.1
+ * @spec openspec/specs/mdm-merge/spec.md
  */
 class MergeReversalWindow {
 
@@ -47,7 +47,7 @@ class MergeReversalWindow {
 	 *
 	 * @throws RuntimeException When the reversal window has expired or there is nothing to restore.
 	 *
-	 * @spec openspec/changes/mdm-merge-engine/tasks.md#4.1
+	 * @spec openspec/specs/mdm-merge/spec.md
 	 */
 	public function restorableSnapshot(array $operation): array {
 		if ($this->isReversible(operation: $operation) === false) {
@@ -72,7 +72,7 @@ class MergeReversalWindow {
 	 *
 	 * @return bool True when reversible and within the window.
 	 *
-	 * @spec openspec/changes/mdm-merge-engine/tasks.md#4.4
+	 * @spec openspec/specs/mdm-merge/spec.md
 	 */
 	public function isReversible(array $operation, ?string $asOf = null): bool {
 		if (($operation['reversible'] ?? false) !== true) {
@@ -147,7 +147,7 @@ class MergeReversalWindow {
 	 *
 	 * @return string Reversal deadline (ISO date), or empty on parse error.
 	 *
-	 * @spec openspec/changes/mdm-merge-engine/tasks.md#4.1
+	 * @spec openspec/specs/mdm-merge/spec.md
 	 */
 	public function reversalDeadline(string $mergedAt, array $config = []): string {
 		$windowDays = self::reversalWindowDaysOf(config: $config);

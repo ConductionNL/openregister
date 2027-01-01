@@ -28,16 +28,18 @@ use OCA\OpenRegister\Files\Db\TextDisclosure;
 use OCA\OpenRegister\Files\Db\TextDisclosureMapper;
 use OCA\OpenRegister\Tests\Unit\Db\RecordsQueries;
 use OCP\DB\QueryBuilder\IQueryBuilder;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
+use PHPUnit\Framework\Attributes\UsesTrait;
 use PHPUnit\Framework\TestCase;
 
 /**
  * TextDisclosure and TextDisclosureMapper::findByFileId().
- *
- * @covers \OCA\OpenRegister\Files\Db\TextDisclosure
- * @covers \OCA\OpenRegister\Files\Db\TextDisclosureMapper
- * @uses   \OCA\OpenRegister\Db\TypedFieldsJsonTrait
- * @uses   \OCA\OpenRegister\Db\TypedFieldsJson
  */
+#[CoversClass(\OCA\OpenRegister\Files\Db\TextDisclosure::class)]
+#[CoversClass(\OCA\OpenRegister\Files\Db\TextDisclosureMapper::class)]
+#[UsesTrait(\OCA\OpenRegister\Db\TypedFieldsJsonTrait::class)]
+#[UsesClass(\OCA\OpenRegister\Db\TypedFieldsJson::class)]
 final class TextDisclosureTest extends TestCase {
 	use RecordsQueries;
 

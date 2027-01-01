@@ -39,23 +39,24 @@ use OCA\OpenRegister\Db\TaskInboxSelection;
 use OCA\OpenRegister\Db\TaskInboxCriteria;
 use OCA\OpenRegister\Db\TaskMapper;
 use OCP\AppFramework\Db\DoesNotExistException;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 
 /**
  * The mapper's builder code paths.
- *
- * @covers \OCA\OpenRegister\Db\TaskMapper
- * @covers \OCA\OpenRegister\Db\TaskInboxCriteria
- * @covers \OCA\OpenRegister\Db\Task
- * @uses \OCA\OpenRegister\Db\FlowRun
- * @uses \OCA\OpenRegister\Db\TaskInboxAnchor
- * @uses \OCA\OpenRegister\Db\TaskInboxAudience
- * @uses \OCA\OpenRegister\Db\TaskInboxDueWindow
- * @uses \OCA\OpenRegister\Db\TaskInboxFilter
- * @uses \OCA\OpenRegister\Db\TaskInboxOrder
- * @uses \OCA\OpenRegister\Db\TaskInboxSelection
- * @uses \OCA\OpenRegister\Kernel\Contracts\ListQuery
  */
+#[CoversClass(\OCA\OpenRegister\Db\TaskMapper::class)]
+#[CoversClass(\OCA\OpenRegister\Db\TaskInboxCriteria::class)]
+#[CoversClass(\OCA\OpenRegister\Db\Task::class)]
+#[UsesClass(\OCA\OpenRegister\Db\FlowRun::class)]
+#[UsesClass(\OCA\OpenRegister\Db\TaskInboxAnchor::class)]
+#[UsesClass(\OCA\OpenRegister\Db\TaskInboxAudience::class)]
+#[UsesClass(\OCA\OpenRegister\Db\TaskInboxDueWindow::class)]
+#[UsesClass(\OCA\OpenRegister\Db\TaskInboxFilter::class)]
+#[UsesClass(\OCA\OpenRegister\Db\TaskInboxOrder::class)]
+#[UsesClass(\OCA\OpenRegister\Db\TaskInboxSelection::class)]
+#[UsesClass(\OCA\OpenRegister\Kernel\Contracts\ListQuery::class)]
 class TaskMapperQueriesTest extends TestCase {
 	use FluentQueryBuilderTrait;
 
@@ -186,6 +187,8 @@ class TaskMapperQueriesTest extends TestCase {
 	 * bounded by a floored batch limit.
 	 *
 	 * @return void
+	 *
+	 * @spec openspec/specs/task-expiry-and-outcomes/spec.md#scenario-a-task-without-a-declared-behaviour-is-left-alone
 	 */
 	public function testFindDueTimeoutsScansOpenDeclaredRowsBoundedAndOrdered(): void {
 		$mapper = new TaskMapper(db: $this->connectionWith(rows: [$this->row()]));
@@ -325,6 +328,7 @@ class TaskMapperQueriesTest extends TestCase {
 	 * @return void
 	 *
 	 * @spec openspec/specs/flow-tasks/spec.md#scenario-a-group-task-has-no-assignee-until-someone-claims-it
+	 * @spec openspec/specs/flow-approval-consolidation/spec.md#scenario-a-role-position-is-a-group-task-with-no-assignee
 	 */
 	public function testAGroupMembersUnclaimedInboxAsksForNoAssigneeAndTheirGroup(): void {
 		$mapper = new TaskMapper(db: $this->connectionWith());

@@ -24,14 +24,14 @@ use OCA\OpenRegister\Service\File\DocumentStoreMoving;
 use OCA\OpenRegister\Service\Lifecycle\LifecycleActionContext;
 use OCA\OpenRegister\Service\Lifecycle\LifecycleTransitionResolver;
 use OCP\IAppConfig;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 
-/**
- * @covers \OCA\OpenRegister\Service\File\DocumentStoreMoveGuard
- * @covers \OCA\OpenRegister\Service\Lifecycle\LifecycleTransitionResolver
- * @uses \OCA\OpenRegister\Service\File\DocumentStoreMoving
- * @uses \OCA\OpenRegister\Service\Lifecycle\LifecycleActionContext
- */
+#[CoversClass(\OCA\OpenRegister\Service\File\DocumentStoreMoveGuard::class)]
+#[CoversClass(\OCA\OpenRegister\Service\Lifecycle\LifecycleTransitionResolver::class)]
+#[UsesClass(\OCA\OpenRegister\Service\File\DocumentStoreMoving::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Lifecycle\LifecycleActionContext::class)]
 final class MoveGuardAndTransitionNamingTest extends TestCase {
 
 	/**

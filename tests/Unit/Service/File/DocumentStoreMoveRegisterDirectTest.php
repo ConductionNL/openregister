@@ -27,6 +27,7 @@ use OCA\OpenRegister\Db\DocumentMove;
 use OCA\OpenRegister\Db\Register;
 use OCA\OpenRegister\Service\File\DocumentCopyRun;
 use OCA\OpenRegister\Service\File\DocumentMoveOutcome;
+use OCA\OpenRegister\Service\File\DocumentRegisterMove;
 use OCA\OpenRegister\Service\File\DocumentMoveTarget;
 use OCA\OpenRegister\Service\File\DocumentReferenceMap;
 use OCA\OpenRegister\Service\File\DocumentStore;
@@ -57,6 +58,7 @@ use PHPUnit\Framework\TestCase;
 #[\PHPUnit\Framework\Attributes\CoversClass(\OCA\OpenRegister\Service\File\DocumentColumnRewriter::class)]
 #[\PHPUnit\Framework\Attributes\CoversClass(\OCA\OpenRegister\Service\File\DocumentMoveLedger::class)]
 #[\PHPUnit\Framework\Attributes\CoversClass(\OCA\OpenRegister\Service\File\DocumentShareCarrier::class)]
+#[UsesClass(\OCA\OpenRegister\Service\File\DocumentRegisterMove::class)]
 final class DocumentStoreMoveRegisterDirectTest extends TestCase {
 	use DocumentStoreMoveFixtureTrait;
 
@@ -77,7 +79,10 @@ final class DocumentStoreMoveRegisterDirectTest extends TestCase {
 	public function testCopyRegisterCopiesTheTreeAndSwitchesNothing(): void {
 		$outcome = new DocumentMoveOutcome(registerId: 5, name: 'Woo', state: DocumentMoveOutcome::SWITCHED);
 
-		$copy = $this->move()->copyRegister(register: $this->registers[0], target: new DocumentMoveTarget(root: $this->target, keepsVersions: true, options: $this->options()), outcome: $outcome);
+		$copy = $this->move()->copyRegister(
+			move: new DocumentRegisterMove(register: $this->registers[0], outcome: $outcome),
+			target: new DocumentMoveTarget(root: $this->target, keepsVersions: true, options: $this->options())
+		);
 
 		$this->assertFalse($outcome->isRefused(), implode("\n", $outcome->refusals));
 		$this->assertSame(['moved', 'kinds', 'pairs', 'withoutVersions'], array_keys($copy));
@@ -98,7 +103,10 @@ final class DocumentStoreMoveRegisterDirectTest extends TestCase {
 	public function testCopyRegisterOfARegisterWithoutDocumentsCopiesNothing(): void {
 		$outcome = new DocumentMoveOutcome(registerId: 6, name: 'Leeg');
 
-		$copy = $this->move()->copyRegister(register: self::register(id: 6, folder: ''), target: new DocumentMoveTarget(root: $this->target, keepsVersions: true, options: $this->options()), outcome: $outcome);
+		$copy = $this->move()->copyRegister(
+			move: new DocumentRegisterMove(register: self::register(id: 6, folder: ''), outcome: $outcome),
+			target: new DocumentMoveTarget(root: $this->target, keepsVersions: true, options: $this->options())
+		);
 
 		$this->assertSame(['moved' => [], 'kinds' => [], 'pairs' => [], 'withoutVersions' => []], $copy);
 		$this->assertFalse($this->target->nodeExists('Woo'));

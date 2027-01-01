@@ -27,12 +27,12 @@ use DOMElement;
 use DOMXPath;
 use OCA\OpenRegister\Service\Export\Odt\HtmlToOdt;
 use OCA\OpenRegister\Service\Export\Odt\OdtTableBuilder;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 
-/**
- * @covers \OCA\OpenRegister\Service\Export\Odt\OdtTableBuilder
- * @uses   \OCA\OpenRegister\Service\Export\Odt\VisibleText
- */
+#[CoversClass(\OCA\OpenRegister\Service\Export\Odt\OdtTableBuilder::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Export\Odt\VisibleText::class)]
 class OdtTableBuilderTest extends TestCase {
 
 	/**

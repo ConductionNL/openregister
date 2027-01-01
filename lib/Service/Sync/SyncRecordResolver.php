@@ -19,7 +19,7 @@
  *
  * @link https://OpenRegister.app
  *
- * @spec openspec/changes/app-harvest-fetchers-and-flow-node/specs/data-sync-harvesting/spec.md
+ * @spec openspec/specs/data-sync-harvesting/spec.md
  */
 
 declare(strict_types=1);
@@ -40,7 +40,7 @@ use OCA\OpenRegister\Db\SyncRecordMapperInterface;
  * the caller, so the audit trail names the person who decided, and appends
  * itself to the record's `resolutions`.
  *
- * @spec openspec/changes/app-harvest-fetchers-and-flow-node/specs/data-sync-harvesting/spec.md
+ * @spec openspec/specs/data-sync-harvesting/spec.md
  */
 class SyncRecordResolver {
 
@@ -93,7 +93,7 @@ class SyncRecordResolver {
 	 *
 	 * @return list<array<string, mixed>> The records.
 	 *
-	 * @spec openspec/changes/app-harvest-fetchers-and-flow-node/specs/data-sync-harvesting/spec.md
+	 * @spec openspec/specs/data-sync-harvesting/spec.md
 	 */
 	public function queue(Source $source, SyncQueueFilter $filter): array {
 		$rows = [];
@@ -121,7 +121,7 @@ class SyncRecordResolver {
 	 *
 	 * @return array{mappedData: array<string, mixed>|null, mappingError?: string}
 	 *
-	 * @spec openspec/changes/app-harvest-fetchers-and-flow-node/specs/data-sync-harvesting/spec.md
+	 * @spec openspec/specs/data-sync-harvesting/spec.md
 	 */
 	public function mappedOf(Source $source, SyncRecord $record): array {
 		return $this->mapped->of(source: $source, record: $record);
@@ -137,7 +137,7 @@ class SyncRecordResolver {
 	 *
 	 * @throws ResolutionRefused 409 when the record is no conflict, 422 for a bad action, 403 when the caller may not change the object.
 	 *
-	 * @spec openspec/changes/app-harvest-fetchers-and-flow-node/specs/data-sync-harvesting/spec.md
+	 * @spec openspec/specs/data-sync-harvesting/spec.md
 	 */
 	public function resolve(ConflictCase $conflict, ResolutionAsk $ask): SyncRecord {
 		$status = $this->resolution->settle(conflict: $conflict, ask: $ask);

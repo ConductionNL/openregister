@@ -91,9 +91,12 @@ parameters:
         # answers it as it answers core's refusal. The class is server-internal
         # (not in nextcloud/ocp) and present in every Nextcloud the app supports;
         # AuthorizationServiceTest pins the refusal against tests/stubs.
+        # CorsOriginReflection holds the same refusal for the consumer API.
         -
             message: '#OC\\AppFramework\\Middleware\\Security\\Exceptions\\SecurityException#'
-            path: lib/Service/AuthorizationService.php
+            paths:
+                - lib/Service/AuthorizationService.php
+                - lib/Service/Consumer/CorsOriginReflection.php
         # LeanBoot is the bootstrap of the lean objects entry point (ADR-015 step
         # 2): it runs the parts of `OC::init()` a stateless consumer read needs,
         # so it works on Nextcloud's server-internal classes (`OC`, `OC\Server`,
@@ -105,7 +108,15 @@ parameters:
         # scope, which the analyser reads as LeanBoot's own (`static::`).
         -
             message: '#(unknown class OC(_User|_Util)?\.|class OC\\[A-Za-z\\]+ not found|Class OC\\[A-Za-z\\]+ not found|invalid (return )?type OC\\|undefined static (method|property) (static\()?OCA\\OpenRegister\\Middleware\\Support\\LeanBoot)#'
-            path: lib/Middleware/Support/LeanBoot.php
+            paths:
+                - lib/Middleware/Support/LeanBoot.php
+                - lib/Middleware/Support/LeanInitState.php
+        # ObjectFileMovePlanner names the object-store storage class by string,
+        # because `OC\Files\ObjectStore\ObjectStoreStorage` is server-internal (not
+        # in nextcloud/ocp) and so cannot be a `class-string<IStorage>` here.
+        -
+            message: '#IStorage::instanceOfStorage\(\) expects class-string<OCP\\Files\\Storage\\IStorage>, string given#'
+            path: lib/Files/Service/File/ObjectFileMovePlanner.php
         # FilesSidebarListener guards on an OPTIONAL app's event class.
         #
         # The listener is registered for 'OCA\Files\Event\LoadAdditionalScriptsEvent'
@@ -207,19 +218,6 @@ parameters:
             message: '#Method .+ConfigurationMapper::invalidateConfigurationCache\(\) returns void but does not have any side effects#'
             identifier: void.pure
             path: lib/Db/ConfigurationMapper.php
-
-        # SystemEntityObjectAdapter is a VIRTUAL ObjectEntity: it is only ever
-        # built by `new SystemEntityObjectAdapter(entity:, systemSlug:)` in
-        # SystemEntityNotificationListener, never hydrated from a database row.
-        # PHPStan flags its required constructor parameters because the parent
-        # (OCP Entity, via ObjectEntity) exposes fromRow()/fromParams() static
-        # factories that do `new static()` — a path this subclass never takes.
-        # Giving the parameters defaults would let a caller build a meaningless
-        # adapter with no entity and no slug, which is worse than the warning.
-        -
-            message: '#Parameter \#[12] \$(entity|systemSlug) of method .+SystemEntityObjectAdapter::__construct\(\) is not optional#'
-            identifier: parameter.notOptional
-            path: lib/Notifications/Service/Notification/SystemEntityObjectAdapter.php
 
         # OCP types IDBConnection::executeQuery()'s $params as `string[]`, but
         # bound parameters are legitimately int/float/null too — the narrow stub

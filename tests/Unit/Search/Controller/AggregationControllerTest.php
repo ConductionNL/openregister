@@ -16,7 +16,7 @@
  *
  * @link https://www.OpenRegister.app
  *
- * @spec openspec/changes/aggregations-backend-native/tasks.md
+ * @spec openspec/specs/zoeken-filteren/spec.md
  */
 
 declare(strict_types=1);
@@ -33,24 +33,23 @@ use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use RuntimeException;
 
-/**
- * @coversDefaultClass \OCA\OpenRegister\Search\Controller\AggregationController
- */
 class AggregationControllerTest extends TestCase {
 
 	private AggregationController $controller;
 
 	private AggregationRunner&MockObject $runner;
 
+	private IRequest&MockObject $request;
+
 	/**
 	 * @return void
 	 */
 	protected function setUp(): void {
-		$request = $this->createMock(IRequest::class);
+		$this->request = $this->createMock(IRequest::class);
 		$this->runner = $this->createMock(AggregationRunner::class);
 		$validator = $this->createMock(TimeseriesRequestValidator::class);
 		$this->controller = new AggregationController(
-			$request,
+			$this->request,
 			new \OCA\OpenRegister\Search\Controller\Support\AggregationControllerServices($this->runner, $validator)
 		);
 	}//end setUp()
@@ -110,6 +109,47 @@ class AggregationControllerTest extends TestCase {
 		$this->assertSame(Http::STATUS_NOT_FOUND, $response->getStatus());
 		$this->assertArrayNotHasKey('X-OR-Cache', $response->getHeaders());
 	}//end testNoHeaderOn404()
+
+	/**
+	 * The caller's `period[from]` and `period[to]` reach the runner as the options' period.
+	 *
+	 * @spec openspec/changes/aggregation-period-binding/specs/aggregation-api/spec.md
+	 *
+	 * @return void
+	 */
+	public function testThePeriodTheCallerPicksReachesTheRunner(): void {
+		$this->request->method('getParam')->willReturnCallback(
+			static fn (string $name, mixed $default=null): mixed => ($name === 'period') ? ['from' => '2026-01-01', 'to' => '2026-04-01'] : $default
+		);
+		$sent = null;
+		$this->runner->method('run')->willReturnCallback(
+			function ($ref, $options=null) use (&$sent): array {
+				$sent = $options;
+				return ['metric' => 'count', 'value' => 1, 'backend' => 'postgres'];
+			}
+		);
+
+		$response = $this->controller->aggregate('reg', 'sch', 'inPeriod');
+
+		$this->assertSame(Http::STATUS_OK, $response->getStatus());
+		$this->assertSame(['from' => '2026-01-01', 'to' => '2026-04-01'], $sent?->period);
+	}//end testThePeriodTheCallerPicksReachesTheRunner()
+
+	/**
+	 * A period bound the runner refuses is a 400 naming it, not a 404 or a 403.
+	 *
+	 * @spec openspec/changes/aggregation-period-binding/specs/aggregation-api/spec.md
+	 *
+	 * @return void
+	 */
+	public function testAnInvalidPeriodBoundIsABadRequest(): void {
+		$this->runner->method('run')->willThrowException(new \InvalidArgumentException('period.from must be an ISO-8601 date'));
+
+		$response = $this->controller->aggregate('reg', 'sch', 'totals');
+
+		$this->assertSame(Http::STATUS_BAD_REQUEST, $response->getStatus());
+		$this->assertStringContainsString('period.from', (string)($response->getData()['error'] ?? ''));
+	}//end testAnInvalidPeriodBoundIsABadRequest()
 
 	/**
 	 * R08 / F04 contract: when the runner denies access by throwing

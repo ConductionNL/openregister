@@ -19,7 +19,7 @@
  *
  * @link https://OpenRegister.app
  *
- * @spec openspec/changes/mdm-merge-engine/tasks.md#4.1
+ * @spec openspec/specs/mdm-merge/spec.md
  */
 
 declare(strict_types=1);
@@ -34,7 +34,7 @@ use Throwable;
 /**
  * Reads the merge and survivorship annotations of an object's schema.
  *
- * @spec openspec/changes/mdm-merge-engine/tasks.md#4.1
+ * @spec openspec/specs/mdm-merge/spec.md
  */
 class MergeSchemaConfig {
 
@@ -50,7 +50,7 @@ class MergeSchemaConfig {
 	 *
 	 * @param SchemaMapperInterface $schemaMapper Collaborator.
 	 *
-	 * @spec openspec/changes/mdm-merge-engine/tasks.md#4.1
+	 * @spec openspec/specs/mdm-merge/spec.md
 	 */
 	public function __construct(
 		private readonly SchemaMapperInterface $schemaMapper,
@@ -64,7 +64,7 @@ class MergeSchemaConfig {
 	 *
 	 * @return Schema|null Resolved schema, or null on lookup failure.
 	 *
-	 * @spec openspec/changes/mdm-merge-engine/tasks.md#4.2
+	 * @spec openspec/specs/mdm-merge/spec.md
 	 */
 	public function loadSchema(ObjectEntity $object): ?Schema {
 		$ref = $object->getSchema();
@@ -86,7 +86,7 @@ class MergeSchemaConfig {
 	 *
 	 * @return array<string, mixed> Merge config (empty array when absent — callers fall back to defaults).
 	 *
-	 * @spec openspec/changes/mdm-merge-engine/tasks.md#4.1
+	 * @spec openspec/specs/mdm-merge/spec.md
 	 */
 	public function getMergeConfig(?Schema $schema): array {
 		if ($schema === null) {
@@ -109,7 +109,7 @@ class MergeSchemaConfig {
 	 *
 	 * @return array<string, mixed> Survivorship config (empty array when absent).
 	 *
-	 * @spec openspec/changes/mdm-merge-engine/tasks.md#4.2
+	 * @spec openspec/specs/mdm-merge/spec.md
 	 */
 	public function getSurvivorshipConfig(?Schema $schema): array {
 		if ($schema === null) {
@@ -132,7 +132,7 @@ class MergeSchemaConfig {
 	 *
 	 * @return array<int, string> Field names.
 	 *
-	 * @spec openspec/changes/mdm-merge-engine/tasks.md#4.1
+	 * @spec openspec/specs/mdm-merge/spec.md
 	 */
 	public function engineFields(?Schema $schema): array {
 		$survivorship = $this->getSurvivorshipConfig(schema: $schema);
@@ -151,7 +151,7 @@ class MergeSchemaConfig {
 	 *
 	 * @return array<int, string> Field names.
 	 *
-	 * @spec openspec/changes/mdm-merge-engine/tasks.md#4.1
+	 * @spec openspec/specs/mdm-merge/spec.md
 	 */
 	public function engineFieldsOf(ObjectEntity $object): array {
 		return $this->engineFields(schema: $this->loadSchema(object: $object));

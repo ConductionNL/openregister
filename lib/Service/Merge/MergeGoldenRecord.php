@@ -19,7 +19,7 @@
  *
  * @link https://OpenRegister.app
  *
- * @spec openspec/changes/mdm-merge-engine/tasks.md#4.1
+ * @spec openspec/specs/mdm-merge/spec.md
  */
 
 declare(strict_types=1);
@@ -40,7 +40,7 @@ use Throwable;
 /**
  * Computes the survivor's golden record over both objects' source records and the trust configuration.
  *
- * @spec openspec/changes/mdm-merge-engine/tasks.md#4.1
+ * @spec openspec/specs/mdm-merge/spec.md
  */
 class MergeGoldenRecord {
 
@@ -57,7 +57,7 @@ class MergeGoldenRecord {
 	 * @param MergeSurvivorshipServices $survivorship Schema lookup and the survivorship resolvers.
 	 * @param MergeTrustRows $trustRows Trust-configuration rows.
 	 *
-	 * @spec openspec/changes/mdm-merge-engine/tasks.md#4.1
+	 * @spec openspec/specs/mdm-merge/spec.md
 	 */
 	public function __construct(
 		private readonly MergeSurvivorshipServices $survivorship,
@@ -76,7 +76,7 @@ class MergeGoldenRecord {
 	 *
 	 * @return array{goldenRecord: array<string, mixed>, attributeProvenance: array<string, mixed>}
 	 *
-	 * @spec openspec/changes/mdm-merge-engine/tasks.md#4.2
+	 * @spec openspec/specs/mdm-merge/spec.md
 	 */
 	public function recomputeSurvivor(MergePair $pair): array {
 		return $this->survivorship->resolver->resolve(
@@ -102,7 +102,7 @@ class MergeGoldenRecord {
 	 *
 	 * @return array<int, mixed> The source records.
 	 *
-	 * @spec openspec/changes/mdm-merge-engine/tasks.md#4.2
+	 * @spec openspec/specs/mdm-merge/spec.md
 	 */
 	public function survivorSources(MergePair $pair, array $intoData): array {
 		$survivorshipConfig = $this->schemaConfig->getSurvivorshipConfig(schema: $pair->schema);
@@ -138,7 +138,7 @@ class MergeGoldenRecord {
 	 *
 	 * @return SurvivorshipTrustLookup
 	 *
-	 * @spec openspec/changes/mdm-merge-engine/tasks.md#4.2
+	 * @spec openspec/specs/mdm-merge/spec.md
 	 */
 	public function survivorTrust(MergePair $pair): SurvivorshipTrustLookup {
 		$survivorshipConfig = $this->schemaConfig->getSurvivorshipConfig(schema: $pair->schema);

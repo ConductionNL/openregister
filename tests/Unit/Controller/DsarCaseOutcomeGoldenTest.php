@@ -113,6 +113,13 @@ class DsarCaseOutcomeGoldenTest extends TestCase {
 		return $case;
 	}
 
+	/**
+	 * An escalation the regulator accepts saves its reference on the case.
+	 *
+	 * @spec openspec/specs/dsar-case-entity/spec.md#scenario-a-denied-case-records-ground-and-regulator-reference
+	 *
+	 * @return void
+	 */
 	public function testAPositiveEscalationRecordsItsReference(): void {
 		$result = RegulatorEscalateResult::escalated('reg-provider', 'AP-2026-1');
 		$response = $this->controller(self::aCase(), false, $result)->escalate('case-1');

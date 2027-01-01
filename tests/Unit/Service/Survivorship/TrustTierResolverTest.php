@@ -13,7 +13,7 @@
  * @copyright 2026 Conduction B.V.
  * @license   EUPL-1.2 https://joinup.ec.europa.eu/collection/eupl/eupl-text-eupl-12
  *
- * @spec openspec/changes/mdm-survivorship-engine/tasks.md#7.1
+ * @spec openspec/specs/mdm-survivorship/spec.md
  */
 
 declare(strict_types=1);
@@ -23,6 +23,7 @@ namespace OCA\OpenRegister\Tests\Unit\Service\Survivorship;
 use DateTimeImmutable;
 use OCA\OpenRegister\Service\Survivorship\SourceFreshness;
 use OCA\OpenRegister\Service\Survivorship\TierPosition;
+use OCA\OpenRegister\Service\Survivorship\TierResolutionRun;
 use OCA\OpenRegister\Service\Survivorship\TrustTierResolver;
 use OCA\OpenRegister\Service\Survivorship\TrustTuple;
 use PHPUnit\Framework\TestCase;
@@ -44,7 +45,7 @@ class TrustTierResolverTest extends TestCase {
 			['entityType' => 'organisation', 'attribute' => 'legalName', 'sourceSystem' => 'crm', 'trustTier' => 'gold', 'effectiveFrom' => '2026-01-01'],
 		];
 
-		$tier = $this->resolver->resolveTier(new TrustTuple('organisation', 'legalName', 'crm'), $rows, $this->asOf);
+		$tier = $this->resolver->resolveTier(new TierResolutionRun(new TrustTuple('organisation', 'legalName', 'crm'), $this->asOf), $rows);
 
 		$this->assertSame('gold', $tier);
 	}//end testMostRecentEffectiveRowWins()
@@ -54,7 +55,7 @@ class TrustTierResolverTest extends TestCase {
 			['entityType' => 'organisation', 'attribute' => 'legalName', 'sourceSystem' => 'crm', 'trustTier' => 'gold', 'effectiveFrom' => '2027-01-01'],
 		];
 
-		$tier = $this->resolver->resolveTier(new TrustTuple('organisation', 'legalName', 'crm'), $rows, $this->asOf);
+		$tier = $this->resolver->resolveTier(new TierResolutionRun(new TrustTuple('organisation', 'legalName', 'crm'), $this->asOf), $rows);
 
 		$this->assertNull($tier);
 	}//end testFutureDatedRowIsIgnored()
@@ -64,7 +65,7 @@ class TrustTierResolverTest extends TestCase {
 			['entityType' => 'organisation', 'attribute' => 'legalName', 'sourceSystem' => 'other', 'trustTier' => 'gold', 'effectiveFrom' => '2026-01-01'],
 		];
 
-		$tier = $this->resolver->resolveTier(new TrustTuple('organisation', 'legalName', 'crm'), $rows, $this->asOf);
+		$tier = $this->resolver->resolveTier(new TierResolutionRun(new TrustTuple('organisation', 'legalName', 'crm'), $this->asOf), $rows);
 
 		$this->assertNull($tier);
 	}//end testNoMatchingRowReturnsNull()
@@ -74,7 +75,7 @@ class TrustTierResolverTest extends TestCase {
 			['entityType' => 'organisation', 'attribute' => 'legalName', 'sourceSystem' => 'crm', 'trustTier' => 'bronze'],
 		];
 
-		$tier = $this->resolver->resolveTier(new TrustTuple('organisation', 'legalName', 'crm'), $rows, $this->asOf);
+		$tier = $this->resolver->resolveTier(new TierResolutionRun(new TrustTuple('organisation', 'legalName', 'crm'), $this->asOf), $rows);
 
 		$this->assertSame('bronze', $tier);
 	}//end testRowWithoutEffectiveFromIsAlwaysEffective()
@@ -88,7 +89,7 @@ class TrustTierResolverTest extends TestCase {
 
 		// The unparseable effectiveFrom is treated as null (always effective),
 		// so this row still resolves; nothing throws.
-		$tier = $this->resolver->resolveTier(new TrustTuple('organisation', 'legalName', 'crm'), $rows, $this->asOf);
+		$tier = $this->resolver->resolveTier(new TierResolutionRun(new TrustTuple('organisation', 'legalName', 'crm'), $this->asOf), $rows);
 
 		$this->assertSame('gold', $tier);
 	}//end testMalformedRowsAreSkippedNullSafe()

@@ -19,16 +19,17 @@ use OCA\OpenRegister\Service\Lifecycle\AutoTransitionRunner;
 use OCA\OpenRegister\Service\Object\Collaborators\ObjectHistoryServices;
 use OCA\OpenRegister\Service\Object\SearchQueryLensServices;
 use OCA\OpenRegister\Service\ObjectService;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 use ReflectionClass;
 use ReflectionNamedType;
 
-/**
- * @covers \OCA\OpenRegister\Service\Object\Collaborators\ObjectHistoryServices
- * @covers \OCA\OpenRegister\Service\Lifecycle\AutoTransitionPass
- * @uses \OCA\OpenRegister\Db\ObjectEntity
- */
+#[CoversClass(\OCA\OpenRegister\Service\Object\Collaborators\ObjectHistoryServices::class)]
+#[CoversClass(\OCA\OpenRegister\Service\Lifecycle\AutoTransitionPass::class)]
+#[UsesClass(\OCA\OpenRegister\Db\ObjectEntity::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\AppInfo\ClassAliasMap::class)]
 final class SaveBoundaryAndRecentLensPortsTest extends TestCase {
 
 	/**

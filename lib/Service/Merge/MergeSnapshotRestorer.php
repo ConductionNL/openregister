@@ -19,7 +19,7 @@
  *
  * @link https://OpenRegister.app
  *
- * @spec openspec/changes/mdm-merge-engine/tasks.md#4.1
+ * @spec openspec/specs/mdm-merge/spec.md
  */
 
 declare(strict_types=1);
@@ -36,7 +36,7 @@ use Psr\Log\LoggerInterface;
 /**
  * Restores the pre-merge snapshot of a reversed merge, best-effort per record.
  *
- * @spec openspec/changes/mdm-merge-engine/tasks.md#4.1
+ * @spec openspec/specs/mdm-merge/spec.md
  */
 class MergeSnapshotRestorer {
 
@@ -46,7 +46,7 @@ class MergeSnapshotRestorer {
 	 * @param MergeObjectWrites $store Object access and logger.
 	 * @param MergeSchemaConfig $schemaConfig Schema lookup and engine fields.
 	 *
-	 * @spec openspec/changes/mdm-merge-engine/tasks.md#4.1
+	 * @spec openspec/specs/mdm-merge/spec.md
 	 */
 	public function __construct(
 		private readonly MergeObjectWrites $store,
@@ -62,7 +62,7 @@ class MergeSnapshotRestorer {
 	 *
 	 * @return array<int, array{object: string, path: string}> The references a later edit kept.
 	 *
-	 * @spec openspec/changes/mdm-merge-engine/tasks.md#4.1
+	 * @spec openspec/specs/mdm-merge/spec.md
 	 */
 	public function restoreSnapshot(array $snapshot): array {
 		// 1. Reverse-FK: restore each moved source object's back-reference to
@@ -202,7 +202,7 @@ class MergeSnapshotRestorer {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/mdm-merge-engine/tasks.md#4.4
+	 * @spec openspec/specs/mdm-merge/spec.md
 	 *
 	 */
 	private function restoreObjectState(string $uuid, array $state): void {
@@ -247,7 +247,7 @@ class MergeSnapshotRestorer {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/mdm-merge-engine/tasks.md#4.4
+	 * @spec openspec/specs/mdm-merge/spec.md
 	 *
 	 */
 	private function restoreSourceLink(string $sourceUuid, $link): void {
@@ -277,7 +277,7 @@ class MergeSnapshotRestorer {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/archive/2026-10-05-mdm-reverse-fk-source-resolution/tasks.md#3.3
+	 * @spec openspec/specs/mdm-reverse-fk-source-resolution/spec.md
 	 *
 	 */
 	private function restoreReverseFkMove(array $move): void {

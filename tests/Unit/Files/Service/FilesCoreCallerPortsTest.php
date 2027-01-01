@@ -41,19 +41,20 @@ use OCA\OpenRegister\Service\Object\PermissionAsk;
 use OCA\OpenRegister\Service\Object\PermissionHandler;
 use OCA\OpenRegister\Service\Rbac\DepartmentMatrixCompiler;
 use OCA\OpenRegister\Service\Rbac\DepartmentMatrixValidator;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\DataProvider;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use ReflectionMethod;
 use ReflectionNamedType;
 
-/**
- * @covers \OCA\OpenRegister\Files\Service\File\ObjectFileAccess
- * @uses \OCA\OpenRegister\Files\Service\File\FileVerbCheck
- * @uses \OCA\OpenRegister\Db\ObjectEntity
- * @uses \OCA\OpenRegister\Db\Schema
- * @uses \OCA\OpenRegister\Service\Object\PermissionAsk
- * @uses \OCA\OpenRegister\Service\Object\PermissionCheckOptions
- */
+#[CoversClass(\OCA\OpenRegister\Files\Service\File\ObjectFileAccess::class)]
+#[UsesClass(\OCA\OpenRegister\Files\Service\File\FileVerbCheck::class)]
+#[UsesClass(\OCA\OpenRegister\Db\ObjectEntity::class)]
+#[UsesClass(\OCA\OpenRegister\Db\Schema::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Object\PermissionAsk::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Object\PermissionCheckOptions::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Db\DbRegistrar::class)]
 final class FilesCoreCallerPortsTest extends TestCase {
 
 	public function testTheMatrixKeysOnThePortEqualTheCoreClassConstants(): void {
@@ -67,7 +68,7 @@ final class FilesCoreCallerPortsTest extends TestCase {
 	}
 
 	public function testCoresMapBindsTheObjectAuditPortToTheSharedMapper(): void {
-		$this->assertSame(AuditTrailMapperInterface::class, DbRegistrar::BINDINGS[ObjectAuditRecorderInterface::class] ?? null);
+		$this->assertSame(AuditTrailMapperInterface::class, DbRegistrar::bindings()[ObjectAuditRecorderInterface::class] ?? null);
 		$this->assertTrue(is_subclass_of(AuditTrailMapperInterface::class, ObjectAuditRecorderInterface::class));
 	}
 

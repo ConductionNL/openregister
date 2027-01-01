@@ -188,15 +188,14 @@ class DocxSanitizer implements MetadataMaskingSanitizerInterface {
 	 */
 	#[\Override]
 	public function sanitize(string $sourcePath, string $destPath): SanitizationReport {
-		return $this->sanitizeMasked(sourcePath: $sourcePath, destPath: $destPath, mask: MetadataMask::none());
+		return $this->sanitizeMasked(paths: new SanitizationPaths(sourcePath: $sourcePath, destPath: $destPath), mask: MetadataMask::none());
 	}//end sanitize()
 
 	/**
 	 * {@inheritDoc}
 	 *
-	 * @param string       $sourcePath Path to the source .docx.
-	 * @param string       $destPath   Path to write the sanitised .docx.
-	 * @param MetadataMask $mask       The run's substitution map.
+	 * @param SanitizationPaths $paths Where the run reads the document and writes the sanitised copy.
+	 * @param MetadataMask      $mask  The run's substitution map.
 	 *
 	 * @throws SanitizationException On encryption / corrupt-zip / internal failure.
 	 *
@@ -205,8 +204,8 @@ class DocxSanitizer implements MetadataMaskingSanitizerInterface {
 	 * @spec openspec/specs/redaction-output-guarantee/spec.md#requirement-a-value-inside-a-metadata-field-is-masked-and-unmaskable-fields-are-named-req-rrs-004
 	 */
 	#[\Override]
-	public function sanitizeMasked(string $sourcePath, string $destPath, MetadataMask $mask): SanitizationReport {
-		$zip = $this->openPackage(sourcePath: $sourcePath, destPath: $destPath);
+	public function sanitizeMasked(SanitizationPaths $paths, MetadataMask $mask): SanitizationReport {
+		$zip = $this->openPackage(sourcePath: $paths->sourcePath, destPath: $paths->destPath);
 		$run = new DocxSanitizationRun(zip: $zip);
 
 		// Snapshot the body-part names BEFORE any part deletion mutates the
@@ -679,7 +678,7 @@ class DocxSanitizer implements MetadataMaskingSanitizerInterface {
 
 		$dom = $this->loadXml(xml: $xml);
 		$count  = $this->surgery->scrubElements(dom: $dom, fields: self::CORE_IDENTITY_FIELDS);
-		$count += $this->surgery->maskElements(dom: $dom, fields: self::CORE_DESCRIPTIVE_FIELDS, mask: $mask);
+		$count += $this->surgery->maskElements(part: new FieldsInPart(dom: $dom, fields: self::CORE_DESCRIPTIVE_FIELDS), mask: $mask);
 		$zip->addFromString('docProps/core.xml', $dom->saveXML());
 		return $count;
 	}//end scrubCorePart()

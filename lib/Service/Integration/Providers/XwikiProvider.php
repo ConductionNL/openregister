@@ -48,6 +48,7 @@ namespace OCA\OpenRegister\Service\Integration\Providers;
 use OCA\OpenRegister\Kernel\Contracts\ObjectRef;
 use OCA\OpenRegister\Db\XwikiLink;
 use OCA\OpenRegister\Db\XwikiLinkMapperInterface;
+use OCA\OpenRegister\Exception\ProviderUnavailableException;
 use OCA\OpenRegister\Service\Integration\AbstractIntegrationProvider;
 use OCA\OpenRegister\Support\FleetAppId;
 use Throwable;
@@ -228,29 +229,57 @@ class XwikiProvider extends AbstractIntegrationProvider {
 	 * The link-table row alone carries `{ reference, title, space, url }`
 	 * so the tab renders even when the upstream is unreachable; when the
 	 * source responds, the live title/space/url override the cached
-	 * values. An upstream failure never breaks the list — the cached row
-	 * is used as-is (AD-23).
+	 * values. An outage (transport failure or 5xx) never breaks the list: the
+	 * cached row is used as-is (AD-23). An auth refusal (`provider-auth`, XWiki's
+	 * 401/403) is rethrown, so the tab shows XWiki's refusal, not a cached copy.
 	 *
 	 * @param XwikiLink           $link  The link-table row.
 	 * @param array<string,mixed> $scope The `{register, schema, object}` context.
 	 *
 	 * @return array<string,mixed>
+	 *
+	 * @throws ProviderUnavailableException When XWiki refuses the user (cause `provider-auth`).
 	 */
 	private function linkedPageRow(XwikiLink $link, array $scope): array {
-		$row = $this->cachedLinkRow(link: $link);
-		try {
-			$enriched = $this->get(
-				ref: new ObjectRef(register: $scope['register'], schema: $scope['schema'], id: $scope['object']),
-				entityId: $row['reference']
-			);
-		} catch (Throwable $e) {
-			// Upstream unreachable — fall back to the cached row.
+		$row      = $this->cachedLinkRow(link: $link);
+		$enriched = $this->liveRow(row: $row, scope: $scope);
+		if ($enriched === null) {
 			return $this->normalizeRow(row: $row);
 		}
 
 		// Live values override the cached ones when present.
 		return array_merge($row, array_filter($enriched, static fn ($v) => $v !== null && $v !== ''));
 	}//end linkedPageRow()
+
+	/**
+	 * The live page from remote xWiki; null when the upstream is unreachable.
+	 *
+	 * An auth refusal (`provider-auth`, XWiki's 401/403) is rethrown, so the
+	 * tab shows XWiki's refusal and not a cached copy.
+	 *
+	 * @param array<string,mixed> $row   The cached link row (carries the page reference).
+	 * @param array<string,mixed> $scope The `{register, schema, object}` context.
+	 *
+	 * @return array<string,mixed>|null The live row, or null on a transport failure or 5xx.
+	 *
+	 * @throws ProviderUnavailableException When XWiki refuses the user (cause `provider-auth`).
+	 */
+	private function liveRow(array $row, array $scope): ?array {
+		try {
+			return $this->get(
+				ref: new ObjectRef(register: $scope['register'], schema: $scope['schema'], id: $scope['object']),
+				entityId: $row['reference']
+			);
+		} catch (ProviderUnavailableException $e) {
+			if ($e->getCause() === ProviderUnavailableException::CAUSE_PROVIDER_AUTH) {
+				throw $e;
+			}
+
+			return null;
+		} catch (Throwable $e) {
+			return null;
+		}
+	}//end liveRow()
 
 	/**
 	 * The row a link-table entry yields on its own, before enrichment.
@@ -350,16 +379,34 @@ class XwikiProvider extends AbstractIntegrationProvider {
 	 * @return array<string,string>
 	 */
 	private function pageIdentity(array $row): array {
-		$reference = (string)($row['reference'] ?? $row['pageReference'] ?? $row['id'] ?? '');
-		$page = (string)($row['page'] ?? $row['pageName'] ?? $row['name'] ?? '');
+		$reference = $this->firstPresent(row: $row, keys: ['reference', 'pageReference', 'id']);
+		$page      = $this->firstPresent(row: $row, keys: ['page', 'pageName', 'name']);
 		return [
-			'id' => $reference,
+			'id'        => $reference,
 			'reference' => $reference,
-			'title' => $this->firstNonEmpty(candidates: [$row['title'] ?? '', $page, $reference]),
-			'space' => (string)($row['space'] ?? $row['spaceName'] ?? ''),
-			'page' => $page,
+			'title'     => $this->firstNonEmpty(candidates: [$row['title'] ?? '', $page, $reference]),
+			'space'     => $this->firstPresent(row: $row, keys: ['space', 'spaceName']),
+			'page'      => $page,
 		];
 	}//end pageIdentity()
+
+	/**
+	 * The first of the keys the row holds a value for, as a string, or '' when none.
+	 *
+	 * @param array<string,mixed> $row  One source row.
+	 * @param array<int,string>   $keys The keys in order of preference.
+	 *
+	 * @return string
+	 */
+	private function firstPresent(array $row, array $keys): string {
+		foreach ($keys as $key) {
+			if (($row[$key] ?? null) !== null) {
+				return (string)$row[$key];
+			}
+		}
+
+		return '';
+	}//end firstPresent()
 
 	/**
 	 * The first candidate that is not an empty string, or '' when none is.

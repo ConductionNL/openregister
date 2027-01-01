@@ -69,8 +69,8 @@ date-time`.
 For a schema declaring `x-openregister-confidentiality`, a read of an object MUST be denied unless
 (a) the caller's group meets the effective clearance for the object's tier, (b) a declared
 `releaseAtProperty` holds a value at or before now, or (c) the caller is the owner or an admin
-(unchanged bypass). Lists and searches MUST evaluate this in the SQL query, and it MUST be ORed with
-the schema's authored `authorization.read` rules.
+(unchanged bypass). Lists and searches MUST evaluate this in the SQL query, and it MUST be ANDed with
+the schema's authored `authorization.read` rules, so it only narrows what they admit.
 
 #### Scenario: An unset or unknown tier reads as the least restrictive tier
 - **GIVEN** a `besluit` object whose `tierProperty` value is unset, or is not one of `tiers`
@@ -127,11 +127,13 @@ the schema's authored `authorization.read` rules.
   used to reach that count
 - @e2e exclude behaviour with no screen of its own, asserted by the unit test named after this scenario; asserted by phpunit:Db\MagicMapper\MagicRbacConfidentialityTest::testBelowClearanceOnlyReleasedRowsOfTheTierAreListedAndCounted and ::testTheQueryBuilderPathAndsTheTerm (the term is in the query, so no PHP post-filter)
 
-#### Scenario: The query-level rule joins the authored read rules
-- **GIVEN** the `besluit` schema also declares an authored `authorization.read` rule
+#### Scenario: The query-level rule narrows the authored read rules
+- **GIVEN** the `besluit` schema declares an authored `authorization.read` rule and an `x-openregister-confidentiality` block
 - **WHEN** a caller lists `besluit` objects
 - **THEN** the classification rule MUST be applied through the same query-level mechanism `row-field-level-security`'s conditional rules use
-- **AND** an object MUST be listed when either the classification rule or an authored read rule admits it
+- **AND** an object MUST be listed only when the authored read rule admits it and the classification rule admits it, both applied in the query
+- **AND** the confidentiality block MUST never widen what the authored read rules admit
+- @e2e exclude behaviour with no screen of its own, asserted by the unit test named after this scenario; asserted by phpunit:Db\MagicMapper\MagicRbacConfidentialityTest::testTheBlockNeverWidensTheSchemasAuthorization
 
 ### Requirement: A malformed confidentiality annotation MUST fail closed, not silently permit access
 Unlike the other advisory `x-openregister-*` annotations, a schema whose
@@ -146,11 +148,13 @@ failure MUST be logged at `error` level, not `warning`, naming the schema and th
   neither the owner nor an admin
 - **THEN** the read MUST be denied
 - **AND** an `error`-level log entry MUST record the schema slug and the specific validation defect
+- @e2e exclude a read decision with no screen of its own; asserted by phpunit:OCA\OpenRegister\Tests\Unit\Service\Confidentiality\ConfidentialityReadGateTest::testAnInvalidBlockFailsClosedAndLogsAnError
 
 #### Scenario: A schema with no confidentiality annotation is unaffected
 - **GIVEN** a schema that does not declare `x-openregister-confidentiality`
 - **WHEN** any object on that schema is read
 - **THEN** this capability MUST NOT alter the read outcome in any way
+- @e2e exclude a read decision with no screen of its own; asserted by phpunit:OCA\OpenRegister\Tests\Unit\Service\Confidentiality\ConfidentialityReadGateTest::testASchemaWithoutTheBlockIsUnaffected
 
 ### Requirement: The resolved classification MUST be exposed on render as `@self.confidentiality`
 When a schema declares `x-openregister-confidentiality`, a rendered object MUST include

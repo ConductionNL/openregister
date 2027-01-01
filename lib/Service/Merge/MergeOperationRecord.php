@@ -19,7 +19,7 @@
  *
  * @link https://OpenRegister.app
  *
- * @spec openspec/changes/mdm-merge-engine/tasks.md#4.1
+ * @spec openspec/specs/mdm-merge/spec.md
  */
 
 declare(strict_types=1);
@@ -40,7 +40,7 @@ use OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindTarget;
 /**
  * Reads, marks reversed and announces the reversal of a merge operation.
  *
- * @spec openspec/changes/mdm-merge-engine/tasks.md#4.1
+ * @spec openspec/specs/mdm-merge/spec.md
  */
 class MergeOperationRecord {
 
@@ -56,7 +56,7 @@ class MergeOperationRecord {
 	 *
 	 * @param MergeObjectWrites $store Object access and the event dispatcher.
 	 *
-	 * @spec openspec/changes/mdm-merge-engine/tasks.md#4.1
+	 * @spec openspec/specs/mdm-merge/spec.md
 	 */
 	public function __construct(
 		private readonly MergeObjectWrites $store,
@@ -72,7 +72,7 @@ class MergeOperationRecord {
 	 *
 	 * @throws RuntimeException When no such operation exists.
 	 *
-	 * @spec openspec/changes/mdm-merge-engine/tasks.md#4.1
+	 * @spec openspec/specs/mdm-merge/spec.md
 	 */
 	public function mergeOperation(string $mergeOperationId): ObjectEntity {
 		$operationEntity = (new WriteCause())->asLookup(fn () => $this->store->objectService->find(
@@ -95,7 +95,7 @@ class MergeOperationRecord {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/mdm-merge-engine/tasks.md#4.1
+	 * @spec openspec/specs/mdm-merge/spec.md
 	 */
 	public function dispatchReversed(array $operation, string $mergeOperationId): void {
 		$this->store->reporting->eventDispatcher->dispatchTyped(
@@ -117,7 +117,7 @@ class MergeOperationRecord {
 	 *
 	 * @return ObjectEntity The saved operation.
 	 *
-	 * @spec openspec/changes/mdm-merge-engine/tasks.md#4.1
+	 * @spec openspec/specs/mdm-merge/spec.md
 	 */
 	public function markReversed(ObjectEntity $entity, string $reversedBy): ObjectEntity {
 		$operation = $entity->getObject();

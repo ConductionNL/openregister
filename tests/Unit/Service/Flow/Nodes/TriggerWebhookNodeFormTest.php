@@ -16,20 +16,21 @@ use OCP\IL10N;
 use OCP\IURLGenerator;
 use OCP\IUser;
 use OCP\IUserManager;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 
 /**
  * Pins the incoming-webhook trigger's config form and the naming of a non-scalar
  * authentication method in its refusal.
  *
- * @covers \OCA\OpenRegister\Service\Flow\Nodes\TriggerWebhookNode
- * @uses   \OCA\OpenRegister\Service\Flow\Nodes\FlowNodePresentation
- * @uses   \OCA\OpenRegister\Service\Flow\Nodes\TriggerNodeBase
- * @uses   \OCA\OpenRegister\Service\Flow\Nodes\WebhookAuthentication
- * @uses   \OCA\OpenRegister\Service\Flow\FlowWebhookResponse
- *
- * @spec openspec/changes/archive/2026-12-05-flow-calendar-and-webhook-triggers/tasks.md#2-incoming-webhook-trigger
+ * @spec openspec/specs/flow-engine/spec.md
  */
+#[CoversClass(\OCA\OpenRegister\Service\Flow\Nodes\TriggerWebhookNode::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Flow\Nodes\FlowNodePresentation::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Flow\Nodes\TriggerNodeBase::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Flow\Nodes\WebhookAuthentication::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Flow\FlowWebhookResponse::class)]
 class TriggerWebhookNodeFormTest extends TestCase {
 
 	/**

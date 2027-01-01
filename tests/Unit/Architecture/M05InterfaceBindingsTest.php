@@ -23,12 +23,11 @@ use OCA\OpenRegister\Service\Flow\FlowWiring;
 use OCA\OpenRegister\Service\Flow\Principal\PrincipalKinds;
 use OCA\OpenRegister\Service\Flow\Principal\PrincipalKindsInterface;
 use OCA\OpenRegister\Tests\Unit\AppHost\RecordingRegistrationContext;
+use PHPUnit\Framework\Attributes\CoversNothing;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 
-/**
- * @coversNothing
- */
+#[CoversNothing]
 final class M05InterfaceBindingsTest extends TestCase {
 
 	/**
@@ -66,7 +65,7 @@ final class M05InterfaceBindingsTest extends TestCase {
 	 */
 	#[DataProvider('bindings')]
 	public function testTheBindingIsPresent(string $contract, string $service): void {
-		$this->assertSame($service, FlowWiring::BINDINGS[$contract] ?? null);
+		$this->assertSame($service, FlowWiring::bindings()[$contract] ?? null);
 
 		$context = new RecordingRegistrationContext();
 		FlowWiring::register(context: $context);

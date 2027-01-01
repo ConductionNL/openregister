@@ -66,10 +66,10 @@ class FileMapperShareTokenTest extends TestCase {
 	 * @return string The token.
 	 */
 	private function generate(array $existing, int &$lookups): string {
-		$expr = $this->createMock(originalClassName: IExpressionBuilder::class);
+		$expr = $this->createMock(type: IExpressionBuilder::class);
 		$expr->method('eq')->willReturn('token = ?');
 
-		$qb = $this->createMock(originalClassName: IQueryBuilder::class);
+		$qb = $this->createMock(type: IQueryBuilder::class);
 		$qb->method('select')->willReturnSelf();
 		$qb->method('from')->willReturnSelf();
 		$qb->method('where')->willReturnSelf();
@@ -78,17 +78,17 @@ class FileMapperShareTokenTest extends TestCase {
 		$qb->method('executeQuery')->willReturnCallback(
 			function () use (&$existing, &$lookups): IResult {
 				$lookups++;
-				$result = $this->createMock(originalClassName: IResult::class);
+				$result = $this->createMock(type: IResult::class);
 				$result->method('fetch')->willReturn(array_shift($existing));
 
 				return $result;
 			}
 		);
 
-		$db = $this->createMock(originalClassName: IDBConnection::class);
+		$db = $this->createMock(type: IDBConnection::class);
 		$db->method('getQueryBuilder')->willReturn($qb);
 
-		$mapper = new FileMapper(db: $db, shareUrls: $this->createMock(originalClassName: ShareUrlBuilder::class));
+		$mapper = new FileMapper(db: $db, shareUrls: $this->createMock(type: ShareUrlBuilder::class));
 		$method = new ReflectionMethod(objectOrMethod: $mapper, method: 'generateShareToken');
 
 		return $method->invoke($mapper);

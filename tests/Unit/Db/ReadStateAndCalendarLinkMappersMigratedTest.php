@@ -30,19 +30,20 @@ use OCA\OpenRegister\Db\ObjectReadStateMapper;
 use OCA\OpenRegister\Kernel\Contracts\ListQuery;
 use OCA\OpenRegister\Tests\Support\MigratedSqliteDatabase;
 use OCP\AppFramework\Db\DoesNotExistException;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
+use PHPUnit\Framework\Attributes\UsesTrait;
 use PHPUnit\Framework\TestCase;
 
-/**
- * @covers \OCA\OpenRegister\Db\ObjectReadStateMapper
- * @covers \OCA\OpenRegister\Db\CalendarLinkMapper
- * @uses \OCA\OpenRegister\Db\ObjectReadState
- * @uses \OCA\OpenRegister\Db\CalendarLink
- * @uses \OCA\OpenRegister\Db\ObjectReadState\ReadStateScope
- * @uses \OCA\OpenRegister\Kernel\Contracts\ListQuery
- * @uses \OCA\OpenRegister\Db\LinkColumn
- * @uses \OCA\OpenRegister\Db\SelectByColumnTrait
- * @uses \OCA\OpenRegister\AppInfo\ClassAliasMap
- */
+#[CoversClass(\OCA\OpenRegister\Db\ObjectReadStateMapper::class)]
+#[CoversClass(\OCA\OpenRegister\Db\CalendarLinkMapper::class)]
+#[UsesClass(\OCA\OpenRegister\Db\ObjectReadState::class)]
+#[UsesClass(\OCA\OpenRegister\Db\CalendarLink::class)]
+#[UsesClass(\OCA\OpenRegister\Db\ObjectReadState\ReadStateScope::class)]
+#[UsesClass(\OCA\OpenRegister\Kernel\Contracts\ListQuery::class)]
+#[UsesClass(\OCA\OpenRegister\Db\LinkColumn::class)]
+#[UsesTrait(\OCA\OpenRegister\Db\SelectByColumnTrait::class)]
+#[UsesClass(\OCA\OpenRegister\AppInfo\ClassAliasMap::class)]
 class ReadStateAndCalendarLinkMappersMigratedTest extends TestCase {
 
 	private ObjectReadStateMapper $readStates;

@@ -128,7 +128,7 @@ class ChunkVectorizationBatchTest extends TestCase {
 			ChunkStoreInterface::class           => $store,
 			EmbeddingGeneratorInterface::class   => $embeddings,
 			VectorIndexInterface::class          => new ChunkVectorIndex(
-				vectorization: $this->createMock(originalClassName: VectorizationServiceInterface::class),
+				vectorization: $this->createMock(type: VectorizationServiceInterface::class),
 				vectors: new ChunkVectorFactory(),
 				storage: $storage
 			),

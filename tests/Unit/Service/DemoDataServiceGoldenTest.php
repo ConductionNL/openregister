@@ -27,15 +27,14 @@ namespace OCA\OpenRegister\Tests\Unit\Service;
 
 use OCA\OpenRegister\Service\DemoDataService;
 use OCP\App\IAppManager;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 use Psr\Container\ContainerInterface;
 use Psr\Log\LoggerInterface;
 use Throwable;
 
-/**
- * @covers \OCA\OpenRegister\Service\DemoDataService
- */
+#[CoversClass(\OCA\OpenRegister\Service\DemoDataService::class)]
 class DemoDataServiceGoldenTest extends TestCase {
 
 	/**

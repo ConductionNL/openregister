@@ -40,6 +40,9 @@ use OCA\OpenRegister\Service\Reference\ObjectPreviewFormatter;
 use OCA\OpenRegister\Service\Reference\ObjectPreviewSources;
 use OCP\IL10N;
 use OCP\IURLGenerator;
+use PHPUnit\Framework\Attributes\UsesTrait;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
@@ -60,37 +63,40 @@ final class TestLeadReferenceProvider extends AbstractSchemaReferenceProvider {
 }//end class
 
 /**
- * Tests for AbstractSchemaReferenceProvider.
- *
- * @covers \OCA\OpenRegister\AppHost\Reference\AbstractSchemaReferenceProvider
- * @uses \OCA\OpenRegister\AppHost\SchemaScopedProvider
- * @uses \OCA\OpenRegister\Db\Register
- * @uses \OCA\OpenRegister\Db\Schema
- * @uses \OCA\OpenRegister\Service\MdiIconRenderer
- * @uses \OCA\OpenRegister\Service\Reference\ObjectPreviewFormatter
- * @uses \OCA\OpenRegister\AppHost\SchemaScopeLookups
- * @uses \OCA\OpenRegister\Db\MagicMapper\StatisticsScope
- * @uses \OCA\OpenRegister\Db\SchemaCatalog
- * @uses \OCA\OpenRegister\Kernel\Contracts\ListQuery
- * @uses \OCA\OpenRegister\Kernel\Contracts\Value\BulkBatchDefaults
- * @uses \OCA\OpenRegister\Kernel\Contracts\Value\BulkSaveOptions
- * @uses \OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindTarget
- * @uses \OCA\OpenRegister\Kernel\Contracts\Value\ObjectSaveOptions
- * @uses \OCA\OpenRegister\Kernel\Contracts\Value\SaveActor
- * @uses \OCA\OpenRegister\Kernel\Contracts\Value\SavePolicy
- * @uses \OCA\OpenRegister\Service\Reference\ObjectPreviewSources
- * @uses \OCA\OpenRegister\Service\Schemas\SchemaRefInRegister
- * @uses \OCA\OpenRegister\Contract\BulkBatchDefaults
- * @uses \OCA\OpenRegister\Contract\BulkSaveOptions
- * @uses \OCA\OpenRegister\Contract\ObjectFindTarget
- * @uses \OCA\OpenRegister\Contract\ObjectSaveOptions
- * @uses \OCA\OpenRegister\Contract\ObjectSelection
- * @uses \OCA\OpenRegister\Contract\SaveActor
- * @uses \OCA\OpenRegister\Contract\SavePolicy
- * @uses \OCA\OpenRegister\Contract\SearchOptions
- * @uses \OCA\OpenRegister\Kernel\Contracts\Value\MagicMappingOptions
+ * A second consuming app's subclass, for a different (register, schema) pair.
  */
-#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\AppInfo\ClassAliasMap::class)]
+final class TestCaseReferenceProvider extends AbstractSchemaReferenceProvider {
+	public function getRegisterSlug(): string {
+		return 'procest';
+	}//end getRegisterSlug()
+
+	public function getSchemaSlug(): string {
+		return 'case';
+	}//end getSchemaSlug()
+}//end class
+
+/**
+ * Tests for AbstractSchemaReferenceProvider.
+ */
+#[CoversClass(\OCA\OpenRegister\AppHost\Reference\AbstractSchemaReferenceProvider::class)]
+#[UsesTrait(\OCA\OpenRegister\AppHost\SchemaScopedProvider::class)]
+#[UsesClass(\OCA\OpenRegister\Db\Register::class)]
+#[UsesClass(\OCA\OpenRegister\Db\Schema::class)]
+#[UsesClass(\OCA\OpenRegister\Service\MdiIconRenderer::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Reference\ObjectPreviewFormatter::class)]
+#[UsesClass(\OCA\OpenRegister\AppHost\SchemaScopeLookups::class)]
+#[UsesClass(\OCA\OpenRegister\Db\MagicMapper\StatisticsScope::class)]
+#[UsesClass(\OCA\OpenRegister\Db\SchemaCatalog::class)]
+#[UsesClass(\OCA\OpenRegister\Kernel\Contracts\ListQuery::class)]
+#[UsesClass(\OCA\OpenRegister\Kernel\Contracts\Value\BulkBatchDefaults::class)]
+#[UsesClass(\OCA\OpenRegister\Kernel\Contracts\Value\BulkSaveOptions::class)]
+#[UsesClass(\OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindTarget::class)]
+#[UsesClass(\OCA\OpenRegister\Kernel\Contracts\Value\ObjectSaveOptions::class)]
+#[UsesClass(\OCA\OpenRegister\Kernel\Contracts\Value\SaveActor::class)]
+#[UsesClass(\OCA\OpenRegister\Kernel\Contracts\Value\SavePolicy::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Reference\ObjectPreviewSources::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Schemas\SchemaRefInRegister::class)]
+#[UsesClass(\OCA\OpenRegister\Kernel\Contracts\Value\MagicMappingOptions::class)]
 class AbstractSchemaReferenceProviderTest extends TestCase {
 
 	/**
@@ -186,6 +192,44 @@ class AbstractSchemaReferenceProviderTest extends TestCase {
 	public function testGetSupportedSearchProviderIdsIsDerivedFromSlugs(): void {
 		$this->assertSame(['openregister_objects_pipelinq_lead'], $this->buildProvider()->getSupportedSearchProviderIds());
 	}//end testGetSupportedSearchProviderIdsIsDerivedFromSlugs()
+
+	/**
+	 * Two consuming apps' providers for different (register, schema) pairs sit side by side:
+	 * each has its own computed id, search-provider id and title.
+	 *
+	 * @spec openspec/specs/schema-scoped-reference-providers/spec.md#scenario-multiple-schema-scoped-providers-coexist
+	 *
+	 * @return void
+	 */
+	public function testTwoProvidersForDifferentSchemasKeepTheirOwnIdentity(): void {
+		$this->registerMapper->method('find')->willReturnCallback(
+			fn (mixed $slug): Register => $this->makeRegister($slug === 'procest' ? 7 : 5)
+		);
+		$this->schemaMapper->method('find')->willReturnCallback(
+			static function (mixed $schemaRef): Schema {
+				$ids = ['lead' => 12, 'case' => 34];
+				$titles = [12 => 'Sales Lead', 34 => 'Case'];
+				$schema = new Schema();
+				$schema->setId($ids[$schemaRef] ?? (int)$schemaRef);
+				$schema->setTitle($titles[$ids[$schemaRef] ?? (int)$schemaRef] ?? '');
+				return $schema;
+			}
+		);
+
+		$lead = $this->buildProvider();
+		$case = new TestCaseReferenceProvider(
+			$this->formatter,
+			new SchemaScopeLookups(new SchemaCatalog($this->registerMapper, $this->schemaMapper, $this->createMock(MagicMapperInterface::class)), $this->createMock(LoggerInterface::class)),
+			'test-user'
+		);
+
+		$this->assertSame('openregister-ref-pipelinq-lead', $lead->getId());
+		$this->assertSame('openregister-ref-procest-case', $case->getId());
+		$this->assertSame(['openregister_objects_pipelinq_lead'], $lead->getSupportedSearchProviderIds());
+		$this->assertSame(['openregister_objects_procest_case'], $case->getSupportedSearchProviderIds());
+		$this->assertSame('Sales Lead', $lead->getTitle());
+		$this->assertSame('Case', $case->getTitle());
+	}//end testTwoProvidersForDifferentSchemasKeepTheirOwnIdentity()
 
 	// --- Title / icon sourced live from SchemaMapper ---------------------------
 

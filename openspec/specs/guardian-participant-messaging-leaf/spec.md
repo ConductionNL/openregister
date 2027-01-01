@@ -33,6 +33,7 @@ Given a Talk room already linked to an object (via the existing `integration-tal
 - **GIVEN** object `learner-record-7` has no Talk room linked with token `room-xyz`
 - **WHEN** an invite is submitted for room `room-xyz`
 - **THEN** the system MUST refuse with HTTP 404 and MUST NOT contact Talk's participant API
+- @e2e exclude behaviour with no screen of its own; asserted by phpunit:Service\TalkLinkServiceTest::testAnUnlinkedRoomIsRefusedWithoutContactingTalk (with Talk installed and the room present, an invite for `room-xyz` on `learner-record-7` is refused with 404 and the participant service records no call)
 
 #### Scenario: A malformed email is refused before any Talk call
 - **GIVEN** a schema that opts in and a room already linked to its object
@@ -48,6 +49,7 @@ When Talk (the `spreed` app) is not installed, or the specific participant-invit
 - **AND** the `spreed` app is not installed
 - **WHEN** an invite is submitted
 - **THEN** the system MUST return `{invited: false, unavailable: true, cause: "talk-not-available"}` and MUST NOT raise an exception
+- @e2e exclude behaviour with no screen of its own; asserted by phpunit:Service\TalkLinkServiceTest::testInviteExternalParticipantDegradesWhenTalkUnavailable (with `spreed` disabled the invite returns the unavailable descriptor with cause `talk-not-available` and raises nothing; seen red with the cause renamed in TalkInviter)
 
 ### Requirement: Existing staff and learner participation is unaffected
 Adding the external-participant invite path MUST NOT change how an ordinary Nextcloud account joins a Talk room — through Talk's own UI, or through the existing room link/create flow's own participant invite.
@@ -56,3 +58,4 @@ Adding the external-participant invite path MUST NOT change how an ordinary Next
 - **GIVEN** a schema that has NOT opted into `x-openregister-talk-participants`
 - **WHEN** a new Talk room is created and linked to one of its objects via the existing create-and-link flow
 - **THEN** the acting Nextcloud user MUST still be added as a participant exactly as before this change
+- @e2e exclude a room-creation call to Talk with no screen of its own; asserted by phpunit:OCA\OpenRegister\Tests\Unit\Service\TalkLinkServiceTest::testCreateAndLinkRoomStillAddsTheActingUserAsOwner (the acting user is the room's creator and is added as the owner participant on a schema with no opt-in; seen red with the owner add removed)

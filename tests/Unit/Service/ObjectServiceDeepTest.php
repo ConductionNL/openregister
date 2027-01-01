@@ -24,6 +24,7 @@
 namespace OCA\OpenRegister\Tests\Unit\Service;
 
 use OCA\OpenRegister\Db\MagicMapper;
+use OCA\OpenRegister\Service\Object\WriteTarget;
 use OCA\OpenRegister\Db\ObjectEntity;
 use OCA\OpenRegister\Db\Register;
 use OCA\OpenRegister\Db\RegisterMapper;
@@ -729,7 +730,7 @@ class ObjectServiceDeepTest extends TestCase {
 	public function testEnsureObjectFolderNullUuid(): void {
 		$method = new \ReflectionMethod(ObjectService::class, 'ensureObjectFolder');
 
-		$result = $method->invoke($this->service, null);
+		$result = $method->invoke($this->service, new WriteTarget(uuid: null));
 		$this->assertNull($result);
 
 	}//end testEnsureObjectFolderNullUuid()
@@ -745,7 +746,7 @@ class ObjectServiceDeepTest extends TestCase {
 		$this->objectEntityMapper->method('find')
 			->willThrowException(new \OCP\AppFramework\Db\DoesNotExistException('Not found'));
 
-		$result = $method->invoke($this->service, 'uuid-123');
+		$result = $method->invoke($this->service, new WriteTarget(uuid: 'uuid-123'));
 		$this->assertNull($result);
 
 	}//end testEnsureObjectFolderObjectNotFound()

@@ -19,7 +19,7 @@
  *
  * @link https://OpenRegister.app
  *
- * @spec openspec/changes/mdm-merge-engine/tasks.md#4.1
+ * @spec openspec/specs/mdm-merge/spec.md
  */
 
 declare(strict_types=1);
@@ -29,7 +29,7 @@ namespace OCA\OpenRegister\Service\Merge;
 /**
  * The collaborators a merge is assembled from, built once from the object store and the survivorship services.
  *
- * @spec openspec/changes/mdm-merge-engine/tasks.md#4.1
+ * @spec openspec/specs/mdm-merge/spec.md
  */
 final class MergeParts {
 
@@ -95,7 +95,7 @@ final class MergeParts {
 	 * @param MergeObjectWrites         $store        Object access, event dispatcher, audit writer and logger.
 	 * @param MergeSurvivorshipServices $survivorship Schema lookup and the survivorship resolvers.
 	 *
-	 * @spec openspec/changes/mdm-merge-engine/tasks.md#4.1
+	 * @spec openspec/specs/mdm-merge/spec.md
 	 */
 	public function __construct(
 		public readonly MergeObjectWrites $store,

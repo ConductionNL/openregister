@@ -31,19 +31,12 @@ use OCA\OpenRegister\Db\Task;
  */
 interface PortalTaskCompletionInterface {
 	/**
-	 * Complete a portal task as the acting subject, storing its uploads on the case object first.
+	 * Complete a portal task as the command's subject, storing its uploads on the case object first.
 	 *
-	 * @param PortalSubject                    $subject The acting subject.
-	 * @param string                           $uuid    The task uuid.
-	 * @param PortalCompletion $completion What the party submitted: answers, comment, uploads and outcome.
-	 * @param string                           $viaApp  The app completing the task in-process, or empty.
+	 * @param TaskCompletionCommand $command Who completes which task, with what (answers, comment, uploads,
+	 *                                       outcome), and through which app (empty for the portal itself).
 	 *
 	 * @return Task The completed task.
 	 */
-	public function complete(
-		PortalSubject $subject,
-		string $uuid,
-		PortalCompletion $completion=new PortalCompletion(),
-		string $viaApp = '',
-	): Task;
+	public function complete(TaskCompletionCommand $command): Task;
 }//end interface

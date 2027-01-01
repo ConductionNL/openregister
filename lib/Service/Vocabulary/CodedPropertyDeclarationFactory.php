@@ -201,7 +201,7 @@ class CodedPropertyDeclarationFactory {
 	 *
 	 * @return bool True when both are present.
 	 *
-	 * @spec openspec/changes/property-code-list-from-concept-scheme/specs/skos-concept-registers/spec.md
+	 * @spec openspec/specs/skos-concept-registers/spec.md
 	 */
 	public function competingSpellings(mixed $property): bool {
 		$annotation = $this->readKey(property: $property, key: CodedPropertyDeclaration::ANNOTATION);

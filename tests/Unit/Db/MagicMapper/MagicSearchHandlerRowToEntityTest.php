@@ -131,7 +131,8 @@ class MagicSearchHandlerRowToEntityTest extends TestCase {
 					'tags'         => '["a","b"]',
 					'meta'         => '{"k":"v"}',
 					'other_format' => 'x@y.nl',
-					'untyped'      => '5',
+					// An untyped property's column holds JSON: the string "5" is stored as '"5"'.
+					'untyped'      => '"5"',
 				],
 			],
 			'properties null'         => ['row' => ['title' => null, 'count' => null, 'occurred_at' => null, 'close_date' => null]],
@@ -242,13 +243,17 @@ class MagicSearchHandlerRowToEntityTest extends TestCase {
 			}//end log()
 		};
 		$handler = new MagicSearchHandler(
-			db: $this->createMock(IDBConnection::class),
-			logger: $logger,
-			rbacHandler: $this->createMock(MagicRbacHandler::class),
-			organizationHandler: $this->createMock(MagicOrganizationHandler::class),
-			schemaTypeConverter: new SchemaTypeConverter(),
-			dateTimeNormalizer: new DateTimeNormalizer(logger: $logger),
-			relatedRows: $this->createMock(RelatedRowQueryApplier::class)
+			core: new \OCA\OpenRegister\Db\MagicMapper\MagicSearchCore(
+				db: $this->createMock(IDBConnection::class),
+				logger: $logger,
+				schemaTypeConverter: new SchemaTypeConverter(),
+				dateTimeNormalizer: new DateTimeNormalizer(logger: $logger)
+			),
+			access: new \OCA\OpenRegister\Db\MagicMapper\MagicSearchAccess(
+				rbacHandler: $this->createMock(MagicRbacHandler::class),
+				organizationHandler: $this->createMock(MagicOrganizationHandler::class),
+				relatedRows: $this->createMock(RelatedRowQueryApplier::class)
+			)
 		);
 
 		$register = new Register();

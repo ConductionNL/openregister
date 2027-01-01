@@ -26,8 +26,7 @@ use Exception;
 use OCA\OpenRegister\Db\MagicMapper\MagicObjectFinderInterface;
 use OCA\OpenRegister\Db\ObjectEntity;
 use OCA\OpenRegister\Db\Schema;
-use OCA\OpenRegister\Service\Object\SaveObjectRelatedUpdateGuardInterface;
-use OCA\OpenRegister\Service\Object\SaveObjectWriterInterface;
+use OCA\OpenRegister\Service\Object\SaveObjectWriteBackInterface;
 use OCP\IURLGenerator;
 
 /**
@@ -45,17 +44,16 @@ final class InverseWriteBack {
 
 	/**
 	 * @param MagicObjectFinderInterface            $objects Reads the targets.
-	 * @param SaveObjectWriterInterface             $saver   Saves the targets.
+	 * @param SaveObjectWriteBackInterface          $saver   Saves the targets, and first refuses one the caller
+	 *                                                       may not update.
 	 * @param SaveLookups                           $lookups Resolves the target schema.
 	 * @param IURLGenerator                         $urls    Builds the schema object.
-	 * @param SaveObjectRelatedUpdateGuardInterface $guard   Refuses a target the caller may not update.
 	 */
 	public function __construct(
 		private readonly MagicObjectFinderInterface $objects,
-		private readonly SaveObjectWriterInterface $saver,
+		private readonly SaveObjectWriteBackInterface $saver,
 		private readonly SaveLookups $lookups,
 		private readonly IURLGenerator $urls,
-		private readonly SaveObjectRelatedUpdateGuardInterface $guard,
 	) {
 	}//end __construct()
 
@@ -281,7 +279,7 @@ final class InverseWriteBack {
 				return;
 			}
 
-			$this->guard->assertMayUpdateRelated(target: $target);
+			$this->saver->assertMayUpdateRelated(target: $target);
 			(new WriteBackTargets(saver: $this->saver))->save(target: $target, link: $link);
 		} catch (Exception $e) {
 			return;

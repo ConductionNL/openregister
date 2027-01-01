@@ -11,7 +11,7 @@
  *
  * The entry is intentionally narrow: purpose (doelbinding) and legal
  * basis (rechtsgrond) are NOT denormalised per row — they join from the
- * referenced Verwerkingsactiviteit so the rows stay aggregate-friendly
+ * referenced ProcessingActivity so the rows stay aggregate-friendly
  * (design D3). `confidential` IS denormalised so FG-gating filters never
  * need a join.
  *
@@ -89,7 +89,7 @@ class ProcessingLogEntry extends Entity implements JsonSerializable {
 	protected ?string $uuid = null;
 
 	/**
-	 * Referenced Verwerkingsactiviteit uuid.
+	 * Referenced ProcessingActivity uuid.
 	 *
 	 * @var string|null
 	 */
@@ -204,7 +204,7 @@ class ProcessingLogEntry extends Entity implements JsonSerializable {
 	 * Register the entity's typed columns.
 	 */
 	public function __construct() {
-		foreach (ProcessingLogEntryFieldTypes::TYPES as $fieldName => $type) {
+		foreach (ProcessingLogEntryFieldTypes::types() as $fieldName => $type) {
 			$this->addType(fieldName: $fieldName, type: $type);
 		}
 	}//end __construct()

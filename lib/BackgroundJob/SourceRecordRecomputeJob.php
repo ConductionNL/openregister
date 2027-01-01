@@ -45,40 +45,57 @@ declare(strict_types=1);
 
 namespace OCA\OpenRegister\BackgroundJob;
 
-use OCA\OpenRegister\Service\Deferral\DeferredListenerContext;
+use OCA\OpenRegister\Kernel\Contracts\Core\ActorForwardedRunInterface;
 use OCA\OpenRegister\Kernel\Contracts\Core\ObjectWriterInterface;
 use OCP\AppFramework\Utility\ITimeFactory;
-use OCA\OpenRegister\BackgroundJob\Support\ActorForwardingServices;
+use OCP\BackgroundJob\QueuedJob;
 
 /**
  * Deferred reverse-FK master recompute under the forwarded actor.
  *
- * @spec openspec/changes/archive/2026-10-05-mdm-reverse-fk-source-resolution/tasks.md#4.1
+ * The actor forwarding (restoring entries stored aside, impersonating the
+ * captured user, the captured write cause) runs through Core's
+ * ActorForwardedRunInterface port.
+ *
+ * @spec openspec/specs/mdm-reverse-fk-source-resolution/spec.md
  */
-class SourceRecordRecomputeJob extends ActorForwardedJob {
+class SourceRecordRecomputeJob extends QueuedJob {
 	/**
-	 * Wire the recompute collaborator on top of the actor plumbing.
+	 * Wire the recompute collaborator.
 	 *
-	 * @param ITimeFactory $time Time factory for the parent job class.
-	 * @param ActorForwardingServices $actor The identity plumbing the parent job runs the work as.
-	 * @param ObjectWriterInterface $recompute The Core object writes, for the shared golden-record recompute.
+	 * @param ITimeFactory               $time      Time factory for the parent job class.
+	 * @param ActorForwardedRunInterface $forwarded Runs the work as the actor captured with the entries.
+	 * @param ObjectWriterInterface      $recompute The Core object writes, for the shared golden-record recompute.
 	 *
 	 * @return void
+	 *
+	 * @spec openspec/specs/event-driven-architecture/spec.md
 	 */
 	public function __construct(
 		ITimeFactory $time,
-		ActorForwardingServices $actor,
+		private readonly ActorForwardedRunInterface $forwarded,
 		private readonly ObjectWriterInterface $recompute,
 	) {
-		parent::__construct(
-			time: $time,
-			userSession: $actor->userSession,
-			userManager: $actor->userManager,
-			organisation: $actor->organisation,
-			logger: $actor->logger,
-			entryStore: $actor->entryStore
-		);
+		parent::__construct(time: $time);
 	}//end __construct()
+
+	/**
+	 * Run the job's entries as the actor captured with them.
+	 *
+	 * @param mixed $argument The job argument ListenerDeferralService wrote.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/event-driven-architecture/spec.md
+	 */
+	#[\Override]
+	protected function run($argument): void {
+		$this->forwarded->runForwarded(
+			argument: $argument,
+			job: self::class,
+			work: fn (array $entries) => $this->runDeferred(entries: $entries)
+		);
+	}//end run()
 
 	/**
 	 * Recompute every buffered master's golden record.
@@ -86,15 +103,14 @@ class SourceRecordRecomputeJob extends ActorForwardedJob {
 	 * `MasterRecomputeService::recompute()` already swallows and logs its own
 	 * failures, so one unresolvable master cannot abort the chunk.
 	 *
-	 * @param DeferredListenerContext $context The captured dispatch-time context.
+	 * @param list<array<string, mixed>> $entries The restored deferred entries.
 	 *
 	 * @return void
 	 *
 	 * @spec openspec/specs/event-driven-architecture/spec.md
 	 */
-	#[\Override]
-	protected function runDeferred(DeferredListenerContext $context): void {
-		foreach ($context->getEntries() as $entry) {
+	private function runDeferred(array $entries): void {
+		foreach ($entries as $entry) {
 			$masterUuid = (string)($entry['masterUuid'] ?? '');
 			if ($masterUuid === '') {
 				continue;

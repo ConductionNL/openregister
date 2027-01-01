@@ -50,9 +50,6 @@ use Psr\Container\NotFoundExceptionInterface;
 use Psr\Log\LoggerInterface;
 use RuntimeException;
 
-/**
- * @coversDefaultClass \OCA\OpenRegister\Service\Lifecycle\TransitionEngine
- */
 class TransitionEngineProviderWriteTest extends TestCase {
 	private const CASE = '00000000-0000-0000-0000-0000000000aa';
 
@@ -445,6 +442,23 @@ class TransitionEngineProviderWriteTest extends TestCase {
 
 		$this->engine->transition(self::CASE, self::ACTION);
 	}//end testASchemaWithoutAProviderIsUnaffected()
+
+	/**
+	 * A declared static transition is refused from a state it does not leave,
+	 * naming the action and the current state, and nothing is saved.
+	 */
+	public function testAStaticTransitionIsRefusedFromAStateItDoesNotLeave(): void {
+		$annotation = ['field' => 'status', 'transitions' => [
+			'goedkeuren' => ['from' => ['nieuw'], 'to' => 'afgehandeld'],
+		]];
+		$this->wire($this->caseObject(), $annotation);
+		$this->objectService->expects($this->never())->method('saveObject');
+
+		$this->expectException(RuntimeException::class);
+		$this->expectExceptionMessage('Transition "goedkeuren" is not allowed from current state "in-behandeling".');
+
+		$this->engine->transition(self::CASE, 'goedkeuren');
+	}//end testAStaticTransitionIsRefusedFromAStateItDoesNotLeave()
 
 	/**
 	 * An EMPTY `provider` string declares no provider, so it must not be

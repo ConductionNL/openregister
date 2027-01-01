@@ -19,7 +19,7 @@
  *
  * @link https://OpenRegister.app
  *
- * @spec openspec/changes/mdm-merge-engine/tasks.md#4.1
+ * @spec openspec/specs/mdm-merge/spec.md
  */
 
 declare(strict_types=1);
@@ -33,7 +33,7 @@ use OCA\OpenRegister\Kernel\Contracts\ObjectOperationsInterface;
 /**
  * Loads the trust-configuration rows of an entity type.
  *
- * @spec openspec/changes/mdm-merge-engine/tasks.md#4.1
+ * @spec openspec/specs/mdm-merge/spec.md
  */
 class MergeTrustRows {
 
@@ -62,7 +62,7 @@ class MergeTrustRows {
 	 *
 	 * @return array<int, array<string, mixed>> Trust-configuration rows.
 	 *
-	 * @spec openspec/changes/mdm-merge-engine/tasks.md#4.2
+	 * @spec openspec/specs/mdm-merge/spec.md
 	 */
 	public function loadTrustRows(string $entityType): array {
 		if ($entityType === '') {

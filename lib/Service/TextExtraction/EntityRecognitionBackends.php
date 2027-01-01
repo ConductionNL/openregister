@@ -23,7 +23,7 @@ declare(strict_types=1);
 namespace OCA\OpenRegister\Service\TextExtraction;
 
 use OCA\OpenRegister\Kernel\Contracts\Core\FileSettingsReaderInterface;
-use OCA\OpenRegister\Service\Anonymisation\AnonymiserRequestInterface;
+use OCA\OpenRegister\Kernel\Contracts\Compliance\AnonymisationInterface;
 use OCA\OpenRegister\Service\Anonymisation\TextDisclosureRecorder;
 use OCP\Http\Client\IClientService;
 use Psr\Container\ContainerInterface;
@@ -38,7 +38,7 @@ final class EntityRecognitionBackends {
 	 * Bundle the backends.
 	 *
 	 * @param FileSettingsReaderInterface $settingsService             The file settings and the OpenAnonymiser password.
-	 * @param AnonymiserRequestInterface  $anonymiser                  Backend state + ExApp client.
+	 * @param AnonymisationInterface      $anonymiser                  Backend state + ExApp client.
 	 * @param ContainerInterface|null     $container                   App container, consulted lazily for the object mapper.
 	 * @param IClientService|null         $clientService               Nextcloud HTTP client for the analyze calls; without one no call is made.
 	 * @param TextDisclosureRecorder|null $disclosureRecorder          Records each call carrying a document text; none: no external call.
@@ -47,7 +47,7 @@ final class EntityRecognitionBackends {
 	 */
 	public function __construct(
 		public readonly FileSettingsReaderInterface $settingsService,
-		public readonly AnonymiserRequestInterface $anonymiser,
+		public readonly AnonymisationInterface $anonymiser,
 		public readonly ?ContainerInterface $container = null,
 		public readonly ?IClientService $clientService = null,
 		public readonly ?TextDisclosureRecorder $disclosureRecorder = null,

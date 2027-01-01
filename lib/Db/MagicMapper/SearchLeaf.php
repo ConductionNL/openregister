@@ -98,13 +98,7 @@ final class SearchLeaf {
 		}
 
 		if ($this->scope->isPostgres === true) {
-			// ILIKE is always case-insensitive on PostgreSQL.
-			$expression = "{$column}::text";
-			if ($this->nullSafe === true) {
-				$expression = "COALESCE({$column}::text, '')";
-			}
-
-			return "{$expression} ILIKE {$likePattern}";
+			return $this->postgresMatch(column: $column, likePattern: $likePattern);
 		}
 
 		// CAST + LOWER on both sides keeps MySQL case-insensitive regardless of
@@ -116,4 +110,21 @@ final class SearchLeaf {
 
 		return "{$expression} LIKE LOWER({$likePattern})";
 	}//end columnMatch()
+
+	/**
+	 * The PostgreSQL match of a column against a LIKE pattern: ILIKE is always case-insensitive there.
+	 *
+	 * @param string $column      The quoted column.
+	 * @param string $likePattern The quoted pattern.
+	 *
+	 * @return string
+	 */
+	private function postgresMatch(string $column, string $likePattern): string {
+		$expression = "{$column}::text";
+		if ($this->nullSafe === true) {
+			$expression = "COALESCE({$column}::text, '')";
+		}
+
+		return "{$expression} ILIKE {$likePattern}";
+	}//end postgresMatch()
 }//end class

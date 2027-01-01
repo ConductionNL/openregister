@@ -19,8 +19,6 @@ use PHPUnit\Framework\TestCase;
  *
  * Only a column that exists and is still NOT NULL is changed; each change is reported.
  *
- * @covers \OCA\OpenRegister\Migration\Version1Date20260423100000
- *
  * @spec openspec/changes/unit-test-coverage/tasks.md
  */
 class Version1Date20260423100000Test extends TestCase {

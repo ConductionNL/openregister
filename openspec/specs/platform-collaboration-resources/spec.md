@@ -52,4 +52,3 @@ members of those collections that the reader may access.
 - **GIVEN** a user who may read but not update an object
 - **WHEN** they remove it from a collection
 - **THEN** the removal is refused
-- @e2e exclude covered by tests/Unit/Collaboration/ObjectMembershipTest.php::testAReaderWithoutUpdateRightsCannotChangeMembership (phpunit)

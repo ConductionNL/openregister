@@ -19,7 +19,7 @@
  *
  * @link https://OpenRegister.app
  *
- * @spec openspec/changes/mdm-merge-engine/tasks.md#4.1
+ * @spec openspec/specs/mdm-merge/spec.md
  */
 
 declare(strict_types=1);
@@ -35,7 +35,7 @@ use Psr\Log\LoggerInterface;
 /**
  * Moves the reverse-FK source records of a merged-away master onto the survivor.
  *
- * @spec openspec/changes/mdm-merge-engine/tasks.md#4.1
+ * @spec openspec/specs/mdm-merge/spec.md
  */
 class MergeReverseFkRelinker {
 
@@ -45,7 +45,7 @@ class MergeReverseFkRelinker {
 	 * @param MergeObjectWrites $store Object access and logger.
 	 * @param SourceRecordResolver $sourceRecordResolver Mode-aware source-record resolver.
 	 *
-	 * @spec openspec/changes/mdm-merge-engine/tasks.md#4.1
+	 * @spec openspec/specs/mdm-merge/spec.md
 	 */
 	public function __construct(
 		private readonly MergeObjectWrites $store,
@@ -68,7 +68,7 @@ class MergeReverseFkRelinker {
 	 *
 	 * @return array<int, array{sourceUuid: string, referenceField: string, prior: string}>
 	 *
-	 * @spec openspec/changes/archive/2026-10-05-mdm-reverse-fk-source-resolution/tasks.md#3.2
+	 * @spec openspec/specs/mdm-reverse-fk-source-resolution/spec.md
 	 */
 	public function relinkReverseFk(MergeRun $run, array $survivorshipConfig): array {
 		$descriptor         = $this->sourceRecordResolver->reverseFkDescriptor(config: $survivorshipConfig);
@@ -238,7 +238,7 @@ class MergeReverseFkRelinker {
 	 *
 	 * @return bool True when source records are resolved by reverse FK.
 	 *
-	 * @spec openspec/changes/archive/2026-10-05-mdm-reverse-fk-source-resolution/tasks.md#3.2
+	 * @spec openspec/specs/mdm-reverse-fk-source-resolution/spec.md
 	 */
 	public function isReverseFk(array $config): bool {
 		return $this->sourceRecordResolver->isReverseFk(config: $config);

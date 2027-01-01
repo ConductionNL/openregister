@@ -143,6 +143,50 @@ class GeoSpatialEvaluatorTest extends TestCase {
 		$this->assertFalse($this->evaluator->matches($this->point(6.0, 52.1), $filter));
 	}//end testWithinExcludesPointOutside()
 
+	/**
+	 * Containment is decided by the polygon's edges, not its bounding box: in
+	 * an L-shaped area a point in the cut-out corner lies inside the bounding
+	 * box but outside the polygon, and is excluded.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/geo-metadata-kaart/spec.md#scenario-fallback-to-application-level-spatial-filtering
+	 */
+	public function testWithinAConcavePolygonExcludesThePointInItsNotch(): void {
+		$lShape = [
+			'type' => 'Polygon',
+			'coordinates' => [[
+				[5.0, 52.0],
+				[5.2, 52.0],
+				[5.2, 52.1],
+				[5.1, 52.1],
+				[5.1, 52.2],
+				[5.0, 52.2],
+				[5.0, 52.0],
+			]],
+		];
+		$filter = GeoFilter::fromWithinGeometry($lShape);
+
+		$this->assertTrue($this->evaluator->matches($this->point(5.05, 52.15), $filter), 'the upright arm');
+		$this->assertTrue($this->evaluator->matches($this->point(5.15, 52.05), $filter), 'the foot');
+		$this->assertFalse($this->evaluator->matches($this->point(5.15, 52.15), $filter), 'the cut-out corner');
+	}//end testWithinAConcavePolygonExcludesThePointInItsNotch()
+
+	/**
+	 * Haversine on a known short distance: 0.001 degree of latitude is about
+	 * 111.2 metres anywhere, so a radius of 110 m excludes the point and one of
+	 * 112 m includes it.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/geo-metadata-kaart/spec.md#scenario-fallback-to-application-level-spatial-filtering
+	 */
+	public function testTheRadiusTestIsAccurateToTheMetre(): void {
+		$this->assertEqualsWithDelta(111.19, $this->evaluator->haversineMeters(new \OCA\OpenRegister\Search\Service\Geo\GeoPoint(5.12, 52.09), new \OCA\OpenRegister\Search\Service\Geo\GeoPoint(5.12, 52.091)), 0.05);
+		$this->assertFalse($this->evaluator->matches($this->point(5.12, 52.091), GeoFilter::fromNearAndRadius(['lon' => 5.12, 'lat' => 52.09, 'radius' => 110])));
+		$this->assertTrue($this->evaluator->matches($this->point(5.12, 52.091), GeoFilter::fromNearAndRadius(['lon' => 5.12, 'lat' => 52.09, 'radius' => 112])));
+	}//end testTheRadiusTestIsAccurateToTheMetre()
+
 	public function testWithinRejectsNonPolygonPredicate(): void {
 		$this->expectException(InvalidArgumentException::class);
 		GeoFilter::fromWithinGeometry(['type' => 'Point', 'coordinates' => [5.1, 52.1]]);
