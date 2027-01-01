@@ -2655,3 +2655,5 @@ pat-check rc as=Rubenclaude-conduction expected=Rubenclaude-conduction pat=prese
 2027-01-01T21:17:59Z rc-8 start pat-check rc as=Rubenclaude-conduction expected=Rubenclaude-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL config skill:yes reviewskill:yes
 2027-01-01T21:30:03Z rc-1 start pat-check rc as=Rubenclaude-conduction verdict=NO-GRAPHQL config skill:yes reviewskill:yes
 2027-01-01T21:35:53Z rc-2 start pat-check rc as=Rubenclaude-conduction expected=Rubenclaude-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL config skill:yes reviewskill:no
+2027-01-01T22:17:09Z rc-2 end ConductionNL/pipelinq#6878 first slice in pipelinq#7114 (campaign report is a declared dashboard); claim kept
+- 2027-01-01T22:17:09Z rc-2 run-end 42m reason:other: auto mode refused one merge step in decidiq#3774 (conflict); rest of the ladder worked stories:ConductionNL/pipelinq#6878,ConductionNL/thematiq#4663 reviews:thematiq#4692,openregister#20803,portaliq#5776,shillinq#4420
