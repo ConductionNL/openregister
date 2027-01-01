@@ -31,10 +31,15 @@ use OCA\OpenRegister\Service\Lifecycle\StateFieldRules;
 use OCA\OpenRegister\Service\PropertyRbacRules;
 use OCA\OpenRegister\Service\StateHiddenProperties;
 use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 
 #[CoversClass(\OCA\OpenRegister\Service\StateHiddenProperties::class)]
+#[UsesClass(\OCA\OpenRegister\Db\Schema::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Lifecycle\StateFieldLists::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Lifecycle\StateFieldRules::class)]
+#[UsesClass(\OCA\OpenRegister\Service\PropertyRbacRules::class)]
 final class StateHiddenPropertiesTest extends TestCase {
 
 	/** @var array<int, array<string, mixed>> The data each resolve() was asked about. */

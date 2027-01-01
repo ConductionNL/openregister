@@ -68,6 +68,10 @@ use Psr\Log\LoggerInterface;
 #[UsesClass(ControllerSession::class)]
 #[UsesClass(ObjectAuditEvent::class)]
 #[UsesClass(ReviewerAssignment::class)]
+#[UsesClass(\OCA\OpenRegister\Controller\Support\ArchivalDestruction::class)]
+#[UsesClass(\OCA\OpenRegister\Controller\Support\ArchivalReview::class)]
+#[UsesClass(\OCA\OpenRegister\Controller\Support\ArchivalReviewOutcomes::class)]
+#[UsesClass(\OCA\OpenRegister\Db\ObjectEntity::class)]
 final class ArchivalReviewAssignmentsTest extends TestCase {
 
 	/**

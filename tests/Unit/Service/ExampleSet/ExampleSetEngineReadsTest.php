@@ -46,6 +46,8 @@ use Psr\Container\ContainerInterface;
 #[UsesClass(ExampleSetRowObject::class)]
 #[UsesClass(ExampleSetDateRefusal::class)]
 #[UsesClass(ObjectFindOptions::class)]
+#[UsesClass(\OCA\OpenRegister\Db\ObjectEntity::class)]
+#[UsesClass(\OCA\OpenRegister\Service\ExampleSet\ExampleSetDate::class)]
 final class ExampleSetEngineReadsTest extends TestCase
 {
     /**

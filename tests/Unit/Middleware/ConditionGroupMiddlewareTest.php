@@ -22,7 +22,7 @@ namespace OCA\OpenRegister\Tests\Unit\Middleware;
 
 use OCA\OpenRegister\Exception\ConditionGroupException;
 use OCA\OpenRegister\Middleware\ConditionGroupMiddleware;
-use OCA\OpenRegister\Service\Calculation\Query\UntranslatableCalculationException;
+use OCA\OpenRegister\Kernel\Contracts\Core\UntranslatableCalculationException;
 use OCP\AppFramework\Controller;
 use OCP\AppFramework\Http\JSONResponse;
 use PHPUnit\Framework\Attributes\CoversClass;
@@ -32,7 +32,7 @@ use RuntimeException;
 
 #[CoversClass(\OCA\OpenRegister\Middleware\ConditionGroupMiddleware::class)]
 #[UsesClass(\OCA\OpenRegister\Exception\ConditionGroupException::class)]
-#[UsesClass(\OCA\OpenRegister\Service\Calculation\Query\UntranslatableCalculationException::class)]
+#[UsesClass(\OCA\OpenRegister\Kernel\Contracts\Core\UntranslatableCalculationException::class)]
 class ConditionGroupMiddlewareTest extends TestCase {
 
 	/**
@@ -56,7 +56,7 @@ class ConditionGroupMiddlewareTest extends TestCase {
 	 * @spec openspec/specs/computed-fields/spec.md#requirement-read-time-evaluation
 	 */
 	public function testAnUntranslatableCalculationAnswers400NamingIt(): void {
-		$refusal = new UntranslatableCalculationException('score', 'it reads no date.');
+		$refusal = new UntranslatableCalculationException(calculation: 'score', reason: 'it reads no date.');
 
 		$response = (new ConditionGroupMiddleware())->afterException($this->createMock(Controller::class), 'index', $refusal);
 

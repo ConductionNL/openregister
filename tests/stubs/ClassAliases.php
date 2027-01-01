@@ -47,6 +47,11 @@ namespace OCA\OpenRegister\Kernel\Contracts\Core {
 }
 
 namespace OCA\OpenRegister\Listener {
+	interface PresencePushInterface extends \OCA\OpenRegister\Kernel\Contracts\Core\PresencePushInterface {
+	}
+}
+
+namespace OCA\OpenRegister\Listener {
 	interface UniqueConstraintListenerInterface extends \OCA\OpenRegister\Kernel\Contracts\Core\UniqueConstraintListenerInterface {
 	}
 }
@@ -58,6 +63,16 @@ namespace OCA\OpenRegister\Repair {
 
 namespace OCA\OpenRegister\Service\Aggregation {
 	interface AggregationRunnerInterface extends \OCA\OpenRegister\Kernel\Contracts\Core\AggregationRunnerInterface {
+	}
+}
+
+namespace OCA\OpenRegister\Service\ApiVersion {
+	interface ApiVersionInterface extends \OCA\OpenRegister\Kernel\Contracts\Core\ApiVersionInterface {
+	}
+}
+
+namespace OCA\OpenRegister\Service\ApiVersion {
+	interface ApiVersionNegotiationInterface extends \OCA\OpenRegister\Kernel\Contracts\Core\ApiVersionNegotiationInterface {
 	}
 }
 
@@ -168,6 +183,11 @@ namespace OCA\OpenRegister\Service {
 
 namespace OCA\OpenRegister\Service\Retention {
 	interface ExpiredObjectStoreInterface extends \OCA\OpenRegister\Kernel\Contracts\Core\ExpiredObjectStoreInterface {
+	}
+}
+
+namespace OCA\OpenRegister\Service\Schemas {
+	interface ExtendingFormDeclarationInterface extends \OCA\OpenRegister\Kernel\Contracts\Core\ExtendingFormDeclarationInterface {
 	}
 }
 

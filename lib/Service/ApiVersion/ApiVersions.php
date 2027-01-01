@@ -22,6 +22,8 @@ namespace OCA\OpenRegister\Service\ApiVersion;
 
 use OCA\OpenRegister\Kernel\Contracts\Core\ApiVersionsInterface;
 use OCP\IRequest;
+use OCA\OpenRegister\Kernel\Contracts\Core\ApiVersionInterface;
+use OCA\OpenRegister\Kernel\Contracts\Core\ApiVersionNegotiationInterface;
 
 /**
  * A thin facade over the version catalogue, the negotiator and the capabilities
