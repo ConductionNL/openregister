@@ -434,3 +434,5 @@ pat-check jc as=juanclaude-conduction expected=juanclaude-conduction pat=present
 - 2027-01-01T12:50:25Z jc-1 end ConductionNL/openregister#23557 red main (17 duplicate UsesClass imports) fixed in PR #23583
 - 2027-01-01T13:00:57Z jc-1 run-end 35m reason:context-full-of-contended-queue (other workers held the remaining reviews) stories:ConductionNL/openregister#23557
 2027-01-01T13:25:51Z jc-1 start pat-check jc as=juanclaude-conduction expected=juanclaude-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL config skill:yes reviewskill:yes
+- 2027-01-01T13:49:19Z jc-1 end ConductionNL/openregister#22099 reviewed APPROVE (archive of shared-credentials-and-flows; gate 16 false-positive noted, CI re-run needed)
+- 2027-01-01T13:49:19Z jc-1 run-end 35m reason:other: review queue empty after one review; remaining unit-size units outside services are shipped migrations, not safely refactorable without a Nextcloud test stack; siblings hold #22557/#22855 stories:ConductionNL/openregister#22099
