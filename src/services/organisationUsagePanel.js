@@ -1,4 +1,4 @@
-/**
+/*!
  * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
  * SPDX-License-Identifier: EUPL-1.2
  *
@@ -8,6 +8,7 @@
  *
  * @spec openspec/changes/declarative-pages-own-gap-1/specs/openregister-app-manifest/spec.md
  */
+
 import { getCanonicalLocale, translate as t } from '@nextcloud/l10n'
 import { formatUsageAmount, usageLines } from './organisationUsage.js'
 

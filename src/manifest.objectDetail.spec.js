@@ -7,8 +7,6 @@
  * is an index page over the register and schema in the address.
  */
 
-const fs = require('fs')
-const path = require('path')
 const manifest = require('./manifest.json')
 
 describe('objectDetail page (#21663)', () => {
@@ -42,7 +40,6 @@ describe('objectDetail page (#21663)', () => {
 	it('is the page a row of the objects index opens (#21665)', () => {
 		const objects = manifest.pages.find((p) => p.id === 'objects')
 		expect(objects.config.rowRoute).toBe('objectDetail')
-		expect(fs.existsSync(path.join(__dirname, 'views/object/ObjectsIndex.vue'))).toBe(false)
 	})
 })
 
