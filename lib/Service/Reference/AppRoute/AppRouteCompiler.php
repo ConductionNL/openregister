@@ -87,6 +87,8 @@ final class AppRouteCompiler {
 	 * @param array<string, mixed> $deepLink One deepLinks entry.
 	 *
 	 * @return AppRoute|null
+	 *
+	 * @SuppressWarnings(PHPMD.StaticAccess) AppRouteIndex::appIdOf() is a pure parser of the path; there is no instance to inject.
 	 */
 	private function deepLinkRoute(array $deepLink): ?AppRoute {
 		$template = $deepLink['urlTemplate'] ?? null;
@@ -97,23 +99,11 @@ final class AppRouteCompiler {
 		[$pattern, $params] = self::compilePath(path: $template);
 		$identifier         = self::identifierOf(params: $params);
 		if ($identifier === null || AppRouteIndex::appIdOf(path: $template) !== $this->appId) {
-			$this->logger?->debug(
-				message: '[AppRouteIndex] Skipped a deep link of {app} that names no object of its own app: {template}',
-				context: ['app' => $this->appId, 'template' => $template]
-			);
-			return null;
+			return $this->skipped(template: $template);
 		}
 
-		return new AppRoute(
-			appId: $this->appId,
-			kind: AppRoute::KIND_OBJECT,
-			source: AppRoute::SOURCE_DEEP_LINK,
-			pattern: $pattern,
-			params: $params,
-			identifier: $identifier,
-			registerSlug: (string)$deepLink['registerSlug'],
-			schemaSlug: (string)$deepLink['schemaSlug'],
-		);
+		$binding = ['source' => AppRoute::SOURCE_DEEP_LINK, 'register' => (string)$deepLink['registerSlug'], 'schema' => (string)$deepLink['schemaSlug']];
+		return $this->objectRoute(compiled: [$pattern, $params], binding: $binding);
 	}//end deepLinkRoute()
 
 	/**
@@ -149,14 +139,7 @@ final class AppRouteCompiler {
 	private function pageRoute(array $page, array $compiled): ?AppRoute {
 		[$pattern, $params] = $compiled;
 		if ($params === []) {
-			return new AppRoute(
-				appId: $this->appId,
-				kind: AppRoute::KIND_PAGE,
-				source: AppRoute::SOURCE_PAGE,
-				pattern: $pattern,
-				params: [],
-				pageId: self::pageIdOf(page: $page)
-			);
+			return $this->pageCard(pattern: $pattern, page: $page);
 		}
 
 		if (($page['type'] ?? null) !== 'detail' || self::identifierOf(params: $params) === null) {
@@ -175,7 +158,7 @@ final class AppRouteCompiler {
 	 * @return AppRoute|null
 	 */
 	private function detailRoute(array $page, array $compiled): ?AppRoute {
-		[$pattern, $params] = $compiled;
+		$params = $compiled[1];
 		$config = [];
 		if (is_array($page['config'] ?? null) === true) {
 			$config = $page['config'];
@@ -187,18 +170,66 @@ final class AppRouteCompiler {
 			return null;
 		}
 
+		$binding = ['source' => AppRoute::SOURCE_DETAIL, 'register' => $register, 'schema' => $schema, 'pageId' => self::pageIdOf(page: $page)];
+		return $this->objectRoute(compiled: $compiled, binding: $binding);
+	}//end detailRoute()
+
+	/**
+	 * An object route over a compiled pattern.
+	 *
+	 * @param array{0: string, 1: array<int, string>} $compiled The compiled pattern and its placeholder names.
+	 * @param array<string, string|null>              $binding  The source, and the register, schema and page id when literal.
+	 *
+	 * @return AppRoute
+	 */
+	private function objectRoute(array $compiled, array $binding): AppRoute {
+		[$pattern, $params] = $compiled;
 		return new AppRoute(
 			appId: $this->appId,
 			kind: AppRoute::KIND_OBJECT,
-			source: AppRoute::SOURCE_DETAIL,
+			source: (string)($binding['source'] ?? AppRoute::SOURCE_DETAIL),
 			pattern: $pattern,
 			params: $params,
 			identifier: self::identifierOf(params: $params),
-			registerSlug: $register,
-			schemaSlug: $schema,
+			registerSlug: $binding['register'] ?? null,
+			schemaSlug: $binding['schema'] ?? null,
+			pageId: $binding['pageId'] ?? null,
+		);
+	}//end objectRoute()
+
+	/**
+	 * The page card route of a page without parameters.
+	 *
+	 * @param string               $pattern The compiled pattern.
+	 * @param array<string, mixed> $page    The pages entry.
+	 *
+	 * @return AppRoute
+	 */
+	private function pageCard(string $pattern, array $page): AppRoute {
+		return new AppRoute(
+			appId: $this->appId,
+			kind: AppRoute::KIND_PAGE,
+			source: AppRoute::SOURCE_PAGE,
+			pattern: $pattern,
+			params: [],
 			pageId: self::pageIdOf(page: $page),
 		);
-	}//end detailRoute()
+	}//end pageCard()
+
+	/**
+	 * Log a deep link that names no object of its own app, and skip it.
+	 *
+	 * @param string $template The deep link's URL template.
+	 *
+	 * @return null
+	 */
+	private function skipped(string $template): null {
+		$this->logger?->debug(
+			message: '[AppRouteIndex] Skipped a deep link of {app} that names no object of its own app: {template}',
+			context: ['app' => $this->appId, 'template' => $template]
+		);
+		return null;
+	}//end skipped()
 
 	/**
 	 * Keep the first route per pattern, placeholder names aside; deep links come first, so they win.
