@@ -1,0 +1,9 @@
+playwright/e2e/context-object-table.spec.ts
+src/modules/grid/widgets/CardGridWidget.vue
+src/modules/grid/widgets/ObjectTableWidget.vue
+src/modules/grid/widgets/listWidget.js
+src/modules/grid/widgets/titleColumn.js
+src/modules/modals/EditRow.vue
+src/shared/components/ncVue/NcCard.vue
+src/shared/components/ncVue/NcTable.vue
+tests/frontend/titleColumn.test.mjs
