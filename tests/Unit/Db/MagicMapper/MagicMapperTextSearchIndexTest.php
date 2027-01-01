@@ -23,22 +23,23 @@ declare(strict_types=1);
 namespace OCA\OpenRegister\Tests\Unit\Db\MagicMapper;
 
 use Doctrine\DBAL\Platforms\MySQLPlatform;
+use OCA\OpenRegister\Tests\Unit\Db\MagicMapper\Support\MagicMapperFields;
 use Doctrine\DBAL\Platforms\PostgreSQLPlatform;
 use OCA\OpenRegister\Db\MagicMapper;
 use OCP\DB\IPreparedStatement;
 use OCP\DB\IResult;
 use OCP\IDBConnection;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\NullLogger;
 use ReflectionClass;
 
 /**
  * PostgreSQL with pg_trgm can; PostgreSQL without it and MariaDB cannot.
- *
- * @covers \OCA\OpenRegister\Db\MagicMapper::canBuildTextSearchIndex
- * @uses   \OCA\OpenRegister\Db\MagicMapper\MagicPgTrgmProbe
- * @uses   \OCA\OpenRegister\Db\MagicMapper
  */
+#[CoversClass(\OCA\OpenRegister\Db\MagicMapper::class)]
+#[UsesClass(\OCA\OpenRegister\Db\MagicMapper\MagicPgTrgmProbe::class)]
 final class MagicMapperTextSearchIndexTest extends TestCase {
 
 	/** @var array<int, string> */
@@ -75,9 +76,7 @@ final class MagicMapperTextSearchIndexTest extends TestCase {
 		$reflection = new ReflectionClass(MagicMapper::class);
 		$mapper     = $reflection->newInstanceWithoutConstructor();
 		foreach (['db' => $db, 'logger' => new NullLogger()] as $name => $value) {
-			$property = $reflection->getProperty($name);
-			$property->setAccessible(true);
-			$property->setValue($mapper, $value);
+			MagicMapperFields::set($name, $mapper, $value);
 		}
 
 		return $mapper;

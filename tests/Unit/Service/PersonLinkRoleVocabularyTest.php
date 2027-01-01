@@ -23,14 +23,19 @@ use OCA\OpenRegister\Service\PersonLinkService;
 use OCA\OpenRegister\Service\PersonLinkTargets;
 use OCA\OpenRegister\Service\UserLinkWriter;
 use OCP\AppFramework\Db\DoesNotExistException;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 
-/**
- * @covers \OCA\OpenRegister\Service\PersonLinkService
- * @uses \OCA\OpenRegister\Service\PersonLinkTargets
- * @uses \OCA\OpenRegister\Db\Schema
- * @uses \OCA\OpenRegister\Db\Schema\VocabularyEntries
- */
+#[CoversClass(\OCA\OpenRegister\Service\PersonLinkService::class)]
+#[UsesClass(\OCA\OpenRegister\Service\PersonLinkTargets::class)]
+#[UsesClass(\OCA\OpenRegister\Db\Schema::class)]
+#[UsesClass(\OCA\OpenRegister\Db\Schema\VocabularyEntries::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\AppInfo\ClassAliasMap::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Db\Schema\SchemaHydrateInput::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Service\PersonLinkChanges::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Service\PersonLinkContactWriter::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Service\PersonLinkRoles::class)]
 final class PersonLinkRoleVocabularyTest extends TestCase {
 
 	/**

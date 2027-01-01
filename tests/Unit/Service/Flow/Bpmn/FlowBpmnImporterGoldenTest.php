@@ -31,20 +31,20 @@ use OCA\OpenRegister\Service\Flow\Bpmn\BpmnSchemaValidator;
 use OCA\OpenRegister\Service\Flow\Bpmn\BpmnVocabulary;
 use OCA\OpenRegister\Service\Flow\Bpmn\FlowBpmnExporter;
 use OCA\OpenRegister\Service\Flow\Bpmn\FlowBpmnImporter;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use Throwable;
 
-/**
- * @covers \OCA\OpenRegister\Service\Flow\Bpmn\FlowBpmnImporter
- * @uses \OCA\OpenRegister\Exception\BpmnImportRefused
- * @uses \OCA\OpenRegister\Exception\BpmnSchemaInvalid
- * @uses \OCA\OpenRegister\Service\Flow\Bpmn\BpmnDiagramLayout
- * @uses \OCA\OpenRegister\Service\Flow\Bpmn\BpmnImportPass
- * @uses \OCA\OpenRegister\Service\Flow\Bpmn\BpmnMappingReport
- * @uses \OCA\OpenRegister\Service\Flow\Bpmn\BpmnReading
- * @uses \OCA\OpenRegister\Service\Flow\Bpmn\BpmnSchemaValidator
- * @uses \OCA\OpenRegister\Service\Flow\Bpmn\BpmnVocabulary
- */
+#[CoversClass(\OCA\OpenRegister\Service\Flow\Bpmn\FlowBpmnImporter::class)]
+#[UsesClass(\OCA\OpenRegister\Exception\BpmnImportRefused::class)]
+#[UsesClass(\OCA\OpenRegister\Exception\BpmnSchemaInvalid::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Flow\Bpmn\BpmnDiagramLayout::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Flow\Bpmn\BpmnImportPass::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Flow\Bpmn\BpmnMappingReport::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Flow\Bpmn\BpmnReading::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Flow\Bpmn\BpmnSchemaValidator::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Flow\Bpmn\BpmnVocabulary::class)]
 class FlowBpmnImporterGoldenTest extends TestCase {
 
 	/**

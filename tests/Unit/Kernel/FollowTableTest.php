@@ -26,13 +26,13 @@ namespace OCA\OpenRegister\Tests\Unit\Kernel;
 use OCA\OpenRegister\Kernel\Contracts\Core\FollowTableInterface;
 use OCA\OpenRegister\Notifications\Db\WatcherMapper;
 use OCA\OpenRegister\Notifications\Db\WatcherMapperInterface;
+use PHPUnit\Framework\Attributes\CoversNothing;
 use PHPUnit\Framework\TestCase;
 
 /**
  * The watcher mapper's table is the Core-owned follow table name.
- *
- * @coversNothing
  */
+#[CoversNothing]
 final class FollowTableTest extends TestCase {
 
 	public function testTheFollowTableKeepsItsName(): void {

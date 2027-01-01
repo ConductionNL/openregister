@@ -17,15 +17,14 @@ namespace OCA\OpenRegister\Tests\Unit\Service\Interaction;
 use OCA\OpenRegister\Db\AuditTrailMapperInterface;
 use OCA\OpenRegister\Service\Interaction\ReadHistoryService;
 use OCA\OpenRegister\Kernel\Contracts\AppSettingsInterface;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 use Psr\Container\ContainerInterface;
 use Psr\Log\LoggerInterface;
 use RuntimeException;
 
-/**
- * @covers \OCA\OpenRegister\Service\Interaction\ReadHistoryService
- */
+#[CoversClass(\OCA\OpenRegister\Service\Interaction\ReadHistoryService::class)]
 final class ReadHistoryAuditTrailEnabledTest extends TestCase {
 
 	/**

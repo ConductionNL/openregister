@@ -29,6 +29,7 @@ use OCA\OpenRegister\Repair\LogDanglingLinkedTypes;
 use OCA\OpenRegister\Service\Integration\IntegrationRegistry;
 use OCP\AppFramework\Db\Entity;
 use OCP\Migration\IOutput;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Container\ContainerInterface;
 use Psr\Log\AbstractLogger;
@@ -36,9 +37,8 @@ use RuntimeException;
 
 /**
  * Pins every output and log line run() produces for a fixed set of schema shapes.
- *
- * @covers \OCA\OpenRegister\Repair\LogDanglingLinkedTypes
  */
+#[CoversClass(\OCA\OpenRegister\Repair\LogDanglingLinkedTypes::class)]
 class LogDanglingLinkedTypesGoldenTest extends TestCase {
 
 	/**

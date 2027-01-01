@@ -18,12 +18,12 @@ declare(strict_types=1);
 namespace OCA\OpenRegister\Tests\Unit\Service\Lifecycle;
 
 use OCA\OpenRegister\Service\Lifecycle\LifecycleEdgesValidator;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 
-/**
- * @covers \OCA\OpenRegister\Service\Lifecycle\LifecycleEdgesValidator
- * @uses \OCA\OpenRegister\Service\Lifecycle\LifecycleEdgesOptionsCheck
- */
+#[CoversClass(\OCA\OpenRegister\Service\Lifecycle\LifecycleEdgesValidator::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Lifecycle\LifecycleEdgesOptionsCheck::class)]
 final class LifecycleEdgesValidatorMessagesTest extends TestCase {
 
 	/**

@@ -6,7 +6,7 @@
  * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
  * SPDX-License-Identifier: EUPL-1.2
  *
- * @spec openspec/changes/or-form-and-journey-registry/specs/form-and-journey-registry/spec.md#requirement-anonymous-submission-must-be-throttled-and-must-stamp-no-ownership
+ * @spec openspec/specs/form-and-journey-registry/spec.md#requirement-anonymous-submission-must-be-throttled-and-must-stamp-no-ownership
  */
 
 declare(strict_types=1);
@@ -37,6 +37,8 @@ use OCP\IRequest;
 use OCP\IUser;
 use OCP\IUserSession;
 use OCP\Security\Bruteforce\IThrottler;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
@@ -45,29 +47,35 @@ use RuntimeException;
 
 /**
  * The controller over the real run service, with the stored journeys and the submit path mocked.
- *
- * @covers \OCA\OpenRegister\Controller\JourneyRunController
- * @uses \OCA\OpenRegister\Service\Form\JourneyRunService
- * @uses \OCA\OpenRegister\Service\Form\JourneyDefinition
- * @uses \OCA\OpenRegister\Service\Form\LocalConditionEvaluator
- * @uses \OCA\OpenRegister\Service\Form\FormSubmission
- * @uses \OCA\OpenRegister\Service\Form\FormSubmitter
- * @uses \OCA\OpenRegister\Exception\FormSubmitRefusedException
- * @uses \OCA\OpenRegister\Service\Object\DraftOwner
- * @uses \OCA\OpenRegister\Db\ObjectEntity
- * @uses \OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindOptions
- * @uses \OCA\OpenRegister\Kernel\Contracts\Value\BulkBatchDefaults
- * @uses \OCA\OpenRegister\Kernel\Contracts\Value\BulkSaveOptions
- * @uses \OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindTarget
- * @uses \OCA\OpenRegister\Kernel\Contracts\Value\ObjectSaveOptions
- * @uses \OCA\OpenRegister\Kernel\Contracts\Value\SaveActor
- * @uses \OCA\OpenRegister\Kernel\Contracts\Value\SavePolicy
- * @uses \OCA\OpenRegister\Contract\ObjectFindOptions
- * @uses \OCA\OpenRegister\Service\Form\JourneyRepeatingCommit
- * @uses \OCA\OpenRegister\Service\Form\JourneyRunStore
- * @uses \OCA\OpenRegister\Service\Form\JourneyRunLookup
- * @uses \OCA\OpenRegister\Service\Form\JourneyStepInput
  */
+#[CoversClass(\OCA\OpenRegister\Controller\JourneyRunController::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Form\JourneyRunService::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Form\JourneyDefinition::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Form\LocalConditionEvaluator::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Form\FormSubmission::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Form\FormSubmitter::class)]
+#[UsesClass(\OCA\OpenRegister\Exception\FormSubmitRefusedException::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Object\DraftOwner::class)]
+#[UsesClass(\OCA\OpenRegister\Db\ObjectEntity::class)]
+#[UsesClass(\OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindOptions::class)]
+#[UsesClass(\OCA\OpenRegister\Kernel\Contracts\Value\BulkBatchDefaults::class)]
+#[UsesClass(\OCA\OpenRegister\Kernel\Contracts\Value\BulkSaveOptions::class)]
+#[UsesClass(\OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindTarget::class)]
+#[UsesClass(\OCA\OpenRegister\Kernel\Contracts\Value\ObjectSaveOptions::class)]
+#[UsesClass(\OCA\OpenRegister\Kernel\Contracts\Value\SaveActor::class)]
+#[UsesClass(\OCA\OpenRegister\Kernel\Contracts\Value\SavePolicy::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Form\JourneyRepeatingCommit::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Form\JourneyRunLookup::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Form\JourneyStepInput::class)]
+#[UsesClass(\OCA\OpenRegister\Controller\Support\JourneyRunGuard::class)]
+#[UsesClass(\OCA\OpenRegister\Controller\Support\JourneyRunServices::class)]
+#[UsesClass(\OCA\OpenRegister\Controller\Support\JourneyRunSubject::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Form\JourneyRunStore::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\AppInfo\ClassAliasMap::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Service\Form\JourneyFieldNames::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Service\Form\JourneyItemStamps::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Service\Form\JourneyRunResume::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Service\Form\JourneyStepCommit::class)]
 class JourneyRunControllerTest extends TestCase {
 
 	/**

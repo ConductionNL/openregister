@@ -24,21 +24,22 @@ namespace OCA\OpenRegister\Tests\Unit\Service\Settings;
 
 use OCA\OpenRegister\Service\Settings\AnonymisationSettingsNormaliser;
 use OCA\OpenRegister\Service\Settings\FileSettingsHandler;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 
 /**
  * Pins AnonymisationSettingsNormaliser::normaliseRetention, that FileSettingsHandler's
  * delegates, and that a save stores the normalised retention.
- *
- * @covers \OCA\OpenRegister\Service\Settings\AnonymisationSettingsNormaliser
- * @covers \OCA\OpenRegister\Service\Settings\FileSettingsHandler
- * @uses \OCA\OpenRegister\Service\Settings\ReviewDefaultSetting
- * @uses \OCA\OpenRegister\Service\Settings\OpenAnonymiserPasswordStore
- * @uses \OCA\OpenRegister\Service\Settings\AnonymisationSettingsForm
- * @uses \OCA\OpenRegister\Kernel\Contracts\CapacityPolicy
- * @uses \OCA\OpenRegister\Service\Anonymisation\OfficialsSource
- * @uses \OCA\OpenRegister\Service\Anonymisation\PersonRegisterSource
  */
+#[CoversClass(\OCA\OpenRegister\Service\Settings\AnonymisationSettingsNormaliser::class)]
+#[CoversClass(\OCA\OpenRegister\Service\Settings\FileSettingsHandler::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Settings\ReviewDefaultSetting::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Settings\OpenAnonymiserPasswordStore::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Settings\AnonymisationSettingsForm::class)]
+#[UsesClass(\OCA\OpenRegister\Kernel\Contracts\CapacityPolicy::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Anonymisation\OfficialsSource::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Anonymisation\PersonRegisterSource::class)]
 final class OriginalRetentionNormaliserTest extends TestCase {
 
 	/**

@@ -12,7 +12,7 @@
  *
  * @link https://www.OpenRegister.app
  *
- * @spec openspec/changes/generated-identifier/specs/computed-fields/spec.md#requirement-a-property-declares-a-generated-identifier-from-a-sequence-and-a-format
+ * @spec openspec/specs/computed-fields/spec.md#requirement-a-property-declares-a-generated-identifier-from-a-sequence-and-a-format
  */
 
 declare(strict_types=1);
@@ -27,6 +27,8 @@ use OCA\OpenRegister\Kernel\Contracts\Core\RunningNumbersInterface;
 use OCA\OpenRegister\Listener\GeneratedIdentifierDeclarations;
 use OCA\OpenRegister\Listener\GeneratedIdentifierIssuer;
 use OCA\OpenRegister\Service\Schemas\GeneratedIdentifierDeclaration;
+use PHPUnit\Framework\Attributes\CoversMethod;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
@@ -34,9 +36,12 @@ use RuntimeException;
 
 /**
  * The issuer fills an empty declared property, keeps a supplied one and refuses a create it cannot number.
- *
- * @coversDefaultClass \OCA\OpenRegister\Listener\GeneratedIdentifierIssuer
  */
+#[CoversMethod(\OCA\OpenRegister\Listener\GeneratedIdentifierIssuer::class, 'fill')]
+#[UsesClass(\OCA\OpenRegister\Db\ObjectEntity::class)]
+#[UsesClass(\OCA\OpenRegister\Db\Schema::class)]
+#[UsesClass(\OCA\OpenRegister\Event\ObjectCreatingEvent::class)]
+#[UsesClass(\OCA\OpenRegister\Listener\GeneratedIdentifierDeclarations::class)]
 class GeneratedIdentifierIssuerTest extends TestCase {
 
 	/**
@@ -132,8 +137,6 @@ class GeneratedIdentifierIssuerTest extends TestCase {
 	 * An empty declared property gets the next number in its format, and other data stays.
 	 *
 	 * @return void
-	 *
-	 * @covers ::fill
 	 */
 	public function testAnEmptyPropertyGetsTheNextNumber(): void {
 		$this->declare(annotation: ['sequence' => 'case', 'format' => 'Z-{seq:4}']);
@@ -152,8 +155,6 @@ class GeneratedIdentifierIssuerTest extends TestCase {
 	 * A supplied value is kept and the counter is pushed past it.
 	 *
 	 * @return void
-	 *
-	 * @covers ::fill
 	 */
 	public function testASuppliedValueIsKeptAndTheCounterAdvanced(): void {
 		$this->declare(annotation: ['sequence' => 'case', 'format' => 'Z-{seq:4}']);
@@ -171,8 +172,6 @@ class GeneratedIdentifierIssuerTest extends TestCase {
 	 * A counter that fails refuses the create, says which property and sequence, and writes nothing.
 	 *
 	 * @return void
-	 *
-	 * @covers ::fill
 	 */
 	public function testAFailingCounterRefusesTheCreate(): void {
 		$this->declare(annotation: ['sequence' => 'case', 'format' => 'Z-{seq:4}']);
@@ -195,8 +194,6 @@ class GeneratedIdentifierIssuerTest extends TestCase {
 	 * A long partition value is hashed into a key that fits the scope_key column.
 	 *
 	 * @return void
-	 *
-	 * @covers ::fill
 	 */
 	public function testALongPartitionValueGetsAKeyThatFits(): void {
 		$this->declare(annotation: ['sequence' => 'case', 'format' => '{seq:3}', 'partitionBy' => 'unit']);
@@ -222,8 +219,6 @@ class GeneratedIdentifierIssuerTest extends TestCase {
 	 * An object whose schema declares nothing is left alone and takes no number.
 	 *
 	 * @return void
-	 *
-	 * @covers ::fill
 	 */
 	public function testAnObjectWithoutDeclarationsIsLeftAlone(): void {
 		$schema = new Schema();

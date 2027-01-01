@@ -36,56 +36,53 @@ use OCA\OpenRegister\Mcp\Tool\ApplicationTool;
 use OCA\OpenRegister\Mcp\Tool\ObjectsTool;
 use OCA\OpenRegister\Mcp\Tool\RegisterTool;
 use OCA\OpenRegister\Mcp\Tool\SchemaTool;
-use OCA\OpenRegister\Service\RegisterServiceInterface;
+use OCA\OpenRegister\Kernel\Contracts\Core\RegisterServiceInterface;
 use OCA\OpenRegister\Service\Schema\IncomingDefinition;
 use OCA\OpenRegister\Service\Schema\SchemaChangeRecord;
 use OCA\OpenRegister\Service\Schema\SchemaChangeSet;
 use OCA\OpenRegister\Kernel\Contracts\Core\SchemaEvolutionInterface;
 use OCP\AppFramework\Db\DoesNotExistException;
 use OCP\IUserSession;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectSaveOptions;
 
 /**
  * Pins what the agent, application, schema and register MCP tools write and return.
- *
- * @covers \OCA\OpenRegister\Mcp\Tool\AgentTool
- * @covers \OCA\OpenRegister\Mcp\Tool\ApplicationTool
- * @covers \OCA\OpenRegister\Mcp\Tool\SchemaTool
- * @covers \OCA\OpenRegister\Mcp\Tool\RegisterTool
- * @covers \OCA\OpenRegister\Mcp\Tool\ObjectsTool
- * @uses \OCA\OpenRegister\Db\Application
- * @uses \OCA\OpenRegister\Db\ObjectEntity
- * @uses \OCA\OpenRegister\Db\Register
- * @uses \OCA\OpenRegister\Db\Schema
- * @uses \OCA\OpenRegister\Kernel\Contracts\ListQuery
- * @uses \OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindTarget
- * @uses \OCA\OpenRegister\Kernel\Contracts\Value\ObjectSaveOptions
- * @uses \OCA\OpenRegister\Kernel\Contracts\Value\SaveActor
- * @uses \OCA\OpenRegister\Kernel\Contracts\Value\SavePolicy
- * @uses \OCA\OpenRegister\Mcp\Db\Agent
- * @uses \OCA\OpenRegister\Mcp\Tool\AbstractTool
- * @uses \OCA\OpenRegister\Mcp\Tool\CreateAgentCommand
- * @uses \OCA\OpenRegister\Mcp\Tool\CreateObjectCommand
- * @uses \OCA\OpenRegister\Mcp\Tool\CreateRegisterCommand
- * @uses \OCA\OpenRegister\Mcp\Tool\ListSchemasQuery
- * @uses \OCA\OpenRegister\Mcp\Tool\ToolCallTrail
- * @uses \OCA\OpenRegister\Mcp\Tool\UpdateAgentCommand
- * @uses \OCA\OpenRegister\Mcp\Tool\UpdateApplicationCommand
- * @uses \OCA\OpenRegister\Mcp\Tool\UpdateRegisterCommand
- * @uses \OCA\OpenRegister\Mcp\Tool\UpdateSchemaCommand
- * @uses \OCA\OpenRegister\Service\Schema\IncomingDefinition
- * @uses \OCA\OpenRegister\Service\Schema\SchemaChangeRecord
- * @uses \OCA\OpenRegister\Service\Schema\SchemaChangeSet
- * @uses \OCA\OpenRegister\Mcp\Tool\CreateApplicationCommand
- * @uses \OCA\OpenRegister\Mcp\Tool\CreateSchemaCommand
- * @uses \OCA\OpenRegister\Contract\ObjectFindTarget
- * @uses \OCA\OpenRegister\Contract\ObjectSaveOptions
- * @uses \OCA\OpenRegister\Contract\SaveActor
- * @uses \OCA\OpenRegister\Contract\SavePolicy
- * @uses \OCA\OpenRegister\Db\HydrationKey
  */
+#[CoversClass(\OCA\OpenRegister\Mcp\Tool\AgentTool::class)]
+#[CoversClass(\OCA\OpenRegister\Mcp\Tool\ApplicationTool::class)]
+#[CoversClass(\OCA\OpenRegister\Mcp\Tool\SchemaTool::class)]
+#[CoversClass(\OCA\OpenRegister\Mcp\Tool\RegisterTool::class)]
+#[CoversClass(\OCA\OpenRegister\Mcp\Tool\ObjectsTool::class)]
+#[UsesClass(\OCA\OpenRegister\Db\Application::class)]
+#[UsesClass(\OCA\OpenRegister\Db\ObjectEntity::class)]
+#[UsesClass(\OCA\OpenRegister\Db\Register::class)]
+#[UsesClass(\OCA\OpenRegister\Db\Schema::class)]
+#[UsesClass(\OCA\OpenRegister\Kernel\Contracts\ListQuery::class)]
+#[UsesClass(\OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindTarget::class)]
+#[UsesClass(\OCA\OpenRegister\Kernel\Contracts\Value\ObjectSaveOptions::class)]
+#[UsesClass(\OCA\OpenRegister\Kernel\Contracts\Value\SaveActor::class)]
+#[UsesClass(\OCA\OpenRegister\Kernel\Contracts\Value\SavePolicy::class)]
+#[UsesClass(\OCA\OpenRegister\Mcp\Db\Agent::class)]
+#[UsesClass(\OCA\OpenRegister\Mcp\Tool\AbstractTool::class)]
+#[UsesClass(\OCA\OpenRegister\Mcp\Tool\CreateAgentCommand::class)]
+#[UsesClass(\OCA\OpenRegister\Mcp\Tool\CreateObjectCommand::class)]
+#[UsesClass(\OCA\OpenRegister\Mcp\Tool\CreateRegisterCommand::class)]
+#[UsesClass(\OCA\OpenRegister\Mcp\Tool\ListSchemasQuery::class)]
+#[UsesClass(\OCA\OpenRegister\Mcp\Tool\ToolCallTrail::class)]
+#[UsesClass(\OCA\OpenRegister\Mcp\Tool\UpdateAgentCommand::class)]
+#[UsesClass(\OCA\OpenRegister\Mcp\Tool\UpdateApplicationCommand::class)]
+#[UsesClass(\OCA\OpenRegister\Mcp\Tool\UpdateRegisterCommand::class)]
+#[UsesClass(\OCA\OpenRegister\Mcp\Tool\UpdateSchemaCommand::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Schema\IncomingDefinition::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Schema\SchemaChangeRecord::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Schema\SchemaChangeSet::class)]
+#[UsesClass(\OCA\OpenRegister\Mcp\Tool\CreateApplicationCommand::class)]
+#[UsesClass(\OCA\OpenRegister\Mcp\Tool\CreateSchemaCommand::class)]
+#[UsesClass(\OCA\OpenRegister\Db\HydrationKey::class)]
 class CrudToolsCharacterisationTest extends TestCase
 {
 

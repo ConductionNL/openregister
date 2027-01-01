@@ -16,13 +16,12 @@ namespace OCA\OpenRegister\Tests\Unit\AppHost\Service;
 
 use OCA\OpenRegister\AppHost\Service\FeatureToggleService;
 use OCP\IAppConfig;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Container\ContainerInterface;
 use Psr\Log\LoggerInterface;
 
-/**
- * @covers \OCA\OpenRegister\AppHost\Service\FeatureToggleService
- */
+#[CoversClass(\OCA\OpenRegister\AppHost\Service\FeatureToggleService::class)]
 final class FeatureToggleUndeclaredKeyTest extends TestCase {
 
 	private const DECLARATIONS = [

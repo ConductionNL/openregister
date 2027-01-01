@@ -26,7 +26,9 @@ use EasyRdf\Graph;
 use EasyRdf\Literal;
 use EasyRdf\Resource;
 use InvalidArgumentException;
+use OCA\OpenRegister\Service\Shacl\PathCompiler;
 use OCA\OpenRegister\Service\Shacl\PathLimitExceededException;
+use OCA\OpenRegister\Service\Shacl\PathWalker;
 use OCA\OpenRegister\Service\Shacl\PropertyPath;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\DataProvider;
@@ -39,6 +41,8 @@ use PHPUnit\Framework\TestCase;
  * @spec openspec/changes/shacl-validation/tasks.md#task-2.3
  */
 #[CoversClass(PropertyPath::class)]
+#[CoversClass(PathCompiler::class)]
+#[CoversClass(PathWalker::class)]
 #[CoversClass(PathLimitExceededException::class)]
 final class PropertyPathTest extends TestCase {
 
@@ -86,7 +90,7 @@ TTL;
 
 		return array_map(
 			static fn (Resource|Literal $node): string => $node instanceof Resource ? str_replace('http://example.org/', '', $node->getUri()) : (string)$node->getValue(),
-			$paths->values($graph, $graph->resource('http://example.org/'.$focus), $compiled)
+			$paths->over(data: $graph)->values(focus: $graph->resource('http://example.org/'.$focus), path: $compiled)
 		);
 	}//end reach()
 
@@ -166,4 +170,47 @@ TTL;
 		$this->expectException(InvalidArgumentException::class);
 		$this->reach('( ex:child )', 'a');
 	}//end testAMalformedPathIsRefused()
+	/**
+	 * A path list longer than the nesting cap, a cyclic list and a list that
+	 * does not end in rdf:nil are refused, never compiled as far as they go.
+	 *
+	 * @return void
+	 */
+	public function testAnOverlongCyclicOrOpenListIsRefused(): void {
+		$members = static fn (int $count): string => '( '.implode(' ', array_map(static fn (int $n): string => 'ex:p'.$n, range(1, $count))).' )';
+		$shapes  = $this->graph(self::PREFIXES.'ex:shape sh:path '.$members(32).' .');
+		$path    = (new PropertyPath())->compile($shapes, $shapes->get('http://example.org/shape', '<http://www.w3.org/ns/shacl#path>'));
+		$this->assertCount(32, $path['sequence'], 'a list of exactly the cap compiles whole');
+
+		$rdf    = 'http://www.w3.org/1999/02/22-rdf-syntax-ns#';
+		$lists  = [
+			'more than 32 members'   => $members(33),
+			'is cyclic'              => '_:l1 . _:l1 <'.$rdf.'first> ex:a ; <'.$rdf.'rest> _:l2 . _:l2 <'.$rdf.'first> ex:b ; <'.$rdf.'rest> _:l1',
+			'does not end in rdf:nil' => '_:l1 . _:l1 <'.$rdf.'first> ex:a ; <'.$rdf.'rest> _:l2 . _:l2 <'.$rdf.'first> ex:b',
+		];
+		foreach ($lists as $reason => $list) {
+			try {
+				$this->reach($list, 'a');
+				$this->fail('A path list that '.$reason.' was compiled.');
+			} catch (InvalidArgumentException $refusal) {
+				$this->assertStringContainsString($reason, $refusal->getMessage());
+			}
+		}
+	}//end testAnOverlongCyclicOrOpenListIsRefused()
+
+	/**
+	 * A path nested deeper than the cap is refused; one at the cap compiles.
+	 *
+	 * @return void
+	 */
+	public function testAPathNestedDeeperThanTheCapIsRefused(): void {
+		$nested = static fn (int $levels): string => str_repeat('[ sh:inversePath ', $levels).'ex:child'.str_repeat(' ]', $levels);
+		$shapes = $this->graph(self::PREFIXES.'ex:shape sh:path '.$nested(32).' .');
+		$path   = (new PropertyPath())->compile($shapes, $shapes->get('http://example.org/shape', '<http://www.w3.org/ns/shacl#path>'));
+		$this->assertArrayHasKey('inverse', $path, 'a path nested exactly to the cap compiles');
+
+		$this->expectException(InvalidArgumentException::class);
+		$this->expectExceptionMessage('A property path nests deeper than 32 levels.');
+		$this->reach($nested(33), 'a');
+	}//end testAPathNestedDeeperThanTheCapIsRefused()
 }//end class

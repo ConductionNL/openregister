@@ -19,16 +19,16 @@ use OCA\OpenRegister\Service\Object\SaveObject\FilePropertyLog;
 use OCA\OpenRegister\Service\Object\SaveObject\FilePropertyTarget;
 use OCA\OpenRegister\Service\Object\SaveObject\FileStoreRequest;
 use OCP\Files\File;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 
-/**
- * @covers \OCA\OpenRegister\Service\Object\SaveObject\FilePropertyFiles
- * @uses   \OCA\OpenRegister\Service\Object\SaveObject\FilePropertyLog
- * @uses   \OCA\OpenRegister\Service\Object\SaveObject\FilePropertyTarget
- * @uses   \OCA\OpenRegister\Service\Object\SaveObject\FileStoreRequest
- * @uses   \OCA\OpenRegister\Db\ObjectEntity
- */
+#[CoversClass(\OCA\OpenRegister\Service\Object\SaveObject\FilePropertyFiles::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Object\SaveObject\FilePropertyLog::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Object\SaveObject\FilePropertyTarget::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Object\SaveObject\FileStoreRequest::class)]
+#[UsesClass(\OCA\OpenRegister\Db\ObjectEntity::class)]
 final class FilePropertyFilesTest extends TestCase {
 
 	/**

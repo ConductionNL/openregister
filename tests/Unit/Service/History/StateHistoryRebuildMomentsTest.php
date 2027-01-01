@@ -21,15 +21,15 @@ use DateTime;
 use OCA\OpenRegister\Db\AuditTrailMapperInterface;
 use OCA\OpenRegister\Db\StateHistoryMapperInterface;
 use OCA\OpenRegister\Service\History\StateHistoryRebuild;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 
 /**
  * A moment recorded as a DateTime is used as is; a change without a moment is skipped;
  * a change that clears the state ends the previous interval and starts none.
- *
- * @covers \OCA\OpenRegister\Service\History\StateHistoryRebuild
  */
+#[CoversClass(\OCA\OpenRegister\Service\History\StateHistoryRebuild::class)]
 class StateHistoryRebuildMomentsTest extends TestCase {
 
 	/**

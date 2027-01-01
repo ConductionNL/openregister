@@ -1,4 +1,4 @@
-/**
+/*!
  * The admin settings page reads in as few waves as it can: the file section
  * and the LLM section send their independent reads at mount, the LLM section
  * reuses the LLM settings it loaded, and the pipeline list does not read again
@@ -8,6 +8,7 @@
  * @license EUPL-1.2
  * @copyright 2026 Conduction B.V.
  */
+
 import axios from '@nextcloud/axios'
 import AnonymisationPipelineList from './AnonymisationPipelineList.vue'
 import FileConfiguration from './FileConfiguration.vue'

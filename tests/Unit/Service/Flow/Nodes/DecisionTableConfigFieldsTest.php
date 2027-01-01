@@ -16,11 +16,10 @@ namespace OCA\OpenRegister\Tests\Unit\Service\Flow\Nodes;
 use OCA\OpenRegister\Service\Dmn\DecisionTableStore;
 use OCA\OpenRegister\Service\Flow\Nodes\DecisionTableConfigFields;
 use OCP\IL10N;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 
-/**
- * @covers \OCA\OpenRegister\Service\Flow\Nodes\DecisionTableConfigFields
- */
+#[CoversClass(\OCA\OpenRegister\Service\Flow\Nodes\DecisionTableConfigFields::class)]
 final class DecisionTableConfigFieldsTest extends TestCase {
 
 	/**

@@ -31,35 +31,37 @@ use OCA\OpenRegister\Db\SchemaMapper\SchemaDeclarationOrder;
 use OCA\OpenRegister\Notifications\Listener\NotificationDeclarationCheckListener;
 use OCA\OpenRegister\Notifications\Service\Notification\NotificationDeclarationException;
 use OCP\EventDispatcher\Event;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 use Psr\Log\NullLogger;
 
 /**
  * The listener contributes one check, in the notification slot, that follows the save's warn mode.
- *
- * @covers \OCA\OpenRegister\Notifications\Listener\NotificationDeclarationCheckListener
- * @covers \OCA\OpenRegister\Db\SchemaMapper\SchemaDeclarationChecksEvent
- * @uses   \OCA\OpenRegister\Db\SchemaMapper\NotificationAnnotationCheck
- * @uses   \OCA\OpenRegister\Db\SchemaMapper\PositionedDeclarationCheck
- * @uses \OCA\OpenRegister\Db\Schema
- * @uses \OCA\OpenRegister\Db\SchemaMapper\SchemaAnnotation
- * @uses \OCA\OpenRegister\Db\Schema\ConfigurationEntryRules
- * @uses \OCA\OpenRegister\Db\Schema\ConfigurationValidator
- * @uses \OCA\OpenRegister\Notifications\Service\Notification\DeclaredTrigger
- * @uses \OCA\OpenRegister\Notifications\Service\Notification\ForcedChannelPolicy
- * @uses \OCA\OpenRegister\Notifications\Service\Notification\LinkableUrl
- * @uses \OCA\OpenRegister\Notifications\Service\Notification\NotificationAnnotationValidator
- * @uses \OCA\OpenRegister\Notifications\Service\Notification\NotificationAnnotationValidators
- * @uses \OCA\OpenRegister\Notifications\Service\Notification\NotificationContentValidator
- * @uses \OCA\OpenRegister\Notifications\Service\Notification\NotificationDeclarationException
- * @uses \OCA\OpenRegister\Notifications\Service\Notification\NotificationRecipientValidator
- * @uses \OCA\OpenRegister\Notifications\Service\Notification\NotificationReminderValidator
- * @uses \OCA\OpenRegister\Notifications\Service\Notification\NotificationRuleContext
- * @uses \OCA\OpenRegister\Notifications\Service\Notification\NotificationSchemaFacts
- * @uses \OCA\OpenRegister\Notifications\Service\Notification\NotificationTriggerValidator
- * @uses \OCA\OpenRegister\Notifications\Service\Notification\RecipientEntry
  */
+#[CoversClass(\OCA\OpenRegister\Notifications\Listener\NotificationDeclarationCheckListener::class)]
+#[CoversClass(\OCA\OpenRegister\Db\SchemaMapper\SchemaDeclarationChecksEvent::class)]
+#[UsesClass(\OCA\OpenRegister\Db\SchemaMapper\NotificationAnnotationCheck::class)]
+#[UsesClass(\OCA\OpenRegister\Db\SchemaMapper\PositionedDeclarationCheck::class)]
+#[UsesClass(\OCA\OpenRegister\Db\Schema::class)]
+#[UsesClass(\OCA\OpenRegister\Db\SchemaMapper\SchemaAnnotation::class)]
+#[UsesClass(\OCA\OpenRegister\Db\Schema\ConfigurationEntryRules::class)]
+#[UsesClass(\OCA\OpenRegister\Db\Schema\ConfigurationValidator::class)]
+#[UsesClass(\OCA\OpenRegister\Notifications\Service\Notification\DeclaredTrigger::class)]
+#[UsesClass(\OCA\OpenRegister\Notifications\Service\Notification\ForcedChannelPolicy::class)]
+#[UsesClass(\OCA\OpenRegister\Notifications\Service\Notification\LinkableUrl::class)]
+#[UsesClass(\OCA\OpenRegister\Notifications\Service\Notification\NotificationAnnotationValidator::class)]
+#[UsesClass(\OCA\OpenRegister\Notifications\Service\Notification\NotificationAnnotationValidators::class)]
+#[UsesClass(\OCA\OpenRegister\Notifications\Service\Notification\NotificationContentValidator::class)]
+#[UsesClass(\OCA\OpenRegister\Notifications\Service\Notification\NotificationDeclarationException::class)]
+#[UsesClass(\OCA\OpenRegister\Notifications\Service\Notification\NotificationRecipientValidator::class)]
+#[UsesClass(\OCA\OpenRegister\Notifications\Service\Notification\NotificationReminderValidator::class)]
+#[UsesClass(\OCA\OpenRegister\Notifications\Service\Notification\NotificationRuleContext::class)]
+#[UsesClass(\OCA\OpenRegister\Notifications\Service\Notification\NotificationSchemaFacts::class)]
+#[UsesClass(\OCA\OpenRegister\Notifications\Service\Notification\NotificationTriggerValidator::class)]
+#[UsesClass(\OCA\OpenRegister\Notifications\Service\Notification\RecipientEntry::class)]
+#[UsesClass(\OCA\OpenRegister\Db\SchemaMapper\DiscardedAnnotations::class)]
 final class NotificationDeclarationCheckListenerTest extends TestCase {
 
 	/**

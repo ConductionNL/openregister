@@ -26,15 +26,15 @@ declare(strict_types=1);
 namespace OCA\OpenRegister\Tests\Unit\Service;
 
 use OCA\OpenRegister\Service\ScheduledReportService;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 use ReflectionMethod;
 
 /**
  * Every allowed schedule type has its period, a longer schedule waits longer, and only the
  * optional schedule fields may be cleared with null.
- *
- * @covers \OCA\OpenRegister\Service\ScheduledReportService
  */
+#[CoversClass(\OCA\OpenRegister\Service\ScheduledReportService::class)]
 class ScheduledReportTablesFileTest extends TestCase {
 	private static function tables(): array {
 		return (new ReflectionMethod(ScheduledReportService::class, 'tables'))->invoke(null);

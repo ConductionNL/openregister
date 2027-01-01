@@ -28,6 +28,7 @@ declare(strict_types=1);
 namespace OCA\OpenRegister\Tests\Unit\Db\MagicMapper;
 
 use Doctrine\DBAL\Platforms\MySQLPlatform;
+use OCA\OpenRegister\Tests\Unit\Db\MagicMapper\Support\MagicMapperFields;
 use OCA\OpenRegister\Db\MagicMapper\ReadPosture;
 use OCA\OpenRegister\Db\MagicMapper\MagicReadTable;
 use Doctrine\DBAL\Platforms\PostgreSQLPlatform;
@@ -114,6 +115,13 @@ class MagicMapperFindAcrossAllMagicTablesTest extends TestCase {
 	private bool $fullRowFetchFails = false;
 
 	/**
+	 * Tables whose full-row fetch fails, as if they could not be read.
+	 *
+	 * @var string[]
+	 */
+	private array $unreadableTables = [];
+
+	/**
 	 * Every SQL string passed to IDBConnection::prepare().
 	 *
 	 * @var string[]
@@ -150,6 +158,7 @@ class MagicMapperFindAcrossAllMagicTablesTest extends TestCase {
 		$this->tableRows = [];
 		$this->extraCatalogueRows = [];
 		$this->fullRowFetchFails = false;
+		$this->unreadableTables = [];
 		$this->preparedSql = [];
 		$this->boundValues = [];
 		$this->magicTableSelects = 0;
@@ -288,8 +297,14 @@ class MagicMapperFindAcrossAllMagicTablesTest extends TestCase {
 	 * @return array<int, array<string, mixed>> At most one (src_table, hit_id) row.
 	 */
 	private function evaluateUnion(string $sql, int $statementIndex): array {
-		// The bound parameters repeat per branch: (_id, _uuid, _slug, _uri).
-		$bound = $this->boundValues[$statementIndex];
+		// The bound parameters repeat per branch: (_id, _uuid, _slug, _uri), after
+		// the rank's uuid when the query ranks a _uuid match first.
+		$bound  = $this->boundValues[$statementIndex];
+		$ranked = str_contains($sql, 'hit_rank');
+		if ($ranked === true) {
+			$bound = array_combine(range(1, 4), array_slice(array_values($bound), 1, 4));
+		}
+
 		$idParam = ($bound[1][0] ?? null);
 		$identifier = ($bound[2][0] ?? null);
 		$slugParam = ($bound[3][0] ?? null);
@@ -304,6 +319,7 @@ class MagicMapperFindAcrossAllMagicTablesTest extends TestCase {
 
 		// Only filter deleted rows when the generated SQL says so.
 		$excludeDeleted = str_contains($sql, 'IS NULL');
+		$hits           = [];
 
 		foreach ($this->tableRows as $tableName => $rows) {
 			// The table can only be searched if the code actually emitted it.
@@ -326,15 +342,25 @@ class MagicMapperFindAcrossAllMagicTablesTest extends TestCase {
 					continue;
 				}
 
-				// LIMIT 1.
-				return [
-					[
-						'src_table' => $tableName,
-						'hit_id' => $row['_id'],
-					],
+				$hit = [
+					'src_table' => $tableName,
+					'hit_id' => $row['_id'],
 				];
+				if ($ranked === false) {
+					// LIMIT 1.
+					return [$hit];
+				}
+
+				$hit['hit_rank'] = (int)($row['_uuid'] !== $identifier);
+				$hits[]          = $hit;
 			}
 		}//end foreach
+
+		if ($ranked === true && empty($hits) === false) {
+			// ORDER BY hit_rank LIMIT 1; the sort keeps table order within a rank.
+			usort($hits, static fn (array $a, array $b): int => $a['hit_rank'] <=> $b['hit_rank']);
+			return [$hits[0]];
+		}
 
 		return [];
 	}//end evaluateUnion()
@@ -412,6 +438,10 @@ class MagicMapperFindAcrossAllMagicTablesTest extends TestCase {
 				// the same row here — it must NOT double-count as a second
 				// full-row select.
 				$selectedFullRow = in_array('*', ($state['select'] ?? []), true);
+				if ($selectedFullRow === true && in_array($state['table'], $this->unreadableTables, true) === true) {
+					throw new \RuntimeException('table unreadable');
+				}
+
 				if ($selectedFullRow === true && $this->fullRowFetchFails === true) {
 					throw new \RuntimeException('connection lost');
 				}
@@ -539,10 +569,7 @@ class MagicMapperFindAcrossAllMagicTablesTest extends TestCase {
 				return $object;
 			}
 		);
-
-		$property = new \ReflectionProperty(MagicMapper::class, 'statisticsHandler');
-		$property->setAccessible(true);
-		$property->setValue($mapper, $statisticsHandler);
+		MagicMapperFields::set('statisticsHandler', $mapper, $statisticsHandler);
 
 		// The cross-org IDOR fix (openregister#2137) re-verifies every hit
 		// through MagicSearchHandler::applyAccessControlToQuery(). These
@@ -564,10 +591,7 @@ class MagicMapperFindAcrossAllMagicTablesTest extends TestCase {
 				// these tests expect.
 			}
 		);
-
-		$searchHandlerProperty = new \ReflectionProperty(MagicMapper::class, 'searchHandler');
-		$searchHandlerProperty->setAccessible(true);
-		$searchHandlerProperty->setValue($mapper, $searchHandler);
+		MagicMapperFields::set('searchHandler', $mapper, $searchHandler);
 
 		// Register/schema hydration on the hit path.
 		$this->registerMapper->method('find')->willReturnCallback(
@@ -733,6 +757,70 @@ class MagicMapperFindAcrossAllMagicTablesTest extends TestCase {
 
 		$this->assertSame('11111111-1111-4111-8111-111111111111', $result['object']->getUuid());
 	}//end testAUuidShapedSlugIsFoundWhenNoRowHoldsThatUuid()
+
+	/**
+	 * A uuid that no row holds reads every chunk once: one ranked union per chunk,
+	 * not a uuid pass and then an any-column pass over the same tables.
+	 *
+	 * @return void
+	 */
+	public function testAUuidMissReadsEveryChunkOnce(): void {
+		for ($i = 1; $i <= 150; $i++) {
+			$this->givenLiveTable(registerId: $i, schemaId: 1, rows: [$this->row(id: $i, uuid: 'other-' . $i, slug: 's-' . $i, uri: 'u-' . $i)]);
+		}
+
+		try {
+			$this->makeMapper()->findAcross(find: new MagicIdentifierFind(identifier: '0b7c5d6e-1f2a-4b3c-8d4e-5f6a7b8c9d0f', includeDeleted: true));
+			$this->fail('A uuid no row holds must be a miss.');
+		} catch (DoesNotExistException $e) {
+			$this->assertStringContainsString('not found in any magic table', $e->getMessage());
+		}
+
+		$locates = $this->unionQueries();
+		$this->assertCount(2, $locates, 'two chunks of 100 tables, each read once');
+		foreach ($locates as $sql) {
+			$this->assertStringContainsString('ORDER BY hit_rank LIMIT 1', $sql);
+		}
+	}//end testAUuidMissReadsEveryChunkOnce()
+
+	/**
+	 * A uuid-shaped slug in a later chunk is found in the same single pass, and a
+	 * ranked branch binds the rank's uuid before its four WHERE values.
+	 *
+	 * @return void
+	 */
+	public function testAUuidShapedSlugInALaterChunkIsFoundInOnePass(): void {
+		$uuid = '0b7c5d6e-1f2a-4b3c-8d4e-5f6a7b8c9d10';
+		for ($i = 1; $i <= 120; $i++) {
+			$this->givenLiveTable(registerId: $i, schemaId: 1, rows: []);
+		}
+
+		$this->givenLiveTable(registerId: 121, schemaId: 1, rows: [$this->row(id: 5, uuid: '22222222-2222-4222-8222-222222222222', slug: $uuid, uri: 'u-5')]);
+
+		$result = $this->makeMapper()->findAcross(find: new MagicIdentifierFind(identifier: $uuid));
+
+		$this->assertSame('22222222-2222-4222-8222-222222222222', $result['object']->getUuid());
+		$this->assertCount(2, $this->unionQueries());
+		$first = $this->boundValues[array_key_first(array_filter($this->preparedSql, static fn (string $sql): bool => str_contains($sql, 'hit_rank')))];
+		$this->assertSame([$uuid, -1, $uuid, $uuid, $uuid], array_column(array_slice(array_values($first), 0, 5), 0));
+	}//end testAUuidShapedSlugInALaterChunkIsFoundInOnePass()
+
+	/**
+	 * When the uuid holder cannot be read, a readable row whose slug equals the uuid
+	 * still answers: the any-column pass runs again rather than reporting a miss.
+	 *
+	 * @return void
+	 */
+	public function testAnUnreadableUuidHolderDoesNotHideAReadableSlugHolder(): void {
+		$uuid = '0b7c5d6e-1f2a-4b3c-8d4e-5f6a7b8c9d11';
+		$this->givenLiveTable(registerId: 1, schemaId: 1, rows: [$this->row(id: 3, uuid: '33333333-3333-4333-8333-333333333333', slug: $uuid, uri: 'u-3')]);
+		$this->unreadableTables[] = $this->givenLiveTable(registerId: 2, schemaId: 1, rows: [$this->row(id: 4, uuid: $uuid, slug: 'holder', uri: 'u-4')]);
+
+		$result = $this->makeMapper()->findAcross(find: new MagicIdentifierFind(identifier: $uuid));
+
+		$this->assertSame('33333333-3333-4333-8333-333333333333', $result['object']->getUuid());
+		$this->assertSame(1, $result['register']->getId());
+	}//end testAnUnreadableUuidHolderDoesNotHideAReadableSlugHolder()
 
 	/**
 	 * An object is found by its slug.

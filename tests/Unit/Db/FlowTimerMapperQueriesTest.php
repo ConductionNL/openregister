@@ -31,15 +31,15 @@ use OCA\OpenRegister\Db\FlowTimerMapper;
 use OCA\OpenRegister\Db\FlowTimer\TimerSubject;
 use OCA\OpenRegister\Db\IdCursor;
 use OCP\AppFramework\Db\DoesNotExistException;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 
-/**
- * @covers \OCA\OpenRegister\Db\FlowTimerMapper
- * @covers \OCA\OpenRegister\Db\FlowTimer
- * @covers \OCA\OpenRegister\Db\FlowRun
- * @uses \OCA\OpenRegister\Db\FlowTimer\TimerSubject
- * @uses \OCA\OpenRegister\Db\IdCursor
- */
+#[CoversClass(\OCA\OpenRegister\Db\FlowTimerMapper::class)]
+#[CoversClass(\OCA\OpenRegister\Db\FlowTimer::class)]
+#[CoversClass(\OCA\OpenRegister\Db\FlowRun::class)]
+#[UsesClass(\OCA\OpenRegister\Db\FlowTimer\TimerSubject::class)]
+#[UsesClass(\OCA\OpenRegister\Db\IdCursor::class)]
 class FlowTimerMapperQueriesTest extends TestCase {
 	use FluentQueryBuilderTrait;
 

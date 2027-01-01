@@ -18,16 +18,17 @@ use OCA\OpenRegister\Exception\HookStoppedException;
 use OCA\OpenRegister\Exception\ValidationException;
 use OCA\OpenRegister\Service\Form\FormPayloadFindings;
 use Opis\JsonSchema\Validator;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 
 /**
  * Real opis results, the three exception kinds the save path throws.
- *
- * @covers \OCA\OpenRegister\Service\Form\FormPayloadFindings
- * @uses \OCA\OpenRegister\Exception\ValidationException
- * @uses \OCA\OpenRegister\Exception\CustomValidationException
- * @uses \OCA\OpenRegister\Exception\HookStoppedException
  */
+#[CoversClass(\OCA\OpenRegister\Service\Form\FormPayloadFindings::class)]
+#[UsesClass(\OCA\OpenRegister\Exception\ValidationException::class)]
+#[UsesClass(\OCA\OpenRegister\Exception\CustomValidationException::class)]
+#[UsesClass(\OCA\OpenRegister\Exception\HookStoppedException::class)]
 class FormPayloadFindingsTest extends TestCase {
 
 	private FormPayloadFindings $findings;

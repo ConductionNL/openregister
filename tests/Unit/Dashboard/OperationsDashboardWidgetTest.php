@@ -42,18 +42,16 @@ use OCP\IL10N;
 use OCP\IURLGenerator;
 use OCP\IUser;
 use OCP\IUserSession;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 use RuntimeException;
 
-/**
- * @covers \OCA\OpenRegister\Dashboard\OperationsDashboardWidget
- * @covers \OCA\OpenRegister\Dashboard\OperationsFigures
- * @covers \OCA\OpenRegister\Dashboard\OperationsViewer
- * @uses \OCA\OpenRegister\AppHost\Observability\MetricSample
- * @uses \OCA\OpenRegister\Dashboard\OperationsFigures
- * @uses \OCA\OpenRegister\Dashboard\OperationsViewer
- */
+#[CoversClass(\OCA\OpenRegister\Dashboard\OperationsDashboardWidget::class)]
+#[CoversClass(\OCA\OpenRegister\Dashboard\OperationsFigures::class)]
+#[CoversClass(\OCA\OpenRegister\Dashboard\OperationsViewer::class)]
+#[UsesClass(\OCA\OpenRegister\AppHost\Observability\MetricSample::class)]
 #[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\AppInfo\ClassAliasMap::class)]
 final class OperationsDashboardWidgetTest extends TestCase {
 

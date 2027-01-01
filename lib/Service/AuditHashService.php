@@ -88,7 +88,12 @@ use InvalidArgumentException;
  *     purgedTombstones: int,
  *     unprovenTombstones: int,
  *     unkeyedEntries: int,
- *     unsealedAfterCutover: int
+ *     unsealedAfterCutover: int,
+ *     ledger?: array<int, array{auditHash: string, reason: string}>|null
+ * }
+ * @phpstan-type ChainChecks array{
+ *     boundaryIntact: bool,
+ *     ledger: array<string, mixed>|null
  * }
  *
  * @spec openspec/specs/audit-hash-chain/spec.md
@@ -1708,14 +1713,15 @@ class AuditHashService implements
 	 * @spec openspec/specs/audit-hash-chain/spec.md
 	 */
 	private function verifyChainWindow(array $walk, array $rows): array {
-		$ledger = $this->ledgerEntriesFor(rows: $rows);
+		$walk['ledger'] = $this->ledgerEntriesFor(rows: $rows);
 		foreach ($rows as $row) {
-			$walk = $this->verifyChainRow(walk: $walk, row: $row, ledger: $ledger);
+			$walk = $this->verifyChainRow(walk: $walk, row: $row);
 			if ($walk['brokenAt'] !== null) {
-				return $walk;
+				break;
 			}
 		}
 
+		unset($walk['ledger']);
 		return $walk;
 	}//end verifyChainWindow()
 
@@ -1728,9 +1734,8 @@ class AuditHashService implements
 	 * forward and count it. Reporting this as a break would recreate the exact
 	 * ambiguity the tombstone exists to remove.
 	 *
-	 * @param array $walk The walk so far.
-	 * @param array<string, mixed> $row The row.
-	 * @param array<int, array{auditHash: string, reason: string}>|null $ledger The window's ledger entries, or null when tombstones are not proven.
+	 * @param array                $walk The walk so far, carrying the window's ledger entries under `ledger` (null when tombstones are not proven).
+	 * @param array<string, mixed> $row  The row.
 	 *
 	 * @phpstan-param ChainWalk $walk
 	 *
@@ -1740,7 +1745,7 @@ class AuditHashService implements
 	 *
 	 * @spec openspec/specs/audit-hash-chain/spec.md
 	 */
-	private function verifyChainRow(array $walk, array $row, ?array $ledger = null): array {
+	private function verifyChainRow(array $walk, array $row): array {
 		$walk['afterId'] = (int)$row['id'];
 		$storedHash = ($row['hash'] ?? null);
 
@@ -1749,7 +1754,7 @@ class AuditHashService implements
 		}
 
 		if (($row['purged_at'] ?? null) !== null) {
-			return $this->verifyTombstone(walk: $walk, row: $row, ledger: $ledger);
+			return $this->verifyTombstone(walk: $walk, row: $row);
 		}
 
 		return $this->verifySealedRow(walk: $walk, row: $row);
@@ -1761,9 +1766,8 @@ class AuditHashService implements
 	 * A tombstone whose ledger entry is missing or names another hash was not
 	 * written by a purge: it is a break at that row (#2328).
 	 *
-	 * @param array $walk The walk so far.
-	 * @param array<string, mixed> $row The tombstoned row, carrying a non-empty hash.
-	 * @param array<int, array{auditHash: string, reason: string}>|null $ledger The window's ledger entries, or null when tombstones are not proven.
+	 * @param array                $walk The walk so far, carrying the window's ledger entries under `ledger` (null when tombstones are not proven).
+	 * @param array<string, mixed> $row  The tombstoned row, carrying a non-empty hash.
 	 *
 	 * @phpstan-param ChainWalk $walk
 	 *
@@ -1773,8 +1777,9 @@ class AuditHashService implements
 	 *
 	 * @spec openspec/specs/audit-hash-chain/spec.md#requirement-a-tombstone-shall-be-proven-by-the-tombstone-ledger
 	 */
-	private function verifyTombstone(array $walk, array $row, array|null $ledger): array {
-		$id = (int)$row['id'];
+	private function verifyTombstone(array $walk, array $row): array {
+		$id     = (int)$row['id'];
+		$ledger = ($walk['ledger'] ?? null);
 		if ($ledger !== null && self::provesTombstone(entry: ($ledger[$id] ?? null), row: $row) === false) {
 			$walk['brokenAt'] = $id;
 			return $walk;
@@ -2022,12 +2027,14 @@ class AuditHashService implements
 	 * }
 	 */
 	private function buildChainReport(array $walk): array {
-		$boundaryIntact = ($this->chainKey?->boundaryIntact() ?? true);
-		$ledger         = $this->tombstoneLedger?->verify();
-		$response       = array_merge(
-			['valid' => self::chainValid(walk: $walk, boundaryIntact: $boundaryIntact, ledger: $ledger)],
+		$checks   = [
+			'boundaryIntact' => ($this->chainKey?->boundaryIntact() ?? true),
+			'ledger' => $this->tombstoneLedger?->verify(),
+		];
+		$response = array_merge(
+			['valid' => self::chainValid(walk: $walk, checks: $checks)],
 			self::walkCounters(walk: $walk),
-			$this->keyAndCutoverFields(walk: $walk, boundaryIntact: $boundaryIntact, ledger: $ledger)
+			$this->keyAndCutoverFields(walk: $walk, checks: $checks)
 		);
 
 		return self::withRange(response: $response, walk: $walk);
@@ -2036,18 +2043,18 @@ class AuditHashService implements
 	/**
 	 * Whether a finished walk, the key boundary and the tombstone ledger together make an intact chain.
 	 *
-	 * @param array                     $walk           The finished walk.
-	 * @param bool                      $boundaryIntact Whether the key boundary is intact.
-	 * @param array<string, mixed>|null $ledger         The tombstone ledger's verdict, or null without a ledger.
+	 * @param array $walk   The finished walk.
+	 * @param array $checks Whether the key boundary is intact, and the tombstone ledger's verdict (null without a ledger).
 	 *
-	 * @phpstan-param ChainWalk $walk
+	 * @phpstan-param ChainWalk   $walk
+	 * @phpstan-param ChainChecks $checks
 	 *
 	 * @return bool True when the chain is valid.
 	 */
-	private static function chainValid(array $walk, bool $boundaryIntact, array|null $ledger): bool {
-		$ledgerValid = ($ledger === null || $ledger['valid'] === true);
+	private static function chainValid(array $walk, array $checks): bool {
+		$ledgerValid = ($checks['ledger'] === null || $checks['ledger']['valid'] === true);
 
-		return ($walk['brokenAt'] === null && $boundaryIntact === true && $walk['unsealedAfterCutover'] === 0 && $ledgerValid === true);
+		return ($walk['brokenAt'] === null && $checks['boundaryIntact'] === true && $walk['unsealedAfterCutover'] === 0 && $ledgerValid === true);
 	}//end chainValid()
 
 	/**
@@ -2071,21 +2078,21 @@ class AuditHashService implements
 	/**
 	 * The report's key-boundary, cutover and ledger fields, in report order.
 	 *
-	 * @param array                     $walk           The finished walk.
-	 * @param bool                      $boundaryIntact Whether the key boundary is intact.
-	 * @param array<string, mixed>|null $ledger         The tombstone ledger's verdict, or null without a ledger.
+	 * @param array $walk   The finished walk.
+	 * @param array $checks Whether the key boundary is intact, and the tombstone ledger's verdict (null without a ledger).
 	 *
-	 * @phpstan-param ChainWalk $walk
+	 * @phpstan-param ChainWalk   $walk
+	 * @phpstan-param ChainChecks $checks
 	 *
 	 * @return array<string, mixed> The fields.
 	 */
-	private function keyAndCutoverFields(array $walk, bool $boundaryIntact, ?array $ledger): array {
+	private function keyAndCutoverFields(array $walk, array $checks): array {
 		return [
 			'keyedFrom' => $this->chainKey?->keyedFrom(),
-			'keyBoundaryIntact' => $boundaryIntact,
+			'keyBoundaryIntact' => $checks['boundaryIntact'],
 			'unsealedAfterCutover' => $walk['unsealedAfterCutover'],
 			'sealCutoverId' => $this->sealCutoverId(),
-			'tombstoneLedger' => $ledger,
+			'tombstoneLedger' => $checks['ledger'],
 		];
 	}//end keyAndCutoverFields()
 
