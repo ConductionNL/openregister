@@ -5732,11 +5732,7 @@ class ObjectService implements ObjectOperationsInterface, ObjectServiceInterface
      */
     private function storedRowFor(string $uuid, ?ObjectEntity $stored): ?ObjectEntity
     {
-        if ($stored === null || $stored->getUuid() !== $uuid) {
-            return null;
-        }
-
-        if ($this->inContextScope(stored: $stored) === false) {
+        if ($stored === null || $this->isReusableRow(uuid: $uuid, stored: $stored) === false) {
             return null;
         }
 
@@ -5744,19 +5740,22 @@ class ObjectService implements ObjectOperationsInterface, ObjectServiceInterface
     }//end storedRowFor()
 
     /**
-     * Whether a stored row lies in the register and schema the later lookups of this save scope to.
+     * Whether a stored row is the one the identifier names, in the register and schema the later
+     * lookups of this save scope to.
      *
+     * @param string       $uuid   The identifier the check is about.
      * @param ObjectEntity $stored The row the permission check of this save found.
      *
-     * @return bool True when the row's register and schema are those in context.
+     * @return bool True when the row has that identifier and lies in the register and schema in context.
      *
      * @spec exclude Performance: one lookup of the written object per save (openregister#21028), no behaviour change.
      */
-    private function inContextScope(ObjectEntity $stored): bool
+    private function isReusableRow(string $uuid, ObjectEntity $stored): bool
     {
-        return $this->sameIdAs(current: $this->currentRegister, id: $stored->getRegister()) === true
+        return $stored->getUuid() === $uuid
+            && $this->sameIdAs(current: $this->currentRegister, id: $stored->getRegister()) === true
             && $this->sameIdAs(current: $this->currentSchema, id: $stored->getSchema()) === true;
-    }//end inContextScope()
+    }//end isReusableRow()
 
     /**
      * Whether a stored id is the id of the register or schema in context; no context matches any id.

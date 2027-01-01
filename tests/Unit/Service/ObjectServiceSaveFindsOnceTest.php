@@ -247,6 +247,31 @@ class ObjectServiceSaveFindsOnceTest extends TestCase {
 	}//end testARowOfAnotherSchemaIsNotReused()
 
 	/**
+	 * A row of the same identifier found in another register is not taken: the check looks it up in this one.
+	 *
+	 * @return void
+	 */
+	public function testARowOfAnotherRegisterIsNotReused(): void {
+		$register = new Register();
+		$register->setId(3);
+		$register->setSlug('archive');
+		$this->setProperty(name: 'currentRegister', value: $register);
+
+		$sameRegister = new ObjectEntity();
+		$sameRegister->setUuid($this->stored->getUuid());
+		$sameRegister->setRegister('3');
+		$this->call(method: 'guardWriteTarget', arguments: [$this->stored->getUuid(), false, $sameRegister]);
+		$this->assertSame(expected: 0, actual: $this->finds);
+
+		$otherRegister = new ObjectEntity();
+		$otherRegister->setUuid($this->stored->getUuid());
+		$otherRegister->setRegister('4');
+		$this->call(method: 'guardWriteTarget', arguments: [$this->stored->getUuid(), false, $otherRegister]);
+		$this->assertSame(expected: 1, actual: $this->finds);
+
+	}//end testARowOfAnotherRegisterIsNotReused()
+
+	/**
 	 * Without a row from the permission check, a transferred object the lookup finds is refused.
 	 *
 	 * @return void
