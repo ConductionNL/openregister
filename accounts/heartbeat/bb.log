@@ -3363,3 +3363,4 @@ pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=prese
 - 2027-01-01T07:00:37Z bb-1 run-end 13m reason:other: first shell commands ran slow (st-push and review-queue timeouts); one review claim lost to another worker, one small coverage slice shipped stories:ConductionNL/hermiq#2604
 2027-01-01T06:51:31Z bb-2 start pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL config skill:yes reviewskill:yes
 2027-01-01T06:58:02Z bb-3 start pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL config skill:yes reviewskill:yes
+- 2027-01-01T07:01:43Z bb-1 run-end-addendum 33m reason:other: no uncovered class left in hermiq, larpinq, humaniq, versioniq; versioniq#1207 looks done stories:ConductionNL/hermiq#2604,ConductionNL/versioniq#1207
