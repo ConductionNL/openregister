@@ -2808,3 +2808,11 @@ pat-check jc as=juanclaude-conduction expected=juanclaude-conduction pat=present
 2027-01-01T23:07:51Z jc-7 start pat-check jc as=juanclaude-conduction expected=juanclaude-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL config skill:yes reviewskill:yes
 2027-01-01T23:34:30Z jc-7 end ConductionNL/openregister#23080 slice PR #24401 (shared ordering and scalar-text helpers), story released for the next slice
 - 2027-01-01T23:34:30Z jc-7 run-end 50m reason:other: 45 minutes used stories:ConductionNL/openregister#23080
+2027-01-01T23:08:56Z jc-3 end ConductionNL/launchpad#5398 reviewed and approved (two reasoned @e2e excludes, cited tests found); integriq#6306 approved (mTLS egress check, all 7 required checks green); pipelinq#7116 unclaimed, Hydra Gates red on its new head; filinq#3581 lost the claim race
+2027-01-01T23:08:56Z jc-3 end ConductionNL/thematiq#4329 PR #4719 (drag a pin along the top bar, 4 vitest cases, lint and l10n clean)
+2027-01-01T23:08:56Z jc-3 end ConductionNL/openregister#22905 PR #24393 (spatial listing paged after the filter; magic-table path left for its own story)
+2027-01-01T23:08:56Z jc-3 end ConductionNL/design-system#1660 slices PR #1675, #1676, #1677 (Op board type colours to AA; 11 boards clean), claim kept, remaining boards listed in the story comment
+- 2027-01-01T23:08:56Z jc-3 run-end 33m reason:other: review-queue list timed out twice (over 100 s), so reviews came from the queue file and open PR lists; time used on two reviews and three story slices stories:ConductionNL/thematiq#4329,ConductionNL/openregister#22905,ConductionNL/design-system#1660
+2027-01-01T23:11:11Z jc-3 end ConductionNL/design-system#1660 slice 4 PR #1678 (stacked on #1677): OpWorkItem, OpWorkPackage, OpWorkPackageNextcloud, OpWiki, OpThemeEditor clean
+2027-01-01T23:15:43Z jc-8 start pat-check jc as=juanclaude-conduction expected=juanclaude-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL config skill:yes reviewskill:yes
+2027-01-01T23:33:15Z jc-2 start pat-check jc as=juanclaude-conduction expected=juanclaude-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL config skill:yes reviewskill:no
