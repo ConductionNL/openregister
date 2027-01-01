@@ -1065,3 +1065,5 @@ pat-check ag as=algorithm-conduction expected=algorithm-conduction pat=present s
 2027-01-01T20:49:08Z ag-1 end ConductionNL/filinq#3566 approved (spec annotation names an existing test)
 - 2027-01-01T20:49:08Z ag-1 run-end 32m reason:other: review queue empty, no stack for renders, phone lede on portaliq#5225 needs a design decision stories:ConductionNL/openregister#17191,ConductionNL/portaliq#5225
 2027-01-01T21:23:23Z ag-1 start pat-check ag as=algorithm-conduction expected=algorithm-conduction pat=present graphql=blocked write=WRITE config skill:yes reviewskill:no
+2027-01-01T21:31:38Z ag-1 end ConductionNL/openregister#23619 PR 24384 opened (bottleneck metric)
+- 2027-01-01T21:31:38Z ag-1 run-end 40m reason:other: one story built, PR opened; review of openregister#19604 not possible (24-file conflict, two change requests already) stories:ConductionNL/openregister#23619
