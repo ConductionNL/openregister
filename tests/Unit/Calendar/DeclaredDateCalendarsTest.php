@@ -245,6 +245,22 @@ class DeclaredDateCalendarsTest extends TestCase {
 		);
 	}
 
+	public function testASchemaCalendarTakesItsNameAndColourFromTheConfigOrTheSchema(): void {
+		$schema = $this->deadlineSchema();
+
+		$configured = $this->calendars->schemaCalendar(
+			definition: new CalendarDefinition(schema: $schema, config: ['displayName' => ' Termijnen ', 'color' => '#00AA00']),
+			principalUri: 'principals/users/alice'
+		);
+		$plain      = $this->schemaCalendar('principals/users/alice');
+
+		$this->assertSame('Termijnen', $configured->getDisplayName());
+		$this->assertSame('#00AA00', $configured->getDisplayColor());
+		$this->assertSame('Bezwaren', $plain->getDisplayName());
+		$this->assertNotSame('', (string)$plain->getDisplayColor());
+		$this->assertSame('openregister-schema-9', $plain->getKey());
+	}
+
 	public function testADeclaredDeadlineIsAnAllDayEventOnTheWorkingDayWithItsAlarm(): void {
 		$this->termEngineMovesDeadlinesTwoDays();
 		$this->listable['alice'] = [$this->object('zaak-1', 'Bezwaar 2026-114', '2026-10-17')];

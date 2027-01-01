@@ -40,88 +40,88 @@ class ExampleSetPlaceholderLookupTest extends TestCase {
 	public function testAPathKindReadsTheDottedPathOfItsMap(): void {
 		$context = ['views' => ['board' => ['uuid' => 'v-1', 'nested' => ['id' => 7]]]];
 
-		self::assertSame('v-1', $this->lookup->valueOf(placeholder: 'view:board.uuid', context: $context));
-		self::assertSame(7, $this->lookup->valueOf(placeholder: 'view:board.nested.id', context: $context));
+		self::assertSame(expected: 'v-1', actual: $this->lookup->valueOf(placeholder: 'view:board.uuid', context: $context));
+		self::assertSame(expected: 7, actual: $this->lookup->valueOf(placeholder: 'view:board.nested.id', context: $context));
 	}//end testAPathKindReadsTheDottedPathOfItsMap()
 
 	public function testAPathWithoutAKeyOrOnAMissingEntryIsAGap(): void {
 		$context = ['views' => ['board' => ['uuid' => 'v-1']]];
 
-		self::assertNull($this->lookup->valueOf(placeholder: 'view:board', context: $context));
-		self::assertNull($this->lookup->valueOf(placeholder: 'view:other.uuid', context: $context));
-		self::assertNull($this->lookup->valueOf(placeholder: 'view:board.uuid.deeper', context: $context));
-		self::assertNull($this->lookup->valueOf(placeholder: 'task:a.b', context: []));
+		self::assertNull(actual: $this->lookup->valueOf(placeholder: 'view:board', context: $context));
+		self::assertNull(actual: $this->lookup->valueOf(placeholder: 'view:other.uuid', context: $context));
+		self::assertNull(actual: $this->lookup->valueOf(placeholder: 'view:board.uuid.deeper', context: $context));
+		self::assertNull(actual: $this->lookup->valueOf(placeholder: 'task:a.b', context: []));
 	}//end testAPathWithoutAKeyOrOnAMissingEntryIsAGap()
 
 	public function testANamedKindReadsOneValueByItsName(): void {
 		$context = ['registers' => ['crm' => 12], 'schemas' => ['lead' => 34], 'lookups' => ['status' => 'open']];
 
-		self::assertSame(12, $this->lookup->valueOf(placeholder: 'register:crm', context: $context));
-		self::assertSame(34, $this->lookup->valueOf(placeholder: 'schema:lead', context: $context));
-		self::assertSame('open', $this->lookup->valueOf(placeholder: 'lookup:status', context: $context));
+		self::assertSame(expected: 12, actual: $this->lookup->valueOf(placeholder: 'register:crm', context: $context));
+		self::assertSame(expected: 34, actual: $this->lookup->valueOf(placeholder: 'schema:lead', context: $context));
+		self::assertSame(expected: 'open', actual: $this->lookup->valueOf(placeholder: 'lookup:status', context: $context));
 	}//end testANamedKindReadsOneValueByItsName()
 
 	public function testAnEmptyOrMissingNamedValueIsAGap(): void {
 		$context = ['registers' => ['crm' => '', 'empty' => []]];
 
-		self::assertNull($this->lookup->valueOf(placeholder: 'register:crm', context: $context));
-		self::assertNull($this->lookup->valueOf(placeholder: 'register:empty', context: $context));
-		self::assertNull($this->lookup->valueOf(placeholder: 'register:none', context: $context));
+		self::assertNull(actual: $this->lookup->valueOf(placeholder: 'register:crm', context: $context));
+		self::assertNull(actual: $this->lookup->valueOf(placeholder: 'register:empty', context: $context));
+		self::assertNull(actual: $this->lookup->valueOf(placeholder: 'register:none', context: $context));
 	}//end testAnEmptyOrMissingNamedValueIsAGap()
 
 	public function testAFlowsSelfReadsAsItsOwnUuid(): void {
 		$context = ['flows' => ['self' => ['uuid' => 'f-9']]];
 
-		self::assertSame('f-9', $this->lookup->valueOf(placeholder: 'flow:self', context: $context));
+		self::assertSame(expected: 'f-9', actual: $this->lookup->valueOf(placeholder: 'flow:self', context: $context));
 	}//end testAFlowsSelfReadsAsItsOwnUuid()
 
 	public function testAFileIdIsTheNthFileOfAnObjectAndNeverZeroOrNonNumeric(): void {
 		$context = ['files' => ['doc' => [11, 0, 'x']]];
 
-		self::assertSame(11, $this->lookup->valueOf(placeholder: 'file:doc.0', context: $context));
-		self::assertNull($this->lookup->valueOf(placeholder: 'file:doc.1', context: $context));
-		self::assertNull($this->lookup->valueOf(placeholder: 'file:doc.2', context: $context));
-		self::assertNull($this->lookup->valueOf(placeholder: 'file:doc.5', context: $context));
-		self::assertNull($this->lookup->valueOf(placeholder: 'file:doc.first', context: $context));
-		self::assertNull($this->lookup->valueOf(placeholder: 'file:doc', context: $context));
+		self::assertSame(expected: 11, actual: $this->lookup->valueOf(placeholder: 'file:doc.0', context: $context));
+		self::assertNull(actual: $this->lookup->valueOf(placeholder: 'file:doc.1', context: $context));
+		self::assertNull(actual: $this->lookup->valueOf(placeholder: 'file:doc.2', context: $context));
+		self::assertNull(actual: $this->lookup->valueOf(placeholder: 'file:doc.5', context: $context));
+		self::assertNull(actual: $this->lookup->valueOf(placeholder: 'file:doc.first', context: $context));
+		self::assertNull(actual: $this->lookup->valueOf(placeholder: 'file:doc', context: $context));
 	}//end testAFileIdIsTheNthFileOfAnObjectAndNeverZeroOrNonNumeric()
 
 	public function testAnObjectFieldReadsARowDeclaredEarlier(): void {
 		$context = ['objects' => ['lead' => ['uuid' => 'o-1']]];
 
-		self::assertSame('o-1', $this->lookup->valueOf(placeholder: 'object:lead.uuid', context: $context));
-		self::assertNull($this->lookup->valueOf(placeholder: 'object:lead.missing', context: $context));
+		self::assertSame(expected: 'o-1', actual: $this->lookup->valueOf(placeholder: 'object:lead.uuid', context: $context));
+		self::assertNull(actual: $this->lookup->valueOf(placeholder: 'object:lead.missing', context: $context));
 	}//end testAnObjectFieldReadsARowDeclaredEarlier()
 
 	public function testAPlannedObjectStandsInForAFieldItDoesNotHaveYet(): void {
 		$context = ['objects' => ['lead' => [ExampleSetValues::PLANNED => true]]];
 
-		self::assertSame('example-set-stand-in:lead.uuid', $this->lookup->valueOf(placeholder: 'object:lead.uuid', context: $context));
-		self::assertNull($this->lookup->valueOf(placeholder: 'object:lead', context: $context));
-		self::assertNull($this->lookup->valueOf(placeholder: 'object:other.uuid', context: $context));
+		self::assertSame(expected: 'example-set-stand-in:lead.uuid', actual: $this->lookup->valueOf(placeholder: 'object:lead.uuid', context: $context));
+		self::assertNull(actual: $this->lookup->valueOf(placeholder: 'object:lead', context: $context));
+		self::assertNull(actual: $this->lookup->valueOf(placeholder: 'object:other.uuid', context: $context));
 	}//end testAPlannedObjectStandsInForAFieldItDoesNotHaveYet()
 
 	public function testARuntimeTemplateIsWrittenOnlyInAFlow(): void {
-		self::assertSame('{{ assignee }}', $this->lookup->valueOf(placeholder: 'runtime:assignee', context: [ExampleSetValues::RUNTIME => true]));
-		self::assertNull($this->lookup->valueOf(placeholder: 'runtime:assignee', context: []));
-		self::assertNull($this->lookup->valueOf(placeholder: 'runtime:', context: [ExampleSetValues::RUNTIME => true]));
+		self::assertSame(expected: '{{ assignee }}', actual: $this->lookup->valueOf(placeholder: 'runtime:assignee', context: [ExampleSetValues::RUNTIME => true]));
+		self::assertNull(actual: $this->lookup->valueOf(placeholder: 'runtime:assignee', context: []));
+		self::assertNull(actual: $this->lookup->valueOf(placeholder: 'runtime:', context: [ExampleSetValues::RUNTIME => true]));
 	}//end testARuntimeTemplateIsWrittenOnlyInAFlow()
 
 	public function testAnUnknownKindIsAGap(): void {
-		self::assertNull($this->lookup->valueOf(placeholder: 'nothing:here', context: ['registers' => ['here' => 1]]));
-		self::assertNull($this->lookup->valueOf(placeholder: 'plain', context: []));
+		self::assertNull(actual: $this->lookup->valueOf(placeholder: 'nothing:here', context: ['registers' => ['here' => 1]]));
+		self::assertNull(actual: $this->lookup->valueOf(placeholder: 'plain', context: []));
 	}//end testAnUnknownKindIsAGap()
 
 	public function testADayKindIsHandedToTheMomentReader(): void {
 		$today = '2026-11-20';
 
 		self::assertSame(
-			(new ExampleSetMoment())->dayOrMoment(parts: ['kind' => 'date', 'rest' => 'today'], today: $today),
-			$this->lookup->valueOf(placeholder: 'date:today', context: ['today' => $today])
+			expected: (new ExampleSetMoment())->dayOrMoment(parts: ['kind' => 'date', 'rest' => 'today'], today: $today),
+			actual: $this->lookup->valueOf(placeholder: 'date:today', context: ['today' => $today])
 		);
 		self::assertSame(
-			(new ExampleSetMoment())->month(rest: 'start', today: $today),
-			$this->lookup->valueOf(placeholder: 'month:start', context: ['today' => $today])
+			expected: (new ExampleSetMoment())->month(rest: 'start', today: $today),
+			actual: $this->lookup->valueOf(placeholder: 'month:start', context: ['today' => $today])
 		);
 	}//end testADayKindIsHandedToTheMomentReader()
 }//end class

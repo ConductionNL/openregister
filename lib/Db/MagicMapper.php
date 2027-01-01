@@ -1053,11 +1053,6 @@ class MagicMapper extends AbstractObjectMapper implements
 	 * @return RelatedRowQueryApplier
 	 */
 	private function createRelatedRowApplier(): RelatedRowQueryApplier {
-		$relatedRowAccess = new RelatedRowAccess(
-			rbac: $this->slots()->rbacHandler,
-			logger: $this->logger,
-			guard: new PropertyReadGuard(container: $this->container, logger: $this->logger)
-		);
 		return new RelatedRowQueryApplier(
 			lookups: new RelatedRowLookups(
 				schemaMapper: $this->schemaMapper,
@@ -1066,9 +1061,22 @@ class MagicMapper extends AbstractObjectMapper implements
 			),
 			db: $this->db,
 			logger: $this->logger,
-			access: $relatedRowAccess
+			access: $this->createRelatedRowAccess()
 		);
 	}//end createRelatedRowApplier()
+
+	/**
+	 * Assemble the access check for related rows from the RBAC handler and the property read guard.
+	 *
+	 * @return RelatedRowAccess
+	 */
+	private function createRelatedRowAccess(): RelatedRowAccess {
+		return new RelatedRowAccess(
+			rbac: $this->slots()->rbacHandler,
+			logger: $this->logger,
+			guard: new PropertyReadGuard(container: $this->container, logger: $this->logger)
+		);
+	}//end createRelatedRowAccess()
 
 	/**
 	 * Build the bulk, facet and statistics handlers.
