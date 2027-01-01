@@ -1936,3 +1936,6 @@ pat-check ag as=algorithm-conduction expected=algorithm-conduction pat=present s
 2027-01-01T21:11:38Z ag-8 start pat-check ag as=algorithm-conduction expected=algorithm-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL config skill:yes reviewskill:yes
 - 2027-01-01T21:19:46Z ag-5 review openregister#20499 APPROVE (refactor move, 0 findings); openregister#18743 left: superseded by the stream's own split, rc-5's suggestion is to close it
 - 2027-01-01T21:19:46Z ag-5 run-end 34m reason:other: review queue emptied except superseded or design-clash PRs; no story left that fits the time stories:ConductionNL/humaniq#2272,ConductionNL/stackiq#3730
+2027-01-01T21:29:29Z ag-2 start pat-check ag as=algorithm-conduction verdict=NO-GRAPHQL config skill:yes reviewskill:no
+2027-01-01T22:03:17Z ag-2 end ConductionNL/shillinq#5507 BookingsForm converted to a manifest form page, PR shillinq#5540 open; reviews posted: launchpad#5388, larpinq#1802/1806/1807/1804/1805, pipelinq#7098/7101/7102 (approve), integriq#6302 (fixed), openregister#24383 (changes)
+- 2027-01-01T22:03:17Z ag-2 run-end 34m reason:other: GitHub secondary rate limit on search and next kept re-picking the story already claimed; the remaining ladder needed search calls stories:ConductionNL/shillinq#5507
