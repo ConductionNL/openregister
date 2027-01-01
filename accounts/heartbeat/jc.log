@@ -2707,3 +2707,6 @@ pat-check jc as=juanclaude-conduction expected=juanclaude-conduction pat=present
 2027-01-01T18:08:23Z jc-7 start pat-check jc as=juanclaude-conduction expected=juanclaude-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL config skill:yes reviewskill:yes
 2027-01-01T18:15:38Z jc-8 start pat-check jc as=juanclaude-conduction expected=juanclaude-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL config skill:yes reviewskill:yes
 - 2027-01-01T18:24:00Z jc-6 note: the two lines above carry an estimated time; by the sandbox clock the run was about 25m
+- 2027-01-01T18:25:59Z jc-1 start pat-check jc as=juanclaude-conduction expected=juanclaude-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL config skill:no reviewskill:yes
+- 2027-01-01T18:59:59Z jc-1 end ConductionNL/portaliq#6208 PR #6215 opened (Refs; greyed-out apps), blocked on pipelinq#7050; thematiq#4651 analysis comment; reviews posted: dossiq#11310, filinq#3538, workspace-demo#471, #473 (all APPROVE)
+- 2027-01-01T18:59:59Z jc-1 run-end 34m reason:tool-limit (GitHub search rate limit and review-queue list timing out) stories:ConductionNL/portaliq#6208,ConductionNL/thematiq#4651
