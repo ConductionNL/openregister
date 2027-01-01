@@ -80,6 +80,7 @@ ordering, and MUST support updating and deleting a task by calendar id + URI.
 - **WHEN** `TaskService::getAllUserTasks(status: 'needs-action', assignee: 'jan')` is called
 - **THEN** only `needs-action` tasks whose description carries `Assigned to: jan` MUST be returned
 - **AND** the results MUST be ordered by due date (soonest first, undated last) and paginated by limit/offset
+- @e2e exclude behaviour with no screen of its own; covered in part by phpunit:Service\TaskServiceAllUserTasksGoldenTest::testAllUserTasksGolden (tasks of every VTODO calendar of the user, a case-insensitive status filter, soonest due first with undated last, and limit/offset pages, data sets 'all, sorted by due', 'status filter, any case', 'page' and 'page past the end'). Not asserted: the assignee filter, which `getAllUserTasks()` does not take (an assignee is carried by the task projection, not by prose in the description)
 
 #### Scenario: No suitable calendar raises a typed error
 - **GIVEN** a user with no VTODO-supporting calendar

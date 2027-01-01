@@ -23,6 +23,8 @@ use Throwable;
 /**
  * Records the CalDAV reads, log lines and result of listUserTasks(), per scenario, against
  * fixtures/task-all-user-tasks-golden.json. Set UPDATE_GOLDEN=1 to rewrite it.
+ *
+ * @spec openspec/specs/integration-registry/spec.md#scenario-cross-calendar-task-listing-is-filtered-and-ordered
  */
 #[CoversClass(\OCA\OpenRegister\Service\TaskService::class)]
 #[UsesClass(\OCA\OpenRegister\Service\Task\VtodoCalendarLocator::class)]
