@@ -53,15 +53,15 @@ final class FlowStoreFlowRunsTest extends TestCase {
 		$flow->setNodes([['id' => 'first', 'type' => 'test.step'], ['id' => 'second', 'type' => 'test.step']]);
 		$flow->setEdges([['id' => 'first-second', 'from' => 'first', 'to' => 'second']]);
 
-		$mapper = $this->createMock(originalClassName: FlowMapper::class);
+		$mapper = $this->createMock(FlowMapper::class);
 		$mapper->method('findByUuid')->with('stored-flow')->willReturn($flow);
 		$locator = new FlowLocator(
 			stores: new FlowLocatorStores(
 				mapper: $mapper,
-				triggerMapper: $this->createMock(originalClassName: FlowTriggerMapper::class),
-				versions: $this->createMock(originalClassName: FlowVersionMapper::class)
+				triggerMapper: $this->createMock(FlowTriggerMapper::class),
+				versions: $this->createMock(FlowVersionMapper::class)
 			),
-			container: new OneServiceContainer(id: ObjectOperationsInterface::class, service: $this->createMock(originalClassName: ObjectService::class)),
+			container: new OneServiceContainer(id: ObjectOperationsInterface::class, service: $this->createMock(ObjectService::class)),
 			logger: new NullLogger()
 		);
 

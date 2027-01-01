@@ -49,7 +49,7 @@ final class RecordPdfFailuresTest extends TestCase {
 	 */
 	#[DataProvider('missing')]
 	public function testAMissingThingIsNotFound(Throwable $error): void {
-		$logger = $this->createMock(originalClassName: LoggerInterface::class);
+		$logger = $this->createMock(LoggerInterface::class);
 		$logger->expects($this->never())->method('error');
 
 		$response = (new RecordPdfRefusals(logger: $logger))->forFailure(error: $error);
@@ -77,7 +77,7 @@ final class RecordPdfFailuresTest extends TestCase {
 	 * @return void
 	 */
 	public function testNoOfficeServerIsNotImplemented(): void {
-		$logger = $this->createMock(originalClassName: LoggerInterface::class);
+		$logger = $this->createMock(LoggerInterface::class);
 		$logger->expects($this->never())->method('error');
 		$error = new OfficeServerRequiredException();
 
@@ -94,7 +94,7 @@ final class RecordPdfFailuresTest extends TestCase {
 	 */
 	public function testAnyOtherFailureIsLoggedAndHidden(): void {
 		$error  = new RuntimeException('secret path /var/data');
-		$logger = $this->createMock(originalClassName: LoggerInterface::class);
+		$logger = $this->createMock(LoggerInterface::class);
 		$logger->expects($this->once())->method('error')
 			->with('[RecordPdfController] Record PDF export failed', ['exception' => $error]);
 
@@ -110,7 +110,7 @@ final class RecordPdfFailuresTest extends TestCase {
 	 * @return void
 	 */
 	public function testNotFoundAndUnauthenticated(): void {
-		$failures = new RecordPdfRefusals(logger: $this->createMock(originalClassName: LoggerInterface::class));
+		$failures = new RecordPdfRefusals(logger: $this->createMock(LoggerInterface::class));
 
 		$this->assertSame(expected: 404, actual: $failures->notFound()->getStatus());
 		$this->assertSame(expected: ['error' => 'Record not found'], actual: $failures->notFound()->getData());

@@ -48,7 +48,7 @@ class ExampleSetOwnFilesAccountTest extends TestCase {
 	 * @return ContainerInterface The container.
 	 */
 	private function container(array $services): ContainerInterface {
-		$container = $this->createStub(originalClassName: ContainerInterface::class);
+		$container = $this->createStub(ContainerInterface::class);
 		$container->method('get')->willReturnCallback(
 			static function (string $id) use ($services): object {
 				if (isset($services[$id]) === false) {
@@ -70,7 +70,7 @@ class ExampleSetOwnFilesAccountTest extends TestCase {
 	 * @return FileAccountInterface The files account.
 	 */
 	private function filesAccount(IUser $user): FileAccountInterface {
-		$account = $this->createStub(originalClassName: FileAccountInterface::class);
+		$account = $this->createStub(FileAccountInterface::class);
 		$account->method('getUser')->willReturn($user);
 
 		return $account;
@@ -83,10 +83,10 @@ class ExampleSetOwnFilesAccountTest extends TestCase {
 	 * @return void
 	 */
 	public function testTheOwnAccountIsSetUpThroughTheSetupManager(): void {
-		$user    = $this->createStub(originalClassName: IUser::class);
-		$manager = $this->createMock(originalClassName: ISetupManager::class);
+		$user    = $this->createStub(IUser::class);
+		$manager = $this->createMock(ISetupManager::class);
 		$manager->expects($this->once())->method('setupForUser')->with($user);
-		$root = $this->createMock(originalClassName: IRootFolder::class);
+		$root = $this->createMock(IRootFolder::class);
 		$root->expects($this->never())->method('getUserFolder');
 
 		$service = new ExampleSetOwnFilesAccount(
@@ -107,8 +107,8 @@ class ExampleSetOwnFilesAccountTest extends TestCase {
 	 * @return void
 	 */
 	public function testAFailingSetupDoesNotThrow(): void {
-		$user    = $this->createStub(originalClassName: IUser::class);
-		$manager = $this->createMock(originalClassName: ISetupManager::class);
+		$user    = $this->createStub(IUser::class);
+		$manager = $this->createMock(ISetupManager::class);
 		$manager->expects($this->once())->method('setupForUser')->willThrowException(new RuntimeException(message: 'storage offline'));
 
 		$service = new ExampleSetOwnFilesAccount(
@@ -128,7 +128,7 @@ class ExampleSetOwnFilesAccountTest extends TestCase {
 	 * @return void
 	 */
 	public function testAnUnresolvableFilesAccountSetsUpNothing(): void {
-		$manager = $this->createMock(originalClassName: ISetupManager::class);
+		$manager = $this->createMock(ISetupManager::class);
 		$manager->expects($this->never())->method('setupForUser');
 
 		$service = new ExampleSetOwnFilesAccount(container: $this->container(services: [ISetupManager::class => $manager]));

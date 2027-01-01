@@ -45,7 +45,7 @@ final class MappingServiceExistingRegistrationTest extends TestCase {
 	 */
 	public function testAnOwnerlessRegistrationIsOwnedByItsAppAndCalledByItsName(): void {
 		$owners = [];
-		$events = $this->createMock(originalClassName: IEventDispatcher::class);
+		$events = $this->createMock(IEventDispatcher::class);
 		$events->method('dispatchTyped')->willReturnCallback(
 			static function (RegisterMappingFunctionsEvent $event) use (&$owners): void {
 				$event->registerFunction(new TwigFunction('legacyShout', [IntegriqLegacyMappingFunction::class, 'shout']));
@@ -53,13 +53,13 @@ final class MappingServiceExistingRegistrationTest extends TestCase {
 			}
 		);
 
-		$factory = $this->createMock(originalClassName: ICacheFactory::class);
-		$factory->method('createDistributed')->willReturn($this->createMock(originalClassName: ICache::class));
+		$factory = $this->createMock(ICacheFactory::class);
+		$factory->method('createDistributed')->willReturn($this->createMock(ICache::class));
 
 		$service = new MappingService(
-			mappingMapper: $this->createMock(originalClassName: MappingMapperInterface::class),
+			mappingMapper: $this->createMock(MappingMapperInterface::class),
 			cacheFactory: $factory,
-			logger: $this->createMock(originalClassName: LoggerInterface::class),
+			logger: $this->createMock(LoggerInterface::class),
 			events: $events
 		);
 

@@ -59,7 +59,7 @@ class ActivityEntryTest extends TestCase {
 		$event->expects($this->once())->method('setApp')->with('openregister')->willReturnSelf();
 		$event->expects($this->once())->method('setType')->with('openregister_objects')->willReturnSelf();
 		$event->expects($this->once())->method('setAuthor')->with('alice')->willReturnSelf();
-		$event->expects($this->once())->method('setTimestamp')->with($this->isType('int'))->willReturnSelf();
+		$event->expects($this->once())->method('setTimestamp')->with($this->callback(static fn (mixed $timestamp): bool => is_int($timestamp)))->willReturnSelf();
 		$event->expects($this->once())->method('setSubject')->with('object_updated', ['title' => 'Contract'])->willReturnSelf();
 		$event->expects($this->once())->method('setObject')->with('object', 42, 'Contract')->willReturnSelf();
 		$event->expects($this->never())->method('setLink');

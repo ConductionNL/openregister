@@ -39,7 +39,7 @@ class FlowTaskInboxWiringTest extends TestCase {
 	 */
 	public function testTheRegisteredFactoryBuildsTheTaskInboxService(): void {
 		$registered = [];
-		$context    = $this->createMock(originalClassName: IRegistrationContext::class);
+		$context    = $this->createMock(IRegistrationContext::class);
 		$context->expects($this->once())->method('registerService')->willReturnCallback(
 			static function (string $name, callable $factory) use (&$registered): void {
 				$registered[$name] = $factory;
@@ -50,17 +50,17 @@ class FlowTaskInboxWiringTest extends TestCase {
 		$this->assertSame(expected: [TaskInboxService::class], actual: array_keys($registered));
 
 		$services  = [
-			TaskMapperInterface::class        => $this->createMock(originalClassName: TaskMapperInterface::class),
-			'Psr\Log\LoggerInterface'         => $this->createMock(originalClassName: LoggerInterface::class),
-			ObjectReaderInterface::class      => $this->createMock(originalClassName: ObjectReaderInterface::class),
-			PortalTaskDeliveryMapper::class   => $this->createMock(originalClassName: PortalTaskDeliveryMapper::class),
-			TaskSubjectLocator::class         => $this->createMock(originalClassName: TaskSubjectLocator::class),
-			TaskBlockerMapperInterface::class => $this->createMock(originalClassName: TaskBlockerMapperInterface::class),
-			TaskVerbList::class               => $this->createMock(originalClassName: TaskVerbList::class),
-			TaskSubstitution::class           => $this->createMock(originalClassName: TaskSubstitution::class),
+			TaskMapperInterface::class        => $this->createMock(TaskMapperInterface::class),
+			'Psr\Log\LoggerInterface'         => $this->createMock(LoggerInterface::class),
+			ObjectReaderInterface::class      => $this->createMock(ObjectReaderInterface::class),
+			PortalTaskDeliveryMapper::class   => $this->createMock(PortalTaskDeliveryMapper::class),
+			TaskSubjectLocator::class         => $this->createMock(TaskSubjectLocator::class),
+			TaskBlockerMapperInterface::class => $this->createMock(TaskBlockerMapperInterface::class),
+			TaskVerbList::class               => $this->createMock(TaskVerbList::class),
+			TaskSubstitution::class           => $this->createMock(TaskSubstitution::class),
 		];
 		$asked     = [];
-		$container = $this->createMock(originalClassName: ContainerInterface::class);
+		$container = $this->createMock(ContainerInterface::class);
 		$container->method('get')->willReturnCallback(
 			static function (string $id) use ($services, &$asked): object {
 				$asked[] = $id;

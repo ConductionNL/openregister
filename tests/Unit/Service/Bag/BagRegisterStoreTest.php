@@ -44,7 +44,7 @@ class BagRegisterStoreTest extends TestCase {
 	 */
 	public function testRowsAreLookedUpByIdentificatieInTheAddressSchema(): void {
 		$seen    = [];
-		$objects = $this->createStub(originalClassName: ObjectOperationsInterface::class);
+		$objects = $this->createStub(ObjectOperationsInterface::class);
 		$objects->method('searchObjectsBySlug')->willReturnCallback(
 			static function (RegisterSchemaSlugs $target, array $filters, bool $_rbac, bool $_multitenancy) use (&$seen): array {
 				$seen = ['target' => $target, 'filters' => $filters, '_rbac' => $_rbac, '_multitenancy' => $_multitenancy];
@@ -73,7 +73,7 @@ class BagRegisterStoreTest extends TestCase {
 	 */
 	public function testSaveReportsInvalidPlusFailedRows(): void {
 		$seen    = [];
-		$objects = $this->createStub(originalClassName: ObjectOperationsInterface::class);
+		$objects = $this->createStub(ObjectOperationsInterface::class);
 		$objects->method('saveObjects')->willReturnCallback(
 			static function (array $objects, BulkSaveOptions $options, bool $_rbac, bool $_multitenancy) use (&$seen): array {
 				$seen = ['objects' => $objects, 'options' => $options, '_rbac' => $_rbac, '_multitenancy' => $_multitenancy];
@@ -102,7 +102,7 @@ class BagRegisterStoreTest extends TestCase {
 	 * @return void
 	 */
 	public function testSaveWithoutStatisticsReportsNone(): void {
-		$objects = $this->createStub(originalClassName: ObjectOperationsInterface::class);
+		$objects = $this->createStub(ObjectOperationsInterface::class);
 		$objects->method('saveObjects')->willReturn([]);
 
 		$this->assertSame(expected: 0, actual: (new BagRegisterStore(objects: $objects))->save(objects: [['identificatie' => 'a']]));

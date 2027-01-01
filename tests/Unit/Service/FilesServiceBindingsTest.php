@@ -47,7 +47,7 @@ final class FilesServiceBindingsTest extends TestCase {
 
 	public function testRegisterAliasesEachContractOnTheContext(): void {
 		$registered = [];
-		$context    = $this->createMock(originalClassName: IRegistrationContext::class);
+		$context    = $this->createMock(IRegistrationContext::class);
 		$context->expects($this->exactly(count: count(FilesServiceBindings::BINDINGS)))
 			->method('registerServiceAlias')
 			->willReturnCallback(

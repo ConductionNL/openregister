@@ -44,8 +44,8 @@ class PlatformShareObjectsTest extends TestCase {
 	 * @return void
 	 */
 	protected function setUp(): void {
-		$this->objects = $this->createMock(originalClassName: MagicMapperInterface::class);
-		$this->schemas = $this->createMock(originalClassName: SchemaMapperInterface::class);
+		$this->objects = $this->createMock(MagicMapperInterface::class);
+		$this->schemas = $this->createMock(SchemaMapperInterface::class);
 		$this->subject = new PlatformShareObjects(objects: $this->objects, schemas: $this->schemas);
 	}//end setUp()
 
@@ -55,8 +55,8 @@ class PlatformShareObjectsTest extends TestCase {
 	 * @return void
 	 */
 	public function testAShareOnAFileBelongsToNoObject(): void {
-		$file = $this->createMock(originalClassName: File::class);
-		$share = $this->createMock(originalClassName: IShare::class);
+		$file = $this->createMock(File::class);
+		$share = $this->createMock(IShare::class);
 		$share->method('getNode')->willReturn($file);
 		$this->objects->expects($this->never())->method('findStoredAcrossAllMagicTables');
 
@@ -147,10 +147,10 @@ class PlatformShareObjectsTest extends TestCase {
 	 * @return IShare
 	 */
 	private function shareOnFolder(string $name, int $id): IShare {
-		$folder = $this->createMock(originalClassName: Folder::class);
+		$folder = $this->createMock(Folder::class);
 		$folder->method('getName')->willReturn($name);
 		$folder->method('getId')->willReturn($id);
-		$share = $this->createMock(originalClassName: IShare::class);
+		$share = $this->createMock(IShare::class);
 		$share->method('getNode')->willReturn($folder);
 
 		return $share;

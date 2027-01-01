@@ -52,12 +52,12 @@ class SpreadsheetExportFormatsTest extends TestCase {
 		$sheet       = $spreadsheet->getActiveSheet();
 		$sheet->fromArray([['id', 'title'], ['1', 'Zaak A'], ['2', 'Zaak B']]);
 
-		$exporter = $this->createMock(originalClassName: SpreadsheetExporterInterface::class);
+		$exporter = $this->createMock(SpreadsheetExporterInterface::class);
 		$exporter->method('exportToExcel')->willReturn($spreadsheet);
 
-		$container = $this->createMock(originalClassName: ContainerInterface::class);
+		$container = $this->createMock(ContainerInterface::class);
 		$container->method('get')->willThrowException(new \RuntimeException('no recorder'));
-		$lookup = new ExportServiceLookup(container: $container, logger: $this->createMock(originalClassName: LoggerInterface::class));
+		$lookup = new ExportServiceLookup(container: $container, logger: $this->createMock(LoggerInterface::class));
 		$books  = new ObjectExportBookkeeping(lookup: $lookup);
 
 		return new SpreadsheetExportFormats(exporter: $exporter, books: $books);

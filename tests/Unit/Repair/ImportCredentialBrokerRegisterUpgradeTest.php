@@ -49,7 +49,7 @@ final class ImportCredentialBrokerRegisterUpgradeTest extends TestCase {
 	 */
 	private function importOfOneRun(): AppImport {
 		$seen = null;
-		$configurationService = $this->createMock(originalClassName: ConfigurationService::class);
+		$configurationService = $this->createMock(ConfigurationService::class);
 		$configurationService->expects($this->once())
 			->method('importApp')
 			->willReturnCallback(
@@ -59,17 +59,17 @@ final class ImportCredentialBrokerRegisterUpgradeTest extends TestCase {
 				}
 			);
 
-		$appManager = $this->createMock(originalClassName: IAppManager::class);
+		$appManager = $this->createMock(IAppManager::class);
 		$appManager->method('getAppPath')->willReturn((string)realpath(__DIR__ . '/../../..'));
 
 		$step = new ImportCredentialBrokerRegister(
 			import: new RegisterDescriptorImport(
 				configurationService: $configurationService,
 				appManager: $appManager,
-				logger: $this->createMock(originalClassName: LoggerInterface::class)
+				logger: $this->createMock(LoggerInterface::class)
 			)
 		);
-		$step->run($this->createMock(originalClassName: IOutput::class));
+		$step->run($this->createMock(IOutput::class));
 
 		$this->assertInstanceOf(expected: AppImport::class, actual: $seen);
 
