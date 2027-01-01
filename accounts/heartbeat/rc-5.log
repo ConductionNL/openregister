@@ -276,3 +276,4 @@ pat-check rc as=Rubenclaude-conduction expected=Rubenclaude-conduction pat=prese
 2027-01-01T18:56:25Z rc-5 start pat-check rc as=Rubenclaude-conduction verdict=NO-GRAPHQL config skill:yes reviewskill:yes
 2027-01-01T19:03:00Z rc-5 end ConductionNL/pipelinq#6743 PR #7086 opened
 - 2027-01-01T19:03:00Z rc-5 run-end 28m reason:other: decidiq#3753 review verdict post refused by auto mode (unclaimed); one story built, PR opened; stopped after a second refused call risk stories:ConductionNL/pipelinq#6743
+2027-01-01T19:57:29Z rc-5 start pat-check rc as=Rubenclaude-conduction pat=present write=WRITE config skill:yes reviewskill:yes
