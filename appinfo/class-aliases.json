@@ -2051,6 +2051,11 @@
 			"eager": false,
 			"service": true
 		},
+		"OCA\\OpenRegister\\Repair\\FlowTimerRegisterPathInterface": {
+			"class": "OCA\\OpenRegister\\Kernel\\Contracts\\Processes\\FlowTimerRegisterPathInterface",
+			"eager": false,
+			"service": true
+		},
 		"OCA\\OpenRegister\\Service\\Flow\\FlowNodeRightsGuardInterface": {
 			"class": "OCA\\OpenRegister\\Kernel\\Contracts\\Processes\\FlowNodeRightsGuardInterface",
 			"eager": false,
