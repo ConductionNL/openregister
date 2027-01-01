@@ -2505,3 +2505,4 @@ pat-check rc as=Rubenclaude-conduction expected=Rubenclaude-conduction pat=prese
 2027-01-01T12:43:06Z rc-3 start pat-check rc as=Rubenclaude-conduction expected=Rubenclaude-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL config skill:yes reviewskill:yes
 2027-01-01T12:51:06Z rc-4 start
 pat-check rc as=Rubenclaude-conduction expected=Rubenclaude-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL config skill:yes reviewskill:yes
+- 2027-01-01T12:56:28Z rc-8 run-end 38m reason:other: correction of the line above (it said 45 minutes; the run used 38); re-ran the cancelled CI of pipelinq#6875, too little time left for the next review stories:ConductionNL/thematiq#3742,ConductionNL/pipelinq#5660
