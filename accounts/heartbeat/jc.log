@@ -2635,3 +2635,6 @@ pat-check jc as=juanclaude-conduction expected=juanclaude-conduction pat=present
 2027-01-01T15:08:30Z jc-7 start pat-check jc as=juanclaude-conduction expected=juanclaude-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL config skill:yes reviewskill:yes
 2027-01-01T15:15:19Z jc-8 start pat-check jc as=juanclaude-conduction expected=juanclaude-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL config skill:yes reviewskill:yes
 2027-01-01T15:27:52Z jc-1 start pat-check jc as=juanclaude-conduction expected=juanclaude-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL config skill:yes reviewskill:no
+2027-01-01T15:54:07Z jc-8 end ConductionNL/openregister#22205 dossiq#11306 removes the dated organisatieRol budget exception (closes the story)
+2027-01-01T15:54:07Z jc-8 end ConductionNL/integriq#6271 built in stacked PRs integriq#6281, #6282, #6283; story in review
+- 2027-01-01T15:54:07Z jc-8 run-end 40m reason:other: run time used; also fixed stories-deps.py to read every Depends on section, corrected dossiq#10443 and learniq#4634 labels, resolved pipelinq#6952 conflict stories:ConductionNL/openregister#22205,ConductionNL/integriq#6271,ConductionNL/dossiq#10443,ConductionNL/learniq#4634
