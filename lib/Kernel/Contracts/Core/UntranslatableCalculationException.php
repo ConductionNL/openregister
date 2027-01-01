@@ -22,7 +22,7 @@
 
 declare(strict_types=1);
 
-namespace OCA\OpenRegister\Service\Calculation\Query;
+namespace OCA\OpenRegister\Kernel\Contracts\Core;
 
 use InvalidArgumentException;
 

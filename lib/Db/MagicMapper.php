@@ -41,7 +41,7 @@ namespace OCA\OpenRegister\Db;
 
 use OCA\OpenRegister\Exception\ConditionGroupException;
 use OCA\OpenRegister\Exception\EncryptedFieldFilterException;
-use OCA\OpenRegister\Service\Calculation\Query\UntranslatableCalculationException;
+use OCA\OpenRegister\Kernel\Contracts\Core\UntranslatableCalculationException;
 use OCA\OpenRegister\Service\Schemas\SchemaRefInRegister;
 use OCA\OpenRegister\Db\MagicMapper\MagicColumnDriftRetry;
 use OCA\OpenRegister\Db\MagicMapper\DeletedFilter;
