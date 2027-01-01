@@ -74,13 +74,30 @@ final class MagicIndexDeclarations {
 			return false;
 		}
 
-		if (in_array(($propertyConfig['type'] ?? 'string'), self::EQUALITY_TYPES, true) === false) {
+		if (self::hasEqualityType(propertyConfig: $propertyConfig) === false) {
 			return false;
 		}
 
 		return array_key_exists('indexed', $propertyConfig) === false
 			&& ($propertyConfig['facetable'] ?? false) !== true;
 	}//end wantsEqualityIndex()
+
+	/**
+	 * Whether a property's type takes an equality index. An untyped property's JSON
+	 * column takes no btree index on PostgreSQL, so it never does.
+	 *
+	 * @param array $propertyConfig The property definition.
+	 *
+	 * @return bool
+	 *
+	 * @spec openspec/specs/schema-import/spec.md
+	 *
+	 * @SuppressWarnings(PHPMD.StaticAccess) UntypedProperty is the one rule for an untyped property.
+	 */
+	private static function hasEqualityType(array $propertyConfig): bool {
+		return UntypedProperty::applies(config: $propertyConfig) === false
+			&& in_array(($propertyConfig['type'] ?? 'string'), self::EQUALITY_TYPES, true) === true;
+	}//end hasEqualityType()
 
 	/**
 	 * The property lists of the composite indexes a schema declares, each naming at least two defined properties.

@@ -25,9 +25,11 @@ namespace OCA\OpenRegister\Tests\Unit\Db;
 use OCA\OpenRegister\Db\FlowRunFilter;
 use OCA\OpenRegister\Db\FlowRunFlows;
 use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 
 #[CoversClass(FlowRunFlows::class)]
+#[UsesClass(\OCA\OpenRegister\Db\FlowRunFilter::class)]
 final class FlowRunFlowsTest extends TestCase {
 
 	/**

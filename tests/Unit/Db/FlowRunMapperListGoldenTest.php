@@ -61,6 +61,7 @@ use PHPUnit\Framework\TestCase;
 #[UsesClass(\OCA\OpenRegister\Service\Registers\OrganisationSourceEvents::class)]
 #[UsesClass(\OCA\OpenRegister\Service\Registers\RegisterSchemaEvents::class)]
 #[UsesClass(\OCA\OpenRegister\Service\Registers\RelationFlowEvents::class)]
+#[UsesClass(\OCA\OpenRegister\Db\FlowRunFlows::class)]
 final class FlowRunMapperListGoldenTest extends TestCase {
 	use RecordingQueryBuilderTrait;
 

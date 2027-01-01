@@ -136,4 +136,27 @@ final class MagicColumnDrift {
 
 		return $columns;
 	}//end storedAs()
+
+	/**
+	 * The columns of untyped properties (marked `untyped` by MagicSchemaColumns) still stored as one of the given live types.
+	 *
+	 * Only these may be re-encoded as JSON strings: any other JSON-declared column stored as
+	 * text holds JSON documents, which a re-encode would turn into strings of themselves.
+	 *
+	 * @param array<string> $liveTypes The lowercase live types that need a retype.
+	 *
+	 * @return array<string> Physical column names.
+	 *
+	 * @spec openspec/specs/schema-import/spec.md
+	 */
+	public function untypedStoredAs(array $liveTypes): array {
+		$columns = [];
+		foreach ($this->shared() as [$columnName, $columnDef]) {
+			if (($columnDef['untyped'] ?? false) === true) {
+				$columns[] = $columnName;
+			}
+		}
+
+		return array_values(array_intersect($columns, $this->storedAs(declaredType: 'json', liveTypes: $liveTypes)));
+	}//end untypedStoredAs()
 }//end class
