@@ -719,6 +719,17 @@ class ToolGrantResolver {
 
 		$members = explode(',', substr($rawValue, strlen(self::CONSTRAINT_SET_PREFIX)));
 
+		return ['mode' => self::CONSTRAINT_MODE_SET, 'values' => $this->distinctDecoded(members: $members)];
+	}//end parseConstraintValue()
+
+	/**
+	 * The decoded members of a constraint set, in order, without blanks or repeats.
+	 *
+	 * @param array<int, string> $members The raw (still percent-encoded) members.
+	 *
+	 * @return array<int, string> The decoded members.
+	 */
+	private function distinctDecoded(array $members): array {
 		$values = [];
 		foreach ($members as $member) {
 			$decoded = rawurldecode($member);
@@ -729,8 +740,8 @@ class ToolGrantResolver {
 			$values[] = $decoded;
 		}
 
-		return ['mode' => self::CONSTRAINT_MODE_SET, 'values' => $values];
-	}//end parseConstraintValue()
+		return $values;
+	}//end distinctDecoded()
 
 	/**
 	 * Whether any grant entry uses the `{app}.{schema}.*` (or `.*:write`) wildcard
