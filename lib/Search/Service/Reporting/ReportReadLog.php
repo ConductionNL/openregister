@@ -110,6 +110,30 @@ final class ReportReadLog {
 	}//end recordRender()
 
 	/**
+	 * Log the objects an export package of a template hands over, when the template asks for it: the
+	 * template's data source over the requested period, once per object.
+	 *
+	 * @param array<string, mixed> $template The template, with its `dataSource`.
+	 * @param ReportPeriod         $period   The requested period.
+	 *
+	 * @return int The number of objects logged; 0 when the template does not ask for it.
+	 *
+	 * @throws InvalidArgumentException When `logReads` is not a boolean.
+	 * @throws \OCA\OpenRegister\Exception\NotAuthorizedException When the caller may not read the data source's schema.
+	 *
+	 * @spec openspec/changes/report-read-logging/specs/rapportage-bi-export/spec.md#requirement-the-system-must-support-configurable-report-templates
+	 */
+	public function recordPackage(array $template, ReportPeriod $period): int {
+		if ($this->wanted(template: $template) === false) {
+			return 0;
+		}
+
+		$source = new ReportSectionSource(template: $template, section: []);
+
+		return $this->logged(template: $template, counted: [[$source, $period]]);
+	}//end recordPackage()
+
+	/**
 	 * The source and period of every count a render makes over stored objects: each section over
 	 * its earlier years, the requested period and its compared periods. An audit-trail section counts
 	 * trail entries, not objects, so it has no object reads to log and is left out.

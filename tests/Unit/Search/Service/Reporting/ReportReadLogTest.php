@@ -30,6 +30,7 @@ use OCA\OpenRegister\Db\Schema;
 use OCA\OpenRegister\Kernel\Contracts\Core\Audit\ReadRecorderInterface;
 use OCA\OpenRegister\Search\Service\Reporting\ReportAuditTrailUse;
 use OCA\OpenRegister\Search\Service\Reporting\ReportAuditTrailCounts;
+use OCA\OpenRegister\Search\Service\Reporting\ReportExportPackageRender;
 use OCA\OpenRegister\Search\Service\Reporting\ReportPeriod;
 use OCA\OpenRegister\Search\Service\Reporting\ReportReadLog;
 use OCA\OpenRegister\Search\Service\Reporting\ReportRenderService;
@@ -38,6 +39,7 @@ use OCA\OpenRegister\Search\Service\Reporting\ReportRowSections;
 use OCA\OpenRegister\Search\Service\Reporting\ReportSectionQuery;
 use OCA\OpenRegister\Search\Service\Reporting\ReportSectionSource;
 use OCA\OpenRegister\Search\Service\Reporting\ReportTemplateGenerator;
+use OCA\OpenRegister\Search\Service\Reporting\ReportTemplateServices;
 use OCA\OpenRegister\Search\Service\Reporting\ReportTrailSources;
 use PHPUnit\Framework\TestCase;
 
@@ -278,4 +280,34 @@ class ReportReadLogTest extends TestCase {
 
 		$this->assertSame([], $this->entries);
 	}//end testAnAuditTrailSectionLogsNoObjectReads()
+
+	/**
+	 * An export package hands over the data source's objects, so a `logReads: true` template exported as a
+	 * package logs a read of each of them, once, naming the template.
+	 *
+	 * @spec openspec/changes/report-read-logging/specs/rapportage-bi-export/spec.md#requirement-the-system-must-support-configurable-report-templates
+	 */
+	public function testAPackageExportLogsTheReadsOfItsDataSource(): void {
+		$rows = $this->rows(objects: [$this->object(uuid: 'a'), $this->object(uuid: 'b'), $this->object(uuid: 'a')]);
+		$rows->method('rows')->willReturnCallback(
+			static function (): \Generator {
+				yield ['title' => 'Besluit A'];
+			}
+		);
+		$generator = new ReportTemplateGenerator(
+			sectionQuery: new ReportRowSections(sections: $this->createMock(type: ReportSectionQuery::class)),
+			renderService: $this->createMock(type: ReportRenderService::class),
+			services: new ReportTemplateServices(package: new ReportExportPackageRender(rows: $rows)),
+			trail: new ReportAuditTrailUse(reads: new ReportReadLog(rows: $rows, reads: $this->recorder()))
+		);
+		$template = $this->template(extra: ['logReads' => true, 'export' => ['elements' => ['title' => ['from' => 'title']]]]);
+
+		$rendered = $generator->generate(template: $template, period: new ReportPeriod(from: '2026-01-01', to: '2026-12-31'), format: ReportExportPackageRender::FORMAT_JSON);
+
+		$this->assertSame(expected: 'application/json', actual: $rendered['mime']);
+		$this->assertSame(expected: ['a', 'b'], actual: array_map(static fn (AuditTrail $e): ?string => $e->getObjectUuid(), $this->entries));
+		foreach ($this->entries as $entry) {
+			$this->assertSame(expected: ['reportTemplate' => 'tpl-1'], actual: $entry->getResultSummary());
+		}
+	}//end testAPackageExportLogsTheReadsOfItsDataSource()
 }//end class

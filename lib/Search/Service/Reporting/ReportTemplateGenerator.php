@@ -138,8 +138,11 @@ class ReportTemplateGenerator {
 		// Checked before anything is read, like the sections.
 		$this->trail->reads?->wanted(template: $template);
 		if (in_array($format, ReportExportPackageRender::FORMATS, true) === true) {
-			$render = $this->services->packageRender(format: $format);
-			return $render($template, $period);
+			$render  = $this->services->packageRender(format: $format);
+			$package = $render($template, $period);
+			// The package hands over the data source's objects, so their reads are logged too.
+			$this->trail->reads?->recordPackage(template: $template, period: $period);
+			return $package;
 		}
 
 		$resolved = $this->resolvedSections(template: $template, period: $period);
