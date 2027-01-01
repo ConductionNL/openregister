@@ -7,7 +7,7 @@
  * SPDX-FileCopyrightText: 2026 Conduction B.V.
  *
  * @category Service
- * @package  OCA\OpenRegister\Service\Aggregation
+ * @package  OCA\OpenRegister\Kernel\Contracts\Core
  *
  * @author    Conduction Development Team <dev@conduction.nl>
  * @copyright 2026 Conduction B.V.
@@ -20,11 +20,10 @@
 
 declare(strict_types=1);
 
-namespace OCA\OpenRegister\Service\Aggregation;
+namespace OCA\OpenRegister\Kernel\Contracts\Core;
 
 use OCA\OpenRegister\Db\Schema;
 use OCA\OpenRegister\Exception\NotAuthorizedException;
-use OCA\OpenRegister\Kernel\Contracts\Core\NamedAggregationInterface;
 use OCA\OpenRegister\Search\Service\Aggregation\AggregationQuery;
 use RuntimeException;
 
