@@ -32,6 +32,8 @@ use stdClass;
  * Each imported schema gets its magic table; a failed one is logged and the rest still run.
  */
 #[CoversClass(ApplicationMagicTables::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\AppInfo\ClassAliasMap::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Db\RegisterSchema::class)]
 final class ApplicationMagicTablesTest extends TestCase {
 
 	/**

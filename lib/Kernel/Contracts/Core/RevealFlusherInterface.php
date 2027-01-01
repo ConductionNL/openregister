@@ -1,13 +1,13 @@
 <?php
 
 /**
- * RevealFlusherInterface: RevealFlusher as the reveal audit middleware reaches it.
+ * RevealFlusherInterface: RevealFlusher as the reveal audit middleware reaches it, a contract the Core area offers.
  *
  * SPDX-License-Identifier: EUPL-1.2
  * SPDX-FileCopyrightText: 2026 Conduction B.V.
  *
- * @category Service
- * @package  OCA\OpenRegister\Service\Rbac
+ * @category Kernel
+ * @package  OCA\OpenRegister\Kernel\Contracts\Core
  *
  * @author    Conduction Development Team <dev@conduction.nl>
  * @copyright 2026 Conduction B.V.
@@ -20,10 +20,10 @@
 
 declare(strict_types=1);
 
-namespace OCA\OpenRegister\Service\Rbac;
+namespace OCA\OpenRegister\Kernel\Contracts\Core;
 
 /**
- * RevealFlusher, typed for callers outside the Service component.
+ * RevealFlusher, typed for callers outside the Core area.
  *
  * Its outside caller, the reveal audit middleware, calls flush(), so that is
  * the whole contract. Binding it in ContractBindings lets that caller resolve

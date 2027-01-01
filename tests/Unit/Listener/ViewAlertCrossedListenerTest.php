@@ -87,6 +87,7 @@ use Psr\Log\AbstractLogger;
 #[UsesClass(\OCA\OpenRegister\Service\Rbac\CallerContext::class)]
 #[UsesClass(\OCA\OpenRegister\Kernel\Contracts\Core\ViewerReach::class)]
 #[UsesClass(\OCA\OpenRegister\Service\View\ViewAlertLine::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\AppInfo\ClassAliasMap::class)]
 class ViewAlertCrossedListenerTest extends TestCase {
 
 	/**
