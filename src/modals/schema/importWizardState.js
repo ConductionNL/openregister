@@ -289,6 +289,26 @@ export function resultRows(result) {
 }
 
 /**
+ * The codes of the entries in a preview's `warnings` that are notes, not problems.
+ * The wizard shows them in their own translated line and leaves them out of the warning count.
+ */
+export const NOTICE_CODES = ['served_from_repository']
+
+/**
+ * Whether a preview warning is a note that the import worked as intended.
+ *
+ * @param {object|string} warning A warning `{ code, path, message }` or a plain string.
+ * @return {boolean} True for a note.
+ *
+ * @spec openspec/changes/schema-import-external-sources/specs/schema-import/spec.md#REQ-SIE-008
+ */
+export function isNotice(warning) {
+	return typeof warning === 'object'
+		&& warning !== null
+		&& NOTICE_CODES.includes(String(warning.code || ''))
+}
+
+/**
  * A warning as one line: its path and its message.
  *
  * @param {object|string} warning A warning `{ path, message }` or a plain string.

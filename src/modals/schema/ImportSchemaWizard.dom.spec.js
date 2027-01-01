@@ -417,6 +417,35 @@ describe('ImportSchemaWizard', () => {
 		expect(wrapper.text()).not.toContain('could not be looked up')
 	})
 
+	it('shows the repository fallback as a note and not as a warning', async () => {
+		store.loadPreview = jest.fn(async () => {
+			store.preview = {
+				...preview,
+				warnings: [
+					...preview.warnings,
+					{
+						code: 'served_from_repository',
+						path: '',
+						message: 'served from the repository, not yet published on the static site',
+					},
+				],
+			}
+		})
+		const wrapper = await mountWizard()
+		wrapper.vm.providerId = 'don'
+		wrapper.vm.reference = 'api'
+		wrapper.vm.stepIndex = 1
+		await wrapper.vm.$nextTick()
+		await primary(wrapper).trigger('click')
+		await flushPromises()
+
+		expect(wrapper.find('.or-import-wizard__note').text()).toBe(
+			'Read from the repository, not yet published on the static site',
+		)
+		expect(wrapper.find('.or-import-wizard__counts').text()).toContain('1 warning,')
+		expect(wrapper.find('.or-import-wizard__warnings').exists()).toBe(false)
+	})
+
 	it('shows a parse error under the paste field', async () => {
 		store.loadUploadPreview = jest.fn(async () => {
 			throw new SchemaImportError(
