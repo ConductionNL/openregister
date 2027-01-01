@@ -91,13 +91,13 @@ class CollectiveLinkService implements CollectiveLinkServiceInterface {
 	 *
 	 * @param CollectiveLinkMapperInterface $collectiveLinkMapper Persistence for link rows.
 	 * @param ContainerInterface $container Container for late-bound Collectives classes.
-	 * @param LinkServiceRuntime $runtime Whether the app is enabled, the current user, and the logger.
+	 * @param LinkServiceRuntimeInterface $runtime Whether the app is enabled, the current user, and the logger.
 	 * @param IURLGenerator $urlGenerator URL generator for deep links.
 	 */
 	public function __construct(
 		private readonly CollectiveLinkMapperInterface $collectiveLinkMapper,
 		private readonly ContainerInterface $container,
-		private readonly LinkServiceRuntime $runtime,
+		private readonly LinkServiceRuntimeInterface $runtime,
 		private readonly IURLGenerator $urlGenerator,
 	) {
 	}//end __construct()

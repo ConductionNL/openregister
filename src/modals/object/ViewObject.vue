@@ -1651,7 +1651,7 @@ const VALUE_TYPES = { boolean: 'boolean', number: 'number', object: 'object' }
 /**
  * The JSON schema type a value looks like; anything else is a string.
  *
- * @param {*} value The value
+ * @param {unknown} value The value
  * @return {string} The type
  */
 function valueType(value) {
@@ -1714,7 +1714,7 @@ async function fetchResolvedSchema(schema) {
 /**
  * Whether a value is missing or empty.
  *
- * @param {*} value The value
+ * @param {unknown} value The value
  * @return {boolean} Whether it is blank
  */
 function isBlank(value) {
@@ -1724,7 +1724,7 @@ function isBlank(value) {
 /**
  * The actual type of a value as a schema names it.
  *
- * @param {*} value The value
+ * @param {unknown} value The value
  * @return {string} The type
  */
 function actualType(value) {
@@ -1836,6 +1836,38 @@ function removeElement(element) {
 	if (element.parentNode) {
 		element.parentNode.removeChild(element)
 	}
+}
+
+/**
+ * The input component per editor kind (propertyEditor.js); text for any other.
+ */
+const INPUT_COMPONENTS = {
+	switch: 'NcCheckboxRadioSwitch',
+	date: 'NcDateTimePickerNative',
+	select: 'NcSelect',
+	file: 'file',
+	translation: 'TranslationFieldEditor',
+	geometry: 'GeometryEditor',
+}
+
+/**
+ * Whether a value is a plain object (not null, not an array).
+ *
+ * @param {unknown} value The value
+ * @return {boolean} True for a plain object
+ */
+function isPlainObject(value) {
+	return Boolean(value) && typeof value === 'object' && !Array.isArray(value)
+}
+
+/**
+ * Whether a value is empty: null, undefined or the empty string.
+ *
+ * @param {unknown} value The value
+ * @return {boolean} True when empty
+ */
+function isEmptyValue(value) {
+	return value === null || value === undefined || value === ''
 }
 
 export default {
@@ -3547,16 +3579,7 @@ export default {
 				this.currentSchema?.properties?.[key],
 				this.registerLanguages,
 			)
-			return (
-				{
-					switch: 'NcCheckboxRadioSwitch',
-					date: 'NcDateTimePickerNative',
-					select: 'NcSelect',
-					file: 'file',
-					translation: 'TranslationFieldEditor',
-					geometry: 'GeometryEditor',
-				}[editor] || 'NcTextField'
-			)
+			return INPUT_COMPONENTS[editor] || 'NcTextField'
 		},
 
 		/**
@@ -3594,12 +3617,10 @@ export default {
 		 * @spec exclude display helper: shape a stored value for the translation editor
 		 */
 		translationValueFor(current) {
-			if (current && typeof current === 'object' && !Array.isArray(current))
-				return current
-			if (current === null || current === undefined || current === '')
-				return {}
+			if (isPlainObject(current)) return current
 			const first = this.registerLanguages[0]
-			return first ? { [first]: String(current) } : {}
+			if (isEmptyValue(current) || !first) return {}
+			return { [first]: String(current) }
 		},
 
 		/**
@@ -3706,22 +3727,10 @@ export default {
 				return schemaProperty.const
 			}
 
-			// If we have an edited value in formData, use that
-			if (this.formData[key] !== undefined) {
-				return this.formData[key]
-			}
-
-			// If this is a schema property that doesn't exist in the object yet, show placeholder
-			if (
-				objectStore.objectItem
-				&& !Object.hasOwn(objectStore.objectItem, key)
-				&& schemaProperty
-			) {
-				return value // This will be the default value we set in objectProperties
-			}
-
-			// Otherwise use the original value
-			return value
+			// An edited value in formData wins. Otherwise the value itself, which
+			// for a schema property the object lacks yet is the default
+			// objectProperties set for it.
+			return this.formData[key] !== undefined ? this.formData[key] : value
 		},
 	},
 }

@@ -30,7 +30,7 @@ use OCA\OpenRegister\Search\Service\Quality\NearDuplicateScope;
  *
  * Split out of DuplicateControllerServices (unit interfacing: its constructor took five parameters).
  *
- * @spec openspec/changes/mdm-surface-api/tasks.md#task-2
+ * @spec openspec/specs/mdm-quality-api/spec.md
  */
 final class DuplicateDetection {
 	/**
@@ -39,7 +39,7 @@ final class DuplicateDetection {
 	 * @param DuplicateDetectionServiceInterface $duplicates     The duplicate detection service
 	 * @param NearDuplicateScope|null            $nearDuplicates The readable files of a near-duplicate scope.
 	 *
-	 * @spec openspec/changes/mdm-surface-api/tasks.md#task-2
+	 * @spec openspec/specs/mdm-quality-api/spec.md
 	 */
 	public function __construct(
 		public readonly DuplicateDetectionServiceInterface $duplicates,

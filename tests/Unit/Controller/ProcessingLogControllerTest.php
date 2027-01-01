@@ -211,7 +211,8 @@ class ProcessingLogControllerTest extends TestCase {
 	}//end testPrivacyOfficerIsScopedAndSeesConfidential()
 
 	/**
-	 * Admin succeeds and is unscoped (organisationId null).
+	 * Admin succeeds and is unscoped (organisationId null), without the
+	 * confidential entries, which are FG-only.
 	 *
 	 * @return void
 	 */
@@ -226,7 +227,7 @@ class ProcessingLogControllerTest extends TestCase {
 					$organisationId = $scope->organisationId;
 					$includeConfidential = $scope->includeConfidential;
 					$this->assertNull($organisationId);
-					$this->assertTrue($includeConfidential);
+					$this->assertFalse($includeConfidential);
 					return [];
 				}
 			);

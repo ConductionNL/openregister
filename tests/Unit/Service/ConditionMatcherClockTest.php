@@ -38,6 +38,8 @@ use Psr\Log\LoggerInterface;
  * of its date, so `$now` comes from a clock a test can set.
  */
 #[CoversClass(\OCA\OpenRegister\Service\ConditionMatcher::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Service\Rbac\RecordMetadataConditions::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Service\Rbac\UndeclaredPropertyConditions::class)]
 final class ConditionMatcherClockTest extends TestCase {
 
 	/**

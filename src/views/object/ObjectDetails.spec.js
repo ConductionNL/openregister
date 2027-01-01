@@ -4,7 +4,7 @@
  * register with more than one language; it opens the Translate dialog through
  * the dialog host and saves the answer on the record.
  *
- * @spec openspec/changes/ai-translation-with-a-glossary/tasks.md
+ * @spec openspec/specs/register-i18n/spec.md
  * @license EUPL-1.2
  * @copyright 2026 Conduction B.V.
  */

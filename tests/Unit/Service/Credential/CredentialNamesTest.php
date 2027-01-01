@@ -33,17 +33,17 @@ final class CredentialNamesTest extends TestCase {
 		return $entity;
 	}
 
-	private function names(mixed $answer): CredentialNames {
+	private function names(mixed $answer, bool $multitenancy=true): CredentialNames {
 		$objects = $this->createMock(ObjectOperationsInterface::class);
 		$objects->method('searchObjectsBySlug')->willReturn($answer);
-		return new CredentialNames(objectService: $objects);
+		return new CredentialNames(objectService: $objects, multitenancy: $multitenancy);
 	}
 
 	public function testAUuidReferenceIsReturnedWithoutASearch(): void {
 		$objects = $this->createMock(ObjectOperationsInterface::class);
 		$objects->expects($this->never())->method('searchObjectsBySlug');
 
-		$uuid = (new CredentialNames(objectService: $objects))->uuidOf(ref: self::UUID_A, multitenancy: true, admits: static fn (): bool => true);
+		$uuid = (new CredentialNames(objectService: $objects, multitenancy: true))->uuidOf(ref: self::UUID_A, admits: static fn (): bool => true);
 
 		self::assertSame(self::UUID_A, $uuid);
 	}
@@ -57,16 +57,16 @@ final class CredentialNamesTest extends TestCase {
 			$this->entity(uuid: self::UUID_A, name: 'github-token'),
 		]);
 
-		self::assertSame(self::UUID_A, $names->uuidOf(ref: ' github-token ', multitenancy: true, admits: static fn (): bool => true));
+		self::assertSame(self::UUID_A, $names->uuidOf(ref: ' github-token ', admits: static fn (): bool => true));
 	}
 
 	public function testOnlyAdmittedCredentialsCount(): void {
 		$names = $this->names([
 			$this->entity(uuid: self::UUID_A, name: 'shared'),
 			$this->entity(uuid: self::UUID_B, name: 'shared'),
-		]);
+		], multitenancy: false);
 
-		$uuid = $names->uuidOf(ref: 'shared', multitenancy: false, admits: static fn (string $uuid): bool => $uuid === self::UUID_B);
+		$uuid = $names->uuidOf(ref: 'shared', admits: static fn (string $uuid): bool => $uuid === self::UUID_B);
 
 		self::assertSame(self::UUID_B, $uuid);
 	}
@@ -78,24 +78,24 @@ final class CredentialNamesTest extends TestCase {
 		]);
 
 		$this->expectException(CredentialAccessDeniedException::class);
-		$names->uuidOf(ref: 'shared', multitenancy: true, admits: static fn (): bool => true);
+		$names->uuidOf(ref: 'shared', admits: static fn (): bool => true);
 	}
 
 	public function testAFailingSearchLeavesTheReferenceUnchanged(): void {
 		$objects = $this->createMock(ObjectOperationsInterface::class);
 		$objects->method('searchObjectsBySlug')->willThrowException(new RuntimeException('register missing'));
 
-		$uuid = (new CredentialNames(objectService: $objects))->uuidOf(ref: 'github-token', multitenancy: true, admits: static fn (): bool => true);
+		$uuid = (new CredentialNames(objectService: $objects, multitenancy: true))->uuidOf(ref: 'github-token', admits: static fn (): bool => true);
 
 		self::assertSame('github-token', $uuid);
 	}
 
 	public function testAnUnknownNameLeavesTheReferenceUnchanged(): void {
-		self::assertSame('github-token', $this->names([$this->entity(self::UUID_A, 'other-token')])->uuidOf(ref: 'github-token', multitenancy: true, admits: static fn (): bool => true));
+		self::assertSame('github-token', $this->names([$this->entity(self::UUID_A, 'other-token')])->uuidOf(ref: 'github-token', admits: static fn (): bool => true));
 	}
 
 	public function testASearchThatAnswersACountLeavesTheReferenceUnchanged(): void {
-		self::assertSame('github-token', $this->names(3)->uuidOf(ref: 'github-token', multitenancy: true, admits: static fn (): bool => true));
+		self::assertSame('github-token', $this->names(3)->uuidOf(ref: 'github-token', admits: static fn (): bool => true));
 	}
 
 	public function testTheSearchAsksTheBrokerRegisterForTheNameWithTheGivenTenancy(): void {
@@ -108,8 +108,9 @@ final class CredentialNamesTest extends TestCase {
 			false
 		)->willReturn([]);
 
-		$uuid = (new CredentialNames(objectService: $objects))->uuidOf(ref: 'github-token', multitenancy: false, admits: static fn (): bool => true);
+		$uuid = (new CredentialNames(objectService: $objects, multitenancy: false))->uuidOf(ref: 'github-token', admits: static fn (): bool => true);
 
 		self::assertSame('github-token', $uuid);
 	}
+
 }

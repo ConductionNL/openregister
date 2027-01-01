@@ -105,7 +105,7 @@ class DraftStatusPolicy {
 	 *
 	 * @return bool True when no allowance for the object remains.
 	 *
-	 * @spec openspec/changes/draft-creation-side-effects/specs/object-events/spec.md#requirement-creation-side-effects-must-be-held-for-a-draft-and-run-once-when-it-leaves-draft
+	 * @spec openspec/specs/object-events/spec.md#requirement-creation-side-effects-must-be-held-for-a-draft-and-run-once-when-it-leaves-draft
 	 */
 	public static function promotionWasUsed(string $uuid): bool {
 		return isset(self::$promotions[$uuid]) === false;
@@ -124,6 +124,19 @@ class DraftStatusPolicy {
 	}//end resetPromotions()
 
 	/**
+	 * Whether the next write of an object moves it out of draft, without forgetting it.
+	 *
+	 * @param string $uuid The object.
+	 *
+	 * @return bool True while the object's next write leaves draft.
+	 *
+	 * @spec openspec/specs/object-events/spec.md#requirement-creation-side-effects-must-be-held-for-a-draft-and-run-once-when-it-leaves-draft
+	 */
+	public static function isLeaving(string $uuid): bool {
+		return isset(self::$leaving[$uuid]);
+	}//end isLeaving()
+
+	/**
 	 * Whether this write is the one that moves the object out of draft, and forget it.
 	 *
 	 * The first write after the status resolved to leave draft carries the
@@ -136,7 +149,7 @@ class DraftStatusPolicy {
 	 *
 	 * @return bool True for the write that leaves draft.
 	 *
-	 * @spec openspec/changes/draft-creation-side-effects/specs/object-events/spec.md#requirement-creation-side-effects-must-be-held-for-a-draft-and-run-once-when-it-leaves-draft
+	 * @spec openspec/specs/object-events/spec.md#requirement-creation-side-effects-must-be-held-for-a-draft-and-run-once-when-it-leaves-draft
 	 */
 	public static function consumeLeaving(string $uuid): bool {
 		$leaving = isset(self::$leaving[$uuid]) === true;

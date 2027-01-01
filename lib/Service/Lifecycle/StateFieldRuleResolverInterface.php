@@ -56,24 +56,26 @@ interface StateFieldRuleResolverInterface {
 	public function stateOf(array $annotation, array $data): ?string;
 
 	/**
-	 * The rules that apply, read straight from an annotation.
-	 *
-	 * Separate from {@see self::resolve()} because the validator, the trial
-	 * surface and the unit tests hold an annotation rather than a stored
-	 * schema, and building a Schema entity to ask one question would put the
-	 * mapper in the way of a pure decision.
+	 * The rules that apply, read straight from an annotation, in the state the data names.
 	 *
 	 * @param array<string, mixed> $annotation The lifecycle annotation.
-	 * @param array<string, mixed> $data The object's data.
-	 * @param string|null $state The state to resolve for; defaults to the object's own.
+	 * @param array<string, mixed> $data       The object's data, whose own state is the one resolved.
 	 *
 	 * @return StateFieldRules The three lists, already decided.
 	 *
 	 * @spec openspec/specs/row-field-level-security/spec.md
-	 *
-	 * @SuppressWarnings(PHPMD.CyclomaticComplexity) Each branch is one way the declaration
-	 *   can legitimately say "nothing applies"; see the class docblock.
-	 * @SuppressWarnings(PHPMD.NPathComplexity) Same reason.
 	 */
-	public function resolveFromAnnotation(array $annotation, array $data, ?string $state = null): StateFieldRules;
+	public function resolveFromAnnotation(array $annotation, array $data): StateFieldRules;
+
+	/**
+	 * The rules that apply in a given state, read straight from an annotation.
+	 *
+	 * @param array<string, mixed> $annotation The lifecycle annotation.
+	 * @param ObjectInState        $object     The object's data and the state to resolve for.
+	 *
+	 * @return StateFieldRules The three lists, already decided.
+	 *
+	 * @spec openspec/specs/row-field-level-security/spec.md
+	 */
+	public function resolveInState(array $annotation, ObjectInState $object): StateFieldRules;
 }//end interface

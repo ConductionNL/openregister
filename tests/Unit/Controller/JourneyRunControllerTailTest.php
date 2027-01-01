@@ -9,7 +9,7 @@
  * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
  * SPDX-License-Identifier: EUPL-1.2
  *
- * @spec openspec/changes/or-form-and-journey-registry/specs/form-and-journey-registry/spec.md#requirement-a-saved-journey-must-be-its-draft-objects-and-must-commit-a-step-all-or-none
+ * @spec openspec/specs/form-and-journey-registry/spec.md#requirement-a-saved-journey-must-be-its-draft-objects-and-must-commit-a-step-all-or-none
  */
 
 declare(strict_types=1);
@@ -38,9 +38,9 @@ use Psr\Log\LoggerInterface;
 #[CoversClass(JourneyRunController::class)]
 #[UsesClass(FormSubmitter::class)]
 #[UsesClass(JourneyStepInput::class)]
-#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Controller\Support\JourneyRunGuard::class)]
-#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Controller\Support\JourneyRunServices::class)]
-#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Controller\Support\JourneyRunSubject::class)]
+#[UsesClass(\OCA\OpenRegister\Controller\Support\JourneyRunGuard::class)]
+#[UsesClass(\OCA\OpenRegister\Controller\Support\JourneyRunServices::class)]
+#[UsesClass(\OCA\OpenRegister\Controller\Support\JourneyRunSubject::class)]
 final class JourneyRunControllerTailTest extends TestCase {
 
 	public function testAStepThatIsNotAStringAndAnswersThatAreNotAnObjectReachTheRunAsAbsent(): void {

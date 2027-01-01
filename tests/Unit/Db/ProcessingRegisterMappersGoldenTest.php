@@ -2,7 +2,7 @@
 
 /**
  * Characterisation of the processing register mappers: the queries ProcessingPurposeMapper and
- * VerwerkingsactiviteitMapper send, what an empty reference answers, how inserts stamp, and
+ * ProcessingActivityMapper send, what an empty reference answers, how inserts stamp, and
  * which activities the register accepts and refuses, with the refusal messages.
  *
  * @category Test
@@ -24,8 +24,8 @@ use DateTime;
 use InvalidArgumentException;
 use OCA\OpenRegister\Db\ProcessingPurpose;
 use OCA\OpenRegister\Db\ProcessingPurposeMapper;
-use OCA\OpenRegister\Db\Verwerkingsactiviteit;
-use OCA\OpenRegister\Db\VerwerkingsactiviteitMapper;
+use OCA\OpenRegister\Db\ProcessingActivity;
+use OCA\OpenRegister\Db\ProcessingActivityMapper;
 use OCP\AppFramework\Db\DoesNotExistException;
 use OCP\DB\QueryBuilder\IQueryBuilder;
 use PHPUnit\Framework\Attributes\CoversClass;
@@ -37,11 +37,11 @@ use PHPUnit\Framework\TestCase;
  * Golden queries, stamps and refusals of the processing register mappers.
  */
 #[CoversClass(\OCA\OpenRegister\Db\ProcessingPurposeMapper::class)]
-#[CoversClass(\OCA\OpenRegister\Db\VerwerkingsactiviteitMapper::class)]
+#[CoversClass(\OCA\OpenRegister\Db\ProcessingActivityMapper::class)]
 #[UsesClass(\OCA\OpenRegister\Db\LinkColumn::class)]
 #[UsesClass(\OCA\OpenRegister\Db\NewRowStamps::class)]
 #[UsesClass(\OCA\OpenRegister\Db\ProcessingPurpose::class)]
-#[UsesClass(\OCA\OpenRegister\Db\Verwerkingsactiviteit::class)]
+#[UsesClass(\OCA\OpenRegister\Db\ProcessingActivity::class)]
 #[UsesClass(\OCA\OpenRegister\AppInfo\ClassAliasMap::class)]
 final class ProcessingRegisterMappersGoldenTest extends TestCase {
 	use RecordsQueries;
@@ -56,9 +56,9 @@ final class ProcessingRegisterMappersGoldenTest extends TestCase {
 	/**
 	 * The activity mapper under test.
 	 *
-	 * @var VerwerkingsactiviteitMapper
+	 * @var ProcessingActivityMapper
 	 */
-	private VerwerkingsactiviteitMapper $activities;
+	private ProcessingActivityMapper $activities;
 
 	/**
 	 * Build both mappers over one recording connection.
@@ -69,7 +69,7 @@ final class ProcessingRegisterMappersGoldenTest extends TestCase {
 		parent::setUp();
 		$db = $this->recordingDb();
 		$this->purposes = new ProcessingPurposeMapper($db);
-		$this->activities = new VerwerkingsactiviteitMapper($db);
+		$this->activities = new ProcessingActivityMapper($db);
 	}//end setUp()
 
 	/**
@@ -85,7 +85,7 @@ final class ProcessingRegisterMappersGoldenTest extends TestCase {
 		$this->assertSame('a-4', $this->activities->find(4)->getCode());
 
 		$this->assertSame('select(*) from(openregister_processing_purposes) where(eq(id, :p0)) executeQuery()', $this->sql(0));
-		$this->assertSame('select(*) from(openregister_verwerkingsactiviteiten) where(eq(id, :p1)) executeQuery()', $this->sql(1));
+		$this->assertSame('select(*) from(openregister_processing_activities) where(eq(id, :p1)) executeQuery()', $this->sql(1));
 		$this->assertSame([3, IQueryBuilder::PARAM_INT], $this->params[':p0']);
 		$this->assertSame([4, IQueryBuilder::PARAM_INT], $this->params[':p1']);
 	}//end testFindBindsTheIdAsAnInteger()
@@ -134,8 +134,8 @@ final class ProcessingRegisterMappersGoldenTest extends TestCase {
 
 		$this->assertSame('select(*) from(openregister_processing_purposes) where(eq(code, :p0)) executeQuery()', $this->sql(0));
 		$this->assertSame('select(*) from(openregister_processing_purposes) where(eq(uuid, :p1)) executeQuery()', $this->sql(1));
-		$this->assertSame('select(*) from(openregister_verwerkingsactiviteiten) where(eq(code, :p2)) executeQuery()', $this->sql(2));
-		$this->assertSame('select(*) from(openregister_verwerkingsactiviteiten) where(eq(uuid, :p3)) executeQuery()', $this->sql(3));
+		$this->assertSame('select(*) from(openregister_processing_activities) where(eq(code, :p2)) executeQuery()', $this->sql(2));
+		$this->assertSame('select(*) from(openregister_processing_activities) where(eq(uuid, :p3)) executeQuery()', $this->sql(3));
 		$this->assertSame(['c-1', 'u-2', 'c-5', 'u-6'], $this->boundValues());
 	}//end testLookupsMatchTheirColumn()
 
@@ -149,8 +149,8 @@ final class ProcessingRegisterMappersGoldenTest extends TestCase {
 		$this->results[] = [['id' => 8, 'uuid' => 'ref']];
 
 		$this->assertSame(8, $this->activities->resolveReference('ref')?->getId());
-		$this->assertSame('select(*) from(openregister_verwerkingsactiviteiten) where(eq(code, :p0)) executeQuery()', $this->sql(0));
-		$this->assertSame('select(*) from(openregister_verwerkingsactiviteiten) where(eq(uuid, :p1)) executeQuery()', $this->sql(1));
+		$this->assertSame('select(*) from(openregister_processing_activities) where(eq(code, :p0)) executeQuery()', $this->sql(0));
+		$this->assertSame('select(*) from(openregister_processing_activities) where(eq(uuid, :p1)) executeQuery()', $this->sql(1));
 
 		$this->assertNull($this->purposes->resolveReference('nothing'));
 		$this->assertCount(4, $this->queries);
@@ -184,9 +184,9 @@ final class ProcessingRegisterMappersGoldenTest extends TestCase {
 			'select(*) from(openregister_processing_purposes) orderBy(code, ASC) andWhere(eq(status, :p0)) andWhere(eq(organisation_id, :p1)) executeQuery()',
 			$this->sql(1)
 		);
-		$this->assertSame('select(*) from(openregister_verwerkingsactiviteiten) orderBy(name, ASC) executeQuery()', $this->sql(2));
+		$this->assertSame('select(*) from(openregister_processing_activities) orderBy(name, ASC) executeQuery()', $this->sql(2));
 		$this->assertSame(
-			'select(*) from(openregister_verwerkingsactiviteiten) andWhere(eq(organisation_id, :p2)) andWhere(eq(status, :p3)) orderBy(name, ASC) executeQuery()',
+			'select(*) from(openregister_processing_activities) andWhere(eq(organisation_id, :p2)) andWhere(eq(status, :p3)) orderBy(name, ASC) executeQuery()',
 			$this->sql(3)
 		);
 		$this->assertSame(['active', 'org-1', 'org-2', 'published'], $this->boundValues());
@@ -253,7 +253,7 @@ final class ProcessingRegisterMappersGoldenTest extends TestCase {
 		$this->assertNotSame($old, $this->purposes->update($purpose)->getUpdated());
 		$this->assertNotSame($old, $this->activities->update($activity)->getUpdated());
 		$this->assertStringStartsWith('update(openregister_processing_purposes) set(updated, :p0) where(eq(id, :p1))', $this->sql(0));
-		$this->assertStringStartsWith('update(openregister_verwerkingsactiviteiten) set(updated, :p2) where(eq(id, :p3))', $this->sql(1));
+		$this->assertStringStartsWith('update(openregister_processing_activities) set(updated, :p2) where(eq(id, :p3))', $this->sql(1));
 	}//end testUpdatesRestampUpdated()
 
 	/**
@@ -268,7 +268,7 @@ final class ProcessingRegisterMappersGoldenTest extends TestCase {
 		$this->assertSame(36, strlen((string) $saved->getUuid()));
 		$this->assertSame($saved->getCreated(), $saved->getUpdated());
 		$this->assertStringStartsWith(
-			'insert(openregister_verwerkingsactiviteiten) setValue(name, :p0) setValue(purpose, :p1) setValue(legal_basis, :p2) setValue(uuid, :p3) setValue(created, :p4) setValue(updated, :p5) executeStatement()',
+			'insert(openregister_processing_activities) setValue(name, :p0) setValue(purpose, :p1) setValue(legal_basis, :p2) setValue(uuid, :p3) setValue(created, :p4) setValue(updated, :p5) executeStatement()',
 			$this->sql()
 		);
 	}//end testValidActivityIsAcceptedAndDefaulted()
@@ -279,14 +279,14 @@ final class ProcessingRegisterMappersGoldenTest extends TestCase {
 	 * @return void
 	 */
 	public function testKnownStatusIsAccepted(): void {
-		foreach (Verwerkingsactiviteit::STATUS_VOCABULARY as $status) {
+		foreach (ProcessingActivity::STATUS_VOCABULARY as $status) {
 			$activity = $this->validActivity();
 			$activity->setStatus($status);
 			$this->assertSame($status, $this->activities->insert($activity)->getStatus());
 			$this->assertSame($status, $this->activities->update($activity)->getStatus());
 		}
 
-		foreach (Verwerkingsactiviteit::LEGAL_BASIS_VOCABULARY as $basis) {
+		foreach (ProcessingActivity::LEGAL_BASIS_VOCABULARY as $basis) {
 			$activity = $this->validActivity();
 			$activity->setLegalBasis($basis);
 			if ($basis === 'legitimate_interest') {
@@ -306,12 +306,12 @@ final class ProcessingRegisterMappersGoldenTest extends TestCase {
 	public static function refusals(): array {
 		$vocabulary = 'consent, contract, legal_obligation, vital_interests, public_task, legitimate_interest';
 		return [
-			'no name' => [['name' => null], 'Verwerkingsactiviteit MUST have a name (AVG Art 30 §1(a))'],
-			'blank name' => [['name' => "  \t"], 'Verwerkingsactiviteit MUST have a name (AVG Art 30 §1(a))'],
-			'no name before no purpose' => [['name' => '', 'purpose' => null], 'Verwerkingsactiviteit MUST have a name (AVG Art 30 §1(a))'],
-			'no purpose' => [['purpose' => null], 'Verwerkingsactiviteit MUST have a purpose (AVG Art 30 §1(b))'],
-			'blank purpose' => [['purpose' => ' '], 'Verwerkingsactiviteit MUST have a purpose (AVG Art 30 §1(b))'],
-			'purpose before legal basis' => [['purpose' => '', 'legalBasis' => 'x'], 'Verwerkingsactiviteit MUST have a purpose (AVG Art 30 §1(b))'],
+			'no name' => [['name' => null], 'ProcessingActivity MUST have a name (AVG Art 30 §1(a))'],
+			'blank name' => [['name' => "  \t"], 'ProcessingActivity MUST have a name (AVG Art 30 §1(a))'],
+			'no name before no purpose' => [['name' => '', 'purpose' => null], 'ProcessingActivity MUST have a name (AVG Art 30 §1(a))'],
+			'no purpose' => [['purpose' => null], 'ProcessingActivity MUST have a purpose (AVG Art 30 §1(b))'],
+			'blank purpose' => [['purpose' => ' '], 'ProcessingActivity MUST have a purpose (AVG Art 30 §1(b))'],
+			'purpose before legal basis' => [['purpose' => '', 'legalBasis' => 'x'], 'ProcessingActivity MUST have a purpose (AVG Art 30 §1(b))'],
 			'no legal basis' => [['legalBasis' => null], 'Invalid legalBasis ""; expected one of: ' . $vocabulary . ' (AVG Art 6)'],
 			'unknown legal basis' => [['legalBasis' => 'whim'], 'Invalid legalBasis "whim"; expected one of: ' . $vocabulary . ' (AVG Art 6)'],
 			'legal basis before status' => [['legalBasis' => 'whim', 'status' => 'bogus'], 'Invalid legalBasis "whim"; expected one of: ' . $vocabulary . ' (AVG Art 6)'],
@@ -371,10 +371,10 @@ final class ProcessingRegisterMappersGoldenTest extends TestCase {
 	/**
 	 * A valid activity.
 	 *
-	 * @return Verwerkingsactiviteit
+	 * @return ProcessingActivity
 	 */
-	private function validActivity(): Verwerkingsactiviteit {
-		$activity = new Verwerkingsactiviteit();
+	private function validActivity(): ProcessingActivity {
+		$activity = new ProcessingActivity();
 		$activity->setName('Payroll');
 		$activity->setPurpose('Paying staff');
 		$activity->setLegalBasis('contract');
@@ -387,9 +387,9 @@ final class ProcessingRegisterMappersGoldenTest extends TestCase {
 	 *
 	 * @param array<string, string|null> $fields The replaced fields.
 	 *
-	 * @return Verwerkingsactiviteit
+	 * @return ProcessingActivity
 	 */
-	private function activityWith(array $fields): Verwerkingsactiviteit {
+	private function activityWith(array $fields): ProcessingActivity {
 		$activity = $this->validActivity();
 		foreach ($fields as $field => $value) {
 			$activity->{'set' . ucfirst($field)}($value);

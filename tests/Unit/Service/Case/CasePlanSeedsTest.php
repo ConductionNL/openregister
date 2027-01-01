@@ -30,7 +30,7 @@ use PHPUnit\Framework\TestCase;
 #[UsesClass(\OCA\OpenRegister\Db\Task::class)]
 #[UsesClass(\OCA\OpenRegister\AppInfo\ClassAliasMap::class)]
 #[UsesClass(\OCA\OpenRegister\Kernel\Contracts\ListQuery::class)]
-#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Service\Case\CaseAnchor::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Case\CaseAnchor::class)]
 final class CasePlanSeedsTest extends TestCase {
 
 	/**

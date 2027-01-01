@@ -32,19 +32,13 @@ interface ReferencedByServiceInterface {
 	/**
 	 * Read the records that reference one object, grouped by schema.
 	 *
-	 * @param ObjectEntity $object The object being read as the hinge.
-	 * @param array        $query  Paging: `_limit`, `_offset`, and `_schema` to page one group.
-	 * @param bool         $_rbac  Apply the caller's access inside the query.
+	 * @param ObjectEntity             $object  The object being read as the hinge.
+	 * @param ReferencedByRequest|null $request The paging query and the access flag; the first page with access applied when null.
 	 *
 	 * @return array{object: array, groups: array<int, array>, total: int}
 	 *                                                                    The grouped reverse view.
 	 *
-	 * @SuppressWarnings(PHPMD.BooleanArgumentFlag) `_rbac` is the established
-	 *   access-flag convention across the object layer (MagicSearchHandler,
-	 *   PermissionHandlerInterface, ObjectService all take it); splitting this one method
-	 *   in two would make it the exception rather than the rule.
-	 *
 	 * @spec openspec/specs/linked-entity-types/spec.md
 	 */
-	public function getReferencingGroups(ObjectEntity $object, array $query = [], bool $_rbac = true): array;
+	public function getReferencingGroups(ObjectEntity $object, ?ReferencedByRequest $request=null): array;
 }//end interface

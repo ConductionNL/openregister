@@ -22,8 +22,8 @@ namespace OCA\OpenRegister\Tests\Unit\Command;
 
 use OCA\OpenRegister\Command\TablesSyncCommand;
 use OCA\OpenRegister\Command\TablesSyncServices;
-use OCA\OpenRegister\Service\ObjectSource\TablesCatalogueInterface;
-use OCA\OpenRegister\Service\ObjectSource\TablesSchemaReconcilerInterface;
+use OCA\OpenRegister\Kernel\Contracts\Core\TablesCatalogueInterface;
+use OCA\OpenRegister\Kernel\Contracts\Core\TablesSchemaReconcilerInterface;
 use OCP\IGroup;
 use OCP\IGroupManager;
 use OCP\IUser;

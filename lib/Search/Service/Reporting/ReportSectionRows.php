@@ -96,6 +96,8 @@ final class ReportSectionRows {
 	 * @spec openspec/specs/rapportage-bi-export/spec.md#requirement-the-system-must-support-configurable-report-templates
 	 */
 	public function shaped(array $groups, array $section): array {
+		$groups = (new ReportGroupShares())->apply(groups: $groups, section: $section);
+
 		return $this->ranked(groups: $this->withListedRows(groups: $groups, rows: ($section['rows'] ?? [])), section: $section);
 	}//end shaped()
 

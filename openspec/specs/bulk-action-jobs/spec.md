@@ -72,6 +72,7 @@ original write and the reversal as two acts with their own actors.
 - **GIVEN** a completed job created by an administrator
 - **WHEN** a caller without write access to the members requests the reversal
 - **THEN** the reversal is refused and nothing is written
+- @e2e exclude the refusal happens per member in the background worker, so an HTTP assertion would be a timing race; covered by tests/Unit/Service/BulkJob/BulkJobReversalTest.php::testAHundredCasesGoBackAsOneJobNamingTheOriginal (the reversal runs as the person requesting it, not as the original job's actor) and tests/Unit/Service/BulkJob/BulkJobExecutorTest.php::testAnObjectTheActorMayNotWriteIsRefusedAndNotSkipped (a member that actor may not write is refused, not written) (phpunit)
 
 #### Scenario: a reversal outside the window is refused
 
@@ -93,12 +94,14 @@ a later change.
 - **WHEN** the job is reversed
 - **THEN** nine objects are restored
 - **AND** the tenth is reported as not reversible, naming the later change
+- @e2e exclude the undo runs per member in the background worker, so an HTTP assertion would be a timing race; covered by tests/Unit/BulkAction/RestorePriorValuesActionTest.php::testALaterEditIsReportedByNameAndNeverOverwritten (the edited member is skipped naming the property, nothing is written) and ::testTheRecordedPriorValueIsWrittenBack (an unedited member goes back) (phpunit)
 
 #### Scenario: the report is readable after the reversal
 
 - **GIVEN** a completed reversal with skipped members
 - **WHEN** the reversal job is read
 - **THEN** each skipped member is listed with its reason
+- @e2e exclude a reversal with skipped members needs a later edit between the original job and its undo, both run by the background worker, so an HTTP assertion would be a timing race; covered by tests/Unit/BulkAction/RestorePriorValuesActionTest.php::testALaterEditIsReportedByNameAndNeverOverwritten (the undo skips an edited member with a reason naming the property), tests/Unit/Service/BulkJob/BulkJobExecutorTest.php::testThePreviewMemberRowsArePinnedKeyForKey (a skipped member is stored with its reason) and tests/Unit/Controller/BulkJobsControllerTest.php::testACompletedReversalListsEachSkippedMemberWithItsReason (reading the completed reversal's members lists each skipped one with its reason) (phpunit)
 
 ### Requirement: A bulk action is one job with an actor, a selection and a reason (REQ-BAJ-001)
 
@@ -217,3 +220,4 @@ The Tables page SHALL list, for a selection, the bulk actions the bulk action re
 - **GIVEN** a filtered list with 260 matching records and a page size of 25
 - **WHEN** the user selects all 260 matching and exports them
 - **THEN** the job's selection is the query and its count at creation is 260
+- @e2e exclude a 260-row fixture is not a browser run; the selection sent is asserted by jest:src/views/search/exportJob.spec.js "exports the filtered set as the query without paging once all matching are selected", and a query selection's count at creation by phpunit:OCA\OpenRegister\Tests\Unit\Service\BulkJob\BulkJobServiceTest::testAQuerySelectionReportsItsDeltaAtCommit

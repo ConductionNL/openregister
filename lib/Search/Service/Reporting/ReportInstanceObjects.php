@@ -24,9 +24,9 @@ namespace OCA\OpenRegister\Search\Service\Reporting;
 
 use InvalidArgumentException;
 use OCA\OpenRegister\Exception\NotAuthorizedException;
+use OCA\OpenRegister\Kernel\Contracts\Core\AdhocAggregationInterface;
 use OCA\OpenRegister\Kernel\Contracts\RegisterSchemaPairsInterface;
 use OCA\OpenRegister\Search\Service\Aggregation\AggregationQuery;
-use OCA\OpenRegister\Service\Aggregation\AggregationRunnerInterface;
 use RuntimeException;
 
 /**
@@ -42,11 +42,11 @@ final class ReportInstanceObjects {
 	 * Constructor.
 	 *
 	 * @param RegisterSchemaPairsInterface $pairs  Lists the register and schema pairs that hold objects.
-	 * @param AggregationRunnerInterface   $runner Runs one pair's query with the reader's rights.
+	 * @param AdhocAggregationInterface    $runner Runs one pair's query with the reader's rights.
 	 */
 	public function __construct(
 		private readonly RegisterSchemaPairsInterface $pairs,
-		private readonly AggregationRunnerInterface $runner,
+		private readonly AdhocAggregationInterface $runner,
 	) {
 	}//end __construct()
 
