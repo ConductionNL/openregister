@@ -88,10 +88,12 @@ final class InjectableSecretPath {
 		[$request, $data, $uuid] = $this->admitted(request: $request);
 
 		$this->writes->rewrite(
-			slot: $this->writes->slotOf(uuid: $uuid, data: $data),
-			secret: $secret,
-			plain: $this->providers->kindOf(data: $data, credentialId: $request->credentialId)->isPlainInjectOnly(),
-			appId: $request->appId
+			write: [
+				'slot'  => $this->writes->slotOf(uuid: $uuid, data: $data),
+				'plain' => $this->providers->kindOf(data: $data, credentialId: $request->credentialId)->isPlainInjectOnly(),
+				'appId' => $request->appId,
+			],
+			secret: $secret
 		);
 	}//end rewrite()
 
@@ -201,10 +203,12 @@ final class InjectableSecretPath {
 		[$request, $data, $uuid] = $this->admitted(request: $request);
 
 		return $this->writes->updateFields(
-			slot: $this->writes->slotOf(uuid: $uuid, data: $data),
-			changes: $changes,
-			heldHere: $this->providers->kindOf(data: $data, credentialId: $request->credentialId)->isHeldHereInjectOnly(data: $data),
-			read: fn (): ?string => $this->secrets->secretOf(credentialId: $uuid, data: $data)
+			write: [
+				'slot'     => $this->writes->slotOf(uuid: $uuid, data: $data),
+				'heldHere' => $this->providers->kindOf(data: $data, credentialId: $request->credentialId)->isHeldHereInjectOnly(data: $data),
+				'read'     => fn (): ?string => $this->secrets->secretOf(credentialId: $uuid, data: $data),
+			],
+			changes: $changes
 		);
 	}//end applyFieldChanges()
 
