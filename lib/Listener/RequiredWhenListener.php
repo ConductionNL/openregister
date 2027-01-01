@@ -67,7 +67,7 @@ class RequiredWhenListener implements IEventListener {
 	 * Constructor.
 	 *
 	 * @param EventSchemaLookup             $lookup Resolves the object's schema and logs a failure.
-	 * @param RequiredWhenRefusalsInterface $rules  Judges the schema's required-when rules (Core).
+	 * @param RequiredWhenRefusalsInterface $rules  Core's `requiredWhen` check.
 	 *
 	 * @return void
 	 */
@@ -140,13 +140,16 @@ class RequiredWhenListener implements IEventListener {
 	/**
 	 * Every property whose conditions all hold while it is empty.
 	 *
+	 * Core's check decides; the whole cost for a schema that declares no rule
+	 * is one scan of its properties.
+	 *
 	 * @param ObjectEntity         $object The object the write carries.
 	 * @param array<string, mixed> $data   Its values as they will be saved.
 	 *
 	 * @return array<int, array{property: string, message: string}> The refusals.
 	 */
 	private function refusalsOf(ObjectEntity $object, array $data): array {
-		return $this->rules->refusals(properties: $this->propertiesOf(object: $object), data: $data);
+		return $this->rules->refusalsFor(properties: $this->propertiesOf(object: $object), data: $data);
 	}//end refusalsOf()
 
 	/**

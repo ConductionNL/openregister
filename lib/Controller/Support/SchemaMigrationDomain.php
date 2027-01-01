@@ -34,23 +34,55 @@ use OCA\OpenRegister\Service\Schema\SchemaRevalidatorInterface;
  * @spec openspec/specs/runtime-schema-api/spec.md
  */
 final class SchemaMigrationDomain {
+
+	/**
+	 * Revalidation engine.
+	 *
+	 * @var SchemaRevalidatorInterface
+	 */
+	public readonly SchemaRevalidatorInterface $revalidationService;
+
+	/**
+	 * Migration engine.
+	 *
+	 * @var SchemaMigrationServiceInterface
+	 */
+	public readonly SchemaMigrationServiceInterface $migrationService;
+
+	/**
+	 * Locates a schema's register and reads its stored values.
+	 *
+	 * @var SchemaObjectReaderInterface
+	 */
+	public readonly SchemaObjectReaderInterface $objectReader;
+
+	/**
+	 * Publishes and previews a property type change.
+	 *
+	 * @var PropertyConversionServiceInterface|null
+	 */
+	public readonly ?PropertyConversionServiceInterface $conversions;
+
+	/**
+	 * Names what a rename leaves pointing at the old name.
+	 *
+	 * @var RenameReferenceWarnings|null
+	 */
+	public readonly ?RenameReferenceWarnings $renameWarnings;
+
 	/**
 	 * Bundle the services.
 	 *
-	 * @param SchemaRevalidatorInterface          $revalidationService Revalidation engine.
-	 * @param SchemaMigrationServiceInterface     $migrationService    Migration engine.
-	 * @param SchemaObjectReaderInterface         $objectReader        Locates a schema's register and reads its stored values.
-	 * @param ?PropertyConversionServiceInterface $conversions         Publishes and previews a property type change.
-	 * @param ?RenameReferenceWarnings            $renameWarnings      Names what a rename leaves pointing at the old name.
+	 * @param SchemaMigrationRun        $migration  The revalidation, the migration and the object reader.
+	 * @param SchemaMigrationConversion $conversion The conversions and the rename warnings.
 	 *
 	 * @spec openspec/specs/runtime-schema-api/spec.md
 	 */
-	public function __construct(
-		public readonly SchemaRevalidatorInterface $revalidationService,
-		public readonly SchemaMigrationServiceInterface $migrationService,
-		public readonly SchemaObjectReaderInterface $objectReader,
-		public readonly ?PropertyConversionServiceInterface $conversions = null,
-		public readonly ?RenameReferenceWarnings $renameWarnings = null,
-	) {
+	public function __construct(SchemaMigrationRun $migration, SchemaMigrationConversion $conversion) {
+		$this->revalidationService = $migration->services->revalidationService;
+		$this->migrationService    = $migration->services->migrationService;
+		$this->objectReader        = $migration->objectReader;
+		$this->conversions         = $conversion->conversions;
+		$this->renameWarnings      = $conversion->renameWarnings;
 	}//end __construct()
 }//end class

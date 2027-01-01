@@ -736,7 +736,7 @@ return \OCA\OpenRegister\Middleware\Support\ApiPathAliases::withVersionedPaths([
         // return 401 without one. The single-object route `/api/names/{id}` and the
         // `/stats` + `/warmup` routes were REMOVED (SEC-CTRL-2): all three were
         // #[PublicPage], and `{id}` resolved any object's name through
-        // findAcrossAllSources(_rbac: false, _multitenancy: false). Manual warmup
+        // findAcross(_rbac: false, _multitenancy: false). Manual warmup
         // still exists, admin-only, at POST /api/settings/cache/warmup-names.
         ['name' => 'names#index', 'url' => '/api/names', 'verb' => 'GET'],
         ['name' => 'names#create', 'url' => '/api/names', 'verb' => 'POST'],
@@ -1009,6 +1009,8 @@ return \OCA\OpenRegister\Middleware\Support\ApiPathAliases::withVersionedPaths([
         // both are called by a browser that has a token to send.
         ['name' => 'flow#exportBpmn', 'url' => '/api/flows/{id}/bpmn',  'verb' => 'GET',  'requirements' => ['id' => '[^/]+']],
         ['name' => 'flow#importBpmn', 'url' => '/api/flows/import/bpmn', 'verb' => 'POST'],
+        // Take over the runAs declaration of the named flows (flow-runas-redeclare).
+        ['name' => 'flowRedeclare#redeclare', 'url' => '/api/flows/redeclare', 'verb' => 'POST'],
         // Portable flows (portable-flows): export as a document, preview an import, import. Administrator
         // only (no NoAdminRequired on FlowTransferController). The literal paths sit above `/api/flows/{id}`
         // so `export` and `import` are never read as a flow id.
@@ -1079,6 +1081,7 @@ return \OCA\OpenRegister\Middleware\Support\ApiPathAliases::withVersionedPaths([
         ['name' => 'photoLinks#index',        'url' => '/api/objects/{register}/{schema}/{id}/photos',         'verb' => 'GET',    'requirements' => ['id' => '[^/]+']],
         ['name' => 'photoLinks#createAndLink','url' => '/api/objects/{register}/{schema}/{id}/photos/new',     'verb' => 'POST',   'requirements' => ['id' => '[^/]+']],
         ['name' => 'photoLinks#link',         'url' => '/api/objects/{register}/{schema}/{id}/photos',         'verb' => 'POST',   'requirements' => ['id' => '[^/]+']],
+        ['name' => 'photoExif#exif',          'url' => '/api/objects/{register}/{schema}/{id}/photos/{albumId}/files/{fileId}/exif', 'verb' => 'GET', 'requirements' => ['id' => '[^/]+', 'albumId' => '[0-9]+', 'fileId' => '[0-9]+']],
         ['name' => 'photoLinks#destroy',      'url' => '/api/objects/{register}/{schema}/{id}/photos/{albumId}', 'verb' => 'DELETE', 'requirements' => ['id' => '[^/]+', 'albumId' => '[0-9]+']],
 
         // Collectives (NC Knowledge) — Tier-2 link-table API. User-scoped
@@ -1475,13 +1478,13 @@ return \OCA\OpenRegister\Middleware\Support\ApiPathAliases::withVersionedPaths([
         ['name' => 'objectRelations#removeLink',  'url' => '/api/objects/{register}/{schema}/{id}/relation-rows/{relationId}', 'verb' => 'DELETE', 'requirements' => ['id' => '[^/]+', 'relationId' => '[^/]+']],
         ['name' => 'objectRelations#removeReferences', 'url' => '/api/objects/{register}/{schema}/{id}/relation-references/{anchor}', 'verb' => 'DELETE', 'requirements' => ['id' => '[^/]+', 'anchor' => '[^/]+']],
         ['name' => 'objectRelations#derive',      'url' => '/api/objects/{register}/{schema}/{id}/derive',                     'verb' => 'POST',   'requirements' => ['id' => '[^/]+']],
-        ['name' => 'objectRelations#graph',       'url' => '/api/objects/{register}/{schema}/{id}/graph',                      'verb' => 'GET',    'requirements' => ['id' => '[^/]+']],
-        ['name' => 'objectRelations#affected',    'url' => '/api/objects/{register}/{schema}/{id}/affected',                   'verb' => 'GET',    'requirements' => ['id' => '[^/]+']],
+        ['name' => 'objectRelationGraph#graph',   'url' => '/api/objects/{register}/{schema}/{id}/graph',                      'verb' => 'GET',    'requirements' => ['id' => '[^/]+']],
+        ['name' => 'objectRelationGraph#affected', 'url' => '/api/objects/{register}/{schema}/{id}/affected',                   'verb' => 'GET',    'requirements' => ['id' => '[^/]+']],
         // several-legal-entities-in-one-instance (REQ-SLE-002): move an object graph to another organisation, previewed first.
         ['name' => 'objectTransfer#preview', 'url' => '/api/objects/{register}/{schema}/{id}/transfer/preview', 'verb' => 'POST', 'requirements' => ['id' => '[^/]+']],
         ['name' => 'objectTransfer#run', 'url' => '/api/objects/{register}/{schema}/{id}/transfer', 'verb' => 'POST', 'requirements' => ['id' => '[^/]+']],
-        ['name' => 'objectRelations#tree',        'url' => '/api/objects/{register}/{schema}/{id}/tree',                       'verb' => 'GET',    'requirements' => ['id' => '[^/]+']],
-        ['name' => 'objectRelations#exportGraph', 'url' => '/api/objects/{register}/{schema}/{id}/graph/export',               'verb' => 'GET',    'requirements' => ['id' => '[^/]+']],
+        ['name' => 'objectRelationGraph#tree',    'url' => '/api/objects/{register}/{schema}/{id}/tree',                       'verb' => 'GET',    'requirements' => ['id' => '[^/]+']],
+        ['name' => 'objectRelationGraph#exportGraph', 'url' => '/api/objects/{register}/{schema}/{id}/graph/export',               'verb' => 'GET',    'requirements' => ['id' => '[^/]+']],
         // Locks.
             // Whether a row exists in other registers, and nothing about the
             // row (cross-register-existence-query). NOT a search with fields
@@ -1761,14 +1764,14 @@ return \OCA\OpenRegister\Middleware\Support\ApiPathAliases::withVersionedPaths([
             'requirements' => ['id' => '[^/]+'],
         ],
         [
-            'name' => 'deleted#destructionPreview',
+            'name' => 'deletedDestruction#destructionPreview',
             'url' => '/api/deleted/{id}/destruction-preview',
             'verb' => 'GET',
             'requirements' => ['id' => '[^/]+'],
         ],
-        ['name' => 'deleted#destructionRecord', 'url' => '/api/deleted/{id}/destruction', 'verb' => 'GET', 'requirements' => ['id' => '[^/]+']],
-        ['name' => 'deleted#destroy', 'url' => '/api/deleted/{id}', 'verb' => 'DELETE', 'requirements' => ['id' => '[^/]+']],
-        ['name' => 'deleted#destroyMultiple', 'url' => '/api/deleted', 'verb' => 'DELETE'],
+        ['name' => 'deletedDestruction#destructionRecord', 'url' => '/api/deleted/{id}/destruction', 'verb' => 'GET', 'requirements' => ['id' => '[^/]+']],
+        ['name' => 'deletedDestruction#destroy', 'url' => '/api/deleted/{id}', 'verb' => 'DELETE', 'requirements' => ['id' => '[^/]+']],
+        ['name' => 'deletedDestruction#destroyMultiple', 'url' => '/api/deleted', 'verb' => 'DELETE'],
         // Revert.
         ['name' => 'revert#revert', 'url' => '/api/objects/{register}/{schema}/{id}/revert', 'verb' => 'POST', 'requirements' => ['id' => '[^/]+']],
 
@@ -2536,6 +2539,11 @@ return \OCA\OpenRegister\Middleware\Support\ApiPathAliases::withVersionedPaths([
 		// NoCSRFRequired attribute is declared in the controller for the create method.
 		['name' => 'gitHubIssues#index', 'url' => '/api/github/issues', 'verb' => 'GET'],
 		['name' => 'gitHubIssues#create', 'url' => '/api/github/issues', 'verb' => 'POST'],
+
+		// Report-a-bug dialog (support-diagnostics): environment summary for any user,
+		// redacted log lines for admins (SupportLogController checks isAdmin itself).
+		['name' => 'supportDiagnostics#diagnostics', 'url' => '/api/support/diagnostics', 'verb' => 'GET'],
+		['name' => 'supportLog#log', 'url' => '/api/support/log', 'verb' => 'GET'],
 
 		// Flow-run tooling (or-flow-tooling): history, inspection, retry.
 		['name' => 'flowRun#index', 'url' => '/api/flow-runs', 'verb' => 'GET'],

@@ -20,6 +20,7 @@ use OCA\OpenRegister\Contract\ObjectEntityInterface;
 use OCA\OpenRegister\Db\AccessLink;
 use OCA\OpenRegister\Db\ObjectEntity;
 use OCA\OpenRegister\Kernel\Contracts\AccessLinkInterface;
+use OCA\OpenRegister\Kernel\Contracts\Value\ObjectLinkUse;
 use OCA\OpenRegister\Service\Sharing\AccessLinkServiceInterface;
 use OCA\OpenRegister\Service\Sharing\AccessLinkTerms;
 use OCA\OpenRegister\Service\Sharing\AccessLinkUse;
@@ -37,8 +38,10 @@ use PHPUnit\Framework\TestCase;
 #[UsesClass(LinkMintRequest::class)]
 #[UsesClass(AccessLinkTerms::class)]
 #[UsesClass(AccessLinkUse::class)]
+#[UsesClass(ObjectLinkUse::class)]
 #[UsesClass(AccessLink::class)]
 #[UsesClass(ObjectEntity::class)]
+#[UsesClass(ObjectLinkUse::class)]
 class ObjectAccessLinksTest extends TestCase {
 
 	/**
@@ -138,7 +141,10 @@ class ObjectAccessLinksTest extends TestCase {
 					&& $use->context === ['survey' => 's-1']
 			));
 
-		$this->links->recordObjectUse(link: $link, object: $object, act: 'survey.answered', ipAddress: '192.0.2.1', context: ['survey' => 's-1']);
+		$this->links->recordObjectUse(
+			link: $link,
+			use: new ObjectLinkUse(object: $object, act: 'survey.answered', ipAddress: '192.0.2.1', context: ['survey' => 's-1'])
+		);
 	}//end testAUseIsRecordedThroughTheSharingService()
 
 	/**
@@ -151,15 +157,11 @@ class ObjectAccessLinksTest extends TestCase {
 
 		$this->links->recordObjectUse(
 			link: $this->createMock(AccessLinkInterface::class),
-			object: new ObjectEntity(),
-			act: 'x',
-			ipAddress: null
+			use: new ObjectLinkUse(object: new ObjectEntity(), act: 'x')
 		);
 		$this->links->recordObjectUse(
 			link: self::link(subjectType: AccessLink::SUBJECT_OBJECT),
-			object: $this->createMock(ObjectEntityInterface::class),
-			act: 'x',
-			ipAddress: null
+			use: new ObjectLinkUse(object: $this->createMock(ObjectEntityInterface::class), act: 'x')
 		);
 	}//end testAForeignLinkOrObjectIsNotRecorded()
 }//end class

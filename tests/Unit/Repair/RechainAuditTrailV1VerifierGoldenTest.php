@@ -21,6 +21,8 @@ namespace OCA\OpenRegister\Tests\Unit\Repair;
 
 use OCA\OpenRegister\Db\AuditTrail;
 use OCA\OpenRegister\Repair\RechainAuditTrailForFlowAttribution;
+use OCA\OpenRegister\Repair\Support\AuditRechainSources;
+use OCA\OpenRegister\Repair\Support\RepairRuntime;
 use OCA\OpenRegister\Service\AuditCanonicalV1;
 use OCA\OpenRegister\Service\AuditHashService;
 use OCP\DB\IResult;
@@ -28,22 +30,23 @@ use OCP\DB\QueryBuilder\IExpressionBuilder;
 use OCP\DB\QueryBuilder\IQueryBuilder;
 use OCP\IAppConfig;
 use OCP\IDBConnection;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\NullLogger;
 use ReflectionMethod;
 
 /**
  * Pins verifyUnderV1(): the valid verdict, the broken verdict and the window paging.
- *
- * @covers \OCA\OpenRegister\Repair\RechainAuditTrailForFlowAttribution
- * @uses \OCA\OpenRegister\Db\Application
- * @uses \OCA\OpenRegister\Db\AuditTrail
- * @uses \OCA\OpenRegister\Db\AuditTrail\AuditTrailSealedForm
- * @uses \OCA\OpenRegister\Db\Schema
- * @uses \OCA\OpenRegister\Repair\V1ChainVerificationRun
- * @uses \OCA\OpenRegister\Service\AuditCanonicalV1
- * @uses \OCA\OpenRegister\Db\HydrationKey
  */
+#[CoversClass(\OCA\OpenRegister\Repair\RechainAuditTrailForFlowAttribution::class)]
+#[UsesClass(\OCA\OpenRegister\Db\Application::class)]
+#[UsesClass(\OCA\OpenRegister\Db\AuditTrail::class)]
+#[UsesClass(\OCA\OpenRegister\Db\AuditTrail\AuditTrailSealedForm::class)]
+#[UsesClass(\OCA\OpenRegister\Db\Schema::class)]
+#[UsesClass(\OCA\OpenRegister\Repair\V1ChainVerificationRun::class)]
+#[UsesClass(\OCA\OpenRegister\Service\AuditCanonicalV1::class)]
+#[UsesClass(\OCA\OpenRegister\Db\HydrationKey::class)]
 class RechainAuditTrailV1VerifierGoldenTest extends TestCase {
 
 	/**
@@ -82,12 +85,7 @@ class RechainAuditTrailV1VerifierGoldenTest extends TestCase {
 		$db = $this->createMock(IDBConnection::class);
 		$db->method('getQueryBuilder')->willReturn($qb);
 
-		return new RechainAuditTrailForFlowAttribution(
-			db: $db,
-			config: $this->createMock(IAppConfig::class),
-			logger: new NullLogger(),
-			hashes: $this->createMock(AuditHashService::class)
-		);
+		return new RechainAuditTrailForFlowAttribution(new AuditRechainSources($db, $this->createMock(AuditHashService::class)), new RepairRuntime($this->createMock(IAppConfig::class), new NullLogger()));
 	}//end step()
 
 	/**

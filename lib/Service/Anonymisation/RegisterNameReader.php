@@ -19,7 +19,7 @@
  *
  * @link https://www.OpenRegister.app
  *
- * @spec openspec/changes/archive/2026-12-05-detection-knows-the-person/tasks.md#task-3.2
+ * @spec openspec/specs/person-aware-detection/spec.md#requirement-a-person-detection-is-checked-against-the-organisations-own-registers-before-it-is-proposed-req-dkp-003
  */
 
 declare(strict_types=1);
@@ -29,6 +29,7 @@ namespace OCA\OpenRegister\Service\Anonymisation;
 use OCA\OpenRegister\Db\ObjectEntity;
 use OCA\OpenRegister\Kernel\Contracts\ObjectOperationsInterface;
 use OCP\Contacts\IManager as ContactsManager;
+use OCP\IAddressBook;
 use Psr\Container\ContainerInterface;
 use RuntimeException;
 
@@ -40,7 +41,7 @@ use RuntimeException;
  * Only names are returned: no record id or other value leaves this reader, so
  * nothing about the matched record can reach a relation.
  *
- * @spec openspec/changes/archive/2026-12-05-detection-knows-the-person/specs/person-aware-detection/spec.md#requirement-a-person-detection-is-checked-against-the-organisations-own-registers-before-it-is-proposed-req-dkp-003
+ * @spec openspec/specs/person-aware-detection/spec.md#requirement-a-person-detection-is-checked-against-the-organisations-own-registers-before-it-is-proposed-req-dkp-003
  */
 class RegisterNameReader {
 
@@ -72,7 +73,7 @@ class RegisterNameReader {
 	 *
 	 * @throws RuntimeException When the address book is not there.
 	 *
-	 * @spec openspec/changes/archive/2026-12-05-detection-knows-the-person/tasks.md#task-3.2
+	 * @spec openspec/specs/person-aware-detection/spec.md#requirement-a-person-detection-is-checked-against-the-organisations-own-registers-before-it-is-proposed-req-dkp-003
 	 */
 	public function names(array $source): array {
 		if (($source['type'] ?? null) === PersonRegisterSource::CONTACTS) {
@@ -97,19 +98,30 @@ class RegisterNameReader {
 				continue;
 			}
 
-			$names = [];
-			foreach ((array) $book->search('', ['FN'], ['limit' => self::LIMIT]) as $contact) {
-				$name = trim((string) ($contact['FN'] ?? ''));
-				if ($name !== '') {
-					$names[] = $name;
-				}
-			}
-
-			return $names;
+			return self::namesIn(book: $book);
 		}
 
 		throw new RuntimeException('The address book '.$addressBook.' is not available');
 	}//end fromAddressBook()
+
+	/**
+	 * The non-empty formatted names in one address book, up to the limit.
+	 *
+	 * @param IAddressBook $book The address book.
+	 *
+	 * @return list<string>
+	 */
+	private static function namesIn(IAddressBook $book): array {
+		$names = [];
+		foreach ((array) $book->search('', ['FN'], ['limit' => self::LIMIT]) as $contact) {
+			$name = trim((string) ($contact['FN'] ?? ''));
+			if ($name !== '') {
+				$names[] = $name;
+			}
+		}
+
+		return $names;
+	}//end namesIn()
 
 	/**
 	 * The name property of each object of the source schema.

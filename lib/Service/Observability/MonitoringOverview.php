@@ -22,11 +22,9 @@ declare(strict_types=1);
 
 namespace OCA\OpenRegister\Service\Observability;
 
-use OCA\OpenRegister\AppHost\Observability\MetricSample;
 use OCA\OpenRegister\AppHost\Observability\MetricsAccessGuard;
 use OCA\OpenRegister\Kernel\Contracts\AppIdentity;
 use OCP\IAppConfig;
-use OCP\IDBConnection;
 use Psr\Log\LoggerInterface;
 use Throwable;
 
@@ -48,15 +46,13 @@ class MonitoringOverview {
 	/**
 	 * Constructor.
 	 *
-	 * @param IDBConnection              $db        Counts registers and schemas.
-	 * @param ObjectCountMetricsProvider $objects   Counts the live objects.
-	 * @param RequestAlertEvaluator      $alerts    Holds the last judged window, thresholds and outcomes.
-	 * @param IAppConfig                 $appConfig Holds the metrics access settings.
-	 * @param LoggerInterface            $logger    Logs a figure that cannot be read.
+	 * @param MonitoringTotals      $totals    Counts the objects, registers and schemas.
+	 * @param RequestAlertEvaluator $alerts    Holds the last judged window, thresholds and outcomes.
+	 * @param IAppConfig            $appConfig Holds the metrics access settings.
+	 * @param LoggerInterface       $logger    Logs a figure that cannot be read.
 	 */
 	public function __construct(
-		private readonly IDBConnection $db,
-		private readonly ObjectCountMetricsProvider $objects,
+		private readonly MonitoringTotals $totals,
 		private readonly RequestAlertEvaluator $alerts,
 		private readonly IAppConfig $appConfig,
 		private readonly LoggerInterface $logger,
@@ -84,17 +80,24 @@ class MonitoringOverview {
 				'registers' => $this->rowCount(table: 'openregister_registers'),
 				'schemas' => $this->rowCount(table: 'openregister_schemas'),
 			],
-			'metrics' => [
-				'tokenSet' => $this->configValue(key: MetricsAccessGuard::CONFIG_TOKEN) !== '',
-				'allowedRanges' => count(
-					array_filter(
-						array_map('trim', explode(',', $this->configValue(key: MetricsAccessGuard::CONFIG_ALLOWED_IPS))),
-						static fn (string $entry): bool => $entry !== ''
-					)
-				),
-			],
+			'metrics' => $this->metricsAccess(),
 		];
 	}//end summary()
+
+	/**
+	 * How the metrics endpoint is guarded: whether a token is set, and how many address ranges are allowed.
+	 *
+	 * @return array{tokenSet: bool, allowedRanges: int}
+	 */
+	private function metricsAccess(): array {
+		$tokenSet = $this->configValue(key: MetricsAccessGuard::CONFIG_TOKEN) !== '';
+		$ranges   = array_filter(
+			array_map('trim', explode(',', $this->configValue(key: MetricsAccessGuard::CONFIG_ALLOWED_IPS))),
+			static fn (string $entry): bool => $entry !== ''
+		);
+
+		return ['tokenSet' => $tokenSet, 'allowedRanges' => count($ranges)];
+	}//end metricsAccess()
 
 	/**
 	 * The last judged request window, or null before there is one or when it cannot be read.
@@ -138,14 +141,11 @@ class MonitoringOverview {
 	 */
 	private function objectTotal(): ?int {
 		try {
-			$families = $this->objects->metrics();
+			return $this->totals->objects();
 		} catch (Throwable $e) {
 			$this->logger->warning('[MonitoringOverview] objects could not be counted: '.$e->getMessage());
 			return null;
 		}
-
-		$samples = array_merge(...array_map(static fn (MetricSample $family): array => $family->samples, $families));
-		return array_sum(array_map(static fn (array $sample): int => (int) $sample['value'], $samples));
 	}//end objectTotal()
 
 	/**
@@ -157,17 +157,11 @@ class MonitoringOverview {
 	 */
 	private function rowCount(string $table): ?int {
 		try {
-			$qb = $this->db->getQueryBuilder();
-			$qb->select($qb->func()->count('*', 'cnt'))->from($table);
-			$result = $qb->executeQuery();
-			$count  = (int) $result->fetchOne();
-			$result->closeCursor();
+			return $this->totals->rows(table: $table);
 		} catch (Throwable $e) {
 			$this->logger->warning('[MonitoringOverview] '.$table.' could not be counted: '.$e->getMessage());
 			return null;
 		}
-
-		return $count;
 	}//end rowCount()
 
 	/**

@@ -21,7 +21,6 @@ namespace OCA\OpenRegister\Service\Credential;
 
 use OCP\AppFramework\Utility\ITimeFactory;
 use OCP\Http\Client\IClientService;
-use OCP\ICache;
 use OCP\ICacheFactory;
 use Psr\Log\LoggerInterface;
 use Throwable;
@@ -58,31 +57,21 @@ final class GitHubAppInstallationTokens {
 	private const API = 'https://api.github.com';
 
 	/**
-	 * Lifetime of the App JWT, in seconds (GitHub allows at most ten minutes).
-	 */
-	private const JWT_TTL = 540;
-
-	/**
-	 * Back-dating of the JWT's `iat`, in seconds, for clock drift (GitHub's own advice).
-	 */
-	private const JWT_SKEW = 60;
-
-	/**
 	 * A cached token is reused only while it has more than this many seconds left.
 	 */
 	private const REUSE_MARGIN = 300;
 
 	/**
-	 * Permissions a minted token may never carry.
+	 * Prefix of the local cache that holds minted tokens.
 	 */
-	private const FORBIDDEN_PERMISSIONS = ['workflows'];
+	private const CACHE_PREFIX = 'openregister-github-app';
 
 	/**
-	 * The local cache, created on first use.
+	 * Reads and checks the stored document, and refuses it.
 	 *
-	 * @var ICache|null
+	 * @var GitHubAppCredentialDocument
 	 */
-	private ?ICache $cache = null;
+	private readonly GitHubAppCredentialDocument $document;
 
 	/**
 	 * Constructor.
@@ -98,6 +87,7 @@ final class GitHubAppInstallationTokens {
 		private readonly ITimeFactory $timeFactory,
 		private readonly LoggerInterface $logger,
 	) {
+		$this->document = new GitHubAppCredentialDocument(logger: $logger);
 	}//end __construct()
 
 	/**
@@ -117,40 +107,20 @@ final class GitHubAppInstallationTokens {
 		$config   = $this->parse(document: $document, credentialId: $credentialId);
 		$cacheKey = 'gh-app-' . hash('sha256', $credentialId . "\0" . $document);
 		$now      = $this->timeFactory->getTime();
-		$cached   = $this->cachedToken(cacheKey: $cacheKey, now: $now);
+		$cache    = $this->cacheFactory->createLocal(self::CACHE_PREFIX);
+		$cached   = $this->reusableToken(cached: $cache->get($cacheKey), now: $now);
 		if ($cached !== null) {
 			return $cached;
 		}
 
-		[$token, $expires] = $this->mint(config: $config, credentialId: $credentialId, now: $now);
+		[$token, $expires] = $this->mint(config: $config, credentialId: $credentialId);
 		$ttl = $expires - self::REUSE_MARGIN - $now;
 		if ($ttl > 0) {
-			$this->cache()->set($cacheKey, ['token' => $token, 'expires' => $expires], $ttl);
+			$cache->set($cacheKey, ['token' => $token, 'expires' => $expires], $ttl);
 		}
 
 		return $token;
 	}//end tokenFor()
-
-	/**
-	 * A cached token that still has more than the reuse margin left, or null.
-	 *
-	 * @param string $cacheKey The cache key of the credential and document.
-	 * @param int    $now      The current time.
-	 *
-	 * @return string|null The token.
-	 */
-	private function cachedToken(string $cacheKey, int $now): ?string {
-		$cached = $this->cache()->get($cacheKey);
-		if (is_array($cached) === false || is_string($cached['token'] ?? null) === false) {
-			return null;
-		}
-
-		if ((int)($cached['expires'] ?? 0) - self::REUSE_MARGIN > $now) {
-			return $cached['token'];
-		}
-
-		return null;
-	}//end cachedToken()
 
 	/**
 	 * Validate the stored document; refuse anything that would mint an un-narrowed token.
@@ -165,141 +135,42 @@ final class GitHubAppInstallationTokens {
 	 * @spec openspec/specs/credential-broker/spec.md#requirement-a-github-app-credential-resolves-to-a-short-lived-installation-token
 	 */
 	public function parse(string $document, string $credentialId): array {
-		$data = json_decode($document, true);
-		if (is_array($data) === false) {
-			$this->refuse(reason: 'the stored document is not JSON', credentialId: $credentialId);
-		}
-
-		return $this->identityOf(data: $data, credentialId: $credentialId) + [
-			'repositories' => $this->repositoriesOf(value: $data['repositories'] ?? null, credentialId: $credentialId),
-			'permissions'  => $this->permissionsOf(value: $data['permissions'] ?? null, credentialId: $credentialId),
-		];
+		return $this->document->parse(document: $document, credentialId: $credentialId);
 	}//end parse()
 
 	/**
-	 * The App, installation and key a token is minted with.
+	 * The cached token when it still has more than the reuse margin left, or null.
 	 *
-	 * @param array<mixed> $data         The decoded document.
-	 * @param string       $credentialId The credential uuid (log context).
+	 * @param mixed $cached What the cache holds for the credential and document.
+	 * @param int   $now    The current time.
 	 *
-	 * @return array{appId: string, installationId: string, privateKey: string}
-	 *
-	 * @throws CredentialAccessDeniedException When a field is missing or malformed.
+	 * @return string|null The token.
 	 */
-	private function identityOf(array $data, string $credentialId): array {
-		$appId          = trim((string)($data['appId'] ?? ''));
-		$installationId = trim((string)($data['installationId'] ?? ''));
-		$privateKey     = (string)($data['privateKey'] ?? '');
-		if ($appId === '' || preg_match('/^[A-Za-z0-9.]+$/', $appId) !== 1) {
-			$this->refuse(reason: 'appId is missing', credentialId: $credentialId);
+	private function reusableToken(mixed $cached, int $now): ?string {
+		if (is_array($cached) === false || is_string($cached['token'] ?? null) === false) {
+			return null;
 		}
 
-		if (preg_match('/^[0-9]+$/', $installationId) !== 1) {
-			$this->refuse(reason: 'installationId must be numeric', credentialId: $credentialId);
+		if ((int)($cached['expires'] ?? 0) - self::REUSE_MARGIN > $now) {
+			return $cached['token'];
 		}
 
-		if (str_contains($privateKey, 'PRIVATE KEY') === false) {
-			$this->refuse(reason: 'privateKey is not a PEM private key', credentialId: $credentialId);
-		}
-
-		return ['appId' => $appId, 'installationId' => $installationId, 'privateKey' => $privateKey];
-	}//end identityOf()
-
-	/**
-	 * The repository names a token is narrowed to: at least one, names only.
-	 *
-	 * @param mixed  $value        The document's `repositories` value.
-	 * @param string $credentialId The credential uuid (log context).
-	 *
-	 * @return list<string>
-	 */
-	private function repositoriesOf(mixed $value, string $credentialId): array {
-		if (is_array($value) === false || $value === []) {
-			$this->refuse(reason: 'repositories must name at least one repository', credentialId: $credentialId);
-		}
-
-		$names = [];
-		foreach ($value as $name) {
-			$names[] = $this->repositoryName(name: $name, credentialId: $credentialId);
-		}
-
-		return array_values(array_unique($names));
-	}//end repositoriesOf()
-
-	/**
-	 * One repository name of the narrowing: a bare name, never owner/repo.
-	 *
-	 * @param mixed  $name         The entry.
-	 * @param string $credentialId The credential uuid (log context).
-	 *
-	 * @return string The name.
-	 *
-	 * @throws CredentialAccessDeniedException When the entry is not a repository name.
-	 */
-	private function repositoryName(mixed $name, string $credentialId): string {
-		if (is_string($name) === false || preg_match('/^[A-Za-z0-9._-]+$/', $name) !== 1) {
-			$this->refuse(reason: 'repositories holds an entry that is not a repository name', credentialId: $credentialId);
-		}
-
-		return $name;
-	}//end repositoryName()
-
-	/**
-	 * The permissions a token is narrowed to: at least one, read or write, never `workflows`.
-	 *
-	 * @param mixed  $value        The document's `permissions` value.
-	 * @param string $credentialId The credential uuid (log context).
-	 *
-	 * @return array<string, string>
-	 */
-	private function permissionsOf(mixed $value, string $credentialId): array {
-		if (is_array($value) === false || $value === [] || array_is_list($value) === true) {
-			$this->refuse(reason: 'permissions must name at least one permission', credentialId: $credentialId);
-		}
-
-		$permissions = [];
-		foreach ($value as $name => $level) {
-			$this->assertPermission(name: (string)$name, level: $level, credentialId: $credentialId);
-			$permissions[(string)$name] = $level;
-		}
-
-		return $permissions;
-	}//end permissionsOf()
-
-	/**
-	 * Refuse a permission entry that is forbidden or not `name => read|write`.
-	 *
-	 * @param string $name         The permission name.
-	 * @param mixed  $level        Its level.
-	 * @param string $credentialId The credential uuid (log context).
-	 *
-	 * @return void
-	 *
-	 * @throws CredentialAccessDeniedException When the entry is not allowed.
-	 */
-	private function assertPermission(string $name, mixed $level, string $credentialId): void {
-		if (in_array($name, self::FORBIDDEN_PERMISSIONS, true) === true) {
-			$this->refuse(reason: 'the ' . $name . ' permission is never minted', credentialId: $credentialId);
-		}
-
-		if (preg_match('/^[a-z_]+$/', $name) !== 1 || in_array($level, ['read', 'write'], true) === false) {
-			$this->refuse(reason: 'permissions holds an entry that is not name => read|write', credentialId: $credentialId);
-		}
-	}//end assertPermission()
+		return null;
+	}//end reusableToken()
 
 	/**
 	 * Sign the App JWT and exchange it for an installation token.
 	 *
 	 * @param array<string, mixed> $config       The parsed document (see parse()).
 	 * @param string               $credentialId The credential uuid (log context).
-	 * @param int                  $now          The current time.
 	 *
 	 * @return array{0: string, 1: int} The token and its expiry (unix time).
 	 *
 	 * @throws CredentialUpstreamException When GitHub does not issue a token.
 	 */
-	private function mint(array $config, string $credentialId, int $now): array {
-		$jwt = $this->appJwt(config: $config, credentialId: $credentialId, now: $now);
+	private function mint(array $config, string $credentialId): array {
+		$now = $this->timeFactory->getTime();
+		$jwt = $this->appJwt(config: $config, credentialId: $credentialId);
 		$url = self::API . '/app/installations/' . $config['installationId'] . '/access_tokens';
 
 		try {
@@ -387,82 +258,18 @@ final class GitHubAppInstallationTokens {
 	 *
 	 * @param array{appId: string, privateKey: string} $config       The parsed document.
 	 * @param string                                   $credentialId The credential uuid (log context).
-	 * @param int                                      $now          The current time.
 	 *
 	 * @return string The compact JWT.
 	 *
 	 * @throws CredentialAccessDeniedException When the private key cannot sign.
 	 */
-	private function appJwt(array $config, string $credentialId, int $now): string {
-		$input = $this->signingInput(appId: (string)$config['appId'], now: $now);
-		$key   = openssl_pkey_get_private($config['privateKey']);
-		if ($key === false) {
-			$this->refuse(reason: 'privateKey cannot be read', credentialId: $credentialId);
-		}
-
-		$signature = '';
-		if (openssl_sign($input, $signature, $key, OPENSSL_ALGO_SHA256) === false) {
-			$this->refuse(reason: 'privateKey cannot sign', credentialId: $credentialId);
-		}
-
-		return $input . '.' . $this->base64Url(value: $signature);
+	private function appJwt(array $config, string $credentialId): string {
+		return (new GitHubAppJwt(document: $this->document))->sign(
+			appId: (string)$config['appId'],
+			privateKey: $config['privateKey'],
+			now: $this->timeFactory->getTime(),
+			credentialId: $credentialId
+		);
 	}//end appJwt()
 
-	/**
-	 * The JWT's encoded header and claims (`iss` = app id, nine-minute lifetime), the part that is signed.
-	 *
-	 * @param string $appId The App id.
-	 * @param int    $now   The current time.
-	 *
-	 * @return string The header and payload, dot-joined.
-	 */
-	private function signingInput(string $appId, int $now): string {
-		$header = ['alg' => 'RS256', 'typ' => 'JWT'];
-		$claims = [
-			'iat' => $now - self::JWT_SKEW,
-			'exp' => $now + self::JWT_TTL,
-			'iss' => $appId,
-		];
-
-		return $this->base64Url(value: (string)json_encode($header)) . '.' . $this->base64Url(value: (string)json_encode($claims));
-	}//end signingInput()
-
-	/**
-	 * Base64url without padding.
-	 *
-	 * @param string $value The bytes to encode.
-	 *
-	 * @return string
-	 */
-	private function base64Url(string $value): string {
-		return rtrim(strtr(base64_encode($value), '+/', '-_'), '=');
-	}//end base64Url()
-
-	/**
-	 * The local cache for minted tokens.
-	 *
-	 * @return ICache
-	 */
-	private function cache(): ICache {
-		if ($this->cache === null) {
-			$this->cache = $this->cacheFactory->createLocal('openregister-github-app');
-		}
-
-		return $this->cache;
-	}//end cache()
-
-	/**
-	 * Log why a document is refused (never its content) and deny.
-	 *
-	 * @param string $reason       What is wrong with the document.
-	 * @param string $credentialId The credential uuid.
-	 *
-	 * @return never
-	 *
-	 * @throws CredentialAccessDeniedException Always.
-	 */
-	private function refuse(string $reason, string $credentialId): never {
-		$this->logger->warning('[GitHubAppInstallationTokens] refused: ' . $reason, ['credential' => $credentialId]);
-		throw new CredentialAccessDeniedException(message: 'Request not permitted');
-	}//end refuse()
 }//end class

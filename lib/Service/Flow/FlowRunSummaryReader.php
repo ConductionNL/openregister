@@ -41,7 +41,7 @@ use Throwable;
  * counts every run; anyone else the runs they triggered plus the runs of the
  * flows they own; no session counts nothing.
  *
- * @spec openspec/changes/flow-list-carries-run-summary/specs/flow-run-summary/spec.md
+ * @spec openspec/specs/flow-run-summary/spec.md
  */
 class FlowRunSummaryReader {
 	/**
@@ -57,7 +57,7 @@ class FlowRunSummaryReader {
 	 * @param IGroupManager            $groupManager  Whether they are an administrator.
 	 * @param FlowCaller               $flowOwnership Which flows they own.
 	 *
-	 * @spec openspec/changes/flow-list-carries-run-summary/specs/flow-run-summary/spec.md
+	 * @spec openspec/specs/flow-run-summary/spec.md
 	 */
 	public function __construct(
 		private readonly FlowRunActivityInterface $mapper,
@@ -74,7 +74,7 @@ class FlowRunSummaryReader {
 	 *
 	 * @return DateTime|null The moment, or null when absent, blank or unreadable.
 	 *
-	 * @spec openspec/changes/flow-list-carries-run-summary/specs/flow-run-summary/spec.md
+	 * @spec openspec/specs/flow-run-summary/spec.md
 	 */
 	public function parseSince(mixed $raw): ?DateTime {
 		if (is_string($raw) === false || trim($raw) === '') {
@@ -98,11 +98,10 @@ class FlowRunSummaryReader {
 	 *
 	 * @return array<string, array{lastRun: array<string, mixed>|null, runsSince: int}> Keyed by flow id; empty without a session.
 	 *
-	 * @spec openspec/changes/flow-list-carries-run-summary/specs/flow-run-summary/spec.md
+	 * @spec openspec/specs/flow-run-summary/spec.md
 	 */
 	public function summarize(array $flowIds, DateTime $since): array {
-		$named = array_filter($flowIds, static fn ($id): bool => is_string($id) === true && $id !== '');
-		$ids   = array_slice(array_values(array_unique($named)), 0, self::MAX_FLOWS);
+		$ids = self::flowIdsOf(flowIds: $flowIds);
 		if ($ids === []) {
 			return [];
 		}
@@ -118,6 +117,20 @@ class FlowRunSummaryReader {
 			viewer: $viewer
 		);
 	}//end summarize()
+
+	/**
+	 * The distinct non-empty flow ids, at most MAX_FLOWS of them, in the order given.
+	 *
+	 * @param array<int, mixed> $flowIds The flow ids asked for.
+	 *
+	 * @return list<string> The flow ids to summarise.
+	 *
+	 * @spec openspec/specs/flow-run-summary/spec.md
+	 */
+	private static function flowIdsOf(array $flowIds): array {
+		$named = array_filter($flowIds, static fn ($id): bool => is_string($id) === true && $id !== '');
+		return array_slice(array_values(array_unique($named)), 0, self::MAX_FLOWS);
+	}//end flowIdsOf()
 
 	/**
 	 * Whom the summary is scoped to: nobody for an administrator, else the caller and the flows they own.

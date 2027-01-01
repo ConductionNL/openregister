@@ -42,44 +42,47 @@ use OCP\IL10N;
 use OCP\IURLGenerator;
 use OCP\IUser;
 use OCP\Search\ISearchQuery;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 use RuntimeException;
 
-/**
- * @covers \OCA\OpenRegister\AppHost\Reference\AbstractSchemaReferenceProvider
- * @covers \OCA\OpenRegister\AppHost\Search\AbstractSchemaSearchProvider
- * @covers \OCA\OpenRegister\AppHost\Search\SchemaSearchPage
- * @covers \OCA\OpenRegister\AppHost\SchemaScopedProvider
- * @uses   \OCA\OpenRegister\Db\Register
- * @uses   \OCA\OpenRegister\Db\Schema
- * @uses   \OCA\OpenRegister\Service\Reference\ObjectPreviewFormatter
- * @uses   \OCA\OpenRegister\Service\WriteCause
- * @uses   \OCA\OpenRegister\Service\Search\ObjectSearchResultFormatter
- * @uses \OCA\OpenRegister\AppHost\SchemaScopeLookups
- * @uses \OCA\OpenRegister\Db\SchemaCatalog
- * @uses \OCA\OpenRegister\Service\Reference\ObjectPreviewSources
- * @uses \OCA\OpenRegister\Service\Search\ObjectSearchHit
- * @uses \OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindOptions
- * @uses \OCA\OpenRegister\Service\CauseFrame
- * @uses \OCA\OpenRegister\Contract\ObjectFindOptions
- * @uses \OCA\OpenRegister\Contract\ObjectSelection
- * @uses \OCA\OpenRegister\Contract\SearchOptions
- * @uses \OCA\OpenRegister\Service\Schemas\SchemaRefInRegister
- * @uses \OCA\OpenRegister\Db\Register\RegisterSchemaIds
- * @uses \OCA\OpenRegister\Kernel\Contracts\Value\MagicMappingOptions
- * @uses \OCA\OpenRegister\Contract\BulkBatchDefaults
- * @uses \OCA\OpenRegister\Contract\BulkSaveOptions
- * @uses \OCA\OpenRegister\Contract\ObjectFindTarget
- * @uses \OCA\OpenRegister\Contract\ObjectSaveOptions
- * @uses \OCA\OpenRegister\Contract\SaveActor
- * @uses \OCA\OpenRegister\Contract\SavePolicy
- * @uses \OCA\OpenRegister\Db\MagicMapper\StatisticsScope
- * @uses \OCA\OpenRegister\Kernel\Contracts\ListQuery
- */
+#[CoversClass(\OCA\OpenRegister\AppHost\Reference\AbstractSchemaReferenceProvider::class)]
+#[CoversClass(\OCA\OpenRegister\AppHost\Search\AbstractSchemaSearchProvider::class)]
+#[CoversClass(\OCA\OpenRegister\AppHost\Search\SchemaSearchPage::class)]
+#[CoversClass(\OCA\OpenRegister\AppHost\SchemaScopedProvider::class)]
+#[UsesClass(\OCA\OpenRegister\Db\Register::class)]
+#[UsesClass(\OCA\OpenRegister\Db\Schema::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Reference\ObjectPreviewFormatter::class)]
+#[UsesClass(\OCA\OpenRegister\Service\WriteCause::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Search\ObjectSearchResultFormatter::class)]
+#[UsesClass(\OCA\OpenRegister\AppHost\SchemaScopeLookups::class)]
+#[UsesClass(\OCA\OpenRegister\Db\SchemaCatalog::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Reference\ObjectPreviewSources::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Search\ObjectSearchHit::class)]
+#[UsesClass(\OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindOptions::class)]
+#[UsesClass(\OCA\OpenRegister\Service\CauseFrame::class)]
+#[UsesClass(\OCA\OpenRegister\Contract\ObjectFindOptions::class)]
+#[UsesClass(\OCA\OpenRegister\Contract\ObjectSelection::class)]
+#[UsesClass(\OCA\OpenRegister\Contract\SearchOptions::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Schemas\SchemaRefInRegister::class)]
+#[UsesClass(\OCA\OpenRegister\Db\Register\RegisterSchemaIds::class)]
+#[UsesClass(\OCA\OpenRegister\Kernel\Contracts\Value\MagicMappingOptions::class)]
+#[UsesClass(\OCA\OpenRegister\Contract\BulkBatchDefaults::class)]
+#[UsesClass(\OCA\OpenRegister\Contract\BulkSaveOptions::class)]
+#[UsesClass(\OCA\OpenRegister\Contract\ObjectFindTarget::class)]
+#[UsesClass(\OCA\OpenRegister\Contract\ObjectSaveOptions::class)]
+#[UsesClass(\OCA\OpenRegister\Contract\SaveActor::class)]
+#[UsesClass(\OCA\OpenRegister\Contract\SavePolicy::class)]
+#[UsesClass(\OCA\OpenRegister\Db\MagicMapper\StatisticsScope::class)]
+#[UsesClass(\OCA\OpenRegister\Kernel\Contracts\ListQuery::class)]
 #[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\AppInfo\ClassAliasMap::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Search\SearchHitExcerpt::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Search\SearchHitLinks::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Service\Search\SearchHitLanguage::class)]
 class SchemaScopedProvidersGoldenTest extends TestCase {
 	private const UUID = '550e8400-e29b-41d4-a716-446655440000';
 
@@ -115,7 +118,7 @@ class SchemaScopedProvidersGoldenTest extends TestCase {
 			),
 			$this->createMock(LoggerInterface::class)
 		);
-		$this->results  = new ObjectSearchResultFormatter($this->urls, $links, $this->previews);
+		$this->results  = new ObjectSearchResultFormatter(new \OCA\OpenRegister\Service\Search\SearchHitLinks($this->urls, $links, new \OCA\OpenRegister\Service\Search\SearchHitExcerpt()), $this->previews);
 	}//end setUp()
 
 	private function url(int $register, int $schema): string {

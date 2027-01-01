@@ -20,7 +20,7 @@
  *
  * @link https://www.OpenRegister.app
  *
- * @spec openspec/changes/reimport-real-register-configuration/specs/register-descriptor-admin/spec.md
+ * @spec openspec/specs/register-descriptor-admin/spec.md
  */
 
 declare(strict_types=1);
@@ -35,7 +35,7 @@ use OCA\OpenRegister\Service\ShippedBaseline\ShippedAuthorizationDecision;
 /**
  * Runs a re-import under the decision and counts registers and schemas.
  *
- * @spec openspec/changes/reimport-real-register-configuration/specs/register-descriptor-admin/spec.md
+ * @spec openspec/specs/register-descriptor-admin/spec.md
  */
 class CountedRegisterImport {
 
@@ -59,7 +59,7 @@ class CountedRegisterImport {
 	 *
 	 * @return array<string, mixed> The reimport() result.
 	 *
-	 * @spec openspec/changes/reimport-real-register-configuration/specs/register-descriptor-admin/spec.md
+	 * @spec openspec/specs/register-descriptor-admin/spec.md
 	 */
 	public function runCall(RegisterImportDocument $document, RegisterImportCall $call): array {
 		return $this->counted(
@@ -82,29 +82,50 @@ class CountedRegisterImport {
 		$replaced = $this->decision->replaced();
 		$after    = $this->snapshot(slugs: $document->slugs);
 
-		$result = [
+		$measured = ['run' => $run, 'replaced' => $replaced, 'counts' => $this->counts(before: $before, after: $after)];
+		$result   = $this->withImportJob(result: self::imported(document: $document, measured: $measured), run: $run);
+		$missing  = $this->missingSlug(document: $document, registers: $after['registers']);
+
+		return self::withFailure(result: $result, reason: $this->failureReason(run: $run, missingSlug: $missing));
+	}//end counted()
+
+	/**
+	 * The result of an import that ran, before its job and any failure are added.
+	 *
+	 * @param RegisterImportDocument $document The imported document.
+	 * @param array<string, mixed>   $measured The import's `run` result, the `replaced` authorizations and the register and schema `counts`.
+	 *
+	 * @return array<string, mixed>
+	 */
+	private static function imported(RegisterImportDocument $document, array $measured): array {
+		return [
 			'outcome'   => 'imported',
 			'reason'    => null,
-			'path'      => $run['path'],
-			'via'       => $run['via'],
+			'path'      => $measured['run']['path'],
+			'via'       => $measured['run']['via'],
 			'version'   => $document->version(),
 			'fragments' => $document->fragments(),
-			'counts'    => $this->counts(before: $before, after: $after) + ['authorizationReplaced' => count($replaced)],
-			'replaced'  => $replaced,
+			'counts'    => $measured['counts'] + ['authorizationReplaced' => count($measured['replaced'])],
+			'replaced'  => $measured['replaced'],
 		];
+	}//end imported()
 
-		$result = $this->withImportJob(result: $result, run: $run);
-		$reason = $this->failureReason(
-			run: $run,
-			missingSlug: $this->missingSlug(document: $document, registers: $after['registers'])
-		);
+	/**
+	 * The result marked failed with its reason, or unchanged when there is none.
+	 *
+	 * @param array<string, mixed> $result The import's result.
+	 * @param string|null          $reason Why it failed, or null.
+	 *
+	 * @return array<string, mixed>
+	 */
+	private static function withFailure(array $result, ?string $reason): array {
 		if ($reason !== null) {
 			$result['outcome'] = 'failed';
 			$result['reason']  = $reason;
 		}
 
 		return $result;
-	}//end counted()
+	}//end withFailure()
 
 	/**
 	 * The register and schema counts between two snapshots.

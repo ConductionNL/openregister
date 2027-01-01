@@ -22,6 +22,7 @@ use OCA\OpenRegister\Db\OrganisationMapper;
 use OCA\OpenRegister\Db\Tenancy\MapperTenancy;
 use OCA\OpenRegister\Tests\Unit\Db\Tenancy\RecordingMapperTenancy;
 use OCA\OpenRegister\Db\Webhook;
+use OCA\OpenRegister\Db\TenantedTable;
 use OCA\OpenRegister\Db\WebhookMapper;
 use OCA\OpenRegister\Kernel\Contracts\ListQuery;
 use OCP\AppFramework\Db\DoesNotExistException;
@@ -30,18 +31,21 @@ use OCP\IAppConfig;
 use OCP\IDBConnection;
 use OCP\IGroupManager;
 use OCP\IUserSession;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use RuntimeException;
 
 /**
  * find(), findAll(), findEnabled(), findEnabledForInterceptionScan(), findForEvent() and the array writes.
- *
- * @covers \OCA\OpenRegister\Db\WebhookMapper
- * @uses   \OCA\OpenRegister\Db\Tenancy\MapperTenancy
- * @uses   \OCA\OpenRegister\Db\Webhook
- * @uses   \OCA\OpenRegister\Kernel\Contracts\ListQuery
- * @uses   \OCA\OpenRegister\Db\QueryPage
  */
+#[CoversClass(\OCA\OpenRegister\Db\WebhookMapper::class)]
+#[UsesClass(\OCA\OpenRegister\Db\Tenancy\MapperTenancy::class)]
+#[UsesClass(\OCA\OpenRegister\Db\Webhook::class)]
+#[UsesClass(\OCA\OpenRegister\Kernel\Contracts\ListQuery::class)]
+#[UsesClass(\OCA\OpenRegister\Db\QueryPage::class)]
+#[UsesClass(\OCA\OpenRegister\Db\Tenancy\TenancyServices::class)]
+#[UsesClass(\OCA\OpenRegister\Db\TenantedTable::class)]
 final class WebhookMapperEnabledReadsTest extends TestCase {
 	use RecordsQueries;
 
@@ -66,7 +70,7 @@ final class WebhookMapperEnabledReadsTest extends TestCase {
 			}
 		);
 
-		return new WebhookMapper($db ?? $this->recordingDb(), $tenancy, $this->createMock(IAppConfig::class));
+		return new WebhookMapper(new TenantedTable($db ?? $this->recordingDb(), $tenancy), $this->createMock(IAppConfig::class));
 	}//end mapper()
 
 	/**
@@ -188,8 +192,7 @@ final class WebhookMapperEnabledReadsTest extends TestCase {
 		$writes = [];
 		$mapper = $this->getMockBuilder(WebhookMapper::class)
 			->setConstructorArgs([
-				$this->recordingDb(),
-				new MapperTenancy($this->createMock(IDBConnection::class), $this->createMock(OrganisationMapper::class), $this->createMock(IUserSession::class), $this->createMock(IGroupManager::class)),
+				new TenantedTable($this->recordingDb(), new MapperTenancy($this->createMock(IDBConnection::class), $this->createMock(OrganisationMapper::class), $this->createMock(IUserSession::class), $this->createMock(IGroupManager::class))),
 				$this->createMock(IAppConfig::class),
 			])
 			->onlyMethods(['find', 'insert', 'update'])

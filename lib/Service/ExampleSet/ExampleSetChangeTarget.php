@@ -59,7 +59,7 @@ final class ExampleSetChangeTarget {
 	public function of(array $change, array $context): array {
 		$found = $this->earlierOrMatching(change: $change, objects: (array) ($context['objects'] ?? []));
 		if ($found === [] && is_string($change['object'] ?? null) === false) {
-			$found = (new ExampleSetPlannedTargets(store: $this->store))->matching(change: $change, planned: (array) ($context['planned'] ?? []));
+			$found = (new ExampleSetPlannedTargets())->matching(change: $change, planned: (array) ($context['planned'] ?? []));
 		}
 
 		return $found;
@@ -76,12 +76,7 @@ final class ExampleSetChangeTarget {
 	 */
 	private function earlierOrMatching(array $change, array $objects): array {
 		if (is_string($change['object'] ?? null) === true) {
-			$earlier = ($objects[$change['object']] ?? null);
-			if (is_array($earlier) === false) {
-				return [];
-			}
-
-			return [$this->current(change: $change, earlier: $earlier)];
+			return $this->earlierObject(change: $change, objects: $objects);
 		}
 
 		$where = (array) $change['where'];
@@ -94,6 +89,23 @@ final class ExampleSetChangeTarget {
 			where: $where
 		);
 	}//end earlierOrMatching()
+
+	/**
+	 * The object a change names by the key it was written under earlier in the fragment.
+	 *
+	 * @param array<string, mixed>                $change  The declared change, naming its object by key.
+	 * @param array<string, array<string, mixed>> $objects The fragment's objects so far, by key.
+	 *
+	 * @return array<int, array<string, mixed>> None when the key was not written, else the one object.
+	 */
+	private function earlierObject(array $change, array $objects): array {
+		$earlier = ($objects[$change['object']] ?? null);
+		if (is_array($earlier) === false) {
+			return [];
+		}
+
+		return [$this->current(change: $change, earlier: $earlier)];
+	}//end earlierObject()
 
 	/**
 	 * The object a change names, as the instance holds it now; the row the set wrote when the instance has none.
@@ -115,7 +127,7 @@ final class ExampleSetChangeTarget {
 	 * @spec openspec/specs/example-sets/spec.md#requirement-a-set-may-change-an-object-it-did-not-create-and-undo-exactly-that-req-exs-011
 	 */
 	private function current(array $change, array $earlier): array {
-		$id = $this->store->idOf(row: $earlier);
+		$id = (new ExampleSetRowValues())->idOf(row: $earlier);
 		if ($id === '') {
 			return $earlier;
 		}

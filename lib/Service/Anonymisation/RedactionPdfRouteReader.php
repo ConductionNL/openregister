@@ -19,7 +19,7 @@
  *
  * @link https://OpenRegister.app
  *
- * @spec openspec/changes/archive/2026-12-05-redaction-release-safeguards/tasks.md#task-1.1
+ * @spec openspec/specs/redaction-output-guarantee/spec.md#requirement-the-written-copy-cannot-be-read-back-req-rrs-001-carried-from-filinq-req-rwb-01
  */
 
 declare(strict_types=1);
@@ -58,26 +58,36 @@ final class RedactionPdfRouteReader {
 	 *
 	 * @return array<string, string>|null The region of each route.
 	 *
-	 * @spec openspec/changes/archive/2026-12-05-redaction-release-safeguards/tasks.md#task-1.1
+	 * @spec openspec/specs/redaction-output-guarantee/spec.md#requirement-the-written-copy-cannot-be-read-back-req-rrs-001-carried-from-filinq-req-rwb-01
 	 */
 	public function regions(string $bytes): ?array {
 		if (str_starts_with(ltrim($bytes, "\xEF\xBB\xBF \t\r\n"), '%PDF-') === false) {
 			return null;
 		}
 
-		$lower   = strtolower($this->inflated(bytes: $bytes));
+		return $this->routes(lower: strtolower($this->inflated(bytes: $bytes)));
+	}//end regions()
+
+	/**
+	 * The region of each leak route in a PDF's lowercased, inflated text.
+	 *
+	 * @param string $lower The PDF's text, inflated and lowercased.
+	 *
+	 * @return array<string, string> The text each leak route is checked in, keyed by route.
+	 */
+	private function routes(string $lower): array {
 		$objects = $this->objects(lower: $lower);
 
 		return [
 			RedactionLeakRoute::TEXT_UNDER_MARK => $lower,
 			RedactionLeakRoute::EMBEDDED_PREVIEW => $this->previews(lower: $lower, objects: $objects),
-			RedactionLeakRoute::XMP => $this->between(haystack: $lower, start: '<x:xmpmeta', end: '</x:xmpmeta>'),
+			RedactionLeakRoute::XMP => $this->between(haystack: $lower, markers: ['<x:xmpmeta', '</x:xmpmeta>']),
 			RedactionLeakRoute::EXIF => $this->properties(lower: $lower, objects: $objects),
 			RedactionLeakRoute::INCREMENTAL_UPDATE => $this->earlierRevisions(lower: $lower),
 			RedactionLeakRoute::ANNOTATIONS_AND_FIELDS => $this->containing(objects: $objects, tokens: self::ANNOTATION_TOKENS),
 			RedactionLeakRoute::EMBEDDED_ATTACHMENT => $this->containing(objects: $objects, tokens: self::ATTACHMENT_TOKENS),
 		];
-	}//end regions()
+	}//end routes()
 
 	/**
 	 * The file with every stream that inflates replaced by its inflated form.
@@ -91,28 +101,33 @@ final class RedactionPdfRouteReader {
 		// (leave the stream as it is), not an error.
 		set_error_handler(static fn (): bool => true);
 		try {
-			$out = preg_replace_callback(
-				'/stream\r?\n(.*?)\r?\n?endstream/s',
-				static function (array $match): string {
-					$decoded = gzuncompress($match[1]);
-					if ($decoded === false) {
-						$decoded = gzinflate($match[1]);
-					}
-
-					if ($decoded === false) {
-						return $match[0];
-					}
-
-					return "stream\n" . $decoded . "\nendstream";
-				},
-				$bytes
-			);
+			$out = preg_replace_callback('/stream\r?\n(.*?)\r?\n?endstream/s', self::inflatedStream(...), $bytes);
 		} finally {
 			restore_error_handler();
 		}
 
 		return ($out ?? $bytes);
 	}//end inflated()
+
+	/**
+	 * One matched stream inflated (zlib, then raw deflate), or as it was when it is neither.
+	 *
+	 * @param array<int, string> $match The whole stream, and its data.
+	 *
+	 * @return string
+	 */
+	private static function inflatedStream(array $match): string {
+		$decoded = gzuncompress($match[1]);
+		if ($decoded === false) {
+			$decoded = gzinflate($match[1]);
+		}
+
+		if ($decoded === false) {
+			return $match[0];
+		}
+
+		return "stream\n" . $decoded . "\nendstream";
+	}//end inflatedStream()
 
 	/**
 	 * Every indirect object, keyed by its number and generation.
@@ -163,7 +178,7 @@ final class RedactionPdfRouteReader {
 	 * @return string The thumbnail objects.
 	 */
 	private function previews(string $lower, array $objects): string {
-		return $this->referenced(lower: $lower, objects: $objects, key: '/thumb');
+		return self::objectsAt(objects: $objects, ids: self::referenceIds(lower: $lower, key: '/thumb'));
 	}//end previews()
 
 	/**
@@ -175,31 +190,47 @@ final class RedactionPdfRouteReader {
 	 * @return string The properties.
 	 */
 	private function properties(string $lower, array $objects): string {
-		return $this->referenced(lower: $lower, objects: $objects, key: '/info')
-			. $this->between(haystack: $lower, start: '/info <<', end: '>>')
-			. $this->between(haystack: $lower, start: '/info<<', end: '>>')
-			. $this->between(haystack: $lower, start: "exif\x00", end: 'endstream');
+		return self::objectsAt(objects: $objects, ids: self::referenceIds(lower: $lower, key: '/info'))
+			. $this->between(haystack: $lower, markers: ['/info <<', '>>'])
+			. $this->between(haystack: $lower, markers: ['/info<<', '>>'])
+			. $this->between(haystack: $lower, markers: ["exif\x00", 'endstream']);
 	}//end properties()
 
 	/**
-	 * The objects an indirect reference under a key points at.
+	 * The ids (`<number> <generation>`) of the objects an indirect reference under a key points at.
 	 *
-	 * @param string                $lower   The lower-cased file.
-	 * @param array<string, string> $objects The objects.
-	 * @param string                $key     The key, such as `/thumb`.
+	 * @param string $lower The lower-cased file.
+	 * @param string $key   The key, such as `/thumb`.
 	 *
-	 * @return string The referenced objects.
+	 * @return list<string> The object ids, in file order.
 	 */
-	private function referenced(string $lower, array $objects, string $key): string {
-		$out = '';
+	private static function referenceIds(string $lower, string $key): array {
+		$ids = [];
 		if (preg_match_all('#' . preg_quote($key, '#') . '\s*(\d+)\s+(\d+)\s+r\b#', $lower, $matches, PREG_SET_ORDER) > 0) {
 			foreach ($matches as $match) {
-				$out .= ($objects[$match[1] . ' ' . $match[2]] ?? '');
+				$ids[] = $match[1] . ' ' . $match[2];
 			}
 		}
 
+		return $ids;
+	}//end referenceIds()
+
+	/**
+	 * The objects with these ids, joined; an id the file does not hold adds nothing.
+	 *
+	 * @param array<string, string> $objects The objects, by id.
+	 * @param list<string>          $ids     The object ids.
+	 *
+	 * @return string The objects.
+	 */
+	private static function objectsAt(array $objects, array $ids): string {
+		$out = '';
+		foreach ($ids as $id) {
+			$out .= ($objects[$id] ?? '');
+		}
+
 		return $out;
-	}//end referenced()
+	}//end objectsAt()
 
 	/**
 	 * Everything before the last end-of-file marker, when there is more than one.

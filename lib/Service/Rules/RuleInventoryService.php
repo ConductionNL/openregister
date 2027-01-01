@@ -195,7 +195,7 @@ final class RuleInventoryService implements RuleInventoryServiceInterface {
 	 *
 	 * @return array<int, array{name: string, description: string, declared: bool, usedBy: array<int, string>}> One row per condition, by name.
 	 *
-	 * @spec openspec/changes/rules-compose-read-transitions-and-time/specs/flow-engine/spec.md#requirement-a-condition-is-named-once-and-used-inside-other-rules-req-rct-001
+	 * @spec openspec/specs/flow-engine/spec.md#requirement-a-condition-is-named-once-and-used-inside-other-rules-req-rct-001
 	 */
 	#[\Override]
 	public function namedConditions(Schema $schema): array {
@@ -204,6 +204,18 @@ final class RuleInventoryService implements RuleInventoryServiceInterface {
 		$declared = $library->libraryFrom(annotation: $this->annotationOf(configuration: $configuration, key: NamedConditionLibrary::ANNOTATION));
 		$usage = $library->usage(usingNodes: $this->conditionNodes(schema: $schema, configuration: $configuration));
 
+		return $this->conditionRows(declared: $declared, usage: $usage);
+	}//end namedConditions()
+
+	/**
+	 * One row per declared or used condition name, sorted by name.
+	 *
+	 * @param array<array-key, array<string, mixed>> $declared The library's conditions, by name.
+	 * @param array<array-key, array<int, string>>   $usage    The rule ids that use each name.
+	 *
+	 * @return array<int, array{name: string, description: string, declared: bool, usedBy: array<int, string>}> The rows.
+	 */
+	private function conditionRows(array $declared, array $usage): array {
 		$rows = [];
 		foreach (array_unique(array_merge(array_keys($declared), array_keys($usage))) as $name) {
 			$rows[(string)$name] = [
@@ -216,7 +228,7 @@ final class RuleInventoryService implements RuleInventoryServiceInterface {
 
 		ksort($rows);
 		return array_values($rows);
-	}//end namedConditions()
+	}//end conditionRows()
 
 	/**
 	 * The condition of every rule and administered validation, by rule id.
@@ -235,6 +247,19 @@ final class RuleInventoryService implements RuleInventoryServiceInterface {
 		}
 
 		$slug = (string)($schema->getSlug() ?? '');
+		return array_replace($nodes, $this->administeredConditionNodes(slug: $slug, configuration: $configuration));
+	}//end conditionNodes()
+
+	/**
+	 * The condition nodes of a schema's administered validations, by rule id.
+	 *
+	 * @param string               $slug          The schema slug.
+	 * @param array<string, mixed> $configuration The schema's configuration block.
+	 *
+	 * @return array<string, mixed>
+	 */
+	private function administeredConditionNodes(string $slug, array $configuration): array {
+		$nodes = [];
 		foreach ($this->annotationOf(configuration: $configuration, key: AdministeredValidations::ANNOTATION) ?? [] as $key => $validation) {
 			if (is_array($validation) === true && array_key_exists('condition', $validation) === true) {
 				$id = RuleDescriptor::idFor(kind: RuleVocabulary::KIND_ADMINISTERED_VALIDATION, schemaSlug: $slug, key: (string)$key);
@@ -243,7 +268,7 @@ final class RuleInventoryService implements RuleInventoryServiceInterface {
 		}
 
 		return $nodes;
-	}//end conditionNodes()
+	}//end administeredConditionNodes()
 
 	/**
 	 * One annotation of a configuration block, or null when it is absent or not an object.

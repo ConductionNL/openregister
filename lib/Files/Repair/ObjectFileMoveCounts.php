@@ -32,7 +32,7 @@ final class ObjectFileMoveCounts {
 	/**
 	 * The counts of a move tally.
 	 *
-	 * @param array{foldersMoved: int, filesMoved: int, sharesReowned: int, foldersLeft: int, idsChanged?: int} $tally The tally.
+	 * @param array{foldersMoved: int, filesMoved: int, sharesReowned: int, foldersLeft: int, idsChanged?: int, alreadyMoved?: int} $tally The tally.
 	 *
 	 * @return string The sentence.
 	 *
@@ -47,13 +47,32 @@ final class ObjectFileMoveCounts {
 			$tally['foldersLeft']
 		);
 
-		$idsChanged = ($tally['idsChanged'] ?? 0);
-		if ($idsChanged > 0) {
-			$sentence .= sprintf(', %d moved under a new file id (see the log)', $idsChanged);
+		return $sentence.self::followUps(tally: $tally);
+	}//end sentence()
+
+	/**
+	 * The clauses for moves an earlier run already did and for moves under a new file id,
+	 * each only when its count is above zero.
+	 *
+	 * @param array<string, int> $tally The counts of the run.
+	 *
+	 * @return string The clauses, each starting with a comma, or an empty string.
+	 */
+	private static function followUps(array $tally): string {
+		$clauses = '';
+
+		$alreadyMoved = ($tally['alreadyMoved'] ?? 0);
+		if ($alreadyMoved > 0) {
+			$clauses .= sprintf(', %d already moved by an earlier run (the copy left behind was removed)', $alreadyMoved);
 		}
 
-		return $sentence;
-	}//end sentence()
+		$idsChanged = ($tally['idsChanged'] ?? 0);
+		if ($idsChanged > 0) {
+			$clauses .= sprintf(', %d moved under a new file id (see the log)', $idsChanged);
+		}
+
+		return $clauses;
+	}//end followUps()
 
 	/**
 	 * The sentence for a dry run.
@@ -65,16 +84,6 @@ final class ObjectFileMoveCounts {
 	 * @spec exclude reporting plumbing, not a capability of its own
 	 */
 	public function planSentence(array $plan): string {
-		$storages = [];
-		foreach ($plan['storages'] as $kind => $homes) {
-			$storages[] = $homes . ' on ' . $kind . ' storage';
-		}
-
-		$where = 'none';
-		if ($storages !== []) {
-			$where = implode(', ', $storages);
-		}
-
 		$encryption = 'off';
 		if ($plan['encrypted'] === true) {
 			$encryption = 'on (files are re-encrypted for the openregister account)';
@@ -83,11 +92,33 @@ final class ObjectFileMoveCounts {
 		return sprintf(
 			'Dry run, nothing moved: %d homes to move (%s), %d folders and %d files under them, %d homes that cannot be read; server-side encryption %s',
 			$plan['homes'],
-			$where,
+			self::storagesPhrase(storages: $plan['storages']),
 			$plan['folders'],
 			$plan['files'],
 			$plan['unreadable'],
 			$encryption
 		);
 	}//end planSentence()
+
+	/**
+	 * The homes per storage kind as a phrase, `none` when there are none.
+	 *
+	 * @param array<string, int> $storages The number of homes per storage kind.
+	 *
+	 * @return string Such as `3 on local storage, 1 on s3 storage`.
+	 *
+	 * @spec exclude reporting plumbing, not a capability of its own
+	 */
+	private static function storagesPhrase(array $storages): string {
+		$parts = [];
+		foreach ($storages as $kind => $homes) {
+			$parts[] = $homes . ' on ' . $kind . ' storage';
+		}
+
+		if ($parts === []) {
+			return 'none';
+		}
+
+		return implode(', ', $parts);
+	}//end storagesPhrase()
 }//end class

@@ -36,6 +36,7 @@ use OCA\OpenRegister\Kernel\Contracts\Files\RegisterFolderProvisioningInterface;
 use OCA\OpenRegister\Files\FilesRegistrar;
 use OCA\OpenRegister\Files\Service\NoteService;
 use OCA\OpenRegister\Files\Service\File\ObjectFileAccess;
+use OCA\OpenRegister\Files\Service\File\ObjectFileAccessInterface;
 use OCA\OpenRegister\Kernel\Contracts\Core\ObjectFileRightsInterface;
 use OCA\OpenRegister\Kernel\Contracts\Core\FileTagCatalogueInterface;
 use OCA\OpenRegister\Service\FileServiceInterface;
@@ -48,16 +49,18 @@ use OCA\OpenRegister\Files\Service\File\PreviewSize;
 use OCA\OpenRegister\Files\Service\File\ShareUrlBuilder;
 use OCA\OpenRegister\Files\Service\File\ShareUrlBuilderInterface;
 use OCA\OpenRegister\Kernel\Contracts\Core\FileAccountInterface;
-use OCA\OpenRegister\Kernel\Contracts\Core\ImageBurnerInterface;
+use OCA\OpenRegister\Kernel\Contracts\Files\ImageBurnerInterface;
 use OCA\OpenRegister\Service\FileWriterInterface;
 use OCA\OpenRegister\Kernel\Contracts\Core\StoredFileWriterInterface;
-use OCA\OpenRegister\Kernel\Contracts\Core\ObjectFilesArchiveInterface;
+use OCA\OpenRegister\Kernel\Contracts\Files\ObjectFilesArchiveInterface;
 use OCA\OpenRegister\Service\File\ObjectFilesArchive;
 use OCA\OpenRegister\Kernel\Contracts\Core\FileReadRestrictionInterface;
-use OCA\OpenRegister\Kernel\Contracts\Core\PreviewDimensionsInterface;
+use OCA\OpenRegister\Kernel\Contracts\Files\PreviewDimensionsInterface;
 use OCA\OpenRegister\Kernel\Contracts\Core\RegisterFolderRecordsInterface;
-use OCA\OpenRegister\Kernel\Contracts\Core\ShareLinkUrlInterface;
+use OCA\OpenRegister\Kernel\Contracts\Files\ShareLinkUrlInterface;
 use OCA\OpenRegister\Tests\Unit\AppHost\RecordingRegistrationContext;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use OCA\OpenRegister\Kernel\Contracts\PdfPageImagesInterface;
 use OCA\OpenRegister\Service\File\PdfImageBurner;
@@ -73,15 +76,15 @@ use OCA\OpenRegister\Files\Db\FileMapperInterface;
 use OCA\OpenRegister\Kernel\Contracts\TextEntityDetectorInterface;
 use OCA\OpenRegister\Files\Service\TextExtraction\EntityRecognitionHandler;
 
-/**
- * @covers \OCA\OpenRegister\Files\FilesRegistrar
- * @uses \OCA\OpenRegister\Files\Service\NoteService
- * @uses \OCA\OpenRegister\Files\Service\NoteAccounts
- * @uses \OCA\OpenRegister\Files\Service\NoteLockService
- * @uses \OCA\OpenRegister\Service\FilesServiceBindings
- * @uses \OCA\OpenRegister\Files\Service\NoteTimeline
- */
 #[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Kernel\Compat\DirectServiceAliases::class)]
+#[CoversClass(\OCA\OpenRegister\Files\FilesRegistrar::class)]
+#[UsesClass(\OCA\OpenRegister\Files\Service\NoteService::class)]
+#[UsesClass(\OCA\OpenRegister\Files\Service\NoteAccounts::class)]
+#[UsesClass(\OCA\OpenRegister\Files\Service\NoteLockService::class)]
+#[UsesClass(\OCA\OpenRegister\Service\FilesServiceBindings::class)]
+#[UsesClass(\OCA\OpenRegister\Files\Service\NoteTimeline::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\AppInfo\ClassAliasMap::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Db\FilesMapperRegistrar::class)]
 class FilesRegistrarTest extends TestCase
 {
     public function testEveryInterfaceIsBoundToItsImplementation(): void
@@ -90,16 +93,19 @@ class FilesRegistrarTest extends TestCase
         FilesRegistrar::register(context: $context);
 
         $expected = [];
-        foreach (FilesRegistrar::BINDINGS as $contract => $service) {
+        foreach (FilesRegistrar::bindings() as $contract => $service) {
             $this->assertTrue(is_subclass_of($service, $contract), $service.' implements '.$contract);
             $expected[] = ['alias' => $contract, 'target' => $service];
         }
 
-        $this->assertCount(57, $expected);
-        $this->assertSame(ObjectFileAccess::class, FilesRegistrar::BINDINGS[ObjectFileRightsInterface::class]);
+        $this->assertCount(61, $expected);
+        $this->assertSame(\OCA\OpenRegister\Files\Service\TextExtractionService::class, FilesRegistrar::bindings()[\OCA\OpenRegister\Files\Service\TextExtractionRunsInterface::class]);
+        $this->assertSame(\OCA\OpenRegister\Files\Service\TextExtraction\ObjectTextReextractor::class, FilesRegistrar::bindings()[\OCA\OpenRegister\Kernel\Contracts\ObjectTextReextractorInterface::class]);
+        $this->assertSame(ObjectFileAccess::class, FilesRegistrar::bindings()[ObjectFileRightsInterface::class]);
+        $this->assertSame(ObjectFileAccess::class, FilesRegistrar::bindings()[ObjectFileAccessInterface::class]);
         // The image burners count to Files, so Files binds the Kernel page-images port (X94).
-        $this->assertSame(PdfImageBurner::class, FilesRegistrar::BINDINGS[PdfPageImagesInterface::class]);
-        $this->assertSame(ImageBurner::class, FilesRegistrar::BINDINGS[ImageBurnerInterface::class]);
+        $this->assertSame(PdfImageBurner::class, FilesRegistrar::bindings()[PdfPageImagesInterface::class]);
+        $this->assertSame(ImageBurner::class, FilesRegistrar::bindings()[ImageBurnerInterface::class]);
 
         // FileService's own contracts follow, from the Files map next to the service.
         foreach (FilesServiceBindings::BINDINGS as $contract => $service) {
@@ -148,19 +154,19 @@ class FilesRegistrarTest extends TestCase
 
     public function testTheCorePortsTheFileHandlersAskAreAnsweredHere(): void
     {
-        $this->assertSame(FileRestrictionGuard::class, FilesRegistrar::BINDINGS[FileReadRestrictionInterface::class]);
-        $this->assertSame(ShareUrlBuilder::class, FilesRegistrar::BINDINGS[ShareLinkUrlInterface::class]);
-        $this->assertSame(RegisterFolderRecorder::class, FilesRegistrar::BINDINGS[RegisterFolderRecordsInterface::class]);
-        $this->assertSame(FileOwnershipHandler::class, FilesRegistrar::BINDINGS[FileAccountInterface::class]);
-        $this->assertSame(ObjectFilesArchive::class, FilesRegistrar::BINDINGS[ObjectFilesArchiveInterface::class]);
-        $this->assertSame(\OCA\OpenRegister\Service\Anonymisation\RedactionVerdictStore::class, FilesRegistrar::BINDINGS[\OCA\OpenRegister\Kernel\Contracts\RedactionVerdictReaderInterface::class]);
-        $this->assertSame(\OCA\OpenRegister\Files\Service\TextExtraction\FileTextReader::class, FilesRegistrar::BINDINGS[\OCA\OpenRegister\Contract\FileTextReaderInterface::class]);
-        $this->assertSame(\OCA\OpenRegister\Service\Object\CopyFiles::class, FilesRegistrar::BINDINGS[\OCA\OpenRegister\Kernel\Contracts\ObjectFileCopierInterface::class]);
+        $this->assertSame(FileRestrictionGuard::class, FilesRegistrar::bindings()[FileReadRestrictionInterface::class]);
+        $this->assertSame(ShareUrlBuilder::class, FilesRegistrar::bindings()[ShareLinkUrlInterface::class]);
+        $this->assertSame(RegisterFolderRecorder::class, FilesRegistrar::bindings()[RegisterFolderRecordsInterface::class]);
+        $this->assertSame(FileOwnershipHandler::class, FilesRegistrar::bindings()[FileAccountInterface::class]);
+        $this->assertSame(ObjectFilesArchive::class, FilesRegistrar::bindings()[ObjectFilesArchiveInterface::class]);
+        $this->assertSame(\OCA\OpenRegister\Service\Anonymisation\RedactionVerdictStore::class, FilesRegistrar::bindings()[\OCA\OpenRegister\Kernel\Contracts\RedactionVerdictReaderInterface::class]);
+        $this->assertSame(\OCA\OpenRegister\Files\Service\TextExtraction\FileTextReader::class, FilesRegistrar::bindings()[\OCA\OpenRegister\Contract\FileTextReaderInterface::class]);
+        $this->assertSame(\OCA\OpenRegister\Service\Object\CopyFiles::class, FilesRegistrar::bindings()[\OCA\OpenRegister\Kernel\Contracts\ObjectFileCopierInterface::class]);
         $this->assertTrue(is_subclass_of(FileOwnershipHandlerInterface::class, FileAccountInterface::class));
-        $this->assertSame(FileMapper::class, FilesRegistrar::BINDINGS[FileOwnerLookupInterface::class]);
+        $this->assertSame(FileMapper::class, FilesRegistrar::bindings()[FileOwnerLookupInterface::class]);
         $this->assertTrue(is_subclass_of(FileMapperInterface::class, FileOwnerLookupInterface::class));
-        $this->assertSame(EntityRecognitionHandler::class, FilesRegistrar::BINDINGS[TextEntityDetectorInterface::class]);
-        $this->assertSame(\OCA\OpenRegister\Service\File\UploadMalwareCheck::class, FilesRegistrar::BINDINGS[\OCA\OpenRegister\Kernel\Contracts\UploadMalwareCheckInterface::class]);
+        $this->assertSame(EntityRecognitionHandler::class, FilesRegistrar::bindings()[TextEntityDetectorInterface::class]);
+        $this->assertSame(\OCA\OpenRegister\Service\File\UploadMalwareCheck::class, FilesRegistrar::bindings()[\OCA\OpenRegister\Kernel\Contracts\UploadMalwareCheckInterface::class]);
         $this->assertTrue(is_subclass_of(FileRestrictionGuardInterface::class, FileReadRestrictionInterface::class));
         $this->assertTrue(is_subclass_of(ShareUrlBuilderInterface::class, ShareLinkUrlInterface::class));
         $this->assertTrue(is_subclass_of(PreviewSize::class, PreviewDimensionsInterface::class));
@@ -173,12 +179,12 @@ class FilesRegistrarTest extends TestCase
      */
     public function testTheFilesPortsAreAnsweredByTheirFilesImplementations(): void
     {
-        $this->assertSame(EntityRelationMapperInterface::class, FilesRegistrar::BINDINGS[EntityMentionDecisionsInterface::class]);
-        $this->assertSame(CallerFileAccess::class, FilesRegistrar::BINDINGS[CallerFileRightsInterface::class]);
-        $this->assertSame(ManagedFiles::class, FilesRegistrar::BINDINGS[ManagedFilesInterface::class]);
-        $this->assertSame(FileSettingRules::class, FilesRegistrar::BINDINGS[FileSettingRulesInterface::class]);
-        $this->assertSame(FilesRegistrar::BINDINGS[RegisterFolderProvisionerInterface::class], FilesRegistrar::BINDINGS[RegisterFolderProvisioningInterface::class]);
-        $this->assertSame(FilesRegistrar::BINDINGS[NcOfficeConverterInterface::class], FilesRegistrar::BINDINGS[OfficeDocumentConversionInterface::class]);
+        $this->assertSame(EntityRelationMapperInterface::class, FilesRegistrar::bindings()[EntityMentionDecisionsInterface::class]);
+        $this->assertSame(CallerFileAccess::class, FilesRegistrar::bindings()[CallerFileRightsInterface::class]);
+        $this->assertSame(ManagedFiles::class, FilesRegistrar::bindings()[ManagedFilesInterface::class]);
+        $this->assertSame(FileSettingRules::class, FilesRegistrar::bindings()[FileSettingRulesInterface::class]);
+        $this->assertSame(FilesRegistrar::bindings()[RegisterFolderProvisionerInterface::class], FilesRegistrar::bindings()[RegisterFolderProvisioningInterface::class]);
+        $this->assertSame(FilesRegistrar::bindings()[NcOfficeConverterInterface::class], FilesRegistrar::bindings()[OfficeDocumentConversionInterface::class]);
         $this->assertTrue(is_subclass_of(EntityRelationMapperInterface::class, EntityMentionDecisionsInterface::class));
         $this->assertTrue(is_subclass_of(RegisterFolderProvisionerInterface::class, RegisterFolderProvisioningInterface::class));
         $this->assertTrue(is_subclass_of(NcOfficeConverterInterface::class, OfficeDocumentConversionInterface::class));

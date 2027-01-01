@@ -161,10 +161,14 @@ class WebhookPerTargetDeliveryTest extends TestCase {
 	 */
 	private function deliveryJob(WebhookMapper $mapper, WebhookService $service): WebhookDeliveryJob {
 		return new WebhookDeliveryJob(
-			time: $this->createMock(ITimeFactory::class),
-			webhookMapper: $mapper,
-			webhookService: $service,
-			logger: $this->logger
+			runtime: new \OCA\OpenRegister\BackgroundJob\JobRuntime(
+				time: $this->createMock(ITimeFactory::class),
+				logger: $this->logger
+			),
+			services: new \OCA\OpenRegister\BackgroundJob\Support\WebhookDeliveryServices(
+				webhookMapper: $mapper,
+				webhookService: $service
+			)
 		);
 	}//end deliveryJob()
 
@@ -446,10 +450,14 @@ class WebhookPerTargetDeliveryTest extends TestCase {
 			);
 
 		$job = new WebhookRetryJob(
-			time: $this->createMock(ITimeFactory::class),
-			stores: new WebhookDeliveryStores(webhookMapper: $this->webhookMapper, webhookLogMapper: $this->webhookLogMapper),
-			webhookService: $service,
-			logger: $this->logger
+			runtime: new \OCA\OpenRegister\BackgroundJob\JobRuntime(
+				time: $this->createMock(ITimeFactory::class),
+				logger: $this->logger
+			),
+			services: new \OCA\OpenRegister\BackgroundJob\Support\WebhookRetryServices(
+				stores: new WebhookDeliveryStores(webhookMapper: $this->webhookMapper, webhookLogMapper: $this->webhookLogMapper),
+				webhookService: $service
+			)
 		);
 		$this->runJob(job: $job, argument: null);
 

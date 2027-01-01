@@ -32,18 +32,43 @@ namespace OCA\OpenRegister\Files\Service\File;
 final class FileRestriction {
 
 	/**
+	 * The users who may read the file.
+	 *
+	 * @var list<string>
+	 */
+	public readonly array $users;
+
+	/**
+	 * The groups whose members may read the file.
+	 *
+	 * @var list<string>
+	 */
+	public readonly array $groups;
+
+	/**
+	 * Why the file is restricted.
+	 *
+	 * @var string
+	 */
+	public readonly string $reason;
+
+	/**
+	 * Who set the restriction.
+	 *
+	 * @var string
+	 */
+	public readonly string $setBy;
+
+	/**
 	 * Constructor.
 	 *
-	 * @param list<string> $users  The users who may read the file.
-	 * @param list<string> $groups The groups whose members may read the file.
-	 * @param string       $reason Why the file is restricted.
-	 * @param string       $setBy  Who set the restriction.
+	 * @param FileReaders     $readers The users and groups who may read the file.
+	 * @param RestrictionNote $note    Why the file is restricted, and who set the restriction.
 	 */
-	public function __construct(
-		public readonly array $users,
-		public readonly array $groups,
-		public readonly string $reason,
-		public readonly string $setBy,
-	) {
+	public function __construct(FileReaders $readers, RestrictionNote $note) {
+		$this->users  = $readers->users;
+		$this->groups = $readers->groups;
+		$this->reason = $note->reason;
+		$this->setBy  = $note->setBy;
 	}//end __construct()
 }//end class

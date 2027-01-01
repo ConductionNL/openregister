@@ -29,6 +29,26 @@ use OCP\Migration\SimpleMigrationStep;
  * Migration step for adding uuid and version columns to sources and schemas tables
  */
 class Version1Date20241019205009 extends SimpleMigrationStep {
+
+	/**
+	 * The tables changed, in order, with the columns each gets when missing (uuid before version).
+	 *
+	 * @var array<string, list<string>>
+	 */
+	private const TABLE_COLUMNS = [
+		'openregister_sources'   => ['uuid', 'version'],
+		'openregister_schemas'   => ['uuid'],
+		'openregister_registers' => ['uuid', 'version'],
+		'openregister_objects'   => ['version'],
+	];
+
+	/**
+	 * The options of every added version column.
+	 *
+	 * @var array<string, mixed>
+	 */
+	private const VERSION_OPTIONS = ['notnull' => true, 'length' => 255, 'default' => '0.0.1'];
+
 	/**
 	 * Execute actions before schema changes
 	 *
@@ -59,46 +79,36 @@ class Version1Date20241019205009 extends SimpleMigrationStep {
 
 		$schema = $schemaClosure();
 
-		// Update the openregister_sources table.
-		$table = $schema->getTable('openregister_sources');
-		if ($table->hasColumn('uuid') === false) {
-			$table->addColumn(name: 'uuid', typeName: Types::STRING, options: ['notnull' => true, 'length' => 255]);
-			$table->addIndex(['uuid'], 'openregister_sources_uuid_index');
-		}
-
-		if ($table->hasColumn('version') === false) {
-			$versionOptions = ['notnull' => true, 'length' => 255, 'default' => '0.0.1'];
-			$table->addColumn(name: 'version', typeName: Types::STRING, options: $versionOptions);
-		}
-
-		// Update the openregister_schemas table.
-		$table = $schema->getTable('openregister_schemas');
-		if ($table->hasColumn('uuid') === false) {
-			$table->addColumn(name: 'uuid', typeName: Types::STRING, options: ['notnull' => true, 'length' => 255]);
-			$table->addIndex(['uuid'], 'openregister_schemas_uuid_index');
-		}
-
-		// Update the openregister_registers table.
-		$table = $schema->getTable('openregister_registers');
-		if ($table->hasColumn('uuid') === false) {
-			$table->addColumn(name: 'uuid', typeName: Types::STRING, options: ['notnull' => true, 'length' => 255]);
-			$table->addIndex(['uuid'], 'openregister_registers_uuid_index');
-		}
-
-		if ($table->hasColumn('version') === false) {
-			$versionOptions = ['notnull' => true, 'length' => 255, 'default' => '0.0.1'];
-			$table->addColumn(name: 'version', typeName: Types::STRING, options: $versionOptions);
-		}
-
-		// Update the openregister_objects table.
-		$table = $schema->getTable('openregister_objects');
-		if ($table->hasColumn('version') === false) {
-			$versionOptions = ['notnull' => true, 'length' => 255, 'default' => '0.0.1'];
-			$table->addColumn(name: 'version', typeName: Types::STRING, options: $versionOptions);
+		foreach (array_keys(self::TABLE_COLUMNS) as $tableName) {
+			$this->addMissingColumns(table: $schema->getTable($tableName), tableName: $tableName);
 		}
 
 		return $schema;
 	}//end changeSchema()
+
+	/**
+	 * Add each of the table's columns it lacks: a uuid column with its index, or a version column.
+	 *
+	 * @param mixed  $table     The table being changed.
+	 * @param string $tableName The table's name, a key of TABLE_COLUMNS, which names its uuid index.
+	 *
+	 * @return void
+	 */
+	private function addMissingColumns(mixed $table, string $tableName): void {
+		foreach (self::TABLE_COLUMNS[$tableName] as $column) {
+			if ($table->hasColumn($column) === true) {
+				continue;
+			}
+
+			if ($column === 'uuid') {
+				$table->addColumn(name: 'uuid', typeName: Types::STRING, options: ['notnull' => true, 'length' => 255]);
+				$table->addIndex(['uuid'], $tableName . '_uuid_index');
+				continue;
+			}
+
+			$table->addColumn(name: 'version', typeName: Types::STRING, options: self::VERSION_OPTIONS);
+		}
+	}//end addMissingColumns()
 
 	/**
 	 * Execute actions after schema changes

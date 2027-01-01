@@ -93,16 +93,28 @@ final class CascadeScope {
 			return;
 		}
 
-		$dependents = array_merge($analysis->cascadeTargets, $analysis->nullifyTargets, $analysis->defaultTargets);
-		foreach ($children as $child) {
-			$dependents[] = $child->cascadeTarget();
-		}
-
-		foreach ($dependents as $dependent) {
+		foreach ($this->dependentsOf(analysis: $analysis, children: $children) as $dependent) {
 			if ($reach((string)($dependent['objectUuid'] ?? '')) !== true) {
 				$blocked = $this->shapes->blockedDependent(run: $run, propertyName: (string)($dependent['property'] ?? ''), reason: 'out_of_reach');
 				$this->logAndThrowRestrict(run: $run, analysis: $blocked);
 			}
 		}
 	}//end refuseUnreachedDependents()
+
+	/**
+	 * Every row the delete would touch: the analysed targets plus each child's own target.
+	 *
+	 * @param DeletionAnalysis $analysis The analysis of the object being deleted.
+	 * @param array            $children The child deletions the run has planned.
+	 *
+	 * @return array
+	 */
+	private function dependentsOf(DeletionAnalysis $analysis, array $children): array {
+		$dependents = array_merge($analysis->cascadeTargets, $analysis->nullifyTargets, $analysis->defaultTargets);
+		foreach ($children as $child) {
+			$dependents[] = $child->cascadeTarget();
+		}
+
+		return $dependents;
+	}//end dependentsOf()
 }//end class

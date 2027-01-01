@@ -30,6 +30,20 @@ namespace OCA\OpenRegister\Service\Case;
 final class CasePassState {
 
 	/**
+	 * The plan, freshly read.
+	 *
+	 * @var CasePlanTree
+	 */
+	public readonly CasePlanTree $tree;
+
+	/**
+	 * The anchor's data.
+	 *
+	 * @var array<string, mixed>
+	 */
+	public readonly array $object;
+
+	/**
 	 * The event being handled, as the pass started.
 	 *
 	 * @var string|null
@@ -56,17 +70,17 @@ final class CasePassState {
 	 * The event, payload and actor are taken from the run as this pass
 	 * starts; a later consumption of the event does not reach this pass.
 	 *
-	 * @param CasePlanTree         $tree   The plan, freshly read.
-	 * @param array<string, mixed> $object The anchor's data.
-	 * @param CaseCascadeRun       $run    The evaluation this pass belongs to.
+	 * @param CasePlanRead   $read The plan and the anchor's data, freshly read.
+	 * @param CaseCascadeRun $run  The evaluation this pass belongs to.
 	 *
 	 * @spec openspec/specs/flow-cases/spec.md#requirement-stages-nest-and-complete-by-a-written-rule
 	 */
 	public function __construct(
-		public readonly CasePlanTree $tree,
-		public readonly array $object,
+		CasePlanRead $read,
 		CaseCascadeRun $run,
 	) {
+		$this->tree = $read->tree;
+		$this->object = $read->object;
 		$this->event = $run->event;
 		$this->payload = $run->payload;
 		$this->actor = $run->actor;

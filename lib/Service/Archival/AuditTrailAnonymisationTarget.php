@@ -69,21 +69,27 @@ final class AuditTrailAnonymisationTarget implements AnonymisationTarget {
 	private ?array $verdict = null;
 
 	/**
+	 * How a diff loses its values; stateless, so the target builds it.
+	 *
+	 * @var AuditDiffRedactionTarget
+	 */
+	private readonly AuditDiffRedactionTarget $redaction;
+
+	/**
 	 * Constructor.
 	 *
 	 * @param AuditDiffStoreInterface  $store     The record's stored diffs.
 	 * @param AuditResealInterface     $chain     The hash chain.
 	 * @param AnonymisationAuthority   $authority Who runs the act and under which decision.
 	 * @param int|null                 $objectId  The record's database id, put on the entry when known.
-	 * @param AuditDiffRedactionTarget $redaction How a diff loses its values.
 	 */
 	public function __construct(
 		private readonly AuditDiffStoreInterface $store,
 		private readonly AuditResealInterface $chain,
 		private readonly AnonymisationAuthority $authority,
 		private readonly ?int $objectId = null,
-		private readonly AuditDiffRedactionTarget $redaction = new AuditDiffRedactionTarget(),
 	) {
+		$this->redaction = new AuditDiffRedactionTarget();
 	}//end __construct()
 
 	/**
@@ -123,7 +129,7 @@ final class AuditTrailAnonymisationTarget implements AnonymisationTarget {
 			}
 		}
 
-		$this->assertClean(plan: $plan, diffs: $afterwards, removed: $removed);
+		$this->assertClean(plan: $plan, trail: ['diffs' => $afterwards, 'removed' => $removed]);
 		$this->verdict = $this->verdictFrom(firstId: $this->firstRedactedId());
 	}//end prepare()
 
@@ -161,19 +167,19 @@ final class AuditTrailAnonymisationTarget implements AnonymisationTarget {
 	 * not. The message counts the values and never quotes them, because the
 	 * refusal is logged and the values are what is being removed.
 	 *
-	 * @param AnonymisationPlan                $plan    The plan.
-	 * @param array<int, array<string, mixed>> $diffs   Every diff of the record as it will be stored, by row id.
-	 * @param list<mixed>                      $removed Every value the anonymised properties held.
+	 * @param AnonymisationPlan $plan  The plan.
+	 * @param array{diffs: array<int, array<string, mixed>>, removed: list<mixed>} $trail Every diff of the record
+	 *        as it will be stored, by row id, and every value the anonymised properties held.
 	 *
 	 * @return void
 	 *
 	 * @throws RuntimeException When a diff would still hold a removed value.
 	 */
-	private function assertClean(AnonymisationPlan $plan, array $diffs, array $removed): void {
-		$removed = array_values(array_unique(array_filter($removed, fn (mixed $value): bool => $this->isTraceable(value: $value))));
+	private function assertClean(AnonymisationPlan $plan, array $trail): void {
+		$removed = array_values(array_unique(array_filter($trail['removed'], fn (mixed $value): bool => $this->isTraceable(value: $value))));
 		$allowed = $this->redaction->leftovers(redacted: $plan->after, removed: $removed);
 
-		foreach ($diffs as $id => $diff) {
+		foreach ($trail['diffs'] as $id => $diff) {
 			$left = array_diff($this->redaction->leftovers(redacted: $diff, removed: $removed), $allowed);
 			if ($left !== []) {
 				throw new RuntimeException(
@@ -262,11 +268,6 @@ final class AuditTrailAnonymisationTarget implements AnonymisationTarget {
 	 * @spec openspec/specs/gdpr-data-subject-rights/spec.md#requirement-the-trail-keeps-the-act-and-loses-the-values-req-aao-006
 	 */
 	public function actEntry(AnonymisationPlan $plan): AuditTrail {
-		$changed = $this->redaction->entryFor(plan: $plan);
-		$changed['anonymisation']['decision']         = $this->authority->decision;
-		$changed['anonymisation']['redactedEntries']  = array_keys($this->redacted);
-		$changed['anonymisation']['chainBeforeRedaction'] = $this->verdict;
-
 		$entry = new AuditTrail();
 		$entry->setUuid((string)new UuidV4());
 		$entry->setAction(self::ACTION);
@@ -277,9 +278,28 @@ final class AuditTrailAnonymisationTarget implements AnonymisationTarget {
 
 		$entry->setUser($this->authority->actorId);
 		$entry->setUserName($this->authority->actorName);
-		$entry->setChanged($changed);
+		$entry->setChanged($this->actRecord(plan: $plan));
 		$entry->setCreated(new DateTime());
 
 		return $entry;
 	}//end actEntry()
+
+	/**
+	 * What the act entry records: the plan's entry with the decision, the redacted
+	 * entries and the chain's verdict before the redaction.
+	 *
+	 * @param AnonymisationPlan $plan The plan.
+	 *
+	 * @return array<string, mixed> The entry's changed record.
+	 *
+	 * @spec openspec/specs/gdpr-data-subject-rights/spec.md#requirement-the-trail-keeps-the-act-and-loses-the-values-req-aao-006
+	 */
+	private function actRecord(AnonymisationPlan $plan): array {
+		$changed = $this->redaction->entryFor(plan: $plan);
+		$changed['anonymisation']['decision']             = $this->authority->decision;
+		$changed['anonymisation']['redactedEntries']      = array_keys($this->redacted);
+		$changed['anonymisation']['chainBeforeRedaction'] = $this->verdict;
+
+		return $changed;
+	}//end actRecord()
 }//end class

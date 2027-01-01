@@ -50,6 +50,20 @@ class PreviewStepDispatcher implements FlowStepDispatcher {
 	private array $previews = [];
 
 	/**
+	 * The ids of the steps being dispatched, outermost first.
+	 *
+	 * @var list<string>
+	 */
+	private array $running = [];
+
+	/**
+	 * The previews of the writers inside each top-level step, one per pass, by that step's id.
+	 *
+	 * @var array<string, list<array<string, mixed>>>
+	 */
+	private array $nestedPreviews = [];
+
+	/**
 	 * Constructor.
 	 *
 	 * @param FlowNodeRegistryInterface $registry The node registry.
@@ -88,14 +102,29 @@ class PreviewStepDispatcher implements FlowStepDispatcher {
 			return $pinned;
 		}
 
-		$nodeId = (string)($step['id'] ?? $type);
-		$config = (array)($step['config'] ?? []);
+		$call = new FlowNodeCall(items: $items, config: (array)($step['config'] ?? []), context: $context);
 
-		return $this->route(
-			node: $node,
-			dryRunStep: new DryRunStep(nodeId: $nodeId, config: $config, items: $items, context: $context, step: $step)
-		);
+		return $this->routeWithin(node: $node, dryRunStep: new DryRunStep(nodeId: (string)($step['id'] ?? $type), call: $call, step: $step));
 	}//end dispatch()
+
+	/**
+	 * Route a step while it counts as the one running, so a writer inside it knows which step owns it.
+	 *
+	 * @param IFlowNode  $node       The step's node.
+	 * @param DryRunStep $dryRunStep The node id, configuration, input items, run context and the step as the engine hands it.
+	 *
+	 * @return array The output items.
+	 *
+	 * @spec openspec/changes/flow-engine-sync-readiness/specs/flow-sync-dry-run/spec.md#requirement-a-dry-run-simulates-the-writing-steps-req-fesr-002
+	 */
+	private function routeWithin(IFlowNode $node, DryRunStep $dryRunStep): array {
+		$this->running[] = $dryRunStep->nodeId;
+		try {
+			return $this->route(node: $node, dryRunStep: $dryRunStep);
+		} finally {
+			array_pop($this->running);
+		}
+	}//end routeWithin()
 
 	/**
 	 * The pinned records of a pinned step, its configuration checked; null for a step without a pin.
@@ -161,13 +190,13 @@ class PreviewStepDispatcher implements FlowStepDispatcher {
 	 * @spec openspec/changes/flow-engine-sync-readiness/specs/flow-sync-dry-run/spec.md#requirement-a-dry-run-performs-the-steps-that-only-read-req-fesr-001
 	 */
 	private function perform(IFlowNode $node, DryRunStep $dryRunStep): array {
-		$context = array_replace($dryRunStep->context, [FlowStepDispatcher::HANDED_CONTEXT_KEY => $this]);
+		$context = array_replace($dryRunStep->call->context, [FlowStepDispatcher::HANDED_CONTEXT_KEY => $this]);
 		if ($this->performer !== null) {
-			return $this->performer->dispatch(step: $dryRunStep->step, items: $dryRunStep->items, context: $context);
+			return $this->performer->dispatch(step: $dryRunStep->step, items: $dryRunStep->call->items, context: $context);
 		}
 
-		$call = new DryRunStep(nodeId: $dryRunStep->nodeId, config: $dryRunStep->config, items: $dryRunStep->items, context: $context);
-		return (new FlowNodeInvoker())->execute(node: $node, call: $call->nodeCall());
+		$call = new FlowNodeCall(items: $dryRunStep->call->items, config: $dryRunStep->call->config, context: $context);
+		return (new FlowNodeInvoker())->execute(node: $node, call: $call);
 	}//end perform()
 
 	/**
@@ -191,9 +220,25 @@ class PreviewStepDispatcher implements FlowStepDispatcher {
 		}
 
 		$this->previews[$step->nodeId] = $simulation['preview'];
+		$this->countInsideLoop(preview: $simulation['preview']);
 
 		return $simulation['items'];
 	}//end simulate()
+
+	/**
+	 * Keep the preview of a simulated writer under the top-level step that runs it, when it runs inside one.
+	 *
+	 * @param array<string, mixed> $preview The writer's preview, with its outcome counts.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/changes/flow-engine-sync-readiness/specs/flow-sync-dry-run/spec.md#requirement-a-dry-run-simulates-the-writing-steps-req-fesr-002
+	 */
+	private function countInsideLoop(array $preview): void {
+		if (count($this->running) > 1) {
+			$this->nestedPreviews[$this->running[0]][] = $preview;
+		}
+	}//end countInsideLoop()
 
 	/**
 	 * Validate and describe a step that is neither performed nor simulated.
@@ -210,11 +255,11 @@ class PreviewStepDispatcher implements FlowStepDispatcher {
 	private function previewStep(IFlowNode $node, DryRunStep $step): array {
 		// A described step is never executed, so its own check has to run here
 		// for a configuration the real run refuses to fail in the dry run too.
-		$node->validateConfig($step->config);
+		$node->validateConfig($step->call->config);
 		$this->previews[$step->nodeId] = $this->describe(node: $node, step: $step);
 		$step->markNotPerformed();
 
-		return $step->items;
+		return $step->call->items;
 	}//end previewStep()
 
 	/**
@@ -236,13 +281,18 @@ class PreviewStepDispatcher implements FlowStepDispatcher {
 	}//end describe()
 
 	/**
-	 * What each step reached would do, by node id.
+	 * What each step reached would do, by node id; a step that runs writers carries their previews under `nested`, one per pass.
 	 *
 	 * @return array<string, array<string, mixed>>
 	 *
 	 * @spec openspec/specs/flow-engine/spec.md#requirement-a-flow-can-be-tried-against-an-object-without-effect
 	 */
 	public function previews(): array {
-		return $this->previews;
+		$previews = $this->previews;
+		foreach ($this->nestedPreviews as $owner => $nested) {
+			$previews[$owner]['nested'] = $nested;
+		}
+
+		return $previews;
 	}//end previews()
 }//end class

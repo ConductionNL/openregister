@@ -20,7 +20,7 @@
  *
  * @link https://OpenRegister.app
  *
- * @spec openspec/changes/app-harvest-fetchers-and-flow-node/specs/data-sync-harvesting/spec.md
+ * @spec openspec/specs/data-sync-harvesting/spec.md
  */
 
 declare(strict_types=1);
@@ -47,7 +47,7 @@ use Throwable;
  *   after 2 s, then 4 s (a 429's `Retry-After` in seconds wins, capped at 60).
  * - A body over 50 MB is refused.
  *
- * @spec openspec/changes/app-harvest-fetchers-and-flow-node/specs/data-sync-harvesting/spec.md
+ * @spec openspec/specs/data-sync-harvesting/spec.md
  */
 class HarvestHttpClient {
 
@@ -110,7 +110,7 @@ class HarvestHttpClient {
 	 *
 	 * @throws RuntimeException When the URL is refused, the body is too large, or every attempt failed.
 	 *
-	 * @spec openspec/changes/app-harvest-fetchers-and-flow-node/specs/data-sync-harvesting/spec.md
+	 * @spec openspec/specs/data-sync-harvesting/spec.md
 	 */
 	public function get(string $url, array $headers = []): ResponseInterface {
 		return $this->request(method: 'GET', url: $url, headers: $headers);
@@ -127,7 +127,7 @@ class HarvestHttpClient {
 	 *
 	 * @throws RuntimeException When the URL is refused, the body is too large, or every attempt failed.
 	 *
-	 * @spec openspec/changes/app-harvest-fetchers-and-flow-node/specs/data-sync-harvesting/spec.md
+	 * @spec openspec/specs/data-sync-harvesting/spec.md
 	 */
 	public function request(string $method, string $url, array $headers = []): ResponseInterface {
 		$this->guard->assertSafe(uri: $url);
@@ -228,7 +228,6 @@ class HarvestHttpClient {
 	 * @param array<string, string> $headers Request headers.
 	 *
 	 * @return array<string, mixed> The options.
-	 * @SuppressWarnings(PHPMD.UnusedFormalParameter) Guzzle's on_redirect callback receives request, response and uri; the guard checks the uri only.
 	 */
 	private function options(array $headers): array {
 		return [
@@ -236,16 +235,7 @@ class HarvestHttpClient {
 			'connect_timeout' => self::CONNECT_TIMEOUT,
 			'timeout' => self::READ_TIMEOUT,
 			'http_errors' => false,
-			'allow_redirects' => [
-				'max' => 5,
-				'strict' => true,
-				'referer' => false,
-				'protocols' => ['http', 'https'],
-				'on_redirect' => function (RequestInterface $request, ResponseInterface $response, UriInterface $uri): void {
-					// Every hop passes the same rules; throwing aborts the chain.
-					$this->guard->assertSafe(uri: (string)$uri);
-				},
-			],
+			'allow_redirects' => $this->redirectRules(),
 			'on_headers' => function (mixed $response): void {
 				// Refuse an over-large body before it is read.
 				if ($response instanceof ResponseInterface) {
@@ -254,6 +244,25 @@ class HarvestHttpClient {
 			},
 		];
 	}//end options()
+
+	/**
+	 * The redirect rules for one attempt: at most five hops over http(s), each passing the guard.
+	 *
+	 * @return array<string, mixed> Guzzle's allow_redirects options.
+	 * @SuppressWarnings(PHPMD.UnusedFormalParameter) Guzzle's on_redirect callback receives request, response and uri; the guard checks the uri only.
+	 */
+	private function redirectRules(): array {
+		return [
+			'max' => 5,
+			'strict' => true,
+			'referer' => false,
+			'protocols' => ['http', 'https'],
+			'on_redirect' => function (RequestInterface $request, ResponseInterface $response, UriInterface $uri): void {
+				// Every hop passes the same rules; throwing aborts the chain.
+				$this->guard->assertSafe(uri: (string)$uri);
+			},
+		];
+	}//end redirectRules()
 
 	/**
 	 * The wait before the next attempt: 2 s, then 4 s, then 8 s.

@@ -45,9 +45,9 @@ interface DestructionReviewRecordingInterface {
 	 * @param ReviewerAnswer       $given       The answer (one of ANSWERS), its reason (required for every
 	 *                                          answer), the new archiefactiedatum a retention requires, and
 	 *                                          the reviewer, who must be the one assigned.
-	 * @param string|null          $transferRef The transfer list this entry was handed to, if any.
-	 * @param array<int, array<string, mixed>> $overriddenConflicts The link conflicts an acknowledged destroy
-	 *                                          overrides, from assertConflictsAcknowledged(); recorded on the
+	 * @param AnswerOutcome        $outcome     The transfer list this entry was handed to, if any, and the
+	 *                                          link conflicts an acknowledged destroy overrides, from
+	 *                                          assertConflictsAcknowledged(); those are recorded on the
 	 *                                          decision as `overriddenConflicts` when not empty.
 	 *
 	 * @return array<string, mixed> The list data, with the entry decided and the history appended.
@@ -55,14 +55,13 @@ interface DestructionReviewRecordingInterface {
 	 * @throws InvalidArgumentException When the answer, the entry, the reviewer or the reason is wrong.
 	 *
 	 * @spec openspec/specs/retention-management/spec.md
-	 * @spec openspec/changes/retention-linked-destruction-conflict/specs/archival-destruction-workflow/spec.md#requirement-destroying-over-a-conflict-needs-an-explicit-acknowledgement
+	 * @spec openspec/specs/archival-destruction-workflow/spec.md#requirement-destroying-over-a-conflict-needs-an-explicit-acknowledgement
 	 */
 	public function recordAnswer(
 		array $listData,
 		string $entryUuid,
 		ReviewerAnswer $given,
-		?string $transferRef = null,
-		array $overriddenConflicts = []
+		AnswerOutcome $outcome = new AnswerOutcome()
 	): array;
 
 	/**
@@ -74,17 +73,17 @@ interface DestructionReviewRecordingInterface {
 	 * established counts as one with conflicts, so a check that could not run
 	 * never reads as "nothing to acknowledge".
 	 *
-	 * @param string $entryUuid    The uuid of the record the entry is about.
-	 * @param string $answer       The answer given.
-	 * @param bool   $acknowledged Whether the request carries `acknowledgeConflicts: true`.
+	 * @param string                                   $entryUuid The uuid of the record the entry is about.
+	 * @param array{answer: string, acknowledged: bool} $asked     The answer given, and whether the request carries
+	 *                                                             `acknowledgeConflicts: true`.
 	 *
 	 * @return array<int, array<string, mixed>> The conflicts an acknowledged destroy overrides; empty when none.
 	 *
 	 * @throws LinkConflictsNotAcknowledgedException When the entry has conflicts and they were not acknowledged.
 	 *
-	 * @spec openspec/changes/retention-linked-destruction-conflict/specs/archival-destruction-workflow/spec.md#requirement-destroying-over-a-conflict-needs-an-explicit-acknowledgement
+	 * @spec openspec/specs/archival-destruction-workflow/spec.md#requirement-destroying-over-a-conflict-needs-an-explicit-acknowledgement
 	 */
-	public function assertConflictsAcknowledged(string $entryUuid, string $answer, bool $acknowledged): array;
+	public function assertConflictsAcknowledged(string $entryUuid, array $asked): array;
 
 	/**
 	 * A reviewer's answer, as the reviewer gave it.

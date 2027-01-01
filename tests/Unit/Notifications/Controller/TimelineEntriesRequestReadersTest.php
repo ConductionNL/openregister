@@ -16,13 +16,12 @@ declare(strict_types=1);
 namespace OCA\OpenRegister\Tests\Unit\Notifications\Controller;
 
 use OCA\OpenRegister\Notifications\Controller\TimelineEntriesController;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 use ReflectionMethod;
 
-/**
- * @covers \OCA\OpenRegister\Notifications\Controller\TimelineEntriesController
- */
+#[CoversClass(\OCA\OpenRegister\Notifications\Controller\TimelineEntriesController::class)]
 final class TimelineEntriesRequestReadersTest extends TestCase {
 
 	/**

@@ -24,14 +24,14 @@ namespace OCA\OpenRegister\Tests\Unit\Service\Flow\Nodes;
 
 use OCA\OpenRegister\Service\Flow\Nodes\TriggerWebhookNode;
 use OCA\OpenRegister\Service\Flow\Nodes\WebhookAuthentication;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 
 /**
  * Pins WebhookAuthentication::of and that TriggerWebhookNode answers the same.
- *
- * @covers \OCA\OpenRegister\Service\Flow\Nodes\WebhookAuthentication
- * @covers \OCA\OpenRegister\Service\Flow\Nodes\TriggerWebhookNode
  */
+#[CoversClass(\OCA\OpenRegister\Service\Flow\Nodes\WebhookAuthentication::class)]
+#[CoversClass(\OCA\OpenRegister\Service\Flow\Nodes\TriggerWebhookNode::class)]
 final class WebhookAuthenticationTest extends TestCase {
 
 	/**

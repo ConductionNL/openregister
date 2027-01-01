@@ -34,17 +34,18 @@ use OCP\DB\IResult;
 use OCP\DB\QueryBuilder\IExpressionBuilder;
 use OCP\DB\QueryBuilder\IQueryBuilder;
 use OCP\IDBConnection;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 
 /**
  * The provenance ledger.
- *
- * @covers \OCA\OpenRegister\Service\Import\ImportProvenanceLedger
- * @covers \OCA\OpenRegister\Service\Import\Provenance
- * @uses   \OCA\OpenRegister\Db\ImportPreview
- * @uses   \OCA\OpenRegister\Db\ImportPreviewRow
  */
+#[CoversClass(\OCA\OpenRegister\Service\Import\ImportProvenanceLedger::class)]
+#[CoversClass(\OCA\OpenRegister\Service\Import\Provenance::class)]
+#[UsesClass(\OCA\OpenRegister\Db\ImportPreview::class)]
+#[UsesClass(\OCA\OpenRegister\Db\ImportPreviewRow::class)]
 class ImportProvenanceLedgerTest extends TestCase {
 
 	/**
@@ -290,4 +291,21 @@ class ImportProvenanceLedgerTest extends TestCase {
 		$this->assertNull(Provenance::fromArray(['provider' => 'a', 'sourceIdentifier' => str_repeat('x', 256)]));
 		$this->assertNotNull(Provenance::fromArray(['provider' => 'a', 'sourceIdentifier' => 'b']));
 	}//end testFromArrayRefusesNonScalarAndBlankIdentities()
+
+	/**
+	 * The provider may be 64 bytes and the identifier 255; both are trimmed, and one byte more is refused.
+	 *
+	 * @return void
+	 */
+	public function testFromArrayTrimsAndBoundsBothParts(): void {
+		$this->assertNull(Provenance::fromArray(['provider' => str_repeat('p', 65), 'sourceIdentifier' => 'b']));
+
+		$block = ['provider' => ' '.str_repeat('p', 64).' ', 'sourceIdentifier' => ' '.str_repeat('x', 255).' ', 'matchable' => false];
+		$read  = Provenance::fromArray($block);
+		$this->assertNotNull($read);
+		$this->assertSame(str_repeat('p', 64), $read->provider);
+		$this->assertSame(str_repeat('x', 255), $read->sourceIdentifier);
+		$this->assertFalse($read->matchable);
+		$this->assertSame('7', Provenance::fromArray(['provider' => 'a', 'sourceIdentifier' => 7])?->sourceIdentifier);
+	}//end testFromArrayTrimsAndBoundsBothParts()
 }//end class

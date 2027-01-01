@@ -28,16 +28,13 @@ declare(strict_types=1);
 namespace OCA\OpenRegister\BackgroundJob;
 
 use DateTimeInterface;
-use OCA\OpenRegister\BackgroundJob\Support\ActorForwardingServices;
+use OCA\OpenRegister\BackgroundJob\Support\AutoTransitionRun;
 use OCA\OpenRegister\BackgroundJob\Support\AutoTransitionServices;
 use OCA\OpenRegister\Db\ObjectEntity;
-use OCA\OpenRegister\Service\Deferral\DeferredEntryObjectResolverInterface;
+use OCA\OpenRegister\Kernel\Contracts\Core\ActorForwardedRunInterface;
 use OCA\OpenRegister\Service\Deferral\DeferredListenerContext;
-use OCA\OpenRegister\Service\Lifecycle\AutoTransitionPassInterface;
 use OCA\OpenRegister\Service\Lifecycle\CarriedLineage;
-use OCA\OpenRegister\Service\Lifecycle\TransitionEngineInterface;
-use OCP\AppFramework\Utility\ITimeFactory;
-use OCP\IUserManager;
+use OCP\BackgroundJob\QueuedJob;
 use Psr\Log\LoggerInterface;
 use Throwable;
 
@@ -59,128 +56,112 @@ use Throwable;
  * a loop cannot escape the cap by crossing into a background job — which is
  * exactly what a request-scoped counter, reset in every worker, would allow.
  *
- * IDENTITY. `ActorForwardedJob` restores the captured user and refuses one that
- * no longer resolves. This job adds the disabled-account check locally, as
- * `FlowRunAsScope` does: an automatic move must never run as an account someone
- * has deliberately switched off. Moving the base class onto ADR-099's
+ * IDENTITY. The forwarded run (Core's `ActorForwardedRunInterface` port, the
+ * `ActorForwardedJob` plumbing) restores the captured user and refuses one that
+ * no longer resolves. This job adds the disabled-account check locally
+ * (AutoTransitionActorCheck), as `FlowRunAsScope` does: an automatic move must
+ * never run as an account someone has deliberately switched off. Moving the
+ * base class onto ADR-099's
  * `setVolatileActiveUser()` touches five other jobs and is a follow-up.
+ *
+ * @spec openspec/specs/object-lifecycle/spec.md
  */
-class AutoTransitionJob extends ActorForwardedJob {
+class AutoTransitionJob extends QueuedJob {
 
 	/**
-	 * Resolver for the captured user id, and the disabled check.
+	 * Runs the work as the actor captured with the entries.
 	 *
-	 * @var IUserManager
+	 * @var ActorForwardedRunInterface
 	 */
-	private readonly IUserManager $userManager;
+	private readonly ActorForwardedRunInterface $forwarded;
 
 	/**
-	 * Stale-safe entry re-fetch.
+	 * Logs a refused move.
 	 *
-	 * @var DeferredEntryObjectResolverInterface
+	 * @var LoggerInterface
 	 */
-	private readonly DeferredEntryObjectResolverInterface $resolver;
+	private readonly LoggerInterface $logger;
 
 	/**
-	 * The one path every automatic move goes through.
+	 * The actor check, entry re-fetch, the transition engine and the pass.
 	 *
-	 * @var TransitionEngineInterface
+	 * @var AutoTransitionServices
 	 */
-	private readonly TransitionEngineInterface $engine;
+	private readonly AutoTransitionServices $moves;
 
 	/**
-	 * The pass, resumed with the entry's carried lineage.
+	 * Wire the application collaborators.
 	 *
-	 * @var AutoTransitionPassInterface
-	 */
-	private readonly AutoTransitionPassInterface $pass;
-
-	/**
-	 * Wire the application collaborators on top of the actor plumbing.
-	 *
-	 * @param ITimeFactory            $time  Time factory for the parent job class.
-	 * @param ActorForwardingServices $actor Session, user manager (also the disabled check), organisation and logger.
-	 * @param AutoTransitionServices  $moves Entry re-fetch, the transition engine and the pass.
+	 * @param JobRuntime        $runtime The job runtime: scheduler clock and run log.
+	 * @param AutoTransitionRun $run     The forwarded-actor port and the moves the run makes.
 	 *
 	 * @spec openspec/specs/object-lifecycle/spec.md
 	 */
 	public function __construct(
-		ITimeFactory $time,
-		ActorForwardingServices $actor,
-		AutoTransitionServices $moves,
+		JobRuntime $runtime,
+		AutoTransitionRun $run,
 	) {
-		parent::__construct(
-			time: $time,
-			userSession: $actor->userSession,
-			userManager: $actor->userManager,
-			organisation: $actor->organisation,
-			logger: $actor->logger,
-			entryStore: $actor->entryStore
-		);
-		$this->userManager = $actor->userManager;
-		$this->resolver = $moves->resolver;
-		$this->engine = $moves->engine;
-		$this->pass = $moves->pass;
+		$this->forwarded = $run->forwarded;
+		$this->logger = $runtime->logger;
+		$this->moves = $run->moves;
+		parent::__construct(time: $runtime->time);
 	}//end __construct()
 
 	/**
-	 * Apply every entry whose object is unchanged since the decision.
+	 * Run the job's entries as the actor captured with them.
 	 *
-	 * @param DeferredListenerContext $context The captured dispatch-time context.
+	 * @param mixed $argument The job argument ListenerDeferralService wrote.
 	 *
 	 * @return void
 	 *
 	 * @spec openspec/specs/object-lifecycle/spec.md
 	 */
 	#[\Override]
-	protected function runDeferred(DeferredListenerContext $context): void {
-		if ($this->actorIsUsable(userId: $context->getUserId()) === false) {
+	protected function run($argument): void {
+		$userId = DeferredListenerContext::fromJobArguments($argument)->getUserId();
+		$this->forwarded->runForwarded(
+			argument: $argument,
+			job: self::class,
+			work: fn (array $entries) => $this->runDeferred(entries: $entries, userId: $userId)
+		);
+	}//end run()
+
+	/**
+	 * Apply every entry whose object is unchanged since the decision.
+	 *
+	 * @param list<array<string, mixed>> $entries The restored deferred entries.
+	 * @param string|null                $userId  The captured acting user id.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/object-lifecycle/spec.md
+	 */
+	private function runDeferred(array $entries, ?string $userId): void {
+		if ($this->moves->actors->isUsable(userId: $userId) === false) {
 			return;
 		}
 
-		foreach ($context->getEntries() as $entry) {
-			$object = $this->resolver->resolve(entry: $entry);
-			if ($object === null || $this->isUnchanged(object: $object, entry: $entry) === false) {
-				continue;
+		foreach ($entries as $entry) {
+			if ($this->isStillApplicable(entry: $entry) === true) {
+				$this->applyEntry(entry: $entry);
 			}
-
-			$this->applyEntry(entry: $entry);
 		}
 	}//end runDeferred()
 
 	/**
-	 * Whether the captured actor may still act.
+	 * Whether an entry's object still exists and is unchanged since the decision.
 	 *
-	 * A uid of null is a session-less origin, which `ActorForwardedJob` already
-	 * runs without impersonation; there is no account to check. A uid that
-	 * resolves to a DISABLED account is refused here: the base class does not
-	 * check, and an automatic move must not run as an account someone switched
-	 * off.
+	 * @param array<string, mixed> $entry The restored deferred entry.
 	 *
-	 * @param string|null $userId The captured acting user id.
-	 *
-	 * @return bool True when the queued moves may be applied.
+	 * @return bool True when the entry may be applied.
 	 *
 	 * @spec openspec/specs/object-lifecycle/spec.md
 	 */
-	private function actorIsUsable(?string $userId): bool {
-		if ($userId === null) {
-			return true;
-		}
+	private function isStillApplicable(array $entry): bool {
+		$object = $this->moves->resolver->resolve(entry: $entry);
 
-		$user = $this->userManager->get($userId);
-		if ($user !== null && $user->isEnabled() === true) {
-			return true;
-		}
-
-		$this->logger->warning(
-			message: '[AutoTransitionJob] The captured user is gone or disabled — queued automatic '
-				. 'transitions skipped rather than applied under another identity',
-			context: ['file' => __FILE__, 'line' => __LINE__, 'userId' => $userId]
-		);
-
-		return false;
-	}//end actorIsUsable()
+		return $object !== null && $this->isUnchanged(object: $object, entry: $entry) === true;
+	}//end isStillApplicable()
 
 	/**
 	 * Whether the object still stands as it did when the move was decided.
@@ -226,7 +207,7 @@ class AutoTransitionJob extends ActorForwardedJob {
 			return;
 		}
 
-		$this->pass->resumeLineage(uuid: $uuid, lineage: self::lineageOf(entry: $entry));
+		$this->moves->pass->resumeLineage(uuid: $uuid, lineage: self::lineageOf(entry: $entry));
 		$this->attemptTransition(uuid: $uuid, action: $action);
 	}//end applyEntry()
 
@@ -257,17 +238,11 @@ class AutoTransitionJob extends ActorForwardedJob {
 	 */
 	private function attemptTransition(string $uuid, string $action): void {
 		try {
-			$this->engine->transition(objectId: $uuid, action: $action);
+			$this->moves->engine->transition(objectId: $uuid, action: $action);
 		} catch (Throwable $e) {
 			$this->logger->warning(
 				message: '[AutoTransitionJob] A queued automatic transition was refused',
-				context: [
-					'file' => __FILE__,
-					'line' => __LINE__,
-					'uuid' => $uuid,
-					'action' => $action,
-					'error' => $e->getMessage(),
-				]
+				context: ['file' => __FILE__, 'line' => __LINE__, 'uuid' => $uuid, 'action' => $action, 'error' => $e->getMessage()]
 			);
 		}
 	}//end attemptTransition()

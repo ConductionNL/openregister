@@ -32,6 +32,19 @@ use OCA\OpenRegister\Search\Service\Aggregation\AggregationQuery;
  */
 final class ReportPeriod {
 	/**
+	 * The length of one bucket per interval, as an amount and a date unit.
+	 */
+	private const GAP_UNITS = [
+		'minute' => [1, 'minutes'],
+		'hour' => [1, 'hours'],
+		'day' => [1, 'days'],
+		'week' => [7, 'days'],
+		'month' => [1, 'months'],
+		'quarter' => [3, 'months'],
+		'year' => [1, 'years'],
+	];
+
+	/**
 	 * First day, `Y-m-d`.
 	 *
 	 * @var string
@@ -44,6 +57,20 @@ final class ReportPeriod {
 	 * @var string
 	 */
 	public readonly string $to;
+
+	/**
+	 * The exact start of a period of hours (ISO 8601, UTC), or null for a period of whole days.
+	 *
+	 * @var string|null
+	 */
+	public private(set) ?string $fromMoment = null;
+
+	/**
+	 * The exact, exclusive end of a period of hours (ISO 8601, UTC), or null for a period of whole days.
+	 *
+	 * @var string|null
+	 */
+	public private(set) ?string $toMoment = null;
 
 	/**
 	 * A period from two dates, refused when one does not parse or the end precedes the start.
@@ -65,6 +92,57 @@ final class ReportPeriod {
 		$this->from = $start->format('Y-m-d');
 		$this->to = $end->format('Y-m-d');
 	}//end __construct()
+
+	/**
+	 * The hours before a moment: the days it touches as `from` and `to`, and the exact
+	 * moments as the bounds the date filter uses.
+	 *
+	 * @param DateTimeImmutable $end   The exclusive end, normally the run's moment.
+	 * @param int               $hours How many hours, 1 to 168.
+	 *
+	 * @return self
+	 *
+	 * @throws InvalidArgumentException When hours is outside 1 to 168.
+	 *
+	 * @spec openspec/changes/report-period-last-hours/specs/rapportage-bi-export/spec.md#requirement-a-scheduled-template-can-run-over-the-last-hours
+	 */
+	public static function lastHours(DateTimeImmutable $end, int $hours): self {
+		if ($hours < 1 || $hours > 168) {
+			throw new InvalidArgumentException('`hours` MUST be a whole number from 1 to 168');
+		}
+
+		$end = $end->setTimezone(new \DateTimeZone('UTC'));
+		$start = $end->modify(sprintf('-%d hours', $hours));
+		$period = new self(from: $start->format('Y-m-d'), to: $end->modify('-1 second')->format('Y-m-d'));
+		$period->fromMoment = $start->format('Y-m-d\TH:i:s\Z');
+		$period->toMoment = $end->format('Y-m-d\TH:i:s\Z');
+
+		return $period;
+	}//end lastHours()
+
+	/**
+	 * Whether this period is bounded by moments rather than whole days.
+	 *
+	 * @return bool
+	 *
+	 * @spec openspec/changes/report-period-last-hours/specs/rapportage-bi-export/spec.md#requirement-a-scheduled-template-can-run-over-the-last-hours
+	 */
+	public function isHours(): bool {
+		return $this->fromMoment !== null && $this->toMoment !== null;
+	}//end isHours()
+
+	/**
+	 * This period read on a render date.
+	 *
+	 * @param DateTimeImmutable $today The render date `TODAY` reads.
+	 *
+	 * @return ReportReadWindow
+	 *
+	 * @spec openspec/specs/rapportage-bi-export/spec.md#requirement-the-system-must-support-configurable-report-templates
+	 */
+	public function readWindow(DateTimeImmutable $today): ReportReadWindow {
+		return new ReportReadWindow(period: $this, today: $today);
+	}//end readWindow()
 
 	/**
 	 * The same days one year earlier.
@@ -89,6 +167,10 @@ final class ReportPeriod {
 	 * @spec openspec/changes/report-period-options/specs/rapportage-bi-export/spec.md#requirement-a-report-template-may-use-the-previous-period-several-years-and-a-fiscal-year
 	 */
 	public function previousPeriod(): self {
+		if ($this->isHours() === true) {
+			return $this->previousHours();
+		}
+
 		$start = new DateTimeImmutable($this->from);
 		$end = new DateTimeImmutable($this->to);
 		if ($start->format('d') === '01' && $this->to === $end->format('Y-m-t')) {
@@ -98,13 +180,37 @@ final class ReportPeriod {
 			return new self(from: $first->format('Y-m-d'), to: $start->modify('-1 day')->format('Y-m-d'));
 		}
 
+		return self::previousDays(start: $start, end: $end);
+	}//end previousPeriod()
+
+	/**
+	 * The same number of hours just before a period of hours.
+	 *
+	 * @return self
+	 */
+	private function previousHours(): self {
+		$start = new DateTimeImmutable((string)$this->fromMoment);
+		$hours = (int)(((new DateTimeImmutable((string)$this->toMoment))->getTimestamp() - $start->getTimestamp()) / 3600);
+
+		return self::lastHours(end: $start, hours: $hours);
+	}//end previousHours()
+
+	/**
+	 * The same number of days just before a period of days.
+	 *
+	 * @param DateTimeImmutable $start The first day of the period.
+	 * @param DateTimeImmutable $end   The last day of the period.
+	 *
+	 * @return self
+	 */
+	private static function previousDays(DateTimeImmutable $start, DateTimeImmutable $end): self {
 		$days = ((int)$start->diff($end)->days + 1);
 
 		return new self(
 			from: $start->modify(sprintf('-%d days', $days))->format('Y-m-d'),
 			to: $start->modify('-1 day')->format('Y-m-d')
 		);
-	}//end previousPeriod()
+	}//end previousDays()
 
 	/**
 	 * This period and the same days in the years before it, oldest first.
@@ -202,6 +308,35 @@ final class ReportPeriod {
 	}//end labelledSeries()
 
 	/**
+	 * The labels of the buckets that follow this period's last bucket, for a forecast.
+	 *
+	 * @param string $gap   The interval: minute, hour, day, week, month, quarter or year.
+	 * @param int    $count How many following buckets.
+	 *
+	 * @return array<int, string>
+	 *
+	 * @spec openspec/specs/rapportage-bi-export/spec.md#requirement-the-system-must-support-configurable-report-templates
+	 */
+	public function followingLabels(string $gap, int $count): array {
+		$range = ['from' => $this->from, 'to' => $this->exclusiveEnd()];
+		$starts = AggregateReportPeriods::fillGaps(groups: [], gap: $gap, range: $range, metric: AggregationQuery::METRIC_COUNT);
+		$last = (string)($starts[count($starts) - 1]['key'] ?? '');
+		if ($last === '' || strtotime($last) === false) {
+			return [];
+		}
+
+		// The buckets from the last one on, over a range one bucket longer than asked.
+		$unit = (self::GAP_UNITS[$gap] ?? [1, 'days']);
+		$end = (new DateTimeImmutable($last))->modify(sprintf('+%d %s', ($count + 1) * $unit[0], $unit[1]))->format('Y-m-d\TH:i:s\Z');
+		$next = AggregateReportPeriods::fillGaps(groups: [], gap: $gap, range: ['from' => $last, 'to' => $end], metric: AggregationQuery::METRIC_COUNT);
+
+		return array_map(
+			static fn (array $bucket): string => AggregateReportPeriods::label(key: (string)$bucket['key'], gap: $gap),
+			array_slice($next, 1, $count)
+		);
+	}//end followingLabels()
+
+	/**
 	 * A filter map narrowed to this period on a date property; a condition
 	 * already on that property is kept beside it.
 	 *
@@ -218,7 +353,12 @@ final class ReportPeriod {
 			$existing = ['eq' => $existing];
 		}
 
-		$filter[$field] = array_merge($existing, ['gte' => $this->from, 'lt' => $this->exclusiveEnd()]);
+		$bounds = ['gte' => $this->from, 'lt' => $this->exclusiveEnd()];
+		if ($this->isHours() === true) {
+			$bounds = ['gte' => $this->fromMoment, 'lt' => $this->toMoment];
+		}
+
+		$filter[$field] = array_merge($existing, $bounds);
 
 		return $filter;
 	}//end narrow()

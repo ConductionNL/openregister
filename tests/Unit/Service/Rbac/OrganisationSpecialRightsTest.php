@@ -25,8 +25,11 @@ use OCA\OpenRegister\Db\Organisation;
 use OCA\OpenRegister\Db\OrganisationMapper;
 use OCA\OpenRegister\Db\Register;
 use OCA\OpenRegister\Db\RegisterMapper;
+use OCA\OpenRegister\Db\RegisterMapperInterface;
 use OCA\OpenRegister\Db\Schema;
 use OCA\OpenRegister\Db\SchemaMapper;
+use OCA\OpenRegister\Db\SchemaMapperInterface;
+use OCA\OpenRegister\Kernel\Contracts\Core\RegisterSchemaCatalogInterface;
 use OCA\OpenRegister\Service\Rbac\OrganisationSpecialRights;
 use OCA\OpenRegister\Service\Rbac\SpecialRightGrant;
 use OCP\AppFramework\Db\DoesNotExistException;
@@ -70,8 +73,7 @@ class OrganisationSpecialRightsTest extends TestCase {
 
 		$this->rights = new OrganisationSpecialRights(
 			$this->organisations,
-			$this->registers,
-			$this->schemas,
+			$this->catalog(registers: $this->registers, schemas: $this->schemas),
 			new NullLogger(),
 			$this->createMock(IGroupManager::class)
 		);
@@ -179,7 +181,7 @@ class OrganisationSpecialRightsTest extends TestCase {
 	public function testASchemaThatCannotBeLoadedAdmitsNobodyThroughANarrowedEntry(): void {
 		$schemas = $this->createMock(SchemaMapper::class);
 		$schemas->method('find')->willThrowException(new DoesNotExistException('gone'));
-		$rights = new OrganisationSpecialRights($this->organisations, $this->registers, $schemas, new NullLogger(), $this->createMock(IGroupManager::class));
+		$rights = new OrganisationSpecialRights($this->organisations, $this->catalog(registers: $this->registers, schemas: $schemas), new NullLogger(), $this->createMock(IGroupManager::class));
 		$this->organisationWith([['group' => 'svc', 'schemas' => ['reviewBatch']]]);
 
 		$this->assertFalse($rights->holdsOn(self::RIGHT, ['svc'], $this->record()));
@@ -291,4 +293,18 @@ class OrganisationSpecialRightsTest extends TestCase {
 		$this->assertFalse($this->rights->holdsOn(self::RIGHT, ['svc'], $record));
 	}//end testARegisterNarrowedEntryDoesNotReachARecordWithoutARegister()
 
+	/**
+	 * A catalog handing out the given register and schema mappers.
+	 *
+	 * @param RegisterMapperInterface $registers The register mapper.
+	 * @param SchemaMapperInterface   $schemas   The schema mapper.
+	 *
+	 * @return RegisterSchemaCatalogInterface
+	 */
+	private function catalog(RegisterMapperInterface $registers, SchemaMapperInterface $schemas): RegisterSchemaCatalogInterface {
+		$catalog = $this->createStub(RegisterSchemaCatalogInterface::class);
+		$catalog->method('registers')->willReturn($registers);
+		$catalog->method('schemas')->willReturn($schemas);
+		return $catalog;
+	}
 }//end class

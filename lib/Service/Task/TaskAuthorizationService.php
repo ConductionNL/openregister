@@ -41,7 +41,7 @@ use OCA\OpenRegister\Service\Task\Authorization\FailClosedGroups;
 use OCA\OpenRegister\Service\Task\Authorization\TaskAssigneeMatch;
 use OCA\OpenRegister\Service\Task\Authorization\TaskVerbAttempt;
 use OCA\OpenRegister\Service\Flow\Principal\PrincipalReference;
-use OCA\OpenRegister\Service\Flow\Principal\PrincipalResolverRegistry;
+use OCA\OpenRegister\Service\Flow\Principal\PrincipalResolverRegistryInterface;
 use OCP\IGroupManager;
 
 /**
@@ -54,7 +54,7 @@ use OCP\IGroupManager;
  *
  * @spec openspec/specs/flow-tasks/spec.md#requirement-every-lifecycle-verb-is-authorized-fail-closed
  */
-class TaskAuthorizationService {
+class TaskAuthorizationService implements TaskAuthorizationServiceInterface {
 
 	/**
 	 * Which relationship each verb requires of the caller.
@@ -126,16 +126,16 @@ class TaskAuthorizationService {
 	 *                                         DENIES — the fail-closed
 	 *                                         direction, same as
 	 *                                         {@see \OCA\OpenRegister\Service\Flow\FlowRunAssignee}.
-	 * @param PrincipalResolverRegistry|null $principals Resolves a TYPED candidate
+	 * @param PrincipalResolverRegistryInterface|null $principals Resolves a TYPED candidate
 	 *                             reference to whoever it means right now, so this
 	 *                             guard and the run guard cannot disagree. Absent,
 	 *                             a typed candidate is not affirmed.
 	 *
-	 * @spec openspec/changes/flow-typed-principals/specs/flow-typed-principals/spec.md
+	 * @spec openspec/specs/flow-typed-principals/spec.md
 	 */
 	public function __construct(
 		?IGroupManager $groupManager = null,
-		private readonly ?PrincipalResolverRegistry $principals = null,
+		private readonly ?PrincipalResolverRegistryInterface $principals = null,
 	) {
 		$this->groups = new FailClosedGroups(groupManager: $groupManager);
 		$this->assignee = new TaskAssigneeMatch(groups: $this->groups, principals: $principals);
@@ -159,6 +159,7 @@ class TaskAuthorizationService {
 	 *
 	 * @spec openspec/specs/flow-tasks/spec.md#requirement-every-lifecycle-verb-is-authorized-fail-closed
 	 */
+	#[\Override]
 	public function assertMay(TaskAct $act, Task $task): void {
 		$verb = $act->verb;
 		$attempt = new TaskVerbAttempt(verb: $verb, task: $task, uid: $this->identityOf(verb: $verb, uid: $act->actor));
@@ -199,6 +200,7 @@ class TaskAuthorizationService {
 	 *
 	 * @spec openspec/specs/flow-tasks/spec.md#requirement-the-inbox-answers-what-is-waiting-for-me-in-one-query
 	 */
+	#[\Override]
 	public function mayRead(TaskInterface $task, ?string $uid): bool {
 		if ($uid === null || trim($uid) === '') {
 			return false;
@@ -237,6 +239,7 @@ class TaskAuthorizationService {
 	 *
 	 * @spec openspec/specs/flow-tasks/spec.md#requirement-every-lifecycle-verb-is-authorized-fail-closed
 	 */
+	#[\Override]
 	public function isAdministrator(?string $uid): bool {
 		return $uid !== null && trim($uid) !== '' && $this->groups->isAdmin(uid: $uid) === true;
 	}//end isAdministrator()
@@ -647,7 +650,7 @@ class TaskAuthorizationService {
 	 *
 	 * @return boolean True when a typed candidate resolves to the caller.
 	 *
-	 * @spec openspec/changes/flow-typed-principals/specs/flow-typed-principals/spec.md
+	 * @spec openspec/specs/flow-typed-principals/spec.md
 	 */
 	private function matchesTypedCandidate(TaskVerbAttempt $attempt): bool {
 		if ($this->principals === null) {
@@ -673,7 +676,7 @@ class TaskAuthorizationService {
 	 *
 	 * @return array<int, PrincipalReference> The typed references.
 	 *
-	 * @spec openspec/changes/flow-typed-principals/specs/flow-typed-principals/spec.md
+	 * @spec openspec/specs/flow-typed-principals/spec.md
 	 *
 	 * @SuppressWarnings(PHPMD.StaticAccess) `PrincipalReference::listFrom()` is a
 	 * NAMED CONSTRUCTOR on a value object, which is the canonical PHP idiom for

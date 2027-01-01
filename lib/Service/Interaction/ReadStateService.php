@@ -42,6 +42,7 @@ namespace OCA\OpenRegister\Service\Interaction;
 use DateTime;
 use DateTimeInterface;
 use OCA\OpenRegister\Db\ObjectEntity;
+use OCA\OpenRegister\Kernel\Contracts\Core\ObjectReadStateCleanupInterface;
 use OCA\OpenRegister\Kernel\Contracts\Core\ObjectUnreadMarkerInterface;
 use OCA\OpenRegister\Db\ObjectReadState;
 use OCA\OpenRegister\Db\ObjectReadStateMapperInterface;
@@ -53,13 +54,8 @@ use Psr\Log\LoggerInterface;
 /**
  * Mark seen, mark unread, invalidate, and count what is unread on the tabs.
  *
- * @SuppressWarnings(PHPMD.TooManyPublicMethods) Nine, and each has a caller no other
- * method can serve: three are the API verbs, three are read by the render layer (the
- * marker, the counts, the caller's uid), two are the write path's (invalidate, prune)
- * and one is the memo reset the write path needs. Splitting them would put the single
- * permission rule in more than one class, which is the drift this class prevents.
  */
-class ReadStateService implements ReadStateServiceInterface, ObjectUnreadMarkerInterface {
+class ReadStateService implements ReadStateServiceInterface, ObjectUnreadMarkerInterface, ObjectReadStateCleanupInterface {
 
 	/**
 	 * The uuids the current user has already seen, loaded once per request.
@@ -348,7 +344,11 @@ class ReadStateService implements ReadStateServiceInterface, ObjectUnreadMarkerI
 
 		$state = $this->mapper->findOne(userId: $uid, objectUuid: $uuid);
 
-		return $this->counter->countsFor(object: $object, state: $state);
+		return $this->counter->countsFor(
+			object: $object,
+			lastSeenAt: $state?->getLastSeenAt(),
+			subSeen: ($state?->getSubSeen() ?? [])
+		);
 
 	}//end unreadCounts()
 
@@ -446,18 +446,29 @@ class ReadStateService implements ReadStateServiceInterface, ObjectUnreadMarkerI
 			return $this->seenByCallerMemo;
 		}
 
-		try {
-			$this->seenByCallerMemo = array_fill_keys($this->mapper->uuidsForUser(userId: $uid), true);
-		} catch (\Throwable $e) {
-			$this->logger->warning(
-				sprintf('[ReadStateService] seen set lookup failed for "%s": %s', $uid, $e->getMessage())
-			);
-			$this->seenByCallerMemo = [];
-		}
+		$this->seenByCallerMemo = $this->loadSeenSet(uid: $uid);
 
 		return $this->seenByCallerMemo;
 
 	}//end seenSetForCaller()
+
+	/**
+	 * One user's seen set as the mapper holds it; empty, with a warning, when the lookup fails.
+	 *
+	 * @param string $uid The user.
+	 *
+	 * @return array<string, bool> Seen uuid to true.
+	 */
+	private function loadSeenSet(string $uid): array {
+		try {
+			return array_fill_keys($this->mapper->uuidsForUser(userId: $uid), true);
+		} catch (\Throwable $e) {
+			$this->logger->warning(
+				sprintf('[ReadStateService] seen set lookup failed for "%s": %s', $uid, $e->getMessage())
+			);
+			return [];
+		}
+	}//end loadSeenSet()
 
 
 	/**

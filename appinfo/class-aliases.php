@@ -13,8 +13,9 @@
 declare(strict_types=1);
 
 return [
-	'jsonSize' => 69239,
+	'jsonSize' => 72661,
 	'entries'  => [
+		'OCA\\OpenRegister\\Kernel\\Contracts\\Core\\JobRunRecordingInterface' => ['class' => 'OCA\\OpenRegister\\Kernel\\Contracts\\JobRunRecordingInterface', 'eager' => false, 'service' => true],
 		'OCA\\OpenRegister\\BackgroundJob\\AggregationThresholdJob' => ['class' => 'OCA\\OpenRegister\\Search\\BackgroundJob\\AggregationThresholdJob', 'eager' => false, 'service' => true],
 		'OCA\\OpenRegister\\BackgroundJob\\ReportRenderJob' => ['class' => 'OCA\\OpenRegister\\Search\\BackgroundJob\\ReportRenderJob', 'eager' => false, 'service' => true],
 		'OCA\\OpenRegister\\BackgroundJob\\SearchIndexRebuildJob' => ['class' => 'OCA\\OpenRegister\\Search\\BackgroundJob\\SearchIndexRebuildJob', 'eager' => false, 'service' => true],
@@ -386,5 +387,23 @@ return [
 		'OCA\\OpenRegister\\Controller\\Support\\FileTextDomain' => ['class' => 'OCA\\OpenRegister\\Files\\Controller\\Support\\FileTextDomain', 'eager' => false, 'service' => true],
 		'OCA\\OpenRegister\\Controller\\Support\\FileTextMappers' => ['class' => 'OCA\\OpenRegister\\Files\\Controller\\Support\\FileTextMappers', 'eager' => false, 'service' => true],
 		'OCA\\OpenRegister\\Controller\\Support\\FileTextPlatform' => ['class' => 'OCA\\OpenRegister\\Files\\Controller\\Support\\FileTextPlatform', 'eager' => false, 'service' => true],
+		'OCA\\OpenRegister\\Service\\Operations\\JobRunStart' => ['class' => 'OCA\\OpenRegister\\Kernel\\Contracts\\JobRunStart', 'eager' => false, 'service' => true],
+		'OCA\\OpenRegister\\Service\\Operations\\JobRunContext' => ['class' => 'OCA\\OpenRegister\\Kernel\\Contracts\\JobRunContext', 'eager' => false, 'service' => true],
+		'OCA\\OpenRegister\\Support\\NullFilter' => ['class' => 'OCA\\OpenRegister\\Db\\MagicMapper\\NullFilter', 'eager' => false, 'service' => true],
+		'OCA\\OpenRegister\\Support\\OrderParameter' => ['class' => 'OCA\\OpenRegister\\Db\\MagicMapper\\OrderParameter', 'eager' => false, 'service' => true],
+		'OCA\\OpenRegister\\Support\\QueryLimit' => ['class' => 'OCA\\OpenRegister\\Db\\MagicMapper\\QueryLimit', 'eager' => false, 'service' => true],
+		'OCA\\OpenRegister\\Support\\RouteUrlTemplate' => ['class' => 'OCA\\OpenRegister\\Service\\Object\\RouteUrlTemplate', 'eager' => false, 'service' => true],
+		'OCA\\OpenRegister\\Support\\ContentDisposition' => ['class' => 'OCA\\OpenRegister\\Files\\Service\\File\\ContentDisposition', 'eager' => false, 'service' => true],
+		'OCA\\OpenRegister\\Support\\Pdf\\PdfPageTreeGuard' => ['class' => 'OCA\\OpenRegister\\Files\\Service\\File\\Pdf\\PdfPageTreeGuard', 'eager' => false, 'service' => true],
+		'OCA\\OpenRegister\\Support\\AppConfigValue' => ['class' => 'OCA\\OpenRegister\\Service\\Outbound\\AppConfigValue', 'eager' => false, 'service' => true],
+		'OCA\\OpenRegister\\Service\\Credential\\BrokerCaller' => ['class' => 'OCA\\OpenRegister\\Kernel\\Contracts\\Integrations\\BrokerCaller', 'eager' => false, 'service' => true],
+		'OCA\\OpenRegister\\Service\\Credential\\BrokerOutboundCall' => ['class' => 'OCA\\OpenRegister\\Kernel\\Contracts\\Integrations\\BrokerOutboundCall', 'eager' => false, 'service' => true],
+		'OCA\\OpenRegister\\Service\\Handoff\\HandoffRequest' => ['class' => 'OCA\\OpenRegister\\Kernel\\Contracts\\Integrations\\HandoffRequest', 'eager' => false, 'service' => true],
+		'OCA\\OpenRegister\\Service\\Handoff\\HandoffSourceRef' => ['class' => 'OCA\\OpenRegister\\Kernel\\Contracts\\Integrations\\HandoffSourceRef', 'eager' => false, 'service' => true],
+		'OCA\\OpenRegister\\Service\\Credential\\CredentialMint' => ['class' => 'OCA\\OpenRegister\\Kernel\\Contracts\\Value\\CredentialMint', 'eager' => true, 'service' => true],
+		'OCA\\OpenRegister\\Service\\Credential\\CredentialMintOptions' => ['class' => 'OCA\\OpenRegister\\Kernel\\Contracts\\Value\\CredentialMintOptions', 'eager' => true, 'service' => true],
+		'OCA\\OpenRegister\\Service\\Schemas\\SemanticRoleHandlerInterface' => ['class' => 'OCA\\OpenRegister\\Kernel\\Contracts\\Core\\SemanticRoleHandlerInterface', 'eager' => false, 'service' => true],
+		'OCA\\OpenRegister\\Service\\Integration\\Providers\\MessageDispatcherInterface' => ['class' => 'OCA\\OpenRegister\\Kernel\\Contracts\\Notifications\\MessageDispatcherInterface', 'eager' => false, 'service' => true],
+		'OCA\\OpenRegister\\Service\\Integration\\Providers\\OutboundMessage' => ['class' => 'OCA\\OpenRegister\\Kernel\\Contracts\\Notifications\\OutboundMessage', 'eager' => false, 'service' => true],
 	],
 ];

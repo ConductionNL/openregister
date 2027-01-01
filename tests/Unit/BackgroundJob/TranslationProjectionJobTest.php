@@ -4,7 +4,10 @@ declare(strict_types=1);
 
 namespace OCA\OpenRegister\Tests\Unit\BackgroundJob;
 
+use OCA\OpenRegister\BackgroundJob\ForwardedJobRunner;
+use OCA\OpenRegister\BackgroundJob\Support\DeferredEntryObjects;
 use OCA\OpenRegister\BackgroundJob\TranslationProjectionJob;
+use OCA\OpenRegister\Kernel\Contracts\Core\ActorForwardedRunInterface;
 use OCA\OpenRegister\Db\ObjectEntity;
 use OCA\OpenRegister\Service\Deferral\DeferredEntryObjectResolver;
 use OCA\OpenRegister\Service\Deferral\DeferredListenerContext;
@@ -40,15 +43,19 @@ class TranslationProjectionJobTest extends TestCase {
 		$this->logger = $this->createMock(LoggerInterface::class);
 
 		$this->job = new TranslationProjectionJob(
-			time: $this->createMock(ITimeFactory::class),
-			actor: new ActorForwardingServices(
-				userSession: $this->userSession,
-				userManager: $this->userManager,
-				organisation: $this->createMock(OrganisationService::class),
-				logger: $this->logger
-			),
-			resolver: $this->resolver,
-			projection: $this->projection,
+			new \OCA\OpenRegister\BackgroundJob\JobRuntime(time: $this->createMock(ITimeFactory::class), logger: $this->logger),
+			new \OCA\OpenRegister\BackgroundJob\Support\TranslationProjectionWork(entries: new DeferredEntryObjects(
+				forwarded: new ForwardedJobRunner(
+					time: $this->createMock(ITimeFactory::class),
+					actor: new ActorForwardingServices(
+						userSession: $this->userSession,
+						userManager: $this->userManager,
+						organisation: $this->createMock(OrganisationService::class),
+						logger: $this->logger
+					)
+				),
+				resolver: $this->resolver
+			), projection: $this->projection)
 		);
 	}
 
@@ -127,5 +134,26 @@ class TranslationProjectionJobTest extends TestCase {
 		]);
 
 		$this->assertSame(['b'], $projected);
+	}
+
+	public function testTheJobRunsItsWorkThroughTheActorForwardingPort(): void {
+		$object = new ObjectEntity();
+		$entry = ['uuid' => 'u-1', 'schema' => '1', 'register' => '1'];
+		$forwarded = $this->createMock(ActorForwardedRunInterface::class);
+		$forwarded->expects($this->once())->method('runForwarded')->willReturnCallback(
+			function (mixed $argument, string $job, callable $work) use ($entry): void {
+				$this->assertSame('the-argument', $argument);
+				$this->assertSame(TranslationProjectionJob::class, $job);
+				$work([$entry]);
+			}
+		);
+		$this->resolver->method('resolve')->willReturn($object);
+		$this->projection->expects($this->once())->method('project')->with($object);
+
+		$job = new TranslationProjectionJob(
+			new \OCA\OpenRegister\BackgroundJob\JobRuntime(time: $this->createMock(ITimeFactory::class), logger: $this->logger),
+			new \OCA\OpenRegister\BackgroundJob\Support\TranslationProjectionWork(entries: new DeferredEntryObjects(forwarded: $forwarded, resolver: $this->resolver), projection: $this->projection)
+		);
+		(new \ReflectionClass($job))->getMethod('run')->invoke($job, 'the-argument');
 	}
 }

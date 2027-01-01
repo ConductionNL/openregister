@@ -41,12 +41,14 @@ final readonly class ChannelSet {
 	 * @param EmailSender          $emailSender The email channel unit.
 	 * @param TalkSender           $talkSender The Talk channel unit.
 	 * @param IActivityManager     $activityManager Publishes the `activity` channel.
+	 * @param SmsSender|null       $smsSender The `sms` channel unit; without it a rule's `sms` channel sends nothing.
 	 */
 	public function __construct(
 		public NcNotificationSender $ncSender,
 		public EmailSender $emailSender,
 		public TalkSender $talkSender,
 		public IActivityManager $activityManager,
+		public ?SmsSender $smsSender = null,
 	) {
 	}//end __construct()
 }//end class

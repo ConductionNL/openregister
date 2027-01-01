@@ -32,6 +32,7 @@ use OCA\OpenRegister\Db\Register;
 use OCA\OpenRegister\Db\RegisterMapperInterface;
 use OCA\OpenRegister\Db\SchemaMapperInterface;
 use OCA\OpenRegister\Kernel\Contracts\Core\ConnectedSourcesInterface;
+use OCA\OpenRegister\Kernel\Contracts\Core\RegisterSchemaCatalogInterface;
 use OCA\OpenRegister\Kernel\Contracts\IntegrationPromotionRowsInterface;
 use OCA\OpenRegister\Kernel\Contracts\ListQuery;
 use OCA\OpenRegister\Kernel\Contracts\PromotionLandingInterface;
@@ -50,21 +51,35 @@ use OCA\OpenRegister\Kernel\Contracts\PromotionLandingInterface;
 class PromotionPackageReader implements PromotionPackageReaderInterface {
 
 	/**
+	 * The registers.
+	 *
+	 * @var RegisterMapperInterface
+	 */
+	private readonly RegisterMapperInterface $registers;
+
+	/**
+	 * The schemas.
+	 *
+	 * @var SchemaMapperInterface
+	 */
+	private readonly SchemaMapperInterface $schemas;
+
+	/**
 	 * Constructor.
 	 *
 	 * @param PromotionLandingInterface         $landing      The configuration export.
-	 * @param RegisterMapperInterface           $registers    The registers.
-	 * @param SchemaMapperInterface             $schemas      The schemas.
+	 * @param RegisterSchemaCatalogInterface    $catalog      The register and schema mappers.
 	 * @param ConnectedSourcesInterface         $sources      The sources.
 	 * @param IntegrationPromotionRowsInterface $integrations The mappings, webhooks and endpoints.
 	 */
 	public function __construct(
 		private readonly PromotionLandingInterface $landing,
-		private readonly RegisterMapperInterface $registers,
-		private readonly SchemaMapperInterface $schemas,
+		RegisterSchemaCatalogInterface $catalog,
 		private readonly ConnectedSourcesInterface $sources,
 		private readonly IntegrationPromotionRowsInterface $integrations,
 	) {
+		$this->registers = $catalog->registers();
+		$this->schemas = $catalog->schemas();
 
 	}//end __construct()
 
@@ -83,7 +98,7 @@ class PromotionPackageReader implements PromotionPackageReaderInterface {
 
 		return array_merge(
 			$this->exported(organisationUuid: $organisationUuid),
-			self::serialised(type: PromotionComponent::TYPE_SOURCE, organisationUuid: $organisationUuid, entities: $sources),
+			self::serialisedSources(organisationUuid: $organisationUuid, entities: $sources),
 			array_map(
 				static fn (array $row): PromotionComponent => new PromotionComponent(
 					type: $row['type'],
@@ -126,8 +141,8 @@ class PromotionPackageReader implements PromotionPackageReaderInterface {
 		}
 
 		return array_merge(
-			self::bySlug(type: PromotionComponent::TYPE_REGISTER, definitions: $exportedRegisters, uuids: $registerUuids),
-			self::bySlug(type: PromotionComponent::TYPE_SCHEMA, definitions: $exportedSchemas, uuids: $schemaUuids)
+			self::components(type: PromotionComponent::TYPE_REGISTER, matched: self::withUuids(definitions: $exportedRegisters, uuids: $registerUuids)),
+			self::components(type: PromotionComponent::TYPE_SCHEMA, matched: self::withUuids(definitions: $exportedSchemas, uuids: $schemaUuids))
 		);
 
 	}//end exported()
@@ -145,27 +160,40 @@ class PromotionPackageReader implements PromotionPackageReaderInterface {
 	}//end exportOf()
 
 	/**
-	 * Exported definitions keyed by slug as components, with the source uuid the slug names.
+	 * Exported definitions keyed by slug, each with the source uuid its slug names.
 	 *
-	 * @param string                              $type        The component kind.
 	 * @param array<string, array<string, mixed>> $definitions The exported definitions, by slug.
 	 * @param array<string, string>               $uuids       Source uuids by slug.
 	 *
-	 * @return list<PromotionComponent> The components.
+	 * @return list<array{uuid: string|null, definition: array<string, mixed>}> The definitions; anything but an array is skipped.
 	 */
-	private static function bySlug(string $type, array $definitions, array $uuids): array {
-		$components = [];
+	private static function withUuids(array $definitions, array $uuids): array {
+		$matched = [];
 		foreach ($definitions as $slug => $definition) {
-			if (is_array($definition) === false) {
-				continue;
+			if (is_array($definition) === true) {
+				$matched[] = ['uuid' => ($uuids[(string) $slug] ?? null), 'definition' => $definition];
 			}
-
-			$components[] = new PromotionComponent(type: $type, sourceUuid: ($uuids[(string) $slug] ?? null), definition: $definition);
 		}
 
-		return $components;
+		return $matched;
 
-	}//end bySlug()
+	}//end withUuids()
+
+	/**
+	 * Matched definitions as components of one kind.
+	 *
+	 * @param string                                                          $type    The component kind.
+	 * @param list<array{uuid: string|null, definition: array<string, mixed>}> $matched The definitions with their source uuids.
+	 *
+	 * @return list<PromotionComponent> The components.
+	 */
+	private static function components(string $type, array $matched): array {
+		return array_map(
+			static fn (array $row): PromotionComponent => new PromotionComponent(type: $type, sourceUuid: $row['uuid'], definition: $row['definition']),
+			$matched
+		);
+
+	}//end components()
 
 	/**
 	 * The source uuid of each entity, by slug.
@@ -188,35 +216,43 @@ class PromotionPackageReader implements PromotionPackageReaderInterface {
 	}//end uuidsBySlug()
 
 	/**
-	 * The organisation's rows of one kind as components, without their instance-bound fields.
+	 * The organisation's connected sources as components, without their instance-bound fields.
 	 *
-	 * @param string                       $type             The component kind.
 	 * @param string                       $organisationUuid The source organisation.
 	 * @param array<int, JsonSerializable> $entities         The rows the mapper returned.
 	 *
 	 * @return list<PromotionComponent> The components.
 	 */
-	private static function serialised(string $type, string $organisationUuid, array $entities): array {
+	private static function serialisedSources(string $organisationUuid, array $entities): array {
 		$components = [];
 		foreach ($entities as $entity) {
 			$row = $entity->jsonSerialize();
-			if (($row['organisation'] ?? null) !== $organisationUuid) {
-				continue;
+			if (($row['organisation'] ?? null) === $organisationUuid) {
+				$components[] = self::sourceComponent(row: $row);
 			}
-
-			$uuid = null;
-			if (is_string($row['uuid'] ?? null) === true) {
-				$uuid = $row['uuid'];
-			}
-
-			foreach (IntegrationPromotionRowsInterface::INSTANCE_FIELDS as $field) {
-				unset($row[$field]);
-			}
-
-			$components[] = new PromotionComponent(type: $type, sourceUuid: $uuid, definition: $row);
 		}
 
 		return $components;
 
-	}//end serialised()
+	}//end serialisedSources()
+
+	/**
+	 * One connected source as a component, without its instance-bound fields.
+	 *
+	 * @param array<string, mixed> $row The serialised source row.
+	 *
+	 * @return PromotionComponent The component.
+	 */
+	private static function sourceComponent(array $row): PromotionComponent {
+		$uuid = null;
+		if (is_string($row['uuid'] ?? null) === true) {
+			$uuid = $row['uuid'];
+		}
+
+		foreach (IntegrationPromotionRowsInterface::INSTANCE_FIELDS as $field) {
+			unset($row[$field]);
+		}
+
+		return new PromotionComponent(type: PromotionComponent::TYPE_SOURCE, sourceUuid: $uuid, definition: $row);
+	}//end sourceComponent()
 }//end class

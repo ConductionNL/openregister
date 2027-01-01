@@ -53,6 +53,7 @@ declare(strict_types=1);
 
 namespace OCA\OpenRegister\Service\Rbac;
 
+use OCA\OpenRegister\Kernel\Contracts\Core\OwnershipReassignment;
 use InvalidArgumentException;
 use OCA\OpenRegister\Db\AuditTrail\AuditedChange;
 use OCA\OpenRegister\Db\ObjectEntity;
@@ -285,7 +286,7 @@ class ObjectOwnershipService implements ObjectOwnershipServiceInterface {
 	 * @return array The outcome, as {@see transfer()} describes it.
 	 *
 	 * @spec openspec/specs/object-ownership/spec.md
-	 * @spec openspec/changes/grants-that-follow-a-slot-a-relation-or-a-reason/specs/rbac-scopes/spec.md
+	 * @spec openspec/specs/rbac-scopes/spec.md
 	 */
 	#[\Override]
 	public function assign(OwnedRecord $record, OwnershipHandover $handover): array {
@@ -633,7 +634,7 @@ class ObjectOwnershipService implements ObjectOwnershipServiceInterface {
 	 *
 	 * @SuppressWarnings(PHPMD.BooleanArgumentFlag) The cascade is a property of the request.
 	 *
-	 * @spec openspec/changes/grants-that-follow-a-slot-a-relation-or-a-reason/specs/rbac-scopes/spec.md
+	 * @spec openspec/specs/rbac-scopes/spec.md
 	 */
 	private function requireAssignRight(OwnedRecord $record, bool $cascade): void {
 		if ((new SystemOperationContext())->isActive() === true

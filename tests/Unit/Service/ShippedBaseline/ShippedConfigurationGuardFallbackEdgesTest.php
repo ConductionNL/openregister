@@ -40,28 +40,63 @@ use OCA\OpenRegister\Service\ShippedBaseline\PartReset;
 use OCA\OpenRegister\Service\ShippedBaseline\ResetRequest;
 use OCA\OpenRegister\Service\ShippedBaseline\SchemaUpgrade;
 use OCA\OpenRegister\Service\ShippedBaseline\ShippedBaselineStore;
+use OCA\OpenRegister\Service\ShippedBaseline\ShippedAuditTrail;
 use OCA\OpenRegister\Service\ShippedBaseline\ShippedConfigurationGuard;
+use OCA\OpenRegister\Service\ShippedBaseline\ShippedPartReset;
 use OCA\OpenRegister\Service\ShippedBaseline\ShippedDefinition;
 use OCP\IUserSession;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 use RuntimeException;
 
-/**
- * @covers \OCA\OpenRegister\Service\ShippedBaseline\ShippedConfigurationGuard
- * @uses \OCA\OpenRegister\Db\AuditTrail
- * @uses \OCA\OpenRegister\Service\ShippedBaseline\AuthorizationBlocks
- * @uses \OCA\OpenRegister\Service\ShippedBaseline\DivergenceComparator
- * @uses \OCA\OpenRegister\Service\ShippedBaseline\GuardedDescriptorMerge
- * @uses \OCA\OpenRegister\Service\ShippedBaseline\PartReset
- * @uses \OCA\OpenRegister\Service\ShippedBaseline\SchemaUpgrade
- * @uses \OCA\OpenRegister\Service\ShippedBaseline\SchemaUpgradeOptions
- * @uses \OCA\OpenRegister\Service\ShippedBaseline\SchemaUpgradeRun
- * @uses \OCA\OpenRegister\Service\ShippedBaseline\ShippedDefinition
- * @uses \OCA\OpenRegister\Service\ShippedBaseline\ResetRequest
- */
+#[CoversClass(\OCA\OpenRegister\Service\ShippedBaseline\ShippedConfigurationGuard::class)]
+#[UsesClass(\OCA\OpenRegister\Db\AuditTrail::class)]
+#[UsesClass(\OCA\OpenRegister\Service\ShippedBaseline\AuthorizationBlocks::class)]
+#[UsesClass(\OCA\OpenRegister\Service\ShippedBaseline\DivergenceComparator::class)]
+#[UsesClass(\OCA\OpenRegister\Service\ShippedBaseline\GuardedDescriptorMerge::class)]
+#[UsesClass(\OCA\OpenRegister\Service\ShippedBaseline\PartReset::class)]
+#[UsesClass(\OCA\OpenRegister\Service\ShippedBaseline\SchemaUpgrade::class)]
+#[UsesClass(\OCA\OpenRegister\Service\ShippedBaseline\SchemaUpgradeOptions::class)]
+#[UsesClass(\OCA\OpenRegister\Service\ShippedBaseline\SchemaUpgradeRun::class)]
+#[UsesClass(\OCA\OpenRegister\Service\ShippedBaseline\ShippedDefinition::class)]
+#[UsesClass(\OCA\OpenRegister\Service\ShippedBaseline\ResetRequest::class)]
+#[UsesClass(\OCA\OpenRegister\Service\ShippedBaseline\DescriptorParts::class)]
+#[UsesClass(\OCA\OpenRegister\Service\ShippedBaseline\ShippedAuditTrail::class)]
+#[UsesClass(\OCA\OpenRegister\Service\ShippedBaseline\ShippedPartReset::class)]
 class ShippedConfigurationGuardFallbackEdgesTest extends TestCase {
+
+	/**
+	 * The reset rules built alongside the last guard.
+	 *
+	 * @var ShippedPartReset|null
+	 */
+	private ?ShippedPartReset $lastResets = null;
+
+	/**
+	 * The audit trail built alongside the last guard.
+	 *
+	 * @var ShippedAuditTrail|null
+	 */
+	private ?ShippedAuditTrail $lastTrail = null;
+
+	/**
+	 * The reset rules over the same seams as guard().
+	 */
+	private function resetsOf(): ShippedPartReset {
+		$this->guard();
+		return $this->lastResets;
+	}//end resetsOf()
+
+	/**
+	 * The audit trail over the same seams as guard().
+	 */
+	private function trailOf(): ShippedAuditTrail {
+		$this->guard();
+		return $this->lastTrail;
+	}//end trailOf()
 
 	private ShippedBaselineStore&MockObject $store;
 	private AuditTrailMapper&MockObject $audit;
@@ -81,12 +116,14 @@ class ShippedConfigurationGuardFallbackEdgesTest extends TestCase {
 		$session = $this->createMock(IUserSession::class);
 		$session->method('getUser')->willReturn(null);
 
+		$trail = new ShippedAuditTrail(audit: $this->audit, session: $session, logger: $this->logger);
+		$this->lastTrail = $trail;
+		$this->lastResets = new ShippedPartReset(baselines: $this->store, comparator: $comparator, trail: $trail);
+
 		return new ShippedConfigurationGuard(
 			baselines: $this->store,
 			merge: new GuardedDescriptorMerge(parts: $parts, comparator: $comparator),
-			comparator: $comparator,
-			audit: $this->audit,
-			session: $session,
+			trail: $trail,
 			logger: $this->logger
 		);
 	}
@@ -119,7 +156,7 @@ class ShippedConfigurationGuardFallbackEdgesTest extends TestCase {
 		$this->audit->expects($this->never())->method('insertAuditTrails');
 		$live = ['title' => 'Zaak', 'authorization' => ['read' => ['beheer']]];
 
-		$preview = $this->guard()->previewPartReset(request: new ResetRequest(slug: 'zaak', live: $live, path: 'authorization'));
+		$preview = $this->resetsOf()->previewPartReset(request: new ResetRequest(slug: 'zaak', live: $live, path: 'authorization'));
 
 		$this->assertSame(
 			[
@@ -140,7 +177,7 @@ class ShippedConfigurationGuardFallbackEdgesTest extends TestCase {
 			'[ShippedConfigurationGuard] the act happened but was not recorded: trail table locked'
 		);
 
-		$this->guard()->recordAcceptedConflict(
+		$this->trailOf()->recordAcceptedConflict(
 			slug: 'zaak',
 			accepted: new PartReset(path: 'authorization', from: ['read' => ['beheer']], to: ['read' => ['public']])
 		);

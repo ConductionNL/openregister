@@ -25,6 +25,8 @@ declare(strict_types=1);
 
 namespace OCA\OpenRegister\Tests\Unit\Service\ExampleSet;
 
+use OCA\OpenRegister\Kernel\Contracts\Core\HeldAccessLinksInterface;
+use OCA\OpenRegister\Service\Sharing\HeldAccessLinks;
 use OCA\OpenRegister\Db\AccessLink;
 use OCA\OpenRegister\Db\AccessLinkMapperInterface;
 use OCA\OpenRegister\Service\ExampleSet\ExampleSetAccessLinks;
@@ -33,6 +35,8 @@ use OCA\OpenRegister\Service\ExampleSet\ExampleSetRow;
 use OCA\OpenRegister\Service\Sharing\AccessLinkMintGuard;
 use OCA\OpenRegister\Service\Sharing\AccessLinkService;
 use OCA\OpenRegister\Service\Sharing\AccessLinkServiceInterface;
+use OCA\OpenRegister\Service\Sharing\DeclaredObjectLinkMint;
+use OCA\OpenRegister\Kernel\Contracts\Core\DeclaredObjectLinkMintInterface;
 use OCA\OpenRegister\Service\Sharing\LinkMintRequest;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\UsesClass;
@@ -47,6 +51,8 @@ use RuntimeException;
 #[UsesClass(ExampleSetRow::class)]
 #[UsesClass(LinkMintRequest::class)]
 #[UsesClass(\OCA\OpenRegister\Service\Sharing\AccessLinkTerms::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Sharing\DeclaredObjectLinkMint::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Sharing\HeldAccessLinks::class)]
 final class ExampleSetAccessLinksHeldTest extends TestCase {
 
 	private AccessLinkMapperInterface&MockObject $mapper;
@@ -80,7 +86,8 @@ final class ExampleSetAccessLinksHeldTest extends TestCase {
 			AccessLinkMapperInterface::class => $this->mapper,
 			ExampleSetActingAs::class        => $this->actingAs,
 			AccessLinkServiceInterface::class         => $this->service,
-			AccessLinkMintGuard::class       => $this->guard,
+			HeldAccessLinksInterface::class => new HeldAccessLinks(mapper: $this->mapper, links: $this->service),
+			DeclaredObjectLinkMintInterface::class => new DeclaredObjectLinkMint(guard: $this->guard, links: $this->service),
 		];
 		$container = $this->createMock(ContainerInterface::class);
 		$container->method('get')->willReturnCallback(static fn (string $id): object => $served[$id]);

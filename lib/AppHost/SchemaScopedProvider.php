@@ -31,7 +31,7 @@ use OCA\OpenRegister\Service\Schemas\SchemaRefInRegister;
  * The using class declares `getRegisterSlug()`, `getSchemaSlug()`, its `registerMapper`,
  * `schemaMapper` and `logger`, and `LOG_NAME`, the name its debug lines carry.
  *
- * @spec openspec/changes/schema-scoped-smart-picker/design.md#d3
+ * @spec openspec/specs/schema-scoped-reference-providers/spec.md
  */
 trait SchemaScopedProvider {
 
@@ -66,7 +66,7 @@ trait SchemaScopedProvider {
 	 *
 	 * @return bool True when the schema's `smartPickerEnabled` flag is set
 	 *
-	 * @spec openspec/changes/schema-scoped-smart-picker/design.md#d2a
+	 * @spec openspec/specs/schema-scoped-reference-providers/spec.md
 	 */
 	protected function isSmartPickerEnabled(): bool {
 		$schemaId = $this->resolveSchemaId();
@@ -113,7 +113,7 @@ trait SchemaScopedProvider {
 	 * @return int|false The resolved register ID, or `false` when the slug
 	 *                    could not be resolved
 	 *
-	 * @spec openspec/changes/schema-scoped-smart-picker/design.md#d3
+	 * @spec openspec/specs/schema-scoped-reference-providers/spec.md
 	 */
 	private function resolveRegisterId(): int|false {
 		if ($this->registerId === null) {
@@ -157,31 +157,49 @@ trait SchemaScopedProvider {
 	 * @return int|false The resolved schema ID, or `false` when the slug
 	 *                    could not be resolved
 	 *
-	 * @spec openspec/changes/schema-scoped-smart-picker/design.md#d3
+	 * @spec openspec/specs/schema-scoped-reference-providers/spec.md
 	 */
 	private function resolveSchemaId(): int|false {
 		if ($this->schemaId === null) {
-			try {
-				// Inside the provider's own register first: the slug is unique
-				// there, not across the instance. An unreadable register leaves
-				// the global lookup, as before.
-				$register = $this->resolveRegister();
-				if ($register === false) {
-					$register = null;
-				}
-
-				$this->schemaId = (int)(new SchemaRefInRegister(schemas: $this->schemaMapper))
-					->find(schemaRef: $this->getSchemaSlug(), register: $register, _rbac: false, _multitenancy: false)
-					->getId();
-			} catch (\Exception $e) {
-				$this->logger->debug(
-					'[' . self::LOG_NAME . '] Failed to resolve schema slug "{slug}": {error}',
-					['slug' => $this->getSchemaSlug(), 'error' => $e->getMessage()]
-				);
-				$this->schemaId = false;
-			}
+			$this->schemaId = $this->lookUpSchemaId();
 		}
 
 		return $this->schemaId;
 	}//end resolveSchemaId()
+
+	/**
+	 * Look the schema slug up, inside the provider's own register first.
+	 *
+	 * The slug is unique there, not across the instance. An unreadable register
+	 * leaves the global lookup, as before.
+	 *
+	 * @return int|false The schema id, or false (logged) when it cannot be resolved.
+	 */
+	private function lookUpSchemaId(): int|false {
+		try {
+			return (int)(new SchemaRefInRegister(schemas: $this->schemaMapper))
+				->find(schemaRef: $this->getSchemaSlug(), register: $this->registerOrNull(), _rbac: false, _multitenancy: false)
+				->getId();
+		} catch (\Exception $e) {
+			$this->logger->debug(
+				'[' . self::LOG_NAME . '] Failed to resolve schema slug "{slug}": {error}',
+				['slug' => $this->getSchemaSlug(), 'error' => $e->getMessage()]
+			);
+			return false;
+		}
+	}//end lookUpSchemaId()
+
+	/**
+	 * The provider's register, or null when it cannot be read.
+	 *
+	 * @return Register|null
+	 */
+	private function registerOrNull(): ?Register {
+		$register = $this->resolveRegister();
+		if ($register === false) {
+			return null;
+		}
+
+		return $register;
+	}//end registerOrNull()
 }//end trait

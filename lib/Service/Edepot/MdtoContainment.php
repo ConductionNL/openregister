@@ -20,7 +20,7 @@
  *
  * @link https://OpenRegister.app
  *
- * @spec openspec/changes/archive/2026-11-30-archival-conformance/tasks.md#task-1.3
+ * @spec openspec/specs/edepot-transfer/spec.md
  */
 
 declare(strict_types=1);
@@ -67,7 +67,7 @@ class MdtoContainment {
 	 *
 	 * @return list<array{name: string, id: string}> The parts, in the order the row lists them.
 	 *
-	 * @spec openspec/changes/archive/2026-11-30-archival-conformance/tasks.md#task-1.3
+	 * @spec openspec/specs/edepot-transfer/spec.md
 	 */
 	public function partsOf(ObjectEntity $object): array {
 		$parts = [];
@@ -85,14 +85,14 @@ class MdtoContainment {
 	 *
 	 * @return list<array{name: string, id: string}> The wholes.
 	 *
-	 * @spec openspec/changes/archive/2026-11-30-archival-conformance/tasks.md#task-1.3
+	 * @spec openspec/specs/edepot-transfer/spec.md
 	 */
 	public function wholesOf(ObjectEntity $object): array {
 		$uuid = (string) $object->getUuid();
 		$wholes = [];
 		foreach ($this->referencing(uuid: $uuid) as $candidate) {
 			$candidateUuid = (string) $candidate->getUuid();
-			if ($candidateUuid === '' || $candidateUuid === $uuid || isset($wholes[$candidateUuid]) === true) {
+			if (in_array($candidateUuid, ['', $uuid], true) === true || isset($wholes[$candidateUuid]) === true) {
 				continue;
 			}
 

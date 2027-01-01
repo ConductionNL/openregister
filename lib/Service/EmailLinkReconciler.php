@@ -24,9 +24,7 @@ namespace OCA\OpenRegister\Service;
 
 use OCA\OpenRegister\Db\EmailLink;
 use OCA\OpenRegister\Db\EmailLink\EmailLinkAccountQueries;
-use OCA\OpenRegister\Db\EmailLinkMapperInterface;
 use OCP\DB\QueryBuilder\IQueryBuilder;
-use OCP\IDBConnection;
 use Psr\Log\LoggerInterface;
 use Throwable;
 
@@ -55,29 +53,20 @@ class EmailLinkReconciler {
 	private const CHUNK = 500;
 
 	/**
-	 * The Mail app's queries.
-	 *
-	 * @var MailTableQueries
-	 */
-	private readonly MailTableQueries $mail;
-
-	/**
 	 * Constructor.
 	 *
-	 * @param EmailLinkAccountQueries      $accountLinks The links per Mail account.
-	 * @param EmailLinkMapperInterface     $links        The email links.
+	 * @param EmailLinkAccountQueries      $accountLinks The links per Mail account; also removes a link.
 	 * @param LinkedEntityServiceInterface $objectLinks  The objects' linked-entity relations.
-	 * @param IDBConnection                $db           The database, for the Mail app's tables.
+	 * @param MailTableQueries             $mail         The Mail app's queries; its connection reaches
+	 *                                                   the Mail app's tables.
 	 * @param LoggerInterface              $logger       Logger for relations that cannot follow.
 	 */
 	public function __construct(
 		private readonly EmailLinkAccountQueries $accountLinks,
-		private readonly EmailLinkMapperInterface $links,
 		private readonly LinkedEntityServiceInterface $objectLinks,
-		private readonly IDBConnection $db,
+		private readonly MailTableQueries $mail,
 		private readonly LoggerInterface $logger,
 	) {
-		$this->mail = new MailTableQueries(db: $db);
 	}//end __construct()
 
 	/**
@@ -131,56 +120,66 @@ class EmailLinkReconciler {
 	 */
 	private function reconcile(int $mailAccountId, int $expungedId): array {
 		$links = $this->accountLinks->findByMailAccount(mailAccountId: $mailAccountId);
-		$stored = $this->storedMessageIds(links: $links);
-		unset($stored[$expungedId]);
-		$gone = array_values(
-			array_filter(
-				$links,
-				static fn (EmailLink $link): bool => isset($stored[(int) $link->getMailMessageId()]) === false
-			)
-		);
+		$gone  = $this->goneLinks(links: $links, expungedId: $expungedId);
 		$tally = ['kept' => (count($links) - count($gone)), 'repointed' => 0, 'removed' => 0];
 		if ($gone === []) {
 			return $tally;
 		}
 
-		$copies = $this->storedCopies(mailAccountId: $mailAccountId, links: $gone, exceptId: $expungedId);
-		$taken = array_fill_keys(array_map(fn (EmailLink $link): string => $this->linkKey(link: $link), $links), true);
+		$copies = new EmailLinkCopies(rows: $this->storedCopyRows(mailAccountId: $mailAccountId, links: $gone), expungedId: $expungedId);
+		$copies->reserve(links: $links);
 		foreach ($gone as $link) {
-			$copy = ($copies[(string) $link->getRfcMessageId()] ?? null);
-			$outcome = $this->settle(link: $link, copy: $copy, taken: $taken, expungedId: $expungedId);
-			$tally[$outcome]++;
+			$tally[$this->settle(link: $link, copies: $copies)]++;
 		}
 
 		return $tally;
 	}//end reconcile()
 
 	/**
+	 * The links whose Mail message row is gone, counting the expunged message as gone.
+	 *
+	 * @param array<int, EmailLink> $links      The account's links.
+	 * @param int                   $expungedId The Mail message id leaving the account, or 0.
+	 *
+	 * @return list<EmailLink> The links without a stored message row, in their order.
+	 */
+	private function goneLinks(array $links, int $expungedId): array {
+		$stored = $this->storedMessageIds(links: $links);
+		unset($stored[$expungedId]);
+
+		return array_values(
+			array_filter(
+				$links,
+				static fn (EmailLink $link): bool => isset($stored[(int) $link->getMailMessageId()]) === false
+			)
+		);
+	}//end goneLinks()
+
+	/**
 	 * Repoint, keep or remove one link whose message row is gone.
 	 *
-	 * @param EmailLink                        $link       The link.
-	 * @param array{id: int, uid: string}|null $copy       The stored copy of its mail, if any.
-	 * @param array<string, true>              $taken      The link keys in use; the repointed key is added.
-	 * @param int                              $expungedId The Mail message id leaving the account, or 0.
+	 * @param EmailLink       $link   The link.
+	 * @param EmailLinkCopies $copies The account's stored copies and the link keys in use.
 	 *
 	 * @return 'kept'|'repointed'|'removed' What happened.
 	 */
-	private function settle(EmailLink $link, ?array $copy, array &$taken, int $expungedId): string {
-		if ($copy !== null && isset($taken[$this->keyOf(link: $link, copy: $copy)]) === false) {
-			$taken[$this->keyOf(link: $link, copy: $copy)] = true;
-			$this->accountLinks->repointToMessage(linkId: (int) $link->getId(), mailMessageId: $copy['id'], mailMessageUid: $copy['uid']);
+	private function settle(EmailLink $link, EmailLinkCopies $copies): string {
+		$copy = $copies->claimFor(link: $link);
+		if ($copy !== null) {
+			$this->accountLinks->repointToMessage(linkId: (int) $link->getId(), copy: $copy);
 			$this->moveObjectRelation(link: $link, toMessageId: $copy['id']);
 			return 'repointed';
 		}
 
-		if ($copy === null && ($expungedId === 0 || (int) $link->getMailMessageId() !== $expungedId)) {
+		if ($copies->keepsWithoutCopy(link: $link) === true) {
 			return 'kept';
 		}
 
-		$this->links->delete($link);
+		$this->accountLinks->delete($link);
 		$this->moveObjectRelation(link: $link, toMessageId: null);
 		return 'removed';
 	}//end settle()
+
 
 	/**
 	 * Move the object's `_mail` relation of a link to another message, or drop it.
@@ -231,29 +230,24 @@ class EmailLinkReconciler {
 	}//end storedMessageIds()
 
 	/**
-	 * The oldest stored copy in the account of each mail the links name by `Message-ID`.
+	 * The stored messages in the account that carry a `Message-ID` the links name, oldest first.
 	 *
 	 * @param int         $mailAccountId The Mail account id.
 	 * @param EmailLink[] $links         The links whose message is gone.
-	 * @param int         $exceptId      A Mail message id that does not count as a copy, or 0.
 	 *
-	 * @return array<string, array{id: int, uid: string}> The copy, per `Message-ID`.
+	 * @return list<array<string, mixed>> The message rows (`id`, `uid`, `message_id`).
 	 */
-	private function storedCopies(int $mailAccountId, array $links, int $exceptId): array {
+	private function storedCopyRows(int $mailAccountId, array $links): array {
 		$rfcIds = array_values(array_unique(array_filter(array_map(static fn (EmailLink $link): string => (string) $link->getRfcMessageId(), $links))));
-		$copies = [];
+		$rows = [];
 		foreach (array_chunk($rfcIds, self::CHUNK) as $chunk) {
 			foreach ($this->mail->rowsOf(qb: $this->copiesQuery(mailAccountId: $mailAccountId, rfcMessageIds: $chunk)) as $row) {
-				if ((int) $row['id'] === $exceptId) {
-					continue;
-				}
-
-				$copies[(string) $row['message_id']] ??= ['id' => (int) $row['id'], 'uid' => (string) $row['uid']];
+				$rows[] = $row;
 			}
 		}
 
-		return $copies;
-	}//end storedCopies()
+		return $rows;
+	}//end storedCopyRows()
 
 	/**
 	 * The query for the messages of one account that carry one of the given `Message-ID`s, oldest first.
@@ -264,7 +258,7 @@ class EmailLinkReconciler {
 	 * @return IQueryBuilder The query, selecting `id`, `uid` and `message_id`.
 	 */
 	private function copiesQuery(int $mailAccountId, array $rfcMessageIds): IQueryBuilder {
-		$qb = $this->db->getQueryBuilder();
+		$qb = $this->mail->db->getQueryBuilder();
 		$qb->select('m.id', 'm.uid', 'm.message_id')
 			->from('mail_messages', 'm')
 			->innerJoin('m', 'mail_mailboxes', 'mb', $qb->expr()->eq('mb.id', 'm.mailbox_id'))
@@ -283,34 +277,11 @@ class EmailLinkReconciler {
 	 * @return IQueryBuilder The query, selecting `id`.
 	 */
 	private function messageRowQuery(int $mailboxId, int $uid): IQueryBuilder {
-		$qb = $this->db->getQueryBuilder();
+		$qb = $this->mail->db->getQueryBuilder();
 		$qb->select('id')
 			->from('mail_messages')
 			->where($qb->expr()->eq('mailbox_id', $qb->createNamedParameter($mailboxId, IQueryBuilder::PARAM_INT)))
 			->andWhere($qb->expr()->eq('uid', $qb->createNamedParameter($uid, IQueryBuilder::PARAM_INT)));
 		return $qb;
 	}//end messageRowQuery()
-
-	/**
-	 * The unique key of a link: one row per object, message and uid.
-	 *
-	 * @param EmailLink $link The link.
-	 *
-	 * @return string The key.
-	 */
-	private function linkKey(EmailLink $link): string {
-		return $link->getObjectUuid() . '|' . (int) $link->getMailMessageId() . '|' . (string) $link->getMailMessageUid();
-	}//end linkKey()
-
-	/**
-	 * The unique key the link would have once pointed at the copy.
-	 *
-	 * @param EmailLink                    $link The link.
-	 * @param array{id: int, uid: string} $copy The stored copy.
-	 *
-	 * @return string The key.
-	 */
-	private function keyOf(EmailLink $link, array $copy): string {
-		return $link->getObjectUuid() . '|' . $copy['id'] . '|' . $copy['uid'];
-	}//end keyOf()
 }//end class

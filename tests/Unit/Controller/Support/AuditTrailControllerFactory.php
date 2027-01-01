@@ -56,11 +56,17 @@ final class AuditTrailControllerFactory {
 					auditTrailMapper: $auditTrailMapper,
 				),
 				log: new \OCA\OpenRegister\Controller\Support\AuditTrailLog(
-					logService: $logService,
-					auditHashService: $auditHashService,
-					readableLister: $readableLister,
-					auditPage: $auditPage,
-					logger: $logger ?? new \Psr\Log\NullLogger(),
+					reading: new \OCA\OpenRegister\Controller\Support\AuditTrailReading(
+						readableLister: $readableLister,
+						auditPage: $auditPage
+					),
+					logging: new \OCA\OpenRegister\Controller\Support\AuditTrailLogging(
+						log: new \OCA\OpenRegister\Controller\Support\AuditTrailLogHashing(
+							logService: $logService,
+							auditHashService: $auditHashService
+						),
+						logger: $logger ?? new \Psr\Log\NullLogger()
+					)
 				),
 				readers: new \OCA\OpenRegister\Controller\Support\AuditTrailReaders(
 					historyForReaders: $historyForReaders,

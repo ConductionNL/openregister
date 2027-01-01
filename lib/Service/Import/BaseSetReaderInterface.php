@@ -30,7 +30,7 @@ use InvalidArgumentException;
  * A source adapter that reads a running installation produces the same
  * BaseSet, so both land on the same proposal and import path.
  *
- * @spec openspec/changes/import-preview-and-conflict-policy/specs/data-import-export/spec.md#REQ-IPC-006
+ * @spec openspec/specs/data-import-export/spec.md#requirement-a-whole-base-from-another-product-is-imported-as-one-job-req-ipc-006
  */
 interface BaseSetReaderInterface {
 
@@ -39,7 +39,7 @@ interface BaseSetReaderInterface {
 	 *
 	 * @return string
 	 *
-	 * @spec openspec/changes/import-preview-and-conflict-policy/specs/data-import-export/spec.md#REQ-IPC-006
+	 * @spec openspec/specs/data-import-export/spec.md#requirement-a-whole-base-from-another-product-is-imported-as-one-job-req-ipc-006
 	 */
 	public function format(): string;
 
@@ -52,7 +52,7 @@ interface BaseSetReaderInterface {
 	 *
 	 * @throws InvalidArgumentException When the file is not a readable export of this product.
 	 *
-	 * @spec openspec/changes/import-preview-and-conflict-policy/specs/data-import-export/spec.md#REQ-IPC-006
+	 * @spec openspec/specs/data-import-export/spec.md#requirement-a-whole-base-from-another-product-is-imported-as-one-job-req-ipc-006
 	 */
 	public function read(string $filePath): BaseSet;
 }//end interface

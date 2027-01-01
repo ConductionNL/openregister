@@ -23,6 +23,7 @@ declare(strict_types=1);
 namespace OCA\OpenRegister\Service\Flow\Nodes;
 
 use OCA\OpenRegister\Db\ObjectEntity;
+use OCA\OpenRegister\Kernel\Contracts\Core\CallerNotice;
 use OCA\OpenRegister\Service\Flow\FlowItems;
 
 /**
@@ -112,32 +113,19 @@ final class ObjectWriteItem
 	public string $writtenUuid = '';
 
 	/**
-	 * The account the step's `owner` resolved to for this item, or null.
+	 * The record the write left, with its uuid, register and schema, once it is saved
+	 * (the matched object's when it is unchanged); [] before.
 	 *
-	 * @var string|null
+	 * @var array<string, mixed>
 	 */
-	public ?string $owner = null;
+	public array $written = [];
 
 	/**
-	 * Whether the write moved (or, in a dry run, would move) an existing object to that owner.
+	 * What the step's `owner` did for this item: the account, whether it moved, and what did not resolve.
 	 *
-	 * @var boolean
+	 * @var ObjectWriteItemOwner
 	 */
-	public bool $ownerChanged = false;
-
-	/**
-	 * The uid the step's `owner` named that is no account ('' when it resolved to nothing), or null.
-	 *
-	 * @var string|null
-	 */
-	public ?string $ownerUnresolved = null;
-
-	/**
-	 * Whether the stored object's owner is the run identity, so its handover needs no notice to it.
-	 *
-	 * @var boolean
-	 */
-	public bool $ownerFromRunIdentity = false;
+	public readonly ObjectWriteItemOwner $ownership;
 
 	/**
 	 * Constructor.
@@ -148,6 +136,7 @@ final class ObjectWriteItem
 	public function __construct(array $item, public readonly int $index) {
 		$this->json = (array)($item[FlowItems::JSON] ?? []);
 		$this->binary = (array)($item[FlowItems::BINARY] ?? []);
+		$this->ownership = new ObjectWriteItemOwner();
 	}//end __construct()
 
 
@@ -174,4 +163,19 @@ final class ObjectWriteItem
 
 		return $uuid;
 	}//end uuid()
+
+	/**
+	 * Whether the handover of this item's object tells the caller: not when the owner was the run identity.
+	 *
+	 * @return CallerNotice Skip when the stored object's owner is the run identity.
+	 *
+	 * @spec openspec/changes/flow-write-owner/specs/flow-object-write-node/spec.md
+	 */
+	public function callerNotice(): CallerNotice {
+		if ($this->ownership->fromRunIdentity === true) {
+			return CallerNotice::Skip;
+		}
+
+		return CallerNotice::Send;
+	}//end callerNotice()
 }//end class

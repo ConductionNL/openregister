@@ -17,20 +17,20 @@ use OCA\OpenRegister\Service\Calculation\CalculationDeclarationException;
 use OCA\OpenRegister\Service\Consent\ConsentDeclarationException;
 use OCA\OpenRegister\Service\Decision\ReviewDeclarationException;
 use OCA\OpenRegister\Service\Rules\DependentValueDeclarationException;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 
 /**
  * The schema-declaration refusals whose messages no test built, and AuditCategory::forAction.
  *
- * @covers \OCA\OpenRegister\Service\BulkJob\ReversibilityDeclarationException
- * @covers \OCA\OpenRegister\Service\Calculation\CalculationDeclarationException
- * @covers \OCA\OpenRegister\Service\Consent\ConsentDeclarationException
- * @covers \OCA\OpenRegister\Service\Decision\ReviewDeclarationException
- * @covers \OCA\OpenRegister\Service\Rules\DependentValueDeclarationException
- * @covers \OCA\OpenRegister\Kernel\Contracts\AuditCategory
- *
  * @spec openspec/changes/unit-test-coverage/specs/unit-test-coverage/spec.md
  */
+#[CoversClass(\OCA\OpenRegister\Service\BulkJob\ReversibilityDeclarationException::class)]
+#[CoversClass(\OCA\OpenRegister\Service\Calculation\CalculationDeclarationException::class)]
+#[CoversClass(\OCA\OpenRegister\Service\Consent\ConsentDeclarationException::class)]
+#[CoversClass(\OCA\OpenRegister\Service\Decision\ReviewDeclarationException::class)]
+#[CoversClass(\OCA\OpenRegister\Service\Rules\DependentValueDeclarationException::class)]
+#[CoversClass(\OCA\OpenRegister\Kernel\Contracts\AuditCategory::class)]
 class DeclarationExceptionsAndAuditCategoryDirectTest extends TestCase {
 
 	private const CODED = [

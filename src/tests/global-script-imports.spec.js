@@ -2,7 +2,7 @@
  * @jest-environment node
  */
 
-/**
+/*!
  * The script Nextcloud loads on every page imports no package barrel.
  *
  * WHY THIS EXISTS. `openregister-integration-global.js` is added to every

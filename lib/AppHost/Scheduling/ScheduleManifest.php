@@ -53,31 +53,30 @@ final class ScheduleManifest {
 	 *
 	 * Each `schedules[]` entry is validated structurally by
 	 * {@see ScheduleDescriptor::fromArray}; a `cron` entry is additionally
-	 * checked for parseability via the evaluator when one is supplied. Rejected
+	 * checked for parseability by the (stateless) cron evaluator. Rejected
 	 * entries are collected into diagnostics and omitted from `$schedules`.
 	 *
-	 * @param string $applicationId The owning application identifier.
-	 * @param array<string, mixed> $manifest The decoded manifest.
-	 * @param CronScheduleEvaluator|null $cron Cron evaluator (rejects unparseable cron when supplied).
+	 * @param string               $applicationId The owning application identifier.
+	 * @param array<string, mixed> $manifest      The decoded manifest.
 	 *
 	 * @return self
 	 *
 	 * @spec openspec/specs/apphost-scheduling/spec.md
 	 */
-	public static function fromManifest(string $applicationId, array $manifest, ?CronScheduleEvaluator $cron = null): self {
-		$parsed = self::parse(raw: $manifest['schedules'] ?? null, cron: $cron);
+	public static function fromManifest(string $applicationId, array $manifest): self {
+		$parsed = self::parse(raw: $manifest['schedules'] ?? null, cron: new CronScheduleEvaluator());
 		return new self(applicationId: $applicationId, schedules: $parsed['schedules'], diagnostics: $parsed['diagnostics']);
 	}//end fromManifest()
 
 	/**
 	 * Split a `schedules[]` block into accepted schedules and diagnostics.
 	 *
-	 * @param mixed                      $raw  The block; anything but an array holds no schedules.
-	 * @param CronScheduleEvaluator|null $cron Cron evaluator (rejects unparseable cron when supplied).
+	 * @param mixed                 $raw  The block; anything but an array holds no schedules.
+	 * @param CronScheduleEvaluator $cron Cron evaluator; rejects an unparseable cron.
 	 *
 	 * @return array{schedules: list<ScheduleDescriptor>, diagnostics: list<string>}
 	 */
-	private static function parse(mixed $raw, ?CronScheduleEvaluator $cron): array {
+	private static function parse(mixed $raw, CronScheduleEvaluator $cron): array {
 		$parsed = ['schedules' => [], 'diagnostics' => []];
 		if (is_array($raw) === false) {
 			return $parsed;
@@ -121,13 +120,13 @@ final class ScheduleManifest {
 	/**
 	 * Reject a cron descriptor whose expression the evaluator cannot parse.
 	 *
-	 * @param ScheduleDescriptor|string  $result A descriptor, or a diagnostic that passes through.
-	 * @param CronScheduleEvaluator|null $cron   Cron evaluator; without one nothing is rejected.
+	 * @param ScheduleDescriptor|string $result A descriptor, or a diagnostic that passes through.
+	 * @param CronScheduleEvaluator     $cron   Cron evaluator.
 	 *
 	 * @return ScheduleDescriptor|string
 	 */
-	private static function checkCron(ScheduleDescriptor|string $result, ?CronScheduleEvaluator $cron): ScheduleDescriptor|string {
-		if (self::skipsCronCheck(result: $result, cron: $cron) === true) {
+	private static function checkCron(ScheduleDescriptor|string $result, CronScheduleEvaluator $cron): ScheduleDescriptor|string {
+		if (self::skipsCronCheck(result: $result) === true) {
 			return $result;
 		}
 
@@ -139,17 +138,15 @@ final class ScheduleManifest {
 	}//end checkCron()
 
 	/**
-	 * Whether a result passes through unchecked: a diagnostic, no evaluator, or an interval schedule.
+	 * Whether a result passes through unchecked: a diagnostic, or an interval schedule.
 	 *
-	 * @param ScheduleDescriptor|string  $result A descriptor, or a diagnostic.
-	 * @param CronScheduleEvaluator|null $cron   Cron evaluator.
+	 * @param ScheduleDescriptor|string $result A descriptor, or a diagnostic.
 	 *
 	 * @return bool
 	 *
-	 * @phpstan-assert-if-false ScheduleDescriptor    $result
-	 * @phpstan-assert-if-false CronScheduleEvaluator $cron
+	 * @phpstan-assert-if-false ScheduleDescriptor $result
 	 */
-	private static function skipsCronCheck(ScheduleDescriptor|string $result, ?CronScheduleEvaluator $cron): bool {
-		return is_string($result) === true || $cron === null || $result->isCron() === false;
+	private static function skipsCronCheck(ScheduleDescriptor|string $result): bool {
+		return is_string($result) === true || $result->isCron() === false;
 	}//end skipsCronCheck()
 }//end class

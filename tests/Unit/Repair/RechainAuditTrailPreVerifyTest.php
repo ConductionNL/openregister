@@ -30,6 +30,8 @@ namespace OCA\OpenRegister\Tests\Unit\Repair;
 
 use OCA\OpenRegister\Db\AuditTrail;
 use OCA\OpenRegister\Repair\RechainAuditTrailForFlowAttribution;
+use OCA\OpenRegister\Repair\Support\AuditRechainSources;
+use OCA\OpenRegister\Repair\Support\RepairRuntime;
 use OCA\OpenRegister\Service\AuditCanonicalV1;
 use OCA\OpenRegister\Service\AuditRechainInterface;
 use OCP\DB\IResult;
@@ -38,6 +40,8 @@ use OCP\DB\QueryBuilder\IQueryBuilder;
 use OCP\IAppConfig;
 use OCP\IDBConnection;
 use OCP\Migration\IOutput;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\NullLogger;
 use RuntimeException;
@@ -45,15 +49,14 @@ use RuntimeException;
 /**
  * Pre-verify discrimination and the re-chain's safety properties (tasks 5.2 and 5.3).
  *
- * @covers \OCA\OpenRegister\Repair\RechainAuditTrailForFlowAttribution
- * @uses   \OCA\OpenRegister\Repair\V1ChainVerificationRun
- * @uses   \OCA\OpenRegister\Service\AuditCanonicalV1
- * @uses   \OCA\OpenRegister\Db\AuditTrail
- * @uses \OCA\OpenRegister\Db\AuditTrail\AuditTrailSealedForm
- * @uses \OCA\OpenRegister\Db\HydrationKey
- *
  * @spec openspec/changes/archive/2026-11-30-flow-object-attribution/tasks.md
  */
+#[CoversClass(\OCA\OpenRegister\Repair\RechainAuditTrailForFlowAttribution::class)]
+#[UsesClass(\OCA\OpenRegister\Repair\V1ChainVerificationRun::class)]
+#[UsesClass(\OCA\OpenRegister\Service\AuditCanonicalV1::class)]
+#[UsesClass(\OCA\OpenRegister\Db\AuditTrail::class)]
+#[UsesClass(\OCA\OpenRegister\Db\AuditTrail\AuditTrailSealedForm::class)]
+#[UsesClass(\OCA\OpenRegister\Db\HydrationKey::class)]
 class RechainAuditTrailPreVerifyTest extends TestCase {
 
 	/**
@@ -148,12 +151,7 @@ class RechainAuditTrailPreVerifyTest extends TestCase {
 			}
 		);
 
-		$step = new RechainAuditTrailForFlowAttribution(
-			$this->db(rows: self::chain(count: 3)),
-			$this->config(store: $store),
-			new NullLogger(),
-			$hashes
-		);
+		$step = new RechainAuditTrailForFlowAttribution(new AuditRechainSources($this->db(rows: self::chain(count: 3)), $hashes), new RepairRuntime($this->config(store: $store), new NullLogger()));
 
 		try {
 			$step->run($this->createMock(IOutput::class));
@@ -183,12 +181,7 @@ class RechainAuditTrailPreVerifyTest extends TestCase {
 		$hashes = $this->createMock(AuditRechainInterface::class);
 		$hashes->method('rechainAll')->willReturn(['rechained' => count($rows), 'tombstonesPreserved' => 0]);
 
-		(new RechainAuditTrailForFlowAttribution(
-			$this->db(rows: $rows),
-			$this->config(store: $store),
-			new NullLogger(),
-			$hashes
-		))->run($this->createMock(IOutput::class));
+		(new RechainAuditTrailForFlowAttribution(new AuditRechainSources($this->db(rows: $rows), $hashes), new RepairRuntime($this->config(store: $store), new NullLogger())))->run($this->createMock(IOutput::class));
 
 		return json_decode($store[RechainAuditTrailForFlowAttribution::VERDICT_KEY], true);
 	}//end verdictOver()

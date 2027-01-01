@@ -32,7 +32,7 @@
  *
  * @link https://conduction.nl
  *
- * @spec openspec/changes/object-source-providers/tasks.md#task-1.2
+ * @spec openspec/specs/object-source-providers/spec.md#requirement-object-source-provider-registry
  */
 
 declare(strict_types=1);
@@ -46,7 +46,7 @@ use OCA\OpenRegister\Kernel\Contracts\Core\ObjectSourceProvidersInterface;
 /**
  * Registry of all ObjectSourceProviderInterface implementations on this NC instance.
  */
-class ObjectSourceRegistry implements ObjectSourceProvidersInterface {
+class ObjectSourceRegistry implements ObjectSourceProvidersInterface, ObjectSourceRegistryInterface {
 
 	/**
 	 * Registered providers, keyed by id.
@@ -90,8 +90,9 @@ class ObjectSourceRegistry implements ObjectSourceProvidersInterface {
 	 *
 	 * @return bool True when accepted, false when rejected (duplicate id).
 	 *
-	 * @spec openspec/changes/object-source-providers/tasks.md#task-1.2
+	 * @spec openspec/specs/object-source-providers/spec.md#requirement-object-source-provider-registry
 	 */
+	#[\Override]
 	public function addProvider(ObjectSourceProviderInterface $provider): bool {
 		// Pending loaders go first, so the order of registration (and with it
 		// first-wins on a duplicate id) is the same as when they ran eagerly.
@@ -119,7 +120,7 @@ class ObjectSourceRegistry implements ObjectSourceProvidersInterface {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/object-source-providers/tasks.md#task-1.2
+	 * @spec openspec/specs/object-source-providers/spec.md#requirement-object-source-provider-registry
 	 */
 	public function withProviders(array $providers): void {
 		$this->loaders   = [];
@@ -136,8 +137,9 @@ class ObjectSourceRegistry implements ObjectSourceProvidersInterface {
 	 *
 	 * @return ObjectSourceProviderInterface|null Provider, or null when unknown.
 	 *
-	 * @spec openspec/changes/object-source-providers/tasks.md#task-1.2
+	 * @spec openspec/specs/object-source-providers/spec.md#requirement-object-source-provider-registry
 	 */
+	#[\Override]
 	public function get(string $id): ?ObjectSourceProviderInterface {
 		$this->runLoaders();
 		return $this->providers[$id] ?? null;
@@ -148,7 +150,7 @@ class ObjectSourceRegistry implements ObjectSourceProvidersInterface {
 	 *
 	 * @return array<int, ObjectSourceProviderInterface>
 	 *
-	 * @spec openspec/changes/object-source-providers/tasks.md#task-1.2
+	 * @spec openspec/specs/object-source-providers/spec.md#requirement-object-source-provider-registry
 	 */
 	public function list(): array {
 		$this->runLoaders();
@@ -160,7 +162,7 @@ class ObjectSourceRegistry implements ObjectSourceProvidersInterface {
 	 *
 	 * @return array<int, string>
 	 *
-	 * @spec openspec/changes/object-source-providers/tasks.md#task-1.2
+	 * @spec openspec/specs/object-source-providers/spec.md#requirement-object-source-provider-registry
 	 */
 	public function listIds(): array {
 		$this->runLoaders();
@@ -178,8 +180,9 @@ class ObjectSourceRegistry implements ObjectSourceProvidersInterface {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/object-source-providers/tasks.md#task-1.2
+	 * @spec openspec/specs/object-source-providers/spec.md#requirement-object-source-provider-registry
 	 */
+	#[\Override]
 	public function addLoader(callable $loader): void {
 		$this->loaders[] = $loader;
 	}//end addLoader()
@@ -189,7 +192,7 @@ class ObjectSourceRegistry implements ObjectSourceProvidersInterface {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/object-source-providers/tasks.md#task-1.2
+	 * @spec openspec/specs/object-source-providers/spec.md#requirement-object-source-provider-registry
 	 */
 	private function runLoaders(): void {
 		if ($this->loading === true || $this->loaders === []) {
@@ -199,15 +202,25 @@ class ObjectSourceRegistry implements ObjectSourceProvidersInterface {
 		$this->loading = true;
 		try {
 			while ($this->loaders !== []) {
-				$loader = array_shift($this->loaders);
-				try {
-					$loader($this);
-				} catch (\Throwable $e) {
-					$this->logger->warning('[ObjectSourceRegistry] a provider loader failed: ' . $e->getMessage());
-				}
+				$this->runLoader(loader: array_shift($this->loaders));
 			}
 		} finally {
 			$this->loading = false;
 		}
 	}//end runLoaders()
+
+	/**
+	 * Run one loader; a loader that fails is logged and does not stop the others.
+	 *
+	 * @param callable $loader The loader, called with this registry.
+	 *
+	 * @return void
+	 */
+	private function runLoader(callable $loader): void {
+		try {
+			$loader($this);
+		} catch (\Throwable $e) {
+			$this->logger->warning('[ObjectSourceRegistry] a provider loader failed: ' . $e->getMessage());
+		}
+	}//end runLoader()
 }//end class

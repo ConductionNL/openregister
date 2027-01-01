@@ -45,17 +45,13 @@ final class ExampleSetEngineReads {
 	/**
 	 * Why a date field cannot be used, or ''.
 	 *
-	 * @param string               $field   The field name.
-	 * @param mixed                $value   The filled value.
-	 * @param array<string, mixed> $context The context; `today` is the install day.
-	 * @param bool                 $isEnd   Whether the date is an end.
+	 * @param string         $field The field name.
+	 * @param ExampleSetDate $date  The filled value and, for an end, the install day it may not lie before.
 	 *
 	 * @return string
-	 *
-	 * @SuppressWarnings(PHPMD.BooleanArgumentFlag) An end and a start differ in one rule only.
 	 */
-	public function dateRefusal(string $field, mixed $value, array $context, bool $isEnd): string {
-		return (new ExampleSetDateRefusal())->of(field: $field, value: $value, context: $context, isEnd: $isEnd);
+	public function dateRefusal(string $field, ExampleSetDate $date): string {
+		return (new ExampleSetDateRefusal())->of(field: $field, date: $date);
 	}//end dateRefusal()
 
 }//end class

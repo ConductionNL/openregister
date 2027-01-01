@@ -1,0 +1,109 @@
+{
+    "empty": {
+        "tables": {
+            "openregister_translations": {
+                "columns": [
+                    [
+                        "id",
+                        "bigint",
+                        {
+                            "autoincrement": true,
+                            "notnull": true
+                        }
+                    ],
+                    [
+                        "object_uuid",
+                        "string",
+                        {
+                            "notnull": true,
+                            "length": 64
+                        }
+                    ],
+                    [
+                        "property",
+                        "string",
+                        {
+                            "notnull": true,
+                            "length": 128
+                        }
+                    ],
+                    [
+                        "language",
+                        "string",
+                        {
+                            "notnull": true,
+                            "length": 16
+                        }
+                    ],
+                    [
+                        "value",
+                        "text",
+                        {
+                            "notnull": false
+                        }
+                    ],
+                    [
+                        "status",
+                        "string",
+                        {
+                            "notnull": true,
+                            "length": 32,
+                            "default": "draft"
+                        }
+                    ],
+                    [
+                        "translator",
+                        "string",
+                        {
+                            "notnull": false,
+                            "length": 64
+                        }
+                    ],
+                    [
+                        "updated",
+                        "datetime",
+                        {
+                            "notnull": true
+                        }
+                    ]
+                ],
+                "primary": [
+                    "id"
+                ],
+                "indexes": {
+                    "idx_translations_slot": [
+                        [
+                            "object_uuid",
+                            "property",
+                            "language"
+                        ],
+                        true
+                    ],
+                    "idx_translations_language": [
+                        [
+                            "language"
+                        ],
+                        false
+                    ],
+                    "idx_translations_status": [
+                        [
+                            "status"
+                        ],
+                        false
+                    ],
+                    "idx_translations_object": [
+                        [
+                            "object_uuid"
+                        ],
+                        false
+                    ]
+                }
+            }
+        },
+        "output": []
+    },
+    "existing": {
+        "tables": [],
+        "output": []
+    }
+}

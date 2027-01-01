@@ -18,7 +18,7 @@
  *
  * @link https://OpenRegister.app
  *
- * @spec openspec/changes/nextcloud-entity-relations/tasks.md
+ * @spec openspec/specs/nextcloud-entity-relations/spec.md
  */
 
 declare(strict_types=1);
@@ -36,9 +36,6 @@ use OCP\IRequest;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 
-/**
- * @coversDefaultClass \OCA\OpenRegister\Controller\CalendarEventsController
- */
 class CalendarEventsControllerListEventsNotFoundTest extends TestCase {
 
 	/**

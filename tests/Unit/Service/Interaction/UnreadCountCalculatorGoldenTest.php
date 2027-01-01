@@ -28,22 +28,22 @@ namespace OCA\OpenRegister\Tests\Unit\Service\Interaction;
 
 use DateTime;
 use OCA\OpenRegister\Db\ObjectEntity;
-use OCA\OpenRegister\Db\ObjectReadState;
 use OCA\OpenRegister\Files\Db\FileMapperInterface;
 use OCA\OpenRegister\Service\Interaction\SubstantiveChangeEvaluator;
 use OCA\OpenRegister\Service\Interaction\UnreadCountCalculator;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 use RuntimeException;
 
 /**
  * Golden pins for the unread badge counts.
- *
- * @covers \OCA\OpenRegister\Service\Interaction\UnreadCountCalculator
- * @uses \OCA\OpenRegister\Db\ObjectEntity
- * @uses \OCA\OpenRegister\Db\ObjectReadState
- * @uses \OCA\OpenRegister\Service\Interaction\SubResourceWindow
  */
+#[CoversClass(\OCA\OpenRegister\Service\Interaction\UnreadCountCalculator::class)]
+#[UsesClass(\OCA\OpenRegister\Db\ObjectEntity::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Interaction\SubResourceWindow::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Service\Interaction\SeenMoments::class)]
 class UnreadCountCalculatorGoldenTest extends TestCase {
 
 	/**
@@ -123,18 +123,17 @@ class UnreadCountCalculatorGoldenTest extends TestCase {
 	 * @return void
 	 */
 	public function testCounts(): void {
-		$state = new ObjectReadState();
-		$state->setLastSeenAt(new DateTime('2026-01-10T00:00:00+00:00'));
-		$state->setSubSeen(['notes' => '2026-01-05T00:00:00+00:00', 'tasks' => 'garbage', 'files' => '']);
+		$seenAt  = new DateTime('2026-01-10T00:00:00+00:00');
+		$subSeen = ['notes' => '2026-01-05T00:00:00+00:00', 'tasks' => 'garbage', 'files' => ''];
 
 		$noBody = new ObjectEntity();
 		$noBody->setUuid('u-2');
 
 		$got = [
-			'never seen'    => $this->calculator(files: $this->files())->countsFor(object: $this->object(), state: null),
-			'seen'          => $this->calculator(files: $this->files())->countsFor(object: $this->object(), state: $state),
-			'files throw'   => $this->calculator(files: null)->countsFor(object: $this->object(), state: $state),
-			'no body'       => $this->calculator(files: [])->countsFor(object: $noBody, state: null),
+			'never seen'    => $this->calculator(files: $this->files())->countsFor(object: $this->object(), lastSeenAt: null),
+			'seen'          => $this->calculator(files: $this->files())->countsFor(object: $this->object(), lastSeenAt: $seenAt, subSeen: $subSeen),
+			'files throw'   => $this->calculator(files: null)->countsFor(object: $this->object(), lastSeenAt: $seenAt, subSeen: $subSeen),
+			'no body'       => $this->calculator(files: [])->countsFor(object: $noBody, lastSeenAt: null),
 		];
 
 		$this->assertSame(

@@ -76,10 +76,14 @@ class WebhookRetryJobLogTrailTest extends TestCase {
 		$logMapper = $this->createMock(WebhookLogMapper::class);
 		$logMapper->method('findFailedForRetry')->willReturn([]);
 		$job = new WebhookRetryJob(
-			$this->createMock(ITimeFactory::class),
-			new WebhookDeliveryStores($this->createMock(WebhookMapper::class), $logMapper),
-			$this->createMock(WebhookService::class),
-			$logger
+			runtime: new \OCA\OpenRegister\BackgroundJob\JobRuntime(
+				time: $this->createMock(ITimeFactory::class),
+				logger: $logger
+			),
+			services: new \OCA\OpenRegister\BackgroundJob\Support\WebhookRetryServices(
+				stores: new WebhookDeliveryStores($this->createMock(WebhookMapper::class), $logMapper),
+				webhookService: $this->createMock(WebhookService::class)
+			)
 		);
 
 		$this->runJob($job);
@@ -129,10 +133,14 @@ class WebhookRetryJobLogTrailTest extends TestCase {
 			}
 		);
 		$job = new WebhookRetryJob(
-			$this->createMock(ITimeFactory::class),
-			new WebhookDeliveryStores($hookMapper, $logMapper),
-			$service,
-			$logger
+			runtime: new \OCA\OpenRegister\BackgroundJob\JobRuntime(
+				time: $this->createMock(ITimeFactory::class),
+				logger: $logger
+			),
+			services: new \OCA\OpenRegister\BackgroundJob\Support\WebhookRetryServices(
+				stores: new WebhookDeliveryStores($hookMapper, $logMapper),
+				webhookService: $service
+			)
 		);
 
 		$this->runJob($job);

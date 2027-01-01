@@ -28,7 +28,6 @@ use OCA\OpenRegister\Db\SchemaMapper;
 use OCA\OpenRegister\Event\ObjectUpdatingEvent;
 use OCA\OpenRegister\Listener\RequiredWhenListener;
 use OCA\OpenRegister\Kernel\Contracts\Core\EventSchemaLookup;
-use OCA\OpenRegister\Service\Schemas\RequiredWhenRefusals;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
@@ -64,7 +63,7 @@ final class RequiredWhenListenerTailTest extends TestCase {
 				new SchemaCatalog($this->createMock(RegisterMapperInterface::class), $mapper, $this->createMock(MagicMapperInterface::class)),
 				$this->createMock(LoggerInterface::class)
 			),
-			rules: new RequiredWhenRefusals()
+			rules: new \OCA\OpenRegister\Service\Schemas\RequiredWhenRefusals()
 		);
 
 		$object = new ObjectEntity();

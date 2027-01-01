@@ -1,11 +1,12 @@
-/**
+/*!
  * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
  * SPDX-License-Identifier: EUPL-1.2
  *
  * The pending change panel: a held change with its delta, submitter and approval task.
  *
- * @spec openspec/changes/records-change-held-for-approval/tasks.md#4.1
+ * @spec openspec/specs/approval-workflow/spec.md
  */
+
 import axios from '@nextcloud/axios'
 import { flushPromises, mount, RouterLinkStub } from '@vue/test-utils'
 import PendingChangePanel from './PendingChangePanel.vue'

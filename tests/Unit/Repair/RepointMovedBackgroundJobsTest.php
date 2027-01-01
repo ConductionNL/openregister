@@ -14,18 +14,20 @@ namespace OCA\OpenRegister\Tests\Unit\Repair;
 use OCA\OpenRegister\AppInfo\ClassAliasMap;
 use OCA\OpenRegister\BackgroundJob\LogCleanUpTask;
 use OCA\OpenRegister\Repair\RepointMovedBackgroundJobs;
+use OCA\OpenRegister\Repair\Support\MovedJobRepointing;
+use OCA\OpenRegister\Repair\Support\MovedJobTargets;
 use OCA\OpenRegister\Service\Operations\MovedJobState;
 use OCP\BackgroundJob\IJob;
 use OCP\BackgroundJob\IJobList;
 use OCP\Migration\IOutput;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 use RuntimeException;
 
-/**
- * @covers \OCA\OpenRegister\Repair\RepointMovedBackgroundJobs
- * @uses   \OCA\OpenRegister\AppInfo\ClassAliasMap
- */
+#[CoversClass(\OCA\OpenRegister\Repair\RepointMovedBackgroundJobs::class)]
+#[UsesClass(\OCA\OpenRegister\AppInfo\ClassAliasMap::class)]
 final class RepointMovedBackgroundJobsTest extends TestCase {
 
 	private const OLD = 'OCA\\OpenRegister\\Old\\LogCleanUpTask';
@@ -46,12 +48,7 @@ final class RepointMovedBackgroundJobsTest extends TestCase {
 			}
 		);
 
-		$step = new RepointMovedBackgroundJobs(
-			$jobList,
-			new ClassAliasMap(entries: [self::OLD => ['class' => LogCleanUpTask::class, 'eager' => false]]),
-			$this->createMock(LoggerInterface::class),
-			$state
-		);
+		$step = new RepointMovedBackgroundJobs(new MovedJobRepointing(new MovedJobTargets($jobList, $state), $this->createMock(LoggerInterface::class)), new ClassAliasMap(entries: [self::OLD => ['class' => LogCleanUpTask::class, 'eager' => false]]));
 		$step->run($this->createMock(IOutput::class));
 
 		$this->assertSame(
@@ -75,12 +72,7 @@ final class RepointMovedBackgroundJobsTest extends TestCase {
 		$calls   = [];
 		$jobList = $this->jobListWith(rows: [], calls: $calls);
 
-		$step = new RepointMovedBackgroundJobs(
-			$jobList,
-			new ClassAliasMap(entries: ['OCA\\OpenRegister\\Old\\Thing' => ['class' => self::class, 'eager' => false]]),
-			$this->createMock(LoggerInterface::class),
-			$this->createMock(MovedJobState::class)
-		);
+		$step = new RepointMovedBackgroundJobs(new MovedJobRepointing(new MovedJobTargets($jobList, $this->createMock(MovedJobState::class)), $this->createMock(LoggerInterface::class)), new ClassAliasMap(entries: ['OCA\\OpenRegister\\Old\\Thing' => ['class' => self::class, 'eager' => false]]));
 		$step->run($this->createMock(IOutput::class));
 
 		$this->assertSame([], $calls);
@@ -99,17 +91,12 @@ final class RepointMovedBackgroundJobsTest extends TestCase {
 		$output = $this->createMock(IOutput::class);
 		$output->expects($this->exactly(2))->method('warning');
 
-		$step = new RepointMovedBackgroundJobs(
-			$jobList,
-			new ClassAliasMap(
+		$step = new RepointMovedBackgroundJobs(new MovedJobRepointing(new MovedJobTargets($jobList, $this->createMock(MovedJobState::class)), $this->createMock(LoggerInterface::class)), new ClassAliasMap(
 				entries: [
 					self::OLD => ['class' => LogCleanUpTask::class, 'eager' => false],
 					self::OLD.'2' => ['class' => LogCleanUpTask::class, 'eager' => false],
 				]
-			),
-			$this->createMock(LoggerInterface::class),
-			$this->createMock(MovedJobState::class)
-		);
+			));
 		$step->run($output);
 	}//end testAFailureIsReportedAndDoesNotStopTheRun()
 
@@ -119,12 +106,7 @@ final class RepointMovedBackgroundJobsTest extends TestCase {
 	 * @return void
 	 */
 	public function testItHasAName(): void {
-		$step = new RepointMovedBackgroundJobs(
-			$this->createMock(IJobList::class),
-			new ClassAliasMap(entries: []),
-			$this->createMock(LoggerInterface::class),
-			$this->createMock(MovedJobState::class)
-		);
+		$step = new RepointMovedBackgroundJobs(new MovedJobRepointing(new MovedJobTargets($this->createMock(IJobList::class), $this->createMock(MovedJobState::class)), $this->createMock(LoggerInterface::class)), new ClassAliasMap(entries: []));
 
 		$this->assertStringContainsString('background jobs', $step->getName());
 	}//end testItHasAName()

@@ -24,77 +24,87 @@ namespace OCA\OpenRegister\Tests\Unit\Service\ExampleSet;
 
 use OCA\OpenRegister\Service\ExampleSet\ExampleSetFillScope;
 use OCA\OpenRegister\Service\ExampleSet\ExampleSetValues;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 
-/**
- * @covers \OCA\OpenRegister\Service\ExampleSet\ExampleSetCatalogue
- * @covers \OCA\OpenRegister\Service\ExampleSet\ExampleSetCastShape
- * @uses \OCA\OpenRegister\Service\ExampleSet\ExampleSetValues
- * @uses \OCA\OpenRegister\Service\ExampleSet\ExampleSetFillScope
- * @uses \OCA\OpenRegister\Service\ExampleSet\CastOrganisationsRun
- * @uses \OCA\OpenRegister\Service\ExampleSet\ExampleSetAccessLinks
- * @uses \OCA\OpenRegister\Service\ExampleSet\ExampleSetAccessLinkMint
- * @uses \OCA\OpenRegister\Service\ExampleSet\ExampleSetAppAndHistoryRowKinds
- * @uses \OCA\OpenRegister\Service\ExampleSet\ExampleSetAppConfig
- * @uses \OCA\OpenRegister\Service\ExampleSet\ExampleSetAppRowKinds
- * @uses \OCA\OpenRegister\Service\ExampleSet\ExampleSetAppointments
- * @uses \OCA\OpenRegister\Service\ExampleSet\ExampleSetArchival
- * @uses \OCA\OpenRegister\Service\ExampleSet\ExampleSetAuditEntries
- * @uses \OCA\OpenRegister\Service\ExampleSet\ExampleSetCasePlans
- * @uses \OCA\OpenRegister\Service\ExampleSet\ExampleSetCastOrganisations
- * @uses \OCA\OpenRegister\Service\ExampleSet\ExampleSetChangeFields
- * @uses \OCA\OpenRegister\Service\ExampleSet\ExampleSetChangeFollower
- * @uses \OCA\OpenRegister\Service\ExampleSet\ExampleSetChangeReadBack
- * @uses \OCA\OpenRegister\Service\ExampleSet\ExampleSetChanges
- * @uses \OCA\OpenRegister\Service\ExampleSet\ExampleSetChangeTarget
- * @uses \OCA\OpenRegister\Service\ExampleSet\ExampleSetCollectivesPages
- * @uses \OCA\OpenRegister\Service\ExampleSet\ExampleSetConfigShape
- * @uses \OCA\OpenRegister\Service\ExampleSet\ExampleSetConfigStore
- * @uses \OCA\OpenRegister\Service\ExampleSet\ExampleSetDeckCards
- * @uses \OCA\OpenRegister\Service\ExampleSet\ExampleSetEmailLinks
- * @uses \OCA\OpenRegister\Service\ExampleSet\ExampleSetEngineKinds
- * @uses \OCA\OpenRegister\Service\ExampleSet\ExampleSetExportRuns
- * @uses \OCA\OpenRegister\Service\ExampleSet\ExampleSetFiles
- * @uses \OCA\OpenRegister\Service\ExampleSet\ExampleSetOwnFilesAccount
- * @uses \OCA\OpenRegister\Service\ExampleSet\ExampleSetFillRun
- * @uses \OCA\OpenRegister\Service\ExampleSet\ExampleSetFlows
- * @uses \OCA\OpenRegister\Service\ExampleSet\ExampleSetFragmentFile
- * @uses \OCA\OpenRegister\Service\ExampleSet\ExampleSetFragmentShape
- * @uses \OCA\OpenRegister\Service\ExampleSet\ExampleSetGrants
- * @uses \OCA\OpenRegister\Service\ExampleSet\ExampleSetHistoryRowKinds
- * @uses \OCA\OpenRegister\Service\ExampleSet\ExampleSetInstaller
- * @uses \OCA\OpenRegister\Service\ExampleSet\ExampleSetInstallerObjects
- * @uses \OCA\OpenRegister\Service\ExampleSet\ExampleSetInstallerSetup
- * @uses \OCA\OpenRegister\Service\ExampleSet\ExampleSetInstallerWriters
- * @uses \OCA\OpenRegister\Service\ExampleSet\ExampleSetInstance
- * @uses \OCA\OpenRegister\Service\ExampleSet\ExampleSetOrganisationCreator
- * @uses \OCA\OpenRegister\Service\ExampleSet\ExampleSetLinkRowKinds
- * @uses \OCA\OpenRegister\Service\ExampleSet\ExampleSetLock
- * @uses \OCA\OpenRegister\Service\ExampleSet\ExampleSetMoment
- * @uses \OCA\OpenRegister\Service\ExampleSet\ExampleSetNotes
- * @uses \OCA\OpenRegister\Service\ExampleSet\ExampleSetOrder
- * @uses \OCA\OpenRegister\Service\ExampleSet\ExampleSetOwnRowKinds
- * @uses \OCA\OpenRegister\Service\ExampleSet\ExampleSetParties
- * @uses \OCA\OpenRegister\Service\ExampleSet\ExampleSetPeople
- * @uses \OCA\OpenRegister\Service\ExampleSet\ExampleSetPrerequisites
- * @uses \OCA\OpenRegister\Service\ExampleSet\ExampleSetReadStates
- * @uses \OCA\OpenRegister\Service\ExampleSet\ExampleSetRecord
- * @uses \OCA\OpenRegister\Service\ExampleSet\ExampleSetRemover
- * @uses \OCA\OpenRegister\Service\ExampleSet\ExampleSetPeopleRemoval
- * @uses \OCA\OpenRegister\Service\ExampleSet\ExampleSetRemoverObjects
- * @uses \OCA\OpenRegister\Service\ExampleSet\ExampleSetRemoverRows
- * @uses \OCA\OpenRegister\Service\ExampleSet\ExampleSetRemoverSettings
- * @uses \OCA\OpenRegister\Service\ExampleSet\ExampleSetTalkConversations
- * @uses \OCA\OpenRegister\Service\ExampleSet\ExampleSetTasks
- * @uses \OCA\OpenRegister\Service\ExampleSet\ExampleSetUserPreferences
- * @uses \OCA\OpenRegister\Service\ExampleSet\ExampleSetWatchers
- * @uses \OCA\OpenRegister\Service\ExampleSet\ExampleSetWorkRowKinds
- * @uses \OCA\OpenRegister\Service\ExampleSet\ExampleSetWrittenValue
- * @uses \OCA\OpenRegister\Service\ExampleSet\FragmentOrdering
- * @uses   \OCA\OpenRegister\Notifications\Service\ExampleSet\ExampleSetTimelineEntries
- * @uses   \OCA\OpenRegister\Search\Service\ExampleSet\ExampleSetViews
- * @uses \OCA\OpenRegister\AppInfo\ClassAliasMap
- */
+#[CoversClass(\OCA\OpenRegister\Service\ExampleSet\ExampleSetCatalogue::class)]
+#[CoversClass(\OCA\OpenRegister\Service\ExampleSet\ExampleSetCastShape::class)]
+#[UsesClass(\OCA\OpenRegister\Service\ExampleSet\ExampleSetValues::class)]
+#[UsesClass(\OCA\OpenRegister\Service\ExampleSet\ExampleSetFillScope::class)]
+#[UsesClass(\OCA\OpenRegister\Service\ExampleSet\CastOrganisationsRun::class)]
+#[UsesClass(\OCA\OpenRegister\Service\ExampleSet\ExampleSetAccessLinks::class)]
+#[UsesClass(\OCA\OpenRegister\Service\ExampleSet\ExampleSetAccessLinkMint::class)]
+#[UsesClass(\OCA\OpenRegister\Service\ExampleSet\ExampleSetAppAndHistoryRowKinds::class)]
+#[UsesClass(\OCA\OpenRegister\Service\ExampleSet\ExampleSetAppConfig::class)]
+#[UsesClass(\OCA\OpenRegister\Service\ExampleSet\ExampleSetAppRowKinds::class)]
+#[UsesClass(\OCA\OpenRegister\Service\ExampleSet\ExampleSetAppointments::class)]
+#[UsesClass(\OCA\OpenRegister\Service\ExampleSet\ExampleSetArchival::class)]
+#[UsesClass(\OCA\OpenRegister\Service\ExampleSet\ExampleSetAuditEntries::class)]
+#[UsesClass(\OCA\OpenRegister\Service\ExampleSet\ExampleSetCasePlans::class)]
+#[UsesClass(\OCA\OpenRegister\Service\ExampleSet\ExampleSetCastOrganisations::class)]
+#[UsesClass(\OCA\OpenRegister\Service\ExampleSet\ExampleSetChangeFields::class)]
+#[UsesClass(\OCA\OpenRegister\Service\ExampleSet\ExampleSetChangeFollower::class)]
+#[UsesClass(\OCA\OpenRegister\Service\ExampleSet\ExampleSetChangeReadBack::class)]
+#[UsesClass(\OCA\OpenRegister\Service\ExampleSet\ExampleSetChanges::class)]
+#[UsesClass(\OCA\OpenRegister\Service\ExampleSet\ExampleSetChangeTarget::class)]
+#[UsesClass(\OCA\OpenRegister\Service\ExampleSet\ExampleSetCollectivesPages::class)]
+#[UsesClass(\OCA\OpenRegister\Service\ExampleSet\ExampleSetConfigShape::class)]
+#[UsesClass(\OCA\OpenRegister\Service\ExampleSet\ExampleSetConfigStore::class)]
+#[UsesClass(\OCA\OpenRegister\Service\ExampleSet\ExampleSetDeckCards::class)]
+#[UsesClass(\OCA\OpenRegister\Service\ExampleSet\ExampleSetEmailLinks::class)]
+#[UsesClass(\OCA\OpenRegister\Service\ExampleSet\ExampleSetEngineKinds::class)]
+#[UsesClass(\OCA\OpenRegister\Service\ExampleSet\ExampleSetExportRuns::class)]
+#[UsesClass(\OCA\OpenRegister\Service\ExampleSet\ExampleSetFiles::class)]
+#[UsesClass(\OCA\OpenRegister\Service\ExampleSet\ExampleSetOwnFilesAccount::class)]
+#[UsesClass(\OCA\OpenRegister\Service\ExampleSet\ExampleSetFillRun::class)]
+#[UsesClass(\OCA\OpenRegister\Service\ExampleSet\ExampleSetFlows::class)]
+#[UsesClass(\OCA\OpenRegister\Service\ExampleSet\ExampleSetFragmentFile::class)]
+#[UsesClass(\OCA\OpenRegister\Service\ExampleSet\ExampleSetFragmentShape::class)]
+#[UsesClass(\OCA\OpenRegister\Service\ExampleSet\ExampleSetGrants::class)]
+#[UsesClass(\OCA\OpenRegister\Service\ExampleSet\ExampleSetHistoryRowKinds::class)]
+#[UsesClass(\OCA\OpenRegister\Service\ExampleSet\ExampleSetInstaller::class)]
+#[UsesClass(\OCA\OpenRegister\Service\ExampleSet\ExampleSetInstallerObjects::class)]
+#[UsesClass(\OCA\OpenRegister\Service\ExampleSet\ExampleSetInstallerSetup::class)]
+#[UsesClass(\OCA\OpenRegister\Service\ExampleSet\ExampleSetInstallerWriters::class)]
+#[UsesClass(\OCA\OpenRegister\Service\ExampleSet\ExampleSetInstance::class)]
+#[UsesClass(\OCA\OpenRegister\Service\ExampleSet\ExampleSetOrganisationCreator::class)]
+#[UsesClass(\OCA\OpenRegister\Service\ExampleSet\ExampleSetLinkRowKinds::class)]
+#[UsesClass(\OCA\OpenRegister\Service\ExampleSet\ExampleSetLock::class)]
+#[UsesClass(\OCA\OpenRegister\Service\ExampleSet\ExampleSetMoment::class)]
+#[UsesClass(\OCA\OpenRegister\Service\ExampleSet\ExampleSetNotes::class)]
+#[UsesClass(\OCA\OpenRegister\Service\ExampleSet\ExampleSetOrder::class)]
+#[UsesClass(\OCA\OpenRegister\Service\ExampleSet\ExampleSetOwnRowKinds::class)]
+#[UsesClass(\OCA\OpenRegister\Service\ExampleSet\ExampleSetParties::class)]
+#[UsesClass(\OCA\OpenRegister\Service\ExampleSet\ExampleSetPeople::class)]
+#[UsesClass(\OCA\OpenRegister\Service\ExampleSet\ExampleSetPrerequisites::class)]
+#[UsesClass(\OCA\OpenRegister\Service\ExampleSet\ExampleSetReadStates::class)]
+#[UsesClass(\OCA\OpenRegister\Service\ExampleSet\ExampleSetRecord::class)]
+#[UsesClass(\OCA\OpenRegister\Service\ExampleSet\ExampleSetRemover::class)]
+#[UsesClass(\OCA\OpenRegister\Service\ExampleSet\ExampleSetPeopleRemoval::class)]
+#[UsesClass(\OCA\OpenRegister\Service\ExampleSet\ExampleSetRemoverObjects::class)]
+#[UsesClass(\OCA\OpenRegister\Service\ExampleSet\ExampleSetRemoverRows::class)]
+#[UsesClass(\OCA\OpenRegister\Service\ExampleSet\ExampleSetRemoverSettings::class)]
+#[UsesClass(\OCA\OpenRegister\Service\ExampleSet\ExampleSetTalkConversations::class)]
+#[UsesClass(\OCA\OpenRegister\Service\ExampleSet\ExampleSetTasks::class)]
+#[UsesClass(\OCA\OpenRegister\Service\ExampleSet\ExampleSetUserPreferences::class)]
+#[UsesClass(\OCA\OpenRegister\Service\ExampleSet\ExampleSetWatchers::class)]
+#[UsesClass(\OCA\OpenRegister\Service\ExampleSet\ExampleSetWorkRowKinds::class)]
+#[UsesClass(\OCA\OpenRegister\Service\ExampleSet\ExampleSetWrittenValue::class)]
+#[UsesClass(\OCA\OpenRegister\Service\ExampleSet\FragmentOrdering::class)]
+#[UsesClass(\OCA\OpenRegister\Notifications\Service\ExampleSet\ExampleSetTimelineEntries::class)]
+#[UsesClass(\OCA\OpenRegister\Search\Service\ExampleSet\ExampleSetViews::class)]
+#[UsesClass(\OCA\OpenRegister\AppInfo\ClassAliasMap::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Service\ExampleSet\ExampleSetChangeResolver::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Service\ExampleSet\ExampleSetEventIcs::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Service\ExampleSet\ExampleSetSeedShape::class)]
 class ConductionCastTest extends ExampleSetTestCase {
+
+	/**
+	 * Role groups an app creates at install: a set only adds members to them.
+	 *
+	 * @var array<int, string>
+	 */
+	private const APP_ROLE_GROUPS = ['sales', 'shillinq_auditor'];
 
 	/**
 	 * The gathered conduction set.
@@ -120,7 +130,7 @@ class ConductionCastTest extends ExampleSetTestCase {
 
 		$this->assertSame('Conduction (demo)', $plan['title']);
 		$this->assertSame([], $plan['requires']);
-		$this->assertSame(['conduction-medewerkers', 'conduction-dienstverlening'], array_values(array_column($plan['cast']['groups'], 'gid')));
+		$this->assertSame(['conduction-medewerkers', 'conduction-dienstverlening', 'sales', 'shillinq_auditor'], array_values(array_column($plan['cast']['groups'], 'gid')));
 		$this->assertSame(
 			['noor' => 'noor', 'jules' => 'jules', 'sam' => 'sam', 'fenna' => 'fenna', 'joris' => 'joris', 'fatima' => 'fatima.elidrissi', 'bramkoster' => 'bram.koster', 'sanne' => 'sanne.devries.nw'],
 			array_map(static fn (array $p): string => $p['uid'], array_filter($people, static fn (array $p): bool => isset($p['uid']) === true))
@@ -143,7 +153,8 @@ class ConductionCastTest extends ExampleSetTestCase {
 	}//end testTheCastGathers()
 
 	/**
-	 * Each staff member is in the staff group and Team Dienstverlening, with a short job title as role.
+	 * Each staff member is in the staff group and Team Dienstverlening, and reads the leads and invoices
+	 * Commercieel shows (pipelinq's sales group, shillinq's read-only auditor group), with a short job title as role.
 	 *
 	 * @return void
 	 */
@@ -154,7 +165,7 @@ class ConductionCastTest extends ExampleSetTestCase {
 				continue;
 			}
 
-			$this->assertSame(['medewerkers', 'dienstverlening'], $person['groups'], $key);
+			$this->assertSame(['medewerkers', 'dienstverlening', 'verkoop', 'facturenlezen'], $person['groups'], $key);
 			$this->assertCount(1, $person['roles'], $key);
 			$this->assertLessThanOrEqual(20, mb_strlen($person['roles'][0]), $key);
 		}
@@ -185,13 +196,15 @@ class ConductionCastTest extends ExampleSetTestCase {
 
 	/**
 	 * No account id or group id is one another shipped set also uses, so the sets can share an instance.
+	 * The apps' own role groups are the exception: pipelinq and shillinq create them at install, so no set
+	 * creates or removes them.
 	 *
 	 * @return void
 	 */
 	public function testNoAccountOrGroupClashesWithTheOtherSets(): void {
 		$plan = $this->plan();
 		$ids  = array_filter(array_column($plan['cast']['people'], 'uid'));
-		$gids = array_column($plan['cast']['groups'], 'gid');
+		$gids = array_values(array_diff(array_column($plan['cast']['groups'], 'gid'), self::APP_ROLE_GROUPS));
 		foreach (['frankendesk', 'kvk', 'voorbeeldzaken', 'zuiddrecht', 'zuidwaard'] as $other) {
 			$cast   = json_decode((string) file_get_contents(dirname(__DIR__, 4).'/lib/Settings/example-sets/'.$other.'.json'), true);
 			$theirs = array_filter(array_column($cast['cast']['people'], 'uid'));

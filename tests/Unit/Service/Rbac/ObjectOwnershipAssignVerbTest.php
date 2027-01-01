@@ -14,14 +14,14 @@
  * SPDX-License-Identifier: EUPL-1.2
  * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
  *
- * @spec openspec/changes/grants-that-follow-a-slot-a-relation-or-a-reason/specs/rbac-scopes/spec.md
+ * @spec openspec/specs/rbac-scopes/spec.md
  */
 
 declare(strict_types=1);
 
 namespace OCA\OpenRegister\Tests\Unit\Service\Rbac;
 
-use OCA\OpenRegister\Service\Rbac\OwnershipReassignment;
+use OCA\OpenRegister\Kernel\Contracts\Core\OwnershipReassignment;
 use OCA\OpenRegister\Service\Rbac\OwnershipHandover;
 use OCA\OpenRegister\Service\Rbac\ClaimReach;
 use OCA\OpenRegister\Service\Rbac\OwnedRecord;
@@ -566,7 +566,7 @@ class ObjectOwnershipAssignVerbTest extends TestCase {
 		$slim = new PartialObjectEntity();
 		$slim->setUuid('uuid-slim');
 		$slim->setOwner('alice');
-		$this->magicMapper->method('findAcrossAllSources')->willReturn(['object' => $slim]);
+		$this->magicMapper->method('findAcross')->willReturn(['object' => $slim]);
 		$this->family(
 			children: [
 				'uuid-1' => [$this->record(uuid: 'uuid-bob', owner: 'bob'), $this->record(uuid: 'uuid-child', owner: 'alice'), $slim],

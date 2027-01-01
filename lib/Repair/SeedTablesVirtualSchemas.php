@@ -33,6 +33,7 @@ declare(strict_types=1);
 
 namespace OCA\OpenRegister\Repair;
 
+use OCA\OpenRegister\Repair\Support\TablesVirtualSchemaSeeding;
 use OCA\OpenRegister\Service\ObjectSource\TablesCatalogueInterface;
 use OCA\OpenRegister\Service\ObjectSource\TablesSchemaReconcilerInterface;
 use OCP\IGroupManager;
@@ -46,21 +47,39 @@ use Throwable;
  */
 class SeedTablesVirtualSchemas implements IRepairStep {
 	/**
+	 * Guarded gateway to Tables services.
+	 *
+	 * @var TablesCatalogueInterface
+	 */
+	private readonly TablesCatalogueInterface $reader;
+
+	/**
+	 * Schema reconcile logic.
+	 *
+	 * @var TablesSchemaReconcilerInterface
+	 */
+	private readonly TablesSchemaReconcilerInterface $syncService;
+
+	/**
+	 * Admin-user enumeration.
+	 *
+	 * @var IGroupManager
+	 */
+	private readonly IGroupManager $groupManager;
+
+	/**
 	 * Constructor.
 	 *
-	 * @param TablesCatalogueInterface $reader Guarded gateway to Tables services.
-	 * @param TablesSchemaReconcilerInterface $syncService Schema reconcile logic.
-	 * @param IGroupManager $groupManager Admin-user enumeration.
-	 * @param LoggerInterface $logger Logger for seed diagnostics.
-	 *
-	 * @return void
+	 * @param TablesVirtualSchemaSeeding $seeding The Tables catalogue, the schema reconciler and the group manager.
+	 * @param LoggerInterface            $logger  Logger for seed diagnostics.
 	 */
 	public function __construct(
-		private readonly TablesCatalogueInterface $reader,
-		private readonly TablesSchemaReconcilerInterface $syncService,
-		private readonly IGroupManager $groupManager,
+		TablesVirtualSchemaSeeding $seeding,
 		private readonly LoggerInterface $logger,
 	) {
+		$this->reader = $seeding->sources->reader;
+		$this->syncService = $seeding->sources->syncService;
+		$this->groupManager = $seeding->groupManager;
 	}//end __construct()
 
 	/**

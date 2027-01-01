@@ -27,8 +27,8 @@ declare(strict_types=1);
 
 namespace OCA\OpenRegister\Service;
 
-use OCA\OpenRegister\Db\Translation;
-use OCA\OpenRegister\Db\TranslationEdit;
+use OCA\OpenRegister\Kernel\Contracts\Core\TranslationEdit;
+use OCA\OpenRegister\Kernel\Contracts\Value\TranslationStatus;
 use OCA\OpenRegister\Service\Translation\DetailedTranslationProviderInterface;
 use OCA\OpenRegister\Service\Translation\TranslationOutcome;
 use OCA\OpenRegister\Service\Translation\TranslationProviderInterface;
@@ -78,14 +78,24 @@ final class PropertyTranslator {
 			return ['translated' => false, 'text' => 'provider-returned-empty'];
 		}
 
-		$status = Translation::STATUS_MACHINE_TRANSLATED;
-		if ($outcome->keptTheGlossary() === false) {
-			$status = Translation::STATUS_DRAFT;
-		}
-
-		$this->mirrorTranslation(translation: $translation, value: $outcome->text, status: $status);
+		$this->mirrorTranslation(translation: $translation, value: $outcome->text, status: self::statusOf(outcome: $outcome));
 		return ['translated' => true, 'text' => $outcome->text, 'draft' => $outcome->reason()];
 	}//end translate()
+
+	/**
+	 * The status a usable answer is stored with: a draft when it missed a glossary term.
+	 *
+	 * @param TranslationOutcome $outcome The provider's answer.
+	 *
+	 * @return string A TranslationStatus value.
+	 */
+	private static function statusOf(TranslationOutcome $outcome): string {
+		if ($outcome->keptTheGlossary() === false) {
+			return TranslationStatus::DRAFT;
+		}
+
+		return TranslationStatus::MACHINE_TRANSLATED;
+	}//end statusOf()
 
 	/**
 	 * The provider's answer: with the glossary terms it missed when the provider reports them.
@@ -145,7 +155,7 @@ final class PropertyTranslator {
 	 *
 	 * @return void
 	 */
-	private function mirrorTranslation(PropertyTranslation $translation, string $value, string $status=Translation::STATUS_MACHINE_TRANSLATED): void {
+	private function mirrorTranslation(PropertyTranslation $translation, string $value, string $status=TranslationStatus::MACHINE_TRANSLATED): void {
 		try {
 			$this->stores->translationMapper->upsert(
 				slot: $translation->targetSlot(),

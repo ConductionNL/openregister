@@ -1,4 +1,4 @@
-/**
+/*!
  * Function handlers the manifest names. main.js hands them to CnAppRoot as
  * `kind: 'handler'` entries of the v2 registry (ADR-036).
  *
@@ -55,7 +55,7 @@ export const CONNECTION_REPORT_DIALOG = 'connectionReport'
  * store names it as the active dialog.
  *
  * @return {void}
- * @spec openspec/changes/archive/2026-12-05-connections-daily-report-mail/tasks.md#task-4.1
+ * @spec openspec/specs/scheduled-report-jobs/spec.md
  */
 export function openConnectionReportDialog() {
 	useNavigationStore(pinia).setDialog(CONNECTION_REPORT_DIALOG)
@@ -70,7 +70,7 @@ export const IMPORT_FLOWS_MODAL = 'importFlows'
  * The Flows page's Import flows header action: opens ImportFlows.
  *
  * @return {void}
- * @spec openspec/changes/portable-flows/specs/flow-portability/spec.md#requirement-an-administrator-imports-flows-after-a-preview
+ * @spec openspec/specs/flow-portability/spec.md#requirement-an-administrator-imports-flows-after-a-preview
  */
 export function openFlowImport() {
 	useNavigationStore(pinia).setModal(IMPORT_FLOWS_MODAL)
@@ -81,7 +81,7 @@ export function openFlowImport() {
  *
  * @param {{selectedIds: Array<string>}} scope The selection.
  * @return {Promise<void>}
- * @spec openspec/changes/portable-flows/specs/flow-portability/spec.md#requirement-an-administrator-exports-flows-through-the-api
+ * @spec openspec/specs/flow-portability/spec.md#requirement-an-administrator-exports-flows-through-the-api
  */
 export async function exportSelectedFlows(scope) {
 	const ids = scope?.selectedIds ?? []
@@ -103,7 +103,7 @@ export async function exportSelectedFlows(scope) {
  *
  * @param {Error} error The failed request's error.
  * @return {string} The message.
- * @spec openspec/changes/portable-flows/specs/flow-portability/spec.md#requirement-an-administrator-exports-flows-through-the-api
+ * @spec openspec/specs/flow-portability/spec.md#requirement-an-administrator-exports-flows-through-the-api
  */
 function exportFailureMessage(error) {
 	return (

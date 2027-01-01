@@ -22,6 +22,8 @@ declare(strict_types=1);
 
 namespace OCA\OpenRegister\Controller\Support;
 
+use OCA\OpenRegister\Db\ObjectEntity;
+use OCA\OpenRegister\Service\Relation\RelationEndpoint;
 use OCP\IRequest;
 
 /**
@@ -133,7 +135,7 @@ final class ObjectRelationsRequest {
 	 *
 	 * @return array<int, string>|null The values, without blanks.
 	 *
-	 * @spec openspec/changes/archive/2026-12-05-relations-that-travel-and-what-they-expose/specs/referential-integrity/spec.md
+	 * @spec openspec/specs/referential-integrity/spec.md
 	 */
 	public function listParam(string $name): ?array {
 		$value = $this->request->getParam($name);
@@ -166,4 +168,21 @@ final class ObjectRelationsRequest {
 
 		return (int)$reference;
 	}//end idOf()
+
+	/**
+	 * One end of a relation row: the object, in its register and schema.
+	 *
+	 * @param ObjectEntity $object The object.
+	 *
+	 * @return RelationEndpoint The end.
+	 *
+	 * @spec openspec/specs/referential-integrity/spec.md
+	 */
+	public function endpointOf(ObjectEntity $object): RelationEndpoint {
+		return new RelationEndpoint(
+			uuid: (string)$object->getUuid(),
+			register: $this->idOf(reference: $object->getRegister()),
+			schema: $this->idOf(reference: $object->getSchema())
+		);
+	}//end endpointOf()
 }//end class

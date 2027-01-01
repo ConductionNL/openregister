@@ -32,13 +32,13 @@ use OCA\OpenRegister\Service\Settings\SchemaCacheClearers;
 use OCP\AppFramework\IAppContainer;
 use OCP\ICache;
 use OCP\ICacheFactory;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 
-/**
- * @covers \OCA\OpenRegister\Service\Settings\CacheSettingsHandler
- * @uses \OCA\OpenRegister\Service\Settings\SchemaCacheClearers
- */
+#[CoversClass(\OCA\OpenRegister\Service\Settings\CacheSettingsHandler::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Settings\SchemaCacheClearers::class)]
 class CacheSettingsHandlerStatsGoldenTest extends TestCase {
 
 	private const FIXTURE = __DIR__ . '/fixtures/cache-settings-handler-stats-golden.json';

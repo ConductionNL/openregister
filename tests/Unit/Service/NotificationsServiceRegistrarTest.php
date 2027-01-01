@@ -14,21 +14,21 @@ namespace OCA\OpenRegister\Tests\Unit\Service;
 use OCA\OpenRegister\Kernel\Contracts\Core\ObjectWatchMarkersInterface;
 use OCA\OpenRegister\Kernel\Contracts\Notifications\ObjectFollowsInterface;
 use OCA\OpenRegister\Kernel\Contracts\Notifications\ObjectWatchersInterface;
-use OCA\OpenRegister\Service\Flow\FlowWiring;
 use OCA\OpenRegister\Service\Interaction\WatcherService;
 use OCA\OpenRegister\Service\Interaction\WatcherServiceInterface;
 use OCA\OpenRegister\Service\ContractBindings;
 use OCA\OpenRegister\Service\NotificationsServiceRegistrar;
 use OCA\OpenRegister\Tests\Unit\AppHost\RecordingRegistrationContext;
+use OCA\OpenRegister\Service\Flow\FlowWiring;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use ReflectionClass;
 
-/**
- * @covers \OCA\OpenRegister\Service\NotificationsServiceRegistrar
- * @covers \OCA\OpenRegister\Service\NotificationsServiceBindings
- * @uses   \OCA\OpenRegister\Db\DbRegistrar
- * @uses \OCA\OpenRegister\Db\ServiceAliases
- */
+#[CoversClass(\OCA\OpenRegister\Service\NotificationsServiceRegistrar::class)]
+#[CoversClass(\OCA\OpenRegister\Service\NotificationsServiceBindings::class)]
+#[UsesClass(\OCA\OpenRegister\Db\DbRegistrar::class)]
+#[UsesClass(\OCA\OpenRegister\Db\ServiceAliases::class)]
 final class NotificationsServiceRegistrarTest extends TestCase {
 
 	/**
@@ -61,7 +61,7 @@ final class NotificationsServiceRegistrarTest extends TestCase {
 	 * @return void
 	 */
 	public function testContractBindingsDoesNotBindThemAgain(): void {
-		$twice = array_intersect_key(NotificationsServiceRegistrar::BINDINGS, ContractBindings::BINDINGS);
+		$twice = array_intersect_key(NotificationsServiceRegistrar::BINDINGS, ContractBindings::bindings());
 		$this->assertSame([], $twice);
 	}//end testContractBindingsDoesNotBindThemAgain()
 
@@ -83,7 +83,7 @@ final class NotificationsServiceRegistrarTest extends TestCase {
 	public function testTheWatcherPortsAreBoundInThisMap(): void {
 		foreach ([ObjectWatchersInterface::class, ObjectWatchMarkersInterface::class] as $port) {
 			$this->assertSame(expected: WatcherService::class, actual: NotificationsServiceRegistrar::BINDINGS[$port]);
-			$this->assertArrayNotHasKey(key: $port, array: FlowWiring::BINDINGS);
+			$this->assertArrayNotHasKey(key: $port, array: FlowWiring::bindings());
 		}
 	}//end testTheWatcherPortsAreBoundInThisMap()
 }//end class

@@ -15,7 +15,7 @@
  *
  * @link https://OpenRegister.app
  *
- * @spec openspec/changes/object-write-templates-nested-fields/specs/flow-object-write-node/spec.md
+ * @spec openspec/specs/flow-object-write-node/spec.md
  */
 
 declare(strict_types=1);
@@ -42,7 +42,7 @@ final class ObjectWriteTypes {
 	 *
 	 * @return array<mixed, mixed> The payload, cast.
 	 *
-	 * @spec openspec/changes/object-write-templates-nested-fields/specs/flow-object-write-node/spec.md
+	 * @spec openspec/specs/flow-object-write-node/spec.md
 	 */
 	public static function cast(array $payload, array $properties): array {
 		foreach ($payload as $key => $value) {
@@ -74,9 +74,8 @@ final class ObjectWriteTypes {
 			return $value;
 		}
 
-		$type = self::scalarType(definition: $definition);
 		$text = trim($value);
-		return match ($type) {
+		return match (self::scalarType(definition: $definition)) {
 			'integer' => self::toInteger(text: $text, original: $value),
 			'number'  => self::toNumber(text: $text, original: $value),
 			'boolean' => self::toBoolean(text: $text, original: $value),

@@ -24,10 +24,12 @@ namespace OCA\OpenRegister\BackgroundJob;
 
 use DateTime;
 use DateTimeInterface;
+use OCA\OpenRegister\Service\Rbac\StoredTokenGrant;
 use OCA\OpenRegister\Service\Rbac\TokenGrant;
 use OCP\AppFramework\Utility\ITimeFactory;
 use OCP\BackgroundJob\TimedJob;
 use OCP\Notification\IManager as INotificationManager;
+use OCP\Notification\INotification;
 use Psr\Log\LoggerInterface;
 use Throwable;
 
@@ -107,7 +109,7 @@ class TokenGrantLapseJob extends TimedJob {
 			}
 
 			foreach (($this->sources->personalGrants?->all() ?? []) as $token) {
-				$warned += $this->warnForPersonal(uid: $token['uid'], tokenId: $token['tokenId'], now: $now);
+				$warned += $this->warnForPersonal(token: $token, now: $now);
 			}
 
 			$this->logger->info('[TokenGrantLapseJob] Warned {count} holders of lapsing tokens', ['count' => $warned]);
@@ -127,12 +129,10 @@ class TokenGrantLapseJob extends TimedJob {
 	 * @spec openspec/specs/auth-system/spec.md#requirement-a-token-carries-a-required-end-date-and-is-warned-before-it-lapses-req-sat-003
 	 */
 	public function warnFor(array $consumer, DateTimeInterface $now): int {
-		$grant = TokenGrant::fromStored(stored: $consumer['stored'], tokenId: $consumer['tokenId']);
+		$grant = StoredTokenGrant::read(stored: $consumer['stored'], tokenId: $consumer['tokenId']);
 
 		return $this->notifyIfLapsing(
-			grant: $grant,
-			holder: $consumer['holder'],
-			name: $consumer['name'],
+			warning: ['grant' => $grant, 'holder' => $consumer['holder'], 'name' => $consumer['name']],
 			now: $now
 		);
 	}//end warnFor()
@@ -140,21 +140,21 @@ class TokenGrantLapseJob extends TimedJob {
 	/**
 	 * Warn the owner of one personal token when its grant lapses within the window.
 	 *
-	 * @param string            $uid     The token's owner.
-	 * @param string            $tokenId The token id.
-	 * @param DateTimeInterface $now     The sweep's moment.
+	 * @param array{uid: string, tokenId: string} $token The token: its owner and its id, as the personal grant store lists it.
+	 * @param DateTimeInterface                   $now   The sweep's moment.
 	 *
 	 * @return int 1 when the owner was warned, else 0.
 	 *
 	 * @spec openspec/specs/auth-system/spec.md#requirement-a-token-carries-a-required-end-date-and-is-warned-before-it-lapses-req-sat-003
 	 */
-	public function warnForPersonal(string $uid, string $tokenId, DateTimeInterface $now): int {
-		$grant = $this->sources->personalGrants?->grantFor(uid: $uid, tokenId: $tokenId);
+	public function warnForPersonal(array $token, DateTimeInterface $now): int {
+		$uid   = $token['uid'];
+		$grant = $this->sources->personalGrants?->grantFor(uid: $uid, tokenId: $token['tokenId']);
 		if ($grant === null) {
 			return 0;
 		}
 
-		return $this->notifyIfLapsing(grant: $grant, holder: $uid, name: $grant->tokenId, now: $now);
+		return $this->notifyIfLapsing(warning: ['grant' => $grant, 'holder' => $uid, 'name' => $grant->tokenId], now: $now);
 	}//end warnForPersonal()
 
 	/**
@@ -163,37 +163,83 @@ class TokenGrantLapseJob extends TimedJob {
 	 * The notification's object is the grant's token id, so a new warning
 	 * replaces the previous one for the same token instead of stacking.
 	 *
-	 * @param TokenGrant|null   $grant  The grant, or null for none.
-	 * @param string            $holder The user to warn.
-	 * @param string            $name   The token's name in the warning.
-	 * @param DateTimeInterface $now    The sweep's moment.
+	 * @param array{grant: TokenGrant|null, holder: string, name: string} $warning The grant or null, the user to warn, the token's name.
+	 * @param DateTimeInterface                                           $now     The sweep's moment.
 	 *
 	 * @return int 1 when the holder was warned, else 0.
 	 */
-	private function notifyIfLapsing(?TokenGrant $grant, string $holder, string $name, DateTimeInterface $now): int {
-		if ($grant === null || $grant->expiresAt === null || $this->sources->validator->lapsesSoon(grant: $grant, now: $now) === false) {
+	private function notifyIfLapsing(array $warning, DateTimeInterface $now): int {
+		['grant' => $grant, 'holder' => $holder, 'name' => $name] = $warning;
+		if ($this->lapsesSoon(grant: $grant, now: $now) === false || $this->isUser(uid: $holder) === false) {
 			return 0;
 		}
 
-		if ($holder === '' || $this->sources->users->get($holder)?->getUID() !== $holder) {
-			return 0;
-		}
-
-		$notification = $this->notifications->createNotification()
-			->setApp('openregister')
-			->setUser($holder)
-			->setObject(self::OBJECT_TYPE, $grant->tokenId)
-			->setSubject(
+		$this->deliver(
+			notification: $this->notificationFor(holder: $holder, tokenId: $grant->tokenId)->setSubject(
 				self::SUBJECT,
-				[
-					'token' => $name,
-					'endsAt' => $grant->expiresAt->format('Y-m-d'),
-					'daysLeft' => (int)$grant->daysLeft(now: $now),
-				]
-			);
-		$this->notifications->markProcessed($notification);
-		$this->notifications->notify($notification->setDateTime(new DateTime()));
+				['token' => $name, 'endsAt' => $grant->expiresAt->format('Y-m-d'), 'daysLeft' => (int)$grant->daysLeft(now: $now)]
+			)
+		);
 
 		return 1;
 	}//end notifyIfLapsing()
+
+	/**
+	 * Whether there is a grant with an end date that falls within the warning window.
+	 *
+	 * @param TokenGrant|null   $grant The grant, or null for none.
+	 * @param DateTimeInterface $now   The sweep's moment.
+	 *
+	 * @return bool True when the grant lapses soon.
+	 *
+	 * @psalm-assert-if-true TokenGrant $grant
+	 * @psalm-assert-if-true !null $grant->expiresAt
+	 */
+	private function lapsesSoon(?TokenGrant $grant, DateTimeInterface $now): bool {
+		return $grant !== null && $grant->expiresAt !== null && $this->sources->validator->lapsesSoon(grant: $grant, now: $now) === true;
+	}//end lapsesSoon()
+
+	/**
+	 * Whether the uid names an existing user, with exactly that uid.
+	 *
+	 * @param string $uid The uid.
+	 *
+	 * @return bool
+	 *
+	 * @spec openspec/specs/auth-system/spec.md#requirement-a-token-carries-a-required-end-date-and-is-warned-before-it-lapses-req-sat-003
+	 */
+	private function isUser(string $uid): bool {
+		return $uid !== '' && $this->sources->users->get($uid)?->getUID() === $uid;
+	}//end isUser()
+
+	/**
+	 * A lapse warning to the holder about the token, without its subject yet.
+	 *
+	 * @param string $holder  The user to warn.
+	 * @param string $tokenId The token.
+	 *
+	 * @return INotification
+	 *
+	 * @spec openspec/specs/auth-system/spec.md#requirement-a-token-carries-a-required-end-date-and-is-warned-before-it-lapses-req-sat-003
+	 */
+	private function notificationFor(string $holder, string $tokenId): INotification {
+		return $this->notifications->createNotification()
+			->setApp('openregister')
+			->setUser($holder)
+			->setObject(self::OBJECT_TYPE, $tokenId);
+	}//end notificationFor()
+
+	/**
+	 * Replace any earlier warning about the same token, then send this one, dated now.
+	 *
+	 * @param INotification $notification The warning.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/auth-system/spec.md#requirement-a-token-carries-a-required-end-date-and-is-warned-before-it-lapses-req-sat-003
+	 */
+	private function deliver(INotification $notification): void {
+		$this->notifications->markProcessed($notification);
+		$this->notifications->notify($notification->setDateTime(new DateTime()));
+	}//end deliver()
 }//end class

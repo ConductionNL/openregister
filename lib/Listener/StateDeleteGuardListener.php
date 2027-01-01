@@ -100,22 +100,46 @@ class StateDeleteGuardListener implements IEventListener {
 		}
 
 		$object = $event->getObject();
-		$schema = $this->schemaOf(object: $object);
-		if ($schema === null) {
-			return;
-		}
-
-		$block = self::refusingBlock(schema: $schema, data: $object->getObject());
+		$block  = $this->refusingBlockOf(object: $object);
 		if ($block === null) {
 			return;
 		}
 
-		$this->vetoAsConflict(
-			event: $event,
-			refusal: ['code' => self::ERROR_CODE, 'message' => $block['message']],
-			detail: ['state' => $block['state'], 'uuid' => $object->getUuid()]
-		);
+		$this->vetoAsConflict(event: $event, refusal: $this->refusalFor(object: $object, block: $block));
 	}//end handle()
+
+	/**
+	 * The refusal a vetoed delete carries.
+	 *
+	 * @param ObjectEntity                          $object The object about to be deleted.
+	 * @param array{state: string, message: string} $block  The lifecycle block that refuses the delete.
+	 *
+	 * @return array{code: string, message: string, state: string, uuid: string|null}
+	 */
+	private function refusalFor(ObjectEntity $object, array $block): array {
+		return [
+			'code' => self::ERROR_CODE,
+			'message' => $block['message'],
+			'state' => $block['state'],
+			'uuid' => $object->getUuid(),
+		];
+	}//end refusalFor()
+
+	/**
+	 * The lifecycle block that refuses deleting the object in its current state, or null.
+	 *
+	 * @param ObjectEntity $object The object about to be deleted.
+	 *
+	 * @return array{state: string, message: string}|null
+	 */
+	private function refusingBlockOf(ObjectEntity $object): ?array {
+		$schema = $this->schemaOf(object: $object);
+		if ($schema === null) {
+			return null;
+		}
+
+		return self::refusingBlock(schema: $schema, data: $object->getObject());
+	}//end refusingBlockOf()
 
 	/**
 	 * The object's schema, or null when it names none or the schema does not load.

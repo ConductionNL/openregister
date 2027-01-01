@@ -20,13 +20,14 @@ namespace OCA\OpenRegister\Tests\Unit\Service\Http;
 // phpcs:disable CustomSniffs.Functions.NamedParameters.RequireNamedParameters -- PHPUnit positional assertions.
 
 use OCA\OpenRegister\Service\Http\OutboundUrlGuard;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 
-/**
- * @covers \OCA\OpenRegister\Service\Http\OutboundUrlGuard
- * @uses \OCA\OpenRegister\Service\Security\OutboundAddressGuard
- */
+#[CoversClass(\OCA\OpenRegister\Service\Http\OutboundUrlGuard::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Security\OutboundAddressGuard::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Security\SafeFetchUrl::class)]
 final class OutboundUrlGuardRangeBoundaryTest extends TestCase {
 
 	/**

@@ -32,6 +32,8 @@ use OCA\OpenRegister\Service\ObjectService;
 use OCA\OpenRegister\Tests\Support\AuditTrailEvents;
 use OCP\AppFramework\Utility\ITimeFactory;
 use OCP\BackgroundJob\TimedJob;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 use ReflectionClass;
@@ -42,42 +44,41 @@ use OCA\OpenRegister\Kernel\Contracts\Value\ObjectDeletion;
 
 /**
  * Decision 216: declared, daily, counted, and a failure surfaces.
- *
- * @covers \OCA\OpenRegister\BackgroundJob\DraftExpiryJob
-  * @uses \OCA\OpenRegister\Service\Object\DraftExpiry
- * @uses \OCA\OpenRegister\Service\Object\DraftRemovalRecord
- * @uses \OCA\OpenRegister\Service\Object\DraftStatusPolicy
- * @uses \OCA\OpenRegister\Service\Object\DraftListLens
- * @uses \OCA\OpenRegister\Db\MagicMapper\DeletedLens
- * @uses \OCA\OpenRegister\Db\ObjectEntity
- * @uses \OCA\OpenRegister\Db\Register
- * @uses \OCA\OpenRegister\Db\Schema
- * @uses \OCA\OpenRegister\Db\AuditTrail
- * @uses \OCA\OpenRegister\Db\AuditTrail\NamedActor
- * @uses \OCA\OpenRegister\Db\AuditTrail\ObjectAuditEvent
- * @uses \OCA\OpenRegister\Db\AuditTrail\ObjectAuditEventOptions
- * @uses \OCA\OpenRegister\Db\Register\RegisterSchemaIds
- * @uses \OCA\OpenRegister\Db\Schema\ConfigurationEntryRules
- * @uses \OCA\OpenRegister\Db\Schema\ConfigurationValidator
- * @uses \OCA\OpenRegister\Db\Schema\ConfigurationValueRules
- * @uses \OCA\OpenRegister\Db\Schema\ObjectSourceDeclaration
- * @uses \OCA\OpenRegister\Kernel\Contracts\Value\ObjectDeletion
- * @uses \OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindOptions
- * @uses \OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindTarget
- * @uses \OCA\OpenRegister\Service\Object\DraftExpiryBatch
- * @uses \OCA\OpenRegister\Service\Object\DraftExpiryPair
- * @uses \OCA\OpenRegister\Service\Object\DraftRemovalFrame
- * @uses \OCA\OpenRegister\Service\Object\ExpiredDraftListRun
- * @uses \OCA\OpenRegister\Service\Object\ExpiredDraftTally
- * @uses \OCA\OpenRegister\Service\Object\RemovedDraft
- * @uses \OCA\OpenRegister\Contract\ObjectDeletion
- * @uses \OCA\OpenRegister\Contract\ObjectFindOptions
- * @uses \OCA\OpenRegister\Contract\ObjectFindTarget
- * @uses \OCA\OpenRegister\Contract\ObjectSelection
- * @uses \OCA\OpenRegister\Contract\SearchOptions
- * @uses \OCA\OpenRegister\Kernel\Contracts\Core\ObjectAuditEntry
- * @uses \OCA\OpenRegister\Service\Object\ExpiredDraftLister
  */
+#[CoversClass(\OCA\OpenRegister\BackgroundJob\DraftExpiryJob::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Object\DraftExpiry::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Object\DraftRemovalRecord::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Object\DraftStatusPolicy::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Object\DraftListLens::class)]
+#[UsesClass(\OCA\OpenRegister\Db\MagicMapper\DeletedLens::class)]
+#[UsesClass(\OCA\OpenRegister\Db\ObjectEntity::class)]
+#[UsesClass(\OCA\OpenRegister\Db\Register::class)]
+#[UsesClass(\OCA\OpenRegister\Db\Schema::class)]
+#[UsesClass(\OCA\OpenRegister\Db\AuditTrail::class)]
+#[UsesClass(\OCA\OpenRegister\Db\AuditTrail\NamedActor::class)]
+#[UsesClass(\OCA\OpenRegister\Db\AuditTrail\ObjectAuditEvent::class)]
+#[UsesClass(\OCA\OpenRegister\Db\AuditTrail\ObjectAuditEventOptions::class)]
+#[UsesClass(\OCA\OpenRegister\Db\Register\RegisterSchemaIds::class)]
+#[UsesClass(\OCA\OpenRegister\Db\Schema\ConfigurationEntryRules::class)]
+#[UsesClass(\OCA\OpenRegister\Db\Schema\ConfigurationValidator::class)]
+#[UsesClass(\OCA\OpenRegister\Db\Schema\ConfigurationValueRules::class)]
+#[UsesClass(\OCA\OpenRegister\Db\Schema\ObjectSourceDeclaration::class)]
+#[UsesClass(\OCA\OpenRegister\Kernel\Contracts\Value\ObjectDeletion::class)]
+#[UsesClass(\OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindOptions::class)]
+#[UsesClass(\OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindTarget::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Object\DraftExpiryBatch::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Object\DraftExpiryPair::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Object\DraftRemovalFrame::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Object\ExpiredDraftListRun::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Object\ExpiredDraftTally::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Object\RemovedDraft::class)]
+#[UsesClass(\OCA\OpenRegister\Contract\ObjectDeletion::class)]
+#[UsesClass(\OCA\OpenRegister\Contract\ObjectFindOptions::class)]
+#[UsesClass(\OCA\OpenRegister\Contract\ObjectFindTarget::class)]
+#[UsesClass(\OCA\OpenRegister\Contract\ObjectSelection::class)]
+#[UsesClass(\OCA\OpenRegister\Contract\SearchOptions::class)]
+#[UsesClass(\OCA\OpenRegister\Kernel\Contracts\Core\ObjectAuditEntry::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Object\ExpiredDraftLister::class)]
 class DraftExpiryJobTest extends TestCase {
 
 	/**
@@ -99,12 +100,8 @@ class DraftExpiryJobTest extends TestCase {
 				continue;
 			}
 
-			$constructor = (new ReflectionClass($class))->getConstructor();
-			foreach (($constructor?->getParameters() ?? []) as $parameter) {
-				$type = $parameter->getType();
-				if ($type instanceof ReflectionNamedType && $type->getName() === DraftExpiryInterface::class) {
-					$found[] = $class;
-				}
+			if (in_array(DraftExpiryInterface::class, $this->wiredTypes(class: $class), true) === true) {
+				$found[] = $class;
 			}
 		}
 
@@ -124,12 +121,60 @@ class DraftExpiryJobTest extends TestCase {
 		foreach ((new ReflectionClass($class))->getConstructor()->getParameters() as $parameter) {
 			$type = $parameter->getType();
 			$this->assertInstanceOf(ReflectionNamedType::class, $type, 'A constructor parameter without one named type cannot be autowired.');
-			$this->assertArrayHasKey($type->getName(), $services, 'The declared job asks for ' . $type->getName() . ', which this test does not provide.');
-			$arguments[$parameter->getName()] = $services[$type->getName()];
+			$arguments[$parameter->getName()] = $this->service(type: $type->getName(), services: $services);
 		}
 
 		return new $class(...$arguments);
 	}//end build()
+
+	/**
+	 * The service for one constructor type: a provided one, or a parameter bundle the container
+	 * autowires from the provided ones.
+	 *
+	 * @param array<class-string, object> $services The services to hand in.
+	 */
+	private function service(string $type, array $services): object {
+		if (array_key_exists($type, $services) === true) {
+			return $services[$type];
+		}
+
+		$this->assertTrue(class_exists($type), 'The declared job asks for ' . $type . ', which this test does not provide.');
+		$arguments = [];
+		foreach (((new ReflectionClass($type))->getConstructor()?->getParameters() ?? []) as $parameter) {
+			$inner = $parameter->getType();
+			$this->assertInstanceOf(ReflectionNamedType::class, $inner, 'A constructor parameter without one named type cannot be autowired.');
+			$arguments[$parameter->getName()] = $this->service(type: $inner->getName(), services: $services);
+		}
+
+		return new $type(...$arguments);
+	}//end service()
+
+	/**
+	 * The types a class's constructor asks for, looking one level into parameter bundles.
+	 *
+	 * @return list<string>
+	 */
+	private function wiredTypes(string $class): array {
+		$types = [];
+		foreach (((new ReflectionClass($class))->getConstructor()?->getParameters() ?? []) as $parameter) {
+			$type = $parameter->getType();
+			if ($type instanceof ReflectionNamedType === false) {
+				continue;
+			}
+
+			$types[] = $type->getName();
+			if (class_exists($type->getName()) === true && $type->isBuiltin() === false) {
+				foreach (((new ReflectionClass($type->getName()))->getConstructor()?->getParameters() ?? []) as $inner) {
+					$innerType = $inner->getType();
+					if ($innerType instanceof ReflectionNamedType === true) {
+						$types[] = $innerType->getName();
+					}
+				}
+			}
+		}
+
+		return $types;
+	}//end wiredTypes()
 
 	/**
 	 * A clock fixed at 12 October 2026, 03:00 UTC.

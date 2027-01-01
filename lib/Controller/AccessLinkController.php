@@ -51,6 +51,7 @@ namespace OCA\OpenRegister\Controller;
 
 use InvalidArgumentException;
 use OCA\OpenRegister\Controller\Support\AccessLinkControllerServices;
+use OCA\OpenRegister\Controller\Support\AccessLinkDomain;
 use OCA\OpenRegister\Controller\Support\AccessLinkPlatform;
 use OCA\OpenRegister\Controller\Support\ObjectShareLinkThrottle;
 use OCA\OpenRegister\Controller\Support\TrimmedRequestParam;
@@ -58,18 +59,13 @@ use OCP\IURLGenerator;
 use OCA\OpenRegister\Db\AccessLink;
 use OCA\OpenRegister\Db\ObjectEntity;
 use OCA\OpenRegister\Db\StoredEntity;
-use OCA\OpenRegister\Kernel\Contracts\AccessLinkReaderInterface;
 use OCA\OpenRegister\Kernel\Contracts\AppIdentity;
 use OCA\OpenRegister\Kernel\Contracts\UploadRefusalInterface;
-use OCA\OpenRegister\Service\Sharing\AccessLinkActsInterface;
 use OCA\OpenRegister\Service\Sharing\LinkAct;
 use OCA\OpenRegister\Service\Sharing\LinkFile;
-use OCA\OpenRegister\Service\Sharing\AccessLinkMintGuardInterface;
 use OCA\OpenRegister\Service\Sharing\AccessLinkServiceInterface;
-use OCA\OpenRegister\Service\Sharing\AccessLinkSubjectLinks;
 use OCA\OpenRegister\Service\Sharing\AccessLinkTerms;
 use OCA\OpenRegister\Service\Sharing\AccessLinkUse;
-use OCA\OpenRegister\Service\Sharing\LinkJourneyGuard;
 use OCA\OpenRegister\Service\Sharing\LinkMintRequest;
 use OCP\Files\File;
 use OCP\AppFramework\Controller;
@@ -105,46 +101,11 @@ class AccessLinkController extends Controller {
 	public const THROTTLE_ACTION = AccessLinkServiceInterface::THROTTLE_ACTION;
 
 	/**
-	 * The link lifecycle.
+	 * The access-link domain services: the links, their reader, the mint guard, the acts, the subject links and the journeys.
 	 *
-	 * @var AccessLinkServiceInterface
+	 * @var AccessLinkDomain
 	 */
-	private readonly AccessLinkServiceInterface $links;
-
-	/**
-	 * Serves what a link opens.
-	 *
-	 * @var AccessLinkReaderInterface
-	 */
-	private readonly AccessLinkReaderInterface $reader;
-
-	/**
-	 * Decides whether a caller may publish a subject.
-	 *
-	 * @var AccessLinkMintGuardInterface
-	 */
-	private readonly AccessLinkMintGuardInterface $mintGuard;
-
-	/**
-	 * Performs the comment and the upload, as the link.
-	 *
-	 * @var AccessLinkActsInterface
-	 */
-	private readonly AccessLinkActsInterface $acts;
-
-	/**
-	 * Lists and revokes every link on a subject the caller may publish.
-	 *
-	 * @var AccessLinkSubjectLinks
-	 */
-	private readonly AccessLinkSubjectLinks $subjectLinks;
-
-	/**
-	 * Decides whether an `edit` link may open its journey; null refuses every `edit` link.
-	 *
-	 * @var LinkJourneyGuard|null
-	 */
-	private readonly ?LinkJourneyGuard $journeys;
+	private readonly AccessLinkDomain $domain;
 
 	/**
 	 * The current session, on the owner endpoints.
@@ -180,17 +141,9 @@ class AccessLinkController extends Controller {
 	 * @param IRequest $request Current request.
 	 * @param AccessLinkControllerServices $services The access link controller services.
 	 */
-	public function __construct(
-		IRequest $request,
-		AccessLinkControllerServices $services,
-	) {
+	public function __construct(IRequest $request, AccessLinkControllerServices $services) {
 		parent::__construct(appName: AppIdentity::APP_ID, request: $request);
-		$this->links = $services->domain->links;
-		$this->reader = $services->domain->reader;
-		$this->mintGuard = $services->domain->mintGuard;
-		$this->acts = $services->domain->acts;
-		$this->subjectLinks = $services->domain->subjectLinks;
-		$this->journeys = $services->domain->journeys;
+		$this->domain = $services->domain;
 		$this->userSession = $services->platform->userSession;
 		$this->logger = $services->platform->logger;
 		$this->urls = $services->urls;
@@ -236,14 +189,14 @@ class AccessLinkController extends Controller {
 
 		// Resolved once and threaded through: the reader needs it to serve the
 		// subject and the audit entry needs it to name what was read.
-		$object = StoredEntity::object(object: $this->reader->subjectObject(link: $link));
+		$object = StoredEntity::object(object: $this->domain->reader->subjectObject(link: $link));
 
-		$body = $this->reader->read(link: $link, object: $object);
+		$body = $this->domain->reader->read(link: $link, object: $object);
 		if ($body === null) {
 			return $this->rejected();
 		}
 
-		$this->links->recordUse(link: $link, use: $this->useOf(act: AccessLinkServiceInterface::ACT_READ, object: $object));
+		$this->domain->links->recordUse(link: $link, use: $this->useOf(act: AccessLinkServiceInterface::ACT_READ, object: $object));
 
 		return new JSONResponse(array_merge(['link' => $link->publicDescriptor()], $this->withHolderFile(body: $body, anchor: $anchor)));
 	}//end open()
@@ -290,12 +243,12 @@ class AccessLinkController extends Controller {
 			return $act;
 		}
 
-		$response = $this->attachmentOf(file: $this->reader->file(link: $act->link, object: $act->object));
+		$response = $this->attachmentOf(file: $this->domain->reader->file(link: $act->link, object: $act->object));
 		if ($response === null) {
 			return $this->rejected();
 		}
 
-		$this->links->recordUse(link: $act->link, use: $this->useOf(act: AccessLinkServiceInterface::ACT_READ, object: $act->object));
+		$this->domain->links->recordUse(link: $act->link, use: $this->useOf(act: AccessLinkServiceInterface::ACT_READ, object: $act->object));
 
 		return $response;
 	}//end download()
@@ -426,14 +379,14 @@ class AccessLinkController extends Controller {
 	 */
 	private function postComment(LinkAct $act, string $message): JSONResponse {
 		try {
-			$note = $this->acts->comment(act: $act, message: $message);
+			$note = $this->domain->acts->comment(act: $act, message: $message);
 		} catch (Throwable $failure) {
 			$this->logger->warning('[AccessLinkController] A link comment failed: ' . $failure->getMessage());
 
 			return $this->badRequest(message: 'The comment could not be saved.');
 		}
 
-		$this->links->recordUse(link: $act->link, use: $this->useOf(act: AccessLinkServiceInterface::ACT_COMMENT, object: $act->object));
+		$this->domain->links->recordUse(link: $act->link, use: $this->useOf(act: AccessLinkServiceInterface::ACT_COMMENT, object: $act->object));
 
 		return new JSONResponse($note, Http::STATUS_CREATED);
 	}//end postComment()
@@ -520,7 +473,7 @@ class AccessLinkController extends Controller {
 	 */
 	private function storeUpload(LinkAct $act, LinkFile $file): JSONResponse {
 		try {
-			$stored = $this->acts->upload(act: $act, file: $file);
+			$stored = $this->domain->acts->upload(act: $act, file: $file);
 		} catch (UploadRefusalInterface $refusal) {
 			// REQ-UMS-001: infected, or no scan could be made; nothing was stored.
 			return new JSONResponse($refusal->body(), $refusal->status());
@@ -544,7 +497,7 @@ class AccessLinkController extends Controller {
 	 * @return void
 	 */
 	private function recordUpload(LinkAct $act, LinkFile $file): void {
-		$this->links->recordUse(
+		$this->domain->links->recordUse(
 			link: $act->link,
 			use: new AccessLinkUse(
 				act: AccessLinkServiceInterface::ACT_UPLOAD,
@@ -605,7 +558,7 @@ class AccessLinkController extends Controller {
 	private function mintRequestFor(IUser $user): ?LinkMintRequest {
 		$subjectType = (string)$this->request->getParam('subjectType', '');
 		$subjectId = (string)$this->request->getParam('subjectId', '');
-		if ($this->mintGuard->mayMint(subjectType: $subjectType, subjectId: $subjectId) === false) {
+		if ($this->domain->mintGuard->mayMint(subjectType: $subjectType, subjectId: $subjectId) === false) {
 			return null;
 		}
 
@@ -627,7 +580,7 @@ class AccessLinkController extends Controller {
 	 *
 	 * @return string|null The refusal, or null
 	 *
-	 * @spec openspec/changes/or-form-and-journey-registry/tasks.md#task-6-1
+	 * @spec openspec/specs/form-and-journey-registry/spec.md
 	 */
 	private function journeyRefusal(LinkMintRequest $mintRequest): string|null {
 		$journey = trim((string)$mintRequest->terms->journey);
@@ -637,11 +590,11 @@ class AccessLinkController extends Controller {
 			return null;
 		}
 
-		if ($this->journeys === null) {
+		if ($this->domain->journeys === null) {
 			return 'Links that change a record are not available.';
 		}
 
-		return $this->journeys->mintRefusal(objectUuid: trim($mintRequest->subjectId), journeyId: $journey);
+		return $this->domain->journeys->mintRefusal(objectUuid: trim($mintRequest->subjectId), journeyId: $journey);
 	}//end journeyRefusal()
 
 	/**
@@ -668,7 +621,7 @@ class AccessLinkController extends Controller {
 	 */
 	private function minted(LinkMintRequest $mintRequest): JSONResponse {
 		try {
-			$minted = $this->links->mint($mintRequest);
+			$minted = $this->domain->links->mint($mintRequest);
 		} catch (InvalidArgumentException $refused) {
 			return $this->badRequest(message: $refused->getMessage());
 		}
@@ -716,10 +669,10 @@ class AccessLinkController extends Controller {
 		$subjectType = $this->stringParam(name: 'subjectType');
 		$subjectId = $this->stringParam(name: 'subjectId');
 		if ($subjectType === null || $subjectId === null) {
-			return $this->links->listForUser(userId: $userId);
+			return $this->domain->links->listForUser(userId: $userId);
 		}
 
-		return $this->subjectLinks->listOn(subjectType: $subjectType, subjectId: $subjectId, userId: $userId);
+		return $this->domain->subjectLinks->listOn(subjectType: $subjectType, subjectId: $subjectId, userId: $userId);
 	}//end listedFor()
 
 	/**
@@ -759,10 +712,10 @@ class AccessLinkController extends Controller {
 	 */
 	private function switched(int $id, string $userId): ?array {
 		if ((bool)$this->request->getParam('disabled', false) === true) {
-			return $this->links->disable(id: $id, userId: $userId);
+			return $this->domain->links->disable(id: $id, userId: $userId);
 		}
 
-		return $this->links->enable(id: $id, userId: $userId);
+		return $this->domain->links->enable(id: $id, userId: $userId);
 	}//end switched()
 
 	/**
@@ -787,7 +740,7 @@ class AccessLinkController extends Controller {
 			return $this->notFound();
 		}
 
-		if ($this->links->revoke(id: $id, userId: $user->getUID()) === true || $this->revokedOnSubject(id: $id) === true) {
+		if ($this->domain->links->revoke(id: $id, userId: $user->getUID()) === true || $this->revokedOnSubject(id: $id) === true) {
 			return new JSONResponse([], Http::STATUS_OK);
 		}
 
@@ -803,7 +756,7 @@ class AccessLinkController extends Controller {
 	 * @return bool Whether the link was revoked.
 	 */
 	private function revokedOnSubject(int $id): bool {
-		return $this->subjectLinks->revokeOn(
+		return $this->domain->subjectLinks->revokeOn(
 			id: $id,
 			subjectType: (string)$this->stringParam(name: 'subjectType'),
 			subjectId: (string)$this->stringParam(name: 'subjectId')
@@ -827,12 +780,12 @@ class AccessLinkController extends Controller {
 	 * @spec openspec/specs/public-access-links/spec.md#requirement-a-revoked-or-expired-link-answers-404-and-every-use-is-recorded-req-abl-003
 	 */
 	private function admit(string $anchor, string $capability): AccessLink | JSONResponse {
-		$link = $this->links->resolve(anchor: $anchor);
+		$link = $this->domain->links->resolve(anchor: $anchor);
 		if ($link === null) {
 			return $this->rejected();
 		}
 
-		if ($this->links->passwordAccepted(link: $link, password: $this->password()) === false) {
+		if ($this->domain->links->passwordAccepted(link: $link, password: $this->password()) === false) {
 			return $this->passwordRefused();
 		}
 
@@ -857,7 +810,7 @@ class AccessLinkController extends Controller {
 			return $link;
 		}
 
-		$object = StoredEntity::object(object: $this->reader->subjectObject(link: $link));
+		$object = StoredEntity::object(object: $this->domain->reader->subjectObject(link: $link));
 		if ($object === null) {
 			return $this->rejected();
 		}

@@ -135,7 +135,7 @@ class OrganisationService implements OrganisationServiceInterface, DefaultOrgani
 	 *
 	 * @see self::getSystemUserId()
 	 */
-	public const CONFIG_SYSTEM_USER_ID = 'systemUserId';
+	public const CONFIG_SYSTEM_USER_ID = SystemUserId::CONFIG_KEY;
 
 	/**
 	 * Configuration key for the comma-separated list of Nextcloud groups that
@@ -580,6 +580,17 @@ class OrganisationService implements OrganisationServiceInterface, DefaultOrgani
 			return self::$userOrgsCache[$userId];
 		}
 
+		return $this->loadUserOrganisations(userId: $userId);
+	}//end getUserOrganisations()
+
+	/**
+	 * Read a user's organisations, put a user without any in the default one, and cache the answer for the request.
+	 *
+	 * @param string $userId The user.
+	 *
+	 * @return array<Organisation> The user's organisations.
+	 */
+	private function loadUserOrganisations(string $userId): array {
 		$organisations = $this->organisationMapper->findByUserId($userId);
 
 		// If user has no organisations, add them to default.
@@ -590,7 +601,7 @@ class OrganisationService implements OrganisationServiceInterface, DefaultOrgani
 		self::$userOrgsCache[$userId] = $organisations;
 
 		return $organisations;
-	}//end getUserOrganisations()
+	}//end loadUserOrganisations()
 
 	/**
 	 * Add a user without organisations to the default organisation.
@@ -735,18 +746,25 @@ class OrganisationService implements OrganisationServiceInterface, DefaultOrgani
 			return $this->contextOrganisations[$uuid];
 		}
 
-		try {
-			$organisation = $this->followMerge(organisation: $this->organisationMapper->findByUuid($uuid));
-		} catch (DoesNotExistException $e) {
-			$organisation = null;
-		}
+		$this->contextOrganisations[$uuid] = self::activeOrNull(organisation: $this->findMergedByUuid(uuid: $uuid));
 
-		$organisation = self::activeOrNull(organisation: $organisation);
-
-		$this->contextOrganisations[$uuid] = $organisation;
-
-		return $organisation;
+		return $this->contextOrganisations[$uuid];
 	}//end findContextOrganisation()
+
+	/**
+	 * Find an organisation by uuid, following a merge to its survivor; null when it does not exist.
+	 *
+	 * @param string $uuid The organisation uuid.
+	 *
+	 * @return Organisation|null The organisation, or null.
+	 */
+	private function findMergedByUuid(string $uuid): ?Organisation {
+		try {
+			return $this->followMerge(organisation: $this->organisationMapper->findByUuid($uuid));
+		} catch (DoesNotExistException $e) {
+			return null;
+		}
+	}//end findMergedByUuid()
 
 	/**
 	 * The organisation when it is active, else null.
@@ -962,10 +980,43 @@ class OrganisationService implements OrganisationServiceInterface, DefaultOrgani
 			$this->assertNotLastOrganisation();
 		}
 
+		$this->assertNotLastMember(organisationUuid: $organisationUuid, userId: $userId);
+
 		$this->removeMembership(organisationUuid: $organisationUuid, userId: $userId);
 
 		return true;
 	}//end leaveOrganisation()
+
+	/**
+	 * Refuse a non-administrator removing the only member of an organisation.
+	 *
+	 * An organisation with no members cannot be reached by anyone but an administrator, so its
+	 * objects would turn invisible to everyone else. An administrator may still empty it.
+	 *
+	 * @param string $organisationUuid The organisation.
+	 * @param string $userId           The member about to be removed.
+	 *
+	 * @return void
+	 *
+	 * @throws Exception When the member is the organisation's only one and the caller is no administrator.
+	 *
+	 * @spec openspec/changes/unit-test-coverage/specs/unit-test-coverage/spec.md
+	 */
+	private function assertNotLastMember(string $organisationUuid, string $userId): void {
+		if ($this->callerIsAdmin() === true) {
+			return;
+		}
+
+		try {
+			$members = $this->organisationMapper->findByUuid($organisationUuid)->getUserIds();
+		} catch (DoesNotExistException) {
+			throw new Exception('Organisation not found');
+		}
+
+		if ($members === [$userId]) {
+			throw new Exception('Cannot remove the last member of an organisation');
+		}
+	}//end assertNotLastMember()
 
 	/**
 	 * Prevent the current user from leaving all organisations.
@@ -1883,16 +1934,17 @@ class OrganisationService implements OrganisationServiceInterface, DefaultOrgani
 	 * config forever, so every later read pays the walk. Persisting the survivor
 	 * once makes the walk a one-off per user per merge.
 	 *
-	 * @param string       $userId       The user whose setting is being corrected.
-	 * @param string       $storedUuid   The UUID currently in user config.
-	 * @param Organisation $organisation The organisation the merge resolved to.
+	 * @param string                          $userId The user whose setting is being corrected.
+	 * @param array{from: string, to: string} $merge  The UUID currently in user config (`from`) and the
+	 *                                                UUID of the organisation the merge resolved to (`to`).
 	 *
 	 * @return void
 	 *
 	 * @spec openspec/changes/consolidate-organisation-on-or/tasks.md#3-merge-resolution
 	 */
-	private function persistFollowedMerge(string $userId, string $storedUuid, Organisation $organisation): void {
-		$survivorUuid = (string) $organisation->getUuid();
+	private function persistFollowedMerge(string $userId, array $merge): void {
+		$storedUuid   = $merge['from'];
+		$survivorUuid = $merge['to'];
 		if ($survivorUuid === '' || $survivorUuid === $storedUuid) {
 			return;
 		}
@@ -1952,13 +2004,25 @@ class OrganisationService implements OrganisationServiceInterface, DefaultOrgani
 			return $reason;
 		}
 
-		$this->forgetStoredActiveOrganisation(userId: $userId);
-		$this->platform->logger->debug(
-			message: "[OrganisationService] Cleared {$reason} active organisation",
-			context: ['file' => __FILE__, 'line' => __LINE__, 'userId' => $userId, 'organisationUuid' => $activeUuid]
-		);
+		$this->dropStoredActiveOrganisation(reason: $reason, context: ['userId' => $userId, 'organisationUuid' => $activeUuid]);
 		return null;
 	}//end findStoredActiveOrganisation()
+
+	/**
+	 * Clear a stored active organisation the user may no longer use, and log why.
+	 *
+	 * @param string                                          $reason  Why it is cleared, as the log names it.
+	 * @param array{userId: string, organisationUuid: string} $context The user and the stored organisation.
+	 *
+	 * @return void
+	 */
+	private function dropStoredActiveOrganisation(string $reason, array $context): void {
+		$this->forgetStoredActiveOrganisation(userId: $context['userId']);
+		$this->platform->logger->debug(
+			message: "[OrganisationService] Cleared {$reason} active organisation",
+			context: ['file' => __FILE__, 'line' => __LINE__, 'userId' => $context['userId'], 'organisationUuid' => $context['organisationUuid']]
+		);
+	}//end dropStoredActiveOrganisation()
 
 	/**
 	 * Clear a stored active organisation the user may no longer use, from config and cache.
@@ -1997,7 +2061,7 @@ class OrganisationService implements OrganisationServiceInterface, DefaultOrgani
 			return 'invalid';
 		}
 
-		$this->persistFollowedMerge(userId: $userId, storedUuid: $activeUuid, organisation: $organisation);
+		$this->persistFollowedMerge(userId: $userId, merge: ['from' => $activeUuid, 'to' => (string) $organisation->getUuid()]);
 		return $organisation;
 	}//end storedMembershipOrReason()
 

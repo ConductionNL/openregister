@@ -43,24 +43,27 @@ use OCP\AppFramework\Http;
 use OCP\IRequest;
 use OCP\IUser;
 use OCP\IUserSession;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 
-/**
- * @covers \OCA\OpenRegister\Controller\FlowRunController
- * @uses \OCA\OpenRegister\Controller\Support\FlowRunRuns
- * @uses \OCA\OpenRegister\Controller\Support\FlowRunAccess
- * @uses \OCA\OpenRegister\Controller\Support\FlowRunPlatform
- * @uses \OCA\OpenRegister\Controller\Support\FlowRunControllerServices
- * @uses \OCA\OpenRegister\Db\FlowRun
- * @uses \OCA\OpenRegister\Service\Flow\FlowRunAssignee
- * @uses \OCA\OpenRegister\Service\Flow\FlowRunSignalService
- * @uses \OCA\OpenRegister\Service\Flow\FlowRunnableGuard
- * @uses \OCA\OpenRegister\Db\TypedFieldsJson
- * @uses \OCA\OpenRegister\Service\Flow\FlowRunSignals
- * @uses \OCA\OpenRegister\Service\Flow\RunSignal
- * @uses \OCA\OpenRegister\Exception\FlowSignalRefused
- */
+#[CoversClass(\OCA\OpenRegister\Controller\FlowRunController::class)]
+#[UsesClass(\OCA\OpenRegister\Controller\Support\FlowRunRuns::class)]
+#[UsesClass(\OCA\OpenRegister\Controller\Support\FlowRunAccess::class)]
+#[UsesClass(\OCA\OpenRegister\Controller\Support\FlowRunPlatform::class)]
+#[UsesClass(\OCA\OpenRegister\Controller\Support\FlowRunControllerServices::class)]
+#[UsesClass(\OCA\OpenRegister\Db\FlowRun::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Flow\FlowRunAssignee::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Flow\FlowRunSignalService::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Flow\FlowRunnableGuard::class)]
+#[UsesClass(\OCA\OpenRegister\Db\TypedFieldsJson::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Flow\FlowRunSignals::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Flow\RunSignal::class)]
+#[UsesClass(\OCA\OpenRegister\Exception\FlowSignalRefused::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Service\Flow\FlowRunMode::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Service\Flow\FlowRunOutcomeSummary::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Service\Flow\FlowWriteOutcomes::class)]
 class FlowRunSignalByKeyTest extends TestCase {
 
 	private IRequest&MockObject $request;

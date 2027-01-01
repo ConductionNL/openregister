@@ -28,7 +28,7 @@ use InvalidArgumentException;
  * A base as one set of tables, the shape both an uploaded export archive and
  * a source adapter hand to the schema proposer.
  *
- * @spec openspec/changes/import-preview-and-conflict-policy/specs/data-import-export/spec.md#REQ-IPC-006
+ * @spec openspec/specs/data-import-export/spec.md#requirement-a-whole-base-from-another-product-is-imported-as-one-job-req-ipc-006
  */
 final class BaseSet {
 
@@ -50,7 +50,7 @@ final class BaseSet {
 	 *
 	 * @throws InvalidArgumentException When two tables share a name or a link names no table in the set.
 	 *
-	 * @spec openspec/changes/import-preview-and-conflict-policy/specs/data-import-export/spec.md#REQ-IPC-006
+	 * @spec openspec/specs/data-import-export/spec.md#requirement-a-whole-base-from-another-product-is-imported-as-one-job-req-ipc-006
 	 */
 	public function __construct(
 		public readonly string $name,
@@ -66,6 +66,22 @@ final class BaseSet {
 			$byName[$table->name] = $table;
 		}
 
+		self::refuseDanglingLinks(tables: $tables, byName: $byName);
+
+		$this->tables = $byName;
+	}//end __construct()
+
+	/**
+	 * Refuse a link column whose table is not in the set.
+	 *
+	 * @param array<int, BaseTable>    $tables The tables.
+	 * @param array<string, BaseTable> $byName The same tables by name.
+	 *
+	 * @return void
+	 *
+	 * @throws InvalidArgumentException When a link names no table in the set.
+	 */
+	private static function refuseDanglingLinks(array $tables, array $byName): void {
 		foreach ($tables as $table) {
 			foreach ($table->columns as $column) {
 				if ($column->isLink() === true && isset($byName[$column->linkTable]) === false) {
@@ -75,9 +91,7 @@ final class BaseSet {
 				}
 			}
 		}
-
-		$this->tables = $byName;
-	}//end __construct()
+	}//end refuseDanglingLinks()
 
 	/**
 	 * A table by name, or null when the set has none by that name.
@@ -86,7 +100,7 @@ final class BaseSet {
 	 *
 	 * @return BaseTable|null
 	 *
-	 * @spec openspec/changes/import-preview-and-conflict-policy/specs/data-import-export/spec.md#REQ-IPC-006
+	 * @spec openspec/specs/data-import-export/spec.md#requirement-a-whole-base-from-another-product-is-imported-as-one-job-req-ipc-006
 	 */
 	public function table(string $name): ?BaseTable {
 		return ($this->tables[$name] ?? null);

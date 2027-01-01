@@ -30,11 +30,13 @@ namespace OCA\OpenRegister\Tests\Unit\Service;
 use OCA\OpenRegister\Db\MagicMapperInterface;
 use OCA\OpenRegister\Db\RegisterMapperInterface;
 use OCA\OpenRegister\Db\SchemaMapperInterface;
+use OCA\OpenRegister\Files\Db\Chunk;
 use OCA\OpenRegister\Files\Db\ChunkMapper;
 use OCA\OpenRegister\Files\Db\FileMapperInterface;
 use OCA\OpenRegister\Files\Service\RiskLevelService;
 use OCA\OpenRegister\Files\Service\TextExtraction\EmlParser;
 use OCA\OpenRegister\Files\Service\TextExtraction\EntityRecognitionHandler;
+use OCA\OpenRegister\Files\Service\TextExtraction\ExtractionCeiling;
 use OCA\OpenRegister\Files\Service\TextExtraction\PdfExtractor;
 use OCA\OpenRegister\Files\Service\TextExtraction\SpreadsheetExtractor;
 use OCA\OpenRegister\Files\Service\TextExtraction\WordExtractor;
@@ -65,6 +67,13 @@ use Throwable;
 #[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Files\Service\TextExtraction\TextExtractionStorage::class)]
 #[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Files\Service\TextExtractionService::class)]
 #[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Kernel\Contracts\ListQuery::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Files\Db\Chunk::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Files\Db\ChunkRelationCarryOver::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Files\Service\DocumentChunker::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Files\Service\TextExtraction\ChunkOwnership::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Files\Service\TextExtraction\ChunkSource::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Files\Service\TextExtraction\OpenedFile::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Files\Service\TextExtraction\SourceText::class)]
 final class TextExtractionReextractFileTest extends TestCase {
 
 	private FileMapperInterface&MockObject $fileMapper;
@@ -128,5 +137,28 @@ final class TextExtractionReextractFileTest extends TestCase {
 
 		$this->expectException(NotFoundException::class);
 		$this->service()->reextractFile(404);
+	}
+	public function testAFileAboveTheCeilingKeepsOnlyItsMetadataChunkAndIsNeverOpened(): void {
+		$this->fileMapper->method('getFile')->with(91)->willReturn(
+			['fileid' => 91, 'mtime' => 100, 'size' => ExtractionCeiling::DEFAULT_BYTES + 1, 'mimetype' => 'text/plain', 'owner' => 'alice']
+		);
+		$this->chunkMapper->method('getLatestUpdatedTimestamp')->willReturn(null);
+		$this->chunkMapper->method('findBySource')->willReturn([]);
+		$this->chunkMapper->expects($this->once())->method('deleteBySource')->with('file', 91);
+		$stored = [];
+		$this->chunkMapper->method('insert')->willReturnCallback(
+			static function (Chunk $chunk) use (&$stored): Chunk {
+				$stored[] = $chunk;
+				return $chunk;
+			}
+		);
+
+		// The root folder is a bare mock: opening the file would throw, so a return proves it stayed closed.
+		$this->service()->extractFile(91);
+
+		$this->assertCount(1, $stored);
+		$this->assertSame(-1, $stored[0]->getChunkIndex());
+		$this->assertSame(91, $stored[0]->getSourceId());
+		$this->assertStringContainsString(ExtractionCeiling::SKIPPED_TOO_LARGE, $stored[0]->getTextContent());
 	}
 }

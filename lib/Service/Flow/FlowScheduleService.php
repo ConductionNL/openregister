@@ -35,7 +35,7 @@
  *
  * @link https://OpenRegister.app
  *
- * @spec openspec/changes/or-flow-scheduled-trigger/specs/flow-scheduled-trigger/spec.md
+ * @spec openspec/specs/flow-scheduled-trigger/spec.md
  */
 
 declare(strict_types=1);
@@ -96,7 +96,7 @@ class FlowScheduleService implements FlowScheduleServiceInterface {
 	 *
 	 * @return array<int, string> The uuids of the flows that fired.
 	 *
-	 * @spec openspec/changes/or-flow-scheduled-trigger/specs/flow-scheduled-trigger/spec.md
+	 * @spec openspec/specs/flow-scheduled-trigger/spec.md
 	 */
 	#[\Override]
 	public function fireDueFlows(DateTimeInterface $now): array {
@@ -239,7 +239,7 @@ class FlowScheduleService implements FlowScheduleServiceInterface {
 	 *
 	 * @return bool True when the flow fired.
 	 *
-	 * @spec openspec/changes/or-flow-scheduled-trigger/specs/flow-scheduled-trigger/spec.md
+	 * @spec openspec/specs/flow-scheduled-trigger/spec.md
 	 */
 	private function fireIfDue(array $candidate, DateTimeInterface $now): bool {
 		if ($this->isDue(candidate: $candidate, now: $now) === false) {
@@ -345,11 +345,11 @@ class FlowScheduleService implements FlowScheduleServiceInterface {
 	 *
 	 * @return bool True when it fired, false when it was refused.
 	 *
-	 * @spec openspec/changes/or-flow-scheduled-trigger/specs/flow-scheduled-trigger/spec.md
+	 * @spec openspec/specs/flow-scheduled-trigger/spec.md
 	 */
 	private function tryFire(string $uuid, DateTimeInterface $now): bool {
 		try {
-			$this->fire(uuid: $uuid, now: $now);
+			return $this->fireUnlessUnrunnable(uuid: $uuid, now: $now);
 		} catch (FlowUnattributed $e) {
 			$this->reportUnattributed(uuid: $uuid, refusal: $e);
 			return false;
@@ -362,6 +362,22 @@ class FlowScheduleService implements FlowScheduleServiceInterface {
 			// to the wrong one every second time.
 			$this->reportRefusedDelegation(uuid: $uuid, refusal: $e);
 			return false;
+		}//end try
+	}//end tryFire()
+
+	/**
+	 * Fire one due flow; a flow with a dead end or no published version is reported and skipped.
+	 *
+	 * @param string            $uuid The flow id.
+	 * @param DateTimeInterface $now  The tick.
+	 *
+	 * @return bool True when it fired, false when it was reported and skipped.
+	 *
+	 * @spec openspec/specs/flow-scheduled-trigger/spec.md
+	 */
+	private function fireUnlessUnrunnable(string $uuid, DateTimeInterface $now): bool {
+		try {
+			$this->fire(uuid: $uuid, now: $now);
 		} catch (FlowDeadEnd $e) {
 			$this->reportDeadEnd(uuid: $uuid, refusal: $e);
 			return false;
@@ -373,7 +389,7 @@ class FlowScheduleService implements FlowScheduleServiceInterface {
 		}//end try
 
 		return true;
-	}//end tryFire()
+	}//end fireUnlessUnrunnable()
 
 	/**
 	 * Report a due flow with a node its token cannot leave.
@@ -386,7 +402,7 @@ class FlowScheduleService implements FlowScheduleServiceInterface {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/or-flow-scheduled-trigger/specs/flow-scheduled-trigger/spec.md
+	 * @spec openspec/specs/flow-scheduled-trigger/spec.md
 	 */
 	private function reportDeadEnd(string $uuid, FlowDeadEnd $refusal): void {
 		$this->logger->warning(
@@ -467,7 +483,7 @@ class FlowScheduleService implements FlowScheduleServiceInterface {
 				'flow' => $uuid,
 				'principal' => $refusal->getPrincipal(),
 				'actingAs' => $refusal->getActingAs(),
-				'reason' => $refusal->getVerdict()->reason,
+				'reason' => $refusal->getVerdict()->reason(),
 			]
 		);
 

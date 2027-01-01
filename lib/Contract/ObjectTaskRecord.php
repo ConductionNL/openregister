@@ -149,6 +149,21 @@ class ObjectTaskRecord {
 		$this->uuid = $fields->uuid;
 		$this->title = $fields->title;
 		$this->workflowStepId = $fields->workflowStepId;
+		$this->createdAt = $fields->createdAt;
+		$this->kind = $fields->kind;
+		$this->dueAt = $fields->dueAt;
+		$this->metadata = $fields->metadata;
+		$this->assignProgress(fields: $fields);
+	}//end __construct()
+
+	/**
+	 * Keep where the task stands: its state, assignee and, once decided, who decided what and when.
+	 *
+	 * @param ObjectTaskFields $fields The task's fields.
+	 *
+	 * @return void
+	 */
+	private function assignProgress(ObjectTaskFields $fields): void {
 		$this->state = $fields->state;
 		$this->isTerminal = $fields->isTerminal;
 		$this->outcome = $fields->outcome;
@@ -157,9 +172,6 @@ class ObjectTaskRecord {
 		$this->onBehalfOf = $fields->onBehalfOf;
 		$this->mandate = $fields->mandate;
 		$this->decidedAt = $fields->decidedAt;
-		$this->createdAt = $fields->createdAt;
-		$this->kind = $fields->kind;
-		$this->dueAt = $fields->dueAt;
-		$this->metadata = $fields->metadata;
-	}//end __construct()
+
+	}//end assignProgress()
 }//end class

@@ -36,8 +36,10 @@ use Psr\Log\NullLogger;
 #[CoversClass(ObjectTextExtractionChunkJob::class)]
 #[UsesClass(ActorForwardingServices::class)]
 #[UsesClass(DeferredListenerContext::class)]
+#[UsesClass(\OCA\OpenRegister\Service\SystemOperationContext::class)]
 #[UsesClass(\OCA\OpenRegister\BackgroundJob\ActorForwardedJob::class)]
 #[UsesClass(\OCA\OpenRegister\Service\Deferral\DeferredEntryStore::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\BackgroundJob\Support\OrganisationDriftLog::class)]
 final class ObjectTextExtractionChunkJobTailTest extends TestCase {
 
 	public function testASettingThatIsNotAnObjectLeavesExtractionOn(): void {

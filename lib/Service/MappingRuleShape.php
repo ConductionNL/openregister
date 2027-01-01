@@ -36,7 +36,7 @@ use Twig\Token;
  * variable path (`a`, `a.b`, `a['b']`) or a function call whose closing
  * parenthesis ends the expression. Anything else renders as text.
  *
- * @spec openspec/changes/archive/2026-12-24-mapping-structured-results/specs/flow-mapping/spec.md#requirement-a-single-expression-rule-keeps-its-native-type
+ * @spec openspec/specs/flow-mapping/spec.md#requirement-a-single-expression-rule-keeps-its-native-type
  */
 final class MappingRuleShape {
 
@@ -55,7 +55,7 @@ final class MappingRuleShape {
 	 *
 	 * @return string|null The expression source, or null when the rule renders as text.
 	 *
-	 * @spec openspec/changes/archive/2026-12-24-mapping-structured-results/specs/flow-mapping/spec.md#requirement-a-single-expression-rule-keeps-its-native-type
+	 * @spec openspec/specs/flow-mapping/spec.md#requirement-a-single-expression-rule-keeps-its-native-type
 	 */
 	public function expressionOf(Environment $twig, string $template): ?string {
 		$key = hash('sha256', $template);
@@ -86,14 +86,24 @@ final class MappingRuleShape {
 			return null;
 		}
 
-		if (self::isOneOutputTag(tokens: $tokens) === false
-			|| $this->isSingleExpression(tokens: array_slice($tokens, 1, count($tokens) - 2)) === false
-		) {
+		if ($this->isSingleOutputExpression(tokens: $tokens) === false) {
 			return null;
 		}
 
 		return trim($matches[1]);
 	}//end classify()
+
+	/**
+	 * Whether the tokens are one output tag that holds one variable path or function call.
+	 *
+	 * @param array<int, Token> $tokens The template's tokens.
+	 *
+	 * @return bool True for one output tag around a single expression.
+	 */
+	private function isSingleOutputExpression(array $tokens): bool {
+		return self::isOneOutputTag(tokens: $tokens) === true
+			&& $this->isSingleExpression(tokens: array_slice($tokens, 1, count($tokens) - 2)) === true;
+	}//end isSingleOutputExpression()
 
 	/**
 	 * Whether the tokens are exactly one `{{ ... }}` output tag with something inside.
@@ -203,20 +213,33 @@ final class MappingRuleShape {
 		$depth = 0;
 		$last  = count($tokens) - 1;
 		foreach ($tokens as $index => $token) {
-			if ($this->isSymbol(token: $token, symbol: '(') === true) {
-				$depth++;
-			}
-
-			if ($this->isSymbol(token: $token, symbol: ')') === true) {
-				$depth--;
-				if ($depth === 0) {
-					return $index === $last;
-				}
+			$depth += $this->parenthesisChange(token: $token);
+			if ($depth === 0 && $this->isSymbol(token: $token, symbol: ')') === true) {
+				return $index === $last;
 			}
 		}
 
 		return false;
 	}//end closesAtEnd()
+
+	/**
+	 * How a token changes the parenthesis depth.
+	 *
+	 * @param Token $token The token.
+	 *
+	 * @return int 1 for an opening parenthesis, -1 for a closing one, 0 otherwise.
+	 */
+	private function parenthesisChange(Token $token): int {
+		if ($this->isSymbol(token: $token, symbol: '(') === true) {
+			return 1;
+		}
+
+		if ($this->isSymbol(token: $token, symbol: ')') === true) {
+			return -1;
+		}
+
+		return 0;
+	}//end parenthesisChange()
 
 	/**
 	 * Whether the tokens are a name followed by `.key` and `[key]` steps.

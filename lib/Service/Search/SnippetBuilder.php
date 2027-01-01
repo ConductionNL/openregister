@@ -83,28 +83,29 @@ final class SnippetBuilder {
 	 * @spec openspec/specs/zoeken-filteren/spec.md#requirement-a-result-shows-the-passage-that-matched-only-from-what-the-reader-may-see-req-sdl-002
 	 */
 	public function forProperty(string $search, array $object, array $properties, ?callable $mayRead = null): ?array {
-		$terms = $this->terms(search: $search);
-		$values = $this->quotableValues(object: $object, properties: $properties, mayRead: $mayRead);
-
-		if ($terms === []) {
+		$query = SnippetSearch::parse(search: $search);
+		if ($query->terms === []) {
 			return null;
 		}
 
-		return $this->firstPassage(values: $values, terms: $terms, search: $search);
+		// Only string values are quoted; the caller's read check runs lazily, until the first match.
+		$strings  = array_intersect_key($properties, array_filter($object, 'is_string'));
+		$readable = self::readableProperties(properties: $strings, mayRead: $mayRead);
+
+		return $this->firstPassage(values: self::quotableValues(object: $object, names: $readable), query: $query);
 	}//end forProperty()
 
 	/**
 	 * The snippet of the first value a term occurs in, or null.
 	 *
 	 * @param iterable<string, string> $values Value by property name, in schema order.
-	 * @param list<string>             $terms  The terms, not empty.
-	 * @param string                   $search The search as typed, for the stemmed passage.
+	 * @param SnippetSearch            $query  The search, with at least one term.
 	 *
 	 * @return array{source: string, property: string, text: string}|null
 	 */
-	private function firstPassage(iterable $values, array $terms, string $search): ?array {
+	private function firstPassage(iterable $values, SnippetSearch $query): ?array {
 		foreach ($values as $name => $value) {
-			$text = $this->passage(text: $value, terms: $terms, search: $search);
+			$text = $this->passage(text: $value, query: $query);
 			if ($text !== null) {
 				return ['source' => 'property', 'property' => $name, 'text' => $text];
 			}
@@ -114,19 +115,18 @@ final class SnippetBuilder {
 	}//end firstPassage()
 
 	/**
-	 * The string values of the properties that may be quoted, in schema order.
+	 * The string values of the given properties, in schema order.
 	 *
-	 * @param array<string, mixed>                $object     The object's property values.
-	 * @param array<string, array<string, mixed>> $properties The schema's property definitions, in schema order.
-	 * @param callable(string): bool|null         $mayRead    Whether the caller may read a property; null reads all.
+	 * @param array<string, mixed>   $object     The object's property values.
+	 * @param iterable<string>        $names      The names of the properties that may be quoted, in schema order.
 	 *
 	 * @return \Generator<string, string> Value by property name.
 	 */
-	private function quotableValues(array $object, array $properties, ?callable $mayRead): \Generator {
-		foreach ($properties as $name => $definition) {
+	private static function quotableValues(array $object, iterable $names): \Generator {
+		foreach ($names as $name) {
 			$value = ($object[$name] ?? null);
-			if (is_string($value) === true && $this->mayQuote(name: (string)$name, definition: $definition, mayRead: $mayRead) === true) {
-				yield (string)$name => $value;
+			if (is_string($value) === true) {
+				yield $name => $value;
 			}
 		}
 	}//end quotableValues()
@@ -146,7 +146,7 @@ final class SnippetBuilder {
 			return null;
 		}
 
-		$text = $this->passage(text: $source->text, terms: $this->terms(search: $search), search: $search);
+		$text = $this->passage(text: $source->text, query: SnippetSearch::parse(search: $search));
 		if ($text === null) {
 			return null;
 		}
@@ -169,17 +169,32 @@ final class SnippetBuilder {
 	}//end quotable()
 
 	/**
-	 * Whether a property may be quoted at all.
+	 * The properties that may be quoted at all: allowed by their definition and readable by the caller.
 	 *
-	 * @param string                      $name       The property name.
-	 * @param mixed                       $definition The property definition.
-	 * @param callable(string): bool|null $mayRead    Whether the caller may read a property.
+	 * @param array<string, mixed>        $properties The property definitions, in schema order.
+	 * @param callable(string): bool|null $mayRead    Whether the caller may read a property; null reads all.
 	 *
-	 * @return bool
+	 * @return \Generator<int, string> The property names, in schema order.
 	 */
-	private function mayQuote(string $name, mixed $definition, ?callable $mayRead): bool {
-		return self::quotableDefinition(definition: $definition) === true && ($mayRead === null || $mayRead($name) === true);
-	}//end mayQuote()
+	private static function readableProperties(array $properties, ?callable $mayRead): \Generator {
+		foreach ($properties as $name => $definition) {
+			if (self::quotableDefinition(definition: $definition) === true && self::mayReadProperty(name: (string)$name, mayRead: $mayRead) === true) {
+				yield (string)$name;
+			}
+		}
+	}//end readableProperties()
+
+	/**
+	 * Whether the caller may read a property; without a check every property is readable.
+	 *
+	 * @param string                      $name    The property name.
+	 * @param callable(string): bool|null $mayRead Whether the caller may read a property; null reads all.
+	 *
+	 * @return bool True when the property may be quoted.
+	 */
+	private static function mayReadProperty(string $name, ?callable $mayRead): bool {
+		return $mayRead === null || $mayRead($name) === true;
+	}//end mayReadProperty()
 
 	/**
 	 * Whether a property definition allows quoting: neither write-only nor encrypted.
@@ -195,56 +210,27 @@ final class SnippetBuilder {
 	}//end quotableDefinition()
 
 	/**
-	 * The search terms, lower-cased, unique, longest first so a longer term is marked before its part.
-	 *
-	 * @param string $search The search text.
-	 *
-	 * @return list<string>
-	 */
-	private function terms(string $search): array {
-		$terms = [];
-		$words = preg_split('/\s+/u', mb_strtolower(trim($search)));
-		if ($words === false) {
-			$words = [];
-		}
-
-		foreach ($words as $term) {
-			$term = trim($term, '"\'*%');
-			if (mb_strlen($term) >= 2) {
-				$terms[$term] = true;
-			}
-		}
-
-		// A numeric term becomes an integer array key; the terms are strings again here.
-		$terms = array_map('strval', array_keys($terms));
-		usort($terms, static fn (string $left, string $right): int => mb_strlen($right) <=> mb_strlen($left));
-
-		return $terms;
-	}//end terms()
-
-	/**
 	 * The marked, escaped window around the first match, or null when no term occurs.
 	 *
-	 * @param string       $text   The text to quote from.
-	 * @param list<string> $terms  The terms.
-	 * @param string       $search The search as typed, for the stemmed passage.
+	 * @param string        $text  The text to quote from.
+	 * @param SnippetSearch $query The search.
 	 *
 	 * @return string|null
 	 */
-	private function passage(string $text, array $terms, string $search = ''): ?string {
+	private function passage(string $text, SnippetSearch $query): ?string {
 		$text = trim((string)preg_replace('/\s+/u', ' ', $text));
-		$first = self::firstMatch(text: $text, terms: $terms);
+		$first = self::firstMatch(text: $text, terms: $query->terms);
 		if ($first === null) {
-			return $this->stemmedPassage(text: $text, search: $search);
+			return $this->stemmedPassage(text: $text, search: $query->text);
 		}
 
 		if (mb_strlen($text) <= self::MAX_LENGTH) {
-			return $this->mark(text: $text, terms: $terms);
+			return $this->mark(text: $text, terms: $query->terms);
 		}
 
 		[$prefix, $window, $suffix] = self::window(text: $text, first: $first);
 
-		return $prefix . $this->mark(text: $window, terms: $terms) . $suffix;
+		return $prefix . $this->mark(text: $window, terms: $query->terms) . $suffix;
 	}//end passage()
 
 	/**
@@ -324,15 +310,14 @@ final class SnippetBuilder {
 	 * @return string
 	 */
 	private function mark(string $text, array $terms): string {
-		$pattern = '/(' . implode('|', array_map(static fn (string $term): string => preg_quote($term, '/'), $terms)) . ')/iu';
-		$pieces = preg_split($pattern, $text, -1, PREG_SPLIT_DELIM_CAPTURE);
+		$pieces = preg_split($this->termPattern(terms: $terms), $text, -1, PREG_SPLIT_DELIM_CAPTURE);
 		if ($pieces === false) {
-			return htmlspecialchars($text, (ENT_QUOTES | ENT_HTML5), 'UTF-8');
+			return $this->escape(text: $text);
 		}
 
 		$marked = '';
 		foreach ($pieces as $index => $piece) {
-			$escaped = htmlspecialchars($piece, (ENT_QUOTES | ENT_HTML5), 'UTF-8');
+			$escaped = $this->escape(text: $piece);
 			if ($index % 2 === 1) {
 				$escaped = '<mark>' . $escaped . '</mark>';
 			}
@@ -342,4 +327,26 @@ final class SnippetBuilder {
 
 		return $marked;
 	}//end mark()
+
+	/**
+	 * The pattern that matches any of the terms, case-insensitively, as one captured group.
+	 *
+	 * @param list<string> $terms The terms, longest first.
+	 *
+	 * @return string
+	 */
+	private function termPattern(array $terms): string {
+		return '/(' . implode('|', array_map(static fn (string $term): string => preg_quote($term, '/'), $terms)) . ')/iu';
+	}//end termPattern()
+
+	/**
+	 * Escape a text for HTML.
+	 *
+	 * @param string $text The text.
+	 *
+	 * @return string
+	 */
+	private function escape(string $text): string {
+		return htmlspecialchars($text, (ENT_QUOTES | ENT_HTML5), 'UTF-8');
+	}//end escape()
 }//end class

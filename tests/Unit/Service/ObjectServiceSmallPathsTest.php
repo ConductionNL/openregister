@@ -17,6 +17,8 @@ use OCA\OpenRegister\Contract\SearchOptions;
 use OCA\OpenRegister\Db\MagicMapperInterface;
 use OCA\OpenRegister\Dto\DeletionAnalysis;
 use OCA\OpenRegister\Kernel\Contracts\ObjectMigration;
+use OCA\OpenRegister\Service\Search\SnippetCopyRecords;
+use OCA\OpenRegister\Service\Search\SnippetCopyText;
 use OCP\AppFramework\Db\DoesNotExistException;
 use OCA\OpenRegister\Db\Schema;
 use OCA\OpenRegister\Kernel\Contracts\ChunkMapperInterface;
@@ -37,34 +39,37 @@ use OCA\OpenRegister\Service\Object\RepeatingGroupValidator;
 use OCA\OpenRegister\Service\ObjectService;
 use OCA\OpenRegister\Service\Search\ContentSnippetFinder;
 use OCP\AppFramework\IAppContainer;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 use ReflectionClass;
 use ReflectionMethod;
 
-/**
- * @covers \OCA\OpenRegister\Service\ObjectService
- * @uses   \OCA\OpenRegister\Contract\SearchOptions
- * @uses   \OCA\OpenRegister\Contract\ObjectSelection
- * @uses   \OCA\OpenRegister\Db\Schema
- * @uses   \OCA\OpenRegister\Service\Object\ClientWrite
- * @uses   \OCA\OpenRegister\Service\Object\SystemOwnedProperties
- * @uses   \OCA\OpenRegister\Service\Search\ContentSnippetFinder
- * @uses   \OCA\OpenRegister\Service\Search\SnippetBuilder
- * @uses   \OCA\OpenRegister\Service\Object\Collaborators\ObjectRemovalServices
- * @uses   \OCA\OpenRegister\Service\Object\SampleValidationErrors
- * @uses   \OCA\OpenRegister\Contract\ObjectValidationVerdict
- * @uses   \OCA\OpenRegister\Dto\DeletionAnalysis
- * @uses   \OCA\OpenRegister\Dto\DeletionEffects
- * @uses   \OCA\OpenRegister\Service\Object\DeletionGraph\ReadableDeletionAnalysis
- * @uses   \OCA\OpenRegister\Kernel\Contracts\ObjectMigration
- * @uses   \OCA\OpenRegister\Exception\ValidationException
- * @uses   \OCA\OpenRegister\Service\Geo\GeoJsonGeometryValidator
- * @uses   \OCA\OpenRegister\Service\Rbac\ExplicitRevealRules
- * @uses   \OCA\OpenRegister\Kernel\Contracts\RegisterSchemaRef
- * @uses   \OCA\OpenRegister\Db\MagicMapper\StatisticsScope
- * @uses   \OCA\OpenRegister\Kernel\Contracts\ListQuery
- */
+#[CoversClass(\OCA\OpenRegister\Service\ObjectService::class)]
+#[UsesClass(\OCA\OpenRegister\Contract\SearchOptions::class)]
+#[UsesClass(\OCA\OpenRegister\Contract\ObjectSelection::class)]
+#[UsesClass(\OCA\OpenRegister\Db\Schema::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Object\ClientWrite::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Object\SystemOwnedProperties::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Search\ContentSnippetFinder::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Search\SnippetBuilder::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Object\Collaborators\ObjectRemovalServices::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Object\SampleValidationErrors::class)]
+#[UsesClass(\OCA\OpenRegister\Contract\ObjectValidationVerdict::class)]
+#[UsesClass(\OCA\OpenRegister\Dto\DeletionAnalysis::class)]
+#[UsesClass(\OCA\OpenRegister\Dto\DeletionEffects::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Object\DeletionGraph\ReadableDeletionAnalysis::class)]
+#[UsesClass(\OCA\OpenRegister\Kernel\Contracts\ObjectMigration::class)]
+#[UsesClass(\OCA\OpenRegister\Exception\ValidationException::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Geo\GeoJsonGeometryValidator::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Rbac\ExplicitRevealRules::class)]
+#[UsesClass(\OCA\OpenRegister\Kernel\Contracts\RegisterSchemaRef::class)]
+#[UsesClass(\OCA\OpenRegister\Db\MagicMapper\StatisticsScope::class)]
+#[UsesClass(\OCA\OpenRegister\Kernel\Contracts\ListQuery::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Search\SnippetCopyRecords::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Search\SnippetCopyText::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\AppInfo\ClassAliasMap::class)]
 final class ObjectServiceSmallPathsTest extends TestCase {
 
 	/**
@@ -142,10 +147,8 @@ final class ObjectServiceSmallPathsTest extends TestCase {
 	 */
 	public function testTheContainersSnippetFinderIsUsed(): void {
 		$finder = new ContentSnippetFinder(
-			$this->createMock(ChunkMapperInterface::class),
-			$this->createMock(ObjectFileRecordsInterface::class),
-			$this->createMock(RedactionVerdictReaderInterface::class),
-			$this->createMock(FileReadRestrictionInterface::class),
+			new SnippetCopyRecords($this->createMock(ObjectFileRecordsInterface::class), $this->createMock(RedactionVerdictReaderInterface::class)),
+			new SnippetCopyText($this->createMock(ChunkMapperInterface::class), $this->createMock(FileReadRestrictionInterface::class)),
 			$this->createMock(LoggerInterface::class)
 		);
 		$container = $this->createMock(IAppContainer::class);

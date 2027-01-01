@@ -1,4 +1,4 @@
-/**
+/*!
  * The list-state actions the admin list stores share: the page and page size,
  * and the header filters.
  *

@@ -29,10 +29,14 @@ class WebhookDeliveryJobTest extends TestCase {
 		$this->logger = $this->createMock(LoggerInterface::class);
 
 		$this->job = new WebhookDeliveryJob(
-			$timeFactory,
-			$this->webhookMapper,
-			$this->webhookService,
-			$this->logger,
+			runtime: new \OCA\OpenRegister\BackgroundJob\JobRuntime(
+				time: $timeFactory,
+				logger: $this->logger
+			),
+			services: new \OCA\OpenRegister\BackgroundJob\Support\WebhookDeliveryServices(
+				webhookMapper: $this->webhookMapper,
+				webhookService: $this->webhookService
+			)
 		);
 	}
 

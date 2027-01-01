@@ -245,10 +245,11 @@ class ObjectsControllerJsonLdTest extends TestCase {
 		$this->assertSame('Accept', $result->getHeaders()['Vary']);
 		$data = $result->getData();
 		$this->assertArrayHasKey('@context', $data);
-		$this->assertSame('https://nc.test/o/uuid-1', $data['@id']);
-		$this->assertArrayHasKey('@type', $data);
-		$this->assertSame('Test', $data['title']);
-		$this->assertArrayNotHasKey('@self', $data);
+		$this->assertSame('https://nc.test/o/uuid-1#this', $data['@graph'][0]['@id']);
+		$this->assertArrayHasKey('@type', $data['@graph'][0]);
+		$this->assertSame('Test', $data['@graph'][0]['title']);
+		$this->assertSame('https://nc.test/o/uuid-1', $data['@graph'][1]['@id']);
+		$this->assertArrayNotHasKey('@self', $data['@graph'][0]);
 	}
 
 	public function testIndexEmitsAJsonLdGraphWhenNegotiatedAndEntitiesResolve(): void {
@@ -289,6 +290,7 @@ class ObjectsControllerJsonLdTest extends TestCase {
 		$this->assertSame('Accept', $result->getHeaders()['Vary']);
 		$data = $result->getData();
 		$this->assertArrayHasKey('@context', $data);
-		$this->assertSame('https://nc.test/o/uuid-1', $data['@graph'][0]['@id']);
+		$this->assertSame('https://nc.test/o/uuid-1#this', $data['@graph'][0]['@id']);
+		$this->assertSame('https://nc.test/o/uuid-1', $data['@graph'][1]['@id']);
 	}
 }

@@ -14,6 +14,10 @@ declare(strict_types=1);
 
 namespace OCA\OpenRegister\Tests\Unit\Service\Object;
 
+use OCA\OpenRegister\Service\Object\RenderPreloads;
+use OCA\OpenRegister\Kernel\Contracts\RenderSelection;
+use OCA\OpenRegister\Service\Object\RenderRequest;
+use OCA\OpenRegister\Service\Object\RenderPath;
 use Exception;
 use OCA\OpenRegister\Files\Db\FileMapper;
 use OCA\OpenRegister\Db\MagicMapper;
@@ -34,6 +38,8 @@ use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 use ReflectionClass;
+use OCA\OpenRegister\Db\MagicMapper\RelationBatchLookup;
+use OCA\OpenRegister\Kernel\Contracts\RegisterSchemaRef;
 
 /**
  * Unit tests for RenderObject
@@ -194,7 +200,7 @@ class RenderObjectTest extends TestCase {
 	 * @return void
 	 */
 	private function expectNoInverseBatchLoad(): void {
-		$this->objectMapper->expects($this->never())->method('findByRelationBatchInSchema');
+		$this->objectMapper->expects($this->never())->method('findByRelationBatchIn');
 		$this->logger->method('debug')->willReturnCallback(
 			function (string $message): void {
 				$this->assertStringNotContainsString('INVERSE_PRELOAD', $message);
@@ -338,7 +344,7 @@ class RenderObjectTest extends TestCase {
 
 		$this->setupBasicMocks();
 
-		$result = $this->handler->renderEntity($entity);
+		$result = $this->handler->render(entity: $entity, request: RenderRequest::nested(extend: [], path: new RenderPath(depth: 0, visitedIds: [])));
 
 		$this->assertInstanceOf(ObjectEntity::class, $result);
 		$this->assertSame('aaaaaaaa-bbbb-cccc-dddd-eeeeeeeeeeee', $result->getUuid());
@@ -354,14 +360,7 @@ class RenderObjectTest extends TestCase {
 
 		$this->setupBasicMocks();
 
-		$result = $this->handler->renderEntity(
-			$entity,
-			[],
-			0,
-			[],
-			['name'],
-			[]
-		);
+		$result = $this->handler->render(entity: $entity, request: new RenderRequest(selection: new RenderSelection(extend: [], filter: [], fields: ['name'], unset: []), preloads: new RenderPreloads(registers: [], schemas: [], objects: []), path: new RenderPath(depth: 0, visitedIds: [])));
 
 		$objectData = $result->getObject();
 		$this->assertArrayHasKey('name', $objectData);
@@ -377,12 +376,7 @@ class RenderObjectTest extends TestCase {
 
 		$this->setupBasicMocks();
 
-		$result = $this->handler->renderEntity(
-			$entity,
-			[],
-			0,
-			['status' => 'active']
-		);
+		$result = $this->handler->render(entity: $entity, request: new RenderRequest(selection: new RenderSelection(extend: [], filter: ['status' => 'active'], fields: [], unset: []), preloads: new RenderPreloads(registers: [], schemas: [], objects: []), path: new RenderPath(depth: 0, visitedIds: [])));
 
 		$objectData = $result->getObject();
 		$this->assertNotEmpty($objectData);
@@ -396,12 +390,7 @@ class RenderObjectTest extends TestCase {
 
 		$this->setupBasicMocks();
 
-		$result = $this->handler->renderEntity(
-			$entity,
-			[],
-			0,
-			['status' => 'active']
-		);
+		$result = $this->handler->render(entity: $entity, request: new RenderRequest(selection: new RenderSelection(extend: [], filter: ['status' => 'active'], fields: [], unset: []), preloads: new RenderPreloads(registers: [], schemas: [], objects: []), path: new RenderPath(depth: 0, visitedIds: [])));
 
 		$objectData = $result->getObject();
 		$this->assertSame(['id' => 'aaaaaaaa-bbbb-cccc-dddd-eeeeeeeeeeee'], $objectData);
@@ -416,14 +405,7 @@ class RenderObjectTest extends TestCase {
 
 		$this->setupBasicMocks();
 
-		$result = $this->handler->renderEntity(
-			$entity,
-			[],
-			0,
-			[],
-			[],
-			['secret']
-		);
+		$result = $this->handler->render(entity: $entity, request: new RenderRequest(selection: new RenderSelection(extend: [], filter: [], fields: [], unset: ['secret']), preloads: new RenderPreloads(registers: [], schemas: [], objects: []), path: new RenderPath(depth: 0, visitedIds: [])));
 
 		$objectData = $result->getObject();
 		$this->assertArrayNotHasKey('secret', $objectData);
@@ -437,18 +419,7 @@ class RenderObjectTest extends TestCase {
 			'name' => 'Test',
 		]);
 
-		$result = $this->handler->renderEntity(
-			$entity,
-			[],
-			0,
-			[],
-			[],
-			[],
-			[],
-			[],
-			[],
-			[$uuid]
-		);
+		$result = $this->handler->render(entity: $entity, request: new RenderRequest(selection: new RenderSelection(extend: [], filter: [], fields: [], unset: []), preloads: new RenderPreloads(registers: [], schemas: [], objects: []), path: new RenderPath(depth: 0, visitedIds: [$uuid])));
 
 		$objectData = $result->getObject();
 		$this->assertArrayHasKey('@circular', $objectData);
@@ -467,16 +438,7 @@ class RenderObjectTest extends TestCase {
 		$register = new Register();
 		$schema = new Schema();
 
-		$result = $this->handler->renderEntity(
-			$entity,
-			[],
-			0,
-			[],
-			[],
-			[],
-			[1 => $register],
-			[1 => $schema]
-		);
+		$result = $this->handler->render(entity: $entity, request: new RenderRequest(selection: new RenderSelection(extend: [], filter: [], fields: [], unset: []), preloads: new RenderPreloads(registers: [1 => $register], schemas: [1 => $schema], objects: []), path: new RenderPath(depth: 0, visitedIds: [])));
 
 		$this->assertInstanceOf(ObjectEntity::class, $result);
 		$this->assertSame(['id' => 'aaaaaaaa-bbbb-cccc-dddd-eeeeeeeeeeee', 'name' => 'Test'], $result->getObject());
@@ -529,7 +491,7 @@ class RenderObjectTest extends TestCase {
 			'apiSecret' => 'PLAINTEXT_SECRET',
 		]);
 
-		$result = $this->handler->renderEntity($entity, _rbac: false);
+		$result = $this->handler->render(entity: $entity, request: RenderRequest::nested(extend: [], path: new RenderPath(depth: 0, visitedIds: [])), _rbac: false);
 
 		$obj = $result->getObject();
 		$this->assertArrayNotHasKey('apiSecret', $obj, 'writeOnly field must be stripped even when _rbac=false (admin)');
@@ -556,7 +518,7 @@ class RenderObjectTest extends TestCase {
 			'name' => 'Test',
 		]);
 
-		$this->handler->renderEntity($entity, _rbac: false);
+		$this->handler->render(entity: $entity, request: RenderRequest::nested(extend: [], path: new RenderPath(depth: 0, visitedIds: [])), _rbac: false);
 	}
 
 	public function testRenderEntityRbacTrueRunsGroupAuthzFilter(): void {
@@ -576,7 +538,7 @@ class RenderObjectTest extends TestCase {
 			'name' => 'Test',
 		]);
 
-		$this->handler->renderEntity($entity, _rbac: true);
+		$this->handler->render(entity: $entity, request: RenderRequest::nested(extend: [], path: new RenderPath(depth: 0, visitedIds: [])), _rbac: true);
 	}
 
 	public function testRenderEntityStripsWriteOnlyFromRelationsMirrorWhenRbacFalse(): void {
@@ -609,7 +571,7 @@ class RenderObjectTest extends TestCase {
 		// The scalar was mirrored into the relations index under its bare property name.
 		$entity->setRelations(['apiSecret' => 'PLAINTEXT_SECRET']);
 
-		$result = $this->handler->renderEntity($entity, _rbac: false);
+		$result = $this->handler->render(entity: $entity, request: RenderRequest::nested(extend: [], path: new RenderPath(depth: 0, visitedIds: [])), _rbac: false);
 
 		$this->assertArrayNotHasKey('apiSecret', $result->getObject(), 'body must strip writeOnly');
 		$this->assertArrayNotHasKey(
@@ -645,7 +607,7 @@ class RenderObjectTest extends TestCase {
 			'linkedRef' => 'aaaaaaaa-bbbb-cccc-dddd-ffffffffffff',
 		]);
 
-		$relations = (array)$this->handler->renderEntity($entity, _rbac: false)->getRelations();
+		$relations = (array)$this->handler->render(entity: $entity, request: RenderRequest::nested(extend: [], path: new RenderPath(depth: 0, visitedIds: [])), _rbac: false)->getRelations();
 
 		$this->assertArrayNotHasKey('apiSecret', $relations, 'writeOnly stripped from mirror');
 		$this->assertArrayHasKey('linkedRef', $relations, 'genuine relation must survive the strip');
@@ -664,10 +626,7 @@ class RenderObjectTest extends TestCase {
 
 		$this->setupBasicMocks();
 
-		$result = $this->handler->renderEntity(
-			$entity,
-			'relatedField'
-		);
+		$result = $this->handler->render(entity: $entity, request: RenderRequest::nested(extend: 'relatedField', path: new RenderPath(depth: 0, visitedIds: [])));
 
 		$this->assertInstanceOf(ObjectEntity::class, $result);
 		// The related object does not exist, so the reference stays as it is.
@@ -718,15 +677,7 @@ class RenderObjectTest extends TestCase {
 
 		$this->setupBasicMocks();
 
-		$this->handler->renderEntity(
-			$entity,
-			[],
-			0,
-			[],
-			[],
-			[],
-			[1 => $register]
-		);
+		$this->handler->render(entity: $entity, request: new RenderRequest(selection: new RenderSelection(extend: [], filter: [], fields: [], unset: []), preloads: new RenderPreloads(registers: [1 => $register], schemas: [], objects: []), path: new RenderPath(depth: 0, visitedIds: [])));
 
 		$result = $this->invokePrivate('getRegister', [1]);
 		$this->assertSame($register, $result);
@@ -789,7 +740,7 @@ class RenderObjectTest extends TestCase {
 	/**
 	 * A reference that names no schema is looked up once per render, not once per row.
 	 *
-	 * @spec openspec/changes/render-remembers-an-unresolved-schema-ref/specs/upgrade-performance/spec.md#requirement-a-render-resolves-each-schema-reference-once
+	 * @spec openspec/specs/upgrade-performance/spec.md#requirement-a-render-resolves-each-schema-reference-once
 	 */
 	public function testGetSchemaRemembersAMiss(): void {
 		$this->schemaMapper->expects($this->once())
@@ -805,7 +756,7 @@ class RenderObjectTest extends TestCase {
 	/**
 	 * A remembered miss is forgotten with the rest of the render caches.
 	 *
-	 * @spec openspec/changes/render-remembers-an-unresolved-schema-ref/specs/upgrade-performance/spec.md#requirement-a-render-resolves-each-schema-reference-once
+	 * @spec openspec/specs/upgrade-performance/spec.md#requirement-a-render-resolves-each-schema-reference-once
 	 */
 	public function testClearCacheForgetsARememberedMiss(): void {
 		$schema = $this->createSchema(5);
@@ -1444,10 +1395,7 @@ class RenderObjectTest extends TestCase {
 
 		$this->setupBasicMocks();
 
-		$result = $this->handler->renderEntity(
-			$entity,
-			['_schema']
-		);
+		$result = $this->handler->render(entity: $entity, request: RenderRequest::nested(extend: ['_schema'], path: new RenderPath(depth: 0, visitedIds: [])));
 
 		$this->assertInstanceOf(ObjectEntity::class, $result);
 		// _schema is the shorthand for @self.schema, which adds the @self block.
@@ -1465,10 +1413,7 @@ class RenderObjectTest extends TestCase {
 		$this->objectCacheService->method('preloadObjects')
 			->willReturn([]);
 
-		$result = $this->handler->renderEntity(
-			$entity,
-			['_register']
-		);
+		$result = $this->handler->render(entity: $entity, request: RenderRequest::nested(extend: ['_register'], path: new RenderPath(depth: 0, visitedIds: [])));
 
 		$this->assertInstanceOf(ObjectEntity::class, $result);
 		// _register is the shorthand for @self.register.
@@ -1490,10 +1435,7 @@ class RenderObjectTest extends TestCase {
 		$this->objectCacheService->method('preloadObjects')
 			->willReturn([]);
 
-		$result = $this->handler->renderEntity(
-			$entity,
-			['all']
-		);
+		$result = $this->handler->render(entity: $entity, request: RenderRequest::nested(extend: ['all'], path: new RenderPath(depth: 0, visitedIds: [])));
 
 		$this->assertInstanceOf(ObjectEntity::class, $result);
 		// Nothing resolves the reference, so extending all leaves it as it is.
@@ -1522,10 +1464,7 @@ class RenderObjectTest extends TestCase {
 		$this->objectCacheService->method('preloadObjects')
 			->willReturn([]);
 
-		$result = $this->handler->renderEntity(
-			$entity,
-			['@self.register']
-		);
+		$result = $this->handler->render(entity: $entity, request: RenderRequest::nested(extend: ['@self.register'], path: new RenderPath(depth: 0, visitedIds: [])));
 
 		$objectData = $result->getObject();
 		$this->assertArrayHasKey('@self', $objectData);
@@ -1546,10 +1485,7 @@ class RenderObjectTest extends TestCase {
 		$this->objectCacheService->method('preloadObjects')
 			->willReturn([]);
 
-		$result = $this->handler->renderEntity(
-			$entity,
-			['@self.schema']
-		);
+		$result = $this->handler->render(entity: $entity, request: RenderRequest::nested(extend: ['@self.schema'], path: new RenderPath(depth: 0, visitedIds: [])));
 
 		$objectData = $result->getObject();
 		$this->assertArrayHasKey('@self', $objectData);
@@ -1570,11 +1506,7 @@ class RenderObjectTest extends TestCase {
 		$this->setupBasicMocks();
 
 		// At depth 10, extensions should not be applied.
-		$result = $this->handler->renderEntity(
-			$entity,
-			['related'],
-			10
-		);
+		$result = $this->handler->render(entity: $entity, request: new RenderRequest(selection: new RenderSelection(extend: ['related'], filter: [], fields: [], unset: []), preloads: new RenderPreloads(registers: [], schemas: [], objects: []), path: new RenderPath(depth: 10, visitedIds: [])));
 
 		$this->assertInstanceOf(ObjectEntity::class, $result);
 		$this->assertSame('bbbbbbbb-cccc-dddd-eeee-ffffffffffff', $result->getObject()['related']);
@@ -1608,7 +1540,7 @@ class RenderObjectTest extends TestCase {
 				return $object;
 			});
 
-		$result = $this->handler->renderEntity($entity);
+		$result = $this->handler->render(entity: $entity, request: RenderRequest::nested(extend: [], path: new RenderPath(depth: 0, visitedIds: [])));
 
 		$objectData = $result->getObject();
 		$this->assertArrayHasKey('name', $objectData);
@@ -1630,14 +1562,7 @@ class RenderObjectTest extends TestCase {
 
 		$this->setupBasicMocks();
 
-		$result = $this->handler->renderEntity(
-			$entity,
-			[],
-			0,
-			[],
-			[],
-			['fieldA', 'fieldB']
-		);
+		$result = $this->handler->render(entity: $entity, request: new RenderRequest(selection: new RenderSelection(extend: [], filter: [], fields: [], unset: ['fieldA', 'fieldB']), preloads: new RenderPreloads(registers: [], schemas: [], objects: []), path: new RenderPath(depth: 0, visitedIds: [])));
 
 		$objectData = $result->getObject();
 		$this->assertArrayNotHasKey('fieldA', $objectData);
@@ -1858,7 +1783,7 @@ class RenderObjectTest extends TestCase {
 		// _extend opts in to full file metadata via renderFiles().
 		// After files-render-extension landed, omitting extend produces the
 		// lightweight integer-id list instead of file objects.
-		$result = $this->handler->renderEntity(entity: $entity, _extend: ['@self.files']);
+		$result = $this->handler->render(entity: $entity, request: RenderRequest::nested(extend: ['@self.files'], path: new RenderPath(depth: 0, visitedIds: [])));
 
 		$files = $result->getFiles();
 		$this->assertCount(1, $files);
@@ -1900,7 +1825,7 @@ class RenderObjectTest extends TestCase {
 			->willThrowException(new Exception('Not found'));
 
 		// _extend opts in to full file metadata (post files-render-extension gate).
-		$result = $this->handler->renderEntity(entity: $entity, _extend: ['@self.files']);
+		$result = $this->handler->render(entity: $entity, request: RenderRequest::nested(extend: ['@self.files'], path: new RenderPath(depth: 0, visitedIds: [])));
 
 		$files = $result->getFiles();
 		$this->assertCount(1, $files);
@@ -1918,7 +1843,7 @@ class RenderObjectTest extends TestCase {
 		$this->schemaMapper->method('find')
 			->willThrowException(new Exception('Not found'));
 
-		$result = $this->handler->renderEntity($entity);
+		$result = $this->handler->render(entity: $entity, request: RenderRequest::nested(extend: [], path: new RenderPath(depth: 0, visitedIds: [])));
 
 		$files = $result->getFiles();
 		$this->assertSame([], $files);
@@ -1949,7 +1874,7 @@ class RenderObjectTest extends TestCase {
 			->willThrowException(new Exception('Not found'));
 
 		// _extend opts in to full file metadata (post files-render-extension gate).
-		$result = $this->handler->renderEntity(entity: $entity, _extend: ['@self.files']);
+		$result = $this->handler->render(entity: $entity, request: RenderRequest::nested(extend: ['@self.files'], path: new RenderPath(depth: 0, visitedIds: [])));
 
 		$files = $result->getFiles();
 		$this->assertCount(1, $files);
@@ -1996,7 +1921,7 @@ class RenderObjectTest extends TestCase {
 		$this->systemTagMapper->method('getTagIdsForObjects')
 			->willReturn([]);
 
-		$result = $this->handler->renderEntity($entity);
+		$result = $this->handler->render(entity: $entity, request: RenderRequest::nested(extend: [], path: new RenderPath(depth: 0, visitedIds: [])));
 		$objectData = $result->getObject();
 
 		$this->assertIsArray($objectData['avatar']);
@@ -2040,7 +1965,7 @@ class RenderObjectTest extends TestCase {
 		$this->systemTagMapper->method('getTagIdsForObjects')
 			->willReturn([]);
 
-		$result = $this->handler->renderEntity($entity);
+		$result = $this->handler->render(entity: $entity, request: RenderRequest::nested(extend: [], path: new RenderPath(depth: 0, visitedIds: [])));
 		$objectData = $result->getObject();
 
 		$this->assertIsArray($objectData['docs']);
@@ -2064,7 +1989,7 @@ class RenderObjectTest extends TestCase {
 		$this->schemaMapper->method('find')
 			->willReturn($schema);
 
-		$result = $this->handler->renderEntity($entity);
+		$result = $this->handler->render(entity: $entity, request: RenderRequest::nested(extend: [], path: new RenderPath(depth: 0, visitedIds: [])));
 		$objectData = $result->getObject();
 
 		// @self should remain unchanged.
@@ -2082,7 +2007,7 @@ class RenderObjectTest extends TestCase {
 		$this->schemaMapper->method('find')
 			->willThrowException(new Exception('Not found'));
 
-		$result = $this->handler->renderEntity($entity);
+		$result = $this->handler->render(entity: $entity, request: RenderRequest::nested(extend: [], path: new RenderPath(depth: 0, visitedIds: [])));
 		$objectData = $result->getObject();
 
 		// Without a schema, the file ID stays as-is.
@@ -2105,7 +2030,7 @@ class RenderObjectTest extends TestCase {
 		$this->schemaMapper->method('find')
 			->willReturn($schema);
 
-		$result = $this->handler->renderEntity($entity);
+		$result = $this->handler->render(entity: $entity, request: RenderRequest::nested(extend: [], path: new RenderPath(depth: 0, visitedIds: [])));
 		$objectData = $result->getObject();
 
 		// Array file properties should be initialized to empty array.
@@ -2470,7 +2395,7 @@ class RenderObjectTest extends TestCase {
 		$this->schemaMapper->method('find')
 			->willReturn($schema);
 
-		$result = $this->handler->renderEntity($entity);
+		$result = $this->handler->render(entity: $entity, request: RenderRequest::nested(extend: [], path: new RenderPath(depth: 0, visitedIds: [])));
 
 		// Image should be set to downloadUrl.
 		$this->assertSame('http://localhost/download/42', $result->getImage());
@@ -2496,7 +2421,7 @@ class RenderObjectTest extends TestCase {
 		$this->schemaMapper->method('find')
 			->willReturn($schema);
 
-		$result = $this->handler->renderEntity($entity);
+		$result = $this->handler->render(entity: $entity, request: RenderRequest::nested(extend: [], path: new RenderPath(depth: 0, visitedIds: [])));
 
 		$this->assertSame('http://localhost/access/42', $result->getImage());
 	}
@@ -2518,7 +2443,7 @@ class RenderObjectTest extends TestCase {
 		$this->schemaMapper->method('find')
 			->willReturn($schema);
 
-		$result = $this->handler->renderEntity($entity);
+		$result = $this->handler->render(entity: $entity, request: RenderRequest::nested(extend: [], path: new RenderPath(depth: 0, visitedIds: [])));
 
 		$this->assertNull($result->getImage());
 	}
@@ -2547,7 +2472,7 @@ class RenderObjectTest extends TestCase {
 		$this->systemTagMapper->method('getTagIdsForObjects')
 			->willReturn([]);
 
-		$result = $this->handler->renderEntity($entity);
+		$result = $this->handler->render(entity: $entity, request: RenderRequest::nested(extend: [], path: new RenderPath(depth: 0, visitedIds: [])));
 
 		// Image should remain null (no objectImageField configured).
 		$this->assertNull($result->getImage());
@@ -2690,10 +2615,7 @@ class RenderObjectTest extends TestCase {
 		$this->objectCacheService->method('preloadObjects')
 			->willReturn([]);
 
-		$result = $this->handler->renderEntity(
-			$entity,
-			['@self.register', '@self.schema']
-		);
+		$result = $this->handler->render(entity: $entity, request: RenderRequest::nested(extend: ['@self.register', '@self.schema'], path: new RenderPath(depth: 0, visitedIds: [])));
 
 		$objectData = $result->getObject();
 		$this->assertArrayHasKey('@self', $objectData);
@@ -2721,7 +2643,7 @@ class RenderObjectTest extends TestCase {
 		$this->setupBasicMocks();
 
 		// Should not crash even without UUID.
-		$result = $this->handler->renderEntity($entity);
+		$result = $this->handler->render(entity: $entity, request: RenderRequest::nested(extend: [], path: new RenderPath(depth: 0, visitedIds: [])));
 		$this->assertInstanceOf(ObjectEntity::class, $result);
 		$this->assertSame(['id' => null, 'name' => 'No UUID entity'], $result->getObject());
 	}
@@ -2750,7 +2672,7 @@ class RenderObjectTest extends TestCase {
 		$this->propertyRbacHandler->method('filterReadableProperties')
 			->willReturnArgument(1);
 
-		$result = $this->handler->renderEntity($entity);
+		$result = $this->handler->render(entity: $entity, request: RenderRequest::nested(extend: [], path: new RenderPath(depth: 0, visitedIds: [])));
 		$objectData = $result->getObject();
 
 		// @self should be preserved since it has more than 2 keys.
@@ -2987,7 +2909,7 @@ class RenderObjectTest extends TestCase {
 
 		$this->setupBasicMocks();
 
-		$result = $this->handler->renderEntity($entity);
+		$result = $this->handler->render(entity: $entity, request: RenderRequest::nested(extend: [], path: new RenderPath(depth: 0, visitedIds: [])));
 		$this->assertInstanceOf(ObjectEntity::class, $result);
 		// Empty data still gets the entity's id.
 		$this->assertSame(['id' => 'aaaaaaaa-bbbb-cccc-dddd-eeeeeeeeeeee'], $result->getObject());
@@ -3002,12 +2924,7 @@ class RenderObjectTest extends TestCase {
 		$this->setupBasicMocks();
 
 		// Filter on a key that doesn't exist in the data - should pass.
-		$result = $this->handler->renderEntity(
-			$entity,
-			[],
-			0,
-			['nonexistent' => 'value']
-		);
+		$result = $this->handler->render(entity: $entity, request: new RenderRequest(selection: new RenderSelection(extend: [], filter: ['nonexistent' => 'value'], fields: [], unset: []), preloads: new RenderPreloads(registers: [], schemas: [], objects: []), path: new RenderPath(depth: 0, visitedIds: [])));
 
 		$objectData = $result->getObject();
 		$this->assertArrayHasKey('name', $objectData);
@@ -3023,14 +2940,7 @@ class RenderObjectTest extends TestCase {
 
 		$this->setupBasicMocks();
 
-		$result = $this->handler->renderEntity(
-			$entity,
-			[],
-			0,
-			[],
-			['name'],
-			[]
-		);
+		$result = $this->handler->render(entity: $entity, request: new RenderRequest(selection: new RenderSelection(extend: [], filter: [], fields: ['name'], unset: []), preloads: new RenderPreloads(registers: [], schemas: [], objects: []), path: new RenderPath(depth: 0, visitedIds: [])));
 
 		$objectData = $result->getObject();
 		$this->assertArrayHasKey('name', $objectData);
@@ -3047,14 +2957,7 @@ class RenderObjectTest extends TestCase {
 
 		$this->setupBasicMocks();
 
-		$result = $this->handler->renderEntity(
-			$entity,
-			[],
-			0,
-			[],
-			[],
-			['nonexistent']
-		);
+		$result = $this->handler->render(entity: $entity, request: new RenderRequest(selection: new RenderSelection(extend: [], filter: [], fields: [], unset: ['nonexistent']), preloads: new RenderPreloads(registers: [], schemas: [], objects: []), path: new RenderPath(depth: 0, visitedIds: [])));
 
 		$objectData = $result->getObject();
 		$this->assertArrayHasKey('name', $objectData);
@@ -3069,17 +2972,7 @@ class RenderObjectTest extends TestCase {
 
 		$this->setupBasicMocks();
 
-		$this->handler->renderEntity(
-			$entity,
-			[],
-			0,
-			[],
-			[],
-			[],
-			[],
-			[],
-			['pre-uuid' => $preloadedObj]
-		);
+		$this->handler->render(entity: $entity, request: new RenderRequest(selection: new RenderSelection(extend: [], filter: [], fields: [], unset: []), preloads: new RenderPreloads(registers: [], schemas: [], objects: ['pre-uuid' => $preloadedObj]), path: new RenderPath(depth: 0, visitedIds: [])));
 
 		// Preloaded object should be findable via getObject.
 		$result = $this->invokePrivate('getObject', ['pre-uuid']);
@@ -3129,7 +3022,7 @@ class RenderObjectTest extends TestCase {
 			->willThrowException(new Exception('Not found'));
 
 		// _extend opts in to full file metadata (post files-render-extension gate).
-		$result = $this->handler->renderEntity(entity: $entity, _extend: ['@self.files']);
+		$result = $this->handler->render(entity: $entity, request: RenderRequest::nested(extend: ['@self.files'], path: new RenderPath(depth: 0, visitedIds: [])));
 		$files = $result->getFiles();
 
 		$this->assertCount(2, $files);
@@ -3162,7 +3055,7 @@ class RenderObjectTest extends TestCase {
 			->willThrowException(new Exception('Not found'));
 
 		// _extend opts in to full file metadata (post files-render-extension gate).
-		$result = $this->handler->renderEntity(entity: $entity, _extend: ['@self.files']);
+		$result = $this->handler->render(entity: $entity, request: RenderRequest::nested(extend: ['@self.files'], path: new RenderPath(depth: 0, visitedIds: [])));
 		$files = $result->getFiles();
 
 		$this->assertSame('application/octet-stream', $files[0]['type']);
@@ -3784,10 +3677,7 @@ class RenderObjectTest extends TestCase {
 		$this->objectCacheService->method('preloadObjects')
 			->willReturn([$relatedEntity]);
 
-		$result = $this->handler->renderEntity(
-			$entity,
-			['all']
-		);
+		$result = $this->handler->render(entity: $entity, request: RenderRequest::nested(extend: ['all'], path: new RenderPath(depth: 0, visitedIds: [])));
 
 		$objectData = $result->getObject();
 		// ref should be extended since 'all' extends all properties.
@@ -3806,10 +3696,7 @@ class RenderObjectTest extends TestCase {
 		$this->objectCacheService->method('preloadObjects')
 			->willReturn([]);
 
-		$result = $this->handler->renderEntity(
-			$entity,
-			['all']
-		);
+		$result = $this->handler->render(entity: $entity, request: RenderRequest::nested(extend: ['all'], path: new RenderPath(depth: 0, visitedIds: [])));
 
 		// Should not crash; id and originId should not be in _extend.
 		$this->assertInstanceOf(ObjectEntity::class, $result);
@@ -3830,10 +3717,7 @@ class RenderObjectTest extends TestCase {
 
 		$this->setupBasicMocks();
 
-		$result = $this->handler->renderEntity(
-			$entity,
-			'fieldA,fieldB'
-		);
+		$result = $this->handler->render(entity: $entity, request: RenderRequest::nested(extend: 'fieldA,fieldB', path: new RenderPath(depth: 0, visitedIds: [])));
 
 		$this->assertInstanceOf(ObjectEntity::class, $result);
 		$this->assertSame(['id' => 'aaaaaaaa-bbbb-cccc-dddd-eeeeeeeeeeee', 'name' => 'Test'], $result->getObject());
@@ -3868,7 +3752,7 @@ class RenderObjectTest extends TestCase {
 				return $objectData;
 			});
 
-		$result = $this->handler->renderEntity($entity);
+		$result = $this->handler->render(entity: $entity, request: RenderRequest::nested(extend: [], path: new RenderPath(depth: 0, visitedIds: [])));
 		$objectData = $result->getObject();
 
 		// Temporary @self with only organisation+owner (2 keys) should be removed.
@@ -3914,10 +3798,7 @@ class RenderObjectTest extends TestCase {
 		$this->objectCacheService->method('preloadObjects')
 			->willReturn([]);
 
-		$result = $this->handler->renderEntity(
-			$entity,
-			['children']
-		);
+		$result = $this->handler->render(entity: $entity, request: RenderRequest::nested(extend: ['children'], path: new RenderPath(depth: 0, visitedIds: [])));
 
 		$objectData = $result->getObject();
 		$this->assertArrayHasKey('children', $objectData);
@@ -3948,10 +3829,7 @@ class RenderObjectTest extends TestCase {
 			->willReturn([]);
 
 		// Extend only 'name', not 'children'.
-		$result = $this->handler->renderEntity(
-			$entity,
-			['name']
-		);
+		$result = $this->handler->render(entity: $entity, request: RenderRequest::nested(extend: ['name'], path: new RenderPath(depth: 0, visitedIds: [])));
 
 		$objectData = $result->getObject();
 		// children should NOT be populated since it's not in extend.
@@ -4125,7 +4003,7 @@ class RenderObjectTest extends TestCase {
 			->willReturn([]);
 
 		// This should not throw even if something goes wrong inside.
-		$result = $this->handler->renderEntity($entity);
+		$result = $this->handler->render(entity: $entity, request: RenderRequest::nested(extend: [], path: new RenderPath(depth: 0, visitedIds: [])));
 		$this->assertInstanceOf(ObjectEntity::class, $result);
 		// The file id resolves to no file, so the property renders as null.
 		$this->assertNull($result->getObject()['logo']);
@@ -4165,7 +4043,7 @@ class RenderObjectTest extends TestCase {
 		$this->schemaMapper->method('find')
 			->willReturn($schema);
 
-		$result = $this->handler->renderEntity($entity);
+		$result = $this->handler->render(entity: $entity, request: RenderRequest::nested(extend: [], path: new RenderPath(depth: 0, visitedIds: [])));
 
 		$this->assertSame('http://localhost/download/42', $result->getImage());
 	}
@@ -4194,7 +4072,7 @@ class RenderObjectTest extends TestCase {
 		$this->fileMapper->method('getFile')
 			->willThrowException(new Exception('DB error'));
 
-		$result = $this->handler->renderEntity($entity);
+		$result = $this->handler->render(entity: $entity, request: RenderRequest::nested(extend: [], path: new RenderPath(depth: 0, visitedIds: [])));
 		$this->assertInstanceOf(ObjectEntity::class, $result);
 		$this->assertSame($entity, $result);
 		$this->assertSame('aaaaaaaa-bbbb-cccc-dddd-eeeeeeeeeeee', $result->getObject()['id']);
@@ -4231,7 +4109,7 @@ class RenderObjectTest extends TestCase {
 		$this->systemTagMapper->method('getTagIdsForObjects')
 			->willReturn([]);
 
-		$result = $this->handler->renderEntity($entity);
+		$result = $this->handler->render(entity: $entity, request: RenderRequest::nested(extend: [], path: new RenderPath(depth: 0, visitedIds: [])));
 		$objectData = $result->getObject();
 
 		// extraField should remain as original string since it's not configured.
@@ -4407,7 +4285,7 @@ class RenderObjectTest extends TestCase {
 		// Missing $ref and inversedBy.
 		$propConfig = ['type' => 'array', 'items' => ['type' => 'object']];
 
-		$this->objectMapper->expects($this->never())->method('findByRelationBatchInSchema');
+		$this->objectMapper->expects($this->never())->method('findByRelationBatchIn');
 		$batch = $this->inverseBatch([], ['uuid-1'], 'children');
 
 		$this->invokePrivate('preloadSingleInverseProperty', [$batch, $propConfig]);
@@ -4424,7 +4302,7 @@ class RenderObjectTest extends TestCase {
 			'items' => ['type' => 'object', 'inversedBy' => 'parent', '$ref' => ''],
 		];
 
-		$this->objectMapper->expects($this->never())->method('findByRelationBatchInSchema');
+		$this->objectMapper->expects($this->never())->method('findByRelationBatchIn');
 		$batch = $this->inverseBatch([], ['uuid-1'], 'children');
 
 		$this->invokePrivate('preloadSingleInverseProperty', [$batch, $propConfig]);
@@ -4444,7 +4322,7 @@ class RenderObjectTest extends TestCase {
 		$this->schemaMapper->method('find')
 			->willThrowException(new Exception('Not found'));
 
-		$this->objectMapper->expects($this->never())->method('findByRelationBatchInSchema');
+		$this->objectMapper->expects($this->never())->method('findByRelationBatchIn');
 		$batch = $this->inverseBatch([], ['uuid-1'], 'children');
 
 		$this->invokePrivate('preloadSingleInverseProperty', [$batch, $propConfig]);
@@ -4514,7 +4392,7 @@ class RenderObjectTest extends TestCase {
 		$this->schemaMapper->method('find')
 			->willReturn($schema);
 
-		$result = $this->handler->renderEntity($entity);
+		$result = $this->handler->render(entity: $entity, request: RenderRequest::nested(extend: [], path: new RenderPath(depth: 0, visitedIds: [])));
 
 		// Non-array value should set image to null.
 		$this->assertNull($result->getImage());
@@ -4535,7 +4413,7 @@ class RenderObjectTest extends TestCase {
 		$this->schemaMapper->method('find')
 			->willReturn($schema);
 
-		$result = $this->handler->renderEntity($entity);
+		$result = $this->handler->render(entity: $entity, request: RenderRequest::nested(extend: [], path: new RenderPath(depth: 0, visitedIds: [])));
 
 		// Array without downloadUrl or accessUrl sets image to null.
 		$this->assertNull($result->getImage());
@@ -4734,10 +4612,7 @@ class RenderObjectTest extends TestCase {
 
 		$this->setupBasicMocks();
 
-		$result = $this->handler->renderEntity(
-			$entity,
-			'refA,refB'
-		);
+		$result = $this->handler->render(entity: $entity, request: RenderRequest::nested(extend: 'refA,refB', path: new RenderPath(depth: 0, visitedIds: [])));
 
 		$this->assertInstanceOf(ObjectEntity::class, $result);
 		$this->assertSame($uuid, $result->getObject()['refA']);
@@ -4815,10 +4690,7 @@ class RenderObjectTest extends TestCase {
 			->willReturn([]);
 
 		// Using 'all' to extend inverse properties.
-		$result = $this->handler->renderEntity(
-			$entity,
-			['all']
-		);
+		$result = $this->handler->render(entity: $entity, request: RenderRequest::nested(extend: ['all'], path: new RenderPath(depth: 0, visitedIds: [])));
 
 		$objectData = $result->getObject();
 		$this->assertArrayHasKey('children', $objectData);
@@ -4860,10 +4732,7 @@ class RenderObjectTest extends TestCase {
 			->willReturn([]);
 
 		// Extend specifically 'contacts'.
-		$result = $this->handler->renderEntity(
-			$entity,
-			['contacts']
-		);
+		$result = $this->handler->render(entity: $entity, request: RenderRequest::nested(extend: ['contacts'], path: new RenderPath(depth: 0, visitedIds: [])));
 
 		$objectData = $result->getObject();
 		$this->assertArrayHasKey('contacts', $objectData);
@@ -4904,10 +4773,7 @@ class RenderObjectTest extends TestCase {
 			->willReturn([]);
 
 		// String extend that includes an inverse property.
-		$result = $this->handler->renderEntity(
-			$entity,
-			'children'
-		);
+		$result = $this->handler->render(entity: $entity, request: RenderRequest::nested(extend: 'children', path: new RenderPath(depth: 0, visitedIds: [])));
 
 		$objectData = $result->getObject();
 		$this->assertArrayHasKey('children', $objectData);
@@ -4935,7 +4801,7 @@ class RenderObjectTest extends TestCase {
 		$this->schemaMapper->method('findAll')
 			->willReturn([]);
 
-		$this->objectMapper->expects($this->never())->method('findByRelationBatchInSchema');
+		$this->objectMapper->expects($this->never())->method('findByRelationBatchIn');
 		$batch = $this->inverseBatch([], ['uuid-1'], 'children');
 
 		$this->invokePrivate('preloadSingleInverseProperty', [$batch, $propConfig]);
@@ -4960,10 +4826,7 @@ class RenderObjectTest extends TestCase {
 		$this->objectCacheService->method('preloadObjects')
 			->willReturn([]);
 
-		$result = $this->handler->renderEntity(
-			$entity,
-			['all']
-		);
+		$result = $this->handler->render(entity: $entity, request: RenderRequest::nested(extend: ['all'], path: new RenderPath(depth: 0, visitedIds: [])));
 
 		$objectData = $result->getObject();
 		// selfRef value equals id, so it should NOT be added to extend.
@@ -5591,10 +5454,7 @@ class RenderObjectTest extends TestCase {
 			->willReturn([]);
 
 		// _schema shorthand should be normalized to @self.schema.
-		$result = $this->handler->renderEntity(
-			$entity,
-			['_schema']
-		);
+		$result = $this->handler->render(entity: $entity, request: RenderRequest::nested(extend: ['_schema'], path: new RenderPath(depth: 0, visitedIds: [])));
 
 		$objectData = $result->getObject();
 		$this->assertArrayHasKey('@self', $objectData);
@@ -5620,10 +5480,7 @@ class RenderObjectTest extends TestCase {
 			->willReturn([]);
 
 		// _register shorthand should be normalized to @self.register.
-		$result = $this->handler->renderEntity(
-			$entity,
-			['_register']
-		);
+		$result = $this->handler->render(entity: $entity, request: RenderRequest::nested(extend: ['_register'], path: new RenderPath(depth: 0, visitedIds: [])));
 
 		$objectData = $result->getObject();
 		$this->assertArrayHasKey('@self', $objectData);
@@ -6493,7 +6350,7 @@ class RenderObjectTest extends TestCase {
 
 		$this->schemaMapper->method('find')->willThrowException(new Exception('Not found'));
 
-		$rendered = $this->handler->renderEntity(entity: $entity, _extend: []);
+		$rendered = $this->handler->render(entity: $entity, request: RenderRequest::nested(extend: [], path: new RenderPath(depth: 0, visitedIds: [])));
 
 		$this->assertSame(
 			[101, 102],
@@ -6516,7 +6373,7 @@ class RenderObjectTest extends TestCase {
 
 		$this->schemaMapper->method('find')->willThrowException(new Exception('Not found'));
 
-		$rendered = $this->handler->renderEntity(entity: $entity, _extend: ['@self.files']);
+		$rendered = $this->handler->render(entity: $entity, request: RenderRequest::nested(extend: ['@self.files'], path: new RenderPath(depth: 0, visitedIds: [])));
 
 		// Sanity: the call returns the same entity instance (renderFiles mutates
 		// in place; with no files mocked, getFiles() resolves to whatever the
@@ -6769,13 +6626,14 @@ class RenderObjectTest extends TestCase {
 			}
 		);
 		$extraCalls = [];
-		$this->objectMapper->method('findByRelationBatchInSchema')->willReturnCallback(
+		$this->objectMapper->method('findByRelationBatchIn')->willReturnCallback(
 			function (...$args) use (&$crossTableCalls, &$extraCalls, $extra, $rows): array {
 				if ($crossTableCalls === 0) {
 					throw new Exception('batch preload down');
 				}
 
-				$extraCalls[] = $args;
+				[$ref, $lookup] = $args;
+				$extraCalls[]   = [$lookup->uuids, $ref->schema, $ref->register, $lookup->fieldName, $lookup->additionalFieldNames];
 				return [$extra, $rows[0]];
 			}
 		);
@@ -7311,7 +7169,7 @@ class RenderObjectTest extends TestCase {
 		$this->fileMapper->expects($this->never())->method('getFilesForObject');
 		$this->fileMapper->expects($this->once())->method('getFileIdsForObjects')->with([$uuid])->willReturn([$uuid => [11, 12]]);
 
-		$result = $this->handler->renderEntity($entity, $extend);
+		$result = $this->handler->render(entity: $entity, request: RenderRequest::nested(extend: $extend, path: new RenderPath(depth: 0, visitedIds: [])));
 
 		$this->assertSame([11, 12], $result->getFiles());
 	}
@@ -7330,7 +7188,7 @@ class RenderObjectTest extends TestCase {
 		$this->fileMapper->expects($this->once())->method('getFilesForObject')->willReturn([]);
 		$this->fileMapper->expects($this->never())->method('getFileIdsForObjects');
 
-		$result = $this->handler->renderEntity($entity, ['@self.files']);
+		$result = $this->handler->render(entity: $entity, request: RenderRequest::nested(extend: ['@self.files'], path: new RenderPath(depth: 0, visitedIds: [])));
 
 		$this->assertSame([], $result->getFiles());
 	}

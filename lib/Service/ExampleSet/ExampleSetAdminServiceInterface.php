@@ -19,7 +19,7 @@
  *
  * @link https://www.OpenRegister.nl
  *
- * @spec openspec/changes/example-set-admin-http/specs/example-sets/spec.md#requirement-an-administrator-can-run-an-example-set-over-http
+ * @spec openspec/specs/example-sets/spec.md#requirement-an-administrator-can-run-an-example-set-over-http
  */
 
 declare(strict_types=1);
@@ -31,7 +31,7 @@ use OCA\OpenRegister\Kernel\Contracts\ExampleSetListingInterface;
 /**
  * Lists the example sets and checks, installs or removes one in a background run.
  *
- * @spec openspec/changes/example-set-admin-http/specs/example-sets/spec.md#requirement-other-apps-use-the-same-service-in-process
+ * @spec openspec/specs/example-sets/spec.md#requirement-other-apps-use-the-same-service-in-process
  */
 interface ExampleSetAdminServiceInterface extends ExampleSetListingInterface {
 
@@ -47,7 +47,7 @@ interface ExampleSetAdminServiceInterface extends ExampleSetListingInterface {
 	 *
 	 * @return array<int, array{id: string, apps: array<int, string>, loaded: bool, run: array<string, mixed>|null}>
 	 *
-	 * @spec openspec/changes/example-set-admin-http/specs/example-sets/spec.md#requirement-an-administrator-can-run-an-example-set-over-http
+	 * @spec openspec/specs/example-sets/spec.md#requirement-an-administrator-can-run-an-example-set-over-http
 	 */
 	#[\Override]
 	public function sets(): array;
@@ -63,8 +63,8 @@ interface ExampleSetAdminServiceInterface extends ExampleSetListingInterface {
 	 * @return array{outcome: string, message: string, run: array<string, mixed>|null} outcome is
 	 *         `queued`, `busy`, `unknown-set` or `unknown-action`.
 	 *
-	 * @spec openspec/changes/example-set-admin-http/specs/example-sets/spec.md#requirement-one-run-of-a-set-at-a-time-over-http
-	 * @spec openspec/changes/example-sets-from-config/specs/example-sets/spec.md#requirement-the-wizard-and-the-config-line-run-one-code-path
+	 * @spec openspec/specs/example-sets/spec.md#requirement-one-run-of-a-set-at-a-time-over-http
+	 * @spec openspec/specs/example-sets/spec.md#requirement-the-wizard-and-the-config-line-run-one-code-path
 	 */
 	public function start(string $action, string $set, array $adopt=[], ?ExampleSetRunOptions $options=null): array;
 
@@ -77,7 +77,7 @@ interface ExampleSetAdminServiceInterface extends ExampleSetListingInterface {
 	 * @return array{outcome: string, message: string, run: array<string, mixed>|null} outcome is
 	 *         `queued`, `busy` or `unknown-set`.
 	 *
-	 * @spec openspec/changes/example-set-admin-http/specs/example-sets/spec.md#requirement-one-run-of-a-set-at-a-time-over-http
+	 * @spec openspec/specs/example-sets/spec.md#requirement-one-run-of-a-set-at-a-time-over-http
 	 */
 	public function startRefreshingInstall(string $set, array $adopt=[]): array;
 
@@ -88,7 +88,7 @@ interface ExampleSetAdminServiceInterface extends ExampleSetListingInterface {
 	 *
 	 * @return array<string, mixed>|null The run, or null when the set never ran over this path.
 	 *
-	 * @spec openspec/changes/example-set-admin-http/specs/example-sets/spec.md#requirement-new-passwords-are-shown-once
+	 * @spec openspec/specs/example-sets/spec.md#requirement-new-passwords-are-shown-once
 	 */
 	public function status(string $set): ?array;
 
@@ -101,7 +101,7 @@ interface ExampleSetAdminServiceInterface extends ExampleSetListingInterface {
 	 *
 	 * @return array<string, mixed>|null
 	 *
-	 * @spec openspec/changes/example-set-admin-http/specs/example-sets/spec.md#requirement-the-occ-commands-share-the-admin-runs
+	 * @spec openspec/specs/example-sets/spec.md#requirement-the-occ-commands-share-the-admin-runs
 	 */
 	public function activeRun(string $set): ?array;
 
@@ -112,7 +112,7 @@ interface ExampleSetAdminServiceInterface extends ExampleSetListingInterface {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/example-set-admin-http/specs/example-sets/spec.md#requirement-an-administrator-can-run-an-example-set-over-http
+	 * @spec openspec/specs/example-sets/spec.md#requirement-an-administrator-can-run-an-example-set-over-http
 	 */
 	public function runQueued(string $set): void;
 }//end interface

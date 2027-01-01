@@ -29,10 +29,10 @@ declare(strict_types=1);
 namespace OCA\OpenRegister\BackgroundJob;
 
 use OCA\OpenRegister\Kernel\Contracts\ListQuery;
+use OCA\OpenRegister\BackgroundJob\Support\DbalIntrospectionServices;
 use OCA\OpenRegister\Kernel\Contracts\SourceInterface;
 use OCA\OpenRegister\Kernel\Contracts\Core\ConnectedSourcesInterface;
 use OCA\OpenRegister\Service\Dbal\DatabaseIntrospectionServiceInterface;
-use OCP\AppFramework\Utility\ITimeFactory;
 use OCP\BackgroundJob\TimedJob;
 use Psr\Log\LoggerInterface;
 use Throwable;
@@ -51,22 +51,42 @@ class DbalIntrospectionJob extends TimedJob {
 	private const DATABASE_SOURCE_TYPE = 'database';
 
 	/**
+	 * Sources, taken from the constructor bundle.
+	 *
+	 * @var ConnectedSourcesInterface
+	 */
+	private readonly ConnectedSourcesInterface $sources;
+
+	/**
+	 * IntrospectionService, taken from the constructor bundle.
+	 *
+	 * @var DatabaseIntrospectionServiceInterface
+	 */
+	private readonly DatabaseIntrospectionServiceInterface $introspectionService;
+
+	/**
+	 * Logger, taken from the constructor bundle.
+	 *
+	 * @var LoggerInterface
+	 */
+	private readonly LoggerInterface $logger;
+
+	/**
 	 * Constructor.
 	 *
-	 * @param ITimeFactory                          $time                 Time factory for scheduling.
-	 * @param ConnectedSourcesInterface             $sources              Loads database sources.
-	 * @param DatabaseIntrospectionServiceInterface $introspectionService Re-introspects a source and applies diffs.
-	 * @param LoggerInterface                       $logger               Secret-free diagnostics.
+	 * @param JobRuntime                $runtime  The job runtime: scheduler clock and run log.
+	 * @param DbalIntrospectionServices $services The connected database sources and the service that introspects them.
 	 *
 	 * @return void
 	 */
 	public function __construct(
-		ITimeFactory $time,
-		private readonly ConnectedSourcesInterface $sources,
-		private readonly DatabaseIntrospectionServiceInterface $introspectionService,
-		private readonly LoggerInterface $logger,
+		JobRuntime $runtime,
+		DbalIntrospectionServices $services,
 	) {
-		parent::__construct(time: $time);
+		$this->sources = $services->sources;
+		$this->introspectionService = $services->introspectionService;
+		$this->logger = $runtime->logger;
+		parent::__construct(time: $runtime->time);
 
 		// Re-introspect roughly every 6 hours; drift is not time-critical.
 		$this->setInterval(seconds: (6 * 3600));
@@ -114,15 +134,29 @@ class DbalIntrospectionJob extends TimedJob {
 				$this->logDrift(source: $source, drift: $result['drift']);
 			}
 		} catch (Throwable $e) {
-			$this->logger->warning(
-				sprintf(
-					'[DbalIntrospectionJob] source %s re-introspection failed: %s',
-					self::sourceLabel(source: $source),
-					$e->getMessage()
-				)
-			);
-		}//end try
+			$this->logFailure(source: $source, error: $e);
+		}
 	}//end introspectSource()
+
+	/**
+	 * Warn that a source could not be re-introspected; the next run tries again.
+	 *
+	 * @param SourceInterface $source The source.
+	 * @param Throwable       $error  The failure.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/dbal-virtual-registers/spec.md
+	 */
+	private function logFailure(SourceInterface $source, Throwable $error): void {
+		$this->logger->warning(
+			sprintf(
+				'[DbalIntrospectionJob] source %s re-introspection failed: %s',
+				self::sourceLabel(source: $source),
+				$error->getMessage()
+			)
+		);
+	}//end logFailure()
 
 	/**
 	 * Log the tables of a source that drifted.

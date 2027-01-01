@@ -15,7 +15,7 @@
  *
  * @link https://OpenRegister.app
  *
- * @spec openspec/changes/archive/2026-12-05-notes-leaf-rich-text-lock-export/specs/object-interactions/spec.md#requirement-an-objects-notes-export-as-a-journal-sheet
+ * @spec openspec/specs/object-interactions/spec.md#requirement-an-objects-notes-export-as-a-journal-sheet
  */
 
 declare(strict_types=1);
@@ -30,7 +30,7 @@ namespace OCA\OpenRegister\Files\Service;
  * the lines this exporter writes itself (title, author, lock) are flattened to
  * one line so a name cannot open a heading or a list.
  *
- * @spec openspec/changes/archive/2026-12-05-notes-leaf-rich-text-lock-export/specs/object-interactions/spec.md#requirement-an-objects-notes-export-as-a-journal-sheet
+ * @spec openspec/specs/object-interactions/spec.md#requirement-an-objects-notes-export-as-a-journal-sheet
  */
 class NoteJournalExporter {
 
@@ -42,7 +42,7 @@ class NoteJournalExporter {
 	 *
 	 * @return string The Markdown document.
 	 *
-	 * @spec openspec/changes/archive/2026-12-05-notes-leaf-rich-text-lock-export/specs/object-interactions/spec.md#requirement-an-objects-notes-export-as-a-journal-sheet
+	 * @spec openspec/specs/object-interactions/spec.md#requirement-an-objects-notes-export-as-a-journal-sheet
 	 */
 	public function markdown(string $title, array $notes): string {
 		$lines = ['# Journal: ' . $this->inline(value: $title), ''];
@@ -53,20 +53,32 @@ class NoteJournalExporter {
 		}
 
 		foreach ($ordered as $note) {
-			$lines[] = '## ' . $this->inline(value: (string)($note['createdAt'] ?? '')) . ' — ' . $this->author(note: $note);
-			if (($note['locked'] ?? false) === true) {
-				$lines[] = '';
-				$lines[] = '_Locked by ' . $this->inline(value: $this->locker(note: $note))
-					. ' on ' . $this->inline(value: (string)($note['lockedAt'] ?? '')) . '_';
-			}
-
-			$lines[] = '';
-			$lines[] = rtrim((string)($note['message'] ?? ''));
-			$lines[] = '';
+			array_push($lines, ...$this->noteLines(note: $note));
 		}
 
 		return implode("\n", $lines);
 	}//end markdown()
+
+	/**
+	 * One note's Markdown lines: its heading, its lock line when locked, and its body.
+	 *
+	 * @param array<string, mixed> $note The note.
+	 *
+	 * @return array<int, string>
+	 */
+	private function noteLines(array $note): array {
+		$lines = ['## ' . $this->inline(value: (string)($note['createdAt'] ?? '')) . ' — ' . $this->author(note: $note)];
+		if (($note['locked'] ?? false) === true) {
+			$lines[] = '';
+			$lines[] = '_Locked by ' . $this->inline(value: $this->locker(note: $note))
+				. ' on ' . $this->inline(value: (string)($note['lockedAt'] ?? '')) . '_';
+		}
+
+		$lines[] = '';
+		$lines[] = rtrim((string)($note['message'] ?? ''));
+		$lines[] = '';
+		return $lines;
+	}//end noteLines()
 
 	/**
 	 * The journal of the notes as a table for the PDF journal sheet.
@@ -81,26 +93,32 @@ class NoteJournalExporter {
 	 * @return array{title: string, columns: array<string, string>, rows: array<int, array<string, string>>, wholeCells: bool} The sheet's table,
 	 *                      as the PDF table renderer takes it.
 	 *
-	 * @spec openspec/changes/archive/2026-12-05-notes-leaf-rich-text-lock-export/specs/object-interactions/spec.md#requirement-an-objects-notes-export-as-a-journal-sheet
+	 * @spec openspec/specs/object-interactions/spec.md#requirement-an-objects-notes-export-as-a-journal-sheet
 	 */
 	public function table(string $title, array $notes): array {
-		$rows = [];
-		foreach ($this->chronological(notes: $notes) as $note) {
-			$rows[] = [
-				'time'    => (string)($note['createdAt'] ?? ''),
-				'author'  => $this->plainAuthor(note: $note),
-				'lock'    => $this->lockState(note: $note),
-				'message' => rtrim((string)($note['message'] ?? '')),
-			];
-		}
-
 		return [
 			'title'      => 'Journal: ' . trim($title),
 			'columns'    => ['time' => 'Time', 'author' => 'Author', 'lock' => 'Lock', 'message' => 'Note'],
-			'rows'       => $rows,
+			'rows'       => array_map(fn (array $note): array => $this->row(note: $note), $this->chronological(notes: $notes)),
 			'wholeCells' => true,
 		];
 	}//end table()
+
+	/**
+	 * One note as a journal row.
+	 *
+	 * @param array<string, mixed> $note The note.
+	 *
+	 * @return array{time: string, author: string, lock: string, message: string}
+	 */
+	private function row(array $note): array {
+		return [
+			'time'    => (string)($note['createdAt'] ?? ''),
+			'author'  => $this->plainAuthor(note: $note),
+			'lock'    => $this->lockState(note: $note),
+			'message' => rtrim((string)($note['message'] ?? '')),
+		];
+	}//end row()
 
 	/**
 	 * Who locked a note and when, or an empty string for an open note.

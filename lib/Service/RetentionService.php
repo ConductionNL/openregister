@@ -36,8 +36,6 @@ declare(strict_types=1);
 
 namespace OCA\OpenRegister\Service;
 
-use OCA\OpenRegister\Service\Archival\DestructionListLinkConflicts;
-use OCA\OpenRegister\Service\Archival\InheritedAppraisal;
 use OCA\OpenRegister\Service\Archival\CategoryChange;
 use OCA\OpenRegister\Service\Archival\DestructionListDraft;
 use OCA\OpenRegister\Service\Archival\DestructionListTally;
@@ -132,14 +130,20 @@ class RetentionService implements RetentionServiceInterface {
 	private readonly RetentionBlockRules $blockRules;
 
 	/**
+	 * The optional inherited appraisal and destruction-list link conflicts.
+	 *
+	 * @var RetentionArchivalChecks
+	 */
+	private readonly RetentionArchivalChecks $archival;
+
+	/**
 	 * Constructor.
 	 *
 	 * @param RetentionStores $stores The object, schema, register and audit trail mappers.
 	 * @param RetentionRules $rules Archival settings, row scanner, action date calculator and selectielijst resolver.
 	 * @param IUserSession $userSession Current user session
 	 * @param LoggerInterface $logger Logger
-	 * @param InheritedAppraisal|null $inherited Holds an object back while a declared ancestor is kept permanently.
-	 * @param DestructionListLinkConflicts|null $linkConflicts Finds each new list entry's link conflicts; null records none.
+	 * @param RetentionArchivalChecks|null $archival The inherited appraisal and the destruction-list link conflicts, each optional.
 	 *
 	 * @SuppressWarnings(PHPMD.ExcessiveParameterList) A DI constructor for an aggregate service.
 	 *              Every parameter is a distinct collaborator this class genuinely uses, and the tenth
@@ -151,9 +155,9 @@ class RetentionService implements RetentionServiceInterface {
 		private readonly RetentionRules $rules,
 		private readonly IUserSession $userSession,
 		private readonly LoggerInterface $logger,
-		private readonly ?InheritedAppraisal $inherited=null,
-		private readonly ?DestructionListLinkConflicts $linkConflicts=null,
+		?RetentionArchivalChecks $archival=null,
 	) {
+		$this->archival     = ($archival ?? new RetentionArchivalChecks());
 		$this->pendingLists = new PendingDestructionLists(stores: $stores, rules: $rules);
 		$this->draft        = new DestructionListDraft();
 		$this->categoryChange = new CategoryChange();
@@ -237,8 +241,7 @@ class RetentionService implements RetentionServiceInterface {
 	private static function effectiveCategory(ObjectEntity $object, array $archiveConfig): ?string {
 		return (new ClassificationOverride())->effectiveForRecord(
 			declaration: new CategoryDeclaration(archive: $archiveConfig),
-			data: $object->getObject(),
-			retention: $object->getRetention()
+			record: $object
 		);
 	}//end effectiveCategory()
 
@@ -349,8 +352,10 @@ class RetentionService implements RetentionServiceInterface {
 	public function guardClassificationOverride(Schema $schema, array $data): void {
 		$override = new ClassificationOverride();
 		$override->guard(
-			property: $override->propertyOf(archive: $schema->getArchive(), configuration: ($schema->getConfiguration() ?? [])),
-			data: $data,
+			record: [
+				'property' => $override->propertyOf(archive: $schema->getArchive(), configuration: ($schema->getConfiguration() ?? [])),
+				'data' => $data,
+			],
 			resolver: $this->rules->listResolver
 		);
 	}//end guardClassificationOverride()
@@ -380,11 +385,7 @@ class RetentionService implements RetentionServiceInterface {
 	public function applyClassification(RecordUpdate $update): ObjectEntity {
 		$object   = $update->object;
 		$property = $this->categoryChange->property(update: $update);
-		if ($property === null) {
-			return $object;
-		}
-
-		if ($this->categoryChange->unchanged(update: $update, property: $property) === true) {
+		if ($property === null || $this->categoryChange->unchanged(update: $update, property: $property) === true) {
 			return $object;
 		}
 
@@ -441,11 +442,7 @@ class RetentionService implements RetentionServiceInterface {
 	 */
 	#[\Override]
 	public function calculateArchiveActionDate(RetentionClock $clock): ?string {
-		return $this->rules->actionDateCalculator->calculate(
-			object: $clock->object,
-			schema: $clock->schema,
-			retentionPeriod: $clock->retentionPeriod
-		);
+		return $this->rules->actionDateCalculator->calculate(clock: $clock);
 	}//end calculateArchiveActionDate()
 
 	/**
@@ -504,22 +501,35 @@ class RetentionService implements RetentionServiceInterface {
 
 		$retention = ($object->getRetention() ?? []);
 
-		// A record without a nomination gets its nomination and date together
-		// once its schema declares a default nomination to give it.
 		if (empty($retention['archiefnominatie']) === true) {
-			if (empty($archiveConfig['defaultNominatie']) === true) {
-				return false;
-			}
-
-			$this->applyArchivalMetadata(object: $object, schema: $schema);
-
-			return (($object->getRetention() ?? [])['archiefactiedatum'] ?? null) !== ($retention['archiefactiedatum'] ?? null);
+			return $this->nominateAndDate(object: $object, schema: $schema, before: $retention);
 		}
 
 		$follower = new ActionDateFollower(calculator: $this->rules->actionDateCalculator, auditMapper: $this->stores->auditMapper, logger: $this->logger);
 
 		return $follower->follow(object: $object, schema: $schema);
 	}//end followSourceDate()
+
+	/**
+	 * Give a record without a nomination its nomination and date together.
+	 *
+	 * Only happens once its schema declares a default nomination to give it.
+	 *
+	 * @param ObjectEntity         $object The record
+	 * @param Schema               $schema Its schema
+	 * @param array<string, mixed> $before Its retention before this call
+	 *
+	 * @return bool True when the archiefactiedatum changed
+	 */
+	private function nominateAndDate(ObjectEntity $object, Schema $schema, array $before): bool {
+		if (empty($schema->getArchive()['defaultNominatie']) === true) {
+			return false;
+		}
+
+		$this->applyArchivalMetadata(object: $object, schema: $schema);
+
+		return (($object->getRetention() ?? [])['archiefactiedatum'] ?? null) !== ($before['archiefactiedatum'] ?? null);
+	}//end nominateAndDate()
 
 	/**
 	 * Look up a selectielijst entry by categorie code.
@@ -851,7 +861,7 @@ class RetentionService implements RetentionServiceInterface {
 	 */
 	#[\Override]
 	public function heldBackByAncestor(ObjectEntity $object): ?string {
-		return $this->inherited?->holdBack(object: $object);
+		return $this->archival->inherited?->holdBack(object: $object);
 	}//end heldBackByAncestor()
 
 	/**
@@ -981,38 +991,28 @@ class RetentionService implements RetentionServiceInterface {
 	 * @return array|null The destruction list data or null on failure
 	 *
 	 * @spec openspec/specs/retention-management/spec.md
-	 * @spec openspec/changes/retention-linked-destruction-conflict/specs/archival-destruction-workflow/spec.md#requirement-a-destruction-list-names-the-linked-records-its-entries-clash-with
+	 * @spec openspec/specs/archival-destruction-workflow/spec.md#requirement-a-destruction-list-names-the-linked-records-its-entries-clash-with
 	 */
 	#[\Override]
 	public function createDestructionList(array $objects): ?array {
 		if ($this->pendingLists->ids() === null) {
-			$this->logger->warning(
-				'[RetentionService] Cannot create destruction list: register/schema not configured'
-			);
+			$this->logger->warning('[RetentionService] Cannot create destruction list: register/schema not configured');
 			return null;
 		}
 
-		$userId = $this->currentUserIdOrSystem();
-
 		// Once for the whole list: the finder queries each referencing
 		// schema once for every entry together, never once per entry.
-		$conflicts = ($this->linkConflicts?->forEntries(entries: array_values($objects)) ?? []);
+		$conflicts = ($this->archival->linkConflicts?->forEntries(entries: array_values($objects)) ?? []);
 
 		$objectEntries = [];
-		$conflictCount = 0;
 		foreach ($objects as $object) {
-			$entry = $this->draft->entry(object: $object, action: self::listActionOf(retention: ($object->getRetention() ?? [])));
-			$found = ($conflicts[(string) $object->getUuid()] ?? ['conflicts' => [], 'truncated' => false]);
-			$entry['linkConflicts']          = $found['conflicts'];
-			$entry['linkConflictsTruncated'] = $found['truncated'];
-			$conflictCount += count($found['conflicts']);
-			$objectEntries[] = $entry;
+			$found           = ($conflicts[(string) $object->getUuid()] ?? ['conflicts' => [], 'truncated' => false]);
+			$entry           = $this->draft->entry(object: $object, action: self::listActionOf(retention: ($object->getRetention() ?? [])));
+			$objectEntries[] = $this->draft->withConflicts(entry: $entry, found: $found);
 		}
 
-		$list = $this->draft->inReview(createdBy: $userId, entries: $objectEntries);
-		$list['linkConflictCount'] = $conflictCount;
-
-		return $list;
+		$list = $this->draft->inReview(createdBy: $this->currentUserIdOrSystem(), entries: $objectEntries);
+		return [...$list, 'linkConflictCount' => $this->draft->conflictCount(entries: $objectEntries)];
 	}//end createDestructionList()
 
 	/**

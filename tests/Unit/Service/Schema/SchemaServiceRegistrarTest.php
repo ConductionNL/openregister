@@ -24,14 +24,16 @@ use OCA\OpenRegister\Service\Schema\SchemaRevalidationService;
 use OCA\OpenRegister\Service\Schema\SchemaServiceRegistrar;
 use OCA\OpenRegister\Service\Schema\SchemaVersioningService;
 use OCP\AppFramework\Bootstrap\IRegistrationContext;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Container\ContainerInterface;
 
 /**
  * Core registers the schema run services itself, and each factory builds its service.
- *
- * @covers \OCA\OpenRegister\Service\Schema\SchemaServiceRegistrar
  */
+#[CoversClass(\OCA\OpenRegister\Service\Schema\SchemaServiceRegistrar::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Schema\SchemaMigrationPlanner::class)]
 final class SchemaServiceRegistrarTest extends TestCase {
 
 	public function testEverySchemaRunServiceIsRegisteredAndBuilds(): void {
@@ -71,4 +73,64 @@ final class SchemaServiceRegistrarTest extends TestCase {
 			$this->assertInstanceOf($class, $factory($container));
 		}
 	}//end testEverySchemaRunServiceIsRegisteredAndBuilds()
+
+	/**
+	 * Each factory reads the container entries its service needs, in constructor order, and nothing else.
+	 *
+	 * @return void
+	 */
+	public function testEveryFactoryReadsTheExpectedEntries(): void {
+		$factories = [];
+		$context   = $this->createMock(IRegistrationContext::class);
+		$context->method('registerService')->willReturnCallback(
+			static function (string $name, callable $factory) use (&$factories): void {
+				$factories[$name] = $factory;
+			}
+		);
+		SchemaServiceRegistrar::register(context: $context);
+
+		$actual = [];
+		foreach ($factories as $class => $factory) {
+			$reads     = [];
+			$container = $this->createMock(ContainerInterface::class);
+			$container->method('get')->willReturnCallback(
+				function (string $id) use (&$reads): object {
+					$reads[] = $id;
+					if ($id === SchemaMigrationPlanner::class) {
+						return new SchemaMigrationPlanner();
+					}
+
+					return $this->createMock($id);
+				}
+			);
+			$factory($container);
+			$actual[$class] = $reads;
+		}
+
+		$this->assertSame(
+			[
+				SchemaDiffService::class         => [],
+				SchemaMigrationPlanner::class    => [],
+				SchemaVersioningService::class   => [
+					SchemaChangelogRecorderInterface::class,
+					SchemaRunMapperInterface::class,
+					SchemaRunEntryMapperInterface::class,
+					SchemaMapperInterface::class,
+				],
+				SchemaRevalidationService::class => [
+					SchemaRunMapperInterface::class,
+					SchemaRunEntryMapperInterface::class,
+					SchemaMapperInterface::class,
+					ValidateObject::class,
+				],
+				SchemaMigrationService::class    => [
+					SchemaMigrationPlanner::class,
+					SchemaRunMapperInterface::class,
+					SchemaRunEntryMapperInterface::class,
+					SchemaMapperInterface::class,
+				],
+			],
+			$actual
+		);
+	}//end testEveryFactoryReadsTheExpectedEntries()
 }//end class

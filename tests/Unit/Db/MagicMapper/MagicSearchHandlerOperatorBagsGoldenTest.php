@@ -34,6 +34,7 @@ use OCA\OpenRegister\Db\MagicMapper\BoundQueryColumn;
 use OCA\OpenRegister\Db\MagicMapper\MagicOrganizationHandler;
 use OCA\OpenRegister\Db\MagicMapper\MagicRbacHandler;
 use OCA\OpenRegister\Db\MagicMapper\MagicSearchHandler;
+use OCA\OpenRegister\Db\MagicMapper\ObjectFieldColumn;
 use OCA\OpenRegister\Db\MagicMapper\RawObjectFieldFilter;
 use OCA\OpenRegister\Service\DateTimeNormalizer;
 use OCA\OpenRegister\Service\Object\SchemaTypeConverter;
@@ -218,7 +219,7 @@ class MagicSearchHandlerOperatorBagsGoldenTest extends TestCase {
 		$conditions = $method->invoke(
 			$this->handler(new SqlitePlatform()),
 			$bag,
-			new RawObjectFieldFilter(quotedCol: '"c"', propertyType: $type, connection: $connection, isPostgres: $isPostgres)
+			new RawObjectFieldFilter(column: new ObjectFieldColumn(name: '"c"', propertyType: $type), connection: $connection, isPostgres: $isPostgres)
 		);
 
 		$this->assertSame($expected, $conditions);

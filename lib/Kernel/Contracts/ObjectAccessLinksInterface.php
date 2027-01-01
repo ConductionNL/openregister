@@ -23,7 +23,7 @@ declare(strict_types=1);
 namespace OCA\OpenRegister\Kernel\Contracts;
 
 use InvalidArgumentException;
-use OCA\OpenRegister\Contract\ObjectEntityInterface;
+use OCA\OpenRegister\Kernel\Contracts\Value\ObjectLinkUse;
 
 /**
  * The part of access-by-link-not-by-account a component other than Core builds on.
@@ -76,21 +76,12 @@ interface ObjectAccessLinksInterface {
 	/**
 	 * Record one use of a link on the object's audit trail, and count it on the link.
 	 *
-	 * @param AccessLinkInterface   $link      The link.
-	 * @param ObjectEntityInterface $object    The object it was used on.
-	 * @param string                $act       The audit action.
-	 * @param string|null           $ipAddress The address it came from.
-	 * @param array<string, mixed>  $context   What else the audit entry carries.
+	 * @param AccessLinkInterface $link The link.
+	 * @param ObjectLinkUse       $use  The object it was used on, the audit action, the address and the audit context.
 	 *
 	 * @return void
 	 *
 	 * @spec openspec/specs/survey-object/spec.md#requirement-req-surv-002-an-invitation-is-answerable-without-an-account
 	 */
-	public function recordObjectUse(
-		AccessLinkInterface $link,
-		ObjectEntityInterface $object,
-		string $act,
-		?string $ipAddress,
-		array $context = []
-	): void;
+	public function recordObjectUse(AccessLinkInterface $link, ObjectLinkUse $use): void;
 }//end interface

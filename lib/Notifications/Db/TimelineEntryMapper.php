@@ -124,7 +124,7 @@ class TimelineEntryMapper extends QBMapper {
 	 * @return array<int, TimelineEntry> The rows.
 	 *
 	 * @spec openspec/specs/object-interactions/spec.md
-	 * @spec openspec/changes/archive/2026-12-05-object-archive-state/specs/object-lifecycle/spec.md#requirement-a-record-closes-to-new-entries-and-an-entry-can-be-withdrawn-or-locked-req-oas-006
+	 * @spec openspec/specs/object-lifecycle/spec.md#requirement-a-record-closes-to-new-entries-and-an-entry-can-be-withdrawn-or-locked-req-oas-006
 	 */
 	public function findForObject(
 		string $objectUuid,
@@ -138,13 +138,28 @@ class TimelineEntryMapper extends QBMapper {
 			->setMaxResults($page->limit)
 			->setFirstResult($page->offset ?? 0);
 
+		$this->wherePageFilters(qb: $qb, page: $page);
+
+		return $this->findEntities(query: $qb);
+	}//end findForObject()
+
+	/**
+	 * A timeline page's two filters: only entries carrying the `visibility` asked for (none asked keeps
+	 * every entry), and the withdrawn entries left out unless `withdrawn` is true.
+	 *
+	 * @param IQueryBuilder $qb   The query.
+	 * @param ListQuery     $page The page and its filters.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/object-lifecycle/spec.md#requirement-a-record-closes-to-new-entries-and-an-entry-can-be-withdrawn-or-locked-req-oas-006
+	 */
+	private function wherePageFilters(IQueryBuilder $qb, ListQuery $page): void {
 		$this->whereEqualsWhenGiven(qb: $qb, columns: ['visibility' => ($page->filters['visibility'] ?? null)]);
 		if (($page->filters['withdrawn'] ?? false) !== true) {
 			$this->whereNotWithdrawn(qb: $qb);
 		}
-
-		return $this->findEntities(query: $qb);
-	}//end findForObject()
+	}//end wherePageFilters()
 
 	/**
 	 * Entries matching a term, across objects.
@@ -168,13 +183,7 @@ class TimelineEntryMapper extends QBMapper {
 			return [];
 		}
 
-		$qb = $this->db->getQueryBuilder();
-		$qb->select('*')
-			->from($this->getTableName())
-			->where($qb->expr()->iLike('message', $qb->createNamedParameter('%'.$this->db->escapeLikeParameter($search->term).'%')))
-			->orderBy('created', 'DESC')
-			->setMaxResults(min(max($search->scope->limit, 1), self::SEARCH_LIMIT));
-
+		$qb = $this->termQuery(search: $search);
 		$this->whereObjectIn(qb: $qb, objectUuids: $search->scope->objectUuids);
 		$this->whereEqualsWhenGiven(qb: $qb, columns: ['visibility' => $search->visibility]);
 		$this->whereNotWithdrawn(qb: $qb);
@@ -182,6 +191,24 @@ class TimelineEntryMapper extends QBMapper {
 
 		return $this->findOfKind(qb: $qb, kind: $search->scope->kind);
 	}//end searchEntries()
+
+	/**
+	 * Entries whose message holds the search term, newest first, at most the scope's limit (1 to SEARCH_LIMIT).
+	 *
+	 * @param TimelineSearch $search The term and the scope's limit.
+	 *
+	 * @return IQueryBuilder The query, for the scope, visibility and audience to narrow.
+	 */
+	private function termQuery(TimelineSearch $search): IQueryBuilder {
+		$qb = $this->db->getQueryBuilder();
+		$qb->select('*')
+			->from($this->getTableName())
+			->where($qb->expr()->iLike('message', $qb->createNamedParameter('%'.$this->db->escapeLikeParameter($search->term).'%')))
+			->orderBy('created', 'DESC')
+			->setMaxResults(min(max($search->scope->limit, 1), self::SEARCH_LIMIT));
+
+		return $qb;
+	}//end termQuery()
 
 	/**
 	 * Every open follow-up of a kind, across objects the caller may read.
@@ -248,7 +275,7 @@ class TimelineEntryMapper extends QBMapper {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/archive/2026-12-05-object-archive-state/specs/object-lifecycle/spec.md#requirement-a-record-closes-to-new-entries-and-an-entry-can-be-withdrawn-or-locked-req-oas-006
+	 * @spec openspec/specs/object-lifecycle/spec.md#requirement-a-record-closes-to-new-entries-and-an-entry-can-be-withdrawn-or-locked-req-oas-006
 	 */
 	private function whereNotWithdrawn(IQueryBuilder $qb): void {
 		$qb->andWhere($qb->expr()->isNull('withdrawn_at'));

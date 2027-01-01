@@ -64,25 +64,53 @@ class CircuitBreaker {
 	private const INDEX_TTL = 86400;
 
 	/**
+	 * The state store; null lets every call through.
+	 *
+	 * @var IMemcache|null
+	 */
+	private readonly ?IMemcache $cache;
+
+	/**
+	 * Whether the store is shared by every worker.
+	 *
+	 * @var bool
+	 */
+	public readonly bool $shared;
+
+	/**
+	 * The logger.
+	 *
+	 * @var LoggerInterface
+	 */
+	private readonly LoggerInterface $logger;
+
+	/**
+	 * Told of each opening and closing: (string $key, bool $open, int $coolDown): void.
+	 *
+	 * @var Closure|null
+	 */
+	private readonly ?Closure $onChange;
+
+	/**
 	 * Constructor.
 	 *
-	 * @param IMemcache|null    $cache      The state store; null lets every call through.
+	 * @param BreakerStore      $store      The state store and whether every worker shares it.
 	 * @param BreakerThresholds $thresholds When to open and how long to wait.
 	 * @param ITimeFactory      $clock      The clock.
-	 * @param LoggerInterface   $logger     The logger.
-	 * @param bool              $shared     Whether the store is shared by every worker.
-	 * @param Closure|null      $onChange   Told of each opening and closing: (string $key, bool $open, int $coolDown): void.
+	 * @param BreakerReporting  $reporting  The logger and the transition listener.
 	 *
 	 * @return void
 	 */
 	public function __construct(
-		private readonly ?IMemcache $cache,
+		BreakerStore $store,
 		private readonly BreakerThresholds $thresholds,
 		private readonly ITimeFactory $clock,
-		private readonly LoggerInterface $logger,
-		public readonly bool $shared,
-		private readonly ?Closure $onChange = null,
+		BreakerReporting $reporting,
 	) {
+		$this->cache    = $store->cache;
+		$this->shared   = $store->shared;
+		$this->logger   = $reporting->logger;
+		$this->onChange = $reporting->onChange;
 	}//end __construct()
 
 	/**
@@ -137,19 +165,18 @@ class CircuitBreaker {
 	/**
 	 * Tell the listener of a transition; a failing listener never fails the call.
 	 *
-	 * @param string $key      The breaker key.
-	 * @param bool   $open     True when it opened, false when it closed.
-	 * @param int    $coolDown The cool-down it opened for, 0 when it closed.
+	 * @param string   $key       The breaker key.
+	 * @param int|null $openedFor The cool-down in seconds it opened for, or null when it closed.
 	 *
 	 * @return void
 	 */
-	private function changed(string $key, bool $open, int $coolDown): void {
+	private function changed(string $key, ?int $openedFor): void {
 		if ($this->onChange === null) {
 			return;
 		}
 
 		try {
-			($this->onChange)($key, $open, $coolDown);
+			($this->onChange)($key, $openedFor !== null, ($openedFor ?? 0));
 		} catch (Throwable $e) {
 			$this->logger->warning(sprintf('[CircuitBreaker] %s: transition not reported: %s', $key, $e->getMessage()));
 		}
@@ -273,22 +300,33 @@ class CircuitBreaker {
 		$this->attempt(
 			key: $key,
 			action: function () use ($key): void {
-				foreach (['open', 'cool', 'opened', 'probe'] as $part) {
-					$this->cache?->remove($this->cacheKey(key: $key, part: $part));
-				}
-
-				foreach ($this->bucketStarts() as $start) {
-					$this->cache?->remove($this->cacheKey(key: $key, part: 'calls_' . $start));
-					$this->cache?->remove($this->cacheKey(key: $key, part: 'failures_' . $start));
-				}
+				$this->forget(key: $key);
 			}
 		);
 
 		if ($wasOpen === true) {
 			$this->logger->info(sprintf('[CircuitBreaker] %s closed', $key));
-			$this->changed(key: $key, open: false, coolDown: 0);
+			$this->changed(key: $key, openedFor: null);
 		}
 	}//end reset()
+
+	/**
+	 * Remove a breaker's open state, probe slot and window buckets from the store.
+	 *
+	 * @param string $key The breaker key.
+	 *
+	 * @return void
+	 */
+	private function forget(string $key): void {
+		foreach (['open', 'cool', 'opened', 'probe'] as $part) {
+			$this->cache?->remove($this->cacheKey(key: $key, part: $part));
+		}
+
+		foreach ($this->bucketStarts() as $start) {
+			$this->cache?->remove($this->cacheKey(key: $key, part: 'calls_' . $start));
+			$this->cache?->remove($this->cacheKey(key: $key, part: 'failures_' . $start));
+		}
+	}//end forget()
 
 	/**
 	 * The breaker's state for the operations console.
@@ -300,21 +338,13 @@ class CircuitBreaker {
 	 * @spec openspec/specs/load-shedding/spec.md
 	 */
 	public function state(string $key): array {
-		$openUntil = $this->read(key: $key, part: 'open');
-		$state     = 'closed';
-		if ($openUntil !== null) {
-			$state = 'half-open';
-			if ($this->clock->getTime() < $openUntil) {
-				$state = 'open';
-			}
-		}
-
+		$openUntil          = $this->read(key: $key, part: 'open');
 		[$calls, $failures] = $this->window(key: $key);
 
 		return [
 			'key' => $key,
 			'dependency' => BreakerKeys::classOf(key: $key),
-			'state' => $state,
+			'state' => $this->stateName(openUntil: $openUntil),
 			'calls' => $calls,
 			'failures' => $failures,
 			'openedAt' => $this->read(key: $key, part: 'opened'),
@@ -322,6 +352,25 @@ class CircuitBreaker {
 			'shared' => $this->shared,
 		];
 	}//end state()
+
+	/**
+	 * The name of a breaker's state: closed without an open mark, open until the mark passes, then half-open.
+	 *
+	 * @param int|null $openUntil When the open mark ends, or null when there is none.
+	 *
+	 * @return string closed, open or half-open.
+	 */
+	private function stateName(?int $openUntil): string {
+		if ($openUntil === null) {
+			return 'closed';
+		}
+
+		if ($this->clock->getTime() < $openUntil) {
+			return 'open';
+		}
+
+		return 'half-open';
+	}//end stateName()
 
 	/**
 	 * Whether the window holds enough failures to open.
@@ -404,18 +453,15 @@ class CircuitBreaker {
 	private function open(string $key, int $coolDown): void {
 		$now  = $this->clock->getTime();
 		$keep = ($coolDown + $this->thresholds->maxCoolDown + $this->thresholds->window);
-		$this->attempt(
-			key: $key,
-			action: function () use ($key, $now, $coolDown, $keep): void {
-				$this->cache?->set($this->cacheKey(key: $key, part: 'open'), ($now + $coolDown), $keep);
-				$this->cache?->set($this->cacheKey(key: $key, part: 'cool'), $coolDown, $keep);
-				$this->cache?->set($this->cacheKey(key: $key, part: 'opened'), $now, $keep);
-				$this->cache?->remove($this->cacheKey(key: $key, part: 'probe'));
-			}
-		);
+		$this->attempt(key: $key, action: function () use ($key, $now, $coolDown, $keep): void {
+			$this->cache?->set($this->cacheKey(key: $key, part: 'open'), ($now + $coolDown), $keep);
+			$this->cache?->set($this->cacheKey(key: $key, part: 'cool'), $coolDown, $keep);
+			$this->cache?->set($this->cacheKey(key: $key, part: 'opened'), $now, $keep);
+			$this->cache?->remove($this->cacheKey(key: $key, part: 'probe'));
+		});
 		$this->logger->warning(sprintf('[CircuitBreaker] %s opened for %d seconds', $key, $coolDown));
 		$this->remember(key: $key);
-		$this->changed(key: $key, open: true, coolDown: $coolDown);
+		$this->changed(key: $key, openedFor: $coolDown);
 	}//end open()
 
 	/**

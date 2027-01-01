@@ -30,17 +30,16 @@ use OCA\OpenRegister\Service\ConfigurationDeployment\ConfigurationAddress;
 use OCA\OpenRegister\Service\ConfigurationDeployment\ConfigurationExplainer;
 use OCA\OpenRegister\Service\ConfigurationDeployment\ConfigurationSnapshot;
 use OCA\OpenRegister\Service\ConfigurationDeployment\ConfigurationValueStore;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 
-/**
- * @covers \OCA\OpenRegister\Service\ConfigurationDeployment\ConfigurationExplainer::chainFor
- * @uses \OCA\OpenRegister\Service\ConfigurationDeployment\ConfigurationLayer
- * @uses \OCA\OpenRegister\Service\ConfigurationDeployment\ConfigurationSnapshot
- * @uses \OCA\OpenRegister\Service\ConfigurationDeployment\ConfigurationAddress
- * @uses \OCA\OpenRegister\Service\ConfigurationDeployment\ConfigurationExplainer
- * @uses \OCA\OpenRegister\Db\ConfigurationBinding
- * @uses \OCA\OpenRegister\AppInfo\ClassAliasMap
- */
+#[CoversClass(\OCA\OpenRegister\Service\ConfigurationDeployment\ConfigurationExplainer::class)]
+#[UsesClass(\OCA\OpenRegister\Service\ConfigurationDeployment\ConfigurationLayer::class)]
+#[UsesClass(\OCA\OpenRegister\Service\ConfigurationDeployment\ConfigurationSnapshot::class)]
+#[UsesClass(\OCA\OpenRegister\Service\ConfigurationDeployment\ConfigurationAddress::class)]
+#[UsesClass(\OCA\OpenRegister\Db\ConfigurationBinding::class)]
+#[UsesClass(\OCA\OpenRegister\AppInfo\ClassAliasMap::class)]
 final class ConfigurationExplainerChainForTest extends TestCase {
 
 	/**
@@ -59,8 +58,8 @@ final class ConfigurationExplainerChainForTest extends TestCase {
 	 */
 	private function explainer(?array $boundBundles=[]): ConfigurationExplainer {
 		$store = $this->createMock(ConfigurationValueStore::class);
-		$store->method('read')->willReturnCallback(
-			static fn (string $layer, ?string $layerRef, string $configKey): ConfigurationSnapshot => ConfigurationSnapshot::absent(new ConfigurationAddress($layer, $layerRef, $configKey))
+		$store->method('readAt')->willReturnCallback(
+			static fn (ConfigurationAddress $address): ConfigurationSnapshot => ConfigurationSnapshot::absent($address)
 		);
 
 		$bindings = null;

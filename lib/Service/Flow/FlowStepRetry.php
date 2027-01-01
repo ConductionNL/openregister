@@ -24,7 +24,7 @@
  *
  * @link https://OpenRegister.app
  *
- * @spec openspec/changes/flow-error-branch-and-step-retry/specs/flow-engine/spec.md#requirement-a-failed-step-can-retry-itself-before-it-counts-as-failed
+ * @spec openspec/specs/flow-engine/spec.md#requirement-a-failed-step-can-retry-itself-before-it-counts-as-failed
  */
 
 declare(strict_types=1);
@@ -34,7 +34,7 @@ namespace OCA\OpenRegister\Service\Flow;
 /**
  * A step's retry settings: extra attempts, the delay before each, and the backoff.
  *
- * @spec openspec/changes/flow-error-branch-and-step-retry/specs/flow-engine/spec.md#requirement-a-failed-step-can-retry-itself-before-it-counts-as-failed
+ * @spec openspec/specs/flow-engine/spec.md#requirement-a-failed-step-can-retry-itself-before-it-counts-as-failed
  */
 final class FlowStepRetry {
 
@@ -95,7 +95,7 @@ final class FlowStepRetry {
 	 *
 	 * @return self|null The retry settings.
 	 *
-	 * @spec openspec/changes/flow-error-branch-and-step-retry/specs/flow-engine/spec.md#requirement-a-failed-step-can-retry-itself-before-it-counts-as-failed
+	 * @spec openspec/specs/flow-engine/spec.md#requirement-a-failed-step-can-retry-itself-before-it-counts-as-failed
 	 */
 	public static function for(array|null $step): self|null {
 		$retry = ($step['retry'] ?? null);
@@ -122,7 +122,7 @@ final class FlowStepRetry {
 	 *
 	 * @return list<string> The faults; empty when the declaration is absent or sound.
 	 *
-	 * @spec openspec/changes/flow-error-branch-and-step-retry/specs/flow-engine/spec.md#requirement-a-failed-step-can-retry-itself-before-it-counts-as-failed
+	 * @spec openspec/specs/flow-engine/spec.md#requirement-a-failed-step-can-retry-itself-before-it-counts-as-failed
 	 */
 	public static function faults(mixed $retry): array {
 		if ($retry === null) {
@@ -133,16 +133,23 @@ final class FlowStepRetry {
 			return ['retry must be an object with attempts, delaySeconds and backoff'];
 		}
 
-		return array_values(
-			array_filter(
-				[
-					self::boundFault(retry: $retry, key: 'attempts'),
-					self::boundFault(retry: $retry, key: 'delaySeconds'),
-					self::backoffFault(value: ($retry['backoff'] ?? self::BACKOFF_FIXED)),
-				]
-			)
-		);
+		return array_values(array_filter(self::fieldFaults(retry: $retry)));
 	}//end faults()
+
+	/**
+	 * The fault of each retry field, null where the field is fine.
+	 *
+	 * @param array $retry The retry policy.
+	 *
+	 * @return array<int, string|null> The faults, in field order.
+	 */
+	private static function fieldFaults(array $retry): array {
+		return [
+			self::boundFault(retry: $retry, key: 'attempts'),
+			self::boundFault(retry: $retry, key: 'delaySeconds'),
+			self::backoffFault(value: ($retry['backoff'] ?? self::BACKOFF_FIXED)),
+		];
+	}//end fieldFaults()
 
 	/**
 	 * Whether a step that has made this many extra tries may try once more.
@@ -151,7 +158,7 @@ final class FlowStepRetry {
 	 *
 	 * @return boolean
 	 *
-	 * @spec openspec/changes/flow-error-branch-and-step-retry/specs/flow-engine/spec.md#requirement-a-failed-step-can-retry-itself-before-it-counts-as-failed
+	 * @spec openspec/specs/flow-engine/spec.md#requirement-a-failed-step-can-retry-itself-before-it-counts-as-failed
 	 */
 	public function allowsAnother(int $made): bool {
 		return $made < $this->attempts;
@@ -167,7 +174,7 @@ final class FlowStepRetry {
 	 *
 	 * @return integer The delay in seconds.
 	 *
-	 * @spec openspec/changes/flow-error-branch-and-step-retry/specs/flow-engine/spec.md#requirement-a-failed-step-can-retry-itself-before-it-counts-as-failed
+	 * @spec openspec/specs/flow-engine/spec.md#requirement-a-failed-step-can-retry-itself-before-it-counts-as-failed
 	 */
 	public function delayBefore(int $attempt): int {
 		if ($this->backoff !== self::BACKOFF_EXPONENTIAL || $attempt <= 1) {

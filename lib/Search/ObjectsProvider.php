@@ -60,7 +60,7 @@ use OCP\Search\SearchResultEntry;
  * free. THIS IS LOAD-BEARING NOW THAT FILE TEXT IS IN SCOPE: an excerpt built
  * from chunk text could surface a value the reader is redacted out of, while
  * the object itself stayed correctly filtered. See
- * openspec/changes/unified-search-provider/specs/unified-search-provider/spec.md.
+ * openspec/specs/unified-search-provider/spec.md.
  *
  * QUERY SHAPE — every schema is its own table, and the pipeline answers a
  * cross-schema search with ONE statement that unions all of them. The
@@ -168,18 +168,34 @@ class ObjectsProvider implements IFilteringProvider {
 	) {
 		$this->fileHits       = $arms?->fileHits;
 		$this->scopeCatalog   = ($arms->scopeCatalog ?? new SearchScopeCatalog(catalog: $catalog, logger: $output->logger));
-		$this->schemaTarget   = new ObjectsSchemaTarget(
-			catalog: $catalog,
-			output: $output,
-			scopeCatalog: $this->scopeCatalog,
-			identities: ($arms->identities
-				?? new SearchProviderIdentities(l10n: $output->l10n, logger: $output->logger, claims: $this->scopeCatalog)),
-			arms: $arms
-		);
+		$this->schemaTarget   = $this->schemaTargetFor(arms: $arms);
 		$this->chunkSearch    = new ObjectsChunkSearch(container: $container, output: $output);
 		$this->fileArm        = new ObjectsFileArm(fileHits: $arms?->fileHits, output: $output);
 		$this->window         = new ObjectsSearchWindow();
 	}//end __construct()
+
+	/**
+	 * The schema target over this provider's catalogue, output and scope catalogue.
+	 *
+	 * Reads the scope catalogue, so it runs after that is set.
+	 *
+	 * @param ObjectsProviderArms|null $arms The optional arms; their identities win when given.
+	 *
+	 * @return ObjectsSchemaTarget The schema target.
+	 */
+	private function schemaTargetFor(?ObjectsProviderArms $arms): ObjectsSchemaTarget {
+		return new ObjectsSchemaTarget(
+			schemaIds: new SearchableSchemaIds(catalog: $this->catalog, output: $this->output),
+			scopeCatalog: $this->scopeCatalog,
+			identities: ($arms->identities
+				?? new SearchProviderIdentities(
+					l10n: $this->output->l10n,
+					logger: $this->output->logger,
+					claims: $this->scopeCatalog
+				)),
+			arms: $arms
+		);
+	}//end schemaTargetFor()
 
 	/**
 	 * Returns the unique identifier for this search provider
@@ -290,7 +306,7 @@ class ObjectsProvider implements IFilteringProvider {
 	 * @phpstan-return list<\OCP\Search\FilterDefinition>
 	 *
 	 * @spec openspec/specs/zoeken-filteren/spec.md
-	 * @spec openspec/changes/archive/2026-12-05-platform-search-provider/specs/unified-search-provider/spec.md
+	 * @spec openspec/specs/unified-search-provider/spec.md
 	 */
 	#[\Override]
 	public function getCustomFilters(): array {
@@ -355,7 +371,7 @@ class ObjectsProvider implements IFilteringProvider {
 		$entries = $this->formatEntries(results: $searchResults['results'], term: $page->search);
 		$this->logSearchCompleted(entries: $entries, total: $searchResults['total']);
 
-		return $this->resultPage(entries: $entries, page: $page);
+		return $this->resultPage(hits: ['objects' => $entries, 'files' => []], page: $page);
 	}//end objectArmOnlyPage()
 
 	/**
@@ -384,7 +400,7 @@ class ObjectsProvider implements IFilteringProvider {
 		$files   = $this->kinded(entries: $this->fileArm->entries(page: $page, target: $target), kind: FileHitSearch::KIND_FILE);
 		$this->logSearchCompleted(entries: array_merge($entries, $files), total: ($searchResults['total'] + count($files)));
 
-		return $this->resultPage(entries: $entries, page: $page, fileEntries: $files);
+		return $this->resultPage(hits: ['objects' => $entries, 'files' => $files], page: $page);
 	}//end objectAndFileArmPage()
 
 	/**
@@ -502,26 +518,29 @@ class ObjectsProvider implements IFilteringProvider {
 	 * result carrying the next offset as the cursor. A short or empty
 	 * page completes the result.
 	 *
-	 * @param array<int, mixed> $entries The search entries
-	 * @param ListQuery         $page    The requested page
-	 * @param array<int, SearchResultEntry> $fileEntries The file hits, after the object hits; they do not count toward a full page.
+	 * @param array<string, array> $hits The object hits (`objects`), and the file hits after them (`files`),
+	 *                                   which do not count toward a full page.
+	 * @param ListQuery            $page The requested page
+	 *
+	 * @psalm-param array{objects: array<int, mixed>, files: array<int, SearchResultEntry>} $hits
 	 *
 	 * @return SearchResult
 	 *
 	 * @SuppressWarnings(PHPMD.StaticAccess) SearchResult::paginated/complete is standard Nextcloud search pattern
 	 */
-	private function resultPage(array $entries, ListQuery $page, array $fileEntries=[]): SearchResult {
-		if (count($entries) >= $page->limit) {
+	private function resultPage(array $hits, ListQuery $page): SearchResult {
+		$entries = array_merge($hits['objects'], $hits['files']);
+		if (count($hits['objects']) >= $page->limit) {
 			return SearchResult::paginated(
 				$this->getSectionName(),
-				array_merge($entries, $fileEntries),
+				$entries,
 				(($page->offset ?? 0) + $page->limit)
 			);
 		}
 
 		return SearchResult::complete(
 			name: $this->getSectionName(),
-			entries: array_merge($entries, $fileEntries)
+			entries: $entries
 		);
 	}//end resultPage()
 

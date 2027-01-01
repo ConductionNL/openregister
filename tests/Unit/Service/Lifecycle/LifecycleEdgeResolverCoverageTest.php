@@ -26,16 +26,16 @@ use OCA\OpenRegister\Db\ObjectEntity;
 use OCA\OpenRegister\Kernel\Contracts\ObjectOperationsInterface;
 use OCA\OpenRegister\Service\Lifecycle\LifecycleEdgeList;
 use OCA\OpenRegister\Service\Lifecycle\LifecycleEdgeResolver;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use Psr\Container\ContainerInterface;
 use Psr\Log\LoggerInterface;
 
-/**
- * @covers \OCA\OpenRegister\Service\Lifecycle\LifecycleEdgeResolver
- * @uses   \OCA\OpenRegister\Service\Lifecycle\LifecycleEdgeList
- * @uses   \OCA\OpenRegister\Db\ObjectEntity
- */
+#[CoversClass(\OCA\OpenRegister\Service\Lifecycle\LifecycleEdgeResolver::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Lifecycle\LifecycleEdgeList::class)]
+#[UsesClass(\OCA\OpenRegister\Db\ObjectEntity::class)]
 class LifecycleEdgeResolverCoverageTest extends TestCase {
 
 	/** @var ObjectOperationsInterface&MockObject */
@@ -47,7 +47,7 @@ class LifecycleEdgeResolverCoverageTest extends TestCase {
 		$this->store = $this->createMock(ObjectOperationsInterface::class);
 		$container   = $this->createMock(ContainerInterface::class);
 		$container->method('get')->willReturn($this->store);
-		$this->resolver = new LifecycleEdgeResolver(container: $container, list: new LifecycleEdgeList(), logger: $this->createMock(LoggerInterface::class));
+		$this->resolver = new LifecycleEdgeResolver(container: $container, logger: $this->createMock(LoggerInterface::class));
 	}//end setUp()
 
 	private function entity(array $data, string $uuid='u'): ObjectEntity {

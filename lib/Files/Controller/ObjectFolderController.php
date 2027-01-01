@@ -326,7 +326,7 @@ class ObjectFolderController extends Controller {
 	 * @throws ObjectFileAccessDeniedException With 404 without read, 403 with read but without update.
 	 * @throws ObjectStateWriteException        When the object is frozen or archived (answered 409, REQ-OAS-007).
 	 *
-	 * @spec openspec/changes/archive/2026-12-05-object-archive-state/specs/object-lifecycle/spec.md#requirement-file-writes-honour-the-frozen-and-archived-marker-req-oas-007
+	 * @spec openspec/specs/object-lifecycle/spec.md#requirement-file-writes-honour-the-frozen-and-archived-marker-req-oas-007
 	 */
 	private function ensureChangeable(ObjectRef $ref): ObjectEntity {
 		$object = $this->services->objectFileAccess->changeable(ref: $ref);
@@ -352,18 +352,31 @@ class ObjectFolderController extends Controller {
 				continue;
 			}
 
-			$names = (array)$raw['name'];
-			$tmpNames = (array)($raw['tmp_name'] ?? []);
-			$errors = (array)($raw['error'] ?? []);
-			foreach ($names as $index => $name) {
-				$uploads[] = [
-					'name' => (string)$name,
-					'tmp_name' => (string)($tmpNames[$index] ?? ''),
-					'error' => (int)($errors[$index] ?? UPLOAD_ERR_NO_FILE),
-				];
-			}
+			$uploads = array_merge($uploads, self::filesOf(raw: $raw));
 		}
 
 		return $uploads;
 	}//end uploadedFiles()
+
+	/**
+	 * The files of one upload field, as name, temporary name and error per file.
+	 *
+	 * @param array<string, mixed> $raw The uploaded field, with one value or a list per key.
+	 *
+	 * @return list<array{name: string, tmp_name: string, error: int}>
+	 */
+	private static function filesOf(array $raw): array {
+		$tmpNames = (array)($raw['tmp_name'] ?? []);
+		$errors   = (array)($raw['error'] ?? []);
+		$files    = [];
+		foreach ((array)$raw['name'] as $index => $name) {
+			$files[] = [
+				'name' => (string)$name,
+				'tmp_name' => (string)($tmpNames[$index] ?? ''),
+				'error' => (int)($errors[$index] ?? UPLOAD_ERR_NO_FILE),
+			];
+		}
+
+		return $files;
+	}//end filesOf()
 }//end class

@@ -30,6 +30,9 @@ use OCA\OpenRegister\Controller\Support\CredentialDeletion;
 use OCA\OpenRegister\Controller\Support\CredentialPlatform;
 use OCA\OpenRegister\Controller\Support\CredentialTokens;
 use OCA\OpenRegister\Controller\Support\CredentialVault;
+use OCA\OpenRegister\Controller\Support\CredentialVaultCatalogue;
+use OCA\OpenRegister\Controller\Support\CredentialVaultProviders;
+use OCA\OpenRegister\Controller\Support\CredentialVaultStore;
 use OCA\OpenRegister\Kernel\Contracts\ObjectOperationsInterface;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectDeletion;
 use OCA\OpenRegister\Service\Credential\CredentialBrokerService;
@@ -111,10 +114,16 @@ class CredentialDeletionTest extends TestCase {
 		$services = new CredentialControllerServices(
 			session: $blank(ControllerSession::class),
 			vault: new CredentialVault(
-				objectService: $this->objects,
-				credentialStore: $this->store,
-				catalogue: $this->createMock(ProviderCatalogueInterface::class),
-				broker: $blank(CredentialBrokerService::class)
+				store: new CredentialVaultStore(
+					objectService: $this->objects,
+					credentialStore: $this->store
+				),
+				providers: new CredentialVaultProviders(
+					catalogue: new CredentialVaultCatalogue(
+						catalogue: $this->createMock(ProviderCatalogueInterface::class),
+						broker: $blank(CredentialBrokerService::class)
+					)
+				)
 			),
 			tokens: $blank(CredentialTokens::class),
 			platform: ($platform ?? new CredentialPlatform())

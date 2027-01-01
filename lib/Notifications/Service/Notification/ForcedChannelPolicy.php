@@ -166,16 +166,9 @@ class ForcedChannelPolicy {
 	 * @return array{enabled:bool,channels:array<int,string>,forced:bool,reason:string,layer:string,refusal:string}
 	 */
 	private function forcedOver(KindPreference $preference): array {
-		$declaration = $preference->declaration;
+		$declaration    = $preference->declaration;
 		$forcedChannels = $this->channelsOf(value: ($declaration[self::FORCED]['channels'] ?? ($declaration[self::FORCED] ?? [])));
-		$decision = [
-			'enabled' => (($preference->resolved['enabled'] ?? true) === true),
-			'channels' => $this->channelsOf(value: ($preference->resolved['channels'] ?? [])),
-			'forced' => ($forcedChannels !== []),
-			'reason' => trim((string)($declaration[self::FORCED]['reason'] ?? '')),
-			'layer' => (string)($preference->resolved['source'] ?? 'schema-default'),
-			'refusal' => '',
-		];
+		$decision       = $this->preferred(preference: $preference, forced: ($forcedChannels !== []));
 		if ($decision['forced'] === true) {
 			$decision['channels'] = array_values(array_unique(array_merge($decision['channels'], $forcedChannels)));
 			$decision['enabled'] = true;
@@ -184,6 +177,25 @@ class ForcedChannelPolicy {
 
 		return $decision;
 	}//end forcedOver()
+
+	/**
+	 * The decision the resolved preference makes, before any forced channel is added.
+	 *
+	 * @param KindPreference $preference The resolved preference and the kind's declaration.
+	 * @param bool           $forced     Whether the kind forces a channel.
+	 *
+	 * @return array{enabled:bool,channels:array<int,string>,forced:bool,reason:string,layer:string,refusal:string}
+	 */
+	private function preferred(KindPreference $preference, bool $forced): array {
+		return [
+			'enabled' => (($preference->resolved['enabled'] ?? true) === true),
+			'channels' => $this->channelsOf(value: ($preference->resolved['channels'] ?? [])),
+			'forced' => $forced,
+			'reason' => trim((string)($preference->declaration[self::FORCED]['reason'] ?? '')),
+			'layer' => (string)($preference->resolved['source'] ?? 'schema-default'),
+			'refusal' => '',
+		];
+	}//end preferred()
 
 	/**
 	 * A decision is enabled only while it still has a channel to send on.

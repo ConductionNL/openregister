@@ -21,13 +21,13 @@ declare(strict_types=1);
 namespace OCA\OpenRegister\Tests\Unit\Notifications\Service\Notification;
 
 use OCA\OpenRegister\Notifications\Service\Notification\NotificationTriggerMatcher;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\DataProvider;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 
-/**
- * @covers \OCA\OpenRegister\Notifications\Service\Notification\NotificationTriggerMatcher
- * @uses \OCA\OpenRegister\Notifications\Service\Notification\FilterValueComparison
- */
+#[CoversClass(\OCA\OpenRegister\Notifications\Service\Notification\NotificationTriggerMatcher::class)]
+#[UsesClass(\OCA\OpenRegister\Notifications\Service\Notification\FilterValueComparison::class)]
 final class NotificationTriggerMatcherTypeAwareTest extends TestCase {
 
 	/**
@@ -39,6 +39,8 @@ final class NotificationTriggerMatcherTypeAwareTest extends TestCase {
 		$empty = ['field' => 'ref', 'operator' => 'notIn', 'values' => ['']];
 		$code = ['field' => 'code', 'operator' => 'equals', 'value' => 400];
 		$flag = ['field' => 'urgent', 'operator' => 'equals', 'value' => true];
+		$inScalar = ['field' => 'code', 'operator' => 'in', 'values' => 400];
+		$notInScalar = ['field' => 'code', 'operator' => 'notIn', 'values' => 400];
 
 		return [
 			'string: a missing field reads as empty' => [$empty, ['ref' => 'string'], [], false],
@@ -56,7 +58,31 @@ final class NotificationTriggerMatcherTypeAwareTest extends TestCase {
 			'boolean: "1" equals true' => [$flag, [], ['urgent' => '1'], true],
 			'boolean: false differs' => [$flag, ['urgent' => 'boolean'], ['urgent' => false], false],
 			'boolean: a missing field does not match true' => [$flag, ['urgent' => 'boolean'], [], false],
+			'declared string wins over the value type' => [$code, ['code' => 'string'], ['code' => '400.0'], false],
+			'in: values that are not a list never match' => [$inScalar, ['code' => 'integer'], ['code' => 400], false],
+			'notIn: values that are not a list never match' => [$notInScalar, ['code' => 'integer'], ['code' => 401], false],
 		];
+	}
+
+	/**
+	 * Clause-grammar filter, declared types, created object, whether the rule fires.
+	 *
+	 * @return array<string, array{0: array<string, mixed>, 1: array<string, string>, 2: array<string, mixed>, 3: bool}>
+	 */
+	public static function clauseCases(): array {
+		return [
+			'declared string: 400.0 is not 400' => [['code' => 400], ['code' => 'string'], ['code' => '400.0'], false],
+			'undeclared: 400.0 reads as the number 400' => [['code' => 400], [], ['code' => '400.0'], true],
+			'declared integer: 400.0 equals "400"' => [['code' => '400'], ['code' => 'integer'], ['code' => '400.0'], true],
+			'undeclared: 400.0 is not the text "400"' => [['code' => '400'], [], ['code' => '400.0'], false],
+		];
+	}
+
+	#[DataProvider('clauseCases')]
+	public function testCreatedClauseMapReadsTheContextTypes(array $filter, array $types, array $data, bool $fires): void {
+		$matcher = new NotificationTriggerMatcher(trigger: 'created', context: ['_data' => $data, '_types' => $types]);
+
+		$this->assertSame($fires, $matcher->matches(['type' => 'created', 'filter' => $filter]));
 	}
 
 	#[DataProvider('cases')]

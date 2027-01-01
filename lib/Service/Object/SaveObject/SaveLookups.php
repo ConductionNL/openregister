@@ -193,14 +193,27 @@ final class SaveLookups {
 			return $scoped;
 		}
 
-		$schemaId = ($this->schemaReferenceCache[$reference] ?? $this->schemaReferenceCache[$clean]
-			?? $this->schemaIdByIdentifier(identifier: $clean)
-			?? $this->schemaIdFromAll(slug: $slug)
-			?? $this->schemaIdBySlug(slug: $slug));
+		$schemaId = $this->unscopedSchemaId(reference: $reference, clean: $clean, slug: $slug);
 		$this->schemaReferenceCache[$reference] = $schemaId;
 
 		return $schemaId;
 	}//end schemaId()
+
+	/**
+	 * The schema id for a reference outside any register scope: the cache, then the identifier, then the slug.
+	 *
+	 * @param string $reference The reference as given.
+	 * @param string $clean     The reference without its query string.
+	 * @param string $slug      The reference's last segment.
+	 *
+	 * @return string|null The schema id.
+	 */
+	private function unscopedSchemaId(string $reference, string $clean, string $slug): ?string {
+		return ($this->schemaReferenceCache[$reference] ?? $this->schemaReferenceCache[$clean]
+			?? $this->schemaIdByIdentifier(identifier: $clean)
+			?? $this->schemaIdFromAll(slug: $slug)
+			?? $this->schemaIdBySlug(slug: $slug));
+	}//end unscopedSchemaId()
 
 	/**
 	 * The id of the register a reference names, or null.

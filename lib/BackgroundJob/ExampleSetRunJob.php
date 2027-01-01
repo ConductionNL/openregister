@@ -22,7 +22,7 @@
  *
  * @link https://www.OpenRegister.nl
  *
- * @spec openspec/changes/example-set-admin-http/specs/example-sets/spec.md#requirement-an-administrator-can-run-an-example-set-over-http
+ * @spec openspec/specs/example-sets/spec.md#requirement-an-administrator-can-run-an-example-set-over-http
  */
 
 declare(strict_types=1);
@@ -30,8 +30,8 @@ declare(strict_types=1);
 namespace OCA\OpenRegister\BackgroundJob;
 
 use OCA\OpenRegister\Service\ExampleSet\ExampleSetAdminServiceInterface;
+use OCA\OpenRegister\BackgroundJob\Support\ExampleSetRunServices;
 use OCA\OpenRegister\Service\ExampleSet\ExampleSetBackgroundRun;
-use OCP\AppFramework\Utility\ITimeFactory;
 use OCP\BackgroundJob\IJobList;
 use OCP\BackgroundJob\QueuedJob;
 use Psr\Log\LoggerInterface;
@@ -39,7 +39,7 @@ use Psr\Log\LoggerInterface;
 /**
  * One queued example-set run.
  *
- * @spec openspec/changes/example-set-admin-http/specs/example-sets/spec.md#requirement-an-administrator-can-run-an-example-set-over-http
+ * @spec openspec/specs/example-sets/spec.md#requirement-an-administrator-can-run-an-example-set-over-http
  * @spec openspec/changes/example-set-abandoned-run/specs/example-sets/spec.md#requirement-a-run-starts-in-a-fresh-cron-process
  */
 class ExampleSetRunJob extends QueuedJob {
@@ -72,23 +72,35 @@ class ExampleSetRunJob extends QueuedJob {
 	private readonly LoggerInterface $logger;
 
 	/**
+	 * Service, taken from the constructor bundle.
+	 *
+	 * @var ExampleSetAdminServiceInterface
+	 */
+	private readonly ExampleSetAdminServiceInterface $service;
+
+	/**
+	 * Jobs, taken from the constructor bundle.
+	 *
+	 * @var IJobList
+	 */
+	private readonly IJobList $jobs;
+
+	/**
 	 * Constructor.
 	 *
-	 * @param ITimeFactory                    $time    The clock.
-	 * @param LoggerInterface                 $logger  Records a malformed argument.
-	 * @param ExampleSetAdminServiceInterface $service Performs the run.
-	 * @param IJobList                        $jobs    Re-queues a deferred run.
+	 * @param JobRuntime            $runtime  The job runtime: scheduler clock and run log.
+	 * @param ExampleSetRunServices $services The service that performs an example set run and the job list a deferred run is queued on again.
 	 *
 	 * @return void
 	 */
 	public function __construct(
-		ITimeFactory $time,
-		LoggerInterface $logger,
-		private readonly ExampleSetAdminServiceInterface $service,
-		private readonly IJobList $jobs,
+		JobRuntime $runtime,
+		ExampleSetRunServices $services,
 	) {
-		$this->logger = $logger;
-		parent::__construct(time: $time);
+		$this->service = $services->service;
+		$this->jobs = $services->jobs;
+		$this->logger = $runtime->logger;
+		parent::__construct(time: $runtime->time);
 	}//end __construct()
 
 	/**
@@ -98,7 +110,7 @@ class ExampleSetRunJob extends QueuedJob {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/example-set-admin-http/specs/example-sets/spec.md#requirement-an-administrator-can-run-an-example-set-over-http
+	 * @spec openspec/specs/example-sets/spec.md#requirement-an-administrator-can-run-an-example-set-over-http
 	 */
 	#[\Override]
 	protected function run(mixed $argument): void {
@@ -108,23 +120,39 @@ class ExampleSetRunJob extends QueuedJob {
 		}
 
 		$deferrals = (int) ($argument['deferrals'] ?? 0);
-		$limit     = self::limitBytes(limit: (string) ini_get('memory_limit'));
-		if (self::shouldDefer(used: $this->memoryInUse(), limit: $limit, deferrals: $deferrals) === true) {
-			// Cron runs every due job in one process and earlier jobs leak; the run needs a fresh process.
-			$this->logger->info(
-				'[ExampleSetRunJob] Deferred the run of '.$argument['set'].' to a fresh cron process',
-				['used' => $this->memoryInUse(), 'limit' => $limit, 'deferrals' => ($deferrals + 1)]
-			);
-			$this->jobs->scheduleAfter(
-				self::class,
-				($this->time->getTime() + self::DEFER_SECONDS),
-				['set' => $argument['set'], 'deferrals' => ($deferrals + 1)]
-			);
+		$limit     = self::limitBytes(limit: $this->memoryLimit());
+		if (self::shouldDefer(memory: ['used' => $this->memoryInUse(), 'limit' => $limit], deferrals: $deferrals) === true) {
+			$this->defer(set: $argument['set'], deferral: ($deferrals + 1));
 			return;
 		}
 
 		(new ExampleSetBackgroundRun())->inBackgroundJob(run: fn () => $this->service->runQueued(set: $argument['set']));
 	}//end run()
+
+	/**
+	 * Queue the run again for a later, fresher cron process.
+	 *
+	 * Cron runs every due job in one process and earlier jobs leak; the run
+	 * needs a fresh process.
+	 *
+	 * @param string  $set      The set to run.
+	 * @param integer $deferral The how-manieth wait this is.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/changes/example-set-abandoned-run/specs/example-sets/spec.md#requirement-a-run-starts-in-a-fresh-cron-process
+	 */
+	private function defer(string $set, int $deferral): void {
+		$this->logger->info(
+			'[ExampleSetRunJob] Deferred the run of '.$set.' to a fresh cron process',
+			['used' => $this->memoryInUse(), 'limit' => self::limitBytes(limit: (string) ini_get('memory_limit')), 'deferrals' => $deferral]
+		);
+		$this->jobs->scheduleAfter(
+			self::class,
+			($this->time->getTime() + self::DEFER_SECONDS),
+			['set' => $set, 'deferrals' => $deferral]
+		);
+	}//end defer()
 
 	/**
 	 * Memory this process holds now, in bytes.
@@ -138,22 +166,32 @@ class ExampleSetRunJob extends QueuedJob {
 	}//end memoryInUse()
 
 	/**
+	 * This process's php.ini memory_limit, as written ('512M', '-1').
+	 *
+	 * @return string
+	 *
+	 * @spec openspec/changes/example-set-abandoned-run/specs/example-sets/spec.md#requirement-a-run-starts-in-a-fresh-cron-process
+	 */
+	protected function memoryLimit(): string {
+		return (string) ini_get('memory_limit');
+	}//end memoryLimit()
+
+	/**
 	 * Whether the run should wait for a fresher cron process.
 	 *
-	 * @param integer $used      Bytes the process holds.
-	 * @param integer $limit     memory_limit in bytes, -1 for none.
-	 * @param integer $deferrals How often the run already waited.
+	 * @param array{used: int, limit: int} $memory    Bytes the process holds, and memory_limit in bytes (-1 for none).
+	 * @param integer                      $deferrals How often the run already waited.
 	 *
 	 * @return boolean
 	 *
 	 * @spec openspec/changes/example-set-abandoned-run/specs/example-sets/spec.md#requirement-a-run-starts-in-a-fresh-cron-process
 	 */
-	public static function shouldDefer(int $used, int $limit, int $deferrals): bool {
-		if ($limit <= 0 || $deferrals >= self::MAX_DEFERRALS) {
+	public static function shouldDefer(array $memory, int $deferrals): bool {
+		if ($memory['limit'] <= 0 || $deferrals >= self::MAX_DEFERRALS) {
 			return false;
 		}
 
-		return $used > (int) ((float) $limit * self::DEFER_ABOVE_SHARE);
+		return $memory['used'] > (int) ((float) $memory['limit'] * self::DEFER_ABOVE_SHARE);
 	}//end shouldDefer()
 
 	/**
@@ -171,14 +209,22 @@ class ExampleSetRunJob extends QueuedJob {
 			return -1;
 		}
 
-		$number = (int) $value;
-		$unit   = strtolower(substr($value, -1));
-		$factor = match ($unit) {
+		return (int) $value * self::unitFactor(unit: strtolower(substr($value, -1)));
+	}//end limitBytes()
+
+	/**
+	 * The bytes one unit of a php.ini size suffix stands for.
+	 *
+	 * @param string $unit The last character of the value, lower case.
+	 *
+	 * @return integer
+	 */
+	private static function unitFactor(string $unit): int {
+		return match ($unit) {
 			'g' => 1024 ** 3,
 			'm' => 1024 ** 2,
 			'k' => 1024,
 			default => 1,
 		};
-		return $number * $factor;
-	}//end limitBytes()
+	}//end unitFactor()
 }//end class

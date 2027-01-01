@@ -15,7 +15,7 @@
  *
  * @link https://www.OpenRegister.app
  *
- * @spec openspec/changes/or-form-and-journey-registry/specs/form-and-journey-registry/spec.md#requirement-a-form-link-may-open-an-existing-record-for-change-req-fjr-008
+ * @spec openspec/specs/form-and-journey-registry/spec.md#requirement-a-form-link-may-open-an-existing-record-for-change-req-fjr-008
  */
 
 declare(strict_types=1);
@@ -40,7 +40,7 @@ use OCP\IRequest;
  * counted 401 for a missing or wrong password, and 403 naming the link's own
  * capabilities when it does not declare `edit`.
  *
- * @spec openspec/changes/or-form-and-journey-registry/specs/form-and-journey-registry/spec.md#requirement-a-form-link-may-open-an-existing-record-for-change-req-fjr-008
+ * @spec openspec/specs/form-and-journey-registry/spec.md#requirement-a-form-link-may-open-an-existing-record-for-change-req-fjr-008
  */
 class LinkJourneyGate {
 
@@ -79,7 +79,7 @@ class LinkJourneyGate {
 	 *
 	 * @return LinkAct|JSONResponse The link and its object, or the refusal.
 	 *
-	 * @spec openspec/changes/or-form-and-journey-registry/tasks.md#task-6-3
+	 * @spec openspec/specs/form-and-journey-registry/spec.md
 	 */
 	public function admit(string $anchor, IRequest $request): LinkAct | JSONResponse {
 		$link = $this->links->resolve(anchor: $anchor);
@@ -87,6 +87,28 @@ class LinkJourneyGate {
 			return $this->rejected(request: $request);
 		}
 
+		$refusal = $this->refusal(link: $link, request: $request);
+		if ($refusal !== null) {
+			return $refusal;
+		}
+
+		$object = StoredEntity::object(object: $this->reader->subjectObject(link: $link));
+		if ($object === null) {
+			return $this->rejected(request: $request);
+		}
+
+		return new LinkAct(link: $link, object: $object);
+	}//end admit()
+
+	/**
+	 * The answer refusing a link whose password is missing or wrong, or that does not allow editing; null when it passes.
+	 *
+	 * @param AccessLink $link    The resolved link.
+	 * @param IRequest   $request The request, with the password if any.
+	 *
+	 * @return JSONResponse|null
+	 */
+	private function refusal(AccessLink $link, IRequest $request): ?JSONResponse {
 		if ($this->links->passwordAccepted(link: $link, password: self::password(request: $request)) === false) {
 			$this->rejections->countRejected(address: $request->getRemoteAddress());
 
@@ -100,13 +122,8 @@ class LinkJourneyGate {
 			);
 		}
 
-		$object = StoredEntity::object(object: $this->reader->subjectObject(link: $link));
-		if ($object === null) {
-			return $this->rejected(request: $request);
-		}
-
-		return new LinkAct(link: $link, object: $object);
-	}//end admit()
+		return null;
+	}//end refusal()
 
 	/**
 	 * Count a rejected request and answer the uniform 404.
@@ -115,7 +132,7 @@ class LinkJourneyGate {
 	 *
 	 * @return JSONResponse The 404.
 	 *
-	 * @spec openspec/changes/or-form-and-journey-registry/tasks.md#task-6-3
+	 * @spec openspec/specs/form-and-journey-registry/spec.md
 	 */
 	public function rejected(IRequest $request): JSONResponse {
 		$this->rejections->countRejected(address: $request->getRemoteAddress());
@@ -132,7 +149,7 @@ class LinkJourneyGate {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/or-form-and-journey-registry/tasks.md#task-6-3
+	 * @spec openspec/specs/form-and-journey-registry/spec.md
 	 */
 	public function record(LinkAct $act, string $action, array $context): void {
 		$address = $context['ipAddress'] ?? null;

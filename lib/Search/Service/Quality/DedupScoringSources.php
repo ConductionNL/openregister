@@ -23,7 +23,7 @@ declare(strict_types=1);
 namespace OCA\OpenRegister\Search\Service\Quality;
 
 use OCA\OpenRegister\Db\RegisterMapperInterface;
-use OCA\OpenRegister\Db\SchemaCatalogInterface;
+use OCA\OpenRegister\Kernel\Contracts\Core\RegisterSchemaCatalogInterface;
 use OCA\OpenRegister\Db\SchemaMapperInterface;
 
 /**
@@ -49,13 +49,13 @@ final class DedupScoringSources {
 	/**
 	 * Bundle the services.
 	 *
-	 * @param SchemaCatalogInterface $catalog    The register and schema mappers.
+	 * @param RegisterSchemaCatalogInterface $catalog    The register and schema mappers.
 	 * @param SimilarityCalculator   $similarity Pure field-similarity primitives, for the comparator.
 	 *
 	 * @spec openspec/changes/mdm-foundation/tasks.md#task-6
 	 */
 	public function __construct(
-		SchemaCatalogInterface $catalog,
+		RegisterSchemaCatalogInterface $catalog,
 		public readonly SimilarityCalculator $similarity,
 	) {
 		$this->schemaMapper   = $catalog->schemas();

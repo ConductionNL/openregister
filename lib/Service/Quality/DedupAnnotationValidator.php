@@ -255,6 +255,18 @@ class DedupAnnotationValidator implements DedupAnnotationValidatorInterface {
 			return $this->weightErrors(rule: $rule, index: $index);
 		}
 
+		return $this->fieldRuleErrors(rule: $rule, index: $index);
+	}//end validateRule()
+
+	/**
+	 * Validate a match rule that compares a field: it names the field, a known method and a valid weight.
+	 *
+	 * @param array<string, mixed> $rule  Rule definition.
+	 * @param int                  $index Position in matchRules (for messaging).
+	 *
+	 * @return array<int, array{code: string, message: string}>
+	 */
+	private function fieldRuleErrors(array $rule, int $index): array {
 		if ((string)($rule['field'] ?? '') === '') {
 			return [['code' => 'dedup.missing-field', 'message' => sprintf('Match rule #%d requires a "field".', $index)]];
 		}
@@ -265,7 +277,7 @@ class DedupAnnotationValidator implements DedupAnnotationValidatorInterface {
 		}
 
 		return $this->weightErrors(rule: $rule, index: $index);
-	}//end validateRule()
+	}//end fieldRuleErrors()
 
 	/**
 	 * The error for a match rule with a present but non-numeric weight.

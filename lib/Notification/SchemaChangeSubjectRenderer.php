@@ -15,7 +15,7 @@
  *
  * @link https://www.OpenRegister.app
  *
- * @spec openspec/changes/schema-breaking-change-notice/specs/schema-migration/spec.md#requirement-an-acknowledged-breaking-change-tells-the-people-who-build-on-the-schema
+ * @spec openspec/specs/schema-migration/spec.md#requirement-an-acknowledged-breaking-change-tells-the-people-who-build-on-the-schema
  */
 
 declare(strict_types=1);
@@ -31,7 +31,7 @@ use OCP\Notification\INotification;
  * administrator's note when there is one, and links to the changelog. Rendered
  * in the recipient's language by the IL10N the Notifier passes.
  *
- * @spec openspec/changes/schema-breaking-change-notice/specs/schema-migration/spec.md#requirement-an-acknowledged-breaking-change-tells-the-people-who-build-on-the-schema
+ * @spec openspec/specs/schema-migration/spec.md#requirement-an-acknowledged-breaking-change-tells-the-people-who-build-on-the-schema
  */
 class SchemaChangeSubjectRenderer extends SubjectRenderer {
 
@@ -43,7 +43,7 @@ class SchemaChangeSubjectRenderer extends SubjectRenderer {
 	 *
 	 * @return INotification|null The rendered notification, or null when it is another subject.
 	 *
-	 * @spec openspec/changes/schema-breaking-change-notice/specs/schema-migration/spec.md#requirement-an-acknowledged-breaking-change-tells-the-people-who-build-on-the-schema
+	 * @spec openspec/specs/schema-migration/spec.md#requirement-an-acknowledged-breaking-change-tells-the-people-who-build-on-the-schema
 	 */
 	#[\Override]
 	public function render(INotification $notification, IL10N $l): ?INotification {
@@ -51,6 +51,22 @@ class SchemaChangeSubjectRenderer extends SubjectRenderer {
 			return null;
 		}
 
+		$this->withParsedTexts(notification: $notification, l: $l);
+		$this->withAppIcon(notification: $notification);
+		$this->withChangelogLink(notification: $notification, l: $l);
+
+		return $notification;
+	}//end render()
+
+	/**
+	 * Set the parsed subject and message: which schema changed, to which version, and the administrator's note.
+	 *
+	 * @param INotification $notification The notification.
+	 * @param IL10N         $l            The translator for the reader's language.
+	 *
+	 * @return void
+	 */
+	private function withParsedTexts(INotification $notification, IL10N $l): void {
 		$parameters = $notification->getSubjectParameters();
 		$schema = (string)($parameters['schema'] ?? '');
 		$version = (string)($parameters['version'] ?? '');
@@ -64,17 +80,24 @@ class SchemaChangeSubjectRenderer extends SubjectRenderer {
 		}
 
 		$notification->setParsedMessage($message);
-		$this->withAppIcon(notification: $notification);
+	}//end withParsedTexts()
 
+	/**
+	 * Link the notification, and an "Open changelog" action, to the schema's changelog.
+	 *
+	 * @param INotification $notification The notification.
+	 * @param IL10N         $l            The translator for the reader's language.
+	 *
+	 * @return void
+	 */
+	private function withChangelogLink(INotification $notification, IL10N $l): void {
 		$changelog = $this->urlGenerator->linkToRouteAbsolute(
 			routeName: 'openregister.schemaMigration.changelog',
-			arguments: ['id' => (int)($parameters['schemaId'] ?? 0)]
+			arguments: ['id' => (int)($notification->getSubjectParameters()['schemaId'] ?? 0)]
 		);
 		$notification->setLink($changelog);
 		$notification->addParsedAction(
 			$this->primaryAction(notification: $notification, label: $l->t('Open changelog'))->setLink(link: $changelog, requestType: IAction::TYPE_WEB)
 		);
-
-		return $notification;
-	}//end render()
+	}//end withChangelogLink()
 }//end class

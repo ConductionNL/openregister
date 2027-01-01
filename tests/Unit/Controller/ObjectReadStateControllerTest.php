@@ -34,8 +34,6 @@ use OCA\OpenRegister\Controller\Support\ObjectReadStateControllerServices;
 
 /**
  * The contract of the three verbs, and the two refusals.
- *
- * @coversDefaultClass \OCA\OpenRegister\Controller\ObjectReadStateController
  */
 class ObjectReadStateControllerTest extends TestCase {
 

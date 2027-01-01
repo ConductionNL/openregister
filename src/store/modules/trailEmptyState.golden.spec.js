@@ -1,4 +1,4 @@
-/**
+/*!
  * Golden record of the empty pagination and statistics of the audit trail,
  * search trail and deleted stores: in a new store, after the store is
  * cleared, and from getStatistics when the statistics fail to load. Each
@@ -8,6 +8,7 @@
  * @license EUPL-1.2
  * @copyright 2026 Conduction B.V.
  */
+
 import { createPinia, setActivePinia } from 'pinia'
 import { useAuditTrailStore } from './auditTrail.js'
 import { useDeletedStore } from './deleted.js'

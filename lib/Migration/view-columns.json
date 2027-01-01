@@ -1,0 +1,13 @@
+{
+    "view_columns": {
+        "query": {
+            "notnull": true,
+            "comment": "Query parameters: registers, schemas, search terms, and facet filters"
+        },
+        "favored_by": {
+            "notnull": false,
+            "default": null,
+            "comment": "Array of user IDs who favorited this view"
+        }
+    }
+}

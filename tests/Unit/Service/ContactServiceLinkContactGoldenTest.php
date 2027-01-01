@@ -15,6 +15,8 @@ use OCA\OpenRegister\Service\LinkSessionRuntime;
 use OCP\IURLGenerator;
 use OCP\IUser;
 use OCP\IUserSession;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
@@ -26,15 +28,14 @@ use OCA\OpenRegister\Service\ContactPlacement;
  * Records the CardDAV calls, mapper writes and the returned link of linkContact(), per scenario,
  * against fixtures/contact-link-contact-golden.json. Set UPDATE_GOLDEN=1 to rewrite the fixture.
  * The linkedAt timestamp is replaced by a fixed marker before comparing.
- *
- * @covers \OCA\OpenRegister\Service\ContactService
- * @uses   \OCA\OpenRegister\Db\ContactLink
- * @uses \OCA\OpenRegister\Db\ContactLink\ContactLinkJson
- * @uses \OCA\OpenRegister\Db\TypedFieldsJson
- * @uses \OCA\OpenRegister\Service\ContactCardRef
- * @uses \OCA\OpenRegister\Service\ContactPlacement
- * @uses \OCA\OpenRegister\Service\LinkSessionRuntime
  */
+#[CoversClass(\OCA\OpenRegister\Service\ContactService::class)]
+#[UsesClass(\OCA\OpenRegister\Db\ContactLink::class)]
+#[UsesClass(\OCA\OpenRegister\Db\ContactLink\ContactLinkJson::class)]
+#[UsesClass(\OCA\OpenRegister\Db\TypedFieldsJson::class)]
+#[UsesClass(\OCA\OpenRegister\Service\ContactCardRef::class)]
+#[UsesClass(\OCA\OpenRegister\Service\ContactPlacement::class)]
+#[UsesClass(\OCA\OpenRegister\Service\LinkSessionRuntime::class)]
 class ContactServiceLinkContactGoldenTest extends TestCase {
 
 	/**

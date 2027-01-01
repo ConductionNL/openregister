@@ -20,11 +20,10 @@ declare(strict_types=1);
 
 namespace OCA\OpenRegister\Tests\Unit\Service\Flow;
 use OCA\OpenRegister\Service\Flow\FlowStepReport;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 
-/**
- * @covers \OCA\OpenRegister\Service\Flow\FlowStepReport
- */
+#[CoversClass(\OCA\OpenRegister\Service\Flow\FlowStepReport::class)]
 class FlowStepReportLinesBehaviourTest extends TestCase {
 
 	public function testANonListLinesValueIsReplacedByTheFirstLine(): void {

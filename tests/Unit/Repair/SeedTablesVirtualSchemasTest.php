@@ -21,21 +21,23 @@ namespace OCA\OpenRegister\Tests\Unit\Repair;
 // phpcs:disable CustomSniffs.Functions.NamedParameters.RequireNamedParameters -- PHPUnit assertion helpers use positional args.
 
 use OCA\OpenRegister\Repair\SeedTablesVirtualSchemas;
+use OCA\OpenRegister\Repair\Support\TablesSeedSources;
+use OCA\OpenRegister\Repair\Support\TablesVirtualSchemaSeeding;
 use OCA\OpenRegister\Service\ObjectSource\TablesCatalogueInterface;
 use OCA\OpenRegister\Service\ObjectSource\TablesSchemaReconcilerInterface;
 use OCP\IGroup;
 use OCP\IGroupManager;
 use OCP\IUser;
 use OCP\Migration\IOutput;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 use RuntimeException;
 
-/**
- * @covers \OCA\OpenRegister\Repair\SeedTablesVirtualSchemas
- * @uses \OCA\OpenRegister\Repair\AdminUserIds
- */
+#[CoversClass(\OCA\OpenRegister\Repair\SeedTablesVirtualSchemas::class)]
+#[UsesClass(\OCA\OpenRegister\Repair\AdminUserIds::class)]
 final class SeedTablesVirtualSchemasTest extends TestCase {
 
 	/** @var TablesCatalogueInterface&MockObject */
@@ -59,7 +61,7 @@ final class SeedTablesVirtualSchemasTest extends TestCase {
 	}
 
 	private function step(): SeedTablesVirtualSchemas {
-		return new SeedTablesVirtualSchemas($this->reader, $this->sync, $this->groups, $this->logger);
+		return new SeedTablesVirtualSchemas(new TablesVirtualSchemaSeeding(new TablesSeedSources($this->reader, $this->sync), $this->groups), $this->logger);
 	}
 
 	private function user(string $uid): IUser {

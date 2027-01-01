@@ -15,13 +15,14 @@
  *
  * @link https://conduction.nl
  *
- * @spec openspec/changes/object-level-sharing-and-private-scope/specs/object-level-sharing/spec.md
+ * @spec openspec/specs/object-level-sharing/spec.md
  */
 
 declare(strict_types=1);
 
 namespace OCA\OpenRegister\Service\Rbac;
 
+use OCP\Share\IShare;
 use Psr\Log\LoggerInterface;
 use Throwable;
 
@@ -32,7 +33,7 @@ use Throwable;
  * Split out of ObjectGrantResolver so the resolver keeps the grant map and this
  * class keeps the paging. It writes only `candidates` on the run.
  *
- * @spec openspec/changes/object-level-sharing-and-private-scope/specs/object-level-sharing/spec.md
+ * @spec openspec/specs/object-level-sharing/spec.md
  */
 final class ShareGrantPages {
 
@@ -52,7 +53,7 @@ final class ShareGrantPages {
 	 * @param LoggerInterface      $logger     Warnings about unread shares.
 	 * @param ShareGrantAttributes $attributes Reads the object a share names.
 	 *
-	 * @spec openspec/changes/object-level-sharing-and-private-scope/specs/object-level-sharing/spec.md
+	 * @spec openspec/specs/object-level-sharing/spec.md
 	 */
 	public function __construct(
 		private readonly LoggerInterface $logger,
@@ -67,7 +68,7 @@ final class ShareGrantPages {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/object-level-sharing-and-private-scope/specs/object-level-sharing/spec.md
+	 * @spec openspec/specs/object-level-sharing/spec.md
 	 */
 	public function collect(ShareGrantRun $run): void {
 		$page = 0;
@@ -133,27 +134,15 @@ final class ShareGrantPages {
 	 * @return IShare[] The shares, empty when the type must be skipped.
 	 */
 	private function readPage(ShareGrantRun $run, int $page): array {
+		$offset = ($page * self::PAGE_SIZE);
 		try {
 			if ($run->issued === true) {
 				// Only shares this caller initiated: not reshares of their
 				// objects by others, which are those others' grants.
-				return $run->manager->getSharesBy(
-					$run->userId,
-					$run->shareType,
-					null,
-					false,
-					self::PAGE_SIZE,
-					($page * self::PAGE_SIZE)
-				);
+				return $run->manager->getSharesBy($run->userId, $run->shareType, null, false, self::PAGE_SIZE, $offset);
 			}
 
-			return $run->manager->getSharedWith(
-				$run->userId,
-				$run->shareType,
-				null,
-				self::PAGE_SIZE,
-				($page * self::PAGE_SIZE)
-			);
+			return $run->manager->getSharedWith($run->userId, $run->shareType, null, self::PAGE_SIZE, $offset);
 		} catch (Throwable $e) {
 			$this->warnUnreadableType(run: $run, error: $e);
 			return [];

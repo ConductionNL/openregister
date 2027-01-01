@@ -19,13 +19,14 @@
  * @link      https://OpenRegister.app
  *
  * @spec openspec/specs/object-interactions/spec.md
- * @spec openspec/changes/platform-comments-entity/specs/object-interactions/spec.md
+ * @spec openspec/specs/object-interactions/spec.md
  */
 
 declare(strict_types=1);
 
 namespace OCA\OpenRegister\Listener;
 
+use OCA\OpenRegister\Db\ObjectEntity;
 use OCA\OpenRegister\Kernel\Contracts\Core\ObjectReaderInterface;
 use OCA\OpenRegister\Service\CommentsCollectionCatalog;
 use OCP\Comments\CommentsEntityEvent;
@@ -97,7 +98,7 @@ class CommentsEntityListener implements IEventListener {
 	 *
 	 * @spec openspec/specs/event-driven-architecture/spec.md
 	 * @spec openspec/specs/object-interactions/spec.md
-	 * @spec openspec/changes/platform-comments-entity/tasks.md#task-1.1
+	 * @spec openspec/specs/object-interactions/spec.md
 	 */
 	#[\Override]
 	public function handle(Event $event): void {
@@ -107,17 +108,7 @@ class CommentsEntityListener implements IEventListener {
 
 		$event->addEntityCollection(CommentsCollectionCatalog::LEGACY_COLLECTION, $this->objectExists(...));
 
-		try {
-			$names = $this->collections->names();
-		} catch (Throwable $e) {
-			$this->logger->warning(
-				'CommentsEntityListener: the claiming apps could not be read; only the openregister comments collection is registered',
-				['exception' => $e->getMessage()]
-			);
-			return;
-		}
-
-		foreach ($names as $name) {
+		foreach ($this->claimingApps() as $name) {
 			if ($name === CommentsCollectionCatalog::LEGACY_COLLECTION) {
 				continue;
 			}
@@ -127,6 +118,25 @@ class CommentsEntityListener implements IEventListener {
 	}//end handle()
 
 	/**
+	 * The app ids that claim a comments collection, or none when they could not be read.
+	 *
+	 * Then only the openregister comments collection is registered.
+	 *
+	 * @return array<int, string> The collection names.
+	 */
+	private function claimingApps(): array {
+		try {
+			return $this->collections->names();
+		} catch (Throwable $e) {
+			$this->logger->warning(
+				'CommentsEntityListener: the claiming apps could not be read; only the openregister comments collection is registered',
+				['exception' => $e->getMessage()]
+			);
+			return [];
+		}
+	}//end claimingApps()
+
+	/**
 	 * Register one app's collection, unless another component already took the name.
 	 *
 	 * @param CommentsEntityEvent $event The comments entity event.
@@ -134,7 +144,7 @@ class CommentsEntityListener implements IEventListener {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/platform-comments-entity/tasks.md#task-1.1
+	 * @spec openspec/specs/object-interactions/spec.md
 	 */
 	private function addAppCollection(CommentsEntityEvent $event, string $name): void {
 		try {
@@ -159,27 +169,38 @@ class CommentsEntityListener implements IEventListener {
 	 *
 	 * @return bool True when the collection accepts the object.
 	 *
-	 * @spec openspec/changes/platform-comments-entity/tasks.md#task-1.2
-	 * @spec openspec/changes/platform-comments-entity/tasks.md#task-1.5
+	 * @spec openspec/specs/object-interactions/spec.md
+	 * @spec openspec/specs/object-interactions/spec.md
 	 */
 	private function claimedObjectExists(string $collection, string $objectUuid): bool {
+		$object = $this->foundObject(collection: $collection, objectUuid: $objectUuid);
+		if ($object === null) {
+			return false;
+		}
+
+		return $this->collections->accepts(collection: $collection, object: $object);
+
+	}//end claimedObjectExists()
+
+	/**
+	 * The object a collection's comments are about, or null when it cannot be found.
+	 *
+	 * @param string $collection The collection name, for the log.
+	 * @param string $objectUuid The object uuid the comments are about.
+	 *
+	 * @return ObjectEntity|null The object, or null.
+	 */
+	private function foundObject(string $collection, string $objectUuid): ?ObjectEntity {
 		try {
-			$object = $this->objectEntityMapper->find($objectUuid);
+			return $this->objectEntityMapper->find($objectUuid);
 		} catch (\Exception $e) {
 			$this->logger->debug(
 				'Object UUID not found for comments entity: ' . $objectUuid,
 				['collection' => $collection, 'exception' => $e]
 			);
-			return false;
+			return null;
 		}
-
-		return $this->collections->accepts(
-			collection: $collection,
-			registerId: (int)$object->getRegister(),
-			schemaId: (int)$object->getSchema()
-		);
-
-	}//end claimedObjectExists()
+	}//end foundObject()
 
 	/**
 	 * Whether an object with this uuid exists, so comments may be attached to it.

@@ -56,6 +56,13 @@ class ExampleSetFiles {
 	private const HINT = ' (files_antivirus refuses every file while it cannot reach a scanner; see the Nextcloud log)';
 
 	/**
+	 * Reads the path and tags a fragment declares for a file.
+	 *
+	 * @var DeclaredFileCheck
+	 */
+	private readonly DeclaredFileCheck $declared;
+
+	/**
 	 * Constructor.
 	 *
 	 * @param ContainerInterface $container Hands out the object files and the file account ports on first use.
@@ -65,6 +72,7 @@ class ExampleSetFiles {
 	public function __construct(
 		private readonly ContainerInterface $container,
 	) {
+		$this->declared = new DeclaredFileCheck();
 	}//end __construct()
 
 	/**
@@ -103,52 +111,17 @@ class ExampleSetFiles {
 	public function refusals(string $dir, array $object): array {
 		$refusals = [];
 		foreach ((array) ($object['files'] ?? []) as $file) {
-			if ($this->pathOf(dir: $dir, path: (string) $file['path']) === null) {
+			if ($this->declared->pathOf(dir: $dir, path: (string) $file['path']) === null) {
 				$refusals[] = 'file "'.$file['path'].'" is not a readable file inside the fragment\'s folder';
 			}
 
-			if ($this->tagsOf(file: $file) === null) {
+			if ($this->declared->tagsOf(file: $file) === null) {
 				$refusals[] = 'file "'.$file['path'].'": tags must be a list of non-empty names';
 			}
 		}
 
 		return $refusals;
 	}//end refusals()
-
-	/**
-	 * The tags a declared file asks for: none when it names none, null when `tags` is not a list of non-empty names.
-	 *
-	 * @param array<string, mixed> $file The declared file.
-	 *
-	 * @return array<int, string>|null
-	 *
-	 * @spec openspec/specs/example-sets/spec.md#requirement-an-object-of-a-set-may-carry-files-from-its-fragment-req-exs-013
-	 */
-	private function tagsOf(array $file): array|null {
-		$tags = ($file['tags'] ?? []);
-		if (is_array($tags) === false || array_is_list($tags) === false) {
-			return null;
-		}
-
-		foreach ($tags as $tag) {
-			if (self::isFilledTag(tag: $tag) === false) {
-				return null;
-			}
-		}
-
-		return array_values(array_unique($tags));
-	}//end tagsOf()
-
-	/**
-	 * Whether a tag is a non-blank string.
-	 *
-	 * @param mixed $tag The tag.
-	 *
-	 * @return bool True for a usable tag.
-	 */
-	private static function isFilledTag(mixed $tag): bool {
-		return is_string($tag) === true && trim($tag) !== '';
-	}//end isFilledTag()
 
 	/**
 	 * Attach the files of an object to the written object.
@@ -197,12 +170,12 @@ class ExampleSetFiles {
 	 * @return array{id: string, name: string, shared: bool}|array{error: string}
 	 */
 	private function attachOne(FileAttachRun $run, array $file): array {
-		$path = $this->pathOf(dir: $run->dir, path: (string) $file['path']);
+		$path = $this->declared->pathOf(dir: $run->dir, path: (string) $file['path']);
 		if ($path === null) {
 			return ['error' => 'file "'.$file['path'].'" is not there'];
 		}
 
-		$tags = $this->tagsOf(file: $file);
+		$tags = $this->declared->tagsOf(file: $file);
 		if ($tags === null) {
 			return ['error' => 'file "'.$file['path'].'": tags must be a list of non-empty names'];
 		}
@@ -331,7 +304,7 @@ class ExampleSetFiles {
 		);
 
 		$kept = new AttachedFile(id: (string) $added->getId(), name: basename($file->path));
-		$this->assertKept(added: $kept, objectId: $run->objectId, size: strlen($content));
+		$this->assertKept(added: $kept, sent: [$run->objectId, strlen($content)]);
 
 		return ['id' => (string) $added->getId(), 'name' => basename($file->path), 'shared' => $file->share];
 	}//end add()
@@ -344,9 +317,8 @@ class ExampleSetFiles {
 	 * read-back that cannot run proves nothing either way and is not a refusal; nor is an id that cannot be
 	 * found while the object's folder still lists the file by its name (getFileById answers null on any error).
 	 *
-	 * @param AttachedFile $added    The id the write returned and the file's name.
-	 * @param string       $objectId The object's id.
-	 * @param int          $size     The number of bytes that were sent.
+	 * @param AttachedFile             $added The id the write returned and the file's name.
+	 * @param array{0: string, 1: int} $sent  The object's id and the number of bytes that were sent.
 	 *
 	 * @return void
 	 *
@@ -354,7 +326,8 @@ class ExampleSetFiles {
 	 *
 	 * @spec openspec/specs/example-sets/spec.md#requirement-an-object-of-a-set-may-carry-files-from-its-fragment-req-exs-013
 	 */
-	private function assertKept(AttachedFile $added, string $objectId, int $size): void {
+	private function assertKept(AttachedFile $added, array $sent): void {
+		[$objectId, $size] = $sent;
 		try {
 			$stored = $this->fileReader()->getFileById(fileId: (int) $added->id);
 		} catch (Throwable) {
@@ -362,51 +335,50 @@ class ExampleSetFiles {
 		}
 
 		if ($stored === null) {
-			if (in_array($added->name, $this->names(objectId: $objectId), true) === true) {
-				return;
-			}
-
-			throw new RuntimeException(self::REFUSED.'it was gone right after it was written'.self::HINT);
+			$this->assertStillListed(added: $added, objectId: $objectId);
+			return;
 		}
 
-		$kept = (int) $stored->getSize();
-		if ($kept !== $size) {
-			throw new RuntimeException(self::REFUSED.'it holds '.$kept.' of the '.$size.' bytes written'.self::HINT);
-		}
+		self::assertWhole(kept: (int) $stored->getSize(), size: $size);
 	}//end assertKept()
 
 	/**
-	 * The real path of a file inside the fragment's folder, or null.
+	 * Refuse a read-back file that holds fewer or other bytes than were sent.
 	 *
-	 * @param string $dir  The fragment's folder.
-	 * @param string $path The declared relative path.
+	 * @param int $kept The size the instance kept.
+	 * @param int $size The number of bytes that were sent.
 	 *
-	 * @return string|null
+	 * @return void
+	 *
+	 * @throws RuntimeException When the sizes differ.
+	 *
+	 * @spec openspec/specs/example-sets/spec.md#requirement-an-object-of-a-set-may-carry-files-from-its-fragment-req-exs-013
 	 */
-	private function pathOf(string $dir, string $path): ?string {
-		$root = realpath($dir);
-		$real = realpath($dir.'/'.$path);
-		if ($root === false || $real === false || str_starts_with($real, $root.'/') === false) {
-			return null;
+	private static function assertWhole(int $kept, int $size): void {
+		if ($kept !== $size) {
+			throw new RuntimeException(self::REFUSED.'it holds '.$kept.' of the '.$size.' bytes written'.self::HINT);
 		}
-
-		return $this->readableFile(path: $real);
-	}//end pathOf()
+	}//end assertWhole()
 
 	/**
-	 * The path when it names a file that can be read, else null.
+	 * Refuse a file whose id cannot be read back unless the object's folder still lists it by its name.
 	 *
-	 * @param string $path The real path.
+	 * @param AttachedFile $added    The id the write returned and the file's name.
+	 * @param string       $objectId The object's id.
 	 *
-	 * @return string|null
+	 * @return void
+	 *
+	 * @throws RuntimeException When the folder no longer lists the file.
+	 *
+	 * @spec openspec/specs/example-sets/spec.md#requirement-an-object-of-a-set-may-carry-files-from-its-fragment-req-exs-013
 	 */
-	private function readableFile(string $path): ?string {
-		if (is_file($path) === false || is_readable($path) === false) {
-			return null;
+	private function assertStillListed(AttachedFile $added, string $objectId): void {
+		if (in_array($added->name, $this->names(objectId: $objectId), true) === true) {
+			return;
 		}
 
-		return $path;
-	}//end readableFile()
+		throw new RuntimeException(self::REFUSED.'it was gone right after it was written'.self::HINT);
+	}//end assertStillListed()
 
 	/**
 	 * OpenRegister's FileService, as the Core port that reads an object's stored files.

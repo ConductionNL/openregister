@@ -43,64 +43,82 @@ declare(strict_types=1);
 
 namespace OCA\OpenRegister\BackgroundJob;
 
-use OCA\OpenRegister\Service\Notification\UpdatedDataChanges;
-use OCA\OpenRegister\BackgroundJob\Support\ActorForwardingServices;
+use OCA\OpenRegister\BackgroundJob\Support\AnnotationDispatchWork;
+use OCA\OpenRegister\BackgroundJob\Support\DeferredEntryObjects;
 use OCA\OpenRegister\Db\ObjectEntity;
-use OCA\OpenRegister\Service\Deferral\DeferredEntryObjectResolverInterface;
-use OCA\OpenRegister\Service\Deferral\DeferredListenerContext;
 use OCA\OpenRegister\Kernel\Contracts\Notifications\NotificationRulesInterface;
-use OCP\AppFramework\Utility\ITimeFactory;
+use OCA\OpenRegister\Service\Notification\UpdatedDataChanges;
+use OCP\BackgroundJob\QueuedJob;
 use Psr\Log\LoggerInterface;
 
 /**
  * Deferred x-openregister-notifications dispatch under the forwarded actor.
  *
+ * The actor forwarding (restoring entries stored aside, impersonating the
+ * captured user, the captured write cause) runs through Core's
+ * ActorForwardedRunInterface port.
+ *
  * @spec openspec/specs/event-driven-architecture/spec.md
  */
-class AnnotationNotificationDispatchJob extends ActorForwardedJob {
+class AnnotationNotificationDispatchJob extends QueuedJob {
 	/**
-	 * Wire the dispatcher on top of the actor plumbing.
+	 * Runs the entries as the actor captured with them, each with its current object.
 	 *
-	 * @param ITimeFactory                         $time       Time factory for the parent job class.
-	 * @param ActorForwardingServices              $actor      Session, user manager, organisation and logger for the parent job class.
-	 * @param DeferredEntryObjectResolverInterface $resolver   Stale-safe entry re-fetch.
-	 * @param NotificationRulesInterface           $dispatcher Notification dispatcher doing the real work.
+	 * @var DeferredEntryObjects
+	 */
+	private readonly DeferredEntryObjects $entries;
+
+	/**
+	 * Logs an entry whose dispatch failed.
+	 *
+	 * @var LoggerInterface
+	 */
+	private readonly LoggerInterface $logger;
+
+	/**
+	 * Notification dispatcher doing the real work.
+	 *
+	 * @var NotificationRulesInterface
+	 */
+	private readonly NotificationRulesInterface $dispatcher;
+
+	/**
+	 * Wire the dispatcher.
+	 *
+	 * @param JobRuntime             $runtime The job runtime: scheduler clock and run log.
+	 * @param AnnotationDispatchWork $work    The deferred entries with their objects, and the notification dispatcher.
 	 *
 	 * @return void
+	 *
+	 * @spec openspec/specs/event-driven-architecture/spec.md
 	 */
 	public function __construct(
-		ITimeFactory $time,
-		ActorForwardingServices $actor,
-		private readonly DeferredEntryObjectResolverInterface $resolver,
-		private readonly NotificationRulesInterface $dispatcher,
+		JobRuntime $runtime,
+		AnnotationDispatchWork $work,
 	) {
-		parent::__construct(
-			time: $time,
-			userSession: $actor->userSession,
-			userManager: $actor->userManager,
-			organisation: $actor->organisation,
-			logger: $actor->logger,
-			entryStore: $actor->entryStore
-		);
+		$this->entries = $work->entries;
+		$this->logger = $runtime->logger;
+		$this->dispatcher = $work->dispatcher;
+		parent::__construct(time: $runtime->time);
 	}//end __construct()
 
 	/**
-	 * Replay the inline listener's dispatch calls for every live entry.
+	 * Run the job's entries as the actor captured with them.
 	 *
-	 * Per-entry failures are logged and do not abort the chunk.
-	 *
-	 * @param DeferredListenerContext $context The captured dispatch-time context.
+	 * @param mixed $argument The job argument ListenerDeferralService wrote.
 	 *
 	 * @return void
 	 *
 	 * @spec openspec/specs/event-driven-architecture/spec.md
 	 */
 	#[\Override]
-	protected function runDeferred(DeferredListenerContext $context): void {
-		foreach ($this->liveEntries(context: $context, resolver: $this->resolver) as $entry => $object) {
-			$this->dispatchSafely(entry: $entry, object: $object);
-		}
-	}//end runDeferred()
+	protected function run($argument): void {
+		$this->entries->each(
+			argument: $argument,
+			job: self::class,
+			work: fn (array $entry, ObjectEntity $object) => $this->dispatchSafely(entry: $entry, object: $object)
+		);
+	}//end run()
 
 	/**
 	 * Dispatch one entry, logging a failure without aborting the chunk.
@@ -114,18 +132,30 @@ class AnnotationNotificationDispatchJob extends ActorForwardedJob {
 		try {
 			$this->dispatchEntry(entry: $entry, object: $object);
 		} catch (\Throwable $e) {
-			$this->logger->warning(
-				message: '[AnnotationNotificationDispatchJob] Dispatch failed for entry',
-				context: [
-					'file' => __FILE__,
-					'line' => __LINE__,
-					'uuid' => ($entry['uuid'] ?? null),
-					'trigger' => ($entry['trigger'] ?? null),
-					'error' => $e->getMessage(),
-				]
-			);
+			$this->logFailure(entry: $entry, error: $e);
 		}
 	}//end dispatchSafely()
+
+	/**
+	 * Log a dispatch that failed for one entry.
+	 *
+	 * @param array<string, mixed> $entry The deferred entry.
+	 * @param \Throwable           $error The failure.
+	 *
+	 * @return void
+	 */
+	private function logFailure(array $entry, \Throwable $error): void {
+		$this->logger->warning(
+			message: '[AnnotationNotificationDispatchJob] Dispatch failed for entry',
+			context: [
+				'file'    => __FILE__,
+				'line'    => __LINE__,
+				'uuid'    => ($entry['uuid'] ?? null),
+				'trigger' => ($entry['trigger'] ?? null),
+				'error'   => $error->getMessage(),
+			]
+		);
+	}//end logFailure()
 
 	/**
 	 * Mirror the inline AnnotationNotificationListener dispatch semantics.
@@ -150,6 +180,20 @@ class AnnotationNotificationDispatchJob extends ActorForwardedJob {
 			return;
 		}
 
+		$this->dispatchFollowUp(entry: $entry, object: $object);
+	}//end dispatchEntry()
+
+	/**
+	 * Dispatch an entry whose trigger follows a create: a transition, an
+	 * update or an added note. Any other trigger dispatches nothing.
+	 *
+	 * @param array<string, mixed> $entry  The job entry, with its trigger.
+	 * @param ObjectEntity         $object The re-fetched current object.
+	 *
+	 * @return void
+	 */
+	private function dispatchFollowUp(array $entry, ObjectEntity $object): void {
+		$trigger = (string)($entry['trigger'] ?? '');
 		if ($trigger === 'transition') {
 			$this->dispatchTransition(entry: $entry, object: $object);
 			return;
@@ -163,7 +207,7 @@ class AnnotationNotificationDispatchJob extends ActorForwardedJob {
 		if ($trigger === 'noteAdded') {
 			$this->dispatchNoteAdded(entry: $entry, object: $object);
 		}
-	}//end dispatchEntry()
+	}//end dispatchFollowUp()
 
 	/**
 	 * The object as its create left it: a copy of the live row carrying the entry's data.
@@ -246,7 +290,7 @@ class AnnotationNotificationDispatchJob extends ActorForwardedJob {
 			return;
 		}
 
-		$change = self::changeOf(object: $object, oldData: $oldData, changes: ($entry['changes'] ?? null));
+		$change = self::changeOf(object: $object, update: ['oldData' => $oldData, 'changes' => ($entry['changes'] ?? null)]);
 		$atUpdate = self::withData(object: $object, data: $change['_newData']);
 		$this->dispatcher->dispatch(object: $atUpdate, trigger: 'updated', context: $change);
 		$this->dispatcher->dispatch(object: $atUpdate, trigger: 'calculatedChange', context: $change);
@@ -281,18 +325,18 @@ class AnnotationNotificationDispatchJob extends ActorForwardedJob {
 	 * entry's change set; an entry without one (queued before change sets
 	 * existed) falls back to the object as it is now.
 	 *
-	 * @param ObjectEntity         $object  The live object.
-	 * @param array<string, mixed> $oldData The data before the update.
-	 * @param mixed                $changes The entry's change set, if any.
+	 * @param ObjectEntity                                    $object The live object.
+	 * @param array{oldData: array<string, mixed>, changes: mixed} $update The data before the update, and the entry's
+	 *                                                                change set, if any.
 	 *
 	 * @return array{_newData: array, _oldData: array}
 	 *
 	 * @spec openspec/specs/notificatie-engine/spec.md#requirement-trigger-types-created-and-updated-must-be-supported
 	 */
-	private static function changeOf(ObjectEntity $object, array $oldData, mixed $changes): array {
+	private static function changeOf(ObjectEntity $object, array $update): array {
 		return [
-			'_newData' => (UpdatedDataChanges::applyTo(oldData: $oldData, changes: $changes) ?? $object->getObject()),
-			'_oldData' => $oldData,
+			'_newData' => (UpdatedDataChanges::applyTo(oldData: $update['oldData'], changes: $update['changes']) ?? $object->getObject()),
+			'_oldData' => $update['oldData'],
 		];
 	}//end changeOf()
 }//end class

@@ -54,21 +54,27 @@ final class ObjectDenyWriter {
 	private const VERB_PATTERN = '/^[A-Za-z0-9_-]{1,64}$/';
 
 	/**
+	 * The contradictions a block may not hold, judged with the same deny resolver.
+	 *
+	 * @var AuthorizationDenyValidator
+	 */
+	private readonly AuthorizationDenyValidator $validator;
+
+	/**
 	 * Constructor.
 	 *
-	 * @param ObjectGrantRecords         $records   The authorization writer and the owner/admin check.
-	 * @param ObjectSharingContext       $context   The caller, the groups and the auditor.
-	 * @param AuthorizationDenyValidator $validator The contradictions a block may not hold.
-	 * @param DenyResolverInterface      $denies    The one reader of the deny grammar.
-	 * @param IUserManager               $users     Resolves the owner, for the principals they hold.
+	 * @param ObjectGrantRecords    $records The authorization writer and the owner/admin check.
+	 * @param ObjectSharingContext  $context The caller, the groups and the auditor.
+	 * @param DenyResolverInterface $denies  The one reader of the deny grammar.
+	 * @param IUserManager          $users   Resolves the owner, for the principals they hold.
 	 */
 	public function __construct(
 		private readonly ObjectGrantRecords $records,
 		private readonly ObjectSharingContext $context,
-		private readonly AuthorizationDenyValidator $validator,
 		private readonly DenyResolverInterface $denies,
 		private readonly IUserManager $users,
 	) {
+		$this->validator = new AuthorizationDenyValidator(denyResolver: $denies);
 	}//end __construct()
 
 	/**
@@ -90,8 +96,30 @@ final class ObjectDenyWriter {
 		$list = self::normalised(deny: $deny);
 		$this->refuseDenyingTheOwner(object: $object, list: $list);
 
-		$block  = ($object->getAuthorization() ?? []);
-		$before = self::listOf(block: $block);
+		$before = self::listOf(block: ($object->getAuthorization() ?? []));
+		$block  = $this->validatedBlock(object: $object, list: $list);
+
+		$this->records->authorizationWriter->writeAuthorizationBlock(
+			table: $table,
+			assignment: new AuthorizationAssignment(objectUuid: (string)$object->getUuid(), block: $block)
+		);
+		$this->context->auditor?->recordDeny(object: $object, before: $before, after: $list);
+
+		return $list;
+	}//end setDeny()
+
+	/**
+	 * The object's authorization block with its deny list replaced, once it passes validation.
+	 *
+	 * @param ObjectEntity                    $object The object.
+	 * @param array<string, array<int,string>> $list   The deny list as it will be stored.
+	 *
+	 * @throws InvalidArgumentException When the block contradicts itself.
+	 *
+	 * @return array<string, mixed>
+	 */
+	private function validatedBlock(ObjectEntity $object, array $list): array {
+		$block = ($object->getAuthorization() ?? []);
 		unset($block['deny']);
 		if ($list !== []) {
 			$block['deny'] = $list;
@@ -102,14 +130,8 @@ final class ObjectDenyWriter {
 			throw new InvalidArgumentException(implode(' ', $findings));
 		}
 
-		$this->records->authorizationWriter->writeAuthorizationBlock(
-			table: $table,
-			assignment: new AuthorizationAssignment(objectUuid: (string)$object->getUuid(), block: $block)
-		);
-		$this->context->auditor?->recordDeny(object: $object, before: $before, after: $list);
-
-		return $list;
-	}//end setDeny()
+		return $block;
+	}//end validatedBlock()
 
 	/**
 	 * The deny list as stored: each verb a list of non-empty principal names.
