@@ -75,7 +75,7 @@ class PseudonymKeyTest extends TestCase {
 	 * @return PseudonymKey
 	 */
 	private function keyWith(string $secret): PseudonymKey {
-		$config = $this->createStub(originalClassName: IConfig::class);
+		$config = $this->createStub(type: IConfig::class);
 		$config->method('getSystemValueString')->willReturn($secret);
 
 		return new PseudonymKey(config: $config);

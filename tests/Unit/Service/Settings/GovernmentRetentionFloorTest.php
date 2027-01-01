@@ -67,7 +67,7 @@ class GovernmentRetentionFloorTest extends TestCase {
 	 * @return void
 	 */
 	public function testTheHandlerStoresNothingWhenRefused(): void {
-		$appConfig = $this->createMock(originalClassName: IAppConfig::class);
+		$appConfig = $this->createMock(type: IAppConfig::class);
 		$appConfig->expects(matcher: $this->never())->method(constraint: 'setValueString');
 		$handler = new ObjectRetentionHandler(appConfig: $appConfig, hooks: new RetentionSaveHooks(governmentFloor: $this->floor(archival: true)));
 
@@ -92,7 +92,7 @@ class GovernmentRetentionFloorTest extends TestCase {
 	 * @return void
 	 */
 	public function testASaveWithoutTheRetentionIsCheckedOnTheDefaultItWouldStore(): void {
-		$appConfig = $this->createMock(originalClassName: IAppConfig::class);
+		$appConfig = $this->createMock(type: IAppConfig::class);
 		$appConfig->expects(matcher: $this->never())->method(constraint: 'setValueString');
 		$handler = new ObjectRetentionHandler(appConfig: $appConfig, hooks: new RetentionSaveHooks(governmentFloor: $this->floor(archival: true)));
 
@@ -108,11 +108,11 @@ class GovernmentRetentionFloorTest extends TestCase {
 	 * @return GovernmentRetentionFloor
 	 */
 	private function floor(bool $archival): GovernmentRetentionFloor {
-		$plain = $this->createMock(originalClassName: Schema::class);
+		$plain = $this->createMock(type: Schema::class);
 		$plain->method('hasArchivalAnnotation')->willReturn(false);
-		$record = $this->createMock(originalClassName: Schema::class);
+		$record = $this->createMock(type: Schema::class);
 		$record->method('hasArchivalAnnotation')->willReturn($archival);
-		$mapper = $this->createMock(originalClassName: SchemaMapperInterface::class);
+		$mapper = $this->createMock(type: SchemaMapperInterface::class);
 		$mapper->method('findAllWithConfigurationKey')->with('x-openregister-archival', false)->willReturn([$plain, $record]);
 
 		return new GovernmentRetentionFloor(schemaMapper: $mapper);

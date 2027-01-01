@@ -41,13 +41,13 @@ class ExpiredDeletionPurgeJobTest extends TestCase {
 	 * @return void
 	 */
 	public function testARunSweepsAtTheClocksMomentAndLogsTheCounts(): void {
-		$time = $this->createMock(originalClassName: ITimeFactory::class);
+		$time = $this->createMock(type: ITimeFactory::class);
 		$time->method('getTime')->willReturn(1798329600);
-		$purge = $this->createMock(originalClassName: ExpiredDeletionPurge::class);
+		$purge = $this->createMock(type: ExpiredDeletionPurge::class);
 		$purge->expects($this->once())->method('sweep')
 			->with(new DateTimeImmutable('@1798329600'))
 			->willReturn(['purged' => 4, 'refused' => ['held' => 'under legal hold']]);
-		$logger = $this->createMock(originalClassName: LoggerInterface::class);
+		$logger = $this->createMock(type: LoggerInterface::class);
 		$logger->expects($this->once())->method('info')->with(
 			$this->stringContains(string: 'purged {purged}'),
 			['purged' => 4, 'kept' => 1, 'refused' => ['held' => 'under legal hold']]

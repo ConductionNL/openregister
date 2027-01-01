@@ -53,7 +53,7 @@ class ExpiredDeletionPurgeTest extends TestCase {
 		$object = self::deleted(purgeDate: '2026-12-01T00:00:00+00:00');
 		$order  = [];
 
-		$destruction = $this->createMock(originalClassName: ObjectDestructionInterface::class);
+		$destruction = $this->createMock(type: ObjectDestructionInterface::class);
 		$destruction->expects($this->never())->method('destructionRefusal');
 		$destruction->method('destroyScope')->willReturn(['scope' => []]);
 		$destruction->expects($this->once())->method('recordDestruction')->willReturnCallback(
@@ -62,7 +62,7 @@ class ExpiredDeletionPurgeTest extends TestCase {
 				return [];
 			}
 		);
-		$audit = $this->createMock(originalClassName: ObjectAuditRecorderInterface::class);
+		$audit = $this->createMock(type: ObjectAuditRecorderInterface::class);
 		$audit->expects($this->once())->method('writeObjectEvent')->willReturnCallback(
 			static function (ObjectAuditEntry $entry) use (&$order, $object): void {
 				self::assertSame(expected: $object, actual: $entry->object);
@@ -70,7 +70,7 @@ class ExpiredDeletionPurgeTest extends TestCase {
 				$order[] = 'audit';
 			}
 		);
-		$objects = $this->createMock(originalClassName: MagicMapperInterface::class);
+		$objects = $this->createMock(type: MagicMapperInterface::class);
 		$objects->expects($this->once())->method('delete')->with($object)->willReturnCallback(
 			static function () use (&$order, $object): ObjectEntity {
 				$order[] = 'delete';
@@ -91,11 +91,11 @@ class ExpiredDeletionPurgeTest extends TestCase {
 	 * @return void
 	 */
 	public function testARowNotYetDueIsLeftAlone(): void {
-		$destruction = $this->createMock(originalClassName: ObjectDestructionInterface::class);
+		$destruction = $this->createMock(type: ObjectDestructionInterface::class);
 		$destruction->expects($this->never())->method('recordDestruction');
-		$objects = $this->createMock(originalClassName: MagicMapperInterface::class);
+		$objects = $this->createMock(type: MagicMapperInterface::class);
 		$objects->expects($this->never())->method('delete');
-		$audit = $this->createMock(originalClassName: ObjectAuditRecorderInterface::class);
+		$audit = $this->createMock(type: ObjectAuditRecorderInterface::class);
 		$purge = $this->purgeOver(destruction: $destruction, audit: $audit, objects: $objects);
 		$now   = new DateTimeImmutable(self::NOW);
 
@@ -111,11 +111,11 @@ class ExpiredDeletionPurgeTest extends TestCase {
 	 * @return void
 	 */
 	public function testARowTheLegalHoldKeepsStaysAndSaysWhy(): void {
-		$destruction = $this->createMock(originalClassName: ObjectDestructionInterface::class);
+		$destruction = $this->createMock(type: ObjectDestructionInterface::class);
 		$destruction->expects($this->never())->method('recordDestruction');
-		$audit = $this->createMock(originalClassName: ObjectAuditRecorderInterface::class);
+		$audit = $this->createMock(type: ObjectAuditRecorderInterface::class);
 		$audit->expects($this->never())->method('writeObjectEvent');
-		$objects = $this->createMock(originalClassName: MagicMapperInterface::class);
+		$objects = $this->createMock(type: MagicMapperInterface::class);
 		$objects->expects($this->never())->method('delete');
 
 		$outcome = $this->purgeOver(destruction: $destruction, audit: $audit, objects: $objects, hold: 'under legal hold')
@@ -130,11 +130,11 @@ class ExpiredDeletionPurgeTest extends TestCase {
 	 * @return void
 	 */
 	public function testAnOrphanedRowIsRefusedBeforeAnyRecord(): void {
-		$destruction = $this->createMock(originalClassName: ObjectDestructionInterface::class);
+		$destruction = $this->createMock(type: ObjectDestructionInterface::class);
 		$destruction->expects($this->never())->method('recordDestruction');
-		$audit = $this->createMock(originalClassName: ObjectAuditRecorderInterface::class);
+		$audit = $this->createMock(type: ObjectAuditRecorderInterface::class);
 		$audit->expects($this->never())->method('writeObjectEvent');
-		$objects = $this->createMock(originalClassName: MagicMapperInterface::class);
+		$objects = $this->createMock(type: MagicMapperInterface::class);
 		$objects->expects($this->never())->method('delete');
 		$orphan = self::deleted(purgeDate: '2026-12-01T00:00:00+00:00', uuid: 'orphan', schema: 'gone');
 
@@ -159,7 +159,7 @@ class ExpiredDeletionPurgeTest extends TestCase {
 		$broken  = $firstPage[0];
 		$last    = self::deleted(purgeDate: '2026-12-01T00:00:00+00:00', uuid: 'last');
 		$offsets = [];
-		$objects = $this->createMock(originalClassName: MagicMapperInterface::class);
+		$objects = $this->createMock(type: MagicMapperInterface::class);
 		$objects->method('findDeletedPageAcrossAllMagicTables')->willReturnCallback(
 			static function (ListQuery $page) use (&$offsets, $firstPage, $last): array {
 				$offsets[] = $page->offset;
@@ -179,11 +179,11 @@ class ExpiredDeletionPurgeTest extends TestCase {
 				return $object;
 			}
 		);
-		$destruction = $this->createMock(originalClassName: ObjectDestructionInterface::class);
+		$destruction = $this->createMock(type: ObjectDestructionInterface::class);
 		$destruction->method('destroyScope')->willReturn([]);
 		$destruction->method('recordDestruction')->willReturn([]);
 
-		$audit  = $this->createMock(originalClassName: ObjectAuditRecorderInterface::class);
+		$audit  = $this->createMock(type: ObjectAuditRecorderInterface::class);
 		$report = $this->purgeOver(destruction: $destruction, audit: $audit, objects: $objects)->sweep(now: new DateTimeImmutable(self::NOW));
 
 		$this->assertSame(expected: ExpiredDeletionPurge::PAGE_SIZE, actual: $report['purged']);
@@ -197,7 +197,7 @@ class ExpiredDeletionPurgeTest extends TestCase {
 	 * @return void
 	 */
 	public function testTheSweepReadsTheWholeBin(): void {
-		$objects = $this->createMock(originalClassName: MagicMapperInterface::class);
+		$objects = $this->createMock(type: MagicMapperInterface::class);
 		$objects->expects($this->once())->method('findDeletedPageAcrossAllMagicTables')
 			->with(
 				$this->callback(callback: static fn (ListQuery $page): bool => $page->limit === 200 && $page->offset === 0),
@@ -206,8 +206,8 @@ class ExpiredDeletionPurgeTest extends TestCase {
 			->willReturn(['objects' => [], 'total' => 0]);
 
 		$report = $this->purgeOver(
-			destruction: $this->createMock(originalClassName: ObjectDestructionInterface::class),
-			audit: $this->createMock(originalClassName: ObjectAuditRecorderInterface::class),
+			destruction: $this->createMock(type: ObjectDestructionInterface::class),
+			audit: $this->createMock(type: ObjectAuditRecorderInterface::class),
 			objects: $objects
 		)->sweep(now: new DateTimeImmutable(self::NOW));
 
@@ -234,7 +234,7 @@ class ExpiredDeletionPurgeTest extends TestCase {
 			$destruction->method('systemDestructionRefusal')->willReturn(new DestructionRefusedException(rule: 'legal-hold', reason: $hold));
 		}
 
-		$schemas = $this->createStub(originalClassName: SchemaMapperInterface::class);
+		$schemas = $this->createStub(type: SchemaMapperInterface::class);
 		$schemas->method('find')->willReturnCallback(
 			static function (string|int $id): Schema {
 				if ($id === 'gone') {

@@ -583,7 +583,7 @@ class DataSubjectRequestServiceTest extends TestCase {
 		$this->retentionService->method('validateNotImmutable')->willReturn(null);
 		$this->objectService->method('saveObject')->willReturnArgument(0);
 
-		$trail = $this->createMock(originalClassName: AuditTrailPseudonymiser::class);
+		$trail = $this->createMock(type: AuditTrailPseudonymiser::class);
 		$trail->expects(matcher: $this->once())->method(constraint: 'pseudonymise')
 			->with($this->callback(static fn (TrailErasure $e): bool => $e->objectUuid === 'obj' && $e->subject->values === ['burger-123', 'jane@example.org']))
 			->willReturn([7]);
@@ -618,7 +618,7 @@ class DataSubjectRequestServiceTest extends TestCase {
 		);
 		$this->objectService->expects(matcher: $this->never())->method(constraint: 'saveObject');
 
-		$trail = $this->createMock(originalClassName: AuditTrailPseudonymiser::class);
+		$trail = $this->createMock(type: AuditTrailPseudonymiser::class);
 		$trail->expects(matcher: $this->once())->method(constraint: 'pseudonymise')
 			->with($this->callback(static fn (TrailErasure $e): bool => $e->objectUuid === 'gone' && $e->subject->values === ['jane@example.org']))
 			->willReturn([3]);
@@ -649,7 +649,7 @@ class DataSubjectRequestServiceTest extends TestCase {
 				return $deleted;
 			}
 		);
-		$trail = $this->createMock(originalClassName: AuditTrailPseudonymiser::class);
+		$trail = $this->createMock(type: AuditTrailPseudonymiser::class);
 		$trail->method('pseudonymise')->willThrowException(new \RuntimeException('the seal lock is held'));
 
 		$summary = $this->buildService(trail: $trail)->erase(new ErasureRequest(subjectId: 'jane@example.org'));

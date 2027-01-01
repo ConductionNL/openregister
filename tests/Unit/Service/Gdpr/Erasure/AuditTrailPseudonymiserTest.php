@@ -47,7 +47,7 @@ class AuditTrailPseudonymiserTest extends TestCase {
 			7 => ['naam' => ['old' => 'Burger 123', 'new' => null], 'bsn' => ['old' => '123456782', 'new' => null], 'status' => ['old' => 'open']],
 			9 => ['status' => ['old' => 'open', 'new' => 'gesloten']],
 		];
-		$store = $this->createMock(originalClassName: AuditDiffStoreInterface::class);
+		$store = $this->createMock(type: AuditDiffStoreInterface::class);
 		$store->method('diffsOfObject')->willReturn($diffs);
 		$store->expects($this->once())->method('rewriteDiff')->with(
 			7,
@@ -64,7 +64,7 @@ class AuditTrailPseudonymiserTest extends TestCase {
 				return $entry;
 			}
 		);
-		$chain = $this->createMock(originalClassName: AuditResealInterface::class);
+		$chain = $this->createMock(type: AuditResealInterface::class);
 		$chain->expects($this->once())->method('resealFrom')->with(7)->willReturn([]);
 
 		$rewritten = $this->pseudonymiser(store: $store, chain: $chain)
@@ -83,11 +83,11 @@ class AuditTrailPseudonymiserTest extends TestCase {
 	 * @return void
 	 */
 	public function testATrailWithoutTheSubjectIsLeftAlone(): void {
-		$store = $this->createMock(originalClassName: AuditDiffStoreInterface::class);
+		$store = $this->createMock(type: AuditDiffStoreInterface::class);
 		$store->method('diffsOfObject')->willReturn([3 => ['status' => ['old' => 'open']]]);
 		$store->expects($this->never())->method('rewriteDiff');
 		$store->expects($this->never())->method('recordAct');
-		$chain = $this->createMock(originalClassName: AuditResealInterface::class);
+		$chain = $this->createMock(type: AuditResealInterface::class);
 		$chain->expects($this->never())->method('resealFrom');
 
 		$purger = $this->pseudonymiser(store: $store, chain: $chain);
@@ -125,7 +125,7 @@ class AuditTrailPseudonymiserTest extends TestCase {
 	 * @return PseudonymKey
 	 */
 	private function key(): PseudonymKey {
-		$config = $this->createStub(originalClassName: IConfig::class);
+		$config = $this->createStub(type: IConfig::class);
 		$config->method('getSystemValueString')->willReturn('test-instance-secret');
 
 		return new PseudonymKey(config: $config);
