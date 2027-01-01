@@ -1703,3 +1703,6 @@ pat-check ag as=algorithm-conduction expected=algorithm-conduction pat=present s
 - 2027-01-01T07:06:15Z ag-6 run-end 15m reason:other: one review posted (learniq#4609 APPROVE); story slice not reached, tool limits on out-of-scope repos stories:ConductionNL/dossiq#11013
 2027-01-01T07:03:34Z ag-7 start pat-check ag as=algorithm-conduction expected=algorithm-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL config skill:yes reviewskill:yes
 - 2027-01-01T07:07:08Z ag-8 note ConductionNL/portaliq#6101 merged at 88e885b2 before its phpmd fix; fix in ConductionNL/portaliq#6105 (auto-merge). #6102 and #6104 merged main (version conflicts), #6102 phpmd fixed with RenamedMenuItem
+2027-01-01T07:11:44Z ag-8 start pat-check ag as=algorithm-conduction expected=algorithm-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL config skill:yes reviewskill:yes
+2027-01-01T07:21:43Z ag-1 start pat-check ag as=algorithm-conduction expected=algorithm-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL config skill:yes reviewskill:yes
+- 2027-01-01T07:27:46Z ag-8 note ConductionNL/portaliq#6101 #6102 #6104 #6105 all merged; next: archive the three OpenSpec changes, render with pipelinq data; follow-up story ConductionNL/portaliq#6106
