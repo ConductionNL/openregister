@@ -254,20 +254,35 @@ class RegisterDescriptorService implements RegisterDescriptorServiceInterface {
 			$declared = $this->declaredSlugs(document: $document['data']);
 		}
 
+		$run = new DescriptorReimportRun(register: $register, declared: $declared, via: $via);
 		if (in_array(strtolower($register->slug), $declared, true) === true) {
-			// The app's base document with its fragments, through the app's own forced import.
-			return $this->importers->counted->runCall(
-				document: (new RegisterImportDocument(slug: $register->slug, slugs: $declared))
-					->release(version: $document['version'], fragments: $document['fragments']),
-				call: new RegisterImportCall(
-					via: $via,
-					operation: fn (): array => $this->importers->importRunner->run(appId: $register->appId)
-				)
-			);
+			return $this->reimportBaseDocument(run: $run, document: $document);
 		}
 
-		return $this->reimportDescriptor(run: new DescriptorReimportRun(register: $register, declared: $declared, via: $via));
+		return $this->reimportDescriptor(run: $run);
 	}//end reimportShipped()
+
+	/**
+	 * Re-import the app's base document with its fragments, through the app's own forced import.
+	 *
+	 * @param DescriptorReimportRun $run      The app, slug, declared slugs and who asked.
+	 * @param array<string, mixed>  $document The app's document: its version and fragments.
+	 *
+	 * @return array<string, mixed> The counted outcome.
+	 *
+	 * @spec openspec/specs/register-descriptor-admin/spec.md
+	 */
+	private function reimportBaseDocument(DescriptorReimportRun $run, array $document): array {
+		$register = $run->register;
+		return $this->importers->counted->runCall(
+			document: (new RegisterImportDocument(slug: $register->slug, slugs: $run->declared))
+				->release(version: $document['version'], fragments: $document['fragments']),
+			call: new RegisterImportCall(
+				via: $run->via,
+				operation: fn (): array => $this->importers->importRunner->run(appId: $register->appId)
+			)
+		);
+	}//end reimportBaseDocument()
 
 	/**
 	 * Re-import the one non-mock descriptor declaring a slug.
