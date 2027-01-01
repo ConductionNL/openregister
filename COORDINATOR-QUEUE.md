@@ -1,0 +1,1 @@
+- 2027-01-01T01:34:09Z portal-boards-commonground-1220 (pool jc-8) MERGED portaliq#5013 (nlOwnMonthBars, PtInvoices month bars). Follow-up for this lane, from review: amount under the bar (now above), 390 px overlap (wrap to 2x6), clamp share at 0 for credit notes, check salesInvoices paging, then render PtInvoices after release (task 4)
