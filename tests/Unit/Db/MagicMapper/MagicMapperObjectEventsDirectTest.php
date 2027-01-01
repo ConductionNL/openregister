@@ -41,6 +41,7 @@ use OCA\OpenRegister\Db\Schema;
 use OCA\OpenRegister\Event\DraftCreatedEvent;
 use OCA\OpenRegister\Event\ObjectCreatedEvent;
 use OCA\OpenRegister\Event\ObjectUpdatedEvent;
+use OCA\OpenRegister\Kernel\Contracts\Objects\QuietWrites;
 use OCA\OpenRegister\Service\Object\FacetCacheVersionInterface;
 use OCA\OpenRegister\Service\SystemOperationContext;
 use OCP\BackgroundJob\IJobList;
@@ -62,6 +63,7 @@ use RuntimeException;
 
 #[CoversClass(\OCA\OpenRegister\Db\MagicMapper::class)]
 #[UsesClass(\OCA\OpenRegister\Db\AfterCommitQueue::class)]
+#[UsesClass(\OCA\OpenRegister\Kernel\Contracts\Objects\QuietWrites::class)]
 #[UsesClass(\OCA\OpenRegister\Db\MagicMapper\DeferredChangeEvents::class)]
 #[UsesClass(\OCA\OpenRegister\Db\MagicMapper\DeferredEventSnapshots::class)]
 #[UsesClass(\OCA\OpenRegister\Db\MagicMapper\MagicObjectChange::class)]
@@ -107,6 +109,13 @@ final class MagicMapperObjectEventsDirectTest extends TestCase {
 	 * @var array<int, array{0: string|null, 1: string|null}>
 	 */
 	private array $facetBumps = [];
+
+	/**
+	 * Per dispatched event, whether a quiet write frame was active when it went out.
+	 *
+	 * @var array<int, bool>
+	 */
+	private array $quietAtDispatch = [];
 
 	/**
 	 * Clear the after-commit queue around each test.
@@ -192,7 +201,8 @@ final class MagicMapperObjectEventsDirectTest extends TestCase {
 		$events = $this->createMock(IEventDispatcher::class);
 		$events->method('dispatchTyped')->willReturnCallback(
 			function (object $event): void {
-				$this->dispatched[] = $event;
+				$this->dispatched[]      = $event;
+				$this->quietAtDispatch[] = (new QuietWrites())->active();
 			}
 		);
 
@@ -400,6 +410,29 @@ final class MagicMapperObjectEventsDirectTest extends TestCase {
 		$this->assertSame($object, $this->dispatched[0]->getObject());
 		$this->assertStringContainsString('queue full', $this->warnings[0]);
 	}//end testARefusedJobIsDispatchedInline()
+
+	/**
+	 * A refused job of a quiet write is dispatched inline inside a quiet frame, even when the
+	 * commit runs after the write's own quiet frame has ended; a write that was not quiet is not.
+	 *
+	 * @return void
+	 */
+	public function testARefusedJobKeepsTheQuietnessOfItsWrite(): void {
+		$mapper = $this->mapper(jobList: $this->jobList(refusal: new RuntimeException('queue full')));
+
+		(new AfterCommitQueue())->open();
+		(new QuietWrites())->during(
+			operation: function () use ($mapper): void {
+				$this->call($mapper, 'dispatchCreatedDeferred', entity: $this->object(), table: $this->table());
+			}
+		);
+		$this->call($mapper, 'dispatchCreatedDeferred', entity: $this->object(uuid: 'u-2'), table: $this->table());
+		$this->assertSame([], $this->dispatched);
+		(new AfterCommitQueue())->commit();
+
+		$this->assertSame([ObjectCreatedEvent::class, ObjectCreatedEvent::class], $this->dispatchedClasses());
+		$this->assertSame([true, false], $this->quietAtDispatch);
+	}//end testARefusedJobKeepsTheQuietnessOfItsWrite()
 
 	// ------------------------------------------------------- insert announcement
 

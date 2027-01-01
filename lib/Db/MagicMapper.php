@@ -14707,25 +14707,40 @@ class MagicMapper extends AbstractObjectMapper implements
 	 */
 	private function queueCreatedAfterCommit(ObjectEntity $entity, \Closure $add): void {
 		// A quiet write that falls back to the inline event announces it quietly too.
-		$quiet    = new QuietWrites();
-		$wasQuiet = $quiet->active();
-		(new AfterCommitQueue())->defer(function () use ($add, $entity, $quiet, $wasQuiet): void {
+		$quiet = new QuietWrites();
+		if ($quiet->active() === false) {
+			$quiet = null;
+		}
+
+		(new AfterCommitQueue())->defer(function () use ($add, $entity, $quiet): void {
 			try {
 				$add();
 			} catch (\Throwable $e) {
 				$this->logDeferralFailure(error: $e, uuid: (string)$entity->getUuid());
-				$announce = function () use ($entity): void {
-					(new ObjectEventGate(events: $this->eventDispatcher))->created(object: $entity);
-				};
-				if ($wasQuiet === true) {
-					$quiet->during(operation: $announce);
-					return;
-				}
-
-				$announce();
+				$this->announceCreatedInline(entity: $entity, quiet: $quiet);
 			}
 		});
 	}//end queueCreatedAfterCommit()
+
+	/**
+	 * Dispatch the created event inline, because its job could not be queued.
+	 *
+	 * @param ObjectEntity     $entity The object just inserted.
+	 * @param QuietWrites|null $quiet  The quiet frame the write ran in, or null when it was not quiet.
+	 *
+	 * @return void
+	 */
+	private function announceCreatedInline(ObjectEntity $entity, ?QuietWrites $quiet): void {
+		$announce = function () use ($entity): void {
+			(new ObjectEventGate(events: $this->eventDispatcher))->created(object: $entity);
+		};
+		if ($quiet !== null) {
+			$quiet->during(operation: $announce);
+			return;
+		}
+
+		$announce();
+	}//end announceCreatedInline()
 
 	/**
 	 * Log that a deferred object event could not be queued and is dispatched inline instead.
