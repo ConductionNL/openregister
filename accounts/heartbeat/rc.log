@@ -2426,4 +2426,14 @@ pat-check rc as=Rubenclaude-conduction expected=Rubenclaude-conduction pat=prese
 - 2027-01-01T07:06:41Z rc-4 end ConductionNL/decidiq#3652 split the front-end gate 122 units on decidiq#3696 (head afad9d67); approved hermiq#3272, dossiq#11201, portaliq#6031
 - 2027-01-01T07:06:41Z rc-4 run-end 21m reason:other: review queue empty; remaining assigned stories are large manifest conversions other workers already stalled on, no time to start them stories:ConductionNL/decidiq#3652
 - 2027-01-01T07:03:50Z rc-6 start pat-check rc as=Rubenclaude-conduction pat=present verdict=NO-GRAPHQL config skill:yes reviewskill:yes
+- 2027-01-01T07:45:08Z rc-6 end reviews: portaliq#6105, openregister#23460, portaliq#6031, shillinq#5464, larpinq#1766, stackiq#3727, learniq#4613, filinq#3495, decidiq#3714, pipelinq#6806, humaniq#2249 (FIXED: conflict merged), shillinq#5467, larpinq#1770, openregister#23537 (all APPROVE)
+- 2027-01-01T07:45:08Z rc-6 run-end 45m reason:other: time used; review queue worked, no story built stories:none
 - 2027-01-01T07:10:41Z rc-7 start pat-check rc as=Rubenclaude-conduction pat=present verdict=NO-GRAPHQL config skill:yes reviewskill:yes
+- 2027-01-01T07:50:42Z rc-7 end ConductionNL/humaniq#2030 day picker and total on the close-day page in humaniq#2250 (auto-merge on); row link and parts in nextcloud-vue#3938 / PR #3939 (auto-merge refused by the session); coverage slices shillinq#5473, #5474; approved shillinq#5464, larpinq#1766, integriq#6254, openregister#23540, #23539, #23538; changes on shillinq#5472 (gate 122)
+- 2027-01-01T07:50:42Z rc-7 run-end 41m reason:story-done-next-taken stories:ConductionNL/humaniq#2030,ConductionNL/nextcloud-vue#3938,ConductionNL/shillinq#5113
+2027-01-01T07:18:17Z rc-8 start pat-check rc as=Rubenclaude-conduction expected=Rubenclaude-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL config skill:yes reviewskill:yes
+2027-01-01T07:27:15Z rc-8 end ConductionNL/integriq#5873 NotificatiesAbonnementen converted to an endpoint index on feature/5873/declarative-pages-g3 (5bafc896), no PR yet: bump and component removal next
+- 2027-01-01T07:27:15Z rc-8 run-end 46m reason:other: 45 minutes used, story continued on its branch stories:ConductionNL/integriq#5873
+2027-01-01T07:42:16Z rc-3 start pat-check rc as=Rubenclaude-conduction expected=Rubenclaude-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL config skill:yes reviewskill:yes
+2027-01-01T07:47:43Z rc-3 run-end 12m reason:other: auto mode refused review post on openregister#23538 (unclaimed); shillinq#5474 approved stories:none
+- 2027-01-01T07:51:42Z rc-7 end ConductionNL/nextcloud-vue#3938 follow-up PR #3943: safeHref refuses /\host (ag-1's review note on #3939); humaniq#2250, nextcloud-vue#3939, shillinq#5473 and #5474 merged
