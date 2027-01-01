@@ -962,3 +962,4 @@ pat-check rc as=Rubenclaude-conduction expected=Rubenclaude-conduction pat=prese
 2027-01-01T09:42:00Z rc-3 start pat-check rc as=Rubenclaude-conduction verdict=NO-GRAPHQL config skill:yes reviewskill:yes
 2027-01-01T09:47:40Z rc-3 end reviews not posted: portaliq#6125,#6123 read in full and judged approvable, but auto mode refused the review post (marker line); claims released
 - 2027-01-01T09:47:40Z rc-3 run-end 12m reason:error: auto mode refused the review post, claims released stories:portaliq#6125,portaliq#6123
+2027-01-01T13:42:48Z rc-3 start pat-check rc as=Rubenclaude-conduction expected=Rubenclaude-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL config skill:yes reviewskill:yes
