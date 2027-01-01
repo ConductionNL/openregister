@@ -46,11 +46,11 @@ final class TermConverterTest extends TestCase {
 	 * @return TermConverter
 	 */
 	private function converter(): TermConverter {
-		$urls = $this->createMock(IURLGenerator::class);
+		$urls = $this->createMock(type: IURLGenerator::class);
 		$urls->method('linkToRouteAbsolute')->willReturnCallback(
 			static fn (string $route, array $args): string => self::BASE . '/api/objects/' . $args['register'] . '/' . $args['schema'] . '/' . $args['id']
 		);
-		return new TermConverter(iris: new IriResolver($urls));
+		return new TermConverter(iris: new IriResolver(urlGenerator: $urls));
 	}//end converter()
 
 	/**
@@ -60,13 +60,13 @@ final class TermConverterTest extends TestCase {
 	 */
 	public function testLiteralsConvertToTheJsonType(): void {
 		$c = $this->converter();
-		$this->assertSame(1950, $c->convert(property: new PropertyShape(definition: ['type' => 'integer']), term: new ObjectTerm(term: ['type' => 'literal', 'value' => '1950'], subject: 's')));
-		$this->assertSame(2.5, $c->convert(property: new PropertyShape(definition: ['type' => 'number']), term: new ObjectTerm(term: ['type' => 'literal', 'value' => '2.5'], subject: 's')));
-		$this->assertSame(7, $c->convert(property: new PropertyShape(definition: ['type' => 'number']), term: new ObjectTerm(term: ['type' => 'literal', 'value' => '7'], subject: 's')));
-		$this->assertSame(1000.0, $c->convert(property: new PropertyShape(definition: ['type' => 'number']), term: new ObjectTerm(term: ['type' => 'literal', 'value' => '1e3'], subject: 's')));
-		$this->assertFalse($c->convert(property: new PropertyShape(definition: ['type' => 'boolean']), term: new ObjectTerm(term: ['type' => 'literal', 'value' => 'false'], subject: 's')));
-		$this->assertSame('2026-12-29', $c->convert(property: new PropertyShape(definition: ['type' => 'string', 'format' => 'date']), term: new ObjectTerm(term: ['type' => 'literal', 'value' => '2026-12-29'], subject: 's')));
-		$this->assertSame(['nl' => 'Huis'], $c->convert(property: new PropertyShape(definition: ['type' => 'string', 'translatable' => true]), term: new ObjectTerm(term: ['type' => 'literal', 'value' => 'Huis', 'lang' => 'nl'], subject: 's')));
+		$this->assertSame(expected: 1950, actual: $c->convert(property: new PropertyShape(definition: ['type' => 'integer']), term: new ObjectTerm(term: ['type' => 'literal', 'value' => '1950'], subject: 's')));
+		$this->assertSame(expected: 2.5, actual: $c->convert(property: new PropertyShape(definition: ['type' => 'number']), term: new ObjectTerm(term: ['type' => 'literal', 'value' => '2.5'], subject: 's')));
+		$this->assertSame(expected: 7, actual: $c->convert(property: new PropertyShape(definition: ['type' => 'number']), term: new ObjectTerm(term: ['type' => 'literal', 'value' => '7'], subject: 's')));
+		$this->assertSame(expected: 1000.0, actual: $c->convert(property: new PropertyShape(definition: ['type' => 'number']), term: new ObjectTerm(term: ['type' => 'literal', 'value' => '1e3'], subject: 's')));
+		$this->assertFalse(condition: $c->convert(property: new PropertyShape(definition: ['type' => 'boolean']), term: new ObjectTerm(term: ['type' => 'literal', 'value' => 'false'], subject: 's')));
+		$this->assertSame(expected: '2026-12-29', actual: $c->convert(property: new PropertyShape(definition: ['type' => 'string', 'format' => 'date']), term: new ObjectTerm(term: ['type' => 'literal', 'value' => '2026-12-29'], subject: 's')));
+		$this->assertSame(expected: ['nl' => 'Huis'], actual: $c->convert(property: new PropertyShape(definition: ['type' => 'string', 'translatable' => true]), term: new ObjectTerm(term: ['type' => 'literal', 'value' => 'Huis', 'lang' => 'nl'], subject: 's')));
 	}//end testLiteralsConvertToTheJsonType()
 
 	/**
@@ -77,12 +77,12 @@ final class TermConverterTest extends TestCase {
 	 */
 	public function testOtherLiteralsKeepOrConvertTheirForm(): void {
 		$c = $this->converter();
-		$this->assertTrue($c->convert(property: new PropertyShape(definition: ['type' => 'boolean']), term: new ObjectTerm(term: ['type' => 'literal', 'value' => '1'], subject: 's')));
-		$this->assertFalse($c->convert(property: new PropertyShape(definition: ['type' => 'boolean']), term: new ObjectTerm(term: ['type' => 'literal', 'value' => '0'], subject: 's')));
-		$this->assertSame(-12, $c->convert(property: new PropertyShape(definition: ['type' => 'integer']), term: new ObjectTerm(term: ['type' => 'literal', 'value' => '-12'], subject: 's')));
-		$this->assertSame('2026-12-29T08:00:00Z', $c->convert(property: new PropertyShape(definition: ['type' => 'string', 'format' => 'date-time']), term: new ObjectTerm(term: ['type' => 'literal', 'value' => '2026-12-29T08:00:00Z'], subject: 's')));
-		$this->assertSame('Huis', $c->convert(property: new PropertyShape(definition: ['type' => 'string']), term: new ObjectTerm(term: ['type' => 'literal', 'value' => 'Huis'], subject: 's')));
-		$this->assertSame('Huis', $c->convert(property: new PropertyShape(definition: ['type' => ['string', 'null']]), term: new ObjectTerm(term: ['type' => 'literal', 'value' => 'Huis'], subject: 's')));
+		$this->assertTrue(condition: $c->convert(property: new PropertyShape(definition: ['type' => 'boolean']), term: new ObjectTerm(term: ['type' => 'literal', 'value' => '1'], subject: 's')));
+		$this->assertFalse(condition: $c->convert(property: new PropertyShape(definition: ['type' => 'boolean']), term: new ObjectTerm(term: ['type' => 'literal', 'value' => '0'], subject: 's')));
+		$this->assertSame(expected: -12, actual: $c->convert(property: new PropertyShape(definition: ['type' => 'integer']), term: new ObjectTerm(term: ['type' => 'literal', 'value' => '-12'], subject: 's')));
+		$this->assertSame(expected: '2026-12-29T08:00:00Z', actual: $c->convert(property: new PropertyShape(definition: ['type' => 'string', 'format' => 'date-time']), term: new ObjectTerm(term: ['type' => 'literal', 'value' => '2026-12-29T08:00:00Z'], subject: 's')));
+		$this->assertSame(expected: 'Huis', actual: $c->convert(property: new PropertyShape(definition: ['type' => 'string']), term: new ObjectTerm(term: ['type' => 'literal', 'value' => 'Huis'], subject: 's')));
+		$this->assertSame(expected: 'Huis', actual: $c->convert(property: new PropertyShape(definition: ['type' => ['string', 'null']]), term: new ObjectTerm(term: ['type' => 'literal', 'value' => 'Huis'], subject: 's')));
 	}//end testOtherLiteralsKeepOrConvertTheirForm()
 
 	/**
@@ -92,8 +92,8 @@ final class TermConverterTest extends TestCase {
 	 */
 	public function testIrisConvertToUuidOrUri(): void {
 		$c = $this->converter();
-		$this->assertSame('u-1', $c->convert(property: new PropertyShape(definition: ['$ref' => 'adres']), term: new ObjectTerm(term: ['type' => 'iri', 'value' => self::BASE . '/api/objects/bag/adres/u-1'], subject: 's')));
-		$this->assertSame('https://x.example/', $c->convert(property: new PropertyShape(definition: ['type' => 'string', 'format' => 'uri']), term: new ObjectTerm(term: ['type' => 'iri', 'value' => 'https://x.example/'], subject: 's')));
+		$this->assertSame(expected: 'u-1', actual: $c->convert(property: new PropertyShape(definition: ['$ref' => 'adres']), term: new ObjectTerm(term: ['type' => 'iri', 'value' => self::BASE . '/api/objects/bag/adres/u-1'], subject: 's')));
+		$this->assertSame(expected: 'https://x.example/', actual: $c->convert(property: new PropertyShape(definition: ['type' => 'string', 'format' => 'uri']), term: new ObjectTerm(term: ['type' => 'iri', 'value' => 'https://x.example/'], subject: 's')));
 	}//end testIrisConvertToUuidOrUri()
 
 	/**
@@ -119,10 +119,10 @@ final class TermConverterTest extends TestCase {
 		foreach ($cases as [$definition, $term]) {
 			try {
 				$this->converter()->convert(property: new PropertyShape(definition: $definition), term: new ObjectTerm(term: $term, subject: 'https://s.example/'));
-				$this->fail('expected datatype_mismatch for ' . $term['value']);
+				$this->fail(message: 'expected datatype_mismatch for ' . $term['value']);
 			} catch (UpdateRefusal $refusal) {
-				$this->assertSame('datatype_mismatch', $refusal->refusal);
-				$this->assertSame('https://s.example/', $refusal->iri);
+				$this->assertSame(expected: 'datatype_mismatch', actual: $refusal->refusal);
+				$this->assertSame(expected: 'https://s.example/', actual: $refusal->iri);
 			}
 		}
 	}//end testMismatchesAreRefused()
@@ -136,10 +136,10 @@ final class TermConverterTest extends TestCase {
 		$contact = new NodeShape(predicates: ['p:naam' => 'naam'], properties: []);
 		$node    = new NodeShape(predicates: ['p:c' => 'contacten'], properties: [], nested: ['contacten' => $contact]);
 
-		$this->assertSame($node, $node->at(pointer: ''));
-		$this->assertSame($contact, $node->at(pointer: '/contacten/0'));
-		$this->assertNull($node->at(pointer: '/adres'));
-		$this->assertSame('naam', $contact->propertyFor(predicate: 'p:naam'));
-		$this->assertNull($contact->propertyFor(predicate: 'p:x'));
+		$this->assertSame(expected: $node, actual: $node->at(pointer: ''));
+		$this->assertSame(expected: $contact, actual: $node->at(pointer: '/contacten/0'));
+		$this->assertNull(actual: $node->at(pointer: '/adres'));
+		$this->assertSame(expected: 'naam', actual: $contact->propertyFor(predicate: 'p:naam'));
+		$this->assertNull(actual: $contact->propertyFor(predicate: 'p:x'));
 	}//end testNodeShapeFollowsAPointer()
 }//end class

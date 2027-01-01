@@ -42,31 +42,31 @@ class NoteVersionServiceCreateAuditTest extends TestCase {
 
 	public function testACreatedNoteIsRecordedOnTheObjectWithItsText(): void {
 		$recorded = null;
-		$trail = $this->createMock(ObjectAuditRecorderInterface::class);
+		$trail = $this->createMock(type: ObjectAuditRecorderInterface::class);
 		$trail->expects($this->once())->method('writeObjectEvent')->willReturnCallback(
 			function (ObjectAuditEntry $entry) use (&$recorded): void {
 				$recorded = $entry;
 			}
 		);
 		$object = new ObjectEntity();
-		$service = new NoteVersionService($this->createMock(NoteVersionMapper::class), $trail, $this->createMock(IUserManager::class), $this->createMock(LoggerInterface::class));
+		$service = new NoteVersionService(mapper: $this->createMock(type: NoteVersionMapper::class), auditTrail: $trail, userManager: $this->createMock(type: IUserManager::class), logger: $this->createMock(type: LoggerInterface::class));
 
-		$this->assertTrue($service->auditCreate($object, ['id' => '7', 'message' => 'Call the client back']));
-		$this->assertSame($object, $recorded->object);
-		$this->assertSame('note.created', $recorded->action);
-		$this->assertSame(['noteId' => 7, 'message' => 'Call the client back'], $recorded->context);
+		$this->assertTrue(condition: $service->auditCreate($object, ['id' => '7', 'message' => 'Call the client back']));
+		$this->assertSame(expected: $object, actual: $recorded->object);
+		$this->assertSame(expected: 'note.created', actual: $recorded->action);
+		$this->assertSame(expected: ['noteId' => 7, 'message' => 'Call the client back'], actual: $recorded->context);
 		// No explicit actor: the recorder attributes the session user.
-		$this->assertNull($recorded->actorId);
+		$this->assertNull(actual: $recorded->actorId);
 	}
 
 	public function testALostCreateEntryIsLoggedAsCreatedAndReportedFalse(): void {
-		$trail = $this->createMock(ObjectAuditRecorderInterface::class);
+		$trail = $this->createMock(type: ObjectAuditRecorderInterface::class);
 		$trail->method('writeObjectEvent')->willThrowException(new RuntimeException('audit table locked'));
-		$logger = $this->createMock(LoggerInterface::class);
+		$logger = $this->createMock(type: LoggerInterface::class);
 		$logger->expects($this->once())->method('error')
-			->with('[NoteVersionService] Note 7 was created but the audit entry could not be written', $this->arrayHasKey('exception'));
-		$service = new NoteVersionService($this->createMock(NoteVersionMapper::class), $trail, $this->createMock(IUserManager::class), $logger);
+			->with('[NoteVersionService] Note 7 was created but the audit entry could not be written', $this->arrayHasKey(key: 'exception'));
+		$service = new NoteVersionService(mapper: $this->createMock(type: NoteVersionMapper::class), auditTrail: $trail, userManager: $this->createMock(type: IUserManager::class), logger: $logger);
 
-		$this->assertFalse($service->auditCreate(new ObjectEntity(), ['id' => 7, 'message' => 'x']));
+		$this->assertFalse(condition: $service->auditCreate(new ObjectEntity(), ['id' => 7, 'message' => 'x']));
 	}
 }

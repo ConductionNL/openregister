@@ -49,10 +49,10 @@ final class FilesControllerFileUploadedAuditTest extends TestCase {
 
 	protected function setUp(): void {
 		parent::setUp();
-		$this->request = $this->createMock(IRequest::class);
-		$this->audit = $this->createMock(FileAuditHandler::class);
-		$this->fileService = $this->createMock(FileService::class);
-		$this->objectService = $this->createMock(ObjectService::class);
+		$this->request = $this->createMock(type: IRequest::class);
+		$this->audit = $this->createMock(type: FileAuditHandler::class);
+		$this->fileService = $this->createMock(type: FileService::class);
+		$this->objectService = $this->createMock(type: ObjectService::class);
 
 		$this->object = new ObjectEntity();
 		$this->object->setUuid('obj-1');
@@ -65,7 +65,7 @@ final class FilesControllerFileUploadedAuditTest extends TestCase {
 
 		$this->fileService->method('addFile')->willReturnCallback(
 			function ($target, $upload): File {
-				$file = $this->createMock(File::class);
+				$file = $this->createMock(type: File::class);
 				$file->method('getId')->willReturn(41);
 				$file->method('getName')->willReturn($upload->fileName);
 				$file->method('getSize')->willReturn(5);
@@ -83,9 +83,9 @@ final class FilesControllerFileUploadedAuditTest extends TestCase {
 			$this->request,
 			$this->fileService,
 			$this->objectService,
-			$this->createMock(IRootFolder::class),
-			$this->createMock(IUserManager::class),
-			$this->createMock(IEventDispatcher::class),
+			$this->createMock(type: IRootFolder::class),
+			$this->createMock(type: IUserManager::class),
+			$this->createMock(type: IEventDispatcher::class),
 			null,
 			$this->audit
 		);
@@ -105,7 +105,7 @@ final class FilesControllerFileUploadedAuditTest extends TestCase {
 			['fileName' => 'besluit.pdf', 'size' => 5, 'mimeType' => 'application/pdf']
 		);
 
-		$this->assertSame(200, $this->controller()->create('reg', 'sch', 'obj-1')->getStatus());
+		$this->assertSame(expected: 200, actual: $this->controller()->create('reg', 'sch', 'obj-1')->getStatus());
 	}
 
 	/**
@@ -131,7 +131,7 @@ final class FilesControllerFileUploadedAuditTest extends TestCase {
 				default => null,
 			}
 		);
-		$this->audit->expects($this->exactly(2))->method('logFileAction')
+		$this->audit->expects($this->exactly(count: 2))->method('logFileAction')
 			->with($this->object, 41, 'file.uploaded', $this->anything());
 
 		$this->controller()->createMultipart('reg', 'sch', 'obj-1');

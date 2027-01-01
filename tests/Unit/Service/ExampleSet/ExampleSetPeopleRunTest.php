@@ -58,7 +58,7 @@ class ExampleSetPeopleRunTest extends TestCase {
 
 		$run->keepFirstGroupName(gid: 'team', names: ['old' => 'team', 'new' => 'The team']);
 
-		$this->assertSame(['team' => ['old' => 'team', 'new' => 'The team']], $run->record['groupNames']);
+		$this->assertSame(expected: ['team' => ['old' => 'team', 'new' => 'The team']], actual: $run->record['groupNames']);
 	}//end testTheFirstNameChangeOfAGroupIsRecorded()
 
 	/**
@@ -73,11 +73,11 @@ class ExampleSetPeopleRunTest extends TestCase {
 		$run->keepFirstGroupName(gid: 'board', names: ['old' => '', 'new' => 'Board']);
 
 		$this->assertSame(
-			[
+			expected: [
 				'team'  => ['old' => 'Team', 'new' => 'The team'],
 				'board' => ['old' => '', 'new' => 'Board'],
 			],
-			$run->record['groupNames']
+			actual: $run->record['groupNames']
 		);
 	}//end testALaterChangeKeepsTheOriginalName()
 }//end class

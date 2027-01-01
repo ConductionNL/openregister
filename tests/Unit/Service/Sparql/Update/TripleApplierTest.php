@@ -54,7 +54,7 @@ final class TripleApplierTest extends TestCase {
 	 * @return TripleApplier
 	 */
 	private function applier(): TripleApplier {
-		$iris = new IriResolver($this->createMock(IURLGenerator::class));
+		$iris = new IriResolver(urlGenerator: $this->createMock(type: IURLGenerator::class));
 		return new TripleApplier(iris: $iris, terms: new TermConverter(iris: $iris));
 	}//end applier()
 
@@ -129,11 +129,11 @@ final class TripleApplierTest extends TestCase {
 		);
 
 		$this->assertSame(
-			[
+			expected: [
 				['op' => 'set', 'path' => '/bouwjaar', 'value' => 1950],
 				['op' => 'append', 'path' => '/tags', 'value' => 'monument'],
 			],
-			$operations
+			actual: $operations
 		);
 	}//end testInsertSetsScalarsAndAppendsToLists()
 
@@ -152,11 +152,11 @@ final class TripleApplierTest extends TestCase {
 		);
 
 		$this->assertSame(
-			[
+			expected: [
 				['op' => 'unset', 'path' => '/bouwjaar', 'value' => 1950],
 				['op' => 'pull', 'path' => '/tags', 'value' => 'monument'],
 			],
-			$operations
+			actual: $operations
 		);
 	}//end testDeleteUnsetsScalarsAndPullsFromLists()
 
@@ -171,7 +171,7 @@ final class TripleApplierTest extends TestCase {
 
 		$operations = $this->operations(insert: true, triples: [self::triple(predicate: 'adres', object: $blank)], subjects: $subjects);
 
-		$this->assertSame([['op' => 'set', 'path' => '/adres/straat', 'value' => 'Kerkstraat']], $operations);
+		$this->assertSame(expected: [['op' => 'set', 'path' => '/adres/straat', 'value' => 'Kerkstraat']], actual: $operations);
 	}//end testBlankNodeIsFollowedIntoTheNestedNode()
 
 	/**
@@ -193,7 +193,7 @@ final class TripleApplierTest extends TestCase {
 				walk: new Traversal(insert: (bool) $insert, subjects: $subjects),
 				visit: new NodeVisit(patch: $patch, node: $node, pointer: '', triples: [self::triple(predicate: 'adressen', object: $blank)])
 			);
-			$this->assertSame([['op' => $op, 'path' => '/adressen', 'value' => ['straat' => 'Kerkstraat']]], $patch->operations());
+			$this->assertSame(expected: [['op' => $op, 'path' => '/adressen', 'value' => ['straat' => 'Kerkstraat']]], actual: $patch->operations());
 		}
 	}//end testBlankNodeUnderAListIsAppendedOrPulledWhole()
 
@@ -209,8 +209,8 @@ final class TripleApplierTest extends TestCase {
 		$subjects = ['bnode a' => [[$blank, ['type' => 'iri', 'value' => self::EX . 'adres'], $blank]]];
 		$patch    = new ObjectPatch(target: new ObjectRef(table: new SchemaRef(register: 'bag', schema: 'pand'), uuid: '1'), create: false);
 
-		$this->expectException(UpdateRefusal::class);
-		$this->expectExceptionMessage('datatype_mismatch');
+		$this->expectException(exception: UpdateRefusal::class);
+		$this->expectExceptionMessage(message: 'datatype_mismatch');
 		$this->applier()->apply(
 			walk: new Traversal(insert: true, subjects: $subjects),
 			visit: new NodeVisit(patch: $patch, node: $self, pointer: '', triples: [self::triple(predicate: 'adres', object: $blank)])
@@ -226,10 +226,10 @@ final class TripleApplierTest extends TestCase {
 		foreach (['created' => 'metadata_readonly', 'colour' => 'unknown_predicate'] as $predicate => $code) {
 			try {
 				$this->operations(insert: true, triples: [self::triple(predicate: $predicate, object: ['type' => 'literal', 'value' => 'x'])]);
-				$this->fail('expected ' . $code);
+				$this->fail(message: 'expected ' . $code);
 			} catch (UpdateRefusal $refusal) {
-				$this->assertSame($code, $refusal->refusal);
-				$this->assertSame(self::SUBJECT['value'], $refusal->iri);
+				$this->assertSame(expected: $code, actual: $refusal->refusal);
+				$this->assertSame(expected: self::SUBJECT['value'], actual: $refusal->iri);
 			}
 		}
 	}//end testMetadataAndUnknownPredicatesAreRefused()
@@ -240,8 +240,8 @@ final class TripleApplierTest extends TestCase {
 	 * @return void
 	 */
 	public function testLiteralUnderANestedPropertyIsRefused(): void {
-		$this->expectException(UpdateRefusal::class);
-		$this->expectExceptionMessage('datatype_mismatch');
+		$this->expectException(exception: UpdateRefusal::class);
+		$this->expectExceptionMessage(message: 'datatype_mismatch');
 
 		$this->operations(insert: true, triples: [self::triple(predicate: 'adres', object: ['type' => 'literal', 'value' => 'Kerkstraat'])]);
 	}//end testLiteralUnderANestedPropertyIsRefused()
