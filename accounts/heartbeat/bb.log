@@ -3669,3 +3669,5 @@ pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=prese
 2027-01-01T22:58:20Z bb-3 start pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL config skill:yes reviewskill:yes
 - 2027-01-01T23:04:37Z bb-1 end ConductionNL/shillinq#5506 split #5541 into #5546/#5547/#5548; ConductionNL/.github#1456 live check, two fixes on tables#167
 - 2027-01-01T23:04:37Z bb-1 run-end 22m reason:other: GitHub secondary rate limit on story search, no further story could be taken stories:ConductionNL/shillinq#5506,ConductionNL/.github#1456
+- 2027-01-01T23:05:48Z bb-7 end ConductionNL/openregister#23592 FIXED (3 promotion tests made to pass on main); ConductionNL/.github#1462 built in ConductionNL/tables#169 (draft, in review); ConductionNL/.github#1465 slice 1 in progress on proto/3481-row-actions df2a982
+- 2027-01-01T23:05:48Z bb-7 run-end 41m reason:other: 45 minutes nearly used, story claimed and continued next run stories:ConductionNL/openregister#23592,ConductionNL/.github#1462,ConductionNL/.github#1465
