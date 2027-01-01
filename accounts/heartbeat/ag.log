@@ -1686,3 +1686,5 @@ pat-check ag as=algorithm-conduction expected=algorithm-conduction pat=present s
 - 2027-01-01T06:34:09Z ag-1 run-end 21m reason:other: review queue listing times out; two coverage slices opened stories:ConductionNL/dossiq#11013,ConductionNL/openregister#21505
 - 2027-01-01T06:35:52Z ag-1 run-end-update: third slice #11198 opened; remaining uncovered scenarios checked are mostly platform-owned, stopped after 3 slices stories:ConductionNL/dossiq#11013
 - 2027-01-01T06:45:12Z ag-4 start pat-check ag as=algorithm-conduction expected=algorithm-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL config skill:yes reviewskill:yes
+- 2027-01-01T07:02:12Z ag-4 end ConductionNL/pipelinq#6582 APPROVE posted after a full read (progress comment first); ConductionNL/openregister#21505 closed with evidence; pipelinq#6590 checked, nothing built
+- 2027-01-01T07:02:12Z ag-4 run-end 27m reason:other: queue empty after one review, remaining stories not buildable in the time or outside my repo scope stories:ConductionNL/pipelinq#6582,ConductionNL/openregister#21505,ConductionNL/pipelinq#6590
