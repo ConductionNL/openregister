@@ -252,8 +252,15 @@ describe('ImportSchemaWizard', () => {
 		opener.remove()
 	})
 
+	it('does not offer the own file card while the backend cannot read a file', async () => {
+		const wrapper = await mountWizard()
+		expect(wrapper.text()).not.toContain('Own file')
+		expect(wrapper.findAll('.or-import-wizard__card')).toHaveLength(2)
+	})
+
 	it('shows the provider cards, the own file card and a turned-off preset', async () => {
 		const wrapper = await mountWizard()
+		await wrapper.setData({ uploadAvailable: true })
 		const cards = wrapper.findAll('.or-import-wizard__card')
 		expect(cards).toHaveLength(3)
 		expect(cards[0].text()).toContain('Beta: this source may still change')
@@ -421,6 +428,7 @@ describe('ImportSchemaWizard', () => {
 			)
 		})
 		const wrapper = await mountWizard()
+		await wrapper.setData({ uploadAvailable: true })
 		await wrapper.findAll('.or-import-wizard__card')[2].trigger('click')
 		await primary(wrapper).trigger('click')
 		wrapper.vm.uploadContent = '@prefix ex: <x> .'

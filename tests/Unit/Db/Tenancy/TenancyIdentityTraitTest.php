@@ -29,7 +29,7 @@ namespace OCA\OpenRegister\Tests\Unit\Db\Tenancy;
 
 use OCA\OpenRegister\Db\OrganisationMapper;
 use OCA\OpenRegister\Db\Tenancy\TenancyIdentityTrait;
-use OCA\OpenRegister\Service\SharedMasterDataServiceInterface;
+use OCA\OpenRegister\Kernel\Contracts\Core\SharedMasterDataServiceInterface;
 use OCA\OpenRegister\Service\TenantLogRedactor;
 use OCP\IAppConfig;
 use OCP\IDBConnection;

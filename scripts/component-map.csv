@@ -2241,6 +2241,7 @@ Search/Service/Reporting/ReportSectionQuery.php,90,Search,Search,Search/Service/
 Search/Service/Reporting/ReportSectionSource.php,25,Search,Search,Search/Service/Reporting/ReportSectionSource.php,0,,Search
 Search/Service/Reporting/ReportSeriesForecast.php,,Search,,,,,Search
 Search/Service/Reporting/ReportGroupLabel.php,,Search,,,,,Search
+Search/Service/Reporting/InstancePairAnswer.php,,Search,,,,,Search
 Search/Service/Reporting/ReportInstanceObjects.php,,Search,,,,,Search
 Search/Service/Reporting/ReportInstanceRoute.php,,Search,,,,,Search
 Search/Service/Reporting/ReportSectionReaders.php,,Search,,,,,Search
@@ -3404,6 +3405,7 @@ Service/Lifecycle/AutoTransitionPass.php,186,Service,Flows,Flows/Service/Lifecyc
 Service/Lifecycle/AutoTransitionQueue.php,53,Service,Flows,Flows/Service/Lifecycle/AutoTransitionQueue.php,0,,Processes
 Service/Lifecycle/AutoTransitionRunner.php,115,Service,Flows,Flows/Service/Lifecycle/AutoTransitionRunner.php,0,,Processes
 Service/Lifecycle/AutoTransitionSelector.php,180,Service,Flows,Flows/Service/Lifecycle/AutoTransitionSelector.php,0,,Processes
+Service/Lifecycle/BoundedSubmission.php,,Service,,,,,Processes
 Service/Lifecycle/GraphSiblingRead.php,0,Service,Flows,Flows/Service/Lifecycle/GraphSiblingRead.php,0,,Processes
 Service/Lifecycle/KeepLifecycleStatesScope.php,20,Service,Flows,Flows/Service/Lifecycle/KeepLifecycleStatesScope.php,0,470,Processes
 Service/Lifecycle/LifecycleActionContext.php,61,Service,Flows,Flows/Service/Lifecycle/LifecycleActionContext.php,0,369,Processes
@@ -4191,7 +4193,6 @@ Service/Settings/SettingsOperationHandlers.php,,Service,Configuration,Configurat
 Service/Settings/SettingsStoreHandlers.php,,Service,Configuration,Configuration/Service/Settings/SettingsStoreHandlers.php,0,,Configuration
 Service/Settings/ValidationOperationsHandler.php,99,Service,Configuration,Configuration/Service/Settings/ValidationOperationsHandler.php,0,,Configuration
 Service/SettingsService.php,538,Service,Configuration,Configuration/Service/SettingsService.php,3,11,Configuration
-Service/SettingsServiceInterface.php,47,Service,Service,Service/SettingsServiceInterface.php,0,,Core
 Service/SettingsCacheInterface.php,0,Service,Service,Service/SettingsCacheInterface.php,0,,Core
 Service/SettingsDeckDefaultsInterface.php,0,Service,Service,Service/SettingsDeckDefaultsInterface.php,0,,Core
 Service/SettingsLlmAndFilesInterface.php,0,Service,Service,Service/SettingsLlmAndFilesInterface.php,0,,Core
@@ -5124,10 +5125,10 @@ Service/DeckLinkServiceInterface.php,,Service,,,,,Integrations
 Service/DeckPlatform.php,,Service,,,,,Integrations
 Service/DeclaredPair.php,,Service,,,,,Core
 Service/DeclaredRow.php,,Service,,,,,Core
-Service/DeepLinkRegistryServiceInterface.php,,Service,,,,,Kernel
+Kernel/Contracts/Core/DeepLinkRegistryServiceInterface.php,,Kernel,,,,,Kernel
 Service/CommentsCollectionCatalog.php,,Service,,,,,Processes
 Kernel/Contracts/DeepLinkResolverInterface.php,,Kernel,,,,,Kernel
-Service/DemoDataServiceInterface.php,,Service,,,,,Kernel
+Kernel/Contracts/Core/DemoDataServiceInterface.php,,Kernel,,,,,Kernel
 Service/DescriptorImportTarget.php,,Service,,,,,Configuration
 Service/DescriptorImports.php,,Service,,,,,Configuration
 Service/ShippedDescriptorFiles.php,,Service,,,,,Configuration
@@ -5260,10 +5261,6 @@ Service/RegisterSchemaMappers.php,,Service,,,,,Core
 Service/RegisterScopedSchemaResolverInterface.php,,Service,,,,,Core
 Service/RegisterScopedSchemaResolvers.php,,Service,,,,,Core
 Service/RegisterServiceHelpers.php,,Service,,,,,Core
-Service/RegisterServiceInterface.php,,Service,,,,,Kernel
-Service/RegisterServiceListInterface.php,,Service,,,,,Kernel
-Service/RegisterServiceReaderInterface.php,,Service,,,,,Kernel
-Service/RegisterServiceWriterInterface.php,,Service,,,,,Kernel
 Service/RegisterServiceStorage.php,,Service,,,,,Core
 Service/RegisterSlugProbe.php,,Service,,,,,Core
 Service/RetentionClock.php,,Service,,,,,Compliance
@@ -5304,7 +5301,6 @@ Service/ServiceBootstrap.php,,Service,,,,,Core
 Service/ShareLinkServiceInterface.php,,Service,,,,,Integrations
 Service/ShareListingRun.php,,Service,,,,,Integrations
 Service/ShareRequest.php,,Service,,,,,Integrations
-Service/SharedMasterDataServiceInterface.php,,Service,,,,,Core
 Service/SharedDeclarationRow.php,,Service,,,,,Core
 Service/SharedSchemaDedupeServiceInterface.php,,Service,,,,,Configuration
 Service/SharedSchemaPlanRun.php,,Service,,,,,Configuration
@@ -6229,7 +6225,6 @@ Repair/Support/ScheduleSources.php,,Repair,,,,,Processes
 Repair/Support/SpecialRightsStore.php,,Repair,,,,,Core
 Repair/Support/UniqueUuidIndexTargets.php,,Repair,,,,,Core
 Repair/Support/CalendarTimeZoneSources.php,,Repair,,,,,Processes
-Repair/Support/WorkingCalendarStore.php,,Repair,,,,,Processes
 Repair/Support/DeclaredJobSources.php,,Repair,,,,,Platform
 Service/Audit/ObjectTrailReader.php,,Service,,,,,Compliance
 Db/AuditTrail/ActionScope.php,,Db,,,,,Kernel
@@ -7307,7 +7302,6 @@ Listener/DeclaredFlowRights.php,,Listener,,,,,Processes
 Listener/LifecycleScheduleListener.php,122,Listener,Flows,Flows/Listener/LifecycleScheduleListener.php,0,,Processes
 Controller/Support/SchemaImportPersister.php,,Controller,,,,,Core
 Controller/Support/SchemaImportSource.php,,Controller,,,,,Core
-Controller/Support/RegisterDescriptorControllerServices.php,,Controller,,,,,Configuration
 Controller/Support/PreferencesControllerServices.php,,Controller,,,,,Configuration
 Controller/Support/PreferencesUserValues.php,,Controller,,,,,Kernel
 Controller/Support/PreferenceSlot.php,,Controller,,,,,Kernel
@@ -7466,7 +7460,6 @@ Notifications/Service/Notification/FieldChangeCondition.php,,Notifications,,,,,N
 Notifications/Service/Notification/LocaleTemplateMap.php,,Notifications,,,,,Notifications
 BackgroundJob/Support/FlowRunWorkerLog.php,,BackgroundJob,,,,,Processes
 BackgroundJob/Support/OrganisationDriftLog.php,,BackgroundJob,,,,,Core
-BackgroundJob/Support/TaskSubstitutionPages.php,,BackgroundJob,,,,,Processes
 Service/RetentionArchivalChecks.php,,Service,,,,,Compliance
 Service/Object/SaveObject/FileTypeTables.php,,Service,,,,,Core
 Db/MagicMapper/MagicSearchTables.php,,Db,,,,,Core
@@ -7565,6 +7558,10 @@ Db/MagicMapper/PlanExpand.php,,Db,,,,,Core
 Db/MagicMapper/Plan/Expand.php,,Db,,,,,Core
 Event/QuietAwareEvent.php,,Event,,,,,Kernel
 Event/QuietEventTrait.php,,Event,,,,,Kernel
+Kernel/Contracts/Core/RegisterServiceInterface.php,,Kernel,,,,,Core
+Kernel/Contracts/Core/RegisterServiceListInterface.php,,Kernel,,,,,Core
+Kernel/Contracts/Core/RegisterServiceReaderInterface.php,,Kernel,,,,,Core
+Kernel/Contracts/Core/RegisterServiceWriterInterface.php,,Kernel,,,,,Core
 Kernel/Contracts/Core/RevealFlusherInterface.php,,Kernel,,,,,Core
 BackgroundJob/PhotoGpsSweepJob.php,,BackgroundJob,,,,,Integrations
 Command/Support/CommandOptions.php,,Command,,,,,Kernel
@@ -7601,6 +7598,8 @@ Kernel/Contracts/Core/Audit/AuditWindow.php,,Kernel,,,,,Kernel
 Kernel/Contracts/Notifications/OutboundMessage.php,,Kernel,,,,,Notifications
 Kernel/Contracts/Notifications/MessageDispatcherInterface.php,,Kernel,,,,,Notifications
 Kernel/Contracts/Configuration/DescriptorConfigIdsInterface.php,,Kernel,,,,,Configuration
+Kernel/Contracts/Core/SettingsServiceInterface.php,,Kernel,,,,,Core
+Kernel/Contracts/Core/SharedMasterDataServiceInterface.php,,Kernel,,,,,Core
 Service/Archival/ArchivistRole.php,,Service,,,,,Compliance
 Service/Aggregation/AggregationPeriod.php,,Service,,,,,Core
 Service/BugReport/,,Service,,,,,Platform
@@ -7608,7 +7607,6 @@ Service/Credential/BrokerCallPath.php,,Service,,,,,Integrations
 Service/Credential/CredentialProviderGuard.php,,Service,,,,,Integrations
 Service/Credential/InjectableAdmission.php,,Service,,,,,Integrations
 Service/File/PdfTextLineWidths.php,,Service,,,,,Files
-Service/Object/AccessFlags.php,,Service,,,,,Kernel
 Service/Object/ConfidentialityReading.php,,Service,,,,,Core
 Service/Photos/PhotoGpsSweep.php,,Service,,,,,Integrations
 Service/ProcessingLogLookups.php,,Service,,,,,Compliance
@@ -7642,3 +7640,4 @@ Service/TimeManagerOwnedRow.php,,Service,,,,,Integrations
 Kernel/Contracts/Core/UrnServiceInterface.php,,Kernel,,,,,Core
 Kernel/Contracts/Core/TablesCatalogueInterface.php,,Kernel,,,,,Core
 Kernel/Contracts/Core/TablesSchemaReconcilerInterface.php,,Kernel,,,,,Core
+Service/Rbac/ProvenanceGrantAsk.php,,Service,,,,,Core
