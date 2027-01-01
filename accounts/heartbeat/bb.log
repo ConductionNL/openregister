@@ -3539,3 +3539,4 @@ pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=prese
 2027-01-01T16:22:13Z bb-1 end reviews also: pipelinq#6546 APPROVE, nextcloud-vue#3970 APPROVE, openregister#18498 CHANGES (overlaps SeedShipmentRecord on base)
 - 2027-01-01T16:22:13Z bb-1 run-end 38m reason:other: built openregister#23588 (PR #23615), 6 reviews posted; remaining change-request rows (openregister#20512, #20712, #20788, #20688) need a fix-sized run stories:ConductionNL/openregister#23588
 2027-01-01T16:27:09Z bb-7 start pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL config skill:yes reviewskill:yes
+2027-01-01T16:33:39Z bb-8 start pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL config skill:yes reviewskill:yes
