@@ -262,7 +262,10 @@ class ImageRedactionService {
 	 * @spec openspec/specs/image-anonymisation/spec.md#requirement-every-redaction-path-reaches-the-seam-req-ais-004
 	 */
 	public function burnOfficeMedia(string $bytes, string $mimeType, array $regions, string $fileName): string {
-		return $this->burns->burnOfficeMedia(bytes: $bytes, mimeType: $mimeType, regions: $regions, fileName: $fileName);
+		return $this->burns->burnOfficeMedia(
+			document: new EmbeddedImageDocument(bytes: $bytes, mimeType: $mimeType, fileName: $fileName),
+			regions: $regions
+		);
 	}//end burnOfficeMedia()
 
 	/**
@@ -298,7 +301,10 @@ class ImageRedactionService {
 	 * @spec openspec/specs/image-anonymisation/spec.md#requirement-every-redaction-path-reaches-the-seam-req-ais-004
 	 */
 	public function burnEmbeddedImages(string $bytes, string $mimeType, array $regions, string $fileName): string {
-		return $this->burns->burnEmbeddedImages(bytes: $bytes, mimeType: $mimeType, regions: $regions, fileName: $fileName);
+		return $this->burns->burnEmbeddedImages(
+			document: new EmbeddedImageDocument(bytes: $bytes, mimeType: $mimeType, fileName: $fileName),
+			regions: $regions
+		);
 	}//end burnEmbeddedImages()
 
 	/**

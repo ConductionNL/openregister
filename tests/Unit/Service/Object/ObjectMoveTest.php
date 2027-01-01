@@ -35,6 +35,9 @@ use PHPUnit\Framework\TestCase;
  */
 #[CoversClass(ObjectMove::class)]
 #[UsesClass(MoveAddress::class)]
+#[UsesClass(\OCA\OpenRegister\Db\ObjectEntity::class)]
+#[UsesClass(\OCA\OpenRegister\Db\Register::class)]
+#[UsesClass(\OCA\OpenRegister\Db\Schema::class)]
 class ObjectMoveTest extends TestCase {
 
 	/**
