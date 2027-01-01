@@ -231,7 +231,6 @@ class SipSchemaDeclaredFactsTest extends TestCase {
 
 		return new MdtoXmlGenerator(
 			new MdtoValueSources($appConfig, $eventMapper, $sourceReader),
-			$writer,
 			$bestandGenerator,
 			new MdtoPreconditions(new MdtoInputReaders($sourceReader, $bestandGenerator, $this->createMock(MdtoMappingResolver::class)), new \OCA\OpenRegister\Service\Configuration\AppSettingsAccess($appConfig, $this->createMock(\OCP\App\IAppManager::class), new NullLogger()))
 		);

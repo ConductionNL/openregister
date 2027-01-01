@@ -148,6 +148,39 @@ class ArrayElementFilterTest extends TestCase {
 	}//end testPostgresMatchesOneElementOnEveryField()
 
 	/**
+	 * A case-type answer is bounded as a number on the element whose definition matches:
+	 * 120 passes `gte 100` and 80 does not, which a text comparison would get wrong.
+	 *
+	 * @spec openspec/specs/zoeken-filteren/spec.md#scenario-a-case-type-field-on-the-case-list
+	 *
+	 * @return void
+	 */
+	public function testABoundOnTheAnswerComparesItAsANumberOnTheSameElement(): void {
+		$fields = ['propertyDefinition' => 'pd-7', 'value' => ['gte' => 100]];
+
+		$postgres = (string)(new ArrayElementFilter())->condition(
+			column: new NestedPathTarget(expression: 't.properties', bind: self::bind(), isPostgres: true),
+			fields: $fields
+		);
+		$this->assertStringEndsWith(
+			"WHERE (cn_el.e #>> '{propertyDefinition}') = :pd-7 AND "
+			."(CASE WHEN (cn_el.e #>> '{value}') ~ '^-?[0-9]+(\\.[0-9]+)?$' THEN CAST((cn_el.e #>> '{value}') AS NUMERIC) END) >= :100)",
+			$postgres
+		);
+		$this->assertSame(1, substr_count($postgres, 'EXISTS ('));
+
+		$mysql = (string)(new ArrayElementFilter())->condition(
+			column: new NestedPathTarget(expression: 't.properties', bind: self::bind(), isPostgres: false),
+			fields: $fields
+		);
+		$this->assertStringEndsWith(
+			"WHERE JSON_UNQUOTE(JSON_EXTRACT(cn_el.e, '$.propertyDefinition')) = :pd-7 AND "
+			."CAST(JSON_UNQUOTE(JSON_EXTRACT(cn_el.e, '$.value')) AS DECIMAL(30,10)) >= :100)",
+			$mysql
+		);
+	}//end testABoundOnTheAnswerComparesItAsANumberOnTheSameElement()
+
+	/**
 	 * MariaDB/MySQL: the same through JSON_TABLE.
 	 *
 	 * @return void
@@ -281,13 +314,17 @@ class ArrayElementFilterTest extends TestCase {
 		$related->method('mayReadProperty')->willReturn($mayRead);
 
 		return new MagicSearchHandler(
-			db: $db,
-			logger: $logger,
-			rbacHandler: $this->createMock(MagicRbacHandler::class),
-			organizationHandler: $this->createMock(MagicOrganizationHandler::class),
-			schemaTypeConverter: new SchemaTypeConverter(),
-			dateTimeNormalizer: new DateTimeNormalizer(logger: $logger),
-			relatedRows: $related
+			core: new \OCA\OpenRegister\Db\MagicMapper\MagicSearchCore(
+				db: $db,
+				logger: $logger,
+				schemaTypeConverter: new SchemaTypeConverter(),
+				dateTimeNormalizer: new DateTimeNormalizer(logger: $logger)
+			),
+			access: new \OCA\OpenRegister\Db\MagicMapper\MagicSearchAccess(
+				rbacHandler: $this->createMock(MagicRbacHandler::class),
+				organizationHandler: $this->createMock(MagicOrganizationHandler::class),
+				relatedRows: $related
+			)
 		);
 	}//end handler()
 }//end class

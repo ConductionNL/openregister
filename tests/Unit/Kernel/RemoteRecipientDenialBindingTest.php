@@ -37,22 +37,21 @@ use OCP\IAppConfig;
 use OCP\IGroupManager;
 use OCP\IUserManager;
 use OCP\IUserSession;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Container\ContainerInterface;
 use Psr\Log\LoggerInterface;
 
-/**
- * @covers \OCA\OpenRegister\Service\Object\PermissionHandler::remoteRecipientDenial
- * @uses \OCA\OpenRegister\Service\Object\Permission\PermissionCallerServices
- * @uses \OCA\OpenRegister\Service\Object\Permission\PermissionDataServices
- * @uses \OCA\OpenRegister\Service\Object\Permission\PermissionDenyServices
- * @uses \OCA\OpenRegister\Service\Object\Permission\PermissionDerivedGrantServices
- * @uses \OCA\OpenRegister\Service\Object\Permission\PermissionGrantServices
- * @uses \OCA\OpenRegister\Service\Object\Permission\PermissionRuleServices
- * @uses \OCA\OpenRegister\Service\Object\Permission\PermissionScopeServices
- * @uses \OCA\OpenRegister\Service\Object\Permission\PermissionPartyServices
- * @uses \OCA\OpenRegister\Service\Object\PermissionHandler
- */
+#[CoversClass(\OCA\OpenRegister\Service\Object\PermissionHandler::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Object\Permission\PermissionCallerServices::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Object\Permission\PermissionDataServices::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Object\Permission\PermissionDenyServices::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Object\Permission\PermissionDerivedGrantServices::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Object\Permission\PermissionGrantServices::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Object\Permission\PermissionRuleServices::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Object\Permission\PermissionScopeServices::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Object\Permission\PermissionPartyServices::class)]
 final class RemoteRecipientDenialBindingTest extends TestCase {
 
 	public function testThePortResolvesToThePermissionEvaluator(): void {

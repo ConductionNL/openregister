@@ -30,6 +30,8 @@ use OCP\Files\Node;
 use OCP\IRequest;
 use OCP\IUser;
 use OCP\IUserSession;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
@@ -37,11 +39,10 @@ use Psr\Log\LoggerInterface;
 
 /**
  * Golden allowed, refused and failed responses of both sidebar endpoints.
- *
- * @covers \OCA\OpenRegister\Files\Controller\FileSidebarController
- * @uses \OCA\OpenRegister\Files\Controller\Support\FileSidebarControllerServices
- * @uses \OCA\OpenRegister\Files\Service\File\CallerFileAccess
  */
+#[CoversClass(\OCA\OpenRegister\Files\Controller\FileSidebarController::class)]
+#[UsesClass(\OCA\OpenRegister\Files\Controller\Support\FileSidebarControllerServices::class)]
+#[UsesClass(\OCA\OpenRegister\Files\Service\File\CallerFileAccess::class)]
 final class FileSidebarControllerResponsesGoldenTest extends TestCase {
 
 	/**

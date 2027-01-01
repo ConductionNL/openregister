@@ -35,22 +35,32 @@ use OCA\OpenRegister\Notifications\Service\TimelineVisibilityService;
 use OCA\OpenRegister\Service\ObjectService;
 use OCA\OpenRegister\Tests\Unit\Controller\Support\NotesControllerFactory;
 use OCP\IRequest;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 
 /**
  * The audience a note may name is checked before anything is written; so is the note it replies to.
- *
- * @covers \OCA\OpenRegister\Notifications\Controller\NotesController
- * @uses \OCA\OpenRegister\Db\ObjectEntity
- * @uses \OCA\OpenRegister\Kernel\Contracts\Value\NoteDraft
- * @uses \OCA\OpenRegister\Notifications\Controller\Support\AddressedObject
- * @uses \OCA\OpenRegister\Notifications\Controller\Support\NotePath
- * @uses \OCA\OpenRegister\Notifications\Controller\Support\NoteStep
- * @uses \OCA\OpenRegister\Notifications\Controller\Support\NotesControllerServices
- * @uses \OCA\OpenRegister\Notifications\Service\Timeline\NoteProjection
- * @uses \OCA\OpenRegister\Notifications\Service\Timeline\TimelineValidationException
  */
+#[CoversClass(\OCA\OpenRegister\Notifications\Controller\NotesController::class)]
+#[UsesClass(\OCA\OpenRegister\Db\ObjectEntity::class)]
+#[UsesClass(\OCA\OpenRegister\Kernel\Contracts\Value\NoteDraft::class)]
+#[UsesClass(\OCA\OpenRegister\Notifications\Controller\Support\AddressedObject::class)]
+#[UsesClass(\OCA\OpenRegister\Notifications\Controller\Support\NotePath::class)]
+#[UsesClass(\OCA\OpenRegister\Notifications\Controller\Support\NoteStep::class)]
+#[UsesClass(\OCA\OpenRegister\Notifications\Controller\Support\NotesControllerServices::class)]
+#[UsesClass(\OCA\OpenRegister\Notifications\Service\Timeline\NoteProjection::class)]
+#[UsesClass(\OCA\OpenRegister\Notifications\Service\Timeline\TimelineValidationException::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\AppInfo\ClassAliasMap::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Notifications\Controller\Support\NoteAudienceCheck::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Notifications\Controller\Support\NoteCreation::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Notifications\Controller\Support\NoteEditing::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Notifications\Controller\Support\NoteFailures::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Notifications\Controller\Support\NoteObjectRoute::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Notifications\Controller\Support\NoteReading::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Notifications\Controller\Support\NoteSteps::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Notifications\Controller\Support\NoteVisibilityGuard::class)]
 class NotesControllerAudienceTest extends TestCase {
 
 	/**

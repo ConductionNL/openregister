@@ -97,6 +97,8 @@ class ConfigurationsControllerIdsOfTest extends TestCase {
 	 * before the fix as well; the mix is the shape that distinguishes them.
 	 *
 	 * @return void
+	 *
+	 * @spec openspec/specs/configuration-import/spec.md#scenario-a-descriptor-carrying-seed-objects-imports
 	 */
 	public function testAMixedListMapsWithoutThrowing(): void {
 		$entity = new class {

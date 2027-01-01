@@ -15,7 +15,7 @@
  *
  * @link https://www.OpenRegister.nl
  *
- * @spec openspec/changes/portable-flows/specs/flow-portability/spec.md
+ * @spec openspec/specs/flow-portability/spec.md
  */
 
 declare(strict_types=1);
@@ -27,7 +27,7 @@ use OCA\OpenRegister\Db\Flow;
 /**
  * Builds and reads the reports FlowPortability returns for a preview or an import.
  *
- * @spec openspec/changes/portable-flows/specs/flow-portability/spec.md
+ * @spec openspec/specs/flow-portability/spec.md
  */
 final class FlowImportReport {
 
@@ -65,7 +65,7 @@ final class FlowImportReport {
 	 *
 	 * @return array<string, mixed>
 	 *
-	 * @spec openspec/changes/portable-flows/specs/flow-portability/spec.md#requirement-an-administrator-imports-flows-after-a-preview
+	 * @spec openspec/specs/flow-portability/spec.md#requirement-an-administrator-imports-flows-after-a-preview
 	 */
 	public static function storedReport(array $report, Flow $stored): array {
 		$report['uuid'] = (string)$stored->getUuid();
@@ -85,7 +85,7 @@ final class FlowImportReport {
 	 *
 	 * @return string|null
 	 *
-	 * @spec openspec/changes/portable-flows/specs/flow-portability/spec.md#requirement-an-administrator-imports-flows-after-a-preview
+	 * @spec openspec/specs/flow-portability/spec.md#requirement-an-administrator-imports-flows-after-a-preview
 	 */
 	public static function invalid(array $entry): ?string {
 		if (trim((string)($entry['name'] ?? '')) === '') {
@@ -121,7 +121,7 @@ final class FlowImportReport {
 	 *
 	 * @return array<string, mixed>
 	 *
-	 * @spec openspec/changes/portable-flows/specs/flow-portability/spec.md#requirement-an-administrator-imports-flows-after-a-preview
+	 * @spec openspec/specs/flow-portability/spec.md#requirement-an-administrator-imports-flows-after-a-preview
 	 */
 	public static function failed(array $report, string $message): array {
 		$report['action'] = FlowPortability::ACTION_FAILED;
@@ -140,7 +140,7 @@ final class FlowImportReport {
 	 *
 	 * @return array<string, int>
 	 *
-	 * @spec openspec/changes/portable-flows/specs/flow-portability/spec.md#requirement-an-administrator-imports-flows-after-a-preview
+	 * @spec openspec/specs/flow-portability/spec.md#requirement-an-administrator-imports-flows-after-a-preview
 	 */
 	public static function summary(array $report): array {
 		$summary = self::EMPTY_SUMMARY;

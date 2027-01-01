@@ -34,6 +34,10 @@ use OCA\OpenRegister\Kernel\Contracts\Core\RegisterFolderRecordsInterface;
 use OCA\OpenRegister\Db\RegisterMapper;
 use OCA\OpenRegister\Service\File\FolderManagementHandler;
 use OCA\OpenRegister\Service\File\FolderManagementHandlerServices;
+use OCA\OpenRegister\Service\File\FolderSignals;
+use OCA\OpenRegister\Service\File\FolderCaller;
+use OCA\OpenRegister\Service\File\FolderRecordMappers;
+use OCA\OpenRegister\Service\File\FolderTree;
 use OCA\OpenRegister\Service\FileService;
 use OCA\OpenRegister\Tests\Unit\Support\FolderDenialAuditDispatcher;
 use OCP\Files\Config\IUserMountCache;
@@ -126,19 +130,36 @@ class FolderManagementHandlerFirstUploadTest extends TestCase {
 		];
 		$this->handler = new FolderManagementHandler(
 			services: new FolderManagementHandlerServices(
-				rootFolder: $rootFolder,
-				objectEntityMapper: $this->collaborators['objectEntityMapper'],
-				registerMapper: $this->registerMapper,
-				userSession: $userSession,
-				groupManager: $groupManager,
-				logger: $this->collaborators['logger'],
-				eventDispatcher: $this->collaborators['eventDispatcher'],
-				mountCache: $this->collaborators['mountCache'],
-				folderRecorder: $this->recorder
+				tree: new FolderTree($rootFolder, $this->collaborators['mountCache']),
+				records: new FolderRecordMappers(
+					$this->collaborators['objectEntityMapper'],
+					$this->registerMapper,
+					$this->recorder
+				),
+				caller: new FolderCaller($userSession, $groupManager),
+				signals: new FolderSignals(
+					$this->collaborators['logger'],
+					$this->collaborators['eventDispatcher']
+				)
 			)
 		);
 		$this->handler->setFileService($fileService);
 	}//end setUp()
+
+	/**
+	 * The handler's services, built from the collaborators setUp() kept.
+	 *
+	 * @return FolderManagementHandlerServices
+	 */
+	private function servicesFromCollaborators(): FolderManagementHandlerServices {
+		$c = $this->collaborators;
+		return new FolderManagementHandlerServices(
+			tree: new FolderTree($c['rootFolder'], $c['mountCache']),
+			records: new FolderRecordMappers($c['objectEntityMapper'], $c['registerMapper'], $c['folderRecorder']),
+			caller: new FolderCaller($c['userSession'], $c['groupManager']),
+			signals: new FolderSignals($c['logger'], $c['eventDispatcher'])
+		);
+	}//end servicesFromCollaborators()
 
 	/**
 	 * A folder in the fake root: get() finds only what exists, newFolder() refuses what exists.
@@ -285,15 +306,20 @@ class FolderManagementHandlerFirstUploadTest extends TestCase {
 
 		$handler = new FolderManagementHandler(
 			services: new FolderManagementHandlerServices(
-				rootFolder: $rootFolder,
-				objectEntityMapper: $this->createMock(MagicMapper::class),
-				registerMapper: $this->registerMapper,
-				userSession: $this->createMock(IUserSession::class),
-				groupManager: $this->createMock(IGroupManager::class),
-				logger: $this->createMock(LoggerInterface::class),
-				eventDispatcher: new FolderDenialAuditDispatcher($this->createMock(AuditTrailMapper::class), $this->createMock(LoggerInterface::class)),
-				mountCache: $this->createMock(IUserMountCache::class),
-				folderRecorder: $this->recorder
+				tree: new FolderTree($rootFolder, $this->createMock(IUserMountCache::class)),
+				records: new FolderRecordMappers(
+					$this->createMock(MagicMapper::class),
+					$this->registerMapper,
+					$this->recorder
+				),
+				caller: new FolderCaller(
+					$this->createMock(IUserSession::class),
+					$this->createMock(IGroupManager::class)
+				),
+				signals: new FolderSignals(
+					$this->createMock(LoggerInterface::class),
+					new FolderDenialAuditDispatcher($this->createMock(AuditTrailMapper::class), $this->createMock(LoggerInterface::class))
+				)
 			)
 		);
 		$fileService = $this->createMock(FileService::class);
@@ -331,15 +357,20 @@ class FolderManagementHandlerFirstUploadTest extends TestCase {
 
 		$handler = new FolderManagementHandler(
 			services: new FolderManagementHandlerServices(
-				rootFolder: $rootFolder,
-				objectEntityMapper: $this->createMock(MagicMapper::class),
-				registerMapper: $this->registerMapper,
-				userSession: $this->createMock(IUserSession::class),
-				groupManager: $this->createMock(IGroupManager::class),
-				logger: $this->createMock(LoggerInterface::class),
-				eventDispatcher: new FolderDenialAuditDispatcher($this->createMock(AuditTrailMapper::class), $this->createMock(LoggerInterface::class)),
-				mountCache: $this->createMock(IUserMountCache::class),
-				folderRecorder: $this->recorder
+				tree: new FolderTree($rootFolder, $this->createMock(IUserMountCache::class)),
+				records: new FolderRecordMappers(
+					$this->createMock(MagicMapper::class),
+					$this->registerMapper,
+					$this->recorder
+				),
+				caller: new FolderCaller(
+					$this->createMock(IUserSession::class),
+					$this->createMock(IGroupManager::class)
+				),
+				signals: new FolderSignals(
+					$this->createMock(LoggerInterface::class),
+					new FolderDenialAuditDispatcher($this->createMock(AuditTrailMapper::class), $this->createMock(LoggerInterface::class))
+				)
 			)
 		);
 		$fileService = $this->createMock(FileService::class);
@@ -369,15 +400,20 @@ class FolderManagementHandlerFirstUploadTest extends TestCase {
 
 		$handler = new FolderManagementHandler(
 			services: new FolderManagementHandlerServices(
-				rootFolder: $rootFolder,
-				objectEntityMapper: $this->createMock(MagicMapper::class),
-				registerMapper: $this->registerMapper,
-				userSession: $this->createMock(IUserSession::class),
-				groupManager: $this->createMock(IGroupManager::class),
-				logger: $this->createMock(LoggerInterface::class),
-				eventDispatcher: new FolderDenialAuditDispatcher($this->createMock(AuditTrailMapper::class), $this->createMock(LoggerInterface::class)),
-				mountCache: $this->createMock(IUserMountCache::class),
-				folderRecorder: $this->recorder
+				tree: new FolderTree($rootFolder, $this->createMock(IUserMountCache::class)),
+				records: new FolderRecordMappers(
+					$this->createMock(MagicMapper::class),
+					$this->registerMapper,
+					$this->recorder
+				),
+				caller: new FolderCaller(
+					$this->createMock(IUserSession::class),
+					$this->createMock(IGroupManager::class)
+				),
+				signals: new FolderSignals(
+					$this->createMock(LoggerInterface::class),
+					new FolderDenialAuditDispatcher($this->createMock(AuditTrailMapper::class), $this->createMock(LoggerInterface::class))
+				)
 			)
 		);
 		$fileService = $this->createMock(FileService::class);
@@ -404,7 +440,7 @@ class FolderManagementHandlerFirstUploadTest extends TestCase {
 		$appConfig->method('getValueString')->willReturnCallback(
 			static fn (string $app, string $key, string $default = ''): string => $key === 'document_store_root' ? 'Documents' : $default
 		);
-		$handler = new FolderManagementHandler(services: new FolderManagementHandlerServices(...array_diff_key($this->collaborators, ['fileService' => true])), fileService: $this->collaborators['fileService'], documentStore: new \OCA\OpenRegister\Service\File\DocumentStore(appConfig: $appConfig, rootFolder: $this->collaborators['rootFolder']));
+		$handler = new FolderManagementHandler(services: $this->servicesFromCollaborators(), fileService: $this->collaborators['fileService'], documentStore: new \OCA\OpenRegister\Service\File\DocumentStore(appConfig: $appConfig, rootFolder: $this->collaborators['rootFolder']));
 		$this->recorder->method('record')->willReturn(true);
 
 		$handler->getObjectFolder(objectEntity: $this->object(uuid: 'object-1'));

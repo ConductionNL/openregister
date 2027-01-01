@@ -20,38 +20,39 @@ use OCA\OpenRegister\Db\SchemaMapper;
 use OCA\OpenRegister\Service\Object\DataManipulationHandler;
 use OCA\OpenRegister\Service\Object\SaveObject;
 use OCA\OpenRegister\Service\Object\UtilityHandler;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 
 /**
  * The ownership check compares the object's stored register and schema with the ids of the
  * loaded source entities, whatever form the caller named them in.
- *
- * @covers \OCA\OpenRegister\Service\Object\MigrationHandler
- * @uses   \OCA\OpenRegister\Db\ObjectEntity
- * @uses   \OCA\OpenRegister\Db\Register
- * @uses   \OCA\OpenRegister\Db\Schema
- * @uses   \OCA\OpenRegister\Service\Object\MigrationRun
- * @uses   \OCA\OpenRegister\Service\Object\MigrationSide
- * @uses   \OCA\OpenRegister\Service\Object\MoveAddress
- * @uses   \OCA\OpenRegister\Service\Object\MoveObject
- * @uses   \OCA\OpenRegister\Service\Object\ObjectMove
- * @uses \OCA\OpenRegister\Db\AuditTrail\NamedActor
- * @uses \OCA\OpenRegister\Db\AuditTrail\ObjectAuditEvent
- * @uses \OCA\OpenRegister\Db\AuditTrail\ObjectAuditEventOptions
- * @uses \OCA\OpenRegister\Db\RegisterSchema
- * @uses \OCA\OpenRegister\Event\AbstractObjectEntityEvent
- * @uses \OCA\OpenRegister\Event\AbstractPreWriteObjectEvent
- * @uses \OCA\OpenRegister\Kernel\Contracts\ObjectMigration
- * @uses \OCA\OpenRegister\Kernel\Contracts\RegisterSchemaRef
- * @uses \OCA\OpenRegister\Service\Object\FileWriteGuard
- * @uses \OCA\OpenRegister\Service\Object\MigrationMapping
- * @uses \OCA\OpenRegister\Service\Object\MigrationStorage
- * @uses \OCA\OpenRegister\Service\Object\ObjectChangeRecording
- * @uses   \OCA\OpenRegister\Db\AuditTrail\AuditedChange
- * @uses   \OCA\OpenRegister\Kernel\Contracts\Core\ObjectAuditEntry
- * @uses   \OCA\OpenRegister\Db\AuditTrail\AuditedChangeDetails
  */
+#[CoversClass(\OCA\OpenRegister\Service\Object\MigrationHandler::class)]
+#[UsesClass(\OCA\OpenRegister\Db\ObjectEntity::class)]
+#[UsesClass(\OCA\OpenRegister\Db\Register::class)]
+#[UsesClass(\OCA\OpenRegister\Db\Schema::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Object\MigrationRun::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Object\MigrationSide::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Object\MoveAddress::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Object\MoveObject::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Object\ObjectMove::class)]
+#[UsesClass(\OCA\OpenRegister\Db\AuditTrail\NamedActor::class)]
+#[UsesClass(\OCA\OpenRegister\Db\AuditTrail\ObjectAuditEvent::class)]
+#[UsesClass(\OCA\OpenRegister\Db\AuditTrail\ObjectAuditEventOptions::class)]
+#[UsesClass(\OCA\OpenRegister\Db\RegisterSchema::class)]
+#[UsesClass(\OCA\OpenRegister\Event\AbstractObjectEntityEvent::class)]
+#[UsesClass(\OCA\OpenRegister\Event\AbstractPreWriteObjectEvent::class)]
+#[UsesClass(\OCA\OpenRegister\Kernel\Contracts\ObjectMigration::class)]
+#[UsesClass(\OCA\OpenRegister\Kernel\Contracts\RegisterSchemaRef::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Object\FileWriteGuard::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Object\MigrationMapping::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Object\MigrationStorage::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Object\ObjectChangeRecording::class)]
+#[UsesClass(\OCA\OpenRegister\Db\AuditTrail\AuditedChange::class)]
+#[UsesClass(\OCA\OpenRegister\Kernel\Contracts\Core\ObjectAuditEntry::class)]
+#[UsesClass(\OCA\OpenRegister\Db\AuditTrail\AuditedChangeDetails::class)]
 class MigrationHandlerSlugSourceTest extends TestCase {
 
 	use BuildsMigrationHandler;
@@ -145,7 +146,7 @@ class MigrationHandlerSlugSourceTest extends TestCase {
 
 		$mapper = $this->createMock(MagicMapper::class);
 		$mapper->method('findMultiple')->willReturn([$object]);
-		$mapper->method('findInRegisterSchemaTable')->willReturn($object);
+		$mapper->method('findInTable')->willReturn($object);
 		$mapper->method('update')->willReturnCallback(
 			function (ObjectEntity $entity): ObjectEntity {
 				$this->updated[] = $entity;

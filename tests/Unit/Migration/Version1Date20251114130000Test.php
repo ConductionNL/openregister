@@ -20,8 +20,6 @@ use PHPUnit\Framework\TestCase;
 /**
  * The move of a schema's single `extend` parent into `all_of`, then the drop of `extend`.
  *
- * @covers \OCA\OpenRegister\Migration\Version1Date20251114130000
- *
  * @spec openspec/changes/unit-test-coverage/tasks.md
  */
 class Version1Date20251114130000Test extends TestCase {

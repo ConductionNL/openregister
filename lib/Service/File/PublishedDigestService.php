@@ -145,16 +145,30 @@ class PublishedDigestService {
 			$makePublic();
 			$this->db->commit();
 		} catch (Throwable $e) {
-			$this->db->rollBack();
-			$this->logger->error(
-				message: '[PublishedDigestService] The file stays private: ' . $e->getMessage(),
-				context: ['fileId' => $record->getFileId(), 'objectUuid' => $record->getObjectUuid()]
-			);
-			throw $e;
+			$this->abandonPublication(record: $record, error: $e);
 		}
 
 		return $record;
 	}//end publishSealed()
+
+	/**
+	 * Roll back a publication that failed, log why the file stays private and rethrow.
+	 *
+	 * @param FileDigest $record The record that was being written.
+	 * @param Throwable  $error  Why the publication failed.
+	 *
+	 * @return void
+	 *
+	 * @throws Throwable Always: the error it was given.
+	 */
+	private function abandonPublication(FileDigest $record, Throwable $error): void {
+		$this->db->rollBack();
+		$this->logger->error(
+			message: '[PublishedDigestService] The file stays private: ' . $error->getMessage(),
+			context: ['fileId' => $record->getFileId(), 'objectUuid' => $record->getObjectUuid()]
+		);
+		throw $error;
+	}//end abandonPublication()
 
 	/**
 	 * Close the open record of a file that stopped being public.
@@ -193,16 +207,7 @@ class PublishedDigestService {
 	 * @spec openspec/specs/file-actions/spec.md#requirement-a-files-digest-is-recorded-and-sealed-when-it-becomes-public-req-pfd-001
 	 */
 	public function digestOf(File $file): array {
-		try {
-			$handle = $file->fopen('r');
-		} catch (Throwable $e) {
-			throw new Exception('The file was not published: its digest could not be computed: ' . $e->getMessage(), 0, $e);
-		}
-
-		if (is_resource($handle) === false) {
-			throw new Exception('The file was not published: its digest could not be computed: the file cannot be opened for reading');
-		}
-
+		$handle = self::readHandle(file: $file);
 		try {
 			$context = hash_init('sha256');
 			$size = 0;
@@ -216,6 +221,29 @@ class PublishedDigestService {
 			fclose($handle);
 		}
 	}//end digestOf()
+
+	/**
+	 * Open a file for reading, for its digest.
+	 *
+	 * @param File $file The file.
+	 *
+	 * @return resource The open handle.
+	 *
+	 * @throws Exception When the file cannot be opened for reading.
+	 */
+	private static function readHandle(File $file) {
+		try {
+			$handle = $file->fopen('r');
+		} catch (Throwable $e) {
+			throw new Exception('The file was not published: its digest could not be computed: ' . $e->getMessage(), 0, $e);
+		}
+
+		if (is_resource($handle) === false) {
+			throw new Exception('The file was not published: its digest could not be computed: the file cannot be opened for reading');
+		}
+
+		return $handle;
+	}//end readHandle()
 
 	/**
 	 * Check a published file against its record.
@@ -274,22 +302,26 @@ class PublishedDigestService {
 	 * @spec openspec/specs/file-actions/spec.md#requirement-a-published-file-is-checked-against-its-digest-when-it-is-read-req-pfd-002
 	 */
 	public function flagMismatch(FileDigest $record, string $current): void {
-		$this->digests->flagMismatch(id: (int)$record->getId(), moment: new DateTime(), current: $current);
+		$found = new FileDigest();
+		$found->setId((int)$record->getId());
+		$found->setMismatchAt(new DateTime());
+		$found->setMismatchSha256($current);
+		$this->digests->flagMismatch(found: $found);
 	}//end flagMismatch()
 
 	/**
 	 * Write the audit row of a published file whose bytes changed.
 	 *
-	 * @param ObjectEntity $object  The object the file belongs to.
-	 * @param FileDigest   $record  The open record.
-	 * @param string       $current The digest the file has now, '' when it is gone.
+	 * @param ObjectEntity                               $object   The object the file belongs to.
+	 * @param array{record: FileDigest, current: string} $mismatch The open record, and the digest the file has now
+	 *                                                             ('' when it is gone).
 	 *
 	 * @return void
 	 *
 	 * @spec openspec/specs/file-actions/spec.md#requirement-a-published-file-is-checked-against-its-digest-when-it-is-read-req-pfd-002
 	 */
-	public function recordMismatch(ObjectEntity $object, FileDigest $record, string $current): void {
-		$this->trail->recordMismatch(object: $object, record: $record, current: $current);
+	public function recordMismatch(ObjectEntity $object, array $mismatch): void {
+		$this->trail->recordMismatch(object: $object, record: $mismatch['record'], current: $mismatch['current']);
 	}//end recordMismatch()
 
 	/**
@@ -331,7 +363,7 @@ class PublishedDigestService {
 	private function recordDigest(FileDigest $record): FileDigest {
 		try {
 			$record = $this->digests->insert(entity: $record);
-			$this->digests->closeOpenForFile(fileId: (int)$record->getFileId(), moment: $record->getPublishedAt(), keepId: $record->getId());
+			$this->digests->closeOthersThan(kept: $record);
 
 			$this->trail->stampMetadata(fileId: (int)$record->getFileId(), sha256: (string)$record->getSha256());
 		} catch (Throwable $e) {

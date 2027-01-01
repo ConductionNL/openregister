@@ -29,17 +29,17 @@ use DateTime;
 use OCA\OpenRegister\Db\RuleRun;
 use OCA\OpenRegister\Db\RuleRunMapper;
 use OCP\IDBConnection;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 
-/**
- * @covers \OCA\OpenRegister\Db\RuleRunMapper
- * @uses   \OCA\OpenRegister\Db\QueryPage
- * @uses   \OCA\OpenRegister\Db\RuleRun
- * @uses   \OCA\OpenRegister\Db\RuleRunFilter
- * @uses   \OCA\OpenRegister\Db\RuleRunSelection
- * @uses   \OCA\OpenRegister\Kernel\Contracts\ListQuery
- * @uses \OCA\OpenRegister\AppInfo\ClassAliasMap
- */
+#[CoversClass(\OCA\OpenRegister\Db\RuleRunMapper::class)]
+#[UsesClass(\OCA\OpenRegister\Db\QueryPage::class)]
+#[UsesClass(\OCA\OpenRegister\Db\RuleRun::class)]
+#[UsesClass(\OCA\OpenRegister\Db\RuleRunFilter::class)]
+#[UsesClass(\OCA\OpenRegister\Db\RuleRunSelection::class)]
+#[UsesClass(\OCA\OpenRegister\Kernel\Contracts\ListQuery::class)]
+#[UsesClass(\OCA\OpenRegister\AppInfo\ClassAliasMap::class)]
 final class RuleRunMapperQueriesGoldenTest extends TestCase {
 	use RecordingQueryBuilderTrait;
 

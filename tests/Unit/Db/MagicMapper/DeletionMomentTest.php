@@ -25,15 +25,15 @@ namespace OCA\OpenRegister\Tests\Unit\Db\MagicMapper;
 use DateTime;
 use OCA\OpenRegister\Db\MagicMapper\DeletedFilter;
 use OCA\OpenRegister\Db\MagicMapper\DeletionMoment;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 
 /**
  * Pins DeletionMoment::of and that DeletedFilter::deletedAt answers the same.
- *
- * @covers \OCA\OpenRegister\Db\MagicMapper\DeletionMoment
- * @covers \OCA\OpenRegister\Db\MagicMapper\DeletedFilter
  */
+#[CoversClass(\OCA\OpenRegister\Db\MagicMapper\DeletionMoment::class)]
+#[CoversClass(\OCA\OpenRegister\Db\MagicMapper\DeletedFilter::class)]
 final class DeletionMomentTest extends TestCase {
 
 	/**

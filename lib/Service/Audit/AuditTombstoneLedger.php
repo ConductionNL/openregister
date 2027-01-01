@@ -292,7 +292,8 @@ class AuditTombstoneLedger implements AuditTombstoneLedgerInterface {
 		do {
 			$rows = $this->ledgerAfter(afterId: $afterId);
 			$windowFull = count($rows) === self::WINDOW;
-			[$walk, $afterId] = $this->walkWindow(walk: $walk, rows: $rows, afterId: $afterId);
+			[$walk, $lastId] = $this->walkWindow(walk: $walk, rows: $rows);
+			$afterId = ($lastId ?? $afterId);
 		} while ($windowFull === true && $walk['brokenAt'] === null);
 
 		return $walk;
@@ -301,23 +302,23 @@ class AuditTombstoneLedger implements AuditTombstoneLedgerInterface {
 	/**
 	 * Carry the ledger walk over one window, stopping at the first broken link.
 	 *
-	 * @param array{previousHash: string, seenKeyed: bool, verified: int, unkeyed: int, brokenAt: int|null} $walk    The walk so far.
-	 * @param array<int, array<string, mixed>>                                                           $rows    The window's ledger rows.
-	 * @param int                                                                                        $afterId The last id walked.
+	 * @param array{previousHash: string, seenKeyed: bool, verified: int, unkeyed: int, brokenAt: int|null} $walk The walk so far.
+	 * @param array<int, array<string, mixed>>                                                           $rows The window's ledger rows.
 	 *
-	 * @return array{0: array{previousHash: string, seenKeyed: bool, verified: int, unkeyed: int, brokenAt: int|null}, 1: int}
-	 *     The walk and the last id walked.
+	 * @return array{0: array{previousHash: string, seenKeyed: bool, verified: int, unkeyed: int, brokenAt: int|null}, 1: int|null}
+	 *     The walk and the last id walked in this window, null for an empty window.
 	 */
-	private function walkWindow(array $walk, array $rows, int $afterId): array {
+	private function walkWindow(array $walk, array $rows): array {
+		$lastId = null;
 		foreach ($rows as $row) {
-			$afterId = (int)$row['id'];
+			$lastId = (int)$row['id'];
 			$walk = $this->verifyEntry(walk: $walk, row: $row);
 			if ($walk['brokenAt'] !== null) {
 				break;
 			}
 		}
 
-		return [$walk, $afterId];
+		return [$walk, $lastId];
 	}//end walkWindow()
 
 	/**
@@ -330,7 +331,7 @@ class AuditTombstoneLedger implements AuditTombstoneLedgerInterface {
 	 */
 	private function verifyEntry(array $walk, array $row): array {
 		$keyed = $this->links->isKeyed(row: $row);
-		if ($this->breaksChain(walk: $walk, row: $row, keyed: $keyed) === true) {
+		if ($this->breaksChain(walk: $walk, row: $row) === true) {
 			$walk['brokenAt'] = (int)$row['id'];
 			return $walk;
 		}
@@ -349,19 +350,31 @@ class AuditTombstoneLedger implements AuditTombstoneLedgerInterface {
 	 * Whether a row breaks the chain: a keyed-to-unkeyed downgrade, a keyed row
 	 * this instance cannot check, a wrong back link or a wrong hash.
 	 *
-	 * @param array<string, mixed> $walk  The walk so far.
-	 * @param array<string, mixed> $row   The ledger row.
-	 * @param bool                 $keyed Whether the row is keyed.
+	 * @param array<string, mixed> $walk The walk so far.
+	 * @param array<string, mixed> $row  The ledger row.
 	 *
 	 * @return bool
 	 */
-	private function breaksChain(array $walk, array $row, bool $keyed): bool {
+	private function breaksChain(array $walk, array $row): bool {
+		$keyed = $this->links->isKeyed(row: $row);
 		$downgraded = ($keyed === false && $walk['seenKeyed'] === true);
 		$unverifiable = ($keyed === true && $this->links->canKey() === false);
-		return $downgraded === true || $unverifiable === true
-			|| (string)$row['previous_hash'] !== $walk['previousHash']
-			|| $this->links->link(previousHash: $walk['previousHash'], entry: $this->links->entryOf(row: $row), keyed: $keyed) !== (string)$row['hash'];
+		return $downgraded === true || $unverifiable === true || $this->linkBroken(walk: $walk, row: $row) === true;
 	}//end breaksChain()
+
+	/**
+	 * Whether a row's back link or its own hash differs from what the walk computes.
+	 *
+	 * @param array<string, mixed> $walk The walk so far.
+	 * @param array<string, mixed> $row  The ledger row.
+	 *
+	 * @return bool True when the back link or the hash is wrong.
+	 */
+	private function linkBroken(array $walk, array $row): bool {
+		$keyed = $this->links->isKeyed(row: $row);
+		return (string)$row['previous_hash'] !== $walk['previousHash']
+			|| $this->links->link(previousHash: $walk['previousHash'], entry: $this->links->entryOf(row: $row), keyed: $keyed) !== (string)$row['hash'];
+	}//end linkBroken()
 
 	/**
 	 * Append entries for the given rows onto the ledger head; the caller holds the lock.
@@ -401,7 +414,7 @@ class AuditTombstoneLedger implements AuditTombstoneLedgerInterface {
 		foreach ($fresh as $auditId => $auditHash) {
 			$entry = ['auditHash' => $auditHash, 'auditId' => (int)$auditId, 'purgedAt' => $purgedAt, 'reason' => $reason];
 			$hash = $this->links->link(previousHash: $previousHash, entry: $entry, keyed: $keyed);
-			$this->insertEntry(entry: $entry, keyed: $keyed, previousHash: $previousHash, hash: $hash);
+			$this->insertEntry(entry: $entry, link: ['keyed' => $keyed, 'previousHash' => $previousHash, 'hash' => $hash]);
 			$previousHash = $hash;
 			$appended++;
 		}
@@ -413,22 +426,21 @@ class AuditTombstoneLedger implements AuditTombstoneLedgerInterface {
 	 * Write one ledger row.
 	 *
 	 * @param array{auditHash: string, auditId: int, purgedAt: string, reason: string} $entry The entry.
-	 * @param bool   $keyed        Whether the link is an HMAC.
-	 * @param string $previousHash The link it chains onto.
-	 * @param string $hash         Its own link.
+	 * @param array{keyed: bool, previousHash: string, hash: string}                  $link  Whether the link is an HMAC,
+	 *                                                                                       the link it chains onto and its own link.
 	 *
 	 * @return void
 	 */
-	private function insertEntry(array $entry, bool $keyed, string $previousHash, string $hash): void {
+	private function insertEntry(array $entry, array $link): void {
 		$qb = $this->db->getQueryBuilder();
 		$qb->insert(self::TABLE)->values([
 			'audit_id' => $qb->createNamedParameter($entry['auditId'], IQueryBuilder::PARAM_INT),
 			'audit_hash' => $qb->createNamedParameter($entry['auditHash']),
 			'reason' => $qb->createNamedParameter($entry['reason']),
 			'purged_at' => $qb->createNamedParameter($entry['purgedAt']),
-			'keyed' => $qb->createNamedParameter($keyed, IQueryBuilder::PARAM_BOOL),
-			'previous_hash' => $qb->createNamedParameter($previousHash),
-			'hash' => $qb->createNamedParameter($hash),
+			'keyed' => $qb->createNamedParameter($link['keyed'], IQueryBuilder::PARAM_BOOL),
+			'previous_hash' => $qb->createNamedParameter($link['previousHash']),
+			'hash' => $qb->createNamedParameter($link['hash']),
 		]);
 		$qb->executeStatement();
 	}//end insertEntry()

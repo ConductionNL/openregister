@@ -29,9 +29,6 @@ use OCP\DB\ISchemaWrapper;
 use OCP\Migration\IOutput;
 use PHPUnit\Framework\TestCase;
 
-/**
- * @covers \OCA\OpenRegister\Migration\Version1Date20260803000100
- */
 class Version1Date20260803000100Test extends TestCase {
 	use SchemaTableMockTrait;
 

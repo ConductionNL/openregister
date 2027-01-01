@@ -10,7 +10,7 @@
  * lookup misses) — accepted `_rbac`/`_multitenancy` parameters but never
  * applied them. A non-admin authenticated caller could therefore read ANY
  * object by UUID across ANY organisation, bypassing the multitenancy
- * boundary the scoped lookup (`findInRegisterSchemaTable`) already enforces
+ * boundary the scoped lookup (`findInTable`) already enforces
  * via `MagicSearchHandler::applyAccessControlToQuery()`.
  *
  * The fix re-runs that SAME access-control check against the one candidate
@@ -34,6 +34,8 @@ declare(strict_types=1);
 
 namespace OCA\OpenRegister\Tests\Unit\Db\MagicMapper;
 
+use OCA\OpenRegister\Db\RegisterSchema;
+use OCA\OpenRegister\Tests\Unit\Db\MagicMapper\Support\MagicMapperFields;
 use Doctrine\DBAL\Platforms\PostgreSQLPlatform;
 use OCA\OpenRegister\Db\MagicMapper\ReadPosture;
 use OCA\OpenRegister\Db\MagicMapper\MagicReadTable;
@@ -477,10 +479,7 @@ class MagicMapperFindAcrossAllMagicTablesAccessControlTest extends TestCase {
 				return $object;
 			}
 		);
-
-		$statisticsProperty = new \ReflectionProperty(MagicMapper::class, 'statisticsHandler');
-		$statisticsProperty->setAccessible(true);
-		$statisticsProperty->setValue($mapper, $statisticsHandler);
+		MagicMapperFields::set('statisticsHandler', $mapper, $statisticsHandler);
 
 		$searchHandler = $this->createMock(MagicSearchHandler::class);
 		$searchHandler->method('applyAccessControlToQuery')->willReturnCallback(
@@ -499,10 +498,7 @@ class MagicMapperFindAcrossAllMagicTablesAccessControlTest extends TestCase {
 				];
 			}
 		);
-
-		$searchProperty = new \ReflectionProperty(MagicMapper::class, 'searchHandler');
-		$searchProperty->setAccessible(true);
-		$searchProperty->setValue($mapper, $searchHandler);
+		MagicMapperFields::set('searchHandler', $mapper, $searchHandler);
 
 		$this->registerMapper->method('find')->willReturnCallback(
 			function (int $id) {
@@ -768,9 +764,7 @@ class MagicMapperFindAcrossAllMagicTablesAccessControlTest extends TestCase {
 		$mapper = $this->makeMapper();
 		$rbac   = $this->createMock(\OCA\OpenRegister\Db\MagicMapper\MagicRbacHandler::class);
 		$rbac->method('administratorClassificationSql')->willReturn("`level` IN ('open')");
-		$property = new \ReflectionProperty(MagicMapper::class, 'rbacHandler');
-		$property->setAccessible(true);
-		$property->setValue($mapper, $rbac);
+		MagicMapperFields::set('rbacHandler', $mapper, $rbac);
 
 		try {
 			$mapper->findAcross(find: new MagicIdentifierFind(identifier: 'uuid-team-only'), _rbac: false, _multitenancy: false);

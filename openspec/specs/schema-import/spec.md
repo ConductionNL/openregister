@@ -41,25 +41,23 @@ producing a register schema where:
 - THEN a schema is created with exactly those four properties
 - AND `birthDate` has type `string` with `format: date`, and `email` carries the Schema.org description
 - AND `configuration.jsonld` maps the schema to `https://schema.org/Person` and each property to its Schema.org term
-- @e2e exclude behaviour asserted in unit tests, no screen of its own; asserted by phpunit:Service\SchemaImport\SchemaOrgImporterTest::testImportPersonSubset and phpunit:Service\SchemaImport\SchemaOrgImporterTest::testJsonLdBlockPreFilled
 
 #### Scenario: JSON-LD output of an imported type is Schema.org-conformant
 - GIVEN a schema imported from `schema:Person`
 - WHEN an object of that schema is requested with `Accept: application/ld+json`
 - THEN the serialized `@type` resolves to `https://schema.org/Person`
 - AND the imported properties resolve to `https://schema.org/...` terms via the pre-filled mapping
+- @e2e exclude {a JSON-LD response with no screen of its own; asserted by SchemaOrgImportJsonLdOutputTest::testJsonLdOutputOfAnImportedTypeIsSchemaOrgConformant (phpunit)}
 
 #### Scenario: Ancestor properties are opt-in
 - GIVEN `Person` is a subtype of `Thing`
 - WHEN `Person` is imported without the include-ancestors option
 - THEN `Thing`-level properties such as `name` and `description` are not included
 - AND importing with include-ancestors adds them
-- @e2e exclude covered by tests/Unit/Service/SchemaImport/SchemaOrgImporterTest.php::testAncestorPropertiesAreOptIn (phpunit)
 
 #### Scenario: Unknown type fails clearly
 - WHEN a type `Persoon` (not in the Schema.org vocabulary) is imported
 - THEN the request fails with HTTP 404 identifying the unknown reference
-- @e2e exclude {importer refusal asserted in unit tests; asserted by phpunit:Service\SchemaImport\SchemaOrgImporterTest::testUnknownTypeThrows404 (SchemaImportException with HTTP status 404 whose message names Persoon)}
 
 ### Requirement: GGM objecttypes MUST be importable as register schemas
 
@@ -86,7 +84,6 @@ an uploaded GGM export file — producing a register schema where:
 - WHEN a GGM objecttype (e.g. a municipal domain objecttype) is imported
 - THEN the schema's title and description are the objecttype's Dutch name and definition
 - AND each attribute's type maps per the GGM mapping table
-- @e2e exclude behaviour asserted in unit tests, no screen of its own; asserted by phpunit:Service\SchemaImport\GgmImporterTest::testImportPreservesDutchMetadata and phpunit:Service\SchemaImport\GgmImporterTest::testAttributeTypeMappingTable
 
 #### Scenario: Referentielijst becomes an enum
 - GIVEN an imported objecttype with an attribute bound to a referentielijst whose values are in the source
@@ -120,12 +117,10 @@ which snapshot versions are bundled.
 - WHEN the Schema.org discovery endpoint is queried with `q=person`
 - THEN the results include `Person` with its IRI, description, and parent type `Thing`
 - AND the response carries the Schema.org snapshot version
-- @e2e exclude {discovery API asserted in unit tests; asserted by phpunit:Service\SchemaImport\SchemaOrgImporterTest::testDiscoveryFindsPersonWithParent (Person with IRI https://schema.org/Person, a description, parent Thing, snapshotVersion) and Service\SchemaImport\SchemaImportServiceTest::testDiscoverSchemaOrg (the response carries snapshotVersion)}
 
 #### Scenario: Search GGM objecttypes
 - WHEN the GGM discovery endpoint is queried with a Dutch term
 - THEN matching objecttypes are returned with their Dutch definitions and the GGM release version
-- @e2e exclude {discovery API asserted in unit tests; asserted by phpunit:Service\SchemaImport\GgmImporterTest::testDiscovery (zaak finds ZAAK with its Dutch definitie and snapshotVersion ggm-2.2.0)}
 
 ### Requirement: Schema upload MUST detect or be told its dialect and reject unidentifiable input
 
@@ -183,7 +178,6 @@ Provenance MUST be visible via the schemas API.
 - GIVEN a schema imported from `schema:Person` (snapshot vX)
 - WHEN the schema is read via the API
 - THEN its configuration exposes dialect `schema.org`, source `https://schema.org/Person`, snapshot version, and import timestamp
-- @e2e exclude behaviour asserted in unit tests, no screen of its own; asserted by phpunit:Service\SchemaImport\SchemaOrgImporterTest::testBaselineRecordedInProvenance
 
 #### Scenario: Update-from-source previews the diff
 - GIVEN an imported schema and a newer source snapshot that adds a property
@@ -223,6 +217,39 @@ When an app's upgrade imports a schema, a property the app ships that the instan
 - **WHEN** an upgrade that still ships `maxLength` runs
 - **THEN** `toelichting` keeps no `maxLength` and the part is reported as preserved
 - @e2e exclude behaviour with no screen of its own, asserted by the unit test; asserted by phpunit:Service\ShippedBaseline\ShippedConfigurationGuardTest::testALeafRemovedLocallyStaysRemoved
+
+### Requirement: An untyped property stays untyped on import
+
+A schema property that an imported descriptor declares without a `type` SHALL be stored without one. The import SHALL NOT narrow it to `string`, so a property whose values come in several shapes (a boolean or a date) keeps accepting all of them. A property with a `type` SHALL keep exactly the type it declares, a list of types included. A null `type` declares nothing and is dropped. A property that declares only a `format` is typed `string`, the type every format belongs to. A schema already stored with a `type: string` an earlier import wrote by default is not changed by this: a stored `string` cannot be told apart from a declared one.
+
+#### Scenario: an untyped property keeps no type on import
+
+- **GIVEN** an app register fragment whose schema declares `"lts": {"title": "LTS", "description": "Long-term support"}` with no `type`
+- **WHEN** the fragment is imported
+- **THEN** the stored schema's `lts` has no `type` key
+- @e2e exclude behaviour with no screen of its own, asserted by the unit test; asserted by phpunit:Service\Configuration\ImportHandlerTest::testImportSchemaKeepsAnUntypedPropertyUntyped
+
+#### Scenario: a typed property keeps its declared type
+
+- **GIVEN** a fragment property with `type: integer` or `type: ["string", "null"]`
+- **WHEN** it is imported
+- **THEN** its type is kept exactly as declared
+- @e2e exclude behaviour with no screen of its own, asserted by the unit test; asserted by phpunit:Service\Configuration\ImportedSchemaShapeTest::testAPropertyLeavesInItsExpectedShape
+
+#### Scenario: values of any shape of an untyped property round-trip with their own type
+
+- **GIVEN** a stored schema whose `lts` property has no `type` and no `format`
+- **WHEN** objects are saved with `lts: false`, `lts: true` and `lts: "2024-11-01"`
+- **THEN** all three are stored, in a JSON column, and a read returns the JSON type that was written (`false`, not `0` or `""`; `"1"` stays a string)
+- @e2e exclude behaviour with no screen of its own, asserted by the unit test; asserted by phpunit:Db\MagicMapper\UntypedPropertyStorageTest::testAValueRoundTripsWithItsOwnType
+
+#### Scenario: a column stored before keeps its values when it becomes JSON
+
+- **GIVEN** an untyped property whose magic-table column was created as text, holding `"5"` and `"Hello"`
+- **WHEN** the table is synced on PostgreSQL
+- **THEN** the column becomes JSON with every old value stored as a JSON string, so `"5"` still reads as the string `"5"`
+- AND a schema stored before this change with the defaulted `type: string` is left as it is: a stored `string` cannot be told apart from a declared one
+- @e2e exclude a DDL step with no screen of its own; asserted by phpunit:Db\MagicMapper\MagicColumnRetyperTest::testAnUntypedTextColumnBecomesJsonKeepingItsValues
 
 ### Requirement: A schema retired from a descriptor MUST be removable from the instance
 

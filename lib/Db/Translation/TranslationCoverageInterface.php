@@ -66,7 +66,7 @@ interface TranslationCoverageInterface {
 	 *
 	 * @return string|null Dominant source language, or null when no rows exist.
 	 *
-	 * @spec openspec/changes/i18n-source-of-truth/tasks.md#phase-3
+	 * @spec openspec/specs/i18n-source-of-truth/spec.md
 	 */
 	public function getDominantSourceLanguage(string $objectUuid): ?string;
 
@@ -106,7 +106,7 @@ interface TranslationCoverageInterface {
 	 *
 	 * @return Translation[]
 	 *
-	 * @spec openspec/changes/i18n-source-of-truth/tasks.md#phase-3
+	 * @spec openspec/specs/i18n-source-of-truth/spec.md
 	 */
 	public function search(TranslationFilter $filter, ?string $query, int $limit, bool $isOutOfDate): array;
 }//end interface

@@ -15,7 +15,7 @@
  *
  * @link https://conduction.nl
  *
- * @spec openspec/changes/text-extraction-object-chunk-key/specs/text-extraction/spec.md
+ * @spec openspec/specs/text-extraction/spec.md#requirement-an-objects-chunks-are-keyed-by-the-objects-uuid-req-006
  */
 
 declare(strict_types=1);

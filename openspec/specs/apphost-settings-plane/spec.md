@@ -2,7 +2,7 @@
 
 ## Purpose
 
-Requirements for apphost-settings-plane, added by change settings-change-audit.
+Requirements for apphost-settings-plane: the generic settings, preferences, register-configuration and exception-translation building blocks (change apphost-settings-plane), and the settings audit and feature toggles (change settings-change-audit).
 
 ## Requirements
 
@@ -24,6 +24,7 @@ be recorded with both values masked. Per-user preferences SHALL NOT be audited.
 - **GIVEN** an app with `retentionDays` 30
 - **WHEN** an administrator sets it to 90
 - **THEN** the audit trail holds a `settings.updated` entry with app, `retentionDays`, 30, 90 and the administrator, verifiable on the chain
+- @e2e exclude an audit row with no screen of its own; asserted by phpunit:OCA\OpenRegister\Tests\Unit\Service\Rbac\SettingsChangeAuditorTest::testAChangedKeyBecomesOneRow (one settings.updated row with app, key, old and new value; seen red with the old value recorded as the new one), the actor by testWithNoSessionTheActorIsTheSystem
 
 #### Scenario: a rotated secret is recorded but not readable
 

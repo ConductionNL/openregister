@@ -23,7 +23,7 @@ declare(strict_types=1);
 namespace OCA\OpenRegister\BackgroundJob;
 
 use DateTimeImmutable;
-use OCA\OpenRegister\Service\Quality\QualityAuditService;
+use OCA\OpenRegister\Service\Quality\QualityAuditServiceInterface;
 use OCP\AppFramework\Utility\ITimeFactory;
 use OCP\BackgroundJob\TimedJob;
 use Psr\Log\LoggerInterface;
@@ -40,13 +40,13 @@ class QualityAuditScheduleJob extends TimedJob {
 	/**
 	 * Constructor.
 	 *
-	 * @param ITimeFactory        $time    The clock.
-	 * @param QualityAuditService $audits  The audits.
-	 * @param LoggerInterface     $logger  The logger.
+	 * @param ITimeFactory                 $time   The clock.
+	 * @param QualityAuditServiceInterface $audits The audits.
+	 * @param LoggerInterface              $logger The logger.
 	 */
 	public function __construct(
 		ITimeFactory $time,
-		private readonly QualityAuditService $audits,
+		private readonly QualityAuditServiceInterface $audits,
 		private readonly LoggerInterface $logger,
 	) {
 		parent::__construct(time: $time);
@@ -68,21 +68,29 @@ class QualityAuditScheduleJob extends TimedJob {
 	 */
 	#[\Override]
 	protected function run($argument): void {
-		try {
-			$ran = $this->audits->runDue(now: new DateTimeImmutable('@'.$this->time->getTime()));
-		} catch (Throwable $e) {
-			$this->logger->warning(
-				'[QualityAuditSchedule] Pass failed: '.$e->getMessage(),
-				['file' => __FILE__, 'line' => __LINE__]
-			);
-			return;
-		}
-
-		if ($ran > 0) {
+		$ran = $this->ranAudits();
+		if ($ran !== null && $ran > 0) {
 			$this->logger->info(
 				'[QualityAuditSchedule] Ran '.$ran.' scheduled quality audits.',
 				['file' => __FILE__, 'line' => __LINE__]
 			);
 		}
 	}//end run()
+
+	/**
+	 * Run the quality audits that are due; a failed pass is logged.
+	 *
+	 * @return int|null How many audits ran; null when the pass failed.
+	 */
+	private function ranAudits(): ?int {
+		try {
+			return $this->audits->runDue(now: new DateTimeImmutable('@'.$this->time->getTime()));
+		} catch (Throwable $e) {
+			$this->logger->warning(
+				'[QualityAuditSchedule] Pass failed: '.$e->getMessage(),
+				['file' => __FILE__, 'line' => __LINE__]
+			);
+			return null;
+		}
+	}//end ranAudits()
 }//end class

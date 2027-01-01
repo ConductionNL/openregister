@@ -31,7 +31,7 @@ use RuntimeException;
  * unexpected failure gets. It stays a RuntimeException, so every caller that
  * already catches the provider's refusals keeps catching it.
  *
- * @spec openspec/changes/the-organisation-projection-is-writable/specs/organisation-projection/spec.md#requirement-only-an-organisations-administrator-may-write-it-req-orp-105
+ * @spec openspec/specs/organisation-projection/spec.md#requirement-only-an-organisations-administrator-may-write-it-req-orp-105
  */
 class SourcedObjectNotFoundException extends RuntimeException {
 }//end class

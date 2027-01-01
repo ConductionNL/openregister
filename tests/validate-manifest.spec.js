@@ -6,6 +6,8 @@
  * @spec openspec/specs/openregister-app-manifest/spec.md#scenario-valid-manifest-passes-the-gate
  * @spec openspec/specs/openregister-app-manifest/spec.md#scenario-invalid-manifest-fails-the-gate
  * @spec openspec/specs/openregister-app-manifest/spec.md#scenario-validator-enforces-the-field
+ * @spec openspec/specs/credential-broker/spec.md#scenario-manifest-with-credentials-validates
+ * @spec openspec/specs/credential-broker/spec.md#scenario-manifest-without-credentials-still-validates
  */
 const { spawnSync } = require('child_process')
 const fs = require('fs')
@@ -97,6 +99,56 @@ describe('check:manifest gate', () => {
 
 		expect(run.status).toBe(1)
 		expect(run.output).toMatch(/version/)
+	})
+})
+
+describe('check:manifest gate, the credentials field', () => {
+	/**
+	 * @e2e credential-broker::manifest-with-credentials-validates
+	 */
+	it('passes a manifest that declares a credential', () => {
+		const manifest = shipped()
+		manifest.credentials = [
+			{ provider: 'github', reason: 'publish skills', scopes: ['repo'] },
+		]
+
+		const run = runGate(manifest)
+
+		expect(run.status).toBe(0)
+		expect(run.output).toMatch(/PASS/)
+	})
+
+	/**
+	 * @e2e credential-broker::manifest-without-credentials-still-validates
+	 */
+	it('passes a manifest without a credentials field', () => {
+		const manifest = shipped()
+		delete manifest.credentials
+
+		const run = runGate(manifest)
+
+		expect(run.status).toBe(0)
+		expect(run.output).toMatch(/PASS/)
+	})
+
+	it('fails a credential that names no provider, with the path of the error', () => {
+		const manifest = shipped()
+		manifest.credentials = [{ reason: 'publish skills', scopes: ['repo'] }]
+
+		const run = runGate(manifest)
+
+		expect(run.status).toBe(1)
+		expect(run.output).toContain('/credentials/0')
+	})
+
+	it('fails a credential with a field the schema does not know', () => {
+		const manifest = shipped()
+		manifest.credentials = [{ provider: 'github', secret: 'not here' }]
+
+		const run = runGate(manifest)
+
+		expect(run.status).toBe(1)
+		expect(run.output).toContain('/credentials/0')
 	})
 })
 

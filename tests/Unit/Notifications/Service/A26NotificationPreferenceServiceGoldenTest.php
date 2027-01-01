@@ -27,6 +27,7 @@ namespace OCA\OpenRegister\Tests\Unit\Notifications\Service;
 use OCA\OpenRegister\Db\Schema;
 use OCA\OpenRegister\Db\SchemaMapperInterface;
 use OCA\OpenRegister\Kernel\Contracts\PreferenceWrite;
+use OCA\OpenRegister\Notifications\Service\Notification\NotificationPreferenceKeys;
 use OCA\OpenRegister\Notifications\Service\Notification\NotificationPreferenceService;
 use OCA\OpenRegister\Notifications\Service\Notification\PreferenceResolution;
 use OCA\OpenRegister\Notifications\Service\Notification\PreferenceTopic;
@@ -37,26 +38,31 @@ use OCP\IConfig;
 use OCP\IGroupManager;
 use OCP\IUser;
 use OCP\IUserManager;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 use RuntimeException;
 use OCA\OpenRegister\Kernel\Contracts\PreferenceAddress;
 
-/**
- * @covers \OCA\OpenRegister\Notifications\Service\Notification\NotificationPreferenceService
- * @covers \OCA\OpenRegister\Notifications\Service\Notification\SystemSchemaRules
- * @covers \OCA\OpenRegister\Notifications\Service\Notification\TaskNotificationRules
- * @uses \OCA\OpenRegister\Db\Schema
- * @uses \OCA\OpenRegister\Db\Schema\ConfigurationEntryRules
- * @uses \OCA\OpenRegister\Db\Schema\ConfigurationValidator
- * @uses \OCA\OpenRegister\Kernel\Contracts\PreferenceAddress
- * @uses \OCA\OpenRegister\Kernel\Contracts\PreferenceWrite
- * @uses \OCA\OpenRegister\Notifications\Service\Notification\DeclaredNotification
- * @uses \OCA\OpenRegister\Notifications\Service\Notification\PreferenceLookup
- * @uses \OCA\OpenRegister\Notifications\Service\Notification\PreferenceResolution
- * @uses \OCA\OpenRegister\Notifications\Service\Notification\PreferenceTopic
- * @uses \OCA\OpenRegister\Notifications\Service\Notification\UserGroupServices
- */
+#[CoversClass(\OCA\OpenRegister\Notifications\Service\Notification\NotificationPreferenceService::class)]
+#[CoversClass(\OCA\OpenRegister\Notifications\Service\Notification\SystemSchemaRules::class)]
+#[CoversClass(\OCA\OpenRegister\Notifications\Service\Notification\TaskNotificationRules::class)]
+#[UsesClass(\OCA\OpenRegister\Db\Schema::class)]
+#[UsesClass(\OCA\OpenRegister\Db\Schema\ConfigurationEntryRules::class)]
+#[UsesClass(\OCA\OpenRegister\Db\Schema\ConfigurationValidator::class)]
+#[UsesClass(\OCA\OpenRegister\Kernel\Contracts\PreferenceAddress::class)]
+#[UsesClass(\OCA\OpenRegister\Kernel\Contracts\PreferenceWrite::class)]
+#[UsesClass(\OCA\OpenRegister\Notifications\Service\Notification\DeclaredNotification::class)]
+#[UsesClass(\OCA\OpenRegister\Notifications\Service\Notification\PreferenceLookup::class)]
+#[UsesClass(\OCA\OpenRegister\Notifications\Service\Notification\PreferenceResolution::class)]
+#[UsesClass(\OCA\OpenRegister\Notifications\Service\Notification\PreferenceTopic::class)]
+#[UsesClass(\OCA\OpenRegister\Notifications\Service\Notification\UserGroupServices::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\AppInfo\ClassAliasMap::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Db\Schema\SchemaHydrateInput::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Notifications\Service\Notification\EffectivePreferenceListing::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Notifications\Service\Notification\NotificationPreferenceKeys::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Notifications\Service\Notification\PreferenceLayerStack::class)]
 class A26NotificationPreferenceServiceGoldenTest extends TestCase {
 
 	private const FIXTURE = __DIR__ . '/fixtures/a26-notification-preference-service-golden.json';
@@ -101,14 +107,14 @@ class A26NotificationPreferenceServiceGoldenTest extends TestCase {
 		$service = $this->service(groups: []);
 		$long = str_repeat('s', 40);
 		$out['keys'] = [
-			$service->configKey('case', 'assigned'),
-			$service->configKey($long, 'assigned-to-you'),
-			$service->scopedKeyFor(new PreferenceAddress('case', 'assigned', 'register:1')),
-			$service->scopedKeyFor(new PreferenceAddress($long, 'assigned', 'register:1')),
-			$service->scopedKeyFor(new PreferenceAddress('case', 'assigned', 'domain:x'), 'staff'),
-			$service->scopedKeyFor(new PreferenceAddress($long, 'assigned', 'domain:x'), 'staff'),
-			$service->groupKeyFor('staff', new PreferenceAddress('case', 'assigned')),
-			$service->groupKeyFor('staff', new PreferenceAddress('case', 'assigned', 'schema:2')),
+			(new NotificationPreferenceKeys())->configKey('case', 'assigned'),
+			(new NotificationPreferenceKeys())->configKey($long, 'assigned-to-you'),
+			(new NotificationPreferenceKeys())->scopedKeyFor(new PreferenceAddress('case', 'assigned', 'register:1')),
+			(new NotificationPreferenceKeys())->scopedKeyFor(new PreferenceAddress($long, 'assigned', 'register:1')),
+			(new NotificationPreferenceKeys())->scopedKeyFor(new PreferenceAddress('case', 'assigned', 'domain:x'), 'staff'),
+			(new NotificationPreferenceKeys())->scopedKeyFor(new PreferenceAddress($long, 'assigned', 'domain:x'), 'staff'),
+			(new NotificationPreferenceKeys())->groupKeyFor('staff', new PreferenceAddress('case', 'assigned')),
+			(new NotificationPreferenceKeys())->groupKeyFor('staff', new PreferenceAddress('case', 'assigned', 'schema:2')),
 		];
 		return $out;
 	}//end staticCases()

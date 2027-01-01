@@ -27,15 +27,15 @@ namespace OCA\OpenRegister\Tests\Unit\Service\ShippedBaseline;
 
 use OCA\OpenRegister\Kernel\Contracts\SchemaEditHistoryInterface;
 use OCA\OpenRegister\Service\ShippedBaseline\LocalEditAttribution;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\NullLogger;
 use RuntimeException;
 
 /**
  * The attribution of local changes.
- *
- * @covers \OCA\OpenRegister\Service\ShippedBaseline\LocalEditAttribution
  */
+#[CoversClass(\OCA\OpenRegister\Service\ShippedBaseline\LocalEditAttribution::class)]
 final class LocalEditAttributionTest extends TestCase {
 
 	/**

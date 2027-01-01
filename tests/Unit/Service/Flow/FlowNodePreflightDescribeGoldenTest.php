@@ -25,15 +25,15 @@ namespace OCA\OpenRegister\Tests\Unit\Service\Flow;
 use OCA\OpenRegister\Service\Flow\FlowNodePreflight;
 use OCA\OpenRegister\Service\Flow\FlowNodeRegistry;
 use OCP\App\IAppManager;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 
 /**
  * Pins the refusal message for every kind of blocking finding, with and
  * without the optional fields.
- *
- * @covers \OCA\OpenRegister\Service\Flow\FlowNodePreflight
  */
+#[CoversClass(\OCA\OpenRegister\Service\Flow\FlowNodePreflight::class)]
 class FlowNodePreflightDescribeGoldenTest extends TestCase {
 
 	/**

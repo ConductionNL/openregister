@@ -81,7 +81,7 @@ final class SearchGrammar {
 	 *
 	 * @see HistoryPredicate::parse()
 	 *
-	 * @spec openspec/changes/search-over-history-and-an-administered-dictionary/specs/zoeken-filteren/spec.md
+	 * @spec openspec/specs/zoeken-filteren/spec.md
 	 */
 	public static function historyPredicate(array $query): HistoryPredicateInterface {
 		return HistoryPredicate::parse(query: $query);

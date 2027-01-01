@@ -24,14 +24,14 @@ use OCA\OpenRegister\Kernel\Contracts\Notifications\MessageAudienceInterface;
 use OCA\OpenRegister\Notifications\Service\Notification\RecipientSource;
 use OCA\OpenRegister\Service\Flow\FlowRecipientAddresses;
 use OCA\OpenRegister\Service\Flow\RecipientLookup;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 
-/**
- * @covers \OCA\OpenRegister\Service\Flow\FlowRecipientAddresses
- * @uses \OCA\OpenRegister\Service\Flow\FlowScalarText
- * @uses \OCA\OpenRegister\Service\Flow\RecipientLookup
- * @uses   \OCA\OpenRegister\Notifications\Service\Notification\RecipientSource
- */
+#[CoversClass(\OCA\OpenRegister\Service\Flow\FlowRecipientAddresses::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Flow\FlowScalarText::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Flow\RecipientLookup::class)]
+#[UsesClass(\OCA\OpenRegister\Notifications\Service\Notification\RecipientSource::class)]
 final class FlowRecipientAddressesDirectTest extends TestCase {
 
 	/**

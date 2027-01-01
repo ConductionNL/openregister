@@ -29,14 +29,13 @@ use OCA\OpenRegister\Notifications\Service\Notification\TaskObjectAdapters;
 use OCA\OpenRegister\Notifications\Service\Notification\TaskTransitionNotifier;
 use OCA\OpenRegister\Notifications\Service\Notification\TaskTransitionNotifierInterface;
 use OCP\AppFramework\Bootstrap\IRegistrationContext;
+use PHPUnit\Framework\Attributes\CoversNothing;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 use RecursiveDirectoryIterator;
 use RecursiveIteratorIterator;
 
-/**
- * @coversNothing
- */
+#[CoversNothing]
 final class H12InterfaceBindingsTest extends TestCase {
 
 	/**
@@ -106,8 +105,8 @@ final class H12InterfaceBindingsTest extends TestCase {
 	public function testTheInterfaceIsBoundToTheClass(string $contract, string $class): void {
 		$this->assertTrue(interface_exists($contract), $contract . ' exists');
 		$this->assertTrue(is_a($class, $contract, true), $class . ' implements ' . $contract);
-		$this->assertArrayHasKey($contract, NotificationsWiring::BINDINGS);
-		$this->assertSame($class, NotificationsWiring::BINDINGS[$contract]);
+		$this->assertArrayHasKey($contract, NotificationsWiring::bindings());
+		$this->assertSame($class, NotificationsWiring::bindings()[$contract]);
 	}//end testTheInterfaceIsBoundToTheClass()
 
 	/**

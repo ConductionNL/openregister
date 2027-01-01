@@ -24,11 +24,10 @@ namespace OCA\OpenRegister\Tests\Unit\Controller\Support;
 
 use OCA\OpenRegister\Controller\Support\ExampleSetStepRuns;
 use OCA\OpenRegister\Service\ExampleSet\ExampleSetAdminServiceInterface;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 
-/**
- * @covers \OCA\OpenRegister\Controller\Support\ExampleSetStepRuns
- */
+#[CoversClass(\OCA\OpenRegister\Controller\Support\ExampleSetStepRuns::class)]
 final class ExampleSetStepRunsTest extends TestCase {
 	public function testRowsNameEverySetAndKeepAGivenName(): void {
 		$sets = $this->createMock(ExampleSetAdminServiceInterface::class);

@@ -27,6 +27,8 @@ use OCA\OpenRegister\Service\WebhookSubscriptions;
 use OCP\EventDispatcher\Event;
 use OCP\IGroupManager;
 use OCP\IUserSession;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
@@ -34,17 +36,18 @@ use RuntimeException;
 
 /**
  * Which schema each event installs, which configurations install nothing, and the payload defaults.
- *
- * @covers \OCA\OpenRegister\Service\Notification\NotificationsAnnotationInstaller
- * @uses \OCA\OpenRegister\Db\Schema
- * @uses \OCA\OpenRegister\Db\Schema\ConfigurationEntryRules
- * @uses \OCA\OpenRegister\Db\Schema\ConfigurationValidator
- * @uses \OCA\OpenRegister\Db\Webhook
- * @uses \OCA\OpenRegister\Event\AbstractSchemaEvent
- * @uses \OCA\OpenRegister\Kernel\Contracts\ListQuery
- * @uses \OCA\OpenRegister\Event\SchemaUpdatedEvent
- * @uses \OCA\OpenRegister\Service\WebhookSubscriptions
  */
+#[CoversClass(\OCA\OpenRegister\Service\Notification\NotificationsAnnotationInstaller::class)]
+#[UsesClass(\OCA\OpenRegister\Db\Schema::class)]
+#[UsesClass(\OCA\OpenRegister\Db\Schema\ConfigurationEntryRules::class)]
+#[UsesClass(\OCA\OpenRegister\Db\Schema\ConfigurationValidator::class)]
+#[UsesClass(\OCA\OpenRegister\Db\Webhook::class)]
+#[UsesClass(\OCA\OpenRegister\Event\AbstractSchemaEvent::class)]
+#[UsesClass(\OCA\OpenRegister\Kernel\Contracts\ListQuery::class)]
+#[UsesClass(\OCA\OpenRegister\Event\SchemaUpdatedEvent::class)]
+#[UsesClass(\OCA\OpenRegister\Service\WebhookSubscriptions::class)]
+#[UsesClass(\OCA\OpenRegister\Event\SchemaCreatedEvent::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Db\Schema\SchemaHydrateInput::class)]
 class NotificationsAnnotationInstallerEventsTest extends TestCase {
 
 	/**

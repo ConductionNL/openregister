@@ -23,16 +23,17 @@ namespace OCA\OpenRegister\Tests\Unit\Db;
 use OCA\OpenRegister\Db\ProcessingPurpose;
 use OCA\OpenRegister\Db\ProcessingPurposeMapper;
 use OCA\OpenRegister\Tests\Support\MigratedSqliteDatabase;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
+use PHPUnit\Framework\Attributes\UsesTrait;
 use PHPUnit\Framework\TestCase;
 
-/**
- * @covers \OCA\OpenRegister\Db\ProcessingPurposeMapper
- * @uses \OCA\OpenRegister\Db\ProcessingPurpose
- * @uses \OCA\OpenRegister\Db\NewRowStamps
- * @uses \OCA\OpenRegister\Db\LinkColumn
- * @uses \OCA\OpenRegister\Db\SelectByColumnTrait
- * @uses \OCA\OpenRegister\AppInfo\ClassAliasMap
- */
+#[CoversClass(\OCA\OpenRegister\Db\ProcessingPurposeMapper::class)]
+#[UsesClass(\OCA\OpenRegister\Db\ProcessingPurpose::class)]
+#[UsesClass(\OCA\OpenRegister\Db\NewRowStamps::class)]
+#[UsesClass(\OCA\OpenRegister\Db\LinkColumn::class)]
+#[UsesTrait(\OCA\OpenRegister\Db\SelectByColumnTrait::class)]
+#[UsesClass(\OCA\OpenRegister\AppInfo\ClassAliasMap::class)]
 class ProcessingPurposeMapperMigratedTest extends TestCase {
 
 	private ProcessingPurposeMapper $mapper;

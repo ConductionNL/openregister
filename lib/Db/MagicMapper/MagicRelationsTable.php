@@ -88,6 +88,22 @@ final class MagicRelationsTable {
 	 * @return array<int|string, mixed>|null The relations; an empty or unreadable column is an empty list.
 	 */
 	private function relationsOf(string $uuid): ?array {
+		$row = $this->liveRow(uuid: $uuid);
+		if ($row === false) {
+			return null;
+		}
+
+		return $this->decodedRelations(stored: ($row[self::RELATIONS] ?? null));
+	}//end relationsOf()
+
+	/**
+	 * The live row for an object, with only its relations column.
+	 *
+	 * @param string $uuid The row's object.
+	 *
+	 * @return array<string, mixed>|false The row, or false when there is no live row.
+	 */
+	private function liveRow(string $uuid): array|false {
 		$qb = $this->db->getQueryBuilder();
 		$qb->select(self::RELATIONS)
 			->from($this->tableName)
@@ -98,11 +114,22 @@ final class MagicRelationsTable {
 		$result = $qb->executeQuery();
 		$row    = $result->fetch();
 		$result->closeCursor();
-		if ($row === false) {
-			return null;
+
+		if (is_array($row) === false) {
+			return false;
 		}
 
-		$stored = $row[self::RELATIONS] ?? null;
+		return $row;
+	}//end liveRow()
+
+	/**
+	 * A stored relations value as a list; an empty or unreadable value is an empty list.
+	 *
+	 * @param mixed $stored The column value, decoded already or as JSON text.
+	 *
+	 * @return array<int|string, mixed> The relations.
+	 */
+	private function decodedRelations(mixed $stored): array {
 		if (is_array($stored) === true) {
 			return $stored;
 		}
@@ -113,5 +140,5 @@ final class MagicRelationsTable {
 		}
 
 		return $decoded;
-	}//end relationsOf()
+	}//end decodedRelations()
 }//end class

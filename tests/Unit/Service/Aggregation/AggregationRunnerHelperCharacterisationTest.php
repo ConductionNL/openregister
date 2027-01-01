@@ -31,6 +31,7 @@ use OCA\OpenRegister\Db\MagicMapper;
 use OCA\OpenRegister\Db\MagicMapper\MagicOrganizationHandler;
 use OCA\OpenRegister\Db\Register;
 use OCA\OpenRegister\Db\RegisterMapper;
+use OCA\OpenRegister\Db\RegisterSchema;
 use OCA\OpenRegister\Db\Schema;
 use OCA\OpenRegister\Db\SchemaCatalog;
 use OCA\OpenRegister\Db\SchemaMapper;
@@ -222,7 +223,7 @@ class AggregationRunnerHelperCharacterisationTest extends TestCase {
 	private function adhocRun(Schema $schema, string $metric = 'count'): AdhocAggregationRun {
 		$query = AggregationQuery::create(metric: $metric);
 
-		return new AdhocAggregationRun(register: new Register(), schema: $schema, query: $query, resolvedQuery: $query);
+		return new AdhocAggregationRun(table: new RegisterSchema(register: new Register(), schema: $schema), query: $query, resolvedQuery: $query);
 	}
 
 	private function schemaWith(mixed $configuration): Schema {

@@ -12,7 +12,7 @@
  *
  * @link https://www.OpenRegister.app
  *
- * @spec openspec/changes/app-leaf-provider-registration/specs/leaf-provider-registration/spec.md
+ * @spec openspec/specs/leaf-provider-registration/spec.md
  */
 
 declare(strict_types=1);
@@ -27,6 +27,8 @@ use OCA\OpenRegister\Service\Integration\LeafIdentity;
 use OCA\OpenRegister\Service\Integration\LeafRegistry;
 use OCP\App\IAppManager;
 use OCP\EventDispatcher\IEventDispatcher;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 use RuntimeException;
@@ -34,22 +36,15 @@ use RuntimeException;
 /**
  * Dispatch happens once per request, a lookup by id answers known and unknown,
  * and a leaf whose collection throws costs only itself.
- *
- * @covers \OCA\OpenRegister\Service\Integration\LeafRegistry
- * @uses   \OCA\OpenRegister\Event\RegisterLeafProvidersEvent
- * @uses   \OCA\OpenRegister\Service\Integration\LeafAvailability
- * @uses   \OCA\OpenRegister\Service\Integration\LeafBundle
- * @uses   \OCA\OpenRegister\Service\Integration\LeafDescriptor
- * @uses   \OCA\OpenRegister\Service\Integration\LeafIdentity
- * @uses   \OCA\OpenRegister\Service\Integration\LeafRendering
- * @uses \OCA\OpenRegister\Event\RegisterLeafProvidersEvent
- * @uses \OCA\OpenRegister\Service\Integration\LeafAvailability
- * @uses \OCA\OpenRegister\Service\Integration\LeafBundle
- * @uses \OCA\OpenRegister\Service\Integration\LeafDescriptor
- * @uses \OCA\OpenRegister\Service\Integration\LeafIdentity
- * @uses \OCA\OpenRegister\Service\Integration\LeafRendering
- * @uses \OCA\OpenRegister\Kernel\Contracts\ReleasedArguments
  */
+#[CoversClass(\OCA\OpenRegister\Service\Integration\LeafRegistry::class)]
+#[UsesClass(\OCA\OpenRegister\Event\RegisterLeafProvidersEvent::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Integration\LeafAvailability::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Integration\LeafBundle::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Integration\LeafDescriptor::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Integration\LeafIdentity::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Integration\LeafRendering::class)]
+#[UsesClass(\OCA\OpenRegister\Kernel\Contracts\ReleasedArguments::class)]
 class LeafRegistryLookupTest extends TestCase {
 
 	/**

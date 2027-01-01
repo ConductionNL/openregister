@@ -44,11 +44,15 @@ use OCA\OpenRegister\Db\Schema;
 use OCA\OpenRegister\Db\SchemaChangelog;
 use OCA\OpenRegister\Exception\BreakingSchemaChangeException;
 use OCA\OpenRegister\Kernel\Contracts\Core\SchemaChangelogRecorderInterface;
+use OCA\OpenRegister\Kernel\Contracts\Core\SchemaVersioningInterface;
 
 /**
  * Shared schema-update gate + changelog recorder.
+ *
+ * Implements the two Kernel ports so a caller in another area (the configuration
+ * import) can classify and record a change without naming this Core class.
  */
-class SchemaVersioningService {
+class SchemaVersioningService implements SchemaVersioningInterface {
 	/**
 	 * Pure diff/classification: constructor-less, so it is built here, not injected.
 	 *
@@ -87,6 +91,7 @@ class SchemaVersioningService {
 	 *
 	 * @spec openspec/specs/schema-migration/spec.md
 	 */
+	#[\Override]
 	public function classify(Schema $existing, IncomingDefinition $incoming): SchemaChangeSet {
 		$old = [
 			'properties' => ($existing->getProperties()),
@@ -108,6 +113,7 @@ class SchemaVersioningService {
 	 *
 	 * @spec openspec/specs/schema-migration/spec.md
 	 */
+	#[\Override]
 	public function gateChange(int $schemaId, SchemaChangeRecord $record): void {
 		if ($record->changeSet->isBreaking() === false) {
 			return;
@@ -134,6 +140,7 @@ class SchemaVersioningService {
 	 *
 	 * @spec openspec/specs/schema-migration/spec.md
 	 */
+	#[\Override]
 	public function nextVersion(Schema $existing, SchemaChangeSet $changeSet): string {
 		return $this->diffService->nextVersion($existing->getVersion(), $changeSet);
 	}//end nextVersion()
@@ -150,6 +157,7 @@ class SchemaVersioningService {
 	 *
 	 * @spec openspec/specs/schema-migration/spec.md
 	 */
+	#[\Override]
 	public function recordChange(int $schemaId, SchemaChangeRecord $record): ?SchemaChangelog {
 		if ($record->changeSet->hasChanges() === false) {
 			return null;
@@ -166,8 +174,9 @@ class SchemaVersioningService {
 	 *
 	 * @return SchemaChangelog|null
 	 *
-	 * @spec openspec/changes/schema-breaking-change-notice/specs/schema-migration/spec.md#requirement-clients-see-a-breaking-change-on-the-schemas-responses
+	 * @spec openspec/specs/schema-migration/spec.md#requirement-clients-see-a-breaking-change-on-the-schemas-responses
 	 */
+	#[\Override]
 	public function latestBreakingSince(int $schemaId, DateTime $since): ?SchemaChangelog {
 		return $this->changelog->latestBreakingSince(schemaId: $schemaId, since: $since);
 	}//end latestBreakingSince()

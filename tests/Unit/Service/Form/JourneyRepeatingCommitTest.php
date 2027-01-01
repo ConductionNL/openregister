@@ -19,9 +19,12 @@ use OCA\OpenRegister\Service\Form\FormSubmitServiceInterface;
 use OCA\OpenRegister\Service\Form\FormSubmitter;
 use OCA\OpenRegister\Service\Form\JourneyRepeatingCommit;
 use OCA\OpenRegister\Service\Form\JourneyStepCommit;
+use OCA\OpenRegister\Service\Form\JourneyStepInput;
 use OCA\OpenRegister\Service\Object\DraftOwner;
 use OCP\IL10N;
 use OCP\IUser;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use RuntimeException;
@@ -29,27 +32,18 @@ use RuntimeException;
 /**
  * A step with a `forEach` write commits the writes that do not repeat first,
  * then each item of the list answer on its own (REQ-FJR-009, REQ-FJR-010).
- *
- * @covers \OCA\OpenRegister\Service\Form\JourneyRepeatingCommit
- * @uses   \OCA\OpenRegister\Service\Form\JourneyStepCommit
- * @uses   \OCA\OpenRegister\Service\Form\JourneyListItem
- * @uses   \OCA\OpenRegister\Service\Form\FormSubmission
- * @covers \OCA\OpenRegister\Service\Form\FormSubmitter
- * @uses   \OCA\OpenRegister\Contract\BulkBatchDefaults
- * @uses   \OCA\OpenRegister\Contract\BulkSaveOptions
- * @uses   \OCA\OpenRegister\Contract\ObjectFindTarget
- * @uses   \OCA\OpenRegister\Contract\ObjectSaveOptions
- * @uses   \OCA\OpenRegister\Contract\ObjectSelection
- * @uses   \OCA\OpenRegister\Contract\SaveActor
- * @uses   \OCA\OpenRegister\Contract\SavePolicy
- * @uses   \OCA\OpenRegister\Contract\SearchOptions
- * @uses   \OCA\OpenRegister\Exception\FormSubmitRefusedException
- * @uses   \OCA\OpenRegister\Service\Object\DraftOwner
- * @uses \OCA\OpenRegister\Db\LockTerms
- * @uses \OCA\OpenRegister\Db\SoftDeletion
- * @uses \OCA\OpenRegister\Contract\ObjectFindOptions
- * @uses \OCA\OpenRegister\Service\Form\JourneyRepeatItem
  */
+#[CoversClass(\OCA\OpenRegister\Service\Form\JourneyRepeatingCommit::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Form\JourneyStepCommit::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Form\JourneyListItem::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Form\FormSubmission::class)]
+#[CoversClass(\OCA\OpenRegister\Service\Form\FormSubmitter::class)]
+#[UsesClass(\OCA\OpenRegister\Exception\FormSubmitRefusedException::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Object\DraftOwner::class)]
+#[UsesClass(\OCA\OpenRegister\Db\LockTerms::class)]
+#[UsesClass(\OCA\OpenRegister\Db\SoftDeletion::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Form\JourneyRepeatItem::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Form\JourneyStepInput::class)]
 final class JourneyRepeatingCommitTest extends TestCase {
 
 	private FormSubmitServiceInterface&MockObject $submits;
@@ -112,12 +106,9 @@ final class JourneyRepeatingCommitTest extends TestCase {
 
 	private static function step(array $writes, array $answers, ?string $reference = null, ?FormSubmitter $submitter = null): JourneyStepCommit {
 		return new JourneyStepCommit(
-			journeyId: 'journey-1',
-			stepId: 'step-2',
+			input: new JourneyStepInput(journeyId: 'journey-1', stepId: 'step-2', answers: $answers, reference: $reference),
 			writes: $writes,
-			answers: $answers,
-			submitter: ($submitter ?? new FormSubmitter()),
-			reference: $reference
+			submitter: ($submitter ?? new FormSubmitter())
 		);
 	}//end step()
 

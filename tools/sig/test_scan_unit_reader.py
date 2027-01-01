@@ -57,5 +57,56 @@ class ScanUnitReaderTest(unittest.TestCase):
                          tool.UnitReader(lizard).units("src/f.js", "javascript", js))
 
 
+HIDDEN = """<?php
+class Broker {
+    public function send(#[\\SensitiveParameter] string $secret): array {
+        return [$secret];
+    }
+
+    public function meta(string $title): string {
+        return '<?xml version="1.0" encoding="UTF-8"?><meta>' . $title . '</meta>';
+    }
+
+    public function last(): int {
+        return 1;
+    }
+}
+"""
+
+
+class PhpForLizardTest(unittest.TestCase):
+    """lizard reads `#[` as a comment and `?>` in a string as the end of PHP; neither may hide a method."""
+
+    @classmethod
+    def setUpClass(cls):
+        lizard, why = tool.load_lizard()
+        if not lizard:
+            raise unittest.SkipTest(f"lizard unavailable: {why}")
+        cls.units = tool.UnitReader(lizard).units("lib/Broker.php", "php", HIDDEN)
+
+    def test_methods_after_an_attribute_and_an_xml_declaration_are_units(self):
+        self.assertEqual([u["name"].split("::")[-1] for u in self.units], ["send", "meta", "last"])
+
+    def test_line_numbers_are_those_of_the_file(self):
+        lines = HIDDEN.split("\n")
+        for u in self.units:
+            self.assertIn("function " + u["name"].split("::")[-1], lines[u["start"] - 1])
+
+    def test_the_attribute_does_not_count_as_a_parameter(self):
+        self.assertEqual(self.units[0]["params"], 1)
+
+    def test_blanking_keeps_every_character_position(self):
+        out = tool.php_for_lizard(HIDDEN)
+        self.assertEqual([len(line) for line in out.split("\n")], [len(line) for line in HIDDEN.split("\n")])
+        self.assertNotIn("#[", out)
+        self.assertNotIn('"?>', out)
+
+    def test_a_closing_tag_outside_a_string_stays(self):
+        self.assertEqual(tool.php_for_lizard("<?php p('a') ?> <b class='x'>"), "<?php p('a') ?> <b class='x'>")
+
+    def test_a_regex_delimited_by_hashes_is_left_alone(self):
+        self.assertEqual(tool.php_for_lizard("preg_match('#[a-z]#', $x);"), "preg_match('#[a-z]#', $x);")
+
+
 if __name__ == "__main__":
     unittest.main()

@@ -196,6 +196,11 @@ describe('Translations Store', () => {
 			expect(axios.post).not.toHaveBeenCalled()
 		})
 
+		/**
+		 * Only the matching {property, language} slot changes status; the other slot is untouched.
+		 *
+		 * @spec openspec/specs/frontend-store-client-state/spec.md#scenario-status-change-patches-the-cached-slot-in-place
+		 */
 		it('posts the status update and patches the cache in place', async () => {
 			store.byObject = {
 				'uuid-x': {

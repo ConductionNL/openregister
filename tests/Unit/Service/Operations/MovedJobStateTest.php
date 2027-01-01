@@ -19,11 +19,10 @@ namespace OCA\OpenRegister\Tests\Unit\Service\Operations;
 use OCA\OpenRegister\Db\JobRunMapper;
 use OCA\OpenRegister\Service\Operations\JobScheduleService;
 use OCA\OpenRegister\Service\Operations\MovedJobState;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 
-/**
- * @covers \OCA\OpenRegister\Service\Operations\MovedJobState
- */
+#[CoversClass(\OCA\OpenRegister\Service\Operations\MovedJobState::class)]
 final class MovedJobStateTest extends TestCase {
 
 	/**

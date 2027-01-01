@@ -57,6 +57,7 @@ anonymous caller.
 - **GIVEN** the schema `meldingen` with a maintainer, a contact and `updateFrequency: daily`
 - **WHEN** opencatalogi requests `GET /api/schemas/{id}` as a signed-in user
 - **THEN** the response carries the `catalogue` block with all six fields
+- @e2e exclude covered by tests/Unit/Controller/SchemasControllerCatalogueTest.php::testASignedInReaderOfASchemaReadsAllSixCatalogueFields (phpunit)
 
 #### Scenario: An anonymous reader does not see the contact person
 
@@ -76,3 +77,4 @@ each schema's classification and catalogue block, and an import SHALL restore th
 - **GIVEN** a register whose schemas carry classifications and catalogue blocks
 - **WHEN** an administrator exports it and imports the file on another instance
 - **THEN** each imported schema has the same classification and catalogue block
+- @e2e exclude {an export file and an import with no screen of their own; asserted by SchemaCatalogueExportImportTest::testAnImportedSchemaHasTheSameClassificationAndCatalogue (phpunit)}

@@ -24,9 +24,11 @@ use OCA\OpenRegister\Repair\RegisterDescriptorImport;
 use OCA\OpenRegister\Kernel\Contracts\Value\AppImport;
 use OCA\OpenRegister\Repair\ImportDsarRegisters;
 use OCA\OpenRegister\Service\AppConfigurationImporterInterface;
-use OCA\OpenRegister\Service\Configuration\DescriptorConfigIdsInterface;
+use OCA\OpenRegister\Kernel\Contracts\Configuration\DescriptorConfigIdsInterface;
 use OCP\App\IAppManager;
 use OCP\Migration\IOutput;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
@@ -35,10 +37,9 @@ use RuntimeException;
 /**
  * Each shipped descriptor is imported under its own config id and version; a missing,
  * malformed or failing descriptor is skipped with a warning and never stops the other.
- *
- * @covers \OCA\OpenRegister\Repair\ImportDsarRegisters
- * @uses \OCA\OpenRegister\Repair\RegisterDescriptorImport
  */
+#[CoversClass(\OCA\OpenRegister\Repair\ImportDsarRegisters::class)]
+#[UsesClass(\OCA\OpenRegister\Repair\RegisterDescriptorImport::class)]
 final class ImportDsarRegistersTest extends TestCase {
 
 	private string $appPath;

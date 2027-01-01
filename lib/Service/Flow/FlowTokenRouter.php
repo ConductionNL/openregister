@@ -130,14 +130,12 @@ class FlowTokenRouter {
 	 *
 	 * @return array<string> The output places that receive the token.
 	 *
-	 * @spec openspec/changes/flow-error-branch-and-step-retry/specs/flow-engine/spec.md
+	 * @spec openspec/specs/flow-engine/spec.md
 	 *
 	 * @SuppressWarnings(PHPMD.StaticAccess) FlowItems is a stateless helper over its arguments; there is nothing to inject.
 	 */
 	private function branchingExitsTaken(FlowNodeExits $exits, FlowStepOutput $output): array {
-		$errorPlaces = $this->placesForExit(exits: $exits, exitId: FlowErrorPolicy::ERROR_EXIT);
-		$rest        = self::itemsNotTaggedFor(items: $output->items, keys: array_merge([FlowErrorPolicy::ERROR_EXIT], $errorPlaces));
-		$failed      = count($rest) !== count($output->items);
+		[$errorPlaces, $rest, $failed] = $this->errorSplit(exits: $exits, output: $output);
 
 		$taken = [];
 		if ($rest !== [] || $failed === false) {
@@ -153,6 +151,21 @@ class FlowTokenRouter {
 
 		return $taken;
 	}//end branchingExitsTaken()
+
+	/**
+	 * Split a step's output on its error exit.
+	 *
+	 * @param FlowNodeExits  $exits  The node's exits.
+	 * @param FlowStepOutput $output The step's output.
+	 *
+	 * @return array{0: array<int, string>, 1: array, 2: bool} The error exit's places, the items not tagged
+	 *                                                         for them, and whether any item was.
+	 */
+	private function errorSplit(FlowNodeExits $exits, FlowStepOutput $output): array {
+		$errorPlaces = $this->placesForExit(exits: $exits, exitId: FlowErrorPolicy::ERROR_EXIT);
+		$rest        = self::itemsNotTaggedFor(items: $output->items, keys: array_merge([FlowErrorPolicy::ERROR_EXIT], $errorPlaces));
+		return [$errorPlaces, $rest, count($rest) !== count($output->items)];
+	}//end errorSplit()
 
 	/**
 	 * The items not tagged for any of the given outputs, in order.
@@ -207,7 +220,7 @@ class FlowTokenRouter {
 	 *
 	 * @return array<mixed> The items, the untagged ones pointed at the normal place when there is one.
 	 *
-	 * @spec openspec/changes/flow-error-branch-and-step-retry/specs/flow-engine/spec.md
+	 * @spec openspec/specs/flow-engine/spec.md
 	 *
 	 * @SuppressWarnings(PHPMD.StaticAccess) FlowErrorPolicy is a stateless helper over its arguments; there is nothing to inject. FlowItems
 	 * is a stateless helper over its arguments; there is nothing to inject.
@@ -222,16 +235,27 @@ class FlowTokenRouter {
 			return $items;
 		}
 
-		$normal = self::withoutPlaces(
-			exits: $exits,
-			places: $this->placesForExit(exits: $exits, exitId: FlowErrorPolicy::ERROR_EXIT)
-		)->candidates;
+		$normal = $this->normalCandidates(exits: $exits);
 		if (count($normal) !== 1) {
 			return $items;
 		}
 
 		return array_map(static fn (mixed $item): mixed => self::pointedAt(item: $item, place: $normal[0]), $items);
 	}//end keepSucceededOffTheErrorBranch()
+
+	/**
+	 * The places a node's exits lead to, apart from its error exit.
+	 *
+	 * @param FlowNodeExits $exits The node's exits.
+	 *
+	 * @return array<int, string> The candidate places.
+	 */
+	private function normalCandidates(FlowNodeExits $exits): array {
+		return self::withoutPlaces(
+			exits: $exits,
+			places: $this->placesForExit(exits: $exits, exitId: FlowErrorPolicy::ERROR_EXIT)
+		)->candidates;
+	}//end normalCandidates()
 
 	/**
 	 * An untagged item tagged for the given place; any other item unchanged.

@@ -13,7 +13,7 @@ namespace OCA\OpenRegister\Tests\Unit\Mcp;
 
 use OCA\OpenRegister\Mcp\McpDiscoveryRun;
 use OCA\OpenRegister\Mcp\McpLeafApp;
-use OCA\OpenRegister\Db\AuditTrailMapperInterface;
+use OCA\OpenRegister\Kernel\Contracts\Core\ToolCallAuditInterface;
 use OCA\OpenRegister\Db\SchemaMapperInterface;
 use OCA\OpenRegister\Db\AuditTrailMapper;
 use OCA\OpenRegister\Db\Register;
@@ -27,25 +27,30 @@ use OCA\OpenRegister\Mcp\McpProviderDiscovery;
 use OCA\OpenRegister\Mcp\RegisterMcpToolProvidersEvent;
 use OCA\OpenRegister\Service\ObjectService;
 use OCP\EventDispatcher\IEventDispatcher;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Container\ContainerInterface;
 use Psr\Log\LoggerInterface;
 use ReflectionMethod;
 use RuntimeException;
 
-/**
- * @covers \OCA\OpenRegister\Mcp\McpProviderDiscovery
- * @uses   \OCA\OpenRegister\Mcp\BuiltIn\SchemaDerivedToolProvider
- * @uses   \OCA\OpenRegister\Mcp\RegisterMcpToolProvidersEvent
- * @uses   \OCA\OpenRegister\Db\Schema
- * @uses   \OCA\OpenRegister\Db\Register
- * @uses \OCA\OpenRegister\Db\Schema\ConfigurationEntryRules
- * @uses \OCA\OpenRegister\Db\Schema\ConfigurationValidator
- * @uses \OCA\OpenRegister\Mcp\BuiltIn\SchemaDerivedToolServices
- * @uses \OCA\OpenRegister\Mcp\McpDiscoveryRun
- * @uses \OCA\OpenRegister\Mcp\McpLeafApp
- * @uses \OCA\OpenRegister\Mcp\McpSchemaOwnership
- */
+#[CoversClass(\OCA\OpenRegister\Mcp\McpProviderDiscovery::class)]
+#[UsesClass(\OCA\OpenRegister\Mcp\BuiltIn\SchemaDerivedToolProvider::class)]
+#[UsesClass(\OCA\OpenRegister\Mcp\RegisterMcpToolProvidersEvent::class)]
+#[UsesClass(\OCA\OpenRegister\Db\Schema::class)]
+#[UsesClass(\OCA\OpenRegister\Db\Register::class)]
+#[UsesClass(\OCA\OpenRegister\Db\Schema\ConfigurationEntryRules::class)]
+#[UsesClass(\OCA\OpenRegister\Db\Schema\ConfigurationValidator::class)]
+#[UsesClass(\OCA\OpenRegister\Mcp\BuiltIn\SchemaDerivedToolServices::class)]
+#[UsesClass(\OCA\OpenRegister\Mcp\McpDiscoveryRun::class)]
+#[UsesClass(\OCA\OpenRegister\Mcp\McpLeafApp::class)]
+#[UsesClass(\OCA\OpenRegister\Mcp\McpSchemaOwnership::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\AppInfo\ClassAliasMap::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Db\Schema\SchemaHydrateInput::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Mcp\BuiltIn\DerivedToolDescriptors::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Mcp\BuiltIn\DerivedToolInvocation::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Mcp\BuiltIn\DerivedToolVerbs::class)]
 class McpProviderDiscoveryCollectionTest extends TestCase {
 
 	/**
@@ -167,7 +172,7 @@ class McpProviderDiscoveryCollectionTest extends TestCase {
 				SchemaMapperInterface::class => $schemaMapper,
 				RegisterMapperInterface::class => $registerMapper,
 				\OCA\OpenRegister\Kernel\Contracts\ObjectOperationsInterface::class => $this->createMock(ObjectService::class),
-				AuditTrailMapperInterface::class => $this->createMock(AuditTrailMapper::class),
+				ToolCallAuditInterface::class => $this->createMock(AuditTrailMapper::class),
 			]
 		);
 

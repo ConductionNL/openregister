@@ -103,38 +103,57 @@ class DeletedObjectAuthorizer implements DeletedObjectAuthorizerInterface {
 	#[\Override]
 	public function userMayActOnDeletedObject(ObjectEntity $object, string $action): bool {
 		$user = $this->caller->userSession->getUser();
-		if ($user === null) {
+		// No caller is refused; an admin always passes.
+		if ($user === null || $this->isCurrentUserAdmin() === true) {
+			return $user !== null;
+		}
+
+		$schema = $this->schemaOf(object: $object);
+		if ($schema === null) {
 			return false;
 		}
 
-		// Admin bypass.
-		if ($this->isCurrentUserAdmin() === true) {
-			return true;
-		}
+		return $this->permits(
+			ask: (new PermissionAsk(schema: $schema, action: $action))
+				->askedBy(userId: $user->getUID(), objectOwner: $object->getOwner())
+				->about(object: $object, register: null)
+		);
+	}//end userMayActOnDeletedObject()
 
+	/**
+	 * The schema of an object, or null when it names none or the schema cannot be read (fail-closed).
+	 *
+	 * @param ObjectEntity $object The object.
+	 *
+	 * @return Schema|null The schema.
+	 */
+	private function schemaOf(ObjectEntity $object): ?Schema {
 		$schemaId = $object->getSchema();
 		if ($schemaId === null || $schemaId === '') {
-			// Fail-closed: cannot resolve schema, refuse.
-			return false;
+			return null;
 		}
 
 		try {
-			$schema = $this->schemaMapper->find((int)$schemaId);
+			return $this->schemaMapper->find((int)$schemaId);
 		} catch (\Throwable $e) {
-			return false;
+			return null;
 		}
+	}//end schemaOf()
 
+	/**
+	 * Whether the schema's RBAC grants the ask; a failure to decide refuses it (fail-closed).
+	 *
+	 * @param PermissionAsk $ask The ask: schema, action, caller and object.
+	 *
+	 * @return bool True when granted.
+	 */
+	private function permits(PermissionAsk $ask): bool {
 		try {
-			return $this->permissionHandler->hasPermission(
-				ask: (new PermissionAsk(schema: $schema, action: $action))
-					->askedBy(userId: $user->getUID(), objectOwner: $object->getOwner())
-					->about(object: $object, register: null),
-				_rbac: true
-			);
+			return $this->permissionHandler->hasPermission(ask: $ask, _rbac: true);
 		} catch (\Throwable $e) {
 			return false;
 		}
-	}//end userMayActOnDeletedObject()
+	}//end permits()
 
 	/**
 	 * Whether the caller may read one destruction record.
@@ -237,19 +256,24 @@ class DeletedObjectAuthorizer implements DeletedObjectAuthorizerInterface {
 	public function archivalRefusal(ObjectEntity $object): ?ArchivalImmutableException {
 		$schema = $this->resolveSchema(object: $object);
 		if ($schema === null) {
-			return new ArchivalImmutableException(
-				schemaIdentifier: (string)($object->getSchema() ?? 'unknown'),
-				operation: 'purge'
-			);
+			return $this->purgeRefusal(identifier: (string)($object->getSchema() ?? 'unknown'));
 		}
 
 		if ($schema->hasArchivalAnnotation() === false) {
 			return null;
 		}
 
-		return new ArchivalImmutableException(
-			schemaIdentifier: ($schema->getSlug() ?? (string)$schema->getId()),
-			operation: 'purge'
-		);
+		return $this->purgeRefusal(identifier: ($schema->getSlug() ?? (string)$schema->getId()));
 	}//end archivalRefusal()
+
+	/**
+	 * The refusal of a purge of an object of this schema.
+	 *
+	 * @param string $identifier The schema's slug, id or 'unknown'.
+	 *
+	 * @return ArchivalImmutableException
+	 */
+	private function purgeRefusal(string $identifier): ArchivalImmutableException {
+		return new ArchivalImmutableException(schemaIdentifier: $identifier, operation: 'purge');
+	}//end purgeRefusal()
 }//end class

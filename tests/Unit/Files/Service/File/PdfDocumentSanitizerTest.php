@@ -21,6 +21,8 @@ declare(strict_types=1);
 
 namespace OCA\OpenRegister\Tests\Unit\Files\Service\File;
 
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use ddn\sapp\PDFDoc;
 use OCA\OpenRegister\Exception\SanitizationException;
 use OCA\OpenRegister\Files\Service\File\Pdf\PdfMetadataSanitizer;
@@ -33,20 +35,18 @@ use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\NullLogger;
 
-/**
- * @covers \OCA\OpenRegister\Files\Service\File\PdfDocumentSanitizer
- * @covers \OCA\OpenRegister\Support\Pdf\PdfPageTreeGuard
- * @covers \OCA\OpenRegister\Files\Service\File\Pdf\PdfPayloadStripper
- * @covers \OCA\OpenRegister\Files\Service\File\Pdf\PdfValueReader
- * @covers \OCA\OpenRegister\Files\Service\File\Pdf\PdfAnnotationStripper
- * @covers \OCA\OpenRegister\Files\Service\File\Pdf\PdfEmbeddedFileStripper
- * @covers \OCA\OpenRegister\Files\Service\File\Pdf\PdfReachableSerialiser
- * @covers \OCA\OpenRegister\Files\Service\File\PdfSanitizationReport
- * @covers \OCA\OpenRegister\Files\Service\File\PdfSanitizationResult
- * @uses   \OCA\OpenRegister\Files\Service\File\Pdf\PdfMetadataSanitizer
- * @uses   \OCA\OpenRegister\Exception\SanitizationException
- * @uses \OCA\OpenRegister\Files\Service\File\Pdf\PdfStripPass
- */
+#[CoversClass(\OCA\OpenRegister\Files\Service\File\PdfDocumentSanitizer::class)]
+#[CoversClass(\OCA\OpenRegister\Files\Service\File\Pdf\PdfPageTreeGuard::class)]
+#[CoversClass(\OCA\OpenRegister\Files\Service\File\Pdf\PdfPayloadStripper::class)]
+#[CoversClass(\OCA\OpenRegister\Files\Service\File\Pdf\PdfValueReader::class)]
+#[CoversClass(\OCA\OpenRegister\Files\Service\File\Pdf\PdfAnnotationStripper::class)]
+#[CoversClass(\OCA\OpenRegister\Files\Service\File\Pdf\PdfEmbeddedFileStripper::class)]
+#[CoversClass(\OCA\OpenRegister\Files\Service\File\Pdf\PdfReachableSerialiser::class)]
+#[CoversClass(\OCA\OpenRegister\Files\Service\File\PdfSanitizationReport::class)]
+#[CoversClass(\OCA\OpenRegister\Files\Service\File\PdfSanitizationResult::class)]
+#[UsesClass(\OCA\OpenRegister\Files\Service\File\Pdf\PdfMetadataSanitizer::class)]
+#[UsesClass(\OCA\OpenRegister\Exception\SanitizationException::class)]
+#[UsesClass(\OCA\OpenRegister\Files\Service\File\Pdf\PdfStripPass::class)]
 class PdfDocumentSanitizerTest extends TestCase {
 
 	/**

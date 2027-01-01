@@ -20,14 +20,15 @@ declare(strict_types=1);
 namespace OCA\OpenRegister\Tests\Unit\Service\Integration;
 
 use OCA\OpenRegister\Service\Integration\ActivityFeedMerge;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 
 /**
  * Rows tied on time and kind are ordered by id, the same way on every request, whatever order they came in.
- *
- * @covers \OCA\OpenRegister\Service\Integration\ActivityFeedMerge
- * @uses \OCA\OpenRegister\Service\Integration\ActivityFeedRowScope
  */
+#[CoversClass(\OCA\OpenRegister\Service\Integration\ActivityFeedMerge::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Integration\ActivityFeedRowScope::class)]
 class ActivityFeedMergeTieTest extends TestCase {
 
 	/**

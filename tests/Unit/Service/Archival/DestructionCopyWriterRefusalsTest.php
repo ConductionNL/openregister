@@ -24,16 +24,16 @@ namespace OCA\OpenRegister\Tests\Unit\Service\Archival;
 
 use OCA\OpenRegister\Service\Archival\DestructionCopyTarget;
 use OCA\OpenRegister\Service\Archival\DestructionCopyWriter;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use ReflectionClass;
 use ReflectionMethod;
 use RuntimeException;
 
-/**
- * @covers \OCA\OpenRegister\Service\Archival\DestructionCopyWriter
- * @uses   \OCA\OpenRegister\Service\Archival\DestructionCopyTarget
- * @uses \OCA\OpenRegister\AppInfo\ClassAliasMap
- */
+#[CoversClass(\OCA\OpenRegister\Service\Archival\DestructionCopyWriter::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Archival\DestructionCopyTarget::class)]
+#[UsesClass(\OCA\OpenRegister\AppInfo\ClassAliasMap::class)]
 class DestructionCopyWriterRefusalsTest extends TestCase {
 
 	/**

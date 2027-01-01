@@ -152,7 +152,7 @@ class UserTaskNodeTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/flow-business-timers/specs/flow-business-timers/spec.md#requirement-a-business-timer-is-durable-subject-bound-and-cancelled-by-completion
+	 * @spec openspec/specs/flow-business-timers/spec.md#requirement-a-business-timer-is-durable-subject-bound-and-cancelled-by-completion
 	 *
 	 * @spec openspec/specs/flow-business-timers/spec.md#requirement-a-user-task-arms-its-own-deadline
 	 */
@@ -247,7 +247,7 @@ class UserTaskNodeTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/flow-business-timers/specs/flow-business-timers/spec.md
+	 * @spec openspec/specs/flow-business-timers/spec.md
 	 *
 	 * @spec openspec/specs/flow-business-timers/spec.md#requirement-a-user-task-arms-its-own-deadline
 	 */
@@ -274,7 +274,7 @@ class UserTaskNodeTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/flow-business-timers/specs/flow-business-timers/spec.md
+	 * @spec openspec/specs/flow-business-timers/spec.md
 	 */
 	public function testAnUnarmableSlaFailsRatherThanSilentlyLosingTheDeadline(): void {
 		$this->bridge->method('createTask')->willReturn($this->task(state: Task::STATE_ACTIVE));
@@ -408,6 +408,82 @@ class UserTaskNodeTest extends TestCase {
 			context: $this->context($state, extra: [FlowRunService::SIGNAL_CONTEXT_KEY => ['decision' => 'approve', 'by' => 'stranger']])
 		));
 	}//end testASignalWithADecisionDoesNotAnswerForThePerformer()
+
+	/**
+	 * A run suspended on this node is woken by a signal meant for an await-signal
+	 * node: the signal answers nothing here. The run suspends again, and the task
+	 * is neither created again, recorded on, nor moved out of its state.
+	 *
+	 * @spec openspec/specs/flow-user-task-node/spec.md#scenario-the-two-wait-mechanisms-do-not-answer-each-other
+	 */
+	public function testASignalForTheSignalNodeLeavesTheTaskOpenAndTheRunSuspended(): void {
+		$state = new FlowResumeState();
+		$state->forNode(nodeId: 'ask')->set(key: FlowTaskBridge::SLOT_TASK_UUID, value: 't-1');
+		$open = $this->task(state: Task::STATE_ACTIVE);
+		$this->bridge->method('taskOrNull')->willReturn($open);
+		$this->bridge->expects($this->never())->method('createTask');
+		$this->bridge->expects($this->never())->method('record');
+		$this->bridge->expects($this->never())->method('continueRun');
+
+		try {
+			$this->node->execute(new FlowNodeCall(
+				items: $this->items(),
+				config: $this->config(),
+				context: $this->context($state, extra: [FlowRunService::SIGNAL_CONTEXT_KEY => ['decision' => 'approve', 'paid' => true]])
+			));
+			$this->fail('a signal let the run past an open user task');
+		} catch (FlowSuspension) {
+			$this->assertSame(Task::STATE_ACTIVE, $open->getState());
+			$this->assertNull($open->getOutcome());
+		}
+	}//end testASignalForTheSignalNodeLeavesTheTaskOpenAndTheRunSuspended()
+
+	/**
+	 * An agent is asked through the same task a person would be: the first firing
+	 * raises one task carrying the run and the node and suspends the run; once the
+	 * agent has completed that task, its outcome reaches the following steps in the
+	 * ordinary outcome bag.
+	 *
+	 * @spec openspec/specs/flow-user-task-node/spec.md#scenario-an-agent-answers-through-the-same-verbs-a-person-uses
+	 */
+	public function testAnAgentAnswersThroughTheTaskAndItsOutcomeReachesTheNextSteps(): void {
+		$agent  = ['type' => 'agent', 'id' => '5f1c6e2a-9d4b-4c3e-8a7f-0b1d2c3e4f5a'];
+		$config = $this->config(['assignee' => $agent, 'prompt' => 'Recommend a decision.']);
+		$raised = $this->task(state: Task::STATE_ACTIVE);
+		$raised->setPerformerType(Task::PERFORMER_AGENT);
+		$this->bridge->expects($this->once())->method('createTask')
+			->with($this->anything(), 'run-1', 'ask', $this->anything())
+			->willReturn($raised);
+
+		$state = new FlowResumeState();
+		try {
+			$this->node->execute(new FlowNodeCall(items: $this->items(), config: $config, context: $this->context($state)));
+			$this->fail('the run went on before the agent answered');
+		} catch (FlowSuspension) {
+			$this->assertSame('t-1', $state->forNode(nodeId: 'ask')->get(key: FlowTaskBridge::SLOT_TASK_UUID));
+		}
+
+		$done = $this->task(state: Task::STATE_COMPLETED);
+		$done->setPerformerType(Task::PERFORMER_AGENT);
+		$done->setOutcome('approved');
+		$done->setCompletedBy('5f1c6e2a-9d4b-4c3e-8a7f-0b1d2c3e4f5a');
+		$this->bridge->method('taskOrNull')->with('t-1')->willReturnOnConsecutiveCalls($raised, $done);
+
+		// Woken while the agent's task is still open: the run waits again.
+		try {
+			$this->node->execute(new FlowNodeCall(items: $this->items(), config: $config, context: $this->context($state)));
+			$this->fail('the run went on while the agent had not answered');
+		} catch (FlowSuspension) {
+			$this->assertSame(Task::STATE_ACTIVE, $raised->getState());
+		}
+
+		$out = $this->node->execute(new FlowNodeCall(items: $this->items(), config: $config, context: $this->context($state)));
+
+		$bag = $out[0][FlowItems::JSON]['task'];
+		$this->assertSame('approved', $bag['outcome']);
+		$this->assertSame(Task::PERFORMER_AGENT, $bag['performerType']);
+		$this->assertSame('5f1c6e2a-9d4b-4c3e-8a7f-0b1d2c3e4f5a', $bag['completedBy']);
+	}//end testAnAgentAnswersThroughTheTaskAndItsOutcomeReachesTheNextSteps()
 
 	/**
 	 * Without a resume slot there is nowhere to record the task, so every

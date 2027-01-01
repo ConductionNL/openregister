@@ -29,6 +29,7 @@ use OCA\OpenRegister\Exception\ValidationException;
 use OCA\OpenRegister\Service\Archival\Appraisal;
 use OCA\OpenRegister\Service\Archival\ArchivalDeclarationReader;
 use OCA\OpenRegister\Service\Archival\ArchivalNominationService;
+use OCA\OpenRegister\Service\Archival\NominationDerivation;
 use OCA\OpenRegister\Service\Archival\RecordState;
 use OCA\OpenRegister\Service\Lifecycle\LifecycleFinalStateResolver;
 use OCA\OpenRegister\Service\RetentionService;
@@ -59,11 +60,11 @@ class ArchivalNominationServiceTest extends TestCase {
 		$this->logger = $this->createMock(LoggerInterface::class);
 		$this->objects = $this->getMockBuilder(MagicMapper::class)
 			->disableOriginalConstructor()
-			->onlyMethods(['findAcrossAllSources'])
+			->onlyMethods(['findAcross'])
 			->getMock();
 
 		$this->service = new ArchivalNominationService(
-			$this->retentionService,
+			new NominationDerivation($this->retentionService),
 			$this->logger,
 			new LifecycleFinalStateResolver($this->objects, $this->logger),
 			new ArchivalDeclarationReader($this->logger)
@@ -115,6 +116,9 @@ class ArchivalNominationServiceTest extends TestCase {
 		);
 	}
 
+	/**
+	 * @spec openspec/specs/retention-management/spec.md#scenario-closing-an-object-writes-its-archival-future
+	 */
 	public function testClosingAnObjectWritesItsArchivalFuture(): void {
 		$this->retentionService->method('lookupSelectielijstEntry')->willReturn(
 			[
@@ -357,7 +361,7 @@ class ArchivalNominationServiceTest extends TestCase {
 	 * @return void
 	 */
 	public function testAReferencedStatusRowDecidesWhetherTheCaseHasEnded(): void {
-		$this->objects->method('findAcrossAllSources')->willReturn($this->statusRow(true));
+		$this->objects->method('findAcross')->willReturn($this->statusRow(true));
 
 		$this->assertTrue(
 			$this->service->isTerminalState(
@@ -368,7 +372,7 @@ class ArchivalNominationServiceTest extends TestCase {
 	}
 
 	public function testAReferencedStatusRowThatIsNotFinalDoesNotClose(): void {
-		$this->objects->method('findAcrossAllSources')->willReturn($this->statusRow(false));
+		$this->objects->method('findAcross')->willReturn($this->statusRow(false));
 
 		$this->assertFalse(
 			$this->service->isTerminalState(
@@ -384,7 +388,7 @@ class ArchivalNominationServiceTest extends TestCase {
 	 * @return void
 	 */
 	public function testTheStaticListStillDecidesWhenThatIsWhatTheSchemaWrote(): void {
-		$this->objects->expects($this->never())->method('findAcrossAllSources');
+		$this->objects->expects($this->never())->method('findAcross');
 
 		$schema = $this->schema(
 			[],
@@ -609,7 +613,7 @@ class ArchivalNominationServiceTest extends TestCase {
 	 * @return void
 	 */
 	public function testAGraphBlockAlreadyNamesTheEndAndIsReadThere(): void {
-		$this->objects->method('findAcrossAllSources')->willReturn($this->statusRow(true));
+		$this->objects->method('findAcross')->willReturn($this->statusRow(true));
 
 		$schema = $this->schema(
 			[],
@@ -637,7 +641,7 @@ class ArchivalNominationServiceTest extends TestCase {
 	 * @return void
 	 */
 	public function testAnExplicitFinalWinsOverTheGraphBlock(): void {
-		$this->objects->expects($this->never())->method('findAcrossAllSources');
+		$this->objects->expects($this->never())->method('findAcross');
 
 		$schema = $this->schema(
 			[],

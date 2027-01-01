@@ -49,7 +49,7 @@ use PHPUnit\Framework\TestCase;
 use Psr\Container\ContainerInterface;
 use Psr\Log\LoggerInterface;
 use OCA\OpenRegister\Notifications\Service\PresenceLookup;
-use OCA\OpenRegister\Listener\PresencePushInterface;
+use OCA\OpenRegister\Kernel\Contracts\Core\PresencePushInterface;
 
 /**
  * Contract tests for objects#presenceBeat, presenceDepart and presenceList.
