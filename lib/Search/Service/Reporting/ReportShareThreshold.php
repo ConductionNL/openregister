@@ -66,6 +66,8 @@ class ReportShareThreshold {
 	 * @return void
 	 *
 	 * @throws InvalidArgumentException When the threshold is malformed or names a setting that is not readable for reports.
+	 *
+	 * @spec openspec/changes/report-threshold-flag/specs/rapportage-bi-export/spec.md
 	 */
 	public function assertConfig(array $section, string $name): void {
 		if (array_key_exists('threshold', $section) === false) {
@@ -94,6 +96,8 @@ class ReportShareThreshold {
 	 * @param string $key  The setting key.
 	 *
 	 * @return InvalidArgumentException
+	 *
+	 * @spec openspec/changes/report-threshold-flag/specs/rapportage-bi-export/spec.md
 	 */
 	private static function notReadable(string $name, string $app, string $key): InvalidArgumentException {
 		return new InvalidArgumentException(sprintf('Section "%s": the setting %s.%s is not readable for reports', $name, $app, $key));
@@ -105,6 +109,8 @@ class ReportShareThreshold {
 	 * @param mixed $threshold The declared threshold.
 	 *
 	 * @return boolean
+	 *
+	 * @spec openspec/changes/report-threshold-flag/specs/rapportage-bi-export/spec.md
 	 */
 	private static function isWellFormed(mixed $threshold): bool {
 		if (is_array($threshold) === false) {
@@ -129,6 +135,8 @@ class ReportShareThreshold {
 	 * @return array{groups: array<int, array<string, mixed>>, threshold: array{app: string, key: string, value: float}}
 	 *
 	 * @throws InvalidArgumentException When the setting is not readable for reports.
+	 *
+	 * @spec openspec/changes/report-threshold-flag/specs/rapportage-bi-export/spec.md
 	 */
 	public function flag(array $groups, array $section): array {
 		$threshold = $section['threshold'];
@@ -159,6 +167,8 @@ class ReportShareThreshold {
 	 * @param string $key The setting key.
 	 *
 	 * @return boolean
+	 *
+	 * @spec openspec/changes/report-threshold-flag/specs/rapportage-bi-export/spec.md
 	 */
 	private function isReadable(string $app, string $key): bool {
 		if ($this->appConfig === null) {
