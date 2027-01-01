@@ -3720,6 +3720,7 @@ OC.L10N.register(
     "Read at {time}. Tables: {tables}, rows: {rows}, link fields: {links}" : "Moqri fi {time}. Tabelli: {tables}, ringieli: {rows}, kampijiet tal-link: {links}",
     "Read base" : "Aqra l-bażi tad-data",
     "Read entry visibility updated" : "Il-viżibbiltà tal-entrati tal-qari ġiet aġġornata",
+    "Read from the repository, not yet published on the static site" : "Moqri mir-repożitorju, għadu mhux ippubblikat fuq is-sit statiku",
     "Read from {directory}" : "Moqri minn {directory}",
     "Read only" : "Għal qari biss",
     "Read, not changed: {count}" : "Moqri, mhux mibdul: {count}",

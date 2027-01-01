@@ -3720,6 +3720,7 @@ OC.L10N.register(
     "Read at {time}. Tables: {tables}, rows: {rows}, link fields: {links}" : "Lexuar më {time}. Tabela: {tables}, rreshta: {rows}, fusha lidhjesh: {links}",
     "Read base" : "Lexo bazën",
     "Read entry visibility updated" : "Dukshmëria e zërave të leximit u përditësua",
+    "Read from the repository, not yet published on the static site" : "Lexuar nga depoja, ende e papublikuar në sajtin statik",
     "Read from {directory}" : "Lexuar nga {directory}",
     "Read only" : "Vetëm për lexim",
     "Read, not changed: {count}" : "Të lexuara, të pandryshuara: {count}",

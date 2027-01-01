@@ -60,20 +60,20 @@ class MagicMapperGlobalSearchEmptyTablesTest extends TestCase {
 	 * @return MagicMapper The mapper.
 	 */
 	private function makeMapper(array $holding, bool $fail=false): MagicMapper {
-		$db = $this->createMock(IDBConnection::class);
-		$db->method('getDatabasePlatform')->willReturn($this->createMock(MySQLPlatform::class));
+		$db = $this->createMock(type: IDBConnection::class);
+		$db->method('getDatabasePlatform')->willReturn($this->createMock(type: MySQLPlatform::class));
 		$db->method('prepare')->willReturnCallback(
 			function (string $sql) use ($holding, $fail) {
 				$this->prepared[] = $sql;
 				$queue = array_map(fn (int $index): array => ['probe_index' => (string)$index], $holding);
-				$stmt  = $this->createMock(IPreparedStatement::class);
+				$stmt  = $this->createMock(type: IPreparedStatement::class);
 				$stmt->method('execute')->willReturnCallback(
 					function () use ($fail) {
 						if ($fail === true) {
 							throw new RuntimeException('probe unavailable');
 						}
 
-						return $this->createMock(IResult::class);
+						return $this->createMock(type: IResult::class);
 					}
 				);
 				$stmt->method('fetch')->willReturnCallback(
@@ -90,14 +90,14 @@ class MagicMapperGlobalSearchEmptyTablesTest extends TestCase {
 			}
 		);
 
-		$config = $this->createMock(IConfig::class);
+		$config = $this->createMock(type: IConfig::class);
 		$config->method('getSystemValue')->willReturn('oc_');
 
 		$reflection = new ReflectionClass(MagicMapper::class);
 		$mapper     = $reflection->newInstanceWithoutConstructor();
 		$values     = [
 			'db'     => $db,
-			'logger' => $this->createMock(LoggerInterface::class),
+			'logger' => $this->createMock(type: LoggerInterface::class),
 			'config' => $config,
 		];
 		foreach ($values as $name => $value) {
@@ -150,42 +150,42 @@ class MagicMapperGlobalSearchEmptyTablesTest extends TestCase {
 	public function testEmptyTablesAreLeftOutWithOneProbeStatement(): void {
 		$mapper = $this->makeMapper(holding: [2, 0]);
 
-		$kept = $this->idPairsWithRows($mapper, ['_search' => 'e', '_limit' => 20], $this->idPairs());
+		$kept = $this->idPairsWithRows(mapper: $mapper, query: ['_search' => 'e', '_limit' => 20], idPairs: $this->idPairs());
 
-		$this->assertSame(['1_1', '2_3'], $this->namesOf($kept));
-		$this->assertCount(1, $this->prepared);
-		$this->assertStringContainsString('`oc_openregister_table_1_2`', $this->prepared[0]);
+		$this->assertSame(expected: ['1_1', '2_3'], actual: $this->namesOf(idPairs: $kept));
+		$this->assertCount(expectedCount: 1, haystack: $this->prepared);
+		$this->assertStringContainsString(needle: '`oc_openregister_table_1_2`', haystack: $this->prepared[0]);
 	}//end testEmptyTablesAreLeftOutWithOneProbeStatement()
 
 	public function testNoTableHoldingRowsLeavesNoPair(): void {
 		$mapper = $this->makeMapper(holding: []);
 
-		$this->assertSame([], $this->idPairsWithRows($mapper, ['_search' => 'zzz'], $this->idPairs()));
+		$this->assertSame(expected: [], actual: $this->idPairsWithRows(mapper: $mapper, query: ['_search' => 'zzz'], idPairs: $this->idPairs()));
 	}//end testNoTableHoldingRowsLeavesNoPair()
 
 	public function testAQueryKeyOutsideTheSafeKeysKeepsEveryPairWithoutProbing(): void {
 		$mapper = $this->makeMapper(holding: []);
 
-		$kept = $this->idPairsWithRows($mapper, ['_search' => 'e', 'secret' => 'x'], $this->idPairs());
+		$kept = $this->idPairsWithRows(mapper: $mapper, query: ['_search' => 'e', 'secret' => 'x'], idPairs: $this->idPairs());
 
-		$this->assertSame(['1_1', '1_2', '2_3'], $this->namesOf($kept));
-		$this->assertSame([], $this->prepared);
+		$this->assertSame(expected: ['1_1', '1_2', '2_3'], actual: $this->namesOf(idPairs: $kept));
+		$this->assertSame(expected: [], actual: $this->prepared);
 	}//end testAQueryKeyOutsideTheSafeKeysKeepsEveryPairWithoutProbing()
 
 	public function testAFailedProbeKeepsEveryPair(): void {
 		$mapper = $this->makeMapper(holding: [], fail: true);
 
-		$kept = $this->idPairsWithRows($mapper, ['_search' => 'e'], $this->idPairs());
+		$kept = $this->idPairsWithRows(mapper: $mapper, query: ['_search' => 'e'], idPairs: $this->idPairs());
 
-		$this->assertSame(['1_1', '1_2', '2_3'], $this->namesOf($kept));
+		$this->assertSame(expected: ['1_1', '1_2', '2_3'], actual: $this->namesOf(idPairs: $kept));
 	}//end testAFailedProbeKeepsEveryPair()
 
 	public function testASinglePairIsNotProbed(): void {
 		$mapper = $this->makeMapper(holding: []);
 
-		$kept = $this->idPairsWithRows($mapper, ['_search' => 'e'], [['registerId' => 1, 'schemaId' => 1]]);
+		$kept = $this->idPairsWithRows(mapper: $mapper, query: ['_search' => 'e'], idPairs: [['registerId' => 1, 'schemaId' => 1]]);
 
-		$this->assertSame(['1_1'], $this->namesOf($kept));
-		$this->assertSame([], $this->prepared);
+		$this->assertSame(expected: ['1_1'], actual: $this->namesOf(idPairs: $kept));
+		$this->assertSame(expected: [], actual: $this->prepared);
 	}//end testASinglePairIsNotProbed()
 }//end class

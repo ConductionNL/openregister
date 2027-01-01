@@ -3720,6 +3720,7 @@ OC.L10N.register(
     "Read at {time}. Tables: {tables}, rows: {rows}, link fields: {links}" : "Prebrano ob {time}. Tabele: {tables}, vrstice: {rows}, polja povezav: {links}",
     "Read base" : "Preberi bazo",
     "Read entry visibility updated" : "Vidnost vnosov branja je posodobljena",
+    "Read from the repository, not yet published on the static site" : "Prebrano iz repozitorija, še ni objavljeno na statičnem spletišču",
     "Read from {directory}" : "Prebrano iz {directory}",
     "Read only" : "Samo za branje",
     "Read, not changed: {count}" : "Prebrano, nespremenjeno: {count}",

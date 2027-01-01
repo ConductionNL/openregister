@@ -3720,6 +3720,7 @@ OC.L10N.register(
     "Read at {time}. Tables: {tables}, rows: {rows}, link fields: {links}" : "Beolvasva: {time}. Táblák: {tables}, sorok: {rows}, hivatkozásmezők: {links}",
     "Read base" : "Adatbázis beolvasása",
     "Read entry visibility updated" : "A megnyitási bejegyzések láthatósága frissítve",
+    "Read from the repository, not yet published on the static site" : "A tárolóból olvasva, a statikus oldalon még nincs közzétéve",
     "Read from {directory}" : "Beolvasva innen: {directory}",
     "Read only" : "Csak olvasható",
     "Read, not changed: {count}" : "Olvasva, nem módosítva: {count}",

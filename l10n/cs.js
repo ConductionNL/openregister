@@ -3720,6 +3720,7 @@ OC.L10N.register(
     "Read at {time}. Tables: {tables}, rows: {rows}, link fields: {links}" : "Načteno v {time}. Tabulky: {tables}, řádky: {rows}, pole odkazů: {links}",
     "Read base" : "Načíst bázi",
     "Read entry visibility updated" : "Viditelnost záznamů o čtení aktualizována",
+    "Read from the repository, not yet published on the static site" : "Načteno z úložiště, zatím nezveřejněno na statickém webu",
     "Read from {directory}" : "Načteno z {directory}",
     "Read only" : "Jen pro čtení",
     "Read, not changed: {count}" : "Přečteno, nezměněno: {count}",

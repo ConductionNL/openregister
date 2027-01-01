@@ -3720,6 +3720,7 @@ OC.L10N.register(
     "Read at {time}. Tables: {tables}, rows: {rows}, link fields: {links}" : "Læst {time}. Tabeller: {tables}, rækker: {rows}, linkfelter: {links}",
     "Read base" : "Læs base",
     "Read entry visibility updated" : "Synlighed for læseposter opdateret",
+    "Read from the repository, not yet published on the static site" : "Læst fra lageret, endnu ikke udgivet på det statiske websted",
     "Read from {directory}" : "Læst fra {directory}",
     "Read only" : "Skrivebeskyttet",
     "Read, not changed: {count}" : "Læst, ikke ændret: {count}",

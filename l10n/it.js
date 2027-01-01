@@ -3720,6 +3720,7 @@ OC.L10N.register(
     "Read at {time}. Tables: {tables}, rows: {rows}, link fields: {links}" : "Letto alle {time}. Tabelle: {tables}, righe: {rows}, campi di collegamento: {links}",
     "Read base" : "Leggi la base",
     "Read entry visibility updated" : "Visibilità delle voci di lettura aggiornata",
+    "Read from the repository, not yet published on the static site" : "Letto dal repository, non ancora pubblicato sul sito statico",
     "Read from {directory}" : "Letto da {directory}",
     "Read only" : "Sola lettura",
     "Read, not changed: {count}" : "Letti, non modificati: {count}",

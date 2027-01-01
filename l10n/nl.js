@@ -3720,6 +3720,7 @@ OC.L10N.register(
     "Read at {time}. Tables: {tables}, rows: {rows}, link fields: {links}" : "Gelezen om {time}. Tabellen: {tables}, rijen: {rows}, koppelvelden: {links}",
     "Read base" : "Base inlezen",
     "Read entry visibility updated" : "Zichtbaarheid van leesregels bijgewerkt",
+    "Read from the repository, not yet published on the static site" : "Uit de repository gelezen, nog niet gepubliceerd op de statische site",
     "Read from {directory}" : "Gelezen uit {directory}",
     "Read only" : "Alleen-lezen",
     "Read, not changed: {count}" : "Gelezen, niet gewijzigd: {count}",

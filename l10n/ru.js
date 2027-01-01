@@ -3720,6 +3720,7 @@ OC.L10N.register(
     "Read at {time}. Tables: {tables}, rows: {rows}, link fields: {links}" : "Прочитано в {time}. Таблиц: {tables}, строк: {rows}, полей ссылок: {links}",
     "Read base" : "Прочитать базу",
     "Read entry visibility updated" : "Видимость записей о просмотре обновлена",
+    "Read from the repository, not yet published on the static site" : "Прочитано из репозитория, ещё не опубликовано на статическом сайте",
     "Read from {directory}" : "Прочитано из {directory}",
     "Read only" : "Только для чтения",
     "Read, not changed: {count}" : "Прочитано, не изменено: {count}",
