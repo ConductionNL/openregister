@@ -190,7 +190,8 @@ def cmd_next(a):
         h = claimlock.holder(ref(i), CLAIM_HOURS)
         if not h or h[0] == a.worker:
             cont.append(i)
-    candidates = cont + ready(f"assignee:{a.assignee}", a.model, 1) + ready("no:assignee", a.model)
+    # Three pages (300 stories) cover NEXT_TRIES; ten pages per worker hit GitHub's secondary rate limit (1 Jan 2027).
+    candidates = cont + ready(f"assignee:{a.assignee}", a.model, 1) + ready("no:assignee", a.model, 3)
     for i in candidates[:NEXT_TRIES]:
         a.story = ref(i)
         try:
@@ -199,6 +200,11 @@ def cmd_next(a):
             if e.code == 3:
                 continue
             raise
+        except RuntimeError as e:
+            # A repo outside this token's scope, or a transient API error: try the next story (1 Jan 2027: jc-3 stopped
+            # when next chose a story its token could not write).
+            print(f"skip {a.story}: {str(e)[:120]}", file=sys.stderr)
+            continue
         o, r, n = parse(a.story)
         issue = gh(f"repos/{o}/{r}/issues/{n}")
         print(f"\n{a.story}: {issue['title']}\n{issue.get('html_url', '')}\n\n{issue.get('body') or ''}")
