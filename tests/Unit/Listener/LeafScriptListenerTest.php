@@ -22,6 +22,8 @@
  * @version GIT: <git-id>
  *
  * @link https://OpenRegister.app
+ *
+ * @spec openspec/specs/integration-registry/spec.md
  */
 
 namespace OCA\OpenRegister\Tests\Unit\Listener;
