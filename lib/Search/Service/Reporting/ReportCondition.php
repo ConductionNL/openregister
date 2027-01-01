@@ -38,7 +38,9 @@ use InvalidArgumentException;
  * empty field. A comparison against `TODAY` compares calendar days in the time
  * zone of the render date. `PERIOD_START` and `PERIOD_END` are the first and last
  * day of the report period, compared as calendar days too; without a period a
- * comparison with them is false. The condition is parsed once and evaluated per row.
+ * comparison with them is false. `ME` is the Nextcloud user id of whoever renders the report, so a section can
+ * count the reader's own objects (`user = ME`); without a signed-in reader (a scheduled export) it matches nothing.
+ * The condition is parsed once and evaluated per row.
  *
  * @category Service
  * @package  OCA\OpenRegister\Search\Service\Reporting
@@ -69,6 +71,7 @@ final class ReportCondition {
 	 */
 	private const NAMED_OPERANDS = [
 		'TODAY'        => ['today' => true],
+		'ME'           => ['reader' => true],
 		'PERIOD_START' => ['period' => 'from'],
 		'PERIOD_END'   => ['period' => 'to'],
 	];
@@ -149,14 +152,18 @@ final class ReportCondition {
 	 * Whether one object meets the condition.
 	 *
 	 * @param array<string, mixed> $row   The object, as the row reader gives it.
-	 * @param DateTimeImmutable    $today The render date; `TODAY` is its calendar day.
+	 * @param DateTimeImmutable    $today  The render date; `TODAY` is its calendar day.
+	 * @param string|null          $reader The Nextcloud user id `ME` stands for; null when nobody is signed in.
 	 *
 	 * @return boolean
 	 *
 	 * @spec openspec/specs/rapportage-bi-export/spec.md#requirement-the-system-must-support-configurable-report-templates
 	 */
-	public function matches(array $row, DateTimeImmutable $today): bool {
-		return $this->evaluate(node: $this->tree, subject: new ReportConditionSubject(row: $row, today: $today, period: $this->period));
+	public function matches(array $row, DateTimeImmutable $today, ?string $reader=null): bool {
+		return $this->evaluate(
+			node: $this->tree,
+			subject: new ReportConditionSubject(row: $row, today: $today, period: $this->period, reader: $reader)
+		);
 	}//end matches()
 
 	/**
@@ -406,7 +413,7 @@ final class ReportCondition {
 	}//end parseNullTest()
 
 	/**
-	 * A field, `TODAY`, `PERIOD_START`, `PERIOD_END`, a number or a quoted string.
+	 * A field, `TODAY`, `ME`, `PERIOD_START`, `PERIOD_END`, a number or a quoted string.
 	 *
 	 * @return array<string, mixed>
 	 *
