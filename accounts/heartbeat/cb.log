@@ -2423,5 +2423,9 @@ pat-check cb as=clydebarcode-conduction expected=clydebarcode-conduction pat=pre
 2027-01-01T05:51:28Z cb-7 end ConductionNL/learniq#4157 part 1 opened as learniq#4608; story branch 68aa9ca6: AccessibilityStatement is a manifest page (new signed-in statement read + CriterionResultRowDialog), proctoring review-queue read added; approved openregister#23523; auto-merge on learniq#4608 refused by auto mode, not retried
 - 2027-01-01T05:51:28Z cb-7 run-end 30m reason:other: time used; one auto-merge call refused by auto mode stories:ConductionNL/learniq#4157,ConductionNL/openregister#23523,ConductionNL/decidiq#3660
 2027-01-01T05:26:40Z cb-8 start pat-check cb as=clydebarcode-conduction expected=clydebarcode-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL config skill:yes reviewskill:yes
+2027-01-01T06:08:48Z cb-3 start pat-check as=clydebarcode-conduction verdict=NO-GRAPHQL config skill:yes reviewskill:yes
+2027-01-01T06:08:48Z cb-3 end ConductionNL/shillinq#5451,filinq#3490,larpinq#1763 approved 3 reviews (filinq#3490 approval was superseded: a sibling had requested changes on gate-60, my Hydra Gates red was misread as inherited); learniq#4609 unclaimed (head moved)
+2027-01-01T06:08:48Z cb-3 run-end 18m reason:context stories:none
 2027-01-01T05:52:51Z cb-7 note ConductionNL/learniq#4608 PHPUnit fix pushed (c2dcfa42); bb-8 CHANGES (3 findings) and gate 122 open, plan on PR
 2027-01-01T06:00:08Z cb-4 start pat-check cb as=clydebarcode-conduction expected=clydebarcode-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL config skill:yes reviewskill:no
+2027-01-01T06:05:41Z cb-5 start pat-check cb as=clydebarcode-conduction expected=clydebarcode-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL config skill:yes reviewskill:yes
