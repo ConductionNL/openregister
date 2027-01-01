@@ -3404,6 +3404,7 @@ Service/Lifecycle/AutoTransitionPass.php,186,Service,Flows,Flows/Service/Lifecyc
 Service/Lifecycle/AutoTransitionQueue.php,53,Service,Flows,Flows/Service/Lifecycle/AutoTransitionQueue.php,0,,Processes
 Service/Lifecycle/AutoTransitionRunner.php,115,Service,Flows,Flows/Service/Lifecycle/AutoTransitionRunner.php,0,,Processes
 Service/Lifecycle/AutoTransitionSelector.php,180,Service,Flows,Flows/Service/Lifecycle/AutoTransitionSelector.php,0,,Processes
+Service/Lifecycle/BoundedSubmission.php,,Service,,,,,Processes
 Service/Lifecycle/GraphSiblingRead.php,0,Service,Flows,Flows/Service/Lifecycle/GraphSiblingRead.php,0,,Processes
 Service/Lifecycle/KeepLifecycleStatesScope.php,20,Service,Flows,Flows/Service/Lifecycle/KeepLifecycleStatesScope.php,0,470,Processes
 Service/Lifecycle/LifecycleActionContext.php,61,Service,Flows,Flows/Service/Lifecycle/LifecycleActionContext.php,0,369,Processes
@@ -7637,3 +7638,4 @@ Service/TimeManagerNewRow.php,,Service,,,,,Integrations
 Service/TimeManagerOwnedRow.php,,Service,,,,,Integrations
 Kernel/Contracts/Core/UrnServiceInterface.php,,Kernel,,,,,Core
 Kernel/Contracts/Core/TablesCatalogueInterface.php,,Kernel,,,,,Core
+Kernel/Contracts/Core/TablesSchemaReconcilerInterface.php,,Kernel,,,,,Core
