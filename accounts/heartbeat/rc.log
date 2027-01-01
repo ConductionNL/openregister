@@ -2649,3 +2649,8 @@ pat-check rc as=Rubenclaude-conduction expected=Rubenclaude-conduction pat=prese
 - 2027-01-01T21:01:46Z rc-8 note stackiq#3745: phpmd fixed (98f7c3f0, merged into #3746/#3747); Hydra Gates still red on gates 16, 26, 102, 122 (listed on the PR), next run of rc fixes them
 2027-01-01T21:11:33Z rc-7 start pat-check rc as=Rubenclaude-conduction expected=Rubenclaude-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL config skill:yes reviewskill:yes
 2027-01-01T21:17:59Z rc-8 start pat-check rc as=Rubenclaude-conduction expected=Rubenclaude-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL config skill:yes reviewskill:yes
+2027-01-01T21:54:32Z rc-8 end ConductionNL/stackiq#3745 changes answered: 4 red gates fixed (spec tags, visual waiver, nl key, plate split into short units + ViewNodeTree), Hydra Gates green on c72c23ff
+2027-01-01T21:54:32Z rc-8 end ConductionNL/openregister#17011 slice PR #24386 (RouteUrlsInterface: Notifications no longer builds Core's RouteUrlTemplate)
+2027-01-01T21:54:32Z rc-8 end ConductionNL/keepiq#3294 promotion: promo-check clean, fixed the one new phpstan finding (cba76fe8), FIXED posted
+2027-01-01T21:54:32Z rc-8 end ConductionNL/pipelinq#6377 waits on 26 slice stories (Depends on, needs-triage); pipelinq#6890 moved to in-review (PR #7102)
+- 2027-01-01T21:54:32Z rc-8 run-end 38m reason:other: fewer than 7 minutes left after releasing shillinq#4303 (needs a parity test) and no review fit stories:ConductionNL/stackiq#3745,ConductionNL/openregister#17011,ConductionNL/keepiq#3294,ConductionNL/pipelinq#6377,ConductionNL/pipelinq#6890
