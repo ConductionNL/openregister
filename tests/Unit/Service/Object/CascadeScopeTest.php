@@ -69,6 +69,7 @@ use Psr\Log\LoggerInterface;
 #[UsesClass(DeletionAnalysis::class)]
 #[UsesClass(DeletionEffects::class)]
 #[UsesClass(ReferentialIntegrityException::class)]
+#[UsesClass(\OCA\OpenRegister\Db\ObjectEntity::class)]
 class CascadeScopeTest extends TestCase {
 
 	/**
