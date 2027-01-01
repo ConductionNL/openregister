@@ -124,6 +124,20 @@ final class DestructionServices implements ObjectDestructionInterface {
 	}//end destructionRefusal()
 
 	/**
+	 * The refusal that stops a system destruction: the retention clocks, with no destroy right to ask.
+	 *
+	 * @param ObjectEntity $object The object about to be destroyed.
+	 *
+	 * @return DestructionRefusedException|null The refusal, or null when none applies.
+	 *
+	 * @spec openspec/specs/deletion-audit-trail/spec.md#scenario-automated-purge-of-expired-soft-deleted-objects
+	 */
+	#[\Override]
+	public function systemDestructionRefusal(ObjectEntity $object): ?DestructionRefusedException {
+		return $this->clocks->refusalFor(object: $object);
+	}//end systemDestructionRefusal()
+
+	/**
 	 * Delete an object as an approved retention destruction, as the system and inside the retention-destruction scope.
 	 *
 	 * @param ObjectDeletion $deletion The object's uuid, its register and schema, and whether the delete is permanent.

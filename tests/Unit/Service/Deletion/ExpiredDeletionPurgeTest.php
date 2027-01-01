@@ -30,10 +30,9 @@ use OCA\OpenRegister\Db\SchemaMapperInterface;
 use OCA\OpenRegister\Kernel\Contracts\Core\ObjectAuditEntry;
 use OCA\OpenRegister\Kernel\Contracts\Core\ObjectAuditRecorderInterface;
 use OCA\OpenRegister\Kernel\Contracts\Core\ObjectDestructionInterface;
-use OCA\OpenRegister\Kernel\Contracts\Core\RetentionClockRefusalInterface;
 use OCA\OpenRegister\Kernel\Contracts\ListQuery;
 use OCA\OpenRegister\Service\Deletion\ExpiredDeletionPurge;
-use OCA\OpenRegister\Service\Deletion\PurgeGuard;
+use OCA\OpenRegister\Service\Deletion\DestructionRefusedException;
 use OCA\OpenRegister\Service\Deletion\PurgeRecords;
 use OCA\OpenRegister\Service\Deletion\PurgeTargets;
 use PHPUnit\Framework\TestCase;
@@ -216,7 +215,7 @@ class ExpiredDeletionPurgeTest extends TestCase {
 	}//end testTheSweepReadsTheWholeBin()
 
 	/**
-	 * A purge over the given collaborators; the clocks hold nothing unless a hold reason is given.
+	 * A purge over the given collaborators; nothing holds a row unless a hold reason is given.
 	 *
 	 * @param ObjectDestructionInterface   $destruction The scope and the record.
 	 * @param ObjectAuditRecorderInterface $audit       The audit trail.
@@ -231,13 +230,10 @@ class ExpiredDeletionPurgeTest extends TestCase {
 		MagicMapperInterface $objects,
 		?string $hold = null
 	): ExpiredDeletionPurge {
-		$clocks = $this->createStub(originalClassName: RetentionClockRefusalInterface::class);
-		$body   = null;
 		if ($hold !== null) {
-			$body = ['rule' => 'legal-hold', 'message' => $hold];
+			$destruction->method('systemDestructionRefusal')->willReturn(new DestructionRefusedException(rule: 'legal-hold', reason: $hold));
 		}
 
-		$clocks->method('refusalBodyFor')->willReturn($body);
 		$schemas = $this->createStub(originalClassName: SchemaMapperInterface::class);
 		$schemas->method('find')->willReturnCallback(
 			static function (string|int $id): Schema {
@@ -251,7 +247,7 @@ class ExpiredDeletionPurgeTest extends TestCase {
 
 		return new ExpiredDeletionPurge(
 			records: new PurgeRecords(destruction: $destruction, auditTrail: $audit),
-			targets: new PurgeTargets(objects: $objects, guard: new PurgeGuard(clocks: $clocks, schemas: $schemas))
+			targets: new PurgeTargets(objects: $objects, schemas: $schemas)
 		);
 	}//end purgeOver()
 

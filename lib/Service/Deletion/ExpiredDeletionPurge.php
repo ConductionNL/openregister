@@ -186,9 +186,10 @@ class ExpiredDeletionPurge {
 			return 'the row\'s register or schema no longer resolves, so it cannot be deleted';
 		}
 
-		$refusal = $this->targets->guard->clocks->refusalBodyFor(object: $object);
+		// A cron run has no session, so no destroy right is asked: the legal hold and the retention clocks decide.
+		$refusal = $this->records->destruction->systemDestructionRefusal(object: $object);
 		if ($refusal !== null) {
-			return (string) ($refusal['message'] ?? $refusal['rule'] ?? 'the retention clocks refuse');
+			return $refusal->getMessage();
 		}
 
 		$this->recordDestruction(object: $object, schema: $schema);
@@ -251,12 +252,12 @@ class ExpiredDeletionPurge {
 	 */
 	private function schemaOf(ObjectEntity $object): ?Schema {
 		$schemaId = $object->getSchema();
-		if ($this->targets->guard->schemas === null || empty($schemaId) === true) {
+		if ($this->targets->schemas === null || empty($schemaId) === true) {
 			return null;
 		}
 
 		try {
-			return $this->targets->guard->schemas->find(id: $schemaId, _rbac: false, _multitenancy: false);
+			return $this->targets->schemas->find(id: $schemaId, _rbac: false, _multitenancy: false);
 		} catch (Exception) {
 			return null;
 		}

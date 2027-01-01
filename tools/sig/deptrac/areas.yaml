@@ -2092,8 +2092,6 @@ deptrac:
         - type: directory
           value: 'lib/Service/Deletion/ExpiredDeletionPurge[.]php$'
         - type: directory
-          value: 'lib/Service/Deletion/PurgeGuard[.]php$'
-        - type: directory
           value: 'lib/Service/Deletion/PurgeJobRuntime[.]php$'
         - type: directory
           value: 'lib/Service/Deletion/PurgeRecords[.]php$'
