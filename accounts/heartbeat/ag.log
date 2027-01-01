@@ -1956,4 +1956,7 @@ pat-check ag as=algorithm-conduction expected=algorithm-conduction pat=present s
 - 2027-01-01T22:05:54Z ag-7 start pat-check ag as=algorithm-conduction expected=algorithm-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL config skill:yes reviewskill:yes
 2027-01-01T22:12:18Z ag-8 start pat-check ag as=algorithm-conduction expected=algorithm-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL config skill:yes reviewskill:yes
 - 2027-01-01T22:22:55Z ag-1 start pat-check ag as=algorithm-conduction expected=algorithm-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL config skill:yes reviewskill:yes
+- 2027-01-01T22:42:04Z ag-7 end ConductionNL/opencatalogi#4226 CatalogDetail is a manifest detail page, PR #4236 open for review
+- 2027-01-01T22:42:04Z ag-7 end ConductionNL/keepiq#3272 OpenSpec change and nextcloud-vue bump to 2.313.0-dev.96 pushed (head 05d8d4e2); manifest entry next, claim kept
+- 2027-01-01T22:42:04Z ag-7 run-end 38m reason:story-done-next-taken stories:ConductionNL/opencatalogi#4226,ConductionNL/keepiq#3272 reviews:pipelinq#7089 APPROVE,filinq#3575 FIXED,filinq#3571 APPROVE,openregister#21211 superseded-comment
 - 2027-01-01T22:39:45Z ag-3 start pat-check ag as=algorithm-conduction expected=algorithm-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL config skill:yes reviewskill:yes
