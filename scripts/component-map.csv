@@ -3619,6 +3619,7 @@ Service/Object/PerformanceOptimizationHandler.php,38,Service,Service,Service/Obj
 Service/Object/PermissionCheck.php,27,Service,Access,Access/Service/Object/PermissionCheck.php,0,,Kernel
 Service/Object/PermissionHandler.php,1872,Service,Access,Access/Service/Object/PermissionHandler.php,22,5,Core
 Service/Object/SchemaWriteRights.php,,Service,,,,,Core
+Service/Object/ScopedObjectFindOptions.php,,Service,,,,,Core
 Service/Object/PinnedTable.php,10,Service,Service,Service/Object/PinnedTable.php,0,,Core
 Service/Object/PreservedListing.php,11,Service,Service,Service/Object/PreservedListing.php,0,,Core
 Service/Object/PreservedListLens.php,53,Service,Service,Service/Object/PreservedListLens.php,0,,Core
