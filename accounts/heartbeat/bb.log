@@ -3407,3 +3407,5 @@ pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=prese
 - 2027-01-01T08:51:55Z bb-1 run-end 25m reason:other: auto mode refused the review post (filinq#3492 unclaimed); decidiq#3722 opened stories:ConductionNL/decidiq#3647
 2027-01-01T08:50:44Z bb-2 start pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL config skill:yes reviewskill:yes
 2027-01-01T08:58:41Z bb-3 start pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL config skill:yes reviewskill:yes
+2027-01-01T09:20:55Z bb-3 end ConductionNL/openregister#21762 built and opened PR #23550 (auto-merge call refused by safety check)
+- 2027-01-01T09:20:55Z bb-3 run-end 25m reason:other: story built (openregister#21762, PR #23550); queue held only promotion PRs others held or with checks pending; remaining ready stories need the reference stack or were already built stories:ConductionNL/openregister#21762
