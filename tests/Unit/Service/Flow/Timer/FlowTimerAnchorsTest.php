@@ -26,9 +26,13 @@ use OCA\OpenRegister\Service\Flow\Timer\SlaCalculatorInterface;
 use OCA\OpenRegister\Service\Flow\Timer\WorkingCalendar;
 use OCA\OpenRegister\Service\Flow\Timer\WorkingCalendarService;
 use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 
 #[CoversClass(\OCA\OpenRegister\Service\Flow\Timer\FlowTimerAnchors::class)]
+#[UsesClass(\OCA\OpenRegister\Db\FlowTimer::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Flow\Timer\FlowTimerAct::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Flow\Timer\FlowTimerScope::class)]
 final class FlowTimerAnchorsTest extends TestCase {
 
 	/**
