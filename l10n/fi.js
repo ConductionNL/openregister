@@ -3705,6 +3705,7 @@ OC.L10N.register(
     "Read at {time}. Tables: {tables}, rows: {rows}, link fields: {links}" : "Luettu {time}. Taulukot: {tables}, rivit: {rows}, linkkikentät: {links}",
     "Read base" : "Lue tietokanta",
     "Read entry visibility updated" : "Lukumerkintöjen näkyvyys päivitetty",
+    "Read from the repository, not yet published on the static site" : "Luettu tietovarastosta, ei vielä julkaistu staattisella sivustolla",
     "Read from {directory}" : "Luettu hakemistosta {directory}",
     "Read only" : "Vain luku",
     "Read, not changed: {count}" : "Luettu, ei muutettu: {count}",

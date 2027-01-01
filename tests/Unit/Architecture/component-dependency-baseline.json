@@ -234,7 +234,7 @@
   "lib/Repair/FillCalendarTimeZones.php -> lib/Repair/Support/WorkingCalendarStore.php",
   "lib/Repair/GrantExportWhereReadIsGranted.php -> lib/Repair/SchemaListing.php",
   "lib/Repair/MigratedFlowOrigins.php -> lib/Db/MagicMapperInterface.php",
-  "lib/Repair/SeedFlowTimerRegister.php -> lib/Repair/FlowTimerRegisterPathInterface.php",
+  "lib/Repair/SeedFlowTimerRegister.php -> lib/Kernel/Contracts/Processes/FlowTimerRegisterPathInterface.php",
   "lib/Repair/SeedIntakeSourceRegister.php -> lib/Repair/IntakeSourceRegisterSlugsInterface.php",
   "lib/Repair/Support/WorkingCalendarStore.php -> lib/Service/Flow/Timer/FlowTimerDefinitionStore.php",
   "lib/Search/BackgroundJob/Support/ReportRenderSources.php -> lib/Db/MagicMapperInterface.php",

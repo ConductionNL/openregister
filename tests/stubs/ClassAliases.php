@@ -51,6 +51,11 @@ namespace OCA\OpenRegister\Listener {
 	}
 }
 
+namespace OCA\OpenRegister\Repair {
+	interface FlowTimerRegisterPathInterface extends \OCA\OpenRegister\Kernel\Contracts\Processes\FlowTimerRegisterPathInterface {
+	}
+}
+
 namespace OCA\OpenRegister\Service\Aggregation {
 	interface AggregationRunnerInterface extends \OCA\OpenRegister\Kernel\Contracts\Core\AggregationRunnerInterface {
 	}
@@ -113,6 +118,11 @@ namespace OCA\OpenRegister\Service\Notification {
 
 namespace OCA\OpenRegister\Service\Notification {
 	interface RecipientResolverInterface extends \OCA\OpenRegister\Notifications\Service\Notification\RecipientResolverInterface {
+	}
+}
+
+namespace OCA\OpenRegister\Service {
+	interface ObjectRelationCleanupServiceInterface extends \OCA\OpenRegister\Kernel\Contracts\Core\ObjectRelationCleanupServiceInterface {
 	}
 }
 

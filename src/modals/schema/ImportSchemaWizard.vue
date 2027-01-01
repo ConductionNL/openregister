@@ -296,6 +296,12 @@
 						</li>
 					</ul>
 				</template>
+				<p
+					v-for="(note, index) in previewNotices"
+					:key="'note-' + index"
+					class="or-import-wizard__note">
+					{{ note }}
+				</p>
 				<ul
 					v-if="generalWarnings.length > 0"
 					class="or-import-wizard__warnings">
@@ -459,6 +465,7 @@ import {
 	importPayload,
 	initialInclude,
 	initialPlan,
+	isNotice,
 	pickFields,
 	propertyWarnings,
 	resultRows,
@@ -635,7 +642,9 @@ export default {
 		 * @spec openspec/changes/schema-import-external-sources/specs/schema-import/spec.md#REQ-SIE-008
 		 */
 		warningCount() {
-			const total = (this.preview?.warnings || []).length
+			const total = (this.preview?.warnings || []).filter(
+				(warning) => !isNotice(warning),
+			).length
 			return n('openregister', '{count} warning', '{count} warnings', total, {
 				count: total,
 			})
@@ -687,11 +696,24 @@ export default {
 			return (this.preview?.warnings || [])
 				.filter(
 					(warning) =>
-						!names.some(
+						!isNotice(warning)
+						&& !names.some(
 							(name) => propertyWarnings([warning], name).length > 0,
 						),
 				)
 				.map(warningText)
+		},
+
+		/**
+		 * The notes of the preview, translated: what the import did that is no problem.
+		 *
+		 * @spec openspec/changes/schema-import-external-sources/specs/schema-import/spec.md#REQ-SIE-008
+		 */
+		previewNotices() {
+			const notes = (this.preview?.warnings || []).filter(isNotice)
+			return notes.length === 0
+				? []
+				: [t('openregister', 'Read from the repository, not yet published on the static site')]
 		},
 
 		/**
@@ -1260,6 +1282,11 @@ export default {
 	padding: 0;
 	display: grid;
 	gap: calc(var(--default-grid-baseline) * 2);
+}
+
+.or-import-wizard__note {
+	margin: 0;
+	color: var(--color-text-maxcontrast);
 }
 
 .or-import-wizard__cards {

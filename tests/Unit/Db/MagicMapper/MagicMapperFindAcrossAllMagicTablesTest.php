@@ -145,6 +145,8 @@ class MagicMapperFindAcrossAllMagicTablesTest extends TestCase {
 	 */
 	private bool $failFullRowFetch = false;
 
+	private bool $unionFails = false;
+
 	protected function setUp(): void {
 		parent::setUp();
 
@@ -162,6 +164,7 @@ class MagicMapperFindAcrossAllMagicTablesTest extends TestCase {
 		$this->preparedSql = [];
 		$this->boundValues = [];
 		$this->magicTableSelects = 0;
+		$this->unionFails = false;
 
 		$this->db->method('getDatabasePlatform')->willReturn(new PostgreSQLPlatform());
 		$this->db->method('prepare')->willReturnCallback(
@@ -276,6 +279,10 @@ class MagicMapperFindAcrossAllMagicTablesTest extends TestCase {
 					);
 				}
 
+				if ($this->unionFails === true) {
+					throw new \RuntimeException('a table in the chunk lacks the metadata columns');
+				}
+
 				return $this->makeResult(rows: $this->evaluateUnion(sql: $sql, statementIndex: $statementIndex));
 			}
 		);
@@ -376,10 +383,20 @@ class MagicMapperFindAcrossAllMagicTablesTest extends TestCase {
 			'table' => null,
 			'id' => null,
 			'select' => null,
+			'params' => [],
+			'matches' => [],
 		];
 
 		$expr = $this->createMock(IExpressionBuilder::class);
-		$expr->method('eq')->willReturn('eq');
+		$expr->method('eq')->willReturnCallback(
+			function ($column, $placeholder) use (&$state): string {
+				if (is_string($placeholder) === true && array_key_exists($placeholder, $state['params']) === true) {
+					$state['matches'][] = [$column, $state['params'][$placeholder]];
+				}
+
+				return 'eq';
+			}
+		);
 		$expr->method('isNull')->willReturn('isNull');
 		$expr->method('orX')->willReturn($this->createMock(ICompositeExpression::class));
 
@@ -411,7 +428,10 @@ class MagicMapperFindAcrossAllMagicTablesTest extends TestCase {
 					$state['id'] = $value;
 				}
 
-				return ':param';
+				$placeholder = ':param' . count($state['params']);
+				$state['params'][$placeholder] = $value;
+
+				return $placeholder;
 			}
 		);
 
@@ -451,6 +471,21 @@ class MagicMapperFindAcrossAllMagicTablesTest extends TestCase {
 					if ($this->failFullRowFetch === true) {
 						throw new \RuntimeException('row fetch failed');
 					}
+				}
+
+				// The per-table identifier probe (the fallback of a chunk whose union
+				// failed) compares `_uuid`, and also `_id`, `_slug` and `_uri` unless it
+				// looks at the uuid only.
+				if ($selectedFullRow === false && in_array('_uuid', array_column($state['matches'], 0), true) === true) {
+					foreach ($rows as $row) {
+						foreach ($state['matches'] as [$column, $value]) {
+							if (($row[$column] ?? null) === $value) {
+								return $this->makeResult(rows: [['_id' => $row['_id']]]);
+							}
+						}
+					}
+
+					return $this->makeResult(rows: []);
 				}
 
 				foreach ($rows as $row) {
@@ -821,6 +856,55 @@ class MagicMapperFindAcrossAllMagicTablesTest extends TestCase {
 		$this->assertSame('33333333-3333-4333-8333-333333333333', $result['object']->getUuid());
 		$this->assertSame(1, $result['register']->getId());
 	}//end testAnUnreadableUuidHolderDoesNotHideAReadableSlugHolder()
+
+	/**
+	 * When a chunk's union fails, the per-table fallback still answers a uuid with the
+	 * row that holds it, before an earlier table whose slug copies that uuid.
+	 *
+	 * @return void
+	 */
+	public function testThePerTableFallbackFindsTheUuidHolderBeforeASlugThatCopiesIt(): void {
+		$this->unionFails = true;
+		$uuid = '0b7c5d6e-1f2a-4b3c-8d4e-5f6a7b8c9d20';
+		$this->givenLiveTable(registerId: 1, schemaId: 1, rows: [$this->row(id: 1, uuid: '44444444-4444-4444-8444-444444444444', slug: $uuid, uri: 'u-1')]);
+		$this->givenLiveTable(registerId: 2, schemaId: 1, rows: [$this->row(id: 2, uuid: $uuid, slug: 'holder', uri: 'u-2')]);
+
+		$result = $this->makeMapper()->findAcross(find: new MagicIdentifierFind(identifier: $uuid));
+
+		$this->assertSame($uuid, $result['object']->getUuid());
+		$this->assertSame(2, $result['register']->getId());
+	}//end testThePerTableFallbackFindsTheUuidHolderBeforeASlugThatCopiesIt()
+
+	/**
+	 * When a chunk's union fails and no row holds the uuid, the per-table fallback
+	 * still finds a row whose slug equals it.
+	 *
+	 * @return void
+	 */
+	public function testThePerTableFallbackFindsAUuidShapedSlugWhenNoRowHoldsTheUuid(): void {
+		$this->unionFails = true;
+		$uuid = '0b7c5d6e-1f2a-4b3c-8d4e-5f6a7b8c9d21';
+		$this->givenLiveTable(registerId: 1, schemaId: 1, rows: [$this->row(id: 1, uuid: '55555555-5555-4555-8555-555555555555', slug: 'other', uri: 'u-1')]);
+		$this->givenLiveTable(registerId: 2, schemaId: 1, rows: [$this->row(id: 2, uuid: '66666666-6666-4666-8666-666666666666', slug: $uuid, uri: 'u-2')]);
+
+		$result = $this->makeMapper()->findAcross(find: new MagicIdentifierFind(identifier: $uuid));
+
+		$this->assertSame('66666666-6666-4666-8666-666666666666', $result['object']->getUuid());
+		$this->assertSame(2, $result['register']->getId());
+	}//end testThePerTableFallbackFindsAUuidShapedSlugWhenNoRowHoldsTheUuid()
+
+	/**
+	 * When a chunk's union fails and no row matches at all, the lookup is a miss.
+	 *
+	 * @return void
+	 */
+	public function testThePerTableFallbackReportsAMissWhenNothingMatches(): void {
+		$this->unionFails = true;
+		$this->givenLiveTable(registerId: 1, schemaId: 1, rows: [$this->row(id: 1, uuid: '77777777-7777-4777-8777-777777777777', slug: 'other', uri: 'u-1')]);
+
+		$this->expectException(DoesNotExistException::class);
+		$this->makeMapper()->findAcross(find: new MagicIdentifierFind(identifier: '0b7c5d6e-1f2a-4b3c-8d4e-5f6a7b8c9d22'));
+	}//end testThePerTableFallbackReportsAMissWhenNothingMatches()
 
 	/**
 	 * An object is found by its slug.
