@@ -1,5 +1,6 @@
 # Priority PRs (Ruben, 28 Dec 2026: the report engine blocks ~220 stories). bin/review-queue.py list offers these first,
 # and WORKER.md ladder step 0 puts them before all other work. One `owner/repo#n` per line, a comment after `#` after it.
+ConductionNL/decidiq#3755  # FIRST: MT meeting 4 Jan BLOCKER (Ruben 1 Jan): chair/secretary rights from body memberships; touches MeetingAgendaTab.vue like #3753 (second to merge needs main merged in); bumps 1.3.0-beta.5
 ConductionNL/openregister#23633  # snapshot promotion (Ruben 30 Dec): review by its parts with promo-check
 ConductionNL/openregister#23592  # snapshot promotion (Ruben 30 Dec): review by its parts with promo-check
 ConductionNL/integriq#6286  # snapshot promotion (Ruben 30 Dec): review by its parts with promo-check
