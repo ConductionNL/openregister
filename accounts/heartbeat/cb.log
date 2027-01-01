@@ -2586,3 +2586,5 @@ pat-check cb as=clydebarcode-conduction expected=clydebarcode-conduction pat=pre
 - 2027-01-01T16:12:44Z cb-5 run-end 35m reason:other: week budget 99% per stale USAGE row, two items touched, no story claimed stories:ConductionNL/buildiq#2972
 - 2027-01-01T16:13:39Z cb-6 budget-stop n/a/99
 - 2027-01-01T16:13:39Z cb-6 run-end 0m reason:other: budget-stop, week at 99% (limit 98%) stories:none
+- 2027-01-01T16:21:17Z cb-7 budget-stop n/a/99
+- 2027-01-01T16:21:17Z cb-7 run-end 2m reason:other: budget-stop week 99% (USAGE.md 16:08Z) stories:
