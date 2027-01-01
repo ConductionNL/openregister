@@ -3242,3 +3242,6 @@ pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=prese
 - 2026-12-31T23:24:42Z bb-5 run-end 45m reason:other: two refactor slice PRs opened (larpinq#1755, versioniq#1601); review queue claimed by others stories:ConductionNL/larpinq#1459,ConductionNL/versioniq#1343
 2026-12-31T23:26:27Z bb-7 start pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL config skill:yes reviewskill:yes
 2026-12-31T23:33:36Z bb-8 start pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL config skill:yes reviewskill:yes
+2026-12-31T23:45:23Z bb-1 start pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL config skill:yes reviewskill:no
+- 2027-01-01T00:23:09Z bb-1 end reviews: openregister#23360,#23359 approve; shillinq#5425, filinq#3483, learniq#4584,#4590,#4589 approve; openregister#23303,#23308 conflicts fixed and handed back
+- 2027-01-01T00:23:09Z bb-1 run-end 40m reason:other: review queue emptied for my worker (remaining items held by siblings), budget not reached stories:none
