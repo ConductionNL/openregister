@@ -548,3 +548,5 @@ pat-check jc as=juanclaude-conduction expected=juanclaude-conduction pat=present
 2027-01-01T00:07:01Z jc-4 end ConductionNL/openregister#23052 surveyed: main clean, all remaining targets in open PRs; shillinq#5115 lot slice has nothing buildable, released
 - 2027-01-01T00:07:01Z jc-4 run-end 30m reason:other: review queue held one PR already claimed by a sibling; #23052 is finished once its open parts merge; shillinq lot slice has nothing buildable (released); no PR opened; next stories need more than the time left stories:openregister#23052,shillinq#5115
 2027-01-01T00:47:38Z jc-4 start pat-check jc as=juanclaude-conduction verdict=NO-GRAPHQL config skill:yes reviewskill:yes
+2027-01-01T00:56:21Z jc-4 end ConductionNL/nextcloud-vue#3834 approved; launchpad#5339 review post refused by the safety check, unclaimed
+- 2027-01-01T00:56:21Z jc-4 run-end 25m reason:other: auto mode refused the launchpad#5339 review post (unclaimed); nextcloud-vue#3834 approved; openregister#22815 red is main-wide (jc-7 analysed) stories:nextcloud-vue#3834
