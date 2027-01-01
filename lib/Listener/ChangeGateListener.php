@@ -169,13 +169,26 @@ class ChangeGateListener implements IEventListener {
 		$this->gateSchemas = new ChangeGateSchemas(schemas: $records->schemas);
 		$this->pending     = new ChangeGatePendingStore(drafts: $records->drafts, sequences: $decision?->sequences);
 		$this->fieldDiff   = new ChangeGateFieldDiff();
-		$this->approval    = new ChangeGateApproval(
+		$this->approval    = $this->approvalFor(records: $records, decision: $decision);
+	}//end __construct()
+
+	/**
+	 * The approval step that applies or discards a held change once its chain is decided.
+	 *
+	 * @param ChangeGateRecords       $records  The schema lookup and the pending-change store.
+	 * @param ChangeGateDecision|null $decision The object write path, when wired.
+	 *
+	 * @return ChangeGateApproval The approval step.
+	 */
+	private function approvalFor(ChangeGateRecords $records, ?ChangeGateDecision $decision): ChangeGateApproval {
+		return new ChangeGateApproval(
 			schemas: $records->schemas,
 			drafts: $records->drafts,
 			objects: $decision?->objects,
-			logger: $logger
+			logger: $this->logger
 		);
-	}//end __construct()
+
+	}//end approvalFor()
 
 	/**
 	 * Hold a gated create or update.
