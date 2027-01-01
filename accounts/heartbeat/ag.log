@@ -1664,3 +1664,4 @@ pat-check ag as=algorithm-conduction expected=algorithm-conduction pat=present s
 2027-01-01T05:23:00Z ag-1 start pat-check ag as=algorithm-conduction expected=algorithm-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL config skill:yes reviewskill:yes
 2027-01-01T05:36:49Z ag-7 end ConductionNL/openregister#21505 UsesClass half done in 8 PRs (#23511 #23512 #23514 #23515 #23516 #23517 #23518 #23520, 608 entries, plus 3 PHPUnit 13 named-argument errors), all on auto-merge; 6 component edges remain
 - 2027-01-01T05:36:49Z ag-7 run-end 36m reason:other: time used, slices done and progress posted stories:ConductionNL/openregister#21505
+2027-01-01T05:41:26Z ag-7 note ConductionNL/openregister#21505 dropped 30 UsesClass entries naming coverage-excluded classes (PHPUnit warns on them) from #23514 #23515 #23516 #23520; #23520 now teaches the detector the phpunit.xml excludes; Hydra Gates gate 67 red on main too
