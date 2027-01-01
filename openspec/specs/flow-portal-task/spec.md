@@ -296,7 +296,7 @@ not a reconstruction.
 - **THEN** a second task MUST exist carrying the reason, cycle number 2 and
   the first task's uuid
 - **AND** the first task MUST be unchanged
-- @e2e a rejected submission returns to the resident with the reason
+- @e2e exclude covered by tests/Unit/Service/Flow/Nodes/PortalTaskNodeTest.php::testReEntryWithAReasonCreatesANewTaskCarryingCycleTwoAndThePreviousUuid (phpunit)
 
 #### Scenario: A re-ask without a reason is refused
 
