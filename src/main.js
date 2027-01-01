@@ -13,6 +13,7 @@ import { createApp, h } from 'vue'
 import { createRouter, createWebHistory } from 'vue-router'
 import App from './App.vue'
 import customComponents from './customComponents.js'
+import objectListActions from './handlers/objectListActions.js'
 import appIcons from './icons.js'
 import { ensureIntegrationRegistry } from './integrations/bootstrap.js'
 import bundledManifest from './manifest.json'
@@ -407,7 +408,13 @@ const router = createRouter({
 // report by e-mail) join the registry as `kind: 'handler'` entries: CnIndexPage
 // resolves a handler name there first, and the legacy `customComponents` prop
 // is deprecated for v2 manifests (ADR-036, a console warning on every load).
-const registryProp = { ...registry, ...modalEntries, ...handlerEntries(customComponents) }
+// The tables page's row and bulk actions that open OpenRegister's own
+// dialogs (declarative-pages-own-gap-2-tables) join them the same way.
+const registryProp = {
+	...registry,
+	...modalEntries,
+	...handlerEntries({ ...customComponents, ...objectListActions }),
+}
 const pageTypesProp = { ...defaultPageTypes }
 
 const app = createApp({

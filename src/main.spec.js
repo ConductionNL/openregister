@@ -53,6 +53,10 @@ jest.mock('./customComponents.js', () => ({
 	__esModule: true,
 	default: { AddIntegration: 'x' },
 }))
+jest.mock('./handlers/objectListActions.js', () => ({
+	__esModule: true,
+	default: { mergeObjectRow: 'm' },
+}))
 jest.mock('./modalEntries.js', () => ({
 	__esModule: true,
 	default: { SharedDialog: { kind: 'modal', component: { name: 'SharedDialog' } } },
@@ -223,6 +227,7 @@ describe('main entry', () => {
 				Dashboard: { kind: 'page' },
 				SharedDialog: { kind: 'modal', component: { name: 'SharedDialog' } },
 				AddIntegration: { kind: 'handler', handler: 'x' },
+				mergeObjectRow: { kind: 'handler', handler: 'm' },
 			})
 			expect(rendered.props).not.toHaveProperty('customComponents')
 			expect(rendered.props.pageTypes).toEqual({ index: 'IndexType' })
