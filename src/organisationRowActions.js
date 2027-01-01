@@ -61,7 +61,8 @@ export function organisationWebsite(organisation) {
 	if (!website) {
 		return null
 	}
-	return /^https?:\/\//.test(website) ? website : `https://${website}`
+	const absolute = website.startsWith('http://') || website.startsWith('https://')
+	return absolute ? website : `https://${website}`
 }
 
 /**

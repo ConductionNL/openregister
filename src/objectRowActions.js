@@ -23,14 +23,40 @@ import { ensureTypeWithSlugs } from './store/objectTypeSlugs.js'
  * @return {{register: string, schema: string, id: string}|null} The address, or null when a part is missing
  */
 export function objectAddress(object) {
-	const self = object?.['@self'] ?? {}
-	const register = self.register ?? object?.register
-	const schema = self.schema ?? object?.schema
-	const id = self.id ?? self.uuid ?? object?.id ?? object?.uuid
-	if (!register || !schema || !id) {
+	const row = object ?? {}
+	const self = row['@self'] ?? {}
+	const address = {
+		register: firstSet(self.register, row.register),
+		schema: firstSet(self.schema, row.schema),
+		id: firstSet(self.id, self.uuid, row.id, row.uuid),
+	}
+	if (Object.values(address).some((part) => !part)) {
 		return null
 	}
-	return { register: String(register), schema: String(schema), id: String(id) }
+	return Object.fromEntries(Object.entries(address).map(([key, value]) => [key, String(value)]))
+}
+
+/**
+ * The first value that is neither undefined nor null.
+ *
+ * @param {...*} values The candidates, in order
+ * @return {*} The first set value, or undefined
+ */
+function firstSet(...values) {
+	return values.find((value) => value !== undefined && value !== null)
+}
+
+/**
+ * The store's object type for an address, registered with the store first.
+ *
+ * @param {object} store The object store
+ * @param {{register: string, schema: string}} address The object's address
+ * @return {string} The type
+ */
+function storeType(store, address) {
+	const type = `${address.register}-${address.schema}`
+	ensureTypeWithSlugs(store, { type, register: address.register, schema: address.schema, slugs: {} })
+	return type
 }
 
 /**
@@ -52,21 +78,29 @@ export function lockObject(object) {
  */
 export async function unlockObject(object) {
 	const { showError, showSuccess } = await import('@nextcloud/dialogs')
-	const address = objectAddress(object)
-	if (!address) {
-		showError(t('openregister', 'Error'))
-		return false
-	}
-	const store = useObjectStore(pinia)
-	const type = `${address.register}-${address.schema}`
-	ensureTypeWithSlugs(store, { type, register: address.register, schema: address.schema, slugs: {} })
-	const answer = await store.unlockObject(type, address.id)
-	if (!answer) {
-		showError(store.lifecycleError?.message || t('openregister', 'Error'))
+	const error = await unlockError(object)
+	if (error) {
+		showError(error)
 		return false
 	}
 	showSuccess(t('openregister', 'Object unlocked successfully'))
 	return true
+}
+
+/**
+ * Ask the store to unlock the object.
+ *
+ * @param {object} object The row
+ * @return {Promise<string|null>} Why it failed, or null when it is unlocked
+ */
+async function unlockError(object) {
+	const address = objectAddress(object)
+	if (!address) {
+		return t('openregister', 'Error')
+	}
+	const store = useObjectStore(pinia)
+	const answer = await store.unlockObject(storeType(store, address), address.id)
+	return answer ? null : (store.lifecycleError?.message || t('openregister', 'Error'))
 }
 
 export default rowHandlers({

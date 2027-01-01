@@ -182,8 +182,6 @@ export default {
 
 	data() {
 		return {
-			// OpenRegister's cell widgets, named by manifest columns.
-			cellWidgets,
 			objectSidebarState: reactive({
 				active: false,
 				open: true,
@@ -196,6 +194,17 @@ export default {
 				hiddenTabs: [],
 			}),
 		}
+	},
+
+	computed: {
+		/**
+		 * OpenRegister's cell widgets, named by manifest columns.
+		 *
+		 * @return {object} The widgets by name
+		 */
+		cellWidgets() {
+			return cellWidgets
+		},
 	},
 
 	/**

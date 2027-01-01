@@ -38,6 +38,13 @@ export function usagePanelRows(organisation) {
 	}))
 }
 
+/** Per lifecycle status: the field that holds since when, and the line that says it. */
+const LIFECYCLE_LINES = {
+	suspended: ['suspendedAt', (date) => t('openregister', 'Suspended since {date}, API blocked', { date })],
+	deprovisioning: ['deprovisionedAt', (date) => t('openregister', 'Being removed since {date}', { date })],
+	retained: ['retainedAt', (date) => t('openregister', 'Retained since {date}', { date })],
+}
+
 /**
  * The line that says since when an organisation is suspended, being removed
  * or retained; empty for an active one or without the date.
@@ -48,17 +55,12 @@ export function usagePanelRows(organisation) {
  * @spec openspec/changes/declarative-pages-own-gap-1/specs/openregister-app-manifest/spec.md#requirement-the-objects-and-organisations-pages-are-declared-index-pages
  */
 export function lifecycleLine(organisation, locale = getCanonicalLocale()) {
-	const lines = {
-		suspended: ['suspendedAt', (date) => t('openregister', 'Suspended since {date}, API blocked', { date })],
-		deprovisioning: ['deprovisionedAt', (date) => t('openregister', 'Being removed since {date}', { date })],
-		retained: ['retainedAt', (date) => t('openregister', 'Retained since {date}', { date })],
-	}
-	const line = lines[organisation?.status || 'active']
-	if (!organisation || !line || !organisation[line[0]]) {
+	const line = LIFECYCLE_LINES[organisation?.status] ?? null
+	const since = line ? organisation[line[0]] : null
+	if (!since) {
 		return ''
 	}
-	const date = new Date(organisation[line[0]]).toLocaleDateString(locale, { day: 'numeric', month: 'short' })
-	return line[1](date)
+	return line[1](new Date(since).toLocaleDateString(locale, { day: 'numeric', month: 'short' }))
 }
 
 /**
