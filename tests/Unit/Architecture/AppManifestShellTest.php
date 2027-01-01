@@ -231,7 +231,7 @@ class AppManifestShellTest extends TestCase {
 		$entries = (string) preg_replace(['#^\s*//.*$#m', '#/\*.*?\*/#s'], '', $body[1]);
 		preg_match_all('/^\t([A-Za-z_$][\w$]*):\s*(\S+)/m', $entries, $matches, PREG_SET_ORDER);
 
-		preg_match_all("/^\t([A-Za-z_$][\w$]*): \{\n\t\tkind: 'widget',\n\t\tcomponent: defineAsyncComponent\(/m", $entries, $widgets);
+		preg_match_all("/^\t([A-Za-z_$][\w$]*): \{\n\t\tkind: 'widget',\n(?:\t\t_note: .*\n)?\t\tcomponent: defineAsyncComponent\(/m", $entries, $widgets);
 		$this->assertSame(['ActiveOrganisationBanner', 'OrganisationUsagePanel'], $widgets[1], 'the slot widgets are kind:"widget" entries');
 
 		$this->assertGreaterThan(30, count($matches), 'every page component of the manifest is registered');
