@@ -121,7 +121,7 @@ export default {
 
 .activeOrgName {
 	font-weight: 700;
-	color: var(--color-primary-text);
+	color: var(--color-primary-light-text);
 }
 
 .defaultBadge {
