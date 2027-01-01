@@ -2458,3 +2458,7 @@ pat-check cb as=clydebarcode-conduction expected=clydebarcode-conduction pat=pre
 - 2027-01-01T08:20:00Z cb-2 run-end 35m reason:other: review-pr skill run not completed so APPROVE refused without marker; openregister#23451 red is inherited gate-67 contract parity on main stories:none
 - 2027-01-01T07:48:03Z cb-1 run-end (corrects the line above) reason:other: review queue held by siblings, two coverage slice PRs opened (integriq#6258, #6259), no further slice started stories:ConductionNL/integriq#5159
 2027-01-01T07:50:51Z cb-3 start pat-check cb as=clydebarcode-conduction verdict=NO-GRAPHQL config skill:yes reviewskill:yes
+2027-01-01T08:09:21Z cb-3 end ConductionNL/shillinq#5113 slices RelationReportQuery, RecordDirectDebitRejectAction, FxRevaluationRun (PRs 5479-5481); reviews humaniq#2252, openregister#23544, shillinq#5478 approved
+- 2027-01-01T08:09:21Z cb-3 run-end 20m reason:other: stopped early at 20 of 45 minutes, session chose to wrap up (effort budget) stories:ConductionNL/shillinq#5113
+2027-01-01T08:05:36Z cb-8 end ConductionNL/buildiq#2876 branch at 3485f4cd: main merged, nextcloud-vue dev.62, e2e rewritten for the store page, screenshot, GitHub card title fix; category filter in nextcloud-vue#3942 (auto-merge refused by auto mode); reviews approved .github#1441, shillinq#5470, larpinq#1769; slice PR integriq#6260 for integriq#5159
+- 2027-01-01T08:05:36Z cb-8 run-end 41m reason:other: 45-minute budget nearly used, story continues next run stories:ConductionNL/buildiq#2876,ConductionNL/integriq#5159
