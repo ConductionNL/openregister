@@ -2407,3 +2407,5 @@ pat-check jc as=juanclaude-conduction expected=juanclaude-conduction pat=present
 - 2027-01-01T00:52:02Z jc-8 run-end 39m reason:other: time used after reviews and slices stories:ConductionNL/openregister#16959,ConductionNL/shillinq#5115,ConductionNL/keepiq#2459,ConductionNL/openregister#22271
 2027-01-01T01:06:27Z jc-7 start pat-check jc as=juanclaude-conduction expected=juanclaude-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL config skill:yes reviewskill:yes
 2027-01-01T01:15:04Z jc-8 start pat-check jc as=juanclaude-conduction expected=juanclaude-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL config skill:yes reviewskill:yes
+2027-01-01T01:46:30Z jc-8 end ConductionNL/openregister#23430 PR #23431 names the arguments in 32 new test files so main's test phpcs check passes; approved nextcloud-vue#3804; pipelinq#6782 review post refused by auto mode, unclaimed
+- 2027-01-01T01:46:30Z jc-8 run-end 38m reason:other: review post refused once, then ran out of run time after a second review stories:ConductionNL/openregister#23430,ConductionNL/nextcloud-vue#3804
