@@ -27,8 +27,12 @@ declare(strict_types=1);
 
 namespace OCA\OpenRegister\Listener;
 
+use OCA\OpenRegister\Event\AbstractGeoFenceMoveEvent;
 use OCA\OpenRegister\Event\AppWebhookEvents;
 use OCA\OpenRegister\Event\ObjectCreatedEvent;
+use OCA\OpenRegister\Event\ObjectCreatedInGeoFenceEvent;
+use OCA\OpenRegister\Event\ObjectEnteredGeoFenceEvent;
+use OCA\OpenRegister\Event\ObjectExitedGeoFenceEvent;
 use OCA\OpenRegister\Event\ObjectCreatingEvent;
 use OCA\OpenRegister\Event\ObjectDeletedEvent;
 use OCA\OpenRegister\Event\ObjectRevertedEvent;
@@ -36,8 +40,8 @@ use OCA\OpenRegister\Event\ObjectUpdatedEvent;
 use OCA\OpenRegister\Event\ObjectUpdatingEvent;
 use OCA\OpenRegister\Kernel\Contracts\AppEventWebhookListenerInterface;
 use OCA\OpenRegister\Kernel\Contracts\Integrations\WebhookDeliveryListenerInterface;
-use OCA\OpenRegister\Service\WebhookService;
 use OCA\OpenRegister\Kernel\Contracts\Objects\QuietWrites;
+use OCA\OpenRegister\Service\WebhookServiceInterface;
 use OCP\EventDispatcher\Event;
 use OCP\EventDispatcher\IEventListener;
 use Psr\Log\LoggerInterface;
@@ -65,9 +69,9 @@ class WebhookEventListener implements IEventListener, AppEventWebhookListenerInt
 	/**
 	 * Webhook service
 	 *
-	 * @var WebhookService
+	 * @var WebhookServiceInterface
 	 */
-	private WebhookService $webhookService;
+	private WebhookServiceInterface $webhookService;
 
 	/**
 	 * Logger
@@ -79,13 +83,13 @@ class WebhookEventListener implements IEventListener, AppEventWebhookListenerInt
 	/**
 	 * Constructor
 	 *
-	 * @param WebhookService $webhookService Webhook service
+	 * @param WebhookServiceInterface $webhookService Webhook service
 	 * @param LoggerInterface $logger Logger
 	 *
 	 * @spec openspec/specs/event-driven-architecture/spec.md
 	 */
 	public function __construct(
-		WebhookService $webhookService,
+		WebhookServiceInterface $webhookService,
 		LoggerInterface $logger,
 	) {
 		$this->webhookService = $webhookService;
@@ -262,7 +266,7 @@ class WebhookEventListener implements IEventListener, AppEventWebhookListenerInt
 	 * @return array<string, mixed>|null The payload, or null for any other event
 	 */
 	private function objectPayload(Event $event): ?array {
-		return ($this->lifecyclePayload(event: $event) ?? $this->statePayload(event: $event));
+		return ($this->lifecyclePayload(event: $event) ?? $this->geoFencePayload(event: $event) ?? $this->statePayload(event: $event));
 	}//end objectPayload()
 
 	/**
@@ -387,6 +391,61 @@ class WebhookEventListener implements IEventListener, AppEventWebhookListenerInt
 	}//end revertedPayload()
 
 	/**
+	 * Build the payload of an object created inside a geo-fence.
+	 *
+	 * @param Event $event The event
+	 *
+	 * @return array<string, mixed>|null The object, its register and schema, and the geo-fence's name and boundary id; null for any other event
+	 *
+	 * @spec openspec/changes/geo-fence-create-events/specs/geo-metadata-kaart/spec.md#scenario-trigger-event-on-object-creation-within-a-geo-fence
+	 */
+	private function geoFencePayload(Event $event): ?array {
+		if (($event instanceof ObjectCreatedInGeoFenceEvent) === false) {
+			return $this->geoFenceMovePayload(event: $event);
+		}
+
+		return $this->fencePayload(event: $event, action: 'createdInGeoFence');
+	}//end geoFencePayload()
+
+	/**
+	 * Build the payload of an updated object entering or leaving a geo-fence.
+	 *
+	 * @param Event $event The event
+	 *
+	 * @return array<string, mixed>|null The created-style payload plus `occurredAt`; null for any other event
+	 *
+	 * @spec openspec/changes/geo-fence-enter-exit-events/specs/geo-metadata-kaart/spec.md#scenario-trigger-event-on-object-entering-a-geo-fence
+	 */
+	private function geoFenceMovePayload(Event $event): ?array {
+		if (($event instanceof AbstractGeoFenceMoveEvent) === false) {
+			return null;
+		}
+
+		$action = 'exitedGeoFence';
+		if ($event instanceof ObjectEnteredGeoFenceEvent) {
+			$action = 'enteredGeoFence';
+		}
+
+		return $this->fencePayload(event: $event, action: $action)
+			+ ['occurredAt' => $event->getOccurredAt()->format(\DateTimeInterface::ATOM)];
+	}//end geoFenceMovePayload()
+
+	/**
+	 * The payload every geo-fence event shares: the object, its register and schema, and the geo-fence.
+	 *
+	 * @param ObjectCreatedInGeoFenceEvent|AbstractGeoFenceMoveEvent $event The geo-fence event
+	 * @param string $action The webhook action name
+	 *
+	 * @return array<string, mixed> The payload
+	 *
+	 * @spec openspec/changes/geo-fence-enter-exit-events/specs/geo-metadata-kaart/spec.md#scenario-trigger-event-on-object-entering-a-geo-fence
+	 */
+	private function fencePayload(ObjectCreatedInGeoFenceEvent|AbstractGeoFenceMoveEvent $event, string $action): array {
+		return $this->objectFields(object: $event->getObject(), action: $action)
+			+ ['geoFence' => ['name' => $event->getGeoFenceName(), 'boundaryId' => $event->getBoundaryId()]];
+	}//end fencePayload()
+
+	/**
 	 * Build the payload of a saved or deleted object.
 	 *
 	 * @param \OCA\OpenRegister\Db\ObjectEntity $object The object
@@ -395,6 +454,18 @@ class WebhookEventListener implements IEventListener, AppEventWebhookListenerInt
 	 * @return array<string, mixed> The payload, stamped with the current time
 	 */
 	private function objectStatePayload(\OCA\OpenRegister\Db\ObjectEntity $object, string $action): array {
+		return $this->objectFields(object: $object, action: $action) + ['timestamp' => date('c')];
+	}//end objectStatePayload()
+
+	/**
+	 * The fields every object payload starts with: the object, its uuid, register and schema, and the action.
+	 *
+	 * @param \OCA\OpenRegister\Db\ObjectEntity $object The object
+	 * @param string                             $action The webhook action name
+	 *
+	 * @return array<string, mixed> The shared fields
+	 */
+	private function objectFields(\OCA\OpenRegister\Db\ObjectEntity $object, string $action): array {
 		return [
 			'objectType' => 'object',
 			'action' => $action,
@@ -402,7 +473,6 @@ class WebhookEventListener implements IEventListener, AppEventWebhookListenerInt
 			'objectUuid' => $object->getUuid(),
 			'register' => $object->getRegister(),
 			'schema' => $object->getSchema(),
-			'timestamp' => date('c'),
 		];
-	}//end objectStatePayload()
+	}//end objectFields()
 }//end class

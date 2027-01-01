@@ -26,7 +26,7 @@
  *
  * @link https://OpenRegister.app
  *
- * @spec openspec/changes/archive/2026-12-06-object-actions-declared-and-run/specs/declared-actions/spec.md#requirement-elevation-is-declared-scoped-and-attributed
+ * @spec openspec/specs/declared-actions/spec.md#requirement-elevation-is-declared-scoped-and-attributed
  */
 
 declare(strict_types=1);
@@ -36,7 +36,7 @@ namespace OCA\OpenRegister\Service\ObjectAction;
 /**
  * Reads and shape-checks `elevate` declarations.
  *
- * @spec openspec/changes/archive/2026-12-06-object-actions-declared-and-run/specs/declared-actions/spec.md#requirement-elevation-is-declared-scoped-and-attributed
+ * @spec openspec/specs/declared-actions/spec.md#requirement-elevation-is-declared-scoped-and-attributed
  */
 final class ObjectActionElevation {
 
@@ -55,6 +55,14 @@ final class ObjectActionElevation {
 	private const BROADCAST_GROUPS = ['public', 'authenticated', ''];
 
 	/**
+	 * The refusal for an elevated action that everyone may run; both placeholders are the action key.
+	 *
+	 * @var string
+	 */
+	private const OPEN_GRANT_REFUSAL = 'Action "%s": "elevate" needs an authorization rule granting "%s"; '
+		. 'an elevated action open to everyone is a privilege escalation.';
+
+	/**
 	 * Refusals about one action's `elevate`.
 	 *
 	 * @param ObjectActionEntry         $action        The action key and its declared entry.
@@ -62,7 +70,7 @@ final class ObjectActionElevation {
 	 *
 	 * @return list<string> The refusals.
 	 *
-	 * @spec openspec/changes/archive/2026-12-06-object-actions-declared-and-run/specs/declared-actions/spec.md#requirement-elevation-is-declared-scoped-and-attributed
+	 * @spec openspec/specs/declared-actions/spec.md#requirement-elevation-is-declared-scoped-and-attributed
 	 */
 	public static function refusals(ObjectActionEntry $action, ?array $authorization): array {
 		if (array_key_exists('elevate', $action->definition) === false) {
@@ -134,13 +142,7 @@ final class ObjectActionElevation {
 			return [];
 		}
 
-		return [
-			sprintf(
-				'Action "%s": "elevate" needs an authorization rule granting "%s"; an elevated action open to everyone is a privilege escalation.',
-				$key,
-				$key
-			),
-		];
+		return [sprintf(self::OPEN_GRANT_REFUSAL, $key, $key)];
 	}//end grantRefusals()
 
 	/**
@@ -150,7 +152,7 @@ final class ObjectActionElevation {
 	 *
 	 * @return bool True when one rule names a broadcast group.
 	 *
-	 * @spec openspec/changes/archive/2026-12-06-object-actions-declared-and-run/specs/declared-actions/spec.md#requirement-elevation-is-declared-scoped-and-attributed
+	 * @spec openspec/specs/declared-actions/spec.md#requirement-elevation-is-declared-scoped-and-attributed
 	 */
 	private static function grantsEveryone(array $rules): bool {
 		foreach ($rules as $rule) {
@@ -174,7 +176,7 @@ final class ObjectActionElevation {
 	 *
 	 * @return list<array{register: string, schema: string, verbs: list<string>}> The entries.
 	 *
-	 * @spec openspec/changes/archive/2026-12-06-object-actions-declared-and-run/specs/declared-actions/spec.md#requirement-elevation-is-declared-scoped-and-attributed
+	 * @spec openspec/specs/declared-actions/spec.md#requirement-elevation-is-declared-scoped-and-attributed
 	 */
 	public static function entriesOf(array $definition): array {
 		$elevate = [];

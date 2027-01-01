@@ -78,6 +78,8 @@ class ValidateObjectStoredNullTest extends TestCase {
 	 * "" stored as null: the optional enum property validates as absent.
 	 *
 	 * @return void
+	 *
+	 * @spec openspec/specs/object-validation/spec.md#scenario-a-contract-saved-without-a-renewal-outcome-is-edited
 	 */
 	public function testAnEmptyStringStoredAsNullValidatesAsAbsent(): void {
 		$result = $this->handler->validateObject(

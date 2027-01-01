@@ -32,7 +32,7 @@ use OCP\ICache;
  * collects them. A payload that does not decode to whole samples reads as
  * no cached payload, so the engine collects again.
  *
- * @spec openspec/changes/apphost-observability-engine/tasks.md#task-3.1
+ * @spec openspec/specs/apphost-observability/spec.md
  */
 final class MetricSampleCache {
 
@@ -44,7 +44,7 @@ final class MetricSampleCache {
 	 *
 	 * @return MetricSample[]|null Null when there is no usable cached payload.
 	 *
-	 * @spec openspec/changes/apphost-observability-engine/tasks.md#task-3.1
+	 * @spec openspec/specs/apphost-observability/spec.md
 	 */
 	public function cachedSamples(ICache $cache, string $cacheKey): ?array {
 		$cached = $cache->get($cacheKey);
@@ -62,7 +62,7 @@ final class MetricSampleCache {
 	 *
 	 * @return string JSON payload.
 	 *
-	 * @spec openspec/changes/apphost-observability-engine/tasks.md#task-3.1
+	 * @spec openspec/specs/apphost-observability/spec.md
 	 */
 	public function encodeSamples(array $samples): string {
 		$plain = [];

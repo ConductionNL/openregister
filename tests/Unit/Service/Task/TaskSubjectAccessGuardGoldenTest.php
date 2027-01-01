@@ -48,7 +48,6 @@ use RuntimeException;
 #[UsesClass(\OCA\OpenRegister\Exception\TaskSubjectNotFoundException::class)]
 #[UsesClass(\OCA\OpenRegister\Db\ObjectEntity::class)]
 #[UsesClass(\OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindOptions::class)]
-#[UsesClass(\OCA\OpenRegister\Contract\ObjectFindOptions::class)]
 final class TaskSubjectAccessGuardGoldenTest extends TestCase {
 
 	private const ALLOWED = 'allowed';

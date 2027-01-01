@@ -18,15 +18,15 @@ use OCA\OpenRegister\Kernel\Contracts\Files\CallerFileRightsInterface;
 use OCA\OpenRegister\Kernel\Contracts\Files\EntityMentionDecisionsInterface;
 use OCA\OpenRegister\Service\Decision\DecisionVisibilityInterface;
 use OCP\IUserSession;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 
 /**
  * Every service is reachable on the bundle under its own name through the pair bundles.
- *
- * @covers \OCA\OpenRegister\Controller\Support\FileEntityRelationsCaller
- * @covers \OCA\OpenRegister\Controller\Support\FileEntityRelationsServices
- * @covers \OCA\OpenRegister\Controller\Support\FileEntityRelationsStore
  */
+#[CoversClass(\OCA\OpenRegister\Controller\Support\FileEntityRelationsCaller::class)]
+#[CoversClass(\OCA\OpenRegister\Controller\Support\FileEntityRelationsServices::class)]
+#[CoversClass(\OCA\OpenRegister\Controller\Support\FileEntityRelationsStore::class)]
 class FileEntityRelationsServicesTest extends TestCase {
 
 	/**

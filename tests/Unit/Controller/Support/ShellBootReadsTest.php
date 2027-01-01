@@ -23,7 +23,7 @@ use OCA\OpenRegister\Controller\UiController;
 use OCA\OpenRegister\Search\Controller\DashboardController;
 use OCA\OpenRegister\Search\Controller\Support\DashboardControllerServices;
 use OCA\OpenRegister\Search\Service\DashboardService;
-use OCA\OpenRegister\Service\DemoDataServiceInterface;
+use OCA\OpenRegister\Kernel\Contracts\Core\DemoDataServiceInterface;
 use OCA\OpenRegister\Service\OrganisationServiceInterface;
 use RuntimeException;
 use OCP\AppFramework\Services\IInitialState;
@@ -131,7 +131,7 @@ class ShellBootReadsTest extends TestCase {
 	}
 
 	/**
-	 * @spec openspec/changes/user-preferences-in-the-page/specs/apphost-boilerplate/spec.md#requirement-an-app-page-carries-the-readers-preferences
+	 * @spec openspec/specs/apphost-boilerplate/spec.md#requirement-an-app-page-carries-the-readers-preferences
 	 */
 	public function testAUserPageCarriesEveryStoredPreferenceUnderItsStoredKey(): void {
 		$this->signIn('pieter', false);
@@ -155,7 +155,7 @@ class ShellBootReadsTest extends TestCase {
 	}
 
 	/**
-	 * @spec openspec/changes/user-preferences-in-the-page/specs/apphost-boilerplate/spec.md#requirement-an-app-page-carries-the-readers-preferences
+	 * @spec openspec/specs/apphost-boilerplate/spec.md#requirement-an-app-page-carries-the-readers-preferences
 	 */
 	public function testAReaderWithoutPreferencesGetsAnEmptyObjectSoEveryKeyReadsAsUnset(): void {
 		$this->signIn('pieter', false);
@@ -167,7 +167,7 @@ class ShellBootReadsTest extends TestCase {
 	}
 
 	/**
-	 * @spec openspec/changes/user-preferences-in-the-page/specs/apphost-boilerplate/spec.md#requirement-an-app-page-carries-the-readers-preferences
+	 * @spec openspec/specs/apphost-boilerplate/spec.md#requirement-an-app-page-carries-the-readers-preferences
 	 */
 	public function testPreferencesPastTheSizeCapAreLeftOutSoTheAppAsksForEach(): void {
 		$this->signIn('pieter', false);

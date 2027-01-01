@@ -46,6 +46,8 @@ use PHPUnit\Framework\TestCase;
 #[UsesClass(\OCA\OpenRegister\Event\RegisterUpdatedEvent::class)]
 #[UsesClass(\OCA\OpenRegister\Event\SchemaUpdatedEvent::class)]
 #[UsesClass(\OCA\OpenRegister\Service\Object\PermissionCheckOptions::class)]
+#[UsesClass(\OCA\OpenRegister\Event\RegisterDeletedEvent::class)]
+#[UsesClass(\OCA\OpenRegister\Event\SchemaDeletedEvent::class)]
 final class AuthorizationCacheEvictionScopeTest extends TestCase {
 
 	private ObjectAccessInterface&MockObject $cache;

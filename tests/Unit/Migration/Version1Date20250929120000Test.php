@@ -14,7 +14,6 @@ use OCP\DB\Schema\ITable;
 use OCP\DB\Types;
 use OCP\IDBConnection;
 use OCP\Migration\IOutput;
-use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 use RuntimeException;
 
@@ -23,7 +22,6 @@ use RuntimeException;
  *
  * @spec openspec/changes/unit-test-coverage/tasks.md
  */
-#[CoversClass(\OCA\OpenRegister\Migration\Version1Date20250929120000::class)]
 class Version1Date20250929120000Test extends TestCase {
 
 	public function testExistingSchemasAreCounted(): void {

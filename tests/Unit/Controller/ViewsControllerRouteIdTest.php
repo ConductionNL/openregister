@@ -33,6 +33,8 @@ use OCA\OpenRegister\Search\Service\ViewService;
 use OCA\OpenRegister\Kernel\Contracts\Core\ViewerReach;
 use OCA\OpenRegister\Service\Rbac\ViewerReachResolver;
 use OCA\OpenRegister\Tests\Unit\Support\MergingRequestFake;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
@@ -45,27 +47,25 @@ use Psr\Log\LoggerInterface;
  * names. The request double merges in Nextcloud's order, and each action is
  * called with the merged value, as the dispatcher calls it.
  *
- * @covers \OCA\OpenRegister\Search\Controller\ViewsController
- * @uses \OCA\OpenRegister\Search\Controller\Support\ViewPatch
- * @uses \OCA\OpenRegister\Search\Controller\Support\ViewEdits
- * @uses \OCA\OpenRegister\Search\Controller\Support\ViewPaging
- * @uses \OCA\OpenRegister\Search\Controller\Support\ViewResponses
- * @uses \OCA\OpenRegister\Search\Controller\Support\ViewWriteChecks
- * @uses \OCA\OpenRegister\Search\Controller\Support\ViewsControllerServices
- * @uses \OCA\OpenRegister\Search\Controller\Support\ViewStoreServices
- * @uses \OCA\OpenRegister\Search\Db\View
- * @uses \OCA\OpenRegister\Search\Db\ViewFormatting
- * @uses \OCA\OpenRegister\Search\Service\ViewAudience
- * @uses \OCA\OpenRegister\Search\Service\ViewDefinition
- * @uses \OCA\OpenRegister\Search\Service\ViewEdit
- * @uses \OCA\OpenRegister\Kernel\Contracts\Core\ReachedView
- * @uses \OCA\OpenRegister\Kernel\Contracts\Core\ViewerReach
- * @uses \OCA\OpenRegister\Service\View\ViewAlert
- * @uses \OCA\OpenRegister\Tests\Unit\Support\MergingRequestFake
- *
  * @spec openspec/specs/saved-search-views/spec.md#requirement-a-view-read-can-be-written-back-unchanged
- * @uses \OCA\OpenRegister\Service\View\ViewAlertDeclarations
  */
+#[CoversClass(\OCA\OpenRegister\Search\Controller\ViewsController::class)]
+#[UsesClass(\OCA\OpenRegister\Search\Controller\Support\ViewPatch::class)]
+#[UsesClass(\OCA\OpenRegister\Search\Controller\Support\ViewEdits::class)]
+#[UsesClass(\OCA\OpenRegister\Search\Controller\Support\ViewPaging::class)]
+#[UsesClass(\OCA\OpenRegister\Search\Controller\Support\ViewResponses::class)]
+#[UsesClass(\OCA\OpenRegister\Search\Controller\Support\ViewWriteChecks::class)]
+#[UsesClass(\OCA\OpenRegister\Search\Controller\Support\ViewsControllerServices::class)]
+#[UsesClass(\OCA\OpenRegister\Search\Db\View::class)]
+#[UsesClass(\OCA\OpenRegister\Search\Db\ViewFormatting::class)]
+#[UsesClass(\OCA\OpenRegister\Search\Service\ViewAudience::class)]
+#[UsesClass(\OCA\OpenRegister\Search\Service\ViewDefinition::class)]
+#[UsesClass(\OCA\OpenRegister\Search\Service\ViewEdit::class)]
+#[UsesClass(\OCA\OpenRegister\Kernel\Contracts\Core\ReachedView::class)]
+#[UsesClass(\OCA\OpenRegister\Kernel\Contracts\Core\ViewerReach::class)]
+#[UsesClass(\OCA\OpenRegister\Service\View\ViewAlert::class)]
+#[UsesClass(\OCA\OpenRegister\Service\View\ViewAlertDeclarations::class)]
+#[UsesClass(\OCA\OpenRegister\Search\Controller\Support\ViewStoreServices::class)]
 class ViewsControllerRouteIdTest extends TestCase {
 
 	/**

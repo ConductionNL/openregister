@@ -25,11 +25,10 @@ declare(strict_types=1);
 
 namespace OCA\OpenRegister\Tests\Integration;
 
+use PHPUnit\Framework\Attributes\CoversNothing;
 use PHPUnit\Framework\TestCase;
 
-/**
- * @coversNothing
- */
+#[CoversNothing]
 class LeanEntryComparisonTest extends TestCase {
 
 	/**

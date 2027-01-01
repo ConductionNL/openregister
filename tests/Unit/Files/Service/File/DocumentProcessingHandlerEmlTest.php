@@ -89,6 +89,15 @@ use ZipArchive;
 #[UsesClass(\OCA\OpenRegister\Kernel\Contracts\Value\DocumentAnonymisationOptions::class)]
 #[UsesClass(\OCA\OpenRegister\Files\Db\AnonymisationLog::class)]
 #[UsesClass(\OCA\OpenRegister\Service\Anonymisation\PipelineSteps::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\AppInfo\ClassAliasMap::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Files\Service\File\AnonymisationLogWriter::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Files\Service\File\DossierFiles::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Files\Service\File\EmlAttachmentRedactions::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Files\Service\File\PlaceholderRun::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Files\Service\File\PlaceholderStoredRows::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Files\Service\File\WordDocumentReplacement::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Files\Service\File\AnonymisationRunRecord::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Files\Service\File\PdfInputProbe::class)]
 class DocumentProcessingHandlerEmlTest extends TestCase {
 
 	private const W = 'http://schemas.openxmlformats.org/wordprocessingml/2006/main';
@@ -338,7 +347,7 @@ class DocumentProcessingHandlerEmlTest extends TestCase {
 	 */
 	public function testBodyHeadersAndAWordAttachmentAreRedacted(): void {
 		$attachment = new EmlAttachment(new EmlAttachmentFile('', 'application/msword', self::docx('Brief aan Jan de Vries')), false, null, null);
-		$this->relations->expects($this->once())->method('markAsAnonymizedWithPlaceholders')->with(42, $this->isType('array'));
+		$this->relations->expects($this->once())->method('markAsAnonymizedWithPlaceholders')->with(42, $this->isArray());
 		$this->logs->expects($this->once())->method('insert')->with(
 			$this->callback(
 				static fn (AnonymisationLog $log): bool => $log->getFileId() === 42 && $log->getReplacements() === 1

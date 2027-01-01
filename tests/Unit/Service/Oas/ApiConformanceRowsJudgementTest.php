@@ -37,6 +37,7 @@ use PHPUnit\Framework\TestCase;
 #[UsesClass(NlGovFindings::class)]
 #[UsesClass(OasValidationReport::class)]
 #[UsesClass(OasIssue::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\AppInfo\ClassAliasMap::class)]
 class ApiConformanceRowsJudgementTest extends TestCase {
 
 	/**
@@ -51,7 +52,7 @@ class ApiConformanceRowsJudgementTest extends TestCase {
 	}
 
 	public function testEveryRuleHasOneResultAndTheCountsAddUp(): void {
-		$report = (new ApiConformanceRows())->build(report: new OasValidationReport(), probe: null, generatedAt: '2026-11-24T12:00:00+00:00');
+		$report = (new ApiConformanceRows(generatedAt: '2026-11-24T12:00:00+00:00'))->build(report: new OasValidationReport(), probe: null);
 
 		$this->assertSame('2.2.1', $report['ruleset']);
 		$this->assertSame('2026-11-24T12:00:00+00:00', $report['generatedAt']);
@@ -69,7 +70,7 @@ class ApiConformanceRowsJudgementTest extends TestCase {
 		$findings->add(ruleId: '/core/semver', path: 'info.version', message: '"1.0" is not a semantic version');
 		$findings->add(ruleId: '/core/uri-version', path: 'servers[0].url', message: 'no /v1');
 
-		$rules = self::byId((new ApiConformanceRows())->build(report: $validation, probe: null, generatedAt: 'now'));
+		$rules = self::byId((new ApiConformanceRows(generatedAt: 'now'))->build(report: $validation, probe: null));
 
 		$this->assertSame('fail', $rules['/core/semver']['result']);
 		$this->assertSame('info.version', $rules['/core/semver']['findings'][0]['path']);
@@ -85,7 +86,7 @@ class ApiConformanceRowsJudgementTest extends TestCase {
 		$validation = new OasValidationReport();
 		$validation->addWarning(issue: new OasIssue(path: 'paths./x.get.responses.418', message: 'unusual code', code: OasValidationReport::CODE_INVALID_STATUS_CODE));
 
-		$rule = self::byId((new ApiConformanceRows())->build(report: $validation, probe: null, generatedAt: 'now'))['/core/http-response-code'];
+		$rule = self::byId((new ApiConformanceRows(generatedAt: 'now'))->build(report: $validation, probe: null))['/core/http-response-code'];
 
 		$this->assertSame('manual', $rule['result']);
 		$this->assertSame('unusual code', $rule['findings'][0]['message']);
@@ -101,7 +102,7 @@ class ApiConformanceRowsJudgementTest extends TestCase {
 			],
 		];
 
-		$report = (new ApiConformanceRows())->build(report: new OasValidationReport(), probe: $probe, generatedAt: 'now');
+		$report = (new ApiConformanceRows(generatedAt: 'now'))->build(report: new OasValidationReport(), probe: $probe);
 		$rules  = self::byId($report);
 
 		$this->assertSame('2026-11-24T11:00:00+00:00', $report['probedAt']);

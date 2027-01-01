@@ -39,6 +39,7 @@ use Symfony\Component\Console\Tester\CommandTester;
 #[UsesClass(ApiConformanceRows::class)]
 #[UsesClass(NlGovRuleCatalogue::class)]
 #[UsesClass(OasValidationReport::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\AppInfo\ClassAliasMap::class)]
 class ApiConformanceCommandTest extends TestCase {
 
 	/**
@@ -47,7 +48,7 @@ class ApiConformanceCommandTest extends TestCase {
 	 * @return array<string, mixed>
 	 */
 	private static function report(): array {
-		return (new ApiConformanceRows())->build(report: new OasValidationReport(), probe: null, generatedAt: '2026-11-24T12:00:00+00:00');
+		return (new ApiConformanceRows(generatedAt: '2026-11-24T12:00:00+00:00'))->build(report: new OasValidationReport(), probe: null);
 	}
 
 	public function testItPrintsOneLinePerRuleAndExitsZero(): void {

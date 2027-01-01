@@ -60,7 +60,7 @@ class ApiConformanceRowsTest extends TestCase {
 	}
 
 	public function testRowsMatchTheOldReportRuleByRule(): void {
-		$old  = (new ApiConformanceRows())->build(report: new OasValidationReport(), probe: null, generatedAt: '2026-12-30T00:00:00+00:00');
+		$old  = (new ApiConformanceRows(generatedAt: '2026-12-30T00:00:00+00:00'))->build(report: new OasValidationReport(), probe: null);
 		$rows = ApiConformanceRows::fromReport(report: $old);
 
 		$this->assertSame(array_column($old['rules'], 'id'), array_column($rows, 'id'));

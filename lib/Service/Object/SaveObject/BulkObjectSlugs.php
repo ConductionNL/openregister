@@ -28,6 +28,7 @@ namespace OCA\OpenRegister\Service\Object\SaveObject;
 use Closure;
 use Exception;
 use OCA\OpenRegister\Db\Register;
+use OCA\OpenRegister\Db\RegisterSchema;
 use OCA\OpenRegister\Db\RegisterMapperInterface;
 use OCA\OpenRegister\Db\Schema;
 use Psr\Log\LoggerInterface;
@@ -232,7 +233,7 @@ class BulkObjectSlugs {
 			$rows[$index] = $this->slugRow(object: $objects[$index]);
 		}
 
-		return $this->slugHandler->decideBatch(rows: $rows, register: $register, schema: $group['schema']);
+		return $this->slugHandler->decideBatch(rows: $rows, table: new RegisterSchema(register: $register, schema: $group['schema']));
 	}//end groupDecisions()
 
 	/**

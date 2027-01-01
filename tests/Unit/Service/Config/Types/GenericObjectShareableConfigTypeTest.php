@@ -115,7 +115,7 @@ class GenericObjectShareableConfigTypeTest extends TestCase {
 		$saved = new ObjectEntity();
 		$saved->setUuid('new');
 		$this->objects->expects($this->once())->method('saveObject')
-			->with($this->isType('array'), $this->callback(static fn (ObjectSaveOptions $options): bool => $options->extend == [] && $options->target->register == 'procest' && $options->target->schema == 'casetype'))
+			->with($this->isArray(), $this->callback(static fn (ObjectSaveOptions $options): bool => $options->extend == [] && $options->target->register == 'procest' && $options->target->schema == 'casetype'))
 			->willReturn($saved);
 
 		$result = $this->type->deserialise(['objects' => [['name' => 'Imported']]]);

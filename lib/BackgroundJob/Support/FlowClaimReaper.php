@@ -70,7 +70,7 @@ final class FlowClaimReaper {
 	 * Release one abandoned claim and fail the branch it held, logging (never
 	 * throwing) a failure.
 	 *
-	 * @spec openspec/changes/archive/2026-12-26-flow-resume-crashed-slice/tasks.md#task-3
+	 * @spec openspec/specs/flow-iteration/spec.md
 	 * @param AbandonedFlowClaim $abandoned The abandoned claim.
 	 *
 	 * @return void
@@ -94,7 +94,7 @@ final class FlowClaimReaper {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/archive/2026-12-26-flow-resume-crashed-slice/tasks.md#task-3
+	 * @spec openspec/specs/flow-iteration/spec.md
 	 */
 	private function settle(AbandonedFlowClaim $abandoned): void {
 		if ($this->recovered(abandoned: $abandoned) === true) {
@@ -117,7 +117,7 @@ final class FlowClaimReaper {
 	 *
 	 * @return bool True when it resumed or failed it itself.
 	 *
-	 * @spec openspec/changes/archive/2026-12-26-flow-resume-crashed-slice/tasks.md#task-3
+	 * @spec openspec/specs/flow-iteration/spec.md
 	 */
 	private function recovered(AbandonedFlowClaim $abandoned): bool {
 		if ($this->flows === null) {

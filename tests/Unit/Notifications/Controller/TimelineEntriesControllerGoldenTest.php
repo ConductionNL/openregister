@@ -46,6 +46,8 @@ use OCA\OpenRegister\Kernel\Contracts\ListQuery;
 #[UsesClass(\OCA\OpenRegister\Notifications\Db\TimelineEntry::class)]
 #[UsesClass(\OCA\OpenRegister\Notifications\Service\Timeline\EntryPin::class)]
 #[UsesClass(\OCA\OpenRegister\Notifications\Service\Timeline\TimelineValidationException::class)]
+#[UsesClass(\OCA\OpenRegister\Notifications\Service\Timeline\TimelinePermissionException::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\AppInfo\ClassAliasMap::class)]
 class TimelineEntriesControllerGoldenTest extends TestCase
 {
 

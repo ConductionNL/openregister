@@ -22,7 +22,7 @@
  *
  * @link https://www.OpenRegister.nl
  *
- * @spec openspec/changes/example-set-access-links-and-grants/specs/example-sets/spec.md#requirement-a-fragment-may-declare-grants-on-its-objects
+ * @spec openspec/specs/example-sets/spec.md#requirement-a-fragment-may-declare-grants-on-its-objects
  */
 
 declare(strict_types=1);
@@ -36,7 +36,7 @@ use OCP\IUserSession;
 /**
  * One call as a cast account, scoped and restored.
  *
- * @spec openspec/changes/example-set-access-links-and-grants/specs/example-sets/spec.md#requirement-a-fragment-may-declare-grants-on-its-objects
+ * @spec openspec/specs/example-sets/spec.md#requirement-a-fragment-may-declare-grants-on-its-objects
  */
 class ExampleSetActingAs {
 	/**
@@ -70,7 +70,7 @@ class ExampleSetActingAs {
 	 *
 	 * @return mixed What the refresh returns.
 	 *
-	 * @spec openspec/changes/example-set-access-links-and-grants/specs/example-sets/spec.md#requirement-a-refresh-makes-the-access-links-and-grants-of-a-set-again
+	 * @spec openspec/specs/example-sets/spec.md#requirement-a-refresh-makes-the-access-links-and-grants-of-a-set-again
 	 */
 	public static function inBackgroundJob(callable $run): mixed {
 		return (new ExampleSetBackgroundRun())->inBackgroundJob(run: $run);
@@ -82,7 +82,7 @@ class ExampleSetActingAs {
 	 *
 	 * @return string
 	 *
-	 * @spec openspec/changes/example-set-access-links-and-grants/specs/example-sets/spec.md#requirement-a-fragment-may-declare-grants-on-its-objects
+	 * @spec openspec/specs/example-sets/spec.md#requirement-a-fragment-may-declare-grants-on-its-objects
 	 */
 	public function refusal(): string {
 		if ($this->cli === false && (new ExampleSetBackgroundRun())->isOpen() === false) {
@@ -108,7 +108,7 @@ class ExampleSetActingAs {
 	 * @throws ExampleSetException When this is no command line or background run, somebody is signed in, or the
 	 *                             account does not exist.
 	 *
-	 * @spec openspec/changes/example-set-access-links-and-grants/specs/example-sets/spec.md#requirement-a-fragment-may-declare-grants-on-its-objects
+	 * @spec openspec/specs/example-sets/spec.md#requirement-a-fragment-may-declare-grants-on-its-objects
 	 */
 	public function run(string $uid, callable $operation): mixed {
 		$user = $this->accountToActAs(uid: $uid);

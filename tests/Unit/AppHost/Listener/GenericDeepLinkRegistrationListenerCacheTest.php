@@ -20,7 +20,7 @@ namespace OCA\OpenRegister\Tests\Unit\AppHost\Listener;
 use OCA\OpenRegister\AppHost\Listener\GenericDeepLinkRegistrationListener;
 use OCA\OpenRegister\Dto\DeepLinkRegistration;
 use OCA\OpenRegister\Event\DeepLinkRegistrationEvent;
-use OCA\OpenRegister\Service\DeepLinkRegistryServiceInterface;
+use OCA\OpenRegister\Kernel\Contracts\Core\DeepLinkRegistryServiceInterface;
 use OCA\OpenRegister\Tests\Support\FunctionShadow;
 use OCP\App\IAppManager;
 use OCP\ICache;

@@ -42,7 +42,7 @@ interface SequenceServiceInterface {
 	 *
 	 * @throws DbException When the reservation cannot be completed.
 	 *
-	 * @spec openspec/changes/generated-identifier/specs/computed-fields/spec.md#requirement-a-generated-identifier-is-frozen-after-creation
+	 * @spec openspec/specs/computed-fields/spec.md#requirement-a-generated-identifier-is-frozen-after-creation
 	 */
 	public function reserveNext(SequenceScope $sequence): int;
 
@@ -64,7 +64,7 @@ interface SequenceServiceInterface {
 	 *
 	 * @throws DbException When the counter cannot be read or written.
 	 *
-	 * @spec openspec/changes/generated-identifier/specs/computed-fields/spec.md#requirement-a-generated-identifier-is-frozen-after-creation
+	 * @spec openspec/specs/computed-fields/spec.md#requirement-a-generated-identifier-is-frozen-after-creation
 	 */
 	public function advanceTo(SequenceScope $sequence, int $reserved): void;
 }//end interface

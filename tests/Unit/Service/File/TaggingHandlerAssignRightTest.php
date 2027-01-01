@@ -62,6 +62,7 @@ class TaggingHandlerAssignRightTest extends TestCase {
 		$this->restricted = $this->createMock(ISystemTag::class);
 		$this->restricted->method('getName')->willReturn('legal-hold');
 		$this->restricted->method('getId')->willReturn('42');
+		$this->tagManager->method('getTag')->willReturn($this->restricted);
 		$this->tagManager->method('getAllTags')->willReturn([$this->restricted]);
 
 		$this->handler = new TaggingHandler(
@@ -138,7 +139,7 @@ class TaggingHandlerAssignRightTest extends TestCase {
 	public function testATagTheCallerMayNotCreateIsRefused(): void {
 		$this->signIn();
 		$tagManager = $this->createMock(ISystemTagManager::class);
-		$tagManager->method('getAllTags')->willReturn([]);
+		$tagManager->method('getTag')->willThrowException(new \OCP\SystemTag\TagNotFoundException());
 		$tagManager->method('createTag')->willThrowException(new \OCP\SystemTag\TagCreationForbiddenException());
 		$this->tagMapper->expects($this->never())->method('assignTags');
 

@@ -17,11 +17,10 @@ declare(strict_types=1);
 namespace OCA\OpenRegister\Tests\Unit\Service\Rbac;
 
 use OCA\OpenRegister\Service\Rbac\MatrixRowValues;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 
-/**
- * @covers \OCA\OpenRegister\Service\Rbac\MatrixRowValues
- */
+#[CoversClass(\OCA\OpenRegister\Service\Rbac\MatrixRowValues::class)]
 class MatrixRowValuesTest extends TestCase {
 
 	public function testValueIsPreferredOverValues(): void {

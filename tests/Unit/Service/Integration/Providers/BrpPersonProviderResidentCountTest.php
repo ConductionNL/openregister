@@ -44,7 +44,6 @@ use Psr\Log\LoggerInterface;
 #[UsesClass(\OCA\OpenRegister\Service\Integration\UpstreamRequest::class)]
 #[UsesClass(AbstractIntegrationProvider::class)]
 #[UsesClass(ProviderUnavailableException::class)]
-#[UsesClass(\OCA\OpenRegister\Service\Integration\UpstreamRequest::class)]
 #[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Service\Integration\Providers\ConnectorRouting::class)]
 #[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\AppInfo\ClassAliasMap::class)]
 class BrpPersonProviderResidentCountTest extends TestCase {

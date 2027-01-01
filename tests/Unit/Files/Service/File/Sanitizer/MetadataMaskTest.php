@@ -27,6 +27,8 @@ declare(strict_types=1);
 
 namespace OCA\OpenRegister\Tests\Unit\Files\Service\File\Sanitizer;
 
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use ddn\sapp\PDFDoc;
 use DOMDocument;
 use DOMXPath;
@@ -37,10 +39,9 @@ use OCA\OpenRegister\Files\Service\File\Sanitizer\MetadataMask;
 use OCA\OpenRegister\Files\Service\File\Sanitizer\MetadataMaskingSanitizerInterface;
 use OCA\OpenRegister\Files\Service\File\Sanitizer\OdtSanitizer;
 use OCA\OpenRegister\Files\Service\File\Sanitizer\PptxSanitizer;
+use OCA\OpenRegister\Files\Service\File\Sanitizer\SanitizationPaths;
 use OCA\OpenRegister\Files\Service\File\Sanitizer\XlsxSanitizer;
-use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\DataProvider;
-use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 use ZipArchive;
@@ -312,7 +313,7 @@ class MetadataMaskTest extends TestCase {
 		if ($mask === null) {
 			$report = $sanitizer->sanitize($path, $path);
 		} else {
-			$report = $sanitizer->sanitizeMasked(sourcePath: $path, destPath: $path, mask: $mask);
+			$report = $sanitizer->sanitizeMasked(paths: SanitizationPaths::inPlace(path: $path), mask: $mask);
 		}
 
 		$zip = new ZipArchive();

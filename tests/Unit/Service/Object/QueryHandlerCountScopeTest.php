@@ -13,27 +13,27 @@ use OCA\OpenRegister\Contract\ObjectSelection;
 use OCA\OpenRegister\Service\Object\PerformanceOptimizationHandler;
 use OCA\OpenRegister\Service\Object\QueryHandler;
 use OCA\OpenRegister\Service\OrganisationContext;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use ReflectionClass;
 use ReflectionParameter;
 
 /**
  * The organisation a count runs under.
- *
- * @covers \OCA\OpenRegister\Service\Object\QueryHandler
- * @uses \OCA\OpenRegister\Service\Object\SearchPaging
- * @uses \OCA\OpenRegister\Service\Object\SearchResponseReports
- * @uses \OCA\OpenRegister\Service\Object\SearchRenderNeed
- * @uses \OCA\OpenRegister\Contract\ObjectSelection
- * @uses \OCA\OpenRegister\Service\Object\QueryHandlers
- * @uses \OCA\OpenRegister\Service\Object\QueryPlatform
- * @uses \OCA\OpenRegister\Service\Object\QueryRefinements
- * @uses \OCA\OpenRegister\Service\OrganisationContext
- * @uses \OCA\OpenRegister\Service\Object\ContentSearchGuards
- * @uses \OCA\OpenRegister\Db\MagicMapper\StatisticsScope
- * @uses \OCA\OpenRegister\Kernel\Contracts\ListQuery
- * @uses \OCA\OpenRegister\AppInfo\ClassAliasMap
  */
+#[CoversClass(\OCA\OpenRegister\Service\Object\QueryHandler::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Object\SearchPaging::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Object\SearchResponseReports::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Object\SearchRenderNeed::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Object\QueryHandlers::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Object\QueryPlatform::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Object\QueryRefinements::class)]
+#[UsesClass(\OCA\OpenRegister\Service\OrganisationContext::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Object\ContentSearchGuards::class)]
+#[UsesClass(\OCA\OpenRegister\Db\MagicMapper\StatisticsScope::class)]
+#[UsesClass(\OCA\OpenRegister\Kernel\Contracts\ListQuery::class)]
+#[UsesClass(\OCA\OpenRegister\AppInfo\ClassAliasMap::class)]
 class QueryHandlerCountScopeTest extends TestCase {
 	public function testACountUnderMultitenancyPassesTheActiveOrganisation(): void {
 		$mapper = $this->createMock(MagicMapper::class);

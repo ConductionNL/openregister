@@ -22,12 +22,13 @@ namespace OCA\OpenRegister\Tests\Unit\Service\Hardening;
 use OCA\OpenRegister\Service\Hardening\HardeningControlCatalogue;
 use OCA\OpenRegister\Service\Hardening\HardeningPolicy;
 use OCP\IAppConfig;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use RuntimeException;
 
-/**
- * @covers \OCA\OpenRegister\Service\Hardening\HardeningPolicy
- */
+#[CoversClass(\OCA\OpenRegister\Service\Hardening\HardeningPolicy::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Hardening\HardeningControlCatalogue::class)]
 class HardeningPolicyTest extends TestCase {
 
 	/**

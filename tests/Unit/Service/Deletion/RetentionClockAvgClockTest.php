@@ -29,8 +29,8 @@ namespace OCA\OpenRegister\Tests\Unit\Service\Deletion;
 use DateTime;
 use DateTimeImmutable;
 use OCA\OpenRegister\Db\ObjectEntity;
-use OCA\OpenRegister\Db\Verwerkingsactiviteit;
-use OCA\OpenRegister\Db\VerwerkingsactiviteitMapperInterface;
+use OCA\OpenRegister\Db\ProcessingActivity;
+use OCA\OpenRegister\Db\ProcessingActivityMapperInterface;
 use OCA\OpenRegister\Service\Deletion\RetentionClockService;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
@@ -56,13 +56,13 @@ final class RetentionClockAvgClockTest extends TestCase {
 	}
 
 	/**
-	 * @param Verwerkingsactiviteit|RuntimeException|null $activity What resolving the reference gives.
+	 * @param ProcessingActivity|RuntimeException|null $activity What resolving the reference gives.
 	 *
 	 * @return RetentionClockService The service.
 	 */
-	private function service(Verwerkingsactiviteit|RuntimeException|null $activity): RetentionClockService {
-		$mapper = $this->createMock(VerwerkingsactiviteitMapperInterface::class);
-		$mapper->method('resolveReference')->willReturnCallback(function (string $reference) use ($activity): ?Verwerkingsactiviteit {
+	private function service(ProcessingActivity|RuntimeException|null $activity): RetentionClockService {
+		$mapper = $this->createMock(ProcessingActivityMapperInterface::class);
+		$mapper->method('resolveReference')->willReturnCallback(function (string $reference) use ($activity): ?ProcessingActivity {
 			$this->resolved[] = $reference;
 			if ($activity instanceof RuntimeException) {
 				throw $activity;
@@ -74,8 +74,8 @@ final class RetentionClockAvgClockTest extends TestCase {
 		return new RetentionClockService($mapper, $this->logger());
 	}
 
-	private function activity(?string $period): Verwerkingsactiviteit {
-		$activity = new Verwerkingsactiviteit();
+	private function activity(?string $period): ProcessingActivity {
+		$activity = new ProcessingActivity();
 		$activity->setUuid('activity-9');
 		$activity->setRetentionPeriod($period);
 

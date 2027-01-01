@@ -34,6 +34,7 @@ use OCP\IDBConnection;
 use OCP\IRequest;
 use OCP\IUser;
 use OCP\IUserSession;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Container\ContainerInterface;
 use Psr\Log\LoggerInterface;
@@ -41,10 +42,9 @@ use RuntimeException;
 
 /**
  * The metadata fields of an update's audit row.
- *
- * @uses \OCA\OpenRegister\Db\AuditTrail
- * @uses \OCA\OpenRegister\Db\ObjectEntity
  */
+#[UsesClass(\OCA\OpenRegister\Db\AuditTrail::class)]
+#[UsesClass(\OCA\OpenRegister\Db\ObjectEntity::class)]
 final class AuditTrailMetadataFieldsTest extends TestCase {
 
 	/**
@@ -58,7 +58,7 @@ final class AuditTrailMetadataFieldsTest extends TestCase {
 		$user->method('getDisplayName')->willReturn('Jan de Vries');
 		$session = $this->createMock(IUserSession::class);
 		$session->method('getUser')->willReturn($user);
-		$config = $this->createMock(originalClassName: IConfig::class);
+		$config = $this->createMock(type: IConfig::class);
 		$config->method('getSystemValueString')->willReturnMap(valueMap: [['secret', '', 'instance-secret']]);
 		$digest    = new AuditSessionDigest(config: $config);
 		$container = $this->createMock(ContainerInterface::class);
@@ -137,7 +137,7 @@ final class AuditTrailMetadataFieldsTest extends TestCase {
 		$this->assertSame(expected: 1, actual: (int)$row->getRegister());
 		$this->assertSame(expected: 2, actual: (int)$row->getSchema());
 		$this->assertInstanceOf(expected: DateTime::class, actual: $row->getCreated());
-		$this->assertGreaterThanOrEqual(expected: $before->getTimestamp(), actual: $row->getCreated()->getTimestamp());
-		$this->assertLessThanOrEqual(expected: $after->getTimestamp(), actual: $row->getCreated()->getTimestamp());
+		$this->assertGreaterThanOrEqual(minimum: $before->getTimestamp(), actual: $row->getCreated()->getTimestamp());
+		$this->assertLessThanOrEqual(maximum: $after->getTimestamp(), actual: $row->getCreated()->getTimestamp());
 	}//end testAnUpdateRowCarriesEveryMetadataField()
 }//end class

@@ -20,7 +20,7 @@
  *
  * @link https://OpenRegister.app
  *
- * @spec openspec/changes/automation-run-records/specs/object-lifecycle/spec.md
+ * @spec openspec/specs/object-lifecycle/spec.md
  */
 
 declare(strict_types=1);
@@ -41,7 +41,7 @@ use OCA\OpenRegister\Service\AutomationRecordWriter;
  * the thrower's own `failed` record. A save that never completes leaves no
  * `succeeded` record behind.
  *
- * @spec openspec/changes/automation-run-records/specs/object-lifecycle/spec.md
+ * @spec openspec/specs/object-lifecycle/spec.md
  */
 class LifecycleActionRecorder {
 
@@ -65,7 +65,7 @@ class LifecycleActionRecorder {
 	 *
 	 * @param AutomationRecordWriter $writer Stores the records.
 	 *
-	 * @spec openspec/changes/automation-run-records/specs/object-lifecycle/spec.md
+	 * @spec openspec/specs/object-lifecycle/spec.md
 	 */
 	public function __construct(
 		private readonly AutomationRecordWriter $writer,
@@ -84,7 +84,7 @@ class LifecycleActionRecorder {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/automation-run-records/specs/object-lifecycle/spec.md
+	 * @spec openspec/specs/object-lifecycle/spec.md
 	 */
 	public function reached(TransitionPayload $payload, array $envelope, string $outcome, string $message = ''): void {
 		$record = self::record(payload: $payload, envelope: $envelope);
@@ -110,7 +110,7 @@ class LifecycleActionRecorder {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/automation-run-records/specs/object-lifecycle/spec.md
+	 * @spec openspec/specs/object-lifecycle/spec.md
 	 */
 	public function failed(TransitionPayload $payload, mixed $envelope, string $message): void {
 		if (is_array($envelope) === false) {
@@ -137,7 +137,7 @@ class LifecycleActionRecorder {
 	 *
 	 * @return int The number of records written.
 	 *
-	 * @spec openspec/changes/automation-run-records/specs/object-lifecycle/spec.md
+	 * @spec openspec/specs/object-lifecycle/spec.md
 	 */
 	public function flush(string $uuid): int {
 		$held = $this->take(uuid: $uuid);
@@ -155,7 +155,7 @@ class LifecycleActionRecorder {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/automation-run-records/specs/object-lifecycle/spec.md
+	 * @spec openspec/specs/object-lifecycle/spec.md
 	 */
 	public function discard(string $uuid): void {
 		unset($this->pending[$uuid]);

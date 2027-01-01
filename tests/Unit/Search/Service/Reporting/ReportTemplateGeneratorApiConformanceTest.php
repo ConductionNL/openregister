@@ -32,6 +32,7 @@ use OCA\OpenRegister\Search\Service\Reporting\ReportRenderService;
 use OCA\OpenRegister\Search\Service\Reporting\ReportRowSections;
 use OCA\OpenRegister\Search\Service\Reporting\ReportSectionQuery;
 use OCA\OpenRegister\Search\Service\Reporting\ReportTemplateGenerator;
+use OCA\OpenRegister\Search\Service\Reporting\ReportTrailSources;
 use OCA\OpenRegister\Service\Oas\ApiConformanceRows;
 use OCA\OpenRegister\Service\Oas\OasValidationReport;
 use PHPUnit\Framework\Attributes\CoversClass;
@@ -40,7 +41,7 @@ use PHPUnit\Framework\TestCase;
 
 #[CoversClass(ReportTemplateGenerator::class)]
 #[UsesClass(ReportApiConformanceCounts::class)]
-#[UsesClass(ApiConformanceRows::class)]
+#[UsesClass(ReportTrailSources::class)]
 #[UsesClass(ApiConformanceRows::class)]
 #[UsesClass(OasValidationReport::class)]
 class ReportTemplateGeneratorApiConformanceTest extends TestCase {
@@ -58,7 +59,7 @@ class ReportTemplateGeneratorApiConformanceTest extends TestCase {
 			}
 		);
 
-		(new ReportTemplateGenerator(new ReportRowSections($objects), $render, apiConformance: $counts))->generate($template, new ReportPeriod('2026-01-01', '2026-03-31'), 'csv');
+		(new ReportTemplateGenerator(new ReportRowSections($objects), $render, trails: new ReportTrailSources(apiConformance: $counts)))->generate($template, new ReportPeriod('2026-01-01', '2026-03-31'), 'csv');
 	}
 
 	public function testAConformanceTemplateWithoutTheCounterIsRefused(): void {
@@ -86,7 +87,7 @@ class ReportTemplateGeneratorApiConformanceTest extends TestCase {
 	}
 
 	public function testTheShippedTemplateGivesTheFiguresOfTheOldReport(): void {
-		$old   = (new ApiConformanceRows())->build(report: new OasValidationReport(), probe: null, generatedAt: '2026-12-30T00:00:00+00:00');
+		$old   = (new ApiConformanceRows(generatedAt: '2026-12-30T00:00:00+00:00'))->build(report: new OasValidationReport(), probe: null);
 		$rows  = ApiConformanceRows::fromReport(report: $old);
 		$port  = new class($rows) implements ApiConformanceRowsInterface {
 			public function __construct(private array $rows) {
@@ -106,7 +107,7 @@ class ReportTemplateGeneratorApiConformanceTest extends TestCase {
 		);
 		$counts = new ReportApiConformanceCounts($port);
 
-		(new ReportTemplateGenerator(new ReportRowSections($this->createMock(ReportSectionQuery::class)), $render, apiConformance: $counts))
+		(new ReportTemplateGenerator(new ReportRowSections($this->createMock(ReportSectionQuery::class)), $render, trails: new ReportTrailSources(apiConformance: $counts)))
 			->generate(self::shippedTemplate(), new ReportPeriod('2026-01-01', '2026-03-31'), 'csv');
 
 		$this->assertSame(count($old['rules']), $seen[0]['data']['groups'][0]['value']);
@@ -134,7 +135,7 @@ class ReportTemplateGeneratorApiConformanceTest extends TestCase {
 		$render = $this->createMock(ReportRenderService::class);
 		$render->method('renderContent')->willReturn(['mime' => 'text/csv', 'filename' => 'c.csv', 'bytes' => '']);
 
-		(new ReportTemplateGenerator(new ReportRowSections($this->createMock(ReportSectionQuery::class)), $render, apiConformance: new ReportApiConformanceCounts($port)))
+		(new ReportTemplateGenerator(new ReportRowSections($this->createMock(ReportSectionQuery::class)), $render, trails: new ReportTrailSources(apiConformance: new ReportApiConformanceCounts($port))))
 			->generate($template, new ReportPeriod('2026-01-01', '2026-03-31'), 'csv');
 
 		$this->assertSame(['12'], array_values(array_unique($asked->getArrayCopy())));

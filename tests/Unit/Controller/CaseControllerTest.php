@@ -41,6 +41,8 @@ use OCP\AppFramework\Http\Attribute\NoCSRFRequired;
 use OCP\IRequest;
 use OCP\IUser;
 use OCP\IUserSession;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
@@ -51,38 +53,41 @@ use OCA\OpenRegister\Service\Case\CaseAdHocRequest;
 
 /**
  * HTTP translation, route contract and structural absences.
- *
- * @covers \OCA\OpenRegister\Controller\CaseController
- * @uses \OCA\OpenRegister\Controller\Support\CaseControllerServices
- * @uses \OCA\OpenRegister\Db\CaseItem
- * @uses \OCA\OpenRegister\Service\Case\ZaaktypeCaseSkeletonMapper
- * @uses \OCA\OpenRegister\Service\Case\ZaaktypeSkeletonDraft
- * @uses \OCA\OpenRegister\Service\Case\ZaaktypeStageBuilder
- * @uses \OCA\OpenRegister\Service\Case\ZaaktypeRoleMapper
- * @uses \OCA\OpenRegister\Service\Flow\FlowHopAdvance
- * @uses \OCA\OpenRegister\Service\Flow\FlowHopRouting
- * @uses \OCA\OpenRegister\Service\Flow\FlowHopAttempts
- * @uses \OCA\OpenRegister\Service\Flow\FlowHopPlan
- * @uses \OCA\OpenRegister\Service\Flow\FlowRunStart
- * @uses \OCA\OpenRegister\Service\Flow\FlowHop
- * @uses \OCA\OpenRegister\Service\Flow\FlowWalkHop
- * @uses \OCA\OpenRegister\Service\Flow\FlowWalkLimit
- * @uses \OCA\OpenRegister\Service\Flow\FlowWalkPass
- * @uses \OCA\OpenRegister\Controller\Support\ActionParameters
- * @uses \OCA\OpenRegister\Controller\Support\CasePlanRequest
- * @uses \OCA\OpenRegister\Controller\Support\CaseTransitionCommand
- * @uses \OCA\OpenRegister\Db\TypedFieldsJson
- * @uses \OCA\OpenRegister\Kernel\Contracts\ListQuery
- * @uses \OCA\OpenRegister\Service\Case\CaseAdHocRequest
- * @uses \OCA\OpenRegister\Service\Case\CaseAnchor
- * @uses \OCA\OpenRegister\Service\Case\CaseCompletion
- * @uses \OCA\OpenRegister\Service\Case\CaseItemTransition
- * @uses \OCA\OpenRegister\Service\Case\CasePlanCreation
- * @uses \OCA\OpenRegister\Service\Case\CasePlanProvenance
- * @uses \OCA\OpenRegister\Middleware\Support\ApiPathAliases
- * @uses \OCA\OpenRegister\Middleware\Support\StandardProtocolPaths
- * @uses \OCA\OpenRegister\AppInfo\ClassAliasMap
  */
+#[CoversClass(\OCA\OpenRegister\Controller\CaseController::class)]
+#[UsesClass(\OCA\OpenRegister\Controller\Support\CaseControllerServices::class)]
+#[UsesClass(\OCA\OpenRegister\Db\CaseItem::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Case\ZaaktypeCaseSkeletonMapper::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Case\ZaaktypeSkeletonDraft::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Case\ZaaktypeStageBuilder::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Case\ZaaktypeRoleMapper::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Flow\FlowHopAdvance::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Flow\FlowHopRouting::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Flow\FlowHopPlan::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Flow\FlowRunStart::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Flow\FlowHop::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Flow\FlowWalkHop::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Flow\FlowWalkPass::class)]
+#[UsesClass(\OCA\OpenRegister\Controller\Support\ActionParameters::class)]
+#[UsesClass(\OCA\OpenRegister\Controller\Support\CasePlanRequest::class)]
+#[UsesClass(\OCA\OpenRegister\Controller\Support\CaseTransitionCommand::class)]
+#[UsesClass(\OCA\OpenRegister\Db\TypedFieldsJson::class)]
+#[UsesClass(\OCA\OpenRegister\Kernel\Contracts\ListQuery::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Case\CaseAdHocRequest::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Case\CaseAnchor::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Case\CaseCompletion::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Case\CaseItemTransition::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Case\CasePlanCreation::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Case\CasePlanProvenance::class)]
+#[UsesClass(\OCA\OpenRegister\Middleware\Support\ApiPathAliases::class)]
+#[UsesClass(\OCA\OpenRegister\Middleware\Support\StandardProtocolPaths::class)]
+#[UsesClass(\OCA\OpenRegister\AppInfo\ClassAliasMap::class)]
+#[UsesClass(\OCA\OpenRegister\Exception\CaseAccessDeniedException::class)]
+#[UsesClass(\OCA\OpenRegister\Exception\CaseCascadeBoundException::class)]
+#[UsesClass(\OCA\OpenRegister\Exception\CaseTransitionException::class)]
+#[UsesClass(\OCA\OpenRegister\Exception\CaseValidationException::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Flow\FlowHopAttempts::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Flow\FlowWalkLimit::class)]
 class CaseControllerTest extends TestCase {
 
 	/**

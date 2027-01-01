@@ -24,16 +24,16 @@ namespace OCA\OpenRegister\Tests\Unit\Service\CalendarEvent;
 
 use OCA\OpenRegister\Service\CalendarEvent\CalendarLinkInboundSync;
 use OCA\OpenRegister\Service\CalendarEvent\InboundCalendarObject;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use ReflectionClass;
 use ReflectionMethod;
 use Sabre\VObject\Reader;
 
-/**
- * @covers \OCA\OpenRegister\Service\CalendarEvent\CalendarLinkInboundSync
- * @uses   \OCA\OpenRegister\Service\CalendarEvent\InboundCalendarObject
- * @uses \OCA\OpenRegister\AppInfo\ClassAliasMap
- */
+#[CoversClass(\OCA\OpenRegister\Service\CalendarEvent\CalendarLinkInboundSync::class)]
+#[UsesClass(\OCA\OpenRegister\Service\CalendarEvent\InboundCalendarObject::class)]
+#[UsesClass(\OCA\OpenRegister\AppInfo\ClassAliasMap::class)]
 class CalendarLinkInboundSyncPropertiesTest extends TestCase {
 
 	/**

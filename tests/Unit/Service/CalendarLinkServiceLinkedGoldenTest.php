@@ -24,6 +24,8 @@ use OCA\OpenRegister\Service\LinkSessionRuntime;
 use OCP\AppFramework\Db\DoesNotExistException;
 use OCP\IUser;
 use OCP\IUserSession;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 use RuntimeException;
@@ -34,12 +36,13 @@ use Throwable;
  * getLinkedEvents() and getAvailableCalendars(), compared with
  * tests/Unit/Service/fixtures/calendar-link-service-linked-golden.json.
  * Run with UPDATE_GOLDEN=1 to re-record.
- *
- * @covers \OCA\OpenRegister\Service\CalendarLinkService
- * @uses   \OCA\OpenRegister\Db\CalendarLink
- * @uses \OCA\OpenRegister\Service\LinkSessionRuntime
- * @uses \OCA\OpenRegister\Service\LinkedEventMerge
  */
+#[CoversClass(\OCA\OpenRegister\Service\CalendarLinkService::class)]
+#[UsesClass(\OCA\OpenRegister\Db\CalendarLink::class)]
+#[UsesClass(\OCA\OpenRegister\Service\LinkSessionRuntime::class)]
+#[UsesClass(\OCA\OpenRegister\Service\LinkedEventMerge::class)]
+#[UsesClass(\OCA\OpenRegister\AppInfo\ClassAliasMap::class)]
+#[UsesClass(\OCA\OpenRegister\Service\CalendarVeventReader::class)]
 class CalendarLinkServiceLinkedGoldenTest extends TestCase {
 
 	private const FIXTURE = __DIR__ . '/fixtures/calendar-link-service-linked-golden.json';

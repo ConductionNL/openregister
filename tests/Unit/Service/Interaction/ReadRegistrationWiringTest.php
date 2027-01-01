@@ -33,6 +33,7 @@ use OCA\OpenRegister\Kernel\Contracts\Core\ReadHistoryInterface;
 use OCA\OpenRegister\Service\Interaction\ReadHistoryService;
 use OCA\OpenRegister\Service\Object\GetObject;
 use OCA\OpenRegister\Service\Object\ObjectFindRequest;
+use OCA\OpenRegister\Service\Object\ObjectReadChecks;
 use OCA\OpenRegister\Service\Object\ReadScope;
 use OCA\OpenRegister\Service\ObjectService;
 use OCA\OpenRegister\Service\ObjectSource\ObjectSourceRegistry;
@@ -40,26 +41,30 @@ use OCA\OpenRegister\Db\AuditTrailMapper;
 use OCP\AppFramework\IAppContainer;
 use OCP\DB\QueryBuilder\IQueryBuilder;
 use OCP\DB\QueryBuilder\IQueryFunction;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 use ReflectionClass;
 
-/**
- * @covers \OCA\OpenRegister\Service\ObjectService
- * @uses \OCA\OpenRegister\Service\Object\GetObjectReadAudit
- * @uses \OCA\OpenRegister\Service\Object\GetObjectSourceReads
- * @uses \OCA\OpenRegister\Service\Object\GetObjectTableListing
- * @covers \OCA\OpenRegister\Service\Object\GetObject
- * @uses   \OCA\OpenRegister\Db\AuditTrail
- * @uses   \OCA\OpenRegister\Db\AuditTrail\AuditTrailSealedForm
- * @uses   \OCA\OpenRegister\Db\MagicMapper\MagicSearchHandler
- * @uses   \OCA\OpenRegister\Db\MagicMapper\StatisticsScope
- * @uses   \OCA\OpenRegister\Db\ObjectEntity
- * @uses   \OCA\OpenRegister\Kernel\Contracts\ListQuery
- * @uses   \OCA\OpenRegister\Service\Object\GetObjectSources
- * @uses   \OCA\OpenRegister\Service\Object\ObjectFindRequest
- * @uses   \OCA\OpenRegister\Service\Object\ReadScope
- */
+#[CoversClass(\OCA\OpenRegister\Service\ObjectService::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Object\GetObjectReadAudit::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Object\GetObjectSourceReads::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Object\GetObjectTableListing::class)]
+#[CoversClass(\OCA\OpenRegister\Service\Object\GetObject::class)]
+#[UsesClass(\OCA\OpenRegister\Db\AuditTrail::class)]
+#[UsesClass(\OCA\OpenRegister\Db\AuditTrail\AuditTrailSealedForm::class)]
+#[UsesClass(\OCA\OpenRegister\Db\MagicMapper\MagicSearchHandler::class)]
+#[UsesClass(\OCA\OpenRegister\Db\MagicMapper\StatisticsScope::class)]
+#[UsesClass(\OCA\OpenRegister\Db\ObjectEntity::class)]
+#[UsesClass(\OCA\OpenRegister\Kernel\Contracts\ListQuery::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Object\GetObjectSources::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Object\ObjectFindRequest::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Object\ReadScope::class)]
+#[UsesClass(\OCA\OpenRegister\AppInfo\ClassAliasMap::class)]
+#[UsesClass(\OCA\OpenRegister\Db\ObjectEntity\ObjectEntityJson::class)]
+#[UsesClass(\OCA\OpenRegister\Db\ObjectEntity\ObjectSelfOverrides::class)]
+#[UsesClass(\OCA\OpenRegister\Db\ObjectEntity\ObjectTransientFields::class)]
 class ReadRegistrationWiringTest extends TestCase {
 
 	/**
@@ -98,8 +103,8 @@ class ReadRegistrationWiringTest extends TestCase {
 			)
 		);
 
-		$getObject->find(request: new ObjectFindRequest(id: 'uuid-a', extend: [], files: false, rbac: true, multitenancy: true, audit: true));
-		$getObject->find(request: new ObjectFindRequest(id: 'uuid-a', extend: [], files: false, rbac: true, multitenancy: true, audit: false));
+		$getObject->find(request: new ObjectFindRequest(id: 'uuid-a', extend: [], files: false, checks: new ObjectReadChecks(rbac: true, multitenancy: true, audit: true)));
+		$getObject->find(request: new ObjectFindRequest(id: 'uuid-a', extend: [], files: false, checks: new ObjectReadChecks(rbac: true, multitenancy: true, audit: false)));
 	}//end testGetObjectRegistersTheReadThroughTheAbstraction()
 
 	/**

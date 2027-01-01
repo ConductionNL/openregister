@@ -76,7 +76,7 @@ class RebuildObjectIndexCommandTest extends TestCase {
 	public function testACompleteRunContinuesWithoutABudgetAndExitsZero(): void {
 		$this->backfill->expects($this->once())
 			->method('run')
-			->with(null, false, $this->isType('callable'))
+			->with(null, false, $this->isCallable())
 			->willReturn(['rows' => 120, 'tables' => 3, 'complete' => true, 'failed' => []]);
 
 		$exit = $this->tester->execute([]);
@@ -94,7 +94,7 @@ class RebuildObjectIndexCommandTest extends TestCase {
 	public function testRestartCopiesEveryTableAgain(): void {
 		$this->backfill->expects($this->once())
 			->method('run')
-			->with(null, true, $this->isType('callable'))
+			->with(null, true, $this->isCallable())
 			->willReturn(['rows' => 0, 'tables' => 0, 'complete' => true, 'failed' => []]);
 
 		$this->assertSame(0, $this->tester->execute(['--restart' => true]));

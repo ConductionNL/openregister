@@ -62,7 +62,7 @@ Each register schema MUST automatically produce corresponding GraphQL types, que
 
 ### Requirement: Custom scalar types MUST map to OpenRegister property formats
 
-GraphQL MUST expose custom scalars matching the JSON Schema format annotations that `TypeMapperHandler.mapPropertyToGraphQLType()` uses for type resolution. Six custom scalar classes MUST be implemented in `lib/Service/GraphQL/Scalar/`.
+GraphQL MUST expose custom scalars matching the JSON Schema format annotations that `TypeMapperHandler.mapPropertyToGraphQLType()` uses for type resolution. Six custom scalar classes MUST be implemented in `lib/Search/Service/GraphQL/Scalar/`.
 
 #### Scenario: DateTime scalar
 @e2e exclude a pure data rule (DateTime scalar ISO 8601 serialisation and accepted parse formats) with no screen of its own; asserted by PHPUnit
@@ -100,13 +100,12 @@ GraphQL MUST expose custom scalars matching the JSON Schema format annotations t
 - **WHEN** the GraphQL type is generated
 - **THEN** the field MUST use the `JsonType` scalar that accepts arbitrary JSON
 
-#### Scenario: Upload scalar for file fields
-- **GIVEN** a schema property configured as a file field via `objectConfiguration`
+#### Scenario: File fields are typed as strings
+@e2e exclude a pure data rule (a property without a listed format maps to String on output and input) with no screen of its own; asserted by PHPUnit (`TypeMappingGoldenTest`, the `string` and `unknown format` cases)
+- **GIVEN** a schema property that holds a file, typed `type: "string"` without a format the mapper lists
 - **WHEN** the GraphQL type is generated
-- **THEN** the field MUST use the `UploadType` scalar for mutations (following the GraphQL multipart request spec)
-- **AND** `parseLiteral()` MUST always throw an error ("use multipart form upload")
-- **AND** `parseValue()` MUST accept arrays (file metadata) or strings (file references)
-- **AND** file upload MUST reuse `FilePropertyHandler` including MIME validation and executable blocking
+- **THEN** the field MUST use the built-in `String` type for output and for input, carrying the file reference
+- **AND** no `UploadType` scalar exists; GraphQL does not upload file content, which goes through the REST file endpoints
 
 ### Requirement: GraphQL MUST support nested object resolution via DataLoader batching
 
@@ -582,27 +581,27 @@ Subscriptions MUST be available for receiving object change events via Server-Se
 
 ### Requirement: The GraphQL endpoint MUST include an interactive GraphiQL explorer
 
-A GraphiQL IDE MUST be served at `/api/graphql/explorer` for developers to explore the schema and test queries. `GraphQLController.explorer()` MUST render a full-page HTML response with CDN-hosted GraphiQL.
+A GraphiQL IDE MUST be served at `/api/graphql/explorer` for developers to explore the schema and test queries. `GraphQLController.explorer()` MUST answer the `graphqlExplorer` template, which mounts the GraphiQL bundle shipped with the app.
 
 #### Scenario: Access GraphQL IDE
-- **GIVEN** an authenticated user navigates to `/api/graphql/explorer`
-- **WHEN** `GraphQLController.explorer()` is called (annotated with `@NoAdminRequired`, `@NoCSRFRequired`)
-- **THEN** a full-page HTML response MUST be returned loading GraphiQL v3 from `unpkg.com`
-- **AND** React 18 and ReactDOM MUST be loaded from unpkg.com CDN
-- **AND** the GraphiQL fetcher MUST be configured with the endpoint URL (via `IURLGenerator.linkToRoute('openregister.graphQL.execute')`) and include the CSRF `requesttoken` header
-- **AND** `defaultEditorToolsVisibility` MUST be set to `true`
+@e2e tests/e2e/ci/api-explorer.spec.ts
+- **GIVEN** an administrator navigates to `/api/graphql/explorer`
+- **WHEN** `GraphQLController.explorer()` is called
+- **THEN** a `TemplateResponse` for the app's `graphqlExplorer` template MUST be returned with no parameters
+- **AND** the template MUST load the bundled `graphqlExplorer` entry script and MUST NOT contain a `<script>` tag or an `https://` address
+- **AND** GraphiQL, React and the editor workers MUST all come from the app's own bundle, so no request leaves the instance
 
 #### Scenario: Content Security Policy for explorer
-- **GIVEN** the GraphiQL page loads external scripts from unpkg.com
+@e2e exclude a policy header (the directives of the explorer response) with no screen of its own; asserted by PHPUnit (`GraphQLControllerExplorerTest::testThePolicyAllowsNoOutsideOrInlineScript`), and the e2e run shows the page works under it
+- **GIVEN** the explorer is bundled with the app
 - **WHEN** `explorer()` sets the Content Security Policy
-- **THEN** `addAllowedScriptDomain('https://unpkg.com')` and `addAllowedStyleDomain('https://unpkg.com')` MUST be called
-- **AND** inline scripts MUST use the CSP nonce from `ContentSecurityPolicyNonceManager`
-- **AND** `allowEvalScript(true)` MUST be set for GraphiQL's internal code execution
+- **THEN** the policy MUST be Nextcloud's default plus `worker-src 'self'` for the editor workers
+- **AND** it MUST NOT name `unpkg.com`, allow `'unsafe-inline'` in `script-src`, or allow `'unsafe-eval'`
 
 #### Scenario: Explorer endpoint security
 @e2e exclude a security property (explorer requires login while POST /api/graphql is public with CORS) with no screen of its own; asserted by PHPUnit
 - **GIVEN** the explorer serves a full HTML page
-- **THEN** the endpoint MUST require authentication (`@NoAdminRequired` but NOT `@PublicPage`)
+- **THEN** the endpoint MUST require an administrator (no `@NoAdminRequired`, no `@PublicPage`), because the explorer runs any query the administrator types
 - **AND** the GraphQL execution endpoint (`POST /api/graphql`) MUST be public (`@PublicPage`, `@CORS`) to support both authenticated and anonymous queries based on schema permissions
 
 ### Requirement: GraphQL errors MUST follow a structured format with machine-readable codes
@@ -812,18 +811,20 @@ The register screen SHALL link to an API page that runs REST and GraphQL calls a
 - **GIVEN** a register with one schema
 - **WHEN** a developer opens API from the register screen and runs the list operation
 - **THEN** the page shows the response from their own data and a curl sample for the same call
+- @e2e tests/e2e/ci/api-explorer.spec.ts
 
 #### Scenario: the explorer works under a strict policy
 
 - **GIVEN** an instance that blocks outside scripts
 - **WHEN** a developer opens the GraphQL explorer
 - **THEN** the explorer loads and runs a query
+- @e2e tests/e2e/ci/api-explorer.spec.ts
 
 ## Current Implementation Status
 
 - **Fully implemented -- GraphQL service layer**: `GraphQLService` (`lib/Service/GraphQL/GraphQLService.php`) orchestrates query execution with rate limiting, introspection control, complexity analysis, and structured error handling.
 - **Fully implemented -- auto-generated schema from registers**: `SchemaGenerator` (`lib/Service/GraphQL/SchemaGenerator.php`) auto-generates GraphQL types from register schema definitions, with helpers `TypeMapperHandler` and `CompositionHandler` extracted to manage complexity.
-- **Fully implemented -- custom scalar types**: Six custom scalars: `DateTimeType`, `UuidType`, `UriType`, `EmailType`, `JsonType`, `UploadType` (all in `lib/Service/GraphQL/Scalar/`).
+- **Fully implemented -- custom scalar types**: Six custom scalars: `DateTimeType`, `UuidType`, `UriType`, `EmailType`, `JsonType`, `FormattedStringType` (all in `lib/Search/Service/GraphQL/Scalar/`). File fields have no scalar of their own and are typed as `String`.
 - **Fully implemented -- nested object resolution with DataLoader batching**: `GraphQLResolver` (`lib/Service/GraphQL/GraphQLResolver.php`) uses `Deferred` from webonyx/graphql-php with a `relationBuffer`/`relationCache` pattern, delegating to `RelationHandler.bulkLoadRelationshipsBatched()`.
 - **Fully implemented -- query complexity analysis**: `QueryComplexityAnalyzer` (`lib/Service/GraphQL/QueryComplexityAnalyzer.php`) implements depth limiting and cost-based budgeting with configurable thresholds via app settings.
 - **Fully implemented -- structured error formatting**: `GraphQLErrorFormatter` (`lib/Service/GraphQL/GraphQLErrorFormatter.php`) maps exception types to extension codes with static factory methods.
@@ -859,10 +860,10 @@ The register screen SHALL link to an API page that runs REST and GraphQL calls a
 | Query depth limiting | Not documented | `depthLimit: 7` | Configurable (default 10) + cost budgeting |
 | Schema extension | N/A (auto-generated) | Extension service (shadowCRUD disable) | N/A (auto-generated) |
 | Introspection control | Always on | `playgroundAlways` config | 3-tier: enabled/disabled/authenticated |
-| File uploads via GraphQL | Not supported | Not documented | Upload scalar (multipart spec) |
+| File uploads via GraphQL | Not supported | Not documented | Not supported; files go through the REST file endpoints |
 | RBAC in GraphQL | Permission filters on types/fields | Role-based content access | Schema-level + property-level RBAC |
 | Union types (composition) | M2A native | Not documented | oneOf -> UnionType, anyOf -> InterfaceType |
-| Playground/IDE | Not built-in (use external) | GraphQL Playground | GraphiQL v3 at /api/graphql/explorer |
+| Playground/IDE | Not built-in (use external) | GraphQL Playground | GraphiQL bundled with the app at /api/graphql/explorer |
 
 ### Requirement: A schema name two registers share is qualified by register
 

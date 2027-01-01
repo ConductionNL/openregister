@@ -88,6 +88,7 @@ class FileAuditHandlerBulkDownloadGoldenTest extends TestCase {
 		$session->method('getUser')->willReturn($user);
 		$request = $this->createMock(IRequest::class);
 		$request->method('getRemoteAddress')->willReturn('10.0.0.7');
+		$request->method('getHeader')->willReturnMap([['User-Agent', 'curl/8.5']]);
 
 		return new FileAuditHandler($mapper, $session, $request, ($logger ?? new NullLogger()));
 	}//end handler()
@@ -143,7 +144,7 @@ class FileAuditHandlerBulkDownloadGoldenTest extends TestCase {
 	}//end testASignedInDownloadWritesOneRowWithTheArchivePayload()
 
 	/**
-	 * An anonymous bulk download is attributed to the Anonymous user and the remote address.
+	 * An anonymous bulk download is recorded as anonymous with the remote address and user-agent, like a single download.
 	 *
 	 * @return void
 	 *
@@ -160,8 +161,11 @@ class FileAuditHandlerBulkDownloadGoldenTest extends TestCase {
 		);
 
 		$this->assertCount(1, $this->inserted);
-		$this->assertSame('Anonymous', $this->inserted[0]->getUser());
-		$this->assertSame('Anonymous (10.0.0.7)', $this->inserted[0]->getUserName());
+		$this->assertSame('anonymous', $this->inserted[0]->getUser());
+		$this->assertSame('anonymous', $this->inserted[0]->getUserName());
+		$this->assertSame('10.0.0.7', $this->inserted[0]->getIpAddress());
+		$this->assertSame('10.0.0.7', $this->inserted[0]->getChanged()['remoteAddress']);
+		$this->assertSame('curl/8.5', $this->inserted[0]->getChanged()['userAgent']);
 		$this->assertNull($this->inserted[0]->getChanged()['totalBytes']);
 	}//end testAnAnonymousDownloadIsAttributedToTheRemoteAddress()
 

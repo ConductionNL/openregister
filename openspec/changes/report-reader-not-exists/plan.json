@@ -1,0 +1,10 @@
+{
+    "change": "report-reader-not-exists",
+    "tracking_issue": 23588,
+    "feature_branch": "feature/23588/report-reader-not-exists",
+    "tasks": [
+        {"id": 1, "title": "OpenSpec change", "status": "done"},
+        {"id": 2, "title": "NOT EXISTS test in ReportCondition, read once per section by ReportConditionCount", "status": "done"},
+        {"id": 3, "title": "Unit tests for the scenarios and the documentation", "status": "done"}
+    ]
+}

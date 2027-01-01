@@ -52,21 +52,6 @@
                     },
                     null
                 ]
-            ],
-            [
-                "objectMapper.find",
-                [
-                    "u-1",
-                    {
-                        "register": 4
-                    },
-                    {
-                        "schema": 9
-                    },
-                    true,
-                    true,
-                    true
-                ]
             ]
         ],
         "after": {
@@ -305,7 +290,7 @@
             [
                 "container.get",
                 [
-                    "OCA\\OpenRegister\\Service\\DeepLinkResolverInterface"
+                    "OCA\\OpenRegister\\Kernel\\Contracts\\DeepLinkResolverInterface"
                 ]
             ],
             [
@@ -607,7 +592,7 @@
             [
                 "container.get",
                 [
-                    "OCA\\OpenRegister\\Service\\DeepLinkResolverInterface"
+                    "OCA\\OpenRegister\\Kernel\\Contracts\\DeepLinkResolverInterface"
                 ]
             ],
             [
@@ -991,7 +976,7 @@
             [
                 "container.get",
                 [
-                    "OCA\\OpenRegister\\Service\\DeepLinkResolverInterface"
+                    "OCA\\OpenRegister\\Kernel\\Contracts\\DeepLinkResolverInterface"
                 ]
             ],
             [
@@ -1375,7 +1360,7 @@
             [
                 "container.get",
                 [
-                    "OCA\\OpenRegister\\Service\\DeepLinkResolverInterface"
+                    "OCA\\OpenRegister\\Kernel\\Contracts\\DeepLinkResolverInterface"
                 ]
             ],
             [
@@ -1535,36 +1520,6 @@
                         }
                     },
                     null
-                ]
-            ],
-            [
-                "objectMapper.find",
-                [
-                    "u-1",
-                    {
-                        "register": 4
-                    },
-                    {
-                        "schema": 9
-                    },
-                    true,
-                    true,
-                    true
-                ]
-            ],
-            [
-                "objectMapper.find",
-                [
-                    "u-1",
-                    {
-                        "register": 4
-                    },
-                    {
-                        "schema": 9
-                    },
-                    true,
-                    false,
-                    false
                 ]
             ]
         ],
@@ -1765,7 +1720,7 @@
             [
                 "container.get",
                 [
-                    "OCA\\OpenRegister\\Service\\DeepLinkResolverInterface"
+                    "OCA\\OpenRegister\\Kernel\\Contracts\\DeepLinkResolverInterface"
                 ]
             ],
             [
@@ -1960,21 +1915,6 @@
                         }
                     },
                     null
-                ]
-            ],
-            [
-                "objectMapper.find",
-                [
-                    "u-1",
-                    {
-                        "register": 4
-                    },
-                    {
-                        "schema": 9
-                    },
-                    true,
-                    true,
-                    true
                 ]
             ],
             [
@@ -2181,7 +2121,7 @@
             [
                 "container.get",
                 [
-                    "OCA\\OpenRegister\\Service\\DeepLinkResolverInterface"
+                    "OCA\\OpenRegister\\Kernel\\Contracts\\DeepLinkResolverInterface"
                 ]
             ],
             [
@@ -2705,7 +2645,7 @@
             [
                 "container.get",
                 [
-                    "OCA\\OpenRegister\\Service\\DeepLinkResolverInterface"
+                    "OCA\\OpenRegister\\Kernel\\Contracts\\DeepLinkResolverInterface"
                 ]
             ],
             [
@@ -3023,7 +2963,7 @@
             [
                 "container.get",
                 [
-                    "OCA\\OpenRegister\\Service\\DeepLinkResolverInterface"
+                    "OCA\\OpenRegister\\Kernel\\Contracts\\DeepLinkResolverInterface"
                 ]
             ],
             [
@@ -3398,7 +3338,7 @@
             [
                 "container.get",
                 [
-                    "OCA\\OpenRegister\\Service\\DeepLinkResolverInterface"
+                    "OCA\\OpenRegister\\Kernel\\Contracts\\DeepLinkResolverInterface"
                 ]
             ],
             [
@@ -3736,7 +3676,7 @@
             [
                 "container.get",
                 [
-                    "OCA\\OpenRegister\\Service\\DeepLinkResolverInterface"
+                    "OCA\\OpenRegister\\Kernel\\Contracts\\DeepLinkResolverInterface"
                 ]
             ],
             [
@@ -4086,7 +4026,7 @@
             [
                 "container.get",
                 [
-                    "OCA\\OpenRegister\\Service\\DeepLinkResolverInterface"
+                    "OCA\\OpenRegister\\Kernel\\Contracts\\DeepLinkResolverInterface"
                 ]
             ],
             [
@@ -4390,7 +4330,7 @@
             [
                 "container.get",
                 [
-                    "OCA\\OpenRegister\\Service\\DeepLinkResolverInterface"
+                    "OCA\\OpenRegister\\Kernel\\Contracts\\DeepLinkResolverInterface"
                 ]
             ],
             [
@@ -4570,21 +4510,6 @@
                 ]
             ],
             [
-                "objectMapper.find",
-                [
-                    "u-9",
-                    {
-                        "register": 4
-                    },
-                    {
-                        "schema": 9
-                    },
-                    true,
-                    true,
-                    true
-                ]
-            ],
-            [
                 "saveHandler.enterCascadeScope",
                 [
                     true
@@ -4621,21 +4546,6 @@
                 ]
             ],
             [
-                "objectMapper.find",
-                [
-                    "u-9",
-                    {
-                        "register": 4
-                    },
-                    {
-                        "schema": 9
-                    },
-                    false,
-                    false,
-                    false
-                ]
-            ],
-            [
                 "validator.validateObject",
                 [
                     {
@@ -4650,21 +4560,6 @@
                         "object": "stdClass"
                     },
                     []
-                ]
-            ],
-            [
-                "objectMapper.find",
-                [
-                    "u-9",
-                    {
-                        "register": 4
-                    },
-                    {
-                        "schema": 9
-                    },
-                    false,
-                    false,
-                    false
                 ]
             ],
             [
@@ -4699,21 +4594,6 @@
                     {
                         "schema": 9
                     }
-                ]
-            ],
-            [
-                "objectMapper.find",
-                [
-                    "u-9",
-                    {
-                        "register": 4
-                    },
-                    {
-                        "schema": 9
-                    },
-                    false,
-                    true,
-                    true
                 ]
             ],
             [
@@ -4779,7 +4659,7 @@
             [
                 "container.get",
                 [
-                    "OCA\\OpenRegister\\Service\\DeepLinkResolverInterface"
+                    "OCA\\OpenRegister\\Kernel\\Contracts\\DeepLinkResolverInterface"
                 ]
             ],
             [
@@ -4948,21 +4828,6 @@
                 ]
             ],
             [
-                "objectMapper.find",
-                [
-                    "u-1",
-                    {
-                        "register": 4
-                    },
-                    {
-                        "schema": 9
-                    },
-                    true,
-                    true,
-                    true
-                ]
-            ],
-            [
                 "saveHandler.enterCascadeScope",
                 [
                     false
@@ -4997,21 +4862,6 @@
                 ]
             ],
             [
-                "objectMapper.find",
-                [
-                    "u-1",
-                    {
-                        "register": 4
-                    },
-                    {
-                        "schema": 9
-                    },
-                    false,
-                    false,
-                    false
-                ]
-            ],
-            [
                 "validator.validateObject",
                 [
                     {
@@ -5025,21 +4875,6 @@
                         "object": "stdClass"
                     },
                     []
-                ]
-            ],
-            [
-                "objectMapper.find",
-                [
-                    "u-1",
-                    {
-                        "register": 4
-                    },
-                    {
-                        "schema": 9
-                    },
-                    false,
-                    false,
-                    false
                 ]
             ],
             [
@@ -5070,21 +4905,6 @@
                     {
                         "schema": 9
                     }
-                ]
-            ],
-            [
-                "objectMapper.find",
-                [
-                    "u-1",
-                    {
-                        "register": 4
-                    },
-                    {
-                        "schema": 9
-                    },
-                    false,
-                    true,
-                    true
                 ]
             ],
             [
@@ -5155,7 +4975,7 @@
             [
                 "container.get",
                 [
-                    "OCA\\OpenRegister\\Service\\DeepLinkResolverInterface"
+                    "OCA\\OpenRegister\\Kernel\\Contracts\\DeepLinkResolverInterface"
                 ]
             ],
             [
@@ -5495,7 +5315,7 @@
             [
                 "container.get",
                 [
-                    "OCA\\OpenRegister\\Service\\DeepLinkResolverInterface"
+                    "OCA\\OpenRegister\\Kernel\\Contracts\\DeepLinkResolverInterface"
                 ]
             ],
             [
@@ -5669,21 +5489,6 @@
                 ]
             ],
             [
-                "objectMapper.find",
-                [
-                    "u-1",
-                    {
-                        "register": 4
-                    },
-                    {
-                        "schema": 9
-                    },
-                    true,
-                    true,
-                    true
-                ]
-            ],
-            [
                 "saveHandler.enterCascadeScope",
                 [
                     true
@@ -5718,36 +5523,6 @@
                 ]
             ],
             [
-                "objectMapper.find",
-                [
-                    "u-1",
-                    {
-                        "register": 4
-                    },
-                    {
-                        "schema": 9
-                    },
-                    false,
-                    false,
-                    false
-                ]
-            ],
-            [
-                "objectMapper.find",
-                [
-                    "u-1",
-                    {
-                        "register": 4
-                    },
-                    {
-                        "schema": 9
-                    },
-                    false,
-                    false,
-                    false
-                ]
-            ],
-            [
                 "validator.validateObject",
                 [
                     {
@@ -5761,21 +5536,6 @@
                         "object": "stdClass"
                     },
                     []
-                ]
-            ],
-            [
-                "objectMapper.find",
-                [
-                    "u-1",
-                    {
-                        "register": 4
-                    },
-                    {
-                        "schema": 9
-                    },
-                    false,
-                    false,
-                    false
                 ]
             ],
             [
@@ -5808,21 +5568,6 @@
                     {
                         "schema": 9
                     }
-                ]
-            ],
-            [
-                "objectMapper.find",
-                [
-                    "u-1",
-                    {
-                        "register": 4
-                    },
-                    {
-                        "schema": 9
-                    },
-                    false,
-                    true,
-                    true
                 ]
             ],
             [
@@ -5887,7 +5632,7 @@
             [
                 "container.get",
                 [
-                    "OCA\\OpenRegister\\Service\\DeepLinkResolverInterface"
+                    "OCA\\OpenRegister\\Kernel\\Contracts\\DeepLinkResolverInterface"
                 ]
             ],
             [
@@ -6225,7 +5970,7 @@
             [
                 "container.get",
                 [
-                    "OCA\\OpenRegister\\Service\\DeepLinkResolverInterface"
+                    "OCA\\OpenRegister\\Kernel\\Contracts\\DeepLinkResolverInterface"
                 ]
             ],
             [
@@ -6523,21 +6268,6 @@
                 ]
             ],
             [
-                "objectMapper.find",
-                [
-                    "u-1",
-                    {
-                        "register": 4
-                    },
-                    {
-                        "schema": 9
-                    },
-                    true,
-                    true,
-                    true
-                ]
-            ],
-            [
                 "saveHandler.enterCascadeScope",
                 [
                     true
@@ -6569,21 +6299,6 @@
                     {
                         "title": "x"
                     }
-                ]
-            ],
-            [
-                "objectMapper.find",
-                [
-                    "u-1",
-                    {
-                        "register": 4
-                    },
-                    {
-                        "schema": 9
-                    },
-                    false,
-                    false,
-                    false
                 ]
             ],
             [
@@ -6884,7 +6599,7 @@
             [
                 "container.get",
                 [
-                    "OCA\\OpenRegister\\Service\\DeepLinkResolverInterface"
+                    "OCA\\OpenRegister\\Kernel\\Contracts\\DeepLinkResolverInterface"
                 ]
             ],
             [
@@ -7186,7 +6901,7 @@
             [
                 "container.get",
                 [
-                    "OCA\\OpenRegister\\Service\\DeepLinkResolverInterface"
+                    "OCA\\OpenRegister\\Kernel\\Contracts\\DeepLinkResolverInterface"
                 ]
             ],
             [
@@ -7667,7 +7382,7 @@
             [
                 "container.get",
                 [
-                    "OCA\\OpenRegister\\Service\\DeepLinkResolverInterface"
+                    "OCA\\OpenRegister\\Kernel\\Contracts\\DeepLinkResolverInterface"
                 ]
             ],
             [
@@ -7826,21 +7541,6 @@
                 ]
             ],
             [
-                "objectMapper.find",
-                [
-                    "3f2b8c1e-4d5a-4b6c-8d7e-9f0a1b2c3d4e",
-                    {
-                        "register": 4
-                    },
-                    {
-                        "schema": 9
-                    },
-                    true,
-                    true,
-                    true
-                ]
-            ],
-            [
                 "saveHandler.enterCascadeScope",
                 [
                     true
@@ -7875,21 +7575,6 @@
                 ]
             ],
             [
-                "objectMapper.find",
-                [
-                    "3f2b8c1e-4d5a-4b6c-8d7e-9f0a1b2c3d4e",
-                    {
-                        "register": 4
-                    },
-                    {
-                        "schema": 9
-                    },
-                    false,
-                    false,
-                    false
-                ]
-            ],
-            [
                 "validator.validateObject",
                 [
                     {
@@ -7903,21 +7588,6 @@
                         "object": "stdClass"
                     },
                     []
-                ]
-            ],
-            [
-                "objectMapper.find",
-                [
-                    "3f2b8c1e-4d5a-4b6c-8d7e-9f0a1b2c3d4e",
-                    {
-                        "register": 4
-                    },
-                    {
-                        "schema": 9
-                    },
-                    false,
-                    false,
-                    false
                 ]
             ],
             [
@@ -7948,21 +7618,6 @@
                     {
                         "schema": 9
                     }
-                ]
-            ],
-            [
-                "objectMapper.find",
-                [
-                    "3f2b8c1e-4d5a-4b6c-8d7e-9f0a1b2c3d4e",
-                    {
-                        "register": 4
-                    },
-                    {
-                        "schema": 9
-                    },
-                    false,
-                    true,
-                    true
                 ]
             ],
             [
@@ -8027,7 +7682,7 @@
             [
                 "container.get",
                 [
-                    "OCA\\OpenRegister\\Service\\DeepLinkResolverInterface"
+                    "OCA\\OpenRegister\\Kernel\\Contracts\\DeepLinkResolverInterface"
                 ]
             ],
             [
@@ -8173,19 +7828,6 @@
                 ]
             ],
             [
-                "objectMapper.find",
-                [
-                    "3f2b8c1e-4d5a-4b6c-8d7e-9f0a1b2c3d4e",
-                    null,
-                    {
-                        "schema": 9
-                    },
-                    true,
-                    true,
-                    true
-                ]
-            ],
-            [
                 "saveHandler.enterCascadeScope",
                 [
                     true
@@ -8220,19 +7862,6 @@
                 ]
             ],
             [
-                "objectMapper.find",
-                [
-                    "3f2b8c1e-4d5a-4b6c-8d7e-9f0a1b2c3d4e",
-                    null,
-                    {
-                        "schema": 9
-                    },
-                    false,
-                    false,
-                    false
-                ]
-            ],
-            [
                 "validator.validateObject",
                 [
                     {
@@ -8246,19 +7875,6 @@
                         "object": "stdClass"
                     },
                     []
-                ]
-            ],
-            [
-                "objectMapper.find",
-                [
-                    "3f2b8c1e-4d5a-4b6c-8d7e-9f0a1b2c3d4e",
-                    null,
-                    {
-                        "schema": 9
-                    },
-                    false,
-                    false,
-                    false
                 ]
             ],
             [
@@ -8289,19 +7905,6 @@
                     {
                         "schema": 9
                     }
-                ]
-            ],
-            [
-                "objectMapper.find",
-                [
-                    "3f2b8c1e-4d5a-4b6c-8d7e-9f0a1b2c3d4e",
-                    null,
-                    {
-                        "schema": 9
-                    },
-                    false,
-                    true,
-                    true
                 ]
             ],
             [
@@ -8364,7 +7967,7 @@
             [
                 "container.get",
                 [
-                    "OCA\\OpenRegister\\Service\\DeepLinkResolverInterface"
+                    "OCA\\OpenRegister\\Kernel\\Contracts\\DeepLinkResolverInterface"
                 ]
             ],
             [
@@ -8859,7 +8462,7 @@
             [
                 "container.get",
                 [
-                    "OCA\\OpenRegister\\Service\\DeepLinkResolverInterface"
+                    "OCA\\OpenRegister\\Kernel\\Contracts\\DeepLinkResolverInterface"
                 ]
             ],
             [
@@ -9547,7 +9150,7 @@
             [
                 "container.get",
                 [
-                    "OCA\\OpenRegister\\Service\\DeepLinkResolverInterface"
+                    "OCA\\OpenRegister\\Kernel\\Contracts\\DeepLinkResolverInterface"
                 ]
             ],
             [
@@ -9934,7 +9537,7 @@
             [
                 "container.get",
                 [
-                    "OCA\\OpenRegister\\Service\\DeepLinkResolverInterface"
+                    "OCA\\OpenRegister\\Kernel\\Contracts\\DeepLinkResolverInterface"
                 ]
             ],
             [
@@ -10220,7 +9823,7 @@
             [
                 "container.get",
                 [
-                    "OCA\\OpenRegister\\Service\\DeepLinkResolverInterface"
+                    "OCA\\OpenRegister\\Kernel\\Contracts\\DeepLinkResolverInterface"
                 ]
             ],
             [
@@ -10384,21 +9987,6 @@
                         }
                     },
                     null
-                ]
-            ],
-            [
-                "objectMapper.find",
-                [
-                    "u-1",
-                    {
-                        "register": 4
-                    },
-                    {
-                        "schema": 9
-                    },
-                    true,
-                    true,
-                    true
                 ]
             ]
         ],
@@ -10623,7 +10211,7 @@
             [
                 "container.get",
                 [
-                    "OCA\\OpenRegister\\Service\\DeepLinkResolverInterface"
+                    "OCA\\OpenRegister\\Kernel\\Contracts\\DeepLinkResolverInterface"
                 ]
             ],
             [
@@ -10802,21 +10390,6 @@
                 ]
             ],
             [
-                "objectMapper.find",
-                [
-                    "u-1",
-                    {
-                        "register": 4
-                    },
-                    {
-                        "schema": 9
-                    },
-                    true,
-                    true,
-                    true
-                ]
-            ],
-            [
                 "saveHandler.enterCascadeScope",
                 [
                     true
@@ -10851,21 +10424,6 @@
                 ]
             ],
             [
-                "objectMapper.find",
-                [
-                    "u-1",
-                    {
-                        "register": 4
-                    },
-                    {
-                        "schema": 9
-                    },
-                    false,
-                    false,
-                    false
-                ]
-            ],
-            [
                 "validator.validateObject",
                 [
                     {
@@ -10879,21 +10437,6 @@
                         "object": "stdClass"
                     },
                     []
-                ]
-            ],
-            [
-                "objectMapper.find",
-                [
-                    "u-1",
-                    {
-                        "register": 4
-                    },
-                    {
-                        "schema": 9
-                    },
-                    false,
-                    false,
-                    false
                 ]
             ],
             [
@@ -10924,21 +10467,6 @@
                     {
                         "schema": 9
                     }
-                ]
-            ],
-            [
-                "objectMapper.find",
-                [
-                    "u-1",
-                    {
-                        "register": 4
-                    },
-                    {
-                        "schema": 9
-                    },
-                    false,
-                    true,
-                    true
                 ]
             ],
             [
@@ -11003,7 +10531,7 @@
             [
                 "container.get",
                 [
-                    "OCA\\OpenRegister\\Service\\DeepLinkResolverInterface"
+                    "OCA\\OpenRegister\\Kernel\\Contracts\\DeepLinkResolverInterface"
                 ]
             ],
             [
@@ -11172,21 +10700,6 @@
                 ]
             ],
             [
-                "objectMapper.find",
-                [
-                    "u-1",
-                    {
-                        "register": 4
-                    },
-                    {
-                        "schema": 9
-                    },
-                    true,
-                    true,
-                    true
-                ]
-            ],
-            [
                 "saveHandler.enterCascadeScope",
                 [
                     true
@@ -11223,21 +10736,6 @@
                 ]
             ],
             [
-                "objectMapper.find",
-                [
-                    "u-1",
-                    {
-                        "register": 4
-                    },
-                    {
-                        "schema": 9
-                    },
-                    false,
-                    false,
-                    false
-                ]
-            ],
-            [
                 "validator.validateObject",
                 [
                     {
@@ -11252,21 +10750,6 @@
                         "object": "stdClass"
                     },
                     []
-                ]
-            ],
-            [
-                "objectMapper.find",
-                [
-                    "u-1",
-                    {
-                        "register": 4
-                    },
-                    {
-                        "schema": 9
-                    },
-                    false,
-                    false,
-                    false
                 ]
             ],
             [
@@ -11301,21 +10784,6 @@
                     {
                         "schema": 9
                     }
-                ]
-            ],
-            [
-                "objectMapper.find",
-                [
-                    "u-1",
-                    {
-                        "register": 4
-                    },
-                    {
-                        "schema": 9
-                    },
-                    false,
-                    true,
-                    true
                 ]
             ],
             [
@@ -11381,7 +10849,7 @@
             [
                 "container.get",
                 [
-                    "OCA\\OpenRegister\\Service\\DeepLinkResolverInterface"
+                    "OCA\\OpenRegister\\Kernel\\Contracts\\DeepLinkResolverInterface"
                 ]
             ],
             [
@@ -11792,7 +11260,7 @@
             [
                 "container.get",
                 [
-                    "OCA\\OpenRegister\\Service\\DeepLinkResolverInterface"
+                    "OCA\\OpenRegister\\Kernel\\Contracts\\DeepLinkResolverInterface"
                 ]
             ],
             [

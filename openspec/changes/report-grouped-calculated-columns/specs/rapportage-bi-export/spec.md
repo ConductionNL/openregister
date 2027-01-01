@@ -31,3 +31,22 @@ A grouped section's `metrics` MAY hold entries with an `expression` (and `decima
 - **GIVEN** the same section with `orderBy` naming the clicks column, then the impressions column, both descending, and `limit: 1`
 - **WHEN** it renders
 - **THEN** only group `a` is listed, ties fall to the next column and then to the group key ascending, and the section also reports how many groups there were before the cut
+
+### Requirement: A report expression's SUM takes a condition
+
+`SUM`, `AVG`, `MIN` and `MAX` SHALL take a condition on a field after a comma, `SUM(total, status!='refunded')`, with the same `=` and `!=` forms as `COUNT`, and a grouped section SHALL apply it per group.
+
+#### Scenario: A conditional SUM per group
+- GIVEN a grouped section over posTransaction with the expression `SUM(total, status!='refunded') - SUM(total, status='refunded')`
+- WHEN the report renders
+- THEN each group's column is the sales minus the refunds, rounded to `decimals`, over the objects the caller may read
+
+#### Scenario: A bad condition is refused
+- GIVEN `SUM(total, status)` or `SUM(total,)`
+- WHEN the template is validated
+- THEN it is refused before any object is read
+
+#### Scenario: An unknown condition field is refused
+- GIVEN `SUM(total, nothing='x')` on a schema without that field
+- WHEN the section renders
+- THEN it is refused, naming the field, before any object is read

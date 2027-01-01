@@ -61,6 +61,7 @@ use Psr\Log\NullLogger;
 #[UsesClass(\OCA\OpenRegister\Notifications\Service\Notification\NotificationSchemaFacts::class)]
 #[UsesClass(\OCA\OpenRegister\Notifications\Service\Notification\NotificationTriggerValidator::class)]
 #[UsesClass(\OCA\OpenRegister\Notifications\Service\Notification\RecipientEntry::class)]
+#[UsesClass(\OCA\OpenRegister\Db\SchemaMapper\DiscardedAnnotations::class)]
 final class NotificationDeclarationCheckListenerTest extends TestCase {
 
 	/**

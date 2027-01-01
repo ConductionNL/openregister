@@ -25,7 +25,7 @@ namespace OCA\OpenRegister\Kernel\Contracts\Core;
  *
  * Core owns the declarations (SearchResultDeclarations); the search area asks through this contract.
  *
- * @spec openspec/changes/archive/2026-12-05-platform-search-provider/specs/unified-search-provider/spec.md#requirement-a-schema-declares-its-result-title-subline-and-ordering-date-req-psp-002
+ * @spec openspec/specs/unified-search-provider/spec.md#requirement-a-schema-declares-its-result-title-subline-and-ordering-date-req-psp-002
  */
 interface SearchResultOrderDateInterface {
 
@@ -37,7 +37,7 @@ interface SearchResultOrderDateInterface {
 	 *
 	 * @return int|null The timestamp, or null when the schema declares none or the object has none.
 	 *
-	 * @spec openspec/changes/archive/2026-12-05-platform-search-provider/specs/unified-search-provider/spec.md#requirement-a-schema-declares-its-result-title-subline-and-ordering-date-req-psp-002
+	 * @spec openspec/specs/unified-search-provider/spec.md#requirement-a-schema-declares-its-result-title-subline-and-ordering-date-req-psp-002
 	 */
 	public function orderDate(int $schemaId, array $object): ?int;
 }//end interface

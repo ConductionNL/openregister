@@ -22,17 +22,18 @@ use OCA\OpenRegister\Db\Schema;
 use OCA\OpenRegister\Db\SchemaMapperInterface;
 use OCA\OpenRegister\Service\AuthorizationAuditService;
 use OCA\OpenRegister\Service\AuthorizationChange;
-use OCA\OpenRegister\Service\RegisterServiceInterface;
+use OCA\OpenRegister\Kernel\Contracts\Core\RegisterServiceInterface;
 use OCA\OpenRegister\Service\Registers\RegisterCacheHandlerInterface;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 
-/**
- * @covers \OCA\OpenRegister\Controller\Support\HeldGrantApplier
- * @uses \OCA\OpenRegister\Db\Schema
- * @uses   \OCA\OpenRegister\Db\Register
- * @uses   \OCA\OpenRegister\Service\AuthorizationChange
- */
+#[CoversClass(\OCA\OpenRegister\Controller\Support\HeldGrantApplier::class)]
+#[UsesClass(\OCA\OpenRegister\Db\Schema::class)]
+#[UsesClass(\OCA\OpenRegister\Db\Register::class)]
+#[UsesClass(\OCA\OpenRegister\Service\AuthorizationChange::class)]
+#[UsesClass(\OCA\OpenRegister\Controller\Support\HeldGrantChangeLog::class)]
 class HeldGrantApplierTest extends TestCase {
 
 	/**
@@ -67,7 +68,7 @@ class HeldGrantApplierTest extends TestCase {
 		$schemas = $this->createMock(SchemaMapperInterface::class);
 		$schemas->expects($this->never())->method('updateFromArray');
 
-		$applier = new HeldGrantApplier(registers: $registers, schemas: $schemas, registerCache: $cache, changeLog: new HeldGrantChangeLog(accessLog: $log, logger: $this->createMock(LoggerInterface::class)));
+		$applier = new HeldGrantApplier(registers: $registers, schemas: $schemas, registerCache: $cache, changeLog: new HeldGrantChangeLog(registerLog: $log, schemaLog: $log, logger: $this->createMock(LoggerInterface::class)));
 		$applier->apply(held: ['kind' => 'register', 'targetId' => 3, 'authorization' => ['manage' => ['hr']]]);
 	}//end testARegisterGrantIsWrittenTheCacheDroppedAndLogged()
 
@@ -91,7 +92,7 @@ class HeldGrantApplierTest extends TestCase {
 		$logger = $this->createMock(LoggerInterface::class);
 		$logger->expects($this->once())->method('warning');
 
-		$applier = new HeldGrantApplier(registers: $this->createMock(RegisterServiceInterface::class), schemas: $schemas, registerCache: $cache, changeLog: new HeldGrantChangeLog(accessLog: $log, logger: $logger));
+		$applier = new HeldGrantApplier(registers: $this->createMock(RegisterServiceInterface::class), schemas: $schemas, registerCache: $cache, changeLog: new HeldGrantChangeLog(registerLog: $log, schemaLog: $log, logger: $logger));
 		$applier->apply(held: ['kind' => 'schema', 'targetId' => 7, 'authorization' => ['read' => ['staff']]]);
 
 		$this->assertSame(['read' => ['public']], $applier->storedAuthorization(held: ['kind' => 'schema', 'targetId' => 7]));

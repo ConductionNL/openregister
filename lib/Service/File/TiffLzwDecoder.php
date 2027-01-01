@@ -162,6 +162,17 @@ final class TiffLzwDecoder {
 			return self::GO;
 		}
 
+		return $this->emit(code: $code);
+	}//end apply()
+
+	/**
+	 * Append the string of a data code to the output and grow the table.
+	 *
+	 * @param int $code The code.
+	 *
+	 * @return int GO, or CORRUPT when the code is neither in the table nor the next one.
+	 */
+	private function emit(int $code): int {
 		$entry = $this->entryFor(code: $code);
 		if ($entry === null) {
 			return self::CORRUPT;
@@ -170,7 +181,7 @@ final class TiffLzwDecoder {
 		$this->out .= $entry;
 		$this->grow(entry: $entry);
 		return self::GO;
-	}//end apply()
+	}//end emit()
 
 	/**
 	 * The string of a code: from the table, or the previous string plus its own first byte for the next code.

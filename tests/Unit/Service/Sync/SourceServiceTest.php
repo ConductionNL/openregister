@@ -36,27 +36,32 @@ use OCA\OpenRegister\Service\Sync\SourceService;
 use OCP\IUser;
 use OCP\IUserManager;
 use OCP\IUserSession;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 
-/**
- * @covers \OCA\OpenRegister\Service\Sync\SourceService
- * @covers \OCA\OpenRegister\Service\Sync\SourceRefused
- * @covers \OCA\OpenRegister\Service\Sync\SourceWriteChecks
- * @covers \OCA\OpenRegister\Service\Sync\SourceValidators
- * @uses   \OCA\OpenRegister\Db\Source
- * @uses   \OCA\OpenRegister\Service\Dmn\DecisionTableValidator
- * @uses   \OCA\OpenRegister\Service\Oas\OasRequestValidator
- * @uses   \OCA\OpenRegister\Service\Sync\HarvestTombstonePass
- * @uses   \OCA\OpenRegister\Service\Sync\HarvestPipelineService
- * @uses \OCA\OpenRegister\Service\Dmn\DecisionTableColumns
- * @uses \OCA\OpenRegister\Service\Dmn\TableValidationRun
- * @uses \OCA\OpenRegister\Service\Oas\DynamicAnchorScan
- * @uses \OCA\OpenRegister\Service\Object\ExactDecimalSchemaParser
- * @uses \OCA\OpenRegister\Service\Object\ExactMultipleOfKeywordParser
- * @uses \OCA\OpenRegister\Service\Object\RefLoopGuardParser
- * @uses \OCA\OpenRegister\Service\Object\ExactMultipleOfParsers
- */
+#[CoversClass(\OCA\OpenRegister\Service\Sync\SourceService::class)]
+#[CoversClass(\OCA\OpenRegister\Service\Sync\SourceRefused::class)]
+#[CoversClass(\OCA\OpenRegister\Service\Sync\SourceWriteChecks::class)]
+#[CoversClass(\OCA\OpenRegister\Service\Sync\SourceValidators::class)]
+#[UsesClass(\OCA\OpenRegister\Db\Source::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Dmn\DecisionTableValidator::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Oas\OasRequestValidator::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Sync\HarvestTombstonePass::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Sync\HarvestPipelineService::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Dmn\DecisionTableColumns::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Dmn\TableValidationRun::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Oas\DynamicAnchorScan::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Object\ExactDecimalSchemaParser::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Object\ExactMultipleOfKeywordParser::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Object\RefLoopGuardParser::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Object\ExactMultipleOfParsers::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\AppInfo\ClassAliasMap::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Service\Object\ExactDecimalDraft06::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Service\Object\ExactDecimalDraft07::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Service\Object\ExactDecimalDraft201909::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Service\Object\ExactDecimalDraft202012::class)]
 class SourceServiceTest extends TestCase {
 
 	/** @var SourceMapperInterface&MockObject */

@@ -30,7 +30,7 @@
  *
  * @link https://www.OpenRegister.app
  *
- * @spec openspec/changes/rules-compose-read-transitions-and-time/specs/flow-engine/spec.md
+ * @spec openspec/specs/flow-engine/spec.md
  */
 
 declare(strict_types=1);
@@ -40,7 +40,7 @@ namespace OCA\OpenRegister\Service\Rules;
 /**
  * The named-condition vocabulary: how one is declared, referenced and refused.
  *
- * @spec openspec/changes/rules-compose-read-transitions-and-time/specs/flow-engine/spec.md
+ * @spec openspec/specs/flow-engine/spec.md
  */
 class NamedConditionLibrary implements NamedConditionLibraryInterface {
 
@@ -66,7 +66,7 @@ class NamedConditionLibrary implements NamedConditionLibraryInterface {
 	 *
 	 * @return array<string, array{expression: mixed, description: string}> The library.
 	 *
-	 * @spec openspec/changes/rules-compose-read-transitions-and-time/specs/flow-engine/spec.md
+	 * @spec openspec/specs/flow-engine/spec.md
 	 */
 	#[\Override]
 	public function libraryFrom(?array $annotation): array {
@@ -110,7 +110,7 @@ class NamedConditionLibrary implements NamedConditionLibraryInterface {
 	 *
 	 * @return array<int, string> The names, in order of appearance.
 	 *
-	 * @spec openspec/changes/rules-compose-read-transitions-and-time/specs/flow-engine/spec.md
+	 * @spec openspec/specs/flow-engine/spec.md
 	 */
 	#[\Override]
 	public function referencesIn(mixed $node): array {
@@ -156,7 +156,7 @@ class NamedConditionLibrary implements NamedConditionLibraryInterface {
 	 *
 	 * @return array<int, string> The names, in order of appearance.
 	 *
-	 * @spec openspec/changes/rules-compose-read-transitions-and-time/specs/flow-engine/spec.md
+	 * @spec openspec/specs/flow-engine/spec.md
 	 */
 	private function referencesUnder(array $value): array {
 		$children = [$value];
@@ -182,7 +182,7 @@ class NamedConditionLibrary implements NamedConditionLibraryInterface {
 	 *
 	 * @return string|null The reason, naming the name.
 	 *
-	 * @spec openspec/changes/rules-compose-read-transitions-and-time/specs/flow-engine/spec.md
+	 * @spec openspec/specs/flow-engine/spec.md
 	 */
 	#[\Override]
 	public function refusalFor(?array $annotation, array $usingNodes = []): ?string {
@@ -271,7 +271,7 @@ class NamedConditionLibrary implements NamedConditionLibraryInterface {
 	 *
 	 * @return array<string, array<int, string>> Condition name to the owners using it.
 	 *
-	 * @spec openspec/changes/rules-compose-read-transitions-and-time/specs/flow-engine/spec.md
+	 * @spec openspec/specs/flow-engine/spec.md
 	 */
 	#[\Override]
 	public function usage(array $usingNodes): array {

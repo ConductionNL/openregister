@@ -41,6 +41,7 @@ use PHPUnit\Framework\TestCase;
 #[UsesClass(\OCA\OpenRegister\Search\Service\Quality\UniqueHintAnnotationValidator::class)]
 #[UsesClass(\OCA\OpenRegister\Search\Service\SearchAnnotationValidators::class)]
 #[UsesClass(\OCA\OpenRegister\Exception\UniqueHintException::class)]
+#[UsesClass(\OCA\OpenRegister\Db\SchemaMapper\DiscardedAnnotations::class)]
 final class UniqueHintDeclarationCheckListenerTest extends TestCase {
 
 	/**
