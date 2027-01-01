@@ -1,8 +1,8 @@
 # Priority PRs (Ruben, 28 Dec 2026: the report engine blocks ~220 stories). bin/review-queue.py list offers these first,
 # and WORKER.md ladder step 0 puts them before all other work. One `owner/repo#n` per line, a comment after `#` after it.
-ConductionNL/decidiq#3762  # FIRST: MT meeting 4 Jan BLOCKER part 1 of 3 (base main, 765 lines): role source + membership rules, beta.5; merge parts in order
-ConductionNL/decidiq#3763  # FIRST: MT blocker part 2 of 3 (stacked on part 1, 887 lines): membership accounts listener + repair, beta.6; base becomes main after part 1 merges
-ConductionNL/decidiq#3764  # FIRST: MT blocker part 3 of 3 (stacked on part 2, 684 lines): agenda tab body + spoof refusal, Playwright/Newman, Closes #3742
+ConductionNL/decidiq#3768  # FIRST: MT meeting 4 Jan BLOCKER part 1 of 3 (base main, 765 lines): role source + membership rules, beta.5; merge parts in order (reopened from feature/, was #3762; reviews not carried over)
+ConductionNL/decidiq#3769  # FIRST: MT blocker part 2 of 3 (stacked on part 1, 887 lines): membership accounts listener + repair, beta.6; base becomes main after part 1 merges (reopened from feature/, was #3763; reviews not carried over)
+ConductionNL/decidiq#3770  # FIRST: MT blocker part 3 of 3 (stacked on part 2, 684 lines): agenda tab body + spoof refusal, Playwright/Newman, Closes #3742 (reopened from feature/, was #3764; reviews not carried over)
 ConductionNL/openregister#23633  # snapshot promotion (Ruben 30 Dec): review by its parts with promo-check
 ConductionNL/openregister#23592  # snapshot promotion (Ruben 30 Dec): review by its parts with promo-check
 ConductionNL/integriq#6286  # snapshot promotion (Ruben 30 Dec): review by its parts with promo-check
@@ -13,11 +13,11 @@ ConductionNL/decidiq#3738  # snapshot promotion (Ruben 30 Dec): review by its pa
 ConductionNL/buildiq#2978  # snapshot promotion (Ruben 30 Dec): review by its parts with promo-check
 ConductionNL/humaniq#2263  # snapshot promotion (Ruben 30 Dec): review by its parts with promo-check
 ConductionNL/decidiq#3657  # MT meeting 4 Jan (Ruben 1 Jan): standing agenda per series, review first
-ConductionNL/decidiq#3750  # MT meeting 4 Jan: series identity per body + timezone fallback; whoever merges the second of #3657/#3750: changeStandingAgenda passes the body to instancesOf()
+ConductionNL/decidiq#3771  # MT meeting 4 Jan: series identity per body + timezone fallback; whoever merges the second of #3657/#3750: changeStandingAgenda passes the body to instancesOf() (reopened from feature/, was #3750; reviews not carried over)
 ConductionNL/decidiq#3682  # MT meeting 4 Jan: portal answerWrittenRound; FIXED by rc-7 (hand-back, not an approval): re-review head 5b4de310
-ConductionNL/decidiq#3751  # MT meeting 4 Jan: written round answer panel + live count; one-line overlap with #3739 in answerWith (keep both lines)
-ConductionNL/nextcloud-vue#3991  # MT meeting 4 Jan: CnPlaceLinks fixes (in-app href, Files URL forms, one resolve per list); decidiq#3752 (hold) waits on its merge + dev prerelease + bump
-ConductionNL/decidiq#3753  # MT meeting 4 Jan: members add agenda items + body configuration tab; a follow-up push lands shortly: review the newest head
+ConductionNL/decidiq#3772  # MT meeting 4 Jan: written round answer panel + live count; one-line overlap with #3739 in answerWith (keep both lines) (reopened from feature/, was #3751; reviews not carried over)
+ConductionNL/nextcloud-vue#4007  # MT meeting 4 Jan: CnPlaceLinks fixes (in-app href, Files URL forms, one resolve per list); decidiq#3752 (hold) waits on its merge + dev prerelease + bump (reopened from feature/, was #3991; reviews not carried over)
+ConductionNL/decidiq#3774  # MT meeting 4 Jan: members add agenda items + body configuration tab; a follow-up push lands shortly: review the newest head (reopened from feature/, was #3753; reviews not carried over)
 ConductionNL/launchpad#5382  # MT meeting 4 Jan: Launchpad reference provider (story #5368; Newman/Playwright tests still to add)
 ConductionNL/pipelinq#6952  # dependabot dompurify 3.5.1->3.5.2
 ConductionNL/openregister#21825  # dependabot phpoffice/phpspreadsheet 5.13.0->5.14.0 (recreate requested)
