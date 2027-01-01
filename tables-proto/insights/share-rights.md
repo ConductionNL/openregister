@@ -1,0 +1,31 @@
+STATE: approach written, not built
+# ConductionNL/.github#1392 Share rights per recipient on an application
+
+Branch (to create): `proto/share-rights-per-recipient` from `proto/base`, draft PR into `proto/integration`.
+Read at `proto/base` on 1 Jan 2027 (ag-8).
+
+## How it works today
+- An application is a context. Sharing it writes a `tables_shares` row with `node_type = 'context'` (`ShareService::createContextShare()`). The row has the five flags every share has (`permission_read|create|update|delete|manage`), but a context share is created with all five `false`, and `ShareService::updateSharePermission()` refuses a context share outright ("cannot update permissions on context shares").
+- What a recipient may do with a table or view inside the application comes only from the node relation: `tables_contexts_rel.permissions`, a bit mask per node (`ContextNodeRelation::$permissions`). `PermissionsService::getPermissionIfAvailableThroughContext()` ORs that mask over every context the user reaches the node through (`ContextMapper::findAllContainingNode()` filters the relations to this node, so the OR is per node, not over the whole context). The context owner gets `PERMISSION_ALL`.
+- So the mask is the same for every recipient: that is the gap the story names.
+- Direct table and view shares already carry rights per recipient and are combined as a union (`getSharedPermissionsIfSharedWithMe()`, `array_reduce(... || ...)` per flag). A user in two recipients already gets the union there.
+- Every row, column, view and page route reaches these checks through `PermissionMiddleware` (`#[RequirePermission]`) or the `can*` methods, all of which end in `checkPermission()` / `checkPermissionById()`: direct shares first, then the context path.
+
+## Approach
+1. **Rights live on the context share row.** Use the five flags the row already has as the recipient's ceiling for the application. No new table, no new column.
+2. **Effective right on a node through an application** = the node relation's mask AND the recipient's flags, where the recipient's flags are the union over every share of that context that reaches the user (own user share, their groups, their circles). Over several contexts the results are ORed, as now. The owner keeps `PERMISSION_ALL`.
+   In code: `getFindContextBaseQuery()` already joins `tables_shares s` and selects `share_id`; add the five `s.permission_*` columns, collect them per context in `formatResultRows()`, and in `getPermissionIfAvailableThroughContext()` AND each node mask with that context's recipient mask before ORing.
+3. **Migration keeps every recipient's rights exactly.** Set all five flags `true` on every existing `node_type = 'context'` share. AND with all ones is the identity, so each recipient keeps the node masks they had. New context shares are created with all five `true` (same default behaviour); the builder narrows them per recipient afterwards.
+4. **Union rule** is pinned by a test on a user who is both a direct recipient and a member of a recipient group with different flags.
+5. **API**: allow `updateSharePermission()` on context shares for someone who may manage the context (`canManageContextById`), still refusing non-managers. Same endpoint, no new route; `openapi.json` unchanged unless the docblock changes.
+6. **Export / import**: `TablesMigrator` and the application export do not carry shares today; a test asserts the exported file has no recipients or flags.
+7. **Share dialog**: the context sharing section lists each recipient with the same read / create / update / delete / manage toggles the table share list has (reuse the table share permission component), at 1280 and 360 px.
+
+## Tests to write
+- `PermissionsServiceTest`: recipient mask narrows the node mask; union over user + group shares; owner keeps all; a node outside the context is unaffected.
+- One test per right and route group (rows, columns, views, pages) that a recipient without the right is refused before the service runs, on SQLite and PostgreSQL.
+- Migration test: all-false context shares become all-true; table and view shares untouched.
+- Playwright as two recipients (read-only user A, group G with read/create/update).
+
+## Open
+- Whether `manage` on a context share should also let that recipient manage the application itself (today only the owner and admins can). Proposed: no, manage stays on the node only, as the node mask defines it.
