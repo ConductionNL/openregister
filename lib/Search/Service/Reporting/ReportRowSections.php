@@ -169,9 +169,64 @@ class ReportRowSections {
 		return match ((string)($section['type'] ?? 'grouped')) {
 			'rows' => $this->rowsData(section: $section, scope: $scope),
 			'classify' => $this->classifyData(section: $section, scope: $scope),
-			default => $this->conditionData(section: $section, scope: $scope),
+			default => $this->conditionOrMetricsData(section: $section, scope: $scope),
 		};
 	}//end data()
+
+	/**
+	 * A metric or grouped section with a condition: its metrics table when it lists metrics, else its counts.
+	 *
+	 * @param array<string, mixed> $section The section.
+	 * @param ReportReadScope      $scope   Where and when the section reads.
+	 *
+	 * @return array<string, mixed>
+	 *
+	 * @throws InvalidArgumentException When the condition or the metrics are malformed.
+	 *
+	 * @spec openspec/specs/rapportage-bi-export/spec.md#requirement-the-system-must-support-configurable-report-templates
+	 */
+	private function conditionOrMetricsData(array $section, ReportReadScope $scope): array {
+		if (self::isGroupedWithMetrics(section: $section) === true) {
+			return $this->metricsData(section: $section, scope: $scope);
+		}
+
+		return $this->conditionData(section: $section, scope: $scope);
+	}//end conditionOrMetricsData()
+
+	/**
+	 * Whether a section is grouped, has a condition and lists its `metrics`.
+	 *
+	 * @param array<string, mixed> $section The section.
+	 *
+	 * @return boolean
+	 */
+	private static function isGroupedWithMetrics(array $section): bool {
+		$hasCondition = is_string($section['condition'] ?? null) === true;
+
+		return (string)($section['type'] ?? 'grouped') === 'grouped' && isset($section['metrics']) === true && $hasCondition === true;
+	}//end isGroupedWithMetrics()
+
+	/**
+	 * A grouped section with a condition and a metrics list: the metrics over the objects that meet the condition.
+	 *
+	 * @param array<string, mixed> $section The section.
+	 * @param ReportReadScope      $scope   Where and when the section reads.
+	 *
+	 * @return array<string, mixed>
+	 *
+	 * @throws InvalidArgumentException When the condition or the metrics are malformed.
+	 *
+	 * @spec openspec/specs/rapportage-bi-export/spec.md#requirement-the-system-must-support-configurable-report-templates
+	 */
+	private function metricsData(array $section, ReportReadScope $scope): array {
+		$condition = new ReportCondition(condition: (string)$section['condition']);
+		$ids       = $this->counts->matchingIds(scope: $scope, condition: $condition);
+		unset($section['condition']);
+
+		$source = $scope->source->onlyObjects(uuids: $ids);
+
+		return $this->sections->data(source: $source, section: $section, period: $scope->period(), sets: $scope->sets());
+	}//end metricsData()
 
 	/**
 	 * A metric or grouped section that counts only the objects meeting its `condition`.

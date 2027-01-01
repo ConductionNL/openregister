@@ -151,6 +151,30 @@ class ReportConditionCount {
 	}//end groupCounts()
 
 	/**
+	 * The identifiers of the objects that meet the condition.
+	 *
+	 * @param ReportReadScope $scope     Where and when to read; its group field is ignored.
+	 * @param ReportCondition $condition The condition.
+	 *
+	 * @return array<int, string> The `uuid` of each object that meets the condition.
+	 *
+	 * @spec openspec/specs/rapportage-bi-export/spec.md#requirement-the-system-must-support-configurable-report-templates
+	 */
+	public function matchingIds(ReportReadScope $scope, ReportCondition $condition): array {
+		$condition = $condition->forReader(reader: $this->readerId());
+		$condition = $condition->withLinked(linked: $this->linkedIds(scope: $scope, condition: $condition));
+		$ids       = [];
+		foreach ($this->rowsOf(scope: $scope->groupedBy(groupBy: null), fields: array_merge($condition->fields(), ['@self.uuid'])) as $row) {
+			$uuid = ReportRowFields::valueOf(row: $row, field: '@self.uuid');
+			if ($uuid !== null && $uuid !== '' && $condition->matches(row: $row, today: $scope->today()) === true) {
+				$ids[] = (string)$uuid;
+			}
+		}
+
+		return $ids;
+	}//end matchingIds()
+
+	/**
 	 * For each `NOT EXISTS` test of the condition, the ids a readable related object points at.
 	 *
 	 * @param ReportReadScope $scope     Where and when to read.
