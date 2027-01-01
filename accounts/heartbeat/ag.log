@@ -1868,6 +1868,8 @@ pat-check ag as=algorithm-conduction expected=algorithm-conduction pat=present s
 2027-01-01T17:03:20Z ag-5 end ConductionNL/stackiq#3736 PR #3740 opened, parity tests green
 - 2027-01-01T17:03:20Z ag-5 run-end 50m reason:story-done-next-taken stories:ConductionNL/stackiq#3736,ConductionNL/nextcloud-vue#3929,ConductionNL/openregister#22635
 - 2027-01-01T16:58:41Z ag-6 start pat-check ag as=algorithm-conduction expected=algorithm-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL config skill:yes reviewskill:yes
+- 2027-01-01T17:38:02Z ag-6 end ConductionNL/openregister#16919 accepted the handed-back fix; reviewed and approved openregister#23631, openregister#17768, opencatalogi#4217, nextcloud-vue#3984, nextcloud-vue#3983, pipelinq#7022; opened .github#1454 (vendor manifest schema 2.290.0, fixes red gate 53 on shillinq#5055)
+- 2027-01-01T17:38:02Z ag-6 run-end 43m reason:other: review queue left only dossiq#11337 (547 lines, needs 20m) and the next story did not fit; stories:ConductionNL/openregister#16919,ConductionNL/.github#1454
 2027-01-01T17:04:48Z ag-7 start pat-check ag as=algorithm-conduction expected=algorithm-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL config skill:yes reviewskill:yes
 2027-01-01T17:12:11Z ag-7 end ConductionNL/pipelinq#7019 schema fields pushed (6012ded9), wiring and tests next; portaliq#6203 blocked on it; openregister#19604 left: redo against base is a design call (base EntityRelationMapper coupling 24)
 - 2027-01-01T17:12:11Z ag-7 run-end 42m reason:story-done-next-taken stories:ConductionNL/portaliq#6203,ConductionNL/pipelinq#7019
