@@ -25,13 +25,13 @@ use InvalidArgumentException;
 use OCA\OpenRegister\Service\Flow\Nodes\WebhookChallenge;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\DataProvider;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 
 /**
- * @uses   \OCA\OpenRegister\Service\Flow\Nodes\WebhookTriggerOptions
- *
  * @spec openspec/specs/flow-engine/spec.md
  */
+#[UsesClass(\OCA\OpenRegister\Service\Flow\Nodes\WebhookTriggerOptions::class)]
 #[CoversClass(\OCA\OpenRegister\Service\Flow\Nodes\WebhookChallenge::class)]
 class WebhookChallengeTest extends TestCase {
 

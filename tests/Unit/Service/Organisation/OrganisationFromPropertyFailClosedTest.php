@@ -51,6 +51,8 @@ use stdClass;
 #[UsesClass(\OCA\OpenRegister\Service\Organisation\OrganisationAnnotation::class)]
 #[UsesClass(\OCA\OpenRegister\Service\SystemOperationContext::class)]
 #[UsesClass(\OCA\OpenRegister\Service\AnonymousEvaluationContext::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\AppInfo\ClassAliasMap::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Db\Schema\SchemaHydrateInput::class)]
 final class OrganisationFromPropertyFailClosedTest extends TestCase {
 
 	/**

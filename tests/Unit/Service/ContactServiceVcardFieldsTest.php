@@ -33,6 +33,8 @@ use RuntimeException;
 #[UsesClass(\OCA\OpenRegister\Db\ContactLink::class)]
 #[UsesClass(\OCA\OpenRegister\Service\ContactCardRef::class)]
 #[UsesClass(\OCA\OpenRegister\Service\LinkSessionRuntime::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\AppInfo\ClassAliasMap::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Service\ContactCardReader::class)]
 class ContactServiceVcardFieldsTest extends TestCase {
 
 	private const CARD_START = "BEGIN:VCARD\r\nVERSION:3.0\r\nUID:u1\r\nFN:Jan\r\n";

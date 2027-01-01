@@ -53,6 +53,8 @@ use Throwable;
 #[UsesClass(\OCA\OpenRegister\Db\Support\SecretAtRest::class)]
 #[UsesClass(\OCA\OpenRegister\Db\Support\SealedSecret::class)]
 #[UsesClass(\OCA\OpenRegister\Kernel\Contracts\ListQuery::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Service\Webhook\WebhookRequestSender::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Service\Webhook\WebhookResponseBodyPreview::class)]
 class WebhookServiceSendRequestGoldenTest extends TestCase {
 
 	public static function cases(): array {

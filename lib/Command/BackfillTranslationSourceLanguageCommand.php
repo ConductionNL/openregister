@@ -32,7 +32,7 @@ namespace OCA\OpenRegister\Command;
 
 use OCA\OpenRegister\Db\Register;
 use OCA\OpenRegister\Db\RegisterMapperInterface;
-use OCA\OpenRegister\Db\TranslationSourceLanguageBackfillInterface;
+use OCA\OpenRegister\Kernel\Contracts\Core\TranslationSourceLanguageBackfillInterface;
 use Symfony\Component\Console\Command\Command;
 use Symfony\Component\Console\Input\InputInterface;
 use Symfony\Component\Console\Input\InputOption;

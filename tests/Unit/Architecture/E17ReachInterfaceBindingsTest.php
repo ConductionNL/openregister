@@ -26,12 +26,11 @@ namespace OCA\OpenRegister\Tests\Unit\Architecture;
 use OCA\OpenRegister\Service\CoreServiceBindings;
 use OCA\OpenRegister\Service\Rbac\PrincipalReachListerInterface;
 use OCA\OpenRegister\Service\Rbac\PrincipalReachService;
+use PHPUnit\Framework\Attributes\CoversNothing;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 
-/**
- * @coversNothing
- */
+#[CoversNothing]
 final class E17ReachInterfaceBindingsTest extends TestCase {
 
 	/**

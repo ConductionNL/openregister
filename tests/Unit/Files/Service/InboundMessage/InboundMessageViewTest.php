@@ -46,6 +46,10 @@ use Psr\Log\LoggerInterface;
 #[UsesClass(\OCA\OpenRegister\Files\Service\TextExtraction\EmlBody::class)]
 #[UsesClass(\OCA\OpenRegister\Files\Service\TextExtraction\EmlHeaderParser::class)]
 #[UsesClass(\OCA\OpenRegister\Files\Service\TextExtraction\EmlStructure::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\AppInfo\ClassAliasMap::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Files\Service\InboundMessage\RemoteReferenceRules::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Files\Service\TextExtraction\EmlAttachmentReader::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Files\Service\TextExtraction\EmlHeaderReader::class)]
 class InboundMessageViewTest extends TestCase {
 
 	/**

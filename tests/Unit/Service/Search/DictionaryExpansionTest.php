@@ -46,6 +46,7 @@ class DictionaryExpansionTest extends TestCase {
 				'added' => [],
 				'removedStopwords' => [],
 				'keptBecauseRemovalWouldEmptyIt' => false,
+				'capped' => [],
 			],
 			$expansion->jsonSerialize()
 		);
@@ -69,6 +70,7 @@ class DictionaryExpansionTest extends TestCase {
 				'added' => ['bouwvergunning'],
 				'removedStopwords' => ['de'],
 				'keptBecauseRemovalWouldEmptyIt' => false,
+				'capped' => [],
 			],
 			$expansion->jsonSerialize()
 		);
@@ -100,6 +102,7 @@ class DictionaryExpansionTest extends TestCase {
 				'added' => [],
 				'removedStopwords' => ['de', 'het'],
 				'keptBecauseRemovalWouldEmptyIt' => true,
+				'capped' => [],
 			],
 			$expansion->jsonSerialize()
 		);

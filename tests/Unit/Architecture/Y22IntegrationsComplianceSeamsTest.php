@@ -41,13 +41,12 @@ use OCA\OpenRegister\Service\Gdpr\Regulator\RegulatorEscalateRegistryInterface;
 use OCA\OpenRegister\Service\Integration\ActivityFeedService;
 use OCA\OpenRegister\Service\Integration\BuiltinIntegrationServices;
 use OCA\OpenRegister\Service\Integration\BuiltinProviders\AuditTrailProvider;
+use PHPUnit\Framework\Attributes\CoversNothing;
 use PHPUnit\Framework\TestCase;
 use ReflectionClass;
 use ReflectionNamedType;
 
-/**
- * @coversNothing
- */
+#[CoversNothing]
 final class Y22IntegrationsComplianceSeamsTest extends TestCase {
 
 	/**

@@ -75,6 +75,8 @@ use Psr\Log\NullLogger;
 #[UsesClass(\OCA\OpenRegister\Kernel\Contracts\ListQuery::class)]
 #[UsesClass(\OCA\OpenRegister\Service\Task\TaskGuards::class)]
 #[UsesClass(\OCA\OpenRegister\Service\Task\TaskIntakeGuards::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\AppInfo\ClassAliasMap::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Service\Task\TaskFieldReader::class)]
 class TaskSubjectAccessGuardTest extends TestCase {
 
 	/**

@@ -98,13 +98,16 @@ final class ReportRelationGroupsTest extends TestCase
 
     public function testOnlyARelationPathIsGroupedHere(): void
     {
-        $this->assertTrue(ReportRelationGroups::groupsBy('owner.name'));
-        $this->assertTrue(ReportRelationGroups::groupsBy('owner.address.city'));
-        $this->assertFalse(ReportRelationGroups::groupsBy('status'));
-        $this->assertFalse(ReportRelationGroups::groupsBy('@self.owner'));
-        $this->assertFalse(ReportRelationGroups::groupsBy('_created.at'));
-        $this->assertFalse(ReportRelationGroups::groupsBy('.name'));
-        $this->assertFalse(ReportRelationGroups::groupsBy('owner.'));
+        $schema = new Schema();
+        $schema->setProperties(['owner' => ['type' => 'object', '$ref' => '#/components/schemas/person'], 'status' => ['type' => 'string']]);
+
+        $this->assertTrue(ReportRelationGroups::groupsBy('owner.name', $schema));
+        $this->assertTrue(ReportRelationGroups::groupsBy('owner.address.city', $schema));
+        $this->assertFalse(ReportRelationGroups::groupsBy('status', $schema));
+        $this->assertFalse(ReportRelationGroups::groupsBy('@self.owner', $schema));
+        $this->assertFalse(ReportRelationGroups::groupsBy('_created.at', $schema));
+        $this->assertFalse(ReportRelationGroups::groupsBy('.name', $schema));
+        $this->assertFalse(ReportRelationGroups::groupsBy('owner.', $schema));
     }
 
     public function testRowsAreCountedPerRelatedValueWithKeysSorted(): void

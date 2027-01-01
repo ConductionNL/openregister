@@ -218,36 +218,6 @@ final class JourneyDefinition {
 	}//end writesOf()
 
 	/**
-	 * The commit of one answered step: its input, the step's writes and who runs it.
-	 *
-	 * @param JourneyStepInput $input     The journey, the step, the answers and the Idempotency-Key.
-	 * @param FormSubmitter    $submitter Who runs it.
-	 *
-	 * @return JourneyStepCommit The step to commit.
-	 *
-	 * @spec openspec/specs/form-and-journey-registry/spec.md#requirement-a-saved-journey-must-be-its-draft-objects-and-must-commit-a-step-all-or-none
-	 */
-	public function stepCommit(JourneyStepInput $input, FormSubmitter $submitter): JourneyStepCommit {
-		return new JourneyStepCommit(input: $input, writes: $this->writesOf(stepId: $input->stepId), submitter: $submitter);
-	}//end stepCommit()
-
-	/**
-	 * The draft of a part-way run: its answers into the journey's first write, owned by the given submitter.
-	 *
-	 * @param JourneyStepInput $input The journey, the step reached and the answers so far.
-	 * @param FormSubmitter    $owner The submitter scoped to the journey, owning the draft.
-	 *
-	 * @return JourneyStepCommit The draft to save; without writes when no step writes.
-	 *
-	 * @spec openspec/specs/form-and-journey-registry/spec.md#requirement-a-saved-journey-must-be-its-draft-objects-and-must-commit-a-step-all-or-none
-	 */
-	public function draftCommit(JourneyStepInput $input, FormSubmitter $owner): JourneyStepCommit {
-		$writes = array_values(array_filter([$this->firstWrite()], 'is_array'));
-
-		return new JourneyStepCommit(input: $input, writes: $writes, submitter: $owner);
-	}//end draftCommit()
-
-	/**
 	 * The first write any step declares: where a part-way run is saved as a draft.
 	 *
 	 * @return array<string, mixed>|null The write; null when no step writes.

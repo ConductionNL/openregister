@@ -43,6 +43,7 @@ use PHPUnit\Framework\Attributes\UsesClass;
 #[UsesClass(\OCA\OpenRegister\Controller\Support\GdprEntitiesDomain::class)]
 #[UsesClass(\OCA\OpenRegister\Controller\Support\GdprEntitiesMappers::class)]
 #[UsesClass(\OCA\OpenRegister\Controller\Support\GdprEntitiesPlatform::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Controller\Support\GdprEntityQueries::class)]
 final class GdprEntitiesControllerTailTest extends TestCase {
 
 	public function testASessionGoneAtTheAdministratorCheckGetsTheEmptyScopedPage(): void {

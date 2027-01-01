@@ -61,14 +61,13 @@ use OCA\OpenRegister\Db\MagicMapper\MagicTableLifecycleInterface;
 use OCA\OpenRegister\Db\MagicMapper\MagicTableRowReaderInterface;
 use OCA\OpenRegister\Db\MagicMapperInterface;
 use OCA\OpenRegister\Kernel\Contracts\Core\ObjectReaderInterface;
+use PHPUnit\Framework\Attributes\CoversNothing;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 use ReflectionClass;
 use ReflectionMethod;
 
-/**
- * @coversNothing
- */
+#[CoversNothing]
 final class A03InterfaceBindingsTest extends TestCase {
 
 	/**

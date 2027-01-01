@@ -124,6 +124,7 @@ class EvidenceRoster implements IPrincipalResolver {
 #[UsesClass(\OCA\OpenRegister\Service\Form\FormDestinationAccessFindings::class)]
 #[UsesClass(\OCA\OpenRegister\Service\Form\FormFieldValueFindings::class)]
 #[UsesClass(\OCA\OpenRegister\Service\Form\FormRequiredFindings::class)]
+#[UsesClass(\OCA\OpenRegister\AppInfo\ClassAliasMap::class)]
 final class UserTaskResolutionEvidenceTest extends TestCase {
 
 	/**

@@ -13,6 +13,7 @@ use OCA\OpenRegister\Db\MagicMapper\MagicPropertyColumns;
 use OCA\OpenRegister\Db\Schema;
 use OCA\OpenRegister\Service\DateTimeNormalizerInterface;
 use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Container\ContainerInterface;
 use Psr\Log\LoggerInterface;
@@ -23,13 +24,13 @@ use Psr\Log\LoggerInterface;
  * named like a metadata column is not written and is warned about once.
  *
  *
- * @uses \OCA\OpenRegister\Db\MagicMapper\MagicMetadataColumn
- * @uses \OCA\OpenRegister\Db\MagicMapper\MagicPropertyDate
- * @uses \OCA\OpenRegister\Db\MagicMapper\MagicUnprocessedUploads
- * @uses \OCA\OpenRegister\Db\Schema
  *
  * @spec openspec/specs/magic-table-reads/spec.md
  */
+#[UsesClass(\OCA\OpenRegister\Db\MagicMapper\MagicMetadataColumn::class)]
+#[UsesClass(\OCA\OpenRegister\Db\MagicMapper\MagicPropertyDate::class)]
+#[UsesClass(\OCA\OpenRegister\Db\MagicMapper\MagicUnprocessedUploads::class)]
+#[UsesClass(\OCA\OpenRegister\Db\Schema::class)]
 #[CoversClass(\OCA\OpenRegister\Db\MagicMapper\MagicPropertyColumns::class)]
 class MagicPropertyColumnsTest extends TestCase {
 

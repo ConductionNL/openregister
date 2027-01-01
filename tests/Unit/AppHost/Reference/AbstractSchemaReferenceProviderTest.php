@@ -63,6 +63,19 @@ final class TestLeadReferenceProvider extends AbstractSchemaReferenceProvider {
 }//end class
 
 /**
+ * A second consuming app's subclass, for a different (register, schema) pair.
+ */
+final class TestCaseReferenceProvider extends AbstractSchemaReferenceProvider {
+	public function getRegisterSlug(): string {
+		return 'procest';
+	}//end getRegisterSlug()
+
+	public function getSchemaSlug(): string {
+		return 'case';
+	}//end getSchemaSlug()
+}//end class
+
+/**
  * Tests for AbstractSchemaReferenceProvider.
  */
 #[CoversClass(\OCA\OpenRegister\AppHost\Reference\AbstractSchemaReferenceProvider::class)]
@@ -179,6 +192,44 @@ class AbstractSchemaReferenceProviderTest extends TestCase {
 	public function testGetSupportedSearchProviderIdsIsDerivedFromSlugs(): void {
 		$this->assertSame(['openregister_objects_pipelinq_lead'], $this->buildProvider()->getSupportedSearchProviderIds());
 	}//end testGetSupportedSearchProviderIdsIsDerivedFromSlugs()
+
+	/**
+	 * Two consuming apps' providers for different (register, schema) pairs sit side by side:
+	 * each has its own computed id, search-provider id and title.
+	 *
+	 * @spec openspec/specs/schema-scoped-reference-providers/spec.md#scenario-multiple-schema-scoped-providers-coexist
+	 *
+	 * @return void
+	 */
+	public function testTwoProvidersForDifferentSchemasKeepTheirOwnIdentity(): void {
+		$this->registerMapper->method('find')->willReturnCallback(
+			fn (mixed $slug): Register => $this->makeRegister($slug === 'procest' ? 7 : 5)
+		);
+		$this->schemaMapper->method('find')->willReturnCallback(
+			static function (mixed $schemaRef): Schema {
+				$ids = ['lead' => 12, 'case' => 34];
+				$titles = [12 => 'Sales Lead', 34 => 'Case'];
+				$schema = new Schema();
+				$schema->setId($ids[$schemaRef] ?? (int)$schemaRef);
+				$schema->setTitle($titles[$ids[$schemaRef] ?? (int)$schemaRef] ?? '');
+				return $schema;
+			}
+		);
+
+		$lead = $this->buildProvider();
+		$case = new TestCaseReferenceProvider(
+			$this->formatter,
+			new SchemaScopeLookups(new SchemaCatalog($this->registerMapper, $this->schemaMapper, $this->createMock(MagicMapperInterface::class)), $this->createMock(LoggerInterface::class)),
+			'test-user'
+		);
+
+		$this->assertSame('openregister-ref-pipelinq-lead', $lead->getId());
+		$this->assertSame('openregister-ref-procest-case', $case->getId());
+		$this->assertSame(['openregister_objects_pipelinq_lead'], $lead->getSupportedSearchProviderIds());
+		$this->assertSame(['openregister_objects_procest_case'], $case->getSupportedSearchProviderIds());
+		$this->assertSame('Sales Lead', $lead->getTitle());
+		$this->assertSame('Case', $case->getTitle());
+	}//end testTwoProvidersForDifferentSchemasKeepTheirOwnIdentity()
 
 	// --- Title / icon sourced live from SchemaMapper ---------------------------
 

@@ -27,14 +27,14 @@ use DateTime;
 use OCA\OpenRegister\Db\TypedFieldsJsonTrait;
 use OCP\AppFramework\Db\Entity;
 use PHPUnit\Framework\Attributes\CoversTrait;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 
 /**
  * An entity using the trait serialises exactly its typed fields, dates as ISO 8601, then applies its overrides and
  * renames.
- *
- * @uses \OCA\OpenRegister\Db\TypedFieldsJson
  */
+#[UsesClass(\OCA\OpenRegister\Db\TypedFieldsJson::class)]
 #[CoversTrait(\OCA\OpenRegister\Db\TypedFieldsJsonTrait::class)]
 class TypedFieldsJsonTraitTest extends TestCase {
 

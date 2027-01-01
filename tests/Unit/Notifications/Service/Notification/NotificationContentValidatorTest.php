@@ -123,7 +123,7 @@ class NotificationContentValidatorTest extends TestCase
             self::assertSame([], $this->validator->validateActions([$action], 'n'), $section);
         }
 
-        foreach (['', 'Pub Tables', '-tables', 'tables#x', 'a?b=c', 7, null] as $section) {
+        foreach (['', 'Pub Tables', '-tables', 'tables#x', 'a?b=c', "tables\n", 7, null] as $section) {
             $action = ['label' => ['nl' => 'Ok'], 'target' => ['kind' => 'object-detail', 'section' => $section]];
             $errors = $this->validator->validateActions([$action], 'n');
             self::assertSame(['notification-action-bad-target'], self::codes($errors), var_export($section, true));

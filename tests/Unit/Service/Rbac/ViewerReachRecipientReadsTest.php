@@ -36,7 +36,6 @@ use RuntimeException;
 #[UsesClass(\OCA\OpenRegister\Service\Rbac\ViewShareResolver::class)]
 #[UsesClass(\OCA\OpenRegister\Kernel\Contracts\Core\ViewerReach::class)]
 #[UsesClass(\OCA\OpenRegister\Service\Rbac\CallerContext::class)]
-#[UsesClass(\OCA\OpenRegister\Service\Rbac\ViewerReachResolver::class)]
 #[UsesClass(\OCA\OpenRegister\Service\Rbac\AlertRecipientReach::class)]
 #[UsesClass(\OCA\OpenRegister\AppInfo\ClassAliasMap::class)]
 final class ViewerReachRecipientReadsTest extends TestCase {
