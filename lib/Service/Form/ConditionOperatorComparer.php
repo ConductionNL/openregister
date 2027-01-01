@@ -26,6 +26,7 @@ declare(strict_types=1);
 
 namespace OCA\OpenRegister\Service\Form;
 
+use OCA\OpenRegister\Kernel\Contracts\Core\ScalarText;
 use OCA\OpenRegister\Service\Schemas\OrderingOperator;
 
 /**
@@ -84,23 +85,7 @@ class ConditionOperatorComparer {
 	 * @return string Its comparison form.
 	 */
 	private function normalise(mixed $value): string {
-		if ($value === null) {
-			return '';
-		}
-
-		if ($value === true) {
-			return 'true';
-		}
-
-		if ($value === false) {
-			return 'false';
-		}
-
-		if (is_scalar($value) === true) {
-			return (string)$value;
-		}
-
-		return '';
+		return (ScalarText::of(value: $value) ?? '');
 	}//end normalise()
 
 	/**

@@ -32,6 +32,7 @@ namespace OCA\OpenRegister\Service\Import;
 use OCA\OpenRegister\Db\ImportPreview;
 use OCA\OpenRegister\Db\ImportPreviewRow;
 use OCA\OpenRegister\Db\ImportPreviewRowMapperInterface;
+use OCA\OpenRegister\Kernel\Contracts\Core\ScalarText;
 use OCA\OpenRegister\Kernel\Contracts\ListQuery;
 
 /**
@@ -188,22 +189,6 @@ class ImportFailedRowsCsv {
 	 * @return string The cell.
 	 */
 	private function cell(mixed $value): string {
-		if ($value === null) {
-			return '';
-		}
-
-		if ($value === true) {
-			return 'true';
-		}
-
-		if ($value === false) {
-			return 'false';
-		}
-
-		if (is_scalar($value) === true) {
-			return (string)$value;
-		}
-
-		return (string)json_encode($value, JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE);
+		return (ScalarText::of(value: $value) ?? (string)json_encode($value, JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE));
 	}//end cell()
 }//end class

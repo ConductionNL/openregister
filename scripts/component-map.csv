@@ -7664,3 +7664,4 @@ Service/Flow/Nodes/SubFlowPayloadUse.php,,Service,,,,,Processes
 Service/Object/RouteUrls.php,,Service,,,,,Core
 Kernel/Contracts/Core/RouteUrlsInterface.php,,Kernel,,,,,Core
 Service/Schemas/OrderingOperator.php,,Service,,,,,Core
+Kernel/Contracts/Core/ScalarText.php,,Kernel,,,,,Core
