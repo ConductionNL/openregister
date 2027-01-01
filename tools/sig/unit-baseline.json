@@ -12510,7 +12510,6 @@
   "src/views/entities/EntitiesIndex.vue": {"c": [0, 0, 0], "i": [0, 0, 0], "lang": "vue", "loc": 151, "s": [0, 0, 0], "sha": "07931bf330d0"},
   "src/views/entities/EntityDetail.vue": {"c": [0, 0, 0], "i": [0, 0, 0], "lang": "vue", "loc": 101, "s": [0, 0, 0], "sha": "02f169bf0ce8"},
   "src/views/entities/EntityStatsTable.vue": {"c": [0, 0, 0], "i": [0, 0, 0], "lang": "vue", "loc": 50, "s": [0, 0, 0], "sha": "c4bc685d0114"},
-  "src/views/files/FilesIndex.vue": {"c": [0, 0, 0], "i": [0, 0, 0], "lang": "vue", "loc": 200, "s": [0, 0, 0], "sha": "3d5f8b8ced7a"},
   "src/views/flows/FlowOverview.vue": {"c": [0, 0, 0], "i": [0, 0, 0], "lang": "vue", "loc": 194, "s": [0, 0, 0], "sha": "158b1aaf5080"},
   "src/views/flows/FlowProgress.vue": {"c": [0, 0, 0], "i": [0, 0, 0], "lang": "vue", "loc": 67, "s": [0, 0, 0], "sha": "e50f64f6ae63"},
   "src/views/flows/FlowRunDetail.vue": {"c": [0, 0, 0], "i": [0, 0, 0], "lang": "vue", "loc": 278, "s": [0, 0, 0], "sha": "1c878dc1d777"},

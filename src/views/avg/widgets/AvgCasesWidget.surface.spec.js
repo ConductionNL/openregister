@@ -1,5 +1,6 @@
 /**
- * AvgIndex — Cases surface unit tests.
+ * AvgCasesWidget — Cases surface unit tests, moved with the case logic from
+ * AvgIndex.spec.js (story openregister#21926).
  *
  * The repo's installed @vue/test-utils is the Vue 3 build while the app
  * runs on Vue 2.7, so (mirroring TranslationStatusChip.spec.js) we exercise
@@ -10,10 +11,10 @@
 // Mock the store singleton the component imports so we can assert dispatches.
 // The object is created inside the (hoisted) factory to avoid a TDZ, then
 // referenced in the tests via the mocked module export.
-import AvgIndex from './AvgIndex.vue'
-import { avgStore as mockStore } from '../../store/store.js'
+import AvgCasesWidget from './AvgCasesWidget.vue'
+import { avgStore as mockStore } from '../../../store/store.js'
 
-jest.mock('../../store/store.js', () => ({
+jest.mock('../../../store/store.js', () => ({
 	__esModule: true,
 	avgStore: {},
 }))
@@ -148,8 +149,8 @@ jest.mock('vue-material-design-icons/TrashCanOutline.vue', () => ({
 	default: { name: 'icon', render: () => null },
 }))
 
-const computedCall = (key, ctx) => AvgIndex.computed[key].call(ctx)
-const methodCall = (key, ctx, ...args) => AvgIndex.methods[key].call(ctx, ...args)
+const computedCall = (key, ctx) => AvgCasesWidget.computed[key].call(ctx)
+const methodCall = (key, ctx, ...args) => AvgCasesWidget.methods[key].call(ctx, ...args)
 
 const PACK = {
 	escalationTiers: [
@@ -166,7 +167,7 @@ const PACK = {
 	],
 }
 
-describe('AvgIndex — Cases surface', () => {
+describe('AvgCasesWidget — Cases surface', () => {
 	beforeEach(() => {
 		Object.assign(mockStore, {
 			getCases: [],
@@ -183,17 +184,6 @@ describe('AvgIndex — Cases surface', () => {
 			verifyIdentity: jest.fn().mockResolvedValue({ status: 'needs-more' }),
 			escalateRegulator: jest.fn().mockResolvedValue({ status: 'refused' }),
 		})
-	})
-
-	it('adds a Cases tab without dropping the existing tabs', () => {
-		const ids = computedCall('tabs', {}).map((t) => t.id)
-		expect(ids).toEqual([
-			'activities',
-			'accountability',
-			'dsar',
-			'cases',
-			'compliance',
-		])
 	})
 
 	it('filteredCases narrows by status, handler, and overdue', () => {

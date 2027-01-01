@@ -2,7 +2,7 @@
  * SearchIndex — object-list view dispatch unit tests (object-views-kanban-calendar #4.1).
  *
  * The repo's installed @vue/test-utils is the Vue 3 build while the app runs
- * on Vue 2.7, so (mirroring AvgIndex.spec.js / TranslationStatusChip.spec.js)
+ * on Vue 2.7, so (mirroring TranslationStatusChip.spec.js)
  * we exercise the component's options object — computed getters + methods —
  * directly against a synthetic `this` context rather than mounting.
  */

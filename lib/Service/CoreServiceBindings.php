@@ -108,7 +108,7 @@ use OCA\OpenRegister\Service\History\StateHistoryRebuild;
 use OCA\OpenRegister\Service\History\StateHistoryRebuildInterface;
 use OCA\OpenRegister\Service\History\StateHistoryRecorderInterface;
 use OCA\OpenRegister\Service\Interaction\ReadStateService;
-use OCA\OpenRegister\Service\Interaction\ReadStateServiceInterface;
+use OCA\OpenRegister\Kernel\Contracts\Core\ReadStateServiceInterface;
 use OCA\OpenRegister\Service\JsonLd\JsonLdContextService;
 use OCA\OpenRegister\Service\JsonLd\JsonLdContextServiceInterface;
 use OCA\OpenRegister\Service\JsonLd\JsonLdSerializer;
