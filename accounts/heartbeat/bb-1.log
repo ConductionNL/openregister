@@ -109,3 +109,6 @@ pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=prese
 2027-01-01T18:20:48Z bb-1 end ConductionNL/dossiq#11014 slices dmn-decision-tables and document-projection, PRs #11343 #11344
 2027-01-01T18:20:48Z bb-1 end ConductionNL/pipelinq#6331 slices in PRs #7034 #7036 #7039 #7044 #7046 #7048; review CHANGES on integriq#6290; accepted openregister#23615
 - 2027-01-01T18:20:48Z bb-1 run-end 36m reason:other: stopped at 36 minutes after the last batch; no budget or tool stop stories:ConductionNL/opencatalogi#4126,ConductionNL/dossiq#11014,ConductionNL/pipelinq#6331
+2027-01-01T18:45:19Z bb-1 start pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL config skill:yes reviewskill:yes
+2027-01-01T18:55:16Z bb-1 end ConductionNL/opencatalogi#4126 queue board page pushed (0952b817); closed superseded openregister#18496
+- 2027-01-01T18:55:16Z bb-1 run-end 28m reason:other: stopped after the story slice and progress comment; review queue empty, one superseded PR closed stories:ConductionNL/opencatalogi#4126
