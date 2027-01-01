@@ -24,6 +24,8 @@ use OCA\OpenRegister\Kernel\Contracts\Core\TablesSchemaRetirementInterface;
 use OCP\AppFramework\Bootstrap\IRegistrationContext;
 use Psr\Container\ContainerInterface;
 use OCA\OpenRegister\Kernel\Compat\DirectServiceAliases;
+use OCA\OpenRegister\Kernel\Contracts\Core\TablesCatalogueInterface;
+use OCA\OpenRegister\Kernel\Contracts\Core\TablesSchemaReconcilerInterface;
 
 /**
  * The wiring behind ObjectSourceRegistrar.

@@ -102,7 +102,7 @@ class FlowStreamWalk {
 		private readonly FlowStreamWalkParts $parts,
 		private readonly FlowStreamWalkLimits $limits,
 	) {
-		$this->entries = new FlowStreamEntries(runUuid: (string)$run->getUuid());
+		$this->entries = new FlowStreamEntries(runUuid: (string)$run->getUuid(), owner: $limits->owner);
 		$this->visits  = new FlowStreamVisits(onlyStream: $limits->onlyStream);
 	}//end __construct()
 
@@ -423,7 +423,7 @@ class FlowStreamWalk {
 	 * @spec openspec/specs/flow-parallel-streams/spec.md#requirement-independent-branches-of-one-run-must-advance-independently
 	 */
 	public function park(FlowStreamHalt $halt, ?DateTime $resumeAt): void {
-		$closure = $this->closure(halt: $halt, status: FlowRun::STATUS_SUSPENDED);
+		$closure = $this->entries->closure(entries: $this->streams, halt: $halt->ending(status: FlowRun::STATUS_SUSPENDED));
 		$this->parts->commit->closeStream(run: $this->run, closure: $closure->wakingAt(resumeAt: $resumeAt));
 		$id = $halt->streamId;
 		$this->visits->park(id: $id);
@@ -443,26 +443,10 @@ class FlowStreamWalk {
 	 * @spec openspec/specs/flow-parallel-streams/spec.md#requirement-a-runs-status-must-stay-derivable-from-its-streams-with-no-new-value
 	 */
 	public function endStream(FlowStreamHalt $halt, string $status): void {
-		$this->parts->commit->closeStream(run: $this->run, closure: $this->closure(halt: $halt, status: $status));
+		$closure = $this->entries->closure(entries: $this->streams, halt: $halt->ending(status: $status));
+		$this->parts->commit->closeStream(run: $this->run, closure: $closure);
 		unset($this->streams[$halt->streamId]);
 	}//end endStream()
-
-	/**
-	 * The closure the commit writes for a halted stream.
-	 *
-	 * @param FlowStreamHalt $halt   The halt.
-	 * @param string         $status The stream's status.
-	 *
-	 * @return FlowStreamClosure The closure.
-	 *
-	 * @spec openspec/specs/flow-parallel-streams/spec.md#requirement-independent-branches-of-one-run-must-advance-independently
-	 */
-	private function closure(FlowStreamHalt $halt, string $status): FlowStreamClosure {
-		$stream = $this->entries->ref(entries: $this->streams, id: $halt->streamId);
-		$closure = new FlowStreamClosure(stream: $stream, status: $status, release: $halt->releaseFor(owner: $this->limits->owner));
-
-		return $closure->because(error: $halt->reason());
-	}//end closure()
 
 	/**
 	 * The pass's last word: release what this pass still holds and derive the

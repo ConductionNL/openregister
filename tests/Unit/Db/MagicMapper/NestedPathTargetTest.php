@@ -24,13 +24,13 @@ namespace OCA\OpenRegister\Tests\Unit\Db\MagicMapper;
 // phpcs:disable PEAR.Commenting.FunctionComment.Missing -- arrange/act/assert PHPUnit conventions.
 
 use OCA\OpenRegister\Db\MagicMapper\NestedPathTarget;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 
 /**
  * A nested path target binds values through its binder and compares numbers in the dialect's own way.
- *
- * @covers \OCA\OpenRegister\Db\MagicMapper\NestedPathTarget
  */
+#[CoversClass(\OCA\OpenRegister\Db\MagicMapper\NestedPathTarget::class)]
 class NestedPathTargetTest extends TestCase {
 
 	public function testAValueIsBoundThroughTheBinder(): void {

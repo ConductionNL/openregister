@@ -16,8 +16,6 @@ use PHPUnit\Framework\TestCase;
 /**
  * The flow timer, fire and event tables are created when absent.
  *
- * @covers \OCA\OpenRegister\Migration\Version1Date20260901170000
- *
  * @spec openspec/changes/unit-test-coverage/tasks.md
  */
 class Version1Date20260901170000Test extends TestCase {

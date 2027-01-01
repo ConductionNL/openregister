@@ -15,7 +15,7 @@
  *
  * @link https://OpenRegister.app
  *
- * @spec openspec/changes/cross-app-semantic-references/tasks.md#task-4.1
+ * @spec openspec/specs/semantic-schema-references/spec.md
  */
 
 declare(strict_types=1);
@@ -39,6 +39,7 @@ use PHPUnit\Framework\TestCase;
 #[CoversClass(SemanticProviderCacheListener::class)]
 #[UsesClass(SchemaUpdatedEvent::class)]
 #[UsesClass(Schema::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\AppInfo\ClassAliasMap::class)]
 class SemanticProviderCacheListenerTest extends TestCase {
 
 	public function testASchemaUpdateClearsTheList(): void {

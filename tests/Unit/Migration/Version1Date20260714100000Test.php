@@ -16,8 +16,6 @@ use PHPUnit\Framework\TestCase;
 /**
  * The migration packs table.
  *
- * @covers \OCA\OpenRegister\Migration\Version1Date20260714100000
- *
  * @spec openspec/changes/unit-test-coverage/tasks.md
  */
 class Version1Date20260714100000Test extends TestCase {

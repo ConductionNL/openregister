@@ -30,7 +30,7 @@ declare(strict_types=1);
 
 namespace OCA\OpenRegister\Repair;
 
-use OCA\OpenRegister\Service\Configuration\DescriptorConfigIdsInterface;
+use OCA\OpenRegister\Kernel\Contracts\Configuration\DescriptorConfigIdsInterface;
 
 /**
  * Imports the translation glossary register descriptor idempotently.

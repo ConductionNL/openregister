@@ -11,7 +11,6 @@ use OCA\OpenRegister\Migration\Version1Date20251103120000;
 use OCP\DB\ISchemaWrapper;
 use OCP\IDBConnection;
 use OCP\Migration\IOutput;
-use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 
@@ -20,7 +19,6 @@ use PHPUnit\Framework\TestCase;
  *
  * @spec openspec/changes/unit-test-coverage/tasks.md
  */
-#[CoversClass(\OCA\OpenRegister\Migration\Version1Date20251103120000::class)]
 class Version1Date20251103120000Test extends TestCase {
 
 	public function testRowsAreCopiedWhenBothTablesExist(): void {

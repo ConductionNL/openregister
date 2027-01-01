@@ -23,14 +23,14 @@ namespace OCA\OpenRegister\Tests\Unit\Service\Gdpr\Erasure;
 // phpcs:disable CustomSniffs.Functions.NamedParameters.RequireNamedParameters -- PHPUnit positional assertions.
 
 use OCA\OpenRegister\Service\Gdpr\Erasure\ErasureRefusedException;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 use RuntimeException;
 
 /**
  * A refusal is a 409 that names its rule, carries its reason and adds its context.
- *
- * @covers \OCA\OpenRegister\Service\Gdpr\Erasure\ErasureRefusedException
  */
+#[CoversClass(\OCA\OpenRegister\Service\Gdpr\Erasure\ErasureRefusedException::class)]
 final class ErasureRefusedExceptionTest extends TestCase {
 
 	/**

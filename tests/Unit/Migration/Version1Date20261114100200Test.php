@@ -22,7 +22,6 @@ use PHPUnit\Framework\TestCase;
 /**
  * Creates the redaction review marks table, indexed by file, only when it is missing.
  *
- * @covers \OCA\OpenRegister\Migration\Version1Date20261114100200
  */
 final class Version1Date20261114100200Test extends TestCase {
 	use SchemaTableMockTrait;

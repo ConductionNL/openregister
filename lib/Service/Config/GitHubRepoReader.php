@@ -93,10 +93,8 @@ class GitHubRepoReader {
 	 * @spec openspec/specs/apphost-store-plane/spec.md
 	 */
 	public function files(GitHubRepoRead $read, GitHubFileSelection $selection): array {
-		$wanted = $this->paths->matcher(paths: $selection->paths);
-		$budget = $selection->budget;
-
-		$archive = $this->archive(read: $read, filter: ['wanted' => $wanted, 'maxBytes' => $budget->maxBytes]);
+		$wanted  = $this->paths->matcher(paths: $selection->paths);
+		$archive = $this->archive(read: $read, filter: ['wanted' => $wanted, 'maxBytes' => $selection->budget->maxBytes]);
 		if ($archive !== null) {
 			return ['files' => $archive, 'truncated' => false, 'source' => self::SOURCE_ARCHIVE];
 		}
@@ -108,7 +106,7 @@ class GitHubRepoReader {
 
 		return $this->filesOneByOne(
 			read: $read,
-			plan: ['paths' => array_values(array_filter($blobs, $wanted)), 'bytes' => $budget->maxBytes, 'files' => $budget->maxFiles]
+			plan: ['paths' => array_values(array_filter($blobs, $wanted)), 'budget' => $selection->budget]
 		);
 	}//end files()
 
@@ -241,11 +239,11 @@ class GitHubRepoReader {
 	/**
 	 * Read the given files one contents call each, stopping at the bounds.
 	 *
-	 * The plan names the wanted file paths, the most bytes the files may hold
-	 * together, and the most files.
+	 * The plan names the wanted file paths and the budget: the most bytes the
+	 * files may hold together, and the most files.
 	 *
-	 * @param GitHubRepoRead                                           $read The repository, ref and identity.
-	 * @param array{paths: array<int, string>, bytes: int, files: int} $plan The paths and the bounds.
+	 * @param GitHubRepoRead                                                   $read The repository, ref and identity.
+	 * @param array{paths: array<int, string>, budget: GitHubFileBudget} $plan The paths and the bounds.
 	 *
 	 * @return array{files: array<string, string>, truncated: bool, source: string}
 	 */
@@ -256,7 +254,7 @@ class GitHubRepoReader {
 		$bytes     = 0;
 		$truncated = false;
 		foreach ($paths as $path) {
-			if (count($files) >= $plan['files']) {
+			if (count($files) >= $plan['budget']->maxFiles) {
 				$truncated = true;
 				break;
 			}
@@ -266,7 +264,7 @@ class GitHubRepoReader {
 				continue;
 			}
 
-			if ($bytes + strlen($contents) > $plan['bytes']) {
+			if ($bytes + strlen($contents) > $plan['budget']->maxBytes) {
 				$truncated = true;
 				break;
 			}

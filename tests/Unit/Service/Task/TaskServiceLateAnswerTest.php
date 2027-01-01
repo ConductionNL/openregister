@@ -66,6 +66,8 @@ use Psr\Log\NullLogger;
 #[UsesClass(\OCA\OpenRegister\Service\Task\TaskCompletion::class)]
 #[UsesClass(\OCA\OpenRegister\Service\Task\TaskBuilder::class)]
 #[UsesClass(\OCA\OpenRegister\Service\Task\TaskGuards::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\AppInfo\ClassAliasMap::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Kernel\Contracts\ListQuery::class)]
 class TaskServiceLateAnswerTest extends TestCase {
 
 	private TaskMapper&MockObject $tasks;

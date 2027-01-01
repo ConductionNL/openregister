@@ -26,6 +26,7 @@ use OCA\OpenRegister\Kernel\Contracts\ObjectOperationsInterface;
 use OCA\OpenRegister\Service\Anonymisation\RegisterNameReader;
 use OCP\Contacts\IManager as ContactsManager;
 use OCP\IAddressBook;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Container\ContainerInterface;
 use RuntimeException;
@@ -33,9 +34,8 @@ use RuntimeException;
 /**
  * The reader on its own: the names of a schema's objects or of an address book's contacts,
  * trimmed and without the empty ones, and a refusal for an address book that is not there.
- *
- * @covers \OCA\OpenRegister\Service\Anonymisation\RegisterNameReader
  */
+#[CoversClass(\OCA\OpenRegister\Service\Anonymisation\RegisterNameReader::class)]
 final class RegisterNameReaderTest extends TestCase {
 
 	private const SOURCE = ['type' => 'schema', 'register' => 'brp', 'schema' => 'personen', 'nameProperty' => 'naam'];

@@ -114,6 +114,7 @@ is watching, and the author who could fix it has long since moved on.
 - **WHEN** an author saves a step naming `{type: 'gremium', id: 'raad'}`
 - **THEN** the save MUST be refused
 - **AND** the refusal MUST name both the unknown type and the field it was in
+- @e2e exclude save-time refusal with no screen of its own; asserted by phpunit:Service\Flow\UserTaskConfigReadingTest::testAnUnknownPerformerTypeIsRefusedNamingTypeAndId and Service\Flow\UserTaskConfigReadingTest::testAnUnknownPerformerTypeInAnotherFieldNamesThatField
 
 ---
 

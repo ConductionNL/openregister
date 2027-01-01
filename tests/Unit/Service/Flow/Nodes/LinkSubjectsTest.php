@@ -40,10 +40,10 @@ final class LinkSubjectsTest extends TestCase {
 	 * @return LinkSubjects The helper.
 	 */
 	private function subjects(): LinkSubjects {
-		$l10n = $this->createMock(originalClassName: IL10N::class);
+		$l10n = $this->createMock(type: IL10N::class);
 		$l10n->method('t')->willReturnArgument(0);
 
-		$lookups = $this->createMock(originalClassName: LookupReadInterface::class);
+		$lookups = $this->createMock(type: LookupReadInterface::class);
 		$lookups->method('asLookup')->willReturnCallback(static fn (callable $operation): mixed => $operation());
 
 		return new LinkSubjects(l10n: $l10n, lookups: $lookups);
@@ -94,7 +94,7 @@ final class LinkSubjectsTest extends TestCase {
 	 */
 	public function testTheSourceIsFoundByTheItemsUuid(): void {
 		$entity  = new ObjectEntity();
-		$objects = $this->createMock(originalClassName: ObjectOperationsInterface::class);
+		$objects = $this->createMock(type: ObjectOperationsInterface::class);
 		$objects->expects($this->once())->method('find')->with(id: 'u-1')->willReturn($entity);
 
 		$this->assertSame(expected: $entity, actual: $this->subjects()->sourceOf(json: ['uuid' => 'u-1'], objects: $objects));
@@ -106,7 +106,7 @@ final class LinkSubjectsTest extends TestCase {
 	 * @return void
 	 */
 	public function testASourceThatNoLongerExistsIsRefused(): void {
-		$objects = $this->createMock(originalClassName: ObjectOperationsInterface::class);
+		$objects = $this->createMock(type: ObjectOperationsInterface::class);
 		$objects->method('find')->willReturn(null);
 
 		$this->expectException(exception: RuntimeException::class);

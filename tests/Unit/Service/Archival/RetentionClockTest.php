@@ -25,12 +25,11 @@ use DateTime;
 use DateTimeImmutable;
 use InvalidArgumentException;
 use OCA\OpenRegister\Service\Archival\RetentionClock;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 
-/**
- * @covers \OCA\OpenRegister\Service\Archival\RetentionClock
- */
+#[CoversClass(\OCA\OpenRegister\Service\Archival\RetentionClock::class)]
 class RetentionClockTest extends TestCase {
 
 	/**

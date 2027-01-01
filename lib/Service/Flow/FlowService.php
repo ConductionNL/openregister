@@ -38,6 +38,7 @@ use DateTime;
 use OCA\OpenRegister\Db\Flow\FlowViewer;
 use OCA\OpenRegister\Db\Flow\FlowShares;
 use OCA\OpenRegister\Exception\FlowEditRefused;
+use OCA\OpenRegister\Kernel\Contracts\Processes\FlowNodeRightsGuardInterface;
 use OCA\OpenRegister\Db\Flow;
 use OCA\OpenRegister\Db\Flow\FlowSelection;
 use OCA\OpenRegister\Exception\FlowRunRefused;
@@ -562,7 +563,7 @@ class FlowService implements FlowServiceInterface {
 	 *
 	 * @return array<string, array{address: string, secret: string}>
 	 *
-	 * @spec openspec/changes/archive/2026-12-05-flow-calendar-and-webhook-triggers/specs/flow-engine/spec.md#scenario-the-secret-is-shown-once-and-can-be-rotated
+	 * @spec openspec/specs/flow-engine/spec.md#scenario-the-secret-is-shown-once-and-can-be-rotated
 	 */
 	#[\Override]
 	public function issuedWebhookSecrets(): array {

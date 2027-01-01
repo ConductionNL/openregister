@@ -266,6 +266,8 @@ describe('RegisterDescriptors display helpers', () => {
 		expect(ctx.stateLabel('absent')).toBe('Missing')
 		expect(ctx.stateLabel('behind')).toBe('Out of date')
 		expect(ctx.stateLabel('current')).toBe('Present')
+		expect(ctx.stateLabel('incomplete', { missingSchemas: ['lead', 'ticket'] })).toBe('Missing: lead, ticket')
+		expect(ctx.stateLabel('incomplete')).toBe('Missing')
 	})
 
 	it('summarises the installed and shipped versions', () => {

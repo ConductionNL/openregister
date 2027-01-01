@@ -46,18 +46,6 @@ use PHPUnit\Framework\TestCase;
  * The schema is a small stateful fake: what the step adds is there for its later checks, as
  * on a real schema, and a column or index added twice is recorded so a test fails on it.
  *
- * @covers \OCA\OpenRegister\Migration\Version1Date20261112000000
- * @covers \OCA\OpenRegister\Migration\Version1Date20261113100000
- * @covers \OCA\OpenRegister\Migration\Version1Date20261113190000
- * @covers \OCA\OpenRegister\Migration\Version1Date20261113200100
- * @covers \OCA\OpenRegister\Migration\Version1Date20261114100200
- * @covers \OCA\OpenRegister\Migration\Version1Date20261114100300
- * @covers \OCA\OpenRegister\Migration\Version1Date20261114130000
- * @covers \OCA\OpenRegister\Migration\Version1Date20261205140000
- * @covers \OCA\OpenRegister\Migration\Version1Date20261205150000
- * @covers \OCA\OpenRegister\Migration\Version1Date20261205170000
- * @covers \OCA\OpenRegister\Migration\Version1Date20261208230000
- * @covers \OCA\OpenRegister\Migration\Version1Date20261209030000
  *
  * @spec openspec/changes/unit-test-coverage/tasks.md
  */

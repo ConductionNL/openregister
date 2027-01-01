@@ -21,15 +21,15 @@ use OCP\Files\File;
 use OCP\Files\Folder;
 use OCP\Files\IRootFolder;
 use OCP\Files\NotFoundException;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 use RuntimeException;
 
-/**
- * @covers \OCA\OpenRegister\Service\Export\ExportRunSweeper
- * @uses   \OCA\OpenRegister\Db\ExportRun
- */
+#[UsesClass(\OCA\OpenRegister\Db\ExportRun::class)]
+#[CoversClass(\OCA\OpenRegister\Service\Export\ExportRunSweeper::class)]
 final class ExportRunSweeperTest extends TestCase {
 
 	/** @var ExportRunMapper&MockObject */

@@ -35,6 +35,7 @@ use PHPUnit\Framework\TestCase;
 #[UsesClass(\OCA\OpenRegister\Files\Service\File\MaskForm::class)]
 #[UsesClass(\OCA\OpenRegister\Service\File\ArchiveBounds::class)]
 #[UsesClass(\OCA\OpenRegister\Files\Service\TextExtraction\PatternSet\JurisdictionPatternSets::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\AppInfo\ClassAliasMap::class)]
 class FileSettingRulesTest extends TestCase
 {
 

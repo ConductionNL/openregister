@@ -62,7 +62,6 @@ use RuntimeException;
 #[UsesClass(\OCA\OpenRegister\Db\AuditTrail\AuditedChange::class)]
 #[UsesClass(\OCA\OpenRegister\Db\Register::class)]
 #[UsesClass(\OCA\OpenRegister\Kernel\Contracts\Core\ObjectAuditEntry::class)]
-#[UsesClass(\OCA\OpenRegister\Contract\UnlockRequest::class)]
 #[UsesClass(\OCA\OpenRegister\Db\AuditTrail\AuditedChangeDetails::class)]
 #[UsesClass(\OCA\OpenRegister\AppInfo\ClassAliasMap::class)]
 final class LockHandlerAccessGoldenTest extends TestCase {

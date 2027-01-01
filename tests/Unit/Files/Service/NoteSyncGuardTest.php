@@ -25,11 +25,10 @@ use OCA\OpenRegister\Files\Service\NoteSyncOrder;
 use OCA\OpenRegister\Files\Service\NoteVersionService;
 use OCA\OpenRegister\Kernel\Contracts\Value\NoteDraft;
 use OCP\Comments\IComment;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 
-/**
- * @covers \OCA\OpenRegister\Files\Service\NoteSyncGuard
- */
+#[CoversClass(\OCA\OpenRegister\Files\Service\NoteSyncGuard::class)]
 final class NoteSyncGuardTest extends TestCase {
 
 	/** @var array<string, mixed> */

@@ -33,24 +33,28 @@ use OCP\IGroupManager;
 use OCP\IRequest;
 use OCP\IUser;
 use OCP\IUserSession;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\NullLogger;
 
-/**
- * @covers \OCA\OpenRegister\Controller\Support\AuditObjectTrails
- * @uses   \OCA\OpenRegister\Controller\Support\AuditHistoryObject
- * @uses   \OCA\OpenRegister\Controller\Support\AuditLookupFailure
- * @uses   \OCA\OpenRegister\Controller\Support\AuditListParams
- * @uses   \OCA\OpenRegister\Controller\Support\AuditObjectRef
- * @uses   \OCA\OpenRegister\Controller\Support\AuditTrailControllerServices
- * @uses   \OCA\OpenRegister\Controller\Support\AuditTrailLog
- * @uses   \OCA\OpenRegister\Controller\Support\AuditTrailMappers
- * @uses   \OCA\OpenRegister\Controller\Support\AuditTrailPlatform
- * @uses   \OCA\OpenRegister\Controller\Support\AuditTrailReaders
- * @uses   \OCA\OpenRegister\Service\Audit\PurposeRefusedException
- * @uses   \OCA\OpenRegister\Kernel\Contracts\ObjectRef
- */
+#[UsesClass(\OCA\OpenRegister\Service\Audit\AuditTrailQuery::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Audit\TrailPageOptions::class)]
+#[UsesClass(\OCA\OpenRegister\Support\NameList::class)]
+#[UsesClass(\OCA\OpenRegister\AppInfo\ClassAliasMap::class)]
+#[UsesClass(\OCA\OpenRegister\Controller\Support\AuditHistoryObject::class)]
+#[UsesClass(\OCA\OpenRegister\Controller\Support\AuditLookupFailure::class)]
+#[UsesClass(\OCA\OpenRegister\Controller\Support\AuditListParams::class)]
+#[UsesClass(\OCA\OpenRegister\Controller\Support\AuditObjectRef::class)]
+#[UsesClass(\OCA\OpenRegister\Controller\Support\AuditTrailControllerServices::class)]
+#[UsesClass(\OCA\OpenRegister\Controller\Support\AuditTrailLog::class)]
+#[UsesClass(\OCA\OpenRegister\Controller\Support\AuditTrailMappers::class)]
+#[UsesClass(\OCA\OpenRegister\Controller\Support\AuditTrailPlatform::class)]
+#[UsesClass(\OCA\OpenRegister\Controller\Support\AuditTrailReaders::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Audit\PurposeRefusedException::class)]
+#[UsesClass(\OCA\OpenRegister\Kernel\Contracts\ObjectRef::class)]
+#[CoversClass(\OCA\OpenRegister\Controller\Support\AuditObjectTrails::class)]
 final class AuditObjectTrailsTest extends TestCase {
 
 	/** @var LogService&MockObject */

@@ -18,8 +18,6 @@ use ReflectionMethod;
 /**
  * The working-day roll columns on flow timers and timer events.
  *
- * @covers \OCA\OpenRegister\Migration\Version1Date20260918223000
- *
  * @spec openspec/changes/unit-test-coverage/tasks.md
  */
 class Version1Date20260918223000Test extends TestCase {

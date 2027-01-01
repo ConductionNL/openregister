@@ -20,12 +20,11 @@ namespace OCA\OpenRegister\Tests\Unit\Search\Service\Reporting;
 
 use Error;
 use OCA\OpenRegister\Search\Service\Reporting\ReportWidgetEntry;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 use ReflectionClass;
 
-/**
- * @covers \OCA\OpenRegister\Search\Service\Reporting\ReportWidgetEntry
- */
+#[CoversClass(\OCA\OpenRegister\Search\Service\Reporting\ReportWidgetEntry::class)]
 final class ReportWidgetEntryTest extends TestCase {
 
 	/**

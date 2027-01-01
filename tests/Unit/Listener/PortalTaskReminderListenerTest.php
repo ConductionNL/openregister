@@ -91,13 +91,6 @@ final class FakeTimerFiredEvent extends Event {
 /**
  * Tests for {@see PortalTaskReminderListener}.
  */
-#[CoversClass(\OCA\OpenRegister\Listener\PortalTaskReminderListener::class)]
-#[UsesClass(\OCA\OpenRegister\Db\Task::class)]
-#[UsesClass(\OCA\OpenRegister\Db\PortalTaskDelivery::class)]
-#[UsesClass(\OCA\OpenRegister\Db\FlowTimer::class)]
-#[UsesClass(\OCA\OpenRegister\Event\FlowTimerFiredEvent::class)]
-#[UsesClass(\OCA\OpenRegister\Service\Flow\Timer\EscalationNotice::class)]
-#[UsesClass(\OCA\OpenRegister\Service\Flow\Timer\TimerFiring::class)]
 class PortalTaskReminderListenerTest extends TestCase {
 
 	/**

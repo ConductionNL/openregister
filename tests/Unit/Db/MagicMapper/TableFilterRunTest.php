@@ -28,18 +28,19 @@ use OCA\OpenRegister\Db\MagicMapper\MagicReadTable;
 use OCA\OpenRegister\Db\MagicMapper\TableFilterRun;
 use OCA\OpenRegister\Db\Schema;
 use OCP\DB\QueryBuilder\IQueryBuilder;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 
 /**
  * A table filter run and a condition SQL run filter the schema of the table they read, and a read table scopes its
  * organisations by its register and its schema's id.
- *
- * @covers \OCA\OpenRegister\Db\MagicMapper\TableFilterRun
- * @covers \OCA\OpenRegister\Db\MagicMapper\ConditionSqlRun
- * @covers \OCA\OpenRegister\Db\MagicMapper\MagicReadTable
- * @uses \OCA\OpenRegister\Db\MagicMapper\OrganisationScopeTable
- * @uses \OCA\OpenRegister\Db\Schema
  */
+#[UsesClass(\OCA\OpenRegister\Db\MagicMapper\OrganisationScopeTable::class)]
+#[UsesClass(\OCA\OpenRegister\Db\Schema::class)]
+#[CoversClass(\OCA\OpenRegister\Db\MagicMapper\TableFilterRun::class)]
+#[CoversClass(\OCA\OpenRegister\Db\MagicMapper\ConditionSqlRun::class)]
+#[CoversClass(\OCA\OpenRegister\Db\MagicMapper\MagicReadTable::class)]
 class TableFilterRunTest extends TestCase {
 
 	public function testBothRunsReadTheSchemaOfTheirTable(): void {

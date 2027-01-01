@@ -22,12 +22,11 @@ namespace OCA\OpenRegister\Tests\Unit\Service\SchemaImport\Ref;
 
 use OCA\OpenRegister\Service\SchemaImport\Provider\SchemaProvider;
 use OCA\OpenRegister\Service\SchemaImport\Ref\RefUrl;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 
-/**
- * @covers \OCA\OpenRegister\Service\SchemaImport\Ref\RefUrl
- */
+#[CoversClass(\OCA\OpenRegister\Service\SchemaImport\Ref\RefUrl::class)]
 final class RefUrlTest extends TestCase {
 
 	/**
@@ -102,9 +101,9 @@ final class RefUrlTest extends TestCase {
 	 * @return void
 	 */
 	#[DataProvider('references')]
-	public function testResolve(string $base, string $ref, string $expected): void {
+	public function testARefResolvesAgainstItsBase(string $base, string $ref, string $expected): void {
 		$this->assertSame(expected: $expected, actual: (new RefUrl())->resolve(base: $base, ref: $ref));
-	}//end testResolve()
+	}//end testARefResolvesAgainstItsBase()
 
 	/**
 	 * The idRewrite rule replaces a matching prefix and leaves other URLs alone.

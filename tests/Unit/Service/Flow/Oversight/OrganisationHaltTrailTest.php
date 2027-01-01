@@ -46,11 +46,11 @@ final class OrganisationHaltTrailTest extends TestCase {
 	 * @return list<mixed>
 	 */
 	private function recorded(?IUser $user, string $action, array $changed): array {
-		$session = $this->createMock(originalClassName: IUserSession::class);
+		$session = $this->createMock(type: IUserSession::class);
 		$session->method('getUser')->willReturn($user);
 
 		$written = [];
-		$audit   = $this->createMock(originalClassName: AuditEntryWriterInterface::class);
+		$audit   = $this->createMock(type: AuditEntryWriterInterface::class);
 		$audit->expects($this->once())->method('writeAuditEntries')->willReturnCallback(
 			static function (array $entries) use (&$written): void {
 				$written = $entries;
@@ -68,7 +68,7 @@ final class OrganisationHaltTrailTest extends TestCase {
 	 * @return void
 	 */
 	public function testAHaltByAUserIsRecordedAsThatUser(): void {
-		$user = $this->createMock(originalClassName: IUser::class);
+		$user = $this->createMock(type: IUser::class);
 		$user->method('getUID')->willReturn('alice');
 		$user->method('getDisplayName')->willReturn('Alice Admin');
 
@@ -82,8 +82,8 @@ final class OrganisationHaltTrailTest extends TestCase {
 		$this->assertSame(expected: 'organisation.halted', actual: $entry->change->action);
 		$this->assertSame(expected: ['organisation' => 'org-1', 'reason' => 'audit'], actual: $entry->change->changed);
 		$this->assertNull(actual: $entry->change->objectUuid);
-		$this->assertGreaterThanOrEqual(expected: $before, actual: $entry->change->created);
-		$this->assertLessThanOrEqual(expected: $after, actual: $entry->change->created);
+		$this->assertGreaterThanOrEqual(minimum: $before, actual: $entry->change->created);
+		$this->assertLessThanOrEqual(maximum: $after, actual: $entry->change->created);
 		$this->assertSame(expected: 'alice', actual: $entry->actor->user);
 		$this->assertSame(expected: 'Alice Admin', actual: $entry->actor->userName);
 		$this->assertNull(actual: $entry->flowHop);

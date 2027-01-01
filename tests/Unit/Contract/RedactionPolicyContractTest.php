@@ -46,6 +46,8 @@ use PHPUnit\Framework\TestCase;
 #[CoversClass(FilinqPolicyImporter::class)]
 #[CoversClass(ProfileResolver::class)]
 #[UsesClass(\OCA\OpenRegister\Files\Service\TextExtraction\EntityRecognitionHandler::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\AppInfo\ClassAliasMap::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Service\RedactionPolicy\FilinqRuleMapper::class)]
 class RedactionPolicyContractTest extends TestCase {
 
 	public function testTheCommandNameTakesNoArgumentsOrOptions(): void {

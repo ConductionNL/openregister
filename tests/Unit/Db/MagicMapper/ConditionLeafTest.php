@@ -24,13 +24,13 @@ namespace OCA\OpenRegister\Tests\Unit\Db\MagicMapper;
 // phpcs:disable PEAR.Commenting.FunctionComment.Missing -- arrange/act/assert PHPUnit conventions.
 
 use OCA\OpenRegister\Db\MagicMapper\ConditionLeaf;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 
 /**
  * A condition leaf reads as a flat filter: the bare value for equality, an operator map for anything else.
- *
- * @covers \OCA\OpenRegister\Db\MagicMapper\ConditionLeaf
  */
+#[CoversClass(\OCA\OpenRegister\Db\MagicMapper\ConditionLeaf::class)]
 class ConditionLeafTest extends TestCase {
 
 	public function testEqualityIsTheBareValue(): void {

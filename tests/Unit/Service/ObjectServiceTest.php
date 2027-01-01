@@ -22,6 +22,7 @@
 namespace OCA\OpenRegister\Tests\Unit\Service;
 
 use OCA\OpenRegister\Kernel\Contracts\ListQuery;
+use OCA\OpenRegister\Service\Object\WriteTarget;
 use OCA\OpenRegister\Kernel\Contracts\RegisterSchemaRef;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindOptions;
 use OCA\OpenRegister\Kernel\Contracts\ObjectMigration;
@@ -1865,7 +1866,7 @@ class ObjectServiceTest extends TestCase {
 	 * Test ensureObjectFolder returns null when uuid is null.
 	 */
 	public function testEnsureObjectFolderReturnsNullForNullUuid(): void {
-		$result = $this->invokePrivate('ensureObjectFolder', [null]);
+		$result = $this->invokePrivate('ensureObjectFolder', [new WriteTarget(uuid: null)]);
 
 		$this->assertNull($result);
 	}
@@ -1899,7 +1900,7 @@ class ObjectServiceTest extends TestCase {
 			->expects($this->never())
 			->method('createObjectFolderWithoutUpdate');
 
-		$result = $this->invokePrivate('ensureObjectFolder', ['existing-uuid']);
+		$result = $this->invokePrivate('ensureObjectFolder', [new WriteTarget(uuid: 'existing-uuid')]);
 
 		$this->assertNull($result);
 	}
@@ -1912,7 +1913,7 @@ class ObjectServiceTest extends TestCase {
 			->method('find')
 			->willThrowException(new \OCP\AppFramework\Db\DoesNotExistException('Not found'));
 
-		$result = $this->invokePrivate('ensureObjectFolder', ['new-uuid']);
+		$result = $this->invokePrivate('ensureObjectFolder', [new WriteTarget(uuid: 'new-uuid')]);
 
 		$this->assertNull($result);
 	}
@@ -2726,7 +2727,7 @@ class ObjectServiceTest extends TestCase {
 		$this->fileService->expects($this->never())
 			->method('createObjectFolderWithoutUpdate');
 
-		$result = $this->invokePrivate('ensureObjectFolder', ['existing-uuid']);
+		$result = $this->invokePrivate('ensureObjectFolder', [new WriteTarget(uuid: 'existing-uuid')]);
 
 		$this->assertNull($result);
 	}
@@ -2740,7 +2741,7 @@ class ObjectServiceTest extends TestCase {
 
 		$this->expectException(\OCA\OpenRegister\Exception\FolderAccessDeniedException::class);
 
-		$this->invokePrivate('ensureObjectFolder', ['some-uuid']);
+		$this->invokePrivate('ensureObjectFolder', [new WriteTarget(uuid: 'some-uuid')]);
 	}
 
 	/**
@@ -2766,7 +2767,7 @@ class ObjectServiceTest extends TestCase {
 		$this->fileService->expects($this->never())
 			->method('createObjectFolderWithoutUpdate');
 
-		$result = $this->invokePrivate('ensureObjectFolder', ['existing-uuid']);
+		$result = $this->invokePrivate('ensureObjectFolder', [new WriteTarget(uuid: 'existing-uuid')]);
 
 		$this->assertNull($result);
 	}

@@ -15,12 +15,11 @@ use OCA\OpenRegister\Db\ObjectIndexQueries;
 use OCP\DB\IResult;
 use OCP\DB\QueryBuilder\IExpressionBuilder;
 use OCP\DB\QueryBuilder\IQueryBuilder;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 
-/**
- * @covers \OCA\OpenRegister\Db\ObjectIndexQueries
- */
+#[CoversClass(\OCA\OpenRegister\Db\ObjectIndexQueries::class)]
 final class ObjectIndexQueriesTest extends TestCase {
 
 	/** @var IQueryBuilder&MockObject */
@@ -88,9 +87,9 @@ final class ObjectIndexQueriesTest extends TestCase {
 	 *
 	 * @return void
 	 */
-	public function testTableOf(): void {
+	public function testTheMagicTableIsNamedAfterRegisterAndSchema(): void {
 		$this->assertSame('openregister_table_3_9', (new ObjectIndexQueries())->tableOf(['register_id' => '3', 'schema_id' => 9]));
-	}//end testTableOf()
+	}//end testTheMagicTableIsNamedAfterRegisterAndSchema()
 
 	/**
 	 * The rows are read and the cursor closed.

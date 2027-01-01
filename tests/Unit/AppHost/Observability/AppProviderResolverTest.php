@@ -86,7 +86,7 @@ class AppProviderResolverTest extends TestCase {
 	 * @return AppProviderResolver
 	 */
 	private function resolver(ContainerInterface $own, ContainerInterface $leaf): AppProviderResolver {
-		$locator = $this->createMock(originalClassName: AppContainerLocator::class);
+		$locator = $this->createMock(type: AppContainerLocator::class);
 		$locator->expects($this->once())
 			->method(constraint: 'findOr')
 			->with('leaf', $own)
@@ -141,7 +141,7 @@ class AppProviderResolverTest extends TestCase {
 	 */
 	public function testOwnIsOpenRegistersContainer(): void {
 		$own = $this->containerWith(entries: []);
-		$resolver = new AppProviderResolver(container: $own, locator: $this->createStub(originalClassName: AppContainerLocator::class));
+		$resolver = new AppProviderResolver(container: $own, locator: $this->createStub(type: AppContainerLocator::class));
 
 		self::assertSame(expected: $own, actual: $resolver->own());
 	}//end testOwnIsOpenRegistersContainer()

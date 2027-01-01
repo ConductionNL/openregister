@@ -30,7 +30,7 @@ namespace OCA\OpenRegister\AppHost\Settings;
  * the section) and {@see GenericSettingsSection} (priority = the section's
  * priority in the admin navigation).
  *
- * @spec openspec/changes/apphost-boilerplate-controllers/tasks.md#task-2.4
+ * @spec openspec/specs/apphost-boilerplate/spec.md
  */
 final class SettingsPlacement {
 	/**

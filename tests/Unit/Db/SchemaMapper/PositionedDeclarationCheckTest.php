@@ -28,15 +28,16 @@ use Exception;
 use OCA\OpenRegister\Db\Schema;
 use OCA\OpenRegister\Db\SchemaMapper\DiscardedAnnotations;
 use OCA\OpenRegister\Db\SchemaMapper\PositionedDeclarationCheck;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 
 /**
  * A positioned declaration check reports its position and hands the schema and the discarded annotations to its check.
- *
- * @covers \OCA\OpenRegister\Db\SchemaMapper\PositionedDeclarationCheck
- * @uses \OCA\OpenRegister\Db\Schema
- * @uses \OCA\OpenRegister\Db\SchemaMapper\DiscardedAnnotations
  */
+#[UsesClass(\OCA\OpenRegister\Db\Schema::class)]
+#[UsesClass(\OCA\OpenRegister\Db\SchemaMapper\DiscardedAnnotations::class)]
+#[CoversClass(\OCA\OpenRegister\Db\SchemaMapper\PositionedDeclarationCheck::class)]
 class PositionedDeclarationCheckTest extends TestCase {
 
 	public function testItReportsTheGivenPosition(): void {

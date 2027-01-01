@@ -113,25 +113,39 @@ class NotificationTemplateRegistry implements NotificationTemplatesInterface {
 	public function listAll(): array {
 		$rows = [];
 		foreach ($this->events as $event => $meta) {
-			$edited = $this->editedTemplate(event: (string)$event);
-			$shipped = ($this->shipped[$event] ?? null);
-
-			$rows[] = [
-				'event' => (string)$event,
-				'group' => $meta['group'],
-				'variables' => $meta['variables'],
-				'shipped' => $shipped,
-				'edited' => $edited,
-				'template' => ($edited ?? $shipped),
-				'source' => $this->sourceOf(edited: $edited, shipped: $shipped),
-				// The honest answer to "does this event have anything to say":
-				// false is what `gaps()` lists, and what nothing papers over.
-				'hasTemplate' => (($edited ?? $shipped) !== null),
-			];
+			$rows[] = $this->templateRow(event: (string)$event, meta: $meta);
 		}
 
 		return $rows;
 	}//end listAll()
+
+	/**
+	 * One event with its template, its variables and where the text came from.
+	 *
+	 * @param string                                                 $event The event name.
+	 * @param array{group: string, variables: array<string, string>} $meta  The event's inventory entry.
+	 *
+	 * @return array<string, mixed> The entry, event name first.
+	 *
+	 * @spec openspec/specs/notificatie-engine/spec.md#requirement-every-platform-event-ships-an-editable-template-req-nrg-006
+	 */
+	private function templateRow(string $event, array $meta): array {
+		$edited = $this->editedTemplate(event: $event);
+		$shipped = ($this->shipped[$event] ?? null);
+
+		return [
+			'event' => $event,
+			'group' => $meta['group'],
+			'variables' => $meta['variables'],
+			'shipped' => $shipped,
+			'edited' => $edited,
+			'template' => ($edited ?? $shipped),
+			'source' => $this->sourceOf(edited: $edited, shipped: $shipped),
+			// The honest answer to "does this event have anything to say":
+			// false is what `gaps()` lists, and what nothing papers over.
+			'hasTemplate' => (($edited ?? $shipped) !== null),
+		];
+	}//end templateRow()
 
 	/**
 	 * The events that have no template at all.
@@ -382,15 +396,25 @@ class NotificationTemplateRegistry implements NotificationTemplatesInterface {
 
 		return (string)preg_replace_callback(
 			'/\{\{\s*([a-zA-Z0-9_.-]+)\s*\}\}/',
-			static function (array $matches) use ($variables): string {
-				$value = ($variables[$matches[1]] ?? null);
-				if (is_scalar($value) === false) {
-					return $matches[0];
-				}
-
-				return (string)$value;
-			},
+			static fn (array $matches): string => self::placeholderValue(matches: $matches, variables: $variables),
 			$template
 		);
 	}//end interpolate()
+
+	/**
+	 * The text for one matched placeholder: its value, or the placeholder itself when it has none.
+	 *
+	 * @param array<int, string>   $matches   The whole placeholder, then the variable name.
+	 * @param array<string, mixed> $variables The values.
+	 *
+	 * @return string The replacement.
+	 */
+	private static function placeholderValue(array $matches, array $variables): string {
+		$value = ($variables[$matches[1]] ?? null);
+		if (is_scalar($value) === false) {
+			return $matches[0];
+		}
+
+		return (string)$value;
+	}//end placeholderValue()
 }//end class

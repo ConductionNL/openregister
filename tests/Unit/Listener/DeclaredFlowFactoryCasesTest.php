@@ -26,6 +26,7 @@ use OCA\OpenRegister\Db\Flow;
 use OCA\OpenRegister\Kernel\Contracts\Core\TenancyInterface;
 use OCA\OpenRegister\Listener\DeclaredFlowFactory;
 use OCA\OpenRegister\Listener\DeclaredFlowRun;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Container\ContainerInterface;
 use Psr\Log\LoggerInterface;
@@ -33,9 +34,8 @@ use RuntimeException;
 
 /**
  * The name check, the inert new flow and its organisation, and the declaration copied onto a flow.
- *
- * @covers \OCA\OpenRegister\Listener\DeclaredFlowFactory
  */
+#[CoversClass(\OCA\OpenRegister\Listener\DeclaredFlowFactory::class)]
 final class DeclaredFlowFactoryCasesTest extends TestCase {
 
 	/**

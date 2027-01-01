@@ -32,8 +32,8 @@ use Psr\Log\LoggerInterface;
 final class OwnershipLogTest extends TestCase {
 
 	public function testItHoldsTheLoggerAndTheGrantAuditor(): void {
-		$logger  = $this->createMock(originalClassName: LoggerInterface::class);
-		$auditor = $this->createMock(originalClassName: GrantChangeAuditor::class);
+		$logger  = $this->createMock(type: LoggerInterface::class);
+		$auditor = $this->createMock(type: GrantChangeAuditor::class);
 
 		$log = new OwnershipLog(logger: $logger, grantAuditor: $auditor);
 
@@ -42,7 +42,7 @@ final class OwnershipLogTest extends TestCase {
 	}//end testItHoldsTheLoggerAndTheGrantAuditor()
 
 	public function testTheGrantAuditorIsOptional(): void {
-		$log = new OwnershipLog(logger: $this->createMock(originalClassName: LoggerInterface::class));
+		$log = new OwnershipLog(logger: $this->createMock(type: LoggerInterface::class));
 
 		$this->assertNull(actual: $log->grantAuditor);
 	}//end testTheGrantAuditorIsOptional()

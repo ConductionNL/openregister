@@ -38,14 +38,14 @@ use OCA\OpenRegister\Service\Query\RelatedRowSqlParts;
 use OCA\OpenRegister\Service\Query\RelatedRowSubqueries;
 use OCP\DB\QueryBuilder\IQueryBuilder;
 use OCP\DB\QueryBuilder\IQueryFunction;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\CoversMethod;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\NullLogger;
 
-/**
- * @covers \OCA\OpenRegister\Service\Query\RelatedRowNarrowing
- * @covers \OCA\OpenRegister\Service\Query\RelatedRowSqlParts::narrowing
- * @covers \OCA\OpenRegister\Service\Query\RelatedRowSqlParts::narrowBy
- */
+#[CoversClass(\OCA\OpenRegister\Service\Query\RelatedRowNarrowing::class)]
+#[CoversMethod(\OCA\OpenRegister\Service\Query\RelatedRowSqlParts::class, 'narrowing')]
+#[CoversMethod(\OCA\OpenRegister\Service\Query\RelatedRowSqlParts::class, 'narrowBy')]
 class RelatedRowNarrowingTest extends TestCase {
 
 	/**

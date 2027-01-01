@@ -58,7 +58,7 @@ final class TombstoneEntryLinksTest extends TestCase {
 	 * @return void
 	 */
 	public function testAKeyedLinkUsesTheChainKey(): void {
-		$key = $this->createMock(originalClassName: AuditChainKey::class);
+		$key = $this->createMock(type: AuditChainKey::class);
 		$key->expects($this->once())->method('hmac')->with('prev' . self::CANONICAL)->willReturn('hmac-value');
 		$links = new TombstoneEntryLinks(chainKey: $key);
 
@@ -110,9 +110,9 @@ final class TombstoneEntryLinksTest extends TestCase {
 	 * @return void
 	 */
 	#[DataProvider('keyedFlags')]
-	public function testIsKeyed(mixed $flag, bool $expected): void {
+	public function testWhichStoredFlagsCountAsKeyed(mixed $flag, bool $expected): void {
 		$this->assertSame(expected: $expected, actual: (new TombstoneEntryLinks())->isKeyed(row: ['keyed' => $flag]));
-	}//end testIsKeyed()
+	}//end testWhichStoredFlagsCountAsKeyed()
 
 	/**
 	 * Stored flags and whether they mean keyed.
@@ -148,15 +148,15 @@ final class TombstoneEntryLinksTest extends TestCase {
 	 *
 	 * @return void
 	 */
-	public function testCanKey(): void {
+	public function testTheLedgerKeysOnlyWithAKeyedKey(): void {
 		$this->assertFalse(condition: (new TombstoneEntryLinks())->canKey());
 
-		$unset = $this->createMock(originalClassName: AuditChainKey::class);
+		$unset = $this->createMock(type: AuditChainKey::class);
 		$unset->method('keyedFrom')->willReturn(null);
 		$this->assertFalse(condition: (new TombstoneEntryLinks(chainKey: $unset))->canKey());
 
-		$set = $this->createMock(originalClassName: AuditChainKey::class);
+		$set = $this->createMock(type: AuditChainKey::class);
 		$set->method('keyedFrom')->willReturn(17);
 		$this->assertTrue(condition: (new TombstoneEntryLinks(chainKey: $set))->canKey());
-	}//end testCanKey()
+	}//end testTheLedgerKeysOnlyWithAKeyedKey()
 }//end class

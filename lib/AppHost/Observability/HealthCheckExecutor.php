@@ -36,7 +36,7 @@ use Throwable;
 /**
  * Runs declarative health checks and resolves the response status + code.
  *
- * @spec openspec/changes/apphost-observability-engine/tasks.md#task-2.1
+ * @spec openspec/specs/apphost-observability/spec.md
  */
 class HealthCheckExecutor {
 	private const STATUS_OK = 'ok';
@@ -66,7 +66,7 @@ class HealthCheckExecutor {
 	 *
 	 * @return HealthResult
 	 *
-	 * @spec openspec/changes/apphost-observability-engine/tasks.md#task-2.2
+	 * @spec openspec/specs/apphost-observability/spec.md
 	 */
 	public function execute(ObservabilityManifest $manifest): HealthResult {
 		$checks      = [];

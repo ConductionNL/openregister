@@ -39,14 +39,14 @@ use OCP\IUser;
 use OCP\IUserSession;
 use OCP\Notification\IManager as INotificationManager;
 use OCP\Notification\INotification;
+use PHPUnit\Framework\Attributes\CoversTrait;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\NullLogger;
 
 /**
  * The take steps BreakGlassService shares in from BreakGlassTakeSteps.
- *
- * @covers \OCA\OpenRegister\Service\Rbac\BreakGlassTakeSteps
  */
+#[CoversTrait(\OCA\OpenRegister\Service\Rbac\BreakGlassTakeSteps::class)]
 final class BreakGlassTakeStepsTest extends TestCase {
 
 	/**

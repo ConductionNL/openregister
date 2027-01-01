@@ -44,6 +44,9 @@ use PHPUnit\Framework\TestCase;
  * @spec openspec/specs/row-field-level-security/spec.md#field-level-security
  */
 #[CoversClass(\OCA\OpenRegister\Service\PropertyWriteRefusals::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\AppInfo\ClassAliasMap::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Kernel\Contracts\PropertyAuthorization::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Service\SchemaProperty::class)]
 class PropertyWriteRefusalsTest extends TestCase {
 
 	/**

@@ -23,7 +23,7 @@ use OCA\OpenRegister\Controller\UiController;
 use OCA\OpenRegister\Search\Controller\DashboardController;
 use OCA\OpenRegister\Search\Controller\Support\DashboardControllerServices;
 use OCA\OpenRegister\Search\Service\DashboardService;
-use OCA\OpenRegister\Service\DemoDataServiceInterface;
+use OCA\OpenRegister\Kernel\Contracts\Core\DemoDataServiceInterface;
 use OCA\OpenRegister\Service\OrganisationServiceInterface;
 use RuntimeException;
 use OCP\AppFramework\Services\IInitialState;

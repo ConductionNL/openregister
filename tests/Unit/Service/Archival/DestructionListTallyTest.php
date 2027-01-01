@@ -20,13 +20,13 @@ declare(strict_types=1);
 namespace OCA\OpenRegister\Tests\Unit\Service\Archival;
 
 use OCA\OpenRegister\Service\Archival\DestructionListTally;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 
 /**
  * The certificate's tallies of a destruction list.
- *
- * @covers \OCA\OpenRegister\Service\Archival\DestructionListTally
  */
+#[CoversClass(\OCA\OpenRegister\Service\Archival\DestructionListTally::class)]
 class DestructionListTallyTest extends TestCase {
 
 	/**

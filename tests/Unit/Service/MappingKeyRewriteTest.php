@@ -26,11 +26,10 @@ namespace OCA\OpenRegister\Tests\Unit\Service;
 // phpcs:disable CustomSniffs.Functions.NamedParameters.RequireNamedParameters -- PHPUnit positional assertions.
 
 use OCA\OpenRegister\Service\MappingKeyRewrite;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 
-/**
- * @covers \OCA\OpenRegister\Service\MappingKeyRewrite
- */
+#[CoversClass(\OCA\OpenRegister\Service\MappingKeyRewrite::class)]
 class MappingKeyRewriteTest extends TestCase
 {
     public function testEncodeDotsReplacesADotByItsEncodedForm(): void

@@ -1,0 +1,34 @@
+## ADDED Requirements
+
+### Requirement: A report template can count the search trail
+A report template MAY set `dataSource.type` to `searchTrail`. Its `total` and `grouped` sections MUST then count the search trail entries of the template's period, from the first day's start to the last day's end, narrowed by `filters` on `register`, `schema`, `user` and `expires` (a value, a list of values, `IS NULL` or `IS NOT NULL`), and by `expired: true`, which keeps the entries whose `expires` lies before the render moment. A grouped section MAY group by `register`, `schema` or `user`. A filter on another field, a grouping on another field and any other section type MUST be refused with 400. Only an administrator MAY render such a template. A grouped section MUST refuse a trail of more than 50,000 entries in the period, and never count part of it.
+
+#### Scenario: A section counts the search trail
+- GIVEN search trail entries in a period, some outside it
+- WHEN a template with data source `searchTrail` renders a total section for that period
+- THEN the count is the number of entries in the period
+- @e2e exclude {engine seam; PHPUnit ReportSearchTrailCountsTest::testATotalSectionCountsTheEntriesOfThePeriod}
+
+#### Scenario: Filters on the trail's own fields
+- GIVEN entries with and without an expiry
+- WHEN a section filters on `expires` being empty
+- THEN only the entries without an expiry are counted
+- @e2e exclude {engine seam; PHPUnit ReportSearchTrailCountsTest::testAFilterOnTheExpiryReachesTheTrail}
+
+#### Scenario: Expired trails
+- GIVEN entries whose expiry has passed and entries whose expiry lies ahead
+- WHEN a section filters on `expired: true`
+- THEN only the entries whose expiry lies before the render moment are counted
+- @e2e exclude {engine seam; PHPUnit ReportSearchTrailCountsTest::testExpiredReadsAsAnExpiryBeforeTheRenderMoment, SearchTrailNullFilterTest::testABeforeBoundIsALessThanCheck}
+
+#### Scenario: Grouping
+- GIVEN entries for several registers and users
+- WHEN a grouped section groups by `register` or `user`
+- THEN each group carries its own count, largest first
+- @e2e exclude {engine seam; PHPUnit ReportSearchTrailCountsTest::testAGroupedSectionCountsPerRegisterLargestFirst, testAGroupedSectionCountsPerUser}
+
+#### Scenario: Only administrators read the trail
+- GIVEN a reader who is not an administrator
+- WHEN a `searchTrail` template renders
+- THEN it is refused
+- @e2e exclude {engine seam; PHPUnit ReportSearchTrailCountsTest::testOnlyAnAdministratorReadsTheTrail}
