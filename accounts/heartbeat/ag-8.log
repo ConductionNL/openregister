@@ -317,3 +317,4 @@
 - 2026-12-30T09:18:17Z ag-8 run-end 7m reason:story-done-next-taken stories:ConductionNL/planninq#1922
 2026-12-30T09:47:26Z ag-8 end reviews: shillinq#4179 APPROVE, integriq#5499 FIXED (merged main, PHPUnit 13 test fixes), pipelinq#6127 closed (empty); openregister#21506 slice PR #22264 (the 09:18 run-end line above was written early; the run went on)
 - 2026-12-30T09:47:26Z ag-8 run-end 36m reason:story-done-next-taken stories:ConductionNL/planninq#1922,ConductionNL/openregister#21506
+2027-01-01T10:11:08Z ag-8 start pat-check ag as=algorithm-conduction expected=algorithm-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL config skill:yes reviewskill:yes
