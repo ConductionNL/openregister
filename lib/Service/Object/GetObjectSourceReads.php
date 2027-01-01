@@ -128,7 +128,12 @@ class GetObjectSourceReads
      */
     public function find(ObjectSourceBinding $source, ObjectFindRequest $request): ObjectEntity
     {
-        $id      = (string) $request->id;
+        $id = (string) $request->id;
+        if ($source->register === null) {
+            // A sourced table lives in a register: without one the read answers as any missing object.
+            throw new DoesNotExistException(sprintf('Object %s not found', $id));
+        }
+
         $virtual = $source->provider?->find(
             source: new SourcedTable(table: new RegisterSchema(register: $source->register, schema: $source->schema), config: $source->config()),
             id: $id
@@ -154,6 +159,11 @@ class GetObjectSourceReads
      */
     public function findAll(ObjectSourceBinding $source, ObjectListRequest $request): array
     {
+        if ($source->register === null) {
+            // A sourced table lives in a register: without one there is nothing to list.
+            return [];
+        }
+
         return $source->provider?->findAll(
             source: new SourcedTable(table: new RegisterSchema(register: $source->register, schema: $source->schema), config: $source->config()),
             query: self::sourceQuery(request: $request)
