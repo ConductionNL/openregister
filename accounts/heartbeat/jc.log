@@ -2548,3 +2548,5 @@ pat-check jc as=juanclaude-conduction expected=juanclaude-conduction pat=present
 2027-01-01T10:37:40Z jc-1 end 8 reviews approved (decidiq#3628, openregister#23451 #23516 #23517 #23489 #23506, dossiq#11212, opencatalogi#4210); two review posts refused by auto mode
 - 2027-01-01T10:37:40Z jc-1 run-end 13m reason:other: auto mode refused two review posts (decidiq#3630, dossiq#11211), released claims stories:none
 2027-01-01T10:39:17Z jc-3 start pat-check jc as=juanclaude-conduction verdict=NO-GRAPHQL config skill:yes reviewskill:yes
+2027-01-01T10:49:11Z jc-3 end ConductionNL/portaliq#5083 slice PlainDates test, portaliq#6146; review pipelinq#6841 approved (auto-merge call refused by auto mode, not retried)
+- 2027-01-01T10:49:11Z jc-3 run-end 22m reason:other: auto mode refused one auto-merge call; review queue empty, stories:ConductionNL/portaliq#5083
