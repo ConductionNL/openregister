@@ -305,6 +305,7 @@ declaration, so no seed row can ever admit a provider.
 - **WHEN** the credential-broker Repair step runs on a fresh install
 - **THEN** the `credentialProviderApproval` schema exists in the credential-broker
   register with its seed rows
+- @e2e exclude an install step with no screen; asserted by phpunit:Repair\ImportCredentialBrokerRegisterTest::testAFreshInstallMaterialisesTheApprovalSchemaWithItsSeedRows (the importer receives the approval schema in the credential-broker register with its seed rows, each an `example-` row that is revoked with an all-zero digest)
 
 #### Scenario: Seed rows cannot admit anything
 

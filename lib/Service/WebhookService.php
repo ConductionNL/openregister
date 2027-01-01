@@ -290,17 +290,21 @@ class WebhookService implements WebhookServiceInterface {
 		}
 
 		$queue  = $this->deliveryQueue();
-		$queued = $queue->queueDeliveries(webhooks: $webhooks, event: $event, skips: $this->broadcastSkips(...));
+		$queued = $queue->queueDeliveries(webhooks: $webhooks, event: $event);
 		$queue->logDispatch(eventName: $eventName, counts: ['count' => count($webhooks), 'queued' => $queued]);
 	}//end dispatch()
 
 	/**
-	 * The queue of this service's delivery jobs.
+	 * The queue of this service's delivery jobs, which skips what a broadcast does not deliver.
 	 *
 	 * @return WebhookDeliveryQueue
 	 */
 	private function deliveryQueue(): WebhookDeliveryQueue {
-		return new WebhookDeliveryQueue(jobList: $this->dispatch->jobList, logger: $this->logger);
+		return new WebhookDeliveryQueue(
+			jobList: $this->dispatch->jobList,
+			logger: $this->logger,
+			skips: $this->broadcastSkips(...)
+		);
 	}//end deliveryQueue()
 
 	/**

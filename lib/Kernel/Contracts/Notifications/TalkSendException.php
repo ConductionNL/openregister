@@ -11,8 +11,8 @@
  * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
  * SPDX-License-Identifier: EUPL-1.2
  *
- * @category Service
- * @package  OCA\OpenRegister\Service\Notification
+ * @category Contracts
+ * @package  OCA\OpenRegister\Kernel\Contracts\Notifications
  *
  * @author    Conduction Development Team <dev@conduction.nl>
  * @copyright 2026 Conduction B.V.
@@ -25,7 +25,7 @@
 
 declare(strict_types=1);
 
-namespace OCA\OpenRegister\Notifications\Service\Notification;
+namespace OCA\OpenRegister\Kernel\Contracts\Notifications;
 
 use RuntimeException;
 
