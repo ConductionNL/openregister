@@ -1122,7 +1122,6 @@
   "lib/Service/Object/PermissionCheckInterface.php",
   "lib/Service/Object/PermissionCheckOptions.php",
   "lib/Service/Object/PlannedAccountsCheck.php",
-  "lib/Service/Object/RouteUrlTemplate.php",
   "lib/Service/Object/SaveObject/ObjectSlugSeedInterface.php",
   "lib/Service/Object/SaveObject/SlugRequest.php",
   "lib/Service/Object/ServerFilledProperty.php",
