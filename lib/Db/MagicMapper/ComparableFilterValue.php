@@ -70,6 +70,20 @@ final class ComparableFilterValue {
 			return $this->comparableList(values: $value, propertyType: $propertyType);
 		}
 
+		return $this->scalarValue(value: $value, propertyType: $propertyType);
+	}//end of()
+
+	/**
+	 * The comparable form of one scalar value, by the property's type.
+	 *
+	 * @param mixed  $value        A scalar filter value.
+	 * @param string $propertyType The property's declared JSON-Schema type.
+	 *
+	 * @return mixed The value in its comparable form.
+	 *
+	 * @SuppressWarnings(PHPMD.StaticAccess) UntypedProperty is the one rule for an untyped property.
+	 */
+	private function scalarValue(mixed $value, string $propertyType): mixed {
 		if ($propertyType === 'boolean') {
 			return $this->booleanColumnValue(value: $value);
 		}
@@ -89,7 +103,7 @@ final class ComparableFilterValue {
 
 		// `'true'` or `'false'`, the value's JSON spelling.
 		return var_export($value, true);
-	}//end of()
+	}//end scalarValue()
 
 	/**
 	 * Map a value list or an operator bag element by element.

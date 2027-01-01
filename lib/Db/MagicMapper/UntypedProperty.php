@@ -140,6 +140,19 @@ final class UntypedProperty {
 			return $value;
 		}
 
+		return self::stringFilterText(value: $value);
+	}//end filterText()
+
+	/**
+	 * The JSON text of a string filter value: a bare JSON literal as itself, any other text as a JSON string.
+	 *
+	 * @param string $value The filter value.
+	 *
+	 * @return string
+	 *
+	 * @spec openspec/specs/magic-table-columns/spec.md#requirement-an-untyped-property-keeps-the-json-type-of-its-values-req-mtc-006
+	 */
+	private static function stringFilterText(string $value): string {
 		$isLiteral = in_array($value, ['true', 'false', 'null'], true) === true
 			|| preg_match('/^-?(0|[1-9][0-9]*)(\.[0-9]+)?([eE][+-]?[0-9]+)?$/', $value) === 1;
 		if ($isLiteral === true) {
@@ -147,7 +160,7 @@ final class UntypedProperty {
 		}
 
 		return (string) json_encode($value, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES);
-	}//end filterText()
+	}//end stringFilterText()
 
 	/**
 	 * The facet bucket key of one stored JSON text: a string as itself, `true` and `false` as their words.

@@ -1873,30 +1873,15 @@ class MagicFacetHandler {
 	 *
 	 * @SuppressWarnings(PHPMD.StaticAccess) UntypedProperty is the one rule for an untyped property.
 	 */
-	private function facetColumnRef(TableTermsFacet $facet, string $ref): string {
+	private function facetColumnRef(TableTermsFacet $facet, string $ref): string|\OCP\DB\QueryBuilder\IQueryFunction {
 		if ($this->isUntypedFacet(facet: $facet) === false) {
 			return $ref;
 		}
 
-		return UntypedProperty::textCast(ref: $ref, isPostgres: $this->db->getDatabasePlatform() instanceof \Doctrine\DBAL\Platforms\PostgreSQLPlatform);
+		$isPostgres = $this->db->getDatabasePlatform() instanceof \Doctrine\DBAL\Platforms\PostgreSQLPlatform;
+
+		return $this->db->getQueryBuilder()->createFunction(UntypedProperty::textCast(ref: $ref, isPostgres: $isPostgres));
 	}//end facetColumnRef()
-
-	/**
-	 * A facet column to select: a plain column stays a name the builder quotes, a cast is an expression.
-	 *
-	 * @param IQueryBuilder $queryBuilder The query the column is selected in.
-	 * @param string        $ref          The column reference the facet groups by.
-	 * @param string        $plain        The reference of the column without a cast.
-	 *
-	 * @return string|\OCP\DB\QueryBuilder\IQueryFunction
-	 */
-	private function selectableRef(IQueryBuilder $queryBuilder, string $ref, string $plain): string|\OCP\DB\QueryBuilder\IQueryFunction {
-		if ($ref === $plain) {
-			return $ref;
-		}
-
-		return $queryBuilder->createFunction($ref);
-	}//end selectableRef()
 
 	/**
 	 * The buckets of an untyped column: one per JSON value, counted once, in count order.
@@ -1946,14 +1931,13 @@ class MagicFacetHandler {
 	 * @return IQueryBuilder The query, grouped per value.
 	 */
 	private function unscopedTermsQuery(TableTermsFacet $facet): IQueryBuilder {
-		$field = $this->facetColumnRef(facet: $facet, ref: $facet->field);
+		$selected = $this->facetColumnRef(facet: $facet, ref: $facet->field);
 		$queryBuilder = $this->db->getQueryBuilder();
-		$selected = $this->selectableRef(queryBuilder: $queryBuilder, ref: $field, plain: $facet->field);
 		$queryBuilder->selectAlias($selected, 'facet_value')
 			->addSelect($queryBuilder->createFunction('COUNT(*) as doc_count'))
 			->from($facet->tableName)
 			->groupBy($selected);
-		$this->orderFacetGroups(queryBuilder: $queryBuilder, columnRef: $field);
+		$this->orderFacetGroups(queryBuilder: $queryBuilder, columnRef: (string) $selected);
 		$this->applyBaseFilters(queryBuilder: $queryBuilder, facet: $facet);
 
 		return $queryBuilder;
@@ -1977,12 +1961,11 @@ class MagicFacetHandler {
 			query: $facet->baseQuery,
 			table: new MagicReadTable(schema: $facet->schema, registerId: $facet->register->getId(), tableName: $facet->tableName)
 		);
-		$columnRef = $this->facetColumnRef(facet: $facet, ref: "t.{$facet->field}");
-		$selected = $this->selectableRef(queryBuilder: $queryBuilder, ref: $columnRef, plain: "t.{$facet->field}");
+		$selected = $this->facetColumnRef(facet: $facet, ref: "t.{$facet->field}");
 		$queryBuilder->selectAlias($selected, 'facet_value')
 			->addSelect($queryBuilder->createFunction('COUNT(*) as doc_count'))
 			->groupBy($selected);
-		$this->orderFacetGroups(queryBuilder: $queryBuilder, columnRef: $columnRef);
+		$this->orderFacetGroups(queryBuilder: $queryBuilder, columnRef: (string) $selected);
 
 		return $queryBuilder;
 	}//end scopedTermsQuery()
