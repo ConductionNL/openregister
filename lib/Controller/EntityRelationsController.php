@@ -54,6 +54,7 @@ use OCP\AppFramework\Db\DoesNotExistException;
 use OCP\AppFramework\Http;
 use OCP\AppFramework\Http\JSONResponse;
 use OCP\IRequest;
+use OCP\IUser;
 
 /**
  * Handles the PATCH endpoint for entity-relation decision metadata.
@@ -134,22 +135,43 @@ class EntityRelationsController extends Controller {
 			return new JSONResponse(data: ['error' => 'unauthenticated'], statusCode: Http::STATUS_UNAUTHORIZED);
 		}
 
+		$patch = $this->patchFor(id: $id, user: $user);
+		if ($patch instanceof JSONResponse) {
+			return $patch;
+		}
+
+		return $this->decisions->answer(patch: $patch, body: $this->patchBody());
+	}//end update()
+
+	/**
+	 * The PATCH of one relation by this user, or the answer that refuses it
+	 * (404 for an unknown relation, or the refusal of {@see self::refusePatch()}).
+	 *
+	 * @param int   $id   Relation row id.
+	 * @param IUser $user The signed-in user.
+	 *
+	 * @return EntityRelationPatch|JSONResponse The patch, or the refusing answer.
+	 */
+	private function patchFor(int $id, IUser $user): EntityRelationPatch|JSONResponse {
 		$relation = $this->findRelation(id: $id);
 		if ($relation instanceof JSONResponse) {
 			return $relation;
 		}
 
 		$patch = new EntityRelationPatch(id: $id, relation: $relation, user: $user);
-		$refusal = $this->refusePatch(patch: $patch);
-		if ($refusal !== null) {
-			return $refusal;
-		}
+		return ($this->refusePatch(patch: $patch) ?? $patch);
+	}//end patchFor()
 
+	/**
+	 * The request's JSON body fields, without the keys the framework injects.
+	 *
+	 * @return array<string, mixed> The body fields.
+	 */
+	private function patchBody(): array {
 		$body = $this->request->getParams();
-		// Strip framework-injected keys; only the JSON body fields remain candidates.
 		unset($body['id'], $body['_route']);
-		return $this->decisions->answer(patch: $patch, body: $body);
-	}//end update()
+		return $body;
+	}//end patchBody()
 
 	/**
 	 * Load the relation row, answering 404 when it does not exist.
