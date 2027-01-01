@@ -3312,3 +3312,4 @@ pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=prese
 2027-01-01T04:04:26Z bb-4 start pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL config skill:yes reviewskill:yes
 2027-01-01T04:16:26Z bb-8 end ConductionNL/decidiq#3687 PR #3690 merged; its phpmd check was red (coupling 15 of 14), fixed in PR #3691 (auto-merge on)
 2027-01-01T04:12:34Z bb-5 start pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL config skill:yes reviewskill:no
+2027-01-01T04:31:36Z bb-8 end ConductionNL/decidiq#3687 phpmd fix moved from #3691 (hotfix/ branch, Hydra Gates diffed vs beta) to #3695 (feature/ branch, auto-merge on); needs a fresh review
