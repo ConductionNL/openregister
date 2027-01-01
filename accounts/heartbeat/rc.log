@@ -2457,3 +2457,5 @@ pat-check rc as=Rubenclaude-conduction expected=Rubenclaude-conduction pat=prese
 2027-01-01T09:46:27Z rc-2 end ConductionNL/pipelinq#6331 slice Command PR 6823
 2027-01-01T09:46:27Z rc-2 run-end 25m reason:other: auto mode refused one review post; took a coverage slice stories:ConductionNL/pipelinq#6331
 2027-01-01T09:49:56Z rc-2 run-end 25m reason:other: auto mode refused one review post; built four deprecation slices of pipelinq#6331 (PRs 6823, 6824, 6826, 6828) stories:ConductionNL/pipelinq#6331
+- 2027-01-01T10:10:41Z rc-1 end ConductionNL/integriq#5873 NotificatiesAbonnementen slice, PR #6262; pipelinq#6331 BackgroundJob slice PR #6821; keepiq#2733 Backup and BackgroundJob PR #3267; openregister#21634 phpmd exclusion PR #23555; approved learniq#4413, integriq#5738, openregister#21984, openregister#17230, decidiq#3629, larpinq#1772; approval post of dossiq#11202 refused by auto mode, unclaimed
+- 2027-01-01T10:10:41Z rc-1 run-end 45m reason:other: used the run; the promotion approval of dossiq#11202 was refused by auto mode stories:ConductionNL/integriq#5873,ConductionNL/pipelinq#6331,ConductionNL/keepiq#2733,ConductionNL/openregister#21634
