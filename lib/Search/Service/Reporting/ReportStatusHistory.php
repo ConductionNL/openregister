@@ -47,8 +47,14 @@ class ReportStatusHistory {
 	/**
 	 * The metrics a status history section may take; all but count read `duration`.
 	 * `median` and `p90` interpolate as the spreadsheet PERCENTILE.INC rule does (ReportDistribution).
+	 * `bottleneck` is the median in hours times the number of visits, whatever the `durationUnit`.
 	 */
-	public const METRICS = ['count', 'avg', 'sum', 'min', 'max', 'median', 'p90'];
+	public const METRICS = ['count', 'avg', 'sum', 'min', 'max', 'median', 'p90', 'bottleneck'];
+
+	/**
+	 * The seconds in the hour the `bottleneck` score counts in.
+	 */
+	private const BOTTLENECK_UNIT = 3600.0;
 
 	/**
 	 * The percentile rank of each percentile metric.
@@ -96,6 +102,11 @@ class ReportStatusHistory {
 		$buckets = self::bucketsOf(transitions: $transitions, groupBy: $plan['groupBy']);
 		if ($plan['groupBy'] === null) {
 			return [['key' => (string)($section['title'] ?? 'Total'), 'value' => self::measure(durations: ($buckets[''] ?? []), plan: $plan)]];
+		}
+
+		if ($plan['metric'] === 'bottleneck' && isset($section['orderBy']) === false) {
+			// A bottleneck ranking starts with the status where cases wait longest.
+			$section['orderBy'] = 'value';
 		}
 
 		return (new ReportSectionRows())->shaped(groups: self::measured(buckets: $buckets, plan: $plan), section: $section);
@@ -370,7 +381,7 @@ class ReportStatusHistory {
 	 *
 	 * @return int|float|null Null when a duration metric has no durations.
 	 *
-	 * @spec openspec/changes/report-status-history-percentiles/specs/rapportage-bi-export/spec.md#requirement-a-status-history-section-may-take-the-median-and-p90-of-the-time-per-status
+	 * @spec openspec/changes/report-status-history-bottleneck/specs/rapportage-bi-export/spec.md#requirement-a-status-history-section-may-score-the-bottleneck-per-status
 	 */
 	private static function measure(array $durations, array $plan): int|float|null {
 		if ($plan['metric'] === 'count') {
@@ -379,6 +390,12 @@ class ReportStatusHistory {
 
 		if ($durations === []) {
 			return null;
+		}
+
+		if ($plan['metric'] === 'bottleneck') {
+			$hours = self::secondsOf(durations: $durations, metric: 'median') / self::BOTTLENECK_UNIT;
+
+			return round($hours * (float)count($durations), 4);
 		}
 
 		return round(self::secondsOf(durations: $durations, metric: $plan['metric']) / (float)$plan['unit'], 4);
