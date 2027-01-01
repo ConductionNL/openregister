@@ -121,6 +121,11 @@ namespace OCA\OpenRegister\Service\ObjectSource {
 	}
 }
 
+namespace OCA\OpenRegister\Service\ObjectSource {
+	interface TablesSchemaReconcilerInterface extends \OCA\OpenRegister\Kernel\Contracts\Core\TablesSchemaReconcilerInterface {
+	}
+}
+
 namespace OCA\OpenRegister\Service {
 	interface PropertyRbacHandlerInterface extends \OCA\OpenRegister\Kernel\Contracts\Core\PropertyRbacHandlerInterface {
 	}
