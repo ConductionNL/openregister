@@ -29,12 +29,14 @@ use OCA\OpenRegister\Db\RuleRunMapper;
 use OCA\OpenRegister\Db\RuleRunSummaryMapper;
 use OCA\OpenRegister\Kernel\Contracts\NotificationTemplatesInterface;
 use OCA\OpenRegister\Kernel\Contracts\Notifications\NotificationStatisticsInterface;
+use OCA\OpenRegister\Kernel\Contracts\Processes\FailedFlowRunCountInterface;
 use OCA\OpenRegister\Service\OperationsConsoleFlowRuns;
 use OCA\OpenRegister\Service\OperationsConsoleJobs;
 use OCA\OpenRegister\Service\OperationsConsoleNotifications;
 use OCA\OpenRegister\Service\OperationsConsoleRules;
 use OCA\OpenRegister\Service\OperationsConsoleService;
 use OCA\OpenRegister\Service\OperationsRuns;
+use OCA\OpenRegister\Service\ProcessesServiceBindings;
 use OCP\BackgroundJob\IJobList;
 use OCP\DB\QueryBuilder\IExpressionBuilder;
 use OCP\DB\QueryBuilder\IQueryBuilder;
@@ -123,5 +125,17 @@ final class OperationsConsoleFlowRunsTest extends TestCase {
 
 		$this->assertSame(5, $jobs['failedFlowRuns']);
 		$this->assertSame(6, $jobs['attention'], 'One failed bulk job plus five failed flow runs.');
+	}
+
+	public function testTheConsoleReachesTheFlowRunsThroughTheProcessesPort(): void {
+		$this->assertSame(
+			OperationsConsoleFlowRuns::class,
+			ProcessesServiceBindings::BINDINGS[FailedFlowRunCountInterface::class] ?? null,
+			'The failed flow run count is bound to the flow run history.'
+		);
+		$this->assertInstanceOf(FailedFlowRunCountInterface::class, new OperationsConsoleFlowRuns($this->createStub(IDBConnection::class)));
+
+		$parameter = (new \ReflectionMethod(OperationsConsoleService::class, '__construct'))->getParameters()[3];
+		$this->assertSame(FailedFlowRunCountInterface::class, (string)$parameter->getType()?->getName(), 'The console names the port, not the Processes class.');
 	}
 }

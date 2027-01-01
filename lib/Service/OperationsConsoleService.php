@@ -50,6 +50,7 @@ namespace OCA\OpenRegister\Service;
 use DateInterval;
 use DateTime;
 use OCA\OpenRegister\BackgroundJob\RecordsItsRuns;
+use OCA\OpenRegister\Kernel\Contracts\Processes\FailedFlowRunCountInterface;
 use OCA\OpenRegister\Kernel\Contracts\Processes\OperationsRunsInterface;
 use OCP\BackgroundJob\IJob;
 use OCP\BackgroundJob\IJobList;
@@ -193,16 +194,16 @@ class OperationsConsoleService implements OperationsConsoleServiceInterface {
 	/**
 	 * Constructor.
 	 *
-	 * @param OperationsRunsInterface        $runs          The bulk jobs and rule-engine runs, through the Processes port
-	 * @param OperationsConsoleNotifications $notifications The notification dispatch history, queue and templates
-	 * @param IJobList                       $jobList       Nextcloud's background job list
-	 * @param OperationsConsoleFlowRuns|null $flowRuns      The flow run history, for counting failed flow runs
+	 * @param OperationsRunsInterface          $runs          The bulk jobs and rule-engine runs, through the Processes port
+	 * @param OperationsConsoleNotifications   $notifications The notification dispatch history, queue and templates
+	 * @param IJobList                         $jobList       Nextcloud's background job list
+	 * @param FailedFlowRunCountInterface|null $flowRuns      The failed flow runs, through the Processes port
 	 */
 	public function __construct(
 		private readonly OperationsRunsInterface $runs,
 		private readonly OperationsConsoleNotifications $notifications,
 		private readonly IJobList $jobList,
-		private readonly ?OperationsConsoleFlowRuns $flowRuns = null,
+		private readonly ?FailedFlowRunCountInterface $flowRuns = null,
 	) {
 	}//end __construct()
 
