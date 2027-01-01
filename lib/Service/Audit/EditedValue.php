@@ -23,7 +23,7 @@ namespace OCA\OpenRegister\Service\Audit;
 /**
  * A value before and after an edit; either side is null when absent.
  *
- * @spec openspec/changes/archive/2026-12-05-history-schema-and-settings-edits-audited/design.md
+ * @spec openspec/specs/audit-trail-immutable/spec.md
  */
 final readonly class EditedValue {
 	/**
@@ -45,7 +45,7 @@ final readonly class EditedValue {
 	 *
 	 * @return self
 	 *
-	 * @spec openspec/changes/archive/2026-12-05-history-schema-and-settings-edits-audited/design.md
+	 * @spec openspec/specs/audit-trail-immutable/spec.md
 	 */
 	public function at(string|int $key): self {
 		return new self(before: self::entry(map: $this->before, key: $key), after: self::entry(map: $this->after, key: $key));
@@ -56,7 +56,7 @@ final readonly class EditedValue {
 	 *
 	 * @return array<int, string|int>
 	 *
-	 * @spec openspec/changes/archive/2026-12-05-history-schema-and-settings-edits-audited/design.md
+	 * @spec openspec/specs/audit-trail-immutable/spec.md
 	 */
 	public function keys(): array {
 		return array_values(array_unique(array_merge(self::keysOf(value: $this->before), self::keysOf(value: $this->after)), SORT_REGULAR));
@@ -67,7 +67,7 @@ final readonly class EditedValue {
 	 *
 	 * @return bool
 	 *
-	 * @spec openspec/changes/archive/2026-12-05-history-schema-and-settings-edits-audited/design.md
+	 * @spec openspec/specs/audit-trail-immutable/spec.md
 	 */
 	public function bothMaps(): bool {
 		return self::isMap(value: $this->before) === true && self::isMap(value: $this->after) === true;

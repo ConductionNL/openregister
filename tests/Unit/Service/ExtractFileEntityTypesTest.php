@@ -77,6 +77,8 @@ use Psr\Log\LoggerInterface;
 #[UsesClass(\OCA\OpenRegister\Db\MagicMapper\StatisticsScope::class)]
 #[UsesClass(\OCA\OpenRegister\Files\Db\ChunkRelationCarryOver::class)]
 #[UsesClass(\OCA\OpenRegister\Kernel\Contracts\ListQuery::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Files\Service\DocumentChunker::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Files\Service\TextExtraction\OpenedFile::class)]
 class ExtractFileEntityTypesTest extends TestCase {
 
 	/**

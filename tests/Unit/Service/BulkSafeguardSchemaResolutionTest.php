@@ -75,11 +75,11 @@ use ReflectionMethod;
 #[UsesClass(\OCA\OpenRegister\Service\Object\SafeguardBatchRun::class)]
 #[UsesClass(\OCA\OpenRegister\Service\Object\SafeguardRejection::class)]
 #[UsesClass(\OCA\OpenRegister\Service\Object\PermissionAsk::class)]
-#[UsesClass(\OCA\OpenRegister\Contract\BulkBatchDefaults::class)]
 #[UsesClass(\OCA\OpenRegister\Db\MagicMapper\StatisticsScope::class)]
 #[UsesClass(\OCA\OpenRegister\Kernel\Contracts\ListQuery::class)]
 #[UsesClass(\OCA\OpenRegister\Service\Object\ObjectUpdateOptions::class)]
 #[UsesClass(\OCA\OpenRegister\Service\Object\PermissionCheckOptions::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\AppInfo\ClassAliasMap::class)]
 class BulkSafeguardSchemaResolutionTest extends TestCase {
 
 	/**

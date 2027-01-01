@@ -25,14 +25,13 @@ namespace OCA\OpenRegister\Tests\Unit\Architecture;
 use OCA\OpenRegister\Service\AuditHashService;
 use OCA\OpenRegister\Service\AuditRechainInterface;
 use OCA\OpenRegister\Service\ComplianceServiceBindings;
+use PHPUnit\Framework\Attributes\CoversNothing;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 use RecursiveDirectoryIterator;
 use RecursiveIteratorIterator;
 
-/**
- * @coversNothing
- */
+#[CoversNothing]
 final class E18AuditInterfaceBindingsTest extends TestCase {
 
 	/**

@@ -28,7 +28,7 @@ use OCA\OpenRegister\Search\Service\Reporting\ReportRenderService;
 use OCA\OpenRegister\Search\Service\Reporting\ReportStatisticsResolver;
 use OCA\OpenRegister\Search\Service\Reporting\ReportWriters;
 use OCA\OpenRegister\Search\Service\Reporting\SpreadsheetReportWriter;
-use OCA\OpenRegister\Service\Aggregation\AggregationRunnerInterface;
+use OCA\OpenRegister\Kernel\Contracts\Core\AggregationRunnerInterface;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 
@@ -42,7 +42,7 @@ final class ReportRenderServiceTest extends TestCase {
 	 * @return PdfReportWriter
 	 */
 	private function dataEchoingPdfWriter(): PdfReportWriter {
-		$pdf = $this->createMock(originalClassName: PdfReportWriter::class);
+		$pdf = $this->createMock(type: PdfReportWriter::class);
 		$pdf->method('write')->willReturnCallback(
 			callback: fn (array $dashboard, array $resolvedWidgets): string => json_encode(value: array_column(array: $resolvedWidgets, column_key: 'data'))
 		);
@@ -58,9 +58,9 @@ final class ReportRenderServiceTest extends TestCase {
 	 * @return ReportRenderService
 	 */
 	private function service(?ReportStatisticsResolver $statistics): ReportRenderService {
-		$runner = $this->createMock(originalClassName: AggregationRunnerInterface::class);
+		$runner = $this->createMock(type: AggregationRunnerInterface::class);
 		$runner->expects($this->never())->method('run');
-		$graphql = $this->createMock(originalClassName: GraphQLService::class);
+		$graphql = $this->createMock(type: GraphQLService::class);
 		$graphql->expects($this->never())->method('execute');
 
 		return new ReportRenderService(
@@ -71,7 +71,7 @@ final class ReportRenderServiceTest extends TestCase {
 				htmlWriter: new HtmlReportWriter(),
 				pdfWriter: $this->dataEchoingPdfWriter()
 			),
-			logger: $this->createMock(originalClassName: LoggerInterface::class),
+			logger: $this->createMock(type: LoggerInterface::class),
 			statistics: $statistics
 		);
 	}//end service()
@@ -83,7 +83,7 @@ final class ReportRenderServiceTest extends TestCase {
 	 */
 	public function testAStatisticsWidgetIsAnsweredByTheStatisticsResolver(): void {
 		$source = ['mode' => 'statistics', 'register' => 'zaken', 'schema' => 'zaak'];
-		$statistics = $this->createMock(originalClassName: ReportStatisticsResolver::class);
+		$statistics = $this->createMock(type: ReportStatisticsResolver::class);
 		$statistics->expects($this->once())->method('resolve')->with($source)->willReturn(['value' => 3]);
 
 		$rendered = $this->service(statistics: $statistics)->render(
@@ -114,7 +114,7 @@ final class ReportRenderServiceTest extends TestCase {
 	 * @return void
 	 */
 	public function testAnUnknownDataModeHasNoData(): void {
-		$statistics = $this->createMock(originalClassName: ReportStatisticsResolver::class);
+		$statistics = $this->createMock(type: ReportStatisticsResolver::class);
 		$statistics->expects($this->never())->method('resolve');
 
 		$rendered = $this->service(statistics: $statistics)->render(

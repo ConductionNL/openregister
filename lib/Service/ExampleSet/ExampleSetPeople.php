@@ -169,7 +169,7 @@ class ExampleSetPeople {
 			return 'kept';
 		}
 
-		$this->recordGroupName(run: $run, gid: $gid, names: ['old' => $current, 'new' => $displayName]);
+		$run->keepFirstGroupName(gid: $gid, names: ['old' => $current, 'new' => $displayName]);
 		$this->written(run: $run);
 
 		return 'named';
@@ -186,19 +186,6 @@ class ExampleSetPeople {
 	private static function isUnnamedGroup(string $current, string $gid): bool {
 		return $current === '' || $current === $gid;
 	}//end isUnnamedGroup()
-
-	/**
-	 * Keep the first name change recorded for a group, so a rerun does not overwrite the original.
-	 *
-	 * @param ExampleSetPeopleRun $run   The run.
-	 * @param string              $gid   The group id.
-	 * @param array<string,string> $names The old and the new display name.
-	 *
-	 * @return void
-	 */
-	private function recordGroupName(ExampleSetPeopleRun $run, string $gid, array $names): void {
-		$run->record['groupNames'][$gid] = ($run->record['groupNames'][$gid] ?? $names);
-	}//end recordGroupName()
 
 	/**
 	 * Add every declared membership the instance lacks, and record it.
@@ -514,30 +501,16 @@ class ExampleSetPeople {
 			return;
 		}
 
+		// An adopted account only gains what it lacks; a created one gets the whole profile.
 		$profile = $this->profileOf(run: $run, person: $person);
-		foreach ($this->profileReasons(uid: $uid, adopted: ($held === 'adopted'), profile: $profile) as $reason) {
+		$reasons = match ($held) {
+			'adopted' => $this->profiles->fillMissing(uid: $uid, profile: $profile),
+			default   => $this->profiles->apply(uid: $uid, profile: $profile),
+		};
+		foreach ($reasons as $reason) {
 			$run->report['dropped'][] = $reason;
 		}
 	}//end installProfile()
-
-	/**
-	 * Install a profile on an account and list what was dropped.
-	 *
-	 * An adopted account only gains what it lacks; a created one gets the whole profile.
-	 *
-	 * @param string $uid     The account.
-	 * @param bool   $adopted Whether the account was adopted rather than created.
-	 * @param array  $profile The profile.
-	 *
-	 * @return array The reasons the profile dropped something.
-	 */
-	private function profileReasons(string $uid, bool $adopted, array $profile): array {
-		if ($adopted === true) {
-			return $this->profiles->fillMissing(uid: $uid, profile: $profile);
-		}
-
-		return $this->profiles->apply(uid: $uid, profile: $profile);
-	}//end profileReasons()
 
 	/**
 	 * The profile of a cast person, dated today in the plan's time zone.

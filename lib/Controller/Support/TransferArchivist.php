@@ -22,6 +22,7 @@ declare(strict_types=1);
 
 namespace OCA\OpenRegister\Controller\Support;
 
+use OCA\OpenRegister\Service\Archival\ArchivistRole;
 use OCP\IGroupManager;
 use OCP\IUserSession;
 
@@ -35,7 +36,7 @@ final class TransferArchivist {
 	/**
 	 * The group whose members may approve a transfer list.
 	 */
-	public const GROUP = 'archivaris';
+	public const GROUP = ArchivistRole::GROUP;
 
 	/**
 	 * Constructor.
@@ -74,6 +75,6 @@ final class TransferArchivist {
 			return false;
 		}
 
-		return $this->groupManager->isInGroup($uid, self::GROUP) === true || $this->groupManager->isAdmin($uid) === true;
+		return (new ArchivistRole(groupManager: $this->groupManager))->isArchivistOrAdmin(uid: $uid);
 	}//end mayApprove()
 }//end class

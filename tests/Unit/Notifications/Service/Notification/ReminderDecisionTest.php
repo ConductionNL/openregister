@@ -26,11 +26,10 @@ use DateTimeImmutable;
 use OCA\OpenRegister\Notifications\Db\ReminderProgress;
 use OCA\OpenRegister\Notifications\Service\Notification\ReminderDecision;
 use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 
-/**
- * @uses   \OCA\OpenRegister\Notifications\Db\ReminderProgress
- */
+#[UsesClass(\OCA\OpenRegister\Notifications\Db\ReminderProgress::class)]
 #[CoversClass(\OCA\OpenRegister\Notifications\Service\Notification\ReminderDecision::class)]
 class ReminderDecisionTest extends TestCase {
 

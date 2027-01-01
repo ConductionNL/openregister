@@ -405,7 +405,7 @@ class Schema extends Entity implements JsonSerializable, SchemaInterface {
 	 *
 	 * @var boolean Whether this schema opts in to its own Smart Picker entry (default: false)
 	 *
-	 * @spec openspec/changes/schema-scoped-smart-picker/design.md#d2a
+	 * @spec openspec/specs/schema-scoped-reference-providers/spec.md
 	 */
 	protected bool $smartPickerEnabled = false;
 
@@ -1337,7 +1337,7 @@ class Schema extends Entity implements JsonSerializable, SchemaInterface {
 	 * @return array{provider: string, readOnly?: bool, config?: array}|null
 	 *                                                                       The parsed object-source declaration, or null when absent/invalid.
 	 *
-	 * @spec openspec/changes/object-source-providers/tasks.md#task-2.2
+	 * @spec openspec/specs/object-source-providers/spec.md
 	 * @spec openspec/specs/saved-search-views/spec.md#requirement-req-qtype-001-a-saved-view-can-back-a-read-only-record-type
 	 */
 	#[\Override]
@@ -1783,7 +1783,7 @@ class Schema extends Entity implements JsonSerializable, SchemaInterface {
 	 * @return bool True if a schema-scoped Smart Picker provider for this
 	 *              schema should be functionally active
 	 *
-	 * @spec openspec/changes/schema-scoped-smart-picker/design.md#d2a
+	 * @spec openspec/specs/schema-scoped-reference-providers/spec.md
 	 */
 	#[\Override]
 	public function isSmartPickerEnabled(): bool {
@@ -1799,7 +1799,7 @@ class Schema extends Entity implements JsonSerializable, SchemaInterface {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/schema-scoped-smart-picker/design.md#d2a
+	 * @spec openspec/specs/schema-scoped-reference-providers/spec.md
 	 */
 	#[\Override]
 	public function setSmartPickerEnabled(bool $smartPickerEnabled): void {

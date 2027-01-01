@@ -33,6 +33,7 @@ use PHPUnit\Framework\TestCase;
 
 #[CoversClass(\OCA\OpenRegister\Service\ActiveOrganisationReader::class)]
 #[UsesClass(\OCA\OpenRegister\Db\Organisation::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\AppInfo\ClassAliasMap::class)]
 class ActiveOrganisationReaderTest extends TestCase {
 
 	/**

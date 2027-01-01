@@ -25,7 +25,7 @@ namespace OCA\OpenRegister\Tests\Unit\Search\Service\Reporting;
 use DateTimeImmutable;
 use InvalidArgumentException;
 use OCA\OpenRegister\Search\Controller\Support\AggregationControllerServices;
-use OCA\OpenRegister\Service\Aggregation\AggregationRunnerInterface;
+use OCA\OpenRegister\Kernel\Contracts\Core\AggregationRunnerInterface;
 use OCA\OpenRegister\Search\Service\Aggregation\TimeseriesRequestValidator;
 use OCA\OpenRegister\Search\Service\Reporting\ReportCondition;
 use OCA\OpenRegister\Search\Service\Reporting\ReportConditionCount;

@@ -23,14 +23,12 @@ use OCP\DB\Schema\ITable;
 use OCA\OpenRegister\Migration\Version1Date20260723000000;
 use OCP\DB\ISchemaWrapper;
 use OCP\Migration\IOutput;
-use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 
 /**
  * Each table swaps its own narrow index for its own wide one, and a table without the columns is left alone.
  */
-#[CoversClass(Version1Date20260723000000::class)]
 class Version1Date20260723000000Test extends TestCase {
 
 	/**

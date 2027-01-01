@@ -703,17 +703,12 @@ class ConfigurationService implements ConfigurationServiceInterface {
 		try {
 			return $this->recordRemoteVersion(configuration: $configuration, sourceUrl: $sourceUrl);
 		} catch (GuzzleException $e) {
-			$configId = $configuration->getId();
-			$this->logger->error(
-				message: "[ConfigurationService] Failed to check remote version for configuration {$configId}: {$e->getMessage()}",
-				context: $this->logContext()
-			);
+			$message = "[ConfigurationService] Failed to check remote version for configuration {$configuration->getId()}: {$e->getMessage()}";
+			$this->logger->error(message: $message, context: $this->logContext());
 			throw $e;
 		} catch (Exception $e) {
-			$this->logger->error(
-				message: '[ConfigurationService] Unexpected error checking remote version: '.$e->getMessage(),
-				context: $this->logContext()
-			);
+			$message = '[ConfigurationService] Unexpected error checking remote version: '.$e->getMessage();
+			$this->logger->error(message: $message, context: $this->logContext());
 			return null;
 		}//end try
 	}//end checkVersionAt()
@@ -768,19 +763,15 @@ class ConfigurationService implements ConfigurationServiceInterface {
 	 */
 	private function remoteSourceUrl(Configuration $configuration): ?string {
 		if ($configuration->isRemoteSource() === false) {
-			$this->logger->info(
-				message: '[ConfigurationService] Configuration is not from a remote source, skipping version check',
-				context: $this->logContext()
-			);
+			$message = '[ConfigurationService] Configuration is not from a remote source, skipping version check';
+			$this->logger->info(message: $message, context: $this->logContext());
 			return null;
 		}
 
 		$sourceUrl = $configuration->getSourceUrl();
 		if (empty($sourceUrl) === true) {
-			$this->logger->warning(
-				message: '[ConfigurationService] Configuration has no source URL, cannot check remote version',
-				context: $this->logContext()
-			);
+			$message = '[ConfigurationService] Configuration has no source URL, cannot check remote version';
+			$this->logger->warning(message: $message, context: $this->logContext());
 			return null;
 		}
 

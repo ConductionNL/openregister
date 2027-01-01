@@ -23,7 +23,6 @@ use PHPUnit\Framework\TestCase;
 /**
  * The applications table is created once, with its lookup indexes and quota columns.
  *
- * @covers \OCA\OpenRegister\Migration\Version1Date20251101120000
  */
 class Version1Date20251101120000Test extends TestCase {
 	use SchemaTableMockTrait;

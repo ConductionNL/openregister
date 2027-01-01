@@ -22,11 +22,11 @@ declare(strict_types=1);
 namespace OCA\OpenRegister\Tests\Unit\Notifications\Service\Timeline;
 
 use OCA\OpenRegister\Notifications\Service\Timeline\OptionalPayloadString;
-use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\CoversTrait;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 
-#[CoversClass(\OCA\OpenRegister\Notifications\Service\Timeline\OptionalPayloadString::class)]
+#[CoversTrait(\OCA\OpenRegister\Notifications\Service\Timeline\OptionalPayloadString::class)]
 final class OptionalPayloadStringTest extends TestCase {
 	/**
 	 * A host that exposes the trait's private readers.
