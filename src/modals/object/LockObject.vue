@@ -123,16 +123,31 @@ export default {
 		},
 
 		/**
-		 * Lock the object, for the process and duration given, if any.
+		 * Lock the object, for the process and duration given, if any. The
+		 * object's register-schema type is registered with the store first, as
+		 * the store's `lockObject(type, objectId, options)` expects.
 		 *
 		 * @return {Promise<object>} The store's answer
+		 * @throws {Error} When the object lacks its register, schema or id
 		 */
 		requestLock() {
-			return objectStore.lockObject(
-				objectStore.objectItem.id,
-				this.process || undefined,
-				this.duration || undefined,
-			)
+			const self = objectStore.objectItem?.['@self']
+			const register = self?.register
+			const schema = self?.schema
+			const id = objectStore.objectItem?.id || self?.id
+			if (!register || !schema || !id) {
+				throw new Error(t('openregister', 'Failed to lock object'))
+			}
+
+			const type = `${register}-${schema}`
+			if (!objectStore.objectTypes?.includes(type)) {
+				objectStore.registerObjectType(type, schema, register)
+			}
+
+			return objectStore.lockObject(type, id, {
+				process: this.process || undefined,
+				duration: this.duration || undefined,
+			})
 		},
 	},
 }
