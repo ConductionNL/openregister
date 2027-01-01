@@ -41,6 +41,13 @@ interface RegisterDescriptorServiceInterface {
 	public const STATE_BEHIND = 'behind';
 
 	/**
+	 * The register is at the shipped version but misses a schema its app ships; the row names the slugs in `missingSchemas`.
+	 *
+	 * @var string
+	 */
+	public const STATE_INCOMPLETE = 'incomplete';
+
+	/**
 	 * The app declares a register that does not exist on this instance.
 	 *
 	 * @var string

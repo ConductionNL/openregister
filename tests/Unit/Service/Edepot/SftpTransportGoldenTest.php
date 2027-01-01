@@ -25,16 +25,17 @@ namespace OCA\OpenRegister\Tests\Unit\Service\Edepot;
 
 use OCA\OpenRegister\Service\Edepot\Transport\SftpTransport;
 use PHPUnit\Framework\Attributes\CoversClass;
-use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\Attributes\PreserveGlobalState;
 use PHPUnit\Framework\Attributes\RunTestsInSeparateProcesses;
+use PHPUnit\Framework\Attributes\UsesClass;
+use PHPUnit\Framework\Attributes\UsesTrait;
 use PHPUnit\Framework\TestCase;
 use phpseclib4\Net\SFTP;
 use Psr\Log\AbstractLogger;
 use Stringable;
 
 #[CoversClass(\OCA\OpenRegister\Service\Edepot\Transport\SftpTransport::class)]
-#[UsesClass(\OCA\OpenRegister\Service\Edepot\Transport\SipTransportSteps::class)]
+#[UsesTrait(\OCA\OpenRegister\Service\Edepot\Transport\SipTransportSteps::class)]
 #[UsesClass(\OCA\OpenRegister\Service\Edepot\Transport\TransportResult::class)]
 #[RunTestsInSeparateProcesses]
 #[PreserveGlobalState(false)]

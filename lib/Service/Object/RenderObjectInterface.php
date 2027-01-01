@@ -56,6 +56,17 @@ interface RenderObjectInterface {
 	public function resolveTranslationsForRows(array &$rows): void;
 
 	/**
+	 * Replace the stored temporal calculation values on a batch of un-rendered list rows with today's values.
+	 *
+	 * @param array $rows Result rows by reference. Each entity row is changed in place.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/changes/temporal-values-without-sweep/specs/computed-fields/spec.md#requirement-a-temporal-value-is-derived-when-the-object-is-read
+	 */
+	public function applyTemporalValuesToRows(array &$rows): void;
+
+	/**
 	 * Resolve the declared lenses on a batch of un-rendered list rows.
 	 *
 	 * @param array $rows  Result rows by reference; ObjectEntity rows are mutated in place.

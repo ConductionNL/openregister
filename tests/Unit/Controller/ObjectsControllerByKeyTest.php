@@ -53,7 +53,6 @@ use Psr\Log\LoggerInterface;
  * A schema without identity, a key with a part missing, no match and more than one match are refused the same way by all four.
  */
 #[CoversClass(\OCA\OpenRegister\Controller\ObjectsController::class)]
-#[UsesClass(\OCA\OpenRegister\Contract\ObjectFindOptions::class)]
 #[UsesClass(\OCA\OpenRegister\Controller\Support\ControllerSession::class)]
 #[UsesClass(\OCA\OpenRegister\Controller\Support\FormerSlugSignal::class)]
 #[UsesClass(\OCA\OpenRegister\Controller\Support\GeoServices::class)]
@@ -78,8 +77,6 @@ use Psr\Log\LoggerInterface;
 #[UsesClass(\OCA\OpenRegister\Controller\Support\ObjectTarget::class)]
 #[UsesClass(\OCA\OpenRegister\Controller\Support\ObjectUpdate::class)]
 #[UsesClass(\OCA\OpenRegister\Controller\Support\WriteCaller::class)]
-#[UsesClass(\OCA\OpenRegister\Contract\ObjectDeletion::class)]
-#[UsesClass(\OCA\OpenRegister\Contract\ObjectFindTarget::class)]
 #[UsesClass(\OCA\OpenRegister\Service\Object\PermissionCheckOptions::class)]
 #[UsesClass(\OCA\OpenRegister\Controller\Support\LazyObjectTransfer::class)]
 #[UsesClass(\OCA\OpenRegister\AppInfo\ClassAliasMap::class)]

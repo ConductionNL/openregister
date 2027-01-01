@@ -22,7 +22,6 @@ use PHPUnit\Framework\TestCase;
 /**
  * Adds the nullable size in bytes to the search trails table, once, and says so.
  *
- * @covers \OCA\OpenRegister\Migration\Version1Date20250831120000
  */
 final class Version1Date20250831120000CoverageTest extends TestCase {
 	use SchemaTableMockTrait;
