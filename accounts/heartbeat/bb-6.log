@@ -109,4 +109,4 @@ pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=prese
 2027-01-01T17:20:46Z bb-6 start pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL config skill:yes reviewskill:yes
 2027-01-01T17:43:35Z bb-6 end ConductionNL/thematiq#4655 slices: PR #4673 (title band), widget card title branch pushed
 2027-01-01T17:43:35Z bb-6 end ConductionNL/filinq#3507 PR #3538 opened, delete branch pushed
-- 2027-01-01T17:43:35Z bb-6 run-end 32m reason:other: story slices pushed, search rate limit (secondary) blocked picking more stories:thematiq#4655,filinq#3507
+- 2027-01-01T17:47:38Z bb-6 run-end 30m reason:other: two stories sliced and pushed; only a large review (thematiq#4669) left and too little time; story search hit GitHub's secondary limit once stories:thematiq#4655,filinq#3507
