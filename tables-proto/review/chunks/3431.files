@@ -1,0 +1,16 @@
+lib/Migration/ConvertWidgetFiltersToGroups.php
+lib/Model/RowListQuery.php
+lib/Service/AggregateService.php
+lib/Service/AggregationService.php
+lib/Service/WidgetFilterConverter.php
+playwright/e2e/context-stat-widgets.spec.ts
+src/modules/grid/ListEditor.vue
+src/modules/grid/widgets/StatWidget.vue
+src/modules/grid/widgets/aggregate.js
+src/modules/grid/widgets/statFormat.js
+src/shared/components/ncVue/NcStatsBlock.vue
+tests/frontend/statFormat.test.mjs
+tests/unit/Migration/ConvertWidgetFiltersToGroupsTest.php
+tests/unit/Model/RowListQueryTest.php
+tests/unit/Service/AggregateServiceTest.php
+tests/unit/Service/WidgetFilterConverterTest.php
