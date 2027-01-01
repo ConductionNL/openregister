@@ -2004,13 +2004,25 @@ class OrganisationService implements OrganisationServiceInterface, DefaultOrgani
 			return $reason;
 		}
 
-		$this->forgetStoredActiveOrganisation(userId: $userId);
-		$this->platform->logger->debug(
-			message: "[OrganisationService] Cleared {$reason} active organisation",
-			context: ['file' => __FILE__, 'line' => __LINE__, 'userId' => $userId, 'organisationUuid' => $activeUuid]
-		);
+		$this->dropStoredActiveOrganisation(reason: $reason, context: ['userId' => $userId, 'organisationUuid' => $activeUuid]);
 		return null;
 	}//end findStoredActiveOrganisation()
+
+	/**
+	 * Clear a stored active organisation the user may no longer use, and log why.
+	 *
+	 * @param string                                          $reason  Why it is cleared, as the log names it.
+	 * @param array{userId: string, organisationUuid: string} $context The user and the stored organisation.
+	 *
+	 * @return void
+	 */
+	private function dropStoredActiveOrganisation(string $reason, array $context): void {
+		$this->forgetStoredActiveOrganisation(userId: $context['userId']);
+		$this->platform->logger->debug(
+			message: "[OrganisationService] Cleared {$reason} active organisation",
+			context: ['file' => __FILE__, 'line' => __LINE__, 'userId' => $context['userId'], 'organisationUuid' => $context['organisationUuid']]
+		);
+	}//end dropStoredActiveOrganisation()
 
 	/**
 	 * Clear a stored active organisation the user may no longer use, from config and cache.
