@@ -3384,3 +3384,5 @@ pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=prese
 2027-01-01T07:26:01Z bb-7 start pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL config skill:yes reviewskill:yes
 - 2027-01-01T07:33:34Z bb-8 start pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL config skill:yes reviewskill:yes
 2027-01-01T07:45:10Z bb-1 start pat-check bb as=bobdebouwer-conduction verdict=NO-GRAPHQL config skill:yes reviewskill:yes
+- 2027-01-01T07:53:46Z bb-1 end ConductionNL/humaniq#1748 slice PR #2252; reviewed integriq#6258 and openregister#23543 (APPROVE)
+- 2027-01-01T07:53:46Z bb-1 run-end 30m reason:other: tool slowness (review-queue list timeouts), slice and two reviews done stories:ConductionNL/humaniq#1748
