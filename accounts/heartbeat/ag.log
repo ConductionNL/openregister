@@ -1948,3 +1948,4 @@ pat-check ag as=algorithm-conduction expected=algorithm-conduction pat=present s
 - 2027-01-01T21:38:39Z ag-3 start pat-check ag as=algorithm-conduction expected=algorithm-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL config skill:yes reviewskill:no
 - 2027-01-01T21:43:07Z ag-3 review opencatalogi#4232 CHANGES (Hydra Gates red on head, spec test names wrong, status param leak)
 - 2027-01-01T21:43:07Z ag-3 run-end 20m reason:other: one review done, session stopped before a second item stories:ConductionNL/opencatalogi#4232
+2027-01-01T21:47:40Z ag-8 note correction: hermiq#3281 branch head is 84eb9fe7 (the end line above named a wrong head)
