@@ -3423,7 +3423,11 @@ pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=prese
 - 2027-01-01T09:47:42Z bb-5 run-end 40m reason:other: review queue emptied by claims (remaining items held by siblings), no story started stories:none
 2027-01-01T09:27:28Z bb-7 start pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL config skill:yes reviewskill:yes
 2027-01-01T09:33:04Z bb-8 start pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL config skill:yes reviewskill:yes
+2027-01-01T10:12:29Z bb-8 end ConductionNL/decidiq#3647 PRs #3726 (member refusals e2e), #3727 (remove dialog), #3728 (add dialog), #3729 (submitter name), draft story nextcloud-vue#3950; reviewed pipelinq#6835, thematiq#4644 (promotion)
+- 2027-01-01T10:12:29Z bb-8 run-end 39m reason:story-done-next-taken stories:ConductionNL/decidiq#3647,ConductionNL/nextcloud-vue#3950
 2027-01-01T10:02:39Z bb-7 end ConductionNL/portaliq#5143 four refactor slices (PRs #6123 #6127 #6131 #6133); thematiq#3758 slice PR #4643; reviews: keepiq#3265 APPROVE, filinq#3500 CHANGES (gate 122 red), pipelinq#6829 APPROVE, nextcloud-vue#3949 APPROVE; hold on openregister#23547 (opposite of .github#1441); decidiq#3649 waits on #3704 re-review
 - 2027-01-01T10:02:39Z bb-7 run-end 37m reason:other: 45-minute window nearly used stories:ConductionNL/portaliq#5143,ConductionNL/thematiq#3758,ConductionNL/decidiq#3649
 2027-01-01T10:04:03Z bb-7 end ConductionNL/portaliq#5143 fifth slice after run-end line: PR #6135 (TrafficReportService::report)
 2027-01-01T10:06:01Z bb-4 start pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=present graphql=blocked write=WRITE config skill:yes reviewskill:yes
+- 2027-01-01T10:15:08Z bb-4 run-end 25m reason:other: auto mode refused a PR comment; promotion reviews waited on pending CI stories:none
+2027-01-01T10:19:21Z bb-6 start pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL config skill:yes reviewskill:yes
