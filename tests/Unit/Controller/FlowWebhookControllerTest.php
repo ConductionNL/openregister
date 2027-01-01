@@ -27,6 +27,8 @@ use OCP\ICache;
 use OCA\OpenRegister\Kernel\Contracts\IdempotentAnswerStoreInterface;
 use OCP\ICacheFactory;
 use OCP\IRequest;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\NullLogger;
@@ -36,14 +38,38 @@ use RuntimeException;
  * The public address of an incoming-webhook trigger: a signed call queues one
  * run; every refusal answers the same 404 and queues nothing.
  *
- * @covers \OCA\OpenRegister\Controller\FlowWebhookController
- * @covers \OCA\OpenRegister\Controller\Support\FlowWebhookAdmission
- * @covers \OCA\OpenRegister\Controller\Support\FlowWebhookQueueing
- * @covers \OCA\OpenRegister\Controller\Support\FlowWebhookAnswers
- * @covers \OCA\OpenRegister\Controller\Support\FlowWebhookCall
- *
- * @spec openspec/changes/archive/2026-12-05-flow-calendar-and-webhook-triggers/specs/flow-engine/spec.md#requirement-an-incoming-webhook-trigger-starts-a-flow-from-a-signed-call-by-another-system
+ * @spec openspec/specs/flow-engine/spec.md#requirement-an-incoming-webhook-trigger-starts-a-flow-from-a-signed-call-by-another-system
  */
+#[CoversClass(\OCA\OpenRegister\Controller\FlowWebhookController::class)]
+#[CoversClass(\OCA\OpenRegister\Controller\Support\FlowWebhookAdmission::class)]
+#[CoversClass(\OCA\OpenRegister\Controller\Support\FlowWebhookQueueing::class)]
+#[CoversClass(\OCA\OpenRegister\Controller\Support\FlowWebhookAnswers::class)]
+#[UsesClass(\OCA\OpenRegister\Controller\Support\FlowWebhookCallReaders::class)]
+#[UsesClass(\OCA\OpenRegister\Controller\Support\FlowWebhookControllerServices::class)]
+#[UsesClass(\OCA\OpenRegister\Controller\Support\FlowWebhookDeliveryStores::class)]
+#[UsesClass(\OCA\OpenRegister\Controller\Support\FlowWebhookRunning::class)]
+#[UsesClass(\OCA\OpenRegister\Controller\Support\FlowWebhookTargets::class)]
+#[UsesClass(\OCA\OpenRegister\Db\Flow::class)]
+#[UsesClass(\OCA\OpenRegister\Db\FlowRun::class)]
+#[CoversClass(\OCA\OpenRegister\Controller\Support\FlowWebhookCall::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\AppInfo\ClassAliasMap::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Controller\Support\FlowWebhookDelivery::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Controller\Support\FlowWebhookLiveTarget::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Db\Flow\FlowSelection::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Kernel\Contracts\ListQuery::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Service\Flow\FlowCredentialIdentity::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Service\Flow\FlowExpression::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Service\Flow\FlowExpressionContributions::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Service\Flow\FlowExpressionDataOptions::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Service\Flow\FlowExpressionOperators::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Service\Flow\FlowRunQueueOptions::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Service\Flow\FlowWebhookRequest::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Service\Flow\FlowWebhookResponse::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Service\Flow\Nodes\WebhookAuthentication::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Service\Flow\Nodes\WebhookChallenge::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Service\Flow\Nodes\WebhookTriggerOptions::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Service\Flow\RegisterFlowExpressionOperatorsEvent::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Service\Flow\WebhookCall::class)]
 class FlowWebhookControllerTest extends TestCase {
 
 	private const TOKEN = 'abababababababababababababababab';

@@ -15,7 +15,7 @@
  *
  * @link https://OpenRegister.app
  *
- * @spec openspec/changes/authorization-service-public-hardened/specs/auth-system/spec.md
+ * @spec openspec/specs/auth-system/spec.md
  */
 
 declare(strict_types=1);
@@ -25,7 +25,7 @@ namespace OCA\OpenRegister\Service\Consumer;
 /**
  * An endpoint's allow-list: uids or e-mail addresses, and group ids.
  *
- * @spec openspec/changes/authorization-service-public-hardened/specs/auth-system/spec.md
+ * @spec openspec/specs/auth-system/spec.md
  */
 final class EndpointAudience {
 
@@ -35,7 +35,7 @@ final class EndpointAudience {
 	 * @param array $users  Allowed uids or e-mail addresses.
 	 * @param array $groups Allowed group ids.
 	 *
-	 * @spec openspec/changes/authorization-service-public-hardened/specs/auth-system/spec.md
+	 * @spec openspec/specs/auth-system/spec.md
 	 */
 	public function __construct(
 		public readonly array $users,
@@ -48,7 +48,7 @@ final class EndpointAudience {
 	 *
 	 * @return bool True when no list restricts the endpoint.
 	 *
-	 * @spec openspec/changes/authorization-service-public-hardened/specs/auth-system/spec.md
+	 * @spec openspec/specs/auth-system/spec.md
 	 */
 	public function isOpen(): bool {
 		return empty($this->users) === true && empty($this->groups) === true;

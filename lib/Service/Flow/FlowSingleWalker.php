@@ -55,7 +55,7 @@ class FlowSingleWalker {
 	 *
 	 * @return array The run result.
 	 *
-	 * @spec openspec/changes/or-flow-engine/specs/flow-engine/spec.md
+	 * @spec openspec/specs/flow-engine/spec.md
 	 */
 	public function walkSingle(FlowWalkPass $pass): array {
 		while (true) {
@@ -85,7 +85,7 @@ class FlowSingleWalker {
 	 *
 	 * @return FlowWalkHop|array The hop to fire, or the run result.
 	 *
-	 * @spec openspec/changes/or-flow-engine/specs/flow-engine/spec.md
+	 * @spec openspec/specs/flow-engine/spec.md
 	 */
 	private function nextSingleHop(FlowWalkPass $pass): FlowWalkHop|array {
 		$enabled = $pass->workflow->getEnabledTransitions(subject: $pass->subject);
@@ -94,7 +94,7 @@ class FlowSingleWalker {
 		}
 
 		$pass->fired++;
-		if ($pass->fired > FlowEngine::MAX_TRANSITIONS) {
+		if ($this->parts->guards->walkLimit(pass: $pass)->exceededBy(executions: $pass->fired) === true) {
 			return $pass->result(status: FlowEngine::STATUS_FAILED) + ['error' => $this->parts->guards->ceilingReached(pass: $pass)];
 		}
 
@@ -114,7 +114,7 @@ class FlowSingleWalker {
 	 *
 	 * @return FlowWalkHop The hop to fire.
 	 *
-	 * @spec openspec/changes/or-flow-engine/specs/flow-engine/spec.md
+	 * @spec openspec/specs/flow-engine/spec.md
 	 */
 	private function singleHop(FlowWalkPass $pass, object $transition): FlowWalkHop {
 		$plan = $this->parts->routing->plan(transition: $transition, pass: $pass);
@@ -137,7 +137,7 @@ class FlowSingleWalker {
 	 *
 	 * @return array|null The run result when the hop ends the run, null to walk on.
 	 *
-	 * @spec openspec/changes/or-flow-engine/specs/flow-engine/spec.md
+	 * @spec openspec/specs/flow-engine/spec.md
 	 */
 	private function runSingleHop(FlowWalkHop $hop): array|null {
 		if ($this->usePinned(hop: $hop) === false) {
@@ -176,7 +176,7 @@ class FlowSingleWalker {
 	 *
 	 * @return array|null The run result when the hop ends the run, null when the walk advances.
 	 *
-	 * @spec openspec/changes/or-flow-engine/specs/flow-engine/spec.md
+	 * @spec openspec/specs/flow-engine/spec.md
 	 */
 	private function dispatchSingleHop(FlowWalkHop $hop): array|null {
 		$this->parts->steps->enterHop(hop: $hop);
@@ -209,14 +209,14 @@ class FlowSingleWalker {
 	 *
 	 * @return array|null The run result when the hop ends or suspends the run, null to walk on.
 	 *
-	 * @spec openspec/changes/flow-error-branch-and-step-retry/specs/flow-engine/spec.md
+	 * @spec openspec/specs/flow-engine/spec.md
 	 *
 	 * @SuppressWarnings(PHPMD.StaticAccess) FlowItems is a stateless helper over its arguments; there is nothing to inject. FlowStepFailure
 	 * is a stateless helper over its arguments; there is nothing to inject.
 	 */
 	private function failedSingleHop(FlowWalkHop $hop, Throwable $error): array|null {
 		$pass = $hop->pass;
-		$failure = FlowStepFailure::of(hop: $hop, error: $error, state: FlowHopAttempts::attemptState(hop: $hop));
+		$failure = FlowStepFailure::of(hop: $hop, failed: ['error' => $error, 'state' => FlowHopAttempts::attemptState(hop: $hop)]);
 		$pass->log[] = $failure->entry;
 		if ($failure->outcome === FlowStepFailure::RETRYING && $failure->suspension !== null) {
 			return $hop->suspended(suspension: $failure->suspension);
@@ -243,7 +243,7 @@ class FlowSingleWalker {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/or-flow-engine/specs/flow-engine/spec.md
+	 * @spec openspec/specs/flow-engine/spec.md
 	 */
 	private function advanceSingle(FlowWalkHop $hop): void {
 		$advance = $this->parts->routing->advance(hop: $hop);
@@ -283,7 +283,7 @@ class FlowSingleWalker {
 	 *
 	 * @return array|null The terminal result, or null to continue the walk.
 	 *
-	 * @spec openspec/changes/or-flow-engine/specs/flow-engine/spec.md
+	 * @spec openspec/specs/flow-engine/spec.md
 	 */
 	private function outcomeForFailedStep(FlowWalkHop $hop, Throwable $error): ?array {
 		$policy = $this->parts->guards->logStepFailure(hop: $hop, error: $error);

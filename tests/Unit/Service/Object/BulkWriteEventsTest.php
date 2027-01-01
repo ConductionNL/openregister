@@ -50,80 +50,89 @@ use OCP\IAppConfig;
 use OCP\IGroupManager;
 use OCP\IUser;
 use OCP\IUserSession;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 use ReflectionClass;
 
 /**
- * @covers \OCA\OpenRegister\Service\Object\BulkWriteEvents
- * @covers \OCA\OpenRegister\Service\Object\SaveObjects
- * @uses \OCA\OpenRegister\Service\Object\SaveObjects\BulkObjectDefaults
- * @uses \OCA\OpenRegister\Service\Object\SaveObjects\BulkObjectOwnership
- * @uses \OCA\OpenRegister\Db\ObjectEntity
- * @uses \OCA\OpenRegister\Db\Register
- * @uses \OCA\OpenRegister\Db\Schema
- * @uses \OCA\OpenRegister\Event\ObjectCreatedEvent
- * @uses \OCA\OpenRegister\Event\AbstractPreWriteObjectEvent
- * @uses \OCA\OpenRegister\Event\ObjectCreatingEvent
- * @uses \OCA\OpenRegister\Event\ObjectUpdatedEvent
- * @uses \OCA\OpenRegister\Event\ObjectUpdatingEvent
- * @uses \OCA\OpenRegister\Service\AnonymousEvaluationContext
- * @uses \OCA\OpenRegister\Service\Object\BulkRowRules
- * @uses \OCA\OpenRegister\Service\Object\BulkSafeguardRun
- * @uses \OCA\OpenRegister\Service\Object\DraftCallerRule
- * @uses \OCA\OpenRegister\Service\Object\DraftStatusPolicy
- * @uses \OCA\OpenRegister\Service\Rbac\ExplicitReveal
- * @uses \OCA\OpenRegister\Service\Object\ObjectEventGate
- * @uses \OCA\OpenRegister\Service\SystemOperationContext
- *
- * @spec openspec/changes/bulk-writes-fire-save-events/specs/object-lifecycle/spec.md
- * @uses \OCA\OpenRegister\Service\Object\SaveObject\BulkObjectSlugs
- * @uses \OCA\OpenRegister\Db\EmptyJsonHydration
- * @uses \OCA\OpenRegister\Db\JsonArrayColumn
- * @uses \OCA\OpenRegister\Db\SchemaCatalog
- * @uses \OCA\OpenRegister\Db\Schema\ConfigurationEntryRules
- * @uses \OCA\OpenRegister\Db\Schema\ConfigurationValidator
- * @uses \OCA\OpenRegister\Db\Schema\ConfigurationValueRules
- * @uses \OCA\OpenRegister\Kernel\Contracts\PropertyAuthorization
- * @uses \OCA\OpenRegister\Event\AbstractObjectEntityEvent
- * @uses \OCA\OpenRegister\Kernel\Contracts\Value\BulkBatchDefaults
- * @uses \OCA\OpenRegister\Kernel\Contracts\Value\BulkSaveOptions
- * @uses \OCA\OpenRegister\Service\Object\BulkCreateCheck
- * @uses \OCA\OpenRegister\Service\Object\BulkRowChecks
- * @uses \OCA\OpenRegister\Service\Object\BulkSaveReporting
- * @uses \OCA\OpenRegister\Service\Object\BulkSaveSession
- * @uses \OCA\OpenRegister\Service\Object\BulkSaveStores
- * @uses \OCA\OpenRegister\Service\Object\CacheHandlerRuntime
- * @uses \OCA\OpenRegister\Service\Object\CacheHandlerStores
- * @uses \OCA\OpenRegister\Service\Object\CacheNameScopeSources
- * @uses \OCA\OpenRegister\Service\Object\CachedName
- * @uses \OCA\OpenRegister\Service\Object\DraftCaller
- * @uses \OCA\OpenRegister\Service\Object\DraftSubject
- * @uses \OCA\OpenRegister\Service\Object\SafeguardBatchRun
- * @uses \OCA\OpenRegister\Service\Object\SafeguardRejection
- * @uses \OCA\OpenRegister\Service\Object\SaveObject\BulkSlugCaller
- * @uses \OCA\OpenRegister\Service\Object\SaveObject\RelationScanLevel
- * @uses \OCA\OpenRegister\Service\Object\SaveObjects\BulkChunkRun
- * @uses \OCA\OpenRegister\Service\Object\SaveObjects\BulkEventCandidate
- * @uses \OCA\OpenRegister\Service\Object\SaveObjects\BulkInverseRelations
- * @uses \OCA\OpenRegister\Service\Object\SaveObjects\BulkRelationScanner
- * @uses \OCA\OpenRegister\Service\Object\SaveObjects\BulkSchemaAnalysis
- * @uses \OCA\OpenRegister\Service\Object\SaveObjects\IdentifiedRow
- * @uses \OCA\OpenRegister\Service\Object\SaveObjects\PersistedChunk
- * @uses \OCA\OpenRegister\Service\Rbac\MaskedWrite
- * @uses \OCA\OpenRegister\Db\MagicMapper\StatisticsScope
- * @uses \OCA\OpenRegister\Kernel\Contracts\ListQuery
- * @uses \OCA\OpenRegister\Service\Object\ObjectUpdateOptions
- * @uses \OCA\OpenRegister\Service\Object\PermissionCheckOptions
- * @uses   \OCA\OpenRegister\Db\HydrationKey
- * @uses \OCA\OpenRegister\Service\Object\PermissionAsk
- * @uses \OCA\OpenRegister\Service\Object\SaveObjects\BulkSaveRun
- * @uses \OCA\OpenRegister\Service\Rbac\ExplicitRevealRules
- * @uses \OCA\OpenRegister\Contract\BulkBatchDefaults
- * @uses \OCA\OpenRegister\Contract\BulkSaveOptions
- * @uses \OCA\OpenRegister\AppInfo\ClassAliasMap
+ * @spec openspec/specs/object-lifecycle/spec.md
  */
+#[CoversClass(\OCA\OpenRegister\Service\Object\BulkWriteEvents::class)]
+#[CoversClass(\OCA\OpenRegister\Service\Object\SaveObjects::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Object\SaveObjects\BulkObjectDefaults::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Object\SaveObjects\BulkObjectOwnership::class)]
+#[UsesClass(\OCA\OpenRegister\Db\ObjectEntity::class)]
+#[UsesClass(\OCA\OpenRegister\Db\Register::class)]
+#[UsesClass(\OCA\OpenRegister\Db\Schema::class)]
+#[UsesClass(\OCA\OpenRegister\Event\ObjectCreatedEvent::class)]
+#[UsesClass(\OCA\OpenRegister\Event\AbstractPreWriteObjectEvent::class)]
+#[UsesClass(\OCA\OpenRegister\Event\ObjectCreatingEvent::class)]
+#[UsesClass(\OCA\OpenRegister\Event\ObjectUpdatedEvent::class)]
+#[UsesClass(\OCA\OpenRegister\Event\ObjectUpdatingEvent::class)]
+#[UsesClass(\OCA\OpenRegister\Service\AnonymousEvaluationContext::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Object\BulkRowRules::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Object\BulkSafeguardRun::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Object\DraftCallerRule::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Object\DraftStatusPolicy::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Rbac\ExplicitReveal::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Object\ObjectEventGate::class)]
+#[UsesClass(\OCA\OpenRegister\Service\SystemOperationContext::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Object\SaveObject\BulkObjectSlugs::class)]
+#[UsesClass(\OCA\OpenRegister\Db\EmptyJsonHydration::class)]
+#[UsesClass(\OCA\OpenRegister\Db\JsonArrayColumn::class)]
+#[UsesClass(\OCA\OpenRegister\Db\SchemaCatalog::class)]
+#[UsesClass(\OCA\OpenRegister\Db\Schema\ConfigurationEntryRules::class)]
+#[UsesClass(\OCA\OpenRegister\Db\Schema\ConfigurationValidator::class)]
+#[UsesClass(\OCA\OpenRegister\Db\Schema\ConfigurationValueRules::class)]
+#[UsesClass(\OCA\OpenRegister\Kernel\Contracts\PropertyAuthorization::class)]
+#[UsesClass(\OCA\OpenRegister\Event\AbstractObjectEntityEvent::class)]
+#[UsesClass(\OCA\OpenRegister\Kernel\Contracts\Value\BulkBatchDefaults::class)]
+#[UsesClass(\OCA\OpenRegister\Kernel\Contracts\Value\BulkSaveOptions::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Object\BulkCreateCheck::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Object\BulkRowChecks::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Object\BulkSaveReporting::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Object\BulkSaveSession::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Object\BulkSaveStores::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Object\CacheHandlerRuntime::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Object\CacheHandlerStores::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Object\CacheNameScopeSources::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Object\CachedName::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Object\DraftCaller::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Object\DraftSubject::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Object\SafeguardBatchRun::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Object\SafeguardRejection::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Object\SaveObject\BulkSlugCaller::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Object\SaveObject\RelationScanLevel::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Object\SaveObjects\BulkChunkRun::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Object\SaveObjects\BulkEventCandidate::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Object\SaveObjects\BulkInverseRelations::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Object\SaveObjects\BulkRelationScanner::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Object\SaveObjects\BulkSchemaAnalysis::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Object\SaveObjects\IdentifiedRow::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Object\SaveObjects\PersistedChunk::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Rbac\MaskedWrite::class)]
+#[UsesClass(\OCA\OpenRegister\Db\MagicMapper\StatisticsScope::class)]
+#[UsesClass(\OCA\OpenRegister\Kernel\Contracts\ListQuery::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Object\ObjectUpdateOptions::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Object\PermissionCheckOptions::class)]
+#[UsesClass(\OCA\OpenRegister\Db\HydrationKey::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Object\PermissionAsk::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Object\SaveObjects\BulkSaveRun::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Rbac\ExplicitRevealRules::class)]
+#[UsesClass(\OCA\OpenRegister\Contract\BulkBatchDefaults::class)]
+#[UsesClass(\OCA\OpenRegister\Contract\BulkSaveOptions::class)]
+#[UsesClass(\OCA\OpenRegister\AppInfo\ClassAliasMap::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Db\MagicMapper\MagicBulkSaveGroup::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Db\MagicMapper\MagicDroppedProperties::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Db\ObjectEntity\ObjectEntityJson::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Db\ObjectEntity\ObjectSelfOverrides::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Db\ObjectEntity\ObjectTransientFields::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Db\Schema\SchemaHydrateInput::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Kernel\Contracts\Objects\QuietWrites::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Service\Object\SaveObjects\BulkDroppedProperties::class)]
 class BulkWriteEventsTest extends TestCase {
 
 	private const CONFLICT = 'Panel member has a conflict of interest';

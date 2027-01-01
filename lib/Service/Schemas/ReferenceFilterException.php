@@ -15,7 +15,7 @@
  *
  * @link https://OpenRegister.app
  *
- * @spec openspec/changes/property-code-list-from-concept-scheme/specs/skos-concept-registers/spec.md
+ * @spec openspec/specs/skos-concept-registers/spec.md
  */
 
 declare(strict_types=1);
@@ -30,7 +30,7 @@ namespace OCA\OpenRegister\Service\Schemas;
  * answers that as a 422 naming the property, so no controller had to learn
  * about this annotation to refuse it well.
  *
- * @spec openspec/changes/property-code-list-from-concept-scheme/specs/skos-concept-registers/spec.md
+ * @spec openspec/specs/skos-concept-registers/spec.md
  */
 class ReferenceFilterException extends PropertyVocabularyException {
 

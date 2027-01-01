@@ -217,27 +217,8 @@ class ComputedFieldHandler {
 	 */
 	public function evaluateComputedFields(array $data, ComputedPass $pass): array {
 		$schema = $pass->schema;
-		$cyclic = $this->cyclicFields(schema: $schema);
-
 		$expressions = $this->expressionsFor(schema: $schema, evaluateOn: $pass->evaluateOn);
-
-		// Evaluate a field after the computed fields it reads, whatever the declaration order.
-		$work = $data;
-		$ordered = (array_flip($this->dependencyOrder(schema: $schema)) + $expressions);
-		foreach (array_keys($ordered) as $propertyName) {
-			if (isset($expressions[$propertyName]) === false) {
-				continue;
-			}
-
-			// A field in a cycle is not evaluated.
-			$value = null;
-			if (isset($cyclic[$propertyName]) === false) {
-				$computed = new ComputedExpression(schema: $schema, propertyName: $propertyName, expression: $expressions[$propertyName]);
-				$value = $this->evaluateExpression(computed: $computed, data: $work);
-			}
-
-			$work[$propertyName] = $value;
-		}
+		$work = $this->evaluateInDependencyOrder(data: $data, schema: $schema, expressions: $expressions);
 
 		// Written back in declaration order, so the object's key order does not depend on the graph.
 		foreach (array_keys($expressions) as $propertyName) {
@@ -246,6 +227,38 @@ class ComputedFieldHandler {
 
 		return $this->applyConceptScores(data: $data, schema: $schema);
 	}//end evaluateComputedFields()
+
+	/**
+	 * The object data with each computed field evaluated after the computed fields it reads.
+	 *
+	 * The order follows the dependency graph, whatever the declaration order. A
+	 * field in a dependency cycle is not evaluated and is set to null.
+	 *
+	 * @param array                 $data        The object data (used as Twig context).
+	 * @param Schema                $schema      The schema.
+	 * @param array<string, string> $expressions The computed expressions of this pass, by property name.
+	 *
+	 * @return array The data with every computed field of this pass set.
+	 *
+	 * @spec openspec/specs/computed-fields/spec.md#requirement-circular-dependency-detection
+	 */
+	private function evaluateInDependencyOrder(array $data, Schema $schema, array $expressions): array {
+		$cyclic = $this->cyclicFields(schema: $schema);
+		// The dependency order, kept to the fields this pass evaluates.
+		$ordered = array_intersect_key((array_flip($this->dependencyOrder(schema: $schema)) + $expressions), $expressions);
+		foreach (array_keys($ordered) as $propertyName) {
+			// A field in a cycle is not evaluated.
+			$value = null;
+			if (isset($cyclic[$propertyName]) === false) {
+				$computed = new ComputedExpression(schema: $schema, propertyName: $propertyName, expression: $expressions[$propertyName]);
+				$value = $this->evaluateExpression(computed: $computed, data: $data);
+			}
+
+			$data[$propertyName] = $value;
+		}
+
+		return $data;
+	}//end evaluateInDependencyOrder()
 
 	/**
 	 * The computed fields of a schema, each after the computed fields it references.
@@ -265,9 +278,9 @@ class ComputedFieldHandler {
 		if (isset($this->orderBySchema[$key]) === false) {
 			$properties = $schema->getProperties();
 			$graph      = $this->dependencyGraph(properties: $properties, computedNames: $this->computedNames(properties: $properties));
-			$walk       = ['seen' => [], 'order' => []];
+			$walk       = ['graph' => $graph, 'seen' => [], 'order' => []];
 			foreach (array_keys($graph) as $node) {
-				self::placeAfterDependencies(node: (string)$node, graph: $graph, walk: $walk);
+				self::placeAfterDependencies(node: (string)$node, walk: $walk);
 			}
 
 			$this->orderBySchema[$key] = $walk['order'];
@@ -279,20 +292,20 @@ class ComputedFieldHandler {
 	/**
 	 * Place a node after every node it depends on.
 	 *
-	 * @param string                                                     $node  The computed property.
-	 * @param array<string, array<string>>                               $graph Computed property => the computed properties it references.
-	 * @param array{seen: array<string, true>, order: array<int, string>} $walk  The nodes already placed or being placed, and the order built so far.
+	 * @param string $node The computed property.
+	 * @param array  $walk The walk: `graph` (computed property => the computed properties it references),
+	 *                     `seen` (the nodes already placed or being placed) and `order` (the order built so far).
 	 *
 	 * @return void
 	 */
-	private static function placeAfterDependencies(string $node, array $graph, array &$walk): void {
+	private static function placeAfterDependencies(string $node, array &$walk): void {
 		if (isset($walk['seen'][$node]) === true) {
 			return;
 		}
 
 		$walk['seen'][$node] = true;
-		foreach ($graph[$node] ?? [] as $dependency) {
-			self::placeAfterDependencies(node: $dependency, graph: $graph, walk: $walk);
+		foreach ($walk['graph'][$node] ?? [] as $dependency) {
+			self::placeAfterDependencies(node: $dependency, walk: $walk);
 		}
 
 		$walk['order'][] = $node;
@@ -693,7 +706,7 @@ class ComputedFieldHandler {
 	 *
 	 * @return array<int, array<int, string>> Detected cycles.
 	 *
-	 * @spec openspec/changes/retrofit-2026-05-24-computed-fields/tasks.md#task-2
+	 * @spec openspec/specs/computed-fields/spec.md#requirement-computed-only-dependency-graph-construction
 	 */
 	public function detectCircularDependencies(Schema $schema): array {
 		$properties = $schema->getProperties();
@@ -714,7 +727,7 @@ class ComputedFieldHandler {
 	 *
 	 * @return array<string, true> The computed property names, as keys.
 	 *
-	 * @spec openspec/changes/retrofit-2026-05-24-computed-fields/tasks.md#task-2
+	 * @spec openspec/specs/computed-fields/spec.md#requirement-computed-only-dependency-graph-construction
 	 */
 	private function computedNames(array $properties): array {
 		$computedNames = [];
@@ -735,7 +748,7 @@ class ComputedFieldHandler {
 	 *
 	 * @return array<string, array<string>> Computed property => the computed properties it references.
 	 *
-	 * @spec openspec/changes/retrofit-2026-05-24-computed-fields/tasks.md#task-2
+	 * @spec openspec/specs/computed-fields/spec.md#requirement-computed-only-dependency-graph-construction
 	 */
 	private function dependencyGraph(array $properties, array $computedNames): array {
 		$graph = [];
@@ -760,7 +773,7 @@ class ComputedFieldHandler {
 	 *
 	 * @return array<int, string> The referenced computed properties, in first-reference order.
 	 *
-	 * @spec openspec/changes/retrofit-2026-05-24-computed-fields/tasks.md#task-2
+	 * @spec openspec/specs/computed-fields/spec.md#requirement-computed-only-dependency-graph-construction
 	 */
 	private function computedEdges(mixed $expression, array $computedNames): array {
 		if (is_string($expression) === false || $expression === '') {
@@ -791,7 +804,7 @@ class ComputedFieldHandler {
 	 *
 	 * @return array<int, string> Distinct top-level identifiers.
 	 *
-	 * @spec openspec/changes/retrofit-2026-05-24-computed-fields/tasks.md#task-1
+	 * @spec openspec/specs/computed-fields/spec.md#requirement-static-identifier-extraction-from-twig-expression-source
 	 */
 	private function extractTwigVariables(string $expression): array {
 		$body = $this->twigCodeBodies(expression: $expression);
@@ -817,7 +830,7 @@ class ComputedFieldHandler {
 	 *
 	 * @return array<string, true> The identifiers, as keys, in first-seen order.
 	 *
-	 * @spec openspec/changes/retrofit-2026-05-24-computed-fields/tasks.md#task-1
+	 * @spec openspec/specs/computed-fields/spec.md#requirement-static-identifier-extraction-from-twig-expression-source
 	 */
 	private function twigIdentifiers(string $body): array {
 		$identifiers = [];

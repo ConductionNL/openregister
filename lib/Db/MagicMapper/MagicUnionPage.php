@@ -147,7 +147,7 @@ final class MagicUnionPage {
 	 *
 	 * @return int|null The total, or null when the page does not tell it.
 	 *
-	 * @spec openspec/changes/a-search-without-hits-counts-nothing/tasks.md#task-1.1
+	 * @spec openspec/specs/upgrade-performance/spec.md
 	 */
 	public function totalOfShortFirstPage(int $rowCount): ?int {
 		if ($this->offset() !== 0) {

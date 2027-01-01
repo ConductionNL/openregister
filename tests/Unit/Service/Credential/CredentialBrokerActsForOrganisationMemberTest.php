@@ -36,8 +36,8 @@ namespace OCA\OpenRegister\Tests\Unit\Service\Credential;
 use OCA\OpenRegister\Controller\CredentialController;
 use OCA\OpenRegister\Tests\Unit\Controller\Support\CredentialControllerFactory;
 use OCA\OpenRegister\Db\ObjectEntity;
-use OCA\OpenRegister\Service\Credential\BrokerCaller;
-use OCA\OpenRegister\Service\Credential\BrokerOutboundCall;
+use OCA\OpenRegister\Kernel\Contracts\Integrations\BrokerCaller;
+use OCA\OpenRegister\Kernel\Contracts\Integrations\BrokerOutboundCall;
 use OCA\OpenRegister\Service\Credential\CredentialAccessDeniedException;
 use OCA\OpenRegister\Service\Credential\CredentialAppTokenService;
 use OCA\OpenRegister\Service\Credential\CredentialBrokerService;
@@ -58,29 +58,57 @@ use OCP\IRequest;
 use OCP\IUser;
 use OCP\IUserManager;
 use OCP\IUserSession;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 
-/**
- * @covers \OCA\OpenRegister\Service\Credential\CredentialBrokerService
- * @covers \OCA\OpenRegister\Controller\CredentialController
- * @uses   \OCA\OpenRegister\Db\ObjectEntity
- * @uses   \OCA\OpenRegister\Service\Credential\ProviderCatalogue
- * @uses \OCA\OpenRegister\Controller\Support\ControllerSession
- * @uses \OCA\OpenRegister\Controller\Support\CredentialControllerServices
- * @uses \OCA\OpenRegister\Controller\Support\CredentialPlatform
- * @uses \OCA\OpenRegister\Controller\Support\CredentialTokens
- * @uses \OCA\OpenRegister\Controller\Support\CredentialVault
- * @uses \OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindOptions
- * @uses \OCA\OpenRegister\Service\CauseFrame
- * @uses \OCA\OpenRegister\Service\Credential\CredentialOutbound
- * @uses \OCA\OpenRegister\Service\Credential\CredentialPrincipals
- * @uses \OCA\OpenRegister\Service\Credential\CredentialSources
- * @uses \OCA\OpenRegister\Service\WriteCause
- * @uses \OCA\OpenRegister\Service\Credential\OutsideCustody
- * @uses \OCA\OpenRegister\Contract\ObjectFindOptions
- * @uses \OCA\OpenRegister\Service\Credential\BrokerTokenBinding
- */
+#[CoversClass(\OCA\OpenRegister\Service\Credential\CredentialBrokerService::class)]
+#[CoversClass(\OCA\OpenRegister\Controller\CredentialController::class)]
+#[UsesClass(\OCA\OpenRegister\Db\ObjectEntity::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Credential\ProviderCatalogue::class)]
+#[UsesClass(\OCA\OpenRegister\Controller\Support\ControllerSession::class)]
+#[UsesClass(\OCA\OpenRegister\Controller\Support\CredentialControllerServices::class)]
+#[UsesClass(\OCA\OpenRegister\Controller\Support\CredentialPlatform::class)]
+#[UsesClass(\OCA\OpenRegister\Controller\Support\CredentialTokens::class)]
+#[UsesClass(\OCA\OpenRegister\Controller\Support\CredentialVault::class)]
+#[UsesClass(\OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindOptions::class)]
+#[UsesClass(\OCA\OpenRegister\Service\CauseFrame::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Credential\CredentialOutbound::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Credential\CredentialPrincipals::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Credential\CredentialSources::class)]
+#[UsesClass(\OCA\OpenRegister\Service\WriteCause::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Credential\OutsideCustody::class)]
+#[UsesClass(\OCA\OpenRegister\Contract\ObjectFindOptions::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Credential\BrokerTokenBinding::class)]
+#[UsesClass(\OCA\OpenRegister\Kernel\Contracts\Integrations\BrokerCaller::class)]
+#[UsesClass(\OCA\OpenRegister\Kernel\Contracts\Integrations\BrokerOutboundCall::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Sharing\SharePrincipalDeriver::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Service\Credential\BrokerCaller::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Service\Credential\BrokerOutboundCall::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\AppInfo\ClassAliasMap::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Controller\Support\CredentialBrokerCalls::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Controller\Support\CredentialRequestParts::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Controller\Support\CredentialRequestValues::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Db\ObjectEntity\ObjectEntityJson::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Db\ObjectEntity\ObjectSelfOverrides::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Db\ObjectEntity\ObjectTransientFields::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Service\Credential\BrokerCallDispatch::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Service\Credential\BrokerCallGuard::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Service\Credential\BrokerCallPath::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Service\Credential\BrokerHttpCall::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Service\Credential\CredentialAdmission::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Service\Credential\CredentialAdmissionRequest::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Service\Credential\CredentialBrokerParts::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Service\Credential\CredentialGuardParts::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Service\Credential\CredentialKind::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Service\Credential\CredentialLookup::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Service\Credential\CredentialNames::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Service\Credential\CredentialProviderGuard::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Service\Credential\CredentialSecretReader::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Service\Credential\CredentialShareAdmission::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Service\Credential\CredentialTokenSources::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Service\Credential\OAuth2TokenExchanges::class)]
 class CredentialBrokerActsForOrganisationMemberTest extends TestCase {
 	private const UUID = '11111111-2222-3333-4444-555555555555';
 

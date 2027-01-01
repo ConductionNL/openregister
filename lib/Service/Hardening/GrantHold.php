@@ -220,6 +220,7 @@ class GrantHold implements GrantHoldInterface {
 	 * @spec openspec/specs/instance-hardening/spec.md#requirement-privilege-changes-are-guarded-and-an-expression-reads-only-what-is-allowlisted-req-ihc-005
 	 */
 	public function all(): array {
+		// JSON turns an all-digit id into an integer key, so the key type is not checked.
 		$stored = json_decode($this->appConfig->getValueString('openregister', self::HELD_KEY, '{}'), true);
 		if (is_array($stored) === false) {
 			return [];
@@ -227,10 +228,9 @@ class GrantHold implements GrantHoldInterface {
 
 		return array_filter(
 			$stored,
-			static fn (mixed $held, mixed $id): bool => is_string($id) === true && is_array($held) === true
+			static fn (mixed $held): bool => is_array($held) === true
 				&& in_array(($held['kind'] ?? null), ['register', 'schema'], true) === true
-				&& is_int($held['targetId'] ?? null) === true,
-			ARRAY_FILTER_USE_BOTH
+				&& is_int($held['targetId'] ?? null) === true
 		);
 	}//end all()
 
@@ -249,7 +249,7 @@ class GrantHold implements GrantHoldInterface {
 	 * @spec openspec/specs/instance-hardening/spec.md#requirement-privilege-changes-are-guarded-and-an-expression-reads-only-what-is-allowlisted-req-ihc-005
 	 */
 	public function confirm(string $id, string $confirmedBy): ?array {
-		return $this->settle(id: $id, secondAdmin: $confirmedBy, fact: 'grant.confirmed');
+		return $this->settle(fact: 'grant.confirmed', word: ['id' => $id, 'by' => $confirmedBy]);
 	}//end confirm()
 
 	/**
@@ -265,34 +265,34 @@ class GrantHold implements GrantHoldInterface {
 	 * @spec openspec/specs/instance-hardening/spec.md#requirement-privilege-changes-are-guarded-and-an-expression-reads-only-what-is-allowlisted-req-ihc-005
 	 */
 	public function reject(string $id, string $rejectedBy): ?array {
-		return $this->settle(id: $id, secondAdmin: $rejectedBy, fact: 'grant.rejected');
+		return $this->settle(fact: 'grant.rejected', word: ['id' => $id, 'by' => $rejectedBy]);
 	}//end reject()
 
 	/**
 	 * Remove a held grant on a second administrator's word and record the outcome.
 	 *
-	 * @param string $id          The held grant.
-	 * @param string $secondAdmin The second administrator.
-	 * @param string $fact        `grant.confirmed` or `grant.rejected`.
+	 * @param string                        $fact `grant.confirmed` or `grant.rejected`.
+	 * @param array{id: string, by: string} $word The held grant and the second administrator, as the audit records them.
 	 *
 	 * @return array<string, mixed>|null The held grant, or null when there is none with that id.
 	 *
 	 * @throws InvalidArgumentException When the second administrator is the one who made the grant.
 	 */
-	private function settle(string $id, string $secondAdmin, string $fact): ?array {
+	private function settle(string $fact, array $word): ?array {
 		$all = $this->all();
+		$id  = $word['id'];
 		if (isset($all[$id]) === false) {
 			return null;
 		}
 
 		$held = $all[$id];
-		if ($secondAdmin === '' || $secondAdmin === ($held['requestedBy'] ?? '')) {
+		if ($word['by'] === '' || $word['by'] === ($held['requestedBy'] ?? '')) {
 			throw new InvalidArgumentException('A held grant is settled by a different administrator than the one who made it.');
 		}
 
 		unset($all[$id]);
 		$this->store(held: $all);
-		$this->audit->accepted(change: new HardeningFact(fact: $fact, before: $held, after: ['id' => $id, 'by' => $secondAdmin]));
+		$this->audit->accepted(change: new HardeningFact(fact: $fact, before: $held, after: $word));
 
 		return $held;
 	}//end settle()

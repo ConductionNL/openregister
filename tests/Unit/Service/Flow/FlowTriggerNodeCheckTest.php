@@ -1,7 +1,7 @@
 <?php
 
 /**
- * Unit tests for FlowTriggerNodeCheck: resolving a trigger node and its own config check.
+ * FlowTriggerNodeCheck: a trigger node judges its own config at save time.
  *
  * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
  * SPDX-License-Identifier: EUPL-1.2
@@ -25,109 +25,101 @@ namespace OCA\OpenRegister\Tests\Unit\Service\Flow;
 
 use InvalidArgumentException;
 use OCA\OpenRegister\Service\Flow\FlowTriggerNodeCheck;
+use OCA\OpenRegister\Service\Flow\FlowTriggerValidationRun;
 use OCA\OpenRegister\Service\Flow\IFlowNode;
 use OCA\OpenRegister\Service\Flow\IFlowTriggerNode;
 use OCA\OpenRegister\Service\Flow\Nodes\TriggerWhileDisabledInterface;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use UnexpectedValueException;
 
 /**
- * The node half of saving a trigger, on its own.
+ * A trigger node: both the marker and the node contract.
  */
-final class FlowTriggerNodeCheckTest extends TestCase {
+interface NodeCheckTriggerNode extends IFlowTriggerNode, IFlowNode {
+}
+
+/**
+ * A trigger node that judges a disabled flow by its own rule.
+ */
+interface NodeCheckDisabledTriggerNode extends IFlowTriggerNode, TriggerWhileDisabledInterface {
+}
+
+#[CoversClass(\OCA\OpenRegister\Service\Flow\FlowTriggerNodeCheck::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Flow\FlowTriggerValidationRun::class)]
+class FlowTriggerNodeCheckTest extends TestCase {
 
 	/**
-	 * A registry holding one node under one type.
+	 * A registry that answers one type with one node, and refuses the rest.
 	 *
-	 * @param string $type The type.
-	 * @param object $node The node.
+	 * @param array<string, mixed> $nodes Node by type.
 	 *
-	 * @return object The registry.
+	 * @return object
 	 */
-	private function registry(string $type, object $node): object {
-		return new class ($type, $node) {
-
+	private function registry(array $nodes): object {
+		return new class($nodes) {
 			/**
-			 * Constructor.
-			 *
-			 * @param string $type The type.
-			 * @param object $node The node.
+			 * @param array<string, mixed> $nodes Node by type.
 			 */
-			public function __construct(private readonly string $type, private readonly object $node) {
-			}//end __construct()
+			public function __construct(private array $nodes) {
+			}
 
-			/**
-			 * The node for a type.
-			 *
-			 * @param string $type The type.
-			 *
-			 * @return object The node.
-			 *
-			 * @throws UnexpectedValueException For an unknown type.
-			 */
-			public function get(string $type): object {
-				if ($type !== $this->type) {
-					throw new UnexpectedValueException('unknown');
+			public function get(string $type): mixed {
+				if (array_key_exists($type, $this->nodes) === false) {
+					throw new UnexpectedValueException('Unknown node type ' . $type);
 				}
 
-				return $this->node;
-			}//end get()
+				return $this->nodes[$type];
+			}
 		};
-	}//end registry()
+	}
 
-	/**
-	 * A trigger node's accepted config comes back; a non-array config reaches it as an empty one.
-	 *
-	 * @return void
-	 */
-	public function testATriggerNodesAcceptedConfigIsReturned(): void {
-		$trigger = $this->createMockForIntersectionOfInterfaces([IFlowNode::class, IFlowTriggerNode::class]);
-		$trigger->expects($this->exactly(2))->method('validateConfig');
-		$check = new FlowTriggerNodeCheck();
+	public function testATriggerNodeValidatesItsConfigAndTheConfigIsReturned(): void {
+		$node = $this->createMock(NodeCheckTriggerNode::class);
+		$node->expects($this->once())->method('validateConfig')->with(['cron' => '* * * * *']);
+		$run = new FlowTriggerValidationRun(registry: $this->registry(['schedule' => $node]), savedBy: 'anna', enabled: true);
 
-		$this->assertSame(['cron' => '* * * * *'], $check->checkedConfigOf(registry: $this->registry('t', $trigger), node: ['type' => 't', 'config' => ['cron' => '* * * * *']], enabled: true));
-		$this->assertSame([], $check->checkedConfigOf(registry: $this->registry('t', $trigger), node: ['type' => ' t ', 'config' => 'x'], enabled: true));
-	}//end testATriggerNodesAcceptedConfigIsReturned()
+		$config = (new FlowTriggerNodeCheck())->checkedConfigFor(run: $run, node: ['type' => 'schedule', 'config' => ['cron' => '* * * * *']]);
 
-	/**
-	 * A trigger node's refusal propagates.
-	 *
-	 * @return void
-	 */
-	public function testATriggerNodesRefusalPropagates(): void {
-		$trigger = $this->createMockForIntersectionOfInterfaces([IFlowNode::class, IFlowTriggerNode::class]);
-		$trigger->method('validateConfig')->willThrowException(new InvalidArgumentException('needs a cron'));
+		$this->assertSame(['cron' => '* * * * *'], $config);
+	}
+
+	public function testTheNodesRefusalReachesTheCaller(): void {
+		$node = $this->createMock(NodeCheckTriggerNode::class);
+		$node->method('validateConfig')->willThrowException(new InvalidArgumentException('cron is missing'));
+		$run = new FlowTriggerValidationRun(registry: $this->registry(['schedule' => $node]), savedBy: 'anna', enabled: true);
 
 		$this->expectException(InvalidArgumentException::class);
-		$this->expectExceptionMessage('needs a cron');
-		(new FlowTriggerNodeCheck())->checkedConfigOf(registry: $this->registry('t', $trigger), node: ['type' => 't'], enabled: true);
-	}//end testATriggerNodesRefusalPropagates()
+		$this->expectExceptionMessage('cron is missing');
+		(new FlowTriggerNodeCheck())->checkedConfigFor(run: $run, node: ['type' => 'schedule']);
+	}
 
-	/**
-	 * A disabled flow asks the node's while-disabled check instead.
-	 *
-	 * @return void
-	 */
-	public function testADisabledFlowUsesTheWhileDisabledCheck(): void {
-		$trigger = $this->createMockForIntersectionOfInterfaces([TriggerWhileDisabledInterface::class, IFlowTriggerNode::class]);
-		$trigger->expects($this->once())->method('validateConfigWhileDisabled')->with(['cron' => '']);
-		$trigger->expects($this->never())->method('validateConfig');
+	public function testADisabledFlowIsJudgedByTheWhileDisabledRule(): void {
+		$node = $this->createMock(NodeCheckDisabledTriggerNode::class);
+		$node->expects($this->once())->method('validateConfigWhileDisabled')->with([]);
+		$node->expects($this->never())->method('validateConfig');
+		$run = new FlowTriggerValidationRun(registry: $this->registry(['schedule' => $node]), savedBy: 'anna', enabled: false);
 
-		$this->assertSame(['cron' => ''], (new FlowTriggerNodeCheck())->checkedConfigOf(registry: $this->registry('t', $trigger), node: ['type' => 't', 'config' => ['cron' => '']], enabled: false));
-	}//end testADisabledFlowUsesTheWhileDisabledCheck()
+		$this->assertSame([], (new FlowTriggerNodeCheck())->checkedConfigFor(run: $run, node: ['type' => 'schedule']));
+	}
 
-	/**
-	 * A step node, an unknown type and a node without a type are not checked.
-	 *
-	 * @return void
-	 */
-	public function testNodesThatAreNotResolvableTriggersAreSkipped(): void {
-		$step = $this->createMock(IFlowNode::class);
-		$step->expects($this->never())->method('validateConfig');
+	public function testAnUnknownEmptyOrNonTriggerTypeIsNotJudged(): void {
+		$plain = $this->createMock(IFlowNode::class);
+		$plain->expects($this->never())->method('validateConfig');
+		$run = new FlowTriggerValidationRun(registry: $this->registry(['map' => $plain]), savedBy: 'anna', enabled: true);
 		$check = new FlowTriggerNodeCheck();
 
-		$this->assertNull($check->checkedConfigOf(registry: $this->registry('s', $step), node: ['type' => 's'], enabled: true));
-		$this->assertNull($check->checkedConfigOf(registry: $this->registry('s', $step), node: ['type' => 'other'], enabled: true));
-		$this->assertNull($check->checkedConfigOf(registry: $this->registry('s', $step), node: [], enabled: true));
-	}//end testNodesThatAreNotResolvableTriggersAreSkipped()
-}//end class
+		$this->assertNull($check->checkedConfigFor(run: $run, node: ['type' => 'leaf.unknown']));
+		$this->assertNull($check->checkedConfigFor(run: $run, node: ['type' => '  ']));
+		$this->assertNull($check->checkedConfigFor(run: $run, node: ['type' => 'map']));
+	}
+
+	public function testAConfigThatIsNotAnArrayReadsAsEmpty(): void {
+		$check = new FlowTriggerNodeCheck();
+
+		$this->assertSame([], $check->configOf(node: ['config' => 'cron']));
+		$this->assertSame([], $check->configOf(node: []));
+		$this->assertSame(['a' => 1], $check->configOf(node: ['config' => ['a' => 1]]));
+	}
+}

@@ -32,7 +32,7 @@ use OCP\AppFramework\Db\DoesNotExistException;
 use PHPUnit\Framework\TestCase;
 
 /**
- * @spec openspec/changes/archive/2026-12-05-flow-calendar-and-webhook-triggers/tasks.md#2-incoming-webhook-trigger
+ * @spec openspec/specs/flow-engine/spec.md
  */
 final class FlowWebhookLiveTargetTest extends TestCase {
 

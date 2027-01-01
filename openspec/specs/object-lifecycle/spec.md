@@ -835,6 +835,14 @@ A transition WITHOUT an `authorization` key SHALL behave exactly as before
 - **THEN** the update is rejected with code `lifecycle-transition-unauthorized`
 - **AND** the lifecycle field is not changed
 
+#### Scenario: The available actions leave out a move the caller may not make
+@e2e exclude a server-side rule (the available-actions list omits a move the caller's groups do not authorize) with no screen of its own; asserted by PHPUnit tests/Unit/Service/Lifecycle/TransitionEngineAuthorizationListingTest.php
+- **GIVEN** a transition declaring a non-empty `authorization` list
+- **AND** the caller satisfies none of its entries and is not `admin`
+- **WHEN** the caller asks for the object's available actions
+- **THEN** that transition is not in the list
+- **AND** a transition without an `authorization` key is still listed
+
 #### Scenario: Anonymous caller is denied
 @e2e exclude a server-side rule (an anonymous caller's transition is refused with lifecycle-transition-unauthorized) with no screen of its own; asserted by PHPUnit
 - **GIVEN** a transition declaring a non-empty `authorization` list
@@ -4936,3 +4944,47 @@ unlike property `authorization`, an administrator cannot bypass it. Decision
 @e2e exclude a server-side rule (a flow or a caused save may write a systemOwned property) with no screen of its own; asserted by PHPUnit
 - **WHEN** a flow, or a save caused by the client's save, writes `isPublished: true`
 - **THEN** the write MUST succeed
+
+### Requirement: A consuming app asks whether a create keeps its state
+
+OpenRegister SHALL answer `LifecycleStatesQueryInterface::isKeepingStates()`
+with true while an operation runs inside `LifecycleStatesKeeperInterface::keepingStates()` (including the
+administrator's historic register import) and with false otherwise, so a
+consuming app's own create-side listener can leave the state a historic import
+carries. Asking SHALL NOT open a scope or lift any check.
+
+#### Scenario: An app's create stamp leaves a historic row alone
+@e2e exclude a PHP kernel contract with no screen of its own; asserted by PHPUnit (LifecycleStatesKeeperTest)
+
+- **GIVEN** an operation running inside `keepingStates()`
+- **WHEN** an app's create listener asks `isKeepingStates()`
+- **THEN** the answer SHALL be true, and after the operation it SHALL be false
+
+#### Scenario: Asking opens nothing
+@e2e exclude a PHP kernel contract with no screen of its own; asserted by PHPUnit (LifecycleStatesKeeperTest)
+
+- **GIVEN** no operation running inside `keepingStates()`
+- **WHEN** an app asks `isKeepingStates()`
+- **THEN** the answer SHALL be false and no create keeps its state because of the question
+
+### Requirement: An update cannot clear a required property that has a default
+
+A property that is in the schema's `required` list, or carries `required: true` itself, and declares a `default` MUST NOT be cleared by an update. On create, an empty value still means "use the default". On update, a value sent as `null` or as an empty string is refused with a validation error that names the property, and a property left out of the update keeps its stored value.
+
+#### Scenario: An update sends an empty string for a required property with a default
+@e2e exclude a server-side rule with no screen of its own; asserted by phpunit:Service\Object\SaveObject\PropertyDefaultsClearedRequiredTest::testARequiredPropertyWithADefaultSentAsAnEmptyStringIsNamed
+- **GIVEN** a schema whose `required` list names `status` and whose `status` has a `default`
+- **WHEN** an object is updated with `status` sent as an empty string
+- **THEN** the update is refused and the message names `status`
+
+#### Scenario: An update sends null for a required property with a default
+@e2e exclude a server-side rule with no screen of its own; asserted by phpunit:Service\Object\SaveObject\PropertyDefaultsClearedRequiredTest::testARequiredPropertyWithADefaultSentAsNullIsNamed
+- **GIVEN** the same schema
+- **WHEN** an object is updated with `status` sent as null
+- **THEN** the update is refused and the message names `status`
+
+#### Scenario: An update leaves the property out
+@e2e exclude a server-side rule with no screen of its own; asserted by phpunit:Service\Object\SaveObject\PropertyDefaultsClearedRequiredTest::testAPropertyLeftOutIsNotNamed
+- **GIVEN** the same schema
+- **WHEN** an object is updated without `status`
+- **THEN** the update is accepted and `status` keeps its stored value

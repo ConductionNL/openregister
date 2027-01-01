@@ -17,7 +17,7 @@
  *
  * @link https://www.OpenRegister.app
  *
- * @spec openspec/changes/form-answers-land-in-the-extending-array/specs/form-and-journey-registry/spec.md#requirement-a-form-field-may-answer-a-definition-of-an-extending-form
+ * @spec openspec/specs/form-and-journey-registry/spec.md#requirement-a-form-field-may-answer-a-definition-of-an-extending-form
  */
 
 declare(strict_types=1);
@@ -37,7 +37,7 @@ use OCA\OpenRegister\Service\Schemas\ExtendingFormDeclarationInterface;
  * property: the answer lands as an entry in that array instead. Nothing here
  * knows which app declared it.
  *
- * @spec openspec/changes/form-answers-land-in-the-extending-array/specs/form-and-journey-registry/spec.md#requirement-a-form-field-may-answer-a-definition-of-an-extending-form
+ * @spec openspec/specs/form-and-journey-registry/spec.md#requirement-a-form-field-may-answer-a-definition-of-an-extending-form
  */
 final class ExtendingFormValues {
 
@@ -47,21 +47,49 @@ final class ExtendingFormValues {
 	public const MODE_ARRAY = 'array';
 
 	/**
+	 * The array property the entries live in.
+	 *
+	 * @var string
+	 */
+	public readonly string $arrayKey;
+
+	/**
+	 * The entry key that holds the definition name.
+	 *
+	 * @var string
+	 */
+	public readonly string $nameKey;
+
+	/**
+	 * The entry key that holds the answer.
+	 *
+	 * @var string
+	 */
+	public readonly string $valueKey;
+
+	/**
+	 * Whether the entry's value is declared a string.
+	 *
+	 * @var boolean
+	 */
+	private readonly bool $textValues;
+
+	/**
 	 * Build the reader from a schema's properties.
 	 *
-	 * @param string $arrayKey    The array property the entries live in.
-	 * @param string $nameKey     The entry key that holds the definition name.
-	 * @param string $valueKey    The entry key that holds the answer.
-	 * @param bool   $textValues  Whether the entry's value is declared a string.
-	 * @param array  $properties  The schema's top-level properties.
+	 * Whether the answers are stored as text follows from the type the array's
+	 * items declare for the value key.
+	 *
+	 * @param array{0: string, 1: string, 2: string} $keys       The array, name and value keys.
+	 * @param array                                  $properties The schema's top-level properties.
 	 */
 	private function __construct(
-		public readonly string $arrayKey,
-		public readonly string $nameKey,
-		public readonly string $valueKey,
-		private readonly bool $textValues,
+		array $keys,
 		private readonly array $properties,
 	) {
+		[$this->arrayKey, $this->nameKey, $this->valueKey] = $keys;
+		$valueType        = ($properties[$this->arrayKey]['items']['properties'][$this->valueKey]['type'] ?? null);
+		$this->textValues = ($valueType === 'string');
 	}//end __construct()
 
 	/**
@@ -101,16 +129,7 @@ final class ExtendingFormValues {
 			return null;
 		}
 
-		[$arrayKey, $nameKey, $valueKey] = $keys;
-		$valueType = ($properties[$arrayKey]['items']['properties'][$valueKey]['type'] ?? null);
-
-		return new self(
-			arrayKey: $arrayKey,
-			nameKey: $nameKey,
-			valueKey: $valueKey,
-			textValues: $valueType === 'string',
-			properties: $properties
-		);
+		return new self(keys: $keys, properties: $properties);
 	}//end fromValues()
 
 	/**
@@ -187,7 +206,7 @@ final class ExtendingFormValues {
 				continue;
 			}
 
-			$entries = $this->withEntry(entries: $entries, name: (string)$name, value: $value);
+			$entries = $this->withEntry(entries: $entries, answer: [(string)$name, $value]);
 			unset($object[$name]);
 			$moved = true;
 		}
@@ -218,14 +237,14 @@ final class ExtendingFormValues {
 	/**
 	 * The entries with one answer set.
 	 *
-	 * @param array<int, mixed> $entries The entries so far.
-	 * @param string            $name    The definition name.
-	 * @param mixed             $value   The answer.
+	 * @param array<int, mixed>    $entries The entries so far.
+	 * @param array{string, mixed} $answer  The definition name and the answer.
 	 *
 	 * @return array<int, mixed>
 	 */
-	private function withEntry(array $entries, string $name, mixed $value): array {
-		$value = $this->stored(value: $value);
+	private function withEntry(array $entries, array $answer): array {
+		[$name, $value] = $answer;
+		$value          = $this->stored(value: $value);
 		foreach ($entries as $index => $entry) {
 			if (is_array($entry) === true && ($entry[$this->nameKey] ?? null) === $name) {
 				$entries[$index][$this->valueKey] = $value;

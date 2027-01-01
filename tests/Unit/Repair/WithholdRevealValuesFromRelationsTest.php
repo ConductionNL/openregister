@@ -32,6 +32,8 @@ use OCA\OpenRegister\Command\MagicTableSelection;
 use OCA\OpenRegister\Command\MagicTableTarget;
 use OCA\OpenRegister\Db\Register;
 use OCA\OpenRegister\Db\Schema;
+use OCA\OpenRegister\Repair\Support\RevealRelationSources;
+use OCA\OpenRegister\Repair\Support\RevealRelationTables;
 use OCA\OpenRegister\Repair\WithholdRevealValuesFromRelations;
 use OCA\OpenRegister\Service\Object\SaveObject\RevealRelations;
 use OCA\OpenRegister\Service\Rbac\ExplicitReveal;
@@ -234,7 +236,7 @@ final class WithholdRevealValuesFromRelationsTest extends TestCase {
 	}//end recordingOutput()
 
 	public function testTheNameSaysWhatItDoes(): void {
-		$step = new WithholdRevealValuesFromRelations($this->createMock(MagicTableSelection::class), $this->db(), $this->createMock(LoggerInterface::class), new ExplicitReveal());
+		$step = new WithholdRevealValuesFromRelations(new RevealRelationSources(new RevealRelationTables($this->createMock(MagicTableSelection::class), $this->db()), new ExplicitReveal()), $this->createMock(LoggerInterface::class));
 
 		$this->assertSame('Take the values of explicit-reveal properties out of the stored relations index', $step->getName());
 	}//end testTheNameSaysWhatItDoes()
@@ -262,7 +264,7 @@ final class WithholdRevealValuesFromRelationsTest extends TestCase {
 		$logger = $this->createMock(LoggerInterface::class);
 		$logger->expects($this->never())->method('warning');
 
-		(new WithholdRevealValuesFromRelations($this->selection([self::target(self::schema(), 't_person')], $schemasSeen), $this->db(), $logger, new ExplicitReveal()))
+		(new WithholdRevealValuesFromRelations(new RevealRelationSources(new RevealRelationTables($this->selection([self::target(self::schema(), 't_person')], $schemasSeen), $this->db()), new ExplicitReveal()), $logger))
 			->run($this->recordingOutput($lines));
 
 		$this->assertSame(
@@ -287,7 +289,7 @@ final class WithholdRevealValuesFromRelationsTest extends TestCase {
 		$this->tables['t_person'] = $rows;
 		$lines = [];
 
-		(new WithholdRevealValuesFromRelations($this->selection([self::target(self::schema(), 't_person')]), $this->db(), $this->createMock(LoggerInterface::class), new ExplicitReveal()))
+		(new WithholdRevealValuesFromRelations(new RevealRelationSources(new RevealRelationTables($this->selection([self::target(self::schema(), 't_person')]), $this->db()), new ExplicitReveal()), $this->createMock(LoggerInterface::class)))
 			->run($this->recordingOutput($lines));
 
 		$this->assertSame([['t_person', 0], ['t_person', 500]], $this->reads);
@@ -306,12 +308,7 @@ final class WithholdRevealValuesFromRelationsTest extends TestCase {
 			['table' => 't_broken', 'exception' => 'table is gone']
 		);
 
-		(new WithholdRevealValuesFromRelations(
-			$this->selection([self::target(self::schema(), 't_broken'), self::target(self::schema(), 't_person')]),
-			$this->db(),
-			$logger,
-			new ExplicitReveal()
-		))->run($this->recordingOutput($lines));
+		(new WithholdRevealValuesFromRelations(new RevealRelationSources(new RevealRelationTables($this->selection([self::target(self::schema(), 't_broken'), self::target(self::schema(), 't_person')]), $this->db()), new ExplicitReveal()), $logger))->run($this->recordingOutput($lines));
 
 		$this->assertSame([['t_person', 4, '[]']], $this->writes);
 		$this->assertSame(
@@ -326,7 +323,7 @@ final class WithholdRevealValuesFromRelationsTest extends TestCase {
 		$selection->expects($this->never())->method('tables');
 		$lines = [];
 
-		(new WithholdRevealValuesFromRelations($selection, $this->db(), $this->createMock(LoggerInterface::class), new ExplicitReveal()))->run($this->recordingOutput($lines));
+		(new WithholdRevealValuesFromRelations(new RevealRelationSources(new RevealRelationTables($selection, $this->db()), new ExplicitReveal()), $this->createMock(LoggerInterface::class)))->run($this->recordingOutput($lines));
 
 		$this->assertSame(['warning: Could not list the object tables: no catalogue'], $lines);
 		$this->assertSame([], $this->reads);

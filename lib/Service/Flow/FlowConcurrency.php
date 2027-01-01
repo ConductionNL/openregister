@@ -153,15 +153,7 @@ class FlowConcurrency {
 
 		(new EachPromise(
 			$promises,
-			[
-				'concurrency' => $concurrency,
-				'fulfilled' => static function ($value, $index) use (&$results): void {
-					$results[$index] = ['ok' => true, 'value' => $value, 'error' => null];
-				},
-				'rejected' => static function ($reason, $index) use (&$results): void {
-					$results[$index] = ['ok' => false, 'value' => null, 'error' => self::errorFrom(reason: $reason)];
-				},
-			]
+			self::handlers(results: $results, concurrency: $concurrency)
 		))->promise()->wait();
 
 		// INPUT order, not completion order. `$results` was filled as calls
@@ -172,6 +164,26 @@ class FlowConcurrency {
 
 		return array_values($results);
 	}//end settled()
+
+	/**
+	 * The `EachPromise` options: the concurrency bound and one handler per outcome, both filling `$results`.
+	 *
+	 * @param array<int, array{ok: bool, value: mixed, error: Throwable|null}> $results     Filled by the handlers, by input position.
+	 * @param integer                                                         $concurrency How many may be in flight at once.
+	 *
+	 * @return array<string, mixed> The options for `EachPromise`.
+	 */
+	private static function handlers(array &$results, int $concurrency): array {
+		return [
+			'concurrency' => $concurrency,
+			'fulfilled' => static function ($value, $index) use (&$results): void {
+				$results[$index] = ['ok' => true, 'value' => $value, 'error' => null];
+			},
+			'rejected' => static function ($reason, $index) use (&$results): void {
+				$results[$index] = ['ok' => false, 'value' => null, 'error' => self::errorFrom(reason: $reason)];
+			},
+		];
+	}//end handlers()
 
 	/**
 	 * One promise per item, created lazily as `EachPromise` pulls them.

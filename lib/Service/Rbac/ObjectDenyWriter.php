@@ -96,8 +96,30 @@ final class ObjectDenyWriter {
 		$list = self::normalised(deny: $deny);
 		$this->refuseDenyingTheOwner(object: $object, list: $list);
 
-		$block  = ($object->getAuthorization() ?? []);
-		$before = self::listOf(block: $block);
+		$before = self::listOf(block: ($object->getAuthorization() ?? []));
+		$block  = $this->validatedBlock(object: $object, list: $list);
+
+		$this->records->authorizationWriter->writeAuthorizationBlock(
+			table: $table,
+			assignment: new AuthorizationAssignment(objectUuid: (string)$object->getUuid(), block: $block)
+		);
+		$this->context->auditor?->recordDeny(object: $object, before: $before, after: $list);
+
+		return $list;
+	}//end setDeny()
+
+	/**
+	 * The object's authorization block with its deny list replaced, once it passes validation.
+	 *
+	 * @param ObjectEntity                    $object The object.
+	 * @param array<string, array<int,string>> $list   The deny list as it will be stored.
+	 *
+	 * @throws InvalidArgumentException When the block contradicts itself.
+	 *
+	 * @return array<string, mixed>
+	 */
+	private function validatedBlock(ObjectEntity $object, array $list): array {
+		$block = ($object->getAuthorization() ?? []);
 		unset($block['deny']);
 		if ($list !== []) {
 			$block['deny'] = $list;
@@ -108,14 +130,8 @@ final class ObjectDenyWriter {
 			throw new InvalidArgumentException(implode(' ', $findings));
 		}
 
-		$this->records->authorizationWriter->writeAuthorizationBlock(
-			table: $table,
-			assignment: new AuthorizationAssignment(objectUuid: (string)$object->getUuid(), block: $block)
-		);
-		$this->context->auditor?->recordDeny(object: $object, before: $before, after: $list);
-
-		return $list;
-	}//end setDeny()
+		return $block;
+	}//end validatedBlock()
 
 	/**
 	 * The deny list as stored: each verb a list of non-empty principal names.

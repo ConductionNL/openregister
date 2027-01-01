@@ -42,29 +42,30 @@ use OCP\ICacheFactory;
 use OCP\IRequest;
 use OCP\IUser;
 use OCP\IUserSession;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use ReflectionMethod;
 
 /**
  * The reader, mapper and failed-row export are real; the register, schema and import service are doubles.
- *
- * @covers \OCA\OpenRegister\Controller\RecordImportController
- * @uses   \OCA\OpenRegister\Service\Import\RecordImport\ColumnMapper
- * @uses   \OCA\OpenRegister\Service\Import\RecordImport\ConfirmedMapping
- * @uses   \OCA\OpenRegister\Service\Import\RecordImport\FailedRowExport
- * @uses   \OCA\OpenRegister\Service\Import\RecordImport\ImportProgress
- * @uses   \OCA\OpenRegister\Service\Import\RecordImport\RecordFileReader
- * @uses   \OCA\OpenRegister\Service\Import\RecordImport\RecordImportRequest
- * @uses   \OCA\OpenRegister\Service\Import\RecordImport\UnconfirmedMappingException
- * @uses   \OCA\OpenRegister\Db\Schema
- * @uses   \OCA\OpenRegister\Db\Register
- * @uses \OCA\OpenRegister\Controller\Support\RecordImportTargets
- * @uses \OCA\OpenRegister\Controller\Support\RecordImportControllerServices
- * @uses \OCA\OpenRegister\Controller\Support\RecordImportReading
- * @uses \OCA\OpenRegister\Controller\Support\RecordImportOutcome
- * @uses \OCA\OpenRegister\AppInfo\ClassAliasMap
  */
+#[CoversClass(\OCA\OpenRegister\Controller\RecordImportController::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Import\RecordImport\ColumnMapper::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Import\RecordImport\ConfirmedMapping::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Import\RecordImport\FailedRowExport::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Import\RecordImport\ImportProgress::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Import\RecordImport\RecordFileReader::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Import\RecordImport\RecordImportRequest::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Import\RecordImport\UnconfirmedMappingException::class)]
+#[UsesClass(\OCA\OpenRegister\Db\Schema::class)]
+#[UsesClass(\OCA\OpenRegister\Db\Register::class)]
+#[UsesClass(\OCA\OpenRegister\Controller\Support\RecordImportTargets::class)]
+#[UsesClass(\OCA\OpenRegister\Controller\Support\RecordImportControllerServices::class)]
+#[UsesClass(\OCA\OpenRegister\Controller\Support\RecordImportReading::class)]
+#[UsesClass(\OCA\OpenRegister\Controller\Support\RecordImportOutcome::class)]
+#[UsesClass(\OCA\OpenRegister\AppInfo\ClassAliasMap::class)]
 class RecordImportControllerTest extends TestCase {
 
 	private const CSV = "reference;name;postcode\nA1;Alpha;1011AB\nA2;Beta;bad\n";

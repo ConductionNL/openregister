@@ -20,7 +20,7 @@
  *
  * @link https://www.OpenRegister.app
  *
- * @spec openspec/changes/dsar-escalation-and-dpia/specs/dsar-deadline-escalation/spec.md
+ * @spec openspec/specs/dsar-deadline-escalation/spec.md
  */
 
 declare(strict_types=1);
@@ -29,7 +29,7 @@ namespace OCA\OpenRegister\Service\Calculation\TemporalSweep;
 
 use OCA\OpenRegister\Db\Register;
 use OCA\OpenRegister\Db\Schema;
-use OCA\OpenRegister\Db\SchemaCatalogInterface;
+use OCA\OpenRegister\Kernel\Contracts\Core\RegisterSchemaCatalogInterface;
 use Psr\Log\LoggerInterface;
 
 /**
@@ -42,13 +42,13 @@ final class TemporalSchemaScan {
 	/**
 	 * Wire the mappers and the logger.
 	 *
-	 * @param SchemaCatalogInterface $catalog Schema enumeration (system scope) and register enumeration for schema→register resolution.
+	 * @param RegisterSchemaCatalogInterface $catalog Schema enumeration (system scope) and register enumeration for schema→register resolution.
 	 * @param LoggerInterface        $logger  Structured logging.
 	 *
 	 * @return void
 	 */
 	public function __construct(
-		private readonly SchemaCatalogInterface $catalog,
+		private readonly RegisterSchemaCatalogInterface $catalog,
 		private readonly LoggerInterface $logger,
 	) {
 	}//end __construct()

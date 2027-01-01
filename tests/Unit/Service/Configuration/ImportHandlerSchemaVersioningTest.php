@@ -39,7 +39,10 @@ use OCA\OpenRegister\Db\SchemaRunMapper;
 use OCA\OpenRegister\Service\Configuration\ImportHandler;
 use OCA\OpenRegister\Service\Configuration\UploadHandler;
 use OCA\OpenRegister\Service\ObjectService;
+use OCA\OpenRegister\Service\Schema\SchemaEvolution;
 use OCA\OpenRegister\Service\Schema\SchemaVersioningService;
+use OCA\OpenRegister\Service\SchemaApplicationMigratorInterface;
+use OCA\OpenRegister\Service\Schema\SchemaMigrationServiceInterface;
 use OCP\IAppConfig;
 use OCP\IUserSession;
 use PHPUnit\Framework\MockObject\MockObject;
@@ -109,15 +112,54 @@ class ImportHandlerSchemaVersioningTest extends TestCase {
 			)
 		);
 
-		$handler->setSchemaVersioning(
-			new SchemaVersioningService(
-				changelog: new \OCA\OpenRegister\Service\Schema\SchemaChangelogRecorder($this->changelogMapper, $this->createMock(IUserSession::class), $this->logger),
-				runs: new SchemaPopulationRuns($this->createMock(SchemaRunMapper::class), $this->createMock(SchemaRunEntryMapper::class), $this->createMock(\OCA\OpenRegister\Db\SchemaMapperInterface::class), $this->createMock(\OCA\OpenRegister\Kernel\Contracts\ObjectOperationsInterface::class)),
-			)
-		);
+		$handler->setSchemaVersioning($this->versioning());
 
 		return $handler;
 	}//end handlerOver()
+
+	/**
+	 * The real versioning service over the changelog mapper double.
+	 *
+	 * @return SchemaVersioningService
+	 */
+	private function versioning(): SchemaVersioningService {
+		return new SchemaVersioningService(
+			changelog: new \OCA\OpenRegister\Service\Schema\SchemaChangelogRecorder($this->changelogMapper, $this->createMock(IUserSession::class), $this->logger),
+			runs: new SchemaPopulationRuns($this->createMock(SchemaRunMapper::class), $this->createMock(SchemaRunEntryMapper::class), $this->createMock(\OCA\OpenRegister\Db\SchemaMapperInterface::class), $this->createMock(\OCA\OpenRegister\Kernel\Contracts\ObjectOperationsInterface::class)),
+		);
+	}//end versioning()
+
+	/**
+	 * The container wires the Kernel's SchemaEvolutionInterface into the import, not the Core
+	 * service itself: through it an import that drops a required property is still recorded as
+	 * breaking and bumps the major version.
+	 *
+	 * @return void
+	 */
+	public function testTheSchemaEvolutionPortVersionsAnImportLikeTheService(): void {
+		$this->storedCase();
+		$this->handler->setSchemaVersioning(
+			new SchemaEvolution(
+				versioning: $this->versioning(),
+				migration: $this->createMock(SchemaMigrationServiceInterface::class),
+				applications: $this->createMock(SchemaApplicationMigratorInterface::class)
+			)
+		);
+
+		$this->changelogMapper->expects($this->once())
+			->method('createFromArray')
+			->with($this->callback(static fn (array $entry): bool => $entry['classification'] === 'breaking' && $entry['version'] === '2.0.0'))
+			->willReturn(new SchemaChangelog());
+
+		$this->handler->importSchema(
+			definition: new ImportedSchemaLookup(
+				data: ['slug' => 'case', 'title' => 'Case', 'version' => '1.0.0', 'properties' => ['title' => ['type' => 'string']], 'required' => []]
+			),
+			slugsAndIdsMap: []
+		);
+
+		$this->assertSame('2.0.0', $this->written['version']);
+	}//end testTheSchemaEvolutionPortVersionsAnImportLikeTheService()
 
 	/**
 	 * A stored schema.

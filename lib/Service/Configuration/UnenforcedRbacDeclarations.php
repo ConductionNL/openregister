@@ -55,22 +55,34 @@ final class UnenforcedRbacDeclarations {
 		}
 
 		$hasAuthorization = (empty($data['authorization']) === false);
-		$messages = [];
+		$messages         = [];
 		foreach ($places as $place) {
-			$message = sprintf(
-				'%s on %s is not enforced: OpenRegister ignores it. Declare the rule as an authorization block with match entries instead.',
-				self::KEYWORD,
-				$place
-			);
-			if ($hasAuthorization === false) {
-				$message .= ' This schema has no authorization block, so every signed-in user of the organisation can read its objects.';
-			}
-
-			$messages[] = $message;
+			$messages[] = $this->message(place: $place, hasAuthorization: $hasAuthorization);
 		}
 
 		return ['family' => 'property-rbac', 'schema' => (string) ($data['slug'] ?? ''), 'messages' => $messages];
 	}//end warning()
+
+	/**
+	 * The warning line for one place that declares the keyword.
+	 *
+	 * @param string $place            Where the keyword is declared.
+	 * @param bool   $hasAuthorization Whether the schema has an authorization block.
+	 *
+	 * @return string The message, naming the open read access when there is no authorization block.
+	 */
+	private function message(string $place, bool $hasAuthorization): string {
+		$message = sprintf(
+			'%s on %s is not enforced: OpenRegister ignores it. Declare the rule as an authorization block with match entries instead.',
+			self::KEYWORD,
+			$place
+		);
+		if ($hasAuthorization === false) {
+			$message .= ' This schema has no authorization block, so every signed-in user of the organisation can read its objects.';
+		}
+
+		return $message;
+	}//end message()
 
 	/**
 	 * Where the schema declares the keyword: the schema itself and each property.

@@ -53,35 +53,32 @@ class JsonLdSerializer implements JsonLdSerializerInterface {
 	public const MEDIA_TYPE = 'application/ld+json';
 
 	/**
-	 * The escape prefix used for data keys that begin with `@` (other than the
-	 * injected `@context`/`@id`/`@type`), so the document stays valid JSON-LD.
+	 * The fragment that turns an object's document IRI into its thing IRI.
 	 *
 	 * @var string
 	 */
-	private const RAW_PREFIX = 'or:raw#';
+	private const THING_FRAGMENT = '#this';
 
 	/**
-	 * Pagination keys of an `index()` result and the `or:` term each is
-	 * emitted under, in emission order.
+	 * The types of an object's document node.
 	 *
-	 * @var array<string, string>
+	 * @var array<int, string>
 	 */
-	private const PAGINATION_TERMS = [
-		'total' => 'or:total',
-		'page' => 'or:page',
-		'pages' => 'or:pages',
-		'limit' => 'or:limit',
-	];
+	private const DOCUMENT_TYPES = ['foaf:Document', 'or:ObjectDocument'];
 
 	/**
 	 * Constructor.
 	 *
-	 * @param JsonLdContextService $contextService The context-document service.
-	 * @param IURLGenerator $urlGenerator The URL generator (for `@id` fallback).
+	 * @param JsonLdContextService     $contextService The context-document service.
+	 * @param IURLGenerator            $urlGenerator   The URL generator (for the document IRI fallback).
+	 * @param RelatedDocumentIris|null $related        Resolves related-object UUIDs to document IRIs; without it relation values stay as stored.
+	 * @param JsonLdPaginationTerms    $pagination     Adds the pagination terms and the next link to a collection.
 	 */
 	public function __construct(
 		private readonly JsonLdContextService $contextService,
 		private readonly IURLGenerator $urlGenerator,
+		private readonly ?RelatedDocumentIris $related = null,
+		private readonly JsonLdPaginationTerms $pagination = new JsonLdPaginationTerms(),
 	) {
 	}//end __construct()
 
@@ -115,13 +112,15 @@ class JsonLdSerializer implements JsonLdSerializerInterface {
 	 */
 	#[\Override]
 	public function serializeIn(array $renderedObject, RegisterSchema $table): array {
-		$node = $this->buildNode(renderedObject: $renderedObject, target: new JsonLdTarget(register: $table->register, schema: $table->schema));
+		$target = new JsonLdTarget(register: $table->register, schema: $table->schema);
+		$page   = new JsonLdPage(target: $target, relatedIris: $this->relatedIris(renderedObjects: [$renderedObject], target: $target));
+		$graph  = $this->buildNodes(renderedObject: $renderedObject, page: $page);
 
-		// Prepend the @context reference (per-schema context document URL).
-		return array_merge(
-			['@context' => $this->contextService->getSchemaContextUrl($table->register, $table->schema)],
-			$node
-		);
+		// The thing and its document, under the per-schema context document URL.
+		return [
+			'@context' => $this->contextService->getSchemaContextUrl($table->register, $table->schema),
+			'@graph' => $graph,
+		];
 	}//end serializeIn()
 
 	/**
@@ -143,19 +142,7 @@ class JsonLdSerializer implements JsonLdSerializerInterface {
 			'@graph' => $graph,
 		];
 
-		// Pagination metadata under or: terms (keeps the document valid JSON-LD).
-		foreach (self::PAGINATION_TERMS as $key => $term) {
-			if (array_key_exists($key, $paginatedResult) === true) {
-				$document[$term] = $paginatedResult[$key];
-			}
-		}
-
-		$next = $this->buildNextLink(paginatedResult: $paginatedResult);
-		if ($next !== null) {
-			$document['or:next'] = $next;
-		}
-
-		return $document;
+		return $this->pagination->applyTo(document: $document, paginatedResult: $paginatedResult);
 	}//end serializeCollectionIn()
 
 	/**
@@ -172,90 +159,235 @@ class JsonLdSerializer implements JsonLdSerializerInterface {
 			$results = [];
 		}
 
+		$results = array_filter($results, static fn (mixed $rendered): bool => is_array($rendered));
+		$page    = new JsonLdPage(target: $target, relatedIris: $this->relatedIris(renderedObjects: $results, target: $target));
+
 		$graph = [];
 		foreach ($results as $rendered) {
-			if (is_array($rendered) === false) {
-				continue;
-			}
-
-			// Each node carries its own @id/@type but not a repeated @context.
-			$graph[] = $this->buildNode(renderedObject: $rendered, target: $target);
+			// Each object adds its thing and its document; no repeated @context.
+			array_push($graph, ...$this->buildNodes(renderedObject: $rendered, page: $page));
 		}
 
 		return $graph;
 	}//end buildGraph()
 
 	/**
-	 * Build a single JSON-LD node (no `@context`) from a rendered object array.
+	 * The two nodes of one object: the thing (`{doc}#this`, its `@type` and
+	 * data properties) and the document (`{doc}`, the record metadata that
+	 * `@self` held as `or:` terms). Neither carries `@context`.
 	 *
 	 * @param array<string, mixed> $renderedObject The rendered object.
-	 * @param JsonLdTarget         $target         The object's register and schema.
+	 * @param JsonLdPage           $page           The object's register and schema, and the page's related document IRIs.
 	 *
-	 * @return array<string, mixed> The JSON-LD node.
+	 * @return array<int, array<string, mixed>> The thing node, then the document node.
+	 *
+	 * @spec openspec/changes/rdf-serialisation/specs/json-ld-output/spec.md#requirement-id-must-be-the-objects-thing-iri-distinct-from-its-document-iri
 	 */
-	private function buildNode(array $renderedObject, JsonLdTarget $target): array {
+	private function buildNodes(array $renderedObject, JsonLdPage $page): array {
+		$self     = $this->selfOf(renderedObject: $renderedObject);
+		$document = $this->resolveDocumentIri(self: $self, target: $page->target);
+
+		return [
+			$this->thingNode(renderedObject: $renderedObject, page: $page),
+			$this->documentNode(self: $self, document: $document),
+		];
+	}//end buildNodes()
+
+	/**
+	 * The `@self` envelope of a rendered object; anything but an array counts as empty.
+	 *
+	 * @param array<string, mixed> $renderedObject The rendered object.
+	 *
+	 * @return array<string, mixed> The envelope.
+	 */
+	private function selfOf(array $renderedObject): array {
 		$self = ($renderedObject['@self'] ?? []);
 		if (is_array($self) === false) {
-			$self = [];
+			return [];
 		}
 
-		$node = [
-			'@id' => $this->resolveId(self: $self, target: $target),
-			'@type' => $this->contextService->getTypeForSchema($target->schema),
+		return $self;
+	}//end selfOf()
+
+	/**
+	 * The thing node: `{doc}#this`, its `@type` and its data properties.
+	 *
+	 * @param array<string, mixed> $renderedObject The rendered object.
+	 * @param JsonLdPage           $page           The object's register and schema, and the page's related document IRIs.
+	 *
+	 * @return array<string, mixed> The thing node.
+	 */
+	private function thingNode(array $renderedObject, JsonLdPage $page): array {
+		$document = $this->resolveDocumentIri(self: $this->selfOf(renderedObject: $renderedObject), target: $page->target);
+		$thing    = [
+			'@id' => self::thingIri(documentIri: $document),
+			'@type' => $this->contextService->getTypeForSchema($page->target->schema),
+			'foaf:isPrimaryTopicOf' => ['@id' => $document],
+		];
+
+		return $thing + $this->thingData(renderedObject: $renderedObject, page: $page);
+	}//end thingNode()
+
+	/**
+	 * The data properties of a thing, reserved keys escaped and relations pointing at the related things.
+	 *
+	 * @param array<string, mixed> $renderedObject The rendered object.
+	 * @param JsonLdPage           $page           The object's register and schema, and the page's related document IRIs.
+	 *
+	 * @return array<int|string, mixed> The properties, in order.
+	 *
+	 * @SuppressWarnings(PHPMD.StaticAccess) JsonLdRelationProperties is a stateless reader of property definitions; there is nothing to inject.
+	 */
+	private function thingData(array $renderedObject, JsonLdPage $page): array {
+		$relations = JsonLdRelationProperties::of(schema: $page->target->schema);
+		$data      = [];
+		foreach ((new JsonLdOrTerms())->data(renderedObject: $renderedObject) as $key => $value) {
+			if (in_array($key, $relations, true) === true) {
+				$value = $this->relationValue(value: $value, relatedIris: $page->relatedIris);
+			}
+
+			$data[$key] = $value;
+		}
+
+		return $data;
+	}//end thingData()
+
+	/**
+	 * The document node: `{doc}`, typed as a document about the thing, with the lifted `@self` metadata.
+	 *
+	 * @param array<string, mixed> $self     The object's `@self` envelope.
+	 * @param string               $document The object's document IRI.
+	 *
+	 * @return array<string, mixed> The document node.
+	 */
+	private function documentNode(array $self, string $document): array {
+		$record = [
+			'@id' => $document,
+			'@type' => self::DOCUMENT_TYPES,
+			'foaf:primaryTopic' => ['@id' => self::thingIri(documentIri: $document)],
 		];
 
 		// Lift @self metadata to or: terms (skip null/empty so the node stays lean).
-		foreach ($this->liftSelfMetadata(self: $self) as $term => $value) {
-			$node[$term] = $value;
+		foreach ((new JsonLdOrTerms())->lifted(self: $self) as $term => $value) {
+			$record[$term] = $value;
 		}
 
-		// Copy the object's data properties, escaping reserved keys.
-		foreach ($this->dataProperties(renderedObject: $renderedObject) as $key => $value) {
-			$node[$key] = $value;
-		}
-
-		return $node;
-	}//end buildNode()
+		return $record;
+	}//end documentNode()
 
 	/**
-	 * The data properties of a rendered object: `@self` dropped (it is lifted
-	 * to `or:` terms) and other `@`-keys escaped under the raw prefix.
+	 * The document IRIs of every related object a page names, in one batch.
 	 *
-	 * @param array<string, mixed> $renderedObject The rendered object.
+	 * @param array<int|string, array<string, mixed>> $renderedObjects The rendered objects.
+	 * @param JsonLdTarget                            $target          Their register and schema.
 	 *
-	 * @return array<int|string, mixed> The properties to copy onto the node, in order.
+	 * @return array<string, string> Document IRI by related-object UUID.
+	 *
+	 * @SuppressWarnings(PHPMD.StaticAccess) JsonLdRelationProperties is a stateless reader of property definitions; there is nothing to inject.
 	 */
-	private function dataProperties(array $renderedObject): array {
-		$properties = [];
-		foreach ($renderedObject as $key => $value) {
-			if ($key === '@self') {
-				// Replaced by the lifted or: terms; never emitted.
-				continue;
-			}
-
-			if ($this->isReservedKey(key: $key) === true) {
-				$properties[self::RAW_PREFIX . ltrim((string)$key, '@')] = $value;
-				continue;
-			}
-
-			$properties[$key] = $value;
+	private function relatedIris(array $renderedObjects, JsonLdTarget $target): array {
+		if ($this->related === null) {
+			return [];
 		}
 
-		return $properties;
-	}//end dataProperties()
+		$uuids = [];
+		foreach (JsonLdRelationProperties::of(schema: $target->schema) as $property) {
+			$uuids += $this->referencedUuids(renderedObjects: $renderedObjects, property: $property);
+		}
+
+		return $this->related->of(uuids: array_keys($uuids));
+	}//end relatedIris()
 
 	/**
-	 * Resolve a node's `@id`: the canonical object URI, else the absolute
-	 * `objects#show` route URL.
+	 * The candidate UUIDs one relation property names across the rendered objects.
+	 *
+	 * @param array<int|string, array<string, mixed>> $renderedObjects The rendered objects.
+	 * @param string                                  $property        The relation property.
+	 *
+	 * @return array<string, true> The UUIDs as keys.
+	 */
+	private function referencedUuids(array $renderedObjects, string $property): array {
+		$uuids = [];
+		foreach ($renderedObjects as $rendered) {
+			foreach ($this->references(value: ($rendered[$property] ?? null)) as $uuid) {
+				$uuids[$uuid] = true;
+			}
+		}
+
+		return $uuids;
+	}//end referencedUuids()
+
+	/**
+	 * The candidate UUIDs in a relation value: its strings that are not absolute IRIs.
+	 *
+	 * @param mixed $value A relation value (one reference or a list of them).
+	 *
+	 * @return array<int, string> The candidate UUIDs.
+	 */
+	private function references(mixed $value): array {
+		$values = [$value];
+		if (is_array($value) === true) {
+			$values = $value;
+		}
+
+		return array_values(
+			array_filter(
+				$values,
+				fn (mixed $candidate): bool => is_string($candidate) === true && $candidate !== '' && $this->contextService->isAbsoluteIri($candidate) === false
+			)
+		);
+	}//end references()
+
+	/**
+	 * A relation value with every resolved UUID replaced by the related thing IRI.
+	 *
+	 * An absolute URL stays as the author wrote it; a UUID that resolved to no
+	 * readable object stays as stored.
+	 *
+	 * @param mixed                 $value       The relation value.
+	 * @param array<string, string> $relatedIris Document IRI by related-object UUID.
+	 *
+	 * @return mixed The value to emit.
+	 *
+	 * @spec openspec/changes/rdf-serialisation/specs/json-ld-output/spec.md#requirement-id-must-be-the-objects-thing-iri-distinct-from-its-document-iri
+	 */
+	private function relationValue(mixed $value, array $relatedIris): mixed {
+		if (is_string($value) === true && isset($relatedIris[$value]) === true) {
+			return self::thingIri(documentIri: $relatedIris[$value]);
+		}
+
+		if (is_array($value) === true && array_is_list($value) === true) {
+			return array_map(fn (mixed $item): mixed => $this->relationValue(value: $item, relatedIris: $relatedIris), $value);
+		}
+
+		return $value;
+	}//end relationValue()
+
+	/**
+	 * The thing IRI of a document IRI: the document IRI plus `#this`.
+	 *
+	 * @param string $documentIri The object's document IRI.
+	 *
+	 * @return string The thing IRI.
+	 *
+	 * @spec openspec/changes/rdf-serialisation/specs/linked-data-description/spec.md
+	 */
+	public static function thingIri(string $documentIri): string {
+		return $documentIri . self::THING_FRAGMENT;
+	}//end thingIri()
+
+	/**
+	 * Resolve an object's document IRI: the canonical object URI, else the
+	 * absolute `objects#show` route URL. The thing IRI is this plus `#this`.
 	 *
 	 * @param array<string, mixed> $self   The object's `@self` envelope.
 	 * @param JsonLdTarget         $target The object's register and schema.
 	 *
-	 * @return string The dereferenceable `@id`.
+	 * @return string The dereferenceable document IRI.
 	 *
 	 * @SuppressWarnings(PHPMD.StaticAccess) JsonLdRouteSlug is a stateless helper over its arguments; there is nothing to inject.
 	 */
-	private function resolveId(array $self, JsonLdTarget $target): string {
+	private function resolveDocumentIri(array $self, JsonLdTarget $target): string {
 		$uri = ($self['uri'] ?? null);
 		if (is_string($uri) === true && $uri !== '') {
 			return $uri;
@@ -270,107 +402,5 @@ class JsonLdSerializer implements JsonLdSerializerInterface {
 				'id' => (string)$uuid,
 			]
 		);
-	}//end resolveId()
-
-	/**
-	 * Lift the `@self` envelope into `or:`-prefixed JSON-LD terms. The `uri`
-	 * key is excluded (it is the node's `@id`); null/empty values are skipped.
-	 *
-	 * @param array<string, mixed> $self The `@self` envelope.
-	 *
-	 * @return array<string, mixed> The lifted `or:` terms.
-	 */
-	private function liftSelfMetadata(array $self): array {
-		$lifted = [];
-		foreach ($self as $key => $value) {
-			// The uri is exposed as @id, not duplicated; empty values are skipped.
-			if ($key === 'uri' || $this->isEmptyMetadata(value: $value) === true) {
-				continue;
-			}
-
-			$lifted['or:' . $key] = $value;
-		}
-
-		return $lifted;
-	}//end liftSelfMetadata()
-
-	/**
-	 * Whether a `@self` value is empty (null, empty string or empty array).
-	 *
-	 * @param mixed $value The value.
-	 *
-	 * @return bool True when the value is left off the node.
-	 */
-	private function isEmptyMetadata(mixed $value): bool {
-		return $value === null || $value === '' || $value === [];
-	}//end isEmptyMetadata()
-
-	/**
-	 * Build the `or:next` page URL from a paginated result, when there is a
-	 * next page.
-	 *
-	 * @param array<string, mixed> $paginatedResult The paginated result.
-	 *
-	 * @return string|null The next-page URL, or null when on the last page.
-	 */
-	private function buildNextLink(array $paginatedResult): ?string {
-		// Honour a server-provided next link if present.
-		if (isset($paginatedResult['next']) === true && is_string($paginatedResult['next']) === true) {
-			return $paginatedResult['next'];
-		}
-
-		$page = ($paginatedResult['page'] ?? null);
-		$pages = ($paginatedResult['pages'] ?? null);
-		if ($this->hasNextPage(page: $page, pages: $pages) === false) {
-			return null;
-		}
-
-		// Derive next-page URL from the current request URI when available.
-		return $this->nextPageUrl(current: ($paginatedResult['@self']['self'] ?? null), page: $page);
-	}//end buildNextLink()
-
-	/**
-	 * Whether integer pagination values say there is a page after this one.
-	 *
-	 * @param mixed $page  The current page.
-	 * @param mixed $pages The page count.
-	 *
-	 * @return bool True when both are integers and the page is before the last.
-	 */
-	private function hasNextPage(mixed $page, mixed $pages): bool {
-		return is_int($page) === true && is_int($pages) === true && $page < $pages;
-	}//end hasNextPage()
-
-	/**
-	 * Append `_page={page + 1}` to the current request URI.
-	 *
-	 * @param mixed $current The current request URI, if known.
-	 * @param int   $page    The current page.
-	 *
-	 * @return string|null The next-page URL, or null without a current URI.
-	 */
-	private function nextPageUrl(mixed $current, int $page): ?string {
-		if (is_string($current) === false || $current === '') {
-			return null;
-		}
-
-		$separator = '?';
-		if (str_contains($current, '?') === true) {
-			$separator = '&';
-		}
-
-		return $current . $separator . '_page=' . ($page + 1);
-	}//end nextPageUrl()
-
-	/**
-	 * Whether a data key is a reserved JSON-LD keyword that must be escaped to
-	 * avoid colliding with the injected keywords.
-	 *
-	 * @param int|string $key The data key.
-	 *
-	 * @return bool True when the key must be escaped.
-	 */
-	private function isReservedKey(int|string $key): bool {
-		return is_string($key) === true && str_starts_with($key, '@') === true;
-	}//end isReservedKey()
+	}//end resolveDocumentIri()
 }//end class

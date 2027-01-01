@@ -15,7 +15,7 @@
  *
  * @link https://conduction.nl
  *
- * @spec openspec/changes/grants-that-follow-a-slot-a-relation-or-a-reason/specs/rbac-scopes/spec.md
+ * @spec openspec/specs/rbac-scopes/spec.md
  */
 
 declare(strict_types=1);
@@ -28,22 +28,25 @@ use OCA\OpenRegister\Db\Schema;
 use OCA\OpenRegister\Db\SchemaMapper\AccessDeclarationChecks;
 use OCA\OpenRegister\Service\Rbac\PartyRelationship;
 use OCA\OpenRegister\Service\Rbac\RelationshipGrantDeclaration;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\NullLogger;
 
 /**
  * The declaration, the relationship record's period and the save-time refusal.
- *
- * @covers \OCA\OpenRegister\Service\Rbac\RelationshipGrantDeclaration
- * @covers \OCA\OpenRegister\Service\Rbac\PartyRelationship
- * @uses \OCA\OpenRegister\Service\Rbac\RelationshipTerms
- * @covers \OCA\OpenRegister\Db\SchemaMapper\AccessDeclarationChecks
- * @uses   \OCA\OpenRegister\Db\Schema
- * @uses   \OCA\OpenRegister\Db\Schema\ConfigurationEntryRules
- * @uses   \OCA\OpenRegister\Db\Schema\ConfigurationValidator
- * @uses   \OCA\OpenRegister\Db\SchemaMapper\SchemaAnnotation
- * @uses \OCA\OpenRegister\AppInfo\ClassAliasMap
  */
+#[CoversClass(\OCA\OpenRegister\Service\Rbac\RelationshipGrantDeclaration::class)]
+#[CoversClass(\OCA\OpenRegister\Service\Rbac\PartyRelationship::class)]
+#[CoversClass(\OCA\OpenRegister\Db\SchemaMapper\AccessDeclarationChecks::class)]
+#[UsesClass(\OCA\OpenRegister\Db\Schema::class)]
+#[UsesClass(\OCA\OpenRegister\Db\Schema\ConfigurationEntryRules::class)]
+#[UsesClass(\OCA\OpenRegister\Db\Schema\ConfigurationValidator::class)]
+#[UsesClass(\OCA\OpenRegister\Db\SchemaMapper\SchemaAnnotation::class)]
+#[UsesClass(\OCA\OpenRegister\AppInfo\ClassAliasMap::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Rbac\RelationshipTerms::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Db\Schema\SchemaHydrateInput::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Service\Rbac\DeclarationNames::class)]
 class RelationshipGrantDeclarationTest extends TestCase {
 
 	/**
@@ -172,7 +175,7 @@ class RelationshipGrantDeclarationTest extends TestCase {
 	public function testTheRelationshipPeriodWithAClockFixture(): void {
 		$declaration = RelationshipGrantDeclaration::fromBlock(block: self::valid());
 		$data = ['fromContact' => 'a', 'toContact' => 'b', 'type' => 'gemachtigde', 'startDate' => '2026-03-01', 'endDate' => '2026-03-31'];
-		$relationship = PartyRelationship::fromData(uuid: 'r1', data: $data, declaration: $declaration);
+		$relationship = PartyRelationship::fromData(record: ['uuid' => 'r1', 'data' => $data], declaration: $declaration);
 
 		$this->assertNotNull($relationship);
 		$this->assertFalse($relationship->isCurrentOn(now: new DateTime('2026-02-28 23:59:59')));
@@ -180,7 +183,7 @@ class RelationshipGrantDeclarationTest extends TestCase {
 		$this->assertTrue($relationship->isCurrentOn(now: new DateTime('2026-03-31 23:59:59')));
 		$this->assertFalse($relationship->isCurrentOn(now: new DateTime('2026-04-01 00:00:00')));
 
-		$open = PartyRelationship::fromData(uuid: 'r2', data: ['startDate' => null, 'endDate' => ''] + $data, declaration: $declaration);
+		$open = PartyRelationship::fromData(record: ['uuid' => 'r2', 'data' => ['startDate' => null, 'endDate' => ''] + $data], declaration: $declaration);
 		$this->assertTrue($open?->isCurrentOn(now: new DateTime('1999-01-01')));
 		$this->assertTrue($open?->isCurrentOn(now: new DateTime('2099-01-01')));
 	}//end testTheRelationshipPeriodWithAClockFixture()
@@ -194,11 +197,11 @@ class RelationshipGrantDeclarationTest extends TestCase {
 		$declaration = RelationshipGrantDeclaration::fromBlock(block: self::valid());
 		$data = ['fromContact' => 'a', 'toContact' => 'b', 'type' => 'gemachtigde'];
 
-		$this->assertNotNull(PartyRelationship::fromData(uuid: 'r', data: $data, declaration: $declaration));
-		$this->assertSame('a', PartyRelationship::fromData(uuid: 'r', data: ['fromContact' => ['uuid' => 'a']] + $data, declaration: $declaration)?->from);
-		$this->assertNull(PartyRelationship::fromData(uuid: 'r', data: ['fromContact' => null] + $data, declaration: $declaration));
-		$this->assertNull(PartyRelationship::fromData(uuid: 'r', data: ['type' => ''] + $data, declaration: $declaration));
-		$this->assertNull(PartyRelationship::fromData(uuid: 'r', data: ['endDate' => 'morgen misschien'] + $data, declaration: $declaration));
-		$this->assertNull(PartyRelationship::fromData(uuid: 'r', data: ['startDate' => 20260101] + $data, declaration: $declaration));
+		$this->assertNotNull(PartyRelationship::fromData(record: ['uuid' => 'r', 'data' => $data], declaration: $declaration));
+		$this->assertSame('a', PartyRelationship::fromData(record: ['uuid' => 'r', 'data' => ['fromContact' => ['uuid' => 'a']] + $data], declaration: $declaration)?->from);
+		$this->assertNull(PartyRelationship::fromData(record: ['uuid' => 'r', 'data' => ['fromContact' => null] + $data], declaration: $declaration));
+		$this->assertNull(PartyRelationship::fromData(record: ['uuid' => 'r', 'data' => ['type' => ''] + $data], declaration: $declaration));
+		$this->assertNull(PartyRelationship::fromData(record: ['uuid' => 'r', 'data' => ['endDate' => 'morgen misschien'] + $data], declaration: $declaration));
+		$this->assertNull(PartyRelationship::fromData(record: ['uuid' => 'r', 'data' => ['startDate' => 20260101] + $data], declaration: $declaration));
 	}//end testAnIncompleteRecordIsNoRelationship()
 }//end class

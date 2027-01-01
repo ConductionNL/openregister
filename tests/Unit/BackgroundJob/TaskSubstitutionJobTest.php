@@ -17,7 +17,7 @@
  *
  * @link https://OpenRegister.app
  *
- * @spec openspec/changes/archive/2026-12-05-tasks-delegation-and-substitution/specs/flow-tasks/spec.md#requirement-untouched-tasks-return-when-the-absence-ends
+ * @spec openspec/specs/flow-tasks/spec.md#requirement-untouched-tasks-return-when-the-absence-ends
  */
 
 declare(strict_types=1);
@@ -31,6 +31,8 @@ use OCA\OpenRegister\Db\TaskMapper;
 use OCA\OpenRegister\Service\Task\TaskService;
 use OCP\AppFramework\Utility\ITimeFactory;
 use OCP\BackgroundJob\IJobList;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
@@ -38,11 +40,11 @@ use RuntimeException;
 
 /**
  * Design D-5.
- *
- * @covers \OCA\OpenRegister\BackgroundJob\TaskSubstitutionJob
- * @uses \OCA\OpenRegister\Db\Task
- * @uses \OCA\OpenRegister\Kernel\Contracts\ListQuery
  */
+#[CoversClass(\OCA\OpenRegister\BackgroundJob\TaskSubstitutionJob::class)]
+#[UsesClass(\OCA\OpenRegister\Db\Task::class)]
+#[UsesClass(\OCA\OpenRegister\Kernel\Contracts\ListQuery::class)]
+#[UsesClass(\OCA\OpenRegister\BackgroundJob\Support\TaskSubstitutionPages::class)]
 class TaskSubstitutionJobTest extends TestCase {
 
 	private TaskMapper&MockObject $tasks;
@@ -72,10 +74,8 @@ class TaskSubstitutionJobTest extends TestCase {
 	 */
 	private function job(): TaskSubstitutionJob {
 		return new TaskSubstitutionJob(
-			time: $this->createMock(ITimeFactory::class),
-			pages: new TaskSubstitutionPages(tasks: $this->tasks, jobs: $this->jobs),
-			tasker: $this->tasker,
-			logger: $this->logger
+			new \OCA\OpenRegister\BackgroundJob\JobRuntime(time: $this->createMock(ITimeFactory::class), logger: $this->logger),
+			new \OCA\OpenRegister\BackgroundJob\Support\TaskSubstitutionSources(pages: new TaskSubstitutionPages(tasks: $this->tasks, jobs: $this->jobs), tasker: $this->tasker)
 		);
 	}//end job()
 

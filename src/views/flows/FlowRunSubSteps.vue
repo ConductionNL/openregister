@@ -130,21 +130,21 @@ export default {
 
 	computed: {
 		/**
-		 * @spec openspec/changes/flow-run-substeps-and-paging/specs/flow-run-substeps/spec.md#requirement-the-run-page-shows-sub-steps-as-nested-rows-req-frsp-006
+		 * @spec openspec/specs/flow-run-substeps/spec.md#requirement-the-run-page-shows-sub-steps-as-nested-rows-req-frsp-006
 		 */
 		visible() {
 			return this.substeps.slice(0, this.shown)
 		},
 
 		/**
-		 * @spec openspec/changes/flow-run-substeps-and-paging/specs/flow-run-substeps/spec.md#requirement-the-run-page-shows-sub-steps-as-nested-rows-req-frsp-006
+		 * @spec openspec/specs/flow-run-substeps/spec.md#requirement-the-run-page-shows-sub-steps-as-nested-rows-req-frsp-006
 		 */
 		hidden() {
 			return Math.max(0, this.substeps.length - this.shown)
 		},
 
 		/**
-		 * @spec openspec/changes/flow-run-substeps-and-paging/specs/flow-run-substeps/spec.md#requirement-the-run-page-shows-sub-steps-as-nested-rows-req-frsp-006
+		 * @spec openspec/specs/flow-run-substeps/spec.md#requirement-the-run-page-shows-sub-steps-as-nested-rows-req-frsp-006
 		 */
 		omittedText() {
 			return t(
@@ -162,7 +162,7 @@ export default {
 		t,
 
 		/**
-		 * @spec openspec/changes/flow-run-substeps-and-paging/specs/flow-run-substeps/spec.md#requirement-the-run-page-shows-sub-steps-as-nested-rows-req-frsp-006
+		 * @spec openspec/specs/flow-run-substeps/spec.md#requirement-the-run-page-shows-sub-steps-as-nested-rows-req-frsp-006
 		 */
 		showMore() {
 			this.shown += this.pageSize
@@ -171,7 +171,7 @@ export default {
 		/**
 		 * @param {object} substep The sub-step.
 		 * @return {string} Its status: completed, failed or skipped.
-		 * @spec openspec/changes/flow-run-substeps-and-paging/specs/flow-run-substeps/spec.md#requirement-the-run-page-shows-sub-steps-as-nested-rows-req-frsp-006
+		 * @spec openspec/specs/flow-run-substeps/spec.md#requirement-the-run-page-shows-sub-steps-as-nested-rows-req-frsp-006
 		 */
 		statusOf(substep) {
 			return ['failed', 'skipped'].includes(substep?.status)
@@ -182,7 +182,7 @@ export default {
 		/**
 		 * @param {object} substep The sub-step.
 		 * @return {string} Its status in words.
-		 * @spec openspec/changes/flow-run-substeps-and-paging/specs/flow-run-substeps/spec.md#requirement-the-run-page-shows-sub-steps-as-nested-rows-req-frsp-006
+		 * @spec openspec/specs/flow-run-substeps/spec.md#requirement-the-run-page-shows-sub-steps-as-nested-rows-req-frsp-006
 		 */
 		statusLabel(substep) {
 			return this.statusOf(substep) === 'failed'
@@ -193,7 +193,7 @@ export default {
 		/**
 		 * @param {object} substep The sub-step.
 		 * @return {Array<string>} Its counts as texts.
-		 * @spec openspec/changes/flow-run-substeps-and-paging/specs/flow-run-substeps/spec.md#requirement-the-run-page-shows-sub-steps-as-nested-rows-req-frsp-006
+		 * @spec openspec/specs/flow-run-substeps/spec.md#requirement-the-run-page-shows-sub-steps-as-nested-rows-req-frsp-006
 		 */
 		countsOf(substep) {
 			return subStepCounts(substep)
@@ -202,7 +202,7 @@ export default {
 		/**
 		 * @param {object} substep The sub-step.
 		 * @return {string} Its duration in words.
-		 * @spec openspec/changes/flow-run-substeps-and-paging/specs/flow-run-substeps/spec.md#requirement-the-run-page-shows-sub-steps-as-nested-rows-req-frsp-006
+		 * @spec openspec/specs/flow-run-substeps/spec.md#requirement-the-run-page-shows-sub-steps-as-nested-rows-req-frsp-006
 		 */
 		duration(substep) {
 			return formatDuration(substep?.durationMs)
@@ -211,7 +211,7 @@ export default {
 		/**
 		 * @param {object} substep The sub-step.
 		 * @return {boolean} Whether it has children or left some out.
-		 * @spec openspec/changes/flow-run-substeps-and-paging/specs/flow-run-substeps/spec.md#requirement-sub-steps-nest-req-frsp-003
+		 * @spec openspec/specs/flow-run-substeps/spec.md#requirement-sub-steps-nest-req-frsp-003
 		 */
 		hasChildren(substep) {
 			return (
@@ -223,7 +223,7 @@ export default {
 		/**
 		 * @param {object} value A summary.
 		 * @return {string} The summary as indented JSON.
-		 * @spec openspec/changes/flow-run-substeps-and-paging/specs/flow-run-substeps/spec.md#requirement-the-run-page-shows-sub-steps-as-nested-rows-req-frsp-006
+		 * @spec openspec/specs/flow-run-substeps/spec.md#requirement-the-run-page-shows-sub-steps-as-nested-rows-req-frsp-006
 		 */
 		pretty(value) {
 			return JSON.stringify(value, null, 2)

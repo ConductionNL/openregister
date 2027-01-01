@@ -27,14 +27,15 @@ use OCA\OpenRegister\Capabilities\SearchCapability;
 use OCA\OpenRegister\Service\Search\TextSearchConfiguration;
 use OCP\IAppConfig;
 use OCP\IDBConnection;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 
 /**
- * @covers \OCA\OpenRegister\Capabilities\SearchCapability
- * @uses \OCA\OpenRegister\Service\Search\TextSearchConfiguration
- *
  * @spec openspec/specs/zoeken-filteren/spec.md
  */
+#[CoversClass(\OCA\OpenRegister\Capabilities\SearchCapability::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Search\TextSearchConfiguration::class)]
 final class SearchCapabilityTest extends TestCase {
 
 	private function capabilityOn(string $platformClass, string $stored = 'dutch'): SearchCapability {

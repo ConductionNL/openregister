@@ -47,32 +47,34 @@ use OCA\OpenRegister\Service\Object\PermissionAsk;
 use OCA\OpenRegister\Service\Object\PermissionCheckInterface;
 use OCP\IDBConnection;
 use OCP\IGroupManager;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use RuntimeException;
 
-/**
- * @covers \OCA\OpenRegister\Service\Object\DraftPromoter
- * @covers \OCA\OpenRegister\Exception\DraftConflictException
- * @uses   \OCA\OpenRegister\Service\Object\DraftService
- * @uses   \OCA\OpenRegister\Db\DraftVersion
- * @uses   \OCA\OpenRegister\Db\ObjectEntity
- * @uses \OCA\OpenRegister\Service\Object\PermissionAsk
- * @uses   \OCA\OpenRegister\Db\AuditTrail
- * @uses   \OCA\OpenRegister\Db\AuditTrail\NamedActor
- * @uses   \OCA\OpenRegister\Db\AuditTrail\ObjectAuditEvent
- * @uses   \OCA\OpenRegister\Db\AuditTrail\ObjectAuditEventOptions
- * @uses   \OCA\OpenRegister\Db\AuditTrail\RevertOptions
- * @uses   \OCA\OpenRegister\Db\Schema
- * @uses   \OCA\OpenRegister\Exception\ValidationException
- * @uses   \OCA\OpenRegister\Exception\HookStoppedException
- * @uses \OCA\OpenRegister\Contract\ObjectFindTarget
- * @uses \OCA\OpenRegister\Contract\ObjectSaveOptions
- * @uses \OCA\OpenRegister\Contract\SaveActor
- * @uses \OCA\OpenRegister\Contract\SavePolicy
- * @uses \OCA\OpenRegister\Service\Object\DraftPromotionWrites
- * @uses   \OCA\OpenRegister\Service\Object\DraftAccess
- */
+#[CoversClass(\OCA\OpenRegister\Service\Object\DraftPromoter::class)]
+#[CoversClass(\OCA\OpenRegister\Exception\DraftConflictException::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Object\DraftService::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Object\DraftPromotionStore::class)]
+#[UsesClass(\OCA\OpenRegister\Db\DraftVersion::class)]
+#[UsesClass(\OCA\OpenRegister\Db\ObjectEntity::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Object\PermissionAsk::class)]
+#[UsesClass(\OCA\OpenRegister\Db\AuditTrail::class)]
+#[UsesClass(\OCA\OpenRegister\Db\AuditTrail\NamedActor::class)]
+#[UsesClass(\OCA\OpenRegister\Db\AuditTrail\ObjectAuditEvent::class)]
+#[UsesClass(\OCA\OpenRegister\Db\AuditTrail\ObjectAuditEventOptions::class)]
+#[UsesClass(\OCA\OpenRegister\Db\AuditTrail\RevertOptions::class)]
+#[UsesClass(\OCA\OpenRegister\Db\Schema::class)]
+#[UsesClass(\OCA\OpenRegister\Exception\ValidationException::class)]
+#[UsesClass(\OCA\OpenRegister\Exception\HookStoppedException::class)]
+#[UsesClass(\OCA\OpenRegister\Contract\ObjectFindTarget::class)]
+#[UsesClass(\OCA\OpenRegister\Contract\ObjectSaveOptions::class)]
+#[UsesClass(\OCA\OpenRegister\Contract\SaveActor::class)]
+#[UsesClass(\OCA\OpenRegister\Contract\SavePolicy::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Object\DraftPromotionWrites::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Object\DraftAccess::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Object\DraftBaseAndLive::class)]
 final class DraftPromoterTest extends TestCase {
 
 	private MockObject&DraftVersionMapper $draftVersions;

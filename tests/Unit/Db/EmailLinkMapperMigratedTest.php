@@ -23,26 +23,35 @@ namespace OCA\OpenRegister\Tests\Unit\Db;
 
 use DateTime;
 use OCA\OpenRegister\Db\EmailLink;
+use OCA\OpenRegister\Db\EmailLink\EmailLinkMessageIdMapper;
 use OCA\OpenRegister\Db\EmailLinkMapper;
 use OCA\OpenRegister\Db\MailMessageKey;
 use OCA\OpenRegister\Tests\Support\MigratedSqliteDatabase;
 use OCA\OpenRegister\Kernel\Contracts\ListQuery;
 use OCP\AppFramework\Db\DoesNotExistException;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 
-/**
- * @covers \OCA\OpenRegister\Db\EmailLinkMapper
- * @uses \OCA\OpenRegister\Db\EmailLink
- * @uses \OCA\OpenRegister\Db\MailMessageKey
- * @uses \OCA\OpenRegister\Db\QueryPage
- * @uses \OCA\OpenRegister\Kernel\Contracts\ListQuery
- * @uses \OCA\OpenRegister\Db\LinkColumn
- * @uses \OCA\OpenRegister\Db\SelectByColumnTrait
- * @uses \OCA\OpenRegister\AppInfo\ClassAliasMap
- */
+#[CoversClass(\OCA\OpenRegister\Db\EmailLinkMapper::class)]
+#[UsesClass(\OCA\OpenRegister\Db\EmailLink::class)]
+#[UsesClass(\OCA\OpenRegister\Db\MailMessageKey::class)]
+#[UsesClass(\OCA\OpenRegister\Db\QueryPage::class)]
+#[UsesClass(\OCA\OpenRegister\Kernel\Contracts\ListQuery::class)]
+#[UsesClass(\OCA\OpenRegister\Db\LinkColumn::class)]
+#[UsesClass(\OCA\OpenRegister\Db\SelectByColumnTrait::class)]
+#[UsesClass(\OCA\OpenRegister\AppInfo\ClassAliasMap::class)]
+#[UsesClass(\OCA\OpenRegister\Db\EmailLink\EmailLinkMessageIdMapper::class)]
 class EmailLinkMapperMigratedTest extends TestCase {
 
 	private EmailLinkMapper $mapper;
+
+	/**
+	 * The message-id queries, over the same table.
+	 *
+	 * @var EmailLinkMessageIdMapper
+	 */
+	private EmailLinkMessageIdMapper $messageIds;
 
 	/**
 	 * Link ids by subject, as stored.
@@ -54,6 +63,7 @@ class EmailLinkMapperMigratedTest extends TestCase {
 	protected function setUp(): void {
 		$database     = new MigratedSqliteDatabase($this, ['openregister_email_links']);
 		$this->mapper = new EmailLinkMapper(db: $database->idbConnection());
+		$this->messageIds = new EmailLinkMessageIdMapper(db: $database->idbConnection());
 
 		// [subject, object, account, message id, uid, sender, mail date, rfc id].
 		$rows = [
@@ -112,8 +122,8 @@ class EmailLinkMapperMigratedTest extends TestCase {
 	 * @return void
 	 */
 	public function testFindWithoutRfcMessageId(): void {
-		$this->assertSame(['m-1', 'm-3', 'm-4'], self::subjects($this->mapper->findWithoutRfcMessageId(afterId: 0, limit: 10)));
-		$this->assertSame(['m-3'], self::subjects($this->mapper->findWithoutRfcMessageId(afterId: $this->ids['m-1'], limit: 1)));
+		$this->assertSame(['m-1', 'm-3', 'm-4'], self::subjects($this->messageIds->findWithoutRfcMessageId(afterId: 0, limit: 10)));
+		$this->assertSame(['m-3'], self::subjects($this->messageIds->findWithoutRfcMessageId(afterId: $this->ids['m-1'], limit: 1)));
 	}//end testFindWithoutRfcMessageId()
 
 	/**
@@ -122,9 +132,9 @@ class EmailLinkMapperMigratedTest extends TestCase {
 	 * @return void
 	 */
 	public function testRecordRfcMessageIdOnce(): void {
-		$this->assertSame(1, $this->mapper->recordRfcMessageId(linkId: $this->ids['m-1'], rfcMessageId: '<r-1@example.org>'));
-		$this->assertSame(0, $this->mapper->recordRfcMessageId(linkId: $this->ids['m-1'], rfcMessageId: '<other@example.org>'));
-		$this->assertSame(0, $this->mapper->recordRfcMessageId(linkId: $this->ids['m-2'], rfcMessageId: '<other@example.org>'));
+		$this->assertSame(1, $this->messageIds->recordRfcMessageId(linkId: $this->ids['m-1'], rfcMessageId: '<r-1@example.org>'));
+		$this->assertSame(0, $this->messageIds->recordRfcMessageId(linkId: $this->ids['m-1'], rfcMessageId: '<other@example.org>'));
+		$this->assertSame(0, $this->messageIds->recordRfcMessageId(linkId: $this->ids['m-2'], rfcMessageId: '<other@example.org>'));
 
 		$this->assertSame('<r-1@example.org>', $this->mapper->find(id: $this->ids['m-1'])->getRfcMessageId());
 		$this->assertSame('<r-2@example.org>', $this->mapper->find(id: $this->ids['m-2'])->getRfcMessageId());
@@ -138,10 +148,10 @@ class EmailLinkMapperMigratedTest extends TestCase {
 	public function testSenderAndMessageIdLookups(): void {
 		$this->assertSame(['m-4', 'm-3', 'm-1'], self::subjects($this->mapper->findBySender(sender: 'ines@example.org')));
 
-		$objects = $this->mapper->objectUuidsByRfcMessageId(rfcMessageId: '<r-2@example.org>');
+		$objects = $this->messageIds->objectUuidsByRfcMessageId(rfcMessageId: '<r-2@example.org>');
 		sort($objects);
 		$this->assertSame(['obj-a', 'obj-b'], $objects);
-		$this->assertSame([], $this->mapper->objectUuidsByRfcMessageId(rfcMessageId: '<none@example.org>'));
+		$this->assertSame([], $this->messageIds->objectUuidsByRfcMessageId(rfcMessageId: '<none@example.org>'));
 	}//end testSenderAndMessageIdLookups()
 
 	/**

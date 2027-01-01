@@ -26,7 +26,7 @@
  *
  * @link https://OpenRegister.app
  *
- * @spec openspec/changes/flow-typed-principals/specs/flow-typed-principals/spec.md
+ * @spec openspec/specs/flow-typed-principals/spec.md
  */
 
 declare(strict_types=1);
@@ -69,7 +69,7 @@ class UserTaskPerformers {
 	 * @param UserTaskConfig $config Reads the step's performer fields.
 	 * @param UserTaskHooks  $hooks  The principal resolvers and the event dispatcher an agent's turn is asked on.
 	 *
-	 * @spec openspec/changes/flow-typed-principals/specs/flow-typed-principals/spec.md
+	 * @spec openspec/specs/flow-typed-principals/spec.md
 	 */
 	public function __construct(
 		private readonly UserTaskConfig $config,
@@ -102,32 +102,52 @@ class UserTaskPerformers {
 	 *
 	 * @throws RuntimeException When every named performer resolves to nobody.
 	 *
-	 * @spec openspec/changes/flow-typed-principals/specs/flow-typed-principals/spec.md
+	 * @spec openspec/specs/flow-typed-principals/spec.md
 	 */
 	public function refuseIfNobodyHoldsThem(array $config): void {
-		if ($this->principals === null) {
-			return;
-		}
-
-		$named = $this->config->performers(config: $config);
+		$named = $this->namedWithoutHolders(config: $config);
 		if ($named === []) {
 			return;
 		}
 
-		if ($this->principals->resolveAll(references: $named) !== []) {
-			return;
+		throw new RuntimeException($this->nobodyHoldsThemMessage(named: $named));
+	}//end refuseIfNobodyHoldsThem()
+
+	/**
+	 * The refusal for a step whose named performers nobody currently holds.
+	 *
+	 * @param array $named The step's performer references.
+	 *
+	 * @return string The message.
+	 */
+	private function nobodyHoldsThemMessage(array $named): string {
+		return sprintf(
+			'openregister.user-task cannot raise a task: it asks %s, and nobody currently holds any of them. '
+				. '%sThe step fails rather than creating a task addressed to nobody.',
+			implode(', ', array_map(static fn ($r): string => (string)$r, $named)),
+			$this->whyNobody(named: $named)
+		);
+	}//end nobodyHoldsThemMessage()
+
+	/**
+	 * The performers the step names when nobody currently holds any of them, otherwise an empty list.
+	 *
+	 * @param array<string, mixed> $config The node configuration.
+	 *
+	 * @return array The named performers that nobody holds.
+	 */
+	private function namedWithoutHolders(array $config): array {
+		if ($this->principals === null) {
+			return [];
 		}
 
-		throw new RuntimeException(
-			sprintf(
-				'openregister.user-task cannot raise a task: it asks %s, and nobody currently holds any of them. '
-					. '%sThe step fails rather than creating a task addressed to nobody.',
-				implode(', ', array_map(static fn ($r): string => (string)$r, $named)),
-				$this->whyNobody(named: $named)
-			)
-		);
+		$named = $this->config->performers(config: $config);
+		if ($named === [] || $this->principals->resolveAll(references: $named) !== []) {
+			return [];
+		}
 
-	}//end refuseIfNobodyHoldsThem()
+		return $named;
+	}//end namedWithoutHolders()
 
 	/**
 	 * Which named performers do not exist and which exist with nobody in them.
@@ -197,7 +217,7 @@ class UserTaskPerformers {
 	 * @return array{resolvedAt: string, principals: list<string>, users: list<string>}|null
 	 *   Null when nothing can resolve or the step names no performer.
 	 *
-	 * @spec openspec/changes/flow-typed-principals/tasks.md
+	 * @spec openspec/specs/flow-typed-principals/spec.md#requirement-authorisation-to-answer-is-resolver-backed
 	 */
 	public function resolutionEvidence(array $config): ?array {
 		if ($this->principals === null) {
@@ -209,12 +229,24 @@ class UserTaskPerformers {
 			return null;
 		}
 
+		return $this->evidenceFor(named: $named, principals: $this->principals);
+	}//end resolutionEvidence()
+
+	/**
+	 * The evidence record for the performers a step names, resolved now.
+	 *
+	 * @param list<PrincipalReference>           $named      The step's performer references; not empty.
+	 * @param PrincipalResolverRegistryInterface $principals The registry that resolves them.
+	 *
+	 * @return array{resolvedAt: string, principals: list<string>, users: list<string>}
+	 */
+	private function evidenceFor(array $named, PrincipalResolverRegistryInterface $principals): array {
 		return [
 			'resolvedAt' => (new DateTimeImmutable())->format(DateTimeInterface::ATOM),
 			'principals' => array_values(array_map(static fn ($reference): string => (string)$reference, $named)),
-			'users' => array_values(array_unique($this->principals->resolveAll(references: $named))),
+			'users' => array_values(array_unique($principals->resolveAll(references: $named))),
 		];
-	}//end resolutionEvidence()
+	}//end evidenceFor()
 
 	/**
 	 * Ask an agent performer to take its turn.
@@ -226,7 +258,7 @@ class UserTaskPerformers {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/flow-typed-principals/specs/flow-typed-principals/spec.md
+	 * @spec openspec/specs/flow-typed-principals/spec.md
 	 */
 	public function askAnyAgent(UserTaskStep $step, Task $task): void {
 		$this->agents->ask(step: $step, task: $task);
@@ -255,7 +287,7 @@ class UserTaskPerformers {
 	 *
 	 * @return string One of Task::PERFORMER_TYPES.
 	 *
-	 * @spec openspec/changes/flow-typed-principals/specs/flow-typed-principals/spec.md
+	 * @spec openspec/specs/flow-typed-principals/spec.md
 	 */
 	public static function kindFor(array $config, array $performers): string {
 		$authored = trim((string)($config['performerType'] ?? ''));
@@ -294,7 +326,7 @@ class UserTaskPerformers {
 	 *
 	 * @throws UnexpectedValueException When a performer names an unknown type.
 	 *
-	 * @spec openspec/changes/flow-typed-principals/specs/flow-typed-principals/spec.md
+	 * @spec openspec/specs/flow-typed-principals/spec.md
 	 */
 	public function refuseUnknownTypes(array $config, IL10N $l10n): void {
 		if ($this->principals === null) {
@@ -306,13 +338,24 @@ class UserTaskPerformers {
 				continue;
 			}
 
-			throw new UnexpectedValueException(
-				$l10n->t(
-					'This step asks a "%1$s" called "%2$s", and nothing on this server knows what a "%1$s" is. Is the app that provides it installed?',
-					[$reference->type, $reference->id]
-				)
-			);
+			throw $this->unknownType(reference: $reference, l10n: $l10n);
 		}
-
 	}//end refuseUnknownTypes()
+
+	/**
+	 * The refusal for a performer whose type no resolver on this server knows.
+	 *
+	 * @param PrincipalReference $reference The performer.
+	 * @param IL10N              $l10n      For the refusal's wording.
+	 *
+	 * @return UnexpectedValueException The refusal.
+	 */
+	private function unknownType(PrincipalReference $reference, IL10N $l10n): UnexpectedValueException {
+		return new UnexpectedValueException(
+			$l10n->t(
+				'This step asks a "%1$s" called "%2$s", and nothing on this server knows what a "%1$s" is. Is the app that provides it installed?',
+				[$reference->type, $reference->id]
+			)
+		);
+	}//end unknownType()
 }//end class

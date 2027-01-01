@@ -19,7 +19,7 @@
  *
  * @link https://OpenRegister.app
  *
- * @spec openspec/changes/public-audit-query-endpoint/tasks.md#task-4.1
+ * @spec openspec/specs/public-audit-query-endpoint/spec.md
  */
 
 declare(strict_types=1);
@@ -353,4 +353,26 @@ class AuditQueryServiceTest extends TestCase {
 		$this->service->query(query: new ListQuery(limit: 50, offset: 0, filters: ['app' => 'procest']));
 
 	}//end testQueryUsesAppAsAliasForRegisterId()
+
+	/**
+	 * A pair whose search answers a count instead of objects adds no entries.
+	 *
+	 * @return void
+	 */
+	public function testAPairThatAnswersACountAddsNoEntries(): void {
+		$this->registerMapper->method('find')->willReturn($this->makeRegister(1, 'procest'));
+		$this->schemaMapper->method('find')->willReturn($this->makeSchema(10, 'aiAuditEntry'));
+		$this->objectService->method('searchObjectsBySlug')->willReturn(7);
+
+		$result = $this->service->query(
+			query: new ListQuery(
+				limit: 50,
+				offset: 0,
+				filters: ['registerId' => 'procest', 'schemaId' => 'aiAuditEntry']
+			)
+		);
+
+		$this->assertSame(0, $result['total']);
+		$this->assertSame([], $result['entries']);
+	}//end testAPairThatAnswersACountAddsNoEntries()
 }//end class

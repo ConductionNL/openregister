@@ -43,7 +43,7 @@
  *
  * @link https://www.OpenRegister.app
  *
- * @spec openspec/changes/flow-runs-honour-their-declaration/specs/flow-engine/spec.md
+ * @spec openspec/specs/flow-engine/spec.md
  */
 
 declare(strict_types=1);
@@ -58,7 +58,7 @@ use Throwable;
 /**
  * The one per-flow run decision.
  *
- * @spec openspec/changes/flow-runs-honour-their-declaration/specs/flow-engine/spec.md
+ * @spec openspec/specs/flow-engine/spec.md
  */
 class FlowRunAuthorization implements FlowRunAuthorizationInterface {
 
@@ -119,7 +119,7 @@ class FlowRunAuthorization implements FlowRunAuthorizationInterface {
 	 *
 	 * @return string The verdict.
 	 *
-	 * @spec openspec/changes/flow-runs-honour-their-declaration/specs/flow-engine/spec.md
+	 * @spec openspec/specs/flow-engine/spec.md
 	 */
 	public function verdictFor(?Flow $flow): string {
 		if ($this->access === null || $flow === null) {
@@ -196,7 +196,7 @@ class FlowRunAuthorization implements FlowRunAuthorizationInterface {
 	 *
 	 * @return string The verdict.
 	 *
-	 * @spec openspec/changes/flow-runs-honour-their-declaration/specs/flow-engine/spec.md
+	 * @spec openspec/specs/flow-engine/spec.md
 	 * @spec openspec/changes/shared-credentials-and-flows/specs/flow-sharing/spec.md
 	 */
 	private function verdictForOwnedFlow(IUser $user, Flow $flow): string {
@@ -319,7 +319,7 @@ class FlowRunAuthorization implements FlowRunAuthorizationInterface {
 	 *
 	 * @return bool True when they may.
 	 *
-	 * @spec openspec/changes/flow-runs-honour-their-declaration/specs/flow-engine/spec.md
+	 * @spec openspec/specs/flow-engine/spec.md
 	 */
 	public function mayRun(?Flow $flow): bool {
 		return ($this->verdictFor(flow: $flow) === self::ALLOWED);
@@ -332,7 +332,7 @@ class FlowRunAuthorization implements FlowRunAuthorizationInterface {
 	 *
 	 * @return string The message.
 	 *
-	 * @spec openspec/changes/flow-runs-honour-their-declaration/specs/flow-engine/spec.md
+	 * @spec openspec/specs/flow-engine/spec.md
 	 */
 	public function messageFor(string $verdict): string {
 		if ($verdict === self::NO_SESSION) {

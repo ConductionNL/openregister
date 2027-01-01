@@ -14,13 +14,14 @@ namespace OCA\OpenRegister\Tests\Unit\Service\Search;
 use OCA\OpenRegister\Exception\SearchTermSyntaxException;
 use OCA\OpenRegister\Service\Search\SearchFieldSchema;
 use OCA\OpenRegister\Service\Search\SearchFieldTerms;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 
-/**
- * @covers \OCA\OpenRegister\Service\Search\SearchFieldTerms
- * @uses   \OCA\OpenRegister\Service\Search\SearchFieldTermsResult
- * @uses   \OCA\OpenRegister\Exception\SearchTermSyntaxException
- */
+#[CoversClass(\OCA\OpenRegister\Service\Search\SearchFieldTerms::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Search\SearchFieldTermsResult::class)]
+#[UsesClass(\OCA\OpenRegister\Exception\SearchTermSyntaxException::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Search\SearchFieldSchema::class)]
 final class SearchFieldTermsEdgeTest extends TestCase {
 
 	private const PROPERTIES = ['status' => ['type' => 'string'], 'title' => ['type' => 'string']];

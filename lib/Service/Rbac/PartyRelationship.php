@@ -15,7 +15,7 @@
  *
  * @link https://www.OpenRegister.app
  *
- * @spec openspec/changes/grants-that-follow-a-slot-a-relation-or-a-reason/specs/rbac-scopes/spec.md
+ * @spec openspec/specs/rbac-scopes/spec.md
  */
 
 declare(strict_types=1);
@@ -35,7 +35,7 @@ use Throwable;
  * current, and an unreadable date makes the record not current at all: a
  * grant whose period cannot be read must not be read as one without a period.
  *
- * @spec openspec/changes/grants-that-follow-a-slot-a-relation-or-a-reason/specs/rbac-scopes/spec.md#requirement-a-party-relationship-may-grant-dated-access-to-the-other-partys-records-req-gsr-002
+ * @spec openspec/specs/rbac-scopes/spec.md#requirement-a-party-relationship-may-grant-dated-access-to-the-other-partys-records-req-gsr-002
  */
 final class PartyRelationship {
 
@@ -85,15 +85,15 @@ final class PartyRelationship {
 	 * Null for a record without both ends or a type, and for one whose start or
 	 * end is present but not a date: both fail closed.
 	 *
-	 * @param string                       $uuid        The record's uuid.
-	 * @param array<string, mixed>         $data        The record's data.
+	 * @param array{uuid: string, data: array<string, mixed>} $record The record's uuid and its data.
 	 * @param RelationshipGrantDeclaration $declaration Where the record keeps its fields.
 	 *
 	 * @return self|null The relationship.
 	 *
-	 * @spec openspec/changes/grants-that-follow-a-slot-a-relation-or-a-reason/specs/rbac-scopes/spec.md#requirement-a-party-relationship-may-grant-dated-access-to-the-other-partys-records-req-gsr-002
+	 * @spec openspec/specs/rbac-scopes/spec.md#requirement-a-party-relationship-may-grant-dated-access-to-the-other-partys-records-req-gsr-002
 	 */
-	public static function fromData(string $uuid, array $data, RelationshipGrantDeclaration $declaration): self|null {
+	public static function fromData(array $record, RelationshipGrantDeclaration $declaration): self|null {
+		['uuid' => $uuid, 'data' => $data] = $record;
 		$fields  = $declaration->fields;
 		$parties = self::parties(data: $data, fields: $fields);
 		if ($parties === null) {
@@ -169,7 +169,7 @@ final class PartyRelationship {
 	 *
 	 * @return bool True when the day lies inside the period.
 	 *
-	 * @spec openspec/changes/grants-that-follow-a-slot-a-relation-or-a-reason/specs/rbac-scopes/spec.md#requirement-a-party-relationship-may-grant-dated-access-to-the-other-partys-records-req-gsr-002
+	 * @spec openspec/specs/rbac-scopes/spec.md#requirement-a-party-relationship-may-grant-dated-access-to-the-other-partys-records-req-gsr-002
 	 */
 	public function isCurrentOn(DateTimeInterface $now): bool {
 		$day = $now->format('Y-m-d');
@@ -187,7 +187,7 @@ final class PartyRelationship {
 	 *
 	 * @return array<string, mixed> The relationship as the scopes read names it.
 	 *
-	 * @spec openspec/changes/grants-that-follow-a-slot-a-relation-or-a-reason/specs/rbac-scopes/spec.md#requirement-a-party-relationship-may-grant-dated-access-to-the-other-partys-records-req-gsr-002
+	 * @spec openspec/specs/rbac-scopes/spec.md#requirement-a-party-relationship-may-grant-dated-access-to-the-other-partys-records-req-gsr-002
 	 */
 	public function provenance(string $schemaId): array {
 		return [

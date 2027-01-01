@@ -16,7 +16,7 @@
  *
  * @link https://conduction.nl
  *
- * @spec openspec/changes/timeline-entry-visibility/specs/object-interactions/spec.md
+ * @spec openspec/specs/object-interactions/spec.md
  */
 
 declare(strict_types=1);
@@ -38,7 +38,7 @@ use OCP\EventDispatcher\IEventDispatcher;
  * the closure check and the reader's groups. The last three are optional; without them
  * nothing is announced, nothing is refused and a note for named groups is read by nobody.
  *
- * @spec openspec/changes/timeline-entry-visibility/specs/object-interactions/spec.md
+ * @spec openspec/specs/object-interactions/spec.md
  */
 final class NoteTimeline {
 
@@ -50,7 +50,7 @@ final class NoteTimeline {
 	 * @param ?EntryClosureCheckInterface  $closures   Refuses a note on an object closed to new entries; none is refused without it.
 	 * @param ?AudienceGroupCheckInterface $audience   The reader's groups; without it a note for named groups is read by nobody.
 	 *
-	 * @spec openspec/changes/timeline-entry-visibility/specs/object-interactions/spec.md
+	 * @spec openspec/specs/object-interactions/spec.md
 	 */
 	public function __construct(
 		public readonly ObjectTimelineInterface $visibility,
@@ -93,7 +93,7 @@ final class NoteTimeline {
 	 *
 	 * @return AddedNote The note for the event.
 	 *
-	 * @spec openspec/changes/archive/2026-12-05-notifications-new-notes-and-referrers/design.md
+	 * @spec openspec/specs/notificatie-engine/spec.md
 	 */
 	private static function addedNote(IComment $comment, NoteDraft $draft, NoteMetadata $metadata): AddedNote {
 		return new AddedNote(
@@ -103,4 +103,26 @@ final class NoteTimeline {
 			message: $draft->message
 		);
 	}//end addedNote()
+
+	/**
+	 * Whether the current reader may read a note, given the groups it is restricted to.
+	 *
+	 * A note without groups is everyone's who may read the object's notes.
+	 * Without the audience service nobody is a member, so a restricted note
+	 * is read by nobody rather than by everybody.
+	 *
+	 * @param array<string, mixed> $note The note as commentToArray() returned it.
+	 *
+	 * @return boolean True when the reader may read it.
+	 *
+	 * @spec openspec/specs/object-interactions/spec.md
+	 */
+	public function mayReadNote(array $note): bool {
+		$groups = ($note['audienceGroups'] ?? []);
+		if ($groups === []) {
+			return true;
+		}
+
+		return $this->audience?->mayReadGroups(audience: $groups) === true;
+	}//end mayReadNote()
 }//end class

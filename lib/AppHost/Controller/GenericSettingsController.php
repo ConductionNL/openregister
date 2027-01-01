@@ -46,7 +46,7 @@ use OCP\IRequest;
  *
  * @psalm-suppress UnusedClass
  *
- * @spec openspec/changes/apphost-boilerplate-controllers/tasks.md#task-1.3
+ * @spec openspec/specs/apphost-boilerplate/spec.md
  */
 class GenericSettingsController extends Controller {
 	/**
@@ -72,7 +72,7 @@ class GenericSettingsController extends Controller {
 	 *
 	 * @return JSONResponse
 	 *
-	 * @spec openspec/changes/apphost-boilerplate-controllers/tasks.md#task-1.3
+	 * @spec openspec/specs/apphost-boilerplate/spec.md
 	 */
 	#[NoAdminRequired]
 	public function index(): JSONResponse {
@@ -91,7 +91,7 @@ class GenericSettingsController extends Controller {
 	 *
 	 * @return JSONResponse
 	 *
-	 * @spec openspec/changes/apphost-boilerplate-controllers/tasks.md#task-1.3
+	 * @spec openspec/specs/apphost-boilerplate/spec.md
 	 */
 	public function create(): JSONResponse {
 		$data = $this->request->getParams();
@@ -149,7 +149,7 @@ class GenericSettingsController extends Controller {
 	 *
 	 * @return JSONResponse
 	 *
-	 * @spec openspec/changes/apphost-settings-plane/specs/apphost-settings-plane/spec.md — Requirement: Generic settings surface
+	 * @spec openspec/specs/apphost-settings-plane/spec.md — Requirement: Generic settings surface
 	 */
 	public function update(): JSONResponse {
 		return $this->create();
@@ -161,7 +161,7 @@ class GenericSettingsController extends Controller {
 	 *
 	 * @return JSONResponse
 	 *
-	 * @spec openspec/changes/apphost-boilerplate-controllers/tasks.md#task-1.3
+	 * @spec openspec/specs/apphost-boilerplate/spec.md
 	 */
 	public function load(): JSONResponse {
 		$result = $this->settingsService->loadConfiguration(force: true);

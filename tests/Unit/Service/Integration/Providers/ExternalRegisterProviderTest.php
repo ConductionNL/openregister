@@ -14,7 +14,7 @@
  * SPDX-License-Identifier: EUPL-1.2
  * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
  *
- * @spec openspec/changes/external-register-view-leaf/specs/object-source-providers/spec.md
+ * @spec openspec/specs/object-source-providers/spec.md
  */
 
 declare(strict_types=1);
@@ -29,14 +29,14 @@ use OCA\OpenRegister\Service\Integration\ExternalRecordRef;
 use OCA\OpenRegister\Service\Integration\ExternalRegisterLookupInterface;
 use OCA\OpenRegister\Service\Integration\Providers\ExternalRegisterProvider;
 use OCP\IL10N;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 
-/**
- * @covers \OCA\OpenRegister\Service\Integration\Providers\ExternalRegisterProvider
- * @uses \OCA\OpenRegister\Kernel\Contracts\ObjectRef
- * @uses   \OCA\OpenRegister\Service\Integration\ExternalRecordRef
- */
+#[CoversClass(\OCA\OpenRegister\Service\Integration\Providers\ExternalRegisterProvider::class)]
+#[UsesClass(\OCA\OpenRegister\Kernel\Contracts\ObjectRef::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Integration\ExternalRecordRef::class)]
 final class ExternalRegisterProviderTest extends TestCase {
 
 	private ExternalRegisterLookupInterface&MockObject $lookup;

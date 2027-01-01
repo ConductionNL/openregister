@@ -1,7 +1,7 @@
 <?php
 
 /**
- * BaseImportQueue: a confirmed whole-base import checked, staged and queued.
+ * BaseImportQueue: checks a base upload, stages it and queues the import as a bulk job.
  *
  * SPDX-License-Identifier: EUPL-1.2
  * SPDX-FileCopyrightText: 2026 Conduction B.V.
@@ -15,7 +15,7 @@
  *
  * @link https://OpenRegister.app
  *
- * @spec openspec/changes/import-preview-and-conflict-policy/specs/data-import-export/spec.md#REQ-IPC-006
+ * @spec openspec/specs/data-import-export/spec.md#requirement-a-whole-base-from-another-product-is-imported-as-one-job-req-ipc-006
  */
 
 declare(strict_types=1);
@@ -28,33 +28,42 @@ use OCA\OpenRegister\Kernel\Contracts\RunRecordsInterface;
 use OCP\BackgroundJob\IJobList;
 
 /**
- * Checks that an uploaded base export reads, stages a copy, opens its bulk job record and queues the background run.
+ * Stages a base export and queues its import as a `bulk-action-jobs` record.
  *
- * Split out of BaseImportRun (phpmd CouplingBetweenObjects).
- *
- * @spec openspec/changes/import-preview-and-conflict-policy/specs/data-import-export/spec.md#REQ-IPC-006
+ * @spec openspec/specs/data-import-export/spec.md#requirement-a-whole-base-from-another-product-is-imported-as-one-job-req-ipc-006
  */
-final class BaseImportQueue {
+class BaseImportQueue {
 
 	/**
-	 * The prefix of a staged base export.
+	 * The bulk job records.
 	 *
-	 * @var string
+	 * @var RunRecordsInterface
 	 */
-	public const FILE_PREFIX = 'openregister-base-import-';
+	private readonly RunRecordsInterface $records;
+
+	/**
+	 * The background job queue.
+	 *
+	 * @var IJobList
+	 */
+	private readonly IJobList $jobList;
+
+	/**
+	 * Reads, proposes and orders the base.
+	 *
+	 * @var BaseImportPlanner
+	 */
+	private readonly BaseImportPlanner $planner;
 
 	/**
 	 * Constructor.
 	 *
-	 * @param RunRecordsInterface $records The bulk job records.
-	 * @param IJobList            $jobList The background job queue.
-	 * @param BaseImportPlanner   $planner Reads and plans the base.
+	 * @param BaseImportRunServices $services The job records, the queue, the planner and the writers.
 	 */
-	public function __construct(
-		private readonly RunRecordsInterface $records,
-		private readonly IJobList $jobList,
-		private readonly BaseImportPlanner $planner,
-	) {
+	public function __construct(BaseImportRunServices $services) {
+		$this->records = $services->records;
+		$this->jobList = $services->jobList;
+		$this->planner = $services->planner;
 	}//end __construct()
 
 	/**
@@ -68,7 +77,7 @@ final class BaseImportQueue {
 	 *
 	 * @throws InvalidArgumentException When the export cannot be read or staged.
 	 *
-	 * @spec openspec/changes/import-preview-and-conflict-policy/specs/data-import-export/spec.md#REQ-IPC-006
+	 * @spec openspec/specs/data-import-export/spec.md#requirement-a-whole-base-from-another-product-is-imported-as-one-job-req-ipc-006
 	 * @spec openspec/specs/data-import-export/spec.md#requirement-the-whole-base-import-screen-follows-its-board-req-wbb-001
 	 */
 	public function queue(BaseImportUpload $upload, BaseImportOptions $options): array {
@@ -146,7 +155,7 @@ final class BaseImportQueue {
 	 * @SuppressWarnings(PHPMD.ErrorControlOperator) A failed copy is checked and answered; @ silences its warning.
 	 */
 	private static function stage(string $filePath): string {
-		$staged = rtrim(sys_get_temp_dir(), '/').'/'.self::FILE_PREFIX.bin2hex(random_bytes(8));
+		$staged = rtrim(sys_get_temp_dir(), '/').'/'.BaseImportRun::FILE_PREFIX.bin2hex(random_bytes(8));
 		if (@copy($filePath, $staged) === false) {
 			throw new InvalidArgumentException('The base export could not be staged for the import.');
 		}
@@ -171,21 +180,4 @@ final class BaseImportQueue {
 			'views'     => $options->views,
 		];
 	}//end jobParameters()
-
-	/**
-	 * Refuse a path that is not a staged base export that still exists.
-	 *
-	 * @param string $path The path the job names.
-	 *
-	 * @return void
-	 *
-	 * @throws InvalidArgumentException When the staged export is gone.
-	 *
-	 * @spec openspec/changes/import-preview-and-conflict-policy/specs/data-import-export/spec.md#REQ-IPC-006
-	 */
-	public function assertStaged(string $path): void {
-		if (str_starts_with(basename($path), self::FILE_PREFIX) === false || is_file($path) === false) {
-			throw new InvalidArgumentException('The staged base export is gone.');
-		}
-	}//end assertStaged()
 }//end class

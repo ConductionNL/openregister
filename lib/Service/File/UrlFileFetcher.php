@@ -68,7 +68,7 @@ class UrlFileFetcher implements UrlFileFetchInterface {
 	 */
 	#[\Override]
 	public function fetch(string $url, int $maxBytes): string {
-		$body = $this->readAnswer(url: $url, maxBytes: $maxBytes, refusesStatus: self::isOutsideSuccess(...));
+		$body = $this->readAnswer(ask: ['url' => $url, 'maxBytes' => $maxBytes], refusesStatus: self::isOutsideSuccess(...));
 		if ($body === '') {
 			throw new UrlFetchRefused(reason: UrlFetchRefused::EMPTY, message: 'The URL answered with an empty body.');
 		}
@@ -93,39 +93,50 @@ class UrlFileFetcher implements UrlFileFetchInterface {
 	 */
 	#[\Override]
 	public function fetchLenient(string $url, int $maxBytes): string {
-		return $this->readAnswer(url: $url, maxBytes: $maxBytes, refusesStatus: self::isErrorStatus(...));
+		return $this->readAnswer(ask: ['url' => $url, 'maxBytes' => $maxBytes], refusesStatus: self::isErrorStatus(...));
 	}//end fetchLenient()
 
 	/**
 	 * Check the address, make one request and read at most the ceiling.
 	 *
-	 * @param string                 $url           The URL.
-	 * @param int                    $maxBytes      The size ceiling; reading stops past it.
-	 * @param callable(?int): bool   $refusesStatus Whether an answer's status refuses the fetch.
+	 * @param array{url: string, maxBytes: int} $ask           The URL, and the size ceiling past which reading stops.
+	 * @param callable(?int): bool              $refusesStatus Whether an answer's status refuses the fetch.
 	 *
 	 * @return string The body.
 	 *
 	 * @throws UrlFetchRefused With the reason when no bytes can be returned.
 	 */
-	private function readAnswer(string $url, int $maxBytes, callable $refusesStatus): string {
-		self::assertSafeAddress(url: $url);
+	private function readAnswer(array $ask, callable $refusesStatus): string {
+		self::assertSafeAddress(url: $ask['url']);
 
-		$opened = $this->opener->open(url: $url);
+		$opened = $this->opener->open(url: $ask['url']);
 		if ($opened['stream'] === null) {
 			throw new UrlFetchRefused(reason: UrlFetchRefused::TIMEOUT, message: 'The URL could not be reached in time.');
 		}
 
 		try {
-			$status = $opened['status'];
-			if ($refusesStatus($status) === true) {
-				throw new UrlFetchRefused(reason: UrlFetchRefused::STATUS, message: sprintf('The URL answered with status %s.', ($status ?? 'unknown')));
-			}
-
-			return self::read(stream: $opened['stream'], maxBytes: $maxBytes);
+			self::assertStatusAccepted(status: $opened['status'], refusesStatus: $refusesStatus);
+			return self::read(stream: $opened['stream'], maxBytes: $ask['maxBytes']);
 		} finally {
 			fclose($opened['stream']);
 		}
 	}//end readAnswer()
+
+	/**
+	 * Refuse an answer whose status the caller's rule refuses.
+	 *
+	 * @param int|null             $status        The answer's status, null when it gave none.
+	 * @param callable(?int): bool $refusesStatus Whether a status refuses the fetch.
+	 *
+	 * @return void
+	 *
+	 * @throws UrlFetchRefused With STATUS when the status is refused.
+	 */
+	private static function assertStatusAccepted(?int $status, callable $refusesStatus): void {
+		if ($refusesStatus($status) === true) {
+			throw new UrlFetchRefused(reason: UrlFetchRefused::STATUS, message: sprintf('The URL answered with status %s.', ($status ?? 'unknown')));
+		}
+	}//end assertStatusAccepted()
 
 	/**
 	 * Refuse an address the shared fetch guard refuses.
@@ -187,15 +198,30 @@ class UrlFileFetcher implements UrlFileFetchInterface {
 			}
 
 			$body .= $chunk;
-			if (strlen($body) > $maxBytes) {
-				throw new UrlFetchRefused(reason: UrlFetchRefused::TOO_LARGE, message: sprintf('The file is larger than %d bytes.', $maxBytes));
-			}
-
-			if (stream_get_meta_data($stream)['timed_out'] === true) {
-				throw new UrlFetchRefused(reason: UrlFetchRefused::TIMEOUT, message: 'The URL stopped answering in time.');
-			}
+			self::assertWithinLimits(body: $body, stream: $stream, maxBytes: $maxBytes);
 		}
 
 		return $body;
 	}//end read()
+
+	/**
+	 * Refuse a body that passed the ceiling, or a stream that timed out.
+	 *
+	 * @param string   $body     What was read so far.
+	 * @param resource $stream   The body stream.
+	 * @param int      $maxBytes The ceiling.
+	 *
+	 * @return void
+	 *
+	 * @throws UrlFetchRefused When the body passes the ceiling or the read timed out.
+	 */
+	private static function assertWithinLimits(string $body, $stream, int $maxBytes): void {
+		if (strlen($body) > $maxBytes) {
+			throw new UrlFetchRefused(reason: UrlFetchRefused::TOO_LARGE, message: sprintf('The file is larger than %d bytes.', $maxBytes));
+		}
+
+		if (stream_get_meta_data($stream)['timed_out'] === true) {
+			throw new UrlFetchRefused(reason: UrlFetchRefused::TIMEOUT, message: 'The URL stopped answering in time.');
+		}
+	}//end assertWithinLimits()
 }//end class

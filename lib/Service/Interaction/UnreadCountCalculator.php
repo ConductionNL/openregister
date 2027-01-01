@@ -3,7 +3,7 @@
 /**
  * The tab badges: how much of each sub-resource arrived after you last looked.
  *
- * Split out of ReadStateService, which owns the permission rule and the writes.
+ * Split out of the read state service, which owns the permission rule and the writes.
  * Counting is a different job: it reads an object's body and its files and
  * answers a number per sub-resource, and it needs no session and no write path.
  * Keeping it here is what lets the service stay about who may do what.
@@ -75,42 +75,15 @@ class UnreadCountCalculator implements UnreadCountsInterface {
 	#[\Override]
 	public function countsFor(ObjectEntity $object, ?DateTime $lastSeenAt, array $subSeen=[]): array {
 		$counts = [];
+		$seen   = new SeenMoments(object: $lastSeenAt, sub: $subSeen);
 		foreach ($this->evaluator->subResources(object: $object) as $name => $descriptor) {
-			$window        = new SubResourceWindow(descriptor: $descriptor, since: $this->seenMoment(name: $name, lastSeenAt: $lastSeenAt, subSeen: $subSeen));
+			$window        = new SubResourceWindow(descriptor: $descriptor, since: $seen->of(name: $name));
 			$counts[$name] = $this->countSince(object: $object, window: $window);
 		}
 
 		return $counts;
 
 	}//end countsFor()
-
-	/**
-	 * The moment one sub-resource was last seen.
-	 *
-	 * Falls back to the object's own seen moment, so opening a case before its
-	 * messages tab existed does not badge every historical message.
-	 *
-	 * @param string               $name       The sub-resource name.
-	 * @param DateTime|null        $lastSeenAt When the reader last saw the object, or null when never.
-	 * @param array<string, mixed> $subSeen    The stored per-sub-resource moments; they come first.
-	 *
-	 * @return DateTime|null The moment, or null when the object was never seen.
-	 */
-	private function seenMoment(string $name, ?DateTime $lastSeenAt, array $subSeen): DateTime|null {
-		$stamp = ($subSeen[$name] ?? null);
-		if (is_string($stamp) === true && $stamp !== '') {
-			try {
-				return new DateTime($stamp);
-			} catch (\Throwable $e) {
-				// A stamp that will not parse is never seen: it badges rather than hides, where the
-				// alternative is a silently empty badge on a row nobody can explain.
-				return null;
-			}
-		}
-
-		return $lastSeenAt;
-
-	}//end seenMoment()
 
 	/**
 	 * How many entries of one sub-resource arrived after a moment.

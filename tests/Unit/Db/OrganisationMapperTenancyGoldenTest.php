@@ -40,19 +40,19 @@ use OCP\EventDispatcher\IEventDispatcher;
 use OCP\IAppConfig;
 use OCP\IConfig;
 use OCP\IDBConnection;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\AbstractLogger;
 use ReflectionMethod;
 use ReflectionProperty;
 use RuntimeException;
 
-/**
- * @covers \OCA\OpenRegister\Db\OrganisationMapper
- * @uses \OCA\OpenRegister\Db\Organisation
- * @uses \OCA\OpenRegister\Db\Support\ConfigServices
- * @uses \OCA\OpenRegister\Exception\OrganisationSlugConflictException
- * @uses \OCA\OpenRegister\Service\Registers\EntityEventPublisher
- */
+#[CoversClass(\OCA\OpenRegister\Db\OrganisationMapper::class)]
+#[UsesClass(\OCA\OpenRegister\Db\Organisation::class)]
+#[UsesClass(\OCA\OpenRegister\Db\Support\ConfigServices::class)]
+#[UsesClass(\OCA\OpenRegister\Exception\OrganisationSlugConflictException::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Registers\EntityEventPublisher::class)]
 final class OrganisationMapperTenancyGoldenTest extends TestCase {
 	use RecordingQueryBuilderTrait;
 
@@ -247,7 +247,8 @@ final class OrganisationMapperTenancyGoldenTest extends TestCase {
 		$this->assertSame(self::A, $missing->resolveMergeTarget(self::A));
 		$missing->organisations[self::B] = $this->organisation(self::B, null, self::D);
 		$missing->organisations[self::D] = new MultipleObjectsReturnedException('x');
-		$this->assertSame(self::D, $missing->resolveMergeTarget(self::B));
+		// B is the last organisation that loaded; D (ambiguous) is never handed back.
+		$this->assertSame(self::B, $missing->resolveMergeTarget(self::B));
 
 		// Any other failure is not swallowed.
 		$broken = $this->stubbedMapper();
@@ -294,10 +295,11 @@ final class OrganisationMapperTenancyGoldenTest extends TestCase {
 			$mapper->organisations['n' . $i] = $this->organisation('n' . $i, null, 'n' . ($i + 1));
 		}
 
-		$this->assertSame('n16', $mapper->resolveMergeTarget('n0'));
+		// n16 is never loaded, so the walk ends on n15, the last verified uuid.
+		$this->assertSame('n15', $mapper->resolveMergeTarget('n0'));
 		$this->assertCount(16, $mapper->calls);
 		$this->assertSame(['warning Organisation merge chain exceeded the hop limit; stopping resolution'], $this->logLines);
-		$this->assertSame(['organisation' => 'n0', 'at' => 'n16'], $mapper->lastWarningContext);
+		$this->assertSame(['organisation' => 'n0', 'at' => 'n15'], $mapper->lastWarningContext);
 	}//end testResolveMergeTargetStopsAtTheHopLimit()
 
 	/**

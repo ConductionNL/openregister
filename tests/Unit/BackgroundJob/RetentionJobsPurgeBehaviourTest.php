@@ -95,7 +95,16 @@ class RetentionJobsPurgeBehaviourTest extends TestCase {
 		$runs->expects($this->once())->method('pruneBefore')->willReturn($deleted);
 		$recorder = $this->createMock(RuleRunRecorderInterface::class);
 		$recorder->method('retentionDays')->willReturn(30);
-		return new RuleRunRetentionJob($this->createMock(ITimeFactory::class), $runs, $recorder, $logger);
+		return new RuleRunRetentionJob(
+			runtime: new \OCA\OpenRegister\BackgroundJob\JobRuntime(
+				time: $this->createMock(ITimeFactory::class),
+				logger: $logger
+			),
+			services: new \OCA\OpenRegister\BackgroundJob\Support\RuleRunRetentionServices(
+				runs: $runs,
+				recorder: $recorder
+			)
+		);
 	}
 
 	public function testARuleRunSweepThatRemovedNothingLogsNothing(): void {

@@ -14,7 +14,7 @@
  *
  * @link https://OpenRegister.app
  *
- * @spec openspec/changes/app-harvest-fetchers-and-flow-node/specs/data-sync-harvesting/spec.md
+ * @spec openspec/specs/data-sync-harvesting/spec.md
  */
 
 declare(strict_types=1);
@@ -25,14 +25,15 @@ use DateTime;
 use OCA\OpenRegister\Db\Source;
 use OCA\OpenRegister\Db\SourceMapperInterface;
 use OCA\OpenRegister\Service\Sync\SourceSyncLedger;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 use RuntimeException;
 
-/**
- * @covers \OCA\OpenRegister\Service\Sync\SourceSyncLedger
- */
+#[CoversClass(\OCA\OpenRegister\Service\Sync\SourceSyncLedger::class)]
+#[UsesClass(\OCA\OpenRegister\Db\Source::class)]
 final class SourceSyncLedgerTest extends TestCase {
 
 	/**

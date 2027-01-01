@@ -31,7 +31,7 @@ use OCA\OpenRegister\Kernel\Contracts\Value\ObjectPatch;
  * what THIS class is responsible for: reading the annotation, building and
  * persisting the state row, and deciding matched/applied/rejected.
  *
- * @spec openspec/changes/registry-subscriptions/specs/registry-subscriptions/spec.md
+ * @spec openspec/specs/registry-subscriptions/spec.md
  */
 class RegistrySubscriptionServiceTest extends TestCase {
 	private RegistrySubscriptionService $service;

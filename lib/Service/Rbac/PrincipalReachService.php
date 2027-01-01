@@ -100,23 +100,34 @@ class PrincipalReachService implements PrincipalReachListerInterface {
 	#[\Override]
 	public function listFor(string $principal): array {
 		$principal = trim($principal);
-		$entries   = $this->entriesFor(principal: $principal);
-		$revocable = count(array_filter($entries, static fn (array $entry): bool => $entry['revocable'] === true));
+		return $this->reach(principal: $principal, entries: $this->entriesFor(principal: $principal));
+	}//end listFor()
 
+	/**
+	 * The reach listing of a principal, with its counts.
+	 *
+	 * RETAINED IS NOT A ROUNDING ERROR. It is the group-sourced reach a
+	 * revocation will leave standing, and an administrator who cannot
+	 * see it will believe the act took everything.
+	 *
+	 * @param string                           $principal The account, trimmed.
+	 * @param array<int, array<string, mixed>> $entries   Every entry of its reach.
+	 *
+	 * @return array<string, mixed> The listing.
+	 */
+	private function reach(string $principal, array $entries): array {
+		$revocable = count(array_filter($entries, static fn (array $entry): bool => $entry['revocable'] === true));
 		return [
 			'principal' => $principal,
 			'exists' => $this->directory->userManager->userExists($principal),
 			'generatedAt' => (new DateTimeImmutable())->format(DATE_ATOM),
 			'total' => count($entries),
 			'revocable' => $revocable,
-			// RETAINED IS NOT A ROUNDING ERROR. It is the group-sourced reach a
-			// revocation will leave standing, and an administrator who cannot
-			// see it will believe the act took everything.
 			'retained' => (count($entries) - $revocable),
 			'bySource' => $this->countBySource(entries: $entries),
 			'entries' => $entries,
 		];
-	}//end listFor()
+	}//end reach()
 
 	/**
 	 * Every entry, from every source, in a fixed source order.
@@ -217,21 +228,35 @@ class PrincipalReachService implements PrincipalReachListerInterface {
 	private function authorizationEntries(ProvenanceRequest $request, array $provenance): array {
 		$entries = [];
 		foreach ($request->actions as $action) {
-			$entries[] = [
-				'source' => PrincipalReach::SOURCE_AUTHORIZATION,
-				'revocable' => PrincipalReach::isRevocable(PrincipalReach::SOURCE_AUTHORIZATION),
-				'schema' => $request->schema->getId(),
-				'schemaTitle' => $request->schema->getTitle(),
-				'action' => $action,
-				// The rule that decided, straight from the resolver. Without
-				// it an administrator is told they can act and not why, and
-				// cannot tell which rule to change.
-				'grantedBy' => ($provenance[$action] ?? null),
-			];
+			$entries[] = $this->authorizationEntry(request: $request, action: $action, grantedBy: ($provenance[$action] ?? null));
 		}
 
 		return $entries;
 	}//end authorizationEntries()
+
+	/**
+	 * One action a schema's rules allow the principal.
+	 *
+	 * `grantedBy` is the rule that decided, straight from the resolver. Without
+	 * it an administrator is told they can act and not why, and cannot tell
+	 * which rule to change.
+	 *
+	 * @param ProvenanceRequest $request   The schema and the actions asked about.
+	 * @param string            $action    The action.
+	 * @param mixed             $grantedBy The rule that allowed it, or null.
+	 *
+	 * @return array<string, mixed> The entry.
+	 */
+	private function authorizationEntry(ProvenanceRequest $request, string $action, mixed $grantedBy): array {
+		return [
+			'source' => PrincipalReach::SOURCE_AUTHORIZATION,
+			'revocable' => PrincipalReach::isRevocable(PrincipalReach::SOURCE_AUTHORIZATION),
+			'schema' => $request->schema->getId(),
+			'schemaTitle' => $request->schema->getTitle(),
+			'action' => $action,
+			'grantedBy' => $grantedBy,
+		];
+	}//end authorizationEntry()
 
 	/**
 	 * The groups the principal belongs to, which rules then name.
@@ -247,15 +272,26 @@ class PrincipalReachService implements PrincipalReachListerInterface {
 		}
 
 		return array_map(
-			static fn (string $groupId): array => [
-				'source' => PrincipalReach::SOURCE_GROUP,
-				'revocable' => PrincipalReach::isRevocable(PrincipalReach::SOURCE_GROUP),
-				'group' => $groupId,
-				'note' => self::GROUP_NOTE,
-			],
+			static fn (string $groupId): array => self::groupEntry(groupId: $groupId),
 			array_values($this->directory->groupManager->getUserGroupIds($user))
 		);
 	}//end fromGroups()
+
+	/**
+	 * One group the principal belongs to.
+	 *
+	 * @param string $groupId The group.
+	 *
+	 * @return array<string, mixed> The entry.
+	 */
+	private static function groupEntry(string $groupId): array {
+		return [
+			'source' => PrincipalReach::SOURCE_GROUP,
+			'revocable' => PrincipalReach::isRevocable(PrincipalReach::SOURCE_GROUP),
+			'group' => $groupId,
+			'note' => self::GROUP_NOTE,
+		];
+	}//end groupEntry()
 
 	/**
 	 * The grants derived from the claims this account signed in with.
@@ -305,19 +341,31 @@ class PrincipalReachService implements PrincipalReachListerInterface {
 			return [];
 		}
 
+		return $this->liveDelegationEntries(held: $held);
+	}//end fromDelegations()
+
+	/**
+	 * The entries of the delegations that are live now.
+	 *
+	 * A delegation that has lapsed or been revoked is not reach. Listing
+	 * it would inflate the count an administrator acts on and make the
+	 * revocation report removals that removed nothing.
+	 *
+	 * @param array<int, DelegationGrant> $held The delegations the principal holds.
+	 *
+	 * @return array<int, array<string, mixed>> The entries.
+	 */
+	private function liveDelegationEntries(array $held): array {
 		$entries = [];
 		$now     = new DateTime();
 		foreach ($held as $grant) {
-			// A delegation that has lapsed or been revoked is not reach. Listing
-			// it would inflate the count an administrator acts on and make the
-			// revocation report removals that removed nothing.
 			if ($grant->isLiveAt($now) === true) {
 				$entries[] = $this->delegationEntry(grant: $grant);
 			}
 		}
 
 		return $entries;
-	}//end fromDelegations()
+	}//end liveDelegationEntries()
 
 	/**
 	 * One live delegation the principal holds.

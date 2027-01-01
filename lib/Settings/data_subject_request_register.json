@@ -170,6 +170,25 @@
           }
         },
         "x-openregister-calculations": {
+          "closedAt": {
+            "type": "string",
+            "materialise": true,
+            "title": "Closed At",
+            "description": "Write-once close stamp: the instant the case first reached a final state (fulfilled, refused or closed). Declared before retainUntil, which reads it in the same evaluation. While the status is final the value coalesces to its existing stamp or the evaluation clock on the first arrival; otherwise the stored value is kept, so a case that is not yet closed stays empty.",
+            "expression": {
+              "if": [
+                {
+                  "or": [
+                    { "eq": [{ "prop": "status" }, "fulfilled"] },
+                    { "eq": [{ "prop": "status" }, "refused"] },
+                    { "eq": [{ "prop": "status" }, "closed"] }
+                  ]
+                },
+                { "coalesce": [{ "prop": "closedAt" }, { "formatDate": [{ "now": [] }, "c"] }] },
+                { "prop": "closedAt" }
+              ]
+            }
+          },
           "retainUntil": {
             "type": "string",
             "materialise": true,

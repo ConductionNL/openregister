@@ -23,11 +23,12 @@ use OCA\OpenRegister\Db\ObjectEntity\ObjectLocking;
 use OCA\OpenRegister\Exception\LockedException;
 use OCP\IUser;
 use OCP\IUserSession;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 
-/**
- * @covers \OCA\OpenRegister\Db\ObjectEntity\ObjectLocking
- */
+#[CoversClass(\OCA\OpenRegister\Db\ObjectEntity\ObjectLocking::class)]
+#[UsesClass(\OCA\OpenRegister\Db\ObjectEntity::class)]
 class ObjectLockingTest extends TestCase {
 
 	/**
@@ -147,13 +148,13 @@ class ObjectLockingTest extends TestCase {
 	 *
 	 * @return void
 	 */
-	public function testIsRunLock(): void {
+	public function testOnlyARunKindPayloadIsARunLock(): void {
 		$locking = new ObjectLocking();
 
 		$this->assertTrue($locking->isRunLock(lock: ['kind' => 'run']));
 		$this->assertFalse($locking->isRunLock(lock: ['kind' => 'user']));
 		$this->assertFalse($locking->isRunLock(lock: []));
-	}//end testIsRunLock()
+	}//end testOnlyARunKindPayloadIsARunLock()
 	/**
 	 * The refusal for a held lock is a 423 LockedException that names the holder.
 	 *

@@ -26,12 +26,12 @@ use OCP\DB\QueryBuilder\IExpressionBuilder;
 use OCP\DB\QueryBuilder\IFunctionBuilder;
 use OCP\DB\QueryBuilder\IQueryBuilder;
 use OCP\IDBConnection;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 
-/**
- * @covers \OCA\OpenRegister\Service\Schemas\SchemaCacheTable
- * @uses \OCA\OpenRegister\Service\Schemas\SchemaCacheSlot
- */
+#[CoversClass(\OCA\OpenRegister\Service\Schemas\SchemaCacheTable::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Schemas\SchemaCacheSlot::class)]
 final class SchemaCacheTableTest extends TestCase {
 
 	/**

@@ -34,24 +34,21 @@ use OCP\IUser;
 use OCP\IUserManager;
 use OCP\Notification\IManager;
 use OCP\Notification\INotification;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 use ReflectionMethod;
 
-/**
- * @covers \OCA\OpenRegister\Service\Rbac\ExternalGrantLapseNotifier
- * @covers \OCA\OpenRegister\BackgroundJob\ExternalGrantLapseJob
- * @uses \OCA\OpenRegister\Service\Rbac\ExternalGrantGuard
- * @uses \OCA\OpenRegister\Db\Schema
- * @uses \OCA\OpenRegister\Service\Rbac\LapseWindow
- * @uses \OCA\OpenRegister\Service\Rbac\PrincipalDirectory
- * @uses \OCA\OpenRegister\Service\Rbac\RbacChecks
- * @uses   \OCA\OpenRegister\Service\Rbac\LapseWindow
- * @uses   \OCA\OpenRegister\Service\Rbac\PrincipalDirectory
- * @uses   \OCA\OpenRegister\Service\Rbac\RbacChecks
- * @uses \OCA\OpenRegister\AppInfo\ClassAliasMap
- */
+#[CoversClass(\OCA\OpenRegister\Service\Rbac\ExternalGrantLapseNotifier::class)]
+#[CoversClass(\OCA\OpenRegister\BackgroundJob\ExternalGrantLapseJob::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Rbac\ExternalGrantGuard::class)]
+#[UsesClass(\OCA\OpenRegister\Db\Schema::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Rbac\LapseWindow::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Rbac\PrincipalDirectory::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Rbac\RbacChecks::class)]
+#[UsesClass(\OCA\OpenRegister\AppInfo\ClassAliasMap::class)]
 class ExternalGrantLapseNotifierTest extends TestCase {
 
 	/**
@@ -291,10 +288,14 @@ class ExternalGrantLapseNotifierTest extends TestCase {
 		);
 
 		$job = new ExternalGrantLapseJob(
-			time: $this->createMock(ITimeFactory::class),
-			schemas: $schemas,
-			notifier: $this->notifier(),
-			logger: $this->createMock(LoggerInterface::class)
+			runtime: new \OCA\OpenRegister\BackgroundJob\JobRuntime(
+				time: $this->createMock(ITimeFactory::class),
+				logger: $this->createMock(LoggerInterface::class)
+			),
+			services: new \OCA\OpenRegister\BackgroundJob\Support\ExternalGrantLapseSources(
+				schemas: $schemas,
+				notifier: $this->notifier()
+			)
 		);
 		(new ReflectionMethod(ExternalGrantLapseJob::class, 'run'))->invoke($job, null);
 
@@ -313,10 +314,14 @@ class ExternalGrantLapseNotifierTest extends TestCase {
 		$logger->expects($this->once())->method('warning');
 
 		$job = new ExternalGrantLapseJob(
-			time: $this->createMock(ITimeFactory::class),
-			schemas: $schemas,
-			notifier: $this->notifier(),
-			logger: $logger
+			runtime: new \OCA\OpenRegister\BackgroundJob\JobRuntime(
+				time: $this->createMock(ITimeFactory::class),
+				logger: $logger
+			),
+			services: new \OCA\OpenRegister\BackgroundJob\Support\ExternalGrantLapseSources(
+				schemas: $schemas,
+				notifier: $this->notifier()
+			)
 		);
 		(new ReflectionMethod(ExternalGrantLapseJob::class, 'run'))->invoke($job, null);
 	}//end testAFailingSweepDoesNotThrow()

@@ -42,6 +42,8 @@ use OCA\OpenRegister\Exception\NotAuthorizedException;
 use OCA\OpenRegister\Service\Lifecycle\TransitionEngine;
 use OCA\OpenRegister\Service\ObjectService;
 use OCP\IUser;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\NullLogger;
@@ -49,18 +51,20 @@ use RuntimeException;
 
 /**
  * The engine is the boundary: it is the single move, tested on its own.
- *
- * @covers \OCA\OpenRegister\BulkAction\TransitionAction
- * @uses   \OCA\OpenRegister\BulkAction\BulkActionResult
- * @uses   \OCA\OpenRegister\BulkAction\BulkObjectAccess
- * @uses   \OCA\OpenRegister\BulkAction\BulkStep
- * @uses \OCA\OpenRegister\Db\ObjectEntity
- * @uses \OCA\OpenRegister\Db\Schema
- * @uses \OCA\OpenRegister\Db\Schema\ConfigurationEntryRules
- * @uses \OCA\OpenRegister\Db\Schema\ConfigurationValidator
- * @uses \OCA\OpenRegister\Exception\HookStoppedException
- * @uses \OCA\OpenRegister\Exception\InvalidTransitionInputException
  */
+#[CoversClass(\OCA\OpenRegister\BulkAction\TransitionAction::class)]
+#[UsesClass(\OCA\OpenRegister\BulkAction\BulkActionResult::class)]
+#[UsesClass(\OCA\OpenRegister\BulkAction\BulkObjectAccess::class)]
+#[UsesClass(\OCA\OpenRegister\BulkAction\BulkStep::class)]
+#[UsesClass(\OCA\OpenRegister\Db\ObjectEntity::class)]
+#[UsesClass(\OCA\OpenRegister\Db\Schema::class)]
+#[UsesClass(\OCA\OpenRegister\Db\Schema\ConfigurationEntryRules::class)]
+#[UsesClass(\OCA\OpenRegister\Db\Schema\ConfigurationValidator::class)]
+#[UsesClass(\OCA\OpenRegister\Exception\HookStoppedException::class)]
+#[UsesClass(\OCA\OpenRegister\Exception\InvalidTransitionInputException::class)]
+#[UsesClass(\OCA\OpenRegister\Exception\NotAuthorizedException::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\AppInfo\ClassAliasMap::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Db\Schema\SchemaHydrateInput::class)]
 class TransitionActionTest extends TestCase {
 
 	private TransitionEngine&MockObject $engine;

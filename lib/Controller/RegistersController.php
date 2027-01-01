@@ -76,6 +76,7 @@ use OCA\OpenRegister\Kernel\Contracts\LastAdministratorGuard;
 use OCP\AppFramework\Controller;
 use OCP\AppFramework\Db\DoesNotExistException;
 use OCP\AppFramework\Http\Attribute\AnonRateLimit;
+use OCP\AppFramework\Http\Attribute\UserRateLimit;
 use OCP\AppFramework\Http\Attribute\NoAdminRequired;
 use OCP\AppFramework\Http\Attribute\NoCSRFRequired;
 use OCP\AppFramework\Http\DataDownloadResponse;
@@ -164,35 +165,35 @@ class RegistersController extends Controller implements EnvelopedDefinitionContr
 	 *
 	 * @var RegisterBundlesInterface
 	 */
-	private readonly RegisterBundlesInterface $bundles;
+	private RegisterBundlesInterface $bundles;
 
 	/**
 	 * Audit trail mapper for fetching log statistics
 	 *
 	 * @var AuditTrailMapperInterface
 	 */
-	private readonly AuditTrailMapperInterface $auditTrailMapper;
+	private AuditTrailMapperInterface $auditTrailMapper;
 
 	/**
 	 * Schema mapper for handling schema operations
 	 *
 	 * @var SchemaMapperInterface
 	 */
-	private readonly SchemaMapperInterface $schemaMapper;
+	private SchemaMapperInterface $schemaMapper;
 
 	/**
 	 * Register mapper for handling register operations
 	 *
 	 * @var RegisterMapperInterface
 	 */
-	private readonly RegisterMapperInterface $registerMapper;
+	private RegisterMapperInterface $registerMapper;
 
 	/**
 	 * The register service.
 	 *
 	 * @var RegisterServiceInterface
 	 */
-	private readonly RegisterServiceInterface $registerService;
+	private RegisterServiceInterface $registerService;
 
 	/**
 	 * The logger.
@@ -206,28 +207,28 @@ class RegistersController extends Controller implements EnvelopedDefinitionContr
 	 *
 	 * @var ControllerSession
 	 */
-	private readonly ControllerSession $session;
+	private ControllerSession $session;
 
 	/**
 	 * The user session.
 	 *
 	 * @var IUserSession
 	 */
-	private readonly IUserSession $userSession;
+	private IUserSession $userSession;
 
 	/**
 	 * The container.
 	 *
 	 * @var ContainerInterface
 	 */
-	private readonly ContainerInterface $container;
+	private ContainerInterface $container;
 
 	/**
 	 * The group manager.
 	 *
 	 * @var IGroupManager
 	 */
-	private readonly IGroupManager $groupManager;
+	private IGroupManager $groupManager;
 
 	/**
 	 * The controller's injected services.
@@ -353,8 +354,9 @@ class RegistersController extends Controller implements EnvelopedDefinitionContr
 	 *
 	 * @return JSONResponse The JSON response containing the list of registers
 	 *
-	 * @spec openspec/changes/register-schema-read-accessibility/tasks.md#task-1
+	 * @spec openspec/specs/auth-system/spec.md
 	 */
+	#[UserRateLimit(limit: 600, period: 60)]
 	#[AnonRateLimit(limit: 120, period: 60)]
 	public function index(): JSONResponse {
 		// Get request parameters for filtering and searching.
@@ -719,8 +721,9 @@ class RegistersController extends Controller implements EnvelopedDefinitionContr
 	 *
 	 * @PublicPage
 	 *
-	 * @spec openspec/changes/register-schema-read-accessibility/tasks.md#task-2
+	 * @spec openspec/specs/auth-system/spec.md
 	 */
+	#[UserRateLimit(limit: 600, period: 60)]
 	#[AnonRateLimit(limit: 120, period: 60)]
 	public function show($id): JSONResponse {
 		try {
@@ -2604,7 +2607,7 @@ class RegistersController extends Controller implements EnvelopedDefinitionContr
 		$register = $this->registerService->find($id);
 		$mergedSchemaArray = array_merge($register->getSchemas(), $createdSchemas);
 		$register->setSchemas(array_keys(array_flip($mergedSchemaArray)));
-		$this->registerService->updateFromArray(id: $id, data: $register->jsonSerialize());
+		$this->registerService->updateFromArray(id: (int) $register->getId(), data: $register->jsonSerialize());
 	}//end addCreatedSchemasToRegister()
 
 	/**

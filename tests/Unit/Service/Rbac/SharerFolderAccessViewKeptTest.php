@@ -15,7 +15,7 @@
  *
  * @link https://www.OpenRegister.nl
  *
- * @spec openspec/changes/object-level-sharing-and-private-scope/specs/object-level-sharing/spec.md
+ * @spec openspec/specs/object-level-sharing/spec.md
  */
 
 declare(strict_types=1);
@@ -42,22 +42,23 @@ use OCP\Share\Exceptions\AlreadySharedException;
 use OCP\Share\IAttributes;
 use OCP\Share\IManager;
 use OCP\Share\IShare;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 
 /**
  * A view the caller already has follows their rights; a new view is mounted for them at once.
- *
- * @covers \OCA\OpenRegister\Service\Rbac\SharerFolderAccess
- * @uses   \OCA\OpenRegister\Db\ObjectEntity
- * @uses   \OCA\OpenRegister\Service\Rbac\MountRefresh
- * @uses   \OCA\OpenRegister\Service\Rbac\ShareGrantAttributes
- * @uses \OCA\OpenRegister\Service\Rbac\GrantCaller
- * @uses \OCA\OpenRegister\Service\Rbac\SharerRights
- * @uses \OCA\OpenRegister\Service\Rbac\SharerViewMount
- * @uses \OCA\OpenRegister\AppInfo\ClassAliasMap
  */
+#[CoversClass(\OCA\OpenRegister\Service\Rbac\SharerFolderAccess::class)]
+#[UsesClass(\OCA\OpenRegister\Db\ObjectEntity::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Rbac\MountRefresh::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Rbac\ShareGrantAttributes::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Rbac\GrantCaller::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Rbac\SharerRights::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Rbac\SharerViewMount::class)]
+#[UsesClass(\OCA\OpenRegister\AppInfo\ClassAliasMap::class)]
 final class SharerFolderAccessViewKeptTest extends TestCase {
 
 	private IManager&MockObject $shareManager;

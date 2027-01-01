@@ -36,26 +36,26 @@ use OCA\OpenRegister\AppHost\Observability\Source\ProviderMetricSource;
 use OCA\OpenRegister\AppHost\Observability\Source\TableMetricSource;
 use OCP\ICacheFactory;
 use OCP\IConfig;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 use Psr\Container\ContainerInterface;
 use Psr\Log\LoggerInterface;
 
-/**
- * @covers \OCA\OpenRegister\AppHost\Observability\Source\GroupedLabels
- * @covers \OCA\OpenRegister\AppHost\Observability\Source\ProviderMetricSource
- * @covers \OCA\OpenRegister\AppHost\Observability\MetricsEngine
- * @covers \OCA\OpenRegister\AppHost\Observability\MetricDescriptor
- * @uses \OCA\OpenRegister\AppHost\Observability\AppProviderResolver
- * @uses \OCA\OpenRegister\AppHost\Observability\DescriptorValue
- * @uses \OCA\OpenRegister\AppHost\Observability\MetricSample
- * @uses \OCA\OpenRegister\AppHost\Observability\HealthResponsePolicy
- * @uses \OCA\OpenRegister\AppHost\Observability\MetricSources
- * @uses \OCA\OpenRegister\AppHost\Observability\MetricsRuntime
- * @uses \OCA\OpenRegister\AppHost\Observability\ObservabilityManifest
- * @uses \OCA\OpenRegister\AppHost\Observability\ObservabilityProbes
- * @uses \OCA\OpenRegister\AppHost\Observability\PrometheusRenderer
- */
+#[CoversClass(\OCA\OpenRegister\AppHost\Observability\Source\GroupedLabels::class)]
+#[CoversClass(\OCA\OpenRegister\AppHost\Observability\Source\ProviderMetricSource::class)]
+#[CoversClass(\OCA\OpenRegister\AppHost\Observability\MetricsEngine::class)]
+#[CoversClass(\OCA\OpenRegister\AppHost\Observability\MetricDescriptor::class)]
+#[UsesClass(\OCA\OpenRegister\AppHost\Observability\AppProviderResolver::class)]
+#[UsesClass(\OCA\OpenRegister\AppHost\Observability\DescriptorValue::class)]
+#[UsesClass(\OCA\OpenRegister\AppHost\Observability\MetricSample::class)]
+#[UsesClass(\OCA\OpenRegister\AppHost\Observability\HealthResponsePolicy::class)]
+#[UsesClass(\OCA\OpenRegister\AppHost\Observability\MetricSources::class)]
+#[UsesClass(\OCA\OpenRegister\AppHost\Observability\MetricsRuntime::class)]
+#[UsesClass(\OCA\OpenRegister\AppHost\Observability\ObservabilityManifest::class)]
+#[UsesClass(\OCA\OpenRegister\AppHost\Observability\ObservabilityProbes::class)]
+#[UsesClass(\OCA\OpenRegister\AppHost\Observability\PrometheusRenderer::class)]
 class GroupedMetricsTest extends TestCase {
 	public function testAnObjectFieldIsPublishedUnderItsMappedLabel(): void {
 		$samples = [['labels' => ['statusCode' => '200', 'method' => ''], 'value' => 4]];

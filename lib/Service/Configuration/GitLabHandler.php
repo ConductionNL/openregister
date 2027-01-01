@@ -506,13 +506,25 @@ class GitLabHandler implements GitLabHandlerInterface {
 			throw $this->requestFailure(exception: $e, call: new RepositoryApiCall(action: 'publish', context: $where));
 		}
 
+		return self::published(result: $result, request: $where + ['is_update' => $isUpdate]);
+	}//end publishFile()
+
+	/**
+	 * The outcome of a publish: what GitLab answered, falling back to what was asked.
+	 *
+	 * @param mixed                                                           $result  GitLab's decoded answer, null when it had no body.
+	 * @param array{project_id: int, path: string, ref: string, is_update: bool} $request The file published and whether it existed.
+	 *
+	 * @return array{success: true, is_update: bool, file_path: mixed, branch: mixed}
+	 */
+	private static function published(mixed $result, array $request): array {
 		return [
 			'success' => true,
-			'is_update' => $isUpdate,
-			'file_path' => $result['file_path'] ?? $path,
-			'branch' => $result['branch'] ?? $project->ref,
+			'is_update' => $request['is_update'],
+			'file_path' => $result['file_path'] ?? $request['path'],
+			'branch' => $result['branch'] ?? $request['ref'],
 		];
-	}//end publishFile()
+	}//end published()
 
 	/**
 	 * Whether a file exists on a ref: a 404 means it does not, any other failure is thrown.

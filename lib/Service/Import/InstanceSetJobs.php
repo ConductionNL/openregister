@@ -38,7 +38,7 @@ use Throwable;
  * it there and names it in the job's report, the load reads the staged
  * upload and removes it once loaded.
  *
- * @spec openspec/changes/import-preview-and-conflict-policy/specs/data-import-export/spec.md#REQ-IPC-005
+ * @spec openspec/specs/data-import-export/spec.md#requirement-the-instance-serialises-and-loads-without-secrets-req-ipc-005
  */
 class InstanceSetJobs {
 
@@ -95,7 +95,7 @@ class InstanceSetJobs {
 	 *
 	 * @throws InvalidArgumentException When the encryption block cannot be used.
 	 *
-	 * @spec openspec/changes/import-preview-and-conflict-policy/specs/data-import-export/spec.md#REQ-IPC-005
+	 * @spec openspec/specs/data-import-export/spec.md#requirement-the-instance-serialises-and-loads-without-secrets-req-ipc-005
 	 */
 	public function queueSerialise(string $uid, mixed $encryption=null): array {
 		$selection = ['instance' => true];
@@ -124,7 +124,7 @@ class InstanceSetJobs {
 	 *
 	 * @throws InvalidArgumentException When the upload cannot be staged or an encrypted set has no usable key.
 	 *
-	 * @spec openspec/changes/import-preview-and-conflict-policy/specs/data-import-export/spec.md#REQ-IPC-005
+	 * @spec openspec/specs/data-import-export/spec.md#requirement-the-instance-serialises-and-loads-without-secrets-req-ipc-005
 	 * @SuppressWarnings(PHPMD.ErrorControlOperator) A failed copy is checked and answered; @ silences its warning.
 	 */
 	public function queueLoad(string $uid, string $filePath, mixed $encryption=null): array {
@@ -136,23 +136,40 @@ class InstanceSetJobs {
 
 		$selection = ['path' => $staged];
 		if ($this->isEncryptedFile(path: $staged) === true) {
-			try {
-				$header = $this->services->encryption->headerOf(path: $staged);
-				$entry  = $this->encryptionFor(block: $encryption, job: ['name' => 'instance-'.$token, 'uid' => $uid, 'header' => $header]);
-			} catch (EncryptedSetException $error) {
-				$entry = null;
-			}
-
-			if ($entry === null) {
-				unlink($staged);
-				throw new InvalidArgumentException('This instance set is encrypted: give its passphrase or export key.');
-			}
-
-			$selection['encryption'] = $entry;
+			$selection['encryption'] = $this->stagedEncryption(staged: $staged, job: ['name' => 'instance-'.$token, 'uid' => $uid], block: $encryption);
 		}
 
 		return $this->queue(job: ['action' => self::ACTION_LOAD, 'startedBy' => $uid, 'selection' => $selection]);
 	}//end queueLoad()
+
+	/**
+	 * The encryption entry for a staged encrypted set; the staged file is removed when there is none.
+	 *
+	 * @param string                          $staged The staged file.
+	 * @param array{name: string, uid: string} $job    A name for a one-use key and the administrator asking.
+	 * @param mixed                           $block  The request's `encryption` block, or null.
+	 *
+	 * @return array<string, string> The entry.
+	 *
+	 * @throws InvalidArgumentException When the set has no usable key.
+	 *
+	 * @spec openspec/specs/data-import-export/spec.md#requirement-the-instance-serialises-and-loads-without-secrets-req-ipc-005
+	 */
+	private function stagedEncryption(string $staged, array $job, mixed $block): array {
+		try {
+			$job['header'] = $this->services->encryption->headerOf(path: $staged);
+			$entry         = $this->encryptionFor(block: $block, job: $job);
+		} catch (EncryptedSetException $error) {
+			$entry = null;
+		}
+
+		if ($entry === null) {
+			unlink($staged);
+			throw new InvalidArgumentException('This instance set is encrypted: give its passphrase or export key.');
+		}
+
+		return $entry;
+	}//end stagedEncryption()
 
 	/**
 	 * Whether this instance has set encryption and the staged file is an encrypted set.
@@ -172,7 +189,7 @@ class InstanceSetJobs {
 	 *
 	 * @return array<string, mixed> The completed or failed job.
 	 *
-	 * @spec openspec/changes/import-preview-and-conflict-policy/specs/data-import-export/spec.md#REQ-IPC-005
+	 * @spec openspec/specs/data-import-export/spec.md#requirement-the-instance-serialises-and-loads-without-secrets-req-ipc-005
 	 */
 	public function run(array $job): array {
 		try {
@@ -196,7 +213,7 @@ class InstanceSetJobs {
 	 *
 	 * @return array<string, mixed>|null
 	 *
-	 * @spec openspec/changes/import-preview-and-conflict-policy/specs/data-import-export/spec.md#REQ-IPC-005
+	 * @spec openspec/specs/data-import-export/spec.md#requirement-the-instance-serialises-and-loads-without-secrets-req-ipc-005
 	 */
 	public function runnable(int $id): ?array {
 		$job = $this->records->find($id);
@@ -217,7 +234,7 @@ class InstanceSetJobs {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/import-preview-and-conflict-policy/specs/data-import-export/spec.md#REQ-IPC-005
+	 * @spec openspec/specs/data-import-export/spec.md#requirement-the-instance-serialises-and-loads-without-secrets-req-ipc-005
 	 */
 	public function fail(int $id, string $reason): void {
 		$this->records->save($id, ['state' => RunRecordsInterface::STATE_FAILED, 'report' => ['error' => $reason]]);
@@ -232,7 +249,7 @@ class InstanceSetJobs {
 	 *
 	 * @throws InvalidArgumentException When there is no such job, it wrote no set, or the file is gone.
 	 *
-	 * @spec openspec/changes/import-preview-and-conflict-policy/specs/data-import-export/spec.md#REQ-IPC-005
+	 * @spec openspec/specs/data-import-export/spec.md#requirement-the-instance-serialises-and-loads-without-secrets-req-ipc-005
 	 */
 	public function setFileOf(int $id): string {
 		$job = $this->records->find($id);
@@ -437,7 +454,7 @@ class InstanceSetJobs {
 	 *
 	 * @return string The written file.
 	 *
-	 * @spec openspec/changes/archive/2026-12-05-exchange-encrypted-instance-export/design.md
+	 * @spec openspec/specs/data-import-export/spec.md#requirement-an-instance-set-can-be-encrypted-with-a-passphrase-or-an-export-key
 	 */
 	private function writeEncrypted(string $json, array $job): string {
 		$path = self::fileFor(token: (string)$job['uuid'], extension: self::ENCRYPTED_EXTENSION);
@@ -456,7 +473,7 @@ class InstanceSetJobs {
 	 *
 	 * @throws EncryptedSetException When the file was changed or the key is wrong; nothing is written then.
 	 *
-	 * @spec openspec/changes/archive/2026-12-05-exchange-encrypted-instance-export/design.md
+	 * @spec openspec/specs/data-import-export/spec.md#requirement-a-load-checks-the-whole-set-before-writing-anything
 	 */
 	private function plainText(string $path, mixed $entry): string {
 		if (is_array($entry) === false) {

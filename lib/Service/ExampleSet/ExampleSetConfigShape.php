@@ -4,7 +4,9 @@
  * OpenRegister Example Set Config Shape
  *
  * Checks the app config entries and per-user preferences of one fragment of an
- * example set: each for the fragment's own app, with a value it can write.
+ * example set: each for the fragment's own app, with a value it can write. The
+ * set's own file (OpenRegister's) may also name a Nextcloud-shipped app and key
+ * on the list of ExampleSetNextcloudSettings.
  *
  * SPDX-License-Identifier: EUPL-1.2
  * SPDX-FileCopyrightText: 2026 Conduction B.V.
@@ -53,25 +55,60 @@ class ExampleSetConfigShape {
 	 * @param int|string $index The entry's position, for messages.
 	 * @param mixed      $entry The declared entry.
 	 *
-	 * @return array{key: string, value: mixed, generate: bool, type: string, atLeast: bool}
+	 * @return array{key: string, value: mixed, generate: bool, type: string, atLeast: bool, app?: string} `app` only
+	 *                                                                                             for a listed
+	 *                                                                                             Nextcloud app.
 	 *
 	 * @throws ExampleSetException When the entry names another app, lacks a key, has no value to write, or a type it
 	 *                             cannot write or whose value does not fit.
 	 *
 	 * @spec openspec/specs/example-sets/spec.md#requirement-an-app-config-entry-may-name-its-type
+	 * @spec openspec/changes/example-set-nextcloud-settings/specs/example-sets/spec.md#requirement-the-sets-own-file-may-set-a-fixed-list-of-nextclouds-own-settings-req-exs-029
 	 */
 	public function appConfig(int|string $index, mixed $entry): array {
 		$entry = (array) $entry;
 		$this->refuseAppConfig(index: $index, entry: $entry);
+		$type = $this->appConfigType(index: (int) $index, entry: $entry);
 
 		return [
 			'key'      => $entry['key'],
-			'value'    => ($entry['value'] ?? ''),
+			'value'    => $this->appConfigValue(type: $type, value: ($entry['value'] ?? '')),
 			'generate' => $this->generates(entry: $entry),
-			'type'     => $this->appConfigType(index: (int) $index, entry: $entry),
+			'type'     => $type,
 			'atLeast'  => $this->appConfigFloor(index: (int) $index, entry: $entry),
-		];
+		] + $this->foreignApp(entry: $entry);
 	}//end appConfig()
+
+	/**
+	 * A boolean entry's value as `true` or `false`; any other type's value as declared.
+	 *
+	 * @param string $type  The entry's type.
+	 * @param mixed  $value The declared value.
+	 *
+	 * @return mixed
+	 */
+	private function appConfigValue(string $type, mixed $value): mixed {
+		if ($type !== 'bool') {
+			return $value;
+		}
+
+		return ['false', 'true'][(int) in_array($value, [true, 'true', '1'], true)];
+	}//end appConfigValue()
+
+	/**
+	 * `app` => the app an entry names when it is not the fragment's own, else nothing.
+	 *
+	 * @param array<string, mixed> $entry The declared entry.
+	 *
+	 * @return array<string, string>
+	 */
+	private function foreignApp(array $entry): array {
+		if ($this->ownApp(entry: $entry) === true) {
+			return [];
+		}
+
+		return ['app' => (string) $entry['app']];
+	}//end foreignApp()
 
 	/**
 	 * Refuse an app config entry for another app, or one without a key and a value to write.
@@ -84,7 +121,7 @@ class ExampleSetConfigShape {
 	 * @throws ExampleSetException When the entry names another app, or lacks a key or a value.
 	 */
 	private function refuseAppConfig(int|string $index, array $entry): void {
-		if ($this->ownApp(entry: $entry) === false) {
+		if ($this->ownApp(entry: $entry) === false && $this->listedAppConfig(entry: $entry) === null) {
 			throw new ExampleSetException($this->file.': app config '.$index.' is for "'.$entry['app'].'"; a fragment sets only its own app\'s config.');
 		}
 
@@ -154,17 +191,83 @@ class ExampleSetConfigShape {
 	 * @spec openspec/specs/example-sets/spec.md#requirement-an-app-config-entry-may-name-its-type
 	 */
 	private function appConfigType(int $index, array $entry): string {
-		$type = (string) ($entry['type'] ?? 'string');
-		if (in_array($type, ['string', 'int'], true) === false) {
-			throw new ExampleSetException($this->file.': app config '.$index.' has type "'.$type.'"; a set writes string or int.');
+		$listed = $this->listedAppConfig(entry: $entry);
+		$type   = (string) ($entry['type'] ?? ($listed ?? 'string'));
+		if (in_array($type, ['string', 'int', 'bool'], true) === false) {
+			throw new ExampleSetException($this->file.': app config '.$index.' has type "'.$type.'"; a set writes string, int or bool.');
 		}
 
-		if ($type === 'int' && $this->generates(entry: $entry) === false && $this->integerValue(entry: $entry) === false) {
-			throw new ExampleSetException($this->file.': app config '.$index.' ("'.(string) $entry['key'].'") is an integer; its value is not.');
+		if ($listed !== null && $this->ownApp(entry: $entry) === false && $type !== $listed) {
+			$where = $this->file.': app config '.$index.' ("'.(string) $entry['key'].'")';
+			throw new ExampleSetException($where.' is kept as '.$listed.' by Nextcloud, not '.$type.'.');
 		}
+
+		$this->refuseValueOfType(index: $index, entry: $entry, type: $type);
 
 		return $type;
 	}//end appConfigType()
+
+	/**
+	 * Refuse an integer or boolean entry whose value is not of its type.
+	 *
+	 * @param int                  $index The entry's position, for messages.
+	 * @param array<string, mixed> $entry The declared entry.
+	 * @param string               $type  The entry's type.
+	 *
+	 * @return void
+	 *
+	 * @throws ExampleSetException When the value does not fit the type.
+	 */
+	private function refuseValueOfType(int $index, array $entry, string $type): void {
+		if ($this->generates(entry: $entry) === true) {
+			if ($type === 'bool') {
+				throw new ExampleSetException($this->file.': app config '.$index.' ("'.(string) $entry['key'].'") is a boolean; a set generates only text.');
+			}
+
+			return;
+		}
+
+		if ($this->valueFitsType(entry: $entry, type: $type) === false) {
+			$kind = match ($type) {
+				'int' => 'an integer',
+				default => 'a boolean',
+			};
+			throw new ExampleSetException($this->file.': app config '.$index.' ("'.(string) $entry['key'].'") is '.$kind.'; its value is not.');
+		}
+	}//end refuseValueOfType()
+
+	/**
+	 * Whether an entry's written value fits its type; only integers and booleans are checked.
+	 *
+	 * @param array<string, mixed> $entry The declared entry.
+	 * @param string               $type  The entry's type.
+	 *
+	 * @return bool
+	 */
+	private function valueFitsType(array $entry, string $type): bool {
+		if ($type === 'int') {
+			return $this->integerValue(entry: $entry);
+		}
+
+		if ($type === 'bool') {
+			return in_array(($entry['value'] ?? null), [true, false, 'true', 'false', '1', '0'], true);
+		}
+
+		return true;
+	}//end valueFitsType()
+
+	/**
+	 * The type of a listed Nextcloud app config key the entry names, when this is the set's own file; else null.
+	 *
+	 * @param array<string, mixed> $entry The declared entry.
+	 *
+	 * @return string|null
+	 *
+	 * @SuppressWarnings(PHPMD.StaticAccess) ExampleSetNextcloudSettings is a fixed list.
+	 */
+	private function listedAppConfig(array $entry): ?string {
+		return ExampleSetNextcloudSettings::appConfigTypeIn(fragmentApp: $this->app, entry: $entry);
+	}//end listedAppConfig()
 
 	/**
 	 * Whether an app config entry's value is an integer, or a placeholder that becomes one.
@@ -183,15 +286,18 @@ class ExampleSetConfigShape {
 	 * @param int|string $index The entry's position, for messages.
 	 * @param mixed      $entry The declared entry.
 	 *
-	 * @return array{user: string, key: string, value: string}
+	 * @return array{user: string, key: string, value: string, everyone?: true, app?: string} `everyone` only when
+	 *                                                                                      declared, `app` only for a
+	 *                                                                                      listed Nextcloud app.
 	 *
 	 * @throws ExampleSetException When the entry names another app, or lacks a user, a key or a value.
 	 *
 	 * @spec openspec/specs/example-sets/spec.md#requirement-a-fragment-may-set-its-own-apps-preferences-for-the-sets-own-accounts-req-exs-024
+	 * @spec openspec/changes/example-set-nextcloud-settings/specs/example-sets/spec.md#requirement-a-user-preference-may-be-for-every-account-of-the-set-req-exs-030
 	 */
 	public function userPreference(int|string $index, mixed $entry): array {
 		$entry = (array) $entry;
-		if ($this->ownApp(entry: $entry) === false) {
+		if ($this->ownApp(entry: $entry) === false && $this->listedPreference(entry: $entry) === false) {
 			throw new ExampleSetException(
 				$this->file.': user preference '.$index.' is for "'.$entry['app'].'"; a fragment sets only its own app\'s preferences.'
 			);
@@ -201,8 +307,36 @@ class ExampleSetConfigShape {
 			throw new ExampleSetException($this->file.': user preference '.$index.' needs a user, a key and a value.');
 		}
 
-		return ['user' => $entry['user'], 'key' => $entry['key'], 'value' => (string) $entry['value']];
+		if ($this->forEveryone(entry: $entry) === true) {
+			return ['user' => '', 'key' => $entry['key'], 'value' => (string) $entry['value'], 'everyone' => true] + $this->foreignApp(entry: $entry);
+		}
+
+		return ['user' => $entry['user'], 'key' => $entry['key'], 'value' => (string) $entry['value']] + $this->foreignApp(entry: $entry);
 	}//end userPreference()
+
+	/**
+	 * Whether a preference is for every account of the set rather than one named user.
+	 *
+	 * @param array<string, mixed> $entry The declared entry.
+	 *
+	 * @return bool
+	 */
+	private function forEveryone(array $entry): bool {
+		return ($entry['everyone'] ?? false) === true;
+	}//end forEveryone()
+
+	/**
+	 * Whether a preference names a listed Nextcloud app and key, and this is the set's own file.
+	 *
+	 * @param array<string, mixed> $entry The declared entry.
+	 *
+	 * @return bool
+	 *
+	 * @SuppressWarnings(PHPMD.StaticAccess) ExampleSetNextcloudSettings is a fixed list.
+	 */
+	private function listedPreference(array $entry): bool {
+		return ExampleSetNextcloudSettings::allowsPreferenceIn(fragmentApp: $this->app, entry: $entry);
+	}//end listedPreference()
 
 	/**
 	 * Whether a preference names a user and a key, and has a value.
@@ -212,7 +346,7 @@ class ExampleSetConfigShape {
 	 * @return bool
 	 */
 	private function hasPreference(array $entry): bool {
-		return $this->isNonEmptyString(value: ($entry['user'] ?? null)) === true
+		return ($this->forEveryone(entry: $entry) === true || $this->isNonEmptyString(value: ($entry['user'] ?? null)) === true)
 			&& $this->isNonEmptyString(value: ($entry['key'] ?? null)) === true
 			&& is_scalar($entry['value'] ?? null) === true;
 	}//end hasPreference()

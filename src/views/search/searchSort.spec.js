@@ -1,10 +1,11 @@
-/**
+/*!
  * The Tables page's column sort as `_order` (case-insensitive-ordering 1.4).
  *
  * @spec openspec/specs/zoeken-filteren/spec.md#requirement-ordering-on-a-string-property-ignores-letter-case-on-every-supported-database-req-cio-001
  * @license EUPL-1.2
  * @copyright 2026 Conduction B.V.
  */
+
 import { headerSortOf, orderParams } from './searchSort.js'
 
 describe('orderParams', () => {

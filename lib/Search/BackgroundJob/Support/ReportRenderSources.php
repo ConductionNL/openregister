@@ -24,7 +24,7 @@ namespace OCA\OpenRegister\Search\BackgroundJob\Support;
 
 use OCA\OpenRegister\Db\MagicMapperInterface;
 use OCA\OpenRegister\Db\RegisterMapperInterface;
-use OCA\OpenRegister\Db\SchemaCatalogInterface;
+use OCA\OpenRegister\Kernel\Contracts\Core\RegisterSchemaCatalogInterface;
 use OCA\OpenRegister\Db\SchemaMapperInterface;
 
 /**
@@ -57,11 +57,11 @@ final class ReportRenderSources {
 	/**
 	 * Take the mappers from the schema catalog.
 	 *
-	 * @param SchemaCatalogInterface $catalog The register, schema and magic-table mappers.
+	 * @param RegisterSchemaCatalogInterface $catalog The register, schema and magic-table mappers.
 	 *
 	 * @spec openspec/specs/rapportage-bi-export/spec.md
 	 */
-	public function __construct(SchemaCatalogInterface $catalog) {
+	public function __construct(RegisterSchemaCatalogInterface $catalog) {
 		$this->registerMapper = $catalog->registers();
 		$this->schemaMapper = $catalog->schemas();
 		$this->objectMapper = $catalog->tables();

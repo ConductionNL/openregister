@@ -20,6 +20,8 @@ namespace OCA\OpenRegister\Tests\Unit\Support;
 // phpcs:disable PEAR.Commenting.FunctionComment.Missing -- PHPUnit arrange/act/assert conventions.
 // phpcs:disable CustomSniffs.Functions.NamedParameters.RequireNamedParameters -- PHPUnit positional assertions.
 
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use OCA\OpenRegister\Contract\ObjectDeletion;
 use OCA\OpenRegister\Contract\ObjectFindTarget;
 use OCA\OpenRegister\Db\MagicMapper\MagicObjectLookup;
@@ -35,36 +37,34 @@ use OCA\OpenRegister\Service\Object\ObjectDeleteRequest;
 use OCA\OpenRegister\Service\Object\RenderContext;
 use OCA\OpenRegister\Service\Object\RenderPath;
 use OCA\OpenRegister\Service\Object\RenderPreloads;
-use OCA\OpenRegister\Service\Rbac\OwnershipReassignment;
+use OCA\OpenRegister\Kernel\Contracts\Core\OwnershipReassignment;
 use OCA\OpenRegister\Service\Rules\RuleReplaySelection;
 use OCA\OpenRegister\Service\ScheduledReportRun;
 use OCA\OpenRegister\Service\SchemaSplitRun;
 use OCP\IUser;
 use PHPUnit\Framework\TestCase;
 
-/**
- * @covers \OCA\OpenRegister\Service\Rbac\OwnershipReassignment
- * @covers \OCA\OpenRegister\Service\SchemaSplitRun
- * @covers \OCA\OpenRegister\Db\MagicMapper\MagicObjectLookup
- * @covers \OCA\OpenRegister\Service\Rules\RuleReplaySelection
- * @covers \OCA\OpenRegister\Service\Object\ObjectDeleteRequest
- * @covers \OCA\OpenRegister\Service\Object\RenderContext
- * @covers \OCA\OpenRegister\Service\Merge\ReferenceMove
- * @uses   \OCA\OpenRegister\Service\Merge\ReferencingObject
- * @covers \OCA\OpenRegister\Files\Service\TextExtraction\EntityDetectionQuery
- * @covers \OCA\OpenRegister\Service\ScheduledReportRun
- * @uses \OCA\OpenRegister\Db\Register
- * @uses \OCA\OpenRegister\Contract\ObjectDeletion
- * @uses \OCA\OpenRegister\Contract\ObjectFindTarget
- * @uses \OCA\OpenRegister\Service\Object\AccessFlags
- * @uses \OCA\OpenRegister\Db\Schema
- * @uses \OCA\OpenRegister\Kernel\Contracts\RenderSelection
- * @uses \OCA\OpenRegister\Notifications\Db\ScheduledReport
- * @uses \OCA\OpenRegister\Service\Object\RenderPath
- * @uses \OCA\OpenRegister\Service\Object\RenderPreloads
- * @uses \OCA\OpenRegister\Service\Rbac\OwnershipHandover
- * @uses \OCA\OpenRegister\Service\BulkJob\BulkJobSelection
- */
+#[CoversClass(\OCA\OpenRegister\Kernel\Contracts\Core\OwnershipReassignment::class)]
+#[CoversClass(\OCA\OpenRegister\Service\SchemaSplitRun::class)]
+#[CoversClass(\OCA\OpenRegister\Db\MagicMapper\MagicObjectLookup::class)]
+#[CoversClass(\OCA\OpenRegister\Service\Rules\RuleReplaySelection::class)]
+#[CoversClass(\OCA\OpenRegister\Service\Object\ObjectDeleteRequest::class)]
+#[CoversClass(\OCA\OpenRegister\Service\Object\RenderContext::class)]
+#[CoversClass(\OCA\OpenRegister\Service\Merge\ReferenceMove::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Merge\ReferencingObject::class)]
+#[CoversClass(\OCA\OpenRegister\Files\Service\TextExtraction\EntityDetectionQuery::class)]
+#[CoversClass(\OCA\OpenRegister\Service\ScheduledReportRun::class)]
+#[UsesClass(\OCA\OpenRegister\Db\Register::class)]
+#[UsesClass(\OCA\OpenRegister\Contract\ObjectDeletion::class)]
+#[UsesClass(\OCA\OpenRegister\Contract\ObjectFindTarget::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Object\AccessFlags::class)]
+#[UsesClass(\OCA\OpenRegister\Db\Schema::class)]
+#[UsesClass(\OCA\OpenRegister\Kernel\Contracts\RenderSelection::class)]
+#[UsesClass(\OCA\OpenRegister\Notifications\Db\ScheduledReport::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Object\RenderPath::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Object\RenderPreloads::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Rbac\OwnershipHandover::class)]
+#[UsesClass(\OCA\OpenRegister\Service\BulkJob\BulkJobSelection::class)]
 final class HandoverSelectionAndRequestObjectsTest extends TestCase {
 
 	public function testOwnershipReassignmentHandover(): void {

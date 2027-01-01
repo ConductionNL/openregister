@@ -29,6 +29,8 @@ use OCP\AppFramework\Utility\ITimeFactory;
 use OCP\IUser;
 use OCP\IUserManager;
 use OCP\IUserSession;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
@@ -37,11 +39,10 @@ use RuntimeException;
 
 /**
  * The base phase of the import runner.
- *
- * @covers \OCA\OpenRegister\BackgroundJob\ImportPreviewRunner
- * @uses \OCA\OpenRegister\BackgroundJob\Support\BaseImportJobServices
- * @uses \OCA\OpenRegister\BackgroundJob\Support\ImportPreviewJobServices
  */
+#[CoversClass(\OCA\OpenRegister\BackgroundJob\ImportPreviewRunner::class)]
+#[UsesClass(\OCA\OpenRegister\BackgroundJob\Support\BaseImportJobServices::class)]
+#[UsesClass(\OCA\OpenRegister\BackgroundJob\Support\ImportPreviewJobServices::class)]
 class ImportPreviewRunnerBasePhaseTest extends TestCase {
 
 	/**

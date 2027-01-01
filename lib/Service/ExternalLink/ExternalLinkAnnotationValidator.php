@@ -102,6 +102,19 @@ final class ExternalLinkAnnotationValidator implements ExternalLinkAnnotationVal
 
 		$known = $this->knownPaths(properties: ($shape['properties'] ?? []));
 
+		return $this->linkErrors(declarations: $declarations, known: $known);
+
+	}//end validate()
+
+	/**
+	 * The errors of every declared link, each prefixed with the link's position in the list.
+	 *
+	 * @param array<int, mixed> $declarations The declared links.
+	 * @param array<int, string> $known       The property paths the schema defines.
+	 *
+	 * @return array<int, string> The errors; an empty list means every link is valid.
+	 */
+	private function linkErrors(array $declarations, array $known): array {
 		$errors = [];
 		foreach ($declarations as $index => $declaration) {
 			foreach ($this->validateOne(declaration: $declaration, known: $known) as $error) {
@@ -110,8 +123,7 @@ final class ExternalLinkAnnotationValidator implements ExternalLinkAnnotationVal
 		}
 
 		return $errors;
-
-	}//end validate()
+	}//end linkErrors()
 
 	/**
 	 * The error of an annotation that is not a list, or declares too many links; null when the list is usable.
@@ -233,28 +245,37 @@ final class ExternalLinkAnnotationValidator implements ExternalLinkAnnotationVal
 	 */
 	private function validatePlaceholders(string $template, array $known): array {
 		$placeholders = ExternalLinkResolver::placeholdersIn(template: $template);
-		if ($placeholders === []) {
-			return [];
-		}
 
 		// A schema with no declared properties cannot contradict anything, and
 		// refusing every placeholder against it would break a register that
 		// stores loosely-typed objects on purpose.
-		if ($known === []) {
+		if ($placeholders === [] || $known === []) {
 			return [];
 		}
 
 		$errors = [];
 		foreach ($placeholders as $path) {
 			if ($this->isKnown(path: $path, known: $known) === false) {
-				$errors[] = 'url names {' . $path . '}, which this schema does not define. '
-					. 'A misspelt placeholder hides the link on every object and looks exactly like an object with no value.';
+				$errors[] = $this->unknownPlaceholderError(path: $path);
 			}
 		}
 
 		return $errors;
 
 	}//end validatePlaceholders()
+
+	/**
+	 * The error for a placeholder naming a property the schema does not define.
+	 *
+	 * @param string $path The placeholder's property path.
+	 *
+	 * @return string The error.
+	 */
+	private function unknownPlaceholderError(string $path): string {
+		return 'url names {' . $path . '}, which this schema does not define. '
+			. 'A misspelt placeholder hides the link on every object and looks exactly like an object with no value.';
+
+	}//end unknownPlaceholderError()
 
 	/**
 	 * Refuse a condition that is not a map, or names an unknown property.

@@ -145,28 +145,49 @@ class DbalObjectSourceProvider implements WritableObjectSourceProvider {
 		private readonly LoggerInterface $logger,
 		?DbalReadGuards $guards = null,
 	) {
-		$guards           = ($guards ?? new DbalReadGuards());
+		$guards             = ($guards ?? new DbalReadGuards());
 		$this->sourceConfig = new DbalSourceConfig();
+		$this->connector    = new DbalSourceConnector(connectionFactory: $connectionFactory, breakers: $guards->breakers);
+		$this->resolver     = new DbalSourceResolver(sources: $sources, config: $this->sourceConfig, logger: $logger);
+		$this->aggregator   = new DbalAggregator(logger: $logger);
+		$this->initWrites();
+		$this->initReads(guards: $guards, logger: $logger);
+	}//end __construct()
+
+	/**
+	 * Build the write side: the payload, the inserter, the row writer and the write opener.
+	 *
+	 * @return void
+	 */
+	private function initWrites(): void {
 		$this->writePayload = new DbalWritePayload();
 		$this->inserter     = new DbalInserter(config: $this->sourceConfig);
 		$this->rowWriter    = new DbalRowWriter(config: $this->sourceConfig, payload: $this->writePayload);
-		$this->connector    = new DbalSourceConnector(connectionFactory: $connectionFactory, breakers: $guards->breakers);
-		$this->aggregator  = new DbalAggregator(logger: $logger);
-		$this->resolver    = new DbalSourceResolver(sources: $sources, config: $this->sourceConfig, logger: $logger);
-		$this->writeOpener = new DbalWriteOpener(
+		$this->writeOpener  = new DbalWriteOpener(
 			providerId: $this->getId(),
 			config: $this->sourceConfig,
 			resolver: $this->resolver,
 			connector: $this->connector
 		);
-		$this->selects     = new DbalSelectStatements(config: $this->sourceConfig, queryGuard: $guards->queryGuard);
-		$this->reader      = new DbalRowReader(
+	}//end initWrites()
+
+	/**
+	 * Build the read side: the guarded select statements and the row reader.
+	 *
+	 * @param DbalReadGuards  $guards The read-only scope and the SQL guard.
+	 * @param LoggerInterface $logger Secret-free diagnostics.
+	 *
+	 * @return void
+	 */
+	private function initReads(DbalReadGuards $guards, LoggerInterface $logger): void {
+		$this->selects = new DbalSelectStatements(config: $this->sourceConfig, queryGuard: $guards->queryGuard);
+		$this->reader  = new DbalRowReader(
 			selects: $this->selects,
 			connector: $this->connector,
 			readScope: $guards->readScope,
 			logger: $logger
 		);
-	}//end __construct()
+	}//end initReads()
 
 	/**
 	 * {@inheritDoc}
@@ -648,9 +669,8 @@ class DbalObjectSourceProvider implements WritableObjectSourceProvider {
 	 * columns cannot be changed (400). Zero affected rows surfaces as the same
 	 * 404 an absent native object produces.
 	 *
-	 * @param SourcedTable $source The register, the sourced schema and its object-source `config` block.
-	 * @param string $id The object id (external key).
-	 * @param array<string, mixed> $data The validated object data.
+	 * @param SourcedTable        $source The register, the sourced schema and its object-source `config` block.
+	 * @param SourcedObjectUpdate $update The object id (external key) and the validated object data.
 	 *
 	 * @return ObjectEntity The updated virtual object as re-read.
 	 *
@@ -659,8 +679,8 @@ class DbalObjectSourceProvider implements WritableObjectSourceProvider {
 	 * @spec openspec/specs/dbal-virtual-registers/spec.md
 	 */
 	#[\Override]
-	public function update(SourcedTable $source, string $id, array $data): ObjectEntity {
-		return $this->updateObject(ref: $this->ref(source: $source, id: $id), data: $data);
+	public function update(SourcedTable $source, SourcedObjectUpdate $update): ObjectEntity {
+		return $this->updateObject(ref: $this->ref(source: $source, id: $update->id), data: $update->data);
 	}//end update()
 
 	/**

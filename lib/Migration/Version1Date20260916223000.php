@@ -49,6 +49,30 @@ use OCP\Migration\IOutput;
  */
 class Version1Date20260916223000 extends TargetedMigrationStep {
 	/**
+	 * The columns of the purposes table, in the order they are created.
+	 *
+	 * `code` is the value a caller names: short, readable, and what travels on the request, so it is
+	 * what a refusal quotes back. `activity` is the verwerkingsactiviteit as the administrator wrote it
+	 * (code or uuid) and `activity_uuid` as resolved: the reference survives a rename, the uuid is what
+	 * the audit row is attributed to.
+	 *
+	 * @var array<string, array{0: string, 1: array<string, mixed>}>
+	 */
+	private const PURPOSE_COLUMNS = [
+		'id'              => [Types::BIGINT, ['autoincrement' => true, 'notnull' => true, 'unsigned' => true]],
+		'uuid'            => [Types::STRING, ['notnull' => false, 'length' => 36]],
+		'code'            => [Types::STRING, ['notnull' => true, 'length' => 128]],
+		'name'            => [Types::STRING, ['notnull' => false, 'length' => 255]],
+		'description'     => [Types::TEXT, ['notnull' => false]],
+		'activity'        => [Types::STRING, ['notnull' => false, 'length' => 128]],
+		'activity_uuid'   => [Types::STRING, ['notnull' => false, 'length' => 36]],
+		'organisation_id' => [Types::STRING, ['notnull' => false, 'length' => 64]],
+		'status'          => [Types::STRING, ['notnull' => true, 'length' => 16, 'default' => 'active']],
+		'created'         => [Types::DATETIME, ['notnull' => false]],
+		'updated'         => [Types::DATETIME, ['notnull' => false]],
+	];
+
+	/**
 	 * Change the database schema.
 	 *
 	 * @param IOutput $output Output for the migration process.
@@ -87,23 +111,9 @@ class Version1Date20260916223000 extends TargetedMigrationStep {
 	 */
 	private function createPurposeTable(ISchemaWrapper $schema): void {
 		$table = $schema->createTable('openregister_processing_purposes');
-		$table->addColumn('id', Types::BIGINT, ['autoincrement' => true, 'notnull' => true, 'unsigned' => true]);
-		$table->addColumn('uuid', Types::STRING, ['notnull' => false, 'length' => 36]);
-		// The code a caller names. Short, readable, and the value that
-		// travels on the request, so it is what the refusal quotes back.
-		$table->addColumn('code', Types::STRING, ['notnull' => true, 'length' => 128]);
-		$table->addColumn('name', Types::STRING, ['notnull' => false, 'length' => 255]);
-		$table->addColumn('description', Types::TEXT, ['notnull' => false]);
-		// The verwerkingsactiviteit this purpose is bound to, as the
-		// administrator wrote it (code or uuid), and as resolved. Both are
-		// kept: the reference survives a rename, the uuid is what the audit
-		// row is attributed to.
-		$table->addColumn('activity', Types::STRING, ['notnull' => false, 'length' => 128]);
-		$table->addColumn('activity_uuid', Types::STRING, ['notnull' => false, 'length' => 36]);
-		$table->addColumn('organisation_id', Types::STRING, ['notnull' => false, 'length' => 64]);
-		$table->addColumn('status', Types::STRING, ['notnull' => true, 'length' => 16, 'default' => 'active']);
-		$table->addColumn('created', Types::DATETIME, ['notnull' => false]);
-		$table->addColumn('updated', Types::DATETIME, ['notnull' => false]);
+		foreach (self::PURPOSE_COLUMNS as $name => [$type, $columnOptions]) {
+			$table->addColumn($name, $type, $columnOptions);
+		}
 
 		$table->setPrimaryKey(['id']);
 		$table->addUniqueIndex(['code'], 'or_purpose_code_uniq');

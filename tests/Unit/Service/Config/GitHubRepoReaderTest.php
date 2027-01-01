@@ -30,6 +30,8 @@ use OCA\OpenRegister\Service\Config\GitHubApiBase;
 use OCA\OpenRegister\Service\Config\GitHubArchiveExtractor;
 use OCA\OpenRegister\Service\Config\GitHubRepoRead;
 use OCA\OpenRegister\Service\Config\GitHubRepoPaths;
+use OCA\OpenRegister\Service\Config\GitHubFileBudget;
+use OCA\OpenRegister\Service\Config\GitHubFileSelection;
 use OCA\OpenRegister\Service\Config\GitHubRepoReader;
 use OCA\OpenRegister\Service\Config\ShareableConfigTypeRegistry;
 use OCA\OpenRegister\Service\Credential\CredentialBrokerService;
@@ -54,6 +56,8 @@ use RuntimeException;
 #[UsesClass(FederatedConfigTransport::class)]
 #[UsesClass(GitHubApiBase::class)]
 #[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Service\Config\FederatedConfigRuntime::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Config\GitHubFileBudget::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Config\GitHubFileSelection::class)]
 final class GitHubRepoReaderTest extends TestCase {
 
 	/**
@@ -75,7 +79,10 @@ final class GitHubRepoReaderTest extends TestCase {
 		$reader  = $this->reader(broker: ['/repos/acme/pack/tarball/v1.2' => [200, $tarball]]);
 
 		$read = GitHubRepoRead::of(repo: 'acme/pack', ref: 'v1.2', credentialId: 'cred-1', identity: BrokerIdentity::of(appId: 'hermiq', actingUserId: 'alice'));
-		$answer = $reader->files(read: $read, paths: ['hermiq-skills.json', 'skills/'], maxBytes: 1024, maxFiles: 10);
+		$answer = $reader->files(
+			read: $read,
+			selection: new GitHubFileSelection(paths: ['hermiq-skills.json', 'skills/'], budget: new GitHubFileBudget(maxBytes: 1024, maxFiles: 10))
+		);
 
 		self::assertSame(['files' => ['hermiq-skills.json' => '{"v":1}', 'skills/a/SKILL.md' => '# A'], 'truncated' => false, 'source' => 'archive'], $answer);
 		self::assertSame([['/repos/acme/pack/tarball/v1.2', 'hermiq', 'alice']], $this->brokered);
@@ -86,7 +93,10 @@ final class GitHubRepoReaderTest extends TestCase {
 		$tarball = self::tarball(['root/a.md' => 'A']);
 		$reader  = $this->reader(broker: new RuntimeException('not allowed for this app'), anonymous: ['https://api.github.com/repos/acme/pack/tarball/HEAD' => [200, $tarball]]);
 
-		$answer = $reader->files(read: GitHubRepoRead::of(repo: 'acme/pack', credentialId: 'cred-1'), paths: [], maxBytes: 1024, maxFiles: 10);
+		$answer = $reader->files(
+			read: GitHubRepoRead::of(repo: 'acme/pack', credentialId: 'cred-1'),
+			selection: new GitHubFileSelection(paths: [], budget: new GitHubFileBudget(maxBytes: 1024, maxFiles: 10))
+		);
 
 		self::assertSame(['a.md' => 'A'], $answer['files']);
 		self::assertSame(['https://api.github.com/repos/acme/pack/tarball/HEAD'], $this->anonymous);
@@ -101,7 +111,10 @@ final class GitHubRepoReaderTest extends TestCase {
 			'https://api.github.com/repos/acme/skill/contents/references/steps.md?ref=main' => [200, (string)json_encode(['content' => base64_encode('1. step')])],
 		]);
 
-		$answer = $reader->files(read: GitHubRepoRead::of(repo: 'acme/skill', ref: 'main'), paths: ['hermiq-skill.md', 'references/'], maxBytes: 1024, maxFiles: 10);
+		$answer = $reader->files(
+			read: GitHubRepoRead::of(repo: 'acme/skill', ref: 'main'),
+			selection: new GitHubFileSelection(paths: ['hermiq-skill.md', 'references/'], budget: new GitHubFileBudget(maxBytes: 1024, maxFiles: 10))
+		);
 
 		self::assertSame(['files' => ['hermiq-skill.md' => '# Skill', 'references/steps.md' => '1. step'], 'truncated' => false, 'source' => 'tree'], $answer);
 	}
@@ -114,7 +127,10 @@ final class GitHubRepoReaderTest extends TestCase {
 			'https://api.github.com/repos/acme/skill/contents/a.md' => [200, (string)json_encode(['content' => base64_encode('A')])],
 		]);
 
-		$answer = $reader->files(read: GitHubRepoRead::of(repo: 'acme/skill'), paths: [], maxBytes: 1024, maxFiles: 1);
+		$answer = $reader->files(
+			read: GitHubRepoRead::of(repo: 'acme/skill'),
+			selection: new GitHubFileSelection(paths: [], budget: new GitHubFileBudget(maxBytes: 1024, maxFiles: 1))
+		);
 
 		self::assertSame(['files' => ['a.md' => 'A'], 'truncated' => true, 'source' => 'tree'], $answer);
 	}
@@ -130,17 +146,41 @@ final class GitHubRepoReaderTest extends TestCase {
 			'https://api.github.com/repos/acme/skill/contents/big.md' => [200, (string)json_encode(['content' => base64_encode(str_repeat('b', 2000))])],
 		]);
 
-		$answer = $reader->files(read: GitHubRepoRead::of(repo: 'acme/skill'), paths: [], maxBytes: 1024, maxFiles: 10);
+		$answer = $reader->files(
+			read: GitHubRepoRead::of(repo: 'acme/skill'),
+			selection: new GitHubFileSelection(paths: [], budget: new GitHubFileBudget(maxBytes: 1024, maxFiles: 10))
+		);
 
 		self::assertSame(['files' => ['a.md' => 'A'], 'truncated' => true, 'source' => 'tree'], $answer);
 		self::assertSame([], array_filter($this->anonymous, static fn (string $url): bool => str_contains($url, 'evil')));
 		self::assertNull($reader->file(read: GitHubRepoRead::of(repo: 'acme/skill'), path: ''));
 	}
 
+	public function testAnUnreadableFileCountsTowardNeitherBoundAndAnEmptyOrExactlyFittingFileIsKept(): void {
+		$tree   = (string)json_encode(['tree' => [['type' => 'blob', 'path' => 'a-gone.md'], ['type' => 'blob', 'path' => 'b-empty.md'], ['type' => 'blob', 'path' => 'c.md']]]);
+		$reader = $this->reader(anonymous: [
+			'https://api.github.com/repos/acme/skill/tarball/HEAD' => [404, ''],
+			'https://api.github.com/repos/acme/skill/git/trees/HEAD?recursive=1' => [200, $tree],
+			'https://api.github.com/repos/acme/skill/contents/a-gone.md' => [404, ''],
+			'https://api.github.com/repos/acme/skill/contents/b-empty.md' => [200, (string)json_encode(['content' => ''])],
+			'https://api.github.com/repos/acme/skill/contents/c.md' => [200, (string)json_encode(['content' => base64_encode('CCCC')])],
+		]);
+
+		$answer = $reader->files(
+			read: GitHubRepoRead::of(repo: 'acme/skill'),
+			selection: new GitHubFileSelection(paths: [], budget: new GitHubFileBudget(maxBytes: 4, maxFiles: 2))
+		);
+
+		self::assertSame(['files' => ['b-empty.md' => '', 'c.md' => 'CCCC'], 'truncated' => false, 'source' => 'tree'], $answer);
+	}
+
 	public function testAnUnreadableRepositoryAnswersNoFiles(): void {
 		$reader = $this->reader(anonymous: []);
 
-		self::assertSame(['files' => [], 'truncated' => false, 'source' => 'none'], $reader->files(read: GitHubRepoRead::of(repo: 'acme/gone'), paths: [], maxBytes: 1024, maxFiles: 10));
+		self::assertSame(['files' => [], 'truncated' => false, 'source' => 'none'], $reader->files(
+			read: GitHubRepoRead::of(repo: 'acme/gone'),
+			selection: new GitHubFileSelection(paths: [], budget: new GitHubFileBudget(maxBytes: 1024, maxFiles: 10))
+		));
 	}
 
 	public function testAPathThatLeavesTheRepositoryIsNeverRequested(): void {
@@ -197,7 +237,7 @@ final class GitHubRepoReaderTest extends TestCase {
 	/**
 	 * The service's reader reads a package anonymously from the configured API base.
 	 *
-	 * @spec openspec/changes/federated-store-api-base/specs/federated-config-sharing/spec.md
+	 * @spec openspec/specs/federated-config-sharing/spec.md
 	 */
 	public function testTheServiceReadsAPackageFromTheConfiguredApiBase(): void {
 		$tarball   = self::tarball(['root/larpinq-skill.json' => '{}']);

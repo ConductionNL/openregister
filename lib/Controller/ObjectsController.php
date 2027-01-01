@@ -28,6 +28,7 @@ declare(strict_types=1);
 namespace OCA\OpenRegister\Controller;
 
 use OCA\OpenRegister\Controller\Support\CrossTableTargets;
+use OCA\OpenRegister\Controller\Support\MalformedJsonBody;
 use OCA\OpenRegister\Controller\Support\RawRequestBody;
 use OCA\OpenRegister\Db\MagicMapper\MagicIdentifierFind;
 use OCA\OpenRegister\Service\Rbac\TokenGrantSource;
@@ -35,6 +36,7 @@ use OCA\OpenRegister\Service\Object\DraftAccess;
 use OCA\OpenRegister\Service\Object\DraftService;
 use OCA\OpenRegister\Controller\Support\DraftVersionRead;
 use OCA\OpenRegister\Controller\Support\DraftKeysOnList;
+use OCA\OpenRegister\Controller\Support\DraftKeysRequest;
 use DateTime;
 use DateTimeImmutable;
 use OCA\OpenRegister\Controller\Support\FormerSlugSignal;
@@ -114,6 +116,7 @@ use OCA\OpenRegister\Exception\ValidationException;
 use OCA\OpenRegister\Contract\SearchOptions;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindOptions;
 use OCA\OpenRegister\Service\Hinge\InheritedGeoCollectorInterface;
+use OCA\OpenRegister\Service\Hinge\ReferencedByRequest;
 use OCA\OpenRegister\Service\Hinge\ReferencedByServiceInterface;
 use OCA\OpenRegister\Service\Object\ListFacetCache;
 use OCA\OpenRegister\Service\Object\MoveAddress;
@@ -1493,6 +1496,7 @@ class ObjectsController extends Controller implements
 	 * ListingSyncParams is a stateless helper over its arguments; there is nothing to inject. WritePhase is a stateless helper over its
 	 * arguments; there is nothing to inject.
 	 */
+	#[UserRateLimit(limit: 600, period: 60)]
 	#[AnonRateLimit(limit: 120, period: 60)]
 	public function index(string $register, string $schema, ObjectOperationsInterface $objectService): JSONResponse|StreamedTextResponse {
 		// Read paths were unmeasured: WritePhaseProbe::flush() is only reached
@@ -1754,6 +1758,12 @@ class ObjectsController extends Controller implements
 	 * @spec openspec/specs/rapportage-bi-export/spec.md#requirement-the-system-must-support-api-access-for-external-bi-tools-beyond-odata
 	 */
 	private function listingPage(array $listing, ObjectOperationsInterface $objectService): JSONResponse {
+		// A malformed geo filter is the caller's error: 422, not an empty 200, and nothing is read.
+		$refusal = $this->geoFilterRefusal(params: $listing['params']);
+		if ($refusal !== null) {
+			return $refusal;
+		}
+
 		if ($this->isServedFromMagicTable(resolved: $listing['resolved']) === true) {
 			return $this->indexFromMagicTable(listing: $listing, objectService: $objectService);
 		}
@@ -2410,7 +2420,7 @@ class ObjectsController extends Controller implements
 	 */
 	private function activeOrganisationUuid(): ?string {
 		try {
-			$organisationService = $this->container->get(\OCA\OpenRegister\Service\OrganisationService::class);
+			$organisationService = $this->container->get(\OCA\OpenRegister\Service\OrganisationServiceInterface::class);
 			$activeOrg = $organisationService?->getActiveOrganisation();
 			return $activeOrg?->getUuid();
 		} catch (\Throwable $e) {
@@ -2548,7 +2558,10 @@ class ObjectsController extends Controller implements
 			return $compute();
 		}
 
-		return $cache->facets(query: $listing['query'], organisation: $this->activeOrganisationUuid(), compute: $compute);
+		return $cache->facets(
+			question: ['query' => $listing['query'], 'organisation' => $this->activeOrganisationUuid()],
+			compute: $compute
+		);
 	}//end magicFacets()
 
 	/**
@@ -2721,7 +2734,7 @@ class ObjectsController extends Controller implements
 	 */
 	private function draftKeysAnnotation(array $listing, ObjectOperationsInterface $objectService): ?DraftKeysOnList {
 		$schemaEntity = ($listing['resolved']['schemaEntity'] ?? null);
-		if (DraftKeysOnList::asked(params: $listing['params']) === false || ($schemaEntity instanceof Schema) === false) {
+		if (DraftKeysRequest::asked(params: $listing['params']) === false || ($schemaEntity instanceof Schema) === false) {
 			return null;
 		}
 
@@ -3198,7 +3211,7 @@ class ObjectsController extends Controller implements
 	}//end reverseGeocodeResponse()
 
 	/**
-	 * A result with its rows run through geo filters, its total following when it has one.
+	 * A result with its rows run through geo filters, its total following when it has one; unchanged without filters or rows.
 	 *
 	 * @param array $result  The result, with an array of rows.
 	 * @param array $filters The parsed filters.
@@ -3208,6 +3221,10 @@ class ObjectsController extends Controller implements
 	 * @spec openspec/specs/geo-metadata-kaart/spec.md REQ-GEO-008
 	 */
 	private function withGeoFilteredRows(array $result, array $filters): array {
+		if ($filters === [] || is_array($result['results'] ?? null) === false) {
+			return $result;
+		}
+
 		$result['results'] = $this->geo->spatialFilter->applyAll(rows: $result['results'], filters: $filters);
 		if (isset($result['total']) === true) {
 			$result['total'] = count($result['results']);
@@ -3215,6 +3232,34 @@ class ObjectsController extends Controller implements
 
 		return $result;
 	}//end withGeoFilteredRows()
+
+	/**
+	 * The 422 answer for a geo filter the parser refuses; null when the request names none or it parses.
+	 *
+	 * A malformed `geo.bbox` (not four numbers, or west east of east) or a
+	 * `geo.near` without a usable radius is a client error. Answering it with
+	 * an empty 200 listing made it look like an area with no records.
+	 *
+	 * @param array $params The HTTP query params from the request.
+	 *
+	 * @return JSONResponse|null The refusal, or null.
+	 *
+	 * @spec openspec/specs/geo-metadata-kaart/spec.md#scenario-req-geo-004-filter-objects-within-a-bounding-box
+	 */
+	private function geoFilterRefusal(array $params): ?JSONResponse {
+		$flatParams = $this->flattenGeoParams(params: $params);
+		if ($this->asksForGeoFilter(flatParams: $flatParams) === false) {
+			return null;
+		}
+
+		try {
+			$this->geo->spatialFilter->fromQueryParams(params: $flatParams);
+		} catch (\InvalidArgumentException $e) {
+			return new JSONResponse(data: ['error' => 'geo filter parse error: ' . $e->getMessage()], statusCode: 422);
+		}
+
+		return null;
+	}//end geoFilterRefusal()
 
 	/**
 	 * Apply geo query-param filters to a listing result.
@@ -3253,12 +3298,46 @@ class ObjectsController extends Controller implements
 			return ['error' => 'geo filter parse error: ' . $e->getMessage(), 'results' => [], 'total' => 0];
 		}
 
+		$result = $this->withGeoFilteredRows(result: $result, filters: $filters);
+		return $this->withNearestFirst(result: $result, filters: self::distanceOrderFilters(params: $params, filters: $filters));
+	}//end applyGeoQueryFilters()
+
+	/**
+	 * The filters to order the rows by distance: the parsed ones, or none when the request names its own `_order`.
+	 *
+	 * @param array $params  The request's query params.
+	 * @param array $filters The parsed filters.
+	 *
+	 * @return array The filters.
+	 *
+	 * @spec openspec/specs/geo-metadata-kaart/spec.md#scenario-req-geo-004-filter-objects-within-radius-of-a-point
+	 */
+	private static function distanceOrderFilters(array $params, array $filters): array {
+		if (empty($params['_order']) === false) {
+			return [];
+		}
+
+		return $filters;
+	}//end distanceOrderFilters()
+
+	/**
+	 * A result whose rows carry `_geo_distance` and come nearest first under a near filter.
+	 *
+	 * @param array $result  The result, with an array of rows.
+	 * @param array $filters The filters to order by; without a near filter the rows keep their order.
+	 *
+	 * @return array The result.
+	 *
+	 * @spec openspec/specs/geo-metadata-kaart/spec.md#scenario-req-geo-004-filter-objects-within-radius-of-a-point
+	 */
+	private function withNearestFirst(array $result, array $filters): array {
 		if ($filters === [] || is_array($result['results'] ?? null) === false) {
 			return $result;
 		}
 
-		return $this->withGeoFilteredRows(result: $result, filters: $filters);
-	}//end applyGeoQueryFilters()
+		$result['results'] = $this->geo->spatialFilter->nearestFirst(rows: $result['results'], filters: $filters);
+		return $result;
+	}//end withNearestFirst()
 
 	/**
 	 * Whether geo filtering is configured and the request names a geo param.
@@ -3349,6 +3428,7 @@ class ObjectsController extends Controller implements
 	 *
 	 * @spec openspec/archive/retrofit-annotate-openregister-2026-04-23/tasks.md
 	 */
+	#[UserRateLimit(limit: 600, period: 60)]
 	#[AnonRateLimit(limit: 120, period: 60)]
 	public function objects(ObjectOperationsInterface $objectService): JSONResponse {
 		$scope = new ObjectsRouteScope(params: $this->request->getParams());
@@ -3672,6 +3752,7 @@ class ObjectsController extends Controller implements
 	 * @SuppressWarnings(PHPMD.StaticAccess) FormerSlugSignal is a stateless helper over its arguments; there is nothing to inject.
 	 * WritePhase is a stateless helper over its arguments; there is nothing to inject.
 	 */
+	#[UserRateLimit(limit: 600, period: 60)]
 	#[AnonRateLimit(limit: 120, period: 60)]
 	public function show(string $id, string $register, string $schema, ObjectHandlerAccessInterface $objectService): JSONResponse {
 		\OCA\OpenRegister\Service\WritePhase::stamp('ctrl.show.in');
@@ -3714,11 +3795,12 @@ class ObjectsController extends Controller implements
 	 *
 	 * @return JSONResponse The object, or 400, 404 or 409.
 	 *
-	 * @spec openspec/changes/archive/2026-12-05-modelling-composite-identity/specs/objects-crud/spec.md
+	 * @spec openspec/specs/objects-crud/spec.md
 	 */
+	#[UserRateLimit(limit: 600, period: 60)]
 	#[AnonRateLimit(limit: 120, period: 60)]
 	public function showByKey(string $register, string $schema, ObjectHandlerAccessInterface $objectService, ObjectKeyResolver $keys): JSONResponse {
-		$id = $this->idByKey(path: [$register, $schema], objectService: $objectService, keys: $keys);
+		$id = $this->idByKey(target: $this->keyTarget(path: [$register, $schema], objectService: $objectService), keys: $keys);
 		if ($id instanceof JSONResponse) {
 			return $id;
 		}
@@ -3740,12 +3822,12 @@ class ObjectsController extends Controller implements
 	 *
 	 * @return JSONResponse The updated object, or 400, 404 or 409.
 	 *
-	 * @spec openspec/changes/archive/2026-12-05-modelling-composite-identity/specs/objects-crud/spec.md
+	 * @spec openspec/specs/objects-crud/spec.md
 	 */
 	#[UserRateLimit(limit: 300, period: 60)]
 	#[AnonRateLimit(limit: 30, period: 60)]
 	public function updateByKey(string $register, string $schema, ObjectOperationsInterface $objectService, ObjectKeyResolver $keys): JSONResponse {
-		$id = $this->idByKey(path: [$register, $schema], objectService: $objectService, keys: $keys);
+		$id = $this->idByKey(target: $this->keyTarget(path: [$register, $schema], objectService: $objectService), keys: $keys);
 		if ($id instanceof JSONResponse) {
 			return $id;
 		}
@@ -3767,12 +3849,12 @@ class ObjectsController extends Controller implements
 	 *
 	 * @return JSONResponse The patched object, or 400, 404 or 409.
 	 *
-	 * @spec openspec/changes/archive/2026-12-05-modelling-composite-identity/specs/objects-crud/spec.md
+	 * @spec openspec/specs/objects-crud/spec.md
 	 */
 	#[UserRateLimit(limit: 300, period: 60)]
 	#[AnonRateLimit(limit: 30, period: 60)]
 	public function patchByKey(string $register, string $schema, ObjectOperationsInterface $objectService, ObjectKeyResolver $keys): JSONResponse {
-		$id = $this->idByKey(path: [$register, $schema], objectService: $objectService, keys: $keys);
+		$id = $this->idByKey(target: $this->keyTarget(path: [$register, $schema], objectService: $objectService), keys: $keys);
 		if ($id instanceof JSONResponse) {
 			return $id;
 		}
@@ -3794,12 +3876,12 @@ class ObjectsController extends Controller implements
 	 *
 	 * @return JSONResponse The deletion's answer, or 400, 404 or 409.
 	 *
-	 * @spec openspec/changes/archive/2026-12-05-modelling-composite-identity/specs/objects-crud/spec.md
+	 * @spec openspec/specs/objects-crud/spec.md
 	 */
 	#[UserRateLimit(limit: 300, period: 60)]
 	#[AnonRateLimit(limit: 30, period: 60)]
 	public function destroyByKey(string $register, string $schema, ObjectHandlerAccessInterface $objectService, ObjectKeyResolver $keys): JSONResponse {
-		$id = $this->idByKey(path: [$register, $schema], objectService: $objectService, keys: $keys);
+		$id = $this->idByKey(target: $this->keyTarget(path: [$register, $schema], objectService: $objectService), keys: $keys);
 		if ($id instanceof JSONResponse) {
 			return $id;
 		}
@@ -3815,19 +3897,16 @@ class ObjectsController extends Controller implements
 	 * a key no readable object carries are both 404; a missing value is 400;
 	 * two matches (data from before the identity) are 409 with both uuids.
 	 *
-	 * @param array{0:string,1:string}  $path          The register and schema from the path.
-	 * @param ObjectOperationsInterface $objectService The object service.
-	 * @param ObjectKeyResolver         $keys          Resolves the identity values.
+	 * @param array|JSONResponse $target The resolved register and schema (see keyTarget()), or the 404 that resolving gave.
+	 * @param ObjectKeyResolver  $keys   Resolves the identity values.
 	 *
 	 * @return string|JSONResponse The uuid, or the refusal.
 	 *
-	 * @spec openspec/changes/archive/2026-12-05-modelling-composite-identity/specs/objects-crud/spec.md
+	 * @spec openspec/specs/objects-crud/spec.md
 	 */
-	private function idByKey(array $path, ObjectOperationsInterface $objectService, ObjectKeyResolver $keys): string|JSONResponse {
-		try {
-			$target = $this->resolveRegisterSchemaRef(ref: new RegisterSchemaRef(register: $path[0], schema: $path[1]), objectService: $objectService);
-		} catch (RegisterNotFoundException|SchemaNotFoundException $e) {
-			return new JSONResponse(data: ['message' => $e->getMessage()], statusCode: Http::STATUS_NOT_FOUND);
+	private function idByKey(array|JSONResponse $target, ObjectKeyResolver $keys): string|JSONResponse {
+		if ($target instanceof JSONResponse) {
+			return $target;
 		}
 
 		$target['identity'] = $keys->identityOf(schema: $target['schemaEntity']);
@@ -3837,6 +3916,24 @@ class ObjectsController extends Controller implements
 
 		return $this->idForIdentity(target: $target, keys: $keys);
 	}//end idByKey()
+
+	/**
+	 * The register and schema a by-key request names, or 404 when either is unknown.
+	 *
+	 * @param array{0:string,1:string}  $path          The register and schema from the path.
+	 * @param ObjectOperationsInterface $objectService The object service.
+	 *
+	 * @return array|JSONResponse The resolved register and schema, or the 404.
+	 *
+	 * @spec openspec/specs/objects-crud/spec.md
+	 */
+	private function keyTarget(array $path, ObjectOperationsInterface $objectService): array|JSONResponse {
+		try {
+			return $this->resolveRegisterSchemaRef(ref: new RegisterSchemaRef(register: $path[0], schema: $path[1]), objectService: $objectService);
+		} catch (RegisterNotFoundException|SchemaNotFoundException $e) {
+			return new JSONResponse(data: ['message' => $e->getMessage()], statusCode: Http::STATUS_NOT_FOUND);
+		}
+	}//end keyTarget()
 
 	/**
 	 * The uuid the query string's identity values point at in a resolved register and schema.
@@ -4769,7 +4866,7 @@ class ObjectsController extends Controller implements
 		$controls = new ObjectCreateControls(request: $this->request, caller: $this->writeCaller());
 		$create = new ObjectCreate(object: $object, resolved: $resolved, objectService: $objectService, controls: $controls);
 
-		return ($this->upsertRefusal(create: $create) ?? $this->createdResponse(create: $create));
+		return ($this->malformedBodyRefusal() ?? $this->upsertRefusal(create: $create) ?? $this->createdResponse(create: $create));
 	}//end create()
 
 	/**
@@ -5021,6 +5118,19 @@ class ObjectsController extends Controller implements
 
 		return $kept;
 	}//end rawBodyValues()
+
+	/**
+	 * The 400 for a write whose JSON body does not decode, or null.
+	 *
+	 * @return JSONResponse|null The refusal, or null when the body may go on.
+	 *
+	 * @spec openspec/changes/malformed-json-body-refused/specs/objects-crud/spec.md#requirement-a-request-body-that-is-not-valid-json-is-refused
+	 */
+	private function malformedBodyRefusal(): ?JSONResponse {
+		$this->rawRequestBody ??= new RawRequestBody();
+
+		return (new MalformedJsonBody(request: $this->request, raw: $this->rawRequestBody, maxBytes: self::RAW_BODY_MAX_BYTES))->refusal();
+	}//end malformedBodyRefusal()
 
 	/**
 	 * The decoded request body alone, without the route's or the query's parameters.
@@ -5551,7 +5661,7 @@ class ObjectsController extends Controller implements
 			return $existing;
 		}
 
-		return $this->updatedResponse(update: $update, existing: $existing);
+		return ($this->malformedBodyRefusal() ?? $this->updatedResponse(update: $update, existing: $existing));
 	}//end update()
 
 	/**
@@ -5794,7 +5904,7 @@ class ObjectsController extends Controller implements
 		$this->logPatchScope(patch: $patch);
 
 		try {
-			return $this->patchedResponse(patch: $patch);
+			return ($this->malformedBodyRefusal() ?? $this->patchedResponse(patch: $patch));
 		} catch (\Exception $exception) {
 			return ($this->knownPatchRefusal(exception: $exception, objectService: $objectService) ?? $this->unexpectedPatchFailure(exception: $exception));
 		}
@@ -8788,8 +8898,7 @@ class ObjectsController extends Controller implements
 
 		return $this->container->get(ReferencedByServiceInterface::class)->getReferencingGroups(
 			object: $object,
-			query: $query,
-			_rbac: $rbac
+			request: new ReferencedByRequest(query: $query, rbac: $rbac)
 		);
 	}//end referencingGroups()
 

@@ -30,22 +30,22 @@ use OCA\OpenRegister\Listener\LifecycleDeclaration;
 use OCA\OpenRegister\Search\Service\Vectorization\HybridSearchRequest;
 use OCA\OpenRegister\Service\Audit\AuditRowAttribution;
 use OCA\OpenRegister\Service\Calculation\CalculationPayload;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Container\ContainerInterface;
 use RuntimeException;
 use stdClass;
 
-/**
- * @covers \OCA\OpenRegister\Service\Calculation\CalculationPayload
- * @covers \OCA\OpenRegister\Listener\LifecycleDeclaration
- * @covers \OCA\OpenRegister\Search\Service\Vectorization\HybridSearchRequest
- * @covers \OCA\OpenRegister\Db\NewRowStamps
- * @covers \OCA\OpenRegister\Service\Audit\AuditRowAttribution
- * @uses \OCA\OpenRegister\Db\AuditTrail
- * @uses \OCA\OpenRegister\Db\ObjectEntity
- * @uses \OCA\OpenRegister\Db\ProcessingPurpose
- * @uses \OCA\OpenRegister\Db\Schema
- */
+#[CoversClass(\OCA\OpenRegister\Service\Calculation\CalculationPayload::class)]
+#[CoversClass(\OCA\OpenRegister\Listener\LifecycleDeclaration::class)]
+#[CoversClass(\OCA\OpenRegister\Search\Service\Vectorization\HybridSearchRequest::class)]
+#[CoversClass(\OCA\OpenRegister\Db\NewRowStamps::class)]
+#[CoversClass(\OCA\OpenRegister\Service\Audit\AuditRowAttribution::class)]
+#[UsesClass(\OCA\OpenRegister\Db\AuditTrail::class)]
+#[UsesClass(\OCA\OpenRegister\Db\ObjectEntity::class)]
+#[UsesClass(\OCA\OpenRegister\Db\ProcessingPurpose::class)]
+#[UsesClass(\OCA\OpenRegister\Db\Schema::class)]
 final class PayloadStampAndSummaryObjectsTest extends TestCase {
 
 	public function testWithSelfAddsIdentityAndAtomDates(): void {

@@ -79,7 +79,7 @@ class RelationWriter {
 	 *
 	 * @return void
 	 *
-	 * @throws Exception When the relation cannot be stored.
+	 * @throws \Exception When the relation cannot be stored.
 	 *
 	 * @spec openspec/specs/pii-entity-detection/spec.md
 	 */
@@ -119,7 +119,7 @@ class RelationWriter {
 	 *
 	 * @return void
 	 *
-	 * @throws Exception When the relation cannot be stored.
+	 * @throws \Exception When the relation cannot be stored.
 	 */
 	private function insertUnlessStored(EntityRelation $relation): void {
 		if ($this->alreadyStored(relation: $relation) === false) {
@@ -135,7 +135,7 @@ class RelationWriter {
 	 *
 	 * @return string
 	 *
-	 * @spec openspec/changes/archive/2026-12-05-redaction-policy-as-data/specs/redaction-policy/spec.md#requirement-an-officers-own-pattern-runs-beside-the-model-req-rpd-004
+	 * @spec openspec/specs/redaction-policy/spec.md#requirement-an-officers-own-pattern-runs-beside-the-model-req-rpd-004
 	 *
 	 * @spec openspec/specs/pii-entity-detection/spec.md
 	 */

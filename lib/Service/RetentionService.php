@@ -241,8 +241,7 @@ class RetentionService implements RetentionServiceInterface {
 	private static function effectiveCategory(ObjectEntity $object, array $archiveConfig): ?string {
 		return (new ClassificationOverride())->effectiveForRecord(
 			declaration: new CategoryDeclaration(archive: $archiveConfig),
-			data: $object->getObject(),
-			retention: $object->getRetention()
+			record: $object
 		);
 	}//end effectiveCategory()
 
@@ -353,8 +352,10 @@ class RetentionService implements RetentionServiceInterface {
 	public function guardClassificationOverride(Schema $schema, array $data): void {
 		$override = new ClassificationOverride();
 		$override->guard(
-			property: $override->propertyOf(archive: $schema->getArchive(), configuration: ($schema->getConfiguration() ?? [])),
-			data: $data,
+			record: [
+				'property' => $override->propertyOf(archive: $schema->getArchive(), configuration: ($schema->getConfiguration() ?? [])),
+				'data' => $data,
+			],
 			resolver: $this->rules->listResolver
 		);
 	}//end guardClassificationOverride()
@@ -441,11 +442,7 @@ class RetentionService implements RetentionServiceInterface {
 	 */
 	#[\Override]
 	public function calculateArchiveActionDate(RetentionClock $clock): ?string {
-		return $this->rules->actionDateCalculator->calculate(
-			object: $clock->object,
-			schema: $clock->schema,
-			retentionPeriod: $clock->retentionPeriod
-		);
+		return $this->rules->actionDateCalculator->calculate(clock: $clock);
 	}//end calculateArchiveActionDate()
 
 	/**
@@ -504,22 +501,35 @@ class RetentionService implements RetentionServiceInterface {
 
 		$retention = ($object->getRetention() ?? []);
 
-		// A record without a nomination gets its nomination and date together
-		// once its schema declares a default nomination to give it.
 		if (empty($retention['archiefnominatie']) === true) {
-			if (empty($archiveConfig['defaultNominatie']) === true) {
-				return false;
-			}
-
-			$this->applyArchivalMetadata(object: $object, schema: $schema);
-
-			return (($object->getRetention() ?? [])['archiefactiedatum'] ?? null) !== ($retention['archiefactiedatum'] ?? null);
+			return $this->nominateAndDate(object: $object, schema: $schema, before: $retention);
 		}
 
 		$follower = new ActionDateFollower(calculator: $this->rules->actionDateCalculator, auditMapper: $this->stores->auditMapper, logger: $this->logger);
 
 		return $follower->follow(object: $object, schema: $schema);
 	}//end followSourceDate()
+
+	/**
+	 * Give a record without a nomination its nomination and date together.
+	 *
+	 * Only happens once its schema declares a default nomination to give it.
+	 *
+	 * @param ObjectEntity         $object The record
+	 * @param Schema               $schema Its schema
+	 * @param array<string, mixed> $before Its retention before this call
+	 *
+	 * @return bool True when the archiefactiedatum changed
+	 */
+	private function nominateAndDate(ObjectEntity $object, Schema $schema, array $before): bool {
+		if (empty($schema->getArchive()['defaultNominatie']) === true) {
+			return false;
+		}
+
+		$this->applyArchivalMetadata(object: $object, schema: $schema);
+
+		return (($object->getRetention() ?? [])['archiefactiedatum'] ?? null) !== ($before['archiefactiedatum'] ?? null);
+	}//end nominateAndDate()
 
 	/**
 	 * Look up a selectielijst entry by categorie code.
@@ -981,7 +991,7 @@ class RetentionService implements RetentionServiceInterface {
 	 * @return array|null The destruction list data or null on failure
 	 *
 	 * @spec openspec/specs/retention-management/spec.md
-	 * @spec openspec/changes/retention-linked-destruction-conflict/specs/archival-destruction-workflow/spec.md#requirement-a-destruction-list-names-the-linked-records-its-entries-clash-with
+	 * @spec openspec/specs/archival-destruction-workflow/spec.md#requirement-a-destruction-list-names-the-linked-records-its-entries-clash-with
 	 */
 	#[\Override]
 	public function createDestructionList(array $objects): ?array {

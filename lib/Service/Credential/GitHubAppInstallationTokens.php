@@ -21,7 +21,6 @@ namespace OCA\OpenRegister\Service\Credential;
 
 use OCP\AppFramework\Utility\ITimeFactory;
 use OCP\Http\Client\IClientService;
-use OCP\ICache;
 use OCP\ICacheFactory;
 use Psr\Log\LoggerInterface;
 use Throwable;
@@ -58,26 +57,14 @@ final class GitHubAppInstallationTokens {
 	private const API = 'https://api.github.com';
 
 	/**
-	 * Lifetime of the App JWT, in seconds (GitHub allows at most ten minutes).
-	 */
-	private const JWT_TTL = 540;
-
-	/**
-	 * Back-dating of the JWT's `iat`, in seconds, for clock drift (GitHub's own advice).
-	 */
-	private const JWT_SKEW = 60;
-
-	/**
 	 * A cached token is reused only while it has more than this many seconds left.
 	 */
 	private const REUSE_MARGIN = 300;
 
 	/**
-	 * The local cache, created on first use.
-	 *
-	 * @var ICache|null
+	 * Prefix of the local cache that holds minted tokens.
 	 */
-	private ?ICache $cache = null;
+	private const CACHE_PREFIX = 'openregister-github-app';
 
 	/**
 	 * Reads and checks the stored document, and refuses it.
@@ -120,15 +107,16 @@ final class GitHubAppInstallationTokens {
 		$config   = $this->parse(document: $document, credentialId: $credentialId);
 		$cacheKey = 'gh-app-' . hash('sha256', $credentialId . "\0" . $document);
 		$now      = $this->timeFactory->getTime();
-		$cached   = $this->cachedToken(cacheKey: $cacheKey, now: $now);
+		$cache    = $this->cacheFactory->createLocal(self::CACHE_PREFIX);
+		$cached   = $this->reusableToken(cached: $cache->get($cacheKey), now: $now);
 		if ($cached !== null) {
 			return $cached;
 		}
 
-		[$token, $expires] = $this->mint(config: $config, credentialId: $credentialId, now: $now);
+		[$token, $expires] = $this->mint(config: $config, credentialId: $credentialId);
 		$ttl = $expires - self::REUSE_MARGIN - $now;
 		if ($ttl > 0) {
-			$this->cache()->set($cacheKey, ['token' => $token, 'expires' => $expires], $ttl);
+			$cache->set($cacheKey, ['token' => $token, 'expires' => $expires], $ttl);
 		}
 
 		return $token;
@@ -151,15 +139,14 @@ final class GitHubAppInstallationTokens {
 	}//end parse()
 
 	/**
-	 * A cached token that still has more than the reuse margin left, or null.
+	 * The cached token when it still has more than the reuse margin left, or null.
 	 *
-	 * @param string $cacheKey The cache key of the credential and document.
-	 * @param int    $now      The current time.
+	 * @param mixed $cached What the cache holds for the credential and document.
+	 * @param int   $now    The current time.
 	 *
 	 * @return string|null The token.
 	 */
-	private function cachedToken(string $cacheKey, int $now): ?string {
-		$cached = $this->cache()->get($cacheKey);
+	private function reusableToken(mixed $cached, int $now): ?string {
 		if (is_array($cached) === false || is_string($cached['token'] ?? null) === false) {
 			return null;
 		}
@@ -169,21 +156,21 @@ final class GitHubAppInstallationTokens {
 		}
 
 		return null;
-	}//end cachedToken()
+	}//end reusableToken()
 
 	/**
 	 * Sign the App JWT and exchange it for an installation token.
 	 *
 	 * @param array<string, mixed> $config       The parsed document (see parse()).
 	 * @param string               $credentialId The credential uuid (log context).
-	 * @param int                  $now          The current time.
 	 *
 	 * @return array{0: string, 1: int} The token and its expiry (unix time).
 	 *
 	 * @throws CredentialUpstreamException When GitHub does not issue a token.
 	 */
-	private function mint(array $config, string $credentialId, int $now): array {
-		$jwt = $this->appJwt(config: $config, credentialId: $credentialId, now: $now);
+	private function mint(array $config, string $credentialId): array {
+		$now = $this->timeFactory->getTime();
+		$jwt = $this->appJwt(config: $config, credentialId: $credentialId);
 		$url = self::API . '/app/installations/' . $config['installationId'] . '/access_tokens';
 
 		try {
@@ -271,68 +258,18 @@ final class GitHubAppInstallationTokens {
 	 *
 	 * @param array{appId: string, privateKey: string} $config       The parsed document.
 	 * @param string                                   $credentialId The credential uuid (log context).
-	 * @param int                                      $now          The current time.
 	 *
 	 * @return string The compact JWT.
 	 *
 	 * @throws CredentialAccessDeniedException When the private key cannot sign.
 	 */
-	private function appJwt(array $config, string $credentialId, int $now): string {
-		$input = $this->signingInput(appId: (string)$config['appId'], now: $now);
-		$key   = openssl_pkey_get_private($config['privateKey']);
-		if ($key === false) {
-			$this->document->refuse(reason: 'privateKey cannot be read', credentialId: $credentialId);
-		}
-
-		$signature = '';
-		if (openssl_sign($input, $signature, $key, OPENSSL_ALGO_SHA256) === false) {
-			$this->document->refuse(reason: 'privateKey cannot sign', credentialId: $credentialId);
-		}
-
-		return $input . '.' . $this->base64Url(value: $signature);
+	private function appJwt(array $config, string $credentialId): string {
+		return (new GitHubAppJwt(document: $this->document))->sign(
+			appId: (string)$config['appId'],
+			privateKey: $config['privateKey'],
+			now: $this->timeFactory->getTime(),
+			credentialId: $credentialId
+		);
 	}//end appJwt()
-
-	/**
-	 * The JWT's encoded header and claims (`iss` = app id, nine-minute lifetime), the part that is signed.
-	 *
-	 * @param string $appId The App id.
-	 * @param int    $now   The current time.
-	 *
-	 * @return string The header and payload, dot-joined.
-	 */
-	private function signingInput(string $appId, int $now): string {
-		$header = ['alg' => 'RS256', 'typ' => 'JWT'];
-		$claims = [
-			'iat' => $now - self::JWT_SKEW,
-			'exp' => $now + self::JWT_TTL,
-			'iss' => $appId,
-		];
-
-		return $this->base64Url(value: (string)json_encode($header)) . '.' . $this->base64Url(value: (string)json_encode($claims));
-	}//end signingInput()
-
-	/**
-	 * Base64url without padding.
-	 *
-	 * @param string $value The bytes to encode.
-	 *
-	 * @return string
-	 */
-	private function base64Url(string $value): string {
-		return rtrim(strtr(base64_encode($value), '+/', '-_'), '=');
-	}//end base64Url()
-
-	/**
-	 * The local cache for minted tokens.
-	 *
-	 * @return ICache
-	 */
-	private function cache(): ICache {
-		if ($this->cache === null) {
-			$this->cache = $this->cacheFactory->createLocal('openregister-github-app');
-		}
-
-		return $this->cache;
-	}//end cache()
 
 }//end class

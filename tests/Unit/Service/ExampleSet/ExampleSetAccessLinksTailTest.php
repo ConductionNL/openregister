@@ -37,6 +37,7 @@ use Psr\Container\ContainerInterface;
 #[UsesClass(\OCA\OpenRegister\AppInfo\ClassAliasMap::class)]
 #[CoversClass(ExampleSetAccessLinks::class)]
 #[UsesClass(\OCA\OpenRegister\Db\AccessLink::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Sharing\HeldAccessLinks::class)]
 class ExampleSetAccessLinksTailTest extends TestCase {
 
 	/**

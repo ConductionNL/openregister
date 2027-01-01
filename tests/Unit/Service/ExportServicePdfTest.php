@@ -19,7 +19,7 @@
  * @version   GIT: <git-id>
  * @link      https://OpenRegister.app
  *
- * @spec openspec/changes/export-pdf-format/specs/export-pdf-format/spec.md
+ * @spec openspec/specs/export-pdf-format/spec.md
  */
 
 declare(strict_types=1);
@@ -39,6 +39,7 @@ use OCA\OpenRegister\Files\Service\File\Pdf\Fallback\NcOfficeConverterInterface;
 use OCA\OpenRegister\Service\Export\DocumentStyleReader;
 use OCA\OpenRegister\Service\Export\ExportRequest;
 use OCA\OpenRegister\Service\Export\RowsTable;
+use OCA\OpenRegister\Service\Export\PdfReportHtml;
 use OCA\OpenRegister\Service\ExportService;
 use OCA\OpenRegister\Service\Export\ExportServiceAccess;
 use OCA\OpenRegister\Service\Export\ExportServiceOutput;
@@ -48,6 +49,7 @@ use OCA\OpenRegister\Service\ObjectService;
 use OCA\OpenRegister\Service\PropertyRbacHandler;
 use OCP\IGroupManager;
 use OCP\IUserManager;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use ReflectionClass;
@@ -55,16 +57,14 @@ use OCA\OpenRegister\Service\Export\ExportTable;
 use ReflectionMethod;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectExportRequest;
 
-/**
- * @uses \OCA\OpenRegister\Service\Export\Odt\OdtWriter
- * @uses \OCA\OpenRegister\Service\Export\RecordPdfRows
- * @uses \OCA\OpenRegister\Service\Export\Odt\HtmlToOdt
- * @uses \OCA\OpenRegister\Service\Export\Odt\OdtTableBuilder
- * @uses \OCA\OpenRegister\Service\Export\Odt\VisibleText
- * @uses \OCA\OpenRegister\Service\Export\Odt\OdtLogo
- * @uses \OCA\OpenRegister\Service\Export\Odt\OdtFont
- * @uses \OCA\OpenRegister\Service\Export\DocumentStyleReader
- */
+#[UsesClass(\OCA\OpenRegister\Service\Export\Odt\OdtWriter::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Export\RecordPdfRows::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Export\Odt\HtmlToOdt::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Export\Odt\OdtTableBuilder::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Export\Odt\VisibleText::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Export\Odt\OdtLogo::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Export\Odt\OdtFont::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Export\DocumentStyleReader::class)]
 class ExportServicePdfTest extends TestCase {
 
 	/**
@@ -482,7 +482,7 @@ class ExportServicePdfTest extends TestCase {
 
 		$object = $this->createObjectEntity('uuid-42', 'Z-2026-0042', ['omschrijving' => 'Bouwvergunning', 'status' => 'open', 'bsn' => '999999990', 'intern' => 'geheim']);
 
-		$pdf = $this->service->recordToPdf(object: $object, schema: $schema, currentUser: null);
+		$pdf = $this->service->recordToPdf(object: $object, reader: ['schema' => $schema, 'user' => null]);
 		$text = $this->convertedOdtText();
 
 		$this->assertSame('%PDF-1.7 converted', $pdf);
@@ -505,7 +505,7 @@ class ExportServicePdfTest extends TestCase {
 		$this->propertyRbacHandler->expects($this->never())->method('canReadProperty');
 
 		$this->expectException(OfficeServerRequiredException::class);
-		$this->service->recordToPdf(object: $this->createObjectEntity('u', 'n', []), schema: new Schema(), currentUser: null);
+		$this->service->recordToPdf(object: $this->createObjectEntity('u', 'n', []), reader: ['schema' => new Schema(), 'user' => null]);
 	}
 
 	public function testBuildPdfSectionEscapesHtmlInCellValues(): void {
@@ -848,10 +848,10 @@ class ExportServicePdfTest extends TestCase {
 	 * @return void
 	 */
 	public function testPdfTableEscapesItsHeaders(): void {
-		$method = new ReflectionMethod(ExportService::class, 'pdfTableHtml');
-		$method->setAccessible(true);
-
-		$html = $method->invoke($this->service, new ExportTable(objects: [], headers: ['A' => 'Name <b>', 'B' => 'R&D'], nameColumns: [], uuidToNameMap: []));
+		$html = (new PdfReportHtml())->table(
+			table: new ExportTable(objects: [], headers: ['A' => 'Name <b>', 'B' => 'R&D'], nameColumns: [], uuidToNameMap: []),
+			rowValues: static fn (): array => []
+		);
 
 		$this->assertSame('<table><thead><tr><th>Name &lt;b&gt;</th><th>R&amp;D</th></tr></thead><tbody></tbody></table>', $html);
 	}//end testPdfTableEscapesItsHeaders()

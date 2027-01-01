@@ -22,15 +22,17 @@ use OCA\OpenRegister\Service\File\ImageRedactionTools;
 use OCA\OpenRegister\Service\File\ImageRegionDetectorRegistry;
 use OCA\OpenRegister\Service\File\OcrWordLocator;
 use OCA\OpenRegister\Service\File\PdfTextLayerWords;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 
 /**
  * The bundle keeps the tools it is given, and locates values and reads text layers with tools of its own.
  *
- * @covers \OCA\OpenRegister\Service\File\ImageRedactionTools
- *
  * @spec openspec/specs/image-anonymisation/spec.md
  */
+#[CoversClass(\OCA\OpenRegister\Service\File\ImageRedactionTools::class)]
+#[UsesClass(\OCA\OpenRegister\Service\File\OcrWordLocator::class)]
 class ImageRedactionToolsTest extends TestCase {
 
 	/**

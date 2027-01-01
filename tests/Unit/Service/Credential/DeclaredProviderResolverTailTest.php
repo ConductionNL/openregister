@@ -20,6 +20,8 @@ declare(strict_types=1);
 
 namespace OCA\OpenRegister\Tests\Unit\Service\Credential;
 
+// phpcs:disable CustomSniffs.Functions.NamedParameters.RequireNamedParameters -- PHPUnit positional assertions.
+
 use OCA\OpenRegister\Service\Credential\DeclarationValidator;
 use OCA\OpenRegister\Service\Credential\DeclaredProviderApprovals;
 use OCA\OpenRegister\Service\Credential\DeclaredProviderLoader;
@@ -66,4 +68,32 @@ class DeclaredProviderResolverTailTest extends TestCase {
 		$this->assertSame([], $rows[0]['allowRules']);
 		$this->assertSame('allowRules must be a list', $rows[0]['reason']);
 	}//end testAnInvalidDeclarationWithRulesThatAreNotAListShowsNoRules()
+
+	/**
+	 * An invalid declaration that still names a lane is listed without it, and is never auto-admitted.
+	 *
+	 * @return void
+	 */
+	public function testAnInvalidDeclarationHidesTheLaneItNames(): void {
+		$declaration = [
+			'app' => 'alpha',
+			'valid' => false,
+			'lane' => DeclarationValidator::LANE_NARROWING,
+			'reason' => 'baseUrl must be https',
+			'entry' => ['identifier' => 'alpha:forge', 'baseUrl' => 'http://forge.example/api'],
+		];
+		$loader = $this->createMock(DeclaredProviderLoader::class);
+		$loader->method('all')->willReturn(['alpha:forge' => $declaration]);
+		$loader->method('get')->with('alpha:forge')->willReturn($declaration);
+
+		$rows = (new DeclaredProviderResolver(
+			loader: $loader,
+			approvals: $this->createMock(DeclaredProviderApprovals::class),
+			validator: $this->createMock(DeclarationValidator::class)
+		))->review();
+
+		$this->assertSame('', $rows[0]['lane']);
+		$this->assertFalse($rows[0]['autoAdmitted']);
+		$this->assertSame('baseUrl must be https', $rows[0]['reason']);
+	}//end testAnInvalidDeclarationHidesTheLaneItNames()
 }//end class

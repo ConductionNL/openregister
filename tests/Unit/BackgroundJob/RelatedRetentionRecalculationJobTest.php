@@ -53,6 +53,8 @@ use OCP\AppFramework\Utility\ITimeFactory;
 use OCP\BackgroundJob\IJobList;
 use OCP\IAppConfig;
 use OCP\IUserSession;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
@@ -61,31 +63,31 @@ use OCA\OpenRegister\Kernel\Contracts\Core\ObjectWriterInterface;
 use OCA\OpenRegister\Db\MagicMapper\RelationBatchLookup;
 use OCA\OpenRegister\Kernel\Contracts\RegisterSchemaRef;
 
-/**
- * @covers \OCA\OpenRegister\BackgroundJob\RelatedRetentionRecalculationJob
- * @covers \OCA\OpenRegister\Listener\RelatedRetentionRecalculationListener
- * @covers \OCA\OpenRegister\Service\Archival\DependantRetentionIndex
- * @uses \OCA\OpenRegister\Db\ObjectEntity
- * @uses \OCA\OpenRegister\Db\Register
- * @uses \OCA\OpenRegister\Db\Schema
- * @uses \OCA\OpenRegister\Event\ObjectUpdatedEvent
- * @uses \OCA\OpenRegister\Service\Archival\ActionDateFollower
- * @uses \OCA\OpenRegister\Service\Archival\ArchiveActionDateCalculator
- * @uses \OCA\OpenRegister\Service\Archival\SelectielijstResolver
- * @uses \OCA\OpenRegister\Service\RetentionService
- * @uses \OCA\OpenRegister\BackgroundJob\Support\RelatedRetentionLookup
- * @uses \OCA\OpenRegister\BackgroundJob\Support\RelatedRetentionRules
- * @uses \OCA\OpenRegister\BackgroundJob\Support\RetentionDependantPlace
- * @uses \OCA\OpenRegister\Db\SchemaCatalog
- * @uses \OCA\OpenRegister\Service\Archival\ArchivalText
- * @uses \OCA\OpenRegister\Service\Archival\DateSource
- * @uses \OCA\OpenRegister\Service\Archival\RecordDating
- * @uses \OCA\OpenRegister\Service\Archival\SelectielijstStorage
- * @uses \OCA\OpenRegister\Service\RetentionRules
- * @uses \OCA\OpenRegister\Service\RetentionStores
- * @uses \OCA\OpenRegister\Service\SystemOperationContext
- * @uses \OCA\OpenRegister\Service\AnonymousEvaluationContext
- */
+#[CoversClass(\OCA\OpenRegister\BackgroundJob\RelatedRetentionRecalculationJob::class)]
+#[CoversClass(\OCA\OpenRegister\Listener\RelatedRetentionRecalculationListener::class)]
+#[CoversClass(\OCA\OpenRegister\Service\Archival\DependantRetentionIndex::class)]
+#[UsesClass(\OCA\OpenRegister\Db\ObjectEntity::class)]
+#[UsesClass(\OCA\OpenRegister\Db\Register::class)]
+#[UsesClass(\OCA\OpenRegister\Db\Schema::class)]
+#[UsesClass(\OCA\OpenRegister\Event\ObjectUpdatedEvent::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Archival\ActionDateFollower::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Archival\ArchiveActionDateCalculator::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Archival\SelectielijstResolver::class)]
+#[UsesClass(\OCA\OpenRegister\Service\RetentionService::class)]
+#[UsesClass(\OCA\OpenRegister\BackgroundJob\Support\RelatedRetentionLookup::class)]
+#[UsesClass(\OCA\OpenRegister\BackgroundJob\Support\RelatedRetentionRules::class)]
+#[UsesClass(\OCA\OpenRegister\BackgroundJob\Support\RetentionDependantPlace::class)]
+#[UsesClass(\OCA\OpenRegister\Db\SchemaCatalog::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Archival\ArchivalText::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Archival\DateSource::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Archival\RecordDating::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Archival\SelectielijstStorage::class)]
+#[UsesClass(\OCA\OpenRegister\Service\RetentionRules::class)]
+#[UsesClass(\OCA\OpenRegister\Service\RetentionStores::class)]
+#[UsesClass(\OCA\OpenRegister\Service\SystemOperationContext::class)]
+#[UsesClass(\OCA\OpenRegister\Service\AnonymousEvaluationContext::class)]
+#[UsesClass(\OCA\OpenRegister\Db\MagicMapper\RelationBatchLookup::class)]
+#[UsesClass(\OCA\OpenRegister\Kernel\Contracts\RegisterSchemaRef::class)]
 class RelatedRetentionRecalculationJobTest extends TestCase {
 
 	private const CLIENT = 'c1c1c1c1-0000-0000-0000-000000000001';
@@ -149,10 +151,8 @@ class RelatedRetentionRecalculationJobTest extends TestCase {
 		);
 
 		$this->job = new RelatedRetentionRecalculationJob(
-			$this->createMock(ITimeFactory::class),
-			new RelatedRetentionLookup(new SchemaCatalog($this->registerMapper, $this->schemaMapper, $this->objectMapper)),
-			new RelatedRetentionRules($this->index, $calculator, $retention, $this->systemScope()),
-			$logger,
+			new \OCA\OpenRegister\BackgroundJob\JobRuntime(time: $this->createMock(ITimeFactory::class), logger: $logger),
+			new \OCA\OpenRegister\BackgroundJob\Support\RelatedRetentionInputs(lookup: new RelatedRetentionLookup(new SchemaCatalog($this->registerMapper, $this->schemaMapper, $this->objectMapper)), rules: new RelatedRetentionRules($this->index, $calculator, $retention, $this->systemScope()))
 		);
 	}//end setUp()
 

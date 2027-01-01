@@ -21,13 +21,13 @@ declare(strict_types=1);
 namespace OCA\OpenRegister\Tests\Unit\Db\SchemaMapper;
 
 use OCA\OpenRegister\Db\SchemaMapper\PropertyDelta;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 
 /**
  * What a child schema adds to or changes in its parent's properties.
- *
- * @covers \OCA\OpenRegister\Db\SchemaMapper\PropertyDelta
  */
+#[CoversClass(\OCA\OpenRegister\Db\SchemaMapper\PropertyDelta::class)]
 final class PropertyDeltaTest extends TestCase {
 	/**
 	 * Only new or changed properties and keys remain, recursively through nested properties.

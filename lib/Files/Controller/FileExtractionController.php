@@ -30,12 +30,11 @@ use OCA\OpenRegister\Files\Controller\Support\PolicyContextParam;
 use OCA\OpenRegister\Files\Service\File\CallerFileAccess;
 use OCA\OpenRegister\Files\Controller\Support\FileExtractionControllerServices;
 use OCA\OpenRegister\Files\Controller\Support\FileExtractionListing;
+use OCA\OpenRegister\Files\Controller\Support\FileExtractionRows;
 use OCA\OpenRegister\Files\Controller\Support\FileObjectOwner;
 use OCA\OpenRegister\Files\Db\ChunkIndexOverviewInterface;
 use OCA\OpenRegister\Files\Db\FileSourceOrder;
-use OCA\OpenRegister\Files\Db\EntityRelationMapperInterface;
-use OCA\OpenRegister\Files\Service\RiskLevelService;
-use OCA\OpenRegister\Files\Service\TextExtractionService;
+use OCA\OpenRegister\Files\Service\TextExtractionRunsInterface;
 use OCA\OpenRegister\Kernel\Contracts\AppIdentity;
 use OCA\OpenRegister\Kernel\Contracts\Search\VectorIndexInterface;
 use OCP\AppFramework\Controller;
@@ -82,37 +81,23 @@ class FileExtractionController extends Controller {
 	/**
 	 * Text extraction service
 	 *
-	 * @var TextExtractionService
+	 * @var TextExtractionRunsInterface
 	 */
-	private readonly TextExtractionService $textExtractor;
+	private TextExtractionRunsInterface $textExtractor;
 
 	/**
 	 * Unified vectorization service
 	 *
 	 * @var VectorIndexInterface
 	 */
-	private readonly VectorIndexInterface $vectorizationService;
+	private VectorIndexInterface $vectorizationService;
 
 	/**
 	 * Chunk mapper for text chunks
 	 *
 	 * @var ChunkIndexOverviewInterface
 	 */
-	private readonly ChunkIndexOverviewInterface $chunkMapper;
-
-	/**
-	 * Entity relation mapper
-	 *
-	 * @var EntityRelationMapperInterface
-	 */
-	private readonly EntityRelationMapperInterface $entityRelationMapper;
-
-	/**
-	 * Risk level computation service
-	 *
-	 * @var RiskLevelService
-	 */
-	private readonly RiskLevelService $riskLevelService;
+	private ChunkIndexOverviewInterface $chunkMapper;
 
 	/**
 	 * Active user session for caller identity
@@ -136,11 +121,11 @@ class FileExtractionController extends Controller {
 	private readonly CallerFileAccess $fileAccess;
 
 	/**
-	 * Names the object that carries a listed file.
+	 * Builds the listing rows: entity count, risk level and the object that carries each file.
 	 *
-	 * @var FileObjectOwner
+	 * @var FileExtractionRows
 	 */
-	private readonly FileObjectOwner $objectOwner;
+	private readonly FileExtractionRows $rows;
 
 	/**
 	 * Constructor
@@ -158,15 +143,31 @@ class FileExtractionController extends Controller {
 		$this->assignDomainServices(services: $services);
 		$this->userSession = $services->platform->userSession;
 		$this->groupManager = $services->platform->groupManager;
-		$this->objectOwner = new FileObjectOwner(
-			rootFolder: $services->platform->rootFolder,
-			finder: $services->mappers->objectFinder
-		);
+		$this->rows = self::rowsFor(services: $services);
 		$this->fileAccess  = self::fileAccessFor(services: $services);
 	}//end __construct()
 
 	/**
-	 * Take the extraction, vectorisation and risk services and the chunk and relation mappers.
+	 * The builder of extraction rows, each with its entity relations, risk level and owning object.
+	 *
+	 * @param FileExtractionControllerServices $services The controller's services.
+	 *
+	 * @return FileExtractionRows The extraction rows builder.
+	 */
+	private static function rowsFor(FileExtractionControllerServices $services): FileExtractionRows {
+		return new FileExtractionRows(
+			entityRelations: $services->mappers->entityRelationMapper,
+			riskLevels: $services->domain->riskLevelService,
+			objectOwner: new FileObjectOwner(
+				rootFolder: $services->platform->rootFolder,
+				finder: $services->mappers->objectFinder
+			)
+		);
+
+	}//end rowsFor()
+
+	/**
+	 * Take the extraction and vectorisation services and the chunk mapper.
 	 *
 	 * @param FileExtractionControllerServices $services The file extraction controller services.
 	 *
@@ -175,9 +176,7 @@ class FileExtractionController extends Controller {
 	private function assignDomainServices(FileExtractionControllerServices $services): void {
 		$this->textExtractor = $services->domain->textExtractor;
 		$this->vectorizationService = $services->domain->vectorizationService;
-		$this->riskLevelService = $services->domain->riskLevelService;
 		$this->chunkMapper = $services->mappers->chunkMapper;
-		$this->entityRelationMapper = $services->mappers->entityRelationMapper;
 	}//end assignDomainServices()
 
 	/**
@@ -254,7 +253,7 @@ class FileExtractionController extends Controller {
 		$page = $this->extractionSummaries(listing: $listing);
 		$result = [
 			'success' => true,
-			'data' => $this->extractionRows(summaries: $page['summaries']),
+			'data' => $this->rows->rowsOf(summaries: $page['summaries']),
 			'count' => $page['total'],
 		];
 
@@ -300,52 +299,6 @@ class FileExtractionController extends Controller {
 			array_filter($summaries, fn ($summary) => $this->fileAccess->mayOpen(fileId: (int)$summary['sourceId']))
 		);
 	}//end accessibleSummaries()
-
-	/**
-	 * The overview rows of chunked-file summaries, with entity count and risk level.
-	 *
-	 * @param array $summaries The summaries.
-	 *
-	 * @return array<int, array<string, mixed>> The rows.
-	 */
-	private function extractionRows(array $summaries): array {
-		$data = [];
-		foreach ($summaries as $summary) {
-			$row = $this->extractionRow(summary: $summary);
-
-			// A file an object carries is named by that object, so the row can be shared by link.
-			$objectUuid = $this->objectOwner->uuidOf(fileId: (int)$summary['sourceId']);
-			if ($objectUuid !== null) {
-				$row['objectUuid'] = $objectUuid;
-			}
-
-			$data[] = $row;
-		}
-
-		return $data;
-	}//end extractionRows()
-
-	/**
-	 * The overview row of one chunked-file summary, with entity count and risk level.
-	 *
-	 * @param array $summary The summary.
-	 *
-	 * @return array<string, mixed> The row.
-	 */
-	private function extractionRow(array $summary): array {
-		return [
-			'id'               => $summary['sourceId'],
-			'fileName'         => $summary['fileName'],
-			'mimeType'         => $summary['mimeType'],
-			'fileSize'         => $summary['fileSize'],
-			'extractionStatus' => 'completed',
-			'chunkCount'       => $summary['chunkCount'],
-			'extractedAt'      => $summary['lastExtracted'],
-			'extractionError'  => null,
-			'entityCount'      => count($this->entityRelationMapper->findByFileId($summary['sourceId'])),
-			'riskLevel'        => $this->riskLevelService->getRiskLevel($summary['sourceId']),
-		];
-	}//end extractionRow()
 
 	/**
 	 * Get a single file's extraction information by ID.

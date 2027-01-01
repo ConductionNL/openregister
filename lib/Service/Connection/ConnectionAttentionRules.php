@@ -70,33 +70,15 @@ class ConnectionAttentionRules {
 	}//end __construct()
 
 	/**
-	 * Every row that needs attention: connections, failed runs, stopped and stuck synchronizations.
+	 * The connections whose status needs attention, as attention rows.
 	 *
-	 * @param array<int, array<string, mixed>>    $connections The connection rows.
-	 * @param array<string, array<string, mixed>> $sources     The per-synchronization rows.
-	 * @param ConnectionRunWindow                 $window      The runs of the lookback and the window before.
+	 * @param array<int, array<string, mixed>> $connections The connection rows.
 	 *
 	 * @return array<int, array<string, string>> The attention rows.
 	 *
 	 * @spec openspec/specs/scheduled-report-jobs/spec.md#requirement-the-report-says-what-needs-attention-and-what-each-source-delivered
 	 */
-	public function rows(array $connections, array $sources, ConnectionRunWindow $window): array {
-		return array_merge(
-			$this->connectionAttention(connections: $connections),
-			$this->runAttention(sources: $sources),
-			$this->stoppedAttention(window: $window),
-			$this->stuckAttention(window: $window)
-		);
-	}//end rows()
-
-	/**
-	 * Connections whose status needs attention.
-	 *
-	 * @param array<int, array<string, mixed>> $connections The connection rows.
-	 *
-	 * @return array<int, array<string, string>> The attention rows.
-	 */
-	private function connectionAttention(array $connections): array {
+	public function connectionRows(array $connections): array {
 		$out = [];
 		foreach ($connections as $connection) {
 			if ($this->connectionNeedsAttention(connection: $connection) === true) {
@@ -105,7 +87,25 @@ class ConnectionAttentionRules {
 		}
 
 		return $out;
-	}//end connectionAttention()
+	}//end connectionRows()
+
+	/**
+	 * The synchronizations that need attention: failed runs, then stopped and stuck synchronizations.
+	 *
+	 * @param array<string, array<string, mixed>> $sources The per-synchronization rows.
+	 * @param ConnectionRunWindow                 $window  The runs of the lookback and the window before.
+	 *
+	 * @return array<int, array<string, string>> The attention rows.
+	 *
+	 * @spec openspec/specs/scheduled-report-jobs/spec.md#requirement-the-report-says-what-needs-attention-and-what-each-source-delivered
+	 */
+	public function runRows(array $sources, ConnectionRunWindow $window): array {
+		return array_merge(
+			$this->runAttention(sources: $sources),
+			$this->stoppedAttention(window: $window),
+			$this->stuckAttention(window: $window)
+		);
+	}//end runRows()
 
 	/**
 	 * Whether a connection's status needs attention: an attention status, or simulated without saying so.

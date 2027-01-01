@@ -213,27 +213,32 @@ final readonly class ReindexSelection {
 			throw new ReindexRefusedException(message: 'The stored reindex selection names no known kind.');
 		}
 
-		$filters = ($stored['filters'] ?? []);
-		if (is_array($filters) === false) {
-			$filters = [];
-		}
-
-		$ids = ($stored['ids'] ?? []);
-		if (is_array($ids) === false) {
-			$ids = [];
-		}
-
 		return new self(
 			kind: $kind,
 			scope: new ReindexScope(
 				registerId: self::positiveIntFrom(value: ($stored['register'] ?? null)),
 				schemaId: self::positiveIntFrom(value: ($stored['schema'] ?? null))
 			),
-			filters: $filters,
-			ids: array_values(array_map(static fn ($id): string => (string)$id, $ids))
+			filters: self::listFrom(value: ($stored['filters'] ?? [])),
+			ids: array_values(array_map(static fn ($id): string => (string)$id, self::listFrom(value: ($stored['ids'] ?? []))))
 		);
 
 	}//end fromArray()
+
+	/**
+	 * A stored list, or an empty one when the stored value is not a list.
+	 *
+	 * @param mixed $value The stored value.
+	 *
+	 * @return array The list.
+	 */
+	private static function listFrom(mixed $value): array {
+		if (is_array($value) === true) {
+			return $value;
+		}
+
+		return [];
+	}//end listFrom()
 
 	/**
 	 * The object list query of a schema or filter selection: the filters,

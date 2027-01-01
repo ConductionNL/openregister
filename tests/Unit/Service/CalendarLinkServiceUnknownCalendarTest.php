@@ -18,7 +18,7 @@
  *
  * @link https://OpenRegister.app
  *
- * @spec openspec/changes/nextcloud-entity-relations/tasks.md
+ * @spec openspec/specs/nextcloud-entity-relations/spec.md
  */
 
 declare(strict_types=1);
@@ -35,12 +35,14 @@ use OCA\OpenRegister\Service\CalendarPickerWindow;
 use OCA\OpenRegister\Service\LinkSessionRuntime;
 use OCP\IUser;
 use OCP\IUserSession;
+use PHPUnit\Framework\Attributes\UsesClass;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 
-/**
- * @coversDefaultClass \OCA\OpenRegister\Service\CalendarLinkService
- */
+#[CoversClass(\OCA\OpenRegister\Service\CalendarLinkService::class)]
+#[UsesClass(\OCA\OpenRegister\Service\CalendarPickerWindow::class)]
+#[UsesClass(\OCA\OpenRegister\Service\LinkSessionRuntime::class)]
 class CalendarLinkServiceUnknownCalendarTest extends TestCase {
 
 	/**

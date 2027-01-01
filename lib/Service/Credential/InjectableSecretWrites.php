@@ -59,10 +59,14 @@ final readonly class InjectableSecretWrites {
 	/**
 	 * Replace the stored secret of an admitted credential under the same id.
 	 *
-	 * @param CredentialSlot $slot   The admitted credential's slot ({@see self::slotOf()}).
-	 * @param string         $secret The new secret.
-	 * @param bool           $plain  Whether the credential is a plain inject-only secret.
-	 * @param string         $appId  The calling app, for the log line.
+	 * `$write` holds `slot` (the admitted credential's slot, {@see self::slotOf()}), `plain`
+	 * (whether the credential is a plain inject-only secret) and `appId` (the calling app, for
+	 * the log line).
+	 *
+	 * @param array<string, mixed> $write  The admitted credential's slot and the calling app.
+	 * @param string               $secret The new secret.
+	 *
+	 * @psalm-param array{slot: CredentialSlot, plain: bool, appId: string} $write
 	 *
 	 * @return void
 	 *
@@ -70,23 +74,28 @@ final readonly class InjectableSecretWrites {
 	 *
 	 * @spec openspec/specs/credential-broker/spec.md#requirement-an-allowed-app-rewrites-an-inject-only-secret-in-place
 	 */
-	public function rewrite(CredentialSlot $slot, #[\SensitiveParameter] string $secret, bool $plain, string $appId): void {
+	public function rewrite(array $write, #[\SensitiveParameter] string $secret): void {
+		$slot   = $write['slot'];
 		$writer = $this->writer;
-		if ($plain === false || $writer === null) {
+		if ($write['plain'] === false || $writer === null) {
 			$this->deny(reason: 'only a plain inject-only secret is rewritten in place', credentialId: $slot->uuid);
 		}
 
 		$writer->write(uuid: $slot->uuid, secret: $secret, scope: $slot->scope, owner: $slot->owner);
-		$this->logger->info('[CredentialBroker] secret rewritten in place by ' . $appId . ': ' . $slot->uuid);
+		$this->logger->info('[CredentialBroker] secret rewritten in place by ' . $write['appId'] . ': ' . $slot->uuid);
 	}//end rewrite()
 
 	/**
 	 * Set and unset top-level fields of an admitted credential's JSON document under its lock.
 	 *
-	 * @param CredentialSlot         $slot     The admitted credential's slot ({@see self::slotOf()}).
-	 * @param CredentialFieldChanges $changes  The fields to set and unset.
-	 * @param bool                   $heldHere Whether the credential is inject-only and its secret is held here.
-	 * @param Closure                $read     Reads the stored document: `fn (): ?string`.
+	 * `$write` holds `slot` (the admitted credential's slot, {@see self::slotOf()}), `heldHere`
+	 * (whether the credential is inject-only and its secret is held here) and `read` (reads the
+	 * stored document: `fn (): ?string`).
+	 *
+	 * @param array<string, mixed>   $write   The admitted credential's slot and how to read its document.
+	 * @param CredentialFieldChanges $changes The fields to set and unset.
+	 *
+	 * @psalm-param array{slot: CredentialSlot, heldHere: bool, read: Closure} $write
 	 *
 	 * @return string The version of the new document.
 	 *
@@ -95,13 +104,14 @@ final readonly class InjectableSecretWrites {
 	 *
 	 * @spec openspec/specs/credential-broker/spec.md#requirement-an-allowed-app-updates-fields-of-a-json-document-credential-atomically
 	 */
-	public function updateFields(CredentialSlot $slot, CredentialFieldChanges $changes, bool $heldHere, Closure $read): string {
+	public function updateFields(array $write, CredentialFieldChanges $changes): string {
+		$slot   = $write['slot'];
 		$writer = $this->writer;
-		if ($heldHere === false || $writer === null) {
+		if ($write['heldHere'] === false || $writer === null) {
 			$this->deny(reason: 'only an inject-only credential held here has its fields updated', credentialId: $slot->uuid);
 		}
 
-		return $writer->updateFields(slot: $slot, changes: $changes, read: $read);
+		return $writer->updateFields(slot: $slot, changes: $changes, read: $write['read']);
 	}//end updateFields()
 
 	/**
@@ -169,7 +179,7 @@ final readonly class InjectableSecretWrites {
 	 */
 	private function deny(string $reason, string $credentialId): never {
 		$this->logger->warning(
-			'[CredentialBrokerService] request denied: ' . $reason,
+			CredentialAccessDeniedException::LOG_PREFIX . $reason,
 			['credential' => $credentialId]
 		);
 		throw new CredentialAccessDeniedException(message: 'Request not permitted');

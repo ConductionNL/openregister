@@ -32,12 +32,18 @@ use OCA\OpenRegister\Service\Deletion\DeletedObjectAuthorizerInterface;
 use OCA\OpenRegister\Service\Deletion\DeletionRetention;
 use OCA\OpenRegister\Service\Deletion\DeletionWindow;
 use OCA\OpenRegister\Service\Deletion\DeletionWindowService;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 
-/**
- * @covers \OCA\OpenRegister\Service\Deletion\CascadeRestoreClassifier
- */
+#[CoversClass(\OCA\OpenRegister\Service\Deletion\CascadeRestoreClassifier::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Service\Deletion\CascadeDependantTiming::class)]
+#[UsesClass(\OCA\OpenRegister\Db\AuditTrail::class)]
+#[UsesClass(\OCA\OpenRegister\Db\ObjectEntity::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Deletion\CascadeRestoreContext::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Deletion\DeletionRetention::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Deletion\DeletionWindow::class)]
 final class CascadeRestoreClassifierTest extends TestCase {
 	private const ROOT_DELETED = '2026-11-20T10:00:00+00:00';
 
@@ -169,15 +175,4 @@ final class CascadeRestoreClassifierTest extends TestCase {
 
 		self::assertSame(CascadeRestoreService::CLASS_CHANGED, $item->class);
 	}//end testASurvivorWhoseReferenceChangedIsNotMadeWritable()
-
-	public function testDeletedWithAcceptsTheCascadeSpanAndOneSecondOfClockSlack(): void {
-		$root = self::entity('root', self::ROOT_DELETED);
-
-		self::assertTrue(CascadeRestoreClassifier::deletedWith(object: self::entity('a', '2026-11-20T09:55:00+00:00'), root: $root));
-		self::assertTrue(CascadeRestoreClassifier::deletedWith(object: self::entity('a', '2026-11-20T10:00:01+00:00'), root: $root));
-		self::assertFalse(CascadeRestoreClassifier::deletedWith(object: self::entity('a', '2026-11-20T10:00:02+00:00'), root: $root));
-		self::assertFalse(CascadeRestoreClassifier::deletedWith(object: self::entity('a', '2026-11-20T09:54:59+00:00'), root: $root));
-		self::assertTrue(CascadeRestoreClassifier::deletedWith(object: self::entity('a', 'not a date'), root: $root));
-		self::assertTrue(CascadeRestoreClassifier::deletedWith(object: self::entity('a'), root: $root));
-	}//end testDeletedWithAcceptsTheCascadeSpanAndOneSecondOfClockSlack()
 }//end class

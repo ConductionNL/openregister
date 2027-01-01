@@ -21,12 +21,11 @@ namespace OCA\OpenRegister\Tests\Unit\Service;
 use OCA\OpenRegister\Service\AuditChainKey;
 use OCA\OpenRegister\Service\TenantKeyService;
 use OCP\IAppConfig;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 
-/**
- * @covers \OCA\OpenRegister\Service\AuditChainKey
- */
+#[CoversClass(\OCA\OpenRegister\Service\AuditChainKey::class)]
 final class AuditChainKeyBoundaryTest extends TestCase {
 
 	private const KEY = 'tenant-key-for-tests';

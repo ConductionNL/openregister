@@ -262,20 +262,17 @@ final class ReversibilityAnnotationValidator implements ReversibilityAnnotationV
 	private function validateKind(string $key, array $definition): array {
 		$kind  = ($definition['kind'] ?? null);
 		$known = array_merge([self::KIND_WRITE], self::IRREVERSIBLE_KINDS);
-		if ($kind !== null && (is_string($kind) === false || in_array($kind, $known, true) === false)) {
-			return [
-				[
-					'code' => 'reversibility-unknown-kind',
-					'message' => sprintf(
-						'The action "%s" names a kind the vocabulary does not hold. Use one of %s.',
-						$key,
-						implode(', ', $known)
-					),
-				],
-			];
+		if ($kind === null || (is_string($kind) === true && in_array($kind, $known, true) === true)) {
+			return [];
 		}
 
-		return [];
+		$message = sprintf(
+			'The action "%s" names a kind the vocabulary does not hold. Use one of %s.',
+			$key,
+			implode(', ', $known)
+		);
+
+		return [['code' => 'reversibility-unknown-kind', 'message' => $message]];
 	}//end validateKind()
 
 	/**

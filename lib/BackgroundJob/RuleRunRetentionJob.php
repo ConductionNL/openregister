@@ -28,9 +28,9 @@ declare(strict_types=1);
 namespace OCA\OpenRegister\BackgroundJob;
 
 use DateTime;
+use OCA\OpenRegister\BackgroundJob\Support\RuleRunRetentionServices;
 use OCA\OpenRegister\Db\RuleRunMapperInterface;
 use OCA\OpenRegister\Service\Rules\RuleRunRecorderInterface;
-use OCP\AppFramework\Utility\ITimeFactory;
 use OCP\BackgroundJob\TimedJob;
 use Psr\Log\LoggerInterface;
 use Throwable;
@@ -49,22 +49,42 @@ use Throwable;
 class RuleRunRetentionJob extends TimedJob {
 
 	/**
+	 * Runs, taken from the constructor bundle.
+	 *
+	 * @var RuleRunMapperInterface
+	 */
+	private readonly RuleRunMapperInterface $runs;
+
+	/**
+	 * Recorder, taken from the constructor bundle.
+	 *
+	 * @var RuleRunRecorderInterface
+	 */
+	private readonly RuleRunRecorderInterface $recorder;
+
+	/**
+	 * Logger, taken from the constructor bundle.
+	 *
+	 * @var LoggerInterface
+	 */
+	private readonly LoggerInterface $logger;
+
+	/**
 	 * Constructor.
 	 *
-	 * @param ITimeFactory $time The clock.
-	 * @param RuleRunMapperInterface $runs Deletes expired detail rows.
-	 * @param RuleRunRecorderInterface $recorder Reads the configured retention period.
-	 * @param LoggerInterface $logger Records what was swept.
+	 * @param JobRuntime               $runtime  The job runtime: scheduler clock and run log.
+	 * @param RuleRunRetentionServices $services The rule run store a retention sweep deletes from and the recorder holding the retention period.
 	 *
 	 * @return void
 	 */
 	public function __construct(
-		ITimeFactory $time,
-		private readonly RuleRunMapperInterface $runs,
-		private readonly RuleRunRecorderInterface $recorder,
-		private readonly LoggerInterface $logger,
+		JobRuntime $runtime,
+		RuleRunRetentionServices $services,
 	) {
-		parent::__construct(time: $time);
+		$this->runs = $services->runs;
+		$this->recorder = $services->recorder;
+		$this->logger = $runtime->logger;
+		parent::__construct(time: $runtime->time);
 
 		$this->setInterval(seconds: 86400);
 

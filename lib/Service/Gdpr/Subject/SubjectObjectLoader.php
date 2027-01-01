@@ -58,37 +58,59 @@ class SubjectObjectLoader {
 	 * The uuid is preferred over the numeric id. An entry naming neither
 	 * loads nothing.
 	 *
-	 * @param array{object_id: int, object_uuid: string} $entry        Grouped entry.
-	 * @param bool                                       $rbac         Apply RBAC.
-	 * @param bool                                       $multitenancy Apply tenant scope.
+	 * @param array{object_id: int, object_uuid: string} $entry Grouped entry.
+	 * @param SubjectReadScope                           $scope The RBAC and tenant scoping to load under.
 	 *
 	 * @return ObjectEntity|null Null when absent or not authorised.
 	 *
 	 * @spec openspec/specs/gdpr-data-subject-rights/spec.md#requirement-consumable-rbac-tenant-scoped-data-subject-request-service
 	 */
-	public function loadEntry(array $entry, bool $rbac, bool $multitenancy): ?ObjectEntity {
+	public function loadEntry(array $entry, SubjectReadScope $scope): ?ObjectEntity {
 		$identifier = $this->identifierOf(entry: $entry);
 		if ($identifier === 0) {
 			return null;
 		}
 
+		return $this->findOrNull(identifier: $identifier, scope: $scope);
+	}//end loadEntry()
+
+	/**
+	 * Find an object by identifier under the scope, or null when it is absent or not authorised.
+	 *
+	 * @param int|string       $identifier The numeric id or the uuid.
+	 * @param SubjectReadScope $scope      The RBAC and tenant scoping to load under.
+	 *
+	 * @return ObjectEntity|null
+	 */
+	private function findOrNull(int|string $identifier, SubjectReadScope $scope): ?ObjectEntity {
 		try {
 			return $this->objectMapper->find(
 				$identifier,
-				_rbac: $rbac,
-				_multitenancy: $multitenancy
+				_rbac: $scope->rbac,
+				_multitenancy: $scope->multitenancy
 			);
 		} catch (DoesNotExistException $e) {
 			return null;
 		} catch (\Throwable $e) {
-			$this->logger->debug(
-				message: '[DSR] Object load skipped (not found or not authorised)',
-				context: ['identifier' => $identifier, 'error' => $e->getMessage()]
-			);
+			$this->logSkipped(identifier: $identifier, error: $e->getMessage());
 			return null;
 		}//end try
+	}//end findOrNull()
 
-	}//end loadEntry()
+	/**
+	 * Record an object that could not be loaded for the request.
+	 *
+	 * @param int|string $identifier The numeric id or the uuid.
+	 * @param string     $error      Why the load failed.
+	 *
+	 * @return void
+	 */
+	private function logSkipped(int|string $identifier, string $error): void {
+		$this->logger->debug(
+			message: '[DSR] Object load skipped (not found or not authorised)',
+			context: ['identifier' => $identifier, 'error' => $error]
+		);
+	}//end logSkipped()
 
 	/**
 	 * Load a single object by id/uuid, with RBAC and tenant scoping on.

@@ -15,7 +15,7 @@
  *
  * @link https://OpenRegister.app
  *
- * @spec openspec/changes/import-preview-and-conflict-policy/specs/data-import-export/spec.md#REQ-IPC-006
+ * @spec openspec/specs/data-import-export/spec.md#requirement-a-whole-base-from-another-product-is-imported-as-one-job-req-ipc-006
  */
 
 declare(strict_types=1);
@@ -42,7 +42,7 @@ use InvalidArgumentException;
  * linked records (an object or a list of them); a bare number is the link
  * count the records API gives by default and reads as no link.
  *
- * @spec openspec/changes/import-preview-and-conflict-policy/specs/data-import-export/spec.md#REQ-IPC-006
+ * @spec openspec/specs/data-import-export/spec.md#requirement-a-whole-base-from-another-product-is-imported-as-one-job-req-ipc-006
  */
 final class NocoDbBaseReader implements BaseSetReaderInterface {
 
@@ -79,7 +79,7 @@ final class NocoDbBaseReader implements BaseSetReaderInterface {
 	 *
 	 * @param BaseExportDocuments|null $documents Reads the export's JSON documents; a fresh one when left out.
 	 *
-	 * @spec openspec/changes/import-preview-and-conflict-policy/specs/data-import-export/spec.md#REQ-IPC-006
+	 * @spec openspec/specs/data-import-export/spec.md#requirement-a-whole-base-from-another-product-is-imported-as-one-job-req-ipc-006
 	 */
 	public function __construct(?BaseExportDocuments $documents=null) {
 		$this->documents = ($documents ?? new BaseExportDocuments());
@@ -91,7 +91,7 @@ final class NocoDbBaseReader implements BaseSetReaderInterface {
 	 *
 	 * @return string
 	 *
-	 * @spec openspec/changes/import-preview-and-conflict-policy/specs/data-import-export/spec.md#REQ-IPC-006
+	 * @spec openspec/specs/data-import-export/spec.md#requirement-a-whole-base-from-another-product-is-imported-as-one-job-req-ipc-006
 	 */
 	#[\Override]
 	public function format(): string {
@@ -107,7 +107,7 @@ final class NocoDbBaseReader implements BaseSetReaderInterface {
 	 *
 	 * @throws InvalidArgumentException When the file is not a NocoDB base export.
 	 *
-	 * @spec openspec/changes/import-preview-and-conflict-policy/specs/data-import-export/spec.md#REQ-IPC-006
+	 * @spec openspec/specs/data-import-export/spec.md#requirement-a-whole-base-from-another-product-is-imported-as-one-job-req-ipc-006
 	 */
 	#[\Override]
 	public function read(string $filePath): BaseSet {
@@ -343,9 +343,9 @@ final class NocoDbBaseReader implements BaseSetReaderInterface {
 	/**
 	 * The field-type tables, read once per process from nocodb-field-types.json beside this class.
 	 *
-	 * `computed` lists the NocoDB column types without a stored value of their own, which are not
-	 * read as columns; `types` maps NocoDB column types to the neutral BaseColumn type they read as.
-	 * Any other type reads as a string.
+	 * `computed` lists the NocoDB column types without a stored value of their own (formula, rollup,
+	 * lookup and the like), which are not read as columns; `types` maps NocoDB column types to the
+	 * neutral BaseColumn type they read as. Any other type reads as a string.
 	 *
 	 * @return array{computed: list<string>, types: array<string, string>} The tables.
 	 */

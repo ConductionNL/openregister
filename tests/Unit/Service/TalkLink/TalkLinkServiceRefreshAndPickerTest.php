@@ -24,6 +24,8 @@ use OCP\App\IAppManager;
 use OCP\IL10N;
 use OCP\IUser;
 use OCP\IUserSession;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\Attributes\RunInSeparateProcess;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
@@ -31,20 +33,19 @@ use Psr\Container\ContainerInterface;
 use Psr\Log\LoggerInterface;
 use RuntimeException;
 
-/**
- * @covers \OCA\OpenRegister\Service\TalkLinkService
- * @covers \OCA\OpenRegister\Service\TalkLink\RoomRefreshRun
- * @covers \OCA\OpenRegister\Service\TalkLink\RoomPickerQuery
- * @covers \OCA\OpenRegister\Service\TalkLink\RoomPickerRun
- * @covers \OCA\OpenRegister\Service\TalkLink\TalkViewer
- * @uses \OCA\OpenRegister\Db\TalkLink
- * @uses \OCA\OpenRegister\Service\LinkServiceRuntime
- * @uses \OCA\OpenRegister\Service\TalkLink\TalkGateway
- * @uses \OCA\OpenRegister\Service\TalkLink\TalkLinkFactory
- * @uses \OCA\OpenRegister\Service\TalkLink\TalkRoomFields
- * @uses \OCA\OpenRegister\Service\TalkLink\TalkSession
- * @uses \OCA\OpenRegister\AppInfo\ClassAliasMap
- */
+#[CoversClass(\OCA\OpenRegister\Service\TalkLinkService::class)]
+#[CoversClass(\OCA\OpenRegister\Service\TalkLink\RoomRefreshRun::class)]
+#[CoversClass(\OCA\OpenRegister\Service\TalkLink\RoomPickerQuery::class)]
+#[CoversClass(\OCA\OpenRegister\Service\TalkLink\RoomPickerRun::class)]
+#[CoversClass(\OCA\OpenRegister\Service\TalkLink\TalkViewer::class)]
+#[UsesClass(\OCA\OpenRegister\Db\TalkLink::class)]
+#[UsesClass(\OCA\OpenRegister\Service\LinkServiceRuntime::class)]
+#[UsesClass(\OCA\OpenRegister\Service\TalkLink\TalkGateway::class)]
+#[UsesClass(\OCA\OpenRegister\Service\TalkLink\TalkInviter::class)]
+#[UsesClass(\OCA\OpenRegister\Service\TalkLink\TalkLinkFactory::class)]
+#[UsesClass(\OCA\OpenRegister\Service\TalkLink\TalkRoomFields::class)]
+#[UsesClass(\OCA\OpenRegister\Service\TalkLink\TalkSession::class)]
+#[UsesClass(\OCA\OpenRegister\AppInfo\ClassAliasMap::class)]
 final class TalkLinkServiceRefreshAndPickerTest extends TestCase {
 
 	private const MANAGER = 'OCA\\Talk\\Manager';

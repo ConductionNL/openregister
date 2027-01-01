@@ -1,10 +1,11 @@
-/**
+/*!
  * Saving the settings of a vectorization settings modal.
  *
  * @spec exclude UI plumbing shared by the vectorization settings modals.
  * @license EUPL-1.2
  * @copyright 2026 Conduction B.V.
  */
+
 import { showError, showSuccess } from '@nextcloud/dialogs'
 import { translate as t } from '@nextcloud/l10n'
 

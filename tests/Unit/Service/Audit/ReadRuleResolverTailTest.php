@@ -20,36 +20,42 @@ use OCA\OpenRegister\Db\SchemaMapperInterface;
 use OCA\OpenRegister\Service\Audit\ReadRuleCaller;
 use OCA\OpenRegister\Service\Audit\ReadRuleCallers;
 use OCA\OpenRegister\Service\Audit\ReadRuleResolver;
+use OCA\OpenRegister\Service\Audit\ReadRuleSchemaBlocks;
+use OCA\OpenRegister\Service\Audit\ReadRuleRequests;
+use OCA\OpenRegister\Service\Audit\ReadRuleBlock;
 use OCA\OpenRegister\Service\ConditionMatcher;
 use OCA\OpenRegister\Service\ConditionUserResolvers;
 use OCA\OpenRegister\Service\OperatorEvaluator;
 use OCP\IGroupManager;
 use OCP\IUser;
 use OCP\IUserSession;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Container\ContainerInterface;
 use Psr\Log\NullLogger;
 
 /**
  * A `match` clause reads the plain object data of an object that has no match envelope.
- *
- * @covers \OCA\OpenRegister\Service\Audit\ReadRuleResolver
- * @covers \OCA\OpenRegister\Service\Audit\ReadRuleRequests
- * @uses \OCA\OpenRegister\Kernel\Contracts\ReadRuleMatch
- * @uses \OCA\OpenRegister\Service\Audit\ReadRuleCaller
- * @uses \OCA\OpenRegister\Service\Audit\RuleDigest
- * @uses \OCA\OpenRegister\Service\ConditionMatcher
- * @uses \OCA\OpenRegister\Service\ConditionUserResolvers
- * @uses \OCA\OpenRegister\Service\Object\GroupRuleEntries
- * @uses \OCA\OpenRegister\Service\Object\GroupRuleRequest
- * @uses \OCA\OpenRegister\Service\OperatorEvaluator
- * @uses \OCA\OpenRegister\Service\Rbac\McpScope
- * @uses \OCA\OpenRegister\Service\Rbac\NestedMatchPath
- * @uses \OCA\OpenRegister\Service\Rbac\RecordMetadataConditions
- * @uses \OCA\OpenRegister\Service\Rbac\UndeclaredPropertyConditions
- * @uses \OCA\OpenRegister\Service\Audit\ReadRuleCallers
- * @uses \OCA\OpenRegister\AppInfo\ClassAliasMap
  */
+#[CoversClass(\OCA\OpenRegister\Service\Audit\ReadRuleResolver::class)]
+#[CoversClass(\OCA\OpenRegister\Service\Audit\ReadRuleRequests::class)]
+#[UsesClass(\OCA\OpenRegister\Kernel\Contracts\ReadRuleMatch::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Audit\ReadRuleCaller::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Audit\RuleDigest::class)]
+#[UsesClass(\OCA\OpenRegister\Service\ConditionMatcher::class)]
+#[UsesClass(\OCA\OpenRegister\Service\ConditionUserResolvers::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Object\GroupRuleEntries::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Object\GroupRuleRequest::class)]
+#[UsesClass(\OCA\OpenRegister\Service\OperatorEvaluator::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Rbac\McpScope::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Rbac\NestedMatchPath::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Rbac\RecordMetadataConditions::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Rbac\UndeclaredPropertyConditions::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Audit\ReadRuleCallers::class)]
+#[UsesClass(\OCA\OpenRegister\AppInfo\ClassAliasMap::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Audit\ReadRuleBlock::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Audit\ReadRuleSchemaBlocks::class)]
 final class ReadRuleResolverTailTest extends TestCase {
 
 	/**
@@ -63,15 +69,14 @@ final class ReadRuleResolverTailTest extends TestCase {
 		$session = $this->createMock(IUserSession::class);
 		$session->method('getUser')->willReturn($user);
 		$resolver = new ReadRuleResolver(
-			schemas: $this->createMock(SchemaMapperInterface::class),
+			blocks: new ReadRuleSchemaBlocks(schemas: $this->createMock(SchemaMapperInterface::class), logger: new NullLogger()),
 			callers: new ReadRuleCallers(userSession: $session, groupManager: $this->createMock(IGroupManager::class)),
 			conditionMatcher: new ConditionMatcher(
 				new ConditionUserResolvers($session),
 				$this->createMock(ContainerInterface::class),
 				new OperatorEvaluator(logger: new NullLogger()),
 				new NullLogger()
-			),
-			logger: new NullLogger()
+			)
 		);
 		$rule = ['group' => 'behandelaars', 'match' => ['behandelaar' => '$userId']];
 		$object = $this->createMock(ObjectEntityInterface::class);
@@ -79,7 +84,10 @@ final class ReadRuleResolverTailTest extends TestCase {
 		$object->method('getOwner')->willReturn('creator');
 		$object->method('getOrganisation')->willReturn(null);
 
-		$match = $resolver->matchFor(['read' => [$rule]], '1.0.0', $object, new ReadRuleCaller(userId: 'jan', groups: ['behandelaars'], administrator: false));
+		$match = $resolver->matchFor(
+			new ReadRuleBlock(authorization: ['read' => [$rule]], version: '1.0.0'),
+			new ReadRuleRequests(caller: new ReadRuleCaller(userId: 'jan', groups: ['behandelaars'], administrator: false), object: $object)
+		);
 
 		$this->assertNotNull($match);
 		$this->assertSame($rule, $match->rule);

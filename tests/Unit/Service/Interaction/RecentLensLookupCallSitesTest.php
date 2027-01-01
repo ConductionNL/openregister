@@ -55,6 +55,7 @@ class RecentLensLookupCallSitesTest extends TestCase {
 		'lib/Controller/ObjectShareLinkController.php' => ['show'],
 		// pdfDownload is show's download step (split out in #15218).
 		'lib/Controller/RecordPdfController.php' => ['pdfDownload'],
+		// forTarget is RecordPdfController::show's download step once it moved to its own class in #16549.
 		// readPublic is resolve's read of the token's object (split out for unit size).
 		'lib/Service/CaseTokenService.php' => ['readPublic'],
 		'lib/Service/ObjectServiceMapperAdapter.php' => ['find'],
@@ -76,7 +77,8 @@ class RecentLensLookupCallSitesTest extends TestCase {
 		'lib/Service/Edepot/MdtoContainment.php' => ['nameOf'],
 		'lib/Service/Object/SaveObject/InverseWriteBack.php' => ['writeToTarget'],
 		'lib/Service/Object/ObjectActivityAudit.php' => ['record'],
-		'lib/Service/Object/ClassificationFloorCheck.php' => ['check'],
+		// The read in referencedData is check's read of the referenced object (split out for unit size); $objects is the MagicMapperInterface.
+		'lib/Service/Object/ClassificationFloorCheck.php' => ['referencedData'],
 		'lib/Service/Integration/ContactCasesReader.php' => ['read'],
 	];
 

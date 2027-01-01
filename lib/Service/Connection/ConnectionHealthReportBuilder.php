@@ -43,6 +43,8 @@ use OCP\IL10N;
  * Turn connection and run rows into the report's three parts and its CSV.
  *
  * @spec openspec/specs/scheduled-report-jobs/spec.md#requirement-the-report-says-what-needs-attention-and-what-each-source-delivered
+ *
+ * @phpstan-type LookbackBounds array{previous: int, start: int, end: int}
  */
 class ConnectionHealthReportBuilder {
 
@@ -119,12 +121,12 @@ class ConnectionHealthReportBuilder {
 	public function build(int $lookbackHours, DateTimeImmutable $now): ConnectionHealthReport {
 		$connections = $this->reader->rows(schemaSlug: 'app_connection', limit: self::CONNECTION_CAP);
 		$runs = $this->reader->rows(schemaSlug: 'synchronization_run', limit: self::RUN_CAP, sort: ['startedAt' => 'DESC']);
-		$window = $this->window(runs: $runs, lookbackHours: $lookbackHours, now: $now);
+		$window = $this->window(runs: $runs, bounds: self::bounds(lookbackHours: $lookbackHours, now: $now));
 		$sources = $this->sourceRows(runs: $window->current, names: $window->names);
 
 		return $this->writer->report(
 			parts: new ConnectionHealthParts(
-				attention: $this->attention->rows(connections: $connections, sources: $sources, window: $window),
+				attention: [...$this->attention->connectionRows(connections: $connections), ...$this->attention->runRows(sources: $sources, window: $window)],
 				sources: $sources,
 				all: $this->connectionRows(connections: $connections),
 				notes: $this->capNotes(connectionCount: count($connections), runCount: count($runs))
@@ -134,22 +136,38 @@ class ConnectionHealthReportBuilder {
 	}//end build()
 
 	/**
+	 * The lookback's bounds in Unix time: where the window of the same length before it starts,
+	 * where the lookback starts, and where it ends.
+	 *
+	 * @param int               $lookbackHours The lookback, in hours.
+	 * @param DateTimeImmutable $now           The end of the lookback.
+	 *
+	 * @return array The bounds.
+	 *
+	 * @phpstan-return LookbackBounds
+	 */
+	private static function bounds(int $lookbackHours, DateTimeImmutable $now): array {
+		$end   = $now->getTimestamp();
+		$start = ($end - ($lookbackHours * 3600));
+
+		return ['previous' => ($start - ($lookbackHours * 3600)), 'start' => $start, 'end' => $end];
+	}//end bounds()
+
+	/**
 	 * The runs of the lookback and of the window of the same length before it, with their names.
 	 *
-	 * @param array<int, array<string, mixed>> $runs          The runs read, newest first.
-	 * @param int                              $lookbackHours The lookback, in hours.
-	 * @param DateTimeImmutable                $now           The end of the lookback.
+	 * @param array<int, array<string, mixed>> $runs   The runs read, newest first.
+	 * @param array                            $bounds The lookback's bounds in Unix time.
+	 *
+	 * @phpstan-param LookbackBounds $bounds
 	 *
 	 * @return ConnectionRunWindow The window.
 	 */
-	private function window(array $runs, int $lookbackHours, DateTimeImmutable $now): ConnectionRunWindow {
-		$windowStart = ($now->getTimestamp() - ($lookbackHours * 3600));
-		$previousStart = ($windowStart - ($lookbackHours * 3600));
-
+	private function window(array $runs, array $bounds): ConnectionRunWindow {
 		return new ConnectionRunWindow(
-			current: $this->runsBetween(runs: $runs, from: $windowStart, to: $now->getTimestamp()),
-			previous: $this->runsBetween(runs: $runs, from: $previousStart, to: $windowStart),
-			now: $now->getTimestamp(),
+			current: $this->runsBetween(runs: $runs, span: ['from' => $bounds['start'], 'to' => $bounds['end']]),
+			previous: $this->runsBetween(runs: $runs, span: ['from' => $bounds['previous'], 'to' => $bounds['start']]),
+			now: $bounds['end'],
 			names: $this->synchronizationNames()
 		);
 	}//end window()
@@ -201,12 +219,13 @@ class ConnectionHealthReportBuilder {
 	 * The runs that started in [from, to).
 	 *
 	 * @param array<int, array<string, mixed>> $runs The runs.
-	 * @param int                              $from Unix time, inclusive.
-	 * @param int                              $to   Unix time, exclusive.
+	 * @param array{from: int, to: int}        $span Unix times: from inclusive, to exclusive.
 	 *
 	 * @return array<int, array<string, mixed>> The runs in the window.
 	 */
-	private function runsBetween(array $runs, int $from, int $to): array {
+	private function runsBetween(array $runs, array $span): array {
+		['from' => $from, 'to' => $to] = $span;
+
 		return array_values(
 			array_filter(
 				$runs,

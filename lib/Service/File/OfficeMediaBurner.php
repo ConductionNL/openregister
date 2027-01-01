@@ -85,9 +85,8 @@ class OfficeMediaBurner {
 	/**
 	 * The media parts of an office file, in archive order.
 	 *
-	 * @param string $bytes    The office file.
-	 * @param string $mimeType Its type.
-	 * @param string $fileName Its name, for the refusal.
+	 * @param OfficeDocument $document The office file and its type.
+	 * @param string         $fileName Its name, for the refusal.
 	 *
 	 * @throws ImageRegionNotBurnableException When the file is not a readable archive.
 	 *
@@ -95,10 +94,10 @@ class OfficeMediaBurner {
 	 *
 	 * @spec openspec/specs/image-anonymisation/spec.md#requirement-decided-regions-are-burned-into-the-pixels-req-ais-003
 	 */
-	public function mediaParts(string $bytes, string $mimeType, string $fileName): array {
-		$zip = $this->open(bytes: $bytes, fileName: $fileName);
+	public function mediaParts(OfficeDocument $document, string $fileName): array {
+		$zip = $this->open(bytes: $document->bytes, fileName: $fileName);
 		try {
-			return $this->partsOf(zip: $zip['archive'], folder: (self::MEDIA_FOLDERS[$mimeType] ?? ''));
+			return $this->partsOf(zip: $zip['archive'], folder: (self::MEDIA_FOLDERS[$document->mimeType] ?? ''));
 		} finally {
 			$zip['archive']->close();
 			unlink($zip['path']);
@@ -179,12 +178,11 @@ class OfficeMediaBurner {
 	private function burnParts(ZipArchive $archive, array $burn): void {
 		$fileName = $burn['fileName'];
 		foreach ($burn['byPart'] as $part => $partRegions) {
-			$burned = $this->burner->burn(
+			$image  = new TypedImage(
 				bytes: (string)$archive->getFromName($part),
-				mimeType: $this->imageTypeOf(part: ['name' => $part, 'region' => $partRegions[0]], fileName: $fileName),
-				regions: $partRegions,
-				fileName: $fileName
+				mimeType: $this->imageTypeOf(part: ['name' => $part, 'region' => $partRegions[0]], fileName: $fileName)
 			);
+			$burned = $this->burner->burn(image: $image, regions: new FileRegions(regions: $partRegions, fileName: $fileName));
 			$archive->addFromString($part, $burned);
 		}
 	}//end burnParts()

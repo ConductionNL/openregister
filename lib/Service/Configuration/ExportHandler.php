@@ -164,17 +164,28 @@ class ExportHandler {
 		$this->addMappings(run: $run);
 		$this->addFlows(run: $run);
 
-		// Declare the RBAC groups this configuration depends on, in the OAS-native
-		// slot. Without this the export is LOSSY: OasService emits the same scope
-		// map for API consumers, but the configuration document never carried it,
-		// so exporting a register and re-importing it silently dropped every group
-		// declaration and left the importer nothing to provision.
+		return $this->withDeclaredScopes(openApiSpec: $run->openApiSpec);
+	}//end exportConfig()
+
+	/**
+	 * The export document with the RBAC groups this configuration depends on, in the OAS-native slot.
+	 *
+	 * Without this the export is LOSSY: OasService emits the same scope map for
+	 * API consumers, but the configuration document never carried it, so
+	 * exporting a register and re-importing it silently dropped every group
+	 * declaration and left the importer nothing to provision.
+	 *
+	 * @param array<string, mixed> $openApiSpec The export document.
+	 *
+	 * @return array<string, mixed> The document, with the declared scopes when a group collector is wired.
+	 */
+	private function withDeclaredScopes(array $openApiSpec): array {
 		if ($this->groupCollector === null) {
-			return $run->openApiSpec;
+			return $openApiSpec;
 		}
 
-		return (new ExportDeclaredScopes(collector: $this->groupCollector))->attach(openApiSpec: $run->openApiSpec);
-	}//end exportConfig()
+		return (new ExportDeclaredScopes(collector: $this->groupCollector))->attach(openApiSpec: $openApiSpec);
+	}//end withDeclaredScopes()
 
 	/**
 	 * The export document before any register is added: the OAS version, empty components and the header.
@@ -353,23 +364,29 @@ class ExportHandler {
 		$openApiSpec['components']['registers'][$registerSlug]['schemas'] = [];
 
 		$schemas = $this->mappers->registers->getSchemasByRegisterId($register->getId());
-		$slugs = new ExportSlugMaps(
-			schemaSlugs: $this->mappers->schemas->getIdToSlugMap(),
-			registerSlugs: $this->mappers->registers->getIdToSlugMap()
-		);
+		$slugs   = $this->exportSlugMaps();
 
 		foreach ($schemas as $schema) {
 			$this->schemasMap[$schema->getId()] = $schema;
 
-			$openApiSpec['components']['schemas'][$schema->getSlug()] = $this->exportSchema(
-				schema: $schema,
-				slugs: $slugs
-			);
+			$openApiSpec['components']['schemas'][$schema->getSlug()] = $this->exportSchema(schema: $schema, slugs: $slugs);
 			$openApiSpec['components']['registers'][$registerSlug]['schemas'][] = $schema->getSlug();
 		}
 
 		return $openApiSpec;
 	}//end withRegisterAndSchemas()
+
+	/**
+	 * The id-to-slug maps of every schema and register.
+	 *
+	 * @return ExportSlugMaps The maps.
+	 */
+	private function exportSlugMaps(): ExportSlugMaps {
+		return new ExportSlugMaps(
+			schemaSlugs: $this->mappers->schemas->getIdToSlugMap(),
+			registerSlugs: $this->mappers->registers->getIdToSlugMap()
+		);
+	}//end exportSlugMaps()
 
 	/**
 	 * A register's objects, with their register and schema named by slug where known.
@@ -383,29 +400,49 @@ class ExportHandler {
 	private function exportRegisterObjects(Register $register): array {
 		$objects = [];
 		foreach ($this->registerObjects(register: $register) as $entity) {
-			$object = $entity->jsonSerialize();
-			$registerId = (int)$object['@self']['register'];
-			$schemaId = (int)$object['@self']['schema'];
-			if ($this->readableObjects !== null) {
-				$object = $this->readableObjects->project(
-					object: $entity,
-					schema: ($this->schemasMap[$schemaId] ?? null),
-					serialised: $object
-				);
-			}
-			if (isset($this->registersMap[$registerId]) === true) {
-				$object['@self']['register'] = $this->registersMap[$registerId]->getSlug();
-			}
-
-			if (isset($this->schemasMap[$schemaId]) === true) {
-				$object['@self']['schema'] = $this->schemasMap[$schemaId]->getSlug();
-			}
-
-			$objects[] = self::withImportableSlug(object: $object);
+			$objects[] = $this->exportedObject(entity: $entity);
 		}
 
 		return $objects;
 	}//end exportRegisterObjects()
+
+	/**
+	 * One object as the export carries it: read-projected, slugs for register and schema, importable slug.
+	 *
+	 * @param ObjectEntity $entity The stored object entity.
+	 *
+	 * @return array<string, mixed> The exported object.
+	 */
+	private function exportedObject(ObjectEntity $entity): array {
+		$object = $entity->jsonSerialize();
+		if ($this->readableObjects !== null) {
+			$schema = ($this->schemasMap[(int)$object['@self']['schema']] ?? null);
+			$object = $this->readableObjects->project(object: $entity, schema: $schema, serialised: $object);
+		}
+
+		return self::withImportableSlug(object: $this->withSlugs(object: $object));
+	}//end exportedObject()
+
+	/**
+	 * The object with its register and schema ids replaced by their slugs, where they are known.
+	 *
+	 * @param array<string, mixed> $object The serialised object.
+	 *
+	 * @return array<string, mixed> The object with slugs.
+	 */
+	private function withSlugs(array $object): array {
+		$registerId = (int)$object['@self']['register'];
+		$schemaId   = (int)$object['@self']['schema'];
+		if (isset($this->registersMap[$registerId]) === true) {
+			$object['@self']['register'] = $this->registersMap[$registerId]->getSlug();
+		}
+
+		if (isset($this->schemasMap[$schemaId]) === true) {
+			$object['@self']['schema'] = $this->schemasMap[$schemaId]->getSlug();
+		}
+
+		return $object;
+	}//end withSlugs()
 
 	/**
 	 * An exported object with a slug the import can find it by.

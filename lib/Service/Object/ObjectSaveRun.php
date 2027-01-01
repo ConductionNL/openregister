@@ -24,6 +24,8 @@ declare(strict_types=1);
 
 namespace OCA\OpenRegister\Service\Object;
 
+use OCA\OpenRegister\Db\ObjectEntity;
+
 /**
  * What one ObjectService::saveObject() call carries from step to step.
  *
@@ -37,6 +39,16 @@ final class ObjectSaveRun {
 	 * @var boolean
 	 */
 	public bool $isCreate = false;
+
+	/**
+	 * The stored row the permission check found and judged, when the caller may see it.
+	 *
+	 * The later checks of the same save (transfer, append-only, folder binding) read
+	 * this row instead of finding the same identifier again (openregister#21028).
+	 *
+	 * @var ObjectEntity|null
+	 */
+	public ?ObjectEntity $stored = null;
 
 	/**
 	 * Constructor.

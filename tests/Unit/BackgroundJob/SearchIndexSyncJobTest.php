@@ -31,6 +31,8 @@ use OCP\DB\IResult;
 use OCP\IAppConfig;
 use OCP\IConfig;
 use OCP\IDBConnection;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
@@ -152,12 +154,10 @@ final class InMemorySearchIndexState extends SearchIndexState {
 	}//end markCut()
 }//end class
 
-/**
- * @covers \OCA\OpenRegister\BackgroundJob\SearchIndexSyncJob
- * @covers \OCA\OpenRegister\Service\Search\SearchIndex\SearchIndexObjectTables
- * @uses \OCA\OpenRegister\Service\Search\SearchIndex\SearchIndexState
- * @uses \OCA\OpenRegister\Service\Search\SearchIndex\SearchIndexText
- */
+#[CoversClass(\OCA\OpenRegister\BackgroundJob\SearchIndexSyncJob::class)]
+#[CoversClass(\OCA\OpenRegister\Service\Search\SearchIndex\SearchIndexObjectTables::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Search\SearchIndex\SearchIndexState::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Search\SearchIndex\SearchIndexText::class)]
 class SearchIndexSyncJobTest extends TestCase {
 
 	/**
@@ -305,9 +305,10 @@ class SearchIndexSyncJobTest extends TestCase {
 
 		return new SearchIndexSyncJob(
 			time: $this->createMock(ITimeFactory::class),
-			objectTables: new SearchIndexObjectTables(db: $db, config: $config, logger: $this->logger),
-			store: $this->store,
-			state: $this->state
+			sources: new \OCA\OpenRegister\BackgroundJob\Support\SearchIndexSyncSources(
+				objectTables: new SearchIndexObjectTables(db: $db, config: $config, logger: $this->logger),
+				index: new \OCA\OpenRegister\BackgroundJob\Support\SearchIndexSyncIndex(store: $this->store, state: $this->state)
+			)
 		);
 	}//end job()
 

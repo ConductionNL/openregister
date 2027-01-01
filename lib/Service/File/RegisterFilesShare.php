@@ -121,9 +121,25 @@ final class RegisterFilesShare {
 			return $this->refuse(shares: $ours, context: ['register' => $register->getId(), 'group' => $setting['group'], 'reasons' => $reasons]);
 		}
 
-		$this->keepOne(folder: $folder, shares: $ours, setting: $setting);
-		return $this->result(state: self::SHARED, reasons: []);
+		return $this->ensureShared(folder: $folder, setting: $setting, ours: $ours);
 	}//end reconcileFolder()
+
+	/**
+	 * Keep the first of our shares that matches the setting, or create one when none does.
+	 *
+	 * @param Folder                                   $folder  The register folder.
+	 * @param array{group: string, permission: string} $setting The parsed setting.
+	 * @param list<IShare>                             $ours    Our current group shares.
+	 *
+	 * @return array{state: string, reasons: list<string>} The folder is shared, with no refusal.
+	 */
+	private function ensureShared(Folder $folder, array $setting, array $ours): array {
+		if ($this->keepFirstMatch(shares: $ours, setting: $setting) === false) {
+			$this->createShare(folder: $folder, setting: $setting);
+		}
+
+		return $this->result(state: self::SHARED, reasons: []);
+	}//end ensureShared()
 
 	/**
 	 * Remove our shares and log why the setting was refused.
@@ -139,21 +155,6 @@ final class RegisterFilesShare {
 
 		return $this->result(state: self::REFUSED, reasons: $context['reasons']);
 	}//end refuse()
-
-	/**
-	 * Keep exactly one share of ours that matches the setting; remove the rest, create it if missing.
-	 *
-	 * @param Folder                                   $folder  The register folder.
-	 * @param list<IShare>                             $shares  Our current group shares on it.
-	 * @param array{group: string, permission: string} $setting The parsed setting.
-	 *
-	 * @return void
-	 */
-	private function keepOne(Folder $folder, array $shares, array $setting): void {
-		if ($this->keepFirstMatch(shares: $shares, setting: $setting) === false) {
-			$this->createShare(folder: $folder, setting: $setting);
-		}
-	}//end keepOne()
 
 	/**
 	 * Keep the first share that matches the setting and remove every other one.

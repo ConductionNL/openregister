@@ -28,22 +28,34 @@ namespace OCA\OpenRegister\Db\MagicMapper;
 final readonly class MagicUnionBatch {
 
 	/**
+	 * Also count every row the statement matches before paging.
+	 *
+	 * @var boolean
+	 */
+	public bool $withTotal;
+
+	/**
+	 * Project only the metadata and the order's property columns.
+	 *
+	 * @var boolean
+	 */
+	public bool $pageKeysOnly;
+
+	/**
 	 * Constructor.
 	 *
-	 * @param array         $query               Search parameters.
-	 * @param array         $registerSchemaPairs Register+schema pairs, already bounded by the caller.
-	 * @param array<string> $textColumns         The property columns that order as text.
-	 * @param bool          $withTotal           Also count every row the statement matches before paging.
-	 * @param bool          $pageKeysOnly        Project only the metadata and the order's property columns.
-	 *
-	 * @SuppressWarnings(PHPMD.BooleanArgumentFlag) The total is asked for by the single-statement path only; the search paths pick their page on keys
+	 * @param array                    $query               Search parameters.
+	 * @param array                    $registerSchemaPairs Register+schema pairs, already bounded by the caller.
+	 * @param array<string>            $textColumns         The property columns that order as text.
+	 * @param MagicUnionBatchMode|null $mode                Whether it counts its total and picks the page on keys; neither when null.
 	 */
 	public function __construct(
 		public array $query,
 		public array $registerSchemaPairs,
 		public array $textColumns=[],
-		public bool $withTotal=false,
-		public bool $pageKeysOnly=false,
+		?MagicUnionBatchMode $mode=null,
 	) {
+		$this->withTotal    = ($mode?->withTotal ?? false);
+		$this->pageKeysOnly = ($mode?->pageKeysOnly ?? false);
 	}//end __construct()
 }//end class

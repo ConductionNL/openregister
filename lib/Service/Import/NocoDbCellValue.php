@@ -20,7 +20,7 @@
  *
  * @link https://OpenRegister.app
  *
- * @spec openspec/changes/import-preview-and-conflict-policy/specs/data-import-export/spec.md#REQ-IPC-006
+ * @spec openspec/specs/data-import-export/spec.md#requirement-a-whole-base-from-another-product-is-imported-as-one-job-req-ipc-006
  */
 
 declare(strict_types=1);
@@ -30,7 +30,7 @@ namespace OCA\OpenRegister\Service\Import;
 /**
  * Turns one NocoDB cell into a neutral value.
  *
- * @spec openspec/changes/import-preview-and-conflict-policy/specs/data-import-export/spec.md#REQ-IPC-006
+ * @spec openspec/specs/data-import-export/spec.md#requirement-a-whole-base-from-another-product-is-imported-as-one-job-req-ipc-006
  */
 final class NocoDbCellValue
 {
@@ -64,7 +64,7 @@ final class NocoDbCellValue
      *
      * @return mixed
      *
-     * @spec openspec/changes/import-preview-and-conflict-policy/specs/data-import-export/spec.md#REQ-IPC-006
+     * @spec openspec/specs/data-import-export/spec.md#requirement-a-whole-base-from-another-product-is-imported-as-one-job-req-ipc-006
      */
     public function of(mixed $raw, string $type): mixed
     {
@@ -89,21 +89,30 @@ final class NocoDbCellValue
             return $this->linkIds(raw: $raw);
         }
 
-        if (in_array($type, self::WHOLE_NUMBERS, true) === true) {
-            return $this->wholeNumber(raw: $raw);
-        }
+        return match (true) {
+            in_array($type, self::WHOLE_NUMBERS, true) => $this->wholeNumber(raw: $raw),
+            in_array($type, self::DECIMALS, true) => $this->decimal(raw: $raw),
+            default => $this->byName(raw: $raw, type: $type),
+        };
+    }//end typed()
 
-        if (in_array($type, self::DECIMALS, true) === true) {
-            return $this->decimal(raw: $raw);
-        }
-
+    /**
+     * One non-empty cell of a column type known by its name.
+     *
+     * @param mixed  $raw  The cell, neither null nor an empty string.
+     * @param string $type The column type.
+     *
+     * @return mixed
+     */
+    private function byName(mixed $raw, string $type): mixed
+    {
         return match ($type) {
             'MultiSelect' => $this->options(raw: $raw),
             'Attachment' => BaseAttachments::fromCell(raw: $raw, keys: ['name' => 'title', 'size' => 'size', 'mime' => 'mimetype', 'url' => 'url']),
             'Checkbox' => (bool) $raw,
             default => $raw,
         };
-    }//end typed()
+    }//end byName()
 
     /**
      * The linked row ids of a link cell: one record object or a list of them; a bare count is no link.
@@ -122,15 +131,9 @@ final class NocoDbCellValue
             $raw = [$raw];
         }
 
-        $ids = [];
-        foreach ($raw as $link) {
-            $id = $this->linkId(link: $link);
-            if ($id !== null) {
-                $ids[] = $id;
-            }
-        }
+        $ids = array_map(fn (mixed $link): ?string => $this->linkId(link: $link), $raw);
 
-        return $ids;
+        return array_values(array_filter($ids, static fn (?string $id): bool => $id !== null));
     }//end linkIds()
 
     /**

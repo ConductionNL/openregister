@@ -116,7 +116,7 @@ class DeclarationValidator {
 			return $this->invalid(reason: 'the entry is not an object');
 		}
 
-		$shapeError = $this->shapeError(appId: $appId, key: $key, entry: $entry);
+		$shapeError = $this->shapeError(entry: $entry, origin: ['appId' => $appId, 'key' => $key]);
 		if ($shapeError !== null) {
 			return $this->invalid(reason: $shapeError);
 		}
@@ -125,13 +125,25 @@ class DeclarationValidator {
 			return ['valid' => true, 'reason' => '', 'lane' => self::LANE_APPROVAL];
 		}
 
+		return $this->narrowedOutcome(entry: $entry, catalogue: $catalogue);
+	}//end validate()
+
+	/**
+	 * The outcome of an entry that extends a catalogue entry: valid when it only narrows it.
+	 *
+	 * @param array<mixed>         $entry     The declared entry, which carries `extends`.
+	 * @param array<string, mixed> $catalogue The reviewed catalogue (`identifier => entry`).
+	 *
+	 * @return array{valid: bool, reason: string, lane: string} The outcome.
+	 */
+	private function narrowedOutcome(array $entry, array $catalogue): array {
 		$narrowingError = $this->narrowing->narrowingError(entry: $entry, catalogue: $catalogue);
 		if ($narrowingError !== null) {
 			return $this->invalid(reason: $narrowingError);
 		}
 
 		return ['valid' => true, 'reason' => '', 'lane' => self::LANE_NARROWING];
-	}//end validate()
+	}//end narrowedOutcome()
 
 	/**
 	 * A digest of one entry over a canonical serialisation (sorted keys, no whitespace).
@@ -171,17 +183,17 @@ class DeclarationValidator {
 	/**
 	 * The first shape problem of an entry, or null when the shape is sound.
 	 *
-	 * @param string               $appId The declaring app.
-	 * @param string               $key   The entry's key in the file.
-	 * @param array<string, mixed> $entry The entry.
+	 * @param array<string, mixed>              $entry  The entry.
+	 * @param array{appId: string, key: string} $origin The declaring app and the entry's key in the file.
 	 *
 	 * @return string|null The problem.
 	 */
-	private function shapeError(string $appId, string $key, array $entry): ?string {
+	private function shapeError(array $entry, array $origin): ?string {
 		return self::firstError(
 			errors: [
 				$this->fieldsError(entry: $entry),
-				$this->identifierError(appId: $appId, key: $key, entry: $entry),
+				self::keyError(identifier: ($entry['identifier'] ?? null), key: $origin['key']),
+				$this->namespaceError(identifier: $origin['key'], prefix: $origin['appId'] . ':'),
 				$this->titleError(title: ($entry['title'] ?? null)),
 				$this->baseUrlError(value: ($entry['baseUrl'] ?? null)),
 				$this->access->authSchemeError(scheme: ($entry['authScheme'] ?? null)),
@@ -258,22 +270,20 @@ class DeclarationValidator {
 	}//end baseUrlError()
 
 	/**
-	 * Whether the identifier is `<appId>:<localId>` for the declaring app, matching its key.
+	 * Whether the entry's identifier equals its key; the key's `<appId>:` namespace is checked by namespaceError.
 	 *
-	 * @param string               $appId The declaring app.
-	 * @param string               $key   The entry's key in the file.
-	 * @param array<string, mixed> $entry The entry.
+	 * @param mixed  $identifier The entry's identifier.
+	 * @param string $key        The entry's key in the file.
 	 *
 	 * @return string|null The problem.
 	 */
-	private function identifierError(string $appId, string $key, array $entry): ?string {
-		$identifier = ($entry['identifier'] ?? null);
+	private static function keyError(mixed $identifier, string $key): ?string {
 		if (is_string($identifier) === false || $identifier !== $key) {
 			return 'the identifier must equal its key';
 		}
 
-		return $this->namespaceError(identifier: $identifier, prefix: $appId . ':');
-	}//end identifierError()
+		return null;
+	}//end keyError()
 
 	/**
 	 * The problem with an identifier's namespace and local id, or null when it is `<prefix><localId>`.

@@ -26,7 +26,7 @@
  *
  * @link https://OpenRegister.app
  *
- * @spec openspec/changes/reimport-real-register-configuration/specs/register-descriptor-admin/spec.md
+ * @spec openspec/specs/register-descriptor-admin/spec.md
  */
 
 declare(strict_types=1);
@@ -52,7 +52,7 @@ final class DescriptorConfigIds implements DescriptorConfigIdsInterface {
 	 *
 	 * @return string The configuration id.
 	 *
-	 * @spec openspec/changes/reimport-real-register-configuration/specs/register-descriptor-admin/spec.md
+	 * @spec openspec/specs/register-descriptor-admin/spec.md
 	 */
 	public static function forFile(string $appId, string $file): string {
 		if ($appId !== self::SHARED) {

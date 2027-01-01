@@ -142,6 +142,8 @@ use OCA\OpenRegister\Service\TaskService;
 use OCA\OpenRegister\Contract\ObjectTaskReaderInterface;
 use OCA\OpenRegister\Service\Task\ObjectTaskReader;
 use OCP\AppFramework\Bootstrap\IRegistrationContext;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use OCA\OpenRegister\Kernel\Contracts\Integrations\ObjectDateEventsSourceInterface;
 use OCA\OpenRegister\Service\Calendar\ObjectCalendarFeedService;
@@ -152,18 +154,19 @@ use OCA\OpenRegister\Service\Lifecycle\TransitionEngine;
 use OCA\OpenRegister\Kernel\Contracts\SaveWarningsInterface;
 use OCA\OpenRegister\Service\Rules\SaveWarnings;
 
-/**
- * @covers \OCA\OpenRegister\Service\Flow\FlowWiring
- * @covers \OCA\OpenRegister\Service\Flow\FlowRunWiring
- * @covers \OCA\OpenRegister\Service\Flow\FlowTaskWiring
- * @covers \OCA\OpenRegister\Service\Flow\FlowTaskInboxWiring
- * @uses   \OCA\OpenRegister\Service\Flow\FlowRunAuthorization
- * @uses   \OCA\OpenRegister\Service\Flow\FlowRunnableGuard
- * @uses   \OCA\OpenRegister\Service\Flow\FlowRunContext
- * @uses   \OCA\OpenRegister\Service\Flow\RegistryStepDispatcher
- * @uses \OCA\OpenRegister\AppInfo\ClassAliasMap
- * @uses \OCA\OpenRegister\Kernel\Compat\DirectServiceAliases
- */
+#[CoversClass(\OCA\OpenRegister\Service\Flow\FlowWiring::class)]
+#[CoversClass(\OCA\OpenRegister\Service\Flow\FlowRunWiring::class)]
+#[CoversClass(\OCA\OpenRegister\Service\Flow\FlowTaskWiring::class)]
+#[CoversClass(\OCA\OpenRegister\Service\Flow\FlowTaskInboxWiring::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Flow\FlowRunAuthorization::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Flow\FlowRunnableGuard::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Flow\FlowRunContext::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Flow\RegistryStepDispatcher::class)]
+#[UsesClass(\OCA\OpenRegister\AppInfo\ClassAliasMap::class)]
+#[UsesClass(\OCA\OpenRegister\Kernel\Compat\DirectServiceAliases::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Service\BindingMap::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Service\ContractBindings::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Service\Flow\FlowRegistrar::class)]
 final class FlowWiringTest extends TestCase {
 
 	/**
@@ -293,15 +296,16 @@ final class FlowWiringTest extends TestCase {
 	}//end testTheOverdueTaskPortIsAnsweredByTheOverdueTaskQuery()
 
 	/**
-	 * The run-record port of the notification dispatcher (Notifications) is answered by Processes; the watcher ports are bound in Notifications' own map.
+	 * The run-record port of the notification dispatcher (Notifications) is answered by Processes.
+	 *
+	 * The watcher ports are bound by the Notifications area itself (NotificationsServiceBindings).
 	 *
 	 * @return void
 	 */
 	public function testTheNotificationPortsAreAnsweredByProcesses(): void {
 		self::assertSame(AutomationRecordWriter::class, ($this->aliases[NotificationRunRecorderInterface::class] ?? null));
 		self::assertTrue(is_a(AutomationRecordWriter::class, NotificationRunRecorderInterface::class, true));
-		self::assertArrayNotHasKey(key: ObjectWatchersInterface::class, array: FlowWiring::bindings());
-		self::assertArrayNotHasKey(key: ObjectWatchMarkersInterface::class, array: FlowWiring::bindings());
+		self::assertArrayNotHasKey(ObjectWatchersInterface::class, $this->aliases);
 	}//end testTheNotificationPortsAreAnsweredByProcesses()
 
 	/**
@@ -328,7 +332,7 @@ final class FlowWiringTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/archive/2026-12-05-flow-calendar-and-webhook-triggers/tasks.md#1-calendar-trigger
+	 * @spec openspec/specs/flow-engine/spec.md
 	 */
 	public function testTheCalendarAndWebhookTriggerNodesAreBoundByTheFlowArea(): void {
 		self::assertSame(TriggerCalendarNode::class, (FlowWiring::bindings()[TriggerCalendarNodeInterface::class] ?? null));
@@ -418,18 +422,15 @@ final class FlowWiringTest extends TestCase {
 	/**
 	 * The Core render port Processes answers is answered by the service that keeps the state.
 	 *
-	 * The unread marker is Core's own read state, bound in Core's map; the watch marker is bound in Notifications' map.
+	 * The unread marker is Core's own read state, bound in Core's map; the watch marker is
+	 * bound by the Notifications area, which owns the watcher service.
 	 *
 	 * @return void
 	 */
 	public function testTheRenderMarkerPortsAreAnsweredByTheInteractionServices(): void {
-		$ports = [
-			RunnableActionsInterface::class => ObjectActionList::class,
-		];
-		foreach ($ports as $port => $service) {
-			self::assertSame($service, ($this->aliases[$port] ?? null));
-			self::assertTrue(is_a($service, $port, true));
-		}
+		self::assertSame(ObjectActionList::class, ($this->aliases[RunnableActionsInterface::class] ?? null));
+		self::assertTrue(is_a(ObjectActionList::class, RunnableActionsInterface::class, true));
+		self::assertArrayNotHasKey(ObjectWatchMarkersInterface::class, $this->aliases);
 	}//end testTheRenderMarkerPortsAreAnsweredByTheInteractionServices()
 
 	/**

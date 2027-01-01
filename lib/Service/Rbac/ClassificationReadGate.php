@@ -99,25 +99,50 @@ final class ClassificationReadGate {
 			return null;
 		}
 
+		$refusal = $this->blockRefusal(block: $block, object: $object, caller: $caller);
+		if ($refusal !== null) {
+			$this->logRefusal(refusal: $refusal, object: $object, caller: $caller);
+		}
+
+		return $refusal;
+	}//end refusal()
+
+	/**
+	 * The refusal of a schema's classification block, ceiling first, then the clearance on a read.
+	 *
+	 * @param array<array-key, mixed> $block  The schema's classification block.
+	 * @param ObjectEntity            $object The object.
+	 * @param ClassificationCaller    $caller Who asks, for what.
+	 *
+	 * @return string|null
+	 */
+	private function blockRefusal(array $block, ObjectEntity $object, ClassificationCaller $caller): ?string {
 		$scale = ClassificationScale::fromBlock(block: $block);
-		$data = (array)$object->getObject();
-		$objectId = (string)$object->getUuid();
-		$label = ($data[$scale->property()] ?? null);
+		$label = (((array)$object->getObject())[$scale->property()] ?? null);
 
 		$refusal = $this->ceilingRefusal(limits: ClassificationLimits::fromBlock(scale: $scale, block: $block), label: $label, caller: $caller);
 		if ($refusal === null && $caller->action === 'read') {
 			$refusal = $this->clearanceRefusal(scale: $scale, object: $object, caller: $caller);
 		}
 
-		if ($refusal !== null) {
-			$this->logger->info(
-				'[ClassificationReadGate] ' . $refusal,
-				['object' => $objectId, 'user' => ($caller->userId ?? 'anonymous'), 'action' => $caller->action]
-			);
-		}
-
 		return $refusal;
-	}//end refusal()
+	}//end blockRefusal()
+
+	/**
+	 * Record a refusal with the object, the caller and the action.
+	 *
+	 * @param string               $refusal The refusal.
+	 * @param ObjectEntity         $object  The object.
+	 * @param ClassificationCaller $caller  Who asked.
+	 *
+	 * @return void
+	 */
+	private function logRefusal(string $refusal, ObjectEntity $object, ClassificationCaller $caller): void {
+		$this->logger->info(
+			'[ClassificationReadGate] ' . $refusal,
+			['object' => (string)$object->getUuid(), 'user' => ($caller->userId ?? 'anonymous'), 'action' => $caller->action]
+		);
+	}//end logRefusal()
 
 	/**
 	 * The refusal of a ceiling on the caller's scope, for an anonymous caller.
@@ -155,18 +180,17 @@ final class ClassificationReadGate {
 	 * @spec openspec/specs/classification-clearance/spec.md#requirement-a-scale-may-bind-administrators-to-their-group-clearance
 	 */
 	private function clearanceRefusal(ClassificationScale $scale, ObjectEntity $object, ClassificationCaller $caller): ?string {
-		$data      = (array) $object->getObject();
-		$objectId  = (string) $object->getUuid();
-		$clearance = $this->clearances->resolve(scale: $scale, principal: $caller->userId, groups: $caller->groups);
+		$classified = new ClassifiedObject(scale: $scale, object: $object);
+		$clearance  = $this->clearances->resolve(scale: $scale, principal: $caller->userId, groups: $caller->groups);
 		if ($caller->isAdministrator() === true) {
 			$clearance = $this->clearances->forAdministrator(scale: $scale, groups: $caller->groups, principal: $caller->userId);
 		}
 
-		if ($this->classification->readable(scale: $scale, clearance: $clearance, objectId: $objectId, data: $data) === true) {
+		if ($this->classification->readable(object: $classified, clearance: $clearance) === true) {
 			return null;
 		}
 
-		$rank = $this->classification->rank(scale: $scale, objectId: $objectId, data: $data);
+		$rank = $this->classification->rank(object: $classified);
 
 		return 'The object is classified "' . $scale->levels()[$rank] . '", above the caller\'s clearance "' . $clearance . '"';
 	}//end clearanceRefusal()

@@ -30,7 +30,7 @@ use OCA\OpenRegister\Db\Source;
  * @category Service
  * @package  OCA\OpenRegister\Service\Sync
  *
- * @spec openspec/changes/app-harvest-fetchers-and-flow-node/specs/data-sync-harvesting/spec.md
+ * @spec openspec/specs/data-sync-harvesting/spec.md
  */
 final class HarvestSourceRules {
 
@@ -41,7 +41,7 @@ final class HarvestSourceRules {
 	 *
 	 * @return int The cap.
 	 *
-	 * @spec openspec/changes/app-harvest-fetchers-and-flow-node/specs/data-sync-harvesting/spec.md
+	 * @spec openspec/specs/data-sync-harvesting/spec.md
 	 */
 	public static function maxItemsPerRun(Source $source): int {
 		$configured = ($source->getMaxItemsPerRun() ?? HarvestPipelineService::DEFAULT_MAX_ITEMS_PER_RUN);
@@ -52,32 +52,47 @@ final class HarvestSourceRules {
 	/**
 	 * A payload with the source's protectedFields removed and its provenance set.
 	 *
-	 * @param Source               $source     The source.
-	 * @param array<string, mixed> $payload    The mapped payload.
-	 * @param string               $externalId The item's external id.
+	 * @param Source $source The source.
+	 * @param array{payload: array<string, mixed>, externalId: string} $item The mapped payload and the
+	 *        item's external id.
 	 *
 	 * @return array<string, mixed>
 	 *
-	 * @spec openspec/changes/app-harvest-fetchers-and-flow-node/specs/data-sync-harvesting/spec.md#requirement-protected-fields-and-provenance-are-never-taken-from-the-source-req-haf-008
+	 * @spec openspec/specs/data-sync-harvesting/spec.md#requirement-protected-fields-and-provenance-are-never-taken-from-the-source-req-haf-008
 	 */
-	public static function guarded(Source $source, array $payload, string $externalId): array {
+	public static function guarded(Source $source, array $item): array {
+		['payload' => $payload, 'externalId' => $externalId] = $item;
 		foreach (self::protectedFieldsOf(source: $source) as $field) {
 			unset($payload[$field]);
 		}
 
-		$provenance = ($source->getProvenance() ?? []);
-		$idProperty = ($provenance['externalIdProperty'] ?? null);
-		if (self::isPropertyName(name: $idProperty) === true) {
-			$payload[$idProperty] = $externalId;
-		}
+		$stamps = self::provenanceStamps(source: $source, values: ['externalIdProperty' => $externalId, 'sourceProperty' => (string)$source->getUuid()]);
 
-		$sourceProperty = ($provenance['sourceProperty'] ?? null);
-		if (self::isPropertyName(name: $sourceProperty) === true) {
-			$payload[$sourceProperty] = (string)$source->getUuid();
-		}
-
-		return $payload;
+		return array_replace($payload, $stamps);
 	}//end guarded()
+
+	/**
+	 * The values the source's provenance settings stamp, keyed by the property each setting names.
+	 *
+	 * A setting that names no property stamps nothing; when both name one property, the source uuid wins.
+	 *
+	 * @param Source                $source The source harvested from.
+	 * @param array<string, string> $values The value per provenance setting: the external id, then the source uuid.
+	 *
+	 * @return array<string, string> The stamps.
+	 */
+	private static function provenanceStamps(Source $source, array $values): array {
+		$provenance = ($source->getProvenance() ?? []);
+		$stamps     = [];
+		foreach ($values as $setting => $value) {
+			$property = ($provenance[$setting] ?? null);
+			if (self::isPropertyName(name: $property) === true) {
+				$stamps[$property] = $value;
+			}
+		}
+
+		return $stamps;
+	}//end provenanceStamps()
 
 	/**
 	 * Whether a provenance setting names a property: a non-empty string.
@@ -97,7 +112,7 @@ final class HarvestSourceRules {
 	 *
 	 * @return list<string>
 	 *
-	 * @spec openspec/changes/app-harvest-fetchers-and-flow-node/specs/data-sync-harvesting/spec.md#requirement-protected-fields-and-provenance-are-never-taken-from-the-source-req-haf-008
+	 * @spec openspec/specs/data-sync-harvesting/spec.md#requirement-protected-fields-and-provenance-are-never-taken-from-the-source-req-haf-008
 	 */
 	public static function protectedFieldsOf(Source $source): array {
 		$fields = [];

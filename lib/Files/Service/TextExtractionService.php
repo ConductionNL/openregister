@@ -35,8 +35,10 @@ use OCA\OpenRegister\Files\Db\ChunkMapper;
 use OCA\OpenRegister\Files\Db\ChunkRelationCarryOver;
 use OCA\OpenRegister\Db\ObjectEntity;
 use OCA\OpenRegister\Files\Service\TextExtraction\ArchiveExtraction;
+use OCA\OpenRegister\Files\Service\TextExtraction\ExtractionTarget;
 use OCA\OpenRegister\Files\Service\TextExtraction\SourceText;
 use OCA\OpenRegister\Files\Service\TextExtraction\ChunkSource;
+use OCA\OpenRegister\Files\Service\TextExtraction\EntityExtractionRequest;
 use OCA\OpenRegister\Files\Db\MailHeader;
 use OCA\OpenRegister\Files\Service\TextExtraction\EmlParser;
 use OCA\OpenRegister\Files\Service\TextExtraction\ExtractionCeiling;
@@ -79,7 +81,7 @@ use Throwable;
  * (PDF/DOCX/XLSX/EML/text/object/file) plus chunking strategies; splitting into sub-services would
  * break the encapsulated extraction workflow.
  */
-class TextExtractionService implements TextExtractionServiceInterface {
+class TextExtractionService implements TextExtractionServiceInterface, TextExtractionRunsInterface {
 	/**
 	 * Default chunk size in characters
 	 *
@@ -426,8 +428,8 @@ class TextExtractionService implements TextExtractionServiceInterface {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/archive/2026-12-05-archive-members-are-searchable/specs/text-extraction/spec.md#requirement-each-member-is-extracted-and-searchable-on-its-own-req-ams-002
-	 * @spec openspec/changes/archive/2026-12-05-archive-members-are-searchable/specs/text-extraction/spec.md#requirement-what-could-not-be-opened-is-reported-req-ams-003
+	 * @spec openspec/specs/text-extraction/spec.md#requirement-each-member-is-extracted-and-searchable-on-its-own-req-ams-002
+	 * @spec openspec/specs/text-extraction/spec.md#requirement-what-could-not-be-opened-is-reported-req-ams-003
 	 * @spec openspec/changes/openregister-legacy-quality-cleanup/tasks.md
 	 */
 	private function indexArchive(OpenedFile $file, FileExtractionOptions $options): void {
@@ -472,7 +474,7 @@ class TextExtractionService implements TextExtractionServiceInterface {
 	 *
 	 * @return ArchiveExtraction The members read, and the report.
 	 *
-	 * @spec openspec/changes/archive/2026-12-05-archive-members-are-searchable/specs/text-extraction/spec.md#requirement-what-could-not-be-opened-is-reported-req-ams-003
+	 * @spec openspec/specs/text-extraction/spec.md#requirement-what-could-not-be-opened-is-reported-req-ams-003
 	 */
 	private function archiveExtraction(ExtractionSource $source): ArchiveExtraction {
 		$ncFile = $source->sourceMeta;
@@ -494,7 +496,7 @@ class TextExtractionService implements TextExtractionServiceInterface {
 	 *
 	 * @return array{0: array<int, array<string, mixed>>, 1: array<int, string>} The chunks, and each member's text.
 	 *
-	 * @spec openspec/changes/archive/2026-12-05-archive-members-are-searchable/specs/text-extraction/spec.md#requirement-each-member-is-extracted-and-searchable-on-its-own-req-ams-002
+	 * @spec openspec/specs/text-extraction/spec.md#requirement-each-member-is-extracted-and-searchable-on-its-own-req-ams-002
 	 */
 	private function archiveMemberChunks(ExtractionSource $source, ArchiveExtraction $extraction): array {
 		$chunks = [];
@@ -908,7 +910,7 @@ class TextExtractionService implements TextExtractionServiceInterface {
 	 * 2. Checks if re-extraction is needed (object modified since last extraction)
 	 * 3. Performs extraction if needed using ObjectHandler
 	 *
-	 * @param int $objectId Object ID
+	 * @param int|string $objectId Object ID, or object UUID (unique across magic tables)
 	 * @param bool $forceReExtract Force re-extraction even if object hasn't changed
 	 *
 	 * @return void
@@ -920,43 +922,62 @@ class TextExtractionService implements TextExtractionServiceInterface {
 	 * @spec openspec/specs/object-lifecycle/spec.md
 	 */
 	#[\Override]
-	public function extractObject(int $objectId, bool $forceReExtract = false): void {
+	public function extractObject(int|string $objectId, bool $forceReExtract = false): void {
 		$this->analysis->logger->debug(
 			message: '[TextExtractionService] Starting object extraction',
 			context: ['file' => __FILE__, 'line' => __LINE__, 'objectId' => $objectId]
 		);
 
-		$stamp = $this->dueObjectStamp(objectId: $objectId, forceReExtract: $forceReExtract);
+		$object = $this->findObjectToExtract(identifier: $objectId);
+		if ($object === null) {
+			return;
+		}
+
+		$this->extractFound(target: new ExtractionTarget(object: $object, requested: $objectId), forceReExtract: $forceReExtract);
+	}//end extractObject()
+
+	/**
+	 * Extract the found object's text and index it; nothing when it is gone or up to date.
+	 *
+	 * The object is read once and handed on, so the text and the stamp are
+	 * that object's own, not a second lookup of its numeric id.
+	 *
+	 * @param ExtractionTarget $target         The object found, with the id its text is indexed under.
+	 * @param bool             $forceReExtract Force re-extraction even if object hasn't changed
+	 *
+	 * @return void
+	 *
+	 * @throws Exception If extraction fails
+	 *
+	 * @SuppressWarnings(PHPMD.BooleanArgumentFlag) The caller's force flag, passed on unchanged.
+	 */
+	private function extractFound(ExtractionTarget $target, bool $forceReExtract): void {
+		$stamp = $this->dueObjectStamp(target: $target, forceReExtract: $forceReExtract);
 		if ($stamp === null) {
 			return;
 		}
 
-		$objectHandler = $this->newObjectHandler();
-		$sourceMeta = $objectHandler->getSourceMetadata($objectId);
-		$extractedData = $objectHandler->extractText(sourceId: $objectId, sourceMeta: $sourceMeta);
-		$payload = $this->objectPayload(objectId: $objectId, extractedData: $extractedData);
+		$objectId      = $target->objectId();
+		$extractedData = $this->newObjectHandler()->extractFromObject(object: $target->object, sourceId: $objectId);
+		$payload       = $this->objectPayload(objectId: $objectId, extractedData: $extractedData);
 		$this->indexObjectPayload(text: new SourceText(payload: $payload, sourceTimestamp: $stamp->timestamp));
-	}//end extractObject()
+	}//end extractFound()
 
 	/**
-	 * The object's stamp when it is due for extraction; null when it no longer exists or is up to date.
+	 * The object's stamp when it is due for extraction; null when it is up to date.
 	 *
-	 * @param int  $objectId       Object ID.
-	 * @param bool $forceReExtract Whether re-extraction is forced.
+	 * @param ExtractionTarget $target         The object, with the id its text is indexed under.
+	 * @param bool             $forceReExtract Whether re-extraction is forced.
 	 *
 	 * @return SourceStamp|null
 	 *
 	 * @SuppressWarnings(PHPMD.BooleanArgumentFlag) The caller's force flag, passed on unchanged.
 	 */
-	private function dueObjectStamp(int $objectId, bool $forceReExtract): ?SourceStamp {
-		$object = $this->findObjectToExtract(objectId: $objectId);
-		if ($object === null) {
-			return null;
-		}
-
-		$sourceTimestamp = $object->getUpdated()?->getTimestamp() ?? time();
-		$stamp           = new SourceStamp(sourceType: 'object', sourceId: $objectId, timestamp: $sourceTimestamp);
-		if ($this->isObjectUpToDate(stamp: $stamp, forceReExtract: $forceReExtract) === true) {
+	private function dueObjectStamp(ExtractionTarget $target, bool $forceReExtract): ?SourceStamp {
+		$sourceTimestamp = $target->object->getUpdated()?->getTimestamp() ?? time();
+		$stamp           = new SourceStamp(sourceType: 'object', sourceId: $target->objectId(), timestamp: $sourceTimestamp);
+		// A forced re-extraction ignores the stored chunks, so they are not read.
+		if ($forceReExtract === false && $this->isObjectUpToDate(target: $target, stamp: $stamp) === true) {
 			return null;
 		}
 
@@ -964,18 +985,15 @@ class TextExtractionService implements TextExtractionServiceInterface {
 	}//end dueObjectStamp()
 
 	/**
-	 * Whether the object's chunks are up to date, so extraction is skipped; never when forced.
+	 * Whether the object's chunks are up to date, so extraction is skipped.
 	 *
-	 * @param SourceStamp $stamp          The object and the time it was last updated.
-	 * @param bool        $forceReExtract Whether re-extraction is forced.
+	 * @param ExtractionTarget $target The object to extract.
+	 * @param SourceStamp      $stamp  The object and the time it was last updated.
 	 *
 	 * @return bool True when the object is skipped.
-	 *
-	 * @SuppressWarnings(PHPMD.BooleanArgumentFlag) Boolean flag needed for force re-extraction behavior
 	 */
-	private function isObjectUpToDate(SourceStamp $stamp, bool $forceReExtract): bool {
-		$isUpToDate = $this->isSourceUpToDate(stamp: $stamp, forceReExtract: $forceReExtract);
-		if ($forceReExtract === true || $isUpToDate === false) {
+	private function isObjectUpToDate(ExtractionTarget $target, SourceStamp $stamp): bool {
+		if ($this->objectChunksCurrent(target: $target, timestamp: $stamp->timestamp) === false) {
 			return false;
 		}
 
@@ -987,15 +1005,38 @@ class TextExtractionService implements TextExtractionServiceInterface {
 	}//end isObjectUpToDate()
 
 	/**
+	 * Whether an object's chunks are at least as new as the object, read by its uuid.
+	 *
+	 * An object without a uuid falls back to its numeric id, which is all it has.
+	 *
+	 * @param ExtractionTarget $target    The object to extract.
+	 * @param int              $timestamp The object's modification timestamp.
+	 *
+	 * @return bool True when its newest chunk is not older than the object.
+	 *
+	 * @spec openspec/specs/text-extraction/spec.md#requirement-an-objects-chunks-are-keyed-by-the-objects-uuid-req-006
+	 */
+	private function objectChunksCurrent(ExtractionTarget $target, int $timestamp): bool {
+		$objectUuid = (string) ($target->object->getUuid() ?? '');
+		if ($objectUuid === '') {
+			$latest = $this->chunkMapper->getLatestUpdatedTimestamp(sourceType: 'object', sourceId: $target->objectId());
+			return $latest !== null && $latest >= $timestamp;
+		}
+
+		$latest = $this->chunkMapper->objectChunks()->latestUpdate(objectUuid: $objectUuid);
+		return $latest !== null && $latest >= $timestamp;
+	}//end objectChunksCurrent()
+
+	/**
 	 * Load the object to extract, or null when it was deleted after the job was queued.
 	 *
-	 * @param int $objectId Object ID.
+	 * @param int|string $identifier Object ID or UUID.
 	 *
 	 * @return ObjectEntity|null The object, or null when it no longer exists.
 	 */
-	private function findObjectToExtract(int $objectId): ?ObjectEntity {
+	private function findObjectToExtract(int|string $identifier): ?ObjectEntity {
 		try {
-			return $this->sources->objects->objectEntityMapper->find($objectId);
+			return $this->sources->objects->objectEntityMapper->find($identifier);
 		} catch (DoesNotExistException $e) {
 			// Info, deliberately: this explains why queued work did NOT happen
 			// — the object was deleted between queueing and extraction. Silence
@@ -1003,7 +1044,7 @@ class TextExtractionService implements TextExtractionServiceInterface {
 			// asserts the level, so the intent is recorded rather than assumed.
 			$this->analysis->logger->info(
 				message: '[TextExtractionService] Object no longer exists, skipping extraction',
-				context: ['file' => __FILE__, 'line' => __LINE__, 'objectId' => $objectId]
+				context: ['file' => __FILE__, 'line' => __LINE__, 'objectId' => $identifier]
 			);
 			return null;
 		}
@@ -1065,7 +1106,7 @@ class TextExtractionService implements TextExtractionServiceInterface {
 
 		$this->persistChunksForSource(text: $text, chunks: $chunks);
 
-		$this->extractObjectEntities(objectId: $objectId);
+		$this->extractObjectEntities(objectId: $objectId, objectUuid: $text->chunkSource()->objectUuid());
 
 		$this->analysis->logger->debug(
 			message: '[TextExtractionService] Object extraction completed',
@@ -1076,16 +1117,18 @@ class TextExtractionService implements TextExtractionServiceInterface {
 	/**
 	 * Run entity recognition over an object's stored chunks; a failure is logged, not thrown.
 	 *
-	 * @param int $objectId Object ID.
+	 * The chunks are read by the object's uuid when the payload names one, since its numeric id may name another
+	 * table's object too.
+	 *
+	 * @param int         $objectId   Object ID.
+	 * @param string|null $objectUuid The object's uuid, or null when the payload names none.
 	 *
 	 * @return void
 	 */
-	private function extractObjectEntities(int $objectId): void {
+	private function extractObjectEntities(int $objectId, ?string $objectUuid): void {
 		try {
-			$entityResult = $this->analysis->entityHandler->processSourceChunks(
-				sourceType: 'object',
-				sourceId: $objectId,
-				options: ['method' => 'hybrid']
+			$entityResult = $this->analysis->entityHandler->extractEntities(
+				request: new EntityExtractionRequest(sourceType: 'object', sourceId: $objectId, options: ['method' => 'hybrid'], objectUuid: $objectUuid)
 			);
 			$this->logObjectEntities(objectId: $objectId, entityResult: $entityResult);
 		} catch (Exception $e) {
@@ -1436,6 +1479,15 @@ class TextExtractionService implements TextExtractionServiceInterface {
 	 * @return array<int, Chunk> The chunks that were stored.
 	 */
 	private function takeChunksOf(ChunkSource $source): array {
+		$objectUuid = $source->objectUuid();
+		if ($objectUuid !== null) {
+			// An object's chunks are replaced by its uuid: its numeric id may name another table's object too.
+			$byObject = $this->chunkMapper->objectChunks();
+			$previous = $byObject->find(objectUuid: $objectUuid);
+			$byObject->delete(objectUuid: $objectUuid);
+			return $previous;
+		}
+
 		$previous = $this->chunkMapper->findBySource(sourceType: $source->sourceType, sourceId: $source->sourceId);
 		$this->chunkMapper->deleteBySource(sourceType: $source->sourceType, sourceId: $source->sourceId);
 		return $previous;
@@ -1484,8 +1536,7 @@ class TextExtractionService implements TextExtractionServiceInterface {
 	private function hydrateChunkEntity(ChunkSource $source, array $chunkData): Chunk {
 		$chunk = new Chunk();
 		$chunk->setUuid(Uuid::v4()->toRfc4122());
-		$chunk->setSourceType($source->sourceType);
-		$chunk->setSourceId($source->sourceId);
+		self::applyChunkSource(chunk: $chunk, source: $source);
 		self::applyChunkPosition(chunk: $chunk, chunkData: $chunkData);
 		self::applyChunkAnalysis(chunk: $chunk, chunkData: $chunkData);
 		$chunk->setOwner($source->owner);
@@ -1498,6 +1549,22 @@ class TextExtractionService implements TextExtractionServiceInterface {
 
 		return $chunk;
 	}//end hydrateChunkEntity()
+
+	/**
+	 * Mark a chunk with its source: its type and id, and for an object's chunk the object's uuid.
+	 *
+	 * @param Chunk       $chunk  The chunk entity.
+	 * @param ChunkSource $source The source it belongs to.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/text-extraction/spec.md#requirement-an-objects-chunks-are-keyed-by-the-objects-uuid-req-006
+	 */
+	private static function applyChunkSource(Chunk $chunk, ChunkSource $source): void {
+		$chunk->setSourceType($source->sourceType);
+		$chunk->setSourceId($source->sourceId);
+		$chunk->setSourceUuid($source->objectUuid());
+	}//end applyChunkSource()
 
 	/**
 	 * Set a new chunk's index, text and where in its source the text sits.

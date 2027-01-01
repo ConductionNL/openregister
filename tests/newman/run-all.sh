@@ -161,6 +161,7 @@ DOMAIN_ORDER=(
     "api-discovery-depth"
     "api-user-surface-depth"
     "flow-dry-run"
+    "report-template-parameters"
 )
 
 declare -A DOMAIN_COLLECTIONS=(
@@ -210,6 +211,9 @@ declare -A DOMAIN_COLLECTIONS=(
     # stack (nginx, php-fpm, opcache, Redis), so not in DOMAIN_ORDER: COLLECTIONS=performance-baseline.
     [performance-baseline]="$REPO_ROOT/tests/integration/openregister-performance-baseline.postman_collection.json"
     [federation]="$REPO_ROOT/tests/federation/federation-tests.postman_collection.json"
+    # Needs the conduction example set installed with pipelinq and shillinq enabled (it skips, saying
+    # so, without them); not in DOMAIN_ORDER, run with COLLECTIONS=example-set-conduction-read.
+    [example-set-conduction-read]="$REPO_ROOT/tests/integration/openregister-api-example-set-conduction-read.postman_collection.json"
     [schema-migration]="$REPO_ROOT/tests/integration/openregister-schema-migration.postman_collection.json"
     [schema-import]="$REPO_ROOT/tests/integration/openregister-schema-import.postman_collection.json"
     [apphost-observability]="$REPO_ROOT/tests/integration/apphost-observability.postman_collection.json"
@@ -372,6 +376,7 @@ declare -A DOMAIN_COLLECTIONS=(
     [webhook-depth]="$REPO_ROOT/tests/integration/openregister-webhook-depth.postman_collection.json"
     [api-discovery-depth]="$REPO_ROOT/tests/integration/openregister-api-discovery-depth.postman_collection.json"
     [api-user-surface-depth]="$REPO_ROOT/tests/integration/openregister-api-user-surface-depth.postman_collection.json"
+    [report-template-parameters]="$REPO_ROOT/tests/integration/openregister-report-template-parameters.postman_collection.json"
 )
 
 echo -e "${BLUE}━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━${NC}"

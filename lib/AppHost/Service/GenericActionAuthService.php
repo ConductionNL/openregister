@@ -36,6 +36,7 @@ declare(strict_types=1);
 
 namespace OCA\OpenRegister\AppHost\Service;
 
+use OCA\OpenRegister\Kernel\Contracts\ActionGrantGroups;
 use OCP\AppFramework\OCS\OCSForbiddenException;
 use OCP\IAppConfig;
 use OCP\IGroupManager;
@@ -44,7 +45,7 @@ use OCP\IUser;
 /**
  * Generic action-level authorization service for AppHost-adopting apps.
  *
- * @spec openspec/changes/apphost-boilerplate-controllers/tasks.md#task-2.2
+ * @spec openspec/specs/apphost-boilerplate/spec.md
  */
 class GenericActionAuthService {
 	/**
@@ -75,7 +76,7 @@ class GenericActionAuthService {
 	 *
 	 * @var string
 	 */
-	public const EVERYONE = '@authenticated';
+	public const EVERYONE = ActionGrantGroups::EVERYONE;
 
 	/**
 	 * Constructor.
@@ -105,7 +106,7 @@ class GenericActionAuthService {
 	 *
 	 * @throws OCSForbiddenException When the user's groups don't match.
 	 *
-	 * @spec openspec/changes/apphost-boilerplate-controllers/tasks.md#task-2.2
+	 * @spec openspec/specs/apphost-boilerplate/spec.md
 	 */
 	public function requireAction(IUser $user, string $action): void {
 		if ($this->groupManager->isAdmin($user->getUID()) === true) {
@@ -160,7 +161,7 @@ class GenericActionAuthService {
 	 *
 	 * @return bool True if the user may perform the action.
 	 *
-	 * @spec openspec/changes/apphost-boilerplate-controllers/tasks.md#task-2.2
+	 * @spec openspec/specs/apphost-boilerplate/spec.md
 	 */
 	public function can(IUser $user, string $action): bool {
 		try {
@@ -178,7 +179,7 @@ class GenericActionAuthService {
 	 *
 	 * @return array<int, string>
 	 *
-	 * @spec openspec/changes/apphost-boilerplate-controllers/tasks.md#task-2.2
+	 * @spec openspec/specs/apphost-boilerplate/spec.md
 	 */
 	public function getAllowedGroups(string $action): array {
 		$matrix = $this->getMatrix();
@@ -191,7 +192,7 @@ class GenericActionAuthService {
 	 *
 	 * @return array<string, array<int, string>>
 	 *
-	 * @spec openspec/changes/apphost-boilerplate-controllers/tasks.md#task-2.2
+	 * @spec openspec/specs/apphost-boilerplate/spec.md
 	 */
 	public function getMatrix(): array {
 		$matrix = [];
@@ -255,7 +256,7 @@ class GenericActionAuthService {
 	 *
 	 * @throws \JsonException When the matrix cannot be encoded.
 	 *
-	 * @spec openspec/changes/apphost-boilerplate-controllers/tasks.md#task-2.2
+	 * @spec openspec/specs/apphost-boilerplate/spec.md
 	 */
 	public function setMatrix(array $matrix): void {
 		$normalized = [];

@@ -28,7 +28,7 @@ use InvalidArgumentException;
  * A base as one set of tables, the shape both an uploaded export archive and
  * a source adapter hand to the schema proposer.
  *
- * @spec openspec/changes/import-preview-and-conflict-policy/specs/data-import-export/spec.md#REQ-IPC-006
+ * @spec openspec/specs/data-import-export/spec.md#requirement-a-whole-base-from-another-product-is-imported-as-one-job-req-ipc-006
  */
 final class BaseSet {
 
@@ -50,7 +50,7 @@ final class BaseSet {
 	 *
 	 * @throws InvalidArgumentException When two tables share a name or a link names no table in the set.
 	 *
-	 * @spec openspec/changes/import-preview-and-conflict-policy/specs/data-import-export/spec.md#REQ-IPC-006
+	 * @spec openspec/specs/data-import-export/spec.md#requirement-a-whole-base-from-another-product-is-imported-as-one-job-req-ipc-006
 	 */
 	public function __construct(
 		public readonly string $name,
@@ -100,7 +100,7 @@ final class BaseSet {
 	 *
 	 * @return BaseTable|null
 	 *
-	 * @spec openspec/changes/import-preview-and-conflict-policy/specs/data-import-export/spec.md#REQ-IPC-006
+	 * @spec openspec/specs/data-import-export/spec.md#requirement-a-whole-base-from-another-product-is-imported-as-one-job-req-ipc-006
 	 */
 	public function table(string $name): ?BaseTable {
 		return ($this->tables[$name] ?? null);

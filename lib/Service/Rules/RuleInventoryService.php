@@ -195,7 +195,7 @@ final class RuleInventoryService implements RuleInventoryServiceInterface {
 	 *
 	 * @return array<int, array{name: string, description: string, declared: bool, usedBy: array<int, string>}> One row per condition, by name.
 	 *
-	 * @spec openspec/changes/rules-compose-read-transitions-and-time/specs/flow-engine/spec.md#requirement-a-condition-is-named-once-and-used-inside-other-rules-req-rct-001
+	 * @spec openspec/specs/flow-engine/spec.md#requirement-a-condition-is-named-once-and-used-inside-other-rules-req-rct-001
 	 */
 	#[\Override]
 	public function namedConditions(Schema $schema): array {
@@ -204,6 +204,18 @@ final class RuleInventoryService implements RuleInventoryServiceInterface {
 		$declared = $library->libraryFrom(annotation: $this->annotationOf(configuration: $configuration, key: NamedConditionLibrary::ANNOTATION));
 		$usage = $library->usage(usingNodes: $this->conditionNodes(schema: $schema, configuration: $configuration));
 
+		return $this->conditionRows(declared: $declared, usage: $usage);
+	}//end namedConditions()
+
+	/**
+	 * One row per declared or used condition name, sorted by name.
+	 *
+	 * @param array<array-key, array<string, mixed>> $declared The library's conditions, by name.
+	 * @param array<array-key, array<int, string>>   $usage    The rule ids that use each name.
+	 *
+	 * @return array<int, array{name: string, description: string, declared: bool, usedBy: array<int, string>}> The rows.
+	 */
+	private function conditionRows(array $declared, array $usage): array {
 		$rows = [];
 		foreach (array_unique(array_merge(array_keys($declared), array_keys($usage))) as $name) {
 			$rows[(string)$name] = [
@@ -216,7 +228,7 @@ final class RuleInventoryService implements RuleInventoryServiceInterface {
 
 		ksort($rows);
 		return array_values($rows);
-	}//end namedConditions()
+	}//end conditionRows()
 
 	/**
 	 * The condition of every rule and administered validation, by rule id.

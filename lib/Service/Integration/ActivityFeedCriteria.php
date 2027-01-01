@@ -102,20 +102,30 @@ final class ActivityFeedCriteria {
 			return $value;
 		}
 
-		$value = trim((string)$value);
-		if ($value === '') {
+		return self::momentOfText(text: trim((string)$value));
+	}//end moment()
+
+	/**
+	 * A moment written as text: digits are epoch seconds, anything else is read as a date.
+	 *
+	 * @param string $text The trimmed parameter.
+	 *
+	 * @return int|null The epoch, or null when empty or unreadable.
+	 */
+	private static function momentOfText(string $text): int|null {
+		if ($text === '') {
 			return null;
 		}
 
-		if (ctype_digit($value) === true) {
-			return (int)$value;
+		if (ctype_digit($text) === true) {
+			return (int)$text;
 		}
 
-		$epoch = strtotime($value);
+		$epoch = strtotime($text);
 		if ($epoch === false) {
 			return null;
 		}
 
 		return $epoch;
-	}//end moment()
+	}//end momentOfText()
 }//end class

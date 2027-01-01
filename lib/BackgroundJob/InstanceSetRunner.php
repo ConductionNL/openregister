@@ -24,9 +24,9 @@ declare(strict_types=1);
 
 namespace OCA\OpenRegister\BackgroundJob;
 
+use OCA\OpenRegister\BackgroundJob\Support\InstanceSetRun;
 use OCA\OpenRegister\Service\Import\InstanceSetActor;
 use OCA\OpenRegister\Service\Import\InstanceSetJobs;
-use OCP\AppFramework\Utility\ITimeFactory;
 use OCP\BackgroundJob\QueuedJob;
 use OCP\IUser;
 use Psr\Log\LoggerInterface;
@@ -40,20 +40,40 @@ use Psr\Log\LoggerInterface;
 class InstanceSetRunner extends QueuedJob {
 
 	/**
+	 * Runs the job.
+	 *
+	 * @var InstanceSetJobs
+	 */
+	private readonly InstanceSetJobs $jobs;
+
+	/**
+	 * Finds the starting administrator and signs the job in as them.
+	 *
+	 * @var InstanceSetActor
+	 */
+	private readonly InstanceSetActor $actor;
+
+	/**
+	 * Logger.
+	 *
+	 * @var LoggerInterface
+	 */
+	private readonly LoggerInterface $logger;
+
+	/**
 	 * Constructor.
 	 *
-	 * @param ITimeFactory     $time   Time factory.
-	 * @param InstanceSetJobs  $jobs   Runs the job.
-	 * @param InstanceSetActor $actor  Finds the starting administrator and signs the job in as them.
-	 * @param LoggerInterface  $logger Logger.
+	 * @param JobRuntime     $runtime The job runtime: scheduler clock and run log.
+	 * @param InstanceSetRun $run     The job it runs and the administrator it signs in as.
 	 */
 	public function __construct(
-		ITimeFactory $time,
-		private readonly InstanceSetJobs $jobs,
-		private readonly InstanceSetActor $actor,
-		private readonly LoggerInterface $logger,
+		JobRuntime $runtime,
+		InstanceSetRun $run,
 	) {
-		parent::__construct(time: $time);
+		$this->jobs = $run->jobs;
+		$this->actor = $run->actor;
+		$this->logger = $runtime->logger;
+		parent::__construct(time: $runtime->time);
 
 	}//end __construct()
 

@@ -25,7 +25,7 @@ namespace OCA\OpenRegister\Service\Survivorship;
  * looks tuples up in. Every candidate-collection and winner-picking step of
  * {@see SurvivorshipResolver} reads both, so they travel as one.
  *
- * @spec openspec/changes/mdm-survivorship-engine/tasks.md#2.1
+ * @spec openspec/specs/mdm-survivorship/spec.md
  */
 final readonly class SurvivorshipRun {
 
@@ -35,7 +35,7 @@ final readonly class SurvivorshipRun {
 	 * @param SurvivorshipTierPolicy  $policy The run's tiers.
 	 * @param SurvivorshipTrustLookup $trust  The run's trust lookup.
 	 *
-	 * @spec openspec/changes/mdm-survivorship-engine/tasks.md#2.1
+	 * @spec openspec/specs/mdm-survivorship/spec.md
 	 */
 	public function __construct(
 		public SurvivorshipTierPolicy $policy,

@@ -21,6 +21,8 @@ use OCA\OpenRegister\Search\Service\Vectorization\VectorEmbeddings;
 use OCA\OpenRegister\Tests\Unit\Support\RegistersContainerServices;
 use OCP\AppFramework\Utility\ITimeFactory;
 use OCP\IAppConfig;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
@@ -36,19 +38,19 @@ use OCA\OpenRegister\Kernel\Contracts\EmbeddingGeneratorInterface;
  * values (log file and line, the run timestamp, the execution time) are masked.
  * Compared with fixtures/chunk-vectorization-job-golden.json; set
  * UPDATE_GOLDEN=1 to rewrite it.
- *
- * @covers \OCA\OpenRegister\Files\BackgroundJob\ChunkVectorizationJob
- * @covers \OCA\OpenRegister\Files\BackgroundJob\ChunkVectorizationBatch
- * @uses   \OCA\OpenRegister\Files\Db\Chunk
- * @uses \OCA\OpenRegister\Files\BackgroundJob\ChunkAsVectorSource
- * @uses \OCA\OpenRegister\Files\Db\FileSourceOrder
- * @uses \OCA\OpenRegister\Search\Service\Vectorization\Handlers\ChunkVectorFactory
- * @uses \OCA\OpenRegister\Search\Service\Vectorization\Handlers\StoredVector
- * @uses \OCA\OpenRegister\Search\Service\Vectorization\Handlers\VectorChunkPosition
- * @uses \OCA\OpenRegister\Search\Service\Vectorization\Handlers\VectorPayload
- * @uses \OCA\OpenRegister\Search\Service\Vectorization\Handlers\VectorSubject
- * @uses \OCA\OpenRegister\Search\Service\Vectorization\ChunkVectorIndex
  */
+#[CoversClass(\OCA\OpenRegister\Files\BackgroundJob\ChunkVectorizationJob::class)]
+#[CoversClass(\OCA\OpenRegister\Files\BackgroundJob\ChunkVectorizationBatch::class)]
+#[UsesClass(\OCA\OpenRegister\Files\Db\Chunk::class)]
+#[UsesClass(\OCA\OpenRegister\Files\BackgroundJob\ChunkAsVectorSource::class)]
+#[UsesClass(\OCA\OpenRegister\Files\Db\FileSourceOrder::class)]
+#[UsesClass(\OCA\OpenRegister\Search\Service\Vectorization\Handlers\ChunkVectorFactory::class)]
+#[UsesClass(\OCA\OpenRegister\Search\Service\Vectorization\Handlers\StoredVector::class)]
+#[UsesClass(\OCA\OpenRegister\Search\Service\Vectorization\Handlers\VectorChunkPosition::class)]
+#[UsesClass(\OCA\OpenRegister\Search\Service\Vectorization\Handlers\VectorPayload::class)]
+#[UsesClass(\OCA\OpenRegister\Search\Service\Vectorization\Handlers\VectorSubject::class)]
+#[UsesClass(\OCA\OpenRegister\Search\Service\Vectorization\ChunkVectorIndex::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\AppInfo\ClassAliasMap::class)]
 class ChunkVectorizationJobGoldenTest extends TestCase
 {
     use RegistersContainerServices;

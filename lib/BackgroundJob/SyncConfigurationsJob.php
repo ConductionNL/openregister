@@ -24,15 +24,14 @@
 namespace OCA\OpenRegister\BackgroundJob;
 
 use Exception;
+use OCA\OpenRegister\BackgroundJob\Support\ConfigurationSyncSources;
 use OCA\OpenRegister\Db\Configuration;
 use OCA\OpenRegister\Db\ConfigurationMapperInterface;
 use OCA\OpenRegister\Db\ConfigurationSyncResult;
-use OCA\OpenRegister\Db\Schema;
+use OCA\OpenRegister\Db\Schema\TopLevelAnnotationFold;
 use OCA\OpenRegister\Kernel\Contracts\Value\AppImport;
 use OCA\OpenRegister\Service\AppConfigurationImporterInterface;
-use OCA\OpenRegister\Service\Config\ConfigurationRecords;
 use OCA\OpenRegister\Service\Config\ConfigurationSourceFetcher;
-use OCP\AppFramework\Utility\ITimeFactory;
 use OCP\BackgroundJob\TimedJob;
 use Psr\Log\LoggerInterface;
 
@@ -79,24 +78,36 @@ class SyncConfigurationsJob extends TimedJob {
 	private readonly AppConfigurationImporterInterface $configurationService;
 
 	/**
+	 * SourceFetcher, taken from the constructor bundle.
+	 *
+	 * @var ConfigurationSourceFetcher
+	 */
+	private readonly ConfigurationSourceFetcher $sourceFetcher;
+
+	/**
+	 * Logger, taken from the constructor bundle.
+	 *
+	 * @var LoggerInterface
+	 */
+	private readonly LoggerInterface $logger;
+
+	/**
 	 * Constructor
 	 *
-	 * @param ITimeFactory               $time          Time factory for job scheduling
-	 * @param ConfigurationRecords       $records       Configuration mapper and the service that imports them
-	 * @param ConfigurationSourceFetcher $sourceFetcher Fetches a configuration from its remote source
-	 * @param LoggerInterface            $logger        Logger
+	 * @param JobRuntime               $runtime  The job runtime: scheduler clock and run log.
+	 * @param ConfigurationSyncSources $services The configuration records and the fetcher a configuration sync reads remote sources through.
 	 *
 	 * @spec openspec/specs/faceting-configuration/spec.md
 	 */
 	public function __construct(
-		ITimeFactory $time,
-		ConfigurationRecords $records,
-		private readonly ConfigurationSourceFetcher $sourceFetcher,
-		private readonly LoggerInterface $logger,
+		JobRuntime $runtime,
+		ConfigurationSyncSources $services,
 	) {
-		parent::__construct(time: $time);
-		$this->configurationMapper  = $records->configurationMapper;
-		$this->configurationService = $records->configurationService;
+		$this->sourceFetcher = $services->sourceFetcher;
+		$this->logger = $runtime->logger;
+		parent::__construct(time: $runtime->time);
+		$this->configurationMapper  = $services->records->configurationMapper;
+		$this->configurationService = $services->records->configurationService;
 		$this->setInterval(seconds: self::SYNC_CHECK_INTERVAL);
 	}//end __construct()
 
@@ -304,7 +315,7 @@ class SyncConfigurationsJob extends TimedJob {
 	 *
 	 * @throws Exception When a schema declares `elevate`.
 	 *
-	 * @spec openspec/changes/archive/2026-12-06-object-actions-declared-and-run/specs/declared-actions/spec.md#requirement-elevation-is-declared-scoped-and-attributed
+	 * @spec openspec/specs/declared-actions/spec.md#requirement-elevation-is-declared-scoped-and-attributed
 	 */
 	private function refuseElevation(array $configData): void {
 		$schemas = ($configData['components']['schemas'] ?? []);
@@ -338,7 +349,7 @@ class SyncConfigurationsJob extends TimedJob {
 			$schema['configuration'] = json_decode($schema['configuration'], true);
 		}
 
-		$configuration = (Schema::foldTopLevelAnnotations(object: $schema)['configuration'] ?? []);
+		$configuration = ((new TopLevelAnnotationFold())->folded(object: $schema)['configuration'] ?? []);
 		if (is_array($configuration) === false) {
 			return null;
 		}

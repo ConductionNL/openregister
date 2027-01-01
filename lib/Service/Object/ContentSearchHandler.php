@@ -52,6 +52,8 @@ use Psr\Log\LoggerInterface;
  * @link     https://conduction.nl
  *
  * @spec openspec/specs/zoeken-filteren/spec.md
+ *
+ * @SuppressWarnings(PHPMD.ExcessiveClassComplexity) Interim: on main before #17398 touched this class; #17019 works it off.
  */
 class ContentSearchHandler {
 	/**
@@ -184,8 +186,7 @@ class ContentSearchHandler {
 	 */
 	public function widen(ContentSearchWidening $widening, ContentSearchGuards $guards=new ContentSearchGuards()): array {
 		$page = $widening->page;
-		$term = $widening->searchTerm();
-		if ($term === null || $page->limit === 0) {
+		if ($widening->searchTerm() === null || $page->limit === 0) {
 			return $page->unchanged();
 		}
 
@@ -195,24 +196,51 @@ class ContentSearchHandler {
 			return $page->unchanged();
 		}
 
+		$chunkOnly = $this->chunkOnlyOwners(widening: $widening, candidates: $candidates, guards: $guards);
+
+		return $this->widenedPage(page: $page, chunkOnly: $chunkOnly);
+	}//end widen()
+
+	/**
+	 * The metadata page with the chunk-only owners added: their rows, the total and the groups for the facets.
+	 *
+	 * @param MetadataArmPage             $page      The metadata page, its total and its window.
+	 * @param array<string, ObjectEntity> $chunkOnly The chunk-only owners, keyed by uuid, in hit order.
+	 *
+	 * @return array{results: ObjectEntity[], total: int, chunkOnlyGroups: array<int, array{register: int, schema: int, uuids: array<int, string>}>}
+	 */
+	private function widenedPage(MetadataArmPage $page, array $chunkOnly): array {
+		return [
+			'results' => array_merge($page->results, $this->withMatchedFiles(rows: $this->pageChunkArm(page: $page, chunkOnly: $chunkOnly))),
+			'total' => $page->total + count($chunkOnly),
+			'chunkOnlyGroups' => array_values($this->probes->groupOwnersByTable(owners: $chunkOnly)),
+		];
+	}//end widenedPage()
+
+	/**
+	 * The chunk-hit owners in scope that only the chunk arm matched.
+	 *
+	 * Owners the metadata arm matches too are already in its total; the rest
+	 * is the chunk arm. This is asked of the metadata arm itself rather than
+	 * read off the page (see widen()).
+	 *
+	 * @param ContentSearchWidening $widening   The query, the metadata page and the caller's organisation.
+	 * @param ObjectEntity[]        $candidates The resolved chunk owners in hit order.
+	 * @param ContentSearchGuards   $guards     Whether RBAC and multitenancy apply, for the caller's organisation.
+	 *
+	 * @return array<string, ObjectEntity> The chunk-only owners, keyed by uuid.
+	 *
+	 * @spec openspec/specs/zoeken-filteren/spec.md
+	 */
+	private function chunkOnlyOwners(ContentSearchWidening $widening, array $candidates, ContentSearchGuards $guards): array {
 		$resolved = $this->ownersInScope(query: $widening->query, candidates: $candidates);
 		// The id restriction the metadata arm ran under (a selection, or the set a
 		// history predicate narrowed to) holds for the chunk arm too (#4038).
 		$resolved = array_filter($resolved, static fn (ObjectEntity $owner): bool => $widening->allowsId(object: $owner));
 		$resolved = $this->ownersPassingFilters(widening: $widening, owners: $resolved, guards: $guards);
 
-		// Owners the metadata arm matches too are already in its total; the
-		// rest is the chunk arm. See the docblock for why this is asked of the
-		// metadata arm itself rather than read off this page.
-		$overlap   = $this->metadataArmOverlap(widening: $widening, owners: $resolved, guards: $guards);
-		$chunkOnly = array_diff_key($resolved, $overlap);
-
-		return [
-			'results' => array_merge($page->results, $this->withMatchedFiles(rows: $this->pageChunkArm(page: $page, chunkOnly: $chunkOnly))),
-			'total' => $page->total + count($chunkOnly),
-			'chunkOnlyGroups' => array_values($this->probes->groupOwnersByTable(owners: $chunkOnly)),
-		];
-	}//end widen()
+		return array_diff_key($resolved, $this->metadataArmOverlap(widening: $widening, owners: $resolved, guards: $guards));
+	}//end chunkOnlyOwners()
 
 	/**
 	 * The facet query over one table's chunk-only owners (#4039).
@@ -497,7 +525,7 @@ class ContentSearchHandler {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/archive/2026-12-05-archive-members-are-searchable/specs/text-extraction/spec.md#requirement-each-member-is-extracted-and-searchable-on-its-own-req-ams-002
+	 * @spec openspec/specs/text-extraction/spec.md#requirement-each-member-is-extracted-and-searchable-on-its-own-req-ams-002
 	 */
 	private function rememberMatchedFile(array $hit, ?ObjectEntity $owner): void {
 		$uuid = $owner?->getUuid();
@@ -522,7 +550,7 @@ class ContentSearchHandler {
 	 *
 	 * @psalm-assert-if-true string $uuid
 	 *
-	 * @spec openspec/changes/archive/2026-12-05-archive-members-are-searchable/specs/text-extraction/spec.md#requirement-each-member-is-extracted-and-searchable-on-its-own-req-ams-002
+	 * @spec openspec/specs/text-extraction/spec.md#requirement-each-member-is-extracted-and-searchable-on-its-own-req-ams-002
 	 */
 	private function isNewFileMatch(array $hit, ?string $uuid): bool {
 		if ($uuid === null || ($hit['entity_type'] ?? 'file') === 'object') {
@@ -539,7 +567,7 @@ class ContentSearchHandler {
 	 *
 	 * @return string|null The member's path inside the archive.
 	 *
-	 * @spec openspec/changes/archive/2026-12-05-archive-members-are-searchable/specs/text-extraction/spec.md#requirement-each-member-is-extracted-and-searchable-on-its-own-req-ams-002
+	 * @spec openspec/specs/text-extraction/spec.md#requirement-each-member-is-extracted-and-searchable-on-its-own-req-ams-002
 	 */
 	private static function archiveMember(array $hit): ?string {
 		$member = ($hit['metadata']['member'] ?? null);
@@ -563,8 +591,8 @@ class ContentSearchHandler {
 	 *
 	 * @return ObjectEntity[] The same rows.
 	 *
-	 * @spec openspec/changes/archive/2026-12-05-tables-bulk-jobs-and-file-search/design.md
-	 * @spec openspec/changes/archive/2026-12-05-archive-members-are-searchable/specs/text-extraction/spec.md#requirement-each-member-is-extracted-and-searchable-on-its-own-req-ams-002
+	 * @spec openspec/specs/zoeken-filteren/spec.md
+	 * @spec openspec/specs/text-extraction/spec.md#requirement-each-member-is-extracted-and-searchable-on-its-own-req-ams-002
 	 */
 	private function withMatchedFiles(array $rows): array {
 		foreach ($rows as $row) {
@@ -591,7 +619,7 @@ class ContentSearchHandler {
 	 *
 	 * @return string|null The file name.
 	 *
-	 * @spec openspec/changes/archive/2026-12-05-tables-bulk-jobs-and-file-search/design.md
+	 * @spec openspec/specs/zoeken-filteren/spec.md
 	 */
 	private function matchedFileName(int $fileId): ?string {
 		try {

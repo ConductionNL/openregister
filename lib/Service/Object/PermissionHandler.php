@@ -196,7 +196,7 @@ class PermissionHandler implements PermissionHandlerInterface, ObjectAccessInter
 	 * underlying object data, which is the only safe reuse window.
 	 *
 	 * Implements the "scope caching for performance" requirement of the
-	 * rbac-scopes spec (see openspec/changes/rbac-scopes/specs/rbac-scopes/spec.md).
+	 * rbac-scopes spec (see openspec/specs/rbac-scopes/spec.md).
 	 *
 	 * @var array<string, bool>
 	 */
@@ -277,7 +277,7 @@ class PermissionHandler implements PermissionHandlerInterface, ObjectAccessInter
 		// gated behind `read` is an export every reader holds. Deliberately NOT
 		// in the fail-closed write lists below: an export reads, and shipping it
 		// denied would break every instance on upgrade (design D-2). See
-		// ExportRightService for the read fallback that keeps that promise.
+		// ExportRightServiceInterface for the read fallback that keeps that promise.
 		'export',
 		// `assign` joins the canonical set HERE as well as in
 		// PermissionCatalogue, and the duplication is the point: this list
@@ -295,6 +295,8 @@ class PermissionHandler implements PermissionHandlerInterface, ObjectAccessInter
 		// reason. It never resolves default-open: AccessReviewGate only asks
 		// when the cascaded block writes it.
 		'readGrants',
+		// Filing a note under another account, canonical on this path for the same reason.
+		'noteAs',
 	];
 
 	/**
@@ -710,7 +712,7 @@ class PermissionHandler implements PermissionHandlerInterface, ObjectAccessInter
 	 *
 	 * @return bool The verdict after elevation; without an elevation port the person's own verdict stands.
 	 *
-	 * @spec openspec/changes/archive/2026-12-06-object-actions-declared-and-run/specs/declared-actions/spec.md#requirement-elevation-is-declared-scoped-and-attributed
+	 * @spec openspec/specs/declared-actions/spec.md#requirement-elevation-is-declared-scoped-and-attributed
 	 */
 	private function elevated(bool $verdict, PermissionAsk $ask): bool {
 		if ($verdict === true || $ask->register === null || $ask->register === '') {
@@ -1344,6 +1346,22 @@ class PermissionHandler implements PermissionHandlerInterface, ObjectAccessInter
 			return false;
 		}
 
+		$this->logUndecidableGrant(check: $check, error: $error);
+		$this->lastRefusalFinal = false;
+		return true;
+	}//end undecidableVerdict()
+
+	/**
+	 * Log, at warning, that an unresolvable question was granted because the schema declares `onUndecidable: open`.
+	 *
+	 * @param PermissionCheck                    $check The check
+	 * @param AuthorizationUnresolvableException $error Why it did not resolve.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/object-access-contract/spec.md#requirement-a-schema-declares-what-an-undecidable-access-question-means
+	 */
+	private function logUndecidableGrant(PermissionCheck $check, AuthorizationUnresolvableException $error): void {
 		$this->data->logger->warning(
 			message: '[PermissionHandler] Authorization unresolvable; granting action because the schema declares onUndecidable: open',
 			context: [
@@ -1356,9 +1374,7 @@ class PermissionHandler implements PermissionHandlerInterface, ObjectAccessInter
 				'error' => $error->getMessage(),
 			]
 		);
-		$this->lastRefusalFinal = false;
-		return true;
-	}//end undecidableVerdict()
+	}//end logUndecidableGrant()
 
 	/**
 	 * The DENY pass: whether an enforced explicit deny removes the verb.
@@ -1939,7 +1955,7 @@ class PermissionHandler implements PermissionHandlerInterface, ObjectAccessInter
 	 *
 	 * @return bool True when the caller occupies a slot the object grants the action to.
 	 *
-	 * @spec openspec/changes/grants-that-follow-a-slot-a-relation-or-a-reason/specs/rbac-scopes/spec.md#requirement-a-grant-may-name-a-role-slot-on-the-record-rather-than-a-principal-req-gsr-001
+	 * @spec openspec/specs/rbac-scopes/spec.md#requirement-a-grant-may-name-a-role-slot-on-the-record-rather-than-a-principal-req-gsr-001
 	 */
 	private function slotGrants(PermissionCheck $check): bool {
 		$entries = $this->objectSlotEntries(check: $check);
@@ -1972,7 +1988,7 @@ class PermissionHandler implements PermissionHandlerInterface, ObjectAccessInter
 	private function anyEntryGrantsSlot(array $entries, GroupRuleRequest $request, array $held): bool {
 		$reader = new GroupRuleEntries(conditionMatcher: $this->rules->conditionMatcher);
 		foreach ($entries as $entry) {
-			if ($reader->slotGrants(entry: $entry, request: $request, heldRoles: $held) === true) {
+			if ($reader->slotGrants(entry: $entry, caller: ['request' => $request, 'heldRoles' => $held]) === true) {
 				return true;
 			}
 		}
@@ -1991,7 +2007,7 @@ class PermissionHandler implements PermissionHandlerInterface, ObjectAccessInter
 	 *
 	 * @return bool True when a current take of the caller carries the action.
 	 *
-	 * @spec openspec/changes/grants-that-follow-a-slot-a-relation-or-a-reason/specs/rbac-scopes/spec.md#requirement-emergency-self-granted-access-is-declared-bounded-and-announced-req-gsr-004
+	 * @spec openspec/specs/rbac-scopes/spec.md#requirement-emergency-self-granted-access-is-declared-bounded-and-announced-req-gsr-004
 	 */
 	private function breakGlassGrants(PermissionCheck $check): bool {
 		if ($check->object === null || self::hasCaller(check: $check) === false) {
@@ -2027,7 +2043,7 @@ class PermissionHandler implements PermissionHandlerInterface, ObjectAccessInter
 	 *
 	 * @return bool True when a relationship current today carries the action.
 	 *
-	 * @spec openspec/changes/grants-that-follow-a-slot-a-relation-or-a-reason/specs/rbac-scopes/spec.md#requirement-a-party-relationship-may-grant-dated-access-to-the-other-partys-records-req-gsr-002
+	 * @spec openspec/specs/rbac-scopes/spec.md#requirement-a-party-relationship-may-grant-dated-access-to-the-other-partys-records-req-gsr-002
 	 */
 	private function relationshipGrants(PermissionCheck $check): bool {
 		if ($check->object === null || self::hasCaller(check: $check) === false) {
@@ -2853,7 +2869,7 @@ class PermissionHandler implements PermissionHandlerInterface, ObjectAccessInter
 	 *
 	 * @return bool True when the caller holds a read grant on the check's object.
 	 *
-	 * @spec openspec/changes/object-level-sharing-and-private-scope/specs/object-level-sharing/spec.md
+	 * @spec openspec/specs/object-level-sharing/spec.md
 	 */
 	private function readGrantAdmits(PermissionCheck $check): bool {
 		$object = $check->object;
@@ -3097,7 +3113,7 @@ class PermissionHandler implements PermissionHandlerInterface, ObjectAccessInter
 	 *
 	 * @throws \OCA\OpenRegister\Exception\ObjectStateWriteException When the object is archived or frozen.
 	 *
-	 * @spec openspec/changes/archive/2026-12-05-object-archive-state/specs/object-lifecycle/spec.md#requirement-file-writes-honour-the-frozen-and-archived-marker-req-oas-007
+	 * @spec openspec/specs/object-lifecycle/spec.md#requirement-file-writes-honour-the-frozen-and-archived-marker-req-oas-007
 	 */
 	#[\Override]
 	public function assertFileWritable(ObjectEntity $object): void {
@@ -3502,7 +3518,7 @@ class PermissionHandler implements PermissionHandlerInterface, ObjectAccessInter
 	 *
 	 * @return bool True when the object falls outside the grant's rows.
 	 *
-	 * @spec openspec/changes/archive/2026-12-05-scoped-api-tokens/tasks.md#1-1d
+	 * @spec openspec/specs/auth-system/spec.md
 	 */
 	private function tokenRowConditionRefuses(?array $match, GroupRuleRequest $request): bool {
 		if ($match === null || $request->objectData === null) {
@@ -3521,7 +3537,7 @@ class PermissionHandler implements PermissionHandlerInterface, ObjectAccessInter
 	 *
 	 * @return bool True when the envelope falls outside the condition.
 	 *
-	 * @spec openspec/changes/archive/2026-12-05-scoped-api-tokens/tasks.md#1-1d
+	 * @spec openspec/specs/auth-system/spec.md
 	 */
 	private function envelopeOutsideMatch(array $match, array $envelope): bool {
 		$matcher = $this->rules->conditionMatcher;
@@ -3810,7 +3826,7 @@ class PermissionHandler implements PermissionHandlerInterface, ObjectAccessInter
 	 *                       object is publicly readable (no restriction) or the schema
 	 *                       cannot be resolved.
 	 *
-	 * @spec openspec/changes/add-live-updates/tasks.md#task-3
+	 * @spec openspec/specs/realtime-updates/spec.md#requirement-the-system-must-resolve-authorised-users-via-permissionhandler
 	 */
 	#[\Override]
 	public function getReadableByUsers(ObjectEntity $object): array {
@@ -4022,12 +4038,23 @@ class PermissionHandler implements PermissionHandlerInterface, ObjectAccessInter
 	 */
 	private function nonEmptyReadEntries(?array $authorization): ?array {
 		$readEntries = ($authorization['read'] ?? null);
-		if (is_array($readEntries) === false || $readEntries === []) {
+		if ($this->isNonEmptyList(value: $readEntries) === false) {
 			return null;
 		}
 
 		return $readEntries;
 	}//end nonEmptyReadEntries()
+
+	/**
+	 * Whether a value is an array with at least one entry.
+	 *
+	 * @param mixed $value The value.
+	 *
+	 * @return bool
+	 */
+	private function isNonEmptyList(mixed $value): bool {
+		return is_array($value) === true && $value !== [];
+	}//end isNonEmptyList()
 
 	/**
 	 * Whether a read group set admits everybody (`public`), every signed-in user
@@ -4042,7 +4069,7 @@ class PermissionHandler implements PermissionHandlerInterface, ObjectAccessInter
 	 * @return bool True when the set is a broadcast
 	 *
 	 * @spec openspec/specs/rbac-scopes/spec.md
-	 * @spec openspec/changes/archive/2026-12-05-notifications-new-notes-and-referrers/tasks.md
+	 * @spec openspec/specs/notificatie-engine/spec.md
 	 */
 	private function isBroadcastReadGroupSet(array $groupIds): bool {
 		return in_array('public', $groupIds, true)
@@ -4085,12 +4112,23 @@ class PermissionHandler implements PermissionHandlerInterface, ObjectAccessInter
 			return $entry;
 		}
 
+		return $this->arrayEntryGroup(entry: $entry);
+	}//end readEntryGroupId()
+
+	/**
+	 * The group id of a `{group: <id>}` read entry, or null.
+	 *
+	 * @param mixed $entry The read entry.
+	 *
+	 * @return string|null
+	 */
+	private function arrayEntryGroup(mixed $entry): ?string {
 		if (is_array($entry) === true && is_string($entry['group'] ?? null) === true) {
 			return $entry['group'];
 		}
 
 		return null;
-	}//end readEntryGroupId()
+	}//end arrayEntryGroup()
 
 	/**
 	 * Collect the user IDs of all members of the given Nextcloud groups.
@@ -4304,7 +4342,6 @@ class PermissionHandler implements PermissionHandlerInterface, ObjectAccessInter
 	 * @return array<string, mixed>|null The block, with the matrix's rules in it.
 	 *
 	 * @spec openspec/specs/rbac-scopes/spec.md
-	 * @spec openspec/specs/rbac-scopes/spec.md
 	 */
 	private function compileDepartmentMatrix(?array $authorization, Schema $schema): ?array {
 		$matrix = ($authorization[DepartmentMatrixCompiler::KEY] ?? null);
@@ -4485,22 +4522,12 @@ class PermissionHandler implements PermissionHandlerInterface, ObjectAccessInter
 	 * @return array<string, array<int, string>> Keys `register` and `schema`.
 	 */
 	private function areaOf(Schema $schema): array {
-		$area = [
-			'schema' => array_values(
-				array_filter([$schema->getSlug(), (string)$schema->getId()], static fn (mixed $v): bool => (string)$v !== '')
-			),
-			'register' => [],
-		];
+		$area = ['schema' => $this->nonEmptyNames(slug: $schema->getSlug(), id: $schema->getId()), 'register' => []];
 
 		try {
 			$register = $this->getRegisterForSchema(schema: $schema);
 			if ($register !== null) {
-				$area['register'] = array_values(
-					array_filter(
-						[$register->getSlug(), (string)$register->getId()],
-						static fn (mixed $v): bool => (string)$v !== ''
-					)
-				);
+				$area['register'] = $this->nonEmptyNames(slug: $register->getSlug(), id: $register->getId());
 			}
 		} catch (\Throwable $e) {
 			// A register that cannot be resolved leaves the area unnamed, and an
@@ -4511,6 +4538,18 @@ class PermissionHandler implements PermissionHandlerInterface, ObjectAccessInter
 
 		return $area;
 	}//end areaOf()
+
+	/**
+	 * The slug and the id of a schema or register, without the one that is empty.
+	 *
+	 * @param mixed $slug The slug.
+	 * @param mixed $id   The id.
+	 *
+	 * @return array<int, string> The names that are not empty.
+	 */
+	private function nonEmptyNames(mixed $slug, mixed $id): array {
+		return array_values(array_filter([$slug, (string)$id], static fn (mixed $v): bool => (string)$v !== ''));
+	}//end nonEmptyNames()
 
 	/**
 	 * The groups this caller holds here by derivation, on top of their own.
@@ -5286,11 +5325,7 @@ class PermissionHandler implements PermissionHandlerInterface, ObjectAccessInter
 		// second one. The recursion is one level deep by construction: the
 		// nested call is given a block with its own `deny` key removed, so a
 		// `deny.deny` written by hand is dropped rather than descended into.
-		$deny = ($authorization[DenyResolver::DENY_KEY] ?? null);
-		if (is_array($deny) === true && $deny !== []) {
-			unset($deny[DenyResolver::DENY_KEY]);
-			$authorization[DenyResolver::DENY_KEY] = $this->expandRoles(authorization: $deny, schema: $schema);
-		}
+		$authorization = $this->withExpandedDeny(authorization: $authorization, schema: $schema);
 
 		if (is_array($authorization['roles'] ?? null) === false) {
 			return $authorization;
@@ -5301,6 +5336,24 @@ class PermissionHandler implements PermissionHandlerInterface, ObjectAccessInter
 			definitions: $this->getRoleDefinitionsForSchema(schema: $schema)
 		);
 	}//end expandRoles()
+
+	/**
+	 * The authorization with its deny block expanded through the same role expander.
+	 *
+	 * @param array  $authorization The authorization block.
+	 * @param Schema $schema        The schema.
+	 *
+	 * @return array The authorization.
+	 */
+	private function withExpandedDeny(array $authorization, Schema $schema): array {
+		$deny = ($authorization[DenyResolver::DENY_KEY] ?? null);
+		if ($this->isNonEmptyList(value: $deny) === true) {
+			unset($deny[DenyResolver::DENY_KEY]);
+			$authorization[DenyResolver::DENY_KEY] = $this->expandRoles(authorization: $deny, schema: $schema);
+		}
+
+		return $authorization;
+	}//end withExpandedDeny()
 
 	/**
 	 * Get role definitions for a schema from its parent register.

@@ -131,8 +131,9 @@ class ExpiredObjectSweeper {
 	 */
 	public function sweep(DateTimeImmutable $now, bool $dryRun=false): array {
 		$reports = [];
+		$run     = new ExpiredSweepRun(now: $now, dryRun: $dryRun);
 		foreach ($this->outcomes->store->optedInTables() as $table) {
-			$report    = $this->sweepTable(table: $table, now: $now, dryRun: $dryRun);
+			$report    = $this->sweepTable(table: $table, run: $run);
 			$reports[] = $report;
 			if ($dryRun === false) {
 				$this->logReport(report: $report);
@@ -162,31 +163,44 @@ class ExpiredObjectSweeper {
 	/**
 	 * Sweep one table.
 	 *
-	 * @param array{register: \OCA\OpenRegister\Db\Register, schema: \OCA\OpenRegister\Db\Schema} $table  The register and schema.
-	 * @param DateTimeImmutable                        $now    The moment of the run.
-	 * @param bool                                     $dryRun Count only.
+	 * @param array{register: \OCA\OpenRegister\Db\Register, schema: \OCA\OpenRegister\Db\Schema} $table The register and schema.
+	 * @param ExpiredSweepRun                          $run   The moment of the run and whether it only counts.
 	 *
 	 * @return array{register: string, schema: string, deleted: int, anonymised: int, archived: int, kept: int, held: int, failed: int, left: int}
 	 */
-	private function sweepTable(array $table, DateTimeImmutable $now, bool $dryRun): array {
+	private function sweepTable(array $table, ExpiredSweepRun $run): array {
 		$report      = $this->outcomes->emptyReport(register: $table['register'], schema: $table['schema']);
 		$declaration = ExpiryDeclaration::of(schema: $table['schema']);
 		if ($declaration === null) {
 			return $report;
 		}
 
-		$sweep = new ExpiredTableSweep(register: $table['register'], schema: $table['schema'], declaration: $declaration, dryRun: $dryRun);
-		$total = $this->outcomes->store->countExpired(register: $sweep->register, schema: $sweep->schema, now: $now);
-		$batch = $this->outcomes->store->expired(register: $sweep->register, schema: $sweep->schema, now: $now, limit: $this->batchSize());
+		$sweep = new ExpiredTableSweep(register: $table['register'], schema: $table['schema'], declaration: $declaration, dryRun: $run->dryRun);
+		$total = $this->outcomes->store->countExpired(register: $sweep->register, schema: $sweep->schema, now: $run->now);
+		$batch = $this->outcomes->store->expired(register: $sweep->register, schema: $sweep->schema, now: $run->now, limit: $this->batchSize());
+		$report = $this->tallyBatch(sweep: $sweep, batch: $batch, report: $report);
+		$report['left'] = max(0, $total - count($batch));
+
+		return $report;
+	}//end sweepTable()
+
+	/**
+	 * Handle each object of a batch and count its outcome in the report.
+	 *
+	 * @param ExpiredTableSweep    $sweep  The register, schema and expiry, and whether the run only counts.
+	 * @param array<ObjectEntity>  $batch  The expired objects of this pass.
+	 * @param array<string, mixed> $report The table's report so far.
+	 *
+	 * @return array<string, mixed> The report with each outcome counted.
+	 */
+	private function tallyBatch(ExpiredTableSweep $sweep, array $batch, array $report): array {
 		foreach ($batch as $object) {
 			$outcome          = $this->handle(sweep: $sweep, object: $object);
 			$report[$outcome] = ((int) $report[$outcome] + 1);
 		}
 
-		$report['left'] = max(0, $total - count($batch));
-
 		return $report;
-	}//end sweepTable()
+	}//end tallyBatch()
 
 	/**
 	 * Handle one expired object and say what happened: deleted, anonymised, archived, kept, held or failed.

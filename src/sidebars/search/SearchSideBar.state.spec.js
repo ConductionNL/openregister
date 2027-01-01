@@ -1,4 +1,4 @@
-/**
+/*!
  * The search sidebar's starting state. The stores are live and circular, so
  * they are shared with the instance and kept out of the copied state.
  *
@@ -6,6 +6,7 @@
  * @license EUPL-1.2
  * @copyright 2026 Conduction B.V.
  */
+
 import SearchSideBar from './SearchSideBar.vue'
 
 jest.mock('@nextcloud/dialogs', () => ({

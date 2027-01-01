@@ -46,8 +46,8 @@ use OCP\IL10N;
  * those objects and writes only what is missing, so a corrected item does not
  * duplicate the bundle or the items written before.
  *
- * @spec openspec/changes/or-form-and-journey-registry/specs/form-and-journey-registry/spec.md#requirement-a-journey-write-may-repeat-per-list-item-each-item-to-its-own-target-req-fjr-009
- * @spec openspec/changes/or-form-and-journey-registry/specs/form-and-journey-registry/spec.md#requirement-repeated-items-may-hang-under-one-bundle-and-must-commit-and-retry-per-item-req-fjr-010
+ * @spec openspec/specs/form-and-journey-registry/spec.md#requirement-a-journey-write-may-repeat-per-list-item-each-item-to-its-own-target-req-fjr-009
+ * @spec openspec/specs/form-and-journey-registry/spec.md#requirement-repeated-items-may-hang-under-one-bundle-and-must-commit-and-retry-per-item-req-fjr-010
  */
 final class JourneyRepeatingCommit {
 
@@ -99,7 +99,7 @@ final class JourneyRepeatingCommit {
 	 *
 	 * @return bool True when one carries a non-empty `forEach`.
 	 *
-	 * @spec openspec/changes/or-form-and-journey-registry/specs/form-and-journey-registry/spec.md#requirement-a-journey-write-may-repeat-per-list-item-each-item-to-its-own-target-req-fjr-009
+	 * @spec openspec/specs/form-and-journey-registry/spec.md#requirement-a-journey-write-may-repeat-per-list-item-each-item-to-its-own-target-req-fjr-009
 	 * @spec openspec/changes/openregister-legacy-quality-cleanup/tasks.md
 	 */
 	public function anyRepeats(array $writes): bool {
@@ -122,7 +122,7 @@ final class JourneyRepeatingCommit {
 	 *
 	 * @throws FormSubmitRefusedException 422 when a list answer is not a list of items; any refusal of the first commit.
 	 *
-	 * @spec openspec/changes/or-form-and-journey-registry/specs/form-and-journey-registry/spec.md#requirement-repeated-items-may-hang-under-one-bundle-and-must-commit-and-retry-per-item-req-fjr-010
+	 * @spec openspec/specs/form-and-journey-registry/spec.md#requirement-repeated-items-may-hang-under-one-bundle-and-must-commit-and-retry-per-item-req-fjr-010
 	 */
 	public function commit(JourneyStepCommit $step): array {
 		[$once, $repeating] = self::partition(writes: $step->writes);
@@ -201,17 +201,29 @@ final class JourneyRepeatingCommit {
 			return self::keptOutcome(uuids: $uuids);
 		}
 
-		$answer = $this->submits->submit(
-			submission: new FormSubmission(
-				writes: array_values($once),
-				payload: self::withoutItemFields(answers: $step->answers),
-				submitter: $step->submitter,
-				uuids: $uuids
-			)
-		);
+		$answer = $this->submits->submit(submission: self::onceSubmission(step: $step, writes: ['once' => $once, 'uuids' => $uuids]));
 
 		return self::onceOutcome(answer: $answer);
 	}//end commitOnce()
+
+	/**
+	 * The submission of the writes that do not repeat: the step's answers without item fields as payload.
+	 *
+	 * @param JourneyStepCommit $step   The step.
+	 * @param array{once: array<string, array<string, mixed>>, uuids: array<string, string>} $writes The writes by
+	 *        name and their stamped ids.
+	 *
+	 * @return FormSubmission
+	 */
+	private static function onceSubmission(JourneyStepCommit $step, array $writes): FormSubmission {
+		['once' => $once, 'uuids' => $uuids] = $writes;
+		return new FormSubmission(
+			writes: array_values($once),
+			payload: self::withoutItemFields(answers: $step->answers),
+			submitter: $step->submitter,
+			uuids: $uuids
+		);
+	}//end onceSubmission()
 
 	/**
 	 * The outcome of the first commit from its submit's answer.
@@ -239,7 +251,7 @@ final class JourneyRepeatingCommit {
 	private function stampsOf(array $once, JourneyStepCommit $step): array {
 		$uuids = [];
 		foreach (array_keys($once) as $name) {
-			$uuid = $this->stamps->stamp(step: $step, name: (string)$name, index: null);
+			$uuid = $this->stamps->stamp(step: $step, key: new JourneyItemKey(name: (string)$name));
 			if ($uuid !== null) {
 				$uuids[(string)$name] = $uuid;
 			}
@@ -312,20 +324,34 @@ final class JourneyRepeatingCommit {
 			return $this->targetMissing(write: $repeat->write);
 		}
 
-		$uuid = $this->stamps->stamp(step: $step, name: $name, index: $repeat->item->index);
+		$uuid = $this->stamps->stamp(step: $step, key: new JourneyItemKey(name: $name, index: $repeat->item->index));
 		if ($this->stamps->isKept(uuid: $uuid) === true) {
 			return ['status' => self::KEPT, 'id' => $uuid, 'reference' => $uuid];
 		}
 
-		$submission = new FormSubmission(
-			writes: [$this->itemTarget->itemWrite(repeat: $repeat, target: $target)],
+		$write = $this->itemTarget->itemWrite(repeat: $repeat, target: $target);
+
+		return $this->submitItem(submission: self::itemSubmission(step: $step, item: ['repeat' => $repeat, 'write' => $write, 'uuid' => $uuid]));
+	}//end commitItem()
+
+	/**
+	 * The submission of one item: its write, the step's answers plus the item's fields, and its stamped id.
+	 *
+	 * @param JourneyStepCommit $step The step.
+	 * @param array{repeat: JourneyRepeatItem, write: array<string, mixed>, uuid: string|null} $item The repeating
+	 *        write with its name and item, the item's write aimed at its target, and its stamped id.
+	 *
+	 * @return FormSubmission
+	 */
+	private static function itemSubmission(JourneyStepCommit $step, array $item): FormSubmission {
+		['repeat' => $repeat, 'write' => $write, 'uuid' => $uuid] = $item;
+		return new FormSubmission(
+			writes: [$write],
 			payload: array_merge(self::withoutItemFields(answers: $step->answers), self::itemFields(item: $repeat->item->values)),
 			submitter: $step->submitter,
-			uuids: array_filter([$name => $uuid], static fn (?string $stamped): bool => $stamped !== null)
+			uuids: array_filter([$repeat->name => $uuid], static fn (?string $stamped): bool => $stamped !== null)
 		);
-
-		return $this->submitItem(submission: $submission);
-	}//end commitItem()
+	}//end itemSubmission()
 
 	/**
 	 * Submit one item; a refusal is its outcome, not a throw.

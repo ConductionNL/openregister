@@ -25,7 +25,7 @@
  *
  * @link https://OpenRegister.app
  *
- * @spec openspec/changes/archive/2026-12-06-object-actions-declared-and-run/specs/declared-actions/spec.md#requirement-a-register-may-declare-actions-its-schemas-inherit
+ * @spec openspec/specs/declared-actions/spec.md#requirement-a-register-may-declare-actions-its-schemas-inherit
  */
 
 declare(strict_types=1);
@@ -42,7 +42,7 @@ use Throwable;
  *
  * @SuppressWarnings(PHPMD.StaticAccess) ObjectActionDefinition's readers are stateless declaration readers.
  *
- * @spec openspec/changes/archive/2026-12-06-object-actions-declared-and-run/specs/declared-actions/spec.md#requirement-a-register-may-declare-actions-its-schemas-inherit
+ * @spec openspec/specs/declared-actions/spec.md#requirement-a-register-may-declare-actions-its-schemas-inherit
  */
 class ObjectActionDefinitions implements ObjectActionDefinitionsInterface {
 
@@ -64,7 +64,7 @@ class ObjectActionDefinitions implements ObjectActionDefinitionsInterface {
 	 *
 	 * @return array<string, ObjectActionDefinition> Action key => definition.
 	 *
-	 * @spec openspec/changes/archive/2026-12-06-object-actions-declared-and-run/specs/declared-actions/spec.md#requirement-a-register-may-declare-actions-its-schemas-inherit
+	 * @spec openspec/specs/declared-actions/spec.md#requirement-a-register-may-declare-actions-its-schemas-inherit
 	 */
 	#[\Override]
 	public function forSchema(Schema $schema, Register|int|string|null $register = null): array {
@@ -82,14 +82,10 @@ class ObjectActionDefinitions implements ObjectActionDefinitionsInterface {
 	 *
 	 * @return array<string, ObjectActionDefinition> Action key => definition.
 	 *
-	 * @spec openspec/changes/archive/2026-12-06-object-actions-declared-and-run/specs/declared-actions/spec.md#requirement-a-register-may-declare-actions-its-schemas-inherit
+	 * @spec openspec/specs/declared-actions/spec.md#requirement-a-register-may-declare-actions-its-schemas-inherit
 	 */
 	public static function resolve(array $schemaConfig, array $registerConfig): array {
-		$lifecycle = ($schemaConfig['x-openregister-lifecycle'] ?? []);
-		if (is_array($lifecycle) === false) {
-			$lifecycle = [];
-		}
-
+		$lifecycle = self::lifecycleOf(schemaConfig: $schemaConfig);
 		$own = ObjectActionDefinition::parse(configuration: $schemaConfig, lifecycle: $lifecycle);
 		$declaredByName = ObjectActionDefinition::declarations(configuration: $schemaConfig);
 
@@ -104,6 +100,22 @@ class ObjectActionDefinitions implements ObjectActionDefinitionsInterface {
 
 		return array_merge($resolved, $own);
 	}//end resolve()
+
+	/**
+	 * The schema's declared lifecycle, or [] when it declares none or not as an object.
+	 *
+	 * @param array<string, mixed> $schemaConfig The schema's configuration.
+	 *
+	 * @return array<mixed> The lifecycle declaration.
+	 */
+	private static function lifecycleOf(array $schemaConfig): array {
+		$lifecycle = ($schemaConfig['x-openregister-lifecycle'] ?? []);
+		if (is_array($lifecycle) === false) {
+			return [];
+		}
+
+		return $lifecycle;
+	}//end lifecycleOf()
 
 	/**
 	 * The register's configuration, or [] when there is none to read.

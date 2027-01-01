@@ -47,7 +47,6 @@ use OCA\OpenRegister\Db\RegisterMapperInterface;
 use OCA\OpenRegister\Service\ShippedBaseline\ShippedAuthorizationDecision;
 use OCP\App\IAppManager;
 use Psr\Log\LoggerInterface;
-use Throwable;
 
 /**
  * Inventories app-shipped register descriptors and re-imports them on demand.
@@ -63,18 +62,18 @@ class RegisterDescriptorService implements RegisterDescriptorServiceInterface {
 	public const PATH_DESCRIPTOR = 'descriptor';
 
 	/**
-	 * App-relative directory every fleet app keeps its descriptors in.
+	 * Runs the forced descriptor imports (a real descriptor file, or a mock).
 	 *
-	 * @var string
+	 * @var DescriptorImports
 	 */
-	private const DESCRIPTOR_DIR = '/lib/Settings';
+	private readonly DescriptorImports $imports;
 
 	/**
-	 * Runs one descriptor file's forced import and reports it.
+	 * Finds and reads the register descriptors an installed app ships.
 	 *
-	 * @var DescriptorFileImport
+	 * @var ShippedDescriptorFiles
 	 */
-	private readonly DescriptorFileImport $fileImport;
+	private readonly ShippedDescriptorFiles $descriptors;
 
 	/**
 	 * Constructor.
@@ -90,9 +89,10 @@ class RegisterDescriptorService implements RegisterDescriptorServiceInterface {
 		private readonly IAppManager $appManager,
 		private readonly RegisterMapperInterface $registerMapper,
 		private readonly RegisterImporters $importers,
-		private readonly LoggerInterface $logger,
+		LoggerInterface $logger,
 	) {
-		$this->fileImport = new DescriptorFileImport(configurationService: $importers->configurationService, logger: $logger);
+		$this->imports = new DescriptorImports(importers: $importers, logger: $logger);
+		$this->descriptors = new ShippedDescriptorFiles(appManager: $appManager, logger: $logger);
 	}//end __construct()
 
 	/**
@@ -111,7 +111,7 @@ class RegisterDescriptorService implements RegisterDescriptorServiceInterface {
 		$rows      = [];
 
 		foreach ($this->appManager->getInstalledApps() as $appId) {
-			foreach ($this->descriptorsFor(appId: $appId) as $descriptor) {
+			foreach ($this->descriptors->descriptorsFor(appId: $appId) as $descriptor) {
 				$rows = array_merge($rows, $this->descriptorRows(descriptor: $descriptor, installed: $installed));
 			}
 		}
@@ -156,29 +156,6 @@ class RegisterDescriptorService implements RegisterDescriptorServiceInterface {
 
 		return $rows;
 	}//end descriptorRows()
-
-	/**
-	 * The app a descriptor's rows are attributed to.
-	 *
-	 * ATTRIBUTED TO THE APP THAT DECLARES IT, not to the directory it
-	 * was found in. A descriptor shipped inside OpenRegister's own
-	 * lib/Settings may declare a different `app`, and filing it under
-	 * `openregister` names the wrong owner. An inventory exists to tell
-	 * somebody whose problem a row is.
-	 *
-	 * @param string                                                                          $appId      The app the descriptor was found in.
-	 * @param array{file: string, data: array<string, mixed>, registers: array<string, mixed>} $descriptor The descriptor.
-	 *
-	 * @return string The owning app id.
-	 */
-	private function ownerOf(string $appId, array $descriptor): string {
-		$owner = (string)($descriptor['data']['x-openregister']['app'] ?? $appId);
-		if ($owner === '') {
-			$owner = $appId;
-		}
-
-		return $owner;
-	}//end ownerOf()
 
 	/**
 	 * The slug and title of one declared register.
@@ -267,7 +244,7 @@ class RegisterDescriptorService implements RegisterDescriptorServiceInterface {
 	 * @return array<string, mixed> outcome, reason, path, via, version, counts{registers, schemas, authorizationReplaced}, replaced,
 	 *                              and, when the import recorded a job, importJobId and importAppId (the configuration id it ran under).
 	 *
-	 * @spec openspec/changes/reimport-real-register-configuration/specs/register-descriptor-admin/spec.md
+	 * @spec openspec/specs/register-descriptor-admin/spec.md
 	 */
 	#[\Override]
 	public function reimportShipped(ShippedRegister $register, string $via = self::VIA_OCC): array {
@@ -277,20 +254,35 @@ class RegisterDescriptorService implements RegisterDescriptorServiceInterface {
 			$declared = $this->declaredSlugs(document: $document['data']);
 		}
 
+		$run = new DescriptorReimportRun(register: $register, declared: $declared, via: $via);
 		if (in_array(strtolower($register->slug), $declared, true) === true) {
-			// The app's base document with its fragments, through the app's own forced import.
-			return $this->importers->counted->runCall(
-				document: (new RegisterImportDocument(slug: $register->slug, slugs: $declared))
-					->release(version: $document['version'], fragments: $document['fragments']),
-				call: new RegisterImportCall(
-					via: $via,
-					operation: fn (): array => $this->importers->importRunner->run(appId: $register->appId)
-				)
-			);
+			return $this->reimportBaseDocument(run: $run, document: $document);
 		}
 
-		return $this->reimportDescriptor(run: new DescriptorReimportRun(register: $register, declared: $declared, via: $via));
+		return $this->reimportDescriptor(run: $run);
 	}//end reimportShipped()
+
+	/**
+	 * Re-import the app's base document with its fragments, through the app's own forced import.
+	 *
+	 * @param DescriptorReimportRun $run      The app, slug, declared slugs and who asked.
+	 * @param array<string, mixed>  $document The app's document: its version and fragments.
+	 *
+	 * @return array<string, mixed> The counted outcome.
+	 *
+	 * @spec openspec/specs/register-descriptor-admin/spec.md
+	 */
+	private function reimportBaseDocument(DescriptorReimportRun $run, array $document): array {
+		$register = $run->register;
+		return $this->importers->counted->runCall(
+			document: (new RegisterImportDocument(slug: $register->slug, slugs: $run->declared))
+				->release(version: $document['version'], fragments: $document['fragments']),
+			call: new RegisterImportCall(
+				via: $run->via,
+				operation: fn (): array => $this->importers->importRunner->run(appId: $register->appId)
+			)
+		);
+	}//end reimportBaseDocument()
 
 	/**
 	 * Re-import the one non-mock descriptor declaring a slug.
@@ -305,20 +297,31 @@ class RegisterDescriptorService implements RegisterDescriptorServiceInterface {
 	 * @return array<string, mixed> The counted outcome, or a failure naming what is declared.
 	 */
 	private function reimportDescriptor(DescriptorReimportRun $run): array {
-		$descriptor = $this->descriptorFor(register: $run->register, mock: false);
+		$descriptor = $this->descriptors->descriptorFor(register: $run->register, mock: false);
 		if ($descriptor === null) {
 			return $this->undeclaredFailure(run: $run);
 		}
 
 		return $this->importers->counted->runCall(
 			document: (new RegisterImportDocument(slug: $run->register->slug, slugs: $this->declaredSlugs(document: $descriptor['data'])))
-				->release(version: $this->fileImport->versionOf(descriptor: $descriptor), fragments: 0),
+				->release(version: $this->versionOf(descriptor: $descriptor), fragments: 0),
 			call: new RegisterImportCall(
 				via: $run->via,
-				operation: fn (): array => $this->fileImport->importFile(appId: $run->register->appId, descriptor: $descriptor)
+				operation: fn (): array => $this->imports->file(appId: $run->register->appId, descriptor: $descriptor)
 			)
 		);
 	}//end reimportDescriptor()
+
+	/**
+	 * The version a descriptor ships, `0.0.1` when it names none.
+	 *
+	 * @param array<string, mixed> $descriptor The descriptor (file, data, registers).
+	 *
+	 * @return string
+	 */
+	private function versionOf(array $descriptor): string {
+		return (string)($descriptor['data']['info']['version'] ?? '0.0.1');
+	}//end versionOf()
 
 	/**
 	 * The failure for a slug that neither the base document nor a real descriptor declares.
@@ -395,7 +398,7 @@ class RegisterDescriptorService implements RegisterDescriptorServiceInterface {
 	#[\Override]
 	public function reimportMock(string $appId, string $slug): array {
 		$register   = new ShippedRegister(appId: $appId, slug: $slug);
-		$descriptor = $this->descriptorFor(register: $register, mock: true);
+		$descriptor = $this->descriptors->descriptorFor(register: $register, mock: true);
 		if ($descriptor === null) {
 			return $this->noMockFailure(register: $register);
 		}
@@ -417,19 +420,12 @@ class RegisterDescriptorService implements RegisterDescriptorServiceInterface {
 		// reason: a version gate shared between two descriptors masks one of
 		// them.
 		$run = new MockImportRun(register: $register, descriptor: $descriptor, configId: $appId . '.mock');
-		try {
-			$result = $this->fileImport->forced(configId: $run->configId, descriptor: $descriptor);
-		} catch (Throwable $e) {
-			// 🔴 REPORTED, NOT SWALLOWED. The Repair steps this complements are
-			// documented to never throw — defensible at boot, where the
-			// alternative is an app that will not install. It is not defensible
-			// for an action somebody just took: an operation that reports nothing
-			// is indistinguishable from one that did nothing.
-			$this->logger->warning('[RegisterDescriptorService] re-import failed: ' . $e->getMessage());
-			return ['outcome' => 'failed', 'reason' => $e->getMessage()];
+		$attempt = $this->imports->attempt(configId: $run->configId, descriptor: $descriptor);
+		if (isset($attempt['failure']) === true) {
+			return ['outcome' => 'failed', 'reason' => $attempt['failure']];
 		}
 
-		return $this->mockOutcome(run: $run, result: $result);
+		return $this->mockOutcome(run: $run, result: $attempt['result']);
 	}//end reimportMock()
 
 	/**
@@ -534,7 +530,7 @@ class RegisterDescriptorService implements RegisterDescriptorServiceInterface {
 	 * @spec openspec/specs/example-sets/spec.md#requirement-a-set-imports-the-openregister-registers-it-requires-req-exs-009
 	 */
 	public function isShippedBehind(ShippedRegister $register, bool $mock): bool {
-		$descriptor = $this->descriptorFor(register: $register, mock: $mock);
+		$descriptor = $this->descriptors->descriptorFor(register: $register, mock: $mock);
 		$installed  = ($this->installedRegisterVersions()[strtolower($register->slug)] ?? null);
 		if ($descriptor === null || $installed === null) {
 			return false;
@@ -572,115 +568,4 @@ class RegisterDescriptorService implements RegisterDescriptorServiceInterface {
 		return $versions;
 	}//end installedRegisterVersions()
 
-	/**
-	 * Every register descriptor one app ships.
-	 *
-	 * A descriptor is recognised by SHAPE — an OpenAPI document carrying
-	 * `components.registers` — not by filename. The filenames vary across the
-	 * fleet (`flow_register.json`, `credential-providers.json`,
-	 * `credential-providers.json`), and a `*_register.json` glob would
-	 * quietly omit the ones that do not match, shrinking the inventory instead of
-	 * failing. That is the same invisibility this service exists to fix, one
-	 * level up.
-	 *
-	 * @param string $appId The app to scan.
-	 *
-	 * @return array<int, array{file: string, data: array<string, mixed>, registers: array<string, mixed>}> Descriptors found.
-	 */
-	private function descriptorsFor(string $appId): array {
-		$found = [];
-		foreach ($this->descriptorFiles(appId: $appId) as $file) {
-			$descriptor = $this->readDescriptor(file: $file);
-			if ($descriptor !== null) {
-				$found[] = $descriptor + ['owner' => $this->ownerOf(appId: $appId, descriptor: $descriptor)];
-			}
-		}
-
-		return $found;
-	}//end descriptorsFor()
-
-	/**
-	 * The JSON files in an app's descriptor directory; none when it has no such directory.
-	 *
-	 * @param string $appId The app to scan.
-	 *
-	 * @return array<int, string> Absolute file paths.
-	 */
-	private function descriptorFiles(string $appId): array {
-		try {
-			$dir = $this->appManager->getAppPath($appId) . self::DESCRIPTOR_DIR;
-		} catch (Throwable $e) {
-			return [];
-		}
-
-		if (is_dir($dir) === false) {
-			return [];
-		}
-
-		$files = glob($dir . '/*.json');
-		if ($files === false) {
-			return [];
-		}
-
-		return $files;
-	}//end descriptorFiles()
-
-	/**
-	 * Read one file as a register descriptor, or null when it is not one.
-	 *
-	 * @param string $file The file path.
-	 *
-	 * @return array{file: string, data: array<string, mixed>, registers: array<string, mixed>}|null The descriptor.
-	 */
-	private function readDescriptor(string $file): ?array {
-		$data = json_decode((string)file_get_contents($file), true);
-		if (is_array($data) === false) {
-			$this->logger->debug('[RegisterDescriptorService] not JSON, skipped: ' . $file);
-			return null;
-		}
-
-		$registers = ($data['components']['registers'] ?? null);
-		if (is_array($registers) === false || $registers === []) {
-			return null;
-		}
-
-		return ['file' => basename($file), 'data' => $data, 'registers' => $registers];
-	}//end readDescriptor()
-
-	/**
-	 * The descriptor of the given kind (mock or real) that declares a slug.
-	 *
-	 * @param ShippedRegister $register The app whose descriptors are read and the register slug.
-	 * @param bool            $mock     True for the mock descriptor, false for the real one.
-	 *
-	 * @return array<string, mixed>|null The descriptor, or null when none declares the slug.
-	 */
-	private function descriptorFor(ShippedRegister $register, bool $mock): ?array {
-		foreach ($this->descriptorsFor(appId: $register->appId) as $descriptor) {
-			$isMock = (($descriptor['data']['x-openregister']['type'] ?? '') === 'mock');
-			if ($isMock === $mock && $this->declaresSlug(descriptor: $descriptor, slug: $register->slug) === true) {
-				return $descriptor;
-			}
-		}
-
-		return null;
-	}//end descriptorFor()
-
-	/**
-	 * Whether a descriptor declares a register slug, case-insensitively.
-	 *
-	 * @param array{file: string, data: array<string, mixed>, registers: array<string, mixed>} $descriptor The descriptor.
-	 * @param string                                                                          $slug       The register slug.
-	 *
-	 * @return bool True when one of its register keys matches.
-	 */
-	private function declaresSlug(array $descriptor, string $slug): bool {
-		foreach (array_keys($descriptor['registers']) as $declared) {
-			if (strtolower((string)$declared) === strtolower($slug)) {
-				return true;
-			}
-		}
-
-		return false;
-	}//end declaresSlug()
 }//end class

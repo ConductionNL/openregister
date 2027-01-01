@@ -42,7 +42,7 @@ use Throwable;
 /**
  * Generic repair step that seeds a leaf app's ADR-023 action matrix.
  *
- * @spec openspec/changes/apphost-boilerplate-controllers/tasks.md#task-2.2
+ * @spec openspec/specs/apphost-boilerplate/spec.md
  */
 class GenericInitializeActions implements IRepairStep {
 	/**
@@ -92,7 +92,7 @@ class GenericInitializeActions implements IRepairStep {
 	 *
 	 * @SuppressWarnings(PHPMD.StaticAccess)
 	 *
-	 * @spec openspec/changes/apphost-boilerplate-controllers/tasks.md#task-2.2
+	 * @spec openspec/specs/apphost-boilerplate/spec.md
 	 * @spec openspec/specs/flow-engine/spec.md#requirement-creating-editing-and-running-a-flow-are-named-rights
 	 */
 	#[\Override]

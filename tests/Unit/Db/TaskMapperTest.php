@@ -30,13 +30,13 @@ use Doctrine\DBAL\Platforms\MySQLPlatform;
 use Doctrine\DBAL\Platforms\PostgreSQLPlatform;
 use OCA\OpenRegister\Db\TaskMapper;
 use OCP\IDBConnection;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 
 /**
  * Platform-dependent SQL in TaskMapper.
- *
- * @covers \OCA\OpenRegister\Db\TaskMapper
  */
+#[CoversClass(\OCA\OpenRegister\Db\TaskMapper::class)]
 class TaskMapperTest extends TestCase {
 
 	/**

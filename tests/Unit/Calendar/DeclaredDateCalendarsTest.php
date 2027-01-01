@@ -29,10 +29,12 @@ use DateTime;
 use DateTimeImmutable;
 use DateTimeZone;
 use OCA\OpenRegister\Contract\SearchOptions;
+use OCA\OpenRegister\Calendar\CalendarDefinition;
 use OCA\OpenRegister\Calendar\CalendarSearchCriteria;
 use OCA\OpenRegister\Calendar\CalendarSearchPage;
 use OCA\OpenRegister\Calendar\CalendarSearchQuery;
 use OCA\OpenRegister\Calendar\DeclaredDateCalendars;
+use OCA\OpenRegister\Calendar\PrincipalSavedViews;
 use OCA\OpenRegister\Calendar\ObjectDateCalendar;
 use OCA\OpenRegister\Calendar\ObjectDateCalendarLabel;
 use OCA\OpenRegister\Calendar\ObjectDateCalendarListing;
@@ -188,7 +190,7 @@ class DeclaredDateCalendarsTest extends TestCase {
 			$this->createMock(LoggerInterface::class)
 		);
 
-		$this->calendars = new DeclaredDateCalendars($this->feed, $this->userScope(), $this->views, $this->userManager, $this->logger);
+		$this->calendars = new DeclaredDateCalendars($this->feed, new PrincipalSavedViews(userScope: $this->userScope(), views: $this->views), $this->userManager, $this->logger);
 	}
 
 	private function deadlineSchema(): Schema {
@@ -238,8 +240,7 @@ class DeclaredDateCalendarsTest extends TestCase {
 		$schema = $this->deadlineSchema();
 
 		return $this->calendars->schemaCalendar(
-			schema: $schema,
-			config: (array)$schema->getCalendarProviderConfig(),
+			definition: new CalendarDefinition(schema: $schema, config: (array)$schema->getCalendarProviderConfig()),
 			principalUri: $principalUri
 		);
 	}
@@ -335,13 +336,13 @@ class DeclaredDateCalendarsTest extends TestCase {
 		$calendarView = new SavedView(id: 5, uuid: null, name: 'Termijnen', presentation: ['viewType' => 'calendar']);
 		$this->views->method('ownedBy')->willReturn([$calendarView]);
 
-		$calendars = new DeclaredDateCalendars($feed, $this->userScope(), $this->views, $this->userManager, $this->logger);
+		$calendars = new DeclaredDateCalendars($feed, new PrincipalSavedViews(userScope: $this->userScope(), views: $this->views), $this->userManager, $this->logger);
 		$schema    = $this->deadlineSchema();
 		$config    = (array)$schema->getCalendarProviderConfig();
 
 		$this->assertTrue($calendars->declaresDates($schema, $config));
 		$this->assertFalse($calendars->declaresDates($schema, ['enabled' => true, 'dtstart' => 'datum']));
-		$this->assertSame('openregister-schema-9', $calendars->schemaCalendar($schema, $config, 'principals/users/alice')->getKey());
+		$this->assertSame('openregister-schema-9', $calendars->schemaCalendar(new CalendarDefinition($schema, $config), 'principals/users/alice')->getKey());
 		$this->assertSame(['openregister-view-5'], array_map(static fn ($calendar): string => $calendar->getKey(), $calendars->viewCalendars('principals/users/alice')));
 	}
 
@@ -362,12 +363,30 @@ class DeclaredDateCalendarsTest extends TestCase {
 			),
 			$this->createMock(LoggerInterface::class)
 		);
-		$calendars = new DeclaredDateCalendars($feed, $this->userScope(), $this->views, $this->userManager, $this->logger);
+		$calendars = new DeclaredDateCalendars($feed, new PrincipalSavedViews(userScope: $this->userScope(), views: $this->views), $this->userManager, $this->logger);
 
 		$schema = $this->deadlineSchema();
-		$calendar = $calendars->schemaCalendar($schema, (array)$schema->getCalendarProviderConfig(), 'principals/users/alice');
+		$calendar = $calendars->schemaCalendar(new CalendarDefinition($schema, (array)$schema->getCalendarProviderConfig()), 'principals/users/alice');
 
 		$this->assertSame([], $calendar->search('', [], ['types' => []]));
+	}
+
+	public function testASchemaCalendarIsNamedAndColouredFromItsConfigurationOrTheSchema(): void {
+		$schema = $this->deadlineSchema();
+
+		$configured = $this->calendars->schemaCalendar(
+			definition: new CalendarDefinition(schema: $schema, config: ['displayName' => '  Termijnen  ', 'color' => '#AA0000']),
+			principalUri: 'principals/users/alice'
+		);
+		$this->assertSame('Termijnen', $configured->getDisplayName());
+		$this->assertSame('#AA0000', $configured->getDisplayColor());
+
+		$fallback = $this->calendars->schemaCalendar(
+			definition: new CalendarDefinition(schema: $schema, config: []),
+			principalUri: 'principals/users/alice'
+		);
+		$this->assertSame('Bezwaren', $fallback->getDisplayName());
+		$this->assertSame(DeclaredDateCalendars::DEFAULT_COLOR, $fallback->getDisplayColor());
 	}
 
 	public function testAnUnknownOrNonUserPrincipalNeverReachesTheObjects(): void {
@@ -478,8 +497,7 @@ class DeclaredDateCalendarsTest extends TestCase {
 
 		$calendars = new DeclaredDateCalendars(
 			$feed,
-			$this->userScope(),
-			$this->views,
+			new PrincipalSavedViews(userScope: $this->userScope(), views: $this->views),
 			$this->userManager,
 			$this->logger
 		);
@@ -514,8 +532,7 @@ class DeclaredDateCalendarsTest extends TestCase {
 
 		$calendars = new DeclaredDateCalendars(
 			$feed,
-			$this->userScope(),
-			$this->views,
+			new PrincipalSavedViews(userScope: $this->userScope(), views: $this->views),
 			$this->userManager,
 			$this->logger
 		);
@@ -594,7 +611,7 @@ class DeclaredDateCalendarsTest extends TestCase {
 	public function testAViewListingThatIsNotAListGivesNoCalendars(): void {
 		$scope = $this->createMock(NamedUserScopeInterface::class);
 		$scope->method('run')->willReturn(null);
-		$calendars = new DeclaredDateCalendars($this->feed, $scope, $this->views, $this->userManager, $this->logger);
+		$calendars = new DeclaredDateCalendars($this->feed, new PrincipalSavedViews(userScope: $scope, views: $this->views), $this->userManager, $this->logger);
 		$this->logger->expects($this->never())->method('warning');
 
 		$this->assertSame([], $calendars->viewCalendars('principals/users/alice'));

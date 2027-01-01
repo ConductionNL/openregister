@@ -31,16 +31,16 @@ use OCA\OpenRegister\Files\Service\File\ChunkSearch;
 use OCA\OpenRegister\Files\Service\File\ChunkTextMatcher;
 use OCA\OpenRegister\Files\Service\File\ManualEntityRequest;
 use OCP\IUser;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 
-/**
- * @covers \OCA\OpenRegister\Files\Service\File\ChunkTextMatcher
- * @uses \OCA\OpenRegister\Exception\ChunkMatcherException
- * @uses \OCA\OpenRegister\Files\Db\Chunk
- * @uses \OCA\OpenRegister\Files\Service\File\ChunkSearch
- * @uses \OCA\OpenRegister\Files\Service\File\ManualEntityRequest
- * @uses \OCA\OpenRegister\Files\Service\File\ChunkMatchRun
- */
+#[CoversClass(\OCA\OpenRegister\Files\Service\File\ChunkTextMatcher::class)]
+#[UsesClass(\OCA\OpenRegister\Exception\ChunkMatcherException::class)]
+#[UsesClass(\OCA\OpenRegister\Files\Db\Chunk::class)]
+#[UsesClass(\OCA\OpenRegister\Files\Service\File\ChunkSearch::class)]
+#[UsesClass(\OCA\OpenRegister\Files\Service\File\ManualEntityRequest::class)]
+#[UsesClass(\OCA\OpenRegister\Files\Service\File\ChunkMatchRun::class)]
 final class ChunkTextMatcherEdgesTest extends TestCase {
 
 	private function search(string $needle, array $chunks): array {

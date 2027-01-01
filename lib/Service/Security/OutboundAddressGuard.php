@@ -35,6 +35,20 @@ use OCA\OpenRegister\Kernel\Contracts\OutboundAddressesInterface;
  */
 class OutboundAddressGuard implements OutboundAddressesInterface {
 	/**
+	 * How often an empty lookup is asked again before the host counts as unresolved.
+	 *
+	 * @var int
+	 */
+	public const LOOKUP_RETRIES = 2;
+
+	/**
+	 * The wait before the first retry, in microseconds; the second waits twice as long.
+	 *
+	 * @var int
+	 */
+	private const LOOKUP_BACKOFF_MICROSECONDS = 100000;
+
+	/**
 	 * The first 12 bytes of the IPv6 forms whose last 4 bytes are an IPv4 address.
 	 *
 	 * @var array<string>
@@ -65,8 +79,29 @@ class OutboundAddressGuard implements OutboundAddressesInterface {
 			return [$lookupHost];
 		}
 
-		return $this->resolve(host: $lookupHost);
+		// A lookup can fail for a moment (a busy resolver); an empty answer is asked again before it counts.
+		$addresses = $this->resolve(host: $lookupHost);
+		for ($retry = 1; $addresses === [] && $retry <= self::LOOKUP_RETRIES; $retry++) {
+			$this->pause(retry: $retry);
+			$addresses = $this->resolve(host: $lookupHost);
+		}
+
+		return $addresses;
 	}//end addressesOf()
+
+
+	/**
+	 * Wait before a lookup is asked again: a little longer on each retry.
+	 *
+	 * @param int $retry The retry about to be made, from 1.
+	 *
+	 * @return void
+	 *
+	 * @spec exclude address classification shared by the outbound URL checks.
+	 */
+	protected function pause(int $retry): void {
+		usleep(microseconds: (self::LOOKUP_BACKOFF_MICROSECONDS * $retry));
+	}//end pause()
 
 
 	/**
@@ -141,6 +176,17 @@ class OutboundAddressGuard implements OutboundAddressesInterface {
 			$addresses = [];
 		}
 
+		return array_merge($addresses, $this->ipv6Addresses(host: $host));
+	}//end resolve()
+
+	/**
+	 * The AAAA addresses of a host name.
+	 *
+	 * @param string $host The host name, without brackets.
+	 *
+	 * @return array<string> Every IPv6 address found; empty when there is none.
+	 */
+	private function ipv6Addresses(string $host): array {
 		// A failed AAAA lookup warns; that is not an error here.
 		set_error_handler(callback: static fn (): bool => true);
 		try {
@@ -149,18 +195,15 @@ class OutboundAddressGuard implements OutboundAddressesInterface {
 			restore_error_handler();
 		}
 
-		if ($records === false) {
-			$records = [];
-		}
-
-		foreach ($records as $record) {
+		$addresses = [];
+		foreach (($records === false ? [] : $records) as $record) {
 			if (isset($record['ipv6']) === true) {
 				$addresses[] = (string) $record['ipv6'];
 			}
 		}
 
 		return $addresses;
-	}//end resolve()
+	}//end ipv6Addresses()
 
 
 	/**
