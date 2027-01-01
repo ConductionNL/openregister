@@ -256,3 +256,4 @@ pat-check rc as=Rubenclaude-conduction expected=Rubenclaude-conduction pat=prese
 2027-01-01T09:30:23Z rc-5 end ConductionNL/openregister#21666 files page PR #23548 (lockfile fixed, auto-merge on), nextcloud-vue#3947 follow-ups, promotions approved: keepiq#3263 buildiq#2968 larpinq#1772 larpinq#1773; mock-registers slice found nothing built
 - 2027-01-01T09:30:23Z rc-5 run-end 35m reason:other: remaining work needs a running stack (tables page screenshot) or waits on merges; review queue empty of reviewable PRs stories:ConductionNL/openregister#21666,ConductionNL/openregister#22276
 2027-01-01T09:31:19Z rc-5 note PR #23548 pushed 8cd943646 (gate 102 nl keys); gate 67 and ratchet are main's
+2027-01-01T09:55:56Z rc-5 start pat-check rc as=Rubenclaude-conduction verdict=NO-GRAPHQL config skill:yes reviewskill:yes
