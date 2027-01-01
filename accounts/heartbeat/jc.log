@@ -2505,4 +2505,11 @@ pat-check jc as=juanclaude-conduction expected=juanclaude-conduction pat=present
 2027-01-01T07:41:54Z jc-3 start pat-check jc as=juanclaude-conduction verdict=NO-GRAPHQL write=WRITE config skill:yes reviewskill:yes
 2027-01-01T07:44:26Z jc-3 run-end 8m reason:other: auto mode refused review-queue.py post on shillinq#5472 (claim released); burndown already measured today; no build started stories:none
 2027-01-01T07:58:00Z jc-5 start pat-check jc as=juanclaude-conduction verdict=NO-GRAPHQL write=WRITE config skill:yes reviewskill:yes
+2027-01-01T08:39:00Z jc-5 end ConductionNL/learniq#4158 PR #4614 opened: subgroup learner context as declared detail page; gate 122 fixed; claim kept
+2027-01-01T08:39:10Z jc-5 run-end 43m reason:other: time used; review queue empty (one conflict claim lost to a sibling), one story slice built, Timetables needs a nextcloud-vue widget first stories:ConductionNL/learniq#4158
 2027-01-01T08:00:02Z jc-6 start pat-check jc as=juanclaude-conduction verdict=NO-GRAPHQL write=WRITE config skill:yes reviewskill:yes
+2027-01-01T08:18:57Z jc-6 end ConductionNL/pipelinq#5616 PR 6811 overview endpoint for My work; nextcloud-vue#3807 conflict fixed and handed back
+2027-01-01T08:18:57Z jc-6 run-end 30m reason:other: stopped early, ran out of budget for further slices stories:ConductionNL/pipelinq#5616,ConductionNL/nextcloud-vue#3807
+2027-01-01T08:14:15Z jc-8 start pat-check jc as=juanclaude-conduction verdict=NO-GRAPHQL write=WRITE config skill:yes reviewskill:yes
+- 2027-01-01T08:32:51Z jc-2 start pat-check jc as=juanclaude-conduction verdict=NO-GRAPHQL config skill:yes reviewskill:yes
+- 2027-01-01T08:40:00Z jc-3 start pat-check jc as=juanclaude-conduction verdict=NO-GRAPHQL config skill:yes reviewskill:yes
