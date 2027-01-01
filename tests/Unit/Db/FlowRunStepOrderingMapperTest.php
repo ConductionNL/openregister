@@ -115,4 +115,13 @@ class FlowRunStepOrderingMapperTest extends TestCase {
 		$this->assertSame(['a' => []], $run->getPlaceItems());
 		$this->assertSame(2, $run->jsonSerialize()['firings']);
 	}//end testLockByUuidReadsForUpdate()
+
+	public function testLockByUuidSkipsForUpdateOnSqlite(): void {
+		$this->db->method('getDatabaseProvider')->willReturn(IDBConnection::PLATFORM_SQLITE);
+		$this->rows = [['id' => 9, 'uuid' => 'r', 'flow_id' => 'f', 'status' => 'running', 'marking' => json_encode(['a' => 1]), 'firings' => 2, 'place_items' => json_encode(['a' => []])]];
+		$run = (new FlowRunMapper($this->db))->lockByUuid(uuid: 'r');
+
+		$this->assertNotContains('forUpdate', array_column($this->calls, 0));
+		$this->assertSame('r', $run->getUuid());
+	}//end testLockByUuidSkipsForUpdateOnSqlite()
 }//end class
