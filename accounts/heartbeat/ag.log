@@ -1957,3 +1957,5 @@ pat-check ag as=algorithm-conduction expected=algorithm-conduction pat=present s
 2027-01-01T22:12:18Z ag-8 start pat-check ag as=algorithm-conduction expected=algorithm-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL config skill:yes reviewskill:yes
 - 2027-01-01T22:22:55Z ag-1 start pat-check ag as=algorithm-conduction expected=algorithm-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL config skill:yes reviewskill:yes
 - 2027-01-01T22:39:45Z ag-3 start pat-check ag as=algorithm-conduction expected=algorithm-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL config skill:yes reviewskill:yes
+- 2027-01-01T22:47:50Z ag-3 end ConductionNL/filinq#3513 PR #3586 (1 scenario annotated; grounds scenario is spec drift #3585); merged main into shillinq#5055
+- 2027-01-01T22:47:50Z ag-3 run-end 25m reason:other: review queue empty (promotion claimed by a sibling), one coverage story slice done, no further ready story taken stories:filinq#3513,shillinq#5055
