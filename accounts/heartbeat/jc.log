@@ -2429,4 +2429,14 @@ pat-check jc as=juanclaude-conduction expected=juanclaude-conduction pat=present
 - 2027-01-01T02:39:36Z jc-2 end ConductionNL/openregister#22998 approved; integriq#5833 read in full but review post refused by auto mode, unclaimed
 - 2027-01-01T02:39:36Z jc-2 run-end 15m reason:other: auto mode refused a review post and the session stopped there stories:none
 - 2027-01-01T02:36:16Z jc-8 end ConductionNL/nextcloud-vue#3914 PR #3921 opened (endpoint index tree mode); reviewed integriq#6237 and openregister#22147 (APPROVE); refreshed openregister#23431 with three more named-argument files after main moved (auto-merge not set: --auto needs GraphQL)
+2027-01-01T02:40:20Z jc-3 start pat-check jc as=juanclaude-conduction expected=juanclaude-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL config skill:yes reviewskill:no
+2027-01-01T02:58:03Z jc-3 end ConductionNL/nextcloud-vue#3814,#3837 resolved conflicts (FIXED); #3842 CHANGES (superseded); decidiq#3682 CHANGES; #3681 unclaimed (APPROVE needs review-pr marker, full skill not run)
+- 2027-01-01T02:58:03Z jc-3 run-end 30m reason:other: APPROVE refused without review-pr skill marker; stopped rather than hand-write it stories:none
 2027-01-01T02:46:48Z jc-4 start pat-check jc as=juanclaude-conduction verdict=NO-GRAPHQL config skill:yes reviewskill:no
+2027-01-01T02:55:36Z jc-4 end ConductionNL/openregister#22449 PR #23460 GGM preset title names the served 2.2.0; review of nextcloud-vue#3842 posted CHANGES (already on development)
+- 2027-01-01T02:55:36Z jc-4 run-end 22m reason:other: context and time spent on conflicts and one slice; remaining fallback-note slice needs 37-locale l10n stories:ConductionNL/openregister#22449
+- 2027-01-01T02:53:52Z jc-8 end ConductionNL/openregister#16954 two unit-size slices as PRs #23458 (EntityRelationsController::update) and #23459 (ReportSectionQuery::metricValue) into feature/refactoring; also reviewed pipelinq#6373 and integriq#5833 (APPROVE); two review posts refused by auto mode (nextcloud-vue#3842 CHANGES, openregister#23382 APPROVE), both unclaimed
+- 2027-01-01T02:53:52Z jc-8 run-end 40m reason:story-done-next-taken stories:ConductionNL/nextcloud-vue#3914,ConductionNL/openregister#23430,ConductionNL/openregister#16954
+2027-01-01T03:08:00Z jc-7 start pat-check jc as=juanclaude-conduction expected=juanclaude-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL config skill:yes reviewskill:yes
+2027-01-01T03:15:03Z jc-8 start pat-check jc as=juanclaude-conduction expected=juanclaude-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL config skill:yes reviewskill:yes
+2027-01-01T03:25:17Z jc-1 start pat-check jc as=juanclaude-conduction verdict=NO-GRAPHQL config skill:yes reviewskill:yes
