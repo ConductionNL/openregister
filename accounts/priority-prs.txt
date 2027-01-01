@@ -10,6 +10,9 @@ ConductionNL/decidiq#3738  # snapshot promotion (Ruben 30 Dec): review by its pa
 ConductionNL/buildiq#2978  # snapshot promotion (Ruben 30 Dec): review by its parts with promo-check
 ConductionNL/humaniq#2263  # snapshot promotion (Ruben 30 Dec): review by its parts with promo-check
 ConductionNL/decidiq#3657  # MT meeting 4 Jan (Ruben 1 Jan): standing agenda per series, review first
+ConductionNL/decidiq#3750  # MT meeting 4 Jan: series identity per body + timezone fallback; whoever merges the second of #3657/#3750: changeStandingAgenda passes the body to instancesOf()
+ConductionNL/decidiq#3682  # MT meeting 4 Jan: portal answerWrittenRound; FIXED by rc-7 (hand-back, not an approval): re-review head 5b4de310
+ConductionNL/decidiq#3751  # MT meeting 4 Jan: written round answer panel + live count; one-line overlap with #3739 in answerWith (keep both lines)
 ConductionNL/launchpad#5382  # MT meeting 4 Jan: Launchpad reference provider (story #5368; Newman/Playwright tests still to add)
 ConductionNL/pipelinq#6952  # dependabot dompurify 3.5.1->3.5.2
 ConductionNL/openregister#21825  # dependabot phpoffice/phpspreadsheet 5.13.0->5.14.0 (recreate requested)
