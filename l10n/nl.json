@@ -2380,6 +2380,8 @@
         "Retention settings updated successfully": "Bewaarinstellingen succesvol bijgewerkt",
         "Retrieve all objects for this schema": "Alle objecten van dit schema ophalen",
         "Retry": "Opnieuw proberen",
+        "View error": "Fout bekijken",
+        "Share by link": "Delen via link",
         "Retry Failed Extractions": "Mislukte extracties opnieuw proberen",
         "Retry Policy": "Beleid voor nieuwe pogingen",
         "Retry completed": "Opnieuw proberen voltooid",

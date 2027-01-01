@@ -26,6 +26,7 @@ namespace OCA\OpenRegister\Tests\Unit\Service\Sync;
 use OCA\OpenRegister\Db\Source;
 use OCA\OpenRegister\Service\Sync\HarvestSourceRules;
 use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 
 /**
@@ -34,6 +35,7 @@ use PHPUnit\Framework\TestCase;
  * The run limit (maxItemsPerRun) is covered by HarvestSourceRulesMaxItemsTest.
  */
 #[CoversClass(HarvestSourceRules::class)]
+#[UsesClass(\OCA\OpenRegister\Db\Source::class)]
 class HarvestSourceRulesTest extends TestCase {
 
 	private static function source(?array $protectedFields=null, ?array $provenance=null): Source {
