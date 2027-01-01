@@ -1181,3 +1181,4 @@ pat-check rc as=Rubenclaude-conduction expected=Rubenclaude-conduction pat=prese
 2027-01-01T20:51:16Z rc-4 start pat-check rc as=Rubenclaude-conduction pat=present graphql=blocked write=WRITE config skill:yes reviewskill:no
 2027-01-01T21:24:37Z rc-4 end ConductionNL/humaniq#2277 PR humaniq#2287 opened (team approver group: spec, schema, stamp, rules, tests)
 - 2027-01-01T21:24:37Z rc-4 run-end 36m reason:other: queue empty for my account after 3 decidiq approvals, story built, one coverage slice done; auto mode refused several chained commands so I split them stories:ConductionNL/humaniq#2277,ConductionNL/thematiq#4663
+2027-01-01T22:50:44Z rc-4 start pat-check rc as=Rubenclaude-conduction expected=Rubenclaude-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL config skill:yes reviewskill:yes
