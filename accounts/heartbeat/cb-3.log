@@ -379,3 +379,4 @@ pat-check cb as=clydebarcode-conduction expected=clydebarcode-conduction pat=pre
 2027-01-01T06:52:07Z cb-3 start pat-check cb as=clydebarcode-conduction expected=clydebarcode-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL config skill:yes reviewskill:yes
 2027-01-01T07:19:30Z cb-3 end ConductionNL/portaliq#5869 staff conversations page declared as a chat page, pushed at 7e51c3d5, no PR yet
 - 2027-01-01T07:19:30Z cb-3 run-end 36m reason:other: both queued reviews were held by other workers; continued portaliq#5869, remaining steps need a library story and an e2e rewrite stories:ConductionNL/portaliq#5869
+2027-01-01T09:51:18Z cb-3 start pat-check cb as=clydebarcode-conduction expected=clydebarcode-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL config skill:yes reviewskill:yes

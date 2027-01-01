@@ -1162,3 +1162,6 @@ pat-check rc as=Rubenclaude-conduction expected=Rubenclaude-conduction pat=prese
 2027-01-01T08:50:54Z rc-4 start pat-check rc as=Rubenclaude-conduction expected=Rubenclaude-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL config skill:yes reviewskill:yes
 - 2027-01-01T08:58:13Z rc-4 end ConductionNL/pipelinq#6815 approved (spec-only, tests verified to exist); shillinq#5490 held by another reviewer; remaining queue is 4 conflicts (nextcloud-vue#3830, openregister#20499/#18220/#20187) not attempted
 - 2027-01-01T08:58:13Z rc-4 run-end 15m reason:other: stopped after one review; remaining queue is large merge conflicts, no story taken stories:ConductionNL/pipelinq#6815
+2027-01-01T09:50:36Z rc-4 start pat-check rc as=Rubenclaude-conduction expected=Rubenclaude-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL config skill:yes reviewskill:yes
+- 2027-01-01T10:05:24Z rc-4 end ConductionNL/dossiq#11015 PR #11204 links two jeugdwet scenarios to existing tests; versioniq#1611 approved
+- 2027-01-01T10:05:24Z rc-4 run-end 27m reason:other: two review and slice items done, ended early without using the full 45 minutes stories:ConductionNL/dossiq#11015
