@@ -2032,3 +2032,9 @@
 2027-01-01T09:15:44Z larpinq feature/test-coverage #1765 held: needs-review: needs a reviewer (author coordinator, head 973f1cfe)
 2027-01-01T09:15:50Z versioniq feature/refactoring #1603 held: needs-review: needs a reviewer (author coordinator, head 58723f9f)
 2027-01-01T09:15:55Z versioniq feature/test-coverage #1604 held: needs-review: needs a reviewer (author coordinator, head e1016f52)
+2027-01-01T10:13:04Z openregister feature/refactoring #23185 held: new red: Hydra Gates;
+2027-01-01T10:13:07Z openregister story openregister#23556 not linked under epic #16949
+2027-01-01T10:13:07Z openregister feature/refactoring #23185 red told on openregister#16949 (story #23556)
+2027-01-01T10:13:12Z openregister feature/test-coverage #23549 held: new red: Hydra Gates PHPUnit (PHP 8.4, NC stable35, sqlite);
+2027-01-01T10:13:15Z openregister story openregister#23557 not linked under epic #16949
+2027-01-01T10:13:16Z openregister feature/test-coverage #23549 red told on openregister#16949 (story #23557)
