@@ -2703,3 +2703,4 @@ pat-check jc as=juanclaude-conduction expected=juanclaude-conduction pat=present
 - 2027-01-01T18:07:04Z jc-5 run-end 25m reason:other: review queue empty, ready stories needing a live stack or out of session scope; stories:ConductionNL/openregister#23639,ConductionNL/pipelinq#6877
 2027-01-01T18:01:00Z jc-6 start as=juanclaude-conduction pat=present graphql=blocked write=WRITE config skill:yes reviewskill:yes
 2027-01-01T18:08:23Z jc-7 start pat-check jc as=juanclaude-conduction expected=juanclaude-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL config skill:yes reviewskill:yes
+2027-01-01T18:15:38Z jc-8 start pat-check jc as=juanclaude-conduction expected=juanclaude-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL config skill:yes reviewskill:yes
