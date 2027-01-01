@@ -5301,7 +5301,6 @@ Service/ServiceBootstrap.php,,Service,,,,,Core
 Service/ShareLinkServiceInterface.php,,Service,,,,,Integrations
 Service/ShareListingRun.php,,Service,,,,,Integrations
 Service/ShareRequest.php,,Service,,,,,Integrations
-Service/SharedMasterDataServiceInterface.php,,Service,,,,,Core
 Service/SharedDeclarationRow.php,,Service,,,,,Core
 Service/SharedSchemaDedupeServiceInterface.php,,Service,,,,,Configuration
 Service/SharedSchemaPlanRun.php,,Service,,,,,Configuration
@@ -7600,6 +7599,7 @@ Kernel/Contracts/Notifications/OutboundMessage.php,,Kernel,,,,,Notifications
 Kernel/Contracts/Notifications/MessageDispatcherInterface.php,,Kernel,,,,,Notifications
 Kernel/Contracts/Configuration/DescriptorConfigIdsInterface.php,,Kernel,,,,,Configuration
 Kernel/Contracts/Core/SettingsServiceInterface.php,,Kernel,,,,,Core
+Kernel/Contracts/Core/SharedMasterDataServiceInterface.php,,Kernel,,,,,Core
 Service/Archival/ArchivistRole.php,,Service,,,,,Compliance
 Service/Aggregation/AggregationPeriod.php,,Service,,,,,Core
 Service/BugReport/,,Service,,,,,Platform
