@@ -1034,21 +1034,43 @@ class CalculationEvaluator implements CalculationEvaluatorInterface {
 			return null;
 		}
 
-		if (preg_match('/^(\d{4})-(?:Q([1-4])|(0[1-9]|1[0-2]))$/i', trim($raw), $parts) === 1) {
-			$month = (int)($parts[3] ?? 0);
-			if (($parts[2] ?? '') !== '') {
-				$month = ((int)$parts[2] * 3);
-			}
+		return $this->periodEndOf(period: trim($raw));
+	}//end periodEnd()
 
-			return (new DateTimeImmutable(sprintf('%04d-%02d-01', (int)$parts[1], $month)))->modify('last day of this month')->format('Y-m-d');
+	/**
+	 * The last day of a period string, or null when it is no quarter, month or year.
+	 *
+	 * @param string $period The period, such as "2026-Q3", "2026-07" or "2026".
+	 *
+	 * @return string|null The last day as `Y-m-d`.
+	 */
+	private function periodEndOf(string $period): ?string {
+		if (preg_match('/^(\d{4})$/', $period, $parts) === 1) {
+			return $parts[1] . '-12-31';
 		}
 
-		if (preg_match('/^(\d{4})$/', trim($raw), $parts) === 1) {
-			return sprintf('%04d-12-31', (int)$parts[1]);
+		if (preg_match('/^(\d{4})-Q([1-4])$/i', $period, $parts) === 1) {
+			return $this->lastDayOfMonth(year: (int)$parts[1], month: ((int)$parts[2] * 3));
+		}
+
+		if (preg_match('/^(\d{4})-(0[1-9]|1[0-2])$/', $period, $parts) === 1) {
+			return $this->lastDayOfMonth(year: (int)$parts[1], month: (int)$parts[2]);
 		}
 
 		return null;
-	}//end periodEnd()
+	}//end periodEndOf()
+
+	/**
+	 * The last day of a calendar month.
+	 *
+	 * @param int $year  The four-digit year.
+	 * @param int $month The month, 1 to 12.
+	 *
+	 * @return string The last day as `Y-m-d`.
+	 */
+	private function lastDayOfMonth(int $year, int $month): string {
+		return (new DateTimeImmutable(sprintf('%04d-%02d-01', $year, $month)))->modify('last day of this month')->format('Y-m-d');
+	}//end lastDayOfMonth()
 
 	/**
 	 * Refuse dateAdd arguments without a date, or without (amount + unit) or duration.
