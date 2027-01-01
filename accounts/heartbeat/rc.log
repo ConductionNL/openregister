@@ -2397,3 +2397,6 @@ pat-check rc as=Rubenclaude-conduction expected=Rubenclaude-conduction pat=prese
 - 2027-01-01T04:58:36Z rc-4 run-end 20m reason:other: run stopped early (effort); reviewed integriq#6245 (approved), opened integriq#6248 coverage slice, released integriq#5873 with findings stories:ConductionNL/integriq#5159,ConductionNL/integriq#5873
 2027-01-01T05:11:32Z rc-7 start pat-check rc as=Rubenclaude-conduction expected=Rubenclaude-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL config skill:yes reviewskill:yes
 2027-01-01T05:17:09Z rc-8 start pat-check rc as=Rubenclaude-conduction expected=Rubenclaude-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL config skill:yes reviewskill:yes
+2027-01-01T05:42:52Z rc-3 start pat-check rc as=Rubenclaude-conduction expected=Rubenclaude-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL config skill:yes reviewskill:yes
+2027-01-01T05:52:57Z rc-3 end ConductionNL/pipelinq#6798 approved; pipelinq#6510 not continued (git/merge calls refused)
+- 2027-01-01T05:52:57Z rc-3 run-end 25m reason:tool-limit (git and merge calls refused by session safety check) stories:ConductionNL/pipelinq#6798,ConductionNL/pipelinq#6510
