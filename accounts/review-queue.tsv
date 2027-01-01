@@ -1,4 +1,4 @@
-# Unreviewed PRs whose checks are green, and (kind conflict) PRs that conflict with their base, at 2027-01-01T01:52:27Z: ref, head, author worker, created, base<-head, title, kind. Rewritten by review-queue.py refresh.
+# Unreviewed PRs whose checks are green, and (kind conflict) PRs that conflict with their base, at 2027-01-01T02:21:38Z: ref, head, author worker, created, base<-head, title, kind. Rewritten by review-queue.py refresh.
 ConductionNL/openregister#22684	1c2a901620431cad83201c71395b713fcb723e6a	-	2026-12-30	feature/test-coverage<-feature/17037/cov-object-read-options	test(object-read): ObjectReadOptions reads the render options and the caller's s	review
-ConductionNL/decidiq#3678	688608a85c8b9a23bf9c73f5623d153683538966	-	2027-01-01	main<-feature/3646/members-add-agenda-items-api	feat(agenda): members add agenda items through a guarded route (1 of 2)	review
-ConductionNL/dossiq#11184	87be292e4010fa15e0857576a7e9293c61d6f05e	-	2027-01-01	feature/test-coverage<-feature/11013/berichtenbox-default-adapter-scenario	docs(berichtenbox-integration): the default-adapter scenario names its tests	review
+ConductionNL/filinq#3485	2ac401f490ffa5bfc7c4a8450c89fcd5618ff290	-	2027-01-01	main<-feature/3434/declarative-pages-g1-2	feat(dossiers): the Dossiers list is declared in the manifest over the dossier e	review
+ConductionNL/keepiq#3257	17e75155edea9a3e5428983900889365e4bee460	-	2027-01-01	feature/refactoring<-feature/2459/legacy-rows-jc3	refactor(repair): RemoveLegacyRegisterRows::apply names its empty-plan check (sl	review
