@@ -364,3 +364,6 @@ pat-check cb as=clydebarcode-conduction expected=clydebarcode-conduction pat=pre
 - 2027-01-01T09:44:26Z cb-6 run-end 31m reason:other: 45 minutes used stories:ConductionNL/portaliq#5869,ConductionNL/filinq#3433
 2027-01-01T12:13:05Z cb-6 budget-stop n/a/99
 - 2027-01-01T12:13:05Z cb-6 run-end 1m reason:budget-stop week 99% stories:none
+2027-01-01T15:13:36Z cb-6 start
+2027-01-01T15:13:36Z cb-6 budget-stop n/a/99
+- 2027-01-01T15:13:36Z cb-6 run-end 1m reason:budget-stop week 99% stories:none
