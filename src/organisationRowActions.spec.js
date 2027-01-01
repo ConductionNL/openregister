@@ -65,7 +65,7 @@ describe('organisation row actions', () => {
 		goToOrganisation({ website: 'acme.nl' })
 		goToOrganisation({})
 		expect(open).toHaveBeenCalledTimes(1)
-		expect(open).toHaveBeenCalledWith('https://acme.nl', '_blank')
+		expect(open).toHaveBeenCalledWith('https://acme.nl', '_blank', 'noopener,noreferrer')
 		open.mockRestore()
 	})
 
