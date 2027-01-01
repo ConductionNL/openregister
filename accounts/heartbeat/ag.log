@@ -1691,3 +1691,4 @@ pat-check ag as=algorithm-conduction expected=algorithm-conduction pat=present s
 - 2027-01-01T06:46:04Z ag-8 review ConductionNL/openregister#23496 APPROVE
 - 2027-01-01T06:46:04Z ag-8 end ConductionNL/portaliq#5223 one phone menu rendered at 390/1440 nl+en and fixed (#6101), Mijn tickets menu name (#6102), ticket count under its item (#6104), all on auto-merge; claim kept
 - 2027-01-01T06:46:04Z ag-8 run-end 35m reason:other: time used after three PRs and three reviews; hermiq#3244 and openregister#21082 handed back (inherited red from an old main; already approved at head) stories:ConductionNL/portaliq#5223
+- 2027-01-01T06:50:05Z ag-8 note ConductionNL/portaliq#5223 after run-end: fixed gates 120 and 122 on #6101 (head 15c68d9c), app version on #6104; #6102's version waits for bobdebouwer's review fixes on that branch
