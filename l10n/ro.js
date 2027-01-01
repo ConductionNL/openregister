@@ -3705,6 +3705,7 @@ OC.L10N.register(
     "Read at {time}. Tables: {tables}, rows: {rows}, link fields: {links}" : "Citit la {time}. Tabele: {tables}, rânduri: {rows}, câmpuri de legătură: {links}",
     "Read base" : "Citire bază",
     "Read entry visibility updated" : "Vizibilitatea intrărilor de citire a fost actualizată",
+    "Read from the repository, not yet published on the static site" : "Citit din depozit, încă nepublicat pe site-ul static",
     "Read from {directory}" : "Citit din {directory}",
     "Read only" : "Doar citire",
     "Read, not changed: {count}" : "Citite, nemodificate: {count}",
