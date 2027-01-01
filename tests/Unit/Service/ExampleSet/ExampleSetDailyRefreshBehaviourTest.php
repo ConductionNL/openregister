@@ -102,7 +102,7 @@ class ExampleSetDailyRefreshBehaviourTest extends TestCase {
 	public function testRunSkipsASetThatIsNotInstalled(): void {
 		$this->values[ExampleSetDailyRefresh::KEY] = '["demo"]';
 		$this->record->method('read')->with('demo')->willReturn(['r' => 1]);
-		$this->record->method('isEmpty')->with(['r' => 1])->willReturn(true);
+		$this->record->method('isInstalled')->with(['r' => 1])->willReturn(false);
 		$this->installer->expects($this->never())->method('install');
 
 		$this->assertSame(['demo' => ['ok' => false, 'skipped' => 'not installed']], $this->daily()->run());
@@ -112,7 +112,7 @@ class ExampleSetDailyRefreshBehaviourTest extends TestCase {
 		$today = new DateTimeImmutable('2026-03-04T00:00:00+00:00');
 		$this->values[ExampleSetDailyRefresh::KEY] = '["demo"]';
 		$this->record->method('read')->willReturn([]);
-		$this->record->method('isEmpty')->willReturn(false);
+		$this->record->method('isInstalled')->willReturn(true);
 		$this->catalogue->method('gather')->with('demo')->willReturn(['set' => 'demo', 'refresh' => false]);
 		$this->installer->expects($this->once())->method('install')
 			->with(new ExampleSetInstallInput(plan: ['set' => 'demo', 'refresh' => false], today: $today))
@@ -125,7 +125,7 @@ class ExampleSetDailyRefreshBehaviourTest extends TestCase {
 
 	public function testRunAddsTheRefreshFlagWhenThePlanHasNone(): void {
 		$this->values[ExampleSetDailyRefresh::KEY] = '["demo"]';
-		$this->record->method('isEmpty')->willReturn(false);
+		$this->record->method('isInstalled')->willReturn(true);
 		$this->record->method('read')->willReturn([]);
 		$this->catalogue->method('gather')->willReturn(['set' => 'demo']);
 		$this->installer->expects($this->once())->method('install')
@@ -138,7 +138,7 @@ class ExampleSetDailyRefreshBehaviourTest extends TestCase {
 	public function testRunReportsAFailingInstallAsSkippedWithItsMessage(): void {
 		$this->values[ExampleSetDailyRefresh::KEY] = '["demo"]';
 		$this->record->method('read')->willReturn([]);
-		$this->record->method('isEmpty')->willReturn(false);
+		$this->record->method('isInstalled')->willReturn(true);
 		$this->catalogue->method('gather')->willThrowException(new \RuntimeException('unknown set'));
 
 		$this->assertSame(['demo' => ['ok' => false, 'skipped' => 'unknown set']], $this->daily()->run());

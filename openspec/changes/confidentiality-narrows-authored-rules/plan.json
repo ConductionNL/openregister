@@ -1,0 +1,10 @@
+{
+    "change": "confidentiality-narrows-authored-rules",
+    "tracking_issue": 23380,
+    "feature_branch": "feature/23380/confidentiality-narrows-authored-rules",
+    "tasks": [
+        {"id": 1, "title": "OpenSpec change with the spec delta", "status": "done"},
+        {"id": 2, "title": "Point the scenario at the existing unit test", "status": "done"},
+        {"id": 3, "title": "Archive the change once merged", "status": "todo"}
+    ]
+}
