@@ -3705,6 +3705,7 @@ OC.L10N.register(
     "Read at {time}. Tables: {tables}, rows: {rows}, link fields: {links}" : "Pročitano u {time}. Tabele: {tables}, redovi: {rows}, polja poveznica: {links}",
     "Read base" : "Pročitaj bazu",
     "Read entry visibility updated" : "Vidljivost unosa čitanja je ažurirana",
+    "Read from the repository, not yet published on the static site" : "Pročitano iz repozitorija, još nije objavljeno na statičkoj stranici",
     "Read from {directory}" : "Pročitano iz {directory}",
     "Read only" : "Samo za čitanje",
     "Read, not changed: {count}" : "Pročitano, nije promijenjeno: {count}",
