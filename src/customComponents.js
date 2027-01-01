@@ -12,6 +12,7 @@
 
 import { translate as t } from '@nextcloud/l10n'
 import { generateUrl } from '@nextcloud/router'
+import objectRowActions from './objectRowActions.js'
 import organisationRowActions from './organisationRowActions.js'
 import pinia from './pinia.js'
 import {
@@ -115,6 +116,7 @@ function exportFailureMessage(error) {
 
 export default {
 	...organisationRowActions,
+	...objectRowActions,
 	openIntegriqConnections,
 	openConnectionReportDialog,
 	openFlowImport,

@@ -55,7 +55,7 @@ export const TemplatesIndex = '/templates'
 /** `src/views/application/ApplicationsIndex.vue` — application list. */
 export const ApplicationsIndex = '/applications'
 
-/** `src/views/object/ObjectsIndex.vue` — object list (also serves object detail). */
+/** `objects` manifest index page: the register and schema picker on bare /objects, the list on /objects/<register>/<schema>. */
 export const ObjectsIndex = '/objects'
 
 /** `src/views/organisation/OrganisationsIndex.vue` — organisation list. */

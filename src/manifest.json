@@ -295,11 +295,37 @@
     },
     {
       "id": "objects",
-      "route": "/objects",
-      "type": "custom",
+      "route": "/objects/:register?/:schema?",
+      "type": "index",
       "title": "Objects",
-      "component": "ObjectsIndex",
-      "_note": "Cross-register object browser with bespoke filters; there is no single register+schema slug for the built-in index renderer to target."
+      "_note": "Index over the objects of the register and schema named in the address (story #21665), which replaced the hand-written ObjectsIndex view. Opened without both, the page shows nextcloud-vue's register and schema picker (nextcloud-vue#3799), and choosing a schema goes to /objects/<register>/<schema>. A row opens objectDetail, whose address carries the same register and schema.",
+      "config": {
+        "register": "@route.register",
+        "schema": "@route.schema",
+        "rowRoute": "objectDetail",
+        "actions": [
+          {
+            "id": "lock",
+            "label": "Lock",
+            "icon": "LockOutline",
+            "handler": "lockObject",
+            "visibleWhen": {
+              "field": "@self.locked",
+              "op": "empty"
+            }
+          },
+          {
+            "id": "unlock",
+            "label": "Unlock",
+            "icon": "LockOpenOutline",
+            "handler": "unlockObject",
+            "visibleWhen": {
+              "field": "@self.locked",
+              "op": "notEmpty"
+            }
+          }
+        ]
+      }
     },
     {
       "id": "objectDetail",

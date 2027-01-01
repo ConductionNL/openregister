@@ -21,6 +21,17 @@ The `objects` and `organisation` pages SHALL be declared in `src/manifest.json` 
 - **WHEN** the address changes to another schema
 - **THEN** the list reloads with that schema's columns and objects, not the previous ones
 
+#### Scenario: An object row can be locked and unlocked from the list
+- **GIVEN** the objects page listing a register and schema
+- **WHEN** a row is not locked
+- **THEN** its row actions offer Lock, which opens the lock dialog for that object
+- **AND** on a locked row they offer Unlock instead, which unlocks the object and says whether it worked
+
+#### Scenario: A row opens the object's detail page
+- **GIVEN** the objects page listing a register and schema
+- **WHEN** a row is clicked
+- **THEN** the `objectDetail` page opens on `/objects/<register>/<schema>/<id>`
+
 #### Scenario: The organisations page is an index with quota and status columns
 - **GIVEN** the page `organisation` on `/organisation`
 - **WHEN** it loads

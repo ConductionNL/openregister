@@ -3,7 +3,7 @@
 - [x] 1.1 Write this OpenSpec change.
 - [x] 1.2 nc-vue: register and schema chosen at runtime on the index page (`@route.<param>` remount and source picker), ConductionNL/nextcloud-vue#3799 into `development`.
 - [x] 1.3 nc-vue organisation columns: nothing to build. App cell widgets (`cellWidgets`), the built-in `badge` and registry-filled `below-header` slots already exist.
-- [ ] 1.4 `objects`: declare as index on `/objects/:register?/:schema?` with `@route` register and schema; `objectDetail` as its detail page.
+- [x] 1.4 `objects`: declare as index on `/objects/:register?/:schema?` with `@route` register and schema; `objectDetail` as its detail page.
 - [x] 1.5 `organisation`: register a quota cell widget and an active-organisation banner, and declare the page as index over the organisations source with `status` (`badge`) and `quota` columns, the switch as a row action and the banner in `below-header`.
 - [ ] 1.6 Delete `ObjectsIndex`, `OrganisationsIndex` and their CSS, or reduce them to the widget a page mounts; update registry entries and specs.
 - [ ] 1.7 Tests: manifest assertions for both pages, unit tests for the new widgets, a Playwright check per page; screenshots in the PR.
@@ -32,3 +32,10 @@ The organisation detail page exists: `organisationDetail` on `/organisation/:id`
 Still open: 1.4 (`objects`, waits for nextcloud-vue#3799 in a release), 1.6 (delete `OrganisationsIndex` and `ObjectsIndex`), the nc-vue bump for `isActive` (#3801), Playwright checks and screenshots.
 
 1.6, organisation half (same run): `OrganisationsIndex.vue`, its two spec files and its snapshot are deleted, with its registry entry and its cases in the list-actions and name-cell goldens. The documentation-link spec now checks `organisation` and `organisationDetail` as manifest pages with a `documentationUrl`. The full jest suite passes (943 suites, 11,467 tests). `ObjectsIndex` stays until 1.4.
+
+## State after rc-7's run (1 Jan 2027)
+
+- main merged in; `@conduction/nextcloud-vue` bumped to 2.313.0-dev.56, which carries nextcloud-vue#3799 (register and schema from the address, with the picker) and #3801 (`isActive` on organisation rows).
+- 1.4 done: `objects` is an index page on `/objects/:register?/:schema?` with `@route` register and schema and `rowRoute: "objectDetail"`. The objects list's Lock and Unlock became row actions (`lockObject`, `unlockObject` in `src/objectRowActions.js`, shown by `@self.locked`), with unit tests and manifest assertions. Search, paging, add, edit and delete come from the index page itself.
+- 1.6, objects half: `ObjectsIndex.vue`, its spec and its registry entry are gone. `ObjectsList.vue` and `ObjectDetails.vue` are now unrouted. Before deleting them, check each `ObjectDetails` function (lock banner, follow, relations, tasks, translation, PDF, handoffs, file drop, upload) against the `objectDetail` page and its sidebar, and name any gap as its own story.
+- Found outside this story: the lock dialog (`src/modals/object/LockObject.vue`) calls `objectStore.lockObject(id, process, duration)`, but the library's lifecycle plugin takes `(type, objectId, options)`; opened as its own story.

@@ -40,6 +40,8 @@ import Gavel from 'vue-material-design-icons/Gavel.vue'
 import History from 'vue-material-design-icons/History.vue'
 import InformationOutline from 'vue-material-design-icons/InformationOutline.vue'
 import KeyChainVariant from 'vue-material-design-icons/KeyChainVariant.vue'
+import LockOpenOutline from 'vue-material-design-icons/LockOpenOutline.vue'
+import LockOutline from 'vue-material-design-icons/LockOutline.vue'
 import Magnify from 'vue-material-design-icons/Magnify.vue'
 import MagnifyPlus from 'vue-material-design-icons/MagnifyPlus.vue'
 import MapMarkerPath from 'vue-material-design-icons/MapMarkerPath.vue'
@@ -91,6 +93,8 @@ export default {
 	History,
 	InformationOutline,
 	KeyChainVariant,
+	LockOpenOutline,
+	LockOutline,
 	Magnify,
 	MagnifyPlus,
 	MapMarkerPath,
