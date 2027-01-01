@@ -49,7 +49,7 @@
 							}}</span>
 						</button>
 					</li>
-					<li>
+					<li v-if="uploadAvailable">
 						<button
 							type="button"
 							class="or-import-wizard__card"
@@ -107,6 +107,13 @@
 					<NcButton @click="search()">
 						{{ t('openregister', 'Search') }}
 					</NcButton>
+					<NcButton
+						v-if="openFolder"
+						variant="tertiary"
+						class="or-import-wizard__up"
+						@click="openParent">
+						{{ t('openregister', 'Back') }}
+					</NcButton>
 					<NcLoadingIcon v-if="importStore.browseLoading" :size="32" />
 					<p
 						v-else-if="
@@ -128,17 +135,21 @@
 							v-for="item in importStore.browseResult.items"
 							:key="itemReference(item)">
 							<button
-								v-if="item.folder"
+								v-if="isFolder(item)"
 								type="button"
-								class="or-import-wizard__row"
+								class="or-import-wizard__row or-import-wizard__row--folder"
 								:aria-expanded="
 									openFolder === itemReference(item)
 										? 'true'
 										: 'false'
 								"
 								@click="openPath(item)">
-								<strong>{{ itemTitle(item) }}</strong>
-								<span>{{ item.path || '' }}</span>
+								<strong>
+									<FolderOutline :size="16" aria-hidden="true" />
+									{{ itemTitle(item) }}
+								</strong>
+								<span>{{ t('openregister', 'Folder') }}</span>
+								<span v-if="item.description">{{ item.description }}</span>
 							</button>
 							<button
 								v-else
@@ -285,6 +296,12 @@
 						</li>
 					</ul>
 				</template>
+				<p
+					v-for="(note, index) in previewNotices"
+					:key="'note-' + index"
+					class="or-import-wizard__note">
+					{{ note }}
+				</p>
 				<ul
 					v-if="generalWarnings.length > 0"
 					class="or-import-wizard__warnings">
@@ -434,6 +451,7 @@ import {
 	NcTextArea,
 	NcTextField,
 } from '@nextcloud/vue'
+import FolderOutline from 'vue-material-design-icons/FolderOutline.vue'
 import {
 	parseErrorText,
 	planKey,
@@ -447,10 +465,12 @@ import {
 	importPayload,
 	initialInclude,
 	initialPlan,
+	isNotice,
 	pickFields,
 	propertyWarnings,
 	resultRows,
 	targetFields,
+	UPLOAD_AVAILABLE,
 	UPLOAD_SOURCE,
 	uploadPayload,
 	warningText,
@@ -472,6 +492,7 @@ export default {
 	components: {
 		CnDialog,
 		CnStepper,
+		FolderOutline,
 		NcButton,
 		NcCheckboxRadioSwitch,
 		NcLoadingIcon,
@@ -485,6 +506,7 @@ export default {
 		const transfer = navigationStore.transferData || {}
 		return {
 			UPLOAD_SOURCE,
+			uploadAvailable: UPLOAD_AVAILABLE,
 			navigationStore,
 			importStore: useSchemaImportStore(),
 			...wizardStart(transfer),
@@ -619,7 +641,9 @@ export default {
 		 * @spec openspec/changes/schema-import-external-sources/specs/schema-import/spec.md#REQ-SIE-008
 		 */
 		warningCount() {
-			const total = (this.preview?.warnings || []).length
+			const total = (this.preview?.warnings || []).filter(
+				(warning) => !isNotice(warning),
+			).length
 			return n('openregister', '{count} warning', '{count} warnings', total, {
 				count: total,
 			})
@@ -671,11 +695,24 @@ export default {
 			return (this.preview?.warnings || [])
 				.filter(
 					(warning) =>
-						!names.some(
+						!isNotice(warning)
+						&& !names.some(
 							(name) => propertyWarnings([warning], name).length > 0,
 						),
 				)
 				.map(warningText)
+		},
+
+		/**
+		 * The notes of the preview, translated: what the import did that is no problem.
+		 *
+		 * @spec openspec/changes/schema-import-external-sources/specs/schema-import/spec.md#REQ-SIE-008
+		 */
+		previewNotices() {
+			const notes = (this.preview?.warnings || []).filter(isNotice)
+			return notes.length === 0
+				? []
+				: [t('openregister', 'Read from the repository, not yet published on the static site')]
 		},
 
 		/**
@@ -778,6 +815,17 @@ export default {
 					dropped: (result.dropped || []).length,
 				},
 			)
+		},
+	},
+
+	watch: {
+		/**
+		 * A new pick starts clean: the error of the previous one no longer applies.
+		 *
+		 * @spec openspec/changes/schema-import-external-sources/specs/schema-import/spec.md#REQ-SIE-008
+		 */
+		reference() {
+			this.error = ''
 		},
 	},
 
@@ -987,6 +1035,34 @@ export default {
 		},
 
 		/**
+		 * Whether a browse item is a folder to open rather than a schema to choose: a tree provider marks it
+		 * `kind: 'folder'`, another provider may set `folder: true`.
+		 *
+		 * @param {object} item A browse item.
+		 * @return {boolean}
+		 * @spec openspec/changes/schema-import-external-sources/specs/schema-import/spec.md#REQ-SIE-008
+		 */
+		isFolder(item) {
+			return item.kind === 'folder' || item.folder === true
+		},
+
+		/**
+		 * Go back from an open folder to its parent, or to the provider's top level.
+		 *
+		 * @spec openspec/changes/schema-import-external-sources/specs/schema-import/spec.md#REQ-SIE-008
+		 */
+		async openParent() {
+			const slash = String(this.openFolder ?? '').lastIndexOf('/')
+			if (slash < 0) {
+				this.openFolder = null
+				await this.search()
+				return
+			}
+
+			await this.openPath({ path: this.openFolder.slice(0, slash) })
+		},
+
+		/**
 		 * Open a folder of a tree provider.
 		 *
 		 * @param {object} item A browse item.
@@ -1070,11 +1146,11 @@ export default {
 			if (!this.canGoOn) {
 				return
 			}
+			this.error = ''
 			if (this.relinkSchema && this.step === 'find') {
 				this.relink()
 				return
 			}
-			this.error = ''
 			this.busy = true
 			try {
 				if (
@@ -1185,12 +1261,29 @@ export default {
 	gap: calc(var(--default-grid-baseline) * 2);
 }
 
+.or-import-wizard__note {
+	margin: 0;
+	color: var(--color-text-maxcontrast);
+}
+
 .or-import-wizard__cards {
 	grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
 }
 
+/* The list item stretches to its grid cell; the card fills it, so every card in a row has the same height. */
+.or-import-wizard__card {
+	height: 100%;
+}
+
+.or-import-wizard__row--folder strong {
+	display: inline-flex;
+	align-items: center;
+	gap: var(--default-grid-baseline);
+}
+
 .or-import-wizard__card,
 .or-import-wizard__row {
+	position: relative;
 	display: flex;
 	flex-direction: column;
 	align-items: flex-start;
@@ -1246,7 +1339,17 @@ export default {
 .or-import-wizard__card--selected,
 .or-import-wizard__row--selected {
 	border-color: var(--color-primary-element);
-	box-shadow: inset 3px 0 0 0 var(--color-primary-element);
+}
+
+/* The edge stops where the corner curve starts: a straight bar, never one that bends into the radius. */
+.or-import-wizard__card--selected::before,
+.or-import-wizard__row--selected::before {
+	content: '';
+	position: absolute;
+	inset-inline-start: 0;
+	inset-block: var(--border-radius-large);
+	border-inline-start: 3px solid var(--color-primary-element);
+	pointer-events: none;
 }
 
 .or-import-wizard__card:disabled {
@@ -1271,12 +1374,22 @@ export default {
 }
 
 .or-import-wizard__licence {
+	position: relative;
 	margin: 0;
 	padding: calc(var(--default-grid-baseline) * 2)
 		calc(var(--default-grid-baseline) * 3);
 	border-radius: var(--border-radius-large);
 	background: var(--color-primary-element-light);
-	box-shadow: inset 3px 0 0 0 var(--color-primary-element);
 	color: var(--color-main-text);
+}
+
+/* The edge stops where the corner curve starts: a straight bar, never one that bends into the radius. */
+.or-import-wizard__licence::before {
+	content: '';
+	position: absolute;
+	inset-inline-start: 0;
+	inset-block: var(--border-radius-large);
+	border-inline-start: 3px solid var(--color-primary-element);
+	pointer-events: none;
 }
 </style>

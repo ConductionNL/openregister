@@ -23,6 +23,7 @@ declare(strict_types=1);
 
 namespace OCA\OpenRegister\Tests\Unit\Listener;
 
+use OCA\OpenRegister\Tests\Support\Doubles\PushQueue;
 use OCA\OpenRegister\Db\ObjectEntity;
 use OCA\OpenRegister\Db\Register;
 use OCA\OpenRegister\Db\RegisterMapper;
@@ -44,7 +45,6 @@ use OCA\OpenRegister\Listener\Support\NotifyPushPlatform;
 /**
  * Tests for NotifyPushListener.
  *
- * @coversDefaultClass \OCA\OpenRegister\Listener\NotifyPushListener
  *
  * @SuppressWarnings(PHPMD.TooManyMethods)         Nine test scenarios required by spec
  * @SuppressWarnings(PHPMD.CouplingBetweenObjects) Test coverage requires many mocks
@@ -107,9 +107,7 @@ class NotifyPushListenerTest extends TestCase {
 		$this->schemaMapper = $this->createMock(SchemaMapper::class);
 
 		// Create a mock queue with a push() method.
-		$this->queue = $this->getMockBuilder(\stdClass::class)
-			->addMethods(['push'])
-			->getMock();
+		$this->queue = $this->createMock(PushQueue::class);
 
 		$this->listener = new NotifyPushListener(
 			platform: new NotifyPushPlatform(logger: $this->logger, container: $this->container, appConfig: $this->appConfig),

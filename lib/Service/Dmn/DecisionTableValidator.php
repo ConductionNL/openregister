@@ -142,7 +142,7 @@ class DecisionTableValidator implements DecisionTableValidatorInterface {
 
 		$columns = [];
 		foreach (array_values($raw) as $position => $column) {
-			$problem = $this->entryProblem(column: $column, columns: $columns, where: [$side, $position]);
+			$problem = $this->entryProblem(column: $column, where: [$side, $position, array_column($columns, 'name')]);
 			if ($problem !== null) {
 				$run->problems[] = $problem;
 				continue;
@@ -160,17 +160,16 @@ class DecisionTableValidator implements DecisionTableValidatorInterface {
 	/**
 	 * Why one column entry is dropped: malformed, or a name the side already declares; null when it is kept.
 	 *
-	 * @param mixed                                         $column  The column entry.
-	 * @param array<int, array{name: string, type: string}> $columns The columns kept so far on this side.
-	 * @param array{0: string, 1: int}                      $where   The side and the entry's position.
+	 * @param mixed                                      $column The column entry.
+	 * @param array{0: string, 1: int, 2: array<int, string>} $where  The side, the entry's position and the names kept so far on this side.
 	 *
 	 * @return string|null
 	 */
-	private function entryProblem(mixed $column, array $columns, array $where): string|null {
-		[$side, $position] = $where;
+	private function entryProblem(mixed $column, array $where): string|null {
+		[$side, $position, $kept] = $where;
 		$name    = self::nameOf(column: $column);
 		$problem = $this->columnProblem(column: $column, where: sprintf('%s entry %d', $side, $position));
-		if ($problem === null && in_array($name, array_column($columns, 'name'), true) === true) {
+		if ($problem === null && in_array($name, $kept, true) === true) {
 			$problem = sprintf('%s name "%s" is declared twice; results are keyed by name, so the columns would collapse', $side, $name);
 		}
 

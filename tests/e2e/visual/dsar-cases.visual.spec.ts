@@ -1,4 +1,4 @@
-/*
+/*!
  * SPDX-FileCopyrightText: 2026 Open Register Contributors
  * SPDX-License-Identifier: EUPL-1.2
  *
@@ -15,6 +15,7 @@
  * a baseline captured on a dev host will not byte-match a CI runner, so until
  * a baseline is committed this spec is non-gating (first run generates it).
  */
+
 import { test } from '@playwright/test'
 import * as fs from 'fs'
 import * as path from 'path'

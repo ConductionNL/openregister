@@ -179,4 +179,24 @@ class AddedGrantsTest extends TestCase {
 		$this->assertSame([], (new AddedGrants())->between(old: [], new: ['roles' => 'editor'], definitions: $definitions));
 		$this->assertSame(['update'], (new AddedGrants())->between(old: '{"roles":{"editor":[]}}', new: '{"roles":{"editor":["x"]}}', definitions: $definitions));
 	}//end testAMalformedRoleMatrixGrantsNothing()
+
+	/**
+	 * Two roles that share an action both add their groups to it: a later role does not hide an earlier one's group.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/rbac-scopes/spec.md#requirement-nobody-grants-a-right-they-do-not-hold-req-rah-002
+	 */
+	public function testRolesSharingAnActionKeepEachOthersGroups(): void {
+		$definitions = [['name' => 'viewer', 'actions' => ['read']], ['name' => 'editor', 'actions' => ['read', 'update']]];
+
+		$this->assertSame(
+			['read'],
+			(new AddedGrants())->between(
+				old: ['roles' => ['viewer' => ['public'], 'editor' => ['behandelaars']]],
+				new: ['roles' => ['viewer' => ['public', 'stagiairs'], 'editor' => ['behandelaars']]],
+				definitions: $definitions
+			)
+		);
+	}//end testRolesSharingAnActionKeepEachOthersGroups()
 }//end class

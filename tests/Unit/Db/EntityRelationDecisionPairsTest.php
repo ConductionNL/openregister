@@ -17,14 +17,14 @@ use OCA\OpenRegister\Db\EntityRelationMapper;
 use OCA\OpenRegister\Kernel\Contracts\Core\RetainedAuditRowInterface;
 use OCA\OpenRegister\Kernel\Contracts\EntityEvents\RecordEventsInterface;
 use OCP\IDBConnection;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 
 /**
  * Every service given to a pair is reachable on it under its own name.
- *
- * @covers \OCA\OpenRegister\Db\EntityRelationDecisionNotices
- * @covers \OCA\OpenRegister\Db\EntityRelationDecisionStore
  */
+#[CoversClass(\OCA\OpenRegister\Db\EntityRelationDecisionNotices::class)]
+#[CoversClass(\OCA\OpenRegister\Db\EntityRelationDecisionStore::class)]
 class EntityRelationDecisionPairsTest extends TestCase {
 
 	/**
@@ -33,8 +33,8 @@ class EntityRelationDecisionPairsTest extends TestCase {
 	 * @return void
 	 */
 	public function testTheStoreHoldsTheMapperAndTheConnection(): void {
-		$mapper = $this->createMock(originalClassName: EntityRelationMapper::class);
-		$db     = $this->createMock(originalClassName: IDBConnection::class);
+		$mapper = $this->createMock(type: EntityRelationMapper::class);
+		$db     = $this->createMock(type: IDBConnection::class);
 
 		$store = new EntityRelationDecisionStore(mapper: $mapper, db: $db);
 
@@ -48,8 +48,8 @@ class EntityRelationDecisionPairsTest extends TestCase {
 	 * @return void
 	 */
 	public function testTheNoticesHoldTheAuditPortAndTheEvents(): void {
-		$audit  = $this->createMock(originalClassName: RetainedAuditRowInterface::class);
-		$events = $this->createMock(originalClassName: RecordEventsInterface::class);
+		$audit  = $this->createMock(type: RetainedAuditRowInterface::class);
+		$events = $this->createMock(type: RecordEventsInterface::class);
 
 		$notices = new EntityRelationDecisionNotices(auditTrailMapper: $audit, entityEvents: $events);
 

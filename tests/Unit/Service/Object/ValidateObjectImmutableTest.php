@@ -12,7 +12,7 @@
  * SPDX-License-Identifier: EUPL-1.2
  * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
  *
- * @spec openspec/changes/archive/2026-12-05-object-archive-state/specs/object-lifecycle/spec.md
+ * @spec openspec/specs/object-lifecycle/spec.md
  */
 
 declare(strict_types=1);
@@ -28,18 +28,18 @@ use OCA\OpenRegister\Service\Object\ValidationSchemaSource;
 use OCP\IAppConfig;
 use OCP\IURLGenerator;
 use OCP\IUserManager;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 use OCA\OpenRegister\Service\Object\WriteConstraintCheck;
 
-/**
- * @covers \OCA\OpenRegister\Service\Object\ValidateObject
- * @uses \OCA\OpenRegister\Db\Schema
- * @uses \OCA\OpenRegister\Service\Object\ValidationLookups
- * @uses \OCA\OpenRegister\Service\Object\ValidationSchemaSource
- * @uses \OCA\OpenRegister\Service\Object\WriteConstraintCheck
- * @uses \OCA\OpenRegister\AppInfo\ClassAliasMap
- */
+#[CoversClass(\OCA\OpenRegister\Service\Object\ValidateObject::class)]
+#[UsesClass(\OCA\OpenRegister\Db\Schema::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Object\ValidationLookups::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Object\ValidationSchemaSource::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Object\WriteConstraintCheck::class)]
+#[UsesClass(\OCA\OpenRegister\AppInfo\ClassAliasMap::class)]
 final class ValidateObjectImmutableTest extends TestCase {
 
 	/**

@@ -20,21 +20,24 @@ use OCA\OpenRegister\Db\FlowRun;
 use OCA\OpenRegister\Db\FlowRun\FlowRunTerminalPlaceItems;
 use OCA\OpenRegister\Service\Flow\FlowQueuedRow;
 use OCA\OpenRegister\Service\Flow\FlowRunQueueOptions;
+use OCA\OpenRegister\Service\Flow\FlowRunStamp;
 use OCP\AppFramework\Db\DoesNotExistException;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Container\ContainerInterface;
 
 /**
  * A queued run takes the flow's lent credential and its debug setting; without a readable flow it runs as the caller.
- *
- * @covers \OCA\OpenRegister\Service\Flow\FlowQueuedRow
- * @uses   \OCA\OpenRegister\Service\Flow\FlowCredentialIdentity
- * @uses   \OCA\OpenRegister\Service\Flow\FlowRunRow
- * @uses   \OCA\OpenRegister\Service\Flow\FlowRunDebugItems
- * @uses   \OCA\OpenRegister\Service\Flow\FlowRunQueueOptions
- * @uses   \OCA\OpenRegister\Db\Flow
- * @uses   \OCA\OpenRegister\Db\FlowRun
  */
+#[CoversClass(\OCA\OpenRegister\Service\Flow\FlowQueuedRow::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Flow\FlowCredentialIdentity::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Flow\FlowRunRow::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Flow\FlowRunDebugItems::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Flow\FlowRunQueueOptions::class)]
+#[UsesClass(\OCA\OpenRegister\Db\Flow::class)]
+#[UsesClass(\OCA\OpenRegister\Db\FlowRun::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Flow\FlowRunStamp::class)]
 class FlowQueuedRowTest extends TestCase {
 
 	private const ATTRIBUTION = ['user' => 'bob', 'organisation' => 'org-1'];
@@ -61,11 +64,10 @@ class FlowQueuedRowTest extends TestCase {
 		$flow->setOwner('alice');
 		$flow->setLimits([FlowRunTerminalPlaceItems::DEBUG_KEY => 5]);
 
-		$run = (new FlowQueuedRow(container: $this->container(static fn (): Flow => $flow)))->build(
+		$stamp = new FlowRunStamp(attribution: self::ATTRIBUTION, version: 3);
+		$run   = (new FlowQueuedRow(container: $this->container(static fn (): Flow => $flow), stamp: $stamp))->build(
 			flowId: 'flow-1',
-			options: new FlowRunQueueOptions(trigger: 'manual', context: ['a' => 1]),
-			attribution: self::ATTRIBUTION,
-			version: 3
+			options: new FlowRunQueueOptions(trigger: 'manual', context: ['a' => 1])
 		);
 
 		$this->assertInstanceOf(FlowRun::class, $run);
@@ -85,14 +87,13 @@ class FlowQueuedRowTest extends TestCase {
 				static function (): never {
 					throw new DoesNotExistException('gone');
 				}
-			)
+			),
+			stamp: new FlowRunStamp(attribution: self::ATTRIBUTION, version: null)
 		);
 
 		$run = $queued->build(
 			flowId: 'flow-2',
-			options: new FlowRunQueueOptions(trigger: 'manual', context: ['a' => 1]),
-			attribution: self::ATTRIBUTION,
-			version: null
+			options: new FlowRunQueueOptions(trigger: 'manual', context: ['a' => 1])
 		);
 
 		$this->assertSame('bob', $run->getCredentialIdentity());
@@ -103,11 +104,10 @@ class FlowQueuedRowTest extends TestCase {
 		$flow = new Flow();
 		$flow->setOwner('alice');
 
-		$run = (new FlowQueuedRow(container: $this->container(static fn (): Flow => $flow)))->build(
+		$stamp = new FlowRunStamp(attribution: self::ATTRIBUTION, version: 1);
+		$run   = (new FlowQueuedRow(container: $this->container(static fn (): Flow => $flow), stamp: $stamp))->build(
 			flowId: 'flow-3',
-			options: new FlowRunQueueOptions(),
-			attribution: self::ATTRIBUTION,
-			version: 1
+			options: new FlowRunQueueOptions()
 		);
 
 		$this->assertSame('bob', $run->getCredentialIdentity());

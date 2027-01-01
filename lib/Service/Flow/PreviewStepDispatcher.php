@@ -102,13 +102,9 @@ class PreviewStepDispatcher implements FlowStepDispatcher {
 			return $pinned;
 		}
 
-		$nodeId = (string)($step['id'] ?? $type);
-		$config = (array)($step['config'] ?? []);
+		$call = new FlowNodeCall(items: $items, config: (array)($step['config'] ?? []), context: $context);
 
-		return $this->routeWithin(
-			node: $node,
-			dryRunStep: new DryRunStep(nodeId: $nodeId, call: new FlowNodeCall(items: $items, config: $config, context: $context), step: $step)
-		);
+		return $this->routeWithin(node: $node, dryRunStep: new DryRunStep(nodeId: (string)($step['id'] ?? $type), call: $call, step: $step));
 	}//end dispatch()
 
 	/**

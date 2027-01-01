@@ -90,15 +90,7 @@ class Version1Date20260828120000 extends TargetedMigrationStep {
 		// after one interrupted upgrade.
 		$changed = $this->addMissingColumns(table: $table, columns: self::FLOW_COLUMNS);
 
-		// The run direction ("what did this run touch") is the one that needs
-		// help; the object direction is already served by the existing
-		// object_uuid index. No composite until a query asks for one — a
-		// speculative index on this table is a write cost on every audited
-		// mutation forever (ADR-009).
-		if ($table->hasIndex('idx_audit_flow_run') === false) {
-			$table->addIndex(['flow_run'], 'idx_audit_flow_run');
-			$changed = true;
-		}
+		$changed = $this->addRunIndex(table: $table) || $changed;
 
 		if ($changed === false) {
 			return $schema;
@@ -108,6 +100,30 @@ class Version1Date20260828120000 extends TargetedMigrationStep {
 
 		return $schema;
 	}//end changeTargetedSchema()
+
+	/**
+	 * Add the run index when it is missing.
+	 *
+	 * The run direction ("what did this run touch") is the one that needs
+	 * help; the object direction is already served by the existing
+	 * object_uuid index. No composite until a query asks for one: a
+	 * speculative index on this table is a write cost on every audited
+	 * mutation forever (ADR-009).
+	 *
+	 * @param object $table The audit trail table (an ITable or a Doctrine Table).
+	 *
+	 * @return bool Whether the index was added.
+	 *
+	 * @spec openspec/changes/archive/2026-11-30-flow-object-attribution
+	 */
+	private function addRunIndex(object $table): bool {
+		if ($table->hasIndex('idx_audit_flow_run') === true) {
+			return false;
+		}
+
+		$table->addIndex(['flow_run'], 'idx_audit_flow_run');
+		return true;
+	}//end addRunIndex()
 
 	/**
 	 * Add every column of the list that the table does not have yet, in list order.

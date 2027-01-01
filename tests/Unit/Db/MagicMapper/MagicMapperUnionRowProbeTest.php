@@ -27,6 +27,7 @@ declare(strict_types=1);
 namespace OCA\OpenRegister\Tests\Unit\Db\MagicMapper;
 
 use Doctrine\DBAL\Platforms\MySQLPlatform;
+use OCA\OpenRegister\Tests\Unit\Db\MagicMapper\Support\MagicMapperFields;
 use OCA\OpenRegister\Db\MagicMapper;
 use OCA\OpenRegister\Db\MagicMapper\MagicTableHandler;
 use OCA\OpenRegister\Db\Register;
@@ -111,9 +112,7 @@ class MagicMapperUnionRowProbeTest extends TestCase {
 			'tableHandler'    => $tableHandler,
 		];
 		foreach ($values as $name => $value) {
-			$prop = $reflection->getProperty($name);
-			$prop->setAccessible(true);
-			$prop->setValue($mapper, $value);
+			MagicMapperFields::set($name, $mapper, $value);
 		}
 
 		(new ReflectionMethod(MagicMapper::class, 'requestMemo'))->invoke($mapper)->tableExists = $known;
@@ -267,7 +266,7 @@ class MagicMapperUnionRowProbeTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/archive/2026-12-10-an-ordered-search-leaves-out-empty-tables/tasks.md#task-1.1
+	 * @spec openspec/specs/upgrade-performance/spec.md
 	 */
 	#[DataProvider('shapingQueries')]
 	public function testAKeyThatOnlyOrdersOrShapesTheAnswerKeepsTheProbe(array $query): void {

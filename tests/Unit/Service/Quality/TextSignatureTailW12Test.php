@@ -26,12 +26,11 @@ declare(strict_types=1);
 namespace OCA\OpenRegister\Tests\Unit\Service\Quality;
 
 use OCA\OpenRegister\Service\Quality\TextSignature;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 use ReflectionProperty;
 
-/**
- * @covers \OCA\OpenRegister\Service\Quality\TextSignature
- */
+#[CoversClass(\OCA\OpenRegister\Service\Quality\TextSignature::class)]
 final class TextSignatureTailW12Test extends TestCase {
 
 	/**

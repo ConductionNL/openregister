@@ -1,4 +1,4 @@
-/**
+/*!
  * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
  * SPDX-License-Identifier: EUPL-1.2
  *
@@ -7,6 +7,7 @@
  *
  * @spec exclude Unit test of the client-side mail attachment drag patch.
  */
+
 import { mount } from '@vue/test-utils'
 import { defineComponent, h } from 'vue'
 import { ATTACHMENT_MIME, useAttachmentDrag } from './useAttachmentDrag.js'

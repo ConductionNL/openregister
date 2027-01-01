@@ -40,20 +40,20 @@ use OCP\SystemTag\ISystemTagObjectMapper;
 use OCP\SystemTag\TagAlreadyExistsException;
 use OCP\SystemTag\TagCreationForbiddenException;
 use OCP\SystemTag\TagNotFoundException;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\AbstractLogger;
 use RuntimeException;
 use Throwable;
 
-/**
- * @covers \OCA\OpenRegister\Files\Service\File\TaggingHandler
- * @uses \OCA\OpenRegister\Files\Service\File\TagCaller
- * @uses \OCA\OpenRegister\Files\Service\File\TagColour
- * @uses \OCA\OpenRegister\Files\Service\File\InternalTagHider
- * @uses \OCA\OpenRegister\Files\Service\File\NamedTagResolver
- * @uses \OCA\OpenRegister\AppInfo\ClassAliasMap
- */
+#[CoversClass(\OCA\OpenRegister\Files\Service\File\TaggingHandler::class)]
+#[UsesClass(\OCA\OpenRegister\Files\Service\File\TagCaller::class)]
+#[UsesClass(\OCA\OpenRegister\Files\Service\File\TagColour::class)]
+#[UsesClass(\OCA\OpenRegister\AppInfo\ClassAliasMap::class)]
+#[UsesClass(\OCA\OpenRegister\Files\Service\File\InternalTagHider::class)]
+#[UsesClass(\OCA\OpenRegister\Files\Service\File\NamedTagResolver::class)]
 class TaggingHandlerGoldenTest extends TestCase {
 
 	private const FIXTURE = __DIR__ . '/fixtures/tagging-handler-golden.json';
@@ -228,6 +228,22 @@ class TaggingHandlerGoldenTest extends TestCase {
 				}
 
 				return $this->tagsMatching(pattern: $pattern);
+			}
+		);
+		$manager->method('getTag')->willReturnCallback(
+			function (string $tagName, bool $userVisible, bool $userAssignable) use ($scenario): ISystemTag {
+				$this->calls[] = 'getTag(' . $tagName . ', ' . var_export($userVisible, true) . ', ' . var_export($userAssignable, true) . ')';
+				if (($scenario['all'] ?? null) === 'throw') {
+					throw new RuntimeException('store down');
+				}
+
+				foreach ($this->store as $id => $data) {
+					if ($data['name'] === $tagName && $data['visible'] === $userVisible && $data['assignable'] === $userAssignable) {
+						return $this->tag(id: (string)$id);
+					}
+				}
+
+				throw new TagNotFoundException('no such tag');
 			}
 		);
 		$manager->method('getTagsByIds')->willReturnCallback(

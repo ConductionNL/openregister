@@ -10,7 +10,7 @@
  * @package  OCA\OpenRegister\Tests\Unit\Db\MagicMapper
  * @license  EUPL-1.2 https://joinup.ec.europa.eu/collection/eupl/eupl-text-eupl-12
  *
- * @spec openspec/changes/search-accent-insensitive/tasks.md#1.2
+ * @spec openspec/specs/zoeken-filteren/spec.md
  */
 
 declare(strict_types=1);

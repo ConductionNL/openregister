@@ -59,6 +59,8 @@ use OCP\IGroupManager;
 use OCP\IUser;
 use OCP\IUserManager;
 use OCP\IUserSession;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectDeletion;
@@ -73,56 +75,55 @@ use OCA\OpenRegister\Tests\Unit\Service\Object\Support\ObjectServiceFactory;
  * scenario names, so a check run for anyone else fails. Set OR_GOLDEN_RECORD=1 to rewrite the
  * fixture.
  *
- * @covers \OCA\OpenRegister\Service\ObjectService
- * @uses   \OCA\OpenRegister\Db\ObjectEntity
- * @uses   \OCA\OpenRegister\Service\Object\ObjectSaveRun
- * @uses   \OCA\OpenRegister\Db\Register
- * @uses   \OCA\OpenRegister\Db\Schema
- * @uses   \OCA\OpenRegister\Service\RegisterScopedSchemaResolver
- * @uses   \OCA\OpenRegister\Service\Object\RetentionDestruction
- * @uses   \OCA\OpenRegister\Service\WritePhaseProbe
- * @uses   \OCA\OpenRegister\Service\OrganisationContext
- * @uses   \OCA\OpenRegister\Service\Object\DraftCallerRule
- * @uses   \OCA\OpenRegister\Service\Object\DraftStatusPolicy
- * @uses   \OCA\OpenRegister\Exception\AppendOnlyException
- * @uses   \OCA\OpenRegister\Exception\ArchivalImmutableException
- * @uses   \OCA\OpenRegister\Exception\ReadOnlyTypeException
- * @uses   \OCA\OpenRegister\Service\Object\ObjectDeleteRequest
- * @uses \OCA\OpenRegister\Db\Register\RegisterSchemaIds
- * @uses \OCA\OpenRegister\Db\Schema\ConfigurationEntryRules
- * @uses \OCA\OpenRegister\Db\Schema\ConfigurationValidator
- * @uses \OCA\OpenRegister\Db\Schema\ObjectSourceDeclaration
- * @uses \OCA\OpenRegister\Kernel\Contracts\Value\ObjectDeletion
- * @uses \OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindTarget
- * @uses \OCA\OpenRegister\Service\Object\Collaborators\ObjectAccessServices
- * @uses \OCA\OpenRegister\Service\Object\Collaborators\ObjectAuthorisationServices
- * @uses \OCA\OpenRegister\Service\Object\Collaborators\ObjectCallerServices
- * @uses \OCA\OpenRegister\Service\Object\Collaborators\ObjectHistoryServices
- * @uses \OCA\OpenRegister\Service\Object\Collaborators\ObjectMapperServices
- * @uses \OCA\OpenRegister\Service\Object\Collaborators\ObjectPlatformServices
- * @uses \OCA\OpenRegister\Service\Object\Collaborators\ObjectQueryServices
- * @uses \OCA\OpenRegister\Service\Object\Collaborators\ObjectReadServices
- * @uses \OCA\OpenRegister\Service\Object\Collaborators\ObjectRemovalServices
- * @uses \OCA\OpenRegister\Service\Object\Collaborators\ObjectRuntimeServices
- * @uses \OCA\OpenRegister\Service\Object\Collaborators\ObjectSaveServices
- * @uses \OCA\OpenRegister\Service\Object\Collaborators\ObjectSearchServices
- * @uses \OCA\OpenRegister\Service\Object\Collaborators\ObjectShapingServices
- * @uses \OCA\OpenRegister\Service\Object\Collaborators\ObjectStorageServices
- * @uses \OCA\OpenRegister\Service\Object\Collaborators\ObjectWriteServices
- * @uses \OCA\OpenRegister\Service\Object\DeletionOptions
- * @uses \OCA\OpenRegister\Service\Object\DeletionRequest
- * @uses \OCA\OpenRegister\Service\Object\DraftCaller
- * @uses \OCA\OpenRegister\Service\Object\DraftSubject
- * @uses \OCA\OpenRegister\Service\Object\PermissionCheckOptions
- * @uses \OCA\OpenRegister\Service\Object\DeleteRowRules
- *
  * @SuppressWarnings(PHPMD.CouplingBetweenObjects)
  * @SuppressWarnings(PHPMD.ExcessiveMethodLength)
- * @uses \OCA\OpenRegister\Kernel\Contracts\AdministratorCheck
- * @uses \OCA\OpenRegister\Contract\ObjectDeletion
- * @uses \OCA\OpenRegister\Contract\ObjectFindTarget
- * @uses \OCA\OpenRegister\Service\Object\AccessFlags
  */
+#[CoversClass(\OCA\OpenRegister\Service\ObjectService::class)]
+#[UsesClass(\OCA\OpenRegister\Db\ObjectEntity::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Object\ObjectSaveRun::class)]
+#[UsesClass(\OCA\OpenRegister\Db\Register::class)]
+#[UsesClass(\OCA\OpenRegister\Db\Schema::class)]
+#[UsesClass(\OCA\OpenRegister\Service\RegisterScopedSchemaResolver::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Object\RetentionDestruction::class)]
+#[UsesClass(\OCA\OpenRegister\Service\WritePhaseProbe::class)]
+#[UsesClass(\OCA\OpenRegister\Service\OrganisationContext::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Object\DraftCallerRule::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Object\DraftStatusPolicy::class)]
+#[UsesClass(\OCA\OpenRegister\Exception\AppendOnlyException::class)]
+#[UsesClass(\OCA\OpenRegister\Exception\ArchivalImmutableException::class)]
+#[UsesClass(\OCA\OpenRegister\Exception\ReadOnlyTypeException::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Object\ObjectDeleteRequest::class)]
+#[UsesClass(\OCA\OpenRegister\Db\Register\RegisterSchemaIds::class)]
+#[UsesClass(\OCA\OpenRegister\Db\Schema\ConfigurationEntryRules::class)]
+#[UsesClass(\OCA\OpenRegister\Db\Schema\ConfigurationValidator::class)]
+#[UsesClass(\OCA\OpenRegister\Db\Schema\ObjectSourceDeclaration::class)]
+#[UsesClass(\OCA\OpenRegister\Kernel\Contracts\Value\ObjectDeletion::class)]
+#[UsesClass(\OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindTarget::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Object\Collaborators\ObjectAccessServices::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Object\Collaborators\ObjectAuthorisationServices::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Object\Collaborators\ObjectCallerServices::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Object\Collaborators\ObjectHistoryServices::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Object\Collaborators\ObjectMapperServices::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Object\Collaborators\ObjectPlatformServices::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Object\Collaborators\ObjectQueryServices::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Object\Collaborators\ObjectReadServices::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Object\Collaborators\ObjectRemovalServices::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Object\Collaborators\ObjectRuntimeServices::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Object\Collaborators\ObjectSaveServices::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Object\Collaborators\ObjectSearchServices::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Object\Collaborators\ObjectShapingServices::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Object\Collaborators\ObjectStorageServices::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Object\Collaborators\ObjectWriteServices::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Object\DeletionOptions::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Object\DeletionRequest::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Object\DraftCaller::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Object\DraftSubject::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Object\PermissionCheckOptions::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Object\DeleteRowRules::class)]
+#[UsesClass(\OCA\OpenRegister\Kernel\Contracts\AdministratorCheck::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Object\AccessFlags::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\AppInfo\ClassAliasMap::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Db\Schema\SchemaHydrateInput::class)]
 class ObjectServiceDeleteObjectGoldenTest extends TestCase {
 	use AdminFollowsGroups;
 

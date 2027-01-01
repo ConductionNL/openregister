@@ -19,8 +19,6 @@ use PHPUnit\Framework\TestCase;
 /**
  * The copy of a configuration's `owner` into `app` after the schema change.
  *
- * @covers \OCA\OpenRegister\Migration\Version1Date20250830120000
- *
  * @spec openspec/changes/unit-test-coverage/tasks.md
  */
 class Version1Date20250830120000Test extends TestCase {

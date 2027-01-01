@@ -43,28 +43,29 @@ use OCA\OpenRegister\Service\Object\CacheHandler;
 use OCA\OpenRegister\Service\ObjectService;
 use OCA\OpenRegister\Service\PropertyRbacHandler;
 use OCP\IGroupManager;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PhpOffice\PhpSpreadsheet\Reader\Csv as CsvReader;
 use PHPUnit\Framework\TestCase;
 
-/**
- * @covers \OCA\OpenRegister\Service\ExportService
- * @uses \OCA\OpenRegister\Service\Export\ExportRequest
- * @uses \OCA\OpenRegister\Service\Export\ExportTable
- * @uses \OCA\OpenRegister\Service\Export\SheetTitle
- * @uses \OCA\OpenRegister\Service\Export\SpreadsheetCell
- * @uses \OCA\OpenRegister\Service\PropertyAccessRequest
- * @uses \OCA\OpenRegister\Service\Rbac\ExplicitReveal
- * @uses \OCA\OpenRegister\Service\SchemaProperty
- * @uses \OCA\OpenRegister\Db\Register
- * @uses \OCA\OpenRegister\Db\StoredEntity
- * @uses \OCA\OpenRegister\Kernel\Contracts\Value\ObjectExportRequest
- * @uses \OCA\OpenRegister\Db\ObjectEntity
- * @uses \OCA\OpenRegister\Db\Schema
- * @uses \OCA\OpenRegister\Kernel\Contracts\CsvCell
- * @uses \OCA\OpenRegister\Service\Rbac\ExplicitRevealRules
- * @uses \OCA\OpenRegister\Contract\ObjectSelection
- * @uses \OCA\OpenRegister\Contract\SearchOptions
- */
+#[CoversClass(\OCA\OpenRegister\Service\ExportService::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Export\ExportRequest::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Export\ExportTable::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Export\SheetTitle::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Export\SpreadsheetCell::class)]
+#[UsesClass(\OCA\OpenRegister\Service\PropertyAccessRequest::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Rbac\ExplicitReveal::class)]
+#[UsesClass(\OCA\OpenRegister\Service\SchemaProperty::class)]
+#[UsesClass(\OCA\OpenRegister\Db\Register::class)]
+#[UsesClass(\OCA\OpenRegister\Db\StoredEntity::class)]
+#[UsesClass(\OCA\OpenRegister\Kernel\Contracts\Value\ObjectExportRequest::class)]
+#[UsesClass(\OCA\OpenRegister\Db\ObjectEntity::class)]
+#[UsesClass(\OCA\OpenRegister\Db\Schema::class)]
+#[UsesClass(\OCA\OpenRegister\Kernel\Contracts\CsvCell::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Rbac\ExplicitRevealRules::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Export\ExportServiceAccess::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Export\ExportServiceReaders::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Service\Export\ExportServiceOutput::class)]
 class ExportServiceTsvTest extends TestCase {
 
 	private ExportService $service;

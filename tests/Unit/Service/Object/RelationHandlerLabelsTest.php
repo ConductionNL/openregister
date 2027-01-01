@@ -43,23 +43,23 @@ use OCA\OpenRegister\Service\Object\RelationHandlerStores;
 use OCA\OpenRegister\Service\Object\RelationMap;
 use OCA\OpenRegister\Service\Object\RelationLink;
 use OCA\OpenRegister\Service\Relation\RelationTypeResolver;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 use ReflectionClass;
 
-/**
- * @covers \OCA\OpenRegister\Service\Object\RelationHandler
- * @covers \OCA\OpenRegister\Service\Object\RelationMap
- * @uses \OCA\OpenRegister\Db\Schema
- * @uses \OCA\OpenRegister\Service\Object\RelationLink
- * @uses \OCA\OpenRegister\Service\Relation\RelationAnnotationValidator
- * @uses \OCA\OpenRegister\Service\Relation\RelationTypeResolver
- * @uses \OCA\OpenRegister\Service\Object\RelationHandlerStores
- * @uses \OCA\OpenRegister\Service\Relation\DescribeRun
- * @uses \OCA\OpenRegister\Service\Relation\RelationValueReader
- * @uses \OCA\OpenRegister\Service\Relation\RelationPropertyShape
- * @uses \OCA\OpenRegister\AppInfo\ClassAliasMap
- */
+#[CoversClass(\OCA\OpenRegister\Service\Object\RelationHandler::class)]
+#[CoversClass(\OCA\OpenRegister\Service\Object\RelationMap::class)]
+#[UsesClass(\OCA\OpenRegister\Db\Schema::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Object\RelationLink::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Relation\RelationAnnotationValidator::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Relation\RelationTypeResolver::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Object\RelationHandlerStores::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Relation\DescribeRun::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Relation\RelationValueReader::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Relation\RelationPropertyShape::class)]
+#[UsesClass(\OCA\OpenRegister\AppInfo\ClassAliasMap::class)]
 class RelationHandlerLabelsTest extends TestCase {
 	private RelationHandler $handler;
 

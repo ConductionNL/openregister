@@ -846,8 +846,7 @@ class ExampleSetInstaller implements ExampleSetInstallerInterface {
 	 */
 	private function storeCreated(ExampleSetResolvedObject $declared): array {
 		return $this->objects->store->create(
-			register: $declared->object['register'],
-			schema: $declared->object['schema'],
+			table: new RegisterSchemaRef(register: $declared->object['register'], schema: $declared->object['schema']),
 			data: $declared->resolved['sent'],
 			owner: $declared->resolved['owner']
 		);
@@ -861,7 +860,7 @@ class ExampleSetInstaller implements ExampleSetInstallerInterface {
 	 *
 	 * @return string The organisation's uuid, or ''.
 	 *
-	 * @spec openspec/changes/example-set-objects-in-the-set-organisation/specs/example-sets/spec.md#requirement-a-sets-objects-belong-to-the-organisation-named-after-the-set
+	 * @spec openspec/specs/example-sets/spec.md#requirement-a-sets-objects-belong-to-the-organisation-named-after-the-set
 	 */
 	private function setOrganisation(ExampleSetInstallRun $run): string {
 		return (string) ($run->base['organisations'][$run->set()] ?? '');
@@ -876,7 +875,7 @@ class ExampleSetInstaller implements ExampleSetInstallerInterface {
 	 *
 	 * @return array{id: string, error: string} What the write answered.
 	 *
-	 * @spec openspec/changes/example-set-objects-in-the-set-organisation/specs/example-sets/spec.md#requirement-a-sets-objects-belong-to-the-organisation-named-after-the-set
+	 * @spec openspec/specs/example-sets/spec.md#requirement-a-sets-objects-belong-to-the-organisation-named-after-the-set
 	 */
 	private function forSetOrganisation(ExampleSetInstallRun $run, callable $write): array {
 		$organisation = $this->setOrganisation(run: $run);
@@ -1735,9 +1734,63 @@ class ExampleSetInstaller implements ExampleSetInstallerInterface {
 		}
 
 		$lost = $this->objects->proof->lostPaths(declared: ($run->written[$name] ?? []), stored: $read['row']);
+		$lost = self::notChangedLater(lost: $lost, changed: self::changedPaths(record: $run->record, id: (string) ($held['id'] ?? '')));
 
 		return ['missing' => [], 'lost' => array_map(static fn ($path): string => $type.' '.$name.': '.$path, $lost), 'arrived' => $type];
 	}//end provenObject()
+
+	/**
+	 * The paths that the recorded changes wrote on the object with this id.
+	 *
+	 * A set may create an object and move it on with a change of its own, such as activating a contract that
+	 * its lifecycle creates as a draft. The change's own read-back proves the value it wrote.
+	 *
+	 * @param array<string, mixed> $record The record as written.
+	 * @param string               $id     The object's id; '' matches nothing.
+	 *
+	 * @return array<int, string> Dot paths.
+	 *
+	 * @spec openspec/changes/example-set-proof-skips-changed-paths/specs/example-sets/spec.md#requirement-the-read-back-leaves-a-field-to-the-change-that-wrote-it-req-exs-006a
+	 */
+	private static function changedPaths(array $record, string $id): array {
+		$paths = [];
+		if ($id === '') {
+			return $paths;
+		}
+
+		foreach ((array) ($record['changes'] ?? []) as $entry) {
+			if ((string) ($entry['id'] ?? '') !== $id) {
+				continue;
+			}
+
+			$rows  = array_merge((array) ($entry['set'] ?? []), (array) ($entry['append'] ?? []));
+			$paths = array_merge($paths, array_map(static fn ($row): string => (string) ($row['path'] ?? ''), $rows));
+		}
+
+		return array_values(array_filter(array_unique($paths), static fn (string $path): bool => $path !== ''));
+	}//end changedPaths()
+
+	/**
+	 * The lost paths that no change wrote, at that path or above it.
+	 *
+	 * @param array<int, string> $lost    The declared paths the stored object does not hold.
+	 * @param array<int, string> $changed The paths the changes wrote.
+	 *
+	 * @return array<int, string>
+	 *
+	 * @spec openspec/changes/example-set-proof-skips-changed-paths/specs/example-sets/spec.md#requirement-the-read-back-leaves-a-field-to-the-change-that-wrote-it-req-exs-006a
+	 */
+	private static function notChangedLater(array $lost, array $changed): array {
+		$kept = [];
+		foreach ($lost as $path) {
+			$under = array_filter($changed, static fn (string $done): bool => $path === $done || str_starts_with($path, $done.'.'));
+			if ($under === []) {
+				$kept[] = $path;
+			}
+		}
+
+		return $kept;
+	}//end notChangedLater()
 
 	/**
 	 * How a missing object is reported: a read that failed is not "not there", so it names why,

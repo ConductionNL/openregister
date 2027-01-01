@@ -29,27 +29,27 @@ use OCA\OpenRegister\Kernel\Contracts\Core\ReadPurposeGuardInterface;
 use OCA\OpenRegister\Kernel\Contracts\RegisterInterface;
 use OCA\OpenRegister\Kernel\Contracts\SchemaInterface;
 use OCA\OpenRegister\Service\Object\PermissionEnforcementInterface;
-use OCA\OpenRegister\Service\PropertyRbacHandlerInterface;
+use OCA\OpenRegister\Kernel\Contracts\Core\PropertyRbacHandlerInterface;
 use OCA\OpenRegister\Service\Rbac\ExplicitRevealMasks;
 use OCA\OpenRegister\Service\Rbac\PropertyReadRules;
 use OCA\OpenRegister\Service\Rbac\ReadPurposeCheck;
 use OCA\OpenRegister\Service\Rbac\SchemaPermissionCheck;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use RuntimeException;
 
-/**
- * @covers \OCA\OpenRegister\Service\Rbac\SchemaPermissionCheck
- * @covers \OCA\OpenRegister\Service\Rbac\PropertyReadRules
- * @covers \OCA\OpenRegister\Service\Rbac\ReadPurposeCheck
- * @covers \OCA\OpenRegister\Service\Rbac\ExplicitRevealMasks
- * @uses \OCA\OpenRegister\Service\Object\PermissionCheckOptions
- * @uses \OCA\OpenRegister\Service\Rbac\ExplicitReveal
- * @uses   \OCA\OpenRegister\Db\Register
- * @uses   \OCA\OpenRegister\Db\Schema
- * @uses   \OCA\OpenRegister\Kernel\Contracts\Value\MagicMappingOptions
- * @uses \OCA\OpenRegister\Service\Rbac\ExplicitRevealRules
- * @uses \OCA\OpenRegister\AppInfo\ClassAliasMap
- */
+#[CoversClass(\OCA\OpenRegister\Service\Rbac\SchemaPermissionCheck::class)]
+#[CoversClass(\OCA\OpenRegister\Service\Rbac\PropertyReadRules::class)]
+#[CoversClass(\OCA\OpenRegister\Service\Rbac\ReadPurposeCheck::class)]
+#[CoversClass(\OCA\OpenRegister\Service\Rbac\ExplicitRevealMasks::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Object\PermissionCheckOptions::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Rbac\ExplicitReveal::class)]
+#[UsesClass(\OCA\OpenRegister\Db\Register::class)]
+#[UsesClass(\OCA\OpenRegister\Db\Schema::class)]
+#[UsesClass(\OCA\OpenRegister\Kernel\Contracts\Value\MagicMappingOptions::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Rbac\ExplicitRevealRules::class)]
+#[UsesClass(\OCA\OpenRegister\AppInfo\ClassAliasMap::class)]
 class KernelReadAdaptersTest extends TestCase {
 
 	public function testAStoredSchemaIsCheckedByTheHandlerAndItsRefusalPassesOn(): void {

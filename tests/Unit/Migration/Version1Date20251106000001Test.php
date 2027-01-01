@@ -17,8 +17,6 @@ use PHPUnit\Framework\TestCase;
 /**
  * The quota and groups columns on agents.
  *
- * @covers \OCA\OpenRegister\Migration\Version1Date20251106000001
- *
  * @spec openspec/changes/unit-test-coverage/tasks.md
  */
 class Version1Date20251106000001Test extends TestCase {

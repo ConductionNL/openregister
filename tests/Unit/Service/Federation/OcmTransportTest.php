@@ -14,13 +14,13 @@ namespace OCA\OpenRegister\Tests\Unit\Service\Federation;
 use OCA\OpenRegister\Service\Federation\OcmTransport;
 use OCP\Federation\ICloudFederationFactory;
 use OCP\Federation\ICloudFederationProviderManager;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 
 /**
  * The pair holds the provider manager and the factory it was given.
- *
- * @covers \OCA\OpenRegister\Service\Federation\OcmTransport
  */
+#[CoversClass(\OCA\OpenRegister\Service\Federation\OcmTransport::class)]
 class OcmTransportTest extends TestCase {
 
 	/**
@@ -29,8 +29,8 @@ class OcmTransportTest extends TestCase {
 	 * @return void
 	 */
 	public function testBothServicesAreReachableUnderTheirNames(): void {
-		$providerManager = $this->createMock(originalClassName: ICloudFederationProviderManager::class);
-		$factory         = $this->createMock(originalClassName: ICloudFederationFactory::class);
+		$providerManager = $this->createMock(type: ICloudFederationProviderManager::class);
+		$factory         = $this->createMock(type: ICloudFederationFactory::class);
 
 		$transport = new OcmTransport(providerManager: $providerManager, factory: $factory);
 

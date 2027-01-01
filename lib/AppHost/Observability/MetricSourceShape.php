@@ -33,7 +33,7 @@ namespace OCA\OpenRegister\AppHost\Observability;
  *
  * @psalm-immutable
  *
- * @spec openspec/changes/apphost-observability-engine/tasks.md#task-1.1
+ * @spec openspec/specs/apphost-observability/spec.md
  */
 final class MetricSourceShape {
 	/**

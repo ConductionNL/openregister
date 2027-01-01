@@ -203,7 +203,7 @@ class LlmSettingsHandlerTest extends TestCase {
 
 		$this->appConfig->expects($this->once())
 			->method('setValueString')
-			->with('openregister', 'llm', $this->isType('string'));
+			->with('openregister', 'llm', $this->isString());
 
 		$data = [
 			'enabled' => true,

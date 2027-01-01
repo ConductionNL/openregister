@@ -31,9 +31,9 @@ declare(strict_types=1);
 
 namespace OCA\OpenRegister\Controller;
 
-use OCA\OpenRegister\AppInfo\Application;
 use OCA\OpenRegister\Controller\Support\ExportRunFilters;
-use OCA\OpenRegister\Service\Export\ExportRightService;
+use OCA\OpenRegister\Kernel\Contracts\AppIdentity;
+use OCA\OpenRegister\Service\Export\ExportRightServiceInterface;
 use OCA\OpenRegister\Service\Export\ExportRunRecorder;
 use OCA\OpenRegister\Service\Export\ExportRunViewer;
 use OCP\AppFramework\Controller;
@@ -55,15 +55,15 @@ class ExportRunsController extends Controller {
 	 * @param IRequest          $request      The request.
 	 * @param ExportRunRecorder $runs         The export runs.
 	 * @param IUserSession      $userSession  Resolves the caller.
-	 * @param ExportRightService $rights      Decides whether the caller sees every run.
+	 * @param ExportRightServiceInterface $rights      Decides whether the caller sees every run.
 	 */
 	public function __construct(
 		IRequest $request,
 		private readonly ExportRunRecorder $runs,
 		private readonly IUserSession $userSession,
-		private readonly ExportRightService $rights,
+		private readonly ExportRightServiceInterface $rights,
 	) {
-		parent::__construct(appName: Application::APP_ID, request: $request);
+		parent::__construct(appName: AppIdentity::APP_ID, request: $request);
 	}//end __construct()
 
 	/**
@@ -74,7 +74,7 @@ class ExportRunsController extends Controller {
 	 * was produced. An unknown filter key is dropped rather than widening the
 	 * result; a date that does not parse is refused with 400, because
 	 * dropping it would widen the result too. Whether the caller sees every
-	 * run or only their own is answered by ExportRightService.
+	 * run or only their own is answered by ExportRightServiceInterface.
 	 *
 	 * @return JSONResponse The runs, or 401 when anonymous.
 	 *
@@ -153,7 +153,7 @@ class ExportRunsController extends Controller {
 	/**
 	 * GET /api/exports/{uuid}/download - hand the run's file back, and count it.
 	 *
-	 * The maker of the run gets it, and so does a caller ExportRightService
+	 * The maker of the run gets it, and so does a caller ExportRightServiceInterface
 	 * lets see every run; anybody else gets 404, as for a uuid nobody has. An
 	 * expired run answers 410: the record stays, the file does not. Each
 	 * served download counts once on the run, never on the file, because a

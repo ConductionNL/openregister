@@ -42,19 +42,21 @@ use OCA\OpenRegister\Listener\StateHistoryProjectionListener;
 use OCA\OpenRegister\Listener\SurvivorshipRecomputeListener;
 use OCA\OpenRegister\Listener\TeamResourcesDeclarationCheckListener;
 use OCA\OpenRegister\Listener\UniqueConstraintListener;
-use OCA\OpenRegister\Listener\UniqueConstraintListenerInterface;
+use OCA\OpenRegister\Kernel\Contracts\Core\UniqueConstraintListenerInterface;
 use OCA\OpenRegister\Reference\ObjectTeamResourceProvider;
 use OCA\OpenRegister\Tests\Unit\AppHost\RecordingRegistrationContext;
 use OCP\AppFramework\Bootstrap\IRegistrationContext;
 use OCP\Share\Events\BeforeShareCreatedEvent;
 use OCP\User\Events\PostLoginEvent;
 use OCP\User\Events\UserLoggedInEvent;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 
-/**
- * @covers \OCA\OpenRegister\Listener\CoreListenerRegistrar
- */
+#[CoversClass(\OCA\OpenRegister\Listener\CoreListenerRegistrar::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\AppInfo\ClassAliasMap::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Kernel\Compat\DirectServiceAliases::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Listener\CoreListenerSlots::class)]
 final class CoreListenerRegistrarTest extends TestCase {
 
 	/**

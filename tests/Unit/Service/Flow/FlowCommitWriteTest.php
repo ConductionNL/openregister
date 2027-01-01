@@ -24,21 +24,21 @@ use OCA\OpenRegister\Service\Flow\FlowRunValues;
 use OCA\OpenRegister\Service\Flow\FlowRunCommitRows;
 use OCA\OpenRegister\Service\Flow\FlowStreamRef;
 use OCP\AppFramework\Db\Entity;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 
-/**
- * @covers \OCA\OpenRegister\Service\Flow\FlowCommitWrite
- * @uses   \OCA\OpenRegister\Db\FlowRun
- * @uses   \OCA\OpenRegister\Db\FlowRunStep
- * @uses   \OCA\OpenRegister\Db\FlowStream
- * @uses   \OCA\OpenRegister\Service\Flow\FlowFiring
- * @uses   \OCA\OpenRegister\Service\Flow\FlowRunValues
- * @uses   \OCA\OpenRegister\Service\Flow\FlowRunCommitRows
- * @uses   \OCA\OpenRegister\Service\Flow\FlowStepOutcome
- * @uses   \OCA\OpenRegister\Service\Flow\FlowStreamRef
- * @uses \OCA\OpenRegister\AppInfo\ClassAliasMap
- */
+#[CoversClass(\OCA\OpenRegister\Service\Flow\FlowCommitWrite::class)]
+#[UsesClass(\OCA\OpenRegister\Db\FlowRun::class)]
+#[UsesClass(\OCA\OpenRegister\Db\FlowRunStep::class)]
+#[UsesClass(\OCA\OpenRegister\Db\FlowStream::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Flow\FlowFiring::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Flow\FlowRunValues::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Flow\FlowRunCommitRows::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Flow\FlowStepOutcome::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Flow\FlowStreamRef::class)]
+#[UsesClass(\OCA\OpenRegister\AppInfo\ClassAliasMap::class)]
 final class FlowCommitWriteTest extends TestCase {
 
 	/**

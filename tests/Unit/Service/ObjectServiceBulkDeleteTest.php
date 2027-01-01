@@ -193,14 +193,14 @@ class ObjectServiceBulkDeleteTest extends TestCase {
 		$this->inject('registerMapper', $registerMapper);
 		$this->inject('removal', new ObjectRemovalServices(
 			deleteHandler: $this->deleteHandler,
-			cascadingHandler: $this->createMock(originalClassName: CascadingHandler::class),
-			mergeHandler: $this->createMock(originalClassName: MergeHandler::class),
-			migrationHandler: $this->createMock(originalClassName: MigrationHandler::class)
+			cascadingHandler: $this->createMock(type: CascadingHandler::class),
+			mergeHandler: $this->createMock(type: MergeHandler::class),
+			migrationHandler: $this->createMock(type: MigrationHandler::class)
 		));
 		$this->inject('storage', new ObjectStorageServices(
-			fileService: $this->createMock(originalClassName: ObjectFolderAccessInterface::class),
+			fileService: $this->createMock(type: ObjectFolderAccessInterface::class),
 			cacheHandler: $this->createMock(CacheHandler::class),
-			objectSourceRegistry: $this->createMock(originalClassName: ObjectSourceRegistry::class)
+			objectSourceRegistry: $this->createMock(type: ObjectSourceRegistry::class)
 		));
 		$this->inject('logger', $this->createMock(LoggerInterface::class));
 	}//end buildService()

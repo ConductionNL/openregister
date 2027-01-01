@@ -162,7 +162,7 @@ class MultiTenancyTraitApplyActiveOrgFilterTest extends TestCase {
 		$expr->method('eq')->willReturn('eq-expr');
 		$expr->expects($this->once())
 			->method('orX')
-			->with($this->logicalAnd($this->isType('string')))
+			->with($this->logicalAnd($this->isString()))
 			->willReturnCallback(function (...$args) {
 				// orX() must be called WITH arguments — never zero-arg.
 				$this->assertNotEmpty($args);

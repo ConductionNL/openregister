@@ -1,4 +1,4 @@
-/**
+/*!
  * The status line of an account section: one message, shown as success or
  * error, rendered by components/shared/SectionStatus.vue.
  *
@@ -6,6 +6,7 @@
  * @license EUPL-1.2
  * @copyright 2026 Conduction B.V.
  */
+
 export const sectionStatus = {
 	data() {
 		return {

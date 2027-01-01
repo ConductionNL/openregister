@@ -1,4 +1,4 @@
-/**
+/*!
  * Switching the open view's presentation on the Tables page (REQ-VIEW-PRES-07).
  *
  * A user who may edit the view saves the switch on the view. A user who may

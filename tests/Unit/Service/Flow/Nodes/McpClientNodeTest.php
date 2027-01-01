@@ -35,24 +35,28 @@ use OCA\OpenRegister\Service\Flow\FlowRunServiceInterface;
 use OCA\OpenRegister\Service\Flow\Nodes\McpClientNode;
 use OCP\IL10N;
 use OCP\IURLGenerator;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use RuntimeException;
 use UnexpectedValueException;
 
-/**
- * @covers \OCA\OpenRegister\Service\Flow\Nodes\McpClientNode
- * @uses   \OCA\OpenRegister\Service\Flow\FlowNodeCall
- * @uses   \OCA\OpenRegister\Service\Flow\FlowItems
- * @uses   \OCA\OpenRegister\Service\Flow\FlowItemOptions
- * @uses   \OCA\OpenRegister\Service\Flow\FlowValueTemplate
- * @uses   \OCA\OpenRegister\Service\Flow\FlowValueRenderer
- * @uses \OCA\OpenRegister\Service\Flow\FlowItemShape
- * @uses \OCA\OpenRegister\Service\Flow\Nodes\NodeFormField
- * @uses \OCA\OpenRegister\Kernel\Contracts\McpEndpoint
- * @uses \OCA\OpenRegister\Kernel\Contracts\McpToolCall
- */
+#[CoversClass(\OCA\OpenRegister\Service\Flow\Nodes\McpClientNode::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Flow\FlowNodeCall::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Flow\FlowItems::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Flow\FlowItemOptions::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Flow\FlowValueTemplate::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Flow\FlowValueRenderer::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Flow\FlowItemShape::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Flow\Nodes\NodeFormField::class)]
+#[UsesClass(\OCA\OpenRegister\Kernel\Contracts\McpEndpoint::class)]
+#[UsesClass(\OCA\OpenRegister\Kernel\Contracts\McpToolCall::class)]
+#[UsesClass(\OCA\OpenRegister\Kernel\Contracts\McpToolCallRefused::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\AppInfo\ClassAliasMap::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Service\Flow\FlowFieldPath::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Service\Flow\Nodes\McpStepConfig::class)]
 class McpClientNodeTest extends TestCase {
 
 	/**
@@ -189,6 +193,13 @@ class McpClientNodeTest extends TestCase {
 		$this->assertSame(['item' => 1], $out[1][FlowItems::PAIRED_ITEM]);
 	}//end testEachItemCallsTheToolWithItsOwnArgumentsAndCarriesTheAnswer()
 
+	/**
+	 * The step names its credential by id only; the call carries that id and the run's credential identity, and the broker resolves it.
+	 *
+	 * @spec openspec/specs/flow-mcp/spec.md#scenario-the-credential-never-appears-in-the-flow
+	 *
+	 * @return void
+	 */
 	public function testTheCredentialResolvesAsTheRunsCredentialIdentity(): void {
 		$this->caller->expects($this->once())->method('callTool')->with(
 			$this->callTo(url: 'https://mcp.example.org/mcp', toolName: 'lookup', credentialId: 'cred-1', actingUserId: 'owner-uid')

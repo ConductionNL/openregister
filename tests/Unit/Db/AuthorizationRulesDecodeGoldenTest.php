@@ -23,16 +23,17 @@ namespace OCA\OpenRegister\Tests\Unit\Db;
 use OCA\OpenRegister\Db\Application;
 use OCA\OpenRegister\Db\Organisation;
 use OCP\AppFramework\Db\Entity;
+use PHPUnit\Framework\Attributes\CoversTrait;
 use PHPUnit\Framework\Attributes\DataProvider;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 
 /**
  * Golden authorization decoding.
- *
- * @covers \OCA\OpenRegister\Db\AuthorizationRulesTrait
- * @uses \OCA\OpenRegister\Db\Application
- * @uses \OCA\OpenRegister\Db\Organisation
  */
+#[CoversTrait(\OCA\OpenRegister\Db\AuthorizationRulesTrait::class)]
+#[UsesClass(\OCA\OpenRegister\Db\Application::class)]
+#[UsesClass(\OCA\OpenRegister\Db\Organisation::class)]
 final class AuthorizationRulesDecodeGoldenTest extends TestCase {
 
 	/**

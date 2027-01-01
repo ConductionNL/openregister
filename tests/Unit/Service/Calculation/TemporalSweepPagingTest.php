@@ -17,7 +17,7 @@
  *
  * @link https://www.OpenRegister.app
  *
- * @spec openspec/changes/temporal-sweep-paged/specs/dsar-deadline-escalation/spec.md
+ * @spec openspec/specs/dsar-deadline-escalation/spec.md
  */
 
 declare(strict_types=1);
@@ -54,7 +54,7 @@ use Psr\Log\LoggerInterface;
 /**
  * The sweep reads a table in pages, stops at its page budget and resumes from the cursor.
  *
- * @spec openspec/changes/temporal-sweep-paged/specs/dsar-deadline-escalation/spec.md
+ * @spec openspec/specs/dsar-deadline-escalation/spec.md
  */
 #[UsesClass(\OCA\OpenRegister\AppInfo\ClassAliasMap::class)]
 #[CoversClass(TemporalSchemaSweeper::class)]

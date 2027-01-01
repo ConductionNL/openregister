@@ -1,4 +1,4 @@
-/*
+/*!
  * SPDX-FileCopyrightText: 2026 Conduction B.V.
  * SPDX-License-Identifier: EUPL-1.2
  *
@@ -17,6 +17,7 @@
  * difference to a reading taken before the searches. Seeds its own register
  * and schema and removes them in afterAll; the trail rows stay (they are the log).
  */
+
 import type { APIRequestContext, Page } from '@playwright/test'
 import type { SeededTarget } from '../_fixtures.ts'
 

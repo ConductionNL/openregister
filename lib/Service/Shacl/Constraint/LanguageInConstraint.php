@@ -25,7 +25,6 @@ declare(strict_types=1);
 namespace OCA\OpenRegister\Service\Shacl\Constraint;
 
 
-use EasyRdf\Graph;
 use EasyRdf\Literal;
 use EasyRdf\Resource;
 
@@ -43,6 +42,8 @@ final class LanguageInConstraint implements ConstraintComponent {
 	 * {@inheritDoc}
 	 *
 	 * @return string
+	 *
+	 * @spec openspec/changes/shacl-validation/specs/shacl-validation/spec.md
 	 */
 	#[\Override]
 	public function iri(): string {
@@ -53,6 +54,8 @@ final class LanguageInConstraint implements ConstraintComponent {
 	 * {@inheritDoc}
 	 *
 	 * @return array<int, string>
+	 *
+	 * @spec openspec/changes/shacl-validation/specs/shacl-validation/spec.md
 	 */
 	#[\Override]
 	public function parameters(): array {
@@ -62,18 +65,18 @@ final class LanguageInConstraint implements ConstraintComponent {
 	/**
 	 * {@inheritDoc}
 	 *
-	 * @param Graph                                            $data       The data graph.
-	 * @param Resource|Literal                                 $focus      The focus node.
-	 * @param array<int, Resource|Literal>                     $values     The value nodes.
+	 * @param ConstraintInput                                  $input      The data graph, the focus node and its value nodes.
 	 * @param array<string, array<int, array<string, string>>> $parameters The parameter values, the list's members.
 	 *
 	 * @return array<int, Resource|Literal|null>
+	 *
+	 * @spec openspec/changes/shacl-validation/specs/shacl-validation/spec.md
 	 */
 	#[\Override]
-	public function validate(Graph $data, Resource|Literal $focus, array $values, array $parameters): array {
+	public function validate(ConstraintInput $input, array $parameters): array {
 		$ranges = array_map(static fn (array $term): string => strtolower((string)$term['value']), ($parameters[$this->parameters()[0]] ?? []));
 
-		return array_values(array_filter($values, fn (Resource|Literal $value): bool => $this->matches(value: $value, ranges: $ranges) === false));
+		return array_values(array_filter($input->values(), fn (Resource|Literal $value): bool => $this->matches(value: $value, ranges: $ranges) === false));
 	}//end validate()
 
 	/**
@@ -95,11 +98,25 @@ final class LanguageInConstraint implements ConstraintComponent {
 		}
 
 		foreach ($ranges as $range) {
-			if ($range === '*' || $range === $tag || str_starts_with($tag, $range.'-') === true) {
+			if (self::inRange(tag: $tag, range: $range) === true) {
 				return true;
 			}
 		}
 
 		return false;
 	}//end matches()
+
+	/**
+	 * Whether a language tag falls in one basic language range: the wildcard, the tag itself, or a prefix of it.
+	 *
+	 * @param string $tag   The lower-cased language tag.
+	 * @param string $range The lower-cased language range.
+	 *
+	 * @return bool
+	 *
+	 * @spec openspec/changes/shacl-validation/specs/shacl-validation/spec.md
+	 */
+	private static function inRange(string $tag, string $range): bool {
+		return $range === '*' || $range === $tag || str_starts_with($tag, $range.'-') === true;
+	}//end inRange()
 }//end class

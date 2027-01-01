@@ -21,7 +21,7 @@ declare(strict_types=1);
 
 namespace OCA\OpenRegister\Service\TalkLink;
 
-use OCA\OpenRegister\Service\LinkServiceRuntime;
+use OCA\OpenRegister\Service\LinkServiceRuntimeInterface;
 use Throwable;
 
 /**
@@ -35,11 +35,11 @@ class TalkInviter {
 	 * Constructor.
 	 *
 	 * @param TalkGateway        $talk    Late-bound Talk services.
-	 * @param LinkServiceRuntime $runtime The logger.
+	 * @param LinkServiceRuntimeInterface $runtime The logger.
 	 */
 	public function __construct(
 		private readonly TalkGateway $talk,
-		private readonly LinkServiceRuntime $runtime,
+		private readonly LinkServiceRuntimeInterface $runtime,
 	) {
 	}//end __construct()
 

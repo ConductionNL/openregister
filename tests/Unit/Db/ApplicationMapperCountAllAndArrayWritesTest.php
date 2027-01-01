@@ -25,21 +25,24 @@ use OCA\OpenRegister\Db\OrganisationMapper;
 use OCA\OpenRegister\Kernel\Contracts\EntityEventsInterface;
 use OCP\IGroupManager;
 use OCP\IUserSession;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
+use PHPUnit\Framework\Attributes\UsesTrait;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use RuntimeException;
 
 /**
  * countAll(), createFromArray() and updateFromArray(); the reads have ApplicationMapperReadsGoldenTest.
- *
- * @covers \OCA\OpenRegister\Db\ApplicationMapper
- * @uses   \OCA\OpenRegister\Db\Application
- * @uses   \OCA\OpenRegister\Db\HydrateEmptyJsonAsNullTrait
- * @uses   \OCA\OpenRegister\Db\HydrationKey
- * @uses   \OCA\OpenRegister\Db\JsonFieldsTrait
- * @uses   \OCA\OpenRegister\Db\Tenancy\TenancyServices
- * @uses \OCA\OpenRegister\AppInfo\ClassAliasMap
  */
+#[CoversClass(\OCA\OpenRegister\Db\ApplicationMapper::class)]
+#[UsesClass(\OCA\OpenRegister\Db\Application::class)]
+#[UsesTrait(\OCA\OpenRegister\Db\HydrateEmptyJsonAsNullTrait::class)]
+#[UsesClass(\OCA\OpenRegister\Db\HydrationKey::class)]
+#[UsesTrait(\OCA\OpenRegister\Db\JsonFieldsTrait::class)]
+#[UsesClass(\OCA\OpenRegister\Db\Tenancy\TenancyServices::class)]
+#[UsesClass(\OCA\OpenRegister\AppInfo\ClassAliasMap::class)]
+#[UsesClass(\OCA\OpenRegister\Db\ApplicationMapperServices::class)]
 final class ApplicationMapperCountAllAndArrayWritesTest extends TestCase {
 	use RecordsQueries;
 

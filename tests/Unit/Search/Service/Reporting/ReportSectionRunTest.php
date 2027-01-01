@@ -26,11 +26,13 @@ use InvalidArgumentException;
 use OCA\OpenRegister\Search\Service\Reporting\ReportPeriod;
 use OCA\OpenRegister\Search\Service\Reporting\ReportSectionRun;
 use OCA\OpenRegister\Search\Service\Reporting\ReportSectionSource;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 
-/**
- * @covers \OCA\OpenRegister\Search\Service\Reporting\ReportSectionRun
- */
+#[CoversClass(\OCA\OpenRegister\Search\Service\Reporting\ReportSectionRun::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Search\Service\Reporting\ReportPeriod::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Search\Service\Reporting\ReportSectionSource::class)]
 class ReportSectionRunTest extends TestCase {
 
 	private static function sectionRun(array $section): ReportSectionRun {
@@ -57,5 +59,39 @@ class ReportSectionRunTest extends TestCase {
 		$this->expectExceptionMessage('Only a section over the audit trail can list entries');
 
 		self::sectionRun(['type' => 'entries', 'columns' => ['action']])->assertCountsObjects();
+	}
+
+	public function testTheSectionsOwnTypeIsKept(): void {
+		$this->assertSame('total', self::sectionRun(['type' => 'total'])->type());
+		$this->assertSame('timeseries', self::sectionRun(['type' => 'timeseries'])->type());
+	}
+
+	public function testASectionWithoutAnIntervalCountsPerMonth(): void {
+		$this->assertSame('month', self::sectionRun(['type' => 'timeseries'])->interval());
+	}
+
+	/**
+	 * @return array<string, array{0: mixed, 1: string}>
+	 */
+	public static function intervals(): array {
+		return [
+			'lower case kept' => ['week', 'week'],
+			'upper case lowered' => ['QUARTER', 'quarter'],
+			'mixed case lowered' => ['Year', 'year'],
+		];
+	}
+
+	#[DataProvider('intervals')]
+	public function testTheIntervalIsReadInLowerCase(mixed $interval, string $expected): void {
+		$this->assertSame($expected, self::sectionRun(['interval' => $interval])->interval());
+	}
+
+	public function testTheRunCarriesItsSourceSectionAndPeriod(): void {
+		$section = ['type' => 'total', 'title' => 'All'];
+		$run     = self::sectionRun($section);
+
+		$this->assertSame($section, $run->section);
+		$this->assertSame('zaken', $run->source->register);
+		$this->assertInstanceOf(ReportPeriod::class, $run->period);
 	}
 }

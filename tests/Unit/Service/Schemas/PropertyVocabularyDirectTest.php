@@ -22,12 +22,12 @@ namespace OCA\OpenRegister\Tests\Unit\Service\Schemas;
 use OCA\OpenRegister\Service\Schemas\PropertyValidatorHandler;
 use OCA\OpenRegister\Service\Schemas\PropertyVocabularyTables;
 use OCA\OpenRegister\Service\Schemas\PropertyVocabulary;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 
-/**
- * @covers \OCA\OpenRegister\Service\Schemas\PropertyVocabulary
- * @uses \OCA\OpenRegister\Service\Schemas\PropertyValidatorHandler
- */
+#[CoversClass(\OCA\OpenRegister\Service\Schemas\PropertyVocabulary::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Schemas\PropertyValidatorHandler::class)]
 final class PropertyVocabularyDirectTest extends TestCase {
 
 	private const UNIVERSAL = ['required', 'enum', 'const', 'default', 'oneOf', '$ref'];
@@ -40,7 +40,7 @@ final class PropertyVocabularyDirectTest extends TestCase {
 		$this->assertFalse($vocabulary->hasType('ncfile'));
 		$this->assertFalse($vocabulary->hasType(''));
 		$this->assertSame(array_keys(PropertyVocabularyTables::types()), $vocabulary->typeNames());
-		$this->assertContainsOnly('string', $vocabulary->typeNames());
+		$this->assertContainsOnlyString($vocabulary->typeNames());
 	}//end testTypesAreKnownByTheirExactName()
 
 	public function testATypeTakesItsOwnAndTheUniversalConstraints(): void {

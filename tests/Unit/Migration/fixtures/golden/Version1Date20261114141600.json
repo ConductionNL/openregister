@@ -1,0 +1,75 @@
+{
+    "empty": {
+        "tables": {
+            "openregister_foreign_ids": {
+                "columns": [
+                    [
+                        "id",
+                        "bigint",
+                        {
+                            "autoincrement": true,
+                            "notnull": true,
+                            "unsigned": true
+                        }
+                    ],
+                    [
+                        "object_uuid",
+                        "string",
+                        {
+                            "notnull": true,
+                            "length": 64
+                        }
+                    ],
+                    [
+                        "issuer",
+                        "string",
+                        {
+                            "notnull": true,
+                            "length": 128
+                        }
+                    ],
+                    [
+                        "value",
+                        "string",
+                        {
+                            "notnull": true,
+                            "length": 191
+                        }
+                    ],
+                    [
+                        "created",
+                        "datetime",
+                        {
+                            "notnull": false
+                        }
+                    ]
+                ],
+                "primary": [
+                    "id"
+                ],
+                "indexes": {
+                    "idx_or_fid_issuer_value": [
+                        [
+                            "issuer",
+                            "value"
+                        ],
+                        true
+                    ],
+                    "idx_or_fid_object": [
+                        [
+                            "object_uuid"
+                        ],
+                        false
+                    ]
+                }
+            }
+        },
+        "output": [
+            "info: Created openregister_foreign_ids table"
+        ]
+    },
+    "existing": {
+        "tables": [],
+        "output": []
+    }
+}

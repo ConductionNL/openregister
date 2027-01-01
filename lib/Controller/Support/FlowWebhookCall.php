@@ -17,7 +17,7 @@
  *
  * @link https://conduction.nl
  *
- * @spec openspec/changes/archive/2026-12-05-flow-calendar-and-webhook-triggers/tasks.md#2-incoming-webhook-trigger
+ * @spec openspec/specs/flow-engine/spec.md
  */
 
 declare(strict_types=1);
@@ -29,7 +29,7 @@ use OCA\OpenRegister\Service\Flow\Nodes\WebhookTriggerOptions;
 /**
  * The address token, the path after it, the parsed body and the headers of one call.
  *
- * @spec openspec/changes/archive/2026-12-05-flow-calendar-and-webhook-triggers/tasks.md#2-incoming-webhook-trigger
+ * @spec openspec/specs/flow-engine/spec.md
  */
 final class FlowWebhookCall {
 	/**
@@ -40,7 +40,7 @@ final class FlowWebhookCall {
 	 * @param mixed  $input   The parsed body.
 	 * @param array  $headers The call's headers.
 	 *
-	 * @spec openspec/changes/archive/2026-12-05-flow-calendar-and-webhook-triggers/tasks.md#2-incoming-webhook-trigger
+	 * @spec openspec/specs/flow-engine/spec.md
 	 */
 	public function __construct(
 		public readonly string $token,
@@ -59,7 +59,7 @@ final class FlowWebhookCall {
 	 *
 	 * @SuppressWarnings(PHPMD.StaticAccess) WebhookTriggerOptions holds the pure rules of a webhook trigger's options.
 	 *
-	 * @spec openspec/changes/archive/2026-12-05-flow-calendar-and-webhook-triggers/tasks.md#2-incoming-webhook-trigger
+	 * @spec openspec/specs/flow-engine/spec.md
 	 */
 	public function deliveryId(array $config): string {
 		return WebhookTriggerOptions::deliveryIdOf(config: $config, call: ['headers' => $this->headers, 'body' => $this->input]);

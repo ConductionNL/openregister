@@ -22,19 +22,19 @@ use OCP\App\IAppManager;
 use OCP\ICacheFactory;
 use OCP\IURLGenerator;
 use OCP\IUserSession;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\NullLogger;
 use RuntimeException;
 
-/**
- * @covers \OCA\OpenRegister\Service\SemanticProviderCatalogue
- * @covers \OCA\OpenRegister\Service\SemanticProviderViewer
- * @uses   \OCA\OpenRegister\Service\SemanticTypeResolver
- * @uses   \OCA\OpenRegister\Service\JsonLd\JsonLdContextService
- * @uses   \OCA\OpenRegister\Db\Register
- * @uses   \OCA\OpenRegister\Db\Register\RegisterSchemaIds
- * @uses   \OCA\OpenRegister\Db\Schema
- */
+#[CoversClass(\OCA\OpenRegister\Service\SemanticProviderCatalogue::class)]
+#[CoversClass(\OCA\OpenRegister\Service\SemanticProviderViewer::class)]
+#[UsesClass(\OCA\OpenRegister\Service\SemanticTypeResolver::class)]
+#[UsesClass(\OCA\OpenRegister\Service\JsonLd\JsonLdContextService::class)]
+#[UsesClass(\OCA\OpenRegister\Db\Register::class)]
+#[UsesClass(\OCA\OpenRegister\Db\Register\RegisterSchemaIds::class)]
+#[UsesClass(\OCA\OpenRegister\Db\Schema::class)]
 final class SemanticProviderCatalogueEdgesTest extends TestCase {
 
 	/**

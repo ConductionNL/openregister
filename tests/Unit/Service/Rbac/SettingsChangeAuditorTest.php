@@ -34,7 +34,7 @@
  *
  * @link https://conduction.nl
  *
- * @spec openspec/changes/archive/2026-12-05-settings-change-audit/specs/audit-trail-immutable/spec.md
+ * @spec openspec/specs/apphost-settings-plane/spec.md
  */
 
 declare(strict_types=1);
@@ -111,6 +111,7 @@ class SettingsChangeAuditorTest extends TestCase {
 	 * @return void
 	 *
 	 * @spec openspec/changes/archive/2026-12-05-settings-change-audit/specs/audit-trail-immutable/spec.md
+	 * @spec openspec/specs/apphost-settings-plane/spec.md#scenario-a-changed-key-is-traceable
 	 */
 	public function testAChangedKeyBecomesOneRow(): void {
 		$written = $this->auditor()->recordUpdate(
@@ -139,7 +140,7 @@ class SettingsChangeAuditorTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/archive/2026-12-05-settings-change-audit/specs/audit-trail-immutable/spec.md
+	 * @spec openspec/specs/apphost-settings-plane/spec.md
 	 * @spec openspec/specs/apphost-settings-plane/spec.md#scenario-a-rotated-secret-is-recorded-but-not-readable
 	 */
 	public function testASecretIsMaskedAndStillRecorded(): void {
@@ -171,7 +172,7 @@ class SettingsChangeAuditorTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/archive/2026-12-05-settings-change-audit/specs/audit-trail-immutable/spec.md
+	 * @spec openspec/specs/apphost-settings-plane/spec.md
 	 */
 	public function testAnIntroducedSecretReadsDifferentlyFromARemovedOne(): void {
 		$auditor = $this->auditor();
@@ -193,7 +194,7 @@ class SettingsChangeAuditorTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/archive/2026-12-05-settings-change-audit/specs/audit-trail-immutable/spec.md
+	 * @spec openspec/specs/apphost-settings-plane/spec.md
 	 */
 	public function testASaveThatChangedNothingWritesNothing(): void {
 		$this->mapper->expects($this->never())->method('insertAuditTrails');
@@ -223,7 +224,7 @@ class SettingsChangeAuditorTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/archive/2026-12-05-settings-change-audit/specs/audit-trail-immutable/spec.md
+	 * @spec openspec/specs/apphost-settings-plane/spec.md
 	 */
 	public function testTypeJugglingIsNotAChange(): void {
 		$this->assertSame([], $this->auditor()->diff(new SettingsChange(['limit' => 1], ['limit' => '1'])));
@@ -235,7 +236,7 @@ class SettingsChangeAuditorTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/archive/2026-12-05-settings-change-audit/specs/audit-trail-immutable/spec.md
+	 * @spec openspec/specs/apphost-settings-plane/spec.md
 	 */
 	public function testAddingAndRemovingBothCount(): void {
 		$added = $this->auditor()->diff(new SettingsChange([], ['register' => 'r']));
@@ -254,7 +255,7 @@ class SettingsChangeAuditorTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/archive/2026-12-05-settings-change-audit/specs/audit-trail-immutable/spec.md
+	 * @spec openspec/specs/apphost-settings-plane/spec.md
 	 */
 	public function testEachChangedKeyGetsItsOwnRow(): void {
 		$written = $this->auditor()->recordUpdate(
@@ -280,7 +281,7 @@ class SettingsChangeAuditorTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/archive/2026-12-05-settings-change-audit/specs/audit-trail-immutable/spec.md
+	 * @spec openspec/specs/apphost-settings-plane/spec.md
 	 */
 	public function testAnImportIsOneRow(): void {
 		$this->assertSame(
@@ -299,7 +300,7 @@ class SettingsChangeAuditorTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/archive/2026-12-05-settings-change-audit/specs/audit-trail-immutable/spec.md
+	 * @spec openspec/specs/apphost-settings-plane/spec.md
 	 */
 	public function testSecretKeysComeFromTheConfiguration(): void {
 		$secrets = $this->auditor()->secretKeysIn(
@@ -323,7 +324,7 @@ class SettingsChangeAuditorTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/archive/2026-12-05-settings-change-audit/specs/audit-trail-immutable/spec.md
+	 * @spec openspec/specs/apphost-settings-plane/spec.md
 	 */
 	public function testAFailedWriteDoesNotFailTheSave(): void {
 		$this->mapper->method('insertAuditTrails')->willThrowException(
@@ -351,7 +352,7 @@ class SettingsChangeAuditorTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/archive/2026-12-05-settings-change-audit/specs/audit-trail-immutable/spec.md
+	 * @spec openspec/specs/apphost-settings-plane/spec.md
 	 */
 	public function testWithNoSessionTheActorIsTheSystem(): void {
 		$this->userSession->method('getUser')->willReturn(null);

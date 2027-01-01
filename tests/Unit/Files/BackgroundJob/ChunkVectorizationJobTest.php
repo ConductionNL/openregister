@@ -82,7 +82,7 @@ class ChunkVectorizationJobTest extends TestCase {
 		});
 		$this->registerService(VectorIndexInterface::class, function () {
 			return new ChunkVectorIndex(
-				vectorization: $this->createMock(originalClassName: VectorizationServiceInterface::class),
+				vectorization: $this->createMock(type: VectorizationServiceInterface::class),
 				vectors: new ChunkVectorFactory(),
 				storage: $this->storageHandler
 			);

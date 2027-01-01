@@ -20,14 +20,15 @@ declare(strict_types=1);
 namespace OCA\OpenRegister\Tests\Unit\Service\Calculation;
 
 use OCA\OpenRegister\Service\Calculation\AbsentOperand;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 
 /**
- * @covers \OCA\OpenRegister\Service\Calculation\AbsentOperand
- *
  * @spec openspec/specs/flow-engine/spec.md#requirement-a-rule-evaluation-records-the-operand-that-decided-it-req-reo-002
- * @uses \OCA\OpenRegister\AppInfo\ClassAliasMap
  */
+#[CoversClass(\OCA\OpenRegister\Service\Calculation\AbsentOperand::class)]
+#[UsesClass(\OCA\OpenRegister\AppInfo\ClassAliasMap::class)]
 final class AbsentOperandTest extends TestCase {
 
 	public function testAMissingPropertyIsNamed(): void {

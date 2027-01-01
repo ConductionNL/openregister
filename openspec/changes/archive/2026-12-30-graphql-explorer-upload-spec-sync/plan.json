@@ -1,0 +1,15 @@
+{
+  "change": "graphql-explorer-upload-spec-sync",
+  "project": "openregister",
+  "repo": "ConductionNL/openregister",
+  "base_branch": "main",
+  "tracking_issue": 20282,
+  "feature_branch": "feature/20282/graphql-spec-explorer-upload",
+  "created": "2026-12-28",
+  "tasks": [
+    {"id": 1, "title": "1.1 Compare the three scenarios with the code", "status": "done"},
+    {"id": 2, "title": "1.2 Rewrite the scenarios and write the delta", "status": "done"},
+    {"id": 3, "title": "1.3 Link each scenario to its test", "status": "done"},
+    {"id": 4, "title": "1.4 Archive the change once this merges", "status": "todo"}
+  ]
+}

@@ -17,13 +17,14 @@ namespace OCA\OpenRegister\Tests\Unit\Service\Geo;
 use OCA\OpenRegister\Service\Geo\PdokConnection;
 use OCA\OpenRegister\Service\Geo\PdokGeocoder;
 use OCP\App\IAppManager;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Container\ContainerInterface;
 use Psr\Log\LoggerInterface;
 
-/**
- * @covers \OCA\OpenRegister\Service\Geo\PdokGeocoder
- */
+#[CoversClass(\OCA\OpenRegister\Service\Geo\PdokGeocoder::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Geo\PdokConnection::class)]
 final class PdokShapeSuggestionsTest extends TestCase {
 
 	private const DOC = [

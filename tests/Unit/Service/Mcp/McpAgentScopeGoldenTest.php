@@ -288,6 +288,26 @@ class McpAgentScopeGoldenTest extends TestCase {
 		$this->assertStringNotContainsString('Jansen', json_encode($row->resultSummary), 'argument values stay out of the row');
 	}//end testAnArgumentScopeRefusalNamesToolArgumentAndConstraintInTheAuditTrail()
 
+	/**
+	 * Two agents of one owner are two grants, not one: the owner's rights are
+	 * not pooled across the agents they own.
+	 *
+	 * @spec openspec/specs/declared-actions/spec.md#scenario-two-agents-under-one-owner-differ
+	 *
+	 * @return void
+	 */
+	public function testTwoAgentsOfOneOwnerKeepTheirOwnGrants(): void {
+		$this->agent('granted', ['openregister.objects.search', 'openregister.objects.delete']);
+		$this->agent('ungranted', ['openregister.objects.search']);
+		$this->assertSame($this->agents['granted']->getOwner(), $this->agents['ungranted']->getOwner());
+		$this->scope->bind('s-granted', 'granted');
+		$this->scope->bind('s-ungranted', 'ungranted');
+
+		$this->assertNull($this->refusal('s-granted', 'bob', 'openregister.objects.delete', ['id' => 'x']));
+		$this->assertNotNull($this->refusal('s-ungranted', 'bob', 'openregister.objects.delete', ['id' => 'x']));
+		$this->assertSame('not-granted', $this->audited[count($this->audited) - 1]->resultSummary['refused']);
+	}//end testTwoAgentsOfOneOwnerKeepTheirOwnGrants()
+
 	public function testAToolOutsideTheGrantIsAuditedAsNotGranted(): void {
 		$this->agent('a1', ['openregister.objects.search']);
 		$this->scope->bind('s1', 'a1');

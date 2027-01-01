@@ -35,18 +35,18 @@ use OCP\Files\IRootFolder;
 use OCP\IRequest;
 use OCP\IUser;
 use OCP\IUserSession;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 
-/**
- * @covers \OCA\OpenRegister\Files\Controller\FileSidebarController
- * @covers \OCA\OpenRegister\Service\Mail\MailThreadService
- * @uses   \OCA\OpenRegister\Service\Mail\MailThreadAssembler
- * @uses   \OCA\OpenRegister\Files\Db\MailHeader
- * @uses   \OCA\OpenRegister\Files\Service\File\CallerFileAccess
- * @uses   \OCA\OpenRegister\Files\Controller\Support\FileSidebarControllerServices
- * @uses \OCA\OpenRegister\AppInfo\ClassAliasMap
- */
+#[CoversClass(\OCA\OpenRegister\Files\Controller\FileSidebarController::class)]
+#[CoversClass(\OCA\OpenRegister\Service\Mail\MailThreadService::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Mail\MailThreadAssembler::class)]
+#[UsesClass(\OCA\OpenRegister\Files\Db\MailHeader::class)]
+#[UsesClass(\OCA\OpenRegister\Files\Service\File\CallerFileAccess::class)]
+#[UsesClass(\OCA\OpenRegister\Files\Controller\Support\FileSidebarControllerServices::class)]
+#[UsesClass(\OCA\OpenRegister\AppInfo\ClassAliasMap::class)]
 class MailThreadEndpointTest extends TestCase {
 
 	/**

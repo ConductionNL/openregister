@@ -1,10 +1,11 @@
-/**
+/*!
  * The two-way binding helper reads the named prop and emits its update.
  *
  * @spec exclude Unit test of client-side binding plumbing.
  * @license EUPL-1.2
  * @copyright 2026 Conduction B.V.
  */
+
 import { modelProxy } from './modelProxy.js'
 
 describe('modelProxy', () => {

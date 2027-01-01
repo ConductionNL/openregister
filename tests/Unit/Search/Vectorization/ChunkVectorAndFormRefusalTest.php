@@ -31,20 +31,21 @@ use OCA\OpenRegister\Search\Service\Vectorization\Handlers\ChunkVectorSourceInte
 use OCA\OpenRegister\Service\Form\FormPayloadFindings;
 use OCA\OpenRegister\Service\Form\FormSubmitRefusals;
 use OCP\IL10N;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 
 /**
  * ChunkVectorFactory::forChunk and FormSubmitRefusals::payloadRefused.
- *
- * @covers \OCA\OpenRegister\Search\Service\Vectorization\Handlers\ChunkVectorFactory
- * @covers \OCA\OpenRegister\Service\Form\FormSubmitRefusals
- * @uses   \OCA\OpenRegister\Search\Service\Vectorization\Handlers\StoredVector
- * @uses   \OCA\OpenRegister\Search\Service\Vectorization\Handlers\VectorSubject
- * @uses   \OCA\OpenRegister\Search\Service\Vectorization\Handlers\VectorPayload
- * @uses   \OCA\OpenRegister\Search\Service\Vectorization\Handlers\VectorChunkPosition
- * @uses   \OCA\OpenRegister\Exception\FormSubmitRefusedException
  */
+#[CoversClass(\OCA\OpenRegister\Search\Service\Vectorization\Handlers\ChunkVectorFactory::class)]
+#[CoversClass(\OCA\OpenRegister\Service\Form\FormSubmitRefusals::class)]
+#[UsesClass(\OCA\OpenRegister\Search\Service\Vectorization\Handlers\StoredVector::class)]
+#[UsesClass(\OCA\OpenRegister\Search\Service\Vectorization\Handlers\VectorSubject::class)]
+#[UsesClass(\OCA\OpenRegister\Search\Service\Vectorization\Handlers\VectorPayload::class)]
+#[UsesClass(\OCA\OpenRegister\Search\Service\Vectorization\Handlers\VectorChunkPosition::class)]
+#[UsesClass(\OCA\OpenRegister\Exception\FormSubmitRefusedException::class)]
 class ChunkVectorAndFormRefusalTest extends TestCase {
 
 	private function chunk(string $text, int $index=2, int $total=5): ChunkVectorSourceInterface {

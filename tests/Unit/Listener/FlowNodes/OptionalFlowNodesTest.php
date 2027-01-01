@@ -16,16 +16,17 @@ use OCA\OpenRegister\Listener\FlowNodes\OutboundFlowNodes;
 use OCA\OpenRegister\Service\Flow\Nodes\CodeNodeInterface;
 use OCA\OpenRegister\Service\Flow\Nodes\McpClientNodeInterface;
 use OCA\OpenRegister\Service\Flow\Nodes\WriteFileNodeInterface;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 
 /**
  * The optional built-ins register in the order code, write-file, MCP client, and an absent one registers nothing.
  *
- * @covers \OCA\OpenRegister\Listener\FlowNodes\OptionalFlowNodes
- * @covers \OCA\OpenRegister\Listener\FlowNodes\OutboundFlowNodes
  *
  * @spec openspec/specs/flow-nodes/spec.md
  */
+#[CoversClass(\OCA\OpenRegister\Listener\FlowNodes\OptionalFlowNodes::class)]
+#[CoversClass(\OCA\OpenRegister\Listener\FlowNodes\OutboundFlowNodes::class)]
 class OptionalFlowNodesTest extends TestCase {
 
 	/**

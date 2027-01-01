@@ -39,7 +39,7 @@
  *
  * @link https://OpenRegister.app
  *
- * @spec openspec/changes/cross-app-semantic-references/specs/semantic-schema-references/spec.md
+ * @spec openspec/specs/semantic-schema-references/spec.md
  */
 
 declare(strict_types=1);
@@ -64,7 +64,7 @@ use Psr\Log\LoggerInterface;
  *
  * @SuppressWarnings(PHPMD.ExcessiveClassComplexity)
  *
- * @spec openspec/changes/cross-app-semantic-references/specs/semantic-schema-references/spec.md
+ * @spec openspec/specs/semantic-schema-references/spec.md
  */
 final class SemanticTypeResolver implements SemanticTypeResolverInterface, CoreSemanticTypeResolverInterface {
 
@@ -115,7 +115,7 @@ final class SemanticTypeResolver implements SemanticTypeResolverInterface, CoreS
 	 *
 	 * @return Schema|null The implementing schema, or null when none is installed.
 	 *
-	 * @spec openspec/changes/cross-app-semantic-references/specs/semantic-schema-references/spec.md
+	 * @spec openspec/specs/semantic-schema-references/spec.md
 	 *   (Requirement: Resolution is null-safe across installed schemas)
 	 */
 	#[\Override]
@@ -324,7 +324,7 @@ final class SemanticTypeResolver implements SemanticTypeResolverInterface, CoreS
 	 *
 	 * @return Register|null The owning register, or null when none is found.
 	 *
-	 * @spec openspec/changes/cross-app-semantic-references/specs/semantic-schema-references/spec.md
+	 * @spec openspec/specs/semantic-schema-references/spec.md
 	 *   (Requirement: Resolution is null-safe across installed schemas)
 	 */
 	#[\Override]
@@ -387,7 +387,7 @@ final class SemanticTypeResolver implements SemanticTypeResolverInterface, CoreS
 	 *
 	 * @return bool True when the owning app is enabled (or the check does not apply); false only when a named owning app is disabled.
 	 *
-	 * @spec openspec/changes/cross-app-semantic-references/specs/semantic-schema-references/spec.md
+	 * @spec openspec/specs/semantic-schema-references/spec.md
 	 *   (Requirement: A disabled provider app degrades to no provider)
 	 */
 	private function isSchemaProvidedByEnabledApp(Schema $schema): bool {
@@ -506,7 +506,7 @@ final class SemanticTypeResolver implements SemanticTypeResolverInterface, CoreS
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/cross-app-semantic-references/specs/semantic-schema-references/spec.md
+	 * @spec openspec/specs/semantic-schema-references/spec.md
 	 */
 	#[\Override]
 	public function clearCache(): void {

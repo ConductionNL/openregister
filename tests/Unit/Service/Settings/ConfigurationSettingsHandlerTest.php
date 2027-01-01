@@ -763,7 +763,7 @@ class ConfigurationSettingsHandlerTest extends TestCase {
 	public function testUpdateRbacSettingsOnlyStoresAndReturns(): void {
 		$this->appConfig->expects($this->once())
 			->method('setValueString')
-			->with('openregister', 'rbac', $this->isType('string'));
+			->with('openregister', 'rbac', $this->isString());
 
 		$result = $this->handler->updateRbacSettingsOnly([
 			'enabled' => false,
@@ -890,7 +890,7 @@ class ConfigurationSettingsHandlerTest extends TestCase {
 	public function testUpdateOrganisationSettingsOnlyStoresAndReturns(): void {
 		$this->appConfig->expects($this->once())
 			->method('setValueString')
-			->with('openregister', 'organisation', $this->isType('string'));
+			->with('openregister', 'organisation', $this->isString());
 
 		$result = $this->handler->updateOrganisationSettingsOnly([
 			'default_organisation' => 'uuid-456',
@@ -1012,7 +1012,7 @@ class ConfigurationSettingsHandlerTest extends TestCase {
 	public function testUpdateMultitenancySettingsOnlyStoresAndReturns(): void {
 		$this->appConfig->expects($this->once())
 			->method('setValueString')
-			->with('openregister', 'multitenancy', $this->isType('string'));
+			->with('openregister', 'multitenancy', $this->isString());
 
 		$result = $this->handler->updateMultitenancySettingsOnly([
 			'enabled' => false,

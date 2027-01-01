@@ -1,4 +1,4 @@
-/**
+/*!
  * The object modals' own actions: loading the upload form's options, closing
  * and resetting each modal, prettifying JSON, and the bulk delete's outcomes.
  *
@@ -6,6 +6,7 @@
  * @license EUPL-1.2
  * @copyright 2026 Conduction B.V.
  */
+
 import DownloadObject from './DownloadObject.vue'
 import LockObject from './LockObject.vue'
 import MassDeleteObject from './MassDeleteObject.vue'

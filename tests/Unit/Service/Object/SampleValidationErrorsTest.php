@@ -23,19 +23,20 @@ use OCA\OpenRegister\Service\Object\RetentionDestruction;
 use OCA\OpenRegister\Service\Object\SampleValidationErrors;
 use Opis\JsonSchema\Errors\ValidationError;
 use Opis\JsonSchema\Validator;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use RuntimeException;
 
 /**
  * Rows from a schema failure and from a custom rule failure, and the
  * retention-destruction run marker.
- *
- * @covers \OCA\OpenRegister\Service\Object\SampleValidationErrors
- * @covers \OCA\OpenRegister\Service\Object\RetentionDestruction
- * @uses   \OCA\OpenRegister\Exception\CustomValidationException
- * @uses   \OCA\OpenRegister\Exception\ValidationException
- * @uses \OCA\OpenRegister\AppInfo\ClassAliasMap
  */
+#[CoversClass(\OCA\OpenRegister\Service\Object\SampleValidationErrors::class)]
+#[CoversClass(\OCA\OpenRegister\Service\Object\RetentionDestruction::class)]
+#[UsesClass(\OCA\OpenRegister\Exception\CustomValidationException::class)]
+#[UsesClass(\OCA\OpenRegister\Exception\ValidationException::class)]
+#[UsesClass(\OCA\OpenRegister\AppInfo\ClassAliasMap::class)]
 class SampleValidationErrorsTest extends TestCase {
 
 	/**

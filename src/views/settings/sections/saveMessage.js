@@ -1,4 +1,4 @@
-/**
+/*!
  * The transient save message the file configuration and API token sections
  * show next to their controls.
  *
@@ -8,6 +8,7 @@
  * @license EUPL-1.2
  * @copyright 2026 Conduction B.V.
  */
+
 export const saveMessageMethods = {
 	/**
 	 * Show a save message and clear its text after three seconds.

@@ -30,19 +30,21 @@ use OCA\OpenRegister\Kernel\Contracts\ObjectOperationsInterface;
 use OCA\OpenRegister\Service\Notification\ReferencedAddressResolver;
 use OCA\OpenRegister\Service\Notification\ReferenceLookupServices;
 use OCA\OpenRegister\Service\Notification\ReferenceOrigin;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 
 /**
- * @covers \OCA\OpenRegister\Service\Notification\ReferencedAddressResolver
- * @uses   \OCA\OpenRegister\Service\Notification\ReferenceLookupServices
- * @uses   \OCA\OpenRegister\Service\Notification\ReferenceOrigin
- * @uses   \OCA\OpenRegister\Service\Notification\ReferenceProperty
- * @uses   \OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindOptions
- * @uses   \OCA\OpenRegister\Db\ObjectEntity
- * @uses   \OCA\OpenRegister\Db\Schema
- * @uses   \OCA\OpenRegister\Contract\ObjectFindOptions
+ * Unit tests for ReferencedAddressResolver.
  */
+#[CoversClass(\OCA\OpenRegister\Service\Notification\ReferencedAddressResolver::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Notification\ReferenceLookupServices::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Notification\ReferenceOrigin::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Notification\ReferenceProperty::class)]
+#[UsesClass(\OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindOptions::class)]
+#[UsesClass(\OCA\OpenRegister\Db\ObjectEntity::class)]
+#[UsesClass(\OCA\OpenRegister\Db\Schema::class)]
 class ReferencedAddressResolverTest extends TestCase {
 
 	private const REF = '#/components/schemas/supplier';

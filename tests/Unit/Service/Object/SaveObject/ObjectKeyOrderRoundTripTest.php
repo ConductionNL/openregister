@@ -32,6 +32,8 @@ use OCA\OpenRegister\Service\Object\SaveObject\EmptyValues;
 use OCA\OpenRegister\Service\Object\SaveObject\MetadataHydrationHandler;
 use OCA\OpenRegister\Service\Object\SaveObject\PropertyDefaults;
 use OCP\IURLGenerator;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Container\ContainerInterface;
 use Psr\Log\LoggerInterface;
@@ -45,20 +47,19 @@ use ReflectionClass;
  * in turn, then saves the reversed order (a drag-reorder) and reads it back.
  * The database column type is covered by MagicColumnSqlTypesTest and
  * MagicMapperKeyOrderColumnTypeTest.
- *
- * @covers \OCA\OpenRegister\Service\Object\SaveObject\PropertyDefaults
- * @covers \OCA\OpenRegister\Service\Object\SaveObject\EmptyValues
- * @covers \OCA\OpenRegister\Db\MagicMapper\MagicPropertyColumns
- * @uses \OCA\OpenRegister\Service\Object\SaveObject\DefaultValueContext
- * @uses   \OCA\OpenRegister\Db\MagicMapper
- * @uses   \OCA\OpenRegister\Db\MagicMapper\MagicMetadataColumn
- * @uses   \OCA\OpenRegister\Db\MagicMapper\MagicPropertyDate
- * @uses   \OCA\OpenRegister\Db\MagicMapper\MagicUnprocessedUploads
- * @uses   \OCA\OpenRegister\Db\Schema
- * @uses   \OCA\OpenRegister\Db\Schema\SchemaPropertyDocument
- * @uses \OCA\OpenRegister\Db\Schema\InlineComposition
- * @uses \OCA\OpenRegister\AppInfo\ClassAliasMap
  */
+#[CoversClass(\OCA\OpenRegister\Service\Object\SaveObject\PropertyDefaults::class)]
+#[CoversClass(\OCA\OpenRegister\Service\Object\SaveObject\EmptyValues::class)]
+#[CoversClass(\OCA\OpenRegister\Db\MagicMapper\MagicPropertyColumns::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Object\SaveObject\DefaultValueContext::class)]
+#[UsesClass(\OCA\OpenRegister\Db\MagicMapper::class)]
+#[UsesClass(\OCA\OpenRegister\Db\MagicMapper\MagicMetadataColumn::class)]
+#[UsesClass(\OCA\OpenRegister\Db\MagicMapper\MagicPropertyDate::class)]
+#[UsesClass(\OCA\OpenRegister\Db\MagicMapper\MagicUnprocessedUploads::class)]
+#[UsesClass(\OCA\OpenRegister\Db\Schema::class)]
+#[UsesClass(\OCA\OpenRegister\Db\Schema\SchemaPropertyDocument::class)]
+#[UsesClass(\OCA\OpenRegister\Db\Schema\InlineComposition::class)]
+#[UsesClass(\OCA\OpenRegister\AppInfo\ClassAliasMap::class)]
 class ObjectKeyOrderRoundTripTest extends TestCase {
 
 	private Schema $schema;

@@ -354,6 +354,13 @@ class ChatControllerTest extends TestCase {
 		$this->assertEquals(200, $result->getStatus());
 	}
 
+	/**
+	 * A second feedback on the same message updates the first instead of adding one.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/chat-ai/spec.md#scenario-duplicate-feedback-is-updated-not-duplicated
+	 */
 	public function testSendFeedbackUpdateExisting(): void {
 		$conversation = new Conversation();
 		$conversation->setId(1);
@@ -375,11 +382,13 @@ class ChatControllerTest extends TestCase {
 		$this->messageMapper->method('find')->willReturn($message);
 		$this->organisationService->method('getActiveOrganisation')->willReturn(null);
 		$this->feedbackMapper->method('findByMessage')->willReturn($existingFeedback);
-		$this->feedbackMapper->method('update')->willReturn($existingFeedback);
+		$this->feedbackMapper->expects($this->once())->method('update')->with($this->identicalTo($existingFeedback))->willReturn($existingFeedback);
+		$this->feedbackMapper->expects($this->never())->method('insert');
 
 		$result = $this->controller->sendFeedback('conv-uuid', 1);
 
 		$this->assertEquals(200, $result->getStatus());
+		$this->assertSame('positive', $existingFeedback->getType());
 	}
 
 	public function testSendFeedbackMessageNotInConversation(): void {

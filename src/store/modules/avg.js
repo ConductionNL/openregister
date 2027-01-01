@@ -1,4 +1,4 @@
-/**
+/*!
  * AVG (GDPR) Store Module
  *
  * Wraps the OpenRegister AVG admin surface:
@@ -350,7 +350,7 @@ export function resolveTemplateRef(pack, key) {
 
 /**
  * Article 6 GDPR legal-basis vocabulary. Mirrors
- * `Verwerkingsactiviteit::LEGAL_BASIS_VOCABULARY` on the backend.
+ * `ProcessingActivity::LEGAL_BASIS_VOCABULARY` on the backend.
  */
 export const LEGAL_BASIS_VOCABULARY = Object.freeze([
 	'consent',
@@ -363,7 +363,7 @@ export const LEGAL_BASIS_VOCABULARY = Object.freeze([
 
 /**
  * Lifecycle status vocabulary. Mirrors
- * `Verwerkingsactiviteit::STATUS_VOCABULARY`.
+ * `ProcessingActivity::STATUS_VOCABULARY`.
  */
 export const STATUS_VOCABULARY = Object.freeze(['concept', 'published', 'archived'])
 

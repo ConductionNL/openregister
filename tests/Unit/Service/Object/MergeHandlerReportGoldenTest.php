@@ -28,6 +28,8 @@ use OCP\Files\File;
 use OCP\Files\Folder;
 use OCP\IUser;
 use OCP\IUserSession;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 use RuntimeException;
@@ -35,18 +37,17 @@ use RuntimeException;
 /**
  * Pins the actions, statistics, warnings, errors and success of a merge against
  * fixtures/merge-handler-report-golden.json. Set UPDATE_GOLDEN=1 to rewrite the fixture.
- *
- * @covers \OCA\OpenRegister\Service\Object\MergeHandler
- * @uses \OCA\OpenRegister\Db\ObjectEntity
- * @uses \OCA\OpenRegister\Db\Register
- * @uses \OCA\OpenRegister\Db\Schema
- * @uses \OCA\OpenRegister\Db\SoftDeletion
- * @uses \OCA\OpenRegister\Service\File\FileTarget
- * @uses \OCA\OpenRegister\Service\File\FileUpload
- * @uses \OCA\OpenRegister\Service\Object\FileActionRun
- * @uses \OCA\OpenRegister\Service\Object\FileMove
- * @uses \OCA\OpenRegister\Service\Object\MergeRun
  */
+#[CoversClass(\OCA\OpenRegister\Service\Object\MergeHandler::class)]
+#[UsesClass(\OCA\OpenRegister\Db\ObjectEntity::class)]
+#[UsesClass(\OCA\OpenRegister\Db\Register::class)]
+#[UsesClass(\OCA\OpenRegister\Db\Schema::class)]
+#[UsesClass(\OCA\OpenRegister\Db\SoftDeletion::class)]
+#[UsesClass(\OCA\OpenRegister\Service\File\FileTarget::class)]
+#[UsesClass(\OCA\OpenRegister\Service\File\FileUpload::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Object\FileActionRun::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Object\FileMove::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Object\MergeRun::class)]
 class MergeHandlerReportGoldenTest extends TestCase {
 	private const FIXTURE = __DIR__ . '/fixtures/merge-handler-report-golden.json';
 

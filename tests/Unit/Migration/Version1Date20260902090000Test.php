@@ -33,8 +33,6 @@ use OCA\OpenRegister\Tests\Support\SchemaTableMockTrait;
 
 /**
  * The migration.
- *
- * @covers \OCA\OpenRegister\Migration\Version1Date20260902090000
  */
 class Version1Date20260902090000Test extends TestCase {
 	use SchemaTableMockTrait;

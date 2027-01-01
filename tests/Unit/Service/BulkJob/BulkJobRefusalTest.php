@@ -15,11 +15,10 @@ namespace OCA\OpenRegister\Tests\Unit\Service\BulkJob;
 
 use OCA\OpenRegister\Db\BulkJobMember;
 use OCA\OpenRegister\Service\BulkJob\BulkJobRefusal;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 
-/**
- * @covers \OCA\OpenRegister\Service\BulkJob\BulkJobRefusal
- */
+#[CoversClass(\OCA\OpenRegister\Service\BulkJob\BulkJobRefusal::class)]
 final class BulkJobRefusalTest extends TestCase {
 
 	/**

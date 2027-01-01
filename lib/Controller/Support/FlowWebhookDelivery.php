@@ -17,7 +17,7 @@
  *
  * @link https://conduction.nl
  *
- * @spec openspec/changes/archive/2026-12-05-flow-calendar-and-webhook-triggers/tasks.md#2-incoming-webhook-trigger
+ * @spec openspec/specs/flow-engine/spec.md
  */
 
 declare(strict_types=1);
@@ -29,7 +29,7 @@ use OCP\IRequest;
 /**
  * One call as it arrived: its raw body and the request that carries its credential headers.
  *
- * @spec openspec/changes/archive/2026-12-05-flow-calendar-and-webhook-triggers/tasks.md#2-incoming-webhook-trigger
+ * @spec openspec/specs/flow-engine/spec.md
  */
 final class FlowWebhookDelivery {
 
@@ -52,7 +52,7 @@ final class FlowWebhookDelivery {
 	 *
 	 * @return string
 	 *
-	 * @spec openspec/changes/archive/2026-12-05-flow-calendar-and-webhook-triggers/tasks.md#2-incoming-webhook-trigger
+	 * @spec openspec/specs/flow-engine/spec.md
 	 */
 	public function header(string $name): string {
 		return (string)$this->request->getHeader($name);
@@ -65,7 +65,7 @@ final class FlowWebhookDelivery {
 	 *
 	 * @return boolean
 	 *
-	 * @spec openspec/changes/archive/2026-12-05-flow-calendar-and-webhook-triggers/tasks.md#2-incoming-webhook-trigger
+	 * @spec openspec/specs/flow-engine/spec.md
 	 */
 	public function signedWith(string $secret): bool {
 		$given = strtolower(trim($this->header(name: FlowWebhookAdmission::SIGNATURE_HEADER)));

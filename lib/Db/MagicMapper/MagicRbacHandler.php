@@ -3646,7 +3646,7 @@ class MagicRbacHandler implements RelatedRowRbacInterface, MagicRbacQueryInterfa
 	 * Get the configured system identifier used as `_owner` for session-less
 	 * writes.
 	 *
-	 * Falls back to {@see OrganisationService::SYSTEM_USER_ID_DEFAULT} when
+	 * Falls back to {@see \OCA\OpenRegister\Kernel\Contracts\SystemUserId::DEFAULT_ID} when
 	 * the OrganisationService is not available in the container (defensive
 	 * default; matches the helper's own fallback path).
 	 *
@@ -3655,7 +3655,7 @@ class MagicRbacHandler implements RelatedRowRbacInterface, MagicRbacQueryInterfa
 	private function getSystemUserId(): string {
 		$service = $this->resolveOrganisationService();
 		if ($service === null) {
-			return \OCA\OpenRegister\Service\OrganisationService::SYSTEM_USER_ID_DEFAULT;
+			return \OCA\OpenRegister\Kernel\Contracts\SystemUserId::DEFAULT_ID;
 		}
 
 		return $service->getSystemUserId();

@@ -25,12 +25,12 @@ use OCA\OpenRegister\Service\Flow\FlowLifecycleGuard;
 use OCA\OpenRegister\Service\Flow\FlowSemanticVersion;
 use OCA\OpenRegister\Service\Flow\FlowTriggerIndex;
 use OCA\OpenRegister\Service\Flow\FlowVersionGraphs;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 
-/**
- * @covers \OCA\OpenRegister\Service\Flow\FlowVersionGraphs
- * @uses   \OCA\OpenRegister\Service\Flow\FlowSemanticVersion
- */
+#[CoversClass(\OCA\OpenRegister\Service\Flow\FlowVersionGraphs::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Flow\FlowSemanticVersion::class)]
 class FlowVersionGraphsTest extends TestCase {
 
 	/**
@@ -39,9 +39,9 @@ class FlowVersionGraphsTest extends TestCase {
 	 * @return void
 	 */
 	public function testItKeepsItsCollaboratorsAndBuildsTheNumbering(): void {
-		$pin      = $this->createMock(originalClassName: FlowDefinitionPin::class);
-		$guard    = $this->createMock(originalClassName: FlowLifecycleGuard::class);
-		$triggers = $this->createMock(originalClassName: FlowTriggerIndex::class);
+		$pin      = $this->createMock(type: FlowDefinitionPin::class);
+		$guard    = $this->createMock(type: FlowLifecycleGuard::class);
+		$triggers = $this->createMock(type: FlowTriggerIndex::class);
 
 		$graphs = new FlowVersionGraphs(pin: $pin, guard: $guard, triggers: $triggers);
 

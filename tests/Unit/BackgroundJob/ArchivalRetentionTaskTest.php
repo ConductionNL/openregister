@@ -10,7 +10,7 @@ declare(strict_types=1);
  * SPDX-License-Identifier: EUPL-1.2
  * SPDX-FileCopyrightText: 2026 Conduction B.V.
  *
- * @spec openspec/changes/add-archival-annotation-support/tasks.md#task-5-7
+ * @spec openspec/specs/archival-annotation-vocabulary/spec.md
  */
 
 namespace OCA\OpenRegister\Tests\Unit\BackgroundJob;

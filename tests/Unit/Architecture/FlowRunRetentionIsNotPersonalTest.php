@@ -75,7 +75,7 @@ class FlowRunRetentionIsNotPersonalTest extends TestCase {
 		$this->assertSame(expected: 1, actual: count($info->settings), message: 'info.xml has one <settings> block');
 		$this->assertSame(expected: 0, actual: count($settings->personal), message: 'info.xml declares a <personal> settings page');
 		$this->assertSame(expected: 0, actual: count($settings->{'personal-section'}), message: 'info.xml declares a <personal-section>');
-		$this->assertGreaterThan(expected: 0, actual: count($settings->admin), message: 'the admin page that carries the control is declared');
+		$this->assertGreaterThan(minimum: 0, actual: count($settings->admin), message: 'the admin page that carries the control is declared');
 	}//end testTheAppDeclaresNoPersonalSettings()
 
 	/**

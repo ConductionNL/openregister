@@ -25,6 +25,8 @@ namespace OCA\OpenRegister\Tests\Unit\Service\Translation;
 use OCA\OpenRegister\Kernel\Contracts\ObjectOperationsInterface;
 use OCA\OpenRegister\Service\Translation\GlossaryService;
 use OCA\OpenRegister\Service\Translation\LanguagePair;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 use stdClass;
@@ -32,20 +34,10 @@ use stdClass;
 /**
  * Plain array rows are read as they are; rows that are neither an array nor
  * an entity are skipped; a do-not-translate term without translation applies.
- *
- * @covers \OCA\OpenRegister\Service\Translation\GlossaryService
- * @uses   \OCA\OpenRegister\Service\Translation\LanguagePair
- * @uses   \OCA\OpenRegister\Service\Translation\GlossaryMatch
- * @uses   \OCA\OpenRegister\Contract\RegisterSchemaSlugs
- * @uses \OCA\OpenRegister\Contract\BulkBatchDefaults
- * @uses \OCA\OpenRegister\Contract\BulkSaveOptions
- * @uses \OCA\OpenRegister\Contract\ObjectFindTarget
- * @uses \OCA\OpenRegister\Contract\ObjectSaveOptions
- * @uses \OCA\OpenRegister\Contract\ObjectSelection
- * @uses \OCA\OpenRegister\Contract\SaveActor
- * @uses \OCA\OpenRegister\Contract\SavePolicy
- * @uses \OCA\OpenRegister\Contract\SearchOptions
  */
+#[CoversClass(\OCA\OpenRegister\Service\Translation\GlossaryService::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Translation\LanguagePair::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Translation\GlossaryMatch::class)]
 final class GlossaryServiceRowShapesTest extends TestCase {
 
 	/**

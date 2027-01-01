@@ -34,6 +34,8 @@ use OCA\OpenRegister\Service\Flow\FlowRunServiceInterface;
 use OCA\OpenRegister\Service\Flow\FlowStateHandle;
 use OCA\OpenRegister\Service\Flow\FlowStoredContext;
 use OCA\OpenRegister\Service\ObjectAction\ObjectActionSecrets;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
@@ -42,15 +44,16 @@ use Psr\Log\LoggerInterface;
  * Flow state goes to its own table (except on a dry run), live entries and the
  * consumed signal are dropped, resume slots survive only while the run is live,
  * and copies of a held secret are redacted.
- *
- * @covers \OCA\OpenRegister\Service\Flow\FlowStoredContext
- * @uses   \OCA\OpenRegister\Service\Flow\FlowStateBinding
- * @uses   \OCA\OpenRegister\Service\Flow\FlowStateHandle
- * @uses   \OCA\OpenRegister\Service\Flow\FlowResumeState
- * @uses   \OCA\OpenRegister\Service\Flow\FlowRunMode
- * @uses   \OCA\OpenRegister\Service\ObjectAction\ObjectActionSecrets
- * @uses   \OCA\OpenRegister\Db\FlowRun
  */
+#[CoversClass(\OCA\OpenRegister\Service\Flow\FlowStoredContext::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Flow\FlowStateBinding::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Flow\FlowStateHandle::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Flow\FlowResumeState::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Flow\FlowRunMode::class)]
+#[UsesClass(\OCA\OpenRegister\Service\ObjectAction\ObjectActionSecrets::class)]
+#[UsesClass(\OCA\OpenRegister\Db\FlowRun::class)]
+#[UsesClass(\OCA\OpenRegister\Db\FlowState::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Service\ObjectAction\SecretCopies::class)]
 final class FlowStoredContextTest extends TestCase {
 
 	/**
@@ -107,8 +110,7 @@ final class FlowStoredContextTest extends TestCase {
 					FlowNodeResumeState::CONTEXT_KEY           => 'view',
 					FlowRunServiceInterface::SIGNAL_CONTEXT_KEY => ['answer' => 'ok'],
 				],
-			],
-			secretRef: null
+			]
 		);
 
 		$this->assertSame(['kept' => 'yes'], $context);
@@ -129,8 +131,7 @@ final class FlowStoredContextTest extends TestCase {
 			result: [
 				'status'  => FlowRun::STATUS_COMPLETED,
 				'context' => [FlowRunMode::CONTEXT_KEY => FlowRunMode::DRY_RUN, FlowStateHandle::CONTEXT_KEY => $handle],
-			],
-			secretRef: null
+			]
 		);
 
 		$this->assertSame([FlowRunMode::CONTEXT_KEY => FlowRunMode::DRY_RUN], $context);
@@ -146,13 +147,11 @@ final class FlowStoredContextTest extends TestCase {
 
 		$live = $this->stored->storable(
 			run: self::flowRun(),
-			result: ['status' => FlowRun::STATUS_QUEUED, 'context' => [FlowResumeState::CONTEXT_KEY => new FlowResumeState(byNode: $slots)]],
-			secretRef: null
+			result: ['status' => FlowRun::STATUS_QUEUED, 'context' => [FlowResumeState::CONTEXT_KEY => new FlowResumeState(byNode: $slots)]]
 		);
 		$done = $this->stored->storable(
 			run: self::flowRun(),
-			result: ['status' => FlowRun::STATUS_COMPLETED, 'context' => [FlowResumeState::CONTEXT_KEY => new FlowResumeState(byNode: $slots)]],
-			secretRef: null
+			result: ['status' => FlowRun::STATUS_COMPLETED, 'context' => [FlowResumeState::CONTEXT_KEY => new FlowResumeState(byNode: $slots)]]
 		);
 
 		$this->assertSame([FlowResumeState::CONTEXT_KEY => $slots], $live);
@@ -176,10 +175,9 @@ final class FlowStoredContextTest extends TestCase {
 		$handle->set(key: 'code', value: '98765');
 		$ref = (new ObjectActionSecrets())->hold(values: ['pin' => '98765']);
 		try {
-			$context = $this->stored->storable(
+			$context = $this->stored->withSecretRef(secretRef: $ref)->storable(
 				run: self::flowRun(),
-				result: ['status' => FlowRun::STATUS_COMPLETED, 'context' => ['copied' => '98765', FlowStateHandle::CONTEXT_KEY => $handle]],
-				secretRef: $ref
+				result: ['status' => FlowRun::STATUS_COMPLETED, 'context' => ['copied' => '98765', FlowStateHandle::CONTEXT_KEY => $handle]]
 			);
 		} finally {
 			(new ObjectActionSecrets())->release(ref: $ref);
@@ -188,4 +186,25 @@ final class FlowStoredContextTest extends TestCase {
 		$this->assertSame(ObjectActionSecrets::REDACTED, $context['copied']);
 		$this->assertSame(['code' => ObjectActionSecrets::REDACTED], $stored);
 	}//end testCopiesOfASecretAreRedacted()
+
+	/**
+	 * Naming a secret reference gives a copy; the original context keeps storing the secret's copies as they are.
+	 *
+	 * @return void
+	 */
+	public function testWithSecretRefLeavesTheOriginalUnchanged(): void {
+		$ref = (new ObjectActionSecrets())->hold(values: ['pin' => '98765']);
+		try {
+			$redacting = $this->stored->withSecretRef(secretRef: $ref);
+			$result    = ['status' => FlowRun::STATUS_COMPLETED, 'context' => ['copied' => '98765']];
+			$plain     = $this->stored->storable(run: self::flowRun(), result: $result);
+			$redacted  = $redacting->storable(run: self::flowRun(), result: $result);
+		} finally {
+			(new ObjectActionSecrets())->release(ref: $ref);
+		}
+
+		$this->assertNotSame($this->stored, $redacting);
+		$this->assertSame(['copied' => '98765'], $plain);
+		$this->assertSame(['copied' => ObjectActionSecrets::REDACTED], $redacted);
+	}//end testWithSecretRefLeavesTheOriginalUnchanged()
 }//end class

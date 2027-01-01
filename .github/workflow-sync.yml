@@ -360,7 +360,6 @@ keep:
 - files-antivirus-contract.yml
 - flow-code-runner-image.yml
 - frontend-coverage.yml
-- issue-triage.yml
 - merge-hygiene.yml
 - modularity.yml
 - object-write-budget.yml

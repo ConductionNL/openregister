@@ -1,12 +1,13 @@
-/**
+/*!
  * The encrypted backup and restore dialog: the lost-key warning must be confirmed
  * before an encrypted backup starts, the passphrase rules, what is sent, and that
  * the passphrase is dropped once the job is queued.
  *
- * @spec openspec/changes/archive/2026-12-05-exchange-encrypted-instance-export/tasks.md
+ * @spec openspec/specs/data-import-export/spec.md
  * @license EUPL-1.2
  * @copyright 2026 Conduction B.V.
  */
+
 import axios from '@nextcloud/axios'
 import { mount } from '@vue/test-utils'
 import InstanceBackup from './InstanceBackup.vue'

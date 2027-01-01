@@ -1,4 +1,4 @@
-/**
+/*!
  * DashboardIndex — KPI values, the range picker, the search-trail load and
  * the debounced live refetch, exercised on the options object against a
  * synthetic `this`, with the stores mocked.
@@ -6,6 +6,7 @@
  * @license EUPL-1.2
  * @copyright 2026 Conduction B.V.
  */
+
 import DashboardIndex from './DashboardIndex.vue'
 import {
 	dashboardStore,

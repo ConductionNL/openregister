@@ -24,13 +24,12 @@ declare(strict_types=1);
 namespace OCA\OpenRegister\Tests\Unit\Service;
 
 use OCA\OpenRegister\Service\ImportService;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 use ReflectionClass;
 use ReflectionMethod;
 
-/**
- * @covers \OCA\OpenRegister\Service\ImportService
- */
+#[CoversClass(\OCA\OpenRegister\Service\ImportService::class)]
 class ImportServiceSaveOutcomeGoldenTest extends TestCase {
 	private const FIXTURE = __DIR__ . '/fixtures/import-save-outcome-golden.json';
 

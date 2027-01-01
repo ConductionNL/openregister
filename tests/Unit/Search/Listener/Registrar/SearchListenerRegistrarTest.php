@@ -17,15 +17,16 @@ use OCA\OpenRegister\Event\ObjectDeletedEvent;
 use OCA\OpenRegister\Event\ObjectTransitionedEvent;
 use OCA\OpenRegister\Event\ObjectUpdatedEvent;
 use OCA\OpenRegister\Search\Listener\AggregationThresholdListener;
+use OCA\OpenRegister\Search\Listener\GeoFenceCreateListener;
+use OCA\OpenRegister\Search\Listener\GeoFenceMoveListener;
 use OCA\OpenRegister\Search\Listener\ObjectMetricsListener;
 use OCA\OpenRegister\Search\Listener\Registrar\SearchListenerRegistrar;
 use OCA\OpenRegister\Search\Listener\SearchDeclarationChecksListener;
 use OCA\OpenRegister\Tests\Unit\AppHost\RecordingRegistrationContext;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 
-/**
- * @covers \OCA\OpenRegister\Search\Listener\Registrar\SearchListenerRegistrar
- */
+#[CoversClass(\OCA\OpenRegister\Search\Listener\Registrar\SearchListenerRegistrar::class)]
 final class SearchListenerRegistrarTest extends TestCase {
 
 	/**
@@ -66,6 +67,24 @@ final class SearchListenerRegistrarTest extends TestCase {
 			$context->listeners
 		);
 	}//end testTheThresholdsSlotRegistersItsLines()
+
+	/**
+	 * The geo-fences slot registers the create listener and the move listener.
+	 *
+	 * @return void
+	 */
+	public function testTheGeoFencesSlotRegistersItsLine(): void {
+		$context = new RecordingRegistrationContext();
+		SearchListenerRegistrar::geoFences(context: $context);
+
+		$this->assertSame(
+			[
+				['event' => ObjectCreatedEvent::class, 'listener' => GeoFenceCreateListener::class],
+				['event' => ObjectUpdatedEvent::class, 'listener' => GeoFenceMoveListener::class],
+			],
+			$context->listeners
+		);
+	}//end testTheGeoFencesSlotRegistersItsLine()
 
 	/**
 	 * The declaration-checks slot registers Search's schema-save checks, once.

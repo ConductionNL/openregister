@@ -1,4 +1,4 @@
-/**
+/*!
  * Golden record of the selected objects block in the bulk object dialogs:
  * the markup with objects, without them, and what removing an object does.
  *
@@ -6,6 +6,7 @@
  * @license EUPL-1.2
  * @copyright 2026 Conduction B.V.
  */
+
 import { flushPromises, mount } from '@vue/test-utils'
 import MassDeleteObject from './MassDeleteObject.vue'
 import MassValidateObjects from './MassValidateObjects.vue'

@@ -25,6 +25,8 @@ use OCA\OpenRegister\Db\PortalTaskDeliveryMapper;
 use OCA\OpenRegister\Db\Task;
 use OCA\OpenRegister\Service\Portal\PortalTaskDeliveryService;
 use OCP\AppFramework\Db\Entity;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\NullLogger;
@@ -33,13 +35,12 @@ use RuntimeException;
 
 /**
  * Tests for {@see PortalTaskDeliveryService} and {@see PortalTaskDelivery}.
- *
- * @covers \OCA\OpenRegister\Service\Portal\PortalTaskDeliveryService
- * @covers \OCA\OpenRegister\Db\PortalTaskDelivery
- * @uses \OCA\OpenRegister\Db\Task
- * @uses \OCA\OpenRegister\Db\TypedFieldsJson
- * @uses \OCA\OpenRegister\Service\Portal\DeliveryRequest
  */
+#[CoversClass(\OCA\OpenRegister\Service\Portal\PortalTaskDeliveryService::class)]
+#[CoversClass(\OCA\OpenRegister\Db\PortalTaskDelivery::class)]
+#[UsesClass(\OCA\OpenRegister\Db\Task::class)]
+#[UsesClass(\OCA\OpenRegister\Db\TypedFieldsJson::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Portal\DeliveryRequest::class)]
 class PortalTaskDeliveryServiceTest extends TestCase {
 
 	/**
@@ -190,6 +191,8 @@ class PortalTaskDeliveryServiceTest extends TestCase {
 	 * vocabulary names none.
 	 *
 	 * @return void
+	 *
+	 * @spec openspec/specs/flow-portal-task/spec.md#scenario-no-nextcloud-channel-carries-the-ask
 	 */
 	public function testTheSeamHasNoNextcloudChannel(): void {
 		$parameters = (new ReflectionClass(PortalTaskDeliveryService::class))->getConstructor()?->getParameters() ?? [];

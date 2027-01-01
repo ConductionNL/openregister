@@ -22,7 +22,7 @@ use PHPUnit\Framework\TestCase;
 /**
  * The newest breaking entry: read once, answered from the cache for any `since`, forgotten on a write.
  *
- * @spec openspec/changes/schema-breaking-change-notice/specs/schema-migration/spec.md#requirement-clients-see-a-breaking-change-on-the-schemas-responses
+ * @spec openspec/specs/schema-migration/spec.md#requirement-clients-see-a-breaking-change-on-the-schemas-responses
  */
 class SchemaChangelogNewestBreakingCacheTest extends TestCase {
 

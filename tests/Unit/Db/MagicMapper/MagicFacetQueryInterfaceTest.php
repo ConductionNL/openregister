@@ -26,6 +26,8 @@ use OCA\OpenRegister\Db\Register;
 use OCA\OpenRegister\Db\Schema;
 use OCA\OpenRegister\Exception\RelatedRowFilterNotSupportedException;
 use OCP\IDBConnection;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 use ReflectionClass;
@@ -34,10 +36,13 @@ use ReflectionMethod;
 /**
  * MagicFacetHandler takes any MagicFacetQueryInterface, and MagicSearchHandler is one.
  *
- * @covers \OCA\OpenRegister\Db\MagicMapper\MagicFacetHandler
- *
  * @spec openspec/specs/zoeken-filteren/spec.md
  */
+#[CoversClass(\OCA\OpenRegister\Db\MagicMapper\MagicFacetHandler::class)]
+#[UsesClass(\OCA\OpenRegister\Db\MagicMapper\TermsFacetTable::class)]
+#[UsesClass(\OCA\OpenRegister\Db\Register::class)]
+#[UsesClass(\OCA\OpenRegister\Db\Schema::class)]
+#[UsesClass(\OCA\OpenRegister\Exception\RelatedRowFilterNotSupportedException::class)]
 class MagicFacetQueryInterfaceTest extends TestCase {
 
 	/**
@@ -61,7 +66,7 @@ class MagicFacetQueryInterfaceTest extends TestCase {
 		$register = new Register();
 		$register->setId(3);
 
-		$source = $this->createMock(originalClassName: MagicFacetQueryInterface::class);
+		$source = $this->createMock(type: MagicFacetQueryInterface::class);
 		$source->expects($this->once())
 			->method('referenceFacetQuery')
 			->willReturnCallback(
@@ -91,7 +96,7 @@ class MagicFacetQueryInterfaceTest extends TestCase {
 	 * @return void
 	 */
 	public function testAUnionFacetIsRefusedByTheQuerySource(): void {
-		$source = $this->createMock(originalClassName: MagicFacetQueryInterface::class);
+		$source = $this->createMock(type: MagicFacetQueryInterface::class);
 		$source->expects($this->once())
 			->method('refuseRelatedRowFilters')
 			->with(['_related' => 'abc'])
@@ -116,8 +121,8 @@ class MagicFacetQueryInterfaceTest extends TestCase {
 	 */
 	private function handler(MagicFacetQueryInterface $source): MagicFacetHandler {
 		return new MagicFacetHandler(
-			db: $this->createMock(originalClassName: IDBConnection::class),
-			logger: $this->createMock(originalClassName: LoggerInterface::class),
+			db: $this->createMock(type: IDBConnection::class),
+			logger: $this->createMock(type: LoggerInterface::class),
 			searchHandler: $source
 		);
 	}//end handler()

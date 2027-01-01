@@ -1,10 +1,11 @@
-/**
+/*!
  * The object-handling select of the schema property editor.
  *
  * @spec exclude Client-side schema property form handling.
  * @license EUPL-1.2
  * @copyright 2026 Conduction B.V.
  */
+
 import { objectHandlingSelect } from './objectHandling.js'
 
 describe('objectHandlingSelect', () => {

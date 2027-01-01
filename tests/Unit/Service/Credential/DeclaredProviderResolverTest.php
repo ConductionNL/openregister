@@ -34,27 +34,26 @@ use OCA\OpenRegister\Service\Credential\DeclaredProviderLoader;
 use OCA\OpenRegister\Service\Credential\DeclaredProviderResolver;
 use OCA\OpenRegister\Service\Credential\ProviderCatalogue;
 use OCP\App\IAppManager;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 
-/**
- * @covers \OCA\OpenRegister\Service\Credential\DeclaredProviderResolver
- * @covers \OCA\OpenRegister\Service\Credential\DeclaredProviderLoader
- * @covers \OCA\OpenRegister\Service\Credential\DeclaredProviderApprovals
- * @uses   \OCA\OpenRegister\Service\Credential\DeclarationValidator
- * @uses   \OCA\OpenRegister\Service\Credential\ProviderCatalogue
- * @uses \OCA\OpenRegister\Db\ObjectEntity
- * @uses \OCA\OpenRegister\Kernel\Contracts\Value\BulkBatchDefaults
- * @uses \OCA\OpenRegister\Kernel\Contracts\Value\BulkSaveOptions
- * @uses \OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindTarget
- * @uses \OCA\OpenRegister\Kernel\Contracts\Value\ObjectSaveOptions
- * @uses \OCA\OpenRegister\Kernel\Contracts\Value\SaveActor
- * @uses \OCA\OpenRegister\Kernel\Contracts\Value\SavePolicy
- * @uses \OCA\OpenRegister\Service\Credential\DeclarationDigest
- * @uses \OCA\OpenRegister\Service\Credential\DeclarationNarrowing
- * @uses \OCA\OpenRegister\Contract\RegisterSchemaSlugs
- */
+#[CoversClass(\OCA\OpenRegister\Service\Credential\DeclaredProviderResolver::class)]
+#[CoversClass(\OCA\OpenRegister\Service\Credential\DeclaredProviderLoader::class)]
+#[CoversClass(\OCA\OpenRegister\Service\Credential\DeclaredProviderApprovals::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Credential\DeclarationValidator::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Credential\ProviderCatalogue::class)]
+#[UsesClass(\OCA\OpenRegister\Db\ObjectEntity::class)]
+#[UsesClass(\OCA\OpenRegister\Kernel\Contracts\Value\BulkBatchDefaults::class)]
+#[UsesClass(\OCA\OpenRegister\Kernel\Contracts\Value\BulkSaveOptions::class)]
+#[UsesClass(\OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindTarget::class)]
+#[UsesClass(\OCA\OpenRegister\Kernel\Contracts\Value\ObjectSaveOptions::class)]
+#[UsesClass(\OCA\OpenRegister\Kernel\Contracts\Value\SaveActor::class)]
+#[UsesClass(\OCA\OpenRegister\Kernel\Contracts\Value\SavePolicy::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Credential\DeclarationDigest::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Credential\DeclarationNarrowing::class)]
 class DeclaredProviderResolverTest extends TestCase {
 
 	private string $appsRoot;

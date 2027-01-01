@@ -49,6 +49,8 @@ use OCP\AppFramework\Db\DoesNotExistException;
 use OCP\IGroupManager;
 use OCP\IUser;
 use OCP\IUserSession;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
@@ -58,35 +60,37 @@ use Psr\Log\LoggerInterface;
  * `bank-details` sequence with `clerk` as its requester; `clerk`'s own
  * decision on it is refused for separation of duties.
  *
- * @covers \OCA\OpenRegister\Listener\ChangeGateListener
- * @uses \OCA\OpenRegister\Listener\Support\ApprovalChainSequences
- * @uses \OCA\OpenRegister\Service\Object\DraftService
- * @uses \OCA\OpenRegister\Service\Task\ChangeGateDeclaration
- * @uses \OCA\OpenRegister\Service\Task\ResolvedChain
- * @uses \OCA\OpenRegister\Service\Task\SequenceAnchor
- * @uses \OCA\OpenRegister\Service\Task\TaskSequenceDecisionGuard
- * @uses \OCA\OpenRegister\Db\ObjectEntity
- * @uses \OCA\OpenRegister\Db\Schema
- * @uses \OCA\OpenRegister\Db\Task
- * @uses \OCA\OpenRegister\Db\TaskSequence
- * @uses \OCA\OpenRegister\Db\DraftVersion
- * @uses \OCA\OpenRegister\Event\ObjectCreatingEvent
- * @uses \OCA\OpenRegister\Event\ObjectUpdatingEvent
- * @uses \OCA\OpenRegister\Event\AbstractObjectEntityEvent
- * @uses \OCA\OpenRegister\Db\Schema\ConfigurationValidator
- * @uses \OCA\OpenRegister\Db\Schema\ConfigurationEntryRules
- * @uses \OCA\OpenRegister\Exception\TaskSeparationOfDutiesException
- * @uses \OCA\OpenRegister\Db\AfterCommitQueue
  *
- * @spec openspec/changes/records-change-held-for-approval/tasks.md#3.1
- * @uses \OCA\OpenRegister\Service\Object\DraftFinder
- * @uses \OCA\OpenRegister\Listener\Support\ChangeGateCaller
- * @uses \OCA\OpenRegister\Listener\Support\ChangeGateDecision
- * @uses \OCA\OpenRegister\Listener\Support\ChangeGateRecords
- * @uses \OCA\OpenRegister\Listener\Support\GatedWrite
- * @uses   \OCA\OpenRegister\Kernel\Contracts\Value\NewDraft
+ * @spec openspec/specs/approval-workflow/spec.md
  */
 #[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Listener\Support\HeldChange::class)]
+#[CoversClass(\OCA\OpenRegister\Listener\ChangeGateListener::class)]
+#[UsesClass(\OCA\OpenRegister\Listener\Support\ApprovalChainSequences::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Object\DraftService::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Task\ChangeGateDeclaration::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Task\ResolvedChain::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Task\SequenceAnchor::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Task\TaskSequenceDecisionGuard::class)]
+#[UsesClass(\OCA\OpenRegister\Db\ObjectEntity::class)]
+#[UsesClass(\OCA\OpenRegister\Db\Schema::class)]
+#[UsesClass(\OCA\OpenRegister\Db\Task::class)]
+#[UsesClass(\OCA\OpenRegister\Db\TaskSequence::class)]
+#[UsesClass(\OCA\OpenRegister\Db\DraftVersion::class)]
+#[UsesClass(\OCA\OpenRegister\Event\ObjectCreatingEvent::class)]
+#[UsesClass(\OCA\OpenRegister\Event\ObjectUpdatingEvent::class)]
+#[UsesClass(\OCA\OpenRegister\Event\AbstractObjectEntityEvent::class)]
+#[UsesClass(\OCA\OpenRegister\Db\Schema\ConfigurationValidator::class)]
+#[UsesClass(\OCA\OpenRegister\Db\Schema\ConfigurationEntryRules::class)]
+#[UsesClass(\OCA\OpenRegister\Exception\TaskSeparationOfDutiesException::class)]
+#[UsesClass(\OCA\OpenRegister\Db\AfterCommitQueue::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Object\DraftFinder::class)]
+#[UsesClass(\OCA\OpenRegister\Listener\Support\ChangeGateCaller::class)]
+#[UsesClass(\OCA\OpenRegister\Listener\Support\ChangeGateDecision::class)]
+#[UsesClass(\OCA\OpenRegister\Listener\Support\ChangeGateRecords::class)]
+#[UsesClass(\OCA\OpenRegister\Listener\Support\GatedWrite::class)]
+#[UsesClass(\OCA\OpenRegister\Kernel\Contracts\Value\NewDraft::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Db\Schema\SchemaHydrateInput::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Service\Object\DraftLiveData::class)]
 class ChangeGateListenerDecisionTest extends TestCase {
 
 	/**
@@ -134,16 +138,20 @@ class ChangeGateListenerDecisionTest extends TestCase {
 		$this->installer = $this->createMock(ApprovalChainAnnotationInstaller::class);
 		$this->sequenceService = $this->createMock(TaskSequenceServiceInterface::class);
 		$this->sequenceService->method('chain')->willReturnCallback(fn (array $template, ?array $tierPositions = null): ResolvedChain => new ResolvedChain(template: $template, tierPositions: $tierPositions));
-		$this->sequenceService->method('anchorOf')->willReturnCallback(fn (string $objectUuid, ?string $requesterId, ?int $registerId = null): SequenceAnchor => new SequenceAnchor(objectUuid: $objectUuid, requesterId: $requesterId, registerId: $registerId));
+		$this->sequenceService->method('anchorOf')->willReturnCallback(fn (string $objectUuid, ?string $requesterId): SequenceAnchor => new SequenceAnchor(objectUuid: $objectUuid, requesterId: $requesterId));
 		$this->sequenceService->method('provision')->willReturnCallback(function (ResolvedChain $chain, SequenceAnchor $anchor): TaskSequence {
 			$this->provisioned[] = ['chain' => $chain, 'anchor' => $anchor];
 			return new TaskSequence();
 		});
 	}
 
-	private function listener(): ChangeGateListener {
-		$user = $this->createMock(IUser::class);
-		$user->method('getUID')->willReturn('clerk');
+	private function listener(?string $uid = 'clerk'): ChangeGateListener {
+		$user = null;
+		if ($uid !== null) {
+			$user = $this->createMock(IUser::class);
+			$user->method('getUID')->willReturn($uid);
+		}
+
 		$session = $this->createMock(IUserSession::class);
 		$session->method('getUser')->willReturn($user);
 		$groups = $this->createMock(IGroupManager::class);
@@ -195,6 +203,18 @@ class ChangeGateListenerDecisionTest extends TestCase {
 		$this->assertSame('sup-1', $this->provisioned[0]['anchor']->objectUuid);
 		$this->assertSame('clerk', $this->provisioned[0]['anchor']->requesterId);
 		$this->assertSame(7, $this->provisioned[0]['anchor']->registerId);
+	}
+
+	public function testAHeldChangeWithoutASignedInSubmitterStartsTheSequenceWithoutARequester(): void {
+		$this->installer->method('compile')->willReturn(['templateId' => 't', 'positions' => [['role' => 'r']]]);
+		$event = new ObjectUpdatingEvent(newObject: $this->supplier(['iban' => 'NL02NEW']), oldObject: $this->supplier(['iban' => 'NL01OLD']));
+
+		$this->listener(uid: null)->handle($event);
+
+		$this->assertSame(202, $event->getErrors()['status']);
+		$this->assertCount(1, $this->provisioned);
+		$this->assertNull($this->provisioned[0]['anchor']->requesterId);
+		$this->assertSame('sup-1', $this->provisioned[0]['anchor']->objectUuid);
 	}
 
 	public function testARecordWhoseRegisterIsNoIdAnchorsItsSequenceWithoutARegister(): void {
@@ -278,6 +298,13 @@ class ChangeGateListenerDecisionTest extends TestCase {
 		$this->assertSame([], $this->provisioned);
 	}
 
+	/**
+	 * The clerk who submitted a held change may not decide it; a colleague may.
+	 *
+	 * @spec openspec/specs/approval-workflow/spec.md#scenario-a-clerk-tries-to-approve-their-own-bank-account-change
+	 *
+	 * @return void
+	 */
 	public function testTheSubmittersOwnDecisionIsRefusedForSeparationOfDuties(): void {
 		$this->installer->method('compile')->willReturn(['templateId' => 't', 'positions' => [['role' => 'financieel-beheer']]]);
 		$this->listener()->handle(new ObjectUpdatingEvent(newObject: $this->supplier(['iban' => 'NL02']), oldObject: $this->supplier(['iban' => 'NL01'])));

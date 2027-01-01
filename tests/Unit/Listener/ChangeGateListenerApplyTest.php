@@ -42,6 +42,8 @@ use OCA\OpenRegister\Service\Object\PermissionCheckInterface;
 use OCP\IGroupManager;
 use OCP\IUser;
 use OCP\IUserSession;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
@@ -50,37 +52,32 @@ use Psr\Log\LoggerInterface;
  * A clerk's IBAN change waits as `pending-1` beside supplier `sup-1`; the
  * `bank-details` sequence decides it.
  *
- * @covers \OCA\OpenRegister\Listener\ChangeGateListener
- * @uses \OCA\OpenRegister\Service\Object\DraftService
- * @uses \OCA\OpenRegister\Service\Task\ChangeGateDeclaration
- * @uses \OCA\OpenRegister\Db\ObjectEntity
- * @uses \OCA\OpenRegister\Db\Schema
- * @uses \OCA\OpenRegister\Db\Task
- * @uses \OCA\OpenRegister\Db\TaskSequence
- * @uses \OCA\OpenRegister\Db\DraftVersion
- * @uses \OCA\OpenRegister\Event\AbstractTaskSequenceEvent
- * @uses \OCA\OpenRegister\Event\TaskSequenceCompletedEvent
- * @uses \OCA\OpenRegister\Event\TaskSequenceRejectedEvent
- * @uses \OCA\OpenRegister\Event\ObjectUpdatingEvent
- * @uses \OCA\OpenRegister\Event\AbstractObjectEntityEvent
- * @uses \OCA\OpenRegister\Db\Schema\ConfigurationValidator
- * @uses \OCA\OpenRegister\Db\Schema\ConfigurationEntryRules
- * @uses \OCA\OpenRegister\Contract\ObjectSaveOptions
- * @uses \OCA\OpenRegister\Contract\ObjectFindTarget
- * @uses \OCA\OpenRegister\Contract\SaveActor
- * @uses \OCA\OpenRegister\Contract\SavePolicy
  *
- * @spec openspec/changes/records-change-held-for-approval/specs/approval-workflow/spec.md#requirement-approval-applies-the-change-and-rejection-discards-it
- * @uses \OCA\OpenRegister\Service\Object\DraftFinder
- * @uses \OCA\OpenRegister\Listener\Support\ChangeGateCaller
- * @uses \OCA\OpenRegister\Listener\Support\ChangeGateDecision
- * @uses \OCA\OpenRegister\Listener\Support\ChangeGateRecords
- * @uses \OCA\OpenRegister\Listener\Support\GatedWrite
+ * @spec openspec/specs/approval-workflow/spec.md#requirement-approval-applies-the-change-and-rejection-discards-it
  */
-#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Contract\BulkBatchDefaults::class)]
-#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Contract\BulkSaveOptions::class)]
-#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Contract\ObjectSelection::class)]
-#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Contract\SearchOptions::class)]
+#[CoversClass(\OCA\OpenRegister\Listener\ChangeGateListener::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Object\DraftService::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Task\ChangeGateDeclaration::class)]
+#[UsesClass(\OCA\OpenRegister\Db\ObjectEntity::class)]
+#[UsesClass(\OCA\OpenRegister\Db\Schema::class)]
+#[UsesClass(\OCA\OpenRegister\Db\Task::class)]
+#[UsesClass(\OCA\OpenRegister\Db\TaskSequence::class)]
+#[UsesClass(\OCA\OpenRegister\Db\DraftVersion::class)]
+#[UsesClass(\OCA\OpenRegister\Event\AbstractTaskSequenceEvent::class)]
+#[UsesClass(\OCA\OpenRegister\Event\TaskSequenceCompletedEvent::class)]
+#[UsesClass(\OCA\OpenRegister\Event\TaskSequenceRejectedEvent::class)]
+#[UsesClass(\OCA\OpenRegister\Event\ObjectUpdatingEvent::class)]
+#[UsesClass(\OCA\OpenRegister\Event\AbstractObjectEntityEvent::class)]
+#[UsesClass(\OCA\OpenRegister\Db\Schema\ConfigurationValidator::class)]
+#[UsesClass(\OCA\OpenRegister\Db\Schema\ConfigurationEntryRules::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Object\DraftFinder::class)]
+#[UsesClass(\OCA\OpenRegister\Listener\Support\ChangeGateCaller::class)]
+#[UsesClass(\OCA\OpenRegister\Listener\Support\ChangeGateDecision::class)]
+#[UsesClass(\OCA\OpenRegister\Listener\Support\ChangeGateRecords::class)]
+#[UsesClass(\OCA\OpenRegister\Listener\Support\GatedWrite::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\AppInfo\ClassAliasMap::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Db\Schema\SchemaHydrateInput::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Service\Object\DraftLiveData::class)]
 class ChangeGateListenerApplyTest extends TestCase {
 
 	/** @var DraftVersionMapper&MockObject */

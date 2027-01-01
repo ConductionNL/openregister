@@ -1,4 +1,4 @@
-/**
+/*!
  * The schemas list page: its ordering, header filters, paging, empty-state
  * label, row classes, mount-time load and the refresh, paging and selection
  * handlers. Hooks, computed values and methods run against a plain `this` and
@@ -8,6 +8,7 @@
  * @license EUPL-1.2
  * @copyright 2026 Conduction B.V.
  */
+
 import SchemasIndex from './SchemasIndex.vue'
 
 jest.mock('@conduction/nextcloud-vue', () => ({ CnIndexPage: {} }))

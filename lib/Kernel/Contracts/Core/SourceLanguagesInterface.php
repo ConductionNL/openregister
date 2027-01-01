@@ -37,7 +37,7 @@ interface SourceLanguagesInterface {
 	 *
 	 * @return string The BCP-47 source language.
 	 *
-	 * @spec openspec/changes/i18n-source-of-truth/tasks.md#phase-2
+	 * @spec openspec/specs/i18n-source-of-truth/spec.md
 	 */
 	public function resolveSourceLanguage(SourceLanguageLookup $lookup): string;
 }//end interface

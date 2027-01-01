@@ -232,6 +232,8 @@ class AddressAllowlistMiddlewareTest extends TestCase {
 	 * 🔴 A refused address gets a bare 403 naming no address, list or range; the log says which surface.
 	 *
 	 * @return void
+	 *
+	 * @spec openspec/specs/instance-hardening/spec.md#scenario-an-address-outside-the-allowlist-is-refused-blankly
 	 */
 	public function testARefusalIsBlankAndLogged(): void {
 		$middleware = $this->middleware(address: '203.0.113.9', path: '/apps/openregister/api/registers', refusing: ['api']);
@@ -257,6 +259,8 @@ class AddressAllowlistMiddlewareTest extends TestCase {
 	 * The administration surface refuses first when both would.
 	 *
 	 * @return void
+	 *
+	 * @spec openspec/specs/instance-hardening/spec.md#scenario-an-address-outside-the-allowlist-is-refused-blankly
 	 */
 	public function testTheAdministrationSurfaceRefusesFirst(): void {
 		$this->expectException(AddressNotAllowedException::class);

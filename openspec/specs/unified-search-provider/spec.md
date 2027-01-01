@@ -273,28 +273,33 @@ security applies to excerpt content.
 
 ### Requirement: The unified-search provider MUST search extracted file text
 
-`ObjectsProvider` SHALL pass `_content_search: true` to
-`searchObjectsPaginated()`, so a `_search` term matches text extracted from
-attached files as well as object fields. Results SHALL be the owning OBJECT,
-never a bare chunk.
+`ObjectsProvider` SHALL let a term match text extracted from attached files
+as well as object fields. With the file arm wired (the default), the file text
+is searched by its own bounded chunk query and answered as a file hit that
+links to its owning object ("The provider searches file content beside object
+data"); the object query then no longer carries `_content_search`. Without the
+file arm, the provider passes `_content_search: true` to
+`searchObjectsPaginated()`, so the owning object itself is returned. A result
+SHALL never be a bare chunk without its owning object.
 
 #### Scenario: A term found only inside an attached file returns its object
 
 - **GIVEN** an object whose own fields do not contain a term, with an attached
   file whose extracted text does
 - **WHEN** an entitled user searches Nextcloud for that term
-- **THEN** the owning object is returned, with its deep-link URL, title and
-  icon
-- **AND** the same search BEFORE this change returns nothing — asserted, so the
-  test measures the change rather than the fixture
+- **THEN** the result links to the owning object's deep-link URL: as one file
+  hit naming the file when the file arm is wired, or as the object itself,
+  through `_content_search`, when it is not
+- @e2e exclude the search bar is Nextcloud's own; the provider's answer is asserted by phpunit:OCA\OpenRegister\Tests\Unit\Search\ContentSearchFileHitsTest::testAWordOnlyInsideAnAttachedFileIsOneFileHitLinkingToTheObject and OCA\OpenRegister\Tests\Unit\Search\ContentSearchFileHitsTest::testWithoutTheFileArmTheOlderWideningStays
 
 #### Scenario: Object-field matches are unaffected
 
 - **GIVEN** the searches that worked before this change
-- **THEN** they return the same objects, in the same order
+- **THEN** they return the same objects, in the same order, ahead of any file hit
 - **NOTE** content search widens a result set. A change that reorders or drops
   existing hits is a regression in the fleet's main search bar, and would be
   noticed as "search got worse" rather than as this change
+- @e2e exclude the search bar is Nextcloud's own; the provider's answer is asserted by phpunit:OCA\OpenRegister\Tests\Unit\Search\ContentSearchFileHitsTest::testAnObjectHitIsMarkedAsAnObjectBesideTheFileHit
 
 #### Scenario: A user gets no file-text hit from an object they may not read
 
@@ -308,18 +313,23 @@ never a bare chunk.
 
 ### Requirement: Excerpts MUST continue to derive from the rendered object
 
-An excerpt SHALL be derived from the object as rendered for that user, not
-from chunk text. Field-level redaction SHALL therefore apply to excerpts
-unchanged.
+An excerpt on an object hit SHALL be derived from the object as rendered for
+that user, never from file text. Field-level redaction SHALL therefore apply
+to object-hit excerpts unchanged. The excerpt of a file hit is the matching
+passage of the file itself and is governed by the user's right to read that
+file, not by field redaction on the owning object.
 
 #### Scenario: A redacted field does not appear in an excerpt via file text
 
 - **GIVEN** a user redacted out of a field, and an attached file whose
   extracted text contains that field's value
 - **WHEN** the object is returned as a content-search hit
-- **THEN** the excerpt does not contain the redacted value
-- **NOTE** this is the one way this change could turn a widened search into a
-  disclosure: the object stays correctly filtered while the excerpt leaks
+- **THEN** the object hit's excerpt does not contain the redacted value
+- **AND** the file hit's excerpt is the file's own passage, shown because the
+  user may read the file
+- **NOTE** decided 28 Dec 2026: the file's own read right governs its text, so
+  a file hit discloses nothing the user cannot already open
+- @e2e exclude search provider output logic asserted in unit tests, no screen of its own; asserted by phpunit:Search\ContentSearchFileHitsTest::testARedactedFieldValueInAFileIsNotInTheObjectHitExcerpt
 
 ### Requirement: Content search MUST be bounded and measured
 
@@ -330,7 +340,8 @@ unbounded keyword pass. The latency cost SHALL be measured before and after.
 
 - **GIVEN** a term matching a very large number of chunks
 - **THEN** the provider returns within its declared bound rather than scanning
-  the corpus
+  the corpus: the chunk query carries an explicit candidate limit
+- @e2e exclude the search bar is Nextcloud's own; the bound on the chunk query is asserted by phpunit:OCA\OpenRegister\Tests\Unit\Search\ContentSearchFileHitsTest::testAWordOnlyInsideAnAttachedFileIsOneFileHitLinkingToTheObject
 
 #### Scenario: The cost is recorded, not assumed
 
@@ -388,17 +399,20 @@ register filter.
 - WHEN a user with the right to read it searches for that term
 - THEN the result is found in `case-management`'s magic table
 - AND the result links to the `case-management` register/route, not a fallback register
+- @e2e exclude the search bar is Nextcloud's own; the pairing of each schema with the register that lists it (never the first loaded one, and a schema whose register cannot be resolved is skipped and logged) is asserted by phpunit:Db\MagicMapper\MagicMapperMultiSchemaSearchGoldenTest::testMultiSchemaSearchMatchesGolden (cases "membership, lazy registers" and "given registers")
 
 #### Scenario: Schema-only query (no register filter) still searches cross-schema
 - GIVEN the provider passes the searchable-schema set with no register filter
 - WHEN a user searches for a matching term
 - THEN the cross-schema path executes and returns matches across schemas
+- @e2e exclude the search bar is Nextcloud's own; a schema set with no register filter reaching the cross-schema search is asserted by phpunit:Db\MagicMapper\MagicMapperMultiSchemaSearchGoldenTest::testMultiSchemaSearchMatchesGolden (cases "membership, lazy registers" and "membership, no rbac")
 
 #### Scenario: Schema with a missing table is skipped, not fatal
 - GIVEN one searchable schema has no corresponding magic table
 - WHEN a cross-schema search runs
 - THEN that schema is skipped and logged
 - AND results from the other searchable schemas are still returned
+- @e2e exclude the search bar is Nextcloud's own; a table whose search fails (as a missing table's does) being logged as an error and skipped while the other tables still answer is asserted by phpunit:Db\MagicMapper\MagicMapperSequentialPairsGoldenTest::testSequentialPairsMatchGolden (pair case "failing-middle")
 
 ### Requirement: Cross-schema search MUST use bounded, batched fan-out that stays under database limits
 
@@ -530,14 +544,12 @@ both the object and the entry.
 - **GIVEN** entries on three objects mentioning one subject
 - **WHEN** a user who may read all three searches for it
 - **THEN** three entry hits are returned, each naming its object
-- @e2e exclude covered by tests/Unit/Notifications/Service/Timeline/TimelineEntrySearchServiceTest.php::testAWooRequestFindsEveryMentionOfASubject (phpunit)
 
 #### Scenario: an internal entry stays out of a public reader's results
 
 - **GIVEN** an internal entry matching a term
 - **WHEN** a subject-scoped portal reader searches for it
 - **THEN** it is not returned
-- @e2e exclude covered by tests/Unit/Notifications/Service/Timeline/TimelineEntrySearchServiceTest.php::testAnInternalEntryStaysOutOfAPublicReadersResults (phpunit)
 
 #### Scenario: an entry on an unreadable object is absent
 

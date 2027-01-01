@@ -261,11 +261,12 @@ class FileTextController extends Controller {
 
 		// Same 404 as GET for a file the caller cannot open, so ids are not probed.
 		if ($this->hasFileAccess(fileId: $fileId) === false) {
-			return $this->providedTextFailure(message: 'File not found.', fileId: $fileId, statusCode: Http::STATUS_NOT_FOUND);
+			return $this->providedTextFailure(refusal: ['message' => 'File not found.', 'fileId' => $fileId], statusCode: Http::STATUS_NOT_FOUND);
 		}
 
 		if ($this->fileAccess->mayChange(fileId: $fileId) === false) {
-			return $this->providedTextFailure(message: 'You may not change this file.', fileId: $fileId, statusCode: Http::STATUS_FORBIDDEN);
+			$refusal = ['message' => 'You may not change this file.', 'fileId' => $fileId];
+			return $this->providedTextFailure(refusal: $refusal, statusCode: Http::STATUS_FORBIDDEN);
 		}
 
 		return ($this->storeProvidedText(fileId: $fileId) ?? $this->getFileText(fileId: $fileId));
@@ -284,9 +285,9 @@ class FileTextController extends Controller {
 		try {
 			$this->services->domain->textExtractor->extractFromProvidedText(request: $this->endpoints->providedText->requestFor(fileId: $fileId));
 		} catch (InvalidArgumentException $e) {
-			return $this->providedTextFailure(message: $e->getMessage(), fileId: $fileId, statusCode: Http::STATUS_BAD_REQUEST);
+			return $this->providedTextFailure(refusal: ['message' => $e->getMessage(), 'fileId' => $fileId], statusCode: Http::STATUS_BAD_REQUEST);
 		} catch (NotFoundException) {
-			return $this->providedTextFailure(message: 'File not found.', fileId: $fileId, statusCode: Http::STATUS_NOT_FOUND);
+			return $this->providedTextFailure(refusal: ['message' => 'File not found.', 'fileId' => $fileId], statusCode: Http::STATUS_NOT_FOUND);
 		} catch (\Exception $e) {
 			$failure = ['action' => 'Failed to store provided file text', 'message' => 'Failed to store the provided text', 'fileId' => $fileId];
 			return $this->failed(failure: $failure, e: $e);
@@ -299,14 +300,13 @@ class FileTextController extends Controller {
 	/**
 	 * A refused provided-text request.
 	 *
-	 * @param string $message    The message for the caller.
-	 * @param int    $fileId     The file.
-	 * @param int    $statusCode The HTTP status.
+	 * @param array{message: string, fileId: int} $refusal    The message for the caller and the file.
+	 * @param int                                 $statusCode The HTTP status.
 	 *
 	 * @return JSONResponse The response.
 	 */
-	private function providedTextFailure(string $message, int $fileId, int $statusCode): JSONResponse {
-		return new JSONResponse(data: ['success' => false, 'message' => $message, 'fileId' => $fileId], statusCode: $statusCode);
+	private function providedTextFailure(array $refusal, int $statusCode): JSONResponse {
+		return new JSONResponse(data: ['success' => false] + $refusal, statusCode: $statusCode);
 	}//end providedTextFailure()
 
 	/**

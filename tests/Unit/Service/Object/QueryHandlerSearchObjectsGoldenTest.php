@@ -30,6 +30,8 @@ use OCP\AppFramework\IAppContainer;
 use OCP\IRequest;
 use OCP\IUser;
 use OCP\IUserSession;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 use OCA\OpenRegister\Service\Object\QueryHandlers;
@@ -43,35 +45,27 @@ use OCA\OpenRegister\Service\Object\QueryRefinements;
  * property-authorization probe and its cache, and the render call that filters properties.
  * Set OR_GOLDEN_RECORD=1 to rewrite the fixture.
  *
- * @covers \OCA\OpenRegister\Service\Object\QueryHandler
- * @uses   \OCA\OpenRegister\Db\ObjectEntity
- * @uses   \OCA\OpenRegister\Service\Object\SearchRenderRequest
- * @uses   \OCA\OpenRegister\Service\Object\SearchResultShaper
- * @uses \OCA\OpenRegister\Service\Object\SearchPaging
- * @uses \OCA\OpenRegister\Service\Object\SearchResponseReports
- * @uses \OCA\OpenRegister\Service\Object\SearchRenderNeed
- * @uses \OCA\OpenRegister\Service\Object\SearchReferenceKey
- * @uses \OCA\OpenRegister\Service\Object\SearchReferenceText
- * @uses   \OCA\OpenRegister\Contract\ObjectSelection
- * @uses   \OCA\OpenRegister\Service\Object\QueryHandlers
- * @uses   \OCA\OpenRegister\Service\Object\QueryPlatform
- * @uses   \OCA\OpenRegister\Service\Object\QueryRefinements
- * @uses   \OCA\OpenRegister\Contract\SearchOptions
- * @uses   \OCA\OpenRegister\Db\MagicMapper\StatisticsScope
- * @uses   \OCA\OpenRegister\Kernel\Contracts\ListQuery
- * @uses \OCA\OpenRegister\Contract\ObjectSelection
- * @uses \OCA\OpenRegister\Service\Object\QueryHandlers
- * @uses \OCA\OpenRegister\Service\Object\QueryPlatform
- * @uses \OCA\OpenRegister\Service\Object\QueryRefinements
- * @uses \OCA\OpenRegister\Contract\SearchOptions
- *
  * @SuppressWarnings(PHPMD.CouplingBetweenObjects)
  * @SuppressWarnings(PHPMD.ExcessiveMethodLength)
- * @uses   \OCA\OpenRegister\Db\Schema
- * @uses   \OCA\OpenRegister\Kernel\Contracts\PropertyAuthorization
- * @uses \OCA\OpenRegister\Service\Object\ContentSearchGuards
- * @uses \OCA\OpenRegister\AppInfo\ClassAliasMap
  */
+#[CoversClass(\OCA\OpenRegister\Service\Object\QueryHandler::class)]
+#[UsesClass(\OCA\OpenRegister\Db\ObjectEntity::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Object\SearchRenderRequest::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Object\SearchResultShaper::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Object\SearchPaging::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Object\SearchResponseReports::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Object\SearchRenderNeed::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Object\SearchReferenceKey::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Object\SearchReferenceText::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Object\QueryHandlers::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Object\QueryPlatform::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Object\QueryRefinements::class)]
+#[UsesClass(\OCA\OpenRegister\Db\MagicMapper\StatisticsScope::class)]
+#[UsesClass(\OCA\OpenRegister\Kernel\Contracts\ListQuery::class)]
+#[UsesClass(\OCA\OpenRegister\Db\Schema::class)]
+#[UsesClass(\OCA\OpenRegister\Kernel\Contracts\PropertyAuthorization::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Object\ContentSearchGuards::class)]
+#[UsesClass(\OCA\OpenRegister\AppInfo\ClassAliasMap::class)]
 #[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Kernel\Contracts\RenderSelection::class)]
 class QueryHandlerSearchObjectsGoldenTest extends TestCase {
 

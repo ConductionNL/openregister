@@ -151,15 +151,26 @@ final class ImportedTriggerGuard {
 	 * @return string|null The `runAs` to hold, or null when the node is fine.
 	 */
 	private function unvouchedRunAs(mixed $node, ?string $importer): ?string {
-		$config   = $this->nodeConfig(node: $node);
-		$runAs    = trim((string)($config['runAs'] ?? ''));
-		$declared = (trim((string)($config[self::DECLARED_BY] ?? '')) !== '');
-		if ($runAs === '' || $runAs === $importer || $declared === true) {
+		$config = $this->nodeConfig(node: $node);
+		$runAs  = trim((string)($config['runAs'] ?? ''));
+		// No runAs, the importer's own, or a declared one: nothing to hold.
+		if (in_array($runAs, ['', $importer], true) === true || $this->declared(config: $config) === true) {
 			return null;
 		}
 
 		return $runAs;
 	}//end unvouchedRunAs()
+
+	/**
+	 * Whether a node's config names who declared its `runAs`.
+	 *
+	 * @param array<string, mixed> $config The node's config.
+	 *
+	 * @return bool
+	 */
+	private function declared(array $config): bool {
+		return trim((string)($config[self::DECLARED_BY] ?? '')) !== '';
+	}//end declared()
 
 	/**
 	 * A node's config block, or an empty one when the node or its config is not an array.

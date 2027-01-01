@@ -1,4 +1,4 @@
-/*
+/*!
  * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
  * SPDX-License-Identifier: EUPL-1.2
  *
@@ -16,6 +16,7 @@
  * intercepted: the schemas list, the registers and the schema itself come
  * from the real instance.
  */
+
 import type { Page, Route } from '@playwright/test'
 
 export const API_PATH = '/index.php/apps/openregister/api'

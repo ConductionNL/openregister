@@ -169,6 +169,29 @@ class AggregationRunnerNativePredicateTest extends TestCase {
 		$this->assertSame(['1', '5', 'z', '0', '9'], array_slice($query->bindings(), -5));
 	}
 
+	/**
+	 * Scenario: Range filter with placeholder binding.
+	 *
+	 * A declared `gte: $startOfMonth` is resolved to the first day of the current month
+	 * before it is bound, and the native SQL carries the comparison on the column.
+	 *
+	 * @spec openspec/specs/zoeken-filteren/spec.md
+	 *
+	 * @return void
+	 */
+	public function testARangeFilterBindsThePlaceholderToTheStartOfTheMonth(): void {
+		$runner   = $this->runner(uid: 'alice');
+		$caller   = (new \ReflectionProperty(AggregationRunner::class, 'caller'))->getValue($runner);
+		$resolved = $caller->placeholders->resolveArray(['created_at' => ['gte' => '$startOfMonth']]);
+
+		$query = $this->query();
+		(new ReflectionMethod(AggregationRunner::class, 'addNativeFilterPredicates'))->invoke($runner, $query, $resolved);
+
+		$this->assertSame(expected: '"created_at" >= ?', actual: $query->whereSql());
+		$this->assertCount(expectedCount: 1, haystack: $query->bindings());
+		$this->assertMatchesRegularExpression(pattern: '/^' . date('Y-m') . '-01T00:00:00/', string: $query->bindings()[0]);
+	}//end testARangeFilterBindsThePlaceholderToTheStartOfTheMonth()
+
 	public function testAnIsnullFalseOperatorAsksForAValue(): void {
 		$query = $this->query();
 		(new ReflectionMethod(AggregationRunner::class, 'addOperatorPredicates'))->invoke(
@@ -179,5 +202,57 @@ class AggregationRunnerNativePredicateTest extends TestCase {
 
 		$this->assertSame('"c" IS NOT NULL', $query->whereSql());
 		$this->assertSame([], $query->bindings());
+	}
+
+	/**
+	 * Run addNativeFilterPredicates() for a filter over a schema declaring the given properties.
+	 *
+	 * @param array<string, mixed> $filter     The filter map.
+	 * @param array<string, mixed> $properties The schema's declared properties.
+	 *
+	 * @return NativeAggregationQuery The query with the filter's predicates.
+	 */
+	private function filtered(array $filter, array $properties): NativeAggregationQuery {
+		$schema = new Schema();
+		$schema->setProperties($properties);
+		$query = $this->query();
+		$keyed = (new ReflectionMethod(AggregationRunner::class, 'identifierFilterKeys'))->invoke(null, $filter, $schema);
+		(new ReflectionMethod(AggregationRunner::class, 'addNativeFilterPredicates'))->invoke($this->runner(uid: null), $query, $keyed);
+
+		return $query;
+	}
+
+	/**
+	 * An `id` the schema does not declare selects on the `_uuid` column.
+	 *
+	 * @return void
+	 */
+	public function testAnUndeclaredIdFilterSelectsOnTheUuidColumn(): void {
+		$query = $this->filtered(filter: ['id' => 'abc-123'], properties: ['title' => ['type' => 'string']]);
+
+		$this->assertSame(expected: '"_uuid" = ?', actual: $query->whereSql());
+		$this->assertSame(expected: ['abc-123'], actual: $query->bindings());
+	}
+
+	/**
+	 * A `uuid` the schema does not declare selects on the `_uuid` column.
+	 *
+	 * @return void
+	 */
+	public function testAnUndeclaredUuidFilterSelectsOnTheUuidColumn(): void {
+		$query = $this->filtered(filter: ['uuid' => 'abc-123'], properties: []);
+
+		$this->assertSame(expected: '"_uuid" = ?', actual: $query->whereSql());
+	}
+
+	/**
+	 * A declared `id` property keeps its own column, and other keys are snake-cased.
+	 *
+	 * @return void
+	 */
+	public function testADeclaredIdPropertyKeepsItsOwnColumn(): void {
+		$query = $this->filtered(filter: ['id' => 'x', 'camelName' => 'y'], properties: ['id' => ['type' => 'string']]);
+
+		$this->assertSame(expected: '"id" = ? AND "camel_name" = ?', actual: $query->whereSql());
 	}
 }//end class

@@ -23,16 +23,16 @@ use OCA\OpenRegister\Db\SearchTrailMapper;
 use OCP\IDBConnection;
 use OCP\IRequest;
 use OCP\IUserSession;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\NullLogger;
 
-/**
- * @covers \OCA\OpenRegister\Db\SearchTrailMapper
- * @uses   \OCA\OpenRegister\Db\SearchTrailCriteria
- * @uses   \OCA\OpenRegister\Db\SearchTrail\SearchTrailFilterRun
- * @uses   \OCA\OpenRegister\Db\SearchTrail\SearchTrailStatistics
- */
+#[CoversClass(\OCA\OpenRegister\Db\SearchTrailMapper::class)]
+#[UsesClass(\OCA\OpenRegister\Db\SearchTrailCriteria::class)]
+#[UsesClass(\OCA\OpenRegister\Db\SearchTrail\SearchTrailFilterRun::class)]
+#[UsesClass(\OCA\OpenRegister\Db\SearchTrail\SearchTrailStatistics::class)]
 final class SearchTrailNullFilterTest extends TestCase {
 	use RecordingQueryBuilderTrait;
 
@@ -71,4 +71,22 @@ final class SearchTrailNullFilterTest extends TestCase {
 		$where = array_values(array_filter($this->queryLog, fn (string $line): bool => str_contains($line, 'andWhere(')));
 		$this->assertSame([$predicate], $where);
 	}//end testANullMarkerIsOnlyANullCheck()
+
+	/**
+	 * A `before` bound is one less-than check on the column, not an any-of list.
+	 *
+	 * @return void
+	 */
+	public function testABeforeBoundIsALessThanCheck(): void {
+		$this->queuedRows = [[['count' => '1']]];
+		$db = $this->createMock(IDBConnection::class);
+		$db->method('getQueryBuilder')->willReturnCallback(fn () => $this->recordingBuilder());
+		$mapper = new SearchTrailMapper($db, $this->createMock(IRequest::class), $this->createMock(IUserSession::class), new NullLogger());
+
+		$mapper->count(new SearchTrailCriteria(['expires' => ['before' => '2026-03-31 12:00:00']]));
+
+		$where = array_values(array_filter($this->queryLog, fn (string $line): bool => str_contains($line, 'andWhere(')));
+		$this->assertCount(1, $where);
+		$this->assertStringContainsString('lt(expires', $where[0]);
+	}//end testABeforeBoundIsALessThanCheck()
 }//end class

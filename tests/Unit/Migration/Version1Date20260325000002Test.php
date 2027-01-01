@@ -16,8 +16,6 @@ use PHPUnit\Framework\TestCase;
 /**
  * The scheduled workflows table.
  *
- * @covers \OCA\OpenRegister\Migration\Version1Date20260325000002
- *
  * @spec openspec/changes/unit-test-coverage/tasks.md
  */
 class Version1Date20260325000002Test extends TestCase {

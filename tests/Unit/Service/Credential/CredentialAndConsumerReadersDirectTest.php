@@ -30,17 +30,18 @@ use OCA\OpenRegister\Kernel\Contracts\ObjectOperationsInterface;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectSaveOptions;
 use OCA\OpenRegister\Service\Consumer\ConsumerMapperSource;
 use OCA\OpenRegister\Service\Credential\CredentialBrokerService;
+use OCA\OpenRegister\Service\Credential\CredentialMinting;
 use OCA\OpenRegister\Service\Credential\OAuth2CredentialObjects;
 use PHPUnit\Framework\TestCase;
 
 /**
- * CredentialBrokerService::connectionMetadata, ConsumerMapperSource::findByIssuer and OAuth2CredentialObjects::save.
+ * CredentialMinting::connectionMetadata, ConsumerMapperSource::findByIssuer and OAuth2CredentialObjects::save.
  *
  * @spec openspec/specs/credential-broker/spec.md
  */
 class CredentialAndConsumerReadersDirectTest extends TestCase {
 	public function testConnectionMetadataKeepsOnlyTheAllowedKeys(): void {
-		$accepted = CredentialBrokerService::connectionMetadata([
+		$accepted = CredentialMinting::connectionMetadata([
 			'kind'         => 'oauth2',
 			'status'       => 'connected',
 			'scopes'       => ['read'],
@@ -55,15 +56,15 @@ class CredentialAndConsumerReadersDirectTest extends TestCase {
 	}
 
 	public function testConnectionMetadataNormalisesTheInstanceHostToAnHttpsOrigin(): void {
-		$this->assertSame(['instanceBaseUrl' => 'https://cloud.example.org'], CredentialBrokerService::connectionMetadata(['instanceBaseUrl' => ' https://Cloud.Example.org ']));
-		$this->assertSame([], CredentialBrokerService::connectionMetadata(['instanceBaseUrl' => '   ']));
-		$this->assertSame([], CredentialBrokerService::connectionMetadata([]));
+		$this->assertSame(['instanceBaseUrl' => 'https://cloud.example.org'], CredentialMinting::connectionMetadata(['instanceBaseUrl' => ' https://Cloud.Example.org ']));
+		$this->assertSame([], CredentialMinting::connectionMetadata(['instanceBaseUrl' => '   ']));
+		$this->assertSame([], CredentialMinting::connectionMetadata([]));
 	}
 
 	public function testConnectionMetadataRefusesAnInstanceHostThatIsNoUrl(): void {
 		$this->expectException(InvalidArgumentException::class);
 
-		CredentialBrokerService::connectionMetadata(['instanceBaseUrl' => 'http://']);
+		CredentialMinting::connectionMetadata(['instanceBaseUrl' => 'http://']);
 	}
 
 	public function testFindByIssuerResolvesTheFirstConsumerNamedSo(): void {

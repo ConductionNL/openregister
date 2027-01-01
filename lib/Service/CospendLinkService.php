@@ -96,13 +96,13 @@ class CospendLinkService implements CospendLinkServiceInterface {
 	 *
 	 * @param CospendLinkMapperInterface $cospendLinkMapper Persistence for link rows.
 	 * @param ContainerInterface $container Container for late-bound Cospend classes.
-	 * @param LinkServiceRuntime $runtime Whether the app is enabled, the current user, and the logger.
+	 * @param LinkServiceRuntimeInterface $runtime Whether the app is enabled, the current user, and the logger.
 	 * @param IDBConnection $db DB connection for direct Cospend table queries.
 	 */
 	public function __construct(
 		private readonly CospendLinkMapperInterface $cospendLinkMapper,
 		private readonly ContainerInterface $container,
-		private readonly LinkServiceRuntime $runtime,
+		private readonly LinkServiceRuntimeInterface $runtime,
 		private readonly IDBConnection $db,
 	) {
 	}//end __construct()
@@ -264,10 +264,7 @@ class CospendLinkService implements CospendLinkServiceInterface {
 			throw new Exception('Cospend bill not found', 404);
 		}
 
-		$link = $this->hydrateLink(
-			target: $target,
-			opts: $this->billLinkFields(entry: $entry, bill: $bill) + ['uid' => $uid]
-		);
+		$link = $this->hydrateLink(target: $target, opts: $this->billLinkFields(entry: $entry, bill: $bill) + ['uid' => $uid]);
 
 		return $this->cospendLinkMapper->insert($link);
 	}//end linkBillEntry()
@@ -724,36 +721,36 @@ class CospendLinkService implements CospendLinkServiceInterface {
 			return $link;
 		}
 
-		$isBill = ($link->getEntryType() === self::ENTRY_BILL && $link->getBillId() !== null);
-		if ($isBill === true) {
-			$this->refreshBillFields(link: $link, projectId: $projectId);
-		}
-
-		if ($isBill === false) {
-			$link->setName((string)($project['name'] ?? $link->getName()));
-		}
-
+		$this->refreshEntryFields(link: $link, project: ['id' => $projectId] + $project);
 		$link->setCurrency($project['currency'] ?? $link->getCurrency());
 		$link->setLinkedAt(new DateTime());
 
 		return $this->saveRefreshed(link: $link);
 	}//end refreshLink()
 
+
 	/**
-	 * Copy the bill's current description and amount onto a bill link row, when the bill still exists.
+	 * Refresh a link's cached name, and a bill link's amount, from its bill; a project link's name from its project.
 	 *
-	 * @param CospendLink $link      The bill link row.
-	 * @param string      $projectId The bill's project id.
+	 * A bill that can no longer be resolved leaves the bill link's name and amount untouched.
+	 *
+	 * @param CospendLink          $link    The link row.
+	 * @param array<string, mixed> $project The project row, its `id` the link's project id.
 	 *
 	 * @return void
 	 */
-	private function refreshBillFields(CospendLink $link, string $projectId): void {
-		$bill = $this->getTables()->fetchBill(projectId: $projectId, billId: (int)$link->getBillId());
+	private function refreshEntryFields(CospendLink $link, array $project): void {
+		if ($link->getEntryType() !== self::ENTRY_BILL || $link->getBillId() === null) {
+			$link->setName((string)($project['name'] ?? $link->getName()));
+			return;
+		}
+
+		$bill = $this->getTables()->fetchBill(projectId: (string)$project['id'], billId: (int)$link->getBillId());
 		if ($bill !== null) {
 			$link->setName((string)($bill['what'] ?? $link->getName()));
 			$link->setAmount($bill['amount'] ?? $link->getAmount());
 		}
-	}//end refreshBillFields()
+	}//end refreshEntryFields()
 
 	/**
 	 * Persist a refreshed link row; a failed save is logged and the in-memory row returned.

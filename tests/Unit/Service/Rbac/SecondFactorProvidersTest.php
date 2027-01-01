@@ -25,12 +25,11 @@ use OCA\OpenRegister\Service\Rbac\SecondFactorProviders;
 use OCP\Authentication\TwoFactorAuth\IRegistry;
 use OCP\IUser;
 use OCP\IUserManager;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 use RuntimeException;
 
-/**
- * @covers \OCA\OpenRegister\Service\Rbac\SecondFactorProviders
- */
+#[CoversClass(\OCA\OpenRegister\Service\Rbac\SecondFactorProviders::class)]
 final class SecondFactorProvidersTest extends TestCase {
 
 	/**
@@ -59,9 +58,9 @@ final class SecondFactorProvidersTest extends TestCase {
 	 * @return void
 	 */
 	public function testAnUnknownAccountHasNone(): void {
-		$registry = $this->createMock(originalClassName: IRegistry::class);
+		$registry = $this->createMock(type: IRegistry::class);
 		$registry->expects($this->never())->method('getProviderStates');
-		$users = $this->createMock(originalClassName: IUserManager::class);
+		$users = $this->createMock(type: IUserManager::class);
 		$users->method('get')->willReturn(null);
 
 		$this->assertFalse(condition: (new SecondFactorProviders(registry: $registry, users: $users))->enabledFor(userId: 'ghost'));
@@ -73,10 +72,10 @@ final class SecondFactorProvidersTest extends TestCase {
 	 * @return void
 	 */
 	public function testAFailingReadIsThrown(): void {
-		$registry = $this->createMock(originalClassName: IRegistry::class);
+		$registry = $this->createMock(type: IRegistry::class);
 		$registry->method('getProviderStates')->willThrowException(new RuntimeException('registry down'));
-		$users = $this->createMock(originalClassName: IUserManager::class);
-		$users->method('get')->willReturn($this->createMock(originalClassName: IUser::class));
+		$users = $this->createMock(type: IUserManager::class);
+		$users->method('get')->willReturn($this->createMock(type: IUser::class));
 
 		$this->expectException(exception: RuntimeException::class);
 		(new SecondFactorProviders(registry: $registry, users: $users))->enabledFor(userId: 'alice');
@@ -90,10 +89,10 @@ final class SecondFactorProvidersTest extends TestCase {
 	 * @return SecondFactorProviders The providers.
 	 */
 	private function providers(array $states): SecondFactorProviders {
-		$user     = $this->createMock(originalClassName: IUser::class);
-		$registry = $this->createMock(originalClassName: IRegistry::class);
+		$user     = $this->createMock(type: IUser::class);
+		$registry = $this->createMock(type: IRegistry::class);
 		$registry->method('getProviderStates')->with($user)->willReturn($states);
-		$users = $this->createMock(originalClassName: IUserManager::class);
+		$users = $this->createMock(type: IUserManager::class);
 		$users->method('get')->with('alice')->willReturn($user);
 
 		return new SecondFactorProviders(registry: $registry, users: $users);

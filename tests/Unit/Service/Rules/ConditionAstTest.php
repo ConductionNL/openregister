@@ -24,15 +24,15 @@ namespace OCA\OpenRegister\Tests\Unit\Service\Rules;
 
 use OCA\OpenRegister\Service\Rules\ConditionAst;
 use OCA\OpenRegister\Service\Rules\ConditionDialect;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 
 /**
  * Pins ConditionAst::isWellFormed and that ConditionDialect::isWellFormedAst delegates.
- *
- * @covers \OCA\OpenRegister\Service\Rules\ConditionAst
- * @covers \OCA\OpenRegister\Service\Rules\ConditionDialect
  */
+#[CoversClass(\OCA\OpenRegister\Service\Rules\ConditionAst::class)]
+#[CoversClass(\OCA\OpenRegister\Service\Rules\ConditionDialect::class)]
 final class ConditionAstTest extends TestCase {
 
 	/**

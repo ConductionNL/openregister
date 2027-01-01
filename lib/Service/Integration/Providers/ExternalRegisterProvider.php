@@ -23,7 +23,7 @@
  *
  * @link https://conduction.nl
  *
- * @spec openspec/changes/external-register-view-leaf/specs/object-source-providers/spec.md
+ * @spec openspec/specs/object-source-providers/spec.md
  */
 
 declare(strict_types=1);
@@ -43,7 +43,7 @@ use OCP\IL10N;
  * schema, and a missing one is an explained state of the read, not a reason
  * to hide the leaf. The record is never copied into the host object.
  *
- * @spec openspec/changes/external-register-view-leaf/specs/object-source-providers/spec.md
+ * @spec openspec/specs/object-source-providers/spec.md
  */
 class ExternalRegisterProvider extends AbstractIntegrationProvider {
 
@@ -67,7 +67,7 @@ class ExternalRegisterProvider extends AbstractIntegrationProvider {
 	 * @param ExternalRegisterLookupInterface $lookup Reads the record and names its state.
 	 * @param IL10N                           $l10n   Localises the label.
 	 *
-	 * @spec openspec/changes/external-register-view-leaf/specs/object-source-providers/spec.md
+	 * @spec openspec/specs/object-source-providers/spec.md
 	 */
 	public function __construct(
 		private readonly ExternalRegisterLookupInterface $lookup,
@@ -92,7 +92,7 @@ class ExternalRegisterProvider extends AbstractIntegrationProvider {
 	 *
 	 * @return string The leaf id.
 	 *
-	 * @spec openspec/changes/external-register-view-leaf/specs/object-source-providers/spec.md
+	 * @spec openspec/specs/object-source-providers/spec.md
 	 */
 	#[\Override]
 	public function getId(): string {
@@ -104,7 +104,7 @@ class ExternalRegisterProvider extends AbstractIntegrationProvider {
 	 *
 	 * @return string The label.
 	 *
-	 * @spec openspec/changes/external-register-view-leaf/specs/object-source-providers/spec.md
+	 * @spec openspec/specs/object-source-providers/spec.md
 	 */
 	#[\Override]
 	public function getLabel(): string {
@@ -116,7 +116,7 @@ class ExternalRegisterProvider extends AbstractIntegrationProvider {
 	 *
 	 * @return string The MDI icon name.
 	 *
-	 * @spec openspec/changes/external-register-view-leaf/specs/object-source-providers/spec.md
+	 * @spec openspec/specs/object-source-providers/spec.md
 	 */
 	#[\Override]
 	public function getIcon(): string {
@@ -128,7 +128,7 @@ class ExternalRegisterProvider extends AbstractIntegrationProvider {
 	 *
 	 * @return string|null The group.
 	 *
-	 * @spec openspec/changes/external-register-view-leaf/specs/object-source-providers/spec.md
+	 * @spec openspec/specs/object-source-providers/spec.md
 	 */
 	#[\Override]
 	public function getGroup(): ?string {
@@ -140,7 +140,7 @@ class ExternalRegisterProvider extends AbstractIntegrationProvider {
 	 *
 	 * @return string|null Null: the sourced schema carries its own dependency.
 	 *
-	 * @spec openspec/changes/external-register-view-leaf/specs/object-source-providers/spec.md
+	 * @spec openspec/specs/object-source-providers/spec.md
 	 */
 	#[\Override]
 	public function getRequiredApp(): ?string {
@@ -152,7 +152,7 @@ class ExternalRegisterProvider extends AbstractIntegrationProvider {
 	 *
 	 * @return string `external`: nothing is stored.
 	 *
-	 * @spec openspec/changes/external-register-view-leaf/specs/object-source-providers/spec.md
+	 * @spec openspec/specs/object-source-providers/spec.md
 	 */
 	#[\Override]
 	public function getStorageStrategy(): string {
@@ -164,7 +164,7 @@ class ExternalRegisterProvider extends AbstractIntegrationProvider {
 	 *
 	 * @return bool Always true; an unavailable source is a state of the read.
 	 *
-	 * @spec openspec/changes/external-register-view-leaf/specs/object-source-providers/spec.md
+	 * @spec openspec/specs/object-source-providers/spec.md
 	 */
 	#[\Override]
 	public function isEnabled(): bool {
@@ -184,7 +184,7 @@ class ExternalRegisterProvider extends AbstractIntegrationProvider {
 	 *
 	 * @return array<int, array<string, mixed>> The answer, or none.
 	 *
-	 * @spec openspec/changes/external-register-view-leaf/specs/object-source-providers/spec.md#requirement-an-external-register-record-renders-on-another-object
+	 * @spec openspec/specs/object-source-providers/spec.md#requirement-an-external-register-record-renders-on-another-object
 	 */
 	public function list(ObjectRef $ref, array $filters = []): array {
 		$schema = trim((string)($filters['schema'] ?? ''));

@@ -49,7 +49,7 @@ interface PersonByBsnLookupInterface {
 	 *                             `{ unavailable, cause, results, total }`
 	 *                             when the source is unconfigured/down.
 	 *
-	 * @spec openspec/changes/integration-brp-audit-metadata/tasks.md
+	 * @spec openspec/specs/integration-person-lookup/spec.md
 	 */
 	public function lookupByBsn(string $bsn): array;
 }//end interface

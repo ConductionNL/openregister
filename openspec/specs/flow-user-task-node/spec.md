@@ -81,6 +81,7 @@ never as the cast of an array.
 - **WHEN** the run reaches it with a case that has no `assignee`
 - **THEN** the task MUST be assigned to the group `behandelaars`
 - **AND** only members of `behandelaars` MUST be able to answer it
+- @e2e exclude performer resolution and task authorisation, no screen of their own; asserted by phpunit:Service\Flow\UserTaskFallbackGroupScenarioTest::testACaseWithoutAHandlerGoesToTheDeclaredGroupAndOnlyItsMembersMayAnswer (the task is stored as group:behandelaars; two members may complete it, a stranger and the requester may not) and Service\Flow\Nodes\UserTaskItemPerformersTest::testAnEmptyItemAssigneeFallsBackToTheDeclaredFallback
 
 #### Scenario: A case with a handler goes to the handler
 
@@ -507,6 +508,7 @@ continue an awaiting signal node.
   capability
 - **WHEN** it is run and signalled
 - **THEN** it MUST behave identically to before
+- @e2e exclude a machine-to-machine wait with no screen of its own; asserted by phpunit:Service\Flow\Nodes\AwaitSignalNodeTest::testItSuspendsWhenNothingHasAnswered, testAnAnswerPassesTheItemsThroughCarryingTheDecision, testAResumeWithoutADecisionKeepsWaiting and testFailOnRejectStopsTheRunWithTheReason, which hold the signal node's suspension, answer, nudge and fail-on-reject behaviour
 
 #### Scenario: The two wait mechanisms do not answer each other
 
@@ -516,6 +518,7 @@ continue an awaiting signal node.
   delivered
 - **THEN** the user task MUST remain non-terminal and the run MUST remain
   suspended
+- @e2e exclude engine wait behaviour with no screen of its own; asserted by phpunit:Service\Flow\Nodes\UserTaskNodeTest::testASignalForTheSignalNodeLeavesTheTaskOpenAndTheRunSuspended (the node suspends again, the task keeps its state and no outcome, nothing is created or recorded) and Service\Flow\RegistryStepDispatcherResumeTest::testAnotherNodesHeldSlotDoesNotDeliverTheSignalHere
 
 ### Requirement: A step may attach its task to a declared subject
 
@@ -583,6 +586,7 @@ was ever asked.
 - **AND** the run MUST suspend until that task is terminal
 - **AND** the outcome MUST reach the following steps in the ordinary outcome
   bag
+- @e2e exclude an agent performer with no screen of its own; asserted by phpunit:Service\Flow\Nodes\UserTaskNodeTest::testAnAgentAnswersThroughTheTaskAndItsOutcomeReachesTheNextSteps (one task created with run-1 and node ask, the run suspends while the task is open, the agent's outcome lands in json.task) and Service\Flow\UserTaskAgentPerformerTest::testTheEventCarriesTheTaskTheAgentMustComplete
 
 #### Scenario: An unanswered agent task can be given to a person
 

@@ -47,6 +47,7 @@ property the annotation does not list as owned.
 - **GIVEN** an active `person` object with owned properties including `address`
 - **WHEN** the connector posts an update with a new `address` and the BRP event reference
 - **THEN** the object's `address` changes, the audit entry names registry `brp` as actor, and `@self.registry.lastUpdate` holds the event reference
+- @e2e exclude covered by tests/Unit/Service/Registry/RegistryInboundUpdateApplierTest.php::testAnOwnedUpdateIsPatchedStampedAndAudited and tests/Unit/Service/Registry/RegistrySubscriptionNotifierTest.php::testAuditInboundUpdateNamesTheRegistryAsActor (phpunit)
 
 #### Scenario: an update to a local property is refused
 
@@ -66,3 +67,4 @@ can be listed.
 - **GIVEN** two active persons, one updated a year ago and one yesterday
 - **WHEN** the list is queried with `_registry[state]=active` and `_registry[updatedBefore]` of a month ago
 - **THEN** only the person updated a year ago is returned
+- @e2e exclude query lens with no screen of its own; asserted on the condition it adds to the list query by phpunit:OCA\OpenRegister\Tests\Unit\Db\MagicMapper\RegistryLensTest::testStateAndMomentNarrowToStaleSubscriptions and phpunit:OCA\OpenRegister\Tests\Unit\Db\MagicMapper\MagicSearchHandlerLensFiltersTest::testRegistryLensBindsStatesAndMoment

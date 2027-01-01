@@ -25,7 +25,7 @@
  *
  * @link https://OpenRegister.app
  *
- * @spec openspec/changes/field-level-object-encryption/specs/field-level-encryption/spec.md
+ * @spec openspec/specs/field-level-encryption/spec.md
  */
 
 declare(strict_types=1);
@@ -183,6 +183,13 @@ class FieldEncryptionHandlerTest extends TestCase {
 		$this->assertSame('123456789', $result['bsn']);
 	}
 
+	/**
+	 * A flagged property that still holds plaintext is returned unchanged.
+	 *
+	 * @spec openspec/specs/field-level-encryption/spec.md#scenario-mixed-rollout--unmigrated-plaintext-is-returned-unchanged
+	 *
+	 * @return void
+	 */
 	public function testDecryptPropertiesLeavesPlaintextRolloutStateUnchanged(): void {
 		// A field just flagged encrypted but not yet migrated still holds plaintext.
 		$schema = $this->schemaWithEncrypted(['bsn']);

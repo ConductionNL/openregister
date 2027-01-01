@@ -230,7 +230,7 @@ class DraftService implements DraftPreviewInterface {
 	 *
 	 * @return DraftVersion|null The draft, or null when there is none or the caller may not see it.
 	 *
-	 * @spec openspec/changes/archive/2026-11-30-records-draft-versions
+	 * @spec openspec/specs/content-versioning/spec.md
 	 */
 	public function find(DraftAccess $access, string $key): ?DraftVersion {
 		$draft = $this->drafts->findByKey(objectUuid: (string)$access->object->getUuid(), key: $key);
@@ -250,7 +250,7 @@ class DraftService implements DraftPreviewInterface {
 	 *
 	 * @return bool
 	 *
-	 * @spec openspec/changes/archive/2026-11-30-records-draft-versions
+	 * @spec openspec/specs/content-versioning/spec.md
 	 */
 	public function mayCreate(DraftAccess $access): bool {
 		return $this->mayWrite(access: $access);
@@ -378,7 +378,7 @@ class DraftService implements DraftPreviewInterface {
 	 *
 	 * @throws InvalidArgumentException When the key is malformed or reserved.
 	 *
-	 * @spec openspec/changes/archive/2026-11-30-records-draft-versions/tasks.md
+	 * @spec openspec/specs/content-versioning/spec.md
 	 */
 	public static function validKey(string $key): string {
 		if ($key === self::MAIN) {

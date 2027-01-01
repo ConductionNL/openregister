@@ -21,13 +21,13 @@ declare(strict_types=1);
 namespace OCA\OpenRegister\Tests\Unit\Db\MagicMapper;
 
 use OCA\OpenRegister\Db\MagicMapper\ConditionNodePosition;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 
 /**
  * A node position builds child paths at the same depth and nests one level deeper.
- *
- * @covers \OCA\OpenRegister\Db\MagicMapper\ConditionNodePosition
  */
+#[CoversClass(\OCA\OpenRegister\Db\MagicMapper\ConditionNodePosition::class)]
 class ConditionNodePositionTest extends TestCase {
 	/**
 	 * The root is path `$` at depth 1.

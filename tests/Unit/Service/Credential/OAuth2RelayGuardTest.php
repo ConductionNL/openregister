@@ -31,11 +31,10 @@ namespace OCA\OpenRegister\Tests\Unit\Service\Credential;
 use OCA\OpenRegister\Service\Credential\OAuth2RelayGuard;
 use OCA\OpenRegister\Tests\Support\FunctionShadow;
 use OCP\IAppConfig;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 
-/**
- * @covers \OCA\OpenRegister\Service\Credential\OAuth2RelayGuard
- */
+#[CoversClass(\OCA\OpenRegister\Service\Credential\OAuth2RelayGuard::class)]
 class OAuth2RelayGuardTest extends TestCase {
 	protected function tearDown(): void {
 		FunctionShadow::reset();

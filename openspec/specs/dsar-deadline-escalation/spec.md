@@ -27,6 +27,7 @@ materialised calculations.
 - **WHEN** an open DSAR case's `dueAt` moves inside the active policy pack's reminder window while nobody edits the case
 - **THEN** the next sweep run re-materialises `escalationTier` to `reminder` through the write path
 - **AND** the declared `deadlineAdvanceReminder` notification is dispatched to the case handler
+- @e2e exclude {a background sweep with no screen of its own; asserted by phpunit:Service\Calculation\TemporalCalculationSweepServiceTest::testSweepRewritesOnlyChangedNonTerminalObjects (an untouched case 5 days from its deadline is rewritten to reminder through saveObject) and phpunit:Service\Gdpr\DeadlineRulesDeclarationTest::testCrossingIntoReminderNotifiesTheHandlerOnce (that write fires deadlineAdvanceReminder to the handler, once)}
 
 #### Scenario: Tier crossing notifies exactly once
 
@@ -60,6 +61,7 @@ declared on the register (ADR-031), not hard-coded in the job.
 - **WHEN** an open case passes its (possibly extended) deadline and the sweep re-materialises its tier to `breached`
 - **THEN** the `deadlineBreach` notification is dispatched to the case handler AND to the policy pack's privacy-officer recipient
 - **AND** `breachedAt` is set on the case through the same audited write
+- @e2e exclude {a background sweep with no screen of its own; asserted by phpunit:Service\Calculation\TemporalCalculationSweepServiceTest::testRecomputeMatrixIncludingBreachStamp (past the deadline the tier is breached and breachedAt is stamped in the same recompute) and phpunit:Service\Gdpr\DeadlineRulesDeclarationTest::testCrossingIntoBreachNotifiesHandlerAndPrivacyOfficerOnce (that write fires deadlineBreach to the handler and the pack's privacy officer, once)}
 
 #### Scenario: Breach stamp is written once
 - @e2e exclude covered by tests/Unit/Service/Calculation/TemporalCalculationSweepServiceTest.php::testRecomputeMatrixIncludingBreachStamp (the original stamp is kept) and ::testSweepRewritesOnlyChangedNonTerminalObjects (an unchanged recompute writes nothing, so no second breach notification) (phpunit)

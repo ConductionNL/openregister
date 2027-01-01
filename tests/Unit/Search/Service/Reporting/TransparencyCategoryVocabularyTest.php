@@ -43,7 +43,7 @@ final class TransparencyCategoryVocabularyTest extends TestCase {
 	public function testAllListsTheShippedCategoriesByUri(): void {
 		$all = (new TransparencyCategoryVocabulary())->all();
 
-		self::assertGreaterThan(expected: 10, actual: count($all));
+		self::assertGreaterThan(minimum: 10, actual: count($all));
 		self::assertArrayHasKey(key: self::BESLUITENLIJSTEN_URI, array: $all);
 		foreach ($all as $uri => $label) {
 			self::assertStringStartsWith(prefix: 'https://identifier.overheid.nl/tooi/', string: $uri);

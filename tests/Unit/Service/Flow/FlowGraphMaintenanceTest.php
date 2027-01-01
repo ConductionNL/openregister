@@ -6,7 +6,7 @@
  * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
  * SPDX-License-Identifier: EUPL-1.2
  *
- * @spec openspec/changes/archive/2026-12-24-flow-token-semantics/specs/flow-token-semantics/spec.md
+ * @spec openspec/specs/flow-token-semantics/spec.md
  */
 
 declare(strict_types=1);
@@ -20,11 +20,12 @@ use OCA\OpenRegister\Kernel\Contracts\Processes\FlowGraphMaintenanceInterface;
 use OCA\OpenRegister\Service\Flow\FlowGraphMaintenance;
 use OCA\OpenRegister\Service\ProcessesServiceBindings;
 use OCP\AppFramework\Db\DoesNotExistException;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 
-/**
- * @covers \OCA\OpenRegister\Service\Flow\FlowGraphMaintenance
- */
+#[CoversClass(\OCA\OpenRegister\Service\Flow\FlowGraphMaintenance::class)]
+#[UsesClass(\OCA\OpenRegister\Db\Flow::class)]
 final class FlowGraphMaintenanceTest extends TestCase {
 
 	/**

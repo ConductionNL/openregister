@@ -23,18 +23,19 @@ use GraphQL\Type\Definition\ScalarType;
 use OCA\OpenRegister\Search\Service\GraphQL\Scalar\EmailType;
 use OCA\OpenRegister\Search\Service\GraphQL\Scalar\UriType;
 use OCA\OpenRegister\Search\Service\GraphQL\Scalar\UuidType;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\DataProvider;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 
 /**
  * Pins name, description, accepted values and every error message.
- *
- * @covers \OCA\OpenRegister\Search\Service\GraphQL\Scalar\EmailType
- * @covers \OCA\OpenRegister\Search\Service\GraphQL\Scalar\UriType
- * @covers \OCA\OpenRegister\Search\Service\GraphQL\Scalar\UuidType
- * @uses \OCA\OpenRegister\Search\Service\GraphQL\Scalar\FormattedStringType
- * @uses \OCA\OpenRegister\Formats\UuidFormat
  */
+#[CoversClass(\OCA\OpenRegister\Search\Service\GraphQL\Scalar\EmailType::class)]
+#[CoversClass(\OCA\OpenRegister\Search\Service\GraphQL\Scalar\UriType::class)]
+#[CoversClass(\OCA\OpenRegister\Search\Service\GraphQL\Scalar\UuidType::class)]
+#[UsesClass(\OCA\OpenRegister\Search\Service\GraphQL\Scalar\FormattedStringType::class)]
+#[UsesClass(\OCA\OpenRegister\Formats\UuidFormat::class)]
 final class StringScalarsGoldenTest extends TestCase {
 
 	/**
@@ -85,7 +86,7 @@ final class StringScalarsGoldenTest extends TestCase {
 	 * @return void
 	 */
 	#[DataProvider('scalars')]
-	public function testAccepts(ScalarType $type, string $name, string $description, string $valid): void {
+	public function testAccepts(ScalarType $type, string $name, string $description, string $valid, string $invalid, string $nonString, string $invalidMsg): void {
 		$this->assertSame($name, $type->name);
 		$this->assertSame($description, $type->description);
 		$this->assertSame($valid, $type->serialize($valid));
@@ -105,13 +106,7 @@ final class StringScalarsGoldenTest extends TestCase {
 	 * @return void
 	 */
 	#[DataProvider('scalars')]
-	public function testSerializeDoesNotValidate(
-		ScalarType $type,
-		string $name,
-		string $description,
-		string $valid,
-		string $invalid
-	): void {
+	public function testSerializeDoesNotValidate(ScalarType $type, string $name, string $description, string $valid, string $invalid, string $nonString, string $invalidMsg): void {
 		$this->assertSame($invalid, $type->serialize($invalid));
 	}//end testSerializeDoesNotValidate()
 

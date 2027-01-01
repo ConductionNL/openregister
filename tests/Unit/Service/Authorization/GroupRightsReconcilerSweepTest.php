@@ -33,22 +33,22 @@ use OCA\OpenRegister\Service\Authorization\GroupRightsReconciler;
 use OCA\OpenRegister\Service\Authorization\RbacGroupCollector;
 use OCP\EventDispatcher\IEventDispatcher;
 use OCP\IAppConfig;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 use RuntimeException;
 
-/**
- * @covers \OCA\OpenRegister\Service\Authorization\GroupRightsReconciler
- * @uses   \OCA\OpenRegister\Service\Authorization\GroupDeclarationSources
- * @uses   \OCA\OpenRegister\Service\Authorization\DeclaredGroupRights
- * @uses   \OCA\OpenRegister\Service\Authorization\RuntimeGroupRights
- * @uses   \OCA\OpenRegister\Service\Authorization\RbacGroupCollector
- * @uses   \OCA\OpenRegister\Db\SchemaCatalog
- * @uses   \OCA\OpenRegister\Db\MagicMapper\StatisticsScope
- * @uses   \OCA\OpenRegister\Kernel\Contracts\ListQuery
- * @uses \OCA\OpenRegister\AppInfo\ClassAliasMap
- */
+#[CoversClass(\OCA\OpenRegister\Service\Authorization\GroupRightsReconciler::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Authorization\GroupDeclarationSources::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Authorization\DeclaredGroupRights::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Authorization\RuntimeGroupRights::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Authorization\RbacGroupCollector::class)]
+#[UsesClass(\OCA\OpenRegister\Db\SchemaCatalog::class)]
+#[UsesClass(\OCA\OpenRegister\Db\MagicMapper\StatisticsScope::class)]
+#[UsesClass(\OCA\OpenRegister\Kernel\Contracts\ListQuery::class)]
+#[UsesClass(\OCA\OpenRegister\AppInfo\ClassAliasMap::class)]
 class GroupRightsReconcilerSweepTest extends TestCase {
 
 	private SchemaMapperInterface&MockObject $schemas;

@@ -33,24 +33,24 @@ use OCA\OpenRegister\Service\Notification\ReferencedAddressResolver;
 use OCA\OpenRegister\Service\Notification\ReferenceLookupServices;
 use OCA\OpenRegister\Service\Notification\ReferenceOrigin;
 use OCA\OpenRegister\Kernel\Contracts\Core\SchemaReferenceResolverInterface;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 use RuntimeException;
 
 /**
  * Edge tests for ReferencedAddressNotifier::resolveAddress.
- *
- * @covers \OCA\OpenRegister\Service\Notification\ReferencedAddressNotifier
- * @uses   \OCA\OpenRegister\Service\Notification\ReferencedAddressResolver
- * @uses   \OCA\OpenRegister\Service\Notification\ReferenceLookupServices
- * @uses   \OCA\OpenRegister\Service\Notification\AddressDeliveryServices
- * @uses   \OCA\OpenRegister\Service\Notification\ReferenceOrigin
- * @uses   \OCA\OpenRegister\Service\Notification\ReferenceProperty
- * @uses   \OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindOptions
- * @uses   \OCA\OpenRegister\Db\ObjectEntity
- * @uses   \OCA\OpenRegister\Db\Schema
- * @uses \OCA\OpenRegister\Contract\ObjectFindOptions
  */
+#[CoversClass(\OCA\OpenRegister\Service\Notification\ReferencedAddressNotifier::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Notification\ReferencedAddressResolver::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Notification\ReferenceLookupServices::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Notification\AddressDeliveryServices::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Notification\ReferenceOrigin::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Notification\ReferenceProperty::class)]
+#[UsesClass(\OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindOptions::class)]
+#[UsesClass(\OCA\OpenRegister\Db\ObjectEntity::class)]
+#[UsesClass(\OCA\OpenRegister\Db\Schema::class)]
 class ReferencedAddressNotifierEdgeTest extends TestCase {
 
 	private const REF = '#/components/schemas/supplier';

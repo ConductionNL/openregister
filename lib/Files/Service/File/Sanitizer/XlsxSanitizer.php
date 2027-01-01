@@ -111,7 +111,7 @@ final class XlsxSanitizer implements MetadataMaskingSanitizerInterface {
 	public function __construct(
 		private readonly string $sentinel = 'DocuDesk Anonymisation',
 	) {
-		$this->common = new OoxmlCommonParts(surgery: new OfficePartSurgery(sentinel: $sentinel));
+		$this->common = new OoxmlCommonParts(sentinel: $sentinel);
 		$this->reader        = new OoxmlPackageReader();
 		$this->hiddenSheets  = new XlsxHiddenSheets();
 		$this->hiddenCells   = new XlsxHiddenCells();
@@ -144,23 +144,22 @@ final class XlsxSanitizer implements MetadataMaskingSanitizerInterface {
 	 */
 	#[\Override]
 	public function sanitize(string $sourcePath, string $destPath): SanitizationReport {
-		return $this->sanitizeMasked(sourcePath: $sourcePath, destPath: $destPath, mask: MetadataMask::none());
+		return $this->sanitizeMasked(paths: new SanitizationPaths(sourcePath: $sourcePath, destPath: $destPath), mask: MetadataMask::none());
 	}//end sanitize()
 
 	/**
 	 * {@inheritDoc}
 	 *
-	 * @param string       $sourcePath Path to the source .xlsx.
-	 * @param string       $destPath   Path to write the sanitised .xlsx.
-	 * @param MetadataMask $mask       The run's substitution map.
+	 * @param SanitizationPaths $paths Where the run reads the document and writes the sanitised copy.
+	 * @param MetadataMask      $mask  The run's substitution map.
 	 *
 	 * @return SanitizationReport Per-category counts.
 	 *
 	 * @spec openspec/specs/redaction-output-guarantee/spec.md#requirement-a-value-inside-a-metadata-field-is-masked-and-unmaskable-fields-are-named-req-rrs-004
 	 */
 	#[\Override]
-	public function sanitizeMasked(string $sourcePath, string $destPath, MetadataMask $mask): SanitizationReport {
-		$package = $this->reader->read(path: $sourcePath);
+	public function sanitizeMasked(SanitizationPaths $paths, MetadataMask $mask): SanitizationReport {
+		$package = $this->reader->read(path: $paths->sourcePath);
 		$counts  = ['sheets' => $this->hiddenSheets->remove(package: $package)];
 		$sheets  = $this->sheetParts(package: $package);
 		$counts += $this->cleanSheets(package: $package, sheets: $sheets);
@@ -174,7 +173,7 @@ final class XlsxSanitizer implements MetadataMaskingSanitizerInterface {
 		$counts['metadata']  = $this->common->scrubMetadata(package: $package, mask: $mask);
 		$this->sharedStrings->emptyUnreferenced(package: $package, sheets: $sheets);
 
-		$package->write(path: $destPath);
+		$package->write(path: $paths->destPath);
 
 		return $this->report(counts: $counts, mask: $mask);
 	}//end sanitizeMasked()

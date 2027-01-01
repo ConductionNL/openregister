@@ -27,11 +27,10 @@ use OCA\OpenRegister\Service\FlowLinkService;
 use OCA\OpenRegister\Tests\Unit\AppHost\RecordingRegistrationContext;
 use OCA\OpenRegister\Service\Integration\IntegrationFlowLinkFactory;
 use OCP\AppFramework\IAppContainer;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 
-/**
- * @covers \OCA\OpenRegister\Service\Integration\IntegrationFlowLinkFactory
- */
+#[CoversClass(\OCA\OpenRegister\Service\Integration\IntegrationFlowLinkFactory::class)]
 final class IntegrationFlowLinkFactoryTest extends TestCase {
 
 	public function testTheFlowLinkServiceIsRegisteredAndBuilt(): void {

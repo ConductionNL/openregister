@@ -108,7 +108,7 @@ abstract class AbstractSchemaSearchProvider implements IProvider {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/schema-scoped-smart-picker/design.md#d3
+	 * @spec openspec/specs/schema-scoped-reference-providers/spec.md
 	 */
 	public function __construct(
 		private readonly ObjectOperationsInterface $objectService,

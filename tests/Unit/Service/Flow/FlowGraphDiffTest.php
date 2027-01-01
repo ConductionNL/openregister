@@ -23,14 +23,15 @@ declare(strict_types=1);
 namespace OCA\OpenRegister\Tests\Unit\Service\Flow;
 
 use OCA\OpenRegister\Service\Flow\FlowGraphDiff;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 
 /**
  * Tests for {@see FlowGraphDiff}.
- *
- * @covers \OCA\OpenRegister\Service\Flow\FlowGraphDiff
- * @uses \OCA\OpenRegister\Service\Flow\FlowGraph
  */
+#[CoversClass(\OCA\OpenRegister\Service\Flow\FlowGraphDiff::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Flow\FlowGraph::class)]
 class FlowGraphDiffTest extends TestCase {
 
 	/**
@@ -143,6 +144,7 @@ class FlowGraphDiffTest extends TestCase {
 	 * @return void
 	 *
 	 * @spec openspec/specs/flow-semantic-versions/spec.md#requirement-taking-something-away-is-major-everything-else-is-minor
+	 * @spec openspec/specs/flow-semantic-versions/spec.md#scenario-adding-is-minor
 	 */
 	public function testAddingIsMinor(): void {
 		$after = $this->published();

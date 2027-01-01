@@ -19,7 +19,7 @@ use PHPUnit\Framework\TestCase;
 use Psr\Container\ContainerInterface;
 use Psr\Log\LoggerInterface;
 use OCA\OpenRegister\Service\Flow\FlowItems;
-use OCA\OpenRegister\Service\Flow\FlowNodeCallerConfig;
+use OCA\OpenRegister\Service\Flow\FlowNodeRunner;
 use OCA\OpenRegister\Service\Flow\FlowRunGraph;
 use OCA\OpenRegister\Service\Flow\FlowRunKit;
 use OCA\OpenRegister\Service\Flow\FlowRunSignalInbox;
@@ -49,7 +49,7 @@ class FlowRunKitTest extends TestCase {
 		$kit = $this->kit();
 
 		$this->assertInstanceOf(FlowRunGraph::class, $kit->graph());
-		$this->assertInstanceOf(FlowNodeCallerConfig::class, $kit->callerConfig());
+		$this->assertInstanceOf(FlowNodeRunner::class, $kit->nodeRunner());
 		$this->assertInstanceOf(FlowRunSignalInbox::class, $kit->signals());
 		$this->assertInstanceOf(FlowWalkAttempt::class, $kit->walkAttempt());
 	}

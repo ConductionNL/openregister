@@ -19,7 +19,7 @@
  *
  * @link https://OpenRegister.app
  *
- * @spec openspec/changes/archive/2026-12-10-a-search-reads-only-its-page-in-full/tasks.md#task-1.5
+ * @spec openspec/specs/upgrade-performance/spec.md
  */
 
 declare(strict_types=1);
@@ -27,6 +27,7 @@ declare(strict_types=1);
 namespace OCA\OpenRegister\Tests\Unit\Db\MagicMapper;
 
 use Doctrine\DBAL\Platforms\MySQLPlatform;
+use OCA\OpenRegister\Tests\Unit\Db\MagicMapper\Support\MagicMapperFields;
 use Doctrine\DBAL\Platforms\SqlitePlatform;
 use OCA\OpenRegister\Db\MagicMapper;
 use OCA\OpenRegister\Db\MagicMapper\MagicTableHandler;
@@ -60,20 +61,27 @@ class MagicMapperPrimeTableExistenceTest extends TestCase {
 	 * @param array<int, array<string, string>> $rows     The rows the read returns.
 	 * @param array<string, bool>               $known    The table-exists memo.
 	 * @param string                            $platform The platform class.
+	 * @param bool                              $failRead Whether every read fails.
 	 *
 	 * @return MagicMapper The mapper.
 	 */
-	private function makeMapper(array $rows, array $known, string $platform=MySQLPlatform::class): MagicMapper {
+	private function makeMapper(array $rows, array $known, string $platform=MySQLPlatform::class, bool $failRead=false): MagicMapper {
 		$db = $this->createMock(IDBConnection::class);
 		$db->method('getDatabasePlatform')->willReturn($this->createMock($platform));
 		$db->method('prepare')->willReturnCallback(
-			function () use ($rows) {
+			function () use ($rows, $failRead) {
+				if ($failRead === true) {
+					throw new RuntimeException('no catalogue');
+				}
+
 				$queue = $rows;
 				$stmt  = $this->createMock(IPreparedStatement::class);
 				$stmt->method('execute')->willReturnCallback(
-					function (array $params) {
+					function (array $params) use ($rows) {
 						$this->executed[] = $params;
-						return $this->createMock(IResult::class);
+						$result = $this->createMock(type: IResult::class);
+						$result->method('fetchAll')->willReturn($rows);
+						return $result;
 					}
 				);
 				$stmt->method('fetch')->willReturnCallback(
@@ -107,9 +115,7 @@ class MagicMapperPrimeTableExistenceTest extends TestCase {
 			'tableHandler'    => $tableHandler,
 		];
 		foreach ($values as $name => $value) {
-			$prop = $reflection->getProperty($name);
-			$prop->setAccessible(true);
-			$prop->setValue($mapper, $value);
+			MagicMapperFields::set($name, $mapper, $value);
 		}
 
 		(new ReflectionMethod(MagicMapper::class, 'requestMemo'))->invoke($mapper)->tableExists = $known;
@@ -198,18 +204,47 @@ class MagicMapperPrimeTableExistenceTest extends TestCase {
 	}//end testASingleUnknownTableIsNotRead()
 
 	/**
-	 * SQLite has no information_schema: nothing is read.
+	 * On SQLite the tables are read from sqlite_master in one statement, and only the wanted ones are recorded.
 	 *
 	 * @return void
 	 */
-	public function testSqliteIsNotRead(): void {
-		$mapper = $this->makeMapper(rows: [['tbl' => 'oc_openregister_table_1_2']], known: [], platform: SqlitePlatform::class);
+	public function testSqliteReadsItsTablesFromItsOwnCatalogue(): void {
+		$mapper = $this->makeMapper(
+			rows: [
+				['table_name' => 'oc_openregister_table_1_2'],
+				['TABLE_NAME' => 'OC_OPENREGISTER_TABLE_1_3'],
+				['table_name' => 'oc_openregister_table_7_7'],
+			],
+			known: [],
+			platform: SqlitePlatform::class
+		);
+
+		$memo = $this->prime(
+			mapper: $mapper,
+			pairs: [$this->pair(registerId: 1, schemaId: 2), $this->pair(registerId: 1, schemaId: 3), $this->pair(registerId: 1, schemaId: 4)]
+		);
+
+		$this->assertSame(expected: [['oc_openregister_table_%']], actual: $this->executed);
+		$this->assertSame(expected: ['openregister_table_1_2' => true, 'openregister_table_1_3' => true], actual: $memo);
+	}//end testSqliteReadsItsTablesFromItsOwnCatalogue()
+
+	/**
+	 * On SQLite a single unknown table is still not read: the one-table path answers it.
+	 *
+	 * @return void
+	 */
+	public function testSqliteReadsNothingForASingleUnknownTable(): void {
+		$mapper = $this->makeMapper(
+			rows: [['table_name' => 'oc_openregister_table_1_2']],
+			known: ['openregister_table_1_3' => true],
+			platform: SqlitePlatform::class
+		);
 
 		$memo = $this->prime(mapper: $mapper, pairs: [$this->pair(registerId: 1, schemaId: 2), $this->pair(registerId: 1, schemaId: 3)]);
 
-		$this->assertSame([], $this->executed);
-		$this->assertSame([], $memo);
-	}//end testSqliteIsNotRead()
+		$this->assertSame(expected: [], actual: $this->executed);
+		$this->assertSame(expected: ['openregister_table_1_3' => true], actual: $memo);
+	}//end testSqliteReadsNothingForASingleUnknownTable()
 
 	/**
 	 * A failed read records nothing and does not throw.
@@ -217,9 +252,7 @@ class MagicMapperPrimeTableExistenceTest extends TestCase {
 	 * @return void
 	 */
 	public function testAFailedReadRecordsNothing(): void {
-		$mapper = $this->makeMapper(rows: [['tbl' => 'oc_openregister_table_1_2']], known: []);
-		$db     = (new \ReflectionProperty(MagicMapper::class, 'db'))->getValue($mapper);
-		$db->method('getDatabasePlatform')->willThrowException(new RuntimeException('no platform'));
+		$mapper = $this->makeMapper(rows: [['tbl' => 'oc_openregister_table_1_2']], known: [], failRead: true);
 
 		$memo = $this->prime(mapper: $mapper, pairs: [$this->pair(registerId: 1, schemaId: 2), $this->pair(registerId: 1, schemaId: 3)]);
 

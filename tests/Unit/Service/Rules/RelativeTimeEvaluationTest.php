@@ -17,7 +17,7 @@
  *
  * @link https://www.OpenRegister.app
  *
- * @spec openspec/changes/rules-compose-read-transitions-and-time/specs/flow-engine/spec.md
+ * @spec openspec/specs/flow-engine/spec.md
  */
 
 declare(strict_types=1);
@@ -128,7 +128,7 @@ class RelativeTimeEvaluationTest extends TestCase {
 	public function testWallClockUnitsResolveNoCalendar(): void {
 		$this->calendars->expects($this->never())->method('resolve');
 
-		$this->assertTrue($this->time('2026-09-11T20:00:00+02:00')->holds(self::age(RelativeTimeCondition::UNIT_HOURS), self::CREATED_FRIDAY));
+		$this->assertTrue($this->time('2026-09-11T20:00:00+02:00')->holds(self::age(RelativeTimeCondition::UNIT_HOURS), new ConditionEvaluation(document: self::CREATED_FRIDAY, library: [], depth: 0)));
 	}
 
 	public function testACalendarThatDoesNotResolveRefusesEvenUnderNegation(): void {

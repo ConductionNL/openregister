@@ -15,7 +15,7 @@
  *
  * @link https://www.OpenRegister.app
  *
- * @spec openspec/changes/rbac-scopes/specs/rbac-scopes/spec.md#requirement-scope-caching-for-performance
+ * @spec openspec/specs/rbac-scopes/spec.md#requirement-scope-caching-for-performance
  */
 
 declare(strict_types=1);
@@ -41,9 +41,6 @@ use PHPUnit\Framework\TestCase;
 use Psr\Container\ContainerInterface;
 use Psr\Log\LoggerInterface;
 
-/**
- * @coversDefaultClass \OCA\OpenRegister\Service\Object\PermissionHandler
- */
 class PermissionHandlerCacheTest extends TestCase {
 
 	private PermissionHandler $handler;
