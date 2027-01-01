@@ -50,14 +50,6 @@ use InvalidArgumentException;
 final class ReportCondition {
 
 	/**
-	 * One token: an hour offset (`- 6h`), a number, a quoted string, a name or an operator.
-	 *
-	 * @var string
-	 */
-	private const TOKEN_PATTERN = '/\s*(?:([+-]\s*\d+h)(?![A-Za-z0-9_.])|(-?\d+(?:\.\d+)?)|\'([^\']*)\'|"([^"]*)"'
-		.'|(@?[A-Za-z_][A-Za-z0-9_.]*)|(<=|>=|!=|<>|[<>=()]))/A';
-
-	/**
 	 * The comparison operators.
 	 *
 	 * @var array<int, string>
@@ -89,6 +81,20 @@ final class ReportCondition {
 	 * @var string|null
 	 */
 	private ?string $reader = null;
+
+	/**
+	 * The `NOT EXISTS` tests, by the number the parsed tree names them with.
+	 *
+	 * @var array<int, ReportAbsentRelation>
+	 */
+	private array $absent = [];
+
+	/**
+	 * The ids each `NOT EXISTS` test found a related object for; set by withLinked() before matching.
+	 *
+	 * @var array<int, array<string, true>>
+	 */
+	private array $linked = [];
 
 	/**
 	 * The parsed tree.
@@ -132,11 +138,15 @@ final class ReportCondition {
 	 *
 	 * @throws InvalidArgumentException When the condition is empty or malformed.
 	 *
+	 * @SuppressWarnings(PHPMD.StaticAccess) ReportAbsentRelation::extract() and ReportConditionTokens::read() are pure parses of the text.
+	 *
 	 * @spec openspec/specs/rapportage-bi-export/spec.md#requirement-the-system-must-support-configurable-report-templates
 	 */
 	public function __construct(string $condition) {
 		$this->values   = new ReportConditionValues();
-		$this->tokens   = self::tokenize(condition: $condition);
+		$extracted      = ReportAbsentRelation::extract(condition: $condition);
+		$this->absent   = $extracted['relations'];
+		$this->tokens   = ReportConditionTokens::read(condition: $extracted['text']);
 		$this->position = 0;
 		$this->tree     = $this->parseOr();
 		if ($this->position !== count($this->tokens)) {
@@ -152,7 +162,12 @@ final class ReportCondition {
 	 * @spec openspec/specs/rapportage-bi-export/spec.md#requirement-the-system-must-support-configurable-report-templates
 	 */
 	public function fields(): array {
-		return array_keys($this->fields);
+		$fields = array_keys($this->fields);
+		if ($this->absent !== []) {
+			$fields[] = '@self.uuid';
+		}
+
+		return $fields;
 	}//end fields()
 
 	/**
@@ -171,6 +186,33 @@ final class ReportCondition {
 			subject: new ReportConditionSubject(row: $row, today: $today, period: $this->period, reader: $this->reader)
 		);
 	}//end matches()
+
+	/**
+	 * The `NOT EXISTS` tests of the condition, in the order they are written.
+	 *
+	 * @return array<int, ReportAbsentRelation>
+	 *
+	 * @spec openspec/changes/report-reader-not-exists/specs/rapportage-bi-export/spec.md
+	 */
+	public function absentRelations(): array {
+		return $this->absent;
+	}//end absentRelations()
+
+	/**
+	 * The same condition with the ids each `NOT EXISTS` test found a related object for.
+	 *
+	 * @param array<int, array<string, true>> $linked The ids by test, as ReportAbsentRelation::linkedIds() gives them.
+	 *
+	 * @return self A copy; this condition is left as it is.
+	 *
+	 * @spec openspec/changes/report-reader-not-exists/specs/rapportage-bi-export/spec.md
+	 */
+	public function withLinked(array $linked): self {
+		$copy         = clone $this;
+		$copy->linked = $linked;
+
+		return $copy;
+	}//end withLinked()
 
 	/**
 	 * The same condition for a report period: `PERIOD_START` and `PERIOD_END` become its first and last day.
@@ -211,9 +253,12 @@ final class ReportCondition {
 	 * @param ReportConditionSubject $subject The object and the render date.
 	 *
 	 * @return boolean
+	 *
+	 * @SuppressWarnings(PHPMD.StaticAccess) ReportAbsentRelation::holds() reads the object against a precomputed set.
 	 */
 	private function evaluate(array $node, ReportConditionSubject $subject): bool {
 		return match ($node['op']) {
+			'ABSENT' => ReportAbsentRelation::holds(linked: ($this->linked[$node['index']] ?? null), row: $subject->row),
 			'AND' => $this->evaluate(node: $node['left'], subject: $subject) === true
 				&& $this->evaluate(node: $node['right'], subject: $subject) === true,
 			'OR' => $this->evaluate(node: $node['left'], subject: $subject) === true
@@ -242,57 +287,6 @@ final class ReportCondition {
 		);
 		return $this->values->compareValues(pair: $pair, operator: $node['op']);
 	}//end test()
-
-	/**
-	 * Split a condition into tokens.
-	 *
-	 * @param string $condition The condition.
-	 *
-	 * @return array<int, array{0: string, 1: string}> Pairs of kind and text.
-	 *
-	 * @throws InvalidArgumentException When the condition is empty or has an unknown character.
-	 */
-	private static function tokenize(string $condition): array {
-		$tokens = [];
-		$offset = 0;
-		while (trim(substr($condition, $offset)) !== '') {
-			if (preg_match(self::TOKEN_PATTERN, $condition, $match, PREG_UNMATCHED_AS_NULL, $offset) !== 1) {
-				throw new InvalidArgumentException('The condition cannot be read from `'.trim(substr($condition, $offset)).'`');
-			}
-
-			$offset  += strlen($match[0]);
-			$tokens[] = self::token(match: $match);
-		}
-
-		if ($tokens === []) {
-			throw new InvalidArgumentException('The condition is empty');
-		}
-
-		return $tokens;
-	}//end tokenize()
-
-	/**
-	 * One token from a match.
-	 *
-	 * @param array<int, string|null> $match The match.
-	 *
-	 * @return array{0: string, 1: string}
-	 */
-	private static function token(array $match): array {
-		$kinds = [1 => 'offset', 2 => 'number', 3 => 'string', 4 => 'string', 5 => 'name'];
-		foreach ($kinds as $group => $kind) {
-			if ($match[$group] !== null) {
-				return [$kind, $match[$group]];
-			}
-		}
-
-		$operator = (string) $match[6];
-		if ($operator === '<>') {
-			$operator = '!=';
-		}
-
-		return ['op', $operator];
-	}//end token()
 
 	/**
 	 * Whether the next token is a keyword, case ignored; takes it when it is.
@@ -356,6 +350,22 @@ final class ReportCondition {
 	}//end parseAnd()
 
 	/**
+	 * A `NOT EXISTS` test, when the next token names one; takes it when it does.
+	 *
+	 * @return array<string, mixed>|null
+	 */
+	private function acceptAbsent(): ?array {
+		$next = ($this->tokens[$this->position] ?? null);
+		if ($next === null || $next[0] !== 'name' || preg_match('/^__absent(\d+)$/', $next[1], $match) !== 1) {
+			return null;
+		}
+
+		$this->position++;
+
+		return ['op' => 'ABSENT', 'index' => (int) $match[1]];
+	}//end acceptAbsent()
+
+	/**
 	 * A bracketed condition, a comparison or an `IS [NOT] NULL` test.
 	 *
 	 * @return array<string, mixed>
@@ -365,6 +375,11 @@ final class ReportCondition {
 	private function parseTest(): array {
 		if ($this->acceptOperator(operator: '(') === true) {
 			return $this->parseBracketed();
+		}
+
+		$absent = $this->acceptAbsent();
+		if ($absent !== null) {
+			return $absent;
 		}
 
 		$left = $this->parseOperand();
