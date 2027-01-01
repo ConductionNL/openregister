@@ -357,3 +357,5 @@ pat-check cb as=clydebarcode-conduction expected=clydebarcode-conduction pat=pre
 2027-01-01T02:05:02Z cb-5 start pat-check cb as=clydebarcode-conduction verdict=NO-GRAPHQL config skill:yes reviewskill:no
 - 2027-01-01T02:22:57Z cb-5 end keepiq#3256, #3255, #3254, #3257 reviewed (APPROVE); openregister#22842 review post refused by auto mode, unclaimed
 - 2027-01-01T02:22:57Z cb-5 run-end 35m reason:other: auto mode refused review post on openregister#22842 (not retried); stories:keepiq#2459
+2027-01-01T03:04:59Z cb-5 start pat-check cb as=clydebarcode-conduction expected=clydebarcode-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL config skill:yes reviewskill:yes
+- 2027-01-01T03:14:09Z cb-5 run-end 20m reason:error: auto mode refused review-queue.py post for openregister#23458 (review unclaimed); no story built stories:none
