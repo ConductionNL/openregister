@@ -377,3 +377,5 @@ pat-check cb as=clydebarcode-conduction expected=clydebarcode-conduction pat=pre
 2027-01-01T03:05:00Z cb-3 end ConductionNL/openregister#21258 and ConductionNL/shillinq#5434 approved; remaining queue is conflict PRs and a 1,050-line PR left for a fresh run
 - 2027-01-01T03:05:00Z cb-3 run-end 13m reason:other: stopped early by me, not a budget limit; two reviews posted, remaining queue items were conflicts and one large PR stories:ConductionNL/openregister#21258,ConductionNL/shillinq#5434
 2027-01-01T06:52:07Z cb-3 start pat-check cb as=clydebarcode-conduction expected=clydebarcode-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL config skill:yes reviewskill:yes
+2027-01-01T07:19:30Z cb-3 end ConductionNL/portaliq#5869 staff conversations page declared as a chat page, pushed at 7e51c3d5, no PR yet
+- 2027-01-01T07:19:30Z cb-3 run-end 36m reason:other: both queued reviews were held by other workers; continued portaliq#5869, remaining steps need a library story and an e2e rewrite stories:ConductionNL/portaliq#5869
