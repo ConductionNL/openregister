@@ -73,10 +73,10 @@ final class TermKeysTest extends TestCase {
 	public function testBlankNodesAndIrisAreKeptApart(): void {
 		$keys = self::keys();
 
-		$this->assertSame('bnode a', $keys->groupKey(['type' => 'bnode', 'value' => 'a']));
-		$this->assertSame('iri a', $keys->groupKey(['type' => 'iri', 'value' => 'a']));
-		$this->assertSame('_:a', $keys->refusalLabel(['type' => 'bnode', 'value' => 'a']));
-		$this->assertSame('https://x.example/1', $keys->refusalLabel(['type' => 'iri', 'value' => 'https://x.example/1']));
+		$this->assertSame(expected: 'bnode a', actual: $keys->groupKey(['type' => 'bnode', 'value' => 'a']));
+		$this->assertSame(expected: 'iri a', actual: $keys->groupKey(['type' => 'iri', 'value' => 'a']));
+		$this->assertSame(expected: '_:a', actual: $keys->refusalLabel(['type' => 'bnode', 'value' => 'a']));
+		$this->assertSame(expected: 'https://x.example/1', actual: $keys->refusalLabel(['type' => 'iri', 'value' => 'https://x.example/1']));
 	}//end testBlankNodesAndIrisAreKeptApart()
 
 	/**
@@ -89,7 +89,7 @@ final class TermKeysTest extends TestCase {
 		$subject = ['type' => 'bnode', 'value' => 'a'];
 		$object  = ['type' => 'iri', 'value' => 'https://x.example/T'];
 
-		$this->assertTrue($keys->type([$subject, ['type' => 'iri', 'value' => PredicateMap::RDF_TYPE], $object]));
-		$this->assertFalse($keys->type([$subject, ['type' => 'iri', 'value' => 'https://x.example/p'], $object]));
+		$this->assertTrue(condition: $keys->type([$subject, ['type' => 'iri', 'value' => PredicateMap::RDF_TYPE], $object]));
+		$this->assertFalse(condition: $keys->type([$subject, ['type' => 'iri', 'value' => 'https://x.example/p'], $object]));
 	}//end testOnlyRdfTypeIsATypeTriple()
 }//end class

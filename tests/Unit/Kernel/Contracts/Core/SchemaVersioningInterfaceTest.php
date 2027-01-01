@@ -41,9 +41,9 @@ class SchemaVersioningInterfaceTest extends TestCase
     {
         $parents = class_implements(SchemaVersioningInterface::class);
 
-        $this->assertArrayHasKey(SchemaChangeClassifierInterface::class, $parents);
-        $this->assertArrayHasKey(SchemaChangelogInterface::class, $parents);
-        $this->assertCount(2, $parents);
+        $this->assertArrayHasKey(key: SchemaChangeClassifierInterface::class, array: $parents);
+        $this->assertArrayHasKey(key: SchemaChangelogInterface::class, array: $parents);
+        $this->assertCount(expectedCount: 2, haystack: $parents);
     }//end testExtendsClassifierAndChangelogRoles()
 
     /**
@@ -54,8 +54,8 @@ class SchemaVersioningInterfaceTest extends TestCase
      */
     public function testServiceAndEvolutionPortSatisfyIt(): void
     {
-        $this->assertTrue(is_subclass_of(SchemaVersioningService::class, SchemaVersioningInterface::class));
-        $this->assertTrue(is_subclass_of(SchemaEvolution::class, SchemaVersioningInterface::class));
-        $this->assertTrue(is_subclass_of(SchemaEvolutionInterface::class, SchemaVersioningInterface::class));
+        $this->assertTrue(condition: is_subclass_of(SchemaVersioningService::class, SchemaVersioningInterface::class));
+        $this->assertTrue(condition: is_subclass_of(SchemaEvolution::class, SchemaVersioningInterface::class));
+        $this->assertTrue(condition: is_subclass_of(SchemaEvolutionInterface::class, SchemaVersioningInterface::class));
     }//end testServiceAndEvolutionPortSatisfyIt()
 }//end class

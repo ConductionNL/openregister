@@ -41,10 +41,10 @@ class DataSubjectErasedEventTest extends TestCase {
 		$summary = ['eraseMode' => 'whole-object', 'erased' => [['id' => 'o-1']], 'complete' => true];
 		$event = new DataSubjectErasedEvent(request: new ErasureRequest(subjectId: 'bsn:123', type: 'person', eraseMode: 'whole-object'), summary: $summary);
 
-		$this->assertSame('bsn:123', $event->getSubjectId());
-		$this->assertSame('person', $event->getType());
-		$this->assertSame('whole-object', $event->getEraseMode());
-		$this->assertSame($summary, $event->getSummary());
+		$this->assertSame(expected: 'bsn:123', actual: $event->getSubjectId());
+		$this->assertSame(expected: 'person', actual: $event->getType());
+		$this->assertSame(expected: 'whole-object', actual: $event->getEraseMode());
+		$this->assertSame(expected: $summary, actual: $event->getSummary());
 	}//end testItCarriesTheSubjectTypeModeAndSummary()
 
 	/**
@@ -55,8 +55,8 @@ class DataSubjectErasedEventTest extends TestCase {
 	public function testARequestWithoutTypeHasANullType(): void {
 		$event = new DataSubjectErasedEvent(request: new ErasureRequest(subjectId: 'bsn:123', type: null, eraseMode: 'shred'), summary: ['eraseMode' => 'pseudonymise']);
 
-		$this->assertNull($event->getType());
-		$this->assertSame('pseudonymise', $event->getEraseMode());
-		$this->assertSame(['eraseMode' => 'pseudonymise'], $event->getSummary());
+		$this->assertNull(actual: $event->getType());
+		$this->assertSame(expected: 'pseudonymise', actual: $event->getEraseMode());
+		$this->assertSame(expected: ['eraseMode' => 'pseudonymise'], actual: $event->getSummary());
 	}//end testARequestWithoutTypeHasANullType()
 }//end class
