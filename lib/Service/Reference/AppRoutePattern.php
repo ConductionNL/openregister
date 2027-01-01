@@ -49,9 +49,9 @@ final class AppRoutePattern
      *
      * @spec openspec/changes/app-route-references/specs/app-route-references/spec.md#requirement-a-declared-app-route-resolves-to-the-objects-card
      */
-    public static function compile(string $template): ?array
+    public static function compile(string $template, bool $requireIdentifier=true): ?array
     {
-        $template = trim($template);
+        $template = rtrim(trim($template), '/');
         if (preg_match('#^/(?:index\.php/)?apps/#', $template) !== 1) {
             return null;
         }
@@ -81,7 +81,7 @@ final class AppRoutePattern
             $regex .= '(?P<'.$name.'>[^/?&#]+)';
         }
 
-        if ($identifier === null) {
+        if ($identifier === null && $requireIdentifier === true) {
             return null;
         }
 

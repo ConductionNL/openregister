@@ -28,6 +28,7 @@ declare(strict_types=1);
 
 namespace OCA\OpenRegister\Service\Reference\AppRoute;
 
+use OCA\OpenRegister\Service\Reference\AppRoutePattern;
 use Psr\Log\LoggerInterface;
 
 /**
@@ -48,10 +49,6 @@ final class AppRouteIndex {
 	 */
 	private const IDENTIFIERS = ['uuid', 'id'];
 
-	/**
-	 * What one placeholder matches: a single path segment or query value.
-	 */
-	private const SEGMENT = '([^/?\#&]+)';
 
 	/**
 	 * Constructor.
@@ -186,7 +183,7 @@ final class AppRouteIndex {
 			return null;
 		}
 
-		[$pattern, $params] = self::compile(path: $template, placeholder: '\{([A-Za-z_][A-Za-z0-9_]*)\}');
+		[$pattern, $params] = self::compile(path: $template);
 		$identifier         = self::identifierOf(params: $params);
 		if ($identifier === null || self::appIdOf(path: $template) !== $appId) {
 			$logger?->debug(
@@ -225,7 +222,7 @@ final class AppRouteIndex {
 
 		$routes = [];
 		foreach (['/apps/'.$appId, '/apps/'.$appId.'/#'] as $prefix) {
-			[$pattern, $params] = self::compile(path: $prefix.$route, placeholder: ':([A-Za-z_][A-Za-z0-9_]*)');
+			[$pattern, $params] = self::compile(path: $prefix.$route);
 			$built = self::pageRoute(appId: $appId, page: $page, pattern: $pattern, params: $params);
 			if ($built !== null) {
 				$routes[] = $built;
@@ -306,29 +303,20 @@ final class AppRouteIndex {
 	}//end literalSlug()
 
 	/**
-	 * Compile a path template to an anchored pattern with an optional `/index.php` prefix.
+	 * Compile a path template through the shared AppRoutePattern compiler.
 	 *
-	 * @param string $path        The template.
-	 * @param string $placeholder A regex whose first group captures a placeholder name.
+	 * @param string $path The template, `{name}` or `:name` placeholders.
 	 *
-	 * @return array{0: string, 1: array<int, string>} The pattern and the placeholder names.
+	 * @return array{0: string, 1: array<int, string>} The pattern and the placeholder names;
+	 *                                                 a pattern that never matches when the template is invalid.
 	 */
-	private static function compile(string $path, string $placeholder): array {
-		$trimmed = rtrim($path, '/');
-		$parts   = preg_split('#'.$placeholder.'#', $trimmed, -1, PREG_SPLIT_DELIM_CAPTURE);
-		$regex   = '';
-		$params  = [];
-		foreach ((array)$parts as $index => $part) {
-			if ($index % 2 === 1) {
-				$params[] = (string)$part;
-				$regex   .= self::SEGMENT;
-				continue;
-			}
-
-			$regex .= preg_quote((string)$part, '#');
+	private static function compile(string $path): array {
+		$compiled = AppRoutePattern::compile(template: $path, requireIdentifier: false);
+		if ($compiled === null) {
+			return ['~(?!)~', []];
 		}
 
-		return ['#^(?:/index\.php)?'.$regex.'/?$#', $params];
+		return [$compiled['regex'], $compiled['params']];
 	}//end compile()
 
 	/**
@@ -349,7 +337,7 @@ final class AppRouteIndex {
 	}//end identifierOf()
 
 	/**
-	 * Keep the first route per pattern; deep links come first, so they win.
+	 * Keep the first route per pattern, placeholder names aside; deep links come first, so they win.
 	 *
 	 * @param string               $appId  The app id.
 	 * @param array<int, AppRoute> $routes The routes in declaration order.
@@ -360,15 +348,16 @@ final class AppRouteIndex {
 	private static function withoutDuplicates(string $appId, array $routes, ?LoggerInterface $logger): array {
 		$kept = [];
 		foreach ($routes as $route) {
-			if (isset($kept[$route->pattern]) === true) {
+			$key = (string)preg_replace('/\(\?P<[^>]+>/', '(', $route->pattern);
+			if (isset($kept[$key]) === true) {
 				$logger?->debug(
 					message: '[AppRouteIndex] {app} declares {pattern} twice; the {winner} declaration wins',
-					context: ['app' => $appId, 'pattern' => $route->pattern, 'winner' => $kept[$route->pattern]->source]
+					context: ['app' => $appId, 'pattern' => $route->pattern, 'winner' => $kept[$key]->source]
 				);
 				continue;
 			}
 
-			$kept[$route->pattern] = $route;
+			$kept[$key] = $route;
 		}
 
 		return array_values($kept);

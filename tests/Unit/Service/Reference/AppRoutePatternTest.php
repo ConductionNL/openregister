@@ -66,4 +66,20 @@ final class AppRoutePatternTest extends TestCase
         self::assertSame(['project' => 'p-1', 'uuid' => self::UUID], AppRoutePattern::match($pattern, '/apps/planninq/projects/p-1?task='.self::UUID));
         self::assertNull(AppRoutePattern::match($pattern, '/apps/planninq/projects/a/b?task='.self::UUID));
     }
+
+    /**
+     * A page route without an identifier compiles when the caller allows it, and still matches.
+     *
+     * @return void
+     */
+    public function testPageRouteCompilesWithoutIdentifierWhenAllowed(): void
+    {
+        self::assertNull(AppRoutePattern::compile('/apps/dossiq/cases'));
+
+        $pattern = AppRoutePattern::compile('/apps/dossiq/cases/', false);
+        self::assertNotNull($pattern);
+        self::assertNull($pattern['identifier']);
+        self::assertSame([], AppRoutePattern::match($pattern, '/index.php/apps/dossiq/cases'));
+        self::assertNull(AppRoutePattern::match($pattern, '/apps/dossiq/cases/1'));
+    }//end testPageRouteCompilesWithoutIdentifierWhenAllowed()
 }
