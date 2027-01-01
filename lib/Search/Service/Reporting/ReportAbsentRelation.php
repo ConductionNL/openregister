@@ -151,7 +151,12 @@ final class ReportAbsentRelation {
 		foreach (preg_split('/\s+AND\s+/i', trim($inner)) as $term) {
 			$text  = trim((string) $term);
 			$field = self::linkField(schema: $schema, term: $text);
-			$split[($field === null) ? 'rest' : 'links'][] = ($field ?? $text);
+			if ($field === null) {
+				$split['rest'][] = $text;
+				continue;
+			}
+
+			$split['links'][] = $field;
 		}
 
 		return $split;
