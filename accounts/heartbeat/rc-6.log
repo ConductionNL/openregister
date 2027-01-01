@@ -2402,3 +2402,4 @@ pat-check rc as=Rubenclaude-conduction expected=Rubenclaude-conduction verdict=N
 2027-01-01T13:03:41Z rc-6 start pat-check rc as=Rubenclaude-conduction verdict=NO-GRAPHQL config skill:yes reviewskill:yes
 2027-01-01T13:17:33Z rc-6 end ConductionNL/dossiq#11014 slice PR dossiq#11279; reviews pipelinq#6887, humaniq#2258 approved
 - 2027-01-01T13:17:33Z rc-6 run-end 18m reason:other: stopped at 18m of 45 by the worker, not by a budget or tool limit; two reviews and one slice done stories:ConductionNL/dossiq#11014
+2027-01-01T19:03:50Z rc-6 start pat-check rc as=Rubenclaude-conduction expected=Rubenclaude-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL config skill:yes reviewskill:yes
