@@ -2520,3 +2520,5 @@ pat-check rc as=Rubenclaude-conduction expected=Rubenclaude-conduction pat=prese
 - 2027-01-01T13:49:57Z rc-7 run-end 38m reason:other: next review needs 10 minutes, about 7 were left stories:ConductionNL/pipelinq#6891,ConductionNL/nextcloud-vue#3785
 2027-01-01T13:18:20Z rc-8 start pat-check rc as=Rubenclaude-conduction expected=Rubenclaude-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL config skill:yes reviewskill:yes
 2027-01-01T13:52:23Z rc-4 start pat-check rc as=Rubenclaude-conduction verdict=NO-GRAPHQL config skill:yes reviewskill:yes
+2027-01-01T13:55:49Z rc-8 end ConductionNL/dossiq#10456 BRK through integriq as PR dossiq#11286, WOZ address search as integriq#6274, WOZ dossiq side pushed stacked; reviews: CHANGES filinq#3497, APPROVE dossiq#11281, APPROVE pipelinq#6902, CHANGES nextcloud-vue#3842 (superseded), hold on openregister#21233 (empty)
+- 2027-01-01T13:55:49Z rc-8 run-end 38m reason:other: 45 minutes nearly used, WOZ PR waits on its base stories:ConductionNL/dossiq#10456
