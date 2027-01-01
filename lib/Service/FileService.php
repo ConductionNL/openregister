@@ -2030,41 +2030,18 @@ class FileService implements FileServiceInterface, FileHandlerSupportInterface, 
 		?bool $preserveStructure = null,
 		?array $entities = null,
 	): Node {
-		// The release's positional `$entities` sit in the second slot; named $entities win.
-		return $this->anonymize(node: $node, anonymization: $this->anonymizationFor(
-			given: $anonymization, entities: $entities, scope: $scope,
-			fileKey: $fileKey, preserveStructure: $preserveStructure
-		));
-	}//end anonymizeDocument()
-
-	/**
-	 * The DocumentAnonymization of an anonymizeDocument() call: the one given, or one built from the
-	 * separate arguments (the release's positional entities sit in the second slot; named entities win).
-	 *
-	 * @param DocumentAnonymization|array|null $given             The value object, or the positional entities.
-	 * @param array|null                       $entities          The detected entities, by name.
-	 * @param string                           $scope             The placeholder scope.
-	 * @param string|null                      $fileKey           The file key placeholders are numbered under.
-	 * @param bool|null                        $preserveStructure Whether to keep a PDF's structure.
-	 *
-	 * @return DocumentAnonymization The value object for the arguments.
-	 *
-	 * @throws InvalidArgumentException When no entities were given.
-	 */
-	private function anonymizationFor(
-		DocumentAnonymization|array|null $given,
-		?array $entities,
-		string $scope,
-		?string $fileKey,
-		?bool $preserveStructure,
-	): DocumentAnonymization {
-		if ($given instanceof DocumentAnonymization) {
-			return $given;
+		if ($anonymization instanceof DocumentAnonymization === false) {
+			// The release's positional `$entities` sit in the second slot; named $entities win.
+			$anonymization = new DocumentAnonymization(
+				entities: $this->requiredEntities(entities: $entities ?? $anonymization),
+				scope: $scope,
+				fileKey: $fileKey,
+				preserveStructure: $preserveStructure
+			);
 		}
 
-		$entities = $this->requiredEntities(entities: $entities ?? $given);
-		return new DocumentAnonymization(entities: $entities, scope: $scope, fileKey: $fileKey, preserveStructure: $preserveStructure);
-	}//end anonymizationFor()
+		return $this->anonymize(node: $node, anonymization: $anonymization);
+	}//end anonymizeDocument()
 
 	/**
 	 * The entities of an anonymisation, which the separate arguments must name.
