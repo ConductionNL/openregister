@@ -6,8 +6,6 @@
  * Runs only in the `requires-app-workflowengine` group, which the requires-app
  * CI job runs with workflowengine enabled (scripts/ci/requires-app-groups.sh).
  *
- * @group requires-app-workflowengine
- *
  * @category Test
  * @package  OCA\OpenRegister\Tests\Integration\LinkServices
  *

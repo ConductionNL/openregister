@@ -80,6 +80,7 @@ use RuntimeException;
 #[UsesClass(\OCA\OpenRegister\Service\Form\FormFieldValueFindings::class)]
 #[UsesClass(\OCA\OpenRegister\Service\Form\FormRequiredFindings::class)]
 #[UsesClass(\OCA\OpenRegister\Kernel\Contracts\ReleasedArguments::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\AppInfo\ClassAliasMap::class)]
 final class UserTaskPerformersTest extends TestCase {
 
 	/**

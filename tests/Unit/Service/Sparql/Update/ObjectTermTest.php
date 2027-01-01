@@ -39,10 +39,10 @@ class ObjectTermTest extends TestCase {
 	 */
 	public function testReadsTheParsersTerm(): void {
 		$term = new ObjectTerm(term: ['type' => 'literal', 'value' => 'Huis', 'lang' => 'nl', 'datatype' => null], subject: 'https://s.example/');
-		$this->assertSame('literal', $term->type);
-		$this->assertSame('Huis', $term->value);
-		$this->assertSame('nl', $term->lang);
-		$this->assertSame('https://s.example/', $term->subject);
+		$this->assertSame(expected: 'literal', actual: $term->type);
+		$this->assertSame(expected: 'Huis', actual: $term->value);
+		$this->assertSame(expected: 'nl', actual: $term->lang);
+		$this->assertSame(expected: 'https://s.example/', actual: $term->subject);
 	}//end testReadsTheParsersTerm()
 
 	/**
@@ -52,9 +52,9 @@ class ObjectTermTest extends TestCase {
 	 */
 	public function testMissingKeysReadAsEmpty(): void {
 		$term = new ObjectTerm(term: [], subject: 's');
-		$this->assertSame('', $term->type);
-		$this->assertSame('', $term->value);
-		$this->assertNull($term->lang);
+		$this->assertSame(expected: '', actual: $term->type);
+		$this->assertSame(expected: '', actual: $term->value);
+		$this->assertNull(actual: $term->lang);
 	}//end testMissingKeysReadAsEmpty()
 
 	/**
@@ -64,8 +64,8 @@ class ObjectTermTest extends TestCase {
 	 */
 	public function testMismatchNamesTheSubjectAndValue(): void {
 		$refusal = (new ObjectTerm(term: ['type' => 'literal', 'value' => 'ja'], subject: 'https://s.example/'))->mismatch();
-		$this->assertSame('datatype_mismatch', $refusal->refusal);
-		$this->assertSame('https://s.example/', $refusal->iri);
-		$this->assertStringContainsString('"ja"', $refusal->getMessage());
+		$this->assertSame(expected: 'datatype_mismatch', actual: $refusal->refusal);
+		$this->assertSame(expected: 'https://s.example/', actual: $refusal->iri);
+		$this->assertStringContainsString(needle: '"ja"', haystack: $refusal->getMessage());
 	}//end testMismatchNamesTheSubjectAndValue()
 }//end class

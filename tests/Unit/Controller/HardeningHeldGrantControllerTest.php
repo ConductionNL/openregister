@@ -30,7 +30,7 @@ use OCA\OpenRegister\Service\Hardening\ElevationServiceInterface;
 use OCA\OpenRegister\Service\Hardening\GrantHold;
 use OCA\OpenRegister\Service\Hardening\GrantShare;
 use OCA\OpenRegister\Service\Hardening\HardeningAuditWriter;
-use OCA\OpenRegister\Service\RegisterServiceInterface;
+use OCA\OpenRegister\Kernel\Contracts\Core\RegisterServiceInterface;
 use OCA\OpenRegister\Service\Registers\RegisterCacheHandlerInterface;
 use OCP\AppFramework\Db\DoesNotExistException;
 use OCP\IAppConfig;

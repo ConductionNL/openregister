@@ -23,17 +23,15 @@ declare(strict_types=1);
 namespace OCA\OpenRegister\Search\Service\Reporting;
 
 use InvalidArgumentException;
-use OCA\OpenRegister\Exception\NotAuthorizedException;
-use OCA\OpenRegister\Kernel\Contracts\Core\AdhocAggregationInterface;
 use OCA\OpenRegister\Kernel\Contracts\RegisterSchemaPairsInterface;
 use OCA\OpenRegister\Search\Service\Aggregation\AggregationQuery;
-use RuntimeException;
 
 /**
  * Counts an instance-wide `objects` section: the same query on every register and
  * schema pair, with the reader's rights, the answers added up. A pair the reader may
  * not aggregate adds nothing; a schema a register lists but that no longer exists
- * is skipped. Only COUNT adds up across pairs, so any other metric is refused.
+ * is skipped. Any other failure is logged with its register and schema and rethrown,
+ * so a broken pair never counts as zero. Only COUNT adds up across pairs, so any other metric is refused.
  *
  * @spec openspec/specs/rapportage-bi-export/spec.md#requirement-the-system-must-support-configurable-report-templates
  */
@@ -42,11 +40,11 @@ final class ReportInstanceObjects {
 	 * Constructor.
 	 *
 	 * @param RegisterSchemaPairsInterface $pairs  Lists the register and schema pairs that hold objects.
-	 * @param AdhocAggregationInterface    $runner Runs one pair's query with the reader's rights.
+	 * @param InstancePairAnswer           $runner Runs one pair's query with the reader's rights.
 	 */
 	public function __construct(
 		private readonly RegisterSchemaPairsInterface $pairs,
-		private readonly AdhocAggregationInterface $runner,
+		private readonly InstancePairAnswer $runner,
 	) {
 	}//end __construct()
 
@@ -64,20 +62,35 @@ final class ReportInstanceObjects {
 	 * @spec openspec/specs/rapportage-bi-export/spec.md#requirement-the-system-must-support-configurable-report-templates
 	 */
 	public function assertCountable(ReportSectionSource $source, array $section): void {
-		$expression = (string)($section['expression'] ?? '');
-		$refused = [
-			$source->statusField !== null,
-			(string)($section['type'] ?? 'grouped') === 'series',
-			isset($section['currentValue']) === true,
-			($section['metric'] ?? null) === ReportMetricExpression::SUMEXPR,
-			preg_match('/\\b(DATEDIFF|SUMPRODUCT|SUMEXPR)\\s*\\(/i', $expression) === 1,
-		];
-		if (in_array(needle: true, haystack: $refused, strict: true) === true) {
+		if ($this->refusesCounting(source: $source, section: $section) === true) {
 			throw new InvalidArgumentException(
-				'A report section with `scope: instance` can only count: a series, a status history, `currentValue` and per-object metrics are not available.'
+				'A report section with `scope: instance` can only count: a series, a histogram, a status history, '
+				.'`currentValue`, percentiles and per-object metrics are not available.'
 			);
 		}
 	}//end assertCountable()
+
+	/**
+	 * Whether the section asks for more than a count.
+	 *
+	 * @param ReportSectionSource  $source  Where the section counts.
+	 * @param array<string, mixed> $section The section.
+	 *
+	 * @return bool
+	 *
+	 * @spec openspec/specs/rapportage-bi-export/spec.md#requirement-the-system-must-support-configurable-report-templates
+	 */
+	private function refusesCounting(ReportSectionSource $source, array $section): bool {
+		$refusedMetrics = [ReportMetricExpression::SUMEXPR, ReportMetricExpression::PERCENTILE];
+		$refusedCalls   = '/\\b(DATEDIFF|SUMPRODUCT|SUMEXPR|MEDIAN|P[1-9][0-9]?)\\s*\\(/i';
+		$type           = (string)($section['type'] ?? 'grouped');
+
+		return $source->statusField !== null
+			|| in_array(needle: $type, haystack: ['series', 'histogram'], strict: true) === true
+			|| isset($section['currentValue']) === true
+			|| in_array(needle: ($section['metric'] ?? null), haystack: $refusedMetrics, strict: true) === true
+			|| preg_match($refusedCalls, (string)($section['expression'] ?? '')) === 1;
+	}//end refusesCounting()
 
 	/**
 	 * Run the query on every pair and add the answers up.
@@ -113,7 +126,7 @@ final class ReportInstanceObjects {
 	private function answers(AggregationQuery $query): array {
 		$answers = [];
 		foreach ($this->pairs() as $pair) {
-			$answer = $this->answer(pair: $pair, query: $query);
+			$answer = $this->runner->of(pair: $pair, query: $query);
 			if ($answer !== null) {
 				$answers[] = $answer;
 			}
@@ -135,22 +148,6 @@ final class ReportInstanceObjects {
 
 		return $pairs;
 	}//end pairs()
-
-	/**
-	 * One pair's answer, null when the reader may not aggregate it or it no longer resolves.
-	 *
-	 * @param array{0: string, 1: string} $pair  The register id and the schema id.
-	 * @param AggregationQuery            $query The query.
-	 *
-	 * @return array<string, mixed>|null The runner's envelope.
-	 */
-	private function answer(array $pair, AggregationQuery $query): ?array {
-		try {
-			return $this->runner->runAdhocByRef(registerRef: $pair[0], schemaRef: $pair[1], query: $query);
-		} catch (NotAuthorizedException | RuntimeException) {
-			return null;
-		}
-	}//end answer()
 
 	/**
 	 * The sum of the ungrouped answers.

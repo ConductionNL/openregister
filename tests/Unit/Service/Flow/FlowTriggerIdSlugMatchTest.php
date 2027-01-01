@@ -87,7 +87,6 @@ use Psr\Log\NullLogger;
 #[UsesClass(\OCA\OpenRegister\Service\Flow\FlowExecution::class)]
 #[UsesClass(\OCA\OpenRegister\Service\Flow\FlowLocatorStores::class)]
 #[UsesClass(\OCA\OpenRegister\Service\Flow\FlowRunQueueOptions::class)]
-#[UsesClass(\OCA\OpenRegister\Service\Flow\FlowTrigger::class)]
 #[UsesClass(\OCA\OpenRegister\Db\MagicMapper\StatisticsScope::class)]
 #[UsesClass(\OCA\OpenRegister\Kernel\Contracts\ListQuery::class)]
 #[UsesClass(\OCA\OpenRegister\Db\AfterCommitQueue::class)]

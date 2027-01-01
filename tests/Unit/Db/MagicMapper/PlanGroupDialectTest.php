@@ -6,7 +6,9 @@
  *
  * Set OR_PLAN_PGSQL_DSN (for example `pgsql:host=127.0.0.1;port=5433;dbname=plan;user=postgres`) or
  * OR_PLAN_MYSQL_DSN (for example `mysql:host=127.0.0.1;port=3307;dbname=plan;user=root`) to run the
- * plans on a real server. Without them only the compiled SQL is checked. The tests create and drop
+ * plans on a real server, with OR_PLAN_PGSQL_USER / OR_PLAN_PGSQL_PASSWORD or OR_PLAN_MYSQL_USER /
+ * OR_PLAN_MYSQL_PASSWORD when the server asks for a login the DSN cannot carry (MySQL and MariaDB read
+ * none from a DSN). Without a DSN only the compiled SQL is checked. The tests create and drop
  * their own tables, so point them at a throwaway database.
  *
  * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
@@ -143,7 +145,15 @@ final class PlanGroupDialectTest extends TestCase {
 			$this->markTestSkipped(self::DSN_VARIABLES[$platform].' is not set: no '.$platform.' database to run the plan on.');
 		}
 
-		$pdo = new PDO($dsn, null, null, [PDO::ATTR_ERRMODE => PDO::ERRMODE_EXCEPTION]);
+		// The server's login comes from the DSN where the driver reads it there (PostgreSQL), else from
+		// OR_PLAN_PGSQL_USER / _PASSWORD or OR_PLAN_MYSQL_USER / _PASSWORD (MySQL and MariaDB read none from a DSN).
+		$prefix = substr(self::DSN_VARIABLES[$platform], 0, -strlen('_DSN'));
+		$pdo = new PDO(
+			$dsn,
+			self::login(name: $prefix.'_USER'),
+			self::login(name: $prefix.'_PASSWORD'),
+			[PDO::ATTR_ERRMODE => PDO::ERRMODE_EXCEPTION]
+		);
 		self::seed(pdo: $pdo, platform: $platform);
 
 		$rows = $this->executor(
@@ -163,6 +173,22 @@ final class PlanGroupDialectTest extends TestCase {
 		sort($rows);
 
 		return $rows;
+	}
+
+	/**
+	 * A login part from the environment, or null when it is not set.
+	 *
+	 * @param string $name The environment variable.
+	 *
+	 * @return string|null
+	 */
+	private static function login(string $name): ?string {
+		$value = getenv($name);
+		if ($value === false || $value === '') {
+			return null;
+		}
+
+		return $value;
 	}
 
 	private static function number(mixed $value): mixed {

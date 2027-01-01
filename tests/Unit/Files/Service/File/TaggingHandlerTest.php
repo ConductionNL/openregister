@@ -47,6 +47,9 @@ use RuntimeException;
 #[CoversClass(\OCA\OpenRegister\Files\Service\File\TaggingHandler::class)]
 #[CoversClass(\OCA\OpenRegister\Files\Service\File\TagColour::class)]
 #[UsesClass(\OCA\OpenRegister\Files\Service\File\TagCaller::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\AppInfo\ClassAliasMap::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Files\Service\File\InternalTagHider::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Files\Service\File\NamedTagResolver::class)]
 class TaggingHandlerTest extends TestCase {
 
 	private const LEAD = 'lead-1';

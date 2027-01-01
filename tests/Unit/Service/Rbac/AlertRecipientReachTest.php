@@ -41,6 +41,8 @@ use RuntimeException;
 #[UsesClass(\OCA\OpenRegister\Service\Rbac\CallerContext::class)]
 #[UsesClass(\OCA\OpenRegister\Service\View\ViewAlert::class)]
 #[CoversClass(\OCA\OpenRegister\Service\Rbac\AlertRecipientReach::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Kernel\Contracts\Core\ReachedView::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Kernel\Contracts\Core\ViewerReach::class)]
 class AlertRecipientReachTest extends TestCase {
 
 	/**

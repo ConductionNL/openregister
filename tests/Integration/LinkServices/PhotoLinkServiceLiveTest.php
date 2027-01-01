@@ -6,8 +6,6 @@
  * Runs only in the `requires-app-photos` group, which the requires-app CI
  * job runs with Photos installed (scripts/ci/requires-app-groups.sh).
  *
- * @group requires-app-photos
- *
  * @category Test
  * @package  OCA\OpenRegister\Tests\Integration\LinkServices
  *

@@ -39,8 +39,6 @@ use PHPUnit\Framework\TestCase;
 #[UsesClass(\OCA\OpenRegister\Service\Import\RecordImport\RecordImportTally::class)]
 #[UsesClass(\OCA\OpenRegister\Service\Object\BatchOperationStatus::class)]
 #[UsesClass(\OCA\OpenRegister\Service\Object\SaveObject\StreamingSave::class)]
-#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Contract\ObjectSelection::class)]
-#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Contract\SearchOptions::class)]
 #[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\AppInfo\ClassAliasMap::class)]
 class RecordImportServiceTailTest extends TestCase {
 

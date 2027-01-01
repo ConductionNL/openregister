@@ -73,6 +73,7 @@ use UnexpectedValueException;
 #[UsesClass(\OCA\OpenRegister\Service\Form\FormDestinationAccessFindings::class)]
 #[UsesClass(\OCA\OpenRegister\Service\Form\FormFieldValueFindings::class)]
 #[UsesClass(\OCA\OpenRegister\Service\Form\FormRequiredFindings::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Service\Flow\FlowFieldPath::class)]
 final class UserTaskConfigReadingTest extends TestCase {
 
 	/**

@@ -49,28 +49,28 @@ class ReportDateWindowTest extends TestCase {
 		$period = new ReportPeriod(from: '2026-01-01', to: '2026-03-31');
 		$filter = ['periodId' => '2026-Q1', 'eliminationFlag' => false];
 
-		$this->assertSame($filter, $period->narrow(filter: $filter, field: ReportDateWindow::NONE));
+		$this->assertSame(expected: $filter, actual: $period->narrow(filter: $filter, field: ReportDateWindow::NONE));
 	}//end testWithoutADateWindowTheFilterIsLeftAsItIs()
 
 	public function testWithADateFieldThePeriodStillNarrows(): void {
 		$period = new ReportPeriod(from: '2026-01-01', to: '2026-03-31');
 
 		$this->assertSame(
-			['periodId' => '2026-Q1', 'postingDate' => ['gte' => '2026-01-01', 'lt' => '2026-04-01']],
-			$period->narrow(filter: ['periodId' => '2026-Q1'], field: 'postingDate')
+			expected: ['periodId' => '2026-Q1', 'postingDate' => ['gte' => '2026-01-01', 'lt' => '2026-04-01']],
+			actual: $period->narrow(filter: ['periodId' => '2026-Q1'], field: 'postingDate')
 		);
 	}//end testWithADateFieldThePeriodStillNarrows()
 
 	public function testASectionTakesTheTemplatesNoneUnlessItNamesItsOwnField(): void {
 		$template = self::template();
 
-		$this->assertTrue(ReportDateWindow::hasNoWindow(template: $template, section: $template['sections'][0]));
-		$this->assertFalse(ReportDateWindow::hasNoWindow(template: $template, section: ['dateField' => 'bookedAt']));
-		$this->assertFalse(ReportDateWindow::hasNoWindow(template: ['dateField' => 'bookedAt'], section: []));
-		$this->assertTrue(ReportDateWindow::hasNoWindow(template: [], section: ['dateField' => 'none']));
+		$this->assertTrue(condition: ReportDateWindow::hasNoWindow(template: $template, section: $template['sections'][0]));
+		$this->assertFalse(condition: ReportDateWindow::hasNoWindow(template: $template, section: ['dateField' => 'bookedAt']));
+		$this->assertFalse(condition: ReportDateWindow::hasNoWindow(template: ['dateField' => 'bookedAt'], section: []));
+		$this->assertTrue(condition: ReportDateWindow::hasNoWindow(template: [], section: ['dateField' => 'none']));
 		$this->assertSame(
-			'none',
-			(new ReportSectionSource(template: $template, section: $template['sections'][0]))->dateField
+			expected: 'none',
+			actual: (new ReportSectionSource(template: $template, section: $template['sections'][0]))->dateField
 		);
 	}//end testASectionTakesTheTemplatesNoneUnlessItNamesItsOwnField()
 
@@ -92,8 +92,8 @@ class ReportDateWindowTest extends TestCase {
 		$template = self::template();
 		$section  = array_merge($template['sections'][0], $option);
 
-		$this->expectException(InvalidArgumentException::class);
-		$this->expectExceptionMessage($named);
+		$this->expectException(exception: InvalidArgumentException::class);
+		$this->expectExceptionMessage(message: $named);
 		ReportDateWindow::assertSection(template: $template, section: $section);
 	}//end testADatedOptionIsRefusedBeforeAnythingIsRead()
 
@@ -103,20 +103,20 @@ class ReportDateWindowTest extends TestCase {
 		ReportDateWindow::assertSection(template: $template, section: ['years' => 1]);
 		ReportDateWindow::assertSection(template: ['dateField' => 'bookedAt'], section: ['type' => 'series', 'interval' => 'month', 'years' => 3]);
 
-		$this->addToAssertionCount(1);
+		$this->addToAssertionCount(count: 1);
 	}//end testDatedOptionsStayAllowedWithADateWindowOrWhenSwitchedOff()
 
 	public function testAScheduleRendersItWithItsParametersAndNoWindowApplies(): void {
 		$object = new ObjectEntity();
 		$object->setObject(self::template());
-		$finder = $this->createMock(MagicObjectFinderInterface::class);
+		$finder = $this->createMock(type: MagicObjectFinderInterface::class);
 		$finder->method('find')->willReturn($object);
-		$generator = $this->createMock(ReportTemplateGenerator::class);
+		$generator = $this->createMock(type: ReportTemplateGenerator::class);
 		$generator->expects($this->once())->method('generate')
 			->with(
-				$this->callback(static fn (array $t): bool => $t['dateField'] === 'none' && $t['dataSource']['filters'] === ['periodId' => '2026-Q1']),
+				$this->callback(callback: static fn (array $t): bool => $t['dateField'] === 'none' && $t['dataSource']['filters'] === ['periodId' => '2026-Q1']),
 				$this->callback(
-					static fn (ReportPeriod $p): bool => $p->narrow(filter: ['periodId' => '2026-Q1'], field: 'none') === ['periodId' => '2026-Q1']
+					callback: static fn (ReportPeriod $p): bool => $p->narrow(filter: ['periodId' => '2026-Q1'], field: 'none') === ['periodId' => '2026-Q1']
 				),
 				'csv'
 			)
@@ -127,6 +127,6 @@ class ReportDateWindowTest extends TestCase {
 			now: new DateTimeImmutable('2026-04-02 08:00')
 		);
 
-		$this->assertSame('a,b', $result['bytes']);
+		$this->assertSame(expected: 'a,b', actual: $result['bytes']);
 	}//end testAScheduleRendersItWithItsParametersAndNoWindowApplies()
 }//end class

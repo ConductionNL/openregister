@@ -25,9 +25,11 @@ namespace OCA\OpenRegister\Tests\Unit\Service\Object;
 use OCA\OpenRegister\Db\ObjectEntity;
 use OCA\OpenRegister\Service\Object\DeletionTarget;
 use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 
 #[CoversClass(DeletionTarget::class)]
+#[UsesClass(\OCA\OpenRegister\Db\ObjectEntity::class)]
 class DeletionTargetTest extends TestCase {
 
 	private function target(?string $register, ?string $schema): DeletionTarget {

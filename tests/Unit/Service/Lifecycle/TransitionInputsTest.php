@@ -15,12 +15,16 @@ declare(strict_types=1);
 namespace OCA\OpenRegister\Tests\Unit\Service\Lifecycle;
 
 use OCA\OpenRegister\Exception\InvalidTransitionInputException;
+use OCA\OpenRegister\Service\Lifecycle\BoundedSubmission;
 use OCA\OpenRegister\Service\Lifecycle\TransitionInputs;
 use OCA\OpenRegister\Service\Lifecycle\TransitionSubmission;
 use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 
 #[CoversClass(\OCA\OpenRegister\Service\Lifecycle\TransitionInputs::class)]
+#[CoversClass(\OCA\OpenRegister\Service\Lifecycle\BoundedSubmission::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Lifecycle\TransitionSubmission::class)]
 final class TransitionInputsTest extends TestCase {
 	public function testNormaliseSkipsMalformedEntriesAndLetsALaterDeclarationWin(): void {
 		$declared = (new TransitionInputs())->normalise(inputs: [
@@ -111,8 +115,10 @@ final class TransitionInputsTest extends TestCase {
 	public function testMergeIntoPutsTheAcceptedValuesIntoTheObjectData(): void {
 		$merged = (new TransitionInputs())->mergeInto(
 			objectData: ['title' => 'Case', 'reason' => 'old'],
-			inputs: [['field' => 'reason', 'required' => true]],
-			submission: new TransitionSubmission(action: 'close', data: ['reason' => 'new'])
+			bounded: new BoundedSubmission(
+				inputs: [['field' => 'reason', 'required' => true]],
+				submission: new TransitionSubmission(action: 'close', data: ['reason' => 'new'])
+			)
 		);
 
 		self::assertSame(expected: 'Case', actual: $merged['title']);

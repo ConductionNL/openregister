@@ -23,13 +23,11 @@ namespace OCA\OpenRegister\Tests\Unit\Db;
 use OCA\OpenRegister\Db\DbRegistrar;
 use OCA\OpenRegister\Db\TranslationSourceLanguageBackfill;
 use OCA\OpenRegister\Kernel\Contracts\Core\TranslationSourceLanguageBackfillInterface;
+use PHPUnit\Framework\Attributes\CoversNothing;
 use PHPUnit\Framework\TestCase;
 use ReflectionClass;
 
-/**
- * @coversNothing
- * @uses \OCA\OpenRegister\AppInfo\ClassAliasMap
- */
+#[CoversNothing]
 class TranslationSourceLanguageBackfillContractTest extends TestCase {
 
 	/**

@@ -23,12 +23,11 @@ namespace OCA\OpenRegister\Tests\Unit\Listener;
 use OCA\OpenRegister\Kernel\Contracts\Core\UniqueConstraintListenerInterface;
 use OCA\OpenRegister\Listener\CoreListenerRegistrar;
 use OCA\OpenRegister\Listener\UniqueConstraintListener;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 use ReflectionClass;
 
-/**
- * @covers \OCA\OpenRegister\Listener\UniqueConstraintListener
- */
+#[CoversClass(\OCA\OpenRegister\Listener\UniqueConstraintListener::class)]
 class UniqueConstraintContractTest extends TestCase {
 
 	/**

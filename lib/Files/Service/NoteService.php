@@ -310,6 +310,21 @@ class NoteService implements NoteServiceInterface {
 	}//end auditEdit()
 
 	/**
+	 * Record on the object that a note was created on it.
+	 *
+	 * @param ObjectEntityInterface $object The object the note hangs on
+	 * @param array<string, mixed>  $note   The created note as createNote() returned it
+	 *
+	 * @return bool True when an audit entry was written
+	 *
+	 * @spec openspec/specs/object-interactions/spec.md
+	 */
+	#[\Override]
+	public function auditCreate(ObjectEntityInterface $object, array $note): bool {
+		return $this->versions->auditCreate(object: StoredEntity::object(object: $object), note: $note);
+	}//end auditCreate()
+
+	/**
 	 * Merge each note's edit summary onto it.
 	 *
 	 * @param array<int, array<string, mixed>> $notes The notes to enrich

@@ -44,8 +44,8 @@ class PatchOperationTest extends TestCase {
 	 */
 	public function testSetWritesNestedValues(): void {
 		$data = (new PatchOperation(op: 'set', path: '/adres/straat', value: 'Kerkstraat'))->applyTo(data: ['adres' => 'oud']);
-		$this->assertSame(['adres' => ['straat' => 'Kerkstraat']], $data);
-		$this->assertSame(['bouwjaar' => 1950], (new PatchOperation(op: 'set', path: '/bouwjaar', value: 1950))->applyTo(data: ['bouwjaar' => 1900]));
+		$this->assertSame(expected: ['adres' => ['straat' => 'Kerkstraat']], actual: $data);
+		$this->assertSame(expected: ['bouwjaar' => 1950], actual: (new PatchOperation(op: 'set', path: '/bouwjaar', value: 1950))->applyTo(data: ['bouwjaar' => 1900]));
 	}//end testSetWritesNestedValues()
 
 	/**
@@ -54,10 +54,10 @@ class PatchOperationTest extends TestCase {
 	 * @return void
 	 */
 	public function testAppendAndPullChangeLists(): void {
-		$this->assertSame(['tags' => ['a']], (new PatchOperation(op: 'append', path: '/tags', value: 'a'))->applyTo(data: []));
-		$this->assertSame(['tags' => ['a', 'b']], (new PatchOperation(op: 'append', path: '/tags', value: 'b'))->applyTo(data: ['tags' => [3 => 'a']]));
-		$this->assertSame(['tags' => ['b']], (new PatchOperation(op: 'pull', path: '/tags', value: 'a'))->applyTo(data: ['tags' => ['a', 'b', 'a']]));
-		$this->assertSame([], (new PatchOperation(op: 'pull', path: '/tags', value: 'a'))->applyTo(data: []));
+		$this->assertSame(expected: ['tags' => ['a']], actual: (new PatchOperation(op: 'append', path: '/tags', value: 'a'))->applyTo(data: []));
+		$this->assertSame(expected: ['tags' => ['a', 'b']], actual: (new PatchOperation(op: 'append', path: '/tags', value: 'b'))->applyTo(data: ['tags' => [3 => 'a']]));
+		$this->assertSame(expected: ['tags' => ['b']], actual: (new PatchOperation(op: 'pull', path: '/tags', value: 'a'))->applyTo(data: ['tags' => ['a', 'b', 'a']]));
+		$this->assertSame(expected: [], actual: (new PatchOperation(op: 'pull', path: '/tags', value: 'a'))->applyTo(data: []));
 	}//end testAppendAndPullChangeLists()
 
 	/**
@@ -66,9 +66,9 @@ class PatchOperationTest extends TestCase {
 	 * @return void
 	 */
 	public function testUnsetClearsOnlyTheMatchingValue(): void {
-		$this->assertSame(['naam' => null], (new PatchOperation(op: 'unset', path: '/naam', value: 'Huis'))->applyTo(data: ['naam' => 'Huis']));
-		$this->assertSame(['naam' => 'Schuur'], (new PatchOperation(op: 'unset', path: '/naam', value: 'Huis'))->applyTo(data: ['naam' => 'Schuur']));
-		$this->assertSame([], (new PatchOperation(op: 'unset', path: '/naam', value: 'Huis'))->applyTo(data: []));
+		$this->assertSame(expected: ['naam' => null], actual: (new PatchOperation(op: 'unset', path: '/naam', value: 'Huis'))->applyTo(data: ['naam' => 'Huis']));
+		$this->assertSame(expected: ['naam' => 'Schuur'], actual: (new PatchOperation(op: 'unset', path: '/naam', value: 'Huis'))->applyTo(data: ['naam' => 'Schuur']));
+		$this->assertSame(expected: [], actual: (new PatchOperation(op: 'unset', path: '/naam', value: 'Huis'))->applyTo(data: []));
 	}//end testUnsetClearsOnlyTheMatchingValue()
 
 	/**
@@ -77,7 +77,7 @@ class PatchOperationTest extends TestCase {
 	 * @return void
 	 */
 	public function testEmptyPathChangesNothing(): void {
-		$this->assertSame(['a' => 1], (new PatchOperation(op: 'set', path: '/', value: 2))->applyTo(data: ['a' => 1]));
+		$this->assertSame(expected: ['a' => 1], actual: (new PatchOperation(op: 'set', path: '/', value: 2))->applyTo(data: ['a' => 1]));
 	}//end testEmptyPathChangesNothing()
 
 	/**
@@ -90,7 +90,7 @@ class PatchOperationTest extends TestCase {
 		$patch->add(operation: new PatchOperation(op: 'set', path: '/naam', value: 'Huis'));
 		$patch->add(operation: new PatchOperation(op: 'unset', path: '/naam', value: 'Huis'));
 		$patch->add(operation: new PatchOperation(op: 'append', path: '/tags', value: 'x'));
-		$this->assertSame([['op' => 'set', 'path' => '/naam', 'value' => 'Huis'], ['op' => 'unset', 'path' => '/naam', 'value' => 'Huis'], ['op' => 'append', 'path' => '/tags', 'value' => 'x']], $patch->operations());
-		$this->assertSame(['naam' => null, 'tags' => ['x']], $patch->applyTo(data: []));
+		$this->assertSame(expected: [['op' => 'set', 'path' => '/naam', 'value' => 'Huis'], ['op' => 'unset', 'path' => '/naam', 'value' => 'Huis'], ['op' => 'append', 'path' => '/tags', 'value' => 'x']], actual: $patch->operations());
+		$this->assertSame(expected: ['naam' => null, 'tags' => ['x']], actual: $patch->applyTo(data: []));
 	}//end testObjectPatchAppliesInOrder()
 }//end class

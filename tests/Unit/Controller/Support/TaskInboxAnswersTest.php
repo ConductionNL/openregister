@@ -39,6 +39,7 @@ use OCP\IRequest;
 use OCP\IUser;
 use OCP\IUserSession;
 use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use RuntimeException;
 
@@ -46,6 +47,9 @@ use RuntimeException;
  * The caller's task inbox page: session, page window, scope and states.
  */
 #[CoversClass(\OCA\OpenRegister\Controller\Support\TaskInboxAnswers::class)]
+#[UsesClass(\OCA\OpenRegister\Controller\Support\TasksControllerServices::class)]
+#[UsesClass(\OCA\OpenRegister\Controller\Support\TasksDomain::class)]
+#[UsesClass(\OCA\OpenRegister\Controller\Support\TasksPlatform::class)]
 class TaskInboxAnswersTest extends TestCase {
 	/**
 	 * @var array<int, array{0: TaskInboxCriteria, 1: TaskInboxPage}> What the inbox was asked.

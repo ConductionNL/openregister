@@ -49,6 +49,7 @@ use RuntimeException;
 #[UsesClass(\OCA\OpenRegister\Service\Rbac\ViewShareResolver::class)]
 #[UsesClass(\OCA\OpenRegister\Kernel\Contracts\Core\ViewerReach::class)]
 #[UsesClass(\OCA\OpenRegister\AppInfo\ClassAliasMap::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Db\Tenancy\OrganisationFilterOptions::class)]
 final class ViewMapperListQueriesGoldenTest extends TestCase {
 	use RecordsQueries;
 

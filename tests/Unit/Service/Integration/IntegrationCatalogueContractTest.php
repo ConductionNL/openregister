@@ -25,12 +25,10 @@ use OCA\OpenRegister\Kernel\Contracts\Integrations\IntegrationCatalogueInterface
 use OCA\OpenRegister\Service\Integration\IntegrationRegistry;
 use OCA\OpenRegister\Service\Integration\IntegrationWiring;
 use PHPUnit\Framework\Attributes\CoversNothing;
-use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use ReflectionClass;
 
 #[CoversNothing]
-#[UsesClass(\OCA\OpenRegister\AppInfo\ClassAliasMap::class)]
 class IntegrationCatalogueContractTest extends TestCase {
 
 	/**
