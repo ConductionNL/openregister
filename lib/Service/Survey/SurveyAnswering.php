@@ -296,9 +296,12 @@ class SurveyAnswering {
 	public function recordUse(SurveyAnswerVisit $visit, string $act, ?string $ipAddress): void {
 		$this->links->recordObjectUse(
 			link: $visit->link,
-			object: $visit->invitation,
-			use: new ObjectLinkUse(act: $act, ipAddress: $ipAddress),
-			context: ['survey' => (string)(((array)$visit->invitation->getObject())['survey'] ?? '')]
+			use: new ObjectLinkUse(
+				object: $visit->invitation,
+				act: $act,
+				ipAddress: $ipAddress,
+				context: ['survey' => (string)(((array)$visit->invitation->getObject())['survey'] ?? '')]
+			)
 		);
 	}//end recordUse()
 
