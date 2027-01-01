@@ -146,20 +146,20 @@ class ObjectTaskRecord {
 	 * @spec openspec/specs/flow-tasks/spec.md#requirement-a-consuming-app-reads-the-tasks-on-its-object
 	 */
 	public function __construct(ObjectTaskFields $fields) {
-		$this->uuid           = $fields->uuid;
-		$this->title          = $fields->title;
-		$this->kind           = $fields->kind;
+		$this->uuid = $fields->uuid;
+		$this->title = $fields->title;
 		$this->workflowStepId = $fields->workflowStepId;
-		$this->state          = $fields->state;
-		$this->isTerminal     = $fields->isTerminal;
-		$this->outcome        = $fields->outcome;
-		$this->metadata       = $fields->metadata;
-		$this->assignee       = $fields->assignee;
-		$this->decidedBy      = $fields->decidedBy;
-		$this->onBehalfOf     = $fields->onBehalfOf;
-		$this->mandate        = $fields->mandate;
-		$this->createdAt      = $fields->createdAt;
-		$this->dueAt          = $fields->dueAt;
-		$this->decidedAt      = $fields->decidedAt;
+		$this->state = $fields->state;
+		$this->isTerminal = $fields->isTerminal;
+		$this->outcome = $fields->outcome;
+		$this->assignee = $fields->assignee;
+		$this->decidedBy = $fields->decidedBy;
+		$this->onBehalfOf = $fields->onBehalfOf;
+		$this->mandate = $fields->mandate;
+		$this->decidedAt = $fields->decidedAt;
+		$this->createdAt = $fields->createdAt;
+		$this->kind = $fields->kind;
+		$this->dueAt = $fields->dueAt;
+		$this->metadata = $fields->metadata;
 	}//end __construct()
 }//end class
