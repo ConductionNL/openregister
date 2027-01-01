@@ -2621,3 +2621,7 @@ pat-check rc as=Rubenclaude-conduction expected=Rubenclaude-conduction pat=prese
 2027-01-01T19:29:48Z rc-1 start pat-check rc as=Rubenclaude-conduction expected=Rubenclaude-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL config skill:yes reviewskill:yes
 2027-01-01T19:37:49Z rc-2 start pat-check rc as=Rubenclaude-conduction expected=Rubenclaude-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL config skill:yes reviewskill:yes
 2027-01-01T19:45:15Z rc-3 start pat-check rc as=Rubenclaude-conduction expected=Rubenclaude-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL config skill:yes reviewskill:yes
+2027-01-01T20:04:38Z rc-3 end ConductionNL/pipelinq#6880 PR #7088 opened (weekly review page is manifest config); decidiq#3755 fixed (phpunit warning, e2e files split out)
+2027-01-01T20:15:13Z rc-3 end ConductionNL/keepiq#3273 first slice pushed (lib bump + openspec change), claim kept; approved openregister#23983
+2027-01-01T20:20:56Z rc-3 end reviews: openregister#23983, filinq#3565, #3562, #3563, #3561 approved; openregister#18584 left (superseded by #18775, needs its author to close)
+- 2027-01-01T20:20:56Z rc-3 run-end 43m reason:other: time used after 5 approvals, 1 PR opened, 1 slice pushed; review queue held only a superseded change request stories:ConductionNL/pipelinq#6880,ConductionNL/keepiq#3273
