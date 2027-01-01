@@ -2674,3 +2674,6 @@ pat-check rc as=Rubenclaude-conduction expected=Rubenclaude-conduction pat=prese
 2027-01-01T21:51:54Z rc-4 start pat-check rc as=Rubenclaude-conduction verdict=NO-GRAPHQL config skill:yes reviewskill:no
 2027-01-01T22:11:33Z rc-7 start pat-check rc as=Rubenclaude-conduction expected=Rubenclaude-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL config skill:yes reviewskill:yes
 2027-01-01T22:18:41Z rc-8 start pat-check rc as=Rubenclaude-conduction expected=Rubenclaude-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL config skill:yes reviewskill:yes
+2027-01-01T22:51:38Z rc-8 end ConductionNL/filinq#3522 PR #3583 into feature/test-coverage: 8 of 10 scenarios proven (73 to 65 uncovered), 2 folder scenarios reported to #3572
+2027-01-01T22:51:38Z rc-8 end ConductionNL/shillinq#4303 progress only (parity test mapped, template import 404 on a live stack), claim kept
+- 2027-01-01T22:51:38Z rc-8 run-end 36m reason:other: past 35m with the story claimed and its next step noted; reviews learniq#4662 FIXED (210a7f6), openregister#23592 APPROVE (promotion), shillinq#5542 fix pushed (50c783e) but held over a red gate-53 and unclaimed; openregister#19614 changes row left (superseded, author should close) stories:ConductionNL/filinq#3522,ConductionNL/shillinq#4303
