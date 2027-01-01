@@ -60,6 +60,11 @@ use OCA\OpenRegister\Listener\Support\NotifyPushPlatform;
 #[UsesClass(\OCA\OpenRegister\Event\ObjectUpdatedEvent::class)]
 #[UsesClass(\OCA\OpenRegister\Listener\Support\NotifyPushPlatform::class)]
 #[UsesClass(\OCA\OpenRegister\Listener\Support\PushSlugResolver::class)]
+#[UsesClass(\OCA\OpenRegister\AppInfo\ClassAliasMap::class)]
+#[UsesClass(\OCA\OpenRegister\Kernel\Contracts\Objects\QuietWrites::class)]
+#[UsesClass(\OCA\OpenRegister\Listener\CollectionHint::class)]
+#[UsesClass(\OCA\OpenRegister\Listener\NotifyPushBatch::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Object\PermissionCheckOptions::class)]
 class NotifyPushListenerTest extends TestCase {
 
 	/**

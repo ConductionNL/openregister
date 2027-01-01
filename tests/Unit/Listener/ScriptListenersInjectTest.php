@@ -66,13 +66,6 @@ use ReflectionProperty;
 #[UsesClass(\OCA\OpenRegister\AppInfo\ClassAliasMap::class)]
 #[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Db\RegisterListing::class)]
 #[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Kernel\Contracts\ListQuery::class)]
-#[CoversClass(\OCA\OpenRegister\Listener\FilesSidebarListener::class)]
-#[CoversClass(\OCA\OpenRegister\Listener\MailAppScriptListener::class)]
-#[CoversClass(\OCA\OpenRegister\Listener\TalkAppScriptListener::class)]
-#[UsesClass(\OCA\OpenRegister\Service\EntryScripts::class)]
-#[UsesClass(\OCA\OpenRegister\Service\ScriptManifestLoader::class)]
-#[UsesClass(\OCA\OpenRegister\Db\Register::class)]
-#[UsesClass(\OCA\OpenRegister\AppInfo\ClassAliasMap::class)]
 class ScriptListenersInjectTest extends TestCase {
 
 	private const FILES_EVENT = 'OCA\Files\Event\LoadAdditionalScriptsEvent';

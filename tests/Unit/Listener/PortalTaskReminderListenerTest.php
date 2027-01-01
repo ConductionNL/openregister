@@ -37,13 +37,6 @@ use Psr\Log\NullLogger;
 /**
  * A stand-in for flow-business-timers' fired event, with its published surface.
  */
-#[CoversClass(\OCA\OpenRegister\Listener\PortalTaskReminderListener::class)]
-#[UsesClass(\OCA\OpenRegister\Db\Task::class)]
-#[UsesClass(\OCA\OpenRegister\Db\PortalTaskDelivery::class)]
-#[UsesClass(\OCA\OpenRegister\Db\FlowTimer::class)]
-#[UsesClass(\OCA\OpenRegister\Event\FlowTimerFiredEvent::class)]
-#[UsesClass(\OCA\OpenRegister\Service\Flow\Timer\EscalationNotice::class)]
-#[UsesClass(\OCA\OpenRegister\Service\Flow\Timer\TimerFiring::class)]
 final class FakeTimerFiredEvent extends Event {
 
 	/**
@@ -98,6 +91,7 @@ final class FakeTimerFiredEvent extends Event {
 #[UsesClass(\OCA\OpenRegister\Event\FlowTimerFiredEvent::class)]
 #[UsesClass(\OCA\OpenRegister\Service\Flow\Timer\EscalationNotice::class)]
 #[UsesClass(\OCA\OpenRegister\Service\Flow\Timer\TimerFiring::class)]
+#[UsesClass(\OCA\OpenRegister\AppInfo\ClassAliasMap::class)]
 class PortalTaskReminderListenerTest extends TestCase {
 
 	/**
