@@ -127,11 +127,13 @@ the schema's authored `authorization.read` rules.
   used to reach that count
 - @e2e exclude behaviour with no screen of its own, asserted by the unit test named after this scenario; asserted by phpunit:Db\MagicMapper\MagicRbacConfidentialityTest::testBelowClearanceOnlyReleasedRowsOfTheTierAreListedAndCounted and ::testTheQueryBuilderPathAndsTheTerm (the term is in the query, so no PHP post-filter)
 
-#### Scenario: The query-level rule joins the authored read rules
-- **GIVEN** the `besluit` schema also declares an authored `authorization.read` rule
+#### Scenario: The query-level rule narrows the authored read rules
+- **GIVEN** the `besluit` schema declares an authored `authorization.read` rule and an `x-openregister-confidentiality` block
 - **WHEN** a caller lists `besluit` objects
 - **THEN** the classification rule MUST be applied through the same query-level mechanism `row-field-level-security`'s conditional rules use
-- **AND** an object MUST be listed when either the classification rule or an authored read rule admits it
+- **AND** an object MUST be listed only when the authored read rule admits it and the classification rule admits it, both applied in the query
+- **AND** the confidentiality block MUST never widen what the authored read rules admit
+- @e2e exclude behaviour with no screen of its own, asserted by the unit test named after this scenario; asserted by phpunit:Db\MagicMapper\MagicRbacConfidentialityTest::testTheBlockNeverWidensTheSchemasAuthorization
 
 ### Requirement: A malformed confidentiality annotation MUST fail closed, not silently permit access
 Unlike the other advisory `x-openregister-*` annotations, a schema whose
