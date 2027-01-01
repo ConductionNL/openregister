@@ -187,8 +187,9 @@ def cmd_next(a):
     a.login = a.login or a.assignee
     cont = []
     for i in search(f"org:{ORG} is:issue is:open label:story label:status:claimed {NOT_WAITING} assignee:{a.assignee}", 1):
-        h = claimlock.holder(ref(i), CLAIM_HOURS)
-        if not h or h[0] == a.worker:
+        # Only stories no worker is on: one this worker claimed earlier in the same run is its own work already, and
+        # offering it again made `next` return the same story over and over (1 Jan 2027: rc-2, rc-3).
+        if not claimlock.holder(ref(i), CLAIM_HOURS):
             cont.append(i)
     # Three pages (300 stories) cover NEXT_TRIES; ten pages per worker hit GitHub's secondary rate limit (1 Jan 2027).
     candidates = cont + ready(f"assignee:{a.assignee}", a.model, 1) + ready("no:assignee", a.model, 3)
