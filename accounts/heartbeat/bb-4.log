@@ -2018,3 +2018,4 @@ pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=prese
 2027-01-01T17:04:56Z bb-4 start pat-check bb as=bobdebouwer-conduction verdict=NO-GRAPHQL config skill:yes reviewskill:no
 2027-01-01T17:18:29Z bb-4 end ConductionNL/portaliq#6202 PR #6213 opened (packages calculator); dossiq#11014 slices PR #11335 and #11336; pipelinq#6371 main merged, re-review requested
 - 2027-01-01T17:18:29Z bb-4 run-end 20m reason:other: clock in sandbox barely advanced, stopped after three PRs and a branch fix stories:ConductionNL/portaliq#6202,ConductionNL/dossiq#11014,ConductionNL/dossiq#11020
+2027-01-01T19:06:11Z bb-4 start pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL config skill:yes reviewskill:yes
