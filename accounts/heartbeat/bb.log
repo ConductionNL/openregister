@@ -3473,6 +3473,17 @@ pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=prese
 2027-01-01T12:45:18Z bb-6 end ConductionNL/dossiq#11020 slices: PRs 11236 11237 11238 11239 11241 11243 11244 11245; reviews: dossiq#11234 APPROVE, pipelinq#6872 FIXED (conflict), portaliq#6164 APPROVE (promotion)
 - 2027-01-01T12:45:18Z bb-6 run-end 27m reason:other: ladder exhausted for what I could build; remaining cleanup slices are drift or need a stack stories:ConductionNL/dossiq#11020
 2027-01-01T12:26:39Z bb-7 start pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL config skill:yes reviewskill:yes
+2027-01-01T13:02:25Z bb-7 end ConductionNL/decidiq#3660 UI slice pushed (links widget, live meeting, agenda, minutes); nextcloud-vue#3956 opened for the schema blocker; reviews: openregister#21984 APPROVE, integriq#5499 APPROVE, nextcloud-vue#3842 CHANGES
+- 2027-01-01T13:02:25Z bb-7 run-end 36m reason:other: 8 min left, below the 10 a small review needs; decidiq#3660 next step waits on nextcloud-vue#3956 stories:ConductionNL/openregister#21984,ConductionNL/integriq#5499,ConductionNL/nextcloud-vue#3842,ConductionNL/decidiq#3660,ConductionNL/nextcloud-vue#3955
 2027-01-01T12:31:56Z bb-8 start pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL config skill:yes reviewskill:yes
 2027-01-01T12:48:57Z bb-8 end ConductionNL/integriq#6264 closed (main green); decidiq#3647 linked to nextcloud-vue#3950 and released; opened nextcloud-vue#3954 and decidiq#3731 for decidiq#3660
 - 2027-01-01T12:48:57Z bb-8 run-end 46m reason:story-done-next-taken stories:ConductionNL/integriq#6264,ConductionNL/decidiq#3647,ConductionNL/decidiq#3660
+2027-01-01T13:11:41Z bb-5 start pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL config skill:yes reviewskill:yes
+- 2027-01-01T13:26:57Z bb-5 reviews posted: openregister#16492 APPROVE, humaniq#2260 APPROVE, dossiq#11246 APPROVE, dossiq#11280 APPROVE, humaniq#2261 APPROVE
+- 2027-01-01T13:32:37Z bb-5 end ConductionNL/versioniq#1207 slice PR #1617 (ApiController input parsers test); also reviews: pipelinq#6900, #6901 APPROVE
+- 2027-01-01T13:32:37Z bb-5 run-end 25m reason:other: budget of steps used, queue mostly claimed by siblings stories:ConductionNL/versioniq#1207
+2027-01-01T13:20:14Z bb-6 start pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL config skill:yes reviewskill:yes
+- 2027-01-01T13:30:42Z bb-6 review buildiq#2972 CHANGES, humaniq#2261 APPROVE, dossiq#11246 APPROVE; portaliq#6161 post refused by safety check (body overstated the read), unclaimed
+- 2027-01-01T13:30:42Z bb-6 run-end 17m reason:other: review post refused by auto mode classifier (portaliq#6161), unclaimed per rule; stories:none
+2027-01-01T13:26:08Z bb-7 start pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL config skill:yes reviewskill:yes
+2027-01-01T13:32:09Z bb-8 start pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL config skill:yes reviewskill:yes
