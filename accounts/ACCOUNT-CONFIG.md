@@ -23,7 +23,7 @@ then configured from a laptop session in Ruben's window (routine changes need hi
 | cx | unknown | unknown | | out of tokens until 2 Jan 04:00 CET |
 | dd | unknown | unknown | | out of tokens until 2 Jan 19:00 CET |
 | jc | yes (routines verified 2026-12-31 11:59Z) | see start lines | 2026-12-31 11:59Z | |
-| rc | unknown | unknown | | out of tokens until 31 Dec 22:00 CET |
+| rc | yes (routines verified 2027-01-01 12:07Z) | see start lines | 2027-01-01 12:07Z | |
 | rn | unknown | unknown | | out of tokens until 2 Jan 10:00 CET |
 
 Review-skill enforcement (`accounts/review-skill-enforce.txt` = `on`) is switched on only when every account that is
