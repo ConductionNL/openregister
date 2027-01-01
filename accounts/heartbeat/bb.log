@@ -3653,3 +3653,5 @@ pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=prese
 2027-01-01T22:17:38Z bb-2 end ConductionNL/launchpad#5376 PR #5397 opened (5 of 8 scenarios covered, 3 left, claim kept)
 - 2027-01-01T22:17:38Z bb-2 run-end 37m reason:other: story slice pushed with PR, claim kept for the remaining 3 scenarios stories:launchpad#5376
 2027-01-01T22:20:09Z bb-6 start pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL config skill:yes reviewskill:no
+2027-01-01T22:21:07Z bb-2 end ConductionNL/filinq#3527 PR #3580 opened (1 of 2 scenarios, claim kept)
+- 2027-01-01T22:21:07Z bb-2 run-end 31m reason:story-done-next-taken stories:launchpad#5376,filinq#3527
