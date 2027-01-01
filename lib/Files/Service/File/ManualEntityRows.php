@@ -40,4 +40,22 @@ final class ManualEntityRows {
 		public readonly ManualEntityAuditRows $audit,
 	) {
 	}//end __construct()
+
+	/**
+	 * The two writers over the mappers a manual entity call was given.
+	 *
+	 * @param ManualEntityCatalogue $catalogue The entity catalogue and relation mapper.
+	 * @param ManualEntityRecording $recording The audit trail mapper.
+	 * @param ManualEntityContext   $context   The capacity a new relation row is stamped with.
+	 *
+	 * @return self
+	 *
+	 * @spec openspec/specs/entity-relation-grondslagen/spec.md
+	 */
+	public static function of(ManualEntityCatalogue $catalogue, ManualEntityRecording $recording, ManualEntityContext $context): self {
+		return new self(
+			relations: new ManualEntityRelationRows(entityRelationMapper: $catalogue->entityRelationMapper, personCapacity: $context->personCapacity),
+			audit: new ManualEntityAuditRows(auditTrailMapper: $recording->auditTrailMapper),
+		);
+	}//end of()
 }//end class

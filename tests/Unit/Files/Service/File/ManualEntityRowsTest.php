@@ -24,11 +24,20 @@ namespace OCA\OpenRegister\Tests\Unit\Files\Service\File;
 
 use OCA\OpenRegister\Db\AuditTrailMapper;
 use OCA\OpenRegister\Files\Service\File\ManualEntityAuditRows;
+use OCA\OpenRegister\Files\Service\File\ManualEntityCatalogue;
+use OCA\OpenRegister\Files\Service\File\ManualEntityContext;
+use OCA\OpenRegister\Files\Service\File\ManualEntityRecording;
 use OCA\OpenRegister\Files\Service\File\ManualEntityRelationRows;
 use OCA\OpenRegister\Files\Service\File\ManualEntityRows;
 use OCA\OpenRegister\Files\Db\EntityRelationMapperInterface;
+use OCA\OpenRegister\Db\AuditTrailMapperInterface;
+use OCA\OpenRegister\Db\GdprEntityMapperInterface;
+use OCA\OpenRegister\Files\Db\ChunkSourceReaderInterface;
+use OCP\Files\IRootFolder;
+use OCP\IDBConnection;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
+use Psr\Log\LoggerInterface;
 
 /**
  * @spec openspec/specs/entity-relation-grondslagen/spec.md
@@ -50,4 +59,28 @@ final class ManualEntityRowsTest extends TestCase {
 		$this->assertSame($relations, $rows->relations);
 		$this->assertSame($audit, $rows->audit);
 	}//end testHoldsTheRelationAndAuditWriters()
+
+	/**
+	 * The factory builds both writers over the mappers of the call's parts.
+	 *
+	 * @return void
+	 */
+	public function testOfBuildsBothWritersFromTheCallParts(): void {
+		$rows = ManualEntityRows::of(
+			catalogue: new ManualEntityCatalogue(
+				gdprEntityMapper: $this->createStub(GdprEntityMapperInterface::class),
+				entityRelationMapper: $this->createStub(EntityRelationMapperInterface::class),
+				chunkMapper: $this->createStub(ChunkSourceReaderInterface::class)
+			),
+			recording: new ManualEntityRecording(
+				auditTrailMapper: $this->createStub(AuditTrailMapperInterface::class),
+				rootFolder: $this->createStub(IRootFolder::class),
+				db: $this->createStub(IDBConnection::class)
+			),
+			context: new ManualEntityContext(logger: $this->createStub(LoggerInterface::class))
+		);
+
+		$this->assertInstanceOf(ManualEntityRelationRows::class, $rows->relations);
+		$this->assertInstanceOf(ManualEntityAuditRows::class, $rows->audit);
+	}//end testOfBuildsBothWritersFromTheCallParts()
 }//end class
