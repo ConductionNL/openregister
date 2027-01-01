@@ -2450,3 +2450,7 @@ pat-check cb as=clydebarcode-conduction expected=clydebarcode-conduction pat=pre
 2027-01-01T07:25:23Z cb-6 end ConductionNL/integriq#5159 slice LomDocument test PR integriq#6256; approved portaliq#6102
 - 2027-01-01T07:25:23Z cb-6 run-end 25m reason:other: review queue empty after portaliq#6102 approve, one coverage slice PR opened, remaining integriq candidates were interfaces or already covered stories:ConductionNL/integriq#5159,ConductionNL/portaliq#5223
 2027-01-01T07:26:06Z cb-8 start pat-check cb as=clydebarcode-conduction expected=clydebarcode-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL config skill:yes reviewskill:yes
+2027-01-01T07:38:29Z cb-1 start pat-check cb as=clydebarcode-conduction expected=clydebarcode-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL config skill:yes reviewskill:yes
+2027-01-01T07:46:45Z cb-1 end ConductionNL/integriq#5159 slice MappingActionDispatch test PR integriq#6258
+- 2027-01-01T07:46:45Z cb-1 run-end 31m reason:other: review queue held by siblings, one coverage slice PR opened, stopped at tool time limits stories:ConductionNL/integriq#5159
+2027-01-01T07:46:00Z cb-2 start pat-check cb as=clydebarcode-conduction verdict=NO-GRAPHQL config skill:yes reviewskill:yes
