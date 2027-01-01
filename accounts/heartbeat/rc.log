@@ -2611,3 +2611,6 @@ pat-check rc as=Rubenclaude-conduction expected=Rubenclaude-conduction pat=prese
 2027-01-01T18:35:16Z rc-8 end ConductionNL/thematiq#4652 PR #4677 create button type shared rule; reviews: approved pipelinq#6981, openregister#23627, openregister#23626
 - 2027-01-01T18:35:16Z rc-8 run-end 18m reason:other: time used stories:ConductionNL/thematiq#4652
 2027-01-01T18:36:10Z rc-2 start pat-check rc as=Rubenclaude-conduction expected=Rubenclaude-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL config skill:yes reviewskill:yes
+2027-01-01T18:42:48Z rc-3 start pat-check rc as=Rubenclaude-conduction expected=Rubenclaude-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL config skill:yes reviewskill:yes
+2027-01-01T18:51:05Z rc-3 end ConductionNL/learniq#4631 openspec change pushed (bd6ce8848), build next; learniq#4630 flagged needs-triage (needs editable scenario widget in nextcloud-vue)
+- 2027-01-01T18:51:05Z rc-3 run-end 40m reason:story-done-next-taken stories:ConductionNL/learniq#4631
