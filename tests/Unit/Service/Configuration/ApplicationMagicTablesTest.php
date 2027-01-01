@@ -71,14 +71,14 @@ final class ApplicationMagicTablesTest extends TestCase {
 	 */
 	public function testEverySchemaGetsItsTable(): void {
 		$calls  = [];
-		$mapper = $this->createMock(ObjectTableLifecycleInterface::class);
+		$mapper = $this->createMock(type: ObjectTableLifecycleInterface::class);
 		$mapper->method('ensureTableForRegisterSchema')->willReturnCallback(
 			static function (Register $register, Schema $schema) use (&$calls): bool {
 				$calls[] = [$register->getId(), $schema->getId()];
 				return true;
 			}
 		);
-		$logger = $this->createMock(LoggerInterface::class);
+		$logger = $this->createMock(type: LoggerInterface::class);
 		$logger->expects($this->never())->method('warning');
 
 		$schemas = [self::schema(id: 11, slug: 'call_log'), new stdClass(), self::schema(id: 12, slug: 'job_log')];
@@ -94,7 +94,7 @@ final class ApplicationMagicTablesTest extends TestCase {
 	 */
 	public function testAFailedTableIsLoggedAndTheRestRun(): void {
 		$calls  = [];
-		$mapper = $this->createMock(ObjectTableLifecycleInterface::class);
+		$mapper = $this->createMock(type: ObjectTableLifecycleInterface::class);
 		$mapper->method('ensureTableForRegisterSchema')->willReturnCallback(
 			static function (Register $register, Schema $schema) use (&$calls): bool {
 				$calls[] = $schema->getId();
@@ -105,11 +105,11 @@ final class ApplicationMagicTablesTest extends TestCase {
 				return true;
 			}
 		);
-		$logger = $this->createMock(LoggerInterface::class);
+		$logger = $this->createMock(type: LoggerInterface::class);
 		$logger->expects($this->once())->method('warning')->with(
-			$this->stringContains('Failed to pre-create magic mapper table'),
+			$this->stringContains(string: 'Failed to pre-create magic mapper table'),
 			$this->callback(
-				static fn (array $context): bool => $context['schema_id'] === 11
+				callback: static fn (array $context): bool => $context['schema_id'] === 11
 					&& $context['schema_slug'] === 'call_log'
 					&& $context['register_id'] === 7
 					&& $context['error'] === 'relation exists'
