@@ -74,6 +74,8 @@ use Psr\Log\LoggerInterface;
 #[UsesClass(\OCA\OpenRegister\Service\Federation\ShareLifetime::class)]
 #[UsesClass(\OCA\OpenRegister\Service\Federation\FederationShareRules::class)]
 #[UsesClass(\OCA\OpenRegister\Service\Federation\FederationShareRuntime::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Db\Schema\SchemaHydrateInput::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Service\Federation\ShareFields::class)]
 class ShareCreationRightsChainTest extends TestCase {
 
 	/** @var array<string, mixed>|null */

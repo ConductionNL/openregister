@@ -33,7 +33,7 @@ namespace OCA\OpenRegister\Middleware;
 
 use Exception;
 use OCA\OpenRegister\Exception\ConditionGroupException;
-use OCA\OpenRegister\Service\Calculation\Query\UntranslatableCalculationException;
+use OCA\OpenRegister\Kernel\Contracts\Core\UntranslatableCalculationException;
 use OCP\AppFramework\Controller;
 use OCP\AppFramework\Http\JSONResponse;
 use OCP\AppFramework\Http\Response;

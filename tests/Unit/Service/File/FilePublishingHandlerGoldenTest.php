@@ -55,6 +55,10 @@ use Psr\Log\LoggerInterface;
 #[UsesClass(\OCA\OpenRegister\Kernel\Contracts\ListQuery::class)]
 #[UsesClass(\OCA\OpenRegister\Service\Anonymisation\AnonymisedCopyName::class)]
 #[UsesClass(\OCA\OpenRegister\Files\Db\PublicationWindow::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Service\File\FilePublicShares::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Service\File\FilePublicationGuard::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Service\File\FilePublishingParts::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Service\File\RedactedCopyCustody::class)]
 class FilePublishingHandlerGoldenTest extends TestCase {
 	use PassThroughDigestsTrait;
 

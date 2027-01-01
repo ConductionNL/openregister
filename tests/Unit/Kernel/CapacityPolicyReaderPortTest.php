@@ -45,6 +45,8 @@ use ReflectionNamedType;
 #[UsesClass(\OCA\OpenRegister\Service\Settings\AnonymisationSettingsForm::class)]
 #[UsesClass(\OCA\OpenRegister\Kernel\Contracts\CapacityPolicy::class)]
 #[UsesClass(\OCA\OpenRegister\Files\Service\FileSettingRules::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Service\BindingMap::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Service\ContractBindings::class)]
 final class CapacityPolicyReaderPortTest extends TestCase {
 
 	public function testConfigurationBindsThePortToTheFileSettingsHandler(): void {

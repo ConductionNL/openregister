@@ -46,6 +46,9 @@ use PHPUnit\Framework\TestCase;
 #[UsesClass(\OCA\OpenRegister\Dto\DeepLinkRegistration::class)]
 #[UsesClass(\OCA\OpenRegister\Service\Search\SearchHitExcerpt::class)]
 #[UsesClass(\OCA\OpenRegister\Service\Search\SearchHitLinks::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Service\BindingMap::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Service\ContractBindings::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Service\Search\SearchHitLanguage::class)]
 final class ObjectSearchResultFormatterPortsTest extends TestCase {
 
 	private const HIT = [

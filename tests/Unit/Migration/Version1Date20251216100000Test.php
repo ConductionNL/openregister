@@ -23,7 +23,6 @@ use PHPUnit\Framework\TestCase;
 /**
  * The webhook log table is created once, with its retry indexes and a cascade to its webhook.
  *
- * @covers \OCA\OpenRegister\Migration\Version1Date20251216100000
  */
 class Version1Date20251216100000Test extends TestCase {
 	use SchemaTableMockTrait;

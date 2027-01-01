@@ -33,6 +33,7 @@ use OCA\OpenRegister\Service\Object\GetObjectSourceReads;
 use OCA\OpenRegister\Service\Object\GetObjectSources;
 use OCA\OpenRegister\Service\Object\ObjectFindRequest;
 use OCA\OpenRegister\Service\Object\ObjectListRequest;
+use OCA\OpenRegister\Service\Object\ObjectReadChecks;
 use OCA\OpenRegister\Service\Object\ObjectSourceBinding;
 use OCA\OpenRegister\Service\Object\PermissionAsk;
 use OCA\OpenRegister\Service\Object\PermissionCheckInterface;
@@ -142,7 +143,7 @@ final class GetObjectSourceReadsTest extends TestCase
      */
     private static function findRequest(bool $rbac): ObjectFindRequest
     {
-        return new ObjectFindRequest(id: 'x1', extend: null, files: false, rbac: $rbac, multitenancy: true, audit: false);
+        return new ObjectFindRequest(id: 'x1', extend: null, files: false, checks: new ObjectReadChecks(rbac: $rbac, multitenancy: true, audit: false));
     }//end findRequest()
 
     /**

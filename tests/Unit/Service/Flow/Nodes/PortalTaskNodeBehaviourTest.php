@@ -73,7 +73,6 @@ use OCA\OpenRegister\Kernel\Contracts\Value\TaskAuditEntry;
 #[UsesClass(\OCA\OpenRegister\Service\Flow\Nodes\EveryItemField::class)]
 #[UsesTrait(\OCA\OpenRegister\Service\Flow\Nodes\FormFieldsTrait::class)]
 #[UsesClass(\OCA\OpenRegister\Service\Flow\Nodes\NodeFormField::class)]
-#[UsesClass(\OCA\OpenRegister\Service\Flow\Nodes\PortalTaskNode::class)]
 class PortalTaskNodeBehaviourTest extends TestCase {
 
 	private FlowTaskBridge&MockObject $bridge;

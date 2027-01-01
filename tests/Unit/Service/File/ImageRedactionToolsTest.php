@@ -23,6 +23,7 @@ use OCA\OpenRegister\Service\File\ImageRegionDetectorRegistry;
 use OCA\OpenRegister\Service\File\OcrWordLocator;
 use OCA\OpenRegister\Service\File\PdfTextLayerWords;
 use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 
 /**
@@ -31,6 +32,9 @@ use PHPUnit\Framework\TestCase;
  * @spec openspec/specs/image-anonymisation/spec.md
  */
 #[CoversClass(\OCA\OpenRegister\Service\File\ImageRedactionTools::class)]
+#[UsesClass(\OCA\OpenRegister\Service\File\OcrWordLocator::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Service\File\PdfTextLayerWords::class)]
+#[UsesClass(\OCA\OpenRegister\Service\File\OcrWordLocator::class)]
 class ImageRedactionToolsTest extends TestCase {
 
 	/**

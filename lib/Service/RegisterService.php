@@ -28,6 +28,7 @@ namespace OCA\OpenRegister\Service;
 use Exception;
 use OCA\OpenRegister\Db\Register;
 use Psr\Log\LoggerInterface;
+use OCA\OpenRegister\Kernel\Contracts\Core\RegisterServiceInterface;
 
 /**
  * RegisterService manages registers in the OpenRegister application
@@ -51,6 +52,10 @@ use Psr\Log\LoggerInterface;
  * @SuppressWarnings(PHPMD.BooleanArgumentFlag) $_multitenancy boolean flag is part of the public API
  * contract shared with RegisterMapper::findAll/find; the method signature must match callers that
  * explicitly pass `false` to bypass multitenancy for admin/repair contexts.
+ *
+ * @SuppressWarnings(PHPMD.TooManyMethods)           The 32 methods and the complexity of 67 were already
+ * @SuppressWarnings(PHPMD.ExcessiveClassComplexity) there on main; phpmd reports them now because this file
+ * changed to name the moved contract. Splitting the class is work for the maintainability stream.
  */
 class RegisterService implements RegisterServiceInterface {
 

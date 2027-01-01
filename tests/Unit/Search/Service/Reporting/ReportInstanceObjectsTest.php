@@ -19,23 +19,44 @@ namespace OCA\OpenRegister\Tests\Unit\Search\Service\Reporting;
 
 use InvalidArgumentException;
 use OCA\OpenRegister\Exception\NotAuthorizedException;
+use OCA\OpenRegister\Exception\SchemaNotInRegisterException;
 use OCA\OpenRegister\Kernel\Contracts\Core\AdhocAggregationInterface;
 use OCA\OpenRegister\Kernel\Contracts\RegisterSchemaPairsInterface;
 use OCA\OpenRegister\Search\Controller\Support\AggregationControllerServices;
 use OCA\OpenRegister\Search\Service\Aggregation\AggregationQuery;
 use OCA\OpenRegister\Search\Service\Aggregation\TimeseriesRequestValidator;
+use OCA\OpenRegister\Search\Service\Reporting\InstancePairAnswer;
 use OCA\OpenRegister\Search\Service\Reporting\ReportInstanceObjects;
 use OCA\OpenRegister\Search\Service\Reporting\ReportPeriod;
 use OCA\OpenRegister\Search\Service\Reporting\ReportSectionQuery;
 use OCA\OpenRegister\Search\Service\Reporting\ReportSectionReaders;
 use OCA\OpenRegister\Search\Service\Reporting\ReportSectionSource;
-use OCA\OpenRegister\Service\Aggregation\AggregationRunnerInterface;
+use OCA\OpenRegister\Kernel\Contracts\Core\AggregationRunnerInterface;
 use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
+use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
+use Psr\Log\LoggerInterface;
 use RuntimeException;
 
+#[CoversClass(\OCA\OpenRegister\Search\Service\Reporting\InstancePairAnswer::class)]
 #[CoversClass(\OCA\OpenRegister\Search\Service\Reporting\ReportInstanceObjects::class)]
 #[CoversClass(\OCA\OpenRegister\Search\Service\Reporting\ReportSectionQuery::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\AppInfo\ClassAliasMap::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Search\Service\Aggregation\AggregationLayout::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Search\Service\Aggregation\AggregationQuery::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Search\Service\Aggregation\AggregationQueryRules::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Search\Service\Aggregation\AggregationQueryShape::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Search\Service\Reporting\ReportGroupRanking::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Search\Service\Reporting\ReportGroupShares::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Search\Service\Reporting\ReportGroupedSection::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Search\Service\Reporting\ReportGroupedTable::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Search\Service\Reporting\ReportInstanceRoute::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Search\Service\Reporting\ReportRelatedReaders::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Search\Service\Reporting\ReportRelationPaths::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Search\Service\Reporting\ReportRelationRowFilter::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Search\Service\Reporting\ReportSectionRows::class)]
+#[UsesClass(\OCA\OpenRegister\Exception\SchemaNotInRegisterException::class)]
 final class ReportInstanceObjectsTest extends TestCase {
 
 	/**
@@ -69,7 +90,7 @@ final class ReportInstanceObjectsTest extends TestCase {
 			}
 		);
 
-		return new ReportInstanceObjects($registers, $runner);
+		return new ReportInstanceObjects($registers, new InstancePairAnswer($runner, $this->createMock(LoggerInterface::class)));
 	}//end instance()
 
 	/**
@@ -96,14 +117,17 @@ final class ReportInstanceObjectsTest extends TestCase {
 		};
 	}//end pairsOf()
 
-	private function services(): AggregationControllerServices {
+	private function services(bool $throwingLookup=false): AggregationControllerServices {
 		$runner = $this->createMock(AggregationRunnerInterface::class);
+		if ($throwingLookup === true) {
+			$runner->method('findSchema')->willThrowException(new RuntimeException('findSchema must not run before the refusal'));
+		}
 
 		return new AggregationControllerServices($runner, $this->createMock(TimeseriesRequestValidator::class));
 	}//end services()
 
-	private function sectionQuery(ReportInstanceObjects $instance): ReportSectionQuery {
-		$services = $this->services();
+	private function sectionQuery(ReportInstanceObjects $instance, bool $throwingLookup=false): ReportSectionQuery {
+		$services = $this->services(throwingLookup: $throwingLookup);
 
 		return new ReportSectionQuery($services, null, new ReportSectionReaders(instance: $instance));
 	}//end sectionQuery()
@@ -177,10 +201,58 @@ final class ReportInstanceObjectsTest extends TestCase {
 			}
 		);
 
-		$result = (new ReportInstanceObjects($registers, $runner))->run(AggregationQuery::grouped(metric: 'count', field: null, filter: [], groupBy: null));
+		$instance = new ReportInstanceObjects($registers, new InstancePairAnswer($runner, $this->createMock(LoggerInterface::class)));
+		$result = $instance->run(AggregationQuery::grouped(metric: 'count', field: null, filter: [], groupBy: null));
 
 		$this->assertSame(['count' => 6], $result);
 	}//end testASchemaThatNoLongerResolvesAddsNothing()
+
+	public function testAFailureOtherThanNotFoundIsLoggedAndRethrownNotCountedAsZero(): void {
+		$registers = self::pairsOf([[1, 10], [2, 12]]);
+		$runner = $this->createMock(AdhocAggregationInterface::class);
+		$runner->method('runAdhocByRef')->willReturnCallback(
+			static function (string $registerRef, string $schemaRef): array {
+				if ($schemaRef === '12') {
+					throw new RuntimeException('SQLSTATE[HY000]: connection lost');
+				}
+
+				return ['count' => 6];
+			}
+		);
+		$logger = $this->createMock(LoggerInterface::class);
+		$logger->expects($this->once())->method('error')->with(
+			$this->anything(),
+			$this->callback(static fn (array $context): bool => $context['register'] === '2' && $context['schema'] === '12')
+		);
+
+		$this->expectException(RuntimeException::class);
+		$this->expectExceptionMessage('connection lost');
+
+		(new ReportInstanceObjects($registers, new InstancePairAnswer($runner, $logger)))->run(
+			AggregationQuery::grouped(metric: 'count', field: null, filter: [], groupBy: null)
+		);
+	}//end testAFailureOtherThanNotFoundIsLoggedAndRethrownNotCountedAsZero()
+
+	public function testASchemaNotFoundThroughTheResolverAddsNothingAndLogsNothing(): void {
+		$registers = self::pairsOf([[1, 10], [1, 99]]);
+		$runner = $this->createMock(AdhocAggregationInterface::class);
+		$runner->method('runAdhocByRef')->willReturnCallback(
+			static function (string $registerRef, string $schemaRef): array {
+				if ($schemaRef === '99') {
+					throw new RuntimeException('Register 1 holds no such schema', 0, new SchemaNotInRegisterException(schemaSlug: '99', registerId: 1));
+				}
+
+				return ['count' => 4];
+			}
+		);
+		$logger = $this->createMock(LoggerInterface::class);
+		$logger->expects($this->never())->method('error');
+
+		$instance = new ReportInstanceObjects($registers, new InstancePairAnswer($runner, $logger));
+		$result = $instance->run(AggregationQuery::grouped(metric: 'count', field: null, filter: [], groupBy: null));
+
+		$this->assertSame(['count' => 4], $result);
+	}//end testASchemaNotFoundThroughTheResolverAddsNothingAndLogsNothing()
 
 	public function testOnlyACountAddsUp(): void {
 		$this->expectException(InvalidArgumentException::class);
@@ -202,6 +274,49 @@ final class ReportInstanceObjectsTest extends TestCase {
 			self::period()
 		);
 	}//end testAPerObjectMetricIsRefusedOnTheInstance()
+
+	public function testAHistogramIsRefusedOnTheInstanceBeforeAnySchemaLookup(): void {
+		$this->expectException(InvalidArgumentException::class);
+		$this->expectExceptionMessage('`scope: instance` can only count');
+		$this->sectionQuery($this->instance([]), throwingLookup: true)->data(
+			self::instanceSource(),
+			['type' => 'histogram', 'field' => 'amount', 'buckets' => [10, 20]],
+			self::period()
+		);
+	}//end testAHistogramIsRefusedOnTheInstanceBeforeAnySchemaLookup()
+
+	/**
+	 * @return array<string, array{0: array<string, mixed>}>
+	 */
+	public static function percentileSections(): array {
+		return [
+			'metric' => [['type' => 'metric', 'metric' => 'percentile', 'field' => 'amount']],
+			'median expression' => [['type' => 'metric', 'expression' => 'MEDIAN(amount)']],
+			'percentile expression' => [['type' => 'metric', 'expression' => 'p90(amount)']],
+		];
+	}//end percentileSections()
+
+	#[DataProvider('percentileSections')]
+	public function testAPercentileIsRefusedOnTheInstanceBeforeAnySchemaLookup(array $section): void {
+		$this->expectException(InvalidArgumentException::class);
+		$this->expectExceptionMessage('`scope: instance` can only count');
+		$this->sectionQuery($this->instance([]), throwingLookup: true)->data(self::instanceSource(), $section, self::period());
+	}//end testAPercentileIsRefusedOnTheInstanceBeforeAnySchemaLookup()
+
+	/**
+	 * A field on a non-count section reaches no schema lookup with empty references: the refusal comes first.
+	 *
+	 * @return void
+	 */
+	public function testAFieldedNonCountSectionIsRefusedBeforeFindSchemaRuns(): void {
+		$this->expectException(InvalidArgumentException::class);
+		$this->expectExceptionMessage('can only count');
+		$this->sectionQuery($this->instance([]), throwingLookup: true)->data(
+			self::instanceSource(),
+			['type' => 'total', 'metric' => 'sum', 'field' => 'amount'],
+			self::period()
+		);
+	}//end testAFieldedNonCountSectionIsRefusedBeforeFindSchemaRuns()
 
 	public function testWithoutTheInstanceRunnerTheSectionIsRefused(): void {
 		$query = new ReportSectionQuery($this->services());

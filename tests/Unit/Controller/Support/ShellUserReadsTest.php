@@ -17,7 +17,7 @@ namespace OCA\OpenRegister\Tests\Unit\Controller\Support;
 use OCA\OpenRegister\Controller\Support\SetupStatusReader;
 use OCA\OpenRegister\Controller\Support\ShellBootReads;
 use OCA\OpenRegister\Controller\Support\ShellUserReads;
-use OCA\OpenRegister\Service\DemoDataServiceInterface;
+use OCA\OpenRegister\Kernel\Contracts\Core\DemoDataServiceInterface;
 use OCP\IAppConfig;
 use OCP\IConfig;
 use OCP\IGroupManager;

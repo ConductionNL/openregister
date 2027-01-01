@@ -7,3 +7,4 @@
 - [x] Unit tests for the four scenarios
 - [x] Parse a condition on SUM, AVG, MIN and MAX (ReportMetricExpression); the grouped path already merges an aggregation's own filter
 - [x] Unit tests, docs/Features/report-computed-metrics.md names the form
+- [x] Refuse a SUM, AVG, MIN or MAX condition on a field the section's schema lacks, before any object is read (ReportSectionQuery)

@@ -35,6 +35,7 @@ use InvalidArgumentException;
 use OCA\OpenRegister\Kernel\Contracts\AdministrativeRetentionInterval;
 use OCA\OpenRegister\Kernel\Contracts\AppIdentity;
 use OCP\IAppConfig;
+use Psr\Log\LoggerInterface;
 use Throwable;
 
 /**
@@ -73,12 +74,21 @@ final class DomainRetentionFloor {
 	private ?IAppConfig $appConfig;
 
 	/**
+	 * Where an ignored stored value is noted; null means nothing is logged.
+	 *
+	 * @var LoggerInterface|null
+	 */
+	private ?LoggerInterface $logger;
+
+	/**
 	 * Constructor.
 	 *
-	 * @param IAppConfig|null $appConfig Where the floor is stored; without it the default applies.
+	 * @param IAppConfig|null      $appConfig Where the floor is stored; without it the default applies.
+	 * @param LoggerInterface|null $logger    Notes a stored floor that is ignored because it cannot be parsed.
 	 */
-	public function __construct(?IAppConfig $appConfig=null) {
+	public function __construct(?IAppConfig $appConfig=null, ?LoggerInterface $logger=null) {
 		$this->appConfig = $appConfig;
+		$this->logger    = $logger;
 	}//end __construct()
 
 	/**
@@ -106,11 +116,43 @@ final class DomainRetentionFloor {
 		try {
 			AdministrativeRetentionInterval::of(period: trim($value));
 		} catch (Throwable) {
+			$this->logger?->debug('[DomainRetentionFloor] The stored floor is not an ISO 8601 duration; the default applies', ['key' => self::CONFIG_KEY]);
 			return null;
 		}
 
 		return trim($value);
 	}//end stored()
+
+	/**
+	 * The recorded reason for a floor below the default; empty when there is none.
+	 *
+	 * @return string
+	 *
+	 * @spec openspec/changes/audit-retention-default-floor/specs/audit-trail-immutable/spec.md
+	 */
+	public function reason(): string {
+		return trim((string)$this->appConfig?->getValueString(AppIdentity::APP_ID, self::REASON_KEY, ''));
+	}//end reason()
+
+	/**
+	 * Refuse a floor that cannot be stored: not a duration, or below the default without a reason.
+	 *
+	 * Nothing is written here, so a caller can check a save before it stores anything.
+	 *
+	 * @param string $period The floor, e.g. `P10Y`.
+	 * @param string $reason Why the floor is lowered.
+	 *
+	 * @return void
+	 *
+	 * @throws InvalidArgumentException When the period cannot be parsed, or is lowered without a reason.
+	 *
+	 * @spec openspec/changes/audit-retention-default-floor/specs/audit-trail-immutable/spec.md
+	 */
+	public function assertAllowed(string $period, string $reason=''): void {
+		if (self::isBelowDefault(period: trim($period)) === true && trim($reason) === '') {
+			throw new InvalidArgumentException('A retention floor below ' . self::DEFAULT_PERIOD . ' needs a reason');
+		}
+	}//end assertAllowed()
 
 	/**
 	 * The configured floor as an interval.
@@ -138,10 +180,8 @@ final class DomainRetentionFloor {
 	public function store(string $period, string $reason=''): string {
 		$period = trim($period);
 		$reason = trim($reason);
+		$this->assertAllowed(period: $period, reason: $reason);
 		$lowered = self::isBelowDefault(period: $period);
-		if ($lowered === true && $reason === '') {
-			throw new InvalidArgumentException('A retention floor below ' . self::DEFAULT_PERIOD . ' needs a reason');
-		}
 
 		// The period goes first, so a failed second write cannot leave a reason for a floor that was not stored.
 		$this->appConfig?->setValueString(AppIdentity::APP_ID, self::CONFIG_KEY, $period);

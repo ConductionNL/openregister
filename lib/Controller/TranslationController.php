@@ -49,7 +49,7 @@ use OCA\OpenRegister\Kernel\Contracts\AppIdentity;
 use OCA\OpenRegister\Kernel\Contracts\Core\BulkTranslationServiceInterface;
 use OCA\OpenRegister\Service\Schemas\SchemaRefInRegister;
 use OCA\OpenRegister\Service\TranslationSearch;
-use OCA\OpenRegister\Service\TranslationStatusServiceInterface;
+use OCA\OpenRegister\Kernel\Contracts\Core\TranslationStatusServiceInterface;
 use OCP\AppFramework\Controller;
 use OCP\AppFramework\Db\DoesNotExistException;
 use OCP\AppFramework\Http;

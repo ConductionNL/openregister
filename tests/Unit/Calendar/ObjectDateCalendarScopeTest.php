@@ -26,14 +26,13 @@ use OCA\OpenRegister\Calendar\ObjectDateCalendarListing;
 use OCA\OpenRegister\Calendar\ObjectDateCalendarScope;
 use OCA\OpenRegister\Calendar\ObjectDateCalendarTarget;
 use OCA\OpenRegister\Kernel\Contracts\Integrations\ObjectDateEventsSourceInterface;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 
-/**
- * @covers \OCA\OpenRegister\Calendar\ObjectDateCalendarScope
- * @covers \OCA\OpenRegister\Calendar\ObjectDateCalendarLabel
- * @covers \OCA\OpenRegister\Calendar\ObjectDateCalendarListing
- * @covers \OCA\OpenRegister\Calendar\ObjectDateCalendarTarget
- */
+#[CoversClass(\OCA\OpenRegister\Calendar\ObjectDateCalendarScope::class)]
+#[CoversClass(\OCA\OpenRegister\Calendar\ObjectDateCalendarLabel::class)]
+#[CoversClass(\OCA\OpenRegister\Calendar\ObjectDateCalendarListing::class)]
+#[CoversClass(\OCA\OpenRegister\Calendar\ObjectDateCalendarTarget::class)]
 class ObjectDateCalendarScopeTest extends TestCase {
 
 	/**

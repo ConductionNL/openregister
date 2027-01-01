@@ -337,6 +337,7 @@ From the RDF design: object IRIs follow the linked-data standard (separate thing
 Two build-time verifications, not decisions:
 
 - **CSRF posture of the update endpoint** (5.1): confirm on the supported Nextcloud versions that an app-password Basic-auth request passes without `requesttoken`; otherwise use an OCS route with `OCS-APIRequest: true`. Lane H, first task.
+  **Checked (H.1, December 2026):** the assumption does not hold. On Nextcloud 32, 33, 34 and 35 (`Request::passesCSRFCheck`, `Request::cookieCheckRequired`, `SecurityMiddleware::isInvalidCSRFRequired`) a Basic-auth request with an app password is not exempt from the CSRF check on a plain controller route: without `requesttoken` it is refused, and the `OCSController` exception covers OCS controllers only. The check does accept any request carrying a non-empty `OCS-APIRequest` header, and that header also skips the strict-cookie check. **Decision:** the route stays a plain `POST /api/sparql/update` without `#[NoCSRFRequired]`. Browsers send `requesttoken`; machine clients send `OCS-APIRequest: true` with their app password. No OCS route is needed, and the protocol documentation names the header.
 - **`JSON_TABLE` on MariaDB** (X5): available from 10.6; confirm the minimum MariaDB OpenRegister supports is 10.6 or higher, otherwise X5 falls back to a `UNION ALL` over a bounded number of array indexes on MariaDB. Lane D, first task.
 
 ## 11. Risks

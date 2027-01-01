@@ -23,7 +23,6 @@ use PHPUnit\Framework\TestCase;
 /**
  * The read-state table is created once, with one row per user and notification.
  *
- * @covers \OCA\OpenRegister\Migration\Version1Date20260502190000
  */
 class Version1Date20260502190000Test extends TestCase {
 	use SchemaTableMockTrait;

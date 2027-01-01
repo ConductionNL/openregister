@@ -2732,6 +2732,7 @@
         "Tools respect the agent's views, permissions, and organization boundaries.": "Інструменти дотримуються представлень, дозволів і меж організації агента.",
         "Top Deleters": "Найбільше видалень",
         "Total": "Разом",
+        "(no value)": "(немає значення)",
         "Total Audit Trails": "Усього журналів аудиту",
         "Total Chunks Available:": "Доступно фрагментів:",
         "Total Deleted Items": "Усього видалених елементів",

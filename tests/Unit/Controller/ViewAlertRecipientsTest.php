@@ -77,6 +77,7 @@ use Psr\Log\NullLogger;
 #[UsesClass(\OCA\OpenRegister\AppInfo\ClassAliasMap::class)]
 #[UsesClass(\OCA\OpenRegister\Search\Service\ViewEditApplier::class)]
 #[UsesClass(\OCA\OpenRegister\Search\Service\ViewPresentationRules::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Search\Controller\Support\ViewWrites::class)]
 class ViewAlertRecipientsTest extends TestCase {
 
 	/**

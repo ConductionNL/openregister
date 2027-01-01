@@ -39,6 +39,7 @@ use Symfony\Component\Console\Tester\CommandTester;
 #[UsesClass(NlGovConformanceReport::class)]
 #[UsesClass(NlGovRuleCatalogue::class)]
 #[UsesClass(OasValidationReport::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\AppInfo\ClassAliasMap::class)]
 class ApiConformanceCommandTest extends TestCase {
 
 	/**

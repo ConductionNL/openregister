@@ -39,7 +39,7 @@ use OCA\OpenRegister\Notifications\Service\Notification\PlaceholderValues;
 use OCA\OpenRegister\Notifications\Service\Notification\RateLimiter;
 use OCA\OpenRegister\Notifications\Service\Notification\TalkMessage;
 use OCA\OpenRegister\Notifications\Service\Notification\TalkSender;
-use OCA\OpenRegister\Notifications\Service\Notification\TalkSendException;
+use OCA\OpenRegister\Kernel\Contracts\Notifications\TalkSendException;
 use OCP\EventDispatcher\IEventDispatcher;
 use OCP\IAppConfig;
 use OCP\IUser;
@@ -99,11 +99,17 @@ use OCA\OpenRegister\Notifications\Service\Notification\OptOutQuestion;
 #[UsesClass(\OCA\OpenRegister\AppInfo\ClassAliasMap::class)]
 #[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Notifications\Service\Notification\GroupRecipients::class)]
 #[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Notifications\Service\Notification\WatcherRecipients::class)]
-#[UsesClass(\OCA\OpenRegister\Notifications\Service\Notification\TalkSendException::class)]
+#[UsesClass(\OCA\OpenRegister\Kernel\Contracts\Notifications\TalkSendException::class)]
 #[UsesClass(\OCA\OpenRegister\Event\FlowEmailContent::class)]
 #[UsesClass(\OCA\OpenRegister\Event\FlowEmailRecipient::class)]
 #[UsesClass(\OCA\OpenRegister\Event\FlowEmailRunRef::class)]
 #[UsesClass(\OCA\OpenRegister\Event\FlowEmailSender::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Service\Flow\FlowActingUser::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Service\Flow\FlowEmailSentEventComposer::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Service\Flow\FlowRecipientBound::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Service\Flow\FlowRecipientEntries::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Service\Flow\FlowSendGate::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Service\Flow\FlowSendRecipients::class)]
 class FlowMessagingServiceGoldenTest extends TestCase {
 
 	/**

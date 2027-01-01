@@ -2732,6 +2732,7 @@
         "Tools respect the agent's views, permissions, and organization boundaries.": "Nástroje respektují pohledy, oprávnění a hranice organizace agenta.",
         "Top Deleters": "Nejčastější mazatelé",
         "Total": "Celkem",
+        "(no value)": "(bez hodnoty)",
         "Total Audit Trails": "Celkem auditních stop",
         "Total Chunks Available:": "Celkem dostupných úseků:",
         "Total Deleted Items": "Celkem smazaných položek",

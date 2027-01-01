@@ -2732,6 +2732,7 @@
         "Tools respect the agent's views, permissions, and organization boundaries.": "Alati poštuju prikaze, ovlasti i granice organizacije agenta.",
         "Top Deleters": "Najčešći brisači",
         "Total": "Ukupno",
+        "(no value)": "(bez vrijednosti)",
         "Total Audit Trails": "Ukupno revizijskih tragova",
         "Total Chunks Available:": "Ukupno dostupnih isječaka:",
         "Total Deleted Items": "Ukupno izbrisanih stavki",

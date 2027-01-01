@@ -92,7 +92,8 @@ class ReportTemplateGenerator {
 	 *                                     counted twice; each is optional, and without the roll-up a `rollUp` is refused.
 	 * @param ReportAuditChainSection|null $auditChain Verifies the audit-trail chain of an `audit-chain` section's objects;
 	 *                                                 without it such a section is refused.
-	 * @param ReportAuditTrailCounts|null $auditTrail Counts a template whose data source is the audit trail; without it such a template is refused.
+	 * @param ReportTrailSources $trails Counts a template whose data source is the audit trail or the search trail;
+	 *                                   without a counter such a template is refused.
 	 */
 	public function __construct(
 		private readonly ReportRowSections $sectionQuery,
@@ -100,7 +101,7 @@ class ReportTemplateGenerator {
 		private readonly ReportTemplateServices $services = new ReportTemplateServices(),
 		private readonly ReportGroupedExtras $grouped = new ReportGroupedExtras(),
 		private readonly ?ReportAuditChainSection $auditChain = null,
-		private readonly ?ReportAuditTrailCounts $auditTrail = null,
+		private readonly ReportTrailSources $trails = new ReportTrailSources(),
 	) {
 	}//end __construct()
 
@@ -226,6 +227,7 @@ class ReportTemplateGenerator {
 			$this->assertSection(section: $section, index: $index);
 			$this->assertColumnBy(section: $section, index: $index);
 			(new ReportSectionPeriods(mostYears: self::MAX_YEARS))->assertYears(section: $section, index: $index);
+			ReportDateWindow::assertSection(template: $template, section: $section);
 			ReportRollUpSection::config(section: $section);
 			// A malformed forecast is refused before anything is read.
 			new ReportSeriesForecast(section: $section);
@@ -349,13 +351,19 @@ class ReportTemplateGenerator {
 	private function resolvedSection(array $template, array $section, ReportPeriod $period, array $sets = []): array {
 		$source = new ReportSectionSource(template: $template, section: $section);
 		$data = $this->sectionData(run: new ReportSectionRun(source: $source, section: $section, period: $period), sets: $sets);
-		$subtitle = $period->label();
+		// A section counted without a date window is not limited to the period, so it names none:
+		// the same date property its counts are narrowed on.
+		$parts = [];
+		if ($source->dateField !== ReportDateWindow::NONE) {
+			$parts[] = $period->label();
+		}
+
 		if (($data['note'] ?? null) === ReportMultiValueGroups::NOTE) {
-			$subtitle .= ' · ' . ReportMultiValueGroups::NOTE;
+			$parts[] = ReportMultiValueGroups::NOTE;
 		}
 
 		$widget = (new ReportSectionWidget())->head(section: $section, source: $source);
-		$widget['subtitle'] = $subtitle;
+		$widget['subtitle'] = implode(separator: ' · ', array: array_filter($parts, static fn (string $part): bool => $part !== ''));
 		return ['widget' => $widget, 'data' => (new ReportSeriesForecast(section: $section))->apply(data: $data, period: $period)];
 	}//end resolvedSection()
 
@@ -367,17 +375,17 @@ class ReportTemplateGenerator {
 	 *
 	 * @return array<string, mixed>
 	 *
-	 * @throws InvalidArgumentException When the source is the audit trail and no counter is wired, or an object section lists entries.
+	 * @throws InvalidArgumentException When the source is a trail and no counter for it is wired, or an object section lists entries.
 	 *
 	 * @spec openspec/changes/report-audit-trail-source/specs/rapportage-bi-export/spec.md#requirement-a-report-template-can-count-the-audit-trail
 	 */
 	private function sectionData(ReportSectionRun $run, array $sets): array {
-		if ($run->source->type !== 'auditTrail') {
+		if ($run->source->type === 'objects') {
 			$run->assertCountsObjects();
 			return $this->objectData(run: $run, sets: $sets);
 		}
 
-		return ($this->auditTrail?->data(run: $run) ?? throw new InvalidArgumentException('The audit trail is not available as a report data source here'));
+		return $this->trails->data(run: $run);
 	}//end sectionData()
 
 	/**

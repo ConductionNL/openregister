@@ -40,7 +40,6 @@ use ReflectionClass;
  */
 #[CoversClass(\OCA\OpenRegister\Db\MagicMapper::class)]
 #[UsesClass(\OCA\OpenRegister\Db\MagicMapper\MagicPgTrgmProbe::class)]
-#[UsesClass(\OCA\OpenRegister\Db\MagicMapper::class)]
 final class MagicMapperTextSearchIndexTest extends TestCase {
 
 	/** @var array<int, string> */

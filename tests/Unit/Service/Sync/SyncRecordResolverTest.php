@@ -87,6 +87,9 @@ use RuntimeException;
 #[UsesClass(\OCA\OpenRegister\Service\Sync\ConflictResolution::class)]
 #[UsesClass(\OCA\OpenRegister\Service\Sync\SyncLocalObjects::class)]
 #[UsesClass(\OCA\OpenRegister\Service\Sync\SyncMappedItem::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\AppInfo\ClassAliasMap::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Service\Sync\HarvestedWrite::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Service\Sync\SourceMapping::class)]
 class SyncRecordResolverTest extends TestCase {
 
 	/** @var SyncRecordMapperInterface&MockObject */

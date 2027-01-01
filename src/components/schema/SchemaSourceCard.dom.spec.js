@@ -9,7 +9,7 @@
 
 import { flushPromises, mount } from '@vue/test-utils'
 import { createPinia, setActivePinia } from 'pinia'
-import SchemaSourceCard from './SchemaSourceCard.vue'
+import SchemaSourceCard, { localisedWhen } from './SchemaSourceCard.vue'
 import {
 	SchemaImportError,
 	useSchemaImportStore,
@@ -65,6 +65,7 @@ let store
 beforeEach(() => {
 	setActivePinia(createPinia())
 	store = useSchemaImportStore()
+	store.loadProviders = jest.fn(async () => [])
 	jest.clearAllMocks()
 })
 
@@ -87,13 +88,54 @@ describe('SchemaSourceCard', () => {
 		expect(wrapper.find('a').attributes('href')).toBe(
 			'https://static.developer.overheid.nl/schemas/don/api',
 		)
-		expect(wrapper.text()).toContain('2026-12-01 by admin')
+		expect(wrapper.text()).toContain(' by admin')
+		expect(wrapper.text()).not.toContain('2026-12-01')
 		expect(wrapper.find('[data-testid="schema-source-badge"]').text()).toBe(
 			'Up to date',
 		)
 		expect(wrapper.find('[data-testid="schema-source-relink"]').exists()).toBe(
 			false,
 		)
+	})
+
+	it('names the provider by its title and shows dates in the reader locale', () => {
+		store.providers = [
+			{ id: 'don', title: 'Developer Overheid (DON) schema register' },
+		]
+		const wrapper = mount(SchemaSourceCard, {
+			props: {
+				schema: {
+					id: 4,
+					configuration: {
+						importSource: {
+							provider: 'don',
+							importedAt: '2026-12-30T11:52:09+00:00',
+							lastCheck: { at: '2026-12-30T11:52:09+00:00' },
+						},
+					},
+				},
+			},
+		})
+		expect(wrapper.find('[data-testid="schema-source-provider"]').text()).toBe(
+			'Developer Overheid (DON) schema register',
+		)
+		expect(wrapper.text()).not.toContain('2026-12-30T11:52:09')
+		expect(wrapper.text()).toContain('2026')
+	})
+
+	it('keeps text that is no date and shows a dash for no value', () => {
+		expect(localisedWhen('not a date')).toBe('not a date')
+		expect(localisedWhen('')).toBe('-')
+		expect(localisedWhen(undefined)).toBe('-')
+	})
+
+	it('shows a date without a time on the same day for every reader', () => {
+		expect(localisedWhen('2026-12-22')).toContain('22')
+	})
+
+	it('loads the provider list once when it is not known yet', () => {
+		mount(SchemaSourceCard, { props: { schema } })
+		expect(store.loadProviders).toHaveBeenCalledTimes(1)
 	})
 
 	it('marks an update after a check', async () => {

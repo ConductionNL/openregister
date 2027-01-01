@@ -48,6 +48,9 @@ use ReflectionProperty;
 #[UsesClass(\OCA\OpenRegister\Db\Schema\TopLevelAnnotationFold::class)]
 #[UsesClass(\OCA\OpenRegister\Service\Object\ClientWrite::class)]
 #[UsesClass(\OCA\OpenRegister\Service\Object\ObjectUpdateOptions::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Db\Schema\SchemaHydrateInput::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Db\Schema\TopLevelConfigurationFold::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Service\Geo\GeoJsonCoordinateRules::class)]
 class ObjectServiceSaveGuardWiringTest extends TestCase {
 
 	/**

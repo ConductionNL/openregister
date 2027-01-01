@@ -39,6 +39,7 @@ use RuntimeException;
 #[CoversClass(\OCA\OpenRegister\Files\Service\Sharing\AccessLinkFileFinder::class)]
 #[UsesClass(\OCA\OpenRegister\Db\ObjectEntity::class)]
 #[UsesClass(\OCA\OpenRegister\Files\Service\Sharing\AccessLinkReaderSources::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\AppInfo\ClassAliasMap::class)]
 class AccessLinkFileFinderTest extends TestCase {
 
 	private const RESTRICTED = 41;

@@ -52,6 +52,8 @@ use RuntimeException;
 #[CoversClass(\OCA\OpenRegister\Service\CrossRegisterExistenceService::class)]
 #[UsesClass(\OCA\OpenRegister\Db\Schema::class)]
 #[UsesClass(\OCA\OpenRegister\Kernel\Contracts\PropertyAuthorization::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Db\Schema\SchemaPropertyFlags::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Service\SearchAnswerRows::class)]
 final class CrossRegisterExistenceServiceTest extends TestCase {
 
 	private ObjectService&MockObject $objects;

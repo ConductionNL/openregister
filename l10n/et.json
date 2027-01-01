@@ -2732,6 +2732,7 @@
         "Tools respect the agent's views, permissions, and organization boundaries.": "Tööriistad arvestavad agendi vaadete, õiguste ja organisatsiooni piiridega.",
         "Top Deleters": "Enim kustutajaid",
         "Total": "Kokku",
+        "(no value)": "(väärtus puudub)",
         "Total Audit Trails": "Auditijälgi kokku",
         "Total Chunks Available:": "Saadaolevaid tükke kokku:",
         "Total Deleted Items": "Kustutatud üksusi kokku",
