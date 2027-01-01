@@ -38,10 +38,12 @@ final class ReportTemplateServices {
 	 *
 	 * @param ReportTemplateAudience|null    $audience Decides who may render a template that names an audience; without it such a template is refused.
 	 * @param ReportExportPackageRender|null $package    Renders the template as its export package; without it `package-json` is refused.
+	 * @param ReportResultStore|null         $results    Keeps a run's figures when the template has a `result` block; without it the block is ignored.
 	 */
 	public function __construct(
 		public readonly ?ReportTemplateAudience $audience = null,
 		public readonly ?ReportExportPackageRender $package = null,
+		public readonly ?ReportResultStore $results = null,
 	) {
 	}//end __construct()
 
@@ -92,4 +94,33 @@ final class ReportTemplateServices {
 
 		return $this->package->render(...);
 	}//end packageRender()
+
+	/**
+	 * Refuse a template whose `result` block is malformed, before anything is read.
+	 *
+	 * @param array<string, mixed> $template The template.
+	 *
+	 * @return void
+	 *
+	 * @throws InvalidArgumentException When the `result` block names no schema.
+	 *
+	 * @spec openspec/changes/report-result-object/specs/rapportage-bi-export/spec.md
+	 */
+	public function checkResult(array $template): void {
+		$this->results?->target(template: $template);
+	}//end checkResult()
+
+	/**
+	 * Keep a run's figures as an object when the template has a `result` block.
+	 *
+	 * @param array<string, mixed>                     $run      The run's template, period and format.
+	 * @param array<int, array<string, mixed>>         $resolved The resolved sections.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/changes/report-result-object/specs/rapportage-bi-export/spec.md
+	 */
+	public function storeResult(array $run, array $resolved): void {
+		$this->results?->store(run: $run, resolved: $resolved);
+	}//end storeResult()
 }//end class

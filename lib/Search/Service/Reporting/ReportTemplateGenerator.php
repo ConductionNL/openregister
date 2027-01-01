@@ -24,6 +24,12 @@
  *               (`COUNT(status='afgehandeld') / COUNT(*) * 100`), rounded
  *               to `decimals`, with an optional threshold `level`.
  *
+ * A template with `result` (`{"schema": "report-result"}`, optionally with
+ * its own `register`; else the data source's) stores every run, rendered or
+ * scheduled, as one object in that schema: the template, the period, the
+ * parameters, the format and each section's figures, copied so later data
+ * changes leave it as it was.
+ *
  * A section with `compareWithPreviousYear` is followed by the same section
  * over the period one year earlier, one with `compareWithPreviousPeriod` by
  * the period of the same length just before it, and one with `years: N` is
@@ -124,6 +130,7 @@ class ReportTemplateGenerator {
 	 */
 	public function generate(array $template, ReportPeriod $period, string $format): array {
 		$this->services->assertAudience(template: $template);
+		$this->services->checkResult(template: $template);
 		if (array_key_exists('fiscalYearStart', $template) === true) {
 			new ReportFiscalYear(startMonth: (int)$template['fiscalYearStart']);
 		}
@@ -147,6 +154,8 @@ class ReportTemplateGenerator {
 			dashboard: $this->reportPayload(template: $template, period: $period, widgets: array_column($resolved, 'widget')),
 			resolvedWidgets: $resolved
 		);
+
+		$this->services->storeResult(run: ['template' => $template, 'period' => $period, 'format' => $format], resolved: $resolved);
 
 		return $this->renderService->renderContent(content: $content, format: $format);
 	}//end generate()
