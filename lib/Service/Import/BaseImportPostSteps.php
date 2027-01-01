@@ -15,7 +15,7 @@
  *
  * @link https://OpenRegister.app
  *
- * @spec openspec/changes/import-preview-and-conflict-policy/specs/data-import-export/spec.md#REQ-IPC-006
+ * @spec openspec/specs/data-import-export/spec.md#requirement-a-whole-base-from-another-product-is-imported-as-one-job-req-ipc-006
  */
 
 declare(strict_types=1);
@@ -25,7 +25,7 @@ namespace OCA\OpenRegister\Service\Import;
 /**
  * Writes the history tables onto the audit trail and saves the base's record views once the tables are in.
  *
- * @spec openspec/changes/import-preview-and-conflict-policy/specs/data-import-export/spec.md#REQ-IPC-006
+ * @spec openspec/specs/data-import-export/spec.md#requirement-a-whole-base-from-another-product-is-imported-as-one-job-req-ipc-006
  */
 class BaseImportPostSteps {
 
@@ -46,7 +46,7 @@ class BaseImportPostSteps {
 	 *
 	 * @return array<string, mixed> `['history' => ...]`, or nothing when there is no history to write.
 	 *
-	 * @spec openspec/changes/import-preview-and-conflict-policy/specs/data-import-export/spec.md#REQ-IPC-006
+	 * @spec openspec/specs/data-import-export/spec.md#requirement-a-whole-base-from-another-product-is-imported-as-one-job-req-ipc-006
 	 */
 	public function historyReport(BaseSet $read, BaseImportPass $pass): array {
 		$outcomes = $this->writeHistory(read: $read, pass: $pass);
@@ -65,7 +65,7 @@ class BaseImportPostSteps {
 	 *
 	 * @return array<string, mixed> `['views' => ...]`, or nothing.
 	 *
-	 * @spec openspec/changes/import-preview-and-conflict-policy/specs/data-import-export/spec.md#REQ-IPC-006
+	 * @spec openspec/specs/data-import-export/spec.md#requirement-a-whole-base-from-another-product-is-imported-as-one-job-req-ipc-006
 	 */
 	public function views(BaseStagedImport $staged, BaseImportPass $pass): array {
 		if ((($staged->job['parameters']['views'] ?? false) !== true) || $this->views === null) {

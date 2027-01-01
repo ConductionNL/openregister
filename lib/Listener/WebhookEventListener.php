@@ -119,6 +119,18 @@ class WebhookEventListener implements IEventListener, AppEventWebhookListenerInt
 			return;
 		}
 
+		$this->deliverPayload(event: $event, eventClass: $eventClass);
+	}//end handle()
+
+	/**
+	 * Extract the event's payload and dispatch it, or log that it cannot be extracted.
+	 *
+	 * @param Event  $event      The dispatched event.
+	 * @param string $eventClass The event's class name.
+	 *
+	 * @return void
+	 */
+	private function deliverPayload(Event $event, string $eventClass): void {
 		$payload = $this->extractPayload(event: $event);
 
 		if ($payload === null) {
@@ -129,7 +141,7 @@ class WebhookEventListener implements IEventListener, AppEventWebhookListenerInt
 		$this->logProcessing(eventClass: $eventClass);
 
 		$this->dispatch(eventClass: $eventClass, payload: $payload);
-	}//end handle()
+	}//end deliverPayload()
 
 	/**
 	 * Dispatch the payload to the webhook service.
