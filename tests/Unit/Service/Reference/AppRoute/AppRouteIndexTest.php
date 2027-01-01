@@ -48,7 +48,14 @@ final class AppRouteIndexTest extends TestCase {
 			],
 			'pages' => [
 				['id' => 'CaseDetail', 'type' => 'detail', 'route' => '/cases/:id', 'config' => ['register' => 'dossiq', 'schema' => 'case']],
-				['id' => 'Cases', 'type' => 'index', 'route' => '/cases', 'config' => ['register' => 'dossiq', 'schema' => 'case']],
+				[
+					'id'     => 'Cases',
+					'type'   => 'index',
+					'title'  => 'dossiq.cases.title',
+					'icon'   => 'Briefcase',
+					'route'  => '/cases',
+					'config' => ['register' => 'dossiq', 'schema' => 'case'],
+				],
 				['id' => 'DecisionDetail', 'type' => 'detail', 'route' => '/decisions/:id', 'config' => ['register' => 'dossiq', 'schema' => 'decision']],
 			],
 		];
@@ -133,6 +140,8 @@ final class AppRouteIndexTest extends TestCase {
 		self::assertFalse($match->isObject());
 		self::assertNull($match->identifier);
 		self::assertSame('Cases', $match->route->pageId);
+		self::assertSame('dossiq.cases.title', $match->route->title);
+		self::assertSame('Briefcase', $match->route->icon);
 		self::assertNull($index->match('/apps/dossiq/cases/'.self::UUID.'/files'));
 	}//end testPageWithoutParametersIsAPageRoute()
 

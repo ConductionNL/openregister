@@ -58,6 +58,8 @@ final class AppRoute {
 	 * @param string|null        $registerSlug Literal register slug, when not a path parameter.
 	 * @param string|null        $schemaSlug   Literal schema slug, when not a path parameter.
 	 * @param string|null        $pageId       The manifest page id, for page and detail routes.
+	 * @param string|null        $title        The page's title as the manifest declares it, for a page card.
+	 * @param string|null        $icon         The page's icon as the manifest declares it, for a page card.
 	 */
 	public function __construct(
 		public readonly string $appId,
@@ -69,6 +71,8 @@ final class AppRoute {
 		public readonly ?string $registerSlug=null,
 		public readonly ?string $schemaSlug=null,
 		public readonly ?string $pageId=null,
+		public readonly ?string $title=null,
+		public readonly ?string $icon=null,
 	) {
 	}//end __construct()
 
@@ -99,6 +103,8 @@ final class AppRoute {
 			registerSlug: self::optional(data: $data, key: 'registerSlug'),
 			schemaSlug: self::optional(data: $data, key: 'schemaSlug'),
 			pageId: self::optional(data: $data, key: 'pageId'),
+			title: self::optional(data: $data, key: 'title'),
+			icon: self::optional(data: $data, key: 'icon'),
 		);
 	}//end fromArray()
 

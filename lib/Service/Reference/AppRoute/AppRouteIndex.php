@@ -249,7 +249,16 @@ final class AppRouteIndex {
 		}
 
 		if ($params === []) {
-			return new AppRoute(appId: $appId, kind: AppRoute::KIND_PAGE, source: AppRoute::SOURCE_PAGE, pattern: $pattern, params: [], pageId: $pageId);
+			return new AppRoute(
+				appId: $appId,
+				kind: AppRoute::KIND_PAGE,
+				source: AppRoute::SOURCE_PAGE,
+				pattern: $pattern,
+				params: [],
+				pageId: $pageId,
+				title: self::text(value: $page['title'] ?? null),
+				icon: self::text(value: $page['icon'] ?? null),
+			);
 		}
 
 		$identifier = self::identifierOf(params: $params);
@@ -280,6 +289,21 @@ final class AppRouteIndex {
 			pageId: $pageId,
 		);
 	}//end pageRoute()
+
+	/**
+	 * A non-empty string from the manifest, or null.
+	 *
+	 * @param mixed $value The manifest value.
+	 *
+	 * @return string|null
+	 */
+	private static function text(mixed $value): ?string {
+		if (is_string($value) === false || trim($value) === '') {
+			return null;
+		}
+
+		return $value;
+	}//end text()
 
 	/**
 	 * A literal slug from a page's config, null when the path binds it, false when neither does.
