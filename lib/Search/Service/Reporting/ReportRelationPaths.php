@@ -337,8 +337,10 @@ class ReportRelationPaths {
 	 * @param mixed $value The relation property's value.
 	 *
 	 * @return string|null
+	 *
+	 * @spec openspec/specs/rapportage-bi-export/spec.md#requirement-the-system-must-support-configurable-report-templates
 	 */
-	private static function relatedId(mixed $value): ?string {
+	public static function relatedId(mixed $value): ?string {
 		if (is_array($value) === true) {
 			$value = ($value['id'] ?? $value['uuid'] ?? null);
 		}

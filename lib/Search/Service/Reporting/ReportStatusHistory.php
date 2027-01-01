@@ -88,7 +88,12 @@ class ReportStatusHistory {
 	 */
 	public function groups(ReportSectionSpan $span, array $section): array {
 		$plan    = self::plan(section: $section);
-		$buckets = self::bucketsOf(transitions: $this->transitionsIn(span: $span), groupBy: $plan['groupBy']);
+		$transitions = $this->transitionsIn(span: $span);
+		if ($plan['rework'] === true) {
+			$transitions = array_values(array_filter($transitions, static fn (array $transition): bool => $transition['rework']));
+		}
+
+		$buckets = self::bucketsOf(transitions: $transitions, groupBy: $plan['groupBy']);
 		if ($plan['groupBy'] === null) {
 			return [['key' => (string)($section['title'] ?? 'Total'), 'value' => self::measure(durations: ($buckets[''] ?? []), plan: $plan)]];
 		}
@@ -101,7 +106,7 @@ class ReportStatusHistory {
 	 *
 	 * @param ReportSectionSpan $span Where the section counts, over which period.
 	 *
-	 * @return list<array{from: string, to: string, duration: int}>
+	 * @return list<array{from: string, to: string, duration: int, rework: bool}>
 	 */
 	private function transitionsIn(ReportSectionSpan $span): array {
 		$field = (string)$span->source->statusField;
@@ -118,7 +123,7 @@ class ReportStatusHistory {
 	/**
 	 * The durations of the transitions by group key ('' for a total).
 	 *
-	 * @param list<array{from: string, to: string, duration: int}> $transitions The transitions.
+	 * @param list<array{from: string, to: string, duration: int, rework: bool}> $transitions The transitions.
 	 * @param string|null                                          $groupBy     One of GROUP_FIELDS, null for a total.
 	 *
 	 * @return array<string, list<int>>
@@ -136,7 +141,7 @@ class ReportStatusHistory {
 	 * One group per bucket, its durations measured as the plan says.
 	 *
 	 * @param array<string, list<int>>                               $buckets The durations by key.
-	 * @param array{groupBy: string|null, metric: string, unit: int} $plan    The plan.
+	 * @param array{groupBy: string|null, metric: string, unit: int, rework: bool} $plan    The plan.
 	 *
 	 * @return array<int, array{key: string, value: int|float|null}>
 	 */
@@ -156,7 +161,7 @@ class ReportStatusHistory {
 	 * @param string                 $field The status field.
 	 * @param ReportWorkingClock|null $clock The working clock durations are measured on, null for calendar time.
 	 *
-	 * @return list<array{from: string, to: string, duration: int}>
+	 * @return list<array{from: string, to: string, duration: int, rework: bool}>
 	 */
 	private function transitionsOf(array $row, string $field, ?ReportWorkingClock $clock=null): array {
 		$uuid = self::uuidOf(row: $row);
@@ -220,23 +225,23 @@ class ReportStatusHistory {
 	 * @param list<array{value: string, at: int}> $changes The changes, oldest first.
 	 * @param ReportWorkingClock|null             $clock   The working clock durations are measured on, null for calendar time.
 	 *
-	 * @return list<array{from: string, to: string, duration: int}>
+	 * @return list<array{from: string, to: string, duration: int, rework: bool}>
 	 *
 	 * @spec openspec/specs/rapportage-bi-export/spec.md#requirement-the-system-must-support-configurable-report-templates
 	 */
 	public static function transitions(array $changes, ?ReportWorkingClock $clock=null): array {
-		$transitions = [];
-		$current = null;
+		[$transitions, $current, $visited] = [[], null, []];
 		foreach ($changes as $change) {
 			if ($current !== null && $change['value'] === $current['value']) {
 				continue;
 			}
 
 			if ($current !== null) {
-				$duration      = self::durationBetween(start: $current['at'], end: $change['at'], clock: $clock);
-				$transitions[] = ['from' => $current['value'], 'to' => $change['value'], 'duration' => $duration];
+				// Rework: the object moves into a status it was in before.
+				$transitions[] = self::transitionOf(from: $current, to: $change, clock: $clock) + ['rework' => isset($visited[$change['value']])];
 			}
 
+			$visited[$change['value']] = true;
 			$current = $change;
 		}
 
@@ -261,11 +266,24 @@ class ReportStatusHistory {
 	}//end durationBetween()
 
 	/**
+	 * One move between two consecutive status values.
+	 *
+	 * @param array{value: string, at: int} $from  The value that was left.
+	 * @param array{value: string, at: int} $to    The value that was taken.
+	 * @param ReportWorkingClock|null       $clock The working clock, null for calendar time.
+	 *
+	 * @return array{from: string, to: string, duration: int}
+	 */
+	private static function transitionOf(array $from, array $to, ?ReportWorkingClock $clock=null): array {
+		return ['from' => $from['value'], 'to' => $to['value'], 'duration' => self::durationBetween(start: $from['at'], end: $to['at'], clock: $clock)];
+	}//end transitionOf()
+
+	/**
 	 * The section's grouping, metric and unit, checked before anything is read.
 	 *
 	 * @param array<string, mixed> $section The section.
 	 *
-	 * @return array{groupBy: string|null, metric: string, unit: int}
+	 * @return array{groupBy: string|null, metric: string, unit: int, rework: bool}
 	 *
 	 * @throws InvalidArgumentException When the type, grouping, metric or unit is not one a status history gives.
 	 *
@@ -276,8 +294,29 @@ class ReportStatusHistory {
 			'groupBy' => self::groupByOf(section: $section),
 			'metric' => self::oneOf(value: (string)($section['metric'] ?? 'count'), allowed: self::METRICS),
 			'unit' => self::unitOf(section: $section),
+			'rework' => self::reworkOf(section: $section),
 		];
 	}//end plan()
+
+	/**
+	 * Whether the section counts only rework: moves into a status the object was in before.
+	 *
+	 * @param array<string, mixed> $section The section.
+	 *
+	 * @return bool
+	 *
+	 * @throws InvalidArgumentException When `rework` is set to something other than true or false.
+	 *
+	 * @spec openspec/changes/report-status-history-rework/specs/rapportage-bi-export/spec.md#requirement-a-status-history-section-may-count-only-rework
+	 */
+	private static function reworkOf(array $section): bool {
+		$rework = ($section['rework'] ?? false);
+		if (is_bool($rework) === false) {
+			throw new InvalidArgumentException('A status history section\'s `rework` MUST be true or false');
+		}
+
+		return $rework;
+	}//end reworkOf()
 
 	/**
 	 * The grouping of a grouped section, null for a total.
@@ -338,7 +377,7 @@ class ReportStatusHistory {
 	 * A bucket's value: its count, or its durations measured in the unit (sum, min, max, average, median or P90).
 	 *
 	 * @param list<int>                                            $durations The durations in seconds.
-	 * @param array{groupBy: string|null, metric: string, unit: int} $plan      The plan.
+	 * @param array{groupBy: string|null, metric: string, unit: int, rework: bool} $plan      The plan.
 	 *
 	 * @return int|float|null Null when a duration metric has no durations.
 	 *
@@ -379,7 +418,7 @@ class ReportStatusHistory {
 	/**
 	 * A transition's group key; '' for a total.
 	 *
-	 * @param array{from: string, to: string, duration: int} $transition The transition.
+	 * @param array{from: string, to: string, duration: int, rework: bool} $transition The transition.
 	 * @param string|null                                    $groupBy    One of GROUP_FIELDS, null for a total.
 	 *
 	 * @return string

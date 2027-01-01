@@ -23,6 +23,8 @@ The history comes from each object's audit trail. Every change of the field from
 
 `median` and `p90` interpolate between the two nearest visits, as the spreadsheet PERCENTILE.INC rule does: the median of 1, 2, 3 and 4 days is 2.5 days.
 
+`rework: true` keeps only rework: moves into a status the object was in before. Grouped by `to`, it counts per status how often a case came back into it.
+
 ## Working hours
 
 Set `workingClock` next to `statusHistory` (on the `dataSource` or on one section) to measure time in working hours instead of calendar time:

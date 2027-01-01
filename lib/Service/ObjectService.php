@@ -168,6 +168,7 @@ use OCA\OpenRegister\Service\Object\BulkCacheInvalidator;
 use OCA\OpenRegister\Service\Object\FacetCacheVersionInterface;
 use OCA\OpenRegister\Service\Object\DraftSubject;
 use OCA\OpenRegister\Service\Object\ObjectCacheInvalidator;
+use OCA\OpenRegister\Service\Object\ObjectReadChecks;
 use OCA\OpenRegister\Service\Object\PermissionAsk;
 use OCA\OpenRegister\Service\Object\SavedObjectScope;
 use OCA\OpenRegister\Service\Object\SavedScopeIds;
@@ -1619,14 +1620,13 @@ class ObjectService implements ObjectOperationsInterface, ObjectServiceInterface
         bool $_multitenancy=true
     ): ?ObjectEntity {
         $options ??= new ObjectFindOptions();
+        $retry     = ($options instanceof ScopedObjectFindOptions) === false;
+        $checks    = new ObjectReadChecks(rbac: $_rbac, multitenancy: $_multitenancy, audit: $options->audit, retryWithoutSchema: $retry);
         $request   = new ObjectFindRequest(
             id: $id,
             extend: $options->extend,
             files: $options->files,
-            rbac: $_rbac,
-            multitenancy: $_multitenancy,
-            audit: $options->audit,
-            retryWithoutSchema: ($options instanceof ScopedObjectFindOptions) === false
+            checks: $checks
         );
         if ($options->render === false) {
             return $this->findUnrendered(request: $request, target: ObjectFindTarget::fromFindOptions(options: $options));
@@ -2110,9 +2110,7 @@ class ObjectService implements ObjectOperationsInterface, ObjectServiceInterface
             id: $id,
             extend: $options->extend,
             files: $options->files,
-            rbac: $_rbac,
-            multitenancy: $_multitenancy,
-            audit: false
+            checks: new ObjectReadChecks(rbac: $_rbac, multitenancy: $_multitenancy, audit: false)
         );
         return $this->findWithoutAudit(request: $request, target: ObjectFindTarget::fromFindOptions(options: $options));
     }//end findSilent()
@@ -2144,9 +2142,7 @@ class ObjectService implements ObjectOperationsInterface, ObjectServiceInterface
                         id: (string) $request->id,
                         extend: $request->extend,
                         files: $request->files,
-                        rbac: $request->rbac,
-                        multitenancy: $request->multitenancy,
-                        audit: false
+                        checks: new ObjectReadChecks(rbac: $request->rbac, multitenancy: $request->multitenancy, audit: false)
                     ),
                     scope: new ReadScope(register: $this->currentRegister, schema: $this->currentSchema)
                 );
