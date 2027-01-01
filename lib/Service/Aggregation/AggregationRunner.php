@@ -3923,18 +3923,9 @@ class AggregationRunner implements AggregationRunnerInterface, AdhocAggregationI
 	 * @spec openspec/specs/aggregation-api/spec.md
 	 */
 	private function runNativeGroupedQuery(NativeAggregationStatement $statement, array $groupFields): array {
-		$query       = $statement->query;
-		$selectParts = [];
-		$groupCols   = [];
-		foreach ($groupFields as $index => $groupField) {
-			$groupCol      = $query->quoted(column: $this->sanitizeColumnName(name: $groupField));
-			$groupCols[]   = $groupCol;
-			$selectParts[] = $groupCol.' AS g'.$index;
-		}
-
-		$selectSql = implode(', ', $selectParts);
-		$groupSql  = implode(', ', $groupCols);
-		$stmt      = $this->db->prepare(
+		$query = $statement->query;
+		[$selectSql, $groupSql] = $this->nativeGroupColumns(query: $query, groupFields: $groupFields);
+		$stmt = $this->db->prepare(
 			"SELECT {$selectSql}, {$statement->aggSql} AS agg
                              FROM {$query->table()}
                              WHERE {$query->whereSql()}
@@ -3950,6 +3941,26 @@ class AggregationRunner implements AggregationRunnerInterface, AdhocAggregationI
 
 		return ['groups' => $groups];
 	}//end runNativeGroupedQuery()
+
+	/**
+	 * The select list and the GROUP BY list of a grouped aggregate: each group field quoted, selected as `g<index>`.
+	 *
+	 * @param NativeAggregationQuery $query       The built query, which quotes for its platform
+	 * @param array                  $groupFields The ordered group fields
+	 *
+	 * @return array{0: string, 1: string} The select list and the GROUP BY list.
+	 */
+	private function nativeGroupColumns(NativeAggregationQuery $query, array $groupFields): array {
+		$selectParts = [];
+		$groupCols   = [];
+		foreach ($groupFields as $index => $groupField) {
+			$groupCol      = $query->quoted(column: $this->sanitizeColumnName(name: $groupField));
+			$groupCols[]   = $groupCol;
+			$selectParts[] = $groupCol.' AS g'.$index;
+		}
+
+		return [implode(', ', $selectParts), implode(', ', $groupCols)];
+	}//end nativeGroupColumns()
 
 	/**
 	 * The key of one group of a grouped aggregate: `{key}`, or `{keys}` for several group fields.

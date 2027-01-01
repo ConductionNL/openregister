@@ -250,33 +250,51 @@ class GitHubRepoReader {
 	private function filesOneByOne(GitHubRepoRead $read, array $plan): array {
 		$paths = $plan['paths'];
 		sort($paths, SORT_STRING);
-		$files     = [];
-		$bytes     = 0;
-		$truncated = false;
-		foreach ($paths as $path) {
-			if (count($files) >= $plan['budget']->maxFiles) {
-				$truncated = true;
-				break;
-			}
-
-			$contents = $this->file(read: $read, path: $path);
-			if ($contents === null) {
-				continue;
-			}
-
-			if ($bytes + strlen($contents) > $plan['budget']->maxBytes) {
-				$truncated = true;
-				break;
-			}
-
-			$bytes += strlen($contents);
-			$files[$path] = $contents;
-		}//end foreach
+		[$files, $truncated] = $this->readWithinBounds(read: $read, plan: ['paths' => $paths, 'budget' => $plan['budget']]);
 
 		$this->warnWhenTruncated(read: $read, truncated: $truncated);
 
 		return ['files' => $files, 'truncated' => $truncated, 'source' => self::SOURCE_TREE];
 	}//end filesOneByOne()
+
+	/**
+	 * Read the paths in order, one contents call each, until the file count or the byte total would pass its bound.
+	 *
+	 * A path whose contents cannot be read is skipped and counts toward neither bound.
+	 *
+	 * @param GitHubRepoRead                                             $read The repository, ref and identity.
+	 * @param array{paths: array<int, string>, budget: GitHubFileBudget} $plan The paths in reading order, and the bounds.
+	 *
+	 * @return array{0: array<string, string>, 1: bool} The files read, and whether a bound stopped the read.
+	 */
+	private function readWithinBounds(GitHubRepoRead $read, array $plan): array {
+		$files = [];
+		foreach ($plan['paths'] as $path) {
+			if (count($files) >= $plan['budget']->maxFiles) {
+				return [$files, true];
+			}
+
+			$next = array_filter([$path => $this->file(read: $read, path: $path)], is_string(...));
+			if (self::bytesOf(files: $files + $next) > $plan['budget']->maxBytes) {
+				return [$files, true];
+			}
+
+			$files += $next;
+		}
+
+		return [$files, false];
+	}//end readWithinBounds()
+
+	/**
+	 * The bytes the files hold together.
+	 *
+	 * @param array<string, string> $files The files, by path.
+	 *
+	 * @return int The total length of their contents.
+	 */
+	private static function bytesOf(array $files): int {
+		return array_sum(array_map(strlen(...), $files));
+	}//end bytesOf()
 
 	/**
 	 * Warn that a file-by-file read stopped at its bound, when it did.
