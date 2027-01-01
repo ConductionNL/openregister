@@ -121,8 +121,28 @@ final class ObjectPreviewFormatter implements ObjectPreviewFormatterInterface, R
 			}
 		}
 
-		return null;
+		return $this->parseAppRoute(referenceText: $referenceText);
 	}//end parseReference()
+
+	/**
+	 * The object a link into another app's declared route names, or null.
+	 *
+	 * Only a link on this instance is looked up; the app route index answers the rest (design D2, D4).
+	 *
+	 * @param string $referenceText The URL to parse.
+	 *
+	 * @return array{registerId: int, schemaId: int, uuid: string}|null Parsed parts or null
+	 *
+	 * @spec openspec/changes/app-route-references/specs/app-route-references/spec.md
+	 */
+	private function parseAppRoute(string $referenceText): ?array {
+		$base = $this->baseUrl();
+		if (str_starts_with(strtolower($referenceText), strtolower($base.'/')) === false) {
+			return null;
+		}
+
+		return $this->sources->appRouteObjects()?->resolve(path: substr($referenceText, strlen($base)));
+	}//end parseAppRoute()
 
 	/**
 	 * The parts of a reference URL one shape's regex matches, or null.
