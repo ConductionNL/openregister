@@ -37,6 +37,7 @@ use OCP\WorkflowEngine\IManager;
 use PHPUnit\Framework\AssertionFailedError;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\UsesClass;
+use PHPUnit\Framework\Attributes\UsesTrait;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 use ReflectionClass;
@@ -104,7 +105,7 @@ use ReflectionNamedType;
 #[UsesClass(\OCA\OpenRegister\Service\Flow\Nodes\FilterNode::class)]
 #[UsesClass(\OCA\OpenRegister\Service\Flow\Nodes\FlowNodePresentation::class)]
 #[UsesClass(\OCA\OpenRegister\Service\Flow\Nodes\FlowStateNode::class)]
-#[UsesClass(\OCA\OpenRegister\Service\Flow\Nodes\FormFieldsTrait::class)]
+#[UsesTrait(\OCA\OpenRegister\Service\Flow\Nodes\FormFieldsTrait::class)]
 #[UsesClass(\OCA\OpenRegister\Service\Flow\Nodes\IterateNode::class)]
 #[UsesClass(\OCA\OpenRegister\Service\Flow\Nodes\LinkObjectNode::class)]
 #[UsesClass(\OCA\OpenRegister\Service\Flow\Nodes\LockObjectNode::class)]
@@ -137,7 +138,7 @@ use ReflectionNamedType;
 #[UsesClass(\OCA\OpenRegister\Service\Flow\Nodes\TagObjectNode::class)]
 #[UsesClass(\OCA\OpenRegister\Service\Flow\Nodes\TagStepConfig::class)]
 #[UsesClass(\OCA\OpenRegister\Service\Flow\Nodes\TaskConfigCommon::class)]
-#[UsesClass(\OCA\OpenRegister\Service\Flow\Nodes\TaskNodeTrait::class)]
+#[UsesTrait(\OCA\OpenRegister\Service\Flow\Nodes\TaskNodeTrait::class)]
 #[UsesClass(\OCA\OpenRegister\Service\Flow\Nodes\TransitionNode::class)]
 #[UsesClass(\OCA\OpenRegister\Service\Flow\Nodes\TriggerCalendarNode::class)]
 #[UsesClass(\OCA\OpenRegister\Service\Flow\Nodes\TriggerManualNode::class)]
@@ -156,6 +157,46 @@ use ReflectionNamedType;
 #[UsesClass(\OCA\OpenRegister\Service\Flow\Nodes\WaitNode::class)]
 #[UsesClass(\OCA\OpenRegister\Service\Flow\RegisterFlowNodesEvent::class)]
 #[UsesClass(\OCA\OpenRegister\AppInfo\ClassAliasMap::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Listener\FlowNodes\DateAndWebhookTriggerFlowNodes::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Listener\FlowNodes\EnrichFlowNodes::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Listener\FlowNodes\ItemCombineFlowNodes::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Listener\FlowNodes\JoinFlowNodes::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Listener\FlowNodes\ObjectInteractionFlowNodes::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Listener\FlowNodes\OptionalFlowNodes::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Listener\FlowNodes\OutboundFlowNodes::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Service\Flow\FlowNodeIcon::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Service\Flow\FlowPaletteEntry::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Service\Flow\Nodes\AggregateNode::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Service\Flow\Nodes\AntiJoinNode::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Service\Flow\Nodes\CollectNode::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Service\Flow\Nodes\DecisionTableConfigFields::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Service\Flow\Nodes\EntityReadNode::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Service\Flow\Nodes\ExtendReferenceReads::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Service\Flow\Nodes\ExtendReferenceResolver::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Service\Flow\Nodes\ExtendRunAsOwner::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Service\Flow\Nodes\IterationSliceConfig::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Service\Flow\Nodes\JoinNode::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Service\Flow\Nodes\LinkPorts::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Service\Flow\Nodes\LinkSubjects::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Service\Flow\Nodes\MapNodeMappingResolver::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Service\Flow\Nodes\MergedBranches::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Service\Flow\Nodes\ObjectFollowNode::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Service\Flow\Nodes\ObjectLinking::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Service\Flow\Nodes\ObjectNoteConfigForm::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Service\Flow\Nodes\ObjectNoteNode::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Service\Flow\Nodes\ObjectNoteWriters::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Service\Flow\Nodes\ObjectReadForm::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Service\Flow\Nodes\ObjectReadOwner::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Service\Flow\Nodes\ObjectReadQueries::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Service\Flow\Nodes\ObjectReadReader::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Service\Flow\Nodes\ObjectWriteChecks::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Service\Flow\Nodes\ObjectWriteLifecycleImport::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Service\Flow\Nodes\ObjectWriteLifecycleServices::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Service\Flow\Nodes\ObjectWriteOwner::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Service\Flow\Nodes\ObjectWriteSimulatedValidation::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Service\Flow\Nodes\PortalTaskForm::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Service\Flow\Nodes\TagPorts::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Support\NameList::class)]
 class FlowNodeFormSweepTest extends TestCase {
 
 	/**

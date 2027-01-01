@@ -134,12 +134,16 @@ use OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindTarget;
 #[UsesClass(\OCA\OpenRegister\Service\Organisation\OrganisationFromProperty::class)]
 #[UsesClass(\OCA\OpenRegister\Service\Retention\ExpiryDeclaration::class)]
 #[UsesClass(\OCA\OpenRegister\Db\Schema\InlineComposition::class)]
-#[UsesClass(\OCA\OpenRegister\Contract\ObjectFindTarget::class)]
-#[UsesClass(\OCA\OpenRegister\Contract\ObjectSaveOptions::class)]
-#[UsesClass(\OCA\OpenRegister\Contract\SaveActor::class)]
-#[UsesClass(\OCA\OpenRegister\Contract\SavePolicy::class)]
 #[UsesClass(\OCA\OpenRegister\AppInfo\ClassAliasMap::class)]
 #[UsesClass(\OCA\OpenRegister\Service\Object\SaveObject\ObjectSaveGuards::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Db\ObjectEntity\ObjectEntityJson::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Db\ObjectEntity\ObjectSelfOverrides::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Db\ObjectEntity\ObjectTransientFields::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Db\Schema\EnabledAnnotation::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Db\Schema\SchemaDocumentMemo::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Db\Schema\SchemaHydrateInput::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Service\Object\OwnIdProperty::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Service\Object\SaveObject\SaveObjectWriting::class)]
 class SaveObjectArchiveGuardTest extends TestCase {
 
 	private const UUID = 'obj-99999999-8888-7777-6666-555555555555';

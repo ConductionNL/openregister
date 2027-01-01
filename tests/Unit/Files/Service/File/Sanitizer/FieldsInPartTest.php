@@ -27,11 +27,10 @@ namespace OCA\OpenRegister\Tests\Unit\Files\Service\File\Sanitizer;
 
 use DOMDocument;
 use OCA\OpenRegister\Files\Service\File\Sanitizer\FieldsInPart;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 
-/**
- * @covers \OCA\OpenRegister\Files\Service\File\Sanitizer\FieldsInPart
- */
+#[CoversClass(\OCA\OpenRegister\Files\Service\File\Sanitizer\FieldsInPart::class)]
 final class FieldsInPartTest extends TestCase {
 
 	private const NS_DC = 'http://purl.org/dc/elements/1.1/';

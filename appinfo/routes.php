@@ -590,12 +590,12 @@ return \OCA\OpenRegister\Middleware\Support\ApiPathAliases::withVersionedPaths([
         // framework refuses everybody else before the method runs.
         ['name' => 'derivedGrants#reapply', 'url' => '/api/permissions/derived-grants/reapply', 'verb' => 'POST'],
         // AVG / GDPR Art 30 verwerkingsregister CRUD + accountability document.
-        ['name' => 'verwerkingsactiviteiten#index',          'url' => '/api/avg/processing-activities',        'verb' => 'GET'],
-        ['name' => 'verwerkingsactiviteiten#show',           'url' => '/api/avg/processing-activities/{id}',   'verb' => 'GET',    'requirements' => ['id' => '[^/]+']],
-        ['name' => 'verwerkingsactiviteiten#create',         'url' => '/api/avg/processing-activities',        'verb' => 'POST'],
-        ['name' => 'verwerkingsactiviteiten#update',         'url' => '/api/avg/processing-activities/{id}',   'verb' => 'PUT',    'requirements' => ['id' => '[^/]+']],
-        ['name' => 'verwerkingsactiviteiten#destroy',        'url' => '/api/avg/processing-activities/{id}',   'verb' => 'DELETE', 'requirements' => ['id' => '[^/]+']],
-        ['name' => 'verwerkingsactiviteiten#accountability', 'url' => '/api/avg/accountability',               'verb' => 'GET'],
+        ['name' => 'processingActivities#index',          'url' => '/api/avg/processing-activities',        'verb' => 'GET'],
+        ['name' => 'processingActivities#show',           'url' => '/api/avg/processing-activities/{id}',   'verb' => 'GET',    'requirements' => ['id' => '[^/]+']],
+        ['name' => 'processingActivities#create',         'url' => '/api/avg/processing-activities',        'verb' => 'POST'],
+        ['name' => 'processingActivities#update',         'url' => '/api/avg/processing-activities/{id}',   'verb' => 'PUT',    'requirements' => ['id' => '[^/]+']],
+        ['name' => 'processingActivities#destroy',        'url' => '/api/avg/processing-activities/{id}',   'verb' => 'DELETE', 'requirements' => ['id' => '[^/]+']],
+        ['name' => 'processingActivities#accountability', 'url' => '/api/avg/accountability',               'verb' => 'GET'],
         // Doelbinding: the administered purposes a read may be made under. The
         // count of entries per purpose is the `processing-purpose-report` report template.
         ['name' => 'processingPurpose#index',   'url' => '/api/avg/purposes',        'verb' => 'GET'],
@@ -1079,6 +1079,7 @@ return \OCA\OpenRegister\Middleware\Support\ApiPathAliases::withVersionedPaths([
         ['name' => 'photoLinks#index',        'url' => '/api/objects/{register}/{schema}/{id}/photos',         'verb' => 'GET',    'requirements' => ['id' => '[^/]+']],
         ['name' => 'photoLinks#createAndLink','url' => '/api/objects/{register}/{schema}/{id}/photos/new',     'verb' => 'POST',   'requirements' => ['id' => '[^/]+']],
         ['name' => 'photoLinks#link',         'url' => '/api/objects/{register}/{schema}/{id}/photos',         'verb' => 'POST',   'requirements' => ['id' => '[^/]+']],
+        ['name' => 'photoExif#files',         'url' => '/api/objects/{register}/{schema}/{id}/photos/{albumId}/files', 'verb' => 'GET', 'requirements' => ['id' => '[^/]+', 'albumId' => '[0-9]+']],
         ['name' => 'photoExif#exif',          'url' => '/api/objects/{register}/{schema}/{id}/photos/{albumId}/files/{fileId}/exif', 'verb' => 'GET', 'requirements' => ['id' => '[^/]+', 'albumId' => '[0-9]+', 'fileId' => '[0-9]+']],
         ['name' => 'photoLinks#destroy',      'url' => '/api/objects/{register}/{schema}/{id}/photos/{albumId}', 'verb' => 'DELETE', 'requirements' => ['id' => '[^/]+', 'albumId' => '[0-9]+']],
 

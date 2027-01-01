@@ -40,6 +40,7 @@ use OCP\Files\IRootFolder;
 use OCP\ITempManager;
 use OCP\IUserSession;
 use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesTrait;
 use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
@@ -75,7 +76,7 @@ use ZipArchive;
 #[UsesClass(\OCA\OpenRegister\Service\Anonymisation\RedactionOutputMode::class)]
 #[UsesClass(\OCA\OpenRegister\Service\Anonymisation\RedactionLeakRoute::class)]
 #[UsesClass(\OCA\OpenRegister\Service\Anonymisation\RedactionPackageRouteReader::class)]
-#[UsesClass(\OCA\OpenRegister\Service\Anonymisation\RedactionRegionCutter::class)]
+#[UsesTrait(\OCA\OpenRegister\Service\Anonymisation\RedactionRegionCutter::class)]
 #[UsesClass(\OCA\OpenRegister\Files\Service\File\DocumentProcessingPlatform::class)]
 #[UsesClass(\OCA\OpenRegister\Files\Service\File\DocumentRedactionServices::class)]
 #[UsesClass(\OCA\OpenRegister\Files\Service\File\DocumentRedactionFormats::class)]
@@ -90,6 +91,17 @@ use ZipArchive;
 #[UsesClass(\OCA\OpenRegister\Service\File\DocumentAnonymization::class)]
 #[UsesClass(\OCA\OpenRegister\Files\Service\File\MaskForm::class)]
 #[UsesClass(\OCA\OpenRegister\AppInfo\ClassAliasMap::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Files\Service\File\AnonymisationLogWriter::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Files\Service\File\AnonymisationRunRecord::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Files\Service\File\DossierFiles::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Files\Service\File\OfficeContainerReplacement::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Files\Service\File\PlaceholderRun::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Files\Service\File\PlaceholderStoredRows::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Files\Service\File\Sanitizer\FieldsInPart::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Files\Service\File\Sanitizer\SanitizationPaths::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Files\Service\File\Sanitizer\XlsxHiddenCells::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Files\Service\File\Sanitizer\XlsxHiddenSheets::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Files\Service\File\Sanitizer\XlsxSharedStrings::class)]
 class AnonymiseSpreadsheetTest extends TestCase {
 
 	private const NS = 'xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main" xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships"';

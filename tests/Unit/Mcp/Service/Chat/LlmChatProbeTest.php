@@ -65,6 +65,21 @@ final class LlmChatProbeTest extends TestCase {
 	}//end testAnOllamaChatsUsageIsKeptWithTheLlmTime()
 
 	/**
+	 * An Ollama chat without its usage (an LLPhant without the usage-capture
+	 * patch, here an unset property) gets the LLM time alone, without an error.
+	 *
+	 * @return void
+	 */
+	public function testAnOllamaChatWithoutItsUsageGetsTheLlmTimeAlone(): void {
+		$chat = self::ollama();
+		if (property_exists($chat, 'lastUsage') === true) {
+			unset($chat->lastUsage);
+		}
+
+		$this->assertSame(expected: ['llmSeconds' => 0.75], actual: (new LlmChatProbe())->usageOf(chat: $chat, llmTime: 0.75));
+	}//end testAnOllamaChatWithoutItsUsageGetsTheLlmTimeAlone()
+
+	/**
 	 * A chat that reports no usage gets the LLM time alone.
 	 *
 	 * @return void

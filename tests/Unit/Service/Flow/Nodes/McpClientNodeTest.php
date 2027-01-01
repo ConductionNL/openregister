@@ -54,6 +54,9 @@ use UnexpectedValueException;
 #[UsesClass(\OCA\OpenRegister\Kernel\Contracts\McpEndpoint::class)]
 #[UsesClass(\OCA\OpenRegister\Kernel\Contracts\McpToolCall::class)]
 #[UsesClass(\OCA\OpenRegister\Kernel\Contracts\McpToolCallRefused::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\AppInfo\ClassAliasMap::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Service\Flow\FlowFieldPath::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Service\Flow\Nodes\McpStepConfig::class)]
 class McpClientNodeTest extends TestCase {
 
 	/**

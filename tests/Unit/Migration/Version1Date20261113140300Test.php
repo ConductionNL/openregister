@@ -27,11 +27,9 @@ use OCP\DB\IResult;
 use OCP\DB\ISchemaWrapper;
 use OCP\IDBConnection;
 use OCP\Migration\IOutput;
-use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 
-#[CoversClass(Version1Date20261113140300::class)]
 final class Version1Date20261113140300Test extends TestCase {
 
 	private IDBConnection&MockObject $connection;

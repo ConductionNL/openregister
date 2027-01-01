@@ -63,7 +63,6 @@ use Psr\Log\LoggerInterface;
  */
 #[CoversClass(\OCA\OpenRegister\Controller\ObjectsController::class)]
 #[UsesClass(\OCA\OpenRegister\Controller\Support\DraftVersionRead::class)]
-#[UsesClass(\OCA\OpenRegister\Contract\ObjectFindOptions::class)]
 #[UsesClass(\OCA\OpenRegister\Controller\Support\ControllerSession::class)]
 #[UsesClass(\OCA\OpenRegister\Controller\Support\FormerSlugSignal::class)]
 #[UsesClass(\OCA\OpenRegister\Controller\Support\GeoServices::class)]

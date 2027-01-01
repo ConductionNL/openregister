@@ -71,8 +71,12 @@ class GitHubArchiveExtractor {
 		$archivePath = $this->temporaryFile();
 		$extractDir  = $this->temporaryFolder();
 		try {
-			$written = self::written(archivePath: $archivePath, body: $body);
-			return self::unpackedFiles(archivePath: $written, extractDir: (string)$extractDir, wanted: $wanted, maxBytes: $maxBytes);
+			$root = self::unpackedRoot(archivePath: self::written(archivePath: $archivePath, body: $body), extractDir: (string)$extractDir);
+			if ($root === null) {
+				return null;
+			}
+
+			return self::collect(root: $root, wanted: $wanted, maxBytes: $maxBytes);
 		} catch (Throwable $e) {
 			return null;
 		} finally {
@@ -109,28 +113,21 @@ class GitHubArchiveExtractor {
 	}//end written()
 
 	/**
-	 * Unpack a written archive and answer the wanted files below its one root folder, or null.
+	 * Unpack a written archive and answer its one root folder, or null.
 	 *
 	 * @param string|null $archivePath The written archive, null when writing failed.
 	 * @param string      $extractDir  The unpack folder, '' when none could be made.
-	 * @param callable    $wanted      Whether a relative path is wanted.
-	 * @param int         $maxBytes    The most bytes the wanted files may hold together.
 	 *
-	 * @return array<string, string>|null Null when there is no single root folder or the files exceed the bound.
+	 * @return string|null
 	 */
-	private static function unpackedFiles(?string $archivePath, string $extractDir, callable $wanted, int $maxBytes): ?array {
+	private static function unpackedRoot(?string $archivePath, string $extractDir): ?string {
 		if ($archivePath === null || $extractDir === '') {
 			return null;
 		}
 
 		(new PharData($archivePath))->extractTo($extractDir, null, true);
-		$root = self::singleRoot(extractDir: $extractDir);
-		if ($root === null) {
-			return null;
-		}
-
-		return self::collect(root: $root, wanted: $wanted, maxBytes: $maxBytes);
-	}//end unpackedFiles()
+		return self::singleRoot(extractDir: $extractDir);
+	}//end unpackedRoot()
 
 	/**
 	 * A temporary file path ending in `.tar.gz`, or null.
@@ -227,8 +224,12 @@ class GitHubArchiveExtractor {
 		$bytes = 0;
 		foreach (self::wantedFiles(root: $root, wanted: $wanted) as $relative => $pathname) {
 			$contents = file_get_contents($pathname);
-			$bytes   += strlen((string)$contents);
-			if ($contents === false || $bytes > $maxBytes) {
+			if ($contents === false) {
+				return null;
+			}
+
+			$bytes += strlen($contents);
+			if ($bytes > $maxBytes) {
 				return null;
 			}
 

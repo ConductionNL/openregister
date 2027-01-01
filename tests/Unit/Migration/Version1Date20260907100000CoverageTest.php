@@ -22,7 +22,6 @@ use PHPUnit\Framework\TestCase;
 /**
  * Gives flows and flow versions a semantic version and its source, each column only when missing, and reports only when something was added.
  *
- * @covers \OCA\OpenRegister\Migration\Version1Date20260907100000
  */
 final class Version1Date20260907100000CoverageTest extends TestCase {
 	use SchemaTableMockTrait;
