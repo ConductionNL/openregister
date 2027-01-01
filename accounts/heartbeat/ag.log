@@ -1826,6 +1826,7 @@ pat-check ag as=algorithm-conduction expected=algorithm-conduction pat=present s
 - 2027-01-01T14:41:29Z ag-8 run-end 29m reason:other: context large after one build, one prototype slice and five reviews; review post refused once (nextcloud-vue#3816) stories:ConductionNL/nextcloud-vue#3951,ConductionNL/.github#1392
 2027-01-01T14:51:17Z ag-5 start pat-check ag as=algorithm-conduction expected=algorithm-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL config skill:yes reviewskill:no
 2027-01-01T15:04:40Z ag-7 start pat-check ag as=algorithm-conduction expected=algorithm-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL config skill:yes reviewskill:yes
+2027-01-01T15:16:15Z ag-7 end ConductionNL/openproject-thematiq#221 PR openproject-thematiq#260 (SPDX headers, REUSE.toml, reuse lint job); closed integriq#6226 (merged via #6273); pipelinq#5662 marked blocked on #6892 and unassigned
 2027-01-01T15:10:35Z ag-3 end ConductionNL/pipelinq#6943,#6944,#6946,#6947 approved (Dependabot bumps), earlier refused posts redone
 - 2027-01-01T15:10:35Z ag-3 run-end 37m reason:context-full stories:ConductionNL/pipelinq#6584,ConductionNL/learniq#4606 (the run-end line above this one is superseded)
 - 2027-01-01T15:12:47Z ag-8 start pat-check ag as=algorithm-conduction expected=algorithm-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL config skill:yes reviewskill:yes
