@@ -60,16 +60,19 @@ after the mail has been sent.
 - **WHEN** an owner invites an email address on an object
 - **THEN** an invitation is delivered
 - **AND** following it reaches the object at the granted permission
+- @e2e exclude delivery and the follow-up page belong to Nextcloud's mailer and share link; the invitation we hand core is covered by tests/Unit/Service/Rbac/ObjectSharingEmailInvitationTest.php::testAnInvitationIsAnEmailShareThatCanBeFollowedByItsToken (phpunit)
 
 #### Scenario: An invitation is revocable after delivery
 
 - **WHEN** the owner revokes an emailed invitation after it was delivered
 - **THEN** following it is refused
+- @e2e exclude covered by tests/Unit/Service/Rbac/ObjectSharingEmailInvitationTest.php::testADeliveredInvitationIsRevocable (phpunit); core refuses a deleted share's token
 
 #### Scenario: The message carries no object contents
 
 - **WHEN** an invitation is delivered
 - **THEN** the message body does not contain the object's data
+- @e2e exclude covered by tests/Unit/Service/Rbac/ObjectSharingEmailInvitationTest.php::testTheInvitationCarriesNoObjectContents (phpunit)
 
 ### Requirement: A remote principal is one more principal
 
