@@ -2664,3 +2664,5 @@ pat-check rc as=Rubenclaude-conduction expected=Rubenclaude-conduction pat=prese
 2027-01-01T21:43:14Z rc-3 start pat-check rc as=Rubenclaude-conduction expected=Rubenclaude-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL config skill:yes reviewskill:yes
 - 2027-01-01T21:50:24Z rc-7 note openregister#24385: phpcs, phpmd and unit-ratchet findings on my own code fixed in 5614dd2b (compilers split below 30 lines, no boolean flag, reasoned StaticAccess suppressions); part 2 branch merged it
 2027-01-01T21:51:54Z rc-4 start pat-check rc as=Rubenclaude-conduction verdict=NO-GRAPHQL config skill:yes reviewskill:no
+2027-01-01T22:19:26Z rc-4 end ConductionNL/keepiq#3273 progress comment only, conversion needs endpoint-table widgets; reviewed dossiq#11360 (CHANGES, phpcs line length), shillinq#5535 and hermiq#3290 (APPROVE); merged main into decidiq#3774
+- 2027-01-01T22:19:26Z rc-4 run-end 29m reason:other: queue left only large or held items, story needs a stack to verify stories:ConductionNL/keepiq#3273
