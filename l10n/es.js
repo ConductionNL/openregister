@@ -1031,7 +1031,7 @@ OC.L10N.register(
     "Could not start the connection. Check the provider and try again." : "No se pudo iniciar la conexión. Comprueba el proveedor e inténtalo de nuevo.",
     "Council Role" : "Función en el pleno",
     "Count" : "Recuento",
-    "count, count_distinct, sum, avg, min, max or sumexpr; count when empty. count_distinct counts the distinct values of the field; sumexpr adds up the section's expression over its objects." : "count, count_distinct, sum, avg, min o max; count si está vacío. count_distinct cuenta los valores distintos del campo.",
+    "count, count_distinct, sum, avg, min, max or sumexpr; count when empty. count_distinct counts the distinct values of the field; sumexpr adds up the section's expression over its objects." : "count, count_distinct, sum, avg, min, max o sumexpr; count si está vacío. count_distinct cuenta los valores distintos del campo; sumexpr suma la expresión de la sección sobre sus objetos.",
     "count, sum, avg, min or max; count when empty." : "count, sum, avg, min o max; count si está vacío.",
     "Counted from Easter" : "Contado desde Pascua",
     "Counting objects..." : "Contando objetos...",
