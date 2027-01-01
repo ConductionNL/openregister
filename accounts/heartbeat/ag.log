@@ -1955,3 +1955,7 @@ pat-check ag as=algorithm-conduction expected=algorithm-conduction pat=present s
 2027-01-01T21:57:02Z ag-8 note launchpad#5392 gate 122 fixed (e71dd589); filinq#3569 eslint red comes from main, fix in PR filinq#3570 (ConsentDetailBody)
 - 2027-01-01T22:05:54Z ag-7 start pat-check ag as=algorithm-conduction expected=algorithm-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL config skill:yes reviewskill:yes
 2027-01-01T22:12:18Z ag-8 start pat-check ag as=algorithm-conduction expected=algorithm-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL config skill:yes reviewskill:yes
+2027-01-01T22:48:20Z ag-8 end ConductionNL/pipelinq#6879 SocialPerformance page as manifest dashboard, PR pipelinq#7116 (psalm fix pushed)
+2027-01-01T22:48:20Z ag-8 end ConductionNL/learniq#4628 Leaderboard page as manifest dashboard with opt-out widget and display names, PR learniq#4688 (spec-coverage fix pushed)
+2027-01-01T22:48:20Z ag-8 end ConductionNL/portaliq#5225 stack render set up, inbox needs a portal account; progress comment, claim kept
+- 2027-01-01T22:48:20Z ag-8 run-end 36m reason:story-done-next-taken stories:ConductionNL/pipelinq#6879,ConductionNL/learniq#4628,ConductionNL/portaliq#5225 reviews:portaliq#6248,pipelinq#7114,learniq#4665,integriq#6305,shillinq#5543,thematiq#4713,thematiq#4709,thematiq#4714,thematiq#4715
