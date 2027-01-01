@@ -2374,3 +2374,5 @@ pat-check rc as=Rubenclaude-conduction expected=Rubenclaude-conduction pat=prese
 - 2027-01-01T03:56:21Z rc-8 run-end 40m reason:story-done-next-taken stories:ConductionNL/keepiq#2962,ConductionNL/.github#1335,ConductionNL/openregister#16962,ConductionNL/openregister#16965
 2027-01-01T03:51:12Z rc-4 start pat-check rc as=Rubenclaude-conduction expected=Rubenclaude-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL config skill:yes reviewskill:yes
 2027-01-01T04:03:28Z rc-6 start pat-check rc as=Rubenclaude-conduction verdict=NO-GRAPHQL config skill:yes reviewskill:yes
+- 2027-01-01T04:12:32Z rc-6 end ConductionNL/shillinq#5429,integriq#6243,integriq#6242: fixed red shillinq#5429 (dropped openingBalance from reserve pages, schema lacks it; main likely red on the same test), approved integriq#6243 and #6242; openregister#22684 lost to another reviewer; integriq#5499 (3.7k lines) left for a fresh run
+- 2027-01-01T04:12:32Z rc-6 run-end 20m reason:other: queue emptied, remaining items too large or claimed; auto mode refused one git fetch in a clone stories:ConductionNL/shillinq#5019
