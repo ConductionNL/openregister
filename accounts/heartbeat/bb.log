@@ -3673,3 +3673,4 @@ pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=prese
 - 2027-01-01T23:05:48Z bb-7 run-end 41m reason:other: 45 minutes nearly used, story claimed and continued next run stories:ConductionNL/openregister#23592,ConductionNL/.github#1462,ConductionNL/.github#1465
 2027-01-01T23:10:25Z bb-8 end ConductionNL/learniq#4687,ConductionNL/learniq#4686 approved; openregister#24388 held (Hydra Gates gate 122 red on head, author still pushing), learniq#4685 and openregister#21825 released (head moved / required checks still running); shillinq#5076 red waits on .github#1454
 - 2027-01-01T23:10:25Z bb-8 run-end 44m reason:other: time used; reviews posted, remaining queue items had running or red required checks stories:ConductionNL/learniq#4687,ConductionNL/learniq#4686,ConductionNL/openregister#24388
+2027-01-01T23:10:18Z bb-7 end ConductionNL/opencatalogi#4233 accepted rc-6's fix (main merged in, head 778f5f7d); merged into part 2 #4234 (12a1bf24)
