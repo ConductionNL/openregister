@@ -1,8 +1,8 @@
 {
  "rows": [
   {
-   "measured": "2026-12-31",
-   "open_changes": 557,
+   "measured": "2027-01-01",
+   "open_changes": 576,
    "apps_total": 20,
    "apps_green": 15,
    "perf_open": 7,
