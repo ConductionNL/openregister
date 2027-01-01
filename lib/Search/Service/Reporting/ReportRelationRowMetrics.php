@@ -335,7 +335,7 @@ final class ReportRelationRowMetrics {
 	 * @param array<string, mixed> $call   As seriesMetric() takes it.
 	 * @param array<string, mixed> $values `{totals, cells, columns}` as bucketValues() gives them.
 	 *
-	 * @return array{totals: array<string, int|float|null>, cells: list<array{row: string, column: string, value: int|float|null}>, columns: array<string, int|float|null>}
+	 * @return array{totals: array<string, int|float|null>, cells: list<array<string, mixed>>, columns: array<string, int|float|null>}
 	 *
 	 * @spec openspec/changes/report-series-relation-sums/specs/rapportage-bi-export/spec.md
 	 */
@@ -361,7 +361,7 @@ final class ReportRelationRowMetrics {
 	 * @param array<int, array<string, mixed>> $rows The filled, kept rows.
 	 * @param array<string, mixed>             $call As seriesMetric() takes it.
 	 *
-	 * @return array{totals: array<string, list<int|float>>, cells: array<string, array<string, list<int|float>>>, columns: array<string, list<int|float>>}
+	 * @return array{totals: array<string, list<int|float>>, cells: array<string, array<string, list<int|float>>>, columns: array<string, array>}
 	 *
 	 * @SuppressWarnings(PHPMD.StaticAccess) AggregateReportPeriods::label() is pure.
 	 *

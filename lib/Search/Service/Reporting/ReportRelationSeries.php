@@ -207,7 +207,12 @@ final class ReportRelationSeries {
 	private static function columnTotals(array $read, array $parts): array {
 		$totals = [];
 		foreach ($parts['columns'] as $column) {
-			$totals[] = ['key' => $column, 'value' => ($parts['columnValues'][$column] ?? ReportRelationAggregates::aggregate(metric: (string)$read['metric'], values: []))];
+			$value = ReportRelationAggregates::aggregate(metric: (string)$read['metric'], values: []);
+			if (array_key_exists($column, $parts['columnValues']) === true) {
+				$value = $parts['columnValues'][$column];
+			}
+
+			$totals[] = ['key' => $column, 'value' => $value];
 		}
 
 		return $totals;
