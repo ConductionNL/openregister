@@ -39,7 +39,7 @@ use OCA\OpenRegister\Service\Object\DeletionRecording;
 use OCA\OpenRegister\Service\Object\DeletionStore;
 use OCA\OpenRegister\Service\Object\DeletionTarget;
 use OCA\OpenRegister\Service\Object\ObjectRemoval;
-use OCA\OpenRegister\Service\SettingsServiceInterface;
+use OCA\OpenRegister\Kernel\Contracts\Core\SettingsServiceInterface;
 use OCP\EventDispatcher\IEventDispatcher;
 use OCP\Files\Folder;
 use OCP\IUserSession;
