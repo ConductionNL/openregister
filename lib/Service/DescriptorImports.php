@@ -45,7 +45,7 @@ final class DescriptorImports {
 	 * @param LoggerInterface   $logger    Records a failed import.
 	 */
 	public function __construct(
-		private readonly RegisterImporters $importers,
+		public readonly RegisterImporters $importers,
 		private readonly LoggerInterface $logger,
 	) {
 	}//end __construct()

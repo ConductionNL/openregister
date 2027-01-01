@@ -32,11 +32,11 @@ use RuntimeException;
 class UrlFetchRefusedTest extends TestCase {
 
 	public function testItCarriesTheReasonAndTheMessage(): void {
-		$refused = new UrlFetchRefused(UrlFetchRefused::TOO_LARGE, 'The file is larger than the limit.');
+		$refused = new UrlFetchRefused(reason: UrlFetchRefused::TOO_LARGE, message: 'The file is larger than the limit.');
 
-		$this->assertInstanceOf(RuntimeException::class, $refused);
-		$this->assertSame('too-large', $refused->reason);
-		$this->assertSame('The file is larger than the limit.', $refused->getMessage());
+		$this->assertInstanceOf(expected: RuntimeException::class, actual: $refused);
+		$this->assertSame(expected: 'too-large', actual: $refused->reason);
+		$this->assertSame(expected: 'The file is larger than the limit.', actual: $refused->getMessage());
 	}
 
 	public function testTheReasonCodesAreDistinct(): void {
@@ -48,7 +48,7 @@ class UrlFetchRefusedTest extends TestCase {
 			UrlFetchRefused::EMPTY,
 		];
 
-		$this->assertCount(5, array_unique($codes));
-		$this->assertSame('refused-address', UrlFetchRefused::REFUSED_ADDRESS);
+		$this->assertCount(expectedCount: 5, haystack: array_unique($codes));
+		$this->assertSame(expected: 'refused-address', actual: UrlFetchRefused::REFUSED_ADDRESS);
 	}
 }

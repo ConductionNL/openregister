@@ -33,6 +33,7 @@ use OCA\OpenRegister\Controller\Support\RawRequestBody;
 use OCA\OpenRegister\Db\MagicMapper\MagicIdentifierFind;
 use OCA\OpenRegister\Service\Rbac\TokenGrantSource;
 use OCA\OpenRegister\Service\Object\DraftAccess;
+use OCA\OpenRegister\Service\Object\ScopedObjectFindOptions;
 use OCA\OpenRegister\Service\Object\DraftService;
 use OCA\OpenRegister\Controller\Support\DraftVersionRead;
 use OCA\OpenRegister\Controller\Support\DraftKeysOnList;
@@ -4237,9 +4238,11 @@ class ObjectsController extends Controller implements
 	 */
 	private function foundForShow(ObjectShow $show, ObjectReadOptions $read): ?ObjectEntity {
 		try {
+			// The miss path, missedShow(), finds a moved object with one cross-table search, so the
+			// register-wide retry in find() would only search for a miss twice.
 			$found = $this->objectService->find(
 				id: $show->id,
-				options: new ObjectFindOptions(register: $show->path[0], schema: $show->path[1], extend: $read->extend, render: false),
+				options: new ScopedObjectFindOptions(register: $show->path[0], schema: $show->path[1], extend: $read->extend, render: false),
 				_rbac: $read->scoped,
 				_multitenancy: $read->scoped
 			);

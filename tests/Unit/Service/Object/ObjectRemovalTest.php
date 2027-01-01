@@ -66,6 +66,9 @@ use RuntimeException;
 #[UsesClass(\OCA\OpenRegister\Service\Object\ObjectEventGate::class)]
 #[UsesClass(\OCA\OpenRegister\Service\Object\RemovedDraft::class)]
 #[CoversClass(\OCA\OpenRegister\Service\Object\ObjectRemoval::class)]
+#[UsesClass(\OCA\OpenRegister\Db\ObjectEntity::class)]
+#[UsesClass(\OCA\OpenRegister\Db\Register::class)]
+#[UsesClass(\OCA\OpenRegister\Db\Schema::class)]
 class ObjectRemovalTest extends TestCase {
 
 	/**

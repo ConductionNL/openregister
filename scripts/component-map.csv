@@ -1187,6 +1187,7 @@ Event/CredentialReferencesEvent.php,,Event,,,,,Integrations
 Event/CredentialRelinkRequiredEvent.php,26,Event,Event,Event/CredentialRelinkRequiredEvent.php,0,,Integrations
 Event/CustomScopeEvaluatedEvent.php,31,Event,Event,Event/CustomScopeEvaluatedEvent.php,0,,Core
 Event/CustomScopeEvaluatingEvent.php,49,Event,Event,Event/CustomScopeEvaluatingEvent.php,0,,Core
+Event/DataSubjectErasedEvent.php,85,Event,Event,Event/DataSubjectErasedEvent.php,0,,Compliance
 Event/DecisionChangeRequestedEvent.php,49,Event,Event,Event/DecisionChangeRequestedEvent.php,10,,Processes
 Event/DecisionVisibilityRequestedEvent.php,35,Event,Event,Event/DecisionVisibilityRequestedEvent.php,11,,Processes
 Event/FlowEmailContent.php,,Event,,,,,Processes
@@ -1218,6 +1219,9 @@ Event/MatrixRowsRequestedEvent.php,35,Event,Event,Event/MatrixRowsRequestedEvent
 Event/ObjectActivatedEvent.php,20,Event,Event,Event/ObjectActivatedEvent.php,20,,Core
 Event/ObjectCreatedEvent.php,14,Event,Event,Event/ObjectCreatedEvent.php,1028,,Kernel
 Event/ObjectCreatedInGeoFenceEvent.php,40,Event,Event,Event/ObjectCreatedInGeoFenceEvent.php,0,,Kernel
+Event/AbstractGeoFenceMoveEvent.php,,Event,,,,,Kernel
+Event/ObjectEnteredGeoFenceEvent.php,,Event,,,,,Kernel
+Event/ObjectExitedGeoFenceEvent.php,,Event,,,,,Kernel
 Event/ObjectCreatingEvent.php,4,Event,Event,Event/ObjectCreatingEvent.php,1363,,Kernel
 Event/ObjectDeletedEvent.php,14,Event,Event,Event/ObjectDeletedEvent.php,250,,Kernel
 Event/ObjectDeletingEvent.php,4,Event,Event,Event/ObjectDeletingEvent.php,179,,Kernel
@@ -3618,6 +3622,7 @@ Service/Object/PerformanceOptimizationHandler.php,38,Service,Service,Service/Obj
 Service/Object/PermissionCheck.php,27,Service,Access,Access/Service/Object/PermissionCheck.php,0,,Kernel
 Service/Object/PermissionHandler.php,1872,Service,Access,Access/Service/Object/PermissionHandler.php,22,5,Core
 Service/Object/SchemaWriteRights.php,,Service,,,,,Core
+Service/Object/ScopedObjectFindOptions.php,,Service,,,,,Core
 Service/Object/PinnedTable.php,10,Service,Service,Service/Object/PinnedTable.php,0,,Core
 Service/Object/PreservedListing.php,11,Service,Service,Service/Object/PreservedListing.php,0,,Core
 Service/Object/PreservedListLens.php,53,Service,Service,Service/Object/PreservedListLens.php,0,,Core
@@ -5052,7 +5057,6 @@ Listener/ViewAlertMail.php,,Listener,,,,,Processes
 Listener/ViewAlertMailer.php,,Listener,,,,,Processes
 Listener/ViewAlertNotifier.php,,Listener,,,,,Processes
 Repair/FlowNodeTypeRewrite.php,,Repair,,,,,Processes
-Repair/FlowTimerRegisterPathInterface.php,,Repair,,,,,Processes
 Repair/FlowVersionBackfillTally.php,,Repair,,,,,Processes
 Repair/FlowVersionNumbering.php,,Repair,,,,,Processes
 Repair/IntakeSourceRegisterSlugsInterface.php,,Repair,,,,,Platform
@@ -5211,7 +5215,7 @@ Service/OasServiceInterface.php,,Service,,,,,Core
 Service/OasSources.php,,Service,,,,,Core
 Service/ObjectHandlerAccessInterface.php,,Service,,,,,Core
 Service/ObjectRelationCleanupLinks.php,,Service,,,,,Integrations
-Service/ObjectRelationCleanupServiceInterface.php,,Service,,,,,Kernel
+Kernel/Contracts/Core/ObjectRelationCleanupServiceInterface.php,,Kernel,,,,,Kernel
 Service/ObjectStreamingSaveInterface.php,,Service,,,,,Core
 Service/OpenProjectLinkServiceInterface.php,,Service,,,,,Integrations
 Service/OperationsConsoleFlowRuns.php,,Service,,,,,Processes
@@ -6921,6 +6925,8 @@ Db/AuditTrail/AuditTrailFieldTypes.php,,Db,,,,,Kernel
 Kernel/Contracts/Search/PersonalStateSectionInterface.php,,Kernel,,,,,Search
 Search/Service/ViewPersonalState.php,,Search,,,,,Search
 Service/File/FileOverwrite.php,,Service,,,,,Kernel
+Kernel/Contracts/Core/ApiVersionInterface.php,,Kernel,,,,,Core
+Kernel/Contracts/Core/ApiVersionNegotiationInterface.php,,Kernel,,,,,Core
 Kernel/Contracts/Core/DocumentStoreInterface.php,,Kernel,,,,,Core
 Kernel/Contracts/Core/ExpiredObjectStoreInterface.php,,Kernel,,,,,Core
 Kernel/Contracts/Core/TrimmedRequestParam.php,,Kernel,,,,,Core
@@ -7625,6 +7631,7 @@ Service/Shacl/Constraint/ConstraintInput.php,,Service,,,,,Core
 Service/Shacl/Constraint/ValueNodes.php,,Service,,,,,Core
 Service/Shacl/PathCompiler.php,,Service,,,,,Core
 Service/Shacl/PathWalker.php,,Service,,,,,Core
+Kernel/Contracts/Processes/FlowTimerRegisterPathInterface.php,,Kernel,,,,,Processes
 Kernel/Contracts/Core/TranslationSourceLanguageBackfillInterface.php,,Kernel,,,,,Core
 Service/Sparql/,,Service,,,,,Core
 Service/Sparql/Parser/QueryParser.php,1109,Service,Service,Service/Sparql/Parser/QueryParser.php,0,,Core
@@ -7651,3 +7658,4 @@ Kernel/Contracts/Core/UrnServiceInterface.php,,Kernel,,,,,Core
 Kernel/Contracts/Core/TablesCatalogueInterface.php,,Kernel,,,,,Core
 Kernel/Contracts/Core/TablesSchemaReconcilerInterface.php,,Kernel,,,,,Core
 Service/Rbac/ProvenanceGrantAsk.php,,Service,,,,,Core
+Service/File/EmbeddedImageDocument.php,,Service,,,,,Files
