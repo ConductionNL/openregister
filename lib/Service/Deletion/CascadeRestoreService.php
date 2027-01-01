@@ -135,6 +135,7 @@ class CascadeRestoreService {
 	 * What restoring this object with its cascade would do, written by nothing.
 	 *
 	 * @param ObjectEntity           $root The soft-deleted object.
+	 * @param DateTimeImmutable|null $now  The moment windows are judged at (now when null).
 	 *
 	 * @return CascadeRestorePlan Every object the delete acted on, classified.
 	 *
@@ -164,8 +165,8 @@ class CascadeRestoreService {
 	 * Every restore and relink runs in one transaction: a failure in any of
 	 * them rolls back the root as well, so nobody is left with half a tree.
 	 *
-	 * @param ObjectEntity           $root    The soft-deleted object; the caller has checked `update` on it.
-	 * @param bool                   $cascade False restores the object alone, as before this change.
+	 * @param ObjectEntity $root    The soft-deleted object; the caller has checked `update` on it.
+	 * @param bool         $cascade False restores the object alone, as before this change.
 	 *
 	 * @return CascadeRestoreResult The dependants brought back and the references put back.
 	 *
