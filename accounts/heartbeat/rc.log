@@ -2554,3 +2554,6 @@ pat-check rc as=Rubenclaude-conduction expected=Rubenclaude-conduction pat=prese
 2027-01-01T15:17:57Z rc-8 start pat-check rc as=Rubenclaude-conduction expected=Rubenclaude-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL config skill:yes reviewskill:yes
 2027-01-01T15:29:22Z rc-1 start pat-check rc as=Rubenclaude-conduction verdict=NO-GRAPHQL write=WRITE config skill:yes reviewskill:yes
 - 2027-01-01T15:34:09Z rc-1 run-end 22m reason:other: session tool budget; pushed fix 79dded42 on openregister#19231 for three red review findings, tests unrun locally stories:ConductionNL/openregister#19231
+2027-01-01T15:36:18Z rc-2 start pat-check rc as=Rubenclaude-conduction expected=Rubenclaude-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL config skill:yes reviewskill:yes
+2027-01-01T15:42:45Z rc-2 end ConductionNL/openregister#17462 review prepared (APPROVE, not posted: auto mode refused the post, claim released)
+- 2027-01-01T15:42:45Z rc-2 run-end 25m reason:other: review post refused by auto mode [Undermining Oversight], claim released stories:openregister#17462
