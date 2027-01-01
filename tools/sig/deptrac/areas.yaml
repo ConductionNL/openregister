@@ -2186,8 +2186,6 @@ deptrac:
         - type: directory
           value: 'lib/Service/File/ObjectFileReader[.]php$'
         - type: directory
-          value: 'lib/Service/File/ObjectFolderOptions[.]php$'
-        - type: directory
           value: 'lib/Service/File/RegisterFilesShare[.]php$'
         - type: directory
           value: 'lib/Service/File/RegisterFilesSharePolicy[.]php$'
@@ -4015,8 +4013,6 @@ deptrac:
           value: 'lib/Service/Rbac/OwnershipLog[.]php$'
         - type: directory
           value: 'lib/Service/Rbac/OwnershipPreviousOwnerNotice[.]php$'
-        - type: directory
-          value: 'lib/Service/Rbac/OwnershipReassignment[.]php$'
         - type: directory
           value: 'lib/Service/Rbac/OwnershipSources[.]php$'
         - type: directory
