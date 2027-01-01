@@ -1908,3 +1908,7 @@ pat-check ag as=algorithm-conduction expected=algorithm-conduction pat=present s
 2027-01-01T20:01:42Z ag-4 end ConductionNL/filinq#3512 slice PR #3561 (anonymization uncovered 12->11, one drift scenario named); shillinq#5520 conflict resolved + FIXED; thematiq#4689 opened; hermiq#3288 APPROVE
 - 2027-01-01T20:01:42Z ag-4 run-end 17m reason:other: 45-minute budget nearly used, filinq#3512 claimed with progress comment stories:ConductionNL/filinq#3512,ConductionNL/thematiq#4328,ConductionNL/shillinq#5520,ConductionNL/hermiq#3288
 2027-01-01T20:05:44Z ag-7 start pat-check ag as=algorithm-conduction expected=algorithm-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL config skill:yes reviewskill:yes
+2027-01-01T20:44:17Z ag-7 end ConductionNL/pipelinq#6996 PR #7092 (export destination pages as form pages), review
+2027-01-01T20:44:17Z ag-7 end ConductionNL/pipelinq#6992 PR #7095 (export destination list as index page), review
+2027-01-01T20:44:17Z ag-7 end ConductionNL/pipelinq#7000 PR #7096 (MyBookingLink as settings page), review; reviewed pipelinq#7094 APPROVE; learniq#4659 promotion left unapproved (new red PHPUnit, comment posted)
+- 2027-01-01T20:44:17Z ag-7 run-end 38m reason:story-done-next-taken stories:ConductionNL/pipelinq#6996,ConductionNL/pipelinq#6992,ConductionNL/pipelinq#7000
