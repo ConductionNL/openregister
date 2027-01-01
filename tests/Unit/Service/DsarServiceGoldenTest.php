@@ -15,8 +15,8 @@ namespace OCA\OpenRegister\Tests\Unit\Service;
 use OCA\OpenRegister\Kernel\Contracts\Core\ObjectReaderInterface;
 use OCA\OpenRegister\Kernel\Contracts\Core\ObjectWriterInterface;
 use OCA\OpenRegister\Db\ObjectEntity;
-use OCA\OpenRegister\Db\Verwerkingsactiviteit;
-use OCA\OpenRegister\Db\VerwerkingsactiviteitMapper;
+use OCA\OpenRegister\Db\ProcessingActivity;
+use OCA\OpenRegister\Db\ProcessingActivityMapper;
 use OCA\OpenRegister\Service\Archival\ArchivalRetentionGuard;
 use OCA\OpenRegister\Service\DsarGuards;
 use OCA\OpenRegister\Service\DsarService;
@@ -50,7 +50,7 @@ use Throwable;
 #[CoversClass(\OCA\OpenRegister\Service\DsarService::class)]
 #[CoversClass(\OCA\OpenRegister\Service\DsarErasureRun::class)]
 #[UsesClass(\OCA\OpenRegister\Db\ObjectEntity::class)]
-#[UsesClass(\OCA\OpenRegister\Db\Verwerkingsactiviteit::class)]
+#[UsesClass(\OCA\OpenRegister\Db\ProcessingActivity::class)]
 #[UsesClass(\OCA\OpenRegister\Service\DsarGuards::class)]
 #[UsesClass(\OCA\OpenRegister\Service\DsarStores::class)]
 #[UsesClass(\OCA\OpenRegister\Service\DsarSubjectQuery::class)]
@@ -191,7 +191,7 @@ class DsarServiceGoldenTest extends TestCase {
 			}
 		);
 
-		$activities = $this->createMock(VerwerkingsactiviteitMapper::class);
+		$activities = $this->createMock(ProcessingActivityMapper::class);
 		$activities->method('resolveReference')->willReturnCallback(
 			function (string $reference) {
 				$this->log[] = ['resolveReference', $reference];
@@ -199,7 +199,7 @@ class DsarServiceGoldenTest extends TestCase {
 					return null;
 				}
 
-				$activity = new Verwerkingsactiviteit();
+				$activity = new ProcessingActivity();
 				$activity->setUuid('act-' . $reference);
 				return $activity;
 			}

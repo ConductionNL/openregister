@@ -58,7 +58,6 @@ use Psr\Log\NullLogger;
 #[UsesClass(\OCA\OpenRegister\Service\ObjectSource\SourcedTable::class)]
 #[UsesClass(\OCA\OpenRegister\Service\Object\GetObjectSources::class)]
 #[UsesClass(\OCA\OpenRegister\Service\Object\ObjectListRequest::class)]
-#[UsesClass(\OCA\OpenRegister\Contract\ObjectSelection::class)]
 #[UsesClass(\OCA\OpenRegister\Service\Object\ObjectSourceBinding::class)]
 #[UsesClass(\OCA\OpenRegister\Service\Object\ReadScope::class)]
 #[UsesClass(\OCA\OpenRegister\AppInfo\ClassAliasMap::class)]

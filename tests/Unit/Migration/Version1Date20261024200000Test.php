@@ -22,7 +22,6 @@ use PHPUnit\Framework\TestCase;
 /**
  * Creates the file restrictions table, one row per file, only when it is missing.
  *
- * @covers \OCA\OpenRegister\Migration\Version1Date20261024200000
  */
 final class Version1Date20261024200000Test extends TestCase {
 	use SchemaTableMockTrait;

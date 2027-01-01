@@ -61,6 +61,7 @@ use RuntimeException;
 #[UsesClass(\OCA\OpenRegister\Service\Interaction\AddressedObject::class)]
 #[UsesClass(\OCA\OpenRegister\Service\Object\PermissionAsk::class)]
 #[UsesClass(\OCA\OpenRegister\Service\Object\PermissionCheckOptions::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\AppInfo\ClassAliasMap::class)]
 class EntryMentionGoldenTest extends TestCase {
 
 	/**

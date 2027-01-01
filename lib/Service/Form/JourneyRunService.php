@@ -163,7 +163,7 @@ class JourneyRunService {
 		$this->assertInScope(journey: $journey, input: $input);
 
 		$step      = new JourneyStepCommit(input: $input, writes: $journey->writesOf(stepId: $input->stepId), submitter: $submitter);
-		$committed = $this->commitStep(step: $step);
+		$committed = $this->store->commitStep(step: $step);
 
 		$next = $journey->nextAfter(stepId: $input->stepId, holds: $this->holdsFor(answers: $input->answers));
 		if (($committed['complete'] ?? true) === false) {
@@ -178,47 +178,6 @@ class JourneyRunService {
 
 		return ['journey' => $input->journeyId, 'step' => $input->stepId, 'next' => $next, 'fields' => $asks, 'committed' => $committed];
 	}//end answer()
-
-	/**
-	 * Commit a step's writes: per list item when a write repeats, else all or none; null when it writes nothing.
-	 *
-	 * @param JourneyStepCommit $step The journey, the step, the answers, the Idempotency-Key, the step's writes and who runs it.
-	 *
-	 * @return array<string, mixed>|null The commit outcome.
-	 *
-	 * @throws FormSubmitRefusedException Any refusal of the submit.
-	 */
-	private function commitStep(JourneyStepCommit $step): ?array {
-		if ($this->store->anyRepeats(writes: $step->writes) === true) {
-			return $this->commitRepeating(step: $step);
-		}
-
-		if ($step->writes === []) {
-			return null;
-		}
-
-		$submitter = $this->scoped(journeyId: $step->journeyId, submitter: $step->submitter);
-
-		return $this->store->commit(
-			submission: new FormSubmission(writes: $step->writes, payload: $step->answers, submitter: $submitter),
-			idempotencyKey: $step->reference
-		);
-	}//end commitStep()
-
-	/**
-	 * Commit a step with a write repeating per list item, through JourneyRepeatingCommit.
-	 *
-	 * @param JourneyStepCommit $step The step and its writes; its submitter's draft id, when set, is the retry reference.
-	 *
-	 * @return array<string, mixed> The bundle's and each item's outcome.
-	 */
-	private function commitRepeating(JourneyStepCommit $step): array {
-		$reference = $this->presentedToken(token: ($step->submitter->draftId ?? $step->reference));
-		$input     = new JourneyStepInput(journeyId: $step->journeyId, stepId: $step->stepId, answers: $step->answers, reference: $reference);
-		$submitter = $step->submitter->rescoped(scope: $step->journeyId, draftId: null);
-
-		return $this->store->commitRepeating(step: new JourneyStepCommit(input: $input, writes: $step->writes, submitter: $submitter));
-	}//end commitRepeating()
 
 	/**
 	 * Save a run part-way: its answers into the draft of the journey's first destination.
@@ -243,11 +202,12 @@ class JourneyRunService {
 		$journey = $this->resolve(journeyId: $input->journeyId, submitter: $submitter);
 		$this->assertInScope(journey: $journey, input: $input);
 
-		$destination      = $this->saveDestination(journey: $journey);
+		$this->assertSavable(journey: $journey);
 		[$owner, $minted] = $this->draftOwner(submitter: $submitter, reference: $input->reference);
 
 		$scoped = $submitter->rescoped(scope: $input->journeyId, draftId: $submitter->draftId)->ownedBy(scope: self::TOKEN_SCOPE, reference: $owner);
-		$draft  = $this->store->saveDraft(submission: new FormSubmission(writes: [$destination], payload: $input->answers, submitter: $scoped));
+		$writes = array_values(array_filter([$journey->firstWrite()], 'is_array'));
+		$draft  = $this->store->saveRunDraft(draft: new JourneyStepCommit(input: $input, writes: $writes, submitter: $scoped));
 		if ($minted !== null) {
 			$draft['token'] = $minted;
 		}
@@ -256,22 +216,19 @@ class JourneyRunService {
 	}//end save()
 
 	/**
-	 * Where a part-way run is saved: the journey's first write.
+	 * Refuse saving a journey that has nowhere to save a part-way run: no step writes.
 	 *
 	 * @param JourneyDefinition $journey The journey.
 	 *
-	 * @return array<string, mixed> The destination write.
+	 * @return void
 	 *
 	 * @throws FormSubmitRefusedException 422 when no step writes.
 	 */
-	private function saveDestination(JourneyDefinition $journey): array {
-		$destination = $this->firstWrite(journey: $journey);
-		if ($destination === null) {
+	private function assertSavable(JourneyDefinition $journey): void {
+		if ($journey->firstWrite() === null) {
 			throw new FormSubmitRefusedException(message: $this->l10n->t('This journey writes nothing, so there is nothing to save.'), status: 422);
 		}
-
-		return $destination;
-	}//end saveDestination()
+	}//end assertSavable()
 
 	/**
 	 * Who a saved draft belongs to: null for a signed-in filer, else the hash of the presented or a newly minted token.
@@ -317,14 +274,10 @@ class JourneyRunService {
 	 * @spec openspec/specs/form-and-journey-registry/spec.md#requirement-a-run-must-be-resumable-without-becoming-an-oracle
 	 */
 	public function resume(JourneyRunLookup $run, FormSubmitter $submitter): array {
-		$journey     = $this->resolveForRun(journeyId: $run->journeyId, submitter: $submitter);
-		$destination = $this->firstWrite(journey: $journey);
-		$runner      = $this->runSubmitter(run: $run, submitter: $submitter);
-		if ($destination === null) {
-			throw $this->noSuchRun();
-		}
+		$journey = $this->resolveForRun(journeyId: $run->journeyId, submitter: $submitter);
+		$runner  = $this->runSubmitter(run: $run, submitter: $submitter);
 
-		return $this->resume->run(journey: $journey, destination: $destination, runner: $runner);
+		return $this->resume->run(journey: $journey, runner: $runner);
 	}//end resume()
 
 	/**
@@ -360,15 +313,7 @@ class JourneyRunService {
 	 * @throws FormSubmitRefusedException 404 no such run; 401 or 403 as resolve().
 	 */
 	private function resolveForRun(string $journeyId, FormSubmitter $submitter): JourneyDefinition {
-		try {
-			return $this->resolve(journeyId: $journeyId, submitter: $submitter);
-		} catch (FormSubmitRefusedException $refused) {
-			if ($refused->getStatus() === 404) {
-				throw $this->noSuchRun();
-			}
-
-			throw $refused;
-		}
+		return $this->resume->missIsNoSuchRun(call: fn (): JourneyDefinition => $this->resolve(journeyId: $journeyId, submitter: $submitter));
 	}//end resolveForRun()
 
 	/**
@@ -516,35 +461,5 @@ class JourneyRunService {
 
 		return new FormSubmitRefusedException(message: $this->l10n->t('Some answers are not asked for at this step.'), status: 422, findings: $findings);
 	}//end outOfStep()
-
-	/**
-	 * The first write any step declares: where a part-way run is saved as a draft.
-	 *
-	 * @param JourneyDefinition $journey The journey.
-	 *
-	 * @return array<string, mixed>|null The write; null when no step writes.
-	 */
-	private function firstWrite(JourneyDefinition $journey): ?array {
-		foreach ($journey->stepIds() as $stepId) {
-			$writes = $journey->writesOf(stepId: $stepId);
-			if ($writes !== []) {
-				return $writes[0];
-			}
-		}
-
-		return null;
-	}//end firstWrite()
-
-	/**
-	 * The submitter with the journey as the scope its key and upload tokens belong to.
-	 *
-	 * @param string        $journeyId The journey object's uuid.
-	 * @param FormSubmitter $submitter The caller's submitter.
-	 *
-	 * @return FormSubmitter The scoped submitter.
-	 */
-	private function scoped(string $journeyId, FormSubmitter $submitter): FormSubmitter {
-		return $submitter->rescoped(scope: $journeyId, draftId: $submitter->draftId);
-	}//end scoped()
 
 }//end class

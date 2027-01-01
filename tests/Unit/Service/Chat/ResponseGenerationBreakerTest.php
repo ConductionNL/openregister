@@ -48,6 +48,7 @@ use Psr\Log\NullLogger;
 require_once __DIR__ . '/../Resilience/FakeMemcache.php';
 
 #[CoversClass(\OCA\OpenRegister\Mcp\Service\Chat\ResponseGenerationHandler::class)]
+#[UsesClass(\OCA\OpenRegister\Mcp\Service\Chat\LlmChatProbe::class)]
 #[UsesClass(\OCA\OpenRegister\Mcp\Service\Chat\ReplyGrounding::class)]
 #[UsesClass(\OCA\OpenRegister\Mcp\Service\Chat\ResponseRun::class)]
 #[UsesClass(\OCA\OpenRegister\Kernel\Contracts\Value\ChatMessageRequest::class)]

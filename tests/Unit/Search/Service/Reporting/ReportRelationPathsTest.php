@@ -627,6 +627,31 @@ final class ReportRelationPathsTest extends TestCase {
 		self::assertNull(actual: $metric("AVG(amount, side='none')"));
 	}
 
+	public function testASignedMetricIsAnsweredPerRelatedValueFromTheKeptLines(): void {
+		$source = $this->salesLines();
+		$this->objects['cases'][0]['side'] = 'credit';
+		$this->objects['cases'][1]['side'] = 'debit';
+		$period = new ReportPeriod(from: '2026-03-01', to: '2026-03-31');
+		$call = ['filter' => [], 'rows' => ReportRelationRowFilter::split(filter: $source->filter, dateField: $source->dateField), 'period' => $period];
+		$section = ['type' => 'metric', 'groupBy' => 'person.department', 'expression' => "SUM(amount, side='credit') - SUM(amount, side='debit')"];
+
+		$groups = $this->relationGroups()->metricGroups(source: $source, call: $call + ['section' => $section]);
+
+		// Sales holds the 100 credit, Finance the 40 debit; each group's other side sums to 0.
+		self::assertEqualsCanonicalizing(expected: [['key' => 'Sales', 'value' => 100.0], ['key' => 'Finance', 'value' => -40.0]], actual: $groups);
+	}
+
+	public function testASignedMetricOverARelationIsTheDifferenceOfTwoConditionalSums(): void {
+		$source = $this->salesLines();
+		$this->objects['cases'][0]['side'] = 'credit';
+		$this->objects['cases'][1]['side'] = 'debit';
+		$period = new ReportPeriod(from: '2026-03-01', to: '2026-03-31');
+		$call = ['filter' => [], 'rows' => ReportRelationRowFilter::split(filter: $source->filter, dateField: $source->dateField), 'period' => $period];
+		$section = ['type' => 'metric', 'expression' => "SUM(amount, side='credit') - SUM(amount, side='debit')"];
+
+		self::assertSame(expected: 60.0, actual: $this->relationGroups()->metricValue(source: $source, call: $call + ['section' => $section]));
+	}
+
 	public function testACalculatedMetricOverARelationRefusesACallItCannotAnswerFromRows(): void {
 		$source = $this->salesLines();
 		$call = ['filter' => [], 'rows' => ReportRelationRowFilter::split(filter: $source->filter, dateField: $source->dateField), 'period' => new ReportPeriod(from: '2026-03-01', to: '2026-03-31')];

@@ -38,6 +38,8 @@ use OCA\OpenRegister\Service\FieldEncryptionHandler;
 use OCA\OpenRegister\Service\FileService;
 use OCA\OpenRegister\Service\Object\CacheHandler;
 use OCA\OpenRegister\Service\Object\RenderObject;
+use OCA\OpenRegister\Service\Object\RenderRequest;
+use OCA\OpenRegister\Service\Object\RenderPath;
 use OCA\OpenRegister\Service\PropertyRbacHandler;
 use OCP\Security\ICrypto;
 use OCP\SystemTag\ISystemTagManager;
@@ -167,7 +169,7 @@ class RenderObjectFieldEncryptionTest extends TestCase {
 		$envelope = $this->fieldEncryptionHandler->encryptValue('123456789');
 		$entity = $this->createEntity(['name' => 'Jan Jansen', 'bsn' => $envelope]);
 
-		$result = $this->handler->renderEntity($entity);
+		$result = $this->handler->render(entity: $entity, request: RenderRequest::nested(extend: [], path: new RenderPath(depth: 0, visitedIds: [])));
 		$serialized = $result->jsonSerialize();
 
 		$this->assertSame('123456789', $serialized['bsn'], 'Authorized read must return decrypted plaintext');
@@ -183,7 +185,7 @@ class RenderObjectFieldEncryptionTest extends TestCase {
 		$envelope = $this->fieldEncryptionHandler->encryptValue('123456789');
 		$entity = $this->createEntity(['bsn' => $envelope]);
 
-		$result = $this->handler->renderEntity($entity);
+		$result = $this->handler->render(entity: $entity, request: RenderRequest::nested(extend: [], path: new RenderPath(depth: 0, visitedIds: [])));
 		$serialized = $result->jsonSerialize();
 
 		$this->assertNotSame($envelope, $serialized['bsn'], 'Raw ciphertext must never reach the caller');
@@ -212,7 +214,7 @@ class RenderObjectFieldEncryptionTest extends TestCase {
 		$envelope = $this->fieldEncryptionHandler->encryptValue('123456789');
 		$entity = $this->createEntity(['name' => 'Jan Jansen', 'bsn' => $envelope]);
 
-		$result = $this->handler->renderEntity($entity);
+		$result = $this->handler->render(entity: $entity, request: RenderRequest::nested(extend: [], path: new RenderPath(depth: 0, visitedIds: [])));
 		$serialized = $result->jsonSerialize();
 
 		$this->assertArrayNotHasKey('bsn', $serialized, 'Unauthorized caller must get redaction, not ciphertext or plaintext');
@@ -227,7 +229,7 @@ class RenderObjectFieldEncryptionTest extends TestCase {
 		$corrupted = FieldEncryptionHandler::ENVELOPE_PREFIX . 'corrupted-ciphertext';
 		$entity = $this->createEntity(['bsn' => $corrupted]);
 
-		$result = $this->handler->renderEntity($entity);
+		$result = $this->handler->render(entity: $entity, request: RenderRequest::nested(extend: [], path: new RenderPath(depth: 0, visitedIds: [])));
 		$serialized = $result->jsonSerialize();
 
 		$this->assertIsArray($serialized['bsn']);

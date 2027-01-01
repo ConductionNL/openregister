@@ -23,6 +23,7 @@ use OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindOptions;
 use OCA\OpenRegister\Service\Object\DraftFinder;
 use OCA\OpenRegister\Service\Object\DraftOwner;
 use OCA\OpenRegister\Service\ObjectService;
+use PHPUnit\Framework\Attributes\CoversTrait;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
@@ -32,7 +33,7 @@ use RuntimeException;
  * Decision 195: only the asserted owner finds its draft.
  */
 #[CoversClass(\OCA\OpenRegister\Service\Object\DraftFinder::class)]
-#[CoversClass(\OCA\OpenRegister\Service\Object\DraftFinderLookup::class)]
+#[CoversTrait(\OCA\OpenRegister\Service\Object\DraftFinderLookup::class)]
 #[UsesClass(\OCA\OpenRegister\Service\Object\DraftOwner::class)]
 #[UsesClass(\OCA\OpenRegister\Db\ObjectEntity::class)]
 #[UsesClass(\OCA\OpenRegister\Db\Register::class)]
@@ -40,9 +41,6 @@ use RuntimeException;
 #[UsesClass(\OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindOptions::class)]
 #[UsesClass(\OCA\OpenRegister\Service\Object\DraftAddress::class)]
 #[UsesClass(\OCA\OpenRegister\Service\Object\OwnDraftSearch::class)]
-#[UsesClass(\OCA\OpenRegister\Contract\ObjectSelection::class)]
-#[UsesClass(\OCA\OpenRegister\Contract\SearchOptions::class)]
-#[UsesClass(\OCA\OpenRegister\Contract\ObjectFindOptions::class)]
 class DraftFinderTest extends TestCase {
 
 	/**

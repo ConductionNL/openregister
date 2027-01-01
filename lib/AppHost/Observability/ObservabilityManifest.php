@@ -29,7 +29,7 @@ namespace OCA\OpenRegister\AppHost\Observability;
 /**
  * Validated observability configuration for a single host app.
  *
- * @spec openspec/changes/apphost-observability-engine/tasks.md#task-1.2
+ * @spec openspec/specs/apphost-observability/spec.md
  *
  * @psalm-type ParsedHealth = array{statusCodePolicy: string, cors: bool, upFollowsHealth: bool, checks: HealthCheckDescriptor[], valid: bool}
  */
@@ -138,7 +138,7 @@ final class ObservabilityManifest {
 	 *
 	 * @return self
 	 *
-	 * @spec openspec/changes/apphost-observability-engine/tasks.md#task-1.2
+	 * @spec openspec/specs/apphost-observability/spec.md
 	 */
 	public static function fromManifest(string $appId, array $manifest): self {
 		$block = $manifest['observability'] ?? null;
@@ -373,7 +373,7 @@ final class ObservabilityManifest {
 	 *
 	 * @return self
 	 *
-	 * @spec openspec/changes/apphost-observability-engine/tasks.md#task-1.2
+	 * @spec openspec/specs/apphost-observability/spec.md
 	 */
 	public static function defaults(string $appId, array $manifest): self {
 		return new self(

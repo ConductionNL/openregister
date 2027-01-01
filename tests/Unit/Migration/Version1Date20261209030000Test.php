@@ -22,7 +22,6 @@ use PHPUnit\Framework\TestCase;
 /**
  * Creates the import provenance table, one row per imported source record and unique per register, schema, provider and source id, only when it is missing.
  *
- * @covers \OCA\OpenRegister\Migration\Version1Date20261209030000
  */
 final class Version1Date20261209030000Test extends TestCase {
 	use SchemaTableMockTrait;

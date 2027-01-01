@@ -40,6 +40,7 @@ use OCP\IGroupManager;
 use OCP\IUser;
 use OCP\IUserManager;
 use OCP\IUserSession;
+use PHPUnit\Framework\Attributes\UsesTrait;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\Attributes\DataProvider;
@@ -74,7 +75,7 @@ use Stringable;
 #[UsesClass(\OCA\OpenRegister\Service\SystemOperationContext::class)]
 #[UsesClass(\OCA\OpenRegister\Service\Object\GroupRuleEntries::class)]
 #[UsesClass(\OCA\OpenRegister\Service\Object\GroupRuleRequest::class)]
-#[UsesClass(\OCA\OpenRegister\Event\CustomScopeAccessors::class)]
+#[UsesTrait(\OCA\OpenRegister\Event\CustomScopeAccessors::class)]
 #[UsesClass(\OCA\OpenRegister\Event\PermissionsDeclaringEvent::class)]
 #[UsesClass(\OCA\OpenRegister\Service\ObjectAction\ActionElevation::class)]
 #[UsesClass(\OCA\OpenRegister\Service\ObjectAction\ElevatedWrite::class)]
@@ -97,7 +98,7 @@ use Stringable;
 #[UsesClass(\OCA\OpenRegister\Service\Rbac\McpScope::class)]
 #[UsesClass(\OCA\OpenRegister\Service\Rbac\StagedDenial::class)]
 #[UsesClass(\OCA\OpenRegister\Db\MagicMapper\StatisticsScope::class)]
-#[UsesClass(\OCA\OpenRegister\Event\EvaluatedSchemaActionAccessors::class)]
+#[UsesTrait(\OCA\OpenRegister\Event\EvaluatedSchemaActionAccessors::class)]
 #[UsesClass(\OCA\OpenRegister\Kernel\Contracts\ListQuery::class)]
 #[UsesClass(\OCA\OpenRegister\Db\SchemaMapper\SchemaAnnotation::class)]
 #[UsesClass(\OCA\OpenRegister\Service\Rbac\UndecidablePosture::class)]
@@ -111,6 +112,9 @@ use Stringable;
 #[UsesClass(\OCA\OpenRegister\Kernel\Contracts\AdministratorCheck::class)]
 #[UsesClass(\OCA\OpenRegister\Service\Rbac\NarrowedAuthorization::class)]
 #[UsesClass(\OCA\OpenRegister\AppInfo\ClassAliasMap::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Db\ObjectEntity\ObjectEntityJson::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Db\ObjectEntity\ObjectSelfOverrides::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Db\ObjectEntity\ObjectTransientFields::class)]
 class PermissionHandlerChainContractTest extends TestCase {
 
 	private const UUID = '11111111-2222-3333-4444-555555555555';
