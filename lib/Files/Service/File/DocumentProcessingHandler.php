@@ -1186,10 +1186,12 @@ class DocumentProcessingHandler implements DocumentProcessingHandlerInterface {
 			mimeType: $this->logMimeType(node: $node),
 			replacements: $replacements,
 			run: new AnonymisationRunRecords(
-				stepsRan: $this->stepsRan,
-				sanitization: $this->lastSanitization,
-				profile: $this->runProfile,
-				verification: $this->lastVerification,
+				records: [
+					'stepsRan'     => $this->stepsRan,
+					'sanitization' => $this->lastSanitization,
+					'profile'      => $this->runProfile,
+					'verification' => $this->lastVerification,
+				]
 			),
 		);
 	}//end persistAnonymisationLog()

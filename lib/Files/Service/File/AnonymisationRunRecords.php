@@ -28,18 +28,43 @@ namespace OCA\OpenRegister\Files\Service\File;
  */
 final class AnonymisationRunRecords {
 	/**
-	 * Hold the run's records.
+	 * The content-altering steps that ran.
 	 *
-	 * @param array<int, string>        $stepsRan     The content-altering steps that ran.
-	 * @param SanitizationReport|null   $sanitization The last sanitisation report, if any.
-	 * @param array<string, mixed>|null $profile      The redaction profile of the run, if any.
-	 * @param array<string, mixed>|null $verification The run's irreversibility verdict, if any.
+	 * @var array<int, string>
 	 */
-	public function __construct(
-		public readonly array $stepsRan=[],
-		public readonly ?SanitizationReport $sanitization=null,
-		public readonly ?array $profile=null,
-		public readonly ?array $verification=null,
-	) {
+	public readonly array $stepsRan;
+
+	/**
+	 * The last sanitisation report, if any.
+	 *
+	 * @var SanitizationReport|null
+	 */
+	public readonly ?SanitizationReport $sanitization;
+
+	/**
+	 * The redaction profile of the run, if any.
+	 *
+	 * @var array<string, mixed>|null
+	 */
+	public readonly ?array $profile;
+
+	/**
+	 * The run's irreversibility verdict, if any.
+	 *
+	 * @var array<string, mixed>|null
+	 */
+	public readonly ?array $verification;
+
+	/**
+	 * Hold the run's records; a record left out is empty.
+	 *
+	 * @param array<string, mixed> $records The run's records: stepsRan (list of step names), sanitization
+	 *                                      (SanitizationReport|null), profile and verification (arrays or null).
+	 */
+	public function __construct(array $records=[]) {
+		$this->stepsRan     = ($records['stepsRan'] ?? []);
+		$this->sanitization = ($records['sanitization'] ?? null);
+		$this->profile      = ($records['profile'] ?? null);
+		$this->verification = ($records['verification'] ?? null);
 	}//end __construct()
 }//end class

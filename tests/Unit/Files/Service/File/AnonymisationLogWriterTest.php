@@ -60,10 +60,12 @@ class AnonymisationLogWriterTest extends TestCase {
 			mimeType: 'text/plain',
 			replacements: 3,
 			run: new AnonymisationRunRecords(
-				stepsRan: [],
-				sanitization: null,
-				profile: ['name' => 'strict', 'maskForms' => ['x']],
-				verification: ['verdict' => 'irreversible'],
+				records: [
+					'stepsRan'     => [],
+					'sanitization' => null,
+					'profile'      => ['name' => 'strict', 'maskForms' => ['x']],
+					'verification' => ['verdict' => 'irreversible'],
+				]
 			),
 		);
 
@@ -98,10 +100,12 @@ class AnonymisationLogWriterTest extends TestCase {
 			mimeType: 'application/pdf',
 			replacements: 0,
 			run: new AnonymisationRunRecords(
-				stepsRan: [],
-				sanitization: null,
-				profile: null,
-				verification: null,
+				records: [
+					'stepsRan'     => [],
+					'sanitization' => null,
+					'profile'      => null,
+					'verification' => null,
+				]
 			),
 		);
 
@@ -133,10 +137,12 @@ class AnonymisationLogWriterTest extends TestCase {
 			mimeType: 'application/vnd.openxmlformats-officedocument.wordprocessingml.document',
 			replacements: 2,
 			run: new AnonymisationRunRecords(
-				stepsRan: [],
-				sanitization: $report,
-				profile: null,
-				verification: null,
+				records: [
+					'stepsRan'     => [],
+					'sanitization' => $report,
+					'profile'      => null,
+					'verification' => null,
+				]
 			),
 		);
 
@@ -166,10 +172,12 @@ class AnonymisationLogWriterTest extends TestCase {
 			mimeType: 'text/plain',
 			replacements: 1,
 			run: new AnonymisationRunRecords(
-				stepsRan: [],
-				sanitization: null,
-				profile: null,
-				verification: null,
+				records: [
+					'stepsRan'     => [],
+					'sanitization' => null,
+					'profile'      => null,
+					'verification' => null,
+				]
 			),
 		);
 

@@ -28,10 +28,12 @@ final class AnonymisationRunRecordsTest extends TestCase {
 	 */
 	public function testTheRecordsKeepWhatTheRunGave(): void {
 		$run = new AnonymisationRunRecords(
-			stepsRan: ['redact'],
-			sanitization: null,
-			profile: ['name' => 'strict'],
-			verification: ['verdict' => 'irreversible'],
+			records: [
+				'stepsRan'     => ['redact'],
+				'sanitization' => null,
+				'profile'      => ['name' => 'strict'],
+				'verification' => ['verdict' => 'irreversible'],
+			]
 		);
 
 		$this->assertSame(['redact'], $run->stepsRan);

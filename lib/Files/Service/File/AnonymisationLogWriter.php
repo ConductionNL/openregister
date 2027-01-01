@@ -69,7 +69,8 @@ final class AnonymisationLogWriter {
 			return;
 		}
 
-		$entity = $this->successEntity(fileId: $fileId, mimeType: $mimeType, replacements: $replacements);
+		$entity = $this->successEntity(fileId: $fileId, mimeType: $mimeType);
+		$entity->setReplacements($replacements);
 		$this->setDiagnostics(entity: $entity, mimeType: $mimeType, stepsRan: $run->stepsRan, sanitization: $run->sanitization);
 		$this->setRunRecords(entity: $entity, profile: $run->profile, verification: $run->verification);
 		$entity->setCreated(new DateTime());
@@ -78,21 +79,19 @@ final class AnonymisationLogWriter {
 	}//end persist()
 
 	/**
-	 * A successful run's log row keyed by the file, with its engine and replacement count.
+	 * A successful run's log row keyed by the file, with its engine.
 	 *
-	 * @param int    $fileId       The source file id (0 when absent).
-	 * @param string $mimeType     The source MIME type, '' when unknown.
-	 * @param int    $replacements The number of substitutions applied, or of regions burned.
+	 * @param int    $fileId   The source file id (0 when absent).
+	 * @param string $mimeType The source MIME type, '' when unknown.
 	 *
 	 * @return AnonymisationLog The unsaved row.
 	 */
-	private function successEntity(int $fileId, string $mimeType, int $replacements): AnonymisationLog {
+	private function successEntity(int $fileId, string $mimeType): AnonymisationLog {
 		$entity = new AnonymisationLog();
 		$entity->setFileId($fileId);
 		$entity->setMimeType($mimeType);
 		$entity->setEngine($this->resolveEngineName(mimeType: $mimeType));
 		$entity->setStatus(AnonymisationLog::STATUS_SUCCESS);
-		$entity->setReplacements($replacements);
 
 		return $entity;
 	}//end successEntity()
