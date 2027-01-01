@@ -63,8 +63,6 @@ use PHPUnit\Framework\TestCase;
 #[UsesClass(\OCA\OpenRegister\Service\Object\RenderPreloads::class)]
 #[UsesClass(\OCA\OpenRegister\Service\Rbac\OwnershipHandover::class)]
 #[UsesClass(\OCA\OpenRegister\Service\BulkJob\BulkJobSelection::class)]
-#[UsesClass(\OCA\OpenRegister\Contract\ObjectDeletion::class)]
-#[UsesClass(\OCA\OpenRegister\Contract\ObjectFindTarget::class)]
 final class HandoverSelectionAndRequestObjectsTest extends TestCase {
 
 	public function testOwnershipReassignmentHandover(): void {

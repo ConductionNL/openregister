@@ -71,7 +71,6 @@ use Psr\Container\ContainerInterface;
 #[UsesClass(\OCA\OpenRegister\Db\ObjectEntity::class)]
 #[UsesClass(\OCA\OpenRegister\Controller\Support\LazyObjectTransfer::class)]
 #[UsesClass(\OCA\OpenRegister\AppInfo\ClassAliasMap::class)]
-#[UsesClass(\OCA\OpenRegister\Contract\SearchOptions::class)]
 class ObjectsControllerGlobalListGoldenTest extends TestCase {
 	private const FIXTURE = __DIR__ . '/fixtures/objects-global-list-golden.json';
 

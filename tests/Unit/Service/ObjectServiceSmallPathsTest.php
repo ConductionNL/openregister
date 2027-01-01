@@ -69,7 +69,6 @@ use ReflectionMethod;
 #[UsesClass(\OCA\OpenRegister\Service\Search\SnippetCopyRecords::class)]
 #[UsesClass(\OCA\OpenRegister\Service\Search\SnippetCopyText::class)]
 #[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\AppInfo\ClassAliasMap::class)]
-#[UsesClass(\OCA\OpenRegister\Contract\SearchOptions::class)]
 final class ObjectServiceSmallPathsTest extends TestCase {
 
 	/**
