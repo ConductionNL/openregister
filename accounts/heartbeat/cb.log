@@ -2326,3 +2326,5 @@ pat-check cb as=clydebarcode-conduction expected=clydebarcode-conduction pat=pre
 2027-01-01T00:20:01Z cb-7 start pat-check cb as=clydebarcode-conduction expected=clydebarcode-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL config skill:yes reviewskill:yes
 2027-01-01T00:26:43Z cb-8 start pat-check cb as=clydebarcode-conduction expected=clydebarcode-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL config skill:yes reviewskill:yes
 2027-01-01T00:38:08Z cb-1 start pat-check cb as=clydebarcode-conduction expected=clydebarcode-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL config skill:yes reviewskill:no
+2027-01-01T00:53:12Z cb-1 end openregister#22724,openregister#22463 approved; pipelinq#6582 accepted
+- 2027-01-01T00:53:12Z cb-1 run-end 50m reason:other: slow state-branch pushes and review-claim races consumed most of the run stories:ConductionNL/openregister#22724,ConductionNL/openregister#22463,ConductionNL/pipelinq#6582
