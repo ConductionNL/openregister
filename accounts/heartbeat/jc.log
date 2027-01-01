@@ -2646,4 +2646,6 @@ pat-check jc as=juanclaude-conduction expected=juanclaude-conduction pat=present
 2027-01-01T15:38:53Z jc-2 end ConductionNL/buildiq#2974 investigated, released with findings, nothing built
 2027-01-01T15:38:53Z jc-2 run-end 25m reason:other: story needed a running stack and an unresolved widget-props question; released with findings stories:ConductionNL/buildiq#2974
 2027-01-01T15:42:40Z jc-3 start pat-check jc as=juanclaude-conduction expected=juanclaude-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL config skill:yes reviewskill:no
+2027-01-01T15:51:47Z jc-3 end ConductionNL/pipelinq#6510 CompetitorWatches slice pushed on PR #6933
+- 2027-01-01T15:51:47Z jc-3 run-end 30m reason:story-done-next-taken stories:ConductionNL/pipelinq#6510
 2027-01-01T15:46:39Z jc-4 start pat-check jc as=juanclaude-conduction expected=juanclaude-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL config skill:yes reviewskill:no
