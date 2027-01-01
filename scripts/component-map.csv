@@ -5125,7 +5125,7 @@ Service/DeckLinkServiceInterface.php,,Service,,,,,Integrations
 Service/DeckPlatform.php,,Service,,,,,Integrations
 Service/DeclaredPair.php,,Service,,,,,Core
 Service/DeclaredRow.php,,Service,,,,,Core
-Service/DeepLinkRegistryServiceInterface.php,,Service,,,,,Kernel
+Kernel/Contracts/Core/DeepLinkRegistryServiceInterface.php,,Kernel,,,,,Kernel
 Service/CommentsCollectionCatalog.php,,Service,,,,,Processes
 Kernel/Contracts/DeepLinkResolverInterface.php,,Kernel,,,,,Kernel
 Kernel/Contracts/Core/DemoDataServiceInterface.php,,Kernel,,,,,Kernel
