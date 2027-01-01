@@ -3361,3 +3361,6 @@ pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=prese
 2027-01-01T06:45:00Z bb-1 start pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL config skill:yes reviewskill:yes
 2027-01-01T06:51:31Z bb-2 start pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL config skill:yes reviewskill:yes
 2027-01-01T06:58:02Z bb-3 start pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL config skill:yes reviewskill:yes
+2027-01-01T07:08:16Z bb-3 end ConductionNL/versioniq#1207 three spec-link PRs (#1605, #1606, #1607) into feature/test-coverage
+2027-01-01T07:11:44Z bb-3 end spec @e2e link PRs: versioniq #1605 #1606 #1607, humaniq #2247, hermiq #3273, larpinq #1766 (all into feature/test-coverage)
+- 2027-01-01T07:11:44Z bb-3 run-end 17m reason:other: no review or ready story fit; five spec-link slices done, stopped after my final check stayed empty stories:ConductionNL/versioniq#1207,ConductionNL/humaniq#1748,ConductionNL/hermiq#2604,ConductionNL/larpinq#1453
