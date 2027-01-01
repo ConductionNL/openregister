@@ -2386,3 +2386,4 @@ pat-check rc as=Rubenclaude-conduction expected=Rubenclaude-conduction pat=prese
 2027-01-01T04:39:17Z rc-7 note decidiq#3685 merged; story decidiq#3646 done; archive of openspec change members-add-agenda-items left for a later run
 2027-01-01T04:42:03Z rc-3 start pat-check rc as=Rubenclaude-conduction expected=Rubenclaude-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL config skill:yes reviewskill:yes
 2027-01-01T04:51:11Z rc-4 start pat-check rc as=Rubenclaude-conduction expected=Rubenclaude-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL config skill:yes reviewskill:yes
+- 2027-01-01T04:58:36Z rc-4 run-end 20m reason:other: run stopped early (effort); reviewed integriq#6245 (approved), opened integriq#6248 coverage slice, released integriq#5873 with findings stories:ConductionNL/integriq#5159,ConductionNL/integriq#5873
