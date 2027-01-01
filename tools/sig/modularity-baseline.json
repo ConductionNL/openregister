@@ -1097,11 +1097,9 @@
   "lib/Service/Hardening/AllowedOriginsInterface.php",
   "lib/Service/Integration/IntegrationsBootstrap.php",
   "lib/Service/Interaction/AddressedObject.php",
-  "lib/Service/Lifecycle/BoundedSubmission.php",
   "lib/Service/Lifecycle/StateFieldRulesInterface.php",
   "lib/Service/Lifecycle/TransitionActor.php",
   "lib/Service/Lifecycle/TransitionMove.php",
-  "lib/Service/Lifecycle/TransitionSubmission.php",
   "lib/Service/LinkSessionRuntime.php",
   "lib/Service/MdiIconRenderer.php",
   "lib/Service/NotificationsServiceRegistrar.php",
@@ -1196,10 +1194,10 @@
   "Core": 3321,
   "Files": 70,
   "Integrations": 734,
-  "Kernel": 13331,
+  "Kernel": 13372,
   "Notifications": 288,
   "Platform": 0,
-  "Processes": 218,
+  "Processes": 208,
   "Search": 198
  },
  "kernel_files": [
@@ -1392,6 +1390,7 @@
   "lib/Dto/DeletionEffects.php",
   "lib/Event/AbstractAgentEvent.php",
   "lib/Event/AbstractConfigurationEvent.php",
+  "lib/Event/AbstractGeoFenceMoveEvent.php",
   "lib/Event/AbstractObjectEntityEvent.php",
   "lib/Event/AbstractOrganisationEvent.php",
   "lib/Event/AbstractPersonLinkEvent.php",
@@ -1417,6 +1416,8 @@
   "lib/Event/ObjectCreatingEvent.php",
   "lib/Event/ObjectDeletedEvent.php",
   "lib/Event/ObjectDeletingEvent.php",
+  "lib/Event/ObjectEnteredGeoFenceEvent.php",
+  "lib/Event/ObjectExitedGeoFenceEvent.php",
   "lib/Event/ObjectLockedEvent.php",
   "lib/Event/ObjectNoteAddedEvent.php",
   "lib/Event/ObjectNoteChangedEvent.php",
@@ -2052,7 +2053,7 @@
   "lib/Support/RegisterSlugAliasesInterface.php",
   "lib/Support/UnknownFilterKeys.php"
  ],
- "kernel_loc": 16311,
+ "kernel_loc": 16352,
  "total_loc": 637386,
- "violation_degree": 0.0026
+ "violation_degree": 0.0023
 }
