@@ -39,3 +39,11 @@ Read at `proto/base` on 1 Jan 2027 (ag-8).
 
 ## Next
 Psalm (full run, with an empty `lib/Vendor` because the scoped vendor build is not there) reports only the missing `OCA\\Tables\\Vendor` classes, nothing in the changed files. Still to do: bump the app version in the merge; route-group refusal tests; export test; share dialog; Playwright as two recipients; then the draft PR into `proto/integration`.
+
+## Built and proven (ag-3, 1 Jan 2027), branch `proto/share-rights-per-recipient` head efb34e66
+- App version bumped to 3.0.0-dev.10 on the branch so the migration runs on an existing install; in the merge into `proto/integration` (dev.23) take the next dev version there and keep this one's file otherwise.
+- `ContextMapper` lists each recipient's five flags under `sharing.<id>.permissions`, so the application dialog can show them.
+- `PermissionsServiceContextShareRoutesTest`: 39 cases, one per route check (read, create, update, delete rows of a table and a view; create, update, delete columns; manage table; manage view) for a reader, an editor and a manager. A reader is refused everything but reading; an editor may read, create and update rows only.
+- Application dialog (`ResourceSharees.vue`, `EditContext.vue`, store `shareContext`): each recipient has a rights select (read only, read and edit rows, read, edit and delete rows, manage); levels map to flags in `src/shared/utils/shareRights.js`, tested in `tests/frontend/shareRights.test.mjs` (7 cases). Saving sends only the flags that changed through `PUT /share/{id}/permission`.
+- Proof on a live NC 35.0.4 instance (SQLite, scoped vendor built): admin builds an application with one table; `viewer` gets read only, `editor` read, create, update. Viewer: GET rows 200; create row, update row, delete row, create column all 403. Editor: GET 200, create row 200, update row 200; delete row and create column 403; raising its own share's delete right 403. The application lists both recipients with their flags; the scheme export carries no recipient or flag.
+- Not done: Playwright as two recipients, a migration test against a database, PostgreSQL run, screenshots of the dialog at 1280 and 360 px.

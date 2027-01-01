@@ -2015,3 +2015,4 @@ pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=prese
 - 2027-01-01T16:36:27Z bb-4 end ConductionNL/pipelinq#6948 PR #6973; ConductionNL/larpinq#1776 PR #1786; ConductionNL/learniq#4604 PR #4646; ConductionNL/openregister#23490 PR #23624
 - 2027-01-01T16:36:27Z bb-4 end ConductionNL/planninq#2060 blocked on new nextcloud-vue#3977; ConductionNL/buildiq#2973 blocked on buildiq#2972, both released
 - 2027-01-01T16:36:27Z bb-4 run-end 31m reason:other: the review queue was empty and the ready stories I tried were built or blocked; stopped at 31 of 45 minutes stories:ConductionNL/pipelinq#6948,ConductionNL/larpinq#1776,ConductionNL/learniq#4604,ConductionNL/openregister#23490
+2027-01-01T17:04:56Z bb-4 start pat-check bb as=bobdebouwer-conduction verdict=NO-GRAPHQL config skill:yes reviewskill:no
