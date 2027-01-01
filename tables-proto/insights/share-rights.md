@@ -30,11 +30,11 @@ Read at `proto/base` on 1 Jan 2027 (ag-8).
 ## Open
 - Whether `manage` on a context share should also let that recipient manage the application itself (today only the owner and admins can). Proposed: no, manage stays on the node only, as the node mask defines it.
 
-## Built so far (ag-8, 1 Jan 2027), branch `proto/share-rights-per-recipient` at 58d10716, no PR yet
+## Built so far (ag-8, 1 Jan 2027), branch `proto/share-rights-per-recipient` no PR yet
 - `PermissionsService::getRecipientPermissionsForContext()`: the union of the flags of the context shares that reach the user (`ShareMapper::findAllSharesForNodeTo('context', ...)`); ANDed with each node mask in `getPermissionIfAvailableThroughContext()`. A user the context reaches by no share keeps the node mask (unchanged behaviour); a failed share read gives no rights.
 - Migration `Version3000Date20270101150000`: context shares with all five flags false get all five true. The app version in `appinfo/info.xml` is not bumped yet, so it only runs on a fresh install or after a bump.
 - `ShareService`: new context shares get all five rights; `updatePermission()` accepts a context share for a manager of the application (`canManageElementById(..., 'context')`), still refuses anyone else.
-- Tests written, NOT RUN (no Nextcloud server tree for `tests/unit/bootstrap.php` in this sandbox): `tests/unit/Service/PermissionsServiceContextShareTest.php` (read-only recipient, union of two recipients, share never exceeds node, all-rights share keeps node mask, owner keeps all), two new cases in `ShareServiceTest` (manager narrows one recipient; non-manager refused).
+- Tests run on SQLite-free unit level (server tests/ sparse-cloned from nextcloud/server stable35 next to /opt/nextcloud-35): PermissionsServiceContextShareTest 5 OK, ShareServiceTest 19 OK (old all-false default test updated in 4th commit), PermissionsServiceTest 8 OK: `tests/unit/Service/PermissionsServiceContextShareTest.php` (read-only recipient, union of two recipients, share never exceeds node, all-rights share keeps node mask, owner keeps all), two new cases in `ShareServiceTest` (manager narrows one recipient; non-manager refused).
 - Slip: commit c8a40765 carries the model id in its `Assisted-by` trailer; later commits use `Assisted-by: ClaudeCode`.
 
 ## Next
