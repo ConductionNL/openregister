@@ -116,6 +116,7 @@
     "OCA\\OpenRegister\\Service\\RedactionPolicy\\TermRuleSourceInterface": "OCA\\OpenRegister\\Service\\RedactionPolicy\\ObjectTermRuleSource",
     "OCA\\OpenRegister\\Service\\RedactionPolicy\\DetectionPatternSourceInterface": "OCA\\OpenRegister\\Service\\RedactionPolicy\\ObjectTermRuleSource",
     "OCA\\OpenRegister\\Kernel\\Contracts\\DetectionPolicyInterface": "OCA\\OpenRegister\\Service\\RedactionPolicy\\DetectionPolicy",
+    "OCA\\OpenRegister\\Kernel\\Contracts\\DetectionGroundsInterface": "OCA\\OpenRegister\\Service\\RedactionPolicy\\ProfileGrounds",
     "OCA\\OpenRegister\\Kernel\\Contracts\\AlwaysMatchOverrideInterface": "OCA\\OpenRegister\\Service\\RedactionPolicy\\AlwaysMatchOverride",
     "OCA\\OpenRegister\\Service\\RedactionPolicy\\RedactionProfileSourceInterface": "OCA\\OpenRegister\\Service\\RedactionPolicy\\ObjectTermRuleSource",
     "OCA\\OpenRegister\\Kernel\\Contracts\\RedactionProfileApplierInterface": "OCA\\OpenRegister\\Service\\RedactionPolicy\\ProfileApplier",

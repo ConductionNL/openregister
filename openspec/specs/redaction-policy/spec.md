@@ -92,6 +92,7 @@ A `detectionPattern` of `kind` `regex` or `term` with an `entityType` SHALL run 
 - **GIVEN** the profile maps BSN to ground `5.1.1d` and an always rule carries `5.1.2e`
 - **WHEN** a document with a BSN and the rule's name is detected
 - **THEN** the BSN relation holds `5.1.1d` and the name's relation holds `5.1.2e`, with nobody having typed either
+- @e2e exclude the ground is written at detection time and read back from the relation, which has no screen of its own; asserted by phpunit:Service\TextExtraction\PolicyAtDetectionTest::testTheProfilesGroundArrivesForATypeNoRuleGrounded and phpunit:Service\TextExtraction\PolicyAtDetectionTest::testAPatternsGroundBeatsTheProfilesAndAnUnmappedTypeStaysUngrounded
 
 ### Requirement: A named profile is applied without restating it, chosen by request or document type (REQ-RPD-006)
 

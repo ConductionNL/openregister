@@ -35,6 +35,7 @@ use OCA\OpenRegister\Exception\AnalyzeRequestRejectedException;
 use OCA\OpenRegister\Exception\TextDisclosureNotRecordedException;
 use OCA\OpenRegister\Kernel\Contracts\AnonymisationMethodsInterface;
 use OCA\OpenRegister\Kernel\Contracts\CapacityPolicy;
+use OCA\OpenRegister\Kernel\Contracts\DetectionGroundsInterface;
 use OCA\OpenRegister\Kernel\Contracts\DetectionPolicyInterface;
 use OCA\OpenRegister\Service\Anonymisation\CapacitySuggester;
 use OCA\OpenRegister\Service\Anonymisation\OfficialsDirectory;
@@ -114,6 +115,13 @@ class EntityRecognitionHandler implements TextEntityDetectorInterface, EntityVoc
 	private readonly ?DetectionPolicyInterface $policy;
 
 	/**
+	 * The chosen profile's grounds, or null for none.
+	 *
+	 * @var DetectionGroundsInterface|null
+	 */
+	private readonly ?DetectionGroundsInterface $grounds;
+
+	/**
 	 * The HTTP client for the external detection services.
 	 *
 	 * @var AnalyzeServiceClient
@@ -184,6 +192,8 @@ class EntityRecognitionHandler implements TextEntityDetectorInterface, EntityVoc
 	 * @param LoggerInterface           $logger       Logger.
 	 * @param EntityRecognitionRules    $rules        The organisation's settings, the jurisdiction patterns,
 	 *                                                the redaction policy and the person registers.
+	 *
+	 * @spec openspec/specs/redaction-policy/spec.md#REQ-RPD-005
 	 */
 	public function __construct(
 		private readonly EntityRecognitionStores $stores,
@@ -194,6 +204,7 @@ class EntityRecognitionHandler implements TextEntityDetectorInterface, EntityVoc
 		$this->fileSettings    = $rules->fileSettings;
 		$this->patternSets     = $rules->patternSets;
 		$this->policy          = $rules->policy;
+		$this->grounds         = $rules->grounds;
 		$this->wireAnalyzeCollaborators(people: $rules->people);
 	}//end __construct()
 
@@ -557,8 +568,32 @@ class EntityRecognitionHandler implements TextEntityDetectorInterface, EntityVoc
 			return $found->detected;
 		}
 
-		return $this->policy->apply(detected: $found->detected, text: $found->scan->text, requestRef: self::requestRef(options: $options));
+		$applied = $this->policy->apply(detected: $found->detected, text: $found->scan->text, requestRef: self::requestRef(options: $options));
+		if ($this->grounds === null) {
+			return $applied;
+		}
+
+		return $this->grounds->fill(detected: $applied, policyContext: self::policyContext(options: $options));
 	}//end applyPolicy()
+
+	/**
+	 * The call's `policyContext` (or `policy_context`), empty for none.
+	 *
+	 * @param array<string, mixed> $options Processing options.
+	 *
+	 * @return array<string, mixed>
+	 *
+	 * @spec openspec/specs/redaction-policy/spec.md#REQ-RPD-005
+	 */
+	private static function policyContext(array $options): array {
+		$context = ($options['policyContext'] ?? ($options['policy_context'] ?? []));
+
+		if (is_array($context) === true) {
+			return $context;
+		}
+
+		return [];
+	}//end policyContext()
 
 	/**
 	 * The request a call is made for: `policyContext.requestRef` (or `policy_context.requestRef`), null for none.
