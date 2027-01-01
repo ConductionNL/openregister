@@ -2505,4 +2505,16 @@ pat-check jc as=juanclaude-conduction expected=juanclaude-conduction pat=present
 2027-01-01T07:41:54Z jc-3 start pat-check jc as=juanclaude-conduction verdict=NO-GRAPHQL write=WRITE config skill:yes reviewskill:yes
 2027-01-01T07:44:26Z jc-3 run-end 8m reason:other: auto mode refused review-queue.py post on shillinq#5472 (claim released); burndown already measured today; no build started stories:none
 2027-01-01T07:58:00Z jc-5 start pat-check jc as=juanclaude-conduction verdict=NO-GRAPHQL write=WRITE config skill:yes reviewskill:yes
+2027-01-01T08:39:00Z jc-5 end ConductionNL/learniq#4158 PR #4614 opened: subgroup learner context as declared detail page; gate 122 fixed; claim kept
+2027-01-01T08:39:10Z jc-5 run-end 43m reason:other: time used; review queue empty (one conflict claim lost to a sibling), one story slice built, Timetables needs a nextcloud-vue widget first stories:ConductionNL/learniq#4158
 2027-01-01T08:00:02Z jc-6 start pat-check jc as=juanclaude-conduction verdict=NO-GRAPHQL write=WRITE config skill:yes reviewskill:yes
+2027-01-01T08:18:57Z jc-6 end ConductionNL/pipelinq#5616 PR 6811 overview endpoint for My work; nextcloud-vue#3807 conflict fixed and handed back
+2027-01-01T08:18:57Z jc-6 run-end 30m reason:other: stopped early, ran out of budget for further slices stories:ConductionNL/pipelinq#5616,ConductionNL/nextcloud-vue#3807
+2027-01-01T08:14:15Z jc-8 start pat-check jc as=juanclaude-conduction verdict=NO-GRAPHQL write=WRITE config skill:yes reviewskill:yes
+- 2027-01-01T08:32:51Z jc-2 start pat-check jc as=juanclaude-conduction verdict=NO-GRAPHQL config skill:yes reviewskill:yes
+- 2027-01-01T08:48:06Z jc-2 end reviews: humaniq#2179 approved; nextcloud-vue#3917 conflict fixed (67f2d4d6b) and handed back with FIXED; nextcloud-vue#3804 conflict resolved and pushed (dbc4f92c9, schema 2.283.0) but the FIXED post was refused by auto mode, review released, needs a fresh review of that head; pipelinq#6812 read in full but the APPROVE post was refused, released; openregister#17230 and #17246 red only on gate 67, waiting on .github#1441
+- 2027-01-01T08:48:06Z jc-2 run-end 22m reason:other: two review posts refused by auto mode, ran out of safe items stories:none
+- 2027-01-01T08:40:00Z jc-3 start pat-check jc as=juanclaude-conduction verdict=NO-GRAPHQL config skill:yes reviewskill:yes
+2027-01-01T08:45:28Z jc-8 end ConductionNL/openregister#20189 conflict resolved (f00cc476) and FIXED; decidiq#3481 partial review, secret-ballot leak found, progress comments posted, claim kept
+- 2027-01-01T08:45:28Z jc-8 run-end 33m reason:other: review queue worked (two already approved, one FIXED, one reviewed across runs); every continue story is held by a sibling or bb stories:ConductionNL/openregister#20189,ConductionNL/decidiq#3481
+2027-01-01T08:46:40Z jc-4 start pat-check jc as=juanclaude-conduction expected=juanclaude-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL config skill:yes reviewskill:no
