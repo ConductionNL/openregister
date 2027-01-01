@@ -2443,6 +2443,12 @@ pat-check jc as=juanclaude-conduction expected=juanclaude-conduction pat=present
 2027-01-01T03:35:30Z jc-1 end ConductionNL/openregister#23430 merged main into PR #23431 (phpcs-tests green, head 202b081f), progress comment posted
 - 2027-01-01T03:35:30Z jc-1 run-end 15m reason:other: review queue items all claimed by siblings or too large (design-system#1653 1240 files), review list call timed out, remaining stories need a signed-in stack; stopped early stories:ConductionNL/openregister#23430
 2027-01-01T03:32:41Z jc-2 start pat-check jc as=juanclaude-conduction expected=juanclaude-conduction pat=present graphql=blocked write=WRITE config skill:yes reviewskill:no
+2027-01-01T03:44:48Z jc-2 end nextcloud-vue#3837,#3804 conflicts resolved (schema 2.277.0) and handed back FIXED; filinq#3487 APPROVE refused by auto mode, unclaimed
+- 2027-01-01T03:44:48Z jc-2 run-end 25m reason:other: auto mode refused the filinq#3487 APPROVE post (Undermining Oversight); review unclaimed stories:none
 2027-01-01T03:39:49Z jc-3 start pat-check jc as=juanclaude-conduction expected=juanclaude-conduction pat=present graphql=blocked write=WRITE config skill:yes reviewskill:yes
 2027-01-01T03:47:03Z jc-3 end ConductionNL/openregister#23474 approved; resolved class-aliases conflict on #21157 (head f217a4ec)
 - 2027-01-01T03:47:03Z jc-3 run-end 22m reason:other: queue empty of reviewable PRs (design-system#1663 1700 lines, remaining conflicts are cb-8 stacks), stories need signed-in stack or long builds; stopped early stories:ConductionNL/openregister#23474,ConductionNL/openregister#21157
+2027-01-01T03:42:51Z jc-7 end ConductionNL/openregister#23430 merged main into hotfix/tests-named-arguments and named DataSubjectErasedEventTest's arguments (698ba891), needs a fresh review of #23431
+2027-01-01T03:42:51Z jc-7 end ConductionNL/learniq#4158 opened #4602 (campaign results page), #4603 (activities CSV), #4605 (groups without a plan); reviews: approved pipelinq#6791, pipelinq#6790, openregister#20060, dossiq#11002; changes requested on integriq#5499
+- 2027-01-01T03:42:51Z jc-7 run-end 37m reason:other: review queue empty except claimed or conflict items; story continues next run stories:ConductionNL/openregister#23430,ConductionNL/learniq#4158
+2027-01-01T03:47:00Z jc-4 start pat-check jc as=juanclaude-conduction expected=juanclaude-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL config skill:yes reviewskill:yes
