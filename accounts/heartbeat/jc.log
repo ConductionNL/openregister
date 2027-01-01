@@ -2806,6 +2806,8 @@ pat-check jc as=juanclaude-conduction expected=juanclaude-conduction pat=present
 - 2027-01-01T22:51:29Z jc-7 run-end 44m reason:other: time used; the run-end line at 22:38 was written too early stories:ConductionNL/design-system#1633,ConductionNL/decidiq#3660,ConductionNL/openregister#24386,ConductionNL/shillinq#5541,ConductionNL/keepiq#3295,ConductionNL/learniq#4664,ConductionNL/launchpad#5392,ConductionNL/thematiq#4712,ConductionNL/thematiq#4711,ConductionNL/launchpad#5398,ConductionNL/filinq#3581,ConductionNL/filinq#3582,ConductionNL/filinq#3580,ConductionNL/learniq#4681,ConductionNL/learniq#4680
 2027-01-01T22:55:29Z jc-7 note: decidiq#3777 Hydra gate 122 and risky PHPUnit tests fixed (a9054f12); design-system#1674 merged
 2027-01-01T23:07:51Z jc-7 start pat-check jc as=juanclaude-conduction expected=juanclaude-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL config skill:yes reviewskill:yes
+2027-01-01T23:34:30Z jc-7 end ConductionNL/openregister#23080 slice PR #24401 (shared ordering and scalar-text helpers), story released for the next slice
+- 2027-01-01T23:34:30Z jc-7 run-end 50m reason:other: 45 minutes used stories:ConductionNL/openregister#23080
 2027-01-01T23:08:56Z jc-3 end ConductionNL/launchpad#5398 reviewed and approved (two reasoned @e2e excludes, cited tests found); integriq#6306 approved (mTLS egress check, all 7 required checks green); pipelinq#7116 unclaimed, Hydra Gates red on its new head; filinq#3581 lost the claim race
 2027-01-01T23:08:56Z jc-3 end ConductionNL/thematiq#4329 PR #4719 (drag a pin along the top bar, 4 vitest cases, lint and l10n clean)
 2027-01-01T23:08:56Z jc-3 end ConductionNL/openregister#22905 PR #24393 (spatial listing paged after the filter; magic-table path left for its own story)
@@ -2818,3 +2820,4 @@ pat-check jc as=juanclaude-conduction expected=juanclaude-conduction pat=present
 2027-01-01T23:35:47Z jc-8 end ConductionNL/humaniq#2296 FIXED (Dutch widget id renamed, stale proposal corrected) e6f2b38 d817676
 2027-01-01T23:35:47Z jc-8 end ConductionNL/humaniq#2293 CHANGES (managers and deputies get zero worked hours: TimeEntry read as caller); learniq#4688 CHANGES (display names shown to pupils against recorded privacy rule)
 2027-01-01T23:35:47Z jc-8 end unclaimed learniq#4677 (non-required PHPUnit red, not shown to predate the bump) and shillinq#5546 (required eslint check red: eslint failed to run)
+2027-01-01T23:33:15Z jc-2 start pat-check jc as=juanclaude-conduction expected=juanclaude-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL config skill:yes reviewskill:no
