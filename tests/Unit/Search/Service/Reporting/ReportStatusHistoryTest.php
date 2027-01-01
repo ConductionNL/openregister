@@ -219,6 +219,46 @@ final class ReportStatusHistoryTest extends TestCase {
 		);
 	}
 
+	/**
+	 * Scenario: the median per status is the middle visit duration, not the average.
+	 */
+	public function testTheMedianPerStatusIsTheMiddleVisitDuration(): void {
+		$service = $this->service();
+		$median = $service->groups(span: self::span(), section: ['groupBy' => 'status', 'metric' => 'median', 'durationUnit' => 'days']);
+		$total = $service->groups(span: self::span(), section: ['type' => 'total', 'metric' => 'median', 'durationUnit' => 'days']);
+
+		// nieuw was left after 1, 2 and 2 days (average 1.6667), in_behandeling after 3 and 3.
+		self::assertSame(['nieuw' => 2.0, 'in_behandeling' => 3.0], self::byKey($median));
+		// All five visits: 1, 2, 2, 3 and 3 days, average 2.2, median 2.
+		self::assertSame([['key' => 'Total', 'value' => 2.0]], $total);
+	}
+
+	/**
+	 * Scenario: P90 per status follows the PERCENTILE.INC rule of ReportDistribution.
+	 */
+	public function testP90PerStatusFollowsThePercentileIncRule(): void {
+		$service = $this->service();
+		$p90 = $service->groups(span: self::span(), section: ['type' => 'total', 'metric' => 'p90', 'durationUnit' => 'hours']);
+		$perStatus = $service->groups(span: self::span(), section: ['groupBy' => 'status', 'metric' => 'p90', 'durationUnit' => 'hours']);
+
+		// Sorted 24, 48, 48, 72 and 72 hours: rank 0.9 * 4 = 3.6 falls between 72 and 72.
+		self::assertSame([['key' => 'Total', 'value' => 72.0]], $p90);
+		// nieuw: 24, 48 and 48 hours, rank 0.9 * 2 = 1.8 falls between 48 and 48.
+		self::assertSame(['nieuw' => 48.0, 'in_behandeling' => 72.0], self::byKey($perStatus));
+	}
+
+	/**
+	 * Scenario: a status with one visit gets that visit's duration as median and as P90.
+	 */
+	public function testASingleVisitIsItsOwnMedianAndP90(): void {
+		$service = $this->service();
+		// Only case a reached afgehandeld, after 3 days in_behandeling.
+		$section = ['groupBy' => 'to', 'durationUnit' => 'days'];
+
+		self::assertSame(3.0, self::byKey($service->groups(span: self::span(), section: $section + ['metric' => 'median']))['afgehandeld']);
+		self::assertSame(3.0, self::byKey($service->groups(span: self::span(), section: $section + ['metric' => 'p90']))['afgehandeld']);
+	}
+
 	public function testAFieldTheCallerMayNotReadIsRefused(): void {
 		$this->expectException(NotAuthorizedException::class);
 		$this->service()->groups(span: self::span(field: 'geheim'), section: ['groupBy' => 'status']);
@@ -272,7 +312,7 @@ final class ReportStatusHistoryTest extends TestCase {
 			'metric' => [['type' => 'metric', 'expression' => 'COUNT()']],
 			'unknown grouping' => [['groupBy' => 'titel']],
 			'second field' => [['groupBy' => 'from', 'columnBy' => 'to']],
-			'unknown metric' => [['groupBy' => 'status', 'metric' => 'median']],
+			'unknown metric' => [['groupBy' => 'status', 'metric' => 'p75']],
 			'unknown unit' => [['groupBy' => 'status', 'metric' => 'avg', 'durationUnit' => 'fortnights']],
 			'rework not a flag' => [['groupBy' => 'to', 'rework' => 'yes']],
 		];

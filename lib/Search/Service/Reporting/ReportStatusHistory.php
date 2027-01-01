@@ -46,8 +46,14 @@ class ReportStatusHistory {
 
 	/**
 	 * The metrics a status history section may take; all but count read `duration`.
+	 * `median` and `p90` interpolate as the spreadsheet PERCENTILE.INC rule does (ReportDistribution).
 	 */
-	public const METRICS = ['count', 'avg', 'sum', 'min', 'max'];
+	public const METRICS = ['count', 'avg', 'sum', 'min', 'max', 'median', 'p90'];
+
+	/**
+	 * The percentile rank of each percentile metric.
+	 */
+	private const PERCENTILE_RANKS = ['median' => 50.0, 'p90' => 90.0];
 
 	/**
 	 * The separator in a `transition` key.
@@ -348,12 +354,14 @@ class ReportStatusHistory {
 	}//end unitOf()
 
 	/**
-	 * A bucket's value: its count, or its durations measured in the unit.
+	 * A bucket's value: its count, or its durations measured in the unit (sum, min, max, average, median or P90).
 	 *
 	 * @param list<int>                                            $durations The durations in seconds.
 	 * @param array{groupBy: string|null, metric: string, unit: int, rework: bool} $plan      The plan.
 	 *
 	 * @return int|float|null Null when a duration metric has no durations.
+	 *
+	 * @spec openspec/changes/report-status-history-percentiles/specs/rapportage-bi-export/spec.md#requirement-a-status-history-section-may-take-the-median-and-p90-of-the-time-per-status
 	 */
 	private static function measure(array $durations, array $plan): int|float|null {
 		if ($plan['metric'] === 'count') {
@@ -364,15 +372,28 @@ class ReportStatusHistory {
 			return null;
 		}
 
-		$seconds = match ($plan['metric']) {
+		return round(self::secondsOf(durations: $durations, metric: $plan['metric']) / (float)$plan['unit'], 4);
+	}//end measure()
+
+	/**
+	 * The durations folded into one figure in seconds: sum, min, max, median, P90 or, by default, the average.
+	 *
+	 * @param non-empty-list<int> $durations The durations in seconds.
+	 * @param string              $metric    One of METRICS other than count.
+	 *
+	 * @return float
+	 *
+	 * @spec openspec/changes/report-status-history-percentiles/specs/rapportage-bi-export/spec.md#requirement-a-status-history-section-may-take-the-median-and-p90-of-the-time-per-status
+	 */
+	private static function secondsOf(array $durations, string $metric): float {
+		return (float)match ($metric) {
 			'sum' => array_sum($durations),
 			'min' => min($durations),
 			'max' => max($durations),
+			'median', 'p90' => (new ReportDistribution())->percentile(values: array_map(floatval(...), $durations), rank: self::PERCENTILE_RANKS[$metric]),
 			default => array_sum($durations) / count($durations),
 		};
-
-		return round((float)$seconds / (float)$plan['unit'], 4);
-	}//end measure()
+	}//end secondsOf()
 
 	/**
 	 * A transition's group key; '' for a total.
