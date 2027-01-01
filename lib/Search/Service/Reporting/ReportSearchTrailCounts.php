@@ -28,6 +28,7 @@ use OCA\OpenRegister\Exception\NotAuthorizedException;
 use OCA\OpenRegister\Kernel\Contracts\CountableSearchTrailInterface;
 use OCA\OpenRegister\Kernel\Contracts\DateSpan;
 use OCA\OpenRegister\Kernel\Contracts\SearchTrailWindow;
+use OCP\IL10N;
 
 /**
  * The data of a report section whose template reads the data source `searchTrail`.
@@ -55,10 +56,12 @@ final class ReportSearchTrailCounts {
 	 *
 	 * @param CountableSearchTrailInterface $trail Counts and lists the search trail.
 	 * @param ReportAdministratorGuard      $guard Refuses a reader who is not an administrator.
+	 * @param IL10N                         $l10n  Translates the caption of the group without a value.
 	 */
 	public function __construct(
 		private readonly CountableSearchTrailInterface $trail,
 		private readonly ReportAdministratorGuard $guard,
+		private readonly IL10N $l10n,
 	) {
 	}//end __construct()
 
@@ -67,7 +70,7 @@ final class ReportSearchTrailCounts {
 	 *
 	 * @param ReportSectionRun $run The section, its source and its period.
 	 *
-	 * @return array{groups: list<array{key: string, value: int}>}
+	 * @return array{groups: list<array{key: string, value: int, label?: string}>}
 	 *
 	 * @throws NotAuthorizedException When the reader is not an administrator.
 	 * @throws InvalidArgumentException When the section asks for something the search trail cannot answer.
@@ -83,8 +86,28 @@ final class ReportSearchTrailCounts {
 		}
 
 		$field = $this->groupField(run: $run);
-		return ['groups' => (new ReportRankedGroups())->fromCounts(counts: $this->trail->countPerValue(window: $window, column: $field))];
+		$groups = (new ReportRankedGroups())->fromCounts(counts: $this->trail->countPerValue(window: $window, column: $field));
+		return ['groups' => $this->captioned(groups: $groups)];
 	}//end data()
+
+	/**
+	 * The groups with the one for entries without a value captioned, as the roll-up section captions it.
+	 *
+	 * The key stays empty, so the group still means "no value"; only its label is translated.
+	 *
+	 * @param list<array{key: string, value: int}> $groups The ranked groups.
+	 *
+	 * @return list<array{key: string, value: int, label?: string}>
+	 */
+	private function captioned(array $groups): array {
+		foreach ($groups as $at => $group) {
+			if ($group['key'] === '') {
+				$groups[$at]['label'] = $this->l10n->t('(no value)');
+			}
+		}
+
+		return $groups;
+	}//end captioned()
 
 	/**
 	 * The section's group field, refused unless the section is grouped by a known field.

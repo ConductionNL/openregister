@@ -32,6 +32,7 @@ use OCA\OpenRegister\Search\Service\Reporting\ReportSearchTrailCounts;
 use OCA\OpenRegister\Search\Service\Reporting\ReportSectionRun;
 use OCA\OpenRegister\Search\Service\Reporting\ReportSectionSource;
 use OCP\IGroupManager;
+use OCP\IL10N;
 use OCP\IUser;
 use OCP\IUserSession;
 use PHPUnit\Framework\TestCase;
@@ -71,7 +72,10 @@ final class ReportSearchTrailCountsTest extends TestCase {
 		$groups = $this->createMock(type: IGroupManager::class);
 		$groups->method('isAdmin')->with('admin')->willReturn($admin);
 
-		return new ReportSearchTrailCounts(trail: $trail, guard: new ReportAdministratorGuard(userSession: $session, groups: $groups));
+		$l10n = $this->createMock(type: IL10N::class);
+		$l10n->method('t')->willReturnCallback(static fn (string $text): string => 'nl:' . $text);
+
+		return new ReportSearchTrailCounts(trail: $trail, guard: new ReportAdministratorGuard(userSession: $session, groups: $groups), l10n: $l10n);
 	}
 
 	/**
@@ -182,6 +186,14 @@ final class ReportSearchTrailCountsTest extends TestCase {
 		$this->counter(count: 1)->data($this->sectionRun(section: ['type' => 'total'], filter: ['expires' => 'IS NULL', 'expired' => false]));
 
 		$this->assertSame(expected: ['expires' => 'IS NULL'], actual: $this->asked[0]->filters);
+	}
+
+	public function testTheGroupWithoutAValueIsCaptionedAndKeepsAnEmptyKey(): void {
+		$entries = [$this->entry(register: 1, schema: 10, user: 'ada'), $this->entry(register: 1, schema: 10, user: ''), $this->entry(register: 1, schema: 10, user: '')];
+
+		$data = $this->counter(entries: $entries)->data($this->sectionRun(section: ['type' => 'grouped', 'groupBy' => 'user']));
+
+		$this->assertSame(expected: [['key' => '', 'value' => 2, 'label' => 'nl:(no value)'], ['key' => 'ada', 'value' => 1]], actual: $data['groups']);
 	}
 
 	public function testAGroupedSectionIsCountedByTheTrailNotReadIntoPhp(): void {
