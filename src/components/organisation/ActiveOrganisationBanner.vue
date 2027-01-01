@@ -59,12 +59,20 @@ export default {
 	},
 
 	computed: {
-		/** @return {object} The user's organisation stats from the store */
+		/**
+		 * @return {object} The user's organisation stats from the store
+		 *
+		 * @spec openspec/changes/declarative-pages-own-gap-1/specs/openregister-app-manifest/spec.md#requirement-the-objects-and-organisations-pages-are-declared-index-pages
+		 */
 		stats() {
 			return organisationStore.userStats || {}
 		},
 
-		/** @return {object|null} The active organisation */
+		/**
+		 * @return {object|null} The active organisation
+		 *
+		 * @spec openspec/changes/declarative-pages-own-gap-1/specs/openregister-app-manifest/spec.md#requirement-the-objects-and-organisations-pages-are-declared-index-pages
+		 */
 		active() {
 			return this.stats.active || null
 		},

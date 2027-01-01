@@ -18,6 +18,7 @@ import { formatUsageAmount, usageLines } from './organisationUsage.js'
  *
  * @param {object|null} organisation The organisation with quota and usage
  * @return {Array<{kind: string, label: string, text: string}>} The lines
+ * @spec openspec/changes/declarative-pages-own-gap-1/specs/openregister-app-manifest/spec.md#requirement-the-objects-and-organisations-pages-are-declared-index-pages
  */
 export function usagePanelRows(organisation) {
 	const labels = {
@@ -44,6 +45,7 @@ export function usagePanelRows(organisation) {
  * @param {object|null} organisation The organisation
  * @param {string} [locale] The locale to write the date in
  * @return {string} The line
+ * @spec openspec/changes/declarative-pages-own-gap-1/specs/openregister-app-manifest/spec.md#requirement-the-objects-and-organisations-pages-are-declared-index-pages
  */
 export function lifecycleLine(organisation, locale = getCanonicalLocale()) {
 	const lines = {
@@ -64,6 +66,7 @@ export function lifecycleLine(organisation, locale = getCanonicalLocale()) {
  *
  * @param {string} action suspend, activate or deprovision
  * @return {string} The label, the action itself when unknown
+ * @spec openspec/changes/declarative-pages-own-gap-1/specs/openregister-app-manifest/spec.md#requirement-the-objects-and-organisations-pages-are-declared-index-pages
  */
 export function lifecycleActionLabel(action) {
 	return {
@@ -78,6 +81,7 @@ export function lifecycleActionLabel(action) {
  *
  * @param {{action: string, name: string}} args The action and the organisation name
  * @return {string} The message, empty for an unknown action
+ * @spec openspec/changes/declarative-pages-own-gap-1/specs/openregister-app-manifest/spec.md#requirement-the-objects-and-organisations-pages-are-declared-index-pages
  */
 export function lifecycleDoneMessage({ action, name }) {
 	const messages = {

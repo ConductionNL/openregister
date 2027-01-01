@@ -184,7 +184,7 @@
           {
             "id": "edit",
             "label": "Edit",
-            "icon": "Pencil",
+            "icon": "PencilOutline",
             "handler": "editOrganisation"
           },
           {

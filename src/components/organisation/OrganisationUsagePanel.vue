@@ -105,22 +105,38 @@ export default {
 	},
 
 	computed: {
-		/** @return {object|null} The organisation shown: the prop, else the page's record */
+		/**
+		 * @return {object|null} The organisation shown: the prop, else the page's record
+		 *
+		 * @spec openspec/changes/declarative-pages-own-gap-1/specs/openregister-app-manifest/spec.md#requirement-the-objects-and-organisations-pages-are-declared-index-pages
+		 */
 		record() {
 			return this.organisation ?? this.object ?? null
 		},
 
-		/** @return {Array<string>} The lifecycle actions, for an administrator only */
+		/**
+		 * @return {Array<string>} The lifecycle actions, for an administrator only
+		 *
+		 * @spec openspec/changes/declarative-pages-own-gap-1/specs/openregister-app-manifest/spec.md#requirement-the-objects-and-organisations-pages-are-declared-index-pages
+		 */
 		lifecycleActions() {
 			return getCurrentUser()?.isAdmin === true ? lifecycleActionsFor(this.record) : []
 		},
 
-		/** @return {Array<object>} The quota lines */
+		/**
+		 * @return {Array<object>} The quota lines
+		 *
+		 * @spec openspec/changes/declarative-pages-own-gap-1/specs/openregister-app-manifest/spec.md#requirement-the-objects-and-organisations-pages-are-declared-index-pages
+		 */
 		rows() {
 			return usagePanelRows(this.record)
 		},
 
-		/** @return {string} The lifecycle line */
+		/**
+		 * @return {string} The lifecycle line
+		 *
+		 * @spec openspec/changes/declarative-pages-own-gap-1/specs/openregister-app-manifest/spec.md#requirement-the-objects-and-organisations-pages-are-declared-index-pages
+		 */
 		statusLine() {
 			return lifecycleLine(this.record)
 		},
@@ -135,6 +151,7 @@ export default {
 		 *
 		 * @param {object} result The organisation as the action left it
 		 * @return {void}
+		 * @spec openspec/changes/declarative-pages-own-gap-1/specs/openregister-app-manifest/spec.md#requirement-the-objects-and-organisations-pages-are-declared-index-pages
 		 */
 		onDone(result) {
 			const action = this.pendingAction

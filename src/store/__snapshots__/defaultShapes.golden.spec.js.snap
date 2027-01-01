@@ -1014,6 +1014,7 @@ exports[`default shapes golden registers every page as an async component 1`] = 
     "ActiveOrganisationBanner",
     [
       "kind",
+      "_note",
       "component",
     ],
     "widget",
@@ -1030,6 +1031,7 @@ exports[`default shapes golden registers every page as an async component 1`] = 
     "OrganisationUsagePanel",
     [
       "kind",
+      "_note",
       "component",
     ],
     "widget",

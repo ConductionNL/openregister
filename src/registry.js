@@ -116,15 +116,19 @@ export default {
 		() => import('./views/quality/MergeOperationsIndex.vue'),
 	),
 	// Fills the organisations index's below-header slot (manifest `slots`).
+	// @custom-widget-ratchet exclude replaces part of the 1,309-line OrganisationsIndex page; no built-in widget shows the viewer's active organisation with a switch
 	ActiveOrganisationBanner: {
 		kind: 'widget',
+		_note: 'The active organisation and its switch above the organisations list. No built-in widget reads the viewer\'s active organisation; it replaces that part of the hand-written OrganisationsIndex page.',
 		component: defineAsyncComponent(
 			() => import('./components/organisation/ActiveOrganisationBanner.vue'),
 		),
 	},
 	// Fills the organisation detail page's usage widget slot (manifest `slots`).
+	// @custom-widget-ratchet exclude replaces the usage and lifecycle section of the OrganisationsIndex page; stats-block has no lifecycle actions
 	OrganisationUsagePanel: {
 		kind: 'widget',
+		_note: 'Quota usage plus the suspend, activate and deprovision actions of one organisation. stats-block shows numbers but carries no lifecycle actions; it replaces that section of the hand-written OrganisationsIndex page.',
 		component: defineAsyncComponent(
 			() => import('./components/organisation/OrganisationUsagePanel.vue'),
 		),

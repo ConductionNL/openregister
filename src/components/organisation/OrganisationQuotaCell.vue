@@ -54,6 +54,7 @@ export default {
 		 * The row with its measured usage laid over its own.
 		 *
 		 * @return {object} The organisation
+		 * @spec openspec/changes/declarative-pages-own-gap-1/specs/openregister-app-manifest/spec.md#requirement-the-objects-and-organisations-pages-are-declared-index-pages
 		 */
 		organisation() {
 			return this.measured
@@ -61,17 +62,29 @@ export default {
 				: this.row
 		},
 
-		/** @return {number|null} The highest share in use, in percent */
+		/**
+		 * @return {number|null} The highest share in use, in percent
+		 *
+		 * @spec openspec/changes/declarative-pages-own-gap-1/specs/openregister-app-manifest/spec.md#requirement-the-objects-and-organisations-pages-are-declared-index-pages
+		 */
 		percent() {
 			return quotaPercent(this.organisation)
 		},
 
-		/** @return {string} The cell text */
+		/**
+		 * @return {string} The cell text
+		 *
+		 * @spec openspec/changes/declarative-pages-own-gap-1/specs/openregister-app-manifest/spec.md#requirement-the-objects-and-organisations-pages-are-declared-index-pages
+		 */
 		label() {
 			return this.percent === null ? '-' : `${this.percent}%`
 		},
 
-		/** @return {boolean} Whether nine tenths or more is in use */
+		/**
+		 * @return {boolean} Whether nine tenths or more is in use
+		 *
+		 * @spec openspec/changes/declarative-pages-own-gap-1/specs/openregister-app-manifest/spec.md#requirement-the-objects-and-organisations-pages-are-declared-index-pages
+		 */
 		high() {
 			return this.percent !== null && this.percent >= 90
 		},
