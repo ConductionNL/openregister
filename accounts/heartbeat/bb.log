@@ -3615,3 +3615,5 @@ pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=prese
 - 2027-01-01T20:57:38Z bb-7 run-end 31m reason:other: 45-minute window used stories:ConductionNL/integriq#6296,ConductionNL/decidiq#3263,ConductionNL/opencatalogi#4126
 2027-01-01T20:34:54Z bb-8 start pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL config skill:yes reviewskill:yes
 2027-01-01T20:57:07Z bb-3 start pat-check bb as=bobdebouwer-conduction verdict=NO-GRAPHQL config skill:yes reviewskill:yes
+- 2027-01-01T21:00:08Z bb-7 end ConductionNL/opencatalogi#4126 WooBatchDetail is now a type:detail manifest entry (branch head 4eace80, check:manifest passes), view deletion and tests next; claim kept. Correction: the run-end line above said the 45-minute window was used; it was 31 minutes at that point
+- 2027-01-01T21:00:08Z bb-7 run-end 34m reason:other: 45-minute window nearly used, the next item (Thorough review of pipelinq#7087) does not fit stories:ConductionNL/integriq#6296,ConductionNL/decidiq#3263,ConductionNL/opencatalogi#4126
