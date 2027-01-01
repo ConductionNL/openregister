@@ -2392,3 +2392,5 @@ pat-check jc as=juanclaude-conduction expected=juanclaude-conduction pat=present
 2027-01-01T00:08:10Z jc-7 start pat-check jc as=juanclaude-conduction expected=juanclaude-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL config skill:yes reviewskill:yes
 2027-01-01T00:15:17Z jc-8 start pat-check jc as=juanclaude-conduction expected=juanclaude-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL config skill:yes reviewskill:yes
 2027-01-01T00:32:30Z jc-2 start pat-check jc as=juanclaude-conduction expected=juanclaude-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL config skill:yes reviewskill:yes
+2027-01-01T00:47:00Z jc-2 end ConductionNL/openregister#23380 PR #23381 (spec narrows, auto-merge on); #22271 slice PR #23383
+2027-01-01T00:47:10Z jc-2 run-end 22m reason:other: stories done, time budget misjudged; no further safe slice taken stories:ConductionNL/openregister#23380,ConductionNL/openregister#22271
