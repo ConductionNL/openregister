@@ -309,3 +309,4 @@ pat-check cc as=ClaudiaCodeConduction expected=ClaudiaCodeConduction pat=present
 2027-01-01T00:54:57Z cc-3 start pat-check cc as=ClaudiaCodeConduction expected=ClaudiaCodeConduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL config skill:yes reviewskill:yes
 2027-01-01T01:02:03Z cc-3 end ConductionNL/openregister#20581 approved; #20562 review post refused by auto mode, unclaimed
 - 2027-01-01T01:02:03Z cc-3 run-end 14m reason:error: auto mode refused the review post on openregister#20562 (I had only grepped its test file); unclaimed, not retried stories:ConductionNL/openregister#20581
+2027-01-01T01:56:07Z cc-3 start pat-check cc as=ClaudiaCodeConduction expected=ClaudiaCodeConduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL config skill:yes reviewskill:yes
