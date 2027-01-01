@@ -140,8 +140,42 @@ final class SubFlowChildRuns {
 			$childCtx['payload'] = (array)($items[0][FlowItems::JSON] ?? []);
 		}
 
-		return $childCtx;
+		return $this->withPayloadReference(run: $run, childCtx: $childCtx);
 	}//end childContext()
+
+	/**
+	 * A waited child without `fanOut` whose flow never reads `payload` gets a
+	 * reference to its parent run instead of a copy of the parent's payload.
+	 *
+	 * Such a child is seeded from the step's items, so the copied payload only
+	 * doubled what its run log stores (187 KB for 200 rows, measured in the
+	 * archived change flow-run-log-size, task 7). A child whose trigger or
+	 * expressions mention `payload` keeps it whole, as before.
+	 *
+	 * @param SubFlowRun           $run      The step's call: target, configuration and run context.
+	 * @param array<string, mixed> $childCtx The child run's context so far.
+	 *
+	 * @return array<string, mixed> The child run's context.
+	 *
+	 * @spec openspec/changes/flow-child-payload-reference/specs/flow-sub-flow/spec.md#requirement-a-waited-child-that-does-not-read-payload-gets-a-reference-req-fcpr-001
+	 */
+	private function withPayloadReference(SubFlowRun $run, array $childCtx): array {
+		if ($run->fansOut() === true
+			|| ($run->config['wait'] ?? true) !== true
+			|| array_key_exists('payload', $childCtx) === false
+			|| (new SubFlowPayloadUse())->reads(flow: $run->target->flow) === true
+		) {
+			return $childCtx;
+		}
+
+		unset($childCtx['payload']);
+		$parent = ($run->context['runUuid'] ?? null);
+		if (is_string($parent) === true && $parent !== '') {
+			$childCtx['parentRunUuid'] = $parent;
+		}
+
+		return $childCtx;
+	}//end withPayloadReference()
 
 	/**
 	 * Queue the child run against the parent's subject.
