@@ -2417,5 +2417,10 @@ pat-check cb as=clydebarcode-conduction expected=clydebarcode-conduction pat=pre
 - 2027-01-01T05:27:53Z cb-5 end ConductionNL/integriq#5159 slice CaseKennisgeving PR #6251; reviews approved: integriq#6249, decidiq#3699, openregister#23512, openregister#23513
 - 2027-01-01T05:27:53Z cb-5 run-end 40m reason:other: queue emptied, remaining untested classes are trivial value objects stories:ConductionNL/integriq#5159
 2027-01-01T05:12:51Z cb-6 start pat-check cb as=clydebarcode-conduction expected=clydebarcode-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL config skill:yes reviewskill:yes
+- 2027-01-01T05:37:14Z cb-6 end ConductionNL/learniq#4157 fixed phpmd red on PR #4608; reviewed integriq#6249, decidiq#3701, pipelinq#6797, openregister#23517, larpinq#1762 (all approved)
+- 2027-01-01T05:37:14Z cb-6 run-end 36m reason:other: review queue empty; the story I continued waits on a PR merge and the library release stories:ConductionNL/learniq#4157
 2027-01-01T05:20:57Z cb-7 start pat-check cb as=clydebarcode-conduction expected=clydebarcode-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL config skill:yes reviewskill:yes
+2027-01-01T05:51:28Z cb-7 end ConductionNL/learniq#4157 part 1 opened as learniq#4608; story branch 68aa9ca6: AccessibilityStatement is a manifest page (new signed-in statement read + CriterionResultRowDialog), proctoring review-queue read added; approved openregister#23523; auto-merge on learniq#4608 refused by auto mode, not retried
+- 2027-01-01T05:51:28Z cb-7 run-end 30m reason:other: time used; one auto-merge call refused by auto mode stories:ConductionNL/learniq#4157,ConductionNL/openregister#23523,ConductionNL/decidiq#3660
 2027-01-01T05:26:40Z cb-8 start pat-check cb as=clydebarcode-conduction expected=clydebarcode-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL config skill:yes reviewskill:yes
+2027-01-01T05:52:51Z cb-7 note ConductionNL/learniq#4608 PHPUnit fix pushed (c2dcfa42); bb-8 CHANGES (3 findings) and gate 122 open, plan on PR
