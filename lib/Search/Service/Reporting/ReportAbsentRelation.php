@@ -128,24 +128,34 @@ final class ReportAbsentRelation {
 	 * @spec openspec/changes/report-reader-not-exists/specs/rapportage-bi-export/spec.md
 	 */
 	public static function parse(string $schema, string $inner): self {
-		$links = [];
-		$rest  = [];
-		foreach (preg_split('/\s+AND\s+/i', trim($inner)) as $term) {
-			$field = self::linkField(schema: $schema, term: trim((string) $term));
-			if ($field === null) {
-				$rest[] = trim((string) $term);
-				continue;
-			}
-
-			$links[] = $field;
-		}
-
-		if (count($links) !== 1) {
+		$terms = self::terms(schema: $schema, inner: $inner);
+		if (count($terms['links']) !== 1) {
 			throw new InvalidArgumentException('NOT EXISTS '.$schema.' needs exactly one term such as `round = id` that links it to the object');
 		}
 
-		return new self(schema: $schema, link: $links[0], rest: self::restCondition(terms: $rest));
+		return new self(schema: $schema, link: $terms['links'][0], rest: self::restCondition(terms: $terms['rest']));
 	}//end parse()
+
+	/**
+	 * Split the inside of the brackets into the link properties and the other terms.
+	 *
+	 * @param string $schema The related schema, for the message.
+	 * @param string $inner  The text between the brackets.
+	 *
+	 * @return array{links: list<string>, rest: list<string>}
+	 *
+	 * @throws InvalidArgumentException When a term is empty.
+	 */
+	private static function terms(string $schema, string $inner): array {
+		$split = ['links' => [], 'rest' => []];
+		foreach (preg_split('/\s+AND\s+/i', trim($inner)) as $term) {
+			$text  = trim((string) $term);
+			$field = self::linkField(schema: $schema, term: $text);
+			$split[($field === null) ? 'rest' : 'links'][] = ($field ?? $text);
+		}
+
+		return $split;
+	}//end terms()
 
 	/**
 	 * The terms besides the link as one condition, or null when there are none.
