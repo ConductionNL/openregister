@@ -3705,6 +3705,7 @@ OC.L10N.register(
     "Read at {time}. Tables: {tables}, rows: {rows}, link fields: {links}" : "Прочитано о {time}. Таблиць: {tables}, рядків: {rows}, полів посилань: {links}",
     "Read base" : "Прочитати базу",
     "Read entry visibility updated" : "Видимість записів про перегляд оновлено",
+    "Read from the repository, not yet published on the static site" : "Прочитано з репозиторію, ще не опубліковано на статичному сайті",
     "Read from {directory}" : "Прочитано з {directory}",
     "Read only" : "Лише для читання",
     "Read, not changed: {count}" : "Прочитано, не змінено: {count}",
