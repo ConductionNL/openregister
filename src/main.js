@@ -413,7 +413,8 @@ const router = createRouter({
 const registryProp = {
 	...registry,
 	...modalEntries,
-	...handlerEntries({ ...customComponents, ...objectListActions }),
+	...handlerEntries(customComponents),
+	...handlerEntries(objectListActions),
 }
 const pageTypesProp = { ...defaultPageTypes }
 

@@ -183,13 +183,36 @@
     {
       "id": "tables",
       "route": "/tables",
-      "type": "custom",
+      "type": "index",
       "title": "Search / views",
-      "component": "SearchIndex",
       "config": {
-        "documentationUrl": "https://openregister.conduction.nl/docs/Features/objects/"
+        "documentationUrl": "https://openregister.conduction.nl/docs/Features/objects/",
+        "sourcePicker": true,
+        "viewModes": ["table", "cards", "board", "calendar", "tree", "map", "gallery"],
+        "useAdvancedFormDialog": true,
+        "showEditAction": false,
+        "showCopyAction": false,
+        "showDeleteAction": false,
+        "showMassImport": false,
+        "showMassCopy": true,
+        "showMassDelete": true,
+        "massActionNameField": "title",
+        "exportFormats": [{ "id": "csv", "label": "CSV (.csv)" }],
+        "showFollowColumn": true,
+        "showUnreadRows": true,
+        "searchInFiles": true,
+        "bulkTransitions": true,
+        "emptyText": "No objects found. Pick a register and a schema, then search.",
+        "actions": [
+          { "id": "merge", "label": "Merge", "icon": "CallMerge", "handler": "mergeObjectRow" },
+          { "id": "save-as-template", "label": "Save as template", "icon": "ContentSaveOutline", "handler": "saveObjectRowAsTemplate" }
+        ],
+        "bulkActions": [
+          { "id": "validate", "label": "Validate", "icon": "CheckDecagramOutline", "handler": "validateSelectedObjects" },
+          { "id": "migrate", "label": "Migrate", "icon": "SwapHorizontal", "handler": "migrateSelectedObjects" }
+        ]
       },
-      "_note": "Faceted cross-schema search via OR's bespoke SearchIndex; the built-in search page would change behaviour."
+      "_note": "Index page with the reader's register and schema pick (declarative-pages-own-gap-2-tables). Work in progress: see the change's design.md for the functions still to move off SearchIndex."
     },
     {
       "id": "files",
