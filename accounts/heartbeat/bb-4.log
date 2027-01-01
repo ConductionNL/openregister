@@ -2004,3 +2004,4 @@ pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=prese
 2027-01-01T13:04:53Z bb-4 start pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL config skill:yes reviewskill:yes
 - 2027-01-01T13:11:37Z bb-4 end ConductionNL/filinq#3497 review not posted (auto mode refused the post); claim released
 - 2027-01-01T13:11:37Z bb-4 run-end 12m reason:error: auto mode refused review-queue.py post (hand-written body with typed marker line); stopped rather than retry stories:none
+2027-01-01T14:05:32Z bb-4 start pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL config skill:yes reviewskill:yes
