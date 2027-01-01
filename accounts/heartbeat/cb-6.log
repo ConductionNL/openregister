@@ -357,3 +357,5 @@ pat-check cb as=clydebarcode-conduction expected=clydebarcode-conduction pat=pre
 2027-01-01T04:23:12Z cb-6 end ConductionNL/nextcloud-vue#3926 conflict with development resolved (797b62b5), schema moved to 2.278.0, needs fresh review
 - 2027-01-01T04:23:12Z cb-6 run-end 30m reason:other: session stopped after fixing the one red main PR; integriq#6242/#6243 are authored by this account's own login so could not be approved, openregister#22684 was claimed by another worker stories:ConductionNL/nextcloud-vue#3925
 2027-01-01T06:14:47Z cb-6 start pat-check cb as=clydebarcode-conduction expected=clydebarcode-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL config skill:yes reviewskill:yes
+2027-01-01T06:40:52Z cb-6 end ConductionNL/portaliq#5869 chat adapter routes pushed (1d2996d9); reviewed shillinq#5456/5457/5458, openregister#23522/23523 (APPROVE); nextcloud-vue#3933 review post refused by auto mode, claim released
+- 2027-01-01T06:40:52Z cb-6 run-end 53m reason:other: 45 minutes used stories:ConductionNL/portaliq#5869
