@@ -415,6 +415,9 @@ Vrij en open source onder de EUPL-licentie.
 			     column while every read looks at the new one and finds null —
 			     no error, no data loss, invisible to the suite. -->
 			<step>OCA\OpenRegister\Repair\RenameDutchColumns</step>
+			<!-- The reports register's dashboard schema names title and description in
+			     English now; same reason as the step above, scoped to that register. -->
+			<step>OCA\OpenRegister\Repair\RenameReportDashboardColumns</step>
 			<!-- AUDIT CHAIN SEED v1 → v2. The flow-attribution fields joined the
 			     canonical JSON the hash covers, so every stored hash has to be
 			     recomputed; ADR-003 Rule 4 requires that be a verify-then-reseal

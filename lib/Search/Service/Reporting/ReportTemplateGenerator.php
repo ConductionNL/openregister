@@ -481,8 +481,8 @@ class ReportTemplateGenerator {
 		}
 
 		return [
-			'titel' => trim(sprintf('%s %s', (string)($template['name'] ?? 'Report'), $period->label())),
-			'beschrijving' => (string)($template['description'] ?? ''),
+			'title' => trim(sprintf('%s %s', (string)($template['name'] ?? 'Report'), $period->label())),
+			'description' => (string)($template['description'] ?? ''),
 			'category' => $organisation,
 			'generated' => (new DateTimeImmutable('now'))->format(DATE_ATOM),
 			'widgets' => $widgets,

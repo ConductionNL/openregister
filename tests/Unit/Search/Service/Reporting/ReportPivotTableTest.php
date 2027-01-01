@@ -76,7 +76,7 @@ final class ReportPivotTableTest extends TestCase {
 	}
 
 	public function testHtmlRendersTheCrossTable(): void {
-		$html = (new HtmlReportWriter())->write(['titel' => 'Cases', 'widgets' => []], self::widgets());
+		$html = (new HtmlReportWriter())->write(['title' => 'Cases', 'widgets' => []], self::widgets());
 
 		$this->assertStringContainsString('<th>type</th><th>2026-01</th><th>2026-02</th><th>Total</th>', $html);
 		$this->assertStringContainsString('<tr><td>a</td><td class="num">2</td><td class="num">1</td><td class="num">3</td></tr>', $html);
@@ -95,7 +95,7 @@ final class ReportPivotTableTest extends TestCase {
 		);
 
 		$writer = new PdfReportWriter(htmlWriter: new HtmlReportWriter(), pdfConverter: $converter);
-		$pdf = $writer->write(dashboard: ['titel' => 'Cases'], resolvedWidgets: self::widgets());
+		$pdf = $writer->write(dashboard: ['title' => 'Cases'], resolvedWidgets: self::widgets());
 
 		$this->assertSame('%PDF-1.7', $pdf);
 		$this->assertStringContainsString('<th>type</th><th>2026-01</th><th>2026-02</th><th>Total</th>', $sent);
@@ -103,7 +103,7 @@ final class ReportPivotTableTest extends TestCase {
 	}
 
 	public function testCsvRendersTheCrossTable(): void {
-		$csv = (new SpreadsheetReportWriter())->write(new ReportContent(['titel' => 'Cases', 'widgets' => []], self::widgets()), 'csv');
+		$csv = (new SpreadsheetReportWriter())->write(new ReportContent(['title' => 'Cases', 'widgets' => []], self::widgets()), 'csv');
 
 		$this->assertStringContainsString('"type","2026-01","2026-02","Total"', $csv);
 		$this->assertStringContainsString('"a","2","1","3"', $csv);
@@ -123,7 +123,7 @@ final class ReportPivotTableTest extends TestCase {
 	 */
 	#[DataProvider('spreadsheets')]
 	public function testASpreadsheetRendersTheCrossTable(string $format, string $reader): void {
-		$bytes = (new SpreadsheetReportWriter())->write(new ReportContent(['titel' => 'Cases', 'widgets' => []], self::widgets()), $format);
+		$bytes = (new SpreadsheetReportWriter())->write(new ReportContent(['title' => 'Cases', 'widgets' => []], self::widgets()), $format);
 		$path = tempnam(sys_get_temp_dir(), 'or-pivot-') . '.' . $format;
 		file_put_contents($path, $bytes);
 		try {
