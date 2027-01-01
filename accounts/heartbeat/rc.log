@@ -2646,3 +2646,5 @@ pat-check rc as=Rubenclaude-conduction expected=Rubenclaude-conduction pat=prese
 2027-01-01T20:43:05Z rc-3 start pat-check rc as=Rubenclaude-conduction expected=Rubenclaude-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL config skill:yes reviewskill:yes
 2027-01-01T20:45:31Z rc-7 end ConductionNL/openregister#23621 manifest loader AppRouteIndexes pushed (c863c6e2), progress comment posted, claim kept; next is the parseReference wiring
 - 2027-01-01T20:45:31Z rc-7 run-end 36m reason:other: wrapped up with about 10 minutes left after the openregister#23621 milestone; next step (parseReference wiring) needs a fresh run stories:ConductionNL/learniq#4629,ConductionNL/openregister#23621
+- 2027-01-01T21:01:46Z rc-8 note stackiq#3745: phpmd fixed (98f7c3f0, merged into #3746/#3747); Hydra Gates still red on gates 16, 26, 102, 122 (listed on the PR), next run of rc fixes them
+2027-01-01T21:11:33Z rc-7 start pat-check rc as=Rubenclaude-conduction expected=Rubenclaude-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL config skill:yes reviewskill:yes
