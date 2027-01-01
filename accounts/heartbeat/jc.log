@@ -2783,3 +2783,5 @@ pat-check jc as=juanclaude-conduction expected=juanclaude-conduction pat=present
 - 2027-01-01T21:52:07Z jc-8 run-end 41m reason:story-done-next-taken stories:ConductionNL/decidiq#3754,ConductionNL/learniq#4623,ConductionNL/planninq#2051
 2027-01-01T21:40:11Z jc-3 start pat-check jc as=juanclaude-conduction expected=juanclaude-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL config skill:yes reviewskill:yes
 2027-01-01T21:47:40Z jc-4 start pat-check jc as=juanclaude-conduction expected=juanclaude-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL config skill:yes reviewskill:yes
+2027-01-01T22:01:04Z jc-3 end ConductionNL/filinq#3523 six of ten scenarios proven or excluded, PR filinq#3571 into feature/test-coverage; hermiq#3282 and pipelinq#6881 released as not buildable (library gaps, nextcloud-vue#4008 opened)
+- 2027-01-01T22:01:04Z jc-3 run-end 30m reason:other: no stack to measure the perf story; took a coverage story slice, ended on the time I judged left stories:ConductionNL/filinq#3523
