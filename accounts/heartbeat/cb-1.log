@@ -2562,3 +2562,5 @@ pat-check cb as=clydebarcode-conduction expected=clydebarcode-conduction pat=pre
 - 2027-01-01T10:15:27Z cb-1 run-end 40m reason:other: review queue emptied (remaining PRs held by siblings), no story started; remaining red on my PRs is the main-wide ratchet check stories:none
 2027-01-01T12:37:59Z cb-1 budget-stop n/a/99
 - 2027-01-01T12:37:59Z cb-1 run-end 1m reason:budget week 99% stories:none
+2027-01-01T13:40:09Z cb-1 budget-stop n/a/99
+- 2027-01-01T13:40:09Z cb-1 run-end 1m reason:budget week 99% stories:none
