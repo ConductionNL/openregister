@@ -2499,3 +2499,4 @@ pat-check jc as=juanclaude-conduction expected=juanclaude-conduction pat=present
 2027-01-01T07:36:02Z jc-5 end ConductionNL/shillinq#5111 rule-audit report slice built (PR #5466 into feature/test-coverage); 12 reviews posted (decidiq#3696 x2, #3715 CHANGES, dossiq#11200/#11201, portaliq#6104/#6105, versioniq#1606, hermiq#3273/#3274, buildiq#2966, integriq#6255/#6257, shillinq#5467/#5469, humaniq#2249)
 - 2027-01-01T07:36:02Z jc-5 run-end 45m reason:other: time used; review queue emptied, one coverage slice built stories:ConductionNL/shillinq#5111
 2027-01-01T07:41:54Z jc-3 start pat-check jc as=juanclaude-conduction verdict=NO-GRAPHQL write=WRITE config skill:yes reviewskill:yes
+2027-01-01T07:44:26Z jc-3 run-end 8m reason:other: auto mode refused review-queue.py post on shillinq#5472 (claim released); burndown already measured today; no build started stories:none
