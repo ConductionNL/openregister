@@ -57,6 +57,8 @@ final class ProfileGrounds implements DetectionGroundsInterface {
 	 * @param array<string, mixed>             $policyContext The call's `policyContext`.
 	 *
 	 * @return array<int, array<string, mixed>>
+	 *
+	 * @spec openspec/specs/redaction-policy/spec.md#REQ-RPD-005
 	 */
 	#[\Override]
 	public function fill(array $detected, array $policyContext): array {
