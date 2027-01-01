@@ -35,6 +35,7 @@ use OCA\OpenRegister\Kernel\Contracts\Processes\CasePlanSeedInterface;
 use OCA\OpenRegister\Kernel\Contracts\Processes\DeclaredStateWritesInterface;
 use OCA\OpenRegister\Kernel\Contracts\Processes\FlowDefinitionsInterface;
 use OCA\OpenRegister\Kernel\Contracts\Processes\FlowGraphMaintenanceInterface;
+use OCA\OpenRegister\Kernel\Contracts\Processes\FlowRunFailuresInterface;
 use OCA\OpenRegister\Kernel\Contracts\Processes\FlowRunSeedInterface;
 use OCA\OpenRegister\Kernel\Contracts\Processes\OperationsRunsInterface;
 use OCA\OpenRegister\Kernel\Contracts\Processes\PartyLinkSeedInterface;
@@ -589,6 +590,7 @@ final class ProcessesServiceBindings {
 		FlowDefinitionsInterface::class                  => FlowDefinitions::class,
 		FlowRunSeedInterface::class                      => FlowRunSeeds::class,
 		FlowGraphMaintenanceInterface::class             => FlowGraphMaintenance::class,
+		FlowRunFailuresInterface::class                  => \OCA\OpenRegister\Service\OperationsConsoleFlowRuns::class,
 		PartyLinkSeedInterface::class                    => PartyLinkSeeds::class,
 		DeclaredStateWritesInterface::class              => LifecycleActionContext::class,
 		OperationsRunsInterface::class                   => OperationsRuns::class,

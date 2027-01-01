@@ -24,6 +24,7 @@ namespace OCA\OpenRegister\Service;
 
 use DateTimeInterface;
 use OCA\OpenRegister\Db\FlowRun;
+use OCA\OpenRegister\Kernel\Contracts\Processes\FlowRunFailuresInterface;
 use OCP\DB\QueryBuilder\IQueryBuilder;
 use OCP\IDBConnection;
 
@@ -35,7 +36,7 @@ use OCP\IDBConnection;
  *
  * @spec openspec/specs/operations-console/spec.md
  */
-class OperationsConsoleFlowRuns {
+class OperationsConsoleFlowRuns implements FlowRunFailuresInterface {
 	/**
 	 * Constructor.
 	 *
