@@ -441,16 +441,8 @@ class WebhookEventListener implements IEventListener, AppEventWebhookListenerInt
 	 * @spec openspec/changes/geo-fence-enter-exit-events/specs/geo-metadata-kaart/spec.md#scenario-trigger-event-on-object-entering-a-geo-fence
 	 */
 	private function fencePayload(ObjectCreatedInGeoFenceEvent|AbstractGeoFenceMoveEvent $event, string $action): array {
-		$object = $event->getObject();
-		return [
-			'objectType' => 'object',
-			'action' => $action,
-			'object' => $object->jsonSerialize(),
-			'objectUuid' => $object->getUuid(),
-			'register' => $object->getRegister(),
-			'schema' => $object->getSchema(),
-			'geoFence' => ['name' => $event->getGeoFenceName(), 'boundaryId' => $event->getBoundaryId()],
-		];
+		return $this->objectFields(object: $event->getObject(), action: $action)
+			+ ['geoFence' => ['name' => $event->getGeoFenceName(), 'boundaryId' => $event->getBoundaryId()]];
 	}//end fencePayload()
 
 	/**
@@ -462,6 +454,18 @@ class WebhookEventListener implements IEventListener, AppEventWebhookListenerInt
 	 * @return array<string, mixed> The payload, stamped with the current time
 	 */
 	private function objectStatePayload(\OCA\OpenRegister\Db\ObjectEntity $object, string $action): array {
+		return $this->objectFields(object: $object, action: $action) + ['timestamp' => date('c')];
+	}//end objectStatePayload()
+
+	/**
+	 * The fields every object payload starts with: the object, its uuid, register and schema, and the action.
+	 *
+	 * @param \OCA\OpenRegister\Db\ObjectEntity $object The object
+	 * @param string                             $action The webhook action name
+	 *
+	 * @return array<string, mixed> The shared fields
+	 */
+	private function objectFields(\OCA\OpenRegister\Db\ObjectEntity $object, string $action): array {
 		return [
 			'objectType' => 'object',
 			'action' => $action,
@@ -469,7 +473,6 @@ class WebhookEventListener implements IEventListener, AppEventWebhookListenerInt
 			'objectUuid' => $object->getUuid(),
 			'register' => $object->getRegister(),
 			'schema' => $object->getSchema(),
-			'timestamp' => date('c'),
 		];
-	}//end objectStatePayload()
+	}//end objectFields()
 }//end class
