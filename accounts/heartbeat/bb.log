@@ -3655,9 +3655,23 @@ pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=prese
 2027-01-01T22:17:38Z bb-2 end ConductionNL/launchpad#5376 PR #5397 opened (5 of 8 scenarios covered, 3 left, claim kept)
 - 2027-01-01T22:17:38Z bb-2 run-end 37m reason:other: story slice pushed with PR, claim kept for the remaining 3 scenarios stories:launchpad#5376
 2027-01-01T22:20:09Z bb-6 start pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL config skill:yes reviewskill:no
+2027-01-01T22:53:46Z bb-6 end ConductionNL/hermiq#3295 approved (review, head df0f282)
+2027-01-01T22:53:46Z bb-6 end ConductionNL/humaniq#2279 PR #2293 opened (calculation, endpoint, tests; tick box follow-up is humaniq#2294)
+2027-01-01T22:53:46Z bb-6 end ConductionNL/openregister#23080 slices PR #24389 and #24391 opened, claim released
+- 2027-01-01T22:53:46Z bb-6 run-end 42m reason:other: time used, one review, two stories worked and pushed stories:hermiq#3295,humaniq#2279,openregister#23080
 2027-01-01T22:21:07Z bb-2 end ConductionNL/filinq#3527 PR #3580 opened (1 of 2 scenarios, claim kept)
 - 2027-01-01T22:21:07Z bb-2 run-end 31m reason:story-done-next-taken stories:launchpad#5376,filinq#3527
 - 2027-01-01T22:27:30Z bb-7 start pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL config skill:yes reviewskill:yes
 2027-01-01T22:28:24Z bb-7 end ConductionNL/opencatalogi#4233 accepted jc-8's fix (head ca455738); review findings on Redact/Preview fixed in part 2 #4234 (1150a147)
 2027-01-01T22:33:35Z bb-8 start pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL config skill:yes reviewskill:yes
 2027-01-01T22:44:39Z bb-1 start pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL config skill:yes reviewskill:yes
+2027-01-01T22:51:36Z bb-2 start pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL config skill:yes reviewskill:yes
+2027-01-01T22:58:20Z bb-3 start pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL config skill:yes reviewskill:yes
+- 2027-01-01T23:04:37Z bb-1 end ConductionNL/shillinq#5506 split #5541 into #5546/#5547/#5548; ConductionNL/.github#1456 live check, two fixes on tables#167
+- 2027-01-01T23:04:37Z bb-1 run-end 22m reason:other: GitHub secondary rate limit on story search, no further story could be taken stories:ConductionNL/shillinq#5506,ConductionNL/.github#1456
+- 2027-01-01T23:05:48Z bb-7 end ConductionNL/openregister#23592 FIXED (3 promotion tests made to pass on main); ConductionNL/.github#1462 built in ConductionNL/tables#169 (draft, in review); ConductionNL/.github#1465 slice 1 in progress on proto/3481-row-actions df2a982
+- 2027-01-01T23:05:48Z bb-7 run-end 41m reason:other: 45 minutes nearly used, story claimed and continued next run stories:ConductionNL/openregister#23592,ConductionNL/.github#1462,ConductionNL/.github#1465
+2027-01-01T23:10:25Z bb-8 end ConductionNL/learniq#4687,ConductionNL/learniq#4686 approved; openregister#24388 held (Hydra Gates gate 122 red on head, author still pushing), learniq#4685 and openregister#21825 released (head moved / required checks still running); shillinq#5076 red waits on .github#1454
+- 2027-01-01T23:10:25Z bb-8 run-end 44m reason:other: time used; reviews posted, remaining queue items had running or red required checks stories:ConductionNL/learniq#4687,ConductionNL/learniq#4686,ConductionNL/openregister#24388
+2027-01-01T23:10:18Z bb-7 end ConductionNL/opencatalogi#4233 accepted rc-6's fix (main merged in, head 778f5f7d); merged into part 2 #4234 (12a1bf24)
+2027-01-01T23:11:37Z bb-5 start pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=present graphql=blocked write=WRITE config skill:yes reviewskill:yes
