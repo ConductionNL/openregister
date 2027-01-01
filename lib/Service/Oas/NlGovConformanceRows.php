@@ -22,6 +22,7 @@ declare(strict_types=1);
 
 namespace OCA\OpenRegister\Service\Oas;
 
+use Override;
 use OCA\OpenRegister\Kernel\Contracts\ApiConformanceRowsInterface;
 
 /**
@@ -51,6 +52,7 @@ class NlGovConformanceRows implements ApiConformanceRowsInterface {
 	 *
 	 * @spec openspec/changes/nl-gov-conformance-report-template/specs/rapportage-bi-export/spec.md
 	 */
+	#[Override]
 	public function rows(?string $register): array {
 		return ApiConformanceRows::fromReport(report: $this->conformance->report(registerId: $register), registerId: $register);
 	}//end rows()
