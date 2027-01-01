@@ -37,10 +37,12 @@ class ReportTrailSources {
 	 *
 	 * @param ReportAuditTrailCounts|null  $auditTrail  Counts a template whose data source is the audit trail.
 	 * @param ReportSearchTrailCounts|null $searchTrail Counts a template whose data source is the search trail.
+	 * @param ReportTaskCounts|null        $tasks       Counts a template whose data source is the Nextcloud task store.
 	 */
 	public function __construct(
 		private readonly ?ReportAuditTrailCounts $auditTrail = null,
 		private readonly ?ReportSearchTrailCounts $searchTrail = null,
+		private readonly ?ReportTaskCounts $tasks = null,
 	) {
 	}//end __construct()
 
@@ -59,6 +61,7 @@ class ReportTrailSources {
 		$data = match ($run->source->type) {
 			'auditTrail' => $this->auditTrail?->data(run: $run),
 			'searchTrail' => $this->searchTrail?->data(run: $run),
+			'tasks' => ($this->tasks?->data(run: $run) ?? ['groups' => [], 'note' => ReportTaskCounts::NO_TASK_STORE]),
 			default => null,
 		};
 
