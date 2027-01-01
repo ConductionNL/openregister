@@ -79,38 +79,36 @@ class Version1Date20241019205009 extends SimpleMigrationStep {
 
 		$schema = $schemaClosure();
 
-		foreach (self::TABLE_COLUMNS as $tableName => $columns) {
-			$table = $schema->getTable($tableName);
-			foreach ($columns as $column) {
-				$this->addMissingColumn(table: $table, tableName: $tableName, column: $column);
-			}
+		foreach (array_keys(self::TABLE_COLUMNS) as $tableName) {
+			$this->addMissingColumns(table: $schema->getTable($tableName), tableName: $tableName);
 		}
 
 		return $schema;
 	}//end changeSchema()
 
 	/**
-	 * Add the column when the table lacks it: a uuid column with its index, or a version column.
+	 * Add each of the table's columns it lacks: a uuid column with its index, or a version column.
 	 *
 	 * @param mixed  $table     The table being changed.
-	 * @param string $tableName The table's name, which names its uuid index.
-	 * @param string $column    The column, uuid or version.
+	 * @param string $tableName The table's name, a key of TABLE_COLUMNS, which names its uuid index.
 	 *
 	 * @return void
 	 */
-	private function addMissingColumn(mixed $table, string $tableName, string $column): void {
-		if ($table->hasColumn($column) === true) {
-			return;
-		}
+	private function addMissingColumns(mixed $table, string $tableName): void {
+		foreach (self::TABLE_COLUMNS[$tableName] as $column) {
+			if ($table->hasColumn($column) === true) {
+				continue;
+			}
 
-		if ($column === 'uuid') {
-			$table->addColumn(name: 'uuid', typeName: Types::STRING, options: ['notnull' => true, 'length' => 255]);
-			$table->addIndex(['uuid'], $tableName . '_uuid_index');
-			return;
-		}
+			if ($column === 'uuid') {
+				$table->addColumn(name: 'uuid', typeName: Types::STRING, options: ['notnull' => true, 'length' => 255]);
+				$table->addIndex(['uuid'], $tableName . '_uuid_index');
+				continue;
+			}
 
-		$table->addColumn(name: 'version', typeName: Types::STRING, options: self::VERSION_OPTIONS);
-	}//end addMissingColumn()
+			$table->addColumn(name: 'version', typeName: Types::STRING, options: self::VERSION_OPTIONS);
+		}
+	}//end addMissingColumns()
 
 	/**
 	 * Execute actions after schema changes
