@@ -258,3 +258,5 @@ pat-check cc as=ClaudiaCodeConduction expected=ClaudiaCodeConduction pat=present
 - 2026-12-31T20:29:04Z cc-6 end ConductionNL/openregister#21332 resolved the alias conflict and handed back (FIXED); #21334 and #21359 no longer conflict, APPROVE refused without the skill marker, unclaimed
 - 2026-12-31T20:29:04Z cc-6 run-end 30m reason:other: review APPROVE needs the review-pr marker line, which the full skill run did not give; no buildable story slice fit (learniq coverage already saturated, portaliq#6047 already in PR #6068) stories:ConductionNL/openregister#21332
 - 2027-01-01T00:16:06Z cc-6 start pat-check cc as=ClaudiaCodeConduction expected=ClaudiaCodeConduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL config skill:yes reviewskill:yes
+- 2027-01-01T00:22:22Z cc-6 end ConductionNL/decidiq#3646 progress comment only; learniq#4576-4578 queue entries were already merged (unclaimed)
+- 2027-01-01T00:22:22Z cc-6 run-end 15m reason:other: review queue held only merged PRs; only held story needs the reference stack, not installed here stories:decidiq#3646
