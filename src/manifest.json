@@ -552,14 +552,6 @@
       "_note": "Bespoke account/profile view bound to the current Nextcloud user."
     },
     {
-      "id": "avg",
-      "route": "/avg",
-      "type": "custom",
-      "title": "GDPR / AVG processing register",
-      "component": "AvgIndex",
-      "_note": "Bespoke GDPR processing-register UI aggregating across registers."
-    },
-    {
       "id": "reports",
       "route": "/reports",
       "type": "reports",
