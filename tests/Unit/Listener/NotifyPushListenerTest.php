@@ -36,6 +36,8 @@ use OCA\OpenRegister\Listener\NotifyPushListener;
 use OCA\OpenRegister\Listener\Support\PushSlugResolver;
 use OCA\OpenRegister\Service\Object\PermissionHandler;
 use OCP\IAppConfig;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use Psr\Container\ContainerInterface;
@@ -49,6 +51,20 @@ use OCA\OpenRegister\Listener\Support\NotifyPushPlatform;
  * @SuppressWarnings(PHPMD.TooManyMethods)         Nine test scenarios required by spec
  * @SuppressWarnings(PHPMD.CouplingBetweenObjects) Test coverage requires many mocks
  */
+#[CoversClass(\OCA\OpenRegister\Listener\NotifyPushListener::class)]
+#[UsesClass(\OCA\OpenRegister\Db\ObjectEntity::class)]
+#[UsesClass(\OCA\OpenRegister\Db\Register::class)]
+#[UsesClass(\OCA\OpenRegister\Db\Schema::class)]
+#[UsesClass(\OCA\OpenRegister\Event\ObjectCreatedEvent::class)]
+#[UsesClass(\OCA\OpenRegister\Event\ObjectDeletedEvent::class)]
+#[UsesClass(\OCA\OpenRegister\Event\ObjectUpdatedEvent::class)]
+#[UsesClass(\OCA\OpenRegister\Listener\Support\NotifyPushPlatform::class)]
+#[UsesClass(\OCA\OpenRegister\Listener\Support\PushSlugResolver::class)]
+#[UsesClass(\OCA\OpenRegister\AppInfo\ClassAliasMap::class)]
+#[UsesClass(\OCA\OpenRegister\Kernel\Contracts\Objects\QuietWrites::class)]
+#[UsesClass(\OCA\OpenRegister\Listener\CollectionHint::class)]
+#[UsesClass(\OCA\OpenRegister\Listener\NotifyPushBatch::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Object\PermissionCheckOptions::class)]
 class NotifyPushListenerTest extends TestCase {
 
 	/**
