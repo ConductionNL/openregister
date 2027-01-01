@@ -72,14 +72,14 @@ final class AppRoutePatternTest extends TestCase
      *
      * @return void
      */
-    public function testPageRouteCompilesWithoutIdentifierWhenAllowed(): void
+    public function testPageRouteCompilesWithoutIdentifierThroughCompileAny(): void
     {
         self::assertNull(AppRoutePattern::compile('/apps/dossiq/cases'));
 
-        $pattern = AppRoutePattern::compile('/apps/dossiq/cases/', false);
+        $pattern = AppRoutePattern::compileAny('/apps/dossiq/cases/');
         self::assertNotNull($pattern);
         self::assertNull($pattern['identifier']);
         self::assertSame([], AppRoutePattern::match($pattern, '/index.php/apps/dossiq/cases'));
         self::assertNull(AppRoutePattern::match($pattern, '/apps/dossiq/cases/1'));
-    }//end testPageRouteCompilesWithoutIdentifierWhenAllowed()
+    }//end testPageRouteCompilesWithoutIdentifierThroughCompileAny()
 }

@@ -80,6 +80,8 @@ final class AppRouteIndexes {
 	 * @return AppRouteIndex|null The index, or null when the link names no enabled app with a readable manifest.
 	 *
 	 * @spec openspec/changes/app-route-references/specs/app-route-references/spec.md
+	 *
+	 * @SuppressWarnings(PHPMD.StaticAccess) AppRouteIndex's named constructors build the value object; there is no instance to inject.
 	 */
 	public function forPath(string $path): ?AppRouteIndex {
 		$appId = AppRouteIndex::appIdOf(path: $path);
