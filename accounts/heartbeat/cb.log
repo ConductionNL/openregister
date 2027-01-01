@@ -2531,3 +2531,6 @@ pat-check cb as=clydebarcode-conduction expected=clydebarcode-conduction pat=pre
 - 2027-01-01T11:44:13Z cb-2 run-end 6m reason:budget-stop week 98% stories:none
 2027-01-01T11:52:47Z cb-3 budget-stop n/a/98
 - 2027-01-01T11:52:47Z cb-3 run-end 8m reason:budget-stop week 98% stories:none
+2027-01-01T11:59:13Z cb-4 start pat-check cb as=clydebarcode-conduction expected=clydebarcode-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL config skill:yes reviewskill:no
+2027-01-01T12:26:41Z cb-4 end ConductionNL/openregister#21984 merged main in, alias stubs regenerated; ConductionNL/portaliq#6118 split two methods for gate 122; reviewed pipelinq#6867, openregister#23579, filinq#3504, portaliq#6162, dossiq#11233 (approved)
+- 2027-01-01T12:26:41Z cb-4 run-end 40m reason:other: context of the run used on reviews and two own-PR fixes; stories:none
