@@ -37,19 +37,25 @@ use Throwable;
 class ScheduledMessageSweep {
 
 	/**
+	 * The rules. It holds no state, so the sweep builds it itself, as ScheduledMessageScheduler does.
+	 *
+	 * @var ScheduledMessagePolicy
+	 */
+	private readonly ScheduledMessagePolicy $policy;
+
+	/**
 	 * Constructor.
 	 *
 	 * @param ScheduledMessageStoreInterface    $store    The stored messages.
-	 * @param ScheduledMessagePolicy            $policy   The rules.
 	 * @param ScheduledMessageDeliveryInterface $delivery Sends a claimed message through its source.
 	 * @param ScheduledMessageAudit|null        $audit    Writes the send and fail entries on the bound object.
 	 */
 	public function __construct(
 		private readonly ScheduledMessageStoreInterface $store,
-		private readonly ScheduledMessagePolicy $policy,
 		private readonly ScheduledMessageDeliveryInterface $delivery,
 		private readonly ?ScheduledMessageAudit $audit = null,
 	) {
+		$this->policy = new ScheduledMessagePolicy();
 	}//end __construct()
 
 	/**
