@@ -2085,3 +2085,7 @@
 2027-01-01T21:11:29Z pipelinq feature/refactoring #7089 held: new red: PHPUnit (PHP 8.4, NC stable35, sqlite);
 2027-01-01T21:11:46Z shillinq feature/test-coverage #5535 held: new red: Hydra Gates;
 2027-01-01T21:12:08Z learniq feature/test-coverage #4659 held: new red: PHPUnit (PHP 8.4, NC stable35, sqlite);
+2027-01-01T22:12:12Z openregister feature/test-coverage #23592 held: new red: PHPUnit (PHP 8.4, NC stable35, sqlite);
+2027-01-01T22:12:28Z dossiq feature/performance #11360 held: new red: PHPUnit (PHP 8.4, NC stable35, sqlite);
+2027-01-01T22:12:32Z dossiq story dossiq#11365 not linked under epic #10348
+2027-01-01T22:12:32Z dossiq feature/performance #11360 red told on dossiq#10348 (story #11365)
