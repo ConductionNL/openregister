@@ -56,7 +56,7 @@ class ExampleSetSecretFollowTest extends TestCase {
 	 * @return void
 	 */
 	protected function setUp(): void {
-		$this->appConfig = $this->createMock(originalClassName: IAppConfig::class);
+		$this->appConfig = $this->createMock(IAppConfig::class);
 		$this->follow    = new ExampleSetSecretFollow(store: new ExampleSetConfigStore(appConfig: $this->appConfig));
 	}//end setUp()
 

@@ -52,15 +52,15 @@ final class IdentifierSchemeBatchTest extends TestCase {
 	private IdentifierSchemeBatch $batch;
 
 	protected function setUp(): void {
-		$this->runs    = $this->createMock(originalClassName: IdentifierSchemeRunMapper::class);
-		$this->schemas = $this->createMock(originalClassName: SchemaMapperInterface::class);
-		$this->objects = $this->createMock(originalClassName: ObjectOperationsInterface::class);
+		$this->runs    = $this->createMock(IdentifierSchemeRunMapper::class);
+		$this->schemas = $this->createMock(SchemaMapperInterface::class);
+		$this->objects = $this->createMock(ObjectOperationsInterface::class);
 
 		$stores = new IdentifierSchemeMigrationStores(runs: $this->runs, schemas: $this->schemas, objects: $this->objects);
 		$carry  = new IdentifierSchemeCarryOver(
-			foreignIds: $this->createMock(originalClassName: ForeignIdentifierRegistry::class),
-			sequences: $this->createMock(originalClassName: RunningNumbersInterface::class),
-			config: $this->createMock(originalClassName: IConfig::class)
+			foreignIds: $this->createMock(ForeignIdentifierRegistry::class),
+			sequences: $this->createMock(RunningNumbersInterface::class),
+			config: $this->createMock(IConfig::class)
 		);
 
 		$this->batch = new IdentifierSchemeBatch(stores: $stores, carryOver: $carry);

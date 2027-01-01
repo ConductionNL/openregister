@@ -47,7 +47,7 @@ final class FlowRuleParityIntegrationNodesTest extends TestCase {
 	 * @return IFlowNode The node.
 	 */
 	private function node(string $interface, string $id): IFlowNode {
-		$node = $this->createMock(originalClassName: $interface);
+		$node = $this->createMock($interface);
 		$node->method('getId')->willReturn($id);
 		return $node;
 	}//end node()
@@ -72,7 +72,7 @@ final class FlowRuleParityIntegrationNodesTest extends TestCase {
 			))->nodes()
 		);
 
-		$dispatcher = $this->createMock(originalClassName: IEventDispatcher::class);
+		$dispatcher = $this->createMock(IEventDispatcher::class);
 		$dispatcher->method('dispatchTyped')->willReturnCallback(
 			static function (Event $event) use ($ownNodes, $sync): void {
 				if ($event instanceof RegisterFlowNodesEvent === false) {

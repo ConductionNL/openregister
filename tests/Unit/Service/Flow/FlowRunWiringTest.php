@@ -40,7 +40,7 @@ final class FlowRunWiringTest extends TestCase {
 	 */
 	private function factories(): array {
 		$factories = [];
-		$context   = $this->createMock(originalClassName: IRegistrationContext::class);
+		$context   = $this->createMock(IRegistrationContext::class);
 		$context->method('registerService')->willReturnCallback(
 			static function (string $name, callable $factory) use (&$factories): void {
 				$factories[$name] = $factory;
@@ -115,7 +115,7 @@ final class FlowRunWiringTest extends TestCase {
 	 * @return void
 	 */
 	public function testTheRunAuthorizationGetsTheFlowAccess(): void {
-		$access  = $this->createMock(originalClassName: FlowAccess::class);
+		$access  = $this->createMock(FlowAccess::class);
 		$factory = $this->factories()[FlowRunAuthorization::class];
 
 		$built = $factory($this->container(services: [FlowAccess::class => $access]));
@@ -130,8 +130,8 @@ final class FlowRunWiringTest extends TestCase {
 	 * @return void
 	 */
 	public function testTheRunnableGuardGetsFlowsAndAccess(): void {
-		$access  = $this->createMock(originalClassName: FlowAccess::class);
-		$flows   = $this->createMock(originalClassName: FlowServiceInterface::class);
+		$access  = $this->createMock(FlowAccess::class);
+		$flows   = $this->createMock(FlowServiceInterface::class);
 		$factory = $this->factories()[FlowRunnableGuard::class];
 
 		$built = $factory($this->container(services: [FlowServiceInterface::class => $flows, FlowAccess::class => $access]));
@@ -158,8 +158,8 @@ final class FlowRunWiringTest extends TestCase {
 	 * @return void
 	 */
 	public function testTheStepDispatcherGetsTheRegistryAndTheScopeButNoGuard(): void {
-		$registry = $this->createMock(originalClassName: FlowNodeRegistryInterface::class);
-		$scope    = $this->createMock(originalClassName: FlowRunAsScope::class);
+		$registry = $this->createMock(FlowNodeRegistryInterface::class);
+		$scope    = $this->createMock(FlowRunAsScope::class);
 		$factory  = $this->factories()[FlowStepDispatcher::class];
 
 		$built = $factory($this->container(services: [FlowNodeRegistryInterface::class => $registry, FlowRunAsScope::class => $scope]));

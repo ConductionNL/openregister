@@ -105,7 +105,7 @@ final class CaseSentryOnPartValidateTest extends TestCase {
 	 * @return CaseSentryOnPart
 	 */
 	private function onPart(): CaseSentryOnPart {
-		$catalog = $this->createMock(originalClassName: EventCatalogService::class);
+		$catalog = $this->createMock(EventCatalogService::class);
 		$catalog->expects($this->any())->method(constraint: 'knownTriggerIds')->willReturn(
 			value: ['object.created', 'ObjectCreatedEvent', 'case.item.completed', 'case.item.terminated', 'case.item.disabled']
 		);

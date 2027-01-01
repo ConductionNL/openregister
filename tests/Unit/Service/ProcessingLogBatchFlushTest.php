@@ -67,33 +67,33 @@ final class ProcessingLogBatchFlushTest extends TestCase {
 	 * @return void
 	 */
 	protected function setUp(): void {
-		$this->logMapper = $this->createMock(originalClassName: ProcessingLogMapper::class);
+		$this->logMapper = $this->createMock(ProcessingLogMapper::class);
 
 		$schema = new Schema();
 		$schema->setConfiguration(['x-openregister-processing' => ['logReads' => true, 'attribution' => ['default' => 'act']]]);
-		$schemas = $this->createMock(originalClassName: SchemaMapper::class);
+		$schemas = $this->createMock(SchemaMapper::class);
 		$schemas->method('find')->willReturn($schema);
 
 		$register = new Register();
 		$register->setConfiguration([]);
-		$registers = $this->createMock(originalClassName: RegisterMapper::class);
+		$registers = $this->createMock(RegisterMapper::class);
 		$registers->method('find')->willReturn($register);
 
 		$activity = new Verwerkingsactiviteit();
 		$activity->setUuid('act-uuid');
 		$activity->setStatus('published');
-		$activities = $this->createMock(originalClassName: VerwerkingsactiviteitMapper::class);
+		$activities = $this->createMock(VerwerkingsactiviteitMapper::class);
 		$activities->method('resolveReference')->willReturn($activity);
 
-		$user = $this->createMock(originalClassName: IUser::class);
+		$user = $this->createMock(IUser::class);
 		$user->method('getUID')->willReturn('jan');
-		$session = $this->createMock(originalClassName: IUserSession::class);
+		$session = $this->createMock(IUserSession::class);
 		$session->method('getUser')->willReturn($user);
 
 		$this->service = new ProcessingLogService(
 			logMapper: $this->logMapper,
 			vrwMapper: $activities,
-			catalog: new SchemaCatalog(registers: $registers, schemas: $schemas, tables: $this->createMock(originalClassName: MagicMapperInterface::class)),
+			catalog: new SchemaCatalog(registers: $registers, schemas: $schemas, tables: $this->createMock(MagicMapperInterface::class)),
 			userSession: $session,
 			logger: new NullLogger()
 		);

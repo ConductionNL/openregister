@@ -69,7 +69,7 @@ class MockSeedContentStaysDutchTest extends TestCase {
 			}
 		}
 
-		$this->assertGreaterThan(expected: 100, actual: $checked);
+		$this->assertGreaterThan(100, $checked);
 	}//end testNoSeedPersonHoldsATranslatedNameOrPlace()
 
 	/**

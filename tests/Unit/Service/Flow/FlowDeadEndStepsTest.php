@@ -44,7 +44,7 @@ class FlowDeadEndStepsTest extends TestCase {
 	 */
 	protected function setUp(): void {
 		parent::setUp();
-		$this->preflight = $this->createMock(originalClassName: FlowNodePreflight::class);
+		$this->preflight = $this->createMock(FlowNodePreflight::class);
 	}//end setUp()
 
 	/**

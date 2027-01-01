@@ -59,7 +59,7 @@ class ImportServiceEventsOptionTest extends TestCase {
 	 * @return object The options handed to saveObjects().
 	 */
 	private function saveOptionsOf(ImportOptions $options): object {
-		$objectService = $this->createMock(originalClassName: ObjectService::class);
+		$objectService = $this->createMock(ObjectService::class);
 		$received      = null;
 		$objectService->method('saveObjects')->willReturnCallback(
 			static function (array $objects, $saveOptions) use (&$received): array {
@@ -68,25 +68,25 @@ class ImportServiceEventsOptionTest extends TestCase {
 			}
 		);
 
-		$codec = $this->createMock(originalClassName: TranslationCsvCodec::class);
+		$codec = $this->createMock(TranslationCsvCodec::class);
 		$codec->method('unflattenFromCsv')->willReturnCallback(static fn (array $row) => $row);
 
 		$stores = new ImportServiceStores(
-			schemaMapper: $this->createMock(originalClassName: SchemaMapper::class),
+			schemaMapper: $this->createMock(SchemaMapper::class),
 			objectService: $objectService,
-			auditTrailMapper: $this->createMock(originalClassName: AuditRecorderInterface::class),
-			validator: $this->createMock(originalClassName: ObjectWriterInterface::class)
+			auditTrailMapper: $this->createMock(AuditRecorderInterface::class),
+			validator: $this->createMock(ObjectWriterInterface::class)
 		);
 		$runtime = new ImportServiceRuntime(
-			container: $this->createMock(originalClassName: ContainerInterface::class),
+			container: $this->createMock(ContainerInterface::class),
 			pushBatch: new NotifyPushBatch(),
-			logger: $this->createMock(originalClassName: LoggerInterface::class)
+			logger: $this->createMock(LoggerInterface::class)
 		);
 		$service = new ImportService(
 			stores: $stores,
 			codecs: new ImportServiceCodecs(translationCsvCodec: $codec, mappingEngine: new MappingEngine(l10n: $this->passThroughL10n())),
 			runtime: $runtime,
-			groupManager: $this->createMock(originalClassName: IGroupManager::class)
+			groupManager: $this->createMock(IGroupManager::class)
 		);
 
 		$register = new Register();

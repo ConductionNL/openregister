@@ -44,13 +44,13 @@ final class SearchQueryPartsTest extends TestCase {
 	private function handler(): SearchQueryHandler {
 		return new SearchQueryHandler(
 			services: new SearchQueryHandlerServices(
-				schemas: new SearchQuerySchemaLookup(schemaMapper: $this->createMock(originalClassName: SchemaMapperInterface::class)),
-				lenses: new SearchQueryLensServices(viewScope: $this->createMock(originalClassName: ViewScopeApplier::class)),
+				schemas: new SearchQuerySchemaLookup(schemaMapper: $this->createMock(SchemaMapperInterface::class)),
+				lenses: new SearchQueryLensServices(viewScope: $this->createMock(ViewScopeApplier::class)),
 				terms: new SearchQueryTermServices(requestLanguages: null),
 				trail: new SearchTrailServices(
-					settingsService: $this->createMock(originalClassName: SettingsServiceInterface::class),
-					searchTrailService: $this->createMock(originalClassName: SearchTrailRecorderInterface::class),
-					logger: $this->createMock(originalClassName: LoggerInterface::class)
+					settingsService: $this->createMock(SettingsServiceInterface::class),
+					searchTrailService: $this->createMock(SearchTrailRecorderInterface::class),
+					logger: $this->createMock(LoggerInterface::class)
 				)
 			)
 		);

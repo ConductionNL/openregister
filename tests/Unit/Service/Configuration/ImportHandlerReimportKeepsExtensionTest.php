@@ -80,7 +80,7 @@ class ImportHandlerReimportKeepsExtensionTest extends TestCase {
 	 * @return SchemaMapper
 	 */
 	private function schemas(): SchemaMapper {
-		$mapper = $this->createMock(originalClassName: SchemaMapper::class);
+		$mapper = $this->createMock(SchemaMapper::class);
 		$mapper->method('findByApplicationAndSlug')->willReturnCallback(
 			function (string $slug): ?Schema {
 				foreach ($this->rows as $row) {
@@ -153,7 +153,7 @@ class ImportHandlerReimportKeepsExtensionTest extends TestCase {
 	 * @return ShippedConfigurationGuard
 	 */
 	private function guard(): ShippedConfigurationGuard {
-		$store = $this->createMock(originalClassName: ShippedBaselineStore::class);
+		$store = $this->createMock(ShippedBaselineStore::class);
 		$store->method('schemaSubject')->willReturnCallback(static fn (string $slug): string => 'schema:' . $slug);
 		$store->method('read')->willReturnCallback(fn (string $subject): ?array => ($this->baselines[$subject] ?? null));
 		$store->method('record')->willReturnCallback(
@@ -165,16 +165,16 @@ class ImportHandlerReimportKeepsExtensionTest extends TestCase {
 
 		$parts = new DescriptorParts();
 		$comparator = new DivergenceComparator(parts: $parts);
-		$audit = $this->createMock(originalClassName: AuditTrailMapper::class);
+		$audit = $this->createMock(AuditTrailMapper::class);
 		$audit->method('insertAuditTrails')->willReturnArgument(0);
-		$session = $this->createMock(originalClassName: IUserSession::class);
+		$session = $this->createMock(IUserSession::class);
 		$session->method('getUser')->willReturn(null);
 
 		return new ShippedConfigurationGuard(
 			baselines: $store,
 			merge: new GuardedDescriptorMerge(parts: $parts, comparator: $comparator),
-			trail: new ShippedAuditTrail(audit: $audit, session: $session, logger: $this->createMock(originalClassName: LoggerInterface::class)),
-			logger: $this->createMock(originalClassName: LoggerInterface::class)
+			trail: new ShippedAuditTrail(audit: $audit, session: $session, logger: $this->createMock(LoggerInterface::class)),
+			logger: $this->createMock(LoggerInterface::class)
 		);
 	}//end guard()
 
@@ -186,22 +186,22 @@ class ImportHandlerReimportKeepsExtensionTest extends TestCase {
 	private function handler(): ImportHandler {
 		return new ImportHandler(
 			catalog: new \OCA\OpenRegister\Db\SchemaCatalog(
-				registers: $this->createMock(originalClassName: RegisterMapper::class),
+				registers: $this->createMock(RegisterMapper::class),
 				schemas: $this->schemas(),
-				tables: $this->createMock(originalClassName: MagicMapper::class)
+				tables: $this->createMock(MagicMapper::class)
 			),
 			services: new \OCA\OpenRegister\Service\Configuration\ImportHandlerServices(
 				records: new \OCA\OpenRegister\Service\Configuration\ConfigurationImportRecords(
-					configurations: $this->createMock(originalClassName: ConfigurationMapper::class),
-					mappings: $this->createMock(originalClassName: MappingMapper::class),
-					appConfig: $this->createMock(originalClassName: IAppConfig::class)
+					configurations: $this->createMock(ConfigurationMapper::class),
+					mappings: $this->createMock(MappingMapper::class),
+					appConfig: $this->createMock(IAppConfig::class)
 				),
 				schemaSteps: new \OCA\OpenRegister\Service\Configuration\SchemaImportSteps(
 					shippedGuard: $this->guard()
 				),
-				objectService: $this->createMock(originalClassName: ObjectService::class),
+				objectService: $this->createMock(ObjectService::class),
 				appDataPath: '/tmp',
-				logger: $this->createMock(originalClassName: LoggerInterface::class)
+				logger: $this->createMock(LoggerInterface::class)
 			)
 		);
 	}//end handler()
