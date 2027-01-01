@@ -340,3 +340,5 @@ pat-check cb as=clydebarcode-conduction expected=clydebarcode-conduction pat=pre
 2026-12-31T23:59:05Z cb-4 start pat-check cb as=clydebarcode-conduction verdict=NO-GRAPHQL config skill:yes reviewskill:no
 2027-01-01T00:18:54Z cb-4 end ConductionNL/learniq#3613 measured admin counts pass (110 ms tiles), no code change; reviewed learniq#4576,#4577,#4578 (APPROVE)
 - 2027-01-01T00:18:54Z cb-4 run-end 25m reason:other: review-queue.py list hung (timeouts) and stack profiling used the time; 3 reviews posted stories:ConductionNL/learniq#3613
+2027-01-01T01:59:48Z cb-4 start pat-check cb as=clydebarcode-conduction expected=clydebarcode-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL config skill:yes reviewskill:no
+- 2027-01-01T02:10:33Z cb-4 run-end 11m reason:other: review post of openregister#22147 refused by auto mode classifier (Undermining Oversight), claim released; larpinq#1758 approved; review-queue list took ~6 minutes stories:none

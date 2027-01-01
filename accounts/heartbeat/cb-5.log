@@ -354,3 +354,4 @@ pat-check cb as=clydebarcode-conduction expected=clydebarcode-conduction pat=pre
 - 2027-01-01T01:04:52Z cb-5 start pat-check cb as=clydebarcode-conduction expected=clydebarcode-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL config skill:yes reviewskill:yes
 - 2027-01-01T01:25:35Z cb-5 end shillinq#5429, openregister#22269 reviewed (APPROVE); integriq#5159 slice PR integriq#6234 opened (Refs); learniq#3613 progress comment, claim kept
 - 2027-01-01T01:25:35Z cb-5 run-end 37m reason:other: queue empty after two reviews, then coverage slice and a perf measurement; stayed short of the full time stories:integriq#5159,learniq#3613
+2027-01-01T02:05:02Z cb-5 start pat-check cb as=clydebarcode-conduction verdict=NO-GRAPHQL config skill:yes reviewskill:no
