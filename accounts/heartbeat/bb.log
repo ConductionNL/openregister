@@ -3343,3 +3343,5 @@ pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=prese
 2027-01-01T05:33:06Z bb-8 start pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL config skill:yes reviewskill:yes
 2027-01-01T05:50:06Z bb-2 start pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL config skill:yes reviewskill:yes
 2027-01-01T05:58:24Z bb-3 start pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL config skill:yes reviewskill:yes
+2027-01-01T06:08:28Z bb-3 end ConductionNL/openregister#22147 approved; pipelinq#6371 partly reviewed (progress comment), approval post refused by auto mode, unclaimed
+- 2027-01-01T06:08:28Z bb-3 run-end 17m reason:other: auto mode refused the approval post on pipelinq#6371; no buildable story without a stack or in-scope repo stories:openregister#22147,pipelinq#6371
