@@ -26,9 +26,11 @@ use OCA\OpenRegister\Notifications\Db\ScheduledReport;
 use OCA\OpenRegister\Notifications\Db\ScheduledReportMapper;
 use OCP\IDBConnection;
 use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 
 #[CoversClass(\OCA\OpenRegister\Notifications\Db\ScheduledReportMapper::class)]
+#[UsesClass(\OCA\OpenRegister\Notifications\Db\ScheduledReport::class)]
 final class ScheduledReportMapperUpdateReportTest extends TestCase {
 
 	/**
@@ -39,7 +41,7 @@ final class ScheduledReportMapperUpdateReportTest extends TestCase {
 	public function testAStoredRowIsUpdated(): void {
 		$report = new ScheduledReport();
 		$mapper = $this->getMockBuilder(className: ScheduledReportMapper::class)
-			->setConstructorArgs(arguments: [$this->createMock(originalClassName: IDBConnection::class)])
+			->setConstructorArgs(arguments: [$this->createMock(type: IDBConnection::class)])
 			->onlyMethods(methods: ['update'])
 			->getMock();
 		$mapper->expects($this->once())->method('update')->with($report)->willReturnArgument(0);
@@ -54,12 +56,12 @@ final class ScheduledReportMapperUpdateReportTest extends TestCase {
 	 */
 	public function testAnythingElseIsRefusedWithoutAWrite(): void {
 		$mapper = $this->getMockBuilder(className: ScheduledReportMapper::class)
-			->setConstructorArgs(arguments: [$this->createMock(originalClassName: IDBConnection::class)])
+			->setConstructorArgs(arguments: [$this->createMock(type: IDBConnection::class)])
 			->onlyMethods(methods: ['update'])
 			->getMock();
 		$mapper->expects($this->never())->method('update');
 
 		$this->expectException(exception: InvalidArgumentException::class);
-		$mapper->updateReport(report: $this->createMock(originalClassName: ScheduledReportInterface::class));
+		$mapper->updateReport(report: $this->createMock(type: ScheduledReportInterface::class));
 	}//end testAnythingElseIsRefusedWithoutAWrite()
 }//end class

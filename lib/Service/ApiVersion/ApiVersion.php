@@ -49,6 +49,7 @@ use DateTimeInterface;
 use DateTimeZone;
 use InvalidArgumentException;
 use JsonSerializable;
+use OCA\OpenRegister\Kernel\Contracts\Core\ApiVersionInterface;
 
 /**
  * A declared API version: its identifier, its status, and the dates that
@@ -353,11 +354,8 @@ class ApiVersion implements ApiVersionInterface, JsonSerializable {
 	 * @spec openspec/specs/openapi-generation/spec.md
 	 */
 	public static function toHttpDate(?string $isoDate): ?string {
-		if ($isoDate === null) {
-			return null;
-		}
-
-		$parsed = DateTimeImmutable::createFromFormat('!Y-m-d', $isoDate, new DateTimeZone('UTC'));
+		// No date parses as the empty string, which createFromFormat refuses, so null stays null.
+		$parsed = DateTimeImmutable::createFromFormat('!Y-m-d', (string)$isoDate, new DateTimeZone('UTC'));
 		if ($parsed === false) {
 			return null;
 		}

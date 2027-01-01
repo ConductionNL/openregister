@@ -33,6 +33,8 @@ use OCA\OpenRegister\Db\SchemaMapper;
 use OCA\OpenRegister\Service\AppRegisterImportRunner;
 use OCA\OpenRegister\Service\ConfigurationService;
 use OCA\OpenRegister\Service\RegisterDescriptorService;
+use OCA\OpenRegister\Service\DescriptorImports;
+use OCA\OpenRegister\Service\ShippedDescriptorFiles;
 use OCA\OpenRegister\Service\Configuration\DescriptorConfigIds;
 use OCA\OpenRegister\Service\CountedRegisterImport;
 use OCA\OpenRegister\Service\RegisterImporters;
@@ -86,22 +88,24 @@ class RegisterDescriptorServiceTest extends TestCase {
 		$this->decision             = new ShippedAuthorizationDecision();
 
 		$this->service = new RegisterDescriptorService(
-			$this->appManager,
-			$this->registerMapper,
-			new RegisterImporters(
-				$this->configurationService,
-				new CountedRegisterImport(
-				catalog: new SchemaCatalog(registers: $this->registerMapper, schemas: $this->schemaMapper, tables: $this->createMock(MagicMapperInterface::class)),
-				decision: $this->decision
-			),
-				new AppRegisterImportRunner(
-				appManager: $this->appManager,
-				containers: $this->containers,
-				configurationService: $this->configurationService,
-				documents: new RegisterDocumentLoader(appManager: $this->appManager)
+			descriptors: new ShippedDescriptorFiles(appManager: $this->appManager, logger: $this->createMock(LoggerInterface::class)),
+			registerMapper: $this->registerMapper,
+			imports: new DescriptorImports(
+				importers: new RegisterImporters(
+					$this->configurationService,
+					new CountedRegisterImport(
+					catalog: new SchemaCatalog(registers: $this->registerMapper, schemas: $this->schemaMapper, tables: $this->createMock(MagicMapperInterface::class)),
+					decision: $this->decision
+				),
+					new AppRegisterImportRunner(
+					appManager: $this->appManager,
+					containers: $this->containers,
+					configurationService: $this->configurationService,
+					documents: new RegisterDocumentLoader(appManager: $this->appManager)
+				)
+				),
+				logger: $this->createMock(LoggerInterface::class)
 			)
-			),
-			$this->createMock(LoggerInterface::class)
 		);
 	}
 
@@ -949,22 +953,24 @@ class RegisterDescriptorServiceTest extends TestCase {
 		$logger->expects($this->once())->method('debug')
 			->with('[RegisterDescriptorService] not JSON, skipped: ' . $this->appRoot . '/lib/Settings/broken.json');
 		$service = new RegisterDescriptorService(
-			$this->appManager,
-			$this->registerMapper,
-			new RegisterImporters(
-				$this->configurationService,
-				new CountedRegisterImport(
-					catalog: new SchemaCatalog(registers: $this->registerMapper, schemas: $this->schemaMapper, tables: $this->createMock(MagicMapperInterface::class)),
-					decision: $this->decision
+			descriptors: new ShippedDescriptorFiles(appManager: $this->appManager, logger: $logger),
+			registerMapper: $this->registerMapper,
+			imports: new DescriptorImports(
+				importers: new RegisterImporters(
+					$this->configurationService,
+					new CountedRegisterImport(
+						catalog: new SchemaCatalog(registers: $this->registerMapper, schemas: $this->schemaMapper, tables: $this->createMock(MagicMapperInterface::class)),
+						decision: $this->decision
+					),
+					new AppRegisterImportRunner(
+						appManager: $this->appManager,
+						containers: $this->containers,
+						configurationService: $this->configurationService,
+						documents: new RegisterDocumentLoader(appManager: $this->appManager)
+					)
 				),
-				new AppRegisterImportRunner(
-					appManager: $this->appManager,
-					containers: $this->containers,
-					configurationService: $this->configurationService,
-					documents: new RegisterDocumentLoader(appManager: $this->appManager)
-				)
-			),
-			$logger
+				logger: $logger
+			)
 		);
 
 		$this->assertSame([], $service->inventory());

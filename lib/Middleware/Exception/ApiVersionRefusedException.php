@@ -34,7 +34,7 @@ declare(strict_types=1);
 namespace OCA\OpenRegister\Middleware\Exception;
 
 use Exception;
-use OCA\OpenRegister\Service\ApiVersion\ApiVersionInterface;
+use OCA\OpenRegister\Kernel\Contracts\Core\ApiVersionInterface;
 use OCP\AppFramework\Http;
 use OCP\AppFramework\Http\JSONResponse;
 
