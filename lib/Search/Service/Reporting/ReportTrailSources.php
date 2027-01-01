@@ -25,7 +25,7 @@ namespace OCA\OpenRegister\Search\Service\Reporting;
 use InvalidArgumentException;
 
 /**
- * The data of a section whose template reads a trail: the audit trail or the search trail.
+ * The data of a section whose template reads a trail (the audit trail or the search trail) or the task store.
  *
  * Each counter is optional; a template over a trail whose counter is not wired is refused.
  *
@@ -35,13 +35,11 @@ class ReportTrailSources {
 	/**
 	 * Constructor.
 	 *
-	 * @param ReportAuditTrailCounts|null  $auditTrail  Counts a template whose data source is the audit trail.
-	 * @param ReportSearchTrailCounts|null $searchTrail Counts a template whose data source is the search trail.
-	 * @param ReportTaskCounts|null        $tasks       Counts a template whose data source is the Nextcloud task store.
+	 * @param ReportTrailCounters   $trails The audit trail and search trail counters.
+	 * @param ReportTaskCounts|null $tasks  Counts a template whose data source is the Nextcloud task store.
 	 */
 	public function __construct(
-		private readonly ?ReportAuditTrailCounts $auditTrail = null,
-		private readonly ?ReportSearchTrailCounts $searchTrail = null,
+		private readonly ReportTrailCounters $trails = new ReportTrailCounters(),
 		private readonly ?ReportTaskCounts $tasks = null,
 	) {
 	}//end __construct()
@@ -59,8 +57,8 @@ class ReportTrailSources {
 	 */
 	public function data(ReportSectionRun $run): array {
 		$data = match ($run->source->type) {
-			'auditTrail' => $this->auditTrail?->data(run: $run),
-			'searchTrail' => $this->searchTrail?->data(run: $run),
+			'auditTrail' => $this->trails->auditTrail?->data(run: $run),
+			'searchTrail' => $this->trails->searchTrail?->data(run: $run),
 			'tasks' => ($this->tasks?->data(run: $run) ?? ['groups' => [], 'note' => ReportTaskCounts::NO_TASK_STORE]),
 			default => null,
 		};

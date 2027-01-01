@@ -31,3 +31,9 @@ Story: ConductionNL/openregister#23815.
 
 New reader and contract, one branch in the section source resolution of `ReportTemplateGenerator`,
 and the report-templates schema admits `dataSource.type: tasks`.
+
+## Known cost
+
+The reader walks the caller's whole task list (every calendar, filtered in PHP) on each render of a
+tasks section, so a template with several tasks sections reads it once per section. That is
+accepted for this first version; a cached or server-filtered read is a follow-up if reports grow.

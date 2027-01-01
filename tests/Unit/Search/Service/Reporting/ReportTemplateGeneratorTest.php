@@ -666,7 +666,7 @@ class ReportTemplateGeneratorTest extends TestCase {
 			}
 		);
 
-		(new ReportTemplateGenerator(new ReportRowSections($objects), $render, trails: new \OCA\OpenRegister\Search\Service\Reporting\ReportTrailSources(auditTrail: $trail)))->generate($template, new ReportPeriod('2026-01-01', '2026-03-31'), 'csv');
+		(new ReportTemplateGenerator(new ReportRowSections($objects), $render, trails: new \OCA\OpenRegister\Search\Service\Reporting\ReportTrailSources(trails: new \OCA\OpenRegister\Search\Service\Reporting\ReportTrailCounters(auditTrail: $trail))))->generate($template, new ReportPeriod('2026-01-01', '2026-03-31'), 'csv');
 	}
 
 	/**
@@ -696,7 +696,7 @@ class ReportTemplateGeneratorTest extends TestCase {
 			}
 		);
 
-		(new ReportTemplateGenerator(new ReportRowSections($this->createMock(ReportSectionQuery::class)), $render, trails: new \OCA\OpenRegister\Search\Service\Reporting\ReportTrailSources(auditTrail: $trail)))
+		(new ReportTemplateGenerator(new ReportRowSections($this->createMock(ReportSectionQuery::class)), $render, trails: new \OCA\OpenRegister\Search\Service\Reporting\ReportTrailSources(trails: new \OCA\OpenRegister\Search\Service\Reporting\ReportTrailCounters(auditTrail: $trail))))
 			->generate($template, new ReportPeriod('2026-01-01', '2026-03-31'), 'csv');
 	}
 
