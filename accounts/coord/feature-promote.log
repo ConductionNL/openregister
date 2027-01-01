@@ -2089,3 +2089,4 @@
 2027-01-01T22:12:28Z dossiq feature/performance #11360 held: new red: PHPUnit (PHP 8.4, NC stable35, sqlite);
 2027-01-01T22:12:32Z dossiq story dossiq#11365 not linked under epic #10348
 2027-01-01T22:12:32Z dossiq feature/performance #11360 red told on dossiq#10348 (story #11365)
+2027-01-01T23:12:41Z dossiq feature/performance #11360 held: needs a bypass (ruleset blocks a normal merge)
