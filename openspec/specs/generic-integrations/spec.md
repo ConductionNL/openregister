@@ -324,6 +324,7 @@ all authenticated users.
 - **GIVEN** the backing Nextcloud app (e.g. Bookmarks, Cospend, Deck) is not installed
 - **WHEN** any verb on the corresponding leaf controller is called
 - **THEN** the response MUST be HTTP 501 with the body `{error, code: "APP_NOT_AVAILABLE"}`
+- @e2e exclude a leaf controller contract with no screen of its own; asserted by phpunit:Controller\DeckLinksControllerTest::testWritesAndStacksAnswer501WhenDeckIsNotInstalled (501 with {error, code: 'APP_NOT_AVAILABLE'} for link, createNew, destroy and stacks) and Notifications\Controller\EmailsControllerBehaviourTest::testWithoutMailAppEveryRouteIs501 (every Emails route)
 
 #### Scenario: Picker-source discovery surfaces candidates without internals
 - **GIVEN** the backing app is installed

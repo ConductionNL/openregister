@@ -373,6 +373,8 @@ class DeckLinksControllerTest extends TestCase {
 	/**
 	 * Every write and the stacks read answer 501 APP_NOT_AVAILABLE when Deck is not installed, before any object lookup.
 	 *
+	 * @spec openspec/specs/generic-integrations/spec.md#requirement-tier-2-integration-leaf-link-controller-contract
+	 *
 	 * @return void
 	 */
 	public function testWritesAndStacksAnswer501WhenDeckIsNotInstalled(): void {

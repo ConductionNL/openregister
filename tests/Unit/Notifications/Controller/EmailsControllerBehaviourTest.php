@@ -121,6 +121,16 @@ class EmailsControllerBehaviourTest extends TestCase {
 		];
 	}
 
+	/**
+	 * Without the Mail app every Emails route answers 501 APP_NOT_AVAILABLE.
+	 *
+	 * @spec openspec/specs/generic-integrations/spec.md#requirement-tier-2-integration-leaf-link-controller-contract
+	 *
+	 * @param string $action The controller action.
+	 * @param array  $args   Its arguments.
+	 *
+	 * @return void
+	 */
 	#[DataProvider('mailRoutes')]
 	public function testWithoutMailAppEveryRouteIs501(string $action, array $args): void {
 		$this->emails->method('isMailAvailable')->willReturn(false);
