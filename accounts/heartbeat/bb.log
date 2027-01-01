@@ -3650,3 +3650,5 @@ pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=prese
 2027-01-01T21:59:12Z bb-3 start pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL config skill:yes reviewskill:yes
 2027-01-01T22:03:17Z bb-7 end ConductionNL/opencatalogi#4233 Hydra Gates red: 5 of 7 gates fixed (8dcf7b6b, merged into part 2 as 7eeb4d27); gates 22/53 wait on the schema re-vendor ConductionNL/.github#1454
 - 2027-01-01T22:03:18Z bb-7 run-end 4m reason:other: final line, superseding the one above; handled the Hydra Gates failure on opencatalogi#4233 stories:ConductionNL/opencatalogi#4126
+2027-01-01T22:17:38Z bb-2 end ConductionNL/launchpad#5376 PR #5397 opened (5 of 8 scenarios covered, 3 left, claim kept)
+- 2027-01-01T22:17:38Z bb-2 run-end 37m reason:other: story slice pushed with PR, claim kept for the remaining 3 scenarios stories:launchpad#5376
