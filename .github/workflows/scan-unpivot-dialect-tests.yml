@@ -1,0 +1,97 @@
+##
+# scan-unpivot-dialect-tests.yml: the unpivot scan runs on a real PostgreSQL and a real MariaDB.
+#
+# openspec/changes/sparql-endpoint REQ-SEA-004. ScanUnpivotDialectTest proves that an unpivot
+# gives the same triples on every database, but each case skips when its DSN variable is not
+# set, so on its own it proves nothing in CI. This job starts PostgreSQL 16 and MariaDB 10.11,
+# sets OR_TEST_PGSQL_DSN, OR_TEST_MARIADB_DSN, OR_TEST_DB_USER and OR_TEST_DB_PASSWORD, and runs
+# the test with --fail-on-skipped, so a case that does not run fails the job, and so does a
+# failing dialect case.
+#
+# It needs no Nextcloud: the test uses the standalone PHPUnit configuration. The tests create
+# and drop their own tables in the throwaway `scan` databases of the two services.
+##
+
+name: Scan unpivot dialect tests
+
+permissions:
+  contents: read
+
+on:
+  pull_request:
+    types: [opened, synchronize, reopened, ready_for_review]
+    branches: [main, beta, 'stable*']
+    paths:
+      - 'lib/Db/MagicMapper/**'
+      - 'tests/Unit/Db/MagicMapper/**'
+      - 'phpunit-standalone.xml'
+      - 'tests/bootstrap-standalone.php'
+      - 'composer.json'
+      - 'composer.lock'
+      - '.github/workflows/scan-unpivot-dialect-tests.yml'
+  workflow_dispatch:
+
+concurrency:
+  group: scan-unpivot-dialect-tests-${{ github.event_name }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  scan-unpivot-dialects:
+    if: github.event_name != 'pull_request' || github.event.pull_request.draft == false
+    name: "ScanUnpivotDialectTest on PostgreSQL 16 and MariaDB 10.11"
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+
+    services:
+      postgres:
+        image: postgres:16
+        env:
+          POSTGRES_USER: scan
+          POSTGRES_PASSWORD: scan
+          POSTGRES_DB: scan
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd="pg_isready -U scan -d scan"
+          --health-interval=5s
+          --health-timeout=5s
+          --health-retries=10
+      mariadb:
+        image: mariadb:10.11
+        env:
+          MARIADB_ROOT_PASSWORD: scan
+          MARIADB_DATABASE: scan
+          MARIADB_USER: scan
+          MARIADB_PASSWORD: scan
+        ports:
+          - 3306:3306
+        options: >-
+          --health-cmd="healthcheck.sh --connect --innodb_initialized"
+          --health-interval=5s
+          --health-timeout=5s
+          --health-retries=10
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+
+      - name: Set up PHP
+        uses: shivammathur/setup-php@c91f2a269170e088f7ac26baf75b2ed61772ce8a # 2.41.0
+        with:
+          php-version: '8.4'
+          extensions: mbstring, intl, pdo_pgsql, pdo_mysql
+          tools: composer:v2
+          coverage: none
+
+      - name: Install dependencies
+        env:
+          COMPOSER_AUTH: '{"github-oauth":{"github.com":"${{ github.token }}"}}'
+        run: composer install --no-interaction --prefer-dist --no-progress --no-scripts
+
+      - name: Run ScanUnpivotDialectTest on both databases
+        env:
+          OR_TEST_PGSQL_DSN: 'pgsql:host=127.0.0.1;port=5432;dbname=scan'
+          OR_TEST_MARIADB_DSN: 'mysql:host=127.0.0.1;port=3306;dbname=scan'
+          OR_TEST_DB_USER: scan
+          OR_TEST_DB_PASSWORD: scan
+        run: vendor/bin/phpunit --no-coverage --fail-on-skipped --colors=never -c phpunit-standalone.xml tests/Unit/Db/MagicMapper/ScanUnpivotDialectTest.php
