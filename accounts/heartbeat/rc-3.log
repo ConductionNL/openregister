@@ -963,3 +963,5 @@ pat-check rc as=Rubenclaude-conduction expected=Rubenclaude-conduction pat=prese
 2027-01-01T09:47:40Z rc-3 end reviews not posted: portaliq#6125,#6123 read in full and judged approvable, but auto mode refused the review post (marker line); claims released
 - 2027-01-01T09:47:40Z rc-3 run-end 12m reason:error: auto mode refused the review post, claims released stories:portaliq#6125,portaliq#6123
 2027-01-01T13:42:48Z rc-3 start pat-check rc as=Rubenclaude-conduction expected=Rubenclaude-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL config skill:yes reviewskill:yes
+2027-01-01T14:00:11Z rc-3 end ConductionNL/dossiq#11263 PR dossiq#11284 opened; also approved integriq#6273, PRs shillinq#5511 and #5512
+- 2027-01-01T14:00:11Z rc-3 run-end 18m reason:other: larpinq#1778 review post refused by the safety check, review unclaimed; no further ready item taken stories:ConductionNL/dossiq#11263,ConductionNL/shillinq#5107,ConductionNL/shillinq#5109,ConductionNL/dossiq#11022
