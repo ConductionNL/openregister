@@ -23,7 +23,7 @@
  *
  * @link https://OpenRegister.app
  *
- * @spec openspec/changes/integration-time-tracker/tasks.md
+ * @spec openspec/specs/integration-time-tracker/spec.md
  */
 
 declare(strict_types=1);
@@ -283,7 +283,7 @@ class TimeTrackerLinkServiceTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/integration-time-tracker/tasks.md
+	 * @spec openspec/specs/integration-time-tracker/spec.md
 	 */
 	public function testReconcileAllLinksNoopWhenTimeManagerUnavailable(): void {
 		$this->appManager->method('isEnabledForUser')->with('timemanager')->willReturn(false);

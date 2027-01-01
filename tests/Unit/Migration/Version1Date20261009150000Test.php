@@ -22,7 +22,6 @@ use PHPUnit\Framework\TestCase;
 /**
  * Adds the nullable retention in days to the export profiles table, once, and says so.
  *
- * @covers \OCA\OpenRegister\Migration\Version1Date20261009150000
  */
 final class Version1Date20261009150000Test extends TestCase {
 	use SchemaTableMockTrait;

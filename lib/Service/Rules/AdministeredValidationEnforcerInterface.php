@@ -40,7 +40,7 @@ interface AdministeredValidationEnforcerInterface {
 	 *
 	 * @return array<string, mixed>|null The refusal to put on the event, or null when the write may proceed.
 	 *
-	 * @spec openspec/changes/rules-compose-read-transitions-and-time/specs/object-lifecycle/spec.md
+	 * @spec openspec/specs/object-lifecycle/spec.md
 	 */
 	public function refusalFor(ObjectEntity $newObject, ?ObjectEntity $oldObject): ?array;
 }//end interface

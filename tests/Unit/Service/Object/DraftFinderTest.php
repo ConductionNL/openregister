@@ -23,6 +23,7 @@ use OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindOptions;
 use OCA\OpenRegister\Service\Object\DraftFinder;
 use OCA\OpenRegister\Service\Object\DraftOwner;
 use OCA\OpenRegister\Service\ObjectService;
+use PHPUnit\Framework\Attributes\CoversTrait;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
@@ -32,7 +33,7 @@ use RuntimeException;
  * Decision 195: only the asserted owner finds its draft.
  */
 #[CoversClass(\OCA\OpenRegister\Service\Object\DraftFinder::class)]
-#[CoversClass(\OCA\OpenRegister\Service\Object\DraftFinderLookup::class)]
+#[CoversTrait(\OCA\OpenRegister\Service\Object\DraftFinderLookup::class)]
 #[UsesClass(\OCA\OpenRegister\Service\Object\DraftOwner::class)]
 #[UsesClass(\OCA\OpenRegister\Db\ObjectEntity::class)]
 #[UsesClass(\OCA\OpenRegister\Db\Register::class)]
@@ -40,9 +41,6 @@ use RuntimeException;
 #[UsesClass(\OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindOptions::class)]
 #[UsesClass(\OCA\OpenRegister\Service\Object\DraftAddress::class)]
 #[UsesClass(\OCA\OpenRegister\Service\Object\OwnDraftSearch::class)]
-#[UsesClass(\OCA\OpenRegister\Contract\ObjectSelection::class)]
-#[UsesClass(\OCA\OpenRegister\Contract\SearchOptions::class)]
-#[UsesClass(\OCA\OpenRegister\Contract\ObjectFindOptions::class)]
 class DraftFinderTest extends TestCase {
 
 	/**
@@ -233,7 +231,7 @@ class DraftFinderTest extends TestCase {
 	 */
 	public function testOwnReadsTheDraftInItsDestinationWithAccessChecksAndAuditOff(): void {
 		$calls = [];
-		$objects = $this->createMock(originalClassName: ObjectService::class);
+		$objects = $this->createMock(type: ObjectService::class);
 		$objects->method('find')->willReturnCallback(
 			static function (string|int $id, ?ObjectFindOptions $options = null, bool $_rbac = true, bool $_multitenancy = true) use (&$calls): ?ObjectEntity {
 				$calls[] = ['id' => $id, 'options' => $options, 'rbac' => $_rbac, 'multitenancy' => $_multitenancy];
@@ -262,7 +260,7 @@ class DraftFinderTest extends TestCase {
 	 * @return void
 	 */
 	public function testOwnWithoutAnOwnerDoesNotReadTheStore(): void {
-		$objects = $this->createMock(originalClassName: ObjectService::class);
+		$objects = $this->createMock(type: ObjectService::class);
 		$objects->expects($this->never())->method('find');
 		$finder = new DraftFinder(objects: $objects);
 

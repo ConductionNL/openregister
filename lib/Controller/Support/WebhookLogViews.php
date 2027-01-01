@@ -197,7 +197,7 @@ final class WebhookLogViews {
 	 *
 	 * @return array{results: array, total: int} The page.
 	 *
-	 * @spec openspec/changes/archive/2026-12-05-log-lists-count-in-the-database/tasks.md#task-1.2
+	 * @spec openspec/specs/production-observability/spec.md
 	 */
 	public function logPage(WebhookLogQuery $query): array {
 		$page = $this->unfilteredLogPage(query: $query);

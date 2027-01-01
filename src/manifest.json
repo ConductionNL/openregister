@@ -170,7 +170,14 @@
       "config": {
         "register": "@route.register",
         "schema": "@route.schema",
-        "sidebar": true
+        "sidebar": true,
+        "bodyWidgets": [
+          {
+            "id": "flow-runs",
+            "type": "object-flow-runs",
+            "placement": "end"
+          }
+        ]
       }
     },
     {
@@ -187,10 +194,69 @@
     {
       "id": "files",
       "route": "/files",
-      "type": "custom",
+      "type": "files",
       "title": "Files",
-      "component": "FilesIndex",
-      "_note": "Files workspace, not a standard object list."
+      "config": {
+        "folder": "/",
+        "source": { "url": "/apps/openregister/api/v1/files", "params": { "limit": 20 } },
+        "searchParam": "search",
+        "filters": [
+          {
+            "key": "status",
+            "label": "Status",
+            "type": "select",
+            "options": [
+              { "value": "pending", "label": "Pending" },
+              { "value": "processing", "label": "Processing" },
+              { "value": "completed", "label": "Completed" },
+              { "value": "failed", "label": "Failed" }
+            ]
+          },
+          {
+            "key": "riskLevel",
+            "label": "Risk level",
+            "type": "select",
+            "options": [
+              { "value": "none", "label": "None" },
+              { "value": "low", "label": "Low" },
+              { "value": "medium", "label": "Medium" },
+              { "value": "high", "label": "High" },
+              { "value": "very_high", "label": "Very high" }
+            ]
+          }
+        ],
+        "columns": [
+          { "key": "fileName", "label": "File name", "sortable": true },
+          { "key": "mimeType", "label": "Type" },
+          { "key": "fileSize", "label": "Size", "sortable": true },
+          { "key": "chunkCount", "label": "Chunks", "sortable": true },
+          { "key": "entityCount", "label": "Entities", "sortable": true },
+          { "key": "riskLevel", "label": "Risk level", "sortable": true },
+          { "key": "extractedAt", "label": "Extracted at", "sortable": true }
+        ],
+        "rowActions": [
+          {
+            "id": "retry",
+            "label": "Retry",
+            "method": "post",
+            "url": "/apps/openregister/api/v1/files/{id}/extract",
+            "when": { "extractionStatus": "failed" }
+          },
+          {
+            "id": "view-error",
+            "label": "View error",
+            "show": "extractionError",
+            "when": { "extractionStatus": "failed" }
+          },
+          {
+            "id": "share",
+            "label": "Share by link",
+            "dialog": "FileAccessLinksModal",
+            "dialogProp": "file",
+            "whenPresent": ["objectUuid"]
+          }
+        ]
+      }
     },
     {
       "id": "configurations",
@@ -277,10 +343,32 @@
             "label": "App"
           },
           {
+            "key": "lastRunLabel",
+            "label": "Last run"
+          },
+          {
+            "key": "runsThisWeek",
+            "label": "Runs this week"
+          },
+          {
             "key": "statusLabel",
             "label": "Status"
           }
         ]
+      }
+    },
+    {
+      "id": "flow-runs-index",
+      "route": "/flow-runs",
+      "type": "index",
+      "title": "Flows",
+      "_note": "The list behind the Flows page's Runs this week tab: every run of every app's flows since Monday, newest first, over the flowRuns NAMED SOURCE with no `app` filter (the engine's cross-app surface, like `flows` beside it). Before this page the tab linked to /flow-runs, which only existed as /flow-runs/:uuid, so the link landed on the dashboard. The title reuses the Flows key: the page heading comes from the source, and a new key would need all 37 locale catalogues. `rowRoute` names the run page (flow-run-detail, registered in src/main.js); its :uuid param is filled from the row id, which the source sets to the run uuid. The tabs, the Failed filter and the counters come from the source (`counters: true`).",
+      "config": {
+        "entitySource": "flowRuns",
+        "rowRoute": "flow-run-detail",
+        "runsRoute": "/flow-runs",
+        "flowsRoute": "/flows",
+        "counters": true
       }
     },
     {
@@ -474,10 +562,26 @@
     {
       "id": "reports",
       "route": "/reports",
-      "type": "custom",
+      "type": "reports",
       "title": "Reports",
-      "component": "ReportsIndex",
-      "_note": "Non-widget report layout; not expressible as a built-in dashboard."
+      "config": {
+        "description": "Operator-defined dashboards and scheduled reports. Each dashboard is a first-class object in the `reports` register; widgets are declared in the dashboard's `widgets` array and rendered live from aggregations / GraphQL.",
+        "emptyLabel": "Import the report-bundle.json template to get the `reports` register, then create your first dashboard via the standard object UI. Dashboards declare their widgets in JSON and the renderer feeds each widget live aggregation data.",
+        "cardSource": {
+          "url": "/apps/openregister/api/objects/reports/dashboard?_limit=200",
+          "responsePath": "results",
+          "fields": { "label": "titel", "description": "beschrijving", "category": "category", "meta": "widgets" },
+          "route": "reportView",
+          "countLabel": "Widgets: {count}"
+        },
+        "categories": {
+          "operational": "Operations",
+          "compliance": "Compliance",
+          "transparency": "Transparency",
+          "audit": "Audit",
+          "custom": "Other"
+        }
+      }
     },
     {
       "id": "reportView",
@@ -494,14 +598,6 @@
       "title": "Features & roadmap",
       "component": "FeaturesRoadmapIndex",
       "_note": "OR's own roadmap surface; the built-in roadmap page is not adopted in this shell-swap change."
-    },
-    {
-      "id": "integrationsView",
-      "route": "/integrations/:register/:schema/:objectId",
-      "type": "custom",
-      "title": "Integrations",
-      "component": "IntegrationsView",
-      "_note": "Standalone integration-registry surface for the per-leaf screenshot harness; bypasses object-detail so sub-resource plugins do not race the render."
     },
     {
       "id": "migration-packs",

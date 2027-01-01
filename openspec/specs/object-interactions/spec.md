@@ -479,9 +479,10 @@ The system SHALL provide tag management for categorizing objects and files. Tags
 All interaction mutations (note created, note deleted, task created, task completed, task deleted, file uploaded, file deleted) SHALL be reflected in the object's audit trail as defined by the [audit-trail-immutable](../audit-trail-immutable/spec.md) spec. The audit trail entries for interactions MUST be distinguishable from data mutation entries.
 
 #### Scenario: Note creation generates audit entry
+@e2e exclude the audit row has no screen of its own; asserted by tests/Unit/Files/Service/NoteVersionServiceCreateAuditTest.php (action, id and text; a lost entry is logged) and tests/Unit/Controller/NotesControllerRepliesTest.php testACreatedNoteIsAuditedOnItsObject / testARefusedNoteIsNotAudited (phpunit)
 - **GIVEN** user `behandelaar-1` creates a note on object `abc-123`
 - **WHEN** the note is persisted
-- **THEN** an audit trail entry SHOULD be created with `action: "note.created"` and the note content in `data`
+- **THEN** an audit trail entry SHOULD be created with `action: "note.created"` and the note id and content under `changed` (`noteId`, `message`)
 
 #### Scenario: Task completion generates audit entry
 @e2e exclude standalone CalDAV task completion has no OpenRegister screen; the Tasks tab drives flow tasks
@@ -490,9 +491,10 @@ All interaction mutations (note created, note deleted, task created, task comple
 - **THEN** an audit trail entry SHOULD be created with `action: "task.completed"` and the task summary in `data`
 
 #### Scenario: File upload generates audit entry
+@e2e exclude the audit row has no screen of its own; asserted by tests/Unit/Controller/FilesControllerFileUploadedAuditTest.php testAPostedFileIsAuditedAsUploaded / testEveryMultipartFileIsAuditedAsUploaded (phpunit)
 - **GIVEN** user `behandelaar-1` uploads file `contract.pdf` to object `abc-123`
 - **WHEN** the file is persisted
-- **THEN** an audit trail entry SHOULD be created with `action: "file.uploaded"` and the file metadata in `data`
+- **THEN** an audit trail entry SHOULD be created with `action: "file.uploaded"`, the file id and the file name, size and MIME type under `changed.data`
 
 #### Scenario: Audit entries are hash-chained
 @e2e exclude hash-chain verification is an auditor/API operation; no screen verifies the chain
@@ -587,6 +589,7 @@ All interaction endpoints (notes, tasks, files, tags) SHALL enforce the same rol
 - @e2e exclude covered by tests/Unit/Service/NoteServiceLockTest.php::testAnotherUsersUnlockedNoteIsDeletedRegardlessOfItsAuthor (phpunit)
 
 #### Scenario: Admin can delete any interaction
+@e2e exclude covered by tests/Unit/Service/NoteServiceLockTest.php::testAnotherUsersUnlockedNoteIsDeletedRegardlessOfItsAuthor (a note), tests/Unit/Controller/AdminDeletesAnyInteractionTest.php::testAdministratorDeletesATaskAnotherUserCreated (a task) and ::testAdministratorDeletesAFileAnotherUserUploaded and tests/Unit/Controller/FilesControllerFileVerbsTest.php::testAnAdministratorDeletesAFileTheyDidNotUpload (a file), all phpunit
 - **GIVEN** an admin user
 - **WHEN** the admin deletes a note, task, or file on any object
 - **THEN** the operation MUST succeed regardless of who created the interaction

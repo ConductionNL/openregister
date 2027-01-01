@@ -79,7 +79,7 @@ final class RemoteContentConsent {
 	/**
 	 * Record that the reader allows remote references for this message.
 	 *
-	 * @param string                          $uid     The reader.
+	 * @param string                         $uid     The reader.
 	 * @param array{fileId: int, held: int} $message The message's file, and how many references the reader saw held.
 	 *
 	 * @return void

@@ -37,7 +37,7 @@ final class ConfigurationPlatformTest extends TestCase {
 	 * @return void
 	 */
 	public function testItHoldsTheAppManager(): void {
-		$appManager = $this->createMock(originalClassName: IAppManager::class);
+		$appManager = $this->createMock(type: IAppManager::class);
 
 		$platform = new ConfigurationPlatform(appManager: $appManager);
 
@@ -50,12 +50,12 @@ final class ConfigurationPlatformTest extends TestCase {
 	 * @return void
 	 */
 	public function testTheAppManagerCannotBeReplaced(): void {
-		$platform = new ConfigurationPlatform(appManager: $this->createMock(originalClassName: IAppManager::class));
+		$platform = new ConfigurationPlatform(appManager: $this->createMock(type: IAppManager::class));
 
 		$this->expectException(exception: Error::class);
 		$this->expectExceptionMessage(message: 'readonly');
 
 		// @phpstan-ignore-next-line assign.readOnlyProperty
-		$platform->appManager = $this->createMock(originalClassName: IAppManager::class);
+		$platform->appManager = $this->createMock(type: IAppManager::class);
 	}//end testTheAppManagerCannotBeReplaced()
 }//end class

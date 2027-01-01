@@ -86,7 +86,7 @@ final class StringScalarsGoldenTest extends TestCase {
 	 * @return void
 	 */
 	#[DataProvider('scalars')]
-	public function testAccepts(ScalarType $type, string $name, string $description, string $valid): void {
+	public function testAccepts(ScalarType $type, string $name, string $description, string $valid, string $invalid, string $nonString, string $invalidMsg): void {
 		$this->assertSame($name, $type->name);
 		$this->assertSame($description, $type->description);
 		$this->assertSame($valid, $type->serialize($valid));
@@ -106,13 +106,7 @@ final class StringScalarsGoldenTest extends TestCase {
 	 * @return void
 	 */
 	#[DataProvider('scalars')]
-	public function testSerializeDoesNotValidate(
-		ScalarType $type,
-		string $name,
-		string $description,
-		string $valid,
-		string $invalid
-	): void {
+	public function testSerializeDoesNotValidate(ScalarType $type, string $name, string $description, string $valid, string $invalid, string $nonString, string $invalidMsg): void {
 		$this->assertSame($invalid, $type->serialize($invalid));
 	}//end testSerializeDoesNotValidate()
 

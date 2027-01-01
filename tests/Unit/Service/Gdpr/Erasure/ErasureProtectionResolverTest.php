@@ -27,6 +27,8 @@ use OCA\OpenRegister\Service\Archival\ArchivalRetentionGuard;
 use OCA\OpenRegister\Service\Gdpr\Erasure\ErasureBucket;
 use OCA\OpenRegister\Service\Gdpr\Erasure\ErasureProtectionResolver;
 use OCA\OpenRegister\Service\RetentionServiceInterface;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
@@ -34,9 +36,9 @@ use RuntimeException;
 
 /**
  * The archival guard is asked first, then immutability; an error protects the object.
- *
- * @covers \OCA\OpenRegister\Service\Gdpr\Erasure\ErasureProtectionResolver
  */
+#[CoversClass(\OCA\OpenRegister\Service\Gdpr\Erasure\ErasureProtectionResolver::class)]
+#[UsesClass(\OCA\OpenRegister\Db\ObjectEntity::class)]
 final class ErasureProtectionResolverTest extends TestCase {
 
 	/**

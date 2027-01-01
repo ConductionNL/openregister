@@ -79,7 +79,7 @@ class LifecycleFiresAtValidationTest extends TestCase {
 
 	#[DataProvider('dateProperties')]
 	public function testAFiresAtNamingADatePropertyIsAccepted(string $property): void {
-		self::assertSame([], $this->validator->validate($this->schema(['firesAt' => $property])));
+		self::assertSame(expected: [], actual: $this->validator->validate($this->schema(transition: ['firesAt' => $property])));
 	}//end testAFiresAtNamingADatePropertyIsAccepted()
 
 	/**
@@ -97,15 +97,15 @@ class LifecycleFiresAtValidationTest extends TestCase {
 
 	#[DataProvider('refusals')]
 	public function testAFiresAtThatNamesNoDateIsRefused(mixed $firesAt, string $code): void {
-		$codes = array_column($this->validator->validate($this->schema(['firesAt' => $firesAt])), 'code');
+		$codes = array_column($this->validator->validate($this->schema(transition: ['firesAt' => $firesAt])), 'code');
 
-		self::assertSame([$code], $codes);
+		self::assertSame(expected: [$code], actual: $codes);
 	}//end testAFiresAtThatNamesNoDateIsRefused()
 
 	public function testFiresAtBesideAutoWhenIsRefused(): void {
-		$schema = $this->schema(['firesAt' => 'bookingClosesAt', 'autoWhen' => ['!!' => ['var' => 'object.title']]]);
+		$schema = $this->schema(transition: ['firesAt' => 'bookingClosesAt', 'autoWhen' => ['!!' => ['var' => 'object.title']]]);
 
-		self::assertContains('lifecycle-firesat-with-autowhen', array_column($this->validator->validate($schema), 'code'));
+		self::assertContains(needle: 'lifecycle-firesat-with-autowhen', haystack: array_column($this->validator->validate($schema), 'code'));
 	}//end testFiresAtBesideAutoWhenIsRefused()
 
 	public function testFiresAtOnAGraphBlockIsRefused(): void {
@@ -127,7 +127,7 @@ class LifecycleFiresAtValidationTest extends TestCase {
 			]
 		);
 
-		self::assertContains('lifecycle-firesat-graph-unsupported', array_column($errors, 'code'));
+		self::assertContains(needle: 'lifecycle-firesat-graph-unsupported', haystack: array_column($errors, 'code'));
 	}//end testFiresAtOnAGraphBlockIsRefused()
 
 	/**
@@ -137,7 +137,7 @@ class LifecycleFiresAtValidationTest extends TestCase {
 		$blocking = (new ReflectionClassConstant(LifecycleAnnotationCheck::class, 'BLOCKING_CODES'))->getValue();
 
 		foreach (array_merge(LifecycleFiresAtValidator::CODES, ['lifecycle-firesat-graph-unsupported']) as $code) {
-			self::assertContains($code, $blocking, $code);
+			self::assertContains(needle: $code, haystack: $blocking, message: $code);
 		}
 	}//end testEveryFiresAtCodeRefusesTheSave()
 }//end class

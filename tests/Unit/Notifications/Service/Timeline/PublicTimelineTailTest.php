@@ -33,6 +33,7 @@ use Psr\Log\LoggerInterface;
 #[UsesClass(ObjectEntity::class)]
 #[UsesClass(ListQuery::class)]
 #[UsesClass(ObjectNotesQuery::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\AppInfo\ClassAliasMap::class)]
 final class PublicTimelineTailTest extends TestCase {
 
 	/**

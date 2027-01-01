@@ -22,11 +22,10 @@ declare(strict_types=1);
 namespace OCA\OpenRegister\Tests\Unit\Db;
 
 use OCA\OpenRegister\Db\TranslationFilter;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 
-/**
- * @covers \OCA\OpenRegister\Db\TranslationFilter
- */
+#[CoversClass(\OCA\OpenRegister\Db\TranslationFilter::class)]
 class TranslationFilterTest extends TestCase {
 
 	public function testAnEmptyFilterListsEveryColumnWithoutAValue(): void {

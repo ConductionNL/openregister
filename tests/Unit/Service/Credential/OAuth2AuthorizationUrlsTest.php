@@ -30,12 +30,13 @@ use InvalidArgumentException;
 use OCA\OpenRegister\Service\Credential\OAuth2AuthorizationRequest;
 use OCA\OpenRegister\Service\Credential\OAuth2AuthorizationUrls;
 use OCA\OpenRegister\Service\Credential\OAuth2ClientResolver;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 
-/**
- * @covers \OCA\OpenRegister\Service\Credential\OAuth2AuthorizationUrls
- */
+#[CoversClass(\OCA\OpenRegister\Service\Credential\OAuth2AuthorizationUrls::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Credential\OAuth2AuthorizationRequest::class)]
 class OAuth2AuthorizationUrlsTest extends TestCase
 {
     /** @var OAuth2ClientResolver&MockObject */

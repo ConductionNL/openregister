@@ -28,17 +28,17 @@ namespace OCA\OpenRegister\Tests\Unit\Service\Oas;
 use OCA\OpenRegister\Service\Oas\NlGovDocumentInfoRules;
 use OCA\OpenRegister\Service\Oas\NlGovFindings;
 use OCA\OpenRegister\Service\Oas\OasValidationReport;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 
-/**
- * @covers \OCA\OpenRegister\Service\Oas\NlGovDocumentInfoRules
- * @uses   \OCA\OpenRegister\Service\Oas\NlGovFindings
- * @uses   \OCA\OpenRegister\Service\Oas\NlGovRuleCatalogue
- * @uses   \OCA\OpenRegister\Service\Oas\OasValidationReport
- * @uses   \OCA\OpenRegister\Service\Oas\OasIssue
- * @uses   \OCA\OpenRegister\Service\Oas\OasIssueLog
- * @uses   \OCA\OpenRegister\Formats\FormatFactory
- */
+#[UsesClass(\OCA\OpenRegister\Service\Oas\NlGovFindings::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Oas\NlGovRuleCatalogue::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Oas\OasValidationReport::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Oas\OasIssue::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Oas\OasIssueLog::class)]
+#[UsesClass(\OCA\OpenRegister\Formats\FormatFactory::class)]
+#[CoversClass(\OCA\OpenRegister\Service\Oas\NlGovDocumentInfoRules::class)]
 class NlGovDocumentInfoRulesTest extends TestCase {
 
 	/**

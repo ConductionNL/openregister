@@ -580,7 +580,9 @@ class FlowEngineWalkGoldenTest extends TestCase {
 		$walk->method('release')->willReturnCallback(function (array $places) use ($trace): void {
 			$trace(['release', $places]);
 		});
-		$walk->method('workRemains')->willReturnCallback(function (array $transitions, array $produced = [], ?string $settling = null) use (&$streams, &$parked, $trace): bool {
+		$walk->method('workRemains')->willReturnCallback(function (array $transitions, ?\OCA\OpenRegister\Service\Flow\FlowPendingCommit $commit = null) use (&$streams, &$parked, $trace): bool {
+			$produced = ($commit?->produced ?? []);
+			$settling = $commit?->settling;
 			$unparked = [];
 			foreach ($streams as $id => $stream) {
 				if (isset($parked[$id]) === false && $id !== $settling && $stream['place'] !== null) {

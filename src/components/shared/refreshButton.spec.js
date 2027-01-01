@@ -1,5 +1,5 @@
-/**
- * RefreshButton renders the reload button AvgIndex and ReportsIndex wrote
+/*!
+ * RefreshButton renders the reload button AvgIndex and the former ReportsIndex wrote
  * inline: spinner and disabled while loading, "Refresh" unless relabelled.
  *
  * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
@@ -7,6 +7,7 @@
  *
  * @spec exclude Unit test of a presentational reload button.
  */
+
 import { mount } from '@vue/test-utils'
 import RefreshButton from './RefreshButton.vue'
 

@@ -21,7 +21,10 @@ declare(strict_types=1);
 namespace OCA\OpenRegister\Tests\Unit\Capabilities;
 
 use OCA\OpenRegister\Capabilities\UrnCapability;
-use OCA\OpenRegister\Service\UrnServiceInterface;
+use OCA\OpenRegister\Kernel\Contracts\Core\UrnInstanceInterface;
+use OCA\OpenRegister\Kernel\Contracts\Core\UrnServiceInterface;
+use OCA\OpenRegister\Service\CoreServiceBindings;
+use OCA\OpenRegister\Service\UrnService;
 use PHPUnit\Framework\TestCase;
 
 /**
@@ -30,7 +33,7 @@ use PHPUnit\Framework\TestCase;
 class UrnCapabilityTest extends TestCase {
 
 	public function testTheCapabilityBlockCarriesTheConfiguredInstanceSlug(): void {
-		$urn = $this->createMock(UrnServiceInterface::class);
+		$urn = $this->createMock(UrnInstanceInterface::class);
 		$urn->expects($this->once())->method('getInstanceSlug')->willReturn('gemeente-x');
 
 		$this->assertSame(
@@ -58,5 +61,17 @@ class UrnCapabilityTest extends TestCase {
 			],
 			(new UrnCapability($urn))->getCapabilities()
 		);
+	}
+
+	/**
+	 * The capability asks the narrow Core port, and the URN service is what answers it.
+	 *
+	 * @return void
+	 */
+	public function testTheUrnServiceAnswersTheInstancePort(): void {
+		$this->assertTrue(is_subclass_of(UrnServiceInterface::class, UrnInstanceInterface::class));
+		$this->assertTrue(is_subclass_of(UrnService::class, UrnInstanceInterface::class));
+		$this->assertSame('nl-or', UrnServiceInterface::DEFAULT_NID);
+		$this->assertSame(UrnService::class, CoreServiceBindings::BINDINGS[UrnInstanceInterface::class] ?? null);
 	}
 }

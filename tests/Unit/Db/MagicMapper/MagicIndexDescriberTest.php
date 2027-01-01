@@ -23,17 +23,19 @@ namespace OCA\OpenRegister\Tests\Unit\Db\MagicMapper;
 use OCA\OpenRegister\Db\MagicMapper\MagicIndexDescriber;
 use OCA\OpenRegister\Db\MagicMapper\MagicTableIndexRun;
 use OCA\OpenRegister\Db\Schema;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
+use PHPUnit\Framework\Attributes\UsesTrait;
 use PHPUnit\Framework\TestCase;
 
 /**
- * @covers \OCA\OpenRegister\Db\MagicMapper\MagicIndexDescriber
- * @uses   \OCA\OpenRegister\Db\MagicMapper\MagicColumnNameTrait
- * @uses   \OCA\OpenRegister\Db\MagicMapper\MagicIndexDeclarations
- * @uses   \OCA\OpenRegister\Db\MagicMapper\MagicTableIndexRun
- * @uses   \OCA\OpenRegister\Db\Schema
- *
  * @spec openspec/specs/magic-table-columns/spec.md
  */
+#[UsesTrait(\OCA\OpenRegister\Db\MagicMapper\MagicColumnNameTrait::class)]
+#[UsesClass(\OCA\OpenRegister\Db\MagicMapper\MagicIndexDeclarations::class)]
+#[UsesClass(\OCA\OpenRegister\Db\MagicMapper\MagicTableIndexRun::class)]
+#[UsesClass(\OCA\OpenRegister\Db\Schema::class)]
+#[CoversClass(\OCA\OpenRegister\Db\MagicMapper\MagicIndexDescriber::class)]
 class MagicIndexDescriberTest extends TestCase {
 
 	/**

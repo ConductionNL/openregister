@@ -1,4 +1,4 @@
-/**
+/*!
  * A /tables deep link applies its scope once the register and schema lists are
  * there, however long they take.
  *
@@ -6,6 +6,7 @@
  * @license EUPL-1.2
  * @copyright 2026 Conduction B.V.
  */
+
 import SearchSideBar from './SearchSideBar.vue'
 
 jest.mock('@nextcloud/dialogs', () => ({

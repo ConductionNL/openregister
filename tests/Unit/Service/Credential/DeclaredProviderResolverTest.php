@@ -54,7 +54,6 @@ use Psr\Log\LoggerInterface;
 #[UsesClass(\OCA\OpenRegister\Kernel\Contracts\Value\SavePolicy::class)]
 #[UsesClass(\OCA\OpenRegister\Service\Credential\DeclarationDigest::class)]
 #[UsesClass(\OCA\OpenRegister\Service\Credential\DeclarationNarrowing::class)]
-#[UsesClass(\OCA\OpenRegister\Contract\RegisterSchemaSlugs::class)]
 class DeclaredProviderResolverTest extends TestCase {
 
 	private string $appsRoot;

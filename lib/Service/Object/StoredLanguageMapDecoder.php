@@ -25,7 +25,7 @@ namespace OCA\OpenRegister\Service\Object;
 /**
  * Heals a language map stored as JSON text or nested one level per save, split out of {@see TranslationHandler}.
  *
- * @spec openspec/changes/i18n-api-language-negotiation/tasks.md#phase-2
+ * @spec openspec/specs/i18n-api-language-negotiation/spec.md#requirement-the-write-side-x-translation-target-language-header-must-be-honoured-on-postputpatch
  */
 class StoredLanguageMapDecoder {
 
@@ -39,7 +39,7 @@ class StoredLanguageMapDecoder {
 	 *
 	 * @return mixed The decoded map, or the value as it was.
 	 *
-	 * @spec openspec/changes/i18n-api-language-negotiation/tasks.md#phase-2
+	 * @spec openspec/specs/i18n-api-language-negotiation/spec.md#requirement-the-write-side-x-translation-target-language-header-must-be-honoured-on-postputpatch
 	 */
 	public function decode(mixed $value): mixed {
 		for ($depth = 0; $depth < 8; $depth++) {

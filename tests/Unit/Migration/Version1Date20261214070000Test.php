@@ -23,7 +23,6 @@ use PHPUnit\Framework\TestCase;
  * Adds the special-categories flag, its legal basis and the legitimate-interest assessment
  * to the processing activities table, each only when missing.
  *
- * @covers \OCA\OpenRegister\Migration\Version1Date20261214070000
  */
 final class Version1Date20261214070000Test extends TestCase {
 	use SchemaTableMockTrait;

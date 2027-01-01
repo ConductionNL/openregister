@@ -60,7 +60,6 @@ use PHPUnit\Framework\TestCase;
 #[UsesClass(\OCA\OpenRegister\Kernel\Contracts\Value\ObjectSaveOptions::class)]
 #[UsesClass(\OCA\OpenRegister\Kernel\Contracts\Value\SaveActor::class)]
 #[UsesClass(\OCA\OpenRegister\Kernel\Contracts\Value\SavePolicy::class)]
-#[UsesClass(\OCA\OpenRegister\Contract\ObjectFindOptions::class)]
 #[UsesClass(\OCA\OpenRegister\Exception\NotAuthorizedException::class)]
 final class AutomationRecordServiceTest extends TestCase {
 
@@ -169,6 +168,17 @@ final class AutomationRecordServiceTest extends TestCase {
 
 		$this->assertCount(2, $visible);
 		$this->assertSame([0, 2], $offsets);
+	}
+
+	public function testNoObjectIsLookedUpOnceThePageIsFull(): void {
+		$this->signIn('medewerker', false);
+		$first = $this->record('mine');
+		$this->mapper->method('findFiltered')->willReturn([$first, $this->record('second'), $this->record('third')]);
+		$this->objects->expects($this->once())->method('find')->willReturn(new ObjectEntity());
+
+		$visible = $this->service()->find(new AutomationRecordFilter(page: new AutomationRecordPage(limit: 1)));
+
+		$this->assertSame([$first], $visible);
 	}
 
 	public function testTheRouteRefusesAnAnonymousCaller(): void {

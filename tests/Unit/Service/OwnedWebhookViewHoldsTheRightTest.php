@@ -13,7 +13,7 @@
  * @author  Conduction Development Team <dev@conduction.nl>
  * @license EUPL-1.2 https://joinup.ec.europa.eu/collection/eupl/eupl-text-eupl-12
  *
- * @spec openspec/changes/webhooks-for-owners/specs/webhook-payload-mapping/spec.md#requirement-a-person-with-the-right-may-own-webhook-subscriptions
+ * @spec openspec/specs/webhook-payload-mapping/spec.md#requirement-a-person-with-the-right-may-own-webhook-subscriptions
  */
 
 declare(strict_types=1);
@@ -33,7 +33,6 @@ use Psr\Log\NullLogger;
 use RuntimeException;
 
 #[CoversClass(\OCA\OpenRegister\Service\OwnedWebhookView::class)]
-#[UsesClass(\OCA\OpenRegister\Service\OwnedWebhookView::class)]
 #[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Service\Webhook\OwnedObjectReader::class)]
 final class OwnedWebhookViewHoldsTheRightTest extends TestCase {
 

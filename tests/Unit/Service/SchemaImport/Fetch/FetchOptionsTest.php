@@ -14,11 +14,10 @@ namespace OCA\OpenRegister\Tests\Unit\Service\SchemaImport\Fetch;
 // phpcs:disable CustomSniffs.Functions.NamedParameters.RequireNamedParameters -- PHPUnit positional assertions.
 
 use OCA\OpenRegister\Service\SchemaImport\Fetch\FetchOptions;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 
-/**
- * @covers \OCA\OpenRegister\Service\SchemaImport\Fetch\FetchOptions
- */
+#[CoversClass(\OCA\OpenRegister\Service\SchemaImport\Fetch\FetchOptions::class)]
 final class FetchOptionsTest extends TestCase {
 
 	/**

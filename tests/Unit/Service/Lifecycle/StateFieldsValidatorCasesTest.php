@@ -24,13 +24,16 @@ namespace OCA\OpenRegister\Tests\Unit\Service\Lifecycle;
 use OCA\OpenRegister\Service\Lifecycle\StateConditionSite;
 use OCA\OpenRegister\Service\Lifecycle\StateConditionValidator;
 use OCA\OpenRegister\Service\Lifecycle\StateFieldsValidator;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 
 /**
  * Every refusal of a state's `fields` block, by code and message, and the shapes it accepts.
- *
- * @covers \OCA\OpenRegister\Service\Lifecycle\StateFieldsValidator
  */
+#[CoversClass(\OCA\OpenRegister\Service\Lifecycle\StateFieldsValidator::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Lifecycle\StateConditionSite::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Lifecycle\StateConditionValidator::class)]
 final class StateFieldsValidatorCasesTest extends TestCase {
 
 	/**

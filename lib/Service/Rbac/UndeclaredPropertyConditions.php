@@ -94,7 +94,7 @@ class UndeclaredPropertyConditions {
 		$schemaId = $this->schemaOf(object: $object);
 		foreach ($match as $key => $value) {
 			if (NestedMatchPath::isNested(key: (string)$key) === true
-				&& $this->refusesNested(schemaId: $schemaId, key: (string)$key, value: $value) === true
+				&& $this->refusesNested(schemaId: $schemaId, condition: [(string)$key => $value]) === true
 			) {
 				$this->logOnce(schemaId: $schemaId, key: (string)$key);
 				return true;
@@ -153,15 +153,15 @@ class UndeclaredPropertyConditions {
 	 * known schema the path's property must be a plain object property, as the
 	 * list query requires ({@see RuleColumns::admits()}).
 	 *
-	 * @param string $schemaId The record's schema, '' when unknown.
-	 * @param string $key      The dotted `match` key.
-	 * @param mixed  $value    The condition.
+	 * @param string $schemaId  The record's schema, '' when unknown.
+	 * @param array  $condition One condition: the dotted `match` key as key, the condition as value.
 	 *
 	 * @return bool True when the condition matches no record.
 	 */
-	private function refusesNested(string $schemaId, string $key, mixed $value): bool {
+	private function refusesNested(string $schemaId, array $condition): bool {
+		$key  = (string)array_key_first($condition);
 		$path = NestedMatchPath::parse(key: $key);
-		if ($path === null || NestedMatchPath::supports(value: $value) === false) {
+		if ($path === null || NestedMatchPath::supports(value: $condition[$key]) === false) {
 			return true;
 		}
 

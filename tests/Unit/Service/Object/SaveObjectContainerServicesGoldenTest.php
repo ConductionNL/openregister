@@ -83,6 +83,7 @@ use stdClass;
 #[UsesClass(\OCA\OpenRegister\Service\Rules\ExpressionDefaultException::class)]
 #[UsesClass(\OCA\OpenRegister\Db\Schema::class)]
 #[UsesClass(\OCA\OpenRegister\AppInfo\ClassAliasMap::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Service\Object\SaveObject\SaveObjectWriting::class)]
 class SaveObjectContainerServicesGoldenTest extends TestCase {
 
 	/** @var list<string> */

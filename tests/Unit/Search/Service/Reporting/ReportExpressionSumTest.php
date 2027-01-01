@@ -31,7 +31,7 @@ use OCA\OpenRegister\Search\Service\Reporting\ReportPeriod;
 use OCA\OpenRegister\Search\Service\Reporting\ReportRowReader;
 use OCA\OpenRegister\Search\Service\Reporting\ReportSectionSource;
 use OCA\OpenRegister\Service\Object\PermissionHandlerInterface;
-use OCA\OpenRegister\Service\PropertyRbacHandlerInterface;
+use OCA\OpenRegister\Kernel\Contracts\Core\PropertyRbacHandlerInterface;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 
@@ -174,6 +174,20 @@ final class ReportExpressionSumTest extends TestCase {
 		$this->assertEqualsWithDelta($car, $result['groups'][0]['value'], 0.0001);
 		// The bike without a distance adds nothing.
 		$this->assertEqualsWithDelta(self::commute(6, 5, 6), $result['groups'][1]['value'], 0.0001);
+	}
+
+	public function testAGroupKeyIsTextJsonForABooleanOrListAndNullWhenEmpty(): void {
+		$rows = [
+			['daysPerWeek' => 1, 'flag' => true],
+			['daysPerWeek' => 2, 'flag' => ['a', 'b']],
+			['daysPerWeek' => 3, 'flag' => ''],
+			['daysPerWeek' => 4, 'flag' => 7],
+		];
+		$this->objects->method('searchObjectsPaginated')->willReturn(['total' => 4, 'results' => $rows]);
+
+		$result = $this->service()->grouped(source: self::source(), call: self::call('daysPerWeek') + ['groupBy' => ['flag']]);
+
+		$this->assertSame(['true', '["a","b"]', null, '7'], array_column($result['groups'], 'key'));
 	}
 
 	public function testAGroupedExpressionSectionIsOrderedAndCutAsItAsks(): void {

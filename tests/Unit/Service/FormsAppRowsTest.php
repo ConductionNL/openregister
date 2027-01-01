@@ -47,33 +47,33 @@ class FormsAppRowsTest extends TestCase {
 
 	#[DataProvider('statuses')]
 	public function testStatus(int $state, int $expires, string $expected): void {
-		$rows = new FormsAppRows($this->createMock(IDBConnection::class));
+		$rows = new FormsAppRows(db: $this->createMock(type: IDBConnection::class));
 
-		$this->assertSame($expected, $rows->status($state, $expires));
+		$this->assertSame(expected: $expected, actual: $rows->status($state, $expires));
 	}
 
 	public function testSubmissionCountReadsTheCount(): void {
-		$result = $this->createMock(IResult::class);
+		$result = $this->createMock(type: IResult::class);
 		$result->method('fetchOne')->willReturn('7');
 		$result->expects($this->once())->method('closeCursor');
-		$expr = $this->createMock(IExpressionBuilder::class);
-		$query = $this->createMock(IQueryBuilder::class);
+		$expr = $this->createMock(type: IExpressionBuilder::class);
+		$query = $this->createMock(type: IQueryBuilder::class);
 		$query->method('createFunction')->willReturn('COUNT(*)');
 		$query->method('select')->willReturnSelf();
 		$query->method('from')->with('forms_v2_submissions')->willReturnSelf();
 		$query->method('where')->willReturnSelf();
 		$query->method('expr')->willReturn($expr);
 		$query->method('executeQuery')->willReturn($result);
-		$db = $this->createMock(IDBConnection::class);
+		$db = $this->createMock(type: IDBConnection::class);
 		$db->method('getQueryBuilder')->willReturn($query);
 
-		$this->assertSame(7, (new FormsAppRows($db))->submissionCount(3));
+		$this->assertSame(expected: 7, actual: (new FormsAppRows(db: $db))->submissionCount(3));
 	}
 
 	public function testSubmissionCountIsZeroWhenTheFormsTableIsMissing(): void {
-		$db = $this->createMock(IDBConnection::class);
+		$db = $this->createMock(type: IDBConnection::class);
 		$db->method('getQueryBuilder')->willThrowException(new \RuntimeException('no such table'));
 
-		$this->assertSame(0, (new FormsAppRows($db))->submissionCount(3));
+		$this->assertSame(expected: 0, actual: (new FormsAppRows(db: $db))->submissionCount(3));
 	}
 }

@@ -29,6 +29,7 @@ use OCP\IL10N;
 use OCP\IURLGenerator;
 use OCP\WorkflowEngine\IManager;
 use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 
 /**
@@ -38,6 +39,7 @@ use PHPUnit\Framework\TestCase;
  */
 #[CoversClass(SwitchNode::class)]
 #[CoversClass(LogicNodeBase::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Flow\FlowNodeCall::class)]
 final class SwitchNodeTest extends TestCase
 {
 
@@ -55,10 +57,10 @@ final class SwitchNodeTest extends TestCase
      */
     protected function setUp(): void
     {
-        $l10n = $this->createMock(originalClassName: IL10N::class);
+        $l10n = $this->createMock(type: IL10N::class);
         $l10n->method('t')->willReturnCallback(static fn (string $text): string => 'nl:'.$text);
 
-        $urls = $this->createMock(originalClassName: IURLGenerator::class);
+        $urls = $this->createMock(type: IURLGenerator::class);
         $urls->method('imagePath')->willReturnCallback(
             static fn (string $app, string $image): string => '/'.$app.'/img/'.$image
         );

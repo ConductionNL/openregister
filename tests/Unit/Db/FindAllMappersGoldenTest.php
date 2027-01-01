@@ -51,6 +51,7 @@ use OCP\IUser;
 use OCP\IUserSession;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\UsesClass;
+use PHPUnit\Framework\Attributes\UsesTrait;
 use PHPUnit\Framework\TestCase;
 use Psr\Container\ContainerInterface;
 use Psr\Log\NullLogger;
@@ -64,7 +65,7 @@ use OCA\OpenRegister\Db\RegisterMapperServices;
 #[CoversClass(\OCA\OpenRegister\Db\SchemaMapper::class)]
 #[CoversClass(\OCA\OpenRegister\Db\SourceMapper::class)]
 #[UsesClass(\OCA\OpenRegister\Db\Application::class)]
-#[UsesClass(\OCA\OpenRegister\Db\AuthorizationRulesTrait::class)]
+#[UsesTrait(\OCA\OpenRegister\Db\AuthorizationRulesTrait::class)]
 #[UsesClass(\OCA\OpenRegister\Db\Consumer::class)]
 #[UsesClass(\OCA\OpenRegister\Db\JsonArrayColumn::class)]
 #[UsesClass(\OCA\OpenRegister\Db\Organisation::class)]
@@ -72,10 +73,10 @@ use OCA\OpenRegister\Db\RegisterMapperServices;
 #[UsesClass(\OCA\OpenRegister\Db\RegisterMapperServices::class)]
 #[UsesClass(\OCA\OpenRegister\Db\RequestIdentityMap::class)]
 #[UsesClass(\OCA\OpenRegister\Db\Source::class)]
-#[UsesClass(\OCA\OpenRegister\Db\Tenancy\EntityRbacTrait::class)]
+#[UsesTrait(\OCA\OpenRegister\Db\Tenancy\EntityRbacTrait::class)]
 #[UsesClass(\OCA\OpenRegister\Db\Tenancy\OrganisationFilterOptions::class)]
-#[UsesClass(\OCA\OpenRegister\Db\Tenancy\OrganisationFilterTrait::class)]
-#[UsesClass(\OCA\OpenRegister\Db\Tenancy\TenancyIdentityTrait::class)]
+#[UsesTrait(\OCA\OpenRegister\Db\Tenancy\OrganisationFilterTrait::class)]
+#[UsesTrait(\OCA\OpenRegister\Db\Tenancy\TenancyIdentityTrait::class)]
 #[UsesClass(\OCA\OpenRegister\Db\Tenancy\TenancyServices::class)]
 #[UsesClass(\OCA\OpenRegister\Event\PermissionsDeclaringEvent::class)]
 #[UsesClass(\OCA\OpenRegister\Kernel\Contracts\AdministratorCheck::class)]

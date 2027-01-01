@@ -22,7 +22,6 @@ use PHPUnit\Framework\TestCase;
 /**
  * Adds the nullable configuration column to the registers table, once, and says so.
  *
- * @covers \OCA\OpenRegister\Migration\Version1Date20251220000000
  */
 final class Version1Date20251220000000Test extends TestCase {
 	use SchemaTableMockTrait;

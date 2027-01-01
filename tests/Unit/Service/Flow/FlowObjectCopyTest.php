@@ -40,8 +40,8 @@ class FlowObjectCopyTest extends TestCase {
 	private FlowObjectCopy $copy;
 
 	protected function setUp(): void {
-		$this->flows   = $this->createMock(FlowMapperInterface::class);
-		$this->objects = $this->createMock(ObjectOperationsInterface::class);
+		$this->flows   = $this->createMock(type: FlowMapperInterface::class);
+		$this->objects = $this->createMock(type: ObjectOperationsInterface::class);
 		$this->copy    = new FlowObjectCopy(flows: $this->flows, objects: $this->objects);
 	}
 
@@ -59,16 +59,16 @@ class FlowObjectCopyTest extends TestCase {
 		$this->objects->expects($this->never())->method('saveObject');
 		$run = new FlowCopyRun(apply: false);
 
-		$this->assertSame(FlowObjectCopy::WOULD_COPY, $this->copy->copy(flow: self::flow('f1'), run: $run));
-		$this->assertFalse($run->has(uuid: 'f1'));
+		$this->assertSame(expected: FlowObjectCopy::WOULD_COPY, actual: $this->copy->copy(flow: self::flow(uuid: 'f1'), run: $run));
+		$this->assertFalse(condition: $run->has(uuid: 'f1'));
 	}
 
 	public function testApplyWritesTheObjectWithItsUuidOwnerAndOrganisation(): void {
 		$this->objects->expects($this->once())->method('saveObject')
 			->with(
-				$this->callback(static fn (array $data): bool => $data['name'] === 'Flow f1' && $data['nodes'] === [['id' => 'n1']]),
+				$this->callback(callback: static fn (array $data): bool => $data['name'] === 'Flow f1' && $data['nodes'] === [['id' => 'n1']]),
 				$this->callback(
-					static fn (ObjectSaveOptions $options): bool => $options->uuid === 'f1'
+					callback: static fn (ObjectSaveOptions $options): bool => $options->uuid === 'f1'
 						&& $options->target->register === FlowObjectCopy::REGISTER
 						&& $options->target->schema === FlowObjectCopy::SCHEMA
 						&& $options->actor->owner === 'anna'
@@ -81,20 +81,20 @@ class FlowObjectCopyTest extends TestCase {
 			->willReturn(new ObjectEntity());
 		$run = new FlowCopyRun(apply: true);
 
-		$this->assertSame(FlowObjectCopy::COPIED, $this->copy->copy(flow: self::flow('f1'), run: $run));
-		$this->assertTrue($run->has(uuid: 'f1'));
+		$this->assertSame(expected: FlowObjectCopy::COPIED, actual: $this->copy->copy(flow: self::flow(uuid: 'f1'), run: $run));
+		$this->assertTrue(condition: $run->has(uuid: 'f1'));
 	}
 
 	public function testAFlowThatHasItsObjectIsNotCopiedTwice(): void {
 		$this->objects->expects($this->never())->method('saveObject');
 		$run = new FlowCopyRun(apply: true, copied: ['f1']);
 
-		$this->assertSame(FlowObjectCopy::EXISTS, $this->copy->copy(flow: self::flow('f1'), run: $run));
+		$this->assertSame(expected: FlowObjectCopy::EXISTS, actual: $this->copy->copy(flow: self::flow(uuid: 'f1'), run: $run));
 	}
 
 	public function testARowWithoutUuidIsSkipped(): void {
 		$this->objects->expects($this->never())->method('saveObject');
-		$this->assertSame(FlowObjectCopy::NO_UUID, $this->copy->copy(flow: self::flow(''), run: new FlowCopyRun(apply: true)));
+		$this->assertSame(expected: FlowObjectCopy::NO_UUID, actual: $this->copy->copy(flow: self::flow(uuid: ''), run: new FlowCopyRun(apply: true)));
 	}
 
 	public function testARunKnowsTheFlowObjectsReadUnscoped(): void {
@@ -105,16 +105,16 @@ class FlowObjectCopyTest extends TestCase {
 			->willReturn([$object, 'not an object']);
 
 		$run = $this->copy->startRun(apply: true);
-		$this->assertTrue($run->apply);
-		$this->assertTrue($run->has(uuid: 'f1'));
-		$this->assertFalse($run->has(uuid: 'f2'));
+		$this->assertTrue(condition: $run->apply);
+		$this->assertTrue(condition: $run->has(uuid: 'f1'));
+		$this->assertFalse(condition: $run->has(uuid: 'f2'));
 	}
 
 	public function testFlowsReadsEveryPage(): void {
-		$full = array_map(static fn (int $i): Flow => self::flow('f'.$i), range(1, FlowObjectCopy::PAGE));
-		$this->flows->expects($this->exactly(2))->method('findAllFlows')
-			->willReturnOnConsecutiveCalls($full, [self::flow('last')]);
+		$full = array_map(static fn (int $i): Flow => self::flow(uuid: 'f'.$i), range(1, FlowObjectCopy::PAGE));
+		$this->flows->expects($this->exactly(count: 2))->method('findAllFlows')
+			->willReturnOnConsecutiveCalls($full, [self::flow(uuid: 'last')]);
 
-		$this->assertCount((FlowObjectCopy::PAGE + 1), $this->copy->flows());
+		$this->assertCount(expectedCount: (FlowObjectCopy::PAGE + 1), haystack: $this->copy->flows());
 	}
 }

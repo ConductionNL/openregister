@@ -25,10 +25,13 @@ namespace OCA\OpenRegister\Tests\Unit\Service\Shacl\Constraint;
 use EasyRdf\Graph;
 use EasyRdf\Literal;
 use EasyRdf\Resource;
+use OCA\OpenRegister\Service\Shacl\Constraint\ConstraintInput;
 use OCA\OpenRegister\Service\Shacl\Constraint\MaxCountConstraint;
 use OCA\OpenRegister\Service\Shacl\Constraint\MinCountConstraint;
+use OCA\OpenRegister\Service\Shacl\Constraint\ValueNodes;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\DataProvider;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 
 /**
@@ -39,6 +42,8 @@ use PHPUnit\Framework\TestCase;
  */
 #[CoversClass(MinCountConstraint::class)]
 #[CoversClass(MaxCountConstraint::class)]
+#[UsesClass(ConstraintInput::class)]
+#[UsesClass(ValueNodes::class)]
 final class CountConstraintsTest extends TestCase {
 
 	private const SH = 'http://www.w3.org/ns/shacl#';
@@ -65,7 +70,9 @@ final class CountConstraintsTest extends TestCase {
 			$parameters[$component->parameters()[0]] = [['type' => 'literal', 'value' => $bound]];
 		}
 
-		return $component->validate($graph, $focus, $values, $parameters);
+		$input = new ConstraintInput(data: $graph, nodes: new ValueNodes(focus: $focus, values: $values));
+
+		return $component->validate(input: $input, parameters: $parameters);
 	}//end resultsOf()
 
 	/**
@@ -109,7 +116,7 @@ final class CountConstraintsTest extends TestCase {
 	 * @return void
 	 */
 	#[DataProvider('minCases')]
-	public function testMinCount(int $count, ?string $bound, bool $reports): void {
+	public function testTooFewValuesBreakMinCount(int $count, ?string $bound, bool $reports): void {
 		$results = $this->resultsOf(new MinCountConstraint(), $count, $bound);
 
 		if ($reports === true) {
@@ -118,7 +125,7 @@ final class CountConstraintsTest extends TestCase {
 		}
 
 		$this->assertSame([], $results);
-	}//end testMinCount()
+	}//end testTooFewValuesBreakMinCount()
 
 	/**
 	 * Value-node counts against a bound, and whether sh:maxCount reports.
@@ -146,7 +153,7 @@ final class CountConstraintsTest extends TestCase {
 	 * @return void
 	 */
 	#[DataProvider('maxCases')]
-	public function testMaxCount(int $count, ?string $bound, bool $reports): void {
+	public function testTooManyValuesBreakMaxCount(int $count, ?string $bound, bool $reports): void {
 		$results = $this->resultsOf(new MaxCountConstraint(), $count, $bound);
 
 		if ($reports === true) {
@@ -155,5 +162,5 @@ final class CountConstraintsTest extends TestCase {
 		}
 
 		$this->assertSame([], $results);
-	}//end testMaxCount()
+	}//end testTooManyValuesBreakMaxCount()
 }//end class

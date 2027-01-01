@@ -24,7 +24,6 @@ declare(strict_types=1);
 
 namespace OCA\OpenRegister\Service\Shacl\Constraint;
 
-use EasyRdf\Graph;
 use EasyRdf\Literal;
 use EasyRdf\Resource;
 
@@ -42,6 +41,8 @@ interface ConstraintComponent {
 	 * The component IRI, for example sh:MinCountConstraintComponent.
 	 *
 	 * @return string
+	 *
+	 * @spec openspec/changes/shacl-validation/specs/shacl-validation/spec.md
 	 */
 	public function iri(): string;
 
@@ -49,18 +50,20 @@ interface ConstraintComponent {
 	 * The parameter IRIs; a shape uses the component when it declares the first.
 	 *
 	 * @return array<int, string>
+	 *
+	 * @spec openspec/changes/shacl-validation/specs/shacl-validation/spec.md
 	 */
 	public function parameters(): array;
 
 	/**
 	 * The results for one focus node.
 	 *
-	 * @param Graph                                     $data       The data graph.
-	 * @param Resource|Literal                          $focus      The focus node.
-	 * @param array<int, Resource|Literal>              $values     The value nodes.
+	 * @param ConstraintInput                                  $input      The data graph, the focus node and its value nodes.
 	 * @param array<string, array<int, array<string, string>>> $parameters The parameter values as RDF/PHP terms, by parameter IRI.
 	 *
 	 * @return array<int, Resource|Literal|null>
+	 *
+	 * @spec openspec/changes/shacl-validation/specs/shacl-validation/spec.md
 	 */
-	public function validate(Graph $data, Resource|Literal $focus, array $values, array $parameters): array;
+	public function validate(ConstraintInput $input, array $parameters): array;
 }//end interface

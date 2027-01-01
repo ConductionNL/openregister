@@ -442,9 +442,10 @@ class MoveObject implements MoveObjectInterface {
 		$target = $move->target->ids();
 		try {
 			$this->relations->rewrite(
-				uuid: (string)$move->object->getUuid(),
-				register: (int)$target['register'],
-				schema: (int)$target['schema']
+				moved: new MovedObject(
+					uuid: (string)$move->object->getUuid(),
+					to: new ObjectAddress(register: (int)$target['register'], schema: (int)$target['schema'])
+				)
 			);
 		} catch (Throwable $e) {
 			$this->warnRelationsNotRewritten(move: $move, error: $e);

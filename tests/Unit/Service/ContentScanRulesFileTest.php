@@ -21,6 +21,7 @@ declare(strict_types=1);
 namespace OCA\OpenRegister\Tests\Unit\Service;
 
 use OCA\OpenRegister\Service\ContentScanService;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\NullLogger;
 
@@ -28,9 +29,8 @@ use Psr\Log\NullLogger;
  * The rule table moved from a class constant to content-scan-rules.json. The
  * constant's references to the severity constants and PHP's own parsing of
  * the regexes no longer check the data, so these tests do.
- *
- * @covers \OCA\OpenRegister\Service\ContentScanService
  */
+#[CoversClass(\OCA\OpenRegister\Service\ContentScanService::class)]
 final class ContentScanRulesFileTest extends TestCase {
 
 	/**

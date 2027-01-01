@@ -16,6 +16,8 @@ use OCA\OpenRegister\Db\ObjectEntity;
 use OCA\OpenRegister\Db\Schema;
 use OCA\OpenRegister\Db\SchemaMapperInterface;
 use OCA\OpenRegister\Listener\ConsentSchemaProperties;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 
@@ -23,9 +25,10 @@ use PHPUnit\Framework\TestCase;
  * The consent-annotated properties of an object's schema: every property
  * whose definition carries an x-openregister-consent array, by name, and
  * nothing for an object without a schema.
- *
- * @covers \OCA\OpenRegister\Listener\ConsentSchemaProperties
  */
+#[CoversClass(\OCA\OpenRegister\Listener\ConsentSchemaProperties::class)]
+#[UsesClass(\OCA\OpenRegister\Db\ObjectEntity::class)]
+#[UsesClass(\OCA\OpenRegister\Db\Schema::class)]
 class ConsentSchemaPropertiesTest extends TestCase {
 
 	/**

@@ -59,14 +59,13 @@ use OCA\OpenRegister\Service\Gdpr\Retention\RetentionSweepInterface;
 use OCA\OpenRegister\Service\Gdpr\Retention\RetentionSweepService;
 use OCA\OpenRegister\Service\Rbac\ExternalGrantLapseNotifier;
 use OCA\OpenRegister\Kernel\Contracts\Core\ExternalGrantLapseNotifierInterface;
+use PHPUnit\Framework\Attributes\CoversNothing;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 use RecursiveDirectoryIterator;
 use RecursiveIteratorIterator;
 
-/**
- * @coversNothing
- */
+#[CoversNothing]
 final class C07InterfaceBindingsTest extends TestCase {
 
 	/**
@@ -99,9 +98,9 @@ final class C07InterfaceBindingsTest extends TestCase {
 	 *
 	 * AuditTrailMapper is Compliance's class; AuditTrailMapperInterface counts to Core.
 	 * The design (functional-areas-depend-in-one-direction, contracts/core.md section 3.2)
-	 * has Compliance's own callers use the mapper directly, so the Compliance job bags
-	 * below name it instead of reaching Core through the interface. Every other
-	 * background job still types against the interface.
+	 * allowed Compliance's own jobs to use the mapper directly. None does any more:
+	 * LogCleanUpTrails types against the interface too, so the list is empty and
+	 * every background job types against the interface.
 	 *
 	 * @var array<class-string, list<string>>
 	 */
@@ -190,6 +189,8 @@ final class C07InterfaceBindingsTest extends TestCase {
 	 * @return void
 	 */
 	public function testEveryOwnAreaJobFileStillNamesItsClass(): void {
+		// With no exception left the walk asserts nothing; count the walk itself.
+		$this->addToAssertionCount(1);
 		foreach (self::OWN_AREA_JOB_FILES as $class => $files) {
 			$naming = $this->filesNaming(class: $class, prefix: 'BackgroundJob/');
 			foreach ($files as $file) {

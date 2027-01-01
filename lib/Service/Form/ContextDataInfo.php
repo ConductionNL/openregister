@@ -30,7 +30,7 @@ use Opis\JsonSchema\ValidationContext;
  * data, its type, the root, its path and the same for every parent context.
  * Gives the same result as DataInfo::fromContext().
  *
- * @spec openspec/changes/or-form-and-journey-registry/specs/form-and-journey-registry/spec.md#requirement-a-form-body-must-validate-through-the-canonical-manifest-validator
+ * @spec openspec/specs/form-and-journey-registry/spec.md#requirement-a-form-body-must-validate-through-the-canonical-manifest-validator
  */
 final class ContextDataInfo {
 
@@ -41,7 +41,7 @@ final class ContextDataInfo {
 	 *
 	 * @return DataInfo
 	 *
-	 * @spec openspec/changes/or-form-and-journey-registry/specs/form-and-journey-registry/spec.md#requirement-a-form-body-must-validate-through-the-canonical-manifest-validator
+	 * @spec openspec/specs/form-and-journey-registry/spec.md#requirement-a-form-body-must-validate-through-the-canonical-manifest-validator
 	 */
 	public function of(ValidationContext $context): DataInfo {
 		$parent     = $context->parent();

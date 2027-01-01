@@ -30,7 +30,8 @@ use OCA\OpenRegister\Search\Service\Reporting\ReportMultiValueGroups;
 use OCA\OpenRegister\Search\Service\Reporting\ReportRollUpSection;
 use OCA\OpenRegister\Search\Service\Reporting\ReportRowReader;
 use OCA\OpenRegister\Search\Service\Reporting\ReportVocabularyRows;
-use OCA\OpenRegister\Service\Aggregation\AggregationRunnerInterface;
+use OCA\OpenRegister\Kernel\Contracts\Core\AggregationRunnerInterface;
+use OCP\IL10N;
 use PHPUnit\Framework\TestCase;
 
 /**
@@ -67,7 +68,7 @@ class ReportGroupedExtrasTest extends TestCase {
 				$this->createMock(TimeseriesRequestValidator::class)
 			)
 		);
-		$rollUps = new ReportRollUpSection($this->createMock(ReportRowReader::class));
+		$rollUps = new ReportRollUpSection($this->createMock(ReportRowReader::class), $this->createMock(IL10N::class));
 
 		$extras = new ReportGroupedExtras($vocabulary, $multiValue, $rollUps);
 
@@ -82,7 +83,7 @@ class ReportGroupedExtrasTest extends TestCase {
 	 * @return void
 	 */
 	public function testOneHelperAloneLeavesTheOthersAbsent(): void {
-		$rollUps = new ReportRollUpSection($this->createMock(ReportRowReader::class));
+		$rollUps = new ReportRollUpSection($this->createMock(ReportRowReader::class), $this->createMock(IL10N::class));
 
 		$extras = new ReportGroupedExtras(rollUps: $rollUps);
 

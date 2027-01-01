@@ -16,8 +16,6 @@ use PHPUnit\Framework\TestCase;
 /**
  * The processing log table.
  *
- * @covers \OCA\OpenRegister\Migration\Version1Date20260614000000
- *
  * @spec openspec/changes/unit-test-coverage/tasks.md
  */
 class Version1Date20260614000000Test extends TestCase {

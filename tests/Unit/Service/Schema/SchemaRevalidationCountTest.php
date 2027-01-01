@@ -59,8 +59,8 @@ class SchemaRevalidationCountTest extends TestCase {
 	 * @return void
 	 */
 	protected function setUp(): void {
-		$this->runMapper   = $this->createMock(originalClassName: SchemaRunMapperInterface::class);
-		$this->entryMapper = $this->createMock(originalClassName: SchemaRunEntryMapperInterface::class);
+		$this->runMapper   = $this->createMock(type: SchemaRunMapperInterface::class);
+		$this->entryMapper = $this->createMock(type: SchemaRunEntryMapperInterface::class);
 	}//end setUp()
 
 	/**
@@ -72,8 +72,8 @@ class SchemaRevalidationCountTest extends TestCase {
 		$runs = new SchemaPopulationRuns(
 			runMapper: $this->runMapper,
 			runEntryMapper: $this->entryMapper,
-			schemaMapper: $this->createMock(originalClassName: SchemaMapperInterface::class),
-			objectSource: $this->createMock(originalClassName: ObjectOperationsInterface::class)
+			schemaMapper: $this->createMock(type: SchemaMapperInterface::class),
+			objectSource: $this->createMock(type: ObjectOperationsInterface::class)
 		);
 		return new SchemaRevalidationCount(runs: $runs);
 	}//end count()

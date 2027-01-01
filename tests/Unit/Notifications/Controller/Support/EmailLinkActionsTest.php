@@ -61,6 +61,9 @@ use Psr\Log\LoggerInterface;
 #[UsesClass(ListQuery::class)]
 #[UsesClass(ObjectRef::class)]
 #[UsesClass(PermissionAsk::class)]
+#[UsesClass(\OCA\OpenRegister\Db\EmailLink::class)]
+#[UsesClass(\OCA\OpenRegister\Db\ObjectEntity::class)]
+#[UsesClass(\OCA\OpenRegister\Db\Schema::class)]
 final class EmailLinkActionsTest extends TestCase {
 
 	/**

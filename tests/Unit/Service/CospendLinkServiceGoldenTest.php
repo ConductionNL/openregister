@@ -55,6 +55,7 @@ if (class_exists('OCA\\Cospend\\Service\\ProjectService') === false) {
 #[UsesClass(\OCA\OpenRegister\Db\TypedFieldsJson::class)]
 #[UsesClass(\OCA\OpenRegister\Service\CospendProjectDraft::class)]
 #[UsesClass(\OCA\OpenRegister\Service\LinkServiceRuntime::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\AppInfo\ClassAliasMap::class)]
 class CospendLinkServiceGoldenTest extends TestCase {
 
 	private const FIXTURE = __DIR__ . '/fixtures/cospend-link-service-golden.json';

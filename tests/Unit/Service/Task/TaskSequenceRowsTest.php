@@ -20,15 +20,15 @@ use OCA\OpenRegister\Service\Task\ResolvedChain;
 use OCA\OpenRegister\Service\Task\SequenceAnchor;
 use OCA\OpenRegister\Service\Task\SequenceProvenance;
 use OCA\OpenRegister\Service\Task\TaskSequenceRows;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use Symfony\Component\Uid\Uuid;
 
-/**
- * @covers \OCA\OpenRegister\Service\Task\TaskSequenceRows
- * @uses   \OCA\OpenRegister\Service\Task\ResolvedChain
- * @uses   \OCA\OpenRegister\Service\Task\SequenceAnchor
- * @uses   \OCA\OpenRegister\Service\Task\SequenceProvenance
- */
+#[UsesClass(\OCA\OpenRegister\Service\Task\ResolvedChain::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Task\SequenceAnchor::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Task\SequenceProvenance::class)]
+#[CoversClass(\OCA\OpenRegister\Service\Task\TaskSequenceRows::class)]
 final class TaskSequenceRowsTest extends TestCase {
 
 	/**

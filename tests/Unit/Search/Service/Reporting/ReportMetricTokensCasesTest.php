@@ -23,13 +23,13 @@ namespace OCA\OpenRegister\Tests\Unit\Search\Service\Reporting;
 
 use InvalidArgumentException;
 use OCA\OpenRegister\Search\Service\Reporting\ReportMetricTokens;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 
 /**
  * Each token kind, the whitespace between tokens, and the two refusals.
- *
- * @covers \OCA\OpenRegister\Search\Service\Reporting\ReportMetricTokens
  */
+#[CoversClass(\OCA\OpenRegister\Search\Service\Reporting\ReportMetricTokens::class)]
 final class ReportMetricTokensCasesTest extends TestCase {
 
 	/**

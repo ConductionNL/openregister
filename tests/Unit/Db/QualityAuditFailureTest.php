@@ -24,13 +24,13 @@ namespace OCA\OpenRegister\Tests\Unit\Db;
 // phpcs:disable PEAR.Commenting.FunctionComment.Missing -- arrange/act/assert PHPUnit conventions.
 
 use OCA\OpenRegister\Db\QualityAuditFailure;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 
 /**
  * A quality audit failure names the record and the rules it failed, and hydrates from a database row.
- *
- * @covers \OCA\OpenRegister\Db\QualityAuditFailure
  */
+#[CoversClass(\OCA\OpenRegister\Db\QualityAuditFailure::class)]
 class QualityAuditFailureTest extends TestCase {
 
 	public function testItSerialisesTheRecordAndItsFailedRules(): void {

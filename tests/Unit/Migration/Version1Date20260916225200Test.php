@@ -22,7 +22,6 @@ use PHPUnit\Framework\TestCase;
 /**
  * Adds the consumer column to the audit trails and its index, each only when missing.
  *
- * @covers \OCA\OpenRegister\Migration\Version1Date20260916225200
  */
 final class Version1Date20260916225200Test extends TestCase {
 	use SchemaTableMockTrait;

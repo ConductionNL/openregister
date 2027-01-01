@@ -22,7 +22,6 @@ use PHPUnit\Framework\TestCase;
 /**
  * Adds the nullable sender name to the email links table, once.
  *
- * @covers \OCA\OpenRegister\Migration\Version1Date20261028180000
  */
 final class Version1Date20261028180000Test extends TestCase {
 	use SchemaTableMockTrait;

@@ -681,7 +681,7 @@ class TimelineEntriesController extends Controller {
 	 * @no-admin-idor-exempt Takes a TERM, never an object id, so there is no
 	 * caller-supplied id to scope. The per-object predicate is enforced two hops
 	 * out, which is why it is not visible in this body:
-	 * TimelineEntrySearchService::objectFor() resolves EVERY hit's object through
+	 * TimelineHitObjects::objectFor() resolves EVERY hit's object through
 	 * ObjectService::find() with `_rbac: true` and `_multitenancy: true` — the
 	 * same read every other caller of an object goes through — and drops the hit
 	 * when that read refuses or answers null. The entry's internal or public flag

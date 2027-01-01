@@ -39,6 +39,7 @@ use OCP\IUser;
 use OCP\IUserSession;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\UsesClass;
+use PHPUnit\Framework\Attributes\UsesTrait;
 use PHPUnit\Framework\MockObject\MockObject;
 
 #[CoversClass(\OCA\OpenRegister\Controller\TimeTrackerLinksController::class)]
@@ -46,7 +47,7 @@ use PHPUnit\Framework\MockObject\MockObject;
 #[UsesClass(\OCA\OpenRegister\Controller\Support\ObjectLinkRoute::class)]
 #[UsesClass(\OCA\OpenRegister\Controller\Support\TimeCaptureEndpoint::class)]
 #[UsesClass(\OCA\OpenRegister\Controller\Support\TimeTrackerLinksControllerServices::class)]
-#[UsesClass(\OCA\OpenRegister\Controller\Trait\ObjectLinkActionsTrait::class)]
+#[UsesTrait(\OCA\OpenRegister\Controller\Trait\ObjectLinkActionsTrait::class)]
 #[UsesClass(\OCA\OpenRegister\Db\ObjectEntity::class)]
 #[UsesClass(\OCA\OpenRegister\Db\SyncRecord::class)]
 #[UsesClass(\OCA\OpenRegister\Db\TimeTrackerLink::class)]
@@ -56,7 +57,7 @@ use PHPUnit\Framework\MockObject\MockObject;
 #[UsesClass(\OCA\OpenRegister\Service\CapturedTime::class)]
 #[UsesClass(\OCA\OpenRegister\Service\Integration\IntegrationCreateIdempotency::class)]
 #[UsesClass(\OCA\OpenRegister\Service\LinkTarget::class)]
-#[UsesClass(\OCA\OpenRegister\Controller\Trait\ResolvesLinkedObjectTrait::class)]
+#[UsesTrait(\OCA\OpenRegister\Controller\Trait\ResolvesLinkedObjectTrait::class)]
 #[UsesClass(\OCA\OpenRegister\Service\Integration\IntegrationCreateRequest::class)]
 class TimeTrackerLinksControllerCaptureTimeTest extends LinkedSourceGoldenTestCase {
 

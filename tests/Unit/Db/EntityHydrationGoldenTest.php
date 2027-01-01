@@ -26,6 +26,7 @@ namespace OCA\OpenRegister\Tests\Unit\Db;
 use DateTime;
 use OCP\AppFramework\Db\Entity;
 use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\CoversTrait;
 use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 
@@ -54,9 +55,9 @@ use PHPUnit\Framework\TestCase;
 #[CoversClass(\OCA\OpenRegister\Db\Source::class)]
 #[CoversClass(\OCA\OpenRegister\Db\SubjectExport::class)]
 #[CoversClass(\OCA\OpenRegister\Db\SyncRecord::class)]
-#[CoversClass(\OCA\OpenRegister\Db\JsonFieldsTrait::class)]
-#[CoversClass(\OCA\OpenRegister\Db\HydrateEmptyJsonAsNullTrait::class)]
-#[CoversClass(\OCA\OpenRegister\Db\HydrateBySettersTrait::class)]
+#[CoversTrait(\OCA\OpenRegister\Db\JsonFieldsTrait::class)]
+#[CoversTrait(\OCA\OpenRegister\Db\HydrateEmptyJsonAsNullTrait::class)]
+#[CoversTrait(\OCA\OpenRegister\Db\HydrateBySettersTrait::class)]
 #[UsesClass(\OCA\OpenRegister\Db\TypedFieldsJson::class)]
 #[UsesClass(\OCA\OpenRegister\Db\HydrationKey::class)]
 class EntityHydrationGoldenTest extends TestCase {

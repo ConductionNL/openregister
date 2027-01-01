@@ -23,6 +23,7 @@ declare(strict_types=1);
 namespace OCA\OpenRegister\Tests\Unit\Service\Object;
 
 use OCA\OpenRegister\Db\MagicMapper;
+use OCA\OpenRegister\Db\Schema;
 use OCA\OpenRegister\Db\SchemaMapperInterface;
 use OCA\OpenRegister\Service\Object\FacetLookups;
 use OCA\OpenRegister\Service\Object\FacetSchemaScope;
@@ -61,5 +62,25 @@ final class FacetSchemaScopeTest extends TestCase {
 		$this->schemas->expects($this->once())->method('findAll')->willReturn(['all']);
 
 		$this->assertSame(['all'], $this->scope()->forQuery([]));
+	}
+
+	public function testOneSchemaIdIsLoadedWithoutRbac(): void {
+		$schema = $this->createMock(Schema::class);
+		$this->schemas->expects($this->once())->method('find')->with(9, [], false, false)->willReturn($schema);
+
+		$this->assertSame([$schema], $this->scope()->forQuery(['@self' => ['schema' => 9]]));
+	}
+
+	public function testAListOfRegistersDoesNotScopeASlug(): void {
+		$schema = $this->createMock(Schema::class);
+		$this->schemas->expects($this->once())->method('find')->with('permit', [], false, false)->willReturn($schema);
+
+		$this->assertSame([$schema], $this->scope()->forQuery(['@self' => ['schema' => 'permit', 'register' => [1, 2]]]));
+	}
+
+	public function testASchemaThatCannotBeLoadedScopesToNone(): void {
+		$this->schemas->method('find')->willThrowException(new \Exception('not found'));
+
+		$this->assertSame([], $this->scope()->forQuery(['@self' => ['schema' => 9]]));
 	}
 }

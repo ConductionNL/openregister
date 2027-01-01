@@ -53,6 +53,7 @@ use RuntimeException;
 #[UsesClass(\OCA\OpenRegister\Controller\Support\ContactsPlatform::class)]
 #[UsesClass(\OCA\OpenRegister\Service\Object\PermissionCheckOptions::class)]
 #[UsesClass(\OCA\OpenRegister\AppInfo\ClassAliasMap::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Controller\Support\ContactLinkActions::class)]
 class ContactsControllerCasesObjectsTest extends TestCase {
 	/**
 	 * The contact service double.

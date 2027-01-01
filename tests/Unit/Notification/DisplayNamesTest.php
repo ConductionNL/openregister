@@ -16,11 +16,10 @@ namespace OCA\OpenRegister\Tests\Unit\Notification;
 use OCA\OpenRegister\Notification\DisplayNames;
 use OCP\IUser;
 use OCP\IUserManager;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 
-/**
- * @covers \OCA\OpenRegister\Notification\DisplayNames
- */
+#[CoversClass(\OCA\OpenRegister\Notification\DisplayNames::class)]
 final class DisplayNamesTest extends TestCase {
 
 	/**

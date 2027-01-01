@@ -21,29 +21,32 @@ declare(strict_types=1);
 namespace OCA\OpenRegister\Tests\Unit\Service;
 
 use OCA\OpenRegister\Db\ObjectEntity;
-use OCA\OpenRegister\Db\VerwerkingsactiviteitMapperInterface;
+use OCA\OpenRegister\Db\ProcessingActivityMapperInterface;
 use OCA\OpenRegister\Kernel\Contracts\Core\ObjectReaderInterface;
 use OCA\OpenRegister\Kernel\Contracts\Core\ObjectWriterInterface;
 use OCA\OpenRegister\Service\Archival\ArchivalRetentionGuard;
 use OCA\OpenRegister\Service\DsarErasureRun;
 use OCA\OpenRegister\Service\DsarErasureStep;
+use OCA\OpenRegister\Service\DsarObjectAccess;
 use OCA\OpenRegister\Service\DsarStores;
 use OCP\AppFramework\Db\DoesNotExistException;
 use OCP\IAppConfig;
 use OCP\IDBConnection;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 use RuntimeException;
 
 /**
- * @covers \OCA\OpenRegister\Service\DsarErasureStep
- * @uses   \OCA\OpenRegister\Service\DsarErasureRun
- * @uses   \OCA\OpenRegister\Service\DsarStores
- * @uses   \OCA\OpenRegister\Db\ObjectEntity
- *
  * @spec openspec/specs/gdpr-data-subject-rights/spec.md
  */
+#[UsesClass(\OCA\OpenRegister\Service\DsarErasureRun::class)]
+#[UsesClass(\OCA\OpenRegister\Service\DsarStores::class)]
+#[UsesClass(\OCA\OpenRegister\Service\DsarObjectAccess::class)]
+#[UsesClass(\OCA\OpenRegister\Db\ObjectEntity::class)]
+#[CoversClass(\OCA\OpenRegister\Service\DsarErasureStep::class)]
 final class DsarErasureStepTest extends TestCase {
 
 	/**
@@ -89,9 +92,8 @@ final class DsarErasureStepTest extends TestCase {
 
 		$stores = new DsarStores(
 			db: $this->createMock(IDBConnection::class),
-			objects: $this->objects,
-			writer: $this->writer,
-			vrwMapper: $this->createMock(VerwerkingsactiviteitMapperInterface::class),
+			access: new DsarObjectAccess(objects: $this->objects, writer: $this->writer),
+			vrwMapper: $this->createMock(ProcessingActivityMapperInterface::class),
 			appConfig: $this->createMock(IAppConfig::class)
 		);
 
