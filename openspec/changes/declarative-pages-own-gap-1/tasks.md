@@ -49,3 +49,18 @@ Checked on the stack (rc-7, same run). `/objects/4/8` lists the objects, and a r
 The banner on `/organisation` showed the active organisation's name in white on its light background. It now uses `--color-primary-light-text`. The same bug is in the old view on main.
 
 Reverted the `objectDetail` Lock and Unlock header actions in the same run. `CnActionButtons` hands the page's record to the dispatcher only for `type: "object-op"` actions (`recordObjectOpContext`), so a named-handler header action gets no `item`, and the lock dialog opened with no object. That also explains the `{name}` above. The options are a nextcloud-vue story that passes the record as `item` to named handlers on a detail page, or an `object-op` for lock and unlock if the library has one. Check the dispatcher's object-op list first.
+
+## Gap check for ObjectDetails (rc-7, 1 Jan 2027, second run)
+
+`objectDetail` today declares `register`, `schema`, `sidebar: true` and one body widget (`object-flow-runs`); it has no header actions. `ObjectDetails.vue` (2,696 lines, unrouted) still carries these functions, each to be checked against the library's detail page and sidebar before the file is deleted:
+
+- Lock banner and Unlock (`lockInfo`, `lockNotice`, `unlockRecord`): needs the record passed to named header actions on a detail page (nextcloud-vue), see the correction comment on #21665.
+- Follow and mark unread (`followToggle`, `loadFollowContext`, `markUnread`, `unreadBadges`).
+- Handoffs (`loadHandoffs`, `executeHandoff`, `runHandoff`).
+- Translation (`openTranslate`, `saveTranslations`, `loadTranslationFacts`).
+- PDF export (`exportPdf`).
+- Open task count (`countOpenTasks`).
+- Live updates (`subscribeLive` and its helpers).
+- Files, audit trail and relations tabs (`getFiles`, `getAuditTrails`, relations paging): expected to be covered by `CnObjectSidebar`; verify.
+
+Next: confirm each against the sidebar and the detail page in a browser on the reference stack, open one story per real gap under the declarative-pages epic, then delete `ObjectsList.vue` and `ObjectDetails.vue` with their specs.
