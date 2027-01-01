@@ -2560,3 +2560,5 @@ pat-check cb as=clydebarcode-conduction expected=clydebarcode-conduction pat=pre
 2027-01-01T09:38:13Z cb-1 start pat-check cb as=clydebarcode-conduction expected=clydebarcode-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL config skill:yes reviewskill:yes
 - 2027-01-01T10:15:27Z cb-1 end ConductionNL/openregister#21984 + #21334 conflicts resolved (class alias files) and gates re-run; approved portaliq#6123, pipelinq#6826 and #6833, openregister#23550, decidiq#3728 (twice), dossiq#11204, filinq#3480, learniq#4616
 - 2027-01-01T10:15:27Z cb-1 run-end 40m reason:other: review queue emptied (remaining PRs held by siblings), no story started; remaining red on my PRs is the main-wide ratchet check stories:none
+2027-01-01T12:37:59Z cb-1 budget-stop n/a/99
+- 2027-01-01T12:37:59Z cb-1 run-end 1m reason:budget week 99% stories:none

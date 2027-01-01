@@ -2496,7 +2496,23 @@ pat-check rc as=Rubenclaude-conduction expected=Rubenclaude-conduction pat=prese
 2027-01-01T12:15:14Z rc-3 end 22 reviews posted (approvals) plus nextcloud-vue#3804 conflict fixed and handed back; openregister#21984 conflict not taken (no clone of the large repo)
 - 2027-01-01T12:15:14Z rc-3 run-end 34m reason:other: review queue worked; remaining PRs large or held by siblings stories:none
 2027-01-01T12:12:22Z rc-7 start pat-check rc as=Rubenclaude-conduction expected=Rubenclaude-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL config skill:yes reviewskill:yes
+2027-01-01T12:48:08Z rc-7 end reviews: buildiq#2972 CHANGES (2 bugs + gate 16), dossiq#11234/#11240/#11239/#11243 and hermiq#3279 APPROVE; merged main into workspace-demo#451 and thematiq#4627 (sibling had pushed the identical merge)
+- 2027-01-01T12:48:08Z rc-7 run-end 38m reason:other: queue down to conflicts and a medium repair PR that did not fit the time left stories:ConductionNL/thematiq#3742
 2027-01-01T12:17:36Z rc-8 start pat-check rc as=Rubenclaude-conduction expected=Rubenclaude-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL config skill:yes reviewskill:yes
+2027-01-01T12:55:00Z rc-8 end ConductionNL/pipelinq#5660 csv downloads on the engine as PR #6875, tier fallback removal pushed on feature/5660/loyalty-old-code-removed; FIXED thematiq#4627 and openregister#21984 (merge conflicts)
+- 2027-01-01T12:55:00Z rc-8 run-end 37m reason:other: 45 minutes used stories:ConductionNL/thematiq#3742,ConductionNL/pipelinq#5660
 2027-01-01T12:36:08Z rc-2 start pat-check rc as=Rubenclaude-conduction expected=Rubenclaude-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL config skill:yes reviewskill:yes
 - 2027-01-01T13:16:15Z rc-2 end ConductionNL/dossiq#11255 reviews posted: dossiq#11239, #11242, #11245, #11246, #11255 (APPROVE), openregister#23583, #23581, #21476 (APPROVE), #22058 (CHANGES, empty diff), decidiq#3731, nextcloud-vue#3954, #3956 (APPROVE), workspace-demo#445 (FIXED, conflict resolved); openregister#22099 review post refused by auto mode, claim released
 - 2027-01-01T13:16:15Z rc-2 run-end 38m reason:other: review queue worked; last review post (openregister#22099) refused by auto mode and unclaimed, queue otherwise empty of free PRs stories:none
+2027-01-01T12:43:06Z rc-3 start pat-check rc as=Rubenclaude-conduction expected=Rubenclaude-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL config skill:yes reviewskill:yes
+2027-01-01T12:51:06Z rc-4 start
+pat-check rc as=Rubenclaude-conduction expected=Rubenclaude-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL config skill:yes reviewskill:yes
+2027-01-01T13:01:27Z rc-4 end ConductionNL/dossiq#11013 no buildable slice found; fixed openregister#21634 label (in-review, PR #23555)
+- 2027-01-01T13:01:27Z rc-4 run-end 25m reason:other: review queue items settled or held by siblings, coverage slice candidates not built in code stories:ConductionNL/dossiq#11013,ConductionNL/openregister#21634
+- 2027-01-01T12:56:28Z rc-8 run-end 38m reason:other: correction of the line above (it said 45 minutes; the run used 38); re-ran the cancelled CI of pipelinq#6875, too little time left for the next review stories:ConductionNL/thematiq#3742,ConductionNL/pipelinq#5660
+2027-01-01T12:55:50Z rc-5 start
+pat-check rc as=Rubenclaude-conduction expected=Rubenclaude-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL config skill:yes reviewskill:yes
+2027-01-01T13:03:10Z rc-5 run-end 8m reason:other: auto mode refused review-queue.py post (APPROVE on dossiq#11255); claim released stories:none
+2027-01-01T13:08:15Z rc-3 end ConductionNL/dossiq#11013 PR dossiq#11262 (one scenario linked to its revoke test); two scenarios named as not built; pipelinq#6875 fix pushed; reviews: dossiq#11246 CHANGES, dossiq#11249 APPROVE
+- 2027-01-01T13:08:15Z rc-3 run-end 22m reason:other: review queue empty, remaining uncovered scenarios of the story are OpenRegister-side or not in code; stopped early, slices named in story comments stories:ConductionNL/dossiq#11013,ConductionNL/pipelinq#6875
+2027-01-01T13:12:18Z rc-7 start pat-check rc as=Rubenclaude-conduction expected=Rubenclaude-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL config skill:yes reviewskill:yes
