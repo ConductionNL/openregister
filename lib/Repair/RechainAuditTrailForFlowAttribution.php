@@ -54,6 +54,8 @@ namespace OCA\OpenRegister\Repair;
 
 use DateTime;
 use OCA\OpenRegister\Db\AuditTrail;
+use OCA\OpenRegister\Repair\Support\AuditRechainSources;
+use OCA\OpenRegister\Repair\Support\RepairRuntime;
 use OCA\OpenRegister\Service\AuditCanonicalV1;
 use OCA\OpenRegister\Service\AuditRechainInterface;
 use OCP\DB\QueryBuilder\IQueryBuilder;
@@ -98,19 +100,47 @@ class RechainAuditTrailForFlowAttribution implements IRepairStep {
 	private const WINDOW = 500;
 
 	/**
+	 * Reads the audit rows to verify.
+	 *
+	 * @var IDBConnection
+	 */
+	private readonly IDBConnection $db;
+
+	/**
+	 * Stores the verdict and the done-marker.
+	 *
+	 * @var IAppConfig
+	 */
+	private readonly IAppConfig $config;
+
+	/**
+	 * Records the verdict in the log.
+	 *
+	 * @var LoggerInterface
+	 */
+	private readonly LoggerInterface $logger;
+
+	/**
+	 * Performs the re-seal.
+	 *
+	 * @var AuditRechainInterface
+	 */
+	private readonly AuditRechainInterface $hashes;
+
+	/**
 	 * Constructor.
 	 *
-	 * @param IDBConnection         $db     Reads the audit rows to verify.
-	 * @param IAppConfig            $config Stores the verdict and the done-marker.
-	 * @param LoggerInterface       $logger Records the verdict in the log.
-	 * @param AuditRechainInterface $hashes Performs the re-seal.
+	 * @param AuditRechainSources $sources The audit rows to verify and the re-seal service.
+	 * @param RepairRuntime       $runtime The app config holding the verdict and done-marker, and the logger.
 	 */
 	public function __construct(
-		private readonly IDBConnection $db,
-		private readonly IAppConfig $config,
-		private readonly LoggerInterface $logger,
-		private readonly AuditRechainInterface $hashes,
+		AuditRechainSources $sources,
+		RepairRuntime $runtime,
 	) {
+		$this->db = $sources->db;
+		$this->config = $runtime->config;
+		$this->logger = $runtime->logger;
+		$this->hashes = $sources->hashes;
 	}//end __construct()
 
 	/**

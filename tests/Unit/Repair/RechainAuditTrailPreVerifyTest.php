@@ -30,6 +30,8 @@ namespace OCA\OpenRegister\Tests\Unit\Repair;
 
 use OCA\OpenRegister\Db\AuditTrail;
 use OCA\OpenRegister\Repair\RechainAuditTrailForFlowAttribution;
+use OCA\OpenRegister\Repair\Support\AuditRechainSources;
+use OCA\OpenRegister\Repair\Support\RepairRuntime;
 use OCA\OpenRegister\Service\AuditCanonicalV1;
 use OCA\OpenRegister\Service\AuditRechainInterface;
 use OCP\DB\IResult;
@@ -149,12 +151,7 @@ class RechainAuditTrailPreVerifyTest extends TestCase {
 			}
 		);
 
-		$step = new RechainAuditTrailForFlowAttribution(
-			$this->db(rows: self::chain(count: 3)),
-			$this->config(store: $store),
-			new NullLogger(),
-			$hashes
-		);
+		$step = new RechainAuditTrailForFlowAttribution(new AuditRechainSources($this->db(rows: self::chain(count: 3)), $hashes), new RepairRuntime($this->config(store: $store), new NullLogger()));
 
 		try {
 			$step->run($this->createMock(IOutput::class));
@@ -184,12 +181,7 @@ class RechainAuditTrailPreVerifyTest extends TestCase {
 		$hashes = $this->createMock(AuditRechainInterface::class);
 		$hashes->method('rechainAll')->willReturn(['rechained' => count($rows), 'tombstonesPreserved' => 0]);
 
-		(new RechainAuditTrailForFlowAttribution(
-			$this->db(rows: $rows),
-			$this->config(store: $store),
-			new NullLogger(),
-			$hashes
-		))->run($this->createMock(IOutput::class));
+		(new RechainAuditTrailForFlowAttribution(new AuditRechainSources($this->db(rows: $rows), $hashes), new RepairRuntime($this->config(store: $store), new NullLogger())))->run($this->createMock(IOutput::class));
 
 		return json_decode($store[RechainAuditTrailForFlowAttribution::VERDICT_KEY], true);
 	}//end verdictOver()

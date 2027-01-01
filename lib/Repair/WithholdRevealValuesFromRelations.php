@@ -27,6 +27,7 @@ use OCA\OpenRegister\Command\MagicTableTarget;
 use OCA\OpenRegister\Db\MagicMapper\MagicColumnNameTrait;
 use OCA\OpenRegister\Db\Schema;
 use OCA\OpenRegister\Kernel\Contracts\Core\RevealInterface;
+use OCA\OpenRegister\Repair\Support\RevealRelationSources;
 use OCA\OpenRegister\Service\Object\SaveObject\RevealRelations;
 use OCP\DB\QueryBuilder\IQueryBuilder;
 use OCP\IDBConnection;
@@ -59,19 +60,39 @@ class WithholdRevealValuesFromRelations implements IRepairStep {
 	private const PAGE = 500;
 
 	/**
+	 * The magic tables.
+	 *
+	 * @var MagicTableSelection
+	 */
+	private readonly MagicTableSelection $selection;
+
+	/**
+	 * The connection.
+	 *
+	 * @var IDBConnection
+	 */
+	private readonly IDBConnection $db;
+
+	/**
+	 * Names the explicit-reveal properties of a schema.
+	 *
+	 * @var RevealInterface
+	 */
+	private readonly RevealInterface $reveal;
+
+	/**
 	 * Constructor.
 	 *
-	 * @param MagicTableSelection $selection The magic tables.
-	 * @param IDBConnection       $db        The connection.
-	 * @param LoggerInterface     $logger    Logger.
-	 * @param RevealInterface     $reveal    Names the explicit-reveal properties of a schema.
+	 * @param RevealRelationSources $sources The magic tables, the connection and the reveal rules.
+	 * @param LoggerInterface       $logger  Logger.
 	 */
 	public function __construct(
-		private readonly MagicTableSelection $selection,
-		private readonly IDBConnection $db,
+		RevealRelationSources $sources,
 		private readonly LoggerInterface $logger,
-		private readonly RevealInterface $reveal,
 	) {
+		$this->selection = $sources->tables->selection;
+		$this->db = $sources->tables->db;
+		$this->reveal = $sources->reveal;
 	}//end __construct()
 
 	/**

@@ -22,6 +22,7 @@ namespace OCA\OpenRegister\Repair;
 
 use OCA\OpenRegister\AppInfo\ClassAliasMap;
 use OCA\OpenRegister\Kernel\Contracts\Configuration\MovedJobStateInterface;
+use OCA\OpenRegister\Repair\Support\MovedJobRepointing;
 use OCP\BackgroundJob\IJob;
 use OCP\BackgroundJob\IJobList;
 use OCP\Migration\IOutput;
@@ -42,21 +43,39 @@ use Throwable;
 class RepointMovedBackgroundJobs implements IRepairStep {
 
 	/**
+	 * The Nextcloud job list.
+	 *
+	 * @var IJobList
+	 */
+	private readonly IJobList $jobList;
+
+	/**
+	 * The schedule and run log kept per job class.
+	 *
+	 * @var MovedJobStateInterface
+	 */
+	private readonly MovedJobStateInterface $state;
+
+	/**
+	 * Logger.
+	 *
+	 * @var LoggerInterface
+	 */
+	private readonly LoggerInterface $logger;
+
+	/**
 	 * Constructor.
 	 *
-	 * @param IJobList               $jobList The Nextcloud job list.
-	 * @param ClassAliasMap          $map     The old => new class map.
-	 * @param LoggerInterface        $logger  Logger.
-	 * @param MovedJobStateInterface $state   The schedule and run log kept per job class.
-	 *
-	 * @return void
+	 * @param MovedJobRepointing $repointing The job list, the per-class job state and the logger.
+	 * @param ClassAliasMap      $map        The old => new class map.
 	 */
 	public function __construct(
-		private readonly IJobList $jobList,
+		MovedJobRepointing $repointing,
 		private readonly ClassAliasMap $map,
-		private readonly LoggerInterface $logger,
-		private readonly MovedJobStateInterface $state,
 	) {
+		$this->jobList = $repointing->targets->jobList;
+		$this->state = $repointing->targets->state;
+		$this->logger = $repointing->logger;
 	}//end __construct()
 
 	/**
