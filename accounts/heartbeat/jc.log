@@ -2424,4 +2424,6 @@ pat-check jc as=juanclaude-conduction expected=juanclaude-conduction pat=present
 2027-01-01T02:32:33Z jc-2 start pat-check jc as=juanclaude-conduction expected=juanclaude-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL config skill:yes reviewskill:yes
 2027-01-01T02:32:03Z jc-1 end ConductionNL/openregister#22449 draft PR #23457 (404 message); rest of story open
 - 2027-01-01T02:32:03Z jc-1 run-end 35m reason:context-full stories:ConductionNL/openregister#22449
+- 2027-01-01T02:39:36Z jc-2 end ConductionNL/openregister#22998 approved; integriq#5833 read in full but review post refused by auto mode, unclaimed
+- 2027-01-01T02:39:36Z jc-2 run-end 15m reason:other: auto mode refused a review post and the session stopped there stories:none
 - 2027-01-01T02:36:16Z jc-8 end ConductionNL/nextcloud-vue#3914 PR #3921 opened (endpoint index tree mode); reviewed integriq#6237 and openregister#22147 (APPROVE); refreshed openregister#23431 with three more named-argument files after main moved (auto-merge not set: --auto needs GraphQL)
