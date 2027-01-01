@@ -4,7 +4,7 @@
  * A miss on the object page is searched for across tables once, not twice.
  *
  * The show() action resolves an object that moved to another schema itself, in missedShow(),
- * with one cross-table search. So its scoped read asks find() not to retry a
+ * with one cross-table search. So its scoped read passes ScopedObjectFindOptions, which tell find() not to retry a
  * uuid in the register's other schemas: that retry is a second search over the
  * same tables, and on an instance with many schemas it made a 404 slower than a
  * hit (openregister#22205).
@@ -43,6 +43,7 @@ use OCA\OpenRegister\Db\SchemaMapper;
 use OCA\OpenRegister\Service\Deletion\DeletionWindowService;
 use OCA\OpenRegister\Service\ExportService;
 use OCA\OpenRegister\Service\ImportService;
+use OCA\OpenRegister\Service\Object\ScopedObjectFindOptions;
 use OCA\OpenRegister\Service\ObjectService;
 use OCP\EventDispatcher\IEventDispatcher;
 use OCP\App\IAppManager;
@@ -121,7 +122,7 @@ class ObjectsControllerShowMissRetryTest extends TestCase {
 		$objectService = $this->createMock(ObjectService::class);
 		$objectService->expects($this->once())->method('find')->willReturnCallback(
 			function (int|string $id, ?ObjectFindOptions $options=null) use (&$seen): ?ObjectEntity {
-				$seen = ['id' => $id, 'register' => $options?->register, 'schema' => $options?->schema, 'retry' => $options?->retryWithoutSchema];
+				$seen = ['id' => $id, 'register' => $options?->register, 'schema' => $options?->schema, 'scoped' => $options instanceof ScopedObjectFindOptions];
 				throw new DoesNotExistException('miss');
 			}
 		);
@@ -135,16 +136,22 @@ class ObjectsControllerShowMissRetryTest extends TestCase {
 		$this->assertSame('00000000-0000-4000-8000-000000000000', $seen['id']);
 		$this->assertSame('zaken', $seen['register']);
 		$this->assertSame('persoon', $seen['schema']);
-		$this->assertFalse($seen['retry'], 'a miss must not be searched for again in the register');
+		$this->assertTrue($seen['scoped'], 'a miss must not be searched for again in the register');
 	}//end testTheScopedReadAsksForNoSchemaRetry()
 
 	/**
-	 * Other callers keep the retry: it stays the default of the find options.
+	 * The scoped options carry the same fields as the published options they extend.
 	 *
 	 * @return void
 	 */
-	public function testTheRetryStaysTheDefaultForOtherCallers(): void {
-		$this->assertTrue((new ObjectFindOptions())->retryWithoutSchema);
-		$this->assertFalse((new ObjectFindOptions(retryWithoutSchema: false))->retryWithoutSchema);
-	}//end testTheRetryStaysTheDefaultForOtherCallers()
+	public function testTheScopedOptionsKeepThePublishedFields(): void {
+		$options = new ScopedObjectFindOptions(register: 'zaken', schema: 'persoon', extend: ['a'], render: false);
+
+		$this->assertInstanceOf(ObjectFindOptions::class, $options);
+		$this->assertSame('zaken', $options->register);
+		$this->assertSame('persoon', $options->schema);
+		$this->assertSame(['a'], $options->extend);
+		$this->assertFalse($options->render);
+		$this->assertTrue($options->audit);
+	}//end testTheScopedOptionsKeepThePublishedFields()
 }//end class

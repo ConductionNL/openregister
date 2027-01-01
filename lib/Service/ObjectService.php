@@ -37,6 +37,7 @@ use OCA\OpenRegister\Kernel\Contracts\AdministratorCheck;
 use OCA\OpenRegister\Kernel\Contracts\ObjectMigration;
 use OCA\OpenRegister\Kernel\Contracts\Core\SchemaTeardownInterface;
 use OCA\OpenRegister\Service\Object\OwnIdProperty;
+use OCA\OpenRegister\Service\Object\ScopedObjectFindOptions;
 use OCA\OpenRegister\Service\Object\PermissionCheckOptions;
 use OCA\OpenRegister\Service\Object\ClientWrite;
 use OCA\OpenRegister\Service\Object\SystemOwnedProperties;
@@ -1625,14 +1626,13 @@ class ObjectService implements ObjectOperationsInterface, ObjectServiceInterface
             rbac: $_rbac,
             multitenancy: $_multitenancy,
             audit: $options->audit,
-            retryWithoutSchema: $options->retryWithoutSchema
+            retryWithoutSchema: ($options instanceof ScopedObjectFindOptions) === false
         );
         $target    = ObjectFindTarget::fromFindOptions(options: $options);
-        if ($options->render === false) {
-            return $this->findUnrendered(request: $request, target: $target);
-        }
 
-        return $this->findRendered(request: $request, target: $target);
+        return $options->render === false
+            ? $this->findUnrendered(request: $request, target: $target)
+            : $this->findRendered(request: $request, target: $target);
     }//end find()
 
     /**
