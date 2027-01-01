@@ -414,8 +414,7 @@ final class TransitionInputs {
 	 * Accept a submission against a transition's `inputs` and merge it into the object data.
 	 *
 	 * @param array<string, mixed> $objectData The object's stored data, which the accepted values go into.
-	 * @param array<int, mixed>    $inputs     The transition's declared `inputs` list, which bounds the payload.
-	 * @param TransitionSubmission $submission The action (named in each refusal) and the caller-supplied payload.
+	 * @param BoundedSubmission    $bounded    The caller's submission and the transition's declared `inputs` that bound it.
 	 *
 	 * @return array<string, mixed> The object data with the accepted values in.
 	 *
@@ -423,11 +422,11 @@ final class TransitionInputs {
 	 *
 	 * @spec openspec/specs/object-lifecycle/spec.md
 	 */
-	public function mergeInto(array $objectData, array $inputs, TransitionSubmission $submission): array {
+	public function mergeInto(array $objectData, BoundedSubmission $bounded): array {
 		return $this->paths->merge(
 			objectData: $objectData,
-			accepted: $this->accept(inputs: $inputs, submission: $submission),
-			declared: $this->normalise(inputs: $inputs)
+			accepted: $this->accept(inputs: $bounded->inputs, submission: $bounded->submission),
+			declared: $this->normalise(inputs: $bounded->inputs)
 		);
 	}//end mergeInto()
 }//end class
