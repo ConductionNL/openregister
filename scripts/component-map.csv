@@ -7583,6 +7583,7 @@ Service/Shacl/ContextTermIri.php,,Service,,,,,Core
 Service/Shacl/ShapeGenerator.php,,Service,,,,,Core
 Service/Shacl/ShapeUnion.php,,Service,,,,,Core
 Service/Shacl/ShapePropertyScope.php,,Service,,,,,Core
+Service/Shacl/SliceGraph.php,,Service,,,,,Core
 Controller/SupportDiagnosticsController.php,,Controller,,,,,Platform
 Controller/SupportLogController.php,,Controller,,,,,Platform
 Db/AuditTrail/OwnAuditActivity.php,,Db,,,,,Compliance

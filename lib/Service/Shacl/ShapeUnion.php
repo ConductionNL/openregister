@@ -69,7 +69,7 @@ final class ShapeUnion {
 			}
 
 			$stated = array_merge_recursive($stated, self::statedPerPath(graph: $sliceGraph));
-			$union->parse(data: $slice['body'], format: $slice['format']);
+			$union->parse(data: $sliceGraph->serialise(format: 'ntriples'), format: 'ntriples');
 		}
 
 		self::dropStated(generated: $generated, stated: $stated);
@@ -89,14 +89,11 @@ final class ShapeUnion {
 	 * @return Graph|null
 	 */
 	private static function parsed(array $slice): ?Graph {
-		$graph = new Graph();
 		try {
-			$graph->parse(data: $slice['body'], format: $slice['format']);
+			return SliceGraph::of(body: $slice['body'], format: $slice['format']);
 		} catch (Throwable) {
 			return null;
 		}
-
-		return $graph;
 	}//end parsed()
 
 	/**

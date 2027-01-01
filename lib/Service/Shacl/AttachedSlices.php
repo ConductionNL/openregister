@@ -22,7 +22,6 @@ declare(strict_types=1);
 
 namespace OCA\OpenRegister\Service\Shacl;
 
-use EasyRdf\Graph;
 use OCA\OpenRegister\Db\Schema;
 use Throwable;
 
@@ -55,9 +54,8 @@ final class AttachedSlices {
 		}
 
 		// A stored slice that does not parse has no other form to offer.
-		$graph = new Graph();
 		try {
-			$graph->parse(data: $slice['body'], format: $slice['format']);
+			$graph = SliceGraph::of(body: $slice['body'], format: $slice['format']);
 		} catch (Throwable) {
 			return null;
 		}
