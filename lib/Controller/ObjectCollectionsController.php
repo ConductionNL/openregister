@@ -119,8 +119,7 @@ class ObjectCollectionsController extends Controller {
 			checked: $this->checked(ref: new ObjectRef(register: $register, schema: $schema, id: $id), collectionId: $collectionId),
 			change: fn (IUser $actor, ObjectEntity $object): string => $this->services->membership->add(
 				object: $object,
-				collectionId: $collectionId,
-				actor: $actor
+				request: ['collectionId' => $collectionId, 'actor' => $actor]
 			)
 		);
 	}//end create()
@@ -143,8 +142,7 @@ class ObjectCollectionsController extends Controller {
 			checked: $this->checked(ref: new ObjectRef(register: $register, schema: $schema, id: $id), collectionId: $collectionId),
 			change: fn (IUser $actor, ObjectEntity $object): string => $this->services->membership->remove(
 				object: $object,
-				collectionId: $collectionId,
-				actor: $actor
+				request: ['collectionId' => $collectionId, 'actor' => $actor]
 			)
 		);
 	}//end destroy()
